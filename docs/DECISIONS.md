@@ -710,9 +710,61 @@ lasciando le righe d'indice.
 - ADR-0462 — La galleria pubblica di GPS art (TASK-596): `getmuw.app/gallery/`, pagine statiche per forma scritte ogni 5 minuti dal server fuori dalla cartella del sito; solo chi accende «Public gallery» dichiarando 18 anni, post «Everyone» a forma, vecchi e nuovi; la linea senza mappa né coordinate, 300 m tagliati agli estremi, senza titolo né paese; parole, foto e disegni a mano dopo un sì di chi gestisce MuW; indicizzata con `noarchive` · 2026-12-08 · Accettata
 - ADR-0463 — Il controllo di sicurezza per chi esce da solo (TASK-597): ora di rientro e 20 minuti da fermo controllati dal server ogni minuto, «Tutto ok?» e poi l'avviso a fino a 3 contatti (push e chat per chi è su MuW, email per gli altri, niente SMS), un token nuovo per i contatti, tabelle nuove, `SAFETY_CHECKIN_ON` spento · 2026-12-08 · Attiva
 - ADR-0469 — Il video delle partite (TASK-593): per tutti gli sport di squadra e di circolo (calcio, calcetto, pallavolo, basket, golf, tennis), solo le partite e non le attività singole; un pulsante «Watch live» col link a una diretta esterna (YouTube, Twitch, Facebook) e la push «in diretta» a chi segue la squadra; nessun video ospitato da MuW e nessuna promessa di video in app prima della società · 2026-12-08 · Attiva
+- ADR-0471 — Sport nuovi adatti alla forma (TASK-605): e-bike disegnato come bici, cicloturismo su una rete nuova `touring` con zone dall'estratto OSM solo dal server, orienteering coi punti di controllo sul percorso già disegnato, ghiaccio solo registrato, corsa sul prato su un'area libera (`grass.py`, con TASK-552 I); vela che disegna in TASK-533 G, droni e regate fuori · 2026-12-10 · Proposta
 
 
 ## Voci nuove
+
+## ADR-0471 — Sport nuovi adatti alla forma: riusare le reti dove si può, una rete nuova solo per il cicloturismo
+
+**Stato**: Proposta · 2026-12-10 · TASK-605. Numero dal Coordinatore
+(fork 6). Le scelte di prodotto sono dell'utente, nella parte 0
+(`tasks/TASK-605.md`, «Domande di prodotto»); il resto deciso
+dall'agente su delega dell'utente.
+
+**Contesto**: l'analisi di mercato del 2026-12-07 (punto 14) propone
+sport poco serviti dove una forma ha senso: orienteering e rogaining,
+e-bike e cicloturismo, pattinaggio su ghiaccio, corsa in pista o sul
+prato, drone e vela in regata; l'utente il 2026-12-10: «Sì, sport nuovi».
+Il registro degli sport (ADR-0320) aggiunge uno sport con file nuovi e una
+riga per registro; il gravel è già disegnato come bici (ADR-0322), le
+ciaspole come forma libera su un'area (ADR-0342), la vela disegnerà
+sull'acqua in TASK-533 G (ADR-0428, precisazione B).
+
+**Decisione** (proposta, da confermare con le scelte dell'utente):
+- **E-bike** (`e_biking`): disegnato come bici con `DRAWN_AS`
+  (`walking.py`), 10–30 km; nessuna rete nuova, nessun percorso cambia.
+- **Cicloturismo** (`bike_touring`): una rete nuova `touring` (strade e
+  ciclabili, senza sentieri, marciapiedi, sterrati brutti né tratti a
+  piedi), zone tagliate sul server dall'estratto OSM (`zone_extract.py`,
+  ADR-0119), solo dal server; distanze 40–100 km, il tetto vero dal banco.
+- **Orienteering** (`orienteering`): il percorso dalla rete `hike`; un
+  modulo nuovo sceglie i punti di controllo sul percorso già disegnato
+  (nodi del grafo, angoli della forma prima), senza cambiarlo; nel GPX come
+  `<wpt>` numerati. Rogaining dopo.
+- **Pattinaggio su ghiaccio** (`ice_skating`): solo registrazione; nessuna
+  forma sul ghiaccio naturale, perché nessuna mappa sa quanto è spesso.
+- **Corsa sul prato** (`grass_running`): forma libera su un'area, come le
+  ciaspole, con un modulo `grass.py` (parchi e prati pubblici, niente
+  campi agricoli né privati); lo stesso modulo serve a TASK-552 parte I.
+- **Fuori**: la vela che disegna resta in TASK-533 G; regate con le boe e
+  droni no; la corsa in pista da 400 m resta corsa.
+- Ogni parte che tocca il motore è una PR che unisce l'utente, con
+  `test_same_routes`; l'AI capisce la richiesta, il motore decide il
+  percorso.
+
+**Alternative scartate**:
+- Allungare la bici a 100 km sulla rete `bike`: zone 11 volte più grandi
+  con sentieri e marciapiedi che il cicloturismo non usa, e i percorsi
+  della bici che cambiano.
+- Forme sul lago ghiacciato con `water.py`: si saprebbe dove sta il lago,
+  non se il ghiaccio regge.
+- Controlli dell'orienteering scelti dall'AI: l'AI non produce coordinate.
+
+**Conseguenze**: cinque attività nuove nel contratto, una migrazione per
+parte; una rete nuova e un passo sul server per il cicloturismo; un
+campo `controls` nuovo nella risposta del percorso, protetto per le app
+vecchie da `X-MuW-Reads` (ADR-0328).
 
 ## ADR-0428, precisazione D (TASK-533) — Il vento a 10 m e le raffiche dal lavoro `winds`
 

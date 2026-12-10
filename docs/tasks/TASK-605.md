@@ -1,0 +1,341 @@
+# TASK-605 — Sport nuovi adatti alla forma: e-bike, cicloturismo, orienteering, ghiaccio, corsa sul prato
+
+**Stato**: In corso (parte 0, solo documenti)
+**Fase**: 5 · **Branch**: `docs/TASK-605-part-0` (spinto senza PR, nel lotto
+del Coordinatore)
+**ADR**: ADR-0471 (proposta) · numeri dal Coordinatore (fork 6)
+**Migrazione**: `0119` riservata, da confermare (Coordinatore, fork 6,
+2026-12-10): serve alla parte A se l'utente sceglie l'e-bike per primo;
+se a fine parte 0 non serve, si libera. Ogni parte dopo chiede la sua.
+
+## Obiettivo
+
+Alla fine della parte 0: per ogni sport candidato è scritto se serve una
+rete nuova del motore o se basta riusarne una, quanto costa, in che ordine
+si fa e con quali file; le scelte di prodotto (quali sport, ordine, nomi,
+icone, testi, avvisi) hanno una risposta dell'utente. Nessun codice.
+
+## Da dove viene
+
+Analisi di mercato del 2026-12-07
+(`out/analisi-mercato-2026-12-07/ANALISI.md`, punto 14, «Sport nuovi
+adatti alla forma»): orienteering e rogaining (punti → forma), e-bike e
+cicloturismo (forme lunghe 30–100 km), pattinaggio su ghiaccio e lago,
+corsa in pista / sul prato (micro-forme, come ciaspole e acqua libera),
+drone / vela in regata (traccia libera sull'acqua). Esclusi gli sport al
+chiuso senza GPS. L'utente il 2026-12-10: «Sì, sport nuovi» (riportato da
+Pompo, `local_bc1a9101`).
+
+## Contesto da leggere
+
+- `docs/sports/COME-AGGIUNGERE.md` (la ricetta, sezioni 0–5) e
+  `docs/sports/README.md` (zone fisse, banco).
+- `docs/sports/bike.md` (rete bike, misure 10–30 km) e `gravel.md`.
+- `docs/sports/snowshoes.md` e `services/route-engine/route_engine/snow.py`
+  (forma libera su un'area, senza rete).
+- `docs/tasks/TASK-533.md`, «Parte G» (la vela che disegna) e «Fuori
+  scope» (regate e boe).
+- `docs/tasks/TASK-552.md`, scelta 10 e parte I («disegna sul campo»).
+- ADR-0320 (registro degli sport), ADR-0322 (gravel disegnato come bici),
+  ADR-0342 (ciaspole sulla neve libera), ADR-0428 precisazione B (vela).
+
+## Cosa c'è già (per non rifare)
+
+| Candidato | Cosa esiste | Cosa manca | Strada proposta |
+|---|---|---|---|
+| **E-bike** | Rete `bike` (TASK-190); gravel disegnato come bici con `DRAWN_AS` in `walking.py` (ADR-0322), fuori dall'impronta | Il nome dello sport, i suoi record, le calorie (MET più bassi), il tipo Strava `EBikeRide` | **Riuso**: `e_biking` disegnato come `cycling`, 10–30 km, come il gravel. Nessuna rete nuova |
+| **Cicloturismo** | Rete `bike`, ma 10–30 km; una zona da 30 km è ~26 × 26 km, scaricata da Overpass | Distanze 40–100 km: zone da ~90 × 90 km che Overpass non dà e che pesano 10 volte tanto | **Rete nuova** `touring` (strade e ciclabili, niente sentieri, marciapiedi né sterrati brutti) su zone preparate sul server da un estratto OSM, come le zone a piedi; solo sul server |
+| **Orienteering** | Reti `foot` e `hike`; il GPX ha già i punti della traccia | I punti di controllo: dove stanno, numerati, nel GPX (`<wpt>`) e sulla mappa; il «punzone» quando ci passi | **Riuso** della rete (`hike` o `foot`) + un modulo nuovo del motore che sceglie i controlli sul percorso già disegnato, senza cambiarlo. Rogaining in una parte dopo |
+| **Ghiaccio** | Pattini in linea (TASK-380) su strada; l'acqua come area (`water.py`) | Nessuna mappa sa quanto è spesso il ghiaccio | **Solo registrazione** (`recordOnly`), come la vela oggi; niente forma sul lago ghiacciato (vedi «Domande», 5) |
+| **Corsa sul prato** | La forma libera su un'area (`snow.py`, che i parchi e i campi li **toglie**); TASK-552 parte I («disegna sul campo», scelta 10) vuole la stessa cosa sul prato del campo | L'area del prato: parchi, prati pubblici, campi aperti | **Modulo nuovo** `grass.py` sopra `water.WaterArea`, come `snow.py`; un solo modulo per questo task e per 552 I |
+| **Vela in regata** | La vela disegna nella parte G di TASK-533 (PR #2117, motore, aperta); regate e boe sono nel «Fuori scope» di TASK-533 | — | **Nulla qui**: la forma sull'acqua è 533 G; le regate restano fuori (chiesto alla sessione di 533 G il 2026-12-10, risposta da scrivere qui) |
+| **Drone** | — | Il telefono non vola: la traccia è del drone; regole EU 2019/947 e zone vietate (D-Flight) | **Escluso** (proposta): MuW disegnerebbe rotte di volo che non può controllare |
+| **Corsa in pista** (400 m) | La corsa registra già; sulla pista una forma non ci sta | — | **Nulla di nuovo** (proposta): la pista resta corsa; le micro-forme vanno sul prato |
+
+## Il lavoro del motore, sport per sport
+
+Le stime sono da scrivania: la parte «0b» di ogni sport le rifà col banco
+(`tools/sport_bench/`, sei zone fisse, `--loader` per una rete che il
+motore non ha ancora), al turno del Coordinatore, con `nice -n 10` e un
+limite di tempo (il Mac si blocca sotto carico).
+
+1. **E-bike — S, nessun cambio di percorsi.** Una riga in `DRAWN_AS`
+   (`route_engine/walking.py`): `e_biking` → `cycling`, 10–30 km. È un file
+   del motore, quindi PR del motore che unisce l'utente; `walking.py` è
+   fuori dall'impronta (`WALK_ONLY`), i percorsi di prima restano identici
+   (`test_same_routes`, nessuna riga in `SAME_ROUTES_AS`). Banco: nessuno
+   nuovo, sono i numeri di `bike.md`. `engine.zip` si rifà per ultimo.
+2. **Cicloturismo — L, il pezzo più caro.**
+   - **Rete** `touring` (file nuovo `networks/touring.py`): da
+     `BIKE_ROADS` via `track` (tranne `tracktype=grade1`), `path`,
+     `footway`, `bridleway`, `pedestrian`, niente tratti a piedi con la
+     bici. Le ciclovie (relazioni `route=bicycle`, EuroVelo) come
+     preferite si misurano in B0: vanno scaricate a parte. Sui numeri di `bike.md` la rete
+     cala di ~60 % a Trento (via 1 516 km di `track`, 1 070 di `path`,
+     402 di `footway`) e di ~45 % a Milano (via 4 184 km di `footway`).
+   - **Zone**: a 100 km il riquadro è ~87 × 87 km (11 volte quello da
+     30 km). Stima della rete `touring` a 100 km: Trento ~23 000 km,
+     Milano ~65 000 km. Overpass non risponde su riquadri così (lo dice già
+     la vela a 45 km, TASK-533 G): le zone vanno tagliate sul server
+     dall'estratto OSM con `zone_extract.py` (ADR-0119, c'è già), una zona in memoria
+     alla volta (`Zones(in_memory=1)`). Passo sul server col sì
+     dell'utente; spazio disco da misurare.
+   - **Tempi e memoria**: a 30 km la bici impiega fino a 12,7 s a Milano.
+     Il banco misura 40, 60, 80, 100 km su cerchio, cuore, stella; **la
+     distanza massima la decide il banco** (se 100 km non sta in memoria o
+     in 60 s sul server, si propone il tetto che ci sta).
+   - **Solo server**: niente rete `touring` sul telefono (come la canoa).
+   - Moduli nuovi: `activities/bike_touring.py`, `networks/touring.py`; due
+     righe nei registri (`activities/__init__.py`, `networks/__init__.py`);
+     `__main__.py` e `anchored.py` scelgono già la rete con
+     `OsmnxSource.for_activity`. Prova `test_same_routes`: corsa, bici,
+     canoa e gli altri danno i percorsi di prima.
+3. **Orienteering — M.** Il percorso lo disegna la rete che c'è (`hike`
+   proposta, perché i controlli stanno bene su sentieri e incroci); un
+   modulo nuovo `controls.py` sceglie sul percorso già fatto i punti di
+   controllo: gli angoli della forma, poi un punto ogni tanto fino al
+   numero scelto, sempre su un nodo del grafo (incrocio, fine sentiero),
+   mai a meno di 150 m l'uno dall'altro. Non cambia il percorso: resta
+   fuori dall'impronta come `walking.py`. Nel GPX i controlli diventano
+   `<wpt>` numerati (`export_gpx.py`, campo opzionale). Banco: le sei zone
+   a 3/5/8 km, quanti controlli escono e quanto distano.
+4. **Ghiaccio — nessuno.** Solo registrazione.
+5. **Corsa sul prato — M.**
+   - Modulo nuovo `grass.py` sopra `water.WaterArea`, come `snow.py`
+     (che non cambia): dentro `leisure=park`, `leisure=recreation_ground`,
+     `leisure=common`, `landuse=grass` e `landuse=meadow` **solo dentro un
+     parco** (il prato agricolo è di qualcuno); fuori edifici, alberi e
+     boschi, acqua, parchi giochi, `access=private`, campi da gioco
+     (`leisure=pitch`, che sono di 552 I), con i margini da misurare.
+   - Attività nuova `grass_running`, 0,3–2 km, forme del catalogo (come la
+     carrozzina, `shapes=`), forma libera sul prato raggiunta da un
+     sentiero o da una strada.
+   - Banco sulle sei zone: a Trento, Milano (Sempione, Parco Nord) e
+     Mantova i parchi ci sono; Fiemme e Asiago probabilmente «non ci sta»,
+     e l'errore lo dice.
+   - TASK-552 parte I riusa `grass.py` aggiungendo il campo (`leisure=
+     pitch`): una regola sola, due sport. Chi lo scrive per primo lo decide
+     il Coordinatore.
+
+Ogni parte che tocca `services/route-engine/` è una PR del motore: la unisce
+l'utente, con la prova `test_same_routes` (ADR-0320; `SAME_ROUTES_AS` solo
+se cambia l'impronta senza cambiare i percorsi). Nella parte 0 il motore si nomina e non si tocca: è un file a turno
+(Coordinatore, 2026-12-10). Il motore non importa
+nulla da `api` né da `ai` e resta eseguibile senza rete; l'AI capisce la
+richiesta («un cuore in e-bike di 20 km»), il motore decide il percorso.
+
+## Le parti (proposta, una per sport)
+
+Ogni parte segue la ricetta: 1 motore + contratto + API (profilo nascosto),
+2 app («Soon»), poi l'accensione col sì dell'utente dopo il server. La
+lista vera dei file va al Coordinatore prima del codice di ogni parte.
+
+- **A — E-bike** (S). A1 motore + contratto + API + migrazione `0119` (riservata, da confermare)
+  (allarga `runs`, `favorites`, `group_runs`); A2 app (profilo, riga in
+  «Settings», Strava `EBikeRide`, Salute come bici, calorie sue, record
+  suoi), «Soon» fino al server.
+- **B — Cicloturismo** (L). B0 banco con `--loader` su un estratto (nessun
+  file del motore), misure in `docs/sports/touring.md`; B1 rete e attività
+  nel motore (PR dell'utente); B2 zone preparate sul server (passo col sì
+  dell'utente); B3 contratto, API, migrazione; B4 app.
+- **C — Orienteering** (M). C0 banco dei controlli; C1 `controls.py` e i
+  `<wpt>` nel GPX (motore); C2 contratto e API (`controls` nella risposta
+  del percorso, letture vecchie protette da `X-MuW-Reads`, ADR-0328);
+  C3 app (controlli numerati sulla mappa, «punzone» a 20 m, tempi fra
+  controlli). Rogaining (punteggi, ordine libero, tempo limite) in una
+  parte dopo, se l'utente lo vuole.
+- **D — Pattinaggio su ghiaccio** (S, solo registrazione). Contratto, API,
+  migrazione, app; l'avviso di sicurezza alla prima uscita.
+- **E — Corsa sul prato** (M). E0 banco con `--loader`; E1 `grass.py` e
+  l'attività (motore); E2 contratto, API, migrazione; E3 app.
+
+Ordine proposto: A, poi C, poi D (le più piccole), poi E e B. A e D non
+toccano reti; B è la più cara e rischia di fermarsi a un tetto più basso
+di 100 km.
+
+## Domande di prodotto (all'utente, una alla volta)
+
+Ognuna con la proposta pronta; le risposte si scrivono qui, con la data.
+
+1. **Quali sport e in che ordine.** Proposta: e-bike, cicloturismo,
+   orienteering, ghiaccio (solo registrazione), corsa sul prato; drone e
+   regate fuori; la vela che disegna resta in TASK-533 G. Ordine: e-bike,
+   poi orienteering, poi ghiaccio, poi prato, poi cicloturismo.
+   *Chiesta all'utente il 2026-12-10; risposta da scrivere qui.*
+2. **E-bike**: nome «E-bike» (it «E-bike»), emoji 🚲 come bici e gravel o
+   ⚡; 10–30 km come la bici; record suoi, separati dalla bici; nel gioco
+   delle forme come il gravel.
+3. **Cicloturismo**: nome «Bike touring» / «Cicloturismo», emoji 🧳 o 🚴;
+   40–100 km a passi di 10 (tetto vero dal banco); solo strade e ciclabili;
+   l'avviso sul traffico delle strade statali.
+4. **Orienteering**: si vede la linea o solo i controlli (la forma «appare»
+   quando li hai presi tutti)? Proposta: solo i controlli, con «Show the
+   line» per chi la vuole. Quanti controlli: 8 di base, da 5 a 15.
+   Rogaining dopo.
+5. **Ghiaccio**: solo registrazione, niente forma sul lago ghiacciato
+   (MuW non sa quanto è spesso il ghiaccio, e un percorso disegnato inviterebbe
+   a uscirci). Avviso alla prima uscita all'aperto (bozza in inglese:
+   «Natural ice: go only where the ice is checked and skating is allowed.
+   MuW cannot know how thick the ice is.»).
+6. **Corsa sul prato**: nome «Grass run» / «Corsa sul prato», 🌿;
+   0,3–2 km; solo nei parchi pubblici.
+7. **I testi** in inglese, italiano, tedesco, francese e spagnolo: una
+   tabella per parte, approvata prima del codice di quella parte.
+
+## File occupati da altri (da non toccare)
+
+Dalle PR aperte e dai task file al 2026-12-10:
+
+- **TASK-533 G1** (PR #2117, motore, aperta): `route_engine/__main__.py`,
+  `activities/__init__.py`, `activities/sailing.py`, `sail_water.py`,
+  `sailing.py`, `water_fit.py`, `tests/test_paddling.py`,
+  `tests/test_sailing.py`, `tests/test_snowshoeing.py`,
+  `tests/test_sport_registry.py`, `services/api/shaperoute_api/
+  route_store.py`, `tests/test_record_only.py`,
+  `tests/fixtures/same_routes/**`, `apps/mobile/assets/engine/engine.zip`.
+  Poi G2/G3: `shared-types/src/sports/sailing.ts`, `src/sports/index.ts`,
+  fixture, `api/sports/sailing.py`, `paddling.py`, `reads.py`, una
+  migrazione, `apps/mobile/src/sports/sailing.ts`, `route/distance.ts`,
+  `water/WaterToday.tsx`.
+- **TASK-533 E** (mappa degli spot): `water_spots*.py`,
+  `sportmode/sportMode.ts`, `App.tsx`.
+- **TASK-552 C, D, H, F, I** (golf, basket, tennis e padel, orologio,
+  disegno sul campo): lista al Coordinatore a ogni parte; `sports/
+  golf.ts`, `basketball.ts`, `tennis.ts`, `padel.ts` e i registri.
+- **TASK-598 B** (#2248): `apps/mobile/src/imports/NewWorkoutsCard*.tsx`.
+- **TASK-592 C** (#2245): `migrations/0118_live_bells.sql`.
+- **I registri condivisi** si toccano a turno, chiesto al Coordinatore:
+  `packages/shared-types/src/sports/index.ts`, `fixtures/contract.json`,
+  `run-activities.json`, `reads.json`, `services/api/shaperoute_api/
+  sports/__init__.py`, `activities.py`, `reads.py`,
+  `apps/mobile/src/sports/index.ts`, `settings/sport.ts`,
+  `settings/sportFamilies.ts`, `screens/RunNoRouteButton.tsx`,
+  `imports/fit.ts`, `imports/fileTrack.ts`, `social/PublicParts.tsx`,
+  `watch/watchSports.ts`, i test «di prima» di TASK-376, `engine.zip`
+  (una alla volta), le tabelle `i18n`.
+
+## File toccati
+
+Parte 0 (questo ramo):
+
+```
+docs/tasks/TASK-605.md        (nuovo)
+docs/DECISIONS.md             (ADR-0471 e la riga d'indice)
+docs/STATUS.md                (la voce del task)
+docs/INDEX.md                 (una riga)
+```
+
+Lista **provvisoria** per parte, solo per stimare: quella vera si manda al
+Coordinatore dopo il suo via, prima del codice. «(registro)» = una riga in un file condiviso, a turno.
+
+**A — E-bike**
+
+```
+A1 services/route-engine/route_engine/walking.py               (DRAWN_AS)
+   services/route-engine/tests/test_walking.py                 (una prova)
+   packages/shared-types/src/sports/e_biking.ts                (nuovo)
+   packages/shared-types/src/sports/index.ts                   (registro)
+   packages/shared-types/fixtures/contract.json, run-activities.json, reads.json
+   packages/shared-types/fixtures/route-request-e_biking.json  (nuovo)
+   services/api/shaperoute_api/sports/e_biking.py              (nuovo)
+   services/api/shaperoute_api/sports/__init__.py              (registro)
+   services/api/shaperoute_api/activities.py                   (Literal)
+   services/api/shaperoute_api/personal_bests.py               (Literal)
+   services/api/shaperoute_api/reads.py                        (NEWER_ACTIVITIES)
+   services/api/migrations/0119_e_biking.sql                   (nuovo)
+   services/api/tests/test_e_biking_api.py                     (nuovo)
+   apps/mobile/src/sports/e_biking.ts                          (nuovo, nascosto)
+   apps/mobile/src/sports/index.ts                             (registro)
+   apps/mobile/assets/engine/engine.zip                        (per ultimo)
+   i test «di prima» di TASK-376 (una voce ciascuno)
+A2 apps/mobile/src/settings/sport.ts, settings/sportFamilies.ts
+   apps/mobile/src/screens/RunNoRouteButton.tsx
+   apps/mobile/src/imports/fit.ts, imports/fileTrack.ts
+   apps/mobile/src/social/PublicParts.tsx
+   apps/mobile/src/watch/watchSports.ts                        (NOT_ON_WATCH)
+   apps/mobile/src/i18n/it.ts, de.ts, fr.ts, es.ts
+```
+
+**B — Cicloturismo**
+
+```
+B0 tools/sport_bench/touring_loader.py                         (nuovo, solo banco)
+   docs/sports/touring.md                                      (nuovo)
+B1 services/route-engine/route_engine/networks/touring.py      (nuovo)
+   services/route-engine/route_engine/networks/__init__.py     (registro)
+   services/route-engine/route_engine/activities/bike_touring.py (nuovo)
+   services/route-engine/route_engine/activities/__init__.py   (registro, dopo #2117)
+   services/route-engine/tests/test_bike_touring.py            (nuovo)
+B2 nessun file nuovo previsto: zone_extract.py (ADR-0119) taglia le zone sul server
+B3 come A1 per bike_touring, con Zones(box="longest", in_memory=1)
+B4 come A2
+```
+
+**C — Orienteering**
+
+```
+C1 services/route-engine/route_engine/controls.py              (nuovo)
+   services/route-engine/route_engine/export_gpx.py            (<wpt> opzionali)
+   services/route-engine/tests/test_controls.py                (nuovo)
+C2 come A1 per orienteering, più il campo `controls` nella risposta
+   (packages/shared-types, fixture nuova, services/api schemas.py → engine.zip)
+C3 apps/mobile/src/orienteering/** (nuovi: controlli sulla mappa, punzone, tempi)
+   più i registri di A2
+```
+
+**D — Ghiaccio**: come A1 e A2 senza il motore e senza fixture di
+richiesta (`RecordedSport`); `apps/mobile/src/ice/IceNotice.tsx` (nuovo).
+
+**E — Corsa sul prato**
+
+```
+E0 tools/sport_bench/grass_loader.py                           (nuovo, solo banco)
+   docs/sports/grass.md                                        (nuovo)
+E1 services/route-engine/route_engine/grass.py, grass_running.py (nuovi)
+   services/route-engine/route_engine/activities/grass_running.py (nuovo)
+   services/route-engine/route_engine/activities/__init__.py   (registro)
+   services/route-engine/route_engine/__main__.py              (--activity, dopo #2117)
+   services/route-engine/tests/test_grass.py                   (nuovo)
+E2, E3 come A1 e A2
+```
+
+## Server, migrazioni, motore
+
+- **Migrazioni**: una per parte che aggiunge un'attività (A, B3, C2, D,
+  E2): allarga i CHECK `activity` di `runs` e, se lo sport si disegna, di
+  `favorites` e `group_runs`, leggendo il CHECK e allargandolo (come
+  `0047_gym.sql`). `0119` riservata ad A, da confermare; le altre si chiedono al
+  Coordinatore quando ci si arriva.
+- **Server**: ogni parte con migrazione è un passo sul server col sì
+  dell'utente. B2 è un passo a sé (zone del cicloturismo da un estratto
+  OSM, spazio disco, `osmium`), col sì dell'utente.
+- **Motore**: A1, B1, C1, E1 sono PR del motore che unisce l'utente, con
+  `test_same_routes`; una alla volta per `engine.zip`, dopo #2117.
+- **Telefono**: e-bike e orienteering anche sul telefono (reti `bike` e
+  `hike` già lì); cicloturismo e prato solo dal server.
+- **Impronta iOS**: nessun codice nativo previsto; se l'orologio entra
+  (sport sul Watch), è una parte a sé al taglio nativo.
+
+## Criteri di accettazione
+
+- [ ] Parte 0: le domande 1–7 hanno una risposta dell'utente, scritta qui.
+- [ ] ADR-0471 passa da «Proposta» ad «Attiva» con le scelte.
+- [ ] Ogni parte ha la sua lista di file approvata dal Coordinatore prima
+      del codice, e i suoi criteri scritti qui.
+- [ ] Ogni PR del motore ha la prova `test_same_routes` verde e il banco
+      di corsa, bici e canoa senza peggioramenti (`compare`).
+
+## Fuori scope
+
+- La vela che disegna (TASK-533 G) e le regate con le boe (fuori scope di
+  TASK-533).
+- Droni e ogni rotta di volo.
+- Sport al chiuso senza GPS; la corsa in pista da 400 m come sport a sé.
+- Forme sul ghiaccio naturale.
+- Il disegno sul campo da gioco (TASK-552 parte I), salvo il modulo
+  `grass.py` condiviso.
+- Cambiare le distanze della bici o del gravel.
+
+## Esito
+
+*(a fine task)*

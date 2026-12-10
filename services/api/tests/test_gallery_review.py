@@ -10,6 +10,7 @@ every link does nothing."""
 
 from __future__ import annotations
 
+import json
 from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
 
@@ -269,6 +270,9 @@ def test_an_email_is_sent_once_a_day_whatever_the_rounds(
     again = resend.calls[1]
     assert again.headers["Idempotency-Key"] == call.headers["Idempotency-Key"]
     assert again.body == call.body
+    # The last day the links work, not the first one they do not.
+    last = (expiry_of(wall.t) - timedelta(days=1)).strftime("%Y-%m-%d")
+    assert f"The links work until {last}." in json.loads(call.body or b"{}")["text"]
     # Another day: another key.
     wall.t += timedelta(days=1)
     assert reviews.ask(UUID(word))

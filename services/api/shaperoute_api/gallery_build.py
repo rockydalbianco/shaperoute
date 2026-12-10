@@ -111,6 +111,8 @@ HIDE_SQL = "UPDATE drawings SET gallery_review = 'kept_out' WHERE id = %s"
 CURRENT = "current"
 # Only folders this program named are ever removed.
 BUILD_NAME = re.compile(r"build-\d{8}T\d{12}Z")
+# A build stopped half way leaves its hidden folder: removed by the next.
+STAGING_NAME = re.compile(r"\.build-\d{8}T\d{12}Z")
 FINGERPRINT = "fingerprint"
 
 
@@ -160,6 +162,9 @@ def write(out: Path, files: Mapping[str, str], now: datetime) -> bool:
     if current.exists() and kept.is_file() and kept.read_text() == mark:
         return False
     out.mkdir(parents=True, exist_ok=True)
+    for left in out.iterdir():
+        if STAGING_NAME.fullmatch(left.name) and left.is_dir():
+            shutil.rmtree(left)
     name = f"build-{now.strftime('%Y%m%dT%H%M%S%fZ')}"
     folder = out / name
     staging = out / f".{name}"
@@ -310,6 +315,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="take the drawing of a reference out for good",
     )
     args = parser.parse_args(argv)
+    if args.ask_only and (args.dry_run or args.no_ask or args.out is not None):
+        parser.error("--ask-only goes alone")
     database = Database.from_env(os.environ)
     if database is None:
         print("SHAPEROUTE_DATABASE_URL is not set", file=sys.stderr)

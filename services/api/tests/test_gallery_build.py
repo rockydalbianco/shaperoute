@@ -462,3 +462,38 @@ def test_only_the_build_of_current_stays_whatever_its_name(tmp_path: Path) -> No
     shutil.rmtree(out / name)
     assert write(out, {"gallery/index.html": "newer"}, T0)
     assert (out / CURRENT / "gallery/index.html").read_text() == "newer"
+
+
+def test_the_emails_alone_take_nothing_else(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    for argv in (
+        ["--ask-only", "--dry-run"],
+        ["--ask-only", "--no-ask"],
+        ["--ask-only", "--out", "/tmp/x"],
+    ):
+        with pytest.raises(SystemExit) as refused:
+            main(argv)
+        assert refused.value.code == 2
+    capsys.readouterr()
+
+
+def test_the_command_stops_on_sigterm(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("SHAPEROUTE_DATABASE_URL", raising=False)
+    before = signal.getsignal(signal.SIGTERM)
+    try:
+        main(["--dry-run"])
+        assert signal.getsignal(signal.SIGTERM) is stopped
+    finally:
+        signal.signal(signal.SIGTERM, before)
+
+
+def test_a_build_stopped_half_way_leaves_nothing_behind(tmp_path: Path) -> None:
+    out = tmp_path / "gallery"
+    left = out / ".build-20261201T000000000000Z" / "gallery"
+    left.mkdir(parents=True)
+    (left / "index.html").write_text("half")
+    (out / ".build-mine").mkdir()
+    assert write(out, {"gallery/index.html": "new"}, T0)
+    assert not (out / ".build-20261201T000000000000Z").exists()
+    assert (out / ".build-mine").exists()

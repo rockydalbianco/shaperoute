@@ -66,7 +66,8 @@ publish() {
     [[ "$name" =~ $BUILD_NAME ]] || { echo "unexpected build: $name" >&2; return 1; }
     [[ -d "$BUILDS/$name" ]] || { echo "current has no build: $name" >&2; return 1; }
     mkdir -p "$SITE" || return 1
-    if [[ -L "$SITE/current" && "$(readlink "$SITE/current")" == "$name" ]]; then
+    if [[ -L "$SITE/current" && "$(readlink "$SITE/current")" == "$name" \
+        && -d "$SITE/$name" ]]; then
         return 0
     fi
     # Left by a run that stopped half way: never the copy readers get.
@@ -78,7 +79,7 @@ publish() {
     mv -T "$SITE/.current" "$SITE/current" || return 1
     # Every copy but the one of `current`; nothing but the builder's names.
     find "$SITE" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' \
-        | grep -E "$BUILD_NAME" | grep -vxF "$name" \
+        | { grep -E "$BUILD_NAME" || true; } | { grep -vxF "$name" || true; } \
         | while IFS= read -r old; do rm -rf "${SITE:?}/${old:?}"; done
 }
 
@@ -89,6 +90,8 @@ chown 10001:10001 "$BUILDS"
 timeout -k "$KILL_AFTER" "$PAGES_LIMIT" docker compose run --rm --no-deps -T \
     --name "$PAGES_BOX" -v "$BUILDS:/gallery" api \
     python -m shaperoute_api.gallery_build --out /gallery --no-ask || status=$?
+# One that outlived its timeout must not write while the pages are copied.
+docker rm -f "$PAGES_BOX" >/dev/null 2>&1 || true
 publish || { s=$?; [[ $status -ne 0 ]] || status=$s; }
 timeout -k "$KILL_AFTER" "$EMAILS_LIMIT" docker compose run --rm --no-deps -T \
     --name "$EMAILS_BOX" api \

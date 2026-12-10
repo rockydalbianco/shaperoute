@@ -223,7 +223,8 @@ def email_of(
     row: DictRow, show_url: str, keep_url: str, expires: datetime
 ) -> ReviewEmail:
     what = _what(row)
-    until = expires.strftime("%Y-%m-%d")
+    # The last day they work: at `expires` (a midnight) they no longer do.
+    until = (expires - timedelta(seconds=1)).strftime("%Y-%m-%d")
     text = (
         f"A drawing waits to enter the public gallery: {what}, {_facts(row)}.\n\n"
         f"Show in the gallery: {show_url}\n"

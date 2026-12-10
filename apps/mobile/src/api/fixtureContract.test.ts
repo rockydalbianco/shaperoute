@@ -119,11 +119,6 @@ const NOT_READ_BY_THE_APP = new Set([
   "safety-checkin",
   "safety-contacts",
   "safety-live-view",
-  // The group shapes have no app screen yet (TASK-602 part B reads them).
-  "group-shape",
-  "group-shapes",
-  "group-shape-piece-run",
-  "group-shape-pieces",
 ]);
 
 const isRequestOrPush = (name: string): boolean => /request|push-data/.test(name);

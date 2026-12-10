@@ -5297,4 +5297,20 @@ export const DE: Table = {
   "The file didn't come. Try again.":
     "Die Datei ist nicht angekommen. Versuch es noch mal.",
   // end of TASK-599 part A3
+  // src/groupShapes/ (TASK-602 part B: the group shapes; texts approved by the user on 2026-12-08, «Sì, approvati»)
+  "Group shape": "Gruppenform",
+  "New group shape": "Neue Gruppenform",
+  "Draw one big shape together: each member runs one piece.":
+    "Zeichnet zusammen eine große Form: Alle laufen ein Stück.",
+  "Use an activity I did": "Eine erledigte Aktivität verwenden",
+  "This activity doesn't follow the piece enough: cover at least 80% of it.":
+    "Diese Aktivität folgt dem Stück zu wenig: Lege mindestens 80 % davon zurück.",
+  "Piece done!": "Stück geschafft!",
+  "Done together": "Gemeinsam geschafft",
+  "Time is up: {done} of {total} pieces drawn.":
+    "Zeit um: {done} von {total} Stücken gezeichnet.",
+  "Cancel group shape": "Gruppenform absagen",
+  "The group has a shape going already: wait for it to end.":
+    "Die Gruppe hat schon eine Form am Laufen: Warte, bis sie endet.",
+  // end of TASK-602 part B
 };

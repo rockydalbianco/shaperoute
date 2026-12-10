@@ -627,8 +627,34 @@ web**, tenute dal Coordinatore:
   al minuto); i nomi vengono da OpenStreetMap, che chiunque modifica:
   restano testo semplice quando arrivano le schermate (fetta B); la prova
   dal vivo delle domande a Photon;
-- B8: un prefisso per le chiavi dell'app in `localStorage`
-  (`shaperoute.session`, `shaperoute.push-token`, `muw.sign-out-owed`).
+- B8: un prefisso per le chiavi dell'app in `localStorage` — **fatto in
+  A2c** (`muw.kept.`).
+
+Fatti in A2c (PR #2256, 10 dicembre 2026): B3 la parte pura
+(`sessionWatch.ts`), B7 «ricordare spento» (`webFetch.ts`, 3 minuti), B8.
+
+Dalla rilettura di #2256, **da fare in A2b** quando si montano i moduli:
+
+- C1, il montaggio: `watchSession` va chiamato all'apertura con
+  `browserKept()`, l'evento `storage`, e «mostrata di nuovo» = `pageshow`
+  con `persisted` più `visibilitychange` a visibile; il sostituto di
+  `expo-secure-store` e l'uscita chiamano `ownChange()` dopo ogni loro
+  scrittura, perché il browser non manda a una pagina l'evento di quello
+  che ha scritto lei. `listen` dentro un `try` che azzera;
+- C3: un segno d'uscita che compare ricarica ogni altra scheda, e ognuna
+  manda la sua `DELETE /session`; una scheda può ripartire fino a tre volte
+  per una sola uscita altrove. Rimedio: un segno che **sparisce** non
+  riavvia la pagina, e `settle()` all'apertura aspetta un attimo se il
+  segno è fresco;
+- C4: la guardia «nessun file dell'app li importa» non legge
+  `metro.config.js` né `index.web.ts`: in A2b va allargata o sostituita, e
+  detto nella PR; i sottopercorsi (`expo-file-system/next`) vogliono voci
+  loro nella mappa dei sostituti; il commento di `ASKING_PHOTON` deve dire
+  che il browser manda comunque `Origin`; la riga della privacy (parte E)
+  deve dire che un 503 su uno dei tre percorsi delle città sposta tutti e
+  tre su Photon per la pausa;
+- un browser senza `localStorage` non ha eventi: lì ogni pagina sa solo di
+  sé (limite noto).
 
 ## Fuori scope
 

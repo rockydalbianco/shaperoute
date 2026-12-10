@@ -4,7 +4,13 @@ import { act, renderHook } from "@testing-library/react-native";
 import { AppState, type AppStateStatus } from "react-native";
 
 import type { LiveMapApi, LiveMapBox } from "./liveMapApi";
-import { FAILED_MOST, MOVE_GAP_MS, useLiveMap, VIEW_EVERY_MS } from "./useLiveMap";
+import {
+  FAILED_MOST,
+  MOVE_GAP_MS,
+  REST_MOST_MS,
+  useLiveMap,
+  VIEW_EVERY_MS,
+} from "./useLiveMap";
 
 // The Live map asks who is in the box on screen (TASK-592 part D): when the
 // map shows, when it stops elsewhere, every VIEW_EVERY_MS on screen; never
@@ -25,14 +31,28 @@ function wait(ms: number) {
   });
 }
 
-type Answer = { status: number; body: unknown };
+type Answer = { status: number; body: unknown; headers?: Record<string, string> };
 const OK: Answer = { status: 200, body: liveMap };
 const DOWN: Answer = { status: 503, body: null };
+function tooMany(seconds: string): Answer {
+  return {
+    status: 429,
+    body: {
+      error: {
+        code: "too_many_requests",
+        message: "…",
+        suggested_distance_m: null,
+        reason: null,
+      },
+    },
+    headers: { "Retry-After": seconds },
+  };
+}
 
 function api(answer: () => Answer = () => OK) {
   const fetchFn = jest.fn(async (_input: string, _init?: RequestInit) => {
-    const { status, body } = answer();
-    return Response.json(body, { status });
+    const { status, body, headers } = answer();
+    return Response.json(body, { status, headers });
   });
   const options: LiveMapApi = {
     baseUrl: "http://api",
@@ -228,6 +248,104 @@ test("a request gone wrong keeps the dots once, then takes them away", async () 
   await wait(VIEW_EVERY_MS);
   expect(result.current.stale).toBe(false);
   expect(result.current.dots).toHaveLength(2);
+});
+
+test("told to wait, the map asks nothing until then, whatever it does", async () => {
+  let answer = OK;
+  const { fetchFn, options } = api(() => answer);
+  const { result, rerender } = await renderHook(
+    ({ box }: { box: LiveMapBox }) => useLiveMap(options, box, true),
+    { initialProps: { box: TRENTO } },
+  );
+  await wait(0);
+  expect(fetchFn).toHaveBeenCalledTimes(1);
+
+  // Too many requests: 20 s, less than a round. The dots stay, a little old.
+  answer = tooMany("20");
+  await rerender({ box: LEVICO });
+  await wait(MOVE_GAP_MS);
+  expect(fetchFn).toHaveBeenCalledTimes(2);
+  expect(result.current.stale).toBe(true);
+  expect(result.current.dots).toHaveLength(2);
+  // The map moves, the app goes and comes back: nothing is asked.
+  answer = OK;
+  await rerender({ box: CALDONAZZO });
+  await wait(MOVE_GAP_MS);
+  await goTo("background");
+  await goTo("active");
+  // Twenty seconds from the answer that said so.
+  await wait(20_000 - MOVE_GAP_MS - 1);
+  expect(fetchFn).toHaveBeenCalledTimes(2);
+  // The wait is over: at once, for the box the map shows now.
+  await wait(1);
+  expect(fetchFn).toHaveBeenCalledTimes(3);
+  expect(urls(fetchFn)[2]).toContain(`south=${CALDONAZZO.south}`);
+  expect(result.current.stale).toBe(false);
+  expect(result.current.dots).toHaveLength(2);
+});
+
+test("a wait longer than a round takes the dots away, and ends", async () => {
+  let answer = OK;
+  const { fetchFn, options } = api(() => answer);
+  const { result } = await renderHook(() => useLiveMap(options, TRENTO, true));
+  await wait(0);
+  expect(result.current.dots).toHaveLength(2);
+
+  const seconds = (VIEW_EVERY_MS * 2) / 1000;
+  answer = tooMany(String(seconds));
+  await wait(VIEW_EVERY_MS);
+  expect(fetchFn).toHaveBeenCalledTimes(2);
+  expect(result.current).toEqual({
+    dots: [],
+    more: false,
+    stale: true,
+    answered: true,
+  });
+  answer = OK;
+  await wait(VIEW_EVERY_MS * 2 - 1);
+  expect(fetchFn).toHaveBeenCalledTimes(2);
+  await wait(1);
+  expect(fetchFn).toHaveBeenCalledTimes(3);
+  expect(result.current.dots).toHaveLength(2);
+});
+
+test("a wait out of all measure is cut, and none is left behind a closed map", async () => {
+  let answer = tooMany("86400");
+  const { fetchFn, options } = api(() => answer);
+  const map = await renderHook(() => useLiveMap(options, TRENTO, true));
+  await wait(0);
+  expect(fetchFn).toHaveBeenCalledTimes(1);
+  answer = OK;
+  await wait(REST_MOST_MS - 1);
+  expect(fetchFn).toHaveBeenCalledTimes(1);
+  await wait(1);
+  expect(fetchFn).toHaveBeenCalledTimes(2);
+  expect(map.result.current.dots).toHaveLength(2);
+
+  // Closed while waiting: the wait goes with the map.
+  answer = tooMany("20");
+  await wait(VIEW_EVERY_MS);
+  const asked = fetchFn.mock.calls.length;
+  await map.unmount();
+  answer = OK;
+  await wait(REST_MOST_MS);
+  expect(fetchFn).toHaveBeenCalledTimes(asked);
+});
+
+test("somebody doing a sport the app does not know is left out, alone", async () => {
+  const [first, second] = liveMap.dots;
+  const { options } = api(() => ({
+    status: 200,
+    body: { dots: [first, { ...second, activity: "teleporting" }], more: false },
+  }));
+  const { result } = await renderHook(() => useLiveMap(options, TRENTO, true));
+  await wait(0);
+  expect(result.current).toEqual({
+    dots: [first],
+    more: false,
+    stale: false,
+    answered: true,
+  });
 });
 
 test("an answer that is not the API's draws nobody", async () => {

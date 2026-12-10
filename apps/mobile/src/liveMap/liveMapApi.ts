@@ -28,6 +28,10 @@ import { isPerson } from "../api/people";
  * The app shows a position as the server sent it: who does not follow gets
  * the centre of a cell from the server, and nothing here makes it finer.
  * Nothing of an answer is kept on the phone or written in a log.
+ *
+ * Somebody doing a sport this version of the app does not know (a newer
+ * API) is left out of the answer, alone: the others stay on the map. A dot
+ * wrong in any other way is still no answer at all.
  */
 
 export type LiveMapApi = {
@@ -149,8 +153,9 @@ export function takeLiveOffMap(
   );
 }
 
-/** GET /live-map: who is in `box`, as the one who asks may see them. Null
- * when `box` is no box: nothing is asked. */
+/** GET /live-map: who is in `box`, as the one who asks may see them,
+ * without who does a sport the app does not know. Null when `box` is no
+ * box: nothing is asked. */
 export function fetchLiveMap(
   api: LiveMapApi,
   box: LiveMapBox,
@@ -164,8 +169,18 @@ export function fetchLiveMap(
     api.baseUrl,
     `/live-map?${query}`,
     { method: "GET", token: api.token },
-    isLiveMapView,
+    isLiveMapAnswer,
     options(api),
+  ).then((answer) =>
+    answer.kind === "ok"
+      ? {
+          kind: "ok",
+          value: {
+            dots: answer.value.dots.filter(isLiveMapDot),
+            more: answer.value.more,
+          },
+        }
+      : answer,
   );
 }
 
@@ -188,11 +203,14 @@ export function isLiveMapPref(body: unknown): body is LiveMapPref {
 const isNumberOrNothing = isNullable(isFiniteNumber);
 const isStringOrNothing = isNullable(isString);
 
-export function isLiveMapDot(value: unknown): value is LiveMapDot {
+/** A dot whose sport may be one the app does not know yet. */
+type DotOfAnySport = Omit<LiveMapDot, "activity"> & { activity: string };
+
+function isDotOfAnySport(value: unknown): value is DotOfAnySport {
   return (
     isRecord(value) &&
     isPerson(value.person) &&
-    (RUN_ACTIVITIES as readonly unknown[]).includes(value.activity) &&
+    isString(value.activity) &&
     (value.state === "live" || value.state === "paused") &&
     isFiniteNumber(value.lat) &&
     isFiniteNumber(value.lon) &&
@@ -203,6 +221,25 @@ export function isLiveMapDot(value: unknown): value is LiveMapDot {
     isStringOrNothing(value.share_id) &&
     (value.distance_m === undefined || isNumberOrNothing(value.distance_m)) &&
     (value.duration_s === undefined || isNumberOrNothing(value.duration_s))
+  );
+}
+
+export function isLiveMapDot(value: unknown): value is LiveMapDot {
+  return (
+    isDotOfAnySport(value) &&
+    (RUN_ACTIVITIES as readonly string[]).includes(value.activity)
+  );
+}
+
+const isDotsOfAnySport = isArrayOf(isDotOfAnySport);
+
+/** What GET /live-map answers, as it comes: every dot a dot, whatever its
+ * sport. `fetchLiveMap` keeps the ones the app can draw. */
+function isLiveMapAnswer(
+  body: unknown,
+): body is { dots: DotOfAnySport[]; more: boolean } {
+  return (
+    isRecord(body) && isDotsOfAnySport(body.dots) && typeof body.more === "boolean"
   );
 }
 

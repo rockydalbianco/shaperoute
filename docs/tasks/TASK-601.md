@@ -265,7 +265,14 @@ arco che entra in `q(e)` come gli altri bonus. Nessuna riga prima del sì.
    un interruttore «Prefer quiet streets» acceso di default per corsa e
    camminata, dopo la prova sui percorsi a occhio.
 
-Risposte: _(da raccogliere)_
+Risposte:
+
+1. **2026-12-10, «Sì, così»**: l'ordine proposto. Prima strade tranquille
+   (malus alle strade trafficate senza marciapiede) e vie pedonali o col
+   marciapiede (bonus); la luce come preferenza in più; i parchi dopo, con
+   la fase C.
+2. _(da chiedere)_
+3. _(da chiedere dopo la 2)_
 
 ## Criteri di accettazione della parte 0
 

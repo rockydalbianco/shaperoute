@@ -262,6 +262,24 @@ export function shownOn(day: Day, place: LatLon | null): Shown {
   return seasonOn(day, place) ?? weekShapeOn(day);
 }
 
+/**
+ * A text shown in capitals («CHRISTMAS», «SAN VALENTINO»), as a screen
+ * reader should say it (TASK-595 part C): in small letters but the first,
+ * so VoiceOver reads a word and not its letters one by one. It is the same
+ * translated text, only its case changes; a text not all in capitals is
+ * left as it is.
+ */
+export function spokenText(text: string, locale: string = appLanguage()): string {
+  if (
+    text !== text.toLocaleUpperCase(locale) ||
+    text === text.toLocaleLowerCase(locale)
+  ) {
+    return text;
+  }
+  const small = text.toLocaleLowerCase(locale);
+  return small.charAt(0).toLocaleUpperCase(locale) + small.slice(1);
+}
+
 /** «until Dec 26» in the app's language. */
 export function untilLabel(until: Day, locale: string = appLanguage()): string {
   const date = new Date(until.year, until.month - 1, until.day).toLocaleDateString(

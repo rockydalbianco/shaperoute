@@ -1,6 +1,6 @@
 import type { Activity, LatLon } from "@shaperoute/shared-types";
 import { type ReactElement, useEffect, useMemo, useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { AppState, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import type { DrawAgainDoor } from "../feed/drawAgainDoor";
 import { t } from "../i18n";
@@ -13,7 +13,7 @@ import { CARD_SHARE } from "./RecommendedRow";
 import type { RecommendedRoute } from "./recommendedRoutes";
 import { fetchSeason } from "./seasonRoutes";
 import { seasonToday } from "./seasonClock";
-import { type Day, shownOn, untilLabel } from "./seasons";
+import { type Day, dayNumber, shownOn, spokenText, untilLabel } from "./seasons";
 
 /** How far «Draw it near me» draws the season's shape. */
 export const SEASON_DRAW_M = 5000;
@@ -35,6 +35,49 @@ type Props = {
   fetchFn?: typeof fetch;
   apiKeyValue?: string | null;
 };
+
+/** A little after midnight, so the phone's clock is surely on the new day. */
+export const AFTER_MIDNIGHT_MS = 1000;
+
+/**
+ * The day of the row (TASK-595 part C): `today` when given, else the
+ * phone's own, looked at again at the next midnight and each time the app
+ * comes back in front. A screen left open overnight shows the new day's
+ * season, and a new shape of the week on Monday. The timer and the
+ * listener end with the row.
+ */
+function useSeasonDay(today: Day | undefined): Day {
+  const [clockDay, setClockDay] = useState<Day>(seasonToday);
+  useEffect(() => {
+    if (today !== undefined) {
+      return;
+    }
+    // The same day keeps its object: nothing shown changes.
+    const lookAgain = () =>
+      setClockDay((was) => {
+        const now = seasonToday();
+        return dayNumber(now) === dayNumber(was) ? was : now;
+      });
+    lookAgain();
+    const now = new Date();
+    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    // A new day sets a new timer (this effect again); the same one, none.
+    const timer = setTimeout(
+      lookAgain,
+      midnight.getTime() - now.getTime() + AFTER_MIDNIGHT_MS,
+    );
+    const subscription = AppState.addEventListener("change", (next) => {
+      if (next === "active") {
+        lookAgain();
+      }
+    });
+    return () => {
+      clearTimeout(timer);
+      subscription.remove();
+    };
+  }, [today, clockDay]);
+  return today ?? clockDay;
+}
 
 const NO_DOOR: DrawAgainDoor = () => undefined;
 
@@ -58,7 +101,7 @@ export function SeasonRow({
   fetchFn,
   apiKeyValue,
 }: Props) {
-  const day = useMemo(() => today ?? seasonToday(), [today]);
+  const day = useSeasonDay(today);
   const lat = near?.[0];
   const lon = near?.[1];
   const shown = useMemo(
@@ -113,13 +156,23 @@ export function SeasonRow({
     return null;
   }
   const cardWidth = Math.round(width * CARD_SHARE);
+  const title = t(shown.title);
+  const until = untilLabel(shown.until);
   return (
     <View style={styles.section} testID="season-row">
-      <SectionHeader
-        title={t(shown.title)}
-        colour={color.section.explore}
-        trailing={<Text style={styles.until}>{untilLabel(shown.until)}</Text>}
-      />
+      {/* The name is shown in capitals; a screen reader hears it as words. */}
+      <View
+        accessible
+        accessibilityRole="header"
+        accessibilityLabel={`${spokenText(title)}, ${until}`}
+        testID="season-title"
+      >
+        <SectionHeader
+          title={title}
+          colour={color.section.explore}
+          trailing={<Text style={styles.until}>{until}</Text>}
+        />
+      </View>
       <Text style={styles.line}>{t(shown.line)}</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false}>
         <View style={styles.row}>

@@ -6,9 +6,9 @@ la parte A (e-bike)
 **Fase**: 5 · **Branch**: `docs/TASK-605-part-0` (spinto senza PR, nel lotto
 del Coordinatore)
 **ADR**: ADR-0471 (proposta) · numeri dal Coordinatore (fork 6)
-**Migrazione**: `0119` riservata, da confermare (Coordinatore, fork 6,
-2026-12-10): serve alla parte A se l'utente sceglie l'e-bike per primo;
-se a fine parte 0 non serve, si libera. Ogni parte dopo chiede la sua.
+**Migrazione**: `0120_e_biking.sql` per la parte A (Coordinatore, fork 6,
+2026-12-12: la `0119` passa a TASK-533 G2b, la vela, che entra prima e
+allarga gli stessi CHECK). Ogni parte dopo chiede la sua.
 
 ## Obiettivo
 
@@ -132,7 +132,7 @@ Ogni parte segue la ricetta: 1 motore + contratto + API (profilo nascosto),
 2 app («Soon»), poi l'accensione col sì dell'utente dopo il server. La
 lista vera dei file va al Coordinatore prima del codice di ogni parte.
 
-- **A — E-bike** (S). A1 motore + contratto + API + migrazione `0119` (riservata, da confermare)
+- **A — E-bike** (S). A1 motore + contratto + API + migrazione `0120`
   (allarga `runs`, `favorites`, `group_runs`); A2 app (profilo, riga in
   «Settings», Strava `EBikeRide`, Salute come bici, calorie sue, record
   suoi), «Soon» fino al server.
@@ -297,7 +297,7 @@ A1 services/route-engine/route_engine/walking.py               (DRAWN_AS)
    services/api/shaperoute_api/activities.py                   (Literal)
    services/api/shaperoute_api/personal_bests.py               (Literal)
    services/api/shaperoute_api/reads.py                        (NEWER_ACTIVITIES)
-   services/api/migrations/0119_e_biking.sql                   (nuovo)
+   services/api/migrations/0120_e_biking.sql                   (nuovo)
    services/api/tests/test_e_biking_api.py                     (nuovo)
    apps/mobile/src/sports/e_biking.ts                          (nuovo, nascosto)
    apps/mobile/src/sports/index.ts                             (registro)
@@ -354,12 +354,58 @@ E1 services/route-engine/route_engine/grass.py, grass_running.py (nuovi)
 E2, E3 come A1 e A2
 ```
 
+## Parte A — la lista approvata (Coordinatore, fork 6, 2026-12-12)
+
+La lista provvisoria qui sopra vale come stima; questa è quella vera.
+`walking.py` dà `API_ACTIVITIES` all'API e `test_sport_registry_api.py`
+vuole `contract.json["activities"] == API_ACTIVITIES`: il motore da solo fa
+la CI rossa. Quindi, come il gravel (#875):
+
+- **A1 — una PR, la unisce l'utente** dopo una rilettura indipendente:
+  motore (`walking.py`: `e_biking` disegnato come `cycling`, 10–30 km;
+  `tests/test_walking.py`, `tests/test_e_biking.py` nuovo), contratto
+  (`src/sports/e_biking.ts` nuovo, `src/sports/index.ts`, `src/index.ts`
+  per `PersonalBest`, fixture `contract.json`, `run-activities.json`,
+  `reads.json`, `route-request-e_biking.json` nuova, `test/eBiking.test.ts`
+  nuovo, `test/sportRegistry.test.ts`), API (`sports/e_biking.py` nuovo,
+  `sports/__init__.py`, `activities.py`, `personal_bests.py`, `reads.py`,
+  `group_shape_rules.py`, `course_file.py`, `gallery_page.py`,
+  `gym_plans.py`, `migrations/0120_e_biking.sql` nuova su `runs`,
+  `favorites`, `group_runs`, `run_bests`; `tests/test_e_biking_api.py`
+  nuovo, `test_sport_registry_api.py`, `test_record_only.py`,
+  `test_personal_bests.py`, `test_course_file.py`,
+  `test_group_shape_rules.py`), app col profilo nascosto
+  (`sports/e_biking.ts` nuovo, `sports/index.ts`, `eBikeProfile.test.ts`
+  nuovo, `sportProfiles.test.ts`, `activityName.test.ts`,
+  `watch/watchSports.ts` con `NOT_ON_WATCH`), `engine.zip` per ultimo.
+- **A2 — app, «Soon»**, dopo A1: `settings/sport.ts`, `sportFamilies.ts`,
+  `RunNoRouteButton.tsx`, `imports/fit.ts`, `imports/fileTrack.ts`,
+  `PublicParts.tsx`, `postMetrics.ts`, `GroupRunForm.tsx`,
+  `PersonalBests.tsx`, `gym/outingHistory.ts`, `stretch/today.ts`,
+  `sportSigns/sportIcons.ts`, i18n (nel proprio blocco in fondo), i test.
+- **A3 — sito**, al turno del sito: `site/p/texts.js`, `site/content.js`,
+  `site/live/view.js`, `site/tests/live.test.mjs`.
+
+Condizioni del Coordinatore:
+
+1. Nessun codice di A1 prima del «turno motore a 605», dopo 533 G2b in
+   `main`; A1 parte da quel `main`.
+2. File caldi, solo le righe dello sport nuovo: `activities.py`,
+   `reads.py`, `sports/index.ts`, `src/index.ts`, le tre fixture,
+   `engine.zip`; `gallery_page.py` dopo #2277 (596) e
+   `group_shape_rules.py` dopo #2276 (602): si unisce `main` prima.
+3. Le app vecchie (OTA 39–43, 1.2.2) non ricevono mai `e_biking` in una
+   lettura che non sanno leggere (`X-MuW-Reads`, ADR-0328): una prova nel
+   contratto, come per la vela.
+4. L'impronta invariata si mostra: `test_same_routes` verde senza righe in
+   `SAME_ROUTES_AS` (`walking.py` è in `WALK_ONLY`).
+
 ## Server, migrazioni, motore
 
 - **Migrazioni**: una per parte che aggiunge un'attività (A, B3, C2, D,
   E2): allarga i CHECK `activity` di `runs` e, se lo sport si disegna, di
   `favorites` e `group_runs`, leggendo il CHECK e allargandolo (come
-  `0047_gym.sql`). `0119` riservata ad A, da confermare; le altre si chiedono al
+  `0047_gym.sql`). `0120` ad A; le altre si chiedono al
   Coordinatore quando ci si arriva.
 - **Server**: ogni parte con migrazione è un passo sul server col sì
   dell'utente. B2 è un passo a sé (zone del cicloturismo da un estratto

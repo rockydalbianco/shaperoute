@@ -278,6 +278,9 @@ class WebSession:
         if limited is not None:
             await limited(scope, receive, self.answering(send, cookies))
             return
+        # When it was counted: what the API refuses is given back to the
+        # minute it was counted in, and to no other.
+        counted = self.limits.mark()
         if scope["method"] == "POST" and PROVIDER_SIGN_IN.fullmatch(scope["path"]):
             refused = refuse(503, "provider_unavailable", NO_PROVIDERS)
             await refused(scope, receive, self.answering(send, no_cookies))
@@ -286,10 +289,12 @@ class WebSession:
         answered = self.answering(send, cookies)
 
         async def answering(message: Message) -> None:
-            # What the API made of the request, for the counts that are of
-            # what it took (web_limits.py).
+            # What the API made of the request: what it refused is given
+            # back to the counts of all the web (web_limits.py).
             if message["type"] == "http.response.start":
-                self.limits.answered(scope["method"], scope["path"], message["status"])
+                self.limits.answered(
+                    scope["method"], scope["path"], message["status"], counted
+                )
             await answered(message)
 
         if not (scope["method"] == "DELETE" and scope["path"] == "/session"):

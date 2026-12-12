@@ -95,12 +95,26 @@ export type HealthRoutes = {
    * when the sheet goes, whatever was answered. */
   ask: () => Promise<void>;
   /** The latest workouts of other apps, at most MOST_WORKOUTS, with
-   * whether each has a route. */
-  workouts: (nowMs: number) => Promise<RouteWorkout[]>;
+   * whether each has a route; with `sinceMs`, only those that started
+   * after it (the card of the Feed, TASK-598 part F). */
+  workouts: (nowMs: number, sinceMs?: number) => Promise<RouteWorkout[]>;
   /** The route of one of them as the points of a file; null when it has
    * none. */
   track: (id: string) => Promise<FileTrack | null>;
 };
+
+/** How many workouts one question to Apple Health asks for. */
+export const WORKOUTS_PAGE = MOST_WORKOUTS * 2;
+
+/** The most questions one listing asks: past this, MuW's own workouts fill
+ * the phone's history and the list stops (TASK-598 part F). */
+export const MOST_PAGES = 5;
+
+/** How many listed workouts are kept with their track, to open: those of
+ * the list on the screen, which the Feed's card mostly shares, with some
+ * room. Each is up to thousands of points, kept while the app is open (the
+ * review of #2270, S3). */
+export const MOST_KEPT = 40;
 
 /** HKWorkoutActivityType, Apple's own numbers, of the sports whose track
  * MuW draws; the others are none of MuW's. */
@@ -148,62 +162,102 @@ export function routePoints(
 /** Apple Health as a reader of the workouts of other apps and their
  * routes. */
 export function appleHealthRoutes(kit: RouteKitModule): HealthRoutes {
-  // The workouts last listed, to read the route of the one picked.
-  const listed = new Map<string, KitRouteWorkout>();
-  const routesOf = async (found: KitRouteWorkout) => {
-    try {
-      return await found.getWorkoutRoutes();
-    } catch {
-      return [];
+  // The workouts listed, with their track (TASK-598 part F). A route is
+  // read from Apple Health once while the app is open: the one picked
+  // opens without reading it again, and a later listing (the Feed's card,
+  // each time the app comes back) reuses it. One with no route yet is read
+  // again: a watch may write its route after the workout. A later listing
+  // adds to them and never empties them, so a list on the screen still
+  // opens what it shows while the card looks; the oldest go past
+  // MOST_KEPT.
+  const listed = new Map<string, { track: FileTrack | null }>();
+  const keep = (id: string, track: FileTrack | null) => {
+    listed.delete(id);
+    listed.set(id, { track });
+    while (listed.size > MOST_KEPT) {
+      const oldest = listed.keys().next().value;
+      if (oldest === undefined) {
+        break;
+      }
+      listed.delete(oldest);
     }
+  };
+  const trackOf = async (found: KitRouteWorkout): Promise<FileTrack | null> => {
+    let routes: Awaited<ReturnType<KitRouteWorkout["getWorkoutRoutes"]>>;
+    try {
+      routes = await found.getWorkoutRoutes();
+    } catch {
+      return null;
+    }
+    if (!routes.some((route) => route.locations.length >= 2)) {
+      return null;
+    }
+    const points = routePoints(routes);
+    return points.length < 2
+      ? null
+      : { points, sport: sportOfWorkout(found.workoutActivityType) };
   };
   return {
     ask: async () => {
       await kit.requestAuthorization({ toRead: [...ROUTE_READ_TYPES] });
     },
-    workouts: async (nowMs) => {
-      const found = await kit.queryWorkoutSamples({
-        filter: { date: { startDate: new Date(0), endDate: new Date(nowMs) } },
-        // More than shown: MuW's own are left out after.
-        limit: MOST_WORKOUTS * 2,
-        ascending: false,
-      });
-      listed.clear();
+    workouts: async (nowMs, sinceMs) => {
       const shown: RouteWorkout[] = [];
-      for (const kitWorkout of found) {
-        const workout = workoutFrom(kitWorkout);
-        if (workout === null || isMuw(workout.sourceBundleId)) {
-          continue;
+      const seen = new Set<string>();
+      let before = nowMs;
+      // Page after page, the latest first, until MOST_WORKOUTS of other
+      // apps: MuW's own are left out after each question, so a person who
+      // records much with MuW still sees a COROS' (TASK-598 part F).
+      for (let page = 0; page < MOST_PAGES && shown.length < MOST_WORKOUTS; page += 1) {
+        const found = await kit.queryWorkoutSamples({
+          filter: {
+            date: { startDate: new Date(sinceMs ?? 0), endDate: new Date(before) },
+          },
+          limit: WORKOUTS_PAGE,
+          ascending: false,
+        });
+        let oldest = before;
+        for (const kitWorkout of found) {
+          const workout = workoutFrom(kitWorkout);
+          if (workout === null) {
+            continue;
+          }
+          oldest = Math.min(oldest, workout.startMs);
+          if (
+            seen.has(workout.id) ||
+            isMuw(workout.sourceBundleId) ||
+            (sinceMs !== undefined && workout.startMs <= sinceMs)
+          ) {
+            continue;
+          }
+          seen.add(workout.id);
+          if (shown.length === MOST_WORKOUTS) {
+            break;
+          }
+          // One at a time: a route is thousands of points.
+          const track = listed.get(workout.id)?.track ?? (await trackOf(kitWorkout));
+          keep(workout.id, track);
+          shown.push({
+            id: workout.id,
+            startMs: workout.startMs,
+            endMs: workout.endMs,
+            metres: workout.metres,
+            sourceName: workout.sourceName,
+            sport: sportOfWorkout(workout.activityType),
+            hasRoute: track !== null,
+          });
         }
-        if (shown.length === MOST_WORKOUTS) {
+        // The last page, or one that does not go further back.
+        if (found.length < WORKOUTS_PAGE || oldest >= before) {
           break;
         }
-        // One at a time: a route is thousands of points.
-        const routes = await routesOf(kitWorkout);
-        listed.set(workout.id, kitWorkout);
-        shown.push({
-          id: workout.id,
-          startMs: workout.startMs,
-          endMs: workout.endMs,
-          metres: workout.metres,
-          sourceName: workout.sourceName,
-          sport: sportOfWorkout(workout.activityType),
-          hasRoute: routes.some((route) => route.locations.length >= 2),
-        });
+        // The next question ends where this one did; the ones on its edge
+        // come again and are passed over as seen.
+        before = oldest;
       }
       return shown;
     },
-    track: async (id) => {
-      const kitWorkout = listed.get(id);
-      if (kitWorkout === undefined) {
-        return null;
-      }
-      const points = routePoints(await routesOf(kitWorkout));
-      if (points.length < 2) {
-        return null;
-      }
-      return { points, sport: sportOfWorkout(kitWorkout.workoutActivityType) };
-    },
+    track: async (id) => listed.get(id)?.track ?? null,
   };
 }
 

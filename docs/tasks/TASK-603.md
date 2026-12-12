@@ -195,8 +195,9 @@ salto alla pagina.
 
 ## Prima di accendere READINESS_ON
 
-1. **Copia del sito sul server** (pagina privacy con «Pronto oggi?»): la fa
-   il Coordinatore col sì dell'utente (in arrivo il 2026-12-12).
+1. ~~**Copia del sito sul server**~~ — **fatta** il 2026-12-12 (~04:05Z) dal
+   Coordinatore, da main 67c3e8ca: l'informativa online ha «Pronto oggi?»,
+   data 12 dicembre, nelle 5 lingue.
 2. **Punto 3 della scansione**: `HEALTH_ENERGY_ON` acceso (build nativa di
    TASK-489) oppure la scheda nascosta finché non c'è una fonte di
    attività.

@@ -235,6 +235,20 @@ previsioni 6–10 di TASK-592 così come sono?». Restano da approvare i testi
     solo se ci stavi passando. Prezzo accettato: dopo ogni sosta si
     ricompare agli sconosciuti circa 5 minuti più tardi. È F1 della
     revisione di #2291. Condizione di `LIVE_MAP_ON`.
+20. **Ogni sosta di 2 minuti o più nascosta agli sconosciuti** — «Sì,
+    nascondile» (2026-12-12, risposta data al Coordinatore nella sua
+    sessione e riferita da lui; l'ora Z la tiene lui), alla domanda
+    «Mappa Live: nascondo agli sconosciuti ogni sosta di 2 minuti o
+    più?», dopo la spiegazione: oggi chi si ferma meno di 6–8 minuti e
+    riparte in fretta può comparire agli sconosciuti vicino alla sosta (a
+    piedi un minuto o due, in bici fino a ~4 minuti, in auto fino a
+    ~4,5); il rimedio nasconde ogni sosta di 2 minuti o più; prezzo: chi
+    va sotto i 6 km/h per un minuto (per esempio tornanti in salita)
+    sparisce agli sconosciuti per un minuto o due; chi ti segue vede
+    sempre tutto. Regola: per chi non ti segue nessun punto se il posto di
+    un minuto prima o di un minuto dopo quello di 5 minuti fa è entro
+    100 m da esso (`earlier` resta). È S1b della revisione di #2291: PR
+    piccola da main dopo #2291. Condizione di `LIVE_MAP_ON`, con N1.
 
 ### Gli orari dei turni dell'utente (UTC)
 
@@ -926,8 +940,8 @@ vale per uno sport di cui il server non ha il nome.
         solo chi si ferma meno di ~1,2 minuti, per qualche decina di
         secondi. Prezzo per l'utente: chi va sotto i 6 km/h per un minuto
         (tornanti in salita, un incrocio) sparisce agli sconosciuti per un
-        minuto o due. È una scelta di prezzo: la chiede il Coordinatore;
-        poi una PR piccola S1b.
+        minuto o due. È una scelta di prezzo: chiesta dal Coordinatore,
+        **risposta «Sì, nascondile» = scelta 20**; poi una PR piccola S1b.
       - **N1 (migrazione 0121) con un indice `(share_id, at)`**: oltre
         all'ora d'arrivo dei punti (per `STILL_AFTER`), un telefono avanti
         fino a un giorno (`CLOCK_AHEAD`) fa leggere a `slow` ed `earlier`

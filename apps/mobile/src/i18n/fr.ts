@@ -5355,4 +5355,17 @@ export const FR: Table = {
   "{count} live now": "{count} en direct maintenant",
   "{count}+ live now": "{count}+ en direct maintenant",
   // end of TASK-592 part D
+  // src/settings/AppsDevicesSetting.tsx, AppsDevicesPage.tsx (TASK-607 part A; texts approved by the user on 2026-12-12, «Approvo»)
+  "Apps and devices": "Apps et appareils",
+  "Connect Strava, Apple Health, your watch or a file":
+    "Connecte Strava, Apple Santé, ta montre ou un fichier",
+  "Apple Health": "Apple Santé",
+  "MuW can save your activities there and, when you ask it to, read your workouts, heart rate and sleep.":
+    "MuW peut y enregistrer tes activités et, quand tu le demandes, lire tes entraînements, ton rythme cardiaque et ton sommeil.",
+  "Change what MuW can read in the iPhone's Settings.":
+    "Change ce que MuW peut lire dans les Réglages de l'iPhone.",
+  "Apple Watch": "Apple Watch",
+  "Install MuW from the Watch app on your iPhone.":
+    "Installe MuW depuis l'app Watch de ton iPhone.",
+  // end of TASK-607 part A
 };

@@ -206,6 +206,17 @@ previsioni 6–10 di TASK-592 così come sono?». Restano da approvare i testi
     detto all'utente e accettato: chi cammina, arrampica, nuota, fa yoga o
     palestra non compare quasi mai agli sconosciuti; chi segue vede
     sempre. È S1 della revisione di #2272. Condizione di `LIVE_MAP_ON`.
+18. **Agli sconosciuti niente distanza e niente tempo** — «Toglili del
+    tutto» (2026-12-12T03:19:56Z, alla domanda «Agli sconosciuti distanza
+    e tempo arrotondati, e mai «in pausa»: va bene?», dove la proposta era
+    arrotondarli e l'alternativa «più severa» toglierli): sulla scheda di
+    chi non ti segue non ci sono distanza né tempo. Lo stato «in pausa»:
+    la domanda lo metteva nella proposta («mai in pausa, resta sempre in
+    corso») e l'alternativa era detta più severa, quindi è letto come
+    compreso — per uno sconosciuto lo stato è sempre «in corso». È una
+    lettura dell'agente, scritta all'utente nella risposta. Chi ti segue
+    vede numeri e pausa come prima. È S2 della revisione di #2272.
+    Condizione di `LIVE_MAP_ON`.
 
 ### Gli orari dei turni dell'utente (UTC)
 
@@ -818,7 +829,19 @@ vale per uno sport di cui il server non ha il nome.
     (`live_share_recipients`), una live del Feed per «everyone», i contatti
     del check-in. Conseguenza detta all'utente: chi comincia a seguire
     durante una gara la vede dalla prossima, a meno che gli si mandi la
-    live. Lista al Coordinatore il 2026-12-12.
+    live. Lista al Coordinatore il 2026-12-12. **PR #2292, in bozza**
+    (2026-12-12): `follows.followed_by_sql`, il ramo «followers» di
+    `MAY_SEE_SQL`, e in `planned_lives.py` sia `seen_sql` (la live
+    pianificata aperta, il profilo) sia `mine_or_followed_sql` (la riga
+    «Live» del Feed); una live pianificata senza share, o con la share
+    fermata, conta come non iniziata. Conta l'ora in cui il follow è
+    **accettato**: una richiesta chiesta prima e accettata durante, e chi
+    smette e ricomincia a seguire durante, sono «di dopo». **Cambia l'app
+    di oggi** (TASK-468), non è dietro `LIVE_MAP_ON`: per questo resta in
+    bozza finché l'utente non conferma a parole la conseguenza su riga
+    «Live» del Feed, profilo e live pianificata aperta (scritta dopo il
+    suo sì); poi `live_map.py` + prove + `API.md` dopo il merge di #2291,
+    e la rilettura indipendente, obbligatoria.
   - **S1 — l'arrivo per chi è lento o resta fermo.** I 5 minuti
     nascondono l'arrivo solo a chi va veloce e chiude subito: a 5 km/h in
     5 minuti si fanno 400 m, meno di una cella; e chi resta all'arrivo con
@@ -831,13 +854,22 @@ vale per uno sport di cui il server non ha il nome.
     dell'utente, 2026-12-12T02:47:02Z: «Sì, va bene» = scelta 17**, con la
     regola minima del revisore. Codice: una riga in `live_map._dot` +
     prove (fermo coi punti che arrivano; arrivo a 5 km/h) + `API.md`;
-    lista al Coordinatore il 2026-12-12.
+    lista al Coordinatore il 2026-12-12. **PR #2291** (`HIDDEN_NOW_M`;
+    anche `tests/test_live_cheers.py`, una prova, con l'ok del
+    Coordinatore), «pronta» a 12be77c0 il 2026-12-12, dal revisore
+    indipendente.
   - **S2 — distanza, tempo e stato sono di adesso** accanto a un posto di
     5 minuti fa: chi guarda ogni 30 s ricava quanta strada c'è fra la
     cella e la persona, e alla fine quanta fra l'ultima cella e l'arrivo.
     Proposta: per gli sconosciuti distanza arrotondata al km, tempo a 5
     minuti, stato sempre «live» (la scheda approvata resta); oppure
-    toglierli. Da chiedere dopo S1.
+    toglierli. **Risposta dell'utente, 2026-12-12T03:19:56Z: «Toglili del
+    tutto» = scelta 18.** Codice, dopo #2291 (stessa funzione): in
+    `live_map._dot` per chi non è `near` `distance_m` e `duration_s`
+    assenti e stato sempre `live`; l'app non cambia (la scheda già non
+    mostra ciò che manca), ma l'esempio `fixtures/live-map.json` ha uno
+    sconosciuto in pausa coi numeri, e due prove dell'app lo leggono.
+    Lista al Coordinatore il 2026-12-12.
   - **N1** (nota, non scelta): un orologio del telefono indietro e poi
     corretto a metà attività mostra per 5 minuti un posto di pochi secondi
     prima. Si chiude con un'ora di arrivo del server sui punti

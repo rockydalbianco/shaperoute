@@ -25,6 +25,15 @@ this.
 
 Only the members see a shape: for anyone else it is not there (404). A
 holder who left the group holds nothing: its piece is free again, read so.
+A piece done by who left the group stays done, by «a former member»: no
+name, no picture (the user's choice of 2026-12-10, part A2).
+
+Starting shapes is limited (part A2): a shape started counts even once
+cancelled, so starting, cancelling and starting again cannot send the
+group a push each time. At most STARTED_BY_ACCOUNT in STARTED_WINDOW by one
+account, in any group, and STARTED_IN_GROUP in a group by all its members;
+past it, 429 and no push. Counted in the database, so every worker of the
+API sees the same.
 
 The pushes (push.py), after the write: group_shape_new to the members but
 who started it and who muted the group; group_shape_piece_done to the others
@@ -38,6 +47,7 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import threading
 from collections.abc import AsyncIterator, Callable, Sequence
 from contextlib import asynccontextmanager
@@ -101,6 +111,10 @@ CHECK_EVERY_S = 15 * 60.0
 LISTED = 20
 KEY_PATTERN = r"^[a-z0-9]{8,40}$"
 LANGUAGES = ("en", "de", "it", "es", "fr")
+# Shapes started, cancelled ones too, in a window (part A2).
+STARTED_WINDOW = timedelta(hours=1)
+STARTED_BY_ACCOUNT = 3
+STARTED_IN_GROUP = 6
 
 NO_SHAPE = "No group shape with this id."
 NO_PIECE = "No piece with this number."
@@ -119,6 +133,9 @@ RUN_NOT_RECORDED = "Only an activity recorded with MuW can draw a piece."
 RUN_OTHER_SPORT = "This activity is of another sport than the shape's."
 RUN_OUTSIDE = "This activity is outside the shape's days."
 RUN_USED = "This activity drew another piece of this shape already."
+TOO_MANY_STARTED = (
+    "Too many group shapes started in an hour: wait a while and try again."
+)
 ONLY_STARTER_OR_ADMINS = (
     "Only who started the shape, or the group's admin and co-admins, can cancel it."
 )
@@ -161,9 +178,13 @@ class GroupShapePieceBody(BaseModel):
     length_m: int
     state: PieceState
     person: PersonBody | None
-    """Who holds or did it; null when free, when that account is gone, or
-    when a block stands between it and the viewer."""
+    """Who holds or did it; null when free, when that account is gone, when
+    who did it left the group, or when a block stands between it and the
+    viewer."""
     mine: bool
+    former_member: bool = False
+    """Done by who is no longer a member of the group (part A2): shown as
+    «a former member», never with a name or a picture."""
 
 
 class GroupShapeBody(BaseModel):
@@ -267,8 +288,9 @@ SHAPE_COLUMNS = (
 
 
 # The pieces as `viewer` sees them: a holder who is no longer a member holds
-# nothing; who holds or did a piece is shown unless a block or a hiding
-# keeps the two apart.
+# nothing; who did a piece and is no longer a member is a former member,
+# without a name or a picture; who holds or did a piece is shown unless a
+# block or a hiding keeps the two apart.
 def _pieces_sql(photo_urls: bool) -> str:
     return (
         "SELECT pc.n, pc.done_at IS NOT NULL AS done,"
@@ -279,10 +301,15 @@ def _pieces_sql(photo_urls: bool) -> str:
         " (pc.done_at IS NULL AND pc.holder_id IS NOT NULL AND EXISTS ("
         "   SELECT 1 FROM group_members m WHERE m.group_id = %(group)s"
         "   AND m.user_id = pc.holder_id)) AS held,"
+        " (pc.done_at IS NOT NULL AND pc.done_by IS NOT NULL AND NOT EXISTS ("
+        "   SELECT 1 FROM group_members m WHERE m.group_id = %(group)s"
+        "   AND m.user_id = pc.done_by)) AS former,"
         f" {person_columns(photo_urls)}"
         " FROM group_shape_pieces pc"
         " LEFT JOIN users u ON u.id = CASE WHEN pc.done_at IS NOT NULL"
         "  THEN pc.done_by ELSE pc.holder_id END"
+        "  AND EXISTS (SELECT 1 FROM group_members m WHERE m.group_id = %(group)s"
+        "   AND m.user_id = u.id)"
         f"  AND NOT {apart_sql('%(viewer)s', 'u.id')}"
         " LEFT JOIN profile_photos p ON p.user_id = u.id"
         " WHERE pc.shape_id = %(shape)s ORDER BY pc.n"
@@ -380,6 +407,32 @@ def _listeners(
     return tuple(int(row["user_id"]) for row in rows)
 
 
+def _started_few(
+    conn: Connection[DictRow], group_id: UUID, user_id: int, now: datetime
+) -> None:
+    """429 when the account, or the group, started too many shapes in the
+    last STARTED_WINDOW, the cancelled ones too; under the group's lock."""
+    since = now - STARTED_WINDOW
+    for column, value, most in (
+        ("created_by", user_id, STARTED_BY_ACCOUNT),
+        ("group_id", group_id, STARTED_IN_GROUP),
+    ):
+        row = conn.execute(
+            f"SELECT count(*) AS n, min(starts_at) AS first FROM group_shapes"
+            f" WHERE {column} = %s AND starts_at > %s",
+            (value, since),
+        ).fetchone()
+        assert row is not None
+        if int(row["n"]) >= most:
+            wait = row["first"] + STARTED_WINDOW - now
+            raise AccountError(
+                429,
+                "too_many_requests",
+                TOO_MANY_STARTED,
+                max(1, math.ceil(wait.total_seconds())),
+            )
+
+
 def _missing(conn: Connection[DictRow], shape_id: UUID) -> int:
     row = conn.execute(
         "SELECT count(*) AS n FROM group_shape_pieces WHERE shape_id = %s"
@@ -425,6 +478,7 @@ class GroupShapes:
             assert members is not None
             if body.pieces > int(members["n"]):
                 raise AccountError(422, "invalid_request", TOO_MANY_PIECES)
+            _started_few(conn, group_id, user_id, now)
             going = conn.execute(
                 "SELECT 1 FROM group_shapes WHERE group_id = %s"
                 " AND cancelled_at IS NULL AND done_at IS NULL AND ends_at + %s > %s",
@@ -749,6 +803,7 @@ class GroupShapes:
                         else _person(piece)
                     ),
                     mine=state != "free" and piece["who"] == viewer,
+                    former_member=bool(piece["former"]),
                 )
             )
         starter = None

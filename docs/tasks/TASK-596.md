@@ -159,8 +159,10 @@ dall'agente e rilette dall'utente come al solito):
 > without a map, without its first and last 300 metres and without any
 > coordinates, with your username, what it draws, the sport and the
 > distance: never your title, photos, description, comments, place, date or
-> times. Words, photos and hand drawings appear only after the person who
-> runs MuW has looked at them. We do this with your consent: remove a post
+> times. The line keeps its real shape, so someone who knows the area may
+> recognise the streets, and someone who watches the gallery may see when a
+> drawing first appears. Words, photos and hand drawings appear only after
+> the person who runs MuW has looked at them. We do this with your consent: remove a post
 > with «Remove from gallery» in its «…» menu, or turn the setting off, and
 > it leaves the gallery within 10 minutes. A post for «Followers» or «Only
 > me», a hidden or a deleted post never appears there. Search engines are
@@ -282,6 +284,55 @@ chiedere di nuovo).
   Nessun cambio a `deploy/compose.yaml`. Tornare indietro: il Caddyfile
   di prima, `systemctl disable --now muw-gallery.timer`.
 
+### 13. Lettura di sicurezza della parte B (2026-12-09)
+
+Una lettura indipendente della #2235, chiesta dal Coordinatore (fork 6).
+Corretti nella stessa PR: «forma del catalogo» = un nome di
+`route_engine.shapes` (`CATALOG_SQL`), perché `runs.shape` è testo libero
+per chi scrive la richiesta a mano, e ogni altro valore passa dalla
+revisione; il limite delle richieste non vale per `/gallery-review` (come
+`/report-link`); la pagina «Done» tiene la scadenza del link; `waiting`
+scritto solo dopo l'email partita; la parola mostrata solo con lettere e
+cifre; la linea ridotta a 2000 punti prima di sfoltirla e un tempo massimo
+in `gallery.sh`; si cancellano solo le cartelle `build-<ora>`; `--dry-run`
+di `gallery.sh` non scrive niente.
+
+Restano, **da dire all'utente prima del passo E** (non codice ora):
+
+- **La linea ha la sua forma vera**, a 3–5 m, col nord in alto quando la
+  forma non è ruotata, e i km danno la scala; su un anello il vuoto dei
+  600 m tagliati dice dove sono partenza e arrivo. Chi riconosce il paese
+  può ritrovare le vie. Il testo della privacy (§7) dice «without a map …
+  without any coordinates … never your … place»: vero alla lettera, ma una
+  forma può dire il posto a chi lo conosce.
+- **Quando**: le forme del catalogo entrano alla build dopo, le più nuove
+  per prime; chi guarda la galleria ogni 5 minuti capisce quando uno ha
+  pubblicato. Il testo dice «never your … date or times».
+- **`ref_of`** è uno SHA-256 senza sale dell'id: chi conosce l'id di un
+  disegno (un membro lo vede) ricalcola il riferimento e trova la sua
+  scheda. Se serve, un sale segreto (la chiave delle email) in una parte
+  dopo.
+- **Nessuna soglia di somiglianza**: una corsa con `shape = "heart"` del
+  catalogo entra anche se la traccia non somiglia a un cuore. La
+  segnalazione resta il rimedio.
+- **Da leggere al passo E** (fuori dal repository): se Caddy scrive nei suoi
+  log l'indirizzo con `?t=` dei link di revisione.
+
+Una sola domanda all'utente, prima del passo E: aggiungere al testo di §7
+una frase che dica i primi due punti. **Risposta dell'utente, 2026-12-09
+18:08Z: «Sì, aggiungila»** — la frase «The line keeps its real shape, so
+someone who knows the area may recognise the streets, and someone who
+watches the gallery may see when a drawing first appears.» è nel testo di
+§7 (in inglese; le altre quattro lingue con la parte C, rilette
+dall'utente).
+
+**Pezzo della parte dopo** (non in B, deciso dal Coordinatore il
+2026-12-09): un disegno `waiting` senza risposta per 7 giorni ha i link
+scaduti e oggi non viene più chiesto (la build chiede solo i `NULL`).
+Serve una colonna con la data della richiesta (`drawings.gallery_asked_at`)
+e la build che richiede i `waiting` più vecchi di `LINK_DAYS`. Il numero
+della migrazione si chiede al Coordinatore in quel momento.
+
 ## Le parti (PR) — ordine e file
 
 Nessun codice e **nessun file di `site/`** prima della parola del
@@ -316,6 +367,79 @@ nessuno può accendere l'interruttore.
 - Pagine: «GPS art drawn with MuW» · «Real runs, rides and paddles that
   draw a shape on the map.» · «by {username}» · «Run · 5.2 km» · «Report»
   · «Get MuW».
+
+**Parte C (#2240, in main b4493bc4).** Nell'app «Waiting to be checked for
+the gallery» sta dentro il foglio del «…» (non sotto il post), e c'è un
+testo nuovo per un post che non è nella galleria: «This post is not in the
+gallery.» (scelta dell'utente del 2026-12-09: un «…» solo sui propri post,
+solo con «Public gallery» accesa). Tutto resta nascosto con
+`GALLERY_ON = false` in `apps/mobile/src/api/gallery.ts` fino al passo E.
+Le traduzioni (gli inglesi approvati il 2026-12-08) sono approvate in due momenti:
+- **2026-12-09 18:24Z**, «Sì, vanno bene»: il §7 della privacy in
+  it/de/fr/es e «This post is not in the gallery.»;
+- **2026-12-10 04:43Z**, «Sì, vanno bene»: i testi dell'interfaccia sopra
+  in it/de/fr/es (lista in `out/TASK-596/testi-interfaccia-traduzioni.md`,
+  fuori da git), compresa la conferma «I'm 18 or older, turn on».
+
+## Accensione e controllo del codice (2026-12-10)
+
+- **Passo 51 sul server** (Coordinatore, sì dell'utente): 2026-12-10
+  05:22–05:24Z. Caddy col blocco `@gallery`, `/srv/getmuw-gallery`,
+  `muw-gallery.timer` ogni 5 minuti; primo giro «0 drawings». Sotto i 12
+  disegni il costruttore scrive comunque una build vuota e `current`:
+  `/gallery/` resta 404.
+- **`GALLERY_ON = true`** in main con #2260 (8d029b95). L'OTA 43 è ferma
+  finché non sono sistemati i punti sotto.
+- **Scelta dell'utente, 2026-12-10T05:43:19Z, «Sì, approvo»** (riferita
+  dalla sessione «Controllo del codice nuovo», smistata dal Coordinatore):
+  un disegno entra nella galleria **24 ore dopo l'attività**. Così chi
+  guarda la galleria non sa quando qualcuno ha appena finito di correre.
+  La promessa «leaves the gallery within 10 minutes» resta, mantenuta con
+  un rimedio tecnico (pagine prima delle email, `max-age` 60).
+- **Punti del controllo** (gruppo G3; note intere nella cartella note del
+  Coordinatore, `scan-2026-12-10/`), da sistemare prima dell'OTA 43:
+  1. le pagine prima delle email di revisione, con un tetto di tempo;
+  2. `--hide REF` per togliere una scheda dopo un «Report» (anche una
+     forma del catalogo);
+  3. `Cache-Control: max-age=60` sulla galleria (caso peggiore ~10 min);
+  4. la regola delle 24 ore;
+  5. un `LIMIT` alla lettura delle tracce (al più quelle che le pagine
+     mostrano);
+  6. `flock` in `gallery.sh` e `Idempotency-Key` sulle email;
+  7. un vecchio link «Show» non annulla più un «Keep it out»;
+  8. app: un errore di rete alla prima lettura non spegne il «…» e la
+     riga per tutta la sessione;
+  9. le pagine: etichette dei «Report» distinte, l'svg letto una volta, un
+     link alla home;
+  10. la build vecchia non resta su disco dopo un giro (una sola build).
+- **Parte F** (via del Coordinatore 2026-12-10, liste approvate):
+  - **F1** server = #2277 (punti 1–7, 9, 10; `SETTLED_SQL` con l'orologio
+    di chi chiede, stato `soon`, `--hide`, pagine prima delle email, 60 s
+    di email, `MAX_READ`, `flock`, `KEEP=1`, `Idempotency-Key`). Va al
+    revisore indipendente del Coordinatore, poi il **passo 52** (deploy di
+    F1 + `max-age=60` nel Caddyfile), col sì dell'utente.
+  - **F2** app = #2281 (punto 8: una lettura mancata non vale «spenta»,
+    si richiede dopo 60 s; stato `soon` in `shared-types`, il testo
+    «Shows in the gallery 24 hours after the activity.» con «Remove from
+    gallery», traduzioni it/de/fr/es). «Pronta» solo dopo il sì
+    dell'utente al testo.
+- **Revisione indipendente di F1** (Coordinatore, rapporto
+  `out/coordinatore/review-2277.md`): due giri, «non blocca». Corretti
+  S2–S6, N5–N11, R1–R5, R7, R8. **R6, nota**: lo stesso giorno il corpo
+  dell'email può ancora cambiare (il proprietario cambia sport, un deploy
+  cambia testo o linea): un invio non segnato e poi ripetuto prende 409
+  fino a mezzanotte UTC e il disegno resta fuori quel giorno. Raro e dal
+  lato giusto; se servirà, trattare il 409 `invalid_idempotent_request`
+  come «già partita».
+- **Galleria rispenta per l'OTA 43**: #2279 (Coordinatore, revert del
+  merge di #2260) rimette `GALLERY_ON = false`, perché l'OTA 43 porta la
+  correzione di privacy della 598 e non deve accendere la galleria prima
+  della regola delle 24 ore sul server. Le prove di F2 reggono da spento e
+  da acceso (passano `enabled` da sole).
+- **Riaccensione** (PR di questo task, dopo il passo 52): `GALLERY_ON =
+  true` in `apps/mobile/src/api/gallery.ts`, il suo pin in
+  `api/gallery.test.ts` e le due prove del Feed con `galleryAsked()` come
+  nella 30c3f9b6 (1 da dentro, 1 fra le schede, 0 da fuori); poi un OTA.
 
 ## Domande all'utente (prodotto)
 

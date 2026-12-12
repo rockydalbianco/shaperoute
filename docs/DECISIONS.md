@@ -705,14 +705,89 @@ lasciando le righe d'indice.
 - ADR-0457 (precisazione di ADR-0314, TASK-586) — L'orologio non perde e non mescola gli allenamenti: un record per allenamento con la sua traccia, data una volta sola; la traccia fotografata a «Finish», ripiego a 30 s senza Salute; tracce in un'uscita in Application Support (14 giorni, 50 file) rimandate finché arrivano; comandi del telefono più vecchi dell'inizio − 5 s ignorati; distanza dal GPS dopo 60 s senza Salute; un diario per il recupero dopo un crash · 2026-12-08 · Attiva
 - ADR-0458 — L'Apple Watch parla al telefono solo quando il telefono lo segue (TASK-587): un allenamento partito dal polso non manda niente al telefono finché il telefono non lo segue (niente iPhone svegliato per niente); via `startMirroringToCompanionDevice`, che il telefono non riceve; la decisione in `WatchCore/PhoneUpdates.swift`, testata · 2026-12-08 · Attiva
 - ADR-0459 — Calcio e calcetto, le squadre e i dati di tutta la partita (TASK-579): il tabellino di entrambe le squadre, chi non ha l'account col solo numero di maglia; la formazione disegnata e le mappe di calore condivise dai compagni; la squadra è un Gruppo di tipo «Team» con in rosa solo chi ha l'account; sotto i 14 anni fuori dalle rose, 14–17 mai visibili fuori dalla squadra; club e campionati professionistici da Wikidata, nessun giocatore caricato, niente dati a pagamento; la pagina del club coi bilanci dei professionisti dopo una verifica; diretta testuale, il video studiato in TASK-593 · 2026-12-07 · Attiva
-- ADR-0460 — MuW nel browser (TASK-594): la stessa app compilata anche per il web con `react-native-web`, sostituti `.web` per i file del telefono e per la WebView, il motore solo dal server, i moduli solo-telefono nascosti, gli annunci spenti senza caricare SDK; la PR delle dipendenze entra solo a un taglio nativo o con le impronte provate uguali · 2026-12-08 · Proposta
-- ADR-0461 — Le forme di stagione in «Explore» (TASK-595): un calendario nell'app, il giorno del telefono, una stagione alla volta, le forme già nel seme chieste con `shape` e una carta per disegnarla vicino; niente vincitori né premi; motore, API e catalogo non cambiano · 2026-12-08 · Proposta
+- ADR-0460 — MuW nel browser (TASK-594): la stessa app compilata anche per il web con `react-native-web`, sostituti `.web` per i file del telefono e per la WebView, il motore solo dal server, i moduli solo-telefono nascosti, a tutto schermo con le schede in una barra a sinistra, gli annunci spenti senza caricare SDK; la PR delle dipendenze entra solo a un taglio nativo o con le impronte provate uguali · 2026-12-08 · Proposta
+- ADR-0461 — Le forme di stagione in «Explore» (TASK-595): un calendario nell'app, il giorno del telefono, una stagione alla volta, le forme già nel seme chieste con `shape` e una carta per disegnarla vicino; niente vincitori né premi; motore, API e catalogo non cambiano · 2026-12-08 · Attiva
 - ADR-0462 — La galleria pubblica di GPS art (TASK-596): `getmuw.app/gallery/`, pagine statiche per forma scritte ogni 5 minuti dal server fuori dalla cartella del sito; solo chi accende «Public gallery» dichiarando 18 anni, post «Everyone» a forma, vecchi e nuovi; la linea senza mappa né coordinate, 300 m tagliati agli estremi, senza titolo né paese; parole, foto e disegni a mano dopo un sì di chi gestisce MuW; indicizzata con `noarchive` · 2026-12-08 · Accettata
 - ADR-0463 — Il controllo di sicurezza per chi esce da solo (TASK-597): ora di rientro e 20 minuti da fermo controllati dal server ogni minuto, «Tutto ok?» e poi l'avviso a fino a 3 contatti (push e chat per chi è su MuW, email per gli altri, niente SMS), un token nuovo per i contatti, tabelle nuove, `SAFETY_CHECKIN_ON` spento · 2026-12-08 · Attiva
+- ADR-0464 — Le attività dell'orologio in MuW (TASK-598): adesso da Apple Salute con un OTA («From Apple Health» e la scheda «New from your watch» che propone, mai pubblica da sola), poi i file dal foglio «Condividi» e Health Connect col taglio nativo; le API di Garmin, Suunto e Coros dopo la società; «Imported», fuori da Play, livelli e badge; nessuna migrazione prima delle API · 2026-12-08 · Accettata
+- ADR-0465 — La forma sull'orologio come percorso da seguire (TASK-599): l'Apple Watch e Wear OS col «Send to watch» di oggi; Garmin, COROS e Suunto prima con un file (corso FIT scritto dal motore senza dipendenze, o GPX) dal foglio di condivisione, poi con l'invio diretto sugli account di 598; nessuna migrazione nel gruppo A · 2026-12-08 · Accettata
+- ADR-0466 — I piani a forme (TASK-600): un interruttore «A shape every run» nel piano verso 5 km, 10 km o la mezza di TASK-461, le distanze e la scala restano quelle; `shapes: "v1"` nel programma, le forme di ogni giorno da una tabella fissa e versionata del telefono, nessuna AI e nessuna modifica al motore; mai un percorso più lungo del giorno di oltre il 10 % · 2026-12-08 · Accettata
+- ADR-0467 — Percorsi più belli (TASK-601): un fattore di qualità per arco dai tag di OSM (strade trafficate senza marciapiede, vie pedonali, luce, poi parchi), stretto fra limiti perché la forma resti; spento di default finché le misure e l'utente non dicono altro; la popolarità dalle corse di MuW (persone diverse per tratto, almeno 5), col testo della privacy dell'utente prima del codice · 2026-12-09 · Accettata
+- ADR-0468 — La forma di gruppo (TASK-602): un gruppo disegna insieme una forma grande da un percorso già fatto, tagliata in pezzi uguali lungo la strada, uno a testa; «pezzo fatto» dal server con `score_track` (copertura ≥ 80 %), legato alla corsa in modo esplicito; cooperativa, nessuna classifica; mai la traccia di un altro; motore invariato, nessuna AI · 2026-12-08 · Accettata
+- ADR-0468, precisazione A (TASK-602) — Le forme di gruppo sul server: nessun interruttore (come TASK-592 A, l'interruttore è dell'app nella parte B), corsa partita nei giorni della forma, sport per famiglie (a piedi, in bici), percorsi a penna alzata rifiutati, legame con la `key` della corsa, taglio TS in `shared-types` · 2026-12-08 · Accettata
+- ADR-0468, precisazione B (TASK-602) — Le forme di gruppo nell'app: pezzo collegato a mano con «Use an activity I did» (activitiesDoor.ts invariato), forma da un Preferito, «Start» porta il tratto sulla mappa e torna alla forma, due eccezioni nei controlli dei testi · 2026-12-09 · Accettata
 - ADR-0469 — Il video delle partite (TASK-593): per tutti gli sport di squadra e di circolo (calcio, calcetto, pallavolo, basket, golf, tennis), solo le partite e non le attività singole; un pulsante «Watch live» col link a una diretta esterna (YouTube, Twitch, Facebook) e la push «in diretta» a chi segue la squadra; nessun video ospitato da MuW e nessuna promessa di video in app prima della società · 2026-12-08 · Attiva
+- ADR-0470 — «Pronto oggi?» (TASK-603): un numero di prontezza 0–100 da regole fisse sul telefono (allenamenti, sonno, calorie; battito a riposo, HRV e «How do you feel?» se l'utente li vuole), la parola Train / Go easy / Rest coi due motivi, la seduta del giorno in watt, andature, palestra dal Coach, yoga e stretching; un consiglio, non un parere medico; notifica locale alle 7:30 senza numero; funziona senza account · 2026-12-09 · Accettata
+- ADR-0471 — Sport nuovi adatti alla forma (TASK-605): e-bike disegnato come bici, cicloturismo su una rete nuova `touring` con zone dall'estratto OSM solo dal server, orienteering coi punti di controllo sul percorso già disegnato, ghiaccio solo registrato, corsa sul prato su un'area libera (`grass.py`, con TASK-552 I); vela che disegna in TASK-533 G, droni e regate fuori · 2026-12-10 · Attiva
 
 
 ## Voci nuove
+
+## ADR-0471 — Sport nuovi adatti alla forma: riusare le reti dove si può, una rete nuova solo per il cicloturismo
+
+**Stato**: Attiva · 2026-12-10 · TASK-605. Numero dal Coordinatore
+(fork 6). Le scelte di prodotto sono dell'utente, nella parte 0
+(`tasks/TASK-605.md`, «Domande di prodotto»); il resto deciso
+dall'agente su delega dell'utente.
+
+**Contesto**: l'analisi di mercato del 2026-12-07 (punto 14) propone
+sport poco serviti dove una forma ha senso: orienteering e rogaining,
+e-bike e cicloturismo, pattinaggio su ghiaccio, corsa in pista o sul
+prato, drone e vela in regata; l'utente il 2026-12-10: «Sì, sport nuovi».
+Il registro degli sport (ADR-0320) aggiunge uno sport con file nuovi e una
+riga per registro; il gravel è già disegnato come bici (ADR-0322), le
+ciaspole come forma libera su un'area (ADR-0342), la vela disegnerà
+sull'acqua in TASK-533 G (ADR-0428, precisazione B).
+
+**Decisione** (con le sette scelte dell'utente del 2026-12-10; i testi in
+cinque lingue approvati con la scelta 7, «Sì, approvo», in
+`tasks/TASK-605.md`):
+- **Quali e in che ordine** (scelta 1 dell'utente, 2026-12-10, «Sì,
+  quest'ordine»): e-bike, orienteering, ghiaccio, corsa sul prato,
+  cicloturismo.
+- **E-bike** (`e_biking`): disegnato come bici con `DRAWN_AS`
+  (`walking.py`), 10–30 km; nessuna rete nuova, nessun percorso cambia.
+  Scelta 2 dell'utente (2026-12-10, «Sì, così»): «E-bike» in tutte le
+  lingue, ⚡, record suoi, fuori dal gioco delle forme, Strava
+  `EBikeRide`, Salute come bici.
+- **Cicloturismo** (`bike_touring`, scelta 3 dell'utente, 2026-12-10,
+  «Sì, così»: 🧳, record suoi, fuori dal gioco, l'avviso sulle strade
+  trafficate sotto ogni percorso): una rete nuova `touring` (strade e
+  ciclabili, senza sentieri, marciapiedi, sterrati brutti né tratti a
+  piedi), zone tagliate sul server dall'estratto OSM (`zone_extract.py`,
+  ADR-0119), solo dal server; distanze 40–100 km, il tetto vero dal banco.
+- **Orienteering** (`orienteering`, scelta 4 dell'utente, 2026-12-10,
+  «Sì, così»: 🧭, 2–15 km, linea nascosta con «Show the line», 8 controlli
+  da 5 a 15, presi a 20 m): il percorso dalla rete `hike`; un
+  modulo nuovo sceglie i punti di controllo sul percorso già disegnato
+  (nodi del grafo, angoli della forma prima), senza cambiarlo; nel GPX come
+  `<wpt>` numerati. Rogaining dopo.
+- **Pattinaggio su ghiaccio** (`ice_skating`, scelta 5 dell'utente,
+  2026-12-10, «Sì, così»: ⛸️, avviso alla prima uscita): solo registrazione; nessuna
+  forma sul ghiaccio naturale, perché nessuna mappa sa quanto è spesso.
+- **Corsa sul prato** (`grass_running`, scelta 6 dell'utente, 2026-12-10,
+  «Sì, così»: 🌿, 0,3–2 km, solo forme del catalogo, conta nel gioco come
+  la corsa): forma libera su un'area, come le
+  ciaspole, con un modulo `grass.py` (parchi e prati pubblici, niente
+  campi agricoli né privati); lo stesso modulo serve a TASK-552 parte I.
+- **Fuori**: la vela che disegna resta in TASK-533 G; regate con le boe e
+  droni no; la corsa in pista da 400 m resta corsa.
+- Ogni parte che tocca il motore è una PR che unisce l'utente, con
+  `test_same_routes`; l'AI capisce la richiesta, il motore decide il
+  percorso.
+
+**Alternative scartate**:
+- Allungare la bici a 100 km sulla rete `bike`: zone 11 volte più grandi
+  con sentieri e marciapiedi che il cicloturismo non usa, e i percorsi
+  della bici che cambiano.
+- Forme sul lago ghiacciato con `water.py`: si saprebbe dove sta il lago,
+  non se il ghiaccio regge.
+- Controlli dell'orienteering scelti dall'AI: l'AI non produce coordinate.
+
+**Conseguenze**: cinque attività nuove nel contratto, una migrazione per
+parte; una rete nuova e un passo sul server per il cicloturismo; un
+campo `controls` nuovo nella risposta del percorso, protetto per le app
+vecchie da `X-MuW-Reads` (ADR-0328).
 
 ## ADR-0428, precisazione D (TASK-533) — Il vento a 10 m e le raffiche dal lavoro `winds`
 
@@ -2907,15 +2982,26 @@ L'utente ha confermato che la pubblicità arriva con la società (scelta del
    è «Proposta».
 5. **L'impronta nativa non si muove per il web.** La PR che aggiunge le
    dipendenze entra in `main` solo a un taglio nativo, oppure dopo la prova
-   su una copia pulita che le impronte iOS e Android sono le stesse. Si
-   prova prima se le dipendenze possono stare in un pacchetto `apps/web`
-   dello stesso workspace, fuori da `apps/mobile/package.json`.
+   su una copia pulita che le impronte iOS e Android sono le stesse. Un pacchetto
+   `apps/web` a parte non lo evita: è nello stesso workspace e cambia lo
+   stesso `package-lock.json`. Perciò la parte A si divide: A1, moduli
+   puri in file nuovi che nessun file dell'app importa, entra subito; A2,
+   dipendenze e configurazione, resta bozza fino al taglio.
 6. **Annunci spenti senza SDK.** Un interruttore, falso; finché è falso la
    pagina non carica nessuno script pubblicitario e non fa nessuna richiesta
    a una rete pubblicitaria. Accenderlo è un task a parte, dopo la società.
-7. **Un indirizzo suo.** L'app web sta su un sottodominio (previsione
-   `app.getmuw.app`), la vetrina resta dov'è. DNS, Caddy e pubblicazione
+7. **Un indirizzo suo.** L'app web sta su `app.getmuw.app` (confermato
+   dall'utente l'8 dicembre 2026), la vetrina resta su `getmuw.app`. DNS, Caddy e pubblicazione
    sono passi del Coordinatore col sì dell'utente.
+
+8. **A tutto schermo.** Scelta dell'utente («No, a tutto schermo», 8
+   dicembre 2026). Una cornice nuova: sopra una soglia di larghezza le
+   schede stanno in una barra a sinistra e la pagina usa la finestra; sotto
+   la soglia l'app è quella del telefono, così una finestra stretta e il
+   browser di un telefono non hanno un terzo aspetto. Tre forme di pagina
+   (lista, mappa, scheda), dette in `tasks/TASK-594.md` «h»; soglie e
+   larghezze in `theme/tokens.ts`. Disposizione confermata dall'utente a
+   parole («Non serve, vai»), senza disegno.
 
 **Motivo**: l'utente la vuole identica, e identica nel tempo si ottiene
 solo con un codice. I sostituti tengono fuori dai file a turno quasi tutto
@@ -2926,13 +3012,15 @@ scaricare decine di megabyte a chi apre una pagina.
 La chiave `X-API-Key` diventa leggibile nel JavaScript pubblico: serve una
 chiave per il web con limiti suoi, da decidere col Coordinatore. I dati
 «solo sul telefono» (TASK-566) nel browser stanno solo in quel browser. Un
-job `web` in più in CI. Le previsioni ancora da confermare dall'utente
-(aspetto a colonna, accesso con sola email nella prima fetta, elenco del
-nascosto) sono in `tasks/TASK-594.md`.
+job `web` in più in CI. Tutto schermo, indirizzo, accesso con sola
+email nella prima versione ed elenco del nascosto sono confermati
+dall'utente l'8 dicembre 2026, con le sue parole in `tasks/TASK-594.md`. Il tutto schermo allunga
+le fette B–D: ognuna porta anche la disposizione larga delle sue schermate
+e tocca i loro file, non solo i sostituti.
 
 ## ADR-0461 — Le forme di stagione in «Explore»: il calendario sta nell'app, le forme sono quelle del seme
 
-**Data**: 2026-12-08 · **Stato**: Proposta (calendario, «forma della
+**Data**: 2026-12-08 · **Stato**: Attiva (calendario, «forma della
 settimana» e testi: scelte dell'utente, C1–C3 in `tasks/TASK-595.md`; la
 tecnica: decisa dall'agente su delega dell'utente) · **Task**: TASK-595 ·
 numero dal Coordinatore (fork 6) · usa ADR-0347, ADR-0416, ADR-0434
@@ -2958,13 +3046,21 @@ in molte città (cuore in 60, bastoncino di zucchero in 36, uovo di Pasqua in
 3. **Per città** con un campo facoltativo `near` (città del catalogo e
    raggio): una festa locale si vede solo vicino a lì. Il primo calendario
    non ne ha.
-4. **La riga**: per ogni forma o parola della stagione (al massimo 4) i
-   percorsi del seme entro 50 km dal punto di Explore, in `RouteCard`, e in
-   fondo «Draw it near me», che passa da «Ask for a route» come «Make it
-   near me»: l'AI interpreta le parole, il motore fa il percorso.
+4. **La riga**: per ogni forma o parola della stagione (al massimo 6: Natale
+   ne ha 6) i percorsi del seme entro 50 km dal punto di Explore, in
+   `RouteCard`, e in fondo «Draw it near me», che sceglie in «Draw» la prima
+   forma della stagione a 5 km, come il pulsante con lo stesso nome delle
+   carte di Explore (TASK-313): il motore fa il percorso dalla partenza.
 5. **Si ritira da sola** il giorno dopo la fine: nessuno stato sul server.
-6. **Dietro `SEASONS_ON`**, spento finché l'utente non l'ha vista sul
-   telefono.
+6. **Dietro `SEASONS_ON`**: acceso in A3 col sì dell'utente del
+   2026-12-08 («Accendi ora», prima dello sguardo sul telefono); si
+   rispegne con una riga e un OTA.
+8. **Il giorno nei test**: `seasonToday()` sta in
+   `explore/seasonClock.ts` e `jest.setup.ts` lo fissa per ogni file di
+   test (2027-05-12: nessuna stagione, forma della settimana `fish`, in
+   nessun fixture); i test delle stagioni passano il loro giorno. La riga
+   tiene solo i percorsi della forma chiesta. Nato dall'incidente di
+   `main` rosso del 2026-12-08 (#2234, #2236, in `tasks/TASK-595.md`).
 7. **Nessun dato nuovo, nessuna notifica**; un test vieta nei testi le
    parole di gara (vincere, premi, classifiche).
 
@@ -2978,6 +3074,24 @@ l'utente lo vuole).
 **Conseguenze**: tre PR piccole (calendario, riga spenta, accensione);
 l'impronta nativa non cambia. Le feste mobili diverse da Pasqua e le feste
 locali si aggiungono alla tabella col sì dell'utente.
+
+**Aggiunta (TASK-595 parte C, 2026-12-10 — deciso dall'agente su delega
+dell'utente; scansione del codice del 2026-12-10, gruppo G7)**:
+1. **Il giorno si guarda di nuovo** alla prossima mezzanotte locale (un solo
+   timer, +1 s) e ogni volta che l'app torna davanti (`AppState` «active»).
+   Prima il giorno si leggeva una volta sola, alla creazione dello schermo:
+   Explore aperto oltre la mezzanotte restava su «CHRISTMAS until Dec 26» e
+   la forma della settimana non cambiava il lunedì. Scartati: il solo
+   ritorno in primo piano (non copre lo schermo aperto a mezzanotte) e il
+   ritorno sulla scheda (serve il contesto della navigazione, file d'altri);
+   il solo timer non basta se il telefono dorme. Timer e ascolto finiscono
+   con la riga; con un giorno dato dalla pagina (le prove) nessuno dei due.
+2. **VoiceOver legge parole**: il nome in maiuscolo ha un'etichetta in
+   minuscolo con la prima maiuscola, presa dallo stesso testo tradotto
+   (`spokenText` in `seasons.ts`), più l'ultimo giorno («Christmas, until
+   Dec 26»). Nessun testo nuovo da tradurre; il testo visibile e
+   `SectionHeader` non cambiano. Le parole del catalogo (NOEL, JOY) nelle
+   carte le disegna `RouteCard`, fuori da questa parte.
 
 ## ADR-0462 — La galleria pubblica di GPS art su getmuw.app
 
@@ -3152,6 +3266,64 @@ diretta dentro MuW con Cloudflare Stream o Mux (costo che cresce con chi
 guarda, moderazione in tempo reale e minori a carico di una persona
 fisica); server video nostro su Hetzner (economico nel mese, ma non regge
 il picco del sabato ed è un secondo server da gestire).
+
+## ADR-0470 — «Pronto oggi?»: un numero di prontezza fatto di regole fisse sul telefono, e la seduta del giorno per sport
+
+**Data**: 2026-12-09 · **Stato**: Accettata (le 9 scelte di prodotto e i
+testi: sì dell'utente il 2026-12-09, in `tasks/TASK-603.md`; la tecnica:
+decisa dall'agente su delega dell'utente) · **Task**: TASK-603 · numero dal Coordinatore
+(fork 6) · usa ADR-0399 (Coach), ADR-0379 (sonno), ADR-0397
+(alimentazione), ADR-0369 (andature)
+
+**Contesto.** L'utente il 2026-12-09 chiede una sezione che dica se
+allenarsi, andare piano o riposare, leggendo allenamenti, sonno e
+alimentazione, e che proponga la seduta del giorno (watt in bici, andature
+di corsa, yoga e stretching). MuW ha già sul telefono gli allenamenti di
+tutti gli sport, il punteggio del sonno (TASK-467), il diario delle
+calorie (TASK-489), le andature (TASK-452) e i consigli del Coach
+(TASK-491). Mancano il battito a riposo, l'HRV e la FTP.
+
+**Le scelte dell'utente (2026-12-09).** Scheda in cima a «Today» della
+modalità Allenamento più una pagina sua; parola, numero 0–100 e due
+motivi; battito a riposo e HRV da Apple Salute se c'è l'orologio; «How do
+you feel?» facoltativa; FTP scritta o dal test dei 20 minuti (95% della
+media), senza misuratore battito o sensazione; funziona senza account,
+dati solo sul telefono; notifica del mattino subito, locale, alle 7:30
+cambiabili, spegnibile, senza numero («Good morning. See if you're ready to
+train today.»); frase fissa «A suggestion from your data. Listen to your
+body.».
+
+**Decisione.**
+
+1. **Regole deterministiche sul telefono, niente AI e niente rete**: una
+   funzione pura prende allenamenti, sonno, calorie (e, se l'utente lo
+   vuole, battito a riposo, HRV e «How do you feel?») e rende un numero
+   0–100, la parola (Train 70–100, Go easy 45–69, Rest sotto 45) e i due
+   motivi che pesano di più. Un test per regola; ogni soglia col suo
+   studio nel codice, come in `coach/rules.ts`.
+2. **Si parte da 100 e i segnali tolgono punti**; un segnale che manca
+   non toglie niente, così chi non ha l'orologio o non usa il diario non è
+   penalizzato. Con meno di 7 giorni di dati solo sedute facili.
+3. **Le regole soft non bastano da sole**: il rapporto acuto/cronico
+   (Gabbett 2016, criticato da Impellizzeri 2020) pesa poco; nessuna
+   regola da sola porta a «Rest» tranne il sonno molto corto insieme a un
+   altro segnale.
+4. **La seduta del giorno riusa quello che c'è**: zone di Coggan sulla FTP
+   per la bici, i passi di TASK-452 per la corsa, la scheda e il Coach per
+   la palestra, i corsi yoga e le routine di stretching già in MuW.
+5. **Consiglio, non parere medico**: una frase fissa approvata
+   dall'utente, nessuna parola medica, il numero mai pubblicato nel Feed.
+6. **Battito a riposo e HRV** da Apple Salute solo col permesso e con la
+   frase della privacy approvata; se cambia l'elenco dei tipi letti è una
+   parte nativa, in bozza fino al taglio nativo.
+
+7. **La notifica è locale** (nessun server, funziona senza account) e non
+   porta il numero: la notte appena finita il telefono la legge da Apple
+   Salute solo quando l'app si apre, quindi un numero nella notifica
+   sarebbe calcolato su dati vecchi.
+
+**Conseguenze.** Nessuna migrazione prevista: tutto resta sul telefono.
+Le soglie esatte e i punti li fissa la parte A, con una precisazione qui.
 
 ## ADR-0421, aggiunta A (TASK-526) — La modalità «Uscite» accesa
 
@@ -13371,3 +13543,398 @@ guadagno arriva senza toccare `App.tsx`, file a turno).
 **Conseguenze**: l'impronta non cambia, quindi niente taglio nativo. Il
 metodo di misura (patch mai committata, `out/TASK-500/`) si riusa per
 confrontare prima e dopo la parte A.
+
+## ADR-0467 — Percorsi più belli: la qualità della strada pesa, la forma resta prima
+
+**Data**: 2026-12-09 · **Stato**: Accettata (le 4 scelte di prodotto
+dell'utente il 2026-12-10; le tecniche decise dall'agente su delega
+dell'utente) · **Task**: TASK-601
+
+**Contesto**: l'analisi di mercato del 2026-12-07 (§4b punto 9) indica la
+qualità come critica principale ai percorsi AI di Strava; l'utente ha detto
+sì il 2026-12-08. Oggi il costo di una strada nel motore è la sua
+lunghezza, con soli moltiplicatori geometrici (corridoio, strade già
+percorse, bici a mano): nessun peso dipende dal tipo di strada. `lit` non
+arriva su nessuna rete, `sidewalk` solo sulla `wheel`, i parchi non sono
+scaricati. Nella cache del Mac, entro 2 km dal centro, `sidewalk` copre il
+4–14 % della lunghezza in Trentino (per lo più `no`), `lit` il 17–45 %.
+
+**Decisione**:
+
+1. Un **fattore di qualità per arco** `q(e)` in un modulo puro nuovo
+   (`route_engine/quality.py`: tag in, numero fuori), calcolato una volta
+   per grafo e moltiplicato alla lunghezza accanto a `WALK_COST`, in
+   `_work_out_steps` e in `step_cost`. Stretto fra `Q_MIN` e `Q_MAX`
+   (circa 0,8–1,5, da misurare): il corridoio resta il termine che decide.
+2. **Un tag che manca non penalizza**: senza tag `q = 1`. I bonus valgono
+   solo dove OSM sa (`lit=yes`, vie pedonali, marciapiede segnato); il
+   malus solo per le strade trafficate (`primary`/`secondary`/`tertiary`
+   o `maxspeed` > 50) senza marciapiede.
+3. **Spento di default** nella prima PR del motore (`prefer` vuoto,
+   `q = 1`; in A1 un parametro di `plan_route`, punto 8): la prova «stesse rotte» (ADR-0320) vale e
+   `SAME_ROUTES_AS` prende la riga, senza ridisegni. Accenderlo è un
+   cambio di comportamento: ridisegno sul server e sì dell'utente. Scelta
+   dell'utente (2026-12-10): dopo la misura e la prova a occhio, acceso di
+   default per corsa e camminata, con l'interruttore «Prefer quiet streets».
+4. **I pesi si scelgono su misure**: un banco fisso di 81 casi (Trento,
+   Levico, Caldonazzo, quattro città; corsa e bici), W0 di oggi contro
+   tre candidati; passa solo un insieme che non fa diventare «non buono»
+   nessun percorso, toglie al più 0,01 di somiglianza mediana (0,03 al
+   peggio), costa al più +5 % di tempo mediano e abbassa la quota su strade
+   trafficate. Piano intero in `tasks/TASK-601.md`.
+5. **L'AI interpreta, il motore decide**: l'AI può solo tradurre una
+   richiesta («strade illuminate») in `prefer`; pesi e strade restano nel
+   motore, che non importa nulla da `api` o `ai` e gira offline.
+6. **Parchi** solo con dati nuovi (filtro dell'estratto e query in più):
+   un passo del server col sì dell'utente.
+7. **Popolarità dalle corse di MuW** (nel piano dal 2026-12-10, scelta
+   dell'utente): persone diverse per tratto dalle tracce di `runs`, solo
+   tratti con almeno 5 persone, senza i primi e gli ultimi 200 m, sul
+   server solo il conteggio e mai chi; al motore arriva come dato (arco →
+   numero). Contano tutte le corse salvate, con un interruttore per
+   togliersi acceso di default. Prima del codice il paragrafo della privacy approvato
+   dall'utente e una conta in sola lettura di quanti tratti superano la
+   soglia. Mai la Heatmap di terzi. La conta del 2026-12-10 ha dato 2
+   persone e nessun tratto con 5: il codice di D è rinviato (scelta
+   dell'utente, «Sì, rimandiamo»), la conta si rifà più avanti e i testi
+   approvati non si pubblicano prima di D.
+8. **Come la preferenza arriva ai costi** (parte A1, 2026-12-10, deciso
+   dall'agente su delega dell'utente, con l'ok del Coordinatore ai due
+   file in più). `prefer` viaggia con la chiamata, non col grafo, che è
+   condiviso tra le richieste: una `ContextVar` in `quality.py`, impostata
+   da `preferring(...)` dentro `plan_route` (parametro `prefer`) e dentro
+   `ShapeJob.plan/here` (`nearby_starts.py`; il campo `ShapeJob.prefer` va
+   ai processi figli col job). In A1 **non** è un campo di `RouteRequest`:
+   il corpo dell'API deve avere gli stessi campi (`test_contract`), e un
+   campo nuovo del contratto arriva con A2 insieme a `schemas.py`. Ogni thread e ogni processo ha il suo contesto, e il valore
+   torna quello di prima all'uscita, anche con un errore: una richiesta
+   non vede mai il `prefer` di un'altra. Il fattore pesa i costi del
+   corridoio della forma (`_corridor_costs`), tenuti per (grafo, prefer);
+   con `prefer` vuoto non si moltiplica nulla, gli stessi costi bit per
+   bit. I raccordi (`step_cost`: tra i pezzi, il ritorno, la partenza
+   vicina) restano a lunghezza. Un grafo senza il segno `quality_tags`
+   (fatto prima di A1) resta a lunghezza anche con `prefer`. Scartato: un
+   parametro esplicito da `plan_route` a ogni chiamante di
+   `snap_to_network` e `step_cost`, 5–6 file per lo stesso effetto.
+
+**Alternative scartate**: un motore di routing esterno coi suoi profili
+(GraphHopper, Valhalla): cambia tutto il motore e la prova stesse rotte non
+reggerebbe; penalizzare i tag mancanti: in Trentino colpirebbe quasi ogni
+strada; pesi «a occhio» senza banco: contro la regola di misurare prima.
+
+**Conseguenze**: le zone in cache vanno rifatte coi tag in più per avere
+effetto (dalle risposte grezze sul Mac, dall'estratto sul server: un passo
+del server); finché non lo sono, `q = 1` e nulla cambia. Le PR del motore
+le unisce l'utente.
+
+## ADR-0468 — La forma di gruppo: un percorso vero tagliato in pezzi, uno a testa, senza gara
+
+**Data**: 2026-12-08 · **Stato**: Accettata (parte 0 di TASK-602 chiusa
+il 2026-12-08; le scelte di prodotto sono dell'utente, le tecniche decise
+dall'agente su delega dell'utente) · **Task**: TASK-602
+
+**Contesto**: l'analisi di mercato del 2026-12-07 (§4b punto 10) propone che
+un gruppo disegni insieme una forma grande, ognuno correndo un pezzo;
+l'utente ha detto sì il 2026-12-08. Il Gioca ha già squadre e sfide a pezzi
+(ADR-0255), ma la forma è astratta e i pezzi si riempiono di metri corsi
+ovunque. I gruppi (ADR-0402) hanno membri, ruoli e uscite che tengono un
+percorso come un Preferito. I concorsi sono stati tolti (ADR-0453).
+
+**Decisione**:
+
+1. **La forma è un percorso già fatto dal motore** (Draw o un Preferito),
+   tenuto come le uscite di gruppo (linea, distanza, somiglianza). Nessuna
+   AI; il motore non cambia.
+2. **I pezzi sono un taglio puro** della linea in N tratti di lunghezza
+   uguale, misurati in metri sul piano proiettato; lo stesso taglio sul
+   server (`group_shape_rules.py`) e sul telefono (`shapePieces.ts`), con
+   fixture comuni. Il taglio non si salva.
+3. **«Pezzo fatto» lo decide il server** con `route_engine.track_score`
+   sulla traccia salvata: `covered ≥ 0,8` del tratto, corsa di chi tiene il
+   pezzo, registrata da MuW, dello sport della forma, nella finestra (+ 3 h
+   di grazia).
+4. **Il legame corsa → pezzo è esplicito** (`POST
+   /group-shapes/{id}/pieces/{n}/run`), non un aggancio nel salvataggio:
+   `activities.py` non cambia, nessuna corsa riempie un pezzo per caso.
+5. **Tabelle nuove** `group_shapes` e `group_shape_pieces` (la
+   migrazione `0116`, riservata dal Coordinatore); nessuna colonna nuova in `groups`,
+   `group_runs`, `runs`.
+6. **Cooperativa**: nessuna classifica, nessun tempo a confronto, nessun
+   «perso»; una forma scaduta resta colorata a metà.
+7. **Privacy**: la forma la vedono solo i membri; di un pezzo, nome e foto
+   di chi lo tiene o l'ha fatto; un pezzo fatto si colora col tratto
+   pianificato, **mai con la traccia vera**, né orari o passo. Una frase
+   nuova dell'informativa prima dell'OTA.
+8. **Dietro un interruttore** (`GROUP_SHAPES_ON`, 404 da spento) fino
+   alla privacy online e al sì dell'utente.
+
+**Le scelte dell'utente** (2026-12-08, TASK-602 «Risposte»): ogni membro
+avvia una forma (admin e co-admin annullano, una attiva per gruppo); ognuno
+sceglie un pezzo libero, uno alla volta, N da 2 ai membri (al più 20); da 1
+a 30 giorni, 7 di default, scaduta resta a metà senza «fallito»; i membri
+vedono pezzi, nomi e foto, mai la traccia vera; la carta «Done together» e
+il post nel Feed di chi ha corso un pezzo, senza nomi fuori dal gruppo; i
+17 testi in cinque lingue approvati; la frase dell'informativa approvata
+in inglese e italiano (TASK-602 §«Privacy»).
+
+**Alternative scartate**: allargare le squadre del Gioca (le squadre non
+sono i gruppi, e i loro pezzi non hanno strada); riempire i pezzi coi metri
+ovunque (non disegna niente sulla mappa); un aggancio automatico nel
+salvataggio della corsa (`activities.py` è un file caldo, e una corsa
+qualsiasi vicino al tratto riempirebbe il pezzo senza volerlo); mostrare le
+tracce vere (dice dove e quando ognuno corre).
+
+**Conseguenze**: un passo del server con la migrazione, un OTA, nessun
+taglio nativo, motore invariato. Il «pezzo fatto» dipende da una soglia da
+tarare su corse vere nella parte A.
+
+## ADR-0468, precisazione A (TASK-602) — Le forme di gruppo sul server: niente interruttore, regole della corsa
+
+**Stato**: Accettata · 2026-12-08 · TASK-602 parte A (PR #2230). Lista dei
+file data dal Coordinatore (fork 6); le scelte qui sotto sono **decise
+dall'agente su delega dell'utente** e non cambiano nessuna delle sue
+risposte.
+
+**Contesto**: scrivendo la parte A (migrazione `0116`, `group_shapes.py`,
+`group_shape_rules.py`, `shared-types` `groupShapes.ts`) quattro punti
+dell'ADR-0468 si sono fatti più precisi, e uno è cambiato.
+
+**Decisione**:
+
+1. **Nessun interruttore sul server** (cambia il punto 8): come la mappa
+   Live di TASK-592 A, le rotte rispondono dal passo del server che le
+   porta. Le vede solo un membro del gruppo, e nessuna app le usa prima
+   della parte B; l'interruttore che conta è quello dell'app (parte B),
+   acceso solo dopo la privacy online e il sì dell'utente. Un `404` da
+   spento sul server non proteggerebbe niente di più e costerebbe un passo
+   in più per accenderlo.
+2. **La corsa deve partire nei giorni della forma** (`starts_at ≤ inizio
+   della corsa ≤ ends_at`), non dopo il momento in cui si è preso il
+   pezzo: chi corre prima e prende il pezzo dopo lo può collegare. Le 3
+   ore di grazia dopo `ends_at` servono solo a salvare e collegare; dalla
+   fine non si prende più un pezzo.
+3. **Lo sport è per famiglie**: a piedi (corsa, camminata, escursione) e
+   in bici (bici, gravel, mountain bike); ogni altro sport deve essere
+   uguale a quello della forma.
+4. **Un percorso a penna alzata** (`on_foot` non vuoto) **si rifiuta**
+   (`422`): tagliarlo in pezzi uguali lungo tratti che non sono strada
+   chiede regole che oggi non servono. Si riapre se le forme di gruppo
+   piacciono.
+5. **La corsa si collega con la sua `key`** (quella del salvataggio,
+   `PUT /me/activities/{key}`), non con l'id del database: l'app la
+   conosce già.
+6. **Il taglio TS sta in `shared-types`** (`groupShapePiecesOf` in
+   `groupShapes.ts`, non `shapePieces.ts` nell'app), così lo leggono app e
+   sito, provato con `fixtures/group-shape-pieces.json` sia in Python sia
+   in TS.
+7. **Cancellare l'account** (`DELETE /me`): la forma avviata resta al
+   gruppo, il pezzo tenuto torna libero, il pezzo fatto resta disegnato e
+   contato senza nome né foto. L'ultima parte della frase dell'informativa
+   è corretta di conseguenza, **scelta dell'utente** del 2026-12-08 («Sì,
+   A»): «When you delete your account, we remove your name and photo from
+   your pieces: a piece you drew stays drawn for the group, without your
+   name. We delete the whole shape when the group is deleted.»
+
+**Conseguenze**: il passo del server con la `0116` porta rotte vive ma
+invisibili finché l'app non le usa; la parte B accende l'app dietro il suo
+interruttore. `data_copy.USER_COLUMNS` elenca le tre colonne verso
+`users`.
+
+## ADR-0468, precisazione B (TASK-602) — Le forme di gruppo nell'app: collegamento a mano, forma da un Preferito
+
+**Stato**: Accettata · 2026-12-09 · TASK-602 parte B (PR #2244). Lista dei
+file approvata dal Coordinatore (fork 6); le scelte qui sotto sono **decise
+dall'agente su delega dell'utente**, dentro i testi che l'utente ha
+approvato il 2026-12-08.
+
+**Contesto**: la parte B mette le forme di gruppo nell'app (cartella nuova
+`apps/mobile/src/groupShapes/`), dietro `GROUP_SHAPES_ON` spento. Due punti
+dell'ADR-0468 si potevano fare in più modi.
+
+**Decisione**:
+
+1. **Il pezzo si collega a mano**, con «Use an activity I did» (testo
+   approvato 5): chi tiene il pezzo sceglie un'attività già salvata,
+   registrata con MuW, dello sport della forma e partita nei suoi giorni;
+   l'API decide se basta. Nessun collegamento automatico dopo il
+   salvataggio: `activities/activitiesDoor.ts`, il file che salva le corse,
+   non cambia (è caldo e condiviso da molti task), e nessuna corsa riempie
+   un pezzo senza che lo si voglia (come il punto 4 dell'ADR).
+2. **La forma nasce da un Preferito** («Pick a route from your favorites»,
+   testo 4, con il selettore delle uscite di gruppo): un percorso fatto con
+   Disegna si salva prima col cuore. `FavoriteHeart.tsx` non cambia.
+3. **«Start» porta sulla mappa solo il tratto del pezzo**, come un
+   Preferito (`favorites.show`, come la pagina di un'uscita); la «←» della
+   sua carta riapre la pagina del gruppo con la forma sopra
+   (`groupDoor.openGroupShape`). `App.tsx` e `ProfileLayer.tsx` non
+   cambiano.
+4. **Due eccezioni nei controlli dei testi**, approvate da fork 6, senza
+   cambiare i testi approvati: «Time is up: {done} of {total} pieces
+   drawn.» in `PLURAL_WITH_T` (i pezzi sono sempre almeno 2) e «Dessinez
+   ensemble» in `ALLOWED` del francese (un «vous» plurale rivolto al
+   gruppo, non di cortesia).
+
+**Conseguenze**: le push che aprono la forma restano alla parte C
+(`notificationTap.ts`, `openTarget.ts`); l'accensione di
+`GROUP_SHAPES_ON` viene dopo il passo del server con la `0116` e la frase
+dell'informativa online, col sì dell'utente.
+
+## ADR-0466 — I piani a forme: la forma cambia il percorso, non il piano
+
+**Data**: 2026-12-08 · **Stato**: Accettata (le 5 scelte di prodotto
+dell'utente il 2026-12-08; le tecniche decise dall'agente su delega
+dell'utente) · **Task**: TASK-600
+
+**Contesto**: l'analisi di mercato del 2026-12-07 (§4b punto 8) propone un
+piano 5K/10K in cui ogni uscita è una forma; l'utente ha detto sì il
+2026-12-08. Il rischio indicato è la responsabilità sui carichi (Runna è
+criticata per progressioni troppo aggressive). MuW ha già il piano verso una
+distanza (TASK-461, ADR-0371) con una scala prudente: +10 % a settimana,
+ogni 4ª più leggera, da 2 km o dal cammina-corri per chi parte da zero.
+
+**Decisione (proposta)**:
+
+1. Non un piano nuovo: un **interruttore** «A shape every run» nella guida
+   di oggi, solo per la corsa con traguardo 5 km, 10 km o la mezza
+   (21,1 km; la mezza è dell'utente, 2026-12-08). Settimane, giorni,
+   ritmi e «La scheda si adatta» restano quelli di TASK-461 e TASK-488.
+2. Il programma salva solo **`shapes: "v1"`** (`GymProgramBody`, JSON in
+   `gym_plans.program`, nessuna migrazione). Il telefono ricava la forma di
+   ogni giorno da una **tabella fissa e versionata** (`gym/shapePlan.ts`):
+   una tabella cambiata è `"v2"`, i piani già fatti non cambiano. Un'app
+   più vecchia mostra il piano senza forme; se lo salva di nuovo può
+   perdere il campo (da verificare nella parte A: al peggio il piano torna
+   senza forme, le distanze non cambiano).
+3. La forma del giorno dipende dalla settimana e dal tipo: i giorni facili
+   la forma della settimana, il lungo la più difficile, **gli intervalli
+   nessuna forma**; una parola solo se la distanza del giorno basta per le
+   sue lettere, altrimenti la forma semplice della settimana.
+4. **Nessuna AI** in nessun punto: la forma viene dalla tabella, il percorso
+   dal motore (ADR-0001). **Il motore non cambia.**
+5. **Mai più lungo del piano**: il motore tiene già la distanza entro il
+   10 %; «Try N km» non si offre quando N supera la distanza del giorno di
+   oltre il 10 %. Il giorno conta fatto con qualsiasi corsa, come oggi.
+6. Dal giorno a «Draw» con un modulo nuovo (`route/drawShapeDoor.ts`),
+   come `chooseDrawDistance`, ascoltato da `App.tsx`.
+
+**Scelte dell'utente** (2026-12-08, TASK-600 «Le domande»): 5 km, 10 km
+e mezza (non la maratona); la tabella a blocchi di 4 settimane (forme
+base, animali, parole, cose; trofeo il giorno della gara); se la forma non
+entra, prima il cerchio poi «Registra libero»; i 6 testi e la nota sulla
+sicurezza nelle 5 lingue.
+
+**Alternative scartate**: un piano a parte con le sue distanze (due scale da
+tenere prudenti invece di una); le forme scelte da un'AI (contro ADR-0001 e
+non ripetibili); salvare la forma di ogni giorno nel programma (il programma
+salva solo la prima settimana, le altre le calcola il telefono).
+
+**Conseguenze**: un passo del server (l'API con `shapes`), poi solo OTA;
+nessun dato personale nuovo; `App.tsx` e le tabelle `i18n` a turno.
+
+## ADR-0465 — La forma sull'orologio come percorso da seguire: prima il file, poi l'invio diretto
+
+**Data**: 2026-12-08 · **Stato**: Accettata (le tre scelte di prodotto
+approvate dall'utente il 2026-12-08, una alla volta, `tasks/TASK-599.md` §6) · **Task**: TASK-599 · numero
+dal Coordinatore (fork 6) · tecnica decisa dall'agente su delega
+dell'utente
+
+**Contesto.** L'utente ha approvato il 2026-12-08 («Sì, tutti e 5») il
+punto 7 dell'analisi di mercato: la forma va sull'orologio come percorso da
+seguire. L'Apple Watch lo fa già («Send to watch», TASK-370, ADR-0314),
+Wear OS pure, ma esce con la build Wear (TASK-527, ADR-0423). Garmin, COROS
+e Suunto no: l'invio diretto vuole i programmi per sviluppatori e gli
+account che TASK-598 (ADR-0464) prepara coi passi dell'utente. Il GPX di
+oggi (ADR-0033) è una traccia sola, senza svolte.
+
+**Decisione.**
+
+1. **Prima il file, poi l'invio diretto.** Il gruppo A non aspetta nessun
+   account: l'app chiede il file all'API e lo passa al foglio di
+   condivisione, da cui l'utente lo apre nell'app del suo orologio. L'invio
+   diretto (gruppo B) arriva marchio per marchio, sopra gli account di 598,
+   senza un collegamento suo.
+2. **Il corso FIT lo scrive il motore, a mano.** `export_fit.py` accanto a
+   `export_gpx.py`: corso con record, distanze, tempi a un passo dello
+   sport e un `course_point` per svolta. Il protocollo FIT è pubblico; il
+   file si scrive in poche centinaia di righe, con test sui byte. Nessuna
+   dipendenza nuova, motore sempre puro.
+3. **Quale file a quale marchio lo decide una prova** (A0) sul telefono
+   dell'utente con Garmin Connect, COROS e Suunto, non la documentazione.
+4. **`POST /course` in un file nuovo**, una riga in `app.py`; il modello
+   della richiesta fuori da `schemas.py`. Non tiene niente: **nessuna
+   migrazione** nel gruppo A. Nel gruppo B una tabella solo se un marchio
+   vuole l'id del corso per sostituirlo (numero dal Coordinatore allora).
+5. **Il bottone resta uno**, ⌚︎ «Send to watch» sotto il cuore, ora per
+   tutti, che apre un foglio coi marchi (Garmin, COROS, Suunto, «Other
+   watch (GPX)», più Apple Watch o Wear OS se abbinati); testi approvati.
+6. **Al taglio nativo nessun codice nuovo**: restano le prove al polso.
+
+**Scartato**: aspettare gli account per fare tutto in una volta (Garmin
+approva i partner in settimane, e il file funziona già); una libreria FIT
+(dipendenza nuova per un formato piccolo); un'app Connect IQ (l'utente ha
+scelto Wear OS il 2026-12-01, TASK-527); scrivere il FIT nell'app (lo
+stesso file servirebbe due volte, nell'app e nel server, e il GPX lo scrive
+già l'API); un bottone per ogni marchio sulla mappa (troppi).
+
+**Conseguenze**: un passo del server (A2) e un OTA (A3); nessun file
+nativo, l'impronta non cambia. Il gruppo B si pianifica dopo aver letto
+ADR-0464.
+
+## ADR-0464 — Le attività dell'orologio in MuW: prima Apple Salute, le API di Garmin, Suunto e Coros dopo la società
+
+**Stato**: Accettata · 2026-12-08 · TASK-598 parte 0. Le quattro scelte
+sono dell'utente (2026-12-08, una per volta); i punti tecnici sono decisi
+dall'agente su delega dell'utente. Numero dal Coordinatore (fork 6).
+Dettagli, fonti e parti in `docs/tasks/TASK-598.md`.
+
+**Contesto**: l'analisi di mercato del 7 dicembre (proposta 6) chiede che
+chi usa un orologio Garmin, Coros o Suunto non registri due volte. Il 23
+novembre (TASK-312 E) l'utente aveva rimandato i collegamenti diretti a
+quando c'è l'azienda. Al 2026-12-08: Garmin ha riaperto il suo programma il
+21 ottobre (Personal, Starter, Enterprise), Starter è per aziende, solo
+push e senza storico, e mostrare i dati ad altri vuole il suo sì scritto;
+Suunto è gratis ma solo per aziende; Coros vuole un'azienda registrata e
+una base di utenti. Garmin scrive gli allenamenti in Apple Salute senza la
+traccia. Il testo del permesso di lettura di Salute con «routes» è
+nell'app dalla 1.2.0, e la libreria HealthKit è collegata: la lettura
+delle tracce (TASK-312 D) non aspetta più una build nativa su iPhone.
+
+**Decisione dell'utente**:
+
+1. **Le API di Garmin, Suunto e Coros dopo la società** (parte E); la
+   domanda ai programmi la fa l'utente. Adesso Apple Salute via OTA (parti
+   A e B), poi il foglio «Condividi» e Health Connect col taglio nativo
+   (C e D).
+2. **MuW propone, non pubblica**: all'apertura una scheda nel Feed mostra
+   gli allenamenti nuovi con traccia; l'utente li aggiunge con un tocco.
+3. **Fuori dal gioco**: «Imported», non contano per Play, livelli e badge
+   (come ADR-0272).
+4. **I testi della scheda**: «New from your watch» · «2 workouts with a
+   route in Apple Health. Add them to MuW?» (al singolare «1 workout with
+   a route…») · «Add» e «Not now». Le traduzioni si approvano col codice.
+
+**Decisione dell'agente**:
+
+1. **Nessuna migrazione per A–D**: un allenamento da Salute si salva con
+   `runs.source = 'file'`, identico per il server a un file. Un valore per
+   provider serve solo con E, dove l'attribuzione (es. «Garmin [modello]»)
+   è obbligatoria.
+2. **La parte A è il codice di TASK-312 D**, con le scelte dell'utente del
+   23 novembre (in grigio gli allenamenti senza traccia, saltati quelli
+   scritti da MuW, la chiave dall'UUID dell'allenamento).
+3. **Solo in primo piano**: la scheda cerca all'apertura dell'app; niente
+   `healthkit.background-delivery`, che vorrebbe una build nativa.
+4. **Con E, un solo lettore FIT**: il server passa il file al telefono, che
+   lo legge con `imports/fit.ts`; da confermare nel part 0 di E.
+5. **Nessun aggregatore a pagamento** (Terra, Rook, Sahha).
+
+**Alternative scartate**: chiedere ora l'accesso Garmin (vuole
+un'azienda); il server MCP di Coros (solo per l'utente che autorizza,
+pensato per gli assistenti AI); pubblicare da sola (Apple 5.1.3 vuole il
+gesto di chi pubblica); far contare le attività nel gioco (in Salute
+scrive qualunque app).
+
+**Conseguenze**: A e B solo app, via OTA, dopo il via del Coordinatore
+alla lista dei file; la privacy resta quella approvata per 312 D. C e D
+nella lista del prossimo taglio nativo. E riparte quando c'è la società,
+con una sola domanda a Garmin insieme a TASK-599, e la sua migrazione.

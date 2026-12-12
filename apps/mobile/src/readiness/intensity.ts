@@ -44,7 +44,6 @@ const APPLE_KIND: Readonly<Record<number, ActivityKind>> = {
   52: "calm",
   57: "calm",
   62: "calm",
-  45: "calm",
   80: "calm",
 };
 

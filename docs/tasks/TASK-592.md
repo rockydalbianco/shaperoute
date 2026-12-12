@@ -857,7 +857,42 @@ vale per uno sport di cui il server non ha il nome.
     lista al Coordinatore il 2026-12-12. **PR #2291** (`HIDDEN_NOW_M`;
     anche `tests/test_live_cheers.py`, una prova, con l'ok del
     Coordinatore), «pronta» a 12be77c0 il 2026-12-12, dal revisore
-    indipendente.
+    indipendente. **Esito del revisore (2026-12-12): «non blocca»**, la
+    scelta 17 tiene su ogni porta di uno sconosciuto; tre ritocchi nella
+    stessa PR (rapporto: `out/coordinatore/review-2245.md`, sezione
+    «PR #2291»):
+    - **F3, fatto (298b2d16)**: i 500 m, dalla partenza e da adesso, si
+      misurano anche dal centro della cella mostrata (poteva essere a
+      146 m dalla persona, nella sua stessa cella).
+    - **F2, fatto (298b2d16)**: fermi o in pausa l'app non manda punti, e
+      il posto di 5 minuti prima dell'ultimo punto restava sulla mappa per
+      tutta la sosta (750–900 m prima della porta a 9 km/h). Ora per uno
+      sconosciuto nessun punto in pausa, né quando l'ultimo punto è più
+      vecchio di 2 minuti rispetto all'ultimo aggiornamento
+      (`STILL_AFTER`). È dentro la scelta 17 («chi resta fermo non
+      compare»), senza domanda nuova. **Limite, accettato dal Coordinatore
+      perché chiude e non apre**: l'età dell'ultimo punto si legge
+      dall'orologio del telefono contro quello del server, quindi un
+      telefono indietro di 2 minuti o più agli sconosciuti non compare
+      mai. **Condizione di `LIVE_MAP_ON`: prima dell'accensione serve N1**
+      (ora d'arrivo dei punti sul server, migrazione 0121), o una parte
+      dei telefoni sparirebbe dalla mappa senza che nessuno capisca
+      perché.
+    - **F1, serve la parola dell'utente (chiesta il 2026-12-12)**:
+      ripartiti da una sosta, appena a 500 m il punto ricompare sulla
+      cella **della sosta** (per 5–6 minuti «5 minuti fa» è ancora lì).
+      Rimedio senza stato: un secondo sguardo indietro di altri 5 minuti,
+      nessun punto finché fra quel posto e quello di 5 minuti fa ci sono
+      meno di 500 m. Prezzo: dopo ogni sosta si ricompare circa 5 minuti
+      più tardi.
+    - Note chiuse nello stesso giro: i testi (API.md, mappa e tifo, e i
+      commenti) nominano tutti i casi in cui la mappa nasconde;
+      un'asserzione sul tifo; **limite noto (n2)**: le regole di `_dot`
+      si applicano in Python dopo `LIMIT 400` della query, quindi in un
+      riquadro con più di 400 persone attive punti che andrebbero mostrati
+      possono mancare e `more` può essere falso (nessuna fuga: le righe
+      nascoste non si contano mai). Ai numeri di oggi non conta; quando
+      conterà, le due distanze vanno in SQL o si alza il limite.
   - **S2 — distanza, tempo e stato sono di adesso** accanto a un posto di
     5 minuti fa: chi guarda ogni 30 s ricava quanta strada c'è fra la
     cella e la persona, e alla fine quanta fra l'ultima cella e l'arrivo.

@@ -450,3 +450,19 @@ server va col passo 52. Punto 3: scelta dell'utente 2026-12-10T06:15:00Z
 de/fr/es approvate ~21:21Z) in una PR dopo il N1 di 598. Restano: quella
 PR, la copia del sito, la prova sul telefono e l'accensione (sì
 dell'utente a fork 6); C2 («Share to Feed») dopo l'accensione.
+
+Privacy del punto 3 in main (#2294, 67c3e8ca), dopo il N1 di 598: la
+frase dice «a shape you started and a piece you drew stay with the group,
+without your name» nelle cinque lingue; informativa del 12 December 2026.
+Sito copiato da 67c3e8ca da fork 6 (2026-12-12): le cinque pagine online
+hanno la frase.
+
+**Cosa resta prima dell'accensione**, tutto col sì dell'utente dato a fork 6:
+1. il passo 52 del server (il lato API di A2);
+2. la prova sul telefono, con `GROUP_SHAPES_ON` acceso solo in un OTA preview
+   e due account nello stesso gruppo: creare da un Preferito, prendere un
+   pezzo, «Start» e ritorno, «Use an activity I did» sopra e sotto l'80 %,
+   «Leave», «Cancel», le push, «a former member»;
+3. l'accensione: una PR con `GROUP_SHAPES_ON = true` e l'OTA.
+Dopo: C2 («Share to Feed»), con migrazione nuova, `drawings.py` a turno e
+una rilettura indipendente.

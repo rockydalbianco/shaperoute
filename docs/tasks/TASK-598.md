@@ -432,12 +432,11 @@ nessun telefono ha mandato chiavi prima della correzione.
    6a4ab303-05a2-426a-9bce-fa578738f58b.
 5. **N1 del revisore** (vale anche per la parte A): l'allenamento scelto
    manda la sua chiave al tocco, prima di «Save», mentre la frase pubblicata
-   dice «when you save it». L'utente ha scelto il 2026-12-12 verso le
-   02:42Z: «A, cambia la frase». Il codice resta com'è e la frase dice che
+   dice «when you save it». L'utente ha scelto il 2026-12-10 alle
+   21:18:40Z: «A, cambia la frase». Il codice resta com'è e la frase dice che
    al tocco parte un codice per sapere se l'allenamento è già tra le tue
-   attività. È pronta sul branch `feat/TASK-598-n1-privacy-pick` (4cbf7823,
-   data 12 dicembre 2026). Aspetta il turno dei file della privacy dal
-   Coordinatore, poi la PR e la copia del sito.
+   attività. È la PR **#2287** (ae66dc4c, data 12 dicembre 2026), armata dal
+   Coordinatore il 2026-12-12; dopo, la copia del sito.
 
 **Note del revisore che restano**:
 

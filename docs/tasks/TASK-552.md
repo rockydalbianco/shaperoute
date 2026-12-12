@@ -1281,7 +1281,7 @@ Deciso dall'agente su delega dell'utente:
   richieste, finché il server non ha la migrazione), `422` cade, 30 giorni
   e 50 giri al più; «Discard» e il cambio account la dimenticano.
 
-**C1 — server e contratto** (migrazione dal Coordinatore):
+**C1 — server e contratto** (migrazione `0125`, dal Coordinatore il 2026-12-12):
 
 - [ ] La migrazione crea soltanto `run_golf_rounds` (nessuna tabella di
       prima cambia), coi controlli sul numero di buche e i limiti.
@@ -1307,7 +1307,7 @@ Deciso dall'agente su delega dell'utente:
 File della C1 (nuovi salvo gli ultimi due):
 
 ```
-services/api/migrations/NNNN_golf_rounds.sql
+services/api/migrations/0125_golf_rounds.sql
 services/api/shaperoute_api/golf_rounds.py
 services/api/tests/test_golf_rounds.py
 packages/shared-types/src/golf.ts

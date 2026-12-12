@@ -5274,6 +5274,8 @@ export const FR: Table = {
   "Show in gallery": "Montrer dans la galerie",
   "Waiting to be checked for the gallery": "En attente de vérification pour la galerie",
   "This post is not in the gallery.": "Cette publication n'est pas dans la galerie.",
+  "Shows in the gallery 24 hours after the activity.":
+    "Apparaît dans la galerie 24 heures après l'activité.",
   // end of TASK-596 part C
   // src/watch/SendCourseSheet.tsx (TASK-599 part A3: «Send to watch» for
   // every watch; texts approved by the user 2026-12-08)
@@ -5359,4 +5361,24 @@ export const FR: Table = {
   "{count} live now": "{count} en direct maintenant",
   "{count}+ live now": "{count}+ en direct maintenant",
   // end of TASK-592 part D
+  // src/settings/AppsDevicesSetting.tsx, AppsDevicesPage.tsx (TASK-607 part A; texts approved by the user on 2026-12-12, «Approvo»)
+  "Apps and devices": "Apps et appareils",
+  "Connect Strava, Apple Health, your watch or a file":
+    "Connecte Strava, Apple Santé, ta montre ou un fichier",
+  "Apple Health": "Apple Santé",
+  "MuW can save your activities there and, when you ask it to, read your workouts, heart rate and sleep.":
+    "MuW peut y enregistrer tes activités et, quand tu le demandes, lire tes entraînements, ton rythme cardiaque et ton sommeil.",
+  "Change what MuW can read in the iPhone's Settings.":
+    "Change ce que MuW peut lire dans les Réglages de l'iPhone.",
+  "Apple Watch": "Apple Watch",
+  "Install MuW from the Watch app on your iPhone.":
+    "Installe MuW depuis l'app Watch de ton iPhone.",
+  // end of TASK-607 part A
+  // src/settings/ShareMuwRow.tsx and RateMuwRow.tsx (TASK-608: «Share MuW»
+  // and «Rate MuW»; the message is the store's short description)
+  "Share MuW": "Partager MuW",
+  "Rate MuW": "Noter MuW",
+  "One app for every sport. Or draw a heart or a word as a real route near you.":
+    "Une appli pour tous les sports. Ou dessine un cœur ou un mot en vrai parcours.",
+  // end of TASK-608
 };

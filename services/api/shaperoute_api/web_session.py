@@ -35,6 +35,7 @@ adds nothing, no preflight is answered, no cookie is read or written.
 
 from __future__ import annotations
 
+import asyncio
 import hmac
 import os
 import re
@@ -58,7 +59,17 @@ from shaperoute_api.access import (
     from_web,
     refuse,
 )
-from shaperoute_api.web_limits import WebLimits
+from shaperoute_api.web_limits import (
+    BODY_TOO_LARGE,
+    BODY_TOO_LATE,
+    BODY_WAIT_MOST_S,
+    BODY_WAIT_S,
+    WebLimits,
+    body_wait_s,
+    is_large,
+    most_bytes,
+    path_bytes,
+)
 
 WEB_KEY_VARIABLE = "SHAPEROUTE_WEB_API_KEY"
 # The one origin of the web app (ADR-0460): a constant, so that no setting
@@ -206,16 +217,76 @@ def client_of(scope: Scope) -> str:
     return str(client[0]) if client else "unknown"
 
 
+def declared_length(headers: Headers) -> int | None:
+    """The Content-Length a request declares; None without one that reads
+    (a body sent in chunks has none)."""
+    written = headers.get("content-length", "").strip()
+    return int(written) if written.isascii() and written.isdigit() else None
+
+
+async def read_body(
+    receive: Receive, most: int, least_s: float, most_s: float
+) -> bytes | JSONResponse | None:
+    """The whole body of a request, at most `most` bytes: the bytes, the
+    answer to a body that is larger, or None when who sent it went away.
+    Raises TimeoutError when it comes too slowly: from its start it has
+    `least_s` seconds and the time its bytes so far needed at the least
+    speed (`body_wait_s`), `most_s` at the most. Silence earns nothing."""
+    began = asyncio.get_running_loop().time()
+    parts: list[bytes] = []
+    size = 0
+    while True:
+        passed = asyncio.get_running_loop().time() - began
+        left = body_wait_s(size, least_s, most_s) - passed
+        if left <= 0:
+            raise TimeoutError
+        message = await asyncio.wait_for(receive(), left)
+        if message["type"] != "http.request":
+            # http.disconnect: nobody is there to answer.
+            return None
+        part = message.get("body", b"")
+        size += len(part)
+        if size > most:
+            return too_large(most)
+        parts.append(part)
+        if not message.get("more_body", False):
+            return b"".join(parts)
+
+
+def too_large(most: int) -> JSONResponse:
+    return refuse(413, "http_error", BODY_TOO_LARGE.format(most=most))
+
+
+def given_once(body: bytes, receive: Receive) -> Receive:
+    """A `receive` that hands the API the body already read, once and
+    whole, and then is the server's own again (for a client that goes
+    away). The body is not kept here after it was handed over."""
+    waiting = [body]
+
+    async def replayed() -> Message:
+        if waiting:
+            return {"type": "http.request", "body": waiting.pop(), "more_body": False}
+        return await receive()
+
+    return replayed
+
+
 def install_web_session(
-    app: FastAPI, rules: WebAccess | None = None, limits: WebLimits | None = None
+    app: FastAPI,
+    rules: WebAccess | None = None,
+    limits: WebLimits | None = None,
+    body_wait_s: float = BODY_WAIT_S,
 ) -> None:
     """The web app's way in, around everything added before it (so call it
     after `protect`); `rules` defaults to the environment's. Without the
     web key nothing is added. `limits`: those of web_limits.py, new ones
-    without."""
+    without. `body_wait_s`: how long the body of a request of work may
+    take to arrive."""
     web = rules if rules is not None else WebAccess.from_env()
     if web.on:
-        app.add_middleware(WebSession, rules=web, limits=limits)
+        app.add_middleware(
+            WebSession, rules=web, limits=limits, body_wait_s=body_wait_s
+        )
 
 
 class WebSession:
@@ -223,11 +294,49 @@ class WebSession:
     touches only the requests whose Origin is the web app's."""
 
     def __init__(
-        self, app: ASGIApp, rules: WebAccess, limits: WebLimits | None = None
+        self,
+        app: ASGIApp,
+        rules: WebAccess,
+        limits: WebLimits | None = None,
+        body_wait_s: float = BODY_WAIT_S,
+        body_wait_most_s: float = BODY_WAIT_MOST_S,
     ) -> None:
         self.app = app
         self.rules = rules
         self.limits = limits if limits is not None else WebLimits()
+        self.body_wait_s = body_wait_s
+        self.body_wait_most_s = body_wait_most_s
+
+    async def body_of(
+        self, headers: Headers, receive: Receive, method: str, path: str, client: str
+    ) -> bytes | JSONResponse | None:
+        """The body of a request of work, read here before the request is
+        counted against all the web's (review R1): a body that never comes
+        must not hold one of the web's places. The bytes; or the answer
+        that ends the request (too large, too late, too many being read);
+        or None when who sent it went away. Nothing is counted for the web
+        by any of these."""
+        declared = declared_length(headers)
+        if declared is not None and declared > path_bytes(path):
+            # Said to be too large for this path: not a byte of it is read.
+            return too_large(path_bytes(path))
+        # As large as it says, and no larger; saying nothing, a small one.
+        most = most_bytes(path, declared)
+        # Where it is read: by what it declares, not by its path (G1).
+        large = is_large(declared)
+        counted = self.limits.mark()
+        no_room = self.limits.starts_reading(method, path, client, counted, large)
+        if no_room is not None:
+            return no_room
+        try:
+            return await read_body(
+                receive, most, self.body_wait_s, self.body_wait_most_s
+            )
+        except TimeoutError:
+            return refuse(408, "http_error", BODY_TOO_LATE)
+        finally:
+            # Whatever became of the body: the room is free again.
+            self.limits.stops_reading(client, large)
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
@@ -274,7 +383,23 @@ class WebSession:
 
         # What the public key may reach, and how often (web_limits.py). A
         # «Sign out» stopped here forgets the cookie all the same.
-        limited = self.limits.refused(scope["method"], scope["path"], client_of(scope))
+        method, path, client = scope["method"], scope["path"], client_of(scope)
+        if not self.limits.body_first(method, path):
+            limited = self.limits.refused(method, path, client)
+        else:
+            # Work, or a stroke: the client's own counts, then its body,
+            # and only then the counts of all the web.
+            limited = self.limits.at_the_door(method, path, client)
+            if limited is None:
+                body = await self.body_of(headers, receive, method, path, client)
+                if body is None:
+                    return
+                if isinstance(body, JSONResponse):
+                    limited = body
+                else:
+                    limited = self.limits.admitted(method, path, client)
+                    receive = given_once(body, receive)
+                    del body
         if limited is not None:
             await limited(scope, receive, self.answering(send, cookies))
             return

@@ -118,6 +118,9 @@ const NOT_READ_BY_THE_APP = new Set([
   "safety-checkin",
   "safety-contacts",
   "safety-live-view",
+  // Nor have the matches of basketball, tennis and padel (TASK-552 parts D2
+  // and H2 read it).
+  "court-match-list",
   // Nor does any app plan sailing yet (TASK-533 part G3 reads it).
   "api-error-sea-distance",
 ]);

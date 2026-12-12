@@ -123,14 +123,19 @@ MAX_BODY_BYTES = 16_000_000
 # it, and what is read at once stays far below the memory the server has
 # free (10 photos are 160 MB at most, 60 small bodies 60 MB). A person
 # sends one photo at a time: one place each in the room of the large ones.
+# Ten and not sixteen (review H2): sixteen would ask 16 slow clients
+# instead of 10 to hold the room, the same order of effort, for 96 MB more
+# held at the worst, on a server with no swap where each photo read here
+# is then held again, two or three times its size, while it is decoded.
 BODIES_AT_ONCE = 60
 BODIES_AT_ONCE_A_CLIENT = 4
 LARGE_BODIES_AT_ONCE = 10
 LARGE_BODIES_AT_ONCE_A_CLIENT = 1
 # A body that declares more than this (its Content-Length) is read in the
 # room of the large ones, whatever its path: the points of a short route
-# are a small body. One that declares nothing is read as a small one, and
-# may be no larger than this: a page always says how large its body is.
+# are a small body. One that declares nothing is read as large as its path
+# may carry, and where a body of that size is read: a page says how large
+# its body is, but nothing is refused for not saying it (review H1).
 LARGE_BODY_BYTES = 1_000_000
 # What to tell who finds no room: a body is read in moments.
 READING_RETRY_S = 2
@@ -410,14 +415,18 @@ def path_bytes(path: str) -> int:
 def most_bytes(path: str, declared: int | None) -> int:
     """The most bytes to read of the body of a request to `path` that
     declares `declared` (its Content-Length): no more than it says, and
-    than its path may carry; saying nothing, no more than a small body."""
-    limit = LARGE_BODY_BYTES if declared is None else declared
-    return min(path_bytes(path), limit)
+    than its path may carry. Saying nothing, what its path may carry."""
+    most = path_bytes(path)
+    return most if declared is None else min(most, declared)
 
 
-def is_large(declared: int | None) -> bool:
-    """True for a body read in the room of the large ones."""
-    return declared is not None and declared > LARGE_BODY_BYTES
+def is_large(path: str, declared: int | None) -> bool:
+    """True for a body read in the room of the large ones: one that
+    declares more than LARGE_BODY_BYTES, whatever its path; and one that
+    declares nothing on a path that may carry so much (a photo sent in
+    chunks, should a browser or a proxy ever send one so: review H1)."""
+    size = path_bytes(path) if declared is None else declared
+    return size > LARGE_BODY_BYTES
 
 
 def body_wait_s(

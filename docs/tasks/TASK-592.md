@@ -217,6 +217,15 @@ previsioni 6–10 di TASK-592 così come sono?». Restano da approvare i testi
     lettura dell'agente, scritta all'utente nella risposta. Chi ti segue
     vede numeri e pausa come prima. È S2 della revisione di #2272.
     Condizione di `LIVE_MAP_ON`.
+19. **Una sosta non si vede nemmeno dopo** — «Sì, 5 minuti dopo»
+    (2026-12-12T03:51:34Z, alla domanda «Dopo una sosta ricompari agli
+    sconosciuti circa 5 minuti più tardi: va bene?», col caso della corsa
+    fino a casa di qualcuno lasciata poi in macchina e il prezzo detto):
+    per chi non ti segue nessun punto finché il posto di 5 minuti fa è a
+    meno di 500 m da dove eri altri 5 minuti prima; un posto si mostra
+    solo se ci stavi passando. Prezzo accettato: dopo ogni sosta si
+    ricompare agli sconosciuti circa 5 minuti più tardi. È F1 della
+    revisione di #2291. Condizione di `LIVE_MAP_ON`.
 
 ### Gli orari dei turni dell'utente (UTC)
 
@@ -878,13 +887,19 @@ vale per uno sport di cui il server non ha il nome.
       (ora d'arrivo dei punti sul server, migrazione 0121), o una parte
       dei telefoni sparirebbe dalla mappa senza che nessuno capisca
       perché.
-    - **F1, serve la parola dell'utente (chiesta il 2026-12-12)**:
-      ripartiti da una sosta, appena a 500 m il punto ricompare sulla
-      cella **della sosta** (per 5–6 minuti «5 minuti fa» è ancora lì).
-      Rimedio senza stato: un secondo sguardo indietro di altri 5 minuti,
-      nessun punto finché fra quel posto e quello di 5 minuti fa ci sono
-      meno di 500 m. Prezzo: dopo ogni sosta si ricompare circa 5 minuti
-      più tardi.
+    - **F1, fatto (34e85af7) dopo il sì dell'utente = scelta 19**:
+      ripartiti da una sosta, appena a 500 m il punto ricompariva sulla
+      cella **della sosta**. Ora un secondo sguardo indietro di altri 5
+      minuti (`earlier`): nessun punto finché fra quel posto e quello di 5
+      minuti fa ci sono meno di 500 m. **Limite noto, trovato dopo**: i due
+      sguardi sono a 5 minuti, quindi una sosta più corta di ~6–8 minuti
+      (chi corre o pedala), lasciata in fretta, può ancora mostrarsi per un
+      minuto o due (prova a mano: 9 km/h, 4 minuti fermo, poi in macchina →
+      la cella dell'arrivo per 2 minuti). Detto al Coordinatore: chiuderlo
+      chiede di guardare tutta la traccia fra i due sguardi, o uno sguardo
+      più lungo (scelta dell'utente).
+    - **#2291 «pronta» a 5ae707d7** (main unito) il 2026-12-12, delta al
+      revisore.
     - Note chiuse nello stesso giro: i testi (API.md, mappa e tifo, e i
       commenti) nominano tutti i casi in cui la mappa nasconde;
       un'asserzione sul tifo; **limite noto (n2)**: le regole di `_dot`

@@ -18,9 +18,11 @@ cell CELL_M wide, as it was STRANGER_DELAY before the start of the minute
 before the server last heard from the phone: the last minutes of an
 activity are never shown to a stranger, whether it ends with «finished» or
 the phone just goes silent, and an activity shorter than that never shows
-at all. (Where it ends still shows when the person moved less than a cell
-in those minutes, or stays there with the recording on: open, TASK-592.)
-And nothing while that place is within HIDDEN_START_M of where the share
+at all. And nothing while that place is within HIDDEN_NOW_M of where the
+person is now (the user's choice 17, 2026-12-12): who walks, swims or
+stands still has moved less than a cell in those minutes, and the cell
+shown would be the one it is in, the arrival's when it has arrived. And
+nothing while that place is within HIDDEN_START_M of where the share
 began: the place a share starts from, and often ends at, is never shown. A
 point carries the time of the phone that took it; the delay is counted on
 the server's clock: by as much as the latest point was behind the server
@@ -69,6 +71,10 @@ from shaperoute_api.schemas import ErrorBody
 # The user's choices of 2026-12-08 (tasks/TASK-592.md, choices 1, 4 and 10).
 CELL_M = 500.0
 HIDDEN_START_M = 500.0
+# The user's choice 17 (2026-12-12): no dot for a stranger while the place
+# it would see is this near to where the person is now. Who is slow or
+# still is not shown to strangers at all.
+HIDDEN_NOW_M = 500.0
 STRANGER_EVERY = timedelta(minutes=1)
 # The user's choice 15 (2026-12-10): a stranger sees where somebody was
 # five minutes ago, so the end of an activity never shows.
@@ -261,7 +267,7 @@ def stranger_time(now: datetime) -> datetime:
 def _dot(row: DictRow) -> LiveMapDotBody | None:
     """What the viewer gets of a share on the map; None for a stranger's
     share that shows nothing yet (its first STRANGER_DELAY), or was too
-    near where it began."""
+    near where it began, or is still too near where it was then."""
     stats: dict[str, Any] = row["stats"] or {}
     near: bool = row["near"]
     if near:
@@ -271,6 +277,9 @@ def _dot(row: DictRow) -> LiveMapDotBody | None:
             return None
         slow = (row["slow_lat"], row["slow_lon"])
         if distance_m((row["first_lat"], row["first_lon"]), slow) < HIDDEN_START_M:
+            return None
+        # The place shown must not say where the person is now.
+        if distance_m(slow, (row["lat"], row["lon"])) < HIDDEN_NOW_M:
             return None
         lat, lon = cell_centre(*slow)
     return LiveMapDotBody(

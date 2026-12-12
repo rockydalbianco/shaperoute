@@ -705,7 +705,7 @@ lasciando le righe d'indice.
 - ADR-0457 (precisazione di ADR-0314, TASK-586) — L'orologio non perde e non mescola gli allenamenti: un record per allenamento con la sua traccia, data una volta sola; la traccia fotografata a «Finish», ripiego a 30 s senza Salute; tracce in un'uscita in Application Support (14 giorni, 50 file) rimandate finché arrivano; comandi del telefono più vecchi dell'inizio − 5 s ignorati; distanza dal GPS dopo 60 s senza Salute; un diario per il recupero dopo un crash · 2026-12-08 · Attiva
 - ADR-0458 — L'Apple Watch parla al telefono solo quando il telefono lo segue (TASK-587): un allenamento partito dal polso non manda niente al telefono finché il telefono non lo segue (niente iPhone svegliato per niente); via `startMirroringToCompanionDevice`, che il telefono non riceve; la decisione in `WatchCore/PhoneUpdates.swift`, testata · 2026-12-08 · Attiva
 - ADR-0459 — Calcio e calcetto, le squadre e i dati di tutta la partita (TASK-579): il tabellino di entrambe le squadre, chi non ha l'account col solo numero di maglia; la formazione disegnata e le mappe di calore condivise dai compagni; la squadra è un Gruppo di tipo «Team» con in rosa solo chi ha l'account; sotto i 14 anni fuori dalle rose, 14–17 mai visibili fuori dalla squadra; club e campionati professionistici da Wikidata, nessun giocatore caricato, niente dati a pagamento; la pagina del club coi bilanci dei professionisti dopo una verifica; diretta testuale, il video studiato in TASK-593 · 2026-12-07 · Attiva
-- ADR-0460 — MuW nel browser (TASK-594): la stessa app compilata anche per il web con `react-native-web`, sostituti `.web` per i file del telefono e per la WebView, il motore solo dal server, i moduli solo-telefono nascosti, gli annunci spenti senza caricare SDK; la PR delle dipendenze entra solo a un taglio nativo o con le impronte provate uguali · 2026-12-08 · Proposta
+- ADR-0460 — MuW nel browser (TASK-594): la stessa app compilata anche per il web con `react-native-web`, sostituti `.web` per i file del telefono e per la WebView, il motore solo dal server, i moduli solo-telefono nascosti, a tutto schermo con le schede in una barra a sinistra, gli annunci spenti senza caricare SDK; la PR delle dipendenze entra solo a un taglio nativo o con le impronte provate uguali · 2026-12-08 · Proposta
 - ADR-0465 — La forma sull'orologio come percorso da seguire (TASK-599): l'Apple Watch e Wear OS col «Send to watch» di oggi; Garmin, COROS e Suunto prima con un file (corso FIT scritto dal motore senza dipendenze, o GPX) dal foglio di condivisione, poi con l'invio diretto sugli account di 598; nessuna migrazione nel gruppo A · 2026-12-08 · Accettata
 - ADR-0464 — Le attività dell'orologio in MuW (TASK-598): adesso da Apple Salute con un OTA («From Apple Health» e la scheda «New from your watch» che propone, mai pubblica da sola), poi i file dal foglio «Condividi» e Health Connect col taglio nativo; le API di Garmin, Suunto e Coros dopo la società; «Imported», fuori da Play, livelli e badge; nessuna migrazione prima delle API · 2026-12-08 · Accettata
 - ADR-0461 — Le forme di stagione in «Explore» (TASK-595): un calendario nell'app, il giorno del telefono, una stagione alla volta, le forme già nel seme chieste con `shape` e una carta per disegnarla vicino; niente vincitori né premi; motore, API e catalogo non cambiano · 2026-12-08 · Attiva
@@ -2982,15 +2982,26 @@ L'utente ha confermato che la pubblicità arriva con la società (scelta del
    è «Proposta».
 5. **L'impronta nativa non si muove per il web.** La PR che aggiunge le
    dipendenze entra in `main` solo a un taglio nativo, oppure dopo la prova
-   su una copia pulita che le impronte iOS e Android sono le stesse. Si
-   prova prima se le dipendenze possono stare in un pacchetto `apps/web`
-   dello stesso workspace, fuori da `apps/mobile/package.json`.
+   su una copia pulita che le impronte iOS e Android sono le stesse. Un pacchetto
+   `apps/web` a parte non lo evita: è nello stesso workspace e cambia lo
+   stesso `package-lock.json`. Perciò la parte A si divide: A1, moduli
+   puri in file nuovi che nessun file dell'app importa, entra subito; A2,
+   dipendenze e configurazione, resta bozza fino al taglio.
 6. **Annunci spenti senza SDK.** Un interruttore, falso; finché è falso la
    pagina non carica nessuno script pubblicitario e non fa nessuna richiesta
    a una rete pubblicitaria. Accenderlo è un task a parte, dopo la società.
-7. **Un indirizzo suo.** L'app web sta su un sottodominio (previsione
-   `app.getmuw.app`), la vetrina resta dov'è. DNS, Caddy e pubblicazione
+7. **Un indirizzo suo.** L'app web sta su `app.getmuw.app` (confermato
+   dall'utente l'8 dicembre 2026), la vetrina resta su `getmuw.app`. DNS, Caddy e pubblicazione
    sono passi del Coordinatore col sì dell'utente.
+
+8. **A tutto schermo.** Scelta dell'utente («No, a tutto schermo», 8
+   dicembre 2026). Una cornice nuova: sopra una soglia di larghezza le
+   schede stanno in una barra a sinistra e la pagina usa la finestra; sotto
+   la soglia l'app è quella del telefono, così una finestra stretta e il
+   browser di un telefono non hanno un terzo aspetto. Tre forme di pagina
+   (lista, mappa, scheda), dette in `tasks/TASK-594.md` «h»; soglie e
+   larghezze in `theme/tokens.ts`. Disposizione confermata dall'utente a
+   parole («Non serve, vai»), senza disegno.
 
 **Motivo**: l'utente la vuole identica, e identica nel tempo si ottiene
 solo con un codice. I sostituti tengono fuori dai file a turno quasi tutto
@@ -3001,9 +3012,11 @@ scaricare decine di megabyte a chi apre una pagina.
 La chiave `X-API-Key` diventa leggibile nel JavaScript pubblico: serve una
 chiave per il web con limiti suoi, da decidere col Coordinatore. I dati
 «solo sul telefono» (TASK-566) nel browser stanno solo in quel browser. Un
-job `web` in più in CI. Le previsioni ancora da confermare dall'utente
-(aspetto a colonna, accesso con sola email nella prima fetta, elenco del
-nascosto) sono in `tasks/TASK-594.md`.
+job `web` in più in CI. Tutto schermo, indirizzo, accesso con sola
+email nella prima versione ed elenco del nascosto sono confermati
+dall'utente l'8 dicembre 2026, con le sue parole in `tasks/TASK-594.md`. Il tutto schermo allunga
+le fette B–D: ognuna porta anche la disposizione larga delle sue schermate
+e tocca i loro file, non solo i sostituti.
 
 ## ADR-0461 — Le forme di stagione in «Explore»: il calendario sta nell'app, le forme sono quelle del seme
 

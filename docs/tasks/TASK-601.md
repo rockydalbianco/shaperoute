@@ -431,6 +431,53 @@ ridisegno**.
    Le zone vecchie non hanno il segno `quality_tags` e restano a lunghezza.
 5. Niente variabili d'ambiente nuove, niente migrazioni.
 
+## A2 — I pesi sul banco (2026-12-12, PR #2301)
+
+Sul Mac, offline. Le zone in cache sono di prima di A1: il banco aggiunge
+a ogni grafo, mentre lo legge, i tag `lit`/`sidewalk*` delle sue vie,
+presi dalle risposte grezze di Overpass (`zone-tags`: 2,55 milioni di vie
+viste, 812 mila con almeno uno dei tag), come fa il motore quando
+costruisce una zona. Mediana della lunghezza su vie mai viste 0 %, p95
+27 %: lì il fattore vale 1 o, sulle trafficate, conta il marciapiede come
+assente.
+
+- **W0t** (tag sì, niente preferito): 78 percorsi su 78 identici a W0.
+- Candidati con `prefer=quiet` (W2L con `quiet,lit`), contro W0t:
+
+| | pesi (trafficata, piedi, luce, min, max) | auto mediana | taglio auto dove W0 > 5 % | piedi | buoni (+/−) | somiglianza mediana |
+|---|---|---|---|---|---|---|
+| W1 | 0,15 · 0,05 · 0,05 · 0,9–1,25 | 6 % → 2 % | 26 % | 50 → 58 % | 36 → 38 (+6 −4) | 0,91 → 0,90 |
+| **W2** | **0,3 · 0,1 · 0,1 · 0,8–1,5** (quelli in `quality.py`) | 6 % → 2 % | **31 %** | 50 → 61 % | 36 → **39** (+7 −4) | 0,91 → 0,91 |
+| W3 | 0,6 · 0,2 · 0,15 · 0,7–2,0 | 6 % → 3 % | 39 % | 50 → 63 % | 36 → 37 (+6 −5) | 0,91 → 0,92 |
+| W2L | W2 + luce | 6 % → 2 % | 35 % | 50 → 60 % | 36 → 39 (+6 −3) | 0,91 → 0,90 |
+
+Per gruppo, W2: Levico auto 21 → 13 %, bici 19 → 11 %, Trento 4 → 0 %,
+Caldonazzo 9 → 7 %, città 0 → 0 % (piedi 90 → 98 %).
+
+**La soglia «nessun percorso scende di più di 0,03» non si può tenere**
+(deciso dall'agente su delega dell'utente, 2026-12-12): ogni cambio di
+costo sposta la ricerca, e i percorsi si muovono nei due versi in egual
+misura. Con W2: 14 salgono e 13 scendono di più di 0,03, media −0,002;
+diventano buoni 7, smettono 4. La regola nuova guarda l'insieme:
+nessuna perdita netta di percorsi buoni, somiglianza mediana entro
+−0,01, e i casi peggiori mostrati all'utente a occhio.
+
+**Tempo**, a coppie (W0t e W2 alternati caso per caso nello stesso
+processo, Mac fermo, nessuna pausa): mediana per caso ×1,00, p95 ×1,18
+(la ricerca prende un'altra strada, a volte più lunga), totale 196 s →
+192 s. Le misure di W1–W3 dentro i giri sono state fatte col Mac carico
+(emulatore Android) e non valgono per il tempo.
+
+**Proposta**: W2 con «strade tranquille», cioè i pesi già in
+`quality.py`, nessuna modifica al motore; la luce resta una preferenza
+a parte (aggiunge poco: luce 41 → 42 %). Sei immagini prima/dopo in
+`out/TASK-601/pictures-W2/`, compreso il caso peggiore (cerchio 10 km
+Caldonazzo, somiglianza 0,90 → 0,80). **Scelta dell'utente**: in
+attesa.
+
+Dati: `out/TASK-601/` (`W0t`, `W1`, `W2`, `W3`, `W2L` `.jsonl`,
+`compare-*.txt`, `balance-A2.txt`, `paired-time.txt`, `zone_tags.json`).
+
 ## Passo del server: zone coi tag (prima di accendere B)
 
 Lo fa il Coordinatore con uno script a parte e il sì dell'utente. **Nessun
@@ -470,6 +517,9 @@ rifare le zone con la procedura solita.
 
 ## Registro
 
+- **2026-12-12**: A2 misurata (PR #2301, solo il banco): W2 proposta,
+  soglia per percorso sostituita da quella d'insieme; scelta dei pesi
+  chiesta all'utente.
 - **2026-12-10**: #2268 unita dall'utente (06:26Z, `9962ca0a`): A1 in
   `main`, spenta. Resta il passo del server (controlli in «A1 — Cosa deve
   controllare il passo del server»), poi A2.

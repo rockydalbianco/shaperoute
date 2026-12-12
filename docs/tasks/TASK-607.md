@@ -250,7 +250,7 @@ Coros e Suunto (detto nella stessa proposta).
 | Apps and devices | App e dispositivi | Apps und Geräte | Apps et appareils | Apps y dispositivos |
 | Connect Strava, Apple Health, your watch or a file | Collega Strava, Apple Salute, l'orologio o un file | Strava, Apple Health, deine Uhr oder eine Datei verbinden | Connecte Strava, Apple Santé, ta montre ou un fichier | Conecta Strava, Apple Salud, tu reloj o un archivo |
 | Apple Health | Apple Salute | Apple Health | Apple Santé | Apple Salud |
-| MuW saves your activities there and reads your workouts, heart rate and sleep. | MuW ci salva le tue attività e legge allenamenti, battito e sonno. | MuW speichert dort deine Aktivitäten und liest Trainings, Herzfrequenz und Schlaf. | MuW y enregistre tes activités et lit tes entraînements, ton rythme cardiaque et ton sommeil. | MuW guarda ahí tus actividades y lee tus entrenamientos, tu frecuencia cardíaca y tu sueño. |
+| MuW can save your activities there and, when you ask it to, read your workouts, heart rate and sleep. | MuW può salvarci le tue attività e, quando glielo chiedi, leggere allenamenti, battito e sonno. | MuW kann dort deine Aktivitäten speichern und, wenn du es möchtest, Trainings, Herzfrequenz und Schlaf lesen. | MuW peut y enregistrer tes activités et, quand tu le demandes, lire tes entraînements, ton rythme cardiaque et ton sommeil. | MuW puede guardar ahí tus actividades y, cuando se lo pides, leer tus entrenamientos, tu frecuencia cardíaca y tu sueño. |
 | Change what MuW can read in the iPhone's Settings. | Cambia cosa MuW può leggere nelle Impostazioni dell'iPhone. | Was MuW lesen darf, änderst du in den Einstellungen des iPhones. | Change ce que MuW peut lire dans les Réglages de l'iPhone. | Cambia lo que MuW puede leer en los Ajustes del iPhone. |
 | Apple Watch | Apple Watch | Apple Watch | Apple Watch | Apple Watch |
 | MuW is on your watch. | MuW è sul tuo orologio. | MuW ist auf deiner Uhr. | MuW est sur ta montre. | MuW está en tu reloj. |
@@ -258,9 +258,11 @@ Coros e Suunto (detto nella stessa proposta).
 
 «From Apple Health», «From a file» e il loro sottotitolo, «Connect with
 Strava», «Connected as …», «Disconnect» esistono già e non cambiano. La
-frase su cosa MuW legge da Apple Health va confrontata con l'informativa
-prima dell'approvazione (non deve dire più di quello che l'informativa
-dice).
+frase su Apple Health è stata confrontata con l'informativa
+(`about/content/en.ts`, «Apple Health and Health Connect»): ogni lettura
+lì parte da un gesto dell'utente, quindi la frase dice «can … when you ask
+it to» e non «reads». I testi dei due passi per Strava (accendere Apple
+Health dentro Strava) si scrivono dopo la prova sul telefono.
 
 ## Criteri di accettazione (parte 0)
 

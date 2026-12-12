@@ -431,6 +431,27 @@ Le traduzioni (gli inglesi approvati il 2026-12-08) sono approvate in due moment
   fino a mezzanotte UTC e il disegno resta fuori quel giorno. Raro e dal
   lato giusto; se servirà, trattare il 409 `invalid_idempotent_request`
   come «già partita».
+- **Scelta dell'utente, 2026-12-10T21:17:19Z, «Sì, anche dal server»**
+  (N1 della revisione): le 24 ore contano anche da quando il server ha
+  salvato l'attività (`runs.created_at`); un'attività mandata in
+  ritardo aspetta 24 ore dal suo arrivo. Nel codice e in `docs/API.md`
+  c'è «2026-12-11», la data locale del Mac: vale l'ora Z scritta qui.
+- **Testo di `soon` approvato** dall'utente, 2026-12-12T02:47Z, «Sì,
+  approvo»: «Shows in the gallery 24 hours after the activity.»; it
+  «Compare nella galleria 24 ore dopo l'attività.», de «Erscheint 24
+  Stunden nach der Aktivität in der Galerie.», fr «Apparaît dans la
+  galerie 24 heures après l'activité.», es «Aparece en la galería 24
+  horas después de la actividad.». Va nell'app con F3, dopo F2.
+- **Condizione: un giro alla volta.** `write()` toglie le `.build-…`
+  lasciate a metà da una build fermata: è giusto solo finché gira un
+  solo giro alla volta (l'unità col timer, il `flock` e il `docker rm
+  -f` dei container a nome fisso). Nessun giro a mano mentre il timer
+  è attivo (neanche al passo 52).
+- **#2277 (F1) e #2281 (F2) armate** dal Coordinatore il 2026-12-12
+  (859ee1cd e 103f22b9). OTA 43 pubblicata il 2026-12-12 02:45Z da
+  2a467d00, con la galleria spenta. **Ordine per riaccenderla**, ogni
+  passo col sì dell'utente: #2277 in main → passo 52 (deploy, `max-age`
+  60, unità col timeout) → F2 e F3 in main → PR di riaccensione → OTA 44.
 - **Galleria rispenta per l'OTA 43**: #2279 (Coordinatore, revert del
   merge di #2260) rimette `GALLERY_ON = false`, perché l'OTA 43 porta la
   correzione di privacy della 598 e non deve accendere la galleria prima

@@ -295,6 +295,8 @@ dei giorni vengono da `Intl` nella lingua dell'app.
   l'admin e i co-admin del gruppo; i membri continuano a creare le uscite
   singole. Il server lo controlla nel `WHERE` (ruolo `admin` o `coadmin`),
   403 per un membro; l'app mostra «Repeats» solo a loro.
+- **D2 — I ritmi** (2026-12-12, «Sì, quei due»): «Every week» e «Every 2
+  weeks» (`every_weeks` 1 o 2); il mensile fuori da questa versione.
 
 ## Fuori da questa versione
 

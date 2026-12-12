@@ -112,10 +112,15 @@ const NOT_READ_BY_THE_APP = new Set([
   "live-cheer-pref",
   "live-cheer-sent",
   "live-cheers",
+  // Nor has the «started» bell (TASK-592 part E reads it).
+  "live-bell",
   // The safety check-in has no app screen yet (TASK-597 part C reads them).
   "safety-checkin",
   "safety-contacts",
   "safety-live-view",
+  // Nor have the matches of basketball, tennis and padel (TASK-552 parts D2
+  // and H2 read it).
+  "court-match-list",
 ]);
 
 const isRequestOrPush = (name: string): boolean => /request|push-data/.test(name);

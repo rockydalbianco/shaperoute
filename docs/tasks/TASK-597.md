@@ -462,5 +462,183 @@ codice e va al Coordinatore prima del codice.
   0115 (riservata il 2026-12-08): se A è pronta prima che la 0114 di
   TASK-596 sia in `main`, decidere col Coordinatore lo scambio prima del
   push. `push.py` e `app.py` a turno. Server prima dell'app.
+- 2026-12-08/09: parte A divisa in A1 (tabelle, API, giro, push; nessuna
+  email) e A2 (email), approvato dal Coordinatore. A1 = PR #2231. Testi
+  push de/es/fr approvati dall'utente («Sì, approvo»). La lettura di
+  sicurezza indipendente del Coordinatore ha trovato F1–F9, corretti in
+  #2231 prima del merge: il link dei contatti si chiude a «Sto bene», a
+  «Sono arrivato» e a fine live (scadenza rimessa, accesso tolto); un
+  controllo avvisato non si riarma; nessun avviso a live finita nel
+  frattempo; contatti solo fra chi si segue o con cui si scrive (come
+  nel testo approvato), senza chi ha un blocco di mezzo; un avviso
+  fermato a metà si rimanda. F8 (il 422 per un indirizzo che ha detto
+  basta rivela la scelta altrui) va in A2: accettare in silenzio e non
+  spedire.
+
+### Domande per l'utente prima della parte C (l'app), non prima
+
+Dalla lettura di sicurezza di #2231. Una alla volta, ciascuna con la sua
+proposta:
+
+1. **Un contatto MuW accetta prima di essere avvisato?** Oggi una persona
+   che segui può diventare tuo contatto senza saperlo: se A segue B
+   (profilo pubblico), lo aggiunge e arma un rientro fra un minuto, B
+   riceve «Controlla A» senza aver mai detto sì. Proposta: **il contatto
+   accetta una volta** (una richiesta in app, come quella per seguire);
+   finché non accetta, non viene avvisato e l'app lo mostra «in attesa».
+2. **Push spente**: chi ha spento le notifiche (`notify_push`) non riceve
+   «Tutto ok?», ma i contatti vengono avvisati lo stesso 5 minuti dopo.
+   Proposta: **armare il controllo chiede di accendere le notifiche**, e
+   se restano spente l'app lo dice chiaro («Non potremo chiederti se va
+   tutto bene: avviseremo i tuoi contatti direttamente»).
+3. **«Sta bene» che può non arrivare** (dalla seconda lettura di
+   sicurezza, nota 7): (a) se l'attività finisce dopo un avviso e il giro
+   chiude il controllo, un «Sto bene» detto dopo non arriva più ai
+   contatti; (b) un «Sto bene» detto proprio mentre l'avviso parte manda
+   «sta bene» a contatti che l'avviso non l'hanno ricevuto; (c) dopo «Sto
+   bene» il contatto MuW non vede più la live e i tre avvisi non stanno
+   nel campanello: senza la push, nell'app nulla gli dice «sta bene».
+   Proposta: **«sta bene» sempre recapitato** (anche dopo la fine
+   dell'attività), **solo a chi ha ricevuto l'avviso**, e **avviso e «sta
+   bene» anche nel campanello** dei contatti.
+   Dalla terza lettura (D5): oggi «sta bene» parte una volta sola, senza
+   riprovare se la push non parte; la stessa proposta lo fa riprovare come
+   l'avviso.
+
+4. **Un tetto agli avvisi per indirizzo** (revisione di #2265, E3): oggi
+   un account può mandare fino a 20 «Controlla come sta…» al giorno allo
+   stesso indirizzo (una live alla volta), e chi riceve non ha mai detto
+   sì. Proposta: **l'«accetta una volta» della domanda 1 vale anche per
+   le email** (il primo «ti ha aggiunto» chiede «Va bene»; finché non
+   risponde, gli avvisi non partono), più un tetto di 3 avvisi al giorno
+   per indirizzo.
+5. **Un contatto che poi ferma le email** (revisione di #2265, E5): chi
+   esce continua a vederlo tra i contatti e crede che verrà avvisato.
+   Proposta: l'app lo mostra **«non riceve più le email»** nella lista e
+   nel foglio del controllo, e non lo conta fra i 3.
+
+### Note della seconda lettura di sicurezza (#2231, 2026-12-09)
+
+Rapporto: `out/coordinatore/review-2231-fix.md`. Corretti in #2231: F1–F7;
+punto 1 («Sto bene» mentre parte la chat: la live si ritoglie, niente push
+né lettera dopo); punto 2 (ogni pezzo dell'avviso segnato solo quando è
+partito davvero, `Pusher.deliver`, al più 10 invii); punto 5 (interruttore
+sul server `safety_checkins.SWITCHED_ON`, spento: si accende col sì
+dell'utente dopo le domande qui sopra). Restano:
+
+- **Prima della parte A2 (email)**, punto 3: il reinvio cambia il token e
+  uccide il link già spedito per email, e i reinvii non hanno tetto fra un
+  riavvio e l'altro sulle push. Rimedio: token derivato da un segreto del
+  server + share + `alerted_at` (lo stesso link a ogni reinvio); il tetto
+  c'è già (`alert_tries`, 10). F8: un indirizzo che ha detto basta si
+  accetta in silenzio e non si scrive (il 422 rivela la scelta altrui).
+- Nota 4: il giro legge al più 500 controlli ordinati per `back_by`, e
+  quelli avvisati restano fino a fine live: oltre 500 attivi insieme, gli
+  ultimi non vengono guardati. Rimedio quando servirà: gli avvisati in una
+  lettura a parte.
+- Nota 6: la fine della live chiude il link al giro dopo (fino a ~60 s);
+  la pagina intanto non mostra già posizioni.
+- Nota 9: la pagina risponde sempre `expired` per link ignoto, scaduto o
+  live fermata (corretto anche `API.md`).
+- Nota 10: la 0115 è stata cambiata sul branch prima del merge: un
+  database locale o di CI che aveva la 0115 vecchia va rifatto.
+
+### Parte A1b — condizioni prima dell'accensione (terza lettura, 2026-12-09)
+
+Rilettura del delta 89144ac3 → 697c8c14 in
+`out/coordinatore/review-2231-fix.md`: interruttore spento, punto 1 e
+punto 2 verificati; #2231 si unisce spenta. Una PR dopo, **A1b**, prima
+di accendere `SWITCHED_ON`:
+
+- **D1** (prima dell'accensione): lo stato si rilegge una volta sola prima
+  delle push; con Expo lento (`deliver` aspetta fino a 20 s per contatto)
+  «Controlla X» può arrivare al 2° e 3° contatto, e alle email, dopo «X sta
+  bene». Rimedio: rileggere lo stato prima di ogni `deliver` e prima della
+  lettera.
+- **D2** (prima di A2): ogni tentativo riscrive `alert_token_hash` anche
+  con `alert_mailed_at` già scritto: il link già spedito per email
+  risponde «expired» e nessuno ha quello nuovo. Rimedio: cambiare l'hash
+  solo finché `alert_mailed_at` è vuoto, o token derivato da segreto +
+  share + `alerted_at` (vedi punto 3 sopra).
+- **D3**: al decimo tentativo fallito, una riga d'errore nel log.
+- **D4** (note): il giro aspetta Expo (un thread solo); gli errori di Expo
+  diversi da «Unreachable» contano come partiti; `_still_warned` non
+  guarda se la live è finita (la chiude il giro dopo).
+- **D5**: «sta bene» una volta sola, senza ritento: nella domanda 3 qui
+  sopra.
+
+### Parte A3 — condizioni della scansione del codice 2026-12-10 (gruppo G2)
+
+Dalla scansione del codice nuovo (8–10 dicembre, smistata dal Coordinatore;
+note intere in `out/scan-2026-12-10/lettura/597-592-live.md`). Non
+ripetono quelle di `review-2231-fix.md`. Una PR **A3** prima
+dell'accensione, con la lista dei file al Coordinatore prima del codice.
+
+1. **Media — falso allarme sicuro.** «Tutto ok?» parte con `notify`: se
+   chi è uscito ha le push spente o nessun telefono con le push, o Expo
+   fallisce, non arriva niente, ma lo stato passa ad `asking` e 5 minuti
+   dopo i contatti sono avvisati senza che nessuno l'abbia chiesto. Proposta:
+   «Tutto ok?» con `deliver` (esito); armare chiede le push accese e un
+   telefono registrato (`422` altrimenti); se la domanda non parte, si
+   riprova al giro dopo e si conta da quando è partita davvero. Legata
+   alla domanda 2 per l'utente (notifiche spente).
+2. **Bassa — fermo e sport di campo.** I 50 m di «fermo» fanno sembrare
+   immobili tennis, padel, basket, calcetto: «Tutto ok?» ogni 20 minuti.
+   L'elenco degli sport senza mappa è scritto a mano invece di venire da
+   `trackless` del registro degli sport. Proposta: il «fermo» solo per gli
+   sport di percorso (dal registro), per i campi solo l'ora di rientro.
+3. **Bassa — l'avviso allunga la live a tutti.** `expires_at` + 24 h vale
+   per chiunque veda la live (link pubblico, follower, mappa), non solo per
+   i contatti. Proposta: tenere la scadenza della live com'era e far valere
+   24 h solo il link dei contatti e la vista dei `recipient_added`.
+4. **Bassa — rientro a ridosso della fine.** Con l'ora di rientro a pochi
+   minuti dalla fine della live, il giro chiude il controllo senza
+   avvisare; se coincide con la fine, nessuno viene nemmeno chiesto.
+   Proposta: `back_by` al più la fine della live meno 10 minuti (`422`), e
+   la fine della live con un controllo armato e l'ora passata vale come
+   «in ritardo».
+5. **Bassa — senza mailer.** Senza la A2 accesa i contatti email sono
+   accettati e la lettera conta come mandata. Proposta: con le email spente
+   l'aggiunta di un indirizzo risponde `422` («non disponibile»), e l'app
+   lo mostra.
+6. **Bassa — «Sono arrivato» dopo un avviso** manda ai contatti «ha
+   risposto Sto bene». Proposta: un testo suo («… è arrivato alle …»),
+   nuovo, da far approvare all'utente con la parte C.
+7. **Bassa — copia dei dati.** `safety_checkin_contacts` ha solo la
+   colonna «other»: la copia di chi è uscito non porta gli indirizzi
+   scritti per ogni controllo. Proposta: la riga «own» per il proprietario
+   (dalla live), con `data_copy.py` a turno.
+8. **Bassa — due processi.** Il reinvio non controlla `updated_at`: con due
+   processi dell'API (sovrapposizione al deploy) l'avviso parte due volte.
+   Proposta: l'UPDATE che prende il tentativo vuole lo stesso `updated_at`
+   letto dal giro (presa del turno).
+9. **Bassa — «Non mandarmi più»** non toglie l'indirizzo dalle liste dei
+   contatti di chi l'ha salvato. Proposta: la `POST` toglie anche quelle
+   righe (per hash) e l'app mostra il contatto come non più disponibile.
+10. **Test mancanti**: account nascosto, proprietario con le push spente,
+    live allungata dall'avviso, rientro alla fine della live.
+
+Dalla seconda lettura di #2265 (A2, `review-2231-fix.md`, «PR #2265 second
+read at 9e0398e6»), anche questi nella A3:
+
+11. **G1 — una casella, tanti indirizzi.** `anna+1@…`, `anna+2@…` e le
+    grafie Unicode sono stringhe diverse: lo stop e i tetti valgono sulla
+    stringa esatta, così chi è stato fermato può riscrivere con 5 stringhe
+    nuove al giorno. Rimedio: per i contatti di sicurezza solo indirizzi
+    ASCII semplici, e stop e tetti sull'indirizzo senza `+tag`.
+12. **G2 — punti vecchi tra due tentativi.** Un telefono che carica punti
+    vecchi tra due tentativi cambia `{last}`, e Resend risponde 409 alla
+    stessa chiave. Rimedio: il testo dell'avviso tenuto col controllo al
+    primo tentativo, oppure `invalid_idempotent_request` contato come preso.
+13. **G3 — «sta bene» in memoria.** Un riavvio entro due minuti lo perde.
+    Rimedio: `ok_mailed_at` e l'invio dal giro, come per l'avviso.
+14. **G4 — il token di stop.** Dopo la decodifica, richiedere che la
+    ricodifica dia lo stesso token (una sola grafia valida).
+15. **G6 — `ok` «non solleva mai»**, ma un invio a un pool già chiuso
+    solleva. Rimedio: prenderlo e scriverlo nel log.
+
+**Accensione di `SWITCHED_ON`**: dopo A1b e A3, dopo le risposte dell'utente
+alle domande 1–3 qui sopra, e con un passo server col suo sì dato al
+Coordinatore.
 
 ## Esito

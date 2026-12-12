@@ -328,3 +328,60 @@ describe("readiness", () => {
     expect(readiness(signals)).toEqual(readiness(signals));
   });
 });
+
+describe("numbers that are not numbers (B1b)", () => {
+  const today = new Date(2026, 11, 9, 7, 0);
+  const broken = new Date(Number.NaN);
+
+  it("takes no points for a signal that is NaN, and the score stays a whole number", () => {
+    const result = readiness({
+      today,
+      activities: [
+        { startedAt: broken, durationS: 3600, intensity: "hard" },
+        {
+          startedAt: new Date(2026, 11, 8, 7),
+          durationS: Number.NaN,
+          intensity: "hard",
+        },
+      ],
+      sleep: { score: Number.NaN, asleepMin: Number.NaN },
+      sleepWeek: [Number.NaN, Number.NaN, Number.NaN],
+      energyBalances: [Number.NaN, Number.NaN, Number.NaN],
+      restingHr: { today: Number.NaN, past: [50, 50, 50, 50, 50, 50, 50] },
+      hrv: { today: Number.NaN, past: [60, 60, 60, 60, 60] },
+      feeling: null,
+    });
+    expect(Number.isInteger(result.score)).toBe(true);
+    expect(result.score).toBeGreaterThanOrEqual(0);
+    expect(result.score).toBeLessThanOrEqual(100);
+    for (const loss of result.losses) {
+      expect(Number.isFinite(loss.points)).toBe(true);
+    }
+  });
+
+  it("takes no points from NaN in the past values either", () => {
+    const result = readiness({
+      today,
+      activities: [],
+      restingHr: {
+        today: 60,
+        past: [
+          Number.NaN,
+          Number.NaN,
+          Number.NaN,
+          Number.NaN,
+          Number.NaN,
+          Number.NaN,
+          Number.NaN,
+        ],
+      },
+      hrv: {
+        today: 40,
+        past: [Number.NaN, Number.NaN, Number.NaN, Number.NaN, Number.NaN],
+      },
+    });
+    expect(result.losses.map((loss) => loss.key)).not.toContain("restingHr");
+    expect(result.losses.map((loss) => loss.key)).not.toContain("hrv");
+    expect(Number.isInteger(result.score)).toBe(true);
+  });
+});

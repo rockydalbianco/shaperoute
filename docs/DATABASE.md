@@ -1187,6 +1187,24 @@ Migrazione `0117_live_cheers.sql` (TASK-592 parte B, ADR-0456, `API.md`
   promessi, e il muto punta a una live che nelle copie non c'è.
   `live_cheer_prefs` resta nelle copie.
 
+Migrazione `0118_live_bells.sql` (TASK-592 parte C, ADR-0456, `API.md`
+«La campanella «è partito»»; il numero è del Coordinatore):
+
+- **`live_bells`**: una campanella. `user_id` (chi l'ha accesa) e
+  `of_user_id` (su chi), chiave i due insieme, `CASCADE` su `users`, un
+  `CHECK` li vuole diversi; `created_at`; `told_at`, l'ultima volta che
+  `user_id` è stato avvisato che `of_user_id` è partito (`NULL` mai): non
+  di nuovo per un giorno. Mai una posizione, mai un luogo. Indice su
+  `of_user_id`.
+- **Nessuna riga vale «spenta»**. Una riga rimasta dopo la fine del follow
+  non conta e `live_bells.py` la cancella (al più ogni 10 minuti).
+- **Cancellare l'account**: le campanelle accese da lui e quelle accese su
+  di lui vanno via per `CASCADE` da `users`.
+- **La copia dei dati** (`data_copy.USER_COLUMNS`): le campanelle che
+  l'account ha acceso sono sue (`user_id`); quelle che altri hanno acceso
+  su di lui no (`of_user_id` è «l'altro»).
+- **Le copie notturne**: `live_bells` resta nelle copie, è una preferenza.
+
 Migrazione `0114_gallery.sql` (TASK-596 parte A, ADR-0462, `API.md`
 «Gallery»; il numero è del Coordinatore):
 
@@ -1214,6 +1232,40 @@ Migrazione `0114_gallery.sql` (TASK-596 parte A, ADR-0462, `API.md`
   dell'account, non chiavi verso `users`: nessuna riga in
   `data_copy.USER_COLUMNS`). Test in `test_gallery.py` e
   `test_data_copy.py`.
+
+Migrazione `0116_group_shapes.sql` (TASK-602 parte A, ADR-0468, `API.md`
+«Group shapes — le forme di gruppo»; il numero è del Coordinatore):
+
+- **`group_shapes`**: una forma di un gruppo. `id` (uuid casuale),
+  `group_id` (`CASCADE` su `groups`), `created_by` (`SET NULL` su
+  `users`: la forma resta senza nome), `title` (1–60). Il percorso come lo
+  tiene un Preferito: `activity`, `city`, `shape`, `word`, `style`,
+  `distance_m`, `route_m`, `similarity`, `line` (`LineString` WGS84),
+  `on_foot` (`jsonb`, oggi sempre `[]`), `rotation_deg`. Poi `pieces`
+  (2–20), `starts_at`, `ends_at` (dopo `starts_at`), `cancelled_at`,
+  `done_at` (l'ultimo pezzo fatto) ed `ending_told_at` (quando è partito
+  «1 day left», una volta sola). Indici: `(group_id, starts_at DESC)` per
+  la lista del gruppo, `created_by`, e `ends_at` delle forme ancora aperte
+  per l'orologio. «Una forma in corso per gruppo» non è un indice (la
+  scadenza non può stare in una condizione): si controlla con la riga del
+  gruppo bloccata.
+- **`group_shape_pieces`**: un pezzo, chiave `(shape_id, n)` con `n`
+  1–20, `CASCADE` sulla forma. `holder_id` e `held_at` (chi lo tiene),
+  `done_by`, `done_run_id` (`SET NULL` su `runs`), `covered` (0–1) e
+  `done_at`. Il tratto del pezzo non si salva: lo taglia
+  `group_shape_rules.pieces_of` da `line` e `pieces`. Indici unici: un
+  pezzo tenuto e non fatto per persona in ogni forma, una corsa per un
+  solo pezzo di una forma. Indici sulle tre chiavi verso `users` e `runs`.
+  Chi esce dal gruppo non tiene più niente: si legge così, nessuna riga
+  cambia.
+- **Cancellare l'account**: `created_by`, `holder_id` e `done_by`
+  diventano `NULL` (il pezzo fatto resta fatto, senza nome),
+  `done_run_id` pure quando va via la corsa. Le tre colonne sono nella
+  copia dei dati dell'account (`data_copy.USER_COLUMNS`). Cancellare il
+  gruppo cancella forme e pezzi. Test in `test_group_shapes.py`.
+- **Le copie notturne**: le due tabelle restano nelle copie, come le corse
+  di gruppo: la linea è un percorso pianificato, non una posizione di
+  qualcuno, e `runs` a cui punta `done_run_id` è anch'essa nelle copie.
 
 Migrazione `0054_ski_resorts.sql` (TASK-406 parte A, ADR-0338, `API.md`
 «Ski resorts»; il numero è del Coordinatore):

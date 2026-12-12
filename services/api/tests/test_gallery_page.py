@@ -315,3 +315,13 @@ def test_no_coordinate_town_or_id_reaches_any_file() -> None:
 def test_the_app_store_link_is_the_sites() -> None:
     config = (REPO / "site" / "config.js").read_text()
     assert APP_STORE_URL in config
+
+
+def test_a_screen_reader_hears_each_card_once_and_can_go_home() -> None:
+    index = pages(cards(MIN_DRAWINGS, username="ada_runs"))[f"{ROOT}/index.html"]
+    # The line says what the text under it says: not read twice.
+    assert 'aria-hidden="true"' in index and 'role="img"' not in index
+    # Each «Report» says whose drawing it is.
+    assert index.count('aria-label="Report the drawing by ada_runs"') == MIN_DRAWINGS
+    # Back to the site's home.
+    assert '<a class="home" href="/">MuW</a>' in index

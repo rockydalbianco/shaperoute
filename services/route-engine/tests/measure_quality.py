@@ -17,6 +17,18 @@ Three steps, each its own process (the Mac freezes under load):
 edges as (OSM way ids, metres). `tags` reads the raw Overpass answers OSMnx
 kept in data/cache/http/ and writes the tags of the ways the rows use;
 `report` adds up the shares. No network anywhere.
+
+Part A2 weighs the candidates against W0: `draw --prefer quiet --weights
+0.15,0.05,0.05,0.9,1.25` draws with route_engine.quality's weights and
+bounds (W_BUSY, W_FOOT, W_LIT, Q_MIN, Q_MAX) set for that process only, on
+graphs that carry the quality tags. The zones cached on the Mac were made
+before the engine kept them, and many from answers no longer in http/; so
+`zone-tags` reads every raw answer once and keeps the quality tags of every
+way, and `draw --zone-tags` adds them to each graph as it is read, as the
+engine does when it builds one (the cache files are only read). The ways
+no answer holds stay without tags; `draw` says how much of each route that
+is. `compare --rows W1.jsonl --base W0t.jsonl` says whether the candidate
+passes the plan's thresholds.
 """
 
 from __future__ import annotations
@@ -33,6 +45,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from route_engine import network, quality
 from route_engine.geo import LatLon
 from route_engine.models import RouteRequest
 from route_engine.network import Graph, OsmnxSource
@@ -266,7 +279,9 @@ def route_edges(graphs: Sequence[Graph], points: Sequence[LatLon]) -> list[Any]:
     return []
 
 
-def draw_case(case: Case, cache_dir: Path) -> dict[str, Any]:
+def draw_case(
+    case: Case, cache_dir: Path, prefer: Sequence[str] = ()
+) -> dict[str, Any]:
     loader = Recording(OsmnxSource.for_activity(cache_dir, case.activity))
     if case.drawn.startswith("word:"):
         asked = {"word": case.drawn.removeprefix("word:")}
@@ -281,7 +296,7 @@ def draw_case(case: Case, cache_dir: Path) -> dict[str, Any]:
     row: dict[str, Any] = {"case": case.name, "group": case.group}
     t0 = time.perf_counter()
     try:
-        plan = plan_route(request, loader)
+        plan = plan_route(request, loader, prefer=prefer)
     except ShapeNotDrawableError as exc:
         return row | {"skipped": f"not drawable: {exc}"}
     except Exception as exc:  # a zone not in the cache, above all
@@ -302,7 +317,28 @@ def draw_case(case: Case, cache_dir: Path) -> dict[str, Any]:
     }
 
 
-def draw(group: str, rows: Path, cache_dir: Path) -> int:
+WEIGHTS = ("W_BUSY", "W_FOOT", "W_LIT", "Q_MIN", "Q_MAX")
+
+
+def set_weights(text: str | None) -> dict[str, float]:
+    """quality's weights and bounds from "busy,foot,lit,min,max", for this
+    process only; what they are now when `text` is None."""
+    if text is not None:
+        values = [float(v) for v in text.split(",")]
+        if len(values) != len(WEIGHTS):
+            raise ValueError(f"--weights wants {len(WEIGHTS)} numbers: {WEIGHTS}")
+        for name, value in zip(WEIGHTS, values, strict=True):
+            setattr(quality, name, value)
+    return {name: getattr(quality, name) for name in WEIGHTS}
+
+
+def draw(
+    group: str,
+    rows: Path,
+    cache_dir: Path,
+    prefer: Sequence[str] = (),
+    zone: ZoneTags | None = None,
+) -> int:
     done = set()
     if rows.exists():
         done = {json.loads(line)["case"] for line in rows.read_text().splitlines()}
@@ -310,7 +346,9 @@ def draw(group: str, rows: Path, cache_dir: Path) -> int:
     for case in bench():
         if case.group != group or case.name in done:
             continue
-        row = draw_case(case, cache_dir)
+        row = draw_case(case, cache_dir, prefer)
+        if zone is not None and "edges" in row:
+            row["unseen"] = round(zone.unseen_share(row["edges"]), 4)
         with rows.open("a", encoding="utf-8") as out:
             out.write(json.dumps(row) + "\n")
         state = row.get("skipped") or (
@@ -356,6 +394,84 @@ def tags(rows: Path, index: Path, http_dir: Path, max_mb: int) -> int:
     index.write_text(json.dumps({str(k): v for k, v in sorted(found.items())}))
     print(f"ways wanted {len(wanted)}, found {len(wanted & found.keys())}")
     return 0
+
+
+def zone_tags(http_dir: Path, out: Path, max_mb: int) -> int:
+    """The quality tags (route_engine.quality.QUALITY_TAGS) of every way in
+    the raw answers of `http_dir`, and the ids of every way seen, so a way
+    without tags can be told from a way not found: one JSON file."""
+    found: dict[int, dict[str, str]] = {}
+    seen: set[int] = set()
+    for path in sorted(http_dir.glob("*.json")):
+        if path.stat().st_size > max_mb * 1_000_000:
+            continue
+        try:
+            elements = json.loads(path.read_text()).get("elements", [])
+        except (ValueError, AttributeError):
+            continue
+        for e in elements:
+            if e.get("type") != "way" or "id" not in e:
+                continue
+            seen.add(e["id"])
+            t = e.get("tags", {})
+            kept = {k: t[k] for k in quality.QUALITY_TAGS if k in t}
+            if kept:
+                found[e["id"]] = kept
+        del elements
+    out.write_text(
+        json.dumps(
+            {
+                "tags": {str(k): v for k, v in sorted(found.items())},
+                "seen": sorted(seen),
+            }
+        )
+    )
+    print(f"ways seen {len(seen)}, with quality tags {len(found)}")
+    return 0
+
+
+class ZoneTags:
+    """The tags of `zone_tags`, put on a graph's edges as the engine puts
+    them when it builds one: one value, or the list of the different values
+    of the ways an edge joins."""
+
+    def __init__(self, path: Path) -> None:
+        data = json.loads(path.read_text())
+        self.tags = {int(k): v for k, v in data["tags"].items()}
+        self.seen = frozenset(data["seen"])
+
+    def put(self, graph: Graph) -> Graph:
+        for _, _, data in graph.edges(data=True):
+            ways = way_ids(data.get("osmid"))
+            for key in quality.QUALITY_TAGS:
+                values = sorted(
+                    {self.tags[w][key] for w in ways if key in self.tags.get(w, {})}
+                )
+                if values:
+                    data[key] = values[0] if len(values) == 1 else values
+        graph.graph[quality.TAGGED] = True
+        return graph
+
+    def unseen_share(self, edges: Sequence[Sequence[Any]]) -> float:
+        """The share of a route's length on ways no raw answer held."""
+        total = sum(length for _, length in edges)
+        if total <= 0:
+            return 0.0
+        unseen = sum(
+            length for ways, length in edges if any(w not in self.seen for w in ways)
+        )
+        return unseen / total
+
+
+def read_with_tags(zone: ZoneTags) -> None:
+    """Every graph the engine reads from the cache, from now on in this
+    process, with `zone`'s tags."""
+    plain = network.read_graph
+
+    def read(path: Path) -> Graph:
+        return zone.put(plain(path))
+
+    network.read_graph = read  # type: ignore[assignment]
 
 
 # --- report ----------------------------------------------------------------
@@ -433,14 +549,107 @@ def report(rows: Path, index: Path) -> int:
     return 0
 
 
+# --- compare ---------------------------------------------------------------
+
+# The plan's thresholds (TASK-601 «I numeri della forma», «Il costo in tempo»).
+MAX_MEDIAN_SIMILARITY_DROP = 0.01
+MAX_ROUTE_SIMILARITY_DROP = 0.03
+MAX_MEDIAN_SECONDS = 1.05
+MAX_P95_SECONDS = 1.10
+
+
+def compare(rows: Path, base: Path, index: Path) -> int:
+    """The candidate in `rows` against the baseline in `base`, case by case:
+    the shape numbers that must not get worse, the quality shares that
+    should get better, the time. Prints PASS or FAIL with the reasons."""
+    known = {int(k): v for k, v in json.loads(index.read_text()).items()}
+    before = {r["case"]: r for r in read_rows(base) if "skipped" not in r}
+    after = {r["case"]: r for r in read_rows(rows) if "skipped" not in r}
+    both = [c for c in before if c in after]
+    faults: list[str] = []
+    lost = [c for c in both if fits_target(before[c]) and not fits_target(after[c])]
+    if lost:
+        faults.append(f"good → not good: {', '.join(lost)}")
+    drop = {c: before[c]["similarity"] - after[c]["similarity"] for c in both}
+    median_drop = statistics.median(
+        before[c]["similarity"] for c in both
+    ) - statistics.median(after[c]["similarity"] for c in both)
+    if median_drop > MAX_MEDIAN_SIMILARITY_DROP:
+        faults.append(f"median similarity {-median_drop:+.3f}")
+    worse = sorted(
+        (c for c in both if drop[c] > MAX_ROUTE_SIMILARITY_DROP), key=drop.get
+    )
+    if worse:
+        faults.append(
+            "similarity down more than "
+            f"{MAX_ROUTE_SIMILARITY_DROP}: "
+            + ", ".join(f"{c} {-drop[c]:+.2f}" for c in worse)
+        )
+    ratio = [after[c]["seconds"] / max(before[c]["seconds"], 0.1) for c in both]
+    if statistics.median(ratio) > MAX_MEDIAN_SECONDS:
+        faults.append(f"time median ×{statistics.median(ratio):.2f}")
+    if quantile(ratio, 0.95) > MAX_P95_SECONDS:
+        faults.append(f"time p95 ×{quantile(ratio, 0.95):.2f}")
+    print(f"{'case':<34} {'sim':>11} {'car':>11} {'foot':>11} {'lit':>11}")
+    shares_of = {
+        c: (shares(before[c]["edges"], known), shares(after[c]["edges"], known))
+        for c in both
+    }
+    for c in both:
+        (b, a), sb, sa = shares_of[c], before[c], after[c]
+        print(
+            f"{c:<34} {sb['similarity']:5.2f}→{sa['similarity']:4.2f}"
+            f" {b['car']:5.0%}→{a['car']:4.0%} {b['foot']:5.0%}→{a['foot']:4.0%}"
+            f" {b['lit']:5.0%}→{a['lit']:4.0%}"
+        )
+    print(f"\n{'group':<12} {'n':>3} {'sim':>11} {'car':>11} {'foot':>11} {'lit':>11}")
+    for group in (*GROUPS, "all"):
+        mine = [c for c in both if group == "all" or before[c]["group"] == group]
+        if not mine:
+            continue
+
+        def med(key: str, side: int, cases: list[str] = mine) -> float:
+            if key == "similarity":
+                rows_of = before if side == 0 else after
+                return statistics.median(rows_of[c]["similarity"] for c in cases)
+            return statistics.median(shares_of[c][side][key] for c in cases)
+
+        print(
+            f"{group:<12} {len(mine):>3}"
+            f" {med('similarity', 0):5.2f}→{med('similarity', 1):4.2f}"
+            + "".join(
+                f" {med(k, 0):5.0%}→{med(k, 1):4.0%}" for k in ("car", "foot", "lit")
+            )
+        )
+    busy = [c for c in both if shares_of[c][0]["car"] > 0.05]
+    if busy:
+        cut = statistics.median(
+            1 - shares_of[c][1]["car"] / shares_of[c][0]["car"] for c in busy
+        )
+        print(f"\ncar share cut where W0 > 5 % ({len(busy)} routes): median {cut:.0%}")
+    print(
+        f"time ×{statistics.median(ratio):.2f} median, ×{quantile(ratio, 0.95):.2f} p95"
+    )
+    print("\nFAIL\n- " + "\n- ".join(faults) if faults else "\nPASS")
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("step", choices=("draw", "tags", "report", "list"))
+    parser.add_argument(
+        "step", choices=("draw", "tags", "zone-tags", "report", "compare", "list")
+    )
     parser.add_argument("--group", choices=GROUPS)
     parser.add_argument("--rows", type=Path, default=Path("out/W0.jsonl"))
     parser.add_argument("--index", type=Path, default=Path("out/way_tags.json"))
     parser.add_argument("--cache-dir", type=Path, default=Path("../../data/cache"))
     parser.add_argument("--max-mb", type=int, default=100)
+    parser.add_argument("--prefer", default="", help="quiet, lit or quiet,lit")
+    parser.add_argument("--weights", help=",".join(WEIGHTS))
+    parser.add_argument("--base", type=Path, help="the baseline rows, to compare")
+    parser.add_argument(
+        "--zone-tags", type=Path, help="the file of zone-tags: graphs with tags"
+    )
     args = parser.parse_args(argv)
     if args.step == "list":
         for case in bench():
@@ -452,10 +661,23 @@ def main(argv: Sequence[str] | None = None) -> int:
         commit = subprocess.run(
             ["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True
         ).stdout.strip()
-        print(f"engine at {commit or '?'}", flush=True)
-        return draw(args.group, args.rows, args.cache_dir)
+        prefer = tuple(p for p in args.prefer.split(",") if p)
+        weights = set_weights(args.weights)
+        print(f"engine at {commit or '?'}; prefer {prefer}; {weights}", flush=True)
+        zone = None if args.zone_tags is None else ZoneTags(args.zone_tags)
+        if zone is not None:
+            read_with_tags(zone)
+        return draw(args.group, args.rows, args.cache_dir, prefer, zone)
+    if args.step == "zone-tags":
+        if args.zone_tags is None:
+            parser.error("zone-tags needs --zone-tags, the file to write")
+        return zone_tags(args.cache_dir / "http", args.zone_tags, args.max_mb)
     if args.step == "tags":
         return tags(args.rows, args.index, args.cache_dir / "http", args.max_mb)
+    if args.step == "compare":
+        if args.base is None:
+            parser.error("compare needs --base")
+        return compare(args.rows, args.base, args.index)
     return report(args.rows, args.index)
 
 

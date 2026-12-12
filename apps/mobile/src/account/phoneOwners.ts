@@ -25,6 +25,7 @@ import { SKI_DAY_FILE } from "../ski/skiDayStore";
 import { forgetDrawingsOf } from "../social/drawingOutbox";
 import { forgetAllPhotosOf } from "../social/drawingPhotos";
 import { FEELING_FILE } from "../readiness/feelingStore";
+import { READY_REMINDER_FILE } from "../readiness/morningReady";
 import { forgetPhotoPostsOf } from "../social/photoPostOutbox";
 import { forgetVisibilityOf } from "../social/visibilityChoice";
 import { COPY_SUFFIX, keptList } from "../storage/keptList";
@@ -123,6 +124,8 @@ export function forgetPhoneDataOf(owner: number): void {
     INDOOR_OUTBOX_FILE,
     // This morning's «How do you feel?» (TASK-603 part B2).
     FEELING_FILE,
+    // The morning notification's setting of «Ready today?» (part B3).
+    READY_REMINDER_FILE,
   ]) {
     forgetOwnedFile(name, owner);
     forgetOwnedFile(`${name}${COPY_SUFFIX}`, owner);

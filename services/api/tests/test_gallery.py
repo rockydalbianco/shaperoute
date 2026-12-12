@@ -8,6 +8,7 @@ nothing left after DELETE /me."""
 
 from __future__ import annotations
 
+from datetime import datetime, timedelta
 from typing import Any
 
 import pytest
@@ -40,7 +41,13 @@ Headers = dict[str, str]
 
 @pytest.fixture
 def client(database: Database, wall: WallClock) -> TestClient:  # noqa: F811
-    return api(database, wall)
+    made = api(database, wall)
+    _databases[id(made)] = database
+    return made
+
+
+# The database behind each test's client, for posted().
+_databases: dict[int, Database] = {}
 
 
 def bob_of(client: TestClient) -> Headers:
@@ -59,7 +66,21 @@ def posted(client: TestClient, who: Headers, **changes: Any) -> str:
     n = next(_runs)
     key = f"gallery{n:08d}"
     saved(client, who, key=key, days_later=-n, **changes)
-    return str(drawn(client, who, key=key, visibility=visibility)["id"])
+    drawing_id = str(drawn(client, who, key=key, visibility=visibility)["id"])
+    uploaded_at_its_end(_databases[id(client)], drawing_id)
+    return drawing_id
+
+
+def uploaded_at_its_end(db: Database, drawing_id: str) -> None:
+    """The server saved the run when it ended, as a phone does (the API
+    writes the test's wall clock)."""
+    with db.connect() as conn:
+        conn.execute(
+            "UPDATE runs r SET created_at = r.started_at + make_interval(secs =>"
+            " greatest(r.duration_s, coalesce(ST_M(ST_EndPoint(r.track)), 0)))"
+            " FROM drawings d WHERE d.id = %s AND r.id = d.run_id",
+            (drawing_id,),
+        )
 
 
 def turn(client: TestClient, who: Headers, on: bool, adult: bool = True) -> Any:
@@ -82,11 +103,12 @@ def state(client: TestClient, owner: Headers, drawing_id: str) -> Any:
     return answer.json()["gallery"]
 
 
-def shown(db: Database) -> list[str]:
-    """The ids the gallery would show now."""
+def shown(db: Database, now: datetime | None = None) -> list[str]:
+    """The ids the gallery would show at `now` (the tests' wall clock)."""
     with db.connect() as conn:
         rows = conn.execute(
-            f"SELECT d.id FROM {WITH_RUN_SQL} WHERE {GALLERY_SQL} ORDER BY d.id"
+            f"SELECT d.id FROM {WITH_RUN_SQL} WHERE {GALLERY_SQL} ORDER BY d.id",
+            {"now": now or WallClock()()},
         ).fetchall()
     return [str(row["id"]) for row in rows]
 
@@ -252,6 +274,76 @@ def test_the_review_is_checked(
         reviewed(database, drawing_id, "maybe")
 
 
+def ended(db: Database, drawing_id: str, ago: timedelta, **run: Any) -> None:
+    """The drawing's run made to end `ago` before the wall clock: its first
+    point moved, the whole time (pauses included) kept. `run` sets other
+    columns of the run first (duration_s)."""
+    with db.connect() as conn:
+        for column, value in run.items():
+            conn.execute(
+                f"UPDATE runs r SET {column} = %s FROM drawings d"
+                " WHERE d.id = %s AND r.id = d.run_id",
+                (value, drawing_id),
+            )
+        conn.execute(
+            "UPDATE runs r SET started_at = %(end)s - make_interval(secs =>"
+            " greatest(r.duration_s, coalesce(ST_M(ST_EndPoint(r.track)), 0))),"
+            " created_at = %(end)s"
+            " FROM drawings d WHERE d.id = %(id)s AND r.id = d.run_id",
+            {"end": WallClock()() - ago, "id": drawing_id},
+        )
+
+
+def test_a_drawing_enters_24_hours_after_its_activity(
+    client: TestClient, database: Database  # noqa: F811
+) -> None:
+    me = signed_up(client)
+    turn(client, me, True)
+    drawing_id = posted(client, me)
+    ended(database, drawing_id, timedelta(hours=23, minutes=59))
+    # Let in, not yet shown: its owner is told it will be.
+    assert shown(database) == [] and state(client, me, drawing_id) == "soon"
+    ended(database, drawing_id, timedelta(hours=24))
+    assert shown(database) == [drawing_id] and state(client, me, drawing_id) == "in"
+    # A word let in waits the same.
+    word = posted(client, me, shape=None, word="HI")
+    reviewed(database, word, "shown")
+    ended(database, word, timedelta(hours=1))
+    assert word not in shown(database) and state(client, me, word) == "soon"
+    # The rule follows the clock it is given.
+    later = WallClock()() + timedelta(hours=23)
+    assert sorted(shown(database, later)) == sorted([drawing_id, word])
+
+
+def test_an_activity_without_a_time_or_still_to_end_never_enters(
+    client: TestClient, database: Database  # noqa: F811
+) -> None:
+    me = signed_up(client)
+    turn(client, me, True)
+    no_time = posted(client, me)
+    ended(database, no_time, timedelta(days=3), duration_s=0)
+    future = posted(client, me)
+    ended(database, future, -timedelta(hours=1))
+    assert shown(database) == []
+    assert state(client, me, future) == "soon"
+    # Never «soon» for ever: one without a time is just not in the gallery.
+    assert state(client, me, no_time) is None
+
+
+def test_a_shape_kept_out_after_a_report_leaves_the_gallery(
+    client: TestClient, database: Database  # noqa: F811
+) -> None:
+    me = signed_up(client)
+    turn(client, me, True)
+    drawing_id = posted(client, me)
+    assert shown(database) == [drawing_id]
+    reviewed(database, drawing_id, "kept_out")
+    assert shown(database) == [] and state(client, me, drawing_id) == "kept_out"
+    # Its owner cannot let it back: «Show in gallery» is only the owner's out.
+    assert keep(client, me, drawing_id, True).json() == {"gallery": "kept_out"}
+    assert shown(database) == []
+
+
 # --- The owner's drawing ---
 
 
@@ -324,3 +416,24 @@ def test_the_example_run_draws_a_shape() -> None:
     # The tests above rest on it: a star of the catalogue with its route.
     body = run()
     assert body["shape"] == "star" and body["points"]
+
+
+def test_a_drawing_sent_late_waits_24_hours_from_its_arrival(
+    client: TestClient, database: Database  # noqa: F811
+) -> None:
+    me = signed_up(client)
+    turn(client, me, True)
+    late = posted(client, me)
+    # Ended three days ago by the phone's clock, but the server got it an
+    # hour ago: the phone's clock is not ours.
+    ended(database, late, timedelta(days=3))
+    with database.connect() as conn:
+        conn.execute(
+            "UPDATE runs r SET created_at = %s FROM drawings d"
+            " WHERE d.id = %s AND r.id = d.run_id",
+            (WallClock()() - timedelta(hours=1), late),
+        )
+    assert shown(database) == [] and state(client, me, late) == "soon"
+    now = WallClock()()
+    assert shown(database, now + timedelta(hours=22, minutes=59)) == []
+    assert shown(database, now + timedelta(hours=23)) == [late]

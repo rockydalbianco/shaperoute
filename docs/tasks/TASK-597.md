@@ -686,6 +686,24 @@ read at 9e0398e6»), anche questi nella A3:
   `notification_list.py` (a turno con TASK-592): lista esatta al
   Coordinatore prima del codice.
 
+### Note della rilettura di #2302 (A3, 2026-12-12)
+
+Rapporto: `out/coordinatore/review-2302.md`. Corretti in #2302: una casella
+un contatto (`email_key` anche per i doppioni e la scelta del controllo),
+«sta bene» a chi l'avviso ha raggiunto (`told_at` per indirizzo), un tetto
+ai tentativi di «sta bene» (10), i punti di Gmail nella chiave (ADR-0463,
+punto 11). Restano, **condizioni dell'accensione (A4 prima di
+`SWITCHED_ON`)**:
+
+- fino ad A4 un account può mandare circa 10 controlli al minuto × 3
+  indirizzi, senza tetto giornaliero per indirizzo né consenso: li chiude
+  A4 (consenso una volta, 3 avvisi al giorno per indirizzo);
+- `ask_tries` è letto all'inizio del giro (un giro che dura oltre un
+  minuto può contare un tentativo in più: innocuo, ma da rivedere in A4);
+- un avviso fa rivivere una live scaduta (la proroga di 24 ore): è A3b;
+- il `+` in testa alla parte locale ora è rifiutato (la chiave sarebbe
+  stata «@dominio»).
+
 **Accensione di `SWITCHED_ON`**: dopo A1b, A3, A3b e A4, dopo le risposte dell'utente
 alle domande 1–3 qui sopra, e con un passo server col suo sì dato al
 Coordinatore.

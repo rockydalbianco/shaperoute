@@ -3086,6 +3086,14 @@ risposta per 5 minuti.
 10. **Le email ai contatti esterni hanno il loro interruttore sul
     server**: il nome «safety» in `SHAPEROUTE_EMAIL_ROUNDS` (TASK-515,
     ADR-0410); senza, nessuna email parte. Si aggiunge col sì dell'utente.
+11. **Una casella, un indirizzo** (parte A3, rilettura di #2302; deciso
+    dall'agente su delega dell'utente, col Coordinatore): stop, doppioni e
+    limiti valgono sulla **chiave** della casella, non sulla stringa:
+    minuscolo, senza il `+tag`, e per `gmail.com` e `googlemail.com` (lo
+    stesso servizio) senza i punti della parte locale. La chiave serve
+    solo a riconoscere la casella; le email partono sempre all'indirizzo
+    scritto da chi esce. Gli indirizzi dei contatti sono ASCII semplici,
+    senza `+` in testa.
 
 **Conseguenze.** Senza rete il server vede «muto» e, dopo il «Tutto ok?»
 non arrivato, avvisa: meglio un avviso in più che uno in meno, e l'email

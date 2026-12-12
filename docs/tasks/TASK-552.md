@@ -947,42 +947,42 @@ Deciso dall'agente su delega dell'utente:
 
 **D2a — i dati** (nessun testo nuovo, nessuna schermata):
 
-- [ ] `api/courtMatches.ts`: `PUT` e `GET /me/court-matches/{key}`,
+- [x] `api/courtMatches.ts`: `PUT` e `GET /me/court-matches/{key}`,
       `GET /me/court-matches?sport=&from=&to=`, con le guardie sugli
       esempi del contratto (`court-match-list.json` esce da
       `NOT_READ_BY_THE_APP`).
-- [ ] `basketState.ts`: i quattro quarti e le pause, i sei tocchi col
+- [x] `basketState.ts`: i quattro quarti e le pause, i sei tocchi col
       loro istante, l'ultimo si toglie, i contatori + / −, i punti propri,
       «Us» che sale e scende coi tocchi (come la B7), i limiti dell'API
       (250 punti, 6 falli, 200 tocchi), e il corpo `CourtMatchRequest` coi
       quarti tagliati alla corsa.
-- [ ] `courtStore.ts`: la partita in corso in un file, per account; l'app
+- [x] `courtStore.ts`: la partita in corso in un file, per account; l'app
       chiusa a metà la ritrova.
-- [ ] `courtOut.ts`: a «Save» la partita aspetta la corsa, poi `PUT`;
+- [x] `courtOut.ts`: a «Save» la partita aspetta la corsa, poi `PUT`;
       `404` aspetta (un'ora fra due richieste), `422` cade, 30 giorni e 50
       partite al più; «Discard» e il cambio account la dimenticano, in coda
       e in corso (`activitiesDoor.ts`, `phoneOwners.ts`); tutto fermo con
       `COURT_MATCHES_ON` spento.
-- [ ] Test deterministici di ogni file; il calcio non è toccato.
+- [x] Test deterministici di ogni file; il calcio non è toccato.
 
 **D2b — le schermate** (spente):
 
-- [ ] Prima della partita: la tua squadra, l'avversario (i nomi già usati
+- [x] Prima della partita: la tua squadra, l'avversario (i nomi già usati
       ritornano, gli stessi del calcio) e il ruolo fra i cinque; tutto si
       può saltare.
-- [ ] Dal vivo: il quarto e il suo minuto, il tasto dei quarti, i sei
+- [x] Dal vivo: il quarto e il suo minuto, il tasto dei quarti, i sei
       tasti grandi coi contatori, l'ultimo tocco con «Undo».
-- [ ] A fine partita: risultato noi–loro, vinta / persa / pari, i sei
+- [x] A fine partita: risultato noi–loro, vinta / persa / pari, i sei
       contatori + / −, i punti segnati, i tocchi col minuto, km, tempo,
       calorie.
-- [ ] «Oggi»: «Record your match», l'ultima partita coi punti propri, la
+- [x] «Oggi»: «Record your match», l'ultima partita coi punti propri, la
       settimana. «Matches»: partite giocate, vittorie, punti segnati, km;
       i record (punti in una partita, km); l'elenco.
-- [ ] La modalità nel guscio (`trainingMode.ts`, `App.tsx`) e la
+- [x] La modalità nel guscio (`trainingMode.ts`, `App.tsx`) e la
       registrazione (`FreeRunScreen.tsx`) come per il calcio.
-- [ ] Testi dell'Allegato A; tedesco, spagnolo e francese col sì
+- [x] Testi dell'Allegato A; tedesco, spagnolo e francese col sì
       dell'utente. Test deterministici delle schede e del guscio.
-- [ ] Il basket resta «Soon»: nessun cambiamento visibile.
+- [x] Il basket resta «Soon»: nessun cambiamento visibile.
 
 File della D2a (nuovi salvo gli ultimi tre):
 
@@ -1061,19 +1061,40 @@ francese:
 | Center | Center | Pívot | Pivot |
 | Points scored | Erzielte Punkte | Puntos anotados | Points marqués |
 
-**Dove sono (2026-12-12)**: D2a pronta in locale (worktree
-`tmp/task-552-d2a`, ramo `feat/TASK-552-d2a-basket-data`, per ora sopra la
-testa della #2298: va riportata su `origin/main` quando la #2298 è unita,
-poi PR). D2b: i file nuovi e i ritocchi del calcio sono scritti e provati
-in locale (worktree `tmp/task-552-d2b`, ramo
-`feat/TASK-552-d2b-basket-screens`, sopra la D2a); mancano i file a turno
-(il montaggio in `FreeRunScreen.tsx`, `trainingMode.ts`, `App.tsx`, le 12
-chiavi nei quattro file i18n) e `basketModeShell.test.tsx`. Nelle schede:
-il basket si vede solo con `COURT_MATCHES_ON` (`isBasketMatch`,
+**Dove sono (2026-12-12 05:40Z)**: **D2a = PR #2303** (ramo
+`feat/TASK-552-d2a-basket-data`, 99a46b43, da `main` dopo #2298), CI in
+corso, «pronta» al Coordinatore a CI verde. **D2b** finita e verde in
+locale (worktree `tmp/task-552-d2b`, ramo
+`feat/TASK-552-d2b-basket-screens`, c25a50f2, sopra la D2a): schede,
+pagine, montaggio in `FreeRunScreen.tsx`, `trainingMode.ts`, `App.tsx`, le
+12 chiavi nei quattro i18n, `basketModeShell.test.tsx`. Si pubblica solo
+quando #2303 è in `main` e il Coordinatore dà il turno dei file condivisi
+(prima: unire `main` per i blocchi in fondo agli i18n).
+
+Scelte nelle schede (deciso dall'agente su delega dell'utente): il basket
+si vede solo con `COURT_MATCHES_ON` **e** `MATCHES_ON` (`isBasketMatch`,
 `isMatchesModeSport` in `courtSport.ts`), così anche un allenamento di
 basket arrivato dall'orologio resta una corsa come oggi; a fine partita
 non c'è «Share» (il post del basket è della parte G); i segni dei sei
 tasti sono 🏀 🎯 ☝️ 🙌 🤝 ✋ (da guardare con l'utente nelle foto).
+
+**Cosa resta dopo la D2** (in ordine):
+
+- **foto dal simulatore** delle schede del basket (turno del simulatore
+  dal Coordinatore), da mostrare all'utente: segni dei tasti, risultato
+  scritto coi numeri;
+- **H2** l'app di tennis e padel, con `courtStore.ts`/`courtOut.ts`/
+  `api/courtMatches.ts` che ci sono già (set e game, singolo/doppio, lato);
+- **D1b/H1b** la partita al chiuso dei tre sport (`indoor_matches.py`;
+  prima chiarire cosa riceve un'app di oggi che legge `indoor`), poi
+  l'interruttore «Indoors» nel foglio del basket;
+- la partita del basket nella pagina dell'attività, il post e la Storia
+  (G), i badge (20 punti, prima tripla);
+- **C** il golf;
+- all'accensione dei sei sport: `COURT_MATCHES_ON` insieme a
+  `MATCHES_ON`, dopo il passo 52 del server (migrazione `0124`, sì
+  dell'utente); la stagione agosto–luglio del basket da confermare con
+  l'utente alla prova.
 
 ### Difetti trovati dalla scansione del 2026-12-05 (B7, B8)
 

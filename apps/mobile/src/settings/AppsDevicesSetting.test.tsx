@@ -36,14 +36,14 @@ function InCard({ children }: { children: ReactNode }) {
   );
 }
 
-test("the switch is off", () => {
-  expect(APPS_DEVICES_ON).toBe(false);
+test("the switch is on (the user's «Sì, uniformalo», 2026-12-12)", () => {
+  expect(APPS_DEVICES_ON).toBe(true);
 });
 
 test("off, it is the row of Strava, the same to the last prop", async () => {
   const off = await render(
     <InCard>
-      <AppsDevicesSetting />
+      <AppsDevicesSetting enabled={false} />
     </InCard>,
   );
   const shown = JSON.stringify(off.toJSON());
@@ -58,10 +58,10 @@ test("off, it is the row of Strava, the same to the last prop", async () => {
   expect(screen.queryByText("Apps and devices")).toBeNull();
 });
 
-test("on, on an iPhone: one row with its line, and no row of Strava beside it", async () => {
+test("on (as it is now), on an iPhone: one row with its line, and no row of Strava beside it", async () => {
   await render(
     <InCard>
-      <AppsDevicesSetting enabled ios />
+      <AppsDevicesSetting ios />
     </InCard>,
   );
   expect(
@@ -84,7 +84,7 @@ test("on, on Android: the row without the line that names Apple Health", async (
   ).toBeNull();
 });
 
-test("the row opens the page, with Strava inside as a group of its own", async () => {
+test("the row opens the page, with Strava under a title as the others'", async () => {
   await render(
     <InCard>
       <AppsDevicesSetting enabled ios routes={null} available={false} />
@@ -92,8 +92,9 @@ test("the row opens the page, with Strava inside as a group of its own", async (
   );
   await fireEvent.press(screen.getByRole("button", { name: /^Apps and devices/ }));
   expect(screen.getByRole("header", { name: "Apps and devices" })).toBeOnTheScreen();
-  // Out of the card: Strava says its own name, as before TASK-523.
-  expect(screen.getByText("STRAVA")).toBeOnTheScreen();
+  // A title as Apple Health's, and not the small label of before.
+  expect(screen.getByRole("header", { name: "Strava" })).toBeOnTheScreen();
+  expect(screen.queryByText("STRAVA")).toBeNull();
   expect(screen.getByText("Connected as Ada")).toBeOnTheScreen();
   await fireEvent.press(screen.getByRole("button", { name: "Back" }));
   expect(screen.queryByRole("header", { name: "Apps and devices" })).toBeNull();

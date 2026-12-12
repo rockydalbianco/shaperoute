@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react-nativ
 
 import type { HealthRoutes } from "../health/workoutRoutes";
 import type { PickFile } from "../imports/pickActivityFile";
+import { StravaContext, type StravaState } from "../strava/useStrava";
 import { AppsDevicesPage, type AppsDevicesPageProps } from "./AppsDevicesPage";
 
 // The page of «Apps and devices» (TASK-607, ADR-0472): what an iPhone and
@@ -55,7 +56,8 @@ test("on an iPhone: Apple Health, Apple Watch and the file, each with its words"
   expect(screen.getByRole("button", { name: "From a file" })).toBeOnTheScreen();
   expect(screen.getByText(FILE_NOTE)).toBeOnTheScreen();
   // Without Strava on the API, nothing of Strava.
-  expect(screen.queryByText("STRAVA")).toBeNull();
+  expect(screen.queryByTestId("apps-devices-strava")).toBeNull();
+  expect(screen.queryByRole("header", { name: "Strava" })).toBeNull();
 });
 
 test("without the reader of Apple Health there is no «From Apple Health», the words stay", async () => {
@@ -97,4 +99,27 @@ test("«From Apple Health» asks the phone and lists the workouts", async () => 
   await waitFor(() => expect(routes.workouts).toHaveBeenCalledTimes(1));
   expect(routes.ask).toHaveBeenCalledTimes(1);
   expect(screen.queryByTestId("apps-devices-file")).toBeNull();
+});
+
+test("with Strava on the API: a title as the others', and its rows in a card", async () => {
+  const strava: StravaState = {
+    status: { available: true, connected: false, athlete: null },
+    busy: null,
+    problem: null,
+    ensure: () => {},
+    connect: () => {},
+    disconnect: () => {},
+    activityOf: async () => null,
+    send: async () => null,
+  };
+  await render(
+    <StravaContext.Provider value={strava}>
+      <AppsDevicesPage visible onClose={() => {}} ios available routes={null} />
+    </StravaContext.Provider>,
+  );
+  expect(screen.getByRole("header", { name: "Strava" })).toBeOnTheScreen();
+  expect(screen.getByRole("header", { name: "Apple Health" })).toBeOnTheScreen();
+  // In a card StravaSetting has no label of its own.
+  expect(screen.queryByText("STRAVA")).toBeNull();
+  expect(screen.getByTestId("apps-devices-strava")).toBeOnTheScreen();
 });

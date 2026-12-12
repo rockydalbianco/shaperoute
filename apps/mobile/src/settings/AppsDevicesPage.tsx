@@ -11,6 +11,7 @@ import { t } from "../i18n";
 import { AddPastActivity } from "../imports/AddPastActivity";
 import { filePickerAvailable, type PickFile } from "../imports/pickActivityFile";
 import { StravaSetting } from "../strava/StravaSetting";
+import { useStrava } from "../strava/useStrava";
 import {
   color,
   fontSize,
@@ -21,7 +22,12 @@ import {
 } from "../theme/tokens";
 import { BackButton } from "../ui/BackButton";
 import { Tap } from "../ui/Tap";
-import { InSettingsGroup, useSettingsGroup } from "./settingsGroup";
+import { useGlassMode } from "../ui/useGlassMode";
+import { InSettingsGroup, settingsGroupFace, useSettingsGroup } from "./settingsGroup";
+
+/** Strava's name, as its own row has it (`StravaSetting`): a name, not
+ * translated. */
+const STRAVA = "Strava";
 
 export type AppsDevicesPageProps = {
   visible: boolean;
@@ -75,6 +81,9 @@ function Page({
 }: Omit<AppsDevicesPageProps, "visible">) {
   const insets = useSafeAreaInsets();
   const group = useSettingsGroup();
+  // The card of Strava's rows, as a group of «Settings» (`settingsGroupFace`).
+  const stravaCard = settingsGroupFace(useGlassMode());
+  const strava = useStrava();
   // What of «Add past activity» is open over the entries.
   const [adding, setAdding] = useState<"health" | "file" | null>(null);
   return (
@@ -115,7 +124,25 @@ function Page({
         )}
         {adding === null && (
           <>
-            <StravaSetting />
+            {/* A title as the others' (the user's «Sì, uniformalo», 2026-12-12),
+                its rows in a card as in «Settings»: StravaSetting in a card
+                has no label of its own. Nothing when the API has no Strava. */}
+            {strava.status.available && (
+              <View style={styles.entry} testID="apps-devices-strava">
+                <Text style={styles.name} accessibilityRole="header">
+                  {STRAVA}
+                </Text>
+                <View style={stravaCard}>
+                  <View style={styles.cardRows}>
+                    <View style={styles.firstLineHidden}>
+                      <InSettingsGroup.Provider value={true}>
+                        <StravaSetting />
+                      </InSettingsGroup.Provider>
+                    </View>
+                  </View>
+                </View>
+              </View>
+            )}
             {ios && (
               <View style={styles.entry} testID="apps-devices-health">
                 <Text style={styles.name} accessibilityRole="header">
@@ -212,6 +239,14 @@ const styles = StyleSheet.create({
   note: {
     color: color.textMuted,
     fontSize: fontSize.body,
+  },
+  cardRows: {
+    borderRadius: radius.group,
+    overflow: "hidden",
+  },
+  // The first row's line goes under the card's top edge.
+  firstLineHidden: {
+    marginTop: -StyleSheet.hairlineWidth,
   },
   menu: {
     borderRadius: radius.lg,

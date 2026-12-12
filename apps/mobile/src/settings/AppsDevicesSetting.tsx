@@ -18,9 +18,10 @@ import { useSettingsGroup } from "./settingsGroup";
 
 /**
  * Whether «Apps and devices» is in «Settings» (TASK-607, ADR-0472). Off:
- * the row of Strava stays where it was. Turned on with the user's yes.
+ * the row of Strava stays where it was. On since the user's «Sì,
+ * uniformalo» (2026-12-12).
  */
-export const APPS_DEVICES_ON: boolean = false;
+export const APPS_DEVICES_ON: boolean = true;
 
 type Props = Omit<AppsDevicesPageProps, "visible" | "onClose"> & {
   /** APPS_DEVICES_ON; the tests turn it on. */

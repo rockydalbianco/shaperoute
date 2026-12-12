@@ -175,6 +175,56 @@ Parte B:
 - **B6** — La frase dell'informativa (en, it, de, fr, es) e i testi della
   pagina di import: da scrivere dopo B1–B5.
 
+- **B2 — risposta dell'utente, 2026-12-12T03:09Z: «No, automatico».** Vuole
+  che le attività arrivino da sole.
+
+### 5b. La lettura delle regole di Strava (2026-12-12) — cambia la parte B
+
+API Policy e API Agreement di Strava, in vigore dal 1° giugno 2026, lette
+per intero dopo la risposta a B2. Corregge §4 e la proposta B1b: **quello
+che avevo proposto (tenere l'attività in MuW, privata, e contarla per le
+calorie) non è permesso dal collegamento Strava.**
+
+- **§6.2**: i dati di Strava si tengono solo in una cache, **al massimo 7
+  giorni**. **§6.4**: fuori da quella cache non si conservano. **§5.5**:
+  vietato salvarli, loro o i dati derivati, in un archivio stabile, e
+  vietato accumularli con chiamate ripetute. → Un'attività importata non
+  può restare in «My activities».
+- **§5.4**: vietato unire i dati di Strava con altri dati dell'utente «per
+  questi o altri scopi», anche come dati derivati. → Niente calorie,
+  totali, livelli. **§5.3**: nessun uso con modelli AI.
+- **§2.3, §6.2**: si mostrano solo all'utente a cui appartengono (già in
+  §4).
+- **§7.4**: a «Disconnect» tutto cancellato, al più tardi entro 30 giorni,
+  con conferma scritta all'utente (§2.5); una cancellazione fatta su Strava
+  va riflessa entro 48 ore (§6.3).
+- **§3.3**: livello Standard fino a 10 utenti (poi fino a 9 999), e chiede
+  un **abbonamento Strava attivo** dello sviluppatore o degli utenti;
+  ammissione a discrezione di Strava, senza tempi (§3.6). Una società non è
+  richiesta dal testo.
+- Webhook: i due testi non ne parlano; la guida per sviluppatori li
+  consiglia al posto delle richieste ripetute. Non cambia il resto.
+- Nel forum di Strava uno sviluppatore ha fatto la stessa domanda (diario
+  privato + alimentazione, 23-10-2026): nessuna risposta dello staff.
+- Marchio: non letto, non serve più.
+
+**Cosa ne esce.** L'import dal collegamento Strava, come l'utente lo vuole
+(B1b + B2), non si può fare rispettando le regole; violarle mette a rischio
+anche «Send to Strava». «Send to Strava» (scrivere) non è toccato.
+
+**Proposta nuova per la parte B (B7, chiesta il 2026-12-12, in attesa):**
+la strada automatica passa da **Apple Health**, non dall'API. Se l'app di
+Strava scrive i suoi allenamenti in Apple Health, MuW li vede già: la
+scheda «New from your watch» li propone da sola (TASK-598 B), si possono
+tenere, pubblicare o no, e «Nutrition» li conta per le calorie. Niente di
+tutto questo è sotto le regole dell'API di Strava. Da fare: (1) provare sul
+telefono dell'utente che un'attività di Strava arriva in Apple Health con
+la traccia; (2) nella pagina «Apps and devices», la voce Strava spiega i
+due passi (in Strava accendere Apple Health; in MuW «From Apple Health») e
+tiene «Connect with Strava» per mandare. Su Android resta il file fino a
+Health Connect (598 D). La parte B via API si chiude; ADR-0472 punti 2–4
+da riscrivere dopo la risposta.
+
 Parte A:
 
 - **A1** — Una riga «Apps and devices» nel gruppo SPORT che apre una

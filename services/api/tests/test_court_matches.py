@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 import re
 import shutil
+import zipfile
 from pathlib import Path
 from typing import Any
 
@@ -39,6 +40,7 @@ from shaperoute_api.court_matches import (
     court_totals,
     own_points,
 )
+from shaperoute_api.data_copy import build
 from shaperoute_api.db import Database, migrations
 from shaperoute_api.indoor_matches import INDOOR_SPORTS
 from shaperoute_api.match_posts import MATCH_SPORTS as POST_SPORTS
@@ -362,6 +364,52 @@ def test_deleting_the_run_deletes_its_match(
     with database.connect() as conn:
         row = conn.execute("SELECT count(*) AS n FROM run_matches").fetchone()
     assert row is not None and row["n"] == 0
+
+
+def test_the_copy_of_ones_data_has_the_match_and_its_sets(
+    client: TestClient, database: Database, tmp_path: Path  # noqa: F811
+) -> None:
+    # data_copy.py reads the tables from the catalog: the matches of the
+    # three sports and the new column go in without a line there.
+    me = signed_up(client, 1)
+    played(client, me, "tennis")
+    assert put(client, me, "tennis").status_code == 201
+    with database.connect() as conn:
+        user = conn.execute("SELECT id FROM users").fetchone()
+    assert user is not None
+    build(database, user["id"], tmp_path / "copy.zip", 10**9, None)
+    with zipfile.ZipFile(tmp_path / "copy.zip") as copy:
+        (row,) = json.loads(copy.read("data/run_matches.json"))
+    assert row["format"] == "doubles" and row["score_us"] == 2
+    assert row["sets"] == example("tennis")["sets"]
+    assert [event["kind"] for event in row["events"]][0] == "ace"
+
+
+def test_deleting_the_account_deletes_its_matches(
+    client: TestClient, database: Database  # noqa: F811
+) -> None:
+    me = signed_up(client, 1)
+    played(client, me, "basketball")
+    assert put(client, me).status_code == 201
+    with database.connect() as conn:
+        conn.execute("DELETE FROM users")
+        row = conn.execute("SELECT count(*) AS n FROM run_matches").fetchone()
+    assert row is not None and row["n"] == 0
+
+
+def test_another_account_with_the_same_key_keeps_its_own_match(
+    client: TestClient, database: Database  # noqa: F811
+) -> None:
+    # A key is the phone's: two accounts may have a run with the same one.
+    me, other = signed_up(client, 1), signed_up(client, 2)
+    played(client, me, "basketball")
+    played(client, other, "basketball")
+    assert put(client, me).status_code == 201
+    assert put(client, other, score_us=9, score_them=70, events=[]).status_code == 201
+    mine = client.get(f"/me/court-matches/{KEYS[0]}", headers=me).json()
+    theirs = client.get(f"/me/court-matches/{KEYS[0]}", headers=other).json()
+    assert mine["score_us"] == 58 and len(mine["events"]) == 7
+    assert theirs["score_us"] == 9 and theirs["events"] == []
 
 
 # --- The season ---

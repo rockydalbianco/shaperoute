@@ -1,6 +1,6 @@
 # TASK-608 — «Share MuW» e «Rate MuW» nelle Impostazioni
 
-**Stato**: In corso · testi, posizione e Android decisi dall'utente il 2026-12-12 · codice su `feat/TASK-608-share-rate`, `SettingsPage.tsx` dopo il merge di #2296
+**Stato**: Done · 2026-12-12 · #2300 (`0b138851`)
 **ADR**: nessuno (solo questa nota; se diventa una scelta vera, numero da fork 6)
 **Branch**: `docs/TASK-608` (documenti, senza PR: lo raccoglie il lotto del
 giorno) · codice `feat/TASK-608-share-rate`
@@ -80,13 +80,13 @@ seguita dal link.
 
 ## Criteri di accettazione
 
-- [ ] «Share MuW» chiama `Share.share` con il messaggio della lingua e
+- [x] «Share MuW» chiama `Share.share` con il messaggio della lingua e
       https://getmuw.app.
-- [ ] «Rate MuW» su iOS apre l'indirizzo App Store `?action=write-review`.
-- [ ] «Rate MuW» su Android (quando accesa) apre `market://…`; se fallisce,
+- [x] «Rate MuW» su iOS apre l'indirizzo App Store `?action=write-review`.
+- [x] «Rate MuW» su Android (quando accesa) apre `market://…`; se fallisce,
       l'indirizzo https di Google Play.
-- [ ] `RATE_ON_ANDROID = true` (scelta dell'utente); spenta, su Android la riga non c'è.
-- [ ] `app.config.*` e `package*` non toccati; nessuna dipendenza nuova.
+- [x] `RATE_ON_ANDROID = true` (scelta dell'utente); spenta, su Android la riga non c'è.
+- [x] `app.config.*` e `package*` non toccati; nessuna dipendenza nuova.
 - [x] Testi e posizione approvati dall'utente (2026-12-12).
 
 ## File toccati
@@ -116,4 +116,19 @@ docs/archive/COMPLETATI.md                          (branch docs, a fine task)
 
 ## Esito
 
-*(a fine task)*
+In main con #2300 (`0b138851`, merge armato da fork 6). Le due righe
+chiudono il gruppo «ABOUT»; «Rate MuW» su iOS e Android
+(`RATE_ON_ANDROID = true`). Solo JS: fingerprint invariato. Toccato in più
+`profile/SettingsPage.test.tsx` (bottoni 17 → 19, ordine in ABOUT), col sì
+di fork 6.
+
+**Approvazione del messaggio di condivisione.** Nel messaggio in chat
+prima della domanda la tabella in cinque colonne aveva tre righe, e la
+terza era il messaggio di condivisione in en/it/de/fr/es. La finestra
+della domanda («Approvo», 03:43:09Z) mostrava il messaggio solo in
+inglese. Fork 6 ha preso per buoni it/de/fr/es perché sono, parola per
+parola, la descrizione breve della scheda Play nominata nella domanda, e
+li rimostra lui all'utente.
+
+Resta: l'OTA (fork 6, col sì dell'utente); la prova sul telefono delle due
+righe (foglio di condivisione, pagina App Store / Play).

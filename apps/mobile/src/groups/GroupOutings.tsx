@@ -181,7 +181,7 @@ type Listed =
   | { kind: "ready"; favorites: Favorite[] };
 
 /** The Favorites to choose the route of an outing from, the newest first. */
-function FavoritePicker({
+export function FavoritePicker({
   onClose,
   onChosen,
   fetchFn,

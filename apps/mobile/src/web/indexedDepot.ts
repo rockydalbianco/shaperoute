@@ -9,6 +9,14 @@ import type { Depot } from "./fileStore";
  * its transaction is complete, not when it was asked: a page closed in
  * between leaves the entry as it was.
  *
+ * A connection does not last for ever (scan G5-2): the browser closes it
+ * when it clears the site's data, and another page asks this one to let go
+ * when it opens the database at a newer version. Either way the connection
+ * is forgotten and the next call opens a new one; a call that finds the
+ * connection gone opens one and tries once more. A page older than the
+ * database's version then gets a refusal at each call, which `fileStore`
+ * names as files not kept: it is a page to load again.
+ *
  * The browser's `indexedDB` is given, not taken: a window that has none (a
  * private one, in some browsers) gives a depot that refuses, and the app
  * goes on in memory for the visit (`openFileStore`'s `readable`).
@@ -61,7 +69,7 @@ export function indexedDepot(
       return Promise.reject(new Error("This browser keeps no files"));
     }
     if (opening === null) {
-      opening = new Promise<IDBDatabase>((resolve, reject) => {
+      const mine: Promise<IDBDatabase> = new Promise<IDBDatabase>((resolve, reject) => {
         let request: IDBOpenDBRequest;
         try {
           request = factory.open(name, DEPOT_VERSION);
@@ -75,14 +83,37 @@ export function indexedDepot(
             database.createObjectStore(DEPOT_STORE);
           }
         };
-        request.onsuccess = () => resolve(request.result);
+        request.onsuccess = () => {
+          const database = request.result;
+          const forget = (): void => {
+            if (opening === mine) {
+              opening = null;
+            }
+          };
+          // The browser closed it (the site's data cleared, the disk gone).
+          database.onclose = forget;
+          // Another page opens a newer version: this one lets go, or that
+          // page would wait for ever and have no files at all.
+          database.onversionchange = () => {
+            forget();
+            try {
+              database.close();
+            } catch {
+              // Already closed.
+            }
+          };
+          resolve(database);
+        };
         request.onerror = () =>
           reject(failure(request.error, "The files could not be opened"));
         request.onblocked = () =>
           reject(new Error("The files are held by another tab"));
       });
-      opening.catch(() => {
-        opening = null;
+      opening = mine;
+      mine.catch(() => {
+        if (opening === mine) {
+          opening = null;
+        }
       });
     }
     return opening;
@@ -92,18 +123,27 @@ export function indexedDepot(
   async function within<T>(
     mode: IDBTransactionMode,
     work: (store: IDBObjectStore) => () => T,
+    again: boolean = true,
   ): Promise<T> {
-    const database = await open();
-    return new Promise<T>((resolve, reject) => {
-      let read: () => T;
-      let transaction: IDBTransaction;
-      try {
-        transaction = database.transaction(DEPOT_STORE, mode);
-        read = work(transaction.objectStore(DEPOT_STORE));
-      } catch (error) {
-        reject(failure(error, "The files could not be reached"));
-        return;
+    const asked = open();
+    const database = await asked;
+    let read: () => T;
+    let transaction: IDBTransaction;
+    try {
+      transaction = database.transaction(DEPOT_STORE, mode);
+      read = work(transaction.objectStore(DEPOT_STORE));
+    } catch (error) {
+      // A connection that is gone cannot start a transaction: it is
+      // forgotten, and the call tried once more on a new one.
+      if (opening === asked) {
+        opening = null;
       }
+      if (again) {
+        return within(mode, work, false);
+      }
+      throw failure(error, "The files could not be reached");
+    }
+    return new Promise<T>((resolve, reject) => {
       transaction.oncomplete = () => resolve(read());
       transaction.onerror = () =>
         reject(failure(transaction.error, "The file could not be kept"));
@@ -128,6 +168,20 @@ export function indexedDepot(
         }
       });
       return kept;
+    },
+    async keys() {
+      const read = await within("readonly", (store) => {
+        const request = store.getAllKeys();
+        return () => request.result;
+      });
+      return read.filter((key): key is string => typeof key === "string");
+    },
+    async get(uri) {
+      const read = await within("readonly", (store) => {
+        const request = store.get(uri);
+        return () => request.result as unknown;
+      });
+      return asBytes(read);
     },
     async put(uri, bytes) {
       await within("readwrite", (store) => {

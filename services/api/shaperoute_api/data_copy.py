@@ -40,7 +40,8 @@ import threading
 import time
 import uuid
 import zipfile
-from collections.abc import Callable, Mapping
+from collections.abc import AsyncIterator, Callable, Mapping
+from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from decimal import Decimal
@@ -51,6 +52,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
 from psycopg import sql
+from psycopg_pool import PoolClosed
 from pydantic import BaseModel
 
 from shaperoute_api.accounts import (
@@ -177,6 +179,10 @@ SKIPPED_TABLES: Mapping[str, str] = {
 SECRET_COLUMNS: Mapping[str, frozenset[str]] = {
     "users": frozenset({"password_hash"}),
     "live_shares": frozenset({"token_hash"}),
+    # A cheer (TASK-592): the live it went to, which the map never gives to
+    # who is not a follower, and when its owner was told, which would say
+    # whether the cheers were muted.
+    "live_cheers": frozenset({"share_id", "alerted_at"}),
     # The contacts' link of a safety check-in (TASK-597), as the share's.
     "safety_checkins": frozenset({"alert_token_hash"}),
     "strava_accounts": frozenset({"access_token", "refresh_token"}),
@@ -743,34 +749,77 @@ class DataCopies:
 
 
 class DataCopyRound:
-    """The worker, in a thread of its own for as long as the API runs: the
-    copies waiting one after the other, then a look every LOOK_EVERY_S or
-    when one is asked; the sweep every SWEEP_EVERY_S."""
+    """The worker, in a thread of its own while the app serves (run_with:
+    started and stopped around its lifespan, so it never meets a database
+    already closed): the copies waiting one after the other, then a look
+    every LOOK_EVERY_S or when one is asked; the sweep every SWEEP_EVERY_S.
+    A pool closed under it all the same (an app stopped without its
+    lifespan) ends the round quietly: that is a shutdown, not a failure."""
 
     def __init__(self, copies: DataCopies) -> None:
         self.copies = copies
         self.swept_s = 0.0
+        self._stop = threading.Event()
+        self._thread: threading.Thread | None = None
 
     def start(self) -> None:
-        threading.Thread(target=self._run, name="data-copies", daemon=True).start()
+        if self._thread is not None:
+            return
+        self._stop.clear()
+        self._thread = threading.Thread(
+            target=self._run, name="data-copies", daemon=True
+        )
+        self._thread.start()
+        log.info("data copies: the round started")
+
+    def stop(self) -> None:
+        """No more rounds; one under way ends before this returns."""
+        self._stop.set()
+        self.copies.wake.set()
+        thread, self._thread = self._thread, None
+        if thread is not None and thread is not threading.current_thread():
+            thread.join()
+
+    def run_with(self, app: FastAPI) -> None:
+        """Started when the app starts serving, stopped before it closes
+        what it opened (the database's pool among them)."""
+        inner = app.router.lifespan_context
+
+        @asynccontextmanager
+        async def lifespan(app_: FastAPI) -> AsyncIterator[Any]:
+            async with inner(app_) as state:
+                self.start()
+                try:
+                    yield state
+                finally:
+                    self.stop()
+
+        app.router.lifespan_context = lifespan
 
     def _run(self) -> None:
-        while True:
-            self.once()
+        while not self._stop.is_set():
+            if not self.once():
+                return
             self.copies.wake.wait(LOOK_EVERY_S)
             self.copies.wake.clear()
 
-    def once(self) -> None:
+    def once(self) -> bool:
+        """One look; False when the database's pool is closed: the round
+        is over."""
         try:
-            while self.copies.make_next():
+            while not self._stop.is_set() and self.copies.make_next():
                 pass
             if time.monotonic() - self.swept_s >= SWEEP_EVERY_S:
                 self.swept_s = time.monotonic()
                 removed = self.copies.sweep()
                 if removed:
                     log.info("data copies: %d file(s) removed", removed)
+        except PoolClosed:
+            log.debug("data copies: the database is closed, the round ends")
+            return False
         except Exception:
             log.exception("data copies: the round failed")
+        return True
 
 
 # --- The endpoints ---

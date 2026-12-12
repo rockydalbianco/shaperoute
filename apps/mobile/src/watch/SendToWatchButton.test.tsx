@@ -9,7 +9,8 @@ import type { WatchLink } from "./watchLink";
 import type { WatchMessage } from "./watchMessages";
 import { MAX_WATCH_POINTS } from "./watchRoute";
 
-// «Send to watch» under the heart (TASK-370 part B3a).
+// «Send to watch» under the heart (TASK-370 part B3a): the paired watch
+// alone, as with COURSE_FILE_ON off. On, SendCourseSheet.test.tsx (TASK-599).
 
 const POINTS = levico.points as LatLon[];
 
@@ -72,6 +73,7 @@ test("sends the route with its directions, and says so for a while", async () =>
   const fetchFn = answering(directionsBody);
   await shown(
     <SendToWatchButton
+      courseFileOn={false}
       route={keepable()}
       link={link}
       baseUrl="http://api"
@@ -106,6 +108,7 @@ test("asks for no directions on the water", async () => {
   const fetchFn = answering(directionsBody);
   await shown(
     <SendToWatchButton
+      courseFileOn={false}
       route={keepable("paddling")}
       link={link}
       baseUrl="http://api"
@@ -124,6 +127,7 @@ test("sends nothing and says there is no connection when the directions do not c
   const { link, transferred } = fakeLink();
   await shown(
     <SendToWatchButton
+      courseFileOn={false}
       route={keepable()}
       link={link}
       baseUrl="http://api"
@@ -138,18 +142,32 @@ test("sends nothing and says there is no connection when the directions do not c
 });
 
 test("is not there without a watch with the app, nor for a route the watch cannot keep", async () => {
-  await shown(<SendToWatchButton route={keepable()} link={fakeLink(false).link} />);
+  await shown(
+    <SendToWatchButton
+      courseFileOn={false}
+      route={keepable()}
+      link={fakeLink(false).link}
+    />,
+  );
   expect(screen.queryByLabelText("Send to watch")).toBeNull();
-  await shown(<SendToWatchButton route={keepable()} link={null} />);
+  await shown(
+    <SendToWatchButton courseFileOn={false} route={keepable()} link={null} />,
+  );
   expect(screen.queryByLabelText("Send to watch")).toBeNull();
   const many: LatLon[] = Array.from({ length: MAX_WATCH_POINTS + 1 }, (_, i) => [
     46 + i * 1e-5,
     11,
   ]);
   await shown(
-    <SendToWatchButton route={keepable(undefined, many)} link={fakeLink().link} />,
+    <SendToWatchButton
+      courseFileOn={false}
+      route={keepable(undefined, many)}
+      link={fakeLink().link}
+    />,
   );
   expect(screen.queryByLabelText("Send to watch")).toBeNull();
-  await shown(<SendToWatchButton route={null} link={fakeLink().link} />);
+  await shown(
+    <SendToWatchButton courseFileOn={false} route={null} link={fakeLink().link} />,
+  );
   expect(screen.queryByLabelText("Send to watch")).toBeNull();
 });

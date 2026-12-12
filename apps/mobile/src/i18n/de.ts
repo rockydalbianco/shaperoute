@@ -5265,6 +5265,13 @@ export const DE: Table = {
   "The shape changes the route, not the plan: each run is the plan's distance, within 10%. If something hurts, stop and rest. This plan does not replace a doctor or a coach.":
     "Die Form ändert die Strecke, nicht den Plan: Jeder Lauf hat die Distanz des Plans, auf 10 % genau. Wenn etwas wehtut, hör auf und ruh dich aus. Dieser Plan ersetzt keinen Arzt und keinen Trainer.",
   // end of TASK-600 part B
+  // src/imports/NewWorkoutsCard.tsx (TASK-598 part B: «New from your watch»)
+  "New from your watch": "Neu von deiner Uhr",
+  "{count} workout with a route in Apple Health. Add it to MuW?":
+    "{count} Training mit Route in Apple Health. Zu MuW hinzufügen?",
+  "{count} workouts with a route in Apple Health. Add them to MuW?":
+    "{count} Trainings mit Route in Apple Health. Zu MuW hinzufügen?",
+  // end of TASK-598 part B
   // TASK-600 part C: a plan's run to «Draw» (texts approved by the user 2026-12-08)
   "Draw: {shape} · {distance}": "Zeichnen: {shape} · {distance}",
   "Draw the word {word} · {distance}": "Zeichne das Wort {word} · {distance}",
@@ -5297,4 +5304,68 @@ export const DE: Table = {
   "The file didn't come. Try again.":
     "Die Datei ist nicht angekommen. Versuch es noch mal.",
   // end of TASK-599 part A3
+  // TASK-603 part B: «Ready today?» card and page (texts to approve with the screens)
+  "Ready to train": "Bereit fürs Training",
+  "Go easy today": "Heute locker",
+  "Rest day": "Ruhetag",
+  "Short night": "Kurze Nacht",
+  "Little sleep this week": "Wenig Schlaf diese Woche",
+  "Much more training than usual": "Viel mehr Training als sonst",
+  "Hard days in a row": "Harte Tage am Stück",
+  "You ate much less than you used": "Du hast viel weniger gegessen als verbraucht",
+  "Resting heart rate is up": "Ruhepuls ist erhöht",
+  "Heart rate variability is down": "Herzfrequenzvariabilität ist niedrig",
+  "You feel tired": "Du fühlst dich müde",
+  "MuW is still learning your week: easy sessions only.":
+    "MuW lernt deine Woche noch kennen: nur lockere Einheiten.",
+  "Back after a break: start easy.": "Zurück nach einer Pause: fang locker an.",
+  "Lots of hard work this week: keep today easy.":
+    "Viel harte Arbeit diese Woche: heute locker bleiben.",
+  "Very tired": "Sehr müde",
+  Tired: "Müde",
+  "So-so": "Geht so",
+  Good: "Gut",
+  Great: "Super",
+  "Nothing is holding you back.": "Nichts hält dich zurück.",
+  "A suggestion from your data. Listen to your body.":
+    "Ein Vorschlag aus deinen Daten. Hör auf deinen Körper.",
+  "How do you feel?": "Wie fühlst du dich?",
+  "Ready today?": "Bereit für heute?",
+  "What counts today": "Was heute zählt",
+  // end of TASK-603 part B
+  // src/groupShapes/ (TASK-602 part B: the group shapes; texts approved by the user on 2026-12-08, «Sì, approvati»)
+  "Group shape": "Gruppenform",
+  "New group shape": "Neue Gruppenform",
+  "Draw one big shape together: each member runs one piece.":
+    "Zeichnet zusammen eine große Form: Alle laufen ein Stück.",
+  "Use an activity I did": "Eine erledigte Aktivität verwenden",
+  "This activity doesn't follow the piece enough: cover at least 80% of it.":
+    "Diese Aktivität folgt dem Stück zu wenig: Lege mindestens 80 % davon zurück.",
+  "Piece done!": "Stück geschafft!",
+  "Done together": "Gemeinsam geschafft",
+  "Time is up: {done} of {total} pieces drawn.":
+    "Zeit um: {done} von {total} Stücken gezeichnet.",
+  "Cancel group shape": "Gruppenform absagen",
+  "The group has a shape going already: wait for it to end.":
+    "Die Gruppe hat schon eine Form am Laufen: Warte, bis sie endet.",
+  // end of TASK-602 part B
+  // src/liveMap/ and src/settings/LiveMapSetting.tsx (TASK-592 part D: the
+  // Live map; texts approved by the user on 2026-12-08, «Testi» and «Testi
+  // degli schermi»; de, fr, es and «{count}+ live now» on 2026-12-10, «Sì,
+  // approvo»)
+  "Live map": "Live-Karte",
+  "Who can see me on the Live map": "Wer mich auf der Live-Karte sehen kann",
+  Nobody: "Niemand",
+  "Followers@@live map": "Follower",
+  "You are not on the map.": "Du bist nicht auf der Karte.",
+  "Followers see where you are while you are active, on the map and in their Feed.":
+    "Deine Follower sehen, wo du bist, solange du aktiv bist: auf der Karte und in ihrem Feed.",
+  "Everyone else sees an approximate dot, never your start or finish.":
+    "Alle anderen sehen einen ungefähren Punkt, nie deinen Start oder dein Ziel.",
+  "I am 18 or older": "Ich bin 18 oder älter",
+  "Nobody is out right now": "Gerade ist niemand unterwegs",
+  "Approximate position": "Ungefähre Position",
+  "{count} live now": "{count} jetzt live",
+  "{count}+ live now": "{count}+ jetzt live",
+  // end of TASK-592 part D
 };

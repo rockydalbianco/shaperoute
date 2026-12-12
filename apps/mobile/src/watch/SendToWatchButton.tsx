@@ -39,7 +39,8 @@ type Props = {
   courseFileOn?: boolean;
 };
 
-type Sending = "idle" | "sending" | "sent" | "failed";
+/** "file_failed": a course file that could not be shared (TASK-599 F1). */
+type Sending = "idle" | "sending" | "sent" | "failed" | "file_failed";
 
 /**
  * «Send to watch» under the heart (TASK-370 part B3a, ADR-0314, the
@@ -73,9 +74,14 @@ export function SendToWatchButton({
   const sending: Sending = sent.id === (route?.id ?? null) ? sent.state : "idle";
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [open, setShown] = useState(false);
-  // Open now, for a file that comes after the sheet was closed: not shared.
+  // Open now, and which opening: a file that comes after the sheet was
+  // closed, or for an earlier opening of it, is not shared (TASK-599 F1).
   const isOpen = useRef(false);
+  const opening = useRef(0);
   const setOpen = (value: boolean) => {
+    if (value && !isOpen.current) {
+      opening.current += 1;
+    }
     isOpen.current = value;
     setShown(value);
   };
@@ -159,11 +165,14 @@ export function SendToWatchButton({
   }
 
   async function pick(format: CourseFormat) {
+    const asked = opening.current;
     setSheet("preparing");
-    const directions = await directionsOf();
+    // A GPX has no turns; a FIT course without them is still a route to
+    // follow: the directions failing never keeps the file back (TASK-599 F1).
+    const directions = format === "fit" ? ((await directionsOf()) ?? []) : [];
     const { request } = kept;
     const outcome: CourseOutcome =
-      directions === null || baseUrl === null
+      baseUrl === null
         ? { kind: "failed" }
         : await requestCourseFile(
             baseUrl,
@@ -183,7 +192,7 @@ export function SendToWatchButton({
             },
             fetchFn,
           );
-    if (!isOpen.current) {
+    if (!isOpen.current || opening.current !== asked) {
       return;
     }
     if (outcome.kind === "failed") {
@@ -200,7 +209,13 @@ export function SendToWatchButton({
     toShare.current = null;
     if (waiting !== null && waiting.outcome.kind === "file") {
       const { data, fileName } = waiting.outcome;
-      shareCourse(data, fileName, waiting.format).catch(() => {});
+      shareCourse(data, fileName, waiting.format)
+        .then((shared) => {
+          if (shared === "no_sharing") {
+            show("file_failed");
+          }
+        })
+        .catch(() => show("file_failed"));
     }
   }
 
@@ -216,12 +231,14 @@ export function SendToWatchButton({
       >
         <Text style={styles.glyph}>{WATCH_GLYPH}</Text>
       </Pressable>
-      {(sending === "sent" || sending === "failed") && (
+      {(sending === "sent" || sending === "failed" || sending === "file_failed") && (
         <Text style={styles.note} accessibilityLiveRegion="polite">
           {t(
             sending === "sent"
               ? "Sent to your watch"
-              : "No connection. Check the network and try again.",
+              : sending === "file_failed"
+                ? "The file didn't come. Try again."
+                : "No connection. Check the network and try again.",
           )}
         </Text>
       )}

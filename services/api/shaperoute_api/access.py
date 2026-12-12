@@ -41,7 +41,8 @@ WINDOW_S = 60.0
 # page Strava sends the browser back to (strava.py, TASK-187): a browser has
 # no key, and the page does nothing without the state the API gave the app.
 # So do the pages of the links of an email: «Don't send me these emails»
-# (away_email.py, TASK-284; notice_email.py, TASK-262 B), a report's
+# (away_email.py, TASK-284; notice_email.py, TASK-262 B; safety_email.py,
+# TASK-597, for addresses that may not be MuW's), a report's
 # (report_email.py, TASK-291), and those that confirm an address and choose
 # a new password (account_email.py, TASK-300). None does anything without
 # the token of its email. So does the page of a live share (live_shares.py,
@@ -64,6 +65,7 @@ OPEN_PATHS = frozenset(
         "/password/reset",
         "/live",
         "/live/checkin",
+        "/safety-email/stop",
         "/post",
         "/gallery-review",
     }

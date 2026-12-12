@@ -50,7 +50,9 @@ log never writes a position (ADR-0092) nor an address.
 
 from __future__ import annotations
 
+import base64
 import hashlib
+import hmac
 import logging
 import math
 import secrets
@@ -127,6 +129,10 @@ SNOOZE = timedelta(minutes=30)
 MAX_EXTEND_MIN = 120
 ALERT_LINK_LIFE = timedelta(hours=24)
 MAX_SAVED_CONTACTS = 10
+# New addresses an account may add in a day (rows of safety_notices, one
+# per address tried, the stopped ones too): each «… added you» and each
+# question «did this address stop?» costs one.
+NEW_ADDRESSES_PER_DAY = 5
 ROUND_EVERY_S = 60.0
 # The check-ins one round reads at most: the rest wait for the next.
 ROUND_LIMIT = 500
@@ -136,6 +142,10 @@ RESEND_AFTER = timedelta(minutes=2)
 MAX_ALERT_TRIES = 10
 # Arming, per account: the app arms once per activity.
 MAX_ARMS_PER_MINUTE = 10
+# Adding contacts, per account: the 422 of an address that stopped these
+# emails says so (the user's choice of 2026-12-10), so nobody may try many
+# addresses to learn which stopped.
+MAX_ADDS_PER_HOUR = 20
 # The points read to find when the phone last moved: half an hour at one
 # every 5 s, more than STILL_AFTER.
 STILL_POINTS = 400
@@ -148,11 +158,13 @@ UNKNOWN_CONTACT = "No safety contact with this id."
 UNKNOWN_PERSON = "Choose someone you follow or you write with."
 EMAIL_STOPPED = "This address asked not to receive these emails."
 TOO_MANY_CONTACTS = f"At most {MAX_SAVED_CONTACTS} safety contacts."
+TOO_MANY_NEW = f"At most {NEW_ADDRESSES_PER_DAY} new email addresses a day."
 NO_CHECKIN = "This live share has no safety check-in."
 NO_MAP = "A safety check-in needs a live share with a map."
 BAD_BACK_BY = "The back-by time is after now and before the live share ends."
 ALREADY_ALERTED = "Your contacts were already warned for this live share."
 TOO_MANY_ARMS = "Too many check-ins armed: wait a minute."
+TOO_MANY_ADDS = "Too many safety contacts added: try again later."
 ONE_OF_THE_TWO = "Give either a person's public_id or an email address."
 
 CheckinState = Literal["armed", "asking", "alerted", "ok", "ended"]
@@ -284,17 +296,42 @@ class SafetyLetter:
     time: str
     url: str | None
     emails: tuple[str, ...]
+    # For `alert`: the time of the last point, in the owner's hours.
+    last: str = ""
 
 
 class SafetyMailer(Protocol):
-    """What sends the emails (safety_email.py, part A2). Each call returns
-    at once and never raises; the address is never logged."""
+    """What sends the emails (safety_email.py, part A2); the address is
+    never logged."""
 
     def added(self, owner_id: int, email: str) -> None:
-        """The one email to an address just saved as a contact."""
+        """The one email to an address just saved as a contact: returns at
+        once, never raises."""
 
     def warn(self, letter: SafetyLetter) -> None:
-        """The letter to the contacts by email."""
+        """The letter to the contacts by email, sent before it returns;
+        raises when one did not leave (the round sends it again)."""
+
+    def ok(self, letter: SafetyLetter) -> None:
+        """«… is OK» to the contacts by email: returns at once (it is
+        called from «I'm OK» and «I've arrived»), tries again on its own,
+        never raises."""
+
+
+# The purpose of the contacts' links in the HMAC: the links «Don't send me
+# these emails» use the same secret with another (safety_email.py), and one
+# never stands for the other.
+ALERT_PURPOSE = b"safety-alert-link"
+
+
+def alert_token(secret: bytes, share_id: UUID, alerted_at: datetime) -> str:
+    """The contacts' link of one warning: 128 bits of an HMAC of the share
+    and of the warning's time, as many characters as a live share's token."""
+    message = (
+        ALERT_PURPOSE + b":" + share_id.bytes + b":" + alerted_at.isoformat().encode()
+    )
+    digest = hmac.new(secret, message, hashlib.sha256).digest()[:TOKEN_BYTES]
+    return base64.urlsafe_b64encode(digest).rstrip(b"=").decode()
 
 
 # --- On a plane, in metres ---
@@ -385,6 +422,8 @@ class SafetyCheckins:
     now: Callable[[], datetime]
     pusher: Callable[[], Pusher | None] = lambda: None
     mailer: Callable[[], SafetyMailer | None] = lambda: None
+    # The secret of the contacts' links, with the emails on (part A2).
+    link_secret: Callable[[], bytes | None] = lambda: None
 
     # --- The contacts ---
 
@@ -404,12 +443,16 @@ class SafetyCheckins:
     ) -> tuple[SafetyContactBody, bool]:
         """The contact, and whether it is new: saved twice, saved once. 404
         for a person who is not one of the account's people, 422 for an
-        address that stopped these emails or past MAX_SAVED_CONTACTS."""
+        address that stopped these emails or past MAX_SAVED_CONTACTS, 429
+        past NEW_ADDRESSES_PER_DAY. For an address, the room is checked
+        first and a slot of the day is taken before the stop is: each try
+        costs one, so the stops cannot be read address after address."""
         now = self.now()
         with self.database.connect() as conn:
             # One account's contacts change one request at a time.
             conn.execute("SELECT 1 FROM users WHERE id = %s FOR UPDATE", (owner_id,))
             person_id: int | None = None
+            stopped = False
             if body.public_id is not None:
                 person = conn.execute(
                     f"SELECT u.id FROM users u WHERE u.public_id = %(public)s"
@@ -426,18 +469,14 @@ class SafetyCheckins:
                 ).fetchone()
             else:
                 assert body.email is not None
-                stopped = conn.execute(
-                    "SELECT 1 FROM email_stops WHERE email_hash = %s",
-                    (email_hash(body.email),),
-                ).fetchone()
-                if stopped is not None:
-                    raise AccountError(422, "invalid_request", EMAIL_STOPPED)
                 found = conn.execute(
                     "SELECT id FROM safety_contacts"
                     " WHERE owner_id = %s AND lower(email) = %s",
                     (owner_id, body.email),
                 ).fetchone()
-            if found is None:
+                if found is None and self._address_refused(conn, owner_id, body, now):
+                    stopped = True
+            if found is None and not stopped:
                 kept = conn.execute(
                     "SELECT count(*) AS n FROM safety_contacts WHERE owner_id = %s",
                     (owner_id,),
@@ -459,15 +498,53 @@ class SafetyCheckins:
                 new = True
             else:
                 new = False
-            assert found is not None
-            row = conn.execute(
-                CONTACT_SQL + " WHERE sc.id = %s", (found["id"],)
-            ).fetchone()
-            assert row is not None
+            row = (
+                None
+                if found is None
+                else conn.execute(
+                    CONTACT_SQL + " WHERE sc.id = %s", (found["id"],)
+                ).fetchone()
+            )
+        # After the commit: the slot of the day stays taken.
+        if stopped:
+            raise AccountError(422, "invalid_request", EMAIL_STOPPED)
+        assert row is not None
         mailer = self.mailer()
         if new and body.email is not None and mailer is not None:
             mailer.added(owner_id, body.email)
         return _contact(row), new
+
+    def _address_refused(
+        self, conn: Any, owner_id: int, body: SafetyContactRequestBody, now: datetime
+    ) -> bool:
+        """For a new address: 422 without room, 429 past the day's slots;
+        else a slot taken (safety_notices), and whether the address stopped
+        these emails."""
+        assert body.email is not None
+        kept = conn.execute(
+            "SELECT count(*) AS n FROM safety_contacts WHERE owner_id = %s",
+            (owner_id,),
+        ).fetchone()
+        assert kept is not None
+        if kept["n"] >= MAX_SAVED_CONTACTS:
+            raise AccountError(422, "invalid_request", TOO_MANY_CONTACTS)
+        today = conn.execute(
+            "SELECT count(*) AS n FROM safety_notices"
+            " WHERE owner_id = %s AND sent_at > %s",
+            (owner_id, now - timedelta(days=1)),
+        ).fetchone()
+        assert today is not None
+        if today["n"] >= NEW_ADDRESSES_PER_DAY:
+            raise AccountError(429, "too_many_requests", TOO_MANY_NEW, 3600)
+        conn.execute(
+            "INSERT INTO safety_notices (owner_id, sent_at) VALUES (%s, %s)",
+            (owner_id, now),
+        )
+        stopped = conn.execute(
+            "SELECT 1 FROM email_stops WHERE email_hash = %s",
+            (email_hash(body.email),),
+        ).fetchone()
+        return stopped is not None
 
     def remove(self, owner_id: int, contact_id: str) -> None:
         """Removed twice, removed once; a check-in under way keeps its copy."""
@@ -865,29 +942,45 @@ class SafetyCheckins:
         times. «I'm OK», «I've arrived» or the end of the share meanwhile
         stops it: the state is read again before each push and the letter.
 
-        The token of the contacts' link travels only in the letter. Until
-        the letter left, each try makes a new one: nobody has the old one,
-        the chat and the pushes carry none. Once it left, the token stays,
-        so the link in the letter keeps working."""
-        token = secrets.token_urlsafe(TOKEN_BYTES)
+        The token of the contacts' link travels only in the letter. With
+        the emails on, it is an HMAC of the share and of the warning's time
+        (alert_token): the same on every try, so a letter that left before
+        a crash keeps a working link. Without them (no secret), a new one
+        each try until the letter left, then the same: nobody has an old
+        one, the chat and the pushes carry none."""
         with self.database.connect() as conn:
             row = conn.execute(
-                "UPDATE safety_checkins c SET alert_token_hash = CASE"
-                " WHEN c.alert_mailed_at IS NULL THEN %s"
-                " ELSE c.alert_token_hash END,"
-                " alert_tries = c.alert_tries + 1, updated_at = %s"
+                "UPDATE safety_checkins c SET alert_tries = c.alert_tries + 1,"
+                " updated_at = %s"
                 " FROM live_shares s WHERE s.id = c.share_id AND c.share_id = %s"
                 " AND c.state = 'alerted' AND c.alert_sent_at IS NULL"
                 " AND c.alert_tries < %s"
                 f" RETURNING {CHECKIN_COLUMNS}, c.alert_chat_at, c.alert_mailed_at,"
                 " c.alert_tries,"
                 " s.user_id, s.activity",
-                (token_hash(token), now, share_id, MAX_ALERT_TRIES),
+                (now, share_id, MAX_ALERT_TRIES),
             ).fetchone()
             if row is None:
                 return False
+            secret = self.link_secret()
+            token = (
+                secrets.token_urlsafe(TOKEN_BYTES)
+                if secret is None
+                else alert_token(secret, share_id, row["alerted_at"])
+            )
+            conn.execute(
+                "UPDATE safety_checkins SET alert_token_hash = %s"
+                " WHERE share_id = %s AND (alert_mailed_at IS NULL OR %s)",
+                (token_hash(token), share_id, secret is not None),
+            )
             people = _people_to_tell(conn, row)
-            emails = _emails_to_tell(conn, share_id)
+            last = conn.execute(
+                # As at the warning: the letter is the same on every try,
+                # as Resend wants for one Idempotency-Key.
+                "SELECT max(at) AS at FROM live_share_points"
+                " WHERE share_id = %s AND at <= %s",
+                (share_id, row["alerted_at"]),
+            ).fetchone()
             owner = conn.execute(
                 f"SELECT {USER_COLUMNS} FROM users WHERE id = %s", (row["user_id"],)
             ).fetchone()
@@ -946,6 +1039,11 @@ class SafetyCheckins:
         if row["alert_mailed_at"] is None:
             if not self._still_warned(share_id, now):
                 return True
+            # Read now, not at the start: an address may have stopped
+            # these emails while the pushes left.
+            with self.database.connect() as conn:
+                emails = _emails_to_tell(conn, share_id)
+            last_at = None if last is None else last["at"]
             mailed = self._mail(
                 SafetyLetter(
                     kind="alert",
@@ -958,6 +1056,11 @@ class SafetyCheckins:
                     time=time,
                     url=f"{LIVE_PAGE}{ALERT_PREFIX}{token}",
                     emails=emails,
+                    last=(
+                        time
+                        if last_at is None
+                        else clock_text(last_at, row["utc_offset_min"])
+                    ),
                 )
             )
             if mailed:
@@ -972,8 +1075,10 @@ class SafetyCheckins:
         if not sent:
             if row["alert_tries"] >= MAX_ALERT_TRIES:
                 log.error(
-                    "safety check-ins: a warning did not leave after %d tries",
+                    "safety check-ins: a warning did not leave after %d tries"
+                    " (share %s)",
                     MAX_ALERT_TRIES,
+                    share_id,
                 )
             else:
                 log.warning("safety check-ins: a warning is sent again later")
@@ -1034,8 +1139,9 @@ class SafetyCheckins:
                     time=time,
                 )
             )
-        if owner is not None:
-            self._mail(
+        mailer = self.mailer()
+        if owner is not None and emails and mailer is not None:
+            mailer.ok(
                 SafetyLetter(
                     kind="ok",
                     share_id=row["share_id"],
@@ -1244,6 +1350,7 @@ def _checkins_for(app: Any, accounts: Accounts) -> SafetyCheckins:
         accounts.now,
         pusher=lambda: getattr(app.state, "pusher", None),
         mailer=lambda: getattr(app.state, "safety_mailer", None),
+        link_secret=lambda: getattr(app.state, "safety_link_secret", None),
     )
 
 
@@ -1267,6 +1374,7 @@ def safety_checkin_routes() -> APIRouter:
     router = APIRouter(tags=["live"], responses=ACCOUNT_ERRORS)
     # Per account, as the comments: one person, one limit.
     arms = RateLimiter(MAX_ARMS_PER_MINUTE)
+    adds = RateLimiter(MAX_ADDS_PER_HOUR, 3600.0)
 
     @router.get("/me/safety-contacts")
     def safety_contacts(checkins: Checkins, user: Me) -> SafetyContactsBody:
@@ -1281,6 +1389,9 @@ def safety_checkin_routes() -> APIRouter:
     def add_safety_contact(
         body: SafetyContactRequestBody, checkins: Checkins, user: Me, response: Response
     ) -> Any:
+        wait = adds.wait_s(str(user.id))
+        if wait > 0:
+            raise AccountError(429, "too_many_requests", TOO_MANY_ADDS, math.ceil(wait))
         contact, new = checkins.add(user.id, body)
         if not new:
             response.status_code = 200

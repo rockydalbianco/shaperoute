@@ -6,6 +6,7 @@ import {
   inFolder,
   memoryFiles,
   nameOf,
+  plainUri,
 } from "./memoryFiles";
 
 const NOTE = inFolder(DOCUMENT_ROOT, "note.json");
@@ -174,5 +175,125 @@ describe("addresses", () => {
     expect(nameOf("file:///document/zones/trento.bin")).toBe("trento.bin");
     expect(nameOf("file:///document/zones/")).toBe("zones");
     expect(nameOf("")).toBe("");
+  });
+});
+
+describe("an address in its plain form", () => {
+  it("drops doubled slashes, a slash at the end, and a «.» on the way", () => {
+    expect(plainUri("file:///document//zones///a.json")).toBe(
+      "file:///document/zones/a.json",
+    );
+    expect(plainUri("file:///document/a.json/")).toBe("file:///document/a.json");
+    expect(plainUri("file:///document/./zones/./a.json")).toBe(
+      "file:///document/zones/a.json",
+    );
+    expect(plainUri(NOTE)).toBe(NOTE);
+  });
+
+  it("takes a «..», and never climbs above the root", () => {
+    expect(plainUri("file:///document/zones/../a.json")).toBe(
+      "file:///document/a.json",
+    );
+    expect(plainUri("file:///../../a.json")).toBe("file:///a.json");
+  });
+
+  it("leaves what comes before the path as it is", () => {
+    expect(plainUri("file:///")).toBe("file:///");
+    expect(plainUri("file:////document")).toBe("file:///document");
+    expect(plainUri("document/a.json")).toBe("document/a.json");
+    expect(plainUri("")).toBe("");
+  });
+
+  it("is what the roots and the helpers already give", () => {
+    expect(plainUri(DOCUMENT_ROOT)).toBe("file:///document");
+    expect(folderUri(DOCUMENT_ROOT)).toBe(DOCUMENT_ROOT);
+    expect(folderUri("file:///document//zones")).toBe("file:///document/zones/");
+    expect(inFolder("file:///document//", "//zones//a.json")).toBe(
+      "file:///document/zones/a.json",
+    );
+  });
+});
+
+describe("one file, however its address was written", () => {
+  const ODD = "file:///document//./note.json/";
+
+  it("is read, sized, written over and removed as the same file", () => {
+    const files = memoryFiles();
+    files.write(ODD, "one");
+    expect(files.addresses()).toEqual([NOTE]);
+    expect(files.text(NOTE)).toBe("one");
+    expect(files.exists(ODD)).toBe(true);
+    expect(files.size(ODD)).toBe(3);
+    files.write(NOTE, "two");
+    expect(files.text(ODD)).toBe("two");
+    expect(() => files.create(ODD)).toThrow("already exists");
+    files.remove(ODD);
+    expect(files.exists(NOTE)).toBe(false);
+  });
+
+  it("is told to the store by its plain address", () => {
+    const files = memoryFiles();
+    const told: FileChange[] = [];
+    files.onChange((change) => told.push(change));
+    files.write(ODD, "one");
+    files.copy(ODD, "file:///document/copy.json/");
+    files.move("file:///document//copy.json", "file:///document/zones/../moved.json");
+    expect(told.map((change) => change.uri)).toEqual([
+      NOTE,
+      "file:///document/copy.json",
+      "file:///document/copy.json",
+      "file:///document/moved.json",
+    ]);
+  });
+
+  it("is one file when a store kept it under an odd address", () => {
+    const files = memoryFiles([[ODD, new TextEncoder().encode("kept")]]);
+    expect(files.text(NOTE)).toBe("kept");
+    expect(files.addresses()).toEqual([NOTE]);
+  });
+});
+
+describe("a change made elsewhere", () => {
+  it("is taken into memory, and nobody is told", () => {
+    const files = memoryFiles([[NOTE, new TextEncoder().encode("old")]]);
+    const told: FileChange[] = [];
+    files.onChange((change) => told.push(change));
+
+    files.take({ uri: NOTE, bytes: new TextEncoder().encode("new") });
+    expect(files.text(NOTE)).toBe("new");
+    files.take({ uri: inFolder(DOCUMENT_ROOT, "b.json"), bytes: new Uint8Array(0) });
+    expect(files.list(DOCUMENT_ROOT)).toEqual(["b.json", "note.json"]);
+    files.take({ uri: NOTE, bytes: null });
+    expect(files.exists(NOTE)).toBe(false);
+    // Removing what is not there is nothing, not a throw.
+    files.take({ uri: NOTE, bytes: null });
+    expect(told).toEqual([]);
+  });
+
+  it("takes a copy of the bytes", () => {
+    const files = memoryFiles();
+    const given = new TextEncoder().encode("abc");
+    files.take({ uri: NOTE, bytes: given });
+    given[0] = 0;
+    expect(files.text(NOTE)).toBe("abc");
+  });
+
+  it("all at once: memory becomes what is kept, nothing of before, nobody told", () => {
+    const files = memoryFiles([[NOTE, new TextEncoder().encode("old")]]);
+    files.makeFolder(inFolder(DOCUMENT_ROOT, "zones"));
+    const told: FileChange[] = [];
+    files.onChange((change) => told.push(change));
+
+    const other = inFolder(DOCUMENT_ROOT, "other.json");
+    files.takeAll([[other, new TextEncoder().encode("theirs")]]);
+    expect(files.addresses()).toEqual([other]);
+    expect(files.exists(NOTE)).toBe(false);
+    expect(files.exists(inFolder(DOCUMENT_ROOT, "zones"))).toBe(false);
+    // The two roots are always there.
+    expect(files.exists(DOCUMENT_ROOT)).toBe(true);
+    expect(files.exists(CACHE_ROOT)).toBe(true);
+    files.takeAll([]);
+    expect(files.entries()).toEqual([]);
+    expect(told).toEqual([]);
   });
 });

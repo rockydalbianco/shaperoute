@@ -5223,6 +5223,13 @@ export const IT: Table = {
   "The shape changes the route, not the plan: each run is the plan's distance, within 10%. If something hurts, stop and rest. This plan does not replace a doctor or a coach.":
     "La forma cambia il percorso, non il piano: ogni corsa è la distanza del piano, entro il 10%. Se qualcosa fa male, fermati e riposa. Questo piano non sostituisce un medico o un allenatore.",
   // end of TASK-600 part B
+  // src/imports/NewWorkoutsCard.tsx (TASK-598 part B: «New from your watch»)
+  "New from your watch": "Novità dal tuo orologio",
+  "{count} workout with a route in Apple Health. Add it to MuW?":
+    "{count} allenamento con il percorso in Apple Salute. Lo aggiungi a MuW?",
+  "{count} workouts with a route in Apple Health. Add them to MuW?":
+    "{count} allenamenti con il percorso in Apple Salute. Li aggiungi a MuW?",
+  // end of TASK-598 part B
   // TASK-600 part C: a plan's run to «Draw» (texts approved by the user 2026-12-08)
   "Draw: {shape} · {distance}": "Disegna: {shape} · {distance}",
   "Draw the word {word} · {distance}": "Disegna la parola {word} · {distance}",
@@ -5254,4 +5261,68 @@ export const IT: Table = {
   "Preparing the file…": "Preparo il file…",
   "The file didn't come. Try again.": "Il file non è arrivato. Riprova.",
   // end of TASK-599 part A3
+  // TASK-603 part B: «Ready today?» card and page (texts to approve with the screens)
+  "Ready to train": "Pronto ad allenarti",
+  "Go easy today": "Vai piano oggi",
+  "Rest day": "Giorno di riposo",
+  "Short night": "Notte corta",
+  "Little sleep this week": "Poco sonno questa settimana",
+  "Much more training than usual": "Molto più allenamento del solito",
+  "Hard days in a row": "Giorni duri di fila",
+  "You ate much less than you used": "Hai mangiato molto meno di quanto hai consumato",
+  "Resting heart rate is up": "Il battito a riposo è alto",
+  "Heart rate variability is down": "La variabilità del battito è bassa",
+  "You feel tired": "Ti senti stanco",
+  "MuW is still learning your week: easy sessions only.":
+    "MuW sta ancora imparando la tua settimana: solo sedute facili.",
+  "Back after a break: start easy.": "Rientri dopo una pausa: inizia piano.",
+  "Lots of hard work this week: keep today easy.":
+    "Tanto lavoro duro questa settimana: oggi tienila facile.",
+  "Very tired": "Molto stanco",
+  Tired: "Stanco",
+  "So-so": "Così così",
+  Good: "Bene",
+  Great: "Benissimo",
+  "Nothing is holding you back.": "Niente ti frena.",
+  "A suggestion from your data. Listen to your body.":
+    "Un suggerimento dai tuoi dati. Ascolta il tuo corpo.",
+  "How do you feel?": "Come ti senti?",
+  "Ready today?": "Pronto oggi?",
+  "What counts today": "Cosa conta oggi",
+  // end of TASK-603 part B
+  // src/groupShapes/ (TASK-602 part B: the group shapes; texts approved by the user on 2026-12-08, «Sì, approvati»)
+  "Group shape": "Forma di gruppo",
+  "New group shape": "Nuova forma di gruppo",
+  "Draw one big shape together: each member runs one piece.":
+    "Disegnate insieme una forma grande: ognuno corre un pezzo.",
+  "Use an activity I did": "Usa un'attività già fatta",
+  "This activity doesn't follow the piece enough: cover at least 80% of it.":
+    "Questa attività non segue abbastanza il pezzo: percorrine almeno l'80 %.",
+  "Piece done!": "Pezzo fatto!",
+  "Done together": "Fatta insieme",
+  "Time is up: {done} of {total} pieces drawn.":
+    "Tempo finito: {done} pezzi su {total} disegnati.",
+  "Cancel group shape": "Annulla la forma di gruppo",
+  "The group has a shape going already: wait for it to end.":
+    "Il gruppo ha già una forma in corso: aspetta che finisca.",
+  // end of TASK-602 part B
+  // src/liveMap/ and src/settings/LiveMapSetting.tsx (TASK-592 part D: the
+  // Live map; texts approved by the user on 2026-12-08, «Testi» and «Testi
+  // degli schermi»; de, fr, es and «{count}+ live now» on 2026-12-10, «Sì,
+  // approvo»)
+  "Live map": "Mappa Live",
+  "Who can see me on the Live map": "Chi può vedermi sulla mappa Live",
+  Nobody: "Nessuno",
+  "Followers@@live map": "Chi mi segue",
+  "You are not on the map.": "Non sei sulla mappa.",
+  "Followers see where you are while you are active, on the map and in their Feed.":
+    "Chi ti segue vede dove sei mentre fai sport, sulla mappa e nel suo Feed.",
+  "Everyone else sees an approximate dot, never your start or finish.":
+    "Gli altri vedono un punto approssimato, mai la partenza né l'arrivo.",
+  "I am 18 or older": "Ho almeno 18 anni",
+  "Nobody is out right now": "Nessuno è fuori in questo momento",
+  "Approximate position": "Posizione approssimata",
+  "{count} live now": "{count} dal vivo ora",
+  "{count}+ live now": "{count}+ dal vivo ora",
+  // end of TASK-592 part D
 };

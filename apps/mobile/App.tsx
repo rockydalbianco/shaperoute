@@ -192,6 +192,7 @@ import { type ShellPage, TabShell } from "./src/tabs/TabShell";
 import { StretchReminder } from "./src/screens/StretchReminder";
 import { clearSkiDay, queueSkiDay } from "./src/ski/skiDayStore";
 import { useSkiDayOutbox } from "./src/ski/useSkiDayOutbox";
+import { useLiveMapAtStart } from "./src/liveMap/useLiveMapAtStart";
 import { MorningStretchLayer } from "./src/stretch/MorningStretchLayer";
 import { StretchScreen } from "./src/stretch/StretchScreen";
 import {
@@ -508,6 +509,9 @@ function MuW() {
   } = useActivitiesDoor();
   // The resort, snow and gear of the days of skiing saved (TASK-406 D2).
   useSkiDayOutbox();
+  // Who chose the Live map goes on it when an activity starts (TASK-592
+  // part D); nothing while LIVE_MAP_ON is off.
+  useLiveMapAtStart();
   // The time under the distance of «Draw» (TASK-361): the pace of the last
   // runs saved, or a usual one.
   const pace = useMemo(() => averagePace(savedRuns), [savedRuns]);

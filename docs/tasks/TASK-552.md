@@ -1096,6 +1096,128 @@ tasti sono 🏀 🎯 ☝️ 🙌 🤝 ✋ (da guardare con l'utente nelle foto).
   dell'utente); la stagione agosto–luglio del basket da confermare con
   l'utente alla prova.
 
+### La partita di tennis e padel nell'app (H2, 2026-12-12)
+
+L'utente il 2026-12-12: «vai avanti anche con tennis e padel». Solo app,
+spenta dietro `COURT_MATCHES_ON` (courtOn.ts, della D2a): tennis e padel
+restano «Soon», in una build dello store non cambia nulla. Lo stampo è il
+basket (D2), l'API è `/me/court-matches` coi tipi `Court*` (D1 + H1, #2298).
+Due PR, dopo la D2a (H2a) e la D2b (H2b) in `main`.
+
+Deciso dall'agente su delega dell'utente:
+
+- **file nuovi `tennis*`** in `apps/mobile/src/match/`, uno per i due
+  sport (il padel è il tennis in doppio col lato): i file del basket
+  (`basketState.ts`, `courtStore.ts`, `courtOut.ts`) non si toccano. La
+  partita in corso ha un file suo (`tennis-match.json`, `tennisStore.ts`),
+  come il calcio e il basket; la coda d'invio è quella del basket
+  (`keepCourtMatchFor` e `sendWaitingCourtMatches` di `courtOut.ts`, già
+  uguali per i tre sport): un `404` aspetta un'ora, un `422` cade, 30
+  giorni e 50 partite al più;
+- **i set sono i periodi**: il set 1 comincia al «Done» del foglio prima
+  della partita, ogni set comincia quando il precedente si chiude, l'ultimo
+  finisce con la registrazione; i periodi si tagliano alla corsa come i
+  quarti. Un tocco (ace, doppio fallo, vincente, errore) porta il set e il
+  secondo dentro il set; uno aggiunto a fine partita con + / − non li ha;
+- **il risultato** sono i set vinti e persi, calcolati dai game (come vuole
+  l'API): un set lasciato a metà o pari non conta per nessuno; vinta /
+  persa / pari dai set;
+- **singolo o doppio** (solo tennis) e **il lato** (solo padel) si scelgono
+  sul foglio prima della partita e l'app li ricorda per la volta dopo, per
+  account (`tennisChoices.ts`, file suo; scelta 1 bis); si possono
+  lasciare vuoti come la squadra e l'avversario (i nomi già usati del
+  calcio e del basket, `matchNames.ts`);
+- **a fine partita** i game di ogni set con + / − (0–`COURT_GAMES_MAX`),
+  i set giocati più una riga vuota «Set {number}» per aggiungerne uno (al
+  più 5 nel tennis, 3 nel padel); un set 0–0 non va all'API; i quattro
+  contatori con + / −; 200 tocchi al più;
+- **«Matches»**: partite giocate, vittorie, km, ace della stagione (la
+  stagione del calcio, come il basket), il record dei km, l'elenco con i
+  set («6-4 3-6 7-5»); «Oggi»: «Record your match», l'ultima partita coi
+  set, la settimana;
+- **fuori dalla H2**, come per il basket: al chiuso (H1b), la partita nella
+  pagina dell'attività, il post e la Storia, i badge (G), l'orologio (F),
+  la mappa del campo.
+
+Da chiedere all'utente prima del codice delle schermate (una domanda):
+**come si segna un game dal vivo e il tie-break.** Proposta: due tasti
+grandi «Us» e «Them», un tocco = un game a chi l'ha vinto; il set si chiude
+da solo a 6 con due di scarto o a 7 (7-5, 7-6: il tie-break è il game del
+7-6, senza i suoi punti); la partita finisce quando si ferma la
+registrazione; tutto si corregge a fine partita con + / −.
+
+**H2a — i dati** (nessun testo, nessuna schermata):
+
+- [ ] `tennisState.ts`: lo sport (tennis o padel), il formato e il lato, i
+      set coi game e i loro istanti, il set che si chiude da solo (regola
+      sopra), i quattro tocchi col set e il secondo, l'ultimo (game o
+      tocco) si toglie, i contatori + / −, i set a fine partita, i limiti
+      dell'API (5 o 3 set, 99 game, 200 tocchi), il risultato dai set, e
+      il corpo `CourtMatchRequest` coi `sets`, i periodi tagliati alla
+      corsa (provato sull'esempio `court-match-request-tennis.json`).
+- [ ] `tennisStore.ts`: la partita in corso in un file, per account; l'app
+      chiusa a metà la ritrova.
+- [ ] `tennisChoices.ts`: formato e lato ricordati, per account.
+- [ ] `tennisOut.ts`: a «Save» di una corsa di tennis o padel la partita
+      entra nella coda del basket e lascia il file; fermo con
+      `COURT_MATCHES_ON` spento. «Discard» e il cambio account la
+      dimenticano (`activitiesDoor.ts`, `phoneOwners.ts`, a turno).
+- [ ] Test deterministici di ogni file; basket e calcio non toccati.
+
+**H2b — le schermate** (spente):
+
+- [ ] Prima della partita: tennis «Singles» / «Doubles», padel «Left
+      side» / «Right side», la tua squadra e l'avversario; tutto si salta.
+- [ ] Dal vivo: «Set {number}» coi game, i tasti dei game (dopo la
+      risposta dell'utente), i quattro tasti dei tocchi coi contatori,
+      l'ultimo con «Undo».
+- [ ] A fine partita: i set con + / −, vinta / persa / pari, i quattro
+      contatori, i tocchi col set e il minuto, km, tempo, calorie.
+- [ ] «Oggi» e «Matches» come sopra, coi set vinti.
+- [ ] La modalità nel guscio (`trainingMode.ts`, `App.tsx`) e la
+      registrazione (`FreeRunScreen.tsx`) come per il basket.
+- [ ] Testi dell'Allegato A; tedesco, spagnolo e francese col sì
+      dell'utente. Test deterministici delle schede e del guscio.
+- [ ] Tennis e padel restano «Soon»: nessun cambiamento visibile.
+
+File della H2a (nuovi salvo gli ultimi due, a turno):
+
+```
+apps/mobile/src/match/tennisState.ts
+apps/mobile/src/match/tennisState.test.ts
+apps/mobile/src/match/tennisStore.ts
+apps/mobile/src/match/tennisStore.test.ts
+apps/mobile/src/match/tennisChoices.ts
+apps/mobile/src/match/tennisChoices.test.ts
+apps/mobile/src/match/tennisOut.ts
+apps/mobile/src/match/tennisOut.test.ts
+apps/mobile/src/activities/activitiesDoor.ts
+apps/mobile/src/account/phoneOwners.ts
+```
+
+File della H2b. Nuovi:
+
+```
+apps/mobile/src/match/tennisText.ts
+apps/mobile/src/match/TennisStart.tsx
+apps/mobile/src/match/TennisLive.tsx
+apps/mobile/src/match/TennisEnd.tsx
+apps/mobile/src/match/TennisCards.test.tsx
+apps/mobile/src/match/TennisToday.tsx
+apps/mobile/src/match/TennisPage.tsx
+apps/mobile/src/match/TennisPages.test.tsx
+apps/mobile/src/match/tennisModeShell.test.tsx
+```
+
+Della D2b, dopo che è in `main` (un tipo più largo, nessun comportamento
+del basket cambia): `apps/mobile/src/match/courtSport.ts`
+(`isTennisMatch`, `MatchesModeSport` con tennis e padel). A turno, dal
+Coordinatore: `FreeRunScreen.tsx`, `trainingMode.ts`, `App.tsx`, i
+quattro file i18n.
+
+**Resta dopo la H2**: le foto dal simulatore (col turno del Coordinatore),
+D1b/H1b la partita al chiuso dei tre sport, il campo piccolo, C il golf.
+
 ### Difetti trovati dalla scansione del 2026-12-05 (B7, B8)
 
 La scansione del pomeriggio (`out/scan-2026-12-05/PROPOSTE.md`, «Da

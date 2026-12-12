@@ -4451,11 +4451,22 @@ vogliono l'account.
   punto così vecchio, da dove la live è cominciata). Un posto si mostra
   solo se la persona ci stava passando, in arrivo e in uscita; il prezzo:
   dopo una sosta il punto ricompare circa 5 minuti più tardi. **Limite
-  noto** (TASK-592, da pesare prima di `LIVE_MAP_ON`): i due sguardi sono
-  a 5 minuti, quindi una sosta più corta di 10 minuti meno il tempo per
-  fare 500 m in arrivo e in uscita — 6–8 minuti per chi corre o pedala —
-  può ancora mostrarsi per un minuto o due dopo la ripartenza, se ci si
-  allontana in fretta. E **niente** finché quel posto, o il centro della sua cella, è a
+  noto** (TASK-592, condizione di `LIVE_MAP_ON`): i due sguardi sono a 5
+  minuti, quindi una sosta più corta di 10 minuti meno il tempo per fare
+  500 m in arrivo e in uscita può ancora mostrarsi dopo la ripartenza, per
+  un tempo che dipende da come si arriva e si riparte (più fino a un
+  minuto per il passo dei minuti):
+  - di corsa e via di corsa: soste fino a ~3,3 minuti, mostrate fino a
+    ~1,7 minuti;
+  - di corsa e via in macchina: soste fino a ~6 minuti, fino a ~1,7
+    minuti;
+  - in bici (25 km/h) e via in macchina: soste fino a ~8 minuti, fino a
+    ~3,8 minuti;
+  - registrando in macchina: soste fino a ~9 minuti, fino a ~4,5 minuti.
+
+  Fissato così da `test_a_short_stop_left_fast_can_still_show`: il
+  rimedio (due sguardi in più, un minuto prima e uno dopo) lo cambierà di
+  proposito. E **niente** finché quel posto, o il centro della sua cella, è a
   meno di 500 m da dove la live è cominciata: il posto da cui si parte, e
   dove spesso si torna, non si mostra. I 5 minuti si contano sull'orologio del server: i
   punti hanno l'ora del telefono, e di quanto l'ultimo punto era indietro

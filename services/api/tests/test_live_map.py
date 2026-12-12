@@ -583,6 +583,89 @@ def test_a_stranger_never_gets_a_place_near_where_a_runner_stops(
     assert shown == [9, 10, 11, 12, 13, 14, 15]
 
 
+@pytest.mark.parametrize(
+    ("arriving_m", "stop_at", "shown"),
+    [
+        # Running in at 9 km/h, 1.5 km from the start: about 1.7 minutes.
+        (150.0, 10, [15, 16]),
+        # Cycling in at 25 km/h, 2.5 km from the start: about 3.8 minutes.
+        (417.0, 6, [11, 12, 13, 14]),
+    ],
+    ids=["runner", "cyclist"],
+)
+def test_a_short_stop_left_fast_can_still_show(
+    client: TestClient,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    arriving_m: float,
+    stop_at: int,
+    shown: list[int],
+) -> None:
+    """The known limit of the user's choice 19, pinned as it is (docs/API.md,
+    «La mappa Live»): the two looks are five minutes apart, so a stop of
+    four minutes, then away by car at 60 km/h, falls between them and its
+    cell shows to a stranger for a while after leaving. A fix is to change
+    this test on purpose."""
+    ada, bob, eve = signed_up(client), other(client), third(client)
+    follows(client, bob, ada)
+    assert chosen(client, ada, "everyone", adult=True).status_code == 200
+    share = made(client, ada)
+    assert put(client, ada, share).status_code == 204
+    way = northwards(arriving_m, stop_at)
+    stop = way[-1]
+    path = way + [stop] * 4 + [(stop[0] + 0.009 * k, stop[1]) for k in range(1, 7)]
+    at_the_stop = []
+    for step, here in enumerate(path):
+        wall.t = START + 60 * step * SECOND
+        at(client, ada, share, wall, here)
+        (exact,) = dots(client, bob)
+        assert (exact["lat"], exact["lon"]) == here
+        seen = [(dot["lat"], dot["lon"]) for dot in dots(client, eve)]
+        if seen == [cell_centre(*stop)]:
+            at_the_stop.append(step)
+    # Never while there (it left at minute stop_at + 4); then some minutes.
+    assert at_the_stop == shown
+    assert all(step > stop_at + 4 for step in at_the_stop)
+
+
+def test_the_cell_shown_is_never_near_where_the_share_began(
+    client: TestClient,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    """The start rule holds for the dot too: here the place of five minutes
+    ago is 590 m from the start, but in the same cell, whose centre is
+    under 500 m from it."""
+    ada, bob, eve = signed_up(client), other(client), third(client)
+    follows(client, bob, ada)
+    assert chosen(client, ada, "everyone", adult=True).status_code == 200
+    share = made(client, ada)
+    assert put(client, ada, share).status_code == 204
+    centre = cell_centre(*HOME)
+    north = 210.0 / 111_320.0
+    east = north / math.cos(math.radians(centre[0]))
+    began: Point = (centre[0] - north, centre[1] - east)
+    was: Point = (centre[0] + north, centre[1] + east)
+    assert cell_centre(*began) == cell_centre(*was) == centre
+    assert distance_m(began, was) >= HIDDEN_START_M
+    assert distance_m(began, centre) < HIDDEN_START_M
+    at(client, ada, share, wall, began)
+    wall.t = START + 30 * SECOND
+    at(client, ada, share, wall, was)
+    wall.t = START + 90 * SECOND
+    at(client, ada, share, wall, ON)
+    # 07:06: a stranger's place is `was`, far from now (BEYOND), and from
+    # five minutes before (the start, 590 m): only its cell's centre hides it.
+    wall.t = START + timedelta(minutes=6)
+    at(client, ada, share, wall, BEYOND)
+    assert dots(client, eve) == []
+    (exact,) = dots(client, bob)
+    assert (exact["lat"], exact["lon"]) == BEYOND
+    # 07:07: the place is ON, kilometres away: shown.
+    wall.t = START + timedelta(minutes=7)
+    at(client, ada, share, wall, BEYOND)
+    (dot,) = dots(client, eve)
+    assert (dot["lat"], dot["lon"]) == cell_centre(*ON)
+
+
 def test_a_pause_is_not_shown_to_a_stranger(
     client: TestClient,  # noqa: F811
     wall: WallClock,  # noqa: F811

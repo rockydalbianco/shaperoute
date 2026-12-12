@@ -669,7 +669,24 @@ read at 9e0398e6»), anche questi nella A3:
 15. **G6 — `ok` «non solleva mai»**, ma un invio a un pool già chiuso
     solleva. Rimedio: prenderlo e scriverlo nel log.
 
-**Accensione di `SWITCHED_ON`**: dopo A1b e A3, dopo le risposte dell'utente
+### Parti dopo A3 (piano del 2026-12-12)
+
+- **A3** (PR a sé, migrazione `0122`): i punti 1, 2, 4, 5, 7, 8, 9 (segnato,
+  non cancellato), 10–15 qui sopra. Fuori: il punto 3 e il 6.
+- **A3b — le 24 ore solo ai contatti** (punto 3, risposta 6): tocca
+  `live_shares.py` (la pulizia dei punti e `MAY_SEE_SQL`), che la S3 di
+  TASK-592 sta cambiando. Dopo la S3, con la sua lista al Coordinatore.
+  Condizione dell'accensione.
+- **A4 — il consenso** (risposte 1, 3 e 5; migrazione `0123`): il contatto
+  accetta una volta (persona di MuW in app; indirizzo dal link dell'email
+  «ti ha aggiunto», percorso aperto con rilettura indipendente); al più 3
+  avvisi al giorno per indirizzo; avviso e «sta bene» nel campanello dei
+  contatti; il testo di «Sono arrivato» (en/it approvati, de/es/fr da
+  approvare) in `push.py` e nelle email. Tocca `push.py` e
+  `notification_list.py` (a turno con TASK-592): lista esatta al
+  Coordinatore prima del codice.
+
+**Accensione di `SWITCHED_ON`**: dopo A1b, A3, A3b e A4, dopo le risposte dell'utente
 alle domande 1–3 qui sopra, e con un passo server col suo sì dato al
 Coordinatore.
 

@@ -126,6 +126,9 @@ Parte A (lista da mandare al Coordinatore prima del codice):
 
 1. **Unità** (2026-12-12): «Sì, km/h» — km/h, mph per chi usa le miglia,
    come in «Pronto al decollo».
+2. **Ore** (2026-12-12): «Sì, così» — «Today» e «Tomorrow», ogni 3 ore
+   dalle 9 alle 18 (9, 12, 15, 18), oggi solo le ore che restano, dopo le
+   18 solo domani.
 
 ## Criteri di accettazione
 

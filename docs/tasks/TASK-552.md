@@ -1145,6 +1145,7 @@ grandi «Us» e «Them», un tocco = un game a chi l'ha vinto; il set si chiude
 da solo a 6 con due di scarto o a 7 (7-5, 7-6: il tie-break è il game del
 7-6, senza i suoi punti); la partita finisce quando si ferma la
 registrazione; tutto si corregge a fine partita con + / −.
+**Risposta dell'utente** («Sì, così», 2026-12-12): la proposta così com'è.
 
 **H2a — i dati** (nessun testo, nessuna schermata):
 
@@ -1168,8 +1169,8 @@ registrazione; tutto si corregge a fine partita con + / −.
 
 - [ ] Prima della partita: tennis «Singles» / «Doubles», padel «Left
       side» / «Right side», la tua squadra e l'avversario; tutto si salta.
-- [ ] Dal vivo: «Set {number}» coi game, i tasti dei game (dopo la
-      risposta dell'utente), i quattro tasti dei tocchi coi contatori,
+- [ ] Dal vivo: «Set {number}» coi game, i tasti «Us» e «Them» dei
+      game (scelta dell'utente del 2026-12-12), i quattro tasti dei tocchi coi contatori,
       l'ultimo con «Undo».
 - [ ] A fine partita: i set con + / −, vinta / persa / pari, i quattro
       contatori, i tocchi col set e il minuto, km, tempo, calorie.

@@ -3345,7 +3345,7 @@ delega dell'utente).** La seduta del giorno, regole fisse in
 - **Palestra**: «Train» come da scheda; «Go easy» una serie in meno per
   esercizio col peso dell'ultima volta; «Rest» riposo (ACSM 2009, 48–72 h).
 - **Recupero**: nei giorni «Go easy» lo stretching dopo lo sport delle
-  ultime **72 ore** (corsa, bici, palestra), altrimenti tutto il corpo;
+  ultimi **3 giorni** (corsa, bici, palestra), altrimenti tutto il corpo;
   nei giorni «Rest» lo yoga «Relax» (dolce). Si aprono con le loro pagine
   (`stretch/CategoryPage`, `yoga/PracticePage`) sopra la pagina «Pronto
   oggi?», e «Start» salva la seduta come ovunque in MuW.

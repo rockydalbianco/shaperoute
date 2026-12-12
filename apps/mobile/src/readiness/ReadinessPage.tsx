@@ -8,6 +8,8 @@ import { BackButton } from "../ui/BackButton";
 import { IconSquare } from "../ui/IconSquare";
 import { FeelingFaces } from "./FeelingFaces";
 import { ReadyReminderSetting } from "./ReadyReminderSetting";
+import { SessionOfDay } from "./SessionOfDay";
+import type { SessionRow } from "./sessionRules";
 import {
   cardVeilOf,
   inkOf,
@@ -38,6 +40,8 @@ type Props = {
   onBack: () => void;
   /** The morning notification's setting; the tests put their own. */
   reminder?: ReactNode;
+  /** Today's session (part C1); none shows nothing. */
+  session?: readonly SessionRow[];
 };
 
 /** The most each signal can take, for the length of its bar. */
@@ -66,8 +70,8 @@ const RING_LINE = 18;
  * colori stile Apple», 2026-12-10): the score in a large ring of the word's
  * colour, the word; every signal that took points in a row with its
  * coloured square, its bar and how many; «How do you feel?» and the fixed
- * sentence, and the morning notification's setting (part B3). The
- * session of the day comes with part C.
+ * sentence, today's session (part C1) and the morning notification's
+ * setting (part B3).
  */
 export function ReadinessPage({
   readiness,
@@ -75,6 +79,7 @@ export function ReadinessPage({
   onFeeling,
   onBack,
   reminder,
+  session = [],
 }: Props) {
   const hue = wordColour(readiness.word);
   return (
@@ -145,6 +150,7 @@ export function ReadinessPage({
           })}
         </View>
       )}
+      <SessionOfDay rows={session} hue={hue} />
       <View style={styles.group}>
         <FeelingFaces feeling={feeling} onFeeling={onFeeling} />
       </View>

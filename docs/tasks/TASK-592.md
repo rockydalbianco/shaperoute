@@ -236,8 +236,8 @@ previsioni 6–10 di TASK-592 così come sono?». Restano da approvare i testi
     ricompare agli sconosciuti circa 5 minuti più tardi. È F1 della
     revisione di #2291. Condizione di `LIVE_MAP_ON`.
 20. **Ogni sosta di 2 minuti o più nascosta agli sconosciuti** — «Sì,
-    nascondile» (2026-12-12, risposta data al Coordinatore nella sua
-    sessione e riferita da lui; l'ora Z la tiene lui), alla domanda
+    nascondile» (2026-12-12T05:39:19Z, risposta data al Coordinatore
+    nella sua sessione e riferita da lui), alla domanda
     «Mappa Live: nascondo agli sconosciuti ogni sosta di 2 minuti o
     più?», dopo la spiegazione: oggi chi si ferma meno di 6–8 minuti e
     riparte in fretta può comparire agli sconosciuti vicino alla sosta (a

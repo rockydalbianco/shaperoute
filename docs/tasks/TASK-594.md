@@ -858,9 +858,16 @@ a mano hanno tetti loro nel web (40 al minuto per client, 300 per tutti);
 all'ingresso e si restituiscono quando l'API rifiuta. Riletta due volte
 dal revisore di sicurezza (S1, S2).
 
-*(R1, 12 dicembre 2026)* PR #2288: il corpo delle richieste di lavoro del
-web è letto prima del conto di tutto il web (10 s, 16 MB; 60 corpi in
-lettura insieme, 4 per client). In attesa della rilettura di sicurezza e
+*(R1, 13 dicembre 2026, #2288 in `main` ac0fbe41)* Il corpo delle
+richieste di lavoro e dei tratti del web è letto prima del conto di tutto
+il web: attesa guadagnata coi byte arrivati (5 s + 50.000 byte al secondo,
+90 s al più), una dimensione per percorso, due sale (60 e 4 per client;
+10 e uno per client per i corpi dichiarati oltre 1 MB). Riletta tre volte
+dal revisore indipendente (F1, F2, N1b, N2, N3, poi G1, N4).
+
+*(seguito di R1, 13 dicembre 2026)* PR #2304: H1 (un corpo che non
+dichiara la dimensione è letto fino al tetto del suo percorso, non
+rifiutato), H3; H2 resta a dieci. In attesa della rilettura del delta e
 del merge.
 
 Aspetta: **A2b** (dipendenze, Metro, `index.web.ts`, cornice, job `web`)

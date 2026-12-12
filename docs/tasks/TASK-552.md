@@ -1001,22 +1001,38 @@ apps/mobile/src/activities/activitiesDoor.ts
 apps/mobile/src/account/phoneOwners.ts
 ```
 
-File della D2b (nuovi salvo gli ultimi sette):
+File della D2b. Nuovi:
 
 ```
 apps/mobile/src/match/courtSport.ts
+apps/mobile/src/match/basketText.ts
 apps/mobile/src/match/BasketStart.tsx
 apps/mobile/src/match/BasketLive.tsx
 apps/mobile/src/match/BasketEnd.tsx
 apps/mobile/src/match/BasketCards.test.tsx
-apps/mobile/src/match/basketStats.ts
-apps/mobile/src/match/basketStats.test.ts
 apps/mobile/src/match/useCourtMatches.ts
 apps/mobile/src/match/useCourtMatches.test.tsx
 apps/mobile/src/match/BasketToday.tsx
 apps/mobile/src/match/BasketPage.tsx
 apps/mobile/src/match/BasketPages.test.tsx
 apps/mobile/src/match/basketModeShell.test.tsx
+```
+
+Del calcio, ritocchi che non ne cambiano il comportamento (un `export` in
+più, o un tipo più largo perché una riga del basket ci entri):
+
+```
+apps/mobile/src/match/MatchStart.tsx      (export di NameField e Chip)
+apps/mobile/src/match/MatchEnd.tsx        (export di Step)
+apps/mobile/src/match/MatchesPage.tsx     (export di Row)
+apps/mobile/src/match/MatchesToday.tsx    (tipo delle righe di ThisWeek)
+apps/mobile/src/match/MatchesTabIcon.tsx  (tipo di sport)
+apps/mobile/src/match/matchStats.ts       (tipo delle righe)
+```
+
+A turno, dal Coordinatore:
+
+```
 apps/mobile/src/screens/FreeRunScreen.tsx
 apps/mobile/src/trainingmode/trainingMode.ts
 apps/mobile/App.tsx
@@ -1025,6 +1041,20 @@ apps/mobile/src/i18n/de.ts
 apps/mobile/src/i18n/es.ts
 apps/mobile/src/i18n/fr.ts
 ```
+
+**Dove sono (2026-12-12)**: D2a pronta in locale (worktree
+`tmp/task-552-d2a`, ramo `feat/TASK-552-d2a-basket-data`, per ora sopra la
+testa della #2298: va riportata su `origin/main` quando la #2298 è unita,
+poi PR). D2b: i file nuovi e i ritocchi del calcio sono scritti e provati
+in locale (worktree `tmp/task-552-d2b`, ramo
+`feat/TASK-552-d2b-basket-screens`, sopra la D2a); mancano i file a turno
+(il montaggio in `FreeRunScreen.tsx`, `trainingMode.ts`, `App.tsx`, le 12
+chiavi nei quattro file i18n) e `basketModeShell.test.tsx`. Nelle schede:
+il basket si vede solo con `COURT_MATCHES_ON` (`isBasketMatch`,
+`isMatchesModeSport` in `courtSport.ts`), così anche un allenamento di
+basket arrivato dall'orologio resta una corsa come oggi; a fine partita
+non c'è «Share» (il post del basket è della parte G); i segni dei sei
+tasti sono 🏀 🎯 ☝️ 🙌 🤝 ✋ (da guardare con l'utente nelle foto).
 
 ### Difetti trovati dalla scansione del 2026-12-05 (B7, B8)
 

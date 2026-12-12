@@ -196,6 +196,16 @@ previsioni 6–10 di TASK-592 così come sono?». Restano da approvare i testi
     revisione di #2272 (S3): con «Approve followers» spento bastava un
     tocco su «Follow» per avere il punto esatto. Condizione di
     `LIVE_MAP_ON`.
+17. **Chi va piano o resta fermo non compare agli sconosciuti** — «Sì,
+    va bene» (2026-12-12T02:47:02Z, alla domanda «Chi va piano o resta
+    fermo non compare agli sconosciuti sulla mappa: va bene?»): per chi
+    non ti segue nessun punto finché il posto mostrato (quello di 5 minuti
+    fa) è a meno di 500 m da dove sei adesso, come già per la partenza.
+    Così la cella dell'arrivo non si vede nemmeno per gli sport lenti o
+    con la registrazione lasciata accesa, e nemmeno una sosta. Prezzo
+    detto all'utente e accettato: chi cammina, arrampica, nuota, fa yoga o
+    palestra non compare quasi mai agli sconosciuti; chi segue vede
+    sempre. È S1 della revisione di #2272. Condizione di `LIVE_MAP_ON`.
 
 ### Gli orari dei turni dell'utente (UTC)
 
@@ -817,7 +827,11 @@ vale per uno sport di cui il server non ha il nome.
     finché il posto mostrato è entro 500 m dall'ultimo posto (una riga in
     `_dot`); prezzo: chi cammina, arrampica, nuota, fa yoga o palestra è
     quasi sempre invisibile agli sconosciuti. Sostituisce la domanda
-    «fermo da 5 minuti» fatta prima (senza risposta). Da chiedere dopo S3.
+    «fermo da 5 minuti» fatta prima (senza risposta). **Risposta
+    dell'utente, 2026-12-12T02:47:02Z: «Sì, va bene» = scelta 17**, con la
+    regola minima del revisore. Codice: una riga in `live_map._dot` +
+    prove (fermo coi punti che arrivano; arrivo a 5 km/h) + `API.md`;
+    lista al Coordinatore il 2026-12-12.
   - **S2 — distanza, tempo e stato sono di adesso** accanto a un posto di
     5 minuti fa: chi guarda ogni 30 s ricava quanta strada c'è fra la
     cella e la persona, e alla fine quanta fra l'ultima cella e l'arrivo.

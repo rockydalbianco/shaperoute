@@ -717,10 +717,77 @@ lasciando le righe d'indice.
 - ADR-0468, precisazione B (TASK-602) — Le forme di gruppo nell'app: pezzo collegato a mano con «Use an activity I did» (activitiesDoor.ts invariato), forma da un Preferito, «Start» porta il tratto sulla mappa e torna alla forma, due eccezioni nei controlli dei testi · 2026-12-09 · Accettata
 - ADR-0466 — I piani a forme (TASK-600): un interruttore «A shape every run» nel piano verso 5 km, 10 km o la mezza di TASK-461, le distanze e la scala restano quelle; `shapes: "v1"` nel programma, le forme di ogni giorno da una tabella fissa e versionata del telefono, nessuna AI e nessuna modifica al motore; mai un percorso più lungo del giorno di oltre il 10 % · 2026-12-08 · Accettata
 - ADR-0469 — Il video delle partite (TASK-593): per tutti gli sport di squadra e di circolo (calcio, calcetto, pallavolo, basket, golf, tennis), solo le partite e non le attività singole; un pulsante «Watch live» col link a una diretta esterna (YouTube, Twitch, Facebook) e la push «in diretta» a chi segue la squadra; nessun video ospitato da MuW e nessuna promessa di video in app prima della società · 2026-12-08 · Attiva
+- ADR-0471 — Sport nuovi adatti alla forma (TASK-605): e-bike disegnato come bici, cicloturismo su una rete nuova `touring` con zone dall'estratto OSM solo dal server, orienteering coi punti di controllo sul percorso già disegnato, ghiaccio solo registrato, corsa sul prato su un'area libera (`grass.py`, con TASK-552 I); vela che disegna in TASK-533 G, droni e regate fuori · 2026-12-10 · Attiva
 - ADR-0470 — «Pronto oggi?» (TASK-603): un numero di prontezza 0–100 da regole fisse sul telefono (allenamenti, sonno, calorie; battito a riposo, HRV e «How do you feel?» se l'utente li vuole), la parola Train / Go easy / Rest coi due motivi, la seduta del giorno in watt, andature, palestra dal Coach, yoga e stretching; un consiglio, non un parere medico; notifica locale alle 7:30 senza numero; funziona senza account · 2026-12-09 · Accettata
 
 
 ## Voci nuove
+
+## ADR-0471 — Sport nuovi adatti alla forma: riusare le reti dove si può, una rete nuova solo per il cicloturismo
+
+**Stato**: Attiva · 2026-12-10 · TASK-605. Numero dal Coordinatore
+(fork 6). Le scelte di prodotto sono dell'utente, nella parte 0
+(`tasks/TASK-605.md`, «Domande di prodotto»); il resto deciso
+dall'agente su delega dell'utente.
+
+**Contesto**: l'analisi di mercato del 2026-12-07 (punto 14) propone
+sport poco serviti dove una forma ha senso: orienteering e rogaining,
+e-bike e cicloturismo, pattinaggio su ghiaccio, corsa in pista o sul
+prato, drone e vela in regata; l'utente il 2026-12-10: «Sì, sport nuovi».
+Il registro degli sport (ADR-0320) aggiunge uno sport con file nuovi e una
+riga per registro; il gravel è già disegnato come bici (ADR-0322), le
+ciaspole come forma libera su un'area (ADR-0342), la vela disegnerà
+sull'acqua in TASK-533 G (ADR-0428, precisazione B).
+
+**Decisione** (con le sette scelte dell'utente del 2026-12-10; i testi in
+cinque lingue approvati con la scelta 7, «Sì, approvo», in
+`tasks/TASK-605.md`):
+- **Quali e in che ordine** (scelta 1 dell'utente, 2026-12-10, «Sì,
+  quest'ordine»): e-bike, orienteering, ghiaccio, corsa sul prato,
+  cicloturismo.
+- **E-bike** (`e_biking`): disegnato come bici con `DRAWN_AS`
+  (`walking.py`), 10–30 km; nessuna rete nuova, nessun percorso cambia.
+  Scelta 2 dell'utente (2026-12-10, «Sì, così»): «E-bike» in tutte le
+  lingue, ⚡, record suoi, fuori dal gioco delle forme, Strava
+  `EBikeRide`, Salute come bici.
+- **Cicloturismo** (`bike_touring`, scelta 3 dell'utente, 2026-12-10,
+  «Sì, così»: 🧳, record suoi, fuori dal gioco, l'avviso sulle strade
+  trafficate sotto ogni percorso): una rete nuova `touring` (strade e
+  ciclabili, senza sentieri, marciapiedi, sterrati brutti né tratti a
+  piedi), zone tagliate sul server dall'estratto OSM (`zone_extract.py`,
+  ADR-0119), solo dal server; distanze 40–100 km, il tetto vero dal banco.
+- **Orienteering** (`orienteering`, scelta 4 dell'utente, 2026-12-10,
+  «Sì, così»: 🧭, 2–15 km, linea nascosta con «Show the line», 8 controlli
+  da 5 a 15, presi a 20 m): il percorso dalla rete `hike`; un
+  modulo nuovo sceglie i punti di controllo sul percorso già disegnato
+  (nodi del grafo, angoli della forma prima), senza cambiarlo; nel GPX come
+  `<wpt>` numerati. Rogaining dopo.
+- **Pattinaggio su ghiaccio** (`ice_skating`, scelta 5 dell'utente,
+  2026-12-10, «Sì, così»: ⛸️, avviso alla prima uscita): solo registrazione; nessuna
+  forma sul ghiaccio naturale, perché nessuna mappa sa quanto è spesso.
+- **Corsa sul prato** (`grass_running`, scelta 6 dell'utente, 2026-12-10,
+  «Sì, così»: 🌿, 0,3–2 km, solo forme del catalogo, conta nel gioco come
+  la corsa): forma libera su un'area, come le
+  ciaspole, con un modulo `grass.py` (parchi e prati pubblici, niente
+  campi agricoli né privati); lo stesso modulo serve a TASK-552 parte I.
+- **Fuori**: la vela che disegna resta in TASK-533 G; regate con le boe e
+  droni no; la corsa in pista da 400 m resta corsa.
+- Ogni parte che tocca il motore è una PR che unisce l'utente, con
+  `test_same_routes`; l'AI capisce la richiesta, il motore decide il
+  percorso.
+
+**Alternative scartate**:
+- Allungare la bici a 100 km sulla rete `bike`: zone 11 volte più grandi
+  con sentieri e marciapiedi che il cicloturismo non usa, e i percorsi
+  della bici che cambiano.
+- Forme sul lago ghiacciato con `water.py`: si saprebbe dove sta il lago,
+  non se il ghiaccio regge.
+- Controlli dell'orienteering scelti dall'AI: l'AI non produce coordinate.
+
+**Conseguenze**: cinque attività nuove nel contratto, una migrazione per
+parte; una rete nuova e un passo sul server per il cicloturismo; un
+campo `controls` nuovo nella risposta del percorso, protetto per le app
+vecchie da `X-MuW-Reads` (ADR-0328).
 
 ## ADR-0428, precisazione D (TASK-533) — Il vento a 10 m e le raffiche dal lavoro `winds`
 

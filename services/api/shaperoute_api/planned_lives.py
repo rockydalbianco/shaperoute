@@ -54,6 +54,7 @@ from shaperoute_api.follows import (
     _apart,
     _person,
     apart_sql,
+    followed_by_sql,
     follows_sql,
     person_columns,
     reads_photo_urls,
@@ -227,22 +228,37 @@ PLANNED_ON = (
 )
 
 
+# A live that began is for the followers of before its share `s` began
+# (TASK-592, the user's choice 16); one still planned, with no share or
+# with one stopped (nothing of it is left, and it may start again), for the
+# followers of now.
+BEGAN_SQL = (
+    "COALESCE(CASE WHEN s.stopped_at IS NULL THEN s.created_at END,"
+    " 'infinity'::timestamptz)"
+)
+
+
 def seen_sql(owner: str, audience: str) -> str:
     """An SQL condition: the viewer %(viewer)s may see a live of `owner`
     for `audience`: its own, or not kept apart and (everyone or a
-    follower)."""
+    follower, of before it began). Where the share `s` is in the query."""
+    follower = followed_by_sql("%(viewer)s", owner, BEGAN_SQL)
     return (
         f"({owner} = %(viewer)s OR (NOT {apart_sql('%(viewer)s', owner)}"
-        f" AND ({audience} = 'everyone' OR {follows_sql('%(viewer)s', owner)})))"
+        f" AND ({audience} = 'everyone' OR {follower})))"
     )
 
 
-def mine_or_followed_sql(owner: str) -> str:
+def mine_or_followed_sql(owner: str, audience: str) -> str:
     """The row's accounts (the user's choice 7): one's own and those one
-    follows, the request accepted, never across a block or a hidden one."""
+    follows, the request accepted, never across a block or a hidden one.
+    A live for the followers that began: only who followed before it did
+    (BEGAN_SQL), as the share itself opens (live_shares.MAY_SEE_SQL)."""
+    follower = followed_by_sql("%(viewer)s", owner, BEGAN_SQL)
     return (
         f"({owner} = %(viewer)s OR ({owner} IN (SELECT f.followed_id FROM follows f"
         " WHERE f.follower_id = %(viewer)s AND f.status = 'accepted')"
+        f" AND ({audience} = 'everyone' OR {follower})"
         f" AND NOT {apart_sql('%(viewer)s', owner)}))"
     )
 
@@ -455,9 +471,10 @@ class PlannedLives:
         sql = (
             f"SELECT * FROM (SELECT *, {ORDER_SQL} AS rank, {KEY_SQL} AS sort_key"
             f" FROM ({self._planned} WHERE {PLANNED_ON}"
-            f" AND {mine_or_followed_sql('pl.owner_id')}"
+            f" AND {mine_or_followed_sql('pl.owner_id', 'pl.audience_feed')}"
             f" UNION ALL {self._share} AND {SHARE_ON}"
-            f" AND {mine_or_followed_sql('s.user_id')}) items) ranked{after}"
+            f" AND {mine_or_followed_sql('s.user_id', 's.audience_feed')}) items)"
+            f" ranked{after}"
             " ORDER BY rank, sort_key, item_id LIMIT %(limit)s"
         )
         with self.database.connect() as conn:

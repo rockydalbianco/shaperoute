@@ -43,6 +43,9 @@ NOW = datetime(2026, 11, 14, 8, 0, tzinfo=UTC)
 # The example race: the next day at 09:00 in Milan.
 RACE = datetime(2026, 11, 15, 8, 0, tzinfo=UTC)
 HOUR = timedelta(hours=1)
+SECOND = timedelta(seconds=1)
+# Another race, the day after.
+LATER = (RACE + timedelta(days=1)).isoformat()
 
 
 def fixture(name: str) -> Any:
@@ -283,6 +286,72 @@ def test_an_unfollow_takes_it_out_of_the_row(
     assert client.delete(f"/users/{pid(client, ada)}/follow", headers=bob).is_success
     assert ids(row(client, bob)) == []
     assert client.get(f"/planned-lives/{live['id']}", headers=bob).status_code == 404
+
+
+def test_a_live_that_began_is_for_the_followers_of_before(
+    client: TestClient,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    """The user's choice 16 (TASK-592, 2026-12-10): the row, the profile
+    and the planned live itself, as the share opens."""
+    ada, bob, cleo = (
+        person(client, "ada"),
+        person(client, "bob"),
+        person(client, "cleo"),
+    )
+    follow(client, bob, ada)
+    live = planned(client, ada, audience_feed="followers")
+    later = planned(client, ada, audience_feed="followers", starts_at=LATER)
+    path = f"/planned-lives/{live['id']}"
+    profile = f"/users/{pid(client, ada)}/lives"
+    wall.t = RACE
+    first = started(client, ada, live).json()
+    # Cleo's follow is accepted a second after the start.
+    wall.t = RACE + SECOND
+    follow(client, cleo, ada)
+    assert ids(row(client, bob)) == [live["id"], later["id"]]
+    assert client.get(path, headers=bob).status_code == 200
+    # Cleo sees what is still planned, not what began.
+    assert ids(row(client, cleo)) == [later["id"]]
+    assert client.get(path, headers=cleo).status_code == 404
+    assert [item["id"] for item in client.get(profile, headers=cleo).json()] == [
+        later["id"]
+    ]
+    assert client.get(f"/live-shares/{first['id']}", headers=cleo).status_code == 404
+    # Stopped, nothing of it is left and it may start again: it is planned
+    # as before, and its next start is after Cleo's follow.
+    assert client.delete(f"/me/live-shares/{first['id']}", headers=ada).is_success
+    assert client.get(path, headers=cleo).status_code == 200
+    wall.t = RACE + 60 * SECOND
+    again = started(client, ada, live).json()
+    assert ids(row(client, cleo)) == [live["id"], later["id"]]
+    assert client.get(f"/live-shares/{again['id']}", headers=cleo).status_code == 200
+
+
+def test_a_live_in_the_feed_is_for_the_followers_of_before_it_began(
+    client: TestClient,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    ada, bob, cleo = (
+        person(client, "ada"),
+        person(client, "bob"),
+        person(client, "cleo"),
+    )
+    wall.t = NOW - SECOND
+    follow(client, bob, ada)
+    wall.t = NOW
+    body = {"activity": "cycling", "link": False, "audience_feed": "followers"}
+    share = client.post("/me/live-shares", json=body, headers=ada).json()
+    wall.t = NOW + SECOND
+    follow(client, cleo, ada)
+    assert ids(row(client, bob)) == [share["id"]]
+    assert ids(row(client, cleo)) == []
+    assert client.get(f"/users/{pid(client, ada)}/lives", headers=cleo).json() == []
+    # For everyone it is in the row of who follows, since when does not
+    # matter: anyone with an account may open it.
+    change = {"audience_feed": "everyone"}
+    client.patch(f"/me/live-shares/{share['id']}", json=change, headers=ada)
+    assert ids(row(client, cleo)) == [share["id"]]
 
 
 # --- «Remind me» ---

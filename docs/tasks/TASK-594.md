@@ -712,7 +712,7 @@ tratti, si contano all'ingresso e si restituiscono quando l'API rifiuta
 noto: un corpo mandato lentamente di proposito tiene il posto finché il
 server lo aspetta.
 
-**R1 — condizione dell'accensione del web, prossima PR** (dalla rilettura
+**R1 — condizione dell'accensione del web, PR #2288** (dalla rilettura
 di #2280 a 5df7a8fc): un corpo che non arriva tiene un posto di tutto il
 web. `POST /route-jobs` con `Content-Length` e nessun corpo, tenuto
 aperto: contato all'ingresso, mai risposto, mai restituito; tre indirizzi
@@ -803,8 +803,26 @@ browser tiene, anche tornando da «Indietro»), la ricerca delle città
 risolutore di Metro invariato). Riletta dal revisore di sicurezza: C1 e C2
 corretti nella stessa PR; C3 e C4 sono per A2b («File toccati»).
 
-*(A2d, 10 dicembre 2026)* PR #2269, i punti G5-1, G5-2, G5-6, G5-9 e la
-parte piccola di G5-3 della scansione del codice: in attesa di merge.
+*(A2d, 10 dicembre 2026, #2269 in `main` 4e5d6239)* I punti G5-1, G5-2,
+G5-6, G5-9 e la parte piccola di G5-3 della scansione del codice: le
+schede di uno stesso browser condividono lo store dei file (tra loro passa
+un segno dell'indirizzo, mai l'indirizzo), la connessione a IndexedDB
+persa viene riaperta, le scritture partono subito, `UploadType`.
+
+*(G5-7, 12 dicembre 2026, #2275 in `main` 6f4e72ae)* Solo prove: le rotte
+che rispondono senza account sono nominate una per una in
+`test_web_limits.py`.
+
+*(limiti, 12 dicembre 2026, #2280 in `main` 317d20a9)* I tratti disegnati
+a mano hanno tetti loro nel web (40 al minuto per client, 300 per tutti);
+`/way-back` non risponde al web; i tetti di tutto il web si contano
+all'ingresso e si restituiscono quando l'API rifiuta. Riletta due volte
+dal revisore di sicurezza (S1, S2).
+
+*(R1, 12 dicembre 2026)* PR #2288: il corpo delle richieste di lavoro del
+web è letto prima del conto di tutto il web (10 s, 16 MB; 60 corpi in
+lettura insieme, 4 per client). In attesa della rilettura di sicurezza e
+del merge.
 
 Aspetta: **A2b** (dipendenze, Metro, `index.web.ts`, cornice, job `web`)
 in bozza fino al taglio nativo, la cui data la decide l'utente; i file

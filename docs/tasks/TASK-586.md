@@ -39,6 +39,15 @@ Bozza: la parte Swift fino al prossimo giro di compilazione (insieme alla
 931f93e7); tutta la PR fino al taglio, perché la parte JS non regge col
 binario vecchio. C ferma (regola della
 notte: nessuna riga nuova nei permessi decisa senza l'utente).
+**Seconda prova di compilazione fatta** il 2026-12-09 (turno del
+Coordinatore fork 6): albero be5707f0 = `main` con 587 A2 #2202 + #2203
+761f1d6c + 587 B #2206 bfe4ffa5 → BUILD SUCCEEDED, 0 errori, 0 avvisi
+Swift. #2206 poi in `main` 14ed39da; #2203 ha unito `main` (testa
+eb74c89e: rispetto a be5707f0 cambiano solo Info.plist e i testi dei
+permessi, nessun file Swift, la prova vale). **Dove siamo**: sessione
+chiusa il 2026-12-09; niente da fare fino al taglio nativo. Al taglio:
+#2203 fuori da bozza (unire `main` prima), poi le prove al polso (sezione
+«Prove al polso»); D dopo il taglio; C solo col sì dell'utente.
 **Fase**: scan 2026-12-05 sera, gruppo W1b · **Branch**: parte 0
 `docs/TASK-586-part-0`; codice A `fix/TASK-586-a-watch-record`, B
 `fix/TASK-586-b-watch-outbox`, C `fix/TASK-586-c-watch-distance`, D

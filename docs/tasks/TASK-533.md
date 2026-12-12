@@ -565,6 +565,21 @@ Le scelte tecniche sono in `DECISIONS.md`, «ADR-0428, precisazione B». Le
 soglie delle onde sono una stima da scrivania: la prova è in
 `PROVE-SUL-CAMPO.md`, «Sull'acqua».
 
+### G2 — dove disegna la vela (scelta dell'utente, 2026-12-10)
+
+G1 in `main` dal 2026-12-10 (#2117, `6274fc5f`). Il piano di G2 è in
+`out/TASK-533/task-533-g2-piano.md` del checkout principale (G2a impronta
+del motore, G2b contratto e API, G2c l'acqua sul server).
+
+**Dove** («Come la canoa», risposta dell'utente delle 05:46Z in questa
+sessione di G2): la vela disegna negli stessi posti di
+«Explore» della canoa: le 67 località di mare già scelte dall'utente
+(TASK-245, `beach_catalog.py`) e i laghi del catalogo dei laghi
+(`lake_catalog.py`) abbastanza grandi per una barca (sopra ~10 km²), il
+Garda intero. Scartate «solo i laghi grandi» e «pochi posti di prova»
+(Garda, Rimini, Trieste). Sono i riquadri dell'acqua che G2c prepara sul
+server; altrove la risposta resta «Map data unavailable».
+
 ## Parte C — dove siamo (2026-12-04)
 
 Sessione «task-533-c-water-today». Lista dei file al Coordinatore (fork 4)

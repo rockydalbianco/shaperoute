@@ -270,7 +270,7 @@ file; qui la riga per sapere chi c'è e cosa viene dopo.
 | 585 | Orologio: allenamenti non mescolati né persi (JS) | 0455 | Done (#2185, #2190); restano OTA 40 e prova |
 | 586 | Orologio: allenamenti non persi (nativo) | 0457 | A (#2194) e B1 (#2196) in `main`; il resto al taglio nativo |
 | 587 | Apple Watch: batteria, VoiceOver, pulizia | 0458 | A1 #2195, A2 #2202, D #2204, B #2206 in `main`; C al taglio nativo |
-| 588 | Sito: difetti, accessibilità, SEO, merch fuori | — | A #2189, B #2197, C #2200 in `main`; D pronta in locale, aspettava 589 |
+| 588 | Sito: difetti, accessibilità, SEO, merch fuori | — | Done (2026-12-09): A #2189, B #2197, C #2200, D #2219 in `main`; resta la copia F.14 |
 | 589 | Sito: testi allineati all'app | — | Done (2026-12-08): A #2192, C #2207, B #2209, D #2210 in `main` |
 | 590 | Traduzioni: correzioni, «tu» in francese, decimali | 0454 | Done (2026-12-08); escono con l'OTA 40 |
 | 591 | Permessi iOS: testi tradotti | — | Codice in `main` (#2191); resta la build nativa |
@@ -280,6 +280,7 @@ file; qui la riga per sapere chi c'è e cosa viene dopo.
 | 595 | Le forme di stagione in «Explore» | 0461 | Parte 0 scritta, via del Coordinatore il 2026-12-08; poi A1 (calendario), A2 (riga) |
 | 596 | La galleria pubblica di GPS art sul sito | 0462 | Parte 0 (solo documenti) in corso; migrazione 0114 |
 | 597 | Il controllo di sicurezza per chi esce da solo | 0463 | Parte 0 chiusa il 2026-12-08; A (server, migrazione 0115) dopo il via |
+| 603 | «Pronto oggi?»: allenati, vai piano o riposa | 0470 | Parte 0 chiusa il 2026-12-09 (9 scelte); A (funzione pura, file nuovi) dopo il via |
 
 ## Il server e l'app
 

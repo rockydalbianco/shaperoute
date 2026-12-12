@@ -5251,6 +5251,8 @@ export const IT: Table = {
   "Show in gallery": "Mostra nella galleria",
   "Waiting to be checked for the gallery": "In attesa di controllo per la galleria",
   "This post is not in the gallery.": "Questo post non è nella galleria.",
+  "Shows in the gallery 24 hours after the activity.":
+    "Compare nella galleria 24 ore dopo l'attività.",
   // end of TASK-596 part C
   // src/watch/SendCourseSheet.tsx (TASK-599 part A3: «Send to watch» for
   // every watch; texts approved by the user 2026-12-08)
@@ -5288,6 +5290,10 @@ export const IT: Table = {
     "Un suggerimento dai tuoi dati. Ascolta il tuo corpo.",
   "How do you feel?": "Come ti senti?",
   "Ready today?": "Pronto oggi?",
+  "Good morning. See if you're ready to train today.":
+    "Buongiorno. Guarda se oggi sei pronto ad allenarti.",
+  "Morning reminder": "Promemoria del mattino",
+  "Reminder time": "Ora del promemoria",
   "What counts today": "Cosa conta oggi",
   // end of TASK-603 part B
   // src/groupShapes/ (TASK-602 part B: the group shapes; texts approved by the user on 2026-12-08, «Sì, approvati»)
@@ -5305,6 +5311,13 @@ export const IT: Table = {
   "Cancel group shape": "Annulla la forma di gruppo",
   "The group has a shape going already: wait for it to end.":
     "Il gruppo ha già una forma in corso: aspetta che finisca.",
+  // TASK-602 part A2: a former member, and a refused change of a piece
+  // (with «Someone holds this piece already.» and «This piece is done
+  // already.», the game's, above).
+  "Done by a former member": "Fatto da un ex membro",
+  "This group shape is over.": "Questa forma di gruppo è finita.",
+  "This activity drew another piece of this shape already.":
+    "Questa attività ha già disegnato un altro pezzo di questa forma.",
   // end of TASK-602 part B
   // src/liveMap/ and src/settings/LiveMapSetting.tsx (TASK-592 part D: the
   // Live map; texts approved by the user on 2026-12-08, «Testi» and «Testi
@@ -5325,4 +5338,17 @@ export const IT: Table = {
   "{count} live now": "{count} dal vivo ora",
   "{count}+ live now": "{count}+ dal vivo ora",
   // end of TASK-592 part D
+  // src/settings/AppsDevicesSetting.tsx, AppsDevicesPage.tsx (TASK-607 part A; texts approved by the user on 2026-12-12, «Approvo»)
+  "Apps and devices": "App e dispositivi",
+  "Connect Strava, Apple Health, your watch or a file":
+    "Collega Strava, Apple Salute, l'orologio o un file",
+  "Apple Health": "Apple Salute",
+  "MuW can save your activities there and, when you ask it to, read your workouts, heart rate and sleep.":
+    "MuW può salvarci le tue attività e, quando glielo chiedi, leggere allenamenti, battito e sonno.",
+  "Change what MuW can read in the iPhone's Settings.":
+    "Cambia cosa MuW può leggere nelle Impostazioni dell'iPhone.",
+  "Apple Watch": "Apple Watch",
+  "Install MuW from the Watch app on your iPhone.":
+    "Installa MuW dall'app Watch del tuo iPhone.",
+  // end of TASK-607 part A
 };

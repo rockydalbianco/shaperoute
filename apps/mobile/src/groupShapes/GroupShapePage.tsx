@@ -133,9 +133,34 @@ export function pieceState(piece: GroupShapePiece): string {
       ? ""
       : t("Taken by {name}", { name: piece.person.username });
   }
+  if (piece.former_member === true) {
+    // Who left the group (part A2): never a name or a picture.
+    return t("Done by a former member");
+  }
   return piece.person === null
     ? t("Done")
     : t("Done by {name}", { name: piece.person.username });
+}
+
+/**
+ * What to say when a change of a piece is refused (TASK-602 part A2): the
+ * server's own words when they tell what happened, translated; anything
+ * else, «Something went wrong.».
+ */
+export function problemOf(outcome: AccountOutcome<unknown>): string {
+  if (outcome.kind === "api_error") {
+    switch (outcome.message) {
+      case "Someone holds this piece already.":
+        return t("Someone holds this piece already.");
+      case "This piece is done already.":
+        return t("This piece is done already.");
+      case "This group shape is over.":
+        return t("This group shape is over.");
+      case "This activity drew another piece of this shape already.":
+        return t("This activity drew another piece of this shape already.");
+    }
+  }
+  return t("Something went wrong.");
 }
 
 /** The line under the drawing: how far the group got, and the time left. */
@@ -203,6 +228,8 @@ export function GroupShapePage({
   const [problem, setProblem] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [choosing, setChoosing] = useState<number | null>(null);
+  // Read again after a refused change: the shape moved meanwhile.
+  const [reads, setReads] = useState(0);
   const options = { fetchFn, key: apiKey };
 
   useEffect(() => {
@@ -228,13 +255,16 @@ export function GroupShapePage({
     return () => {
       live = false;
     };
-  }, [account, apiKey, apiUrl, fetchFn, shapeId, token]);
+  }, [account, apiKey, apiUrl, fetchFn, shapeId, token, reads]);
 
   function failed(outcome: AccountOutcome<unknown>) {
     if (token !== null && sessionEnded(outcome)) {
       account.sessionEnded(token);
     }
-    setProblem(t("Something went wrong."));
+    setProblem(problemOf(outcome));
+    if (outcome.kind === "api_error") {
+      setReads((n) => n + 1);
+    }
   }
 
   async function act(run: () => Promise<AccountOutcome<GroupShape>>) {

@@ -1,7 +1,7 @@
 # TASK-595 — Le forme di stagione in «Explore»
 
-**Stato**: In corso (parte 0 scritta il 2026-12-08; via del Coordinatore e
-scelte C1–C3 dell'utente lo stesso giorno) · **Fase**: 5 · **Branch**: `docs/TASK-595-part-0`, poi
+**Stato**: Done (2026-12-09: OTA 41 con la riga accesa, sguardo
+dell'utente sul telefono «Va bene») · **Fase**: 5 · **Branch**: `docs/TASK-595-part-0`, poi
 `feat/TASK-595-a1-season-calendar`, `feat/TASK-595-a2-season-row`,
 `feat/TASK-595-a3-seasons-on`
 · **ADR**: ADR-0461 (bozza, Proposta) · numero dal Coordinatore (fork 6)
@@ -107,7 +107,7 @@ dalla strada di sempre (parole → AI che interpreta → motore che decide).
   locali**: le sceglie l'utente quando vuole (es. Trento a fine giugno).
 - **Si mostra**: una funzione pura `seasonOn(day, place)` dice la stagione
   del giorno (o nessuna). La riga chiede all'API, per ogni forma o parola
-  della stagione (al massimo 4 richieste), i percorsi entro 50 km dal punto
+  della stagione (al massimo 6 richieste: Natale ne ha 6, approvato dall'utente), i percorsi entro 50 km dal punto
   di Explore; li mostra la migliore di ogni forma per prima, la più vicina a
   parità.
 - **Si ritira da sola**: il giorno dopo `to` la funzione non la dà più, la
@@ -148,9 +148,11 @@ scelta della città e sopra «Recommended»:
   stagione, già pronta vicino a te.»;
 - le carte dei percorsi (le `RouteCard` di sempre, con la distanza dalla
   partenza), al massimo 8;
-- in fondo sempre una carta «Draw it near me» · «Disegnala vicino a me»,
-  che apre «Ask for a route» con le parole della forma da 5 km dalla
-  partenza (come «Make it near me»). Senza partenza, solo le carte.
+- in fondo una carta «Draw it near me» · «Disegnala vicino a me», che
+  sceglie in «Draw» la prima forma della stagione a 5 km, come il pulsante
+  con lo stesso nome sulle carte di Explore (TASK-313, `useDrawAgainOf`;
+  in A2 al posto di «Ask for a route», col sì del Coordinatore). Senza
+  punto di partenza, niente riga.
 
 Niente in Home, Draw, Feed, notifiche. Niente numeri di partecipanti.
 
@@ -180,7 +182,7 @@ giorno.
   nessuna sovrapposizione senza la regola dell'ordine, anno per anno dal
   2026 al 2035; ogni forma è una `Shape` del contratto e non è in
   `fox_head`/`medal`/`bell`; ogni parola è nel seme di almeno una città;
-  al massimo 4 forme+parole per stagione; la «forma della settimana» per
+  al massimo 6 forme+parole per stagione; la «forma della settimana» per
   settimana ISO; `near` con una stagione finta di prova.
 - Un test di guardia sui testi: nessuna parola di gara (`win`, `winner`,
   `prize`, `contest`, `ranking`, `leaderboard` e le loro traduzioni).
@@ -263,6 +265,65 @@ apps/mobile/src/i18n/it.ts, de.ts, es.ts, fr.ts   (i testi; turno con TASK-590)
 - Feste locali vere: il meccanismo c'è, le feste le sceglie l'utente dopo.
 - Qualsiasi modifica al motore o all'API.
 
+### Parte C — due difetti della scansione del 2026-12-10 (gruppo G7)
+
+Numero dal Coordinatore (fork 6), via e lista dei file il 2026-12-10;
+branch `fix/TASK-595-c-season-row`, PR #2278. File toccati:
+
+```
+apps/mobile/src/explore/SeasonRow.tsx
+apps/mobile/src/explore/SeasonRow.test.tsx
+apps/mobile/src/explore/seasons.ts
+apps/mobile/src/explore/seasons.test.ts
+```
+
+1. Il giorno della riga si guarda di nuovo a mezzanotte e quando l'app
+   torna davanti (ADR-0461, «Aggiunta»): niente più «CHRISTMAS until
+   Dec 26» il 27 con Explore rimasto aperto.
+2. Il nome della stagione in maiuscolo ha per VoiceOver un'etichetta in
+   minuscolo dallo stesso testo tradotto, in tutte le lingue.
+
+Prove con timer finti in ora locale (verdi anche con `TZ` Bangkok,
+Kiritimati, Los Angeles); nessun timer né ascolto dopo lo smontaggio.
+Resta: l'OTA dopo il 43, col sì dell'utente tramite il Coordinatore.
+
 ## Esito
 
-*(si compila a fine task)*
+- **A1** #2213 in `main` (4bae0439, 2026-12-08): `seasons.ts`, test, testi
+  nelle 4 lingue (de/es/fr «previsione»).
+- **A2** #2220 in `main` (2991552c, 2026-12-08): la riga in Explore;
+  «Draw it near me» passa la porta di «Draw» a `ExploreScreen` come prop
+  (una riga in `App.tsx`, non il Provider: meno righe mosse); la riga c'è
+  solo con quella porta (in un test di una schermata no, come nel Feed).
+  Settimo file, accettato dal Coordinatore: `tabs/TabSwipeOwners.test.ts`
+  (la riga fra gli scorrimenti orizzontali).
+- **A3** #2221 in `main` (0806f2ca, 2026-12-08): `SEASONS_ON = true`. Sì
+  dell'utente alle 15:44Z, «Accendi ora»: accesa prima dello sguardo sul
+  telefono (Natale dura fino al 26/12); se non piace si rispegne con un
+  altro OTA.
+- **Incidente** (2026-12-08): con #2220 e #2221 entrambe in `main`, il job
+  mobile di `main` è diventato rosso in 8 file di test dell'app intera
+  («Found multiple elements with text: Star · 5.1 km»): quei test
+  disegnano Explore col calendario vero, e il loro finto server risponde a
+  ogni `/recommended-routes`, `shape=` compreso, con lo stesso fixture. La
+  #2221 da sola era verde perché la sua base non aveva la #2220; la prova
+  in locale di A2+A3 insieme aveva guardato solo `src/explore`.
+  **#2234** (d4a7984e) ha rispento la riga per riaprire `main`; **#2236**
+  (2f1bd2c4) l'ha riaccesa con `explore/seasonClock.ts` (`seasonToday()`),
+  `jest.setup.ts` che fissa solo quel giorno (2027-05-12, nessuna stagione,
+  forma della settimana `fish`) via `jest.setupFiles` in `package.json`
+  (solo la chiave `jest`, impronte uguali), il filtro dei percorsi sulla
+  forma chiesta in `seasonRoutes.ts` e `AppPages.test.tsx` che non conta
+  le richieste `&shape=`. Lezione: prima di accendere una cosa montata
+  nell'app, provare in locale anche tutti gli `__tests__/App*`.
+- **OTA 41** (2026-12-08 ~18:05Z, da `main` 2f1bd2c4, sì dell'utente al
+  Coordinatore) con la riga accesa; l'utente l'ha guardata sul telefono il
+  2026-12-09: «Va bene».
+- `AppFavorites` («Kept 1 Oct 2026») è rosso anche su `main` pulito, senza
+  la riga: non è di questo task.
+- **Seguito = TASK-604** «Seasonal shapes in more catalogue cities»: il giro
+  del catalogo per le forme di stagione in più città (soprattutto `ghost`,
+  `christmas_tree`, `rabbit_head`), scelto dall'utente il 2026-12-09
+  (18:12Z); numero dal Coordinatore (fork 6), parte dopo Natale sulla
+  parola dell'utente. Le feste locali nel calendario restano possibili,
+  non chieste.

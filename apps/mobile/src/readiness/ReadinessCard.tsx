@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import {
   initialWindowMetrics,
@@ -10,6 +10,7 @@ import { t } from "../i18n";
 import { Ring } from "../nutrition/Ring";
 import { color, font, fontSize, fontWeight, radius, space } from "../theme/tokens";
 import { FeelingFaces } from "./FeelingFaces";
+import { askOnFirstCard } from "./morningReady";
 import {
   cardVeilOf,
   inkOf,
@@ -116,10 +117,21 @@ export function ReadinessCardView({
   );
 }
 
+type CardProps = {
+  /** What happens the first time the card shows; the tests put their own. */
+  firstShown?: () => Promise<void>;
+};
+
 /** The card with its data; nothing while «Ready today?» is off or loading. */
-export function ReadinessCard() {
+export function ReadinessCard({ firstShown = askOnFirstCard }: CardProps = {}) {
   const data = useReadiness();
   const [open, setOpen] = useState(false);
+  const shown = data.state.kind === "ready";
+  // The first time the card shows, the phone is asked for the morning
+  // notification, once (TASK-603 part B3); never as the app opens.
+  useEffect(() => {
+    if (shown) void firstShown();
+  }, [shown, firstShown]);
   if (data.state.kind !== "ready") return null;
   const { readiness } = data.state;
   return (

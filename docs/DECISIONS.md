@@ -685,6 +685,7 @@ lasciando le righe d'indice.
 - ADR-0428, precisazione D (TASK-533) — Il vento a 10 m e le raffiche per gli sport d'acqua dal lavoro `winds`: ICON-D2 (`U_10M`, `V_10M`, `VMAX_10M`) sul reticolo delle Alpi e ECMWF (`10u`, `10v`, `10fg`) dagli stessi file del vento in quota, tenuti in file `-surface.npz` a parte; `GET /winds/surface` rotta a sé (le app che leggono `GET /winds` non vedono niente di nuovo); nessuna raffica all'ora 0; il vento in quota non si perde se fallisce quello a 10 m; aggiunta D1c: ICON-EU fra ICON-D2 ed ECMWF · 2026-12-05 · Attiva
 - ADR-0428, precisazione E (TASK-533) — La mappa degli spot: una tabella `water_sport_spots` (migrazione `0109`; `water_spots` era già dei punti di «Paddle») estratta da OpenStreetMap (`sport=*` dei quattro, più circoli velici e porti turistici sotto la sola vela), `GET /water-sport-spots` per riquadro e sport come i decolli, «Your outings here» contato sul server dalle sole uscite di chi chiede; nell'app «Spots» terzo tab del modo `water`, spento finché `SPOTS_ON`, la scheda col vento di D · 2026-12-05 · Proposta
 - ADR-0428, precisazione F (TASK-533) — I quattro sport d'acqua sull'Apple Watch: onde e velocità massima contate al polso con le stesse regole del telefono (file di tracce condiviso JS↔Swift), 3 s nel surf e 10 s per il vento, blocco dell'acqua, sport presi dalla corsa dell'orologio e non da «Settings», `WATER_ON_WATCH` acceso solo dalla build 19 del telefono (1.2.2) · 2026-12-05 · Proposta
+- ADR-0428, precisazione G2 (TASK-533) — La vela disegna nell'API prima che nell'app: il motore la conta fra le sue attività, l'API la disegna solo dove il server ha i file dell'acqua (mai Overpass), oltre 5 NM al mare `reason` `sea_distance`, la distanza suggerita a miglia intere; il contratto dell'app fermo fino a G3 (`APP_LATER`); preferiti, uscite di gruppo e post di un percorso a vela solo a chi dice `sail_routes`; migrazione `0119` · 2026-12-12 · Attiva
 - ADR-0437 — CI per area (TASK-559 C2): una PR solo dell'app fa girare solo il job mobile; `CROSS_READS` elenca i file dell'app letti dagli altri job, `tools/test_ci_cross_reads.py` la tiene onesta · 2026-12-05 · Attiva
 - ADR-0438 — Il motore più veloce senza cambiare percorsi (TASK-553): si toglie solo lavoro ripetuto o su coppie che non possono vincere, con la stessa aritmetica per elemento; ogni parte porta la prova «stessi percorsi» e un confronto su zone vere; le partenze vicine con `forkserver` solo dopo il sì dell'utente · 2026-12-05 · Attiva
 - ADR-0439 — MapLibre dentro l'app (TASK-557 F): la libreria della mappa viaggia con l'app dentro il JS e va in linea nelle pagine, non arriva più da unpkg; sostituisce la parte «unpkg» dell'ADR-0029; solo JS, esce con un OTA · 2026-12-05 · Proposta
@@ -713,6 +714,44 @@ lasciando le righe d'indice.
 
 
 ## Voci nuove
+
+## ADR-0428, precisazione G2 (TASK-533) — La vela disegna nell'API prima che nell'app
+
+**Stato**: Attiva · 2026-12-12 · deciso dall'agente su delega dell'utente
+(la scelta di prodotto «Come la canoa» è dell'utente, 2026-12-10).
+
+**Contesto**: ADR-0448 vuole che la vela disegni forme sull'acqua. Il
+motore la sa disegnare dalla parte G1 (`ENGINE_ONLY`); l'API non ancora,
+e l'app non sa pianificarla. Un'app di oggi (OTA 39–43, 1.2.2) conosce la
+vela solo registrata: un percorso a vela le arriverebbe senza limiti di
+distanza.
+
+**Decisione**:
+
+- **Motore**: la vela esce da `ENGINE_ONLY` ed entra in
+  `ENGINE_ACTIVITIES`, ultima. È l'unico file del motore cambiato; le tre
+  impronte cambiano e `SAME_ROUTES_AS` le lega alle vecchie con la prova
+  dei 9 percorsi tutti uguali.
+- **API**: disegna la vela solo sull'acqua dei file del server
+  (`FilesOnlyWater`), mai con Overpass: il riquadro di un velista è di
+  30–45 km e Overpass non risponde (misure della parte 0). Senza file è
+  `map_data_unavailable`. Oltre 5 NM al mare: `shape_not_drawable` con
+  `reason` `sea_distance` (nuovo `RouteReason`); la distanza suggerita a
+  miglia intere.
+- **Il contratto dell'app resta fermo fino a G3**: `contract.json`,
+  `run-activities.json` e i tipi TS tengono la vela fra le registrate,
+  altrimenti il prossimo OTA la mostrerebbe nell'app (filtri, preferiti,
+  tabelle degli sport) prima che sappia pianificarla. Le prove lo dicono
+  con l'eccezione esplicita `APP_LATER`; lo sport dell'API resta
+  `record_only` (niente record), con la sua descrizione.
+- **App vecchie**: nuovo tipo `sail_routes` in `X-MuW-Reads`; senza, i
+  preferiti a vela, le uscite di gruppo a vela con la linea e i post di
+  un'uscita a vela su un percorso restano fuori (`Reads.routes_sql`).
+- **Migrazione `0119`**: allarga solo `favorites_activity_check`.
+
+**Conseguenze**: G2c mette i file dell'acqua sul server (passo del
+Coordinatore, col sì dell'utente); G3 sposta la vela nel contratto
+dell'app, aggiunge `sail_routes` a `this_app` e toglie `APP_LATER`.
 
 ## ADR-0428, precisazione D (TASK-533) — Il vento a 10 m e le raffiche dal lavoro `winds`
 

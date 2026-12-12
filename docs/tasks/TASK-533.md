@@ -580,6 +580,24 @@ Garda intero. Scartate «solo i laghi grandi» e «pochi posti di prova»
 (Garda, Rimini, Trieste). Sono i riquadri dell'acqua che G2c prepara sul
 server; altrove la risposta resta «Map data unavailable».
 
+### G2a e G2b — fatte (2026-12-12)
+
+- **G2a** (#2271, unita dall'agente col sì dell'utente): i file che
+  disegnano solo a vela fuori dalle impronte delle altre rotte.
+- **G2b** (#2299, la unisce l'utente dopo una rilettura indipendente):
+  - il motore conta la vela fra le sue attività;
+  - l'API la disegna solo sui file dell'acqua, con `sea_distance` oltre
+    5 NM al mare;
+  - `sail_routes` protegge le app di oggi;
+  - migrazione `0119`; prova same_routes 9/9; `engine.zip` ricostruito.
+
+  Il contratto dell'app resta fermo fino a G3 (`APP_LATER`, ADR-0428
+  precisazione G2).
+- **Resta**:
+  - **G2c**: i file dell'acqua sul server, passo del Coordinatore col sì
+    dell'utente;
+  - **G3**: l'app pianifica la vela.
+
 ## Parte C — dove siamo (2026-12-04)
 
 Sessione «task-533-c-water-today». Lista dei file al Coordinatore (fork 4)

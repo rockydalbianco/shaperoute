@@ -2029,6 +2029,18 @@ una lezione di yoga (`API.md` «La chiave del telefono»):
   0098) e piccole, le scritture si fermano solo per quel momento. Test in
   `test_group_chat.py` e `test_yoga_classes.py`.
 
+Migrazione `0119_sailing_routes.sql` (TASK-533 parte G2b, ADR-0448; il
+numero è del Coordinatore, prima di 605 che prende la `0120`):
+
+- **`favorites_activity_check`** si allarga a `sailing`, letto e riscritto
+  come fa la `0068`: le attività di prima restano, nel loro ordine.
+  `runs` e `group_runs` prendono la vela dalla `0095`; `run_bests` resta
+  com'è (nessun record).
+- Solo un controllo allargato: le righe che ci sono lo passano tutte, ed
+  è sicuro sul database in uso. Un'app che non dice `sail_routes` non
+  riceve mai uno di questi preferiti (`reads.py`). Test in
+  `test_sailing_routes_api.py`.
+
 ## Come si memorizza una traccia
 
 In PostGIS, non come GPX su un disco: le domande «vicino a me» si fanno

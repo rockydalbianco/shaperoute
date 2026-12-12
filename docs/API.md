@@ -1122,6 +1122,38 @@ motore.)
   ad allora): in `shared-types` `Activity` resta quella dell'app, e
   `API_ACTIVITIES` ha anche `swimming`.
 
+### A vela: `"activity": "sailing"` (TASK-533 parte G2b, ADR-0448)
+
+Dalla parte G2b l'API disegna anche la vela, una forma del catalogo
+sull'acqua con il motore della canoa e la fascia della vela
+(`route_engine/sailing.py`). **L'app la pianifica solo dalla parte G3**:
+fino ad allora il contratto dell'app (`contract.json`,
+`run-activities.json`) la tiene fra gli sport registrati senza forma, e
+l'eccezione `APP_LATER` delle prove lo dice.
+
+- **Distanza**: 3704–18520 m (2–10 miglia nautiche); fuori è `422
+  invalid_request`. Solo una forma del catalogo: una parola e un'immagine
+  sono `422 invalid_request`, come sulla neve.
+- **Dove**: al mare fra 300 m e 1 NM dalla riva, sul lago tutto il lago
+  oltre 150 m dalla riva; partenza dalla riva, tratto fino a 1,5 km.
+- **Al mare oltre 5 NM**: `422 shape_not_drawable` con `reason`
+  **`sea_distance`** e `suggested_distance_m` 9260
+  (`packages/shared-types/fixtures/api-error-sea-distance.json`). Per la
+  vela la distanza suggerita è sempre **a miglia intere** (per difetto),
+  mai sotto 2 né sopra 10.
+- **L'acqua solo dai file**: la vela legge l'acqua di `data/cache/water/`
+  soltanto dove un file la copre (`shaperoute_api/sailing.py`,
+  `FilesOnlyWater`): **mai Overpass**, mai `downloading_map`. Senza file è
+  `503 map_data_unavailable`, `No water for sailing is kept for this area:
+  sailing routes are drawn only where the server has its water`. I file li
+  prepara la parte G2c (le località di «Explore» della canoa e i laghi del
+  catalogo sopra ~10 km²).
+- Niente indicazioni, alternative, ritorno (`/way-back` è `422`), gioco
+  delle forme ed esempi in «Explore».
+- **Preferiti, uscite di gruppo e post**: un percorso a vela si tiene nei
+  preferiti (migrazione `0119`) e si propone come uscita di gruppo, ma
+  arriva solo a un'app che dice `sail_routes` in `X-MuW-Reads` (sotto).
+
 ### Sulla neve: `"activity": "snowshoeing"` (TASK-413 parte A2, ADR-0342)
 
 ```json
@@ -1310,6 +1342,15 @@ lascia fuori e `GET /drawings/{id}` è `404`. È un tipo a sé e non `photos`:
 ha delle foto, e l'app delle sole foto la mostrerebbe come un post di sole
 foto, senza la ricetta. L'app lo dirà a interruttore acceso (parte E); il
 server esce prima.
+
+Un'app dice **`sail_routes`** quando sa aprire un percorso a vela
+(TASK-533 parte G2b, sopra «A vela»): senza, nessun elenco le manda un
+preferito a vela, un'uscita di gruppo a vela con la sua linea (un'uscita
+senza percorso resta, se dice `sailing`) né il post di un'uscita a vela
+fatta su un percorso; `GET /group-runs/{id}` di una di quelle è `404`.
+Serve anche `sailing`: un'app che dice `sailing` e non `sail_routes`
+conosce la vela solo registrata, e aprirebbe il percorso come uno che non
+sa pianificare. L'app lo dirà dalla parte G3; il server esce prima.
 
 Nello stesso header un'app dice **`post`** quando sa mostrare un post
 allegato a un messaggio (TASK-455, ADR-0382, «Un post in un messaggio»,

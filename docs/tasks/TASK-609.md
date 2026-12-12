@@ -124,7 +124,8 @@ Parte A (lista da mandare al Coordinatore prima del codice):
 
 ## Risposte dell'utente
 
-(vuoto: si riempie con le risposte)
+1. **Unità** (2026-12-12): «Sì, km/h» — km/h, mph per chi usa le miglia,
+   come in «Pronto al decollo».
 
 ## Criteri di accettazione
 

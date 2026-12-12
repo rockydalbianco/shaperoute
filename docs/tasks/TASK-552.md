@@ -1,8 +1,10 @@
 # TASK-552 — Gli sport di campo: calcio, calcetto, basket, golf, tennis, padel
 
-**Stato**: In corso · parte 0 chiusa il 2026-12-04 (tutte le scelte
-dell'utente fatte); la parte A aspetta il via e il numero di migrazione
-del Coordinatore, in una sessione nuova
+**Stato**: In corso · al 2026-12-09 sono in main A, B (B1–B9) e G (G1, G2,
+G3); G2 e la parte app di G3 sono uscite con l'OTA 41. Per G restano il
+passo server 49 (i badge, sì dell'utente) e la prova sul telefono. Le
+prossime parti (C golf, D basket, H tennis e padel; poi F e I) partono in
+una sessione nuova, quando lo dice il Coordinatore. E è passata a TASK-579
 **Fase**: 5 · **Filone**: nuovo («Campo»), aperto dalla richiesta diretta
 dell'utente sopra la regola dei tre filoni del 2026-11-26, come TASK-549
 (Coordinatore, 2026-12-04)
@@ -781,6 +783,21 @@ con la riga «come si prende»:
 | Primo gol | Publish a match with a goal of yours. | Pubblica una partita con un tuo gol. |
 | Tripletta | Publish a match with 3 goals of yours. | Pubblica una partita con 3 tuoi gol. |
 | 10 km in una partita | Publish a match of {distance} or more, recorded outdoors. | Pubblica una partita di {distance} o più, registrata all'aperto. |
+
+**Esito G1 e G3 (2026-12-08).**
+- G1: G1a #2198 (9e66face) e G1b #2208 (18cc550c) sono in main. Il passo
+  server 48 è fatto (e5dda647) e la scheda è uscita con l'OTA 40
+  (84e9176c).
+- G3: #2212 in main 2a5b4599, una PR sola (server, contratto e app),
+  perché allungare `PROFILE_BADGES` rompe il controllo dei tipi dell'app.
+  Mancano il passo server, che prepara il Coordinatore con il sì
+  dell'utente, e l'OTA 41.
+- G2: #2232 in main 042eca81 (2026-12-09). Condividendo una partita di
+  calcio o calcetto, l'immagine è la scheda del post da sola, come il nuoto
+  in piscina, da tutti e tre i «Condividi» che c'erano già: fine partita,
+  «Le mie attività», il proprio post nel Feed. Senza la partita (server
+  vecchio, nessuna risposta) resta la locandina. Nessun testo nuovo, solo
+  app: esce con il prossimo OTA.
 
 Al chiuso i km sono stimati dai passi: per «10 km in una partita» contano
 solo le partite all'aperto. Le altre contano anche al chiuso. Tedesco,

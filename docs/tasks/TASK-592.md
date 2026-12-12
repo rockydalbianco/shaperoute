@@ -1,7 +1,9 @@
 # TASK-592 — La mappa Live e il tifo dal vivo
 
 **Stato**: In corso — parte 0 chiusa il 2026-12-08 (solo documenti: scelte,
-testi e paragrafo della privacy approvati dall'utente); prossima la parte A
+testi e paragrafo della privacy approvati dall'utente); parti A e B in
+main (#2211, #2228), parte C pronta (#2245); parte D in due PR: D1
+in main (#2257), D2 pronta (#2264); poi E
 **Fase**: 5 · **Branch**: `docs/TASK-592-part-0` (parte 0, senza PR: entra
 col lotto di documenti del Coordinatore) · **ADR**: ADR-0456 · numeri dal Coordinatore (fork 5, 2026-12-08)
 **Estende**: TASK-424 (ADR-0352, «Share live activity») e TASK-468
@@ -139,6 +141,98 @@ previsioni 6–10 di TASK-592 così come sono?». Restano da approvare i testi
     sotto («Privacy»), inglese e italiano, coi 7 giorni per l'elenco di
     chi ha tifato. Le etichette degli store restano da rivedere e le
     cambia l'utente, col suo sì, prima dell'accensione.
+13. **Gli schermi della mappa (bozze)** — «Sì, vanno bene»
+    (2026-12-08): quattro bozze disegnate, base per la parte D.
+    (1) Feed: pulsante «Map» a destra del titolo «Live», sopra la fila.
+    (2) Mappa a tutto schermo: chi segui con la foto sulla posizione
+    esatta; toccando esce la scheda in basso con nome, sport, distanza e
+    tempo e i pulsanti «Cheer», «Follow live», «Invite», «Message»; in
+    alto il tasto indietro e un tasto che apre l'impostazione.
+    (3) Lo sconosciuto: puntino grigio dentro un cerchio (la cella di
+    500 m); scheda con nome utente, sport, distanza, tempo, la riga
+    «Approximate position», i quattro tifi pronti e «Profile».
+    (4) Impostazione «Who can see me on the Live map»: Nobody ·
+    Followers · Everyone a scelta singola, una riga di spiegazione sotto
+    ognuna, «I am 18 or older» sotto «Everyone», l'interruttore «Mute
+    cheers». **Conseguenza mostrata e accettata con gli schermi**: chi
+    sceglie «Followers» o «Everyone» compare ai suoi follower anche nella
+    fila «Live» del Feed. **Restano da approvare** i testi nati con le
+    bozze: le tre righe di spiegazione, «Approximate position», il titolo
+    «Live map», «Follow live», «Message», «Profile» — vedi sotto
+    «Testi degli schermi».
+    **Stile, richiesta dell'utente subito dopo** (2026-12-08): «rendili
+    un pelo più moderni e futuristici stile Apple magari con più colori».
+    Bozza 2 mostrata e **approvata: «Sì, questa»** (2026-12-08): stessi quattro schermi e
+    stessa disposizione, ma schede e tasti sulla mappa in vetro (il vetro
+    di TASK-561), un colore per sport su anelli, zone e etichette (i
+    colori vengono dalla tavolozza che l'app ha già: azzurro `sports`,
+    verde `food`/`more`, viola `carbs`), anello che pulsa su chi è
+    selezionato, distanza e tempo in due riquadri coi numeri grandi, il
+    tifo in rosa e i quattro tifi pronti ognuno col suo colore, icone a
+    colori nell'impostazione, in alto la capsula «8 live now» (testo
+    nuovo, da approvare). Il giallo resta del percorso. **Per la parte
+    D**: un colore usato con un ruolo nuovo (sport sulla mappa, tifo)
+    chiede un token suo in `tokens.ts` coi test di contrasto, non un
+    colore scritto a mano.
+14. **Il volo con «Share live at start»** — «Sì, anche sulla mappa»
+    (2026-12-10): chi ha scelto «Followers» o «Everyone» e parte in volo
+    con «Share live at start» acceso ha già la sua live col link; quella
+    live va **anche sulla mappa**, e il link resta com'è. Parte D2.
+15. **Gli sconosciuti vedono dove eri 5 minuti fa** — «Sì, approvo»
+    (2026-12-10, dato nella sessione «Controllo del codice nuovo (8–10
+    dicembre)» alla sua proposta, riportato qui da quella sessione e
+    scritto nelle scelte del giorno; l'ora UTC precisa è nel suo
+    transcript, circa 05:4x): chi non ti segue vede la cella di dove eri
+    **5 minuti fa**, non di adesso; così gli ultimi 5 minuti di
+    un'attività, e con loro l'arrivo, non si vedono mai. Chi ti segue
+    resta al punto esatto di adesso. Da fare prima dell'accensione
+    (condizione G1-1 sotto).
+16. **Chi comincia a seguirti durante un'attività** — «Sì, dalla
+    prossima» (2026-12-10T21:18:15Z, alla domanda «Chi inizia a seguirti
+    durante un'attività vede la posizione esatta solo dalla prossima?»):
+    la posizione esatta e la live le vede solo chi ti seguiva **prima**
+    che l'attività cominciasse; chi comincia a seguirti mentre sei fuori
+    resta uno sconosciuto fino alla tua prossima attività. Nata dalla
+    revisione di #2272 (S3): con «Approve followers» spento bastava un
+    tocco su «Follow» per avere il punto esatto. Condizione di
+    `LIVE_MAP_ON`.
+17. **Chi va piano o resta fermo non compare agli sconosciuti** — «Sì,
+    va bene» (2026-12-12T02:47:02Z, alla domanda «Chi va piano o resta
+    fermo non compare agli sconosciuti sulla mappa: va bene?»): per chi
+    non ti segue nessun punto finché il posto mostrato (quello di 5 minuti
+    fa) è a meno di 500 m da dove sei adesso, come già per la partenza.
+    Così la cella dell'arrivo non si vede nemmeno per gli sport lenti o
+    con la registrazione lasciata accesa, e nemmeno una sosta. Prezzo
+    detto all'utente e accettato: chi cammina, arrampica, nuota, fa yoga o
+    palestra non compare quasi mai agli sconosciuti; chi segue vede
+    sempre. È S1 della revisione di #2272. Condizione di `LIVE_MAP_ON`.
+
+### Gli orari dei turni dell'utente (UTC)
+
+Dalla trascrizione di questa sessione (`ae695357-4feb-4720-9ad0-71b1c817f6a1`).
+Le date scritte in questo file sono quelle locali del Mac (UTC+7): le
+risposte del «2026-12-08» sono della sera del 2026-12-07 in UTC.
+
+| UTC | Turno dell'utente |
+|---|---|
+| 2026-12-07 16:54:00 | la richiesta («una sezione tipo un nuovo social network …») |
+| 2026-12-07 17:03:34 | scelta 1: «A, sceglie ognuno» |
+| 2026-12-07 17:04:53 | scelta 2: «A, nel Feed» |
+| 2026-12-07 17:08:27 | scelta 3: «A, solo tifi pronti» |
+| 2026-12-07 17:09:54 | scelta 4: «A, conferma 18 anni» |
+| 2026-12-07 17:13:10 | scelta 5: «A, uscire insieme» |
+| 2026-12-07 17:13:52 | scelte 6–10: «Sì, tutte» |
+| 2026-12-07 17:22:13 | i testi en/it: «Sì, approvo» |
+| 2026-12-07 17:24:20 | il paragrafo della privacy «Live map»: «Sì, approvo» |
+| 2026-12-08 15:37:09 | scelta 13, le bozze degli schermi: «Sì, vanno bene» |
+| 2026-12-08 15:37:41 | lo stile: «rendili un pelo più moderni e futuristici stile apple magari con più colori» |
+| 2026-12-08 15:40:48 | la bozza 2 (vetro, un colore per sport): «Sì, questa» |
+| 2026-12-08 15:41:53 | i cinque testi nuovi degli schermi: «Sì, approvo» |
+| 2026-12-08 15:44:10 | il via alla parte B: «Vai avanti con la parte del tifo» |
+| 2026-12-08 18:09:57 | i testi delle notifiche del tifo (en/it/de/fr/es): «Sì, approvo» |
+| 2026-12-10 04:43:20 | i testi della notifica «ha iniziato» (en/it/de/fr/es, riga di riserva, due punti nell'inglese): «Sì, approvo» |
+| 2026-12-10 05:23:19 | scelta 14, il volo con «Share live at start»: «Sì, anche sulla mappa» |
+| 2026-12-10 05:43:29 | i testi degli schermi in de/fr/es e il testo nuovo «{count}+ live now»: «Sì, approvo» |
 
 ## Proposta
 
@@ -177,20 +271,47 @@ padroni). I nomi vengono da `main` al 2026-12-08 (`9b7f2531`), letti per
 nome e non riga per riga: ogni lista si rilegge sul codice prima di
 mandarla.
 
-- **A — Server, la preferenza e la mappa**. La preferenza «chi mi vede»
-  (`nobody` / `followers` / `everyone`, `nobody` di partenza), la
-  conferma dei 18 anni, l'elenco delle live nel riquadro con posizione
-  esatta o approssimata secondo chi chiede.
+- **A — Server, la preferenza e la mappa** (lista riletta sul codice di
+  `main` `14ed39da` il 2026-12-08, mandata al Coordinatore).
+
+  **Come.** Due tabelle nuove, nessuna colonna su `users` né su
+  `live_shares`: `live_map_prefs` (una riga per persona: `audience`
+  `nobody` / `followers` / `everyone`, `adult_confirmed_at`) e
+  `live_map_shares` (la live che sta sulla mappa; FK su `live_shares` con
+  `ON DELETE CASCADE`, così sparisce con la live). La live della mappa è
+  una `live_share` normale, senza link, che l'app apre all'avvio
+  dell'attività (parte D) con `audience_feed = 'followers'`: chi segue
+  apre la schermata dal vivo con la regola di oggi (`MAY_SEE_SQL`) e
+  **`live_shares.py` non si tocca**. Agli sconosciuti risponde solo
+  `GET /live-map`, col centro della cella.
+
+  **Endpoint** (tutti con l'account): `GET` e `PUT /me/live-map` (la
+  preferenza; `everyone` senza conferma è rifiutato), `PUT` e `DELETE
+  /me/live-shares/{id}/map`, `GET /live-map?south=&west=&north=&east=`
+  (tetto di punti, limite di richieste per persona).
 
   ```
-  services/api/shaperoute_api/live_map.py            (nuovo)
+  services/api/shaperoute_api/live_map.py            (nuovo: tabelle, regole, endpoint, install_live_map)
   services/api/migrations/NNNN_live_map.sql          (nuovo; numero dal Coordinatore)
   services/api/tests/test_live_map.py                (nuovo)
-  packages/shared-types/src/liveMap.ts               (nuovo, con test e fixture)
-  services/api/shaperoute_api/live_shares.py         (leggere le live visibili; il meno possibile)
-  services/api/shaperoute_api/app.py                 (a turno, dal Coordinatore)
+  packages/shared-types/src/liveMap.ts               (nuovo)
+  packages/shared-types/test/liveMap.test.ts         (nuovo)
+  packages/shared-types/fixtures/live-map-*.json     (nuovi)
+  packages/shared-types/src/index.ts                 (una riga di export)
+  services/api/shaperoute_api/app.py                 (due righe: import e install_live_map; a turno)
+  services/api/shaperoute_api/data_copy.py           (le due tabelle nel registro della copia dei dati; TASK-574)
+  deploy/backup.sh                                   (--exclude-table-data=live_map_shares; file del Coordinatore)
   docs/API.md, docs/DATABASE.md
   ```
+
+  **Occupati, non toccati da A**: `services/api/shaperoute_api/live_shares.py`
+  e `site/live/**` (TASK-597, il controllo di sicurezza sul link dal
+  vivo). A legge `live_shares` e `live_share_points` solo in SQL e importa
+  `apart_sql` e `follows_sql` (`follows.py`).
+
+  **Conseguenza da mostrare all'utente**: con la preferenza accesa, chi
+  segue vede l'attività anche nella fila «Live» del Feed (stessa regola
+  dei follower).
 
 - **B — Server, il tifo e il «grazie»**. Mandare un tifo a una live,
   limiti, blocchi, push a chi fa l'attività; il «grazie» a fine.
@@ -276,7 +397,7 @@ In inglese nell'app, qui con l'italiano; de/fr/es nelle parti D ed E.
 | Map | Mappa |
 | Who can see me on the Live map | Chi può vedermi sulla mappa Live |
 | Nobody · Followers · Everyone | Nessuno · Chi mi segue · Tutti |
-| Followers see where you are while you are active. | Chi ti segue vede dove sei mentre fai sport. |
+| ~~Followers see where you are while you are active.~~ (sostituita il 2026-12-08, vedi «Testi degli schermi») | ~~Chi ti segue vede dove sei mentre fai sport.~~ |
 | Everyone else sees an approximate dot, never your start or finish. | Gli altri vedono un punto approssimato, mai la partenza né l'arrivo. |
 | I am 18 or older | Ho almeno 18 anni |
 | Nobody is out right now | Nessuno è fuori in questo momento |
@@ -291,6 +412,50 @@ In inglese nell'app, qui con l'italiano; de/fr/es nelle parti D ed E.
 | Notify me when they go live | Avvisami quando parte |
 | {name} started {sport} | {name} ha iniziato: {sport} |
 | Invite | Invita |
+
+### Testi degli schermi — **approvati dall'utente il 2026-12-08** («Sì, approvo»)
+
+Nati con le bozze degli schermi (scelta 13). Riletti sull'app
+(`apps/mobile/src/i18n/it.ts`, main `9c4481ba`): cinque esistono già e si
+riusano così come sono, senza chiedere — «Watch live» / «Guarda dal
+vivo» (al posto di «Follow live» delle bozze), «Message» / «Messaggio»,
+«Profile» / «Profilo», «Distance» / «Distanza», «Time» / «Tempo». La riga
+di «Everyone» resta quella approvata sopra. Nuovi, approvati così come
+sono (la riga di «Followers» qui sotto **sostituisce** quella della
+tabella sopra); de/fr/es nella parte D:
+
+| en | it | Dove |
+|---|---|---|
+| Live map | Mappa Live | titolo dello schermo e dell'impostazione |
+| You are not on the map. | Non sei sulla mappa. | sotto «Nobody» |
+| Followers see where you are while you are active, on the map and in their Feed. | Chi ti segue vede dove sei mentre fai sport, sulla mappa e nel suo Feed. | sotto «Followers»: **cambia** la riga già approvata, aggiunge il Feed |
+| Approximate position | Posizione approssimata | scheda di uno sconosciuto |
+| {count} live now | {count} dal vivo ora | capsula in alto sulla mappa |
+
+**In tedesco, francese e spagnolo, e un testo nuovo — approvati
+dall'utente il 2026-12-10** («Sì, approvo», 05:43:29 UTC), mostrati con
+gli schermi della parte D2:
+
+| en | de | fr | es |
+|---|---|---|---|
+| Live map | Live-Karte | Carte en direct | Mapa en directo |
+| Who can see me on the Live map | Wer mich auf der Live-Karte sehen kann | Qui peut me voir sur la carte en direct | Quién puede verme en el mapa en directo |
+| Nobody | Niemand | Personne | Nadie |
+| Followers | Follower | Abonnés | Seguidores |
+| You are not on the map. | Du bist nicht auf der Karte. | Tu n'es pas sur la carte. | No estás en el mapa. |
+| Followers see where you are while you are active, on the map and in their Feed. | Deine Follower sehen, wo du bist, solange du aktiv bist: auf der Karte und in ihrem Feed. | Tes abonnés voient où tu es pendant ton activité, sur la carte et dans leur fil. | Tus seguidores ven dónde estás mientras haces deporte, en el mapa y en su feed. |
+| Everyone else sees an approximate dot, never your start or finish. | Alle anderen sehen einen ungefähren Punkt, nie deinen Start oder dein Ziel. | Les autres voient un point approximatif, jamais ton départ ni ton arrivée. | Los demás ven un punto aproximado, nunca tu salida ni tu llegada. |
+| I am 18 or older | Ich bin 18 oder älter | J'ai 18 ans ou plus | Tengo 18 años o más |
+| Nobody is out right now | Gerade ist niemand unterwegs | Personne n'est dehors en ce moment | Nadie está fuera ahora mismo |
+| Approximate position | Ungefähre Position | Position approximative | Posición aproximada |
+| {count} live now | {count} jetzt live | {count} en direct maintenant | {count} en directo ahora |
+| {count}+ live now (nuovo; it «{count}+ dal vivo ora») | {count}+ jetzt live | {count}+ en direct maintenant | {count}+ en directo ahora |
+
+«{count}+ live now» è la capsula quando il server ha più persone di
+quante ne manda. Senza rete la capsula riusa «No connection. Try again
+when you are online.», che l'app ha già. «Followers» della mappa ha una
+chiave sua (`Followers@@live map`): in italiano è «Chi mi segue», non
+«Follower».
 
 ### Cosa tocca di condiviso (dal Coordinatore, 2026-12-08)
 
@@ -388,6 +553,41 @@ codice e va al Coordinatore prima del codice.
 - Classifiche, sfide, segmenti.
 - Qualunque codice, migrazione o prova in questa parte.
 
+### Testi delle notifiche del tifo — **approvati dall'utente il 2026-12-08** («Sì, approvo», 18:09:57 UTC)
+
+Parte B (`push.py`, PR #2228). Mostrati in una domanda sola, nelle cinque
+lingue, con la forma per «un solo altro» (nuova: evita «1 others» /
+«altri 1»). Solo push: il tifo e il grazie non entrano nella campanella
+né nelle email.
+
+| Cosa | en | it | de | fr | es |
+|---|---|---|---|---|---|
+| Un tifo (`live_cheer`) | {name} cheers you on: {cheer} | {name} fa il tifo per te: {cheer} | {name} feuert dich an: {cheer} | {name} t'encourage : {cheer} | {name} te anima: {cheer} |
+| Più tifi (`live_cheer_many`) | {name} and {n} others cheer you on | {name} e altri {n} fanno il tifo per te | {name} und {n} weitere feuern dich an | {name} et {n} autres t'encouragent | {name} y {n} más te animan |
+| Un solo altro (`live_cheer_many_one`) | {name} and 1 other cheer you on | {name} e un'altra persona fanno il tifo per te | {name} und 1 weitere Person feuern dich an | {name} et 1 autre personne t'encouragent | {name} y 1 persona más te animan |
+| Il grazie (`live_cheer_thanks`) | {name} says thanks for the cheer | {name} ti ringrazia per il tifo | {name} bedankt sich fürs Anfeuern | {name} te remercie pour tes encouragements | {name} te da las gracias por los ánimos |
+
+Le parole del tifo dentro `{cheer}`: «Bravo!» (es «¡Bravo!», fr
+«Bravo !»); «Go!» / «Forza!» / «Los!» / «Allez !» / «¡Vamos!»; 👏; 🔥.
+
+### Testi della notifica «ha iniziato» — **approvati dall'utente il 2026-12-10** («Sì, approvo», 04:43:20 UTC)
+
+Parte C (`push.py`, PR #2245). Mostrati in una domanda sola. `{sport}` è lo
+sport come lo chiama l'app nelle cinque lingue (`sport_words.py`, copiato
+dalle tabelle dell'app: «Run» / «Corsa» / «Lauf» / «Course» / «Carrera»).
+L'inglese **cambia** rispetto alla tabella dei testi del 2026-12-08: prende
+i due punti come l'italiano, perché i nomi degli sport dell'app sono
+sostantivi («luca started Run» si legge male). La riga di riserva è nuova:
+vale per uno sport di cui il server non ha il nome.
+
+| | Con lo sport (`live_started`) | Senza il nome dello sport (`live_started_plain`) |
+|---|---|---|
+| en | {name} started: {sport} | {name} started an activity |
+| it | {name} ha iniziato: {sport} | {name} ha iniziato un'attività |
+| de | {name} ist gestartet: {sport} | {name} hat eine Aktivität gestartet |
+| fr | {name} a commencé : {sport} | {name} a commencé une activité |
+| es | {name} ha empezado: {sport} | {name} ha empezado una actividad |
+
 ## Avanzamento
 
 - 2026-12-08: numeri dal Coordinatore; scelte 1–4 prese dall'utente;
@@ -398,10 +598,294 @@ codice e va al Coordinatore prima del codice.
   privacy approvati («Sì, approvo»): la parte 0 non ha più domande aperte.
   ADR-0456, voce in `STATUS.md` e riga in `INDEX.md` scritti; branch e
   commit mandati al Coordinatore per il lotto di documenti.
-- **Da dove riparte la parte A**: rileggere sul codice la lista dei file
-  di A (`live_shares.py`: come si leggono le live visibili e dove stanno
-  i punti; `follows.py`, i blocchi), chiedere al Coordinatore il numero
-  della migrazione con la lista, poi il codice. Server prima dell'app.
+- 2026-12-08: orari UTC dei turni dell'utente e lista della parte A
+  riletta sul codice, mandata al Coordinatore (fork 6) con la richiesta
+  del numero di migrazione. Incrocio nuovo: TASK-597 su `live_shares.py`
+  e `site/live/**`.
+- 2026-12-08 (sera): parte A scritta, PR #2211 (migrazione 0113,
+  `live_map.py`, 28 test, tipi condivisi, dietro `LIVE_MAP_ON`); un test
+  dell'app rosso (`fixtureContract.test.ts`: i fixture `live-map` e
+  `live-map-pref` non li legge ancora nessuno) chiuso con due voci in
+  `NOT_READ_BY_THE_APP`, 15° file approvato dal Coordinatore — **escono
+  nella parte D**, quando un test dell'app legge i due fixture. Bozze
+  degli schermi mostrate all'utente e approvate (scelta 13).
+- 2026-12-08: parte A in main (#2211, merge `2949b395`, 15:57 UTC).
+- 2026-12-08: parte B scritta, PR #2228 (`f9c4b6b1`, 19 file della lista
+  approvata dal Coordinatore): migrazione `0117_live_cheers.sql`,
+  `live_cheers.py`, 21 test, tipi condivisi `liveCheer.ts`, tre tipi di
+  push. Il tifo va a una **persona** (`POST /users/{public_id}/live-cheers`),
+  non a una live: uno sconosciuto non riceve mai l'id della live. Scelte
+  tecniche dell'agente, dette all'utente: «Mute cheers» = niente push e
+  niente righe, ma il tifo si conta lo stesso; tifo e grazie solo push (la
+  campanella tiene 90 giorni, il tifo 7); pulizia dei 7 giorni fatta dalle
+  richieste al modulo, al più ogni 10 minuti, senza thread; avvisi al
+  telefono al più uno ogni 30 secondi per attività, tenuti in memoria. In
+  `fixtureContract.test.ts` tre voci `live-cheer*` in `NOT_READ_BY_THE_APP`:
+  **escono nella parte E**. Testi delle push approvati dall'utente (tabella
+  sopra); CI verde; «#2228 pronta» mandato al Coordinatore, che unisce.
+- 2026-12-08: parte B in main (#2228, merge `285b4cee`, 19:00 UTC).
+- 2026-12-08 / 12-10: parte C scritta, PR #2245 (15 file della lista
+  approvata dal Coordinatore): migrazione `0118_live_bells.sql`,
+  `live_bells.py`, `sport_words.py`, 18 test, tipi condivisi `liveBell.ts`,
+  push `live_started`. `GET` / `PUT` / `DELETE /users/{public_id}/live-bell`,
+  solo su chi si segue. Scelte tecniche dell'agente, dette all'utente:
+  l'avviso parte da **un giro ogni 30 secondi** che legge le live cominciate
+  negli ultimi 10 minuti, così `live_shares.py` (TASK-597) non si tocca;
+  chi può essere avvisato si richiede all'invio (follow accettato, nessun
+  blocco); «una al giorno» con una riga presa in una sola istruzione, mai
+  due volte con due processi; solo push, fuori dalla campanella dell'app e
+  dall'email; chi ha chiesto «Remind me» di una live programmata non è
+  avvisato due volte; la campanella rimasta dopo la fine del follow si
+  cancella. In `fixtureContract.test.ts` la voce `live-bell` in
+  `NOT_READ_BY_THE_APP`: **esce nella parte E**. Testi approvati
+  dall'utente (tabella sopra); «#2245 pronta» mandato al Coordinatore, che
+  unisce.
+- **Passi sul server** (del Coordinatore, col sì dell'utente): 0113 fatta
+  col passo 49 (2026-12-08); 0117 fatta col passo 50 (2026-12-10 05:07
+  UTC, server a `b0ecb2c8`, tabelle del tifo vuote); 0118 col passo 51,
+  dopo la #2245. Tutto dietro `LIVE_MAP_ON` spento.
+- 2026-12-10: **parte D in due PR** (via del Coordinatore, fork 6).
+  **D1 = PR #2257, bozza** (`feat/TASK-592-d1-live-map-client`): solo file
+  nuovi in `apps/mobile/src/liveMap/` — `liveMapOn.ts` (`LIVE_MAP_ON =
+  false`), `liveMapApi.ts`, `useLiveMap.ts`, `liveMapPage.ts`,
+  `sportColour.ts`, `useLiveMapAtStart.ts`, con le prove — più
+  `api/fixtureContract.test.ts` (escono `live-map` e `live-map-pref`).
+  Nessun file dell'app li importa, nessun testo. Scelte tecniche
+  dell'agente:
+  - da spento non si chiede nulla al server e niente parte da solo;
+  - **la partenza automatica**: a fine conto alla rovescia l'app legge la
+    scelta dal server (mai tenuta sul telefono); non letta, «Nobody» o
+    «Everyone» senza i 18 anni → non apre nulla; altrimenti apre una live
+    senza link per i follower e la mette sulla mappa; se la mappa non la
+    prende (rete dopo due tentativi, o il server dice no) **la live viene
+    fermata subito**; una live già accesa resta com'è (anche quella di
+    «Share live at start» di un volo, che così non va sulla mappa: da
+    rivedere in D2/E);
+  - il giro della mappa usa `LIVE_MAP_VIEW_EVERY_S` (30 s) del contratto;
+    una mappa che si muove chiede al più ogni 2,5 s; dopo due richieste
+    fallite di fila i punti spariscono; niente su disco, niente nei log;
+  - **la zona di chi non si segue** è disegnata fino all'angolo della
+    cella di 500 m (raggio ≈ 354 m): così la persona è sempre dentro la
+    zona; il centro è quello mandato dal server, senza ritocchi. Sta
+    dentro quello che l'utente ha approvato (privacy: «entro circa
+    500 m»). **Nessun numero sullo schermo**: il testo approvato è solo
+    «Approximate position»; se in D2 comparisse un numero in un testo, è
+    una domanda all'utente;
+  - i colori: un colore per «tipo di sport» (le famiglie del menu degli
+    sport, con l'aria a parte); la pagina li riceve da chi la disegna, i
+    ruoli in `tokens.ts` arrivano con D2.
+  Prove in locale non lanciate (Mac sovraccarico): fatte dalla CI, tutte
+  verdi su `e6fb1aa6`; «#2257 pronta» al Coordinatore il 2026-12-10.
+- 2026-12-10: **#2245 letta da un revisore indipendente** (rapporto del
+  Coordinatore, `out/coordinatore/review-2245.md`): «non blocca». Dentro
+  la PR, un commit di sole prove (`9c48a2b1`): l'account nascosto
+  (`users.hidden_at`) non fa suonare la campanella e per chi lo seguiva
+  `GET`/`PUT`/`DELETE` rispondono `404` (era l'unico caso coperto solo da
+  `apart_sql`, mai provato); una live finita nei primi minuti; una live
+  «everyone»; le push spente; la campanella «spenta» subito dopo la fine
+  del follow, prima del giro. 23 prove, verdi in locale col database.
+- **Condizioni per accendere `LIVE_MAP_ON`** (dal revisore, da fare prima
+  dell'accensione; nessuna blocca la #2245):
+  - **S2** — fino a 500 push per giro passano dall'unico thread delle push
+    di tutta l'API (messaggi, tifo e follow aspettano dietro): mandare a
+    Expo a lotti di 100, oppure un mittente proprio del giro, oppure un
+    `MAX_TOLD` più basso;
+  - **N1** — il lato server è **vivo appena è sul server** (il giro ogni
+    30 s, i tre endpoint raggiungibili con account e chiave anche senza
+    lo schermo nell'app): va scritto nella nota del passo sul server
+    della 0118;
+  - **N2** — correggere il commento di `live_bells.py` (righe 65-67):
+    `told_at` si spende prima della push, quindi «al più una volta» può
+    voler dire «mai» per 24 ore (riavvio, Expo che non risponde);
+  - **N4** — chi ha chiesto «Remind me» di una live programmata non
+    spende il giorno della campanella: lo stesso giorno può avere due «è
+    partito» della stessa persona. Per restare alla scelta 9 («al più una
+    al giorno») basta segnare `told_at` anche alle campanelle saltate per
+    il promemoria: una riga e una prova, da fare insieme a S2;
+  - **N7** — una riga di log quando un giro arriva a `MAX_TOLD`.
+- 2026-12-10: **condizioni prima di accendere `LIVE_MAP_ON`, dalla
+  scansione del codice del 12-10 (gruppo G1, smistato dal Coordinatore)**.
+  Note intere: `out/scan-2026-12-10/lettura/597-592-live.md` (worktree
+  `distracted-curie-55d5a0`; copia nelle note di Pompo). Non ripetono
+  `review-2245.md`. Prima del codice la lista dei file va al Coordinatore.
+  «Riletto» = l'ho controllato io sul codice di main; gli altri punti sono
+  come li riporta la scansione.
+  - **G1-1 (alta) — l'arrivo per gli sconosciuti.** Riletto:
+    `live_map.py`, `_dot` nasconde chi non è `near` solo finché la
+    posizione di un minuto fa (`slow`) è entro `HIDDEN_START_M` dalla
+    prima; poi la cella di 500 m lo segue fino alla fine, quindi su un
+    giro di sola andata fino alla cella di casa. Il testo approvato dice
+    «never your start or finish». Rimedio = scelta 15: per gli
+    sconosciuti la posizione di 5 minuti fa (la logica di `slow` con
+    un'altra soglia), e una prova che l'ultimo tratto non compaia mai.
+    Tocca `live_map.py` e le sue prove; `docs/API.md` e il paragrafo della
+    privacy se nominano il minuto.
+  - **G1-2 (bassa, da valutare) — la partenza su più attività.** Le celle
+    dove uno compare la prima volta, su tante attività, disegnano l'anello
+    dei 500 m attorno a casa; i 5 minuti non lo risolvono. Se serve una
+    regola nuova (un raggio più largo, una zona nascosta scelta
+    dall'utente) è una scelta di prodotto: una domanda all'utente, non una
+    decisione mia.
+  - **G1-3 (media) — uno sport che la build non conosce.** Riletto:
+    `liveMapApi.ts`, `isLiveMapView` usa `isArrayOf(isLiveMapDot)` e
+    `isLiveMapDot` chiede uno sport di `RUN_ACTIVITIES`: un punto con uno
+    sport nuovo fa cadere tutta la risposta, e le app vecchie vedono la
+    mappa vuota. Rimedio: scartare il singolo punto. Tocca
+    `liveMapApi.ts` e la sua prova.
+  - **G1-4 (bassa) — il costo di una lettura.** `live_map.py:181-218`:
+    ogni lettura legge tutte le condivisioni sulla mappa con tre `LATERAL`
+    prima del filtro per riquadro; le righe di `live_map_shares` restano
+    fino a un giorno. Da misurare prima dell'accensione.
+  - **G1-5 (bassa) — la copia dei dati.** `data_copy.py:136-137`: la copia
+    di chi ha fatto il tifo contiene `share_id` (che il modulo promette di
+    non far sapere) e `alerted_at` (dice se il proprietario ha
+    silenziato). File di TASK-574: prima chiedere al Coordinatore.
+  - **G1-6 (bassa) — i timer del tifo.** `live_cheers.py:141-175`: un
+    `threading.Timer` per ogni condivisione in attesa; `:308-312` contro
+    `:357-373`: un tifo che arriva mentre parte il riassunto può dare una
+    seconda push. Da fare insieme a S2.
+  - **G1-7 — sulla parte D2 (non entra in #2264, che è armata):**
+    (a) riletto: `useLiveMap.ts` non legge `Retry-After` sul 429 (oggi sta
+    sotto il limite da solo: una richiesta ogni 2,5 s al più; va onorato
+    lo stesso); (b) i punti di MapLibre non si raggiungono con VoiceOver e
+    TalkBack: serve un'alternativa a lista di chi è sulla mappa — è una
+    cosa che l'utente vede, quindi bozza e sì dell'utente prima; (c) la
+    pagina del sito per i link `#c.<token>` è una condizione d'accensione
+    (parte G).
+  - **G1-8 — prove che mancano:** l'account nascosto (`hidden_at`) nel
+    tifo, l'arrivo per gli sconosciuti (con G1-1), il grazie a chi è
+    stato bloccato dopo il tifo.
+- 2026-12-10: **G1 (a) = PR #2272** (`fix/TASK-592-g1-stranger-delay`),
+  in bozza. `live_map.py`: `STRANGER_DELAY` di 5 minuti (scelta 15) — chi
+  non segue ha la cella di dove la persona era 5 minuti prima dell'inizio
+  del minuto; gli ultimi 5 minuti e l'arrivo non si mostrano mai, nemmeno
+  dopo; un'attività più corta non compare; alla fine il punto sparisce
+  subito. **Trovato scrivendo**: il riquadro di `GET /live-map` si
+  confrontava con l'ultimo punto anche per gli sconosciuti, quindi
+  spostando il riquadro si capiva dov'è la persona adesso; ora si
+  confronta col posto che chi guarda riceve. G1-5 era una riga
+  (`SECRET_COLUMNS`: `share_id` e `alerted_at` di un tifo fuori dalla
+  copia dei dati). Manca l'ok del Coordinatore su
+  `tests/test_live_cheers.py` (gli orari di una prova). Alla «pronta» va
+  al revisore indipendente. Va sul server col passo 52.
+  **Aggiornamento, stesso giorno: «#2272 pronta 3117782c»** mandata al
+  Coordinatore (ok suo a `tests/test_live_cheers.py`, solo gli orari di
+  una prova). Dentro anche l'orologio: i 5 minuti contano sull'ora del
+  server, senza migrazione — di quanto l'ultimo punto era indietro quando
+  è arrivato il suo aggiornamento (`last.at - s.updated_at`), di tanto lo
+  sconosciuto vede più indietro (orologio del telefono indietro, punti in
+  coda senza rete, pausa senza punti).
+  Restano aperti, per il revisore e per l'accensione:
+  - `distance_m`, `duration_s` e `state` di uno sconosciuto sono quelli di
+    adesso;
+  - **domanda di prodotto all'utente (fatta il 2026-12-10)**: chi arriva e
+    lascia la live aperta più di 5 minuti mostra la cella dell'arrivo.
+    Proposta: per gli sconosciuti il punto sparisce quando la persona è
+    ferma da 5 minuti (meno di 150 m fra dove era 5 minuti fa e dove è
+    adesso). Si decide dopo la sua risposta; vale anche per G1-2.
+    **Condizione di `LIVE_MAP_ON` finché non risponde.** In pausa (niente
+    punti) il caso è già coperto dalla regola dell'orologio; resta chi è
+    fermo con la registrazione che va.
+- 2026-12-10: **revisore indipendente su #2272** (rapporto in
+  `out/coordinatore/review-2245.md`, «PR #2272 … at 3117782c»): bloccava
+  su **B1** — una live che ammutolisce senza «finito» (batteria, niente
+  rete, app chiusa) mostrava agli sconosciuti i suoi ultimi 5 minuti e poi
+  la cella dell'arrivo. Corretto in **a520b02d** («#2272 pronta a520b02d»
+  al Coordinatore, secondo giro del revisore): lo sconosciuto non vede mai
+  più tardi di 5 minuti prima dell'ultima volta che il server ha sentito
+  il telefono. Aggiunta la prova del telefono che salta avanti (N2);
+  `API.md` non promette più che l'arrivo non si vede mai.
+  **Condizioni di `LIVE_MAP_ON` nate dalla revisione — scelte
+  dell'utente, una per volta (S3 per prima):**
+  - **S3 — chi segue al volo vede il punto esatto** (in main dalla parte
+    A). Uno sconosciuto vede la cella, tocca «Follow»; con «Approve
+    followers» spento (è il default) il follow vale subito e al giro dopo
+    ha il punto esatto, e dalla riga «Live» del Feed anche il percorso
+    (`GET /live-shares/{id}`, la live della mappa è per chi segue).
+    Proposta: posizione esatta e live solo a chi seguiva **prima**
+    dell'inizio dell'attività; chi comincia a seguire durante resta uno
+    sconosciuto fino alla prossima. Tocca `live_map.py` e chi apre la
+    live (`live_shares.py`/follows, 597): lista al Coordinatore prima del
+    codice. **Risposta dell'utente, 2026-12-10T21:18:15Z: «Sì, dalla
+    prossima» = scelta 16.** Disegno (senza migrazione: `follows` ha già
+    `accepted_at`): «segue» per una live vuol dire follow accettato **entro
+    l'inizio della live** (`accepted_at <= s.created_at`). Vale in
+    `live_map.py` (punto esatto; con «Followers» chi segue dopo non vede
+    nulla, con «Everyone» vede la cella come uno sconosciuto), in
+    `live_shares.MAY_SEE_SQL` (chi apre la live per chi segue; di riflesso
+    il tifo e la live in chat) e nella riga «Live» del Feed per le live in
+    corso (`planned_lives.py`). Non cambia: una live mandata a una persona
+    (`live_share_recipients`), una live del Feed per «everyone», i contatti
+    del check-in. Conseguenza detta all'utente: chi comincia a seguire
+    durante una gara la vede dalla prossima, a meno che gli si mandi la
+    live. Lista al Coordinatore il 2026-12-12.
+  - **S1 — l'arrivo per chi è lento o resta fermo.** I 5 minuti
+    nascondono l'arrivo solo a chi va veloce e chiude subito: a 5 km/h in
+    5 minuti si fanno 400 m, meno di una cella; e chi resta all'arrivo con
+    la registrazione accesa (non in pausa) dopo 5 minuti mostra quella
+    cella. Regola minima del revisore: per uno sconosciuto nessun punto
+    finché il posto mostrato è entro 500 m dall'ultimo posto (una riga in
+    `_dot`); prezzo: chi cammina, arrampica, nuota, fa yoga o palestra è
+    quasi sempre invisibile agli sconosciuti. Sostituisce la domanda
+    «fermo da 5 minuti» fatta prima (senza risposta). **Risposta
+    dell'utente, 2026-12-12T02:47:02Z: «Sì, va bene» = scelta 17**, con la
+    regola minima del revisore. Codice: una riga in `live_map._dot` +
+    prove (fermo coi punti che arrivano; arrivo a 5 km/h) + `API.md`;
+    lista al Coordinatore il 2026-12-12.
+  - **S2 — distanza, tempo e stato sono di adesso** accanto a un posto di
+    5 minuti fa: chi guarda ogni 30 s ricava quanta strada c'è fra la
+    cella e la persona, e alla fine quanta fra l'ultima cella e l'arrivo.
+    Proposta: per gli sconosciuti distanza arrotondata al km, tempo a 5
+    minuti, stato sempre «live» (la scheda approvata resta); oppure
+    toglierli. Da chiedere dopo S1.
+  - **N1** (nota, non scelta): un orologio del telefono indietro e poi
+    corretto a metà attività mostra per 5 minuti un posto di pochi secondi
+    prima. Si chiude con un'ora di arrivo del server sui punti
+    (`received_at` su `live_share_points`, una migrazione): PR a parte,
+    migrazione **0121** (data dal Coordinatore il 2026-12-10), lista a lui
+    prima.
+  Secondo giro del revisore su a520b02d: «non blocca» (B1 chiuso nelle
+  due query, N2 fissato); **#2272 in main** (merge 2026-12-10 21:16 UTC)
+  e **#2274 in main** (06:29 UTC); sul server col passo 52. Da fare alla prossima PR che tocca
+  `tests/test_live_map.py`: nella prova del silenzio guardare anche alle
+  07:20:00 esatte (oggi 07:19:30 e 07:20:30).
+- 2026-12-10: **G1 (b) = PR #2274**, «pronta 02feabc7» (app, da main
+  dopo #2264; quattro file, la lista approvata): `liveMapApi.ts` lascia
+  fuori il solo punto con uno sport sconosciuto (un punto sbagliato in
+  altro modo resta risposta non valida); `useLiveMap.ts` su `429` con
+  `Retry-After` non chiede più nulla fino alla fine dell'attesa (tagliata
+  a 5 minuti; più lunga di un giro, i punti spariscono subito).
+- 2026-12-10: D1 in main (#2257, merge `00c4ca09`, 05:16 UTC). La
+  domanda sul volo è fatta: scelta 14, «Sì, anche sulla mappa» → in D2
+  `useLiveMapAtStart` mette sulla mappa anche la live col link che il volo
+  ha già aperto, senza fermarla se la mappa non la prende (è dell'utente).
+- 2026-12-10: **D2 = PR #2264** (`feat/TASK-592-d2-live-map-screens`),
+  pronta. Dentro: `LiveMapScreen` (la mappa sopra l'app, la capsula, il
+  pannello della scelta), `LiveMapCard`, `LiveMapButton`,
+  `settings/LiveMapSetting`, le due entrate (`LivesRow.tsx`,
+  `SettingsPage.tsx`), la riga di `useLiveMapAtStart()` in `MuW()` di
+  `App.tsx` (turno dato dal Coordinatore), i ruoli `liveMap.*` in coda a
+  `tokens.ts` con `liveMapContrast.test.ts`, i18n ×4, `docs/UI.md`. Tre
+  file di D1 ritoccati, detti al Coordinatore: `liveMapPage.ts` (l'anello
+  che pulsa attorno a chi è scelto, fermo con «Riduci movimento»),
+  `useLiveMap.ts` (`answered`: «Nobody is out right now» solo dopo una
+  risposta), `useLiveMapAtStart.ts` (scelta 14: una live già aperta va
+  sulla mappa così com'è; l'unica richiesta è `PUT …/map`, link e
+  pubblico del Feed non cambiano, e se la mappa rifiuta resta aperta).
+  Scelte tecniche: «Profile» e «Message» chiudono la mappa prima di
+  aprirsi (stanno sopra l'app, sotto il `Modal`); la mappa parte
+  dall'ultimo posto noto senza chiedere il permesso (`knownPoint`); la
+  scheda di chi non si segue non ha «Watch live» né «Message». Non
+  toccati `liveShareApi.ts`, `liveSharer.ts`, `liveShareStore.ts`.
+  Non provato su un telefono: tutto è spento, la prova vera è
+  all'accensione.
+- **Da dove riparte**: **E** (il tifo e la campanella nell'app; «Invite»;
+  togliere `live-cheer*` e `live-bell` da `NOT_READ_BY_THE_APP`): lista
+  dei file al Coordinatore prima del codice. Poi F (Watch, al taglio
+  nativo), G (pagine della privacy, etichette dello store). Prima
+  dell'accensione le condizioni S2, N1, N2, N4, N7 qui sopra; l'accensione
+  di `LIVE_MAP_ON` = PR di una riga dopo G e i passi sul server (0118 col
+  passo 51), col sì dell'utente al Coordinatore.
 
 ## Esito
 

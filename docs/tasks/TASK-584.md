@@ -1,6 +1,6 @@
 # TASK-584 — Yoga v2: 52 esercizi nuovi e 8 corsi nuovi
 
-**Stato**: In corso · parte 0 (solo documenti) dal 2026-12-07
+**Stato**: Done · 2026-12-08 (A1 #2187, A2 #2205, A3 #2215, B #2224)
 **Fase**: 5 · **Filone**: Allenamento
 **Branch**: parte 0 `docs/TASK-584-part-0` (senza PR, nel lotto dei
 documenti del Coordinatore); poi una PR per parte
@@ -214,6 +214,83 @@ confermare dall'utente**: un «sì» alle figure così come sono. Da guardare:
   poco: se l'utente vuole, si alza il busto del Baby cobra;
 - Wild thing visto di fronte è la figura più strana del gruppo.
 
+## Parte A2 — Baby cobra e merge (2026-12-08)
+
+L'utente ha visto le foto della A2 e ha chiesto di alzare il busto del
+Baby cobra («Sì, alzalo»): il torso passa da 112° a 124°, sempre sotto i
+136° del Cobra intero. Foto: `out/yoga-corsi/v2/shots/a2-it-2b-babycobra.png`.
+PR #2205 unita in main e5dda647. I nomi e i testi delle altre 12 pose
+restano una previsione da confermare.
+
+## Parte A3 — testi e una scelta (2026-12-08)
+
+I testi sono in `out/yoga-corsi/v2/TESTI-A3.md` nel checkout principale e
+sono stati mandati all'utente.
+
+**Scelta dell'utente («Sì, toglilo»):** «Sage twist» è la stessa posa di
+«Seated twist» dello stretching (`seatedTwist`), quindi si toglie.
+`seatedTwist` ha già il suo nome sanscrito («Ardha Matsyendrasana»,
+TASK-531) e lo tiene: la proposta di dargli «Marichyasana III» partiva da
+un errore dell'agente, corretto e detto all'utente. Restano 19 esercizi
+nuovi, 49 in tutto. La pagina «Posizioni» passa da 86 a 104: 18 nuove col
+nome, perché «Seated cat-cow» non ce l'ha.
+
+Le figure, decise dall'agente su delega dell'utente:
+
+- 9 viste di lato;
+- i 5 respiri usano la figura di «Easy seat» con un respiro più ampio;
+- 2 viste di fronte (Seated side bend, Revolved head to knee);
+- 3 viste dall'alto con `above` (Seated wide-angle fold, Reclined eagle
+  twist, Body scan). Body scan, visto dall'alto, così non si confonde con
+  «Resting breath», che è visto di lato.
+
+## Parte A3 — codice, foto e sì dell'utente (2026-12-08)
+
+PR #2215, ramo `feat/TASK-584-a3-poses` da main e5dda647, con la stessa
+lista file. Sono 19 esercizi: 9 visti di lato, 5 respiri sulla figura di
+«Easy seat», 2 di fronte e 3 dall'alto. La pagina «Posizioni» passa da 86
+a 104.
+
+Scelte dell'agente: le chiavi A3 stanno solo nelle pratiche per obiettivo
+e per livello, non in mattina, mezzogiorno e sera, così «Oggi» resta
+uguale. Candela e Aratro sono anche in Forza e Flessibilità, perché ogni
+esercizio vuole un obiettivo (`goodFor`); l'avviso resta nel loro testo.
+
+Le foto sono in `out/yoga-corsi/v2/shots/a3-it-*.png` e sono state mostrate
+all'utente, insieme ai punti deboli: Body scan visto dall'alto sembra in
+piedi, il Wide-angle fold visto dall'alto, i 5 respiri con la stessa figura.
+
+**L'utente approva figure, nomi e testi della A3 così come sono («Sì,
+approvo», 2026-12-08).** Non è una previsione.
+
+## Parte B — testi e tappe approvati (2026-12-08)
+
+Gli 8 corsi, con nomi, descrizioni, titoli delle tappe nelle cinque lingue
+e le posizioni di ogni tappa, sono in `out/yoga-corsi/v2/TESTI-B.md` nel
+checkout principale. **L'utente li approva così come sono («Sì, approvo»,
+2026-12-08).**
+
+«Balance» c'è già nell'app come «Bilancio», quindi il corso si chiama
+«Better balance». Le chiavi sono `course_core`, `course_balance`,
+`course_heart`, `course_breathe`, `course_twists`, `course_upside`,
+`course_cyclists` e `course_journey`. Nessuno di questi corsi compare in
+Stretching.
+
+File (lista mandata al Coordinatore): `yoga/courses.ts`,
+`yoga/courseText.ts`, i18n ×4, `yoga/courses.test.ts`,
+`yoga/courseText.test.ts`, `yoga/CoursesPage.test.tsx`; più
+`yoga/YogaPractice.test.tsx` (solo il conteggio dei corsi, 9 → 17), tutti
+e 10 approvati dal Coordinatore.
+
+## Parte B — codice e foto (2026-12-08)
+
+PR #2224 da main 9f29c88b (dopo la A3): 8 corsi, 22 tappe, 110 giorni;
+i testi nel codice sono parola per parola quelli approvati. Test toccati
+in locale verdi (yoga, i18n, stretch: 94 suite, 755 test). Foto dal
+simulatore in `out/yoga-corsi/v2/shots/b-it-*.png` (pagina dei corsi con
+17, gli 8 nuovi, «Percorso di 30 giorni», «Braccia e capovolte»), mandate
+all'utente. Va nell'OTA 41 insieme alla A3.
+
 ## File toccati
 
 Parte 0: `docs/tasks/TASK-584.md`, `docs/STATUS.md`, `docs/DECISIONS.md`
@@ -234,7 +311,8 @@ Lista delle parti, **da approvare dal Coordinatore** prima del codice:
   conteggio che lascia fuori anche `YOGA_MORE_EXERCISES` (aggiunto il
   2026-12-08).
 - **B**: `apps/mobile/src/yoga/courses.ts`, `courses.test.ts`,
-  `courseText.ts`, `courseText.test.ts`; i18n.
+  `courseText.ts`, `courseText.test.ts`, `CoursesPage.test.tsx`,
+  `YogaPractice.test.tsx` (conteggio); i18n.
 
 ## Fuori scope
 
@@ -244,4 +322,19 @@ Lista delle parti, **da approvare dal Coordinatore** prima del codice:
 
 ## Esito
 
-—
+Fatto il 2026-12-08. **50 posizioni nuove** (A1 #2187, A2 #2205, A3 #2215;
+raisedArms, standingFigureFour e Sage twist tolti come doppioni), quasi
+tutte col nome in sanscrito: la pagina «Posizioni» passa a 104. **8 corsi
+nuovi** (B #2224, main 1d2653d9): 17 corsi in tutto, 22 tappe nuove, 110
+giorni, testi in 5 lingue approvati dall'utente.
+
+Resta, fuori da questo task:
+
+- **OTA**: A1 e A2 sono nell'OTA 40; A3 e B vanno nell'OTA 41, che il
+  Coordinatore chiede all'utente.
+- ~~Conferme dell'utente su nomi e figure di A1/A2~~: **l'utente conferma
+  i nomi di A1 e A2** («confermo i nomi di A1 e A2», 2026-12-08), e dà il
+  sì all'OTA 41 («sì, pubblica l'OTA 41»), girato al Coordinatore.
+- Figure deboli già mostrate e accettate: la scansione del corpo e la
+  piegatura a gambe larghe viste dall'alto, i 5 respiri sulla stessa
+  figura seduta.

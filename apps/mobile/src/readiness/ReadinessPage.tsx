@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { t } from "../i18n";
@@ -6,6 +7,7 @@ import { color, font, fontSize, fontWeight, radius, space } from "../theme/token
 import { BackButton } from "../ui/BackButton";
 import { IconSquare } from "../ui/IconSquare";
 import { FeelingFaces } from "./FeelingFaces";
+import { ReadyReminderSetting } from "./ReadyReminderSetting";
 import {
   cardVeilOf,
   inkOf,
@@ -34,6 +36,8 @@ type Props = {
   feeling: Feeling | null;
   onFeeling: (feeling: Feeling | null) => void;
   onBack: () => void;
+  /** The morning notification's setting; the tests put their own. */
+  reminder?: ReactNode;
 };
 
 /** The most each signal can take, for the length of its bar. */
@@ -62,10 +66,16 @@ const RING_LINE = 18;
  * colori stile Apple», 2026-12-10): the score in a large ring of the word's
  * colour, the word; every signal that took points in a row with its
  * coloured square, its bar and how many; «How do you feel?» and the fixed
- * sentence. The session of the day comes with part C, the morning
- * notification's setting with part B3.
+ * sentence, and the morning notification's setting (part B3). The
+ * session of the day comes with part C.
  */
-export function ReadinessPage({ readiness, feeling, onFeeling, onBack }: Props) {
+export function ReadinessPage({
+  readiness,
+  feeling,
+  onFeeling,
+  onBack,
+  reminder,
+}: Props) {
   const hue = wordColour(readiness.word);
   return (
     <ScrollView
@@ -138,6 +148,7 @@ export function ReadinessPage({ readiness, feeling, onFeeling, onBack }: Props) 
       <View style={styles.group}>
         <FeelingFaces feeling={feeling} onFeeling={onFeeling} />
       </View>
+      {reminder ?? <ReadyReminderSetting />}
       <Text style={styles.fixed}>{fixedSentence()}</Text>
     </ScrollView>
   );

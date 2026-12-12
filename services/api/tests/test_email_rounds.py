@@ -51,6 +51,8 @@ def test_the_three_variables_of_resend_alone_name_no_round() -> None:
         ("away,notices", {"away", "notices"}),
         (" Notices , AWAY ", {"away", "notices"}),
         ("away,away,", {"away"}),
+        ("safety", {"safety"}),
+        ("away,notices,safety", {"away", "notices", "safety"}),
     ],
 )
 def test_rounds_named(text: str, expected: set[str]) -> None:
@@ -129,3 +131,15 @@ def test_the_api_starts_with_the_rounds_named(
     monkeypatch.setenv(VARIABLE, "away, notices")
     entry.main([])
     assert served == {"host": "127.0.0.1", "port": 8000}
+
+
+def test_the_safety_emails_are_a_round_of_their_own() -> None:
+    # The safety check-in's emails to contacts without MuW (TASK-597 A2):
+    # off unless named, even with the away email on.
+    away_setup = AwaySetup.from_env(EMAILS_ON)
+    assert "safety" in ROUNDS
+    only_away = rounds_from_env({VARIABLE: "away"})
+    assert only_named("safety", only_away, away_setup) is None
+    with_safety = rounds_from_env({VARIABLE: "safety"})
+    assert only_named("safety", with_safety, away_setup) is away_setup
+    assert only_named("away", with_safety, away_setup) is None

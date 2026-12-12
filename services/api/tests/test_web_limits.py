@@ -1730,15 +1730,22 @@ def test_the_size_to_read_is_what_is_declared_and_no_more_than_the_path() -> Non
     assert most_bytes("/image-outlines", 20_000) == 20_000
     assert most_bytes("/stroke-matches", 20_000) == 20_000
     assert most_bytes("/stroke-matches", 0) == 0
-    # Saying nothing (sent in chunks), no more than a small body.
-    assert most_bytes("/image-outlines", None) == LARGE_BODY_BYTES
-    assert most_bytes("/route-directions", None) == LARGE_BODY_BYTES
+    # Saying nothing (sent in chunks), what its path may carry (H1).
+    assert most_bytes("/image-outlines", None) == MAX_BODY_BYTES
+    assert most_bytes("/route-directions", None) == 4_000_000
     assert most_bytes("/stroke-matches", None) == 100_000
     # The room: by what is declared, whatever the path (G1).
-    assert is_large(LARGE_BODY_BYTES + 1) and is_large(MAX_BODY_BYTES)
-    assert not is_large(LARGE_BODY_BYTES)
-    assert not is_large(0)
-    assert not is_large(None)
+    for path in BODY_BYTES:
+        assert is_large(path, LARGE_BODY_BYTES + 1), path
+        assert is_large(path, MAX_BODY_BYTES), path
+        assert not is_large(path, LARGE_BODY_BYTES), path
+        assert not is_large(path, 0), path
+    # Saying nothing: by what the path may carry (H1). Only the two that
+    # may be large are read there; a stroke in chunks stays a small body.
+    assert {path for path in BODY_BYTES if is_large(path, None)} == {
+        "/image-outlines",
+        "/route-directions",
+    }
 
 
 def test_the_wait_grows_with_the_bytes_that_arrived_not_with_what_is_declared() -> None:
@@ -1901,18 +1908,55 @@ def test_a_body_said_to_be_too_large_is_refused_unread() -> None:
     asyncio.run(scene())
 
 
-def test_a_body_that_says_nothing_of_its_size_is_read_as_a_small_one() -> None:
-    # A page always declares its body; one sent in chunks is no photo.
+def test_a_photo_that_says_nothing_of_its_size_is_read_all_the_same() -> None:
+    # H1: a page declares its body, but should a browser or a proxy send a
+    # photo in chunks (no Content-Length) it is not refused for that: read
+    # in the room of the large ones, up to what the path may carry.
     async def scene() -> None:
-        limits = WebLimits(Clock(), large_bodies=0, large_bodies_a_client=0)
+        limits = WebLimits(Clock(), work=50, bodies=0, bodies_a_client=0)
         app, behind = web_app(limits)
         chunk = b"x" * 400_000
-        sent = await post(app, "/image-outlines", pieces(chunk, chunk, chunk))
+        photo = pieces(chunk, chunk, chunk, chunk)
+        sent = await post(app, "/image-outlines", photo)
+        assert sent.status == 202
+        assert behind.bodies == [chunk * 4]
+        assert (len(limits.reading), len(limits.reading_large)) == (0, 0)
+        # In the large room, so one at a time for a client, as a declared
+        # photo; and the room of the small bodies (none, here) is not asked.
+        release = asyncio.Event()
+
+        async def slow() -> dict[str, Any]:
+            await release.wait()
+            return {"type": "http.request", "body": b"{}", "more_body": False}
+
+        first = asyncio.create_task(post(app, "/image-outlines", slow))
+        await asyncio.sleep(0)
+        assert (len(limits.reading), len(limits.reading_large)) == (0, 1)
+        assert (await post(app, "/image-outlines", never)).status == 429
+        release.set()
+        assert (await first).status == 202
+
+    asyncio.run(scene())
+
+
+def test_an_undeclared_body_is_still_no_larger_than_its_path_carries(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setitem(BODY_BYTES, "/image-outlines", 1_500_000)
+
+    async def scene() -> None:
+        limits = WebLimits(Clock(), work=50)
+        app, behind = web_app(limits)
+        chunk = b"x" * 400_000
+        sent = await post(app, "/image-outlines", pieces(chunk, chunk, chunk, chunk))
         assert sent.status == 413
-        assert str(LARGE_BODY_BYTES) in bytes(sent.messages[1]["body"]).decode()
-        # Within a small body's size it is read, in the room of the small.
-        assert (await post(app, "/image-outlines", pieces(chunk, chunk))).status == 202
-        assert behind.bodies == [chunk + chunk]
+        assert "1500000" in bytes(sent.messages[1]["body"]).decode()
+        assert behind.bodies == []
+        assert (len(limits.reading), len(limits.reading_large)) == (0, 0)
+        # A stroke in chunks: a small body, in the room of the small ones.
+        stroke_ = await post(app, "/stroke-matches", pieces(b"x" * 200_000))
+        assert stroke_.status == 413
+        assert (await post(app, "/stroke-matches", pieces(b"{}"))).status == 202
 
     asyncio.run(scene())
 
@@ -2222,7 +2266,9 @@ def test_a_large_body_declared_and_never_sent_is_cut_as_any_silence() -> None:
         mute = await post(app, "/image-outlines", never, headers=photo)
         assert mute.status == 408
         assert len(limits.reading_large) == 0
-        # The one place of the room is there for who does send a photo.
+        # The one place of the room is there for who does send a photo
+        # (with a wide wait: this one must come).
+        app.body_wait_s = COMES_S
         real = await post(
             app,
             "/image-outlines",

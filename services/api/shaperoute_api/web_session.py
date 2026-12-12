@@ -320,10 +320,12 @@ class WebSession:
         if declared is not None and declared > path_bytes(path):
             # Said to be too large for this path: not a byte of it is read.
             return too_large(path_bytes(path))
-        # As large as it says, and no larger; saying nothing, a small one.
+        # As large as it says, and no larger; saying nothing, as large as
+        # its path may carry.
         most = most_bytes(path, declared)
-        # Where it is read: by what it declares, not by its path (G1).
-        large = is_large(declared)
+        # Where it is read: by what it declares (G1); saying nothing, by
+        # what its path may carry (H1).
+        large = is_large(path, declared)
         counted = self.limits.mark()
         no_room = self.limits.starts_reading(method, path, client, counted, large)
         if no_room is not None:

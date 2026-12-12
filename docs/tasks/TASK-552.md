@@ -929,8 +929,14 @@ Deciso dall'agente su delega dell'utente:
   a 250: con + / − sarebbero ottanta tocchi), i sei contatori con + / −;
   al più 6 falli;
 - **la coda**: un `404` di `/me/court-matches` lascia la partita in coda
-  (finché il passo 52 non porta la `0124` il server non ha la rotta), un
-  `422` la lascia cadere, 30 giorni al più;
+  (finché il passo 52 non porta la `0124` il server non ha la rotta) e la
+  richiede non prima di un'ora dopo (`COURT_RETRY_MS`), mai in ciclo; un
+  `422` la lascia cadere; 30 giorni al più e al più 50 partite per account
+  (`COURT_OUTBOX_MAX`, esce la più vecchia);
+- **l'interruttore** (chiesto dal Coordinatore): `COURT_MATCHES_ON` in
+  `apps/mobile/src/match/courtOn.ts`, **spento**. Spento, a «Save» non si
+  tiene nessuna partita e a `/me/court-matches` non parte nessuna
+  richiesta. All'accensione dei sei sport va acceso insieme a `MATCHES_ON`;
 - **la stagione** di «Matches» è quella del calcio (agosto–luglio,
   «2026/27»): da confermare con l'utente alla prova, prima dell'accensione;
 - **fuori dalla D2**: la partita al chiuso (l'interruttore «Indoors» non
@@ -953,8 +959,10 @@ Deciso dall'agente su delega dell'utente:
 - [ ] `courtStore.ts`: la partita in corso in un file, per account; l'app
       chiusa a metà la ritrova.
 - [ ] `courtOut.ts`: a «Save» la partita aspetta la corsa, poi `PUT`;
-      `404` aspetta, `422` cade, 30 giorni; «Discard» e il cambio account
-      la dimenticano (`activitiesDoor.ts`, `phoneOwners.ts`).
+      `404` aspetta (un'ora fra due richieste), `422` cade, 30 giorni e 50
+      partite al più; «Discard» e il cambio account la dimenticano, in coda
+      e in corso (`activitiesDoor.ts`, `phoneOwners.ts`); tutto fermo con
+      `COURT_MATCHES_ON` spento.
 - [ ] Test deterministici di ogni file; il calcio non è toccato.
 
 **D2b — le schermate** (spente):
@@ -981,7 +989,7 @@ File della D2a (nuovi salvo gli ultimi tre):
 ```
 apps/mobile/src/api/courtMatches.ts
 apps/mobile/src/api/courtMatches.test.ts
-apps/mobile/src/match/courtSport.ts
+apps/mobile/src/match/courtOn.ts
 apps/mobile/src/match/basketState.ts
 apps/mobile/src/match/basketState.test.ts
 apps/mobile/src/match/courtStore.ts
@@ -996,6 +1004,7 @@ apps/mobile/src/account/phoneOwners.ts
 File della D2b (nuovi salvo gli ultimi sette):
 
 ```
+apps/mobile/src/match/courtSport.ts
 apps/mobile/src/match/BasketStart.tsx
 apps/mobile/src/match/BasketLive.tsx
 apps/mobile/src/match/BasketEnd.tsx

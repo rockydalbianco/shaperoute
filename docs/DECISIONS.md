@@ -710,7 +710,7 @@ lasciando le righe d'indice.
 - ADR-0462 — La galleria pubblica di GPS art (TASK-596): `getmuw.app/gallery/`, pagine statiche per forma scritte ogni 5 minuti dal server fuori dalla cartella del sito; solo chi accende «Public gallery» dichiarando 18 anni, post «Everyone» a forma, vecchi e nuovi; la linea senza mappa né coordinate, 300 m tagliati agli estremi, senza titolo né paese; parole, foto e disegni a mano dopo un sì di chi gestisce MuW; indicizzata con `noarchive` · 2026-12-08 · Accettata
 - ADR-0463 — Il controllo di sicurezza per chi esce da solo (TASK-597): ora di rientro e 20 minuti da fermo controllati dal server ogni minuto, «Tutto ok?» e poi l'avviso a fino a 3 contatti (push e chat per chi è su MuW, email per gli altri, niente SMS), un token nuovo per i contatti, tabelle nuove, `SAFETY_CHECKIN_ON` spento · 2026-12-08 · Attiva
 - ADR-0469 — Il video delle partite (TASK-593): per tutti gli sport di squadra e di circolo (calcio, calcetto, pallavolo, basket, golf, tennis), solo le partite e non le attività singole; un pulsante «Watch live» col link a una diretta esterna (YouTube, Twitch, Facebook) e la push «in diretta» a chi segue la squadra; nessun video ospitato da MuW e nessuna promessa di video in app prima della società · 2026-12-08 · Attiva
-- ADR-0472 — «Apps and devices» nelle Impostazioni e l'import da Strava (TASK-607): una pagina sola per Strava, Apple Health, Apple Watch e i file; nessun import dall'API di Strava (le sue regole del 2026-06-01 vietano di conservare, unire e mostrare ad altri), l'automatico passa da Apple Health e dalla scheda «New from your watch» · 2026-12-12 · Proposta
+- ADR-0472 — «Apps and devices» nelle Impostazioni e l'import da Strava (TASK-607): una pagina sola per Strava, Apple Health, Apple Watch e i file; nessun import dall'API di Strava (le sue regole del 2026-06-01 vietano di conservare, unire e mostrare ad altri), l'automatico passa da Apple Health e dalla scheda «New from your watch» · 2026-12-12 · Accettata
 
 ## Voci nuove
 
@@ -13374,9 +13374,11 @@ confrontare prima e dopo la parte A.
 
 ## ADR-0472 — «Apps and devices» nelle Impostazioni e l'import da Strava
 
-**Data**: 2026-12-12 · **Stato**: Proposta (punti 2–3: sì dell'utente il
-2026-12-12T03:13Z, B7 in `tasks/TASK-607.md`; il punto 1 aspetta A1–A3; la
-tecnica: decisa dall'agente su delega dell'utente) · **Task**: TASK-607
+**Data**: 2026-12-12 · **Stato**: Accettata il 2026-12-12 (pagina, voci,
+testi e niente import dall'API di Strava: sì dell'utente in
+`tasks/TASK-607.md`, A1–A3, B1b, B7; la tecnica: decisa dall'agente su
+delega dell'utente); parte A in main, spenta (#2296, `3a7ec025`);
+accensione dopo TASK-608 · **Task**: TASK-607
 (parte 0, soli documenti) · numero dal Coordinatore (fork 6) · tocca
 ADR-0156 («Send to Strava»), ADR-0272 (i file), ADR-0464 (l'orologio)
 

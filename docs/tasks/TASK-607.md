@@ -1,7 +1,7 @@
 # TASK-607 — «Apps and devices» nelle Impostazioni e l'import da Strava
 
 **Stato**: Parte A in main, spenta (#2296, `3a7ec025`, 2026-12-12) · aspetta: accensione (sì dell'utente al Coordinatore, dopo TASK-608), prova dell'utente sul telefono
-**ADR**: ADR-0472 (Proposta)
+**ADR**: ADR-0472 (Accettata, 2026-12-12)
 **Branch**: `docs/TASK-607-part-0` (solo documenti, nessuna PR: la raccoglie
 il lotto documenti del giorno)
 
@@ -308,7 +308,7 @@ Scelte tecniche, decise dall'agente su delega dell'utente:
 - [ ] Risposte dell'utente ad A1–A3 e B1–B5, scritte qui con l'ora.
 - [ ] I quattro punti «non ancora verificato» di §4 letti sulle fonti di
       Strava e scritti qui.
-- [ ] ADR-0472 da «Proposta» ad «Accettata» o chiusa.
+- [x] ADR-0472 da «Proposta» ad «Accettata» (2026-12-12).
 - [ ] Lista dei file di A al Coordinatore per il turno su
       `SettingsPage.tsx`; lista dei file di B prima di ogni codice.
 

@@ -142,6 +142,21 @@ Parte B:
   vuole pubblicarne una usa «From a file». Proposta: sì. **Chiesta il
   2026-12-12, in attesa.** (Un «no» vuol dire: niente import dal
   collegamento, resta il file, come scelto il 23-11.)
+  **Risposta dell'utente, 2026-12-12T03:06Z**, parole sue: «Dopo pubblicare
+  sul feed anche e poi deve essere anche privata, volendo per poter contare
+  le calorie». Cioè vuole **tutte e due**: poterla pubblicare nel Feed, e
+  poterla tenere privata facendola contare per le calorie. La prima metà
+  **non si può fare col collegamento Strava** (regola dell'API, §4): non è
+  una scelta nostra. Proposta di ritorno (B1b, chiesta lo stesso giorno,
+  in attesa): dal collegamento Strava l'attività entra privata e conta per
+  le calorie; per pubblicarla nel Feed la stessa attività si prende dal
+  file o da Apple Health, che non passano dall'API di Strava. Da scrivere
+  nella pagina in modo che si capisca prima di importare. Nota: in
+  «Nutrition», con «Use Apple Health» acceso, gli allenamenti che un'altra
+  app scrive in Apple Health contano **già oggi** per le calorie
+  (`nutrition/EnergySheet.tsx`, TASK-489 C2); se Strava scrive in Apple
+  Health le sue attività, le calorie arrivano senza import. Da provare sul
+  telefono dell'utente, non verificato.
 - **B2** — L'import è a scelta (un elenco, l'utente tocca quelle che vuole)
   e non automatico, almeno finché il punto sul webhook non è verificato.
   Proposta: sì.

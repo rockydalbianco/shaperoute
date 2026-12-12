@@ -147,7 +147,7 @@ describe("«Privacy» is final, approved by the user (TASK-237 D)", () => {
     // Redated for the group shape drawn together, a piece each (TASK-602).
     // Redated for «Ready today?», on the phone only (TASK-603).
     expect(content.privacy.updated).toMatch(
-      /^10 December 2026$|^10 dicembre 2026$|^10\. Dezember 2026$|^10 décembre 2026$|^10 de diciembre de 2026$/,
+      /^12 December 2026$|^12 dicembre 2026$|^12\. Dezember 2026$|^12 décembre 2026$|^12 de diciembre de 2026$/,
     );
   });
 

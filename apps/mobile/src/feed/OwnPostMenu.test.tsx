@@ -8,6 +8,7 @@ import {
   ownGalleryIs,
   OwnPostMenu,
   REMOVE_FROM_GALLERY,
+  RETRY_AFTER_MS,
   SHOW_IN_GALLERY,
   WAITING_FOR_GALLERY,
 } from "./OwnPostMenu";
@@ -82,6 +83,32 @@ test("no «…» on an API without the gallery, and nothing asked again", async 
   await show(before);
   await waitFor(() => expect(before).toHaveBeenCalledTimes(1));
   expect(screen.queryByTestId("own-post-menu")).toBeNull();
+});
+
+test("a read that did not come is asked again later, not at every post", async () => {
+  let now = 1_000_000;
+  const clock = jest.spyOn(Date, "now").mockImplementation(() => now);
+  try {
+    const fetchFn: jest.Mock = answers(new Error("offline"), {
+      status: 200,
+      body: { gallery: true },
+    });
+    await show(fetchFn);
+    await waitFor(() => expect(fetchFn).toHaveBeenCalledTimes(1));
+    expect(screen.queryByTestId("own-post-menu")).toBeNull();
+    await screen.unmount();
+    // Another post of one's own right away: nothing asked.
+    await show(fetchFn);
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+    await screen.unmount();
+    // A minute later the next one asks, and the «…» is there.
+    now += RETRY_AFTER_MS;
+    await show(fetchFn);
+    expect(await screen.findByTestId("own-post-menu")).toBeOnTheScreen();
+    expect(fetchFn).toHaveBeenCalledTimes(2);
+  } finally {
+    clock.mockRestore();
+  }
 });
 
 test("on: the «…» takes the post out and puts it back", async () => {

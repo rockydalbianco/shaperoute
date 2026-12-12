@@ -88,6 +88,63 @@ test("what the watch keeps goes as user info", async () => {
   await settle();
 });
 
+const END: WatchMessage = { type: "command", command: "end", from: "phone", at: 6 };
+
+test("an end the watch did not hear goes in the queue, with its time (TASK-586 B2)", async () => {
+  const { native, emitter } = fakeNative();
+  const link = linkOn(native, emitter, { queueEnd: true });
+  native.sendMessage.mockImplementationOnce(() =>
+    Promise.reject(new Error("not reachable")),
+  );
+  link.send(END);
+  await settle();
+  expect(native.transferUserInfo).toHaveBeenCalledWith({
+    v: 1,
+    type: "command",
+    command: "end",
+    from: "phone",
+    at: 6,
+  });
+});
+
+test("only an end goes in the queue, and only when it was not heard (TASK-586 B2)", async () => {
+  const { native, emitter } = fakeNative();
+  const link = linkOn(native, emitter, { queueEnd: true });
+  // Heard: nothing more.
+  link.send(END);
+  await settle();
+  // A pause, or a resume, delivered late could undo the runner's next one.
+  native.sendMessage.mockImplementationOnce(() =>
+    Promise.reject(new Error("not reachable")),
+  );
+  link.send(PAUSE);
+  await settle();
+  expect(native.transferUserInfo).not.toHaveBeenCalled();
+});
+
+test("without queueEnd an end not heard is not queued (Wear OS, older watches)", async () => {
+  const { native, emitter } = fakeNative();
+  const link = linkOn(native, emitter);
+  native.sendMessage.mockImplementationOnce(() =>
+    Promise.reject(new Error("not reachable")),
+  );
+  link.send(END);
+  await settle();
+  expect(native.transferUserInfo).not.toHaveBeenCalled();
+});
+
+test("an end is queued only to a paired watch with the app (TASK-517)", async () => {
+  const { native, emitter } = fakeNative();
+  const link = linkOn(native, emitter, { queueEnd: true });
+  native.getIsWatchAppInstalled.mockImplementationOnce(() => Promise.resolve(false));
+  native.sendMessage.mockImplementationOnce(() =>
+    Promise.reject(new Error("not reachable")),
+  );
+  link.send(END);
+  await settle();
+  expect(native.transferUserInfo).not.toHaveBeenCalled();
+});
+
 test("nothing is transferred to a watch without the app, nor without a watch (TASK-517)", async () => {
   // A transfer that fails closes the app inside react-native-watch-connectivity.
   const { native, emitter } = fakeNative();
@@ -226,6 +283,13 @@ describe("watchLink in an app with and without the native module", () => {
     made?.transfer({ type: "settings", units: "km", at: 1 });
     await settle();
     expect(wear.transferUserInfo).toHaveBeenCalledTimes(1);
+    // Wear OS does not leave out an old workout's «end» yet: not queued.
+    wear.sendMessage.mockImplementationOnce(() =>
+      Promise.reject(new Error("not reachable")),
+    );
+    made?.send(END);
+    await settle();
+    expect(wear.transferUserInfo).toHaveBeenCalledTimes(1);
     const heard: unknown[] = [];
     made?.listen((message) => heard.push(message));
     emit(WATCH_EVENTS.message, { v: 1, type: "heartRate", bpm: 150, at: 7 });
@@ -239,6 +303,13 @@ describe("watchLink in an app with and without the native module", () => {
     link?.transfer({ type: "settings", units: "km", at: 1 });
     await settle();
     expect(native.transferUserInfo).toHaveBeenCalledTimes(1);
+    // The Apple Watch leaves out an old workout's «end»: queued.
+    native.sendMessage.mockImplementationOnce(() =>
+      Promise.reject(new Error("not reachable")),
+    );
+    link?.send(END);
+    await settle();
+    expect(native.transferUserInfo).toHaveBeenCalledTimes(2);
   });
 });
 

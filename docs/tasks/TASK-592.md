@@ -908,7 +908,41 @@ vale per uno sport di cui il server non ha il nome.
       chiede di guardare tutta la traccia fra i due sguardi, o uno sguardo
       più lungo (scelta dell'utente).
     - **#2291 «pronta» a 5ae707d7** (main unito) il 2026-12-12, delta al
-      revisore.
+      revisore: **«non blocca»** (F1–F3 verificati: NULL, pochi punti,
+      primi 10 minuti, orologio indietro e avanti, pausa accesa e spenta,
+      ripresa senza punto). Due ritocchi nella stessa PR: le misure vere
+      del limite delle soste brevi in API.md e due prove (il limite com'è
+      oggi; la metà «centro della cella» della regola di partenza) →
+      **«pronta» a b2974e1b**.
+    - **Condizioni di `LIVE_MAP_ON` nate da questa revisione**:
+      - **S1b — le soste brevi.** Con due sguardi a 5 minuti, una sosta
+        corta lasciata in fretta si vede ancora dopo la ripartenza: di
+        corsa fino a ~1,7 minuti, in bici e poi in macchina fino a ~3,8,
+        registrando in macchina fino a ~4,5 (misure in API.md, fissate da
+        `test_a_short_stop_left_fast_can_still_show`). Rimedio del
+        revisore, economico: due sguardi in più, un minuto prima e un
+        minuto dopo il posto di 5 minuti fa; nessun punto se uno dei due è
+        entro 100 m. Nasconde ogni sosta di 2 minuti e più; resta aperto
+        solo chi si ferma meno di ~1,2 minuti, per qualche decina di
+        secondi. Prezzo per l'utente: chi va sotto i 6 km/h per un minuto
+        (tornanti in salita, un incrocio) sparisce agli sconosciuti per un
+        minuto o due. È una scelta di prezzo: la chiede il Coordinatore;
+        poi una PR piccola S1b.
+      - **N1 (migrazione 0121) con un indice `(share_id, at)`**: oltre
+        all'ora d'arrivo dei punti (per `STILL_AFTER`), un telefono avanti
+        fino a un giorno (`CLOCK_AHEAD`) fa leggere a `slow` ed `earlier`
+        tutta la condivisione, fino a 20.000 punti, a ogni richiesta
+        della mappa. Il risultato è giusto (non si mostra niente), ma
+        lento.
+      - **Le righe nascoste contano nel `LIMIT 400`** (n2 sopra), ora
+        anche quelle in pausa o ferme.
+      - **Il momento in cui il punto sparisce dice «si è appena fermato»**
+        (subito in pausa, 2 minuti dopo senza punti nuovi), circa cinque
+        minuti di strada oltre l'ultimo punto mostrato. Inerente a ogni
+        regola che guarda l'ultimo punto; meglio del punto fermo di prima.
+      - **Per gli sconosciuti lo stato è sempre «live»** (in pausa non
+        compaiono): chiude la metà «stato» di S2; distanza e tempo li
+        toglie la PR di S2 (scelta 18).
     - Note chiuse nello stesso giro: i testi (API.md, mappa e tifo, e i
       commenti) nominano tutti i casi in cui la mappa nasconde;
       un'asserzione sul tifo; **limite noto (n2)**: le regole di `_dot`

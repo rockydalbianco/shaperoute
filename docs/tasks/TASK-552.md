@@ -1218,6 +1218,184 @@ quattro file i18n.
 **Resta dopo la H2**: le foto dal simulatore (col turno del Coordinatore),
 D1b/H1b la partita al chiuso dei tre sport, il campo piccolo, C il golf.
 
+### Il golf (C, 2026-12-12)
+
+L'utente il 2026-12-12: «vai avanti anche con il golf». Scelte di prodotto
+già prese il 2026-12-04: 8 (scorecard, buche e par da OSM o a mano,
+distanza dal green, km, tempo, battito, un tocco a colpo), 9 («Oggi» =
+«Record your round», pagina «Rounds»), 11 (il post e i badge del golf
+sono della parte G) e l'Allegato A. Il golf resta «Soon» finché i sei
+sport non si accendono insieme (scelta 1).
+
+Deciso dall'agente su delega dell'utente:
+
+- **tabella e rotte proprie**: il giro sta in una tabella nuova
+  `run_golf_rounds` (una riga per corsa di golf, si cancella con la corsa)
+  e in un modulo nuovo `golf_rounds.py` con `/me/golf-rounds`, come
+  `court_matches.py`: `run_matches`, `matches.py` e `court_matches.py`
+  restano come sono, e un'app di oggi (OTA 41–43, 1.2.2), che non chiede
+  mai `/me/golf-rounds`, non riceve mai un giro che non sa leggere. Il
+  golf è già nel registro dalla parte A (senza forma, con la traccia):
+  nessuna migrazione allarga `runs_activity_check`. Scartato «un giro
+  dentro `run_matches`»: colonne vuote per tutti, e i controlli del calcio
+  da piegare;
+- **il giro**: 9 o 18 buche; per ogni buca giocata numero (1–18), par
+  (3–6), colpi (1–20), putt (0 fino ai colpi), fairway preso (sì / no; solo
+  par 4 e 5, vuoto se non segnato). Si può lasciare a metà: le buche
+  salvate sono quelle giocate, al più quante il giro. Il campo: il nome e
+  l'id di OSM quando viene da lì, altrimenti nulla;
+- **green in regolamento** non si tocca: lo calcola il server dai colpi e
+  dai putt (colpi − putt ≤ par − 2), come fa ogni scorecard; un tocco in
+  meno a buca;
+- **a fine giro** il server dà totale, par del campo giocato, sopra o
+  sotto il par, putt, fairway presi su quelli possibili, green in
+  regolamento, e quante buche birdie o meglio, par, bogey, doppio bogey o
+  peggio;
+- **la stagione** `GET /me/golf-rounds?from=&to=`: i giri coi loro
+  totali; «Best round» e «Average to par» contano solo i giri finiti,
+  quelli da 18 buche se ce n'è almeno uno, altrimenti quelli da 9 (un giro
+  da 9 non si confronta con uno da 18);
+- **buche, par e green da OSM sul server** (C2), come i campi da calcio
+  (B5a, B8): il telefono non parla con Overpass; una richiesta per cella,
+  tenuta su disco 30 giorni, lock, attesa breve, 503 con Overpass giù, 10
+  richieste al minuto per account. Riusa le funzioni di `pitches.py`
+  senza cambiarlo;
+- **davanti, centro, dietro**: il centro è il punto in mezzo al green; il
+  davanti e il dietro sono dove la linea della buca (dal tee al green, il
+  suo ultimo tratto) entra ed esce dal green. Il server li calcola, il
+  telefono misura solo la distanza dal GPS ai tre punti. Senza green in
+  OSM la scheda della distanza non c'è (scelta 8: «solo dove OSM ha il
+  green»);
+- **il par ricordato** (scelta 8) sta sul telefono, per account: col campo
+  di OSM per il suo id, senza per il luogo (un giro che parte entro 1 km
+  dal precedente ritrova i par messi a mano). Nessun nome del campo da
+  scrivere: nessun testo nuovo;
+- **correggere un colpo**: «Undo» toglie l'ultimo tocco (colpo o putt), e
+  nella scorecard di fine giro ogni buca ha colpi e putt con + / −, come
+  i contatori del calcio (scelta 5);
+- **l'interruttore** `GOLF_ON` in `apps/mobile/src/golf/golfOn.ts`,
+  **spento**: a «Save» nessun giro si tiene e nessuna richiesta parte a
+  `/me/golf-rounds` né a `/golf-courses`. Si accende con `MATCHES_ON` e
+  `COURT_MATCHES_ON`, dopo i passi sul server;
+- **la coda** come quella del basket: `404` aspetta (un'ora fra due
+  richieste, finché il server non ha la migrazione), `422` cade, 30 giorni
+  e 50 giri al più; «Discard» e il cambio account la dimenticano.
+
+**C1 — server e contratto** (migrazione dal Coordinatore):
+
+- [ ] La migrazione crea soltanto `run_golf_rounds` (nessuna tabella di
+      prima cambia), coi controlli sul numero di buche e i limiti.
+- [ ] `PUT /me/golf-rounds/{key}` per una corsa di golf dell'account: 201
+      la prima volta, poi 200 e sostituisce; 404 per una corsa che non c'è,
+      di un altro o di un altro sport; 422 per buche ripetute, oltre il
+      giro, putt più dei colpi, fairway su un par 3.
+- [ ] `GET /me/golf-rounds/{key}` col giro e i suoi totali (sopra il par,
+      birdie, par, bogey, green in regolamento calcolati).
+- [ ] `GET /me/golf-rounds?from=&to=`: i giri dal più recente, i totali
+      della stagione, il miglior giro e la media sul par (giri finiti, 18
+      se ce ne sono); i giri senza traccia solo per un'app che li legge
+      (`reads.py`, come le partite).
+- [ ] Calcio, calcetto, basket, tennis e padel rispondono come prima: i
+      loro test non toccati e verdi.
+- [ ] Contratto in un file nuovo `packages/shared-types/src/golf.ts`, gli
+      esempi, i test delle due parti (`fixtureContract.test.ts`: la lista
+      del giro è letta solo dall'app della C3, fino ad allora in
+      `NOT_READ_BY_THE_APP`).
+- [ ] CI verde, «pronta» al Coordinatore; il passo del server è suo, col
+      sì dell'utente.
+
+File della C1 (nuovi salvo gli ultimi due):
+
+```
+services/api/migrations/NNNN_golf_rounds.sql
+services/api/shaperoute_api/golf_rounds.py
+services/api/tests/test_golf_rounds.py
+packages/shared-types/src/golf.ts
+packages/shared-types/fixtures/golf-round-request.json
+packages/shared-types/fixtures/golf-round-list.json
+packages/shared-types/test/golf.test.ts
+services/api/shaperoute_api/matches.py      (install_matches: una riga)
+apps/mobile/src/api/fixtureContract.test.ts (NOT_READ_BY_THE_APP)
+```
+
+`docs/API.md` («Golf round») e `docs/DATABASE.md` (la tabella) vanno sul
+ramo docs, non nella PR.
+
+**C2 — buche, par e green da OpenStreetMap** (nessuna migrazione):
+
+- [ ] `GET /golf-courses?lat=&lon=`: i campi da golf entro 1 km
+      (`leisure=golf_course`), ognuno col nome e l'id di OSM e le sue buche
+      (`golf=hole`: numero da `ref`, `par`), e per le buche col green
+      (`golf=green` che contiene la fine della buca, o il più vicino entro
+      60 m) i tre punti davanti, centro, dietro. Dal più vicino. Solo con
+      l'account.
+- [ ] Una richiesta a Overpass per cella, su disco 30 giorni, anche vuota;
+      lock 5 s, cella senza risposta lasciata stare 5 minuti, 10 al minuto
+      per account (429), 503 `map_data_unavailable` quando Overpass non
+      risponde: l'app chiede il par a mano e non mostra distanze.
+- [ ] Una buca senza `par` o senza `ref` valido resta fuori (si mette a
+      mano); un campo senza buche resta col nome solo.
+- [ ] Test deterministici della geometria (davanti, centro, dietro) con
+      Overpass finto; contratto ed esempio in `golf.ts`.
+- [ ] **Bozza della riga privacy** scritta qui e chiesta all'utente: la
+      porta il Coordinatore nella PR privacy dell'accensione.
+
+File della C2: nuovi `services/api/shaperoute_api/golf_courses.py`,
+`services/api/tests/test_golf_courses.py`,
+`packages/shared-types/fixtures/golf-courses.json`; della C1
+`golf_rounds.py` (la rotta), `golf.ts`, `golf.test.ts`;
+`fixtureContract.test.ts`.
+
+**C3 — l'app, i dati** (nessun testo, nessuna schermata):
+
+- [ ] `api/golfRounds.ts` e `api/golfCourses.ts`, con le guardie sugli
+      esempi del contratto.
+- [ ] `golfState.ts`: le buche, un tocco = un colpo, il putt = un colpo e
+      un putt, il fairway, «Undo» dell'ultimo tocco, + / −, il par da OSM o
+      a mano, i totali, il corpo della richiesta.
+- [ ] `greenDistance.ts`: la buca in corso e la distanza dal GPS a
+      davanti, centro, dietro.
+- [ ] `golfStore.ts` (il giro in corso in un file, per account),
+      `parMemory.ts` (i par ricordati), `golfOut.ts` (la coda), tutto
+      fermo con `GOLF_ON` spento; «Discard» e il cambio account
+      (`activitiesDoor.ts`, `phoneOwners.ts`, a turno con H2).
+- [ ] Test deterministici di ogni file.
+
+File della C3: nuovi `apps/mobile/src/golf/` (`golfOn.ts`,
+`golfState.ts`, `greenDistance.ts`, `golfStore.ts`, `parMemory.ts`,
+`golfOut.ts` coi loro test), `apps/mobile/src/api/golfRounds.ts`,
+`apps/mobile/src/api/golfCourses.ts` coi test; poi
+`fixtureContract.test.ts`, `activitiesDoor.ts`, `phoneOwners.ts`.
+
+**C4 — l'app, le schermate** (spente):
+
+- [ ] Prima del giro: 9 o 18 buche, il campo trovato in OSM (o nessuno).
+- [ ] Dal vivo: «Hole {number}», «Par {number}» (o «Set the par»), il
+      tasto grande dei colpi, il tasto dei putt, «Fairway hit» sui par 4 e
+      5, «Undo»; la scheda «To the green» con davanti, centro, dietro solo
+      se OSM ha il green.
+- [ ] A fine giro: la scorecard a griglia con + / −, totale, sopra o sotto
+      il par, birdie, par, bogey; km, tempo, battito, calorie.
+- [ ] «Oggi»: «Record your round», «Last round», la settimana. «Rounds»:
+      giri, «Best round», «Average to par», l'elenco.
+- [ ] La modalità nel guscio (`trainingMode.ts`, `App.tsx`) e la
+      registrazione (`FreeRunScreen.tsx`) come per il basket, a turno.
+- [ ] Testi dell'Allegato A; quelli che mancano e tedesco, spagnolo e
+      francese col sì dell'utente, prima del codice della C4.
+- [ ] Il golf resta «Soon»: nessun cambiamento visibile.
+
+**Da chiedere all'utente prima della C4** (una domanda per volta): i testi
+che l'Allegato A non ha (per esempio il «Par» contato nel riepilogo) e
+l'anno della pagina «Rounds» (proposta: l'anno solare, gennaio–dicembre,
+non agosto–luglio come le partite).
+
+**Cosa resta dopo la C** (a fine parte si aggiorna): i passi sul server
+(la migrazione della C1, la rotta della C2: Coordinatore e sì
+dell'utente); la riga privacy nella PR dell'accensione; le foto dal
+simulatore (turno del Coordinatore); l'accensione dei sei sport insieme
+(`GOLF_ON` con `MATCHES_ON` e `COURT_MATCHES_ON`); il post e i badge del
+golf (G); i colpi dal polso (F).
+
 ### Difetti trovati dalla scansione del 2026-12-05 (B7, B8)
 
 La scansione del pomeriggio (`out/scan-2026-12-05/PROPOSTE.md`, «Da

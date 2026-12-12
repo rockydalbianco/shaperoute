@@ -5,9 +5,11 @@ phones as before."""
 from __future__ import annotations
 
 import inspect
+import logging
 import re
 from pathlib import Path
 from typing import Any
+from unittest.mock import MagicMock
 
 import pytest
 from fastapi import FastAPI
@@ -17,7 +19,15 @@ from route_engine.network import FileSource
 from shaperoute_api import __main__ as entry
 from shaperoute_api import app as app_module
 from shaperoute_api import nearby_cities
-from shaperoute_api.access import KEY_HEADER, KEY_VARIABLE, TOO_MANY, Access, protect
+from shaperoute_api.access import (
+    KEY_HEADER,
+    KEY_VARIABLE,
+    LIMIT_VARIABLE,
+    TOO_MANY,
+    Access,
+    protect,
+)
+from shaperoute_api.accounts import accounts_of
 from shaperoute_api.app import create_app
 from shaperoute_api.web_limits import (
     API_PAGES,
@@ -857,3 +867,244 @@ def test_the_whole_api_limits_the_web_and_not_the_phones(
     stopped = client.get("/places?q=levico", headers=WEB)
     assert (stopped.status_code, code(stopped)) == (429, "too_many_requests")
     assert client.get("/places?q=levico", headers=PHONE).status_code == 503
+
+
+# --- What a page reaches with the public key and no account (scan G5-7) ---
+
+# web_limits.py says what the web is refused (NOT_FOR_WEB): every other
+# route answers the web's key, and that key is in the page's JavaScript.
+# A route that asks for an account is still closed to who merely copied the
+# key: the cookie is not theirs. A route that asks for none is open to
+# them. So those are named here, one by one: a new route that answers
+# without an account fails this test until somebody has decided, for that
+# route, that a page may call it so — and given it a limit in web_limits.py
+# when it costs (SEARCHES, WORK), or a line in NOT_FOR_WEB.
+#
+# A route that asks for an account needs no line here, and a new one passes
+# by itself: this is not a list every change to the API has to touch.
+OPEN_WITHOUT_AN_ACCOUNT: frozenset[str] = frozenset(
+    {
+        "POST /accounts",
+        "GET /catalog",
+        "GET /cities",
+        "GET /city-photos/{name}",
+        "GET /city-suggestions",
+        "GET /contests",
+        "GET /contests/current",
+        "GET /contests/{contest_id}/entries",
+        "POST /course",
+        "GET /feedback",
+        "GET /flying-sites",
+        "GET /flying-sites/{site_id}",
+        "GET /flying-sites/{site_id}/history",
+        "GET /game/catalog",
+        "POST /gpx",
+        "GET /health",
+        "POST /image-outline-edits",
+        "POST /image-outlines",
+        "POST /image-route-jobs",
+        "POST /kept-routes",
+        "GET /live",
+        "GET /live/checkin",
+        "GET /muw-routes",
+        "GET /muw-routes/{route_id}",
+        "GET /nearby-cities",
+        "GET /phone-zones/{network}",
+        "POST /phone-zones/{network}/places",
+        "GET /place-photos",
+        "GET /places",
+        "GET /post",
+        "GET /recommended-routes",
+        "GET /recommended-routes/{route_id}",
+        "POST /route-directions",
+        "POST /route-jobs",
+        "DELETE /route-jobs/{job_id}",
+        "GET /route-jobs/{job_id}",
+        "POST /routes",
+        "POST /session",
+        "GET /session/providers",
+        "POST /session/{provider}",
+        "POST /shape-readings",
+        "POST /signals",
+        "GET /ski-resorts",
+        "GET /ski-resorts/{resort_id}",
+        "GET /ski-resorts/{resort_id}/icon",
+        "GET /ski-resorts/{resort_id}/weather",
+        "GET /strava/callback",
+        "GET /stroke-matches",
+        "POST /stroke-matches",
+        "GET /style",
+        "POST /style/tags/{tag_id}/open",
+        "POST /style/tags/{tag_id}/shop",
+        "GET /style/{post_id}",
+        "GET /style/{post_id}/image",
+        "POST /themed-route-jobs",
+        "GET /themed-route-jobs/{job_id}",
+        "POST /track-scores",
+        "GET /water-sport-spots",
+        "GET /water-sport-spots/{spot_id}",
+        "POST /way-back",
+        "GET /winds",
+        "GET /winds/surface",
+    }
+)
+
+# Routes that ask for an account too, but only after asking whether what
+# they serve is on: Strava, the model of the food photos, the folder of the
+# media (the copy of one's data, the photos of the messages). All of it is
+# off in the tests, so here they answer 503 or 404 before they ask who is
+# calling. In their code the account is asked right after (`current_user`).
+BEHIND_A_SWITCH_THAT_IS_OFF_HERE: frozenset[str] = frozenset(
+    {
+        "GET /me/activities/{key}/strava",
+        "POST /me/activities/{key}/strava",
+        "POST /me/strava/connect",
+        "POST /me/food-photo-readings",
+        "GET /me/food-photo-readings/{reading_id}",
+        "GET /me/data-copy",
+        "POST /me/data-copy",
+        "GET /me/data-copy/file",
+        "POST /me/message-media",
+        "PUT /me/message-media/{media_id}/poster",
+        "GET /message-media/{media_id}",
+        "GET /message-media/{media_id}/poster",
+    }
+)
+
+# The POSTs open without an account that are not in WORK (the engine and
+# the model, with the web's budgets): each with why. A new open POST goes
+# in WORK, or here with its reason.
+LIGHT_POSTS: dict[str, str] = {
+    "/accounts": "signing up: the accounts' own limits (accounts.py)",
+    "/session": "signing in: the limit on wrong passwords (accounts.py)",
+    "/session/{provider}": "refused to the web (web_session.py)",
+    "/gpx": "writes a file from the route in the request; no engine, nothing kept",
+    "/course": "as /gpx, for a watch: no engine, nothing kept, 4 MB at most",
+    "/kept-routes": "reads the routes already drawn: no job, no zone, no engine",
+    "/signals": "one line of the insights, with a gate of its own",
+    "/track-scores": "compares two lines of the request: no graph is read",
+    "/style/tags/{tag_id}/open": "counts an opening",
+    "/style/tags/{tag_id}/shop": "counts an opening, answers a link",
+    # These two do read the streets, with no account. Asked of the
+    # coordinator on 2026-12-10 whether they belong in web_limits.py: the
+    # first in WORK (drawing by hand is in the browser too), the second in
+    # NOT_FOR_WEB (guidance while recording, which a browser does not do).
+    "/stroke-matches": "one stroke traced on the roads: small, but the engine",
+    "/way-back": "the engine, with its own limits for a phone and an address",
+    # Refused to the web already (NOT_FOR_WEB): for the phones only.
+    "/phone-zones/{network}/places": "not for the web",
+}
+
+
+def answers_without_an_account(monkeypatch: pytest.MonkeyPatch) -> set[str]:
+    """Every route of the API as `main` starts it that does not answer «not
+    signed in» to a request with no session: «GET /places»."""
+    # Every route is asked once: the limit on POSTs would answer for them.
+    monkeypatch.setenv(LIMIT_VARIABLE, "0")
+    started: list[FastAPI] = []
+    monkeypatch.setattr(entry.uvicorn, "run", lambda app, **k: started.append(app))
+    entry.main([])
+    app = started[0]
+    # With a database every account route asks who is calling; without
+    # one (as here) they would all answer 503 first, and look alike. So a
+    # database that is there and holds nothing real: a route that asks for
+    # an account answers «not signed in» before it touches it.
+    app.dependency_overrides[accounts_of] = lambda: MagicMock()
+    client = TestClient(app, raise_server_exceptions=False)
+    found: set[str] = set()
+    logging.disable(logging.CRITICAL)
+    try:
+        for path, operations in sorted(app.openapi()["paths"].items()):
+            for method in operations:
+                answer = client.request(method.upper(), re.sub(r"\{[^}]+\}", "1", path))
+                if (answer.status_code, code_or_none(answer)) != (401, "not_signed_in"):
+                    found.add(f"{method.upper()} {path}")
+    finally:
+        logging.disable(logging.NOTSET)
+    return found
+
+
+def code_or_none(answer: Any) -> str | None:
+    try:
+        body = answer.json()
+    except ValueError:
+        return None
+    error = body.get("error") if isinstance(body, dict) else None
+    return error.get("code") if isinstance(error, dict) else None
+
+
+def test_a_route_open_without_an_account_was_decided_on_purpose(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    found = answers_without_an_account(monkeypatch)
+    known = OPEN_WITHOUT_AN_ACCOUNT | BEHIND_A_SWITCH_THAT_IS_OFF_HERE
+    new = sorted(found - known)
+    assert not new, (
+        f"{new} answer a request with no account. The web app's key is public "
+        "(web_limits.py): decide for each whether a page may call it with no "
+        "account; give it a limit in web_limits.py if it costs (SEARCHES, "
+        "WORK) or a line in NOT_FOR_WEB; then add it to OPEN_WITHOUT_AN_ACCOUNT "
+        "in this file. If it does ask for an account, after a switch that is "
+        "off in the tests, it goes in BEHIND_A_SWITCH_THAT_IS_OFF_HERE."
+    )
+    gone = sorted(known - found)
+    assert not gone, f"{gone}: no longer in the API, or now asks for an account"
+    assert not OPEN_WITHOUT_AN_ACCOUNT & BEHIND_A_SWITCH_THAT_IS_OFF_HERE
+
+
+def path_of(route: str) -> str:
+    return route.split(" ", 1)[1]
+
+
+def test_what_the_web_is_refused_of_the_open_routes() -> None:
+    # The rest of OPEN_WITHOUT_AN_ACCOUNT is what a copied key reaches.
+    refused = {
+        route for route in OPEN_WITHOUT_AN_ACCOUNT if not_for_web(path_of(route))
+    }
+    assert refused == {
+        "GET /phone-zones/{network}",
+        "POST /phone-zones/{network}/places",
+    }
+
+
+def test_an_open_post_is_work_with_a_budget_or_is_said_to_be_light() -> None:
+    posts = {
+        path_of(route) for route in OPEN_WITHOUT_AN_ACCOUNT if route.startswith("POST ")
+    }
+    assert posts == WORK | set(LIGHT_POSTS)
+    assert not WORK & set(LIGHT_POSTS)
+    assert all(reason.strip() for reason in LIGHT_POSTS.values())
+
+
+def test_the_searches_are_open_and_have_their_budget() -> None:
+    # What spends the place search's quota with no account is all limited.
+    assert {f"GET {path}" for path in SEARCHES} <= OPEN_WITHOUT_AN_ACCOUNT
+
+
+def test_the_routes_behind_a_switch_ask_for_an_account_in_their_code() -> None:
+    # They cannot be asked here; their code is read instead: the function
+    # that serves each takes the account (`current_user`, or its alias Me).
+    sources = {
+        "/me/activities/{key}/strava": "strava.py",
+        "/me/strava/connect": "strava.py",
+        "/me/food-photo-readings": "food_photos.py",
+        "/me/food-photo-readings/{reading_id}": "food_photos.py",
+        "/me/data-copy": "data_copy.py",
+        "/me/data-copy/file": "data_copy.py",
+        "/me/message-media": "message_media.py",
+        "/me/message-media/{media_id}/poster": "message_media.py",
+        "/message-media/{media_id}": "message_media.py",
+        "/message-media/{media_id}/poster": "message_media.py",
+    }
+    assert {path_of(route) for route in BEHIND_A_SWITCH_THAT_IS_OFF_HERE} == set(
+        sources
+    )
+    package = Path(app_module.__file__).parent
+    for path, name in sources.items():
+        source = (package / name).read_text(encoding="utf-8")
+        declared = [m.end() for m in re.finditer(re.escape(f'"{path}"'), source)]
+        assert declared, path
+        for at in declared:
+            # From the route's line to the end of the function's signature.
+            signature = source[at : source.index(") ->", at)]
+            assert re.search(r"Depends\(current_user\)|\buser: Me\b", signature), path

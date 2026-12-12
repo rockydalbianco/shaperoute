@@ -67,7 +67,7 @@ from shaperoute_api.accounts import (
 )
 from shaperoute_api.activities import CLOCK_AHEAD, RunActivity
 from shaperoute_api.db import Database
-from shaperoute_api.follows import apart_sql, follows_sql
+from shaperoute_api.follows import apart_sql, followed_by_sql
 from shaperoute_api.schemas import ErrorBody
 
 log = logging.getLogger(__name__)
@@ -288,14 +288,17 @@ def _ended(row: DictRow, now: datetime) -> bool:
 
 # A signed-in viewer (%(viewer)s) may see the share `s`: its owner; or, not
 # kept apart from the owner, one it was sent to, a follower when the Feed
-# is for the followers, anyone when it is for everyone.
+# is for the followers, anyone when it is for everyone. A follower of
+# before the share began (TASK-592, the user's choice 16): who starts
+# following while it goes on sees the next one, or this one when it is sent
+# to them.
 MAY_SEE_SQL = (
     "(s.user_id = %(viewer)s OR (NOT "
     + apart_sql("%(viewer)s", "s.user_id")
     + " AND (EXISTS (SELECT 1 FROM live_share_recipients r"
     " WHERE r.share_id = s.id AND r.user_id = %(viewer)s)"
     " OR (s.audience_feed = 'followers' AND "
-    + follows_sql("%(viewer)s", "s.user_id")
+    + followed_by_sql("%(viewer)s", "s.user_id", "s.created_at")
     + ") OR s.audience_feed = 'everyone')))"
 )
 

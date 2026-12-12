@@ -726,6 +726,22 @@ minuto del client resta contato all'ingresso; un corpo in ritardo riceve
 `408` e non conta niente per il web. La lista dei file va al Coordinatore
 prima del codice.
 
+**Dalla rilettura di #2288 (12 dicembre 2026; F1, F2, N1b, N2, N3 corretti
+nella stessa PR), condizioni dell'accensione del web — scelte dell'utente,
+come X1, non codice:**
+
+- N1: quindici client con quattro POST di soli header ciascuno, riaperti
+  via via che scadono, tengono piena la sala dei corpi piccoli; cinque
+  client con due foto dichiarate e mai mandate tengono quella dei corpi
+  grandi fino a 90 secondi. Intanto lavori e tratti del web ricevono `429`
+  (ricerche, letture, account e telefoni vanno avanti). Prima di R1
+  bastavano tre indirizzi e trenta connessioni;
+- W4, di nuovo: il conto «per client» delle sale, come ogni altro, vale
+  finché Caddy non ha `trusted_proxies`. Da ricontrollare a ogni modifica
+  di Caddy;
+- il Caddyfile letto dalla prova è quello del repository: sul server gira
+  `/etc/caddy/Caddyfile`, che deve restare uguale nei 16 MB.
+
 **R2 — nota:** un `422` che arriva *dopo* che il motore ha provato
 (`shape_not_drawable`) viene restituito come ogni altro `4xx`, in ritardo:
 il posto è stato tenuto per tutta la durata del lavoro. È il male minore;

@@ -1709,15 +1709,25 @@ IPv6 conta per il suo `/64`.
   per il momento che serve a dirlo.
 - **Il corpo prima del conto** (R1): per i lavori e i tratti il web è
   contato «per tutto il web» solo dopo che il corpo della richiesta è
-  arrivato tutto. Lo legge l'API stessa, prima di ogni altra cosa: al più
-  10 secondi per l'intero corpo e 16 MB (quanto Caddy dà già ai percorsi
-  che non sono media). Un corpo in ritardo riceve `408 http_error`; uno
-  più grande, o dichiarato più grande nel `Content-Length`, `413
-  http_error`; nessuno dei due conta per il web (il minuto del client sì).
-  I corpi in lettura insieme sono al più 60 per tutto il web (oltre, `503
-  http_error` con `Retry-After`) e 4 per client (oltre, `429
-  too_many_requests`). Così una richiesta tenuta aperta senza mandare
-  niente non occupa un posto di tutti.
+  arrivato tutto. Lo legge l'API stessa, prima di ogni altra cosa.
+  - *Tempo:* 5 secondi, più il tempo che serve a 50.000 byte al secondo
+    per la dimensione dichiarata nel `Content-Length`, mai oltre 90
+    secondi (una foto da 4 MB su una linea da 1 Mbit/s ne chiede 32). Un
+    corpo che non dichiara la dimensione ha i 5 secondi. In ritardo: `408
+    http_error`.
+  - *Dimensione, per percorso:* 16 MB solo per `/image-outlines` (la
+    foto; è quanto Caddy dà ai percorsi che non sono media), 4 MB per
+    `/route-directions`, 500 KB per `/image-route-jobs` e
+    `/image-outline-edits`, 100 KB per gli altri lavori e per un tratto.
+    Oltre, anche solo dichiarato: `413 http_error`, senza leggere.
+  - *Corpi in lettura insieme:* 60 per tutto il web e 4 per client; per i
+    due percorsi dai corpi grandi (`/image-outlines`,
+    `/route-directions`) una sala a parte, 10 per tutto il web e 2 per
+    client. Oltre: `429 too_many_requests` con `Retry-After: 2`; se è
+    piena la sala di tutti, al client viene ridato il suo minuto.
+  - Né il `408`, né il `413`, né il `429` della sala contano per il web.
+    Così una richiesta tenuta aperta senza mandare niente non occupa un
+    posto di tutti.
 - I tratti hanno tetti loro, più larghi, e non spendono quelli dei lavori
   (né il contrario): chi disegna una parola a mano manda dieci o quindici
   tratti, e non deve consumare i percorsi degli altri. La sonda

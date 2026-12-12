@@ -134,6 +134,45 @@ test("the map asks for the box on screen, and reads who is in it", async () => {
   expect(init).toMatchObject({ method: "GET", headers: AUTH });
 });
 
+test("a sport the app does not know leaves out that dot, not the others", async () => {
+  // A newer API with a sport this version has no name or colour for.
+  const [first, second] = liveMap.dots;
+  const unknown = { ...first, activity: "teleporting" };
+  const fetchFn = answers({
+    status: 200,
+    body: { dots: [first, unknown, second], more: true },
+  });
+  expect(await fetchLiveMap(api(fetchFn), TRENTO)).toEqual({
+    kind: "ok",
+    value: { dots: [first, second], more: true },
+  });
+  // Alone on the map: nobody is drawn, and it is still an answer.
+  const alone = answers({ status: 200, body: { dots: [unknown], more: false } });
+  expect(await fetchLiveMap(api(alone), TRENTO)).toEqual({
+    kind: "ok",
+    value: { dots: [], more: false },
+  });
+});
+
+test("a dot wrong in any other way is still no answer", async () => {
+  const [first] = liveMap.dots;
+  for (const bad of [
+    { ...first, lat: "46.07" },
+    { ...first, lat: 91 },
+    { ...first, activity: 7 },
+    { ...first, activity: null },
+    { ...first, state: "finished" },
+    { ...first, person: { username: "x" } },
+    null,
+  ]) {
+    const fetchFn = answers({ status: 200, body: { dots: [first, bad], more: false } });
+    expect(await fetchLiveMap(api(fetchFn), TRENTO)).toEqual({
+      kind: "bad_answer",
+      status: 200,
+    });
+  }
+});
+
 test("too many requests keep their wait, and nothing else is read", async () => {
   const fetchFn = answers({
     status: 429,

@@ -13,7 +13,6 @@ import type { ReactNode } from "react";
 import type { AccountState } from "../account/useAccount";
 import { apiError } from "../account/testing";
 import { SAMPLE_FEED } from "../feed/sampleFeed";
-import { forgetOwnGallery } from "../feed/OwnPostMenu";
 import { forgetFeed } from "../feed/useFeed";
 import { DrawingsContext, useDrawingsDoor } from "../social/drawingsDoor";
 import { FollowsContext } from "../social/followsDoor";
@@ -40,26 +39,17 @@ function asked(): string[] {
     fetchSpy.mock.calls
       .map(([url]) => String(url).replace(API, ""))
       // The contest's card, MuW Style (TASK-384), the «Live» row
-      // (TASK-468), the «Group runs» row (TASK-309 B2) and, for the «…» of
-      // one's own posts, whether «Public gallery» is on (TASK-596) are read
-      // beside the feed.
+      // (TASK-468) and the «Group runs» row (TASK-309 B2) are read beside
+      // the feed.
       .filter(
         (path) =>
           path !== "/contests/current" &&
           !path.startsWith("/style") &&
           !path.startsWith("/muw-routes") &&
           !path.startsWith("/lives") &&
-          !path.startsWith("/group-runs") &&
-          path !== "/me/gallery",
+          !path.startsWith("/group-runs"),
       )
   );
-}
-
-/** How many times the page asked whether «Public gallery» is on (TASK-596):
- * once while the app is open, and only with an account. */
-function galleryAsked(): number {
-  return fetchSpy.mock.calls.filter(([url]) => String(url) === `${API}/me/gallery`)
-    .length;
 }
 
 function Around({
@@ -89,7 +79,6 @@ function Around({
 
 beforeEach(() => {
   forgetFeed();
-  forgetOwnGallery();
   feedAnswer = () => Response.json(page);
   fetchSpy = jest.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
     const url = String(input);
@@ -130,8 +119,6 @@ test("signed in, the page shows the drawings the members published", async () =>
   expect(screen.queryByText(SAMPLE_FEED[0].user)).toBeNull();
   // Asked once, with the token, never with the phone's position.
   expect(asked()).toEqual(["/feed?filter=all"]);
-  // Beside it, for the «…» of one's own posts: once, with the account.
-  expect(galleryAsked()).toBe(1);
   const feedCall = fetchSpy.mock.calls.find(([url]) => String(url).includes("/feed"));
   expect(feedCall?.[1]).toMatchObject({
     headers: { Authorization: `Bearer ${SESSION.token}` },

@@ -94,9 +94,9 @@ def test_a_fit_course_with_the_turns_and_the_sport() -> None:
         SPORT_RUNNING,
         [
             # The street cleaned of its newline and its joiner; a road with
-            # no name says the turn; the departure is not announced.
+            # no name has none (F2); the departure is not announced.
             CoursePoint((46.0010, 11.3000), 111.2, POINT_RIGHT, "Via Roma"),
-            CoursePoint((46.0010, 11.3014), 219.5, POINT_LEFT, "left"),
+            CoursePoint((46.0010, 11.3014), 219.5, POINT_LEFT, ""),
         ],
     )
     assert response.content == expected
@@ -207,3 +207,33 @@ def test_the_log_says_only_how_many_points(caplog: pytest.LogCaptureFixture) -> 
         client().post("/course", json=body(name="Secret place"))
     said = [r.getMessage() for r in caplog.records if r.name == course_file.__name__]
     assert said == [f"course file: {len(POINTS)} points"]
+
+
+# TASK-599 F2 (code scan of 2026-12-10, points 3 and 5).
+
+
+def test_a_long_name_keeps_its_kilometres() -> None:
+    long = CourseRequestBody.model_validate(body(name="Cuore di Caldonazzo"))
+    assert course_file.course_name(long) == "Cuore di C 5 km"
+    wide = CourseRequestBody.model_validate(body(name="Città è città"))
+    named = course_file.course_name(wide)
+    assert named.endswith(" 5 km") and len(named.encode("utf-8")) <= 15
+
+
+def test_the_date_line_is_a_route_not_an_error() -> None:
+    data = body(points=[[0.0, 179.9], [0.0, 180.0]], directions=[])
+    assert client().post("/course", json=data).status_code == 200
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"directions": [{"point": [500, 500], "distance_m": 1, "turn": "left"}]},
+        {"directions": [{"point": [46, 11], "distance_m": 2e9, "turn": "left"}]},
+        {"points": [[0.0, 0.0], [0.0, 10.0]], "directions": []},
+    ],
+)
+def test_points_and_lengths_out_of_range_are_refused(changes: dict[str, Any]) -> None:
+    response = client().post("/course", json=body(**changes))
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "invalid_request"

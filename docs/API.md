@@ -4315,10 +4315,29 @@ vogliono l'account.
   segue** (follow accettato) hanno l'ultimo punto com'è (`exact: true`) e
   `share_id`. **Gli altri**, solo se il proprietario ha scelto `everyone`,
   hanno il **centro di una cella di 500 m** (`exact: false`, `share_id:
-  null`), com'era all'inizio del minuto, e **niente** finché il
-  proprietario è a meno di 500 m da dove la live è cominciata: il posto da
-  cui si parte, e dove spesso si torna, non si mostra. La posizione esatta
-  di uno sconosciuto non lascia il server. Mai attraverso un blocco (dei
+  null`), com'era **5 minuti prima** dell'inizio del minuto (scelta 15
+  dell'utente, 2026-12-10; `STRANGER_DELAY`), e mai più tardi di 5 minuti
+  prima dell'ultima volta che il server ha sentito il telefono: gli ultimi
+  5 minuti di un'attività non si mostrano mai, nemmeno dopo, né quando
+  finisce con «finito» (il punto sparisce subito) né quando il telefono
+  ammutolisce (batteria, niente rete, app chiusa: il punto resta fermo a
+  5 minuti prima dell'ultimo punto finché la live scade, 10 minuti); e
+  un'attività più corta non compare affatto. **Non basta a nascondere
+  sempre l'arrivo**: chi in quei 5 minuti si è mosso meno di una cella
+  (sport lenti), o resta all'arrivo con la registrazione accesa, mostra
+  ancora quella cella — aperto, condizione di `LIVE_MAP_ON` (TASK-592,
+  S1). E **niente** finché quel posto è a meno di 500 m
+  da dove la live è cominciata: il posto da cui si parte, e dove spesso si
+  torna, non si mostra. I 5 minuti si contano sull'orologio del server: i
+  punti hanno l'ora del telefono, e di quanto l'ultimo punto era indietro
+  rispetto al server quando è arrivato il suo aggiornamento (orologio del
+  telefono indietro, punti rimasti in attesa della rete, una pausa che non
+  manda punti), di tanto uno sconosciuto vede più indietro; mai più
+  avanti. Il riquadro si confronta col posto che chi chiede
+  riceve (l'ultimo per chi segue, quello di 5 minuti prima per gli
+  altri): spostare il riquadro non dice a uno sconosciuto dove la persona
+  è adesso. `distance_m`, `duration_s` e `state` restano quelli di adesso.
+  La posizione esatta di uno sconosciuto non lascia il server. Mai attraverso un blocco (dei
   due versi) o un account nascosto. Con `nobody` non compare a nessuno,
   nemmeno a se stesso.
 - **`everyone` e i 18 anni**: è un'autodichiarazione, come quella dei 16

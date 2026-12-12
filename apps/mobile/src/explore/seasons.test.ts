@@ -14,6 +14,7 @@ import {
   SEASONS_ON,
   seasonOn,
   shownOn,
+  spokenText,
   untilLabel,
   WEEK_SHAPES,
   weekShapeOn,
@@ -209,4 +210,42 @@ test("every test sees the same day, out of every season (jest.setup.ts)", () => 
   expect(seasonToday()).toEqual(day(2027, 5, 12));
   expect(seasonOn(seasonToday(), TRENTO)).toBeNull();
   expect(weekShapeOn(seasonToday()).shapes).toEqual(["fish"]);
+});
+
+describe("the names in capitals, as a screen reader says them (TASK-595 part C)", () => {
+  const titles = [
+    ...SEASONS.map((season) => season.title),
+    weekShapeOn(day(2027, 5, 12)).title,
+  ];
+  const languages = [
+    ["en", (text: string) => text],
+    ...Object.entries(TABLES).map(
+      ([language, table]) => [language, (text: string) => table[text] ?? text] as const,
+    ),
+  ] as const;
+
+  it.each(languages)(
+    "in %s: the same translated name, not in capitals",
+    (language, of) => {
+      for (const title of titles) {
+        const shown = of(title);
+        const spoken = spokenText(shown, language);
+        // Only the case changes: the same words, nothing new to translate.
+        expect(spoken.toLocaleUpperCase(language)).toBe(shown);
+        expect(spoken).not.toBe(shown.toLocaleUpperCase(language));
+      }
+    },
+  );
+
+  it("reads as words", () => {
+    expect(spokenText("CHRISTMAS", "en")).toBe("Christmas");
+    expect(spokenText("VALENTINE'S DAY", "en")).toBe("Valentine's day");
+    expect(spokenText("SOLSTIZIO D'ESTATE", "it")).toBe("Solstizio d'estate");
+    expect(spokenText("SAN VALENTÍN", "es")).toBe("San valentín");
+  });
+
+  it("leaves a text not all in capitals as it is", () => {
+    expect(spokenText("Weihnachten", "de")).toBe("Weihnachten");
+    expect(spokenText("42", "en")).toBe("42");
+  });
 });

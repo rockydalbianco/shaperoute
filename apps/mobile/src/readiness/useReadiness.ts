@@ -1,0 +1,88 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+
+import { useActivitiesDoor } from "../activities/activitiesDoor";
+import { useGymPlans } from "../gym/plans";
+import { intakeOf } from "../nutrition/intake";
+import { addDays, localDayOf } from "../nutrition/localDay";
+import { useDaysEnergy } from "../nutrition/useDayEnergy";
+import { useNutrition } from "../nutrition/useNutrition";
+import { weekRows } from "../nutrition/weekBalance";
+import { phoneFeeling } from "./feelingStore";
+import { phoneSources, readReadinessInput } from "./readinessData";
+import { READINESS_ON } from "./readinessOn";
+import { type Feeling, type Readiness, readiness } from "./readinessScore";
+
+/**
+ * «Ready today?» as data (TASK-603 part B2, ADR-0470): the score of today
+ * from the phone's sources (`readinessData.ts`), MuW's activities already
+ * on the phone (the activities' door, with an account), the 10 km pace of a
+ * plan's runner (TASK-452), the diary's balance of the last days and this
+ * morning's face. Nothing is sent. Off, and nothing read, while
+ * `READINESS_ON` is.
+ */
+
+export type ReadinessState =
+  { kind: "off" } | { kind: "loading" } | { kind: "ready"; readiness: Readiness };
+
+export type ReadinessData = {
+  state: ReadinessState;
+  feeling: Feeling | null;
+  /** Keeps this morning's face (null takes it back) and scores again. */
+  setFeeling: (feeling: Feeling | null) => void;
+};
+
+/** The diary's days read: the three the energy rule needs and a few more. */
+const FOOD_DAYS = 5;
+
+export function useReadiness(now: Date = new Date()): ReadinessData {
+  const dayKey = localDayOf(now);
+  const door = useActivitiesDoor();
+  const { plans } = useGymPlans();
+  const nutrition = useNutrition();
+  const days = useMemo(
+    () => Array.from({ length: FOOD_DAYS }, (_, back) => addDays(dayKey, -(back + 1))),
+    [dayKey],
+  );
+  // `asks` off: «Ready today?» never fetches pages of activities itself.
+  const energies = useDaysEnergy(days, now, false);
+  const rows = useMemo(
+    () => weekRows(energies, (day) => intakeOf(nutrition.mealsOn(day))?.kcal ?? null),
+    [energies, nutrition],
+  );
+  const muw = door.status === "ready" ? door.list : null;
+  const pace10kS =
+    plans.find((one) => one.program?.runner !== undefined)?.program?.runner
+      ?.pace_10k_s ?? null;
+  const [feeling, keepFeeling] = useState<Feeling | null>(() =>
+    READINESS_ON ? phoneFeeling.load(now) : null,
+  );
+  const [state, setState] = useState<ReadinessState>(
+    READINESS_ON ? { kind: "loading" } : { kind: "off" },
+  );
+
+  useEffect(() => {
+    if (!READINESS_ON) return;
+    let live = true;
+    void readReadinessInput(new Date(`${dayKey}T07:00:00`), phoneSources(), {
+      muw,
+      pace10kS,
+      balanceRows: rows,
+      feeling,
+    }).then((input) => {
+      if (live) setState({ kind: "ready", readiness: readiness(input) });
+    });
+    return () => {
+      live = false;
+    };
+  }, [dayKey, muw, pace10kS, rows, feeling]);
+
+  const setFeeling = useCallback(
+    (next: Feeling | null) => {
+      phoneFeeling.keep(new Date(`${dayKey}T07:00:00`), next);
+      keepFeeling(next);
+    },
+    [dayKey],
+  );
+
+  return { state, feeling, setFeeling };
+}

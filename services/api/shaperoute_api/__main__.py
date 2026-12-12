@@ -430,7 +430,10 @@ def main(argv: Sequence[str] | None = None) -> None:
         raise SystemExit(str(exc)) from None
     install_data_copy(app, data_copies)
     if data_copies is not None:
-        DataCopyRound(data_copies).start()
+        # Around the app's lifespan (TASK-606 part C): it starts when the
+        # app serves, «data copies: the round started» in the log, and
+        # stops before the database's pool closes.
+        DataCopyRound(data_copies).run_with(app)
     # Each message of «Send feedback» emailed to whoever runs MuW (TASK-308):
     # off without Resend and the address; the messages are kept either way.
     feedback_emails = None if feedback_setup is None else FeedbackEmails(feedback_setup)

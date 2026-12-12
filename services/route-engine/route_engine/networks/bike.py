@@ -8,6 +8,7 @@ from typing import Any
 import networkx as nx
 
 from route_engine.networks.base import BBox, Filter, Graph, Network, way_tags
+from route_engine.networks.quality_tags import QUALITY_TAGS, TAGGED
 
 # The bike network (TASK-190, ADR-0153): roads and cycleways, and the paths
 # and pedestrian streets open to bikes; never steps, trunk roads or
@@ -70,6 +71,9 @@ BIKE_TAGS = (
     "surface",
     "tracktype",
     "foot",
+    # The quality factor's (TASK-601): no route changes until a request
+    # prefers something.
+    *QUALITY_TAGS,
 )
 BIKE_ALLOWED = frozenset({"yes", "designated", "permissive", "destination"})
 BIKE_BANNED = frozenset({"no", "private", "dismount", "use_sidepath"})
@@ -80,7 +84,9 @@ ONE_WAY_BACKWARD = frozenset({"-1", "reverse"})
 
 def download_bike_graph(bbox: BBox, custom_filter: Filter) -> Graph:
     """The bike network of `bbox` from Overpass, every piece of it."""
-    return bike_ways(download_ways(bbox, custom_filter, BIKE_TAGS))
+    graph = bike_ways(download_ways(bbox, custom_filter, BIKE_TAGS))
+    graph.graph[TAGGED] = True
+    return graph
 
 
 def download_ways(bbox: BBox, custom_filter: Filter, tags: Sequence[str]) -> Graph:

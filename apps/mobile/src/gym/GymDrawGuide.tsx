@@ -38,6 +38,7 @@ import { isoDay, todayPlan, useGymPlans } from "./plans";
 import { usePlanReminders } from "./planReminder";
 import { OutingToday } from "./PlanTodayCard";
 import { goToRun, RUN_HINTS, runAmount, runDistanceM, runTitle } from "./runDay";
+import { useShapeNote } from "./shapeNoteSeen";
 import { type DayShape, dayShapeTitle } from "./shapePlan";
 import {
   fasterRunner,
@@ -173,6 +174,7 @@ export function GymDrawGuide({
   const { owner, plans, keep } = useGymPlans(fetchFn);
   usePlanReminders();
   const today = todayPlan(plans);
+  const shapeNote = useShapeNote();
   // At the end of a cycle, new paces from the runs saved (TASK-452): asked
   // once a cycle, changed only on a yes.
   // Answered: drawn again without the proposal.
@@ -304,6 +306,25 @@ export function GymDrawGuide({
             <OutingToday today={today} />
           ) : today.run !== undefined ? (
             <>
+              {today.shape !== undefined && shapeNote.shown && (
+                // A plan with shapes, the first time (TASK-600 D): the
+                // approved safety note, until «OK».
+                <View style={styles.shapeNote} testID="gym-guide-shape-note">
+                  <Text style={styles.muted}>
+                    {t(
+                      "The shape changes the route, not the plan: each run is the plan's distance, within 10%. If something hurts, stop and rest. This plan does not replace a doctor or a coach.",
+                    )}
+                  </Text>
+                  <Pressable
+                    style={({ pressed }) => [styles.ghost, pressed && styles.pressed]}
+                    onPress={shapeNote.read}
+                    accessibilityRole="button"
+                    testID="gym-guide-shape-note-ok"
+                  >
+                    <Text style={styles.ghostText}>{t("OK")}</Text>
+                  </Pressable>
+                </View>
+              )}
               <View style={styles.runHead}>
                 <Text
                   style={styles.runMark}
@@ -722,6 +743,9 @@ const styles = StyleSheet.create({
   },
   underline: {
     textDecorationLine: "underline",
+  },
+  shapeNote: {
+    gap: space.sm,
   },
   muted: {
     color: color.textMuted,

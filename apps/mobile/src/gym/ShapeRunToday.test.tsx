@@ -16,6 +16,7 @@ import { FollowsContext, type FollowsDoor } from "../social/followsDoor";
 import { GymDrawGuide } from "./GymDrawGuide";
 import { comingShape } from "./NextWorkout";
 import { forgetPlans } from "./plans";
+import { forgetShapeNoteSeen, SHAPE_NOTE_FILE } from "./shapeNoteSeen";
 
 let mockShapesOn = false;
 jest.mock("./shapePlansOn", () => ({
@@ -114,8 +115,14 @@ async function shown(now: Date): Promise<void> {
   await act(async () => {});
 }
 
+const disk = jest.requireMock<{ files: Map<string, string> }>("expo-file-system");
+const NOTE =
+  "The shape changes the route, not the plan: each run is the plan's distance, within 10%. If something hurts, stop and rest. This plan does not replace a doctor or a coach.";
+
 afterEach(() => {
   mockShapesOn = false;
+  disk.files.delete(`file:///documents/${SHAPE_NOTE_FILE}`);
+  forgetShapeNoteSeen();
   forgetPlans();
   forgetPlanDay();
   jest.useRealTimers();
@@ -171,4 +178,25 @@ test("the coming run says its shape; with the switch off, nothing", () => {
     kind: "shape",
     shape: "star",
   });
+});
+
+test("the safety note shows above the first run of a plan with shapes, until «OK»", async () => {
+  mockShapesOn = true;
+  await shown(TUESDAY);
+  expect(screen.getByTestId("gym-guide-shape-note")).toHaveTextContent(NOTE, {
+    exact: false,
+  });
+  await act(async () => fireEvent.press(screen.getByTestId("gym-guide-shape-note-ok")));
+  expect(screen.queryByTestId("gym-guide-shape-note")).toBeNull();
+  // Read: the next opening of the app does not show it again.
+  forgetShapeNoteSeen();
+  await shown(THURSDAY);
+  expect(screen.getByTestId("gym-guide-no-shape")).toBeOnTheScreen();
+  expect(screen.queryByTestId("gym-guide-shape-note")).toBeNull();
+});
+
+test("with the switch off, no note above the card of today", async () => {
+  await shown(TUESDAY);
+  expect(screen.getByTestId("gym-guide-go-run")).toBeOnTheScreen();
+  expect(screen.queryByTestId("gym-guide-shape-note")).toBeNull();
 });

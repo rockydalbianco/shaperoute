@@ -21,7 +21,6 @@ from route_engine.network import FileSource
 from shaperoute_api import __main__ as entry
 from shaperoute_api import app as app_module
 from shaperoute_api import nearby_cities
-from shaperoute_api import web_session as web_session_module
 from shaperoute_api.access import (
     KEY_HEADER,
     KEY_VARIABLE,
@@ -36,8 +35,14 @@ from shaperoute_api.web_limits import (
     API_PAGES,
     BODIES_AT_ONCE,
     BODIES_AT_ONCE_A_CLIENT,
+    BODY_BYTES,
+    BODY_SLOWEST_BYTES_S,
+    BODY_WAIT_MOST_S,
     BODY_WAIT_S,
     DAY_S,
+    LARGE_BODIES_AT_ONCE,
+    LARGE_BODIES_AT_ONCE_A_CLIENT,
+    LARGE_BODY_BYTES,
     MAX_BODY_BYTES,
     MAX_CLIENTS,
     NOT_FOR_WEB,
@@ -58,7 +63,9 @@ from shaperoute_api.web_limits import (
     WORK_PER_MINUTE,
     Budget,
     WebLimits,
+    body_wait_s,
     client_key,
+    most_bytes,
     not_for_web,
     plain,
 )
@@ -1542,16 +1549,110 @@ async def post(
 
 
 def test_the_numbers_of_the_bodies() -> None:
-    # Agreed with the Coordinatore on 2026-12-10/11 (review R1). The size
-    # is the one Caddy gives the paths that are not media.
-    assert (BODY_WAIT_S, MAX_BODY_BYTES, BODIES_AT_ONCE, BODIES_AT_ONCE_A_CLIENT) == (
-        10.0,
-        16_000_000,
-        60,
-        4,
-    )
+    # Agreed with the Coordinatore on 2026-12-10/12 (reviews R1, F1, F2).
+    assert (BODY_WAIT_S, BODY_SLOWEST_BYTES_S, BODY_WAIT_MOST_S) == (5.0, 50_000, 90.0)
+    assert (BODIES_AT_ONCE, BODIES_AT_ONCE_A_CLIENT) == (60, 4)
+    assert (LARGE_BODIES_AT_ONCE, LARGE_BODIES_AT_ONCE_A_CLIENT) == (10, 2)
+    assert (MAX_BODY_BYTES, LARGE_BODY_BYTES) == (16_000_000, 1_000_000)
+    # The largest is the size Caddy gives the paths that are not media.
     caddy = (REPO / "deploy" / "Caddyfile").read_text(encoding="utf-8")
     assert re.search(r"request_body @other \{\s*max_size 16MB", caddy)
+    assert max(BODY_BYTES.values()) == MAX_BODY_BYTES
+    # What is read at once stays far below the memory the server has free
+    # (666 MB with the photos' model loaded): 160 MB and 30 MB at most.
+    large = [most for most in BODY_BYTES.values() if most > LARGE_BODY_BYTES]
+    small = [most for most in BODY_BYTES.values() if most <= LARGE_BODY_BYTES]
+    assert LARGE_BODIES_AT_ONCE * max(large) <= 160_000_000
+    assert BODIES_AT_ONCE * max(small) <= 30_000_000
+
+
+def schema_bound(
+    schema: dict[str, Any], schemas: dict[str, Any], depth: int = 0
+) -> int:
+    """About the most bytes a JSON value of `schema` can be; -1 when the
+    schema itself sets no end to it (a list with no maxItems)."""
+    if depth > 12:
+        return 50
+    if "$ref" in schema:
+        return schema_bound(schemas[schema["$ref"].split("/")[-1]], schemas, depth + 1)
+    for some in ("anyOf", "oneOf"):
+        if some in schema:
+            each = [schema_bound(one, schemas, depth + 1) for one in schema[some]]
+            return -1 if -1 in each else max(each)
+    kind = schema.get("type")
+    if kind == "string":
+        return int(schema.get("maxLength", 200)) + 2
+    if kind in ("number", "integer"):
+        return 25
+    if kind in ("boolean", "null"):
+        return 5
+    if kind == "array":
+        if "prefixItems" in schema:
+            each = [
+                schema_bound(one, schemas, depth + 1) for one in schema["prefixItems"]
+            ]
+            return -1 if -1 in each else sum(one + 1 for one in each) + 2
+        inside = schema_bound(schema.get("items") or {}, schemas, depth + 1)
+        if "maxItems" not in schema or inside == -1:
+            return -1
+        return int(schema["maxItems"]) * (inside + 1) + 2
+    fields = schema.get("properties", {})
+    each = [schema_bound(one, schemas, depth + 1) for one in fields.values()]
+    if -1 in each:
+        return -1
+    return sum(len(name) + 4 for name in fields) + sum(each) + 2
+
+
+def test_each_body_may_be_as_large_as_its_schema_lets_it_and_no_more() -> None:
+    # F2: one size for each path, taken from what the API itself accepts.
+    assert set(BODY_BYTES) == WORK | STROKES
+    contract = create_app(UNUSED).openapi()
+    schemas = contract["components"]["schemas"]
+    bounds = {
+        path: schema_bound(
+            contract["paths"][path]["post"]["requestBody"]["content"][
+                "application/json"
+            ]["schema"],
+            schemas,
+        )
+        for path in BODY_BYTES
+        if path in contract["paths"]
+    }
+    # These two say no end in the schema itself; their validators do
+    # (an outline of 100 points, 200 of details, 2000 drawn: tens of KB).
+    assert {path for path, most in bounds.items() if most == -1} == {
+        "/image-outline-edits",
+        "/image-route-jobs",
+    }
+    for path, most in bounds.items():
+        if most != -1:
+            # Room for it, and not ten times more than it can ever be,
+            # unless it is small anyway.
+            assert most <= BODY_BYTES[path], path
+            assert BODY_BYTES[path] <= max(100_000, 2 * most), path
+    # Only one of them carries a photo.
+    assert [path for path, most in bounds.items() if most > 5_000_000] == [
+        "/image-outlines"
+    ]
+    assert most_bytes("/Image-Outlines/") == MAX_BODY_BYTES
+    assert most_bytes("/stroke-matches") == 100_000
+    assert most_bytes("/not-one-of-them") == min(BODY_BYTES.values())
+
+
+def test_a_body_that_declares_its_size_has_the_time_a_slow_line_needs() -> None:
+    # F1: a least speed, not a fixed time. Nothing declared: the short one.
+    assert body_wait_s(None) == 5.0
+    assert body_wait_s(0) == 5.0
+    assert body_wait_s(2_000) == pytest.approx(5.04)
+    # A photo of 4 MB at 1 Mbit/s (125 000 bytes a second) takes 32 s.
+    assert body_wait_s(4_000_000) == pytest.approx(85.0)
+    assert 4_000_000 / 125_000 < body_wait_s(4_000_000)
+    # The largest photo, 13.4 MB: the most, 90 s, which asks 1.2 Mbit/s.
+    assert body_wait_s(13_400_000) == 90.0
+    assert body_wait_s(10**12) == 90.0
+    # The numbers of a test: its own least and most.
+    assert body_wait_s(None, 0.02, 60.0) == 0.02
+    assert body_wait_s(5_000_000, 0.02, 60.0) == 60.0
 
 
 def test_a_body_that_never_comes_holds_no_place_of_the_webs() -> None:
@@ -1664,7 +1765,7 @@ def test_a_body_said_to_be_too_large_is_refused_unread() -> None:
         app, behind = web_app(limits)
         sent = await post(
             app,
-            "/image-route-jobs",
+            "/image-outlines",
             unread,
             headers={**WEB, "Content-Length": str(MAX_BODY_BYTES + 1)},
         )
@@ -1674,11 +1775,18 @@ def test_a_body_said_to_be_too_large_is_refused_unread() -> None:
         # As large as is allowed, it is read; and the web's place was free.
         fits = await post(
             app,
-            "/image-route-jobs",
+            "/image-outlines",
             pieces(b"x" * 10),
             headers={**WEB, "Content-Length": str(MAX_BODY_BYTES)},
         )
         assert fits.status == 202
+        # Each path has its own size: what a photo may be, a stroke may not.
+        for path, most in BODY_BYTES.items():
+            over = await post(
+                app, path, unread, headers={**WEB, "Content-Length": str(most + 1)}
+            )
+            assert over.status == 413, path
+            assert str(most) in bytes(over.messages[1]["body"]).decode(), path
 
     asyncio.run(scene())
 
@@ -1686,7 +1794,7 @@ def test_a_body_said_to_be_too_large_is_refused_unread() -> None:
 def test_a_body_in_chunks_is_read_up_to_the_most_and_no_further(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr(web_session_module, "MAX_BODY_BYTES", 10)
+    monkeypatch.setitem(BODY_BYTES, "/route-jobs", 10)
 
     async def scene() -> None:
         limits = WebLimits(Clock(), web_work=1)
@@ -1812,7 +1920,7 @@ def test_a_client_is_its_address_or_its_64_for_the_bodies_too() -> None:
 
 def test_all_the_web_reads_so_many_bodies_at_once_and_no_more() -> None:
     async def scene() -> None:
-        limits = WebLimits(Clock(), work=50, bodies=3, bodies_a_client=2)
+        limits = WebLimits(Clock(), work=1, bodies=3, bodies_a_client=2)
         app, behind = web_app(limits)
         release = asyncio.Event()
 
@@ -1822,15 +1930,18 @@ def test_all_the_web_reads_so_many_bodies_at_once_and_no_more() -> None:
 
         holding = [
             asyncio.create_task(
-                post(app, "/route-jobs", slow, client=f"203.0.113.{address}")
+                post(app, "/stroke-matches", slow, client=f"203.0.113.{address}")
             )
             for address in (1, 1, 2)
         ]
         await asyncio.sleep(0)
         assert len(limits.reading) == 3
-        full = await post(app, "/route-jobs", never, client="203.0.113.3")
-        assert (full.status, full.headers["retry-after"]) == (503, "2")
-        assert full.headers["access-control-allow-origin"] == WEB_ORIGIN
+        # N2: a 429 to try again in a moment, not the 503 that elsewhere
+        # says «this is off here».
+        for _ in range(5):
+            full = await post(app, "/route-jobs", never, client="203.0.113.3")
+            assert (full.status, full.headers["retry-after"]) == (429, "2")
+            assert full.headers["access-control-allow-origin"] == WEB_ORIGIN
         # Sent away unread, and counted for nothing: not a place of the
         # web's work, not a room among the readers.
         assert len(limits.reading) == 3
@@ -1838,9 +1949,156 @@ def test_all_the_web_reads_so_many_bodies_at_once_and_no_more() -> None:
         await asyncio.gather(*holding)
         assert len(limits.reading) == 0
         assert len(behind.bodies) == 3
+        # N1b: a full room is nothing the client did. Its own minute (one
+        # job a minute, here) was given back each of the five times.
         assert (
             await post(app, "/route-jobs", pieces(b"{}"), client="203.0.113.3")
         ).status == 202
+        # And then it is spent, as ever.
+        spent = await post(app, "/route-jobs", pieces(b"{}"), client="203.0.113.3")
+        assert spent.status == 429
+
+    asyncio.run(scene())
+
+
+def test_too_many_bodies_of_its_own_do_cost_a_client_its_minute() -> None:
+    async def scene() -> None:
+        limits = WebLimits(Clock(), work=3, bodies_a_client=1)
+        app, _ = web_app(limits)
+        release = asyncio.Event()
+
+        async def slow() -> dict[str, Any]:
+            await release.wait()
+            return {"type": "http.request", "body": b"{}", "more_body": False}
+
+        holding = asyncio.create_task(post(app, "/route-jobs", slow))
+        await asyncio.sleep(0)
+        # Its second and third at once: sent away, and counted as its own.
+        assert (await post(app, "/route-jobs", never)).status == 429
+        assert (await post(app, "/route-jobs", never)).status == 429
+        release.set()
+        assert (await holding).status == 202
+        assert len(limits.reading) == 0
+        # Three a minute, three asked: the next is its own minute's 429,
+        # with the minute's wait and not the room's two seconds.
+        stopped = await post(app, "/route-jobs", pieces(b"{}"))
+        assert (stopped.status, stopped.headers["retry-after"]) == (429, "60")
+
+    asyncio.run(scene())
+
+
+def test_the_large_bodies_have_a_small_room_of_their_own() -> None:
+    # F2: a photo is read where the strokes cannot fill the room, and where
+    # ten of them, not sixty, are held in memory at once.
+    async def scene() -> None:
+        limits = WebLimits(
+            Clock(),
+            work=50,
+            strokes=50,
+            bodies=2,
+            bodies_a_client=2,
+            large_bodies=2,
+            large_bodies_a_client=1,
+        )
+        app, _ = web_app(limits)
+        release = asyncio.Event()
+
+        async def slow() -> dict[str, Any]:
+            await release.wait()
+            return {"type": "http.request", "body": b"{}", "more_body": False}
+
+        def held(path: str, address: int) -> asyncio.Task[Sent]:
+            return asyncio.create_task(
+                post(app, path, slow, client=f"203.0.113.{address}")
+            )
+
+        # The strokes fill their room: everybody's small bodies wait.
+        strokes = [held("/stroke-matches", 1), held("/stroke-matches", 1)]
+        await asyncio.sleep(0)
+        assert (len(limits.reading), len(limits.reading_large)) == (2, 0)
+        assert (
+            await post(app, "/route-jobs", never, client="203.0.113.2")
+        ).status == 429
+        # A photo, and the points of a whole route, go to the other room.
+        photos = [held("/image-outlines", 2), held("/route-directions", 3)]
+        await asyncio.sleep(0)
+        assert (len(limits.reading), len(limits.reading_large)) == (2, 2)
+        # That one is full now, and each client has one place in it.
+        full = await post(app, "/image-outlines", never, client="203.0.113.4")
+        own = await post(app, "/image-outlines", never, client="203.0.113.2")
+        assert (full.status, own.status) == (429, 429)
+        release.set()
+        done = await asyncio.gather(*strokes, *photos)
+        assert [sent.status for sent in done] == [202] * 4
+        assert (len(limits.reading), len(limits.reading_large)) == (0, 0)
+        # Which room is which: by the size a path may carry.
+        assert limits.room_of("/image-outlines") is limits.reading_large
+        assert limits.room_of("/route-directions") is limits.reading_large
+        for path in sorted(set(BODY_BYTES) - {"/image-outlines", "/route-directions"}):
+            assert limits.room_of(path) is limits.reading, path
+
+    asyncio.run(scene())
+
+
+def test_a_photo_on_a_slow_line_is_waited_for_when_it_says_how_large_it_is() -> None:
+    # F1, through the middleware: the same body, coming after the short
+    # wait is over. With its Content-Length it is waited for; without, not.
+    async def scene() -> None:
+        def late(body: bytes) -> Any:
+            sent = [False]
+
+            async def receive() -> dict[str, Any]:
+                if sent[0]:
+                    await asyncio.Event().wait()
+                sent[0] = True
+                await asyncio.sleep(NEVER_COMES_S * 5)
+                return {"type": "http.request", "body": body, "more_body": False}
+
+            return receive
+
+        behind = Behind()
+        app = WebSession(
+            behind, WebAccess(key=WEB_KEY), WebLimits(Clock()), NEVER_COMES_S, COMES_S
+        )
+        photo = b"x" * 1000
+        declared = await post(
+            app,
+            "/image-outlines",
+            late(photo),
+            headers={**WEB, "Content-Length": "4000000"},
+        )
+        assert declared.status == 202
+        assert behind.bodies == [photo]
+        undeclared = await post(app, "/image-outlines", late(photo))
+        assert undeclared.status == 408
+        assert behind.bodies == [photo]
+
+    asyncio.run(scene())
+
+
+def test_a_body_that_comes_in_part_and_then_stops_is_too_late() -> None:
+    # N3: some of it, then silence. As one that never came.
+    async def scene() -> None:
+        limits = WebLimits(Clock(), work=50, web_work=1)
+        app, behind = web_app(limits, NEVER_COMES_S)
+        left = [
+            {"type": "http.request", "body": b'{"shape": ', "more_body": True},
+            {"type": "http.request", "body": b'"he', "more_body": True},
+        ]
+
+        async def stalls() -> dict[str, Any]:
+            if not left:
+                await asyncio.Event().wait()
+            return left.pop(0)
+
+        sent = await post(app, "/route-jobs", stalls)
+        assert sent.status == 408
+        assert left == []
+        assert behind.bodies == []
+        assert (len(limits.reading), len(limits.reading_large)) == (0, 0)
+        # Nothing of the web's one place was taken.
+        app.body_wait_s = COMES_S
+        assert (await post(app, "/route-jobs", pieces(b"{}"))).status == 202
 
     asyncio.run(scene())
 
@@ -1902,15 +2160,20 @@ def test_only_work_and_strokes_have_their_body_read_here() -> None:
     # Everything else of the web, and every request of a phone, is handed
     # the server's own `receive`, untouched.
     async def scene() -> None:
-        tight = WebLimits(Clock(), bodies=0, bodies_a_client=0)
+        tight = WebLimits(
+            Clock(),
+            bodies=0,
+            bodies_a_client=0,
+            large_bodies=0,
+            large_bodies_a_client=0,
+        )
         app, behind = web_app(tight, NEVER_COMES_S)
         for path in ("/session", "/gpx", "/signals", "/route-jobs/abc", "/accounts"):
             own = pieces(b"{}")
             before = len(behind.receives)
             sent = await post(app, path, own)
-            assert sent.status in (202, 503), path
-            if sent.status == 202:
-                assert behind.receives[before] is own, path
+            assert sent.status == 202, path
+            assert behind.receives[before] is own, path
         # A phone's work: no wait, no room asked, its body left to the API.
         phone = pieces(b'{"a": 1}')
         before = len(behind.receives)

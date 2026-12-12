@@ -22,8 +22,10 @@ limit on everything:
   once its body has arrived: web_session.py reads it first (review R1). A
   body that never comes, kept open, would otherwise hold one of the web's
   places for nothing; so the bodies being read have limits of their own
-  (BODIES_AT_ONCE, and for each client BODIES_AT_ONCE_A_CLIENT), a time
-  (BODY_WAIT_S) and a size (MAX_BODY_BYTES);
+  (BODIES_AT_ONCE and BODIES_AT_ONCE_A_CLIENT; for the large ones, a
+  photo above all, LARGE_BODIES_AT_ONCE and LARGE_BODIES_AT_ONCE_A_CLIENT),
+  a time (BODY_WAIT_S, longer for a body that declares its size) and a
+  size for each path (BODY_BYTES);
 - a stroke drawn by hand is traced on the roads at every lift of the
   finger (STROKES): the engine too, but small and many, so it has budgets
   of its own, wider, and never spends the work's: a person drawing a word
@@ -100,19 +102,30 @@ SEARCHES_PER_CLIENT_PER_DAY = 200
 WEB_SEARCHES_PER_DAY = 750
 # The body of a request of work or of a stroke, read before the request is
 # counted against all the web's (review R1). How long the whole of it may
-# take: a route's request is a few KB, a photo a few MB on a slow line.
-BODY_WAIT_S = 10.0
+# take: a few seconds for one that says nothing of its size, and for one
+# that declares it (Content-Length) the time a slow line needs, which is a
+# least speed and not a fixed time: a photo of 4 MB at 1 Mbit/s takes half
+# a minute (review F1). Never more than BODY_WAIT_MOST_S.
+BODY_WAIT_S = 5.0
+BODY_SLOWEST_BYTES_S = 50_000
+BODY_WAIT_MOST_S = 90.0
 # As Caddy gives the paths that are not media (deploy/Caddyfile,
-# `request_body @other max_size 16MB`): the largest body of work is a
-# photo of 10 MB in base64, 13.4 MB.
+# `request_body @other max_size 16MB`): the largest body of all, a photo
+# of 10 MB in base64 (13.4 MB).
 MAX_BODY_BYTES = 16_000_000
-# The bodies of the web being read at the same moment, each at most
-# MAX_BODY_BYTES in memory for at most BODY_WAIT_S: twice the web's work a
-# minute. And for one client: a page sends one at a time, a few with the
-# examples of a town; slow connections from one address cannot fill the
-# web's.
+# The bodies of the web being read at the same moment, and for one client
+# (a page sends one at a time, a few with the examples of a town): slow
+# connections from one address cannot fill the web's. Two rooms (review
+# F2): the large bodies, a photo above all, are few and wait long, so they
+# have a small room of their own; the strokes, which are many, cannot fill
+# it, and what is read at once stays far below the memory the server has
+# free (10 photos are 160 MB at most, 60 small bodies some 30 MB).
 BODIES_AT_ONCE = 60
 BODIES_AT_ONCE_A_CLIENT = 4
+LARGE_BODIES_AT_ONCE = 10
+LARGE_BODIES_AT_ONCE_A_CLIENT = 2
+# A body larger than this is read in the room of the large ones.
+LARGE_BODY_BYTES = 1_000_000
 # What to tell who finds no room: a body is read in moments.
 READING_RETRY_S = 2
 # The question a browser asks before a request, cached PREFLIGHT_MAX_AGE_S:
@@ -175,11 +188,31 @@ SEARCHING_WORK = frozenset({"/themed-route-jobs"})
 SPENDS_THE_SEARCH = frozenset(
     {("GET", path) for path in SEARCHES} | {("POST", path) for path in SEARCHING_WORK}
 )
+# The most bytes the body of each request of work, and of a stroke, may
+# be (review F2): above what its schema lets it carry (schemas.py; a test
+# measures the schemas), and no more than that. Only one of them carries a
+# photo. Past it the answer is 413, on the Content-Length without reading
+# or at the chunk that passes it.
+BODY_BYTES: dict[str, int] = {
+    # A photo in base64: MAX_IMAGE_BASE64, 13.4 MB.
+    "/image-outlines": MAX_BODY_BYTES,
+    # The points of a whole route: MAX_ROUTE_POINTS, 50 000 of them.
+    "/route-directions": 4_000_000,
+    # An outline, its details, what was drawn on it: thousands of points.
+    "/image-route-jobs": 500_000,
+    "/image-outline-edits": 500_000,
+    # A shape by name or by word, a start, a distance; a few words.
+    "/route-jobs": 100_000,
+    "/routes": 100_000,
+    "/themed-route-jobs": 100_000,
+    "/shape-readings": 100_000,
+    # One stroke of the finger: MAX_STROKE_POINTS.
+    "/stroke-matches": 100_000,
+}
 
 NOT_FOUND = "Not Found"
-TOO_MANY_BODIES = "Too many requests are being sent at once: try again in a moment."
 BODY_TOO_LATE = "The request's body did not arrive in time."
-BODY_TOO_LARGE = f"The request's body is too large: at most {MAX_BODY_BYTES} bytes."
+BODY_TOO_LARGE = "The request's body is too large: at most {most} bytes here."
 # What each says on an API without the key of the place search (app.py,
 # nearby_cities.py): the day's budgets answer the same.
 SEARCH_OFF = {
@@ -335,20 +368,16 @@ class Reading:
     def __len__(self) -> int:
         return self._all
 
-    def enter(self, client: str) -> JSONResponse | None:
-        """None and `client` is reading one more body; else the answer
-        that sends it away, and nothing is counted."""
+    def enter(self, client: str) -> str | None:
+        """None and `client` is reading one more body. Else who has no
+        room, and nothing is counted: "client" when it is `client`'s own
+        bodies that are too many, "all" when the room is full."""
         with self._lock:
             mine = self._now.get(client, 0)
             if mine >= self._a_client:
-                return too_many(READING_RETRY_S)
+                return "client"
             if self._all >= self._at_once:
-                return refuse(
-                    503,
-                    "http_error",
-                    TOO_MANY_BODIES,
-                    **{"Retry-After": str(READING_RETRY_S)},
-                )
+                return "all"
             self._now[client] = mine + 1
             self._all += 1
             return None
@@ -363,6 +392,23 @@ class Reading:
             else:
                 self._now[client] = mine - 1
             self._all -= 1
+
+
+def most_bytes(path: str) -> int:
+    """The most bytes the body of a request to `path` may be; for a path
+    that is not of BODY_BYTES, the least of them."""
+    return BODY_BYTES.get(plain(path), min(BODY_BYTES.values()))
+
+
+def body_wait_s(
+    declared: int | None, least: float = BODY_WAIT_S, most: float = BODY_WAIT_MOST_S
+) -> float:
+    """How long the whole body of a request may take: `least` seconds, and
+    for a body that declares its size the time BODY_SLOWEST_BYTES_S needs
+    on top, never past `most`. One that declares nothing gets `least`."""
+    if declared is None:
+        return least
+    return min(max(most, least), least + declared / BODY_SLOWEST_BYTES_S)
 
 
 class WebLimits:
@@ -384,6 +430,8 @@ class WebLimits:
         max_clients: int = MAX_CLIENTS,
         bodies: int = BODIES_AT_ONCE,
         bodies_a_client: int = BODIES_AT_ONCE_A_CLIENT,
+        large_bodies: int = LARGE_BODIES_AT_ONCE,
+        large_bodies_a_client: int = LARGE_BODIES_AT_ONCE_A_CLIENT,
     ) -> None:
         def budget(limit: int, window_s: float = MINUTE_S) -> Budget:
             return Budget(limit, window_s, clock, max_clients)
@@ -399,6 +447,7 @@ class WebLimits:
         self.searches_a_day = budget(searches_a_day, DAY_S)
         self.preflights = budget(preflights)
         self.reading = Reading(bodies, bodies_a_client)
+        self.reading_large = Reading(large_bodies, large_bodies_a_client)
 
     def refused(self, method: str, path: str, client: str) -> JSONResponse | None:
         """The answer that stops a request the web key let in; None when it
@@ -476,13 +525,36 @@ class WebLimits:
                 return off
         return None
 
-    def starts_reading(self, client: str) -> JSONResponse | None:
-        """None when `client` may send its body now (then `stops_reading`
-        must follow, whatever happens); else the answer."""
-        return self.reading.enter(client_key(client))
+    def room_of(self, path: str) -> Reading:
+        """Where the body of a request to `path` is read: the small room
+        of the large bodies, or everybody else's."""
+        large = most_bytes(path) > LARGE_BODY_BYTES
+        return self.reading_large if large else self.reading
 
-    def stops_reading(self, client: str) -> None:
-        self.reading.leave(client_key(client))
+    def starts_reading(
+        self, method: str, path: str, client: str, counted: float
+    ) -> JSONResponse | None:
+        """None when `client` may send its body now (then `stops_reading`
+        must follow, whatever happens); else the answer, a 429 to try again
+        in a moment. `counted` is the `mark` taken after `at_the_door`:
+        when it is the room of all that is full, the client's own minute
+        is given back, since a full room is nothing the client did and must
+        not cost it its ten tries (review N1b). Not when its own bodies are
+        too many."""
+        who = client_key(client)
+        no_room = self.room_of(path).enter(who)
+        if no_room is None:
+            return None
+        if no_room == "all":
+            asked = plain(path)
+            if method == "POST" and asked in WORK:
+                self.work.give_back(who, counted)
+            elif method == "POST" and asked in STROKES:
+                self.strokes.give_back(who, counted)
+        return too_many(READING_RETRY_S)
+
+    def stops_reading(self, path: str, client: str) -> None:
+        self.room_of(path).leave(client_key(client))
 
     def mark(self) -> float:
         """Now, by the limits' clock: asked right after `refused` let a

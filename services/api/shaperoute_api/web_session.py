@@ -62,9 +62,11 @@ from shaperoute_api.access import (
 from shaperoute_api.web_limits import (
     BODY_TOO_LARGE,
     BODY_TOO_LATE,
+    BODY_WAIT_MOST_S,
     BODY_WAIT_S,
-    MAX_BODY_BYTES,
     WebLimits,
+    body_wait_s,
+    most_bytes,
 )
 
 WEB_KEY_VARIABLE = "SHAPEROUTE_WEB_API_KEY"
@@ -233,10 +235,14 @@ async def read_body(receive: Receive, most: int) -> bytes | JSONResponse | None:
         part = message.get("body", b"")
         size += len(part)
         if size > most:
-            return refuse(413, "http_error", BODY_TOO_LARGE)
+            return too_large(most)
         parts.append(part)
         if not message.get("more_body", False):
             return b"".join(parts)
+
+
+def too_large(most: int) -> JSONResponse:
+    return refuse(413, "http_error", BODY_TOO_LARGE.format(most=most))
 
 
 def given_once(body: bytes, receive: Receive) -> Receive:
@@ -281,14 +287,16 @@ class WebSession:
         rules: WebAccess,
         limits: WebLimits | None = None,
         body_wait_s: float = BODY_WAIT_S,
+        body_wait_most_s: float = BODY_WAIT_MOST_S,
     ) -> None:
         self.app = app
         self.rules = rules
         self.limits = limits if limits is not None else WebLimits()
         self.body_wait_s = body_wait_s
+        self.body_wait_most_s = body_wait_most_s
 
     async def body_of(
-        self, headers: Headers, receive: Receive, client: str
+        self, headers: Headers, receive: Receive, method: str, path: str, client: str
     ) -> bytes | JSONResponse | None:
         """The body of a request of work, read here before the request is
         counted against all the web's (review R1): a body that never comes
@@ -296,22 +304,24 @@ class WebSession:
         that ends the request (too large, too late, too many being read);
         or None when who sent it went away. Nothing is counted for the web
         by any of these."""
+        most = most_bytes(path)
         declared = declared_length(headers)
-        if declared is not None and declared > MAX_BODY_BYTES:
+        if declared is not None and declared > most:
             # Said to be too large: not a byte of it is read.
-            return refuse(413, "http_error", BODY_TOO_LARGE)
-        no_room = self.limits.starts_reading(client)
+            return too_large(most)
+        no_room = self.limits.starts_reading(method, path, client, self.limits.mark())
         if no_room is not None:
             return no_room
+        # A body that declares its size has the time a slow line needs for
+        # it; one that declares nothing, the short one.
+        wait = body_wait_s(declared, self.body_wait_s, self.body_wait_most_s)
         try:
-            return await asyncio.wait_for(
-                read_body(receive, MAX_BODY_BYTES), self.body_wait_s
-            )
+            return await asyncio.wait_for(read_body(receive, most), wait)
         except TimeoutError:
             return refuse(408, "http_error", BODY_TOO_LATE)
         finally:
             # Whatever became of the body: the room is free again.
-            self.limits.stops_reading(client)
+            self.limits.stops_reading(path, client)
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
@@ -366,7 +376,7 @@ class WebSession:
             # and only then the counts of all the web.
             limited = self.limits.at_the_door(method, path, client)
             if limited is None:
-                body = await self.body_of(headers, receive, client)
+                body = await self.body_of(headers, receive, method, path, client)
                 if body is None:
                     return
                 if isinstance(body, JSONResponse):

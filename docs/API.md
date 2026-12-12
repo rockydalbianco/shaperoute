@@ -1710,21 +1710,24 @@ IPv6 conta per il suo `/64`.
 - **Il corpo prima del conto** (R1): per i lavori e i tratti il web è
   contato «per tutto il web» solo dopo che il corpo della richiesta è
   arrivato tutto. Lo legge l'API stessa, prima di ogni altra cosa.
-  - *Tempo:* 5 secondi, più il tempo che serve a 50.000 byte al secondo
-    per la dimensione dichiarata nel `Content-Length`, mai oltre 90
-    secondi (una foto da 4 MB su una linea da 1 Mbit/s ne chiede 32). Un
-    corpo che non dichiara la dimensione ha i 5 secondi. In ritardo: `408
+  - *Tempo:* 5 secondi dall'inizio, più il tempo che i byte **arrivati**
+    hanno richiesto a 50.000 byte al secondo, mai oltre 90 secondi in
+    tutto. Una foto che arriva a 1 Mbit/s ha sempre più tempo di quello
+    che ha usato; una richiesta che dichiara 16 MB e non manda niente è
+    chiusa dopo 5 secondi, come ogni silenzio. In ritardo: `408
     http_error`.
   - *Dimensione, per percorso:* 16 MB solo per `/image-outlines` (la
     foto; è quanto Caddy dà ai percorsi che non sono media), 4 MB per
-    `/route-directions`, 500 KB per `/image-route-jobs` e
-    `/image-outline-edits`, 100 KB per gli altri lavori e per un tratto.
-    Oltre, anche solo dichiarato: `413 http_error`, senza leggere.
-  - *Corpi in lettura insieme:* 60 per tutto il web e 4 per client; per i
-    due percorsi dai corpi grandi (`/image-outlines`,
-    `/route-directions`) una sala a parte, 10 per tutto il web e 2 per
-    client. Oltre: `429 too_many_requests` con `Retry-After: 2`; se è
-    piena la sala di tutti, al client viene ridato il suo minuto.
+    `/route-directions`, 250 KB per `/image-outline-edits`, 100 KB per gli
+    altri lavori e per un tratto. Un corpo è letto fino a quanto dichiara
+    nel `Content-Length`; uno che non dichiara niente (mandato a pezzi)
+    può essere al più di 1 MB. Oltre, anche solo dichiarato: `413
+    http_error`, senza leggere.
+  - *Corpi in lettura insieme:* 60 per tutto il web e 4 per client. Chi
+    dichiara più di 1 MB è letto in una sala a parte, 10 per tutto il web
+    e **uno** per client (una persona manda una foto alla volta). Oltre:
+    `429 too_many_requests` con `Retry-After: 2`; se è piena la sala di
+    tutti, al client viene ridato il suo minuto.
   - Né il `408`, né il `413`, né il `429` della sala contano per il web.
     Così una richiesta tenuta aperta senza mandare niente non occupa un
     posto di tutti.

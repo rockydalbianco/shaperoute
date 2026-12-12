@@ -731,14 +731,25 @@ nella stessa PR), condizioni dell'accensione del web — scelte dell'utente,
 come X1, non codice:**
 
 - N1: quindici client con quattro POST di soli header ciascuno, riaperti
-  via via che scadono, tengono piena la sala dei corpi piccoli; cinque
-  client con due foto dichiarate e mai mandate tengono quella dei corpi
-  grandi fino a 90 secondi. Intanto lavori e tratti del web ricevono `429`
-  (ricerche, letture, account e telefoni vanno avanti). Prima di R1
-  bastavano tre indirizzi e trenta connessioni;
+  via via che scadono (ogni 5 secondi), tengono piena la sala dei corpi
+  piccoli. Intanto lavori e tratti del web ricevono `429` (ricerche,
+  letture, account e telefoni vanno avanti). Prima di R1 bastavano tre
+  indirizzi e trenta connessioni;
+- G1, quello che resta dopo i tre rimedi (sala scelta dalla dimensione
+  dichiarata, attesa guadagnata coi byte arrivati, un posto per client):
+  dieci client che tengono ciascuno un corpo grande in arrivo alla
+  velocità minima (50 KB al secondo: 4,5 MB in 90 secondi) occupano la
+  sala dei corpi grandi, e le foto e i percorsi lunghi del web ricevono
+  `429` finché dura. Un corpo dichiarato e mai mandato tiene un posto 5
+  secondi alla volta;
 - W4, di nuovo: il conto «per client» delle sale, come ogni altro, vale
   finché Caddy non ha `trusted_proxies`. Da ricontrollare a ogni modifica
   di Caddy;
+- trovato misurando gli schemi, non cambiato (è `schemas.py`): il `text`
+  di `POST /shape-readings` e i nomi `shape`, `activity`, `style`,
+  `placement`, `word` non hanno `maxLength` nei modelli: li rifiuta chi li
+  usa, dopo averli letti. Per il web li limita la dimensione del corpo;
+  per i telefoni solo i 16 MB di Caddy. Da dare a chi ha quei modelli;
 - il Caddyfile letto dalla prova è quello del repository: sul server gira
   `/etc/caddy/Caddyfile`, che deve restare uguale nei 16 MB.
 

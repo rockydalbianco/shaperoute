@@ -31,6 +31,7 @@ from route_engine.walking import (
     engine_activity,
 )
 from test_cycling import RESULT, TOWN, Network, finished, loading, two_networks
+from test_sport_registry_api import APP_ACTIVITIES
 
 from shaperoute_api.activities import RECORD_ACTIVITIES, RunActivity
 from shaperoute_api.activity_graphs import ActivityGraphs, check_supported
@@ -64,7 +65,8 @@ def test_walking_is_an_activity_of_the_api_with_its_distances() -> None:
     assert WALK_DISTANCE_M == (1_000, 30_000)
     assert API_DISTANCE_LIMITS_M["walking"] == WALK_DISTANCE_M
     contract = json.loads((CONTRACT / "contract.json").read_text())
-    assert contract["activities"] == list(API_ACTIVITIES)
+    # But sailing, drawn by the API before the app plans it (TASK-533 G2b).
+    assert contract["activities"] == list(APP_ACTIVITIES)
     assert contract["distance_limits_m"]["walking"] == [1_000, 30_000]
     request = json.loads((CONTRACT / "route-request-walking.json").read_text())
     assert RouteRequestBody.model_validate(request).activity == "walking"

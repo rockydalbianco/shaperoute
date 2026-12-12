@@ -1,0 +1,8 @@
+{
+  "error": {
+    "code": "shape_not_drawable",
+    "message": "at sea a sailing route is at most 9.26 km (5 NM), not 18.52 km",
+    "suggested_distance_m": 9260,
+    "reason": "sea_distance"
+  }
+}

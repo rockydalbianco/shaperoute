@@ -258,6 +258,13 @@ SAME_ROUTES_AS: dict[str, str] = {
     # read them and keep their fingerprint.
     "42901f1beed5": "878b6fa65bf8",  # every route but a swim
     "03c9f8f8d507": "7698d3c2abe3",  # the swims
+    # TASK-533 G2b: sailing out of ENGINE_ONLY into ENGINE_ACTIVITIES, last,
+    # the one file of the engine changed (activities/__init__.py): the other
+    # activities keep their order and their networks; every route of the
+    # proof drawn the same.
+    "0b00925addc1": "42901f1beed5",  # every route but a swim
+    "73b653bb3dc1": "03c9f8f8d507",  # the swims
+    "3321a6b785ab": "a2cf67bdcbaa",  # the app's paddling examples
 }
 # The letters that say what they draw with the pen up (TASK-522, ADR-0418):
 # the A and the Q drew only their `out` before, the A without its apex. Those

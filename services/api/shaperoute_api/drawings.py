@@ -867,11 +867,15 @@ class Drawings:
     def all_mine(self, user_id: int, reads: Reads = EVERYTHING) -> MyDrawingsBody:
         """The drawings of the account's runs, of the activities `reads`
         shows."""
+        # A run under sail on a route only for an app that reads it (TASK-533).
+        shown = reads.routes_sql(
+            "r.activity", "r.route IS NOT NULL", "r.track IS NOT NULL"
+        )
         with self.database.connect() as conn:
             rows = conn.execute(
                 f"SELECT {MINE_COLUMNS} FROM drawings d"
                 " JOIN runs r ON r.id = d.run_id WHERE r.user_id = %s"
-                f" AND {reads.sql('r.activity', 'r.track IS NOT NULL')}"
+                f" AND {shown}"
                 " ORDER BY r.started_at DESC, r.id DESC",
                 (user_id,),
             ).fetchall()

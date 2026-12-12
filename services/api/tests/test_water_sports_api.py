@@ -36,7 +36,7 @@ from test_personal_bests import (
     saved,
     signed_up,
 )
-from test_sport_registry_api import FIELD
+from test_sport_registry_api import APP_LATER, FIELD
 
 from shaperoute_api.activities import (
     RECORD_ACTIVITIES,
@@ -105,6 +105,11 @@ def test_the_contract_has_them_in_the_same_order() -> None:
 
 @each
 def test_no_route_is_planned_on_the_water_for_them(sport: str) -> None:
+    if sport in APP_LATER:
+        # Sailing is drawn by the API since part G2b, before the app plans it.
+        assert sport in API_ACTIVITIES and sport in SUPPORTED_ACTIVITIES
+        check_supported(sport)
+        return
     assert sport not in API_ACTIVITIES
     assert sport not in SUPPORTED_ACTIVITIES
     with pytest.raises(InvalidRequestError):
@@ -119,7 +124,7 @@ def test_the_sport(sport: str) -> None:
     registered = SPORTS_BY_ACTIVITY[sport]
     assert registered.record_only and not registered.trackless
     assert registered.bests is None and registered.zones is None
-    assert registered.description is None
+    assert (registered.description is None) == (sport not in APP_LATER)
     assert SPORT_TYPES[sport] == STRAVA[sport]
     assert gpx_type(sport) == sport
 

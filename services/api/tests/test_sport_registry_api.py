@@ -120,6 +120,14 @@ FIELD: tuple[str, ...] = (
 )
 
 
+# Drawn by the API before the app plans it: sailing since TASK-533 part G2b,
+# planned by the app with part G3, which moves it in the contract of the app
+# (run-activities.json, contract.json). Until then the contract keeps it
+# recorded without a shape, and so does its sport here (record_only).
+APP_LATER: tuple[str, ...] = ("sailing",)
+APP_ACTIVITIES = tuple(a for a in API_ACTIVITIES if a not in APP_LATER)
+
+
 def _without_since(table: dict[str, object]) -> list[tuple[str, object]]:
     """The items of `table` but the sports added since, in their order."""
     return [(name, value) for name, value in table.items() if name not in SINCE]
@@ -132,7 +140,7 @@ def test_the_sports_are_those_of_the_contract_in_its_order() -> None:
     assert names == contract["run_activities"]
     assert list(SPORTS_BY_ACTIVITY) == names
     planned = [s.activity for s in API_SPORTS if not s.record_only and not s.trackless]
-    assert tuple(planned) == API_ACTIVITIES
+    assert tuple(planned) == APP_ACTIVITIES
     assert list(get_args(RunActivity)) == names
 
 
@@ -240,7 +248,9 @@ def test_a_sport_recorded_without_a_shape_has_no_bests_nor_zones() -> None:
     for sport in API_SPORTS:
         if sport.record_only:
             assert sport.bests is None and sport.zones is None, sport.activity
-            assert sport.description is None, sport.activity
+            # But one the API draws before the app plans it.
+            if sport.activity not in APP_LATER:
+                assert sport.description is None, sport.activity
 
 
 def _imports(path: Path) -> set[str]:
@@ -292,5 +302,9 @@ def test_the_zones_in_memory_and_the_description_are_those_of_before() -> None:
         f"star or a moon, on its own network: no steps, raised kerbs, rough "
         f"surfaces or big roads without a sidewalk (TASK-414); "
         f"walking on the foot network of a run (TASK-371); "
-        f"gravel_biking is drawn as cycling, on the bike network (TASK-378)."
+        f"gravel_biking is drawn as cycling, on the bike network (TASK-378); "
+        f"sailing on a lake beyond 150 m of the shore, or at sea between 300 m "
+        f"and 1 NM of it and up to 5 NM, 2-10 NM, from a start on the shore, a "
+        f"shape of the catalogue only, where the server keeps the water "
+        f"(TASK-533)."
     )

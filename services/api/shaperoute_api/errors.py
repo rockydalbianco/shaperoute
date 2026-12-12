@@ -15,6 +15,8 @@ from route_engine.models import (
     InvalidRequestError,
 )
 from route_engine.optimizer import ShapeNotDrawableError
+from route_engine.sailing import ACTIVITY as SAILING
+from route_engine.sailing import NM_M, SeaDistanceError
 from route_engine.walking import API_DISTANCE_LIMITS_M
 from shaperoute_ai.reading import InvalidTextError, ModelUnavailableError
 
@@ -27,6 +29,9 @@ ENGINE_FAILED = "The route engine failed; see the API log."
 # (TASK-191, ADR-0164). Half a km: paddling routes are 1-5 km. The same on
 # the snow (TASK-413, ADR-0342), whose routes are 0.5-3 km.
 WATER_STEP_M = 500
+# Under sail, down to the whole nautical mile (TASK-533 G2b): the app offers
+# 2-10 NM, a mile at a time (the user's choice of 2026-12-05).
+SAIL_STEP_M = NM_M
 
 
 def error_of(exc: Exception, activity: str = "running") -> tuple[int, ErrorDetail]:
@@ -40,6 +45,8 @@ def error_of(exc: Exception, activity: str = "running") -> tuple[int, ErrorDetai
             code="shape_not_drawable",
             message=str(exc),
             suggested_distance_m=suggested_distance(exc.best_distance_m, activity),
+            # At sea a sail goes up to 5 NM (TASK-533 G2b): the app says so.
+            reason="sea_distance" if isinstance(exc, SeaDistanceError) else None,
         )
     if isinstance(exc, MapDataUnavailableError):
         return 503, ErrorDetail(code="map_data_unavailable", message=str(exc))
@@ -56,12 +63,15 @@ def suggested_distance(
     (TASK-031); 10-30 km by bike (TASK-190), 1-30 km on a walk (TASK-371).
     On the water and on the snow, down to the half km it fits at, and None
     when that is below the shortest route: a shorter one cannot be asked
-    (TASK-191; TASK-413, where a shape may fit at 0.2 km only)."""
+    (TASK-191; TASK-413, where a shape may fit at 0.2 km only); under sail
+    down to the whole nautical mile (TASK-533 G2b)."""
     if best_distance_m is None:
         return None
     low, high = API_DISTANCE_LIMITS_M.get(activity, DISTANCE_LIMITS_M["running"])
     if activity in FREE_ACTIVITIES:
-        fits = math.floor(best_distance_m / WATER_STEP_M) * WATER_STEP_M
+        step = SAIL_STEP_M if activity == SAILING else WATER_STEP_M
+        # The float of a whole mile asked back (9260.000001) is that mile.
+        fits = int(math.floor(best_distance_m / step + 1e-9) * step)
         return None if fits < low else min(fits, high)
     km = round(best_distance_m / 1000)
     return min(max(km * 1000, low), high)

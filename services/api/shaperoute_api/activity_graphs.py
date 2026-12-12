@@ -25,11 +25,13 @@ from route_engine.models import (
 )
 from route_engine.network import OsmnxSource, download_box
 from route_engine.optimizer import GraphLoader
+from route_engine.sailing import ACTIVITY as SAILING
 from route_engine.walking import API_ACTIVITIES, drawn_as
 from route_engine.water import WaterSource
 
 from shaperoute_api.graphs import MAX_ZONES, ZoneGraphs
 from shaperoute_api.paddling import ServerWater
+from shaperoute_api.sailing import FilesOnlyWater
 from shaperoute_api.snowshoeing import ServerSnow, SnowGround
 from shaperoute_api.sports import API_SPORTS
 
@@ -121,11 +123,14 @@ def source_for(graphs: Graphs, activity: str) -> GraphLoader:
 
 def water_for(graphs: Graphs, activity: str) -> WaterSource:
     """The water a route of `activity` is drawn on (TASK-191): an API with
-    one graph loader only, as the tests give, has none."""
+    one graph loader only, as the tests give, has none. A sail's is the same
+    water read from its files only (sailing.FilesOnlyWater, TASK-533 G2b)."""
     check_supported(activity)
     water = graphs.water if isinstance(graphs, ActivityGraphs) else None
     if water is None:
         raise InvalidRequestError(f"no {activity} routes on this API")
+    if activity == SAILING:
+        return FilesOnlyWater(water)
     return water
 
 

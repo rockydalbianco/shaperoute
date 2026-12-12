@@ -71,6 +71,9 @@ CATALOG_SQL = "r.shape IN (" + ", ".join(f"'{n}'" for n in SUPPORTED_SHAPES) + "
 # The end is the first point plus the whole time, pauses included (the M of
 # the run's last point), never less than the counted time; an activity
 # without a time, or one that ends after `%(now)s`, does not enter.
+# The phone's clock is not ours: it must also be 24 hours since the server
+# saved the run (`r.created_at`; the user's choice of 2026-12-11), so a run
+# sent late waits 24 hours from when it arrived.
 # `%(now)s` is the caller's clock: every query with these takes it by name.
 # The seconds are capped (MAX_SECONDS, ten years): one absurd run never makes
 # every query fail with «interval out of range».
@@ -80,7 +83,8 @@ TIMED_SQL = "coalesce(r.duration_s > 0, false)"
 SETTLED_SQL = (
     f"coalesce({TIMED_SQL} AND r.started_at + make_interval(secs => least("
     " greatest(r.duration_s, coalesce(ST_M(ST_EndPoint(r.track)), 0)),"
-    f" {MAX_SECONDS})) <= %(now)s - interval '{SETTLE_HOURS} hours', false)"
+    f" {MAX_SECONDS})) <= %(now)s - interval '{SETTLE_HOURS} hours'"
+    f" AND r.created_at <= %(now)s - interval '{SETTLE_HOURS} hours', false)"
 )
 # Let in: a shape of the catalogue, unless the person who runs MuW took it
 # out after a «Report» (gallery_build --hide), or a word, a photo or a hand

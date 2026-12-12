@@ -41,7 +41,13 @@ Headers = dict[str, str]
 
 @pytest.fixture
 def client(database: Database, wall: WallClock) -> TestClient:  # noqa: F811
-    return api(database, wall)
+    made = api(database, wall)
+    _databases[id(made)] = database
+    return made
+
+
+# The database behind each test's client, for posted().
+_databases: dict[int, Database] = {}
 
 
 def bob_of(client: TestClient) -> Headers:
@@ -60,7 +66,21 @@ def posted(client: TestClient, who: Headers, **changes: Any) -> str:
     n = next(_runs)
     key = f"gallery{n:08d}"
     saved(client, who, key=key, days_later=-n, **changes)
-    return str(drawn(client, who, key=key, visibility=visibility)["id"])
+    drawing_id = str(drawn(client, who, key=key, visibility=visibility)["id"])
+    uploaded_at_its_end(_databases[id(client)], drawing_id)
+    return drawing_id
+
+
+def uploaded_at_its_end(db: Database, drawing_id: str) -> None:
+    """The server saved the run when it ended, as a phone does (the API
+    writes the test's wall clock)."""
+    with db.connect() as conn:
+        conn.execute(
+            "UPDATE runs r SET created_at = r.started_at + make_interval(secs =>"
+            " greatest(r.duration_s, coalesce(ST_M(ST_EndPoint(r.track)), 0)))"
+            " FROM drawings d WHERE d.id = %s AND r.id = d.run_id",
+            (drawing_id,),
+        )
 
 
 def turn(client: TestClient, who: Headers, on: bool, adult: bool = True) -> Any:
@@ -267,7 +287,8 @@ def ended(db: Database, drawing_id: str, ago: timedelta, **run: Any) -> None:
             )
         conn.execute(
             "UPDATE runs r SET started_at = %(end)s - make_interval(secs =>"
-            " greatest(r.duration_s, coalesce(ST_M(ST_EndPoint(r.track)), 0)))"
+            " greatest(r.duration_s, coalesce(ST_M(ST_EndPoint(r.track)), 0))),"
+            " created_at = %(end)s"
             " FROM drawings d WHERE d.id = %(id)s AND r.id = d.run_id",
             {"end": WallClock()() - ago, "id": drawing_id},
         )
@@ -395,3 +416,24 @@ def test_the_example_run_draws_a_shape() -> None:
     # The tests above rest on it: a star of the catalogue with its route.
     body = run()
     assert body["shape"] == "star" and body["points"]
+
+
+def test_a_drawing_sent_late_waits_24_hours_from_its_arrival(
+    client: TestClient, database: Database  # noqa: F811
+) -> None:
+    me = signed_up(client)
+    turn(client, me, True)
+    late = posted(client, me)
+    # Ended three days ago by the phone's clock, but the server got it an
+    # hour ago: the phone's clock is not ours.
+    ended(database, late, timedelta(days=3))
+    with database.connect() as conn:
+        conn.execute(
+            "UPDATE runs r SET created_at = %s FROM drawings d"
+            " WHERE d.id = %s AND r.id = d.run_id",
+            (WallClock()() - timedelta(hours=1), late),
+        )
+    assert shown(database) == [] and state(client, me, late) == "soon"
+    now = WallClock()()
+    assert shown(database, now + timedelta(hours=22, minutes=59)) == []
+    assert shown(database, now + timedelta(hours=23)) == [late]

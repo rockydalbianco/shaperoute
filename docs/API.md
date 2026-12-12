@@ -5839,7 +5839,11 @@ codice e le condizioni (`GALLERY_SQL`, `GALLERY_STATE_SQL`) in
   La fine è il primo punto (`runs.started_at`) più tutto il tempo, pause
   comprese (la M dell'ultimo punto della traccia), mai meno di
   `duration_s`. Un'attività senza tempo (`duration_s = 0`) o che finisce
-  dopo l'ora di chi chiede non entra. L'ora è quella di chi chiede
+  dopo l'ora di chi chiede non entra. E devono essere passate 24 ore
+  anche da quando il server ha salvato l'attività (`runs.created_at`,
+  scelta dell'utente del 2026-12-11): l'orologio del telefono non è il
+  nostro, e un'attività mandata in ritardo aspetta 24 ore dal suo arrivo.
+  L'ora è quella di chi chiede
   (`%(now)s`: l'orologio dell'API, o della build). La traccia si apre solo
   per i disegni lasciati entrare, e i secondi hanno un tetto di dieci anni
   (`MAX_SECONDS`): una corsa assurda non fa fallire le letture.

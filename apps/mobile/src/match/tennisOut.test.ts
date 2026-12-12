@@ -1,4 +1,5 @@
 import { setCurrentOwner } from "../account/currentOwner";
+import { forgetPhoneDataOf } from "../account/phoneOwners";
 import { answers as answered } from "../account/testing";
 import { COURT_MATCHES_ON } from "./courtOn";
 import {
@@ -6,6 +7,7 @@ import {
   loadCourtOutbox,
   sendWaitingCourtMatches,
 } from "./courtOut";
+import { loadTennisChoices, rememberTennisChoices } from "./tennisChoices";
 import { newTennis, tennisGame, tennisTap, withTennisSetup } from "./tennisState";
 import { loadTennisMatch, saveTennisMatch } from "./tennisStore";
 import { keepTennisMatchOfRun } from "./tennisOut";
@@ -99,4 +101,28 @@ test("it is sent as basketball's, to /me/court-matches", async () => {
   expect(url).toBe("http://api/me/court-matches/a");
   expect(JSON.parse(String(init.body)).sets).toEqual([{ us: 6, them: 0 }]);
   expect(loadCourtOutbox()).toEqual([]);
+});
+
+test("an account let go takes its match, its queue and its choices along", () => {
+  for (const owner of [OWNER, 8]) {
+    setCurrentOwner(owner);
+    saveTennisMatch(newTennis("tennis", NOW + owner));
+    rememberTennisChoices({ format: "doubles", side: "left_side" });
+    saveTennisMatch(padel());
+    keepTennisMatchOfRun(owner, `run-${owner}`, "padel", track, at, ON);
+    saveTennisMatch(newTennis("tennis", NOW + owner));
+  }
+  forgetPhoneDataOf(OWNER);
+  expect(loadCourtOutbox().map((item) => item.key)).toEqual(["run-8"]);
+  setCurrentOwner(OWNER);
+  expect(loadTennisMatch()).toBeNull();
+  expect(loadTennisChoices()).toEqual({ format: null, side: null });
+  setCurrentOwner(8);
+  expect(loadTennisMatch()?.startedMs).toBe(NOW + 8);
+  expect(loadTennisChoices().format).toBe("doubles");
+  for (const [uri, text] of written) {
+    if (/tennis-|court-match/.test(uri)) {
+      expect(text).not.toContain('"owner":7');
+    }
+  }
 });

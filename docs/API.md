@@ -45,6 +45,13 @@ to Strava», più sotto): un browser non ha la chiave. Così anche `GET
 limite); il polling dei job è GET e non conta. La chiave non si passa mai
 da riga di comando.
 
+Per l'app nel browser (TASK-594, ADR-0460) c'è una seconda chiave,
+`SHAPEROUTE_WEB_API_KEY`: almeno 16 caratteri e **diversa** da
+`SHAPEROUTE_API_KEY`, altrimenti l'API non parte. Senza, non esiste niente
+di quanto segue (nessun CORS, nessun cookie), come prima. Con, l'API
+stampa «Web app on: https://app.getmuw.app, with its own key» e vale
+«L'app nel browser», più sotto.
+
 Con `SHAPEROUTE_DATABASE_URL` (un indirizzo `postgresql://…`) l'API usa il
 database degli account (TASK-114, `DATABASE.md`): all'avvio applica le
 migrazioni che mancano e lo scrive; se il database non risponde, non
@@ -1626,6 +1633,98 @@ Tipi e esempi in `shared-types` (`SignUpRequest`, `SignInRequest`,
   già aperta («Change email») hanno un conto loro, che ferma il login da
   ogni IP. I conti stanno in memoria: valgono perché l'API è un solo
   processo HTTP. Il limite dei POST di `SHAPEROUTE_RATE_LIMIT` vale in più.
+
+### L'app nel browser (TASK-594 parti S e S2, ADR-0460)
+
+Solo con `SHAPEROUTE_WEB_API_KEY` impostata (`web_session.py`,
+`web_limits.py`). I telefoni non cambiano in niente: una loro richiesta
+non è mai «del web», e un cookie che mandassero non viene letto.
+
+**Quando una richiesta è del web.** Porta la chiave del web in `X-API-Key`
+**e** `Origin: https://app.getmuw.app`, scritto esattamente così
+(l'origine è una costante del codice, nessuna variabile la allarga). La
+chiave del web sta nel JavaScript della pagina, quindi non è un segreto:
+da sola, senza quell'origine, risponde `401 unauthorized`; e la chiave dei
+telefoni mandata da quell'origine risponde `401 unauthorized` lo stesso.
+
+**La sessione è un cookie**, non un token che la pagina possa leggere:
+
+```
+__Host-muw-session=<token>; Max-Age=7776000; Path=/; Secure; HttpOnly; SameSite=Strict
+```
+
+È la stessa sessione di «Account» (stessa riga, stessi 90 giorni
+dall'ultimo uso), tenuta altrove.
+
+| Richiesta dal web | Cosa cambia rispetto al telefono |
+|---|---|
+| `POST /accounts`, `POST /session` | la risposta è `{ "user": User }`, **senza `token`**, e porta `Set-Cookie`; se la richiesta arrivava con un cookie valido, quella sessione viene chiusa |
+| qualsiasi richiesta | l'`Authorization` che portasse viene buttato: conta solo il cookie, che l'API trasforma da sé in `Bearer` per il resto del codice |
+| `GET /me` con `200` | il cookie viene riscritto (altri 90 giorni nel browser) |
+| `DELETE /session` | il cookie viene tolto con **qualsiasi** risposta dell'API (anche `401`, `429`, `500`); non con il `401 unauthorized` di una chiave sbagliata |
+| `DELETE /me` con `2xx` | il cookie viene tolto |
+| `POST /session/{provider}` | `503 provider_unavailable`: nel browser si entra con email e password, per ora |
+
+**CORS**, solo verso quell'origine: `Access-Control-Allow-Origin:
+https://app.getmuw.app`, `Access-Control-Allow-Credentials: true`, `Vary:
+Origin`; esposti `Retry-After`, `Content-Disposition`, `ETag`. Il
+preflight (`OPTIONS`) risponde `204` e ammette `GET, POST, PUT, PATCH,
+DELETE` con le intestazioni `X-API-Key`, `Content-Type`, `If-None-Match`,
+`X-MuW-Reads`, `X-Phone-Id` (non `Authorization`), valido 10 minuti. Le
+risposte al web senza un loro `Cache-Control` sono `no-store`.
+
+**Cosa non risponde al web** (`404 http_error`): `/docs`, `/redoc`,
+`/openapi.json` e quello che fa solo un telefono — `/me/live-shares…`,
+`/way-back` (il ritorno al percorso mentre si corre), `/me/push-token…`,
+`/people/from-contacts`, `/phone-zones/…` (una voce per ogni parte di
+`PHONE_ONLY` in `apps/mobile/src/web/hiddenOnWeb.ts`).
+
+**I limiti del web** (in più del limite dei POST), contati in memoria e
+azzerati a ogni riavvio. Un client è l'indirizzo che arriva da Caddy; un
+IPv6 conta per il suo `/64`.
+
+| Cosa | Per client | Per tutto il web |
+|---|---|---|
+| ogni richiesta, GET compresi | 300 al minuto | — |
+| il preflight | 600 al minuto | — |
+| ricerche: `GET /places`, `/cities`, `/city-suggestions`, `/nearby-cities` | 40 al minuto | — |
+| lavori del motore e del modello: `POST /route-jobs`, `/image-route-jobs`, `/themed-route-jobs`, `/routes`, `/image-outlines`, `/image-outline-edits`, `/shape-readings`, `/route-directions` | 10 al minuto | 30 al minuto |
+| tratti disegnati a mano: `POST /stroke-matches` (uno a ogni dito alzato) | 40 al minuto | 300 al minuto |
+| ricerche del giorno (le quattro sopra, più `POST /themed-route-jobs`, che cerca i suoi posti) | 200 in 24 ore | 750 in 24 ore |
+
+- Oltre un limite al minuto: `429 too_many_requests` con `Retry-After`.
+- Oltre un tetto del giorno: il `503 http_error` di un'API senza la chiave
+  della ricerca («Place search is off on this API.», «City search is off
+  on this API.», «Nearby towns are off on this API.», «Themed routes are
+  off on this API.»). Per i luoghi l'app chiede allora a Photon da sé
+  (ADR-0029); per le città lo fa l'app web (`cityFallback.ts`).
+- Il tetto dei lavori di tutto il web è chiesto prima di quello del giorno:
+  un percorso a tema fermato lì non spende ricerche.
+- I due tetti «per tutto il web» (lavori e tratti) sono contati
+  all'ingresso, quindi valgono anche per quello che sta girando, e il
+  colpo viene **restituito** quando l'API rifiuta la richiesta (ogni
+  `4xx`) o la manda altrove (ogni `3xx`, per esempio un percorso scritto
+  con la barra finale). Restano contati i `2xx`, i `5xx` e una richiesta
+  che non riceve risposta. Un corpo che l'API non accetta tiene il posto
+  per il momento che serve a dirlo; uno che non arriva, o mandato
+  lentamente di proposito, lo tiene finché il server lo aspetta: è il
+  punto R1 di `tasks/TASK-594.md` (PR #2288), da chiudere nel codice
+  prima dell'accensione del web.
+- I tratti hanno tetti loro, più larghi, e non spendono quelli dei lavori
+  (né il contrario): chi disegna una parola a mano manda dieci o quindici
+  tratti, e non deve consumare i percorsi degli altri. La sonda
+  `GET /stroke-matches` non è un tratto.
+- Le rotte che rispondono **senza account** sono nominate una per una in
+  `services/api/tests/test_web_limits.py` (`OPEN_WITHOUT_AN_ACCOUNT`): una
+  rotta nuova senza account fa fallire quella prova finché non si decide
+  se una pagina può chiamarla, e con quale limite.
+- Le tabelle non crescono oltre 20.000 client: un'ondata di indirizzi
+  diversi le riempie e viene rifiutata, senza rallentare i telefoni.
+
+Il lato dell'app (da TASK-594 parte A2a, non ancora montato): `webFetch.ts`
+manda le richieste all'API con `credentials: "include"` e mai con
+`Authorization`; `owedSignOut.ts` ripete `DELETE /session` finché l'API non
+ha risposto.
 
 ### Sign in with Apple and Google (TASK-322, ADR-0282)
 
@@ -3840,7 +3939,14 @@ con le sue serie. Token richiesto; tipi in `shared-types/src/gym.ts`
   `hike`, `climb_m` (100–5000), `on` facoltativo (`YYYY-MM-DD`); con un
   obiettivo `weeks` arriva a 24. Un'app di prima non mostra «Today» in un
   giorno fuori (non ha né corsa né esercizi), ne mostra il nome nella lista
-  e, salvando di nuovo la scheda, tiene `outing` e `target`.
+  e, salvando di nuovo la scheda, tiene `outing` e `target`. Il programma
+  può avere `shapes` (TASK-600, ADR-0466), una forma per ogni corsa: il
+  nome della tabella da cui il telefono ricava la forma di ogni giorno
+  (oggi solo `"v1"`; un altro valore è `422`). Resta solo con un `target`
+  di corsa da 5000, 10 000 o 21 097 m; con un altro obiettivo, o senza, il
+  campo cade e la scheda si tiene. Un'app di prima non lo manda: salvando
+  di nuovo la scheda la lascia senza forme, con le stesse distanze. Una
+  scheda pubblicata nel Feed tiene `shapes`.
 - **Fuori per costruzione**: niente record personali, gioco delle forme,
   GPX, Strava (`POST /me/activities/{key}/strava` è `422`, non ha una
   traccia da caricare). `PUT /me/activities/{key}` con `activity: "gym"`
@@ -6580,6 +6686,98 @@ gruppo cancellato partono dopo la risposta, in un solo compito per
 richiesta: «Send» e «Publish» non aspettano i destinatari. Le righe della
 campanella arrivano con loro. Le righe più vecchie di 90 giorni si tolgono
 al più ogni 10 minuti; nessuna lettura le mostra intanto.
+
+#### Group shapes — le forme di gruppo (TASK-602 parte A, ADR-0468)
+
+Un gruppo disegna insieme una forma grande: il percorso è uno solo, già
+fatto dal motore (Disegna o un Preferito), tagliato in pezzi uguali; ogni
+membro ne prende uno e lo corre o pedala. È una cosa fatta insieme, non una
+gara: niente classifiche, e una forma che finisce i giorni resta com'è
+arrivata, mai «fallita». Nessuna AI e nessun calcolo di percorso: il server
+taglia e confronta, non disegna. Codice in `group_shapes.py` (rotte, push,
+orologio) e `group_shape_rules.py` (taglio e controllo, puri); tipi e taglio
+uguale nell'app in `shared-types` `groupShapes.ts`; esempi in
+`fixtures/group-shape*.json`. Non c'è un interruttore sul server: le rotte
+rispondono dal passo che le porta, e l'app le usa solo con la parte B.
+
+**Le rotte** (sessione obbligatoria, `401` senza; chi non è membro del
+gruppo riceve `404`, come se la forma non ci fosse):
+
+- **`POST /groups/{group_id}/shapes`** → `201` con la forma. Il corpo è
+  quello di un Preferito (`FavoriteRequestBody`: `activity`, `city`,
+  `shape`/`word`/`style`, `distance_m`, `route_m`, `similarity`, `points`,
+  `on_foot`, `rotation_deg`) più `title` (1–60 caratteri su una riga,
+  passato dal filtro dei commenti), `pieces` (2–20) e `days` (1–30, 7 se
+  manca). Errori: `422` con un percorso che ha tratti a penna alzata
+  (`on_foot` non vuoto: non si può ancora tagliare), con più pezzi che
+  membri del gruppo o con un titolo sbagliato; `409` se il gruppo ha già
+  una forma in corso (una per volta, controllato con la riga del gruppo
+  bloccata). Qualsiasi membro la può iniziare.
+- **`GET /groups/{group_id}/shapes`** → `{shapes}`: le ultime 20 forme del
+  gruppo, la più recente prima, come schede (`id`, `title`, `activity`,
+  `shape`, `word`, `distance_m`, `pieces`, `pieces_done`, `starts_at`,
+  `ends_at`, `status`).
+- **`GET /group-shapes/{shape_id}`** → la forma intera: i campi del
+  percorso, `points`, `starts_at`, `ends_at`, `status`, `done_at`,
+  `pieces_done`, `started_by` (persona o `null`), `can_cancel` e `pieces`.
+  Ogni pezzo ha `n` (1…N), `points` (il suo tratto della linea),
+  `length_m`, `state` (`free`/`held`/`done`), `person` (chi lo tiene o
+  l'ha fatto, con nome e foto; `null` se libero, se l'account non c'è più
+  o è nascosto per un blocco) e `mine`.
+- **`DELETE /group-shapes/{shape_id}`** → `204`: annulla. Solo chi l'ha
+  iniziata, l'admin o i co-admin (`403` per gli altri); `409` se non è più
+  in corso.
+- **`PUT /group-shapes/{shape_id}/pieces/{n}`** → prende il pezzo `n`,
+  risponde con la forma. Un pezzo per persona alla volta (`409` se ne tiene
+  già uno: prima lo lascia); `409` se il pezzo è già preso o fatto, o se la
+  forma non è più in corso. Dalla fine dei giorni non si prende più niente.
+- **`DELETE /group-shapes/{shape_id}/pieces/{n}`** → lascia il pezzo,
+  risponde con la forma; `409` se non è suo o è già fatto.
+- **`POST /group-shapes/{shape_id}/pieces/{n}/run`** con `{key}` (la
+  chiave dell'attività già salvata, `^[a-z0-9]{8,40}$`) → `{done,
+  covered, shape}`. Il server confronta la traccia salvata con il tratto
+  del pezzo (`route_engine.track_score.score_track`, la stessa misura di
+  «quanto hai seguito il percorso»): il pezzo è fatto con `covered ≥ 0,8`.
+  Altrimenti non si scrive niente e l'app mostra quanto mancava. Errori:
+  `404` se l'attività non è dell'account; `422` se non è registrata con MuW
+  (`source` diverso da `muw`), se è di un altro sport (a piedi: corsa,
+  camminata, escursione; in bici: bici, gravel, mountain bike) o se è
+  partita fuori dai giorni della forma; `409` se la stessa attività ha già
+  fatto un altro pezzo, se il pezzo non è di chi chiama o se la forma è
+  finita. Il salvataggio delle attività (`PUT /me/activities/{key}`) non sa
+  niente delle forme: il legame lo fa l'app, dopo.
+
+**Lo stato** (`status`): `going` fino a 3 ore dopo `ends_at` (il tempo per
+salvare e collegare una corsa finita all'ultimo momento), poi `over`;
+`done` quando l'ultimo pezzo è fatto; `cancelled` se annullata.
+
+**I pezzi** non si salvano: sono il taglio della linea in N tratti di
+uguale lunghezza, misurata in metri sul piano tangente al primo punto. Il
+taglio è uguale sul server e nel telefono (`groupShapePiecesOf`), provato
+con `group-shape-pieces.json`. Un membro che esce dal gruppo non tiene più
+niente: il suo pezzo torna libero (letto così, nessuna riga cambia); un
+pezzo già fatto resta fatto.
+
+**Cosa non esce mai**: la traccia di chi corre, i tempi, il passo, il
+punto di partenza. Gli altri membri vedono solo il tratto pianificato del
+pezzo e chi lo tiene o l'ha fatto.
+
+**I push** (`push.py`, dopo la risposta), con il nome del gruppo come
+titolo e il titolo della forma nel testo, nelle 5 lingue:
+
+- `group_shape_new`: ai membri, tranne chi l'ha iniziata e chi ha
+  silenziato il gruppo;
+- `group_shape_piece_done`: agli altri che tengono o hanno fatto un pezzo;
+- `group_shape_done`: a ogni membro che non ha silenziato il gruppo e a
+  chiunque abbia partecipato;
+- `group_shape_ending`: agli stessi, un giorno prima della fine, una volta
+  sola (`ending_told_at`), da `ShapeClock`, un orologio del processo
+  dell'API che guarda ogni 15 minuti. Con un solo pezzo mancante il testo è
+  al singolare (`group_shape_ending_one`).
+
+I `data` del push sono `{kind, group_shape_id, group_id}`; la campanella
+tiene `group_shape_id`.
+
 ### Yoga classes (TASK-548 parte A, ADR-0432)
 
 Le lezioni di yoga dal vivo tenute da insegnanti approvati, per ora solo
@@ -7047,6 +7245,9 @@ motore, in una parola.
 | Il motore viola le sue regole (ADR-0026) o altro imprevisto | 500 | `engine_error` |
 | Indirizzo o metodo sbagliato | 404, 405 | `http_error` |
 | Con `SHAPEROUTE_API_KEY` impostata: `X-API-Key` mancante o sbagliata (TASK-081) | 401 | `unauthorized` |
+| Dal web (TASK-594): un percorso che non risponde al web | 404 | `http_error` |
+| Dal web (TASK-594): oltre un limite al minuto del web | 429 | `too_many_requests` |
+| Dal web (TASK-594): oltre un tetto del giorno delle ricerche | 503 | `http_error` |
 | Più di `SHAPEROUTE_RATE_LIMIT` POST in un minuto dallo stesso client (default 30; `Retry-After` in secondi) | 429 | `too_many_requests` |
 | Account: 5 password sbagliate in 15 minuti per la stessa email (`Retry-After` in secondi) | 429 | `too_many_requests` |
 | Account: iscrizione con un'email già usata | 409 | `email_taken` |

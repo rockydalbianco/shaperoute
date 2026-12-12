@@ -1215,6 +1215,40 @@ Migrazione `0114_gallery.sql` (TASK-596 parte A, ADR-0462, `API.md`
   `data_copy.USER_COLUMNS`). Test in `test_gallery.py` e
   `test_data_copy.py`.
 
+Migrazione `0116_group_shapes.sql` (TASK-602 parte A, ADR-0468, `API.md`
+«Group shapes — le forme di gruppo»; il numero è del Coordinatore):
+
+- **`group_shapes`**: una forma di un gruppo. `id` (uuid casuale),
+  `group_id` (`CASCADE` su `groups`), `created_by` (`SET NULL` su
+  `users`: la forma resta senza nome), `title` (1–60). Il percorso come lo
+  tiene un Preferito: `activity`, `city`, `shape`, `word`, `style`,
+  `distance_m`, `route_m`, `similarity`, `line` (`LineString` WGS84),
+  `on_foot` (`jsonb`, oggi sempre `[]`), `rotation_deg`. Poi `pieces`
+  (2–20), `starts_at`, `ends_at` (dopo `starts_at`), `cancelled_at`,
+  `done_at` (l'ultimo pezzo fatto) ed `ending_told_at` (quando è partito
+  «1 day left», una volta sola). Indici: `(group_id, starts_at DESC)` per
+  la lista del gruppo, `created_by`, e `ends_at` delle forme ancora aperte
+  per l'orologio. «Una forma in corso per gruppo» non è un indice (la
+  scadenza non può stare in una condizione): si controlla con la riga del
+  gruppo bloccata.
+- **`group_shape_pieces`**: un pezzo, chiave `(shape_id, n)` con `n`
+  1–20, `CASCADE` sulla forma. `holder_id` e `held_at` (chi lo tiene),
+  `done_by`, `done_run_id` (`SET NULL` su `runs`), `covered` (0–1) e
+  `done_at`. Il tratto del pezzo non si salva: lo taglia
+  `group_shape_rules.pieces_of` da `line` e `pieces`. Indici unici: un
+  pezzo tenuto e non fatto per persona in ogni forma, una corsa per un
+  solo pezzo di una forma. Indici sulle tre chiavi verso `users` e `runs`.
+  Chi esce dal gruppo non tiene più niente: si legge così, nessuna riga
+  cambia.
+- **Cancellare l'account**: `created_by`, `holder_id` e `done_by`
+  diventano `NULL` (il pezzo fatto resta fatto, senza nome),
+  `done_run_id` pure quando va via la corsa. Le tre colonne sono nella
+  copia dei dati dell'account (`data_copy.USER_COLUMNS`). Cancellare il
+  gruppo cancella forme e pezzi. Test in `test_group_shapes.py`.
+- **Le copie notturne**: le due tabelle restano nelle copie, come le corse
+  di gruppo: la linea è un percorso pianificato, non una posizione di
+  qualcuno, e `runs` a cui punta `done_run_id` è anch'essa nelle copie.
+
 Migrazione `0054_ski_resorts.sql` (TASK-406 parte A, ADR-0338, `API.md`
 «Ski resorts»; il numero è del Coordinatore):
 

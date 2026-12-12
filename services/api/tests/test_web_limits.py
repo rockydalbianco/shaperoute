@@ -20,7 +20,7 @@ from route_engine.network import FileSource
 
 from shaperoute_api import __main__ as entry
 from shaperoute_api import app as app_module
-from shaperoute_api import nearby_cities
+from shaperoute_api import nearby_cities, schemas
 from shaperoute_api.access import (
     KEY_HEADER,
     KEY_VARIABLE,
@@ -65,8 +65,10 @@ from shaperoute_api.web_limits import (
     WebLimits,
     body_wait_s,
     client_key,
+    is_large,
     most_bytes,
     not_for_web,
+    path_bytes,
     plain,
 )
 from shaperoute_api.web_session import (
@@ -1549,39 +1551,78 @@ async def post(
 
 
 def test_the_numbers_of_the_bodies() -> None:
-    # Agreed with the Coordinatore on 2026-12-10/12 (reviews R1, F1, F2).
+    # Agreed with the Coordinatore on 2026-12-10/13 (reviews R1, F1, F2, G1).
     assert (BODY_WAIT_S, BODY_SLOWEST_BYTES_S, BODY_WAIT_MOST_S) == (5.0, 50_000, 90.0)
     assert (BODIES_AT_ONCE, BODIES_AT_ONCE_A_CLIENT) == (60, 4)
-    assert (LARGE_BODIES_AT_ONCE, LARGE_BODIES_AT_ONCE_A_CLIENT) == (10, 2)
+    # A person sends one photo at a time.
+    assert (LARGE_BODIES_AT_ONCE, LARGE_BODIES_AT_ONCE_A_CLIENT) == (10, 1)
     assert (MAX_BODY_BYTES, LARGE_BODY_BYTES) == (16_000_000, 1_000_000)
     # The largest is the size Caddy gives the paths that are not media.
     caddy = (REPO / "deploy" / "Caddyfile").read_text(encoding="utf-8")
     assert re.search(r"request_body @other \{\s*max_size 16MB", caddy)
     assert max(BODY_BYTES.values()) == MAX_BODY_BYTES
     # What is read at once stays far below the memory the server has free
-    # (666 MB with the photos' model loaded): 160 MB and 30 MB at most.
-    large = [most for most in BODY_BYTES.values() if most > LARGE_BODY_BYTES]
-    small = [most for most in BODY_BYTES.values() if most <= LARGE_BODY_BYTES]
-    assert LARGE_BODIES_AT_ONCE * max(large) <= 160_000_000
-    assert BODIES_AT_ONCE * max(small) <= 30_000_000
+    # (666 MB with the photos' model loaded): 160 MB and 60 MB at most.
+    assert LARGE_BODIES_AT_ONCE * MAX_BODY_BYTES <= 160_000_000
+    assert BODIES_AT_ONCE * LARGE_BODY_BYTES <= 60_000_000
+
+
+# The strings a request's schema gives no length (no maxLength): each with
+# the most it is ever accepted with, and what refuses a longer one. The
+# models take them as they come; the handlers refuse them. For the web the
+# size of the body (BODY_BYTES) is what bounds them first. A new string
+# without a length fails the test below until it has a line here.
+UNSIZED_STRINGS: dict[str, int] = {
+    # Names of the API's own lists (shapes, sports, styles, placements):
+    # an unknown one is a 422; the longest known is far shorter.
+    "shape": 64,
+    "activity": 64,
+    "style": 64,
+    "placement": 64,
+    # words.MAX_WORD_LETTERS letters, and a word may be spelled with spaces.
+    "word": 4 * schemas.MAX_WORD_LETTERS,
+    # shaperoute_ai.reading.MAX_TEXT_LENGTH characters, four bytes each.
+    "text": 4 * schemas.MAX_TEXT_LENGTH,
+}
+# The lists of lines a schema gives no length inside (no maxItems on the
+# inner list): the points they may hold **in all**, which the engine
+# checks (image_outline.py, outline_edits.py; the fields' descriptions).
+UNSIZED_LINES: dict[str, int] = {
+    "strokes": schemas.MAX_DETAIL_POINTS,
+    "image_strokes": schemas.MAX_DETAIL_POINTS,
+    "pieces": schemas.MAX_SUBJECT_POINTS,
+}
+
+
+class NoEnd(Exception):
+    """A schema that sets no end to a value, and nothing here says one."""
 
 
 def schema_bound(
-    schema: dict[str, Any], schemas: dict[str, Any], depth: int = 0
+    schema: dict[str, Any], schemas_: dict[str, Any], name: str = "", depth: int = 0
 ) -> int:
-    """About the most bytes a JSON value of `schema` can be; -1 when the
-    schema itself sets no end to it (a list with no maxItems)."""
+    """About the most bytes a JSON value of `schema` can be. Raises NoEnd
+    for a string with no maxLength or a list with no maxItems that is not
+    named in UNSIZED_STRINGS or UNSIZED_LINES."""
     if depth > 12:
-        return 50
+        raise NoEnd(f"{name}: too deep")
     if "$ref" in schema:
-        return schema_bound(schemas[schema["$ref"].split("/")[-1]], schemas, depth + 1)
+        inner = schemas_[schema["$ref"].split("/")[-1]]
+        return schema_bound(inner, schemas_, name, depth + 1)
     for some in ("anyOf", "oneOf"):
         if some in schema:
-            each = [schema_bound(one, schemas, depth + 1) for one in schema[some]]
-            return -1 if -1 in each else max(each)
+            return max(
+                schema_bound(one, schemas_, name, depth + 1) for one in schema[some]
+            )
     kind = schema.get("type")
     if kind == "string":
-        return int(schema.get("maxLength", 200)) + 2
+        if "enum" in schema:
+            return max(len(str(one)) for one in schema["enum"]) + 2
+        if "maxLength" in schema:
+            return int(schema["maxLength"]) + 2
+        if name in UNSIZED_STRINGS:
+            return UNSIZED_STRINGS[name] + 2
+        raise NoEnd(f"the string «{name}» has no maxLength")
     if kind in ("number", "integer"):
         return 25
     if kind in ("boolean", "null"):
@@ -1589,69 +1630,131 @@ def schema_bound(
     if kind == "array":
         if "prefixItems" in schema:
             each = [
-                schema_bound(one, schemas, depth + 1) for one in schema["prefixItems"]
+                schema_bound(one, schemas_, name, depth + 1)
+                for one in schema["prefixItems"]
             ]
-            return -1 if -1 in each else sum(one + 1 for one in each) + 2
-        inside = schema_bound(schema.get("items") or {}, schemas, depth + 1)
-        if "maxItems" not in schema or inside == -1:
-            return -1
+            return sum(one + 1 for one in each) + 2
+        items = schema.get("items") or {}
+        if name in UNSIZED_LINES and items.get("type") == "array":
+            # Lines of points: so many points in all, however they are
+            # split among the lines the schema counts.
+            point = schema_bound(items.get("items") or {}, schemas_, name, depth + 2)
+            lines = int(schema["maxItems"])
+            return UNSIZED_LINES[name] * (point + 1) + lines * 3 + 2
+        if "maxItems" not in schema:
+            raise NoEnd(f"the list «{name}» has no maxItems")
+        inside = schema_bound(items, schemas_, name, depth + 1)
         return int(schema["maxItems"]) * (inside + 1) + 2
-    fields = schema.get("properties", {})
-    each = [schema_bound(one, schemas, depth + 1) for one in fields.values()]
-    if -1 in each:
-        return -1
-    return sum(len(name) + 4 for name in fields) + sum(each) + 2
+    if kind == "object" or "properties" in schema:
+        fields = schema.get("properties", {})
+        return (
+            sum(len(field) + 4 for field in fields)
+            + sum(
+                schema_bound(one, schemas_, field, depth + 1)
+                for field, one in fields.items()
+            )
+            + 2
+        )
+    raise NoEnd(f"«{name}» is of no kind this test knows: {sorted(schema)}")
 
 
 def test_each_body_may_be_as_large_as_its_schema_lets_it_and_no_more() -> None:
     # F2: one size for each path, taken from what the API itself accepts.
     assert set(BODY_BYTES) == WORK | STROKES
     contract = create_app(UNUSED).openapi()
-    schemas = contract["components"]["schemas"]
+    schemas_ = contract["components"]["schemas"]
+    # Every one of them is in the contract: a path that is not there is a
+    # failure, not a path left unmeasured.
+    assert set(BODY_BYTES) <= set(contract["paths"])
     bounds = {
         path: schema_bound(
             contract["paths"][path]["post"]["requestBody"]["content"][
                 "application/json"
             ]["schema"],
-            schemas,
+            schemas_,
         )
         for path in BODY_BYTES
-        if path in contract["paths"]
-    }
-    # These two say no end in the schema itself; their validators do
-    # (an outline of 100 points, 200 of details, 2000 drawn: tens of KB).
-    assert {path for path, most in bounds.items() if most == -1} == {
-        "/image-outline-edits",
-        "/image-route-jobs",
     }
     for path, most in bounds.items():
-        if most != -1:
-            # Room for it, and not ten times more than it can ever be,
-            # unless it is small anyway.
-            assert most <= BODY_BYTES[path], path
-            assert BODY_BYTES[path] <= max(100_000, 2 * most), path
-    # Only one of them carries a photo.
+        # Room for the largest request the API takes, and not far more
+        # than that, unless the size is small anyway.
+        assert most <= BODY_BYTES[path], (path, most)
+        assert BODY_BYTES[path] <= max(100_000, 10 * most), (path, most)
+    # Only one of them carries a photo, and only two may be large at all.
     assert [path for path, most in bounds.items() if most > 5_000_000] == [
         "/image-outlines"
     ]
-    assert most_bytes("/Image-Outlines/") == MAX_BODY_BYTES
-    assert most_bytes("/stroke-matches") == 100_000
-    assert most_bytes("/not-one-of-them") == min(BODY_BYTES.values())
+    assert {path for path in BODY_BYTES if path_bytes(path) > LARGE_BODY_BYTES} == {
+        "/image-outlines",
+        "/route-directions",
+    }
 
 
-def test_a_body_that_declares_its_size_has_the_time_a_slow_line_needs() -> None:
-    # F1: a least speed, not a fixed time. Nothing declared: the short one.
-    assert body_wait_s(None) == 5.0
+def test_a_schema_with_no_end_fails_the_measure() -> None:
+    # The measure has no way out: what sets no end must be named.
+    with pytest.raises(NoEnd, match="note"):
+        schema_bound({"properties": {"note": {"type": "string"}}}, {})
+    with pytest.raises(NoEnd, match="tags"):
+        schema_bound(
+            {"properties": {"tags": {"type": "array", "items": {"type": "integer"}}}},
+            {},
+        )
+    with pytest.raises(NoEnd, match="odd"):
+        schema_bound({"properties": {"odd": {"description": "anything"}}}, {})
+    # Named, they are measured.
+    assert schema_bound({"properties": {"shape": {"type": "string"}}}, {}) == 9 + 68
+    lines = {
+        "type": "array",
+        "maxItems": 100,
+        "items": {
+            "type": "array",
+            "items": {
+                "type": "array",
+                "prefixItems": [{"type": "number"}, {"type": "number"}],
+            },
+        },
+    }
+    measured = schema_bound({"properties": {"strokes": lines}}, {})
+    assert measured == 11 + 2 + schemas.MAX_DETAIL_POINTS * 55 + 300 + 2
+    # Not named, the same lines have no end.
+    with pytest.raises(NoEnd, match="other"):
+        schema_bound({"properties": {"other": lines}}, {})
+
+
+def test_the_size_to_read_is_what_is_declared_and_no_more_than_the_path() -> None:
+    assert path_bytes("/Image-Outlines/") == MAX_BODY_BYTES
+    assert path_bytes("/stroke-matches") == 100_000
+    assert path_bytes("/not-one-of-them") == min(BODY_BYTES.values())
+    # As large as it says, never more than its path carries.
+    assert most_bytes("/image-outlines", 13_400_000) == 13_400_000
+    assert most_bytes("/image-outlines", 20_000) == 20_000
+    assert most_bytes("/stroke-matches", 20_000) == 20_000
+    assert most_bytes("/stroke-matches", 0) == 0
+    # Saying nothing (sent in chunks), no more than a small body.
+    assert most_bytes("/image-outlines", None) == LARGE_BODY_BYTES
+    assert most_bytes("/route-directions", None) == LARGE_BODY_BYTES
+    assert most_bytes("/stroke-matches", None) == 100_000
+    # The room: by what is declared, whatever the path (G1).
+    assert is_large(LARGE_BODY_BYTES + 1) and is_large(MAX_BODY_BYTES)
+    assert not is_large(LARGE_BODY_BYTES)
+    assert not is_large(0)
+    assert not is_large(None)
+
+
+def test_the_wait_grows_with_the_bytes_that_arrived_not_with_what_is_declared() -> None:
+    # F1 and G1: a least speed on the bytes that are here.
     assert body_wait_s(0) == 5.0
     assert body_wait_s(2_000) == pytest.approx(5.04)
-    # A photo of 4 MB at 1 Mbit/s (125 000 bytes a second) takes 32 s.
-    assert body_wait_s(4_000_000) == pytest.approx(85.0)
-    assert 4_000_000 / 125_000 < body_wait_s(4_000_000)
-    # The largest photo, 13.4 MB: the most, 90 s, which asks 1.2 Mbit/s.
+    assert body_wait_s(250_000) == 10.0
+    # A photo of 4 MB at 1 Mbit/s (125 000 bytes a second) takes 32 s: at
+    # each moment it has more time than it has used.
+    for second in range(1, 33):
+        assert body_wait_s(second * 125_000) > second
+    # The most, 90 s in all, however much arrived.
+    assert body_wait_s(4_250_000) == 90.0
     assert body_wait_s(13_400_000) == 90.0
-    assert body_wait_s(10**12) == 90.0
     # The numbers of a test: its own least and most.
-    assert body_wait_s(None, 0.02, 60.0) == 0.02
+    assert body_wait_s(0, 0.02, 60.0) == 0.02
     assert body_wait_s(5_000_000, 0.02, 60.0) == 60.0
 
 
@@ -1761,7 +1864,9 @@ def test_a_body_said_to_be_too_large_is_refused_unread() -> None:
         async def unread() -> dict[str, Any]:
             raise AssertionError("not a byte of it is read")
 
-        limits = WebLimits(Clock(), web_work=1)
+        # A minute as wide as it takes: nine paths asked twice must meet
+        # their size, not somebody's ten a minute.
+        limits = WebLimits(Clock(), work=1000, strokes=1000, web_work=1)
         app, behind = web_app(limits)
         sent = await post(
             app,
@@ -1781,12 +1886,33 @@ def test_a_body_said_to_be_too_large_is_refused_unread() -> None:
         )
         assert fits.status == 202
         # Each path has its own size: what a photo may be, a stroke may not.
-        for path, most in BODY_BYTES.items():
+        for address, (path, most) in enumerate(BODY_BYTES.items()):
             over = await post(
-                app, path, unread, headers={**WEB, "Content-Length": str(most + 1)}
+                app,
+                path,
+                unread,
+                client=f"198.51.100.{address}",
+                headers={**WEB, "Content-Length": str(most + 1)},
             )
             assert over.status == 413, path
             assert str(most) in bytes(over.messages[1]["body"]).decode(), path
+        assert (len(limits.reading), len(limits.reading_large)) == (0, 0)
+
+    asyncio.run(scene())
+
+
+def test_a_body_that_says_nothing_of_its_size_is_read_as_a_small_one() -> None:
+    # A page always declares its body; one sent in chunks is no photo.
+    async def scene() -> None:
+        limits = WebLimits(Clock(), large_bodies=0, large_bodies_a_client=0)
+        app, behind = web_app(limits)
+        chunk = b"x" * 400_000
+        sent = await post(app, "/image-outlines", pieces(chunk, chunk, chunk))
+        assert sent.status == 413
+        assert str(LARGE_BODY_BYTES) in bytes(sent.messages[1]["body"]).decode()
+        # Within a small body's size it is read, in the room of the small.
+        assert (await post(app, "/image-outlines", pieces(chunk, chunk))).status == 202
+        assert behind.bodies == [chunk + chunk]
 
     asyncio.run(scene())
 
@@ -1988,8 +2114,8 @@ def test_too_many_bodies_of_its_own_do_cost_a_client_its_minute() -> None:
 
 
 def test_the_large_bodies_have_a_small_room_of_their_own() -> None:
-    # F2: a photo is read where the strokes cannot fill the room, and where
-    # ten of them, not sixty, are held in memory at once.
+    # F2 and G1: what declares more than 1 MB is read where the strokes
+    # cannot fill the room, ten at once and not sixty, one for each client.
     async def scene() -> None:
         limits = WebLimits(
             Clock(),
@@ -1998,7 +2124,6 @@ def test_the_large_bodies_have_a_small_room_of_their_own() -> None:
             bodies=2,
             bodies_a_client=2,
             large_bodies=2,
-            large_bodies_a_client=1,
         )
         app, _ = web_app(limits)
         release = asyncio.Event()
@@ -2007,71 +2132,151 @@ def test_the_large_bodies_have_a_small_room_of_their_own() -> None:
             await release.wait()
             return {"type": "http.request", "body": b"{}", "more_body": False}
 
-        def held(path: str, address: int) -> asyncio.Task[Sent]:
+        def held(path: str, address: int, declared: int | None) -> asyncio.Task[Sent]:
+            headers = (
+                WEB if declared is None else {**WEB, "Content-Length": str(declared)}
+            )
             return asyncio.create_task(
-                post(app, path, slow, client=f"203.0.113.{address}")
+                post(app, path, slow, client=f"203.0.113.{address}", headers=headers)
             )
 
         # The strokes fill their room: everybody's small bodies wait.
-        strokes = [held("/stroke-matches", 1), held("/stroke-matches", 1)]
+        strokes = [held("/stroke-matches", 1, None), held("/stroke-matches", 1, 900)]
         await asyncio.sleep(0)
         assert (len(limits.reading), len(limits.reading_large)) == (2, 0)
         assert (
             await post(app, "/route-jobs", never, client="203.0.113.2")
         ).status == 429
-        # A photo, and the points of a whole route, go to the other room.
-        photos = [held("/image-outlines", 2), held("/route-directions", 3)]
+        # The points of a short route are a small body: the same room, full.
+        short = await post(
+            app,
+            "/route-directions",
+            never,
+            client="203.0.113.2",
+            headers={**WEB, "Content-Length": "100000"},
+        )
+        assert short.status == 429
+        assert len(limits.reading_large) == 0
+        # A photo, and the points of a long route, go to the other room.
+        large = [
+            held("/image-outlines", 2, 4_000_000),
+            held("/route-directions", 3, 2_000_000),
+        ]
         await asyncio.sleep(0)
         assert (len(limits.reading), len(limits.reading_large)) == (2, 2)
-        # That one is full now, and each client has one place in it.
-        full = await post(app, "/image-outlines", never, client="203.0.113.4")
-        own = await post(app, "/image-outlines", never, client="203.0.113.2")
-        assert (full.status, own.status) == (429, 429)
+        # That one is full now.
+        full = await post(
+            app,
+            "/image-outlines",
+            never,
+            client="203.0.113.4",
+            headers={**WEB, "Content-Length": "4000000"},
+        )
+        assert (full.status, full.headers["retry-after"]) == (429, "2")
         release.set()
-        done = await asyncio.gather(*strokes, *photos)
+        done = await asyncio.gather(*strokes, *large)
         assert [sent.status for sent in done] == [202] * 4
         assert (len(limits.reading), len(limits.reading_large)) == (0, 0)
-        # Which room is which: by the size a path may carry.
-        assert limits.room_of("/image-outlines") is limits.reading_large
-        assert limits.room_of("/route-directions") is limits.reading_large
-        for path in sorted(set(BODY_BYTES) - {"/image-outlines", "/route-directions"}):
-            assert limits.room_of(path) is limits.reading, path
 
     asyncio.run(scene())
 
 
-def test_a_photo_on_a_slow_line_is_waited_for_when_it_says_how_large_it_is() -> None:
-    # F1, through the middleware: the same body, coming after the short
-    # wait is over. With its Content-Length it is waited for; without, not.
+def test_a_client_has_one_place_among_the_large_bodies() -> None:
+    # G1c: a person sends one photo at a time.
     async def scene() -> None:
-        def late(body: bytes) -> Any:
-            sent = [False]
+        limits = WebLimits(Clock(), work=50)
+        app, _ = web_app(limits)
+        release = asyncio.Event()
+
+        async def slow() -> dict[str, Any]:
+            await release.wait()
+            return {"type": "http.request", "body": b"{}", "more_body": False}
+
+        photo = {**WEB, "Content-Length": "4000000"}
+        first = asyncio.create_task(post(app, "/image-outlines", slow, headers=photo))
+        await asyncio.sleep(0)
+        second = await post(app, "/image-outlines", never, headers=photo)
+        assert (second.status, second.headers["retry-after"]) == (429, "2")
+        # Its small bodies are not held up by its photo, nor anybody else's.
+        assert (await post(app, "/route-jobs", pieces(b"{}"))).status == 202
+        other = asyncio.create_task(
+            post(app, "/image-outlines", slow, client="203.0.113.9", headers=photo)
+        )
+        await asyncio.sleep(0)
+        assert len(limits.reading_large) == 2
+        release.set()
+        assert [(await first).status, (await other).status] == [202, 202]
+        assert len(limits.reading_large) == 0
+
+    asyncio.run(scene())
+
+
+def test_a_large_body_declared_and_never_sent_is_cut_as_any_silence() -> None:
+    # G1b: «Content-Length: 16000000» and not a byte. The header earns no
+    # time: cut after the short wait, and its place is free again.
+    async def scene() -> None:
+        limits = WebLimits(Clock(), work=50, large_bodies=1)
+        behind = Behind()
+        app = WebSession(behind, WebAccess(key=WEB_KEY), limits, NEVER_COMES_S, COMES_S)
+        photo = {**WEB, "Content-Length": str(MAX_BODY_BYTES)}
+        mute = await post(app, "/image-outlines", never, headers=photo)
+        assert mute.status == 408
+        assert len(limits.reading_large) == 0
+        # The one place of the room is there for who does send a photo.
+        real = await post(
+            app,
+            "/image-outlines",
+            pieces(b"x" * 1000),
+            client="203.0.113.5",
+            headers=photo,
+        )
+        assert real.status == 202
+
+    asyncio.run(scene())
+
+
+def test_a_photo_on_a_slow_line_is_waited_for_as_long_as_its_bytes_come() -> None:
+    # F1 with G1b, through the middleware: a body that takes longer than
+    # the short wait. With bytes coming at more than the least speed it is
+    # waited for; trickling a few bytes at a time, it is not.
+    async def scene() -> None:
+        def slowly(part: bytes, parts: int, pause_s: float) -> Any:
+            left = [parts]
 
             async def receive() -> dict[str, Any]:
-                if sent[0]:
+                if left[0] == 0:
                     await asyncio.Event().wait()
-                sent[0] = True
-                await asyncio.sleep(NEVER_COMES_S * 5)
-                return {"type": "http.request", "body": body, "more_body": False}
+                if left[0] < parts:
+                    await asyncio.sleep(pause_s)
+                left[0] -= 1
+                return {"type": "http.request", "body": part, "more_body": left[0] > 0}
 
             return receive
 
         behind = Behind()
+        least = 0.2
         app = WebSession(
-            behind, WebAccess(key=WEB_KEY), WebLimits(Clock()), NEVER_COMES_S, COMES_S
+            behind, WebAccess(key=WEB_KEY), WebLimits(Clock()), least, COMES_S
         )
-        photo = b"x" * 1000
-        declared = await post(
+        # Ten parts of 500 KB, a pause before each but the first: the pauses
+        # alone outlast the short wait, and each part earns ten more seconds.
+        part = b"x" * 500_000
+        photo = {**WEB, "Content-Length": str(10 * len(part))}
+        steady = await post(
+            app, "/image-outlines", slowly(part, 10, least / 5), headers=photo
+        )
+        assert steady.status == 202
+        assert behind.bodies == [part * 10]
+        # The same pauses with ten bytes at a time: nothing earned.
+        trickle = await post(
             app,
             "/image-outlines",
-            late(photo),
-            headers={**WEB, "Content-Length": "4000000"},
+            slowly(b"x" * 10, 10, least / 5),
+            client="203.0.113.6",
+            headers=photo,
         )
-        assert declared.status == 202
-        assert behind.bodies == [photo]
-        undeclared = await post(app, "/image-outlines", late(photo))
-        assert undeclared.status == 408
-        assert behind.bodies == [photo]
+        assert trickle.status == 408
+        assert len(behind.bodies) == 1
 
     asyncio.run(scene())
 

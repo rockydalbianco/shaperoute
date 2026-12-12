@@ -66,7 +66,9 @@ from shaperoute_api.web_limits import (
     BODY_WAIT_S,
     WebLimits,
     body_wait_s,
+    is_large,
     most_bytes,
+    path_bytes,
 )
 
 WEB_KEY_VARIABLE = "SHAPEROUTE_WEB_API_KEY"
@@ -222,13 +224,23 @@ def declared_length(headers: Headers) -> int | None:
     return int(written) if written.isascii() and written.isdigit() else None
 
 
-async def read_body(receive: Receive, most: int) -> bytes | JSONResponse | None:
+async def read_body(
+    receive: Receive, most: int, least_s: float, most_s: float
+) -> bytes | JSONResponse | None:
     """The whole body of a request, at most `most` bytes: the bytes, the
-    answer to a body that is larger, or None when who sent it went away."""
+    answer to a body that is larger, or None when who sent it went away.
+    Raises TimeoutError when it comes too slowly: from its start it has
+    `least_s` seconds and the time its bytes so far needed at the least
+    speed (`body_wait_s`), `most_s` at the most. Silence earns nothing."""
+    began = asyncio.get_running_loop().time()
     parts: list[bytes] = []
     size = 0
     while True:
-        message = await receive()
+        passed = asyncio.get_running_loop().time() - began
+        left = body_wait_s(size, least_s, most_s) - passed
+        if left <= 0:
+            raise TimeoutError
+        message = await asyncio.wait_for(receive(), left)
         if message["type"] != "http.request":
             # http.disconnect: nobody is there to answer.
             return None
@@ -304,24 +316,27 @@ class WebSession:
         that ends the request (too large, too late, too many being read);
         or None when who sent it went away. Nothing is counted for the web
         by any of these."""
-        most = most_bytes(path)
         declared = declared_length(headers)
-        if declared is not None and declared > most:
-            # Said to be too large: not a byte of it is read.
-            return too_large(most)
-        no_room = self.limits.starts_reading(method, path, client, self.limits.mark())
+        if declared is not None and declared > path_bytes(path):
+            # Said to be too large for this path: not a byte of it is read.
+            return too_large(path_bytes(path))
+        # As large as it says, and no larger; saying nothing, a small one.
+        most = most_bytes(path, declared)
+        # Where it is read: by what it declares, not by its path (G1).
+        large = is_large(declared)
+        counted = self.limits.mark()
+        no_room = self.limits.starts_reading(method, path, client, counted, large)
         if no_room is not None:
             return no_room
-        # A body that declares its size has the time a slow line needs for
-        # it; one that declares nothing, the short one.
-        wait = body_wait_s(declared, self.body_wait_s, self.body_wait_most_s)
         try:
-            return await asyncio.wait_for(read_body(receive, most), wait)
+            return await read_body(
+                receive, most, self.body_wait_s, self.body_wait_most_s
+            )
         except TimeoutError:
             return refuse(408, "http_error", BODY_TOO_LATE)
         finally:
             # Whatever became of the body: the room is free again.
-            self.limits.stops_reading(path, client)
+            self.limits.stops_reading(client, large)
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":

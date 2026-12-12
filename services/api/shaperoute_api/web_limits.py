@@ -24,8 +24,8 @@ limit on everything:
   places for nothing; so the bodies being read have limits of their own
   (BODIES_AT_ONCE and BODIES_AT_ONCE_A_CLIENT; for the large ones, a
   photo above all, LARGE_BODIES_AT_ONCE and LARGE_BODIES_AT_ONCE_A_CLIENT),
-  a time (BODY_WAIT_S, longer for a body that declares its size) and a
-  size for each path (BODY_BYTES);
+  a time (BODY_WAIT_S, longer as the bytes arrive) and a size for each
+  path (BODY_BYTES);
 - a stroke drawn by hand is traced on the roads at every lift of the
   finger (STROKES): the engine too, but small and many, so it has budgets
   of its own, wider, and never spends the work's: a person drawing a word
@@ -102,10 +102,12 @@ SEARCHES_PER_CLIENT_PER_DAY = 200
 WEB_SEARCHES_PER_DAY = 750
 # The body of a request of work or of a stroke, read before the request is
 # counted against all the web's (review R1). How long the whole of it may
-# take: a few seconds for one that says nothing of its size, and for one
-# that declares it (Content-Length) the time a slow line needs, which is a
-# least speed and not a fixed time: a photo of 4 MB at 1 Mbit/s takes half
-# a minute (review F1). Never more than BODY_WAIT_MOST_S.
+# take: BODY_WAIT_S, and on top the time the bytes that have **arrived**
+# needed at the least speed, BODY_SLOWEST_BYTES_S. So a photo of 4 MB on a
+# line of 1 Mbit/s is waited for all its half minute (review F1), while a
+# request that declares 16 MB and sends nothing is cut after BODY_WAIT_S:
+# the long wait is earned with bytes, not with a header (review G1). Never
+# more than BODY_WAIT_MOST_S in all.
 BODY_WAIT_S = 5.0
 BODY_SLOWEST_BYTES_S = 50_000
 BODY_WAIT_MOST_S = 90.0
@@ -119,12 +121,16 @@ MAX_BODY_BYTES = 16_000_000
 # F2): the large bodies, a photo above all, are few and wait long, so they
 # have a small room of their own; the strokes, which are many, cannot fill
 # it, and what is read at once stays far below the memory the server has
-# free (10 photos are 160 MB at most, 60 small bodies some 30 MB).
+# free (10 photos are 160 MB at most, 60 small bodies 60 MB). A person
+# sends one photo at a time: one place each in the room of the large ones.
 BODIES_AT_ONCE = 60
 BODIES_AT_ONCE_A_CLIENT = 4
 LARGE_BODIES_AT_ONCE = 10
-LARGE_BODIES_AT_ONCE_A_CLIENT = 2
-# A body larger than this is read in the room of the large ones.
+LARGE_BODIES_AT_ONCE_A_CLIENT = 1
+# A body that declares more than this (its Content-Length) is read in the
+# room of the large ones, whatever its path: the points of a short route
+# are a small body. One that declares nothing is read as a small one, and
+# may be no larger than this: a page always says how large its body is.
 LARGE_BODY_BYTES = 1_000_000
 # What to tell who finds no room: a body is read in moments.
 READING_RETRY_S = 2
@@ -198,9 +204,10 @@ BODY_BYTES: dict[str, int] = {
     "/image-outlines": MAX_BODY_BYTES,
     # The points of a whole route: MAX_ROUTE_POINTS, 50 000 of them.
     "/route-directions": 4_000_000,
-    # An outline, its details, what was drawn on it: thousands of points.
-    "/image-route-jobs": 500_000,
-    "/image-outline-edits": 500_000,
+    # An outline and the line drawn on it: MAX_DRAWN_POINTS, 2000 points.
+    "/image-outline-edits": 250_000,
+    # An outline with its details and its pieces: hundreds of points.
+    "/image-route-jobs": 100_000,
     # A shape by name or by word, a start, a distance; a few words.
     "/route-jobs": 100_000,
     "/routes": 100_000,
@@ -394,21 +401,33 @@ class Reading:
             self._all -= 1
 
 
-def most_bytes(path: str) -> int:
-    """The most bytes the body of a request to `path` may be; for a path
-    that is not of BODY_BYTES, the least of them."""
+def path_bytes(path: str) -> int:
+    """The most bytes the body of a request to `path` may ever be
+    (BODY_BYTES; for a path that is not there, the least of them)."""
     return BODY_BYTES.get(plain(path), min(BODY_BYTES.values()))
 
 
+def most_bytes(path: str, declared: int | None) -> int:
+    """The most bytes to read of the body of a request to `path` that
+    declares `declared` (its Content-Length): no more than it says, and
+    than its path may carry; saying nothing, no more than a small body."""
+    limit = LARGE_BODY_BYTES if declared is None else declared
+    return min(path_bytes(path), limit)
+
+
+def is_large(declared: int | None) -> bool:
+    """True for a body read in the room of the large ones."""
+    return declared is not None and declared > LARGE_BODY_BYTES
+
+
 def body_wait_s(
-    declared: int | None, least: float = BODY_WAIT_S, most: float = BODY_WAIT_MOST_S
+    arrived: int, least: float = BODY_WAIT_S, most: float = BODY_WAIT_MOST_S
 ) -> float:
-    """How long the whole body of a request may take: `least` seconds, and
-    for a body that declares its size the time BODY_SLOWEST_BYTES_S needs
-    on top, never past `most`. One that declares nothing gets `least`."""
-    if declared is None:
-        return least
-    return min(max(most, least), least + declared / BODY_SLOWEST_BYTES_S)
+    """How long, from its start, the body of a request may still be coming
+    once `arrived` bytes of it are here: `least` seconds, and the time
+    BODY_SLOWEST_BYTES_S needs for those bytes on top, never past `most`.
+    With nothing arrived it is `least`: silence earns no time."""
+    return min(max(most, least), least + arrived / BODY_SLOWEST_BYTES_S)
 
 
 class WebLimits:
@@ -525,14 +544,13 @@ class WebLimits:
                 return off
         return None
 
-    def room_of(self, path: str) -> Reading:
-        """Where the body of a request to `path` is read: the small room
-        of the large bodies, or everybody else's."""
-        large = most_bytes(path) > LARGE_BODY_BYTES
+    def room_of(self, large: bool) -> Reading:
+        """Where a body is read: the small room of the large bodies
+        (`is_large`), or everybody else's."""
         return self.reading_large if large else self.reading
 
     def starts_reading(
-        self, method: str, path: str, client: str, counted: float
+        self, method: str, path: str, client: str, counted: float, large: bool
     ) -> JSONResponse | None:
         """None when `client` may send its body now (then `stops_reading`
         must follow, whatever happens); else the answer, a 429 to try again
@@ -542,7 +560,7 @@ class WebLimits:
         not cost it its ten tries (review N1b). Not when its own bodies are
         too many."""
         who = client_key(client)
-        no_room = self.room_of(path).enter(who)
+        no_room = self.room_of(large).enter(who)
         if no_room is None:
             return None
         if no_room == "all":
@@ -553,8 +571,8 @@ class WebLimits:
                 self.strokes.give_back(who, counted)
         return too_many(READING_RETRY_S)
 
-    def stops_reading(self, path: str, client: str) -> None:
-        self.room_of(path).leave(client_key(client))
+    def stops_reading(self, client: str, large: bool) -> None:
+        self.room_of(large).leave(client_key(client))
 
     def mark(self) -> float:
         """Now, by the limits' clock: asked right after `refused` let a

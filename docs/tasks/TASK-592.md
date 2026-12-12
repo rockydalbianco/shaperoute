@@ -195,7 +195,16 @@ previsioni 6–10 di TASK-592 così come sono?». Restano da approvare i testi
     resta uno sconosciuto fino alla tua prossima attività. Nata dalla
     revisione di #2272 (S3): con «Approve followers» spento bastava un
     tocco su «Follow» per avere il punto esatto. Condizione di
-    `LIVE_MAP_ON`.
+    `LIVE_MAP_ON`. **Conferma della conseguenza sull'app di oggi** — «Sì,
+    confermo» (2026-12-12T05:33:01Z, alla domanda «Chi inizia a seguirti
+    durante un'attività non la vede in Feed, profilo e live pianificata:
+    confermi?», dopo il testo: per una live «per chi ti segue» già
+    cominciata, chi inizia a seguirti dopo l'inizio non la trova nella
+    riga «Live» del Feed né sul profilo, la gara in calendario aperta gli
+    risulta non esistente, la vede se gliela mandi e vede la prossima;
+    conta il momento in cui il follow è accettato; cambia anche l'app di
+    oggi, non solo la mappa). Vale quindi per **tutte** le live per chi
+    segue (TASK-468 compresa), non solo per la mappa.
 17. **Chi va piano o resta fermo non compare agli sconosciuti** — «Sì,
     va bene» (2026-12-12T02:47:02Z, alla domanda «Chi va piano o resta
     fermo non compare agli sconosciuti sulla mappa: va bene?»): per chi

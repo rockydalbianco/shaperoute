@@ -1,11 +1,11 @@
 # TASK-603 — «Pronto oggi?»: allenati, vai piano o riposa, e la seduta del giorno
 
-**Stato**: In corso — parte 0 chiusa il 2026-12-09 (solo documenti: 9
-scelte e testi approvati dall'utente); prossima la parte A dopo il via del
-Coordinatore sulla lista dei file
-**Fase**: 5 · **Branch**: `docs/TASK-603-part-0` (parte 0, senza PR: entra
-col lotto di documenti del Coordinatore) · **ADR**: ADR-0470 · numeri dal
-Coordinatore (fork 6, 2026-12-09)
+**Stato**: In corso — in main A (#2242), B1 (#2250), B2 (#2253),
+privacy (#2263), B1b (#2286, 01a5a489), B3 (#2289, b70a3451), tutto dietro
+`READINESS_ON` spento; restano le condizioni d'accensione (sotto), poi C e D
+**Fase**: 5 · **Branch**: un branch di documenti alla volta, senza PR
+(entra col lotto del Coordinatore; l'ultimo `docs/TASK-603-b3`) · **ADR**:
+ADR-0470 · numeri dal Coordinatore (fork 6, 2026-12-09)
 **Usa**: TASK-467 (punteggio del sonno, ADR-0379), TASK-489
 (alimentazione, ADR-0397), TASK-452 (andature di corsa, ADR-0369),
 TASK-491 (il Coach, ADR-0399), TASK-490 (modalità Allenamento, ADR-0398),
@@ -168,9 +168,45 @@ smistata dal Coordinatore; si chiudono prima di accendere, non nella #2253.
 Test mancanti: un allenamento dell'orologio MuW (`syncId` nullo, sovrapposto
 a un'attività dell'account); casi NaN espliciti nel punteggio.
 
-Parte **B1b** (correzioni 1, 2, 4, 6 e i test), dopo che la #2253 è in
-main: `readinessData.ts` + test, `intensity.ts` + test, `useReadiness.ts`
-+ test; la lista va al Coordinatore prima del codice.
+Parte **B1b** (correzioni 1, 2, 4, 6 e i test): **in main** con la #2286
+(01a5a489, 2026-12-12). Deciso dall'agente su delega:
+- un allenamento di Salute e un'attività dell'account sono la stessa seduta
+  se sono iniziati a meno di 5 minuti, hanno in comune almeno metà della
+  più corta e i loro sport non sono diversi («other» va con tutti);
+  un'attività ne toglie al massimo uno, quindi una seconda seduta vera
+  dello stesso giorno resta; il confronto è su istanti assoluti (fusi);
+- il carico usa le attività dell'account solo se arrivano a 35 giorni fa
+  (o sono tutte): prima aspetta e chiede la pagina dopo; se la pagina non
+  arriva, conta solo Salute;
+- il surf (45) diventa «other»; i casi NaN hanno i loro test.
+
+Restano da questa scansione: il **punto 3** (condizione d'accensione).
+
+## Notifica del mattino (parte B3, in main)
+
+**In main** con la #2289 (b70a3451, 2026-12-12). Notifica locale ogni
+giorno alle 7:30, accesa dall'inizio; interruttore e ora nella pagina
+«Pronto oggi?»; il permesso di iOS si chiede una volta, alla prima
+scheda; se rifiutato si spegne e la pagina dice perché. Testi approvati
+dall'utente il 2026-12-12: le traduzioni it/de/es/fr della notifica e di
+«Morning reminder» / «Reminder time» («Approvo»), poi l'inglese dei due
+(«Approvo», 03:08Z). Il tocco sulla notifica apre l'app dov'era: niente
+salto alla pagina.
+
+## Prima di accendere READINESS_ON
+
+1. **Copia del sito sul server** (pagina privacy con «Pronto oggi?»): la fa
+   il Coordinatore col sì dell'utente (in arrivo il 2026-12-12).
+2. **Punto 3 della scansione**: `HEALTH_ENERGY_ON` acceso (build nativa di
+   TASK-489) oppure la scheda nascosta finché non c'è una fonte di
+   attività.
+3. **Prova sul telefono**: scheda, pagina, facce, notifica delle 7:30
+   (permesso alla prima scheda, rifiuto, cambio d'ora), con e senza
+   account.
+4. Accensione = sì dell'utente, poi OTA dal Coordinatore.
+
+Dopo: **C** (la seduta del giorno); **D** (battito a riposo e HRV) al
+prossimo taglio nativo, con la frase della privacy allungata e un nuovo sì.
 
 ## Parti (proposta)
 

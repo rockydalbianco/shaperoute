@@ -152,23 +152,28 @@ jobs:
   # tutta insieme durava da 27 a 39 minuti, senza un file che pesasse più
   # del 5 % (ogni test crea il suo database e ci applica le migrazioni).
   # tools/ci_api_shards.py dà a ogni parte i suoi file, ogni file a una
-  # parte sola, bilanciando sul numero di test. Per cambiare il numero delle
-  # parti basta la lista `shard` qui sotto: il resto lo legge da
-  # `strategy.job-total`. Una parte che fallisce non ferma le altre: la PR
-  # vede tutti i test rotti in un giro solo.
+  # parte sola, bilanciando sui secondi di tools/ci_api_times.json, presi
+  # dai log di un giro misurato (TASK-606 B: con lo stesso numero di test
+  # la parte più leggera faceva 12 minuti e la più pesante 20). Per cambiare
+  # il numero delle parti: la lista `shard`, le chiavi `fp_N` qui sotto e il
+  # confronto in `api`; tools/test_ci_api_matrix.py controlla che vadano
+  # insieme. Il resto lo legge da `strategy.job-total`. Una parte che
+  # fallisce non ferma le altre: la PR vede tutti i test rotti in un giro
+  # solo.
   api-tests:
     # Saltato su push e PR: si parte lo stesso; fallito su un rilancio: no.
     needs: release-sha
     if: ${{ !cancelled() && needs.release-sha.result != 'failure' }}
     runs-on: ubuntu-latest
-    # 35 e non 25 (TASK-606): il 2026-12-10 la parte 3 ha girato 23 minuti
+    # 35 e non 25 (TASK-606 A): il 2026-12-10 la parte 3 ha girato 23 minuti
     # di test su un runner lento ed è stata tagliata al 97 %, senza un test
-    # fermo. Il rimedio vero è una quinta parte (TASK-606 B).
+    # fermo. Dalla parte B le parti sono 6, divise sui tempi: il limite si
+    # abbassa in una PR sua, dopo una settimana di giri misurati.
     timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6]
     # L'impronta della divisione di ogni parte, una chiave per parte: ognuna
     # la scrive solo la sua parte, e `api` le confronta (TASK-559 C5b).
     # Con un'altra matrice, chiavi e confronto in `api` cambiano con lei.
@@ -177,6 +182,8 @@ jobs:
       fp_2: ${{ steps.split.outputs.fp_2 }}
       fp_3: ${{ steps.split.outputs.fp_3 }}
       fp_4: ${{ steps.split.outputs.fp_4 }}
+      fp_5: ${{ steps.split.outputs.fp_5 }}
+      fp_6: ${{ steps.split.outputs.fp_6 }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -225,7 +232,9 @@ jobs:
             || { tail -n 50 "$RUNNER_TEMP/api-collected.txt"; exit 1; }
 
       # Sempre, anche senza file dell'API: «skipped» in ogni parte, così
-      # `api` trova quattro impronte anche quando la suite non gira.
+      # `api` trova tutte le impronte anche quando la suite non gira. La
+      # tabella dei tempi la legge lo script da solo: nessun passo può
+      # dividere senza.
       - name: Split
         id: split
         working-directory: services/api
@@ -240,7 +249,9 @@ jobs:
           echo "fp_${{ matrix.shard }}=$fp" >> "$GITHUB_OUTPUT"
 
       # Se pytest raccoglie un test da un file che nessuna parte esegue, il
-      # job fallisce invece di perderlo in silenzio. Stampa anche il totale.
+      # job fallisce invece di perderlo in silenzio. Stampa anche il totale,
+      # il peso di ogni parte e quanti file hanno un tempo nella tabella: con
+      # più del 20 % senza, un avviso (mai rosso) chiede di riscriverla.
       - name: Every test is in a shard
         if: steps.changes.outputs.api == 'true' && matrix.shard == 1
         working-directory: services/api
@@ -250,7 +261,9 @@ jobs:
             --collected "$RUNNER_TEMP/api-collected.txt"
 
       # Senza file pytest eseguirebbe tutta la suite: la lista vuota è un
-      # errore. --durations lascia nel log i test più lenti della parte.
+      # errore. --durations=0 --durations-min=0 lascia nel log il tempo di
+      # ogni fase di ogni test: da lì tools/ci_api_times.py riscrive la
+      # tabella dei tempi (TASK-606 B).
       - name: Test
         if: steps.changes.outputs.api == 'true'
         working-directory: services/api
@@ -260,7 +273,7 @@ jobs:
             --collected "$RUNNER_TEMP/api-collected.txt" > "$RUNNER_TEMP/api-shard.txt"
           mapfile -t files < "$RUNNER_TEMP/api-shard.txt"
           test "${#files[@]}" -gt 0
-          pytest -m "not network" --durations=25 "${files[@]}"
+          pytest -m "not network" --durations=0 --durations-min=0 "${files[@]}"
 
   # Il check obbligatorio `api` del ruleset di main: verde solo se tutte le
   # parti di `api-tests` sono verdi. `always()` e non il default: un job
@@ -284,15 +297,18 @@ jobs:
           FP_2: ${{ needs.api-tests.outputs.fp_2 }}
           FP_3: ${{ needs.api-tests.outputs.fp_3 }}
           FP_4: ${{ needs.api-tests.outputs.fp_4 }}
+          FP_5: ${{ needs.api-tests.outputs.fp_5 }}
+          FP_6: ${{ needs.api-tests.outputs.fp_6 }}
         run: |
-          echo "fingerprints: 1=$FP_1 2=$FP_2 3=$FP_3 4=$FP_4"
-          for fp in "$FP_1" "$FP_2" "$FP_3" "$FP_4"; do
+          echo "fingerprints: 1=$FP_1 2=$FP_2 3=$FP_3 4=$FP_4 5=$FP_5 6=$FP_6"
+          for fp in "$FP_1" "$FP_2" "$FP_3" "$FP_4" "$FP_5" "$FP_6"; do
             if [ -z "$fp" ]; then
               echo "::error::a shard left no fingerprint of its split"
               exit 1
             fi
           done
-          if [ "$FP_2" != "$FP_1" ] || [ "$FP_3" != "$FP_1" ] || [ "$FP_4" != "$FP_1" ]; then
+          if [ "$FP_2" != "$FP_1" ] || [ "$FP_3" != "$FP_1" ] || [ "$FP_4" != "$FP_1" ] \
+            || [ "$FP_5" != "$FP_1" ] || [ "$FP_6" != "$FP_1" ]; then
             echo "::error::the shards split the suite in different ways"
             exit 1
           fi

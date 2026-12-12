@@ -4,18 +4,26 @@ No network, no pytest run inside the test."""
 
 from __future__ import annotations
 
+import json
+import warnings
 from pathlib import Path
 
 import pytest
 from ci_api_shards import (
     API,
+    TIMES,
+    UNTIMED_WARNING,
     api_test_files,
     cases,
     collected_files,
     fingerprint,
     main,
+    millis,
     not_covered,
+    read_times,
     split,
+    timed,
+    untimed,
     weight,
     weights,
 )
@@ -321,3 +329,131 @@ def test_main_prints_the_fingerprint(
     assert printed == fingerprint([["tests/test_a.py"], ["tests/test_b.py"]])
     with pytest.raises(SystemExit):
         main(["--of", "2", "--shard", "1", "--fingerprint"], api)
+
+
+# TASK-606 part B: the weights from the seconds of a measured run.
+
+
+def times_file(path: Path, seconds: dict[str, float]) -> Path:
+    path.write_text(json.dumps({"run": "1", "seconds": seconds}), encoding="utf-8")
+    return path
+
+
+def test_a_timed_file_weighs_its_milliseconds_and_a_new_one_its_cases() -> None:
+    counted = {"tests/test_a.py": 10, "tests/test_b.py": 30, "tests/test_new.py": 4}
+    seconds = {"tests/test_a.py": 100.0, "tests/test_b.py": 0.0004}
+    files = [f"tests/test_{name}.py" for name in ("a", "b", "new", "z")]
+    # 100 001 ms over 40 cases: 2500 ms a case for a file without a time;
+    # one collecting nothing still weighs one case.
+    assert timed(files, counted, seconds) == {
+        "tests/test_a.py": 100_000,
+        "tests/test_b.py": 1,
+        "tests/test_new.py": 10_000,
+        "tests/test_z.py": 2_500,
+    }
+    assert millis(0.0) == 1
+    assert millis(1.25) == 1250
+
+
+def test_without_a_timed_file_the_cases_weigh() -> None:
+    counted = {"tests/test_a.py": 3}
+    assert timed(["tests/test_a.py", "tests/test_b.py"], counted, {}) == {
+        "tests/test_a.py": 3,
+        "tests/test_b.py": 1,
+    }
+    other = {"tests/test_gone.py": 50.0}
+    assert timed(["tests/test_a.py"], counted, other) == {"tests/test_a.py": 3}
+
+
+def test_the_split_follows_the_seconds_not_the_cases(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    api = tree(
+        tmp_path / "api",
+        {f"tests/test_{name}.py": some_tests(1) for name in "abc"},
+    )
+    listed = tmp_path / "collected.txt"
+    # Many cheap cases in a, one slow test in b and in c.
+    listed.write_text(
+        "".join(f"tests/test_a.py::test_0[{case}]\n" for case in range(60))
+        + "tests/test_b.py::test_0\ntests/test_c.py::test_0\n",
+        encoding="utf-8",
+    )
+    seconds = times_file(
+        tmp_path / "times.json",
+        {"tests/test_a.py": 1.0, "tests/test_b.py": 60.0, "tests/test_c.py": 60.0},
+    )
+    by_cases = ["--of", "2", "--collected", str(listed)]
+    assert main(["--shard", "1", *by_cases], api, tmp_path / "none.json") == 0
+    assert capsys.readouterr().out == "tests/test_a.py\n"
+    assert main(["--shard", "1", *by_cases], api, seconds) == 0
+    assert capsys.readouterr().out == "tests/test_a.py\ntests/test_b.py\n"
+    assert main(["--of", "2", "--check", str(listed), *by_cases[2:]], api, seconds) == 0
+    out = capsys.readouterr().out
+    assert "shard 1: 2 files, 61000 ms measured or estimated" in out
+    assert "3 of 3 files timed by times.json" in out
+    assert "::warning::" not in out
+
+
+def test_a_file_the_table_does_not_have_is_in_exactly_one_shard(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A new or renamed file of tests never stays out of every shard, nor
+    stops the split."""
+    names = [f"tests/test_{index:02d}.py" for index in range(12)]
+    api = tree(tmp_path / "api", {name: some_tests(1) for name in names})
+    listed = tmp_path / "collected.txt"
+    listed.write_text(
+        "".join(f"{name}::test_0[{case}]\n" for name in names for case in range(3)),
+        encoding="utf-8",
+    )
+    seconds = times_file(
+        tmp_path / "times.json",
+        {name: 10.0 + index for index, name in enumerate(names[:9])}
+        | {"tests/test_renamed_away.py": 99.0},
+    )
+    base = ["--of", "4", "--collected", str(listed)]
+    run = []
+    for shard in range(1, 5):
+        assert main(["--shard", str(shard), *base], api, seconds) == 0
+        run += capsys.readouterr().out.split()
+    assert sorted(run) == names
+    assert main(["--check", str(listed), *base], api, seconds) == 0
+    out = capsys.readouterr().out
+    assert "9 of 12 files timed" in out
+    # 3 of 12 without a time: 25 %, over the line, a warning and still green.
+    assert "::warning::3 of 12 test files have no time" in out
+
+
+def test_the_same_table_gives_the_same_split_in_every_shard(tmp_path: Path) -> None:
+    files = {f"tests/test_{index:02d}.py": some_tests(1) for index in range(17)}
+    api = tree(tmp_path, files)
+    listing = [f"{name}::test_0[{case}]" for name in files for case in range(2)]
+    seconds = {name: float(index % 5) for index, name in enumerate(files) if index % 3}
+    first = split(weights(api, listing, seconds), 6)
+    backwards = dict(reversed(seconds.items()))
+    again = split(weights(api, list(reversed(listing)), backwards), 6)
+    assert again == first
+    assert sorted(name for shard in first for name in shard) == sorted(files)
+
+
+def test_the_table_of_the_repository_is_readable_and_recent_enough() -> None:
+    """The table of tools/ci_api_times.json: names of test files and
+    seconds. An old table is not an error: it only warns, as the check in
+    CI does, when more than a fifth of the suite has no time."""
+    seconds = read_times(TIMES)
+    for name, value in seconds.items():
+        assert name.startswith("tests/") and name.endswith(".py"), name
+        assert value >= 0, name
+    files = api_test_files(API)
+    without = untimed((f"{name}::test" for name in files), seconds)
+    if len(without) > UNTIMED_WARNING * len(files):
+        warnings.warn(
+            f"{len(without)} of {len(files)} API test files have no time in"
+            f" {TIMES.name}: write it again (python tools/ci_api_times.py)",
+            stacklevel=1,
+        )
+
+
+def test_no_table_reads_as_no_times(tmp_path: Path) -> None:
+    assert read_times(tmp_path / "missing.json") == {}

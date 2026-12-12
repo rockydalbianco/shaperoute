@@ -435,8 +435,9 @@ nessun telefono ha mandato chiavi prima della correzione.
    dice «when you save it». L'utente ha scelto il 2026-12-10 alle
    21:18:40Z: «A, cambia la frase». Il codice resta com'è e la frase dice che
    al tocco parte un codice per sapere se l'allenamento è già tra le tue
-   attività. È la PR **#2287** (ae66dc4c, data 12 dicembre 2026), armata dal
-   Coordinatore il 2026-12-12; dopo, la copia del sito.
+   attività. È la PR **#2287**, in main a 07b2cd46 il 2026-12-12, con la data
+   12 dicembre 2026. Sul sito arriva con la prossima copia, che il
+   Coordinatore fa dopo la frase di 602; nell'app con il prossimo OTA.
 
 **Note del revisore che restano**:
 
@@ -452,6 +453,6 @@ società; adesso A («From Apple Health») e B (la scheda che propone) via
 OTA, poi C e D col taglio nativo; fuori dal gioco; testi approvati.
 ADR-0464. Il 2026-12-10 A e B sono accese con l'OTA 42 (#2227, #2238,
 #2248, #2255). Il 2026-12-12 l'OTA 43 ha portato la parte F: la scheda
-controlla solo sul telefono (#2270, #2282, frase #2283). Prossimo passo: la
-PR della frase N1, la prova sul telefono; C e D al taglio nativo; E dopo la
+controlla solo sul telefono (#2270, #2282, frase #2283). La frase N1 è in
+main (#2287). Prossimo passo: la prova sul telefono; C e D al taglio nativo; E dopo la
 società.

@@ -11,8 +11,8 @@ import {
   showsRate,
 } from "./RateMuwRow";
 
-// «Rate MuW» in «Settings» (TASK-608): MuW's store page, only where it is
-// open to everyone; on Android only once switched on.
+// «Rate MuW» in «Settings» (TASK-608): MuW's store page on iOS and, by the
+// user's choice of 2026-12-12, on Android from the start.
 
 afterEach(async () => {
   await act(async () => {
@@ -30,12 +30,12 @@ test("the store addresses are MuW's", () => {
   );
 });
 
-test("Android stays off until the production promotion", () => {
-  expect(RATE_ON_ANDROID).toBe(false);
+test("on iOS and on Android, nowhere else", () => {
+  expect(RATE_ON_ANDROID).toBe(true);
   expect(showsRate("ios")).toBe(true);
-  expect(showsRate("android")).toBe(false);
-  expect(showsRate("android", true)).toBe(true);
-  expect(showsRate("web", true)).toBe(false);
+  expect(showsRate("android")).toBe(true);
+  expect(showsRate("android", false)).toBe(false);
+  expect(showsRate("web")).toBe(false);
 });
 
 test("on iOS a tap opens the App Store on «Write a Review»", async () => {
@@ -50,14 +50,14 @@ test("on iOS a tap opens the App Store on «Write a Review»", async () => {
   expect(open.mock.calls).toEqual([[APP_STORE_REVIEW]]);
 });
 
-test("on Android, off: no row", async () => {
-  await render(<RateMuwRow os="android" open={jest.fn()} />);
+test("on Android switched off: no row", async () => {
+  await render(<RateMuwRow os="android" onAndroid={false} open={jest.fn()} />);
   expect(screen.queryByTestId("settings-rate-muw")).toBeNull();
 });
 
-test("on Android, on: the Play Store app first", async () => {
+test("on Android, the Play Store app first", async () => {
   const open = jest.fn(() => Promise.resolve());
-  await render(<RateMuwRow os="android" onAndroid open={open} />);
+  await render(<RateMuwRow os="android" open={open} />);
   await act(async () => {
     fireEvent.press(screen.getByRole("button", { name: "Rate MuW" }));
   });

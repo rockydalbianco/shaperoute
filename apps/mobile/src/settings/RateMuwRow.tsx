@@ -4,12 +4,12 @@ import { t } from "../i18n";
 import { OutRow } from "./ShareMuwRow";
 
 /**
- * Whether «Rate MuW» shows on Android (TASK-608). Off while MuW is in
- * closed testing on Google Play: its page there opens for everyone only
- * once the app is in production. Turning it on is a one-line change and
- * an OTA, with the user's yes.
+ * Whether «Rate MuW» shows on Android (TASK-608). On from the start, by
+ * the user's choice of 2026-12-12 («Mostrala già ora»): while MuW is in
+ * closed testing the Play page opens only for the testers; everyone else
+ * gets it with the production promotion.
  */
-export const RATE_ON_ANDROID = false;
+export const RATE_ON_ANDROID = true;
 
 /** MuW's page on the App Store, open on «Write a Review». */
 export const APP_STORE_REVIEW =
@@ -42,7 +42,7 @@ export async function openStorePage(
   await open(APP_STORE_REVIEW).catch(() => undefined);
 }
 
-/** Whether «Rate MuW» shows on `os`: on iOS, and on Android once switched on. */
+/** Whether «Rate MuW» shows on `os`: on iOS, and on Android while switched on. */
 export function showsRate(os: string, onAndroid: boolean = RATE_ON_ANDROID): boolean {
   if (os === "ios") {
     return true;
@@ -59,8 +59,8 @@ type Props = {
 
 /**
  * «Rate MuW» in «Settings» (TASK-608): MuW's page on the store, where a
- * review is written. Nothing is asked for or given in return. Not shown
- * where the store page is not there for everyone yet (`RATE_ON_ANDROID`).
+ * review is written. Nothing is asked for or given in return. On iOS and
+ * Android (`RATE_ON_ANDROID`); nowhere else.
  */
 export function RateMuwRow({
   os = Platform.OS,

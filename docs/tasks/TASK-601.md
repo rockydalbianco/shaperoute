@@ -431,6 +431,33 @@ ridisegno**.
    Le zone vecchie non hanno il segno `quality_tags` e restano a lunghezza.
 5. Niente variabili d'ambiente nuove, niente migrazioni.
 
+## Passo del server: zone coi tag (prima di accendere B)
+
+Lo fa il Coordinatore con uno script a parte e il sì dell'utente. **Nessun
+codice**: dal 2026-12-10 (A1) il motore tiene `lit` e `sidewalk*` sugli
+archi quando costruisce una zona e segna il grafo `quality_tags`.
+`zone_extract.py` dà a OSMnx tutti i tag delle vie dell'estratto
+(`osmium tags-filter … w/highway` tiene l'oggetto intero), quindi basta
+rifare le zone con la procedura solita.
+
+1. Le zone si rifanno in una cartella a parte e si scambiano a lavoro
+   finito; le vecchie si spostano da parte, non si cancellano (vince la
+   zona più piccola che copre l'area, servono ~5 GB per osmium).
+2. Controllo su una zona rifatta (Levico, Trento): il grafo ha
+   `quality_tags` vero, e una parte degli archi ha `lit` o `sidewalk`
+   (sul Mac, nelle risposte grezze, ~32 % delle vie ha almeno uno dei
+   due).
+3. Prova degli stessi percorsi sul server dopo lo scambio: con `prefer`
+   vuoto gli hash dei 9 percorsi non cambiano (i tag in più non cambiano
+   il grafo, solo gli attributi degli archi).
+4. Dimensione: GraphML e pickle crescono un poco; si annota quanto per 3
+   zone (Trento, Milano, Levico), prima e dopo.
+5. Le zone del telefono (`phone_zones.py`) non cambiano in questo passo.
+6. Finché le zone non sono rifatte, una richiesta con `prefer` sul
+   server pesa ogni strada a lunghezza (il grafo non ha il segno): niente
+   si rompe, solo non serve. Per questo il passo viene **prima**
+   dell'accensione di B.
+
 ## Criteri di accettazione della parte 0
 
 - [x] Mappa dei pesi e dei tag di oggi, per sport.

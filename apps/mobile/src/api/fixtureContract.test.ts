@@ -5,6 +5,7 @@ import { join } from "path";
 
 import approveFollowers from "@shaperoute/shared-types/fixtures/approve-followers.json";
 import commentError from "@shaperoute/shared-types/fixtures/comment-error.json";
+import courtMatchList from "@shaperoute/shared-types/fixtures/court-match-list.json";
 import drawingSki from "@shaperoute/shared-types/fixtures/drawing-ski.json";
 import drawingSleep from "@shaperoute/shared-types/fixtures/drawing-sleep.json";
 import drawingsDetails from "@shaperoute/shared-types/fixtures/drawings-details.json";
@@ -29,6 +30,7 @@ import { isRecommendedDetail } from "../explore/recommendedRoutes";
 import { isLiveItem, isView } from "../liveShare/liveShareApi";
 import { isRunPost } from "./activities";
 import { isApproveFollowersSwitch } from "./approveFollowers";
+import { isCourtMatchList } from "./courtMatches";
 import { isDrawing, isDrawingsPage, isMyDrawing } from "./drawings";
 import { isFeedPage } from "./feed";
 import { isFlightBests } from "./flightBests";
@@ -51,6 +53,7 @@ type Guard = (body: unknown) => boolean;
 const ANSWERS: readonly [name: string, fixture: unknown, guard: Guard][] = [
   ["approve-followers", approveFollowers, isApproveFollowersSwitch],
   ["comment-error", commentError, isApiError],
+  ["court-match-list", courtMatchList, isCourtMatchList],
   ["new-account-error", newAccountError, isApiError],
   ["drawing-ski", drawingSki, isDrawing],
   ["drawing-sleep", drawingSleep, isDrawing],
@@ -118,9 +121,6 @@ const NOT_READ_BY_THE_APP = new Set([
   "safety-checkin",
   "safety-contacts",
   "safety-live-view",
-  // Nor have the matches of basketball, tennis and padel (TASK-552 parts D2
-  // and H2 read it).
-  "court-match-list",
 ]);
 
 const isRequestOrPush = (name: string): boolean => /request|push-data/.test(name);

@@ -5288,6 +5288,10 @@ export const IT: Table = {
     "Un suggerimento dai tuoi dati. Ascolta il tuo corpo.",
   "How do you feel?": "Come ti senti?",
   "Ready today?": "Pronto oggi?",
+  "Good morning. See if you're ready to train today.":
+    "Buongiorno. Guarda se oggi sei pronto ad allenarti.",
+  "Morning reminder": "Promemoria del mattino",
+  "Reminder time": "Ora del promemoria",
   "What counts today": "Cosa conta oggi",
   // end of TASK-603 part B
   // src/groupShapes/ (TASK-602 part B: the group shapes; texts approved by the user on 2026-12-08, «Sì, approvati»)

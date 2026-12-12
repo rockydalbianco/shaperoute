@@ -85,6 +85,10 @@ TURN_POINT_TYPES: dict[str, int] = {
     "u-turn": POINT_U_TURN,
 }
 
+# The longest course: its distance in cm must fit a uint32 (about 42 950
+# km); far more than any route of ours (TASK-599 F2, code scan 2026-12-10).
+MAX_COURSE_M = 1_000_000
+
 # A Garmin shows about 15 characters of a course's name; a course point's
 # name is a field of 16 bytes here, the last one the closing zero.
 NAME_BYTES = 15
@@ -133,11 +137,12 @@ def turn_point(
 ) -> CoursePoint | None:
     """The course point of one direction of the route; None for the
     departure, or for a turn the watch has no name for. The street entered
-    is its name, or the turn's when the road has none."""
+    is its name; a road with none gives no name, and the watch shows the
+    turn by its type, in its own language (TASK-599 F2)."""
     kind = TURN_POINT_TYPES.get(turn)
     if kind is None:
         return None
-    return CoursePoint(point, distance_m, kind, street or turn)
+    return CoursePoint(point, distance_m, kind, street or "")
 
 
 def walk_points(
@@ -190,6 +195,8 @@ def to_fit_course(
         return start_s + round(distance_m / speed_mps)
 
     total_m = along[-1]
+    if total_m > MAX_COURSE_M:
+        raise ValueError(f"a course is at most {MAX_COURSE_M} m long")
     end_s = at(total_m)
     writer = _Writer()
 
@@ -245,7 +252,9 @@ def _fit_time(when: datetime) -> int:
 
 
 def _semicircles(degrees: float) -> int:
-    return round(degrees * _SEMICIRCLES_PER_DEGREE)
+    """`degrees` in semicircles, a sint32: 180° exactly is 2^31, one past
+    the largest, so it is the largest (TASK-599 F2)."""
+    return min(max(round(degrees * _SEMICIRCLES_PER_DEGREE), -(2**31)), 2**31 - 1)
 
 
 def _zero_ended(text: bytes) -> bytes:

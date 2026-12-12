@@ -1,6 +1,6 @@
 # TASK-598 — Le attività dell'orologio in MuW senza registrarle due volte (Garmin, Coros, Suunto)
 
-**Stato**: A e B accese · OTA 42 (2026-12-10); C e D al taglio nativo, E dopo la società
+**Stato**: A e B accese · OTA 42 (2026-12-10); scheda corretta (parte F) · OTA 43 (2026-12-12); C e D al taglio nativo, E dopo la società
 **ADR**: ADR-0464 (Accettata)
 **Branch**: `docs/TASK-598-part-0` (solo documenti, nessuna PR: la raccoglie
 il lotto documenti del giorno)
@@ -377,11 +377,82 @@ Com'è andata, perché le descrizioni delle PR non lo dicono più:
   Coros o Suunto, vedere quali app scrivono «Workout Routes» in Salute;
   vedere la scheda dopo un allenamento nuovo e il suo «Not now».
 
+## Parte F — la scheda controlla solo sul telefono (2026-12-10 → 12)
+
+Dalla scansione del codice del 2026-12-10, gruppo G4 (l'utente ha approvato
+la parte F verso le 05:4xZ). Note complete della scansione:
+`scan-2026-12-10/lettura/598-603-copertura.md`; rapporto del revisore:
+`out/coordinatore/review-2270.md`.
+
+**Il difetto di privacy.** Con l'OTA 42 la scheda, per sapere se un
+allenamento era già in MuW, usava `alreadyKept` della porta delle attività.
+Quando la chiave non era sul telefono, quella chiedeva
+`GET /me/activities/{key}`. Così, a ogni apertura del Feed, arrivavano al
+server le chiavi di fino a 10 allenamenti che la persona non aveva aggiunto.
+La chiave è un hash FNV dell'ora d'inizio e del primo punto a ~1 m. Questo
+contraddiceva la frase pubblicata con #2238 («Only the workout you choose
+reaches our server, when you save it»). Il log d'accesso dell'API registra
+il percorso, ma non l'account, e ruota a 3 × 10 MB. Il Coordinatore ha
+contato sul server dall'OTA 42 (05:40Z) alle 06:06Z: **0 richieste**, quindi
+nessun telefono ha mandato chiavi prima della correzione.
+
+1. **#2270** (300301ef, in main a de65dbb9). La scheda guarda solo quello
+   che il telefono ha dell'account: la lista e le attività in attesa
+   dell'account. Non chiama mai l'API. In più:
+   - salta lo stesso giro registrato da MuW e dall'orologio, se gli orari
+     si sovrappongono per almeno metà del più corto;
+   - chiede ad Apple Health solo gli allenamenti dopo il segno «Not now»;
+   - legge a pagine oltre gli allenamenti di MuW;
+   - un elenco nuovo non svuota più quello aperto sullo schermo.
+
+   La prova fissa che la lista delle richieste è `[]`. Il revisore
+   indipendente ha detto «non blocca». Il tampone #2273, che spegneva la
+   scheda, è stato chiuso senza entrare. La quota dei punti (punto 4 della
+   scansione) è rimasta fuori: va guardato lo schema dell'API.
+2. **#2282** (08309264, in main il 2026-12-10 alle 21:42Z) contiene i
+   SHOULD-FIX del revisore:
+   - la scheda guarda solo a lista `ready`, e di nuovo quando arriva la
+     lista o cambia l'account;
+   - con `more`, nessuna proposta prima dell'attività più vecchia in lista;
+   - prova sulle attività in attesa di due account;
+   - ricorda chiavi e intervalli delle attività in attesa già viste (mai le
+     tracce), e li dimentica al cambio di account;
+   - `MOST_KEPT` = 40;
+   - un percorso letto una volta sola mentre l'app è aperta; uno ancora
+     senza percorso viene riletto.
+3. **#2283** (bc05efb8, in main il 2026-12-10 alle 21:44Z) è la frase della
+   privacy sulla scheda: «When you open Feed, MuW also looks on your phone…
+   Nothing of them leaves your phone until you add one.». L'utente l'ha
+   approvata nelle 5 lingue il 2026-12-10 alle 06:07:32Z. La data è
+   rimasta 10 dicembre 2026.
+4. **OTA 43**, da main 2a467d00: produzione il 2026-12-12 alle 02:45Z, app
+   di prova alle 02:46Z. Gruppi: iOS
+   bf70d527-edad-40be-b0e7-9f316480544a, Android
+   168f3ff9-5ce7-4b5d-87d7-c6c09e4252c4, preview
+   6a4ab303-05a2-426a-9bce-fa578738f58b.
+5. **N1 del revisore** (vale anche per la parte A): l'allenamento scelto
+   manda la sua chiave al tocco, prima di «Save», mentre la frase pubblicata
+   dice «when you save it». L'utente ha scelto il 2026-12-12 verso le
+   02:42Z: «A, cambia la frase». Il codice resta com'è e la frase dice che
+   al tocco parte un codice per sapere se l'allenamento è già tra le tue
+   attività. È pronta sul branch `feat/TASK-598-n1-privacy-pick` (4cbf7823,
+   data 12 dicembre 2026). Aspetta il turno dei file della privacy dal
+   Coordinatore, poi la PR e la copia del sito.
+
+**Note del revisore che restano**:
+
+- N2: il segno «Not now» è nel backup del telefono.
+- N3: il segno è per telefono, non per account.
+- N4: l'ordine e il limite della ricerca di Apple Health vanno guardati sul
+  telefono al prossimo controllo sul Mac.
+
 ## Esito
 
 Parte 0 chiusa il 2026-12-08: API di Garmin, Suunto e Coros dopo la
 società; adesso A («From Apple Health») e B (la scheda che propone) via
 OTA, poi C e D col taglio nativo; fuori dal gioco; testi approvati.
 ADR-0464. Il 2026-12-10 A e B sono accese con l'OTA 42 (#2227, #2238,
-#2248, #2255). Prossimo passo: la prova sul telefono; C e D al taglio
-nativo; E dopo la società.
+#2248, #2255). Il 2026-12-12 l'OTA 43 ha portato la parte F: la scheda
+controlla solo sul telefono (#2270, #2282, frase #2283). Prossimo passo: la
+PR della frase N1, la prova sul telefono; C e D al taglio nativo; E dopo la
+società.

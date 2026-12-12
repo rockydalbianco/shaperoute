@@ -711,6 +711,9 @@ lasciando le righe d'indice.
 - ADR-0461 — Le forme di stagione in «Explore» (TASK-595): un calendario nell'app, il giorno del telefono, una stagione alla volta, le forme già nel seme chieste con `shape` e una carta per disegnarla vicino; niente vincitori né premi; motore, API e catalogo non cambiano · 2026-12-08 · Attiva
 - ADR-0462 — La galleria pubblica di GPS art (TASK-596): `getmuw.app/gallery/`, pagine statiche per forma scritte ogni 5 minuti dal server fuori dalla cartella del sito; solo chi accende «Public gallery» dichiarando 18 anni, post «Everyone» a forma, vecchi e nuovi; la linea senza mappa né coordinate, 300 m tagliati agli estremi, senza titolo né paese; parole, foto e disegni a mano dopo un sì di chi gestisce MuW; indicizzata con `noarchive` · 2026-12-08 · Accettata
 - ADR-0463 — Il controllo di sicurezza per chi esce da solo (TASK-597): ora di rientro e 20 minuti da fermo controllati dal server ogni minuto, «Tutto ok?» e poi l'avviso a fino a 3 contatti (push e chat per chi è su MuW, email per gli altri, niente SMS), un token nuovo per i contatti, tabelle nuove, `SAFETY_CHECKIN_ON` spento · 2026-12-08 · Attiva
+- ADR-0468 — La forma di gruppo (TASK-602): un gruppo disegna insieme una forma grande da un percorso già fatto, tagliata in pezzi uguali lungo la strada, uno a testa; «pezzo fatto» dal server con `score_track` (copertura ≥ 80 %), legato alla corsa in modo esplicito; cooperativa, nessuna classifica; mai la traccia di un altro; motore invariato, nessuna AI · 2026-12-08 · Accettata
+- ADR-0468, precisazione A (TASK-602) — Le forme di gruppo sul server: nessun interruttore (come TASK-592 A, l'interruttore è dell'app nella parte B), corsa partita nei giorni della forma, sport per famiglie (a piedi, in bici), percorsi a penna alzata rifiutati, legame con la `key` della corsa, taglio TS in `shared-types` · 2026-12-08 · Accettata
+- ADR-0468, precisazione B (TASK-602) — Le forme di gruppo nell'app: pezzo collegato a mano con «Use an activity I did» (activitiesDoor.ts invariato), forma da un Preferito, «Start» porta il tratto sulla mappa e torna alla forma, due eccezioni nei controlli dei testi · 2026-12-09 · Accettata
 - ADR-0466 — I piani a forme (TASK-600): un interruttore «A shape every run» nel piano verso 5 km, 10 km o la mezza di TASK-461, le distanze e la scala restano quelle; `shapes: "v1"` nel programma, le forme di ogni giorno da una tabella fissa e versionata del telefono, nessuna AI e nessuna modifica al motore; mai un percorso più lungo del giorno di oltre il 10 % · 2026-12-08 · Accettata
 - ADR-0469 — Il video delle partite (TASK-593): per tutti gli sport di squadra e di circolo (calcio, calcetto, pallavolo, basket, golf, tennis), solo le partite e non le attività singole; un pulsante «Watch live» col link a una diretta esterna (YouTube, Twitch, Facebook) e la push «in diretta» a chi segue la squadra; nessun video ospitato da MuW e nessuna promessa di video in app prima della società · 2026-12-08 · Attiva
 
@@ -13400,6 +13403,158 @@ guadagno arriva senza toccare `App.tsx`, file a turno).
 **Conseguenze**: l'impronta non cambia, quindi niente taglio nativo. Il
 metodo di misura (patch mai committata, `out/TASK-500/`) si riusa per
 confrontare prima e dopo la parte A.
+
+## ADR-0468 — La forma di gruppo: un percorso vero tagliato in pezzi, uno a testa, senza gara
+
+**Data**: 2026-12-08 · **Stato**: Accettata (parte 0 di TASK-602 chiusa
+il 2026-12-08; le scelte di prodotto sono dell'utente, le tecniche decise
+dall'agente su delega dell'utente) · **Task**: TASK-602
+
+**Contesto**: l'analisi di mercato del 2026-12-07 (§4b punto 10) propone che
+un gruppo disegni insieme una forma grande, ognuno correndo un pezzo;
+l'utente ha detto sì il 2026-12-08. Il Gioca ha già squadre e sfide a pezzi
+(ADR-0255), ma la forma è astratta e i pezzi si riempiono di metri corsi
+ovunque. I gruppi (ADR-0402) hanno membri, ruoli e uscite che tengono un
+percorso come un Preferito. I concorsi sono stati tolti (ADR-0453).
+
+**Decisione**:
+
+1. **La forma è un percorso già fatto dal motore** (Draw o un Preferito),
+   tenuto come le uscite di gruppo (linea, distanza, somiglianza). Nessuna
+   AI; il motore non cambia.
+2. **I pezzi sono un taglio puro** della linea in N tratti di lunghezza
+   uguale, misurati in metri sul piano proiettato; lo stesso taglio sul
+   server (`group_shape_rules.py`) e sul telefono (`shapePieces.ts`), con
+   fixture comuni. Il taglio non si salva.
+3. **«Pezzo fatto» lo decide il server** con `route_engine.track_score`
+   sulla traccia salvata: `covered ≥ 0,8` del tratto, corsa di chi tiene il
+   pezzo, registrata da MuW, dello sport della forma, nella finestra (+ 3 h
+   di grazia).
+4. **Il legame corsa → pezzo è esplicito** (`POST
+   /group-shapes/{id}/pieces/{n}/run`), non un aggancio nel salvataggio:
+   `activities.py` non cambia, nessuna corsa riempie un pezzo per caso.
+5. **Tabelle nuove** `group_shapes` e `group_shape_pieces` (la
+   migrazione `0116`, riservata dal Coordinatore); nessuna colonna nuova in `groups`,
+   `group_runs`, `runs`.
+6. **Cooperativa**: nessuna classifica, nessun tempo a confronto, nessun
+   «perso»; una forma scaduta resta colorata a metà.
+7. **Privacy**: la forma la vedono solo i membri; di un pezzo, nome e foto
+   di chi lo tiene o l'ha fatto; un pezzo fatto si colora col tratto
+   pianificato, **mai con la traccia vera**, né orari o passo. Una frase
+   nuova dell'informativa prima dell'OTA.
+8. **Dietro un interruttore** (`GROUP_SHAPES_ON`, 404 da spento) fino
+   alla privacy online e al sì dell'utente.
+
+**Le scelte dell'utente** (2026-12-08, TASK-602 «Risposte»): ogni membro
+avvia una forma (admin e co-admin annullano, una attiva per gruppo); ognuno
+sceglie un pezzo libero, uno alla volta, N da 2 ai membri (al più 20); da 1
+a 30 giorni, 7 di default, scaduta resta a metà senza «fallito»; i membri
+vedono pezzi, nomi e foto, mai la traccia vera; la carta «Done together» e
+il post nel Feed di chi ha corso un pezzo, senza nomi fuori dal gruppo; i
+17 testi in cinque lingue approvati; la frase dell'informativa approvata
+in inglese e italiano (TASK-602 §«Privacy»).
+
+**Alternative scartate**: allargare le squadre del Gioca (le squadre non
+sono i gruppi, e i loro pezzi non hanno strada); riempire i pezzi coi metri
+ovunque (non disegna niente sulla mappa); un aggancio automatico nel
+salvataggio della corsa (`activities.py` è un file caldo, e una corsa
+qualsiasi vicino al tratto riempirebbe il pezzo senza volerlo); mostrare le
+tracce vere (dice dove e quando ognuno corre).
+
+**Conseguenze**: un passo del server con la migrazione, un OTA, nessun
+taglio nativo, motore invariato. Il «pezzo fatto» dipende da una soglia da
+tarare su corse vere nella parte A.
+
+## ADR-0468, precisazione A (TASK-602) — Le forme di gruppo sul server: niente interruttore, regole della corsa
+
+**Stato**: Accettata · 2026-12-08 · TASK-602 parte A (PR #2230). Lista dei
+file data dal Coordinatore (fork 6); le scelte qui sotto sono **decise
+dall'agente su delega dell'utente** e non cambiano nessuna delle sue
+risposte.
+
+**Contesto**: scrivendo la parte A (migrazione `0116`, `group_shapes.py`,
+`group_shape_rules.py`, `shared-types` `groupShapes.ts`) quattro punti
+dell'ADR-0468 si sono fatti più precisi, e uno è cambiato.
+
+**Decisione**:
+
+1. **Nessun interruttore sul server** (cambia il punto 8): come la mappa
+   Live di TASK-592 A, le rotte rispondono dal passo del server che le
+   porta. Le vede solo un membro del gruppo, e nessuna app le usa prima
+   della parte B; l'interruttore che conta è quello dell'app (parte B),
+   acceso solo dopo la privacy online e il sì dell'utente. Un `404` da
+   spento sul server non proteggerebbe niente di più e costerebbe un passo
+   in più per accenderlo.
+2. **La corsa deve partire nei giorni della forma** (`starts_at ≤ inizio
+   della corsa ≤ ends_at`), non dopo il momento in cui si è preso il
+   pezzo: chi corre prima e prende il pezzo dopo lo può collegare. Le 3
+   ore di grazia dopo `ends_at` servono solo a salvare e collegare; dalla
+   fine non si prende più un pezzo.
+3. **Lo sport è per famiglie**: a piedi (corsa, camminata, escursione) e
+   in bici (bici, gravel, mountain bike); ogni altro sport deve essere
+   uguale a quello della forma.
+4. **Un percorso a penna alzata** (`on_foot` non vuoto) **si rifiuta**
+   (`422`): tagliarlo in pezzi uguali lungo tratti che non sono strada
+   chiede regole che oggi non servono. Si riapre se le forme di gruppo
+   piacciono.
+5. **La corsa si collega con la sua `key`** (quella del salvataggio,
+   `PUT /me/activities/{key}`), non con l'id del database: l'app la
+   conosce già.
+6. **Il taglio TS sta in `shared-types`** (`groupShapePiecesOf` in
+   `groupShapes.ts`, non `shapePieces.ts` nell'app), così lo leggono app e
+   sito, provato con `fixtures/group-shape-pieces.json` sia in Python sia
+   in TS.
+7. **Cancellare l'account** (`DELETE /me`): la forma avviata resta al
+   gruppo, il pezzo tenuto torna libero, il pezzo fatto resta disegnato e
+   contato senza nome né foto. L'ultima parte della frase dell'informativa
+   è corretta di conseguenza, **scelta dell'utente** del 2026-12-08 («Sì,
+   A»): «When you delete your account, we remove your name and photo from
+   your pieces: a piece you drew stays drawn for the group, without your
+   name. We delete the whole shape when the group is deleted.»
+
+**Conseguenze**: il passo del server con la `0116` porta rotte vive ma
+invisibili finché l'app non le usa; la parte B accende l'app dietro il suo
+interruttore. `data_copy.USER_COLUMNS` elenca le tre colonne verso
+`users`.
+
+## ADR-0468, precisazione B (TASK-602) — Le forme di gruppo nell'app: collegamento a mano, forma da un Preferito
+
+**Stato**: Accettata · 2026-12-09 · TASK-602 parte B (PR #2244). Lista dei
+file approvata dal Coordinatore (fork 6); le scelte qui sotto sono **decise
+dall'agente su delega dell'utente**, dentro i testi che l'utente ha
+approvato il 2026-12-08.
+
+**Contesto**: la parte B mette le forme di gruppo nell'app (cartella nuova
+`apps/mobile/src/groupShapes/`), dietro `GROUP_SHAPES_ON` spento. Due punti
+dell'ADR-0468 si potevano fare in più modi.
+
+**Decisione**:
+
+1. **Il pezzo si collega a mano**, con «Use an activity I did» (testo
+   approvato 5): chi tiene il pezzo sceglie un'attività già salvata,
+   registrata con MuW, dello sport della forma e partita nei suoi giorni;
+   l'API decide se basta. Nessun collegamento automatico dopo il
+   salvataggio: `activities/activitiesDoor.ts`, il file che salva le corse,
+   non cambia (è caldo e condiviso da molti task), e nessuna corsa riempie
+   un pezzo senza che lo si voglia (come il punto 4 dell'ADR).
+2. **La forma nasce da un Preferito** («Pick a route from your favorites»,
+   testo 4, con il selettore delle uscite di gruppo): un percorso fatto con
+   Disegna si salva prima col cuore. `FavoriteHeart.tsx` non cambia.
+3. **«Start» porta sulla mappa solo il tratto del pezzo**, come un
+   Preferito (`favorites.show`, come la pagina di un'uscita); la «←» della
+   sua carta riapre la pagina del gruppo con la forma sopra
+   (`groupDoor.openGroupShape`). `App.tsx` e `ProfileLayer.tsx` non
+   cambiano.
+4. **Due eccezioni nei controlli dei testi**, approvate da fork 6, senza
+   cambiare i testi approvati: «Time is up: {done} of {total} pieces
+   drawn.» in `PLURAL_WITH_T` (i pezzi sono sempre almeno 2) e «Dessinez
+   ensemble» in `ALLOWED` del francese (un «vous» plurale rivolto al
+   gruppo, non di cortesia).
+
+**Conseguenze**: le push che aprono la forma restano alla parte C
+(`notificationTap.ts`, `openTarget.ts`); l'accensione di
+`GROUP_SHAPES_ON` viene dopo il passo del server con la `0116` e la frase
+dell'informativa online, col sì dell'utente.
 
 ## ADR-0466 — I piani a forme: la forma cambia il percorso, non il piano
 

@@ -432,3 +432,21 @@ modulo, pagina, scelta dell'attività, pezzo sulla mappa) dietro
 `FavoritePicker`, i testi approvati in quattro tabelle e due righe nei
 controlli dei testi (ADR-0468 precisazione B). Restano C, privacy e
 accensione.
+
+Parte C1 in main (#2259, OTA 43): le quattro push aprono la forma sopra
+la pagina del gruppo; spenta, la pagina del gruppo. Privacy in main
+(#2261): la frase in cinque lingue, informativa del 10 December 2026.
+
+Parte A2 in main (#2276, b425ab20), dalla scansione G6: limite di 3 forme
+all'ora per account e 6 per gruppo (annullate comprese, `429` senza push),
+«a former member» (scelta dell'utente 2026-12-10T05:43:19Z), errori del
+pezzo con le parole del server e la forma riletta, prove su blocco e
+rientro; tre testi nuovi approvati 2026-12-10T06:07:49Z, due riusati dal
+Gioco. Il punto 6 (ritaglio della traccia) resta fuori: un taglio unisce
+uscita e rientro con un tratto dritto che può «coprire» il pezzo. Il lato
+server va col passo 52. Punto 3: scelta dell'utente 2026-12-10T06:15:00Z
+«Sì, A», la forma resta al gruppo; la frase dell'informativa cambia
+(«a shape you started and a piece you drew stay with the group»;
+de/fr/es approvate ~21:21Z) in una PR dopo il N1 di 598. Restano: quella
+PR, la copia del sito, la prova sul telefono e l'accensione (sì
+dell'utente a fork 6); C2 («Share to Feed») dopo l'accensione.

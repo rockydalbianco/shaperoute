@@ -6309,7 +6309,9 @@ gruppo riceve `404`, come se la forma non ci fosse):
   (`on_foot` non vuoto: non si può ancora tagliare), con più pezzi che
   membri del gruppo o con un titolo sbagliato; `409` se il gruppo ha già
   una forma in corso (una per volta, controllato con la riga del gruppo
-  bloccata). Qualsiasi membro la può iniziare.
+  bloccata); `429` con `Retry-After` se l'account ha iniziato già 3 forme
+  nell'ultima ora (in qualsiasi gruppo) o il gruppo già 6, annullate
+  comprese: nessuna push (parte A2). Qualsiasi membro la può iniziare.
 - **`GET /groups/{group_id}/shapes`** → `{shapes}`: le ultime 20 forme del
   gruppo, la più recente prima, come schede (`id`, `title`, `activity`,
   `shape`, `word`, `distance_m`, `pieces`, `pieces_done`, `starts_at`,
@@ -6319,8 +6321,10 @@ gruppo riceve `404`, come se la forma non ci fosse):
   `pieces_done`, `started_by` (persona o `null`), `can_cancel` e `pieces`.
   Ogni pezzo ha `n` (1…N), `points` (il suo tratto della linea),
   `length_m`, `state` (`free`/`held`/`done`), `person` (chi lo tiene o
-  l'ha fatto, con nome e foto; `null` se libero, se l'account non c'è più
-  o è nascosto per un blocco) e `mine`.
+  l'ha fatto, con nome e foto; `null` se libero, se l'account non c'è più,
+  se chi l'ha fatto non è più membro o è nascosto per un blocco), `mine` e
+  `former_member` (`true` per un pezzo fatto da chi è uscito dal gruppo:
+  «a former member», mai nome né foto; parte A2, assente prima).
 - **`DELETE /group-shapes/{shape_id}`** → `204`: annulla. Solo chi l'ha
   iniziata, l'admin o i co-admin (`403` per gli altri); `409` se non è più
   in corso.

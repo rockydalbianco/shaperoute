@@ -5336,4 +5336,11 @@ export const IT: Table = {
   "{count} live now": "{count} dal vivo ora",
   "{count}+ live now": "{count}+ dal vivo ora",
   // end of TASK-592 part D
+  // src/settings/ShareMuwRow.tsx and RateMuwRow.tsx (TASK-608: «Share MuW»
+  // and «Rate MuW»; the message is the store's short description)
+  "Share MuW": "Condividi MuW",
+  "Rate MuW": "Valuta MuW",
+  "One app for every sport. Or draw a heart or a word as a real route near you.":
+    "Un'app per tutti gli sport. O disegna un cuore o una parola sulle strade vicine.",
+  // end of TASK-608
 };

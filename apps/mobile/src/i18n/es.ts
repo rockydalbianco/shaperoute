@@ -5345,4 +5345,11 @@ export const ES: Table = {
   "{count} live now": "{count} en directo ahora",
   "{count}+ live now": "{count}+ en directo ahora",
   // end of TASK-592 part D
+  // src/settings/ShareMuwRow.tsx and RateMuwRow.tsx (TASK-608: «Share MuW»
+  // and «Rate MuW»; the message is the store's short description)
+  "Share MuW": "Compartir MuW",
+  "Rate MuW": "Valorar MuW",
+  "One app for every sport. Or draw a heart or a word as a real route near you.":
+    "Una app para cada deporte. O dibuja un corazón o una palabra en tus calles.",
+  // end of TASK-608
 };

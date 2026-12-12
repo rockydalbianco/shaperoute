@@ -265,6 +265,28 @@ apps/mobile/src/i18n/it.ts, de.ts, es.ts, fr.ts   (i testi; turno con TASK-590)
 - Feste locali vere: il meccanismo c'è, le feste le sceglie l'utente dopo.
 - Qualsiasi modifica al motore o all'API.
 
+### Parte C — due difetti della scansione del 2026-12-10 (gruppo G7)
+
+Numero dal Coordinatore (fork 6), via e lista dei file il 2026-12-10;
+branch `fix/TASK-595-c-season-row`, PR #2278. File toccati:
+
+```
+apps/mobile/src/explore/SeasonRow.tsx
+apps/mobile/src/explore/SeasonRow.test.tsx
+apps/mobile/src/explore/seasons.ts
+apps/mobile/src/explore/seasons.test.ts
+```
+
+1. Il giorno della riga si guarda di nuovo a mezzanotte e quando l'app
+   torna davanti (ADR-0461, «Aggiunta»): niente più «CHRISTMAS until
+   Dec 26» il 27 con Explore rimasto aperto.
+2. Il nome della stagione in maiuscolo ha per VoiceOver un'etichetta in
+   minuscolo dallo stesso testo tradotto, in tutte le lingue.
+
+Prove con timer finti in ora locale (verdi anche con `TZ` Bangkok,
+Kiritimati, Los Angeles); nessun timer né ascolto dopo lo smontaggio.
+Resta: l'OTA dopo il 43, col sì dell'utente tramite il Coordinatore.
+
 ## Esito
 
 - **A1** #2213 in `main` (4bae0439, 2026-12-08): `seasons.ts`, test, testi

@@ -259,6 +259,13 @@ def test_a_stranger_cheers_only_who_the_map_shows(
     wall.t = START + timedelta(minutes=7, seconds=5)
     at(client, ada, share, wall, ON)
     assert cheer(client, eve, ada).status_code == 201
+    # In a pause the map shows a stranger nothing (who stands still is not
+    # shown): no cheer either.
+    wall.t += 15 * SECOND
+    at(client, ada, share, wall, None, state="paused")
+    assert cheer(client, eve, ada).status_code == 404
+    wall.t += 15 * SECOND
+    at(client, ada, share, wall, ON)
     # For the followers only: no stranger.
     assert chosen(client, ada, "followers").status_code == 200
     wall.t += CHEER_EVERY

@@ -4323,15 +4323,27 @@ vogliono l'account.
   ammutolisce (batteria, niente rete, app chiusa: il punto resta fermo a
   5 minuti prima dell'ultimo punto finché la live scade, 10 minuti); e
   un'attività più corta non compare affatto. E **niente** finché quel
-  posto è a meno di 500 m da dove la persona è adesso (`HIDDEN_NOW_M`,
-  scelta 17 dell'utente, 2026-12-12): chi cammina, nuota, arrampica o
-  resta fermo in 5 minuti si è mosso meno di una cella, e la cella
-  mostrata sarebbe quella in cui è — quella dell'arrivo, quando è
-  arrivato e lascia la registrazione accesa. Il prezzo, accettato: chi va
-  piano o sta fermo non compare agli sconosciuti; chi segue vede sempre.
-  E **niente** finché quel posto è a meno di 500 m
-  da dove la live è cominciata: il posto da cui si parte, e dove spesso si
-  torna, non si mostra. I 5 minuti si contano sull'orologio del server: i
+  posto, o il centro della sua cella (il punto che si mostra, fino a
+  354 m più in là), è a meno di 500 m da dove la persona è adesso
+  (`HIDDEN_NOW_M`, scelta 17 dell'utente, 2026-12-12): chi cammina, nuota,
+  arrampica o resta fermo in 5 minuti si è mosso meno di una cella, e la
+  cella mostrata sarebbe quella in cui è — quella dell'arrivo, quando è
+  arrivato e lascia la registrazione accesa. Chi sta fermo non compare
+  comunque il telefono lo dica: **niente in pausa**, e niente quando
+  l'ultimo punto è più vecchio di 2 minuti rispetto all'ultimo
+  aggiornamento (`STILL_AFTER`) — un telefono fermo manda aggiornamenti
+  senza punti (in pausa nessuno, e nessuno sotto i 5 m di spostamento), e
+  senza questa regola il posto di 5 minuti prima dell'ultimo punto
+  resterebbe sulla mappa per tutta la sosta. Quanto è vecchio l'ultimo
+  punto si legge dall'ora del telefono contro quella del server: un
+  telefono indietro di 2 minuti o più agli sconosciuti non compare (mai
+  prima del dovuto). Il prezzo, accettato: chi va piano o sta fermo non
+  compare agli sconosciuti; chi segue vede sempre, pausa compresa.
+  Resta aperto (TASK-592, condizione di `LIVE_MAP_ON`): ripartiti da una
+  sosta, per qualche minuto il posto di 5 minuti fa è ancora quello della
+  sosta. E **niente** finché quel posto, o il centro della sua cella, è a
+  meno di 500 m da dove la live è cominciata: il posto da cui si parte, e
+  dove spesso si torna, non si mostra. I 5 minuti si contano sull'orologio del server: i
   punti hanno l'ora del telefono, e di quanto l'ultimo punto era indietro
   rispetto al server quando è arrivato il suo aggiornamento (orologio del
   telefono indietro, punti rimasti in attesa della rete, una pausa che non
@@ -4503,7 +4515,8 @@ l'account.
   dal vivo (`MAY_SEE_SQL`: chi segue, chi l'ha ricevuta, tutti per una live
   di tutti) oppure quella della mappa (`live_map.shown_share`: anche uno
   sconosciuto, se la persona ha scelto `everyone`, ma **non** mentre la
-  mappa la nasconde vicino alla partenza: un `201` direbbe che è uscita).
+  mappa la nasconde: nei primi 5 minuti, vicino alla partenza, vicino a
+  dov'è adesso, in pausa o ferma. Un `201` direbbe che è uscita, o dov'è).
   Nessuno fuori, un blocco in uno dei due versi, un account nascosto e un
   id che non c'è sono lo stesso `404`.
 - **Quanto spesso**: un tifo per persona ogni 5 minuti sulla stessa

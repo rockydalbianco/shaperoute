@@ -719,9 +719,47 @@ lasciando le righe d'indice.
 - ADR-0469 — Il video delle partite (TASK-593): per tutti gli sport di squadra e di circolo (calcio, calcetto, pallavolo, basket, golf, tennis), solo le partite e non le attività singole; un pulsante «Watch live» col link a una diretta esterna (YouTube, Twitch, Facebook) e la push «in diretta» a chi segue la squadra; nessun video ospitato da MuW e nessuna promessa di video in app prima della società · 2026-12-08 · Attiva
 - ADR-0470 — «Pronto oggi?» (TASK-603): un numero di prontezza 0–100 da regole fisse sul telefono (allenamenti, sonno, calorie; battito a riposo, HRV e «How do you feel?» se l'utente li vuole), la parola Train / Go easy / Rest coi due motivi, la seduta del giorno in watt, andature, palestra dal Coach, yoga e stretching; un consiglio, non un parere medico; notifica locale alle 7:30 senza numero; funziona senza account · 2026-12-09 · Accettata
 - ADR-0471 — Sport nuovi adatti alla forma (TASK-605): e-bike disegnato come bici, cicloturismo su una rete nuova `touring` con zone dall'estratto OSM solo dal server, orienteering coi punti di controllo sul percorso già disegnato, ghiaccio solo registrato, corsa sul prato su un'area libera (`grass.py`, con TASK-552 I); vela che disegna in TASK-533 G, droni e regate fuori · 2026-12-10 · Attiva
+- ADR-0437, precisazione B (TASK-606) — Le prove dell'API in 6 parti divise sui secondi veri: `tools/ci_api_times.json` dai log di un giro (`--durations=0`), un file senza tempo pesa i suoi casi × la media, avviso sopra il 20 % senza tempo, nessun controllo obbligatorio nuovo · 2026-12-12 · Attiva
 
 
 ## Voci nuove
+
+## ADR-0437, precisazione B (TASK-606) — Le prove dell'API in 6 parti divise sui secondi veri
+
+**Stato**: Attiva · 2026-12-12 · TASK-606 parte B. Nessun numero nuovo
+(Coordinatore, fork 6). Deciso dall'agente su delega dell'utente; piano,
+file e numero delle parti approvati da fork 6.
+
+**Contesto.** Le 4 parti di `api-tests` erano pesate sui casi raccolti
+(TASK-559 C5b). Su 5 giri verdi di `main` (2026-12-08…10) avevano gli
+stessi casi ma da ~12 a ~20 minuti di prove, fino a 27 su un runner lento:
+il limite di 25 minuti ha tagliato tre PR il 2026-12-10 (TASK-606 A l'ha
+portato a 35).
+
+**Decisione.**
+- 6 parti invece di 4. Le parti non sono controlli obbligatori: lo è solo
+  il riepilogo `api`, che resta rosso se una parte manca, è annullata o
+  fallisce.
+- Il peso di un file è il tempo che le sue prove hanno preso su un giro
+  misurato, in `tools/ci_api_times.json`, scritto da
+  `tools/ci_api_times.py` dai log di quel giro (pytest con `--durations=0
+  --durations-min=0`). Niente artifact né action nuove: i tempi stanno nel
+  log.
+- Un file che la tabella non ha pesa i suoi casi × i millisecondi per
+  caso della tabella: sta sempre in una parte, e una tabella vecchia
+  sbilancia un po' ma non rompe niente. Sopra il 20 % di file senza
+  tempo, un avviso nel controllo della CI e nelle prove di `tools/`, mai
+  un errore.
+- `ci_api_shards.py` legge la tabella da sé: tutti i passi dividono allo
+  stesso modo, e le impronte di ADR-0437 restano il controllo.
+- `tools/test_ci_api_matrix.py` tiene insieme la lista `shard`, le chiavi
+  `fp_N` e il confronto del job `api`.
+
+**Conseguenze.** Una parte in più chiede di toccare tre punti di `ci.yml`,
+e la prova di `tools/` lo controlla. La tabella si rigenera con due
+comandi (`tasks/TASK-606.md`) in una PR col solo file JSON. Ogni giro
+chiede 6 runner insieme invece di 4; i minuti-macchina restano quasi
+uguali (circa 1 minuto di installazione in più per parte).
 
 ## ADR-0471 — Sport nuovi adatti alla forma: riusare le reti dove si può, una rete nuova solo per il cicloturismo
 

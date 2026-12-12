@@ -711,6 +711,7 @@ lasciando le righe d'indice.
 - ADR-0461 — Le forme di stagione in «Explore» (TASK-595): un calendario nell'app, il giorno del telefono, una stagione alla volta, le forme già nel seme chieste con `shape` e una carta per disegnarla vicino; niente vincitori né premi; motore, API e catalogo non cambiano · 2026-12-08 · Attiva
 - ADR-0462 — La galleria pubblica di GPS art (TASK-596): `getmuw.app/gallery/`, pagine statiche per forma scritte ogni 5 minuti dal server fuori dalla cartella del sito; solo chi accende «Public gallery» dichiarando 18 anni, post «Everyone» a forma, vecchi e nuovi; la linea senza mappa né coordinate, 300 m tagliati agli estremi, senza titolo né paese; parole, foto e disegni a mano dopo un sì di chi gestisce MuW; indicizzata con `noarchive` · 2026-12-08 · Accettata
 - ADR-0463 — Il controllo di sicurezza per chi esce da solo (TASK-597): ora di rientro e 20 minuti da fermo controllati dal server ogni minuto, «Tutto ok?» e poi l'avviso a fino a 3 contatti (push e chat per chi è su MuW, email per gli altri, niente SMS), un token nuovo per i contatti, tabelle nuove, `SAFETY_CHECKIN_ON` spento · 2026-12-08 · Attiva
+- ADR-0467 — Percorsi più belli (TASK-601): un fattore di qualità per arco dai tag di OSM (strade trafficate senza marciapiede, vie pedonali, luce, poi parchi), stretto fra limiti perché la forma resti; spento di default finché le misure e l'utente non dicono altro; la popolarità dalle corse di MuW (persone diverse per tratto, almeno 5), col testo della privacy dell'utente prima del codice · 2026-12-09 · Accettata
 - ADR-0468 — La forma di gruppo (TASK-602): un gruppo disegna insieme una forma grande da un percorso già fatto, tagliata in pezzi uguali lungo la strada, uno a testa; «pezzo fatto» dal server con `score_track` (copertura ≥ 80 %), legato alla corsa in modo esplicito; cooperativa, nessuna classifica; mai la traccia di un altro; motore invariato, nessuna AI · 2026-12-08 · Accettata
 - ADR-0468, precisazione A (TASK-602) — Le forme di gruppo sul server: nessun interruttore (come TASK-592 A, l'interruttore è dell'app nella parte B), corsa partita nei giorni della forma, sport per famiglie (a piedi, in bici), percorsi a penna alzata rifiutati, legame con la `key` della corsa, taglio TS in `shared-types` · 2026-12-08 · Accettata
 - ADR-0468, precisazione B (TASK-602) — Le forme di gruppo nell'app: pezzo collegato a mano con «Use an activity I did» (activitiesDoor.ts invariato), forma da un Preferito, «Start» porta il tratto sulla mappa e torna alla forma, due eccezioni nei controlli dei testi · 2026-12-09 · Accettata
@@ -13462,6 +13463,89 @@ guadagno arriva senza toccare `App.tsx`, file a turno).
 **Conseguenze**: l'impronta non cambia, quindi niente taglio nativo. Il
 metodo di misura (patch mai committata, `out/TASK-500/`) si riusa per
 confrontare prima e dopo la parte A.
+
+## ADR-0467 — Percorsi più belli: la qualità della strada pesa, la forma resta prima
+
+**Data**: 2026-12-09 · **Stato**: Accettata (le 4 scelte di prodotto
+dell'utente il 2026-12-10; le tecniche decise dall'agente su delega
+dell'utente) · **Task**: TASK-601
+
+**Contesto**: l'analisi di mercato del 2026-12-07 (§4b punto 9) indica la
+qualità come critica principale ai percorsi AI di Strava; l'utente ha detto
+sì il 2026-12-08. Oggi il costo di una strada nel motore è la sua
+lunghezza, con soli moltiplicatori geometrici (corridoio, strade già
+percorse, bici a mano): nessun peso dipende dal tipo di strada. `lit` non
+arriva su nessuna rete, `sidewalk` solo sulla `wheel`, i parchi non sono
+scaricati. Nella cache del Mac, entro 2 km dal centro, `sidewalk` copre il
+4–14 % della lunghezza in Trentino (per lo più `no`), `lit` il 17–45 %.
+
+**Decisione**:
+
+1. Un **fattore di qualità per arco** `q(e)` in un modulo puro nuovo
+   (`route_engine/quality.py`: tag in, numero fuori), calcolato una volta
+   per grafo e moltiplicato alla lunghezza accanto a `WALK_COST`, in
+   `_work_out_steps` e in `step_cost`. Stretto fra `Q_MIN` e `Q_MAX`
+   (circa 0,8–1,5, da misurare): il corridoio resta il termine che decide.
+2. **Un tag che manca non penalizza**: senza tag `q = 1`. I bonus valgono
+   solo dove OSM sa (`lit=yes`, vie pedonali, marciapiede segnato); il
+   malus solo per le strade trafficate (`primary`/`secondary`/`tertiary`
+   o `maxspeed` > 50) senza marciapiede.
+3. **Spento di default** nella prima PR del motore (`prefer` vuoto,
+   `q = 1`; in A1 un parametro di `plan_route`, punto 8): la prova «stesse rotte» (ADR-0320) vale e
+   `SAME_ROUTES_AS` prende la riga, senza ridisegni. Accenderlo è un
+   cambio di comportamento: ridisegno sul server e sì dell'utente. Scelta
+   dell'utente (2026-12-10): dopo la misura e la prova a occhio, acceso di
+   default per corsa e camminata, con l'interruttore «Prefer quiet streets».
+4. **I pesi si scelgono su misure**: un banco fisso di 81 casi (Trento,
+   Levico, Caldonazzo, quattro città; corsa e bici), W0 di oggi contro
+   tre candidati; passa solo un insieme che non fa diventare «non buono»
+   nessun percorso, toglie al più 0,01 di somiglianza mediana (0,03 al
+   peggio), costa al più +5 % di tempo mediano e abbassa la quota su strade
+   trafficate. Piano intero in `tasks/TASK-601.md`.
+5. **L'AI interpreta, il motore decide**: l'AI può solo tradurre una
+   richiesta («strade illuminate») in `prefer`; pesi e strade restano nel
+   motore, che non importa nulla da `api` o `ai` e gira offline.
+6. **Parchi** solo con dati nuovi (filtro dell'estratto e query in più):
+   un passo del server col sì dell'utente.
+7. **Popolarità dalle corse di MuW** (nel piano dal 2026-12-10, scelta
+   dell'utente): persone diverse per tratto dalle tracce di `runs`, solo
+   tratti con almeno 5 persone, senza i primi e gli ultimi 200 m, sul
+   server solo il conteggio e mai chi; al motore arriva come dato (arco →
+   numero). Contano tutte le corse salvate, con un interruttore per
+   togliersi acceso di default. Prima del codice il paragrafo della privacy approvato
+   dall'utente e una conta in sola lettura di quanti tratti superano la
+   soglia. Mai la Heatmap di terzi. La conta del 2026-12-10 ha dato 2
+   persone e nessun tratto con 5: il codice di D è rinviato (scelta
+   dell'utente, «Sì, rimandiamo»), la conta si rifà più avanti e i testi
+   approvati non si pubblicano prima di D.
+8. **Come la preferenza arriva ai costi** (parte A1, 2026-12-10, deciso
+   dall'agente su delega dell'utente, con l'ok del Coordinatore ai due
+   file in più). `prefer` viaggia con la chiamata, non col grafo, che è
+   condiviso tra le richieste: una `ContextVar` in `quality.py`, impostata
+   da `preferring(...)` dentro `plan_route` (parametro `prefer`) e dentro
+   `ShapeJob.plan/here` (`nearby_starts.py`; il campo `ShapeJob.prefer` va
+   ai processi figli col job). In A1 **non** è un campo di `RouteRequest`:
+   il corpo dell'API deve avere gli stessi campi (`test_contract`), e un
+   campo nuovo del contratto arriva con A2 insieme a `schemas.py`. Ogni thread e ogni processo ha il suo contesto, e il valore
+   torna quello di prima all'uscita, anche con un errore: una richiesta
+   non vede mai il `prefer` di un'altra. Il fattore pesa i costi del
+   corridoio della forma (`_corridor_costs`), tenuti per (grafo, prefer);
+   con `prefer` vuoto non si moltiplica nulla, gli stessi costi bit per
+   bit. I raccordi (`step_cost`: tra i pezzi, il ritorno, la partenza
+   vicina) restano a lunghezza. Un grafo senza il segno `quality_tags`
+   (fatto prima di A1) resta a lunghezza anche con `prefer`. Scartato: un
+   parametro esplicito da `plan_route` a ogni chiamante di
+   `snap_to_network` e `step_cost`, 5–6 file per lo stesso effetto.
+
+**Alternative scartate**: un motore di routing esterno coi suoi profili
+(GraphHopper, Valhalla): cambia tutto il motore e la prova stesse rotte non
+reggerebbe; penalizzare i tag mancanti: in Trentino colpirebbe quasi ogni
+strada; pesi «a occhio» senza banco: contro la regola di misurare prima.
+
+**Conseguenze**: le zone in cache vanno rifatte coi tag in più per avere
+effetto (dalle risposte grezze sul Mac, dall'estratto sul server: un passo
+del server); finché non lo sono, `q = 1` e nulla cambia. Le PR del motore
+le unisce l'utente.
 
 ## ADR-0468 — La forma di gruppo: un percorso vero tagliato in pezzi, uno a testa, senza gara
 

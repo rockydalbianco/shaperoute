@@ -134,6 +134,7 @@ Le righe qui sotto che dicono «ADR-…» vogliono dire questo.
 | Gli sport d'acqua (vela, windsurf, kitesurf, surf): registrati in nodi, «Today» e «Spots», il vento a 10 m, la mappa degli spot, le onde del surf dalla traccia, la vela che disegna dopo | `tasks/TASK-533.md`, ADR-0428, ADR-0421, ADR-0388, ADR-0320, `sports/COME-AGGIUNGERE.md` |
 | Il volo che non consuma la batteria: la mappa 3D che disegna solo quando si vede, i calcoli della traccia che non crescono col volo, il GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo | `tasks/TASK-534.md`, `tasks/TASK-496.md`, ADR-0388 |
 | Lezioni di yoga online tenute da insegnanti: dal vivo sul link dell'insegnante, prima le lezioni di prova gratuite, poi pagate in-app; gli insegnanti accesi a mano | `tasks/TASK-548.md`, ADR-0432, ADR-0426, `API.md` «Yoga classes», `DATABASE.md` (migrazione 0098) |
+| Percorsi più belli: marciapiedi, luce, strade tranquille, parchi; il fattore di qualità per arco e il banco di misura | `tasks/TASK-601.md`, ADR-0467, `ROUTE_ENGINE.md` §4–§5, `MAPS.md` «Sorgente» |
 | Cosa fare dopo | `ROADMAP.md`, `STATUS.md` |
 
 Le righe di prima, con i rimandi ai task chiusi, sono in

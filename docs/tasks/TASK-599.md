@@ -277,3 +277,7 @@ API (punti 3, 4, 5), PR del motore, `export_fit.py` resta in `NOT_ROUTES`;
   «Unisci la #2268» dell'utente), impronta 878b6fa65bf8 uguale a main.
   Punti 2 e 7 da provare (Android, forma lunga su un Garmin); 8 no per ora
   (dipendenza nuova).
+- 2026-12-12 — #2284 (F2) unita da questa sessione su «Sì, unisci»
+  dell'utente (02:41Z, merge 6ba428da); #2267 (F1) in main dal 12-10.
+  Restano a fork 6, col sì dell'utente: passo server per POST /course e
+  OTA (engine.zip + F1). Poi prova su un Garmin (punti 2 e 7).

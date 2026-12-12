@@ -37,11 +37,19 @@ export type SafetyReason = "late" | "still";
  * the two. 201 for a new contact, 200 for one already saved. */
 export type SafetyContactRequest = { public_id: string } | { email: string };
 
+/** What a contact can still be chosen for (TASK-597 part A3): "stopped"
+ * is an address that asked not to get MuW's emails since it was saved; it
+ * cannot be chosen (the user's choice of 2026-12-12). Part A4 adds
+ * "pending". Left out by older servers: "ok". */
+export const SAFETY_CONTACT_STATES = ["ok", "stopped"] as const;
+export type SafetyContactState = (typeof SAFETY_CONTACT_STATES)[number];
+
 /** A contact the account keeps: `person` on MuW, or an `email`. */
 export interface SafetyContact {
   id: string;
   person: Person | null;
   email: string | null;
+  state?: SafetyContactState;
 }
 
 /** GET /me/safety-contacts: fixtures/safety-contacts.json. */

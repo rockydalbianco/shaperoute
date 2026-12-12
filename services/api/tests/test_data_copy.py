@@ -170,6 +170,52 @@ def test_a_copy_is_asked_made_told_and_downloaded(
     assert manifest["left_out"] == []
 
 
+def test_the_contacts_of_one_s_safety_check_ins_are_in_the_copy(
+    client: TestClient,
+    copies: DataCopies,
+    database: Database,  # noqa: F811
+) -> None:
+    # TASK-597 part A3: the addresses typed for each check-in are the
+    # owner's, though the table's only column on users is a contact's.
+    me = signed_up(client)
+    stranger = signed_up(client, email=OTHER_EMAIL, username="other_one")
+    with database.connect() as conn:
+        mine = conn.execute(
+            "INSERT INTO live_shares (user_id, activity, created_at, expires_at)"
+            " SELECT id, 'running', now(), now() + interval '1 hour' FROM users"
+            " WHERE email = %s RETURNING id",
+            (OWNER_EMAIL,),
+        ).fetchone()
+        theirs = conn.execute(
+            "INSERT INTO live_shares (user_id, activity, created_at, expires_at)"
+            " SELECT id, 'running', now(), now() + interval '1 hour' FROM users"
+            " WHERE email = %s RETURNING id",
+            (OTHER_EMAIL,),
+        ).fetchone()
+        assert mine is not None and theirs is not None
+        for share, address in (
+            (mine["id"], "anna@example.com"),
+            (theirs["id"], "zoe@example.com"),
+        ):
+            conn.execute(
+                "INSERT INTO safety_checkins (share_id, back_by, utc_offset_min,"
+                " language, quiet_from, armed_at, updated_at)"
+                " VALUES (%s, now() + interval '30 minutes', 60, 'it', now(),"
+                " now(), now())",
+                (share,),
+            )
+            conn.execute(
+                "INSERT INTO safety_checkin_contacts (share_id, n, email)"
+                " VALUES (%s, 1, %s)",
+                (share, address),
+            )
+    assert stranger
+    assert client.post("/me/data-copy", headers=me).status_code == 202
+    made(copies)
+    rows = table(zipped(client, me), "safety_checkin_contacts")
+    assert [row["email"] for row in rows] == ["anna@example.com"]
+
+
 def test_the_gallery_consents_are_in_the_copy(
     client: TestClient, copies: DataCopies
 ) -> None:

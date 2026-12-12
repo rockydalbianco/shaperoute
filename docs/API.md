@@ -4580,6 +4580,30 @@ la pagina dei contatti.
   `429` («Too many requests», `Retry-After`): i percorsi aperti escono
   prima del limite delle `POST` di `access.py`, questo è il loro.
   `l` sceglie solo la lingua della pagina.
+- **Prima dell'accensione (parte A3, migrazione `0122`)**:
+  - armare vuole le notifiche di chi esce accese e un telefono con le push
+    (`422`, scelta dell'utente del 2026-12-12); «Tutto ok?» parte con
+    `Pusher.deliver`: se non parte, il controllo torna `armed` e il giro lo
+    richiede (`ask_tries`), e dopo 3 tentativi lo chiede comunque;
+  - `back_by` almeno 10 minuti prima della fine della live; una live
+    scaduta (non fermata né finita) con l'ora passata conta come «in
+    ritardo», non come fine;
+  - il «fermo» vale solo per gli sport di percorso: campi e campi da
+    gioco (tennis, padel, basket, calcetto, calcio, golf) contano solo
+    l'ora; gli sport senza mappa vengono dal registro (`trackless`);
+  - gli indirizzi dei contatti sono solo ASCII semplici; stop e tetti
+    valgono sulla casella (minuscolo, senza `+tag`); con le email spente
+    un indirizzo nuovo dà `422`; un contatto fermato dopo compare con
+    `state: "stopped"` e non si può scegliere (`422`);
+  - la lettera d'avviso tiene l'ora dell'ultimo punto del primo tentativo
+    (`alert_last_at`), e un tentativo si prende con l'`updated_at` letto
+    (due processi non lo mandano due volte);
+  - «… sta bene» per email lo manda il giro (`ok_mailed_at`), solo dove
+    la lettera d'avviso era partita, entro 24 ore; «Sto bene» o «Sono
+    arrivato» dopo che il giro aveva chiuso un controllo avvisato li
+    informano lo stesso;
+  - il link di stop ha una sola grafia (ricodificato dall'hash dev'essere
+    lo stesso); un invio di «ti ha aggiunto» a un pool chiuso va nel log.
 - Il log non scrive posizioni, né indirizzi o loro hash. Test in
   `test_safety_checkins.py` e `test_safety_email.py`.
 

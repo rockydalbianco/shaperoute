@@ -19,6 +19,7 @@ import {
   type SafetyCheckin,
   type SafetyCheckinRequest,
   type SafetyContactRequest,
+  SAFETY_CONTACT_STATES,
   type SafetyContacts,
   type SafetyLiveView,
   type SafetyPushData,
@@ -35,6 +36,16 @@ test("a contact is a person on MuW or an email address, never both", () => {
   }
   const request = contactRequest as SafetyContactRequest;
   assert.ok("email" in request && !("public_id" in request));
+});
+
+test("a contact that stopped the emails says so, and older answers mean ok", () => {
+  const states = (contacts as SafetyContacts).contacts.map((c) => c.state ?? "ok");
+  for (const state of states) assert.ok(SAFETY_CONTACT_STATES.includes(state));
+  const stopped = (contacts as SafetyContacts).contacts.filter(
+    (c) => c.state === "stopped",
+  );
+  assert.equal(stopped.length, 1);
+  assert.equal(stopped[0]?.person, null);
 });
 
 test("the example check-in is armed with the contacts it was given", () => {

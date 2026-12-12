@@ -8,12 +8,20 @@
         "photo": null,
         "photo_url": null
       },
-      "email": null
+      "email": null,
+      "state": "ok"
     },
     {
       "id": "6b2f3c4d-5e6f-4a71-9b8c-0d1e2f3a4b5c",
       "person": null,
-      "email": "anna.rossi@example.com"
+      "email": "anna.rossi@example.com",
+      "state": "ok"
+    },
+    {
+      "id": "7c3a4d5e-6f70-4b82-8c9d-1e2f3a4b5c6d",
+      "person": null,
+      "email": "luca.bianchi@example.com",
+      "state": "stopped"
     }
   ]
 }

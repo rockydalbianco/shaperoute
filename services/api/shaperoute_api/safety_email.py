@@ -15,8 +15,9 @@ who may not have MuW.
   round sends the letter again later, the same letter (the warning's link
   and times do not change), with the same Idempotency-Key for one address
   and one warning, so Resend sends it once.
-- «… is OK»: in the thread of «added you», so «I'm OK» does not wait for
-  Resend; tried OK_TRIES times, OK_GAP_S apart.
+- «… is OK»: `warn` too, called by the round (safety_checkins.py,
+  ok_mailed_at): «I'm OK» does not wait for Resend, and a restart loses
+  nothing.
 
 Each email carries «Don't send me these emails»: GET STOP_PATH?t=…&l=… is
 a page with a button that posts to the same address, which writes the
@@ -45,7 +46,6 @@ import hmac
 import logging
 import math
 import re
-import time
 import urllib.error
 import urllib.request
 from collections.abc import Callable, Mapping
@@ -79,9 +79,6 @@ TAG_BYTES = 16
 TOKEN_LENGTH = 86
 TOKEN_CHARS = re.compile(r"[A-Za-z0-9_-]+")
 MAX_TOKEN_LENGTH = 100
-# «… is OK» is tried this many times, OK_GAP_S apart.
-OK_TRIES = 3
-OK_GAP_S = 30.0
 NOTICES_PER_ADDRESS = 2
 DAY_S = 24 * 3600.0
 # The round waits for Resend: not as long as other calls may.
@@ -494,7 +491,9 @@ class SafetyStopLinks:
         return hmac.new(self.secret, message, hashlib.sha256).digest()
 
     def token(self, email: str) -> str:
-        hashed = email_hash(email)
+        return self._token_of(email_hash(email))
+
+    def _token_of(self, hashed: bytes) -> str:
         nonce = self._mac(NONCE_PURPOSE, hashed)[:NONCE_BYTES]
         pad = self._mac(PAD_PURPOSE, nonce)
         hidden = bytes(a ^ b for a, b in zip(hashed, pad, strict=True))
@@ -521,7 +520,12 @@ class SafetyStopLinks:
         if not hmac.compare_digest(tag, expected):
             return None
         pad = self._mac(PAD_PURPOSE, nonce)
-        return bytes(a ^ b for a, b in zip(hidden, pad, strict=True))
+        hashed = bytes(a ^ b for a, b in zip(hidden, pad, strict=True))
+        # One spelling only: the token made again from the hash is this one
+        # (its nonce is the hash's, its base64 the canonical one).
+        if not hmac.compare_digest(self._token_of(hashed), token):
+            return None
+        return hashed
 
 
 def send_quickly(call: Call) -> Reply:
@@ -601,7 +605,6 @@ class SafetyEmails:
     now: Callable[[], datetime] = now_utc
     # Where «added you» is sent from: a thread; the tests run it at once.
     run: Callable[[Callable[[], None]], object] | None = None
-    sleep: Callable[[float], None] = time.sleep
     by_address: RateLimiter = field(
         default_factory=lambda: RateLimiter(NOTICES_PER_ADDRESS, DAY_S)
     )
@@ -671,9 +674,13 @@ class SafetyEmails:
     # --- SafetyMailer ---
 
     def added(self, owner_id: int, email: str) -> None:
-        """«… added you», in a thread: the caller does not wait."""
+        """«… added you», in a thread: the caller does not wait, and it
+        never raises (a pool already closed at shutdown is logged)."""
         assert self.run is not None
-        self.run(lambda: self._send_added(owner_id, email))
+        try:
+            self.run(lambda: self._send_added(owner_id, email))
+        except Exception:
+            log.exception("safety email: an «added you» could not be queued")
 
     def _send_added(self, owner_id: int, email: str) -> None:
         try:
@@ -706,26 +713,6 @@ class SafetyEmails:
                 log.warning("safety email: an «added you» was not taken")
         except Exception:
             log.exception("safety email: an «added you» failed")
-
-    def ok(self, letter: SafetyLetter) -> None:
-        """«… is OK», in the mailer's thread: the «I'm OK» that caused it
-        does not wait for Resend. Tried OK_TRIES times, OK_GAP_S apart; the
-        Idempotency-Key keeps one address from getting it twice."""
-        assert self.run is not None
-        self.run(lambda: self._send_ok(letter))
-
-    def _send_ok(self, letter: SafetyLetter) -> None:
-        for attempt in range(OK_TRIES):
-            if attempt:
-                self.sleep(OK_GAP_S)
-            try:
-                self.warn(letter)
-                return
-            except Exception:
-                log.warning(
-                    "safety email: an «is OK» was not taken, try %d", attempt + 1
-                )
-        log.error("safety email: an «is OK» did not leave after %d tries", OK_TRIES)
 
     def warn(self, letter: SafetyLetter) -> None:
         """The letter to each address of `letter`, but those stopped. Raises

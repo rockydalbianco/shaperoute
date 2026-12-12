@@ -706,6 +706,7 @@ lasciando le righe d'indice.
 - ADR-0458 — L'Apple Watch parla al telefono solo quando il telefono lo segue (TASK-587): un allenamento partito dal polso non manda niente al telefono finché il telefono non lo segue (niente iPhone svegliato per niente); via `startMirroringToCompanionDevice`, che il telefono non riceve; la decisione in `WatchCore/PhoneUpdates.swift`, testata · 2026-12-08 · Attiva
 - ADR-0459 — Calcio e calcetto, le squadre e i dati di tutta la partita (TASK-579): il tabellino di entrambe le squadre, chi non ha l'account col solo numero di maglia; la formazione disegnata e le mappe di calore condivise dai compagni; la squadra è un Gruppo di tipo «Team» con in rosa solo chi ha l'account; sotto i 14 anni fuori dalle rose, 14–17 mai visibili fuori dalla squadra; club e campionati professionistici da Wikidata, nessun giocatore caricato, niente dati a pagamento; la pagina del club coi bilanci dei professionisti dopo una verifica; diretta testuale, il video studiato in TASK-593 · 2026-12-07 · Attiva
 - ADR-0460 — MuW nel browser (TASK-594): la stessa app compilata anche per il web con `react-native-web`, sostituti `.web` per i file del telefono e per la WebView, il motore solo dal server, i moduli solo-telefono nascosti, gli annunci spenti senza caricare SDK; la PR delle dipendenze entra solo a un taglio nativo o con le impronte provate uguali · 2026-12-08 · Proposta
+- ADR-0464 — Le attività dell'orologio in MuW (TASK-598): adesso da Apple Salute con un OTA («From Apple Health» e la scheda «New from your watch» che propone, mai pubblica da sola), poi i file dal foglio «Condividi» e Health Connect col taglio nativo; le API di Garmin, Suunto e Coros dopo la società; «Imported», fuori da Play, livelli e badge; nessuna migrazione prima delle API · 2026-12-08 · Accettata
 - ADR-0461 — Le forme di stagione in «Explore» (TASK-595): un calendario nell'app, il giorno del telefono, una stagione alla volta, le forme già nel seme chieste con `shape` e una carta per disegnarla vicino; niente vincitori né premi; motore, API e catalogo non cambiano · 2026-12-08 · Attiva
 - ADR-0462 — La galleria pubblica di GPS art (TASK-596): `getmuw.app/gallery/`, pagine statiche per forma scritte ogni 5 minuti dal server fuori dalla cartella del sito; solo chi accende «Public gallery» dichiarando 18 anni, post «Everyone» a forma, vecchi e nuovi; la linea senza mappa né coordinate, 300 m tagliati agli estremi, senza titolo né paese; parole, foto e disegni a mano dopo un sì di chi gestisce MuW; indicizzata con `noarchive` · 2026-12-08 · Accettata
 - ADR-0463 — Il controllo di sicurezza per chi esce da solo (TASK-597): ora di rientro e 20 minuti da fermo controllati dal server ogni minuto, «Tutto ok?» e poi l'avviso a fino a 3 contatti (push e chat per chi è su MuW, email per gli altri, niente SMS), un token nuovo per i contatti, tabelle nuove, `SAFETY_CHECKIN_ON` spento · 2026-12-08 · Attiva
@@ -13397,3 +13398,62 @@ guadagno arriva senza toccare `App.tsx`, file a turno).
 **Conseguenze**: l'impronta non cambia, quindi niente taglio nativo. Il
 metodo di misura (patch mai committata, `out/TASK-500/`) si riusa per
 confrontare prima e dopo la parte A.
+
+## ADR-0464 — Le attività dell'orologio in MuW: prima Apple Salute, le API di Garmin, Suunto e Coros dopo la società
+
+**Stato**: Accettata · 2026-12-08 · TASK-598 parte 0. Le quattro scelte
+sono dell'utente (2026-12-08, una per volta); i punti tecnici sono decisi
+dall'agente su delega dell'utente. Numero dal Coordinatore (fork 6).
+Dettagli, fonti e parti in `docs/tasks/TASK-598.md`.
+
+**Contesto**: l'analisi di mercato del 7 dicembre (proposta 6) chiede che
+chi usa un orologio Garmin, Coros o Suunto non registri due volte. Il 23
+novembre (TASK-312 E) l'utente aveva rimandato i collegamenti diretti a
+quando c'è l'azienda. Al 2026-12-08: Garmin ha riaperto il suo programma il
+21 ottobre (Personal, Starter, Enterprise), Starter è per aziende, solo
+push e senza storico, e mostrare i dati ad altri vuole il suo sì scritto;
+Suunto è gratis ma solo per aziende; Coros vuole un'azienda registrata e
+una base di utenti. Garmin scrive gli allenamenti in Apple Salute senza la
+traccia. Il testo del permesso di lettura di Salute con «routes» è
+nell'app dalla 1.2.0, e la libreria HealthKit è collegata: la lettura
+delle tracce (TASK-312 D) non aspetta più una build nativa su iPhone.
+
+**Decisione dell'utente**:
+
+1. **Le API di Garmin, Suunto e Coros dopo la società** (parte E); la
+   domanda ai programmi la fa l'utente. Adesso Apple Salute via OTA (parti
+   A e B), poi il foglio «Condividi» e Health Connect col taglio nativo
+   (C e D).
+2. **MuW propone, non pubblica**: all'apertura una scheda nel Feed mostra
+   gli allenamenti nuovi con traccia; l'utente li aggiunge con un tocco.
+3. **Fuori dal gioco**: «Imported», non contano per Play, livelli e badge
+   (come ADR-0272).
+4. **I testi della scheda**: «New from your watch» · «2 workouts with a
+   route in Apple Health. Add them to MuW?» (al singolare «1 workout with
+   a route…») · «Add» e «Not now». Le traduzioni si approvano col codice.
+
+**Decisione dell'agente**:
+
+1. **Nessuna migrazione per A–D**: un allenamento da Salute si salva con
+   `runs.source = 'file'`, identico per il server a un file. Un valore per
+   provider serve solo con E, dove l'attribuzione (es. «Garmin [modello]»)
+   è obbligatoria.
+2. **La parte A è il codice di TASK-312 D**, con le scelte dell'utente del
+   23 novembre (in grigio gli allenamenti senza traccia, saltati quelli
+   scritti da MuW, la chiave dall'UUID dell'allenamento).
+3. **Solo in primo piano**: la scheda cerca all'apertura dell'app; niente
+   `healthkit.background-delivery`, che vorrebbe una build nativa.
+4. **Con E, un solo lettore FIT**: il server passa il file al telefono, che
+   lo legge con `imports/fit.ts`; da confermare nel part 0 di E.
+5. **Nessun aggregatore a pagamento** (Terra, Rook, Sahha).
+
+**Alternative scartate**: chiedere ora l'accesso Garmin (vuole
+un'azienda); il server MCP di Coros (solo per l'utente che autorizza,
+pensato per gli assistenti AI); pubblicare da sola (Apple 5.1.3 vuole il
+gesto di chi pubblica); far contare le attività nel gioco (in Salute
+scrive qualunque app).
+
+**Conseguenze**: A e B solo app, via OTA, dopo il via del Coordinatore
+alla lista dei file; la privacy resta quella approvata per 312 D. C e D
+nella lista del prossimo taglio nativo. E riparte quando c'è la società,
+con una sola domanda a Garmin insieme a TASK-599, e la sua migrazione.

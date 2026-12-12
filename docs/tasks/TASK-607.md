@@ -225,6 +225,11 @@ tiene «Connect with Strava» per mandare. Su Android resta il file fino a
 Health Connect (598 D). La parte B via API si chiude; ADR-0472 punti 2–4
 da riscrivere dopo la risposta.
 
+**B7 — risposta dell'utente, 2026-12-12T03:13Z: «Sì, da Apple Health».** La parte B via
+API è chiusa (B3–B6 cadono); ADR-0472 riscritta. Resta la prova sul
+telefono (un'attività di Strava in Apple Health, con la traccia) prima di
+scrivere i due passi nella pagina.
+
 Parte A:
 
 - **A1** — Una riga «Apps and devices» nel gruppo SPORT che apre una

@@ -710,7 +710,7 @@ lasciando le righe d'indice.
 - ADR-0462 — La galleria pubblica di GPS art (TASK-596): `getmuw.app/gallery/`, pagine statiche per forma scritte ogni 5 minuti dal server fuori dalla cartella del sito; solo chi accende «Public gallery» dichiarando 18 anni, post «Everyone» a forma, vecchi e nuovi; la linea senza mappa né coordinate, 300 m tagliati agli estremi, senza titolo né paese; parole, foto e disegni a mano dopo un sì di chi gestisce MuW; indicizzata con `noarchive` · 2026-12-08 · Accettata
 - ADR-0463 — Il controllo di sicurezza per chi esce da solo (TASK-597): ora di rientro e 20 minuti da fermo controllati dal server ogni minuto, «Tutto ok?» e poi l'avviso a fino a 3 contatti (push e chat per chi è su MuW, email per gli altri, niente SMS), un token nuovo per i contatti, tabelle nuove, `SAFETY_CHECKIN_ON` spento · 2026-12-08 · Attiva
 - ADR-0469 — Il video delle partite (TASK-593): per tutti gli sport di squadra e di circolo (calcio, calcetto, pallavolo, basket, golf, tennis), solo le partite e non le attività singole; un pulsante «Watch live» col link a una diretta esterna (YouTube, Twitch, Facebook) e la push «in diretta» a chi segue la squadra; nessun video ospitato da MuW e nessuna promessa di video in app prima della società · 2026-12-08 · Attiva
-- ADR-0472 — «Apps and devices» nelle Impostazioni e l'import da Strava (TASK-607): una pagina sola per Strava, Apple Health, Apple Watch e i file; l'import da Strava col permesso di lettura, a scelta, le attività importate visibili solo a chi le importa (regola dell'API di Strava), cancellate a «Disconnect»; riapre «Strava no» del 2026-11-23 · 2026-12-12 · Proposta
+- ADR-0472 — «Apps and devices» nelle Impostazioni e l'import da Strava (TASK-607): una pagina sola per Strava, Apple Health, Apple Watch e i file; nessun import dall'API di Strava (le sue regole del 2026-06-01 vietano di conservare, unire e mostrare ad altri), l'automatico passa da Apple Health e dalla scheda «New from your watch» · 2026-12-12 · Proposta
 
 ## Voci nuove
 
@@ -13374,8 +13374,8 @@ confrontare prima e dopo la parte A.
 
 ## ADR-0472 — «Apps and devices» nelle Impostazioni e l'import da Strava
 
-**Data**: 2026-12-12 · **Stato**: Proposta (le scelte di prodotto aspettano
-le risposte dell'utente, domande A1–A3 e B1–B6 in `tasks/TASK-607.md`; la
+**Data**: 2026-12-12 · **Stato**: Proposta (punti 2–3: sì dell'utente il
+2026-12-12T03:13Z, B7 in `tasks/TASK-607.md`; il punto 1 aspetta A1–A3; la
 tecnica: decisa dall'agente su delega dell'utente) · **Task**: TASK-607
 (parte 0, soli documenti) · numero dal Coordinatore (fork 6) · tocca
 ADR-0156 («Send to Strava»), ADR-0272 (i file), ADR-0464 (l'orologio)
@@ -13395,25 +13395,26 @@ l'utente aveva scelto «Strava no (resta il file)».
    file». Solo app, nessun dato nuovo. Le voci portano alle funzioni di
    TASK-598 e TASK-312, non le riscrivono. Nessuna riga per marche che MuW
    non collega ancora.
-2. **L'import da Strava** col permesso di lettura più piccolo
-   (`activity:read`), a scelta dell'utente da un elenco, salvato come corsa
-   importata con una sorgente sua (`runs.source = 'strava'`).
-3. **Le attività prese dall'API di Strava le vede solo chi le ha
-   importate**: niente Feed, gruppi, galleria, mappa Live, classifiche,
-   niente modelli AI. È la regola dell'API di Strava, non una scelta
-   nostra; il file esportato a mano resta la strada per pubblicare.
-4. **«Disconnect» cancella le attività importate da Strava**, dicendolo
-   prima.
+2. **Nessun import dal collegamento Strava.** Le regole dell'API di Strava
+   in vigore dal 2026-06-01 (API Policy §2.3, §5.3–5.5, §6.2, §6.4) non
+   permettono di conservare un'attività oltre 7 giorni, di unirla ad altri
+   dati dell'utente (calorie, totali) né di mostrarla ad altri. MuW continua
+   a chiedere a Strava il solo permesso `activity:write`.
+3. **L'automatico passa da Apple Health**: se l'app di Strava scrive i suoi
+   allenamenti in Apple Health, MuW li propone con la scheda «New from your
+   watch» (TASK-598 B), l'utente li tiene privati o li pubblica, e
+   «Nutrition» li conta. La voce Strava della pagina spiega i due passi e
+   tiene «Connect with Strava» per mandare. Su Android resta il file.
 
-**Alternative scartate.** Mettere le voci direttamente nel gruppo SPORT
-(quattro righe in più in una pagina già lunga). Una riga «soon» per Garmin,
-Coros, Suunto (una promessa che dipende dalla società). L'import automatico
-via webhook subito (limiti e revisione di Strava non ancora letti).
+**Alternative scartate.** L'import dall'API di Strava, a scelta o via
+webhook (vietato come sopra; violarlo mette a rischio «Send to Strava»).
+Mettere le voci direttamente nel gruppo SPORT (quattro righe in più in una
+pagina già lunga). Una riga «soon» per Garmin, Coros, Suunto (una promessa
+che dipende dalla società).
 
-**Conseguenze.** La parte A entra con un OTA e non cambia l'impronta. La
-parte B vuole: un nuovo consenso su Strava per chi è già collegato, una
-frase nuova nell'informativa (a turno), una rilettura indipendente, e la
-lettura dei punti non verificati (atleti concessi prima della revisione,
-webhook, conservazione dei dati, marchio) prima di ogni codice. Se la
-risposta a B1 è «no», la parte B si chiude e resta valida la scelta del
-2026-11-23.
+**Conseguenze.** Solo app: entra con un OTA, non cambia l'impronta, nessuna
+migrazione, nessun lavoro sul server, nessuna frase nuova nell'informativa
+(la lettura da Apple Health è già descritta, TASK-598). Prima di scrivere i
+due passi nella pagina va provato sul telefono che un'attività di Strava
+arriva in Apple Health con la traccia. La scelta «Strava no (resta il
+file)» del 2026-11-23 resta valida per il collegamento.

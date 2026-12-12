@@ -8,7 +8,7 @@ import { useDaysEnergy } from "../nutrition/useDayEnergy";
 import { useNutrition } from "../nutrition/useNutrition";
 import { weekRows } from "../nutrition/weekBalance";
 import { phoneFeeling } from "./feelingStore";
-import { phoneSources, readReadinessInput } from "./readinessData";
+import { muwForScore, phoneSources, readReadinessInput } from "./readinessData";
 import { READINESS_ON } from "./readinessOn";
 import { type Feeling, type Readiness, readiness } from "./readinessScore";
 
@@ -43,13 +43,22 @@ export function useReadiness(now: Date = new Date()): ReadinessData {
     () => Array.from({ length: FOOD_DAYS }, (_, back) => addDays(dayKey, -(back + 1))),
     [dayKey],
   );
-  // `asks` off: «Ready today?» never fetches pages of activities itself.
+  // `asks` off: the diary's few days are within the pages asked for below.
   const energies = useDaysEnergy(days, now, false);
   const rows = useMemo(
     () => weekRows(energies, (day) => intakeOf(nutrition.mealsOn(day))?.kcal ?? null),
     [energies, nutrition],
   );
-  const muw = door.status === "ready" ? door.list : null;
+  // The load needs 35 days of MuW's activities: the score waits for the
+  // pages that reach that far, and asks for them (TASK-603 B1b). The other
+  // readers of «Today» reach less far back, so they never ask twice.
+  const forScore = muwForScore(door, now);
+  const askOlder = door.loadOlder ?? door.loadMore;
+  useEffect(() => {
+    if (READINESS_ON && forScore.ask) askOlder();
+  }, [forScore.ask, askOlder]);
+  const muw = forScore.list;
+  const waiting = forScore.wait;
   const pace10kS =
     plans.find((one) => one.program?.runner !== undefined)?.program?.runner
       ?.pace_10k_s ?? null;
@@ -61,7 +70,7 @@ export function useReadiness(now: Date = new Date()): ReadinessData {
   );
 
   useEffect(() => {
-    if (!READINESS_ON) return;
+    if (!READINESS_ON || waiting) return;
     let live = true;
     void readReadinessInput(new Date(`${dayKey}T07:00:00`), phoneSources(), {
       muw,
@@ -74,7 +83,7 @@ export function useReadiness(now: Date = new Date()): ReadinessData {
     return () => {
       live = false;
     };
-  }, [dayKey, muw, pace10kS, rows, feeling]);
+  }, [dayKey, muw, waiting, pace10kS, rows, feeling]);
 
   const setFeeling = useCallback(
     (next: Feeling | null) => {

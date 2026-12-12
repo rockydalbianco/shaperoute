@@ -5,8 +5,10 @@ import { loadSleepOn } from "../health/sleepChoice";
 import { sleepReader } from "../health/sleepModules";
 import type { SleepSample } from "../health/sleepNight";
 import { lastNightOf, sleepHistoryFromMs } from "../health/sleepSamples";
+import { listCovers } from "../nutrition/activityEnergy";
+import { addDays, localDayOf } from "../nutrition/localDay";
 import type { WeekRow } from "../nutrition/weekBalance";
-import { intensityOf, kindOfApple, kindOfMuw } from "./intensity";
+import { type ActivityKind, intensityOf, kindOfApple, kindOfMuw } from "./intensity";
 import { dayKey } from "./feelingStore";
 import { READINESS_ON } from "./readinessOn";
 import type { Feeling, ReadinessActivity, ReadinessInput } from "./readinessScore";
@@ -18,7 +20,9 @@ import type { Feeling, ReadinessActivity, ReadinessInput } from "./readinessScor
  * - The activities: Apple Health's workouts, which hold MuW's own (MuW
  *   writes each finished activity there) and other apps', so it works
  *   without an account; with an account, MuW's activities from the API
- *   too, and a Health workout MuW wrote is then counted once.
+ *   too, and a Health workout that is one of them is then counted once
+ *   (`sameSession`): by its sync id, or by its time, for the watch's runs,
+ *   saved without one, and the workouts added «From Apple Health».
  * - The sleep: last night and the 7 before it, scored as TASK-467 does,
  *   only with the user's yes to reading the sleep (`sleepChoice.ts`).
  * - The food: the diary's balance of the last days (TASK-489), handed in by
@@ -70,15 +74,71 @@ function noonBefore(today: Date, back: number): number {
   ).getTime();
 }
 
-/** Health's workouts as the score reads them; those MuW wrote for one of
- * `muwIds` are left out, as they come from the API. */
+/** Two starts this close may be one session seen twice (TASK-603 B1b). */
+export const SAME_START_MS = 5 * 60_000;
+/** ...and the two must share this much of the shorter one. */
+export const SAME_SHARE = 0.5;
+
+/** A session's moments, absolute: the phone's zone plays no part. */
+export type SessionSpan = { startMs: number; endMs: number; kind: ActivityKind };
+
+/**
+ * Whether two sessions are one seen twice: they began within
+ * `SAME_START_MS`, they share at least `SAME_SHARE` of the shorter, and
+ * their sports do not differ (a sport MuW cannot tell, «other», goes with
+ * any). Two sessions of a day, back to back or hours apart, stay two.
+ */
+export function sameSession(a: SessionSpan, b: SessionSpan): boolean {
+  if (a.kind !== "other" && b.kind !== "other" && a.kind !== b.kind) return false;
+  if (Math.abs(a.startMs - b.startMs) > SAME_START_MS) return false;
+  const shorter = Math.min(a.endMs - a.startMs, b.endMs - b.startMs);
+  const shared = Math.min(a.endMs, b.endMs) - Math.max(a.startMs, b.startMs);
+  return shorter > 0 && shared >= shorter * SAME_SHARE;
+}
+
+/** A MuW activity's span: its start and its moving time. */
+function spanOfMuw(one: Activity): SessionSpan | null {
+  const startMs = new Date(one.started_at).getTime();
+  if (Number.isNaN(startMs) || !(one.duration_s > 0)) return null;
+  return {
+    startMs,
+    endMs: startMs + one.duration_s * 1000,
+    kind: kindOfMuw(one.activity),
+  };
+}
+
+/**
+ * Health's workouts as the score reads them; one that is an activity of
+ * `muw` is left out, as that comes from the API. Each activity takes one
+ * workout at most, so a second session is never lost.
+ */
 export function activitiesFromHealth(
   workouts: readonly HealthWorkout[],
   pace10kS: number | null | undefined,
-  muwIds: ReadonlySet<string> = new Set(),
+  muw: readonly Activity[] = [],
 ): ReadinessActivity[] {
+  const spans = muw.map(spanOfMuw);
+  const taken = new Set<number>();
+  const isMuw = (one: HealthWorkout): boolean => {
+    let at = muw.findIndex(
+      (activity, i) => !taken.has(i) && activity.id === one.syncId,
+    );
+    if (at < 0) {
+      const span: SessionSpan = {
+        startMs: one.startMs,
+        endMs: one.endMs,
+        kind: kindOfApple(one.activityType),
+      };
+      at = spans.findIndex(
+        (other, i) => !taken.has(i) && other !== null && sameSession(span, other),
+      );
+    }
+    if (at < 0) return false;
+    taken.add(at);
+    return true;
+  };
   return workouts
-    .filter((one) => one.syncId === null || !muwIds.has(one.syncId))
+    .filter((one) => !isMuw(one))
     .map((one) => {
       const durationS = Math.max(0, (one.endMs - one.startMs) / 1000);
       return {
@@ -182,9 +242,8 @@ export async function readReadinessInput(
     ),
   ]);
   const muw = extras.muw ?? null;
-  const muwIds = new Set((muw ?? []).map((one) => one.id));
   const activities = [
-    ...activitiesFromHealth(workouts ?? [], extras.pace10kS, muwIds),
+    ...activitiesFromHealth(workouts ?? [], extras.pace10kS, muw ?? []),
     ...activitiesFromMuw(muw ?? [], extras.pace10kS),
   ];
   return {
@@ -194,6 +253,41 @@ export async function readReadinessInput(
     energyBalances: energyBalancesOf(extras.balanceRows ?? [], today),
     feeling: extras.feeling ?? null,
   };
+}
+
+/** What the activities' door holds, as far as the score needs it. */
+export type MuwDoor = {
+  status: "off" | "loading" | "ready" | "failed";
+  list: readonly Activity[];
+  more: boolean;
+  loadingMore: boolean;
+  problem: string | null;
+};
+
+/** MuW's activities for the score: the list, or null to go without; `wait`
+ * holds the score back, `ask` asks the door for the next page. */
+export type MuwForScore = {
+  list: readonly Activity[] | null;
+  wait: boolean;
+  ask: boolean;
+};
+
+/**
+ * MuW's activities as the score may read them (TASK-603 B1b): only a list
+ * that reaches `ACTIVITY_DAYS` back, or the whole list, as the load of 28
+ * days is wrong from a part of it. Until then the score waits and the next
+ * page is asked for; if a page fails, the score goes without MuW's list,
+ * on Health's workouts alone.
+ */
+export function muwForScore(door: MuwDoor, today: Date): MuwForScore {
+  if (door.status === "loading") return { list: null, wait: true, ask: false };
+  if (door.status !== "ready") return { list: null, wait: false, ask: false };
+  const earliest = addDays(localDayOf(today), -ACTIVITY_DAYS);
+  if (listCovers(door.list, door.more, earliest)) {
+    return { list: door.list, wait: false, ask: false };
+  }
+  if (door.problem !== null) return { list: null, wait: false, ask: false };
+  return { list: null, wait: true, ask: !door.loadingMore };
 }
 
 /** This phone's sources: none while the section is off; the sleep only

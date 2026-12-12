@@ -1,0 +1,22 @@
+{
+  "team": "Bar Sport",
+  "opponent": "Real Stazione",
+  "position": "point_guard",
+  "score_us": 58,
+  "score_them": 52,
+  "periods": [
+    { "from_s": 60, "to_s": 660 },
+    { "from_s": 780, "to_s": 1380 },
+    { "from_s": 2100, "to_s": 2700 },
+    { "from_s": 2820, "to_s": 3420 }
+  ],
+  "events": [
+    { "kind": "two", "period": 1, "second": 120 },
+    { "kind": "rebound", "period": 1, "second": 200 },
+    { "kind": "foul", "period": 2, "second": 100 },
+    { "kind": "three", "period": 2, "second": 300 },
+    { "kind": "free_throw", "period": 3, "second": 45 },
+    { "kind": "assist", "period": 4, "second": 500 },
+    { "kind": "two", "period": null, "second": null }
+  ]
+}

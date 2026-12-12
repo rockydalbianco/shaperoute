@@ -33,7 +33,9 @@ A match indoors (part B6a) is of a run without a track
 (PUT /me/indoor-matches/{key}, indoor_matches.py): its halves are inside the
 run's time, and it has no pitch and no heat map, as indoors there is no map.
 
-Basketball, tennis and padel widen this in their own parts (D, H).
+Basketball, tennis and padel have their own endpoints and bodies, in the
+same table (parts D1 and H1, court_matches.py): what is here stays of
+football and five-a-side alone.
 """
 
 from __future__ import annotations
@@ -683,5 +685,9 @@ def match_routes() -> APIRouter:
 
 def install_matches(app: FastAPI) -> None:
     """Without a database the endpoints answer 503, as the others of the
-    accounts."""
+    accounts. With them the matches of basketball, tennis and padel
+    (court_matches.py, which builds on this module)."""
+    from shaperoute_api.court_matches import court_match_routes
+
     app.include_router(match_routes())
+    app.include_router(court_match_routes())

@@ -1,0 +1,23 @@
+{
+  "format": "doubles",
+  "team": "Luca / Marta",
+  "opponent": "Circolo Lago",
+  "score_us": 2,
+  "score_them": 1,
+  "periods": [
+    { "from_s": 60, "to_s": 1500 },
+    { "from_s": 1560, "to_s": 3000 },
+    { "from_s": 3060, "to_s": 4500 }
+  ],
+  "events": [
+    { "kind": "ace", "period": 1, "second": 300 },
+    { "kind": "double_fault", "period": 2, "second": 10 },
+    { "kind": "winner", "period": 3, "second": 900 },
+    { "kind": "error", "period": null, "second": null }
+  ],
+  "sets": [
+    { "us": 6, "them": 4 },
+    { "us": 3, "them": 6 },
+    { "us": 7, "them": 6 }
+  ]
+}

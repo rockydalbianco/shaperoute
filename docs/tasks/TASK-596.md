@@ -452,6 +452,48 @@ Le traduzioni (gli inglesi approvati il 2026-12-08) sono approvate in due moment
   2a467d00, con la galleria spenta. **Ordine per riaccenderla**, ogni
   passo col sì dell'utente: #2277 in main → passo 52 (deploy, `max-age`
   60, unità col timeout) → F2 e F3 in main → PR di riaccensione → OTA 44.
+- **Controlli del passo 52** (deploy di F1; dal server, in
+  `/root/shaperoute/deploy`):
+  1. **Prima del deploy fermare il timer** e aspettare che il giro in
+     corso finisca: `systemctl stop muw-gallery.timer`, poi
+     `systemctl is-active muw-gallery.service` deve dire `inactive`. Lo
+     script di prima prende `/run/lock/muw-gallery.lock`, il nuovo
+     `/run/muw-gallery.lock`: un giro vecchio e il primo nuovo potrebbero
+     sovrapporsi, e `write()` toglie le `.build-…` di un giro in corso.
+  2. **Il codice nuovo nell'immagine**: `docker compose run --rm --no-deps
+     -T api python -m shaperoute_api.gallery_build --help` elenca
+     `--no-ask`, `--ask-only`, `--find`, `--hide`; `… --find
+     000000000000` risponde «no drawing has it» (uscita 1) e `… --find
+     Re:x` è rifiutato (uscita 2).
+  3. **L'unità**: `systemctl daemon-reload`, poi `systemctl cat
+     muw-gallery.service` mostra `TimeoutStartSec=300` e `OnFailure=`.
+  4. **A vuoto**: `bash /root/shaperoute/deploy/gallery.sh --dry-run`
+     (non prende il lock) stampa «N drawings, … not written (dry run or
+     unchanged); M to look at», uscita 0.
+  5. **Un giro vero dall'unità, col timer ancora fermo**: `systemctl start
+     muw-gallery.service` (non `bash gallery.sh` a mano: così vale il
+     timeout dell'unità), poi `systemctl show muw-gallery.service -p
+     Result -p ExecMainStatus` = `success` / `0`, e `journalctl -u
+     muw-gallery.service -n 30 --no-pager` mostra **due** righe del
+     costruttore: quella delle pagine («… files written» o «not written…;
+     0 to look at», perché `--no-ask`) e poi «K to look at» di
+     `--ask-only`.
+  6. **I file**: in `/root/shaperoute/data/gallery` e in
+     `/srv/getmuw-gallery` nessuna `.build-…`; `current` punta a una
+     cartella che c'è (`test -d /srv/getmuw-gallery/$(readlink
+     /srv/getmuw-gallery/current)`). Con 0 disegni le pagine non cambiano
+     e le copie di prima restano fino alla prima build diversa (N8):
+     atteso.
+  7. **Nessun container rimasto**: `docker ps -a --filter
+     name=muw-gallery` vuoto.
+  8. **Caddy**: dopo il Caddyfile con `max-age=60` e `systemctl reload
+     caddy`, `curl -sI https://getmuw.app/gallery/ | grep -i
+     cache-control` (anche sul `404`).
+  9. **Il timer di nuovo**: `systemctl start muw-gallery.timer`;
+     `systemctl list-timers muw-gallery.timer` mostra il prossimo giro;
+     dopo 5 minuti `journalctl -u muw-gallery.service --since "-6 min"
+     --no-pager` ha un giro con uscita 0, e `/run/muw-gallery.lock`
+     esiste.
 - **Galleria rispenta per l'OTA 43**: #2279 (Coordinatore, revert del
   merge di #2260) rimette `GALLERY_ON = false`, perché l'OTA 43 porta la
   correzione di privacy della 598 e non deve accendere la galleria prima

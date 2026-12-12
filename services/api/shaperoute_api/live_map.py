@@ -18,10 +18,24 @@ cell CELL_M wide, as it was STRANGER_DELAY before the start of the minute
 before the server last heard from the phone: the last minutes of an
 activity are never shown to a stranger, whether it ends with «finished» or
 the phone just goes silent, and an activity shorter than that never shows
-at all. (Where it ends still shows when the person moved less than a cell
-in those minutes, or stays there with the recording on: open, TASK-592.)
-And nothing while that place is within HIDDEN_START_M of where the share
-began: the place a share starts from, and often ends at, is never shown. A
+at all. And nothing while that place, or the centre of its cell, is within
+HIDDEN_NOW_M of where the person is now (the user's choice 17,
+2026-12-12): who walks, swims or stands still has moved less than a cell
+in those minutes, and the cell shown would be the one it is in, the
+arrival's when it has arrived. Who stands still is not shown however the
+phone tells it: nothing in a pause, and nothing when the latest point is
+STILL_AFTER older than the latest update (a phone that is not moving
+sends updates without points, and the place of five minutes before the
+last point would stay on the map for the whole stop). And a stop is not
+shown once the person has left it either (the user's choice 19,
+2026-12-12): nothing while that place is within HIDDEN_NOW_M of where the
+person was one more STRANGER_DELAY before, so a place shows only when the
+person was moving into it and out of it, and after a stop the dot comes
+back about five minutes later. A stop shorter than those minutes can
+still show: see docs/API.md. And nothing while
+that place, or the centre of its cell, is within HIDDEN_START_M of where
+the share began: the place a share starts from, and often ends at, is
+never shown. A
 point carries the time of the phone that took it; the delay is counted on
 the server's clock: by as much as the latest point was behind the server
 when its update came (a phone with a slow clock, points that waited for
@@ -69,6 +83,16 @@ from shaperoute_api.schemas import ErrorBody
 # The user's choices of 2026-12-08 (tasks/TASK-592.md, choices 1, 4 and 10).
 CELL_M = 500.0
 HIDDEN_START_M = 500.0
+# The user's choice 17 (2026-12-12): no dot for a stranger while the place
+# it would see is this near to where the person is now. Who is slow or
+# still is not shown to strangers at all.
+HIDDEN_NOW_M = 500.0
+# A phone that stands still sends no point (nothing in a pause, nothing
+# under five metres): updates without a point for this long are a stop.
+# Moving, a point is at most a few seconds older than its update. By the
+# phone's clock against the server's: one this far behind is not shown to
+# strangers at all.
+STILL_AFTER = timedelta(minutes=2)
 STRANGER_EVERY = timedelta(minutes=1)
 # The user's choice 15 (2026-12-10): a stranger sees where somebody was
 # five minutes ago, so the end of an activity never shows.
@@ -207,7 +231,9 @@ _SEEN_SQL = (
     " s.user_id = %(viewer)s AS mine,"
     f" {_NEAR_SQL} AS near,"
     f" {MAY_SEE_SQL} AS opens,"
+    " s.updated_at - last.at AS no_point_for,"
     " last.lat AS lat, last.lon AS lon, slow.lat AS slow_lat, slow.lon AS slow_lon,"
+    " earlier.lat AS earlier_lat, earlier.lon AS earlier_lon,"
     " first.lat AS first_lat, first.lon AS first_lon"
     " FROM live_map_shares ms"
     " JOIN live_shares s ON s.id = ms.share_id"
@@ -223,6 +249,14 @@ _SEEN_SQL = (
     " AND at <= LEAST(%(slow)s, s.updated_at - %(delay)s)"
     " + LEAST(last.at - s.updated_at, interval '0')"
     " ORDER BY id DESC LIMIT 1) slow"
+    " ON TRUE"
+    # Where it was one more %(delay)s before `slow`: the same threshold,
+    # that much further back.
+    " LEFT JOIN LATERAL (SELECT lat, lon FROM live_share_points"
+    " WHERE share_id = s.id"
+    " AND at <= LEAST(%(slow)s, s.updated_at - %(delay)s)"
+    " + LEAST(last.at - s.updated_at, interval '0') - %(delay)s"
+    " ORDER BY id DESC LIMIT 1) earlier"
     " ON TRUE"
     " WHERE s.stopped_at IS NULL AND s.finished_at IS NULL"
     " AND s.expires_at > %(now)s AND s.updated_at > %(fresh)s"
@@ -261,7 +295,8 @@ def stranger_time(now: datetime) -> datetime:
 def _dot(row: DictRow) -> LiveMapDotBody | None:
     """What the viewer gets of a share on the map; None for a stranger's
     share that shows nothing yet (its first STRANGER_DELAY), or was too
-    near where it began."""
+    near where it began, or is still too near where it was then, or
+    stands still, or stood still there."""
     stats: dict[str, Any] = row["stats"] or {}
     near: bool = row["near"]
     if near:
@@ -269,10 +304,32 @@ def _dot(row: DictRow) -> LiveMapDotBody | None:
     else:
         if row["slow_lat"] is None:
             return None
-        slow = (row["slow_lat"], row["slow_lon"])
-        if distance_m((row["first_lat"], row["first_lon"]), slow) < HIDDEN_START_M:
+        # A stop, as the phone tells it: a pause, or updates without a
+        # point. The place of before it would stay on the map all along.
+        if row["paused"] or row["no_point_for"] >= STILL_AFTER:
             return None
+        slow = (row["slow_lat"], row["slow_lon"])
+        first = (row["first_lat"], row["first_lon"])
+        latest = (row["lat"], row["lon"])
         lat, lon = cell_centre(*slow)
+        # Neither that place nor the dot, the centre of its cell (up to
+        # 354 m from it), may say where the share began or where the
+        # person is now.
+        for shown in (slow, (lat, lon)):
+            if distance_m(first, shown) < HIDDEN_START_M:
+                return None
+            if distance_m(shown, latest) < HIDDEN_NOW_M:
+                return None
+        # A stop the person has left: it was near that place already one
+        # more STRANGER_DELAY before. With no point that old, where it
+        # began.
+        earlier = (
+            first
+            if row["earlier_lat"] is None
+            else (row["earlier_lat"], row["earlier_lon"])
+        )
+        if distance_m(earlier, slow) < HIDDEN_NOW_M:
+            return None
     return LiveMapDotBody(
         person=_person(row),
         activity=row["activity"],
@@ -290,8 +347,10 @@ def _dot(row: DictRow) -> LiveMapDotBody | None:
 def shown_share(conn: Any, viewer_id: int, owner_id: int, now: datetime) -> UUID | None:
     """The share of `owner_id` that the viewer sees on the map now, by the
     rules of GET /live-map; None when it sees none: a stranger, too, in the
-    share's first minutes and while it was too near where it began. For who
-    acts on what the map shows (live_cheers.py): one rule, read here."""
+    share's first minutes, while it was too near where it began or is too
+    near where it was then, while it stands still and where it stood still.
+    For who acts on what the map shows (live_cheers.py): one rule, read
+    here."""
     rows = conn.execute(
         OWNER_SQL,
         {
@@ -402,7 +461,9 @@ class LiveMap:
                     "all_lon": whole_world,
                     "across": box.west > box.east,
                     # Beyond one answer, to say there are more; and the
-                    # few a stranger's hidden start takes away.
+                    # ones _dot hides from a stranger (near the start, slow
+                    # or still): they are dropped after this limit, so a box
+                    # with more rows than this can miss dots that show.
                     "limit": MAX_DOTS * 2,
                 },
             ).fetchall()

@@ -719,9 +719,40 @@ lasciando le righe d'indice.
 - ADR-0469 — Il video delle partite (TASK-593): per tutti gli sport di squadra e di circolo (calcio, calcetto, pallavolo, basket, golf, tennis), solo le partite e non le attività singole; un pulsante «Watch live» col link a una diretta esterna (YouTube, Twitch, Facebook) e la push «in diretta» a chi segue la squadra; nessun video ospitato da MuW e nessuna promessa di video in app prima della società · 2026-12-08 · Attiva
 - ADR-0470 — «Pronto oggi?» (TASK-603): un numero di prontezza 0–100 da regole fisse sul telefono (allenamenti, sonno, calorie; battito a riposo, HRV e «How do you feel?» se l'utente li vuole), la parola Train / Go easy / Rest coi due motivi, la seduta del giorno in watt, andature, palestra dal Coach, yoga e stretching; un consiglio, non un parere medico; notifica locale alle 7:30 senza numero; funziona senza account · 2026-12-09 · Accettata
 - ADR-0471 — Sport nuovi adatti alla forma (TASK-605): e-bike disegnato come bici, cicloturismo su una rete nuova `touring` con zone dall'estratto OSM solo dal server, orienteering coi punti di controllo sul percorso già disegnato, ghiaccio solo registrato, corsa sul prato su un'area libera (`grass.py`, con TASK-552 I); vela che disegna in TASK-533 G, droni e regate fuori · 2026-12-10 · Attiva
+- ADR-0400, precisazione B (TASK-609) — Il vento previsto sulla scheda del decollo: `GET /winds` invariato per il punto OSM del decollo, la risposta solo in memoria (mai in `winds.json`), i 4 livelli come in «Pronto al decollo», solo numeri e frecce, interruttore spento · 2026-12-12 · Attiva
 
 
 ## Voci nuove
+
+## ADR-0400, precisazione B (TASK-609) — Il vento previsto sulla scheda del decollo
+
+**Stato**: Attiva · 2026-12-12 · TASK-609. Numero dal Coordinatore (fork 6):
+nessuna ADR nuova. Precisa ADR-0400 (la parte D di TASK-493, approvata
+dall'utente il 2026-11-23) e usa il vento di ADR-0388 (TASK-479 H). Le
+scelte di prodotto (unità, ore, riga di avviso, testi) sono **dell'utente**,
+in `tasks/TASK-609.md`; il resto è **deciso dall'agente su delega
+dell'utente**.
+
+**Contesto**: TASK-493 è uscito senza la parte D, rimandata a dopo
+TASK-479 H. H1 (`GET /winds`) e H2 (la scheda in «Pronto al decollo») sono
+in `main`: il vento si vede solo col GPS sul posto.
+
+**Decisione**:
+- L'app chiede `GET /winds` per il punto del decollo di OpenStreetMap
+  quando si apre la sua scheda; la rotta resta invariata. Il punto è un dato
+  pubblico uguale per tutti, non la posizione del telefono.
+- La risposta resta in memoria, mai in `winds.json`: quello è il vento del
+  volo, tenuto per l'aria; guardare un decollo da casa non lo sostituisce.
+- Le colonne sono i 4 livelli di «Pronto al decollo», col riuso in sola
+  lettura di `air/WindCard.tsx`; solo numeri e frecce, fonte e corsa del
+  modello sempre visibili; mai «volabile», «buono», «sicuro», nessun
+  confronto fra vento e orientamento.
+- Senza rete o col 503 «Not available» e «Try again», nessun vento vecchio.
+- Solo sui decolli, dietro `TAKEOFF_WIND_ON = false` in un file nuovo;
+  l'accensione col sì dell'utente.
+
+**Conseguenze**: nessun server, nessuna migrazione, nessun nativo; un OTA
+dopo l'accensione.
 
 ## ADR-0471 — Sport nuovi adatti alla forma: riusare le reti dove si può, una rete nuova solo per il cicloturismo
 

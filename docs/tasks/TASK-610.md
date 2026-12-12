@@ -275,6 +275,11 @@ dei giorni vengono da `Intl` nella lingua dell'app.
 
 (Una per volta; qui la risposta con la data, poi l'ADR.)
 
+- **D1 — Chi crea una serie** (2026-12-12, «Sì, admin e co-admin»): solo
+  l'admin e i co-admin del gruppo; i membri continuano a creare le uscite
+  singole. Il server lo controlla nel `WHERE` (ruolo `admin` o `coadmin`),
+  403 per un membro; l'app mostra «Repeats» solo a loro.
+
 ## Fuori da questa versione
 
 Il ritmo mensile (se D2 resta così); «vengo sempre» a tutte le date;

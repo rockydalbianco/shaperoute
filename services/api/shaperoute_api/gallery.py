@@ -66,23 +66,57 @@ GALLERY_CANDIDATE_SQL = (
 if not all(re.fullmatch(r"[a-z0-9_]+", name) for name in SUPPORTED_SHAPES):
     raise ValueError("a shape of the catalogue is not [a-z0-9_]+")
 CATALOG_SQL = "r.shape IN (" + ", ".join(f"'{n}'" for n in SUPPORTED_SHAPES) + ")"
-# What the gallery shows: a candidate its owner did not take out, and a shape
-# of the catalogue, or a word, a photo or a hand drawing the person who runs
-# MuW let in (the user's choice of 2026-12-08). Asked again at every build,
-# so a drawing leaves at the next one.
-GALLERY_SQL = (
-    f"({GALLERY_CANDIDATE_SQL} AND NOT d.gallery_out"
-    f" AND ({CATALOG_SQL} OR d.gallery_review = 'shown'))"
+# A drawing enters 24 hours after its activity ended (the user's choice of
+# 2026-12-10): whoever watches the gallery cannot tell who has just finished.
+# The end is the first point plus the whole time, pauses included (the M of
+# the run's last point), never less than the counted time; an activity
+# without a time, or one that ends after `%(now)s`, does not enter.
+# The phone's clock is not ours: it must also be 24 hours since the server
+# saved the run (`r.created_at`; the user's choice of 2026-12-11), so a run
+# sent late waits 24 hours from when it arrived.
+# `%(now)s` is the caller's clock: every query with these takes it by name.
+# The seconds are capped (MAX_SECONDS, ten years): one absurd run never makes
+# every query fail with «interval out of range».
+SETTLE_HOURS = 24
+MAX_SECONDS = 315_360_000
+TIMED_SQL = "coalesce(r.duration_s > 0, false)"
+SETTLED_SQL = (
+    f"coalesce({TIMED_SQL} AND r.started_at + make_interval(secs => least("
+    " greatest(r.duration_s, coalesce(ST_M(ST_EndPoint(r.track)), 0)),"
+    f" {MAX_SECONDS})) <= %(now)s - interval '{SETTLE_HOURS} hours'"
+    f" AND r.created_at <= %(now)s - interval '{SETTLE_HOURS} hours', false)"
 )
-# How a drawing stands, as its owner is told: in; out, taken out by the
-# owner; waiting, to be looked at; kept_out, looked at and left out; null
-# (NULL), no candidate.
-GalleryState = Literal["in", "out", "waiting", "kept_out"]
+# Let in: a shape of the catalogue, unless the person who runs MuW took it
+# out after a «Report» (gallery_build --hide), or a word, a photo or a hand
+# drawing they let in (the user's choice of 2026-12-08).
+LET_IN_SQL = (
+    f"(coalesce({CATALOG_SQL}, false)"
+    " AND d.gallery_review IS DISTINCT FROM 'kept_out'"
+    " OR d.gallery_review = 'shown')"
+)
+# What the gallery shows: a candidate its owner did not take out, let in,
+# and 24 hours after its activity. Asked again at every build, so a drawing
+# leaves at the next one.
+# The track is opened only for the drawings let in (the CASE is evaluated
+# in order), not for every run with a route; the plain conditions stay
+# outside it for the planner.
+LET_IN_NOW_SQL = f"{GALLERY_CANDIDATE_SQL} AND NOT d.gallery_out AND {LET_IN_SQL}"
+GALLERY_SQL = (
+    f"({LET_IN_NOW_SQL}"
+    f" AND CASE WHEN {LET_IN_NOW_SQL} THEN {SETTLED_SQL} ELSE false END)"
+)
+# How a drawing stands, as its owner is told: in; soon, let in but not yet
+# 24 hours after its activity; out, taken out by the owner; waiting, to be
+# looked at; kept_out, looked at and left out; null (NULL), no candidate,
+# or let in but without a time (it never enters).
+GalleryState = Literal["in", "soon", "out", "waiting", "kept_out"]
 GALLERY_STATE_SQL = (
     f"CASE WHEN NOT {GALLERY_CANDIDATE_SQL} THEN NULL"
     " WHEN d.gallery_out THEN 'out'"
-    f" WHEN {CATALOG_SQL} OR d.gallery_review = 'shown' THEN 'in'"
     " WHEN d.gallery_review = 'kept_out' THEN 'kept_out'"
+    f" WHEN {LET_IN_SQL} THEN CASE WHEN {SETTLED_SQL} THEN 'in'"
+    # Without a time it never enters: not «soon» for ever.
+    f" WHEN {TIMED_SQL} THEN 'soon' END"
     " ELSE 'waiting' END"
 )
 
@@ -173,7 +207,7 @@ class Gallery:
         if wanted is None:
             return None
         with self.database.connect() as conn:
-            return _state(conn, user_id, wanted)
+            return _state(conn, user_id, wanted, self.now())
 
     def keep(
         self, user_id: int, drawing_id: str, in_gallery: bool
@@ -189,7 +223,7 @@ class Gallery:
                 "UPDATE drawings SET gallery_out = %s WHERE id = %s AND user_id = %s",
                 (not in_gallery, wanted, user_id),
             )
-            return _state(conn, user_id, wanted)
+            return _state(conn, user_id, wanted, self.now())
 
 
 def _uuid(drawing_id: str) -> UUID | None:
@@ -200,18 +234,18 @@ def _uuid(drawing_id: str) -> UUID | None:
 
 
 def _state(
-    conn: DictConnection, user_id: int, wanted: UUID
+    conn: DictConnection, user_id: int, wanted: UUID, now: datetime
 ) -> DrawingGalleryBody | None:
     row = conn.execute(
         f"SELECT {GALLERY_STATE_SQL} AS gallery FROM {WITH_RUN_SQL}"
-        " WHERE d.id = %s AND d.user_id = %s",
-        (wanted, user_id),
+        " WHERE d.id = %(id)s AND d.user_id = %(user)s",
+        {"id": wanted, "user": user_id, "now": now},
     ).fetchone()
     return None if row is None else DrawingGalleryBody(gallery=row["gallery"])
 
 
 def gallery_of(accounts: Annotated[Accounts, Depends(accounts_of)]) -> Gallery:
-    return Gallery(accounts.database)
+    return Gallery(accounts.database, accounts.now)
 
 
 Kept = Annotated[Gallery, Depends(gallery_of)]

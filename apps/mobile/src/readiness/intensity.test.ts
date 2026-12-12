@@ -11,6 +11,10 @@ describe("kinds", () => {
     expect(kindOfApple(999)).toBe("other");
   });
 
+  it("does not take surfing (45) for a calm sport", () => {
+    expect(kindOfApple(45)).toBe("other");
+  });
+
   it("tells MuW's sports apart; an activity without a name is a run", () => {
     expect(kindOfMuw(undefined)).toBe("run");
     expect(kindOfMuw("cycling")).toBe("ride");

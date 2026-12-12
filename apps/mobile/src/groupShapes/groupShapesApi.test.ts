@@ -35,6 +35,22 @@ test("the examples of the API are what the app reads", () => {
   expect(isGroupShapePieceRun({ ...run, shape: {} })).toBe(false);
 });
 
+test("a piece by a former member is read, with or without the field (part A2)", () => {
+  const withPiece = (piece: object) => ({
+    ...shape,
+    pieces: [{ ...shape.pieces[0], ...piece }, ...shape.pieces.slice(1)],
+  });
+  expect(isGroupShape(withPiece({ person: null, former_member: true }))).toBe(true);
+  const { former_member: _gone, ...before } = shape.pieces[0];
+  expect(isGroupShape({ ...shape, pieces: [before, ...shape.pieces.slice(1)] })).toBe(
+    true,
+  );
+  expect(isGroupShape(withPiece({ former_member: "yes" }))).toBe(false);
+  // As the guard of the app before part A2: a field it does not know is
+  // left alone, so an older app reads the new answers as before.
+  expect(isGroupShape(withPiece({ something_new: 1 }))).toBe(true);
+});
+
 test("a shape is started in its group from the route, with the token", async () => {
   const fetchFn = answers({ status: 201, body: shape });
   const outcome = await createGroupShape(

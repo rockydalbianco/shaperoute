@@ -238,6 +238,11 @@ Parte A:
 - **A3** — Nessuna riga «soon» per Garmin, Coros, Suunto. Proposta: sì,
   nessuna.
 
+**A1 e A3 — risposta dell'utente, 2026-12-12T03:14Z: «Sì, va bene»** alla pagina
+con le quattro voci (Strava, Apple Health, Apple Watch, «From a file»),
+aperta da una riga del gruppo SPORT, senza righe «in arrivo» per Garmin,
+Coros e Suunto (detto nella stessa proposta).
+
 ### 6. Testi proposti per A (da approvare, A2)
 
 | en | it | de | fr | es |

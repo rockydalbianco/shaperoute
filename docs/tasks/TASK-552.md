@@ -1042,6 +1042,25 @@ apps/mobile/src/i18n/es.ts
 apps/mobile/src/i18n/fr.ts
 ```
 
+**Testi della D2b** («Sì, approvo», 2026-12-12 05:22Z, alle cinque colonne
+in chiaro): inglese e italiano dell'Allegato A; tedesco, spagnolo e
+francese:
+
+| Inglese | Tedesco | Spagnolo | Francese |
+|---|---|---|---|
+| Q{number} | {number}. Viertel | Cuarto {number} | Quart-temps {number} |
+| 2 points | 2 Punkte | 2 puntos | 2 points |
+| 3 points | 3 Punkte | 3 puntos | 3 points |
+| Free throw | Freiwurf | Tiro libre | Lancer franc |
+| Rebound | Rebound | Rebote | Rebond |
+| Foul | Foul | Falta | Faute |
+| Point guard | Point Guard | Base | Meneur |
+| Shooting guard | Shooting Guard | Escolta | Arrière |
+| Small forward | Small Forward | Alero | Ailier |
+| Power forward | Power Forward | Ala-pívot | Ailier fort |
+| Center | Center | Pívot | Pivot |
+| Points scored | Erzielte Punkte | Puntos anotados | Points marqués |
+
 **Dove sono (2026-12-12)**: D2a pronta in locale (worktree
 `tmp/task-552-d2a`, ramo `feat/TASK-552-d2a-basket-data`, per ora sopra la
 testa della #2298: va riportata su `origin/main` quando la #2298 è unita,

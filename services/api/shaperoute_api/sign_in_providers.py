@@ -527,6 +527,8 @@ class ProviderAccounts:
                     (password_hash, user_id),
                 )
                 conn.execute("DELETE FROM sessions WHERE user_id = %s", (user_id,))
+                # And the phones that signed in with them (TASK-567 B2).
+                conn.execute("DELETE FROM push_tokens WHERE user_id = %s", (user_id,))
         conn.execute(
             "INSERT INTO user_identities"
             " (provider, subject, user_id, email, apple_refresh_token, created_at)"

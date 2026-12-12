@@ -3807,6 +3807,37 @@ quando c'è e i tocchi contati (`taps`, tutti i tipi dello sport, 0 senza);
 Non c'è ancora: la partita al chiuso dei tre sport (`/me/indoor-matches`
 resta di calcio e calcetto), il campo e la mappa di calore.
 
+### Golf round (TASK-552 parte C1, ADR-0436)
+
+Il **giro di golf** di una corsa di golf: tabella sua
+(`run_golf_rounds`) ed endpoint suoi (`golf_rounds.py`), così le partite
+restano come sono e un'app di prima, che non chiede mai
+`/me/golf-rounds`, non riceve mai un giro. La corsa si salva prima, come
+ogni corsa (`PUT /me/activities/{key}`). Solo con l'account: `401` senza.
+
+| Endpoint | Cosa fa | Risposta |
+|---|---|---|
+| `PUT /me/golf-rounds/{key}` | salva il giro della corsa | `201` `GolfRound` la prima volta, poi `200` col nuovo al posto di quello di prima; `404`; `422` |
+| `GET /me/golf-rounds/{key}` | il giro del suo proprietario | `200` `GolfRound`, o `404` |
+| `GET /me/golf-rounds?from=&to=` | i giri nei giorni, dal più recente | `200` `GolfRoundList`; `422` per giorni che non fanno una stagione |
+
+Il corpo (`GolfRoundRequest`, esempio `golf-round-request.json`):
+`holes_count` (9 o 18), `course_name` (1–80 caratteri) e `course_osm`
+(`way/…` o `relation/…`) facoltativi, `holes` (al più `holes_count`, ogni
+numero una volta, 1–18): `number`, `par` (3–6), `strokes` (1–20), `putts`
+(0 fino ai colpi), `fairway_hit` (sì, no o nullo; sempre nullo su un par
+3). Contratto in `packages/shared-types/src/golf.ts`, importato col suo
+percorso.
+
+La risposta ridà le buche in ordine, ognuna col suo
+`green_in_regulation` (colpi − putt ≤ par − 2, calcolato, mai inviato), e
+`score`: buche giocate, `finished`, colpi, par, `to_par`, putt, fairway
+presi su quelli segnati, green in regolamento, buche birdie o meglio, par,
+bogey, doppio bogey o peggio. La lista (`golf-round-list.json`) ha ogni
+corsa di golf (col giro o `null`), i totali e `bests`: miglior giro e
+media sul par dei soli giri finiti, da 18 buche se ce n'è uno, altrimenti
+da 9. `404` per una corsa che non c'è, di un altro o di un altro sport.
+
 ### Stretching (TASK-475, ADR-0386)
 
 Una sessione di stretching: una corsa dell'attività `stretching` **senza

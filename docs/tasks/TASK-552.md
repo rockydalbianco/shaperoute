@@ -1283,21 +1283,21 @@ Deciso dall'agente su delega dell'utente:
 
 **C1 — server e contratto** (migrazione `0125`, dal Coordinatore il 2026-12-12):
 
-- [ ] La migrazione crea soltanto `run_golf_rounds` (nessuna tabella di
+- [x] La migrazione crea soltanto `run_golf_rounds` (nessuna tabella di
       prima cambia), coi controlli sul numero di buche e i limiti.
-- [ ] `PUT /me/golf-rounds/{key}` per una corsa di golf dell'account: 201
+- [x] `PUT /me/golf-rounds/{key}` per una corsa di golf dell'account: 201
       la prima volta, poi 200 e sostituisce; 404 per una corsa che non c'è,
       di un altro o di un altro sport; 422 per buche ripetute, oltre il
       giro, putt più dei colpi, fairway su un par 3.
-- [ ] `GET /me/golf-rounds/{key}` col giro e i suoi totali (sopra il par,
+- [x] `GET /me/golf-rounds/{key}` col giro e i suoi totali (sopra il par,
       birdie, par, bogey, green in regolamento calcolati).
-- [ ] `GET /me/golf-rounds?from=&to=`: i giri dal più recente, i totali
+- [x] `GET /me/golf-rounds?from=&to=`: i giri dal più recente, i totali
       della stagione, il miglior giro e la media sul par (giri finiti, 18
       se ce ne sono); i giri senza traccia solo per un'app che li legge
       (`reads.py`, come le partite).
-- [ ] Calcio, calcetto, basket, tennis e padel rispondono come prima: i
+- [x] Calcio, calcetto, basket, tennis e padel rispondono come prima: i
       loro test non toccati e verdi.
-- [ ] Contratto in un file nuovo `packages/shared-types/src/golf.ts`, gli
+- [x] Contratto in un file nuovo `packages/shared-types/src/golf.ts`, gli
       esempi, i test delle due parti (`fixtureContract.test.ts`: la lista
       del giro è letta solo dall'app della C3, fino ad allora in
       `NOT_READ_BY_THE_APP`).
@@ -1320,6 +1320,18 @@ apps/mobile/src/api/fixtureContract.test.ts (NOT_READ_BY_THE_APP)
 
 `docs/API.md` («Golf round») e `docs/DATABASE.md` (la tabella) vanno sul
 ramo docs, non nella PR.
+
+**Dove è la C1 (2026-12-12)**: via del Coordinatore con la `0125`; **PR
+#2308**, ramo `feat/TASK-552-c1-golf-rounds-server` (73b8dd1e, `main`
+unito: #2303 aveva tolto `court-match-list` dallo stesso elenco). In
+locale 87 pytest (`test_golf_rounds.py`, `test_court_matches.py`), ruff,
+black, `golf.test.ts`, tsc, prettier; il jest dell'app (una riga di
+`fixtureContract.test.ts`) alla CI, col Mac carico. Le quattro condizioni
+del Coordinatore (stesse dipendenze di `/me/court-matches`, copia e
+cancellazione, tetti su ogni lista e stringa, solo `CREATE TABLE`) sono
+nel corpo della PR coi loro test. `matches.py`: l'import, una riga
+`include_router` e il commento di `install_matches`. `docs/API.md`
+(«Golf round») e `docs/DATABASE.md` (la `0125`) su questo ramo.
 
 **C2 — buche, par e green da OpenStreetMap** (nessuna migrazione):
 

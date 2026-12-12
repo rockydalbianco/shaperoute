@@ -1766,6 +1766,16 @@ che ci sono: la tabella è piccola (una riga a partita) e ogni riga di
 prima li rispetta già. Quello che scrive un'API di prima entra ancora.
 Test in `test_court_matches.py`.
 
+Migrazione `0125_golf_rounds.sql` (TASK-552 parte C1, ADR-0436; numero
+del Coordinatore). **Tabella nuova `run_golf_rounds`**, solo
+`CREATE TABLE`: una riga per corsa di golf (`run_id` chiave, verso `runs`
+con `ON DELETE CASCADE`), `holes_count` 9 o 18, `course_name` (1–80) e
+`course_osm` (`way/…` o `relation/…`) facoltativi, `holes` (`jsonb`, al
+più 18 oggetti `{number, par, strokes, putts, fairway_hit}`), `updated_at`.
+Il resto (ogni buca una volta, putt dentro i colpi, lo sport della corsa)
+lo controlla l'API. La copia dei propri dati la prende dal catalogo, sotto
+la corsa. Test in `test_golf_rounds.py`.
+
 ## Come si memorizza una traccia
 
 In PostGIS, non come GPX su un disco: le domande «vicino a me» si fanno

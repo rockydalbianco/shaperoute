@@ -719,9 +719,60 @@ lasciando le righe d'indice.
 - ADR-0469 — Il video delle partite (TASK-593): per tutti gli sport di squadra e di circolo (calcio, calcetto, pallavolo, basket, golf, tennis), solo le partite e non le attività singole; un pulsante «Watch live» col link a una diretta esterna (YouTube, Twitch, Facebook) e la push «in diretta» a chi segue la squadra; nessun video ospitato da MuW e nessuna promessa di video in app prima della società · 2026-12-08 · Attiva
 - ADR-0470 — «Pronto oggi?» (TASK-603): un numero di prontezza 0–100 da regole fisse sul telefono (allenamenti, sonno, calorie; battito a riposo, HRV e «How do you feel?» se l'utente li vuole), la parola Train / Go easy / Rest coi due motivi, la seduta del giorno in watt, andature, palestra dal Coach, yoga e stretching; un consiglio, non un parere medico; notifica locale alle 7:30 senza numero; funziona senza account · 2026-12-09 · Accettata
 - ADR-0471 — Sport nuovi adatti alla forma (TASK-605): e-bike disegnato come bici, cicloturismo su una rete nuova `touring` con zone dall'estratto OSM solo dal server, orienteering coi punti di controllo sul percorso già disegnato, ghiaccio solo registrato, corsa sul prato su un'area libera (`grass.py`, con TASK-552 I); vela che disegna in TASK-533 G, droni e regate fuori · 2026-12-10 · Attiva
+- ADR-0473 — Le uscite di gruppo che si ripetono (TASK-610): una regola (`group_run_series`: ogni 1 o 2 settimane, giorno e ora nel fuso IANA di chi crea) e le date generate come righe vere di `group_runs`, idempotenti su `(series_id, series_day)`; le 19:00 restano le 19:00 col cambio dell'ora; «solo questa data» o «questa e le prossime»; nessuna push per le date generate; spento di default · 2026-12-12 · Proposta
 
 
 ## Voci nuove
+
+## ADR-0473 — Le uscite di gruppo che si ripetono: una regola e le date vere, nel fuso di chi crea
+
+**Stato**: Proposta · 2026-12-12 · TASK-610. Numero dal Coordinatore
+(fork 6). Le scelte di prodotto sono dell'utente, nella parte 0
+(`tasks/TASK-610.md`, «Domande di prodotto»); il resto deciso
+dall'agente su delega dell'utente.
+
+**Contesto**: un run club esce ogni settimana alla stessa ora; oggi ogni
+uscita di gruppo si crea a mano (TASK-309, TASK-495 / ADR-0402).
+`GRUPPI.md` §13 e `EVENTI.md` §13 mettevano le uscite che si ripetono
+«fuori da questa versione». L'utente il 2026-12-12: «Sì, le 5 dei filoni»,
+«Sì, avvia le prime due».
+
+**Decisione** (proposta, da confermare con le risposte D1–D6):
+- **Una regola e le date vere**: `group_run_series` (migrazione 0126, solo
+  additiva) tiene ritmo (`every_weeks` 1 o 2), giorno della settimana, ora
+  e nome IANA del fuso di chi crea, la prima data, i testi; ogni data è una
+  riga di `group_runs` con `series_id` e `series_day`, così «I'm going»,
+  promemoria, Feed, pagina, segnalazioni e annullamento restano quelli di
+  oggi. Percorso e ritrovo si copiano dalla prima data (`template_id`):
+  non cambiano mai.
+- **Generare**: alla creazione e nel giro dell'orologio delle uscite (ogni
+  5 minuti), con `ON CONFLICT (series_id, series_day) DO NOTHING`; una data
+  annullata o spostata non rinasce.
+- **Fuso e ora legale**: `zoneinfo` sul server; l'ora locale resta quella
+  col cambio dell'ora; un'ora che non esiste va alla prima valida dopo il
+  salto, un'ora doppia alla prima delle due.
+- **Cambiare o annullare**: «solo questa data» (le rotte di oggi; la data
+  cambiata da sola, `series_own`, la serie non la riscrive) o «questa e le
+  prossime» (`/group-run-series/{id}`); una push per persona, non per data.
+- **Notifiche**: una `group_outing_new` quando nasce la serie, nessuna per
+  le date generate; `group_run_soon` per data come oggi.
+- **Limiti**: le date di una serie fuori dalle 10 uscite in arrivo; al più
+  3 serie attive per account e 5 per gruppo.
+- **Rotte**: 401 senza sessione, 404 per chi non è nel gruppo, chi può nel
+  `WHERE`; `data_copy` e la cancellazione dell'account coprono la tabella
+  nuova.
+- **Interruttore** `GROUP_SERIES_ON` nell'app, spento finché l'utente non
+  dice sì dopo la prova sul telefono.
+
+**Alternative scartate**: una regola senza righe, con le date calcolate a
+ogni lettura (rifarebbe Feed, profilo, promemoria e «I'm going» per date
+che non esistono); copiare le colonne del percorso nella serie (doppie e
+mai cambiate); il fuso fisso del server (le 19:00 diventerebbero le 18:00
+o le 20:00 col cambio dell'ora).
+
+**Conseguenze**: `group_runs.py` (TASK-309/495, chiusi) cambia in pochi
+punti, con la lista al Coordinatore; un'app di prima vede le date come
+uscite normali e ne cambia solo una per volta.
 
 ## ADR-0471 — Sport nuovi adatti alla forma: riusare le reti dove si può, una rete nuova solo per il cicloturismo
 

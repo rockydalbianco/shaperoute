@@ -706,7 +706,7 @@ lasciando le righe d'indice.
 - ADR-0458 — L'Apple Watch parla al telefono solo quando il telefono lo segue (TASK-587): un allenamento partito dal polso non manda niente al telefono finché il telefono non lo segue (niente iPhone svegliato per niente); via `startMirroringToCompanionDevice`, che il telefono non riceve; la decisione in `WatchCore/PhoneUpdates.swift`, testata · 2026-12-08 · Attiva
 - ADR-0459 — Calcio e calcetto, le squadre e i dati di tutta la partita (TASK-579): il tabellino di entrambe le squadre, chi non ha l'account col solo numero di maglia; la formazione disegnata e le mappe di calore condivise dai compagni; la squadra è un Gruppo di tipo «Team» con in rosa solo chi ha l'account; sotto i 14 anni fuori dalle rose, 14–17 mai visibili fuori dalla squadra; club e campionati professionistici da Wikidata, nessun giocatore caricato, niente dati a pagamento; la pagina del club coi bilanci dei professionisti dopo una verifica; diretta testuale, il video studiato in TASK-593 · 2026-12-07 · Attiva
 - ADR-0460 — MuW nel browser (TASK-594): la stessa app compilata anche per il web con `react-native-web`, sostituti `.web` per i file del telefono e per la WebView, il motore solo dal server, i moduli solo-telefono nascosti, gli annunci spenti senza caricare SDK; la PR delle dipendenze entra solo a un taglio nativo o con le impronte provate uguali · 2026-12-08 · Proposta
-- ADR-0461 — Le forme di stagione in «Explore» (TASK-595): un calendario nell'app, il giorno del telefono, una stagione alla volta, le forme già nel seme chieste con `shape` e una carta per disegnarla vicino; niente vincitori né premi; motore, API e catalogo non cambiano · 2026-12-08 · Proposta
+- ADR-0461 — Le forme di stagione in «Explore» (TASK-595): un calendario nell'app, il giorno del telefono, una stagione alla volta, le forme già nel seme chieste con `shape` e una carta per disegnarla vicino; niente vincitori né premi; motore, API e catalogo non cambiano · 2026-12-08 · Attiva
 - ADR-0462 — La galleria pubblica di GPS art (TASK-596): `getmuw.app/gallery/`, pagine statiche per forma scritte ogni 5 minuti dal server fuori dalla cartella del sito; solo chi accende «Public gallery» dichiarando 18 anni, post «Everyone» a forma, vecchi e nuovi; la linea senza mappa né coordinate, 300 m tagliati agli estremi, senza titolo né paese; parole, foto e disegni a mano dopo un sì di chi gestisce MuW; indicizzata con `noarchive` · 2026-12-08 · Accettata
 - ADR-0463 — Il controllo di sicurezza per chi esce da solo (TASK-597): ora di rientro e 20 minuti da fermo controllati dal server ogni minuto, «Tutto ok?» e poi l'avviso a fino a 3 contatti (push e chat per chi è su MuW, email per gli altri, niente SMS), un token nuovo per i contatti, tabelle nuove, `SAFETY_CHECKIN_ON` spento · 2026-12-08 · Attiva
 - ADR-0469 — Il video delle partite (TASK-593): per tutti gli sport di squadra e di circolo (calcio, calcetto, pallavolo, basket, golf, tennis), solo le partite e non le attività singole; un pulsante «Watch live» col link a una diretta esterna (YouTube, Twitch, Facebook) e la push «in diretta» a chi segue la squadra; nessun video ospitato da MuW e nessuna promessa di video in app prima della società · 2026-12-08 · Attiva
@@ -2932,7 +2932,7 @@ nascosto) sono in `tasks/TASK-594.md`.
 
 ## ADR-0461 — Le forme di stagione in «Explore»: il calendario sta nell'app, le forme sono quelle del seme
 
-**Data**: 2026-12-08 · **Stato**: Proposta (calendario, «forma della
+**Data**: 2026-12-08 · **Stato**: Attiva (calendario, «forma della
 settimana» e testi: scelte dell'utente, C1–C3 in `tasks/TASK-595.md`; la
 tecnica: decisa dall'agente su delega dell'utente) · **Task**: TASK-595 ·
 numero dal Coordinatore (fork 6) · usa ADR-0347, ADR-0416, ADR-0434
@@ -2958,13 +2958,21 @@ in molte città (cuore in 60, bastoncino di zucchero in 36, uovo di Pasqua in
 3. **Per città** con un campo facoltativo `near` (città del catalogo e
    raggio): una festa locale si vede solo vicino a lì. Il primo calendario
    non ne ha.
-4. **La riga**: per ogni forma o parola della stagione (al massimo 4) i
-   percorsi del seme entro 50 km dal punto di Explore, in `RouteCard`, e in
-   fondo «Draw it near me», che passa da «Ask for a route» come «Make it
-   near me»: l'AI interpreta le parole, il motore fa il percorso.
+4. **La riga**: per ogni forma o parola della stagione (al massimo 6: Natale
+   ne ha 6) i percorsi del seme entro 50 km dal punto di Explore, in
+   `RouteCard`, e in fondo «Draw it near me», che sceglie in «Draw» la prima
+   forma della stagione a 5 km, come il pulsante con lo stesso nome delle
+   carte di Explore (TASK-313): il motore fa il percorso dalla partenza.
 5. **Si ritira da sola** il giorno dopo la fine: nessuno stato sul server.
-6. **Dietro `SEASONS_ON`**, spento finché l'utente non l'ha vista sul
-   telefono.
+6. **Dietro `SEASONS_ON`**: acceso in A3 col sì dell'utente del
+   2026-12-08 («Accendi ora», prima dello sguardo sul telefono); si
+   rispegne con una riga e un OTA.
+8. **Il giorno nei test**: `seasonToday()` sta in
+   `explore/seasonClock.ts` e `jest.setup.ts` lo fissa per ogni file di
+   test (2027-05-12: nessuna stagione, forma della settimana `fish`, in
+   nessun fixture); i test delle stagioni passano il loro giorno. La riga
+   tiene solo i percorsi della forma chiesta. Nato dall'incidente di
+   `main` rosso del 2026-12-08 (#2234, #2236, in `tasks/TASK-595.md`).
 7. **Nessun dato nuovo, nessuna notifica**; un test vieta nei testi le
    parole di gara (vincere, premi, classifiche).
 

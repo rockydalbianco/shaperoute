@@ -87,8 +87,8 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 - **TASK-605 — Sport nuovi adatti alla forma** · ADR-0471; parte 0
   (solo documenti) chiusa il 2026-12-10, sette scelte e testi approvati:
   e-bike, orienteering, ghiaccio (solo registrato), corsa sul prato,
-  cicloturismo, in quest'ordine. Prossimo: A (e-bike, migrazione 0119
-  riservata) al via del Coordinatore. File: — · `tasks/TASK-605.md`
+  cicloturismo, in quest'ordine. Prossimo: A1 (e-bike, migrazione 0120,
+  lista approvata) al turno del motore dopo 533 G2b. File: — · `tasks/TASK-605.md`
 - **TASK-597 — Il controllo di sicurezza per chi esce da solo** · ADR-0463;
   parte 0 (solo documenti) chiusa il 2026-12-08: scelte, testi e paragrafo
   della privacy approvati dall'utente. Prossimo: la lista dei file della

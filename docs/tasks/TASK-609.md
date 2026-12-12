@@ -39,10 +39,17 @@ decisione resta del pilota.
   mph, freccia girata da dove viene, «{source} · run of {time}»).
 - `apps/mobile/src/takeoffs/TakeoffSheet.tsx` (TASK-493 C): nome, quota,
   «Faces …», atterraggi vicini, storico. Il sito ha `lat`, `lon`, `ele_m`.
-- Privacy: la frase sul vento (#1636, online) parla della posizione del
-  **telefono** arrotondata. Qui al server va il punto del **decollo di
-  OpenStreetMap**, uguale per tutti: nessun dato personale nuovo, nessuna
-  riga nuova di privacy (da confermare col Coordinatore).
+- Privacy: **nessuna riga nuova** (d'accordo il Coordinatore, 2026-12-12).
+  La chiamata è la stessa `GET /winds` di TASK-479 H (`fetchWinds`, stessa
+  intestazione, nessun token, nessun dato in più); al server va il punto
+  del **decollo di OpenStreetMap**, uguale per tutti, non la posizione del
+  telefono. L'informativa di oggi (Privacy, «Posizione», #1636, online)
+  copre già il vento e da dove viene: «Our server downloads the wind from
+  DWD and ECMWF for whole areas, never with your location.» (it: «Il vento
+  lo scarica il nostro server da DWD ed ECMWF per zone intere, mai con la
+  tua posizione.»). La frase prima («It goes rounded to about 1 km to find
+  … the wind aloft for a flight …») riguarda la posizione del telefono, che
+  qui non parte.
 
 ## Il piano
 
@@ -62,6 +69,9 @@ migrazione, nessun nativo).
 4. Senza rete o col 503: «Not available» (c'è già) e «Try again»; nessun
    vento vecchio tenuto: la scheda si apre in rete e mostra sempre la corsa
    del momento. Deciso dall'agente.
+   **Una richiesta per decollo aperto** (Coordinatore): la risposta si
+   tiene in memoria per decollo e ora, e riaprire lo stesso decollo nella
+   stessa ora non chiede di nuovo; niente richieste a raffica.
 5. Solo sui decolli, non sugli atterraggi; dietro l'interruttore nuovo
    `TAKEOFF_WIND_ON = false` in `takeoffs/takeoffWindSwitch.ts`. L'accensione
    è una PR a sé col sì dell'utente, poi l'OTA dal Coordinatore.

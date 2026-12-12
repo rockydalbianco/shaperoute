@@ -75,6 +75,7 @@ Le righe qui sotto che dicono «ADR-…» vogliono dire questo.
 | Le schede, lo swipe, il tasto indietro, il gesto dal bordo, i fogli, le pagine sopra l'app | `tasks/TASK-470.md`, ADR-0384, `UI.md` «Le pagine e la barra di schede» |
 | La live in chat e nel Feed, anche programmata (una gara) | `tasks/TASK-468.md`, ADR-0381, ADR-0352, `API.md` «Live shares» e «Messages» |
 | Il controllo di sicurezza per chi esce da solo: ora di rientro, «Tutto ok?», l'avviso ai contatti (push, chat, email) | `tasks/TASK-597.md`, ADR-0463, ADR-0352, ADR-0381 |
+| «Pronto oggi?»: allenati, vai piano o riposa da allenamenti, sonno e alimentazione; la seduta del giorno in watt, andature, palestra, yoga e stretching | `tasks/TASK-603.md`, ADR-0470, ADR-0399, ADR-0379, ADR-0397, ADR-0369 |
 | La mappa Live di chi fa sport adesso, il tifo dal vivo, «è partito», l'invito a uscire insieme | `tasks/TASK-592.md`, ADR-0456, ADR-0381, ADR-0352 |
 | «MuW Style» | `STYLE.md`, `tasks/TASK-384.md` |
 | Percorsi in bici di MuW in «Explore» | `UI.md` «Pedalalo tu», ADR-0309 |

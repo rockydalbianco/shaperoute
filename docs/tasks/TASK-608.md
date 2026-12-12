@@ -102,6 +102,7 @@ apps/mobile/src/i18n/de.ts
 apps/mobile/src/i18n/fr.ts
 apps/mobile/src/i18n/es.ts
 apps/mobile/src/profile/SettingsPage.tsx            (dopo il merge di #2296)
+apps/mobile/src/profile/SettingsPage.test.tsx       (dopo il merge di #2296: 17 → 19 bottoni; ok fork 6)
 docs/tasks/TASK-608.md                              (branch docs)
 docs/archive/COMPLETATI.md                          (branch docs, a fine task)
 ```

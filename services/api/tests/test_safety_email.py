@@ -21,6 +21,7 @@ from test_safety_checkins import (
     ANSWER_WITHIN,
     BACK_BY,
     HOME,
+    MINUTE,
     RESEND_AFTER,
     Flaky,
     added,
@@ -48,8 +49,6 @@ from shaperoute_api.safety_checkins import (
 )
 from shaperoute_api.safety_email import (
     NOTICES_PER_ADDRESS,
-    OK_GAP_S,
-    OK_TRIES,
     PAGE_VIEWS_PER_MINUTE,
     STOP_PATH,
     STOP_PURPOSE,
@@ -421,52 +420,81 @@ def test_a_contact_added_by_address_gets_the_added_you(
     assert len(outbox.to(ANNA)) == 1
 
 
-def test_is_ok_leaves_after_the_request_and_is_tried_again(
+def test_is_ok_leaves_from_the_round_and_is_tried_again(
     app: TestClient,  # noqa: F811
     database: Database,  # noqa: F811
     wall: WallClock,  # noqa: F811
 ) -> None:
+    # G3 of the review of #2265: «… is OK» is the round's, kept in the
+    # database (ok_mailed_at), not in a thread's memory.
     outbox = Outbox()
-    queued: list[Any] = []
-    slept: list[float] = []
     emails = emails_of(database, wall, outbox)
-    emails.run = queued.append
-    emails.sleep = slept.append
     state = app.app.state  # type: ignore[attr-defined]
     state.safety_mailer = emails
     ada, _, live = out(app, wall)
-    queued.clear()
     walking(app, ada, live, wall, BACK_BY)
     turn(app, database, wall)
     wall.t += ANSWER_WITHIN
     turn(app, database, wall)
     before = len(outbox.asked)
-    outbox.refuse = 1
     answer = app.post(f"/me/live-shares/{live}/checkin/ok", json={}, headers=ada)
     assert answer.status_code == 200
-    # «I'm OK» answered without waiting for Resend.
+    # «I'm OK» answered without a letter: the round sends it.
     assert len(outbox.asked) == before
-    [task] = queued
-    task()
+    outbox.refuse = 1
+    wall.t += MINUTE
+    turn(app, database, wall)
+    wall.t += MINUTE
+    turn(app, database, wall)
     oks = [m for _, m in outbox.asked[before:] if m["subject"] == "ada sta bene"]
     assert len(oks) == 2
-    assert slept == [OK_GAP_S]
     assert len([m for m in outbox.to(ANNA) if m["subject"] == "ada sta bene"]) == 1
+    assert oks[0] == oks[1]
+    # Left: not again.
+    wall.t += MINUTE
+    turn(app, database, wall)
+    assert len([m for _, m in outbox.asked if m["subject"] == "ada sta bene"]) == 2
 
 
-def test_is_ok_gives_up_after_its_tries(
+def test_added_never_raises_even_with_its_pool_closed(
     database: Database, wall: WallClock, caplog: pytest.LogCaptureFixture  # noqa: F811
 ) -> None:
-    outbox = Outbox()
-    outbox.refuse = OK_TRIES
-    emails = emails_of(database, wall, outbox)
-    emails.sleep = lambda _: None
-    with caplog.at_level(logging.WARNING):
-        emails.ok(letter(kind="ok", url=None))
-    assert outbox.sent == []
-    assert len(outbox.asked) == OK_TRIES
-    assert "did not leave after" in server_log(caplog)
+    # G6: a submit to a pool already shut down is logged, not raised.
+    emails = emails_of(database, wall, Outbox())
+
+    def closed(_: Any) -> None:
+        raise RuntimeError("cannot schedule new futures after shutdown")
+
+    emails.run = closed
+    with caplog.at_level(logging.ERROR):
+        emails.added(1, ANNA)
+    assert "could not be queued" in server_log(caplog)
     assert "@" not in server_log(caplog)
+
+
+def test_a_stop_token_has_one_spelling_only() -> None:
+    # G4: the base64 of a token has spellings that decode to the same
+    # bytes (the last character's unused bits); only ours is taken.
+    links = SafetyStopLinks(SECRET, BASE)
+    token = links.token(ANNA)
+    alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
+    others = [token[:-1] + c for c in alphabet if c != token[-1]]
+    same_bytes = [
+        t
+        for t in others
+        if base64.urlsafe_b64decode(t + "==") == base64.urlsafe_b64decode(token + "==")
+    ]
+    assert same_bytes
+    for other in same_bytes:
+        assert links.hash_of(other) is None
+    assert links.hash_of(token) == email_hash(ANNA)
+
+
+def test_one_mailbox_is_one_address_for_the_stops() -> None:
+    # G1: «+tags» reach the same mailbox.
+    assert email_hash("anna+1@example.com") == email_hash("Anna@Example.com")
+    assert email_hash("anna+a+b@example.com") == email_hash("anna@example.com")
+    assert email_hash("anna.b@example.com") != email_hash("anna@example.com")
 
 
 def test_the_page_answers_too_many_on_its_own(

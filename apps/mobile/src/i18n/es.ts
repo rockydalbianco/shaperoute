@@ -5360,4 +5360,11 @@ export const ES: Table = {
   "Install MuW from the Watch app on your iPhone.":
     "Instala MuW desde la app Watch de tu iPhone.",
   // end of TASK-607 part A
+  // src/settings/ShareMuwRow.tsx and RateMuwRow.tsx (TASK-608: «Share MuW»
+  // and «Rate MuW»; the message is the store's short description)
+  "Share MuW": "Compartir MuW",
+  "Rate MuW": "Valorar MuW",
+  "One app for every sport. Or draw a heart or a word as a real route near you.":
+    "Una app para cada deporte. O dibuja un corazón o una palabra en tus calles.",
+  // end of TASK-608
 };

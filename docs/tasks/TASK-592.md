@@ -187,6 +187,15 @@ previsioni 6–10 di TASK-592 così come sono?». Restano da approvare i testi
     un'attività, e con loro l'arrivo, non si vedono mai. Chi ti segue
     resta al punto esatto di adesso. Da fare prima dell'accensione
     (condizione G1-1 sotto).
+16. **Chi comincia a seguirti durante un'attività** — «Sì, dalla
+    prossima» (2026-12-10T21:18:15Z, alla domanda «Chi inizia a seguirti
+    durante un'attività vede la posizione esatta solo dalla prossima?»):
+    la posizione esatta e la live le vede solo chi ti seguiva **prima**
+    che l'attività cominciasse; chi comincia a seguirti mentre sei fuori
+    resta uno sconosciuto fino alla tua prossima attività. Nata dalla
+    revisione di #2272 (S3): con «Approve followers» spento bastava un
+    tocco su «Follow» per avere il punto esatto. Condizione di
+    `LIVE_MAP_ON`.
 
 ### Gli orari dei turni dell'utente (UTC)
 
@@ -787,7 +796,19 @@ vale per uno sport di cui il server non ha il nome.
     dell'inizio dell'attività; chi comincia a seguire durante resta uno
     sconosciuto fino alla prossima. Tocca `live_map.py` e chi apre la
     live (`live_shares.py`/follows, 597): lista al Coordinatore prima del
-    codice. **Chiesta all'utente il 2026-12-10.**
+    codice. **Risposta dell'utente, 2026-12-10T21:18:15Z: «Sì, dalla
+    prossima» = scelta 16.** Disegno (senza migrazione: `follows` ha già
+    `accepted_at`): «segue» per una live vuol dire follow accettato **entro
+    l'inizio della live** (`accepted_at <= s.created_at`). Vale in
+    `live_map.py` (punto esatto; con «Followers» chi segue dopo non vede
+    nulla, con «Everyone» vede la cella come uno sconosciuto), in
+    `live_shares.MAY_SEE_SQL` (chi apre la live per chi segue; di riflesso
+    il tifo e la live in chat) e nella riga «Live» del Feed per le live in
+    corso (`planned_lives.py`). Non cambia: una live mandata a una persona
+    (`live_share_recipients`), una live del Feed per «everyone», i contatti
+    del check-in. Conseguenza detta all'utente: chi comincia a seguire
+    durante una gara la vede dalla prossima, a meno che gli si mandi la
+    live. Lista al Coordinatore il 2026-12-12.
   - **S1 — l'arrivo per chi è lento o resta fermo.** I 5 minuti
     nascondono l'arrivo solo a chi va veloce e chiude subito: a 5 km/h in
     5 minuti si fanno 400 m, meno di una cella; e chi resta all'arrivo con
@@ -810,8 +831,8 @@ vale per uno sport di cui il server non ha il nome.
     migrazione **0121** (data dal Coordinatore il 2026-12-10), lista a lui
     prima.
   Secondo giro del revisore su a520b02d: «non blocca» (B1 chiuso nelle
-  due query, N2 fissato); **#2272 armata** dal Coordinatore, entra al
-  verde della CI. Da fare alla prossima PR che tocca
+  due query, N2 fissato); **#2272 in main** (merge 2026-12-10 21:16 UTC)
+  e **#2274 in main** (06:29 UTC); sul server col passo 52. Da fare alla prossima PR che tocca
   `tests/test_live_map.py`: nella prova del silenzio guardare anche alle
   07:20:00 esatte (oggi 07:19:30 e 07:20:30).
 - 2026-12-10: **G1 (b) = PR #2274**, «pronta 02feabc7» (app, da main

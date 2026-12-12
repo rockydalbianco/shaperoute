@@ -17,8 +17,8 @@ const TOKEN = "the-token";
 const AUTH = { Authorization: `Bearer ${TOKEN}` };
 const ID = "11111111-2222-3333-4444-555555555555";
 
-test("the gallery stays off in the app until its server step (part E)", () => {
-  expect(GALLERY_ON).toBe(false);
+test("the gallery is on in the app since its server step (part E)", () => {
+  expect(GALLERY_ON).toBe(true);
 });
 
 test("the examples of the API are what the app reads", () => {

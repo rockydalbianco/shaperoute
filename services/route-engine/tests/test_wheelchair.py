@@ -228,7 +228,8 @@ def _steps(graph: Graph, nodes: list[Any]) -> list[dict[str, Any]]:
 def test_wheelchair_is_an_activity_of_the_engine_on_its_own_network() -> None:
     assert wheelchair.ACTIVITY in ENGINE_ACTIVITIES
     # The last of the engine, after snowshoeing on the snow.
-    assert SUPPORTED_ACTIVITIES[-2:] == ("snowshoeing", "wheelchair")
+    # Sailing after it since TASK-533 part G2b.
+    assert SUPPORTED_ACTIVITIES[-3:-1] == ("snowshoeing", "wheelchair")
     assert NETWORKS["wheelchair"] == WHEEL_NETWORK_NAME == "wheel"
     assert NETWORKS_BY_NAME["wheel"].overpass_filter == WHEEL_FILTER
     assert network.FILTERS["wheel"] == WHEEL_FILTER

@@ -28,6 +28,7 @@ from route_engine.track_score import TrackPoint
 from route_engine.walking import API_ACTIVITIES, API_DISTANCE_LIMITS_M, engine_activity
 from test_cycling import RESULT, TOWN, Network, finished, loading
 from test_game_rules import Runner
+from test_sport_registry_api import APP_ACTIVITIES
 
 from shaperoute_api import prefetch_zones
 from shaperoute_api.activities import RunActivity
@@ -91,7 +92,8 @@ def test_inline_skating_is_an_activity_of_the_api_5_to_30_km() -> None:
     assert API_ACTIVITIES.index(SKATE) == API_ACTIVITIES.index("mountain_biking") + 1
     assert engine_activity(SKATE, 10_000) == SKATE
     contract = json.loads((CONTRACT / "contract.json").read_text())
-    assert contract["activities"] == list(API_ACTIVITIES)
+    # But sailing, drawn by the API before the app plans it (TASK-533 G2b).
+    assert contract["activities"] == list(APP_ACTIVITIES)
     assert contract["distance_limits_m"][SKATE] == [5_000, 30_000]
     run_activities = json.loads((CONTRACT / "run-activities.json").read_text())
     assert run_activities["run_activities"] == list(get_args(RunActivity))

@@ -247,7 +247,7 @@ class Favorites:
         with self.database.connect() as conn:
             rows = conn.execute(
                 f"SELECT {COLUMNS} FROM favorites WHERE user_id = %s"
-                f" AND {reads.sql('activity')}"
+                f" AND {reads.routes_sql('activity')}"
                 " ORDER BY created_at DESC, id DESC",
                 (user_id,),
             ).fetchall()

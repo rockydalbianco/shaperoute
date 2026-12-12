@@ -461,6 +461,11 @@ OutfitTagReason = Literal[
     "words",
 ]
 
+# Why a route was refused besides its fit, with shape_not_drawable (TASK-533
+# G2b, ADR-0448): a sailing route at sea longer than 5 NM, its suggested
+# distance the 5 NM (errors.py).
+RouteReason = Literal["sea_distance"]
+
 
 class ErrorDetail(BaseModel):
     code: ErrorCode
@@ -471,8 +476,11 @@ class ErrorDetail(BaseModel):
     # Only with image_not_usable: why the engine found no outline (TASK-073);
     # with outline_edit_rejected, why the drawing was refused (TASK-079);
     # with comment_rejected, why the comment was (TASK-120); with
-    # outfit_tag_rejected, why the item was (TASK-394).
-    reason: ImageReason | EditReason | CommentReason | OutfitTagReason | None = None
+    # outfit_tag_rejected, why the item was (TASK-394); with
+    # shape_not_drawable, sea_distance for a sail too long at sea (TASK-533).
+    reason: (
+        ImageReason | EditReason | CommentReason | OutfitTagReason | RouteReason | None
+    ) = None
 
 
 class ErrorBody(BaseModel):

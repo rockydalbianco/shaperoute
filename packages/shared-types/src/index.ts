@@ -568,9 +568,12 @@ export interface ApiError {
      * outline (TASK-073). Missing from an API older than TASK-073. With
      * "outline_edit_rejected", why the drawing was refused (TASK-079); with
      * "comment_rejected", why the comment was (TASK-120); with
-     * "outfit_tag_rejected", why the item was (TASK-394).
+     * "outfit_tag_rejected", why the item was (TASK-394); with
+     * "shape_not_drawable", "sea_distance" when a sailing route at sea is
+     * longer than 5 NM (TASK-533 G2b), else null.
      */
-    reason?: ImageReason | EditReason | CommentReason | OutfitTagReason | null;
+    reason?:
+      ImageReason | EditReason | CommentReason | OutfitTagReason | RouteReason | null;
   };
 }
 
@@ -3302,6 +3305,11 @@ export const MESSAGE_POST_KIND = "post";
 /** Said in the header X-MuW-Reads, among the kinds the app reads, by an app
  * that shows a post attached. An API of before leaves it out. */
 export const READS_MESSAGE_POST = "post";
+/** Said in X-MuW-Reads by an app that plans sailing routes (TASK-533 G2b):
+ * only it receives a favorite, a group run with a route or a drawing of a run
+ * on a sailing route. An app that says only `sailing` reads the outings under
+ * sail recorded without one, as before. */
+export const READS_SAIL_ROUTES = "sail_routes";
 
 /** A post to send: the id of a drawing who sends sees. 404 for one it does
  * not see; 422 for its own that only it sees. */
@@ -3622,6 +3630,12 @@ export const OUTFIT_TAG_REASONS = [
   "words",
 ] as const;
 export type OutfitTagReason = (typeof OUTFIT_TAG_REASONS)[number];
+
+/** Why a route was refused besides its fit, with "shape_not_drawable"
+ * (TASK-533 G2b): "sea_distance", a sailing route at sea longer than 5 NM,
+ * whose suggested_distance_m is the 5 NM (9260 m). */
+export const ROUTE_REASONS = ["sea_distance"] as const;
+export type RouteReason = (typeof ROUTE_REASONS)[number];
 
 /** An item on a photo, in DrawingPhoto.outfit_tags. */
 export interface OutfitTag {

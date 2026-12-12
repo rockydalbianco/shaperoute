@@ -17,7 +17,6 @@ from typing import Any, get_args
 import pytest
 import route_engine
 from fastapi.testclient import TestClient
-from route_engine.activities import ENGINE_ONLY
 from route_engine.models import InvalidRequestError
 from route_engine.walking import API_ACTIVITIES
 from test_personal_bests import (
@@ -28,7 +27,7 @@ from test_personal_bests import (
     saved,
     signed_up,
 )
-from test_sport_registry_api import FIELD
+from test_sport_registry_api import APP_ACTIVITIES, APP_LATER, FIELD
 
 from shaperoute_api.activities import (
     RECORD_ACTIVITIES,
@@ -59,14 +58,17 @@ def test_the_activities_of_a_run_are_those_of_shared_types() -> None:
     assert list(get_args(RunActivity)) == fixture["run_activities"]
     trackless = fixture["trackless_activities"]
     assert fixture["run_activities"][-len(trackless) :] == trackless
+    # The API draws sailing before the app plans it (TASK-533 G2b).
     assert list(get_args(RunActivity)) == [
-        *API_ACTIVITIES,
+        *APP_ACTIVITIES,
         *RECORD_ACTIVITIES,
         *TRACKLESS_ACTIVITIES,
     ]
 
 
-@pytest.mark.parametrize("activity", RECORD_ACTIVITIES)
+@pytest.mark.parametrize(
+    "activity", [a for a in RECORD_ACTIVITIES if a not in APP_LATER]
+)
 def test_no_route_is_planned_for_a_day_on_the_snow(activity: str) -> None:
     assert activity not in API_ACTIVITIES
     with pytest.raises(InvalidRequestError):
@@ -77,10 +79,9 @@ def test_the_engine_and_its_fingerprint_know_nothing_of_the_snow() -> None:
     # The engine's fingerprint (route_store.engine_fingerprint) is its files:
     # none names these activities, so a day on the snow leaves every route
     # kept as it is (ADR-0319).
-    # An activity the engine draws before the contract has it (ENGINE_ONLY,
-    # sailing since TASK-533 G1) is recorded only until the contract takes it.
-    drawn_first = {a.name for a in ENGINE_ONLY}
-    recorded = [a for a in RECORD_ACTIVITIES if a not in drawn_first]
+    # An activity the API draws before the app plans it (sailing since
+    # TASK-533 G2b) is recorded only until the contract of the app takes it.
+    recorded = [a for a in RECORD_ACTIVITIES if a not in APP_LATER]
     engine = Path(route_engine.__file__).parent
     for path in engine.rglob("*.py"):
         text = path.read_text(encoding="utf-8")
@@ -200,6 +201,8 @@ def test_the_migration_keeps_the_walk_of_0043(
         "inline_skating",
         "snowshoeing",
         "wheelchair",
+        # Recorded since 0095 (TASK-533), drawn since part G2b.
+        "sailing",
     }
     assert before == [a for a in API_ACTIVITIES if a not in newer]
     shutil.copy(record[0], tmp_path / MIGRATION)

@@ -101,10 +101,12 @@ def _local(water_: Any, latlon: LatLon) -> Point:
 # --- The activity -----------------------------------------------------------
 
 
-def test_sailing_is_drawn_by_the_engine_before_the_contract_has_it() -> None:
-    assert [a.name for a in ENGINE_ONLY] == ["sailing"]
-    assert "sailing" not in {a.name for a in ENGINE_ACTIVITIES}
-    assert "sailing" not in SUPPORTED_ACTIVITIES
+def test_sailing_is_drawn_by_the_engine_and_in_the_contract() -> None:
+    # In ENGINE_ONLY until TASK-533 part G2b, which gave it to the contract,
+    # last, after a wheelchair: the activities of before keep their places.
+    assert ENGINE_ONLY == ()
+    assert ENGINE_ACTIVITIES[-1].name == "sailing"
+    assert SUPPORTED_ACTIVITIES[-2:] == ("wheelchair", "sailing")
     assert "sailing" in WATER_ACTIVITIES
 
 

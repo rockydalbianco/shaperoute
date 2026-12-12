@@ -35,9 +35,11 @@ ENGINE_ACTIVITIES: tuple[Activity, ...] = (
     snowshoeing.ACTIVITY,
     # A wheelchair or a stroller, on the wheel network (TASK-414, ADR-0343).
     wheelchair.ACTIVITY,
+    # Under sail on the water (TASK-533, ADR-0448): in ENGINE_ONLY until its
+    # part G2b gave it to the contract and the API its water.
+    sailing.ACTIVITY,
 )
 
-# Drawn by the engine, not yet in the contract (snowshoeing was, until
-# TASK-413 part A2): sailing on the water (TASK-533 G1, ADR-0448), until its
-# part G2 gives it to the contract and the API its water.
-ENGINE_ONLY: tuple[Activity, ...] = (sailing.ACTIVITY,)
+# Drawn by the engine, not yet in the contract: none now (snowshoeing until
+# TASK-413 part A2, sailing until TASK-533 part G2b).
+ENGINE_ONLY: tuple[Activity, ...] = ()

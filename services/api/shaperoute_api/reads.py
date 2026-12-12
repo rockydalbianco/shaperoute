@@ -16,7 +16,8 @@ football, five-a-side, basketball, tennis or padel without a track, which
 needs its sport, `trackless` and `indoor`; and `photos`
 for a post of photos only, a drawing without a run (TASK-312 part C,
 photo_posts.py), which has no activity; `sleep`, `plans`, `routines` and
-`recipes` for the other posts without a run, each said below. A request
+`recipes` for the other posts without a run, each said below; and
+`sail_routes` for a route under sail (TASK-533 G2b), said below. A request
 without it comes from a build of before, which reads those three only, each
 with its track. Every list of runs, drawings, routes or group runs leaves
 out what the request does not read; a drawing or a group run it does not
@@ -118,6 +119,13 @@ ROUTINES = "routines"
 # and not `recipes` would show it as a post of photos only, so it has a kind
 # of its own.
 RECIPES = "recipes"
+# A route under sail (TASK-533 part G2b, ADR-0448): a favorite, a group run
+# with a route or the drawing of a run on one. An app that reads `sailing`
+# and not `sail_routes` knows sailing only as recorded without a shape, and
+# would open such a route as one it cannot plan, so it needs both. The
+# outings under sail recorded without one stay as `sailing` says.
+SAIL_ROUTES = "sail_routes"
+SAIL_ACTIVITY = "sailing"
 KINDS: tuple[str, ...] = (
     *NEWER_ACTIVITIES,
     TRACKLESS,
@@ -128,6 +136,7 @@ KINDS: tuple[str, ...] = (
     PLANS,
     ROUTINES,
     RECIPES,
+    SAIL_ROUTES,
 )
 
 
@@ -136,8 +145,8 @@ class Reads:
     """The activities an app shows, whether it shows what has no track,
     whether a swim in a pool, whether a match indoors, whether a post of
     photos only, whether the post of a night of sleep, whether a gym plan
-    posted, whether a stretching routine posted, and whether a recipe
-    posted."""
+    posted, whether a stretching routine posted, whether a recipe posted,
+    and whether a route under sail."""
 
     activities: tuple[str, ...]
     trackless: bool = False
@@ -148,6 +157,7 @@ class Reads:
     plans: bool = False
     routines: bool = False
     recipes: bool = False
+    sail_routes: bool = False
 
     def shows(self, activity: Any, tracked: bool = True) -> bool:
         """True when the app shows an item of `activity`, with a track or
@@ -181,6 +191,19 @@ class Reads:
                 condition += f" AND ({activity} NOT IN ({some}) OR {tracked})"
         return f"({condition})"
 
+    def routes_sql(
+        self, activity: str, routed: str = "TRUE", tracked: str | None = None
+    ) -> str:
+        """An SQL condition for a route, or an item that may have one: the
+        column `activity` is one the app shows, with `tracked` as `sql` says,
+        and, unless it reads `sail_routes`, the item is not under sail with a
+        route, the condition `routed` (as "g.line IS NOT NULL"; a favorite is
+        always a route)."""
+        condition = self.sql(activity, tracked)
+        if SAIL_ACTIVITY in self.activities and not self.sail_routes:
+            condition += f" AND ({activity} <> '{SAIL_ACTIVITY}' OR NOT ({routed}))"
+        return f"({condition})"
+
     def drawings_sql(self) -> str:
         """An SQL condition for FROM drawings d LEFT JOIN runs r: the app
         shows the drawing `d`. One of a run as `sql` says, from its run; a
@@ -191,8 +214,11 @@ class Reads:
         it reads `plans`; a stretching routine posted, without a run and with
         its routine (TASK-466 part E), only when it reads `routines`; a
         recipe posted, without a run and with its recipe (TASK-564 part A),
-        only when it reads `recipes`."""
+        only when it reads `recipes`; one of a run under sail on a route
+        (TASK-533 G2b) only when it reads `sail_routes`."""
         runs = self.sql("r.activity", "r.track IS NOT NULL")
+        if SAIL_ACTIVITY in self.activities and not self.sail_routes:
+            runs = f"({runs} AND (r.activity <> '{SAIL_ACTIVITY}' OR r.route IS NULL))"
         shown = [f"(d.run_id IS NOT NULL AND {runs})"]
         if self.photos:
             shown.append(
@@ -223,6 +249,7 @@ EVERYTHING = Reads(
     plans=True,
     routines=True,
     recipes=True,
+    sail_routes=True,
 )
 
 
@@ -240,6 +267,7 @@ def reads_from(lines: Iterable[str]) -> Reads:
         plans=PLANS in said,
         routines=ROUTINES in said,
         recipes=RECIPES in said,
+        sail_routes=SAIL_ROUTES in said,
     )
 
 

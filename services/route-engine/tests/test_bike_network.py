@@ -470,7 +470,7 @@ def test_each_activity_has_a_network_and_distance_limits() -> None:
     # paddling since its own (TASK-191), swimming since TASK-323 part B,
     # hiking since TASK-377 part A, mountain biking since TASK-378 part A,
     # inline skating since TASK-380 part A, snowshoeing since TASK-413 part
-    # A2, wheelchair since TASK-414 part A.
+    # A2, wheelchair since TASK-414 part A, sailing since TASK-533 part G2b.
     assert SUPPORTED_ACTIVITIES == (
         "running",
         "cycling",
@@ -481,6 +481,7 @@ def test_each_activity_has_a_network_and_distance_limits() -> None:
         "inline_skating",
         "snowshoeing",
         "wheelchair",
+        "sailing",
     )
 
 

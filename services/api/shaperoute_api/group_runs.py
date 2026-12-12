@@ -654,7 +654,7 @@ class GroupRuns:
         row = conn.execute(
             f"SELECT {COLUMNS}, {CANCELS} AS cancels FROM group_runs g"
             f" WHERE g.id = %(id)s AND {seen_sql('%(viewer)s')}"
-            f" AND {reads.sql('g.activity')}",
+            f" AND {reads.routes_sql('g.activity', 'g.line IS NOT NULL')}",
             {"id": group_run_id, "viewer": viewer_id},
         ).fetchone()
         if row is None:
@@ -784,7 +784,8 @@ class GroupRuns:
             rows = conn.execute(
                 f"SELECT {COLUMNS} FROM group_runs g"
                 " WHERE g.cancelled_at IS NULL AND g.starts_at > %(over_before)s"
-                f" AND {seen_sql('%(viewer)s')} AND {reads.sql('g.activity')}"
+                f" AND {seen_sql('%(viewer)s')}"
+                f" AND {reads.routes_sql('g.activity', 'g.line IS NOT NULL')}"
                 f" AND {'TRUE' if outings else OLD_APP_SQL}"
                 " AND (g.owner_id = %(viewer)s"
                 f" OR {follows_sql('%(viewer)s', 'g.owner_id')}"
@@ -822,7 +823,7 @@ class GroupRuns:
             mine = (
                 f"SELECT {COLUMNS} FROM group_runs g WHERE g.owner_id = %(owner)s"
                 f" AND g.cancelled_at IS NULL AND {seen_sql('%(viewer)s')}"
-                f" AND {reads.sql('g.activity')}"
+                f" AND {reads.routes_sql('g.activity', 'g.line IS NOT NULL')}"
                 f" AND {'TRUE' if outings else OLD_APP_SQL}"
             )
             return self._upcoming_and_past(conn, viewer_id, mine, values)
@@ -870,7 +871,7 @@ class GroupRuns:
         chosen = (
             f"SELECT {COLUMNS} FROM group_runs g WHERE g.group_id = %(group)s"
             f" AND g.cancelled_at IS NULL AND {seen_sql('%(viewer)s')}"
-            f" AND {reads.sql('g.activity')}"
+            f" AND {reads.routes_sql('g.activity', 'g.line IS NOT NULL')}"
         )
         return self._upcoming_and_past(conn, viewer_id, chosen, values)
 

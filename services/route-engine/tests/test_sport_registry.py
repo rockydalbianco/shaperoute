@@ -26,13 +26,15 @@ BEFORE_LIMITS = {
 BEFORE_NETWORKS = {"running": "foot", "cycling": "bike"}
 # Added since, each by a line of its register: a hike (TASK-377), an MTB
 # ride (TASK-378), a skate (TASK-380), snowshoeing on the snow (TASK-413,
-# in ENGINE_ONLY until its part A2), a wheelchair or a stroller (TASK-414).
+# in ENGINE_ONLY until its part A2), a wheelchair or a stroller (TASK-414),
+# sailing (TASK-533, in ENGINE_ONLY until its part G2b), 2-10 nautical miles.
 SINCE_SUPPORTED = (
     "hiking",
     "mountain_biking",
     "inline_skating",
     "snowshoeing",
     "wheelchair",
+    "sailing",
 )
 SINCE_LIMITS = {
     "hiking": (1_000, 30_000),
@@ -40,10 +42,8 @@ SINCE_LIMITS = {
     "inline_skating": (5_000, 30_000),
     "snowshoeing": (500, 3_000),
     "wheelchair": (1_000, 5_000),
+    "sailing": (3_704, 18_520),
 }
-# Drawn by the engine before the contract has it, by a line of ENGINE_ONLY:
-# sailing (TASK-533 G1, ADR-0448), 2-10 nautical miles.
-ENGINE_ONLY_LIMITS: dict[str, tuple[int, int]] = {"sailing": (3_704, 18_520)}
 SINCE_NETWORKS = {
     "hiking": "hike",
     "mountain_biking": "mtb",
@@ -54,13 +54,11 @@ SINCE_NETWORKS = {
 
 def test_the_activities_are_those_of_before_in_their_order() -> None:
     assert models.SUPPORTED_ACTIVITIES == BEFORE_SUPPORTED + SINCE_SUPPORTED
-    assert models.ACTIVITIES == (
-        BEFORE_SUPPORTED + SINCE_SUPPORTED + tuple(ENGINE_ONLY_LIMITS)
-    )
+    assert models.ACTIVITIES == BEFORE_SUPPORTED + SINCE_SUPPORTED
+    assert ENGINE_ONLY == ()
     assert list(models.DISTANCE_LIMITS_M.items()) == [
         *BEFORE_LIMITS.items(),
         *SINCE_LIMITS.items(),
-        *ENGINE_ONLY_LIMITS.items(),
     ]
     assert (models.MIN_DISTANCE_M, models.MAX_DISTANCE_M) == (1_000, 50_000)
     assert models.WATER_ACTIVITIES == {"paddling", "swimming", "sailing"}

@@ -156,6 +156,7 @@ export function ReadinessCard({ firstShown = askOnFirstCard }: CardProps = {}) {
                 feeling={data.feeling}
                 onFeeling={data.setFeeling}
                 onBack={() => setOpen(false)}
+                session={data.session}
               />
             </SafeAreaView>
           </SafeAreaProvider>

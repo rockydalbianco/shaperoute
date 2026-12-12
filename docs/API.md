@@ -1706,18 +1706,10 @@ IPv6 conta per il suo `/64`.
   `4xx`) o la manda altrove (ogni `3xx`, per esempio un percorso scritto
   con la barra finale). Restano contati i `2xx`, i `5xx` e una richiesta
   che non riceve risposta. Un corpo che l'API non accetta tiene il posto
-  per il momento che serve a dirlo.
-- **Il corpo prima del conto** (R1): per i lavori e i tratti il web è
-  contato «per tutto il web» solo dopo che il corpo della richiesta è
-  arrivato tutto. Lo legge l'API stessa, prima di ogni altra cosa: al più
-  10 secondi per l'intero corpo e 16 MB (quanto Caddy dà già ai percorsi
-  che non sono media). Un corpo in ritardo riceve `408 http_error`; uno
-  più grande, o dichiarato più grande nel `Content-Length`, `413
-  http_error`; nessuno dei due conta per il web (il minuto del client sì).
-  I corpi in lettura insieme sono al più 60 per tutto il web (oltre, `503
-  http_error` con `Retry-After`) e 4 per client (oltre, `429
-  too_many_requests`). Così una richiesta tenuta aperta senza mandare
-  niente non occupa un posto di tutti.
+  per il momento che serve a dirlo; uno che non arriva, o mandato
+  lentamente di proposito, lo tiene finché il server lo aspetta: è il
+  punto R1 di `tasks/TASK-594.md` (PR #2288), da chiudere nel codice
+  prima dell'accensione del web.
 - I tratti hanno tetti loro, più larghi, e non spendono quelli dei lavori
   (né il contrario): chi disegna una parola a mano manda dieci o quindici
   tratti, e non deve consumare i percorsi degli altri. La sonda

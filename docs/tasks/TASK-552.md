@@ -1219,6 +1219,131 @@ quattro file i18n.
 **Resta dopo la H2**: le foto dal simulatore (col turno del Coordinatore),
 D1b/H1b la partita al chiuso dei tre sport, il campo piccolo, C il golf.
 
+### La partita al chiuso di basket, tennis e padel (D1b/H1b, 2026-12-12)
+
+L'utente il 2026-12-12: «vai avanti anche con la partita al chiuso». Tutto
+dietro gli interruttori spenti: i tre sport restano «Soon».
+
+**Cosa riceverebbe un'app di oggi** (controllato su `main` 52aa6989):
+le app di oggi (OTA 41–43, 1.2.2) dicono in X-MuW-Reads `basketball`,
+`tennis`, `padel`, `trackless` **e** `indoor`, e in `reads.py`
+`INDOOR_ACTIVITIES` ha già i cinque sport. Se `/me/indoor-matches`
+prendesse il basket così com'è, una partita al chiuso di basket di un
+amico entrerebbe nel Feed, nei profili e in «Le mie attività» di quelle
+app, che la mostrerebbero rotta: `isIndoorMatchRun` riconosce solo calcio
+e calcetto, quindi un disegno vuoto che si apre su una mappa vuota e un
+passo al km. Oggi una corsa senza traccia di quei tre sport non esiste
+(gli unici `INSERT` senza traccia sono palestra, stretching, vasca e
+`indoor_matches.py` coi due sport del calcio).
+
+Deciso dall'agente su delega dell'utente:
+
+- **un tipo nuovo di X-MuW-Reads, `indoor_court`**: una corsa senza
+  traccia di basket, tennis o padel va solo a chi dice il suo sport,
+  `trackless`, `indoor` **e** `indoor_court`. È la regola di sempre
+  (ADR-0328: un'app che non sa leggere una cosa non la riceve), quindi le
+  app di oggi non vedono niente di diverso: né adesso né dopo
+  l'accensione ricevono una partita al chiuso dei tre sport. Per questo
+  nessuna domanda di prodotto. `indoor` da solo continua a valere per
+  calcio e calcetto come prima;
+- **server: si allarga `indoor_matches.py`**, non rotte nuove: la corsa
+  al chiuso è la stessa (inizio, fine, metri dai passi, battito); la
+  partita (quarti, set, tocchi) la tiene già `/me/court-matches`, che per
+  una corsa senza traccia conta `duration_s` (D1 + H1). Il calcio resta
+  identico: stesso corpo, stessi limiti, stessi errori;
+- **nessuna migrazione**: la `0110` lascia già entrare i tre sport senza
+  traccia;
+- **app**: l'interruttore «Indoors» nelle schede prima della partita di
+  basket, tennis e padel, ricordato per sport come nel calcio
+  (`indoorChoice.ts`); la stessa nota sotto l'interruttore del calcio
+  (in italiano, tedesco, spagnolo e francese dice «campo», che va bene
+  anche per basket e tennis); la lettura della distanza da Salute
+  (`useIndoorReadings.ts`) e la coda: prima la corsa
+  (`/me/indoor-matches`), poi la partita (`/me/court-matches`, `courtOut.ts`
+  che aspetta già la corsa); l'app dice `indoor_court` solo con
+  `COURT_MATCHES_ON` acceso, come `sleep` e `recipes`.
+
+**D1b-S — server e contratto** (una PR):
+
+- [ ] `PUT /me/indoor-matches/{key}` prende anche `basketball`, `tennis`,
+      `padel`; `GET` li ridà al proprietario.
+- [ ] `reads.py`: il tipo `indoor_court`; un'app che dice `indoor` senza
+      `indoor_court` non riceve mai una partita al chiuso dei tre sport,
+      in nessuna lista (attività, Feed, profili, gruppi, ricerca).
+- [ ] `/me/court-matches` su una corsa al chiuso: un periodo oltre
+      `duration_s` → 422; senza campo.
+- [ ] Il calcio identico: `test_indoor_matches.py`, `test_reads.py`,
+      `test_matches.py`, `test_matches_list.py`, `test_court_matches.py`
+      non toccati e verdi.
+- [ ] Contratto ed esempio nuovi in `shared-types`, provati dalle due
+      parti; `fixtures/reads.json` col tipo nuovo, `this_app` uguale.
+
+File della D1b-S (nuovi salvo i tre a turno):
+
+```
+services/api/shaperoute_api/indoor_matches.py      (a turno: il tipo dello sport)
+services/api/shaperoute_api/reads.py               (a turno: il tipo indoor_court)
+services/api/tests/test_indoor_court_matches.py
+packages/shared-types/src/indoorMatch.ts           (a turno: i tre sport, INDOOR_COURT_READ)
+packages/shared-types/fixtures/indoor-match-basketball.json
+packages/shared-types/fixtures/reads.json
+packages/shared-types/test/indoorCourtMatch.test.ts
+apps/mobile/src/api/fixtureContract.test.ts
+```
+
+**D1b-A — l'app** (spenta; parte quando D2b e H2 sono in `main`, perché
+tocca le loro schede):
+
+- [ ] «Indoors» nelle schede prima della partita dei tre sport, ricordato
+      per sport; acceso, la registrazione non usa il GPS (come
+      `useIndoorHandover` nel calcio).
+- [ ] Alla fine: km «(stima)» e battito da Salute, oppure solo il tempo
+      (scelta (b) del 2026-12-05).
+- [ ] Coda: corsa al chiuso, poi la partita; `404`/`422` come in
+      `courtOut.ts`; tutto fermo con `COURT_MATCHES_ON` spento.
+- [ ] Le righe in «Le mie attività», «Matches», «Oggi» e Feed
+      (`isIndoorMatchRun` ai cinque sport); l'app dice `indoor_court`
+      solo da accesa.
+- [ ] La frase della privacy coi tre sport nelle 5 lingue, col sì
+      dell'utente, e le pagine del sito rigenerate.
+- [ ] Test deterministici; i test del calcio al chiuso non toccati.
+
+File della D1b-A (provvisori: si fissano col Coordinatore quando D2b e H2
+sono in `main`):
+
+```
+apps/mobile/src/match/courtIndoor.ts               (nuovo: corsa al chiuso dei tre sport)
+apps/mobile/src/match/courtIndoor.test.ts          (nuovo)
+apps/mobile/src/match/useCourtIndoor.ts            (nuovo: lettura, coda, passaggio senza GPS)
+apps/mobile/src/match/useCourtIndoor.test.tsx      (nuovo)
+apps/mobile/src/match/indoorChoice.ts              (il tipo dello sport)
+apps/mobile/src/match/BasketStart.tsx              (della D2b: l'interruttore)
+apps/mobile/src/match/TennisStart.tsx              (della H2: l'interruttore; nome da H2)
+apps/mobile/src/match/BasketEnd.tsx                (km «(stima)» o solo il tempo)
+apps/mobile/src/match/TennisEnd.tsx                (idem; nome da H2)
+apps/mobile/src/activities/activityText.ts         (isIndoorMatchRun ai cinque sport)
+apps/mobile/src/api/reads.ts                       (a turno: indoor_court da acceso)
+apps/mobile/src/about/content/{it,en,de,es,fr}.ts  (a turno: la frase della privacy)
+site/ (pagine rigenerate da make_privacy.mjs)
+```
+
+**La frase della privacy da approvare** (prima della D1b-A): nella frase
+già approvata il 2026-12-05 cambia solo la parentesi:
+
+| | adesso | proposta |
+|---|---|---|
+| it | (calcio o calcetto con «Al chiuso» acceso) | (calcio, calcetto, basket, tennis o padel con «Al chiuso» acceso) |
+| en | (football or five-a-side with «Indoors» on) | (football, five-a-side, basketball, tennis or padel with «Indoors» on) |
+| de | (Fußball oder Futsal mit «In der Halle» eingeschaltet) | (Fußball, Futsal, Basketball, Tennis oder Padel mit «In der Halle» eingeschaltet) |
+| es | (fútbol o fútbol sala con «Bajo techo» activado) | (fútbol, fútbol sala, baloncesto, tenis o pádel con «Bajo techo» activado) |
+| fr | (football ou futsal avec «En salle» activé) | (football, futsal, basket, tennis ou padel avec «En salle» activé) |
+
+**Cosa resta dopo la D1b** (in ordine): il passo del server con la
+D1b-S (del Coordinatore, col sì dell'utente; nessuna migrazione); le foto
+dal simulatore delle schede con «Indoors» (turno del simulatore); il
+controllo App Privacy del Coordinatore; l'accensione dei sei sport
+insieme (`MATCHES_ON`, `COURT_MATCHES_ON`).
+
 ### Il golf (C, 2026-12-12)
 
 L'utente il 2026-12-12: «vai avanti anche con il golf». Scelte di prodotto

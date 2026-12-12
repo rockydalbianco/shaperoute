@@ -16,6 +16,9 @@ import { type FreeRun, pendingFreeRun } from "../navigation/freeRun";
 import { freeRunActivity } from "../navigation/freeSport";
 import { t } from "../i18n";
 import { LocationOff } from "../location/LocationOff";
+import { BasketEnd } from "../match/BasketEnd";
+import { BasketLive } from "../match/BasketLive";
+import { isBasketMatch } from "../match/courtSport";
 import { MatchEnd } from "../match/MatchEnd";
 import { MatchLive } from "../match/MatchLive";
 import { isMatchSport } from "../match/matchSport";
@@ -205,6 +208,12 @@ export function FreeRunCard({
       <WaterLive sport={sport} track={track} />
       {card}
     </View>
+  ) : isBasketMatch(sport) ? (
+    // A basketball match (TASK-552 part D2b), only with COURT_MATCHES_ON.
+    <View style={styles.skiing}>
+      <BasketLive track={track} />
+      {card}
+    </View>
   ) : isMatchSport(sport) ? (
     <View style={styles.skiing}>
       <MatchLive sport={sport} track={track} />
@@ -257,8 +266,8 @@ export function FreeFinishBanner({ sport }: { sport?: RunActivity } = {}) {
       </View>
     );
   }
-  if (isMatchSport(activity)) {
-    // A match (TASK-552 part B3): where it was played.
+  if (isMatchSport(activity) || isBasketMatch(activity)) {
+    // A match (TASK-552 parts B3 and D2b): where it was played.
     return (
       <View style={styles.banner}>
         <Text style={styles.title}>{t("Where you played")}</Text>
@@ -317,6 +326,9 @@ export function FreeFinishCard(props: FinishProps) {
     // Before the days on the snow: `isOnSnow` is every sport recorded
     // without a shape, these four too.
     <WaterEnd {...props} activity={activity} />
+  ) : isBasketMatch(activity) ? (
+    // A basketball match (part D2b), before the days on the snow too.
+    <BasketEnd {...props} />
   ) : isMatchSport(activity) ? (
     // Before the days on the snow too, for the same reason.
     <MatchEnd {...props} activity={activity} />

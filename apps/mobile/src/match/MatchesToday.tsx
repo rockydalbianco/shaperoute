@@ -112,7 +112,12 @@ export function LastMatch({ match, units }: { match: MatchRow; units: Units }) {
   );
 }
 
-type WeekProps = { matches: readonly MatchRow[]; today: Date; units: Units };
+type WeekProps = {
+  /** A match of basketball has these too (BasketToday). */
+  matches: readonly Pick<MatchRow, "started_at" | "distance_m">[];
+  today: Date;
+  units: Units;
+};
 
 /** «This week»: how many matches from Monday and how far, then a bar a
  * day as high as its kilometres. One line for the screen reader: the bars

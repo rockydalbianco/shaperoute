@@ -262,10 +262,12 @@ import { StretchToday } from "./src/stretch/StretchToday";
 import { YogaPractice } from "./src/yoga/YogaPractice";
 import { YogaTabIcon } from "./src/yoga/YogaTabIcon";
 import { YogaToday } from "./src/yoga/YogaToday";
+import { BasketPage } from "./src/match/BasketPage";
+import { BasketToday } from "./src/match/BasketToday";
 import { MatchesPage } from "./src/match/MatchesPage";
 import { MatchesTabIcon } from "./src/match/MatchesTabIcon";
 import { MatchesToday } from "./src/match/MatchesToday";
-import { isMatchSport } from "./src/match/matchSport";
+import { isMatchesModeSport } from "./src/match/courtSport";
 
 /** A route without directions: one list, so navigation does not restart. */
 const NO_DIRECTIONS: Direction[] = [];
@@ -538,7 +540,9 @@ function MuW() {
     mode === "outings" || mode === "water" ? outingActivityOf(barSport) : null;
   // The sport of the football and five-a-side mode (TASK-552 part B4b);
   // null in any other.
-  const matchesSport = mode === "matches" && isMatchSport(barSport) ? barSport : null;
+  // Basketball too while its matches are on (part D2b).
+  const matchesSport =
+    mode === "matches" && isMatchesModeSport(barSport) ? barSport : null;
   const pages: readonly Screen[] = barPagesOf(barSport);
   useEffect(() => {
     void refreshGameCatalog(API_URL);
@@ -2658,15 +2662,17 @@ function MuW() {
                             selected={selected}
                           />
                         ),
-                        render: () => (
-                          <MatchesToday
-                            sport={matchesSport}
-                            onRecord={() => {
-                              Keyboard.dismiss();
-                              setScreen("run");
-                            }}
-                          />
-                        ),
+                        render: () => {
+                          const onRecord = () => {
+                            Keyboard.dismiss();
+                            setScreen("run");
+                          };
+                          return matchesSport === "basketball" ? (
+                            <BasketToday onRecord={onRecord} />
+                          ) : (
+                            <MatchesToday sport={matchesSport} onRecord={onRecord} />
+                          );
+                        },
                       },
                       matches: {
                         title: t("Matches"),
@@ -2679,7 +2685,12 @@ function MuW() {
                           />
                         ),
                         lazy: true,
-                        render: () => <MatchesPage sport={matchesSport} />,
+                        render: () =>
+                          matchesSport === "basketball" ? (
+                            <BasketPage />
+                          ) : (
+                            <MatchesPage sport={matchesSport} />
+                          ),
                       },
                     },
               // The Stretching mode's own pages (TASK-526 part B, ADR-0421):

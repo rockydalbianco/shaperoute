@@ -260,7 +260,7 @@ export function Taps({ match }: { match: MatchUnderWay }) {
   );
 }
 
-function Step({
+export function Step({
   sign,
   label,
   enabled,

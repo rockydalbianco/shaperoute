@@ -198,9 +198,9 @@ salto alla pagina.
 1. ~~**Copia del sito sul server**~~ — **fatta** il 2026-12-12 (~04:05Z) dal
    Coordinatore, da main 67c3e8ca: l'informativa online ha «Pronto oggi?»,
    data 12 dicembre, nelle 5 lingue.
-2. **Punto 3 della scansione**: `HEALTH_ENERGY_ON` acceso (build nativa di
-   TASK-489) oppure la scheda nascosta finché non c'è una fonte di
-   attività.
+2. **Punto 3 della scansione**: scelta dell'utente del 2026-12-12 («Aspetta
+   la build»): niente scheda nascosta; `READINESS_ON` si accende solo dopo
+   che `HEALTH_ENERGY_ON` è acceso con la build nativa di TASK-489.
 3. **Prova sul telefono**: scheda, pagina, facce, notifica delle 7:30
    (permesso alla prima scheda, rifiuto, cambio d'ora), con e senza
    account.

@@ -1,6 +1,7 @@
 # TASK-552 — Gli sport di campo: calcio, calcetto, basket, golf, tennis, padel
 
-**Stato**: In corso · al 2026-12-09 sono in main A, B (B1–B9) e G (G1, G2,
+**Stato**: In corso · 2026-12-12: D1 + H1 (server e contratto di basket,
+tennis e padel) nella PR #2298, vedi la sezione sua · al 2026-12-09 sono in main A, B (B1–B9) e G (G1, G2,
 G3); G2 e la parte app di G3 sono uscite con l'OTA 41. Per G restano il
 passo server 49 (i badge, sì dell'utente) e la prova sul telefono. Le
 prossime parti (C golf, D basket, H tennis e padel; poi F e I) partono in
@@ -836,6 +837,68 @@ numeri di cinque task nuovi, ognuno con una parte 0 solo documento.
 - il testo `NSHealthShareUsageDescription` con la distanza;
 - su Android, il plugin di Health Connect e il permesso di lettura della
   distanza (`READ_DISTANCE`).
+
+### Basket, tennis e padel sul server (D1 + H1, 2026-12-12)
+
+L'utente il 2026-12-12: «Continua anche gli sport calcio padel tennis...».
+Il Coordinatore (fork 6) ha dato il via a D1 + H1 in **una** PR di server
+e contratto, con la migrazione `0124`. **PR #2298**, ramo
+`feat/TASK-552-dh1-match-sports-server`.
+
+Deciso dall'agente su delega dell'utente:
+
+- **endpoint propri** (`/me/court-matches`, modulo nuovo
+  `court_matches.py`) invece di allargare `/me/matches`: così `matches.py`
+  resta com'è (cambiano il commento in testa e due righe in
+  `install_matches`), i test del calcio passano senza toccarli e le app di
+  oggi (OTA 41–43, 1.2.2), che chiedono per `MATCH_SPORTS`, non ricevono
+  mai una partita che non sanno leggere. Scartato «un solo corpo più
+  largo»: avrebbe cambiato i limiti e gli errori del calcio;
+- **stessa tabella** `run_matches`, allargata dalla `0124` (formato,
+  ruolo, risultato fino a 250, colonna `sets`);
+- per sport (scelte 1 bis, 4 e 6): basket 4 quarti e fino a 2
+  supplementari, i sei tocchi, punti propri non oltre quelli della squadra,
+  6 falli al massimo; tennis singolo o doppio e fino a 5 set; padel il
+  lato e fino a 3 set; con i set il risultato sono i set vinti e persi;
+- la stagione `GET /me/court-matches?sport=` coi tocchi contati e, nel
+  basket, i punti propri e il record.
+
+Criteri della D1 + H1:
+
+- [x] La `0124` allarga soltanto: una partita di prima resta com'è, quello
+      che scrive l'API di prima entra ancora (`test_the_migration_only_widens`).
+- [x] Calcio e calcetto rispondono come prima: `test_matches.py`,
+      `test_matches_list.py`, `test_indoor_matches.py`, `test_match_posts.py`
+      non toccati e verdi.
+- [x] I due endpoint non si vedono a vicenda (404), e le liste che l'app di
+      oggi usa non sono cresciute.
+- [x] Contratto ed esempi in `shared-types`, provati dalle due parti.
+- [ ] CI verde, «pronta» al Coordinatore, poi il passo del server (suo, col
+      sì dell'utente).
+
+File della D1 + H1 (lista approvata dal Coordinatore; `court_matches.py` è
+un file nuovo al posto dell'allargamento di `matches.py`,
+`indoor_matches.py` non è toccato):
+
+```
+services/api/migrations/0124_match_sports.sql
+services/api/shaperoute_api/court_matches.py
+services/api/shaperoute_api/matches.py
+services/api/tests/test_court_matches.py
+packages/shared-types/src/match.ts
+packages/shared-types/fixtures/court-match-list.json
+packages/shared-types/fixtures/court-match-request-basketball.json
+packages/shared-types/fixtures/court-match-request-tennis.json
+packages/shared-types/test/courtMatch.test.ts
+apps/mobile/src/api/fixtureContract.test.ts
+```
+
+Restano, in ordine: **D1b/H1b** la partita al chiuso dei tre sport
+(`indoor_matches.py`; prima va chiarito cosa riceve un'app di oggi che
+legge `indoor`); **D2** l'app del basket; **H2** l'app di tennis e padel;
+il campo e la mappa di calore su un campo piccolo; poi **C** il golf. I
+testi dell'Allegato A sono approvati dal 2026-12-04; un testo che lì non
+c'è va chiesto all'utente.
 
 ### Difetti trovati dalla scansione del 2026-12-05 (B7, B8)
 

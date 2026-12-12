@@ -1753,6 +1753,19 @@ gli estremi di ogni zona li controlla l'API. Senza default e col vincolo
 `NOT VALID`, come la `0105`: le partite di prima restano senza mappa
 (`NULL`). Test in `test_matches.py`.
 
+Migrazione `0124_match_sports.sql` (TASK-552 parti D1 e H1, ADR-0436;
+numero del Coordinatore). **Basket, tennis e padel in `run_matches`**,
+solo allargando: `format` accetta anche `singles` e `doubles`, `position`
+anche i cinque ruoli del basket e `left_side`, `right_side` (le due liste
+sono rilette dai vincoli che ci sono, come la `0101`); il risultato arriva
+a 250 (l'API tiene il calcio a 99); colonna nuova `sets` (`jsonb`, i game
+di ogni set, `NULL` per gli altri sport e per le partite di prima). In
+tabella un periodo resta un «half» (`halves`, e `half` nei tocchi), come
+li ha scritti il calcio. I vincoli riaggiunti sono validati sulle righe
+che ci sono: la tabella è piccola (una riga a partita) e ogni riga di
+prima li rispetta già. Quello che scrive un'API di prima entra ancora.
+Test in `test_court_matches.py`.
+
 ## Come si memorizza una traccia
 
 In PostGIS, non come GPX su un disco: le domande «vicino a me» si fanno

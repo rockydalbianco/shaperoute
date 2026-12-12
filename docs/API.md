@@ -3764,6 +3764,49 @@ minuto è quello dell'app (`minuteOf`): i gol con il tempo in ordine, poi
 | --- | --- | --- |
 | `GET /drawings/{id}/match` | la partita di un post, per chi lo vede | `200` `MatchPost`; `404` per un disegno che non vede, una corsa senza partita o un'app che non la legge |
 
+### Court match (TASK-552 parti D1 e H1, ADR-0436)
+
+La partita di **basket, tennis e padel**: sta nella stessa tabella di
+quella del calcio (`run_matches`), ma ha endpoint e corpi suoi, così
+`/me/matches` resta di calcio e calcetto e un'app di prima, che conosce
+solo quei due, non riceve mai una partita che non sa leggere. La corsa si
+salva prima, come ogni corsa (`PUT /me/activities/{key}`).
+
+| Endpoint | Cosa fa | Risposta |
+|---|---|---|
+| `PUT /me/court-matches/{key}` | salva la partita della corsa | `201` `CourtMatch` la prima volta, poi `200` col nuovo al posto di quello di prima; `404`; `422` |
+| `GET /me/court-matches/{key}` | la partita del suo proprietario | `200` `CourtMatch`, o `404` |
+| `GET /me/court-matches?sport=&from=&to=` | la stagione di uno sport, come `GET /me/matches` | `200` `CourtMatchList`; `422` |
+
+Il corpo (`CourtMatchRequest`, esempi
+`court-match-request-basketball.json` e `court-match-request-tennis.json`):
+`team`, `opponent`, `score_us`, `score_them` (0–250; per tennis e padel i
+set vinti), `periods` (i quarti o i set, in secondi dall'inizio della
+corsa), `events` (i tocchi: `kind`, `period`, `second`; `period` e
+`second` nulli per un tocco aggiunto a fine partita), e per sport:
+
+| Sport | `format` | `position` | tocchi | periodi | `sets` |
+|---|---|---|---|---|---|
+| `basketball` | — | `point_guard`, `shooting_guard`, `small_forward`, `power_forward`, `center` | `two`, `three`, `free_throw`, `rebound`, `assist`, `foul` | 6 al massimo (4 quarti e 2 supplementari), un'ora l'uno | — |
+| `tennis` | `singles`, `doubles` | — | `ace`, `double_fault`, `winner`, `error` | 5, tre ore l'uno | 5 al massimo |
+| `padel` | — (sempre doppio) | `left_side`, `right_side` | come il tennis | 3, tre ore l'uno | 3 al massimo |
+
+`422` per ciò che lo sport non ha, per un tocco fuori dal suo periodo, per
+un periodo oltre la fine della corsa, per `sets` che non danno il
+risultato (con i set, `score_us` e `score_them` sono i set vinti e persi),
+e nel basket per più punti propri (2, 3, 1) di quelli della squadra o più
+di 6 falli. `404` per una corsa che non c'è, di un altro, o di un altro
+sport (anche calcio e calcetto: quelli stanno in `/me/matches`).
+
+La stagione (`CourtMatchList`, esempio `court-match-list.json`): le corse
+dello sport nei giorni, la più recente prima, ognuna con la sua partita
+quando c'è e i tocchi contati (`taps`, tutti i tipi dello sport, 0 senza);
+`points` i punti propri nel basket, `null` negli altri; `totals` e
+`records` (più punti propri in una partita, più metri).
+
+Non c'è ancora: la partita al chiuso dei tre sport (`/me/indoor-matches`
+resta di calcio e calcetto), il campo e la mappa di calore.
+
 ### Stretching (TASK-475, ADR-0386)
 
 Una sessione di stretching: una corsa dell'attività `stretching` **senza

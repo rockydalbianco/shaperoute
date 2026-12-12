@@ -1149,21 +1149,21 @@ registrazione; tutto si corregge a fine partita con + / −.
 
 **H2a — i dati** (nessun testo, nessuna schermata):
 
-- [ ] `tennisState.ts`: lo sport (tennis o padel), il formato e il lato, i
+- [x] `tennisState.ts`: lo sport (tennis o padel), il formato e il lato, i
       set coi game e i loro istanti, il set che si chiude da solo (regola
       sopra), i quattro tocchi col set e il secondo, l'ultimo (game o
       tocco) si toglie, i contatori + / −, i set a fine partita, i limiti
       dell'API (5 o 3 set, 99 game, 200 tocchi), il risultato dai set, e
       il corpo `CourtMatchRequest` coi `sets`, i periodi tagliati alla
       corsa (provato sull'esempio `court-match-request-tennis.json`).
-- [ ] `tennisStore.ts`: la partita in corso in un file, per account; l'app
+- [x] `tennisStore.ts`: la partita in corso in un file, per account; l'app
       chiusa a metà la ritrova.
-- [ ] `tennisChoices.ts`: formato e lato ricordati, per account.
-- [ ] `tennisOut.ts`: a «Save» di una corsa di tennis o padel la partita
+- [x] `tennisChoices.ts`: formato e lato ricordati, per account.
+- [x] `tennisOut.ts`: a «Save» di una corsa di tennis o padel la partita
       entra nella coda del basket e lascia il file; fermo con
       `COURT_MATCHES_ON` spento. «Discard» e il cambio account la
       dimenticano (`activitiesDoor.ts`, `phoneOwners.ts`, a turno).
-- [ ] Test deterministici di ogni file; basket e calcio non toccati.
+- [x] Test deterministici di ogni file; basket e calcio non toccati.
 
 **H2b — le schermate** (spente):
 
@@ -1215,6 +1215,29 @@ del basket cambia): `apps/mobile/src/match/courtSport.ts`
 (`isTennisMatch`, `MatchesModeSport` con tennis e padel). A turno, dal
 Coordinatore: `FreeRunScreen.tsx`, `trainingMode.ts`, `App.tsx`, i
 quattro file i18n.
+
+**Testi della H2b** («Sì, approvo», 2026-12-12 05:45Z, alle cinque colonne
+in chiaro). Due differenze dall'Allegato A, approvate con la tabella:
+«Winner» nell'app è già «Vincitore» (concorso), quindi il tasto è
+«Winning shot»; il lato del padel riusa «Left side» / «Right side» come
+sono già («Lato sinistro» / «Lato destro»), senza chiavi nuove.
+
+| Inglese | Italiano | Tedesco | Spagnolo | Francese |
+|---|---|---|---|---|
+| Singles | Singolo | Einzel | Individual | Simple |
+| Doubles | Doppio | Doppel | Dobles | Double |
+| Ace | Ace | Ass | Ace | Ace |
+| Double fault | Doppio fallo | Doppelfehler | Doble falta | Double faute |
+| Winning shot | Vincente | Gewinnschlag | Golpe ganador | Coup gagnant |
+| Error | Errore | Fehler | Error | Faute |
+| Set {number} | Set {number} | Satz {number} | Set {number} | Set {number} |
+| Left side (c'è già) | Lato sinistro | Linke Seite | Lado izquierdo | Côté gauche |
+| Right side (c'è già) | Lato destro | Rechte Seite | Lado derecho | Côté droit |
+
+**Dove sono (2026-12-12)**: **H2a = PR #2307** (ramo
+`feat/TASK-552-h2a-tennis-data`, da `main` dopo #2303), test toccati,
+guardie, eslint, prettier verdi in locale; «pronta» al Coordinatore a CI
+verde. H2b: dopo la D2b in `main`.
 
 **Resta dopo la H2**: le foto dal simulatore (col turno del Coordinatore),
 D1b/H1b la partita al chiuso dei tre sport, il campo piccolo, C il golf.

@@ -3325,6 +3325,34 @@ body.».
 **Conseguenze.** Nessuna migrazione prevista: tutto resta sul telefono.
 Le soglie esatte e i punti li fissa la parte A, con una precisazione qui.
 
+**Precisazione C1 (2026-12-12, TASK-603 parte C1; deciso dall'agente su
+delega dell'utente).** La seduta del giorno, regole fisse in
+`apps/mobile/src/readiness/sessionRules.ts`:
+
+- **Quali sport**: quelli delle attività degli ultimi **28 giorni** (le
+  4 settimane del carico cronico), Salute e MuW contati una volta, i più
+  fatti prima; **al massimo 2** righe di sport, così la pagina resta
+  corta. In C1 solo corsa e palestra; la bici arriva con la C2 (FTP).
+- **La parola che conta**: quella del giorno, ma «Train» diventa «Go easy»
+  quando il punteggio chiede una seduta facile (`easyOnly`: impara ancora,
+  rientro dopo una pausa, poco tempo facile nella settimana, Seiler 2010).
+- **Corsa**, coi passi di TASK-452 (`gym/runPace.ts`, nessun passo nuovo):
+  «Train» = **6 × 400 m** al passo delle ripetute da 400 m (10 km − 0:25/km),
+  2 min facili tra una e l'altra; «Go easy» = corsa facile (10 km +
+  1:05/km) di **30 min**, **40** se il giorno era «Train» reso facile;
+  «Rest» = niente corsa. Senza passo sui 10 km, la stessa seduta a
+  sensazione. Niente «tempo run»: richiederebbe un passo che MuW non ha.
+- **Palestra**: «Train» come da scheda; «Go easy» una serie in meno per
+  esercizio col peso dell'ultima volta; «Rest» riposo (ACSM 2009, 48–72 h).
+- **Recupero**: nei giorni «Go easy» lo stretching dopo lo sport delle
+  ultime **72 ore** (corsa, bici, palestra), altrimenti tutto il corpo;
+  nei giorni «Rest» lo yoga «Relax» (dolce). Si aprono con le loro pagine
+  (`stretch/CategoryPage`, `yoga/PracticePage`) sopra la pagina «Pronto
+  oggi?», e «Start» salva la seduta come ovunque in MuW.
+- La scheda su «Today» non cambia: la seduta sta solo nella pagina.
+- Lo sport degli allenamenti letti da Apple Salute resta sul telefono:
+  la frase della privacy sugli allenamenti lo copre già.
+
 ## ADR-0421, aggiunta A (TASK-526) — La modalità «Uscite» accesa
 
 **Stato**: Attiva · 2026-12-02 · TASK-526 parte A. Deciso dall'agente su

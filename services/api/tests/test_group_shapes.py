@@ -27,6 +27,7 @@ from test_group_runs import (
     NOW,
     Headers,
     WallClock,
+    block,
     phone,
     pushes,
     rows,
@@ -51,7 +52,11 @@ from shaperoute_api.group_shapes import (
     RUN_OTHER_SPORT,
     RUN_OUTSIDE,
     RUN_USED,
+    STARTED_BY_ACCOUNT,
+    STARTED_IN_GROUP,
+    STARTED_WINDOW,
     TOO_MANY_PIECES,
+    TOO_MANY_STARTED,
     GroupShapeBody,
     GroupShapeRequestBody,
     GroupShapesBody,
@@ -573,6 +578,127 @@ def test_a_day_before_the_end_the_group_is_told_once(
     assert sent(expo, "ada") == [told]
     assert sent(expo, "bob") == [told]
     assert sent(expo, "cyd") == [told]
+
+
+def started_and_cancelled(client: TestClient, headers: Headers, group_id: str) -> None:
+    shape_id = started(client, headers, group_id)["id"]
+    gone = client.delete(f"/group-shapes/{shape_id}", headers=headers)
+    assert gone.status_code == 204, gone.text
+
+
+def test_an_account_starts_few_shapes_cancelled_ones_too(
+    client: TestClient, wall: WallClock, expo: FakeExpo
+) -> None:
+    """Part A2: starting, cancelling and starting again cannot push the
+    group each time."""
+    ada, bob, cyd, group_id = three(client)
+    for _ in range(STARTED_BY_ACCOUNT):
+        started_and_cancelled(client, bob, group_id)
+    told = len(sent(expo, "cyd"))
+    refused = create(client, bob, group_id)
+    assert error(refused, 429) == TOO_MANY_STARTED
+    assert 0 < int(refused.headers["Retry-After"]) <= STARTED_WINDOW.total_seconds()
+    assert len(sent(expo, "cyd")) == told
+    # In any group: the limit is the account's.
+    other = group_of(client, bob)
+    member_of(client, bob, other, cyd)
+    assert create(client, bob, other, pieces=2).status_code == 429
+    # Another member may still start one.
+    assert create(client, cyd, group_id).status_code == 201
+    # An hour later, bob may again.
+    wall.t = NOW + STARTED_WINDOW + timedelta(seconds=1)
+    assert create(client, bob, other, pieces=2).status_code == 201
+
+
+def test_a_group_has_few_shapes_started_whoever_starts_them(
+    client: TestClient, wall: WallClock, expo: FakeExpo
+) -> None:
+    """Part A2: members taking turns cannot push the group past the limit."""
+    ada, bob, cyd, group_id = three(client)
+    turns = [ada, bob, cyd] * STARTED_IN_GROUP
+    for who in turns[:STARTED_IN_GROUP]:
+        started_and_cancelled(client, who, group_id)
+    told = len(sent(expo, "ada"))
+    for who in (ada, bob, cyd):
+        assert error(create(client, who, group_id), 429) == TOO_MANY_STARTED
+    assert len(sent(expo, "ada")) == told
+    wall.t = NOW + STARTED_WINDOW + timedelta(seconds=1)
+    assert create(client, ada, group_id).status_code == 201
+
+
+def test_who_left_the_group_drew_as_a_former_member(
+    client: TestClient, wall: WallClock
+) -> None:
+    """Part A2, the user's choice of 2026-12-10: a piece done by who left
+    the group stays done, by «a former member», with no name or picture;
+    back in the group, the name is back."""
+    ada, bob, cyd, group_id = three(client)
+    shape = started(client, ada, group_id, pieces=3)
+    shape_id = shape["id"]
+    taken(client, bob, shape_id, 1)
+    key = ran(client, wall, bob, piece_line(shape, 1), "bobrun0003")
+    assert drew(client, bob, shape_id, 1, key).json()["done"] is True
+    seen = detail(client, cyd, shape_id).json()
+    assert [p["former_member"] for p in seen["pieces"]] == [False, False, False]
+    assert states(seen)[0] == ("done", "bob")
+
+    assert client.delete(f"/groups/{group_id}/membership", headers=bob).is_success
+    seen = detail(client, cyd, shape_id).json()
+    first = seen["pieces"][0]
+    assert (first["state"], first["person"], first["former_member"]) == (
+        "done",
+        None,
+        True,
+    )
+    assert seen["pieces_done"] == 1
+    assert "bob" not in json.dumps(seen)
+    assert [p["former_member"] for p in seen["pieces"][1:]] == [False, False]
+
+    member_of(client, ada, group_id, bob)
+    first = detail(client, cyd, shape_id).json()["pieces"][0]
+    assert first["person"]["username"] == "bob"
+    assert first["former_member"] is False
+
+
+def test_who_comes_back_holds_its_piece_if_nobody_took_it(client: TestClient) -> None:
+    ada, bob, cyd, group_id = three(client)
+    shape_id = started(client, ada, group_id, pieces=3)["id"]
+    taken(client, bob, shape_id, 1)
+    taken(client, cyd, shape_id, 2)
+    assert client.delete(f"/groups/{group_id}/membership", headers=bob).is_success
+    assert client.delete(f"/groups/{group_id}/membership", headers=cyd).is_success
+    # bob's piece stays free; cyd's is taken meanwhile.
+    taken(client, ada, shape_id, 2)
+    member_of(client, ada, group_id, bob)
+    member_of(client, ada, group_id, cyd)
+    assert states(detail(client, ada, shape_id).json()) == [
+        ("held", "bob"),
+        ("held", "ada"),
+        ("free", None),
+    ]
+    assert states(taken(client, cyd, shape_id, 3))[2] == ("held", "cyd")
+
+
+def test_a_block_hides_the_holder_s_name_and_picture(
+    client: TestClient, wall: WallClock
+) -> None:
+    ada, bob, cyd, group_id = three(client)
+    shape = started(client, ada, group_id, pieces=3)
+    shape_id = shape["id"]
+    taken(client, bob, shape_id, 1)
+    key = ran(client, wall, bob, piece_line(shape, 1), "bobrun0004")
+    assert drew(client, bob, shape_id, 1, key).json()["done"] is True
+    taken(client, bob, shape_id, 2)
+    block(client, cyd, bob)
+    seen = detail(client, cyd, shape_id).json()
+    assert states(seen) == [("done", None), ("held", None), ("free", None)]
+    assert [p["former_member"] for p in seen["pieces"]] == [False, False, False]
+    assert "bob" not in json.dumps(seen)
+    # Who is not kept apart still sees bob.
+    assert states(detail(client, ada, shape_id).json())[:2] == [
+        ("done", "bob"),
+        ("held", "bob"),
+    ]
 
 
 @pytest.mark.parametrize("path", ["/groups/{g}/shapes", "/group-shapes/{s}"])

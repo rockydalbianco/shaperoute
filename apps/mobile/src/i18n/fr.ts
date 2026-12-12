@@ -5328,6 +5328,13 @@ export const FR: Table = {
   "Cancel group shape": "Annuler la forme de groupe",
   "The group has a shape going already: wait for it to end.":
     "Le groupe a déjà une forme en cours : attends qu'elle se termine.",
+  // TASK-602 part A2: a former member, and a refused change of a piece
+  // (with «Someone holds this piece already.» and «This piece is done
+  // already.», the game's, above).
+  "Done by a former member": "Terminée par un ancien membre",
+  "This group shape is over.": "Cette forme de groupe est terminée.",
+  "This activity drew another piece of this shape already.":
+    "Cette activité a déjà dessiné un autre morceau de cette forme.",
   // end of TASK-602 part B
   // src/liveMap/ and src/settings/LiveMapSetting.tsx (TASK-592 part D: the
   // Live map; texts approved by the user on 2026-12-08, «Testi» and «Testi

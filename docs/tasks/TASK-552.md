@@ -900,6 +900,123 @@ il campo e la mappa di calore su un campo piccolo; poi **C** il golf. I
 testi dell'Allegato A sono approvati dal 2026-12-04; un testo che lì non
 c'è va chiesto all'utente.
 
+### La partita di basket nell'app (D2, 2026-12-12)
+
+L'utente il 2026-12-12: «SI VA BENE» a «parto con le schermate del basket
+in una sessione nuova». Solo app, spenta: il basket resta «Soon»
+(`MATCHES_ON` falso), in una build dello store non cambia nulla. Lo stampo
+è il calcio (B3, B4b), ma l'app parla con `/me/court-matches` e coi tipi
+`Court*` del contratto (D1 + H1, PR #2298). Due PR.
+
+Deciso dall'agente su delega dell'utente:
+
+- **file nuovi accanto a quelli del calcio** (`basket*`, `court*` in
+  `apps/mobile/src/match/`), non un allargamento di `matchState.ts` e delle
+  sue schede: i test del calcio restano com'erano. Quello che non dipende
+  dallo sport di campo (file della partita in corso, coda d'invio, API) si
+  chiama `court*` e servirà anche a tennis e padel (H2); lo stato coi
+  quarti e i sei tocchi è del basket (`basketState.ts`);
+- **i quarti**: «Q1» fischia l'inizio, poi il tasto è «Pause» (testo che
+  l'app ha già, «Pausa») e dopo la pausa «Q2»… fino a «Q4»; la fine della
+  registrazione chiude il quarto in corso. **Niente supplementari
+  nell'app** (l'API ne accetta due): l'utente ha scelto «4 quarti» e
+  l'Allegato A non ha un testo per il supplementare; il risultato finale
+  si scrive comunque a mano;
+- **il minuto** di un tocco è quello del suo quarto («Q2 3'»), non la somma
+  come nel calcio: i quarti amatoriali durano quanto capita;
+- **il risultato**: «Us» sale da solo coi propri punti (2, 3, 1) e non
+  scende sotto; a fine partita «Us» e «Them» si scrivono coi numeri (fino
+  a 250: con + / − sarebbero ottanta tocchi), i sei contatori con + / −;
+  al più 6 falli;
+- **la coda**: un `404` di `/me/court-matches` lascia la partita in coda
+  (finché il passo 52 non porta la `0124` il server non ha la rotta), un
+  `422` la lascia cadere, 30 giorni al più;
+- **la stagione** di «Matches» è quella del calcio (agosto–luglio,
+  «2026/27»): da confermare con l'utente alla prova, prima dell'accensione;
+- **fuori dalla D2**: la partita al chiuso (l'interruttore «Indoors» non
+  c'è nel basket finché D1b non è sul server: oggi il basket si registra
+  col GPS come ogni sport senza percorso), la partita nella pagina
+  dell'attività, il post e la Storia, la mappa di calore sul campo, i
+  badge, l'orologio.
+
+**D2a — i dati** (nessun testo nuovo, nessuna schermata):
+
+- [ ] `api/courtMatches.ts`: `PUT` e `GET /me/court-matches/{key}`,
+      `GET /me/court-matches?sport=&from=&to=`, con le guardie sugli
+      esempi del contratto (`court-match-list.json` esce da
+      `NOT_READ_BY_THE_APP`).
+- [ ] `basketState.ts`: i quattro quarti e le pause, i sei tocchi col
+      loro istante, l'ultimo si toglie, i contatori + / −, i punti propri,
+      «Us» che sale e scende coi tocchi (come la B7), i limiti dell'API
+      (250 punti, 6 falli, 200 tocchi), e il corpo `CourtMatchRequest` coi
+      quarti tagliati alla corsa.
+- [ ] `courtStore.ts`: la partita in corso in un file, per account; l'app
+      chiusa a metà la ritrova.
+- [ ] `courtOut.ts`: a «Save» la partita aspetta la corsa, poi `PUT`;
+      `404` aspetta, `422` cade, 30 giorni; «Discard» e il cambio account
+      la dimenticano (`activitiesDoor.ts`, `phoneOwners.ts`).
+- [ ] Test deterministici di ogni file; il calcio non è toccato.
+
+**D2b — le schermate** (spente):
+
+- [ ] Prima della partita: la tua squadra, l'avversario (i nomi già usati
+      ritornano, gli stessi del calcio) e il ruolo fra i cinque; tutto si
+      può saltare.
+- [ ] Dal vivo: il quarto e il suo minuto, il tasto dei quarti, i sei
+      tasti grandi coi contatori, l'ultimo tocco con «Undo».
+- [ ] A fine partita: risultato noi–loro, vinta / persa / pari, i sei
+      contatori + / −, i punti segnati, i tocchi col minuto, km, tempo,
+      calorie.
+- [ ] «Oggi»: «Record your match», l'ultima partita coi punti propri, la
+      settimana. «Matches»: partite giocate, vittorie, punti segnati, km;
+      i record (punti in una partita, km); l'elenco.
+- [ ] La modalità nel guscio (`trainingMode.ts`, `App.tsx`) e la
+      registrazione (`FreeRunScreen.tsx`) come per il calcio.
+- [ ] Testi dell'Allegato A; tedesco, spagnolo e francese col sì
+      dell'utente. Test deterministici delle schede e del guscio.
+- [ ] Il basket resta «Soon»: nessun cambiamento visibile.
+
+File della D2a (nuovi salvo gli ultimi tre):
+
+```
+apps/mobile/src/api/courtMatches.ts
+apps/mobile/src/api/courtMatches.test.ts
+apps/mobile/src/match/courtSport.ts
+apps/mobile/src/match/basketState.ts
+apps/mobile/src/match/basketState.test.ts
+apps/mobile/src/match/courtStore.ts
+apps/mobile/src/match/courtStore.test.ts
+apps/mobile/src/match/courtOut.ts
+apps/mobile/src/match/courtOut.test.ts
+apps/mobile/src/api/fixtureContract.test.ts
+apps/mobile/src/activities/activitiesDoor.ts
+apps/mobile/src/account/phoneOwners.ts
+```
+
+File della D2b (nuovi salvo gli ultimi sette):
+
+```
+apps/mobile/src/match/BasketStart.tsx
+apps/mobile/src/match/BasketLive.tsx
+apps/mobile/src/match/BasketEnd.tsx
+apps/mobile/src/match/BasketCards.test.tsx
+apps/mobile/src/match/basketStats.ts
+apps/mobile/src/match/basketStats.test.ts
+apps/mobile/src/match/useCourtMatches.ts
+apps/mobile/src/match/useCourtMatches.test.tsx
+apps/mobile/src/match/BasketToday.tsx
+apps/mobile/src/match/BasketPage.tsx
+apps/mobile/src/match/BasketPages.test.tsx
+apps/mobile/src/match/basketModeShell.test.tsx
+apps/mobile/src/screens/FreeRunScreen.tsx
+apps/mobile/src/trainingmode/trainingMode.ts
+apps/mobile/App.tsx
+apps/mobile/src/i18n/it.ts
+apps/mobile/src/i18n/de.ts
+apps/mobile/src/i18n/es.ts
+apps/mobile/src/i18n/fr.ts
+```
+
 ### Difetti trovati dalla scansione del 2026-12-05 (B7, B8)
 
 La scansione del pomeriggio (`out/scan-2026-12-05/PROPOSTE.md`, «Da

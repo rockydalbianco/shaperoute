@@ -1,4 +1,4 @@
-import { expoFiles } from "./expoFiles";
+import { expoFiles, UploadType } from "./expoFiles";
 import { CACHE_ROOT, DOCUMENT_ROOT, memoryFiles } from "./memoryFiles";
 
 function fresh() {
@@ -139,10 +139,20 @@ describe("File", () => {
     const { File, Paths } = fresh();
     const file = new File(Paths.document, "zone.bin");
     expect(() => file.open()).toThrow("not available in the browser");
-    await expect(file.upload()).rejects.toThrow("not available in the browser");
+    await expect(file.upload()).rejects.toThrow("not available in the browser yet");
     await expect(File.downloadFileAsync()).rejects.toThrow(
-      "not available in the browser",
+      "not available in the browser yet",
     );
+  });
+
+  it("has UploadType, with the package's own numbers: importing it breaks nothing", () => {
+    // api/messageMedia.ts imports it by name beside File and Paths.
+    expect(UploadType).toEqual({ BINARY_CONTENT: 0, MULTIPART: 1 });
+    expect(fresh().UploadType).toBe(UploadType);
+    const real =
+      jest.requireActual<typeof import("expo-file-system")>("expo-file-system");
+    expect(UploadType.BINARY_CONTENT).toBe(real.UploadType.BINARY_CONTENT);
+    expect(UploadType.MULTIPART).toBe(real.UploadType.MULTIPART);
   });
 });
 

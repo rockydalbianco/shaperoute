@@ -11,7 +11,8 @@ import { LIVE_MAP_ON } from "./liveMapOn";
  * every VIEW_EVERY_MS while the map is open and the app on screen, and when
  * the app comes back to it (as the Feed's row of lives, TASK-499). A map
  * that keeps moving asks at most once every MOVE_GAP_MS, with the last box
- * it stopped on.
+ * it stopped on. When the API says how long to wait (Retry-After, on too
+ * many requests) nothing is asked until then, whatever the map does.
  *
  * What comes is held here while the map is open and nowhere else: nothing
  * on the phone's disk, nothing in a log. With the Live map off
@@ -26,6 +27,9 @@ export const MOVE_GAP_MS = 2500;
 /** After this many requests gone wrong in a row the dots are taken away:
  * where somebody was a minute ago is not where they are. */
 export const FAILED_MOST = 2;
+/** The longest wait taken from the API: a wrong header must not leave the
+ * map silent for good. */
+export const REST_MOST_MS = 5 * 60 * 1000;
 
 export type LiveMapState = {
   dots: LiveMapDot[];
@@ -72,6 +76,8 @@ export function useLiveMap(
     /** A request went a moment ago: the next waits for the gap to end. */
     let cooling: ReturnType<typeof setTimeout> | null = null;
     let waiting = false;
+    /** The API said to wait: nothing is asked until this ends. */
+    let resting: ReturnType<typeof setTimeout> | null = null;
     let sent = 0;
     let failed = 0;
 
@@ -103,6 +109,23 @@ export function useLiveMap(
         return;
       }
       failed += 1;
+      const rest =
+        answer.kind === "api_error" && answer.retryAfterS !== null
+          ? Math.min(answer.retryAfterS * 1000, REST_MOST_MS)
+          : 0;
+      if (rest > 0) {
+        if (resting !== null) {
+          clearTimeout(resting);
+        }
+        resting = setTimeout(() => {
+          resting = null;
+          next();
+        }, rest);
+        // A wait longer than a round: what is drawn would be too old.
+        if (rest > VIEW_EVERY_MS) {
+          failed = Math.max(failed, FAILED_MOST);
+        }
+      }
       setHeld((before) =>
         failed >= FAILED_MOST || before.of !== api
           ? { dots: [], more: false, stale: true, of: api }
@@ -110,7 +133,7 @@ export function useLiveMap(
       );
     };
     const next = () => {
-      if (!onScreen) {
+      if (!onScreen || resting !== null) {
         return;
       }
       if (cooling !== null) {
@@ -138,6 +161,9 @@ export function useLiveMap(
       clearInterval(timer);
       if (cooling !== null) {
         clearTimeout(cooling);
+      }
+      if (resting !== null) {
+        clearTimeout(resting);
       }
       subscription.remove();
     };

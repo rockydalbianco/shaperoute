@@ -3,7 +3,16 @@ import { AppState, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useActivitiesDoor } from "../activities/activitiesDoor";
-import { loadNotNow, newWorkouts, notNowMark, saveNotNow } from "../health/newWorkouts";
+import { loadOutbox } from "../activities/outbox";
+import {
+  keptHere,
+  loadNotNow,
+  newWorkouts,
+  notNowMark,
+  saveNotNow,
+  type Span,
+  spanOfWaiting,
+} from "../health/newWorkouts";
 import {
   type HealthRoutes,
   healthRoutes,
@@ -40,39 +49,70 @@ type Shown = {
 /**
  * The new workouts of other apps in Apple Health (`health/newWorkouts.ts`),
  * looked for while «Feed» is on the screen (`active`) and each time the app
- * comes back to the front. Nothing without a reader of routes.
+ * comes back to the front. Nothing without a reader of routes, and nothing
+ * until the account's list of runs has come (the review of #2270, S1):
+ * before it, every workout would look new. It looks again when the list
+ * comes and when the account changes.
  */
 export function useNewWorkouts(
   active: boolean,
   routes: HealthRoutes | null,
   now: () => number,
 ): Shown {
-  const { alreadyKept } = useActivitiesDoor();
+  // What the phone holds of the account: never the API (TASK-598 part F),
+  // so nothing of a workout leaves the phone until it is added.
+  const { list, owner, status, more } = useActivitiesDoor();
+  const ready = status === "ready";
   // The latest, without looking again each time the list of runs moves.
-  const kept = useRef(alreadyKept);
+  const held = useRef({ list, owner, more });
   useEffect(() => {
-    kept.current = alreadyKept;
+    held.current = { list, owner, more };
   });
-  const [shown, setShown] = useState<RouteWorkout[]>(NONE);
+  // The keys and the times of the runs seen waiting while the app is open,
+  // for the account: no track. A run sent since is in neither the outbox
+  // nor, until the list comes again, the list (N5).
+  const seen = useRef<{ owner: number | null; runs: Map<string, Span | null> }>({
+    owner: null,
+    runs: new Map(),
+  });
+  // What a look found, and for which account: another account's, or any
+  // while the list is not there, is not shown.
+  const [found, setFound] = useState<{
+    owner: number | null;
+    workouts: RouteWorkout[];
+  }>({ owner: null, workouts: NONE });
+  const shown = ready && found.owner === owner ? found.workouts : NONE;
   const latest = useRef(0);
   const look = useCallback(() => {
     if (routes === null) {
       return;
     }
     const request = ++latest.current;
+    const { list: listed, owner: account, more: older } = held.current;
+    if (seen.current.owner !== account) {
+      seen.current = { owner: account, runs: new Map() };
+    }
+    const waiting = loadOutbox().filter((run) => run.owner === account);
+    for (const run of waiting) {
+      seen.current.runs.set(run.id, spanOfWaiting(run));
+    }
     void newWorkouts({
       routes,
       nowMs: now(),
       notNowMs: loadNotNow(),
-      alreadyKept: (id) => kept.current(id),
-    }).then((found) => {
+      kept: keptHere(listed, waiting, older, seen.current.runs),
+    }).then((workouts) => {
       if (request === latest.current) {
-        setShown(found);
+        setFound({ owner: account, workouts });
       }
     });
   }, [now, routes]);
   useEffect(() => {
-    if (!active || routes === null) {
+    if (!ready) {
+      // A look on its way is dropped.
+      latest.current += 1;
+    }
+    if (!active || routes === null || !ready) {
       return;
     }
     look();
@@ -82,7 +122,7 @@ export function useNewWorkouts(
       }
     });
     return () => subscription.remove();
-  }, [active, look, routes]);
+  }, [active, look, routes, ready, owner]);
   const putOff = useCallback(() => {
     const mark = notNowMark(shown);
     if (mark !== null) {
@@ -90,8 +130,8 @@ export function useNewWorkouts(
     }
     // A look still on its way would bring the card back.
     latest.current += 1;
-    setShown(NONE);
-  }, [shown]);
+    setFound({ owner, workouts: NONE });
+  }, [owner, shown]);
   return { shown, look, putOff };
 }
 

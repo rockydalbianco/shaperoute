@@ -33,6 +33,8 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 from route_engine.directions import Turn
 from route_engine.export_fit import (
+    MAX_COURSE_M,
+    NAME_BYTES,
     SPORT_CYCLING,
     SPORT_GENERIC,
     SPORT_HIKING,
@@ -41,6 +43,8 @@ from route_engine.export_fit import (
     SPORT_SWIMMING,
     SPORT_WALKING,
     CoursePoint,
+    distances_along,
+    fit_name,
     to_fit_course,
     turn_point,
     walk_points,
@@ -126,9 +130,17 @@ class CourseDirectionBody(BaseModel):
     model_config = ConfigDict(extra="ignore", allow_inf_nan=False)
 
     point: tuple[float, float] = Field(description="The junction as [lat, lon].")
-    distance_m: float = Field(ge=0, description="Along the route from its start.")
+    distance_m: float = Field(
+        ge=0, le=MAX_COURSE_M, description="Along the route from its start."
+    )
     turn: Turn
     street: str | None = Field(default=None, max_length=MAX_STREET_LENGTH)
+
+    @model_validator(mode="after")
+    def _on_the_earth(self) -> Self:
+        if not _on_earth(self.point):
+            raise ValueError("point: a latitude or a longitude out of range")
+        return self
 
 
 class CourseRequestBody(BaseModel):
@@ -160,20 +172,30 @@ class CourseRequestBody(BaseModel):
     def _within_limits(self) -> Self:
         if self.activity not in API_ACTIVITIES:
             raise ValueError(f"activity: one of {', '.join(API_ACTIVITIES)}")
-        for lat, lon in self.points:
-            if not (-90 <= lat <= 90 and -180 <= lon <= 180):
-                raise ValueError("points: a latitude or a longitude out of range")
+        if not all(_on_earth(point) for point in self.points):
+            raise ValueError("points: a latitude or a longitude out of range")
+        if distances_along(self.points)[-1] > MAX_COURSE_M:
+            raise ValueError(f"points: a route of at most {MAX_COURSE_M} m")
         for start, end in self.walks:
             if not 0 <= start <= end < len(self.points):
                 raise ValueError(f"walks: [{start}, {end}] is not within the points")
         return self
 
 
+def _on_earth(point: tuple[float, float]) -> bool:
+    lat, lon = point
+    return -90 <= lat <= 90 and -180 <= lon <= 180
+
+
 def course_name(body: CourseRequestBody) -> str:
-    """The cleaned name and the distance, like "heart 5 km": the watch
-    shows about 15 characters (export_fit.NAME_BYTES)."""
+    """The cleaned name and the distance, like "heart 5 km", in the 15
+    bytes a watch shows (export_fit.NAME_BYTES): a long name is cut, never
+    the kilometres (TASK-599 F2)."""
+    km = f" {round(body.distance_m / 1000, 1):g} km"
+    room = NAME_BYTES - len(km.encode("utf-8"))
     name = clean_text(body.name) or FALLBACK_NAME
-    return f"{name} {round(body.distance_m / 1000, 1):g} km"
+    cut = fit_name(name)[:room].decode("utf-8", errors="ignore").rstrip()
+    return f"{cut or FALLBACK_NAME}{km}"
 
 
 def course_file_name(body: CourseRequestBody, when: datetime) -> str:

@@ -5304,6 +5304,35 @@ export const DE: Table = {
   "The file didn't come. Try again.":
     "Die Datei ist nicht angekommen. Versuch es noch mal.",
   // end of TASK-599 part A3
+  // TASK-603 part B: «Ready today?» card and page (texts to approve with the screens)
+  "Ready to train": "Bereit fürs Training",
+  "Go easy today": "Heute locker",
+  "Rest day": "Ruhetag",
+  "Short night": "Kurze Nacht",
+  "Little sleep this week": "Wenig Schlaf diese Woche",
+  "Much more training than usual": "Viel mehr Training als sonst",
+  "Hard days in a row": "Harte Tage am Stück",
+  "You ate much less than you used": "Du hast viel weniger gegessen als verbraucht",
+  "Resting heart rate is up": "Ruhepuls ist erhöht",
+  "Heart rate variability is down": "Herzfrequenzvariabilität ist niedrig",
+  "You feel tired": "Du fühlst dich müde",
+  "MuW is still learning your week: easy sessions only.":
+    "MuW lernt deine Woche noch kennen: nur lockere Einheiten.",
+  "Back after a break: start easy.": "Zurück nach einer Pause: fang locker an.",
+  "Lots of hard work this week: keep today easy.":
+    "Viel harte Arbeit diese Woche: heute locker bleiben.",
+  "Very tired": "Sehr müde",
+  Tired: "Müde",
+  "So-so": "Geht so",
+  Good: "Gut",
+  Great: "Super",
+  "Nothing is holding you back.": "Nichts hält dich zurück.",
+  "A suggestion from your data. Listen to your body.":
+    "Ein Vorschlag aus deinen Daten. Hör auf deinen Körper.",
+  "How do you feel?": "Wie fühlst du dich?",
+  "Ready today?": "Bereit für heute?",
+  "What counts today": "Was heute zählt",
+  // end of TASK-603 part B
   // src/groupShapes/ (TASK-602 part B: the group shapes; texts approved by the user on 2026-12-08, «Sì, approvati»)
   "Group shape": "Gruppenform",
   "New group shape": "Neue Gruppenform",

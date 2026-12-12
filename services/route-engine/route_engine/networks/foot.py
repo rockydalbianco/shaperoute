@@ -24,6 +24,7 @@ from route_engine.networks.base import (
     node_tags,
     way_tags,
 )
+from route_engine.networks.quality_tags import QUALITY_TAGS, TAGGED
 
 # OSMnx 2.1 "walk" filter without its `cycleway` exclusion: in Trentino most
 # cycle paths are shared with pedestrians (ADR-0022). The name keeps these
@@ -142,8 +143,10 @@ def download_foot_graph(bbox: BBox, custom_filter: Filter) -> Graph:
     # network_type="walk" keeps every edge two-way: one-way
     # streets do not bind pedestrians. The filter picks the ways; the
     # graph comes unsimplified, with the tags `foot_ways` reads, so a
-    # barrier is still a node of its own when it is judged.
-    with way_tags(FOOT_WAY_TAGS), node_tags(FOOT_NODE_TAGS):
+    # barrier is still a node of its own when it is judged; and with the
+    # tags the quality factor reads (TASK-601), which change no route
+    # until a request prefers something.
+    with way_tags((*FOOT_WAY_TAGS, *QUALITY_TAGS)), node_tags(FOOT_NODE_TAGS):
         graph = ox.graph_from_bbox(
             bbox=(west, south, east, north),
             network_type="walk",
@@ -155,7 +158,9 @@ def download_foot_graph(bbox: BBox, custom_filter: Filter) -> Graph:
             retain_all=True,
             simplify=False,
         )
-    return foot_ways(graph)
+    graph = foot_ways(graph)
+    graph.graph[TAGGED] = True
+    return graph
 
 
 NETWORK = Network(FOOT_NETWORK_NAME, FOOT_FILTER, download_foot_graph)

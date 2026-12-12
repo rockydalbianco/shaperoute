@@ -77,6 +77,7 @@ from route_engine.optimizer import (
 from route_engine.pen_up import check_begins, drawn_m
 from route_engine.pieces import compose_shape
 from route_engine.projection import Point, start_at_phase
+from route_engine.quality import preferring
 from route_engine.retracing import extra_doubled_share
 from route_engine.shapes import get_shape
 from route_engine.validation import check_closed, measure, validate
@@ -161,6 +162,10 @@ class ShapeJob:
     word_result: bool = False
     # The network the graphs must be of (network.check_network, ADR-0153).
     activity: str = "running"
+    # What the roads should be (quality.PREFERENCES, TASK-601): it travels
+    # with the job to the worker processes, and each plan sets it for
+    # itself, so a worker plans with its own job's and nobody else's.
+    prefer: tuple[str, ...] = ()
 
     @classmethod
     def of_request(cls, request: RouteRequest) -> ShapeJob:
@@ -202,6 +207,15 @@ class ShapeJob:
         return required_area(self.shape, start, self.planned_m, word=self.word)
 
     def plan(self, start: LatLon, source: GraphLoader) -> Plan:
+        with preferring(self.prefer):
+            return self._plan(start, source)
+
+    def here(self, start: LatLon, source: GraphLoader) -> Plan:
+        """`_here`, with the roads weighed as the job prefers."""
+        with preferring(self.prefer):
+            return self._here(start, source)
+
+    def _plan(self, start: LatLon, source: GraphLoader) -> Plan:
         plan = plan_shape(
             self.shape,
             self.name,
@@ -216,7 +230,7 @@ class ShapeJob:
         )
         return self._as_asked(plan)
 
-    def here(self, start: LatLon, source: GraphLoader) -> Plan:
+    def _here(self, start: LatLon, source: GraphLoader) -> Plan:
         """`plan_shape` with the start kept where it is.
 
         Only the search around `start` (`move_start` False): no rings

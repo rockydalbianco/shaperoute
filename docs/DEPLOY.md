@@ -481,9 +481,26 @@ già fatti.
    docker compose exec api python -m shaperoute_api.notice_email
    ```
 
+6. **Email del controllo di sicurezza** (TASK-597 parte A2, ADR-0463,
+   `API.md`, «Il controllo di sicurezza»): ai contatti scritti a mano, che
+   possono non avere MuW («… ti ha aggiunto», l'avviso, «… sta bene»).
+   Le stesse tre righe, e si accende **a parte**, quando
+   `SHAPEROUTE_EMAIL_ROUNDS` nomina `safety`; col nome mancante l'avvio
+   dice «Emails of the safety check-in: off (SHAPEROUTE_EMAIL_ROUNDS does
+   not name safety)». Nessuna variabile nuova: usano la chiave, il
+   segreto e il dominio di questa. Il segreto firma anche il link dei
+   contatti nell'avviso (scopo diverso da quello del link «non mandarmi
+   più»): **cambiarlo spegne i link degli avvisi già mandati**. Prima di
+   accenderla: l'interruttore del server `safety_checkins.SWITCHED_ON`
+   acceso (senza, nessun avviso parte), le risposte dell'utente alle
+   domande della parte C, la privacy della parte D, e il sì dell'utente al
+   passo del Coordinatore.
+
 Per spegnerla basta togliere `away` da `SHAPEROUTE_EMAIL_ROUNDS` in
 `deploy/.env` e `docker compose up -d`: anche la pagina del link sparisce
-(lo stesso con `notices` per l'email delle notifiche). Togliere
+(lo stesso con `notices` per l'email delle notifiche, e con `safety` per
+quelle del controllo di sicurezza: l'avviso arriva allora solo ai
+contatti che hanno MuW). Togliere
 `RESEND_API_KEY` spegne **tutte** le email, anche quelle dell'account: in
 app «Forgot password?» sparisce. **Il segreto
 non si cambia** se non è finito dove non deve: i link delle email già

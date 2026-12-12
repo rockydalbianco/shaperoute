@@ -174,7 +174,7 @@ def test_turns_become_course_points_in_the_order_of_the_route() -> None:
         POINT_U_TURN,
     ]
     assert [point[6] for point in points] == [
-        "sharp-left",
+        "",
         "Via Roma",
         "Viale Vittorio ",
     ]
@@ -189,8 +189,10 @@ def test_the_departure_is_not_announced() -> None:
     assert turn_point(SQUARE[0], 0.0, "roundabout", "Via Roma") is None
     straight = turn_point(SQUARE[1], 10.0, "straight", "Via Roma")
     assert straight == CoursePoint(SQUARE[1], 10.0, POINT_STRAIGHT, "Via Roma")
+    # No street, no name: the watch says the turn in its own language
+    # (TASK-599 F2), never in English.
     left = turn_point(SQUARE[1], 10.0, "left", "")
-    assert left == CoursePoint(SQUARE[1], 10.0, POINT_LEFT, "left")
+    assert left == CoursePoint(SQUARE[1], 10.0, POINT_LEFT, "")
 
 
 def test_walks_between_letters_pause_and_resume() -> None:
@@ -250,3 +252,20 @@ def test_a_long_route_keeps_one_definition_per_kind() -> None:
     # Header, 4 definitions before the records' and the second event's
     # reuse, 6000 records of 17 bytes: the size stays near 100 KB.
     assert len(data) < 6000 * 17 + 400
+
+
+# TASK-599 F2 (code scan of 2026-12-10, point 3).
+
+
+def test_the_date_line_fits_a_sint32() -> None:
+    line = [(0.0, 179.9999), (0.0, 180.0)]
+    messages = read_fit(to_fit_course(line, "East", WHEN, RUN_MPS))
+    records = of(messages, MESG_RECORD)
+    assert records[-1][1] == 2**31 - 1
+    west = read_fit(to_fit_course([(0.0, -180.0), (0.0, -179.9)], "W", WHEN, RUN_MPS))
+    assert of(west, MESG_RECORD)[0][1] == -(2**31)
+
+
+def test_a_course_too_long_is_refused() -> None:
+    with pytest.raises(ValueError, match="at most"):
+        to_fit_course([(0.0, 0.0), (0.0, 10.0)], "Far", WHEN, RUN_MPS)

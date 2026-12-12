@@ -75,6 +75,7 @@ Le righe qui sotto che dicono «ADR-…» vogliono dire questo.
 | Le schede, lo swipe, il tasto indietro, il gesto dal bordo, i fogli, le pagine sopra l'app | `tasks/TASK-470.md`, ADR-0384, `UI.md` «Le pagine e la barra di schede» |
 | La live in chat e nel Feed, anche programmata (una gara) | `tasks/TASK-468.md`, ADR-0381, ADR-0352, `API.md` «Live shares» e «Messages» |
 | Il controllo di sicurezza per chi esce da solo: ora di rientro, «Tutto ok?», l'avviso ai contatti (push, chat, email) | `tasks/TASK-597.md`, ADR-0463, ADR-0352, ADR-0381 |
+| «Pronto oggi?»: allenati, vai piano o riposa da allenamenti, sonno e alimentazione; la seduta del giorno in watt, andature, palestra, yoga e stretching | `tasks/TASK-603.md`, ADR-0470, ADR-0399, ADR-0379, ADR-0397, ADR-0369 |
 | La mappa Live di chi fa sport adesso, il tifo dal vivo, «è partito», l'invito a uscire insieme | `tasks/TASK-592.md`, ADR-0456, ADR-0381, ADR-0352 |
 | «MuW Style» | `STYLE.md`, `tasks/TASK-384.md` |
 | Percorsi in bici di MuW in «Explore» | `UI.md` «Pedalalo tu», ADR-0309 |
@@ -86,6 +87,7 @@ Le righe qui sotto che dicono «ADR-…» vogliono dire questo.
 | Le forme nuove d'inverno, delle feste e di sport, i 35 contorni candidati: `tools/draw_theme_shapes.py`, la prova sulle strade, la registrazione di tutte insieme | `tasks/TASK-516.md`, ADR-0411, ADR-0346 e la precisazione B, `tasks/TASK-418.md` |
 | Il catalogo guardato a occhio: la regola delle strade in più, il voto da 0 a 3, i 499 tolti, i 3120 nuovi, la classifica | `tasks/TASK-521.md`, ADR-0416, `../catalog/README.md` («La revisione e i 3000 disegni nuovi»), ADR-0347 |
 | Le forme di stagione in «Explore»: il calendario delle feste, la riga, «Draw it near me», niente premi | `tasks/TASK-595.md`, ADR-0461, `../catalog/README.md` |
+| Sport nuovi adatti alla forma: e-bike, cicloturismo, orienteering, ghiaccio, corsa sul prato | `tasks/TASK-605.md`, ADR-0471, ADR-0320, ADR-0322, ADR-0342, `sports/COME-AGGIUNGERE.md` |
 | Aggiungere uno sport, il banco `tools/sport_bench/` | `sports/README.md`, `sports/COME-AGGIUNGERE.md`, `sports/CONDIVISO.md`, ADR-0320 |
 | Uno sport in particolare (corsa, bici, canoa, hike, gravel, roller, gym, skimo, wheelchair, snowshoes) | `sports/<sport>.md` e il suo task file se aperto |
 | L'alpinismo registrato senza percorso; uno sport sul server prima del contratto (`SERVER_FIRST`) | `tasks/TASK-463.md`, ADR-0373, ADR-0319, `sports/COME-AGGIUNGERE.md` |
@@ -109,6 +111,7 @@ Le righe qui sotto che dicono «ADR-…» vogliono dire questo.
 | «Delete plan» in ogni passo della guida quando si modifica una scheda della palestra | `sports/gym.md` «Le schede guidate» («My plans»), `tasks/TASK-492.md` |
 | La tabella del piano in «My plans», il prossimo allenamento e «This week: X of Y done», il piano di sola palestra, i segni degli sport nella guida | `sports/gym.md` «Le schede guidate», `tasks/TASK-506.md`, ADR-0371 (aggiunta 2026-11-23) |
 | Il pianificatore completo: almeno due sport, il corpo libero, i giorni fuori (camminata, hike, bici, nuoto, canoa), i piani verso una distanza o una salita | `sports/gym.md` «Il pianificatore completo» e «L'ingresso e il corpo libero», ADR-0371, `API.md` «Gym», `tasks/TASK-461.md` |
+| I piani a forme: un piano 5K/10K dove ogni corsa è una forma, la tabella delle forme per settimana, la forma dal giorno a «Draw» | `tasks/TASK-600.md`, ADR-0466, ADR-0371, `sports/gym.md` «Il pianificatore completo» |
 | «Edit the drawing» su una traccia che finisce lontano dalla partenza: chiusa fino alla partenza, non corsa due volte; se si incrocia, un anello alla partenza; anche un percorso chiuso di «Explore» che si incrocia | `UI.md` «Edit the drawing: la figura sulla mappa», ADR-0353, ADR-0356 (e precisazione), ADR-0313, `tasks/TASK-425.md`, `tasks/TASK-428.md`, `tasks/TASK-432.md` |
 | «Draw on the map»: la partenza, un pallino da spostare lungo il disegno | `UI.md` «Disegnare sulla mappa» («La partenza»), ADR-0354, ADR-0336, `tasks/TASK-426.md` |
 | I percorsi di MuW nel Feed: spenti, l'interruttore per riaccenderli | `UI.md` «Feed», ADR-0358, ADR-0310, `tasks/TASK-430.md` |
@@ -132,6 +135,7 @@ Le righe qui sotto che dicono «ADR-…» vogliono dire questo.
 | Gli sport d'acqua (vela, windsurf, kitesurf, surf): registrati in nodi, «Today» e «Spots», il vento a 10 m, la mappa degli spot, le onde del surf dalla traccia, la vela che disegna dopo | `tasks/TASK-533.md`, ADR-0428, ADR-0421, ADR-0388, ADR-0320, `sports/COME-AGGIUNGERE.md` |
 | Il volo che non consuma la batteria: la mappa 3D che disegna solo quando si vede, i calcoli della traccia che non crescono col volo, il GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo | `tasks/TASK-534.md`, `tasks/TASK-496.md`, ADR-0388 |
 | Lezioni di yoga online tenute da insegnanti: dal vivo sul link dell'insegnante, prima le lezioni di prova gratuite, poi pagate in-app; gli insegnanti accesi a mano | `tasks/TASK-548.md`, ADR-0432, ADR-0426, `API.md` «Yoga classes», `DATABASE.md` (migrazione 0098) |
+| Percorsi più belli: marciapiedi, luce, strade tranquille, parchi; il fattore di qualità per arco e il banco di misura | `tasks/TASK-601.md`, ADR-0467, `ROUTE_ENGINE.md` §4–§5, `MAPS.md` «Sorgente» |
 | Cosa fare dopo | `ROADMAP.md`, `STATUS.md` |
 
 Le righe di prima, con i rimandi ai task chiusi, sono in

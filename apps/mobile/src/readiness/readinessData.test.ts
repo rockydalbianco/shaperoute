@@ -19,8 +19,10 @@ import {
   activitiesFromHealth,
   activitiesFromMuw,
   energyBalancesOf,
+  muwForScore,
   phoneSources,
   readReadinessInput,
+  sameSession,
   sleepFrom,
 } from "./readinessData";
 
@@ -156,7 +158,8 @@ describe("activities", () => {
 
   it("counts once a workout MuW wrote when its activity comes from the API", () => {
     const health = [workout(1, 40, { syncId: "run-1" }), workout(3, 40)];
-    expect(activitiesFromHealth(health, null, new Set(["run-1"]))).toHaveLength(1);
+    const muw = [muwRun("run-1", 20, 5000, 1500)];
+    expect(activitiesFromHealth(health, null, muw)).toHaveLength(1);
   });
 
   it("reads MuW's runs against the 10 km pace, skipping broken ones", () => {
@@ -169,6 +172,201 @@ describe("activities", () => {
       300,
     );
     expect(list.map((one) => one.intensity)).toEqual(["hard", "easy"]);
+  });
+});
+
+/** A MuW activity that began at `startMs`, lasting `minutes`. */
+function muwAt(
+  id: string,
+  startMs: number,
+  minutes: number,
+  activity = "running",
+): Activity {
+  return {
+    id,
+    started_at: new Date(startMs).toISOString(),
+    distance_m: 5000,
+    duration_s: minutes * 60,
+    activity,
+  } as unknown as Activity;
+}
+
+/** A Health workout that began at `startMs`, lasting `minutes`, without a
+ * sync id: the watch's runs and the workouts of other apps. */
+function healthAt(
+  id: string,
+  startMs: number,
+  minutes: number,
+  activityType = 37,
+): HealthWorkout {
+  return {
+    id,
+    activityType,
+    startMs,
+    endMs: startMs + minutes * 60_000,
+    kcal: null,
+    metres: null,
+    sourceName: "MuW",
+    sourceBundleId: "app.getmuw.watchkitapp",
+    syncId: null,
+  };
+}
+
+describe("one session seen twice (B1b)", () => {
+  const seven = at(1, 7);
+  const minute = 60_000;
+
+  it("counts the watch's run once, saved in Health without a sync id", () => {
+    const list = activitiesFromHealth([healthAt("h", seven, 42)], null, [
+      muwAt("m", seven + 20_000, 40),
+    ]);
+    expect(list).toEqual([]);
+  });
+
+  it("counts once a workout added «From Apple Health», its times kept", () => {
+    const list = activitiesFromHealth([healthAt("h", seven, 60, 13)], null, [
+      muwAt("m", seven, 60, "cycling"),
+    ]);
+    expect(list).toEqual([]);
+  });
+
+  it("matches across time zones: the moments are absolute", () => {
+    const utc = Date.UTC(2026, 11, 8, 6, 0);
+    const muw = { ...muwAt("m", utc, 45), started_at: "2026-12-08T07:00:00+01:00" };
+    expect(activitiesFromHealth([healthAt("h", utc, 45)], null, [muw])).toEqual([]);
+    const far = { ...muwAt("m", utc, 45), started_at: "2026-12-08T07:00:00-05:00" };
+    expect(activitiesFromHealth([healthAt("h", utc, 45)], null, [far])).toHaveLength(1);
+  });
+
+  it("keeps a partial overlap that shares less than half", () => {
+    expect(
+      sameSession(
+        { startMs: seven, endMs: seven + 60 * minute, kind: "run" },
+        { startMs: seven + 4 * minute, endMs: seven + 30 * minute, kind: "run" },
+      ),
+    ).toBe(true);
+    expect(
+      sameSession(
+        { startMs: seven, endMs: seven + 10 * minute, kind: "run" },
+        { startMs: seven + 4 * minute, endMs: seven + 60 * minute, kind: "run" },
+      ),
+    ).toBe(true);
+    expect(
+      sameSession(
+        { startMs: seven, endMs: seven + 6 * minute, kind: "run" },
+        { startMs: seven + 4 * minute, endMs: seven + 60 * minute, kind: "run" },
+      ),
+    ).toBe(false);
+  });
+
+  it("keeps two different sports at the same time", () => {
+    const list = activitiesFromHealth([healthAt("h", seven, 40, 57)], null, [
+      muwAt("m", seven, 40, "running"),
+    ]);
+    expect(list).toHaveLength(1);
+  });
+
+  it("goes with a sport MuW cannot tell", () => {
+    const list = activitiesFromHealth([healthAt("h", seven, 40, 24)], null, [
+      muwAt("m", seven, 40, "hiking"),
+    ]);
+    expect(list).toEqual([]);
+  });
+
+  it("never drops a second session of the same day", () => {
+    const list = activitiesFromHealth(
+      [healthAt("morning", seven, 40), healthAt("evening", at(1, 18), 40)],
+      null,
+      [muwAt("m", seven, 40)],
+    );
+    expect(list.map((one) => one.startedAt.getTime())).toEqual([at(1, 18)]);
+  });
+
+  it("keeps two runs back to back, and one activity takes one workout", () => {
+    const list = activitiesFromHealth(
+      [healthAt("first", seven, 30), healthAt("second", seven + 2 * minute, 30)],
+      null,
+      [muwAt("m", seven, 30)],
+    );
+    expect(list).toHaveLength(1);
+    const apart = activitiesFromHealth(
+      [healthAt("a", seven, 30), healthAt("b", seven + 35 * minute, 30)],
+      null,
+      [muwAt("m", seven, 30)],
+    );
+    expect(apart).toHaveLength(1);
+    expect(apart[0].startedAt.getTime()).toBe(seven + 35 * minute);
+  });
+
+  it("drops nothing without an account", () => {
+    expect(activitiesFromHealth([healthAt("h", seven, 40)], null, [])).toHaveLength(1);
+  });
+
+  it("passes a broken activity by", () => {
+    const broken = { ...muwAt("m", seven, 40), started_at: "not a date" };
+    expect(
+      activitiesFromHealth([healthAt("h", seven, 40)], null, [broken]),
+    ).toHaveLength(1);
+  });
+});
+
+describe("MuW's list for the load (B1b)", () => {
+  const base = {
+    status: "ready" as const,
+    list: [] as Activity[],
+    more: false,
+    loadingMore: false,
+    problem: null,
+  };
+
+  it("takes the whole list when there is no more", () => {
+    const list = [muwRun("a", 2, 5000, 1500)];
+    expect(muwForScore({ ...base, list }, TODAY)).toEqual({
+      list,
+      wait: false,
+      ask: false,
+    });
+  });
+
+  it("takes pages that reach 35 days back", () => {
+    const list = [
+      muwRun("a", 2, 5000, 1500),
+      muwRun("b", ACTIVITY_DAYS + 1, 5000, 1500),
+    ];
+    expect(muwForScore({ ...base, list, more: true }, TODAY).list).toBe(list);
+  });
+
+  it("waits and asks for the next page when the pages stop short", () => {
+    const list = [muwRun("a", 2, 5000, 1500)];
+    expect(muwForScore({ ...base, list, more: true }, TODAY)).toEqual({
+      list: null,
+      wait: true,
+      ask: true,
+    });
+    expect(
+      muwForScore({ ...base, list, more: true, loadingMore: true }, TODAY),
+    ).toEqual({
+      list: null,
+      wait: true,
+      ask: false,
+    });
+  });
+
+  it("goes on Health alone when a page failed", () => {
+    const list = [muwRun("a", 2, 5000, 1500)];
+    expect(
+      muwForScore({ ...base, list, more: true, problem: "offline" }, TODAY),
+    ).toEqual({ list: null, wait: false, ask: false });
+  });
+
+  it("waits for the first answer, and goes without when signed out", () => {
+    expect(muwForScore({ ...base, status: "loading" }, TODAY).wait).toBe(true);
+    expect(muwForScore({ ...base, status: "off" }, TODAY)).toEqual({
+      list: null,
+      wait: false,
+      ask: false,
+    });
+    expect(muwForScore({ ...base, status: "failed" }, TODAY).wait).toBe(false);
   });
 });
 

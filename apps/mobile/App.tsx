@@ -193,6 +193,7 @@ import { StretchReminder } from "./src/screens/StretchReminder";
 import { clearSkiDay, queueSkiDay } from "./src/ski/skiDayStore";
 import { useSkiDayOutbox } from "./src/ski/useSkiDayOutbox";
 import { useLiveMapAtStart } from "./src/liveMap/useLiveMapAtStart";
+import { MorningReadyLayer } from "./src/readiness/MorningReadyLayer";
 import { MorningStretchLayer } from "./src/stretch/MorningStretchLayer";
 import { StretchScreen } from "./src/stretch/StretchScreen";
 import {
@@ -2152,6 +2153,9 @@ function MuW() {
       <MorningStretchLayer
         blocked={stretching || screen === "run" || screen === "navigate"}
       />
+      {/* The morning notification of «Ready today?» kept as its setting
+          says (TASK-603 part B3); shows nothing. */}
+      <MorningReadyLayer />
       {/* Over the map, opposite the way back: keep the route shown. */}
       <FavoriteHeart route={onMap} />
       {page !== -1 && (

@@ -25,6 +25,8 @@ dell'utente, una pubblicazione alla volta, dal Coordinatore (`AGENTI.md`).
 
 ## Prossimo passo
 
+**TASK-600 D** (piani a forme): l'utente prova la bozza #2251 coi passi in
+`tasks/TASK-600.md` e dice sì al Coordinatore.
 **La prova generale sul telefono** fatta dall'utente il 2026-11-26
 sull'OTA 25: 18 controlli «ok», nessun «no»; chiusi 355, 417, 424, 431.
 Poi, lo stesso giorno, anche 466, 214 e 496 «ok». Restano da provare,
@@ -84,6 +86,16 @@ condiviso da una giornata pubblicata che entra in classifica.
 Al massimo 5 righe per task: stato, «File toccati» occupati adesso (branch o
 PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 
+- **TASK-605 — Sport nuovi adatti alla forma** · ADR-0471; parte 0
+  (solo documenti) chiusa il 2026-12-10, sette scelte e testi approvati:
+  e-bike, orienteering, ghiaccio (solo registrato), corsa sul prato,
+  cicloturismo, in quest'ordine. Prossimo: A1 (e-bike, migrazione 0120,
+  lista approvata) al turno del motore dopo 533 G2b. File: — · `tasks/TASK-605.md`
+- **TASK-600 — I piani a forme** · ADR-0466; 0, A, B, C in `main`, A sul
+  server (passo 49). D (interruttore acceso + nota alla prima apertura) in
+  bozza #2251: aspetta la prova dell'utente e il suo sì al Coordinatore,
+  poi l'OTA. File: `gym/shapePlansOn.ts`, `gym/shapeNoteSeen.ts`,
+  `gym/GymDrawGuide.tsx` · `tasks/TASK-600.md`
 - **TASK-597 — Il controllo di sicurezza per chi esce da solo** · ADR-0463;
   parte 0 (solo documenti) chiusa il 2026-12-08: scelte, testi e paragrafo
   della privacy approvati dall'utente. Prossimo: la lista dei file della
@@ -103,10 +115,6 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   2026-12-02 (A1–A3, B1–B3 in `main`, provati nell'emulatore, nessun
   effetto sugli utenti). Resta la build Wear dopo il taglio nativo, col sì
   dell'utente, e la prova su un orologio vero. File: — · `tasks/TASK-527.md`
-- **TASK-584 — Yoga v2: 52 esercizi nuovi e 8 corsi nuovi** · nota ad
-  ADR-0426; lista approvata dall'utente il 2026-12-07; parte 0 (solo
-  documenti) in corso, poi A1–A3 (gli esercizi) e B (i corsi), testi
-  all'utente prima del codice. File: — · `tasks/TASK-584.md`
 - **TASK-533 — Gli sport d'acqua: vela, windsurf, kitesurf, surf** ·
   ADR-0428; 0, A, B1–B3, B2b, C in `main` (OTA 35 fino a C). D tutta in
   `main` (D1a/D1b sul server, step 43/44; D1c ICON-EU #2101 allo step 45;

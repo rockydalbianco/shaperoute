@@ -472,8 +472,10 @@ processo, Mac fermo, nessuna pausa): mediana per caso ×1,00, p95 ×1,18
 `quality.py`, nessuna modifica al motore; la luce resta una preferenza
 a parte (aggiunge poco: luce 41 → 42 %). Sei immagini prima/dopo in
 `out/TASK-601/pictures-W2/`, compreso il caso peggiore (cerchio 10 km
-Caldonazzo, somiglianza 0,90 → 0,80). **Scelta dell'utente**: in
-attesa.
+Caldonazzo, somiglianza 0,90 → 0,80). **Scelta dell'utente**
+(2026-12-12): «Sì, W2 e regola nuova». Pesi W2 e regola sull'intero
+banco; A2 vero (`RouteRequest.prefer` + `schemas.py`) nel turno del
+motore dopo 605 A1, PR unita dall'utente.
 
 Dati: `out/TASK-601/` (`W0t`, `W1`, `W2`, `W3`, `W2L` `.jsonl`,
 `compare-*.txt`, `balance-A2.txt`, `paired-time.txt`, `zone_tags.json`).
@@ -517,6 +519,8 @@ rifare le zone con la procedura solita.
 
 ## Registro
 
+- **2026-12-12**: l'utente sceglie W2 e la regola sull'intero banco;
+  banco A2 in main (#2301, 3090c2c4).
 - **2026-12-12**: A2 misurata (PR #2301, solo il banco): W2 proposta,
   soglia per percorso sostituita da quella d'insieme; scelta dei pesi
   chiesta all'utente.

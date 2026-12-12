@@ -13411,6 +13411,14 @@ scaricati. Nella cache del Mac, entro 2 km dal centro, `sidewalk` copre il
    nessun percorso, toglie al più 0,01 di somiglianza mediana (0,03 al
    peggio), costa al più +5 % di tempo mediano e abbassa la quota su strade
    trafficate. Piano intero in `tasks/TASK-601.md`.
+   **Scelta dell'utente il 2026-12-12** («Sì, W2 e regola nuova»), dopo
+   le misure di A2: pesi W2, cioè quelli già in `quality.py` (trafficata
+   senza marciapiede +0,3, senza auto o col marciapiede −0,1, illuminata
+   −0,1, fattore fra 0,8 e 1,5). La regola per singolo percorso cade:
+   ogni cambio di costo sposta la ricerca nei due versi. Vale quella
+   sull'intero banco: nessuna perdita netta di percorsi buoni,
+   somiglianza mediana al più −0,01, tempo mediano al più +5 %, i casi
+   peggiori mostrati all'utente in immagine.
 5. **L'AI interpreta, il motore decide**: l'AI può solo tradurre una
    richiesta («strade illuminate») in `prefer`; pesi e strade restano nel
    motore, che non importa nulla da `api` o `ai` e gira offline.

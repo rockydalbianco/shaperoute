@@ -9,6 +9,7 @@ import { apiUrl } from "../api/apiUrl";
 import { OfflineMapsSetting } from "../engine/OfflineMapsSetting";
 import { GearSetting } from "../gear/GearSetting";
 import { t } from "../i18n";
+import { AppsDevicesSetting } from "../settings/AppsDevicesSetting";
 import { ApproveFollowersSetting } from "../settings/ApproveFollowersSetting";
 import { BodySetting } from "../settings/BodySetting";
 import { DataCopySetting } from "../settings/DataCopySetting";
@@ -29,7 +30,6 @@ import { Vo2MaxSetting } from "../settings/Vo2MaxSetting";
 import { InSettingsGroup, useSettingsGroup } from "../settings/settingsGroup";
 import { useFeedbackService } from "../settings/useFeedbackService";
 import { BlockedPeople } from "../social/BlockedPeople";
-import { StravaSetting } from "../strava/StravaSetting";
 import { MorningStretchSetting } from "../stretch/MorningStretchSetting";
 import {
   color,
@@ -167,7 +167,8 @@ export function SettingsPage({
             <SportSetting />
             {/* Shoes, bikes, skis and the rest, with their kilometres (TASK-486). */}
             <GearSetting account={account} />
-            <StravaSetting />
+            {/* Strava's row, or «Apps and devices» with it inside (TASK-607). */}
+            <AppsDevicesSetting />
           </GroupCard>
         </Section>
       </Cascade>

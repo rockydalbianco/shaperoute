@@ -745,6 +745,18 @@ come X1, non codice:**
 - W4, di nuovo: il conto «per client» delle sale, come ogni altro, vale
   finché Caddy non ha `trusted_proxies`. Da ricontrollare a ogni modifica
   di Caddy;
+- dalla terza rilettura di #2288 (13 dicembre 2026), in una PR piccola di
+  seguito sugli stessi tre file: **H1** — un corpo senza `Content-Length`
+  non è più rifiutato a 1 MB: è letto fino al tetto del suo percorso,
+  nella sala dei corpi di quella dimensione (una foto mandata a pezzi
+  passa). Prima dell'accensione resta comunque da provare una foto oltre
+  1 MB da Chrome e da Safari contro il server vero. **H2** — la sala dei
+  corpi grandi resta a dieci posti e non sedici: sedici chiederebbero 16
+  client lenti invece di 10, lo stesso ordine di fatica, per 96 MB in più
+  nel caso peggiore su un server senza swap, dove ogni foto letta viene
+  poi tenuta ancora due o tre volte mentre è decodificata (deciso
+  dall'agente su delega; la ragione è accanto al numero in
+  `web_limits.py`). **H3** — una prova che poteva fallire per i tempi;
 - trovato misurando gli schemi, non cambiato (è `schemas.py`): il `text`
   di `POST /shape-readings` e i nomi `shape`, `activity`, `style`,
   `placement`, `word` non hanno `maxLength` nei modelli: li rifiuta chi li

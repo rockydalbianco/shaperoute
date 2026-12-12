@@ -1720,12 +1720,13 @@ IPv6 conta per il suo `/64`.
     foto; è quanto Caddy dà ai percorsi che non sono media), 4 MB per
     `/route-directions`, 250 KB per `/image-outline-edits`, 100 KB per gli
     altri lavori e per un tratto. Un corpo è letto fino a quanto dichiara
-    nel `Content-Length`; uno che non dichiara niente (mandato a pezzi)
-    può essere al più di 1 MB. Oltre, anche solo dichiarato: `413
-    http_error`, senza leggere.
+    nel `Content-Length`; uno che non dichiara niente (mandato a pezzi) è
+    letto fino al tetto del suo percorso. Oltre, anche solo dichiarato:
+    `413 http_error`, senza leggere.
   - *Corpi in lettura insieme:* 60 per tutto il web e 4 per client. Chi
-    dichiara più di 1 MB è letto in una sala a parte, 10 per tutto il web
-    e **uno** per client (una persona manda una foto alla volta). Oltre:
+    dichiara più di 1 MB, o non dichiara niente su un percorso che può
+    portarne tanti, è letto in una sala a parte, 10 per tutto il web e
+    **uno** per client (una persona manda una foto alla volta). Oltre:
     `429 too_many_requests` con `Retry-After: 2`; se è piena la sala di
     tutti, al client viene ridato il suo minuto.
   - Né il `408`, né il `413`, né il `429` della sala contano per il web.

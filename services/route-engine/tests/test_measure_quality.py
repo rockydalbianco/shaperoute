@@ -3,18 +3,29 @@ what a way is from its tags, and the shares of a route's length."""
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
+import networkx as nx
 import pytest
 from measure_quality import (
+    WEIGHTS,
     Kind,
+    ZoneTags,
     bench,
     classify,
+    compare,
     edge_kind,
     fits_target,
     max_speed,
     quantile,
+    set_weights,
     shares,
     way_ids,
+    zone_tags,
 )
+
+from route_engine import quality
 
 
 @pytest.mark.parametrize(
@@ -114,3 +125,94 @@ def test_fits_target() -> None:
     assert fits_target({"similarity": 0.92, "ratio": 1.08})
     assert not fits_target({"similarity": 0.89, "ratio": 1.0})
     assert not fits_target({"similarity": 0.99, "ratio": 0.85})
+
+
+def test_weights_are_set_for_the_process(monkeypatch: pytest.MonkeyPatch) -> None:
+    for name in WEIGHTS:
+        monkeypatch.setattr(quality, name, getattr(quality, name))
+    assert set_weights(None) == {n: getattr(quality, n) for n in WEIGHTS}
+    assert set_weights("0.15,0.05,0.05,0.9,1.25") == dict(
+        zip(WEIGHTS, (0.15, 0.05, 0.05, 0.9, 1.25), strict=True)
+    )
+    assert quality.W_BUSY == 0.15 and quality.Q_MAX == 1.25
+    with pytest.raises(ValueError, match="5 numbers"):
+        set_weights("0.1,0.2")
+
+
+def _rows(path: Path, rows: list[dict[str, object]]) -> Path:
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    return path
+
+
+def _row(case: str, sim: float, way: int, seconds: float = 2.0) -> dict[str, object]:
+    return {
+        "case": case,
+        "group": "levico",
+        "similarity": sim,
+        "ratio": 1.0,
+        "seconds": seconds,
+        "edges": [[[way], 100.0]],
+    }
+
+
+def test_compare_passes_a_candidate_off_busy_roads(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    index = tmp_path / "ways.json"
+    index.write_text(
+        json.dumps({"1": {"highway": "secondary"}, "2": {"highway": "footway"}})
+    )
+    base = _rows(tmp_path / "W0.jsonl", [_row("a", 0.95, 1), _row("b", 0.92, 1)])
+    rows = _rows(tmp_path / "W1.jsonl", [_row("a", 0.95, 2), _row("b", 0.92, 2)])
+    compare(rows, base, index)
+    out = capsys.readouterr().out
+    assert "PASS" in out
+    assert "car share cut where W0 > 5 % (2 routes): median 100%" in out
+
+
+def test_compare_fails_a_candidate_that_loses_the_shape(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    index = tmp_path / "ways.json"
+    index.write_text(json.dumps({"1": {"highway": "secondary"}}))
+    base = _rows(tmp_path / "W0.jsonl", [_row("a", 0.95, 1), _row("b", 0.95, 1)])
+    rows = _rows(
+        tmp_path / "W3.jsonl", [_row("a", 0.88, 1), _row("b", 0.95, 1, seconds=3.0)]
+    )
+    compare(rows, base, index)
+    out = capsys.readouterr().out
+    assert "FAIL" in out
+    assert "good → not good: a" in out
+    assert "a -0.07" in out
+    assert "time p95 ×1.50" in out
+
+
+def test_zone_tags_put_the_tags_as_the_engine_does(tmp_path: Path) -> None:
+    http = tmp_path / "http"
+    http.mkdir()
+    answer = {
+        "elements": [
+            {"type": "way", "id": 1, "tags": {"highway": "primary", "lit": "yes"}},
+            {"type": "way", "id": 2, "tags": {"lit": "no", "sidewalk": "both"}},
+            {"type": "way", "id": 3, "tags": {"highway": "residential"}},
+            {"type": "node", "id": 9},
+        ]
+    }
+    (http / "a.json").write_text(json.dumps(answer))
+    (http / "broken.json").write_text("{")
+    out = tmp_path / "zone_tags.json"
+    zone_tags(http, out, max_mb=10)
+    zone = ZoneTags(out)
+    assert zone.seen == {1, 2, 3}
+    graph = nx.MultiDiGraph()
+    graph.add_edge("a", "b", osmid=1, highway="primary")
+    graph.add_edge("b", "c", osmid=[1, 2], highway=["primary", "secondary"])
+    graph.add_edge("c", "d", osmid=3, highway="residential")
+    zone.put(graph)
+    assert graph.graph[quality.TAGGED] is True
+    assert graph["a"]["b"][0]["lit"] == "yes"
+    assert graph["b"]["c"][0]["lit"] == ["no", "yes"]
+    assert graph["b"]["c"][0]["sidewalk"] == "both"
+    assert "lit" not in graph["c"]["d"][0]
+    assert zone.unseen_share([[[1], 100.0], [[3, 4], 300.0]]) == 0.75
+    assert zone.unseen_share([]) == 0.0

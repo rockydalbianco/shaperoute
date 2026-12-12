@@ -78,6 +78,11 @@ SECTION_DRAWINGS = "Drawings"
 ALL = "All drawings"
 NEWER = "Newer"
 OLDER = "Older"
+# Part F (the code scan of 2026-12-10): what a screen reader says of each
+# «Report» link, so that sixty of them are not all the same, and the link
+# back to the site's home, with the site's own name.
+REPORT_LABEL = "Report the drawing by {username}"
+HOME = "MuW"
 
 # The sports as the site's pages say them (site/p/texts.js, «en»).
 SPORTS: dict[str, str] = {
@@ -332,13 +337,14 @@ def card_html(card: Card) -> str:
     subject = quote(f"Gallery report {card.ref}")
     return (
         '<li class="card">'
-        f'<svg viewBox="0 0 {BOX:.0f} {BOX:.0f}" role="img"'
-        f' aria-label="{escape(card.label)}">'
+        # The line says what the text under it says: read once, as text.
+        f'<svg viewBox="0 0 {BOX:.0f} {BOX:.0f}" aria-hidden="true">'
         f'<path d="{card.path}"/></svg>'
         f'<p class="what">{escape(card.label)}</p>'
         f'<p class="by">{escape(BY.format(username=card.username))}</p>'
         f'<p class="meta">{escape(meta)}</p>'
-        f'<a class="report" href="mailto:{REPORT_TO}?subject={subject}">'
+        f'<a class="report" href="mailto:{REPORT_TO}?subject={subject}"'
+        f' aria-label="{escape(REPORT_LABEL.format(username=card.username))}">'
         f"{escape(REPORT)}</a></li>"
     )
 
@@ -355,7 +361,8 @@ STYLE = (
     ".card p{margin:4px 0}.what{font-weight:600}"
     ".by,.meta,.report{color:var(--text-muted);font-size:.9em}"
     ".sections{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0}"
-    ".sections a,.pages a,.get{color:var(--text)}"
+    ".sections a,.pages a,.get,.home{color:var(--text)}"
+    ".home{font-weight:600;text-decoration:none}"
     ".get{display:inline-block;background:var(--accent);color:var(--on-accent);"
     "border-radius:var(--radius-md);padding:10px 16px;text-decoration:none}"
 )
@@ -379,7 +386,8 @@ def page_html(path: str, heading: str, body: str) -> str:
         f'<meta property="og:image" content="{LINK_CARD}">'
         '<link rel="stylesheet" href="/styles.css">'
         f"<style>{STYLE}</style></head>"
-        f"<body><main><h1>{escape(heading)}</h1><p>{escape(INTRO)}</p>"
+        f'<body><main><p><a class="home" href="/">{escape(HOME)}</a></p>'
+        f"<h1>{escape(heading)}</h1><p>{escape(INTRO)}</p>"
         f"{body}"
         f'<p><a class="get" href="{APP_STORE_URL}">{escape(GET_APP)}</a></p>'
         "</main></body></html>"

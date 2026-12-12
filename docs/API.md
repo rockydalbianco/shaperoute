@@ -6047,11 +6047,29 @@ codice e le condizioni (`GALLERY_SQL`, `GALLERY_STATE_SQL`) in
   una parola, una foto o un disegno a mano; mai una corsa senza percorso né
   un post di sole foto), di un autore non nascosto con l'interruttore
   acceso, non tolto dal proprietario; e una **forma del catalogo**
-  (`runs.shape`), oppure una parola, una foto o un disegno a mano che chi
-  gestisce MuW ha lasciato entrare (`gallery_review = 'shown'`).
-- **`gallery`**, la risposta dei due endpoint del disegno: `in`, `out`
-  (tolto dal proprietario), `waiting` (da guardare), `kept_out` (guardato e
-  lasciato fuori); `null` per un disegno che non è candidato (interruttore
+  (`runs.shape`) che chi gestisce MuW non ha tolto dopo un «Report»
+  (`gallery_review = 'kept_out'`, `gallery_build --hide`), oppure una
+  parola, una foto o un disegno a mano che ha lasciato entrare
+  (`gallery_review = 'shown'`).
+- **24 ore dopo l'attività** (`SETTLED_SQL`, scelta dell'utente del
+  2026-12-10, parte F): chi guarda la galleria non sa chi ha appena finito.
+  La fine è il primo punto (`runs.started_at`) più tutto il tempo, pause
+  comprese (la M dell'ultimo punto della traccia), mai meno di
+  `duration_s`. Un'attività senza tempo (`duration_s = 0`) o che finisce
+  dopo l'ora di chi chiede non entra. E devono essere passate 24 ore
+  anche da quando il server ha salvato l'attività (`runs.created_at`,
+  scelta dell'utente del 2026-12-11): l'orologio del telefono non è il
+  nostro, e un'attività mandata in ritardo aspetta 24 ore dal suo arrivo.
+  L'ora è quella di chi chiede
+  (`%(now)s`: l'orologio dell'API, o della build). La traccia si apre solo
+  per i disegni lasciati entrare, e i secondi hanno un tetto di dieci anni
+  (`MAX_SECONDS`): una corsa assurda non fa fallire le letture.
+- **`gallery`**, la risposta dei due endpoint del disegno: `in`, `soon`
+  (lasciato entrare, ma non ancora 24 ore dopo l'attività; un'attività
+  senza tempo, che non entra mai, è `null`), `out` (tolto
+  dal proprietario), `waiting` (da guardare), `kept_out` (guardato e
+  lasciato fuori, anche una forma tolta dopo un «Report»: il proprietario
+  non la rimette); `null` per un disegno che non è candidato (interruttore
   spento, non «Everyone», senza percorso, nascosto). **Solo al
   proprietario**: il disegno di un altro, un id che non c'è o che non è un
   UUID rispondono `404` «No drawing with this id.», uguali.
@@ -6068,7 +6086,9 @@ pagine statiche che Caddy serve da `/srv/getmuw-gallery/current`
 dell'utente; fino ad allora solo a mano con `--dry-run`, che legge e conta
 e non scrive, non segna e non manda niente).
 
-- **Una lettura** (`BUILD_SQL`, dentro `GALLERY_SQL`), dal più recente;
+- **Una lettura** (`BUILD_SQL`, dentro `GALLERY_SQL`), dal più recente,
+  **al più `MAX_READ`** (3000: quello che le pagine possono mostrare, con
+  margine): con tanti disegni una build dura come con questi;
   ogni disegno diventa una scheda (`gallery_page.py`, funzioni pure): la
   linea **senza i primi e gli ultimi 300 m** misurati lungo la linea,
   ridotta a 2000 punti, girata dritta come la mostra l'app, sfoltita (al
@@ -6078,7 +6098,15 @@ e non scrive, non segna e non manda niente).
   forma, la parola, o «Drawing»), lo sport, i km, «by {username}». Mai
   titolo, città, giorno, orari, foto, né l'id del disegno: «Report» è un
   `mailto:` con un riferimento (`ref_of`, 12 cifre esadecimali) che non
-  riporta all'id; chi gestisce MuW lo ritrova con `gallery_build --find REF`.
+  riporta all'id; chi gestisce MuW lo ritrova con `gallery_build --find REF`
+  e lo toglie per sempre con `gallery_build --hide REF` (scrive `kept_out`,
+  anche per una forma del catalogo; esce alla build dopo). Tutti e due
+  cercano fra tutti i disegni e accettano solo 12 cifre esadecimali; mai
+  insieme. Solo dal server: nessuna strada HTTP. Un disegno cancellato con
+  la sua attività e salvato di nuovo è un disegno nuovo (`docs/DEPLOY.md`
+  F.16). Le pagine: l'svg è `aria-hidden` (il testo sotto
+  dice la stessa cosa), ogni «Report» ha l'`aria-label` «Report the drawing
+  by {username}», in alto il link «MuW» alla home.
 - **Pagine**: `gallery/index.html` (gli ultimi 60 e l'elenco delle
   sezioni), una per forma, `words/`, `drawings/`, ognuna a pagine di 60
   fino a 10; `gallery/sitemap.xml`. `robots` `index, follow, noarchive`,
@@ -6087,14 +6115,23 @@ e non scrive, non segna e non manda niente).
 - **Scrittura**: ogni build in `DIR/build-<ora>/` (prima con un nome
   nascosto), poi `DIR/current` spostato sopra con un rename; se le pagine
   sono identiche a quelle di prima (`DIR/fingerprint`) non scrive niente;
-  tiene le due più recenti.
-- **Parole, foto e disegni a mano**: prima delle pagine la build segna
-  `waiting` quelli non ancora chiesti (al più 20 per giro) e manda **una**
+  tiene **solo quella di `current`** (parte F): un disegno uscito o un
+  account cancellato non resta in un'altra copia sul disco.
+- **Parole, foto e disegni a mano**: **dopo le pagine** (parte F: un
+  servizio email lento non tiene online un disegno tolto; sul server sono
+  due comandi, `--no-ask` e poi `--ask-only`, con la copia delle pagine in
+  mezzo) la build segna
+  `waiting` quelli non ancora chiesti (al più 20 per giro, per al più
+  `ASK_SECONDS` = 60 s; il resto al giro dopo) e manda **una**
   email a `SHAPEROUTE_REPORTS_TO`: la linea come la mostrerebbe la
   galleria, cosa disegna, sport e km (niente nome, niente titolo), e due
   link, «Show in the gallery» e «Keep it out». Il segno `waiting` si scrive
   **dopo** l'invio riuscito: un'email che non parte, o una build fermata a
-  metà, e la build dopo richiede. Senza le quattro variabili delle
+  metà, e la build dopo richiede. Ogni email ha l'`Idempotency-Key`
+  `gallery-review:<id>:<giorno UTC>` e, quel giorno, sempre gli stessi
+  byte (la scadenza dei link è la stessa per tutto il giorno): un'email
+  partita ma non segnata, mandata di nuovo, riceve da Resend la prima
+  risposta e si segna; non arriva due volte. Senza le quattro variabili delle
   segnalazioni non manda e non segna niente. Della parola l'email e le
   pagine mostrano solo lettere e cifre (`clean_word`, al più 40).
 - **Forma del catalogo** vuol dire un nome di `route_engine.shapes`
@@ -6111,15 +6148,21 @@ e non scrive, non segna e non manda niente).
 - Il link è firmato con `SHAPEROUTE_EMAIL_SECRET` sotto un **prefisso
   suo** (`gallery-review:`): non si legge mai come il link di una
   segnalazione, né il contrario. Dice una decisione, un disegno e la
-  scadenza, **7 giorni**.
+  scadenza: **la mezzanotte UTC 8 giorni dopo l'inizio del giorno
+  dell'email** (`expiry_of`), cioè almeno 7 giorni.
 - **GET non cambia niente** (un lettore di posta o un antivirus che apre il
   link non decide). **POST due volte scrive la stessa cosa**: non c'è un
-  uso da spendere. La pagina dopo ha il bottone dell'altra decisione.
+  uso da spendere. **«Keep it out» vince sempre** (parte F): un link
+  «Show» non fa niente su un disegno `kept_out` (dall'altro link della
+  stessa email o da `--hide`), così una vecchia email non lo rimette. La
+  pagina dopo «Show» ha il bottone «Keep it out»; quella dopo «Keep it
+  out» non ha bottoni.
 - Un token non nostro, scaduto, di un disegno cancellato o non più in
   attesa, o senza le variabili delle email: **la stessa pagina `404`**, che
-  non dice niente del disegno. `Cache-Control: no-store`, `noindex`. La
-  pagina dopo il bottone offre l'altra decisione **con la stessa scadenza**
-  del link aperto: un link avuto una volta non diventa eterno.
+  non dice niente del disegno (anche un «Show» su un disegno `kept_out`).
+  `Cache-Control: no-store`, `noindex`. Il «Keep it out» della pagina dopo
+  «Show» ha **la stessa scadenza** del link aperto: un link avuto una volta
+  non diventa eterno.
 - È in `OPEN_PATHS` (`access.py`) come `/report-link`: il token è la sua
   chiave. Come `/report-link`, **non passa dal limite delle richieste**
   (per gli `OPEN_PATHS` il controllo esce prima): ogni richiesta costa una

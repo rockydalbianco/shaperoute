@@ -391,7 +391,7 @@ approvati di D0 restano qui, pronti, ma **non si pubblicano** finché D non
 esiste: direbbero una cosa che l'app non fa. Le regole tecniche di D
 (sopra, «Le parti») restano valide. Si va avanti con A1–A2 (tag di OSM).
 
-## A1 — Il fattore nel motore (2026-12-10, PR #2268)
+## A1 — Il fattore nel motore (2026-12-10, PR #2268, in `main`)
 
 Spento di default: `prefer` è un parametro di `plan_route` e un campo di
 `ShapeJob`, vuoto; nessuno lo manda (né l'API né il telefono). Scelta
@@ -443,6 +443,9 @@ ridisegno**.
 
 ## Registro
 
+- **2026-12-10**: #2268 unita dall'utente (06:26Z, `9962ca0a`): A1 in
+  `main`, spenta. Resta il passo del server (controlli in «A1 — Cosa deve
+  controllare il passo del server»), poi A2.
 - **2026-12-10**: A1 nella PR #2268 (bozza → pronta). Ok del Coordinatore a
   `optimizer.py`, `nearby_starts.py`, `networks/quality_tags.py` e alle sei
   condizioni, ognuna con una prova; `prefer` tolto da `RouteRequest` (il

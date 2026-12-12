@@ -26,7 +26,13 @@ arrival's when it has arrived. Who stands still is not shown however the
 phone tells it: nothing in a pause, and nothing when the latest point is
 STILL_AFTER older than the latest update (a phone that is not moving
 sends updates without points, and the place of five minutes before the
-last point would stay on the map for the whole stop). And nothing while
+last point would stay on the map for the whole stop). And a stop is not
+shown once the person has left it either (the user's choice 19,
+2026-12-12): nothing while that place is within HIDDEN_NOW_M of where the
+person was one more STRANGER_DELAY before, so a place shows only when the
+person was moving into it and out of it, and after a stop the dot comes
+back about five minutes later. A stop shorter than those minutes can
+still show: see docs/API.md. And nothing while
 that place, or the centre of its cell, is within HIDDEN_START_M of where
 the share began: the place a share starts from, and often ends at, is
 never shown. A
@@ -227,6 +233,7 @@ _SEEN_SQL = (
     f" {MAY_SEE_SQL} AS opens,"
     " s.updated_at - last.at AS no_point_for,"
     " last.lat AS lat, last.lon AS lon, slow.lat AS slow_lat, slow.lon AS slow_lon,"
+    " earlier.lat AS earlier_lat, earlier.lon AS earlier_lon,"
     " first.lat AS first_lat, first.lon AS first_lon"
     " FROM live_map_shares ms"
     " JOIN live_shares s ON s.id = ms.share_id"
@@ -242,6 +249,14 @@ _SEEN_SQL = (
     " AND at <= LEAST(%(slow)s, s.updated_at - %(delay)s)"
     " + LEAST(last.at - s.updated_at, interval '0')"
     " ORDER BY id DESC LIMIT 1) slow"
+    " ON TRUE"
+    # Where it was one more %(delay)s before `slow`: the same threshold,
+    # that much further back.
+    " LEFT JOIN LATERAL (SELECT lat, lon FROM live_share_points"
+    " WHERE share_id = s.id"
+    " AND at <= LEAST(%(slow)s, s.updated_at - %(delay)s)"
+    " + LEAST(last.at - s.updated_at, interval '0') - %(delay)s"
+    " ORDER BY id DESC LIMIT 1) earlier"
     " ON TRUE"
     " WHERE s.stopped_at IS NULL AND s.finished_at IS NULL"
     " AND s.expires_at > %(now)s AND s.updated_at > %(fresh)s"
@@ -281,7 +296,7 @@ def _dot(row: DictRow) -> LiveMapDotBody | None:
     """What the viewer gets of a share on the map; None for a stranger's
     share that shows nothing yet (its first STRANGER_DELAY), or was too
     near where it began, or is still too near where it was then, or
-    stands still."""
+    stands still, or stood still there."""
     stats: dict[str, Any] = row["stats"] or {}
     near: bool = row["near"]
     if near:
@@ -305,6 +320,16 @@ def _dot(row: DictRow) -> LiveMapDotBody | None:
                 return None
             if distance_m(shown, latest) < HIDDEN_NOW_M:
                 return None
+        # A stop the person has left: it was near that place already one
+        # more STRANGER_DELAY before. With no point that old, where it
+        # began.
+        earlier = (
+            first
+            if row["earlier_lat"] is None
+            else (row["earlier_lat"], row["earlier_lon"])
+        )
+        if distance_m(earlier, slow) < HIDDEN_NOW_M:
+            return None
     return LiveMapDotBody(
         person=_person(row),
         activity=row["activity"],
@@ -323,8 +348,9 @@ def shown_share(conn: Any, viewer_id: int, owner_id: int, now: datetime) -> UUID
     """The share of `owner_id` that the viewer sees on the map now, by the
     rules of GET /live-map; None when it sees none: a stranger, too, in the
     share's first minutes, while it was too near where it began or is too
-    near where it was then, and while it stands still. For who acts on what
-    the map shows (live_cheers.py): one rule, read here."""
+    near where it was then, while it stands still and where it stood still.
+    For who acts on what the map shows (live_cheers.py): one rule, read
+    here."""
     rows = conn.execute(
         OWNER_SQL,
         {

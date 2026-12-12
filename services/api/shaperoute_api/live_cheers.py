@@ -7,7 +7,8 @@ is asked again at every cheer, with the rules that already say it: the live
 view's (live_shares.MAY_SEE_SQL: a follower, one the share was sent to,
 anyone for a share of everyone) or the Live map's (live_map.shown_share: a
 stranger too, when the person chose everyone, but not while the map hides
-the share near where it began). A cheer is sent to a person, not to a
+the share: its first minutes, near where it began, slow or still). A cheer
+is sent to a person, not to a
 share: a stranger never learns the id of a share. Nobody to cheer, somebody
 kept apart, somebody not out and an unknown id are the same 404.
 

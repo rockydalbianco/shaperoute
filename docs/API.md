@@ -4339,9 +4339,17 @@ vogliono l'account.
   telefono indietro di 2 minuti o più agli sconosciuti non compare (mai
   prima del dovuto). Il prezzo, accettato: chi va piano o sta fermo non
   compare agli sconosciuti; chi segue vede sempre, pausa compresa.
-  Resta aperto (TASK-592, condizione di `LIVE_MAP_ON`): ripartiti da una
-  sosta, per qualche minuto il posto di 5 minuti fa è ancora quello della
-  sosta. E **niente** finché quel posto, o il centro della sua cella, è a
+  E una sosta non si mostra nemmeno dopo che la persona l'ha lasciata
+  (scelta 19 dell'utente, 2026-12-12): **niente** finché quel posto è a
+  meno di 500 m da dove la persona era altri 5 minuti prima (senza un
+  punto così vecchio, da dove la live è cominciata). Un posto si mostra
+  solo se la persona ci stava passando, in arrivo e in uscita; il prezzo:
+  dopo una sosta il punto ricompare circa 5 minuti più tardi. **Limite
+  noto** (TASK-592, da pesare prima di `LIVE_MAP_ON`): i due sguardi sono
+  a 5 minuti, quindi una sosta più corta di 10 minuti meno il tempo per
+  fare 500 m in arrivo e in uscita — 6–8 minuti per chi corre o pedala —
+  può ancora mostrarsi per un minuto o due dopo la ripartenza, se ci si
+  allontana in fretta. E **niente** finché quel posto, o il centro della sua cella, è a
   meno di 500 m da dove la live è cominciata: il posto da cui si parte, e
   dove spesso si torna, non si mostra. I 5 minuti si contano sull'orologio del server: i
   punti hanno l'ora del telefono, e di quanto l'ultimo punto era indietro

@@ -494,7 +494,7 @@ def test_who_stands_still_is_not_shown_to_a_stranger(
     follows(client, bob, ada)
     share = out(client, wall, ada, "everyone")
     # At ON since 07:06:00, a point a minute.
-    for minute in range(7, 15):
+    for minute in range(7, 18):
         wall.t = START + timedelta(minutes=minute)
         at(client, ada, share, wall, ON)
         (exact,) = dots(client, bob)
@@ -506,11 +506,19 @@ def test_who_stands_still_is_not_shown_to_a_stranger(
         else:
             # From 07:11:00 it would be ON itself: nothing.
             assert seen == []
-    # Going on again: back on the map, at the place it has left.
-    wall.t = START + timedelta(minutes=15)
-    at(client, ada, share, wall, BEYOND)
-    (dot,) = dots(client, eve)
-    assert (dot["lat"], dot["lon"]) == cell_centre(*ON)
+    # Going on again, fast (the user's choice 19, 2026-12-12): the place of
+    # five minutes ago is still the stop, by now far behind. It is not
+    # shown: five minutes before that the person was there already.
+    way = [(BEYOND[0] + 0.02 * minute, BEYOND[1]) for minute in range(7)]
+    for minute, here in enumerate(way):
+        wall.t = START + timedelta(minutes=18 + minute)
+        at(client, ada, share, wall, here)
+        (exact,) = dots(client, bob)
+        assert (exact["lat"], exact["lon"]) == here
+        seen = [(dot["lat"], dot["lon"]) for dot in dots(client, eve)]
+        # Back on the map five minutes after leaving, at the first place
+        # past the stop.
+        assert seen == ([] if minute < 5 else [cell_centre(*way[minute - 5])])
 
 
 def test_who_walks_is_not_shown_to_a_stranger(

@@ -9,6 +9,12 @@ import { fireEvent, render, screen } from "@testing-library/react-native";
 import { setCurrentOwner } from "../account/currentOwner";
 import type { FreeRun } from "../navigation/freeRun";
 import type { Track } from "../navigation/trackRecorder";
+import {
+  FreeFinishBanner,
+  FreeFinishCard,
+  FreeRunCard,
+} from "../screens/FreeRunScreen";
+import type { Sport } from "../settings/sport";
 import { START_MS, trackOf } from "../water/fakeTrack";
 import { BasketEnd } from "./BasketEnd";
 import { BasketLive } from "./BasketLive";
@@ -24,7 +30,24 @@ import { loadCourtMatch, saveCourtMatch } from "./courtStore";
 import { namesOf, rememberNames } from "./matchNames";
 import { loadMatch } from "./matchStore";
 
+// The switch as each test sets it: read when the app asks.
+let mockCourtOn = false;
+jest.mock("./courtOn", () => ({
+  get COURT_MATCHES_ON() {
+    return mockCourtOn;
+  },
+}));
+let mockSport: Sport = "basketball";
+jest.mock("../settings/useSport", () => ({ useSport: () => mockSport }));
 jest.mock("expo-file-system", () => jest.requireActual("./memoryFiles.testing"));
+jest.mock("expo-brightness", () => ({
+  getBrightnessAsync: jest.fn(() => Promise.resolve(0.6)),
+  setBrightnessAsync: jest.fn(() => Promise.resolve()),
+}));
+jest.mock("expo-keep-awake", () => ({
+  activateKeepAwakeAsync: jest.fn(() => Promise.resolve()),
+  deactivateKeepAwake: jest.fn(() => Promise.resolve()),
+}));
 
 const { files: written } = jest.requireMock<{ files: Map<string, string> }>(
   "expo-file-system",
@@ -36,6 +59,8 @@ const NO_SETUP = { team: null, opponent: null, position: null };
 beforeEach(() => {
   written.clear();
   setCurrentOwner(7);
+  mockCourtOn = false;
+  mockSport = "basketball";
 });
 
 /** A clock the test moves. */
@@ -224,4 +249,37 @@ test("the end: the score written, the counts with + / −, the result; the quart
   const kept = loadCourtMatch();
   expect(kept?.quarters[0].toMs).toBe(START_MS + 50 * MIN);
   expect(kept?.endedMs).toBe(START_MS + 50 * MIN);
+});
+
+test("on the screens of the recording, basketball is a match only with its switch", async () => {
+  const track = trackOf([{ mps: 2, seconds: 50 * 60 }]);
+  // Off: a run of basketball is a run, as today.
+  const off = await render(
+    <FreeRunCard running={false} track={track} onStop={jest.fn()} />,
+  );
+  expect(screen.queryByTestId("basket-start")).toBeNull();
+  await off.unmount();
+  const offEnd = await render(
+    <FreeFinishCard run={finished(track)} onDone={jest.fn()} />,
+  );
+  expect(screen.queryByTestId("basket-end")).toBeNull();
+  await offEnd.unmount();
+  expect(loadCourtMatch()).toBeNull();
+  // On: the sheet over the recording, the end, the banner.
+  mockCourtOn = true;
+  const live = await render(
+    <FreeRunCard running={false} track={track} onStop={jest.fn()} />,
+  );
+  expect(screen.getByTestId("basket-start")).toBeOnTheScreen();
+  await live.unmount();
+  const end = await render(<FreeFinishCard run={finished(track)} onDone={jest.fn()} />);
+  expect(screen.getByTestId("basket-end")).toBeOnTheScreen();
+  await end.unmount();
+  await render(<FreeFinishBanner />);
+  expect(screen.getByText("Where you played")).toBeOnTheScreen();
+  // Football keeps its own.
+  mockSport = "football";
+  await render(<FreeRunCard running={false} track={track} onStop={jest.fn()} />);
+  expect(screen.getByTestId("match-start")).toBeOnTheScreen();
+  expect(screen.queryByTestId("basket-start")).toBeNull();
 });

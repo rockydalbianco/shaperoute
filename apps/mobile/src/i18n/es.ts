@@ -5367,4 +5367,19 @@ export const ES: Table = {
   "One app for every sport. Or draw a heart or a word as a real route near you.":
     "Una app para cada deporte. O dibuja un corazón o una palabra en tus calles.",
   // end of TASK-608
+  // TASK-552 part D2b: the basketball match (Annex A; the user's yes of
+  // 2026-12-12 05:22Z).
+  "Q{number}": "Cuarto {number}",
+  "2 points": "2 puntos",
+  "3 points": "3 puntos",
+  "Free throw": "Tiro libre",
+  Rebound: "Rebote",
+  Foul: "Falta",
+  "Point guard": "Base",
+  "Shooting guard": "Escolta",
+  "Small forward": "Alero",
+  "Power forward": "Ala-pívot",
+  Center: "Pívot",
+  "Points scored": "Puntos anotados",
+  // end of TASK-552 D2b
 };

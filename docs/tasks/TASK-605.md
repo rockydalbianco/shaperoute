@@ -1,6 +1,8 @@
 # TASK-605 — Sport nuovi adatti alla forma: e-bike, cicloturismo, orienteering, ghiaccio, corsa sul prato
 
-**Stato**: In corso (parte 0, solo documenti)
+**Stato**: In corso · parte 0 (solo documenti) chiusa il 2026-12-10, le
+sette scelte dell'utente scritte qui; prossimo: il via del Coordinatore per
+la parte A (e-bike)
 **Fase**: 5 · **Branch**: `docs/TASK-605-part-0` (spinto senza PR, nel lotto
 del Coordinatore)
 **ADR**: ADR-0471 (proposta) · numeri dal Coordinatore (fork 6)
@@ -232,7 +234,8 @@ Ognuna con la proposta pronta; le risposte si scrivono qui, con la data.
    | Never skate alone on a lake, and keep away from streams, outlets and reeds. | Mai da solo su un lago, e lontano da immissari, emissari e canneti. | Lauf nie allein auf einem See und halte Abstand zu Zu- und Abflüssen und Schilf. | Ne patine jamais seul sur un lac et reste loin des arrivées et sorties d'eau et des roseaux. | Nunca patines solo en un lago y mantente lejos de entradas y salidas de agua y de los juncos. |
    | Long routes also use busy roads. Check the route before you set off. | I percorsi lunghi passano anche su strade trafficate. Guarda il percorso prima di partire. | Lange Strecken führen auch über stark befahrene Straßen. Sieh dir die Strecke vor dem Start an. | Les longs parcours empruntent aussi des routes fréquentées. Regarde le parcours avant de partir. | Las rutas largas también pasan por carreteras con tráfico. Mira la ruta antes de salir. |
 
-   *Chiesta all'utente il 2026-12-10; risposta da scrivere qui.*
+   **Risposta** («Sì, approvo», 2026-12-10): la tabella come scritta; gli
+   altri testi di ogni parte in una tabella sua, approvata prima del codice.
 
 ## File occupati da altri (da non toccare)
 
@@ -370,8 +373,8 @@ E2, E3 come A1 e A2
 
 ## Criteri di accettazione
 
-- [ ] Parte 0: le domande 1–7 hanno una risposta dell'utente, scritta qui.
-- [ ] ADR-0471 passa da «Proposta» ad «Attiva» con le scelte.
+- [x] Parte 0: le domande 1–7 hanno una risposta dell'utente, scritta qui.
+- [x] ADR-0471 passa da «Proposta» ad «Attiva» con le scelte.
 - [ ] Ogni parte ha la sua lista di file approvata dal Coordinatore prima
       del codice, e i suoi criteri scritti qui.
 - [ ] Ogni PR del motore ha la prova `test_same_routes` verde e il banco

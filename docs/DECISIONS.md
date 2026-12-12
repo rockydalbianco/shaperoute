@@ -710,14 +710,14 @@ lasciando le righe d'indice.
 - ADR-0462 — La galleria pubblica di GPS art (TASK-596): `getmuw.app/gallery/`, pagine statiche per forma scritte ogni 5 minuti dal server fuori dalla cartella del sito; solo chi accende «Public gallery» dichiarando 18 anni, post «Everyone» a forma, vecchi e nuovi; la linea senza mappa né coordinate, 300 m tagliati agli estremi, senza titolo né paese; parole, foto e disegni a mano dopo un sì di chi gestisce MuW; indicizzata con `noarchive` · 2026-12-08 · Accettata
 - ADR-0463 — Il controllo di sicurezza per chi esce da solo (TASK-597): ora di rientro e 20 minuti da fermo controllati dal server ogni minuto, «Tutto ok?» e poi l'avviso a fino a 3 contatti (push e chat per chi è su MuW, email per gli altri, niente SMS), un token nuovo per i contatti, tabelle nuove, `SAFETY_CHECKIN_ON` spento · 2026-12-08 · Attiva
 - ADR-0469 — Il video delle partite (TASK-593): per tutti gli sport di squadra e di circolo (calcio, calcetto, pallavolo, basket, golf, tennis), solo le partite e non le attività singole; un pulsante «Watch live» col link a una diretta esterna (YouTube, Twitch, Facebook) e la push «in diretta» a chi segue la squadra; nessun video ospitato da MuW e nessuna promessa di video in app prima della società · 2026-12-08 · Attiva
-- ADR-0471 — Sport nuovi adatti alla forma (TASK-605): e-bike disegnato come bici, cicloturismo su una rete nuova `touring` con zone dall'estratto OSM solo dal server, orienteering coi punti di controllo sul percorso già disegnato, ghiaccio solo registrato, corsa sul prato su un'area libera (`grass.py`, con TASK-552 I); vela che disegna in TASK-533 G, droni e regate fuori · 2026-12-10 · Proposta
+- ADR-0471 — Sport nuovi adatti alla forma (TASK-605): e-bike disegnato come bici, cicloturismo su una rete nuova `touring` con zone dall'estratto OSM solo dal server, orienteering coi punti di controllo sul percorso già disegnato, ghiaccio solo registrato, corsa sul prato su un'area libera (`grass.py`, con TASK-552 I); vela che disegna in TASK-533 G, droni e regate fuori · 2026-12-10 · Attiva
 
 
 ## Voci nuove
 
 ## ADR-0471 — Sport nuovi adatti alla forma: riusare le reti dove si può, una rete nuova solo per il cicloturismo
 
-**Stato**: Proposta · 2026-12-10 · TASK-605. Numero dal Coordinatore
+**Stato**: Attiva · 2026-12-10 · TASK-605. Numero dal Coordinatore
 (fork 6). Le scelte di prodotto sono dell'utente, nella parte 0
 (`tasks/TASK-605.md`, «Domande di prodotto»); il resto deciso
 dall'agente su delega dell'utente.
@@ -731,7 +731,9 @@ riga per registro; il gravel è già disegnato come bici (ADR-0322), le
 ciaspole come forma libera su un'area (ADR-0342), la vela disegnerà
 sull'acqua in TASK-533 G (ADR-0428, precisazione B).
 
-**Decisione** (proposta, da confermare con le scelte dell'utente):
+**Decisione** (con le sette scelte dell'utente del 2026-12-10; i testi in
+cinque lingue approvati con la scelta 7, «Sì, approvo», in
+`tasks/TASK-605.md`):
 - **Quali e in che ordine** (scelta 1 dell'utente, 2026-12-10, «Sì,
   quest'ordine»): e-bike, orienteering, ghiaccio, corsa sul prato,
   cicloturismo.

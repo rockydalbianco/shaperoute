@@ -84,11 +84,11 @@ condiviso da una giornata pubblicata che entra in classifica.
 Al massimo 5 righe per task: stato, «File toccati» occupati adesso (branch o
 PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 
-- **TASK-605 — Sport nuovi adatti alla forma** · ADR-0471 (proposta);
-  parte 0 (solo documenti) dal 2026-12-10: e-bike, cicloturismo,
-  orienteering, ghiaccio (solo registrato), corsa sul prato; domande di
-  prodotto all'utente una alla volta; niente codice prima del via del
-  Coordinatore. File: — · `tasks/TASK-605.md`
+- **TASK-605 — Sport nuovi adatti alla forma** · ADR-0471; parte 0
+  (solo documenti) chiusa il 2026-12-10, sette scelte e testi approvati:
+  e-bike, orienteering, ghiaccio (solo registrato), corsa sul prato,
+  cicloturismo, in quest'ordine. Prossimo: A (e-bike, migrazione 0119
+  riservata) al via del Coordinatore. File: — · `tasks/TASK-605.md`
 - **TASK-597 — Il controllo di sicurezza per chi esce da solo** · ADR-0463;
   parte 0 (solo documenti) chiusa il 2026-12-08: scelte, testi e paragrafo
   della privacy approvati dall'utente. Prossimo: la lista dei file della

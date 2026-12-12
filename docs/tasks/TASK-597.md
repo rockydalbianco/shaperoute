@@ -517,6 +517,38 @@ proposta:
    Proposta: l'app lo mostra **«non riceve più le email»** nella lista e
    nel foglio del controllo, e non lo conta fra i 3.
 
+### Risposte dell'utente alle domande prima della parte C (2026-12-12)
+
+Sei domande, una alla volta (le 1–5 qui sopra, più il testo di «Sono
+arrivato» e le 24 ore della A3), tutte con la proposta:
+
+1. **Il contatto accetta una volta** — «Sì, accetta una volta». Una
+   persona di MuW o un indirizzo email dice «Va bene» una volta (in app; o
+   nell'email «ti ha aggiunto») prima di poter essere avvisato; finché non
+   accetta, l'app di chi esce lo mostra «in attesa» e non lo avvisa. Al
+   più 3 avvisi al giorno per indirizzo.
+2. **Notifiche spente** — «Sì, servono le notifiche». Il controllo si
+   accende solo con le notifiche di MuW accese; se sono spente il foglio
+   dice «Accendi le notifiche: ti chiediamo «Tutto ok?» prima di avvisare
+   i tuoi contatti», con un pulsante che le accende (server: `422` ad
+   armare senza push).
+3. **«Sta bene» sempre** — «Sì, così». Arriva anche dopo la fine
+   dell'attività, entro 24 ore dall'avviso, solo a chi ha ricevuto
+   l'avviso; avviso e «sta bene» restano anche nel campanello dei
+   contatti.
+4. **Un contatto che ferma le email** — «Sì, mostrarlo così». Nella lista
+   e nel foglio è grigio con «Non riceve più le email di MuW», non si
+   sceglie e non conta fra i 3 (quindi la `POST` di stop **non** cancella
+   le righe dei contatti: le segna).
+5. **«Sono arrivato» dopo un avviso**, testo nuovo — «Sì, approvo»: en
+   «{name} is back: they ended the activity at {time}.» · it «{name} è al
+   sicuro: ha chiuso l'attività alle {time}.»; de/es/fr con i testi della
+   parte C.
+6. **Le 24 ore dopo un avviso** (A3 n. 3) — «Sì, solo ai contatti». Per
+   tutti gli altri (link pubblico, follower, mappa Live) la live finisce
+   quando sarebbe finita comunque; le 24 ore valgono solo per il link dei
+   contatti e i contatti MuW avvisati.
+
 ### Note della seconda lettura di sicurezza (#2231, 2026-12-09)
 
 Rapporto: `out/coordinatore/review-2231-fix.md`. Corretti in #2231: F1–F7;

@@ -194,6 +194,22 @@ uscite normali e non sa cambiare la serie (cambia la sola data).
   telefono di chi crea la serie; se serve una frase, al turno della
   privacy.
 
+### 9c. Le condizioni del Coordinatore sulla lista (2026-12-12)
+
+- Il ramo della parte A parte da `origin/main` **dopo** che #2302 (597 A3,
+  `data_copy.py`) e #2299 (533 vela, `group_runs.py` e `shared-types`)
+  sono in `main`: lo dice il Coordinatore. In `data_copy.py` solo la riga
+  di `group_run_series`.
+- Migrazione 0126 come descritta, con la prova che le uscite di oggi
+  (`series_id` NULL) non toccano il vincolo UNIQUE.
+- Il generatore: idempotente (UNIQUE + `ON CONFLICT DO NOTHING`), con un
+  **tetto di date create per giro e per serie** (proposta: al più 50 serie
+  per giro, al più `HORIZON` date per serie), **mai una data nel passato**
+  (né prima di 30 minuti da adesso); la serie di un gruppo cancellato
+  (CASCADE) o di chi ha lasciato il gruppo si ferma.
+- `push.py`: solo il testo. Parte B: lista ok, i18n a turno.
+- Codice solo dopo le risposte D1–D6 dell'utente.
+
 ### 10. Le PR piccole
 
 - **A — server**: migrazione, `group_run_series.py` (nuovo: regola,

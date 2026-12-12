@@ -157,6 +157,11 @@ Parte B:
   (`nutrition/EnergySheet.tsx`, TASK-489 C2); se Strava scrive in Apple
   Health le sue attività, le calorie arrivano senza import. Da provare sul
   telefono dell'utente, non verificato.
+  **B1b — risposta dell'utente, 2026-12-12T03:07Z: «Sì, così».** Dal
+  collegamento Strava l'attività entra privata, senza pulsante per
+  pubblicare, e conta per le calorie; per il Feed si usa «From a file» o
+  «From Apple Health». La scelta «Strava no» del 2026-11-23 è superata
+  per la sola parte privata.
 - **B2** — L'import è a scelta (un elenco, l'utente tocca quelle che vuole)
   e non automatico, almeno finché il punto sul webhook non è verificato.
   Proposta: sì.

@@ -1,6 +1,6 @@
 # TASK-607 — «Apps and devices» nelle Impostazioni e l'import da Strava
 
-**Stato**: Parte 0 chiusa il 2026-12-12 (scelte e testi approvati) · A aspetta il turno del Coordinatore · i due passi per Strava aspettano la prova sul telefono
+**Stato**: Parte A in main, spenta (#2296, `3a7ec025`, 2026-12-12) · aspetta: accensione (sì dell'utente al Coordinatore, dopo TASK-608), prova dell'utente sul telefono
 **ADR**: ADR-0472 (Proposta)
 **Branch**: `docs/TASK-607-part-0` (solo documenti, nessuna PR: la raccoglie
 il lotto documenti del giorno)
@@ -268,6 +268,41 @@ lì parte da un gesto dell'utente, quindi la frase dice «can … when you ask
 it to» e non «reads». I testi dei due passi per Strava (accendere Apple
 Health dentro Strava) si scrivono dopo la prova sul telefono.
 
+## Parte A — esito (2026-12-12)
+
+PR #2296 (`feat/TASK-607-a-apps-devices`, `977545b2`), in main come
+`3a7ec025`. Nove file: `profile/SettingsPage.tsx` (una riga),
+`settings/AppsDevicesSetting.tsx`, `settings/AppsDevicesPage.tsx`, le loro
+due prove, `i18n/{it,de,es,fr}.ts`. Dietro `APPS_DEVICES_ON = false`: spenta,
+la riga è `<StravaSetting />` e basta (una prova confronta i due alberi).
+Nessun modulo nativo, impronta ferma, nessun server.
+
+Scelte tecniche, decise dall'agente su delega dell'utente:
+
+- la pagina riusa `StravaSetting` e `AddPastActivity` (`healthAtOnce`,
+  `fileAtOnce`) senza modificarli; «From Apple Health» segue
+  `healthRoutes()`, nessun interruttore suo;
+- dentro la pagina `InSettingsGroup` torna `false`: Strava è un gruppo suo;
+- su Android la riga non ha la sottoriga (nomina Apple Health) e la pagina
+  mostra solo Strava e il file;
+- l'icona della riga è `postLinks`, già esistente: nessun asset nuovo;
+- usati 7 degli 8 testi approvati: «MuW is on your watch.» aspetta un modo
+  di sapere se l'app dell'orologio è installata (serve un modulo nativo: al
+  taglio nativo).
+
+**Cosa resta.**
+
+1. Una guardata sul simulatore prima dell'accensione (turno dal
+   Coordinatore).
+2. L'accensione: PR di una riga (`APPS_DEVICES_ON = true`) più il conteggio
+   dei bottoni in `SettingsPage.test.tsx`, dopo TASK-608 (che ha il turno su
+   `SettingsPage.tsx`), col sì dell'utente dato al Coordinatore; poi OTA.
+3. La prova dell'utente sul telefono: un'attività di Strava arriva in Apple
+   Health con la traccia? Se sì, i due passi «Strava → Apple Health» nella
+   voce Strava (testi nuovi, da approvare in 5 lingue **scritte in chat**);
+   se no, la voce dice di usare il file.
+4. «MuW is on your watch.» al taglio nativo.
+
 ## Criteri di accettazione (parte 0)
 
 - [ ] Risposte dell'utente ad A1–A3 e B1–B5, scritte qui con l'ora.
@@ -282,6 +317,7 @@ Health dentro Strava) si scrivono dopo la prova sul telefono.
 ```
 docs/tasks/TASK-607.md
 docs/DECISIONS.md   (ADR-0472 e la sua riga nell'indice)
+docs/UI.md          (la voce «Apps and devices», dopo il merge di A)
 ```
 
 ## Fuori scope

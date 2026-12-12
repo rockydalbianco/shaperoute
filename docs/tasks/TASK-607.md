@@ -1,6 +1,6 @@
 # TASK-607 — «Apps and devices» nelle Impostazioni e l'import da Strava
 
-**Stato**: Parte 0 aperta (solo documenti) · domande all'utente in corso
+**Stato**: Parte 0 chiusa il 2026-12-12 (scelte e testi approvati) · A aspetta il turno del Coordinatore · i due passi per Strava aspettano la prova sul telefono
 **ADR**: ADR-0472 (Proposta)
 **Branch**: `docs/TASK-607-part-0` (solo documenti, nessuna PR: la raccoglie
 il lotto documenti del giorno)
@@ -255,6 +255,10 @@ Coros e Suunto (detto nella stessa proposta).
 | Apple Watch | Apple Watch | Apple Watch | Apple Watch | Apple Watch |
 | MuW is on your watch. | MuW è sul tuo orologio. | MuW ist auf deiner Uhr. | MuW est sur ta montre. | MuW está en tu reloj. |
 | Install MuW from the Watch app on your iPhone. | Installa MuW dall'app Watch del tuo iPhone. | Installiere MuW über die Watch-App auf deinem iPhone. | Installe MuW depuis l'app Watch de ton iPhone. | Instala MuW desde la app Watch de tu iPhone. |
+
+**A2 — risposta dell'utente, 2026-12-12T03:18:12Z: «Approvo»** agli otto testi
+della tabella, in en, it, de, fr, es (en e it mostrati in chat, de/fr/es
+in questa tabella).
 
 «From Apple Health», «From a file» e il loro sottotitolo, «Connect with
 Strava», «Connected as …», «Disconnect» esistono già e non cambiano. La

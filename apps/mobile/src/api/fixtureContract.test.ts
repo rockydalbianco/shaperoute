@@ -121,6 +121,8 @@ const NOT_READ_BY_THE_APP = new Set([
   "safety-checkin",
   "safety-contacts",
   "safety-live-view",
+  // Nor have the rounds of golf (TASK-552 part C3 reads it).
+  "golf-round-list",
 ]);
 
 const isRequestOrPush = (name: string): boolean => /request|push-data/.test(name);

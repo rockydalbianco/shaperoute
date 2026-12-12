@@ -193,7 +193,7 @@ type RowProps = {
   testID: string;
 };
 
-function Row({ label, detail, value, onPress, testID }: RowProps) {
+export function Row({ label, detail, value, onPress, testID }: RowProps) {
   return (
     <Tap
       style={styles.row}

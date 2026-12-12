@@ -1,9 +1,9 @@
-import type { MatchSport } from "@shaperoute/shared-types";
 import { Image, type ImageSourcePropType, StyleSheet } from "react-native";
 
 import { sportIconOf } from "../sportSigns/sportIcons";
 import { TAB_ICON_SIZE, useTabIconBright } from "../tabs/TabBar";
 import { color } from "../theme/tokens";
+import type { MatchesModeSport } from "./courtSport";
 
 /**
  * The icons of the football and five-a-side mode's tabs (TASK-552 part
@@ -20,7 +20,7 @@ const CALENDAR = {
 export type MatchesTabIconName = "today" | "matches";
 
 export function matchesTabIconOf(
-  sport: MatchSport,
+  sport: MatchesModeSport,
   name: MatchesTabIconName,
   selected: boolean,
 ): ImageSourcePropType {
@@ -37,7 +37,7 @@ export function MatchesTabIcon({
   name,
   selected,
 }: {
-  sport: MatchSport;
+  sport: MatchesModeSport;
   name: MatchesTabIconName;
   selected: boolean;
 }) {

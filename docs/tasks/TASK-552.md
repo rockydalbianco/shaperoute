@@ -1120,7 +1120,8 @@ Deciso dall'agente su delega dell'utente:
   quarti. Un tocco (ace, doppio fallo, vincente, errore) porta il set e il
   secondo dentro il set; uno aggiunto a fine partita con + / − non li ha;
 - **il risultato** sono i set vinti e persi, calcolati dai game (come vuole
-  l'API): un set lasciato a metà o pari non conta per nessuno; vinta /
+  l'API): un set pari non conta per nessuno, uno lasciato a metà
+  conta per chi è avanti nei game (è la regola dell'API); vinta /
   persa / pari dai set;
 - **singolo o doppio** (solo tennis) e **il lato** (solo padel) si scelgono
   sul foglio prima della partita e l'app li ricorda per la volta dopo, per

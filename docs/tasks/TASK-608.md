@@ -1,6 +1,6 @@
 # TASK-608 — «Share MuW» e «Rate MuW» nelle Impostazioni
 
-**Stato**: In corso · testi, posizione e scelta Android aspettano il sì dell'utente
+**Stato**: In corso · testi, posizione e Android decisi dall'utente il 2026-12-12 · codice su `feat/TASK-608-share-rate`, `SettingsPage.tsx` dopo il merge di #2296
 **ADR**: nessuno (solo questa nota; se diventa una scelta vera, numero da fork 6)
 **Branch**: `docs/TASK-608` (documenti, senza PR: lo raccoglie il lotto del
 giorno) · codice `feat/TASK-608-share-rate`
@@ -37,16 +37,23 @@ questo task arrivi col prossimo OTA. Numero dal Coordinatore (fork 6).
   piattaforma. Su Android la pagina Play è aperta a tutti solo dopo la
   promozione in produzione.
 
-## Proposta (da approvare)
+## Scelte dell'utente (2026-12-12, 03:42Z)
+
+- Testi e posizione: «Approvo» (come sotto).
+- «Rate MuW» su Android: **«Mostrala già ora»** (la proposta era
+  nasconderla fino alla produzione). `RATE_ON_ANDROID = true`: finché l'app
+  è in test chiuso, la pagina Play si apre solo per i tester; per gli altri
+  arriva con la promozione in produzione.
+
+## Proposta approvata
 
 **Posizione.** Nel gruppo «ABOUT», dopo «Privacy»: Help, Terms, Privacy,
 **Share MuW**, **Rate MuW**. Sono righe che portano fuori dall'app, come le
 pagine di «ABOUT» portano a un testo; stanno sopra «Log out».
 
-**Android.** «Rate MuW» nascosta su Android finché l'app non è in
-produzione su Google Play (`RATE_ON_ANDROID = false` in `RateMuwRow.tsx`);
-accenderla = PR di una riga + OTA, col sì dell'utente. Su iOS si vede
-subito (la pagina App Store esiste). «Share MuW» si vede ovunque.
+**Android.** Proposta: «Rate MuW» nascosta su Android fino alla
+produzione. Scelta dell'utente: visibile subito (vedi sopra). Su iOS si
+vede subito; «Share MuW» ovunque.
 
 **Testi** (en + it/de/fr/es). Il messaggio condiviso riusa la descrizione
 breve dello store di ogni lingua (`out/TASK-294/produzione/3-PIANO-BUILD.md`)
@@ -78,9 +85,9 @@ seguita dal link.
 - [ ] «Rate MuW» su iOS apre l'indirizzo App Store `?action=write-review`.
 - [ ] «Rate MuW» su Android (quando accesa) apre `market://…`; se fallisce,
       l'indirizzo https di Google Play.
-- [ ] Con `RATE_ON_ANDROID = false`, su Android la riga non c'è.
+- [ ] `RATE_ON_ANDROID = true` (scelta dell'utente); spenta, su Android la riga non c'è.
 - [ ] `app.config.*` e `package*` non toccati; nessuna dipendenza nuova.
-- [ ] Testi e posizione approvati dall'utente.
+- [x] Testi e posizione approvati dall'utente (2026-12-12).
 
 ## File toccati
 
@@ -105,7 +112,6 @@ docs/archive/COMPLETATI.md                          (branch docs, a fine task)
 - Chiedere la recensione da soli (popup, promemoria), premi o altro in
   cambio.
 - La descrizione ricca dello store (TASK-294).
-- Accendere «Rate MuW» su Android: dopo la promozione in produzione.
 
 ## Esito
 

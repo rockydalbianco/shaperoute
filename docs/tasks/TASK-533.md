@@ -598,6 +598,45 @@ server; altrove la risposta resta «Map data unavailable».
     dell'utente;
   - **G3**: l'app pianifica la vela.
 
+### Condizioni di G3 (rilettura indipendente di #2299, 2026-12-12)
+
+Il revisore ha scritto «non blocca» per #2299 (rapporto in
+`out/coordinatore/review-2299.md` del checkout principale). Queste
+condizioni valgono per G3, non per quell'unione:
+
+1. **Una vela su un percorso va nascosta ovunque, non solo negli elenchi
+   di G2b.** Usano ancora `reads.sql` / `shows` semplici:
+   - `drawing_search.py:310`;
+   - `messages.py:709` e `:1403`;
+   - `contest_entries.py:204`;
+   - `contests.py:403` e `:409`;
+   - `activities.py:921`;
+   - `activity_calendar.py:156`.
+
+   Senza `routes_sql` lì, dopo G3 chi segue qualcuno con la 1.2.2 può
+   trovare una vela su un percorso in Ricerca o nella scheda di un
+   messaggio, e avere `404` quando la apre. Vanno chiusi prima che l'app
+   mandi percorsi a vela.
+2. **«Mai un download» deve stare nella struttura.**
+   `FilesOnlyWater.elements` controlla `needs_download` e poi chiama
+   `ServerWater.elements`, che ricontrolla. Va letto con
+   `OverpassWaterSource(cache, download=False)`, così un errore di logica
+   non può mai arrivare a Overpass. Entra nella prossima PR che tocca
+   `shaperoute_api/sailing.py`.
+3. **`APP_LATER` è scritta due volte**, in
+   `services/api/tests/test_sport_registry_api.py` e in
+   `services/route-engine/tests/test_contract.py`. G3 le svuota tutte e
+   due, quando la vela entra nel contratto dell'app.
+
+**Note che restano aperte fino a G3:**
+
+- `FilesOnlyWater` serve qualsiasi file d'acqua della cache che contiene il
+  riquadro, anche quelli grandi della canoa. Una richiesta `sailing` fatta
+  a mano può quindi essere disegnata in produzione già prima di G2c:
+  nessuna rete, e nessuna app la manda.
+- `PUT /me/favorites` e `POST /group-runs` accettano `sailing` da un
+  client fatto a mano; gli elenchi la filtrano.
+
 ## Parte C — dove siamo (2026-12-04)
 
 Sessione «task-533-c-water-today». Lista dei file al Coordinatore (fork 4)

@@ -71,12 +71,7 @@ test("the hour now still counts: at 18:30 today's 18:00 shows, at 19:00 only tom
 test("a model every 3 hours: the nearest row, with its own time", () => {
   const days = windDays(threeHourly, NOW);
   expect(timesOf(days[0].hours)).toEqual([at(0, 13), at(0, 16), at(0, 19)]);
-  expect(timesOf(days[1].hours)).toEqual([
-    at(1, 10),
-    at(1, 13),
-    at(1, 16),
-    at(1, 19),
-  ]);
+  expect(timesOf(days[1].hours)).toEqual([at(1, 10), at(1, 13), at(1, 16), at(1, 19)]);
 });
 
 test("no row near an hour: that hour is left out, and a day without rows too", () => {
@@ -86,10 +81,10 @@ test("no row near an hour: that hour is left out, and a day without rows too", (
   expect(windDays(winds([]), NOW)).toEqual([]);
 });
 
-test("the run's time: today, yesterday, or with its date", () => {
-  expect(runText(new Date(at(0, 6)).toISOString(), NOW)).toBe("06:00");
-  expect(runText(new Date(at(-1, 18)).toISOString(), NOW)).toBe("Yesterday 18:00");
-  expect(runText(new Date(at(-2, 12)).toISOString(), NOW)).toBe("2026-12-14 12:00");
+test("the run's time: today, yesterday, or with its date (English clock)", () => {
+  expect(runText(new Date(at(0, 6)).toISOString(), NOW)).toBe("6:00 AM");
+  expect(runText(new Date(at(-1, 18)).toISOString(), NOW)).toBe("Yesterday 6:00 PM");
+  expect(runText(new Date(at(-2, 12)).toISOString(), NOW)).toBe("2026-12-14 12:00 PM");
 });
 
 test("the card: title, the days, arrows and km/h, the run and the notice", async () => {
@@ -113,7 +108,7 @@ test("the card: title, the days, arrows and km/h, the run and the notice", async
   expect(screen.getAllByText("–").length).toBeGreaterThan(0);
   expect(screen.getByText("km/h")).toBeTruthy();
   expect(screen.getByTestId("takeoff-wind-run").props.children).toBe(
-    "DWD ICON-D2, CC BY 4.0 · run of 06:00",
+    "DWD ICON-D2, CC BY 4.0 · run of 6:00 AM",
   );
   expect(screen.getByTestId("takeoff-wind-notice").props.children).toBe(
     TAKEOFF_WIND_NOTICE,

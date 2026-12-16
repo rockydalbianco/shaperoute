@@ -112,10 +112,7 @@ export function forgetTakeoffWinds(): void {
   asked.clear();
 }
 
-type Shown =
-  | { kind: "loading" }
-  | { kind: "none" }
-  | { kind: "ok"; winds: Winds };
+type Shown = { kind: "loading" } | { kind: "none" } | { kind: "ok"; winds: Winds };
 
 type Props = {
   siteId: number;
@@ -160,7 +157,9 @@ export function TakeoffWind({ siteId, place, baseUrl, fetchFn, nowMs }: Props) {
         setShown({
           key,
           value:
-            answer.kind === "ok" ? { kind: "ok", winds: answer.value } : { kind: "none" },
+            answer.kind === "ok"
+              ? { kind: "ok", winds: answer.value }
+              : { kind: "none" },
         });
       }
     })();

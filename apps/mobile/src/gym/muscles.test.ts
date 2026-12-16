@@ -138,3 +138,30 @@ test("the back in five: a pull, a row, a shrug, a lift and a rear fly differ", (
   expect(muscleName("mid_back", "it")).toBe("Schiena centrale");
   expect(muscleName("traps", "it")).toBe("Trapezi superiori");
 });
+
+test("the 17 muscles of before are all still here", () => {
+  // Only exercise keys are saved; muscles are worked out when read. The
+  // keys of TASK-465 stay, so nothing read from before can miss one.
+  const before = [
+    "chest",
+    "shoulders",
+    "biceps",
+    "forearms",
+    "abs",
+    "obliques",
+    "quads",
+    "adductors",
+    "traps",
+    "rear_delts",
+    "triceps",
+    "lats",
+    "lower_back",
+    "glutes",
+    "abductors",
+    "hamstrings",
+    "calves",
+  ];
+  expect(
+    before.filter((muscle) => !(MUSCLES as readonly string[]).includes(muscle)),
+  ).toEqual([]);
+});

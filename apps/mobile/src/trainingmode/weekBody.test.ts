@@ -32,6 +32,20 @@ describe("sets by muscle", () => {
     expect(count.quads).toBe(0);
   });
 
+  it("reads a workout saved before the finer body: its back in different zones", () => {
+    // Sets keep only the exercise key, so an old workout maps to the new zones.
+    const count = setsByMuscle([
+      { exercise: "lat_pulldown" },
+      { exercise: "seated_cable_row" },
+      { exercise: "shrug" },
+      { exercise: "back_extension" },
+    ]);
+    expect(count.lats).toBe(1.5);
+    expect(count.mid_back).toBe(1.5);
+    expect(count.traps).toBe(1);
+    expect(count.lower_back).toBe(1);
+  });
+
   it("leaves out an exercise the user named", () => {
     expect(setsByMuscle([{}, { exercise: "not_in_the_catalog" }])).toEqual(noSets());
   });

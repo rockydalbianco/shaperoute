@@ -1534,7 +1534,16 @@ Tre fatti per il motore:
 
 #### Le scelte dell'utente (una per volta, prima del codice)
 
-- I-1 — i campi piccoli: *(in attesa)*
+- **I-1 — i campi piccoli** (2026-12-16): alla proposta «sui campi col
+  lato corto sotto 40 m solo i numeri» l'utente: «no anche parole»; poi,
+  sulla proposta coi limiti misurati, «ok continua». Quindi: sui campi
+  piccoli numeri e **parole fino a 4 lettere**; sui campi grandi (lato
+  corto da 40 m) anche le forme e **parole fino a 8 lettere**. Una parola
+  più lunga di quanto il campo permette: l'app lo dice prima di partire.
+  Misura delle parole (`out/TASK-552-I/words.csv`, lettere del motore,
+  «block» e «round»): una lettera si legge da circa 8 m di altezza (il GPS
+  buono sbaglia di circa 3 m); 40×20: GO, CIAO, GOAL 0,84–0,90, lettere
+  16–9 m; 100×60: CAMPIONI 0,95, lettere 13 m.
 - I-2 — quali forme: *(in attesa)*
 - I-3 — il numero di maglia scritto a mano: *(in attesa)*
 - I-4 — da dove si parte nel menu, e come si salva la corsa: *(in attesa)*

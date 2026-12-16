@@ -86,6 +86,11 @@ condiviso da una giornata pubblicata che entra in classifica.
 Al massimo 5 righe per task: stato, «File toccati» occupati adesso (branch o
 PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 
+- **TASK-620 — Il post della palestra nel Feed: riepilogo stile Apple e
+  foto intere** · ADR-0474; bozzetto approvato dall'utente il 2026-12-16.
+  In corso su `feat/TASK-620-gym-feed-summary`. File: `feed/FeedPost.tsx`,
+  `gym/GymFeedSummary.tsx` (nuovo), `gym/GymFeedTile.test.tsx`, i18n
+  («Lifted») · `tasks/TASK-620.md`
 - **TASK-605 — Sport nuovi adatti alla forma** · ADR-0471; parte 0
   (solo documenti) chiusa il 2026-12-10, sette scelte e testi approvati:
   e-bike, orienteering, ghiaccio (solo registrato), corsa sul prato,

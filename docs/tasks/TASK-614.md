@@ -1,8 +1,9 @@
 # TASK-614 — «Recenti» e «Come ieri» nel diario di «Nutrition»
 
-**Stato**: In corso · parte 0 (solo documenti) chiusa il 2026-12-16 (tre
-scelte e i testi approvati dall'utente, qui sotto); prossimo: il via del
-Coordinatore alla lista dei file della parte A
+**Stato**: In corso · parte 0 chiusa il 2026-12-16 (tre scelte e i testi
+approvati dall'utente, qui sotto); A in bozza #2329 senza le chiavi i18n;
+prossimo: il turno i18n (dopo H2b → G4 → 615), le foto dal simulatore a
+turno, poi «pronta»
 **Fase**: 5 · **Branch**: `docs/TASK-614-part-0` (spinto senza PR, nel
 lotto del Coordinatore); il codice in `feat/TASK-614-a-recent-foods`
 **ADR**: nessuno nuovo: è una parte del diario di ADR-0397 e ne segue le
@@ -71,10 +72,12 @@ Come ieri nel diario», raccomandata «sì, per primo»), scelta dall'utente il
 3. «Same as yesterday» copia i `Portion` così com'erano, come «Eaten as
    planned» copia il piano: un cambio successivo al giorno prima non
    raggiunge il giorno copiato.
-4. Il tasto sta nella `MealCard` attraverso `children`, così
-   `MealCard.tsx` non cambia.
-5. Funzioni pure in file nuovi (`recentFoods.ts`, `sameAsDayBefore.ts`)
-   coi loro test; `diary.ts` non cambia.
+4. Il tasto sta nella `MealCard` attraverso `beside`, accanto ad «Add
+   food» e con lo stesso aspetto, così `MealCard.tsx` non cambia.
+5. Funzioni pure in file nuovi (`recentPortions.ts`, `sameAsDayBefore.ts`)
+   coi loro test; `diary.ts` non cambia. Il nome non è `recentFoods.ts`:
+   su un disco del Mac che ignora le maiuscole si scambierebbe con
+   `RecentFoods.tsx` e jest non troverebbe il componente.
 6. **Nessun interruttore**: la parte aggiunge e non toglie niente, e
    «Nutrition» è già accesa; esce con l'OTA del Coordinatore.
 
@@ -126,8 +129,8 @@ Per chi legge con VoiceOver o TalkBack:
 File previsti (lista da mandare al Coordinatore prima del codice):
 
 ```
-apps/mobile/src/nutrition/recentFoods.ts          (nuovo)
-apps/mobile/src/nutrition/recentFoods.test.ts     (nuovo)
+apps/mobile/src/nutrition/recentPortions.ts       (nuovo)
+apps/mobile/src/nutrition/recentPortions.test.ts  (nuovo)
 apps/mobile/src/nutrition/sameAsDayBefore.ts      (nuovo)
 apps/mobile/src/nutrition/sameAsDayBefore.test.ts (nuovo)
 apps/mobile/src/nutrition/RecentFoods.tsx         (nuovo: la lista nella scheda)
@@ -164,6 +167,17 @@ apps/mobile/src/i18n/it.ts, de.ts, fr.ts, es.ts   (al turno della coda)
   piano) e copia da un giorno scelto a mano.
 - Pasti «preferiti» o salvati con un nome.
 - Qualsiasi ordine o suggerimento che non sia «l'ultima volta».
+
+### Diario della parte A
+
+- 2026-12-16: via del Coordinatore (fork 7) alla lista, con quattro
+  condizioni: nessun file nuovo (rispettata: i recenti vengono dal diario);
+  «Come ieri» senza doppioni e senza acqua né foto (rispettata: solo su un
+  pasto vuoto, solo le porzioni); recenti per account (segnalato al
+  Coordinatore: il diario è del telefono per ADR-0397 precisazione 3, i
+  recenti non mostrano niente più del diario); guardie dei testi verdi.
+- 2026-12-16: bozza #2329 (c74d16b1). Test toccati, guardie, tsc, eslint
+  e prettier verdi in locale; `tables.test.ts` aspetta le chiavi.
 
 ## Esito
 

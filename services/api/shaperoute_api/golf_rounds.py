@@ -427,7 +427,10 @@ Me = Annotated[UserBody, Depends(current_user)]
 
 
 def golf_round_routes() -> APIRouter:
+    from shaperoute_api.golf_courses import golf_course_routes
+
     router = APIRouter(tags=["matches"], responses=ACCOUNT_ERRORS)
+    router.include_router(golf_course_routes())  # GET /golf-courses (C2)
 
     @router.get("/me/golf-rounds/{key}", responses={404: {"model": ErrorBody}})
     def get_golf_round(key: Key, rounds: Kept, user: Me) -> GolfRoundBody:

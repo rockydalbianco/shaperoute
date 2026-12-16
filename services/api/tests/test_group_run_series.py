@@ -36,6 +36,7 @@ from test_group_runs import (
     Headers,
     WallClock,
     asked,
+    block,
     error,
     going,
     public_id,
@@ -62,7 +63,13 @@ from shaperoute_api.group_run_series import (
     slot,
     zone_of,
 )
-from shaperoute_api.group_runs import GroupRunClock, GroupRuns
+from shaperoute_api.group_runs import (
+    MAX_UPCOMING,
+    TOO_MANY,
+    WHEN_WRONG,
+    GroupRunClock,
+    GroupRuns,
+)
 from shaperoute_api.push import TEXTS, PushEvent, text_of
 
 ROME = ZoneInfo("Europe/Rome")
@@ -255,6 +262,11 @@ def test_the_admin_creates_a_series_with_its_next_two_dates(
         "may_stop": True,
     }
     assert made["group_run"]["starts_at"] == "2026-11-03T12:00:00Z"
+    # Each date says its series and its number; an outing alone, none.
+    assert made["group_run"]["series_id"] == made["series"]["id"]
+    assert made["group_run"]["series_n"] == 0
+    alone = outing(client, ada, group_id, title="Alone")
+    assert alone["series_id"] is None and alone["series_n"] is None
     kept = dates(database, made["series"]["id"])
     assert [one["series_n"] for one in kept] == [0, 1]
     assert kept[0]["id"] == made["group_run"]["id"]
@@ -496,17 +508,24 @@ def test_stopping_cancels_this_and_the_next_dates_and_makes_none_after(
 
 
 def test_who_leaves_the_group_stops_its_series(
-    client: TestClient, database: Database, wall: WallClock
+    client: TestClient, database: Database, expo: FakeExpo, wall: WallClock
 ) -> None:
     ada = user(client, "ada")
+    bea = user(client, "bea", push=True)
     dan = user(client, "dan")
     group_id = group_of(client, ada)
+    member_of(client, ada, group_id, bea)
     member_of(client, ada, group_id, dan)
     coadmin(client, ada, group_id, dan)
     series_id = series(client, dan, group_id)["series"]["id"]
+    for one in dates(database, series_id):
+        going(client, bea, one["id"])
+    expo.sent.clear()
     assert (
         client.delete(f"/groups/{group_id}/membership", headers=dan).status_code == 204
     )
+    # bea went to both dates: told once.
+    assert len(sent_to(expo, "bea")) == 1
     assert (
         rows(
             database, "SELECT stopped_at FROM group_run_series WHERE id = %s", series_id
@@ -596,3 +615,146 @@ def test_a_round_takes_a_few_series_checked_longest_ago_first(
     assert [len(dates(database, one)) for one in (first, second)] == [2, 4]
     them.extend_all(limit=1)
     assert [len(dates(database, one)) for one in (first, second)] == [4, 4]
+
+
+def test_stopping_a_series_from_a_later_date_makes_no_room_for_more(
+    client: TestClient,
+) -> None:
+    """Create, then stop from date 1: date 0 stays and counts again, so the
+    loop ends at MAX_UPCOMING instead of flooding the group."""
+    ada = user(client, "ada")
+    group_id = group_of(client, ada)
+    for _ in range(MAX_UPCOMING):
+        made = series(client, ada, group_id)
+        series_id = made["series"]["id"]
+        one = [d for d in dates_of(client, series_id) if d["series_n"] == 1][0]
+        answer = client.delete(
+            f"/group-run-series/{series_id}?from_group_run_id={one['id']}",
+            headers=ada,
+        )
+        assert answer.status_code == 204, answer.text
+    assert error(create_series(client, ada, group_id), 422) == TOO_MANY
+    answer = client.post("/group-runs", json=outing_asked(group_id), headers=ada)
+    assert error(answer, 422) == TOO_MANY
+
+
+def dates_of(client: TestClient, series_id: str) -> list[dict[str, Any]]:
+    database: Database = client.app.state.accounts.database  # type: ignore[attr-defined]
+    return dates(database, series_id)
+
+
+def test_a_series_that_fails_does_not_stop_the_round(
+    client: TestClient, database: Database, wall: WallClock
+) -> None:
+    ada = user(client, "ada")
+    group_id = group_of(client, ada)
+    broken = series(client, ada, group_id)["series"]["id"]
+    sound = series(client, ada, group_id)["series"]["id"]
+    with database.connect() as conn:
+        conn.execute(
+            "UPDATE group_run_series SET time_zone = 'Mars/Olympus' WHERE id = %s",
+            (broken,),
+        )
+    wall.t = NOW + WEEK + 2 * DAY
+    clock_round(client)
+    assert len(dates(database, broken)) == 2
+    assert len(dates(database, sound)) == 4
+    checked = rows(
+        database,
+        "SELECT checked_at FROM group_run_series WHERE id = %s",
+        broken,
+    )[0]["checked_at"]
+    assert checked == wall.t
+
+
+def test_an_admin_who_blocked_the_creator_still_stops_its_series(
+    client: TestClient,
+) -> None:
+    ada = user(client, "ada")
+    dan = user(client, "dan")
+    group_id = group_of(client, ada)
+    member_of(client, ada, group_id, dan)
+    coadmin(client, ada, group_id, dan)
+    series_id = series(client, dan, group_id)["series"]["id"]
+    block(client, ada, dan)
+    path = f"/group-run-series/{series_id}"
+    assert client.delete(path, headers=ada).status_code == 204
+
+
+def test_a_hidden_group_makes_no_more_dates(
+    client: TestClient, database: Database, wall: WallClock
+) -> None:
+    ada = user(client, "ada")
+    group_id = group_of(client, ada)
+    series_id = series(client, ada, group_id)["series"]["id"]
+    with database.connect() as conn:
+        conn.execute("UPDATE groups SET hidden_at = %s WHERE id = %s", (NOW, group_id))
+    wall.t = NOW + 3 * WEEK
+    clock_round(client)
+    assert len(dates(database, series_id)) == 2
+
+
+def test_the_next_date_may_not_land_past_60_days(client: TestClient) -> None:
+    ada = user(client, "ada")
+    group_id = group_of(client, ada)
+    made = series(client, ada, group_id)
+    body = {
+        "from_group_run_id": made["group_run"]["id"],
+        "title": "Far away",
+        "starts_at": (NOW + timedelta(days=59)).isoformat(),
+        "destination": "Lake loop",
+        "time_zone": "Europe/Rome",
+    }
+    path = f"/group-run-series/{made['series']['id']}"
+    answer = client.put(path, json=body, headers=ada)
+    assert error(answer, 422) == WHEN_WRONG
+    body["starts_at"] = (NOW + timedelta(days=50)).isoformat()
+    assert client.put(path, json=body, headers=ada).status_code == 200
+
+
+def test_a_creator_back_to_a_plain_member_stops_its_series(
+    client: TestClient, database: Database, expo: FakeExpo, wall: WallClock
+) -> None:
+    """The user's choice of 2026-12-16: only the admin and the co-admins
+    have outings that repeat; the outings alone stay."""
+    ada = user(client, "ada")
+    bea = user(client, "bea", push=True)
+    dan = user(client, "dan")
+    group_id = group_of(client, ada)
+    for who in (bea, dan):
+        member_of(client, ada, group_id, who)
+    coadmin(client, ada, group_id, dan)
+    series_id = series(client, dan, group_id)["series"]["id"]
+    alone = outing(client, dan, group_id, title="Alone")
+    for one in dates(database, series_id):
+        going(client, bea, one["id"])
+    expo.sent.clear()
+    answer = client.put(
+        f"/groups/{group_id}/members/{public_id(client, dan)}/role",
+        json={"role": "member"},
+        headers=ada,
+    )
+    assert answer.status_code == 204, answer.text
+    assert all(one["cancelled_at"] is not None for one in dates(database, series_id))
+    assert len(sent_to(expo, "bea")) == 1
+    assert (
+        client.get(f"/group-runs/{alone['id']}", headers=dan).json()["status"]
+        == "upcoming"
+    )
+    wall.t = NOW + 3 * WEEK
+    clock_round(client)
+    assert len(dates(database, series_id)) == 2
+    # The admin who passes its role is a member then: its series stop too.
+    mine = series(client, ada, group_id)["series"]["id"]
+    answer = client.put(
+        f"/groups/{group_id}/members/{public_id(client, bea)}/role",
+        json={"role": "admin"},
+        headers=ada,
+    )
+    assert answer.status_code == 204, answer.text
+    assert (
+        rows(database, "SELECT stopped_at FROM group_run_series WHERE id = %s", mine)[
+            0
+        ]["stopped_at"]
+        is not None
+    )

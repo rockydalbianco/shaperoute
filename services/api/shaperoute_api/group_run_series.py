@@ -30,8 +30,11 @@ Changing or stopping «this and the next dates» (D6) tells each one who goes
 once, whatever the dates it goes to.
 
 Limits: MAX_SERIES_OF_ACCOUNT series not stopped per account and
-MAX_SERIES_OF_GROUP per group; the dates of a series are not counted in the
-upcoming outings of group_runs.MAX_UPCOMING.
+MAX_SERIES_OF_GROUP per group; while a series runs, its dates are not
+counted in the upcoming outings of group_runs.MAX_UPCOMING; once it is
+stopped they are (group_runs.COUNTED_UPCOMING_SQL), and creating a series
+checks MAX_UPCOMING too, so stopping a series from a later date makes no
+room for more.
 
 Deleting an account deletes its series (ON DELETE CASCADE); deleting a
 group, the group's.
@@ -39,6 +42,7 @@ group, the group's.
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
@@ -63,14 +67,19 @@ from shaperoute_api.db import Database
 from shaperoute_api.follows import apart_sql, reads_photo_urls
 from shaperoute_api.group_runs import (
     CANCELLED,
+    COUNTED_UPCOMING_SQL,
     DESTINATION_WRONG,
     EARLIEST,
     EVERYONE_PUBLIC,
     LATEST,
     MAX_TITLE,
+    MAX_UPCOMING,
     OUTING_SPORTS,
+    OVER_AFTER,
     SPORT_WRONG,
     STARTED,
+    TOO_MANY,
+    WHEN_WRONG,
     GroupOutingRequestBody,
     GroupRunDetailBody,
     GroupRunRequestBody,
@@ -85,6 +94,8 @@ from shaperoute_api.group_runs import (
 )
 from shaperoute_api.push import Kind, Pusher, PushEvent
 from shaperoute_api.schemas import ErrorBody
+
+log = logging.getLogger(__name__)
 
 # The next dates of a series that exist at any time (the user's choice D4).
 HORIZON = 2
@@ -279,15 +290,22 @@ class GroupRunSeries:
         )
 
     def _seen(
-        self, conn: Connection[DictRow], viewer_id: int, series_id: UUID, lock: str = ""
+        self,
+        conn: Connection[DictRow],
+        viewer_id: int,
+        series_id: UUID,
+        lock: str = "",
+        own: bool = False,
     ) -> DictRow:
         """The series, for a member of its group not kept apart from its
-        creator; 404 otherwise, as for an id that is not there."""
+        creator, and with `own` for its creator only; 404 otherwise, as for
+        an id that is not there."""
+        mine = " AND s.owner_id = %(viewer)s" if own else ""
         row = conn.execute(
             f"SELECT s.*, {_stop_sql('%(viewer)s')} AS stops"
             " FROM group_run_series s WHERE s.id = %(id)s"
             f" AND {group_member_sql('%(viewer)s', 's.group_id')}"
-            f" AND NOT {apart_sql('%(viewer)s', 's.owner_id')}{lock}",
+            f" AND NOT {apart_sql('%(viewer)s', 's.owner_id')}{mine}{lock}",
             {"id": series_id, "viewer": viewer_id},
         ).fetchone()
         if row is None:
@@ -302,14 +320,21 @@ class GroupRunSeries:
 
     def extend(self, conn: Connection[DictRow], series_id: UUID) -> list[UUID]:
         """The next HORIZON dates of the series made, those not there yet;
-        the ids made. Nothing for a series stopped, whose first date is
-        hidden, or whose creator is not in the group any more. Never a date
-        sooner than EARLIEST nor later than LATEST."""
+        the ids made. Nothing for a series stopped, whose first date or group
+        is hidden, or whose creator is no longer the admin or a co-admin
+        there. Never a date sooner than EARLIEST nor later than LATEST."""
         row = conn.execute(
             "SELECT s.* FROM group_run_series s"
             " JOIN group_runs t ON t.id = s.template_id"
+            " JOIN groups gr ON gr.id = s.group_id"
             " WHERE s.id = %s AND s.stopped_at IS NULL AND t.hidden_at IS NULL"
-            f" AND {group_member_sql('s.owner_id', 's.group_id')}",
+            " AND gr.hidden_at IS NULL"
+            # Its creator still the admin or a co-admin there (D1, and the
+            # user's choice of 2026-12-16: a plain member's series stop).
+            " AND EXISTS (SELECT 1 FROM group_members gm_owner"
+            " WHERE gm_owner.group_id = s.group_id"
+            " AND gm_owner.user_id = s.owner_id"
+            " AND gm_owner.role IN ('admin', 'coadmin'))",
             (series_id,),
         ).fetchone()
         if row is None:
@@ -345,7 +370,9 @@ class GroupRunSeries:
     def extend_all(self, limit: int = MAX_SERIES_PER_ROUND) -> list[UUID]:
         """A round of the clock: the series not stopped checked longest ago,
         `limit` of them, their next dates made. Another process skips the
-        series this one holds. The ids made."""
+        series this one holds. Each series in a transaction of its own: one
+        that fails is logged and checked all the same, and the others go on.
+        The ids made."""
         made: list[UUID] = []
         with self.database.connect() as conn:
             rows = conn.execute(
@@ -355,7 +382,11 @@ class GroupRunSeries:
                 (limit,),
             ).fetchall()
             for row in rows:
-                made.extend(self.extend(conn, row["id"]))
+                try:
+                    with conn.transaction():
+                        made.extend(self.extend(conn, row["id"]))
+                except Exception:
+                    log.exception("group run series %s: no dates made", row["id"])
             conn.execute(
                 "UPDATE group_run_series SET checked_at = %s WHERE id = ANY(%s)",
                 (self.now(), [row["id"] for row in rows]),
@@ -389,7 +420,8 @@ class GroupRunSeries:
             conn.execute("SELECT 1 FROM users WHERE id = %s FOR UPDATE", (user_id,))
             group = self.runs._group_of_member(conn, user_id, outing.group_id)
             conn.execute(
-                "SELECT 1 FROM groups WHERE id = %s FOR UPDATE", (group["id"],)
+                "SELECT 1 FROM groups WHERE id = %s FOR NO KEY UPDATE",
+                (group["id"],),
             )
             role = conn.execute(
                 "SELECT 1 FROM group_members WHERE group_id = %s AND user_id = %s"
@@ -412,6 +444,18 @@ class GroupRunSeries:
                 raise AccountError(422, "invalid_request", TOO_MANY_OF_YOURS)
             if counts["group_n"] >= MAX_SERIES_OF_GROUP:
                 raise AccountError(422, "invalid_request", TOO_MANY_IN_GROUP)
+            # The outings alone count too, and the dates of a series stopped
+            # (group_runs.COUNTED_UPCOMING_SQL): stopping a series from a
+            # later date does not make room for more.
+            upcoming = conn.execute(
+                "SELECT count(*) AS n FROM group_runs WHERE owner_id = %s"
+                " AND cancelled_at IS NULL AND starts_at > %s"
+                f" AND {COUNTED_UPCOMING_SQL}",
+                (user_id, now - OVER_AFTER),
+            ).fetchone()
+            assert upcoming is not None
+            if upcoming["n"] >= MAX_UPCOMING:
+                raise AccountError(422, "invalid_request", TOO_MANY)
             if isinstance(outing, GroupOutingRequestBody):
                 first_id = self.runs._insert_without_route(
                     conn, user_id, outing, texts, destination, group["city"], now
@@ -493,9 +537,7 @@ class GroupRunSeries:
         texts = checked_texts(body.title, body.meeting_note, body.description)
         now = self.now()
         with self.database.connect() as conn:
-            series = self._seen(conn, user_id, series_id, " FOR UPDATE OF s")
-            if series["owner_id"] != user_id:
-                raise AccountError(404, "http_error", NO_SERIES)
+            series = self._seen(conn, user_id, series_id, " FOR UPDATE OF s", own=True)
             if series["stopped_at"] is not None:
                 raise AccountError(422, "invalid_request", STOPPED)
             template = conn.execute(
@@ -550,8 +592,13 @@ class GroupRunSeries:
                 },
             ).fetchall()
             moved_ids: list[UUID] = []
-            for one in dates:
-                starts_at = slot(first_day, every, local_time, zone, one["series_n"])
+            later = [
+                slot(first_day, every, local_time, zone, one["series_n"])
+                for one in dates
+            ]
+            if any(starts_at > now + LATEST for starts_at in later):
+                raise AccountError(422, "invalid_request", WHEN_WRONG)
+            for one, starts_at in zip(dates, later, strict=True):
                 moved = (
                     starts_at != one["starts_at"]
                     or texts.meeting_note != one["meeting_note"]
@@ -596,9 +643,9 @@ class GroupRunSeries:
             series = conn.execute(
                 "SELECT s.id, s.owner_id, s.title, s.stopped_at"
                 " FROM group_run_series s WHERE s.id = %(id)s"
-                f" AND {_stop_sql('%(viewer)s')}"
-                f" AND NOT {apart_sql('%(viewer)s', 's.owner_id')}"
-                " FOR UPDATE OF s",
+                # Its creator, the admin or a co-admin, whatever the blocks:
+                # an admin who blocked the creator still stops its series.
+                f" AND {_stop_sql('%(viewer)s')}" " FOR UPDATE OF s",
                 {"id": series_id, "viewer": user_id},
             ).fetchone()
             if series is None:

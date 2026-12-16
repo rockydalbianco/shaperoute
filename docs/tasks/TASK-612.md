@@ -5,8 +5,8 @@ codice prima del sì dell'utente alla frase della privacy e del via del
 Coordinatore
 **Fase**: 5 · **Branch**: `docs/TASK-612-part-0` (spinto senza PR, nel lotto
 del Coordinatore)
-**ADR**: dal Coordinatore (chiesto il 2026-12-16) · **Migrazione**: dal
-Coordinatore (chiesta il 2026-12-16), solo additiva: una tabella nuova
+**ADR**: ADR-0476 · **Migrazione**: `0127_group_run_attended.sql`, solo
+additiva (numeri dal Coordinatore, fork 7, 2026-12-16)
 **Rimanda a**: TASK-495 / ADR-0402 (gruppi e uscite di gruppo), TASK-309
 (le corse di gruppo, `EVENTI.md`), TASK-610 / ADR-0473 (le uscite che si
 ripetono: stessi file, viene prima), TASK-602 / ADR-0468 (la forma di
@@ -92,7 +92,7 @@ membri non vedono mai la traccia. Nessuna PR, branch o task file 612.
 ### 1. Modello dati: un legame, non una copia
 
 ```
-group_run_attended                                (migrazione dal Coordinatore)
+group_run_attended                                (migrazione 0127)
   group_run_id  → group_runs ON DELETE CASCADE
   user_id       → users      ON DELETE CASCADE
   run_id        → runs       ON DELETE CASCADE    l'attività, mai copiata
@@ -239,10 +239,26 @@ Dopo TASK-610 A (#2318) e B, che toccano gli stessi file delle uscite:
 - **C — accensione**: `WHO_WAS_THERE_ON = true` e `WHO_WAS_THERE_ASK=1`
   dopo la prova sul telefono con due account.
 
+### 9b. Le condizioni del Coordinatore (fork 7, 2026-12-16)
+
+- Ordine: **dopo 610 A** (#2318, che ora tiene `group_runs.py`, `push.py`,
+  `app.py`, `data_copy.py`: chi unisce per secondo unisce `main`) **e dopo
+  610 B** (`GroupRunPage.tsx`, `GroupOutings.tsx`).
+- Lista A/B approvata in principio; codice **solo dopo il sì dell'utente
+  alla frase della privacy e il via del Coordinatore**.
+- Il legame è **opt-in per uscita e revocabile** (§1, §4).
+- **Solo i membri del gruppo vedono chi c'era** (nomi, foto, linee; §3).
+- **Chi lascia il gruppo**: i suoi legami spariscono (§4, cancellati, non
+  solo nascosti).
+- **Nessuna push di richiesta** a chi ha spento le push o ha messo «Mute»
+  al gruppo (§5).
+- **Un tetto alle richieste**: al più **una push per persona e uscita**
+  (`attended_asked_at`, §5).
+
 ## File (mandati al Coordinatore il 2026-12-16, prima del codice)
 
 A — server:
-- nuovo `services/api/migrations/NNNN_group_run_attended.sql`
+- nuovo `services/api/migrations/0127_group_run_attended.sql`
 - nuovo `services/api/shaperoute_api/group_run_attended.py`
 - nuovo `services/api/tests/test_group_run_attended.py`
 - `services/api/shaperoute_api/group_runs.py` (ganci piccoli; dopo 610 A)

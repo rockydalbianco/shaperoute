@@ -108,20 +108,26 @@ def test_a_word_with_the_pen_up_and_its_walks_are_in_the_contract() -> None:
     assert result.points[0] != result.points[-1]
 
 
+# Drawn by the API before the app plans it: sailing since TASK-533 part G2b,
+# planned by the app with part G3, which adds it to the app's contract (until
+# then packages/shared-types keeps it recorded without a shape).
+APP_LATER = ("sailing",)
+
+
 def test_shapes_activities_and_limits_match() -> None:
     contract = _load("contract.json")
+    app = [activity for activity in API_ACTIVITIES if activity not in APP_LATER]
     assert contract == {
         "shapes": list(SUPPORTED_SHAPES),
         # The shapes that may be asked with the pen up (TASK-223).
         "pen_up_shapes": [name for name in SUPPORTED_SHAPES if in_pieces(name)],
         # The API's: the engine's and the walk, drawn as a run (TASK-371).
-        "activities": list(API_ACTIVITIES),
+        "activities": app,
         "min_distance_m": MIN_DISTANCE_M,
         "max_distance_m": MAX_DISTANCE_M,
         # Those of each activity of the contract (TASK-190).
         "distance_limits_m": {
-            activity: list(API_DISTANCE_LIMITS_M[activity])
-            for activity in API_ACTIVITIES
+            activity: list(API_DISTANCE_LIMITS_M[activity]) for activity in app
         },
         "letters": sorted(ALPHABET),
         "max_word_letters": MAX_WORD_LETTERS,

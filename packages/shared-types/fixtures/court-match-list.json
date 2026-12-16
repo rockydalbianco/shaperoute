@@ -1,0 +1,73 @@
+{
+  "activity": "basketball",
+  "from": "2026-08-01",
+  "to": "2027-07-31",
+  "matches": [
+    {
+      "id": "b2c3d4e5f6071829",
+      "started_at": "2026-11-02T18:30:00Z",
+      "distance_m": 3060.0,
+      "duration_s": 3060,
+      "indoor": false,
+      "format": null,
+      "team": null,
+      "opponent": null,
+      "position": null,
+      "score_us": null,
+      "score_them": null,
+      "sets": null,
+      "taps": {
+        "two": 0,
+        "three": 0,
+        "free_throw": 0,
+        "rebound": 0,
+        "assist": 0,
+        "foul": 0
+      },
+      "points": 0
+    },
+    {
+      "id": "a1b2c3d4e5f60718",
+      "started_at": "2026-11-01T18:30:00Z",
+      "distance_m": 5100.0,
+      "duration_s": 4590,
+      "indoor": false,
+      "format": null,
+      "team": "Bar Sport",
+      "opponent": "Real Stazione",
+      "position": "point_guard",
+      "score_us": 58,
+      "score_them": 52,
+      "sets": null,
+      "taps": {
+        "two": 2,
+        "three": 1,
+        "free_throw": 1,
+        "rebound": 1,
+        "assist": 1,
+        "foul": 1
+      },
+      "points": 8
+    }
+  ],
+  "totals": {
+    "played": 2,
+    "wins": 1,
+    "draws": 0,
+    "losses": 0,
+    "taps": {
+      "two": 2,
+      "three": 1,
+      "free_throw": 1,
+      "rebound": 1,
+      "assist": 1,
+      "foul": 1
+    },
+    "points": 8,
+    "distance_m": 8160.0
+  },
+  "records": {
+    "points": { "id": "a1b2c3d4e5f60718", "value": 8.0 },
+    "distance": { "id": "a1b2c3d4e5f60718", "value": 5100.0 }
+  }
+}

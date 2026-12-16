@@ -21,6 +21,8 @@ import { LanguageSetting } from "../settings/LanguageSetting";
 import { NotificationsSetting } from "../settings/NotificationsSetting";
 import { PhoneSetting } from "../settings/PhoneSetting";
 import { PostLinksSetting } from "../settings/PostLinksSetting";
+import { RateMuwRow } from "../settings/RateMuwRow";
+import { ShareMuwRow } from "../settings/ShareMuwRow";
 import { SportSetting } from "../settings/SportSetting";
 import { StyleSetting } from "../settings/StyleSetting";
 import { ToneSetting } from "../settings/ToneSetting";
@@ -232,6 +234,9 @@ export function SettingsPage({
         <Section label={t("ABOUT")} testID="settings-group-about">
           <GroupCard testID="settings-card-about">
             <AboutRows onOpen={onAbout} />
+            {/* The phone's sheet with getmuw.app, and the store's page (TASK-608). */}
+            <ShareMuwRow />
+            <RateMuwRow />
           </GroupCard>
         </Section>
       </Cascade>

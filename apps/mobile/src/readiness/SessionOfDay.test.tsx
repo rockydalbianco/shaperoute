@@ -52,7 +52,9 @@ beforeEach(() => {
 
 describe("SessionOfDay", () => {
   it("shows nothing without rows", async () => {
-    const { toJSON } = await render(<SessionOfDay rows={[]} hue={HUE} onOpen={jest.fn()} />);
+    const { toJSON } = await render(
+      <SessionOfDay rows={[]} hue={HUE} onOpen={jest.fn()} />,
+    );
     expect(toJSON()).toBeNull();
   });
 
@@ -121,12 +123,18 @@ describe("SessionOfDay", () => {
   it("opens the page asked for: the category or the practice, which closes", async () => {
     const onClose = jest.fn();
     await render(
-      <SessionTargetPage target={{ kind: "stretch", key: "running_after" }} onClose={onClose} />,
+      <SessionTargetPage
+        target={{ kind: "stretch", key: "running_after" }}
+        onClose={onClose}
+      />,
     );
     expect(screen.getByText("stretch page running_after")).toBeTruthy();
     await fireEvent.press(screen.getByTestId("stretch-page-close"));
     await render(
-      <SessionTargetPage target={{ kind: "yoga", key: "yoga_relax" }} onClose={onClose} />,
+      <SessionTargetPage
+        target={{ kind: "yoga", key: "yoga_relax" }}
+        onClose={onClose}
+      />,
     );
     expect(screen.getByText("yoga page yoga_relax")).toBeTruthy();
     await fireEvent.press(screen.getByTestId("yoga-page-close"));

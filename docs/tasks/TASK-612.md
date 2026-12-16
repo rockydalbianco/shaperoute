@@ -255,6 +255,16 @@ Dopo TASK-610 A (#2318) e B, che toccano gli stessi file delle uscite:
 - **Un tetto alle richieste**: al più **una push per persona e uscita**
   (`attended_asked_at`, §5).
 
+### 9c. Dove si riparte (Coordinatore, 2026-12-16)
+
+- Parte 0 annotata dal Coordinatore (88822b71, nel lotto docs del
+  2026-12-17).
+- **A server**: aspetta #2318 (610 A) in `main`; poi la lista esatta dei
+  file al Coordinatore e il suo via.
+- **PR della privacy**, al turno del Coordinatore: nella stessa PR anche la
+  parola «water» / «acqua» nell'elenco dei dati che restano sul telefono
+  (TASK-611, sì dell'utente «Sì, al prossimo giro»), nelle cinque lingue.
+
 ## File (mandati al Coordinatore il 2026-12-16, prima del codice)
 
 A — server:

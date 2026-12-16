@@ -7,10 +7,11 @@ Overpass does not answer for one. Where it sails is the user's choice «Come
 la canoa» (2026-12-10): the seaside places of «Explore» for the canoe
 (FIRST_BEACHES and beach_catalog.PLACES) and the lakes of the catalogue
 large enough for a boat, above MIN_LAKE_KM2. Each gets one file, whose box
-contains what the longest sail (10 NM) asks from any start near it: within REACH_M of the
-town of a seaside place, anywhere on a lake. Long sails at sea are refused
-past 5 NM (`sea_distance`), but only once the water is read: the file must
-hold the 10 NM box too, or the answer would be «Map data unavailable».
+contains what the longest sail (10 NM) asks from any start near it: within
+REACH_M of the town of a seaside place, anywhere on a lake. Long sails at
+sea are refused past 5 NM (`sea_distance`), but only once the water is read:
+the file must hold the 10 NM box too, or the answer would be «Map data
+unavailable».
 
     python -m shaperoute_api.sail_water_boxes --waters water.geojsonseq
 

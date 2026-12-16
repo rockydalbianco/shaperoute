@@ -5422,4 +5422,15 @@ export const DE: Table = {
   "A model's forecast, not a measurement: the decision to fly is yours.":
     "Eine Modellvorhersage, keine Messung: Ob du fliegst, entscheidest du.",
   // end of TASK-609
+  // TASK-611: water in the diary
+  Water: "Wasser",
+  "+ 1 glass": "+ 1 Glas",
+  "{done} of {target} {unit}": "{done} von {target} {unit}",
+  "Glass size": "Glasgröße",
+  "My daily water": "Mein Wasser pro Tag",
+  "{unit} a day": "{unit} pro Tag",
+  "Optional. MuW doesn't suggest a number.": "Optional. MuW schlägt keine Zahl vor.",
+  "Add a glass of {size}": "Ein Glas mit {size} hinzufügen",
+  "Remove a glass": "Ein Glas entfernen",
+  // end of TASK-611
 };

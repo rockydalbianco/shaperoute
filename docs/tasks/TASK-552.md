@@ -1807,6 +1807,171 @@ apps/mobile/src/i18n/it.ts, de.ts, es.ts, fr.ts    (a turno)
 dell'utente), l'OTA, la prova sul telefono con un giro vero (dopo
 l'accensione del golf).
 
+### Disegna sul campo (I) — 2026-12-16
+
+**Anticipo della scelta 10.** La scelta 10 diceva «dopo che i sei sport
+sono usciti». Il 2026-12-12 l'utente: «vai avanti anche con il disegno sul
+campo». La parte I parte quindi adesso, prima dell'uscita dei sei sport;
+resta spenta dietro un interruttore suo finché l'utente non dice di
+accenderla.
+
+**Cosa è**: una piccola forma (cuore, stella, numero di maglia) da correre
+sul prato di un campo che OpenStreetMap conosce (o toccato sui due angoli,
+B5c), piazzata libera dentro il rettangolo del campo come la forma delle
+ciaspole (TASK-413), girata col campo; la corsa finisce nel Feed come ogni
+disegno.
+
+#### Le misure (prima del codice, motore non toccato)
+
+Banco e dati in `out/TASK-552-I/` della copia principale
+(`RISULTATI.md`, `results/`). 65 campi da calcio e calcetto di OSM a
+Levico Terme, Caldonazzo e Trento (23 col lato corto sotto 25 m, 19 fra 25
+e 40, 23 da 40 in su) e i rettangoli 100×60 e 40×20. La forma è il
+percorso; una corsa simulata con l'errore del GPS (σ 2 m buono, 4 m medio)
+misurata con `metrics.hausdorff_similarity` del motore:
+
+| rettangolo | forma | metri | σ 2 m | σ 4 m |
+|---|---|---|---|---|
+| 40×20 | cuore / stella | 57 / 64 | 0,60 / 0,68 | 0,22 / 0,38 |
+| 40×20 | una cifra / due cifre | 83–198 / 196–408 | 0,83 / 0,92 | 0,69 / 0,84 |
+| 60×40 | cuore / stella | 127 / 145 | 0,81 / 0,80 | 0,63 / 0,64 |
+| 100×60 | cuore / stella | 198 / 225 | 0,86 / 0,90 | 0,72 / 0,81 |
+| 100×60 | una cifra / due cifre | 291–694 / 688–1428 | 0,95 / 0,97 | 0,90 / 0,94 |
+
+Sui campi veri, col GPS buono, cuore e stella sono riconoscibili
+(Hausdorff ≥ 0,80) sul 100 % dei campi col lato corto da 40 m in su e su
+**nessuno** dei campi da calcetto (lato corto sotto 25 m); i numeri di due
+cifre su tutti. Tempo di calcolo: 0,08 ms per piazzare la forma.
+
+Tre fatti per il motore:
+
+- le cifre 0–9 **non ci sono** (solo le lettere A–Z): vanno disegnate e
+  approvate a occhio, come ogni forma nuova (ADR-0036);
+- `shape_similarity` (tolleranza 2 % del perimetro) boccia anche corse
+  buone a questa scala, e `score_track` (40 m) dà 100 a tutto: sul campo
+  la somiglianza del piano è 1 (la forma è il percorso, come la neve) e il
+  punteggio della corsa vuole una tolleranza sua;
+- le forme sono corte: 150–290 m cuore e stella su un campo grande.
+
+#### Scelte tecniche (deciso dall'agente su delega dell'utente)
+
+- **La forma è il percorso**, come sulla neve: nessuna rete, nessuna
+  ricerca. Il motore riceve i quattro angoli del campo (quelli di
+  `/pitches` o dei due tocchi) e piazza la forma il più grande possibile
+  dentro il rettangolo, **2 m dentro le linee**, coi lati del campo:
+  cuore e stella dritti sul lato lungo o sul corto, dove vengono più
+  grandi; i numeri sempre dritti e leggibili dal lato lungo più vicino a
+  chi chiede. Nessuna rotazione libera: il campo dà il verso.
+- **Moduli nuovi, fuori dall'impronta del motore**: `pitch_shape.py` e le
+  cifre (`numbers.py`, `numbers.json`) in un `PITCH_ONLY` di
+  `route_store.py`, come `SNOW_ONLY`: nessun percorso tenuto cambia, la
+  prova «stessi percorsi» (`test_same_routes`) passa senza riga in
+  `SAME_ROUTES_AS`. Nessun tocco a `models.py`, `schemas.py`, `jobs.py`:
+  `engine.zip` non cambia.
+- **Le cifre**: a blocchi come le lettere «block», un tratto, ripercorse
+  fino all'inizio (nessuna base sotto che le unisca e le confonda); il
+  foglio delle cifre va all'utente prima della PR (ADR-0036).
+- **La richiesta col campo** è una rotta sua, `POST /pitch-shape` (angoli,
+  forma o numero), sincrona: il calcolo dura meno di un millisecondo, non
+  serve la coda di `jobs.py`. Solo con l'account; nessuna chiamata a
+  Overpass (gli angoli li ha già l'app).
+- **Il punteggio della corsa** sul campo: tolleranza proporzionale alla
+  forma, non i 40 m della strada; si misura nella parte app con la prova
+  sul telefono, prima di mostrarlo. Finché non c'è, il disegno nel Feed
+  esce senza punteggio.
+
+#### Le scelte dell'utente (una per volta, prima del codice)
+
+- **I-1 — i campi piccoli** (2026-12-16): alla proposta «sui campi col
+  lato corto sotto 40 m solo i numeri» l'utente: «no anche parole»; poi,
+  sulla proposta coi limiti misurati, «ok continua». Quindi: sui campi
+  piccoli numeri e **parole fino a 4 lettere**; sui campi grandi (lato
+  corto da 40 m) anche le forme e **parole fino a 8 lettere**. Una parola
+  più lunga di quanto il campo permette: l'app lo dice prima di partire.
+  Misura delle parole (`out/TASK-552-I/words.csv`, lettere del motore,
+  «block» e «round»): una lettera si legge da circa 8 m di altezza (il GPS
+  buono sbaglia di circa 3 m); 40×20: GO, CIAO, GOAL 0,84–0,90, lettere
+  16–9 m; 100×60: CAMPIONI 0,95, lettere 13 m.
+- I-2 — quali forme: *(in attesa)*
+- I-3 — il numero di maglia scritto a mano: *(in attesa)*
+- I-4 — da dove si parte nel menu, e come si salva la corsa: *(in attesa)*
+
+#### Le parti
+
+Prima del codice di ognuna la lista al Coordinatore. Interruttore
+`PITCH_DRAW_ON` (spento) nell'app.
+
+**I1 — motore** (`feat/TASK-552-i1-pitch-shape-engine`), **a turno**
+(coda del Coordinatore 2026-12-12: 533 G2b → 605 A1 → 601 A2 → 552 I); PR
+che unisce l'utente, dopo una rilettura indipendente:
+
+```
+services/route-engine/route_engine/pitch_shape.py      (nuovo: plan_on_pitch(corners, shape | number) → RouteResult)
+services/route-engine/route_engine/numbers.py          (nuovo: le cifre, come words.py legge letters_block.json)
+services/route-engine/route_engine/numbers.json        (nuovo: le cifre 0–9, approvate a occhio)
+services/route-engine/tests/test_pitch_shape.py        (nuovo)
+services/route-engine/tests/test_numbers.py            (nuovo)
+services/api/shaperoute_api/route_store.py             (PITCH_ONLY fra i file mai tenuti)
+services/api/tests/test_pitch_fingerprint.py           (nuovo: nessun modulo che disegna altro li importa; impronta ferma)
+```
+
+- [ ] La forma sta tutta nel rettangolo ristretto di 2 m, il più grande
+      possibile, coi lati del campo; chiusa, parte e finisce nello stesso
+      punto; i metri sono la sua lunghezza.
+- [ ] Un campo sotto la misura minima della scelta I-1 dà un errore suo
+      (`PitchTooSmallError`), mai una forma illeggibile.
+- [ ] Le cifre 0–9 come le ha approvate l'utente; i numeri da 1 a 99.
+- [ ] Test deterministici (rettangoli finti, nessuna rete); la riga di
+      comando `python -m route_engine.pitch_shape` per il banco.
+- [ ] Prova «stessi percorsi»: `test_same_routes` verde, impronta ferma
+      (`test_pitch_fingerprint`).
+
+**I2 — API e contratto** (`feat/TASK-552-i2-pitch-shape-api`), dopo I1:
+
+```
+services/api/shaperoute_api/pitch_shapes.py            (nuovo: POST /pitch-shape)
+services/api/shaperoute_api/matches.py                 (una riga: la rotta dentro install_matches, accanto a /pitches; a turno)
+services/api/tests/test_pitch_shapes_api.py            (nuovo)
+packages/shared-types/src/pitchShape.ts                (nuovo)
+packages/shared-types/src/index.ts                     (una riga)
+packages/shared-types/fixtures/pitch-shape.json        (nuovo)
+packages/shared-types/test/pitchShape.test.ts          (nuovo)
+docs/API.md                                            (la rotta)
+```
+
+- [ ] Angoli controllati come in `PUT /me/matches` (quattro, lati 15–130 m);
+      forma fra quelle della scelta I-2 o numero 1–99; 422 altrimenti.
+- [ ] Risposta: punti, metri, centro, rotazione; 422 `pitch_too_small`
+      per un campo sotto la misura minima.
+- [ ] Solo con l'account; limite di richieste come `/pitches`.
+
+**I3 — app** (`feat/TASK-552-i3-pitch-draw-app`), dopo I2; lista precisa al
+Coordinatore quando ci si arriva (oggi a occhio):
+
+```
+apps/mobile/src/pitchDraw/pitchDrawOn.ts               (nuovo: PITCH_DRAW_ON = false)
+apps/mobile/src/pitchDraw/PitchDrawScreen.tsx          (nuovo: il campo, la scelta della forma, l'anteprima)
+apps/mobile/src/pitchDraw/pitchDrawRoute.ts            (nuovo: dalla risposta a un percorso da correre)
+apps/mobile/src/api/pitchShape.ts                      (nuovo)
+apps/mobile/src/pitchDraw/*.test.ts(x)                 (nuovi)
++ il punto d'ingresso della scelta I-4 (a turno) e i testi (i18n, a turno)
+```
+
+- [ ] Dopo il campo (OSM o due tocchi) la scelta della forma, l'anteprima
+      sul campo coi metri, «Start».
+- [ ] La corsa registrata esce nel Feed come ogni disegno; senza
+      punteggio finché la tolleranza del campo non è provata.
+- [ ] Testi in inglese col sì dell'utente; de/es/fr col sì dell'utente.
+- [ ] Prova sul telefono su un campo vero (Levico o Caldonazzo) prima
+      dell'accensione: la corsa vera deve somigliare al banco.
+
+#### Cosa resta (2026-12-16)
+
+- Le scelte I-1…I-4 dell'utente.
+- Il foglio delle cifre all'utente.
+- I1 al turno del motore; poi I2, I3; la prova sul telefono;
+  l'accensione col sì dell'utente.
+
 ## Criteri di accettazione
 
 - [x] Parte 0: le scelte 1–12 e 1 bis hanno una risposta dell'utente, scritta qui.

@@ -357,6 +357,11 @@ Se D2–D5 cambiano, la frase si riscrive prima di chiedere il sì.
   l'inizio, a chi aveva detto «I'm going» o l'ha organizzata e ha
   un'attività che combacia non aggiunta e senza «No»; mai con le push
   spente o il gruppo in «Mute»; aggiungere non avvisa nessuno.
+- **D5 — Togliere** (2026-12-16, «Sì, così»): chi l'ha aggiunta la toglie
+  quando vuole («Remove my activity»); l'admin e i co-admin del gruppo
+  tolgono quella di un altro dall'uscita («Remove from the outing», ruolo
+  nel `WHERE`); chi lascia il gruppo o è rimosso perde subito i suoi
+  legami in quel gruppo.
 
 ## Fuori da questa versione
 

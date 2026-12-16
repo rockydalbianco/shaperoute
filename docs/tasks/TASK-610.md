@@ -1,10 +1,11 @@
 # TASK-610 — Le uscite di gruppo che si ripetono
 
-**Stato**: In corso · parte 0 (solo documenti): piano, lista dei file,
-domande di prodotto (D1–D6, una per volta) e testi da approvare
+**Stato**: In corso · parte 0 (solo documenti) chiusa il 2026-12-16: le sei
+scelte dell'utente e i testi approvati sono scritti qui; prossimo: la parte A
+(server, migrazione 0126) al via del Coordinatore, dopo #2302 in `main`
 **Fase**: 5 · **Branch**: `docs/TASK-610-part-0` (spinto senza PR, nel lotto
 del Coordinatore)
-**ADR**: ADR-0473 (proposta) · numeri dal Coordinatore (fork 6, 2026-12-12)
+**ADR**: ADR-0473 (accettata il 2026-12-16) · numeri dal Coordinatore (fork 6, 2026-12-12)
 **Migrazione**: `0126_group_run_series.sql` per la parte A, solo additiva
 (tabella della serie + colonne facoltative sulle uscite, nessuna riscrittura)
 **Rimanda a**: TASK-495 / ADR-0402 (gruppi e uscite di gruppo), TASK-309
@@ -289,6 +290,10 @@ Montag…); in francese «Chaque mardi»; in spagnolo «Cada martes». I nomi
 dei giorni vengono da `Intl` nella lingua dell'app.
 
 ## Risposte dell'utente
+
+- **Testi** (2026-12-16, «Sì, approvo»): la tabella «Testi da approvare»
+  così com'è, nelle cinque lingue, con i limiti di 3 serie attive per
+  account e 5 per gruppo che i due testi dei limiti dicono.
 
 (Una per volta; qui la risposta con la data, poi l'ADR.)
 

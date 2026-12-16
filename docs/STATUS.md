@@ -86,9 +86,10 @@ condiviso da una giornata pubblicata che entra in classifica.
 Al massimo 5 righe per task: stato, «File toccati» occupati adesso (branch o
 PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 
-- **TASK-610 — Le uscite di gruppo che si ripetono** · ADR-0473 (proposta);
-  parte 0 (solo documenti): piano, file, domande D1–D6 all'utente una per
-  volta, testi in cinque lingue. Migrazione 0126 per la parte A. File: — ·
+- **TASK-610 — Le uscite di gruppo che si ripetono** · ADR-0473; parte 0
+  (solo documenti) chiusa il 2026-12-16, sei scelte e testi approvati.
+  Prossimo: A (server, migrazione 0126) al via del Coordinatore, dopo #2302
+  in `main`; poi B (app, spenta), C (accensione). File: — ·
   `tasks/TASK-610.md`
 - **TASK-605 — Sport nuovi adatti alla forma** · ADR-0471; parte 0
   (solo documenti) chiusa il 2026-12-10, sette scelte e testi approvati:

@@ -719,14 +719,14 @@ lasciando le righe d'indice.
 - ADR-0469 — Il video delle partite (TASK-593): per tutti gli sport di squadra e di circolo (calcio, calcetto, pallavolo, basket, golf, tennis), solo le partite e non le attività singole; un pulsante «Watch live» col link a una diretta esterna (YouTube, Twitch, Facebook) e la push «in diretta» a chi segue la squadra; nessun video ospitato da MuW e nessuna promessa di video in app prima della società · 2026-12-08 · Attiva
 - ADR-0470 — «Pronto oggi?» (TASK-603): un numero di prontezza 0–100 da regole fisse sul telefono (allenamenti, sonno, calorie; battito a riposo, HRV e «How do you feel?» se l'utente li vuole), la parola Train / Go easy / Rest coi due motivi, la seduta del giorno in watt, andature, palestra dal Coach, yoga e stretching; un consiglio, non un parere medico; notifica locale alle 7:30 senza numero; funziona senza account · 2026-12-09 · Accettata
 - ADR-0471 — Sport nuovi adatti alla forma (TASK-605): e-bike disegnato come bici, cicloturismo su una rete nuova `touring` con zone dall'estratto OSM solo dal server, orienteering coi punti di controllo sul percorso già disegnato, ghiaccio solo registrato, corsa sul prato su un'area libera (`grass.py`, con TASK-552 I); vela che disegna in TASK-533 G, droni e regate fuori · 2026-12-10 · Attiva
-- ADR-0473 — Le uscite di gruppo che si ripetono (TASK-610): una regola (`group_run_series`: ogni 1 o 2 settimane, giorno e ora nel fuso IANA di chi crea) e le date generate come righe vere di `group_runs`, idempotenti su `(series_id, series_day)`; le 19:00 restano le 19:00 col cambio dell'ora; «solo questa data» o «questa e le prossime»; nessuna push per le date generate; spento di default · 2026-12-12 · Proposta
+- ADR-0473 — Le uscite di gruppo che si ripetono (TASK-610): una regola (`group_run_series`: ogni 1 o 2 settimane, giorno e ora nel fuso IANA di chi crea) e le date generate come righe vere di `group_runs`, idempotenti su `(series_id, series_day)`; le 19:00 restano le 19:00 col cambio dell'ora; «solo questa data» o «questa e le prossime»; nessuna push per le date generate; solo admin e co-admin, ogni 1 o 2 settimane, senza fine, le prossime 2 date; spento di default · 2026-12-16 · Accettata
 
 
 ## Voci nuove
 
 ## ADR-0473 — Le uscite di gruppo che si ripetono: una regola e le date vere, nel fuso di chi crea
 
-**Stato**: Proposta · 2026-12-12 · TASK-610. Numero dal Coordinatore
+**Stato**: Accettata · 2026-12-16 · TASK-610 (proposta il 2026-12-12). Numero dal Coordinatore
 (fork 6). Le scelte di prodotto sono dell'utente, nella parte 0
 (`tasks/TASK-610.md`, «Domande di prodotto»); il resto deciso
 dall'agente su delega dell'utente.
@@ -737,7 +737,13 @@ uscita di gruppo si crea a mano (TASK-309, TASK-495 / ADR-0402).
 «fuori da questa versione». L'utente il 2026-12-12: «Sì, le 5 dei filoni»,
 «Sì, avvia le prime due».
 
-**Decisione** (proposta, da confermare con le risposte D1–D6):
+**Decisione** (con le sei scelte dell'utente del 2026-12-12 e 2026-12-16
+in `tasks/TASK-610.md`: D1 solo admin e co-admin creano una serie; D2 ogni
+settimana o ogni 2 settimane, niente mensile; D3 nessuna data di fine,
+«Stop repeating»; D4 le prossime 2 date, nel Feed solo la prossima; D5 una
+push quando nasce la serie, «I'm going» data per data; D6 «Only this date»
+o «This and the next dates». Testi approvati il 2026-12-16, «Sì,
+approvo»):
 - **Una regola e le date vere**: `group_run_series` (migrazione 0126, solo
   additiva) tiene ritmo (`every_weeks` 1 o 2), giorno della settimana, ora
   e nome IANA del fuso di chi crea, la prima data, i testi; ogni data è una

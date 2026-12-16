@@ -19,7 +19,11 @@ without changing them):
 - Overpass is asked once a cell, never once a person: the query holds the
   cell's box and nothing else. The answer is kept on disk for KEEP_DAYS,
   an empty one too, under the cell's name alone, written whole (a file
-  beside it, then renamed);
+  beside it, then renamed), its time cut to the day (so it cannot be
+  matched with an access log line); each write deletes the files older
+  than KEEP_DAYS, as the privacy policy promises;
+- an Overpass answer with a «runtime error» remark (out of time or of
+  memory: Overpass then sends no elements) is no answer, and is not kept;
 - one request to Overpass at a time, waiting LOCK_WAIT_S at most; a cell
   not answered is left alone MISS_KEEP_S; Overpass's answer is read up to
   MAX_ANSWER_BYTES, within WAIT_S; 503 `map_data_unavailable` when it does
@@ -36,7 +40,9 @@ import json
 import logging
 import math
 import os
+import re
 import threading
+import time
 import urllib.parse
 import urllib.request
 from collections.abc import Callable, Sequence
@@ -60,6 +66,7 @@ from shaperoute_api.accounts import (
     accounts_of,
     current_user,
 )
+from shaperoute_api.golf_rounds import OSM_ID_PATTERN
 from shaperoute_api.pitches import (
     CELL_DEG,
     DEGREE_M,
@@ -86,6 +93,8 @@ HOLES_MARGIN_M = 3000.0
 ROUND_DECIMALS = 3
 # What Overpass may answer for a cell, and what the API reads of it.
 MAX_ANSWER_BYTES = 8 * 1024 * 1024
+# Overpass's answer is read so many bytes at a time, against one deadline.
+READ_CHUNK_BYTES = 64 * 1024
 # What an answer of the API holds at most.
 MAX_COURSES = 5
 MAX_HOLES = 18
@@ -297,9 +306,12 @@ def courses_of(elements: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
         if len(ring) > OUTLINE_MAX_POINTS:
             ring = list(shape.convex_hull.exterior.coords)[:OUTLINE_MAX_POINTS]
         name = str((element.get("tags") or {}).get("name", "")).strip()[:MAX_NAME]
+        course_id = f"{element.get('type')}/{element.get('id')}"
+        if not re.fullmatch(OSM_ID_PATTERN, course_id):
+            continue
         kept.append(
             {
-                "id": f"{element['type']}/{element['id']}",
+                "id": course_id,
                 "name": name or None,
                 "outline": [list(_latlon(origin, x, y)) for x, y in ring],
                 "holes": [own[number] for number in sorted(own)],
@@ -366,7 +378,7 @@ def query_of(cell: Cell) -> str:
     )
 
 
-def overpass(query: str) -> dict[str, Any]:
+def overpass(query: str, clock: Callable[[], float] = time.monotonic) -> dict[str, Any]:
     """One request to the Overpass server the API uses, with its
     User-Agent, waiting WAIT_S at most and reading MAX_ANSWER_BYTES."""
     import osmnx as ox
@@ -378,13 +390,32 @@ def overpass(query: str) -> dict[str, Any]:
     )
     try:
         with urllib.request.urlopen(request, timeout=WAIT_S) as answer:
-            raw = answer.read(MAX_ANSWER_BYTES + 1)
-        if len(raw) > MAX_ANSWER_BYTES:
-            raise CoursesUnavailable("Overpass's answer is too long")
+            raw = read_whole(answer, clock)
         result: dict[str, Any] = json.loads(raw)
-    except (OSError, ValueError) as exc:
-        raise CoursesUnavailable(str(exc)) from exc
+    except (OSError, ValueError, RecursionError) as exc:
+        raise CoursesUnavailable(type(exc).__name__) from exc
+    if not isinstance(result, dict):
+        raise CoursesUnavailable("Overpass's answer is not an object")
     return result
+
+
+def read_whole(answer: Any, clock: Callable[[], float] = time.monotonic) -> bytes:
+    """Overpass's answer, MAX_ANSWER_BYTES at most, read within WAIT_S in
+    all (the socket's timeout counts each read alone, and an answer
+    trickling in would hold the lock)."""
+    deadline = clock() + WAIT_S
+    chunks: list[bytes] = []
+    size = 0
+    while True:
+        if clock() > deadline:
+            raise CoursesUnavailable("Overpass answered too slowly")
+        chunk = answer.read(READ_CHUNK_BYTES)
+        if not chunk:
+            return b"".join(chunks)
+        size += len(chunk)
+        if size > MAX_ANSWER_BYTES:
+            raise CoursesUnavailable("Overpass's answer is too long")
+        chunks.append(chunk)
 
 
 # One request to Overpass at a time, for every cell; the cells not answered.
@@ -433,27 +464,58 @@ class GolfCourses:
             if self.misses.recent(cell):
                 raise CoursesUnavailable("a cell not answered a moment ago")
             try:
-                answer = self.fetch(query_of(cell))
-                elements = answer.get("elements")
-                if not isinstance(elements, list):
-                    raise CoursesUnavailable("no elements in Overpass's answer")
+                courses = self._asked(cell)
             except CoursesUnavailable:
                 self.misses.remember(cell)
                 raise
-            courses = courses_of(elements)
-            self.folder.mkdir(parents=True, exist_ok=True)
-            path = self.path(cell)
-            partial = path.with_suffix(".part")
-            partial.write_text(
-                json.dumps({"fetched_at": self.now().isoformat(), "courses": courses}),
-                encoding="utf-8",
-            )
-            os.replace(partial, path)
+            except Exception as exc:
+                # Odd elements, a full disk…: no 500 that would ask
+                # Overpass again at the next request.
+                self.misses.remember(cell)
+                raise CoursesUnavailable(type(exc).__name__) from exc
             # The count alone: neither the point nor the cell.
             log.info("golf courses: a cell asked, %d found", len(courses))
             return courses
         finally:
             self.lock.release()
+
+    def _asked(self, cell: Cell) -> list[dict[str, Any]]:
+        """Overpass's courses of `cell`, written to the disk."""
+        answer = self.fetch(query_of(cell))
+        elements = answer.get("elements")
+        if not isinstance(elements, list):
+            raise CoursesUnavailable("no elements in Overpass's answer")
+        if "runtime error" in str(answer.get("remark", "")):
+            # Out of time or of memory: the elements are not all there.
+            raise CoursesUnavailable("Overpass ran out of time or memory")
+        courses = courses_of(elements)
+        day = self.now().replace(hour=0, minute=0, second=0, microsecond=0)
+        self.folder.mkdir(parents=True, exist_ok=True)
+        self.sweep()
+        path = self.path(cell)
+        partial = path.with_suffix(".part")
+        partial.write_text(
+            json.dumps({"fetched_at": day.isoformat(), "courses": courses}),
+            encoding="utf-8",
+        )
+        os.utime(partial, (day.timestamp(), day.timestamp()))
+        os.replace(partial, path)
+        return courses
+
+    def sweep(self) -> int:
+        """Deletes the cells written more than KEEP_DAYS ago (and any
+        file left half written): the answer stays KEEP_DAYS, as the
+        privacy policy says. How many were deleted."""
+        oldest = (self.now() - timedelta(days=KEEP_DAYS)).timestamp()
+        gone = 0
+        for path in [*self.folder.glob("*.json"), *self.folder.glob("*.part")]:
+            try:
+                if path.stat().st_mtime < oldest:
+                    path.unlink()
+                    gone += 1
+            except FileNotFoundError:
+                continue
+        return gone
 
     def near(self, point: LatLon) -> GolfCoursesBody:
         """The courses within NEAR_M of `point` (rounded first), the

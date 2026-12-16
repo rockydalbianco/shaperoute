@@ -7,6 +7,8 @@ from __future__ import annotations
 import json
 import logging
 import math
+import os
+import threading
 from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -28,9 +30,11 @@ from shaperoute_api.golf_courses import (
     HOLES_MARGIN_M,
     KEEP_DAYS,
     LOOKS_PER_MINUTE,
+    MAX_ANSWER_BYTES,
     MAX_COURSES,
     MAX_HOLES,
     NEAR_M,
+    WAIT_S,
     CoursesUnavailable,
     GolfCourses,
     GolfCoursesBody,
@@ -41,6 +45,7 @@ from shaperoute_api.golf_courses import (
     golf_courses_dependency,
     green_points,
     query_of,
+    read_whole,
     rounded,
 )
 
@@ -315,10 +320,138 @@ def test_overpass_down_keeps_nothing_and_is_left_alone_a_while(
 def test_an_answer_without_elements_is_no_answer(tmp_path: Path, clock: Clock) -> None:
     class Broken(FakeOverpass):
         def __call__(self, query: str) -> dict[str, Any]:
-            return {"remark": "runtime error"}
+            return {"remark": "an answer without elements"}
 
     with pytest.raises(CoursesUnavailable):
         GolfCourses(tmp_path, clock, Broken(), Misses()).near(START)
+
+
+def test_a_runtime_error_is_no_answer_and_is_not_kept(
+    tmp_path: Path, clock: Clock
+) -> None:
+    # What Overpass sends when out of time or of memory: 200, no elements,
+    # and the error in the remark. Not an empty cell for thirty days.
+    class OutOfMemory(FakeOverpass):
+        def __call__(self, query: str) -> dict[str, Any]:
+            self.queries.append(query)
+            return {
+                "elements": [],
+                "remark": "runtime error: Query run out of memory using about 8 MB.",
+            }
+
+    tired = OutOfMemory()
+    kept = GolfCourses(
+        tmp_path, clock, tired, Misses(clock=lambda: clock.at.timestamp())
+    )
+    for _ in range(2):
+        with pytest.raises(CoursesUnavailable):
+            kept.near(START)
+    assert len(tired.queries) == 1
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_any_other_failure_is_503_and_left_alone_a_while(
+    tmp_path: Path, clock: Clock
+) -> None:
+    # Odd elements (a hole whose tags are no object): no 500 that would
+    # ask Overpass again at the next request.
+    odd = FakeOverpass([*ELEMENTS[:1], {"type": "way", "id": 9, "tags": "hole"}])
+    kept = GolfCourses(tmp_path, clock, odd, Misses(clock=lambda: clock.at.timestamp()))
+    for _ in range(2):
+        with pytest.raises(CoursesUnavailable):
+            kept.near(START)
+    assert len(odd.queries) == 1
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_the_cell_is_read_again_after_the_wait(tmp_path: Path, clock: Clock) -> None:
+    # Another request wrote the cell while this one waited for the lock:
+    # Overpass is not asked again.
+    folder = tmp_path / "golf-courses"
+    writer = GolfCourses(folder, clock, FakeOverpass(), Misses())
+
+    class WrittenMeanwhile:
+        def __init__(self) -> None:
+            self.lock = threading.Lock()
+
+        def acquire(self, timeout: float = -1) -> bool:
+            writer.near(START)
+            return self.lock.acquire()
+
+        def release(self) -> None:
+            self.lock.release()
+
+    late = FakeOverpass()
+    waiting = GolfCourses(folder, clock, late, Misses(), WrittenMeanwhile())  # type: ignore[arg-type]
+    assert waiting.near(START).courses
+    assert late.queries == []
+
+
+def test_pars_and_numbers_out_of_bounds_are_left_out() -> None:
+    odd = [
+        element("way", 41, [at(-50, -300), at(-50, 0)], golf="hole", ref="0", par="4"),
+        element("way", 42, [at(50, -300), at(50, 0)], golf="hole", ref="6", par="2"),
+        element("way", 43, [at(150, -300), at(150, 0)], golf="hole", ref="7", par="7"),
+        element("way", 44, [at(250, -300), at(250, 0)], golf="hole", ref="8", par="6"),
+    ]
+    (course,) = courses_of([ELEMENTS[0], *odd])
+    assert [(hole["number"], hole["par"]) for hole in course["holes"]] == [(8, 6)]
+
+
+def test_a_course_with_an_odd_id_is_left_out() -> None:
+    odd = {**ELEMENTS[0], "id": "12; drop"}
+    assert courses_of([odd]) == []
+
+
+class Trickle:
+    """An answer read `size` bytes at a time, `step` seconds a read."""
+
+    def __init__(self, total: int, size: int, step: float = 0.0) -> None:
+        self.left, self.size, self.step, self.now = total, size, step, 0.0
+
+    def read(self, most: int) -> bytes:
+        self.now += self.step
+        part = min(self.left, self.size, most)
+        self.left -= part
+        return b" " * part
+
+    def clock(self) -> float:
+        return self.now
+
+
+def test_overpass_is_read_up_to_its_cap() -> None:
+    assert len(read_whole(Trickle(MAX_ANSWER_BYTES, 1 << 20))) == MAX_ANSWER_BYTES
+    with pytest.raises(CoursesUnavailable, match="too long"):
+        read_whole(Trickle(MAX_ANSWER_BYTES + 1, 1 << 20))
+
+
+def test_overpass_is_read_within_its_time_in_all() -> None:
+    # Every read is quick for the socket, the whole is not.
+    slow = Trickle(100, 1, step=1.0)
+    with pytest.raises(CoursesUnavailable, match="slowly"):
+        read_whole(slow, slow.clock)
+    assert slow.now <= WAIT_S + 2
+
+
+def test_the_cells_older_than_thirty_days_are_deleted(
+    courses: GolfCourses, clock: Clock
+) -> None:
+    folder = courses.folder
+    courses.near(START)
+    (kept,) = folder.iterdir()
+    # The time on the disk is the day alone, not the minute of the request.
+    day = NOW.replace(hour=0)
+    assert json.loads(kept.read_text(encoding="utf-8"))["fetched_at"] == day.isoformat()
+    assert kept.stat().st_mtime == day.timestamp()
+    left = folder / "1_1.part"
+    left.write_text("{", encoding="utf-8")
+    os.utime(left, (day.timestamp(), day.timestamp()))
+    clock.at = NOW + timedelta(days=KEEP_DAYS + 1)
+    # Writing another cell sweeps the old ones.
+    courses.near((START[0] + 0.05, START[1]))
+    assert [path.name for path in folder.iterdir()] != [kept.name]
+    assert not kept.exists() and not left.exists()
+    assert len(list(folder.iterdir())) == 1
 
 
 def test_the_log_line_has_neither_the_point_nor_the_cell(

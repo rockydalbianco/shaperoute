@@ -52,3 +52,28 @@ export interface IndoorMatch {
   heart_max_bpm?: number;
   heart_shown?: boolean;
 }
+
+/**
+ * A match indoors of basketball, tennis or padel (TASK-552 part D1b): the
+ * same run, on endpoints of its own, PUT and GET
+ * /me/indoor-court-matches/{key}, so that football and five-a-side answer
+ * as before; its match is then kept by PUT /me/court-matches/{key}
+ * (match.ts), its periods within the run's seconds.
+ */
+export const INDOOR_COURT_MATCH_SPORTS = ["basketball", "tennis", "padel"] as const;
+export type IndoorCourtMatchSport = (typeof INDOOR_COURT_MATCH_SPORTS)[number];
+/** What an app says in X-MuW-Reads, besides its sport, `trackless` and
+ * `indoor`, to receive one (fixtures/reads.json): the apps of before know
+ * a match indoors of football and five-a-side alone, and never do. */
+export const INDOOR_COURT_READ = "indoor_court";
+
+/** PUT /me/indoor-court-matches/{key}:
+ * fixtures/indoor-court-match-request.json. */
+export interface IndoorCourtMatchRequest extends Omit<IndoorMatchRequest, "activity"> {
+  activity: IndoorCourtMatchSport;
+}
+
+/** The match as saved, as IndoorMatch. */
+export interface IndoorCourtMatch extends Omit<IndoorMatch, "activity"> {
+  activity: IndoorCourtMatchSport;
+}

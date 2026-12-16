@@ -18,8 +18,14 @@ Its match, the score and the taps, is then kept by PUT /me/matches/{key}
 no map. GET /me/indoor-matches/{key} gives the run back to its owner.
 Deleting the run, or the account, deletes both.
 
-Basketball, tennis and padel, which the migration already lets in without a
-track (0110), come here with their own parts (D, H).
+A match indoors of basketball, tennis or padel (part D1b) has endpoints of
+its own, PUT and GET /me/indoor-court-matches/{key}, with the same body but
+its sport, as court_matches.py has its own beside matches.py: football and
+five-a-side answer as before. Its run is in a list only for an app that also
+reads `indoor_court` (reads.py): the apps of before know a match indoors of
+football and five-a-side alone. Its match is kept by PUT
+/me/court-matches/{key} (court_matches.py), its periods within the run's
+seconds. The migration lets the five sports in without a track since 0110.
 """
 
 from __future__ import annotations
@@ -55,6 +61,9 @@ from shaperoute_api.schemas import ErrorBody
 
 IndoorSport = Literal["football", "futsal"]
 INDOOR_SPORTS: tuple[str, ...] = get_args(IndoorSport)
+# The court sports indoors (part D1b): court_matches.py COURT_SPORTS.
+IndoorCourtSport = Literal["basketball", "tennis", "padel"]
+INDOOR_COURT_SPORTS: tuple[str, ...] = get_args(IndoorCourtSport)
 # A long evening of five-a-side, extra time and all.
 MAX_MATCH = timedelta(hours=6)
 # More than a marathon in a match: the steps were not the player's.
@@ -64,6 +73,9 @@ MAX_DISTANCE_M = 50_000
 MAX_SPEED_M_S = 4.0
 
 UNKNOWN_INDOOR_MATCH = "No match indoors with this key."
+UNKNOWN_INDOOR_COURT_MATCH = (
+    "No match indoors of basketball, tennis or padel with this key."
+)
 NOT_AN_INDOOR_MATCH = "This key is of a run, not of a match indoors."
 TOO_FAST = "Faster than any player: the steps were not yours."
 
@@ -126,6 +138,20 @@ class IndoorMatchBody(BaseModel):
     """The three only for a match with its heart rate."""
 
 
+class IndoorCourtMatchRequestBody(IndoorMatchRequestBody):
+    """PUT /me/indoor-court-matches/{key} (part D1b): the same match, of
+    basketball, tennis or padel:
+    packages/shared-types/fixtures/indoor-court-match-request.json."""
+
+    activity: IndoorCourtSport  # type: ignore[assignment]
+
+
+class IndoorCourtMatchBody(IndoorMatchBody):
+    """A match indoors of basketball, tennis or padel as saved."""
+
+    activity: IndoorCourtSport  # type: ignore[assignment]
+
+
 INDOOR_SQL = (
     "SELECT key, activity, started_at, duration_s, distance_m,"
     " heart_avg_bpm, heart_max_bpm, heart_shown"
@@ -134,9 +160,11 @@ INDOOR_SQL = (
 )
 
 
-def _body(row: DictRow) -> IndoorMatchBody:
+def _body(
+    row: DictRow, kind: type[IndoorMatchBody] = IndoorMatchBody
+) -> IndoorMatchBody:
     heart = row["heart_avg_bpm"] is not None
-    return IndoorMatchBody(
+    return kind(
         id=row["key"],
         activity=row["activity"],
         started_at=row["started_at"],
@@ -150,23 +178,30 @@ def _body(row: DictRow) -> IndoorMatchBody:
 
 @dataclass
 class IndoorMatches:
-    """The matches indoors, in the database of the accounts."""
+    """The matches indoors, in the database of the accounts: of football
+    and five-a-side, or with `court` of basketball, tennis and padel."""
 
     database: Database
     now: Callable[[], datetime]
+    court: bool = False
+
+    def _sports(self) -> list[str]:
+        return list(INDOOR_COURT_SPORTS if self.court else INDOOR_SPORTS)
+
+    def _kind(self) -> type[IndoorMatchBody]:
+        return IndoorCourtMatchBody if self.court else IndoorMatchBody
 
     def get(self, user_id: int, key: str) -> IndoorMatchBody | None:
         with self.database.connect() as conn:
-            row = conn.execute(
-                INDOOR_SQL, (user_id, key, list(INDOOR_SPORTS))
-            ).fetchone()
-            return None if row is None else _body(row)
+            row = conn.execute(INDOOR_SQL, (user_id, key, self._sports())).fetchone()
+            return None if row is None else _body(row, self._kind())
 
     def save(
         self, user_id: int, key: str, body: IndoorMatchRequestBody
     ) -> tuple[IndoorMatchBody, bool]:
         """The match, and whether it is new: one already saved stays as it
-        was. 409 for a run of the key that is no match indoors."""
+        was. 409 for a run of the key that is no match indoors of these
+        sports."""
         now = self.now()
         if not EARLIEST_RUN <= body.started_at <= now + CLOCK_AHEAD:
             raise AccountError(422, "invalid_request", BAD_CLOCK)
@@ -177,11 +212,9 @@ class IndoorMatches:
             # One account's runs change one at a time, as activities.py
             # saves them: the count below is the count when the row goes in.
             conn.execute("SELECT 1 FROM users WHERE id = %s FOR UPDATE", (user_id,))
-            saved = conn.execute(
-                INDOOR_SQL, (user_id, key, list(INDOOR_SPORTS))
-            ).fetchone()
+            saved = conn.execute(INDOOR_SQL, (user_id, key, self._sports())).fetchone()
             if saved is not None:
-                return _body(saved), False
+                return _body(saved, self._kind()), False
             other = conn.execute(
                 "SELECT 1 FROM runs WHERE user_id = %s AND key = %s", (user_id, key)
             ).fetchone()
@@ -211,11 +244,9 @@ class IndoorMatches:
                     body.heart_shown,
                 ),
             )
-            row = conn.execute(
-                INDOOR_SQL, (user_id, key, list(INDOOR_SPORTS))
-            ).fetchone()
+            row = conn.execute(INDOOR_SQL, (user_id, key, self._sports())).fetchone()
             assert row is not None
-            return _body(row), True
+            return _body(row, self._kind()), True
 
 
 # --- The endpoints ---
@@ -228,7 +259,15 @@ def indoor_matches_of(
     return IndoorMatches(accounts.database, accounts.now)
 
 
+def indoor_court_matches_of(
+    accounts: Annotated[Accounts, Depends(accounts_of)],
+) -> IndoorMatches:
+    """Of basketball, tennis and padel (part D1b)."""
+    return IndoorMatches(accounts.database, accounts.now, court=True)
+
+
 Indoor = Annotated[IndoorMatches, Depends(indoor_matches_of)]
+IndoorCourt = Annotated[IndoorMatches, Depends(indoor_court_matches_of)]
 Me = Annotated[UserBody, Depends(current_user)]
 
 
@@ -263,6 +302,40 @@ def indoor_match_routes() -> APIRouter:
         match, created = indoor.save(user.id, key, body)
         if created:
             response.status_code = 201
+        return match
+
+    # Of basketball, tennis and padel (part D1b): the same, on paths of
+    # their own, so that football and five-a-side answer as before.
+    @router.get(
+        "/me/indoor-court-matches/{key}",
+        responses={404: {"model": ErrorBody}},
+        response_model_exclude_none=True,
+    )
+    def get_indoor_court_match(
+        key: Key, indoor: IndoorCourt, user: Me
+    ) -> IndoorCourtMatchBody:
+        match = indoor.get(user.id, key)
+        if match is None:
+            raise HTTPException(404, UNKNOWN_INDOOR_COURT_MATCH)
+        assert isinstance(match, IndoorCourtMatchBody)
+        return match
+
+    @router.put(
+        "/me/indoor-court-matches/{key}",
+        responses={201: {"model": IndoorCourtMatchBody}},
+        response_model_exclude_none=True,
+    )
+    def save_indoor_court_match(
+        key: Key,
+        body: IndoorCourtMatchRequestBody,
+        response: Response,
+        indoor: IndoorCourt,
+        user: Me,
+    ) -> IndoorCourtMatchBody:
+        match, created = indoor.save(user.id, key, body)
+        if created:
+            response.status_code = 201
+        assert isinstance(match, IndoorCourtMatchBody)
         return match
 
     return router

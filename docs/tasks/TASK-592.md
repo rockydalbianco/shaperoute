@@ -989,7 +989,11 @@ vale per uno sport di cui il server non ha il nome.
         sosta (simulazione: 24–64% delle soste). Scelta di prodotto,
         chiesta all'utente con la proposta: «nascondi anche la cella: uno
         sguardo che trova il posto prima del buco più lungo in ±5 minuti e
-        nasconde entro 500 m».
+        nasconde entro 500 m». **Risposta dell'utente,
+        2026-12-16T10:46:44Z: «No, va bene così» = scelta 21**: la cella
+        accanto al buco resta visibile; non è più una condizione di
+        accensione. La riga di API.md che la chiama così si corregge nella
+        PR di S2 (scelta 18), che tocca lo stesso paragrafo.
       - **S3 — GPS che tremola da fermo, al chiuso**: il telefono manda
         ogni spostamento di 5 m con precisione fino a 40 m, quindi da
         fermo può mandare punti a 60–150 m e la sosta si rivede (13–31%

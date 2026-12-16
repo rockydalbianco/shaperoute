@@ -1061,15 +1061,13 @@ francese:
 | Center | Center | Pívot | Pivot |
 | Points scored | Erzielte Punkte | Puntos anotados | Points marqués |
 
-**Dove sono (2026-12-12 05:40Z)**: **D2a = PR #2303** (ramo
-`feat/TASK-552-d2a-basket-data`, 99a46b43, da `main` dopo #2298), CI in
-corso, «pronta» al Coordinatore a CI verde. **D2b** finita e verde in
-locale (worktree `tmp/task-552-d2b`, ramo
-`feat/TASK-552-d2b-basket-screens`, c25a50f2, sopra la D2a): schede,
-pagine, montaggio in `FreeRunScreen.tsx`, `trainingMode.ts`, `App.tsx`, le
-12 chiavi nei quattro i18n, `basketModeShell.test.tsx`. Si pubblica solo
-quando #2303 è in `main` e il Coordinatore dà il turno dei file condivisi
-(prima: unire `main` per i blocchi in fondo agli i18n).
+**Esito della D2** (2026-12-16): **D2a = PR #2303**, unita 52aa6989;
+**D2b = PR #2306**, unita 25ca2618 (main unito prima, CI verde; testi = il
+sì dell'utente delle 05:22Z del 2026-12-12). Spenta: il basket resta
+«Soon» finché `COURT_MATCHES_ON` e `MATCHES_ON` non si accendono insieme
+agli altri sport. Rami e worktree della D2 cancellati; il turno di
+`FreeRunScreen.tsx`, `trainingMode.ts`, `App.tsx` e degli i18n è passato
+alla H2b.
 
 Scelte nelle schede (deciso dall'agente su delega dell'utente): il basket
 si vede solo con `COURT_MATCHES_ON` **e** `MATCHES_ON` (`isBasketMatch`,

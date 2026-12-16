@@ -267,7 +267,7 @@ B — app:
 
 | en | it | de | fr | es |
 |---|---|---|---|---|
-| Repeats | Si ripete | Wiederholen | Répétition | Se repite |
+| Repeats | Si ripete | Wiederholung | Répétition | Se repite |
 | Never | Mai | Nie | Jamais | Nunca |
 | Every week | Ogni settimana | Jede Woche | Chaque semaine | Cada semana |
 | Every 2 weeks | Ogni 2 settimane | Alle 2 Wochen | Toutes les 2 semaines | Cada 2 semanas |
@@ -275,7 +275,9 @@ B — app:
 | Every other {weekday} · {time} | Un {weekday} sì e uno no · {time} | Jeden zweiten {weekday} · {time} | Un {weekday} sur deux · {time} | Un {weekday} sí y otro no · {time} |
 | Only this date | Solo questa data | Nur dieser Termin | Seulement cette date | Solo esta fecha |
 | This and the next dates | Questa e le prossime | Dieser und alle folgenden | Celle-ci et les suivantes | Esta y las siguientes |
+| Which dates? | Quali date? | Welche Termine? | Quelles dates ? | ¿Qué fechas? |
 | Stop repeating | Non ripetere più | Nicht mehr wiederholen | Ne plus répéter | Dejar de repetir |
+| Stop repeating {title}? The next dates are cancelled and whoever is going is told. | Non ripetere più {title}? Le prossime date si annullano e chi va riceve un avviso. | {title} nicht mehr wiederholen? Die nächsten Termine werden abgesagt, und wer kommt, wird benachrichtigt. | Ne plus répéter {title} ? Les prochaines dates sont annulées et les participants sont prévenus. | ¿Dejar de repetir {title}? Las próximas fechas se cancelan y se avisa a quien va. |
 | You can have 3 repeating outings at most. | Puoi avere al più 3 uscite che si ripetono. | Du kannst höchstens 3 wiederkehrende Ausflüge haben. | Tu peux avoir au plus 3 sorties répétées. | Puedes tener como máximo 3 salidas que se repiten. |
 | A group can have 5 repeating outings at most. | Un gruppo può avere al più 5 uscite che si ripetono. | Eine Gruppe kann höchstens 5 wiederkehrende Ausflüge haben. | Un groupe peut avoir au plus 5 sorties répétées. | Un grupo puede tener como máximo 5 salidas que se repiten. |
 | push: {name} planned a weekly outing in {group}: {title} | {name} ha organizzato un'uscita ogni settimana in {group}: {title} | {name} hat einen wöchentlichen Ausflug in {group} geplant: {title} | {name} a prévu une sortie chaque semaine dans {group} : {title} | {name} ha organizado una salida semanal en {group}: {title} |
@@ -308,6 +310,11 @@ dei giorni vengono da `Intl` nella lingua dell'app.
   «Mute», non a chi la crea), col testo della serie; nessuna push per le
   date generate dopo; «I'm going» data per data, col promemoria di un'ora
   prima di oggi; nessun «vengo sempre».
+- **D6 — Cambiare e annullare** (2026-12-16, «Sì, così»): «Edit» e
+  «Cancel» su una data di una serie chiedono «Only this date» o «This and
+  the next dates»; annullare «This and the next dates» ferma la serie come
+  «Stop repeating»; chi andava a una data spostata resta fra chi va e
+  riceve una sola push di cambio anche se va a più date.
 
 ## Fuori da questa versione
 

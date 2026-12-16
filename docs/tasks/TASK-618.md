@@ -1,0 +1,73 @@
+# TASK-618 — Palestra: i macchinari disegnati negli esercizi
+
+**Stato**: In corso
+**Fase**: parte 0 + A · **Branch**: `feat/TASK-618-gym-machines`
+
+## Obiettivo
+
+Gli esercizi alle macchine e ai cavi mostrano l'omino sul suo macchinario
+(telaio, sedile, leve, cavi, pacco pesi), le animazioni sono più leggibili
+e la pectoral machine compare nei piani proposti per il petto.
+
+Richiesta dell'utente del 2026-12-16: «per il petto manca ancora la
+pectoral machine per esempio, migliora le animazioni degli esercizi ed
+aggiungi i macchinari».
+
+## Contesto da leggere
+
+- `apps/mobile/src/gym/moves.ts` (TASK-411 parte E, ADR-0341)
+- `apps/mobile/src/gym/ExerciseFigure.tsx`
+- `apps/mobile/src/gym/proposal.ts` (giorno `CHEST`)
+
+## Cosa si è trovato
+
+- `pec_deck` è nel catalogo dal 2026-11-05 ma non nel giorno «Petto» dei
+  piani proposti (`proposal.ts`).
+- L'omino faceva tutte le macchine «a vuoto»: oggetti fissi come linee,
+  molte macchine con il movimento di un peso libero (shoulder press alla
+  macchina = lento in piedi, curl alla macchina = curl con manubri…).
+
+## Cosa fare
+
+1. Parte 0: prototipo prima/dopo in `out/TASK-618/` (pagina
+   https://claude.ai/artifact/J99puJPziSSCPAviz6D95g) e sì dell'utente sui
+   disegni e sul cambio del giorno «Petto».
+2. Parte A (solo app, JS): `MachinePart` e `Move.machine` in `moves.ts`;
+   nuovo `figureParts.ts` con le parti da disegnare per ogni fotogramma;
+   `ExerciseFigure.tsx` le disegna con le View (niente react-native-svg).
+3. `proposal.ts`: nel giorno «Petto» `dumbbell_fly` → `pec_deck` (solo col
+   sì dell'utente).
+4. Prova nel simulatore (turno dal Coordinatore), poi «pronta».
+
+## Criteri di accettazione
+
+- [ ] Ognuno dei 28 esercizi alle macchine e ai cavi ha il suo macchinario
+      (`figureParts.test.ts`).
+- [ ] Le parti restano nel riquadro; il pacco pesi sale con lo sforzo e
+      torna giù; i cavi seguono la mano.
+- [ ] `moves.test.ts` verde (ossa della stessa lunghezza, ogni movimento
+      usato).
+- [ ] Nessun colore a mano: le tinte vengono da `tokens.ts`.
+- [ ] Nessun testo nuovo.
+
+## File toccati
+
+```
+apps/mobile/src/gym/moves.ts
+apps/mobile/src/gym/figureParts.ts        (nuovo)
+apps/mobile/src/gym/figureParts.test.ts   (nuovo)
+apps/mobile/src/gym/ExerciseFigure.tsx
+apps/mobile/src/gym/proposal.ts
+docs/tasks/TASK-618.md
+```
+
+## Fuori scope
+
+- Esercizi nuovi nel catalogo (testi in cinque lingue, guide, muscoli,
+  fixture dell'API): eventuale task a parte.
+- `gym/muscles.ts` e `MuscleMap.tsx`: appartengono a TASK-619.
+- Le schede con superserie e circuiti (TASK-613).
+
+## Esito
+
+*(a fine task)*

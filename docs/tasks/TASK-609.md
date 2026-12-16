@@ -129,6 +129,8 @@ Parte A (lista da mandare al Coordinatore prima del codice):
 2. **Ore** (2026-12-12): «Sì, così» — «Today» e «Tomorrow», ogni 3 ore
    dalle 9 alle 18 (9, 12, 15, 18), oggi solo le ore che restano, dopo le
    18 solo domani.
+3. **Riga di avviso** (2026-12-16): «Sì, approvo» — il testo 4 della
+   tabella, nelle cinque lingue, sotto la fonte e la corsa del modello.
 
 ## Criteri di accettazione
 

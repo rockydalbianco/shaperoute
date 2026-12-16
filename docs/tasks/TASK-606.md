@@ -1,6 +1,7 @@
 # TASK-606 — Le prove dell'API dentro il limite
 
-**Stato**: In corso · A e C in `main`, B in PR
+**Stato**: In corso · A e C in `main`, B = PR #2297 «pronta» (c98fe5b5),
+la unisce l'utente
 **Fase**: 5 · **Filone**: piccola corsia (CI)
 **Branch**: una PR per parte, ognuna da `main`; documenti su
 `docs/TASK-606-b` (senza PR, li raccoglie il Coordinatore)
@@ -78,12 +79,15 @@ job con 12–13 PR aperte):
 |---|---|---|---|---|---|---|---|
 | 1, divise sui casi (472ff50d) | 7,8 | 12,1 | 9,8 | 7,7 | 11,8 | 8,4 | 3–12 |
 | 2, divise sui tempi (df726cdb) | 8,6 | 11,4 | 9,1 | 15,6 | 10,6 | 11,6 | 5–7 |
+| 3, sui tempi, rilancio (df726cdb) | 9,1 | 7,7 | 12,7 | 12,1 | 14,1 | 8,0 | 0–8 |
+| 4, sui tempi, main unito (c98fe5b5) | 15,0 | 9,4 | 9,5 | 10,9 | 9,5 | 10,1 | 0–0,5 |
 
 - La tabella del giro 1: 312 file, 57,1 minuti in tutto; divise sui tempi
   le 6 parti valgono 9,5 minuti ciascuna.
-- Nel giro 2 ogni parte ha preso fra 0,89 e 1,21 volte il previsto, tranne
-  la 4: 1,62 volte su **tutti** i suoi file, cioè un runner lento, non la
-  divisione. Con 4 parti un runner così portava una parte a 27 minuti; con 6
+- Nei giri 2–4 ogni parte ha preso fra 0,80 e 1,62 volte il previsto, e
+  in ogni parte il rapporto coincide con quello mediano dei suoi file (giro
+  4, parte 1: 1,55 in tutto, 1,58 per file): è la velocità del runner, non
+  la divisione. Con 4 parti un runner così portava una parte a 27 minuti; con 6
   la porta a ~15. Sotto i 15 anche coi runner lenti vorrebbe 7 parti.
 - La migrazione del database modello, 10–14 s, sta nel setup del primo
   test di ogni parte e va al suo file nella tabella: un errore di pochi
@@ -91,15 +95,15 @@ job con 12–13 PR aperte):
 
 ### Criteri della B
 
-- [ ] 6 parti, divise sui secondi della tabella; un file senza tempo sta
+- [x] 6 parti, divise sui secondi della tabella; un file senza tempo sta
       in una parte sola (prova esplicita).
-- [ ] `tools/ci_api_times.py` con le sue prove (log di `gh` e di pytest).
-- [ ] `tools/test_ci_api_matrix.py`: lista, chiavi e confronto insieme;
+- [x] `tools/ci_api_times.py` con le sue prove (log di `gh` e di pytest).
+- [x] `tools/test_ci_api_matrix.py`: lista, chiavi e confronto insieme;
       `api` rosso con una parte mancante, annullata o fallita.
-- [ ] Avviso (non errore) con più del 20 % dei file senza tempo.
-- [ ] `pytest tools` verde in locale; due giri verdi della CI coi tempi
+- [x] Avviso (non errore) con più del 20 % dei file senza tempo.
+- [x] `pytest tools` verde in locale; due giri verdi della CI coi tempi
       delle 6 parti e l'attesa in coda nel corpo della PR.
-- [ ] `timeout-minutes` resta 35; si abbassa in una PR sua dopo una
+- [x] `timeout-minutes` resta 35; si abbassa in una PR sua dopo una
       settimana di giri misurati.
 
 ## File toccati

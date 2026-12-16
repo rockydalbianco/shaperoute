@@ -1829,7 +1829,7 @@ giro del timer.
    @gallery path /gallery /gallery/*
    handle @gallery {
    	root * /srv/getmuw-gallery/current
-   	header Cache-Control "public, max-age=300"
+   	header Cache-Control "public, max-age=60"
    	header X-Robots-Tag "noarchive"
    	file_server
    }
@@ -1848,6 +1848,8 @@ giro del timer.
    [Service]
    Type=oneshot
    ExecStart=/usr/bin/bash /root/shaperoute/deploy/gallery.sh
+   TimeoutStartSec=300
+   OnFailure=<l'unità che avvisa, scelta al passo 52>
 
    # muw-gallery.timer
    [Unit]
@@ -1860,12 +1862,51 @@ giro del timer.
    ```
 
    `systemctl daemon-reload`, poi `systemctl enable --now
-   muw-gallery.timer`. Un giro dura al più 240 s (`timeout` dentro
-   `gallery.sh`).
+   muw-gallery.timer`. Un giro ha **due passi** (parte F): prima le
+   pagine (`gallery_build --no-ask`, al più 150 s) e la copia in
+   `/srv/getmuw-gallery`, fatta anche se il costruttore è uscito con un
+   errore dopo aver spostato `current`; poi le email di revisione
+   (`--ask-only`, al più 90 s, si fermano da sole dopo 60 s). Il giro esce
+   con lo stato del primo passo fallito. Ogni passo ha `timeout -k 20s` e
+   un nome fisso del container (`muw-gallery-pages`,
+   `muw-gallery-emails`), tolto con `docker rm -f` all'inizio del giro
+   dopo; il costruttore esce al SIGTERM (è il PID 1 del suo container).
+   In tutto al più 280 s, sotto `TimeoutStartSec=300`: un giro appeso
+   finisce comunque, e `OnFailure` avvisa. Uno alla volta (`flock` su
+   `/run/muw-gallery.lock`: un giro a mano mentre gira quello del timer
+   esce subito senza fare niente; `--dry-run` non prende il lock). Caso
+   peggiore per un disegno tolto ≈ 5 min di timer + il passo delle pagine
+   + 1 min di cache del browser (`max-age=60`, passo 52), dentro i 10
+   minuti della privacy: le email non lo ritardano. Sotto i 12 disegni il costruttore scrive comunque una build
+   vuota e `current`: `/gallery/` resta `404`. Si tiene solo la copia di
+   `current`, in `data/gallery` e in `/srv/getmuw-gallery` (dalla prima
+   build diversa dopo il deploy: fino ad allora restano le copie di
+   prima).
 5. **La prova, dal Mac**: `curl -sI https://getmuw.app/gallery/` (`200`
    con almeno 12 disegni, altrimenti `404`) e
    `curl -s https://getmuw.app/gallery/sitemap.xml`; la home mostra
    «Gallery».
+
+**Togliere una scheda dopo un «Report»** (parte F): con il riferimento
+dell'email (**solo le 12 cifre esadecimali**, mai l'oggetto intero: lo
+scrive un estraneo; il comando rifiuta ogni altra cosa), dentro il
+container dell'API,
+
+```bash
+cd /root/shaperoute/deploy
+docker compose run --rm --no-deps -T api python -m shaperoute_api.gallery_build --find REF
+docker compose run --rm --no-deps -T api python -m shaperoute_api.gallery_build --hide REF
+```
+
+`--hide` scrive `kept_out` (anche per una forma del catalogo): la scheda
+esce al giro dopo, e nessun link «Show» né l'interruttore del proprietario
+la rimettono. Cerca fra **tutti** i disegni: anche uno che il proprietario
+ha tolto da sé dopo il «Report». Solo dal server, nessuna strada HTTP.
+`--find` e `--hide` insieme sono un errore. **Il limite**: chi cancella
+l'attività e la salva di nuovo ha un disegno nuovo (id e riferimento
+nuovi), e una forma del catalogo rientra senza revisione. Per chi insiste
+c'è già la leva: nascondere l'account (`hidden_at`), che toglie dalla
+galleria tutti i suoi disegni.
 
 **Tornare indietro**: `systemctl disable --now muw-gallery.timer`, il
 Caddyfile di prima (`Caddyfile.before-task596`) e `systemctl reload

@@ -299,6 +299,7 @@ def test_the_migration_adds_them_to_runs_and_group_runs_and_keeps_the_rest(
     # ran, but the ones of a later migration, yoga (TASK-531) and the field
     # sports (TASK-552), and every sport of an outing without a route in a
     # group run but the field sports.
-    later = {"yoga", *FIELD}
+    # And the e-bike (0120, TASK-605).
+    later = {"yoga", *FIELD, "e_biking"}
     assert set(get_args(RunActivity)) - later <= set(after["runs_activity_check"])
     assert set(OUTING_SPORTS) - later <= set(after["group_runs_activity_check"])

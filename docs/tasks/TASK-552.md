@@ -1238,7 +1238,14 @@ sono già («Lato sinistro» / «Lato destro»), senza chiavi nuove.
 **Dove sono (2026-12-12)**: **H2a = PR #2307** (ramo
 `feat/TASK-552-h2a-tennis-data`, da `main` dopo #2303), test toccati,
 guardie, eslint, prettier verdi in locale; «pronta» al Coordinatore a CI
-verde. H2b: dopo la D2b in `main`.
+verde (12-16: CI verde a 08eb4311, «pronta» al Coordinatore). H2b: le
+schede, le pagine e i loro test (`TennisCards.test.tsx`,
+`TennisPages.test.tsx`) sono scritti e verdi in locale (worktree
+`tmp/task-552-h2b`, ramo locale `feat/TASK-552-h2b-tennis-screens`, sopra
+la D2b); mancano `courtSport.ts`, il montaggio a turno (`FreeRunScreen.tsx`,
+`trainingMode.ts`, `App.tsx`), le 7 chiavi nei quattro i18n e
+`tennisModeShell.test.tsx`: dopo la D2b (#2306) in `main`. Segni dei
+quattro tasti 🎯 2️⃣ ⚡ 🤦, da guardare con l'utente nelle foto.
 
 **Resta dopo la H2**: le foto dal simulatore (col turno del Coordinatore),
 D1b/H1b la partita al chiuso dei tre sport, il campo piccolo, C il golf.

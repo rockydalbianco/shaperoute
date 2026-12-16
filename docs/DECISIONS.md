@@ -721,6 +721,7 @@ lasciando le righe d'indice.
 - ADR-0469 — Il video delle partite (TASK-593): per tutti gli sport di squadra e di circolo (calcio, calcetto, pallavolo, basket, golf, tennis), solo le partite e non le attività singole; un pulsante «Watch live» col link a una diretta esterna (YouTube, Twitch, Facebook) e la push «in diretta» a chi segue la squadra; nessun video ospitato da MuW e nessuna promessa di video in app prima della società · 2026-12-08 · Attiva
 - ADR-0470 — «Pronto oggi?» (TASK-603): un numero di prontezza 0–100 da regole fisse sul telefono (allenamenti, sonno, calorie; battito a riposo, HRV e «How do you feel?» se l'utente li vuole), la parola Train / Go easy / Rest coi due motivi, la seduta del giorno in watt, andature, palestra dal Coach, yoga e stretching; un consiglio, non un parere medico; notifica locale alle 7:30 senza numero; funziona senza account · 2026-12-09 · Accettata
 - ADR-0471 — Sport nuovi adatti alla forma (TASK-605): e-bike disegnato come bici, cicloturismo su una rete nuova `touring` con zone dall'estratto OSM solo dal server, orienteering coi punti di controllo sul percorso già disegnato, ghiaccio solo registrato, corsa sul prato su un'area libera (`grass.py`, con TASK-552 I); vela che disegna in TASK-533 G, droni e regate fuori · 2026-12-10 · Attiva
+- ADR-0474 — Il post della palestra nel Feed (TASK-620): riepilogo stile Apple Fitness con muscoli, tempo, energia e kg sollevati, livelli nuovi in evidenza, ogni esercizio con l'omino animato e le serie, 5 poi «+ N more»; foto intere in pagina 4:5; sostituisce nel Feed il riquadro di ADR-0327 · 2026-12-16 · Attiva
 - ADR-0475 — La sagoma muscoli più divisa (TASK-619): da 17 a 22 muscoli, la schiena in cinque (trapezi superiori, schiena centrale, dorsali, lombari, deltoidi posteriori), petto alto, deltoidi anteriori e laterali, flessori dell'anca, soleo; ogni muscolo con una forma sua (`Shape` con rotazione); chiavi vecchie tutte tenute; la % settimanale divisa per 22 · 2026-12-16 · Accettata
 - ADR-0473 — Le uscite di gruppo che si ripetono (TASK-610): una regola (`group_run_series`: ogni 1 o 2 settimane, giorno e ora nel fuso IANA di chi crea) e le date generate come righe vere di `group_runs`, idempotenti su `(series_id, series_n)`; le 19:00 restano le 19:00 col cambio dell'ora; «solo questa data» o «questa e le prossime»; nessuna push per le date generate; solo admin e co-admin, ogni 1 o 2 settimane, senza fine, le prossime 2 date; spento di default · 2026-12-16 · Accettata
 - ADR-0400, precisazione B (TASK-609) — Il vento previsto sulla scheda del decollo: `GET /winds` invariato per il punto OSM del decollo, la risposta solo in memoria (mai in `winds.json`), i 4 livelli come in «Pronto al decollo», solo numeri e frecce, interruttore spento · 2026-12-12 · Attiva
@@ -728,6 +729,49 @@ lasciando le righe d'indice.
 - ADR-0472 — «Apps and devices» nelle Impostazioni e l'import da Strava (TASK-607): una pagina sola per Strava, Apple Health, Apple Watch e i file; nessun import dall'API di Strava (le sue regole del 2026-06-01 vietano di conservare, unire e mostrare ad altri), l'automatico passa da Apple Health e dalla scheda «New from your watch» · 2026-12-12 · Accettata
 
 ## Voci nuove
+
+## ADR-0474 — Il post della palestra nel Feed: riepilogo stile Apple Fitness e foto intere
+
+**Stato**: Attiva · 2026-12-16 · TASK-620. Numero dal Coordinatore
+(fork 7). Sostituisce, nel Feed, il riquadro giallo di ADR-0327 (TASK-385,
+«Prima foto, se no riquadro»); l'immagine condivisa resta quel riquadro.
+Il disegno è una scelta dell'utente; il come deciso dall'agente su delega
+dell'utente.
+
+**Contesto**: l'utente il 2026-12-16: il riepilogo del post palestra non
+gli piace, vuole gli esercizi fatti meglio, le foto non tagliate e le
+animazioni degli esercizi; sul bozzetto «stile Apple, deve attirare
+l'attenzione». Il riquadro mostrava tempo, kcal e 3 nomi; le foto stavano
+in una pagina alta 0,62 × larghezza, ritagliate con `cover`.
+
+**Decisione dell'utente** (secondo bozzetto, «Sì, questa»):
+1. Riepilogo stile Apple Fitness: sagoma dei muscoli lavorati, tre numeri
+   grandi colorati (tempo, energia, kg sollevati), i livelli nuovi in
+   evidenza, ogni esercizio con l'omino animato e le serie in capsule, la
+   più pesante evidenziata; 5 esercizi poi «+ N more».
+2. Foto intere in una pagina 4:5, mai tagliate.
+
+**Decisione dell'agente**:
+1. Un file nuovo `gym/GymFeedSummary.tsx`; `GymTile` resta per le
+   miniature e per l'immagine condivisa.
+2. Riuso senza modifiche: `MuscleMap` e `workedBy` per la sagoma,
+   `ExerciseFigure`/`moveOf` per gli omini (fermi con «Riduci
+   movimento»), `rowsOf`/`setLabel` per le serie, i `new_levels` dell'API
+   per il «record»: nessun calcolo nuovo sul server, nessuna API nuova.
+3. I colori dai token: tempo `readiness.easy`, energia `energy`, kg
+   `readiness.train`, livelli su `accent`/`onAccent`.
+4. Le pagine del post palestra con foto alte almeno 1,25 × larghezza; la
+   foto `contain` su `scrim`. Le altre attività non cambiano.
+5. Il riepilogo cresce con le righe (niente altezza fissa): i nomi vanno a
+   capo, mai troncati.
+
+**Alternative scartate**: un record personale calcolato sul server (vuole
+API e migrazione, i livelli ci sono già); `cover` in 4:5 (taglia ancora le
+foto orizzontali); omini per tutti gli esercizi in una pagina a parte
+(una pagina in più da scorrere, il riepilogo li mostra già).
+
+**Conseguenze**: solo app, esce con un OTA; un testo nuovo («Lifted»)
+approvato con la PR.
 
 ## ADR-0473 — Le uscite di gruppo che si ripetono: una regola e le date vere, nel fuso di chi crea
 

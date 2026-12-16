@@ -31,9 +31,9 @@ l'attenzione»; sul secondo bozzetto (stile Apple Fitness): «Sì, questa».
 1. **Pagina del riepilogo** (`gym/GymFeedSummary.tsx`, file nuovo) al
    posto del riquadro giallo nel Feed:
    - in alto «🏋️ Gym», poi la sagoma coi muscoli lavorati (`MuscleMap`,
-     `workedBy`) accanto a tre numeri grandi colorati: **Time** (tempo),
+     `workedBy`) accanto ai numeri grandi colorati: **Time** (tempo),
      **Energy** (kcal, rosso `energy`), **Lifted** (kg sollevati, solo se
-     ce ne sono);
+     ce ne sono), **Avg heart rate** (solo se mostrato, TASK-385 G);
    - i livelli nuovi raggiunti (`new_levels`, il testo già approvato «New
      level: …») in una capsula gialla con la coppa;
    - un esercizio per riga: l'omino animato (`ExerciseFigure`, fermo con
@@ -51,13 +51,13 @@ l'attenzione»; sul secondo bozzetto (stile Apple Fitness): «Sì, questa».
 
 ## Testi
 
-Nuovo solo «Lifted». Riusati: «Time», «Energy», «+ 1 more», «+ {n} more»,
+Nuovo solo «Lifted». Riusati: «Time», «Energy», «Avg heart rate», «+ 1 more», «+ {n} more»,
 «New level: {figure} · {exercise} {value}». Le cinque colonne si approvano
 con la PR:
 
 | en | it | de | fr | es |
 |---|---|---|---|---|
-| Lifted | Sollevati | Gehoben | Soulevé | Levantado |
+| Lifted | Sollevati | Gehoben | Soulevés | Levantados |
 
 ## Criteri di accettazione
 
@@ -77,6 +77,10 @@ apps/mobile/src/gym/GymFeedSummary.tsx        (nuovo)
 apps/mobile/src/gym/GymFeedSummary.test.tsx   (nuovo)
 apps/mobile/src/feed/FeedPost.tsx
 apps/mobile/src/gym/GymFeedTile.test.tsx
+apps/mobile/src/gym/GymDetailHeart.test.tsx   (testID nuovi)
+apps/mobile/src/gym/GymKcalShown.test.tsx     (testID nuovi)
+apps/mobile/src/gym/GymNewLevelsPost.test.tsx (testID nuovi)
+apps/mobile/src/feed/tracklessFeed.test.tsx   (testID nuovi)
 apps/mobile/src/i18n/{it,de,fr,es}.ts         («Lifted»)
 ```
 

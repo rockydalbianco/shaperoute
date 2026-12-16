@@ -14,7 +14,10 @@
 CREATE TABLE run_golf_rounds (
     run_id bigint PRIMARY KEY REFERENCES runs (id) ON DELETE CASCADE,
     holes_count smallint NOT NULL CHECK (holes_count IN (9, 18)),
-    course_name text CHECK (char_length(course_name) BETWEEN 1 AND 80),
+    course_name text CHECK (
+        char_length(course_name) BETWEEN 1 AND 80
+        AND course_name !~ '[[:cntrl:]]'
+    ),
     course_osm text CHECK (course_osm ~ '^(way|relation)/[0-9]{1,15}$'),
     holes jsonb NOT NULL DEFAULT '[]' CHECK (
         jsonb_typeof(holes) = 'array' AND jsonb_array_length(holes) <= 18

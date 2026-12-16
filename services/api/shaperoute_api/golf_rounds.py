@@ -66,6 +66,8 @@ MAX_PAR = 6
 MAX_STROKES = 20
 MAX_COURSE_NAME = 80
 OSM_ID_PATTERN = r"^(way|relation)/[0-9]{1,15}$"
+# A name on one line: no line break, tab or other control character.
+COURSE_NAME_PATTERN = r"^[^\x00-\x1f\x7f-\x9f\u2028\u2029]+$"
 MAX_LIST_DAYS = MAX_RANGE_DAYS
 
 UNKNOWN_ROUND = "No round of golf with this key."
@@ -73,7 +75,12 @@ UNKNOWN_ROUND = "No round of golf with this key."
 HoleCount = Literal[9, 18]
 CourseName = Annotated[
     str,
-    StringConstraints(strip_whitespace=True, min_length=1, max_length=MAX_COURSE_NAME),
+    StringConstraints(
+        strip_whitespace=True,
+        min_length=1,
+        max_length=MAX_COURSE_NAME,
+        pattern=COURSE_NAME_PATTERN,
+    ),
 ]
 OsmId = Annotated[str, StringConstraints(pattern=OSM_ID_PATTERN)]
 

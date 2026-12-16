@@ -36,6 +36,7 @@ from shaperoute_api.golf_rounds import (
     MAX_STROKES,
     MIN_PAR,
     OSM_ID_PATTERN,
+    GolfRoundBody,
     GolfRoundListBody,
     GolfRoundRequestBody,
     golf_bests,
@@ -131,6 +132,12 @@ def test_golf_is_no_match_an_app_of_before_asks_for() -> None:
         {"holes": [hole(1, strokes=4.0)]},
         {"holes": [{**hole(1), "extra": 1}]},
         {"course_name": "   "},
+        # One line: no line break, tab or other control character (S2).
+        {"course_name": "Lakeside\nGolf Club"},
+        {"course_name": "Lakeside\tGolf Club"},
+        {"course_name": "Lakeside\u2028Golf Club"},
+        {"course_name": "Lakeside\x85Golf Club"},
+        {"course_name": "Lakeside\x00"},
         {"course_name": "x" * (MAX_COURSE_NAME + 1)},
         {"course_osm": "node/1"},
         {"course_osm": "way/" + "1" * 16},
@@ -159,6 +166,29 @@ def test_the_score_counts_par_birdies_and_greens() -> None:
     assert score.greens_in_regulation == 3
     assert score.putts == 8
     assert not in_regulation(hole(1, par=4, strokes=4, putts=1))
+
+
+def test_the_example_round_is_what_the_model_gives_for_the_request() -> None:
+    # S1: the answer of PUT and GET is checked, not written by hand.
+    path = FIXTURES / "golf-round.json"
+    given = json.loads(path.read_text(encoding="utf-8"))
+    body = GolfRoundBody.model_validate(given)
+    sent = example()
+    assert body.holes_count == sent["holes_count"]
+    assert [one.model_dump(exclude={"green_in_regulation"}) for one in body.holes] == (
+        sent["holes"]
+    )
+    assert [one.green_in_regulation for one in body.holes] == [
+        in_regulation(one) for one in sent["holes"]
+    ]
+    assert body.score == golf_score(sent["holes_count"], sent["holes"])
+
+
+def test_a_name_on_one_line_keeps_its_letters() -> None:
+    body = GolfRoundRequestBody.model_validate(
+        example(course_name="  Golf Club Città di Trento  ")
+    )
+    assert body.course_name == "Golf Club Città di Trento"
 
 
 def test_the_example_season_is_an_answer_whose_sums_add_up() -> None:
@@ -196,6 +226,11 @@ def test_a_round_is_saved_for_its_run_and_given_back(
     assert body["score"]["strokes"] == 42 and body["score"]["to_par"] == 6
     assert body["score"]["finished"] is True
     assert client.get(f"/me/golf-rounds/{KEYS[0]}", headers=me).json() == body
+    # The answer is the contract's example, but for when it was saved.
+    path = FIXTURES / "golf-round.json"
+    example_round = json.loads(path.read_text(encoding="utf-8"))
+    assert {**body, "updated_at": None} == {**example_round, "updated_at": None}
+    assert put(client, me, course_name="Lakeside\nGolf Club").status_code == 422
     # Sent again it replaces what was there; the holes come back in order.
     again = put(
         client,
@@ -265,6 +300,7 @@ def test_what_the_table_cannot_hold_is_refused_too(
     for column, value in (
         ("holes_count", 10),
         ("course_name", ""),
+        ("course_name", "Lakeside\nGolf Club"),
         ("course_osm", "node/1"),
         ("holes", Jsonb({})),
         ("holes", Jsonb([{}] * 19)),

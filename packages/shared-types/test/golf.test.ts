@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import list from "../fixtures/golf-round-list.json" with { type: "json" };
+import saved from "../fixtures/golf-round.json" with { type: "json" };
 import request from "../fixtures/golf-round-request.json" with { type: "json" };
 import {
   GOLF_COURSE_NAME_MAX,
@@ -11,6 +12,7 @@ import {
   GOLF_PAR_MAX,
   GOLF_PAR_MIN,
   GOLF_STROKES_MAX,
+  type GolfRound,
   type GolfRoundList,
   type GolfRoundRequest,
   inRegulation,
@@ -94,4 +96,20 @@ test("the example season is the example round and adds up", () => {
     to_par: played.score.to_par,
   });
   assert.equal(season.bests.average_to_par, played.score.to_par);
+});
+
+test("the example answer is the example round, with what the API adds", () => {
+  const answer = saved as GolfRound;
+  assert.equal(answer.holes_count, round.holes_count);
+  assert.equal(answer.course_name, round.course_name);
+  assert.deepEqual(
+    answer.holes.map(({ green_in_regulation, ...hole }) => hole),
+    round.holes,
+  );
+  assert.deepEqual(
+    answer.holes.map((hole) => hole.green_in_regulation),
+    round.holes.map(inRegulation),
+  );
+  const played = season.rounds.find((row) => row.id === answer.id);
+  assert.deepEqual(answer.score, played?.score);
 });

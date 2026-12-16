@@ -43,6 +43,8 @@ export interface GolfHole {
  */
 export interface GolfRoundRequest {
   holes_count: GolfHoleCount;
+  /** On one line: a line break, a tab or another control character is
+   * 422. Spaces around it are dropped. */
   course_name?: string | null;
   course_osm?: string | null;
   /** The holes played, at most holes_count; a round of nine may be the
@@ -77,8 +79,8 @@ export interface GolfScore {
   double_bogeys_or_worse: number;
 }
 
-/** The round as saved, from PUT and GET /me/golf-rounds/{key}; the holes
- * in the order of their numbers. */
+/** The round as saved, from PUT and GET /me/golf-rounds/{key}
+ * (fixtures/golf-round.json); the holes in the order of their numbers. */
 export interface GolfRound {
   /** The key of its run. */
   id: string;

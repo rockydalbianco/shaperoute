@@ -23,7 +23,6 @@ import {
   tennisCanAdd,
   tennisCountOf,
   tennisGame,
-  tennisMinuteOf,
   tennisPhaseOf,
   type TennisSide,
   type TennisSport,
@@ -128,11 +127,15 @@ export function TennisBoard({
 }) {
   const phase = tennisPhaseOf(match);
   const current = phase.kind === "set" ? match.sets[phase.number - 1] : null;
-  const at = phase.kind === "set" ? tennisMinuteOf(match, now()) : null;
+  // The minute of the set on, from its beginning: the first is 1.
+  const minute =
+    current === null || current.fromMs === null
+      ? null
+      : Math.floor(Math.max(0, now() - current.fromMs) / 60_000) + 1;
   const before = playedSets(match).filter((one) => one !== current);
   const status =
     phase.kind === "set"
-      ? `${setText(phase.number)}${at === null ? "" : ` · ${at.minute}'`}`
+      ? `${setText(phase.number)}${minute === null ? "" : ` · ${minute}'`}`
       : setsLine(playedSets(match));
   const step = match.steps[match.steps.length - 1];
   const lastTap = [...match.events].reverse().find((event) => event.atMs !== null);

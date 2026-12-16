@@ -1,7 +1,6 @@
 # TASK-606 — Le prove dell'API dentro il limite
 
-**Stato**: In corso · A e C in `main`, B = PR #2297 «pronta» (c98fe5b5),
-la unisce l'utente
+**Stato**: Done · 2026-12-16 · A, B e C in `main`
 **Fase**: 5 · **Filone**: piccola corsia (CI)
 **Branch**: una PR per parte, ognuna da `main`; documenti su
 `docs/TASK-606-b` (senza PR, li raccoglie il Coordinatore)
@@ -127,4 +126,9 @@ tools/test_ci_api_matrix.py
 
 ## Esito
 
-*(a fine task)*
+Fatto il 2026-12-16. B unita col sì dell'utente («sì, unisci la #2297»):
+#2297, bb176f7d. Le prove dell'API girano in 6 parti divise sui tempi;
+la previsione è 9,5 minuti a parte, i giri veri vanno da 7,7 a 15,6 a
+seconda della velocità del runner (prima 20–27 su un runner lento).
+Resta, in una PR sua dopo una settimana di giri misurati di `main`: il
+`timeout-minutes` da 35 a 25, se la parte peggiore resta sotto ~16 minuti.

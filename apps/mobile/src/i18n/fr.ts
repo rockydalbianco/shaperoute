@@ -5385,6 +5385,6 @@ export const FR: Table = {
   // card; texts approved by the user on 2026-12-16, «Sì, approvo»)
   "Forecast wind aloft": "Vent en altitude prévu",
   "A model's forecast, not a measurement: the decision to fly is yours.":
-    "Une prévision de modèle, pas une mesure : la décision de voler vous appartient.",
+    "Une prévision de modèle, pas une mesure : la décision de voler t'appartient.",
   // end of TASK-609
 };

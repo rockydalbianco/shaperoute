@@ -31,6 +31,7 @@ from test_live_map import (
     START,
     at,
     at_the_start,  # noqa: F401  (every test begins at START)
+    between,
     block,
     chosen,
     fixture,
@@ -250,6 +251,10 @@ def test_a_stranger_cheers_only_who_the_map_shows(
     # In its first minutes the map shows a stranger nothing, and a cheer
     # would say that it is out.
     assert cheer(client, eve, ada).status_code == 404
+    # Going on, a point a minute (07:02:00 to 07:05:00).
+    for minute, here in enumerate(between(FAR, ON, 5)[:4], start=2):
+        wall.t = START + timedelta(minutes=minute)
+        at(client, ada, share, wall, here)
     # 07:06:00, a kilometre further on: what a stranger sees is of
     # 07:01:00, still where it began.
     wall.t = START + timedelta(minutes=6)

@@ -2000,6 +2000,29 @@ gli estremi di ogni zona li controlla l'API. Senza default e col vincolo
 `NOT VALID`, come la `0105`: le partite di prima restano senza mappa
 (`NULL`). Test in `test_matches.py`.
 
+Migrazione `0124_match_sports.sql` (TASK-552 parti D1 e H1, ADR-0436;
+numero del Coordinatore). **Basket, tennis e padel in `run_matches`**,
+solo allargando: `format` accetta anche `singles` e `doubles`, `position`
+anche i cinque ruoli del basket e `left_side`, `right_side` (le due liste
+sono rilette dai vincoli che ci sono, come la `0101`); il risultato arriva
+a 250 (l'API tiene il calcio a 99); colonna nuova `sets` (`jsonb`, i game
+di ogni set, `NULL` per gli altri sport e per le partite di prima). In
+tabella un periodo resta un «half» (`halves`, e `half` nei tocchi), come
+li ha scritti il calcio. I vincoli riaggiunti sono validati sulle righe
+che ci sono: la tabella è piccola (una riga a partita) e ogni riga di
+prima li rispetta già. Quello che scrive un'API di prima entra ancora.
+Test in `test_court_matches.py`.
+
+Migrazione `0125_golf_rounds.sql` (TASK-552 parte C1, ADR-0436; numero
+del Coordinatore). **Tabella nuova `run_golf_rounds`**, solo
+`CREATE TABLE`: una riga per corsa di golf (`run_id` chiave, verso `runs`
+con `ON DELETE CASCADE`), `holes_count` 9 o 18, `course_name` (1–80) e
+`course_osm` (`way/…` o `relation/…`) facoltativi, `holes` (`jsonb`, al
+più 18 oggetti `{number, par, strokes, putts, fairway_hit}`), `updated_at`.
+Il resto (ogni buca una volta, putt dentro i colpi, lo sport della corsa)
+lo controlla l'API. La copia dei propri dati la prende dal catalogo, sotto
+la corsa. Test in `test_golf_rounds.py`.
+
 Migrazione `0097_takeoff_point.sql` (TASK-544 parte A, ADR-0430; numero del
 Coordinatore). **Il punto di decollo dei voli**:
 
@@ -2089,6 +2112,18 @@ una lezione di yoga (`API.md` «La chiave del telefono»):
   nella transazione della migrazione: le due tabelle sono giovani (0094,
   0098) e piccole, le scritture si fermano solo per quel momento. Test in
   `test_group_chat.py` e `test_yoga_classes.py`.
+
+Migrazione `0119_sailing_routes.sql` (TASK-533 parte G2b, ADR-0448; il
+numero è del Coordinatore, prima di 605 che prende la `0120`):
+
+- **`favorites_activity_check`** si allarga a `sailing`, letto e riscritto
+  come fa la `0068`: le attività di prima restano, nel loro ordine.
+  `runs` e `group_runs` prendono la vela dalla `0095`; `run_bests` resta
+  com'è (nessun record).
+- Solo un controllo allargato: le righe che ci sono lo passano tutte, ed
+  è sicuro sul database in uso. Un'app che non dice `sail_routes` non
+  riceve mai uno di questi preferiti (`reads.py`). Test in
+  `test_sailing_routes_api.py`.
 
 ## Come si memorizza una traccia
 

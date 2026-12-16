@@ -1615,6 +1615,22 @@ grande compare alla sua misura, senza crescere, qui e sul disegno aperto.
   profile.»; collegato, «Connected as Ada Lovelace» e «Disconnect Strava»,
   in rosso, che chiede prima: «Disconnect Strava? Runs already sent stay
   on Strava.», con «Keep it» e «Disconnect».
+- **«Apps and devices»** (TASK-607, ADR-0472), **spenta**
+  (`APPS_DEVICES_ON` in `settings/AppsDevicesSetting.tsx`): finché è spenta
+  la riga «Strava» resta com'è. Accesa, prende il posto della riga «Strava»
+  nel gruppo SPORT: una riga col segno del collegamento e, su iPhone, la
+  sottoriga «Connect Strava, Apple Health, your watch or a file». Apre una
+  pagina con: **Strava** (lo stesso blocco di sopra, come gruppo a sé);
+  solo su iPhone **Apple Health** («MuW can save your activities there and,
+  when you ask it to, read your workouts, heart rate and sleep.», il
+  pulsante «From Apple Health» quando la lettura c'è — `HEALTH_ROUTES_ON`,
+  TASK-598 — e «Change what MuW can read in the iPhone's Settings.») e
+  **Apple Watch** («Install MuW from the Watch app on your iPhone.»);
+  **«From a file»** con «GPX, TCX, FIT or IGC from Strava, Garmin,
+  Komoot…», dove l'app ha il selettore dei file. I due pulsanti aprono
+  «Add past activity» dentro la pagina; «Back» torna alle voci, poi chiude.
+  MuW non importa dall'API di Strava: le sue regole non lo permettono
+  (ADR-0472).
 - **«Preferences»**: **«Language»** (🌐, TASK-210, ADR-0172), con in
   fondo la lingua in cui è l'app; un tocco apre sotto la riga «Phone
   language» (con accanto la lingua del telefono) e «English», «Deutsch»,

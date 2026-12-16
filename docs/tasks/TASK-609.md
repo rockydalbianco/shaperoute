@@ -108,7 +108,7 @@ Parte A (lista da mandare al Coordinatore prima del codice):
 | 1 | Titolo | Forecast wind aloft | Vento in quota previsto | Höhenwind-Vorhersage | Vent en altitude prévu | Viento en altura previsto |
 | 2 | Giorno | Today | Oggi | Heute | Aujourd'hui | Hoy |
 | 3 | Giorno | Tomorrow | Domani | Morgen | Demain | Mañana |
-| 4 | Riga di avviso (solo se approvata) | A model's forecast, not a measurement: the decision to fly is yours. | Una previsione di un modello, non una misura: la decisione di volare è tua. | Eine Modellvorhersage, keine Messung: Ob du fliegst, entscheidest du. | Une prévision de modèle, pas une mesure : la décision de voler vous appartient. | Una previsión de un modelo, no una medición: la decisión de volar es tuya. |
+| 4 | Riga di avviso (solo se approvata) | A model's forecast, not a measurement: the decision to fly is yours. | Una previsione di un modello, non una misura: la decisione di volare è tua. | Eine Modellvorhersage, keine Messung: Ob du fliegst, entscheidest du. | Une prévision de modèle, pas une mesure : la décision de voler t'appartient. | Una previsión de un modelo, no una medición: la decisión de volar es tuya. |
 
 «Today» e «Tomorrow» ci sono già nelle tabelle. Già tradotti e riusati:
 «{source} · run of {time}», «Not available», «Try again», km/h e mph.
@@ -133,6 +133,10 @@ Parte A (lista da mandare al Coordinatore prima del codice):
    tabella, nelle cinque lingue, sotto la fonte e la corsa del modello.
 4. **Testi** (2026-12-16): «Sì, approvo» — il titolo 1 nelle cinque
    lingue; «Today» e «Tomorrow» sono quelli che l'app ha già.
+
+5. **Francese col «tu»** (2026-12-16): «Sì, approvo» — la riga di avviso
+   in francese passa da «vous appartient» a «t'appartient», perché l'app
+   dà del «tu» ovunque dal 2026-12-07 (TASK-590 B1, `frenchRegister.test.ts`).
 
 Parte 0 chiusa il 2026-12-16. Prossimo: A (`feat/TASK-609-a-takeoff-wind`).
 

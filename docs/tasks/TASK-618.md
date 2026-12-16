@@ -81,6 +81,8 @@ docs/tasks/TASK-618.md
   cable_glute_kickback, lateral_raise_machine, cable_lateral_raise,
   torso_rotation_machine. Testi in `out/TASK-618/B_guides.py`. L'API
   rifiuta chiavi sconosciute: `gym_catalog.py` sul server prima dell'OTA.
+- 2026-12-16: l'utente approva le guide delle 11 macchine in cinque lingue
+  («Sì, approvo»), testo in `out/TASK-618/B_guides.py`.
 
 ## Esito
 

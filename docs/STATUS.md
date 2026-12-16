@@ -86,6 +86,11 @@ condiviso da una giornata pubblicata che entra in classifica.
 Al massimo 5 righe per task: stato, «File toccati» occupati adesso (branch o
 PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 
+- **TASK-612 — «Who was there»: l'uscita di gruppo tiene le attività di chi
+  è venuto** · ADR-0476; parte 0 (solo documenti) chiusa il 2026-12-16:
+  D1–D5, testi e frase della privacy approvati. Prossimo: A (server,
+  migrazione 0127) al via del Coordinatore, dopo 610 A e B. File: — ·
+  `tasks/TASK-612.md`
 - **TASK-605 — Sport nuovi adatti alla forma** · ADR-0471; parte 0
   (solo documenti) chiusa il 2026-12-10, sette scelte e testi approvati:
   e-bike, orienteering, ghiaccio (solo registrato), corsa sul prato,

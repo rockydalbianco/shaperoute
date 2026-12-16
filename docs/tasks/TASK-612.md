@@ -1,8 +1,8 @@
 # TASK-612 — «Chi c'era»: l'uscita di gruppo finita tiene le attività di chi è venuto
 
-**Stato**: In corso · parte 0 (solo documenti) aperta il 2026-12-16; niente
-codice prima del sì dell'utente alla frase della privacy e del via del
-Coordinatore
+**Stato**: In corso · parte 0 (solo documenti) chiusa il 2026-12-16: D1–D5,
+i 18 testi e la frase della privacy approvati dall'utente; prossimo: la
+parte A (server, migrazione 0127) al via del Coordinatore, dopo 610 A e B
 **Fase**: 5 · **Branch**: `docs/TASK-612-part-0` (spinto senza PR, nel lotto
 del Coordinatore)
 **ADR**: ADR-0476 · **Migrazione**: `0127_group_run_attended.sql`, solo
@@ -364,6 +364,10 @@ Se D2–D5 cambiano, la frase si riscrive prima di chiedere il sì.
   legami in quel gruppo.
 - **Testi** (2026-12-16, «Sì, approvo»): la tabella «Testi da approvare»
   così com'è, i 18 testi nelle cinque lingue.
+- **Frase della privacy** (2026-12-16, «Sì, approvo»): la tabella «La
+  frase della privacy» così com'è, nelle cinque lingue; online in
+  `about/content/*` e `site/privacy/*` prima dell'OTA che accende, al turno
+  del Coordinatore.
 
 ## Fuori da questa versione
 

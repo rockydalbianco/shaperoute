@@ -32,6 +32,7 @@ import {
   keepCourtMatchOfRun,
   sendWaitingCourtMatches,
 } from "../match/courtOut";
+import { keepTennisMatchOfRun } from "../match/tennisOut";
 import { t, tLater } from "../i18n";
 import { metresBetween } from "../map/coordinates";
 import type { SavedRun } from "../navigation/trackStore";
@@ -617,6 +618,13 @@ export function useActivitiesOf(
       );
       // Or its match of basketball (match/courtOut.ts).
       keepCourtMatchOfRun(
+        owner,
+        recorded.id,
+        drawing?.activity ?? null,
+        recorded.request.track,
+      );
+      // Or its match of tennis or padel, in the same queue (match/tennisOut.ts).
+      keepTennisMatchOfRun(
         owner,
         recorded.id,
         drawing?.activity ?? null,

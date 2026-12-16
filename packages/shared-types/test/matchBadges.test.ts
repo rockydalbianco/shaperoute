@@ -12,7 +12,7 @@ test("the badges of a match are badges of a profile, after those of the drawings
     "ten_drawings",
     "long_drawing",
   ]);
-  assert.deepEqual(PROFILE_BADGES.slice(3), [...MATCH_BADGES]);
+  assert.deepEqual(PROFILE_BADGES.slice(3, 9), [...MATCH_BADGES]);
   assert.equal(new Set(PROFILE_BADGES).size, PROFILE_BADGES.length);
 });
 

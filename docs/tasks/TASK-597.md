@@ -517,6 +517,38 @@ proposta:
    Proposta: l'app lo mostra **«non riceve più le email»** nella lista e
    nel foglio del controllo, e non lo conta fra i 3.
 
+### Risposte dell'utente alle domande prima della parte C (2026-12-12)
+
+Sei domande, una alla volta (le 1–5 qui sopra, più il testo di «Sono
+arrivato» e le 24 ore della A3), tutte con la proposta:
+
+1. **Il contatto accetta una volta** — «Sì, accetta una volta». Una
+   persona di MuW o un indirizzo email dice «Va bene» una volta (in app; o
+   nell'email «ti ha aggiunto») prima di poter essere avvisato; finché non
+   accetta, l'app di chi esce lo mostra «in attesa» e non lo avvisa. Al
+   più 3 avvisi al giorno per indirizzo.
+2. **Notifiche spente** — «Sì, servono le notifiche». Il controllo si
+   accende solo con le notifiche di MuW accese; se sono spente il foglio
+   dice «Accendi le notifiche: ti chiediamo «Tutto ok?» prima di avvisare
+   i tuoi contatti», con un pulsante che le accende (server: `422` ad
+   armare senza push).
+3. **«Sta bene» sempre** — «Sì, così». Arriva anche dopo la fine
+   dell'attività, entro 24 ore dall'avviso, solo a chi ha ricevuto
+   l'avviso; avviso e «sta bene» restano anche nel campanello dei
+   contatti.
+4. **Un contatto che ferma le email** — «Sì, mostrarlo così». Nella lista
+   e nel foglio è grigio con «Non riceve più le email di MuW», non si
+   sceglie e non conta fra i 3 (quindi la `POST` di stop **non** cancella
+   le righe dei contatti: le segna).
+5. **«Sono arrivato» dopo un avviso**, testo nuovo — «Sì, approvo»: en
+   «{name} is back: they ended the activity at {time}.» · it «{name} è al
+   sicuro: ha chiuso l'attività alle {time}.»; de/es/fr con i testi della
+   parte C.
+6. **Le 24 ore dopo un avviso** (A3 n. 3) — «Sì, solo ai contatti». Per
+   tutti gli altri (link pubblico, follower, mappa Live) la live finisce
+   quando sarebbe finita comunque; le 24 ore valgono solo per il link dei
+   contatti e i contatti MuW avvisati.
+
 ### Note della seconda lettura di sicurezza (#2231, 2026-12-09)
 
 Rapporto: `out/coordinatore/review-2231-fix.md`. Corretti in #2231: F1–F7;
@@ -637,7 +669,24 @@ read at 9e0398e6»), anche questi nella A3:
 15. **G6 — `ok` «non solleva mai»**, ma un invio a un pool già chiuso
     solleva. Rimedio: prenderlo e scriverlo nel log.
 
-**Accensione di `SWITCHED_ON`**: dopo A1b e A3, dopo le risposte dell'utente
+### Parti dopo A3 (piano del 2026-12-12)
+
+- **A3** (PR a sé, migrazione `0122`): i punti 1, 2, 4, 5, 7, 8, 9 (segnato,
+  non cancellato), 10–15 qui sopra. Fuori: il punto 3 e il 6.
+- **A3b — le 24 ore solo ai contatti** (punto 3, risposta 6): tocca
+  `live_shares.py` (la pulizia dei punti e `MAY_SEE_SQL`), che la S3 di
+  TASK-592 sta cambiando. Dopo la S3, con la sua lista al Coordinatore.
+  Condizione dell'accensione.
+- **A4 — il consenso** (risposte 1, 3 e 5; migrazione `0123`): il contatto
+  accetta una volta (persona di MuW in app; indirizzo dal link dell'email
+  «ti ha aggiunto», percorso aperto con rilettura indipendente); al più 3
+  avvisi al giorno per indirizzo; avviso e «sta bene» nel campanello dei
+  contatti; il testo di «Sono arrivato» (en/it approvati, de/es/fr da
+  approvare) in `push.py` e nelle email. Tocca `push.py` e
+  `notification_list.py` (a turno con TASK-592): lista esatta al
+  Coordinatore prima del codice.
+
+**Accensione di `SWITCHED_ON`**: dopo A1b, A3, A3b e A4, dopo le risposte dell'utente
 alle domande 1–3 qui sopra, e con un passo server col suo sì dato al
 Coordinatore.
 

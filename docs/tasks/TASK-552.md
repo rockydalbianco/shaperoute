@@ -1282,23 +1282,23 @@ Deciso dall'agente su delega dell'utente:
   richieste, finché il server non ha la migrazione), `422` cade, 30 giorni
   e 50 giri al più; «Discard» e il cambio account la dimenticano.
 
-**C1 — server e contratto** (migrazione dal Coordinatore):
+**C1 — server e contratto** (migrazione `0125`, dal Coordinatore il 2026-12-12):
 
-- [ ] La migrazione crea soltanto `run_golf_rounds` (nessuna tabella di
+- [x] La migrazione crea soltanto `run_golf_rounds` (nessuna tabella di
       prima cambia), coi controlli sul numero di buche e i limiti.
-- [ ] `PUT /me/golf-rounds/{key}` per una corsa di golf dell'account: 201
+- [x] `PUT /me/golf-rounds/{key}` per una corsa di golf dell'account: 201
       la prima volta, poi 200 e sostituisce; 404 per una corsa che non c'è,
       di un altro o di un altro sport; 422 per buche ripetute, oltre il
       giro, putt più dei colpi, fairway su un par 3.
-- [ ] `GET /me/golf-rounds/{key}` col giro e i suoi totali (sopra il par,
+- [x] `GET /me/golf-rounds/{key}` col giro e i suoi totali (sopra il par,
       birdie, par, bogey, green in regolamento calcolati).
-- [ ] `GET /me/golf-rounds?from=&to=`: i giri dal più recente, i totali
+- [x] `GET /me/golf-rounds?from=&to=`: i giri dal più recente, i totali
       della stagione, il miglior giro e la media sul par (giri finiti, 18
       se ce ne sono); i giri senza traccia solo per un'app che li legge
       (`reads.py`, come le partite).
-- [ ] Calcio, calcetto, basket, tennis e padel rispondono come prima: i
+- [x] Calcio, calcetto, basket, tennis e padel rispondono come prima: i
       loro test non toccati e verdi.
-- [ ] Contratto in un file nuovo `packages/shared-types/src/golf.ts`, gli
+- [x] Contratto in un file nuovo `packages/shared-types/src/golf.ts`, gli
       esempi, i test delle due parti (`fixtureContract.test.ts`: la lista
       del giro è letta solo dall'app della C3, fino ad allora in
       `NOT_READ_BY_THE_APP`).
@@ -1308,7 +1308,7 @@ Deciso dall'agente su delega dell'utente:
 File della C1 (nuovi salvo gli ultimi due):
 
 ```
-services/api/migrations/NNNN_golf_rounds.sql
+services/api/migrations/0125_golf_rounds.sql
 services/api/shaperoute_api/golf_rounds.py
 services/api/tests/test_golf_rounds.py
 packages/shared-types/src/golf.ts
@@ -1321,6 +1321,36 @@ apps/mobile/src/api/fixtureContract.test.ts (NOT_READ_BY_THE_APP)
 
 `docs/API.md` («Golf round») e `docs/DATABASE.md` (la tabella) vanno sul
 ramo docs, non nella PR.
+
+**Dove è la C1 (2026-12-12)**: via del Coordinatore con la `0125`; **PR
+#2308**, ramo `feat/TASK-552-c1-golf-rounds-server` (73b8dd1e, `main`
+unito: #2303 aveva tolto `court-match-list` dallo stesso elenco). In
+locale 87 pytest (`test_golf_rounds.py`, `test_court_matches.py`), ruff,
+black, `golf.test.ts`, tsc, prettier; il jest dell'app (una riga di
+`fixtureContract.test.ts`) alla CI, col Mac carico. Le quattro condizioni
+del Coordinatore (stesse dipendenze di `/me/court-matches`, copia e
+cancellazione, tetti su ogni lista e stringa, solo `CREATE TABLE`) sono
+nel corpo della PR coi loro test. `matches.py`: l'import, una riga
+`include_router` e il commento di `install_matches`. `docs/API.md`
+(«Golf round») e `docs/DATABASE.md` (la `0125`) su questo ramo.
+
+**C1, 2026-12-16**: rilettura del Coordinatore «non blocca»; dentro la PR
+i due SHOULD-FIX: (S1) `golf-round.json`, la risposta di PUT e GET, provata
+da `golf.test.ts` e dal test Python che la confronta con quella del
+server; (S2) `course_name` su una riga (a capo, tab e caratteri di
+controllo: 422, e un vincolo `[[:cntrl:]]` nella `0125`, non ancora in
+`main`). `main` unito di nuovo; testa 073dbb02.
+
+**C2, 2026-12-16**: via del Coordinatore con quattro condizioni
+(posizione arrotondata e mai in un log o su disco, Overpass con tetto e
+timeout, tetti sulla risposta, scritture atomiche). Pronta in locale sul
+ramo `feat/TASK-552-c2-golf-courses` (24 pytest, `golf.test.ts`, tsc);
+si spinge da `main` dopo la #2308. Deciso dall'agente su delega
+dell'utente: punto arrotondato a 3 decimali (circa 100 m) appena arriva;
+buche e green chiesti fino a 3 km dalla cella (un campo vicino può
+allungarsi oltre il chilometro); risposta di Overpass letta fino a 8 MB;
+al più 5 campi e 18 buche; un green più largo di 120 m non è un green;
+la riga del log dice solo quanti campi, né il punto né la cella.
 
 **C2 — buche, par e green da OpenStreetMap** (nessuna migrazione):
 
@@ -1338,8 +1368,21 @@ ramo docs, non nella PR.
       mano); un campo senza buche resta col nome solo.
 - [ ] Test deterministici della geometria (davanti, centro, dietro) con
       Overpass finto; contratto ed esempio in `golf.ts`.
-- [ ] **Bozza della riga privacy** scritta qui e chiesta all'utente: la
-      porta il Coordinatore nella PR privacy dell'accensione.
+- [x] **La riga privacy**, chiesta all'utente nelle cinque lingue in
+      chiaro: «Sì, approvo» (2026-12-16). La PR della privacy
+      (`site/privacy*`, `apps/mobile/src/about/content/*`) la faccio io, a
+      turno del Coordinatore; la copia del sito sul server è sua, col sì
+      dell'utente.
+
+**La riga privacy approvata** (2026-12-16, «Sì, approvo»):
+
+| Lingua | Testo |
+|---|---|
+| it | Quando inizi un giro di golf, il nostro server chiede a OpenStreetMap (Overpass) i campi da golf entro circa un chilometro da dove ti trovi, con buche, par e green, per mostrarti il par e la distanza dal green. A OpenStreetMap arriva solo il riquadro della zona, mai chi sei o il punto esatto; la risposta resta sul nostro server 30 giorni ed è la stessa per chiunque giochi lì. La distanza dal green la calcola il tuo telefono, non il nostro server. Il giro (buche, colpi, putt, il nome del campo) resta salvato con l'attività nel tuo account e se ne va quando la cancelli. |
+| en | When you start a round of golf, our server asks OpenStreetMap (Overpass) for the golf courses within about a kilometre of where you are, with their holes, pars and greens, to show you the par and the distance to the green. OpenStreetMap only receives the box of the area, never who you are or your exact spot; the answer stays on our server for 30 days and is the same for anyone playing there. Your phone works out the distance to the green, not our server. The round (holes, strokes, putts, the course's name) is saved with the activity in your account and goes when you delete it. |
+| de | Wenn du eine Golfrunde startest, fragt unser Server OpenStreetMap (Overpass) nach den Golfplätzen im Umkreis von etwa einem Kilometer um deinen Standort, mit Löchern, Par und Grüns, um dir das Par und die Entfernung zum Grün zu zeigen. OpenStreetMap erhält nur das Rechteck des Gebiets, nie wer du bist oder deinen genauen Standort; die Antwort bleibt 30 Tage auf unserem Server und ist für alle gleich, die dort spielen. Die Entfernung zum Grün berechnet dein Telefon, nicht unser Server. Die Runde (Löcher, Schläge, Putts, der Name des Platzes) wird mit der Aktivität in deinem Konto gespeichert und verschwindet, wenn du sie löschst. |
+| es | Cuando empiezas una vuelta de golf, nuestro servidor pide a OpenStreetMap (Overpass) los campos de golf a un kilómetro aproximadamente de donde estás, con sus hoyos, pares y greens, para mostrarte el par y la distancia al green. A OpenStreetMap solo le llega el recuadro de la zona, nunca quién eres ni tu punto exacto; la respuesta se queda en nuestro servidor 30 días y es la misma para cualquiera que juegue allí. La distancia al green la calcula tu teléfono, no nuestro servidor. La vuelta (hoyos, golpes, putts, el nombre del campo) se guarda con la actividad en tu cuenta y se borra cuando la eliminas. |
+| fr | Quand tu commences un parcours de golf, notre serveur demande à OpenStreetMap (Overpass) les parcours de golf à environ un kilomètre de l'endroit où tu te trouves, avec leurs trous, pars et greens, pour t'afficher le par et la distance au green. OpenStreetMap ne reçoit que le rectangle de la zone, jamais qui tu es ni ta position exacte ; la réponse reste 30 jours sur notre serveur et est la même pour tous ceux qui y jouent. La distance au green est calculée par ton téléphone, pas par notre serveur. Le parcours (trous, coups, putts, le nom du terrain) est enregistré avec l'activité dans ton compte et disparaît quand tu la supprimes. |
 
 File della C2: nuovi `services/api/shaperoute_api/golf_courses.py`,
 `services/api/tests/test_golf_courses.py`,

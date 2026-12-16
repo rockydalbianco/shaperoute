@@ -5416,4 +5416,14 @@ export const DE: Table = {
   Center: "Center",
   "Points scored": "Erzielte Punkte",
   // end of TASK-552 D2b
+  // TASK-552 part H2b: the tennis and padel match (Annex A; the user's yes
+  // of 2026-12-12 05:45Z; «Left side» and «Right side» are those above).
+  Singles: "Einzel",
+  Doubles: "Doppel",
+  Ace: "Ass",
+  "Double fault": "Doppelfehler",
+  "Winning shot": "Gewinnschlag",
+  Error: "Fehler",
+  "Set {number}": "Satz {number}",
+  // end of TASK-552 H2b
 };

@@ -8,9 +8,16 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 
 import { setCurrentOwner } from "../account/currentOwner";
+import {
+  FreeFinishBanner,
+  FreeFinishCard,
+  FreeRunCard,
+} from "../screens/FreeRunScreen";
+import type { Sport } from "../settings/sport";
 import type { FreeRun } from "../navigation/freeRun";
 import type { Track } from "../navigation/trackRecorder";
 import { START_MS, trackOf } from "../water/fakeTrack";
+import { isMatchesModeSport, isTennisMatch } from "./courtSport";
 import { namesOf, rememberNames } from "./matchNames";
 import { loadTennisChoices, rememberTennisChoices } from "./tennisChoices";
 import { setRowsOf, TennisEnd } from "./TennisEnd";
@@ -19,7 +26,24 @@ import { newTennis, tennisGame, tennisTap, withTennisSetup } from "./tennisState
 import { loadTennisMatch, saveTennisMatch } from "./tennisStore";
 import { tennisRowLine } from "./tennisText";
 
+// The switch as each test sets it: read when the app asks.
+let mockCourtOn = false;
+jest.mock("./courtOn", () => ({
+  get COURT_MATCHES_ON() {
+    return mockCourtOn;
+  },
+}));
+let mockSport: Sport = "tennis";
+jest.mock("../settings/useSport", () => ({ useSport: () => mockSport }));
 jest.mock("expo-file-system", () => jest.requireActual("./memoryFiles.testing"));
+jest.mock("expo-brightness", () => ({
+  getBrightnessAsync: jest.fn(() => Promise.resolve(0.6)),
+  setBrightnessAsync: jest.fn(() => Promise.resolve()),
+}));
+jest.mock("expo-keep-awake", () => ({
+  activateKeepAwakeAsync: jest.fn(() => Promise.resolve()),
+  deactivateKeepAwake: jest.fn(() => Promise.resolve()),
+}));
 
 const { files: written } = jest.requireMock<{ files: Map<string, string> }>(
   "expo-file-system",
@@ -31,6 +55,8 @@ const NO_SETUP = { format: null, side: null, team: null, opponent: null };
 beforeEach(() => {
   written.clear();
   setCurrentOwner(7);
+  mockCourtOn = false;
+  mockSport = "tennis";
 });
 
 function clock(startMs: number) {
@@ -211,4 +237,43 @@ test("the line of a match of the list, with its sets", () => {
       sets: null,
     }),
   ).toBeNull();
+});
+
+test("tennis and padel are matches only while their switch is on", () => {
+  expect(isTennisMatch("tennis")).toBe(false);
+  expect(isTennisMatch("padel", true)).toBe(true);
+  expect(isTennisMatch("basketball", true)).toBe(false);
+  expect(isTennisMatch(null, true)).toBe(false);
+  expect(isMatchesModeSport("padel")).toBe(false);
+  expect(isMatchesModeSport("tennis", true)).toBe(true);
+});
+
+test("on the screens of the recording, padel is a match only with its switch", async () => {
+  mockSport = "padel";
+  const track = trackOf([{ mps: 2, seconds: 50 * 60 }]);
+  // Off: a run of padel is a run, as today.
+  const off = await render(
+    <FreeRunCard running={false} track={track} onStop={jest.fn()} />,
+  );
+  expect(screen.queryByTestId("tennis-start")).toBeNull();
+  await off.unmount();
+  const offEnd = await render(
+    <FreeFinishCard run={finished(track)} onDone={jest.fn()} />,
+  );
+  expect(screen.queryByTestId("tennis-end")).toBeNull();
+  await offEnd.unmount();
+  expect(loadTennisMatch()).toBeNull();
+  // On: the sheet over the recording, the end, the banner.
+  mockCourtOn = true;
+  const live = await render(
+    <FreeRunCard running={false} track={track} onStop={jest.fn()} />,
+  );
+  expect(screen.getByTestId("tennis-start")).toBeOnTheScreen();
+  expect(screen.getByRole("button", { name: "Left side" })).toBeOnTheScreen();
+  await live.unmount();
+  const end = await render(<FreeFinishCard run={finished(track)} onDone={jest.fn()} />);
+  expect(screen.getByTestId("tennis-end")).toBeOnTheScreen();
+  await end.unmount();
+  await render(<FreeFinishBanner />);
+  expect(screen.getByText("Where you played")).toBeOnTheScreen();
 });

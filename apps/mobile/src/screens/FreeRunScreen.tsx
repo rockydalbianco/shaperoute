@@ -18,7 +18,9 @@ import { t } from "../i18n";
 import { LocationOff } from "../location/LocationOff";
 import { BasketEnd } from "../match/BasketEnd";
 import { BasketLive } from "../match/BasketLive";
-import { isBasketMatch } from "../match/courtSport";
+import { isBasketMatch, isTennisMatch } from "../match/courtSport";
+import { TennisEnd } from "../match/TennisEnd";
+import { TennisLive } from "../match/TennisLive";
 import { MatchEnd } from "../match/MatchEnd";
 import { MatchLive } from "../match/MatchLive";
 import { isMatchSport } from "../match/matchSport";
@@ -214,6 +216,12 @@ export function FreeRunCard({
       <BasketLive track={track} />
       {card}
     </View>
+  ) : isTennisMatch(sport) ? (
+    // A match of tennis or padel (part H2b), only with COURT_MATCHES_ON.
+    <View style={styles.skiing}>
+      <TennisLive sport={sport} track={track} />
+      {card}
+    </View>
   ) : isMatchSport(sport) ? (
     <View style={styles.skiing}>
       <MatchLive sport={sport} track={track} />
@@ -266,8 +274,8 @@ export function FreeFinishBanner({ sport }: { sport?: RunActivity } = {}) {
       </View>
     );
   }
-  if (isMatchSport(activity) || isBasketMatch(activity)) {
-    // A match (TASK-552 parts B3 and D2b): where it was played.
+  if (isMatchSport(activity) || isBasketMatch(activity) || isTennisMatch(activity)) {
+    // A match (TASK-552 parts B3, D2b and H2b): where it was played.
     return (
       <View style={styles.banner}>
         <Text style={styles.title}>{t("Where you played")}</Text>
@@ -329,6 +337,9 @@ export function FreeFinishCard(props: FinishProps) {
   ) : isBasketMatch(activity) ? (
     // A basketball match (part D2b), before the days on the snow too.
     <BasketEnd {...props} />
+  ) : isTennisMatch(activity) ? (
+    // A match of tennis or padel (part H2b), before the days on the snow too.
+    <TennisEnd {...props} sport={activity} />
   ) : isMatchSport(activity) ? (
     // Before the days on the snow too, for the same reason.
     <MatchEnd {...props} activity={activity} />

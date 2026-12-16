@@ -1,7 +1,7 @@
 # TASK-609 — Il vento previsto sulla scheda del decollo
 
-**Stato**: In corso · parte 0 (solo documenti) aperta il 2026-12-12; le
-domande di prodotto all'utente una alla volta
+**Stato**: In corso · parte 0 (solo documenti) chiusa il 2026-12-16 con
+le quattro risposte dell'utente; prossima la parte A
 **Fase**: 5 · **Branch**: `docs/TASK-609-part-0` (parte 0, senza PR: lo
 unisce il Coordinatore nel lotto dei documenti), poi
 `feat/TASK-609-a-takeoff-wind`
@@ -131,6 +131,10 @@ Parte A (lista da mandare al Coordinatore prima del codice):
    18 solo domani.
 3. **Riga di avviso** (2026-12-16): «Sì, approvo» — il testo 4 della
    tabella, nelle cinque lingue, sotto la fonte e la corsa del modello.
+4. **Testi** (2026-12-16): «Sì, approvo» — il titolo 1 nelle cinque
+   lingue; «Today» e «Tomorrow» sono quelli che l'app ha già.
+
+Parte 0 chiusa il 2026-12-16. Prossimo: A (`feat/TASK-609-a-takeoff-wind`).
 
 ## Criteri di accettazione
 

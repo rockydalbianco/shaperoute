@@ -87,9 +87,9 @@ Al massimo 5 righe per task: stato, «File toccati» occupati adesso (branch o
 PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 
 - **TASK-609 — Il vento previsto sulla scheda del decollo** · ex 493 D;
-  precisazione B di ADR-0400; parte 0 aperta il 2026-12-12 (piano, testi in
-  cinque lingue, domande all'utente). Poi A (solo app, interruttore
-  spento). File: — · `tasks/TASK-609.md`
+  precisazione B di ADR-0400; parte 0 chiusa il 2026-12-16 (km/h, oggi e
+  domani 9–18 ogni 3 ore, riga di avviso, testi approvati). Prossimo: A
+  (solo app, interruttore spento). File: — · `tasks/TASK-609.md`
 - **TASK-605 — Sport nuovi adatti alla forma** · ADR-0471; parte 0
   (solo documenti) chiusa il 2026-12-10, sette scelte e testi approvati:
   e-bike, orienteering, ghiaccio (solo registrato), corsa sul prato,

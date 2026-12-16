@@ -332,6 +332,11 @@ dei giorni vengono da `Intl` nella lingua dell'app.
   the next dates»; annullare «This and the next dates» ferma la serie come
   «Stop repeating»; chi andava a una data spostata resta fra chi va e
   riceve una sola push di cambio anche se va a più date.
+- **Il creatore torna semplice membro** (2026-12-16, «Sì, si fermano»,
+  domanda dalla rilettura di #2318): le sue serie in quel gruppo si
+  fermano, come quando lascia il gruppo; le date a venire si annullano e
+  chi va riceve una sola push. Vale anche per l'admin che passa il ruolo.
+  Le sue uscite singole restano.
 
 ## Fuori da questa versione
 

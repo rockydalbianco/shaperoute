@@ -1488,8 +1488,8 @@ per ogni buca giocata `number`, `par`, `strokes`, `putts`, `fairway_hit`.
   davvero;
 - «sotto i 100» e «sotto i 90» solo per un giro **da 18 buche finito**:
   sono i numeri del golfista sul giro intero; un giro da 9 o a metà non
-  li dà (proposta da confermare con l'utente nei testi: la riga «come si
-  ottiene» dice «18 buche»). Scartato «due giri da 9 sommati»: non è un
+  li dà (approvata dall'utente coi testi: la riga «come si ottiene» dice
+  «18 buche»). Scartato «due giri da 9 sommati»: non è un
   giro;
 - solo le corse di golf (`r.activity = 'golf'`) con la loro riga in
   `run_golf_rounds`: i colpi si leggono dal jsonb `holes` dentro la
@@ -1507,12 +1507,16 @@ badge nuovi, che non conosce.
 
 **«Prima partita / 10 / 50 partite» e il golf.** L'utente con la G4
 («Sì, tutti e cinque», 2026-12-16 ~10:05Z) li fa contare sui cinque sport
-a partita. Se un giro di golf conti come una partita è una scelta di
-prodotto: da chiedere all'utente dopo i testi (proposta: **no**, il golf
-ha i suoi quattro badge e la riga dice «Record a match»).
+a partita. Per il golf l'utente ha scelto «Sì, conta anche il golf»
+(2026-12-16 ~10:10Z): un giro di golf pubblicato vale come una partita
+per «Prima partita», «10 partite», «50 partite» (sei sport insieme). Le
+righe «come si ottiene» di quei tre restano quelle approvate. Nella
+propria «Badges» i tre comuni compaiono anche dopo il primo giro di golf.
+Un'app di oggi vede la differenza solo dopo l'accensione del golf.
 
-**I testi** (proposta, da far approvare all'utente con le cinque lingue in
-chiaro):
+**I testi**, approvati dall'utente con le cinque lingue in chiaro («Sì,
+approvo», 2026-12-16 ~10:08Z), insieme alla regola «sotto i 100 / 90 solo
+per un giro da 18 buche finito»:
 
 | Badge | Come si ottiene |
 | --- | --- |
@@ -1557,7 +1561,8 @@ Coordinatore; ramo da `origin/main`.
 - [ ] Nella propria «Badges» i quattro del golf solo dopo un giro di golf
       registrato o quando uno è preso; un'API di prima non li mostra.
 - [ ] Un'app di oggi non vede cambiare niente prima dell'accensione.
-- [ ] Testi in cinque lingue approvati dall'utente, con l'ora del sì.
+- [x] Testi in cinque lingue approvati dall'utente, con l'ora del sì.
+- [ ] «Prima partita / 10 / 50» contano anche i giri di golf pubblicati.
 - [ ] CI verde, «pronta <sha>» al Coordinatore.
 
 **File della G5** (previsione; lista da far approvare al Coordinatore

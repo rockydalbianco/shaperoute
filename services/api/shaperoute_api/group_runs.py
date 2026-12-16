@@ -794,6 +794,13 @@ class GroupRuns:
                 " OR (g.group_id IS NOT NULL"
                 f" AND {group_member_sql('%(viewer)s')})"
                 f" OR {near})"
+                # Of a repeating outing, only its next date (TASK-610, the
+                # user's choice D4); its page and the group's show them all.
+                " AND (g.series_id IS NULL OR NOT EXISTS (SELECT 1"
+                " FROM group_runs gs WHERE gs.series_id = g.series_id"
+                " AND gs.cancelled_at IS NULL AND gs.hidden_at IS NULL"
+                " AND gs.starts_at > %(over_before)s"
+                " AND (gs.starts_at, gs.id) < (g.starts_at, g.id)))"
                 " ORDER BY g.starts_at, g.id LIMIT %(limit)s",
                 values,
             ).fetchall()
@@ -930,7 +937,10 @@ class GroupRuns:
                     raise AccountError(422, "invalid_request", EVERYONE_PUBLIC)
                 count = conn.execute(
                     "SELECT count(*) AS n FROM group_runs WHERE owner_id = %s"
-                    " AND cancelled_at IS NULL AND starts_at > %s",
+                    " AND cancelled_at IS NULL AND starts_at > %s"
+                    # The dates of a repeating outing count as their series
+                    # (TASK-610, group_run_series.MAX_SERIES_OF_ACCOUNT).
+                    " AND series_id IS NULL",
                     (user_id, now - OVER_AFTER),
                 ).fetchone()
                 assert count is not None
@@ -1127,8 +1137,10 @@ class GroupRuns:
             conn.execute(
                 "UPDATE group_runs SET title = %s, starts_at = %s, meeting_note = %s,"
                 " description = %s, destination = %s, updated_at = %s,"
-                " reminded_at = CASE WHEN %s THEN NULL ELSE reminded_at END"
-                " WHERE id = %s",
+                " reminded_at = CASE WHEN %s THEN NULL ELSE reminded_at END,"
+                # A date of a repeating outing changed alone: a change of the
+                # whole series leaves it as it is (TASK-610).
+                " series_own = series_id IS NOT NULL WHERE id = %s",
                 (
                     texts.title,
                     body.starts_at,
@@ -1192,6 +1204,13 @@ class GroupRuns:
         as it leaves the group or is taken out (GRUPPI.md §6), in the
         caller's transaction; the pushes to who goes, to send with
         tell_cancelled once it is over."""
+        # Its repeating outings there stop too: no date is made any more
+        # (TASK-610); their dates to come are cancelled below.
+        conn.execute(
+            "UPDATE group_run_series SET stopped_at = %s, updated_at = %s"
+            " WHERE owner_id = %s AND group_id = %s AND stopped_at IS NULL",
+            (self.now(), self.now(), user_id, group_id),
+        )
         rows = conn.execute(
             "UPDATE group_runs SET cancelled_at = %s WHERE owner_id = %s"
             " AND group_id = %s AND cancelled_at IS NULL AND starts_at > %s"
@@ -1313,6 +1332,9 @@ class GroupRunClock:
     pusher_of: PusherOf
     later: Later = _later
     every_s: float = CHECK_EVERY_S
+    # More work for each round, after the reminders: the next dates of the
+    # repeating outings (TASK-610, group_run_series.install_group_run_series).
+    rounds: list[Callable[[], object]] = field(default_factory=list)
 
     def __post_init__(self) -> None:
         self._lock = threading.Lock()
@@ -1348,6 +1370,11 @@ class GroupRunClock:
                 self.check()
             except Exception:
                 log.exception("group runs: the reminders were not checked")
+            for more in self.rounds:
+                try:
+                    more()
+                except Exception:
+                    log.exception("group runs: a round was not done")
         with self._lock:
             if self._running:
                 self._timer = self.later(self.every_s, self._tick)

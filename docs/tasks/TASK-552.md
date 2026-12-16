@@ -1576,7 +1576,10 @@ se serve per leggere il file nuovo.
 File della F2b: nuovo `App/MatchView.swift`; `App/MuWWatchApp.swift`
 (la pagina nel `TabView`), `App/PhoneLink.swift` (tocchi e
 `transferUserInfo`), `App/WorkoutManager.swift` (lo stato `match`
-ricevuto).
+ricevuto); i testi del polso: `apps/mobile/src/watch/watchTexts.ts` (le
+chiavi già tradotte dell'app che il polso usa, col suo test) e i
+`targets/watch/<lingua>.lproj/Localizable.strings` riscritti da
+`scripts/watch-texts.sh`.
 
 **Cosa resta dopo F** (a fine parte si aggiorna): la build nativa con
 l'orologio (Coordinatore, sì dell'utente); la prova sul polso con un

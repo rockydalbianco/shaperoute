@@ -119,6 +119,9 @@ export function ReadinessCardView({
   );
 }
 
+/** How long a sheet takes to slide away, and a little more, in ms. */
+export const SHEET_GONE_MS = 600;
+
 type CardProps = {
   /** What happens the first time the card shows; the tests put their own. */
   firstShown?: () => Promise<void>;
@@ -132,15 +135,24 @@ type CardProps = {
  * it, and the app's root, which shows the stretching session, is already
  * showing the page. So the page goes first, and on iOS the category or
  * the practice opens once it has gone; «Start» there starts the session
- * over «Today», and closing it without starting brings the page back.
+ * over «Today», and closing it without starting brings the page back once
+ * the category has gone too: shown while it was still going, the page
+ * hung from it, and iOS never said when the page went next.
  */
 export function ReadinessCard({ firstShown = askOnFirstCard }: CardProps = {}) {
   const data = useReadiness();
   const [open, setOpen] = useState(false);
   // What a row asked for while the page was going, then what is open.
-  const [asked, setAsked] = useState<SessionTarget | null>(null);
+  const asked = useRef<SessionTarget | null>(null);
   const [target, setTarget] = useState<SessionTarget | null>(null);
   const started = useRef(false);
+  const waiting = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (waiting.current !== null) clearTimeout(waiting.current);
+    },
+    [],
+  );
   const shown = data.state.kind === "ready";
   // The first time the card shows, the phone is asked for the morning
   // notification, once (TASK-603 part B3); never as the app opens.
@@ -157,10 +169,21 @@ export function ReadinessCard({ firstShown = askOnFirstCard }: CardProps = {}) {
   }, [target]);
   if (data.state.kind !== "ready") return null;
   const { readiness } = data.state;
+  /** Once a sheet has slid away; a later call takes the place of one waiting. */
+  const onceGone = (then: () => void) => {
+    if (waiting.current !== null) clearTimeout(waiting.current);
+    waiting.current = setTimeout(() => {
+      waiting.current = null;
+      then();
+    }, SHEET_GONE_MS);
+  };
+  // As iOS says the page has gone, or after the time it takes if it never
+  // says so; once.
   const openAsked = () => {
-    if (asked === null) return;
-    setTarget(asked);
-    setAsked(null);
+    const next = asked.current;
+    if (next === null) return;
+    asked.current = null;
+    setTarget(next);
   };
   return (
     <>
@@ -189,8 +212,12 @@ export function ReadinessCard({ firstShown = askOnFirstCard }: CardProps = {}) {
                 onOpenSession={(next) => {
                   setOpen(false);
                   // Only iOS says when the page has gone.
-                  if (Platform.OS === "ios") setAsked(next);
-                  else setTarget(next);
+                  if (Platform.OS === "ios") {
+                    asked.current = next;
+                    onceGone(openAsked);
+                  } else {
+                    setTarget(next);
+                  }
                 }}
               />
             </SafeAreaView>
@@ -202,7 +229,9 @@ export function ReadinessCard({ firstShown = askOnFirstCard }: CardProps = {}) {
           target={target}
           onClose={() => {
             setTarget(null);
-            if (!started.current) setOpen(true);
+            if (started.current) return;
+            if (Platform.OS === "ios") onceGone(() => setOpen(true));
+            else setOpen(true);
           }}
         />
       )}

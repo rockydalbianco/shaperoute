@@ -16,7 +16,7 @@ import {
   type StretchSession,
   StretchSessionHost,
 } from "../stretchSport/StretchSessionHost";
-import { ReadinessCard } from "./ReadinessCard";
+import { ReadinessCard, SHEET_GONE_MS } from "./ReadinessCard";
 import type { Readiness } from "./readinessScore";
 import type { ReadinessData } from "./useReadiness";
 
@@ -115,6 +115,13 @@ async function pageGone(): Promise<void> {
   });
 }
 
+/** The time a sheet takes to slide away goes by. */
+async function sheetTime(): Promise<void> {
+  await act(async () => {
+    jest.advanceTimersByTime(SHEET_GONE_MS);
+  });
+}
+
 async function openStretching(): Promise<void> {
   await render(
     <>
@@ -147,6 +154,13 @@ describe("onStretchSessionStart", () => {
 });
 
 describe("today's stretching from «Ready today?»", () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
   it("runs on iOS in the tests, where the page goes before the category opens", () => {
     expect(Platform.OS).toBe("ios");
   });
@@ -168,11 +182,25 @@ describe("today's stretching from «Ready today?»", () => {
     expect(screen.queryByTestId("readiness-page")).toBeNull();
   });
 
-  it("brings the page back on «Close», and a later stretching still starts", async () => {
+  it("opens the category all the same when iOS never says the page has gone", async () => {
+    await openStretching();
+    expect(screen.queryByTestId("category-page")).toBeNull();
+    await sheetTime();
+    expect(screen.getByText("category running_after")).toBeTruthy();
+    // Said late, it opens nothing more.
+    await pageGone();
+    expect(screen.getAllByTestId("category-page")).toHaveLength(1);
+  });
+
+  it("brings the page back on «Close» once the category has gone, and a later stretching still starts", async () => {
     await openStretching();
     await pageGone();
     await fireEvent.press(screen.getByTestId("category-close"));
     expect(screen.queryByTestId("category-page")).toBeNull();
+    // Not while the category is still sliding away: the page would hang
+    // from it.
+    expect(screen.queryByTestId("readiness-page")).toBeNull();
+    await sheetTime();
     expect(screen.getByTestId("readiness-page")).toBeTruthy();
     expect(screen.queryByTestId("stretch-session")).toBeNull();
     // From Stretching, later: the host was left free.
@@ -180,6 +208,23 @@ describe("today's stretching from «Ready today?»", () => {
       startCategorySession("gym_after", 5, []);
     });
     expect(screen.getByTestId("stretch-session")).toBeTruthy();
+  });
+
+  it("opens the stretching again from the page brought back, twice", async () => {
+    await openStretching();
+    for (let round = 0; round < 2; round += 1) {
+      await pageGone();
+      expect(screen.getByText("category running_after")).toBeTruthy();
+      await fireEvent.press(screen.getByTestId("category-close"));
+      await sheetTime();
+      expect(screen.getByTestId("readiness-page")).toBeTruthy();
+      await fireEvent.press(screen.getByTestId("readiness-session-stretch"));
+      expect(screen.queryByTestId("readiness-page")).toBeNull();
+    }
+    await pageGone();
+    await fireEvent.press(screen.getByTestId("category-start"));
+    expect(screen.getByTestId("stretch-session")).toBeTruthy();
+    expect(screen.queryByTestId("readiness-page")).toBeNull();
   });
 
   it("opens the category at once where no sheet waits to go", async () => {

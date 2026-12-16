@@ -1333,6 +1333,24 @@ nel corpo della PR coi loro test. `matches.py`: l'import, una riga
 `include_router` e il commento di `install_matches`. `docs/API.md`
 («Golf round») e `docs/DATABASE.md` (la `0125`) su questo ramo.
 
+**C1, 2026-12-16**: rilettura del Coordinatore «non blocca»; dentro la PR
+i due SHOULD-FIX: (S1) `golf-round.json`, la risposta di PUT e GET, provata
+da `golf.test.ts` e dal test Python che la confronta con quella del
+server; (S2) `course_name` su una riga (a capo, tab e caratteri di
+controllo: 422, e un vincolo `[[:cntrl:]]` nella `0125`, non ancora in
+`main`). `main` unito di nuovo; testa 073dbb02.
+
+**C2, 2026-12-16**: via del Coordinatore con quattro condizioni
+(posizione arrotondata e mai in un log o su disco, Overpass con tetto e
+timeout, tetti sulla risposta, scritture atomiche). Pronta in locale sul
+ramo `feat/TASK-552-c2-golf-courses` (24 pytest, `golf.test.ts`, tsc);
+si spinge da `main` dopo la #2308. Deciso dall'agente su delega
+dell'utente: punto arrotondato a 3 decimali (circa 100 m) appena arriva;
+buche e green chiesti fino a 3 km dalla cella (un campo vicino può
+allungarsi oltre il chilometro); risposta di Overpass letta fino a 8 MB;
+al più 5 campi e 18 buche; un green più largo di 120 m non è un green;
+la riga del log dice solo quanti campi, né il punto né la cella.
+
 **C2 — buche, par e green da OpenStreetMap** (nessuna migrazione):
 
 - [ ] `GET /golf-courses?lat=&lon=`: i campi da golf entro 1 km
@@ -1349,8 +1367,21 @@ nel corpo della PR coi loro test. `matches.py`: l'import, una riga
       mano); un campo senza buche resta col nome solo.
 - [ ] Test deterministici della geometria (davanti, centro, dietro) con
       Overpass finto; contratto ed esempio in `golf.ts`.
-- [ ] **Bozza della riga privacy** scritta qui e chiesta all'utente: la
-      porta il Coordinatore nella PR privacy dell'accensione.
+- [x] **La riga privacy**, chiesta all'utente nelle cinque lingue in
+      chiaro: «Sì, approvo» (2026-12-16). La PR della privacy
+      (`site/privacy*`, `apps/mobile/src/about/content/*`) la faccio io, a
+      turno del Coordinatore; la copia del sito sul server è sua, col sì
+      dell'utente.
+
+**La riga privacy approvata** (2026-12-16, «Sì, approvo»):
+
+| Lingua | Testo |
+|---|---|
+| it | Quando inizi un giro di golf, il nostro server chiede a OpenStreetMap (Overpass) i campi da golf entro circa un chilometro da dove ti trovi, con buche, par e green, per mostrarti il par e la distanza dal green. A OpenStreetMap arriva solo il riquadro della zona, mai chi sei o il punto esatto; la risposta resta sul nostro server 30 giorni ed è la stessa per chiunque giochi lì. La distanza dal green la calcola il tuo telefono, non il nostro server. Il giro (buche, colpi, putt, il nome del campo) resta salvato con l'attività nel tuo account e se ne va quando la cancelli. |
+| en | When you start a round of golf, our server asks OpenStreetMap (Overpass) for the golf courses within about a kilometre of where you are, with their holes, pars and greens, to show you the par and the distance to the green. OpenStreetMap only receives the box of the area, never who you are or your exact spot; the answer stays on our server for 30 days and is the same for anyone playing there. Your phone works out the distance to the green, not our server. The round (holes, strokes, putts, the course's name) is saved with the activity in your account and goes when you delete it. |
+| de | Wenn du eine Golfrunde startest, fragt unser Server OpenStreetMap (Overpass) nach den Golfplätzen im Umkreis von etwa einem Kilometer um deinen Standort, mit Löchern, Par und Grüns, um dir das Par und die Entfernung zum Grün zu zeigen. OpenStreetMap erhält nur das Rechteck des Gebiets, nie wer du bist oder deinen genauen Standort; die Antwort bleibt 30 Tage auf unserem Server und ist für alle gleich, die dort spielen. Die Entfernung zum Grün berechnet dein Telefon, nicht unser Server. Die Runde (Löcher, Schläge, Putts, der Name des Platzes) wird mit der Aktivität in deinem Konto gespeichert und verschwindet, wenn du sie löschst. |
+| es | Cuando empiezas una vuelta de golf, nuestro servidor pide a OpenStreetMap (Overpass) los campos de golf a un kilómetro aproximadamente de donde estás, con sus hoyos, pares y greens, para mostrarte el par y la distancia al green. A OpenStreetMap solo le llega el recuadro de la zona, nunca quién eres ni tu punto exacto; la respuesta se queda en nuestro servidor 30 días y es la misma para cualquiera que juegue allí. La distancia al green la calcula tu teléfono, no nuestro servidor. La vuelta (hoyos, golpes, putts, el nombre del campo) se guarda con la actividad en tu cuenta y se borra cuando la eliminas. |
+| fr | Quand tu commences un parcours de golf, notre serveur demande à OpenStreetMap (Overpass) les parcours de golf à environ un kilomètre de l'endroit où tu te trouves, avec leurs trous, pars et greens, pour t'afficher le par et la distance au green. OpenStreetMap ne reçoit que le rectangle de la zone, jamais qui tu es ni ta position exacte ; la réponse reste 30 jours sur notre serveur et est la même pour tous ceux qui y jouent. La distance au green est calculée par ton téléphone, pas par notre serveur. Le parcours (trous, coups, putts, le nom du terrain) est enregistré avec l'activité dans ton compte et disparaît quand tu la supprimes. |
 
 File della C2: nuovi `services/api/shaperoute_api/golf_courses.py`,
 `services/api/tests/test_golf_courses.py`,

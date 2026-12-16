@@ -504,6 +504,37 @@ Le traduzioni (gli inglesi approvati il 2026-12-08) sono approvate in due moment
   `api/gallery.test.ts` e le due prove del Feed con `galleryAsked()` come
   nella 30c3f9b6 (1 da dentro, 1 fra le schede, 0 da fuori); poi un OTA.
 
+## Dove si riparte (2026-12-16)
+
+La sessione del task è chiusa: tutto ciò che resta è scritto qui.
+
+- **In main**: parti A–F (F1 #2277, F2 #2281, F3 #2293 con lo stato
+  `soon` e il testo approvato). Nell'app `GALLERY_ON = false` da #2279
+  (OTA 43, 2026-12-12 02:45Z): sui telefoni la galleria è spenta.
+- **Sul server**: il passo 51 (timer ogni 5 minuti, codice di prima di F1).
+  F1 non c'è ancora.
+- **Resta, in quest'ordine, ogni passo col sì dell'utente**:
+  1. **Passo 52** (Coordinatore, note in `out/coordinatore/passo52-note.md`):
+     deploy di main, `gallery.sh` a due passi, unità con
+     `TimeoutStartSec=300` e `OnFailure`, Caddy `max-age=60`; i
+     «Controlli del passo 52» qui sopra, **prima il timer fermo**.
+  2. **#2295** (bozza, branch `feat/TASK-596-gallery-on-again`, 63b0aa09):
+     revert di a40ce55e, cioè `GALLERY_ON = true`, il pin in
+     `api/gallery.test.ts`, le due prove del Feed con `galleryAsked()` come
+     in 30c3f9b6. Dopo «passo 52 fatto»: unire main, rilanciare
+     `src/api/gallery`, `src/screens/FeedScreen*`, `src/feed`,
+     `GallerySetting`, togliere la bozza, «#2295 pronta <sha>».
+  3. **OTA 44** con la galleria accesa.
+  4. **Prova sul telefono**: interruttore in «Settings» con «I'm 18 or
+     older»; un post nuovo mostra nel «…» «Shows in the gallery 24 hours
+     after the activity.» e «Remove from gallery»; dopo 24 ore (e 24 ore
+     dall'arrivo sul server) è in `getmuw.app/gallery/` quando i disegni
+     sono almeno 12.
+- **Note aperte**: R6 (un 409 di Resend possibile se il corpo cambia lo
+  stesso giorno); la condizione «un giro alla volta»; la prova locale
+  `DataCopySetting` dipende dal fuso del Mac (pulizie con AppFavorites).
+- Poi: «Esito», stato `Done`, riga in `docs/archive/COMPLETATI.md`.
+
 ## Domande all'utente (prodotto)
 
 Una alla volta, con la proposta pronta (Coordinatore, 2026-12-08), in

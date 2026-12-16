@@ -4,6 +4,7 @@ An app says in X-MuW-Reads the kinds it reads besides running, cycling and
 paddling, separated by commas: `swimming`, `hiking`, `mountain_biking`,
 `inline_skating`, `snowshoeing` (TASK-413), `wheelchair` (TASK-414),
 `walking`, `gravel_biking`, `skiing`, `xc_skiing`, `ski_touring` (TASK-415),
+`e_biking` (TASK-605),
 `paragliding` (TASK-305 parts R), `alpinism` (TASK-463), `sailing`,
 `windsurfing`, `kitesurfing`, `surfing` (TASK-533), `football`, `futsal`,
 `basketball`, `golf`, `tennis`, `padel` (TASK-552), `gym`, `stretching`
@@ -55,6 +56,8 @@ NEWER_ACTIVITIES: tuple[str, ...] = (
     "wheelchair",
     "walking",
     "gravel_biking",
+    # An e-bike ride (TASK-605), in the same order.
+    "e_biking",
     "skiing",
     "xc_skiing",
     # A day of ski touring (TASK-415), in the same order.

@@ -35,10 +35,13 @@ def test_the_api_offers_it_after_the_walk_both_drawn_as_another() -> None:
         *SUPPORTED_ACTIVITIES,
         "walking",
         "gravel_biking",
+        "e_biking",
     )
+    # The e-bike ride after it, drawn as a ride too (TASK-605).
     assert walking.DRAWN_AS == {
         "walking": ("running", (1_000, 30_000)),
         "gravel_biking": ("cycling", (10_000, 30_000)),
+        "e_biking": ("cycling", (10_000, 30_000)),
     }
 
 

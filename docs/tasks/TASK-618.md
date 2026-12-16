@@ -68,6 +68,12 @@ docs/tasks/TASK-618.md
 - `gym/muscles.ts` e `MuscleMap.tsx`: appartengono a TASK-619.
 - Le schede con superserie e circuiti (TASK-613).
 
+## Stato
+
+- 2026-12-16: l'utente approva i disegni e il cambio del giorno «Petto»
+  (`dumbbell_fly` → `pec_deck`): «Sì, tutto». Parte A = PR #2316 (bozza),
+  aspetta il turno simulatore, poi «pronta».
+
 ## Esito
 
 *(a fine task)*

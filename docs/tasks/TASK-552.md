@@ -1168,19 +1168,19 @@ registrazione; tutto si corregge a fine partita con + / −.
 
 **H2b — le schermate** (spente):
 
-- [ ] Prima della partita: tennis «Singles» / «Doubles», padel «Left
+- [x] Prima della partita: tennis «Singles» / «Doubles», padel «Left
       side» / «Right side», la tua squadra e l'avversario; tutto si salta.
-- [ ] Dal vivo: «Set {number}» coi game, i tasti «Us» e «Them» dei
+- [x] Dal vivo: «Set {number}» coi game, i tasti «Us» e «Them» dei
       game (scelta dell'utente del 2026-12-12), i quattro tasti dei tocchi coi contatori,
       l'ultimo con «Undo».
-- [ ] A fine partita: i set con + / −, vinta / persa / pari, i quattro
+- [x] A fine partita: i set con + / −, vinta / persa / pari, i quattro
       contatori, i tocchi col set e il minuto, km, tempo, calorie.
-- [ ] «Oggi» e «Matches» come sopra, coi set vinti.
-- [ ] La modalità nel guscio (`trainingMode.ts`, `App.tsx`) e la
+- [x] «Oggi» e «Matches» come sopra, coi set vinti.
+- [x] La modalità nel guscio (`trainingMode.ts`, `App.tsx`) e la
       registrazione (`FreeRunScreen.tsx`) come per il basket.
-- [ ] Testi dell'Allegato A; tedesco, spagnolo e francese col sì
+- [x] Testi dell'Allegato A; tedesco, spagnolo e francese col sì
       dell'utente. Test deterministici delle schede e del guscio.
-- [ ] Tennis e padel restano «Soon»: nessun cambiamento visibile.
+- [x] Tennis e padel restano «Soon»: nessun cambiamento visibile.
 
 File della H2a (nuovi salvo gli ultimi due, a turno):
 
@@ -1235,20 +1235,21 @@ sono già («Lato sinistro» / «Lato destro»), senza chiavi nuove.
 | Left side (c'è già) | Lato sinistro | Linke Seite | Lado izquierdo | Côté gauche |
 | Right side (c'è già) | Lato destro | Rechte Seite | Lado derecho | Côté droit |
 
-**Dove sono (2026-12-12)**: **H2a = PR #2307** (ramo
-`feat/TASK-552-h2a-tennis-data`, da `main` dopo #2303), test toccati,
-guardie, eslint, prettier verdi in locale; «pronta» al Coordinatore a CI
-verde (12-16: CI verde a 08eb4311, «pronta» al Coordinatore). H2b: le
-schede, le pagine e i loro test (`TennisCards.test.tsx`,
-`TennisPages.test.tsx`) sono scritti e verdi in locale (worktree
-`tmp/task-552-h2b`, ramo locale `feat/TASK-552-h2b-tennis-screens`, sopra
-la D2b); mancano `courtSport.ts`, il montaggio a turno (`FreeRunScreen.tsx`,
-`trainingMode.ts`, `App.tsx`), le 7 chiavi nei quattro i18n e
-`tennisModeShell.test.tsx`: dopo la D2b (#2306) in `main`. Segni dei
-quattro tasti 🎯 2️⃣ ⚡ 🤦, da guardare con l'utente nelle foto.
+**Dove sono (2026-12-16)**: **H2a = PR #2307**, in `main` il 2026-12-16.
+**H2b = PR #2313** (ramo `feat/TASK-552-h2b-tennis-screens`): schede,
+pagine, `courtSport.ts`, montaggio in `FreeRunScreen.tsx` e `App.tsx`,
+commento in `trainingMode.ts`, le 7 chiavi nei quattro i18n, una riga in
+`BasketCards.test.tsx` (lista approvata dal Coordinatore). Unita due volte
+con `main` (blocchi i18n di 609 e 611 tenuti prima del nostro); test
+toccati e tabelle i18n verdi, «pronta» al Coordinatore a CI verde.
+Foto dal simulatore fatte il 2026-12-16 (iPhone 17, Expo Go, chiaro e
+scuro, cinque schermate: inizio tennis, inizio padel, dal vivo, fine,
+«Oggi»/«Matches»), in `out/TASK-552-h2/` del checkout principale. L'utente
+il 2026-12-16: «Sì, vanno bene» ai segni dei quattro tasti 🎯 2️⃣ ⚡ 🤦.
 
-**Resta dopo la H2**: le foto dal simulatore (col turno del Coordinatore),
-D1b/H1b la partita al chiuso dei tre sport, il campo piccolo, C il golf.
+**Resta dopo la H2**: D1b/H1b la partita al chiuso dei tre sport, il
+campo piccolo, C il golf; l'accensione di tennis e padel insieme agli
+altri sport (scelta 1), poi OTA e prova sul telefono.
 
 ### Il golf (C, 2026-12-12)
 

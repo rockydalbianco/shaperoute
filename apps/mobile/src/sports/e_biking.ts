@@ -10,8 +10,11 @@ import type { SportProfile } from "./base";
  */
 export const E_BIKING: SportProfile = {
   activity: "e_biking",
-  // «E-bike» in every language (the user's choice 2).
-  name: tLater("E-bike"),
+  // «E-bike» in every language (the user's choice 2): no translation, and
+  // not `tLater` while it is hidden, as the site names every sport that has
+  // one (site/tests); part A2 makes it `tLater` with its texts and part A3
+  // the site's.
+  name: "E-bike",
   emoji: "⚡",
   // A ride's texts between the parts and the letters.
   partsBetween: {

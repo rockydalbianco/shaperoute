@@ -1505,6 +1505,16 @@ si usa il campo della G4 `match_sports` (gli sport registrati, solo al
 proprietario), che conterà anche `golf`. Un'app di oggi ignora i quattro
 badge nuovi, che non conosce.
 
+**Le app di oggi non ricevono niente di nuovo** (deciso dall'agente su
+delega dell'utente, chiesto dal Coordinatore il 2026-12-16): come la
+lettura `court_badges` della G4, l'app dice `golf_badges` in X-MuW-Reads,
+e solo mentre `GOLF_ON` è acceso; `reads.py` non cambia. Senza
+`golf_badges` `GET /users/{id}` risponde come con la sola G4: niente dei
+quattro badge del golf, i giri di golf fuori da «Prima partita / 10 / 50»,
+niente `golf` in `match_sports`. Con `golf_badges` i quattro badge, i giri
+nei tre comuni e `golf` in `match_sports` al proprietario. Le app di oggi
+e quelle della G4 non vedono cambiare niente, neanche dopo l'accensione.
+
 **«Prima partita / 10 / 50 partite» e il golf.** L'utente con la G4
 («Sì, tutti e cinque», 2026-12-16 ~10:05Z) li fa contare sui cinque sport
 a partita. Per il golf l'utente ha scelto «Sì, conta anche il golf»
@@ -1512,7 +1522,8 @@ a partita. Per il golf l'utente ha scelto «Sì, conta anche il golf»
 per «Prima partita», «10 partite», «50 partite» (sei sport insieme). Le
 righe «come si ottiene» di quei tre restano quelle approvate. Nella
 propria «Badges» i tre comuni compaiono anche dopo il primo giro di golf.
-Un'app di oggi vede la differenza solo dopo l'accensione del golf.
+Con la lettura `golf_badges` qui sopra, solo nelle app nuove col golf
+acceso.
 
 **I testi**, approvati dall'utente con le cinque lingue in chiaro («Sì,
 approvo», 2026-12-16 ~10:08Z), insieme alla regola «sotto i 100 / 90 solo
@@ -1560,7 +1571,9 @@ Coordinatore; ramo da `origin/main`.
       nello stesso ordine.
 - [ ] Nella propria «Badges» i quattro del golf solo dopo un giro di golf
       registrato o quando uno è preso; un'API di prima non li mostra.
-- [ ] Un'app di oggi non vede cambiare niente prima dell'accensione.
+- [ ] Un'app senza la lettura `golf_badges` riceve lo stesso profilo di
+      prima (nessun badge del golf, giri fuori dai tre comuni, niente
+      `golf` in `match_sports`), anche dopo l'accensione.
 - [x] Testi in cinque lingue approvati dall'utente, con l'ora del sì.
 - [ ] «Prima partita / 10 / 50» contano anche i giri di golf pubblicati.
 - [ ] CI verde, «pronta <sha>» al Coordinatore.
@@ -1574,6 +1587,7 @@ services/api/shaperoute_api/profiles.py            (match_sports con golf, se se
 services/api/tests/test_golf_badges.py             (nuovo)
 packages/shared-types/src/index.ts                 (a turno)
 packages/shared-types/test/golfBadges.test.ts      (nuovo)
+apps/mobile/src/api/reads.ts                       (golf_badges con GOLF_ON)
 apps/mobile/src/profile/BadgeRow.tsx
 apps/mobile/src/profile/BadgesSection.tsx
 apps/mobile/src/profile/GolfBadges.test.tsx        (nuovo)

@@ -349,6 +349,9 @@ Se D2–D5 cambiano, la frase si riscrive prima di chiedere il sì.
   mappa dell'uscita; mai ora di partenza, tempi, passo, battito, foto
   dell'attività; il post solo se chi guarda lo vede già nel Feed; una
   privata si vede solo dentro l'uscita.
+- **D3 — Chi lo vede** (2026-12-16, «Sì, così»): nomi, foto, linee e
+  distanze solo ai membri del gruppo, anche per le uscite «Everyone»; chi
+  è fuori vede solo il numero («5 were there»).
 
 ## Fuori da questa versione
 

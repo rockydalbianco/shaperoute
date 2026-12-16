@@ -626,6 +626,30 @@ strada a lunghezza, perché il grafo non ha il segno: niente si rompe, la
 preferenza non ha effetto. Per questo il passo viene **prima**
 dell'accensione di B.
 
+## Dove si riparte (2026-12-16)
+
+La sessione di A0–A2 è chiusa; il prossimo parte da qui, non dalla chat.
+
+- **Fatto**: A0 (#2262), A1 (#2268, unita dall'utente), banco A2
+  (#2301). L'utente il 2026-12-12 ha scelto i pesi W2 (quelli già in
+  `quality.py`) e la regola sull'intero banco: nessun codice per i pesi.
+- **Prossimo: B1**, quando il Coordinatore dà il turno motore a 601
+  (coda: 533 G2b in `main` con #2299 → 605 A1 → 601).
+  - Contenuto: `prefer` diventa campo di `RouteRequest` e del corpo API
+    (`schemas.py`), passato a `plan_route`.
+  - File da rimandare al Coordinatore prima di partire: `models.py`,
+    `schemas.py`, `route_store.py` (chiave di cache), `engine.zip`
+    (ricostruito per ultimo), `test_same_routes.py`.
+  - La PR la unisce l'utente. Va provato che, a `prefer` vuoto, restano
+    uguali gli stessi percorsi e le stesse chiavi di cache. Serve una
+    rilettura indipendente.
+- **Passo del server «zone coi tag»**: sezione qui sopra, definitiva.
+  Lo fa il Coordinatore dopo il passo 52, con un sì a parte
+  dell'utente, prima di accendere B.
+- **Dopo**: B (app, AI, testi dell'utente), C (parchi), D (rimandata
+  dall'utente il 2026-12-10).
+- Dati e script: `out/TASK-601/` del checkout principale.
+
 ## Criteri di accettazione della parte 0
 
 - [x] Mappa dei pesi e dei tag di oggi, per sport.
@@ -638,6 +662,8 @@ dell'accensione di B.
 
 ## Registro
 
+- **2026-12-16**: sessione chiusa; «Dove si riparte» scritto, B1
+  aspetta il turno motore dopo 605 A1.
 - **2026-12-12**: sezione «Passo del server: zone coi tag» definitiva,
   coi comandi, le dimensioni misurate sul Mac e gli script
   `out/TASK-601/zone_tag_check.py`, `zone_routes.py`, `zone_shadows.py`.

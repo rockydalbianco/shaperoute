@@ -1487,6 +1487,12 @@ Deciso dall'agente su delega dell'utente:
   (`match*`, `basket*`, `tennis*`, `golf/*`) si toccano solo per montare
   il gancio, quando le loro sessioni li hanno lasciati.
 
+**Il taglio nativo** (Coordinatore, 2026-12-16): ultima build iOS 1.2.2
+(19), taglio ab213d42, fingerprint iOS 8abaeb92; il prossimo taglio non ha
+data, lo decide l'utente. La F2 si aggiunge alla sua lista d'attesa (528 B,
+527 Wear, 545 N1, 489 G2/C2b, 482 D, 586, 598 C/D, 599 C, 594 A2b, R8);
+la F3 va con la build Wear di 527.
+
 **Le parti**:
 
 - **F1 — il telefono** (TypeScript, va con un OTA, spenta):

@@ -88,9 +88,27 @@ public struct WatchTrack: Equatable, Sendable {
     public var movingMs: Int64
     public var kcal: Double?
     public var heartAvgBpm: Int?
+    /// The match's taps on the wrist, for a workout of the watch alone
+    /// (TASK-552 part F): the phone counts them at the match's end. Written
+    /// only when there are some, so a file without a match is as before.
+    public var matchTaps: [MatchTapRecord] = []
+
+    /// At most this many taps: the API's taps in a match (MATCH_EVENTS_MAX)
+    /// and the games of a long tennis match.
+    public static let maxMatchTaps = 400
 
     /// The file's JSON values.
     public func encoded() -> [String: Any] {
+        var fields = fieldsOfTheRun()
+        if !matchTaps.isEmpty {
+            fields["matchTaps"] = matchTaps.map {
+                ["id": $0.id, "key": $0.key, "atMs": $0.atMs] as [String: Any]
+            }
+        }
+        return fields
+    }
+
+    private func fieldsOfTheRun() -> [String: Any] {
         [
             "v": Self.version,
             "activity": activity,
@@ -157,7 +175,28 @@ public struct WatchTrack: Equatable, Sendable {
             pauses: try pauses.map(pause),
             distanceM: distanceM, movingMs: movingMs,
             kcal: try optionalReal(fields["kcal"]),
-            heartAvgBpm: try optionalInteger(fields["heartAvgBpm"]).map { Int($0) })
+            heartAvgBpm: try optionalInteger(fields["heartAvgBpm"]).map { Int($0) },
+            matchTaps: try matchTapsOf(fields["matchTaps"]))
+    }
+
+    /// The taps of the file: none when the field is not there.
+    static func matchTapsOf(_ value: Any?) throws -> [MatchTapRecord] {
+        guard let value, !(value is NSNull) else {
+            return []
+        }
+        guard let list = value as? [Any], list.count <= maxMatchTaps else {
+            throw WatchMessageError.invalidField
+        }
+        return try list.map { item -> MatchTapRecord in
+            guard let tap = item as? [String: Any],
+                let id = tap["id"] as? String, !id.isEmpty, id.count <= MatchTapRecord.idMax,
+                let key = tap["key"] as? String, !key.isEmpty,
+                let atMs = integer(tap["atMs"]), atMs >= 0
+            else {
+                throw WatchMessageError.invalidField
+            }
+            return MatchTapRecord(id: id, key: key, atMs: atMs)
+        }
     }
 
     static func trackedRoute(_ value: Any?) throws -> TrackedRoute? {

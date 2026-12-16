@@ -352,6 +352,11 @@ Se D2–D5 cambiano, la frase si riscrive prima di chiedere il sì.
 - **D3 — Chi lo vede** (2026-12-16, «Sì, così»): nomi, foto, linee e
   distanze solo ai membri del gruppo, anche per le uscite «Everyone»; chi
   è fuori vede solo il numero («5 were there»).
+- **D4 — La push** (2026-12-16, «Sì, così»): una sola
+  `group_run_attended_ask` per persona e uscita, fra 3 e 27 ore dopo
+  l'inizio, a chi aveva detto «I'm going» o l'ha organizzata e ha
+  un'attività che combacia non aggiunta e senza «No»; mai con le push
+  spente o il gruppo in «Mute»; aggiungere non avvisa nessuno.
 
 ## Fuori da questa versione
 

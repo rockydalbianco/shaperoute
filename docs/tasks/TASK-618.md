@@ -73,6 +73,14 @@ docs/tasks/TASK-618.md
 - 2026-12-16: l'utente approva i disegni e il cambio del giorno «Petto»
   (`dumbbell_fly` → `pec_deck`): «Sì, tutto». Parte A = PR #2316 (bozza),
   aspetta il turno simulatore, poi «pronta».
+- 2026-12-16: parte B (PR a parte, dopo 619 B): 11 macchine nuove nel
+  catalogo. Nomi approvati dall'utente («Sì, approvo»):
+  incline_chest_press_machine, smith_bench_press, assisted_dip (senza
+  scala, come le trazioni assistite), pullover_machine,
+  back_extension_machine, seated_leg_curl, hip_thrust_machine,
+  cable_glute_kickback, lateral_raise_machine, cable_lateral_raise,
+  torso_rotation_machine. Testi in `out/TASK-618/B_guides.py`. L'API
+  rifiuta chiavi sconosciute: `gym_catalog.py` sul server prima dell'OTA.
 
 ## Esito
 

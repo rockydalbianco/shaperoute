@@ -1351,6 +1351,15 @@ allungarsi oltre il chilometro); risposta di Overpass letta fino a 8 MB;
 al più 5 campi e 18 buche; un green più largo di 120 m non è un green;
 la riga del log dice solo quanti campi, né il punto né la cella.
 
+**C2, rilettura del Coordinatore (2026-12-16)**: PR #2319. Corretti nella
+PR: una risposta di Overpass con «runtime error» (fuori tempo o memoria:
+200 senza elementi) non si tiene come cella vuota; ogni scrittura
+cancella le celle più vecchie di 30 giorni (la promessa della privacy);
+ogni altro errore è 503 e la cella resta ferma 5 minuti; la lettura ha
+15 s in tutto, non per singola lettura; ora del file tagliata al giorno
+(non si incrocia coi log d'accesso); id del campo controllato. Tutto con
+prove (100 pytest con giri e campetti).
+
 **C2 — buche, par e green da OpenStreetMap** (nessuna migrazione):
 
 - [ ] `GET /golf-courses?lat=&lon=`: i campi da golf entro 1 km
@@ -1438,6 +1447,14 @@ dell'utente); la riga privacy nella PR dell'accensione; le foto dal
 simulatore (turno del Coordinatore); l'accensione dei sei sport insieme
 (`GOLF_ON` con `MATCHES_ON` e `COURT_MATCHES_ON`); il post e i badge del
 golf (G); i colpi dal polso (F).
+
+**Condizione per accendere `GOLF_ON`** (rilettura della #2319, S3): un
+tetto globale alle chiamate a Overpass per celle nuove, condiviso con i
+campetti (`pitches.py`), e una pausa globale di qualche minuto dopo un
+429 o 504 di Overpass. Oggi il tetto è solo per account (10 al minuto):
+pochi account che girano celle nuove supererebbero l'uso corretto del
+server pubblico. I campetti hanno anche gli stessi buchi della #2319
+(runtime error, file scaduti): lavoro a parte, segnato dal Coordinatore.
 
 ### Difetti trovati dalla scansione del 2026-12-05 (B7, B8)
 

@@ -719,6 +719,7 @@ lasciando le righe d'indice.
 - ADR-0469 — Il video delle partite (TASK-593): per tutti gli sport di squadra e di circolo (calcio, calcetto, pallavolo, basket, golf, tennis), solo le partite e non le attività singole; un pulsante «Watch live» col link a una diretta esterna (YouTube, Twitch, Facebook) e la push «in diretta» a chi segue la squadra; nessun video ospitato da MuW e nessuna promessa di video in app prima della società · 2026-12-08 · Attiva
 - ADR-0470 — «Pronto oggi?» (TASK-603): un numero di prontezza 0–100 da regole fisse sul telefono (allenamenti, sonno, calorie; battito a riposo, HRV e «How do you feel?» se l'utente li vuole), la parola Train / Go easy / Rest coi due motivi, la seduta del giorno in watt, andature, palestra dal Coach, yoga e stretching; un consiglio, non un parere medico; notifica locale alle 7:30 senza numero; funziona senza account · 2026-12-09 · Accettata
 - ADR-0471 — Sport nuovi adatti alla forma (TASK-605): e-bike disegnato come bici, cicloturismo su una rete nuova `touring` con zone dall'estratto OSM solo dal server, orienteering coi punti di controllo sul percorso già disegnato, ghiaccio solo registrato, corsa sul prato su un'area libera (`grass.py`, con TASK-552 I); vela che disegna in TASK-533 G, droni e regate fuori · 2026-12-10 · Attiva
+- ADR-0475 — La sagoma muscoli più divisa (TASK-619): da 17 a 22 muscoli, la schiena in cinque (trapezi superiori, schiena centrale, dorsali, lombari, deltoidi posteriori), petto alto, deltoidi anteriori e laterali, flessori dell'anca, soleo; ogni muscolo con una forma sua (`Shape` con rotazione); chiavi vecchie tutte tenute; la % settimanale divisa per 22 · 2026-12-16 · Accettata
 
 
 ## Voci nuove
@@ -13938,3 +13939,45 @@ scrive qualunque app).
 alla lista dei file; la privacy resta quella approvata per 312 D. C e D
 nella lista del prossimo taglio nativo. E riparte quando c'è la società,
 con una sola domanda a Garmin insieme a TASK-599, e la sua migrazione.
+
+## ADR-0475 — La sagoma muscoli più divisa: la schiena in cinque, una forma per muscolo
+
+**Data**: 2026-12-16 · **Stato**: Accettata (scelte di prodotto dell'utente
+«Sì, A» e «approvo» del 2026-12-16; le tecniche decise dall'agente su delega
+dell'utente) · **Task**: TASK-619 · **Precede**: ADR-0376 (resta valida per
+tutto il resto)
+
+**Contesto**: l'utente: «più suddivisione muscoli nella schiena, alta bassa
+interna esterna… deve differenziarsi per ogni muscolo». La sagoma di
+TASK-465 aveva 17 muscoli fatti di rettangoli arrotondati; la schiena in
+quattro zone, così lat machine, pulley, scrollate e stacco accendevano
+quasi lo stesso posto.
+
+**Decisione**:
+
+1. **22 muscoli.** Nuovi `upper_chest`, `front_delts`, `mid_back`,
+   `hip_flexors`, `soleus`. `shoulders` vuol dire ora i deltoidi laterali,
+   `traps` i trapezi superiori. Le 17 chiavi di prima restano tutte: si
+   salvano solo le chiavi degli esercizi, i muscoli si calcolano alla
+   lettura, quindi un allenamento vecchio si disegna con le zone nuove.
+2. **La schiena in cinque**: alta (trapezi superiori, rombo con le
+   discese), interna (schiena centrale, due fasce oblique tra le scapole),
+   esterna (dorsali, ventaglio che si stringe), bassa (lombari, due colonne
+   lungo la spina), deltoidi posteriori.
+3. **Una forma per muscolo**, sempre fatta di `View`: `Shape` prende una
+   rotazione facoltativa in gradi; `both()` la specchia; `placeShape()`
+   serve a `MuscleMap` e alla scheda della settimana. Niente SVG, nessuna
+   dipendenza nuova: esce con un OTA.
+4. **Dentato anteriore escluso**: la regola di ADR-0376 «ogni muscolo è il
+   principale di qualche esercizio» resta; nessun esercizio del catalogo lo
+   ha come principale. Il gluteo medio lo copre la zona «Abduttori».
+5. **Tabella esercizio → muscoli** rifatta sulle zone nuove (es. pulley =
+   schiena centrale, panca inclinata = petto alto, calf raise seduto =
+   soleo, hammer curl = bicipiti e avambracci).
+
+**Conseguenze**: la % «corpo allenato» della scheda settimanale è la media
+su 22 muscoli invece di 17: a parità di serie scende (nel test da 11 % a
+8 %), anche per chi ha già allenamenti; detto all'utente prima della PR.
+Nomi nuovi in cinque lingue approvati dall'utente. Le animazioni dell'omino
+condivise tra più esercizi restano fuori (secondo passo, da chiedere).
+

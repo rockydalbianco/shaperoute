@@ -1,7 +1,7 @@
 # TASK-619 — Sagoma muscoli più divisa: la schiena in cinque, una forma per muscolo
 
 **Stato**: In corso
-**Fase**: app · **Branch**: `feat/TASK-619-muscle-body-split`
+**Fase**: app · **Branch**: `feat/TASK-619-muscle-body-split` · **ADR**: ADR-0475 · **PR**: #2312
 
 ## Obiettivo
 
@@ -44,7 +44,8 @@ scrollate e stacco non accendono più la stessa zona.
       posteriori).
 - [ ] Ogni zona sta dentro il riquadro del corpo.
 - [ ] Nessun colore scritto a mano.
-- [ ] Nomi nuovi approvati dall'utente nelle cinque lingue.
+- [x] Nomi nuovi approvati dall'utente nelle cinque lingue («approvo», 2026-12-16).
+- [ ] Un allenamento salvato prima si legge con le zone nuove (le 17 chiavi restano).
 
 ## File toccati
 

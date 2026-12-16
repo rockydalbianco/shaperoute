@@ -86,18 +86,29 @@ group_run_series                                  (migrazione 0126)
 
 group_runs, in più:
   series_id     → group_run_series ON DELETE SET NULL, facoltativo
-  series_day    date, il giorno della regola (anche se la data è spostata)
+  series_n      integer, il numero della data nella serie (0, 1, 2, …),
+                che non cambia anche se la data si sposta
   series_own    boolean, default false: cambiata da sola, la serie non la
                 riscrive
-  UNIQUE (series_id, series_day)
+  UNIQUE (series_id, series_n)
 ```
+
+In più su `group_run_series`: `checked_at` (quando l'orologio l'ha
+guardata l'ultima volta: ogni giro prende le serie guardate da più tempo).
+
+**Precisazione della parte A** (2026-12-16, dell'agente su delega,
+approvata dal Coordinatore): la chiave delle date è il **numero** della data
+(`series_n`), non il suo giorno (`series_day`). La data n cade il
+`first_day + 7 · every_weeks · n`; cambiare «questa e le prossime» sposta
+`first_day` e `local_time` della regola e le date dopo, senza cambiare i
+loro numeri, così il vincolo UNIQUE non si urta mai.
 
 - **Il percorso e il ritrovo non cambiano mai** (oggi `change` non li tocca):
   le date nuove li copiano dalla prima data (`INSERT … SELECT … FROM
   group_runs WHERE id = template_id`). Nessuna colonna di percorso doppia.
-- **Generare è idempotente**: `INSERT … ON CONFLICT (series_id, series_day)
+- **Generare è idempotente**: `INSERT … ON CONFLICT (series_id, series_n)
   DO NOTHING`. Una data annullata o spostata resta nella tabella col suo
-  `series_day`: non rinasce.
+  `series_n`: non rinasce.
 - **Chi genera**: subito alla creazione (le prime date nella stessa
   transazione) e poi l'orologio di ogni 5 minuti, dopo i promemoria, per le
   serie non fermate. Nessun processo nuovo.
@@ -106,7 +117,8 @@ group_runs, in più:
 
 - L'app manda il nome IANA del fuso (come il calendario della palestra); il
   server lo controlla con `zoneinfo` (sconosciuto → 422).
-- Ogni data = `series_day` + `local_time` nel `time_zone` → UTC con
+- Ogni data = il suo giorno (`first_day + 7 · every_weeks · series_n`) +
+  `local_time` nel `time_zone` → UTC con
   `zoneinfo`. **Le 19:00 restano le 19:00** prima e dopo il cambio dell'ora.
 - Ora che non esiste (salto di primavera, 02:30): la prima ora valida dopo
   il salto. Ora doppia (autunno): la prima delle due (`fold=0`).
@@ -188,7 +200,7 @@ uscite normali e non sa cambiare la serie (cambia la sola data).
   cancellazione dell'account la porta via con `ON DELETE CASCADE` su
   `owner_id`, provato da un test.
 - La migrazione 0126 è **solo additiva**: una tabella nuova e colonne
-  facoltative su `group_runs` (`series_id`, `series_day`, `series_own` col
+  facoltative su `group_runs` (`series_id`, `series_n`, `series_own` col
   default), nessuna riga riscritta.
 - Privacy: nessun dato nuovo su di sé oltre al nome del fuso orario del
   telefono di chi crea la serie; se serve una frase, al turno della

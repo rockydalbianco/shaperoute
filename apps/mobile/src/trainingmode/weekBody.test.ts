@@ -21,13 +21,13 @@ import {
 
 describe("sets by muscle", () => {
   it("counts 1 for the muscles of an exercise and ½ for those that help", () => {
-    // Bench press: chest, helped by shoulders and triceps.
+    // Bench press: chest, helped by the upper chest, front delts and triceps.
     const count = setsByMuscle([
       { exercise: "bench_press" },
       { exercise: "bench_press" },
     ]);
     expect(count.chest).toBe(2);
-    expect(count.shoulders).toBe(1);
+    expect(count.front_delts).toBe(1);
     expect(count.triceps).toBe(1);
     expect(count.quads).toBe(0);
   });

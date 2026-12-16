@@ -175,7 +175,8 @@ apps/mobile/src/i18n/it.ts, de.ts, fr.ts, es.ts   (al turno della coda)
   «Come ieri» senza doppioni e senza acqua né foto (rispettata: solo su un
   pasto vuoto, solo le porzioni); recenti per account (segnalato al
   Coordinatore: il diario è del telefono per ADR-0397 precisazione 3, i
-  recenti non mostrano niente più del diario); guardie dei testi verdi.
+  recenti non mostrano niente più del diario; il Coordinatore l'ha
+  ritirata lo stesso giorno); guardie dei testi verdi.
 - 2026-12-16: bozza #2329 (c74d16b1). Test toccati, guardie, tsc, eslint
   e prettier verdi in locale; `tables.test.ts` aspetta le chiavi.
 

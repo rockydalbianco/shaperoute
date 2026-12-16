@@ -1438,6 +1438,143 @@ simulatore (turno del Coordinatore); l'accensione dei sei sport insieme
 (`GOLF_ON` con `MATCHES_ON` e `COURT_MATCHES_ON`); il post e i badge del
 golf (G); i colpi dal polso (F).
 
+### I badge di basket, tennis e padel (G4, 2026-12-16)
+
+L'utente il 2026-12-16: «vai avanti anche con i badge di basket e tennis»
+(il padel va col tennis, scelta 11). Come la G3 del calcio: col sistema dei
+badge che c'è (`badges.py`, `PROFILE_BADGES`, `BadgeRow`/`BadgesSection`),
+in **una** PR (server, contratto e app), perché allungare `PROFILE_BADGES`
+rompe il controllo dei tipi dell'app se la PR è divisa.
+
+**I quattro badge** (scelta 11):
+
+| Chiave | Sport | Quando si prende |
+| --- | --- | --- |
+| `twenty_points` | basket | una partita pubblicata con almeno 20 punti propri: 2 per ogni `two`, 3 per ogni `three`, 1 per ogni `free_throw` dei propri tocchi (`court_matches.own_points`) |
+| `first_three` | basket | una partita pubblicata con almeno un tocco `three` |
+| `first_set` | tennis, padel | una partita pubblicata con almeno un set vinto nella colonna `sets` (`us` > `them`) |
+| `ten_aces` | tennis, padel | 10 tocchi `ace` in tutto, sommati sulle partite pubblicate |
+
+**Come si contano** (deciso dall'agente su delega dell'utente):
+
+- la stessa regola della G3 e dei disegni: solo corse registrate con MuW
+  (`source = 'muw'`), pubblicate, viste da chi guarda (`shown_sql`), mai
+  una nascosta dalla moderazione;
+- **all'aperto e al chiuso**: punti, triple, set e ace sono tocchi, non
+  metri stimati dai passi (in G3 solo «10 km in una partita» è
+  all'aperto);
+- ogni badge legge soltanto le partite del suo sport (`r.activity`), anche
+  se i tipi di tocco non si sovrappongono;
+- una partita di tennis senza `sets` non dà «primo set vinto»: il
+  risultato senza set non dice chi ha vinto un set;
+- nessuna tabella e nessuna migrazione: come gli altri, un badge viene e va
+  con le partite pubblicate.
+
+**Quando si vedono.** Restano nascosti finché i tre sport non sono accesi
+(`COURT_MATCHES_ON`, oggi `false`): senza una partita di basket, tennis o
+padel nessuno può prenderli e nessuno li vede. Nella propria sezione
+«Badges», come la regola del 2026-12-08 per il calcio, quelli del basket
+compaiono solo dopo la prima partita di basket registrata (o quando uno è
+preso), quelli di tennis e padel dopo la prima di tennis o padel, ognuno
+con la riga «come si ottiene». Per saperlo il profilo dà al proprietario
+un campo nuovo, `match_sports` (gli sport delle partite registrate,
+pubblicate o no; null agli altri, assente da un'API di prima).
+`plays_matches` resta com'è (solo calcio e calcetto), così un'app di oggi
+non cambia: deciso dall'agente su delega dell'utente. Un'app di oggi
+ignora i quattro badge nuovi, che non conosce.
+
+**Le app di oggi non ricevono niente di nuovo** (deciso dall'agente su
+delega dell'utente, chiesto dal Coordinatore): come `photo_urls`
+(ADR-0440), l'app dice `court_badges` in X-MuW-Reads, e solo mentre
+`COURT_MATCHES_ON` è acceso. Non è un tipo di corsa: `reads.py` non
+cambia. Senza `court_badges` `GET /users/{id}` risponde come oggi (prima,
+10 e 50 partite di calcio e calcetto, niente dei quattro badge nuovi,
+niente `match_sports`); con `court_badges` i quattro badge, i tre comuni
+sui cinque sport e `match_sports` al proprietario. Le app di oggi (OTA
+41–43, 1.2.2) quindi non vedono cambiare niente, neanche dopo
+l'accensione. In più nella lista dei file: `apps/mobile/src/api/reads.ts`.
+
+**«Prima partita / 10 / 50 partite».** Fino alla G4 contavano solo calcio
+e calcetto. L'utente, «Sì, tutti e cinque» (2026-12-16 ~10:05Z): contano
+insieme le partite dei cinque sport (scelta 11, «per tutti»). Cambia
+quello che vede un'app di oggi solo dopo l'accensione dei tre sport (chi
+gioca solo a basket ha «Prima partita» sotto il nome); con la lettura
+`court_badges` qui sopra, solo nelle app nuove. Nella propria
+«Badges» della nuova app i tre comuni compaiono dopo la prima partita di
+uno qualunque dei cinque; primo gol, tripletta e 10 km solo dopo una di
+calcio o calcetto (o quando uno è preso).
+
+**I testi**, approvati dall'utente («Sì, approvo», 2026-12-16 10:02Z):
+
+| Badge | Come si ottiene |
+| --- | --- |
+| en: 20 points in a match | Publish a basketball match with 20 points of yours. |
+| it: 20 punti in una partita | Pubblica una partita di basket con 20 tuoi punti. |
+| de: 20 Punkte in einem Spiel | Veröffentliche ein Basketballspiel mit 20 Punkten von dir. |
+| es: 20 puntos en un partido | Publica un partido de baloncesto con 20 puntos tuyos. |
+| fr: 20 points en un match | Publie un match de basket avec 20 de tes points. |
+| en: First three-pointer | Publish a basketball match with a three-pointer of yours. |
+| it: Prima tripla | Pubblica una partita di basket con un tuo tiro da 3. |
+| de: Erster Dreier | Veröffentliche ein Basketballspiel mit einem Dreier von dir. |
+| es: Primer triple | Publica un partido de baloncesto con un triple tuyo. |
+| fr: Premier tir à 3 points | Publie un match de basket avec un de tes tirs à 3 points. |
+| en: First set won | Publish a tennis or padel match with a set won. |
+| it: Primo set vinto | Pubblica una partita di tennis o padel con un set vinto. |
+| de: Erster Satzgewinn | Veröffentliche ein Tennis- oder Padelspiel mit einem gewonnenen Satz. |
+| es: Primer set ganado | Publica un partido de tenis o pádel con un set ganado. |
+| fr: Premier set gagné | Publie un match de tennis ou de padel avec un set gagné. |
+| en: 10 aces | Publish tennis or padel matches with 10 aces of yours in all. |
+| it: 10 ace | Pubblica partite di tennis o padel con 10 tuoi ace in tutto. |
+| de: 10 Asse | Veröffentliche Tennis- oder Padelspiele mit insgesamt 10 Assen von dir. |
+| es: 10 aces | Publica partidos de tenis o pádel con 10 aces tuyos en total. |
+| fr: 10 aces | Publie des matchs de tennis ou de padel avec 10 de tes aces au total. |
+
+**Criteri della G4:**
+
+- [ ] I quattro badge si prendono con le partite pubblicate del loro
+      sport, all'aperto e al chiuso; non con una privata, una nascosta, una
+      importata, una di un altro sport (`test_court_badges.py`).
+- [ ] 20 punti in una partita sì, 20 punti in due partite no; 10 ace in
+      più partite sì; un set perso o nessun set no.
+- [ ] I badge del calcio e dei disegni rispondono come prima
+      (`test_match_badges.py`, `test_profiles.py` verdi).
+- [ ] `PROFILE_BADGES` nel contratto dice gli stessi badge di `badges.py`,
+      nello stesso ordine (il test della G3).
+- [ ] Nella propria «Badges» quelli del basket solo dopo una partita di
+      basket, quelli di tennis e padel solo dopo una di tennis o padel, o
+      quando uno è preso; un'API di prima (senza `match_sports`) non li
+      mostra se non presi.
+- [ ] Un'app di oggi non vede cambiare niente prima dell'accensione.
+- [x] Testi in cinque lingue approvati dall'utente, con l'ora del sì.
+- [ ] «Prima partita / 10 / 50» contano i cinque sport; primo gol,
+      tripletta e 10 km restano del calcio.
+- [ ] CI verde, «pronta <sha>» al Coordinatore.
+
+**File della G4** (lista da far approvare al Coordinatore prima del
+codice):
+
+```
+services/api/shaperoute_api/badges.py
+services/api/shaperoute_api/profiles.py
+services/api/tests/test_court_badges.py           (nuovo)
+packages/shared-types/src/index.ts                (a turno)
+packages/shared-types/fixtures/public-profile.json
+packages/shared-types/test/accounts.test.ts
+packages/shared-types/test/matchBadges.test.ts
+packages/shared-types/test/courtBadges.test.ts    (nuovo)
+apps/mobile/src/api/reads.ts
+apps/mobile/src/profile/BadgeRow.tsx
+apps/mobile/src/profile/BadgesSection.tsx
+apps/mobile/src/profile/ProfileHome.tsx
+apps/mobile/src/profile/MatchBadges.test.tsx
+apps/mobile/src/profile/CourtBadges.test.tsx      (nuovo)
+apps/mobile/src/i18n/it.ts, de.ts, es.ts, fr.ts   (a turno)
+```
+
+**Restano dopo la G4**: il passo sul server (del Coordinatore, col sì
+dell'utente), l'OTA, la prova sul telefono; i badge del golf vanno con la
+parte C.
+
 ### Difetti trovati dalla scansione del 2026-12-05 (B7, B8)
 
 La scansione del pomeriggio (`out/scan-2026-12-05/PROPOSTE.md`, «Da

@@ -1530,12 +1530,27 @@ la F3 va con la build Wear di 527.
   messaggi, i tasti di ogni sport, i tocchi in attesa con l'id, «Undo»,
   il campo dei tocchi in `WatchTrack`; test XCTest sugli stessi esempi
   della F1 (`match-messages.json` entra nei test Swift).
+  **Esito della F2a** (2026-12-16): PR #2325 (bda78bb9), solo
+  `targets/watch/Core`; `swift test` in locale 145 verdi, in CI il job
+  «Watch / watch-core». `match-messages.json` è identico a quello della
+  #2322. `Fixtures.swift` non è servito. Il campo `matchTaps` di
+  `WatchTrack` si scrive solo con dei tocchi: il telefono di oggi lo
+  ignora.
 - **F2b — le schermate dell'orologio** (`targets/watch/App/`, **bozza**
   fino alla compilazione sul Mac col turno del Coordinatore; agli utenti
   con la build nativa): una pagina «partita» nel `TabView`
   dell'allenamento, prima delle metriche, per i sei sport; i tasti, il
   risultato, il periodo e il minuto; la vibrazione; i tocchi verso il
   telefono da `PhoneLink.swift`.
+  **Stato della F2b** (2026-12-16): PR #2328 **in bozza** (9ebad6cc),
+  costruita sopra la #2325. Aspetta la compilazione sul Mac col turno del
+  Coordinatore; poi `main`, e agli utenti con la prossima build nativa
+  iOS. I testi del tennis («Ace», «Double fault», «Winning shot»,
+  «Error», «Set {number}») entrano in `watchTexts.ts` dopo la H2b
+  (#2313) in `main`: fino ad allora il polso li scrive in inglese. Quando
+  il telefono registra la partita, l'orologio mette i tocchi anche nel
+  suo file: la F1b deve contarli solo se il telefono non ha registrato
+  quella partita (o saltare gli id già visti).
 - **F3 — Wear OS**: dopo la build Wear (TASK-527).
 
 **Le risposte dell'utente** (2026-12-16, una domanda per volta):

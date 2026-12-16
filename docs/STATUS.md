@@ -86,6 +86,11 @@ condiviso da una giornata pubblicata che entra in classifica.
 Al massimo 5 righe per task: stato, «File toccati» occupati adesso (branch o
 PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 
+- **TASK-610 — Le uscite di gruppo che si ripetono** · ADR-0473; parte 0
+  (solo documenti) chiusa il 2026-12-16, sei scelte e testi approvati.
+  Prossimo: A (server, migrazione 0126) al via del Coordinatore, dopo #2302
+  in `main`; poi B (app, spenta), C (accensione). File: — ·
+  `tasks/TASK-610.md`
 - **TASK-609 — Il vento previsto sulla scheda del decollo** · ex 493 D;
   precisazione B di ADR-0400; parte 0 chiusa il 2026-12-16 (km/h, oggi e
   domani 9–18 ogni 3 ore, riga di avviso, testi approvati). A = #2315

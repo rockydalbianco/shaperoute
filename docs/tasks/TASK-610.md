@@ -80,7 +80,6 @@ group_run_series                                  (migrazione 0126)
   local_time    time, l'ora nel fuso della serie («19:00»)
   time_zone     text, nome IANA del telefono di chi crea («Europe/Rome»)
   first_day     date, la prima data
-  until_day     date, facoltativa (scelta di prodotto D3)
   title, meeting_note, description, destination   i testi delle date nuove
   created_at, updated_at, stopped_at
 
@@ -167,8 +166,8 @@ versione (scelta di prodotto D5).
 - Le date di una serie **non contano** nelle 10 uscite in arrivo per
   account; conta la serie: **al più 3 serie attive per account** e **5 per
   gruppo**.
-- `first_day` da 30 minuti a 60 giorni, come oggi; `until_day` al più un
-  anno dopo `first_day` (se D3 la vuole).
+- `first_day` da 30 minuti a 60 giorni, come oggi; nessuna data di fine
+  (D3).
 - Testi: filtro dei commenti negativi come oggi, sui testi della serie.
 
 ### 9. Interruttore
@@ -297,6 +296,9 @@ dei giorni vengono da `Intl` nella lingua dell'app.
   403 per un membro; l'app mostra «Repeats» solo a loro.
 - **D2 — I ritmi** (2026-12-12, «Sì, quei due»): «Every week» e «Every 2
   weeks» (`every_weeks` 1 o 2); il mensile fuori da questa versione.
+- **D3 — La fine** (2026-12-16, «Sì, senza fine»): nessuna data di fine e
+  nessun campo «Until»; la serie va finché chi l'ha creata, l'admin o un
+  co-admin tocca «Stop repeating» (`stopped_at`).
 
 ## Fuori da questa versione
 

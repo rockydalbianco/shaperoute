@@ -1064,8 +1064,10 @@ francese:
 **Dove sono (2026-12-12)**: **D2a = PR #2303**, unita in main 52aa6989.
 **D2b = PR #2306** (ramo `feat/TASK-552-d2b-basket-screens`, 1221b246, da
 `main` dopo #2303, col turno del Coordinatore su `FreeRunScreen.tsx`,
-`trainingMode.ts`, `App.tsx` e i quattro i18n), CI in corso, «pronta» al
-Coordinatore a CI verde; dopo il suo merge quei file passano alla H2b.
+`trainingMode.ts`, `App.tsx` e i quattro i18n). Il 2026-12-16 unito
+`main` (6735c2fe), CI verde, «pronta 6735c2fe» al Coordinatore; testi nel
+diff controllati uguali al sì delle 05:22Z. Dopo il suo merge quei file
+passano alla H2b.
 
 Scelte nelle schede (deciso dall'agente su delega dell'utente): il basket
 si vede solo con `COURT_MATCHES_ON` **e** `MATCHES_ON` (`isBasketMatch`,

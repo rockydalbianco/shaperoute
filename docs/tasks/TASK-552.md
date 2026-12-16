@@ -1442,8 +1442,8 @@ Deciso dall'agente su delega dell'utente:
   polso Android sono una parte loro (F3) dopo la build Wear, con lo
   stesso protocollo (il ponte `WearLink` ha gli stessi metodi). Nel task
   file «TASK-545» è citato accanto a 527 come «l'orologio nel taglio
-  nativo», ma TASK-545 non è un task dell'orologio: conta il piano del
-  taglio nativo del Coordinatore.
+  nativo»: TASK-545 è la parte nativa di Wear OS e di Salute (con la
+  build di 527), non dell'Apple Watch (Coordinatore, 2026-12-16).
 - **Il telefono resta il padrone della partita.** La partita in corso
   sta nei file del telefono (`matchStore.ts`, `courtStore.ts`,
   `tennisStore.ts`, poi `golfStore.ts`); l'orologio non ne tiene una

@@ -1397,6 +1397,103 @@ simulatore (turno del Coordinatore); l'accensione dei sei sport insieme
 (`GOLF_ON` con `MATCHES_ON` e `COURT_MATCHES_ON`); il post e i badge del
 golf (G); i colpi dal polso (F).
 
+### I badge di basket, tennis e padel (G4, 2026-12-16)
+
+L'utente il 2026-12-16: «vai avanti anche con i badge di basket e tennis»
+(il padel va col tennis, scelta 11). Come la G3 del calcio: col sistema dei
+badge che c'è (`badges.py`, `PROFILE_BADGES`, `BadgeRow`/`BadgesSection`),
+in **una** PR (server, contratto e app), perché allungare `PROFILE_BADGES`
+rompe il controllo dei tipi dell'app se la PR è divisa.
+
+**I quattro badge** (scelta 11):
+
+| Chiave | Sport | Quando si prende |
+| --- | --- | --- |
+| `twenty_points` | basket | una partita pubblicata con almeno 20 punti propri: 2 per ogni `two`, 3 per ogni `three`, 1 per ogni `free_throw` dei propri tocchi (`court_matches.own_points`) |
+| `first_three` | basket | una partita pubblicata con almeno un tocco `three` |
+| `first_set` | tennis, padel | una partita pubblicata con almeno un set vinto nella colonna `sets` (`us` > `them`) |
+| `ten_aces` | tennis, padel | 10 tocchi `ace` in tutto, sommati sulle partite pubblicate |
+
+**Come si contano** (deciso dall'agente su delega dell'utente):
+
+- la stessa regola della G3 e dei disegni: solo corse registrate con MuW
+  (`source = 'muw'`), pubblicate, viste da chi guarda (`shown_sql`), mai
+  una nascosta dalla moderazione;
+- **all'aperto e al chiuso**: punti, triple, set e ace sono tocchi, non
+  metri stimati dai passi (in G3 solo «10 km in una partita» è
+  all'aperto);
+- ogni badge legge soltanto le partite del suo sport (`r.activity`), anche
+  se i tipi di tocco non si sovrappongono;
+- una partita di tennis senza `sets` non dà «primo set vinto»: il
+  risultato senza set non dice chi ha vinto un set;
+- nessuna tabella e nessuna migrazione: come gli altri, un badge viene e va
+  con le partite pubblicate.
+
+**Quando si vedono.** Restano nascosti finché i tre sport non sono accesi
+(`COURT_MATCHES_ON`, oggi `false`): senza una partita di basket, tennis o
+padel nessuno può prenderli e nessuno li vede. Nella propria sezione
+«Badges», come la regola del 2026-12-08 per il calcio, quelli del basket
+compaiono solo dopo la prima partita di basket registrata (o quando uno è
+preso), quelli di tennis e padel dopo la prima di tennis o padel, ognuno
+con la riga «come si ottiene». Per saperlo il profilo dà al proprietario
+un campo nuovo, `match_sports` (gli sport delle partite registrate,
+pubblicate o no; null agli altri, assente da un'API di prima).
+`plays_matches` resta com'è (solo calcio e calcetto), così un'app di oggi
+non cambia: deciso dall'agente su delega dell'utente. Un'app di oggi
+ignora i quattro badge nuovi, che non conosce.
+
+**«Prima partita / 10 / 50 partite».** Oggi contano solo calcio e
+calcetto. La scelta 11 dice «per tutti»: proposta, contano le partite dei
+cinque sport insieme. Cambia quello che vede un'app di oggi, ma solo dopo
+l'accensione dei tre sport (un giocatore di basket avrebbe «Prima
+partita» sotto il nome): domanda all'utente, dopo i nomi.
+
+**I testi**: domanda all'utente, una per volta, con le cinque lingue in
+chiaro. Esito qui sotto.
+
+**Criteri della G4:**
+
+- [ ] I quattro badge si prendono con le partite pubblicate del loro
+      sport, all'aperto e al chiuso; non con una privata, una nascosta, una
+      importata, una di un altro sport (`test_court_badges.py`).
+- [ ] 20 punti in una partita sì, 20 punti in due partite no; 10 ace in
+      più partite sì; un set perso o nessun set no.
+- [ ] I badge del calcio e dei disegni rispondono come prima
+      (`test_match_badges.py`, `test_profiles.py` verdi).
+- [ ] `PROFILE_BADGES` nel contratto dice gli stessi badge di `badges.py`,
+      nello stesso ordine (il test della G3).
+- [ ] Nella propria «Badges» quelli del basket solo dopo una partita di
+      basket, quelli di tennis e padel solo dopo una di tennis o padel, o
+      quando uno è preso; un'API di prima (senza `match_sports`) non li
+      mostra se non presi.
+- [ ] Un'app di oggi non vede cambiare niente prima dell'accensione.
+- [ ] Testi in cinque lingue approvati dall'utente, con l'ora del sì.
+- [ ] CI verde, «pronta <sha>» al Coordinatore.
+
+**File della G4** (lista da far approvare al Coordinatore prima del
+codice):
+
+```
+services/api/shaperoute_api/badges.py
+services/api/shaperoute_api/profiles.py
+services/api/tests/test_court_badges.py           (nuovo)
+packages/shared-types/src/index.ts                (a turno)
+packages/shared-types/fixtures/public-profile.json
+packages/shared-types/test/accounts.test.ts
+packages/shared-types/test/matchBadges.test.ts
+packages/shared-types/test/courtBadges.test.ts    (nuovo)
+apps/mobile/src/profile/BadgeRow.tsx
+apps/mobile/src/profile/BadgesSection.tsx
+apps/mobile/src/profile/ProfileHome.tsx
+apps/mobile/src/profile/MatchBadges.test.tsx
+apps/mobile/src/profile/CourtBadges.test.tsx      (nuovo)
+apps/mobile/src/i18n/it.ts, de.ts, es.ts, fr.ts   (a turno)
+```
+
+**Restano dopo la G4**: il passo sul server (del Coordinatore, col sì
+dell'utente), l'OTA, la prova sul telefono; i badge del golf vanno con la
+parte C.
+
 ### Difetti trovati dalla scansione del 2026-12-05 (B7, B8)
 
 La scansione del pomeriggio (`out/scan-2026-12-05/PROPOSTE.md`, «Da

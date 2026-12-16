@@ -1459,6 +1459,126 @@ Deciso dall'agente su delega dell'utente: 5 s, 5 minuti e 10 al minuto.
 - **B8, server**: (d), dopo la #2093 in main, perché tocca anche
   `matches.py`.
 
+### I badge del golf (G5, 2026-12-16)
+
+L'utente il 2026-12-16: «vai avanti anche con i badge del golf». Scelta 11
+(«Sì, così», 2026-12-04): golf = primo par, primo birdie, giro sotto i 100,
+giro sotto i 90. Come la G3 e la G4: col sistema che c'è (`badges.py`,
+`PROFILE_BADGES`, `BadgeRow`/`BadgesSection`), in **una** PR (server,
+contratto e app). Il giro è quello della C1 (#2308, `run_golf_rounds`):
+per ogni buca giocata `number`, `par`, `strokes`, `putts`, `fairway_hit`.
+
+**I quattro badge:**
+
+| Chiave | Quando si prende |
+| --- | --- |
+| `first_par` | un giro pubblicato con almeno una buca chiusa al par o meglio (`strokes <= par`) |
+| `first_birdie` | un giro pubblicato con almeno una buca un colpo sotto il par o meglio (`strokes <= par - 1`: anche un eagle) |
+| `under_100` | un giro pubblicato **di 18 buche, finito** (18 buche giocate), con meno di 100 colpi in tutto (99 al più) |
+| `under_90` | lo stesso, con meno di 90 colpi (89 al più) |
+
+**Come si contano** (deciso dall'agente su delega dell'utente):
+
+- la stessa regola della G3, della G4 e dei disegni: solo corse registrate
+  con MuW (`source = 'muw'`), pubblicate, viste da chi guarda
+  (`shown_sql`), mai una nascosta dalla moderazione; nessuna tabella e
+  nessuna migrazione, un badge viene e va coi giri pubblicati;
+- primo par e primo birdie si prendono su **una buca qualunque** di un
+  giro, anche lasciato a metà o da 9 buche: la buca è stata giocata
+  davvero;
+- «sotto i 100» e «sotto i 90» solo per un giro **da 18 buche finito**:
+  sono i numeri del golfista sul giro intero; un giro da 9 o a metà non
+  li dà (proposta da confermare con l'utente nei testi: la riga «come si
+  ottiene» dice «18 buche»). Scartato «due giri da 9 sommati»: non è un
+  giro;
+- solo le corse di golf (`r.activity = 'golf'`) con la loro riga in
+  `run_golf_rounds`: i colpi si leggono dal jsonb `holes` dentro la
+  sottoquery di `badges_sql`, come i gol da `run_matches.events`;
+- sotto i 90 vuol dire anche sotto i 100: si prendono insieme.
+
+**Quando si vedono.** Restano nascosti finché il golf non è acceso
+(`GOLF_ON`, oggi `false`): senza un giro salvato nessuno può prenderli e
+nessuno li vede. Nella propria «Badges», come la regola del 2026-12-08 e la
+G4, i quattro del golf compaiono solo dopo il primo giro di golf registrato
+(o quando uno è preso), ognuno con la riga «come si ottiene». Per saperlo
+si usa il campo della G4 `match_sports` (gli sport registrati, solo al
+proprietario), che conterà anche `golf`. Un'app di oggi ignora i quattro
+badge nuovi, che non conosce.
+
+**«Prima partita / 10 / 50 partite» e il golf.** L'utente con la G4
+(«Sì, tutti e cinque», 2026-12-16 ~10:05Z) li fa contare sui cinque sport
+a partita. Se un giro di golf conti come una partita è una scelta di
+prodotto: da chiedere all'utente dopo i testi (proposta: **no**, il golf
+ha i suoi quattro badge e la riga dice «Record a match»).
+
+**I testi** (proposta, da far approvare all'utente con le cinque lingue in
+chiaro):
+
+| Badge | Come si ottiene |
+| --- | --- |
+| en: First par | Publish a round of golf with a hole at par or better. |
+| it: Primo par | Pubblica un giro di golf con una buca al par o meglio. |
+| de: Erstes Par | Veröffentliche eine Golfrunde mit einem Loch auf Par oder besser. |
+| es: Primer par | Publica una vuelta de golf con un hoyo al par o mejor. |
+| fr: Premier par | Publie un parcours de golf avec un trou au par ou mieux. |
+| en: First birdie | Publish a round of golf with a hole under par. |
+| it: Primo birdie | Pubblica un giro di golf con una buca sotto il par. |
+| de: Erstes Birdie | Veröffentliche eine Golfrunde mit einem Loch unter Par. |
+| es: Primer birdie | Publica una vuelta de golf con un hoyo bajo par. |
+| fr: Premier birdie | Publie un parcours de golf avec un trou sous le par. |
+| en: Under 100 | Publish a full round of 18 holes in fewer than 100 strokes. |
+| it: Sotto i 100 | Pubblica un giro intero di 18 buche in meno di 100 colpi. |
+| de: Unter 100 | Veröffentliche eine ganze Runde mit 18 Löchern in weniger als 100 Schlägen. |
+| es: Menos de 100 | Publica una vuelta completa de 18 hoyos en menos de 100 golpes. |
+| fr: Moins de 100 | Publie un parcours complet de 18 trous en moins de 100 coups. |
+| en: Under 90 | Publish a full round of 18 holes in fewer than 90 strokes. |
+| it: Sotto i 90 | Pubblica un giro intero di 18 buche in meno di 90 colpi. |
+| de: Unter 90 | Veröffentliche eine ganze Runde mit 18 Löchern in weniger als 90 Schlägen. |
+| es: Menos de 90 | Publica una vuelta completa de 18 hoyos en menos de 90 golpes. |
+| fr: Moins de 90 | Publie un parcours complet de 18 trous en moins de 90 coups. |
+
+**Quando parte il codice**: dopo che la #2308 (C1) e la PR della G4 sono in
+`main` (toccano gli stessi file), con la lista dei file approvata dal
+Coordinatore; ramo da `origin/main`.
+
+**Criteri della G5:**
+
+- [ ] Primo par e primo birdie su una buca di un giro pubblicato, anche da
+      9 o a metà; un bogey non dà il par, un par non dà il birdie, un eagle
+      dà il birdie (`test_golf_badges.py`).
+- [ ] Sotto i 100 / 90 solo con un giro da 18 finito: 99 sì e 100 no, 89
+      sì e 90 no; 18 buche a metà no, un giro da 9 no.
+- [ ] Nessun badge da un giro privato, nascosto, importato, o di una corsa
+      che non è golf.
+- [ ] I badge dei disegni, del calcio, di basket, tennis e padel rispondono
+      come prima (i loro test verdi).
+- [ ] `PROFILE_BADGES` nel contratto dice gli stessi badge di `badges.py`,
+      nello stesso ordine.
+- [ ] Nella propria «Badges» i quattro del golf solo dopo un giro di golf
+      registrato o quando uno è preso; un'API di prima non li mostra.
+- [ ] Un'app di oggi non vede cambiare niente prima dell'accensione.
+- [ ] Testi in cinque lingue approvati dall'utente, con l'ora del sì.
+- [ ] CI verde, «pronta <sha>» al Coordinatore.
+
+**File della G5** (previsione; lista da far approvare al Coordinatore
+prima del codice, dopo la G4):
+
+```
+services/api/shaperoute_api/badges.py
+services/api/shaperoute_api/profiles.py            (match_sports con golf, se serve)
+services/api/tests/test_golf_badges.py             (nuovo)
+packages/shared-types/src/index.ts                 (a turno)
+packages/shared-types/test/golfBadges.test.ts      (nuovo)
+apps/mobile/src/profile/BadgeRow.tsx
+apps/mobile/src/profile/BadgesSection.tsx
+apps/mobile/src/profile/GolfBadges.test.tsx        (nuovo)
+apps/mobile/src/i18n/it.ts, de.ts, es.ts, fr.ts    (a turno)
+```
+
+**Restano dopo la G5**: il passo sul server (del Coordinatore, col sì
+dell'utente), l'OTA, la prova sul telefono con un giro vero (dopo
+l'accensione del golf).
+
 ## Criteri di accettazione
 
 - [x] Parte 0: le scelte 1–12 e 1 bis hanno una risposta dell'utente, scritta qui.

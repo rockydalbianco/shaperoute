@@ -1490,22 +1490,22 @@ calcio o calcetto (o quando uno è preso).
 
 **Criteri della G4:**
 
-- [ ] I quattro badge si prendono con le partite pubblicate del loro
+- [x] I quattro badge si prendono con le partite pubblicate del loro
       sport, all'aperto e al chiuso; non con una privata, una nascosta, una
       importata, una di un altro sport (`test_court_badges.py`).
-- [ ] 20 punti in una partita sì, 20 punti in due partite no; 10 ace in
+- [x] 20 punti in una partita sì, 20 punti in due partite no; 10 ace in
       più partite sì; un set perso o nessun set no.
-- [ ] I badge del calcio e dei disegni rispondono come prima
+- [x] I badge del calcio e dei disegni rispondono come prima
       (`test_match_badges.py`, `test_profiles.py` verdi).
-- [ ] `PROFILE_BADGES` nel contratto dice gli stessi badge di `badges.py`,
+- [x] `PROFILE_BADGES` nel contratto dice gli stessi badge di `badges.py`,
       nello stesso ordine (il test della G3).
-- [ ] Nella propria «Badges» quelli del basket solo dopo una partita di
+- [x] Nella propria «Badges» quelli del basket solo dopo una partita di
       basket, quelli di tennis e padel solo dopo una di tennis o padel, o
       quando uno è preso; un'API di prima (senza `match_sports`) non li
       mostra se non presi.
-- [ ] Un'app di oggi non vede cambiare niente prima dell'accensione.
+- [x] Un'app di oggi non vede cambiare niente prima dell'accensione.
 - [x] Testi in cinque lingue approvati dall'utente, con l'ora del sì.
-- [ ] «Prima partita / 10 / 50» contano i cinque sport; primo gol,
+- [x] «Prima partita / 10 / 50» contano i cinque sport; primo gol,
       tripletta e 10 km restano del calcio.
 - [ ] CI verde, «pronta <sha>» al Coordinatore.
 
@@ -1529,6 +1529,14 @@ apps/mobile/src/profile/MatchBadges.test.tsx
 apps/mobile/src/profile/CourtBadges.test.tsx      (nuovo)
 apps/mobile/src/i18n/it.ts, de.ts, es.ts, fr.ts   (a turno)
 ```
+
+**Dove si riparte (2026-12-16).** PR **#2323** in bozza, ramo
+`feat/TASK-552-g4-court-badges` (ae7c9abd): server, contratto e app con i
+test verdi in locale (pytest 55, shared-types 384, jest 57). Lista dei
+19 file approvata dal Coordinatore (fork 7), con la lettura `court_badges`.
+Manca il blocco i18n (it, de, es, fr, i testi qui sopra) al turno i18n,
+dopo la H2b (#2313) in main: unire main, aggiungere il blocco in fondo,
+`tables.test.ts`, poi «pronta <sha>» al Coordinatore.
 
 **Restano dopo la G4**: il passo sul server (del Coordinatore, col sì
 dell'utente), l'OTA, la prova sul telefono; i badge del golf vanno con la

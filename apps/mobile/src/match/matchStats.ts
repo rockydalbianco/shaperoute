@@ -36,7 +36,7 @@ function mondayOf(day: Date): Date {
 /** This week from Monday, a day each: how many matches and how many
  * metres, on the phone's clock. */
 export function matchWeekOf(
-  matches: readonly MatchRow[],
+  matches: readonly Pick<MatchRow, "started_at" | "distance_m">[],
   today: Date,
 ): { metres: number; count: number }[] {
   const monday = mondayOf(today).getTime();
@@ -61,7 +61,9 @@ export type RowResult = "won" | "lost" | "tied";
 
 /** The result of a match with its score; null for a run whose match was
  * never sent. */
-export function rowResultOf(match: MatchRow): RowResult | null {
+export function rowResultOf(
+  match: Pick<MatchRow, "score_us" | "score_them">,
+): RowResult | null {
   const { score_us: us, score_them: them } = match;
   if (us === null || them === null) {
     return null;
@@ -71,7 +73,9 @@ export function rowResultOf(match: MatchRow): RowResult | null {
 
 /** «Bar Sport 4–2 Real Stazione»: the teams and the score, each left out
  * when it was not written; null with none of them. */
-export function matchLine(match: MatchRow): string | null {
+export function matchLine(
+  match: Pick<MatchRow, "team" | "opponent" | "score_us" | "score_them">,
+): string | null {
   const score =
     match.score_us === null || match.score_them === null
       ? null

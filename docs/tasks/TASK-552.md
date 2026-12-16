@@ -1514,6 +1514,13 @@ la F3 va con la build Wear di 527.
   - [ ] Montaggio del gancio dove vive la partita dal vivo (a turno).
   - [ ] Test deterministici di ogni file; i test di calcio, basket e
         tennis non toccati e verdi.
+  **Esito della F1** (2026-12-16): PR #2322 (40587a8d), solo i file
+  della lista; spenta. Il gancio non è ancora montato (turno a parte dopo
+  H2b #2313 e C4). Scelte nel codice: il punteggio dei set sul polso conta
+  solo i set chiusi (quello in corso non va a nessuno); il `match` riparte
+  quando l'allenamento dell'orologio cambia fase, non a ogni suo stato
+  (ogni 5 s); gli id dei tocchi visti si tengono per la partita sullo
+  schermo (al più 400), non in un file.
 - **F1b — l'orologio senza il telefono** (dopo la risposta dell'utente):
   i tocchi fatti sul polso in un allenamento solo dell'orologio viaggiano
   nel suo file (`WatchTrack`, campo nuovo facoltativo); il telefono, che

@@ -10,7 +10,8 @@
  * OTA; a later version only adds fields, and the ones a side does not know
  * are left out. Times are milliseconds since 1970, distances metres.
  * A message of a type a side does not know is left out too (`unknownType`):
- * so «route» and «routes» (part B3a) came without a new version.
+ * so «route» and «routes» (part B3a), and the match's «match», «matchTap»
+ * and «matchUndo» (TASK-552 part F), came without a new version.
  */
 
 import { decodeWatchRoute, type WatchRoute } from "./watchRoute";
@@ -71,7 +72,56 @@ export type WatchMessage =
   | { type: "route"; route: WatchRoute; favorite: boolean; at: number }
   /** The keys of all the favorites: the watch keeps those, and lets go of
    * a favorite no longer among them. */
-  | { type: "routes"; favorites: string[]; at: number };
+  | { type: "routes"; favorites: string[]; at: number }
+  /** The match on the phone (TASK-552 part F, ADR-0436), for the wrist's
+   * buttons: sent at each change while a match is recorded. */
+  | ({ type: "match"; at: number } & WatchMatchCard)
+  /** A button pressed on the wrist: `id` names it once, `atMs` is when, on
+   * the watch's clock. */
+  | { type: "matchTap"; id: string; key: string; atMs: number; at: number }
+  /** «Undo» on the wrist: takes back the tap `id`, if it is still the last. */
+  | { type: "matchUndo"; id: string; at: number };
+
+/** The sports whose match the wrist shows (TASK-552 part F). */
+export const WATCH_MATCH_SPORTS = [
+  "football",
+  "futsal",
+  "basketball",
+  "tennis",
+  "padel",
+] as const;
+export type WatchMatchSport = (typeof WATCH_MATCH_SPORTS)[number];
+
+/** Where the match is: before its first period, in one, between two, over. */
+export const WATCH_MATCH_PHASES = ["before", "period", "break", "over"] as const;
+export type WatchMatchPhase = (typeof WATCH_MATCH_PHASES)[number];
+
+/** The most buttons a match has, and the most a count says. */
+export const WATCH_MATCH_KEYS_MAX = 12;
+export const WATCH_MATCH_COUNT_MAX = 999;
+/** The longest id of a tap (a UUID has 36 characters). */
+export const WATCH_MATCH_ID_MAX = 64;
+
+/** What the wrist shows of the match: no text, the watch writes its own. */
+export type WatchMatchCard = {
+  sport: WatchMatchSport;
+  /** The buttons in their order, as the API names the taps (and «us» and
+   * «them» for a game of tennis or padel); `counts` has one for each. */
+  keys: string[];
+  counts: number[];
+  phase: WatchMatchPhase;
+  /** The period on, or the last one ended; 0 before the first. */
+  period: number;
+  /** When the period on began, on the phone's clock; null outside one. */
+  periodFromMs: number | null;
+  /** The minutes counted before the period on (football's second half
+   * counts on from the first), added to its own. */
+  baseMinutes: number;
+  scoreUs: number;
+  scoreThem: number;
+  /** Tennis and padel: the games of the set on; null otherwise. */
+  games: { us: number; them: number } | null;
+};
 
 /** Why a message was not read: the same codes as the watch's. */
 export type WatchMessageError =
@@ -138,6 +188,55 @@ function heartZones(value: unknown): number[] {
     throw new InvalidField();
   }
   return value as number[];
+}
+
+function count(value: unknown, most: number = WATCH_MATCH_COUNT_MAX): number {
+  if (!isInteger(value) || value < 0 || value > most) {
+    throw new InvalidField();
+  }
+  return value;
+}
+
+function tapId(value: unknown): string {
+  if (typeof value !== "string" || value === "" || value.length > WATCH_MATCH_ID_MAX) {
+    throw new InvalidField();
+  }
+  return value;
+}
+
+function matchCard(fields: Fields): WatchMatchCard {
+  const { keys, counts, games, periodFromMs } = fields;
+  if (
+    !Array.isArray(keys) ||
+    keys.length === 0 ||
+    keys.length > WATCH_MATCH_KEYS_MAX ||
+    keys.some((key) => typeof key !== "string" || key === "") ||
+    new Set(keys).size !== keys.length ||
+    !Array.isArray(counts) ||
+    counts.length !== keys.length
+  ) {
+    throw new InvalidField();
+  }
+  let gamesOn: WatchMatchCard["games"] = null;
+  if (games !== null) {
+    if (typeof games !== "object" || Array.isArray(games)) {
+      throw new InvalidField();
+    }
+    const { us, them } = games as Fields;
+    gamesOn = { us: count(us), them: count(them) };
+  }
+  return {
+    sport: oneOf(WATCH_MATCH_SPORTS, fields.sport),
+    keys: keys as string[],
+    counts: counts.map((value) => count(value)),
+    phase: oneOf(WATCH_MATCH_PHASES, fields.phase),
+    period: count(fields.period, 99),
+    periodFromMs: periodFromMs === null ? null : time(periodFromMs),
+    baseMinutes: count(fields.baseMinutes),
+    scoreUs: count(fields.scoreUs),
+    scoreThem: count(fields.scoreThem),
+    games: gamesOn,
+  };
 }
 
 function read(fields: Fields): WatchMessage | "unknownType" {
@@ -212,6 +311,23 @@ function read(fields: Fields): WatchMessage | "unknownType" {
       }
       return { type: "routes", favorites: favorites as string[], at: time(fields.at) };
     }
+    case "match":
+      return { type: "match", ...matchCard(fields), at: time(fields.at) };
+    case "matchTap": {
+      const { key } = fields;
+      if (typeof key !== "string" || key === "") {
+        throw new InvalidField();
+      }
+      return {
+        type: "matchTap",
+        id: tapId(fields.id),
+        key,
+        atMs: time(fields.atMs),
+        at: time(fields.at),
+      };
+    }
+    case "matchUndo":
+      return { type: "matchUndo", id: tapId(fields.id), at: time(fields.at) };
     default:
       if (typeof fields.type !== "string") {
         throw new InvalidField();

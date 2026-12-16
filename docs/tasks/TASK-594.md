@@ -865,10 +865,20 @@ il web: attesa guadagnata coi byte arrivati (5 s + 50.000 byte al secondo,
 10 e uno per client per i corpi dichiarati oltre 1 MB). Riletta tre volte
 dal revisore indipendente (F1, F2, N1b, N2, N3, poi G1, N4).
 
-*(seguito di R1, 13 dicembre 2026)* PR #2304: H1 (un corpo che non
-dichiara la dimensione è letto fino al tetto del suo percorso, non
-rifiutato), H3; H2 resta a dieci. In attesa della rilettura del delta e
-del merge.
+*(seguito di R1, 13 dicembre 2026, #2304 in `main` 3248b3f0)* H1 (un corpo che
+non dichiara la dimensione è letto fino al tetto del suo percorso, non
+rifiutato), H3; H2 resta a dieci.
+
+**Dove si riparte.** Il lato server del web è tutto in `main` e spento
+finché `SHAPEROUTE_WEB_API_KEY` è vuota. Codice aperto: nessuno. Prossimo
+pezzo: **A2b** (dipendenze `react-native-web` e `react-dom`, `metro.config.js`
+con `webResolver.js`, `app.config.ts`, job `web` in CI, `index.web.ts`
+che monta `webFetch`, `sessionWatch`, `openFileStore` con
+`BroadcastChannel`), in bozza fino al taglio nativo, la cui data decide
+l'utente; i file condivisi a turno dal Coordinatore; le note per A2b
+sono sopra (C1, C3, C4, G5). Prima dell'accensione: le condizioni scritte
+in questo file (W4, X1, N1, G1, H1 da provare con Chrome e Safari, la
+privacy di Photon, i testi nuovi).
 
 Aspetta: **A2b** (dipendenze, Metro, `index.web.ts`, cornice, job `web`)
 in bozza fino al taglio nativo, la cui data la decide l'utente; i file

@@ -1442,14 +1442,39 @@ pubblicate o no; null agli altri, assente da un'API di prima).
 non cambia: deciso dall'agente su delega dell'utente. Un'app di oggi
 ignora i quattro badge nuovi, che non conosce.
 
-**«Prima partita / 10 / 50 partite».** Oggi contano solo calcio e
-calcetto. La scelta 11 dice «per tutti»: proposta, contano le partite dei
-cinque sport insieme. Cambia quello che vede un'app di oggi, ma solo dopo
-l'accensione dei tre sport (un giocatore di basket avrebbe «Prima
-partita» sotto il nome): domanda all'utente, dopo i nomi.
+**«Prima partita / 10 / 50 partite».** Fino alla G4 contavano solo calcio
+e calcetto. L'utente, «Sì, tutti e cinque» (2026-12-16 ~10:05Z): contano
+insieme le partite dei cinque sport (scelta 11, «per tutti»). Cambia
+quello che vede un'app di oggi solo dopo l'accensione dei tre sport (chi
+gioca solo a basket ha «Prima partita» sotto il nome). Nella propria
+«Badges» della nuova app i tre comuni compaiono dopo la prima partita di
+uno qualunque dei cinque; primo gol, tripletta e 10 km solo dopo una di
+calcio o calcetto (o quando uno è preso).
 
-**I testi**: domanda all'utente, una per volta, con le cinque lingue in
-chiaro. Esito qui sotto.
+**I testi**, approvati dall'utente («Sì, approvo», 2026-12-16 10:02Z):
+
+| Badge | Come si ottiene |
+| --- | --- |
+| en: 20 points in a match | Publish a basketball match with 20 points of yours. |
+| it: 20 punti in una partita | Pubblica una partita di basket con 20 tuoi punti. |
+| de: 20 Punkte in einem Spiel | Veröffentliche ein Basketballspiel mit 20 Punkten von dir. |
+| es: 20 puntos en un partido | Publica un partido de baloncesto con 20 puntos tuyos. |
+| fr: 20 points en un match | Publie un match de basket avec 20 de tes points. |
+| en: First three-pointer | Publish a basketball match with a three-pointer of yours. |
+| it: Prima tripla | Pubblica una partita di basket con un tuo tiro da 3. |
+| de: Erster Dreier | Veröffentliche ein Basketballspiel mit einem Dreier von dir. |
+| es: Primer triple | Publica un partido de baloncesto con un triple tuyo. |
+| fr: Premier tir à 3 points | Publie un match de basket avec un de tes tirs à 3 points. |
+| en: First set won | Publish a tennis or padel match with a set won. |
+| it: Primo set vinto | Pubblica una partita di tennis o padel con un set vinto. |
+| de: Erster Satzgewinn | Veröffentliche ein Tennis- oder Padelspiel mit einem gewonnenen Satz. |
+| es: Primer set ganado | Publica un partido de tenis o pádel con un set ganado. |
+| fr: Premier set gagné | Publie un match de tennis ou de padel avec un set gagné. |
+| en: 10 aces | Publish tennis or padel matches with 10 aces of yours in all. |
+| it: 10 ace | Pubblica partite di tennis o padel con 10 tuoi ace in tutto. |
+| de: 10 Asse | Veröffentliche Tennis- oder Padelspiele mit insgesamt 10 Assen von dir. |
+| es: 10 aces | Publica partidos de tenis o pádel con 10 aces tuyos en total. |
+| fr: 10 aces | Publie des matchs de tennis ou de padel avec 10 de tes aces au total. |
 
 **Criteri della G4:**
 
@@ -1467,7 +1492,9 @@ chiaro. Esito qui sotto.
       quando uno è preso; un'API di prima (senza `match_sports`) non li
       mostra se non presi.
 - [ ] Un'app di oggi non vede cambiare niente prima dell'accensione.
-- [ ] Testi in cinque lingue approvati dall'utente, con l'ora del sì.
+- [x] Testi in cinque lingue approvati dall'utente, con l'ora del sì.
+- [ ] «Prima partita / 10 / 50» contano i cinque sport; primo gol,
+      tripletta e 10 km restano del calcio.
 - [ ] CI verde, «pronta <sha>» al Coordinatore.
 
 **File della G4** (lista da far approvare al Coordinatore prima del

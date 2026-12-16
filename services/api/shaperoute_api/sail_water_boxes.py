@@ -5,8 +5,8 @@ A sail is drawn only on the water files of the server's cache, never on a
 download (sailing.FilesOnlyWater): a sailor's box is 25-32 km wide, and
 Overpass does not answer for one. Where it sails is the user's choice «Come
 la canoa» (2026-12-10): the seaside places of «Explore» for the canoe
-(beach_catalog.PLACES) and the lakes of the catalogue large enough for a
-boat, above MIN_LAKE_KM2. Each gets one file, whose box contains what the
+(FIRST_BEACHES and beach_catalog.PLACES) and the lakes of the catalogue
+large enough for a boat, above MIN_LAKE_KM2. Each gets one file, whose box contains what the
 longest sail (10 NM) asks from any start near it: within REACH_M of the
 town of a seaside place, anywhere on a lake. Long sails at sea are refused
 past 5 NM (`sea_distance`), but only once the water is read: the file must
@@ -42,6 +42,12 @@ from shaperoute_api.lake_catalog import lake_name, read_waters
 MIN_LAKE_KM2 = 10.0
 # The longest sail: what a box must hold.
 LONGEST_M = DISTANCE_LIMITS_M[ACTIVITY][1]
+# The two beaches of «Explore» before the catalogue (TASK-225, ADR-0169):
+# their points, as the app's waterPlaces.ts has them.
+FIRST_BEACHES: tuple[tuple[str, LatLon], ...] = (
+    ("Jesolo", (45.50137, 12.63925)),
+    ("Riccione", (44.00355, 12.66338)),
+)
 # The shapes a sail is drawn in: any of the catalogue.
 SHAPES: tuple[str, ...] = tuple(SUPPORTED_SHAPES)
 
@@ -111,7 +117,8 @@ def lake_boxes(lines: Iterable[str]) -> list[SailBox]:
 
 
 def sea_boxes() -> list[SailBox]:
-    return [SailBox(place.name, place_box(place.town)) for place in PLACES]
+    towns = [*FIRST_BEACHES, *((place.name, place.town) for place in PLACES)]
+    return [SailBox(name, place_box(town)) for name, town in towns]
 
 
 def write(boxes: Sequence[SailBox], out: TextIO) -> None:

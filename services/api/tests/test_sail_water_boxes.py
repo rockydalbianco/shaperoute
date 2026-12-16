@@ -67,8 +67,9 @@ def test_the_longest_sail_is_10_nautical_miles_of_any_shape() -> None:
 
 def test_one_box_a_seaside_place_of_the_canoe() -> None:
     boxes = sea_boxes()
-    assert [one.name for one in boxes] == [place.name for place in PLACES]
-    assert len(boxes) == 67
+    names = [one.name for one in boxes]
+    assert names == ["Jesolo", "Riccione", *(place.name for place in PLACES)]
+    assert len(boxes) == 69
 
 
 @pytest.mark.parametrize("place", [PLACES[0], PLACES[-1]], ids=lambda p: p.name)
@@ -104,9 +105,10 @@ def test_the_command_prints_one_box_a_line(
     waters.write_text(_square_lake("Lago Grande", GARDA_SOUTH, 4_000.0) + "\n")
     assert main(["--waters", str(waters)]) == 0
     lines = capsys.readouterr().out.splitlines()
-    assert len(lines) == len(PLACES) + 1
+    assert len(lines) == len(PLACES) + 3
     bbox, name = lines[-1].split("\t")
     assert name == "Lago Grande"
     south, west, north, east = (float(v) for v in bbox.split(","))
     assert south < GARDA_SOUTH[0] < north and west < GARDA_SOUTH[1] < east
-    assert lines[0].endswith("\tAlassio")
+    assert lines[0].endswith("\tJesolo")
+    assert lines[2].endswith("\tAlassio")

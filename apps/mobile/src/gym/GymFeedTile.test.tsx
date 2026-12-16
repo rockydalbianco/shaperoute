@@ -1,7 +1,8 @@
 /**
- * The tile of a workout at the gym in the Feed (TASK-385 part D, the
- * user's «Prima foto, se no riquadro»): 🏋️, its time and its main
- * exercises, asked once of the API; none when its owner hides them.
+ * A workout at the gym in the Feed (TASK-620, ADR-0474, before the tile of
+ * TASK-385 part D): the summary with every exercise, its figure and its
+ * sets, five then «+ N more», asked once of the API; its numbers alone when
+ * its owner hides them. Its photos whole, on a 4:5 page.
  */
 import type { FeedPost as ApiFeedPost, Session } from "@shaperoute/shared-types";
 import session from "@shaperoute/shared-types/fixtures/session.json";
@@ -11,6 +12,7 @@ import { answers as answering, apiError } from "../account/testing";
 import { FeedPost } from "../feed/FeedPost";
 import { shownPost } from "../feed/feedPosts";
 import { FollowsContext, type FollowsDoor } from "../social/followsDoor";
+import { gymPageHeight } from "./GymFeedSummary";
 import { forgetGymExercises } from "./useGymExercises";
 
 jest.mock(
@@ -45,14 +47,15 @@ function post(id = "g1"): ApiFeedPost {
   } as ApiFeedPost;
 }
 
-const set = (exercise: string, at_s: number) => ({
+const set = (exercise: string, at_s: number, load_kg = 60) => ({
   exercise,
   kind: "load",
   reps: 5,
-  load_kg: 60,
+  load_kg,
   at_s,
   live: true,
 });
+const HIDDEN = { includeHiddenElements: true } as const;
 
 function follows(): FollowsDoor {
   return {
@@ -83,31 +86,92 @@ afterAll(() => {
   fetchSpy.mockRestore();
 });
 
-test("the tile names the main exercises of the workout", async () => {
+test("the summary shows every exercise with its sets, the best marked", async () => {
   fetchSpy.mockImplementation(
     answers({
       status: 200,
       body: {
         rests: 0,
         rest_s: 0,
-        sets: [set("bench_press", 0), set("deadlift", 60), set("deadlift", 120)],
+        sets: [set("bench_press", 0), set("deadlift", 60), set("deadlift", 120, 80)],
       },
     }),
   );
   await show(post());
-  expect(
-    screen.getByTestId("gym-tile-exercises", { includeHiddenElements: true }),
-  ).toHaveTextContent("Deadlift\nBench press");
+  const rows = screen.getAllByTestId("gym-feed-exercise", HIDDEN);
+  expect(rows).toHaveLength(2);
+  expect(rows[0]).toHaveTextContent(/Bench press/);
+  expect(rows[1]).toHaveTextContent(/Deadlift/);
+  // The heavier of the deadlift's two sets; one set alone is not marked.
+  expect(screen.getByTestId("gym-feed-best-set", HIDDEN)).toHaveTextContent(
+    "80 kg × 5",
+  );
+  expect(screen.getAllByTestId("gym-feed-best-set", HIDDEN)).toHaveLength(1);
+  // 60×5 + 60×5 + 80×5 kg.
+  expect(screen.getByTestId("gym-feed-lifted", HIDDEN)).toHaveTextContent(/1000 kg/);
+  expect(screen.getByTestId("gym-feed-muscles", HIDDEN)).toBeTruthy();
+  expect(screen.queryByTestId("gym-feed-more", HIDDEN)).toBeNull();
   expect(String(fetchSpy.mock.calls[0][0])).toBe("http://api/drawings/g1/exercises");
 });
 
-test("hidden by its owner, the tile has its time alone", async () => {
+test("more than five exercises: five, then «+ N more»", async () => {
+  const keys = [
+    "bench_press",
+    "deadlift",
+    "back_squat",
+    "pull_up",
+    "dips",
+    "lateral_raise",
+    "plank",
+  ];
+  fetchSpy.mockImplementation(
+    answers({
+      status: 200,
+      body: { rests: 0, rest_s: 0, sets: keys.map((key, i) => set(key, i * 60)) },
+    }),
+  );
+  await show(post("g5"));
+  expect(screen.getAllByTestId("gym-feed-exercise", HIDDEN)).toHaveLength(5);
+  expect(screen.getByTestId("gym-feed-more", HIDDEN)).toHaveTextContent("+ 2 more");
+});
+
+test("a long name goes to a new line, never cut", async () => {
+  const name = "Single-arm landmine press with a pause at the top";
+  fetchSpy.mockImplementation(
+    answers({
+      status: 200,
+      body: {
+        rests: 0,
+        rest_s: 0,
+        sets: [{ name, kind: "bodyweight", reps: 10, at_s: 0, live: true }],
+      },
+    }),
+  );
+  await show(post("g6"));
+  const shown = screen.getByText(name, HIDDEN);
+  expect(shown.props.numberOfLines).toBeUndefined();
+});
+
+test("hidden by its owner, the summary has its time alone", async () => {
   fetchSpy.mockImplementation(answers({ status: 404, body: apiError("not_found") }));
   await show(post("g2"));
-  expect(screen.getByText("1 h 00 min", { includeHiddenElements: true })).toBeTruthy();
-  expect(
-    screen.queryByTestId("gym-tile-exercises", { includeHiddenElements: true }),
-  ).toBeNull();
+  expect(screen.getByTestId("gym-feed-time", HIDDEN)).toHaveTextContent(/1 h 00 min/);
+  expect(screen.queryAllByTestId("gym-feed-exercise", HIDDEN)).toHaveLength(0);
+  expect(screen.queryByTestId("gym-feed-muscles", HIDDEN)).toBeNull();
+  expect(screen.queryByTestId("gym-feed-lifted", HIDDEN)).toBeNull();
+});
+
+test("its photos are whole, on a page as tall as 4:5", async () => {
+  fetchSpy.mockImplementation(answers({ status: 404, body: apiError("not_found") }));
+  await show({
+    ...post("g7"),
+    photos: [{ n: 1, url: "/drawings/g7/photos/1?v=1", width: 1080, height: 1920 }],
+  } as ApiFeedPost);
+  expect(screen.getByTestId("feed-photo")).toHaveProp("resizeMode", "contain");
+  expect(screen.getByTestId("gym-feed-summary", HIDDEN)).toHaveStyle({
+    minHeight: gymPageHeight(320),
+  });
+  expect(gymPageHeight(320)).toBe(400);
 });
 
 test("a run's card asks for no exercises", async () => {

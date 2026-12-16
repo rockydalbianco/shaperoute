@@ -99,9 +99,10 @@ test("every row works: only the sports to come say «Soon»", async () => {
   // (TASK-263), the line that turns the push notifications on while they
   // are off (TASK-508), the three texts of «ABOUT» (TASK-184), the row of
   // «Sport» (TASK-512), «Download my data» (TASK-574 part C), «Share MuW»
-  // and «Rate MuW» (TASK-608) and the ways out are buttons. «Send feedback»
-  // waits for a server that takes it (TASK-308, below).
-  expect(screen.getAllByRole("button")).toHaveLength(19);
+  // and «Rate MuW» (TASK-608), «Apps and devices» (TASK-607) and the ways
+  // out are buttons. «Send feedback» waits for a server that takes it
+  // (TASK-308, below).
+  expect(screen.getAllByRole("button")).toHaveLength(20);
   expect(
     screen.getByRole("button", {
       name: "Push notifications are off. Tap to turn them on.",
@@ -142,7 +143,7 @@ test("on the server of today, which answers 404, there is no «FEEDBACK» to wri
   expect(fetchFn).toHaveBeenCalledTimes(1);
   expect(screen.queryByText("FEEDBACK")).toBeNull();
   expect(screen.queryByRole("button", { name: "Send feedback" })).toBeNull();
-  expect(screen.getAllByRole("button")).toHaveLength(19);
+  expect(screen.getAllByRole("button")).toHaveLength(20);
 });
 
 test("without a network nothing is shown either (TASK-308)", async () => {

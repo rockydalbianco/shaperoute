@@ -1,8 +1,8 @@
 # TASK-611 — L'acqua nel diario di «Nutrition»
 
-**Stato**: In corso · parte 0 (solo documenti) aperta il 2026-12-16;
-prossimo: le risposte dell'utente alle domande qui sotto, poi la lista dei
-file al Coordinatore
+**Stato**: In corso · parte 0 chiusa il 2026-12-16 (quattro scelte
+dell'utente qui sotto); prossimo: il via del Coordinatore alla lista dei
+file della parte A
 **Fase**: 5 · **Branch**: `docs/TASK-611-part-0` (spinto senza PR, nel
 lotto del Coordinatore)
 **ADR**: nessuno nuovo per ora: è una parte del diario di ADR-0397 e ne
@@ -46,7 +46,7 @@ dopo, non scartata («Acqua, peso nel tempo, digiuno, …»).
   cambiare il formato del diario: l'acqua fa lo stesso.
 - Le unità dell'app (`units/useUnits.ts`): metriche o imperiali.
 
-## Proposta (in attesa delle risposte dell'utente)
+## Proposta (approvata dall'utente il 2026-12-16, punti 1–3 e 5)
 
 1. **Il bicchiere**: 250 ml di partenza (8 fl oz con le unità imperiali).
    Toccando la riga si apre un foglio con le misure 150 · 200 · 250 ·
@@ -96,6 +96,40 @@ dopo, non scartata («Acqua, peso nel tempo, digiuno, …»).
 - [ ] **C**: foto del simulatore approvate dall'utente, interruttore
       acceso.
 
-## Scelte dell'utente
+## Scelte dell'utente (2026-12-16, in chat)
 
-(vuoto: le domande sono in corso)
+1. **Bicchiere**: «Sì, così» — 250 ml (8 fl oz) di partenza, misure
+   150 · 200 · 250 · 330 · 500 ml scelte toccando la riga, «−» per
+   l'errore.
+2. **Dove**: «Sì, solo telefono» — file `nutrition-water.json`, del
+   telefono come il diario (non dell'account); la frase della privacy
+   aggiunge l'acqua in una PR a parte (parte B).
+3. **Obiettivo**: «Sì, così» — «My daily water» facoltativo, vuoto, senza
+   numero suggerito; senza obiettivo solo il totale; nessuna festa, avviso
+   o promemoria.
+4. **Testi**: «Approvo».
+
+| en | it | de | fr | es |
+|---|---|---|---|---|
+| Water | Acqua | Wasser | Eau | Agua |
+| + 1 glass | + 1 bicchiere | + 1 Glas | + 1 verre | + 1 vaso |
+| {done} of {target} {unit} | {done} di {target} {unit} | {done} von {target} {unit} | {done} sur {target} {unit} | {done} de {target} {unit} |
+| Glass size | Misura del bicchiere | Glasgröße | Taille du verre | Tamaño del vaso |
+| My daily water | La mia acqua del giorno | Mein Wasser pro Tag | Mon eau du jour | Mi agua diaria |
+| {unit} a day | {unit} al giorno | {unit} pro Tag | {unit} par jour | {unit} al día |
+| Optional. MuW doesn't suggest a number. | Facoltativo. MuW non suggerisce un numero. | Optional. MuW schlägt keine Zahl vor. | Facultatif. MuW ne propose pas de chiffre. | Opcional. MuW no sugiere ninguna cifra. |
+| Add a glass of {size} (VoiceOver) | Aggiungi un bicchiere da {size} | Ein Glas mit {size} hinzufügen | Ajouter un verre de {size} | Añadir un vaso de {size} |
+| Remove a glass (VoiceOver) | Togli un bicchiere | Ein Glas entfernen | Retirer un verre | Quitar un vaso |
+
+`{unit}` = `ml` o `fl oz`, non tradotti. Riusati: «Save», «Cancel»,
+«Remove target». La frase della privacy (parte B) si approva a parte.
+
+## Parte A — lista dei file (mandata al Coordinatore il 2026-12-16)
+
+Nuovi in `apps/mobile/src/nutrition/`, coi test: `waterOn.ts`
+(`WATER_ON = false`), `water.ts` + `water.test.ts` (misure, somme,
+obiettivo, testo in ml o fl oz), `waterStore.ts` + `waterStore.test.ts`
+(il file del telefono), `WaterCard.tsx` + `WaterCard.test.tsx`,
+`WaterSheet.tsx` + `WaterSheet.test.tsx`. Esistenti:
+`nutrition/DiaryView.tsx` (un import e la riga sotto i pasti, dietro
+`WATER_ON`), `i18n/{de,es,fr,it}.ts` (9 chiavi, a turno).

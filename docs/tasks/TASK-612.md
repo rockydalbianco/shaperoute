@@ -344,6 +344,11 @@ Se D2–D5 cambiano, la frase si riscrive prima di chiedere il sì.
   membro del gruppo che vede l'uscita, anche senza «I'm going»; la card
   «Was this the outing?» e la push solo a chi aveva detto «I'm going» e
   all'organizzatore; gli altri con «I was there».
+- **D2 — Cosa vedono gli altri** (2026-12-16, «Sì, così»): nome, foto,
+  sport, distanza e la linea dell'attività (traccia intera, ADR-0330) sulla
+  mappa dell'uscita; mai ora di partenza, tempi, passo, battito, foto
+  dell'attività; il post solo se chi guarda lo vede già nel Feed; una
+  privata si vede solo dentro l'uscita.
 
 ## Fuori da questa versione
 

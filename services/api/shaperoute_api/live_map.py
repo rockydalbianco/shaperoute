@@ -36,8 +36,10 @@ user's choice 20, 2026-12-12): nothing while the place of a minute
 before, or of a minute after, is within STILL_M of it. Moving, the phone
 sends a point every few seconds; standing still it sends none, so the
 place of the minute after is the same point. Every stop of two minutes
-and more is hidden; who goes slower than 6 km/h for a minute blinks off
-for strangers. And nothing while
+and more is hidden; a stop of D minutes still shows, for a whole minute,
+when D < 2 - 100/v_in - 100/v_out (v in m/min): under ~0.7 minutes
+running, ~1.8 driving. Who goes slower than 6 km/h for a minute blinks
+off for strangers. And nothing while
 that place, or the centre of its cell, is within HIDDEN_START_M of where
 the share began: the place a share starts from, and often ends at, is
 never shown. A

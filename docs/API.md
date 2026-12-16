@@ -4334,7 +4334,11 @@ senza app né account. Tipi in `shared-types/src/liveShare.ts`
 - **I punti**: esatti, `[lat, lon, secondi epoch]` nella risposta, in
   ordine di arrivo; `after` è il `last_seq` della risposta prima, e `more`
   dice di chiedere subito ancora (2000 per risposta, 20 000 per link). Un
-  punto più vecchio di 5 minuti prima del link, o nel futuro, è `422`.
+  punto più vecchio di 5 minuti prima del link, o più di un giorno nel
+  futuro, è `422`; uno più di 2 minuti nel futuro (`LIVE_CLOCK_AHEAD`) si
+  tiene con l'ora del server, perché la mappa Live cerca i punti a ritroso
+  dal più nuovo (rifiutarlo farebbe perdere tutta la live a un telefono
+  con l'orologio avanti di qualche minuto).
 - **I numeri** (`LiveStats`): distanza, tempo senza pause, dislivello,
   calorie, battito (quando l'orologio lo manda), vasche stimate, esercizio
   della palestra. La pagina calcola passo o velocità medi.
@@ -4454,10 +4458,15 @@ vogliono l'account.
   brevi (scelta 20 dell'utente, 2026-12-12): **niente** finché il posto di
   un minuto prima, o di un minuto dopo, è a meno di 100 m da quel posto
   (`STILL_M`, 6 km/h su un minuto). In movimento il telefono manda un
-  punto ogni pochi secondi; fermo non ne manda, quindi il posto di un
-  minuto dopo è lo stesso punto. Ogni sosta di 2 minuti o più è nascosta;
-  resta aperta solo una sosta di meno di ~1,2 minuti (un semaforo), per
-  qualche decina di secondi. Il prezzo, accettato: chi va sotto i 6 km/h
+  punto ogni pochi secondi; fermo non ne manda (sotto i 5 m), quindi il
+  posto di un minuto dopo è lo stesso punto. Ogni sosta di 2 minuti o più
+  è nascosta. Resta aperta una sosta di D minuti con
+  D < 2 − 100/v_arrivo − 100/v_partenza (v in m/min): meno di ~0,7 minuti
+  di corsa, ~1,7 in bici e via in macchina, ~1,8 in macchina; quando si
+  vede, si vede per un minuto intero (il posto di uno sconosciuto avanza
+  di minuto in minuto). Per le soste di 2–5 minuti lasciate in fretta la
+  sosta non si mostra, ma il punto prima o dopo il buco può essere nella
+  sua cella (condizione di accensione, TASK-592). Il prezzo, accettato: chi va sotto i 6 km/h
   per un minuto (tornanti in salita, un incrocio) sparisce agli
   sconosciuti per un minuto o due, cinque minuti dopo. Fissato da
   `test_a_short_stop_left_fast_never_shows`.

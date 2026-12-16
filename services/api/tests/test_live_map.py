@@ -444,7 +444,9 @@ def test_a_clock_that_jumps_ahead_lets_nothing_newer_through(
     wall: WallClock,  # noqa: F811
 ) -> None:
     """The correction for the phone's clock only ever goes back: points
-    stamped ahead of the server must not bring the earlier ones forward."""
+    stamped ahead of the server must not bring the earlier ones forward.
+    And points stamped more than LIVE_CLOCK_AHEAD ahead are kept at the
+    server's time."""
     ahead = -timedelta(minutes=10)
     ada, eve = signed_up(client), third(client)
     share = out(client, wall, ada, "everyone")
@@ -456,15 +458,16 @@ def test_a_clock_that_jumps_ahead_lets_nothing_newer_through(
     at(client, ada, share, wall, there, behind=ahead)
     (dot,) = dots(client, eve)
     assert (dot["lat"], dot["lon"]) == cell_centre(*FAR)
-    # And a clock ahead shows later, never sooner: at 07:12 a stranger
-    # would have the place of 07:06:05, not the one stamped 07:16:10. The
-    # points after it are stamped ten minutes ahead, so the minute after
-    # 07:06:05 holds none and looks like a stop: nothing at all, which is
-    # never sooner.
-    for minutes in (12, 16):
-        wall.t = START + timedelta(minutes=minutes)
-        at(client, ada, share, wall, there, behind=ahead)
-        assert dots(client, eve) == []
+    # Going on by car, a point a minute, the clock still ten minutes ahead:
+    # each point is kept at the server's time (LIVE_CLOCK_AHEAD).
+    way = [(there[0] + 0.005 * k, there[1]) for k in range(1, 7)]
+    for minute, here in enumerate(way, start=7):
+        wall.t = START + timedelta(minutes=minute)
+        at(client, ada, share, wall, here, behind=ahead)
+    # 07:12:00: a stranger has the place of 07:07:00 by the server's clock
+    # (the point stamped 07:17:00), never one taken later.
+    (later,) = dots(client, eve)
+    assert (later["lat"], later["lon"]) == cell_centre(*way[0])
 
 
 def test_a_share_gone_silent_never_plays_its_last_five_minutes(
@@ -659,6 +662,86 @@ def test_a_short_stop_left_fast_never_shows(
     assert at_the_stop == []
     # Not a map that shows nothing: on the way in and out, it shows.
     assert on_the_way
+
+
+def driven(stop_s: int) -> list[tuple[int, Point]]:
+    """By car at 60 km/h due north of HOME, a point every 15 s while moving
+    and none while still (seconds after START, place): a stop of `stop_s`
+    seconds 10.25 km on, from 07:10:15."""
+    arrival = 615
+    track = []
+    for t in range(0, 1201 + stop_s, 15):
+        if t <= arrival:
+            track.append((t, (HOME[0] + 1000.0 * t / 60 / 111_320.0, HOME[1])))
+        elif t >= arrival + stop_s + 15:
+            moved = 1000.0 * (t - stop_s) / 60
+            track.append((t, (HOME[0] + moved / 111_320.0, HOME[1])))
+    return track
+
+
+def sent_together(
+    app: TestClient, headers: Headers, share: str, points: list[tuple[int, Point]]
+) -> None:
+    """One update with several points, each at its own second after START."""
+    body = {
+        "points": [
+            {"lat": p[0], "lon": p[1], "at": (START + t * SECOND).isoformat()}
+            for t, p in points
+        ],
+        "stats": {"distance_m": 2200, "duration_s": 600, "heart_bpm": 140},
+        "state": "live",
+    }
+    answer = app.post(f"/me/live-shares/{share}/updates", json=body, headers=headers)
+    assert answer.status_code == 200, answer.text
+
+
+@pytest.mark.parametrize(
+    ("stop_s", "at_the_stop", "shown"),
+    [
+        (60, [15, 16], [13, 14, 15, 16, 17, 18, 19]),
+        (120, [15], [13, 14, 15, 18, 19]),
+    ],
+    ids=["one-minute", "two-minutes"],
+)
+def test_the_shortest_stops_by_car(
+    client: TestClient,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    stop_s: int,
+    at_the_stop: list[int],
+    shown: list[int],
+) -> None:
+    """The edge of the user's choice 20, pinned as it is (docs/API.md, «La
+    mappa Live»): by car in and out, a stop of D minutes still shows when
+    D < 2 - 100/v_in - 100/v_out, 1.8 minutes. One minute: at 07:16 a
+    stranger gets the stop itself, for that minute. Two minutes: never, and
+    a gap of two minutes. At 07:15 the place a stranger gets is 250 m
+    before the stop, in its cell: the dot next to the gap, a switch-on
+    condition of LIVE_MAP_ON (TASK-592)."""
+    ada, eve = signed_up(client), third(client)
+    assert chosen(client, ada, "everyone", adult=True).status_code == 200
+    share = made(client, ada)
+    assert put(client, ada, share).status_code == 204
+    track = driven(stop_s)
+    stop = next(place for t, place in track if t == 615)
+    # The first twelve minutes in one update, then one a minute.
+    wall.t = START + timedelta(minutes=12)
+    sent_together(client, ada, share, [p for p in track if p[0] <= 720])
+    seen_stop, seen = [], []
+    for minute in range(13, 20):
+        wall.t = START + timedelta(minutes=minute)
+        sent_together(
+            client,
+            ada,
+            share,
+            [p for p in track if (minute - 1) * 60 < p[0] <= minute * 60],
+        )
+        places = [(dot["lat"], dot["lon"]) for dot in dots(client, eve)]
+        if places:
+            seen.append(minute)
+        if places == [cell_centre(*stop)]:
+            seen_stop.append(minute)
+    assert seen_stop == at_the_stop
+    assert seen == shown
 
 
 def test_a_minute_slower_than_six_km_h_blinks_off_for_strangers(

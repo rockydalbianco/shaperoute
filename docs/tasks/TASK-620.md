@@ -52,8 +52,8 @@ l'attenzione»; sul secondo bozzetto (stile Apple Fitness): «Sì, questa».
 ## Testi
 
 Nuovo solo «Lifted». Riusati: «Time», «Energy», «Avg heart rate», «+ 1 more», «+ {n} more»,
-«New level: {figure} · {exercise} {value}». Le cinque colonne si approvano
-con la PR:
+«New level: {figure} · {exercise} {value}». Le cinque colonne approvate
+dall'utente il 2026-12-16 («Sì, approvo»):
 
 | en | it | de | fr | es |
 |---|---|---|---|---|

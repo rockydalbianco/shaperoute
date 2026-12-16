@@ -965,6 +965,40 @@ vale per uno sport di cui il server non ha il nome.
       possono mancare e `more` può essere falso (nessuna fuga: le righe
       nascoste non si contano mai). Ai numeri di oggi non conta; quando
       conterà, le due distanze vanno in SQL o si alza il limite.
+    - **S1b = PR #2317** (2026-12-16, da main d210abaa; lista: live_map.py,
+      test_live_map.py, API.md, più test_live_cheers.py e live_shares.py
+      aggiunti dal Coordinatore): i due sguardi a un minuto, `STILL_M` =
+      100 m. Rilettura indipendente (`out/coordinatore/review-2317.md`):
+      **«non blocca»**, strettamente meglio di main. Nella stessa PR: le
+      misure vere del limite (una sosta di D minuti si vede ancora se
+      D < 2 − 100/v_arrivo − 100/v_partenza, v in m/min: ~0,7 minuti di
+      corsa, ~1,7 in bici e via in macchina, ~1,8 in macchina, e per un
+      minuto intero); la prova del salto d'orologio controlla il punto che
+      torna; una prova al confine (sosta di 1 e di 2 minuti in macchina,
+      un punto ogni 15 s). **Deciso dall'agente su delega dell'utente
+      (S4a)**: un punto più di 2 minuti nel futuro (`LIVE_CLOCK_AHEAD`) si
+      tiene con l'ora del server invece di essere rifiutato: il revisore
+      proponeva di rifiutarlo, ma l'app butta un aggiornamento rifiutato
+      (`liveShareApi.ts`, `rejected`), e un telefono con l'orologio avanti
+      di qualche minuto perderebbe tutta la live, anche per chi lo segue.
+      Oltre un giorno resta `422`.
+    - **Condizioni di `LIVE_MAP_ON` nate dalla revisione di #2317**:
+      - **S2 — la cella accanto al buco.** Per una sosta di 2–5 minuti
+        lasciata in fretta la sosta non si mostra, ma l'ultimo punto prima
+        del buco o il primo dopo è a ~100–300 m, spesso nella cella della
+        sosta (simulazione: 24–64% delle soste). Scelta di prodotto,
+        chiesta all'utente con la proposta: «nascondi anche la cella: uno
+        sguardo che trova il posto prima del buco più lungo in ±5 minuti e
+        nasconde entro 500 m».
+      - **S3 — GPS che tremola da fermo, al chiuso**: il telefono manda
+        ogni spostamento di 5 m con precisione fino a 40 m, quindi da
+        fermo può mandare punti a 60–150 m e la sosta si rivede (13–31%
+        delle soste di 2–4 minuti). Rimedio lato app (con S2/S3 di app):
+        nessun punto a registrazione ferma o in pausa automatica, o sotto
+        ~1 m/s.
+      - **S4b — indice `(share_id, at, id)` nella 0121** (con N1), e le
+        quattro ricerche a ritroso come `ORDER BY at DESC, id DESC LIMIT
+        1`: oggi ognuna legge ~300 righe per condivisione a ogni richiesta.
   - **S2 — distanza, tempo e stato sono di adesso** accanto a un posto di
     5 minuti fa: chi guarda ogni 30 s ricava quanta strada c'è fra la
     cella e la persona, e alla fine quanta fra l'ultima cella e l'arrivo.

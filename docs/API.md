@@ -4428,13 +4428,47 @@ vogliono l'account.
   finisce con «finito» (il punto sparisce subito) né quando il telefono
   ammutolisce (batteria, niente rete, app chiusa: il punto resta fermo a
   5 minuti prima dell'ultimo punto finché la live scade, 10 minuti); e
-  un'attività più corta non compare affatto. **Non basta a nascondere
-  sempre l'arrivo**: chi in quei 5 minuti si è mosso meno di una cella
-  (sport lenti), o resta all'arrivo con la registrazione accesa, mostra
-  ancora quella cella — aperto, condizione di `LIVE_MAP_ON` (TASK-592,
-  S1). E **niente** finché quel posto è a meno di 500 m
-  da dove la live è cominciata: il posto da cui si parte, e dove spesso si
-  torna, non si mostra. I 5 minuti si contano sull'orologio del server: i
+  un'attività più corta non compare affatto. E **niente** finché quel
+  posto, o il centro della sua cella (il punto che si mostra, fino a
+  354 m più in là), è a meno di 500 m da dove la persona è adesso
+  (`HIDDEN_NOW_M`, scelta 17 dell'utente, 2026-12-12): chi cammina, nuota,
+  arrampica o resta fermo in 5 minuti si è mosso meno di una cella, e la
+  cella mostrata sarebbe quella in cui è — quella dell'arrivo, quando è
+  arrivato e lascia la registrazione accesa. Chi sta fermo non compare
+  comunque il telefono lo dica: **niente in pausa**, e niente quando
+  l'ultimo punto è più vecchio di 2 minuti rispetto all'ultimo
+  aggiornamento (`STILL_AFTER`) — un telefono fermo manda aggiornamenti
+  senza punti (in pausa nessuno, e nessuno sotto i 5 m di spostamento), e
+  senza questa regola il posto di 5 minuti prima dell'ultimo punto
+  resterebbe sulla mappa per tutta la sosta. Quanto è vecchio l'ultimo
+  punto si legge dall'ora del telefono contro quella del server: un
+  telefono indietro di 2 minuti o più agli sconosciuti non compare (mai
+  prima del dovuto). Il prezzo, accettato: chi va piano o sta fermo non
+  compare agli sconosciuti; chi segue vede sempre, pausa compresa.
+  E una sosta non si mostra nemmeno dopo che la persona l'ha lasciata
+  (scelta 19 dell'utente, 2026-12-12): **niente** finché quel posto è a
+  meno di 500 m da dove la persona era altri 5 minuti prima (senza un
+  punto così vecchio, da dove la live è cominciata). Un posto si mostra
+  solo se la persona ci stava passando, in arrivo e in uscita; il prezzo:
+  dopo una sosta il punto ricompare circa 5 minuti più tardi. **Limite
+  noto** (TASK-592, condizione di `LIVE_MAP_ON`): i due sguardi sono a 5
+  minuti, quindi una sosta più corta di 10 minuti meno il tempo per fare
+  500 m in arrivo e in uscita può ancora mostrarsi dopo la ripartenza, per
+  un tempo che dipende da come si arriva e si riparte (più fino a un
+  minuto per il passo dei minuti):
+  - di corsa e via di corsa: soste fino a ~3,3 minuti, mostrate fino a
+    ~1,7 minuti;
+  - di corsa e via in macchina: soste fino a ~6 minuti, fino a ~1,7
+    minuti;
+  - in bici (25 km/h) e via in macchina: soste fino a ~8 minuti, fino a
+    ~3,8 minuti;
+  - registrando in macchina: soste fino a ~9 minuti, fino a ~4,5 minuti.
+
+  Fissato così da `test_a_short_stop_left_fast_can_still_show`: il
+  rimedio (due sguardi in più, un minuto prima e uno dopo) lo cambierà di
+  proposito. E **niente** finché quel posto, o il centro della sua cella, è a
+  meno di 500 m da dove la live è cominciata: il posto da cui si parte, e
+  dove spesso si torna, non si mostra. I 5 minuti si contano sull'orologio del server: i
   punti hanno l'ora del telefono, e di quanto l'ultimo punto era indietro
   rispetto al server quando è arrivato il suo aggiornamento (orologio del
   telefono indietro, punti rimasti in attesa della rete, una pausa che non
@@ -4606,7 +4640,8 @@ l'account.
   dal vivo (`MAY_SEE_SQL`: chi segue, chi l'ha ricevuta, tutti per una live
   di tutti) oppure quella della mappa (`live_map.shown_share`: anche uno
   sconosciuto, se la persona ha scelto `everyone`, ma **non** mentre la
-  mappa la nasconde vicino alla partenza: un `201` direbbe che è uscita).
+  mappa la nasconde: nei primi 5 minuti, vicino alla partenza, vicino a
+  dov'è adesso, in pausa o ferma. Un `201` direbbe che è uscita, o dov'è).
   Nessuno fuori, un blocco in uno dei due versi, un account nascosto e un
   id che non c'è sono lo stesso `404`.
 - **Quanto spesso**: un tifo per persona ogni 5 minuti sulla stessa

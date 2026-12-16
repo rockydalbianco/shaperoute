@@ -726,6 +726,7 @@ def test_a_creator_back_to_a_plain_member_stops_its_series(
     coadmin(client, ada, group_id, dan)
     series_id = series(client, dan, group_id)["series"]["id"]
     alone = outing(client, dan, group_id, title="Alone")
+    mine = series(client, ada, group_id)["series"]["id"]
     for one in dates(database, series_id):
         going(client, bea, one["id"])
     expo.sent.clear()
@@ -745,7 +746,6 @@ def test_a_creator_back_to_a_plain_member_stops_its_series(
     clock_round(client)
     assert len(dates(database, series_id)) == 2
     # The admin who passes its role is a member then: its series stop too.
-    mine = series(client, ada, group_id)["series"]["id"]
     answer = client.put(
         f"/groups/{group_id}/members/{public_id(client, bea)}/role",
         json={"role": "admin"},

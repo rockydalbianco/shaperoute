@@ -1747,10 +1747,32 @@ IPv6 conta per il suo `/64`.
   `4xx`) o la manda altrove (ogni `3xx`, per esempio un percorso scritto
   con la barra finale). Restano contati i `2xx`, i `5xx` e una richiesta
   che non riceve risposta. Un corpo che l'API non accetta tiene il posto
-  per il momento che serve a dirlo; uno che non arriva, o mandato
-  lentamente di proposito, lo tiene finché il server lo aspetta: è il
-  punto R1 di `tasks/TASK-594.md` (PR #2288), da chiudere nel codice
-  prima dell'accensione del web.
+  per il momento che serve a dirlo.
+- **Il corpo prima del conto** (R1): per i lavori e i tratti il web è
+  contato «per tutto il web» solo dopo che il corpo della richiesta è
+  arrivato tutto. Lo legge l'API stessa, prima di ogni altra cosa.
+  - *Tempo:* 5 secondi dall'inizio, più il tempo che i byte **arrivati**
+    hanno richiesto a 50.000 byte al secondo, mai oltre 90 secondi in
+    tutto. Una foto che arriva a 1 Mbit/s ha sempre più tempo di quello
+    che ha usato; una richiesta che dichiara 16 MB e non manda niente è
+    chiusa dopo 5 secondi, come ogni silenzio. In ritardo: `408
+    http_error`.
+  - *Dimensione, per percorso:* 16 MB solo per `/image-outlines` (la
+    foto; è quanto Caddy dà ai percorsi che non sono media), 4 MB per
+    `/route-directions`, 250 KB per `/image-outline-edits`, 100 KB per gli
+    altri lavori e per un tratto. Un corpo è letto fino a quanto dichiara
+    nel `Content-Length`; uno che non dichiara niente (mandato a pezzi) è
+    letto fino al tetto del suo percorso. Oltre, anche solo dichiarato:
+    `413 http_error`, senza leggere.
+  - *Corpi in lettura insieme:* 60 per tutto il web e 4 per client. Chi
+    dichiara più di 1 MB, o non dichiara niente su un percorso che può
+    portarne tanti, è letto in una sala a parte, 10 per tutto il web e
+    **uno** per client (una persona manda una foto alla volta). Oltre:
+    `429 too_many_requests` con `Retry-After: 2`; se è piena la sala di
+    tutti, al client viene ridato il suo minuto.
+  - Né il `408`, né il `413`, né il `429` della sala contano per il web.
+    Così una richiesta tenuta aperta senza mandare niente non occupa un
+    posto di tutti.
 - I tratti hanno tetti loro, più larghi, e non spendono quelli dei lavori
   (né il contrario): chi disegna una parola a mano manda dieci o quindici
   tratti, e non deve consumare i percorsi degli altri. La sonda

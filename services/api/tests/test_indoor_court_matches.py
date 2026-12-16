@@ -262,12 +262,21 @@ def test_an_app_of_today_never_receives_one(
         ).fetchone()
         assert row is not None and row["lineless"]
     mine = public_id(client, me)
+    # The reader follows: the Feed has the post for an app that reads it.
+    assert client.post(f"/users/{mine}/follow", headers=reader).status_code in (
+        200,
+        201,
+        204,
+    )
     # «My activities», the post, the Feed and the profile of an app of
     # before the header and of one of today: the run with its track only.
     for headers in (me, reading(me, TODAY)):
         listed = client.get("/me/activities", headers=headers)
         assert listed.status_code == 200, listed.text
         assert [a["id"] for a in listed.json()["activities"]] == [KEY]
+        drawings = client.get("/me/drawings", headers=headers)
+        assert drawings.status_code == 200, drawings.text
+        assert drawing_id not in json.dumps(drawings.json())
     for headers in (reader, reading(reader, TODAY)):
         assert client.get(f"/drawings/{drawing_id}", headers=headers).status_code == 404
         feed = client.get("/feed", headers=headers)
@@ -289,6 +298,11 @@ def test_an_app_of_today_never_receives_one(
     assert (seen.json()["activity"], seen.json()["track"]) == ("basketball", [])
     posts = client.get(f"/users/{mine}/drawings", headers=reading(reader, LATER))
     assert drawing_id in json.dumps(posts.json())
+    feed = client.get("/feed", headers=reading(reader, LATER))
+    assert feed.status_code == 200, feed.text
+    assert drawing_id in {str(p.get("id")) for p in feed.json()["posts"]}
+    drawings = client.get("/me/drawings", headers=reading(me, LATER))
+    assert drawing_id in json.dumps(drawings.json())
 
 
 def test_deleting_the_run_deletes_it(

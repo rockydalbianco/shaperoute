@@ -33,7 +33,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from typing import Annotated, Literal, get_args
+from typing import Annotated, Literal, cast, get_args
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Response
 from psycopg.rows import DictRow
@@ -317,8 +317,8 @@ def indoor_match_routes() -> APIRouter:
         match = indoor.get(user.id, key)
         if match is None:
             raise HTTPException(404, UNKNOWN_INDOOR_COURT_MATCH)
-        assert isinstance(match, IndoorCourtMatchBody)
-        return match
+        # With `court` its rows are IndoorCourtMatchBody (_kind).
+        return cast(IndoorCourtMatchBody, match)
 
     @router.put(
         "/me/indoor-court-matches/{key}",
@@ -335,8 +335,7 @@ def indoor_match_routes() -> APIRouter:
         match, created = indoor.save(user.id, key, body)
         if created:
             response.status_code = 201
-        assert isinstance(match, IndoorCourtMatchBody)
-        return match
+        return cast(IndoorCourtMatchBody, match)
 
     return router
 

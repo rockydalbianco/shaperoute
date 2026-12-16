@@ -7,8 +7,8 @@
  * Mirrors services/api/shaperoute_api/indoor_matches.py.
  */
 
-/** The sports a match indoors is of, for now; basketball, tennis and padel
- * come with their own parts (D, H). */
+/** The sports of a match indoors on /me/indoor-matches; basketball, tennis
+ * and padel have endpoints of their own, INDOOR_COURT_MATCH_SPORTS below. */
 export const INDOOR_MATCH_SPORTS = ["football", "futsal"] as const;
 export type IndoorMatchSport = (typeof INDOOR_MATCH_SPORTS)[number];
 /** The longest match the API takes, from the whistle to the end. */

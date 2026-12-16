@@ -299,6 +299,10 @@ dei giorni vengono da `Intl` nella lingua dell'app.
 - **D3 — La fine** (2026-12-16, «Sì, senza fine»): nessuna data di fine e
   nessun campo «Until»; la serie va finché chi l'ha creata, l'admin o un
   co-admin tocca «Stop repeating» (`stopped_at`).
+- **D4 — Fin dove si vede** (2026-12-16, «Sì, così»): `HORIZON` = le
+  prossime **2 date** di ogni serie (settimanale: 2 settimane; ogni 2
+  settimane: 4 settimane), dentro i 60 giorni di oggi; la pagina del gruppo
+  le mostra tutte e due, la fila «Group runs» del Feed solo la prossima.
 
 ## Fuori da questa versione
 

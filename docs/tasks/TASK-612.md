@@ -340,6 +340,11 @@ Se D2–D5 cambiano, la frase si riscrive prima di chiedere il sì.
 
 (Una per volta; qui la risposta con la data, poi l'ADR.)
 
+- **D1 — Chi può dire «c'ero»** (2026-12-16, «Sì, ogni membro»): ogni
+  membro del gruppo che vede l'uscita, anche senza «I'm going»; la card
+  «Was this the outing?» e la push solo a chi aveva detto «I'm going» e
+  all'organizzatore; gli altri con «I was there».
+
 ## Fuori da questa versione
 
 «Chi c'era» per le corse di gruppo senza gruppo (TASK-309); la linea

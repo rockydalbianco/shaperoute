@@ -686,6 +686,43 @@ read at 9e0398e6»), anche questi nella A3:
   `notification_list.py` (a turno con TASK-592): lista esatta al
   Coordinatore prima del codice.
 
+### Note della rilettura di #2302 (A3, 2026-12-12)
+
+Rapporto: `out/coordinatore/review-2302.md`. Corretti in #2302: una casella
+un contatto (`email_key` anche per i doppioni e la scelta del controllo),
+«sta bene» a chi l'avviso ha raggiunto (`told_at` per indirizzo), un tetto
+ai tentativi di «sta bene» (10), i punti di Gmail nella chiave (ADR-0463,
+punto 11). Restano, **condizioni dell'accensione (A4 prima di
+`SWITCHED_ON`)**:
+
+- fino ad A4 un account può mandare circa 10 controlli al minuto × 3
+  indirizzi, senza tetto giornaliero per indirizzo né consenso: li chiude
+  A4 (consenso una volta, 3 avvisi al giorno per indirizzo);
+- `ask_tries` è letto all'inizio del giro (un giro che dura oltre un
+  minuto può contare un tentativo in più: innocuo, ma da rivedere in A4);
+- un avviso fa rivivere una live scaduta (la proroga di 24 ore): è A3b;
+- il `+` in testa alla parte locale ora è rifiutato (la chiave sarebbe
+  stata «@dominio»).
+
+### Note della rilettura del delta di #2302 (2026-12-16)
+
+Rapporto: `out/coordinatore/review-2302-delta.md`. #2302 armata a
+`dcabdf5a`, le quattro correzioni verificate. **Condizioni
+dell'accensione**, in A4 o in una PR piccola prima di `SWITCHED_ON`:
+
+1. «… sta bene» ritentato **con distanza** (`RESEND_AFTER` o un backoff),
+   così i 10 tentativi coprono almeno un'ora, non dieci minuti.
+2. `told_at` di un indirizzo scritto **appena Resend lo prende** (una
+   richiamata da `warn`), non a fine giro: un giro fermato a metà non
+   rimanda a chi l'ha già avuta.
+3. Prove mancanti: il ritentativo va solo agli indirizzi non avvisati;
+   nel test del rifiuto parziale, zoe contata dentro la funzione che la
+   rifiuta; due processi su `_mail_ok` mandano un solo «sta bene».
+
+Note per il passo sul server con la `0122` (le fa il Coordinatore):
+`SELECT count(*) FROM email_stops` prima del passo; i database locali o
+del simulatore che hanno la `0122` di prima vanno ricreati.
+
 **Accensione di `SWITCHED_ON`**: dopo A1b, A3, A3b e A4, dopo le risposte dell'utente
 alle domande 1–3 qui sopra, e con un passo server col suo sì dato al
 Coordinatore.

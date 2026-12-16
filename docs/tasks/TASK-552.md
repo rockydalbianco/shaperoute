@@ -1525,10 +1525,29 @@ Deciso dall'agente su delega dell'utente:
   telefono da `PhoneLink.swift`.
 - **F3 — Wear OS**: dopo la build Wear (TASK-527).
 
-**Da chiedere all'utente**, una domanda per volta, prima del codice della
-parte che le usa: (1) quali tasti stanno sullo schermo piccolo per ogni
-sport; (2) se il polso vibra a ogni tocco e cosa mostra; (3) cosa succede
-senza il telefono vicino (F1b).
+**Le risposte dell'utente** (2026-12-16, una domanda per volta):
+
+1. **I tasti sul polso** («Sì, tutti»): gli stessi del telefono. Calcio e
+   calcetto Gol, Assist, Giallo, Rosso (2 × 2); basket i sei (2 × 3, col
+   segno grande); tennis e padel in alto i game «Us» / «Them», sotto Ace,
+   Doppio fallo, Vincente, Errore; golf «Colpo» grande e «Putt». Sopra il
+   risultato noi–loro e il periodo col minuto; «Undo» (l'ultimo tocco)
+   scorrendo in giù. Scartato «solo i principali».
+2. **A ogni tocco** («Sì, così»): una vibrazione breve, la stessa per
+   tutti i tasti, e per un secondo la scritta del tocco col minuto
+   («Goal 23'»), poi torna la griglia; il conteggio sale subito. Un tocco
+   che il telefono rifiuta (un terzo giallo) torna giusto da solo, senza
+   avvisi. Scartato «senza vibrazione».
+3. **Senza il telefono vicino** («Sì, così»): i tasti ci sono sempre. Col
+   telefono che registra ma lontano, i tocchi aspettano sull'orologio e
+   arrivano appena si riavvicina, col minuto giusto (`transferUserInfo`).
+   Con l'allenamento solo dell'orologio, i tocchi viaggiano nel suo file:
+   aperto sul telefono, la fine della partita li ha già contati, e
+   risultato e squadre si scrivono prima di salvare (F1b). Scartato «solo
+   col telefono».
+
+Nessun testo nuovo: il polso usa quelli dell'Allegato A e delle parti
+B3, D2b, H2b, C4 già approvati (anche «Us», «Them», «Undo», «Goal {n}'»).
 
 File della F1 (nuovi salvo i primi due e il montaggio):
 

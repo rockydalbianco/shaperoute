@@ -18,14 +18,24 @@ every file belongs to exactly one share.
         prints the sha256 of the whole split: every shard job prints it, and
         the `api` job fails unless all of them printed the same.
 
-The split is a function of the files and of what pytest collects from them:
-no saved timings to go stale, no randomness. With --collected (as in CI) a
-file weighs the tests pytest lists for it, every case of a parametrized test
-included (TASK-559 C5b: on the run of 2026-12-05 counting `def test_` left
-the slowest of four shards 21 % over the average, counting the cases 9 %).
-Without it, as many `def test_` as it has. Files go, heaviest first, to the
-lightest shard so far. Every shard job collects the same commit with the same
-packages, so each computes the same split.
+The split is a function of the files, of what pytest collects from them and
+of tools/ci_api_times.json, all in the commit: no randomness. With --collected
+(as in CI) a file weighs the seconds its tests took on a measured run of CI
+(TASK-606 B: with the same number of cases in each of four shards, the
+lightest took 12 minutes and the heaviest 20, as a test with a database costs
+far more than one without). A file the table does not have, new or renamed,
+weighs its collected cases times the table's seconds per case, so it is
+always in a shard. Without a table, or none of its files collected, a file
+weighs the tests pytest lists for it, every case of a parametrized test
+included (TASK-559 C5b). Without --collected, as many `def test_` as it has.
+Files go, heaviest first, to the lightest shard so far. Every shard job
+collects the same commit with the same packages and reads the same table, so
+each computes the same split.
+
+The table is written by tools/ci_api_times.py from the logs of a run:
+
+    gh run view <run id> --log > ci.log
+    python tools/ci_api_times.py ci.log --run <run id>
 
 Standard library only: it runs before anything is installed.
 """
@@ -34,6 +44,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import re
 import sys
 from collections.abc import Iterable, Mapping
@@ -45,6 +56,13 @@ TESTS = "tests"
 # The names pytest collects by default (`python_files`): services/api's
 # pyproject.toml does not change them.
 PATTERNS = ("test_*.py", "*_test.py")
+
+# The seconds each test file took on a measured run (ci_api_times.py).
+TIMES = Path(__file__).resolve().parent / "ci_api_times.json"
+
+# Above this share of collected files without a time, the check warns that
+# the table is old: the split still holds every file, only less balanced.
+UNTIMED_WARNING = 0.2
 
 TEST_FUNCTION = re.compile(r"^[ \t]*(?:async[ \t]+)?def test_", re.MULTILINE)
 
@@ -77,14 +95,62 @@ def cases(lines: Iterable[str]) -> dict[str, int]:
     return counted
 
 
-def weights(api: Path = API, collected: Iterable[str] | None = None) -> dict[str, int]:
-    """Every test file's weight: the tests collected from it when the
-    listing is given (never less than one), otherwise its test functions."""
+def read_times(path: Path = TIMES) -> dict[str, float]:
+    """The seconds of each test file in the table; none without the file."""
+    if not path.is_file():
+        return {}
+    table = json.loads(path.read_text(encoding="utf-8"))
+    return {str(name): float(seconds) for name, seconds in table["seconds"].items()}
+
+
+def millis(seconds: float) -> int:
+    """Whole milliseconds, never less than one: integers keep the split the
+    same on every machine."""
+    return max(1, round(seconds * 1000))
+
+
+def timed(
+    files: Iterable[str], counted: Mapping[str, int], seconds: Mapping[str, float]
+) -> dict[str, int]:
+    """Every file's weight in milliseconds: its time in the table, or, for a
+    file the table does not have, its cases times the table's milliseconds
+    per case. Without a file of the table among them, its cases."""
+    files = list(files)
+    each = {name: max(1, counted.get(name, 0)) for name in files}
+    known = [name for name in files if name in seconds]
+    if not known:
+        return each
+    per_case = max(
+        1,
+        sum(millis(seconds[name]) for name in known)
+        // sum(each[name] for name in known),
+    )
+    return {
+        name: millis(seconds[name]) if name in seconds else each[name] * per_case
+        for name in files
+    }
+
+
+def weights(
+    api: Path = API,
+    collected: Iterable[str] | None = None,
+    seconds: Mapping[str, float] | None = None,
+) -> dict[str, int]:
+    """Every test file's weight. With the listing: in milliseconds from the
+    table when it is given (see `timed`), otherwise the tests collected from
+    it (never less than one). Without the listing: its test functions."""
     files = api_test_files(api)
     if collected is not None:
         counted = cases(collected)
+        if seconds:
+            return timed(files, counted, seconds)
         return {name: max(1, counted.get(name, 0)) for name in files}
     return {name: weight((api / name).read_text(encoding="utf-8")) for name in files}
+
+
+def untimed(lines: Iterable[str], seconds: Mapping[str, float]) -> list[str]:
+    """The files pytest collects tests from that the table has no time for."""
+    return sorted(collected_files(lines) - set(seconds))
 
 
 def split(sizes: Mapping[str, int], count: int) -> list[list[str]]:
@@ -120,7 +186,7 @@ def not_covered(lines: Iterable[str], files: Iterable[str]) -> list[str]:
     return sorted(collected_files(lines) - set(files))
 
 
-def main(argv: list[str] | None = None, api: Path = API) -> int:
+def main(argv: list[str] | None = None, api: Path = API, times: Path = TIMES) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--of", type=int, required=True, help="how many shards")
     parser.add_argument("--shard", type=int, help="which one, from 1")
@@ -147,8 +213,14 @@ def main(argv: list[str] | None = None, api: Path = API) -> int:
             # A failed collection would weigh every file the same.
             print(f"::error::no test listed in {args.collected}")
             return 1
-    sizes = weights(api, listing)
-    unit = "test functions" if listing is None else "collected tests"
+    seconds = read_times(times) if listing is not None else {}
+    sizes = weights(api, listing, seconds)
+    if listing is None:
+        unit = "test functions"
+    elif seconds and set(seconds) & set(sizes):
+        unit = "ms measured or estimated"
+    else:
+        unit = "collected tests"
     if args.of < 1 or args.of > len(sizes):
         # An empty shard would call pytest without files: the whole suite.
         print(f"{args.of} shards for {len(sizes)} test files", file=sys.stderr)
@@ -169,10 +241,21 @@ def main(argv: list[str] | None = None, api: Path = API) -> int:
             if not tests:
                 print(f"::error::no test listed in {args.check}")
             return 1
+        files = len(collected_files(lines))
         print(
-            f"{tests} tests collected from {len(collected_files(lines))} files;"
+            f"{tests} tests collected from {files} files;"
             f" {len(sizes)} test files in {args.of} shards, each file in one."
         )
+        if listing is not None:
+            without = untimed(lines, seconds)
+            print(f"{files - len(without)} of {files} files timed by {times.name}")
+            if len(without) > UNTIMED_WARNING * files:
+                # The split still holds every file: only its balance suffers.
+                print(
+                    f"::warning::{len(without)} of {files} test files have no"
+                    f" time in {times.name}: write it again from a recent run"
+                    " (python tools/ci_api_times.py, TASK-606)"
+                )
         for number, shard in enumerate(shards, start=1):
             load = sum(sizes[name] for name in shard)
             print(f"  shard {number}: {len(shard)} files, {load} {unit}")

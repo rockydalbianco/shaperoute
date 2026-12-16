@@ -21,15 +21,29 @@ import {
 
 describe("sets by muscle", () => {
   it("counts 1 for the muscles of an exercise and ½ for those that help", () => {
-    // Bench press: chest, helped by shoulders and triceps.
+    // Bench press: chest, helped by the upper chest, front delts and triceps.
     const count = setsByMuscle([
       { exercise: "bench_press" },
       { exercise: "bench_press" },
     ]);
     expect(count.chest).toBe(2);
-    expect(count.shoulders).toBe(1);
+    expect(count.front_delts).toBe(1);
     expect(count.triceps).toBe(1);
     expect(count.quads).toBe(0);
+  });
+
+  it("reads a workout saved before the finer body: its back in different zones", () => {
+    // Sets keep only the exercise key, so an old workout maps to the new zones.
+    const count = setsByMuscle([
+      { exercise: "lat_pulldown" },
+      { exercise: "seated_cable_row" },
+      { exercise: "shrug" },
+      { exercise: "back_extension" },
+    ]);
+    expect(count.lats).toBe(1.5);
+    expect(count.mid_back).toBe(1.5);
+    expect(count.traps).toBe(1);
+    expect(count.lower_back).toBe(1);
   });
 
   it("leaves out an exercise the user named", () => {

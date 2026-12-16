@@ -1,7 +1,8 @@
 # TASK-609 — Il vento previsto sulla scheda del decollo
 
-**Stato**: In corso · parte 0 (solo documenti) chiusa il 2026-12-16 con
-le quattro risposte dell'utente; prossima la parte A
+**Stato**: In corso · parte 0 chiusa il 2026-12-16; A = PR #2315
+(interruttore spento); poi la foto dal simulatore e l'accensione col sì
+dell'utente
 **Fase**: 5 · **Branch**: `docs/TASK-609-part-0` (parte 0, senza PR: lo
 unisce il Coordinatore nel lotto dei documenti), poi
 `feat/TASK-609-a-takeoff-wind`
@@ -139,6 +140,17 @@ Parte A (lista da mandare al Coordinatore prima del codice):
    dà del «tu» ovunque dal 2026-12-07 (TASK-590 B1, `frenchRegister.test.ts`).
 
 Parte 0 chiusa il 2026-12-16. Prossimo: A (`feat/TASK-609-a-takeoff-wind`).
+
+## Stato della parte A
+
+- **A** (2026-12-16): PR #2315 (`feat/TASK-609-a-takeoff-wind`, «pronta»
+  `4d0182be`, armata dal Coordinatore fork 7): i 9 file della lista,
+  `TAKEOFF_WIND_ON = false`. Le ore di ECMWF (ogni 3 ore, in UTC) cadono
+  alle 10, 13, 16, 19 in Italia: ogni ora scelta prende la riga del modello
+  più vicina (entro 90 minuti) e ne mostra l'ora vera (deciso dall'agente).
+- **Resta**: una foto della scheda dal simulatore (turno dal Coordinatore);
+  l'accensione, una riga, solo col sì dell'utente al Coordinatore; l'OTA
+  dal Coordinatore; la prova sul telefono; la chiusura (COMPLETATI).
 
 ## Criteri di accettazione
 

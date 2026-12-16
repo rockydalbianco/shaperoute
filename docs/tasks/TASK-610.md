@@ -303,6 +303,11 @@ dei giorni vengono da `Intl` nella lingua dell'app.
   prossime **2 date** di ogni serie (settimanale: 2 settimane; ogni 2
   settimane: 4 settimane), dentro i 60 giorni di oggi; la pagina del gruppo
   le mostra tutte e due, la fila «Group runs» del Feed solo la prossima.
+- **D5 — Push e «I'm going»** (2026-12-16, «Sì, così»): una sola
+  `group_outing_new` ai membri quando nasce la serie (non a chi ha messo
+  «Mute», non a chi la crea), col testo della serie; nessuna push per le
+  date generate dopo; «I'm going» data per data, col promemoria di un'ora
+  prima di oggi; nessun «vengo sempre».
 
 ## Fuori da questa versione
 

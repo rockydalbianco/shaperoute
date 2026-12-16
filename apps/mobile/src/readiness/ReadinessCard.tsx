@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { Modal, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import {
   initialWindowMetrics,
   SafeAreaProvider,
@@ -8,6 +8,7 @@ import {
 
 import { t } from "../i18n";
 import { Ring } from "../nutrition/Ring";
+import { onStretchSessionStart } from "../stretchSport/StretchSessionHost";
 import { color, font, fontSize, fontWeight, radius, space } from "../theme/tokens";
 import { FeelingFaces } from "./FeelingFaces";
 import { askOnFirstCard } from "./morningReady";
@@ -28,6 +29,7 @@ import {
   reasonText,
   wordText,
 } from "./readinessTexts";
+import { type SessionTarget, SessionTargetPage } from "./SessionOfDay";
 import { useReadiness } from "./useReadiness";
 
 type ViewProps = {
@@ -122,18 +124,44 @@ type CardProps = {
   firstShown?: () => Promise<void>;
 };
 
-/** The card with its data; nothing while «Ready today?» is off or loading. */
+/**
+ * The card with its data; nothing while «Ready today?» is off or loading.
+ *
+ * The stretching or the yoga of today's session (part C1) opens over
+ * «Today», not over the page: iOS shows a sheet from the view that holds
+ * it, and the app's root, which shows the stretching session, is already
+ * showing the page. So the page goes first, and on iOS the category or
+ * the practice opens once it has gone; «Start» there starts the session
+ * over «Today», and closing it without starting brings the page back.
+ */
 export function ReadinessCard({ firstShown = askOnFirstCard }: CardProps = {}) {
   const data = useReadiness();
   const [open, setOpen] = useState(false);
+  // What a row asked for while the page was going, then what is open.
+  const [asked, setAsked] = useState<SessionTarget | null>(null);
+  const [target, setTarget] = useState<SessionTarget | null>(null);
+  const started = useRef(false);
   const shown = data.state.kind === "ready";
   // The first time the card shows, the phone is asked for the morning
   // notification, once (TASK-603 part B3); never as the app opens.
   useEffect(() => {
     if (shown) void firstShown();
   }, [shown, firstShown]);
+  // While a category or a practice is open, whether «Start» was touched.
+  useEffect(() => {
+    if (target === null) return undefined;
+    started.current = false;
+    return onStretchSessionStart(() => {
+      started.current = true;
+    });
+  }, [target]);
   if (data.state.kind !== "ready") return null;
   const { readiness } = data.state;
+  const openAsked = () => {
+    if (asked === null) return;
+    setTarget(asked);
+    setAsked(null);
+  };
   return (
     <>
       <ReadinessCardView
@@ -147,6 +175,7 @@ export function ReadinessCard({ firstShown = askOnFirstCard }: CardProps = {}) {
         animationType="slide"
         statusBarTranslucent
         onRequestClose={() => setOpen(false)}
+        onDismiss={openAsked}
       >
         {open && (
           <SafeAreaProvider initialMetrics={initialWindowMetrics}>
@@ -157,11 +186,26 @@ export function ReadinessCard({ firstShown = askOnFirstCard }: CardProps = {}) {
                 onFeeling={data.setFeeling}
                 onBack={() => setOpen(false)}
                 session={data.session}
+                onOpenSession={(next) => {
+                  setOpen(false);
+                  // Only iOS says when the page has gone.
+                  if (Platform.OS === "ios") setAsked(next);
+                  else setTarget(next);
+                }}
               />
             </SafeAreaView>
           </SafeAreaProvider>
         )}
       </Modal>
+      {target !== null && (
+        <SessionTargetPage
+          target={target}
+          onClose={() => {
+            setTarget(null);
+            if (!started.current) setOpen(true);
+          }}
+        />
+      )}
     </>
   );
 }

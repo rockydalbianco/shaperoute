@@ -1,11 +1,11 @@
 /**
  * «Today's session» on the page «Ready today?» (TASK-603 part C1): each
- * row's words, and the stretching and yoga opening their own page over
- * this one, which comes back when it closes; nothing else is opened.
+ * row's words; the stretching and the yoga ask for their page, which the
+ * card opens over «Today» (`sessionOpen.test.tsx`); nothing else opens.
  */
 import { fireEvent, render, screen } from "@testing-library/react-native";
 
-import { SessionOfDay } from "./SessionOfDay";
+import { SessionOfDay, SessionTargetPage } from "./SessionOfDay";
 import type { SessionRow } from "./sessionRules";
 
 const mockOpened: string[] = [];
@@ -52,7 +52,7 @@ beforeEach(() => {
 
 describe("SessionOfDay", () => {
   it("shows nothing without rows", async () => {
-    const { toJSON } = await render(<SessionOfDay rows={[]} hue={HUE} />);
+    const { toJSON } = await render(<SessionOfDay rows={[]} hue={HUE} onOpen={jest.fn()} />);
     expect(toJSON()).toBeNull();
   });
 
@@ -61,7 +61,7 @@ describe("SessionOfDay", () => {
       { kind: "run", plan: "repeats", reps: 6, repM: 400, paceS: 275 },
       { kind: "gym", plan: "asPlanned" },
     ];
-    await render(<SessionOfDay rows={rows} hue={HUE} />);
+    await render(<SessionOfDay rows={rows} hue={HUE} onOpen={jest.fn()} />);
     expect(screen.getByText("Today's session")).toBeTruthy();
     expect(screen.getByText("6 × 400 m at 4:35/km, 2 min easy between")).toBeTruthy();
     expect(screen.getByText("As planned")).toBeTruthy();
@@ -75,6 +75,7 @@ describe("SessionOfDay", () => {
           { kind: "gym", plan: "lighter" },
         ]}
         hue={HUE}
+        onOpen={jest.fn()}
       />,
     );
     expect(screen.getByText("30 min easy at 6:05/km")).toBeTruthy();
@@ -89,6 +90,7 @@ describe("SessionOfDay", () => {
           { kind: "gym", plan: "rest" },
         ]}
         hue={HUE}
+        onOpen={jest.fn()}
       />,
     );
     expect(screen.getByText("40 min easy, at a pace you can talk at")).toBeTruthy();
@@ -96,31 +98,39 @@ describe("SessionOfDay", () => {
     expect(screen.getByText("Rest today")).toBeTruthy();
   });
 
-  it("opens the stretching page over this one, and comes back when it closes", async () => {
+  it("asks for the stretching and the yoga pages, and opens nothing itself", async () => {
+    const onOpen = jest.fn();
     await render(
       <SessionOfDay
-        rows={[{ kind: "stretch", category: "running_after" }]}
+        rows={[
+          { kind: "stretch", category: "running_after" },
+          { kind: "yoga", practice: "yoga_relax" },
+        ]}
         hue={HUE}
+        onOpen={onOpen}
       />,
     );
     expect(screen.getByText("Running · After")).toBeTruthy();
     await fireEvent.press(screen.getByTestId("readiness-session-stretch"));
-    expect(screen.getByText("stretch page running_after")).toBeTruthy();
-    await fireEvent.press(screen.getByTestId("stretch-page-close"));
-    expect(screen.queryByText("stretch page running_after")).toBeNull();
-    expect(screen.getByTestId("readiness-session")).toBeTruthy();
-    expect(new Set(mockOpened)).toEqual(new Set(["stretch:running_after"]));
+    expect(onOpen).toHaveBeenLastCalledWith({ kind: "stretch", key: "running_after" });
+    await fireEvent.press(screen.getByTestId("readiness-session-yoga"));
+    expect(onOpen).toHaveBeenLastCalledWith({ kind: "yoga", key: "yoga_relax" });
+    expect(mockOpened).toEqual([]);
   });
 
-  it("opens the yoga practice over this one, and comes back when it closes", async () => {
+  it("opens the page asked for: the category or the practice, which closes", async () => {
+    const onClose = jest.fn();
     await render(
-      <SessionOfDay rows={[{ kind: "yoga", practice: "yoga_relax" }]} hue={HUE} />,
+      <SessionTargetPage target={{ kind: "stretch", key: "running_after" }} onClose={onClose} />,
     );
-    await fireEvent.press(screen.getByTestId("readiness-session-yoga"));
+    expect(screen.getByText("stretch page running_after")).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("stretch-page-close"));
+    await render(
+      <SessionTargetPage target={{ kind: "yoga", key: "yoga_relax" }} onClose={onClose} />,
+    );
     expect(screen.getByText("yoga page yoga_relax")).toBeTruthy();
     await fireEvent.press(screen.getByTestId("yoga-page-close"));
-    expect(screen.queryByText("yoga page yoga_relax")).toBeNull();
-    expect(screen.getByTestId("readiness-session")).toBeTruthy();
+    expect(onClose).toHaveBeenCalledTimes(2);
   });
 
   it("opens nothing from the run and the gym rows", async () => {
@@ -131,6 +141,7 @@ describe("SessionOfDay", () => {
           { kind: "gym", plan: "lighter" },
         ]}
         hue={HUE}
+        onOpen={jest.fn()}
       />,
     );
     expect(

@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { planDistance } from "../gym/planUnits";
@@ -13,14 +12,16 @@ import { PracticePage } from "../yoga/PracticePage";
 import { practiceName } from "../yoga/practiceText";
 import type { SessionRow } from "./sessionRules";
 
+/** What a row opens: a stretching category or a yoga practice, by key. */
+export type SessionTarget = { kind: "stretch" | "yoga"; key: string };
+
 type Props = {
   rows: readonly SessionRow[];
   /** The colour of the word of the day, for the sports' squares. */
   hue: string;
+  /** A touch on the stretching or the yoga: their page opens over «Today». */
+  onOpen: (target: SessionTarget) => void;
 };
-
-/** What a row opens: a stretching category or a yoga practice, by key. */
-type Opened = { kind: "stretch" | "yoga"; key: string } | null;
 
 /** The title of a row. */
 function titleOf(row: SessionRow): string {
@@ -82,13 +83,12 @@ const SIGN: Readonly<Record<SessionRow["kind"], string>> = {
 /**
  * «Today's session» on the page «Ready today?» (TASK-603 part C1): a row a
  * sport of the last weeks, then on the easy days the stretching or the
- * yoga. A touch on these opens their page (`stretch/CategoryPage`,
- * `yoga/PracticePage`), each in its own sheet over this page: «Start»
- * there keeps the session as everywhere in MuW, and closing it comes back
- * here. Nothing when there is nothing to suggest.
+ * yoga. A touch on these asks for their page (`onOpen`): the card opens it
+ * over «Today», not over this page, as iOS shows one sheet over another
+ * and the stretching session over it would not show (`SessionTargetPage`).
+ * Nothing when there is nothing to suggest.
  */
-export function SessionOfDay({ rows, hue }: Props) {
-  const [opened, setOpened] = useState<Opened>(null);
+export function SessionOfDay({ rows, hue, onOpen }: Props) {
   if (rows.length === 0) return null;
   return (
     <>
@@ -117,15 +117,15 @@ export function SessionOfDay({ rows, hue }: Props) {
           const key = `${row.kind}-${at}`;
           const style = [styles.row, at > 0 && styles.rowAfter];
           if (row.kind === "stretch" || row.kind === "yoga") {
-            const target =
+            const target: SessionTarget =
               row.kind === "stretch"
-                ? { kind: "stretch" as const, key: row.category }
-                : { kind: "yoga" as const, key: row.practice };
+                ? { kind: "stretch", key: row.category }
+                : { kind: "yoga", key: row.practice };
             return (
               <Tap
                 key={key}
                 style={style}
-                onPress={() => setOpened(target)}
+                onPress={() => onOpen(target)}
                 accessibilityRole="button"
                 accessibilityLabel={`${title}, ${detail}`}
                 testID={`readiness-session-${row.kind}`}
@@ -148,13 +148,26 @@ export function SessionOfDay({ rows, hue }: Props) {
           );
         })}
       </View>
-      {opened?.kind === "stretch" && (
-        <CategoryPage categoryKey={opened.key} onClose={() => setOpened(null)} />
-      )}
-      {opened?.kind === "yoga" && (
-        <PracticePage practiceKey={opened.key} onClose={() => setOpened(null)} />
-      )}
     </>
+  );
+}
+
+/**
+ * The page a row asked for: the stretching category or the yoga practice,
+ * as in Stretching and in Yoga. «Start» there starts the session over the
+ * app (`StretchSessionHost`) and closes the page.
+ */
+export function SessionTargetPage({
+  target,
+  onClose,
+}: {
+  target: SessionTarget;
+  onClose: () => void;
+}) {
+  return target.kind === "stretch" ? (
+    <CategoryPage categoryKey={target.key} onClose={onClose} />
+  ) : (
+    <PracticePage practiceKey={target.key} onClose={onClose} />
   );
 }
 

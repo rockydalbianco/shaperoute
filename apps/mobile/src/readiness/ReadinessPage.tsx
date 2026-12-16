@@ -8,7 +8,7 @@ import { BackButton } from "../ui/BackButton";
 import { IconSquare } from "../ui/IconSquare";
 import { FeelingFaces } from "./FeelingFaces";
 import { ReadyReminderSetting } from "./ReadyReminderSetting";
-import { SessionOfDay } from "./SessionOfDay";
+import { SessionOfDay, type SessionTarget } from "./SessionOfDay";
 import type { SessionRow } from "./sessionRules";
 import {
   cardVeilOf,
@@ -42,6 +42,8 @@ type Props = {
   reminder?: ReactNode;
   /** Today's session (part C1); none shows nothing. */
   session?: readonly SessionRow[];
+  /** A touch on the stretching or the yoga of today's session. */
+  onOpenSession?: (target: SessionTarget) => void;
 };
 
 /** The most each signal can take, for the length of its bar. */
@@ -80,6 +82,7 @@ export function ReadinessPage({
   onBack,
   reminder,
   session = [],
+  onOpenSession = () => {},
 }: Props) {
   const hue = wordColour(readiness.word);
   return (
@@ -150,7 +153,7 @@ export function ReadinessPage({
           })}
         </View>
       )}
-      <SessionOfDay rows={session} hue={hue} />
+      <SessionOfDay rows={session} hue={hue} onOpen={onOpenSession} />
       <View style={styles.group}>
         <FeelingFaces feeling={feeling} onFeeling={onFeeling} />
       </View>

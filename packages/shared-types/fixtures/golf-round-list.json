@@ -1,0 +1,57 @@
+{
+  "from": "2026-01-01",
+  "to": "2026-12-31",
+  "rounds": [
+    {
+      "id": "c3d4e5f607182930",
+      "started_at": "2026-10-11T08:05:00Z",
+      "distance_m": 6120.0,
+      "duration_s": 14400,
+      "indoor": false,
+      "holes_count": null,
+      "course_name": null,
+      "score": null
+    },
+    {
+      "id": "a1b2c3d4e5f60718",
+      "started_at": "2026-10-04T08:30:00Z",
+      "distance_m": 4850.0,
+      "duration_s": 8100,
+      "indoor": false,
+      "holes_count": 9,
+      "course_name": "Lakeside Golf Club",
+      "score": {
+        "holes_played": 9,
+        "finished": true,
+        "strokes": 42,
+        "par": 36,
+        "to_par": 6,
+        "putts": 17,
+        "fairways_hit": 4,
+        "fairways": 6,
+        "greens_in_regulation": 3,
+        "birdies_or_better": 1,
+        "pars": 3,
+        "bogeys": 3,
+        "double_bogeys_or_worse": 2
+      }
+    }
+  ],
+  "totals": {
+    "rounds": 2,
+    "holes_played": 9,
+    "birdies_or_better": 1,
+    "pars": 3,
+    "bogeys": 3,
+    "distance_m": 10970.0
+  },
+  "bests": {
+    "holes_count": 9,
+    "best": {
+      "id": "a1b2c3d4e5f60718",
+      "strokes": 42,
+      "to_par": 6
+    },
+    "average_to_par": 6.0
+  }
+}

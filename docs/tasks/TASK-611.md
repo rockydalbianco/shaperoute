@@ -1,8 +1,8 @@
 # TASK-611 — L'acqua nel diario di «Nutrition»
 
-**Stato**: In corso · parte 0 chiusa il 2026-12-16 (quattro scelte
-dell'utente qui sotto); prossimo: il via del Coordinatore alla lista dei
-file della parte A
+**Stato**: In corso · parte 0 chiusa il 2026-12-16; parte A = PR #2320
+(8b99aead, «pronta» al Coordinatore il 2026-12-16), spenta dietro
+`WATER_ON`; prossimo: il merge, poi le foto del simulatore e la parte C
 **Fase**: 5 · **Branch**: `docs/TASK-611-part-0` (spinto senza PR, nel
 lotto del Coordinatore)
 **ADR**: nessuno nuovo per ora: è una parte del diario di ADR-0397 e ne
@@ -74,10 +74,31 @@ dopo, non scartata («Acqua, peso nel tempo, digiuno, …»).
   telefono, la riga e il foglio, coi test; i testi in `i18n/{de,es,fr,it}.ts`
   a turno dal Coordinatore. Lista dei file al Coordinatore prima del
   codice.
-- **B** — la frase della privacy (se l'utente dice sì alla proposta 2).
+- **B** — non c'è più: la privacy non deve cambiare (l'acqua non lascia
+  il telefono). L'utente il 2026-12-16, «Sì, al prossimo giro»: la parola
+  «acqua» entra nell'elenco di «Alimentazione» alla prossima modifica della
+  privacy di un altro task, senza PR né pubblicazione del sito solo per
+  questo.
 - **C** — l'accensione (`WATER_ON = true`), dopo le foto del simulatore e
   il sì dell'utente; poi l'OTA del Coordinatore.
 - Dopo, fuori da questo task: l'acqua in Apple Health al taglio nativo.
+
+## Esito della parte A (2026-12-16)
+
+PR #2320, i 14 file della lista approvata dal Coordinatore (fork 7). Scelte
+tecniche su delega: le misure imperiali sono once intere (8 fl oz =
+236,6 ml), così due bicchieri fanno 16 fl oz e non 17; si tiene la lista
+dei bicchieri del giorno (il «−» toglie l'ultimo, di qualunque misura);
+un giorno senza bicchieri e senza obiettivo mostra «—» come un pasto
+vuoto; la scrittura passa da `keptDocument` (copia accanto, poi il file,
+TASK-566) come il diario; la barra usa il colore degli sport d'acqua
+(`color.liveMap.water`), nessun token nuovo. Spento, il diario è uguale a
+prima (test in `WaterCard.test.tsx`).
+
+**Dove si riparte**: dopo il merge, il turno del simulatore dal
+Coordinatore per le foto (riga vuota, con bicchieri, con obiettivo, foglio,
+in italiano e con le miglia); il sì dell'utente; poi la parte C
+(`WATER_ON = true`, un file) e l'OTA del Coordinatore.
 
 ## Fuori scope
 
@@ -88,9 +109,9 @@ dopo, non scartata («Acqua, peso nel tempo, digiuno, …»).
 
 ## Criteri di accettazione
 
-- [ ] **0**: le scelte dell'utente scritte qui (bicchiere, dove si tiene,
+- [x] **0**: le scelte dell'utente scritte qui (bicchiere, dove si tiene,
       obiettivo, testi).
-- [ ] **A**: «+ 1 glass» e «−» cambiano il totale del giorno mostrato;
+- [x] **A** (#2320): «+ 1 glass» e «−» cambiano il totale del giorno mostrato;
       misura e obiettivo restano dopo un riavvio; senza obiettivo scritto
       non compare nessun numero d'obiettivo; test deterministici verdi.
 - [ ] **C**: foto del simulatore approvate dall'utente, interruttore

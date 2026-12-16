@@ -195,7 +195,16 @@ previsioni 6–10 di TASK-592 così come sono?». Restano da approvare i testi
     resta uno sconosciuto fino alla tua prossima attività. Nata dalla
     revisione di #2272 (S3): con «Approve followers» spento bastava un
     tocco su «Follow» per avere il punto esatto. Condizione di
-    `LIVE_MAP_ON`.
+    `LIVE_MAP_ON`. **Conferma della conseguenza sull'app di oggi** — «Sì,
+    confermo» (2026-12-12T05:33:01Z, alla domanda «Chi inizia a seguirti
+    durante un'attività non la vede in Feed, profilo e live pianificata:
+    confermi?», dopo il testo: per una live «per chi ti segue» già
+    cominciata, chi inizia a seguirti dopo l'inizio non la trova nella
+    riga «Live» del Feed né sul profilo, la gara in calendario aperta gli
+    risulta non esistente, la vede se gliela mandi e vede la prossima;
+    conta il momento in cui il follow è accettato; cambia anche l'app di
+    oggi, non solo la mappa). Vale quindi per **tutte** le live per chi
+    segue (TASK-468 compresa), non solo per la mappa.
 17. **Chi va piano o resta fermo non compare agli sconosciuti** — «Sì,
     va bene» (2026-12-12T02:47:02Z, alla domanda «Chi va piano o resta
     fermo non compare agli sconosciuti sulla mappa: va bene?»): per chi
@@ -206,6 +215,40 @@ previsioni 6–10 di TASK-592 così come sono?». Restano da approvare i testi
     detto all'utente e accettato: chi cammina, arrampica, nuota, fa yoga o
     palestra non compare quasi mai agli sconosciuti; chi segue vede
     sempre. È S1 della revisione di #2272. Condizione di `LIVE_MAP_ON`.
+18. **Agli sconosciuti niente distanza e niente tempo** — «Toglili del
+    tutto» (2026-12-12T03:19:56Z, alla domanda «Agli sconosciuti distanza
+    e tempo arrotondati, e mai «in pausa»: va bene?», dove la proposta era
+    arrotondarli e l'alternativa «più severa» toglierli): sulla scheda di
+    chi non ti segue non ci sono distanza né tempo. Lo stato «in pausa»:
+    la domanda lo metteva nella proposta («mai in pausa, resta sempre in
+    corso») e l'alternativa era detta più severa, quindi è letto come
+    compreso — per uno sconosciuto lo stato è sempre «in corso». È una
+    lettura dell'agente, scritta all'utente nella risposta. Chi ti segue
+    vede numeri e pausa come prima. È S2 della revisione di #2272.
+    Condizione di `LIVE_MAP_ON`.
+19. **Una sosta non si vede nemmeno dopo** — «Sì, 5 minuti dopo»
+    (2026-12-12T03:51:34Z, alla domanda «Dopo una sosta ricompari agli
+    sconosciuti circa 5 minuti più tardi: va bene?», col caso della corsa
+    fino a casa di qualcuno lasciata poi in macchina e il prezzo detto):
+    per chi non ti segue nessun punto finché il posto di 5 minuti fa è a
+    meno di 500 m da dove eri altri 5 minuti prima; un posto si mostra
+    solo se ci stavi passando. Prezzo accettato: dopo ogni sosta si
+    ricompare agli sconosciuti circa 5 minuti più tardi. È F1 della
+    revisione di #2291. Condizione di `LIVE_MAP_ON`.
+20. **Ogni sosta di 2 minuti o più nascosta agli sconosciuti** — «Sì,
+    nascondile» (2026-12-12T05:39:19Z, risposta data al Coordinatore
+    nella sua sessione e riferita da lui), alla domanda
+    «Mappa Live: nascondo agli sconosciuti ogni sosta di 2 minuti o
+    più?», dopo la spiegazione: oggi chi si ferma meno di 6–8 minuti e
+    riparte in fretta può comparire agli sconosciuti vicino alla sosta (a
+    piedi un minuto o due, in bici fino a ~4 minuti, in auto fino a
+    ~4,5); il rimedio nasconde ogni sosta di 2 minuti o più; prezzo: chi
+    va sotto i 6 km/h per un minuto (per esempio tornanti in salita)
+    sparisce agli sconosciuti per un minuto o due; chi ti segue vede
+    sempre tutto. Regola: per chi non ti segue nessun punto se il posto di
+    un minuto prima o di un minuto dopo quello di 5 minuti fa è entro
+    100 m da esso (`earlier` resta). È S1b della revisione di #2291: PR
+    piccola da main dopo #2291. Condizione di `LIVE_MAP_ON`, con N1.
 
 ### Gli orari dei turni dell'utente (UTC)
 
@@ -818,7 +861,19 @@ vale per uno sport di cui il server non ha il nome.
     (`live_share_recipients`), una live del Feed per «everyone», i contatti
     del check-in. Conseguenza detta all'utente: chi comincia a seguire
     durante una gara la vede dalla prossima, a meno che gli si mandi la
-    live. Lista al Coordinatore il 2026-12-12.
+    live. Lista al Coordinatore il 2026-12-12. **PR #2292, in bozza**
+    (2026-12-12): `follows.followed_by_sql`, il ramo «followers» di
+    `MAY_SEE_SQL`, e in `planned_lives.py` sia `seen_sql` (la live
+    pianificata aperta, il profilo) sia `mine_or_followed_sql` (la riga
+    «Live» del Feed); una live pianificata senza share, o con la share
+    fermata, conta come non iniziata. Conta l'ora in cui il follow è
+    **accettato**: una richiesta chiesta prima e accettata durante, e chi
+    smette e ricomincia a seguire durante, sono «di dopo». **Cambia l'app
+    di oggi** (TASK-468), non è dietro `LIVE_MAP_ON`: per questo resta in
+    bozza finché l'utente non conferma a parole la conseguenza su riga
+    «Live» del Feed, profilo e live pianificata aperta (scritta dopo il
+    suo sì); poi `live_map.py` + prove + `API.md` dopo il merge di #2291,
+    e la rilettura indipendente, obbligatoria.
   - **S1 — l'arrivo per chi è lento o resta fermo.** I 5 minuti
     nascondono l'arrivo solo a chi va veloce e chiude subito: a 5 km/h in
     5 minuti si fanno 400 m, meno di una cella; e chi resta all'arrivo con
@@ -831,13 +886,97 @@ vale per uno sport di cui il server non ha il nome.
     dell'utente, 2026-12-12T02:47:02Z: «Sì, va bene» = scelta 17**, con la
     regola minima del revisore. Codice: una riga in `live_map._dot` +
     prove (fermo coi punti che arrivano; arrivo a 5 km/h) + `API.md`;
-    lista al Coordinatore il 2026-12-12.
+    lista al Coordinatore il 2026-12-12. **PR #2291** (`HIDDEN_NOW_M`;
+    anche `tests/test_live_cheers.py`, una prova, con l'ok del
+    Coordinatore), «pronta» a 12be77c0 il 2026-12-12, dal revisore
+    indipendente. **Esito del revisore (2026-12-12): «non blocca»**, la
+    scelta 17 tiene su ogni porta di uno sconosciuto; tre ritocchi nella
+    stessa PR (rapporto: `out/coordinatore/review-2245.md`, sezione
+    «PR #2291»):
+    - **F3, fatto (298b2d16)**: i 500 m, dalla partenza e da adesso, si
+      misurano anche dal centro della cella mostrata (poteva essere a
+      146 m dalla persona, nella sua stessa cella).
+    - **F2, fatto (298b2d16)**: fermi o in pausa l'app non manda punti, e
+      il posto di 5 minuti prima dell'ultimo punto restava sulla mappa per
+      tutta la sosta (750–900 m prima della porta a 9 km/h). Ora per uno
+      sconosciuto nessun punto in pausa, né quando l'ultimo punto è più
+      vecchio di 2 minuti rispetto all'ultimo aggiornamento
+      (`STILL_AFTER`). È dentro la scelta 17 («chi resta fermo non
+      compare»), senza domanda nuova. **Limite, accettato dal Coordinatore
+      perché chiude e non apre**: l'età dell'ultimo punto si legge
+      dall'orologio del telefono contro quello del server, quindi un
+      telefono indietro di 2 minuti o più agli sconosciuti non compare
+      mai. **Condizione di `LIVE_MAP_ON`: prima dell'accensione serve N1**
+      (ora d'arrivo dei punti sul server, migrazione 0121), o una parte
+      dei telefoni sparirebbe dalla mappa senza che nessuno capisca
+      perché.
+    - **F1, fatto (34e85af7) dopo il sì dell'utente = scelta 19**:
+      ripartiti da una sosta, appena a 500 m il punto ricompariva sulla
+      cella **della sosta**. Ora un secondo sguardo indietro di altri 5
+      minuti (`earlier`): nessun punto finché fra quel posto e quello di 5
+      minuti fa ci sono meno di 500 m. **Limite noto, trovato dopo**: i due
+      sguardi sono a 5 minuti, quindi una sosta più corta di ~6–8 minuti
+      (chi corre o pedala), lasciata in fretta, può ancora mostrarsi per un
+      minuto o due (prova a mano: 9 km/h, 4 minuti fermo, poi in macchina →
+      la cella dell'arrivo per 2 minuti). Detto al Coordinatore: chiuderlo
+      chiede di guardare tutta la traccia fra i due sguardi, o uno sguardo
+      più lungo (scelta dell'utente).
+    - **#2291 «pronta» a 5ae707d7** (main unito) il 2026-12-12, delta al
+      revisore: **«non blocca»** (F1–F3 verificati: NULL, pochi punti,
+      primi 10 minuti, orologio indietro e avanti, pausa accesa e spenta,
+      ripresa senza punto). Due ritocchi nella stessa PR: le misure vere
+      del limite delle soste brevi in API.md e due prove (il limite com'è
+      oggi; la metà «centro della cella» della regola di partenza) →
+      **«pronta» a b2974e1b**.
+    - **Condizioni di `LIVE_MAP_ON` nate da questa revisione**:
+      - **S1b — le soste brevi.** Con due sguardi a 5 minuti, una sosta
+        corta lasciata in fretta si vede ancora dopo la ripartenza: di
+        corsa fino a ~1,7 minuti, in bici e poi in macchina fino a ~3,8,
+        registrando in macchina fino a ~4,5 (misure in API.md, fissate da
+        `test_a_short_stop_left_fast_can_still_show`). Rimedio del
+        revisore, economico: due sguardi in più, un minuto prima e un
+        minuto dopo il posto di 5 minuti fa; nessun punto se uno dei due è
+        entro 100 m. Nasconde ogni sosta di 2 minuti e più; resta aperto
+        solo chi si ferma meno di ~1,2 minuti, per qualche decina di
+        secondi. Prezzo per l'utente: chi va sotto i 6 km/h per un minuto
+        (tornanti in salita, un incrocio) sparisce agli sconosciuti per un
+        minuto o due. È una scelta di prezzo: chiesta dal Coordinatore,
+        **risposta «Sì, nascondile» = scelta 20**; poi una PR piccola S1b.
+      - **N1 (migrazione 0121) con un indice `(share_id, at)`**: oltre
+        all'ora d'arrivo dei punti (per `STILL_AFTER`), un telefono avanti
+        fino a un giorno (`CLOCK_AHEAD`) fa leggere a `slow` ed `earlier`
+        tutta la condivisione, fino a 20.000 punti, a ogni richiesta
+        della mappa. Il risultato è giusto (non si mostra niente), ma
+        lento.
+      - **Le righe nascoste contano nel `LIMIT 400`** (n2 sopra), ora
+        anche quelle in pausa o ferme.
+      - **Il momento in cui il punto sparisce dice «si è appena fermato»**
+        (subito in pausa, 2 minuti dopo senza punti nuovi), circa cinque
+        minuti di strada oltre l'ultimo punto mostrato. Inerente a ogni
+        regola che guarda l'ultimo punto; meglio del punto fermo di prima.
+      - **Per gli sconosciuti lo stato è sempre «live»** (in pausa non
+        compaiono): chiude la metà «stato» di S2; distanza e tempo li
+        toglie la PR di S2 (scelta 18).
+    - Note chiuse nello stesso giro: i testi (API.md, mappa e tifo, e i
+      commenti) nominano tutti i casi in cui la mappa nasconde;
+      un'asserzione sul tifo; **limite noto (n2)**: le regole di `_dot`
+      si applicano in Python dopo `LIMIT 400` della query, quindi in un
+      riquadro con più di 400 persone attive punti che andrebbero mostrati
+      possono mancare e `more` può essere falso (nessuna fuga: le righe
+      nascoste non si contano mai). Ai numeri di oggi non conta; quando
+      conterà, le due distanze vanno in SQL o si alza il limite.
   - **S2 — distanza, tempo e stato sono di adesso** accanto a un posto di
     5 minuti fa: chi guarda ogni 30 s ricava quanta strada c'è fra la
     cella e la persona, e alla fine quanta fra l'ultima cella e l'arrivo.
     Proposta: per gli sconosciuti distanza arrotondata al km, tempo a 5
     minuti, stato sempre «live» (la scheda approvata resta); oppure
-    toglierli. Da chiedere dopo S1.
+    toglierli. **Risposta dell'utente, 2026-12-12T03:19:56Z: «Toglili del
+    tutto» = scelta 18.** Codice, dopo #2291 (stessa funzione): in
+    `live_map._dot` per chi non è `near` `distance_m` e `duration_s`
+    assenti e stato sempre `live`; l'app non cambia (la scheda già non
+    mostra ciò che manca), ma l'esempio `fixtures/live-map.json` ha uno
+    sconosciuto in pausa coi numeri, e due prove dell'app lo leggono.
+    Lista al Coordinatore il 2026-12-12.
   - **N1** (nota, non scelta): un orologio del telefono indietro e poi
     corretto a metà attività mostra per 5 minuti un posto di pochi secondi
     prima. Si chiude con un'ora di arrivo del server sui punti

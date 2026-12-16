@@ -1319,6 +1319,12 @@ tocca le loro schede):
       dell'utente, e le pagine del sito rigenerate.
 - [ ] Test deterministici; i test del calcio al chiuso non toccati.
 
+Limite noto (rilettura di #2311, non una regressione): il push «ti ha
+taggato in un post» e il «Post» nei messaggi (`push.py`) arrivano anche a
+un'app vecchia, perché il token del push non sa cosa legge l'app; il tocco
+dà 404, come oggi per il calcio al chiuso e la vasca, e il testo del push
+non nomina l'attività. Nessun lavoro nella D1b-A.
+
 File della D1b-A (provvisori: si fissano col Coordinatore quando D2b e H2
 sono in `main`):
 

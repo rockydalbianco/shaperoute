@@ -1338,8 +1338,9 @@ apps/mobile/src/about/content/{it,en,de,es,fr}.ts  (a turno: la frase della priv
 site/ (pagine rigenerate da make_privacy.mjs)
 ```
 
-**La frase della privacy da approvare** (prima della D1b-A): nella frase
-già approvata il 2026-12-05 cambia solo la parentesi:
+**La frase della privacy** (approvata dall'utente il 2026-12-16, «Sì,
+approvo», alle cinque colonne in chiaro): nella frase già approvata il
+2026-12-05 cambia solo la parentesi:
 
 | | adesso | proposta |
 |---|---|---|

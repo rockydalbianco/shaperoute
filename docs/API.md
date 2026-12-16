@@ -3804,8 +3804,20 @@ quando c'è e i tocchi contati (`taps`, tutti i tipi dello sport, 0 senza);
 `points` i punti propri nel basket, `null` negli altri; `totals` e
 `records` (più punti propri in una partita, più metri).
 
-Non c'è ancora: la partita al chiuso dei tre sport (`/me/indoor-matches`
-resta di calcio e calcetto), il campo e la mappa di calore.
+La partita al chiuso dei tre sport (TASK-552 parte D1b): la corsa senza
+traccia con `PUT`/`GET /me/indoor-court-matches/{key}`, lo stesso corpo di
+`/me/indoor-matches` (inizio, fine, metri stimati dai passi, battito) con lo
+sport `basketball`, `tennis` o `padel`; tipi `IndoorCourtMatchRequest` e
+`IndoorCourtMatch` in `shared-types/src/indoorMatch.ts`, esempio
+`indoor-court-match-request.json`. La partita su di essa con `PUT
+/me/court-matches/{key}`: i periodi entro i suoi secondi, senza campo. Due
+volte la stessa chiave: salvata una volta (201, poi 200); la chiave di
+un'altra corsa: 409. `/me/indoor-matches` resta di calcio e calcetto, e le
+due rotte non si vedono (404). La corsa è nelle liste solo per un'app che
+dice in X-MuW-Reads il suo sport, `trackless`, `indoor` **e**
+`indoor_court`.
+
+Non c'è ancora: il campo e la mappa di calore.
 
 ### Stretching (TASK-475, ADR-0386)
 

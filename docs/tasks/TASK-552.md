@@ -1246,11 +1246,17 @@ Deciso dall'agente su delega dell'utente:
   l'accensione ricevono una partita al chiuso dei tre sport. Per questo
   nessuna domanda di prodotto. `indoor` da solo continua a valere per
   calcio e calcetto come prima;
-- **server: si allarga `indoor_matches.py`**, non rotte nuove: la corsa
-  al chiuso è la stessa (inizio, fine, metri dai passi, battito); la
-  partita (quarti, set, tocchi) la tiene già `/me/court-matches`, che per
-  una corsa senza traccia conta `duration_s` (D1 + H1). Il calcio resta
-  identico: stesso corpo, stessi limiti, stessi errori;
+- **server: rotte proprie nello stesso modulo**, `PUT`/`GET
+  /me/indoor-court-matches/{key}` in `indoor_matches.py`, col corpo del
+  calcio e lo sport dei tre (`IndoorCourtMatchRequestBody`). Prima l'idea
+  era allargare il corpo di `/me/indoor-matches`, ma le prove del calcio
+  fissano «solo calcio e calcetto» (`INDOOR_SPORTS == MATCH_SPORTS`, il
+  basket rifiutato): allargarlo le cambiava. Così il calcio resta identico
+  (stesso corpo, limiti, errori, prove non toccate) e le due rotte non si
+  vedono (404). La partita (quarti, set, tocchi) la tiene già
+  `/me/court-matches`, che per una corsa senza traccia conta `duration_s`
+  (D1 + H1); non serve toccare `app.py`: le rotte entrano con
+  `install_indoor_matches`;
 - **nessuna migrazione**: la `0110` lascia già entrare i tre sport senza
   traccia;
 - **app**: l'interruttore «Indoors» nelle schede prima della partita di
@@ -1259,36 +1265,41 @@ Deciso dall'agente su delega dell'utente:
   (in italiano, tedesco, spagnolo e francese dice «campo», che va bene
   anche per basket e tennis); la lettura della distanza da Salute
   (`useIndoorReadings.ts`) e la coda: prima la corsa
-  (`/me/indoor-matches`), poi la partita (`/me/court-matches`, `courtOut.ts`
+  (`/me/indoor-court-matches`), poi la partita (`/me/court-matches`, `courtOut.ts`
   che aspetta già la corsa); l'app dice `indoor_court` solo con
   `COURT_MATCHES_ON` acceso, come `sleep` e `recipes`.
 
 **D1b-S — server e contratto** (una PR):
 
-- [ ] `PUT /me/indoor-matches/{key}` prende anche `basketball`, `tennis`,
-      `padel`; `GET` li ridà al proprietario.
-- [ ] `reads.py`: il tipo `indoor_court`; un'app che dice `indoor` senza
-      `indoor_court` non riceve mai una partita al chiuso dei tre sport,
-      in nessuna lista (attività, Feed, profili, gruppi, ricerca).
-- [ ] `/me/court-matches` su una corsa al chiuso: un periodo oltre
-      `duration_s` → 422; senza campo.
-- [ ] Il calcio identico: `test_indoor_matches.py`, `test_reads.py`,
-      `test_matches.py`, `test_matches_list.py`, `test_court_matches.py`
-      non toccati e verdi.
-- [ ] Contratto ed esempio nuovi in `shared-types`, provati dalle due
+- [x] `PUT`/`GET /me/indoor-court-matches/{key}` per `basketball`,
+      `tennis`, `padel`: salvata una volta (201, poi 200), 409 sulla
+      chiave di un'altra corsa, 404 fra le due rotte.
+- [x] `reads.py`: il tipo `indoor_court`, nel registro col commento; un'app
+      di oggi (X-MuW-Reads di `reads.json` `this_app`, con
+      basketball, tennis, padel, trackless, indoor) non riceve mai una
+      partita al chiuso dei tre sport: provato su «Le mie attività», il
+      post, il Feed, i post del profilo e la stagione.
+- [x] `/me/court-matches` su una corsa al chiuso: un periodo oltre
+      `duration_s` → 422.
+- [x] Il calcio identico: `test_indoor_matches.py`, `test_reads.py`,
+      `test_court_matches.py` non toccati e verdi.
+- [x] Contratto ed esempio nuovi in `shared-types`, provati dalle due
       parti; `fixtures/reads.json` col tipo nuovo, `this_app` uguale.
+- [ ] CI verde, «pronta» al Coordinatore; poi il passo del server (suo,
+      col sì dell'utente; nessuna migrazione).
 
-File della D1b-S (nuovi salvo i tre a turno):
+File della D1b-S (lista approvata dal Coordinatore il 2026-12-16, ramo da
+`main` dopo #2299; l'esempio si chiama `…-request.json`, così
+`fixtureContract.test.ts` non va toccato):
 
 ```
-services/api/shaperoute_api/indoor_matches.py      (a turno: il tipo dello sport)
-services/api/shaperoute_api/reads.py               (a turno: il tipo indoor_court)
-services/api/tests/test_indoor_court_matches.py
-packages/shared-types/src/indoorMatch.ts           (a turno: i tre sport, INDOOR_COURT_READ)
-packages/shared-types/fixtures/indoor-match-basketball.json
+services/api/shaperoute_api/indoor_matches.py      (le rotte dei tre sport)
+services/api/shaperoute_api/reads.py               (il tipo indoor_court)
+services/api/tests/test_indoor_court_matches.py    (nuovo)
+packages/shared-types/src/indoorMatch.ts           (i tre sport, INDOOR_COURT_READ)
+packages/shared-types/fixtures/indoor-court-match-request.json  (nuovo)
 packages/shared-types/fixtures/reads.json
-packages/shared-types/test/indoorCourtMatch.test.ts
-apps/mobile/src/api/fixtureContract.test.ts
+packages/shared-types/test/indoorCourtMatch.test.ts  (nuovo)
 ```
 
 **D1b-A — l'app** (spenta; parte quando D2b e H2 sono in `main`, perché

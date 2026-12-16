@@ -362,6 +362,8 @@ Se D2–D5 cambiano, la frase si riscrive prima di chiedere il sì.
   tolgono quella di un altro dall'uscita («Remove from the outing», ruolo
   nel `WHERE`); chi lascia il gruppo o è rimosso perde subito i suoi
   legami in quel gruppo.
+- **Testi** (2026-12-16, «Sì, approvo»): la tabella «Testi da approvare»
+  così com'è, i 18 testi nelle cinque lingue.
 
 ## Fuori da questa versione
 

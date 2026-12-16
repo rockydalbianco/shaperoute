@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 
-import { BODY_BOX, MUSCLE_ZONES, type Shape } from "../gym/MuscleMap";
+import { BODY_BOX, both, MUSCLE_ZONES, placeShape, type Shape } from "../gym/MuscleMap";
 import { type BodySide, MUSCLE_SIDE, MUSCLES, muscleNames } from "../gym/muscles";
 import { t, tLater } from "../i18n";
 import type { Language } from "../i18n/languages";
@@ -16,13 +16,6 @@ import {
   type MuscleSets,
   percentOf,
 } from "./weekBody";
-
-function both(x: number, y: number, w: number, h: number, r: number): Shape[] {
-  return [
-    [x, y, w, h, r],
-    [BODY_BOX.width - x - w, y, w, h, r],
-  ];
-}
 
 /** The body as `../gym/MuscleMap`'s draws it (TASK-465): the head, the
  * trunk, the arms, the thighs, the legs. */
@@ -71,13 +64,7 @@ function WeekSide({
   height: number;
 }) {
   const scale = height / BODY_BOX.height;
-  const place = ([x, y, w, h, r]: Shape) => ({
-    left: x * scale,
-    top: y * scale,
-    width: w * scale,
-    height: h * scale,
-    borderRadius: r * scale,
-  });
+  const place = (shape: Shape) => placeShape(shape, scale);
   const look = (level: Level) =>
     level === 1
       ? [styles.light, { borderWidth: Math.max(1.5, scale * 1.4) }]

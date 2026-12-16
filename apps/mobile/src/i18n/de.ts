@@ -5416,6 +5416,12 @@ export const DE: Table = {
   Center: "Center",
   "Points scored": "Erzielte Punkte",
   // end of TASK-552 D2b
+  // src/takeoffs/TakeoffWind.tsx (TASK-609: the forecast wind on a takeoff's
+  // card; texts approved by the user on 2026-12-16, «Sì, approvo»)
+  "Forecast wind aloft": "Höhenwind-Vorhersage",
+  "A model's forecast, not a measurement: the decision to fly is yours.":
+    "Eine Modellvorhersage, keine Messung: Ob du fliegst, entscheidest du.",
+  // end of TASK-609
   // TASK-611: water in the diary
   Water: "Wasser",
   "+ 1 glass": "+ 1 Glas",

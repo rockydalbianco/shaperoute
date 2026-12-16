@@ -1615,12 +1615,13 @@ grande compare alla sua misura, senza crescere, qui e sul disegno aperto.
   profile.»; collegato, «Connected as Ada Lovelace» e «Disconnect Strava»,
   in rosso, che chiede prima: «Disconnect Strava? Runs already sent stay
   on Strava.», con «Keep it» e «Disconnect».
-- **«Apps and devices»** (TASK-607, ADR-0472), **spenta**
-  (`APPS_DEVICES_ON` in `settings/AppsDevicesSetting.tsx`): finché è spenta
-  la riga «Strava» resta com'è. Accesa, prende il posto della riga «Strava»
-  nel gruppo SPORT: una riga col segno del collegamento e, su iPhone, la
+- **«Apps and devices»** (TASK-607, ADR-0472), **accesa** dalla OTA 44
+  (2026-12-16, `APPS_DEVICES_ON` in `settings/AppsDevicesSetting.tsx`):
+  prende il posto della riga «Strava» qui sopra nel gruppo SPORT: una riga col segno del collegamento e, su iPhone, la
   sottoriga «Connect Strava, Apple Health, your watch or a file». Apre una
-  pagina con: **Strava** (lo stesso blocco di sopra, come gruppo a sé);
+  pagina con: **Strava** (un titolo in grassetto «Strava» come gli altri,
+  scelta dell'utente «Sì, uniformalo», e sotto le righe del blocco di sopra
+  in una card, senza la piccola etichetta «STRAVA»);
   solo su iPhone **Apple Health** («MuW can save your activities there and,
   when you ask it to, read your workouts, heart rate and sleep.», il
   pulsante «From Apple Health» quando la lettura c'è — `HEALTH_ROUTES_ON`,

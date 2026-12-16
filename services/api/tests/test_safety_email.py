@@ -43,9 +43,11 @@ from shaperoute_api.push import Pusher
 from shaperoute_api.resend_email import Resend
 from shaperoute_api.safety_checkins import (
     ALERT_PURPOSE,
+    MAX_OK_TRIES,
     SafetyLetter,
     alert_token,
     email_hash,
+    email_key,
 )
 from shaperoute_api.safety_email import (
     NOTICES_PER_ADDRESS,
@@ -54,7 +56,6 @@ from shaperoute_api.safety_email import (
     STOP_PURPOSE,
     WORDS,
     SafetyEmails,
-    SafetyMailError,
     SafetyStopLinks,
     install_safety_email,
 )
@@ -192,16 +193,16 @@ def test_a_letter_asked_twice_has_the_same_key(
     assert first is not None and "@" not in first
 
 
-def test_a_refused_letter_raises_and_names_no_address(
+def test_a_refused_letter_is_left_out_of_those_taken(
     database: Database, wall: WallClock, caplog: pytest.LogCaptureFixture  # noqa: F811
 ) -> None:
     outbox = Outbox()
     outbox.refuse = 1
-    with caplog.at_level(logging.DEBUG), pytest.raises(SafetyMailError) as raised:
-        emails_of(database, wall, outbox).warn(letter(emails=(ANNA, BOB)))
+    with caplog.at_level(logging.DEBUG):
+        taken = emails_of(database, wall, outbox).warn(letter(emails=(ANNA, BOB)))
     # The other address got it all the same.
+    assert taken == (BOB,)
     assert len(outbox.to(BOB)) == 1
-    assert "@" not in str(raised.value)
     assert "@" not in server_log(caplog)
     assert email_hash(ANNA).hex() not in server_log(caplog)
 
@@ -495,6 +496,22 @@ def test_one_mailbox_is_one_address_for_the_stops() -> None:
     assert email_hash("anna+1@example.com") == email_hash("Anna@Example.com")
     assert email_hash("anna+a+b@example.com") == email_hash("anna@example.com")
     assert email_hash("anna.b@example.com") != email_hash("anna@example.com")
+    # At Gmail the dots mean nothing, and googlemail is Gmail: for the key
+    # only (decided on the user's delegation, ADR-0463).
+    assert email_hash("anna.b.rossi@gmail.com") == email_hash("annabrossi@gmail.com")
+    assert email_hash("Anna.B+x@googlemail.com") == email_hash("annab@gmail.com")
+    assert email_key("Anna.B+x@googlemail.com") == "annab@gmail.com"
+
+
+def test_one_mailbox_is_written_to_once(
+    database: Database, wall: WallClock  # noqa: F811
+) -> None:
+    outbox = Outbox()
+    taken = emails_of(database, wall, outbox).warn(
+        letter(emails=(ANNA, ANNA.replace("@", "+run@")))
+    )
+    assert taken == (ANNA,)
+    assert len(outbox.sent) == 1
 
 
 def test_the_page_answers_too_many_on_its_own(
@@ -511,3 +528,70 @@ def test_the_page_answers_too_many_on_its_own(
     assert last.status_code == 429
     assert "Too many requests" in last.text
     assert int(last.headers["retry-after"]) > 0
+
+
+def test_is_ok_goes_to_whoever_the_warning_reached(
+    app: TestClient,  # noqa: F811
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    # Review of #2302 (2): one address refused for good does not keep the
+    # others from hearing «… is OK».
+    outbox = Outbox()
+    state = app.app.state  # type: ignore[attr-defined]
+    state.safety_mailer = emails_of(database, wall, outbox)
+    ada, _, live = out(app, wall)
+    zoe = "zoe.verdi@example.com"
+    with database.connect() as conn:
+        conn.execute(
+            "INSERT INTO safety_checkin_contacts (share_id, n, email)"
+            " VALUES (%s, 3, %s)",
+            (live, zoe),
+        )
+
+    real = outbox.__call__
+
+    def never_zoe(call: Any) -> Any:
+        if zoe.encode() in (call.body or b""):
+            return Reply(422, {}, b'{"name": "validation_error"}')
+        return real(call)
+
+    outbox_send = never_zoe
+    state.safety_mailer.resend = Resend("re_key", SENDER, send=outbox_send)
+    walking(app, ada, live, wall, BACK_BY)
+    turn(app, database, wall)
+    wall.t += ANSWER_WITHIN
+    turn(app, database, wall)
+    assert len([m for m in outbox.to(ANNA) if "Controlla" in m["subject"]]) == 1
+    app.post(f"/me/live-shares/{live}/checkin/ok", json={}, headers=ada)
+    wall.t += MINUTE
+    turn(app, database, wall)
+    assert len([m for m in outbox.to(ANNA) if m["subject"] == "ada sta bene"]) == 1
+    assert outbox.to(zoe) == []
+
+
+def test_is_ok_gives_up_after_its_tries(
+    app: TestClient,  # noqa: F811
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    # Review of #2302 (3): a cap on the tries of «… is OK».
+    outbox = Outbox()
+    state = app.app.state  # type: ignore[attr-defined]
+    state.safety_mailer = emails_of(database, wall, outbox)
+    ada, _, live = out(app, wall)
+    walking(app, ada, live, wall, BACK_BY)
+    turn(app, database, wall)
+    wall.t += ANSWER_WITHIN
+    turn(app, database, wall)
+    app.post(f"/me/live-shares/{live}/checkin/ok", json={}, headers=ada)
+    outbox.refuse = 1000
+    with caplog.at_level(logging.WARNING):
+        for _ in range(MAX_OK_TRIES + 2):
+            wall.t += MINUTE
+            turn(app, database, wall)
+    oks = [m for _, m in outbox.asked if m["subject"] == "ada sta bene"]
+    assert len(oks) == MAX_OK_TRIES
+    assert "did not leave after" in server_log(caplog)
+    assert "@" not in server_log(caplog)

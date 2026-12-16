@@ -163,6 +163,8 @@ END_MARGIN = timedelta(minutes=10)
 # «Are you OK?» tried this many times without leaving (one a round), then
 # asked all the same: the contacts are warned ANSWER_WITHIN later.
 MAX_ASK_TRIES = 3
+# «… is OK» by email tried this many times (one a round), then logged.
+MAX_OK_TRIES = 10
 # The contacts' link: the page's address, then this, then the token.
 ALERT_PREFIX = "c."
 
@@ -189,11 +191,21 @@ CheckinState = Literal["armed", "asking", "alerted", "ok", "ended"]
 Reason = Literal["late", "still"]
 
 
+# Gmail's domains, one mailbox, whose dots in the local part mean nothing
+# (decided by the agent on the user's delegation, ADR-0463, review of
+# #2302): only for the key, never for the address written to.
+GMAIL_DOMAINS = ("gmail.com", "googlemail.com")
+
+
 def email_key(email: str) -> str:
     """The mailbox of an address: in lower case and without a «+tag»,
-    since anna+1@… and anna@… reach the same one."""
+    since anna+1@… and anna@… reach the same one; at Gmail, without the
+    dots of the local part either."""
     local, _, domain = email.strip().lower().partition("@")
-    return f"{local.split('+', 1)[0]}@{domain}"
+    local = local.split("+", 1)[0]
+    if domain in GMAIL_DOMAINS:
+        return f"{local.replace('.', '')}@gmail.com"
+    return f"{local}@{domain}"
 
 
 def email_hash(email: str) -> bytes:
@@ -201,12 +213,19 @@ def email_hash(email: str) -> bytes:
     return hashlib.sha256(email_key(email).encode()).digest()
 
 
+def email_key_sql(column: str) -> str:
+    """email_key in SQL, of the column `column`."""
+    plain = f"regexp_replace(lower({column}), '\\+[^@]*@', '@')"
+    return (
+        f"(CASE WHEN split_part({plain}, '@', 2) IN ('gmail.com', 'googlemail.com')"
+        f" THEN replace(split_part({plain}, '@', 1), '.', '') || '@gmail.com'"
+        f" ELSE {plain} END)"
+    )
+
+
 def email_hash_sql(column: str) -> str:
     """email_hash in SQL, of the column `column`."""
-    return (
-        f"sha256(convert_to(regexp_replace(lower({column}), '\\+[^@]*@', '@'),"
-        " 'UTF8'))"
-    )
+    return f"sha256(convert_to({email_key_sql(column)}, 'UTF8'))"
 
 
 def stopped_sql(column: str) -> str:
@@ -221,7 +240,7 @@ def stopped_sql(column: str) -> str:
 # domain of ASCII labels after it (G1 of the review of #2265: no lookalike
 # spellings of one mailbox).
 SAFETY_EMAIL_PATTERN = (
-    r"^[a-z0-9._%+-]+@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?"
+    r"^[a-z0-9._%-][a-z0-9._%+-]*@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?"
     r"(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.[a-z]{2,}$"
 )
 
@@ -364,9 +383,9 @@ class SafetyMailer(Protocol):
         """The one email to an address just saved as a contact: returns at
         once, never raises."""
 
-    def warn(self, letter: SafetyLetter) -> None:
-        """The letter to the contacts by email, sent before it returns;
-        raises when one did not leave (the round sends it again)."""
+    def warn(self, letter: SafetyLetter) -> tuple[str, ...]:
+        """The letter to the contacts by email, sent before it returns: the
+        addresses that took it (the round sends it again to the others)."""
 
 
 # The purpose of the contacts' links in the HMAC: the links «Don't send me
@@ -526,10 +545,12 @@ class SafetyCheckins:
                     # The letters could not leave: not saved, so nobody
                     # counts on an address that would never be written to.
                     raise AccountError(422, "invalid_request", NO_EMAILS)
+                # One mailbox, one contact: anna@… and anna+run@… are one.
                 found = conn.execute(
-                    "SELECT id FROM safety_contacts"
-                    " WHERE owner_id = %s AND lower(email) = %s",
-                    (owner_id, body.email),
+                    "SELECT id FROM safety_contacts WHERE owner_id = %s"
+                    f" AND email IS NOT NULL AND {email_hash_sql('email')} = %s"
+                    " ORDER BY created_at, id LIMIT 1",
+                    (owner_id, email_hash(body.email)),
                 ).fetchone()
                 if found is None and self._address_refused(conn, owner_id, body, now):
                     stopped = True
@@ -692,6 +713,17 @@ class SafetyCheckins:
                 (share["id"],),
             )
             by_id = {row["id"]: row for row in chosen}
+            # One mailbox once, even if saved twice before part A3.
+            mailboxes: set[str] = set()
+            kept: list[UUID] = []
+            for contact in wanted:
+                address = by_id[contact]["email"]
+                if address is not None:
+                    if email_key(address) in mailboxes:
+                        continue
+                    mailboxes.add(email_key(address))
+                kept.append(contact)
+            wanted = kept
             with conn.cursor() as cur:
                 cur.executemany(
                     "INSERT INTO safety_checkin_contacts"
@@ -861,12 +893,16 @@ class SafetyCheckins:
                 (now - timedelta(days=1),),
             )
             oks = conn.execute(
-                f"SELECT {CHECKIN_COLUMNS}, s.user_id, s.activity"
+                f"SELECT {CHECKIN_COLUMNS}, c.ok_tries, s.user_id, s.activity"
                 " FROM safety_checkins c JOIN live_shares s ON s.id = c.share_id"
                 " WHERE c.ok_at IS NOT NULL AND c.ok_mailed_at IS NULL"
-                " AND c.alert_mailed_at IS NOT NULL AND c.ok_at > %s"
+                " AND c.ok_tries < %s AND c.ok_at > %s"
+                # Written to by the warning: at least one address.
+                " AND EXISTS (SELECT 1 FROM safety_checkin_contacts cc"
+                " WHERE cc.share_id = c.share_id AND cc.email IS NOT NULL"
+                " AND cc.told_at IS NOT NULL)"
                 " ORDER BY c.ok_at LIMIT %s",
-                (now - ALERT_LINK_LIFE, ROUND_LIMIT),
+                (MAX_OK_TRIES, now - ALERT_LINK_LIFE, ROUND_LIMIT),
             ).fetchall()
         moved = 0
         for row in rows:
@@ -1172,9 +1208,10 @@ class SafetyCheckins:
             if not self._still_warned(share_id, now):
                 return True
             # Read now, not at the start: an address may have stopped
-            # these emails while the pushes left.
+            # these emails while the pushes left. Those already written to
+            # are not again.
             with self.database.connect() as conn:
-                emails = _emails_to_tell(conn, share_id)
+                emails = _emails_to_tell(conn, share_id, told=False)
             last_at = row["alert_last_at"]
             mailed = self._mail(
                 SafetyLetter(
@@ -1195,7 +1232,14 @@ class SafetyCheckins:
                     ),
                 )
             )
-            if mailed:
+            if mailed.taken:
+                with self.database.connect() as conn:
+                    conn.execute(
+                        "UPDATE safety_checkin_contacts SET told_at = %s"
+                        " WHERE share_id = %s AND email = ANY(%s)",
+                        (now, share_id, list(mailed.taken)),
+                    )
+            if mailed.done:
                 with self.database.connect() as conn:
                     conn.execute(
                         "UPDATE safety_checkins SET alert_mailed_at = %s"
@@ -1272,10 +1316,20 @@ class SafetyCheckins:
 
     def _mail_ok(self, row: DictRow, now: datetime) -> bool:
         """«… is OK» by email, from the round: to the addresses the warning
-        was written to, within ALERT_LINK_LIFE of «I'm OK». Marked once it
-        left; else tried again at the next round."""
+        was written to, within ALERT_LINK_LIFE of «I'm OK». A try is taken
+        with the `ok_tries` the round read (one process sends it); marked
+        once every address took it, else tried again at the next round, at
+        most MAX_OK_TRIES times."""
         with self.database.connect() as conn:
-            emails = _emails_to_tell(conn, row["share_id"])
+            took = conn.execute(
+                "UPDATE safety_checkins SET ok_tries = ok_tries + 1"
+                " WHERE share_id = %s AND ok_mailed_at IS NULL AND ok_tries = %s"
+                " AND ok_tries < %s RETURNING ok_tries",
+                (row["share_id"], row["ok_tries"], MAX_OK_TRIES),
+            ).fetchone()
+            if took is None:
+                return False
+            emails = _emails_to_tell(conn, row["share_id"], told=True)
             owner = conn.execute(
                 "SELECT username FROM users WHERE id = %s", (row["user_id"],)
             ).fetchone()
@@ -1295,8 +1349,15 @@ class SafetyCheckins:
                 emails=emails,
             )
         )
-        if not mailed:
-            return False
+        if not mailed.done:
+            if took["ok_tries"] >= MAX_OK_TRIES:
+                log.error(
+                    "safety check-ins: an «is OK» did not leave after %d tries"
+                    " (share %s)",
+                    MAX_OK_TRIES,
+                    row["share_id"],
+                )
+            return True
         with self.database.connect() as conn:
             conn.execute(
                 "UPDATE safety_checkins SET ok_mailed_at = %s"
@@ -1316,18 +1377,28 @@ class SafetyCheckins:
         pusher = self.pusher()
         return pusher is None or pusher.deliver(event)
 
-    def _mail(self, letter: SafetyLetter) -> bool:
-        """Whether the letter left; no mailer (part A1) or no address,
-        nothing to send."""
+    def _mail(self, letter: SafetyLetter) -> Mailed:
+        """The letter: the addresses that took it, and whether all did. No
+        mailer (the emails off) or no address: nothing to send, done."""
         mailer = self.mailer()
         if mailer is None or not letter.emails:
-            return True
+            return Mailed((), True)
         try:
-            mailer.warn(letter)
+            taken = mailer.warn(letter)
         except Exception:
             log.exception("safety check-ins: the letter was not sent")
-            return False
-        return True
+            return Mailed((), False)
+        return Mailed(taken, set(taken) >= set(letter.emails))
+
+
+@dataclass(frozen=True)
+class Mailed:
+    """What a letter did: the addresses Resend took, and whether all did
+    (an address stopped meanwhile is skipped by the mailer: not done, and
+    left out of the next try by _emails_to_tell)."""
+
+    taken: tuple[str, ...]
+    done: bool
 
 
 def _late_and_expired(row: Any, now: datetime) -> bool:
@@ -1368,12 +1439,21 @@ def _people_to_tell(conn: Any, row: Any) -> list[DictRow]:
     return people
 
 
-def _emails_to_tell(conn: Any, share_id: UUID) -> tuple[str, ...]:
-    """The check-in's contacts by email, but those that stopped them."""
+def _emails_to_tell(
+    conn: Any, share_id: UUID, told: bool | None = None
+) -> tuple[str, ...]:
+    """The check-in's contacts by email, but those that stopped them; with
+    `told`, only those the warning was (True) or was not yet (False)
+    written to."""
+    which = {
+        None: "",
+        True: " AND cc.told_at IS NOT NULL",
+        False: " AND cc.told_at IS NULL",
+    }
     rows = conn.execute(
         "SELECT cc.email FROM safety_checkin_contacts cc"
         " WHERE cc.share_id = %s AND cc.email IS NOT NULL"
-        f" AND NOT {stopped_sql('cc.email')}"
+        f" AND NOT {stopped_sql('cc.email')}{which[told]}"
         " ORDER BY cc.n",
         (share_id,),
     ).fetchall()

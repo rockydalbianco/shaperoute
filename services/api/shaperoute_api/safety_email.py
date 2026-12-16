@@ -11,7 +11,7 @@ who may not have MuW.
   saves the contact does not wait for Resend.
 - «Check on …»: the letter of the round (safety_checkins.py), sent in the
   round's thread with a short timeout (SEND_TIMEOUT_S), each address on
-  its own. `warn` raises SafetyMailError when Resend did not take one: the
+  its own. `warn` says which addresses Resend took: the
   round sends the letter again later, the same letter (the warning's link
   and times do not change), with the same Idempotency-Key for one address
   and one warning, so Resend sends it once.
@@ -64,7 +64,7 @@ from shaperoute_api.away_email import AwaySetup, language_sql
 from shaperoute_api.away_texts import ACCENT, ON_ACCENT
 from shaperoute_api.db import Database
 from shaperoute_api.resend_email import Email, Resend
-from shaperoute_api.safety_checkins import SafetyLetter, email_hash
+from shaperoute_api.safety_checkins import SafetyLetter, email_hash, email_key
 from shaperoute_api.strava_client import Call, Reply
 
 log = logging.getLogger(__name__)
@@ -98,10 +98,6 @@ PAGE_HEADERS = {
 }
 TOO_MANY = "Too many requests: try again in a minute."
 LANGUAGES: tuple[Language, ...] = get_args(Language)
-
-
-class SafetyMailError(Exception):
-    """Resend did not take a letter (to how many addresses: never which)."""
 
 
 # --- The words ---
@@ -714,11 +710,11 @@ class SafetyEmails:
         except Exception:
             log.exception("safety email: an «added you» failed")
 
-    def warn(self, letter: SafetyLetter) -> None:
-        """The letter to each address of `letter`, but those stopped. Raises
-        SafetyMailError when Resend did not take one: the caller sends it
-        again later, and the Idempotency-Key keeps a second one from
-        leaving."""
+    def warn(self, letter: SafetyLetter) -> tuple[str, ...]:
+        """The letter to each address of `letter`, but those stopped and a
+        second one of the same mailbox: the addresses Resend took. The
+        caller sends it again later to the others; the Idempotency-Key
+        keeps a second one from leaving."""
         language = language_of(letter.language)
         words = WORDS[language]
         name = letter.username
@@ -743,10 +739,12 @@ class SafetyEmails:
             lines = [words.ok.format(name=name, time=letter.time)]
             link = None
         stopped = self._stopped(letter.emails)
-        refused = 0
+        taken: list[str] = []
+        mailboxes: set[str] = set()
         for to in letter.emails:
-            if to in stopped:
+            if to in stopped or email_key(to) in mailboxes:
                 continue
+            mailboxes.add(email_key(to))
             email = self._email(
                 to,
                 language,
@@ -755,10 +753,9 @@ class SafetyEmails:
                 link,
                 f"safety-{letter.kind}-{letter.share_id}",
             )
-            if self.resend.deliver(email) is None:
-                refused += 1
-        if refused:
-            raise SafetyMailError(f"{refused} letter(s) not taken")
+            if self.resend.deliver(email) is not None:
+                taken.append(to)
+        return tuple(taken)
 
     # --- The page of the link ---
 

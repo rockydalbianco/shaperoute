@@ -81,8 +81,9 @@ class Mailer:
     def added(self, owner_id: int, email: str) -> None:
         self.saved.append((owner_id, email))
 
-    def warn(self, letter: SafetyLetter) -> None:
+    def warn(self, letter: SafetyLetter) -> tuple[str, ...]:
         self.letters.append(letter)
+        return letter.emails
 
     def ok(self, letter: SafetyLetter) -> None:
         self.letters.append(letter)
@@ -1546,8 +1547,11 @@ def test_a_contact_that_stopped_shows_it_and_cannot_be_chosen(
     answer = armed(app, ada, live, [contact])
     assert answer.status_code == 422
     assert "choose another" in answer.json()["error"]["message"]
-    # And a «+tag» of a stopped mailbox is the stopped mailbox.
-    assert added(app, ada, email=ANNA.replace("@", "+2@")).status_code == 422
+    # And a «+tag» of it is the same contact, still stopped.
+    again = added(app, ada, email=ANNA.replace("@", "+2@"))
+    assert again.status_code == 200
+    assert again.json()["id"] == contact
+    assert again.json()["state"] == "stopped"
 
 
 def test_two_processes_send_a_warning_once(
@@ -1676,3 +1680,36 @@ def test_the_warning_extends_the_share(
     wall.t += ANSWER_WITHIN
     turn(app, database, wall)
     assert expires_of(database, live) >= max(before, wall.t + ALERT_LINK_LIFE)
+
+
+def test_one_mailbox_is_one_contact(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    # Review of #2302 (1): anna@… and anna+run@… are one contact, and a
+    # check-in writes to one mailbox once even if it was saved twice.
+    ada = person(app, "ada")
+    phone(app, ada, "ada", "it")
+    first = added(app, ada, email=ANNA)
+    again = added(app, ada, email=ANNA.replace("@", "+run@"))
+    assert first.status_code == 201
+    assert again.status_code == 200
+    assert again.json()["id"] == first.json()["id"]
+    gmail = added(app, ada, email="anna.rossi@gmail.com")
+    assert added(app, ada, email="annarossi@googlemail.com").json()["id"] == (
+        gmail.json()["id"]
+    )
+    # Two rows of one mailbox, as saved before this part.
+    with database.connect() as conn:
+        twin = conn.execute(
+            "INSERT INTO safety_contacts (owner_id, email, created_at)"
+            " SELECT id, %s, now() FROM users WHERE username = 'ada' RETURNING id",
+            (ANNA.replace("@", "+old@"),),
+        ).fetchone()
+    assert twin is not None
+    live = share(app, ada)
+    at(app, ada, live, wall, HOME)
+    answer = armed(app, ada, live, [first.json()["id"], str(twin["id"])])
+    assert answer.status_code == 200, answer.text
+    assert [c["email"] for c in answer.json()["contacts"]] == [ANNA]

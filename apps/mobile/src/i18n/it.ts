@@ -5373,4 +5373,16 @@ export const IT: Table = {
   Center: "Centro",
   "Points scored": "Punti segnati",
   // end of TASK-552 D2b
+  // TASK-611: water in the diary
+  Water: "Acqua",
+  "+ 1 glass": "+ 1 bicchiere",
+  "{done} of {target} {unit}": "{done} di {target} {unit}",
+  "Glass size": "Misura del bicchiere",
+  "My daily water": "La mia acqua del giorno",
+  "{unit} a day": "{unit} al giorno",
+  "Optional. MuW doesn't suggest a number.":
+    "Facoltativo. MuW non suggerisce un numero.",
+  "Add a glass of {size}": "Aggiungi un bicchiere da {size}",
+  "Remove a glass": "Togli un bicchiere",
+  // end of TASK-611
 };

@@ -64,7 +64,7 @@ migrazione, nessun nativo, nessuna dipendenza nuova). Poi l'OTA.
    l'interruttore nuovo `LANDING_SPOT_ON = false` in
    `air/landingSpotSwitch.ts`. L'accensione è una PR a sé col sì
    dell'utente, poi l'OTA dal Coordinatore.
-4. Privacy: **nessuna riga nuova** (da confermare dal Coordinatore). Il
+4. Privacy: **nessuna riga nuova** (d'accordo il Coordinatore, 2026-12-16). Il
    punto non va al server di MuW: parte solo se il pilota lo manda, dalla
    condivisione del telefono, a chi sceglie, come l'export GPX/IGC.
 5. Senza rete in valle il messaggio resta nell'app di messaggistica finché
@@ -137,6 +137,10 @@ file della privacy.
 
 ## Dove si riparte
 
-Parte 0 chiusa (scelte sopra). Prossimo: la lista dei file di A al
-Coordinatore e il suo via; poi la PR di A (interruttore spento), «pronta»
-al Coordinatore; poi la PR d'accensione col sì dell'utente e l'OTA.
+Parte 0 chiusa (scelte sopra). Lista di A approvata dal Coordinatore il
+2026-12-16, con tre condizioni: nessuna richiesta di posizione nuova (senza
+punti nella traccia il tasto non c'è), coordinate a decimali fissi senza
+`toFixed`, link costruito con `encodeURIComponent`. Il blocco i18n aspetta
+il suo turno (dopo H2b, G4, 611). Poi la PR di A (interruttore spento),
+«pronta» al Coordinatore; poi la PR d'accensione col sì dell'utente e
+l'OTA.

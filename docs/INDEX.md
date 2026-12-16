@@ -59,6 +59,7 @@ Le righe qui sotto che dicono «ADR-…» vogliono dire questo.
 | Il «+» del Feed: le voci, l'ordine, chi vede che cosa | `tasks/TASK-481.md`, ADR-0390, ADR-0387, `IMPORTAZIONI.md` §2 |
 | Il parapendio registrato in volo: lo sport «Record only», i numeri del volo nel link dal vivo | `tasks/TASK-305.md` «Le parti R», ADR-0375, ADR-0352, ADR-0319 |
 | Il parapendio come strumento di volo: schermata di widget, vario sonoro, mappa 3D, spazi aerei da file, gare, punteggio XC, meteo | `tasks/TASK-479.md`, ADR-0388, ADR-0375 |
+| «Sono atterrato»: a fine volo il punto di atterraggio mandato dalla condivisione del telefono, per il recupero | `tasks/TASK-615.md`, ADR-0388 precisazione (TASK-615), `tasks/TASK-305.md` «Le parti R» |
 | Apple Salute, Health Connect | ADR-0281, `tasks/TASK-321.md` |
 | Il punteggio del sonno MuW | `tasks/TASK-467.md` |
 | «Alimentazione»: diario dei pasti, piano, bilancio delle calorie, tabella nel profilo | `tasks/TASK-489.md`, ADR-0397, ADR-0318, ADR-0281 |

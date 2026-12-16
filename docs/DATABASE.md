@@ -1110,6 +1110,15 @@ mappa Live»; il numero è del Coordinatore):
   `live_shares` a cui puntano: una copia che li tenesse senza la live non
   si ripristinerebbe. `live_map_prefs` resta nelle copie.
 
+Migrazione `0122_safety_checkins_a3.sql` (TASK-597 parte A3, ADR-0463;
+il numero è del Coordinatore): solo aggiunte a `safety_checkins`.
+`ask_tries` (`smallint`, 0): le volte che «Tutto ok?» non è partito;
+`alert_last_at`: l'ora dell'ultimo punto all'avviso, tenuta dal primo
+tentativo; `ok_mailed_at`: «… sta bene» per email partito (lo manda il
+giro). Indice parziale `safety_checkins_ok_to_mail` per quelle ancora da
+mandare. La copia dei dati porta le righe di `safety_checkin_contacts`
+dei controlli di chi la chiede (`data_copy.EXTRA`).
+
 Migrazione `0115_safety_checkins.sql` (TASK-597 parte A1, ADR-0463,
 `API.md` «Il controllo di sicurezza»; il numero è del Coordinatore):
 

@@ -98,10 +98,11 @@ test("every row works: only the sports to come say «Soon»", async () => {
   // the body (TASK-374), the morning stretch (TASK-466 part D), the tone
   // (TASK-263), the line that turns the push notifications on while they
   // are off (TASK-508), the three texts of «ABOUT» (TASK-184), the row of
-  // «Sport» (TASK-512), «Download my data» (TASK-574 part C) and the ways
+  // «Sport» (TASK-512), «Download my data» (TASK-574 part C), «Share MuW»
+  // and «Rate MuW» (TASK-608), «Apps and devices» (TASK-607) and the ways
   // out are buttons. «Send feedback» waits for a server that takes it
   // (TASK-308, below).
-  expect(screen.getAllByRole("button")).toHaveLength(17);
+  expect(screen.getAllByRole("button")).toHaveLength(20);
   expect(
     screen.getByRole("button", {
       name: "Push notifications are off. Tap to turn them on.",
@@ -142,7 +143,7 @@ test("on the server of today, which answers 404, there is no «FEEDBACK» to wri
   expect(fetchFn).toHaveBeenCalledTimes(1);
   expect(screen.queryByText("FEEDBACK")).toBeNull();
   expect(screen.queryByRole("button", { name: "Send feedback" })).toBeNull();
-  expect(screen.getAllByRole("button")).toHaveLength(17);
+  expect(screen.getAllByRole("button")).toHaveLength(20);
 });
 
 test("without a network nothing is shown either (TASK-308)", async () => {
@@ -162,6 +163,14 @@ test("«Help», «Terms» and «Privacy» are rows that open their page (TASK-18
   await fireEvent.press(screen.getByRole("button", { name: "Terms" }));
   await fireEvent.press(screen.getByRole("button", { name: "Privacy" }));
   expect(onAbout.mock.calls).toEqual([["help"], ["terms"], ["privacy"]]);
+});
+
+test("«Share MuW» and «Rate MuW» close «ABOUT», after «Privacy» (TASK-608)", async () => {
+  await show();
+  const about = screen.getByTestId("settings-card-about");
+  expect(about).toHaveTextContent(/Help.*Terms.*Privacy.*Share MuW.*Rate MuW/);
+  expect(screen.getByRole("button", { name: "Share MuW" })).toBeOnTheScreen();
+  expect(screen.getByRole("button", { name: "Rate MuW" })).toBeOnTheScreen();
 });
 
 test("the notifications are three switches kept in the account, email and push off at first (TASK-185, TASK-284)", async () => {

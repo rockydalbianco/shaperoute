@@ -209,3 +209,176 @@ export interface Pitch {
 export interface Pitches {
   pitches: Pitch[];
 }
+
+/**
+ * A match of basketball, tennis or padel (TASK-552 parts D1 and H1,
+ * ADR-0436, docs/API.md «Court match»). It has its own endpoints and its
+ * own bodies: what is above stays of football and five-a-side alone, and an
+ * app that knows those two is never given one of these. Mirrors
+ * services/api/shaperoute_api/court_matches.py.
+ */
+export const COURT_SPORTS = ["basketball", "tennis", "padel"] as const;
+export type CourtSport = (typeof COURT_SPORTS)[number];
+
+/** Tennis only: «Singles» or «Doubles». Padel is always doubles. */
+export const COURT_FORMATS = ["singles", "doubles"] as const;
+export type CourtFormat = (typeof COURT_FORMATS)[number];
+
+/** What each sport lets a match have (part 0, choices 1 bis, 4 and 6): the
+ * formats, the positions (for padel the side), the taps, how many periods
+ * (the quarters of basketball with two overtimes at most; the sets) and how
+ * long one may last, and how many sets. */
+export const COURT_RULES = {
+  basketball: {
+    formats: [],
+    positions: [
+      "point_guard",
+      "shooting_guard",
+      "small_forward",
+      "power_forward",
+      "center",
+    ],
+    kinds: ["two", "three", "free_throw", "rebound", "assist", "foul"],
+    maxPeriods: 6,
+    maxPeriodS: 3600,
+    maxSets: 0,
+  },
+  tennis: {
+    formats: ["singles", "doubles"],
+    positions: [],
+    kinds: ["ace", "double_fault", "winner", "error"],
+    maxPeriods: 5,
+    maxPeriodS: 10800,
+    maxSets: 5,
+  },
+  padel: {
+    formats: [],
+    positions: ["left_side", "right_side"],
+    kinds: ["ace", "double_fault", "winner", "error"],
+    maxPeriods: 3,
+    maxPeriodS: 10800,
+    maxSets: 3,
+  },
+} as const satisfies Record<
+  CourtSport,
+  {
+    formats: readonly CourtFormat[];
+    positions: readonly string[];
+    kinds: readonly string[];
+    maxPeriods: number;
+    maxPeriodS: number;
+    maxSets: number;
+  }
+>;
+export type CourtPosition = (typeof COURT_RULES)[CourtSport]["positions"][number];
+export type CourtEventKind = (typeof COURT_RULES)[CourtSport]["kinds"][number];
+
+/** The points of a team of basketball; for tennis and padel the score is
+ * the sets won. */
+export const COURT_SCORE_MAX = 250;
+/** The games of one side in a set. */
+export const COURT_GAMES_MAX = 99;
+/** The fouls of one player in a match. */
+export const COURT_FOULS_MAX = 6;
+/** What a basket is worth: a player's points are no more than the team's. */
+export const COURT_POINTS = { two: 2, three: 3, free_throw: 1 } as const;
+
+/** One tap, in seconds since its period began; one added at the end has
+ * neither its period nor its second. */
+export interface CourtEvent {
+  kind: CourtEventKind;
+  period: number | null;
+  second: number | null;
+}
+
+/** The games of one set; one left unfinished may be level. */
+export interface CourtSet {
+  us: number;
+  them: number;
+}
+
+/**
+ * PUT /me/court-matches/{key}, for a saved run of basketball, tennis or
+ * padel: fixtures/court-match-request-basketball.json and
+ * court-match-request-tennis.json. 201 the first time, then 200 with this
+ * in place of what was. 404 for a run that is not there or of another
+ * sport; 422 for what COURT_RULES does not give its sport, an event outside
+ * its period, a period after the run, sets that do not make the score, more
+ * points of the player than the team scored.
+ */
+export interface CourtMatchRequest {
+  format?: CourtFormat | null;
+  team?: string | null;
+  opponent?: string | null;
+  position?: CourtPosition | null;
+  score_us: number;
+  score_them: number;
+  /** As MatchHalf, in seconds since the run began; one after the other. */
+  periods?: MatchHalf[];
+  /** At most MATCH_EVENTS_MAX. */
+  events?: CourtEvent[];
+  /** Tennis and padel; with them the score is the sets won and lost. */
+  sets?: CourtSet[] | null;
+}
+
+/** The match as saved, from PUT and GET /me/court-matches/{key}. */
+export interface CourtMatch {
+  /** The key of its run. */
+  id: string;
+  activity: CourtSport;
+  format: CourtFormat | null;
+  team: string | null;
+  opponent: string | null;
+  position: CourtPosition | null;
+  score_us: number;
+  score_them: number;
+  periods: MatchHalf[];
+  events: CourtEvent[];
+  sets: CourtSet[] | null;
+  updated_at: string;
+}
+
+/** A match of the list: the run's numbers always, the match's null (and
+ * every tap 0) for a run saved without one. */
+export interface CourtMatchRow {
+  id: string;
+  started_at: string;
+  distance_m: number;
+  duration_s: number;
+  /** A run without a track; only to an app that reads one. */
+  indoor: boolean;
+  format: CourtFormat | null;
+  team: string | null;
+  opponent: string | null;
+  position: CourtPosition | null;
+  score_us: number | null;
+  score_them: number | null;
+  sets: CourtSet[] | null;
+  /** The player's own taps, counted: every kind of the sport. */
+  taps: Partial<Record<CourtEventKind, number>>;
+  /** Basketball: the player's own points, from the taps; null otherwise. */
+  points: number | null;
+}
+
+/** The answer of GET /me/court-matches?sport=&from=&to=, as GET /me/matches
+ * (MATCH_LIST_MAX_DAYS, the latest first): fixtures/court-match-list.json. */
+export interface CourtMatchList {
+  activity: CourtSport;
+  from: string;
+  to: string;
+  matches: CourtMatchRow[];
+  totals: {
+    played: number;
+    wins: number;
+    draws: number;
+    losses: number;
+    taps: Partial<Record<CourtEventKind, number>>;
+    points: number | null;
+    distance_m: number;
+  };
+  records: {
+    /** Basketball: the most own points in one match; null without one. */
+    points: MatchRecord | null;
+    distance: MatchRecord | null;
+  };
+}

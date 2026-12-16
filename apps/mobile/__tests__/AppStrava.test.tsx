@@ -523,13 +523,22 @@ async function openSettings() {
   await fireEvent.press(await screen.findByRole("button", { name: "Settings" }));
 }
 
-test("«Settings» says who is connected, and «Disconnect» asks first", async () => {
+/** Strava lives in «Apps and devices» since TASK-607: its row in «Settings»
+ * opens the page. */
+async function openAppsDevices() {
+  await openSettings();
+  await fireEvent.press(
+    await screen.findByRole("button", { name: /^Apps and devices/ }),
+  );
+}
+
+test("«Apps and devices» in «Settings» says who is connected, and «Disconnect» asks first", async () => {
   signedIn();
   api({
     ...CONNECTED,
     "DELETE /me/strava": () => new Response(null, { status: 204 }),
   });
-  await openSettings();
+  await openAppsDevices();
   expect(await screen.findByText("Connected as Ada Lovelace")).toBeOnTheScreen();
   await fireEvent.press(screen.getByRole("button", { name: "Disconnect Strava" }));
   expect(
@@ -547,13 +556,19 @@ test("«Settings» says who is connected, and «Disconnect» asks first", async 
   expect(calls("DELETE", "/me/strava")).toHaveLength(1);
 });
 
-test("«Settings» has no Strava on an API without it", async () => {
+test("«Apps and devices» has no Strava on an API without it", async () => {
   signedIn();
   api(ACCOUNT);
-  await openSettings();
+  await openAppsDevices();
   await waitFor(() => expect(calls("GET", "/me/strava")).toHaveLength(1));
+  expect(screen.getByRole("header", { name: "Apps and devices" })).toBeOnTheScreen();
+  // Neither the title of the page's Strava nor any of its rows (the row of
+  // «Settings» and «From a file» still name Strava among the others).
   expect(screen.queryByText("STRAVA")).toBeNull();
-  expect(screen.queryByText(/Strava/)).toBeNull();
+  expect(screen.queryByRole("header", { name: "Strava" })).toBeNull();
+  expect(screen.queryByTestId("apps-devices-strava")).toBeNull();
+  expect(screen.queryByText(/^Connected/)).toBeNull();
+  expect(screen.queryByRole("button", { name: "Connect with Strava" })).toBeNull();
 });
 
 test("without an account nothing of Strava is asked", async () => {

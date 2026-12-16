@@ -146,6 +146,8 @@ describe("«Privacy» is final, approved by the user (TASK-237 D)", () => {
     // Redated for the workouts read with «From Apple Health» (TASK-598 A).
     // Redated for the group shape drawn together, a piece each (TASK-602).
     // Redated for «Ready today?», on the phone only (TASK-603).
+    // And for a shape that stays with the group when who started it
+    // deletes the account (TASK-602).
     expect(content.privacy.updated).toMatch(
       /^12 December 2026$|^12 dicembre 2026$|^12\. Dezember 2026$|^12 décembre 2026$|^12 de diciembre de 2026$/,
     );

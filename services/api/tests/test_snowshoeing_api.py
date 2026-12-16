@@ -40,6 +40,7 @@ from route_engine.walking import API_ACTIVITIES, API_DISTANCE_LIMITS_M, engine_a
 from route_engine.water import write_water
 from test_cycling import finished
 from test_game_rules import Runner
+from test_sport_registry_api import APP_ACTIVITIES
 from test_way_back_api import _post as post_way_back
 from test_way_back_api import _Town, request_body
 
@@ -141,7 +142,7 @@ def test_snowshoeing_is_an_activity_of_the_api_half_a_km_to_3() -> None:
     assert API_ACTIVITIES.index(SNOW) == API_ACTIVITIES.index("inline_skating") + 1
     assert engine_activity(SNOW, 1_000) == SNOW
     contract = json.loads((CONTRACT / "contract.json").read_text())
-    assert contract["activities"] == list(API_ACTIVITIES)
+    assert contract["activities"] == list(APP_ACTIVITIES)
     assert contract["distance_limits_m"][SNOW] == [500, 3_000]
     run_activities = json.loads((CONTRACT / "run-activities.json").read_text())
     assert run_activities["run_activities"] == list(get_args(RunActivity))

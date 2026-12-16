@@ -4428,13 +4428,47 @@ vogliono l'account.
   finisce con «finito» (il punto sparisce subito) né quando il telefono
   ammutolisce (batteria, niente rete, app chiusa: il punto resta fermo a
   5 minuti prima dell'ultimo punto finché la live scade, 10 minuti); e
-  un'attività più corta non compare affatto. **Non basta a nascondere
-  sempre l'arrivo**: chi in quei 5 minuti si è mosso meno di una cella
-  (sport lenti), o resta all'arrivo con la registrazione accesa, mostra
-  ancora quella cella — aperto, condizione di `LIVE_MAP_ON` (TASK-592,
-  S1). E **niente** finché quel posto è a meno di 500 m
-  da dove la live è cominciata: il posto da cui si parte, e dove spesso si
-  torna, non si mostra. I 5 minuti si contano sull'orologio del server: i
+  un'attività più corta non compare affatto. E **niente** finché quel
+  posto, o il centro della sua cella (il punto che si mostra, fino a
+  354 m più in là), è a meno di 500 m da dove la persona è adesso
+  (`HIDDEN_NOW_M`, scelta 17 dell'utente, 2026-12-12): chi cammina, nuota,
+  arrampica o resta fermo in 5 minuti si è mosso meno di una cella, e la
+  cella mostrata sarebbe quella in cui è — quella dell'arrivo, quando è
+  arrivato e lascia la registrazione accesa. Chi sta fermo non compare
+  comunque il telefono lo dica: **niente in pausa**, e niente quando
+  l'ultimo punto è più vecchio di 2 minuti rispetto all'ultimo
+  aggiornamento (`STILL_AFTER`) — un telefono fermo manda aggiornamenti
+  senza punti (in pausa nessuno, e nessuno sotto i 5 m di spostamento), e
+  senza questa regola il posto di 5 minuti prima dell'ultimo punto
+  resterebbe sulla mappa per tutta la sosta. Quanto è vecchio l'ultimo
+  punto si legge dall'ora del telefono contro quella del server: un
+  telefono indietro di 2 minuti o più agli sconosciuti non compare (mai
+  prima del dovuto). Il prezzo, accettato: chi va piano o sta fermo non
+  compare agli sconosciuti; chi segue vede sempre, pausa compresa.
+  E una sosta non si mostra nemmeno dopo che la persona l'ha lasciata
+  (scelta 19 dell'utente, 2026-12-12): **niente** finché quel posto è a
+  meno di 500 m da dove la persona era altri 5 minuti prima (senza un
+  punto così vecchio, da dove la live è cominciata). Un posto si mostra
+  solo se la persona ci stava passando, in arrivo e in uscita; il prezzo:
+  dopo una sosta il punto ricompare circa 5 minuti più tardi. **Limite
+  noto** (TASK-592, condizione di `LIVE_MAP_ON`): i due sguardi sono a 5
+  minuti, quindi una sosta più corta di 10 minuti meno il tempo per fare
+  500 m in arrivo e in uscita può ancora mostrarsi dopo la ripartenza, per
+  un tempo che dipende da come si arriva e si riparte (più fino a un
+  minuto per il passo dei minuti):
+  - di corsa e via di corsa: soste fino a ~3,3 minuti, mostrate fino a
+    ~1,7 minuti;
+  - di corsa e via in macchina: soste fino a ~6 minuti, fino a ~1,7
+    minuti;
+  - in bici (25 km/h) e via in macchina: soste fino a ~8 minuti, fino a
+    ~3,8 minuti;
+  - registrando in macchina: soste fino a ~9 minuti, fino a ~4,5 minuti.
+
+  Fissato così da `test_a_short_stop_left_fast_can_still_show`: il
+  rimedio (due sguardi in più, un minuto prima e uno dopo) lo cambierà di
+  proposito. E **niente** finché quel posto, o il centro della sua cella, è a
+  meno di 500 m da dove la live è cominciata: il posto da cui si parte, e
+  dove spesso si torna, non si mostra. I 5 minuti si contano sull'orologio del server: i
   punti hanno l'ora del telefono, e di quanto l'ultimo punto era indietro
   rispetto al server quando è arrivato il suo aggiornamento (orologio del
   telefono indietro, punti rimasti in attesa della rete, una pausa che non
@@ -4606,7 +4640,8 @@ l'account.
   dal vivo (`MAY_SEE_SQL`: chi segue, chi l'ha ricevuta, tutti per una live
   di tutti) oppure quella della mappa (`live_map.shown_share`: anche uno
   sconosciuto, se la persona ha scelto `everyone`, ma **non** mentre la
-  mappa la nasconde vicino alla partenza: un `201` direbbe che è uscita).
+  mappa la nasconde: nei primi 5 minuti, vicino alla partenza, vicino a
+  dov'è adesso, in pausa o ferma. Un `201` direbbe che è uscita, o dov'è).
   Nessuno fuori, un blocco in uno dei due versi, un account nascosto e un
   id che non c'è sono lo stesso `404`.
 - **Quanto spesso**: un tifo per persona ogni 5 minuti sulla stessa
@@ -6047,11 +6082,29 @@ codice e le condizioni (`GALLERY_SQL`, `GALLERY_STATE_SQL`) in
   una parola, una foto o un disegno a mano; mai una corsa senza percorso né
   un post di sole foto), di un autore non nascosto con l'interruttore
   acceso, non tolto dal proprietario; e una **forma del catalogo**
-  (`runs.shape`), oppure una parola, una foto o un disegno a mano che chi
-  gestisce MuW ha lasciato entrare (`gallery_review = 'shown'`).
-- **`gallery`**, la risposta dei due endpoint del disegno: `in`, `out`
-  (tolto dal proprietario), `waiting` (da guardare), `kept_out` (guardato e
-  lasciato fuori); `null` per un disegno che non è candidato (interruttore
+  (`runs.shape`) che chi gestisce MuW non ha tolto dopo un «Report»
+  (`gallery_review = 'kept_out'`, `gallery_build --hide`), oppure una
+  parola, una foto o un disegno a mano che ha lasciato entrare
+  (`gallery_review = 'shown'`).
+- **24 ore dopo l'attività** (`SETTLED_SQL`, scelta dell'utente del
+  2026-12-10, parte F): chi guarda la galleria non sa chi ha appena finito.
+  La fine è il primo punto (`runs.started_at`) più tutto il tempo, pause
+  comprese (la M dell'ultimo punto della traccia), mai meno di
+  `duration_s`. Un'attività senza tempo (`duration_s = 0`) o che finisce
+  dopo l'ora di chi chiede non entra. E devono essere passate 24 ore
+  anche da quando il server ha salvato l'attività (`runs.created_at`,
+  scelta dell'utente del 2026-12-11): l'orologio del telefono non è il
+  nostro, e un'attività mandata in ritardo aspetta 24 ore dal suo arrivo.
+  L'ora è quella di chi chiede
+  (`%(now)s`: l'orologio dell'API, o della build). La traccia si apre solo
+  per i disegni lasciati entrare, e i secondi hanno un tetto di dieci anni
+  (`MAX_SECONDS`): una corsa assurda non fa fallire le letture.
+- **`gallery`**, la risposta dei due endpoint del disegno: `in`, `soon`
+  (lasciato entrare, ma non ancora 24 ore dopo l'attività; un'attività
+  senza tempo, che non entra mai, è `null`), `out` (tolto
+  dal proprietario), `waiting` (da guardare), `kept_out` (guardato e
+  lasciato fuori, anche una forma tolta dopo un «Report»: il proprietario
+  non la rimette); `null` per un disegno che non è candidato (interruttore
   spento, non «Everyone», senza percorso, nascosto). **Solo al
   proprietario**: il disegno di un altro, un id che non c'è o che non è un
   UUID rispondono `404` «No drawing with this id.», uguali.
@@ -6068,7 +6121,9 @@ pagine statiche che Caddy serve da `/srv/getmuw-gallery/current`
 dell'utente; fino ad allora solo a mano con `--dry-run`, che legge e conta
 e non scrive, non segna e non manda niente).
 
-- **Una lettura** (`BUILD_SQL`, dentro `GALLERY_SQL`), dal più recente;
+- **Una lettura** (`BUILD_SQL`, dentro `GALLERY_SQL`), dal più recente,
+  **al più `MAX_READ`** (3000: quello che le pagine possono mostrare, con
+  margine): con tanti disegni una build dura come con questi;
   ogni disegno diventa una scheda (`gallery_page.py`, funzioni pure): la
   linea **senza i primi e gli ultimi 300 m** misurati lungo la linea,
   ridotta a 2000 punti, girata dritta come la mostra l'app, sfoltita (al
@@ -6078,7 +6133,15 @@ e non scrive, non segna e non manda niente).
   forma, la parola, o «Drawing»), lo sport, i km, «by {username}». Mai
   titolo, città, giorno, orari, foto, né l'id del disegno: «Report» è un
   `mailto:` con un riferimento (`ref_of`, 12 cifre esadecimali) che non
-  riporta all'id; chi gestisce MuW lo ritrova con `gallery_build --find REF`.
+  riporta all'id; chi gestisce MuW lo ritrova con `gallery_build --find REF`
+  e lo toglie per sempre con `gallery_build --hide REF` (scrive `kept_out`,
+  anche per una forma del catalogo; esce alla build dopo). Tutti e due
+  cercano fra tutti i disegni e accettano solo 12 cifre esadecimali; mai
+  insieme. Solo dal server: nessuna strada HTTP. Un disegno cancellato con
+  la sua attività e salvato di nuovo è un disegno nuovo (`docs/DEPLOY.md`
+  F.16). Le pagine: l'svg è `aria-hidden` (il testo sotto
+  dice la stessa cosa), ogni «Report» ha l'`aria-label` «Report the drawing
+  by {username}», in alto il link «MuW» alla home.
 - **Pagine**: `gallery/index.html` (gli ultimi 60 e l'elenco delle
   sezioni), una per forma, `words/`, `drawings/`, ognuna a pagine di 60
   fino a 10; `gallery/sitemap.xml`. `robots` `index, follow, noarchive`,
@@ -6087,14 +6150,23 @@ e non scrive, non segna e non manda niente).
 - **Scrittura**: ogni build in `DIR/build-<ora>/` (prima con un nome
   nascosto), poi `DIR/current` spostato sopra con un rename; se le pagine
   sono identiche a quelle di prima (`DIR/fingerprint`) non scrive niente;
-  tiene le due più recenti.
-- **Parole, foto e disegni a mano**: prima delle pagine la build segna
-  `waiting` quelli non ancora chiesti (al più 20 per giro) e manda **una**
+  tiene **solo quella di `current`** (parte F): un disegno uscito o un
+  account cancellato non resta in un'altra copia sul disco.
+- **Parole, foto e disegni a mano**: **dopo le pagine** (parte F: un
+  servizio email lento non tiene online un disegno tolto; sul server sono
+  due comandi, `--no-ask` e poi `--ask-only`, con la copia delle pagine in
+  mezzo) la build segna
+  `waiting` quelli non ancora chiesti (al più 20 per giro, per al più
+  `ASK_SECONDS` = 60 s; il resto al giro dopo) e manda **una**
   email a `SHAPEROUTE_REPORTS_TO`: la linea come la mostrerebbe la
   galleria, cosa disegna, sport e km (niente nome, niente titolo), e due
   link, «Show in the gallery» e «Keep it out». Il segno `waiting` si scrive
   **dopo** l'invio riuscito: un'email che non parte, o una build fermata a
-  metà, e la build dopo richiede. Senza le quattro variabili delle
+  metà, e la build dopo richiede. Ogni email ha l'`Idempotency-Key`
+  `gallery-review:<id>:<giorno UTC>` e, quel giorno, sempre gli stessi
+  byte (la scadenza dei link è la stessa per tutto il giorno): un'email
+  partita ma non segnata, mandata di nuovo, riceve da Resend la prima
+  risposta e si segna; non arriva due volte. Senza le quattro variabili delle
   segnalazioni non manda e non segna niente. Della parola l'email e le
   pagine mostrano solo lettere e cifre (`clean_word`, al più 40).
 - **Forma del catalogo** vuol dire un nome di `route_engine.shapes`
@@ -6111,15 +6183,21 @@ e non scrive, non segna e non manda niente).
 - Il link è firmato con `SHAPEROUTE_EMAIL_SECRET` sotto un **prefisso
   suo** (`gallery-review:`): non si legge mai come il link di una
   segnalazione, né il contrario. Dice una decisione, un disegno e la
-  scadenza, **7 giorni**.
+  scadenza: **la mezzanotte UTC 8 giorni dopo l'inizio del giorno
+  dell'email** (`expiry_of`), cioè almeno 7 giorni.
 - **GET non cambia niente** (un lettore di posta o un antivirus che apre il
   link non decide). **POST due volte scrive la stessa cosa**: non c'è un
-  uso da spendere. La pagina dopo ha il bottone dell'altra decisione.
+  uso da spendere. **«Keep it out» vince sempre** (parte F): un link
+  «Show» non fa niente su un disegno `kept_out` (dall'altro link della
+  stessa email o da `--hide`), così una vecchia email non lo rimette. La
+  pagina dopo «Show» ha il bottone «Keep it out»; quella dopo «Keep it
+  out» non ha bottoni.
 - Un token non nostro, scaduto, di un disegno cancellato o non più in
   attesa, o senza le variabili delle email: **la stessa pagina `404`**, che
-  non dice niente del disegno. `Cache-Control: no-store`, `noindex`. La
-  pagina dopo il bottone offre l'altra decisione **con la stessa scadenza**
-  del link aperto: un link avuto una volta non diventa eterno.
+  non dice niente del disegno (anche un «Show» su un disegno `kept_out`).
+  `Cache-Control: no-store`, `noindex`. Il «Keep it out» della pagina dopo
+  «Show» ha **la stessa scadenza** del link aperto: un link avuto una volta
+  non diventa eterno.
 - È in `OPEN_PATHS` (`access.py`) come `/report-link`: il token è la sua
   chiave. Come `/report-link`, **non passa dal limite delle richieste**
   (per gli `OPEN_PATHS` il controllo esce prima): ogni richiesta costa una

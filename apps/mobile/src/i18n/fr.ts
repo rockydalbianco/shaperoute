@@ -5381,4 +5381,10 @@ export const FR: Table = {
   "One app for every sport. Or draw a heart or a word as a real route near you.":
     "Une appli pour tous les sports. Ou dessine un cœur ou un mot en vrai parcours.",
   // end of TASK-608
+  // src/takeoffs/TakeoffWind.tsx (TASK-609: the forecast wind on a takeoff's
+  // card; texts approved by the user on 2026-12-16, «Sì, approvo»)
+  "Forecast wind aloft": "Vent en altitude prévu",
+  "A model's forecast, not a measurement: the decision to fly is yours.":
+    "Une prévision de modèle, pas une mesure : la décision de voler vous appartient.",
+  // end of TASK-609
 };

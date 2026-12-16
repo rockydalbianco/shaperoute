@@ -1,10 +1,9 @@
 # TASK-605 — Sport nuovi adatti alla forma: e-bike, cicloturismo, orienteering, ghiaccio, corsa sul prato
 
-**Stato**: In corso · parte 0 (solo documenti) chiusa il 2026-12-10, le
-sette scelte dell'utente scritte qui; prossimo: il via del Coordinatore per
-la parte A (e-bike)
-**Fase**: 5 · **Branch**: `docs/TASK-605-part-0` (spinto senza PR, nel lotto
-del Coordinatore)
+**Stato**: In corso · parte 0 chiusa il 2026-12-10; A1 (e-bike) = PR #2326,
+rilettura «non blocca» (2026-12-16), la unisce l'utente a CI verde
+**Fase**: 5 · **Branch**: `feat/TASK-605-a1-e-bike` (A1); documenti su
+`docs/TASK-605-a1-notes` (spinto senza PR, nel lotto del Coordinatore)
 **ADR**: ADR-0471 (proposta) · numeri dal Coordinatore (fork 6)
 **Migrazione**: `0120_e_biking.sql` per la parte A (Coordinatore, fork 6,
 2026-12-12: la `0119` passa a TASK-533 G2b, la vela, che entra prima e
@@ -399,6 +398,44 @@ Condizioni del Coordinatore:
    contratto, come per la vela.
 4. L'impronta invariata si mostra: `test_same_routes` verde senza righe in
    `SAME_ROUTES_AS` (`walking.py` è in `WALK_ONLY`).
+
+## A1 — com'è andata e cosa passa ad A2/A3 (2026-12-16)
+
+- **PR #2326** (`feat/TASK-605-a1-e-bike`, head `a71e8b49`), dal turno del
+  motore su `main` `c7615a91`. Motore (`walking.py`), contratto, API
+  (`EBikeRide`, record suoi, `0120_e_biking.sql`), `X-MuW-Reads` (le app
+  vecchie non la ricevono mai, prova nel test), profilo nascosto nell'app,
+  `engine.zip`. `test_same_routes` verde senza righe in `SAME_ROUTES_AS`.
+  Rilettura indipendente: «non blocca» (`out/coordinatore/review-2326.md`).
+- **File in più**, approvati dal Coordinatore: `sport_words.py`,
+  `settings/sport.ts` (`NOT_YET`: niente ricerca né modulo per pubblicare),
+  `sportSigns/sportIcons.ts` + `assets/ui/sports/e-bike*.png`, `sports.json`
+  e `Localizable.strings` dell'orologio rigenerati (`onWatch: false`), i test
+  di elenchi e delle migrazioni di prima. `gallery_page.py` non toccato: va
+  con A3.
+- **Il segno**: la bici di Lucide con un fulmine, disegnato da
+  `out/TASK-605/icons/draw.py`; l'utente l'ha approvato il 2026-12-16
+  («Sì, va bene»).
+- **Il nome** in A1 è «E-bike» fisso, non `tLater`: i test del sito
+  (`guide.test`, `post.test`) chiedono sulla guida pubblica ogni sport che
+  ha il nome in `tLater`, e `gallery.test` vuole i nomi di
+  `gallery_page.py` uguali a quelli del sito.
+- **Server**: la `0120` va nel passo 52, col sì dell'utente.
+
+Da fare in A2/A3 (dalla rilettura del Coordinatore):
+
+1. A2 rimette `tLater("E-bike")`: allora `guide.test` e `post.test` del sito
+   chiedono l'e-bike. A2 porta le 4 chiavi i18n **e** le righe del sito di
+   A3 (`site/p/texts.js`, `site/content.js`, `gallery_page.py`) nella stessa
+   PR, oppure A3 va prima.
+2. `E_BIKING` dell'app non ha `network: "bike"`: sul telefono non si
+   disegna, mentre qui si dice di sì. Entra nella lista di A2.
+3. Prima dell'accensione: una prova che un'app vecchia non si rompe con
+   un'attività che non conosce in `planned_lives` e `group_shapes`, dove
+   non c'è il filtro `X-MuW-Reads`.
+4. Piccole: `safety_email.SPORTS` senza `e_biking` (la mail esce senza il
+   nome dello sport); sulla mappa Live il tono è «other».
+5. `gym_plans.py` (l'id «ebike» di «Settings») va con A2.
 
 ## Server, migrazioni, motore
 

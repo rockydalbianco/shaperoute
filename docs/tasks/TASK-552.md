@@ -1442,11 +1442,23 @@ pubblicate o no; null agli altri, assente da un'API di prima).
 non cambia: deciso dall'agente su delega dell'utente. Un'app di oggi
 ignora i quattro badge nuovi, che non conosce.
 
+**Le app di oggi non ricevono niente di nuovo** (deciso dall'agente su
+delega dell'utente, chiesto dal Coordinatore): come `photo_urls`
+(ADR-0440), l'app dice `court_badges` in X-MuW-Reads, e solo mentre
+`COURT_MATCHES_ON` è acceso. Non è un tipo di corsa: `reads.py` non
+cambia. Senza `court_badges` `GET /users/{id}` risponde come oggi (prima,
+10 e 50 partite di calcio e calcetto, niente dei quattro badge nuovi,
+niente `match_sports`); con `court_badges` i quattro badge, i tre comuni
+sui cinque sport e `match_sports` al proprietario. Le app di oggi (OTA
+41–43, 1.2.2) quindi non vedono cambiare niente, neanche dopo
+l'accensione. In più nella lista dei file: `apps/mobile/src/api/reads.ts`.
+
 **«Prima partita / 10 / 50 partite».** Fino alla G4 contavano solo calcio
 e calcetto. L'utente, «Sì, tutti e cinque» (2026-12-16 ~10:05Z): contano
 insieme le partite dei cinque sport (scelta 11, «per tutti»). Cambia
 quello che vede un'app di oggi solo dopo l'accensione dei tre sport (chi
-gioca solo a basket ha «Prima partita» sotto il nome). Nella propria
+gioca solo a basket ha «Prima partita» sotto il nome); con la lettura
+`court_badges` qui sopra, solo nelle app nuove. Nella propria
 «Badges» della nuova app i tre comuni compaiono dopo la prima partita di
 uno qualunque dei cinque; primo gol, tripletta e 10 km solo dopo una di
 calcio o calcetto (o quando uno è preso).
@@ -1509,6 +1521,7 @@ packages/shared-types/fixtures/public-profile.json
 packages/shared-types/test/accounts.test.ts
 packages/shared-types/test/matchBadges.test.ts
 packages/shared-types/test/courtBadges.test.ts    (nuovo)
+apps/mobile/src/api/reads.ts
 apps/mobile/src/profile/BadgeRow.tsx
 apps/mobile/src/profile/BadgesSection.tsx
 apps/mobile/src/profile/ProfileHome.tsx

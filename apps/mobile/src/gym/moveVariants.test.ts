@@ -4,15 +4,19 @@
  * more, and the figure keeps the rules of `MOVES` (same joints in every
  * pose, inside the box, bones about their length).
  */
+import * as geometry from "./bend";
 import { GYM_EXERCISES } from "./catalog";
 import { MOVE_VARIANTS } from "./moveVariants";
 import {
+  bend,
+  BONES as BONE_LENGTHS,
   framesOf,
   type Joint,
   type Move,
   MOVE_BOX,
   MOVE_OF,
   MOVES,
+  moveOf,
   type Point,
 } from "./moves";
 
@@ -32,11 +36,29 @@ function distance(a: Point, b: Point): number {
   return Math.hypot(b[0] - a[0], b[1] - a[1]);
 }
 
-/** The move an exercise is drawn with: its own, or its family's. */
-function drawnWith(key: string): Move | undefined {
-  const name = MOVE_OF[key];
-  return MOVE_VARIANTS[key] ?? (name === "adduction" ? undefined : MOVES[name]);
+/** The move an exercise is drawn with, as the app asks for it. */
+function drawnWith(key: string): Move | null {
+  return moveOf(key);
 }
+
+test("moves.ts still gives bend and the bones, the same ones", () => {
+  expect(bend).toBe(geometry.bend);
+  expect(BONE_LENGTHS).toBe(geometry.BONES);
+});
+
+test("an exercise with a move of its own is drawn with it", () => {
+  for (const [key, move] of Object.entries(MOVE_VARIANTS)) {
+    expect([key, moveOf(key) === move]).toEqual([key, true]);
+  }
+  // The first of a family keeps the family's.
+  expect(moveOf("back_squat")).toBe(MOVES.squat);
+  expect(moveOf("dumbbell_curl")).toBe(MOVES.curl);
+});
+
+test("no exercise of the catalog is left without a move", () => {
+  const without = GYM_EXERCISES.filter(({ key }) => moveOf(key) === null);
+  expect(without.map(({ key }) => key)).toEqual([]);
+});
 
 test("every variant is an exercise of the catalog that had a shared move", () => {
   const keys = new Set(GYM_EXERCISES.map((exercise) => exercise.key));
@@ -49,7 +71,7 @@ test("no two exercises of the catalog move alike", () => {
   const byMove = new Map<Move, string[]>();
   for (const { key } of GYM_EXERCISES) {
     const move = drawnWith(key);
-    if (move !== undefined) {
+    if (move !== null) {
       byMove.set(move, [...(byMove.get(move) ?? []), key]);
     }
   }

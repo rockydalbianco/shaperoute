@@ -7,7 +7,7 @@ import type { Move, Point, Pose } from "./moves";
  * the four bench presses, the four squats, the four bikes and the others no
  * longer move alike. Each differs in how the body moves, in what it sits
  * or lies on, or in what it holds; the first exercise of each family keeps
- * the move of `MOVES`.
+ * the move of `MOVES`, and the machines TASK-618 drew have theirs there.
  *
  * Same box and rules as `MOVES`: 80 × 80, floor at y = 74, the figure
  * facing right, the far arm and leg ending in 2.
@@ -72,19 +72,11 @@ const FLAT_BENCH = [
   [47, 57, 47, 74],
 ] as const;
 
-/** A low seat without a back. */
+/** A low stool. */
 const STOOL = [
   [24, 60, 40, 60],
   [32, 60, 32, 74],
 ] as const;
-
-/** Sitting up straight on a stool, facing a pad. */
-const UPRIGHT = {
-  head: [37, 26] as Point,
-  neck: [36, 34] as Point,
-  hip: [32, 56] as Point,
-};
-const UPRIGHT_FOOT: Point = [50, 73];
 
 /** Standing from the front, legs apart. */
 const FRONT_STAND = {
@@ -234,13 +226,6 @@ function curvedRunPose(ahead: boolean): Pose {
   };
 }
 
-/** The hands of a seated machine at `hand`, the body sitting upright. */
-function uprightPose(hand: Point, armSide: 1 | -1 = -1): Pose {
-  return pose(UPRIGHT.head, UPRIGHT.neck, UPRIGHT.hip, hand, UPRIGHT_FOOT, {
-    armSide,
-  });
-}
-
 export const MOVE_VARIANTS: Readonly<Record<string, Move>> = {
   // ── Curls ─────────────────────────────────────────────────────────────
   barbell_curl: {
@@ -273,24 +258,12 @@ export const MOVE_VARIANTS: Readonly<Record<string, Move>> = {
       pose([40, 26], [38, 34], [33, 56], [54, 51], [46, 73]),
       pose([40, 26], [38, 34], [33, 56], [45, 32], [46, 73]),
     ].map((p) => ({ ...p, elbow: [47, 42] as Point })),
-    props: [[41, 39, 51, 48], [51, 48, 51, 74], ...STOOL],
-    load: { at: "hand", kind: "plate" },
-  },
-  cable_curl: {
-    poses: [STAND, { ...STAND, ...CURLED }],
-    props: [
-      [66, 6, 66, 74],
-      [62, 70, 66, 70],
+    machine: [
+      { kind: "tube", from: [51, 48], to: [51, 74] },
+      { kind: "pad", at: [46, 43.5], size: [14, 4], angle: 42 },
     ],
-    load: { at: "hand", kind: "handle" },
-  },
-  biceps_curl_machine: {
-    poses: [
-      pose([35, 26], [34, 34], [32, 56], [55, 46], [46, 73]),
-      pose([35, 26], [34, 34], [32, 56], [42, 29], [46, 73]),
-    ].map((p) => ({ ...p, elbow: [45, 38] as Point })),
-    props: [[36, 41, 51, 41], [49, 41, 49, 74], ...STOOL],
-    load: { at: "hand", kind: "handle" },
+    props: STOOL,
+    load: { at: "hand", kind: "plate" },
   },
 
   // ── Bench presses ─────────────────────────────────────────────────────
@@ -362,44 +335,6 @@ export const MOVE_VARIANTS: Readonly<Record<string, Move>> = {
     ],
     load: { at: "hand", kind: "plate" },
   },
-  smith_squat: {
-    poses: [
-      {
-        head: [40, 12],
-        neck: [40, 20],
-        hip: [40, 42],
-        elbow: [31, 30],
-        hand: [33, 25],
-        knee: [42, 57],
-        foot: [43, 73],
-      },
-      {
-        head: [52, 33],
-        neck: [48, 40],
-        hip: [36, 58],
-        elbow: [38, 49],
-        hand: [43, 41],
-        knee: [53, 61],
-        foot: [43, 73],
-      },
-    ],
-    props: [
-      [28, 2, 28, 74],
-      [56, 2, 56, 74],
-    ],
-    load: { at: "hand", kind: "plate" },
-  },
-  hack_squat: {
-    // Back on the sled, feet on the slanted plate.
-    poses: [
-      { ...pose([26, 16], [28, 24], [34, 46], [33, 22], [52, 69]), elbow: [28, 35] },
-      { ...pose([30, 30], [32, 38], [38, 60], [37, 36], [52, 69]), elbow: [31, 49] },
-    ],
-    props: [
-      [20, 12, 36, 74],
-      [46, 74, 60, 64],
-    ],
-  },
 
   // ── Pull-ups ──────────────────────────────────────────────────────────
   chin_up: {
@@ -425,35 +360,6 @@ export const MOVE_VARIANTS: Readonly<Record<string, Move>> = {
       },
     ],
     props: [[20, 3, 62, 3]],
-  },
-  assisted_pull_up: {
-    // Kneeling on the pad of the machine, the stack beside.
-    poses: [
-      {
-        head: [39, 18],
-        neck: [41, 26],
-        hip: [41, 48],
-        elbow: [44, 15],
-        hand: [46, 4],
-        knee: [42, 63],
-        foot: [28, 64],
-      },
-      {
-        head: [44, 8],
-        neck: [42, 16],
-        hip: [42, 38],
-        elbow: [36, 13],
-        hand: [46, 4],
-        knee: [43, 53],
-        foot: [29, 54],
-      },
-    ],
-    props: [
-      [20, 3, 62, 3],
-      [26, 66, 48, 66],
-      [64, 3, 64, 74],
-      [70, 3, 70, 74],
-    ],
   },
 
   // ── Rows ──────────────────────────────────────────────────────────────
@@ -489,17 +395,11 @@ export const MOVE_VARIANTS: Readonly<Record<string, Move>> = {
       pose([63, 32], [56, 36], [36, 48], [58, 58], [42, 73]),
       { ...pose([63, 32], [56, 36], [36, 48], [50, 44], [42, 73]), elbow: [46, 31] },
     ],
-    props: [
-      [38, 53, 60, 40],
-      [44, 50, 44, 74],
+    machine: [
+      { kind: "tube", from: [44, 50], to: [44, 74] },
+      { kind: "pad", at: [49, 46.5], size: [26, 4], angle: -31 },
     ],
     load: { at: "hand", kind: "plate" },
-  },
-  row_machine: {
-    // The chest against the pad: only the arms move.
-    poses: [uprightPose([58, 38], 1), { ...uprightPose([36, 42]), elbow: [26, 40] }],
-    props: [[43, 32, 43, 52], [43, 52, 47, 74], ...STOOL],
-    load: { at: "hand", kind: "handle" },
   },
 
   // ── Shoulder presses ──────────────────────────────────────────────────
@@ -540,67 +440,6 @@ export const MOVE_VARIANTS: Readonly<Record<string, Move>> = {
     front: true,
     load: { at: "hand", kind: "dumbbell" },
   },
-  shoulder_press_machine: {
-    poses: [
-      {
-        ...pose([33, 22], [33, 30], [34, 52], [40, 29], [49, 67]),
-        elbow: [38, 40],
-      },
-      { ...pose([33, 22], [33, 30], [34, 52], [39, 8], [49, 67]), elbow: [37, 19] },
-    ],
-    props: [
-      [29, 56, 47, 56],
-      [29, 56, 27, 26],
-      [38, 56, 38, 74],
-    ],
-    load: { at: "hand", kind: "handle" },
-  },
-
-  // ── Crunches ──────────────────────────────────────────────────────────
-  ab_crunch_machine: {
-    // Seated, the handles by the shoulders, curling forward.
-    poses: [
-      {
-        ...pose([33, 22], [33, 30], [34, 52], [38, 26], [49, 67]),
-        elbow: [44, 33],
-      },
-      {
-        ...pose([48, 33], [42, 38], [34, 52], [46, 36], [49, 67]),
-        elbow: [52, 44],
-      },
-    ],
-    props: [
-      [29, 56, 47, 56],
-      [29, 56, 27, 26],
-      [38, 56, 38, 74],
-    ],
-    load: { at: "hand", kind: "handle" },
-  },
-  cable_crunch: {
-    // Kneeling under the pulley, the rope by the head, bending down.
-    poses: [
-      {
-        head: [47, 28],
-        neck: [44, 35],
-        hip: [42, 57],
-        elbow: [53, 42],
-        hand: [48, 32],
-        knee: [44, 72],
-        foot: [30, 73],
-      },
-      {
-        head: [62, 54],
-        neck: [56, 50],
-        hip: [42, 57],
-        elbow: [62, 61],
-        hand: [60, 53],
-        knee: [44, 72],
-        foot: [30, 73],
-      },
-    ],
-    props: [[66, 4, 66, 74]],
-    load: { at: "hand", kind: "handle" },
-  },
 
   // ── Legs ──────────────────────────────────────────────────────────────
   bulgarian_split_squat: {
@@ -625,34 +464,17 @@ export const MOVE_VARIANTS: Readonly<Record<string, Move>> = {
     load: { at: "hand", kind: "dumbbell" },
   },
 
-  // ── Rear delts and triceps ────────────────────────────────────────────
-  reverse_pec_deck: {
-    // Seated, the chest on the pad, the arms opening back.
-    poses: [
-      { ...uprightPose([58, 35], 1), elbow: [47, 35] },
-      { ...uprightPose([15, 32]), elbow: [25, 33] },
-    ],
-    props: [[42, 30, 42, 52], [42, 52, 46, 74], ...STOOL],
-    load: { at: "hand", kind: "handle" },
-  },
-  triceps_machine: {
-    // Seated, the elbows on the pad, pushing the handles down.
-    poses: [
-      { ...pose([35, 26], [34, 34], [32, 56], [44, 29], [46, 73]), elbow: [45, 40] },
-      { ...pose([35, 26], [34, 34], [32, 56], [54, 49], [46, 73]), elbow: [45, 40] },
-    ],
-    props: [[38, 43, 51, 43], [49, 43, 49, 74], ...STOOL],
-    load: { at: "hand", kind: "handle" },
-  },
-
   // ── Cardio ────────────────────────────────────────────────────────────
   curved_treadmill: {
+    // The belt curves up at both ends; no motor, the runner drives it.
     poses: [curvedRunPose(true), curvedRunPose(false)],
-    props: [
-      [16, 68, 30, 74],
-      [30, 74, 52, 74],
-      [52, 74, 66, 68],
-      [68, 28, 68, 74],
+    machine: [
+      { kind: "pad", at: [22, 70.5], size: [16, 3], angle: 24 },
+      { kind: "pad", at: [41, 73.5], size: [24, 3] },
+      { kind: "pad", at: [60, 70.5], size: [16, 3], angle: -24 },
+      { kind: "tube", from: [70, 72], to: [65, 30] },
+      { kind: "tube", from: [65, 30], to: [55, 32] },
+      { kind: "pad", at: [67, 27], size: [9, 4], angle: -20 },
     ],
     seconds: 0.9,
   },

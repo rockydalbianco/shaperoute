@@ -1553,6 +1553,19 @@ la F3 va con la build Wear di 527.
   quella partita (o saltare gli id già visti).
 - **F3 — Wear OS**: dopo la build Wear (TASK-527).
 
+**Dove si riparte (2026-12-17)**: F1 #2322 e F2a #2325 unite in `main`
+il 2026-12-16. F2b #2328 in bozza, con `main` unito dopo la H2b (#2313)
+e i testi del tennis sul polso aggiunti; aspetta il turno di
+compilazione sul Mac del Coordinatore (coda: 603 → 294 → 620 → 618 →
+609 → 619B → 611 → 552 F), poi `main`. Restano, in una sessione nuova:
+(1) il montaggio di `useWatchMatch` dove vive la partita dal vivo
+(`MatchLive.tsx`, `BasketLive.tsx`, `TennisLive.tsx`, o
+`FreeRunScreen.tsx`) con la lista al Coordinatore; (2) il golf sul polso
+dopo la C4 in `main` (tasti «Colpo» e «Putt», `golfState.ts`); (3) la
+F1b, con la regola scritta sopra (i tocchi del file non contano se il
+telefono ha registrato la partita); (4) a fine parte: build nativa, prova
+sul polso, accensione `WATCH_MATCH_ON` coi sei sport, poi OTA; (5) F3.
+
 **Le risposte dell'utente** (2026-12-16, una domanda per volta):
 
 1. **I tasti sul polso** («Sì, tutti»): gli stessi del telefono. Calcio e

@@ -83,6 +83,13 @@ docs/tasks/TASK-618.md
   rifiuta chiavi sconosciute: `gym_catalog.py` sul server prima dell'OTA.
 - 2026-12-16: l'utente approva le guide delle 11 macchine in cinque lingue
   («Sì, approvo»), testo in `out/TASK-618/B_guides.py`.
+- 2026-12-17: quattro turni al simulatore fermati per il carico del Mac
+  (fino a 201 all'apertura di Expo Go). Decisione del Coordinatore: #2316
+  passa «pronta» senza foto del simulatore, sulla base delle figure approvate
+  in galleria (stessi dati di `moves.ts`/`figureParts.ts`); la prova vera la
+  fa l'utente sull'app di prova dopo la prossima pubblicazione preview.
+  Parte B pronta in locale (`feat/TASK-618-b-new-machines` 55cd0902):
+  aspetta 619 B in main.
 
 ## Esito
 

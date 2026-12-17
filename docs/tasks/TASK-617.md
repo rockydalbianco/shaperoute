@@ -136,6 +136,9 @@ lista dei file; i18n in coda dopo 612 B e 552 J2):
 1. **Dove sta il libretto** (2026-12-17): «Sì, così» — la proposta: la
    scheda sotto «I tuoi voli» in «Today» e in «Draw», con «Quest'anno» e
    «In totale»; la pagina completa si apre toccandola.
+2. **Cosa contano le ore** (2026-12-17): «Sì, così» — il tempo
+   registrato (`duration_s` dell'API), come «I tuoi voli» e il post; nel
+   hike & fly conta anche il tratto a piedi. Nessun campo nuovo sul server.
 
 ## Testi (bozza, da approvare dall'utente nelle cinque lingue)
 

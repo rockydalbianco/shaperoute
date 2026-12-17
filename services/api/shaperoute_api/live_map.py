@@ -31,8 +31,15 @@ shown once the person has left it either (the user's choice 19,
 2026-12-12): nothing while that place is within HIDDEN_NOW_M of where the
 person was one more STRANGER_DELAY before, so a place shows only when the
 person was moving into it and out of it, and after a stop the dot comes
-back about five minutes later. A stop shorter than those minutes can
-still show: see docs/API.md. And nothing while
+back about five minutes later. And a short stop is not shown either (the
+user's choice 20, 2026-12-12): nothing while the place of a minute
+before, or of a minute after, is within STILL_M of it. Moving, the phone
+sends a point every few seconds; standing still it sends none, so the
+place of the minute after is the same point. Every stop of two minutes
+and more is hidden; a stop of D minutes still shows, for a whole minute,
+when D < 2 - 100/v_in - 100/v_out (v in m/min): under ~0.7 minutes
+running, ~1.8 driving. Who goes slower than 6 km/h for a minute blinks
+off for strangers. And nothing while
 that place, or the centre of its cell, is within HIDDEN_START_M of where
 the share began: the place a share starts from, and often ends at, is
 never shown. A
@@ -93,6 +100,11 @@ HIDDEN_NOW_M = 500.0
 # phone's clock against the server's: one this far behind is not shown to
 # strangers at all.
 STILL_AFTER = timedelta(minutes=2)
+# The user's choice 20 (2026-12-12): no dot for a stranger while the place
+# it would see is this near to the place of a minute before or after it,
+# 6 km/h over a minute, as HIDDEN_NOW_M over STRANGER_DELAY.
+STILL_M = 100.0
+STILL_LOOK = timedelta(minutes=1)
 STRANGER_EVERY = timedelta(minutes=1)
 # The user's choice 15 (2026-12-10): a stranger sees where somebody was
 # five minutes ago, so the end of an activity never shows.
@@ -234,6 +246,8 @@ _SEEN_SQL = (
     " s.updated_at - last.at AS no_point_for,"
     " last.lat AS lat, last.lon AS lon, slow.lat AS slow_lat, slow.lon AS slow_lon,"
     " earlier.lat AS earlier_lat, earlier.lon AS earlier_lon,"
+    " before.lat AS before_lat, before.lon AS before_lon,"
+    " after.lat AS after_lat, after.lon AS after_lon,"
     " first.lat AS first_lat, first.lon AS first_lon"
     " FROM live_map_shares ms"
     " JOIN live_shares s ON s.id = ms.share_id"
@@ -257,6 +271,21 @@ _SEEN_SQL = (
     " AND at <= LEAST(%(slow)s, s.updated_at - %(delay)s)"
     " + LEAST(last.at - s.updated_at, interval '0') - %(delay)s"
     " ORDER BY id DESC LIMIT 1) earlier"
+    " ON TRUE"
+    # Where it was a %(look)s before and after `slow`: the same threshold,
+    # moved by that much. `after` is never later than the latest point:
+    # `slow` is at least %(delay)s before it.
+    " LEFT JOIN LATERAL (SELECT lat, lon FROM live_share_points"
+    " WHERE share_id = s.id"
+    " AND at <= LEAST(%(slow)s, s.updated_at - %(delay)s)"
+    " + LEAST(last.at - s.updated_at, interval '0') - %(look)s"
+    " ORDER BY id DESC LIMIT 1) before"
+    " ON TRUE"
+    " LEFT JOIN LATERAL (SELECT lat, lon FROM live_share_points"
+    " WHERE share_id = s.id"
+    " AND at <= LEAST(%(slow)s, s.updated_at - %(delay)s)"
+    " + LEAST(last.at - s.updated_at, interval '0') + %(look)s"
+    " ORDER BY id DESC LIMIT 1) after"
     " ON TRUE"
     " WHERE s.stopped_at IS NULL AND s.finished_at IS NULL"
     " AND s.expires_at > %(now)s AND s.updated_at > %(fresh)s"
@@ -296,7 +325,7 @@ def _dot(row: DictRow) -> LiveMapDotBody | None:
     """What the viewer gets of a share on the map; None for a stranger's
     share that shows nothing yet (its first STRANGER_DELAY), or was too
     near where it began, or is still too near where it was then, or
-    stands still, or stood still there."""
+    stands still, or stood still there, even for a short while."""
     stats: dict[str, Any] = row["stats"] or {}
     near: bool = row["near"]
     if near:
@@ -330,6 +359,15 @@ def _dot(row: DictRow) -> LiveMapDotBody | None:
         )
         if distance_m(earlier, slow) < HIDDEN_NOW_M:
             return None
+        # A short stop: a minute before or after, it was already, or still,
+        # near that place. With no point a minute older, where it began.
+        for side in ("before", "after"):
+            if row[f"{side}_lat"] is None:
+                other = first
+            else:
+                other = (row[f"{side}_lat"], row[f"{side}_lon"])
+            if distance_m(other, slow) < STILL_M:
+                return None
     return LiveMapDotBody(
         person=_person(row),
         activity=row["activity"],
@@ -360,6 +398,7 @@ def shown_share(conn: Any, viewer_id: int, owner_id: int, now: datetime) -> UUID
             "fresh": now - STALE_AFTER,
             "slow": stranger_time(now),
             "delay": STRANGER_DELAY,
+            "look": STILL_LOOK,
         },
     ).fetchall()
     for row in rows:
@@ -454,6 +493,7 @@ class LiveMap:
                     "fresh": now - STALE_AFTER,
                     "slow": stranger_time(now),
                     "delay": STRANGER_DELAY,
+                    "look": STILL_LOOK,
                     "south": box.south - BOX_MARGIN_DEG,
                     "north": box.north + BOX_MARGIN_DEG,
                     "west": box.west - BOX_MARGIN_DEG,

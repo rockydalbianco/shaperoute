@@ -1,0 +1,34 @@
+import reads from "@shaperoute/shared-types/fixtures/reads.json";
+
+import { READS, reads as said, readsHeaders } from "./reads";
+
+// What the app says it reads about a match of basketball, tennis or padel
+// indoors (TASK-552 part D1b-A): `indoor_court` only while the court
+// matches are on, so that until then the header is the one of before and
+// the API never sends this phone one (docs/API.md, reads.py).
+
+const mockSwitch = { on: false };
+
+jest.mock("../match/courtOn", () => ({
+  get COURT_MATCHES_ON() {
+    return mockSwitch.on;
+  },
+}));
+
+afterEach(() => {
+  mockSwitch.on = false;
+});
+
+test("off: the header is the one of before, without `indoor_court`", () => {
+  expect(said()).not.toContain("indoor_court");
+  expect(readsHeaders()).toEqual({ "X-MuW-Reads": `${reads.this_app},photo_urls` });
+});
+
+test("on: `indoor_court` is said after everything of before, a kind the API knows", () => {
+  const before = said();
+  mockSwitch.on = true;
+  expect(said()).toEqual([...before, "indoor_court"]);
+  expect(reads.kinds).toContain("indoor_court");
+  expect(said()).toContain("indoor");
+  expect(READS).not.toContain("indoor_court");
+});

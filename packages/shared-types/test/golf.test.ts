@@ -1,17 +1,21 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import courses from "../fixtures/golf-courses.json" with { type: "json" };
 import list from "../fixtures/golf-round-list.json" with { type: "json" };
 import saved from "../fixtures/golf-round.json" with { type: "json" };
 import request from "../fixtures/golf-round-request.json" with { type: "json" };
 import {
   GOLF_COURSE_NAME_MAX,
+  GOLF_COURSES_MAX,
+  GOLF_COURSES_NEAR_M,
   GOLF_HOLE_COUNTS,
   GOLF_HOLES_MAX,
   GOLF_OSM_ID_PATTERN,
   GOLF_PAR_MAX,
   GOLF_PAR_MIN,
   GOLF_STROKES_MAX,
+  type GolfCourses,
   type GolfRound,
   type GolfRoundList,
   type GolfRoundRequest,
@@ -112,4 +116,36 @@ test("the example answer is the example round, with what the API adds", () => {
   );
   const played = season.rounds.find((row) => row.id === answer.id);
   assert.deepEqual(answer.score, played?.score);
+});
+
+test("the example courses keep the limits, the nearest first", () => {
+  const answer = courses as GolfCourses;
+  assert.ok(answer.courses.length <= GOLF_COURSES_MAX);
+  const away = answer.courses.map((course) => course.distance_m);
+  assert.deepEqual(
+    away,
+    [...away].sort((a, b) => a - b),
+  );
+  for (const course of answer.courses) {
+    assert.match(course.id, GOLF_OSM_ID_PATTERN);
+    assert.ok(course.distance_m <= GOLF_COURSES_NEAR_M);
+    const numbers = course.holes.map((hole) => hole.number);
+    assert.deepEqual(
+      numbers,
+      [...numbers].sort((a, b) => a - b),
+    );
+    for (const hole of course.holes) {
+      assert.ok(hole.number >= 1 && hole.number <= GOLF_HOLES_MAX);
+      assert.ok(hole.par >= GOLF_PAR_MIN && hole.par <= GOLF_PAR_MAX);
+      if (hole.green !== null) {
+        for (const point of [hole.green.front, hole.green.middle, hole.green.back]) {
+          assert.equal(point.length, 2);
+        }
+      }
+    }
+  }
+  // The example has a hole with its green and one without.
+  const holes = answer.courses.flatMap((course) => course.holes);
+  assert.ok(holes.some((hole) => hole.green !== null));
+  assert.ok(holes.some((hole) => hole.green === null));
 });

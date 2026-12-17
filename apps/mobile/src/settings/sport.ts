@@ -173,12 +173,12 @@ export const ALL_SPORTS: readonly SportOption[] = [
   // TASK-378 part A and its migration 0052, the user's «Sì, accendili».
   fromProfile("bike", true),
   fromProfile("gravel", true),
-  fromProfile("mtb", true),
   // An e-bike ride is asked as "e_biking" (activityOf), 10-30 km on the
   // bike's network, on the phone too (TASK-605 part A2, ADR-0471). «Soon»
-  // until the server has part A1 and its migration 0120 (step 52) and the
-  // user says yes: turning it on is a small PR of its own.
+  // until the server has parts A1 and A1b (steps 52 and 53) and the user
+  // says yes: turning it on is a small PR of its own, with the site.
   fromProfile("ebike", false),
+  fromProfile("mtb", true),
   // Inline skating is asked as "inline_skating" (activityOf), 5-30 km on
   // the server's own network (TASK-380 part B); on since the server has part
   // A and its migration 0055, the user's «appena pronto».

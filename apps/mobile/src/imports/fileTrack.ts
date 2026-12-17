@@ -125,7 +125,7 @@ export function sportOfWord(word: string): Activity | null {
     return "running";
   }
   // An e-bike ride (TASK-605): MuW's «e_biking», Strava's «EBikeRide»;
-  // Garmin's «e_bike_mountain» stays an MTB ride, as in a FIT file.
+  // Garmin's «e_bike_mountain» is no e-bike ride of MuW's: a ride, as before.
   if (joined.includes("ebik") && !joined.includes("mountain")) {
     return eBikeRide();
   }

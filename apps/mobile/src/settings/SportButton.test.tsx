@@ -116,7 +116,7 @@ test("the app's menu ends with «Paragliding», as «Settings» (TASK-305 R2)", 
   // (TASK-414 B), the snowshoes (TASK-413), mountaineering (TASK-463 C),
   // stretching (TASK-475 C), yoga (TASK-531 B4) and the four water sports
   // (TASK-533 B3).
-  expect(screen.getAllByRole("radio")).toHaveLength(23);
+  expect(screen.getAllByRole("radio")).toHaveLength(28);
   expect(screen.queryByLabelText("Paragliding, coming soon")).toBeNull();
   await fireEvent.press(screen.getByRole("radio", { name: "Paragliding" }));
   expect(saveSport).toHaveBeenCalledWith("paragliding");

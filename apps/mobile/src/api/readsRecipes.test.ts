@@ -7,6 +7,10 @@ import { READS, reads as said, readsHeaders, readsHeadersWith } from "./reads";
 // the header is the one of before and the API never sends this phone a
 // recipe post. `this_app` of the JSON gets `recipes` with part E.
 
+// The court matches are on since TASK-552 part K; this file tells the
+// switch of the sleep alone, with them off.
+jest.mock("../match/courtOn", () => ({ COURT_MATCHES_ON: false }));
+
 const mockSwitch = { on: false };
 
 jest.mock("../nutrition/userRecipes/userRecipesOn", () => ({

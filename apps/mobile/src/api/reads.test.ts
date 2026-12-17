@@ -24,7 +24,11 @@ test("the header and the activities of before are the API's", () => {
 });
 
 test("this app says every activity it can save, and only values the API knows", () => {
-  expect(readsHeaders()).toEqual({ "X-MuW-Reads": `${fixture.this_app},photo_urls` });
+  // With the court matches on (TASK-552 part K): `indoor_court` after the
+  // kinds of `this_app`, `court_badges` after `photo_urls`.
+  expect(readsHeaders()).toEqual({
+    "X-MuW-Reads": `${fixture.this_app},indoor_court,photo_urls,court_badges`,
+  });
   expect([...OLD_APP_ACTIVITIES, ...READS]).toEqual([
     ...RUN_ACTIVITIES,
     "trackless",
@@ -57,8 +61,9 @@ test("a stretching routine posted is said, now that the Feed shows one (TASK-466
 });
 
 test("the post of a night is said, now that the sleep is on (TASK-467 C)", () => {
-  expect(reads()).toEqual([...READS, "sleep"]);
+  expect(reads()).toEqual([...READS, "sleep", "indoor_court"]);
   expect(fixture.kinds).toContain("sleep");
+  expect(fixture.kinds).toContain("indoor_court");
 });
 
 test("a swim in a pool is said, now that the app records one (TASK-400 B)", () => {
@@ -77,9 +82,9 @@ test("the pictures of people as addresses are said, now that every screen reads 
 });
 
 test("the badges of a court are said only while their sports are on (TASK-552 G4)", () => {
-  // Off, as in every build until the switch-on: the header of before.
-  expect(readsHeaders()["X-MuW-Reads"].split(",")).not.toContain("court_badges");
-  expect(says()).toEqual(SAYS);
+  // On since part K (2026-12-17).
+  expect(readsHeaders()["X-MuW-Reads"].split(",")).toContain("court_badges");
+  expect(says()).toEqual([...SAYS, "court_badges"]);
   expect(says(false)).toEqual(["photo_urls"]);
   expect(says(true)).toEqual(["photo_urls", "court_badges"]);
   // Not a kind of post: the API's list of kinds does not have it.

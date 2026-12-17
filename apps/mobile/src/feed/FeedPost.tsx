@@ -24,9 +24,7 @@ import { isGymPlanPosted } from "../api/planPosts";
 import { isStretchRoutinePosted } from "../api/stretchRoutines";
 import { cityName } from "../explore/recommendedRoutes";
 import { RouteThumb } from "../explore/RouteThumb";
-import { GymTile } from "../gym/GymTile";
-import { mainExercises } from "../gym/mainExercises";
-import { NewLevels } from "../gym/NewLevels";
+import { GymFeedSummary, gymPageHeight } from "../gym/GymFeedSummary";
 import { useGymExercises } from "../gym/useGymExercises";
 import { isPoolLine, PoolTile } from "../pool/PoolTile";
 import { usePoolFigures } from "../pool/usePoolFigures";
@@ -410,13 +408,15 @@ export function FeedPost({ post, width, onOpen }: Props) {
   ) : indoorMatch ? (
     <IndoorTile activity={post.activity} width={width} height={drawingHeight(width)} />
   ) : gym ? (
-    <GymTile
+    <GymFeedSummary
       width={width}
-      height={drawingHeight(width)}
+      minHeight={photos.length === 0 ? drawingHeight(width) : gymPageHeight(width)}
+      paged={photos.length > 0}
       durationS={isShown(post) ? post.drawing.duration_s : post.minutes * 60}
-      exercises={exercises === null ? [] : mainExercises(exercises.sets, language)}
+      exercises={exercises}
       kcal={gymPostEnergy(post, exercises)}
       heartBpm={exercises?.heart_avg_bpm ?? null}
+      language={language}
     />
   ) : (
     <RouteMap
@@ -448,8 +448,6 @@ export function FeedPost({ post, width, onOpen }: Props) {
           kcal={factsEnergy(post, exercises)}
         />
       )}
-      {/* The figures this workout reached first (TASK-385 E). */}
-      {gym && <NewLevels exercises={exercises} />}
     </View>
   );
   // Over a photo, on a capsule of glass laid inside it, 8 pt from its edges
@@ -608,16 +606,22 @@ export function FeedPost({ post, width, onOpen }: Props) {
                     <>
                       <Image
                         testID="feed-photo"
-                        style={[StyleSheet.absoluteFill, styles.photo]}
+                        style={[
+                          StyleSheet.absoluteFill,
+                          styles.photo,
+                          gym && styles.photoWhole,
+                        ]}
                         source={photo.source}
-                        resizeMode="cover"
+                        // At the gym the whole photo on a 4:5 page, never
+                        // cut (TASK-620, ADR-0474).
+                        resizeMode={gym ? "contain" : "cover"}
                         accessible={false}
                       />
                       {wordsOnPhoto}
                       {/* The items worn, under the page counter (TASK-394). */}
                       <OutfitTagLayer
                         photo={photo.drawn}
-                        fit="cover"
+                        fit={gym ? "contain" : "cover"}
                         toggle="hanger"
                         author={author}
                         hangerStyle={{ top: space.xxl + space.sm, left: space.md }}
@@ -887,6 +891,10 @@ const styles = StyleSheet.create({
   },
   photo: {
     backgroundColor: color.surfaceRaised,
+  },
+  // Round a whole photo at the gym, the dark of a photo's frame.
+  photoWhole: {
+    backgroundColor: color.scrim,
   },
   // A capsule of glass laid on the photo (TASK-469 A4c): `segmentTrackFace`.
   counter: {

@@ -261,6 +261,11 @@ Dopo TASK-610 A (#2318) e B, che toccano gli stessi file delle uscite:
   2026-12-17).
 - **A server**: aspetta #2318 (610 A) in `main`; poi la lista esatta dei
   file al Coordinatore e il suo via.
+- **L'ordine sui gruppi** (Coordinatore, 2026-12-17): #2318 armata; 612 A
+  parte da `main` dopo #2318, al via del Coordinatore; quando 610 B1
+  (`group_runs.py`, `COLUMNS` con il `LEFT JOIN` su `group_run_series`)
+  entra, 612 A unisce `main`. Lato app **612 B viene prima** di 610 B2
+  (`GroupRunPage.tsx`, i18n).
 - **PR della privacy**, al turno del Coordinatore: nella stessa PR anche la
   parola «water» / «acqua» nell'elenco dei dati che restano sul telefono
   (TASK-611, sì dell'utente «Sì, al prossimo giro»), nelle cinque lingue.

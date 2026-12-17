@@ -14,6 +14,8 @@ import { forgetWorkoutOf } from "../gym/workoutStore";
 import { forgetCourtMatchesOf } from "../match/courtOut";
 import { forgetCourtMatchOf } from "../match/courtStore";
 import { INDOOR_MATCH_FILE } from "../match/indoorMatchStore";
+import { COURT_INDOOR_OUTBOX_FILE } from "../match/courtIndoorOut";
+import { COURT_INDOOR_FILE } from "../match/courtIndoorStore";
 import { INDOOR_OUTBOX_FILE } from "../match/indoorOutbox";
 import { forgetMatchesOf } from "../match/matchOut";
 import { forgetNamesOf } from "../match/matchNames";
@@ -131,6 +133,10 @@ export function forgetPhoneDataOf(owner: number): void {
     // part B6b).
     INDOOR_MATCH_FILE,
     INDOOR_OUTBOX_FILE,
+    // Its match of basketball, tennis or padel indoors under way and those
+    // waiting for the API (part D1b-A).
+    COURT_INDOOR_FILE,
+    COURT_INDOOR_OUTBOX_FILE,
     // This morning's «How do you feel?» (TASK-603 part B2).
     FEELING_FILE,
     // The morning notification's setting of «Ready today?» (part B3).

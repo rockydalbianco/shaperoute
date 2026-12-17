@@ -148,8 +148,10 @@ describe("«Privacy» is final, approved by the user (TASK-237 D)", () => {
     // Redated for «Ready today?», on the phone only (TASK-603).
     // And for a shape that stays with the group when who started it
     // deletes the account (TASK-602).
+    // Redated for the golf courses, holes and greens asked of OpenStreetMap
+    // at the start of a round (TASK-552 part C2).
     expect(content.privacy.updated).toMatch(
-      /^12 December 2026$|^12 dicembre 2026$|^12\. Dezember 2026$|^12 décembre 2026$|^12 de diciembre de 2026$/,
+      /^16 December 2026$|^16 dicembre 2026$|^16\. Dezember 2026$|^16 décembre 2026$|^16 de diciembre de 2026$/,
     );
   });
 

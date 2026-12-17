@@ -9,6 +9,8 @@ import {
   type LiveUpdate,
 } from "@shaperoute/shared-types";
 
+import { metresBetween } from "../map/coordinates";
+import { MIN_STEP_M } from "../navigation/trackRecorder";
 import type { LiveAnswer } from "./liveShareApi";
 
 /**
@@ -35,6 +37,11 @@ export const POINTS_PER_UPDATE = LIVE_POINTS_PER_UPDATE_MAX;
 export const QUEUE_MAX = 500;
 /** Times the end is sent before giving up: the link expires by itself. */
 export const FINISH_TRIES = 4;
+/** A fix nearer than this to the last point kept, or than its own error
+ * when that is larger, is not a move (TASK-592, review of #2317): a phone
+ * standing still indoors keeps finding itself a few tens of metres away,
+ * and the map would take those for steps. */
+export const STILL_STEP_M = MIN_STEP_M;
 
 /** Why a link is over on the phone. */
 export type LiveEnd = "finished" | "stopped" | "ended";
@@ -57,6 +64,8 @@ export type LiveSharerDeps = {
 export class LiveSharer {
   private queue: QueuedPoint[] = [];
   private lastPointMs: number | null = null;
+  /** Where the last point kept was. */
+  private lastPlace: [number, number] | null = null;
   /** The last update tried, and the state it carried. */
   private lastTryMs: number | null = null;
   private lastTryState: LiveState | null = null;
@@ -80,8 +89,10 @@ export class LiveSharer {
     return this.queue.length;
   }
 
-  /** A fix of the position task. Kept while moving, one every 5 s. */
-  point(lat: number, lon: number, atMs: number): void {
+  /** A fix of the position task. Kept while moving, one every 5 s; with
+   * its error in metres, only when it moved more than that (at least
+   * STILL_STEP_M) from the last point kept. Without it, as it comes. */
+  point(lat: number, lon: number, atMs: number, accuracyM: number | null = null): void {
     if (this.over !== null || this.finishing || this.deps.state() !== "live") {
       return;
     }
@@ -91,7 +102,16 @@ export class LiveSharer {
     if (this.lastPointMs !== null && atMs - this.lastPointMs < POINT_EVERY_MS) {
       return;
     }
+    if (
+      accuracyM !== null &&
+      Number.isFinite(accuracyM) &&
+      this.lastPlace !== null &&
+      metresBetween(this.lastPlace, [lat, lon]) < Math.max(accuracyM, STILL_STEP_M)
+    ) {
+      return;
+    }
     this.lastPointMs = atMs;
+    this.lastPlace = [lat, lon];
     this.queue.push({ lat, lon, atMs });
     if (this.queue.length > QUEUE_MAX) {
       this.queue.splice(0, this.queue.length - QUEUE_MAX);

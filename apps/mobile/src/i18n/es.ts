@@ -5421,6 +5421,11 @@ export const ES: Table = {
   Error: "Error",
   "Set {number}": "Set {number}",
   // end of TASK-552 H2b
+  // TASK-615 part A: «Send my landing spot» on a flight"s end (the user"s
+  // yes of 2026-12-16).
+  "Send my landing spot": "Enviar mi punto de aterrizaje",
+  "Landed at {time}, I'm here: {link}": "Aterrizaje a las {time}, estoy aquí: {link}",
+  // end of TASK-615
   // TASK-603-C2: the bike on the FTP in «Ready today?» (texts to approve
   // with the screens).
   "{reps} × {minutes} min at {low}–{high} W, {rest} min easy between":

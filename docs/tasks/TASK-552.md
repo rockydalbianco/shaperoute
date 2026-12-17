@@ -1359,12 +1359,24 @@ apps/mobile/src/match/courtIndoorOut.ts              (nuovo: la coda corsa + par
 apps/mobile/src/match/courtIndoorOut.test.ts         (nuovo)
 apps/mobile/src/match/useCourtIndoorOutbox.ts        (nuovo: «Save» e l'invio)
 apps/mobile/src/match/useCourtIndoorOutbox.test.tsx  (nuovo)
-apps/mobile/src/match/indoorChoice.ts                («Indoors» ricordato anche per i tre sport)
-apps/mobile/src/match/indoorChoiceCourt.test.ts      (nuovo)
+apps/mobile/src/match/courtIndoorChoice.ts          (nuovo: «Indoors» ricordato per i tre sport)
+apps/mobile/src/match/courtIndoorChoice.test.ts     (nuovo)
 apps/mobile/src/api/reads.ts                         (a turno: indoor_court solo con COURT_MATCHES_ON)
 apps/mobile/src/api/readsIndoorCourt.test.ts         (nuovo)
 apps/mobile/src/account/phoneOwners.ts               (a turno: i due file nuovi dell'account)
+apps/mobile/src/account/phoneOwnersCourtIndoor.test.ts  (nuovo)
 ```
+
+«Indoors» dei tre sport ha un file suo (`courtIndoorChoice.ts`) invece di
+allargare `indoorChoice.ts`: le prove del calcio fissano il contenuto di
+quel file, e così restano intatte (deciso dall'agente su delega
+dell'utente, approvato dal Coordinatore il 2026-12-17).
+
+**Esito della D1b-A1** (2026-12-17): PR #2331, f24ab7f2; test locali verdi
+(i 9 file nuovi, reads, phoneOwners, fixtureContract e le guardie), tsc,
+eslint, prettier. Condizione del Coordinatore per la A2: con
+`COURT_MATCHES_ON` spento la scheda dei tre sport non mostra «Indoors»
+(prova nella A2).
 
 **D1b-A2 — le schermate** (dopo la A1):
 

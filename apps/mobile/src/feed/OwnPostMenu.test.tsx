@@ -334,3 +334,27 @@ test("a session that ended while finding the activity is told", async () => {
   await waitFor(() => expect(sessionEnded).toHaveBeenCalledWith(TOKEN));
   expect(mockOpened).not.toHaveBeenCalled();
 });
+
+test("two activities of the post's moment: no form opened", async () => {
+  const fetchFn: jest.Mock = answers({
+    status: 200,
+    body: {
+      activities: [activity("one", STARTED), activity("two", STARTED)],
+      next: null,
+      total: 2,
+    },
+  });
+  await show(fetchFn, false);
+  await fireEvent.press(await screen.findByTestId("own-post-menu"));
+  await fireEvent.press(await screen.findByRole("button", { name: "Edit post" }));
+  expect(await screen.findByText("Something went wrong.")).toBeOnTheScreen();
+  expect(mockOpened).not.toHaveBeenCalled();
+});
+
+test("nothing is asked for «Edit post» until it is tapped", async () => {
+  const fetchFn: jest.Mock = answers();
+  await show(fetchFn, false);
+  await fireEvent.press(await screen.findByTestId("own-post-menu"));
+  await screen.findByRole("button", { name: "Edit post" });
+  expect(fetchFn).not.toHaveBeenCalled();
+});

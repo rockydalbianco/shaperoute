@@ -5391,4 +5391,12 @@ export const IT: Table = {
   "Add a glass of {size}": "Aggiungi un bicchiere da {size}",
   "Remove a glass": "Togli un bicchiere",
   // end of TASK-611
+  // TASK-614: recent foods and same as yesterday in the diary
+  Recent: "Recenti",
+  "Same as yesterday": "Come ieri",
+  "Same as the day before": "Come il giorno prima",
+  "Add {food}, {grams} g, {kcal}": "Aggiungi {food}, {grams} g, {kcal}",
+  "{meal}: same as yesterday": "{meal}: come ieri",
+  "{meal}: same as the day before": "{meal}: come il giorno prima",
+  // end of TASK-614
 };

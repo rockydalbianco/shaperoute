@@ -238,5 +238,7 @@ def test_the_migration_adds_ski_touring_to_runs_only_and_keeps_the_rest(
         "yoga",
         # The field sports (TASK-552).
         *FIELD,
+        # The e-bike (0120, TASK-605).
+        "e_biking",
     }
     assert set(get_args(RunActivity)) - later <= set(after["runs_activity_check"])

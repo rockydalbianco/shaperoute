@@ -155,6 +155,7 @@ RunActivity = Literal[
     "wheelchair",
     "walking",
     "gravel_biking",
+    "e_biking",
     "skiing",
     "xc_skiing",
     "ski_touring",

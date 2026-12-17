@@ -236,6 +236,29 @@ class Box:
 # server only shows later. And never later than %(delay)s before the
 # server last heard from the phone (`s.updated_at`): a share that goes
 # silent without ending stops there, it does not play its last minutes.
+# By the server's clock: a stranger's place is of %(slow)s (stranger_time),
+# and never later than %(delay)s before the server last heard from the
+# phone. By the phone's: as much further back as the latest point was
+# behind the server when its update came.
+_BY_SERVER = "LEAST(%(slow)s, s.updated_at - %(delay)s)"
+_BY_PHONE = f"{_BY_SERVER} + LEAST(last.at - s.updated_at, interval '0')"
+
+
+def _look(name: str, moved: str) -> str:
+    """The latest point by the phone's clock up to the threshold, `moved`
+    by as much, among the points that had reached the server by then
+    (migration 0121, `received_at`): whatever the phone's clock did, a
+    point that came that long ago was taken that long ago. One step of the
+    index (share_id, at, id)."""
+    return (
+        " LEFT JOIN LATERAL (SELECT lat, lon FROM live_share_points"
+        " WHERE share_id = s.id"
+        f" AND at <= {_BY_PHONE}{moved}"
+        f" AND received_at <= {_BY_SERVER}{moved}"
+        f" ORDER BY at DESC, id DESC LIMIT 1) {name} ON TRUE"
+    )
+
+
 _NEAR_SQL = f"(s.user_id = %(viewer)s OR {follows_sql('%(viewer)s', 's.user_id')})"
 _SEEN_SQL = (
     "SELECT s.id AS share_id, s.activity, s.paused, s.stats,"
@@ -257,37 +280,14 @@ _SEEN_SQL = (
     " JOIN LATERAL (SELECT lat, lon, at FROM live_share_points"
     " WHERE share_id = s.id ORDER BY id DESC LIMIT 1) last ON TRUE"
     " JOIN LATERAL (SELECT lat, lon FROM live_share_points"
-    " WHERE share_id = s.id ORDER BY id LIMIT 1) first ON TRUE"
-    " LEFT JOIN LATERAL (SELECT lat, lon FROM live_share_points"
-    " WHERE share_id = s.id"
-    " AND at <= LEAST(%(slow)s, s.updated_at - %(delay)s)"
-    " + LEAST(last.at - s.updated_at, interval '0')"
-    " ORDER BY id DESC LIMIT 1) slow"
-    " ON TRUE"
-    # Where it was one more %(delay)s before `slow`: the same threshold,
-    # that much further back.
-    " LEFT JOIN LATERAL (SELECT lat, lon FROM live_share_points"
-    " WHERE share_id = s.id"
-    " AND at <= LEAST(%(slow)s, s.updated_at - %(delay)s)"
-    " + LEAST(last.at - s.updated_at, interval '0') - %(delay)s"
-    " ORDER BY id DESC LIMIT 1) earlier"
-    " ON TRUE"
-    # Where it was a %(look)s before and after `slow`: the same threshold,
-    # moved by that much. `after` is never later than the latest point:
-    # `slow` is at least %(delay)s before it.
-    " LEFT JOIN LATERAL (SELECT lat, lon FROM live_share_points"
-    " WHERE share_id = s.id"
-    " AND at <= LEAST(%(slow)s, s.updated_at - %(delay)s)"
-    " + LEAST(last.at - s.updated_at, interval '0') - %(look)s"
-    " ORDER BY id DESC LIMIT 1) before"
-    " ON TRUE"
-    " LEFT JOIN LATERAL (SELECT lat, lon FROM live_share_points"
-    " WHERE share_id = s.id"
-    " AND at <= LEAST(%(slow)s, s.updated_at - %(delay)s)"
-    " + LEAST(last.at - s.updated_at, interval '0') + %(look)s"
-    " ORDER BY id DESC LIMIT 1) after"
-    " ON TRUE"
-    " WHERE s.stopped_at IS NULL AND s.finished_at IS NULL"
+    " WHERE share_id = s.id ORDER BY id LIMIT 1) first ON TRUE" + _look("slow", "")
+    # Where it was one more %(delay)s before `slow`.
+    + _look("earlier", " - %(delay)s")
+    # Where it was a %(look)s before and after `slow`. `after` is never
+    # later than the latest point: `slow` is at least %(delay)s before it.
+    + _look("before", " - %(look)s")
+    + _look("after", " + %(look)s")
+    + " WHERE s.stopped_at IS NULL AND s.finished_at IS NULL"
     " AND s.expires_at > %(now)s AND s.updated_at > %(fresh)s"
     " AND m.audience <> 'nobody'"
     " AND (s.user_id = %(viewer)s OR (NOT "

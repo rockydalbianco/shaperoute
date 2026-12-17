@@ -203,6 +203,8 @@ def test_the_migration_keeps_the_walk_of_0043(
         "wheelchair",
         # Recorded since 0095 (TASK-533), drawn since part G2b.
         "sailing",
+        # An e-bike ride with 0120 (TASK-605).
+        "e_biking",
     }
     assert before == [a for a in API_ACTIVITIES if a not in newer]
     shutil.copy(record[0], tmp_path / MIGRATION)

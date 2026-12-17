@@ -1,6 +1,8 @@
 import {
+  INDOOR_COURT_READ,
   PHOTOS_SOURCE,
   PLANS_READ,
+  READS_COURT_BADGES,
   READS_PHOTO_URLS,
   RECIPES_READ,
   ROUTINES_READ,
@@ -9,6 +11,7 @@ import {
 } from "@shaperoute/shared-types";
 
 import { sleepPostsOn } from "../health/sleepModules";
+import { COURT_MATCHES_ON } from "../match/courtOn";
 import { USER_RECIPES_ON } from "../nutrition/userRecipes/userRecipesOn";
 
 /**
@@ -68,10 +71,15 @@ export const READS: readonly string[] = [
  * `recipes`: the section of «Nutrition», the Feed and the profiles show a
  * recipe a member published, a drawing without a run. Off, as in every
  * build until part E, the app never says it and never receives one.
+ *
+ * And, while the court matches are on (TASK-552 part D1b-A), `indoor_court`:
+ * «My activities» and «Matches» show a match of basketball, tennis or
+ * padel indoors. Off, the app never receives one.
  */
 export function reads(): readonly string[] {
   const more = [
     ...(sleepPostsOn() ? [SLEEP_SOURCE] : []),
+    ...(COURT_MATCHES_ON ? [INDOOR_COURT_READ] : []),
     ...(USER_RECIPES_ON ? [RECIPES_READ] : []),
   ];
   return more.length === 0 ? READS : [...READS, ...more];
@@ -87,9 +95,20 @@ export function reads(): readonly string[] {
  */
 export const SAYS: readonly string[] = [READS_PHOTO_URLS];
 
+/**
+ * SAYS and, while the matches of basketball, tennis and padel are on
+ * (`COURT_MATCHES_ON`, TASK-552 part G4), `court_badges`: the profile then
+ * gives their badges, the matches of the five sports counted, and to its
+ * owner the sports of its matches. Off, the app says what it said before
+ * and the profile answers as before.
+ */
+export function says(courtOn: boolean = COURT_MATCHES_ON): readonly string[] {
+  return courtOn ? [...SAYS, READS_COURT_BADGES] : SAYS;
+}
+
 /** The header, for `ask` (accounts.ts). */
 export function readsHeaders(): Record<string, string> {
-  return { [READS_HEADER]: [...reads(), ...SAYS].join(",") };
+  return { [READS_HEADER]: [...reads(), ...says()].join(",") };
 }
 
 /**
@@ -99,5 +118,5 @@ export function readsHeaders(): Record<string, string> {
  * before leaves it out as every value it does not know.
  */
 export function readsHeadersWith(...more: string[]): Record<string, string> {
-  return { [READS_HEADER]: [...reads(), ...SAYS, ...more].join(",") };
+  return { [READS_HEADER]: [...reads(), ...says(), ...more].join(",") };
 }

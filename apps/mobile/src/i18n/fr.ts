@@ -5437,4 +5437,19 @@ export const FR: Table = {
   Error: "Faute",
   "Set {number}": "Set {number}",
   // end of TASK-552 H2b
+  // TASK-603-C2: the bike on the FTP in «Ready today?» (texts to approve
+  // with the screens).
+  "{reps} × {minutes} min at {low}–{high} W, {rest} min easy between":
+    "{reps} × {minutes} min à {low}–{high} W, {rest} min facile entre chaque",
+  "{reps} × {minutes} min hard but steady, {rest} min easy between":
+    "{reps} × {minutes} min dur mais régulier, {rest} min facile entre chaque",
+  "{minutes} min easy at {low}–{high} W": "{minutes} min facile à {low}–{high} W",
+  "Your FTP": "Ta FTP",
+  "My FTP": "Ma FTP",
+  "20-minute average": "Moyenne sur 20 minutes",
+  "MuW takes {percent}% of it as your FTP.": "MuW en prend {percent} % comme ta FTP.",
+  "Without it, the bike session goes by feel.":
+    "Sans elle, la séance de vélo se fait aux sensations.",
+  "Enter an FTP between {min} and {max} W.": "Saisis une FTP entre {min} et {max} W.",
+  // end of TASK-603-C2
 };

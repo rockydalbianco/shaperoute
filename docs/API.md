@@ -4595,15 +4595,17 @@ vogliono l'account.
   brevi (scelta 20 dell'utente, 2026-12-12): **niente** finché il posto di
   un minuto prima, o di un minuto dopo, è a meno di 100 m da quel posto
   (`STILL_M`, 6 km/h su un minuto). In movimento il telefono manda un
-  punto ogni pochi secondi; fermo non ne manda (sotto i 5 m), quindi il
-  posto di un minuto dopo è lo stesso punto. Ogni sosta di 2 minuti o più
+  punto ogni pochi secondi; fermo non ne manda (sotto i 5 m, o sotto
+  l'errore del fix quando è più grande: un telefono fermo al chiuso che si
+  ritrova a qualche decina di metri non si è mosso; `liveSharer.ts`),
+  quindi il posto di un minuto dopo è lo stesso punto. Ogni sosta di 2 minuti o più
   è nascosta. Resta aperta una sosta di D minuti con
   D < 2 − 100/v_arrivo − 100/v_partenza (v in m/min): meno di ~0,7 minuti
   di corsa, ~1,7 in bici e via in macchina, ~1,8 in macchina; quando si
   vede, si vede per un minuto intero (il posto di uno sconosciuto avanza
   di minuto in minuto). Per le soste di 2–5 minuti lasciate in fretta la
   sosta non si mostra, ma il punto prima o dopo il buco può essere nella
-  sua cella (condizione di accensione, TASK-592). Il prezzo, accettato: chi va sotto i 6 km/h
+  sua cella (scelta 21 dell'utente, 2026-12-16: va bene così). Il prezzo, accettato: chi va sotto i 6 km/h
   per un minuto (tornanti in salita, un incrocio) sparisce agli
   sconosciuti per un minuto o due, cinque minuti dopo. Fissato da
   `test_a_short_stop_left_fast_never_shows`.

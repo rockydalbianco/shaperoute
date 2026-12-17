@@ -98,3 +98,38 @@ describe("the watch's track", () => {
     });
   });
 });
+
+describe("the match's taps in the file (TASK-552 part F1b)", () => {
+  const withTaps = TRACKS.valid.find((entry) => entry.json.matchTaps !== undefined);
+
+  it("are read as the watch writes them", () => {
+    if (withTaps === undefined) {
+      throw new Error("no fixture with taps");
+    }
+    const read = decodeWatchTrack(withTaps.json);
+    expect(read.ok && read.track.matchTaps).toEqual(withTaps.json.matchTaps);
+  });
+
+  it("are absent from a file without them", () => {
+    const read = decodeWatchTrack(TRACKS.valid[0].json);
+    expect(read.ok && "matchTaps" in read.track).toBe(false);
+  });
+
+  it.each([
+    ["not a list", { id: "a", key: "goal", atMs: 1 }],
+    ["a tap without its id", [{ key: "goal", atMs: 1 }]],
+    ["an id too long", [{ id: "x".repeat(65), key: "goal", atMs: 1 }]],
+    ["a time before 1970", [{ id: "a", key: "goal", atMs: -1 }]],
+    [
+      "too many",
+      Array.from({ length: 401 }, (_, i) => ({ id: `t${i}`, key: "goal", atMs: i })),
+    ],
+  ])("not right (%s) leave the workout as it is, without taps", (_name, taps) => {
+    if (withTaps === undefined) {
+      throw new Error("no fixture with taps");
+    }
+    const read = decodeWatchTrack({ ...withTaps.json, matchTaps: taps });
+    expect(read.ok).toBe(true);
+    expect(read.ok && read.track.matchTaps).toBeUndefined();
+  });
+});

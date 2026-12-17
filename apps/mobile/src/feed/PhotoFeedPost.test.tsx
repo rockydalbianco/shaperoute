@@ -1,7 +1,7 @@
 /**
  * A post of photos only in «Feed» and on its page (TASK-312 part C2): its
- * photos without a map, its title and «Imported», the actions without
- * «Share»; on one's own, the settings find it by its id, change it with
+ * photos without a map, its title and «Imported», the actions with «Share»
+ * only for its link (TASK-482 part E3); on one's own, the settings find it by its id, change it with
  * «Save» and delete it after a yes.
  */
 import type { FeedPost, Session } from "@shaperoute/shared-types";
@@ -97,6 +97,19 @@ beforeEach(() => {
   files.clear();
 });
 
+test("with its owner's links on, «Share» gives its link alone (TASK-482 E3)", async () => {
+  const post = { ...examplePost(), post_links_on: true } as FeedPost;
+  await render(
+    around(<PhotoFeedPost post={shownPost(post)} width={320} onOpen={jest.fn()} />),
+  );
+  await fireEvent.press(screen.getByTestId("post-share"));
+  expect(screen.getByRole("button", { name: "Share link" })).toBeOnTheScreen();
+  // Not sent in a chat, no line for a poster or a photo.
+  for (const name of ["Send to a friend", "Poster and video", "Photo with track"]) {
+    expect(screen.queryByRole("button", { name })).toBeNull();
+  }
+});
+
 test("the example is read as a post of photos only, with no activity", () => {
   const post = examplePost();
   expect(post.source).toBe("photos");
@@ -105,7 +118,8 @@ test("the example is read as a post of photos only, with no activity", () => {
 });
 
 test("the card shows its photos, its title and «Imported», and no «Share»", async () => {
-  const post = examplePost();
+  // Its owner's links off (or an API before TASK-482 E): nothing to share.
+  const post = { ...examplePost(), linkable: false, post_links_on: false } as FeedPost;
   const onOpen = jest.fn();
   await render(
     around(<PhotoFeedPost post={shownPost(post)} width={320} onOpen={onOpen} />),

@@ -41,6 +41,10 @@ type Props = {
   visible: boolean;
   /** The post «Send to a friend» sends, as a pointer. */
   post: PostToSend;
+  /** False: no «Send to a friend», on a post that is not sent in a chat (a
+   * post of photos only, a night of sleep), shared by its link alone
+   * (TASK-482 part E3). */
+  toFriend?: boolean;
   /** One's own post: «Poster and video», what «Share» opened before
    * (TASK-231). Made when it is touched. None on somebody else's post: a
    * drawing of another member leaves the app as a picture with nobody's
@@ -68,6 +72,7 @@ type Props = {
 export function PostShareSheet({
   visible,
   post,
+  toFriend = true,
   poster,
   link,
   trackPhoto,
@@ -101,7 +106,7 @@ export function PostShareSheet({
         style={[styles.sheet, glassSheet, { paddingBottom: insets.bottom + space.sm }]}
       >
         {glassBack}
-        {sendable && (
+        {sendable && toFriend && (
           <Choice label={t("Send to a friend")} onPress={() => setSending(true)} />
         )}
         {link != null && (

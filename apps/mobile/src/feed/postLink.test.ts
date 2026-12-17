@@ -132,3 +132,55 @@ test("a switch only read on, or of another session, brings no link back", async 
   const other = await renderHook(() => usePostLink(READ_OFF, true, "token-a"));
   expect(other.result.current).toBeNull();
 });
+
+// TASK-482 part E3 (ADR-0391, the user's choice of 2026-12-17): every post
+// whose owner leaves «Links to my posts» on has its link, which the page
+// shows only when it is for everyone and the app only to who may see it.
+
+test("a post its owner leaves the links on has its link, for followers or with no line", () => {
+  const link = `https://getmuw.app/p/#${ID}`;
+  expect(postLinkOf({ id: ID, linkable: false, post_links_on: true })).toBe(link);
+  expect(postLinkOf({ id: ID, post_links_on: true })).toBe(link);
+  // Its owner's links off: none, for anybody.
+  expect(postLinkOf({ id: ID, linkable: false, post_links_on: false })).toBeNull();
+});
+
+test("an API before TASK-482 E says nothing of the switch: only `linkable`, as before", () => {
+  expect(postLinkOf({ id: ID, linkable: true })).toBe(`https://getmuw.app/p/#${ID}`);
+  expect(postLinkOf({ id: ID, linkable: false })).toBeNull();
+  expect(postLinkOf({ id: ID })).toBeNull();
+});
+
+test("one's own post for followers or only for its owner loses its link when the switch is off", async () => {
+  const post = {
+    id: ID,
+    linkable: false,
+    visibility: "only_me" as const,
+    post_links_on: true,
+  };
+  const mine = await renderHook(() => usePostLink(post, true, "token-a"));
+  // «Only me»: its owner sees «Share link» too (the user's «No, mostralo»).
+  expect(mine.result.current).toBe(`https://getmuw.app/p/#${ID}`);
+  await act(() => ownPostLinksAre("token-a", false));
+  expect(mine.result.current).toBeNull();
+  await act(() => ownPostLinksAre("token-a", true));
+  expect(mine.result.current).toBe(`https://getmuw.app/p/#${ID}`);
+});
+
+test("off and on again, one's own post the API read off has its link back, whatever it is", async () => {
+  ownPostLinksAre("token-a", false);
+  const readOff = {
+    id: ID,
+    linkable: false,
+    visibility: "followers" as const,
+    track_preview: [],
+    post_links_on: false,
+  };
+  const mine = await renderHook(() => usePostLink(readOff, true, "token-a"));
+  const others = await renderHook(() => usePostLink(readOff, false, "token-a"));
+  expect(mine.result.current).toBeNull();
+  await act(() => ownPostLinksAre("token-a", true));
+  expect(mine.result.current).toBe(`https://getmuw.app/p/#${ID}`);
+  // Somebody else's post is its owner's switch, as the API said.
+  expect(others.result.current).toBeNull();
+});

@@ -139,6 +139,10 @@ lista dei file; i18n in coda dopo 612 B e 552 J2):
 2. **Cosa contano le ore** (2026-12-17): «Sì, così» — il tempo
    registrato (`duration_s` dell'API), come «I tuoi voli» e il post; nel
    hike & fly conta anche il tratto a piedi. Nessun campo nuovo sul server.
+3. **Le vele e i voli senza vela** (2026-12-17): «Sì, così» — ore per
+   vela di sempre dai `totals` dell'attrezzatura, ritirate comprese con
+   «Ritirata»; la riga «Senza vela» solo se ci sono voli senza vela
+   agganciata.
 
 ## Testi (bozza, da approvare dall'utente nelle cinque lingue)
 

@@ -321,7 +321,8 @@ export interface CourtMatchRequest {
   sets?: CourtSet[] | null;
   /** Part J1, outdoors only: its sides within COURT_SIDE_MIN_M and
    * COURT_SIDE_MAX_M. Left out, with `heat`, the ones kept stay; null takes
-   * them away. */
+   * them away. The two go together: sending `court` without `heat` clears
+   * the heat map kept. */
   court?: MatchPitch | null;
   /** Part J1: COURT_HEAT_ZONES whole seconds of basketball or tennis, only
    * with a court (422 for padel, another count or more than the periods). */

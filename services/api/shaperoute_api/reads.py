@@ -18,7 +18,9 @@ padel also `indoor_court` (TASK-552 part D1b); and `photos`
 for a post of photos only, a drawing without a run (TASK-312 part C,
 photo_posts.py), which has no activity; `sleep`, `plans`, `routines` and
 `recipes` for the other posts without a run, each said below; and
-`sail_routes` for a route under sail (TASK-533 G2b), said below. A request
+`sail_routes` for a route under sail (TASK-533 G2b), said below; and
+`court_heat` for the court and the heat map of a match of basketball or
+tennis (TASK-552 part J1), read by court_matches.py alone. A request
 without it comes from a build of before, which reads those three only, each
 with its track. Every list of runs, drawings, routes or group runs leaves
 out what the request does not read; a drawing or a group run it does not

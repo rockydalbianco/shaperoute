@@ -28,6 +28,7 @@ from shaperoute_api.court_matches import (
     CourtMatchRequestBody,
 )
 from shaperoute_api.db import Database
+from shaperoute_api.matches import MatchPitchBody
 from shaperoute_api.reads import READS_HEADER
 
 REPO = Path(__file__).resolve().parents[3]
@@ -90,6 +91,13 @@ def test_the_example_is_a_request_with_its_court_and_heat() -> None:
         {"court": {"corners": rectangle(20, 6), "source": "taps"}},
         {"court": {"corners": rectangle(36, 18, 70), "source": "taps"}},
         {"court": {"corners": rectangle(36, 18)[:3], "source": "taps"}},
+        # A corner given twice: a side of 0 m, refused, not a 500.
+        {
+            "court": {
+                "corners": [*rectangle(36, 18)[:3], rectangle(36, 18)[0]],
+                "source": "taps",
+            }
+        },
         {"court": {"corners": rectangle(36, 18), "source": "guess"}},
         {"heat": [1, 2, 3, 4, 5, -6]},
         {"heat": [1, 2, 3, 4, 5, 60_000]},
@@ -224,3 +232,36 @@ def test_the_table_refuses_another_count_of_zones(
         pytest.raises(psycopg.errors.CheckViolation),
     ):
         conn.execute("UPDATE run_matches SET heat = ARRAY[1, 2, 3, 4, 5]")
+
+
+def test_a_court_without_its_heat_map_clears_the_one_kept(
+    client: TestClient, database: Database  # noqa: F811
+) -> None:
+    me = signed_up(client, 1)
+    played(client, me, "tennis")
+    assert put(client, reading(me), example()).status_code == 201
+    alone = {k: v for k, v in example().items() if k != "heat"}
+    assert put(client, reading(me), alone).status_code == 200
+    seen = get(client, reading(me))
+    assert seen["court"]["corners"] == example()["court"]["corners"]
+    assert "heat" not in seen
+
+
+def test_a_corner_given_twice_is_422_not_500(
+    client: TestClient, database: Database  # noqa: F811
+) -> None:
+    me = signed_up(client, 1)
+    played(client, me, "tennis")
+    corners = rectangle(36, 18)
+    twice = {"corners": [*corners[:3], corners[0]], "source": "taps"}
+    assert put(client, me, example(court=twice)).status_code == 422
+
+
+def test_a_football_pitch_with_a_corner_given_twice_is_refused_too() -> None:
+    # The same check in matches.py: a ValueError (422), not a 500.
+    corners = rectangle(40, 20)
+    with pytest.raises(ValidationError):
+        MatchPitchBody.model_validate(
+            {"corners": [*corners[:3], corners[0]], "source": "taps"}
+        )
+    MatchPitchBody.model_validate({"corners": corners, "source": "taps"})

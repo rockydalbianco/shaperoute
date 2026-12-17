@@ -38,6 +38,7 @@ server the cache's volume (/app/data/cache).
 
 from __future__ import annotations
 
+import functools
 import json
 import logging
 import math
@@ -114,8 +115,8 @@ TOO_MANY_LOOKS = "Too many courts asked: tap two corners of the court."
 
 QUERY = (
     "[out:json][timeout:{timeout}][maxsize:{maxsize}];"
-    '(way["leisure"="pitch"]["sport"~"(^|;)(basketball|tennis|padel)(;|$)"]({box});'
-    'relation["leisure"="pitch"]["sport"~"(^|;)(basketball|tennis|padel)(;|$)"]'
+    '(way["leisure"="pitch"]["sport"~"(^|;) *(basketball|tennis|padel) *(;|$)"]({box});'
+    'relation["leisure"="pitch"]["sport"~"(^|;) *(basketball|tennis|padel) *(;|$)"]'
     "({box}););"
     "out tags geom;"
 )
@@ -271,6 +272,12 @@ class Courts:
     lock: threading.Lock = field(default_factory=lambda: _asking)
     lock_wait_s: float = LOCK_WAIT_S
     budget: OverpassBudget = field(default_factory=lambda: BUDGET)
+
+    def __post_init__(self) -> None:
+        # The real request reports a 429 or 504 to this budget, the one
+        # `_cell` takes from.
+        if self.fetch is overpass:
+            self.fetch = functools.partial(overpass, budget=self.budget)
 
     def path(self, cell: Cell) -> Path:
         return self.folder / f"{cell[0]}_{cell[1]}.json"

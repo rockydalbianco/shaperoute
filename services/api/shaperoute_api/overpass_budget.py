@@ -5,15 +5,21 @@ The courts (courts.py) ask Overpass for a cell the first time someone plays
 there, never once a person. Each account is held to a few looks a minute,
 but many accounts on new cells could ask far more than the public server's
 fair use; and once it answers 429 (too many) or 504 (busy), asking again
-only makes it worse. So, for the whole process:
+only makes it worse. So, for the whole process (one budget, shared by
+every module of the API that adopts it):
 
 - at most CALLS_PER_MINUTE new cells asked a minute;
 - after a 429 or a 504, nothing asked for BACK_OFF_S.
 
+For now only GET /courts (courts.py) uses it; the golf courses
+(golf_courses.py) and the football pitches (pitches.py) adopt it before
+golf is switched on (GOLF_ON, TASK-552 part J1, the Coordinatore's
+condition).
+
 A request that finds no budget is answered as when Overpass is down (503,
-`map_data_unavailable`), and its cell is left alone a while: the app asks
-for two taps on the corners instead. Nothing here knows a point or a
-person: one counter, one time.
+`map_data_unavailable`); its cell is not left alone for it, as no answer
+was asked. The app asks for two taps on the corners instead. Nothing here
+knows a point or a person: one counter, one time.
 """
 
 from __future__ import annotations

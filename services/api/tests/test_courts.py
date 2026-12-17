@@ -438,6 +438,26 @@ def test_a_429_or_504_from_overpass_stops_every_request_a_while() -> None:
     assert not budget.take()
 
 
+def test_the_real_request_backs_off_the_courts_own_budget(
+    tmp_path: Path, clock: Clock, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def busy(*args: Any, **kwargs: Any) -> Any:
+        raise urllib.error.HTTPError(
+            "http://overpass", 504, "Busy", {}, None  # type: ignore[arg-type]
+        )
+
+    monkeypatch.setattr(courts_module.urllib.request, "urlopen", busy)
+    budget = OverpassBudget(clock=clock.seconds)
+    found = Courts(tmp_path, clock, misses=Misses(clock=clock.seconds), budget=budget)
+    with pytest.raises(CourtsUnavailable, match="504"):
+        found.near(START, "tennis")
+    assert not budget.take()
+
+
+def test_the_query_reads_a_sport_after_a_space() -> None:
+    assert " *(basketball|tennis|padel) *" in query_of(cell_of(rounded(START)))
+
+
 def test_overpass_answering_429_backs_off(monkeypatch: pytest.MonkeyPatch) -> None:
     def refused(*args: Any, **kwargs: Any) -> Any:
         raise urllib.error.HTTPError("http://overpass", 429, "Too Many", {}, None)  # type: ignore[arg-type]
@@ -530,6 +550,8 @@ def test_an_account_asks_ten_times_a_minute_at_most(
         {"lat": 46, "lon": -181, "sport": "tennis"},
         {"lat": 46, "lon": 11},
         {"lat": 46, "lon": 11, "sport": "soccer"},
+        {"lat": "nan", "lon": 11, "sport": "tennis"},
+        {"lat": 46, "lon": "inf", "sport": "tennis"},
     ],
 )
 def test_get_courts_wants_a_point_and_a_court_sport(

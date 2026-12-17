@@ -1534,9 +1534,10 @@ apps/mobile/src/i18n/it.ts, de.ts, es.ts, fr.ts   (a turno)
 `feat/TASK-552-g4-court-badges` (ae7c9abd): server, contratto e app con i
 test verdi in locale (pytest 55, shared-types 384, jest 57). Lista dei
 19 file approvata dal Coordinatore (fork 7), con la lettura `court_badges`.
-Manca il blocco i18n (it, de, es, fr, i testi qui sopra) al turno i18n,
-dopo la H2b (#2313) in main: unire main, aggiungere il blocco in fondo,
-`tables.test.ts`, poi «pronta <sha>» al Coordinatore.
+2026-12-17: main unito dopo la H2b (#2313), blocco i18n aggiunto in fondo
+alle quattro tabelle (3ef46c2a), jest i18n e toccati verdi in locale.
+Resta: CI verde, «pronta <sha>» al Coordinatore, sua rilettura di
+`GET /users/{id}`, merge.
 
 **Restano dopo la G4**: il passo sul server (del Coordinatore, col sì
 dell'utente), l'OTA, la prova sul telefono; i badge del golf vanno con la

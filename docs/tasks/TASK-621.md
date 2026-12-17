@@ -91,3 +91,13 @@ un'attività per partenza), dalla più recente, fermandosi alla prima più
 vecchia del post, al massimo 6 pagine da 50. Niente server. Deciso
 dall'agente su delega dell'utente. Limite: dopo «Done» la scheda del Feed
 mostra la modifica al prossimo aggiornamento del Feed.
+
+Condizioni del Coordinatore (2026-12-17): la ricerca parte solo al tocco su
+«Edit post», mai col Feed; nessuna attività o due con lo stesso
+`started_at` → nessuna scheda aperta («Something went wrong.»), con test
+per tutti e due i casi.
+
+**Pezzo server futuro** (non serve oggi): mettere la chiave dell'attività
+(`runs.key`) nel corpo dei propri post (`GET /feed`, `GET /drawings/{id}`
+solo per il proprietario), così l'app non deve cercarla. È il modo
+pulito; va in un passo successivo, con il suo deploy.

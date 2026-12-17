@@ -5,7 +5,7 @@ codice prima delle risposte dell'utente, del sì alla frase della privacy e
 del via del Coordinatore
 **Fase**: 5 · **Branch**: `docs/TASK-616-part-0` (spinto senza PR, nel lotto
 del Coordinatore)
-**ADR**: chiesto al Coordinatore (fork 7) il 2026-12-17
+**ADR**: ADR-0477 (dal Coordinatore, fork 7, 2026-12-17; da scrivere in `DECISIONS.md` con la parte A)
 **Migrazione**: nessuna (niente si salva per utente: solo la cache in memoria
 di MET Norway che c'è già)
 **Rimanda a**: TASK-495 / ADR-0402 (gruppi e uscite), TASK-309 / ADR-0269
@@ -141,6 +141,21 @@ Coordinatore, approvata dall'utente **prima del codice**.
 oggi e l'app non chiama la rotta. La rotta sul server risponde solo a chi
 chiede, dal passo del server in poi.
 
+### 7b. Le condizioni del Coordinatore (fork 7, 2026-12-17)
+
+- Ordine: A appena chiusa la parte 0 (risposte dell'utente); B dopo 610 B2
+  e 612 B su `GroupRunPage.tsx`; P nel turno privacy (coda: 482 E3 → 612 →
+  603 C2 → 552 J → 616). A nel passo 53 del server o in quello dopo.
+- `resort_weather.py` e `__main__.py` liberi (612 A tocca `app.py`, non
+  `__main__`).
+- La cache di MET dipende dal punto arrotondato, **mai dall'utente**.
+- La **stessa 404** per un'uscita non vista e per una che non esiste
+  (test).
+- MET muto o lento: `weather: null` entro il timeout breve, **mai 500**
+  (test con un trasporto che solleva e con uno lento).
+- **Nessun log con le coordinate** (test sui log: né lat né lon nei
+  messaggi).
+
 ### 8. Le PR piccole
 
 - **A — server**: `outing_weather.py` (rotta, finestra, scelta dell'ora),
@@ -158,7 +173,7 @@ chiede, dal passo del server in poi.
 - **C — accensione**: `OUTING_WEATHER_ON = true` dopo le foto dal simulatore
   e la prova sul telefono, col sì dell'utente.
 
-## File (mandati al Coordinatore il 2026-12-17, prima del codice)
+## File (mandati al Coordinatore il 2026-12-17, approvati lo stesso giorno)
 
 A — server:
 - nuovo `services/api/shaperoute_api/outing_weather.py`

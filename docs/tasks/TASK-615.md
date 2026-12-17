@@ -1,7 +1,7 @@
 # TASK-615 — «Sono atterrato»: il punto per il recupero
 
 **Stato**: In corso · parte 0 chiusa il 2026-12-16 (tre scelte
-dell'utente); A = PR #2327 «pronta» 8bcc5e3b (2026-12-17, interruttore
+dell'utente); A in `main` (#2327, 029938f7, 2026-12-17, interruttore
 spento); poi l'accensione col sì dell'utente e l'OTA
 **Fase**: 5 · **Branch**: `docs/TASK-615-part-0` (parte 0, senza PR: lo
 unisce il Coordinatore nel lotto dei documenti), poi
@@ -139,10 +139,10 @@ file della privacy.
 ## Dove si riparte
 
 - Parte 0 chiusa (scelte sopra), docs su `docs/TASK-615-part-0`.
-- **A** = PR #2327, «pronta» 8bcc5e3b il 2026-12-17 (CI verde): i cinque
+- **A in `main`**: PR #2327 unita il 2026-12-17 (029938f7): i cinque
   file nuovi in `air/`, `FlightFinishCard.tsx` e il blocco «TASK-615» in
-  it/de/fr/es, dietro `LANDING_SPOT_ON = false`. La arma il Coordinatore;
-  se entra dopo G4 (#2323) si unisce main tenendo i due blocchi i18n.
+  it/de/fr/es, dietro `LANDING_SPOT_ON = false`. Entrata prima di G4
+  (#2323): unire main tocca a G4.
 - Resta: la PR d'accensione (`LANDING_SPOT_ON = true`, una riga) col sì
   dell'utente; poi l'OTA dal Coordinatore e la prova sul telefono (fine
   volo → «Send my landing spot» → il messaggio con link e coordinate).

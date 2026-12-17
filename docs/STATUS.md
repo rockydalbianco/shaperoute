@@ -87,9 +87,9 @@ Al massimo 5 righe per task: stato, «File toccati» occupati adesso (branch o
 PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 
 - **TASK-615 — «Sono atterrato»: il punto per il recupero** (parapendio) ·
-  precisazione di ADR-0388; parte 0 chiusa il 2026-12-16, tre scelte e testi
-  approvati. Prossimo: A (solo app, spenta) col via del Coordinatore sulla
-  lista. File: — · `tasks/TASK-615.md`
+  precisazione di ADR-0388; parte 0 chiusa il 2026-12-16; A in `main`
+  (#2327, 029938f7, spenta). Resta l'accensione col sì dell'utente, poi l'OTA.
+  File: — · `tasks/TASK-615.md`
 
 - **TASK-605 — Sport nuovi adatti alla forma** · ADR-0471; parte 0
   (solo documenti) chiusa il 2026-12-10, sette scelte e testi approvati:

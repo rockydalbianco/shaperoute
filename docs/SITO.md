@@ -222,7 +222,10 @@ lascia leggere `/post` solo a `https://getmuw.app` (CORS).
   non c'è: l'API risponde uguale per tutti, corpo e intestazioni), per un
   indirizzo senza un id valido (nessuna richiesta all'API) e per una
   risposta che non è un disegno: la stessa pagina, da cui non si capisce
-  se il post esiste.
+  se il post esiste. La barra di Safari tiene il link del post anche lì:
+  dipende solo dall'id, mai dalla risposta dell'API, e «Apri» porta al post
+  nell'app, che lo mostra solo a chi può vederlo (prima, al `404`, la barra
+  apriva solo l'app).
 - **Se l'API non risponde**: la pagina riprova dopo 2, 5 e 10 secondi,
   senza dire niente di un disegno di cui non sa niente; se ancora non ha
   risposta dice «We couldn't load this drawing.» con il pulsante «Try

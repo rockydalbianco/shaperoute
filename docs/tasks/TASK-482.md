@@ -149,7 +149,8 @@ Parte E1 (#2335): `services/api/shaperoute_api/drawings.py`,
 `packages/shared-types/src/index.ts`, otto esempi in `fixtures/`,
 `packages/shared-types/test/post-links-on.test.ts` (nuovo), `docs/API.md`.
 
-Parte E2: `site/p/texts.js`, `site/p/index.html`, `site/tests/post.test.mjs`,
+Parte E2: `site/p/texts.js`, `site/p/index.html`, `site/p/post.js`,
+`site/tests/post.test.mjs`,
 `docs/SITO.md`, questo file.
 
 ## Parte E — «Share link» su ogni post (2026-12-17)
@@ -185,7 +186,10 @@ dei post altrui (rovescerebbe la scelta di TASK-355).
   Anteprima nelle chat, uguale per ogni post (solo inglese): og:title
   «A post on MuW», og:description «Open the link to see it in MuW.».
   Nessun pulsante nuovo: su iPhone c'è la barra di Safari, su Android il
-  link verificato apre l'app.
+  link verificato apre l'app. La barra di Safari tiene il link del post
+  anche quando la pagina non lo mostra (prima `putAppBar(null)` al `404`):
+  dipende solo da un id valido, mai dalla risposta dell'API (sì del
+  Coordinatore a `site/p/post.js`).
 - **E3, app**: «Share link» quando `linkable` o `post_links_on`; un link a
   un post che chi legge non vede mostra il «non disponibile» di oggi.
 

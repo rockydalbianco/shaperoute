@@ -335,7 +335,13 @@ test("on an iPhone Safari's bar names the app and is given the link, id and all"
   assert.match(script, /appBarOf\(downloadUrl, id === null \? null : `\$\{origin\}\$\{pathname\}#\$\{id\}`\)/);
   // Kept right after a change of the `#`, and for a link that opens nothing.
   assert.match(script, /const id = idFromHash\(window\.location\.hash\);\s*\/\/[^\n]*\n\s*putAppBar\(id\);/);
-  assert.match(script, /outcome\.kind === "gone"\) \{\s*putAppBar\(null\);/);
+  // The bar hangs on the id alone, never on the API's answer (TASK-482 E2):
+  // the same for a post for followers, a deleted one, an id not there, a
+  // post shown. Only an address with no id names the app alone.
+  assert.equal(script.match(/\bputAppBar\(/g)?.length, 2);
+  const asking = script.match(/async function ask\([\s\S]*?\n\}/)?.[0];
+  assert.ok(asking, "ask");
+  assert.ok(!asking.includes("putAppBar") && !asking.includes("apple-itunes-app"));
 });
 
 test("the page asks the API once, sends nothing of who reads, and keeps nothing", () => {

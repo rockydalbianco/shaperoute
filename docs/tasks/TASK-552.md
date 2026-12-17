@@ -1391,6 +1391,16 @@ Coordinatore per estrarre `BasketFinal`/`TennisFinal` dentro
 `activityText.ts` (`isIndoorMatchRun` con i tre sport); la privacy dopo il
 merge di #2310.
 
+**Esito della D1b-A2** (2026-12-17): PR #2336 «pronta» c0316d5b, CI verde.
+Fatti anche l'estrazione `BasketFinal`/`TennisFinal` (ok del Coordinatore),
+`activityText.ts` (`isIndoorMatchRun` con i tre sport, prova
+`indoorListsCourt.test.ts`) e la parentesi della privacy nelle cinque
+lingue (testi approvati dall'utente il 2026-12-16), con `site/privacy`
+rigenerato. **Resta per la D1b**: il codice di #2311 sul server (passo 52,
+sì dell'utente); le foto al simulatore delle tre schermate al chiuso; il
+controllo di App Privacy; l'accensione dei sei sport insieme
+(`COURT_MATCHES_ON`), con l'`indoor_court` in `this_app` di `reads.json`.
+
 **D1b-A2 — le schermate** (dopo la A1):
 
 ```

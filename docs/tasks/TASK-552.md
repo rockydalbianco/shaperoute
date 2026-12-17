@@ -2176,6 +2176,18 @@ pronta per la revisione (77070fa8). Per la J2: anche la D1b-A2
 (local_242cd8ba) tocca `BasketEnd.tsx` e `TennisEnd.tsx`; chi unisce per
 secondo unisce `main`.
 
+**J2 (2026-12-17)**: bozza **#2351**, ramo
+`feat/TASK-552-j2-court-heat-app` sopra la J1 (resta bozza finché #2338
+non è in `main`). File come da lista; in più, ai turni del Coordinatore,
+la chiave «Both ends in one half» in it/de/es/fr (761fb0d6) e `courts`
+tolto da `NOT_READ_BY_THE_APP`. Scelte (deciso dall'agente su delega
+dell'utente): un solo elemento `<CourtWhere>` nelle due schede, per
+toccarle il meno possibile (la D1b-A2 le tocca anche lei); la posizione
+va a `/courts` arrotondata a 3 decimali, il campo lo sceglie il telefono
+con le sue posizioni; senza `accuracyM` nelle posizioni la mappa si
+mostra. 90 test toccati verdi in locale, guardie, tsc, eslint, prettier.
+Restano: le foto dal simulatore al turno del Coordinatore, la J3.
+
 **La frase privacy** («Sì, approvo», 2026-12-17, alle cinque colonne in
 chiaro nella domanda), da mettere uguale, carattere per carattere, nella
 PR privacy della J (in coda dopo #2310 → D1b-A2 → 612 → 603 C2):

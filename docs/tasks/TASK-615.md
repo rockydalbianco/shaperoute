@@ -1,7 +1,8 @@
 # TASK-615 — «Sono atterrato»: il punto per il recupero
 
 **Stato**: In corso · parte 0 chiusa il 2026-12-16 (tre scelte
-dell'utente); A aspetta il via del Coordinatore sulla lista dei file
+dell'utente); A = PR #2327 «pronta» 8bcc5e3b (2026-12-17, interruttore
+spento); poi l'accensione col sì dell'utente e l'OTA
 **Fase**: 5 · **Branch**: `docs/TASK-615-part-0` (parte 0, senza PR: lo
 unisce il Coordinatore nel lotto dei documenti), poi
 `feat/TASK-615-a-landing-spot`
@@ -137,10 +138,11 @@ file della privacy.
 
 ## Dove si riparte
 
-Parte 0 chiusa (scelte sopra). Lista di A approvata dal Coordinatore il
-2026-12-16, con tre condizioni: nessuna richiesta di posizione nuova (senza
-punti nella traccia il tasto non c'è), coordinate a decimali fissi senza
-`toFixed`, link costruito con `encodeURIComponent`. Il blocco i18n aspetta
-il suo turno (dopo H2b, G4, 611). Poi la PR di A (interruttore spento),
-«pronta» al Coordinatore; poi la PR d'accensione col sì dell'utente e
-l'OTA.
+- Parte 0 chiusa (scelte sopra), docs su `docs/TASK-615-part-0`.
+- **A** = PR #2327, «pronta» 8bcc5e3b il 2026-12-17 (CI verde): i cinque
+  file nuovi in `air/`, `FlightFinishCard.tsx` e il blocco «TASK-615» in
+  it/de/fr/es, dietro `LANDING_SPOT_ON = false`. La arma il Coordinatore;
+  se entra dopo G4 (#2323) si unisce main tenendo i due blocchi i18n.
+- Resta: la PR d'accensione (`LANDING_SPOT_ON = true`, una riga) col sì
+  dell'utente; poi l'OTA dal Coordinatore e la prova sul telefono (fine
+  volo → «Send my landing spot» → il messaggio con link e coordinate).

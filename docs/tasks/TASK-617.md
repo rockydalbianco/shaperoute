@@ -146,6 +146,10 @@ lista dei file; i18n in coda dopo 612 B e 552 J2):
 4. **I decolli** (2026-12-17): «Sì, così» — voli entro 500 m uniti, nome
    OSM entro 1 km se no il paese, voli e ore per decollo; i 10 con più ore,
    poi «Mostra tutti i decolli».
+5. **Le colonne del CSV** (2026-12-17): «Sì, così» — un volo per riga dal
+   più vecchio: Data, Ora di decollo, Durata, Distanza (km o miglia come
+   l'app), Decollo, Luogo, Vela (vuota senza vela); intestazioni nella
+   lingua dell'app; `MuW-logbook-AAAA-MM-GG.csv`.
 
 ## Testi (bozza, da approvare dall'utente nelle cinque lingue)
 

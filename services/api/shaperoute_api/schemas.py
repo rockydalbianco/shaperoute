@@ -24,6 +24,7 @@ from route_engine.models import (
 from route_engine.outline_edits import MAX_DETAIL_POINTS, MAX_DRAWN_POINTS
 from route_engine.pen_up import walks_problem
 from route_engine.pieces import compose_shape
+from route_engine.quality import PREFERENCES
 from route_engine.shapes import SUPPORTED_SHAPES, in_pieces
 from route_engine.walking import API_ACTIVITIES, API_DISTANCE_LIMITS_M
 from route_engine.words import (
@@ -80,6 +81,14 @@ LAPS_DESCRIPTION = (
     f"A swim (TASK-323): how many times round its shape, 1 to {MAX_SWIM_LAPS}; "
     "fewer for a larger shape, the distance staying the same. Null: the "
     "fewest it fits in. With another activity, invalid_request."
+)
+PREFER_DESCRIPTION = (
+    f"What the roads should be, beside the shape (TASK-601): any of "
+    f"{', '.join(sorted(PREFERENCES))}. quiet: away from busy roads without "
+    "a sidewalk, onto ways free of cars or with a sidewalk; lit: onto lit "
+    "ways. The shape still comes first. Empty or missing: the roads weighed "
+    "by their length alone, as before. Ignored on the water and on the snow. "
+    "Another value, invalid_request."
 )
 WALKS_DESCRIPTION = (
     "A word with the pen up (TASK-197), or a shape in pieces (TASK-223): "
@@ -186,6 +195,13 @@ class RouteRequestBody(BaseModel):
     placement: str = Field(default="free", description=PLACEMENT_DESCRIPTION)
     fit: float | None = Field(
         default=None, description=FIT_DESCRIPTION, examples=[None]
+    )
+    # Missing from an app of before TASK-601 B1.
+    prefer: list[str] = Field(
+        default_factory=list,
+        max_length=len(PREFERENCES),
+        description=PREFER_DESCRIPTION,
+        examples=[["quiet"]],
     )
 
 

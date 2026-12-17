@@ -907,6 +907,22 @@ la sonda `GET /stroke-matches`, sotto) e non manda `placed_outline`; i tre
 sono facoltativi in `shared-types`. Esempi: `fixtures/route-request-anchored.json`,
 `fixtures/image-route-request-anchored.json`, `fixtures/route-result-anchored.json`.
 
+**`prefer`** nella richiesta (TASK-601 parte B1, ADR-0467 punto 9): una
+lista di `quiet` (via dalle strade trafficate senza marciapiede, sulle vie
+senza auto o col marciapiede) e `lit` (sulle vie illuminate). Il motore
+pesa le strade nel corridoio della forma, fra 0,8 e 1,5 volte la loro
+lunghezza: la forma resta prima. Vuota o assente, il default, è la
+richiesta di prima: stesso percorso, stesso file tenuto, stessa impronta.
+Un altro valore, una stringa o più di due voci sono `422 invalid_request`,
+col messaggio «prefer takes only: lit, quiet», mai il valore mandato.
+Sull'acqua e sulla neve è accettata e non pesa nulla; un disegno ancorato
+e una foto non la usano ancora (parte B). Un percorso con `prefer` è tenuto
+a parte da quello senza (`route_store`), e l'archivio dei percorsi non lo
+tiene né lo risponde (`drawn_routes` non sa cosa ha preferito). Pesa solo
+sulle zone scaricate coi tag `lit` e `sidewalk*` (TASK-601 A1); sulle altre
+il percorso è lo stesso. L'app non la manda ancora; un'API precedente la
+rifiuta (campo sconosciuto).
+
 La richiesta è sincrona: la risposta arriva quando il percorso è pronto
 (tempi sotto). Resta per `/docs`, `curl` e le misure; l'app usa
 `/route-jobs`.

@@ -1,6 +1,6 @@
 # TASK-621 — «Edit post» dal Feed e lista «From Apple Health» più curata
 
-**Stato**: Parte 0 (proposta) · 2026-12-17
+**Stato**: Parte 0 chiusa · B = bozza #2341 (e7f28483), aspetta le foto al simulatore · A dopo 482 E3
 **ADR**: precisazione di ADR-0431 (TASK-546, «Edit post») e di ADR-0464
 (TASK-598, lista di Apple Health); ADR-0477 riservato se serve una
 decisione nuova.
@@ -68,5 +68,15 @@ Proposta in due parti, video fuori: «Sì, prepara» (2026-12-17).
 
 ## Criteri di accettazione (parte 0)
 
-- [ ] L'utente ha approvato l'aspetto della lista (parte B).
-- [ ] Lista dei file mandata al Coordinatore e ordine con 482 E3 deciso.
+- [x] L'utente ha approvato l'aspetto della lista (parte B): «Sì, va bene» (2026-12-17).
+- [x] Lista dei file approvata dal Coordinatore (2026-12-17); A dopo 482 E3;
+      ADR-0477 non serve (torna libero).
+
+## Condizioni per le mappe (Coordinatore, 2026-12-17)
+
+`routes.track(id)` (lo stesso permesso e la stessa lettura del tocco): una
+sola lettura alla volta; il risultato resta in memoria per la sessione
+(mai su disco); errore o nessun percorso → riga senza mappa, senza
+messaggi. La lista non riceve lo scroll (sta nel contenitore), quindi
+legge le prime 8 righe con percorso (`MAPPED_ROWS`): deciso dall'agente
+su delega dell'utente.

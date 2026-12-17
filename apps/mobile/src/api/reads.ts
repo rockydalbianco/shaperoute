@@ -1,4 +1,5 @@
 import {
+  INDOOR_COURT_READ,
   PHOTOS_SOURCE,
   PLANS_READ,
   READS_PHOTO_URLS,
@@ -9,6 +10,7 @@ import {
 } from "@shaperoute/shared-types";
 
 import { sleepPostsOn } from "../health/sleepModules";
+import { COURT_MATCHES_ON } from "../match/courtOn";
 import { USER_RECIPES_ON } from "../nutrition/userRecipes/userRecipesOn";
 
 /**
@@ -68,10 +70,15 @@ export const READS: readonly string[] = [
  * `recipes`: the section of «Nutrition», the Feed and the profiles show a
  * recipe a member published, a drawing without a run. Off, as in every
  * build until part E, the app never says it and never receives one.
+ *
+ * And, while the court matches are on (TASK-552 part D1b-A), `indoor_court`:
+ * «My activities» and «Matches» show a match of basketball, tennis or
+ * padel indoors. Off, the app never receives one.
  */
 export function reads(): readonly string[] {
   const more = [
     ...(sleepPostsOn() ? [SLEEP_SOURCE] : []),
+    ...(COURT_MATCHES_ON ? [INDOOR_COURT_READ] : []),
     ...(USER_RECIPES_ON ? [RECIPES_READ] : []),
   ];
   return more.length === 0 ? READS : [...READS, ...more];

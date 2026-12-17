@@ -431,6 +431,225 @@ ridisegno**.
    Le zone vecchie non hanno il segno `quality_tags` e restano a lunghezza.
 5. Niente variabili d'ambiente nuove, niente migrazioni.
 
+## A2 — I pesi sul banco (2026-12-12, PR #2301)
+
+Sul Mac, offline. Le zone in cache sono di prima di A1: il banco aggiunge
+a ogni grafo, mentre lo legge, i tag `lit`/`sidewalk*` delle sue vie,
+presi dalle risposte grezze di Overpass (`zone-tags`: 2,55 milioni di vie
+viste, 812 mila con almeno uno dei tag), come fa il motore quando
+costruisce una zona. Mediana della lunghezza su vie mai viste 0 %, p95
+27 %: lì il fattore vale 1 o, sulle trafficate, conta il marciapiede come
+assente.
+
+- **W0t** (tag sì, niente preferito): 78 percorsi su 78 identici a W0.
+- Candidati con `prefer=quiet` (W2L con `quiet,lit`), contro W0t:
+
+| | pesi (trafficata, piedi, luce, min, max) | auto mediana | taglio auto dove W0 > 5 % | piedi | buoni (+/−) | somiglianza mediana |
+|---|---|---|---|---|---|---|
+| W1 | 0,15 · 0,05 · 0,05 · 0,9–1,25 | 6 % → 2 % | 26 % | 50 → 58 % | 36 → 38 (+6 −4) | 0,91 → 0,90 |
+| **W2** | **0,3 · 0,1 · 0,1 · 0,8–1,5** (quelli in `quality.py`) | 6 % → 2 % | **31 %** | 50 → 61 % | 36 → **39** (+7 −4) | 0,91 → 0,91 |
+| W3 | 0,6 · 0,2 · 0,15 · 0,7–2,0 | 6 % → 3 % | 39 % | 50 → 63 % | 36 → 37 (+6 −5) | 0,91 → 0,92 |
+| W2L | W2 + luce | 6 % → 2 % | 35 % | 50 → 60 % | 36 → 39 (+6 −3) | 0,91 → 0,90 |
+
+Per gruppo, W2: Levico auto 21 → 13 %, bici 19 → 11 %, Trento 4 → 0 %,
+Caldonazzo 9 → 7 %, città 0 → 0 % (piedi 90 → 98 %).
+
+**La soglia «nessun percorso scende di più di 0,03» non si può tenere**
+(deciso dall'agente su delega dell'utente, 2026-12-12): ogni cambio di
+costo sposta la ricerca, e i percorsi si muovono nei due versi in egual
+misura. Con W2: 14 salgono e 13 scendono di più di 0,03, media −0,002;
+diventano buoni 7, smettono 4. La regola nuova guarda l'insieme:
+nessuna perdita netta di percorsi buoni, somiglianza mediana entro
+−0,01, e i casi peggiori mostrati all'utente a occhio.
+
+**Tempo**, a coppie (W0t e W2 alternati caso per caso nello stesso
+processo, Mac fermo, nessuna pausa): mediana per caso ×1,00, p95 ×1,18
+(la ricerca prende un'altra strada, a volte più lunga), totale 196 s →
+192 s. Le misure di W1–W3 dentro i giri sono state fatte col Mac carico
+(emulatore Android) e non valgono per il tempo.
+
+**Proposta**: W2 con «strade tranquille», cioè i pesi già in
+`quality.py`, nessuna modifica al motore; la luce resta una preferenza
+a parte (aggiunge poco: luce 41 → 42 %). Sei immagini prima/dopo in
+`out/TASK-601/pictures-W2/`, compreso il caso peggiore (cerchio 10 km
+Caldonazzo, somiglianza 0,90 → 0,80). **Scelta dell'utente**
+(2026-12-12): «Sì, W2 e regola nuova». Pesi W2 e regola sull'intero
+banco; A2 vero (`RouteRequest.prefer` + `schemas.py`) nel turno del
+motore dopo 605 A1, PR unita dall'utente.
+
+Dati: `out/TASK-601/` (`W0t`, `W1`, `W2`, `W3`, `W2L` `.jsonl`,
+`compare-*.txt`, `balance-A2.txt`, `paired-time.txt`, `zone_tags.json`).
+
+## Passo del server: zone coi tag (prima di accendere B)
+
+Lo fa il Coordinatore, con uno script di passo e il sì dell'utente.
+**Nessun codice nuovo nel repo.** Dal 2026-12-10 (A1) il motore tiene
+`lit` e `sidewalk*` sugli archi quando costruisce una zona, e segna il
+grafo `quality_tags`. `zone_extract.py` passa a OSMnx tutti i tag delle
+vie dell'estratto: `osmium tags-filter … w/highway` tiene l'oggetto
+intero. Basta quindi rifare le zone col metodo di TASK-421 (`DEPLOY.md`
+F.15): cartella a parte, scambio per nome, zone all'ombra spostate da
+parte. Si usa lo stesso estratto del 2026-09-30, per non cambiare i dati
+OSM sotto i percorsi.
+
+**Prima.** Il server deve avere il `main` col motore di A1 (impronta
+331db626ec74 o successiva, passo 52). L'immagine `shaperoute-prefetch`
+va rifatta sopra quell'API: senza, le zone escono senza tag. Il passo
+non si fa mai mentre girano `draw_examples` o `phone_zone_api`.
+
+**Quali zone.** Quelle a piedi delle 53 città di «Explore», come
+TASK-421: `--preset italy --preset featured Rovereto`. Poi quelle in bici
+delle città italiane che ne hanno già una. Le circa 400 zone a piedi
+fuori da «Explore» restano senza tag: lì `prefer` pesa ogni strada a
+lunghezza, niente si rompe.
+
+**Dimensioni attese**, misurate sul Mac aggiungendo i tag in memoria
+alle zone della cache:
+
+| zona | GraphML | pickle | zona del telefono | archi con un tag |
+|---|---|---|---|---|
+| piedi Levico | 15,1 → 15,3 MB | 7,1 → 7,1 MB | 2,72 → 2,73 MB | 15 % |
+| piedi Trento | 37,4 → 38,2 MB | 16,4 → 16,6 MB | 6,03 → 6,07 MB | 25 % |
+| piedi Milano | 144,6 → 148,5 MB | 59,9 → 61,2 MB | 20,5 → 20,7 MB | 30 % |
+| bici Trento | 63,7 → 65,0 MB | 27,4 → 27,7 MB | 10,0 → 10,1 MB | 26 % |
+| bici Milano | 250,6 → 258,0 MB | 95,0 → 97,2 MB | 32,8 → 33,2 MB | 31 % |
+
+In tutto: GraphML +2–3 %, pickle +1–2 %, zone del telefono +1 %. Spazio
+libero come TASK-421: circa 15 GB per le zone a piedi nuove, più le
+vecchie tenute da parte. osmium vuole `--memory 5g`, un container per
+volta. Tempo: circa 85 s per zona a piedi, poco più di un'ora per le 53.
+
+**I comandi**, uno per volta dal Mac. Gli script sono in
+`out/TASK-601/` del checkout principale, provati sul Mac il 2026-12-12.
+
+1. Copia e spazio: `backup.sh now`, `df -h /`, `du -sh data/cache`.
+   Controllo dell'immagine:
+
+   ```bash
+   ssh root@188.245.9.220 'docker run --rm shaperoute-prefetch python -c "from route_engine.networks.quality_tags import TAGGED; print(TAGGED)"'
+   ```
+
+   Deve stampare `quality_tags`; un errore vuol dire immagine vecchia.
+
+2. Le zone a piedi in una cartella a parte:
+
+   ```bash
+   ssh root@188.245.9.220 'cd /root/shaperoute/data && mkdir -p cache-task601 && cp cache/names_*.json cache-task601/ && ls cache-task601 | wc -l'
+   ```
+
+   ```bash
+   ssh -f root@188.245.9.220 'cd /root/shaperoute && (setsid nohup docker run --rm --memory 5g --env-file deploy/.env -v /root/shaperoute/data/cache-task601:/app/data/cache -v /srv/shaperoute/extracts:/extracts shaperoute-prefetch python -m shaperoute_api.prefetch_zones --preset italy --preset featured Rovereto --extract /extracts/italy-260930-highways.osm.pbf --cache-dir /app/data/cache > data/prefetch-task601.log 2>&1 &)'
+   ```
+
+   Il log deve finire con «missing» a 0. Le città estere di `featured`
+   vengono da Overpass, come nel 2026-11.
+
+3. Le zone in bici. Prima l'elenco di quelle che il server ha già (la
+   prova a vuoto le dice «ready»):
+
+   ```bash
+   ssh root@188.245.9.220 'cd /root/shaperoute && docker run --rm --env-file deploy/.env -v /root/shaperoute/data/cache:/app/data/cache shaperoute-prefetch python -m shaperoute_api.prefetch_zones --activity cycling --preset italy --dry-run --cache-dir /app/data/cache | grep ready'
+   ```
+
+   Poi solo quelle città, nella stessa cartella a parte (CITTÀ = i nomi
+   «ready»):
+
+   ```bash
+   ssh -f root@188.245.9.220 'cd /root/shaperoute && (setsid nohup docker run --rm --memory 5g --env-file deploy/.env -v /root/shaperoute/data/cache-task601:/app/data/cache -v /srv/shaperoute/extracts:/extracts shaperoute-prefetch python -m shaperoute_api.prefetch_zones --activity cycling --extract /extracts/italy-260930-highways.osm.pbf --cache-dir /app/data/cache CITTÀ > data/prefetch-task601-bike.log 2>&1 &)'
+   ```
+
+4. **Controllo dei tag** sulle zone nuove, prima dello scambio. Ogni riga
+   deve dire `quality_tags: true` e percentuali vicine alla tabella:
+
+   ```bash
+   ssh root@188.245.9.220 'docker run --rm -i --network none -v /root/shaperoute/data/cache-task601:/c shaperoute-prefetch python - /c' < out/TASK-601/zone_tag_check.py
+   ```
+
+5. **Stessi percorsi, prima dello scambio.** Per Trento, Levico, Milano
+   (a piedi) e Trento (in bici) servono i nomi delle zone nuove che hanno
+   un file con lo stesso nome in `cache/`. Le vecchie si collegano (hard
+   link, niente spazio) in una cartella a sé. Lo script disegna 3 forme
+   a piedi o 2 in bici al centro di ogni zona, con `prefer` vuoto e senza
+   rete, e stampa un hash dei punti:
+
+   ```bash
+   ssh root@188.245.9.220 'cd /root/shaperoute/data && mkdir -p cache-old601 && cp cache/names_*.json cache-old601/ && for z in ZONE…; do ln cache/${z%.graphml}.graphml cache/${z%.graphml}.pickle cache-old601/ 2>/dev/null; done; ls cache-old601 | wc -l'
+   ```
+
+   ```bash
+   ssh root@188.245.9.220 'docker run --rm -i --network none -v /root/shaperoute/data/cache-old601:/c shaperoute-prefetch python - /c ZONE…' < out/TASK-601/zone_routes.py > out/TASK-601/server-routes-old.txt
+   ```
+
+   ```bash
+   ssh root@188.245.9.220 'docker run --rm -i --network none -v /root/shaperoute/data/cache-task601:/c shaperoute-prefetch python - /c ZONE…' < out/TASK-601/zone_routes.py > out/TASK-601/server-routes-new.txt
+   ```
+
+   ```bash
+   diff <(sed 's/ #.*//' out/TASK-601/server-routes-old.txt) <(sed 's/ #.*//' out/TASK-601/server-routes-new.txt) && echo SAME
+   ```
+
+   Deve dire `SAME`. Una differenza ferma il passo: niente scambio.
+   Sul Mac, Levico coi tag e senza ha dato gli stessi tre hash.
+
+6. **Scambio per nome**, come TASK-421 punto 3. Ogni `foot_*` e `bike_*`
+   nuova entra in `cache/`; la vecchia con lo stesso nome (graphml,
+   pickle, `.zone.json.gz`) va in `cache/before-task601/` col suffisso
+   `.old`.
+
+7. **Zone all'ombra**, prima a vuoto e poi con `--apply`, una rete per
+   volta. Lo script è la copia di quello di TASK-421 con `--network` e la
+   cartella `before-task601`:
+
+   ```bash
+   ssh root@188.245.9.220 'python3 - /root/shaperoute/data/cache --network foot --new-after ORA_DEL_PUNTO_2' < out/TASK-601/zone_shadows.py
+   ```
+
+   Lo stesso con `--network bike`, poi entrambi con `--apply`. Non serve
+   riavviare: `covering_path` rilegge il disco a ogni richiesta.
+
+8. **Zone del telefono**: `phone_zone_api`, come TASK-421 punto 5,
+   riscrive i `.zone.json.gz` più vecchi del loro grafo. Le zone rifatte
+   pesano circa l'1 % in più, e i telefoni le riscaricano una volta.
+   Gli esempi (`draw_examples`) **non** vanno ridisegnati: l'impronta del
+   motore non cambia, e il punto 5 prova che i percorsi restano uguali.
+
+9. **Dopo**: nel log dell'API una richiesta a Trento dice «graph from
+   disk (foot_…)» con il nome nuovo; `du -sh data/cache`. Dopo una
+   settimana buona: `rm -r data/cache/before-task601 data/cache-task601
+   data/cache-old601`.
+
+**Rollback**: `mv data/cache/before-task601/* data/cache/`, togliendo il
+suffisso `.old`; poi `docker compose restart api`.
+
+Finché le zone non sono rifatte, una richiesta con `prefer` pesa ogni
+strada a lunghezza, perché il grafo non ha il segno: niente si rompe, la
+preferenza non ha effetto. Per questo il passo viene **prima**
+dell'accensione di B.
+
+## Dove si riparte (2026-12-16)
+
+La sessione di A0–A2 è chiusa; il prossimo parte da qui, non dalla chat.
+
+- **Fatto**: A0 (#2262), A1 (#2268, unita dall'utente), banco A2
+  (#2301). L'utente il 2026-12-12 ha scelto i pesi W2 (quelli già in
+  `quality.py`) e la regola sull'intero banco: nessun codice per i pesi.
+- **Prossimo: B1**, quando il Coordinatore dà il turno motore a 601
+  (coda: 533 G2b in `main` con #2299 → 605 A1 → 601).
+  - Contenuto: `prefer` diventa campo di `RouteRequest` e del corpo API
+    (`schemas.py`), passato a `plan_route`.
+  - File da rimandare al Coordinatore prima di partire: `models.py`,
+    `schemas.py`, `route_store.py` (chiave di cache), `engine.zip`
+    (ricostruito per ultimo), `test_same_routes.py`.
+  - La PR la unisce l'utente. Va provato che, a `prefer` vuoto, restano
+    uguali gli stessi percorsi e le stesse chiavi di cache. Serve una
+    rilettura indipendente.
+- **Passo del server «zone coi tag»**: sezione qui sopra, definitiva.
+  Lo fa il Coordinatore dopo il passo 52, con un sì a parte
+  dell'utente, prima di accendere B.
+- **Dopo**: B (app, AI, testi dell'utente), C (parchi), D (rimandata
+  dall'utente il 2026-12-10).
+- Dati e script: `out/TASK-601/` del checkout principale.
+
 ## Criteri di accettazione della parte 0
 
 - [x] Mappa dei pesi e dei tag di oggi, per sport.
@@ -443,6 +662,16 @@ ridisegno**.
 
 ## Registro
 
+- **2026-12-16**: sessione chiusa; «Dove si riparte» scritto, B1
+  aspetta il turno motore dopo 605 A1.
+- **2026-12-12**: sezione «Passo del server: zone coi tag» definitiva,
+  coi comandi, le dimensioni misurate sul Mac e gli script
+  `out/TASK-601/zone_tag_check.py`, `zone_routes.py`, `zone_shadows.py`.
+- **2026-12-12**: l'utente sceglie W2 e la regola sull'intero banco;
+  banco A2 in main (#2301, 3090c2c4).
+- **2026-12-12**: A2 misurata (PR #2301, solo il banco): W2 proposta,
+  soglia per percorso sostituita da quella d'insieme; scelta dei pesi
+  chiesta all'utente.
 - **2026-12-10**: #2268 unita dall'utente (06:26Z, `9962ca0a`): A1 in
   `main`, spenta. Resta il passo del server (controlli in «A1 — Cosa deve
   controllare il passo del server»), poi A2.

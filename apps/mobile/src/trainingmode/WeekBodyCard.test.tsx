@@ -129,8 +129,8 @@ test("each muscle by its look, and the share of the body", async () => {
   expect(screen.getByTestId("week-muscle-quads-2")).toBeOnTheScreen();
   expect(screen.getByTestId("week-muscle-biceps-1")).toBeOnTheScreen();
   expect(screen.queryByTestId(/week-muscle-lats/)).toBeNull();
-  // (1 + 0.6 + 0.2) / 17 muscles = 10.6%.
-  expect(screen.getByTestId("week-body-percent")).toHaveTextContent("11%");
+  // (1 + 0.6 + 0.2) / 22 muscles = 8.2%.
+  expect(screen.getByTestId("week-body-percent")).toHaveTextContent("8%");
   expect(screen.getByRole("header", { name: "THIS WEEK" })).toBeOnTheScreen();
 });
 
@@ -139,7 +139,7 @@ test("the screen reader hears every look in words", () => {
   count.chest = 12;
   count.biceps = 2;
   expect(weekBodyLabel(count, "en")).toBe(
-    "7% of your body trained this week. 10 sets or more: chest. 1 to 4 sets: biceps.",
+    "5% of your body trained this week. 10 sets or more: chest. 1 to 4 sets: biceps.",
   );
 });
 

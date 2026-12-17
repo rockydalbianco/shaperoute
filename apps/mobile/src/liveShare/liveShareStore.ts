@@ -282,7 +282,7 @@ export function liveShareFix(position: {
   const { latitude, longitude, accuracy } = position.coords;
   // Where the runner was not (ADR-0070): the track leaves it out too.
   if (accuracy === null || accuracy <= MAX_ACCURACY_M) {
-    mine.point(latitude, longitude, position.timestamp);
+    mine.point(latitude, longitude, position.timestamp, accuracy);
   }
   void mine.tick();
 }
@@ -304,7 +304,7 @@ export function observeLiveShare(next: LiveSnapshot): void {
   }
   for (let i = fedFixes; i < fixes.length; i += 1) {
     const [lat, lon] = fixes[i].point;
-    mine.point(lat, lon, fixes[i].timeMs);
+    mine.point(lat, lon, fixes[i].timeMs, fixes[i].accuracyM);
   }
   fedFixes = fixes.length;
   void mine.tick();

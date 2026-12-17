@@ -11,12 +11,13 @@ who may not have MuW.
   saves the contact does not wait for Resend.
 - «Check on …»: the letter of the round (safety_checkins.py), sent in the
   round's thread with a short timeout (SEND_TIMEOUT_S), each address on
-  its own. `warn` raises SafetyMailError when Resend did not take one: the
+  its own. `warn` says which addresses Resend took: the
   round sends the letter again later, the same letter (the warning's link
   and times do not change), with the same Idempotency-Key for one address
   and one warning, so Resend sends it once.
-- «… is OK»: in the thread of «added you», so «I'm OK» does not wait for
-  Resend; tried OK_TRIES times, OK_GAP_S apart.
+- «… is OK»: `warn` too, called by the round (safety_checkins.py,
+  ok_mailed_at): «I'm OK» does not wait for Resend, and a restart loses
+  nothing.
 
 Each email carries «Don't send me these emails»: GET STOP_PATH?t=…&l=… is
 a page with a button that posts to the same address, which writes the
@@ -45,7 +46,6 @@ import hmac
 import logging
 import math
 import re
-import time
 import urllib.error
 import urllib.request
 from collections.abc import Callable, Mapping
@@ -64,7 +64,7 @@ from shaperoute_api.away_email import AwaySetup, language_sql
 from shaperoute_api.away_texts import ACCENT, ON_ACCENT
 from shaperoute_api.db import Database
 from shaperoute_api.resend_email import Email, Resend
-from shaperoute_api.safety_checkins import SafetyLetter, email_hash
+from shaperoute_api.safety_checkins import SafetyLetter, email_hash, email_key
 from shaperoute_api.strava_client import Call, Reply
 
 log = logging.getLogger(__name__)
@@ -79,9 +79,6 @@ TAG_BYTES = 16
 TOKEN_LENGTH = 86
 TOKEN_CHARS = re.compile(r"[A-Za-z0-9_-]+")
 MAX_TOKEN_LENGTH = 100
-# «… is OK» is tried this many times, OK_GAP_S apart.
-OK_TRIES = 3
-OK_GAP_S = 30.0
 NOTICES_PER_ADDRESS = 2
 DAY_S = 24 * 3600.0
 # The round waits for Resend: not as long as other calls may.
@@ -101,10 +98,6 @@ PAGE_HEADERS = {
 }
 TOO_MANY = "Too many requests: try again in a minute."
 LANGUAGES: tuple[Language, ...] = get_args(Language)
-
-
-class SafetyMailError(Exception):
-    """Resend did not take a letter (to how many addresses: never which)."""
 
 
 # --- The words ---
@@ -494,7 +487,9 @@ class SafetyStopLinks:
         return hmac.new(self.secret, message, hashlib.sha256).digest()
 
     def token(self, email: str) -> str:
-        hashed = email_hash(email)
+        return self._token_of(email_hash(email))
+
+    def _token_of(self, hashed: bytes) -> str:
         nonce = self._mac(NONCE_PURPOSE, hashed)[:NONCE_BYTES]
         pad = self._mac(PAD_PURPOSE, nonce)
         hidden = bytes(a ^ b for a, b in zip(hashed, pad, strict=True))
@@ -521,7 +516,12 @@ class SafetyStopLinks:
         if not hmac.compare_digest(tag, expected):
             return None
         pad = self._mac(PAD_PURPOSE, nonce)
-        return bytes(a ^ b for a, b in zip(hidden, pad, strict=True))
+        hashed = bytes(a ^ b for a, b in zip(hidden, pad, strict=True))
+        # One spelling only: the token made again from the hash is this one
+        # (its nonce is the hash's, its base64 the canonical one).
+        if not hmac.compare_digest(self._token_of(hashed), token):
+            return None
+        return hashed
 
 
 def send_quickly(call: Call) -> Reply:
@@ -601,7 +601,6 @@ class SafetyEmails:
     now: Callable[[], datetime] = now_utc
     # Where «added you» is sent from: a thread; the tests run it at once.
     run: Callable[[Callable[[], None]], object] | None = None
-    sleep: Callable[[float], None] = time.sleep
     by_address: RateLimiter = field(
         default_factory=lambda: RateLimiter(NOTICES_PER_ADDRESS, DAY_S)
     )
@@ -671,9 +670,13 @@ class SafetyEmails:
     # --- SafetyMailer ---
 
     def added(self, owner_id: int, email: str) -> None:
-        """«… added you», in a thread: the caller does not wait."""
+        """«… added you», in a thread: the caller does not wait, and it
+        never raises (a pool already closed at shutdown is logged)."""
         assert self.run is not None
-        self.run(lambda: self._send_added(owner_id, email))
+        try:
+            self.run(lambda: self._send_added(owner_id, email))
+        except Exception:
+            log.exception("safety email: an «added you» could not be queued")
 
     def _send_added(self, owner_id: int, email: str) -> None:
         try:
@@ -707,31 +710,11 @@ class SafetyEmails:
         except Exception:
             log.exception("safety email: an «added you» failed")
 
-    def ok(self, letter: SafetyLetter) -> None:
-        """«… is OK», in the mailer's thread: the «I'm OK» that caused it
-        does not wait for Resend. Tried OK_TRIES times, OK_GAP_S apart; the
-        Idempotency-Key keeps one address from getting it twice."""
-        assert self.run is not None
-        self.run(lambda: self._send_ok(letter))
-
-    def _send_ok(self, letter: SafetyLetter) -> None:
-        for attempt in range(OK_TRIES):
-            if attempt:
-                self.sleep(OK_GAP_S)
-            try:
-                self.warn(letter)
-                return
-            except Exception:
-                log.warning(
-                    "safety email: an «is OK» was not taken, try %d", attempt + 1
-                )
-        log.error("safety email: an «is OK» did not leave after %d tries", OK_TRIES)
-
-    def warn(self, letter: SafetyLetter) -> None:
-        """The letter to each address of `letter`, but those stopped. Raises
-        SafetyMailError when Resend did not take one: the caller sends it
-        again later, and the Idempotency-Key keeps a second one from
-        leaving."""
+    def warn(self, letter: SafetyLetter) -> tuple[str, ...]:
+        """The letter to each address of `letter`, but those stopped and a
+        second one of the same mailbox: the addresses Resend took. The
+        caller sends it again later to the others; the Idempotency-Key
+        keeps a second one from leaving."""
         language = language_of(letter.language)
         words = WORDS[language]
         name = letter.username
@@ -756,10 +739,12 @@ class SafetyEmails:
             lines = [words.ok.format(name=name, time=letter.time)]
             link = None
         stopped = self._stopped(letter.emails)
-        refused = 0
+        taken: list[str] = []
+        mailboxes: set[str] = set()
         for to in letter.emails:
-            if to in stopped:
+            if to in stopped or email_key(to) in mailboxes:
                 continue
+            mailboxes.add(email_key(to))
             email = self._email(
                 to,
                 language,
@@ -768,10 +753,9 @@ class SafetyEmails:
                 link,
                 f"safety-{letter.kind}-{letter.share_id}",
             )
-            if self.resend.deliver(email) is None:
-                refused += 1
-        if refused:
-            raise SafetyMailError(f"{refused} letter(s) not taken")
+            if self.resend.deliver(email) is not None:
+                taken.append(to)
+        return tuple(taken)
 
     # --- The page of the link ---
 

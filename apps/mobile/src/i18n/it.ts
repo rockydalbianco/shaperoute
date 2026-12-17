@@ -5295,6 +5295,18 @@ export const IT: Table = {
   "Morning reminder": "Promemoria del mattino",
   "Reminder time": "Ora del promemoria",
   "What counts today": "Cosa conta oggi",
+  "Today's session": "Seduta di oggi",
+  "{reps} × {distance} at {pace}, 2 min easy between":
+    "{reps} × {distance} a {pace}, 2 min facili tra una e l'altra",
+  "{reps} × {distance} fast, 2 min easy between":
+    "{reps} × {distance} veloci, 2 min facili tra una e l'altra",
+  "{minutes} min easy at {pace}": "{minutes} min facili a {pace}",
+  "{minutes} min easy, at a pace you can talk at":
+    "{minutes} min facili, a un ritmo in cui riesci a parlare",
+  "As planned": "Come da scheda",
+  "One set less per exercise, last time's weight":
+    "Una serie in meno per esercizio, il peso dell'ultima volta",
+  "Rest today": "Oggi riposo",
   // end of TASK-603 part B
   // src/groupShapes/ (TASK-602 part B: the group shapes; texts approved by the user on 2026-12-08, «Sì, approvati»)
   "Group shape": "Forma di gruppo",
@@ -5358,4 +5370,47 @@ export const IT: Table = {
   "One app for every sport. Or draw a heart or a word as a real route near you.":
     "Un'app per tutti gli sport. O disegna un cuore o una parola sulle strade vicine.",
   // end of TASK-608
+  // TASK-552 part D2b: the basketball match (Annex A; the user's yes of
+  // 2026-12-12 05:22Z).
+  "Q{number}": "{number}° quarto",
+  "2 points": "2 punti",
+  "3 points": "3 punti",
+  "Free throw": "Tiro libero",
+  Rebound: "Rimbalzo",
+  Foul: "Fallo",
+  "Point guard": "Playmaker",
+  "Shooting guard": "Guardia",
+  "Small forward": "Ala",
+  "Power forward": "Ala grande",
+  Center: "Centro",
+  "Points scored": "Punti segnati",
+  // end of TASK-552 D2b
+  // src/takeoffs/TakeoffWind.tsx (TASK-609: the forecast wind on a takeoff's
+  // card; texts approved by the user on 2026-12-16, «Sì, approvo»)
+  "Forecast wind aloft": "Vento in quota previsto",
+  "A model's forecast, not a measurement: the decision to fly is yours.":
+    "Una previsione di un modello, non una misura: la decisione di volare è tua.",
+  // end of TASK-609
+  // TASK-611: water in the diary
+  Water: "Acqua",
+  "+ 1 glass": "+ 1 bicchiere",
+  "{done} of {target} {unit}": "{done} di {target} {unit}",
+  "Glass size": "Misura del bicchiere",
+  "My daily water": "La mia acqua del giorno",
+  "{unit} a day": "{unit} al giorno",
+  "Optional. MuW doesn't suggest a number.":
+    "Facoltativo. MuW non suggerisce un numero.",
+  "Add a glass of {size}": "Aggiungi un bicchiere da {size}",
+  "Remove a glass": "Togli un bicchiere",
+  // end of TASK-611
+  // TASK-552 part H2b: the tennis and padel match (Annex A; the user's yes
+  // of 2026-12-12 05:45Z; «Left side» and «Right side» are those above).
+  Singles: "Singolo",
+  Doubles: "Doppio",
+  Ace: "Ace",
+  "Double fault": "Doppio fallo",
+  "Winning shot": "Vincente",
+  Error: "Errore",
+  "Set {number}": "Set {number}",
+  // end of TASK-552 H2b
 };

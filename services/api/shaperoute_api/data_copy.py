@@ -191,7 +191,8 @@ SECRET_COLUMNS: Mapping[str, frozenset[str]] = {
 
 # Rows of others in the copy, beside the account's own (the user's choice
 # of 2026-12-05): the messages of the conversations and of the chats of the
-# groups one is in, and those groups. %(me)s is the account.
+# groups one is in, and those groups; and rows of the account's own found
+# through another table. %(me)s is the account.
 EXTRA: Mapping[str, str] = {
     "messages": (
         "conversation_id IN (SELECT conversation_id FROM conversation_members"
@@ -201,6 +202,12 @@ EXTRA: Mapping[str, str] = {
         "group_id IN (SELECT group_id FROM group_members WHERE user_id = %(me)s)"
     ),
     "groups": "id IN (SELECT group_id FROM group_members WHERE user_id = %(me)s)",
+    # The contacts chosen for each safety check-in of the account's shares,
+    # the addresses typed for it among them (TASK-597 part A3): its own,
+    # though the table's only column on `users` is the contact's.
+    "safety_checkin_contacts": (
+        "share_id IN (SELECT id FROM live_shares WHERE user_id = %(me)s)"
+    ),
 }
 
 # The account's own row: never through a column, the table has none.

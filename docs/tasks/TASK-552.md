@@ -1581,7 +1581,15 @@ services/route-engine/tests/test_pitch_shape.py        (nuovo)
 services/route-engine/tests/test_numbers.py            (nuovo)
 services/api/shaperoute_api/route_store.py             (PITCH_ONLY fra i file mai tenuti)
 services/api/tests/test_pitch_fingerprint.py           (nuovo: nessun modulo che disegna altro li importa; impronta ferma)
+apps/mobile/assets/engine/engine.zip                   (ricostruito per ultimo: contiene tutto il motore)
 ```
+
+Stato 2026-12-17: il codice c'è in locale, commit `af179363` sul ramo
+`feat/TASK-552-i1-pitch-shape-engine` nel worktree `tmp/task-552-i1`, **non
+pushato**. Il motore è di 601 B1 (engine.zip e impronta): al «turno tuo» si
+unisce main, si ricostruisce `engine.zip` (`tools/phone_engine`), si fa il
+push e si apre la PR. `plan_on_pitch` disegna anche le parole (scelta I-1,
+lettere «block» di words.py) e rifiuta lettere o cifre sotto 8 m.
 
 - [ ] La forma sta tutta nel rettangolo ristretto di 2 m, il più grande
       possibile, coi lati del campo; chiusa, parte e finisce nello stesso

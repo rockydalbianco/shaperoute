@@ -1507,7 +1507,7 @@ calcio o calcetto (o quando uno è preso).
 - [x] Testi in cinque lingue approvati dall'utente, con l'ora del sì.
 - [x] «Prima partita / 10 / 50» contano i cinque sport; primo gol,
       tripletta e 10 km restano del calcio.
-- [ ] CI verde, «pronta <sha>» al Coordinatore.
+- [x] CI verde, «pronta <sha>» al Coordinatore; #2323 in main 001f1c59.
 
 **File della G4** (lista da far approvare al Coordinatore prima del
 codice):
@@ -1534,10 +1534,18 @@ apps/mobile/src/i18n/it.ts, de.ts, es.ts, fr.ts   (a turno)
 `feat/TASK-552-g4-court-badges` (ae7c9abd): server, contratto e app con i
 test verdi in locale (pytest 55, shared-types 384, jest 57). Lista dei
 19 file approvata dal Coordinatore (fork 7), con la lettura `court_badges`.
-2026-12-17: main unito dopo la H2b (#2313), blocco i18n aggiunto in fondo
-alle quattro tabelle (3ef46c2a), jest i18n e toccati verdi in locale.
-Resta: CI verde, «pronta <sha>» al Coordinatore, sua rilettura di
-`GET /users/{id}`, merge.
+2026-12-17: main unito dopo la H2b (#2313) e la #2327, blocco i18n in
+fondo alle quattro tabelle; rilettura del Coordinatore «non blocca».
+
+**Esito G4 (2026-12-17).** #2323 in main a 001f1c59. Restano, in ordine:
+1. il passo sul server 52 (del Coordinatore, col sì dell'utente): prima
+   che un'app dica `court_badges`;
+2. nessun OTA serve oggi: con `COURT_MATCHES_ON` spento l'app non dice
+   `court_badges` e non cambia niente;
+3. l'accensione va con quella dei tre sport (`COURT_MATCHES_ON` a `true`,
+   PR dell'accensione): lì si gira anche il test di `reads.test.ts`, poi
+   OTA e prova sul telefono (badge sotto il nome e in «Badges»);
+4. i badge del golf con la parte C (G5).
 
 **Restano dopo la G4**: il passo sul server (del Coordinatore, col sì
 dell'utente), l'OTA, la prova sul telefono; i badge del golf vanno con la

@@ -1579,6 +1579,13 @@ il golf dopo da solo: il gancio non aspetta il golf.
   pagina della partita quando ci sarà la modifica: un task a parte, da
   chiedere al Coordinatore. Scartato «aggiungi le squadre alla fine».
 
+**Stato F1b/F1c (2026-12-17 sera)**: F1b = #2346 (94b8d1b2), CI in
+corso; il telefono tiene l'allenamento anche con `matchTaps` sbagliati e
+lascia fuori solo i tocchi (l'orologio invece rifiuta il file: condizione
+del Coordinatore). F1c = bozza #2352: gancio in `useWatchLiveMatch.ts` e
+riga in `MatchLive.tsx`; le righe in `BasketLive.tsx` e `TennisLive.tsx`
+dopo la #2336 in `main` (tocca gli stessi file), poi «pronta».
+
 **Dove si riparte (2026-12-17)**: F1 #2322 e F2a #2325 unite in `main`
 il 2026-12-16. F2b #2328 in bozza, con `main` unito dopo la H2b (#2313)
 e i testi del tennis sul polso aggiunti; aspetta il turno di

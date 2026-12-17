@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 
+import { useCourtIndoor } from "./useCourtIndoor";
 import { useIndoorMatch } from "./useIndoorMatch";
 
 /**
@@ -8,11 +9,18 @@ import { useIndoorMatch } from "./useIndoorMatch";
  * recording of a match just started. The app then lets that recording go:
  * the match goes on without the GPS, over the app (IndoorMatchHost). A
  * match found under way when the app opens is not a start: nothing is let
- * go then.
+ * go then. A match of basketball, tennis or padel indoors (part D1b-A)
+ * the same.
  */
 export function useIndoorHandover(onStart: () => void): void {
   const { indoor } = useIndoorMatch();
-  const key = indoor?.match.endedMs === null ? indoor.key : null;
+  const court = useCourtIndoor().indoor;
+  const key =
+    indoor?.match.endedMs === null
+      ? indoor.key
+      : court?.match.endedMs === null
+        ? court.key
+        : null;
   const seen = useRef<string | null | undefined>(undefined);
   const latest = useRef(onStart);
   useEffect(() => {

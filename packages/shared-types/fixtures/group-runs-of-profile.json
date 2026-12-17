@@ -43,7 +43,9 @@
       "created_at": "2026-10-27T18:00:00Z",
       "group_id": null,
       "group_name": null,
-      "destination": null
+      "destination": null,
+      "series_id": null,
+      "series_n": null
     }
   ],
   "past": [
@@ -95,7 +97,9 @@
       "created_at": "2026-10-12T10:00:00Z",
       "group_id": null,
       "group_name": null,
-      "destination": null
+      "destination": null,
+      "series_id": null,
+      "series_n": null
     }
   ]
 }

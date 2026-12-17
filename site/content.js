@@ -118,7 +118,6 @@ export const allSports = {
         cycling: "Bike",
         mountain_biking: "MTB",
         gravel_biking: "Gravel",
-        e_biking: "E-bike",
         inline_skating: "Roller",
         wheelchair: "Wheelchair & stroller",
         snowshoeing: "Snowshoes",

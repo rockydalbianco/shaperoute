@@ -97,7 +97,6 @@ SPORTS: dict[str, str] = {
     "wheelchair": "Wheelchair & stroller",
     "walking": "Walk",
     "gravel_biking": "Gravel",
-    "e_biking": "E-bike",
     "skiing": "Ski",
     "xc_skiing": "Cross-country ski",
     "ski_touring": "Ski touring",

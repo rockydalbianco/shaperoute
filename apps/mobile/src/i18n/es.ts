@@ -5440,4 +5440,7 @@ export const ES: Table = {
   "Publish tennis or padel matches with 10 aces of yours in all.":
     "Publica partidos de tenis o pádel con 10 aces tuyos en total.",
   // end of TASK-552 G4
+  // TASK-552 J2: the court heat map at the end of a match
+  "Both ends in one half": "Las dos mitades en una",
+  // end of TASK-552 J2
 };

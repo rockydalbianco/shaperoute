@@ -1360,6 +1360,14 @@ ogni altro errore è 503 e la cella resta ferma 5 minuti; la lettura ha
 (non si incrocia coi log d'accesso); id del campo controllato. Tutto con
 prove (100 pytest con giri e campetti).
 
+**C2 in main (2026-12-17)**: #2319 unita (d55f4783). La riga privacy è la
+#2310 (main unito a fa30213e, armata dal Coordinatore). **C2b**: gli stessi
+due buchi in `pitches.py` (runtime error salvato come cella vuota, file
+scaduti mai cancellati) corretti con le stesse prove, più l'ora del file
+tagliata al giorno: #2330 «pronta» 3cff5bee. Resta per la C2 il passo sul
+server (solo codice nuovo e riavvio, nessuna migrazione: Coordinatore e
+sì dell'utente) e la copia del sito per la privacy.
+
 **C2 — buche, par e green da OpenStreetMap** (nessuna migrazione):
 
 - [ ] `GET /golf-courses?lat=&lon=`: i campi da golf entro 1 km
@@ -1453,8 +1461,7 @@ tetto globale alle chiamate a Overpass per celle nuove, condiviso con i
 campetti (`pitches.py`), e una pausa globale di qualche minuto dopo un
 429 o 504 di Overpass. Oggi il tetto è solo per account (10 al minuto):
 pochi account che girano celle nuove supererebbero l'uso corretto del
-server pubblico. I campetti hanno anche gli stessi buchi della #2319
-(runtime error, file scaduti): lavoro a parte, segnato dal Coordinatore.
+server pubblico. I buchi uguali dei campetti sono la C2b (#2330).
 
 ### Difetti trovati dalla scansione del 2026-12-05 (B7, B8)
 

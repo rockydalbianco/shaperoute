@@ -503,9 +503,10 @@ class LiveShares:
             if points:
                 with conn.cursor() as cur:
                     cur.executemany(
-                        "INSERT INTO live_share_points (share_id, lat, lon, at)"
-                        " VALUES (%s, %s, %s, %s)",
-                        [(row["id"], p.lat, p.lon, p.at) for p in points],
+                        "INSERT INTO live_share_points"
+                        " (share_id, lat, lon, at, received_at)"
+                        " VALUES (%s, %s, %s, %s, %s)",
+                        [(row["id"], p.lat, p.lon, p.at, now) for p in points],
                     )
             finished = body.state == "finished"
             expires_at = (

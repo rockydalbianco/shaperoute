@@ -1440,14 +1440,60 @@ File della C3: nuovi `apps/mobile/src/golf/` (`golfOn.ts`,
       giri, «Best round», «Average to par», l'elenco.
 - [ ] La modalità nel guscio (`trainingMode.ts`, `App.tsx`) e la
       registrazione (`FreeRunScreen.tsx`) come per il basket, a turno.
-- [ ] Testi dell'Allegato A; quelli che mancano e tedesco, spagnolo e
-      francese col sì dell'utente, prima del codice della C4.
+- [x] Testi dell'Allegato A; quelli che mancano e tedesco, spagnolo e
+      francese col sì dell'utente, prima del codice della C4 (2026-12-17).
 - [ ] Il golf resta «Soon»: nessun cambiamento visibile.
 
-**Da chiedere all'utente prima della C4** (una domanda per volta): i testi
-che l'Allegato A non ha (per esempio il «Par» contato nel riepilogo) e
-l'anno della pagina «Rounds» (proposta: l'anno solare, gennaio–dicembre,
-non agosto–luglio come le partite).
+**Risposte dell'utente prima della C4 (2026-12-17, 07:00:38Z)**, una domanda
+per volta:
+
+1. **L'anno di «Rounds»**: «Anno solare» (gennaio–dicembre; a gennaio la
+   pagina riparte da zero). Le partite restano agosto–luglio.
+2. **I testi**: «Sì, approvo» per le due parti, mostrate in cinque colonne
+   nella domanda.
+
+Parte 1, Allegato A (inglese e italiano già approvati il 2026-12-04):
+
+| Inglese | Italiano | Tedesco | Spagnolo | Francese |
+|---|---|---|---|---|
+| Rounds | Giri | Runden | Recorridos | Parcours |
+| Last round | Ultimo giro | Letzte Runde | Último recorrido | Dernier parcours |
+| Hole {number} | Buca {number} | Loch {number} | Hoyo {number} | Trou {number} |
+| Par {number} | Par {number} | Par {number} | Par {number} | Par {number} |
+| Strokes | Colpi | Schläge | Golpes | Coups |
+| Putts | Putt | Putts | Putts | Putts |
+| Fairway hit | Fairway preso | Fairway getroffen | Calle acertada | Fairway touché |
+| Green in regulation | Green in regolamento | Green in Regulation | Green en regulación | Green en régulation |
+| 9 holes | 9 buche | 9 Löcher | 9 hoyos | 9 trous |
+| 18 holes | 18 buche | 18 Löcher | 18 hoyos | 18 trous |
+| Set the par | Imposta il par | Par festlegen | Fijar el par | Définir le par |
+| To the green | Al green | Zum Grün | Al green | Jusqu'au green |
+| Front | Davanti | Vorne | Delante | Avant |
+| Middle | Centro | Mitte | Centro | Milieu |
+| Back of the green | Dietro | Hinten | Detrás | Arrière |
+| Best round | Miglior giro | Beste Runde | Mejor recorrido | Meilleur parcours |
+| Average to par | Media sul par | Schnitt zum Par | Media sobre el par | Moyenne par rapport au par |
+| Birdie | Birdie | Birdie | Birdie | Birdie |
+| Bogey | Bogey | Bogey | Bogey | Bogey |
+
+Parte 2, testi nuovi:
+
+| Inglese | Italiano | Tedesco | Spagnolo | Francese |
+|---|---|---|---|---|
+| Stroke | Colpo | Schlag | Golpe | Coup |
+| Putt | Putt | Putt | Putt | Putt |
+| Fairway missed | Fairway mancato | Fairway verfehlt | Calle fallada | Fairway manqué |
+| Scorecard | Scorecard | Scorekarte | Tarjeta | Carte de score |
+| Pars | Par | Pars | Pares | Pars |
+| Birdies or better | Birdie o meglio | Birdies oder besser | Birdies o mejor | Birdies ou mieux |
+| Bogeys | Bogey | Bogeys | Bogeys | Bogeys |
+| Double bogeys or worse | Doppi bogey o peggio | Doppelbogeys oder schlechter | Dobles bogeys o peor | Doubles bogeys ou pire |
+| Even par | In par | Par gespielt | Al par | Dans le par |
+| Holes played | Buche giocate | Gespielte Löcher | Hoyos jugados | Trous joués |
+| Rounds played | Giri giocati | Gespielte Runden | Recorridos jugados | Parcours joués |
+| No course found nearby | Nessun campo trovato qui vicino | Kein Platz in der Nähe gefunden | No hay ningún campo cerca | Aucun parcours trouvé à proximité |
+| Next hole | Buca successiva | Nächstes Loch | Hoyo siguiente | Trou suivant |
+| Previous hole | Buca precedente | Vorheriges Loch | Hoyo anterior | Trou précédent |
 
 **Cosa resta dopo la C** (a fine parte si aggiorna): i passi sul server
 (la migrazione della C1, la rotta della C2: Coordinatore e sì

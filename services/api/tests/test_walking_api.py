@@ -60,8 +60,9 @@ WALK_HEART: dict[str, Any] = {
 
 def test_walking_is_an_activity_of_the_api_with_its_distances() -> None:
     check_supported("walking")
-    # The last of the engine's, then the gravel ride (TASK-378).
-    assert API_ACTIVITIES[-2:] == ("walking", "gravel_biking")
+    # The last of the engine's, then the gravel ride (TASK-378) and the
+    # e-bike ride (TASK-605).
+    assert API_ACTIVITIES[-3:] == ("walking", "gravel_biking", "e_biking")
     assert WALK_DISTANCE_M == (1_000, 30_000)
     assert API_DISTANCE_LIMITS_M["walking"] == WALK_DISTANCE_M
     contract = json.loads((CONTRACT / "contract.json").read_text())

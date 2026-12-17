@@ -1154,7 +1154,10 @@ class Groups:
         self, user_id: int, group_id: UUID, public_id: str, role: Role
     ) -> None:
         """The admin names a co-admin, takes the role back, or passes its
-        own: then it is a member."""
+        own: then it is a member. Who becomes a plain member has its
+        repeating outings there stopped (TASK-610)."""
+        runs = self._runs()
+        told: list[Any] = []
         with self.database.connect() as conn:
             self._admin(conn, user_id, group_id)
             other = _account(conn, public_id)
@@ -1186,6 +1189,11 @@ class Groups:
                 " WHERE group_id = %s AND user_id = %s",
                 (role, now, group_id, other),
             )
+            if role == "member":
+                told = runs.stop_series_of(conn, other, group_id)
+            elif role == "admin":
+                told = runs.stop_series_of(conn, user_id, group_id)
+        runs.tell_cancelled(told)
 
     def mute(self, user_id: int, group_id: UUID, muted: bool) -> None:
         with self.database.connect() as conn:

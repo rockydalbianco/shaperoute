@@ -8,6 +8,8 @@ import {
   reads,
   readsHeaders,
   readsHeadersWith,
+  SAYS,
+  says,
 } from "./reads";
 
 // The same JSON is read by the API's tests/test_reads.py (TASK-387).
@@ -72,4 +74,15 @@ test("the pictures of people as addresses are said, now that every screen reads 
   // Not a kind of post: the API's list of kinds does not have it.
   expect(READS).not.toContain("photo_urls");
   expect(fixture.kinds).not.toContain("photo_urls");
+});
+
+test("the badges of a court are said only while their sports are on (TASK-552 G4)", () => {
+  // Off, as in every build until the switch-on: the header of before.
+  expect(readsHeaders()["X-MuW-Reads"].split(",")).not.toContain("court_badges");
+  expect(says()).toEqual(SAYS);
+  expect(says(false)).toEqual(["photo_urls"]);
+  expect(says(true)).toEqual(["photo_urls", "court_badges"]);
+  // Not a kind of post: the API's list of kinds does not have it.
+  expect(READS).not.toContain("court_badges");
+  expect(fixture.kinds).not.toContain("court_badges");
 });

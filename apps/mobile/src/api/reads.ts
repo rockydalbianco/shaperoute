@@ -2,6 +2,7 @@ import {
   INDOOR_COURT_READ,
   PHOTOS_SOURCE,
   PLANS_READ,
+  READS_COURT_BADGES,
   READS_PHOTO_URLS,
   RECIPES_READ,
   ROUTINES_READ,
@@ -94,9 +95,20 @@ export function reads(): readonly string[] {
  */
 export const SAYS: readonly string[] = [READS_PHOTO_URLS];
 
+/**
+ * SAYS and, while the matches of basketball, tennis and padel are on
+ * (`COURT_MATCHES_ON`, TASK-552 part G4), `court_badges`: the profile then
+ * gives their badges, the matches of the five sports counted, and to its
+ * owner the sports of its matches. Off, the app says what it said before
+ * and the profile answers as before.
+ */
+export function says(courtOn: boolean = COURT_MATCHES_ON): readonly string[] {
+  return courtOn ? [...SAYS, READS_COURT_BADGES] : SAYS;
+}
+
 /** The header, for `ask` (accounts.ts). */
 export function readsHeaders(): Record<string, string> {
-  return { [READS_HEADER]: [...reads(), ...SAYS].join(",") };
+  return { [READS_HEADER]: [...reads(), ...says()].join(",") };
 }
 
 /**
@@ -106,5 +118,5 @@ export function readsHeaders(): Record<string, string> {
  * before leaves it out as every value it does not know.
  */
 export function readsHeadersWith(...more: string[]): Record<string, string> {
-  return { [READS_HEADER]: [...reads(), ...SAYS, ...more].join(",") };
+  return { [READS_HEADER]: [...reads(), ...says(), ...more].join(",") };
 }

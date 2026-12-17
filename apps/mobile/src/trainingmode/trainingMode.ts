@@ -68,7 +68,8 @@ export function isStretchMode(
  * `matchesOn` (MATCHES_ON, off until parts B, C, D and H together).
  */
 export function isMatchesMode(sport: Sport, matchesOn: boolean = MATCHES_ON): boolean {
-  // Basketball too while its matches are on (part D2b, match/courtOn.ts).
+  // Basketball, tennis and padel too while their matches are on (parts
+  // D2b, H2b, match/courtOn.ts).
   return matchesOn && isMatchesModeSport(sport);
 }
 

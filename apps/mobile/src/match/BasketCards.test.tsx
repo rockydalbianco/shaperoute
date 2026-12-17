@@ -90,7 +90,7 @@ test("basketball is a match only while its switch is on", () => {
   expect(isMatchesModeSport("basketball")).toBe(false);
   expect(isMatchesModeSport("basketball", true)).toBe(true);
   expect(isMatchesModeSport("futsal")).toBe(true);
-  expect(isMatchesModeSport("tennis", true)).toBe(false);
+  expect(isMatchesModeSport("golf", true)).toBe(false);
 });
 
 test("the sheet before the whistle, then the match; names come back", async () => {

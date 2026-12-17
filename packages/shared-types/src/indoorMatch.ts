@@ -7,8 +7,8 @@
  * Mirrors services/api/shaperoute_api/indoor_matches.py.
  */
 
-/** The sports a match indoors is of, for now; basketball, tennis and padel
- * come with their own parts (D, H). */
+/** The sports of a match indoors on /me/indoor-matches; basketball, tennis
+ * and padel have endpoints of their own, INDOOR_COURT_MATCH_SPORTS below. */
 export const INDOOR_MATCH_SPORTS = ["football", "futsal"] as const;
 export type IndoorMatchSport = (typeof INDOOR_MATCH_SPORTS)[number];
 /** The longest match the API takes, from the whistle to the end. */
@@ -51,4 +51,29 @@ export interface IndoorMatch {
   heart_avg_bpm?: number;
   heart_max_bpm?: number;
   heart_shown?: boolean;
+}
+
+/**
+ * A match indoors of basketball, tennis or padel (TASK-552 part D1b): the
+ * same run, on endpoints of its own, PUT and GET
+ * /me/indoor-court-matches/{key}, so that football and five-a-side answer
+ * as before; its match is then kept by PUT /me/court-matches/{key}
+ * (match.ts), its periods within the run's seconds.
+ */
+export const INDOOR_COURT_MATCH_SPORTS = ["basketball", "tennis", "padel"] as const;
+export type IndoorCourtMatchSport = (typeof INDOOR_COURT_MATCH_SPORTS)[number];
+/** What an app says in X-MuW-Reads, besides its sport, `trackless` and
+ * `indoor`, to receive one (fixtures/reads.json): the apps of before know
+ * a match indoors of football and five-a-side alone, and never do. */
+export const INDOOR_COURT_READ = "indoor_court";
+
+/** PUT /me/indoor-court-matches/{key}:
+ * fixtures/indoor-court-match-request.json. */
+export interface IndoorCourtMatchRequest extends Omit<IndoorMatchRequest, "activity"> {
+  activity: IndoorCourtMatchSport;
+}
+
+/** The match as saved, as IndoorMatch. */
+export interface IndoorCourtMatch extends Omit<IndoorMatch, "activity"> {
+  activity: IndoorCourtMatchSport;
 }

@@ -1,7 +1,7 @@
 # TASK-617 — Il libretto di volo del parapendio
 
-**Stato**: In corso · parte 0 (soli documenti) dal 2026-12-17; domande
-all'utente una alla volta
+**Stato**: In corso · parte 0 (soli documenti) chiusa il 2026-12-17: sei
+risposte dell'utente, testi approvati; prossima A1 (via del Coordinatore)
 **Fase**: 5 · **Branch**: `docs/TASK-617-part-0` (parte 0, senza PR: lo
 unisce il Coordinatore nel lotto dei documenti), poi
 `feat/TASK-617-<parte>-…` per ogni parte
@@ -150,8 +150,10 @@ lista dei file; i18n in coda dopo 612 B e 552 J2):
    più vecchio: Data, Ora di decollo, Durata, Distanza (km o miglia come
    l'app), Decollo, Luogo, Vela (vuota senza vela); intestazioni nella
    lingua dell'app; `MuW-logbook-AAAA-MM-GG.csv`.
+6. **I testi** (2026-12-17): «Sì, approvo» — i 16 testi della tabella
+   sotto, nelle cinque lingue, scritti per intero nella domanda.
 
-## Testi (bozza, da approvare dall'utente nelle cinque lingue)
+## Testi (approvati dall'utente il 2026-12-17, cinque lingue)
 
 | # | en | it | de | fr | es |
 |---|---|---|---|---|---|

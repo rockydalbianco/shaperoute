@@ -25,11 +25,13 @@ import { speedUnit } from "../units/runFormat";
 import { AirspaceLogCard } from "./AirspaceLogCard";
 import { FlightAnalysisPage } from "./FlightAnalysisPage";
 import { FlightExport } from "./FlightExport";
+import { LandingSpotButton } from "./LandingSpotButton";
 import { flightNow, topSpeedMps } from "./flight";
 import { flightFixesOf } from "./flightArchive";
 import { FLIGHT_ICONS } from "./flightIcons";
 import { flightParts, flightSplit, type FlightSide } from "./flightParts";
 import { airTopSpeedMps, flightKcal } from "./flightSplit";
+import { LANDING_SPOT_ON } from "./landingSpotSwitch";
 import { phaseMarksOf } from "./phaseMarks";
 
 /**
@@ -45,6 +47,9 @@ import { phaseMarksOf } from "./phaseMarks";
  *
  * Over «Export IGC» and «Export GPX», «Flight analysis» (TASK-479 part
  * F3b) opens the page of the flight's charts, score and thermals.
+ *
+ * Over it, «Send my landing spot» (TASK-615, behind LANDING_SPOT_ON): the
+ * track's last point to whom the pilot chooses, for the retrieve.
  *
  * In the indigo of the air (TASK-523 part G4, ADR-0417, the sketch the
  * user approved on 2026-12-02): the distance at the top in its hero card
@@ -231,6 +236,7 @@ export function FlightFinishCard({ run, activity, onResume, onDone }: Props) {
         )}
       </Cascade>
       <AirspaceLogCard track={track} windows={airWindows} units={numbers.units} />
+      {LANDING_SPOT_ON && <LandingSpotButton track={track} colour={colour} />}
       {fixes.length >= 2 && (
         <Pressable
           style={({ pressed }) => [styles.row, pressed && styles.pressed]}

@@ -5437,6 +5437,11 @@ export const FR: Table = {
   Error: "Faute",
   "Set {number}": "Set {number}",
   // end of TASK-552 H2b
+  // TASK-615 part A: «Send my landing spot» on a flight's end (the user's
+  // yes of 2026-12-16).
+  "Send my landing spot": "Envoyer mon point d'atterrissage",
+  "Landed at {time}, I'm here: {link}": "Atterrissage à {time}, je suis ici : {link}",
+  // end of TASK-615
   // TASK-614: recent foods and same as yesterday in the diary
   Recent: "Récents",
   "Same as yesterday": "Comme hier",

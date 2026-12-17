@@ -5413,6 +5413,11 @@ export const IT: Table = {
   Error: "Errore",
   "Set {number}": "Set {number}",
   // end of TASK-552 H2b
+  // TASK-615 part A: «Send my landing spot» on a flight"s end (the user"s
+  // yes of 2026-12-16).
+  "Send my landing spot": "Manda il punto di atterraggio",
+  "Landed at {time}, I'm here: {link}": "Atterraggio alle {time}, sono qui: {link}",
+  // end of TASK-615
   // TASK-614: recent foods and same as yesterday in the diary
   Recent: "Recenti",
   "Same as yesterday": "Come ieri",

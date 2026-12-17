@@ -1636,9 +1636,11 @@ apps/mobile/src/pitchDraw/*.test.ts(x)                 (nuovi)
 #### Cosa resta (2026-12-17)
 
 - Scelte I-1…I-4 prese (sopra).
-- Il foglio delle cifre 0–9 all'utente, da approvare a occhio prima di I1
-  (script pronto: `out/TASK-552-I/digits_sheet.py`, senza numpy; il 12-17 il
-  Mac era a carico 400 e non è stato disegnato). Si fa all'inizio di I1.
+- **Cifre approvate** (2026-12-17, ADR-0036): sul foglio
+  `out/TASK-552-I/results/digits.svg.png` (cifre a sette segmenti, un
+  tratto, ripassato; nei numeri a due cifre il raccordo corre lungo la
+  base) l'utente: «Sì, approvo». In I1 `numbers.json` le copia da
+  `out/TASK-552-I/digits_sheet.py` (W = 0,6; GAP = 0,35).
 - Dove si riparte: da questa sezione e da `out/TASK-552-I/RISULTATI.md`;
   la sessione del banco è chiusa il 2026-12-17.
 - I1 al turno del motore; poi I2, I3; la prova sul telefono;

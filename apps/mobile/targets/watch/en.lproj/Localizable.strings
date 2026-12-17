@@ -55,6 +55,11 @@
 "Q{number}" = "Q{number}";
 "Us" = "Us";
 "Them" = "Them";
+"Ace" = "Ace";
+"Double fault" = "Double fault";
+"Winning shot" = "Winning shot";
+"Error" = "Error";
+"Set {number}" = "Set {number}";
 "Undo" = "Undo";
 "Run" = "Run";
 "Bike" = "Bike";

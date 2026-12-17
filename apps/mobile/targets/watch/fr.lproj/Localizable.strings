@@ -55,6 +55,11 @@
 "Q{number}" = "Quart-temps {number}";
 "Us" = "Nous";
 "Them" = "Eux";
+"Ace" = "Ace";
+"Double fault" = "Double faute";
+"Winning shot" = "Coup gagnant";
+"Error" = "Faute";
+"Set {number}" = "Set {number}";
 "Undo" = "Annuler";
 "Run" = "Course";
 "Bike" = "Vélo";

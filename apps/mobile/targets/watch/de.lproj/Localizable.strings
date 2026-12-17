@@ -55,6 +55,11 @@
 "Q{number}" = "{number}. Viertel";
 "Us" = "Wir";
 "Them" = "Gegner";
+"Ace" = "Ass";
+"Double fault" = "Doppelfehler";
+"Winning shot" = "Gewinnschlag";
+"Error" = "Fehler";
+"Set {number}" = "Satz {number}";
 "Undo" = "Rückgängig";
 "Run" = "Lauf";
 "Bike" = "Rad";

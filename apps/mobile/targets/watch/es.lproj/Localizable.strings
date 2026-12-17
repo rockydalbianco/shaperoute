@@ -55,6 +55,11 @@
 "Q{number}" = "Cuarto {number}";
 "Us" = "Nosotros";
 "Them" = "Ellos";
+"Ace" = "Ace";
+"Double fault" = "Doble falta";
+"Winning shot" = "Golpe ganador";
+"Error" = "Error";
+"Set {number}" = "Set {number}";
 "Undo" = "Deshacer";
 "Run" = "Carrera";
 "Bike" = "Bici";

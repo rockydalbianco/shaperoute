@@ -5458,4 +5458,18 @@ export const FR: Table = {
   "Publish tennis or padel matches with 10 aces of yours in all.":
     "Publie des matchs de tennis ou de padel avec 10 de tes aces au total.",
   // end of TASK-552 G4
+  // TASK-552 G5: the badges of golf (the user's yes of 2026-12-16)
+  "First par": "Premier par",
+  "First birdie": "Premier birdie",
+  "Under 100": "Moins de 100",
+  "Under 90": "Moins de 90",
+  "Publish a round of golf with a hole at par or better.":
+    "Publie un parcours de golf avec un trou au par ou mieux.",
+  "Publish a round of golf with a hole under par.":
+    "Publie un parcours de golf avec un trou sous le par.",
+  "Publish a full round of 18 holes in fewer than 100 strokes.":
+    "Publie un parcours complet de 18 trous en moins de 100 coups.",
+  "Publish a full round of 18 holes in fewer than 90 strokes.":
+    "Publie un parcours complet de 18 trous en moins de 90 coups.",
+  // end of TASK-552 G5
 };

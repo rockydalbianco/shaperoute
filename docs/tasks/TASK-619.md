@@ -61,8 +61,6 @@ apps/mobile/src/trainingmode/weekBody.test.ts
 
 ## Fuori scope
 
-- Animazioni dell'omino condivise tra più esercizi (6 curl, 4 squat,
-  4 panche con la stessa animazione): secondo passo, da chiedere.
 - `moves.ts`, `ExerciseFigure.tsx`: appartengono a TASK-618.
 - Dentato anteriore: escluso, non è il principale di nessun esercizio.
 - Gluteo medio come zona a sé: lo copre già «Abduttori».
@@ -72,6 +70,28 @@ apps/mobile/src/trainingmode/weekBody.test.ts
 - La % di corpo allenato della scheda settimanale ora è la media su 22
   muscoli invece di 17: a parità di serie scende un po'.
 - Solo app, nessuna dipendenza nuova: esce con un OTA.
+
+## Parte B — un'animazione per ogni esercizio (2026-12-16)
+
+Richiesta dell'utente: «sì, poi fai le animazioni doppie»; pagina di prova
+approvata: «Sì, vanno bene». Branch `feat/TASK-619-b-move-variants`, PR
+#2344 (bozza fino alle foto del simulatore).
+
+- 18 mosse proprie in `gym/moveVariants.ts`; le 11 macchine di TASK-618
+  (#2316) restano sue; la prima di ogni famiglia tiene `MOVES`.
+- `bend()` e `BONES` in `gym/bend.ts`, riesportati da `moves.ts` (evita un
+  giro di import). `overhead_press` col bilanciere.
+- Test: nessun esercizio senza mossa, nessuna coppia di esercizi con la
+  stessa mossa.
+
+File toccati (parte B):
+
+```
+apps/mobile/src/gym/bend.ts               (nuovo)
+apps/mobile/src/gym/moveVariants.ts       (nuovo)
+apps/mobile/src/gym/moveVariants.test.ts  (nuovo)
+apps/mobile/src/gym/moves.ts
+```
 
 ## Esito
 

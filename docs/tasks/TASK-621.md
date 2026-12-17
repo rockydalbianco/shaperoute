@@ -1,6 +1,6 @@
 # TASK-621 — «Edit post» dal Feed e lista «From Apple Health» più curata
 
-**Stato**: Parte 0 chiusa · B = bozza #2341 (e7f28483), aspetta le foto al simulatore · A dopo 482 E3
+**Stato**: Parte 0 chiusa · B = bozza #2341 (e7f28483) · A = bozza #2356 (7f663b3d) · tutte e due aspettano le foto al simulatore
 **ADR**: precisazione di ADR-0431 (TASK-546, «Edit post») e di ADR-0464
 (TASK-598, lista di Apple Health); ADR-0477 riservato se serve una
 decisione nuova.
@@ -80,3 +80,14 @@ sola lettura alla volta; il risultato resta in memoria per la sessione
 messaggi. La lista non riceve lo scroll (sta nel contenitore), quindi
 legge le prime 8 righe con percorso (`MAPPED_ROWS`): deciso dall'agente
 su delega dell'utente.
+
+## Parte A — come trova l'attività (2026-12-17)
+
+Via del Coordinatore ad A senza aspettare 482 E3 (nessun file in comune).
+Un post del Feed non porta la chiave della sua attività (serve a
+`PostSheet`): il file nuovo `feed/ownPostActivity.ts` la cerca in
+`GET /me/activities` per lo stesso `started_at` (un account tiene
+un'attività per partenza), dalla più recente, fermandosi alla prima più
+vecchia del post, al massimo 6 pagine da 50. Niente server. Deciso
+dall'agente su delega dell'utente. Limite: dopo «Done» la scheda del Feed
+mostra la modifica al prossimo aggiornamento del Feed.

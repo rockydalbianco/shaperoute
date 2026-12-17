@@ -1556,7 +1556,13 @@ Tre fatti per il motore:
   senza lista né suggerimenti; vale su tutti i campi, anche i piccoli»
   l'utente: «Sì». Misura: i numeri a due cifre 100 % riconoscibili sui
   65 campi veri col GPS buono.
-- I-4 — da dove si parte nel menu, e come si salva la corsa: *(in attesa)*
+- **I-4 — dove si parte e come si salva** (2026-12-17): alla proposta
+  «nella pagina Partite, accanto all'inizio della partita, un pulsante
+  "Draw on the pitch"; poi il campo come per la partita (mappa o due
+  tocchi), la forma, il numero o la parola, l'anteprima coi metri, "Start";
+  la corsa si salva come **corsa** col suo disegno, non come partita, e nel
+  Feed esce come gli altri disegni, senza punteggio per ora» l'utente:
+  «Sì». Il testo del pulsante si chiede con gli altri testi della parte I3.
 
 #### Le parti
 
@@ -1627,10 +1633,14 @@ apps/mobile/src/pitchDraw/*.test.ts(x)                 (nuovi)
 - [ ] Prova sul telefono su un campo vero (Levico o Caldonazzo) prima
       dell'accensione: la corsa vera deve somigliare al banco.
 
-#### Cosa resta (2026-12-16)
+#### Cosa resta (2026-12-17)
 
-- Le scelte I-1…I-4 dell'utente.
-- Il foglio delle cifre all'utente.
+- Scelte I-1…I-4 prese (sopra).
+- Il foglio delle cifre 0–9 all'utente, da approvare a occhio prima di I1
+  (script pronto: `out/TASK-552-I/digits_sheet.py`, senza numpy; il 12-17 il
+  Mac era a carico 400 e non è stato disegnato). Si fa all'inizio di I1.
+- Dove si riparte: da questa sezione e da `out/TASK-552-I/RISULTATI.md`;
+  la sessione del banco è chiusa il 2026-12-17.
 - I1 al turno del motore; poi I2, I3; la prova sul telefono;
   l'accensione col sì dell'utente.
 

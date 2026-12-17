@@ -81,7 +81,7 @@ from shaperoute_api.follows import (
     PersonBody,
     _person,
     apart_sql,
-    follows_sql,
+    followed_by_sql,
     person_columns,
 )
 from shaperoute_api.live_shares import MAY_SEE_SQL, SHARE_ENDED, UNKNOWN_SHARE
@@ -236,7 +236,10 @@ class Box:
 # server only shows later. And never later than %(delay)s before the
 # server last heard from the phone (`s.updated_at`): a share that goes
 # silent without ending stops there, it does not play its last minutes.
-_NEAR_SQL = f"(s.user_id = %(viewer)s OR {follows_sql('%(viewer)s', 's.user_id')})"
+# A follower is one of before the share began (the user's choice 16,
+# 2026-12-12): who follows later sees it as anybody else.
+_FOLLOWER_SQL = followed_by_sql("%(viewer)s", "s.user_id", "s.created_at")
+_NEAR_SQL = f"(s.user_id = %(viewer)s OR {_FOLLOWER_SQL})"
 _SEEN_SQL = (
     "SELECT s.id AS share_id, s.activity, s.paused, s.stats,"
     f" {person_columns(True)},"
@@ -293,7 +296,7 @@ _SEEN_SQL = (
     " AND (s.user_id = %(viewer)s OR (NOT "
     + apart_sql("%(viewer)s", "s.user_id")
     + " AND (m.audience = 'everyone' OR "
-    + follows_sql("%(viewer)s", "s.user_id")
+    + _FOLLOWER_SQL
     + ")))"
 )
 # The place the viewer gets: the latest for who is near, the slow one for

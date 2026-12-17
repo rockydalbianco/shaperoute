@@ -5295,6 +5295,18 @@ export const IT: Table = {
   "Morning reminder": "Promemoria del mattino",
   "Reminder time": "Ora del promemoria",
   "What counts today": "Cosa conta oggi",
+  "Today's session": "Seduta di oggi",
+  "{reps} × {distance} at {pace}, 2 min easy between":
+    "{reps} × {distance} a {pace}, 2 min facili tra una e l'altra",
+  "{reps} × {distance} fast, 2 min easy between":
+    "{reps} × {distance} veloci, 2 min facili tra una e l'altra",
+  "{minutes} min easy at {pace}": "{minutes} min facili a {pace}",
+  "{minutes} min easy, at a pace you can talk at":
+    "{minutes} min facili, a un ritmo in cui riesci a parlare",
+  "As planned": "Come da scheda",
+  "One set less per exercise, last time's weight":
+    "Una serie in meno per esercizio, il peso dell'ultima volta",
+  "Rest today": "Oggi riposo",
   // end of TASK-603 part B
   // src/groupShapes/ (TASK-602 part B: the group shapes; texts approved by the user on 2026-12-08, «Sì, approvati»)
   "Group shape": "Forma di gruppo",
@@ -5391,6 +5403,16 @@ export const IT: Table = {
   "Add a glass of {size}": "Aggiungi un bicchiere da {size}",
   "Remove a glass": "Togli un bicchiere",
   // end of TASK-611
+  // TASK-552 part H2b: the tennis and padel match (Annex A; the user's yes
+  // of 2026-12-12 05:45Z; «Left side» and «Right side» are those above).
+  Singles: "Singolo",
+  Doubles: "Doppio",
+  Ace: "Ace",
+  "Double fault": "Doppio fallo",
+  "Winning shot": "Vincente",
+  Error: "Errore",
+  "Set {number}": "Set {number}",
+  // end of TASK-552 H2b
   // TASK-614: recent foods and same as yesterday in the diary
   Recent: "Recenti",
   "Same as yesterday": "Come ieri",

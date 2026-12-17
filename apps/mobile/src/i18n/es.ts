@@ -5304,6 +5304,18 @@ export const ES: Table = {
   "Morning reminder": "Recordatorio matutino",
   "Reminder time": "Hora del recordatorio",
   "What counts today": "Lo que cuenta hoy",
+  "Today's session": "Sesión de hoy",
+  "{reps} × {distance} at {pace}, 2 min easy between":
+    "{reps} × {distance} a {pace}, 2 min suave entre series",
+  "{reps} × {distance} fast, 2 min easy between":
+    "{reps} × {distance} rápido, 2 min suave entre series",
+  "{minutes} min easy at {pace}": "{minutes} min suave a {pace}",
+  "{minutes} min easy, at a pace you can talk at":
+    "{minutes} min suave, a un ritmo en el que puedes hablar",
+  "As planned": "Según el plan",
+  "One set less per exercise, last time's weight":
+    "Una serie menos por ejercicio, el peso de la última vez",
+  "Rest today": "Hoy descanso",
   // end of TASK-603 part B
   // src/groupShapes/ (TASK-602 part B: the group shapes; texts approved by the user on 2026-12-08, «Sì, approvati»)
   "Group shape": "Forma de grupo",
@@ -5399,6 +5411,16 @@ export const ES: Table = {
   "Add a glass of {size}": "Añadir un vaso de {size}",
   "Remove a glass": "Quitar un vaso",
   // end of TASK-611
+  // TASK-552 part H2b: the tennis and padel match (Annex A; the user's yes
+  // of 2026-12-12 05:45Z; «Left side» and «Right side» are those above).
+  Singles: "Individual",
+  Doubles: "Dobles",
+  Ace: "Ace",
+  "Double fault": "Doble falta",
+  "Winning shot": "Golpe ganador",
+  Error: "Error",
+  "Set {number}": "Set {number}",
+  // end of TASK-552 H2b
   // TASK-614: recent foods and same as yesterday in the diary
   Recent: "Recientes",
   "Same as yesterday": "Como ayer",

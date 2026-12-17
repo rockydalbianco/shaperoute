@@ -1325,24 +1325,66 @@ un'app vecchia, perché il token del push non sa cosa legge l'app; il tocco
 dà 404, come oggi per il calcio al chiuso e la vasca, e il testo del push
 non nomina l'attività. Nessun lavoro nella D1b-A.
 
-File della D1b-A (provvisori: si fissano col Coordinatore quando D2b e H2
-sono in `main`):
+Divisione della D1b-A (deciso dall'agente su delega dell'utente, 2026-12-17,
+da `main` d55f4783 con D2b e H2b dentro):
+
+- la partita al chiuso dei tre sport ha **file propri** accanto a quelli
+  del calcio al chiuso (`courtIndoor*`), come il basket accanto al calcio:
+  i test del calcio al chiuso restano com'erano. Lo stato della partita
+  (quarti, set, tocchi) è quello di `basketState.ts` e `tennisState.ts`, e
+  il tabellone è `BasketBoard` / `TennisBoard` già esportati;
+- la coda tiene **corsa e partita insieme** (come `indoorOutbox.ts`): prima
+  `PUT /me/indoor-court-matches/{key}`, poi `PUT /me/court-matches/{key}`;
+  così la partita non parte mai prima della corsa. `404` aspetta
+  `COURT_RETRY_MS`, `422` cade, come `courtOut.ts`; tutto fermo con
+  `COURT_MATCHES_ON` spento;
+- `App.tsx` non si tocca: la partita al chiuso dei tre sport si apre dentro
+  `IndoorMatchHost` e `useIndoorHandover` guarda anche lei;
+- **nessun testo nuovo**: «Indoors», la sua nota, «(estimate)», «Stop»,
+  «Save», «Discard» ci sono già; quindi niente i18n. Se nelle foto serve
+  un testo nuovo, va in coda (G4 → 615 → 614 → D1b-A).
+
+**D1b-A1 — i dati** (nessuna schermata):
 
 ```
-apps/mobile/src/match/courtIndoor.ts               (nuovo: corsa al chiuso dei tre sport)
-apps/mobile/src/match/courtIndoor.test.ts          (nuovo)
-apps/mobile/src/match/useCourtIndoor.ts            (nuovo: lettura, coda, passaggio senza GPS)
-apps/mobile/src/match/useCourtIndoor.test.tsx      (nuovo)
-apps/mobile/src/match/indoorChoice.ts              (il tipo dello sport)
-apps/mobile/src/match/BasketStart.tsx              (della D2b: l'interruttore)
-apps/mobile/src/match/TennisStart.tsx              (della H2: l'interruttore; nome da H2)
-apps/mobile/src/match/BasketEnd.tsx                (km «(stima)» o solo il tempo)
-apps/mobile/src/match/TennisEnd.tsx                (idem; nome da H2)
-apps/mobile/src/activities/activityText.ts         (isIndoorMatchRun ai cinque sport)
-apps/mobile/src/api/reads.ts                       (a turno: indoor_court da acceso)
-apps/mobile/src/about/content/{it,en,de,es,fr}.ts  (a turno: la frase della privacy)
-site/ (pagine rigenerate da make_privacy.mjs)
+apps/mobile/src/api/indoorCourtMatches.ts            (nuovo: PUT/GET /me/indoor-court-matches)
+apps/mobile/src/api/indoorCourtMatches.test.ts       (nuovo)
+apps/mobile/src/match/courtIndoor.ts                 (nuovo: tipo, finestra, i due corpi)
+apps/mobile/src/match/courtIndoor.test.ts            (nuovo)
+apps/mobile/src/match/courtIndoorStore.ts            (nuovo: la partita in corso, file dell'account)
+apps/mobile/src/match/courtIndoorStore.test.ts       (nuovo)
+apps/mobile/src/match/useCourtIndoor.ts              (nuovo: avvio, tocchi, Stop, ripresa, fine)
+apps/mobile/src/match/useCourtIndoor.test.ts         (nuovo)
+apps/mobile/src/match/courtIndoorOut.ts              (nuovo: la coda corsa + partita)
+apps/mobile/src/match/courtIndoorOut.test.ts         (nuovo)
+apps/mobile/src/match/useCourtIndoorOutbox.ts        (nuovo: «Save» e l'invio)
+apps/mobile/src/match/useCourtIndoorOutbox.test.tsx  (nuovo)
+apps/mobile/src/match/indoorChoice.ts                («Indoors» ricordato anche per i tre sport)
+apps/mobile/src/match/indoorChoiceCourt.test.ts      (nuovo)
+apps/mobile/src/api/reads.ts                         (a turno: indoor_court solo con COURT_MATCHES_ON)
+apps/mobile/src/api/readsIndoorCourt.test.ts         (nuovo)
+apps/mobile/src/account/phoneOwners.ts               (a turno: i due file nuovi dell'account)
 ```
+
+**D1b-A2 — le schermate** (dopo la A1):
+
+```
+apps/mobile/src/match/CourtIndoorScreen.tsx          (nuovo: tabellone, tempo, Stop)
+apps/mobile/src/match/CourtIndoorEnd.tsx             (nuovo: risultato, tocchi, km «(stima)» o tempo, battito)
+apps/mobile/src/match/CourtIndoorFlow.test.tsx       (nuovo)
+apps/mobile/src/match/BasketStart.tsx                (della D2b: l'interruttore e la nota)
+apps/mobile/src/match/TennisStart.tsx                (della H2b: l'interruttore e la nota)
+apps/mobile/src/match/BasketLive.tsx                 (della D2b: «Done» acceso → al chiuso)
+apps/mobile/src/match/TennisLive.tsx                 (della H2b: idem)
+apps/mobile/src/match/IndoorMatchHost.tsx            (apre anche quella dei tre sport)
+apps/mobile/src/match/useIndoorHandover.ts           (lascia andare la registrazione anche per lei)
+apps/mobile/src/activities/activityText.ts           (a turno: isIndoorMatchRun ai cinque sport)
+apps/mobile/src/about/content/{it,en,de,es,fr}.ts    (a turno: la parentesi approvata il 2026-12-16)
+site/privacy/index.html, site/privacy/{it,de,es,fr}/index.html  (rigenerate da make_privacy.mjs)
+```
+
+Fuori dalla D1b-A: il post di una partita al chiuso dei tre sport nel Feed
+(è della parte G, come il post del basket all'aperto).
 
 **La frase della privacy** (approvata dall'utente il 2026-12-16, «Sì,
 approvo», alle cinque colonne in chiaro): nella frase già approvata il

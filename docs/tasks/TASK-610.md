@@ -1,8 +1,8 @@
 # TASK-610 — Le uscite di gruppo che si ripetono
 
 **Stato**: In corso · parte 0 (solo documenti) chiusa il 2026-12-16: le sei
-scelte dell'utente e i testi approvati sono scritti qui; prossimo: la parte A
-(server, migrazione 0126) al via del Coordinatore, dopo #2302 in `main`
+scelte dell'utente e i testi approvati sono scritti qui. Parte A (server) =
+#2318, armata il 2026-12-17; prossimo: la parte B (vedi «Dove si riparte»)
 **Fase**: 5 · **Branch**: `docs/TASK-610-part-0` (spinto senza PR, nel lotto
 del Coordinatore)
 **ADR**: ADR-0473 (accettata il 2026-12-16) · numeri dal Coordinatore (fork 6, 2026-12-12)
@@ -337,6 +337,27 @@ dei giorni vengono da `Intl` nella lingua dell'app.
   fermano, come quando lascia il gruppo; le date a venire si annullano e
   chi va riceve una sola push. Vale anche per l'admin che passa il ruolo.
   Le sue uscite singole restano.
+
+## Dove si riparte
+
+- **Parte A (server)** = PR #2318, `feat/TASK-610-a-series-server`
+  3faaef78. Tre riletture: la terza (2026-12-17) dice «non blocca», e il
+  Coordinatore ha armato il merge. Dopo il merge la migrazione 0126 va sul
+  server con il passo 52, e il sì lo chiede il Coordinatore all'utente.
+- Una serie non ha mai più di 2 date a venire (HORIZON), la prima compresa:
+  anche **una data spostata da sola occupa uno dei 2 posti**.
+- **Da portare nella parte B** (piccoli punti della terza rilettura):
+  1. in `extend` fare `JOIN users u ON u.id = s.owner_id` e mettere
+     `FOR KEY SHARE OF gr, u SKIP LOCKED`, per chiudere l'ultimo stallo
+     possibile con `set_role(admin)` e con la cancellazione dell'account;
+  2. aggiungere un test positivo: l'orologio supera la data 0, fa un giro e
+     restano esattamente 2 date a venire;
+  3. nei tipi TS `GroupRun`/`GroupOuting`, `series_id` e `series_n`
+     facoltativi;
+  4. l'admin che ha bloccato il creatore può fermare la serie ma non
+     leggerla (GET 404): l'app deve tenerne conto.
+- **Parte B** (app, dietro `GROUP_SERIES_ON` spento): lista dei file al
+  Coordinatore prima del codice; le chiavi i18n aspettano il loro turno.
 
 ## Fuori da questa versione
 

@@ -2042,7 +2042,17 @@ campo dice che le due metà sono sovrapposte (testo nuovo, con le cinque
 lingue nella domanda). Immagine d'esempio:
 `out/TASK-552-small-court/esempio-campo-piccolo.png`.
 
-**Risposta dell'utente**: *(in attesa)*
+**Risposta dell'utente** («Sì, così», 2026-12-17): la proposta così com'è,
+con il testo nuovo:
+
+| Inglese | Italiano | Tedesco | Spagnolo | Francese |
+|---|---|---|---|---|
+| Both ends in one half | Le due metà in una | Beide Hälften in einer | Las dos mitades en una | Les deux moitiés en une |
+
+I due tocchi riusano il testo che c'è («Tap two opposite corners of the
+pitch»): in italiano, tedesco, spagnolo e francese dice già «campo»;
+«court» in inglese sarebbe un testo nuovo, da chiedere solo se l'utente
+lo vuole alla prova (deciso dall'agente su delega dell'utente).
 
 #### Scelte tecniche (deciso dall'agente su delega dell'utente)
 
@@ -2084,7 +2094,7 @@ salvata nella pagina della partita, dopo la D3/H3 in `main`.
 
 Criteri:
 
-- [ ] Le misure scritte qui; la risposta dell'utente alla proposta.
+- [x] Le misure scritte qui; la risposta dell'utente alla proposta.
 - [ ] J1: `/courts` coi tre sport, `/pitches` uguale; `court` e `heat`
       accettati e resi, 422 col numero di zone sbagliato o `heat` nel
       padel; i test del calcio non toccati e verdi.
@@ -2098,6 +2108,49 @@ Criteri:
       prettier; ruff e black.
 - [ ] Foto dal simulatore col turno del Coordinatore, mandate all'utente.
 - [ ] CI verde, «pronta» al Coordinatore.
+
+File della J1 (server e contratto). Nuovi:
+
+```
+services/api/migrations/NNNN_court_heat.sql   (numero dal Coordinatore)
+services/api/shaperoute_api/courts.py
+services/api/tests/test_courts.py
+services/api/tests/test_court_match_heat.py
+packages/shared-types/fixtures/courts.json
+packages/shared-types/fixtures/court-match-heat.json
+packages/shared-types/test/courtHeat.test.ts
+```
+
+Esistenti (della D1 + H1, finita): `services/api/shaperoute_api/court_matches.py`
+(`court` e `heat` nel corpo e nella risposta), `services/api/shaperoute_api/matches.py`
+(una riga in `install_matches` per `/courts`), `packages/shared-types/src/match.ts`
+(i tipi e le costanti). A turno: `apps/mobile/src/api/fixtureContract.test.ts`.
+
+File della J2 (l'app a fine partita). Nuovi:
+
+```
+apps/mobile/src/api/courts.ts
+apps/mobile/src/api/courts.test.ts
+apps/mobile/src/match/courtMap.ts
+apps/mobile/src/match/courtMap.test.ts
+apps/mobile/src/match/useCourt.ts
+apps/mobile/src/match/useCourt.test.tsx
+apps/mobile/src/match/CourtHeat.tsx
+apps/mobile/src/match/CourtCorners.tsx
+apps/mobile/src/match/CourtHeat.test.tsx
+```
+
+Esistenti (della D2/H2, finite): `basketState.ts`, `tennisState.ts` (il
+campo e la griglia nella partita in corso e nel corpo, come `withPitch`
+del calcio), `BasketEnd.tsx`, `TennisEnd.tsx` (la scheda sotto i
+risultati) e i loro test `BasketCards.test.tsx`, `TennisCards.test.tsx`.
+A turno: i quattro i18n (una chiave). `PitchCorners.tsx` e
+`pitchCornersMapPage.ts` non si toccano: `CourtCorners.tsx` usa la loro
+pagina della mappa.
+
+File della J3: `apps/mobile/src/match/CourtMatchPage.tsx` (della D3/H3)
+e il suo test, dopo la D3/H3 in `main`; o la monta la D3/H3 se arriva
+dopo la J2 (accordo dal Coordinatore).
 
 **Cosa resta dopo**: l'accensione dei sei sport (`MATCHES_ON`,
 `COURT_MATCHES_ON`) dopo il passo del server con la migrazione (sì

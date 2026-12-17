@@ -3,81 +3,28 @@ import { Animated, Easing, StyleSheet, View } from "react-native";
 
 import { useReduceMotion } from "../ui/useReduceMotion";
 import { color } from "../theme/tokens";
-import { FRAMES, framesOf, type Joint, type Move, MOVE_BOX, type Pose } from "./moves";
-
-/** The bones drawn, the far ones first so the near ones go over them. */
-const FAR_BONES: readonly (readonly [Joint, Joint])[] = [
-  ["neck", "elbow2"],
-  ["elbow2", "hand2"],
-  ["hip", "knee2"],
-  ["knee2", "foot2"],
-];
-const NEAR_BONES: readonly (readonly [Joint, Joint])[] = [
-  ["neck", "hip"],
-  ["hip", "knee"],
-  ["knee", "foot"],
-  ["foot", "toe"],
-  ["neck", "elbow"],
-  ["elbow", "hand"],
-];
-
-/** The thickness of a bone and the head's radius, in the box's units. */
-const BONE = 3.5;
-const HEAD = 5;
-const LOAD_RADIUS = { plate: 6, dumbbell: 3.5, handle: 2.5 } as const;
+import { isStill, type Part, partsOf, type Shade } from "./figureParts";
+import { FRAMES, type Move, MOVE_BOX, type Point } from "./moves";
 
 /** The pose shown still: halfway through, where the effort is. */
 const STILL_FRAME = FRAMES / 2;
 
-type Track = {
-  x: number[];
-  y: number[];
-  angle: number[];
-  length: number[];
+const SHADES: Readonly<Record<Shade, string>> = {
+  frame: color.borderStrong,
+  pad: color.border,
+  cable: color.textMuted,
+  plate: color.borderStrong,
+  near: color.text,
+  far: color.textFaint,
+  load: color.accent,
 };
-
-/** Where the middle of the bone from `a` to `b` is at each frame, its
- * angle (unwrapped, so it never spins the long way) and its length. */
-function boneTrack(frames: Pose[], a: Joint, b: Joint): Track | null {
-  const track: Track = { x: [], y: [], angle: [], length: [] };
-  for (const pose of frames) {
-    const from = pose[a];
-    const to = pose[b];
-    if (from === undefined || to === undefined) {
-      return null;
-    }
-    const dx = to[0] - from[0];
-    const dy = to[1] - from[1];
-    let angle = (Math.atan2(dy, dx) * 180) / Math.PI;
-    const before = track.angle[track.angle.length - 1];
-    if (before !== undefined) {
-      while (angle - before > 180) angle -= 360;
-      while (angle - before < -180) angle += 360;
-    }
-    track.x.push((from[0] + to[0]) / 2);
-    track.y.push((from[1] + to[1]) / 2);
-    track.angle.push(angle);
-    track.length.push(Math.hypot(dx, dy));
-  }
-  return track;
-}
-
-function jointTrack(frames: Pose[], joint: Joint): Pick<Track, "x" | "y"> | null {
-  if (frames[0][joint] === undefined) {
-    return null;
-  }
-  return {
-    x: frames.map((pose) => pose[joint]?.[0] ?? 0),
-    y: frames.map((pose) => pose[joint]?.[1] ?? 0),
-  };
-}
 
 const INPUT = Array.from({ length: FRAMES + 1 }, (_, i) => i / FRAMES);
 
 /** A value of the figure: following the clock, or the still frame's. */
 function follow(
   clock: Animated.Value | null,
-  values: number[],
+  values: readonly number[],
   scale: number,
 ): Animated.AnimatedInterpolation<number> | number {
   const scaled = values.map((value) => value * scale);
@@ -88,7 +35,7 @@ function follow(
 
 function followAngle(
   clock: Animated.Value | null,
-  angles: number[],
+  angles: readonly number[],
 ): Animated.AnimatedInterpolation<string> | string {
   return clock === null
     ? `${angles[STILL_FRAME]}deg`
@@ -98,11 +45,106 @@ function followAngle(
       });
 }
 
+/** The middle, the angle (unwrapped, never the long way round) and the
+ * length of the line from `from` to `to` at each frame. */
+function lineTrack(from: readonly Point[], to: readonly Point[]) {
+  const x: number[] = [];
+  const y: number[] = [];
+  const angle: number[] = [];
+  const length: number[] = [];
+  from.forEach((a, i) => {
+    const b = to[i];
+    const dx = b[0] - a[0];
+    const dy = b[1] - a[1];
+    let degrees = (Math.atan2(dy, dx) * 180) / Math.PI;
+    const before = angle[angle.length - 1];
+    if (before !== undefined) {
+      while (degrees - before > 180) degrees -= 360;
+      while (degrees - before < -180) degrees += 360;
+    }
+    x.push((a[0] + b[0]) / 2);
+    y.push((a[1] + b[1]) / 2);
+    angle.push(degrees);
+    length.push(Math.hypot(dx, dy));
+  });
+  return { x, y, angle, length };
+}
+
+/** One part of the figure: moving with the clock, or drawn where it stays. */
+function drawPart(
+  part: Part,
+  key: string,
+  clock: Animated.Value | null,
+  scale: number,
+) {
+  const ticking = isStill(part) ? null : clock;
+  const backgroundColor = SHADES[part.shade];
+  if (part.kind === "stroke") {
+    const track = lineTrack(part.from, part.to);
+    const thickness = part.width * scale;
+    const longest = Math.max(...track.length) * scale + thickness;
+    const stretch = track.length.map(
+      (length) => (length * scale + thickness) / longest,
+    );
+    return (
+      <Animated.View
+        key={key}
+        style={[
+          styles.part,
+          {
+            left: -longest / 2,
+            top: -thickness / 2,
+            width: longest,
+            height: thickness,
+            borderRadius: thickness / 2,
+            backgroundColor,
+            transform: [
+              { translateX: follow(ticking, track.x, scale) },
+              { translateY: follow(ticking, track.y, scale) },
+              { rotate: followAngle(ticking, track.angle) },
+              { scaleX: follow(ticking, stretch, 1) },
+            ],
+          },
+        ]}
+      />
+    );
+  }
+  const at = part.at;
+  const x = at.map((point) => point[0]);
+  const y = at.map((point) => point[1]);
+  const width = (part.kind === "disc" ? part.radius * 2 : part.width) * scale;
+  const height = (part.kind === "disc" ? part.radius * 2 : part.height) * scale;
+  return (
+    <Animated.View
+      key={key}
+      style={[
+        styles.part,
+        {
+          left: -width / 2,
+          top: -height / 2,
+          width,
+          height,
+          borderRadius: Math.min(width, height) / 2,
+          backgroundColor,
+          transform: [
+            { translateX: follow(ticking, x, scale) },
+            { translateY: follow(ticking, y, scale) },
+            ...(part.kind === "block" && part.angle !== 0
+              ? [{ rotate: `${part.angle}deg` }]
+              : []),
+          ],
+        },
+      ]}
+    />
+  );
+}
+
 /**
- * How an exercise moves (TASK-411 part E, ADR-0341): a stick figure of the
- * app going through the poses of `move` and back, the load in yellow, in a
- * square of `size`. Still with «Reduce Motion», or with `still`. Only a
- * picture: the screen reader skips it, the name beside it says it all.
+ * How an exercise moves (TASK-411 part E, ADR-0341): a figure of the app
+ * going through the poses of `move` and back, on its machine when it has
+ * one, the load in yellow, in a square of `size`. Still with «Reduce
+ * Motion», or with `still`. Only a picture: the screen reader skips it,
+ * the name beside it says it all.
  */
 export function ExerciseFigure({
   move,
@@ -137,74 +179,10 @@ export function ExerciseFigure({
     return () => loop.stop();
   }, [clock, moving, seconds]);
 
-  const frames = useMemo(() => framesOf(move), [move]);
+  const parts = useMemo(() => partsOf(move), [move]);
   const scale = size / MOVE_BOX;
   const ticking = moving ? clock : null;
-  const thickness = BONE * scale;
 
-  const bone = (a: Joint, b: Joint, far: boolean) => {
-    const track = boneTrack(frames, a, b);
-    if (track === null) {
-      return null;
-    }
-    const longest = Math.max(...track.length) * scale + thickness;
-    const stretch = track.length.map(
-      (length) => (length * scale + thickness) / longest,
-    );
-    return (
-      <Animated.View
-        key={`${a}-${b}`}
-        style={[
-          styles.part,
-          {
-            left: -longest / 2,
-            top: -thickness / 2,
-            width: longest,
-            height: thickness,
-            borderRadius: thickness / 2,
-            backgroundColor: far && move.front !== true ? color.textFaint : color.text,
-            transform: [
-              { translateX: follow(ticking, track.x, scale) },
-              { translateY: follow(ticking, track.y, scale) },
-              { rotate: followAngle(ticking, track.angle) },
-              { scaleX: follow(ticking, stretch, 1) },
-            ],
-          },
-        ]}
-      />
-    );
-  };
-
-  const dot = (joint: Joint, radius: number, style: object, key: string) => {
-    const track = jointTrack(frames, joint);
-    if (track === null) {
-      return null;
-    }
-    const r = radius * scale;
-    return (
-      <Animated.View
-        key={key}
-        style={[
-          styles.part,
-          style,
-          {
-            left: -r,
-            top: -r,
-            width: r * 2,
-            height: r * 2,
-            borderRadius: r,
-            transform: [
-              { translateX: follow(ticking, track.x, scale) },
-              { translateY: follow(ticking, track.y, scale) },
-            ],
-          },
-        ]}
-      />
-    );
-  };
-
-  const load = move.load;
-  const loadRadius = load === undefined ? 0 : LOAD_RADIUS[load.kind];
   return (
     <View
       style={{ width: size, height: size }}
@@ -212,34 +190,7 @@ export function ExerciseFigure({
       importantForAccessibility="no-hide-descendants"
       testID={testID}
     >
-      {(move.props ?? []).map(([x1, y1, x2, y2], index) => {
-        const length = Math.hypot(x2 - x1, y2 - y1) * scale + thickness;
-        return (
-          <View
-            key={`prop-${index}`}
-            style={[
-              styles.part,
-              styles.prop,
-              {
-                left: ((x1 + x2) / 2) * scale - length / 2,
-                top: ((y1 + y2) / 2) * scale - thickness / 2,
-                width: length,
-                height: thickness,
-                borderRadius: thickness / 2,
-                transform: [
-                  { rotate: `${(Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI}deg` },
-                ],
-              },
-            ]}
-          />
-        );
-      })}
-      {FAR_BONES.map(([a, b]) => bone(a, b, true))}
-      {load !== undefined &&
-        dot(`${load.at}2` as Joint, loadRadius, styles.load, "load-far")}
-      {NEAR_BONES.map(([a, b]) => bone(a, b, false))}
-      {dot("head", HEAD, [styles.head, { borderWidth: thickness * 0.85 }], "head")}
-      {load !== undefined && dot(load.at, loadRadius, styles.load, "load")}
+      {parts.map((part, index) => drawPart(part, `part-${index}`, ticking, scale))}
     </View>
   );
 }
@@ -247,14 +198,5 @@ export function ExerciseFigure({
 const styles = StyleSheet.create({
   part: {
     position: "absolute",
-  },
-  prop: {
-    backgroundColor: color.borderStrong,
-  },
-  head: {
-    borderColor: color.text,
-  },
-  load: {
-    backgroundColor: color.accent,
   },
 });

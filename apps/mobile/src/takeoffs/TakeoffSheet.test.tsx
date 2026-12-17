@@ -56,6 +56,7 @@ test("a takeoff's card: altitude, faces, its landings, flights, who flies now, r
       baseUrl={API}
       onClose={jest.fn()}
       fetchFn={fetchFn as jest.Mock}
+      windOn={false}
     />,
   );
   expect(await screen.findByText("Monte Prova")).toBeTruthy();
@@ -92,6 +93,7 @@ test("under three pilots, no numbers", async () => {
       baseUrl={API}
       onClose={jest.fn()}
       fetchFn={fetchFn as jest.Mock}
+      windOn={false}
     />,
   );
   expect(await screen.findByText("Few flights from here yet.")).toBeTruthy();
@@ -111,6 +113,7 @@ test("a landing has no history, only the takeoffs above it", async () => {
       baseUrl={API}
       onClose={jest.fn()}
       fetchFn={fetchFn as jest.Mock}
+      windOn={false}
     />,
   );
   expect(await screen.findByText("Takeoffs above")).toBeTruthy();
@@ -130,6 +133,7 @@ test("a site that does not load can be asked again", async () => {
       baseUrl={API}
       onClose={jest.fn()}
       fetchFn={fetchFn as jest.Mock}
+      windOn={false}
     />,
   );
   await fireEvent.press(await screen.findByTestId("takeoff-retry"));
@@ -158,6 +162,7 @@ test("with the wind's switch off, a takeoff asks no wind", async () => {
       baseUrl={API}
       onClose={jest.fn()}
       fetchFn={fetchFn as jest.Mock}
+      windOn={false}
     />,
   );
   expect(await screen.findByText("Monte Prova")).toBeTruthy();

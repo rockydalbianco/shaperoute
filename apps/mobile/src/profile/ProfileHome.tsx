@@ -263,6 +263,7 @@ export function ProfileHome({
         <BadgesSection
           badges={own?.badges ?? null}
           playsMatches={own?.plays_matches ?? null}
+          matchSports={own?.match_sports ?? null}
         />
         {/* Its group runs, coming and past (TASK-309 part B): none, nothing. */}
         {apiUrl !== null &&

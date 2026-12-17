@@ -32,7 +32,9 @@ PIECE_COVERED = 0.8
 # The sports that do each other's pieces: a run on foot does a piece on
 # foot, a ride a piece by bike. Any other sport does only its own.
 ON_FOOT: frozenset[str] = frozenset({"running", "walking", "hiking"})
-BY_BIKE: frozenset[str] = frozenset({"cycling", "gravel_biking", "mountain_biking"})
+BY_BIKE: frozenset[str] = frozenset(
+    {"cycling", "gravel_biking", "mountain_biking", "e_biking"}
+)
 
 
 def _along(points: Sequence[LatLon]) -> list[float]:

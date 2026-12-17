@@ -10,6 +10,9 @@ A gravel ride (TASK-378, ADR-0322) is drawn the same way, as a ride on the
 bike network: the API offers "gravel_biking" and asks the engine for
 "cycling", 10-30 km, the user's choice. Its routes are a ride's.
 
+An e-bike ride (TASK-605, ADR-0471) is drawn the same way again: the API
+offers "e_biking" and asks the engine for "cycling", 10-30 km.
+
 No module that draws routes imports this file: route_store leaves it out of
 the engine's fingerprint (WALK_ONLY), so a change here keeps every route kept.
 
@@ -40,16 +43,21 @@ WALK_DISTANCE_M = (1_000, 30_000)
 GRAVEL = "gravel_biking"
 RIDE = "cycling"
 GRAVEL_DISTANCE_M = (10_000, 30_000)
+# An e-bike ride, drawn as a ride (TASK-605), within a ride's distances.
+E_BIKE = "e_biking"
+E_BIKE_DISTANCE_M = (10_000, 30_000)
 
 # Each activity of the API the engine draws as another: that one, and its
 # own target distances in metres.
 DRAWN_AS: dict[str, tuple[str, tuple[int, int]]] = {
     ACTIVITY: (RUN, WALK_DISTANCE_M),
     GRAVEL: (RIDE, GRAVEL_DISTANCE_M),
+    E_BIKE: (RIDE, E_BIKE_DISTANCE_M),
 }
 
 # The activities of the API (packages/shared-types API_ACTIVITIES): the
-# engine's, then the walk drawn as a run and the gravel ride as a ride.
+# engine's, then the walk drawn as a run, the gravel ride and the e-bike ride
+# as a ride.
 API_ACTIVITIES: tuple[str, ...] = (*SUPPORTED_ACTIVITIES, *DRAWN_AS)
 # The target distances of each activity of the API.
 API_DISTANCE_LIMITS_M: dict[str, tuple[int, int]] = {
@@ -60,14 +68,14 @@ API_DISTANCE_LIMITS_M: dict[str, tuple[int, int]] = {
 
 def drawn_as(activity: str) -> str:
     """The activity whose network `activity` goes on: a walk a run's, a
-    gravel ride a ride's, any other its own (the way back to a route, a
+    gravel or e-bike ride a ride's, any other its own (the way back to a route, a
     stroke matched to the roads)."""
     return DRAWN_AS[activity][0] if activity in DRAWN_AS else activity
 
 
 def engine_activity(activity: str, distance_m: int) -> str:
     """The activity the engine draws a route of `activity` as: a walk as a
-    run, a gravel ride as a ride, once its distance is within its own
+    run, a gravel or e-bike ride as a ride, once its distance is within its own
     (DRAWN_AS; InvalidRequestError, in the words of models.check_distance);
     any other as it is."""
     if activity in DRAWN_AS:

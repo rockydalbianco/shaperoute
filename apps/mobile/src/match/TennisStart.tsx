@@ -11,6 +11,7 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { CourtIndoorSwitch, useCourtIndoors } from "./CourtIndoorSwitch";
 import { Chip, NameField } from "./MatchStart";
 import { loadTennisChoices } from "./tennisChoices";
 import {
@@ -28,9 +29,15 @@ import { FORMAT_TEXT, SIDE_TEXT } from "./tennisText";
  * (BasketStart): tennis «Singles» or «Doubles», padel the side, each
  * offered as chosen the last time (tennisChoices.ts), then the two names
  * (those used before come back, the same as football's). Each may stay
- * empty: «Done» with nothing chosen begins the first set.
+ * empty: «Done» with nothing chosen begins the first set. «Indoors»
+ * (part D1b-A), remembered for each sport, plays it without the GPS over
+ * the app, while the court matches are on (CourtIndoorSwitch).
  */
-type Props = { sport: TennisSport; onDone: (setup: TennisSetup) => void };
+type Props = {
+  sport: TennisSport;
+  /** `indoors`: «Indoors» was on at «Done». */
+  onDone: (setup: TennisSetup, indoors: boolean) => void;
+};
 
 export function TennisStart({ sport, onDone }: Props) {
   const [chosen] = useState(loadTennisChoices);
@@ -38,6 +45,7 @@ export function TennisStart({ sport, onDone }: Props) {
   const [side, setSide] = useState<PadelSide | null>(chosen.side);
   const [team, setTeam] = useState("");
   const [opponent, setOpponent] = useState("");
+  const indoors = useCourtIndoors(sport);
   return (
     <View style={styles.box} testID="tennis-start">
       <View style={styles.chips}>
@@ -66,16 +74,20 @@ export function TennisStart({ sport, onDone }: Props) {
         value={opponent}
         onChange={setOpponent}
       />
+      <CourtIndoorSwitch sport={sport} />
       <Pressable
         style={styles.done}
         accessibilityRole="button"
         onPress={() =>
-          onDone({
-            format: sport === "tennis" ? format : null,
-            side: sport === "padel" ? side : null,
-            team,
-            opponent,
-          })
+          onDone(
+            {
+              format: sport === "tennis" ? format : null,
+              side: sport === "padel" ? side : null,
+              team,
+              opponent,
+            },
+            indoors,
+          )
         }
       >
         <Text style={styles.doneText}>{t("Done")}</Text>

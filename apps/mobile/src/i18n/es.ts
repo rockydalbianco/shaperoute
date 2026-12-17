@@ -1304,6 +1304,8 @@ export const ES: Table = {
   // TASK-511: the summary at the end of a workout
   "No sets logged": "Ninguna serie anotada",
   "{load} lifted": "{load} levantados",
+  // TASK-620: the gym post in the Feed
+  Lifted: "Levantados",
   // src/gym/ (TASK-385 part B), approved on 2026-11-04
   "Start workout": "Empezar entrenamiento",
   "No route in the gym: MuW times your workout.":
@@ -5426,4 +5428,18 @@ export const ES: Table = {
   "Send my landing spot": "Enviar mi punto de aterrizaje",
   "Landed at {time}, I'm here: {link}": "Aterrizaje a las {time}, estoy aquí: {link}",
   // end of TASK-615
+  // TASK-552 G4: the badges of basketball, tennis and padel
+  "20 points in a match": "20 puntos en un partido",
+  "First three-pointer": "Primer triple",
+  "First set won": "Primer set ganado",
+  "10 aces": "10 aces",
+  "Publish a basketball match with 20 points of yours.":
+    "Publica un partido de baloncesto con 20 puntos tuyos.",
+  "Publish a basketball match with a three-pointer of yours.":
+    "Publica un partido de baloncesto con un triple tuyo.",
+  "Publish a tennis or padel match with a set won.":
+    "Publica un partido de tenis o pádel con un set ganado.",
+  "Publish tennis or padel matches with 10 aces of yours in all.":
+    "Publica partidos de tenis o pádel con 10 aces tuyos en total.",
+  // end of TASK-552 G4
 };

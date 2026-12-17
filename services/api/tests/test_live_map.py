@@ -291,6 +291,24 @@ def test_a_stranger_sees_only_the_centre_of_a_cell(
     assert client.get(f"/live-shares/{share}", headers=eve).status_code == 404
 
 
+def test_a_stranger_gets_no_numbers(
+    client: TestClient,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    """The user's choice 18 (2026-12-12): the distance and time of now
+    beside a place of five minutes ago would tell a stranger how far on the
+    person is. The owner and its followers keep them."""
+    ada, bob, eve = signed_up(client), other(client), third(client)
+    follows(client, bob, ada)
+    out(client, wall, ada, "everyone")
+    (far,) = dots(client, eve)
+    assert far["distance_m"] is None and far["duration_s"] is None
+    assert far["state"] == "live"
+    for who in (ada, bob):
+        (exact,) = dots(client, who)
+        assert (exact["distance_m"], exact["duration_s"]) == (2200, 600)
+
+
 def test_a_stranger_sees_nothing_near_where_the_share_began(
     client: TestClient,  # noqa: F811
     wall: WallClock,  # noqa: F811

@@ -1,6 +1,7 @@
 import type { User } from "@shaperoute/shared-types";
 
 import { forgetOutboxOf } from "../activities/outbox";
+import { LOGBOOK_FILE } from "../air/logbookData";
 import { forgetAllSleepOf } from "../activities/sleepOut";
 import { BODY_FILE } from "../body/bodyProfile";
 import { HEART_FILE } from "../body/heartZones";
@@ -140,6 +141,8 @@ export function forgetPhoneDataOf(owner: number): void {
     FEELING_FILE,
     // The morning notification's setting of «Ready today?» (part B3).
     READY_REMINDER_FILE,
+    // Its flight logbook, the flights' numbers read from the API (TASK-617).
+    LOGBOOK_FILE,
   ]) {
     forgetOwnedFile(name, owner);
     forgetOwnedFile(`${name}${COPY_SUFFIX}`, owner);

@@ -8,7 +8,7 @@ import {
   fetchActivities,
 } from "../api/activities";
 import { type Box, flyingSitesIn } from "../api/flyingSites";
-import { type KeptList, keptList } from "../storage/keptList";
+import { ownedKept } from "../storage/ownedKept";
 import {
   type LogbookFlight,
   type TakeoffGroup,
@@ -20,8 +20,10 @@ import {
  * Where the logbook's flights come from (TASK-617, ADR-0388 precisazione
  * TASK-617, the Coordinatore's conditions of 2026-12-17): every page of
  * GET /me/activities, the paragliding flights kept. Read once and kept, in
- * memory and in `logbook.json` (numbers and the first point only, never
- * sent anywhere), and read again only when the account's activities
+ * memory and in the account's own `logbook.json` (`ownedKept`, ADR-0446:
+ * numbers and the first point only, never sent anywhere; let go with the
+ * account's data, account/phoneOwners.ts), and read again only when the
+ * account's activities
  * changed: a flight saved, imported or deleted. Then, when it can, only the
  * new pages. Past MAX_PAGES the logbook says it is partial.
  *
@@ -124,9 +126,22 @@ export function isLogbookStore(value: unknown): value is LogbookStore {
 }
 
 /** The phone's file, or a test's. */
-export type LogbookShelf = KeptList<LogbookStore>;
+export type LogbookShelf = {
+  /** What is kept; null with nothing, or nothing that reads as a logbook. */
+  load(): LogbookStore | null;
+  save(store: LogbookStore): boolean;
+};
 
-export const phoneLogbookShelf: LogbookShelf = keptList(LOGBOOK_FILE, isLogbookStore);
+const owned = ownedKept(LOGBOOK_FILE);
+
+/** The file of the account signed in. */
+export const phoneLogbookShelf: LogbookShelf = {
+  load: () => {
+    const value = owned.load();
+    return isLogbookStore(value) ? value : null;
+  },
+  save: (store) => owned.save(store),
+};
 
 let memory: LogbookStore | null = null;
 
@@ -137,13 +152,13 @@ export function forgetLogbook(): void {
 }
 
 function keptFor(owner: string, shelf: LogbookShelf): LogbookStore | null {
-  const kept = memory ?? shelf.load()[0] ?? null;
+  const kept = memory ?? shelf.load();
   return kept !== null && kept.owner === owner ? kept : null;
 }
 
 function keep(store: LogbookStore, shelf: LogbookShelf): LogbookStore {
   memory = store;
-  shelf.save([store]);
+  shelf.save(store);
   return store;
 }
 

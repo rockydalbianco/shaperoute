@@ -28,22 +28,40 @@ owner's runs of the sport in the days, the latest first, as GET /me/matches
 does: each with its match when it has one and its taps counted, their
 totals, and the records.
 
-The pitch and its heat map are football's for now: a court is smaller than
-the pitches matches.py takes.
+The court and where the player was on it (part J1, from the measures of
+part J): a match of basketball or tennis played outdoors may keep its
+court, the four corners of a rectangle from OpenStreetMap (GET /courts,
+courts.py) or from two taps, and its heat map: the seconds in a few large
+zones of half the court, the two ends brought onto one (COURT_HEAT_ZONES;
+a court is as small as the error of the GPS, so no finer). Padel keeps no
+heat map: its court is too narrow for the GPS to tell the net from the
+back. A request that says neither `court` nor `heat` leaves the ones kept
+as they are (an app of before sends neither); `null` takes them away. Both
+are given back only to an app that says READS_COURT_HEAT in X-MuW-Reads:
+an app of before never meets them.
 """
 
 from __future__ import annotations
 
+import math
 from collections import Counter
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import date, datetime
 from typing import Annotated, Any, Literal, get_args
 
-from fastapi import APIRouter, Depends, Query, Response
+from fastapi import APIRouter, Depends, Query, Request, Response
 from psycopg.rows import DictRow
 from psycopg.types.json import Jsonb
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    SerializerFunctionWrapHandler,
+    model_serializer,
+    model_validator,
+)
+from route_engine.geo import latlon_to_local
 
 from shaperoute_api.accounts import (
     ACCOUNT_ERRORS,
@@ -54,18 +72,23 @@ from shaperoute_api.accounts import (
     current_user,
 )
 from shaperoute_api.activities import Key
+from shaperoute_api.courts import COURT_SIDE_MAX_M, COURT_SIDE_MIN_M
 from shaperoute_api.day_range import MAX_RANGE_DAYS, day_bounds
 from shaperoute_api.db import Database
 from shaperoute_api.matches import (
     HALVES_AFTER,
     MAX_EVENTS,
+    PITCH_ANGLE_SLACK_DEG,
     RUN_OF_MATCH,
     TRACK_SLACK_S,
     WRONG_POSITION,
+    Latitude,
+    Longitude,
     MatchRecordBody,
     Name,
+    PitchSource,
 )
-from shaperoute_api.reads import EVERYTHING, Reads, Shown
+from shaperoute_api.reads import EVERYTHING, READS_HEADER, Reads, Shown
 from shaperoute_api.schemas import ErrorBody
 
 CourtSport = Literal["basketball", "tennis", "padel"]
@@ -158,6 +181,16 @@ MAX_SETS = max(rules.max_sets for rules in RULES.values())
 
 MAX_LIST_DAYS = MAX_RANGE_DAYS
 
+# The zones of the heat map on half the court, the two ends brought onto
+# one (part J): tennis three from the baseline to the net by two sides,
+# basketball three from the basket to the half-way line. Padel none.
+COURT_HEAT_ZONES: dict[str, int] = {"basketball": 3, "tennis": 6}
+# A zone holds no more than the longest match there is (five sets of three
+# hours); and no more than the match's own periods, checked with the run.
+COURT_HEAT_ZONE_MAX_S = 54_000
+# The app says this in X-MuW-Reads when it reads a court and a heat map.
+READS_COURT_HEAT = "court_heat"
+
 UNKNOWN_COURT_MATCH = "No basketball, tennis or padel match with this key."
 WRONG_FORMAT = "Only tennis has a format, singles or doubles."
 WRONG_KIND = "This tap is not one of this sport."
@@ -166,6 +199,42 @@ PERIOD_TOO_LONG = "A period longer than one of this sport."
 WRONG_SETS = "Only tennis and padel have sets, five and three at most."
 MORE_THAN_SCORED = "More points of one player than the team scored."
 TOO_MANY_FOULS = f"At most {MAX_FOULS} fouls in a match."
+NO_HEAT_MAP = "Only basketball and tennis have a heat map, on half the court."
+WRONG_ZONES = "Not the number of zones of this sport's heat map."
+HEAT_LONGER = "More time in the zones than in the match."
+NO_COURT_INDOORS = "A match indoors has no court and no heat map."
+
+HeatZone = Annotated[int, Field(ge=0, le=COURT_HEAT_ZONE_MAX_S, strict=True)]
+
+
+class CourtPitchBody(BaseModel):
+    """The court of a match (part J1): four (lat, lon) around a rectangle,
+    and where they come from."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    corners: list[tuple[Latitude, Longitude]] = Field(min_length=4, max_length=4)
+    source: PitchSource
+
+    @model_validator(mode="after")
+    def a_court(self) -> CourtPitchBody:
+        origin = self.corners[0]
+        xy = [latlon_to_local(origin, corner) for corner in self.corners]
+        for i in range(4):
+            before, here, after = xy[i - 1], xy[i], xy[(i + 1) % 4]
+            side = math.dist(here, after)
+            if not COURT_SIDE_MIN_M <= side <= COURT_SIDE_MAX_M:
+                raise ValueError(
+                    f"a court's sides are {COURT_SIDE_MIN_M:g}"
+                    f" to {COURT_SIDE_MAX_M:g} m"
+                )
+            a = (before[0] - here[0], before[1] - here[1])
+            b = (after[0] - here[0], after[1] - here[1])
+            cos = (a[0] * b[0] + a[1] * b[1]) / (math.hypot(*a) * math.hypot(*b))
+            angle = math.degrees(math.acos(max(-1.0, min(1.0, cos))))
+            if abs(angle - 90) > PITCH_ANGLE_SLACK_DEG:
+                raise ValueError("a court's corners are right angles")
+        return self
 
 
 class PeriodBody(BaseModel):
@@ -226,6 +295,21 @@ class CourtMatchRequestBody(BaseModel):
     periods: list[PeriodBody] = Field(default_factory=list, max_length=MAX_PERIODS)
     events: list[CourtEventBody] = Field(default_factory=list, max_length=MAX_EVENTS)
     sets: list[SetBody] | None = Field(default=None, max_length=MAX_SETS)
+    court: CourtPitchBody | None = None
+    heat: list[HeatZone] | None = Field(
+        default=None, max_length=max(COURT_HEAT_ZONES.values())
+    )
+
+    @model_validator(mode="after")
+    def heat_on_its_court(self) -> CourtMatchRequestBody:
+        if self.heat is not None and self.court is None:
+            raise ValueError("a heat map is drawn on its court")
+        return self
+
+    def says_the_court(self) -> bool:
+        """Whether the request says its court and heat map, even as null:
+        an app of before says neither, and keeps what is there."""
+        return bool({"court", "heat"} & self.model_fields_set)
 
     @model_validator(mode="after")
     def periods_one_after_the_other(self) -> CourtMatchRequestBody:
@@ -273,6 +357,11 @@ class CourtSetBody(BaseModel):
     them: int
 
 
+class CourtPitchSavedBody(BaseModel):
+    corners: list[tuple[float, float]]
+    source: PitchSource
+
+
 class CourtMatchBody(BaseModel):
     """A court match as saved: packages/shared-types src/match.ts."""
 
@@ -290,6 +379,31 @@ class CourtMatchBody(BaseModel):
     sets: list[CourtSetBody] | None = None
     """Tennis and padel; null without them, and always for basketball."""
     updated_at: datetime
+    court: CourtPitchSavedBody | None = Field(
+        default=None,
+        description=(
+            "Part J1: for an app that says 'court_heat' in X-MuW-Reads, the"
+            " court, when the match keeps one. Left out otherwise."
+        ),
+    )
+    heat: list[int] | None = Field(
+        default=None,
+        description=(
+            "Part J1: for an app that says 'court_heat' in X-MuW-Reads, the"
+            " seconds in each zone of half the court (COURT_HEAT_ZONES), when"
+            " the match keeps them. Left out otherwise."
+        ),
+    )
+
+    @model_serializer(mode="wrap")
+    def _without_the_court(self, handler: SerializerFunctionWrapHandler):  # type: ignore[no-untyped-def]
+        # No return type, so the answer's schema stays the fields'. Without
+        # `court_heat`, or without a court, the answer is the one of before.
+        answer: dict[str, Any] = handler(self)
+        for name in ("court", "heat"):
+            if answer.get(name) is None:
+                answer.pop(name, None)
+        return answer
 
 
 class CourtMatchRowBody(BaseModel):
@@ -374,6 +488,22 @@ def sport_checked(activity: str, body: CourtMatchRequestBody) -> None:
             raise refuse(MORE_THAN_SCORED)
         if taps["foul"] > MAX_FOULS:
             raise refuse(TOO_MANY_FOULS)
+    if body.heat is not None:
+        zones = COURT_HEAT_ZONES.get(activity)
+        if zones is None:
+            raise refuse(NO_HEAT_MAP)
+        if len(body.heat) != zones:
+            raise refuse(WRONG_ZONES)
+
+
+def reads_court_heat(request: Request) -> bool:
+    """True when the app of the request says READS_COURT_HEAT, whatever
+    the case and the spaces."""
+    return any(
+        value.strip().lower() == READS_COURT_HEAT
+        for line in request.headers.getlist(READS_HEADER)
+        for value in line.split(",")
+    )
 
 
 def _row(activity: str, row: Mapping[str, Any]) -> CourtMatchRowBody:
@@ -437,7 +567,8 @@ def court_records(rows: list[CourtMatchRowBody]) -> CourtRecordsBody:
 # football wrote them first (0102).
 COURT_SQL = (
     "SELECT r.key, r.activity, m.format, m.team, m.opponent, m.position,"
-    " m.score_us, m.score_them, m.halves, m.events, m.sets, m.updated_at"
+    " m.score_us, m.score_them, m.halves, m.events, m.sets, m.pitch, m.heat,"
+    " m.updated_at"
     " FROM runs r JOIN run_matches m ON m.run_id = r.id"
     " WHERE r.user_id = %s AND r.key = %s AND r.activity = ANY(%s)"
 )
@@ -471,7 +602,18 @@ def _periods(body: CourtMatchRequestBody) -> list[dict[str, float]]:
     ]
 
 
-def _body(row: DictRow) -> CourtMatchBody:
+def _court(body: CourtMatchRequestBody) -> dict[str, Any] | None:
+    if body.court is None:
+        return None
+    return {
+        "corners": [[round(lat, 7), round(lon, 7)] for lat, lon in body.court.corners],
+        "source": body.court.source,
+    }
+
+
+def _body(row: DictRow, court: bool = False) -> CourtMatchBody:
+    """The match of `row`; its court and heat map only with `court`."""
+    kept = court and row["pitch"] is not None
     return CourtMatchBody(
         id=row["key"],
         activity=row["activity"],
@@ -490,6 +632,8 @@ def _body(row: DictRow) -> CourtMatchBody:
         ],
         sets=row["sets"],
         updated_at=row["updated_at"],
+        court=CourtPitchSavedBody(**row["pitch"]) if kept else None,
+        heat=row["heat"] if kept else None,
     )
 
 
@@ -500,13 +644,19 @@ class CourtMatches:
     database: Database
     now: Callable[[], datetime]
 
-    def get(self, user_id: int, key: str) -> CourtMatchBody | None:
+    def get(self, user_id: int, key: str, court: bool = False) -> CourtMatchBody | None:
+        """The match; its court and heat map only with `court` (an app that
+        reads them)."""
         with self.database.connect() as conn:
             row = conn.execute(COURT_SQL, (user_id, key, list(COURT_SPORTS))).fetchone()
-            return None if row is None else _body(row)
+            return None if row is None else _body(row, court)
 
     def save(
-        self, user_id: int, key: str, body: CourtMatchRequestBody
+        self,
+        user_id: int,
+        key: str,
+        body: CourtMatchRequestBody,
+        court: bool = False,
     ) -> tuple[CourtMatchBody, bool]:
         """The match, and whether it is new; one already there is replaced.
         404 for a run that is not there, not of `user_id` or of another
@@ -521,6 +671,16 @@ class CourtMatches:
             last_s = float(run["last_s"] or 0)
             if any(one.to_s > last_s + TRACK_SLACK_S for one in body.periods):
                 raise AccountError(422, "invalid_request", HALVES_AFTER)
+            if run["indoor"] and (body.court is not None or body.heat is not None):
+                raise AccountError(422, "invalid_request", NO_COURT_INDOORS)
+            if body.heat is not None:
+                played = (
+                    sum(one.to_s - one.from_s for one in body.periods)
+                    if body.periods
+                    else last_s
+                )
+                if sum(body.heat) > played + TRACK_SLACK_S:
+                    raise AccountError(422, "invalid_request", HEAT_LONGER)
             sets = (
                 None
                 if body.sets is None
@@ -529,13 +689,18 @@ class CourtMatches:
             created = conn.execute(
                 "INSERT INTO run_matches (run_id, format, team, opponent,"
                 " position, score_us, score_them, halves, events, sets,"
-                " updated_at)"
-                " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
+                " pitch, heat, updated_at)"
+                " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
                 " ON CONFLICT (run_id) DO UPDATE SET format = EXCLUDED.format,"
                 " team = EXCLUDED.team, opponent = EXCLUDED.opponent,"
                 " position = EXCLUDED.position, score_us = EXCLUDED.score_us,"
                 " score_them = EXCLUDED.score_them, halves = EXCLUDED.halves,"
                 " events = EXCLUDED.events, sets = EXCLUDED.sets,"
+                # A request that says neither keeps the court kept.
+                " pitch = CASE WHEN %s THEN EXCLUDED.pitch"
+                " ELSE run_matches.pitch END,"
+                " heat = CASE WHEN %s THEN EXCLUDED.heat"
+                " ELSE run_matches.heat END,"
                 " updated_at = EXCLUDED.updated_at"
                 " RETURNING (xmax = 0) AS created",
                 (
@@ -549,13 +714,17 @@ class CourtMatches:
                     Jsonb(_periods(body)),
                     Jsonb(_events(body)),
                     sets,
+                    None if body.court is None else Jsonb(_court(body)),
+                    body.heat,
                     self.now(),
+                    body.says_the_court(),
+                    body.says_the_court(),
                 ),
             ).fetchone()
             assert created is not None
             row = conn.execute(COURT_SQL, (user_id, key, list(COURT_SPORTS))).fetchone()
             assert row is not None
-            return _body(row), bool(created["created"])
+            return _body(row, court), bool(created["created"])
 
     def season(
         self,
@@ -605,8 +774,10 @@ def court_match_routes() -> APIRouter:
         "/me/court-matches/{key}",
         responses={404: {"model": ErrorBody}},
     )
-    def get_court_match(key: Key, matches: Kept, user: Me) -> CourtMatchBody:
-        match = matches.get(user.id, key)
+    def get_court_match(
+        key: Key, request: Request, matches: Kept, user: Me
+    ) -> CourtMatchBody:
+        match = matches.get(user.id, key, reads_court_heat(request))
         if match is None:
             raise AccountError(404, "http_error", UNKNOWN_COURT_MATCH)
         return match
@@ -634,11 +805,12 @@ def court_match_routes() -> APIRouter:
     def save_court_match(
         key: Key,
         body: CourtMatchRequestBody,
+        request: Request,
         response: Response,
         matches: Kept,
         user: Me,
     ) -> CourtMatchBody:
-        match, created = matches.save(user.id, key, body)
+        match, created = matches.save(user.id, key, body, reads_court_heat(request))
         if created:
             response.status_code = 201
         return match

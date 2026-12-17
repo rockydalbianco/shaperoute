@@ -3286,7 +3286,8 @@ export interface PostLink {
 /**
  * GET and PUT /me/post-links: «Links to my posts», on from the start. Off,
  * no link to the account's drawings works, its owner's own included, and
- * none of them is `linkable`.
+ * none of them is `linkable`, nor `post_links_on` (TASK-482 part E): no
+ * «Share link» in the app either, for anyone.
  */
 export interface PostLinksSwitch {
   post_links: boolean;

@@ -43,6 +43,6 @@
   "recipe": null,
   "sleep": null,
   "linkable": false,
-  "post_links_on": true,
+  "post_links_on": false,
   "track_photo": false
 }

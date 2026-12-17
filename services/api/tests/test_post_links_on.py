@@ -14,6 +14,7 @@ from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
+from test_drawings import KEY
 from test_messages import Headers, WallClock, _load, follow, pid, signed_up
 from test_post_links import app_of, link, posted, seen_by, turn
 
@@ -52,10 +53,24 @@ def client(
     return app_of(database, wall)
 
 
+def same_answer(page: Any, nothing: Any) -> None:
+    """The page of the link learns nothing: the very answer of an id that is
+    not there — status, bytes and headers (but the clock's `date`)."""
+    assert page.status_code == nothing.status_code == 404
+    assert page.content == nothing.content
+
+    def kept(answer: Any) -> dict[str, str]:
+        return {k: v for k, v in answer.headers.items() if k.lower() != "date"}
+
+    assert kept(page) == kept(nothing)
+
+
 def told(client: TestClient, viewer: Headers, drawing_id: str) -> dict[str, Any]:
     answer = client.get(f"/drawings/{drawing_id}", headers=viewer)
     assert answer.status_code == 200, answer.text
     body: dict[str, Any] = answer.json()
+    # A drawing with a link on the site always offers it in the app.
+    assert not body["linkable"] or body["post_links_on"]
     return body
 
 
@@ -102,12 +117,15 @@ def test_a_followers_post_has_a_link_in_the_app_and_none_on_the_web(
     # Still no link for the site: `linkable` is the page's rule, unchanged.
     assert told(client, bob, drawing_id)["linkable"] is False
     # The page of the link learns nothing: the very answer of an id that is
-    # not there, with no name, no date, nothing of the post.
+    # not there, of one that is no id, and of a post deleted, with no name,
+    # no date, nothing of the post.
     page = link(client, drawing_id)
     nothing = link(client, str(uuid4()))
-    assert page.status_code == nothing.status_code == 404
-    assert page.json() == nothing.json()
+    same_answer(page, nothing)
+    same_answer(link(client, "not-an-id"), nothing)
     assert "cleo" not in page.text and "Sunday star" not in page.text
+    assert client.delete(f"/me/activities/{KEY}", headers=cleo).is_success
+    same_answer(link(client, drawing_id), nothing)
 
 
 def test_a_post_for_only_me_is_told_only_to_its_owner(client: TestClient) -> None:

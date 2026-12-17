@@ -4623,7 +4623,11 @@ vogliono l'account.
   tutti insieme dopo un buco di rete). Il riquadro si confronta col posto che chi chiede
   riceve (l'ultimo per chi segue, quello di 5 minuti prima per gli
   altri): spostare il riquadro non dice a uno sconosciuto dove la persona
-  è adesso. `distance_m`, `duration_s` e `state` restano quelli di adesso.
+  è adesso. A chi segue `distance_m`, `duration_s` e `state` sono quelli
+  di adesso; a uno sconosciuto **niente numeri** (`distance_m` e
+  `duration_s` `null`) e `state` sempre `live` (scelta 18 dell'utente,
+  2026-12-12: accanto a un posto di 5 minuti fa direbbero quanta strada
+  ha fatto da lì; in pausa non compare affatto).
   La posizione esatta di uno sconosciuto non lascia il server. Mai attraverso un blocco (dei
   due versi) o un account nascosto. Con `nobody` non compare a nessuno,
   nemmeno a se stesso.
@@ -4633,7 +4637,8 @@ vogliono l'account.
 - **Un punto** (`LiveMapDot`): `person` (come nelle liste, con
   `photo_url`; `photo` è sempre `null`), `activity`, `state` (`live` o
   `paused`), `lat`, `lon`, `exact`, `mine`, `share_id`, `distance_m`,
-  `duration_s`. Mai il percorso, il passo o il battito.
+  `duration_s` (questi due solo a chi segue). Mai il percorso, il passo o
+  il battito.
 - **Chi esce dalla mappa**: una live finita, fermata o scaduta; una che
   tace da 10 minuti (il telefono se n'è andato); tutte quelle di chi passa
   a `nobody` (riaccendendo, non tornano da sole).

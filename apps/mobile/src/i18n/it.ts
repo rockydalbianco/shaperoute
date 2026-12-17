@@ -5432,4 +5432,21 @@ export const IT: Table = {
   "Publish tennis or padel matches with 10 aces of yours in all.":
     "Pubblica partite di tennis o padel con 10 tuoi ace in tutto.",
   // end of TASK-552 G4
+
+  // TASK-617 A2: src/air/LogbookCard.tsx, LogbookSums.tsx, LogbookPage.tsx
+  Logbook: "Libretto di volo",
+  "This year": "Quest'anno",
+  "In total": "In totale",
+  "{count} flight": "{count} volo",
+  "{count} flights": "{count} voli",
+  "No flights yet": "Ancora nessun volo",
+  "Partial: your first {count} activities only":
+    "Parziale: solo le tue prime {count} attività",
+  "By year": "Per anno",
+  Wings: "Vele",
+  "No wing": "Senza vela",
+  "Hours of a wing count every flight it is linked to in your gear.":
+    "Le ore di una vela contano ogni volo a cui è agganciata nell'attrezzatura.",
+  "Show all takeoffs": "Mostra tutti i decolli",
+  // end of TASK-617 A2
 };

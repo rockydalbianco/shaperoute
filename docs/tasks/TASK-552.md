@@ -1553,6 +1553,32 @@ la F3 va con la build Wear di 527.
   quella partita (o saltare gli id già visti).
 - **F3 — Wear OS**: dopo la build Wear (TASK-527).
 
+**F1c e F1b (2026-12-17)**. L'utente oggi: «vai avanti anche con
+l'orologio»; calcio, calcetto, basket, tennis e padel si accendono ora,
+il golf dopo da solo: il gancio non aspetta il golf.
+
+- **F1c — il gancio**: `watch/useWatchLiveMatch.ts` (nuovo) porta la
+  partita di `MatchLive.tsx`, `BasketLive.tsx` e `TennisLive.tsx` a
+  `useWatchMatch` (una riga in ognuno) e i tocchi dal polso al loro
+  `update`, che salva come i tasti del telefono. Solo la partita
+  registrata: quella al chiuso senza registrazione (B6b) non ha
+  l'allenamento dell'orologio. `useWatchMatch` manda la scheda quando
+  cambia la partita, non a ogni disegno.
+- **F1b — l'allenamento solo dell'orologio**: `watchTrack.ts` legge
+  `matchTaps`; prima di aprire l'allenamento, `watchMatchSeed.ts` crea la
+  partita del suo sport dai tocchi, se il telefono non ne ha già una di
+  quella registrazione (così i tocchi non contano due volte quando il
+  telefono ha registrato). I tocchi vanno senza minuto (il telefono non
+  ha i tempi della partita); tennis e padel cominciano dal set 1 coi
+  game nell'ordine. Senza GPS la fine non ritrova la partita (`belongsToRun`
+  vuole i punti): i tocchi restano fuori, come oggi.
+- **Le squadre** (risposta dell'utente, «Sì, così», 2026-12-17): la fine
+  partita di oggi fa scrivere il risultato ma non i nomi delle squadre
+  (si scelgono prima del fischio). In una partita solo-orologio: tocchi
+  contati, risultato a mano, squadre vuote. I nomi si aggiungeranno dalla
+  pagina della partita quando ci sarà la modifica: un task a parte, da
+  chiedere al Coordinatore. Scartato «aggiungi le squadre alla fine».
+
 **Dove si riparte (2026-12-17)**: F1 #2322 e F2a #2325 unite in `main`
 il 2026-12-16. F2b #2328 in bozza, con `main` unito dopo la H2b (#2313)
 e i testi del tennis sul polso aggiunti; aspetta il turno di

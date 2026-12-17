@@ -72,6 +72,8 @@ export function PersonalBests({ bests }: Props) {
       ["cycling", t("Bike")],
       // Each with bests of its own (TASK-378, the user's choice 6).
       ["gravel_biking", t("Gravel")],
+      // With bests of its own too (TASK-605, the user's choice 2).
+      ["e_biking", t("E-bike")],
       ["mountain_biking", t("MTB")],
       // On skates, apart from a run's (TASK-380, the user's choice 4).
       ["inline_skating", t("Roller")],

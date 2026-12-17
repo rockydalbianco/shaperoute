@@ -4,17 +4,14 @@ import { tLater } from "../i18n";
 import type { SportProfile } from "./base";
 
 /**
- * An e-bike ride (TASK-605 part A1, ADR-0471): 10–30 km, drawn by the server
- * as a ride on the bike network. Hidden until part A2 gives it its row in
- * «Settings», «Soon» until the server has part A1.
+ * An e-bike ride (TASK-605 part A1, ADR-0471): 10–30 km, drawn as a ride on
+ * the bike network, by the server and by the engine on the phone. «Settings»
+ * has its row since part A2, «Soon» until the server has part A1.
  */
 export const E_BIKING: SportProfile = {
   activity: "e_biking",
-  // «E-bike» in every language (the user's choice 2): no translation, and
-  // not `tLater` while it is hidden, as the site names every sport that has
-  // one (site/tests); part A2 makes it `tLater` with its texts and part A3
-  // the site's.
-  name: "E-bike",
+  // «E-bike» in every language (the user's choice 2).
+  name: tLater("E-bike"),
   emoji: "⚡",
   // A ride's texts between the parts and the letters.
   partsBetween: {
@@ -38,5 +35,8 @@ export const E_BIKING: SportProfile = {
   // other sport's.
   energy: { kind: "met", bands: [{ belowKmh: Infinity, met: 6.8 }] },
   freeRunAs: "e_biking",
+  // The bike's network, on the phone too: the engine draws it as a ride
+  // (walking.py, DRAWN_AS).
+  network: "bike",
   rides: true,
 };

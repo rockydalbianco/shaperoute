@@ -213,12 +213,16 @@ lascia leggere `/post` solo a `https://getmuw.app` (CORS).
   lo stesso conto di `apps/mobile/src/map/turnedMap.ts`), e la linea è
   inquadrata sulla mappa già girata. Solo su una mappa girata c'è la
   bussola di MapLibre: un tocco rimette il nord in alto.
-- **Un link che non apre niente**: «This drawing is no longer available.»
-  e «Get MuW», senza mappa. Vale per un `404` dell'API (un post
-  «Followers», privato, nascosto, cancellato, di un autore che ha spento
-  «Links to my posts», un id che non c'è: l'API risponde uguale per tutti),
-  per un indirizzo senza un id valido e per una risposta che non è un
-  disegno.
+- **Un link che non apre niente**: «This post opens in the MuW app, if
+  it's shared with you.» e «Get MuW», senza mappa, titolo, nome o fatti
+  (testo approvato nelle cinque lingue il 2026-12-17, TASK-482 parte E2:
+  da allora ogni post ha un link, e un post «Followers» si apre nell'app).
+  Vale per un `404` dell'API (un post «Followers», privato, nascosto,
+  cancellato, di un autore che ha spento «Links to my posts», un id che
+  non c'è: l'API risponde uguale per tutti, corpo e intestazioni), per un
+  indirizzo senza un id valido (nessuna richiesta all'API) e per una
+  risposta che non è un disegno: la stessa pagina, da cui non si capisce
+  se il post esiste.
 - **Se l'API non risponde**: la pagina riprova dopo 2, 5 e 10 secondi,
   senza dire niente di un disegno di cui non sa niente; se ancora non ha
   risposta dice «We couldn't load this drawing.» con il pulsante «Try
@@ -231,8 +235,10 @@ lascia leggere `/post` solo a `https://getmuw.app` (CORS).
   carica solo le tile e i font di OpenFreeMap, come la pagina dal vivo.
 - **L'anteprima nelle app di chat** (2026-11-21): chi riceve il link in
   WhatsApp o iMessage vede una scheda **uguale per ogni post**, con i testi
-  approvati dall'utente («A drawing on MuW», «Open the link to see the line
-  on the map.») e `p/link-card.png`: il cuore del logo come percorso su
+  approvati dall'utente («A post on MuW», «Open the link to see it in
+  MuW.», dal 2026-12-17: prima «A drawing on MuW» e «Open the link to see
+  the line on the map.», non più vero per un post senza linea) e
+  `p/link-card.png`: il cuore del logo come percorso su
   strade inventate, senza tile di mappa. Non mostra il disegno del post e
   non può: l'id sta dopo il `#` e chi prepara l'anteprima non lo manda a
   nessuno. È in inglese per tutti, perché quelle app leggono la pagina

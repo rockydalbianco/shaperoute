@@ -1551,7 +1551,11 @@ Tre fatti per il motore:
   (`out/TASK-552-I/results/catalog.csv`, GPS buono, Hausdorff, 60×40 →
   100×60): cuore 0,82 → 0,87; stella 0,81 → 0,90; pallone 0,84 → 0,91;
   coppa 0,88 → 0,92; medaglia 0,90 → 0,93.
-- I-3 — il numero di maglia scritto a mano: *(in attesa)*
+- **I-3 — il numero di maglia** (2026-12-17): alla proposta «dopo il
+  campo si sceglie "Numero" e si scrive col tastierino un numero da 1 a 99,
+  senza lista né suggerimenti; vale su tutti i campi, anche i piccoli»
+  l'utente: «Sì». Misura: i numeri a due cifre 100 % riconoscibili sui
+  65 campi veri col GPS buono.
 - I-4 — da dove si parte nel menu, e come si salva la corsa: *(in attesa)*
 
 #### Le parti

@@ -4471,7 +4471,11 @@ senza app né account. Tipi in `shared-types/src/liveShare.ts`
 - **I punti**: esatti, `[lat, lon, secondi epoch]` nella risposta, in
   ordine di arrivo; `after` è il `last_seq` della risposta prima, e `more`
   dice di chiedere subito ancora (2000 per risposta, 20 000 per link). Un
-  punto più vecchio di 5 minuti prima del link, o nel futuro, è `422`.
+  punto più vecchio di 5 minuti prima del link, o più di un giorno nel
+  futuro, è `422`; uno più di 2 minuti nel futuro (`LIVE_CLOCK_AHEAD`) si
+  tiene con l'ora del server, perché la mappa Live cerca i punti a ritroso
+  dal più nuovo (rifiutarlo farebbe perdere tutta la live a un telefono
+  con l'orologio avanti di qualche minuto).
 - **I numeri** (`LiveStats`): distanza, tempo senza pause, dislivello,
   calorie, battito (quando l'orologio lo manda), vasche stimate, esercizio
   della palestra. La pagina calcola passo o velocità medi.
@@ -4587,23 +4591,23 @@ vogliono l'account.
   meno di 500 m da dove la persona era altri 5 minuti prima (senza un
   punto così vecchio, da dove la live è cominciata). Un posto si mostra
   solo se la persona ci stava passando, in arrivo e in uscita; il prezzo:
-  dopo una sosta il punto ricompare circa 5 minuti più tardi. **Limite
-  noto** (TASK-592, condizione di `LIVE_MAP_ON`): i due sguardi sono a 5
-  minuti, quindi una sosta più corta di 10 minuti meno il tempo per fare
-  500 m in arrivo e in uscita può ancora mostrarsi dopo la ripartenza, per
-  un tempo che dipende da come si arriva e si riparte (più fino a un
-  minuto per il passo dei minuti):
-  - di corsa e via di corsa: soste fino a ~3,3 minuti, mostrate fino a
-    ~1,7 minuti;
-  - di corsa e via in macchina: soste fino a ~6 minuti, fino a ~1,7
-    minuti;
-  - in bici (25 km/h) e via in macchina: soste fino a ~8 minuti, fino a
-    ~3,8 minuti;
-  - registrando in macchina: soste fino a ~9 minuti, fino a ~4,5 minuti.
-
-  Fissato così da `test_a_short_stop_left_fast_can_still_show`: il
-  rimedio (due sguardi in più, un minuto prima e uno dopo) lo cambierà di
-  proposito. E **niente** finché quel posto, o il centro della sua cella, è a
+  dopo una sosta il punto ricompare circa 5 minuti più tardi. E le soste
+  brevi (scelta 20 dell'utente, 2026-12-12): **niente** finché il posto di
+  un minuto prima, o di un minuto dopo, è a meno di 100 m da quel posto
+  (`STILL_M`, 6 km/h su un minuto). In movimento il telefono manda un
+  punto ogni pochi secondi; fermo non ne manda (sotto i 5 m), quindi il
+  posto di un minuto dopo è lo stesso punto. Ogni sosta di 2 minuti o più
+  è nascosta. Resta aperta una sosta di D minuti con
+  D < 2 − 100/v_arrivo − 100/v_partenza (v in m/min): meno di ~0,7 minuti
+  di corsa, ~1,7 in bici e via in macchina, ~1,8 in macchina; quando si
+  vede, si vede per un minuto intero (il posto di uno sconosciuto avanza
+  di minuto in minuto). Per le soste di 2–5 minuti lasciate in fretta la
+  sosta non si mostra, ma il punto prima o dopo il buco può essere nella
+  sua cella (condizione di accensione, TASK-592). Il prezzo, accettato: chi va sotto i 6 km/h
+  per un minuto (tornanti in salita, un incrocio) sparisce agli
+  sconosciuti per un minuto o due, cinque minuti dopo. Fissato da
+  `test_a_short_stop_left_fast_never_shows`.
+  E **niente** finché quel posto, o il centro della sua cella, è a
   meno di 500 m da dove la live è cominciata: il posto da cui si parte, e
   dove spesso si torna, non si mostra. I 5 minuti si contano sull'orologio del server: i
   punti hanno l'ora del telefono, e di quanto l'ultimo punto era indietro

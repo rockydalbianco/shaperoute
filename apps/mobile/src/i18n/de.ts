@@ -5338,6 +5338,18 @@ export const DE: Table = {
   "Morning reminder": "Erinnerung am Morgen",
   "Reminder time": "Uhrzeit der Erinnerung",
   "What counts today": "Was heute zählt",
+  "Today's session": "Training für heute",
+  "{reps} × {distance} at {pace}, 2 min easy between":
+    "{reps} × {distance} in {pace}, dazwischen 2 Min. locker",
+  "{reps} × {distance} fast, 2 min easy between":
+    "{reps} × {distance} schnell, dazwischen 2 Min. locker",
+  "{minutes} min easy at {pace}": "{minutes} Min. locker in {pace}",
+  "{minutes} min easy, at a pace you can talk at":
+    "{minutes} Min. locker, in einem Tempo, in dem du reden kannst",
+  "As planned": "Wie geplant",
+  "One set less per exercise, last time's weight":
+    "Ein Satz weniger pro Übung, das Gewicht vom letzten Mal",
+  "Rest today": "Heute Pause",
   // end of TASK-603 part B
   // src/groupShapes/ (TASK-602 part B: the group shapes; texts approved by the user on 2026-12-08, «Sì, approvati»)
   "Group shape": "Gruppenform",

@@ -311,3 +311,34 @@ test("one update at a time: a tick while one is on its way sends nothing", async
   void sharer.tick();
   expect(calls).toBe(2);
 });
+
+/** `metres` due north of the first point. */
+function north(metres: number): number {
+  return 46 + metres / 111_320;
+}
+
+test("a fix that moved less than its own error is not a move", () => {
+  const r = rig();
+  // Standing still indoors: fixes 10 to 25 m around the place, 30 m off.
+  r.sharer.point(north(0), 11.1, T0, 30);
+  r.sharer.point(north(25), 11.1, T0 + 5_000, 30);
+  r.sharer.point(north(-20), 11.1, T0 + 10_000, 30);
+  r.sharer.point(north(10), 11.1, T0 + 15_000, 30);
+  expect(r.sharer.waiting).toBe(1);
+  // Off again: further than its error from the last point kept.
+  r.sharer.point(north(40), 11.1, T0 + 20_000, 30);
+  expect(r.sharer.waiting).toBe(2);
+  // A good fix: five metres are a move.
+  r.sharer.point(north(46), 11.1, T0 + 25_000, 3);
+  expect(r.sharer.waiting).toBe(3);
+  r.sharer.point(north(49), 11.1, T0 + 30_000, 3);
+  expect(r.sharer.waiting).toBe(3);
+});
+
+test("a fix without its error goes as it comes, as before", () => {
+  const r = rig();
+  for (const [i, metres] of [0, 25, -20, 10].entries()) {
+    r.sharer.point(north(metres), 11.1, T0 + i * 5_000);
+  }
+  expect(r.sharer.waiting).toBe(4);
+});

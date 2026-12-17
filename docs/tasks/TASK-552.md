@@ -1376,7 +1376,20 @@ dell'utente, approvato dal Coordinatore il 2026-12-17).
 (i 9 file nuovi, reads, phoneOwners, fixtureContract e le guardie), tsc,
 eslint, prettier. Condizione del Coordinatore per la A2: con
 `COURT_MATCHES_ON` spento la scheda dei tre sport non mostra «Indoors»
-(prova nella A2).
+(prova nella A2). **A1 in main** il 2026-12-17 (#2331).
+
+**Stato della D1b-A2** (2026-12-17): scritta in locale sopra la A1
+(commit 472e4ffa, branch `feat/TASK-552-d1b-a2-indoor-courts-screens`, non
+ancora spinto): `CourtIndoorSwitch.tsx`, `CourtIndoorScreen.tsx`,
+`CourtIndoorEnd.tsx`, `useCourtIndoorReadings.ts` (nuovi), l'interruttore
+in `BasketStart`/`TennisStart`, l'avvio al chiuso in `BasketLive`/
+`TennisLive`, `IndoorMatchHost` e `useIndoorHandover` anche per i tre
+sport; prove `CourtIndoorFlow.test.tsx` (spento: niente «Indoors» e mai al
+chiuso) e `useIndoorHandoverCourt.test.ts`. Aspetta: il sì del
+Coordinatore per estrarre `BasketFinal`/`TennisFinal` dentro
+`BasketEnd.tsx`/`TennisEnd.tsx` (senza cambiare comportamento); il turno di
+`activityText.ts` (`isIndoorMatchRun` con i tre sport); la privacy dopo il
+merge di #2310.
 
 **D1b-A2 — le schermate** (dopo la A1):
 

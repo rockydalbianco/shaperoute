@@ -1544,7 +1544,13 @@ Tre fatti per il motore:
   «block» e «round»): una lettera si legge da circa 8 m di altezza (il GPS
   buono sbaglia di circa 3 m); 40×20: GO, CIAO, GOAL 0,84–0,90, lettere
   16–9 m; 100×60: CAMPIONI 0,95, lettere 13 m.
-- I-2 — quali forme: *(in attesa)*
+- **I-2 — quali forme** (2026-12-17): alla proposta «sui campi grandi
+  cinque forme del catalogo, cuore, stella, pallone, coppa e medaglia,
+  senza disegnarne di nuove» l'utente: «continua». Quindi le forme sono
+  `heart`, `star`, `ball`, `trophy`, `medal` (già in `shapes/`). Misura
+  (`out/TASK-552-I/results/catalog.csv`, GPS buono, Hausdorff, 60×40 →
+  100×60): cuore 0,82 → 0,87; stella 0,81 → 0,90; pallone 0,84 → 0,91;
+  coppa 0,88 → 0,92; medaglia 0,90 → 0,93.
 - I-3 — il numero di maglia scritto a mano: *(in attesa)*
 - I-4 — da dove si parte nel menu, e come si salva la corsa: *(in attesa)*
 

@@ -13453,6 +13453,25 @@ scaricati. Nella cache del Mac, entro 2 km dal centro, `sidewalk` copre il
    (fatto prima di A1) resta a lunghezza anche con `prefer`. Scartato: un
    parametro esplicito da `plan_route` a ogni chiamante di
    `snap_to_network` e `step_cost`, 5–6 file per lo stesso effetto.
+9. **`prefer` nel contratto** (parte B1, 2026-12-17, deciso dall'agente su
+   delega dell'utente, con l'ok del Coordinatore ai file e alle quattro
+   condizioni). `prefer` diventa campo di `RouteRequest` (tupla, vuota di
+   default, tenuta in ordine e senza doppi) e di `RouteRequestBody` (lista,
+   al più due voci, facoltativa). `ShapeJob.of_request` la porta al job, e
+   `plan_route` usa quella della richiesta quando il suo parametro `prefer`
+   non è dato (`None`). Un valore fuori da `quality.PREFERENCES`, una
+   stringa o troppe voci sono `422 invalid_request` con un messaggio fisso
+   («prefer takes only: lit, quiet»), mai il valore mandato. Con `prefer`
+   vuota tutto resta com'era: stessa richiesta, stesso nome del file in
+   `route_store` (la chiave prende `prefer` solo se non vuota, come la penna
+   alzata), stessi percorsi (prova stesse rotte, riga in `SAME_ROUTES_AS`).
+   Con `prefer` piena il percorso è tenuto a parte in `route_store`, e
+   l'archivio (`drawn_routes`, senza una colonna per `prefer`) non lo tiene
+   né lo risponde: niente migrazione in B1. Accettata sull'acqua e sulla
+   neve, dove non pesa nulla; le foto (`ImageRouteRequestBody`) e i disegni
+   ancorati non la usano ancora: arrivano con la parte B, coi tipi condivisi
+   e l'app. Scartato: una colonna `prefer` in `drawn_routes` (una
+   migrazione e un passo del server per percorsi che nessuno chiede ancora).
 
 **Alternative scartate**: un motore di routing esterno coi suoi profili
 (GraphHopper, Valhalla): cambia tutto il motore e la prova stesse rotte non

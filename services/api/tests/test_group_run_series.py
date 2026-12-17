@@ -51,6 +51,7 @@ from shaperoute_api.app import create_app
 from shaperoute_api.db import Database
 from shaperoute_api.group_run_series import (
     GROUP_NEEDED,
+    HORIZON,
     MAX_SERIES_OF_ACCOUNT,
     MAX_SERIES_OF_GROUP,
     NO_SERIES,
@@ -758,3 +759,29 @@ def test_a_creator_back_to_a_plain_member_stops_its_series(
         ]["stopped_at"]
         is not None
     )
+
+
+def test_moving_a_date_sooner_again_and_again_makes_no_more_dates(
+    client: TestClient, database: Database
+) -> None:
+    """Never more than HORIZON dates to come at once: changing the series
+    from its last date to the next hours, so that the date before it falls
+    in the past under the new rule, adds none."""
+    ada = user(client, "ada")
+    group_id = group_of(client, ada)
+    series_id = series(client, ada, group_id)["series"]["id"]
+    path = f"/group-run-series/{series_id}"
+    for i in range(11):
+        live = [d for d in dates(database, series_id) if d["cancelled_at"] is None]
+        last = live[-1]
+        body = {
+            "from_group_run_id": last["id"],
+            "title": "Sooner",
+            "starts_at": (NOW + timedelta(hours=1 + i)).isoformat(),
+            "destination": "Lake loop",
+            "time_zone": "Europe/Rome",
+        }
+        answer = client.put(path, json=body, headers=ada)
+        assert answer.status_code == 200, answer.text
+        live = [d for d in dates(database, series_id) if d["cancelled_at"] is None]
+        assert len(live) <= HORIZON

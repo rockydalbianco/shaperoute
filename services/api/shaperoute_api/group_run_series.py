@@ -32,7 +32,7 @@ once, whatever the dates it goes to.
 Limits: MAX_SERIES_OF_ACCOUNT series not stopped per account and
 MAX_SERIES_OF_GROUP per group; while a series runs, its dates are not
 counted in the upcoming outings of group_runs.MAX_UPCOMING; once it is
-stopped they are (group_runs.COUNTED_UPCOMING_SQL), and creating a series
+stopped they are (group_runs.counted_upcoming_sql), and creating a series
 checks MAX_UPCOMING too, so stopping a series from a later date makes no
 room for more.
 
@@ -67,7 +67,6 @@ from shaperoute_api.db import Database
 from shaperoute_api.follows import apart_sql, reads_photo_urls
 from shaperoute_api.group_runs import (
     CANCELLED,
-    COUNTED_UPCOMING_SQL,
     DESTINATION_WRONG,
     EARLIEST,
     EVERYONE_PUBLIC,
@@ -90,6 +89,7 @@ from shaperoute_api.group_runs import (
     check_when,
     checked_destination,
     checked_texts,
+    counted_upcoming_sql,
     group_member_sql,
 )
 from shaperoute_api.push import Kind, Pusher, PushEvent
@@ -320,9 +320,11 @@ class GroupRunSeries:
 
     def extend(self, conn: Connection[DictRow], series_id: UUID) -> list[UUID]:
         """The next HORIZON dates of the series made, those not there yet;
-        the ids made. Nothing for a series stopped, whose first date or group
-        is hidden, or whose creator is no longer the admin or a co-admin
-        there. Never a date sooner than EARLIEST nor later than LATEST."""
+        the ids made, never more than HORIZON dates to come in all. Nothing
+        for a series stopped, whose first date or group is hidden, or whose
+        creator is no longer the admin or a co-admin there; nothing this
+        time if another holds the group. Never a date sooner than EARLIEST
+        nor later than LATEST."""
         row = conn.execute(
             "SELECT s.* FROM group_run_series s"
             " JOIN group_runs t ON t.id = s.template_id"
@@ -334,17 +336,32 @@ class GroupRunSeries:
             " AND EXISTS (SELECT 1 FROM group_members gm_owner"
             " WHERE gm_owner.group_id = s.group_id"
             " AND gm_owner.user_id = s.owner_id"
-            " AND gm_owner.role IN ('admin', 'coadmin'))",
+            " AND gm_owner.role IN ('admin', 'coadmin'))"
+            # A group locked by a change of its members (groups.py takes it
+            # FOR UPDATE, then the series) is skipped: the next round makes
+            # the dates. The other order would wait on each other.
+            " FOR KEY SHARE OF gr SKIP LOCKED",
             (series_id,),
         ).fetchone()
         if row is None:
             return []
         now = self.now()
+        # Never more than HORIZON dates to come at once, the first included:
+        # moving a date sooner (change) does not make room for one more.
+        live = conn.execute(
+            "SELECT count(*) AS n FROM group_runs WHERE series_id = %s"
+            " AND cancelled_at IS NULL AND starts_at > %s",
+            (series_id, now),
+        ).fetchone()
+        assert live is not None
+        room = HORIZON - live["n"]
         zone = ZoneInfo(row["time_zone"])
         made: list[UUID] = []
         for n in next_numbers(
             row["first_day"], row["every_weeks"], row["local_time"], zone, now
         ):
+            if room <= 0:
+                break
             starts_at = slot(
                 row["first_day"], row["every_weeks"], row["local_time"], zone, n
             )
@@ -365,6 +382,7 @@ class GroupRunSeries:
             ).fetchone()
             if inserted is not None:
                 made.append(inserted["id"])
+                room -= 1
         return made
 
     def extend_all(self, limit: int = MAX_SERIES_PER_ROUND) -> list[UUID]:
@@ -417,12 +435,13 @@ class GroupRunSeries:
         with self.database.connect() as conn:
             # One account's series, and one group's, are created one at a
             # time: the counts below are the counts when the row goes in.
-            conn.execute("SELECT 1 FROM users WHERE id = %s FOR UPDATE", (user_id,))
+            # The group first, then the account: the order of groups.set_role.
             group = self.runs._group_of_member(conn, user_id, outing.group_id)
             conn.execute(
                 "SELECT 1 FROM groups WHERE id = %s FOR NO KEY UPDATE",
                 (group["id"],),
             )
+            conn.execute("SELECT 1 FROM users WHERE id = %s FOR UPDATE", (user_id,))
             role = conn.execute(
                 "SELECT 1 FROM group_members WHERE group_id = %s AND user_id = %s"
                 " AND role IN ('admin', 'coadmin')",
@@ -445,12 +464,12 @@ class GroupRunSeries:
             if counts["group_n"] >= MAX_SERIES_OF_GROUP:
                 raise AccountError(422, "invalid_request", TOO_MANY_IN_GROUP)
             # The outings alone count too, and the dates of a series stopped
-            # (group_runs.COUNTED_UPCOMING_SQL): stopping a series from a
+            # (group_runs.counted_upcoming_sql): stopping a series from a
             # later date does not make room for more.
             upcoming = conn.execute(
                 "SELECT count(*) AS n FROM group_runs WHERE owner_id = %s"
                 " AND cancelled_at IS NULL AND starts_at > %s"
-                f" AND {COUNTED_UPCOMING_SQL}",
+                f" AND {counted_upcoming_sql()}",
                 (user_id, now - OVER_AFTER),
             ).fetchone()
             assert upcoming is not None

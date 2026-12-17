@@ -168,15 +168,21 @@ EVERYONE_PUBLIC = (
 # What an app of before TASK-495 C2 reads (outings=false): a route, for
 # everyone or the followers.
 OLD_APP_SQL = "(g.line IS NOT NULL AND g.visibility <> 'group')"
+
+
 # An upcoming outing of `group_runs` counted in MAX_UPCOMING: all but the
 # dates of a repeating outing still running, which count as their series
 # (TASK-610, group_run_series.MAX_SERIES_OF_ACCOUNT). A date of a series
 # stopped counts again, or stopping a series would make room for more.
-COUNTED_UPCOMING_SQL = (
-    "(group_runs.series_id IS NULL OR EXISTS (SELECT 1 FROM group_run_series"
-    " s_counted WHERE s_counted.id = group_runs.series_id"
-    " AND s_counted.stopped_at IS NOT NULL))"
-)
+def counted_upcoming_sql(alias: str = "group_runs") -> str:
+    """The outings of `alias` counted in MAX_UPCOMING: the outings alone,
+    and the dates of a series stopped (TASK-610); a running series' dates
+    are not, HORIZON of them at most."""
+    return (
+        f"({alias}.series_id IS NULL OR EXISTS (SELECT 1 FROM group_run_series"
+        f" s_counted WHERE s_counted.id = {alias}.series_id"
+        " AND s_counted.stopped_at IS NOT NULL))"
+    )
 
 
 # --- In the SQL ---
@@ -975,7 +981,7 @@ class GroupRuns:
                 count = conn.execute(
                     "SELECT count(*) AS n FROM group_runs WHERE owner_id = %s"
                     " AND cancelled_at IS NULL AND starts_at > %s"
-                    f" AND {COUNTED_UPCOMING_SQL}",
+                    f" AND {counted_upcoming_sql()}",
                     (user_id, now - OVER_AFTER),
                 ).fetchone()
                 assert count is not None
@@ -1246,10 +1252,11 @@ class GroupRuns:
         self, conn: Connection[DictRow], user_id: int, group_id: UUID
     ) -> list[_Told]:
         """The repeating outings `user_id` created in the group stopped, and
-        their dates to come cancelled, as it becomes a plain member (TASK-610,
-        the user's choice of 2026-12-16): only the admin and the co-admins
-        have outings that repeat. Its outings alone stay. In the caller's
-        transaction; the pushes for tell_cancelled."""
+        the dates to come of all its series there cancelled, those of a
+        series stopped before included, as it becomes a plain member
+        (TASK-610, the user's choice of 2026-12-16): only the admin and the
+        co-admins have outings that repeat. Its outings alone stay. In the
+        caller's transaction; the pushes for tell_cancelled."""
         return self._cancel_of(conn, user_id, group_id, series_only=True)
 
     def _cancel_of(

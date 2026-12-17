@@ -229,8 +229,13 @@ def test_without_court_badges_the_answer_of_before(
                 (FIXTURES / "public-profile.json").read_text(encoding="utf-8")
             )
             assert set(before) == set(example) - {"match_sports"}
-    # With it, the same profile and the badges more.
-    after = profile(client, viewer, owner)
+    # With it, the same profile and the badges more, with the same reads.
+    after = profile(
+        client,
+        viewer,
+        owner,
+        {"X-MuW-Reads": f"swimming,photo_urls,{READS_COURT_BADGES}"},
+    )
     assert set(after) - set(before) == set()
     assert {k: v for k, v in after.items() if k != "badges"} == {
         k: v for k, v in before.items() if k != "badges"

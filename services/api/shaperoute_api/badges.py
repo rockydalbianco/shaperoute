@@ -130,7 +130,7 @@ def badges_sql(user_column: str, viewer: str, court: bool = False) -> str:
             " WHEN 'three' THEN 3 WHEN 'free_throw' THEN 1 ELSE 0 END), 0)"
             " AS points,"
             " (SELECT count(*) FROM jsonb_array_elements(m.sets) AS s"
-            " WHERE (s->>'us')::int > (s->>'them')::int) AS sets_won"
+            " WHERE (s->'us') > (s->'them')) AS sets_won"
             " FROM jsonb_array_elements(m.events) AS e) AS t ON TRUE"
         )
         if court

@@ -1303,6 +1303,8 @@ export const FR: Table = {
   // TASK-511: the summary at the end of a workout
   "No sets logged": "Aucune série notée",
   "{load} lifted": "{load} soulevés",
+  // TASK-620: the gym post in the Feed
+  Lifted: "Soulevés",
   // src/gym/ (TASK-385 part B), approved on 2026-11-04
   "Start workout": "Commencer la séance",
   "No route in the gym: MuW times your workout.":

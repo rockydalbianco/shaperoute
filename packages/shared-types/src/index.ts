@@ -1227,11 +1227,13 @@ export const WHEELCHAIR_BEST_DISTANCES = ["1k", "5k"] as const;
  */
 export interface PersonalBest {
   /** A gravel or an MTB ride's bests are their own (TASK-378, ADR-0322), a
-   * skate's (TASK-380, ADR-0324) and a wheelchair's (TASK-414, ADR-0343). */
+   * skate's (TASK-380, ADR-0324) and a wheelchair's (TASK-414, ADR-0343),
+   * an e-bike ride's too (TASK-605, ADR-0471). */
   sport:
     | "running"
     | "cycling"
     | "gravel_biking"
+    | "e_biking"
     | "mountain_biking"
     | "inline_skating"
     | "wheelchair";

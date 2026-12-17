@@ -57,7 +57,7 @@ BEFORE_STREET_NAMES = {"running": True, "cycling": False}
 # parts R); a day of alpinism after the flight (TASK-463); the water sports
 # after it, under sail, windsurf, kitesurf and surf (TASK-533); the field
 # sports after them, football, five-a-side, basketball, golf, tennis and
-# padel (TASK-552).
+# padel (TASK-552); an e-bike ride after the gravel ride (TASK-605).
 SINCE_SPORT_TYPES = {
     "hiking": "Hike",
     "mountain_biking": "MountainBikeRide",
@@ -65,6 +65,7 @@ SINCE_SPORT_TYPES = {
     "snowshoeing": "Snowshoe",
     "wheelchair": "Wheelchair",
     "gravel_biking": "GravelRide",
+    "e_biking": "EBikeRide",
     "ski_touring": "BackcountrySki",
     "paragliding": "Workout",
     "alpinism": "Hike",
@@ -87,6 +88,7 @@ SINCE_GPX_TYPES = {
     "snowshoeing": "snowshoeing",
     "wheelchair": "wheelchair",
     "gravel_biking": "gravel_biking",
+    "e_biking": "e_biking",
     "ski_touring": "ski_touring",
     "paragliding": "paragliding",
     "alpinism": "alpinism",
@@ -154,6 +156,7 @@ def test_the_tables_are_those_of_before_in_their_order() -> None:
     assert order.index("snowshoeing") == order.index("walking") - 2
     assert order.index("wheelchair") == order.index("walking") - 1
     assert order.index("gravel_biking") == order.index("walking") + 1
+    assert order.index("e_biking") == order.index("gravel_biking") + 1
     assert order.index("ski_touring") == order.index("xc_skiing") + 1
     assert order.index("paragliding") == order.index("ski_touring") + 1
     assert order.index("alpinism") == order.index("paragliding") + 1
@@ -177,6 +180,7 @@ def test_the_tables_are_those_of_before_in_their_order() -> None:
         ("inline_skating", ON_SKATES),
         ("wheelchair", PUSHED),
         ("gravel_biking", BY_BIKE),
+        ("e_biking", BY_BIKE),
     ]
     assert list(SPORTS) == list(get_args(Sport))
     assert prefetch_zones.STREET_NAMES == {
@@ -303,6 +307,7 @@ def test_the_zones_in_memory_and_the_description_are_those_of_before() -> None:
         f"surfaces or big roads without a sidewalk (TASK-414); "
         f"walking on the foot network of a run (TASK-371); "
         f"gravel_biking is drawn as cycling, on the bike network (TASK-378); "
+        f"e_biking is drawn as cycling, on the bike network (TASK-605); "
         f"sailing on a lake beyond 150 m of the shore, or at sea between 300 m "
         f"and 1 NM of it and up to 5 NM, 2-10 NM, from a start on the shore, a "
         f"shape of the catalogue only, where the server keeps the water "

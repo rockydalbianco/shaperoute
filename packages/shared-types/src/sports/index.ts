@@ -7,6 +7,7 @@
 import { ALPINISM } from "./alpinism.ts";
 import { BASKETBALL } from "./basketball.ts";
 import { CYCLING } from "./cycling.ts";
+import { E_BIKING } from "./e_biking.ts";
 import { FOOTBALL } from "./football.ts";
 import { FUTSAL } from "./futsal.ts";
 import { GOLF } from "./golf.ts";
@@ -44,6 +45,7 @@ export {
   ALPINISM,
   BASKETBALL,
   CYCLING,
+  E_BIKING,
   FOOTBALL,
   FUTSAL,
   GOLF,
@@ -84,6 +86,7 @@ export const PLANNED_SPORTS = [
   WHEELCHAIR,
   WALKING,
   GRAVEL_BIKING,
+  E_BIKING,
 ] as const;
 export const RECORDED_SPORTS = [
   SKIING,

@@ -90,3 +90,38 @@ final class WatchTrackTests: XCTestCase {
         XCTAssertEqual(try WatchTrack.decode(track.encoded()), track)
     }
 }
+
+/// The match's taps in a workout of the watch alone (TASK-552 part F).
+final class WatchTrackMatchTapsTests: XCTestCase {
+    private func track(_ taps: [MatchTapRecord]) -> WatchTrack {
+        var track = TrackLog().track(
+            activity: "football", startedAtMs: 1_000, endedAtMs: 61_000, status: .stopped,
+            route: nil, distanceM: 120, movingMs: 60_000, kcal: nil, heartAvgBpm: nil)
+        track.matchTaps = taps
+        return track
+    }
+
+    func testTheTapsGoWithTheFileAndComeBack() throws {
+        let taps = [MatchTapRecord(id: "a", key: "goal", atMs: 30_000)]
+        let written = track(taps)
+        let read = try WatchTrack.decode(JSONSerialization.jsonObject(with: written.data()))
+        XCTAssertEqual(read.matchTaps, taps)
+        XCTAssertEqual(read, written)
+    }
+
+    func testAFileWithoutTapsIsAsBefore() {
+        XCTAssertNil(track([]).encoded()["matchTaps"])
+    }
+
+    func testABadTapIsRefused() {
+        var fields = track([]).encoded()
+        fields["matchTaps"] = [["id": "", "key": "goal", "atMs": 5]]
+        XCTAssertThrowsError(try WatchTrack.decode(fields)) { error in
+            XCTAssertEqual(error as? WatchMessageError, .invalidField)
+        }
+        fields["matchTaps"] = Array(
+            repeating: ["id": "a", "key": "goal", "atMs": 5] as [String: Any],
+            count: WatchTrack.maxMatchTaps + 1)
+        XCTAssertThrowsError(try WatchTrack.decode(fields))
+    }
+}

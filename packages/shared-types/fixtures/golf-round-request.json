@@ -1,0 +1,16 @@
+{
+  "holes_count": 9,
+  "course_name": "Lakeside Golf Club",
+  "course_osm": "way/123456789",
+  "holes": [
+    { "number": 1, "par": 4, "strokes": 5, "putts": 2, "fairway_hit": true },
+    { "number": 2, "par": 4, "strokes": 4, "putts": 2, "fairway_hit": true },
+    { "number": 3, "par": 3, "strokes": 2, "putts": 1, "fairway_hit": null },
+    { "number": 4, "par": 5, "strokes": 7, "putts": 3, "fairway_hit": false },
+    { "number": 5, "par": 4, "strokes": 6, "putts": 2, "fairway_hit": false },
+    { "number": 6, "par": 4, "strokes": 4, "putts": 1, "fairway_hit": null },
+    { "number": 7, "par": 3, "strokes": 4, "putts": 2, "fairway_hit": null },
+    { "number": 8, "par": 4, "strokes": 5, "putts": 2, "fairway_hit": true },
+    { "number": 9, "par": 5, "strokes": 5, "putts": 2, "fairway_hit": true }
+  ]
+}

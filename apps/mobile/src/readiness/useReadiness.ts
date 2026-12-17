@@ -8,16 +8,18 @@ import { useDaysEnergy } from "../nutrition/useDayEnergy";
 import { useNutrition } from "../nutrition/useNutrition";
 import { weekRows } from "../nutrition/weekBalance";
 import { phoneFeeling } from "./feelingStore";
-import { muwForScore, phoneSources, readReadinessInput } from "./readinessData";
+import { muwForScore, phoneSources, readReadinessDay } from "./readinessData";
 import { READINESS_ON } from "./readinessOn";
 import { type Feeling, type Readiness, readiness } from "./readinessScore";
+import { type SessionRow, sessionOfDay, sportsOf } from "./sessionRules";
 
 /**
  * «Ready today?» as data (TASK-603 part B2, ADR-0470): the score of today
  * from the phone's sources (`readinessData.ts`), MuW's activities already
  * on the phone (the activities' door, with an account), the 10 km pace of a
  * plan's runner (TASK-452), the diary's balance of the last days and this
- * morning's face. Nothing is sent. Off, and nothing read, while
+ * morning's face; and the session of the day from the same reading (part
+ * C1, `sessionRules.ts`). Nothing is sent. Off, and nothing read, while
  * `READINESS_ON` is.
  */
 
@@ -27,6 +29,8 @@ export type ReadinessState =
 export type ReadinessData = {
   state: ReadinessState;
   feeling: Feeling | null;
+  /** Today's session under the word (part C1); none while not ready. */
+  session: SessionRow[];
   /** Keeps this morning's face (null takes it back) and scores again. */
   setFeeling: (feeling: Feeling | null) => void;
 };
@@ -68,17 +72,24 @@ export function useReadiness(now: Date = new Date()): ReadinessData {
   const [state, setState] = useState<ReadinessState>(
     READINESS_ON ? { kind: "loading" } : { kind: "off" },
   );
+  const [session, setSession] = useState<SessionRow[]>([]);
 
   useEffect(() => {
     if (!READINESS_ON || waiting) return;
     let live = true;
-    void readReadinessInput(new Date(`${dayKey}T07:00:00`), phoneSources(), {
+    const today = new Date(`${dayKey}T07:00:00`);
+    void readReadinessDay(today, phoneSources(), {
       muw,
       pace10kS,
       balanceRows: rows,
       feeling,
-    }).then((input) => {
-      if (live) setState({ kind: "ready", readiness: readiness(input) });
+    }).then(({ input, sports }) => {
+      if (!live) return;
+      const scored = readiness(input);
+      setState({ kind: "ready", readiness: scored });
+      setSession(
+        sessionOfDay({ readiness: scored, ...sportsOf(sports, today), pace10kS }),
+      );
     });
     return () => {
       live = false;
@@ -93,5 +104,5 @@ export function useReadiness(now: Date = new Date()): ReadinessData {
     [dayKey],
   );
 
-  return { state, feeling, setFeeling };
+  return { state, session, feeling, setFeeling };
 }

@@ -1,11 +1,11 @@
 # TASK-616 — Il meteo dell'uscita di gruppo
 
-**Stato**: In corso · parte 0 (solo documenti) aperta il 2026-12-17; niente
-codice prima delle risposte dell'utente, del sì alla frase della privacy e
-del via del Coordinatore
+**Stato**: In corso · parte 0 (solo documenti) chiusa il 2026-12-17: D1–D6,
+testi e frase della privacy approvati dall'utente; prossimo: la parte A
+(server) col via del Coordinatore, nel passo 53 o in quello dopo
 **Fase**: 5 · **Branch**: `docs/TASK-616-part-0` (spinto senza PR, nel lotto
 del Coordinatore)
-**ADR**: ADR-0477 (dal Coordinatore, fork 7, 2026-12-17; da scrivere in `DECISIONS.md` con la parte A)
+**ADR**: ADR-0477 (accettata il 2026-12-17) · numero dal Coordinatore (fork 7)
 **Migrazione**: nessuna (niente si salva per utente: solo la cache in memoria
 di MET Norway che c'è già)
 **Rimanda a**: TASK-495 / ADR-0402 (gruppi e uscite), TASK-309 / ADR-0269
@@ -244,7 +244,19 @@ Riga dei crediti («Services of others»), allargata:
 
 ## Risposte dell'utente
 
-(vuoto)
+- **D1** (2026-12-17): «Sì, mm» — temperatura, cielo, vento e pioggia in
+  mm dell'ora; niente probabilità.
+- **D2** (2026-12-17): «Sì, la riga» — più di 48 ore prima, al posto della
+  card la riga grigia «The forecast shows from 48 hours before.» (testo 6).
+- **D3** (2026-12-17): «Sì, sulla scheda» — la riga «MET Norway · updated
+  {time}» (testo 5) sotto i numeri, oltre ai crediti in «About».
+- **D4** (2026-12-17): «Sì, tutte» — su ogni `GroupRunPage`: corse di
+  gruppo (TASK-309) e uscite dei gruppi, con percorso o senza.
+- **D5** (2026-12-17): «Sì, approvo» — la frase della privacy e la riga dei
+  crediti come nelle due tabelle sotto, nelle cinque lingue; entrano nel
+  turno privacy del Coordinatore (parte P).
+- **D6** (2026-12-17): «Sì, approvo» — i testi 1–7 della tabella, nelle
+  cinque lingue.
 
 ## Fuori da questa versione
 

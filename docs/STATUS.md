@@ -96,10 +96,10 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   Prossimo: A (server, migrazione 0126) al via del Coordinatore, dopo #2302
   in `main`; poi B (app, spenta), C (accensione). File: — ·
   `tasks/TASK-610.md`
-- **TASK-616 — Il meteo dell'uscita di gruppo** · parte 0 (solo
-  documenti) aperta il 2026-12-17: piano, file, domande D1–D6 e testi in
-  cinque lingue; ADR dal Coordinatore. Niente codice prima delle risposte,
-  del sì alla privacy e del via del Coordinatore. File: — ·
+- **TASK-616 — Il meteo dell'uscita di gruppo** · ADR-0477; parte 0
+  (solo documenti) chiusa il 2026-12-17: D1–D6, testi e privacy approvati.
+  Prossimo: A (server, `outing_weather.py`, senza migrazione), poi B (app,
+  spenta) dopo 610 B2 e 612 B, P al turno privacy. File: — ·
   `tasks/TASK-616.md`
 - **TASK-609 — Il vento previsto sulla scheda del decollo** · ex 493 D;
   precisazione B di ADR-0400; parte 0 chiusa il 2026-12-16 (km/h, oggi e

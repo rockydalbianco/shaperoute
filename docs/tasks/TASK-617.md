@@ -143,6 +143,9 @@ lista dei file; i18n in coda dopo 612 B e 552 J2):
    vela di sempre dai `totals` dell'attrezzatura, ritirate comprese con
    «Ritirata»; la riga «Senza vela» solo se ci sono voli senza vela
    agganciata.
+4. **I decolli** (2026-12-17): «Sì, così» — voli entro 500 m uniti, nome
+   OSM entro 1 km se no il paese, voli e ore per decollo; i 10 con più ore,
+   poi «Mostra tutti i decolli».
 
 ## Testi (bozza, da approvare dall'utente nelle cinque lingue)
 

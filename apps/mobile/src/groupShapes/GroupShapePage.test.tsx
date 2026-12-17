@@ -19,6 +19,7 @@ import {
   pieceColors,
   pieceSegments,
   pieceState,
+  problemOf,
   shapeStatus,
 } from "./GroupShapePage";
 
@@ -79,6 +80,79 @@ test("a piece says whose it is, and a done one without a name says done", () => 
   expect(SHAPE.pieces.map(pieceState)).toEqual(["Done by bob", "Yours", "Free"]);
   expect(pieceState({ ...SHAPE.pieces[0], person: null })).toBe("Done");
   expect(pieceState({ ...SHAPE.pieces[1], mine: false })).toBe("Taken by ada");
+});
+
+test("a piece done by who left the group: a former member, no name (part A2)", () => {
+  const former = { ...SHAPE.pieces[0], person: null, former_member: true };
+  expect(pieceState(former)).toBe("Done by a former member");
+  expect(pieceState({ ...SHAPE.pieces[0], former_member: false })).toBe("Done by bob");
+});
+
+function refused(message: string) {
+  return {
+    kind: "api_error" as const,
+    retryAfterS: null,
+    code: "http_error" as const,
+    message,
+    suggested_distance_m: null,
+  };
+}
+
+test("a refused change says what happened, in the server's words (part A2)", () => {
+  for (const message of [
+    "Someone holds this piece already.",
+    "This piece is done already.",
+    "This group shape is over.",
+    "This activity drew another piece of this shape already.",
+  ]) {
+    expect(problemOf(refused(message))).toBe(message);
+  }
+  expect(problemOf(refused("You don't hold this piece."))).toBe(
+    "Something went wrong.",
+  );
+  expect(problemOf({ kind: "unreachable", url: "http://api" })).toBe(
+    "Something went wrong.",
+  );
+});
+
+test("a piece taken meanwhile: the page says so and reads the shape again", async () => {
+  const free: GroupShape = {
+    ...SHAPE,
+    pieces: SHAPE.pieces.map((piece) =>
+      piece.n === 2 ? { ...piece, state: "free", person: null, mine: false } : piece,
+    ),
+  };
+  const now: GroupShape = {
+    ...free,
+    pieces: free.pieces.map((piece) =>
+      piece.n === 3
+        ? { ...piece, state: "held", person: SHAPE.pieces[1].person, mine: false }
+        : piece,
+    ),
+  };
+  const { fetchFn, calls } = fakeApi({
+    [`GET ${PAGE}`]: [
+      { status: 200, body: free },
+      { status: 200, body: now },
+    ],
+    [`PUT ${PAGE}/pieces/3`]: {
+      status: 409,
+      body: {
+        error: { code: "http_error", message: "Someone holds this piece already." },
+      },
+    },
+  });
+  const { onChanged } = await shown(fetchFn);
+  await fireEvent.press(await screen.findByTestId("group-shape-take-3"));
+  expect(await screen.findByText("Someone holds this piece already.")).toBeTruthy();
+  expect(await screen.findByText("Taken by ada")).toBeTruthy();
+  expect(screen.queryByTestId("group-shape-take-3")).toBeNull();
+  expect(onChanged).not.toHaveBeenCalled();
+  expect(calls.map((c) => `${c.method} ${c.path}`)).toEqual([
+    `GET ${PAGE}`,
+    `PUT ${PAGE}/pieces/3`,
+    `GET ${PAGE}`,
+  ]);
 });
 
 test("how far the group got: going, done together, or time up", () => {

@@ -19,6 +19,7 @@ jest.mock(
 
 let mockData: ReadinessData = {
   state: { kind: "off" },
+  session: [],
   feeling: null,
   setFeeling: jest.fn(),
 };
@@ -121,6 +122,7 @@ describe("ReadinessPage", () => {
     expect(screen.getByText("Ready today?")).toBeTruthy();
     expect(screen.getByTestId("readiness-loss-sleep")).toBeTruthy();
     expect(screen.getByText("−22")).toBeTruthy();
+    expect(screen.getByText("Morning reminder")).toBeTruthy();
     await fireEvent.press(screen.getByTestId("readiness-back"));
     expect(onBack).toHaveBeenCalledTimes(1);
   });
@@ -141,22 +143,75 @@ describe("ReadinessPage", () => {
 
 describe("ReadinessCard", () => {
   it("shows nothing while «Ready today?» is off or loading", async () => {
-    mockData = { state: { kind: "off" }, feeling: null, setFeeling: jest.fn() };
+    mockData = {
+      state: { kind: "off" },
+      session: [],
+      feeling: null,
+      setFeeling: jest.fn(),
+    };
     const { toJSON, rerender } = await render(<ReadinessCard />);
     expect(toJSON()).toBeNull();
-    mockData = { state: { kind: "loading" }, feeling: null, setFeeling: jest.fn() };
+    mockData = {
+      state: { kind: "loading" },
+      session: [],
+      feeling: null,
+      setFeeling: jest.fn(),
+    };
     await rerender(<ReadinessCard />);
     expect(toJSON()).toBeNull();
   });
 
+  it("asks for the morning notification when the card first shows, not before", async () => {
+    const firstShown = jest.fn(async () => {});
+    mockData = {
+      state: { kind: "loading" },
+      session: [],
+      feeling: null,
+      setFeeling: jest.fn(),
+    };
+    const { rerender } = await render(<ReadinessCard firstShown={firstShown} />);
+    expect(firstShown).not.toHaveBeenCalled();
+    mockData = {
+      state: { kind: "ready", readiness: EASY },
+      session: [],
+      feeling: null,
+      setFeeling: jest.fn(),
+    };
+    await rerender(<ReadinessCard firstShown={firstShown} />);
+    expect(firstShown).toHaveBeenCalledTimes(1);
+  });
+
   it("shows the card, keeps a face and opens the page", async () => {
     const setFeeling = jest.fn();
-    mockData = { state: { kind: "ready", readiness: EASY }, feeling: null, setFeeling };
+    mockData = {
+      state: { kind: "ready", readiness: EASY },
+      session: [],
+      feeling: null,
+      setFeeling,
+    };
     await render(<ReadinessCard />);
     await fireEvent.press(screen.getByTestId("readiness-feeling-4"));
     expect(setFeeling).toHaveBeenCalledWith(4);
     await fireEvent.press(screen.getByTestId("readiness-open"));
     expect(screen.getByTestId("readiness-page")).toBeTruthy();
     await fireEvent.press(screen.getByTestId("readiness-back"));
+  });
+
+  it("keeps the session off the card on «Today» and shows it on the page", async () => {
+    mockData = {
+      state: { kind: "ready", readiness: EASY },
+      session: [
+        { kind: "run", plan: "easy", minutes: 30, paceS: null },
+        { kind: "stretch", category: "running_after" },
+      ],
+      feeling: null,
+      setFeeling: jest.fn(),
+    };
+    await render(<ReadinessCard />);
+    expect(screen.queryByTestId("readiness-session")).toBeNull();
+    expect(screen.queryByText("Today's session")).toBeNull();
+    await fireEvent.press(screen.getByTestId("readiness-open"));
+    expect(screen.getByTestId("readiness-session")).toBeTruthy();
+    expect(screen.getByText("30 min easy, at a pace you can talk at")).toBeTruthy();
   });
 });

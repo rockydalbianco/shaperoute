@@ -193,6 +193,7 @@ import { StretchReminder } from "./src/screens/StretchReminder";
 import { clearSkiDay, queueSkiDay } from "./src/ski/skiDayStore";
 import { useSkiDayOutbox } from "./src/ski/useSkiDayOutbox";
 import { useLiveMapAtStart } from "./src/liveMap/useLiveMapAtStart";
+import { MorningReadyLayer } from "./src/readiness/MorningReadyLayer";
 import { MorningStretchLayer } from "./src/stretch/MorningStretchLayer";
 import { StretchScreen } from "./src/stretch/StretchScreen";
 import {
@@ -261,10 +262,14 @@ import { StretchToday } from "./src/stretch/StretchToday";
 import { YogaPractice } from "./src/yoga/YogaPractice";
 import { YogaTabIcon } from "./src/yoga/YogaTabIcon";
 import { YogaToday } from "./src/yoga/YogaToday";
+import { BasketPage } from "./src/match/BasketPage";
+import { BasketToday } from "./src/match/BasketToday";
+import { TennisPage } from "./src/match/TennisPage";
+import { TennisToday } from "./src/match/TennisToday";
 import { MatchesPage } from "./src/match/MatchesPage";
 import { MatchesTabIcon } from "./src/match/MatchesTabIcon";
 import { MatchesToday } from "./src/match/MatchesToday";
-import { isMatchSport } from "./src/match/matchSport";
+import { isMatchesModeSport } from "./src/match/courtSport";
 
 /** A route without directions: one list, so navigation does not restart. */
 const NO_DIRECTIONS: Direction[] = [];
@@ -537,7 +542,10 @@ function MuW() {
     mode === "outings" || mode === "water" ? outingActivityOf(barSport) : null;
   // The sport of the football and five-a-side mode (TASK-552 part B4b);
   // null in any other.
-  const matchesSport = mode === "matches" && isMatchSport(barSport) ? barSport : null;
+  // Basketball, tennis and padel too while their matches are on (parts
+  // D2b, H2b).
+  const matchesSport =
+    mode === "matches" && isMatchesModeSport(barSport) ? barSport : null;
   const pages: readonly Screen[] = barPagesOf(barSport);
   useEffect(() => {
     void refreshGameCatalog(API_URL);
@@ -2152,6 +2160,9 @@ function MuW() {
       <MorningStretchLayer
         blocked={stretching || screen === "run" || screen === "navigate"}
       />
+      {/* The morning notification of «Ready today?» kept as its setting
+          says (TASK-603 part B3); shows nothing. */}
+      <MorningReadyLayer />
       {/* Over the map, opposite the way back: keep the route shown. */}
       <FavoriteHeart route={onMap} />
       {page !== -1 && (
@@ -2654,15 +2665,19 @@ function MuW() {
                             selected={selected}
                           />
                         ),
-                        render: () => (
-                          <MatchesToday
-                            sport={matchesSport}
-                            onRecord={() => {
-                              Keyboard.dismiss();
-                              setScreen("run");
-                            }}
-                          />
-                        ),
+                        render: () => {
+                          const onRecord = () => {
+                            Keyboard.dismiss();
+                            setScreen("run");
+                          };
+                          return matchesSport === "basketball" ? (
+                            <BasketToday onRecord={onRecord} />
+                          ) : matchesSport === "tennis" || matchesSport === "padel" ? (
+                            <TennisToday sport={matchesSport} onRecord={onRecord} />
+                          ) : (
+                            <MatchesToday sport={matchesSport} onRecord={onRecord} />
+                          );
+                        },
                       },
                       matches: {
                         title: t("Matches"),
@@ -2675,7 +2690,14 @@ function MuW() {
                           />
                         ),
                         lazy: true,
-                        render: () => <MatchesPage sport={matchesSport} />,
+                        render: () =>
+                          matchesSport === "basketball" ? (
+                            <BasketPage />
+                          ) : matchesSport === "tennis" || matchesSport === "padel" ? (
+                            <TennisPage sport={matchesSport} />
+                          ) : (
+                            <MatchesPage sport={matchesSport} />
+                          ),
                       },
                     },
               // The Stretching mode's own pages (TASK-526 part B, ADR-0421):

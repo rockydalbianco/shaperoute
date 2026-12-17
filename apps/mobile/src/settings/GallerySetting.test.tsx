@@ -1,10 +1,10 @@
 import session from "@shaperoute/shared-types/fixtures/session.json";
 import type { Session } from "@shaperoute/shared-types";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { Alert } from "react-native";
 
 import { answers, apiError } from "../account/testing";
-import { forgetOwnGallery } from "../feed/OwnPostMenu";
+import { forgetOwnGallery, RETRY_AFTER_MS } from "../feed/OwnPostMenu";
 import {
   GALLERY_ADULT,
   GALLERY_EXPLAINED,
@@ -24,6 +24,7 @@ const NAME = "Public gallery";
 afterEach(() => {
   forgetOwnGallery();
   jest.restoreAllMocks();
+  jest.useRealTimers();
 });
 
 async function show(fetchFn: jest.Mock, enabled = true) {
@@ -122,14 +123,35 @@ test("not there while the gallery is not online: nothing asked", async () => {
   expect(fetchFn).not.toHaveBeenCalled();
 });
 
-test("not there on an API without the gallery", async () => {
+test("not there on an API without the gallery, and not asked again", async () => {
+  jest.useFakeTimers();
   const fetchFn: jest.Mock = answers({
     status: 404,
     body: apiError("http_error", "Not Found"),
   });
   await show(fetchFn);
   await waitFor(() => expect(fetchFn).toHaveBeenCalledTimes(1));
+  await act(async () => {
+    jest.advanceTimersByTime(RETRY_AFTER_MS);
+  });
+  expect(fetchFn).toHaveBeenCalledTimes(1);
   expect(screen.queryByRole("switch")).toBeNull();
+});
+
+test("a read that did not come is asked again a minute later", async () => {
+  jest.useFakeTimers();
+  const fetchFn: jest.Mock = answers(new Error("offline"), {
+    status: 200,
+    body: { gallery: false },
+  });
+  await show(fetchFn);
+  await waitFor(() => expect(fetchFn).toHaveBeenCalledTimes(1));
+  expect(screen.queryByRole("switch")).toBeNull();
+  await act(async () => {
+    jest.advanceTimersByTime(RETRY_AFTER_MS);
+  });
+  await waitFor(() => expect(fetchFn).toHaveBeenCalledTimes(2));
+  expect(await screen.findByRole("switch")).toBeOnTheScreen();
 });
 
 test("a session that ended is told", async () => {

@@ -92,6 +92,13 @@ POINTS_PER_PAGE = 2_000
 VIEWS_PER_MINUTE = 120
 # Points a little older than the link: the fix that came while it was made.
 EARLY_POINT = timedelta(minutes=5)
+# A point stamped more than this ahead of the server is kept at the
+# server's time (TASK-592, review of #2317): the map's looks back
+# (live_map.py) walk a share's points from the newest, and points up to
+# CLOCK_AHEAD ahead would make every look walk the whole share. Refusing
+# them instead would lose the whole live of a phone whose clock is a few
+# minutes ahead: the app drops an update that is refused.
+LIVE_CLOCK_AHEAD = timedelta(minutes=2)
 SWEEP_EVERY_S = 300.0
 # The chat (TASK-468, ADR-0381): people a share goes to in one request, and
 # requests a minute for an account, as the messages' 20 a minute.
@@ -488,7 +495,11 @@ class LiveShares:
             ).fetchone()
             assert kept is not None
             room = max(0, MAX_POINTS - kept["n"])
-            points = body.points[:room]
+            ahead = now + LIVE_CLOCK_AHEAD
+            points = [
+                p if p.at <= ahead else p.model_copy(update={"at": now})
+                for p in body.points[:room]
+            ]
             if points:
                 with conn.cursor() as cur:
                     cur.executemany(

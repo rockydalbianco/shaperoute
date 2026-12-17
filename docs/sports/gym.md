@@ -378,6 +378,38 @@ in un giorno di salita, ai suoi metri («mancano 230 m di salita»). Raggiunta
 la meta la barra sparisce. Letto dai piani tenuti sul telefono, senza
 chiedere all'API (`gym/planToGo.ts`, `screens/RunDashboard.tsx`).
 
+**I piani a forme** (TASK-600, ADR-0466). Un piano di corsa verso 5K, 10K
+o la mezza (21,1 km) ha l'interruttore «A shape every run»: ogni corsa
+disegna una forma, le distanze restano quelle del piano. Si sceglie nella
+guida (`TargetSteps.tsx`) e si tiene nel programma come `shapes: "v1"`
+(vedi `API.md`); verso un'altra meta l'API lo scarta. La tabella `v1`
+(`gym/shapePlan.ts`) va a blocchi di 4 settimane:
+- le corse facili disegnano la forma della settimana;
+- il lungo disegna la più difficile del blocco;
+- la 4ª settimana, più leggera, ha la sua forma;
+- il giorno della gara (il lungo dell'ultima settimana) è il trofeo;
+- gli intervalli non disegnano niente («Intervals: no shape today, just
+  the pace.»);
+- una parola vuole 3 km a lettera, altrimenti la forma base del blocco.
+
+In «My plans» la forma sta sotto i km. Nella scheda di oggi c'è «Draw:
+Circle · 4 km» o «Draw the word RUN · 9 km», che apre «Draw» con la forma
+già scritta (`route/drawShapeDoor.ts`). Il prossimo allenamento dice «Easy
+run · Heart».
+
+Se la forma non entra nelle strade, «Draw» offre prima «Try the circle»,
+poi «Record freely»: mai una distanza oltre il 10% di quella del giorno
+(`route/planDayProblem.ts`).
+
+La nota di sicurezza approvata («The shape changes the route, not the
+plan…») sta sempre sotto l'interruttore e compare una volta sopra la
+prima scheda di oggi di un piano a forme, finché non si tocca «OK»
+(`gym/shapeNoteSeen.ts`). Il «visto» è del telefono, non dell'account,
+come l'avviso dell'acqua: un altro account sullo stesso telefono, o lo
+stesso dopo «Delete account», non la rivede; un telefono nuovo o l'app
+reinstallata la mostrano di nuovo. Tutto si accende con `SHAPE_PLANS_ON`
+(`gym/shapePlansOn.ts`); spento, la palestra è com'era.
+
 ## Il piano pubblicato nel Feed (TASK-485, ADR-0394)
 
 Un piano si pubblica nel Feed da «Workout plan» del «+» (la riga del

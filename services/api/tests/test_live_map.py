@@ -30,7 +30,9 @@ from shaperoute_api.access import RateLimiter
 from shaperoute_api.db import Database
 from shaperoute_api.live_map import (
     CELL_M,
+    HIDDEN_NOW_M,
     HIDDEN_START_M,
+    STILL_AFTER,
     STRANGER_DELAY,
     LiveMapBody,
     LiveMapPrefBody,
@@ -50,6 +52,9 @@ SECOND = timedelta(seconds=1)
 HOME: Point = (46.0670, 11.1210)
 FAR: Point = (46.0870, 11.1210)
 FARTHER: Point = (46.1070, 11.1210)
+# Between the two and past them, each more than a kilometre from the next.
+ON: Point = (46.0970, 11.1210)
+BEYOND: Point = (46.1270, 11.1210)
 WORLD = {"south": -90, "west": -180, "north": 90, "east": 180}
 
 
@@ -124,18 +129,32 @@ def out(
     audience: str,
 ) -> str:
     """`headers` chose `audience`, started at HOME, was at FAR half a minute
-    later and is still there six minutes on: a share on the map that shows
-    to who may see, a stranger too (its five minutes have passed)."""
+    later and kept moving, a point a minute, to ON six minutes on: a share
+    on the map that shows to who may see, a stranger too (its five minutes
+    have passed, and FAR, which a stranger gets, is a kilometre behind and
+    was not a stop)."""
     assert chosen(app, headers, audience, adult=True).status_code == 200
     share = made(app, headers)
     assert put(app, headers, share).status_code == 204
     at(app, headers, share, wall, HOME)
     wall.t = START + 30 * SECOND
     at(app, headers, share, wall, FAR)
-    wall.t = START + STRANGER_DELAY + 60 * SECOND
-    at(app, headers, share, wall, FAR)
+    for minute, here in enumerate(between(FAR, ON, 5), start=2):
+        wall.t = START + timedelta(minutes=minute)
+        at(app, headers, share, wall, here)
     wall.t += 5 * SECOND
     return share
+
+
+def between(start: Point, end: Point, steps: int) -> list[Point]:
+    """From past `start` to `end` in `steps` even steps, `end` the last."""
+    return [
+        (
+            start[0] + (end[0] - start[0]) * step / steps,
+            start[1] + (end[1] - start[1]) * step / steps,
+        )
+        for step in range(1, steps + 1)
+    ]
 
 
 def block(app: TestClient, who: Headers, whom: Headers) -> None:
@@ -242,7 +261,7 @@ def test_a_follower_sees_the_point_itself_and_opens_the_live(
     follows(client, bob, ada)
     share = out(client, wall, ada, "followers")
     (dot,) = dots(client, bob)
-    assert (dot["lat"], dot["lon"]) == FAR
+    assert (dot["lat"], dot["lon"]) == ON
     assert dot["exact"] is True and dot["mine"] is False
     assert dot["share_id"] == share
     assert dot["state"] == "live" and dot["activity"] == "running"
@@ -254,7 +273,7 @@ def test_a_follower_sees_the_point_itself_and_opens_the_live(
     assert dots(client, eve) == []
     # The owner sees itself.
     (mine,) = dots(client, ada)
-    assert mine["mine"] is True and (mine["lat"], mine["lon"]) == FAR
+    assert mine["mine"] is True and (mine["lat"], mine["lon"]) == ON
 
 
 def test_a_stranger_sees_only_the_centre_of_a_cell(
@@ -287,20 +306,24 @@ def test_a_stranger_sees_nothing_near_where_the_share_began(
     near = (HOME[0] + 0.0027, HOME[1])
     assert distance_m(HOME, near) < HIDDEN_START_M
     at(client, ada, share, wall, near)
-    # Six minutes on, still there: a stranger would see that place, too
-    # near the start.
+    # Six minutes on, by now far away: a stranger would see that place,
+    # too near the start.
     wall.t += STRANGER_DELAY + 60 * SECOND
-    at(client, ada, share, wall, near)
+    at(client, ada, share, wall, ON)
     assert dots(client, eve) == []
     assert len(dots(client, bob)) == 1
-    # Away, then back near the start: hidden again, as an arrival there.
+    # Away, a point a minute, then back near the start: hidden again, as an
+    # arrival there.
     at(client, ada, share, wall, FAR)
-    wall.t += STRANGER_DELAY + 60 * SECOND
-    at(client, ada, share, wall, FAR)
+    for here in between(FAR, ON, 5):
+        wall.t += 60 * SECOND
+        at(client, ada, share, wall, here)
+    wall.t += 60 * SECOND
+    at(client, ada, share, wall, ON)
     assert len(dots(client, eve)) == 1
     at(client, ada, share, wall, near)
     wall.t += STRANGER_DELAY + 60 * SECOND
-    at(client, ada, share, wall, near)
+    at(client, ada, share, wall, ON)
     assert dots(client, eve) == []
 
 
@@ -321,15 +344,19 @@ def test_a_stranger_sees_the_place_of_five_minutes_ago(
     assert (near["lat"], near["lon"]) == FARTHER
     (slow,) = dots(client, eve)
     assert (slow["lat"], slow["lon"]) == cell_centre(*FAR)
-    # 07:11:59, the phone still sending: five minutes and more after that
-    # point, not yet a whole minute past them.
+    # Still going, a point a minute (07:07:30 to 07:11:30).
+    for minute, here in enumerate(between(FARTHER, BEYOND, 6)[:5], start=7):
+        wall.t = START + timedelta(minutes=minute, seconds=30)
+        at(client, ada, share, wall, here)
+    # 07:11:59: five minutes and more after that point, not yet a whole
+    # minute past them. A stranger has the place of 07:06:00.
     wall.t = START + timedelta(minutes=11, seconds=59)
-    at(client, ada, share, wall, FARTHER)
+    at(client, ada, share, wall, BEYOND)
     (still,) = dots(client, eve)
-    assert (still["lat"], still["lon"]) == cell_centre(*FAR)
+    assert (still["lat"], still["lon"]) == cell_centre(*ON)
     # 07:12:00: the stranger's minute turns.
     wall.t = START + timedelta(minutes=12)
-    at(client, ada, share, wall, FARTHER)
+    at(client, ada, share, wall, BEYOND)
     (later,) = dots(client, eve)
     assert (later["lat"], later["lon"]) == cell_centre(*FARTHER)
 
@@ -349,24 +376,30 @@ def test_in_its_first_five_minutes_a_stranger_sees_nothing(
     at(client, ada, share, wall, FAR)
     assert dots(client, eve) == []
     assert len(dots(client, bob)) == 1
+    # Going on, a point a minute (07:01:40 to 07:04:40).
+    for minute, here in enumerate(between(FAR, ON, 5)[:4], start=1):
+        wall.t = START + timedelta(minutes=minute, seconds=40)
+        at(client, ada, share, wall, here)
+        assert dots(client, eve) == []
     # 07:05:59: the minute that began five minutes ago began before FAR.
     wall.t = START + timedelta(minutes=5, seconds=50)
-    at(client, ada, share, wall, FAR)
+    at(client, ada, share, wall, ON)
     wall.t = START + timedelta(minutes=5, seconds=59)
     assert dots(client, eve) == []
     # 07:06:00: now it shows, where it was at 07:00:40.
     wall.t = START + timedelta(minutes=6)
-    at(client, ada, share, wall, FAR)
-    assert len(dots(client, eve)) == 1
+    at(client, ada, share, wall, ON)
+    (dot,) = dots(client, eve)
+    assert (dot["lat"], dot["lon"]) == cell_centre(*FAR)
 
 
 def test_a_phone_with_a_slow_clock_shows_no_sooner(
     client: TestClient,  # noqa: F811
     wall: WallClock,  # noqa: F811
 ) -> None:
-    """The delay is counted on the server's clock: a phone ten minutes
-    behind writes points that look old enough at once."""
-    slow = timedelta(minutes=10)
+    """The delay is counted on the server's clock: a phone a minute
+    behind writes points that look a minute older than they are."""
+    slow = timedelta(minutes=1)
     ada, bob, eve = signed_up(client), other(client), third(client)
     follows(client, bob, ada)
     assert chosen(client, ada, "everyone", adult=True).status_code == 200
@@ -379,25 +412,29 @@ def test_a_phone_with_a_slow_clock_shows_no_sooner(
     wall.t = began + 30 * SECOND
     at(client, ada, share, wall, FAR, behind=slow)
     # Its first five minutes, by the server's clock: nothing.
-    for seconds in (60, 120, 240, 330):
+    x1, x2, x3, _ = between(FAR, ON, 4)
+    for seconds, here in ((60, FAR), (120, x1), (240, x2), (330, x3)):
         wall.t = began + seconds * SECOND
-        at(client, ada, share, wall, FAR, behind=slow)
+        at(client, ada, share, wall, here, behind=slow)
         assert dots(client, eve) == []
         assert len(dots(client, bob)) == 1
     wall.t = began + timedelta(minutes=6)
-    at(client, ada, share, wall, FAR, behind=slow)
+    at(client, ada, share, wall, ON, behind=slow)
     (dot,) = dots(client, eve)
     assert (dot["lat"], dot["lon"]) == cell_centre(*FAR)
     # Further on: five whole minutes later for a stranger, as with a clock
     # that is right.
     wall.t = began + timedelta(minutes=6, seconds=10)
     at(client, ada, share, wall, FARTHER, behind=slow)
+    for minute, here in enumerate(between(FARTHER, BEYOND, 6)[:5], start=7):
+        wall.t = began + timedelta(minutes=minute, seconds=30)
+        at(client, ada, share, wall, here, behind=slow)
     wall.t = began + timedelta(minutes=11, seconds=59)
-    at(client, ada, share, wall, FARTHER, behind=slow)
+    at(client, ada, share, wall, BEYOND, behind=slow)
     (still,) = dots(client, eve)
-    assert (still["lat"], still["lon"]) == cell_centre(*FAR)
+    assert (still["lat"], still["lon"]) == cell_centre(*ON)
     wall.t = began + timedelta(minutes=12)
-    at(client, ada, share, wall, FARTHER, behind=slow)
+    at(client, ada, share, wall, BEYOND, behind=slow)
     (later,) = dots(client, eve)
     assert (later["lat"], later["lon"]) == cell_centre(*FARTHER)
 
@@ -407,7 +444,9 @@ def test_a_clock_that_jumps_ahead_lets_nothing_newer_through(
     wall: WallClock,  # noqa: F811
 ) -> None:
     """The correction for the phone's clock only ever goes back: points
-    stamped ahead of the server must not bring the earlier ones forward."""
+    stamped ahead of the server must not bring the earlier ones forward.
+    And points stamped more than LIVE_CLOCK_AHEAD ahead are kept at the
+    server's time."""
     ahead = -timedelta(minutes=10)
     ada, eve = signed_up(client), third(client)
     share = out(client, wall, ada, "everyone")
@@ -419,16 +458,16 @@ def test_a_clock_that_jumps_ahead_lets_nothing_newer_through(
     at(client, ada, share, wall, there, behind=ahead)
     (dot,) = dots(client, eve)
     assert (dot["lat"], dot["lon"]) == cell_centre(*FAR)
-    # And a clock ahead shows later, never sooner: at 07:12 a stranger has
-    # the place of 07:06:05, not the one stamped 07:16:10.
-    wall.t = START + timedelta(minutes=12)
-    at(client, ada, share, wall, there, behind=ahead)
+    # Going on by car, a point a minute, the clock still ten minutes ahead:
+    # each point is kept at the server's time (LIVE_CLOCK_AHEAD).
+    way = [(there[0] + 0.005 * k, there[1]) for k in range(1, 7)]
+    for minute, here in enumerate(way, start=7):
+        wall.t = START + timedelta(minutes=minute)
+        at(client, ada, share, wall, here, behind=ahead)
+    # 07:12:00: a stranger has the place of 07:07:00 by the server's clock
+    # (the point stamped 07:17:00), never one taken later.
     (later,) = dots(client, eve)
-    assert (later["lat"], later["lon"]) == cell_centre(*FARTHER)
-    wall.t = START + timedelta(minutes=16)
-    at(client, ada, share, wall, there, behind=ahead)
-    (still,) = dots(client, eve)
-    assert (still["lat"], still["lon"]) == cell_centre(*FARTHER)
+    assert (later["lat"], later["lon"]) == cell_centre(*way[0])
 
 
 def test_a_share_gone_silent_never_plays_its_last_five_minutes(
@@ -461,34 +500,442 @@ def test_a_share_gone_silent_never_plays_its_last_five_minutes(
         assert (dot["lat"], dot["lon"]) == last_shown
         (exact,) = dots(client, bob)
         assert (exact["lat"], exact["lon"]) == track[-1]
-    # Ten minutes of silence: off the map, for everybody.
-    for half_minutes in (41, 42, 50):
+    # Ten minutes of silence, to the second (07:20:00): off the map, for
+    # everybody.
+    for half_minutes in (40, 41, 42, 50):
         wall.t = START + 30 * half_minutes * SECOND
         assert dots(client, eve) == []
         assert dots(client, bob) == []
 
 
-def test_points_that_waited_for_the_network_show_no_sooner(
+def northwards(step_m: float, steps: int) -> list[Point]:
+    """From HOME due north, a point every `step_m` metres."""
+    return [(HOME[0] + step_m * step / 111_320.0, HOME[1]) for step in range(steps + 1)]
+
+
+def test_who_stands_still_is_not_shown_to_a_stranger(
     client: TestClient,  # noqa: F811
     wall: WallClock,  # noqa: F811
 ) -> None:
-    """An update without a point (a pause), or with points taken a while
-    ago: a stranger sees further back, never nearer to now."""
-    ada, eve = signed_up(client), third(client)
+    """The user's choice 17 (2026-12-12): no dot for a stranger while the
+    place it would get is within HIDDEN_NOW_M of where the person is now.
+    Somebody who stops, the recording still on and the points still
+    coming, goes off the strangers' map five minutes later."""
+    assert HIDDEN_NOW_M == 500.0
+    ada, bob, eve = signed_up(client), other(client), third(client)
+    follows(client, bob, ada)
     share = out(client, wall, ada, "everyone")
-    # 07:08: the last point, at FARTHER; then four minutes of updates
-    # without one.
+    # At ON since 07:06:00, a point a minute.
+    for minute in range(7, 16):
+        wall.t = START + timedelta(minutes=minute)
+        at(client, ada, share, wall, ON)
+        (exact,) = dots(client, bob)
+        assert (exact["lat"], exact["lon"]) == ON
+        seen = dots(client, eve)
+        if minute < 9:
+            # What a stranger gets is still on the way, 660 m and more
+            # behind.
+            way_in = between(FAR, ON, 5)[minute - 7]
+            assert [(dot["lat"], dot["lon"]) for dot in seen] == [cell_centre(*way_in)]
+        else:
+            # From 07:09:00 it is within 500 m of ON, then ON itself:
+            # nothing.
+            assert seen == []
+    # Going on again, fast (the user's choice 19, 2026-12-12): the place of
+    # five minutes ago is still the stop, by now far behind. It is not
+    # shown: five minutes before that the person was there already.
+    way = [(BEYOND[0] + 0.02 * minute, BEYOND[1]) for minute in range(6)]
+    for minute, here in enumerate(way):
+        wall.t = START + timedelta(minutes=16 + minute)
+        at(client, ada, share, wall, here)
+        (exact,) = dots(client, bob)
+        assert (exact["lat"], exact["lon"]) == here
+        seen = [(dot["lat"], dot["lon"]) for dot in dots(client, eve)]
+        # Back on the map five minutes after leaving, at the first place
+        # past the stop.
+        assert seen == ([] if minute < 5 else [cell_centre(*way[minute - 5])])
+
+
+def test_who_walks_is_not_shown_to_a_stranger(
+    client: TestClient,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    """At 4.5 km/h the place of five minutes ago is never 500 m behind: no
+    dot for a stranger, on the way, at the arrival or after it. Who follows
+    sees every point."""
+    ada, bob, eve = signed_up(client), other(client), third(client)
+    follows(client, bob, ada)
+    assert chosen(client, ada, "everyone", adult=True).status_code == 200
+    share = made(client, ada)
+    assert put(client, ada, share).status_code == 204
+    # A point a minute, 75 m on.
+    track = northwards(75.0, 14)
+    assert distance_m(track[0], track[6]) < HIDDEN_NOW_M
+    # Fourteen minutes of walk, then eight at the arrival, recording on.
+    for step in range(23):
+        here = track[min(step, 14)]
+        wall.t = START + 60 * step * SECOND
+        at(client, ada, share, wall, here)
+        assert dots(client, eve) == []
+        (exact,) = dots(client, bob)
+        assert (exact["lat"], exact["lon"]) == here
+
+
+def test_a_stranger_never_gets_a_place_near_where_a_runner_stops(
+    client: TestClient,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    """At 9 km/h, two kilometres one way, then eight minutes at the arrival
+    with the recording on. A stranger gets the cell of the point of five
+    minutes ago only while that point is 500 m and more from where the
+    runner is now: never one nearer to the arrival."""
+    ada, eve = signed_up(client), third(client)
+    assert chosen(client, ada, "everyone", adult=True).status_code == 200
+    share = made(client, ada)
+    assert put(client, ada, share).status_code == 204
+    # A point a minute, 150 m on.
+    track = northwards(150.0, 14)
+    arrival = track[14]
+    shown = []
+    for step in range(23):
+        here = track[min(step, 14)]
+        wall.t = START + 60 * step * SECOND
+        at(client, ada, share, wall, here)
+        # The point a stranger's view stands on: the one of five minutes ago.
+        was = track[min(step - 5, 14)] if step >= 5 else None
+        seen = [(dot["lat"], dot["lon"]) for dot in dots(client, eve)]
+        if seen == []:
+            continue
+        assert was is not None and seen == [cell_centre(*was)]
+        # Neither the place nor the dot is near the arrival, or the start.
+        for place in (was, seen[0]):
+            assert distance_m(place, here) >= HIDDEN_NOW_M
+            assert distance_m(place, arrival) >= HIDDEN_NOW_M
+            assert distance_m(place, track[0]) >= HIDDEN_START_M
+        shown.append(step)
+    # On the strangers' map on the way (from 600 m after the start), and
+    # off it for good two minutes after stopping at 07:14.
+    assert shown == [9, 10, 11, 12, 13, 14, 15]
+
+
+@pytest.mark.parametrize(
+    ("arriving_m", "stop_at"),
+    [
+        # Running in at 9 km/h, 1.5 km from the start.
+        (150.0, 10),
+        # Cycling in at 25 km/h, 2.5 km from the start.
+        (417.0, 6),
+    ],
+    ids=["runner", "cyclist"],
+)
+def test_a_short_stop_left_fast_never_shows(
+    client: TestClient,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    arriving_m: float,
+    stop_at: int,
+) -> None:
+    """The user's choice 20 (2026-12-12): a stop of four minutes, then away
+    by car at 60 km/h. The two looks of choice 19 are five minutes apart and
+    both fall outside it, so its cell used to show to a stranger for up to
+    two minutes (running in) or four (cycling in) after leaving. The place
+    of a minute before or after is now looked at too: it never shows."""
+    ada, bob, eve = signed_up(client), other(client), third(client)
+    follows(client, bob, ada)
+    assert chosen(client, ada, "everyone", adult=True).status_code == 200
+    share = made(client, ada)
+    assert put(client, ada, share).status_code == 204
+    way = northwards(arriving_m, stop_at)
+    stop = way[-1]
+    path = way + [stop] * 4 + [(stop[0] + 0.009 * k, stop[1]) for k in range(1, 7)]
+    at_the_stop: list[int] = []
+    on_the_way: list[int] = []
+    for step, here in enumerate(path):
+        wall.t = START + 60 * step * SECOND
+        at(client, ada, share, wall, here)
+        (exact,) = dots(client, bob)
+        assert (exact["lat"], exact["lon"]) == here
+        seen = [(dot["lat"], dot["lon"]) for dot in dots(client, eve)]
+        if seen == [cell_centre(*stop)]:
+            at_the_stop.append(step)
+        elif seen:
+            on_the_way.append(step)
+    assert at_the_stop == []
+    # Not a map that shows nothing: on the way in and out, it shows.
+    assert on_the_way
+
+
+def driven(stop_s: int) -> list[tuple[int, Point]]:
+    """By car at 60 km/h due north of HOME, a point every 15 s while moving
+    and none while still (seconds after START, place): a stop of `stop_s`
+    seconds 10.25 km on, from 07:10:15."""
+    arrival = 615
+    track = []
+    for t in range(0, 1201 + stop_s, 15):
+        if t <= arrival:
+            track.append((t, (HOME[0] + 1000.0 * t / 60 / 111_320.0, HOME[1])))
+        elif t >= arrival + stop_s + 15:
+            moved = 1000.0 * (t - stop_s) / 60
+            track.append((t, (HOME[0] + moved / 111_320.0, HOME[1])))
+    return track
+
+
+def sent_together(
+    app: TestClient, headers: Headers, share: str, points: list[tuple[int, Point]]
+) -> None:
+    """One update with several points, each at its own second after START."""
+    body = {
+        "points": [
+            {"lat": p[0], "lon": p[1], "at": (START + t * SECOND).isoformat()}
+            for t, p in points
+        ],
+        "stats": {"distance_m": 2200, "duration_s": 600, "heart_bpm": 140},
+        "state": "live",
+    }
+    answer = app.post(f"/me/live-shares/{share}/updates", json=body, headers=headers)
+    assert answer.status_code == 200, answer.text
+
+
+@pytest.mark.parametrize(
+    ("stop_s", "at_the_stop", "shown"),
+    [
+        (60, [15, 16], [13, 14, 15, 16, 17, 18, 19]),
+        (120, [15], [13, 14, 15, 18, 19]),
+    ],
+    ids=["one-minute", "two-minutes"],
+)
+def test_the_shortest_stops_by_car(
+    client: TestClient,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    stop_s: int,
+    at_the_stop: list[int],
+    shown: list[int],
+) -> None:
+    """The edge of the user's choice 20, pinned as it is (docs/API.md, «La
+    mappa Live»): by car in and out, a stop of D minutes still shows when
+    D < 2 - 100/v_in - 100/v_out, 1.8 minutes. One minute: at 07:16 a
+    stranger gets the stop itself, for that minute. Two minutes: never, and
+    a gap of two minutes. At 07:15 the place a stranger gets is 250 m
+    before the stop, in its cell: the dot next to the gap, a switch-on
+    condition of LIVE_MAP_ON (TASK-592)."""
+    ada, eve = signed_up(client), third(client)
+    assert chosen(client, ada, "everyone", adult=True).status_code == 200
+    share = made(client, ada)
+    assert put(client, ada, share).status_code == 204
+    track = driven(stop_s)
+    stop = next(place for t, place in track if t == 615)
+    # The first twelve minutes in one update, then one a minute.
+    wall.t = START + timedelta(minutes=12)
+    sent_together(client, ada, share, [p for p in track if p[0] <= 720])
+    seen_stop, seen = [], []
+    for minute in range(13, 20):
+        wall.t = START + timedelta(minutes=minute)
+        sent_together(
+            client,
+            ada,
+            share,
+            [p for p in track if (minute - 1) * 60 < p[0] <= minute * 60],
+        )
+        places = [(dot["lat"], dot["lon"]) for dot in dots(client, eve)]
+        if places:
+            seen.append(minute)
+        if places == [cell_centre(*stop)]:
+            seen_stop.append(minute)
+    assert seen_stop == at_the_stop
+    assert seen == shown
+
+
+def test_a_minute_slower_than_six_km_h_blinks_off_for_strangers(
+    client: TestClient,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    """The price of the user's choice 20: a runner at 9 km/h who goes at
+    3.6 km/h for one minute (a steep turn) is hidden from strangers while
+    the place they get is that minute's, five minutes later; before and
+    after, shown. Who follows sees every point."""
+    ada, bob, eve = signed_up(client), other(client), third(client)
+    follows(client, bob, ada)
+    assert chosen(client, ada, "everyone", adult=True).status_code == 200
+    share = made(client, ada)
+    assert put(client, ada, share).status_code == 204
+    # 150 m a minute, but 60 m in the minute from 07:08 to 07:09.
+    run = [150.0 * minute for minute in range(9)]
+    run += [run[-1] + 60.0 + 150.0 * minute for minute in range(13)]
+    track = [(HOME[0] + metres / 111_320.0, HOME[1]) for metres in run]
+    shown = []
+    for step, here in enumerate(track):
+        wall.t = START + 60 * step * SECOND
+        at(client, ada, share, wall, here)
+        (exact,) = dots(client, bob)
+        assert (exact["lat"], exact["lon"]) == here
+        if dots(client, eve):
+            shown.append(step)
+    # Hidden while the stranger's place is at 07:08 or 07:09 (five minutes
+    # later), shown just before and from then on.
+    assert [step for step in range(12, 16) if step in shown] == [12, 15]
+    assert set(range(15, len(track))) <= set(shown)
+
+
+def test_the_cell_shown_is_never_near_where_the_share_began(
+    client: TestClient,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    """The start rule holds for the dot too: here the place of five minutes
+    ago is 590 m from the start, but in the same cell, whose centre is
+    under 500 m from it."""
+    ada, bob, eve = signed_up(client), other(client), third(client)
+    follows(client, bob, ada)
+    assert chosen(client, ada, "everyone", adult=True).status_code == 200
+    share = made(client, ada)
+    assert put(client, ada, share).status_code == 204
+    centre = cell_centre(*HOME)
+    north = 210.0 / 111_320.0
+    east = north / math.cos(math.radians(centre[0]))
+    began: Point = (centre[0] - north, centre[1] - east)
+    was: Point = (centre[0] + north, centre[1] + east)
+    assert cell_centre(*began) == cell_centre(*was) == centre
+    assert distance_m(began, was) >= HIDDEN_START_M
+    assert distance_m(began, centre) < HIDDEN_START_M
+    at(client, ada, share, wall, began)
+    wall.t = START + 30 * SECOND
+    at(client, ada, share, wall, was)
+    wall.t = START + 90 * SECOND
+    at(client, ada, share, wall, ON)
+    # On to BEYOND, a point a minute.
+    for here in between(ON, BEYOND, 4)[:3]:
+        wall.t += 60 * SECOND
+        at(client, ada, share, wall, here)
+    # 07:06: a stranger's place is `was`, far from now (BEYOND), and from
+    # five minutes before (the start, 590 m): only its cell's centre hides it.
+    wall.t = START + timedelta(minutes=6)
+    at(client, ada, share, wall, BEYOND)
+    assert dots(client, eve) == []
+    (exact,) = dots(client, bob)
+    assert (exact["lat"], exact["lon"]) == BEYOND
+    # 07:07: the place is ON, kilometres away: shown.
+    wall.t = START + timedelta(minutes=7)
+    at(client, ada, share, wall, BEYOND)
+    (dot,) = dots(client, eve)
+    assert (dot["lat"], dot["lon"]) == cell_centre(*ON)
+
+
+def test_a_pause_is_not_shown_to_a_stranger(
+    client: TestClient,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    """In a pause the phone sends updates without a point: the place of
+    five minutes before the last point would stay on the map for the whole
+    stop, a few minutes of travel before it. A stranger sees nothing; who
+    follows sees the pause."""
+    ada, bob, eve = signed_up(client), other(client), third(client)
+    follows(client, bob, ada)
+    share = out(client, wall, ada, "everyone")
     wall.t = START + timedelta(minutes=8)
     at(client, ada, share, wall, FARTHER)
-    for minutes in (9, 10, 11, 12):
+    assert len(dots(client, eve)) == 1
+    for minutes in (9, 10, 11, 12, 13, 14):
         wall.t = START + timedelta(minutes=minutes)
         at(client, ada, share, wall, None, state="paused")
-    # 07:13:05, five minutes after FARTHER: it would show, but the server
-    # last heard a point four minutes before its latest update.
-    wall.t = START + timedelta(minutes=13, seconds=5)
+        assert dots(client, eve) == []
+        (exact,) = dots(client, bob)
+        assert (exact["lat"], exact["lon"]) == FARTHER
+        assert exact["state"] == "paused"
+
+
+@pytest.mark.parametrize("state", ["live", "paused"])
+def test_a_runner_who_stops_and_sends_no_more_points_goes_off_the_strangers_map(
+    client: TestClient,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    state: str,
+) -> None:
+    """At 9 km/h, two kilometres one way, then eight minutes at the arrival:
+    the app sends no point while paused, and none while the phone has not
+    moved five metres. Without a rule the place of 07:09, 750 m before the
+    arrival, would stay on the strangers' map for as long as the stop."""
+    assert STILL_AFTER == timedelta(minutes=2)
+    ada, bob, eve = signed_up(client), other(client), third(client)
+    follows(client, bob, ada)
+    assert chosen(client, ada, "everyone", adult=True).status_code == 200
+    share = made(client, ada)
+    assert put(client, ada, share).status_code == 204
+    track = northwards(150.0, 14)
+    for step in range(15):
+        wall.t = START + 60 * step * SECOND
+        at(client, ada, share, wall, track[step])
+    assert [(dot["lat"], dot["lon"]) for dot in dots(client, eve)] == [
+        cell_centre(*track[9])
+    ]
+    shown = []
+    for step in range(15, 23):
+        wall.t = START + 60 * step * SECOND
+        at(client, ada, share, wall, None, state=state)
+        if dots(client, eve):
+            shown.append(step)
+        (exact,) = dots(client, bob)
+        assert (exact["lat"], exact["lon"]) == track[14]
+    # A pause hides at once; without one, a minute of updates with no point
+    # is not yet a stop, two are.
+    assert shown == ([15] if state == "live" else [])
+
+
+def test_a_phone_far_behind_is_not_shown_to_a_stranger(
+    client: TestClient,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    """How old the latest point is, is read from the phone's clock against
+    the server's: a phone STILL_AFTER and more behind looks still. It is
+    hidden from strangers, never shown sooner."""
+    slow = timedelta(minutes=10)
+    ada, bob, eve = signed_up(client), other(client), third(client)
+    follows(client, bob, ada)
+    assert chosen(client, ada, "everyone", adult=True).status_code == 200
+    share = made(client, ada)
+    wall.t = START + slow
+    began = wall.t
+    assert put(client, ada, share).status_code == 204
+    at(client, ada, share, wall, HOME, behind=slow)
+    for minutes, here in ((1, FAR), (4, ON), (6, ON), (7, FARTHER), (12, BEYOND)):
+        wall.t = began + timedelta(minutes=minutes)
+        at(client, ada, share, wall, here, behind=slow)
+        assert dots(client, eve) == []
+        (exact,) = dots(client, bob)
+        assert (exact["lat"], exact["lon"]) == here
+
+
+def test_the_cell_shown_is_never_the_one_the_person_is_in(
+    client: TestClient,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    """The dot is the centre of a cell, up to 354 m from the place of five
+    minutes ago: 500 m are kept from the dot too. Here that place and the
+    person are 590 m apart, in opposite corners of one cell."""
+    ada, bob, eve = signed_up(client), other(client), third(client)
+    follows(client, bob, ada)
+    assert chosen(client, ada, "everyone", adult=True).status_code == 200
+    share = made(client, ada)
+    assert put(client, ada, share).status_code == 204
+    centre = cell_centre(*ON)
+    north = 210.0 / 111_320.0
+    east = north / math.cos(math.radians(centre[0]))
+    was: Point = (centre[0] - north, centre[1] - east)
+    now: Point = (centre[0] + north, centre[1] + east)
+    assert cell_centre(*was) == cell_centre(*now) == centre
+    assert distance_m(was, now) >= HIDDEN_NOW_M
+    assert distance_m(centre, now) < HIDDEN_NOW_M
+    at(client, ada, share, wall, HOME)
+    wall.t = START + 30 * SECOND
+    at(client, ada, share, wall, was)
+    # On to `now`, a point a minute, 119 m apart: more than a slow minute.
+    for minute, here in enumerate(between(was, now, 5), start=2):
+        wall.t = START + timedelta(minutes=minute)
+        at(client, ada, share, wall, here)
+    assert dots(client, eve) == []
+    (exact,) = dots(client, bob)
+    assert (exact["lat"], exact["lon"]) == now
+    # A kilometre and more away, the cell shows.
+    wall.t = START + timedelta(minutes=6, seconds=30)
+    at(client, ada, share, wall, BEYOND)
     (dot,) = dots(client, eve)
-    assert (dot["lat"], dot["lon"]) == cell_centre(*FAR)
-    assert dot["state"] == "paused"
+    assert (dot["lat"], dot["lon"]) == centre
 
 
 def test_an_activity_shorter_than_five_minutes_never_shows_to_a_stranger(

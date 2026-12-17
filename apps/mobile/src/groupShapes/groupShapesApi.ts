@@ -52,7 +52,9 @@ export function isGroupShapePiece(body: unknown): body is GroupShapePiece {
     typeof body.length_m === "number" &&
     PIECE_STATES.includes(body.state as string) &&
     (body.person === null || isPerson(body.person)) &&
-    typeof body.mine === "boolean"
+    typeof body.mine === "boolean" &&
+    // Part A2; absent from a server before it.
+    (body.former_member === undefined || typeof body.former_member === "boolean")
   );
 }
 

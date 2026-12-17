@@ -34,6 +34,9 @@ export const ROW_ICONS = {
   terms: require("../../assets/ui/icons/file-text.png"),
   privacy: require("../../assets/ui/icons/shield.png"),
   messages: require("../../assets/ui/icons/mail.png"),
+  /** «Share MuW» and «Rate MuW» (TASK-608), after the sheet too. */
+  share: require("../../assets/ui/icons/share.png"),
+  rate: require("../../assets/ui/icons/heart.png"),
 } satisfies Record<string, ImageSourcePropType>;
 
 export type RowIconName = keyof typeof ROW_ICONS;

@@ -53,10 +53,14 @@ export interface GroupShapePiece {
   points: LatLon[];
   length_m: number;
   state: GroupShapePieceState;
-  /** Null when free, when the account is gone, or when a block stands
-   * between it and the viewer. */
+  /** Null when free, when the account is gone, when who did it left the
+   * group, or when a block stands between it and the viewer. */
   person: Person | null;
   mine: boolean;
+  /** Done by who is no longer a member of the group (TASK-602 part A2):
+   * shown as «a former member», never with a name or a picture. Absent
+   * from a server before part A2. */
+  former_member?: boolean;
 }
 
 /** GET /group-shapes/{id}, and the answer of every change:

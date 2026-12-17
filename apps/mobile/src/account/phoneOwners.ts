@@ -11,11 +11,15 @@ import { forgetGymOf } from "../gym/gymOutbox";
 import { forgetHistoriesOf } from "../gym/gymHistoryCache";
 import { forgetPlansOf } from "../gym/plans";
 import { forgetWorkoutOf } from "../gym/workoutStore";
+import { forgetCourtMatchesOf } from "../match/courtOut";
+import { forgetCourtMatchOf } from "../match/courtStore";
 import { INDOOR_MATCH_FILE } from "../match/indoorMatchStore";
 import { INDOOR_OUTBOX_FILE } from "../match/indoorOutbox";
 import { forgetMatchesOf } from "../match/matchOut";
 import { forgetNamesOf } from "../match/matchNames";
 import { forgetMatchOf } from "../match/matchStore";
+import { forgetTennisChoicesOf } from "../match/tennisChoices";
+import { forgetTennisMatchOf } from "../match/tennisStore";
 import { forgetRunsOf } from "../navigation/trackStore";
 import { forgetRecipesOf } from "../nutrition/userRecipes/forgetRecipesOf";
 import { forgetPoolOf } from "../pool/poolOutbox";
@@ -25,6 +29,7 @@ import { SKI_DAY_FILE } from "../ski/skiDayStore";
 import { forgetDrawingsOf } from "../social/drawingOutbox";
 import { forgetAllPhotosOf } from "../social/drawingPhotos";
 import { FEELING_FILE } from "../readiness/feelingStore";
+import { READY_REMINDER_FILE } from "../readiness/morningReady";
 import { forgetPhotoPostsOf } from "../social/photoPostOutbox";
 import { forgetVisibilityOf } from "../social/visibilityChoice";
 import { COPY_SUFFIX, keptList } from "../storage/keptList";
@@ -101,6 +106,10 @@ export function forgetPhoneDataOf(owner: number): void {
   // Its matches not sent, and the teams it wrote (TASK-552 part B3).
   forgetMatchesOf(owner);
   forgetNamesOf(owner);
+  // Its matches of basketball, tennis and padel not sent (parts D2a, H2a),
+  // and the format and side it chose last.
+  forgetCourtMatchesOf(owner);
+  forgetTennisChoicesOf(owner);
   // The recipes it wrote and their photos, the copies it saved, and which
   // of its recipes are on MuW (TASK-564 part C1c): each account has its
   // own, switch on or off.
@@ -123,6 +132,8 @@ export function forgetPhoneDataOf(owner: number): void {
     INDOOR_OUTBOX_FILE,
     // This morning's «How do you feel?» (TASK-603 part B2).
     FEELING_FILE,
+    // The morning notification's setting of «Ready today?» (part B3).
+    READY_REMINDER_FILE,
   ]) {
     forgetOwnedFile(name, owner);
     forgetOwnedFile(`${name}${COPY_SUFFIX}`, owner);
@@ -133,6 +144,8 @@ export function forgetPhoneDataOf(owner: number): void {
   forgetWorkoutOf(owner);
   forgetPoolSwimOf(owner);
   forgetMatchOf(owner);
+  forgetCourtMatchOf(owner);
+  forgetTennisMatchOf(owner);
   forgetWatchRunsOf(owner);
   forgetMapPictures();
   forgetSavedFeedOf(owner);

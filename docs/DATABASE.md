@@ -1110,6 +1110,15 @@ mappa Live»; il numero è del Coordinatore):
   `live_shares` a cui puntano: una copia che li tenesse senza la live non
   si ripristinerebbe. `live_map_prefs` resta nelle copie.
 
+Migrazione `0122_safety_checkins_a3.sql` (TASK-597 parte A3, ADR-0463;
+il numero è del Coordinatore): solo aggiunte a `safety_checkins`.
+`ask_tries` (`smallint`, 0): le volte che «Tutto ok?» non è partito;
+`alert_last_at`: l'ora dell'ultimo punto all'avviso, tenuta dal primo
+tentativo; `ok_mailed_at`: «… sta bene» per email partito (lo manda il
+giro). Indice parziale `safety_checkins_ok_to_mail` per quelle ancora da
+mandare. La copia dei dati porta le righe di `safety_checkin_contacts`
+dei controlli di chi la chiede (`data_copy.EXTRA`).
+
 Migrazione `0115_safety_checkins.sql` (TASK-597 parte A1, ADR-0463,
 `API.md` «Il controllo di sicurezza»; il numero è del Coordinatore):
 
@@ -1187,6 +1196,24 @@ Migrazione `0117_live_cheers.sql` (TASK-592 parte B, ADR-0456, `API.md`
   promessi, e il muto punta a una live che nelle copie non c'è.
   `live_cheer_prefs` resta nelle copie.
 
+Migrazione `0118_live_bells.sql` (TASK-592 parte C, ADR-0456, `API.md`
+«La campanella «è partito»»; il numero è del Coordinatore):
+
+- **`live_bells`**: una campanella. `user_id` (chi l'ha accesa) e
+  `of_user_id` (su chi), chiave i due insieme, `CASCADE` su `users`, un
+  `CHECK` li vuole diversi; `created_at`; `told_at`, l'ultima volta che
+  `user_id` è stato avvisato che `of_user_id` è partito (`NULL` mai): non
+  di nuovo per un giorno. Mai una posizione, mai un luogo. Indice su
+  `of_user_id`.
+- **Nessuna riga vale «spenta»**. Una riga rimasta dopo la fine del follow
+  non conta e `live_bells.py` la cancella (al più ogni 10 minuti).
+- **Cancellare l'account**: le campanelle accese da lui e quelle accese su
+  di lui vanno via per `CASCADE` da `users`.
+- **La copia dei dati** (`data_copy.USER_COLUMNS`): le campanelle che
+  l'account ha acceso sono sue (`user_id`); quelle che altri hanno acceso
+  su di lui no (`of_user_id` è «l'altro»).
+- **Le copie notturne**: `live_bells` resta nelle copie, è una preferenza.
+
 Migrazione `0114_gallery.sql` (TASK-596 parte A, ADR-0462, `API.md`
 «Gallery»; il numero è del Coordinatore):
 
@@ -1214,6 +1241,40 @@ Migrazione `0114_gallery.sql` (TASK-596 parte A, ADR-0462, `API.md`
   dell'account, non chiavi verso `users`: nessuna riga in
   `data_copy.USER_COLUMNS`). Test in `test_gallery.py` e
   `test_data_copy.py`.
+
+Migrazione `0116_group_shapes.sql` (TASK-602 parte A, ADR-0468, `API.md`
+«Group shapes — le forme di gruppo»; il numero è del Coordinatore):
+
+- **`group_shapes`**: una forma di un gruppo. `id` (uuid casuale),
+  `group_id` (`CASCADE` su `groups`), `created_by` (`SET NULL` su
+  `users`: la forma resta senza nome), `title` (1–60). Il percorso come lo
+  tiene un Preferito: `activity`, `city`, `shape`, `word`, `style`,
+  `distance_m`, `route_m`, `similarity`, `line` (`LineString` WGS84),
+  `on_foot` (`jsonb`, oggi sempre `[]`), `rotation_deg`. Poi `pieces`
+  (2–20), `starts_at`, `ends_at` (dopo `starts_at`), `cancelled_at`,
+  `done_at` (l'ultimo pezzo fatto) ed `ending_told_at` (quando è partito
+  «1 day left», una volta sola). Indici: `(group_id, starts_at DESC)` per
+  la lista del gruppo, `created_by`, e `ends_at` delle forme ancora aperte
+  per l'orologio. «Una forma in corso per gruppo» non è un indice (la
+  scadenza non può stare in una condizione): si controlla con la riga del
+  gruppo bloccata.
+- **`group_shape_pieces`**: un pezzo, chiave `(shape_id, n)` con `n`
+  1–20, `CASCADE` sulla forma. `holder_id` e `held_at` (chi lo tiene),
+  `done_by`, `done_run_id` (`SET NULL` su `runs`), `covered` (0–1) e
+  `done_at`. Il tratto del pezzo non si salva: lo taglia
+  `group_shape_rules.pieces_of` da `line` e `pieces`. Indici unici: un
+  pezzo tenuto e non fatto per persona in ogni forma, una corsa per un
+  solo pezzo di una forma. Indici sulle tre chiavi verso `users` e `runs`.
+  Chi esce dal gruppo non tiene più niente: si legge così, nessuna riga
+  cambia.
+- **Cancellare l'account**: `created_by`, `holder_id` e `done_by`
+  diventano `NULL` (il pezzo fatto resta fatto, senza nome),
+  `done_run_id` pure quando va via la corsa. Le tre colonne sono nella
+  copia dei dati dell'account (`data_copy.USER_COLUMNS`). Cancellare il
+  gruppo cancella forme e pezzi. Test in `test_group_shapes.py`.
+- **Le copie notturne**: le due tabelle restano nelle copie, come le corse
+  di gruppo: la linea è un percorso pianificato, non una posizione di
+  qualcuno, e `runs` a cui punta `done_run_id` è anch'essa nelle copie.
 
 Migrazione `0054_ski_resorts.sql` (TASK-406 parte A, ADR-0338, `API.md`
 «Ski resorts»; il numero è del Coordinatore):
@@ -1939,6 +2000,29 @@ gli estremi di ogni zona li controlla l'API. Senza default e col vincolo
 `NOT VALID`, come la `0105`: le partite di prima restano senza mappa
 (`NULL`). Test in `test_matches.py`.
 
+Migrazione `0124_match_sports.sql` (TASK-552 parti D1 e H1, ADR-0436;
+numero del Coordinatore). **Basket, tennis e padel in `run_matches`**,
+solo allargando: `format` accetta anche `singles` e `doubles`, `position`
+anche i cinque ruoli del basket e `left_side`, `right_side` (le due liste
+sono rilette dai vincoli che ci sono, come la `0101`); il risultato arriva
+a 250 (l'API tiene il calcio a 99); colonna nuova `sets` (`jsonb`, i game
+di ogni set, `NULL` per gli altri sport e per le partite di prima). In
+tabella un periodo resta un «half» (`halves`, e `half` nei tocchi), come
+li ha scritti il calcio. I vincoli riaggiunti sono validati sulle righe
+che ci sono: la tabella è piccola (una riga a partita) e ogni riga di
+prima li rispetta già. Quello che scrive un'API di prima entra ancora.
+Test in `test_court_matches.py`.
+
+Migrazione `0125_golf_rounds.sql` (TASK-552 parte C1, ADR-0436; numero
+del Coordinatore). **Tabella nuova `run_golf_rounds`**, solo
+`CREATE TABLE`: una riga per corsa di golf (`run_id` chiave, verso `runs`
+con `ON DELETE CASCADE`), `holes_count` 9 o 18, `course_name` (1–80) e
+`course_osm` (`way/…` o `relation/…`) facoltativi, `holes` (`jsonb`, al
+più 18 oggetti `{number, par, strokes, putts, fairway_hit}`), `updated_at`.
+Il resto (ogni buca una volta, putt dentro i colpi, lo sport della corsa)
+lo controlla l'API. La copia dei propri dati la prende dal catalogo, sotto
+la corsa. Test in `test_golf_rounds.py`.
+
 Migrazione `0097_takeoff_point.sql` (TASK-544 parte A, ADR-0430; numero del
 Coordinatore). **Il punto di decollo dei voli**:
 
@@ -2028,6 +2112,18 @@ una lezione di yoga (`API.md` «La chiave del telefono»):
   nella transazione della migrazione: le due tabelle sono giovani (0094,
   0098) e piccole, le scritture si fermano solo per quel momento. Test in
   `test_group_chat.py` e `test_yoga_classes.py`.
+
+Migrazione `0119_sailing_routes.sql` (TASK-533 parte G2b, ADR-0448; il
+numero è del Coordinatore, prima di 605 che prende la `0120`):
+
+- **`favorites_activity_check`** si allarga a `sailing`, letto e riscritto
+  come fa la `0068`: le attività di prima restano, nel loro ordine.
+  `runs` e `group_runs` prendono la vela dalla `0095`; `run_bests` resta
+  com'è (nessun record).
+- Solo un controllo allargato: le righe che ci sono lo passano tutte, ed
+  è sicuro sul database in uso. Un'app che non dice `sail_routes` non
+  riceve mai uno di questi preferiti (`reads.py`). Test in
+  `test_sailing_routes_api.py`.
 
 ## Come si memorizza una traccia
 

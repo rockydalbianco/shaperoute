@@ -40,7 +40,8 @@
         "photo": null,
         "photo_url": null
       },
-      "mine": false
+      "mine": false,
+      "former_member": false
     },
     {
       "n": 2,
@@ -58,7 +59,8 @@
         "photo": null,
         "photo_url": null
       },
-      "mine": true
+      "mine": true,
+      "former_member": false
     },
     {
       "n": 3,
@@ -70,7 +72,8 @@
       "length_m": 531,
       "state": "free",
       "person": null,
-      "mine": false
+      "mine": false,
+      "former_member": false
     }
   ],
   "pieces_done": 1,

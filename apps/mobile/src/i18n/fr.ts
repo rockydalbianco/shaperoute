@@ -5274,6 +5274,8 @@ export const FR: Table = {
   "Show in gallery": "Montrer dans la galerie",
   "Waiting to be checked for the gallery": "En attente de vérification pour la galerie",
   "This post is not in the gallery.": "Cette publication n'est pas dans la galerie.",
+  "Shows in the gallery 24 hours after the activity.":
+    "Apparaît dans la galerie 24 heures après l'activité.",
   // end of TASK-596 part C
   // src/watch/SendCourseSheet.tsx (TASK-599 part A3: «Send to watch» for
   // every watch; texts approved by the user 2026-12-08)
@@ -5311,7 +5313,23 @@ export const FR: Table = {
     "Une suggestion à partir de tes données. Écoute ton corps.",
   "How do you feel?": "Comment te sens-tu ?",
   "Ready today?": "Prêt aujourd'hui ?",
+  "Good morning. See if you're ready to train today.":
+    "Bonjour. Regarde si tu es prêt à t'entraîner aujourd'hui.",
+  "Morning reminder": "Rappel du matin",
+  "Reminder time": "Heure du rappel",
   "What counts today": "Ce qui compte aujourd'hui",
+  "Today's session": "Séance du jour",
+  "{reps} × {distance} at {pace}, 2 min easy between":
+    "{reps} × {distance} à {pace}, 2 min facile entre chaque",
+  "{reps} × {distance} fast, 2 min easy between":
+    "{reps} × {distance} vite, 2 min facile entre chaque",
+  "{minutes} min easy at {pace}": "{minutes} min facile à {pace}",
+  "{minutes} min easy, at a pace you can talk at":
+    "{minutes} min facile, à une allure où tu peux parler",
+  "As planned": "Comme prévu",
+  "One set less per exercise, last time's weight":
+    "Une série de moins par exercice, le poids de la dernière fois",
+  "Rest today": "Repos aujourd'hui",
   // end of TASK-603 part B
   // src/groupShapes/ (TASK-602 part B: the group shapes; texts approved by the user on 2026-12-08, «Sì, approvati»)
   "Group shape": "Forme de groupe",
@@ -5328,6 +5346,13 @@ export const FR: Table = {
   "Cancel group shape": "Annuler la forme de groupe",
   "The group has a shape going already: wait for it to end.":
     "Le groupe a déjà une forme en cours : attends qu'elle se termine.",
+  // TASK-602 part A2: a former member, and a refused change of a piece
+  // (with «Someone holds this piece already.» and «This piece is done
+  // already.», the game's, above).
+  "Done by a former member": "Terminée par un ancien membre",
+  "This group shape is over.": "Cette forme de groupe est terminée.",
+  "This activity drew another piece of this shape already.":
+    "Cette activité a déjà dessiné un autre morceau de cette forme.",
   // end of TASK-602 part B
   // src/liveMap/ and src/settings/LiveMapSetting.tsx (TASK-592 part D: the
   // Live map; texts approved by the user on 2026-12-08, «Testi» and «Testi
@@ -5348,4 +5373,68 @@ export const FR: Table = {
   "{count} live now": "{count} en direct maintenant",
   "{count}+ live now": "{count}+ en direct maintenant",
   // end of TASK-592 part D
+  // src/settings/AppsDevicesSetting.tsx, AppsDevicesPage.tsx (TASK-607 part A; texts approved by the user on 2026-12-12, «Approvo»)
+  "Apps and devices": "Apps et appareils",
+  "Connect Strava, Apple Health, your watch or a file":
+    "Connecte Strava, Apple Santé, ta montre ou un fichier",
+  "Apple Health": "Apple Santé",
+  "MuW can save your activities there and, when you ask it to, read your workouts, heart rate and sleep.":
+    "MuW peut y enregistrer tes activités et, quand tu le demandes, lire tes entraînements, ton rythme cardiaque et ton sommeil.",
+  "Change what MuW can read in the iPhone's Settings.":
+    "Change ce que MuW peut lire dans les Réglages de l'iPhone.",
+  "Apple Watch": "Apple Watch",
+  "Install MuW from the Watch app on your iPhone.":
+    "Installe MuW depuis l'app Watch de ton iPhone.",
+  // end of TASK-607 part A
+  // src/settings/ShareMuwRow.tsx and RateMuwRow.tsx (TASK-608: «Share MuW»
+  // and «Rate MuW»; the message is the store's short description)
+  "Share MuW": "Partager MuW",
+  "Rate MuW": "Noter MuW",
+  "One app for every sport. Or draw a heart or a word as a real route near you.":
+    "Une appli pour tous les sports. Ou dessine un cœur ou un mot en vrai parcours.",
+  // end of TASK-608
+  // TASK-552 part D2b: the basketball match (Annex A; the user's yes of
+  // 2026-12-12 05:22Z).
+  "Q{number}": "Quart-temps {number}",
+  "2 points": "2 points",
+  "3 points": "3 points",
+  "Free throw": "Lancer franc",
+  Rebound: "Rebond",
+  Foul: "Faute",
+  "Point guard": "Meneur",
+  "Shooting guard": "Arrière",
+  "Small forward": "Ailier",
+  "Power forward": "Ailier fort",
+  Center: "Pivot",
+  "Points scored": "Points marqués",
+  // end of TASK-552 D2b
+  // src/takeoffs/TakeoffWind.tsx (TASK-609: the forecast wind on a takeoff's
+  // card; texts approved by the user on 2026-12-16, «Sì, approvo»; the
+  // notice with «tu», approved the same day)
+  "Forecast wind aloft": "Vent en altitude prévu",
+  "A model's forecast, not a measurement: the decision to fly is yours.":
+    "Une prévision de modèle, pas une mesure : la décision de voler t'appartient.",
+  // end of TASK-609
+  // TASK-611: water in the diary
+  Water: "Eau",
+  "+ 1 glass": "+ 1 verre",
+  "{done} of {target} {unit}": "{done} sur {target} {unit}",
+  "Glass size": "Taille du verre",
+  "My daily water": "Mon eau du jour",
+  "{unit} a day": "{unit} par jour",
+  "Optional. MuW doesn't suggest a number.":
+    "Facultatif. MuW ne propose pas de chiffre.",
+  "Add a glass of {size}": "Ajouter un verre de {size}",
+  "Remove a glass": "Retirer un verre",
+  // end of TASK-611
+  // TASK-552 part H2b: the tennis and padel match (Annex A; the user's yes
+  // of 2026-12-12 05:45Z; «Left side» and «Right side» are those above).
+  Singles: "Simple",
+  Doubles: "Double",
+  Ace: "Ace",
+  "Double fault": "Double faute",
+  "Winning shot": "Coup gagnant",
+  Error: "Faute",
+  "Set {number}": "Set {number}",
+  // end of TASK-552 H2b
 };

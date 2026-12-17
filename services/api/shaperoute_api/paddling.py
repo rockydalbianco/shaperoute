@@ -12,7 +12,8 @@ A swim (TASK-323 part B, ADR-0283) is planned on the same water by the
 engine's `plan_swimming`: 20-150 m from the shore, lap after lap, its turns
 named after the places of `<cache>/shore_names/` (shore_names.py), which
 the server cuts from OpenStreetMap along the shore (shore_extract.py); a
-drawing comes as an outline (images.py).
+drawing comes as an outline (images.py). A sail (TASK-533 part G2b) by the
+engine's `plan_sailing`, on the files only (sailing.py).
 """
 
 from __future__ import annotations
@@ -25,6 +26,7 @@ from pathlib import Path
 from route_engine.models import RouteRequest
 from route_engine.optimizer import Plan
 from route_engine.paddling import plan_paddling
+from route_engine.sailing import ACTIVITY as SAILING
 from route_engine.shore_names import FolderShoreNames, ShoreNameSource, ShorePlace
 from route_engine.swimming import ACTIVITY as SWIMMING
 from route_engine.swimming import SwimRequest, plan_swimming
@@ -32,6 +34,7 @@ from route_engine.water import BBox, Element, OverpassWaterSource, WaterSource
 
 from shaperoute_api.graphs import MapDataUnavailableError
 from shaperoute_api.overpass_fallback import with_second_service
+from shaperoute_api.sailing import plan_sail
 
 log = logging.getLogger(__name__)
 
@@ -97,12 +100,15 @@ class ServerWater:
 def plan_water(request: RouteRequest, water: WaterSource) -> Plan:
     """The plan of a request on the water `water`: the engine's route,
     closed, from the shore and checked on the water; no search, so no
-    directions, and no alternatives. A paddling route (plan_paddling), or a
-    swim of its shape (plan_swim, TASK-323). NoWaterError and WaterFitError
-    are ShapeNotDrawableError: shape_not_drawable, with the distance the
-    shape fits at (errors.suggested_distance)."""
+    directions, and no alternatives. A paddling route (plan_paddling), a
+    swim of its shape (plan_swim, TASK-323), or a sail (sailing.plan_sail,
+    TASK-533 G2b). NoWaterError and WaterFitError are ShapeNotDrawableError:
+    shape_not_drawable, with the distance the shape fits at
+    (errors.suggested_distance)."""
     if request.activity == SWIMMING:
         return plan_swim(SwimRequest.of(request), water)
+    if request.activity == SAILING:
+        return plan_sail(request, water)
     planned = plan_paddling(request, water)
     route = planned.route
     # No position: the log never has where a user is (API.md, «Grafi»).

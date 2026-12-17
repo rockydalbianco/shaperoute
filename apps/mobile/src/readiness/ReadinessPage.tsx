@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { t } from "../i18n";
@@ -6,6 +7,9 @@ import { color, font, fontSize, fontWeight, radius, space } from "../theme/token
 import { BackButton } from "../ui/BackButton";
 import { IconSquare } from "../ui/IconSquare";
 import { FeelingFaces } from "./FeelingFaces";
+import { ReadyReminderSetting } from "./ReadyReminderSetting";
+import { SessionOfDay, type SessionTarget } from "./SessionOfDay";
+import type { SessionRow } from "./sessionRules";
 import {
   cardVeilOf,
   inkOf,
@@ -34,6 +38,12 @@ type Props = {
   feeling: Feeling | null;
   onFeeling: (feeling: Feeling | null) => void;
   onBack: () => void;
+  /** The morning notification's setting; the tests put their own. */
+  reminder?: ReactNode;
+  /** Today's session (part C1); none shows nothing. */
+  session?: readonly SessionRow[];
+  /** A touch on the stretching or the yoga of today's session. */
+  onOpenSession?: (target: SessionTarget) => void;
 };
 
 /** The most each signal can take, for the length of its bar. */
@@ -62,10 +72,18 @@ const RING_LINE = 18;
  * colori stile Apple», 2026-12-10): the score in a large ring of the word's
  * colour, the word; every signal that took points in a row with its
  * coloured square, its bar and how many; «How do you feel?» and the fixed
- * sentence. The session of the day comes with part C, the morning
- * notification's setting with part B3.
+ * sentence, today's session (part C1) and the morning notification's
+ * setting (part B3).
  */
-export function ReadinessPage({ readiness, feeling, onFeeling, onBack }: Props) {
+export function ReadinessPage({
+  readiness,
+  feeling,
+  onFeeling,
+  onBack,
+  reminder,
+  session = [],
+  onOpenSession = () => {},
+}: Props) {
   const hue = wordColour(readiness.word);
   return (
     <ScrollView
@@ -135,9 +153,11 @@ export function ReadinessPage({ readiness, feeling, onFeeling, onBack }: Props) 
           })}
         </View>
       )}
+      <SessionOfDay rows={session} hue={hue} onOpen={onOpenSession} />
       <View style={styles.group}>
         <FeelingFaces feeling={feeling} onFeeling={onFeeling} />
       </View>
+      {reminder ?? <ReadyReminderSetting />}
       <Text style={styles.fixed}>{fixedSentence()}</Text>
     </ScrollView>
   );

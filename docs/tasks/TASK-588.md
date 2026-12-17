@@ -1,6 +1,6 @@
 # TASK-588 — Sito: difetti, accessibilità, SEO, peso, test; il merch esce
 
-**Stato**: In corso (parte 0 scritta, nessun codice prima del via del Coordinatore)
+**Stato**: Done (2026-12-09) — A #2189, B #2197, C #2200, D #2219 in `main`; resta la copia F.14 del sito online (passo del Coordinatore col sì dell'utente)
 **Fase**: 5 · **Branch**: `docs/TASK-588-part-0` (parte 0, senza PR); parti
 A–D ognuna col suo branch `fix/TASK-588-…` / `chore/TASK-588-…`
 
@@ -345,3 +345,8 @@ Non file di questo task; quello che servirebbe al sito:
   nelle 5 lingue; uno sport nuovo in `content.js` senza fonte fa fallire
   il test). Al «589 done on site/»: merge di `main`, `node --test` di nuovo
   (la privacy di 589 D è dentro il controllo), push, PR, «pronta».
+- 2026-12-09: D **in `main`** (#2219, 0f24cbe5): `site/tests/guards.test.mjs`
+  e i `paths` di `site.yml`. **Task Done.** Resta fuori dal task: la copia
+  F.14 del sito online (oggi 934b4764) e gli header di Caddy, passi del
+  Coordinatore col sì dell'utente; F4 e D4 li porta il Coordinatore.
+  `site/` passa alla 596 e alla frase privacy della 598.

@@ -5,10 +5,12 @@
  */
 
 /** How a drawing stands in the gallery, told only to its owner (GET
- * /drawings/{id}/gallery; the drawings themselves say nothing): in; out, taken out with «Remove from gallery»; waiting,
- * a word, a photo or a hand drawing not looked at yet; kept_out, looked at
- * and left out. Null: no candidate. */
-export const GALLERY_STATES = ["in", "out", "waiting", "kept_out"] as const;
+ * /drawings/{id}/gallery; the drawings themselves say nothing): in; soon,
+ * let in but its activity ended less than 24 hours ago (part F, the user's
+ * choice of 2026-12-10); out, taken out with «Remove from gallery»;
+ * waiting, a word, a photo or a hand drawing not looked at yet; kept_out,
+ * looked at and left out. Null: no candidate. */
+export const GALLERY_STATES = ["in", "soon", "out", "waiting", "kept_out"] as const;
 export type GalleryState = (typeof GALLERY_STATES)[number];
 
 /** GET /me/gallery and the answer of PUT: fixtures/gallery-switch.json. Off

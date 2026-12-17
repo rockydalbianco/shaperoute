@@ -181,7 +181,9 @@ async function ask(id, mine, attempt) {
   if (outcome.kind === "shown") {
     showPost(outcome.post);
   } else if (outcome.kind === "gone") {
-    putAppBar(null);
+    // Safari's bar keeps the post (TASK-482 part E2): a post this page shows
+    // nothing of may open in the app for who reads, and the bar hangs on the
+    // id alone, never on what the API said.
     showNothing(text.gone);
   } else if (outcome.kind === "busy") {
     setTimeout(() => mine === round && ask(id, mine, attempt), outcome.waitMs);
@@ -202,7 +204,9 @@ async function ask(id, mine, attempt) {
  * the App Store. Safari draws it and asks Apple about the app by itself;
  * the page only names the app (index.html) and its own address. bar.js has
  * already put the link as the page was read; here it follows a change of
- * the `#`, and a link that opens no drawing (`id` null) names the app alone.
+ * the `#`, and an address with no id (`id` null) names the app alone. The
+ * bar depends on the id only: the same for a post shown, one for followers,
+ * a deleted one and an id not there (TASK-482 part E2).
  */
 function putAppBar(id) {
   const { origin, pathname } = window.location;

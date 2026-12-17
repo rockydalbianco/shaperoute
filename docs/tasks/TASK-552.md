@@ -1541,7 +1541,16 @@ Resta: CI verde, «pronta <sha>» al Coordinatore, sua rilettura di
 
 **Restano dopo la G4**: il passo sul server (del Coordinatore, col sì
 dell'utente), l'OTA, la prova sul telefono; i badge del golf vanno con la
-parte C.
+parte C. Nella PR dell'accensione (`COURT_MATCHES_ON` a `true`) va girato
+anche `apps/mobile/src/api/reads.test.ts` (il test «said only while their
+sports are on», che oggi si aspetta `court_badges` assente): nota della
+rilettura del Coordinatore su #2323.
+
+Rilettura indipendente (Coordinatore, 2026-12-17, report
+`out/coordinatore/review-2323.md`): «non blocca», le quattro condizioni
+verificate; corretti nella PR i due «should-fix»: il confronto dei set
+senza cast a intero (un set non intero non dà più 500) e il test della
+risposta senza `court_badges` con le stesse letture.
 
 ### Difetti trovati dalla scansione del 2026-12-05 (B7, B8)
 

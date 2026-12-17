@@ -6,8 +6,8 @@ all'utente una alla volta
 unisce il Coordinatore nel lotto dei documenti), poi
 `feat/TASK-617-<parte>-…` per ogni parte
 **ADR**: nessuna nuova · precisazione di ADR-0388 (vedi `DECISIONS.md`,
-«ADR-0388, precisazione (TASK-617)»), da confermare col Coordinatore
-(fork 7). Nessuna migrazione.
+«ADR-0388, precisazione (TASK-617)»), confermata dal Coordinatore il
+2026-12-17. Nessuna migrazione, nessun server.
 **Dipende da**: TASK-479 (la modalità volo, in `main`), TASK-486
 (l'attrezzatura e le sue ore, in `main`), TASK-493 C (`/flying-sites`, in
 `main` e sul server).
@@ -37,6 +37,17 @@ categoria.
 - i18n e `App.tsx` solo al turno dato dal Coordinatore.
 - Tutto dietro un interruttore spento.
 - Un solo branch di documenti.
+
+Condizioni del Coordinatore sulla parte 0 (2026-12-17, con l'ok alla
+lista dei file; i18n in coda dopo 612 B e 552 J2):
+
+- **(a)** i totali di sempre non si riscaricano a ogni apertura: restano in
+  memoria (e nella copia `logbook.json`), si ricalcolano solo quando c'è un
+  volo nuovo; un limite di pagine, e oltre il limite la pagina lo dice
+  onestamente («parziale», testo 16);
+- **(b)** il CSV si fa sul telefono e si condivide come l'IGC; il file
+  scritto per il foglio di condivisione si cancella dopo;
+- **(c)** nessun dato nuovo mandato al server.
 
 ## Cosa c'è già (letto nel codice, `main` 5e2ffb56)
 
@@ -70,9 +81,11 @@ categoria.
 
 - **I voli**: l'app legge tutte le pagine di `GET /me/activities` e tiene
   quelli con `activity = paragliding` (importati da IGC compresi). Al più
-  100 pagine (5000 attività); una copia sul telefono (`logbook.json`, solo
-  numeri e il primo punto) si mostra subito e si rinfresca quando cambia
-  `total` dell'elenco o il conto delle attività (`useActivitiesDoor`).
+  100 pagine (5000 attività): oltre, i totali sono segnati «parziali»
+  (testo 16). Una copia sul telefono (`logbook.json`, solo numeri e il
+  primo punto) e in memoria si mostra subito; si riscarica solo quando
+  cambia il conto delle attività dell'account (`useActivitiesDoor`, un
+  volo nuovo o cancellato), mai a ogni apertura (condizione a).
 - **L'anno**: l'anno solare nel fuso del telefono, da `started_at`.
 - **Ore e distanza**: `duration_s` e `distance_m` dell'API, gli stessi
   numeri di «I tuoi voli» e del post (vedi la domanda 2).
@@ -87,10 +100,13 @@ categoria.
   telefono scrive i decimali con la virgola (Excel in italiano, tedesco,
   francese, spagnolo), altrimenti `,`; campi fra virgolette quando serve
   (RFC 4180). La vela di ogni volo con `GET /me/activities/{key}/gear`
-  solo al momento dell'export, 4 alla volta.
-- **Privacy**: nessuna riga nuova. Le richieste vanno al server di MuW che
-  ha già i voli; i riquadri dei decolli sono arrotondati; il file lo manda
-  l'utente.
+  solo al momento dell'export, 4 alla volta. Il file scritto nella cache
+  per il foglio di condivisione si cancella appena il foglio si chiude
+  (condizione b).
+- **Privacy**: nessuna riga nuova e nessun dato nuovo al server
+  (condizione c): solo letture di dati che il server ha già (le attività,
+  l'attrezzatura, i decolli OSM in un riquadro arrotondato a 2 decimali
+  intorno a una partenza che il server ha già); il file lo manda l'utente.
 
 ## Domande all'utente (una alla volta, con la proposta)
 
@@ -134,6 +150,7 @@ categoria.
 | 13 | Date (CSV) | Data | Datum | Date | Fecha |
 | 14 | Takeoff time (CSV) | Ora di decollo | Startzeit | Heure de décollage | Hora de despegue |
 | 15 | Wing (CSV) | Vela | Schirm | Voile | Vela |
+| 16 | Partial: your first {count} activities only | Parziale: solo le tue prime {count} attività | Unvollständig: nur deine ersten {count} Aktivitäten | Partiel : seulement tes {count} premières activités | Parcial: solo tus primeras {count} actividades |
 
 Già tradotti e riusati: «Takeoffs», «Takeoff», «Duration», «Distance»,
 «Place», «Retired», «Your flights», «{hours} h {minutes} min», «Not
@@ -185,6 +202,9 @@ Codice (lista mandata al Coordinatore prima del codice):
       nessun promemoria, nessuna revisione.
 - [ ] I decolli uniscono i voli entro 500 m; un decollo senza nome OSM
       mostra il paese.
+- [ ] I totali non si riscaricano a ogni apertura; oltre 100 pagine la
+      pagina dice «parziale».
+- [ ] Dopo la condivisione nessun file del CSV resta sul telefono.
 - [ ] Il CSV si apre in Numbers, Google Sheets ed Excel in italiano con le
       colonne giuste; nessuna richiesta nuova al server oltre a quelle
       elencate.

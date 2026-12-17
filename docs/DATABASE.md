@@ -1045,7 +1045,8 @@ libero al merge):
   unico: il token non si tiene), `activity`, `pool_length_m` (solo per la
   piscina), `created_at`, `expires_at`, `finished_at`, `stopped_at`,
   `paused`, `stats` (`jsonb`, gli ultimi numeri), `updated_at`.
-- **`live_share_points`**: i punti del link, esatti (`lat`, `lon`, `at`),
+- **`live_share_points`**: i punti del link, esatti (`lat`, `lon`, `at`
+  l'ora del telefono; `received_at` dalla 0121, quella del server),
   `CASCADE` sul link; `id` è il `seq` che la pagina chiede.
 - **Si cancellano presto**: punti e `stats` allo stop subito, alla
   scadenza dal giro di pulizia (5 minuti); la riga vuota un giorno dopo.
@@ -1213,6 +1214,21 @@ Migrazione `0118_live_bells.sql` (TASK-592 parte C, ADR-0456, `API.md`
   l'account ha acceso sono sue (`user_id`); quelle che altri hanno acceso
   su di lui no (`of_user_id` è «l'altro»).
 - **Le copie notturne**: `live_bells` resta nelle copie, è una preferenza.
+
+Migrazione `0121_live_share_points_arrival.sql` (TASK-592, condizioni
+di `LIVE_MAP_ON` N1 e S4b, ADR-0456, `API.md` «La mappa Live»; il numero
+è del Coordinatore). Solo aggiunte:
+
+- **`live_share_points.received_at`**: quando il punto è arrivato al
+  server (l'ora del server all'aggiornamento che lo portava). Lo scrive
+  solo il server (`live_shares.py`), mai dal corpo della richiesta. I punti
+  già presenti prendono l'ora della migrazione (le loro live sono finite);
+  il default non volatile resta nel catalogo: la tabella non si riscrive.
+- **Indice `(share_id, at, id)`**: le quattro ricerche a ritroso della
+  mappa (`live_map._look`) prendono il punto più recente per l'ora del
+  telefono fino a una soglia, un passo d'indice ciascuna invece di
+  scorrere i punti dal più nuovo. Sul server: contare le righe prima di
+  crearlo (la migrazione gira in transazione, niente `CONCURRENTLY`).
 
 Migrazione `0114_gallery.sql` (TASK-596 parte A, ADR-0462, `API.md`
 «Gallery»; il numero è del Coordinatore):

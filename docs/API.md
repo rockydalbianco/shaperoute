@@ -4614,7 +4614,11 @@ vogliono l'account.
   rispetto al server quando è arrivato il suo aggiornamento (orologio del
   telefono indietro, punti rimasti in attesa della rete, una pausa che non
   manda punti), di tanto uno sconosciuto vede più indietro; mai più
-  avanti. Il riquadro si confronta col posto che chi chiede
+  avanti. E uno sconosciuto riceve solo punti **arrivati al server** da
+  almeno 5 minuti (`received_at`, migrazione 0121): un punto arrivato
+  allora è stato preso allora, qualunque cosa dica l'orologio del
+  telefono (indietro e poi rimesso a posto a metà attività, punti mandati
+  tutti insieme dopo un buco di rete). Il riquadro si confronta col posto che chi chiede
   riceve (l'ultimo per chi segue, quello di 5 minuti prima per gli
   altri): spostare il riquadro non dice a uno sconosciuto dove la persona
   è adesso. `distance_m`, `duration_s` e `state` restano quelli di adesso.

@@ -5433,7 +5433,7 @@ export const ES: Table = {
   "20-minute average": "Media de 20 minutos",
   "MuW takes {percent}% of it as your FTP.": "MuW toma el {percent} % como tu FTP.",
   "Without it, the bike session goes by feel.":
-    "Sin ella, la sesión en bici va por sensaciones.",
+    "Sin él, la sesión en bici va por sensaciones.",
   "Enter an FTP between {min} and {max} W.": "Escribe un FTP entre {min} y {max} W.",
   // end of TASK-603-C2
 };

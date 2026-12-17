@@ -439,6 +439,41 @@ def test_a_phone_with_a_slow_clock_shows_no_sooner(
     assert (later["lat"], later["lon"]) == cell_centre(*FARTHER)
 
 
+def test_a_clock_put_right_shows_nothing_newer_to_a_stranger(
+    client: TestClient,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    """A phone ten minutes behind, put right halfway (migration 0121): its
+    points of a minute ago look ten minutes old by its clock. A stranger
+    still gets the place of five minutes ago by the server's, as only points
+    that reached the server that long ago count. Who follows sees every
+    point at once."""
+    late = timedelta(minutes=10)
+    ada, bob, eve = signed_up(client), other(client), third(client)
+    follows(client, bob, ada)
+    assert chosen(client, ada, "everyone", adult=True).status_code == 200
+    # The live began before, so that its points are not from before it.
+    share = made(client, ada)
+    wall.t = START + late
+    began = wall.t
+    assert put(client, ada, share).status_code == 204
+    # Cycling, 300 m a minute; the clock is put right at 07:18.
+    track = northwards(300.0, 14)
+    for minute, here in enumerate(track):
+        wall.t = began + timedelta(minutes=minute)
+        at(client, ada, share, wall, here, behind=late if minute < 8 else timedelta(0))
+        (exact,) = dots(client, bob)
+        assert (exact["lat"], exact["lon"]) == here
+        seen = [(dot["lat"], dot["lon"]) for dot in dots(client, eve)]
+        if minute < 8:
+            # Ten minutes behind looks still: nothing.
+            assert seen == []
+        else:
+            # Never a place newer than five minutes, though the points of
+            # minutes 4 to 7 are stamped before then.
+            assert seen == [cell_centre(*track[minute - 5])]
+
+
 def test_a_clock_that_jumps_ahead_lets_nothing_newer_through(
     client: TestClient,  # noqa: F811
     wall: WallClock,  # noqa: F811
@@ -723,11 +758,12 @@ def test_the_shortest_stops_by_car(
     assert put(client, ada, share).status_code == 204
     track = driven(stop_s)
     stop = next(place for t, place in track if t == 615)
-    # The first twelve minutes in one update, then one a minute.
-    wall.t = START + timedelta(minutes=12)
-    sent_together(client, ada, share, [p for p in track if p[0] <= 720])
+    # The first eight minutes in one update, then one a minute. A stranger
+    # gets only points that reached the server five minutes before.
+    wall.t = START + timedelta(minutes=8)
+    sent_together(client, ada, share, [p for p in track if p[0] <= 480])
     seen_stop, seen = [], []
-    for minute in range(13, 20):
+    for minute in range(9, 20):
         wall.t = START + timedelta(minutes=minute)
         sent_together(
             client,
@@ -735,6 +771,8 @@ def test_the_shortest_stops_by_car(
             share,
             [p for p in track if (minute - 1) * 60 < p[0] <= minute * 60],
         )
+        if minute < 13:
+            continue
         places = [(dot["lat"], dot["lon"]) for dot in dots(client, eve)]
         if places:
             seen.append(minute)

@@ -47,6 +47,7 @@ Sport = Literal[
     "inline_skating",
     "wheelchair",
     "gravel_biking",
+    "e_biking",
 ]
 
 # The bests of each sport that has them, in the order of the sports

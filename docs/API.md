@@ -4595,15 +4595,17 @@ vogliono l'account.
   brevi (scelta 20 dell'utente, 2026-12-12): **niente** finché il posto di
   un minuto prima, o di un minuto dopo, è a meno di 100 m da quel posto
   (`STILL_M`, 6 km/h su un minuto). In movimento il telefono manda un
-  punto ogni pochi secondi; fermo non ne manda (sotto i 5 m), quindi il
-  posto di un minuto dopo è lo stesso punto. Ogni sosta di 2 minuti o più
+  punto ogni pochi secondi; fermo non ne manda (sotto i 5 m, o sotto
+  l'errore del fix quando è più grande: un telefono fermo al chiuso che si
+  ritrova a qualche decina di metri non si è mosso; `liveSharer.ts`),
+  quindi il posto di un minuto dopo è lo stesso punto. Ogni sosta di 2 minuti o più
   è nascosta. Resta aperta una sosta di D minuti con
   D < 2 − 100/v_arrivo − 100/v_partenza (v in m/min): meno di ~0,7 minuti
   di corsa, ~1,7 in bici e via in macchina, ~1,8 in macchina; quando si
   vede, si vede per un minuto intero (il posto di uno sconosciuto avanza
   di minuto in minuto). Per le soste di 2–5 minuti lasciate in fretta la
   sosta non si mostra, ma il punto prima o dopo il buco può essere nella
-  sua cella (condizione di accensione, TASK-592). Il prezzo, accettato: chi va sotto i 6 km/h
+  sua cella (scelta 21 dell'utente, 2026-12-16: va bene così). Il prezzo, accettato: chi va sotto i 6 km/h
   per un minuto (tornanti in salita, un incrocio) sparisce agli
   sconosciuti per un minuto o due, cinque minuti dopo. Fissato da
   `test_a_short_stop_left_fast_never_shows`.
@@ -4614,7 +4616,11 @@ vogliono l'account.
   rispetto al server quando è arrivato il suo aggiornamento (orologio del
   telefono indietro, punti rimasti in attesa della rete, una pausa che non
   manda punti), di tanto uno sconosciuto vede più indietro; mai più
-  avanti. Il riquadro si confronta col posto che chi chiede
+  avanti. E uno sconosciuto riceve solo punti **arrivati al server** da
+  almeno 5 minuti (`received_at`, migrazione 0121): un punto arrivato
+  allora è stato preso allora, qualunque cosa dica l'orologio del
+  telefono (indietro e poi rimesso a posto a metà attività, punti mandati
+  tutti insieme dopo un buco di rete). Il riquadro si confronta col posto che chi chiede
   riceve (l'ultimo per chi segue, quello di 5 minuti prima per gli
   altri): spostare il riquadro non dice a uno sconosciuto dove la persona
   è adesso. `distance_m`, `duration_s` e `state` restano quelli di adesso.
@@ -6190,6 +6196,16 @@ Tipi in `shared-types` (`PostLink`, `PostLinksSwitch`, `POST_LINK_PAGE`, e
   concorsi): vero quando il disegno ha un link. L'app mostra «Share link»
   solo allora. Un'app di prima ignora il campo; un'API di prima non lo ha
   (nessun link).
+- **`post_links_on`** (TASK-482 parte E, ADR-0391) è accanto a `linkable`
+  in tutto quello che un iscritto vede di un disegno: vero quando l'autore
+  lascia «Links to my posts» acceso e il disegno non è nascosto, **per
+  qualsiasi visibilità e anche senza linea**. L'app offre allora «Share
+  link» a chi vede il post, e il link apre il post nell'app per chi può
+  vederlo lì. **Non allarga la pagina del link**: `GET /post` e la sua
+  condizione (`LINKABLE_SQL`) restano quelle di sopra, e un post
+  «Followers» dà lo stesso `404` di un id che non c'è. `GET /post` non dice
+  mai `post_links_on`. La condizione è `drawings.POST_LINKS_ON_SQL`;
+  un'API di prima non lo ha (vale solo `linkable`).
 
 ### Track photos (TASK-525 parte A, ADR-0422)
 

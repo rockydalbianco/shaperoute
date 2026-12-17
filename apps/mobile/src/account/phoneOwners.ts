@@ -11,9 +11,14 @@ import { forgetGymOf } from "../gym/gymOutbox";
 import { forgetHistoriesOf } from "../gym/gymHistoryCache";
 import { forgetPlansOf } from "../gym/plans";
 import { forgetWorkoutOf } from "../gym/workoutStore";
+import { forgetGolfRoundsOf } from "../golf/golfOut";
+import { forgetGolfRoundOf } from "../golf/golfStore";
+import { forgetParsOf } from "../golf/parMemory";
 import { forgetCourtMatchesOf } from "../match/courtOut";
 import { forgetCourtMatchOf } from "../match/courtStore";
 import { INDOOR_MATCH_FILE } from "../match/indoorMatchStore";
+import { COURT_INDOOR_OUTBOX_FILE } from "../match/courtIndoorOut";
+import { COURT_INDOOR_FILE } from "../match/courtIndoorStore";
 import { INDOOR_OUTBOX_FILE } from "../match/indoorOutbox";
 import { forgetMatchesOf } from "../match/matchOut";
 import { forgetNamesOf } from "../match/matchNames";
@@ -110,6 +115,9 @@ export function forgetPhoneDataOf(owner: number): void {
   // and the format and side it chose last.
   forgetCourtMatchesOf(owner);
   forgetTennisChoicesOf(owner);
+  // Its rounds of golf not sent and the pars it set (part C3).
+  forgetGolfRoundsOf(owner);
+  forgetParsOf(owner);
   // The recipes it wrote and their photos, the copies it saved, and which
   // of its recipes are on MuW (TASK-564 part C1c): each account has its
   // own, switch on or off.
@@ -130,6 +138,10 @@ export function forgetPhoneDataOf(owner: number): void {
     // part B6b).
     INDOOR_MATCH_FILE,
     INDOOR_OUTBOX_FILE,
+    // Its match of basketball, tennis or padel indoors under way and those
+    // waiting for the API (part D1b-A).
+    COURT_INDOOR_FILE,
+    COURT_INDOOR_OUTBOX_FILE,
     // This morning's «How do you feel?» (TASK-603 part B2).
     FEELING_FILE,
     // The morning notification's setting of «Ready today?» (part B3).
@@ -146,6 +158,7 @@ export function forgetPhoneDataOf(owner: number): void {
   forgetMatchOf(owner);
   forgetCourtMatchOf(owner);
   forgetTennisMatchOf(owner);
+  forgetGolfRoundOf(owner);
   forgetWatchRunsOf(owner);
   forgetMapPictures();
   forgetSavedFeedOf(owner);

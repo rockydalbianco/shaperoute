@@ -217,8 +217,14 @@ def test_hiking_is_an_activity_of_the_engine_on_its_own_network() -> None:
 
 
 def test_the_api_offers_hiking_before_the_walk() -> None:
-    # Then the walk and, since TASK-378, the gravel ride, drawn as others.
-    assert API_ACTIVITIES == (*SUPPORTED_ACTIVITIES, "walking", "gravel_biking")
+    # Then the walk and, since TASK-378, the gravel ride, drawn as others,
+    # and since TASK-605 the e-bike ride.
+    assert API_ACTIVITIES == (
+        *SUPPORTED_ACTIVITIES,
+        "walking",
+        "gravel_biking",
+        "e_biking",
+    )
     assert API_ACTIVITIES.index("hiking") < API_ACTIVITIES.index("walking")
 
 

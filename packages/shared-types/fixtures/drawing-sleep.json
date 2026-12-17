@@ -57,5 +57,6 @@
     }
   },
   "linkable": false,
+  "post_links_on": true,
   "track_photo": false
 }

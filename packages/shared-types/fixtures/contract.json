@@ -117,7 +117,8 @@
     "snowshoeing",
     "wheelchair",
     "walking",
-    "gravel_biking"
+    "gravel_biking",
+    "e_biking"
   ],
   "min_distance_m": 1000,
   "max_distance_m": 50000,
@@ -132,7 +133,8 @@
     "snowshoeing": [500, 3000],
     "wheelchair": [1000, 5000],
     "walking": [1000, 30000],
-    "gravel_biking": [10000, 30000]
+    "gravel_biking": [10000, 30000],
+    "e_biking": [10000, 30000]
   },
   "letters": [
     "A",

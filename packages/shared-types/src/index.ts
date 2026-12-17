@@ -1120,6 +1120,14 @@ export interface PublicProfile {
    */
   plays_matches?: boolean | null;
   /**
+   * To its owner, for an app that says READS_COURT_BADGES: the sports of
+   * the matches it recorded, published or not, in the order of
+   * MATCH_SPORT_NAMES (TASK-552 part G4): its own «Badges» shows the badges
+   * of each. Missing for anyone else, without READS_COURT_BADGES, and from
+   * an older API.
+   */
+  match_sports?: MatchSportName[] | null;
+  /**
    * The personal bests (TASK-368, ADR-0312): on foot, then by bike, by
    * distance; only the distances it has a best of. Missing from an API
    * older than TASK-368.
@@ -1246,7 +1254,10 @@ export interface PersonalBest {
  * drawing of 30 km or more, of runs recorded by the app. Then those of a
  * match of football or five-a-side (TASK-552 part G3): the first match, ten
  * and fifty matches, the first goal, a hat-trick (3 goals in one match) and
- * 10 km in a match outdoors. An app ignores a badge it does not know.
+ * 10 km in a match outdoors. Then those of basketball, tennis and padel
+ * (TASK-552 part G4), only for an app that says READS_COURT_BADGES: 20
+ * points in a match, the first three-pointer, the first set won and ten
+ * aces. An app ignores a badge it does not know.
  */
 export const PROFILE_BADGES = [
   "first_drawing",
@@ -1258,6 +1269,10 @@ export const PROFILE_BADGES = [
   "first_goal",
   "hat_trick",
   "ten_km_match",
+  "twenty_points",
+  "first_three",
+  "first_set",
+  "ten_aces",
 ] as const;
 
 /** The badges of a match (TASK-552 part G3): its own «Badges» shows them
@@ -1274,6 +1289,55 @@ export type MatchBadge = (typeof MATCH_BADGES)[number];
 
 /** «10 km in a match», as the API counts it (badges.py): outdoors only. */
 export const LONG_MATCH_M = 10_000;
+
+/** The badges of a match of football or five-a-side alone (TASK-552 G4). */
+export const FOOTBALL_BADGES = [
+  "first_goal",
+  "hat_trick",
+  "ten_km_match",
+] as const satisfies readonly ProfileBadge[];
+
+/** The badges of the matches of every sport (TASK-552 G4): with
+ * READS_COURT_BADGES they count the five sports, without them football and
+ * five-a-side. */
+export const ANY_MATCH_BADGES = [
+  "first_match",
+  "ten_matches",
+  "fifty_matches",
+] as const satisfies readonly ProfileBadge[];
+
+/** The badges of basketball (TASK-552 part G4). */
+export const BASKETBALL_BADGES = [
+  "twenty_points",
+  "first_three",
+] as const satisfies readonly ProfileBadge[];
+
+/** The badges of tennis and padel (TASK-552 part G4). */
+export const RACKET_BADGES = [
+  "first_set",
+  "ten_aces",
+] as const satisfies readonly ProfileBadge[];
+
+/** «20 points in a match» and «10 aces», as the API counts them
+ * (badges.py): the player's own points in one match; the aces of all the
+ * matches. */
+export const TWENTY_POINTS = 20;
+export const TEN_ACES = 10;
+
+/** The sports of a match, in the order of `match_sports`. */
+export const MATCH_SPORT_NAMES = [
+  "football",
+  "futsal",
+  "basketball",
+  "tennis",
+  "padel",
+] as const;
+export type MatchSportName = (typeof MATCH_SPORT_NAMES)[number];
+
+/** What an app says in X-MuW-Reads to receive the badges of basketball,
+ * tennis and padel and `match_sports` (TASK-552 part G4). Not a kind of
+ * run: an API of before leaves it out as every value it does not know. */
+export const READS_COURT_BADGES = "court_badges";
 export type ProfileBadge = (typeof PROFILE_BADGES)[number];
 
 /**

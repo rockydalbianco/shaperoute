@@ -46,6 +46,13 @@ public enum WatchMessage: Equatable, Sendable {
     case route(WatchRoute, favorite: Bool, at: Int64)
     /// The keys of all the favorites: the others are let go of.
     case routes(favorites: [String], at: Int64)
+    /// The match on the phone (TASK-552 part F), for the wrist's buttons:
+    /// the phone sends it at each change. A type an older watch leaves out.
+    case match(WatchMatchCard, at: Int64)
+    /// A button pressed on the wrist: `id` names it once, `atMs` is when.
+    case matchTap(id: String, key: String, atMs: Int64, at: Int64)
+    /// «Undo» on the wrist: the tap `id`, if it is still the last.
+    case matchUndo(id: String, at: Int64)
 }
 
 /// Why a message was not read: the same codes as the phone's.
@@ -128,6 +135,17 @@ extension WatchMessage {
                 return key
             }
             return .routes(favorites: favorites, at: try time(fields["at"]))
+        case "match":
+            return .match(try matchCard(fields), at: try time(fields["at"]))
+        case "matchTap":
+            guard let key = fields["key"] as? String, !key.isEmpty else {
+                throw WatchMessageError.invalidField
+            }
+            return .matchTap(
+                id: try tapId(fields["id"]), key: key, atMs: try time(fields["atMs"]),
+                at: try time(fields["at"]))
+        case "matchUndo":
+            return .matchUndo(id: try tapId(fields["id"]), at: try time(fields["at"]))
         default:
             throw WatchMessageError.unknownType
         }
@@ -183,6 +201,30 @@ extension WatchMessage {
         case let .routes(favorites, at):
             fields["type"] = "routes"
             fields["favorites"] = favorites
+            fields["at"] = at
+        case let .match(card, at):
+            fields["type"] = "match"
+            fields["sport"] = card.sport.rawValue
+            fields["keys"] = card.keys
+            fields["counts"] = card.counts
+            fields["phase"] = card.phase.rawValue
+            fields["period"] = card.period
+            fields["periodFromMs"] = card.periodFromMs.map { $0 as Any } ?? NSNull()
+            fields["baseMinutes"] = card.baseMinutes
+            fields["scoreUs"] = card.scoreUs
+            fields["scoreThem"] = card.scoreThem
+            fields["games"] =
+                card.games.map { ["us": $0.us, "them": $0.them] as Any } ?? NSNull()
+            fields["at"] = at
+        case let .matchTap(id, key, atMs, at):
+            fields["type"] = "matchTap"
+            fields["id"] = id
+            fields["key"] = key
+            fields["atMs"] = atMs
+            fields["at"] = at
+        case let .matchUndo(id, at):
+            fields["type"] = "matchUndo"
+            fields["id"] = id
             fields["at"] = at
         }
         return fields
@@ -264,4 +306,60 @@ func boolean(_ value: Any?) -> Bool? {
         return nil
     }
     return value.boolValue
+}
+
+/// A count of the match: whole, from 0 to `most`.
+private func count(_ value: Any?, most: Int = WatchMatchCard.countMax) throws -> Int {
+    guard let count = integer(value), count >= 0, count <= Int64(most) else {
+        throw WatchMessageError.invalidField
+    }
+    return Int(count)
+}
+
+private func tapId(_ value: Any?) throws -> String {
+    guard let id = value as? String, !id.isEmpty, id.count <= MatchTapRecord.idMax else {
+        throw WatchMessageError.invalidField
+    }
+    return id
+}
+
+/// The card of a match message, with the phone's rules: one count for each
+/// button, no button twice, the games there (null outside tennis).
+private func matchCard(_ fields: [String: Any]) throws -> WatchMatchCard {
+    guard let sportName = fields["sport"] as? String,
+        let sport = WatchMatchSport(rawValue: sportName),
+        let phaseName = fields["phase"] as? String,
+        let phase = WatchMatchPhase(rawValue: phaseName),
+        let keyList = fields["keys"] as? [Any], !keyList.isEmpty,
+        keyList.count <= WatchMatchCard.keysMax,
+        let countList = fields["counts"] as? [Any], countList.count == keyList.count,
+        fields.keys.contains("periodFromMs"), fields.keys.contains("games")
+    else {
+        throw WatchMessageError.invalidField
+    }
+    let keys = try keyList.map { key -> String in
+        guard let key = key as? String, !key.isEmpty else {
+            throw WatchMessageError.invalidField
+        }
+        return key
+    }
+    guard Set(keys).count == keys.count else {
+        throw WatchMessageError.invalidField
+    }
+    var periodFromMs: Int64?
+    if let from = fields["periodFromMs"], !(from is NSNull) {
+        periodFromMs = try time(from)
+    }
+    var games: MatchGames?
+    if let value = fields["games"], !(value is NSNull) {
+        guard let pair = value as? [String: Any] else {
+            throw WatchMessageError.invalidField
+        }
+        games = MatchGames(us: try count(pair["us"]), them: try count(pair["them"]))
+    }
+    return WatchMatchCard(
+        sport: sport, keys: keys, counts: try countList.map { try count($0) }, phase: phase,
+        period: try count(fields["period"], most: 99), periodFromMs: periodFromMs,
+        baseMinutes: try count(fields["baseMinutes"]), scoreUs: try count(fields["scoreUs"]),
+        scoreThem: try count(fields["scoreThem"]), games: games)
 }

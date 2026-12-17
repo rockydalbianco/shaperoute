@@ -106,7 +106,7 @@ test("in detail: both sides, the muscles that help with an outline", async () =>
   expect(screen.getByText("Front")).toBeOnTheScreen();
   expect(screen.getByText("Back")).toBeOnTheScreen();
   expect(styleOf("muscle-main-chest")).toMatchObject({ backgroundColor: color.muscle });
-  for (const also of ["muscle-also-shoulders", "muscle-also-triceps"]) {
+  for (const also of ["muscle-also-front_delts", "muscle-also-triceps"]) {
     const style = styleOf(also);
     expect(style.borderColor).toBe(color.muscle);
     expect(style.borderWidth).toBeGreaterThanOrEqual(1.5);
@@ -114,7 +114,7 @@ test("in detail: both sides, the muscles that help with an outline", async () =>
   }
   expect(screen.getByTestId("map")).toHaveProp(
     "accessibilityLabel",
-    "Main muscles: chest. Also: shoulders, triceps.",
+    "Main muscles: chest. Also: upper chest, front delts, triceps.",
   );
 });
 
@@ -132,10 +132,12 @@ test("the guide shows the bodies beside the figure and the names under", async (
   ).toHaveProp("accessibilityElementsHidden", true);
   const names = screen.getByTestId("guide-muscle-names");
   expect(within(names).getByText("Petto")).toBeOnTheScreen();
-  expect(within(names).getByText("Anche: spalle, tricipiti")).toBeOnTheScreen();
+  expect(
+    within(names).getByText("Anche: petto alto, deltoidi anteriori, tricipiti"),
+  ).toBeOnTheScreen();
   expect(names).toHaveProp(
     "accessibilityLabel",
-    "Muscoli principali: petto. Anche: spalle, tricipiti.",
+    "Muscoli principali: petto. Anche: petto alto, deltoidi anteriori, tricipiti.",
   );
 });
 

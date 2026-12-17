@@ -5381,4 +5381,48 @@ export const FR: Table = {
   "One app for every sport. Or draw a heart or a word as a real route near you.":
     "Une appli pour tous les sports. Ou dessine un cœur ou un mot en vrai parcours.",
   // end of TASK-608
+  // TASK-552 part D2b: the basketball match (Annex A; the user's yes of
+  // 2026-12-12 05:22Z).
+  "Q{number}": "Quart-temps {number}",
+  "2 points": "2 points",
+  "3 points": "3 points",
+  "Free throw": "Lancer franc",
+  Rebound: "Rebond",
+  Foul: "Faute",
+  "Point guard": "Meneur",
+  "Shooting guard": "Arrière",
+  "Small forward": "Ailier",
+  "Power forward": "Ailier fort",
+  Center: "Pivot",
+  "Points scored": "Points marqués",
+  // end of TASK-552 D2b
+  // src/takeoffs/TakeoffWind.tsx (TASK-609: the forecast wind on a takeoff's
+  // card; texts approved by the user on 2026-12-16, «Sì, approvo»; the
+  // notice with «tu», approved the same day)
+  "Forecast wind aloft": "Vent en altitude prévu",
+  "A model's forecast, not a measurement: the decision to fly is yours.":
+    "Une prévision de modèle, pas une mesure : la décision de voler t'appartient.",
+  // end of TASK-609
+  // TASK-611: water in the diary
+  Water: "Eau",
+  "+ 1 glass": "+ 1 verre",
+  "{done} of {target} {unit}": "{done} sur {target} {unit}",
+  "Glass size": "Taille du verre",
+  "My daily water": "Mon eau du jour",
+  "{unit} a day": "{unit} par jour",
+  "Optional. MuW doesn't suggest a number.":
+    "Facultatif. MuW ne propose pas de chiffre.",
+  "Add a glass of {size}": "Ajouter un verre de {size}",
+  "Remove a glass": "Retirer un verre",
+  // end of TASK-611
+  // TASK-552 part H2b: the tennis and padel match (Annex A; the user's yes
+  // of 2026-12-12 05:45Z; «Left side» and «Right side» are those above).
+  Singles: "Simple",
+  Doubles: "Double",
+  Ace: "Ace",
+  "Double fault": "Double faute",
+  "Winning shot": "Coup gagnant",
+  Error: "Faute",
+  "Set {number}": "Set {number}",
+  // end of TASK-552 H2b
 };

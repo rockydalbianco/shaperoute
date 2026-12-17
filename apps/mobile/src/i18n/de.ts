@@ -3617,8 +3617,6 @@ export const DE: Table = {
   "Off: anyone can follow you at once and see your «Followers» posts. On: you accept each request.":
     "Aus: Jeder kann dir sofort folgen und deine Beiträge für «Follower» sehen. An: Du nimmst jede Anfrage selbst an.",
   "Links to my posts": "Links zu meinen Beiträgen",
-  "People who see your «Everyone» posts can share a link to them. Anyone with the link sees the drawing on the map, your username, the title, the sport and the distance, even without MuW. Turn this off and the links stop working.":
-    "Wer deine Beiträge für «Alle» sieht, kann einen Link dazu teilen. Wer den Link hat, sieht die Zeichnung auf der Karte, deinen Benutzernamen, den Titel, die Sportart und die Distanz, auch ohne MuW. Schalte das aus, und die Links funktionieren nicht mehr.",
   // src/feed/AddToFeed.tsx and addToFeedEntries.ts (TASK-476, TASK-481:
   // the Feed's «+»; the English approved by the user, 2026-11-21).
   "Add to Feed": "Zum Feed hinzufügen",
@@ -5476,4 +5474,8 @@ export const DE: Table = {
   "Publish tennis or padel matches with 10 aces of yours in all.":
     "Veröffentliche Tennis- oder Padelspiele mit insgesamt 10 Assen von dir.",
   // end of TASK-552 G4
+  // TASK-482 E3
+  "Anyone who sees one of your posts can share a link to it. The link opens the post in MuW only for those who can already see it. For your «Everyone» posts with a route, anyone with the link also sees the drawing on the map, your username, the title, the sport and the distance, even without MuW. Turn this off and the links stop working.":
+    "Wer einen deiner Beiträge sieht, kann einen Link dazu teilen. Der Link öffnet den Beitrag in MuW nur für alle, die ihn schon sehen können. Bei deinen Beiträgen für «Alle» mit einer Route sieht, wer den Link hat, auch die Zeichnung auf der Karte, deinen Benutzernamen, den Titel, die Sportart und die Distanz, auch ohne MuW. Schalte das aus, und die Links funktionieren nicht mehr.",
+  // end of TASK-482 E3
 };

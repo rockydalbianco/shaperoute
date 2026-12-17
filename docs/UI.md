@@ -2200,12 +2200,14 @@ l'app, come «Find friends»:
 - **«Links to my posts»** in «Settings», sotto «Show VO₂ max on my
   profile» (`settings/PostLinksSetting.tsx`): un interruttore tenuto
   dall'API (`GET`/`PUT /me/post-links`), acceso all'inizio, con sotto la
-  sua spiegazione: «People who see your «Everyone» posts can share a link
-  to them. Anyone with the link sees the drawing on the map, your username,
-  the title, the sport and the distance, even without MuW. Turn this off
-  and the links stop working.» (titolo e sport, che la pagina del link
-  mostra, aggiunti col sì dell'utente il 2026-11-21). Con un'API di prima
-  la riga non c'è.
+  sua spiegazione: «Anyone who sees one of your posts can share a link to
+  it. The link opens the post in MuW only for those who can already see
+  it. For your «Everyone» posts with a route, anyone with the link also
+  sees the drawing on the map, your username, the title, the sport and the
+  distance, even without MuW. Turn this off and the links stop working.»
+  (riscritta con TASK-482 parte E3 e approvata dall'utente il 2026-12-17;
+  prima diceva che il link era solo dei post «Everyone»). Con un'API di
+  prima la riga non c'è.
 
 - **Chiusa e riaperta**, l'app è già dentro: la sessione sta nel
   portachiavi del telefono. All'apertura chiede all'API (`GET /me`) se vale

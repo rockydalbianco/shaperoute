@@ -140,3 +140,44 @@ export function inRegulation(
 ): boolean {
   return hole.strokes - hole.putts <= hole.par - 2;
 }
+
+/** GET /golf-courses?lat=&lon= (TASK-552 part C2): the courses of
+ * OpenStreetMap within GOLF_COURSES_NEAR_M of the point, the nearest
+ * first, GOLF_COURSES_MAX at most. Signed in only; 429 past
+ * GOLF_COURSES_LOOKS_PER_MINUTE an account; 503 `map_data_unavailable`
+ * when OpenStreetMap does not answer (the par is then set by hand). The
+ * API rounds the point to about 100 m and keeps it nowhere. */
+export const GOLF_COURSES_NEAR_M = 1000;
+export const GOLF_COURSES_MAX = 5;
+export const GOLF_COURSES_LOOKS_PER_MINUTE = 10;
+
+/** Three points of a green, each [lat, lon]: where the hole's last stretch
+ * goes in, the middle, where it goes out. */
+export interface GolfGreen {
+  front: [number, number];
+  middle: [number, number];
+  back: [number, number];
+}
+
+/** A hole of a course: those with a number from 1 to GOLF_HOLES_MAX and a
+ * par alone, by number. */
+export interface GolfCourseHole {
+  number: number;
+  par: number;
+  /** Null where OpenStreetMap has no green for the hole: no distance. */
+  green: GolfGreen | null;
+}
+
+export interface GolfCourse {
+  /** OpenStreetMap's: `way/123` or `relation/45`, as GolfRound.course_osm. */
+  id: string;
+  name: string | null;
+  /** From the point to the course; 0 inside it. */
+  distance_m: number;
+  holes: GolfCourseHole[];
+}
+
+/** The answer of GET /golf-courses: fixtures/golf-courses.json. */
+export interface GolfCourses {
+  courses: GolfCourse[];
+}

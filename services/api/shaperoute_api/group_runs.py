@@ -1245,7 +1245,14 @@ class GroupRuns:
         as it leaves the group or is taken out (GRUPPI.md §6), in the
         caller's transaction; its repeating outings there stop too
         (TASK-610). The pushes to who goes, to send with tell_cancelled once
-        it is over."""
+        it is over. Its activities on the group's outings go too: the
+        members no longer see them (TASK-612, «Who was there», the user's
+        choice D5)."""
+        conn.execute(
+            "DELETE FROM group_run_attended a USING group_runs g"
+            " WHERE g.id = a.group_run_id AND a.user_id = %s AND g.group_id = %s",
+            (user_id, group_id),
+        )
         return self._cancel_of(conn, user_id, group_id, series_only=False)
 
     def stop_series_of(

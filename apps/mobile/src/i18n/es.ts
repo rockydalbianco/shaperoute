@@ -5457,4 +5457,11 @@ export const ES: Table = {
     "Las horas de una vela cuentan cada vuelo al que está vinculada en tu equipo.",
   "Show all takeoffs": "Ver todos los despegues",
   // end of TASK-617 A2
+
+  // TASK-617 A3: src/air/LogbookPage.tsx, logbookExport.ts (the CSV's headings)
+  "Export CSV": "Exportar CSV",
+  Date: "Fecha",
+  "Takeoff time": "Hora de despegue",
+  Wing: "Vela",
+  // end of TASK-617 A3
 };

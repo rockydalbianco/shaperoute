@@ -218,6 +218,25 @@ test("the 10 takeoffs with most hours, then «Show all takeoffs»", async () => 
   expect(screen.queryByTestId("logbook-all-takeoffs")).toBeNull();
 });
 
+test("«Export CSV» shares the file; a failure says «Not available»", async () => {
+  const runs = [flight(1)];
+  const fetchFn = fakeApi(runs);
+  await shown(fetchFn, runs.length);
+  await fireEvent.press(screen.getByTestId("logbook-card"));
+  await act(async () => {});
+  fetchFn.mockImplementation(async (url: string) => {
+    if (url.includes("/gear")) {
+      throw new Error("offline");
+    }
+    return Response.json({});
+  });
+  await fireEvent.press(screen.getByTestId("logbook-export"));
+  await act(async () => {});
+  expect(screen.getByTestId("logbook-export-failed")).toHaveTextContent(
+    "Not available",
+  );
+});
+
 test("no flights yet: the card says so", async () => {
   await shown(fakeApi([flight(1, { activity: "running" })], []), 1);
   expect(screen.getByTestId("logbook-card")).toHaveTextContent(

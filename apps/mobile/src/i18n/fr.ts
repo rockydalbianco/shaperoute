@@ -5473,4 +5473,11 @@ export const FR: Table = {
     "Les heures d'une voile comptent chaque vol auquel elle est liée dans ton matériel.",
   "Show all takeoffs": "Voir tous les décollages",
   // end of TASK-617 A2
+
+  // TASK-617 A3: src/air/LogbookPage.tsx, logbookExport.ts (the CSV's headings)
+  "Export CSV": "Exporter en CSV",
+  Date: "Date",
+  "Takeoff time": "Heure de décollage",
+  Wing: "Voile",
+  // end of TASK-617 A3
 };

@@ -1,5 +1,13 @@
 import { type ReactNode, useEffect, useState } from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import {
   initialWindowMetrics,
   SafeAreaProvider,
@@ -19,6 +27,7 @@ import { Hairline } from "../ui/Hairline";
 import type { Units } from "../units/units";
 import { TOP_TAKEOFFS } from "./logbook";
 import { partialLine, SumsColumn, sumsLine } from "./LogbookSums";
+import type { ExportOutcome } from "./logbookExport";
 import type { LogbookView } from "./useLogbook";
 
 type Props = {
@@ -27,6 +36,8 @@ type Props = {
   units: Units;
   /** Called once as the page opens: the takeoffs' names are asked then. */
   onShown: () => void;
+  /** «Export CSV»: how it went. */
+  onExport: () => Promise<ExportOutcome>;
   onClose: () => void;
 };
 
@@ -36,7 +47,14 @@ type Props = {
  * hours the gear counts, and «No wing»; the takeoffs, the 10 with most
  * hours and then «Show all takeoffs». Only hours: no deadline, no reminder.
  */
-export function LogbookPage({ visible, view, units, onShown, onClose }: Props) {
+export function LogbookPage({
+  visible,
+  view,
+  units,
+  onShown,
+  onExport,
+  onClose,
+}: Props) {
   return (
     <Modal
       visible={visible}
@@ -46,7 +64,13 @@ export function LogbookPage({ visible, view, units, onShown, onClose }: Props) {
     >
       <SafeAreaProvider initialMetrics={initialWindowMetrics}>
         {visible && (
-          <Page view={view} units={units} onShown={onShown} onClose={onClose} />
+          <Page
+            view={view}
+            units={units}
+            onShown={onShown}
+            onExport={onExport}
+            onClose={onClose}
+          />
         )}
       </SafeAreaProvider>
     </Modal>
@@ -86,9 +110,20 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function Page({ view, units, onShown, onClose }: Omit<Props, "visible">) {
+function Page({ view, units, onShown, onExport, onClose }: Omit<Props, "visible">) {
   const insets = useSafeAreaInsets();
   const [allTakeoffs, setAllTakeoffs] = useState(false);
+  // «Export CSV» under way, and what came of the last one.
+  const [exporting, setExporting] = useState(false);
+  const [exported, setExported] = useState<ExportOutcome | null>(null);
+
+  async function exportCsv() {
+    setExporting(true);
+    setExported(null);
+    const outcome = await onExport();
+    setExporting(false);
+    setExported(outcome);
+  }
   useEffect(() => {
     onShown();
     // Once, as the page opens: new names come into `view` by themselves.
@@ -198,6 +233,27 @@ function Page({ view, units, onShown, onClose }: Omit<Props, "visible">) {
           </>
         )}
       </ScrollView>
+      {exported !== null && exported !== "shared" && (
+        <Text style={[styles.muted, styles.center]} testID="logbook-export-failed">
+          {t("Not available")}
+        </Text>
+      )}
+      {!empty && (
+        <Pressable
+          style={({ pressed }) => [styles.close, pressed && styles.pressed]}
+          onPress={() => void exportCsv()}
+          disabled={exporting}
+          accessibilityRole="button"
+          accessibilityState={{ busy: exporting, disabled: exporting }}
+          testID="logbook-export"
+        >
+          {exporting ? (
+            <ActivityIndicator color={color.text} />
+          ) : (
+            <Text style={styles.closeText}>{t("Export CSV")}</Text>
+          )}
+        </Pressable>
+      )}
       <Pressable
         style={({ pressed }) => [styles.close, pressed && styles.pressed]}
         onPress={onClose}
@@ -271,6 +327,9 @@ const styles = StyleSheet.create({
   },
   note: {
     paddingTop: space.sm,
+  },
+  center: {
+    textAlign: "center",
   },
   more: {
     minHeight: MIN_TAP_SIZE,

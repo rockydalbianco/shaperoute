@@ -5449,4 +5449,11 @@ export const IT: Table = {
     "Le ore di una vela contano ogni volo a cui è agganciata nell'attrezzatura.",
   "Show all takeoffs": "Mostra tutti i decolli",
   // end of TASK-617 A2
+
+  // TASK-617 A3: src/air/LogbookPage.tsx, logbookExport.ts (the CSV's headings)
+  "Export CSV": "Esporta CSV",
+  Date: "Data",
+  "Takeoff time": "Ora di decollo",
+  Wing: "Vela",
+  // end of TASK-617 A3
 };

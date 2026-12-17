@@ -14,6 +14,7 @@ import { Cascade } from "../ui/Cascade";
 import { Tap } from "../ui/Tap";
 import type { Units } from "../units/units";
 import { useUnits } from "../units/useUnits";
+import type { ShareCsv } from "./logbookExport";
 import { LogbookPage } from "./LogbookPage";
 import { partialLine, SumsColumn, sumsLine } from "./LogbookSums";
 import { type LogbookView, useLogbook } from "./useLogbook";
@@ -90,12 +91,15 @@ export function LogbookCard({ view, units, onOpen }: CardProps) {
 export function Logbook({
   fetchFn,
   cascade,
+  share,
 }: {
   fetchFn?: typeof fetch;
   /** Its place in the page's cascade (`Cascade`). */
   cascade: number;
+  /** For the tests: the share sheet. */
+  share?: ShareCsv;
 }) {
-  const logbook = useLogbook(fetchFn);
+  const logbook = useLogbook(fetchFn, undefined, share);
   const units = useUnits();
   const [open, setOpen] = useState(false);
   if (logbook.state.kind !== "ok") {
@@ -113,6 +117,7 @@ export function Logbook({
         view={logbook.state.view}
         units={units}
         onShown={logbook.nameTakeoffs}
+        onExport={() => logbook.exportCsv(units)}
         onClose={() => setOpen(false)}
       />
     </Cascade>

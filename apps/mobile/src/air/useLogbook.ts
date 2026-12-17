@@ -3,6 +3,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { useActivitiesDoor } from "../activities/activitiesDoor";
 import { readMyGear } from "../gear/gearStore";
+import { appLanguage } from "../i18n/language";
+import type { Units } from "../units/units";
 import { useFollowsDoor } from "../social/followsDoor";
 import {
   type Sums,
@@ -24,6 +26,7 @@ import {
   readLogbook,
   readTakeoffSites,
 } from "./logbookData";
+import { type ExportOutcome, type ShareCsv, exportLogbook } from "./logbookExport";
 
 /** A takeoff as the page shows it. */
 export type TakeoffRow = { key: string; name: string | null; sums: Sums };
@@ -76,6 +79,8 @@ export type Logbook = {
   retry: () => void;
   /** Asks the names of the takeoffs not named yet: when the page opens. */
   nameTakeoffs: () => void;
+  /** «Export CSV» in `units`, through the share sheet. */
+  exportCsv: (units: Units) => Promise<ExportOutcome>;
 };
 
 /**
@@ -86,6 +91,7 @@ export type Logbook = {
 export function useLogbook(
   fetchFn?: typeof fetch,
   shelf: LogbookShelf = phoneLogbookShelf,
+  share?: ShareCsv,
 ): Logbook {
   const { apiUrl, account } = useFollowsDoor();
   const { total } = useActivitiesDoor();
@@ -140,6 +146,25 @@ export function useLogbook(
 
   const retry = useCallback(() => setAsked((n) => n + 1), []);
 
+  const exportCsv = useCallback(
+    async (units: Units): Promise<ExportOutcome> => {
+      if (apiUrl === null || token === null || store === null) {
+        return "failed";
+      }
+      return exportLogbook({
+        store,
+        baseUrl: apiUrl,
+        token,
+        units,
+        language: appLanguage(),
+        nowMs: Date.now(),
+        fetchFn,
+        share,
+      });
+    },
+    [apiUrl, token, store, fetchFn, share],
+  );
+
   const state = useMemo((): LogbookState => {
     if (token === null || apiUrl === null) {
       return { kind: "signedOut" };
@@ -150,5 +175,5 @@ export function useLogbook(
     return failed ? { kind: "failed" } : { kind: "loading" };
   }, [token, apiUrl, store, owner, gear, failed, nowMs]);
 
-  return { state, retry, nameTakeoffs };
+  return { state, retry, nameTakeoffs, exportCsv };
 }

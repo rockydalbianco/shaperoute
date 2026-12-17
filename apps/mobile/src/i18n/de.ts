@@ -5491,4 +5491,11 @@ export const DE: Table = {
     "Die Stunden eines Schirms zählen jeden Flug, mit dem er in deiner Ausrüstung verknüpft ist.",
   "Show all takeoffs": "Alle Startplätze zeigen",
   // end of TASK-617 A2
+
+  // TASK-617 A3: src/air/LogbookPage.tsx, logbookExport.ts (the CSV's headings)
+  "Export CSV": "CSV exportieren",
+  Date: "Datum",
+  "Takeoff time": "Startzeit",
+  Wing: "Schirm",
+  // end of TASK-617 A3
 };

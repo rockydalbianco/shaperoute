@@ -20,7 +20,6 @@ import { isOnSnow, isTrackless } from "../activities/snow";
 import { authHeaders } from "../api/accounts";
 import { keyHeaders } from "../api/apiUrl";
 import { drawingPhotoSource } from "../api/drawings";
-import { GALLERY_ON } from "../api/gallery";
 import { isGymPlanPosted } from "../api/planPosts";
 import { isStretchRoutinePosted } from "../api/stretchRoutines";
 import { cityName } from "../explore/recommendedRoutes";
@@ -276,16 +275,17 @@ export function FeedPost({ post, width, onOpen }: Props) {
       myTagIn={taggedIn(post.drawing, state.session.user.public_id)}
       onSessionEnded={account.sessionEnded}
     />
-  ) : GALLERY_ON ? (
-    // One's own post: the gallery's «…» (TASK-596 part C), only while
-    // «Public gallery» is on.
+  ) : (
+    // One's own post: «Edit post» (TASK-621 part A) and, while «Public
+    // gallery» is on, the gallery's choices (TASK-596 part C).
     <OwnPostMenu
       apiUrl={apiUrl}
       token={state.session.token}
       drawingId={post.drawing.id}
+      startedAt={post.drawing.started_at}
       onSessionEnded={account.sessionEnded}
     />
-  ) : null;
+  );
   // A member's photos, read with the token; an example has none.
   const photos =
     isShown(post) && apiUrl !== null && state.status === "signedIn"

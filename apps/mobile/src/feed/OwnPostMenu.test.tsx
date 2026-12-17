@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { answers, apiError } from "../account/testing";
+import type { Activity } from "../api/activities";
 import {
   forgetOwnGallery,
   NOT_IN_GALLERY,
@@ -15,16 +16,50 @@ import {
 } from "./OwnPostMenu";
 
 // The «…» of one's own post (TASK-596 part C, ADR-0462; the user's choice
-// of 2026-12-09): only while «Public gallery» is on; opened, it says how the
-// post stands and takes it out or puts it back.
+// of 2026-12-09): while «Public gallery» is on, mockOpened, it says how the post
+// stands and takes it out or puts it back. «Edit post» first, always, with
+// the gallery off too (TASK-621 part A).
+
+// The form of «My activities», as the «…» opens it.
+const mockOpened: jest.Mock = jest.fn();
+jest.mock("../activities/ActivityPost", () => ({
+  PostSheet: (props: Record<string, unknown>) => {
+    mockOpened(props);
+    return null;
+  },
+}));
 
 const URL = "http://api";
 const TOKEN = "the-token";
 const ID = "11111111-2222-3333-4444-555555555555";
+const STARTED = "2026-12-06T07:00:00Z";
 
 afterEach(() => {
   forgetOwnGallery();
+  mockOpened.mockClear();
 });
+
+function activity(id: string, startedAt: string): Activity {
+  return {
+    id,
+    started_at: startedAt,
+    place: null,
+    shape: null,
+    word: null,
+    style: null,
+    title: null,
+    distance_m: 8200,
+    duration_s: 2400,
+    score: null,
+    fidelity: null,
+    source: "file",
+    route_preview: null,
+    track_preview: [
+      [46.01, 11.3],
+      [46.011, 11.3],
+    ],
+  };
+}
 
 async function show(fetchFn: jest.Mock, enabled = true) {
   const sessionEnded = jest.fn();
@@ -39,6 +74,7 @@ async function show(fetchFn: jest.Mock, enabled = true) {
         apiUrl={URL}
         token={TOKEN}
         drawingId={ID}
+        startedAt={STARTED}
         onSessionEnded={sessionEnded}
         enabled={enabled}
         fetchFn={fetchFn}
@@ -63,28 +99,39 @@ test("the approved words", () => {
   expect(SOON_IN_GALLERY).toBe("Shows in the gallery 24 hours after the activity.");
 });
 
-test("no «…» while the gallery is not online: nothing asked", async () => {
+/** The «…» mockOpened has «Edit post» and nothing of the gallery. */
+async function onlyEdit() {
+  await fireEvent.press(await screen.findByTestId("own-post-menu"));
+  expect(await screen.findByRole("button", { name: "Edit post" })).toBeOnTheScreen();
+  expect(screen.queryByRole("button", { name: SHOW_IN_GALLERY })).toBeNull();
+  expect(screen.queryByRole("button", { name: REMOVE_FROM_GALLERY })).toBeNull();
+  expect(screen.queryByText(NOT_IN_GALLERY)).toBeNull();
+}
+
+test("while the gallery is not online: «Edit post» only, nothing asked", async () => {
   const fetchFn: jest.Mock = answers({ status: 200, body: { gallery: true } });
   await show(fetchFn, false);
-  expect(screen.queryByTestId("own-post-menu")).toBeNull();
+  await onlyEdit();
   expect(fetchFn).not.toHaveBeenCalled();
 });
 
-test("no «…» with «Public gallery» off", async () => {
+test("with «Public gallery» off: «Edit post» only", async () => {
   const off: jest.Mock = answers({ status: 200, body: { gallery: false } });
   await show(off);
   await waitFor(() => expect(off).toHaveBeenCalledTimes(1));
-  expect(screen.queryByTestId("own-post-menu")).toBeNull();
+  await onlyEdit();
+  expect(off).toHaveBeenCalledTimes(1);
 });
 
-test("no «…» on an API without the gallery, and nothing asked again", async () => {
+test("on an API without the gallery: «Edit post» only, nothing asked again", async () => {
   const before: jest.Mock = answers({
     status: 404,
     body: apiError("http_error", "Not Found"),
   });
   await show(before);
   await waitFor(() => expect(before).toHaveBeenCalledTimes(1));
-  expect(screen.queryByTestId("own-post-menu")).toBeNull();
+  await onlyEdit();
+  expect(before).toHaveBeenCalledTimes(1);
 });
 
 test("a read that did not come is asked again later, not at every post", async () => {
@@ -97,17 +144,15 @@ test("a read that did not come is asked again later, not at every post", async (
     });
     await show(fetchFn);
     await waitFor(() => expect(fetchFn).toHaveBeenCalledTimes(1));
-    expect(screen.queryByTestId("own-post-menu")).toBeNull();
     await screen.unmount();
     // Another post of one's own right away: nothing asked.
     await show(fetchFn);
     expect(fetchFn).toHaveBeenCalledTimes(1);
     await screen.unmount();
-    // A minute later the next one asks, and the «…» is there.
+    // A minute later the next one asks.
     now += RETRY_AFTER_MS;
     await show(fetchFn);
-    expect(await screen.findByTestId("own-post-menu")).toBeOnTheScreen();
-    expect(fetchFn).toHaveBeenCalledTimes(2);
+    await waitFor(() => expect(fetchFn).toHaveBeenCalledTimes(2));
   } finally {
     clock.mockRestore();
   }
@@ -197,17 +242,24 @@ test.each([null, "kept_out"])(
   },
 );
 
-test("turned on or off in «Settings», the «…» comes and goes at once", async () => {
-  const fetchFn: jest.Mock = answers({ status: 200, body: { gallery: false } });
+test("turned on in «Settings», the gallery's choices come at once", async () => {
+  const fetchFn: jest.Mock = answers(
+    { status: 200, body: { gallery: false } },
+    { status: 200, body: { gallery: "in" } },
+  );
   await show(fetchFn);
   await waitFor(() => expect(fetchFn).toHaveBeenCalledTimes(1));
-  expect(screen.queryByTestId("own-post-menu")).toBeNull();
   await act(async () => ownGalleryIs(TOKEN, true));
-  expect(screen.getByTestId("own-post-menu")).toBeOnTheScreen();
-  await act(async () => ownGalleryIs(TOKEN, false));
-  expect(screen.queryByTestId("own-post-menu")).toBeNull();
-  // Asked of the API once for the session.
-  expect(fetchFn).toHaveBeenCalledTimes(1);
+  await fireEvent.press(screen.getByTestId("own-post-menu"));
+  expect(
+    await screen.findByRole("button", { name: REMOVE_FROM_GALLERY }),
+  ).toBeOnTheScreen();
+  expect(screen.getByRole("button", { name: "Edit post" })).toBeOnTheScreen();
+  // «Public gallery» asked of the API once for the session.
+  expect(asked(fetchFn)).toEqual([
+    [`${URL}/me/gallery`, "GET"],
+    [`${URL}/drawings/${ID}/gallery`, "GET"],
+  ]);
 });
 
 test("a session that ended is told", async () => {
@@ -218,4 +270,67 @@ test("a session that ended is told", async () => {
   const sessionEnded = await show(fetchFn);
   await fireEvent.press(await screen.findByTestId("own-post-menu"));
   await waitFor(() => expect(sessionEnded).toHaveBeenCalledWith(TOKEN));
+});
+
+// --- «Edit post» (TASK-621 part A) ---
+
+test("«Edit post» finds the post's activity and opens its form", async () => {
+  const fetchFn: jest.Mock = answers({
+    status: 200,
+    body: {
+      activities: [
+        activity("later", "2026-12-07T09:00:00Z"),
+        activity("the-run", STARTED),
+      ],
+      next: null,
+      total: 2,
+    },
+  });
+  await show(fetchFn, false);
+  await fireEvent.press(await screen.findByTestId("own-post-menu"));
+  await fireEvent.press(await screen.findByRole("button", { name: "Edit post" }));
+  await waitFor(() => expect(mockOpened).toHaveBeenCalled());
+  expect(mockOpened.mock.lastCall[0]).toMatchObject({
+    visible: true,
+    activityKey: "the-run",
+    inFeed: true,
+    imported: true,
+    track: [
+      [46.01, 11.3],
+      [46.011, 11.3],
+    ],
+  });
+  expect(asked(fetchFn)).toEqual([[`${URL}/me/activities?limit=50`, "GET"]]);
+  // The «…»'s own sheet went down.
+  expect(screen.queryByRole("button", { name: "Edit post" })).toBeNull();
+});
+
+test("an activity not found says so, and opens nothing", async () => {
+  const fetchFn: jest.Mock = answers({
+    status: 200,
+    body: {
+      activities: [activity("older", "2026-12-01T07:00:00Z")],
+      next: "more",
+      total: 40,
+    },
+  });
+  await show(fetchFn, false);
+  await fireEvent.press(await screen.findByTestId("own-post-menu"));
+  await fireEvent.press(await screen.findByRole("button", { name: "Edit post" }));
+  expect(await screen.findByText("Something went wrong.")).toBeOnTheScreen();
+  expect(mockOpened).not.toHaveBeenCalled();
+  // The page went past the post's day: no next page asked.
+  expect(fetchFn).toHaveBeenCalledTimes(1);
+});
+
+test("a session that ended while finding the activity is told", async () => {
+  const fetchFn: jest.Mock = answers({
+    status: 401,
+    body: apiError("not_signed_in", "Sign in again."),
+  });
+  const sessionEnded = await show(fetchFn, false);
+  await fireEvent.press(await screen.findByTestId("own-post-menu"));
+  await fireEvent.press(await screen.findByRole("button", { name: "Edit post" }));
+  await waitFor(() => expect(sessionEnded).toHaveBeenCalledWith(TOKEN));
+  expect(mockOpened).not.toHaveBeenCalled();
 });

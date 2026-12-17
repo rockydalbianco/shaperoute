@@ -2168,6 +2168,14 @@ privacy chiesta all'utente (la PR privacy in coda dopo 603 C2); il passo
 del server dopo il 52; poi J2, J3 (montaggio in `CourtMatchPage.tsx`
 d'accordo col Coordinatore, che avvisa la D3/H3).
 
+**Condizione di `GOLF_ON`** (Coordinatore, 2026-12-17): un solo budget
+Overpass per processo. `golf_courses.py` e `pitches.py` adottano
+`overpass_budget.py` (della J1) prima dell'accensione del golf.
+`fixtureContract.test.ts` toccato al turno dato dal Coordinatore; #2338
+pronta per la revisione (77070fa8). Per la J2: anche la D1b-A2
+(local_242cd8ba) tocca `BasketEnd.tsx` e `TennisEnd.tsx`; chi unisce per
+secondo unisce `main`.
+
 **Cosa resta dopo**: l'accensione dei sei sport (`MATCHES_ON`,
 `COURT_MATCHES_ON`) dopo il passo del server con la migrazione (sì
 dell'utente), la riga privacy per `/courts` (come quella della B5),

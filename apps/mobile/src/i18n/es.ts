@@ -5443,7 +5443,7 @@ export const ES: Table = {
     "Publica partidos de tenis o pádel con 10 aces tuyos en total.",
   // end of TASK-552 G4
 
-  // TASK-617 A2: src/air/LogbookCard.tsx, LogbookSums.tsx, LogbookPage.tsx
+  // TASK-617: src/air/LogbookCard.tsx, LogbookSums.tsx, LogbookPage.tsx
   Logbook: "Libro de vuelo",
   "This year": "Este año",
   "In total": "En total",
@@ -5458,12 +5458,10 @@ export const ES: Table = {
   "Hours of a wing count every flight it is linked to in your gear.":
     "Las horas de una vela cuentan cada vuelo al que está vinculada en tu equipo.",
   "Show all takeoffs": "Ver todos los despegues",
-  // end of TASK-617 A2
-
-  // TASK-617 A3: src/air/LogbookPage.tsx, logbookExport.ts (the CSV's headings)
+  // The CSV's headings: src/air/logbookExport.ts
   "Export CSV": "Exportar CSV",
   Date: "Fecha",
   "Takeoff time": "Hora de despegue",
   Wing: "Vela",
-  // end of TASK-617 A3
+  // end of TASK-617
 };

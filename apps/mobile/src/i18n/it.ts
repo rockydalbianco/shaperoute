@@ -5413,4 +5413,18 @@ export const IT: Table = {
   Error: "Errore",
   "Set {number}": "Set {number}",
   // end of TASK-552 H2b
+  // TASK-552 G4: the badges of basketball, tennis and padel
+  "20 points in a match": "20 punti in una partita",
+  "First three-pointer": "Prima tripla",
+  "First set won": "Primo set vinto",
+  "10 aces": "10 ace",
+  "Publish a basketball match with 20 points of yours.":
+    "Pubblica una partita di basket con 20 tuoi punti.",
+  "Publish a basketball match with a three-pointer of yours.":
+    "Pubblica una partita di basket con un tuo tiro da 3.",
+  "Publish a tennis or padel match with a set won.":
+    "Pubblica una partita di tennis o padel con un set vinto.",
+  "Publish tennis or padel matches with 10 aces of yours in all.":
+    "Pubblica partite di tennis o padel con 10 tuoi ace in tutto.",
+  // end of TASK-552 G4
 };

@@ -81,7 +81,8 @@ describe("ftpStore", () => {
   });
 
   it("tells who listens after each FTP kept, until they stop", () => {
-    const store = ftpStore(() => memory());
+    const file = memory();
+    const store = ftpStore(() => file);
     const told = jest.fn();
     const stop = store.subscribe(told);
     store.keep(250);

@@ -28,7 +28,8 @@ async function type(text: string): Promise<void> {
 
 describe("FtpSetting", () => {
   it("keeps the FTP typed and shows it", async () => {
-    const store = ftpStore(() => memory());
+    const file = memory();
+    const store = ftpStore(() => file);
     await render(<FtpSetting store={store} />);
     expect(screen.getByText("Without it, the bike session goes by feel.")).toBeTruthy();
     await type("250");
@@ -37,7 +38,8 @@ describe("FtpSetting", () => {
   });
 
   it("keeps 95% of a 20-minute average, then shows the FTP", async () => {
-    const store = ftpStore(() => memory());
+    const file = memory();
+    const store = ftpStore(() => file);
     await render(<FtpSetting store={store} />);
     await fireEvent.press(screen.getByTestId("readiness-ftp-twenty"));
     expect(screen.getByText("MuW takes 95% of it as your FTP.")).toBeTruthy();
@@ -50,7 +52,8 @@ describe("FtpSetting", () => {
   });
 
   it("refuses an FTP outside 50–600 W, says why, and keeps the one before", async () => {
-    const store = ftpStore(() => memory({ ftpW: 250 }));
+    const file = memory({ ftpW: 250 });
+    const store = ftpStore(() => file);
     await render(<FtpSetting store={store} />);
     for (const text of ["700", "40", "2a"]) {
       await type(text);
@@ -64,7 +67,8 @@ describe("FtpSetting", () => {
   });
 
   it("takes the FTP back with «Clear» or an empty box, not with an empty average", async () => {
-    const store = ftpStore(() => memory({ ftpW: 250 }));
+    const file = memory({ ftpW: 250 });
+    const store = ftpStore(() => file);
     await render(<FtpSetting store={store} />);
     await fireEvent.press(screen.getByTestId("readiness-ftp-twenty"));
     await type("");

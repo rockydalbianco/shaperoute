@@ -2112,7 +2112,7 @@ Criteri:
 File della J1 (server e contratto). Nuovi:
 
 ```
-services/api/migrations/NNNN_court_heat.sql   (numero dal Coordinatore)
+services/api/migrations/0128_court_heat.sql
 services/api/shaperoute_api/courts.py
 services/api/tests/test_courts.py
 services/api/tests/test_court_match_heat.py
@@ -2151,6 +2151,22 @@ pagina della mappa.
 File della J3: `apps/mobile/src/match/CourtMatchPage.tsx` (della D3/H3)
 e il suo test, dopo la D3/H3 in `main`; o la monta la D3/H3 se arriva
 dopo la J2 (accordo dal Coordinatore).
+
+**Dove sono (2026-12-17)**: il Coordinatore ha dato il via alla J1 con la
+migrazione **0128** e le regole del golf C2 (#2319). **J1 = PR #2338**
+(bozza), ramo `feat/TASK-552-j1-courts-server`, 0b85c6f9: `/courts`,
+`court` e `heat` nella partita (resi solo a chi dice `court_heat` in
+X-MuW-Reads; una richiesta che non li dice tiene quelli salvati), 0128 che
+allarga il vincolo a 96, 6 o 3 zone. File in più rispetto alla lista:
+`overpass_budget.py` (deciso dall'agente su delega dell'utente: il budget
+Overpass del processo, 20 celle nuove al minuto e 5 minuti fermi dopo un
+429 o 504 di Overpass; per ora lo usa solo `/courts`); l'esempio della
+partita si chiama `court-match-request-heat.json`. 158 test toccati verdi
+in locale, ruff e black. Restano: una riga in `fixtureContract.test.ts`
+(turno del Coordinatore) per `courts.json`, poi «pronta»; la frase
+privacy chiesta all'utente (la PR privacy in coda dopo 603 C2); il passo
+del server dopo il 52; poi J2, J3 (montaggio in `CourtMatchPage.tsx`
+d'accordo col Coordinatore, che avvisa la D3/H3).
 
 **Cosa resta dopo**: l'accensione dei sei sport (`MATCHES_ON`,
 `COURT_MATCHES_ON`) dopo il passo del server con la migrazione (sì

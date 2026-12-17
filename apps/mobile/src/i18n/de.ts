@@ -5455,4 +5455,9 @@ export const DE: Table = {
   Error: "Fehler",
   "Set {number}": "Satz {number}",
   // end of TASK-552 H2b
+  // TASK-615 part A: «Send my landing spot» on a flight"s end (the user"s
+  // yes of 2026-12-16).
+  "Send my landing spot": "Landeplatz senden",
+  "Landed at {time}, I'm here: {link}": "Gelandet um {time}, ich bin hier: {link}",
+  // end of TASK-615
 };

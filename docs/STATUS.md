@@ -101,6 +101,11 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   domani 9–18 ogni 3 ore, riga di avviso, testi approvati). A = #2315
   (spenta). Prossimo: foto dal simulatore, accensione col sì dell'utente.
   File: `takeoffs/` (#2315) · `tasks/TASK-609.md`
+- **TASK-617 — Il libretto di volo del parapendio** · precisazione di
+  ADR-0388; parte 0 (solo documenti) dal 2026-12-17: totali dell'anno e di
+  sempre, ore per vela e per decollo, CSV dal telefono; solo app, niente
+  scadenze (494). Domande all'utente una alla volta. File: — ·
+  `tasks/TASK-617.md`
 - **TASK-605 — Sport nuovi adatti alla forma** · ADR-0471; parte 0
   (solo documenti) chiusa il 2026-12-10, sette scelte e testi approvati:
   e-bike, orienteering, ghiaccio (solo registrato), corsa sul prato,

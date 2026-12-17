@@ -1,0 +1,203 @@
+# TASK-617 — Il libretto di volo del parapendio
+
+**Stato**: In corso · parte 0 (soli documenti) dal 2026-12-17; domande
+all'utente una alla volta
+**Fase**: 5 · **Branch**: `docs/TASK-617-part-0` (parte 0, senza PR: lo
+unisce il Coordinatore nel lotto dei documenti), poi
+`feat/TASK-617-<parte>-…` per ogni parte
+**ADR**: nessuna nuova · precisazione di ADR-0388 (vedi `DECISIONS.md`,
+«ADR-0388, precisazione (TASK-617)»), da confermare col Coordinatore
+(fork 7). Nessuna migrazione.
+**Dipende da**: TASK-479 (la modalità volo, in `main`), TASK-486
+(l'attrezzatura e le sue ore, in `main`), TASK-493 C (`/flying-sites`, in
+`main` e sul server).
+
+## Da dove viene
+
+Proposta 4 del secondo giro di migliorie del 2026-12-12 (sola lettura,
+controllo dei doppioni: nessun «logbook» o totale annuale nel codice, nei
+task, nelle PR, nei branch). L'utente: «Sì, tutte e 4»; il Coordinatore le
+ha dato il numero 617 e l'ha messa dopo 609 A. Il 2026-12-17: «Sì,
+avviala».
+
+## Obiettivo
+
+Il pilota vede il suo libretto di volo: i totali dell'anno e di sempre
+(voli, ore, distanza), le ore per vela (dall'attrezzatura) e per decollo,
+e scarica dal telefono un file CSV per la scuola, il club o il passaggio di
+categoria.
+
+## Regole dal Coordinatore (2026-12-17)
+
+- **Solo ore**: niente scadenze, promemoria o revisioni. Restano di
+  TASK-494, fermo (ADR-0401).
+- Il CSV si fa sul telefono.
+- Solo app; un bisogno vero del server si chiede prima.
+- `air/` e le schermate del volo: coordinarsi con 609.
+- i18n e `App.tsx` solo al turno dato dal Coordinatore.
+- Tutto dietro un interruttore spento.
+- Un solo branch di documenti.
+
+## Cosa c'è già (letto nel codice, `main` 5e2ffb56)
+
+- **«I tuoi voli»** (`air/FlightsMonth.tsx`, TASK-305 R5b) in «Today»
+  della modalità parapendio (`sportmode/FlightToday.tsx`) e in «Draw» sotto
+  «Record your flight» (`air/FlightPage.tsx`): solo il mese, dal
+  calendario `GET /me/activity-calendar?sport=paragliding` («3 flights ·
+  4:20:00»); sotto, «I tuoi record di volo» (`GET /me/flight-bests`).
+- **I voli sul server**: `GET /me/activities` a pagine di al più 50, di
+  ogni sport, con `activity`, `started_at`, `place` (il paese della
+  partenza), `distance_m`, `duration_s` (pause escluse, contate dall'API) e
+  `track_preview` (al più 64 punti, il primo è la partenza). Nessun filtro
+  per sport né per anno. `GET /me/sport-outings` non accetta il
+  parapendio (422).
+- **Le ore della vela**: `GET /me/gear`, tipo `paraglider`, ha `totals`
+  (`duration_s`, `distance_m`, `activities`), somme **di sempre** delle
+  attività agganciate, contate dal server (TASK-486, ADR-0393). Non c'è un
+  totale per anno. La vela di un volo: `GET /me/activities/{key}/gear`.
+- **I voli completi sul telefono** (`air/flightArchive.ts`, TASK-479 F1):
+  al più 100, solo da quella versione, mai spediti. Non bastano per «di
+  sempre»: il libretto non li usa.
+- **Lo stesso decollo**: `air/sameTakeoff.ts`, `SAME_TAKEOFF_M = 500`.
+- **I decolli di OpenStreetMap**: `api/flyingSites.ts` (TASK-493 C), 1740
+  siti delle Alpi sul server.
+- **Il file da condividere**: `air/FlightExport.tsx` (`shareIgc`: testo,
+  nome del file, foglio di condivisione di `expo-sharing`).
+- **La durata scritta**: `units/duration.ts` («{hours} h {minutes} min»,
+  già tradotto).
+
+## Come si calcola (deciso dall'agente su delega dell'utente)
+
+- **I voli**: l'app legge tutte le pagine di `GET /me/activities` e tiene
+  quelli con `activity = paragliding` (importati da IGC compresi). Al più
+  100 pagine (5000 attività); una copia sul telefono (`logbook.json`, solo
+  numeri e il primo punto) si mostra subito e si rinfresca quando cambia
+  `total` dell'elenco o il conto delle attività (`useActivitiesDoor`).
+- **L'anno**: l'anno solare nel fuso del telefono, da `started_at`.
+- **Ore e distanza**: `duration_s` e `distance_m` dell'API, gli stessi
+  numeri di «I tuoi voli» e del post (vedi la domanda 2).
+- **Per vela**: i `totals` delle vele (`paraglider`) di `GET /me/gear`,
+  ritirate comprese; di sempre, non per anno.
+- **Per decollo**: il primo punto di `track_preview`; i voli si uniscono a
+  un gruppo se partono entro 500 m dal suo primo volo (`SAME_TAKEOFF_M`).
+  Il nome è quello del decollo di OpenStreetMap più vicino entro 1 km
+  (`flyingSitesIn`, riquadro di ±0,01° arrotondato a 2 decimali come 479
+  D6, `kind=takeoff`, tenuto nella copia), se no il paese (`place`).
+- **Il CSV**: costruito sul telefono, UTF-8 con BOM; separatore `;` se il
+  telefono scrive i decimali con la virgola (Excel in italiano, tedesco,
+  francese, spagnolo), altrimenti `,`; campi fra virgolette quando serve
+  (RFC 4180). La vela di ogni volo con `GET /me/activities/{key}/gear`
+  solo al momento dell'export, 4 alla volta.
+- **Privacy**: nessuna riga nuova. Le richieste vanno al server di MuW che
+  ha già i voli; i riquadri dei decolli sono arrotondati; il file lo manda
+  l'utente.
+
+## Domande all'utente (una alla volta, con la proposta)
+
+1. **Dove sta il libretto e cosa mostra.** Proposta: una scheda «Logbook»
+   sotto «I tuoi voli» (in «Today» della modalità parapendio e in «Draw»),
+   con «Quest'anno» e «In totale»: voli, ore, distanza. Toccandola si apre
+   la pagina del libretto: i due totali, gli anni uno per uno, le vele, i
+   decolli ed «Esporta CSV».
+2. **Cosa contano le ore.** Proposta: il tempo registrato, come oggi in «I
+   tuoi voli» e nel post. In un hike & fly conta anche il tratto a piedi
+   (le sole ore in aria chiederebbero un campo nuovo sul server).
+3. **I voli senza vela.** Proposta: le ore per vela sono di sempre, dalle
+   vele dell'attrezzatura (anche quelle ritirate, con «Ritirata»); sotto,
+   una riga «Senza vela» con i voli che non hanno una vela agganciata, solo
+   se ce ne sono.
+4. **I decolli.** Proposta: i voli partiti entro 500 m sono un decollo,
+   col nome di OpenStreetMap se ce n'è uno entro 1 km, se no il paese; i 10
+   con più ore, poi «Mostra tutti».
+5. **Le colonne del CSV.** Proposta: un volo per riga, dal più vecchio:
+   Data, Ora di decollo, Durata, Distanza (km o miglia come l'app), Decollo,
+   Luogo, Vela; intestazioni nella lingua dell'app; il file si chiama
+   `MuW-logbook-AAAA-MM-GG.csv`.
+6. **I testi** nelle cinque lingue (tabella sotto, dopo le risposte 1–5).
+
+## Testi (bozza, da approvare dall'utente nelle cinque lingue)
+
+| # | en | it | de | fr | es |
+|---|---|---|---|---|---|
+| 1 | Logbook | Libretto di volo | Flugbuch | Carnet de vol | Libro de vuelo |
+| 2 | This year | Quest'anno | Dieses Jahr | Cette année | Este año |
+| 3 | In total | In totale | Insgesamt | Au total | En total |
+| 4 | {count} flight | {count} volo | {count} Flug | {count} vol | {count} vuelo |
+| 5 | {count} flights | {count} voli | {count} Flüge | {count} vols | {count} vuelos |
+| 6 | By year | Per anno | Nach Jahr | Par année | Por año |
+| 7 | Wings | Vele | Schirme | Voiles | Velas |
+| 8 | No wing | Senza vela | Ohne Schirm | Sans voile | Sin vela |
+| 9 | Hours of a wing count every flight it is linked to in your gear. | Le ore di una vela contano ogni volo a cui è agganciata nell'attrezzatura. | Die Stunden eines Schirms zählen jeden Flug, mit dem er in deiner Ausrüstung verknüpft ist. | Les heures d'une voile comptent chaque vol auquel elle est liée dans ton matériel. | Las horas de una vela cuentan cada vuelo al que está vinculada en tu equipo. |
+| 10 | Show all takeoffs | Mostra tutti i decolli | Alle Startplätze zeigen | Voir tous les décollages | Ver todos los despegues |
+| 11 | Export CSV | Esporta CSV | CSV exportieren | Exporter en CSV | Exportar CSV |
+| 12 | No flights yet | Ancora nessun volo | Noch keine Flüge | Aucun vol pour l'instant | Aún no hay vuelos |
+| 13 | Date (CSV) | Data | Datum | Date | Fecha |
+| 14 | Takeoff time (CSV) | Ora di decollo | Startzeit | Heure de décollage | Hora de despegue |
+| 15 | Wing (CSV) | Vela | Schirm | Voile | Vela |
+
+Già tradotti e riusati: «Takeoffs», «Takeoff», «Duration», «Distance»,
+«Place», «Retired», «Your flights», «{hours} h {minutes} min», «Not
+available», «Try again».
+
+## Le parti (PR piccole, una alla volta, ognuna «#NNNN pronta <sha>»)
+
+- **A1 — i conti** (solo file nuovi in `air/`): `logbook.ts` (voli di
+  parapendio da un elenco di attività, anno e totale, per anno, per
+  decollo, la riga «Senza vela»), `logbookCsv.ts` (righe, separatore,
+  virgolette, BOM), `logbookData.ts` (tutte le pagine, la copia
+  `logbook.json`, i nomi dei decolli), `logbookSwitch.ts`
+  (`LOGBOOK_ON = false`); test deterministici.
+- **A2 — la scheda e la pagina**: `LogbookCard.tsx`, `LogbookPage.tsx`
+  (pagina in un `Modal`, come il calendario: niente `App.tsx`),
+  `useLogbook.ts`; un blocco in `FlightPage.tsx` dietro l'interruttore;
+  i18n al turno del Coordinatore; foto dal simulatore al turno del
+  Coordinatore, poi all'utente.
+- **A3 — l'export**: «Esporta CSV» nella pagina, la vela di ogni volo, il
+  foglio di condivisione (`shareIgc` riusato in sola lettura).
+- **B — l'accensione**: `LOGBOOK_ON = true` col sì dell'utente; l'OTA col
+  sì dell'utente dato al Coordinatore.
+
+## File toccati
+
+Parte 0 (`docs/TASK-617-part-0`): `docs/tasks/TASK-617.md` (nuovo),
+`docs/STATUS.md` (la voce di 617), `docs/INDEX.md` (una riga),
+`docs/DECISIONS.md` (la precisazione di ADR-0388 e la sua riga).
+
+Codice (lista mandata al Coordinatore prima del codice):
+
+- nuovi: `apps/mobile/src/air/logbook.ts`, `logbookCsv.ts`,
+  `logbookData.ts`, `logbookSwitch.ts`, `useLogbook.ts`,
+  `LogbookCard.tsx`, `LogbookPage.tsx`, `logbookExport.ts` e i loro test;
+- modificati: `apps/mobile/src/air/FlightPage.tsx`,
+  `apps/mobile/src/air/FlightPage.test.tsx` (A2, una riga di import e un
+  blocco); `apps/mobile/src/i18n/it.ts`, `de.ts`, `fr.ts`, `es.ts` (un
+  blocco «TASK-617» in fondo, al turno del Coordinatore);
+- solo letti e importati, **non modificati**: `api/activities.ts`,
+  `api/flyingSites.ts`, `gear/gearStore.ts`, `air/sameTakeoff.ts`,
+  `air/FlightExport.tsx`, `units/duration.ts`, `storage/keptList.ts`.
+
+## Criteri di accettazione
+
+- [ ] Con l'interruttore spento l'app è uguale a prima.
+- [ ] «Quest'anno» e «In totale» contano solo i voli di parapendio,
+      importati compresi, coi numeri dell'API.
+- [ ] Le ore per vela sono quelle dell'attrezzatura; nessuna scadenza,
+      nessun promemoria, nessuna revisione.
+- [ ] I decolli uniscono i voli entro 500 m; un decollo senza nome OSM
+      mostra il paese.
+- [ ] Il CSV si apre in Numbers, Google Sheets ed Excel in italiano con le
+      colonne giuste; nessuna richiesta nuova al server oltre a quelle
+      elencate.
+- [ ] Test deterministici per i conti, il CSV e la pagina; testi approvati
+      dall'utente nelle cinque lingue.
+
+## Fuori scope
+
+- Scadenze, promemoria, revisioni, ripiegatura della riserva (TASK-494).
+- Le sole ore in aria nel hike & fly (servirebbe un campo del server).
+- Totale per anno di una vela.
+- Firme, timbri, invio diretto alla scuola o al club, PDF.
+
+## Esito
+
+*(a fine task)*

@@ -116,11 +116,11 @@ test("the Feed's tile writes it under the energy; another's energy stays the set
     "h3",
     <FeedPost post={shownPost(post("h3"))} width={320} onOpen={jest.fn()} />,
   );
-  expect(screen.getByTestId("gym-tile-heart", HIDDEN)).toHaveTextContent(
-    "Avg heart rate 118 bpm",
+  expect(screen.getByTestId("gym-feed-heart", HIDDEN)).toHaveTextContent(
+    /Avg heart rate\s*118 bpm/,
   );
   // Another's body is none: the hour of weights (gymKcal.test.ts).
-  expect(screen.getByTestId("gym-tile-kcal", HIDDEN)).toHaveTextContent("184 kcal");
+  expect(screen.getByTestId("gym-feed-kcal", HIDDEN)).toHaveTextContent(/184 kcal/);
 });
 
 test("left out by the API: the exercises alone", async () => {
@@ -129,7 +129,7 @@ test("left out by the API: the exercises alone", async () => {
     "h4",
     <FeedPost post={shownPost(post("h4"))} width={320} onOpen={jest.fn()} />,
   );
-  expect(screen.queryByTestId("gym-tile-heart", HIDDEN)).toBeNull();
+  expect(screen.queryByTestId("gym-feed-heart", HIDDEN)).toBeNull();
   await screen.unmount();
   forgetGymExercises();
 

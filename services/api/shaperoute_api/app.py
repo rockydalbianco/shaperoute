@@ -76,6 +76,7 @@ from shaperoute_api.game import install_game
 from shaperoute_api.gear import install_gear
 from shaperoute_api.graphs import MapDataUnavailableError
 from shaperoute_api.group_chat import install_group_chat
+from shaperoute_api.group_run_series import install_group_run_series
 from shaperoute_api.group_runs import install_group_runs
 from shaperoute_api.group_shapes import install_group_shapes
 from shaperoute_api.groups import install_groups
@@ -531,6 +532,7 @@ def create_app(
     # Group runs on a route, «I'm going» and the reminder an hour before
     # (TASK-309); they need a token.
     install_group_runs(app)
+    install_group_run_series(app)
     # Groups to go out together: members, requests, invites, roles
     # (TASK-495); they need a token.
     install_groups(app)

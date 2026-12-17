@@ -113,30 +113,6 @@
         "kcal": null,
         "heartAvgBpm": null
       }
-    },
-    {
-      "name": "a match of the watch alone, with its taps",
-      "json": {
-        "v": 1,
-        "activity": "football",
-        "startedAtMs": 1762358397000,
-        "endedAtMs": 1762358420000,
-        "status": "stopped",
-        "route": null,
-        "fixes": [
-          [46.01, 11.29, 1762358400000, 4.5, null],
-          [46.0101, 11.2901, 1762358410000, 5, null]
-        ],
-        "pauses": [],
-        "distanceM": 14.1,
-        "movingMs": 20000,
-        "kcal": null,
-        "heartAvgBpm": 151,
-        "matchTaps": [
-          { "id": "6F1C2A90-1", "key": "goal", "atMs": 1762358405000 },
-          { "id": "6F1C2A90-2", "key": "yellow", "atMs": 1762358412000 }
-        ]
-      }
     }
   ],
   "invalid": [

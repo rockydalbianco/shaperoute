@@ -767,6 +767,15 @@ foto orizzontali); omini per tutti gli esercizi in una pagina a parte
 **Conseguenze**: solo app, esce con un OTA; un testo nuovo («Lifted»)
 approvato con la PR.
 
+**Parte B (2026-12-17, deciso dall'agente su delega dell'utente)**: su
+richiesta dell'utente l'omino animato accompagna anche ogni esercizio della
+lista completa (`ExerciseList`: attività aperta dal Feed e fine
+allenamento), con lo stesso quadrato del Feed (`ExerciseFigureBox`). Si
+muovono i primi 8, gli altri restano fermi: venti animazioni insieme
+rallenterebbero lo scorrimento sui telefoni vecchi. Scartato: tutti in
+movimento (scatti nelle liste lunghe); animazione solo al tocco (l'utente
+vuole vederli subito).
+
 ## ADR-0471 — Sport nuovi adatti alla forma: riusare le reti dove si può, una rete nuova solo per il cicloturismo
 
 **Stato**: Attiva · 2026-12-10 · TASK-605. Numero dal Coordinatore

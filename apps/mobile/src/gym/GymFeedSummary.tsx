@@ -76,6 +76,8 @@ type Props = {
   width: number;
   /** At least this tall: the page of a post with photos is 4:5. */
   minHeight: number;
+  /** One page among photos: room at the top for the page counter. */
+  paged?: boolean;
   durationS: number;
   /** The exercises of the post; null while they come, when its owner
    * hides them, for an example. */
@@ -101,6 +103,7 @@ type Props = {
 export function GymFeedSummary({
   width,
   minHeight,
+  paged = false,
   durationS,
   exercises,
   kcal,
@@ -157,7 +160,7 @@ export function GymFeedSummary({
   ];
   return (
     <View
-      style={[styles.card, { width, minHeight }]}
+      style={[styles.card, paged && styles.paged, { width, minHeight }]}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       testID="gym-feed-summary"
@@ -242,6 +245,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.lg,
     paddingVertical: space.lg,
     backgroundColor: color.surface,
+  },
+  // Under the counter of the pages (FeedPost's, 12 pt from the top).
+  paged: {
+    paddingTop: space.xxl + space.md,
   },
   kind: {
     ...font.small,

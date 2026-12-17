@@ -411,6 +411,7 @@ export function FeedPost({ post, width, onOpen }: Props) {
     <GymFeedSummary
       width={width}
       minHeight={photos.length === 0 ? drawingHeight(width) : gymPageHeight(width)}
+      paged={photos.length > 0}
       durationS={isShown(post) ? post.drawing.duration_s : post.minutes * 60}
       exercises={exercises}
       kcal={gymPostEnergy(post, exercises)}

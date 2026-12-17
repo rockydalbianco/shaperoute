@@ -12,6 +12,7 @@ import { answers as answering, apiError } from "../account/testing";
 import { FeedPost } from "../feed/FeedPost";
 import { shownPost } from "../feed/feedPosts";
 import { FollowsContext, type FollowsDoor } from "../social/followsDoor";
+import { space } from "../theme/tokens";
 import { gymPageHeight } from "./GymFeedSummary";
 import { forgetGymExercises } from "./useGymExercises";
 
@@ -172,6 +173,10 @@ test("its photos are whole, on a page as tall as 4:5", async () => {
     minHeight: gymPageHeight(320),
   });
   expect(gymPageHeight(320)).toBe(400);
+  // Room at the top for the page counter, which would cover «Gym».
+  expect(screen.getByTestId("gym-feed-summary", HIDDEN)).toHaveStyle({
+    paddingTop: space.xxl + space.md,
+  });
 });
 
 test("a run's card asks for no exercises", async () => {

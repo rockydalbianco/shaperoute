@@ -1586,6 +1586,15 @@ interface DrawingFields {
    */
   linkable?: boolean;
   /**
+   * Its owner leaves «Links to my posts» on and the drawing is not hidden
+   * (TASK-482 part E, ADR-0391): the app offers «Share link» to everyone
+   * who sees it, on a «Followers» post and on one with no line too, and the
+   * link opens the post in the app for whoever may see it there. The page
+   * of the link still goes by `linkable` alone. Missing from an API before
+   * it: only `linkable` says there is a link.
+   */
+  post_links_on?: boolean;
+  /**
    * Other members who see the drawing may make a photo with its line, its
    * owner's username, the distance and the time, and share it outside the
    * app (TASK-525 part A, ADR-0422): it has a line, it is not hidden, and

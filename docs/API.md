@@ -6190,6 +6190,16 @@ Tipi in `shared-types` (`PostLink`, `PostLinksSwitch`, `POST_LINK_PAGE`, e
   concorsi): vero quando il disegno ha un link. L'app mostra «Share link»
   solo allora. Un'app di prima ignora il campo; un'API di prima non lo ha
   (nessun link).
+- **`post_links_on`** (TASK-482 parte E, ADR-0391) è accanto a `linkable`
+  in tutto quello che un iscritto vede di un disegno: vero quando l'autore
+  lascia «Links to my posts» acceso e il disegno non è nascosto, **per
+  qualsiasi visibilità e anche senza linea**. L'app offre allora «Share
+  link» a chi vede il post, e il link apre il post nell'app per chi può
+  vederlo lì. **Non allarga la pagina del link**: `GET /post` e la sua
+  condizione (`LINKABLE_SQL`) restano quelle di sopra, e un post
+  «Followers» dà lo stesso `404` di un id che non c'è. `GET /post` non dice
+  mai `post_links_on`. La condizione è `drawings.POST_LINKS_ON_SQL`;
+  un'API di prima non lo ha (vale solo `linkable`).
 
 ### Track photos (TASK-525 parte A, ADR-0422)
 

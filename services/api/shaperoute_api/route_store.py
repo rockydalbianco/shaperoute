@@ -117,6 +117,11 @@ SNOW_ONLY = frozenset({"heights.py", "snow.py", "snowshoeing.py"})
 # foot network, so a walk is a run kept. Changing it keeps the routes kept; a
 # test fails when a module that draws routes imports it.
 WALK_ONLY = frozenset({"walking.py"})
+# A small drawing run on a pitch (TASK-552 part I, ADR-0436): placed in the
+# pitch's rectangle, never on a network, and not kept yet. Changing them keeps
+# the routes kept; a test fails when a module that draws other routes
+# imports one.
+PITCH_ONLY = frozenset({"numbers.json", "numbers.py", "pitch_shape.py"})
 # An engine whose code moved without drawing anything else (TASK-376,
 # ADR-0320): its fingerprint and the earlier one it draws the same routes
 # as, {moved: earlier}, so the routes kept and the examples stay. A line only
@@ -324,9 +329,9 @@ def engine_fingerprint(
     `sails` those that draw only under sail (SAIL_ONLY): with neither, the
     fingerprint of every route but a swim or a sail. The files of what is
     never kept are always left out (ANCHORED_ONLY, DRAWN_WATER_ONLY), the
-    snow's (SNOW_ONLY), and the walk's,
-    which draws as a run (WALK_ONLY). An engine that only moved its code
-    keeps the earlier fingerprint (SAME_ROUTES_AS)."""
+    snow's (SNOW_ONLY), the walk's, which draws as a run (WALK_ONLY), and
+    the pitch's (PITCH_ONLY). An engine that only moved its code keeps the
+    earlier fingerprint (SAME_ROUTES_AS)."""
     return same_routes_as(code_fingerprint(folder, swims, sails))
 
 
@@ -336,7 +341,14 @@ def code_fingerprint(
     """The fingerprint of the engine's files as they are, before
     SAME_ROUTES_AS (engine_fingerprint)."""
     folder = Path(route_engine.__file__).parent if folder is None else folder
-    never_kept = NOT_ROUTES | ANCHORED_ONLY | DRAWN_WATER_ONLY | SNOW_ONLY | WALK_ONLY
+    never_kept = (
+        NOT_ROUTES
+        | ANCHORED_ONLY
+        | DRAWN_WATER_ONLY
+        | SNOW_ONLY
+        | WALK_ONLY
+        | PITCH_ONLY
+    )
     left_out = never_kept
     if not swims:
         left_out = left_out | SWIM_ONLY

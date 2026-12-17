@@ -42,6 +42,7 @@
       "recipe": null,
       "sleep": null,
       "linkable": true,
+      "post_links_on": true,
       "track_photo": true,
       "reactions": { "total": 0, "mine": null },
       "comments": 0

@@ -121,6 +121,7 @@ const NOT_READ_BY_THE_APP = new Set([
   "safety-checkin",
   "safety-contacts",
   "safety-live-view",
+  "safety-requests",
   // Nor does any app plan sailing yet (TASK-533 part G3 reads it).
   "api-error-sea-distance",
   // Nor have the rounds of golf (TASK-552 part C3 reads them).

@@ -131,6 +131,12 @@ lista dei file; i18n in coda dopo 612 B e 552 J2):
    `MuW-logbook-AAAA-MM-GG.csv`.
 6. **I testi** nelle cinque lingue (tabella sotto, dopo le risposte 1–5).
 
+### Risposte dell'utente
+
+1. **Dove sta il libretto** (2026-12-17): «Sì, così» — la proposta: la
+   scheda sotto «I tuoi voli» in «Today» e in «Draw», con «Quest'anno» e
+   «In totale»; la pagina completa si apre toccandola.
+
 ## Testi (bozza, da approvare dall'utente nelle cinque lingue)
 
 | # | en | it | de | fr | es |

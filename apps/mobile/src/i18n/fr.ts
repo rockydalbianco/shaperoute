@@ -5318,6 +5318,18 @@ export const FR: Table = {
   "Morning reminder": "Rappel du matin",
   "Reminder time": "Heure du rappel",
   "What counts today": "Ce qui compte aujourd'hui",
+  "Today's session": "Séance du jour",
+  "{reps} × {distance} at {pace}, 2 min easy between":
+    "{reps} × {distance} à {pace}, 2 min facile entre chaque",
+  "{reps} × {distance} fast, 2 min easy between":
+    "{reps} × {distance} vite, 2 min facile entre chaque",
+  "{minutes} min easy at {pace}": "{minutes} min facile à {pace}",
+  "{minutes} min easy, at a pace you can talk at":
+    "{minutes} min facile, à une allure où tu peux parler",
+  "As planned": "Comme prévu",
+  "One set less per exercise, last time's weight":
+    "Une série de moins par exercice, le poids de la dernière fois",
+  "Rest today": "Repos aujourd'hui",
   // end of TASK-603 part B
   // src/groupShapes/ (TASK-602 part B: the group shapes; texts approved by the user on 2026-12-08, «Sì, approvati»)
   "Group shape": "Forme de groupe",
@@ -5396,4 +5408,52 @@ export const FR: Table = {
   Center: "Pivot",
   "Points scored": "Points marqués",
   // end of TASK-552 D2b
+  // src/takeoffs/TakeoffWind.tsx (TASK-609: the forecast wind on a takeoff's
+  // card; texts approved by the user on 2026-12-16, «Sì, approvo»; the
+  // notice with «tu», approved the same day)
+  "Forecast wind aloft": "Vent en altitude prévu",
+  "A model's forecast, not a measurement: the decision to fly is yours.":
+    "Une prévision de modèle, pas une mesure : la décision de voler t'appartient.",
+  // end of TASK-609
+  // TASK-611: water in the diary
+  Water: "Eau",
+  "+ 1 glass": "+ 1 verre",
+  "{done} of {target} {unit}": "{done} sur {target} {unit}",
+  "Glass size": "Taille du verre",
+  "My daily water": "Mon eau du jour",
+  "{unit} a day": "{unit} par jour",
+  "Optional. MuW doesn't suggest a number.":
+    "Facultatif. MuW ne propose pas de chiffre.",
+  "Add a glass of {size}": "Ajouter un verre de {size}",
+  "Remove a glass": "Retirer un verre",
+  // end of TASK-611
+  // TASK-552 part H2b: the tennis and padel match (Annex A; the user's yes
+  // of 2026-12-12 05:45Z; «Left side» and «Right side» are those above).
+  Singles: "Simple",
+  Doubles: "Double",
+  Ace: "Ace",
+  "Double fault": "Double faute",
+  "Winning shot": "Coup gagnant",
+  Error: "Faute",
+  "Set {number}": "Set {number}",
+  // end of TASK-552 H2b
+  // TASK-615 part A: «Send my landing spot» on a flight's end (the user's
+  // yes of 2026-12-16).
+  "Send my landing spot": "Envoyer mon point d'atterrissage",
+  "Landed at {time}, I'm here: {link}": "Atterrissage à {time}, je suis ici : {link}",
+  // end of TASK-615
+  // TASK-552 G4: the badges of basketball, tennis and padel
+  "20 points in a match": "20 points en un match",
+  "First three-pointer": "Premier tir à 3 points",
+  "First set won": "Premier set gagné",
+  "10 aces": "10 aces",
+  "Publish a basketball match with 20 points of yours.":
+    "Publie un match de basket avec 20 de tes points.",
+  "Publish a basketball match with a three-pointer of yours.":
+    "Publie un match de basket avec un de tes tirs à 3 points.",
+  "Publish a tennis or padel match with a set won.":
+    "Publie un match de tennis ou de padel avec un set gagné.",
+  "Publish tennis or padel matches with 10 aces of yours in all.":
+    "Publie des matchs de tennis ou de padel avec 10 de tes aces au total.",
+  // end of TASK-552 G4
 };

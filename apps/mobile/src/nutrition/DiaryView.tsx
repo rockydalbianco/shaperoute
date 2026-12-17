@@ -44,6 +44,8 @@ import { TargetSheet } from "./TargetSheet";
 import { useDayEnergy } from "./useDayEnergy";
 import { useNutrition, writeDay, writeDayAsPlanned, writeTarget } from "./useNutrition";
 import { Celebration } from "./Celebration";
+import { WaterCard } from "./WaterCard";
+import { WATER_ON } from "./waterOn";
 import { WeekStrip } from "./WeekStrip";
 import { WeighInCard } from "./WeighInCard";
 import { WeightPage } from "./WeightPage";
@@ -333,6 +335,8 @@ export function DiaryView({ today, now, onLogIn }: Props) {
         </MealCard>
       ))}
 
+      {/* Water (TASK-611), off until the user has seen it. */}
+      {WATER_ON && <WaterCard day={day} />}
       {eaten !== null && <MacroBars macros={macrosOf(meals)} />}
       <WeekStrip day={day} today={today} now={at} onDay={setDay} />
       <WeightRow onOpen={() => setWeightOpen(true)} />

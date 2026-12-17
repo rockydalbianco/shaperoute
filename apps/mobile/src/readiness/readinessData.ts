@@ -12,6 +12,7 @@ import { type ActivityKind, intensityOf, kindOfApple, kindOfMuw } from "./intens
 import { dayKey } from "./feelingStore";
 import { READINESS_ON } from "./readinessOn";
 import type { Feeling, ReadinessActivity, ReadinessInput } from "./readinessScore";
+import type { SportDone } from "./sessionRules";
 
 /**
  * What «Ready today?» reads (TASK-603 part B1, ADR-0470), turned into the
@@ -108,15 +109,14 @@ function spanOfMuw(one: Activity): SessionSpan | null {
 }
 
 /**
- * Health's workouts as the score reads them; one that is an activity of
- * `muw` is left out, as that comes from the API. Each activity takes one
- * workout at most, so a second session is never lost.
+ * Health's workouts that are not one of `muw`, as that one comes from the
+ * API: by sync id, or by `sameSession`. Each activity takes one workout at
+ * most, so a second session is never lost.
  */
-export function activitiesFromHealth(
+function healthKept(
   workouts: readonly HealthWorkout[],
-  pace10kS: number | null | undefined,
-  muw: readonly Activity[] = [],
-): ReadinessActivity[] {
+  muw: readonly Activity[],
+): HealthWorkout[] {
   const spans = muw.map(spanOfMuw);
   const taken = new Set<number>();
   const isMuw = (one: HealthWorkout): boolean => {
@@ -137,8 +137,19 @@ export function activitiesFromHealth(
     taken.add(at);
     return true;
   };
-  return workouts
-    .filter((one) => !isMuw(one))
+  return workouts.filter((one) => !isMuw(one));
+}
+
+/**
+ * Health's workouts as the score reads them; one that is an activity of
+ * `muw` is left out, as that comes from the API (`healthKept`).
+ */
+export function activitiesFromHealth(
+  workouts: readonly HealthWorkout[],
+  pace10kS: number | null | undefined,
+  muw: readonly Activity[] = [],
+): ReadinessActivity[] {
+  return healthKept(workouts, muw)
     .map((one) => {
       const durationS = Math.max(0, (one.endMs - one.startMs) / 1000);
       return {
@@ -226,6 +237,24 @@ export async function readReadinessInput(
   sources: ReadinessSources | null,
   extras: ReadinessExtras = {},
 ): Promise<ReadinessInput> {
+  return (await readReadinessDay(today, sources, extras)).input;
+}
+
+/** What `readReadinessDay` reads: the signals, and the sport of each
+ * activity for the session of the day (part C1). */
+export type ReadinessDay = { input: ReadinessInput; sports: SportDone[] };
+
+/**
+ * The signals of `today`, as `readReadinessInput`, and the sport of each
+ * activity read, Health's and MuW's, each session once: the session of the
+ * day (`sessionRules.ts`) suggests the sports the user does. Read once for
+ * both. The sports stay on this phone: nothing is sent.
+ */
+export async function readReadinessDay(
+  today: Date,
+  sources: ReadinessSources | null,
+  extras: ReadinessExtras = {},
+): Promise<ReadinessDay> {
   const toMs = midnightOf(today);
   const fromMs = toMs - ACTIVITY_DAYS * DAY_MS;
   const workoutsRead = sources?.workouts;
@@ -241,17 +270,32 @@ export async function readReadinessInput(
           )),
     ),
   ]);
-  const muw = extras.muw ?? null;
+  const muw = extras.muw ?? [];
   const activities = [
-    ...activitiesFromHealth(workouts ?? [], extras.pace10kS, muw ?? []),
-    ...activitiesFromMuw(muw ?? [], extras.pace10kS),
+    ...activitiesFromHealth(workouts ?? [], extras.pace10kS, muw),
+    ...activitiesFromMuw(muw, extras.pace10kS),
   ];
+  const sports: SportDone[] = [
+    ...healthKept(workouts ?? [], muw).map((one) => ({
+      kind: kindOfApple(one.activityType),
+      startedAt: new Date(one.startMs),
+    })),
+    ...muw
+      .filter((one) => one.duration_s > 0)
+      .map((one) => ({
+        kind: kindOfMuw(one.activity),
+        startedAt: new Date(one.started_at),
+      })),
+  ].filter((one) => Number.isFinite(one.startedAt.getTime()));
   return {
-    today,
-    activities,
-    ...(samples === null ? {} : sleepFrom(samples, today)),
-    energyBalances: energyBalancesOf(extras.balanceRows ?? [], today),
-    feeling: extras.feeling ?? null,
+    input: {
+      today,
+      activities,
+      ...(samples === null ? {} : sleepFrom(samples, today)),
+      energyBalances: energyBalancesOf(extras.balanceRows ?? [], today),
+      feeling: extras.feeling ?? null,
+    },
+    sports,
   };
 }
 

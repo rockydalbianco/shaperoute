@@ -156,6 +156,20 @@
       "waves": false
     },
     {
+      "activity": "e_biking",
+      "name": "E-bike",
+      "emoji": "⚡",
+      "appleWorkout": 13,
+      "pace": "km",
+      "onWater": false,
+      "guided": true,
+      "gps": true,
+      "onWatch": false,
+      "speed": null,
+      "nauticalMiles": false,
+      "waves": false
+    },
+    {
       "activity": "skiing",
       "name": "Ski",
       "emoji": "⛷️",

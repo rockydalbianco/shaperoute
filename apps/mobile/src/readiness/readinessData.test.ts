@@ -21,6 +21,7 @@ import {
   energyBalancesOf,
   muwForScore,
   phoneSources,
+  readReadinessDay,
   readReadinessInput,
   sameSession,
   sleepFrom,
@@ -433,5 +434,36 @@ describe("readReadinessInput", () => {
       pace10kS: 300,
     });
     expect(input.activities).toHaveLength(1);
+  });
+});
+
+describe("readReadinessDay (C1)", () => {
+  it("gives the same signals as readReadinessInput", async () => {
+    const sources = {
+      workouts: async () => [workout(1, 60, { kcal: 500 }), workout(2, 40)],
+      sleep: async () => nights(9),
+    };
+    const extras = {
+      muw: [muwRun("a", 3, 5000, 1500)],
+      pace10kS: 300,
+      balanceRows: [row("2026-12-08", -700)],
+      feeling: 4 as const,
+    };
+    const day = await readReadinessDay(TODAY, sources, extras);
+    expect(day.input).toEqual(await readReadinessInput(TODAY, sources, extras));
+  });
+
+  it("gives the sport of each activity, a session seen twice once", async () => {
+    const watchRun = healthAt("watch", at(2, 7), 40);
+    const day = await readReadinessDay(
+      TODAY,
+      { workouts: async () => [watchRun, workout(1, 60, { activityType: 50 })] },
+      { muw: [muwAt("m", at(2, 7), 40), muwAt("broken", at(3, 7), 0)] },
+    );
+    expect(day.sports.map((one) => one.kind).sort()).toEqual(["gym", "run"]);
+  });
+
+  it("gives no sport without sources or activities", async () => {
+    expect((await readReadinessDay(TODAY, null)).sports).toEqual([]);
   });
 });

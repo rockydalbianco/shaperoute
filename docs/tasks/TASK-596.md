@@ -431,6 +431,69 @@ Le traduzioni (gli inglesi approvati il 2026-12-08) sono approvate in due moment
   fino a mezzanotte UTC e il disegno resta fuori quel giorno. Raro e dal
   lato giusto; se servirà, trattare il 409 `invalid_idempotent_request`
   come «già partita».
+- **Scelta dell'utente, 2026-12-10T21:17:19Z, «Sì, anche dal server»**
+  (N1 della revisione): le 24 ore contano anche da quando il server ha
+  salvato l'attività (`runs.created_at`); un'attività mandata in
+  ritardo aspetta 24 ore dal suo arrivo. Nel codice e in `docs/API.md`
+  c'è «2026-12-11», la data locale del Mac: vale l'ora Z scritta qui.
+- **Testo di `soon` approvato** dall'utente, 2026-12-12T02:47Z, «Sì,
+  approvo»: «Shows in the gallery 24 hours after the activity.»; it
+  «Compare nella galleria 24 ore dopo l'attività.», de «Erscheint 24
+  Stunden nach der Aktivität in der Galerie.», fr «Apparaît dans la
+  galerie 24 heures après l'activité.», es «Aparece en la galería 24
+  horas después de la actividad.». Va nell'app con F3, dopo F2.
+- **Condizione: un giro alla volta.** `write()` toglie le `.build-…`
+  lasciate a metà da una build fermata: è giusto solo finché gira un
+  solo giro alla volta (l'unità col timer, il `flock` e il `docker rm
+  -f` dei container a nome fisso). Nessun giro a mano mentre il timer
+  è attivo (neanche al passo 52).
+- **#2277 (F1) e #2281 (F2) armate** dal Coordinatore il 2026-12-12
+  (859ee1cd e 103f22b9). OTA 43 pubblicata il 2026-12-12 02:45Z da
+  2a467d00, con la galleria spenta. **Ordine per riaccenderla**, ogni
+  passo col sì dell'utente: #2277 in main → passo 52 (deploy, `max-age`
+  60, unità col timeout) → F2 e F3 in main → PR di riaccensione → OTA 44.
+- **Controlli del passo 52** (deploy di F1; dal server, in
+  `/root/shaperoute/deploy`):
+  1. **Prima del deploy fermare il timer** e aspettare che il giro in
+     corso finisca: `systemctl stop muw-gallery.timer`, poi
+     `systemctl is-active muw-gallery.service` deve dire `inactive`. Lo
+     script di prima prende `/run/lock/muw-gallery.lock`, il nuovo
+     `/run/muw-gallery.lock`: un giro vecchio e il primo nuovo potrebbero
+     sovrapporsi, e `write()` toglie le `.build-…` di un giro in corso.
+  2. **Il codice nuovo nell'immagine**: `docker compose run --rm --no-deps
+     -T api python -m shaperoute_api.gallery_build --help` elenca
+     `--no-ask`, `--ask-only`, `--find`, `--hide`; `… --find
+     000000000000` risponde «no drawing has it» (uscita 1) e `… --find
+     Re:x` è rifiutato (uscita 2).
+  3. **L'unità**: `systemctl daemon-reload`, poi `systemctl cat
+     muw-gallery.service` mostra `TimeoutStartSec=300` e `OnFailure=`.
+  4. **A vuoto**: `bash /root/shaperoute/deploy/gallery.sh --dry-run`
+     (non prende il lock) stampa «N drawings, … not written (dry run or
+     unchanged); M to look at», uscita 0.
+  5. **Un giro vero dall'unità, col timer ancora fermo**: `systemctl start
+     muw-gallery.service` (non `bash gallery.sh` a mano: così vale il
+     timeout dell'unità), poi `systemctl show muw-gallery.service -p
+     Result -p ExecMainStatus` = `success` / `0`, e `journalctl -u
+     muw-gallery.service -n 30 --no-pager` mostra **due** righe del
+     costruttore: quella delle pagine («… files written» o «not written…;
+     0 to look at», perché `--no-ask`) e poi «K to look at» di
+     `--ask-only`.
+  6. **I file**: in `/root/shaperoute/data/gallery` e in
+     `/srv/getmuw-gallery` nessuna `.build-…`; `current` punta a una
+     cartella che c'è (`test -d /srv/getmuw-gallery/$(readlink
+     /srv/getmuw-gallery/current)`). Con 0 disegni le pagine non cambiano
+     e le copie di prima restano fino alla prima build diversa (N8):
+     atteso.
+  7. **Nessun container rimasto**: `docker ps -a --filter
+     name=muw-gallery` vuoto.
+  8. **Caddy**: dopo il Caddyfile con `max-age=60` e `systemctl reload
+     caddy`, `curl -sI https://getmuw.app/gallery/ | grep -i
+     cache-control` (anche sul `404`).
+  9. **Il timer di nuovo**: `systemctl start muw-gallery.timer`;
+     `systemctl list-timers muw-gallery.timer` mostra il prossimo giro;
+     dopo 5 minuti `journalctl -u muw-gallery.service --since "-6 min"
+     --no-pager` ha un giro con uscita 0, e `/run/muw-gallery.lock`
+     esiste.
 - **Galleria rispenta per l'OTA 43**: #2279 (Coordinatore, revert del
   merge di #2260) rimette `GALLERY_ON = false`, perché l'OTA 43 porta la
   correzione di privacy della 598 e non deve accendere la galleria prima
@@ -440,6 +503,37 @@ Le traduzioni (gli inglesi approvati il 2026-12-08) sono approvate in due moment
   true` in `apps/mobile/src/api/gallery.ts`, il suo pin in
   `api/gallery.test.ts` e le due prove del Feed con `galleryAsked()` come
   nella 30c3f9b6 (1 da dentro, 1 fra le schede, 0 da fuori); poi un OTA.
+
+## Dove si riparte (2026-12-16)
+
+La sessione del task è chiusa: tutto ciò che resta è scritto qui.
+
+- **In main**: parti A–F (F1 #2277, F2 #2281, F3 #2293 con lo stato
+  `soon` e il testo approvato). Nell'app `GALLERY_ON = false` da #2279
+  (OTA 43, 2026-12-12 02:45Z): sui telefoni la galleria è spenta.
+- **Sul server**: il passo 51 (timer ogni 5 minuti, codice di prima di F1).
+  F1 non c'è ancora.
+- **Resta, in quest'ordine, ogni passo col sì dell'utente**:
+  1. **Passo 52** (Coordinatore, note in `out/coordinatore/passo52-note.md`):
+     deploy di main, `gallery.sh` a due passi, unità con
+     `TimeoutStartSec=300` e `OnFailure`, Caddy `max-age=60`; i
+     «Controlli del passo 52» qui sopra, **prima il timer fermo**.
+  2. **#2295** (bozza, branch `feat/TASK-596-gallery-on-again`, 63b0aa09):
+     revert di a40ce55e, cioè `GALLERY_ON = true`, il pin in
+     `api/gallery.test.ts`, le due prove del Feed con `galleryAsked()` come
+     in 30c3f9b6. Dopo «passo 52 fatto»: unire main, rilanciare
+     `src/api/gallery`, `src/screens/FeedScreen*`, `src/feed`,
+     `GallerySetting`, togliere la bozza, «#2295 pronta <sha>».
+  3. **OTA 44** con la galleria accesa.
+  4. **Prova sul telefono**: interruttore in «Settings» con «I'm 18 or
+     older»; un post nuovo mostra nel «…» «Shows in the gallery 24 hours
+     after the activity.» e «Remove from gallery»; dopo 24 ore (e 24 ore
+     dall'arrivo sul server) è in `getmuw.app/gallery/` quando i disegni
+     sono almeno 12.
+- **Note aperte**: R6 (un 409 di Resend possibile se il corpo cambia lo
+  stesso giorno); la condizione «un giro alla volta»; la prova locale
+  `DataCopySetting` dipende dal fuso del Mac (pulizie con AppFavorites).
+- Poi: «Esito», stato `Done`, riga in `docs/archive/COMPLETATI.md`.
 
 ## Domande all'utente (prodotto)
 

@@ -14,18 +14,41 @@ import {
 } from "./muscles";
 
 /** A rounded block of the body: x, y, width, height and the radius of its
- * corners, in the box's units. */
-export type Shape = readonly [number, number, number, number, number];
+ * corners, in the box's units, and how many degrees it is turned
+ * clockwise around its middle (none if left out). */
+export type Shape =
+  | readonly [number, number, number, number, number]
+  | readonly [number, number, number, number, number, number];
 
 /** The box a body is drawn in. */
 export const BODY_BOX = { width: 40, height: 104 } as const;
 
-/** A block and its mirror on the other half of the body. */
-function both(x: number, y: number, w: number, h: number, r: number): Shape[] {
+/** A block and its mirror on the other half of the body, turned the other
+ * way. */
+export function both(
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+  turn = 0,
+): Shape[] {
   return [
-    [x, y, w, h, r],
-    [BODY_BOX.width - x - w, y, w, h, r],
+    [x, y, w, h, r, turn],
+    [BODY_BOX.width - x - w, y, w, h, r, turn === 0 ? 0 : -turn],
   ];
+}
+
+/** Where a block goes on a body drawn `scale` times the box. */
+export function placeShape([x, y, w, h, r, turn = 0]: Shape, scale: number) {
+  return {
+    left: x * scale,
+    top: y * scale,
+    width: w * scale,
+    height: h * scale,
+    borderRadius: r * scale,
+    ...(turn === 0 ? {} : { transform: [{ rotate: `${turn}deg` }] }),
+  };
 }
 
 /** The body, the same from the front and from the back: the head first. */
@@ -37,25 +60,43 @@ const BODY: readonly Shape[] = [
   ...both(11, 77, 8, 24, 4),
 ];
 
-/** Where each muscle is on its side of the body. */
+/** Where each muscle is on its side of the body, each with a shape of its
+ * own (the user's «Sì, A» of 2026-12-16): the traps a diamond with its
+ * slopes, the mid back two slanted bands between the shoulder blades, the
+ * lats a fan narrowing to the waist, the lower back two columns by the
+ * spine, and the abs in six. */
 export const MUSCLE_ZONES: Readonly<Record<Muscle, readonly Shape[]>> = {
-  chest: both(11, 18.5, 8.5, 10.5, 4),
-  shoulders: both(1.5, 17, 7.5, 8.5, 3.75),
-  biceps: both(2, 26.5, 6.5, 10, 3.25),
-  forearms: both(2, 37.5, 6.5, 12.5, 3.25),
-  abs: [[14.5, 30.5, 11, 19, 3]],
-  obliques: both(10.5, 31, 3.5, 17, 1.75),
-  quads: both(10, 52, 9.5, 24, 4.75),
-  adductors: both(16, 53, 3.6, 15, 1.8),
-  traps: [[13, 17.5, 14, 8.5, 4]],
-  rear_delts: both(1.5, 17, 7.5, 8.5, 3.75),
-  triceps: both(2, 26.5, 6.5, 10, 3.25),
-  lats: both(10.5, 26.5, 9, 13, 4),
-  lower_back: [[13, 40, 14, 6.5, 3]],
-  glutes: both(10, 47, 9.5, 10.5, 4.75),
-  abductors: both(8.5, 46, 4, 10, 2),
-  hamstrings: both(10, 58, 9.5, 18, 4.75),
-  calves: both(11, 78, 8, 14, 4),
+  upper_chest: both(11, 17.8, 8.5, 5.4, 2.7, 8),
+  chest: both(11, 23.6, 8.5, 6.8, 3.4),
+  front_delts: both(3.5, 17.5, 6, 6.5, 3, 20),
+  shoulders: both(1.4, 18.5, 3.5, 9, 1.75, 8),
+  biceps: both(2.4, 27, 5.6, 9.5, 2.8),
+  forearms: [...both(2, 37.5, 6.5, 7, 3.25), ...both(2.7, 44, 5.1, 6, 2.55)],
+  abs: [
+    ...both(15.2, 30, 4.5, 4.8, 1.4),
+    ...both(15.2, 35.3, 4.5, 4.8, 1.4),
+    ...both(15.2, 40.6, 4.5, 4.8, 1.4),
+    [16, 46, 8, 4.5, 2],
+  ],
+  obliques: both(10.4, 37.5, 4, 11, 2, -12),
+  hip_flexors: both(13.2, 48.5, 3.6, 6.5, 1.8, -30),
+  quads: [
+    ...both(10.4, 53, 4.4, 19, 2.2, 3),
+    ...both(14.2, 53.5, 4.4, 15, 2.2, -3),
+    ...both(15.2, 66, 4.2, 7.5, 3.5),
+  ],
+  adductors: both(17.6, 53.5, 2.2, 11, 1.1, -8),
+  traps: [[16, 16.5, 8, 8, 1.5, 45], ...both(11, 17.6, 7, 3.2, 1.6, -14)],
+  mid_back: both(15, 24.5, 4, 9.5, 1.6, 20),
+  lats: [...both(10, 24.5, 6.8, 11, 3.4, -8), ...both(12.3, 33.5, 4.6, 9, 2.3, -24)],
+  lower_back: both(16.3, 37, 3.4, 11, 1.7),
+  rear_delts: both(2, 17.3, 7, 7, 3.5),
+  triceps: both(2.6, 25.5, 5.4, 11.5, 2.7),
+  glutes: both(10.5, 46.5, 9, 10, 4.5),
+  abductors: both(9, 44.5, 4, 7, 2, -15),
+  hamstrings: [...both(10.6, 58, 4.2, 17, 2.1, 3), ...both(14.8, 58, 4.2, 17, 2.1, -3)],
+  calves: [...both(11.4, 78, 3.7, 11, 1.85, 5), ...both(15, 78, 3.7, 11, 1.85, -5)],
+  soleus: both(12, 88.5, 6, 7.5, 3),
 };
 
 /** One side of the body, `height` tall: hollow, the main muscles of that
@@ -72,13 +113,7 @@ function Body({
   also: boolean;
 }) {
   const scale = height / BODY_BOX.height;
-  const place = ([x, y, w, h, r]: Shape) => ({
-    left: x * scale,
-    top: y * scale,
-    width: w * scale,
-    height: h * scale,
-    borderRadius: r * scale,
-  });
+  const place = (shape: Shape) => placeShape(shape, scale);
   const here = (muscles: readonly Muscle[]) =>
     muscles.filter((muscle) => MUSCLE_SIDE[muscle] === side);
   const zones = (muscles: readonly Muscle[], kind: "main" | "also", style: object) =>

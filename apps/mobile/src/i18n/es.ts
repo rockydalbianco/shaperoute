@@ -3601,8 +3601,6 @@ export const ES: Table = {
   "Off: anyone can follow you at once and see your «Followers» posts. On: you accept each request.":
     "Apagado: cualquiera puede seguirte al momento y ver tus publicaciones para «Seguidores». Encendido: aceptas tú cada solicitud.",
   "Links to my posts": "Enlaces a mis publicaciones",
-  "People who see your «Everyone» posts can share a link to them. Anyone with the link sees the drawing on the map, your username, the title, the sport and the distance, even without MuW. Turn this off and the links stop working.":
-    "Quien ve tus publicaciones para «Todos» puede compartir su enlace. Quien tiene el enlace ve el dibujo en el mapa, tu nombre de usuario, el título, el deporte y la distancia, incluso sin MuW. Desactívalo y los enlaces dejan de funcionar.",
   // src/feed/AddToFeed.tsx and addToFeedEntries.ts (TASK-476, TASK-481:
   // the Feed's «+»; the English approved by the user, 2026-11-21).
   "Add to Feed": "Añadir al feed",
@@ -5442,4 +5440,8 @@ export const ES: Table = {
   "Publish tennis or padel matches with 10 aces of yours in all.":
     "Publica partidos de tenis o pádel con 10 aces tuyos en total.",
   // end of TASK-552 G4
+  // TASK-482 E3
+  "Anyone who sees one of your posts can share a link to it. The link opens the post in MuW only for those who can already see it. For your «Everyone» posts with a route, anyone with the link also sees the drawing on the map, your username, the title, the sport and the distance, even without MuW. Turn this off and the links stop working.":
+    "Quien ve una de tus publicaciones puede compartir su enlace. El enlace abre la publicación en MuW solo a quien ya puede verla. En tus publicaciones para «Todos» con un recorrido, quien tiene el enlace ve también el dibujo en el mapa, tu nombre de usuario, el título, el deporte y la distancia, incluso sin MuW. Desactívalo y los enlaces dejan de funcionar.",
+  // end of TASK-482 E3
 };

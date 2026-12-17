@@ -63,8 +63,8 @@ export function photoPages(post: ShownPost): number[] {
  * (FeedPost), without the map, the line or the numbers: its author and when
  * it was published, its photos one whole width each to swipe sideways with
  * the dots under them, its title, «Imported», and the actions under the
- * card, without «Share», which needs a line (no link, no poster) and is
- * not sent in a chat. A tap on a photo opens it on the whole screen, two
+ * card, whose «Share» is the post's link alone (TASK-482 part E3): no line
+ * for a poster, and not sent in a chat. A tap on a photo opens it on the whole screen, two
  * taps are a super like, a tap elsewhere opens its page. On another
  * member's post a «…» reports it or blocks its author (TASK-121).
  */

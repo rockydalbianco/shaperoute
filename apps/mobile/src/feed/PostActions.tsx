@@ -142,8 +142,11 @@ export function PostActions({ post, mine, onEditRun, reactionsHandle }: Props) {
   const [shared, setShared] = useState(false);
   const sendable = usePostSendable();
   const recipe = isRecipePost(post.drawing);
+  // Photos only, or a night of sleep: shared by its link alone.
+  const linkOnly = isPhotoPost(post.drawing) || isSleepPost(post.drawing);
   const trackPhoto = trackPhotoOf(post, mine);
-  // «Share link» (TASK-455 part E): only on a post the API says has a link,
+  // «Share link» (TASK-455 part E; TASK-482 part E3: on every post whose
+  // owner leaves the links on): only on a post the API says has a link,
   // and on none of one's own once «Links to my posts» is off.
   const link = usePostLink(post.drawing, mine, usePostReader());
   // What the page of the Feed already counts (TASK-355 part B): the card
@@ -221,27 +224,28 @@ export function PostActions({ post, mine, onEditRun, reactionsHandle }: Props) {
             testID="post-comment"
           />
         )}
-        {/* A post of photos only (TASK-312 part C) has no line for a poster or
-            a link, and is not sent in a chat: no «Share». The post of a night
-            of sleep the same (TASK-467 part E). */}
-        {!isPhotoPost(post.drawing) &&
-          !isSleepPost(post.drawing) &&
-          // A member's recipe is only sent to a friend (TASK-564, the user's
-          // choice 4): it has no line for a poster, a link or a photo, so
-          // without the messages there is no «Share», on one's own too.
-          (recipe
-            ? sendable
+        {/* A post of photos only (TASK-312 part C) has no line for a poster
+            and is not sent in a chat: its «Share» is its link alone (TASK-482
+            part E3, the user's choice of 2026-12-17), and without one there
+            is none. The post of a night of sleep the same (TASK-467 part E).
+            A member's recipe is sent to a friend (TASK-564, choice 4) and
+            has its link too (TASK-482 E3, the user's «No, anche il link»):
+            no line for a poster or a photo. */}
+        {(linkOnly
+          ? link !== null
+          : recipe
+            ? sendable || link !== null
             : mine || sendable || link !== null || trackPhoto !== null) && (
-            <Action
-              icon={ICONS.share}
-              label={t("Share")}
-              onPress={() => {
-                setShared(true);
-                setSharing(true);
-              }}
-              testID="post-share"
-            />
-          )}
+          <Action
+            icon={ICONS.share}
+            label={t("Share")}
+            onPress={() => {
+              setShared(true);
+              setSharing(true);
+            }}
+            testID="post-share"
+          />
+        )}
         {onEditRun !== undefined && (
           <Action
             icon={ICONS.editRun}
@@ -280,9 +284,10 @@ export function PostActions({ post, mine, onEditRun, reactionsHandle }: Props) {
         <PostShareSheet
           visible={sharing}
           post={postOfFeed(post.drawing)}
-          poster={mine && !recipe ? () => postOfDrawing(post) : undefined}
-          link={recipe ? null : link}
-          trackPhoto={recipe ? null : trackPhoto}
+          toFriend={!linkOnly}
+          poster={mine && !recipe && !linkOnly ? () => postOfDrawing(post) : undefined}
+          link={link}
+          trackPhoto={recipe || linkOnly ? null : trackPhoto}
           onClose={() => setSharing(false)}
         />
       )}

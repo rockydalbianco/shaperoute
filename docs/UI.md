@@ -2183,15 +2183,31 @@ l'app, come «Find friends»:
   del 2026-11-21): per quelli l'app guarda da sé quello che l'API chiede
   oltre all'interruttore, cioè che il post sia per «Everyone» e abbia una
   linea. Sui post altrui, e in ogni altro caso, vale solo `linkable`.
+  **Dal TASK-482 parte E3** (ADR-0391, scelte dell'utente del 2026-12-17)
+  la voce c'è su **ogni post che chi legge vede** quando l'API dice
+  `post_links_on` (l'autore tiene «Links to my posts» acceso): «Followers»,
+  «Only me» (solo l'autore lo vede, e ha la voce: «No, mostralo»), un post
+  di sole foto o di una notte di sonno, una ricetta («No, anche il link»).
+  Il link apre il post nell'app solo a chi può vederlo; agli altri l'app
+  dice «This drawing is no longer public.» e la pagina web la sua frase
+  unica. Un post di sole foto o di sonno non va in chat né ha poster: il
+  suo «Share» è il solo «Share link», e senza link non c'è «Share»
+  (`toFriend={false}` in `PostShareSheet`). La ricetta: «Send to a friend»
+  e «Share link», niente poster né foto. Con un'API senza `post_links_on`
+  (prima del passo sul server) tutto resta com'era, solo `linkable`; a
+  interruttore riacceso un proprio post letto spento con `post_links_on`
+  falso ritrova subito il link, qualunque sia.
 - **«Links to my posts»** in «Settings», sotto «Show VO₂ max on my
   profile» (`settings/PostLinksSetting.tsx`): un interruttore tenuto
   dall'API (`GET`/`PUT /me/post-links`), acceso all'inizio, con sotto la
-  sua spiegazione: «People who see your «Everyone» posts can share a link
-  to them. Anyone with the link sees the drawing on the map, your username,
-  the title, the sport and the distance, even without MuW. Turn this off
-  and the links stop working.» (titolo e sport, che la pagina del link
-  mostra, aggiunti col sì dell'utente il 2026-11-21). Con un'API di prima
-  la riga non c'è.
+  sua spiegazione: «Anyone who sees one of your posts can share a link to
+  it. The link opens the post in MuW only for those who can already see
+  it. For your «Everyone» posts with a route, anyone with the link also
+  sees the drawing on the map, your username, the title, the sport and the
+  distance, even without MuW. Turn this off and the links stop working.»
+  (riscritta con TASK-482 parte E3 e approvata dall'utente il 2026-12-17;
+  prima diceva che il link era solo dei post «Everyone»). Con un'API di
+  prima la riga non c'è.
 
 - **Chiusa e riaperta**, l'app è già dentro: la sessione sta nel
   portachiavi del telefono. All'apertura chiede all'API (`GET /me`) se vale

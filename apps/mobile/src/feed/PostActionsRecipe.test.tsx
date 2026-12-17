@@ -34,15 +34,18 @@ jest.mock("../messages/SendToFriend", () => {
 
 // Under a member's recipe posted (TASK-564 part C2, the user's choice 4):
 // «Like» and «Comment», as under any post (PostActions.test.tsx has them),
-// and «Share» that only sends it to a friend, as a pointer. A recipe has no
-// line: no «Poster and video», no «Share link», no «Photo with track», on
-// one's own post too; and without the messages, no «Share» at all.
+// and «Share» that sends it to a friend, as a pointer, and gives its link
+// when its owner leaves the links on (TASK-482 part E3, the user's «No,
+// anche il link»). A recipe has no line: no «Poster and video», no «Photo
+// with track», on one's own post too; and without the messages or a link,
+// no «Share» at all.
 
 const signedIn: AccountState = { status: "signedIn", session: session as Session };
 const RUN: FeedPost = { ...(feed as FeedPage).posts[0], visibility: "everyone" };
 const [RISOTTO] = (list as CommunityRecipes).recipes;
-/** As GET /feed gives it; `linkable` and `track_photo` as a run may have
- * them, to see that a recipe offers neither whatever the API says. */
+/** As GET /feed gives it before TASK-482 E: never `linkable` (no line);
+ * `track_photo` as a run may have it, to see that a recipe offers no photo
+ * whatever the API says. */
 const RECIPE = {
   ...RUN,
   id: RISOTTO.id,
@@ -55,9 +58,11 @@ const RECIPE = {
   track_preview: [],
   source: "recipe",
   recipe: RISOTTO.recipe,
-  linkable: true,
+  linkable: false,
   track_photo: true,
 } as unknown as FeedPost;
+/** As an API with TASK-482 E gives it, its owner's links on. */
+const LINKED_RECIPE = { ...RECIPE, post_links_on: true } as unknown as FeedPost;
 
 function door(over: Partial<MessagesDoor> = {}): MessagesDoor {
   return {
@@ -113,6 +118,24 @@ test("one's own recipe the same: no poster of a run, no link, no photo", async (
   await row(RECIPE, true);
   await fireEvent.press(screen.getByTestId("post-share"));
   expect(choices()).toEqual(["Send to a friend"]);
+});
+
+test("a recipe whose owner leaves the links on has its link too (TASK-482 E3)", async () => {
+  await row(LINKED_RECIPE, false);
+  await fireEvent.press(screen.getByTestId("post-share"));
+  expect(choices()).toEqual(["Send to a friend", "Share link"]);
+});
+
+test("one's own recipe with its link: still no poster and no photo", async () => {
+  await row(LINKED_RECIPE, true);
+  await fireEvent.press(screen.getByTestId("post-share"));
+  expect(choices()).toEqual(["Send to a friend", "Share link"]);
+});
+
+test("without the messages a recipe with its link shares that alone", async () => {
+  await row(LINKED_RECIPE, false, door({ unread: null }));
+  await fireEvent.press(screen.getByTestId("post-share"));
+  expect(choices()).toEqual(["Share link"]);
 });
 
 test("without the messages a recipe has no «Share», on one's own too", async () => {

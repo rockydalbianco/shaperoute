@@ -3,31 +3,47 @@ import { useSyncExternalStore } from "react";
 import { Share } from "react-native";
 
 /**
- * The link of a post (TASK-455 part E, ADR-0382): the page of the site
- * that shows it to anyone, with no account. Only a post the API calls
- * `linkable` has one: for everyone, with its line, of an owner who leaves
- * «Links to my posts» on. Any other has none, and the row is not there.
+ * The link of a post (TASK-455 part E, ADR-0382; TASK-482 part E3,
+ * ADR-0391): the page of the site, which opens the post in the app. Every
+ * post whose owner leaves «Links to my posts» on has one (`post_links_on`,
+ * the user's choice of 2026-12-17): for followers, only for its owner, with
+ * no line, a recipe — the page shows it to anyone only when the API calls
+ * it `linkable`, and the app only to who may see it. An API before TASK-482
+ * E says only `linkable`, and the app goes by it as before. Any other post
+ * has none, and the row is not there.
  */
-export function postLinkOf(post: { id: string; linkable?: boolean }): string | null {
-  return post.linkable === true ? `${POST_LINK_PAGE}${post.id}` : null;
+export function postLinkOf(post: {
+  id: string;
+  linkable?: boolean;
+  post_links_on?: boolean;
+}): string | null {
+  return post.linkable === true || post.post_links_on === true
+    ? `${POST_LINK_PAGE}${post.id}`
+    : null;
 }
 
 /** What `usePostLink` reads of a post: a drawing of a list has all of it. */
 export type LinkedPost = {
   id: string;
   linkable?: boolean;
+  post_links_on?: boolean;
   visibility?: Visibility;
   track_preview?: LatLon[];
 };
 
 /**
  * Whether one's own post, read while «Links to my posts» was off, has its
- * link again now that the switch is on: what the API asks of a drawing
- * besides the switch (`LINKABLE_SQL` in services/api, drawings.py) — it is
- * for everyone and has a line. Only for a post the API called not linkable:
- * one of an API before the links says nothing, and has none.
+ * link again now that the switch is on. An API that says `post_links_on`
+ * (TASK-482 part E) asks nothing more of a post than the switch: one it
+ * said false of has its link back. An older one asks what the page asks
+ * (`LINKABLE_SQL` in services/api, drawings.py) — it is for everyone and
+ * has a line — and only of a post it called not linkable: one of an API
+ * before the links says nothing, and has none.
  */
 function linkCameBack(post: LinkedPost): boolean {
+  if (post.post_links_on !== undefined) {
+    return post.post_links_on === false;
+  }
   return (
     post.linkable === false &&
     post.visibility === "everyone" &&

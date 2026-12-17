@@ -153,6 +153,14 @@ Parte E2: `site/p/texts.js`, `site/p/index.html`, `site/p/post.js`,
 `site/tests/post.test.mjs`,
 `docs/SITO.md`, questo file.
 
+Parte E3 (#2347): `apps/mobile/src/feed/postLink.ts`, `PostActions.tsx`,
+`PostShareSheet.tsx`, `PhotoFeedPost.tsx` (commento),
+`settings/PostLinksSetting.tsx` e i18n it/de/fr/es (la spiegazione),
+`about/content/*.ts` e `site/privacy/**` (il paragrafo dei link), i test
+`feed/postLink.test.ts`, `PostActionsShareLink.test.tsx` (nuovo),
+`PostActionsRecipe.test.tsx`, `PhotoFeedPost.test.tsx`,
+`social/drawingsDoorLinkGone.test.tsx` (nuovo), `docs/UI.md`.
+
 ## Parte E — «Share link» su ogni post (2026-12-17)
 
 L'utente il 2026-12-17: «quando condivido un post di un amico dalla home fa
@@ -191,7 +199,23 @@ dei post altrui (rovescerebbe la scelta di TASK-355).
   dipende solo da un id valido, mai dalla risposta dell'API (sì del
   Coordinatore a `site/p/post.js`).
 - **E3, app**: «Share link» quando `linkable` o `post_links_on`; un link a
-  un post che chi legge non vede mostra il «non disponibile» di oggi.
+  un post che chi legge non vede mostra il «non disponibile» di oggi
+  («This drawing is no longer public.»). Scelte dell'utente del
+  2026-12-17: sul post «Only me» l'autore **vede** «Share link» («No,
+  mostralo»); le ricette hanno anche il link («No, anche il link»: solo il
+  link, niente poster né foto). I post di sole foto e di sonno hanno
+  «Share» con il solo «Share link». Dal link la ricetta si apre nella
+  scheda, come dal profilo (la pagina «cucina» della chat sarebbe un pezzo
+  a parte). Con un'API prima del passo sul server l'app resta com'è.
+  E3 non ha un interruttore: con lei cambiano, approvati dall'utente il
+  2026-12-17 («Approvo così», cinque lingue), la spiegazione di «Links to
+  my posts» in «Settings» (EN «Anyone who sees one of your posts can share
+  a link to it. The link opens the post in MuW only for those who can
+  already see it. For your «Everyone» posts with a route, anyone with the
+  link also sees the drawing on the map, your username, the title, the
+  sport and the distance, even without MuW. Turn this off and the links
+  stop working.») e il paragrafo della privacy sui link (EN «Every post of
+  yours can be shared with a link. …», intero in `about/content/*.ts`).
 
 ## Fuori scope
 

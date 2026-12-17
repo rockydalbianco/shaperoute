@@ -101,12 +101,10 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   domani 9–18 ogni 3 ore, riga di avviso, testi approvati). A = #2315
   (spenta). Prossimo: foto dal simulatore, accensione col sì dell'utente.
   File: `takeoffs/` (#2315) · `tasks/TASK-609.md`
-- **TASK-605 — Sport nuovi adatti alla forma** · ADR-0471; parte 0
-  (solo documenti) chiusa il 2026-12-10, sette scelte e testi approvati:
-  e-bike, orienteering, ghiaccio (solo registrato), corsa sul prato,
-  cicloturismo, in quest'ordine. A1 (e-bike) = PR #2326, rilettura «non
-  blocca»: la unisce l'utente a CI verde; poi 0120 al passo 52, A2, A3.
-  File: #2326 · `tasks/TASK-605.md`
+- **TASK-605 — Sport nuovi adatti alla forma** · ADR-0471; A1 in `main`
+  (#2326, 0120 al passo 52); A1b #2348 (passo 53); A2 #2357 (app «Soon»).
+  Poi l'accensione col sito (scelta utente 12-17). File: #2348, #2357 ·
+  `tasks/TASK-605.md`
 - **TASK-600 — I piani a forme** · ADR-0466; 0, A, B, C in `main`, A sul
   server (passo 49). D (interruttore acceso + nota alla prima apertura) in
   bozza #2251: aspetta la prova dell'utente e il suo sì al Coordinatore,

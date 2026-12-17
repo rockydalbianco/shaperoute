@@ -1,7 +1,7 @@
 # TASK-605 — Sport nuovi adatti alla forma: e-bike, cicloturismo, orienteering, ghiaccio, corsa sul prato
 
-**Stato**: In corso · parte 0 chiusa il 2026-12-10; A1 (e-bike) = PR #2326,
-rilettura «non blocca» (2026-12-16), la unisce l'utente a CI verde
+**Stato**: In corso · A1 in `main` (#2326); A1b = #2348 (server, passo 53);
+A2 = #2357 (app «Soon»); poi l'accensione col sito
 **Fase**: 5 · **Branch**: `feat/TASK-605-a1-e-bike` (A1); documenti su
 `docs/TASK-605-a1-notes` (spinto senza PR, nel lotto del Coordinatore)
 **ADR**: ADR-0471 (proposta) · numeri dal Coordinatore (fork 6)
@@ -436,6 +436,40 @@ Da fare in A2/A3 (dalla rilettura del Coordinatore):
 4. Piccole: `safety_email.SPORTS` senza `e_biking` (la mail esce senza il
    nome dello sport); sulla mappa Live il tono è «other».
 5. `gym_plans.py` (l'id «ebike» di «Settings») va con A2.
+
+## A1b e A2 — com'è andata (2026-12-17)
+
+- **A1** in `main` a `9c7069d0` (#2326). La `0120` e `engine.zip` vanno sul
+  server al passo 52.
+- **A1b = #2348**, una PR del server a sé (punto 3 sopra). Nel Feed, la riga
+  Live delle app OTA 39–43 e 1.2.2 (`LivesRow.tsx`, TASK-468) chiama
+  `activityName` → `profileOf`, che lancia un errore su uno sport che
+  l'app non conosce. Ora `GET /lives` e `GET /users/{id}/lives` filtrano
+  con `reads.sql("activity")` (`Shown`, lo stesso helper del Feed); prova
+  in `test_e_biking_old_apps.py`. Le forme di gruppo sono sicure
+  (`findProfile`, `sameSport` su stringhe, segno che ripiega sulla corsa).
+  Va al **passo 53, prima dell'accensione**.
+- **A2 = #2357**: riga «E-bike» «Soon» dopo «Gravel»; `network: "bike"`;
+  gruppi, import (`e_biking` solo a sport pronto, prima `cycling`), post,
+  record, stretching; `activityName` ripiega su «Activity»; una chiave
+  i18n `"E-bike"` nelle 4 lingue (turno i18n del Coordinatore).
+- **Scelta dell'utente (2026-12-17): «Sì, all'accensione»**. Il sito nomina
+  l'e-bike solo quando è accesa. Fino ad allora, nell'app il nome resta
+  «E-bike» fisso, non `tLater`.
+- **PR di accensione** (dopo i passi 52 e 53, col sì dell'utente sulle
+  schermate):
+  - `ready: true`;
+  - `tLater("E-bike")`;
+  - `site/p/texts.js` e `site/content.js` con «30 sports» (anche
+    `site/index.html`);
+  - `gallery_page.py`.
+- **`safety_email.py`**: la riga dell'e-bike in una PR piccola quando la
+  597 A4 è in `main` (Coordinatore, 2026-12-17).
+- **Aperta per l'utente**: un giro in e-bike conta come uscita in bici nei
+  piani di allenamento? La proposta è di no; se sì, una PR con
+  `gym/outingHistory.ts` e `gym_plans.py`.
+- Il tono «other» sulla mappa Live (`liveMap/sportColour.ts`) resta per la
+  PR di accensione.
 
 ## Server, migrazioni, motore
 

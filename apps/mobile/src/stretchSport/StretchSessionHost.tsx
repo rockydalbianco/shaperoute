@@ -60,6 +60,21 @@ export function startCategorySession(
   );
 }
 
+/**
+ * Told of every session asked for, as the host is; nothing else changes.
+ * «Ready today?» (TASK-603 part C1) opens a category or a practice of its
+ * own and needs to know whether «Start» was touched there or it was only
+ * closed. The returned call stops it.
+ */
+export function onStretchSessionStart(
+  listener: (session: StretchSession) => void,
+): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
 export function StretchSessionHost({ fetchFn }: { fetchFn?: typeof fetch } = {}) {
   const [session, setSession] = useState<StretchSession | null>(null);
   const { save } = useStretchOutbox(fetchFn);

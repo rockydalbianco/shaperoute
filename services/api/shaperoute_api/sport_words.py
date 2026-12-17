@@ -92,6 +92,13 @@ SPORT_WORDS: Mapping[str, Mapping[str, str]] = {
         "es": "Gravel",
         "fr": "Gravel",
     },
+    "e_biking": {
+        "en": "E-bike",
+        "de": "E-bike",
+        "it": "E-bike",
+        "es": "E-bike",
+        "fr": "E-bike",
+    },
     "skiing": {
         "en": "Ski",
         "de": "Ski",

@@ -1,0 +1,40 @@
+{
+  "courses": [
+    {
+      "id": "way/111",
+      "name": "Lakeside Golf Club",
+      "distance_m": 0.0,
+      "holes": [
+        {
+          "number": 1,
+          "par": 4,
+          "green": {
+            "front": [46.0674148, 11.1201038],
+            "middle": [46.0675497, 11.1201038],
+            "back": [46.0676846, 11.1201038]
+          }
+        },
+        {
+          "number": 2,
+          "par": 3,
+          "green": {
+            "front": [46.0671, 11.1238628],
+            "middle": [46.0671, 11.1239924],
+            "back": [46.0671, 11.124122]
+          }
+        },
+        {
+          "number": 3,
+          "par": 5,
+          "green": null
+        }
+      ]
+    },
+    {
+      "id": "relation/222",
+      "name": null,
+      "distance_m": 930.9,
+      "holes": []
+    }
+  ]
+}

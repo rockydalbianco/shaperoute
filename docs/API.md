@@ -1129,6 +1129,38 @@ motore.)
   ad allora): in `shared-types` `Activity` resta quella dell'app, e
   `API_ACTIVITIES` ha anche `swimming`.
 
+### A vela: `"activity": "sailing"` (TASK-533 parte G2b, ADR-0448)
+
+Dalla parte G2b l'API disegna anche la vela, una forma del catalogo
+sull'acqua con il motore della canoa e la fascia della vela
+(`route_engine/sailing.py`). **L'app la pianifica solo dalla parte G3**:
+fino ad allora il contratto dell'app (`contract.json`,
+`run-activities.json`) la tiene fra gli sport registrati senza forma, e
+l'eccezione `APP_LATER` delle prove lo dice.
+
+- **Distanza**: 3704–18520 m (2–10 miglia nautiche); fuori è `422
+  invalid_request`. Solo una forma del catalogo: una parola e un'immagine
+  sono `422 invalid_request`, come sulla neve.
+- **Dove**: al mare fra 300 m e 1 NM dalla riva, sul lago tutto il lago
+  oltre 150 m dalla riva; partenza dalla riva, tratto fino a 1,5 km.
+- **Al mare oltre 5 NM**: `422 shape_not_drawable` con `reason`
+  **`sea_distance`** e `suggested_distance_m` 9260
+  (`packages/shared-types/fixtures/api-error-sea-distance.json`). Per la
+  vela la distanza suggerita è sempre **a miglia intere** (per difetto),
+  mai sotto 2 né sopra 10.
+- **L'acqua solo dai file**: la vela legge l'acqua di `data/cache/water/`
+  soltanto dove un file la copre (`shaperoute_api/sailing.py`,
+  `FilesOnlyWater`): **mai Overpass**, mai `downloading_map`. Senza file è
+  `503 map_data_unavailable`, `No water for sailing is kept for this area:
+  sailing routes are drawn only where the server has its water`. I file li
+  prepara la parte G2c (le località di «Explore» della canoa e i laghi del
+  catalogo sopra ~10 km²).
+- Niente indicazioni, alternative, ritorno (`/way-back` è `422`), gioco
+  delle forme ed esempi in «Explore».
+- **Preferiti, uscite di gruppo e post**: un percorso a vela si tiene nei
+  preferiti (migrazione `0119`) e si propone come uscita di gruppo, ma
+  arriva solo a un'app che dice `sail_routes` in `X-MuW-Reads` (sotto).
+
 ### Sulla neve: `"activity": "snowshoeing"` (TASK-413 parte A2, ADR-0342)
 
 ```json
@@ -1317,6 +1349,15 @@ lascia fuori e `GET /drawings/{id}` è `404`. È un tipo a sé e non `photos`:
 ha delle foto, e l'app delle sole foto la mostrerebbe come un post di sole
 foto, senza la ricetta. L'app lo dirà a interruttore acceso (parte E); il
 server esce prima.
+
+Un'app dice **`sail_routes`** quando sa aprire un percorso a vela
+(TASK-533 parte G2b, sopra «A vela»): senza, nessun elenco le manda un
+preferito a vela, un'uscita di gruppo a vela con la sua linea (un'uscita
+senza percorso resta, se dice `sailing`) né il post di un'uscita a vela
+fatta su un percorso; `GET /group-runs/{id}` di una di quelle è `404`.
+Serve anche `sailing`: un'app che dice `sailing` e non `sail_routes`
+conosce la vela solo registrata, e aprirebbe il percorso come uno che non
+sa pianificare. L'app lo dirà dalla parte G3; il server esce prima.
 
 Nello stesso header un'app dice **`post`** quando sa mostrare un post
 allegato a un messaggio (TASK-455, ADR-0382, «Un post in un messaggio»,
@@ -1706,10 +1747,32 @@ IPv6 conta per il suo `/64`.
   `4xx`) o la manda altrove (ogni `3xx`, per esempio un percorso scritto
   con la barra finale). Restano contati i `2xx`, i `5xx` e una richiesta
   che non riceve risposta. Un corpo che l'API non accetta tiene il posto
-  per il momento che serve a dirlo; uno che non arriva, o mandato
-  lentamente di proposito, lo tiene finché il server lo aspetta: è il
-  punto R1 di `tasks/TASK-594.md` (PR #2288), da chiudere nel codice
-  prima dell'accensione del web.
+  per il momento che serve a dirlo.
+- **Il corpo prima del conto** (R1): per i lavori e i tratti il web è
+  contato «per tutto il web» solo dopo che il corpo della richiesta è
+  arrivato tutto. Lo legge l'API stessa, prima di ogni altra cosa.
+  - *Tempo:* 5 secondi dall'inizio, più il tempo che i byte **arrivati**
+    hanno richiesto a 50.000 byte al secondo, mai oltre 90 secondi in
+    tutto. Una foto che arriva a 1 Mbit/s ha sempre più tempo di quello
+    che ha usato; una richiesta che dichiara 16 MB e non manda niente è
+    chiusa dopo 5 secondi, come ogni silenzio. In ritardo: `408
+    http_error`.
+  - *Dimensione, per percorso:* 16 MB solo per `/image-outlines` (la
+    foto; è quanto Caddy dà ai percorsi che non sono media), 4 MB per
+    `/route-directions`, 250 KB per `/image-outline-edits`, 100 KB per gli
+    altri lavori e per un tratto. Un corpo è letto fino a quanto dichiara
+    nel `Content-Length`; uno che non dichiara niente (mandato a pezzi) è
+    letto fino al tetto del suo percorso. Oltre, anche solo dichiarato:
+    `413 http_error`, senza leggere.
+  - *Corpi in lettura insieme:* 60 per tutto il web e 4 per client. Chi
+    dichiara più di 1 MB, o non dichiara niente su un percorso che può
+    portarne tanti, è letto in una sala a parte, 10 per tutto il web e
+    **uno** per client (una persona manda una foto alla volta). Oltre:
+    `429 too_many_requests` con `Retry-After: 2`; se è piena la sala di
+    tutti, al client viene ridato il suo minuto.
+  - Né il `408`, né il `413`, né il `429` della sala contano per il web.
+    Così una richiesta tenuta aperta senza mandare niente non occupa un
+    posto di tutti.
 - I tratti hanno tetti loro, più larghi, e non spendono quelli dei lavori
   (né il contrario): chi disegna una parola a mano manda dieci o quindici
   tratti, e non deve consumare i percorsi degli altri. La sonda
@@ -4083,6 +4146,80 @@ minuto è quello dell'app (`minuteOf`): i gol con il tempo in ordine, poi
 | --- | --- | --- |
 | `GET /drawings/{id}/match` | la partita di un post, per chi lo vede | `200` `MatchPost`; `404` per un disegno che non vede, una corsa senza partita o un'app che non la legge |
 
+### Court match (TASK-552 parti D1 e H1, ADR-0436)
+
+La partita di **basket, tennis e padel**: sta nella stessa tabella di
+quella del calcio (`run_matches`), ma ha endpoint e corpi suoi, così
+`/me/matches` resta di calcio e calcetto e un'app di prima, che conosce
+solo quei due, non riceve mai una partita che non sa leggere. La corsa si
+salva prima, come ogni corsa (`PUT /me/activities/{key}`).
+
+| Endpoint | Cosa fa | Risposta |
+|---|---|---|
+| `PUT /me/court-matches/{key}` | salva la partita della corsa | `201` `CourtMatch` la prima volta, poi `200` col nuovo al posto di quello di prima; `404`; `422` |
+| `GET /me/court-matches/{key}` | la partita del suo proprietario | `200` `CourtMatch`, o `404` |
+| `GET /me/court-matches?sport=&from=&to=` | la stagione di uno sport, come `GET /me/matches` | `200` `CourtMatchList`; `422` |
+
+Il corpo (`CourtMatchRequest`, esempi
+`court-match-request-basketball.json` e `court-match-request-tennis.json`):
+`team`, `opponent`, `score_us`, `score_them` (0–250; per tennis e padel i
+set vinti), `periods` (i quarti o i set, in secondi dall'inizio della
+corsa), `events` (i tocchi: `kind`, `period`, `second`; `period` e
+`second` nulli per un tocco aggiunto a fine partita), e per sport:
+
+| Sport | `format` | `position` | tocchi | periodi | `sets` |
+|---|---|---|---|---|---|
+| `basketball` | — | `point_guard`, `shooting_guard`, `small_forward`, `power_forward`, `center` | `two`, `three`, `free_throw`, `rebound`, `assist`, `foul` | 6 al massimo (4 quarti e 2 supplementari), un'ora l'uno | — |
+| `tennis` | `singles`, `doubles` | — | `ace`, `double_fault`, `winner`, `error` | 5, tre ore l'uno | 5 al massimo |
+| `padel` | — (sempre doppio) | `left_side`, `right_side` | come il tennis | 3, tre ore l'uno | 3 al massimo |
+
+`422` per ciò che lo sport non ha, per un tocco fuori dal suo periodo, per
+un periodo oltre la fine della corsa, per `sets` che non danno il
+risultato (con i set, `score_us` e `score_them` sono i set vinti e persi),
+e nel basket per più punti propri (2, 3, 1) di quelli della squadra o più
+di 6 falli. `404` per una corsa che non c'è, di un altro, o di un altro
+sport (anche calcio e calcetto: quelli stanno in `/me/matches`).
+
+La stagione (`CourtMatchList`, esempio `court-match-list.json`): le corse
+dello sport nei giorni, la più recente prima, ognuna con la sua partita
+quando c'è e i tocchi contati (`taps`, tutti i tipi dello sport, 0 senza);
+`points` i punti propri nel basket, `null` negli altri; `totals` e
+`records` (più punti propri in una partita, più metri).
+
+Non c'è ancora: la partita al chiuso dei tre sport (`/me/indoor-matches`
+resta di calcio e calcetto), il campo e la mappa di calore.
+
+### Golf round (TASK-552 parte C1, ADR-0436)
+
+Il **giro di golf** di una corsa di golf: tabella sua
+(`run_golf_rounds`) ed endpoint suoi (`golf_rounds.py`), così le partite
+restano come sono e un'app di prima, che non chiede mai
+`/me/golf-rounds`, non riceve mai un giro. La corsa si salva prima, come
+ogni corsa (`PUT /me/activities/{key}`). Solo con l'account: `401` senza.
+
+| Endpoint | Cosa fa | Risposta |
+|---|---|---|
+| `PUT /me/golf-rounds/{key}` | salva il giro della corsa | `201` `GolfRound` la prima volta, poi `200` col nuovo al posto di quello di prima; `404`; `422` |
+| `GET /me/golf-rounds/{key}` | il giro del suo proprietario | `200` `GolfRound`, o `404` |
+| `GET /me/golf-rounds?from=&to=` | i giri nei giorni, dal più recente | `200` `GolfRoundList`; `422` per giorni che non fanno una stagione |
+
+Il corpo (`GolfRoundRequest`, esempio `golf-round-request.json`):
+`holes_count` (9 o 18), `course_name` (1–80 caratteri) e `course_osm`
+(`way/…` o `relation/…`) facoltativi, `holes` (al più `holes_count`, ogni
+numero una volta, 1–18): `number`, `par` (3–6), `strokes` (1–20), `putts`
+(0 fino ai colpi), `fairway_hit` (sì, no o nullo; sempre nullo su un par
+3). Contratto in `packages/shared-types/src/golf.ts`, importato col suo
+percorso.
+
+La risposta ridà le buche in ordine, ognuna col suo
+`green_in_regulation` (colpi − putt ≤ par − 2, calcolato, mai inviato), e
+`score`: buche giocate, `finished`, colpi, par, `to_par`, putt, fairway
+presi su quelli segnati, green in regolamento, buche birdie o meglio, par,
+bogey, doppio bogey o peggio. La lista (`golf-round-list.json`) ha ogni
+corsa di golf (col giro o `null`), i totali e `bests`: miglior giro e
+media sul par dei soli giri finiti, da 18 buche se ce n'è uno, altrimenti
+da 9. `404` per una corsa che non c'è, di un altro o di un altro sport.
+
 ### Stretching (TASK-475, ADR-0386)
 
 Una sessione di stretching: una corsa dell'attività `stretching` **senza
@@ -4334,7 +4471,11 @@ senza app né account. Tipi in `shared-types/src/liveShare.ts`
 - **I punti**: esatti, `[lat, lon, secondi epoch]` nella risposta, in
   ordine di arrivo; `after` è il `last_seq` della risposta prima, e `more`
   dice di chiedere subito ancora (2000 per risposta, 20 000 per link). Un
-  punto più vecchio di 5 minuti prima del link, o nel futuro, è `422`.
+  punto più vecchio di 5 minuti prima del link, o più di un giorno nel
+  futuro, è `422`; uno più di 2 minuti nel futuro (`LIVE_CLOCK_AHEAD`) si
+  tiene con l'ora del server, perché la mappa Live cerca i punti a ritroso
+  dal più nuovo (rifiutarlo farebbe perdere tutta la live a un telefono
+  con l'orologio avanti di qualche minuto).
 - **I numeri** (`LiveStats`): distanza, tempo senza pause, dislivello,
   calorie, battito (quando l'orologio lo manda), vasche stimate, esercizio
   della palestra. La pagina calcola passo o velocità medi.
@@ -4450,30 +4591,36 @@ vogliono l'account.
   meno di 500 m da dove la persona era altri 5 minuti prima (senza un
   punto così vecchio, da dove la live è cominciata). Un posto si mostra
   solo se la persona ci stava passando, in arrivo e in uscita; il prezzo:
-  dopo una sosta il punto ricompare circa 5 minuti più tardi. **Limite
-  noto** (TASK-592, condizione di `LIVE_MAP_ON`): i due sguardi sono a 5
-  minuti, quindi una sosta più corta di 10 minuti meno il tempo per fare
-  500 m in arrivo e in uscita può ancora mostrarsi dopo la ripartenza, per
-  un tempo che dipende da come si arriva e si riparte (più fino a un
-  minuto per il passo dei minuti):
-  - di corsa e via di corsa: soste fino a ~3,3 minuti, mostrate fino a
-    ~1,7 minuti;
-  - di corsa e via in macchina: soste fino a ~6 minuti, fino a ~1,7
-    minuti;
-  - in bici (25 km/h) e via in macchina: soste fino a ~8 minuti, fino a
-    ~3,8 minuti;
-  - registrando in macchina: soste fino a ~9 minuti, fino a ~4,5 minuti.
-
-  Fissato così da `test_a_short_stop_left_fast_can_still_show`: il
-  rimedio (due sguardi in più, un minuto prima e uno dopo) lo cambierà di
-  proposito. E **niente** finché quel posto, o il centro della sua cella, è a
+  dopo una sosta il punto ricompare circa 5 minuti più tardi. E le soste
+  brevi (scelta 20 dell'utente, 2026-12-12): **niente** finché il posto di
+  un minuto prima, o di un minuto dopo, è a meno di 100 m da quel posto
+  (`STILL_M`, 6 km/h su un minuto). In movimento il telefono manda un
+  punto ogni pochi secondi; fermo non ne manda (sotto i 5 m, o sotto
+  l'errore del fix quando è più grande: un telefono fermo al chiuso che si
+  ritrova a qualche decina di metri non si è mosso; `liveSharer.ts`),
+  quindi il posto di un minuto dopo è lo stesso punto. Ogni sosta di 2 minuti o più
+  è nascosta. Resta aperta una sosta di D minuti con
+  D < 2 − 100/v_arrivo − 100/v_partenza (v in m/min): meno di ~0,7 minuti
+  di corsa, ~1,7 in bici e via in macchina, ~1,8 in macchina; quando si
+  vede, si vede per un minuto intero (il posto di uno sconosciuto avanza
+  di minuto in minuto). Per le soste di 2–5 minuti lasciate in fretta la
+  sosta non si mostra, ma il punto prima o dopo il buco può essere nella
+  sua cella (scelta 21 dell'utente, 2026-12-16: va bene così). Il prezzo, accettato: chi va sotto i 6 km/h
+  per un minuto (tornanti in salita, un incrocio) sparisce agli
+  sconosciuti per un minuto o due, cinque minuti dopo. Fissato da
+  `test_a_short_stop_left_fast_never_shows`.
+  E **niente** finché quel posto, o il centro della sua cella, è a
   meno di 500 m da dove la live è cominciata: il posto da cui si parte, e
   dove spesso si torna, non si mostra. I 5 minuti si contano sull'orologio del server: i
   punti hanno l'ora del telefono, e di quanto l'ultimo punto era indietro
   rispetto al server quando è arrivato il suo aggiornamento (orologio del
   telefono indietro, punti rimasti in attesa della rete, una pausa che non
   manda punti), di tanto uno sconosciuto vede più indietro; mai più
-  avanti. Il riquadro si confronta col posto che chi chiede
+  avanti. E uno sconosciuto riceve solo punti **arrivati al server** da
+  almeno 5 minuti (`received_at`, migrazione 0121): un punto arrivato
+  allora è stato preso allora, qualunque cosa dica l'orologio del
+  telefono (indietro e poi rimesso a posto a metà attività, punti mandati
+  tutti insieme dopo un buco di rete). Il riquadro si confronta col posto che chi chiede
   riceve (l'ultimo per chi segue, quello di 5 minuti prima per gli
   altri): spostare il riquadro non dice a uno sconosciuto dove la persona
   è adesso. `distance_m`, `duration_s` e `state` restano quelli di adesso.

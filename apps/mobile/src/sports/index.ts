@@ -4,6 +4,7 @@ import { ALPINISM } from "./alpinism";
 import { BASKETBALL } from "./basketball";
 import type { SportProfile } from "./base";
 import { CYCLING } from "./cycling";
+import { E_BIKING } from "./e_biking";
 import { FOOTBALL } from "./football";
 import { FUTSAL } from "./futsal";
 import { GOLF } from "./golf";
@@ -49,6 +50,7 @@ export const SPORT_PROFILES: readonly SportProfile[] = [
   WHEELCHAIR,
   WALKING,
   GRAVEL_BIKING,
+  E_BIKING,
   SKIING,
   XC_SKIING,
   SKI_TOURING,

@@ -10,10 +10,15 @@ side first. The phone never asks Overpass itself.
 Overpass is asked once a cell of the map, never once a person: a cell is
 CELL_DEG of latitude by CELL_DEG of longitude (about 1.1 km by 0.8 km in
 Italy), asked with a margin of NEAR_M around it, and its answer is kept on
-disk for KEEP_DAYS, an empty one too. The query holds the cell and nothing
-else: no one's point, no one's name. One request at a time, with a short
-time limit; when Overpass does not answer, 503 and nothing is kept: the app
-asks for two taps on the corners instead (part B5c).
+disk for KEEP_DAYS, an empty one too, then deleted (each write sweeps the
+files older than KEEP_DAYS, as the privacy policy promises); its time is
+the day alone, so it cannot be matched with an access log line. An answer
+with a «runtime error» remark (Overpass out of time or of memory, which
+then sends no elements) is no answer and is not kept. The query holds
+the cell and nothing else: no one's point, no one's name. One request at a
+time, with a short time limit; when Overpass does not answer, 503 and
+nothing is kept: the app asks for two taps on the corners instead (part
+B5c).
 
 The limits (part B8, from the scan of 2026-12-05):
 - a request waits for the one asking Overpass LOCK_WAIT_S at most, then
@@ -321,22 +326,43 @@ class Pitches:
                 elements = answer.get("elements")
                 if not isinstance(elements, list):
                     raise PitchesUnavailable("no elements in Overpass's answer")
+                if "runtime error" in str(answer.get("remark", "")):
+                    # Out of time or of memory: the elements are not all there.
+                    raise PitchesUnavailable("Overpass ran out of time or memory")
             except PitchesUnavailable:
                 self.misses.remember(cell)
                 raise
             pitches = pitches_of(elements)
+            day = self.now().replace(hour=0, minute=0, second=0, microsecond=0)
             self.folder.mkdir(parents=True, exist_ok=True)
+            self.sweep()
             path = self.path(cell)
             partial = path.with_suffix(".part")
             partial.write_text(
-                json.dumps({"fetched_at": self.now().isoformat(), "pitches": pitches}),
+                json.dumps({"fetched_at": day.isoformat(), "pitches": pitches}),
                 encoding="utf-8",
             )
+            os.utime(partial, (day.timestamp(), day.timestamp()))
             os.replace(partial, path)
             log.info("pitches: cell %s asked, %d found", cell, len(pitches))
             return pitches
         finally:
             self.lock.release()
+
+    def sweep(self) -> int:
+        """Deletes the cells written more than KEEP_DAYS ago (and any file
+        left half written): the answer stays KEEP_DAYS, as the privacy
+        policy says. How many were deleted."""
+        oldest = (self.now() - timedelta(days=KEEP_DAYS)).timestamp()
+        gone = 0
+        for path in [*self.folder.glob("*.json"), *self.folder.glob("*.part")]:
+            try:
+                if path.stat().st_mtime < oldest:
+                    path.unlink()
+                    gone += 1
+            except FileNotFoundError:
+                continue
+        return gone
 
     def near(self, point: LatLon) -> PitchesBody:
         """The pitches within NEAR_M of `point`, the nearest first."""

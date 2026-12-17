@@ -5338,6 +5338,18 @@ export const DE: Table = {
   "Morning reminder": "Erinnerung am Morgen",
   "Reminder time": "Uhrzeit der Erinnerung",
   "What counts today": "Was heute zählt",
+  "Today's session": "Training für heute",
+  "{reps} × {distance} at {pace}, 2 min easy between":
+    "{reps} × {distance} in {pace}, dazwischen 2 Min. locker",
+  "{reps} × {distance} fast, 2 min easy between":
+    "{reps} × {distance} schnell, dazwischen 2 Min. locker",
+  "{minutes} min easy at {pace}": "{minutes} Min. locker in {pace}",
+  "{minutes} min easy, at a pace you can talk at":
+    "{minutes} Min. locker, in einem Tempo, in dem du reden kannst",
+  "As planned": "Wie geplant",
+  "One set less per exercise, last time's weight":
+    "Ein Satz weniger pro Übung, das Gewicht vom letzten Mal",
+  "Rest today": "Heute Pause",
   // end of TASK-603 part B
   // src/groupShapes/ (TASK-602 part B: the group shapes; texts approved by the user on 2026-12-08, «Sì, approvati»)
   "Group shape": "Gruppenform",
@@ -5422,4 +5434,44 @@ export const DE: Table = {
   "A model's forecast, not a measurement: the decision to fly is yours.":
     "Eine Modellvorhersage, keine Messung: Ob du fliegst, entscheidest du.",
   // end of TASK-609
+  // TASK-611: water in the diary
+  Water: "Wasser",
+  "+ 1 glass": "+ 1 Glas",
+  "{done} of {target} {unit}": "{done} von {target} {unit}",
+  "Glass size": "Glasgröße",
+  "My daily water": "Mein Wasser pro Tag",
+  "{unit} a day": "{unit} pro Tag",
+  "Optional. MuW doesn't suggest a number.": "Optional. MuW schlägt keine Zahl vor.",
+  "Add a glass of {size}": "Ein Glas mit {size} hinzufügen",
+  "Remove a glass": "Ein Glas entfernen",
+  // end of TASK-611
+  // TASK-552 part H2b: the tennis and padel match (Annex A; the user's yes
+  // of 2026-12-12 05:45Z; «Left side» and «Right side» are those above).
+  Singles: "Einzel",
+  Doubles: "Doppel",
+  Ace: "Ass",
+  "Double fault": "Doppelfehler",
+  "Winning shot": "Gewinnschlag",
+  Error: "Fehler",
+  "Set {number}": "Satz {number}",
+  // end of TASK-552 H2b
+  // TASK-615 part A: «Send my landing spot» on a flight"s end (the user"s
+  // yes of 2026-12-16).
+  "Send my landing spot": "Landeplatz senden",
+  "Landed at {time}, I'm here: {link}": "Gelandet um {time}, ich bin hier: {link}",
+  // end of TASK-615
+  // TASK-552 G4: the badges of basketball, tennis and padel
+  "20 points in a match": "20 Punkte in einem Spiel",
+  "First three-pointer": "Erster Dreier",
+  "First set won": "Erster Satzgewinn",
+  "10 aces": "10 Asse",
+  "Publish a basketball match with 20 points of yours.":
+    "Veröffentliche ein Basketballspiel mit 20 Punkten von dir.",
+  "Publish a basketball match with a three-pointer of yours.":
+    "Veröffentliche ein Basketballspiel mit einem Dreier von dir.",
+  "Publish a tennis or padel match with a set won.":
+    "Veröffentliche ein Tennis- oder Padelspiel mit einem gewonnenen Satz.",
+  "Publish tennis or padel matches with 10 aces of yours in all.":
+    "Veröffentliche Tennis- oder Padelspiele mit insgesamt 10 Assen von dir.",
+  // end of TASK-552 G4
 };

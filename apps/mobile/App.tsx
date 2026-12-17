@@ -264,6 +264,8 @@ import { YogaTabIcon } from "./src/yoga/YogaTabIcon";
 import { YogaToday } from "./src/yoga/YogaToday";
 import { BasketPage } from "./src/match/BasketPage";
 import { BasketToday } from "./src/match/BasketToday";
+import { TennisPage } from "./src/match/TennisPage";
+import { TennisToday } from "./src/match/TennisToday";
 import { MatchesPage } from "./src/match/MatchesPage";
 import { MatchesTabIcon } from "./src/match/MatchesTabIcon";
 import { MatchesToday } from "./src/match/MatchesToday";
@@ -540,7 +542,8 @@ function MuW() {
     mode === "outings" || mode === "water" ? outingActivityOf(barSport) : null;
   // The sport of the football and five-a-side mode (TASK-552 part B4b);
   // null in any other.
-  // Basketball too while its matches are on (part D2b).
+  // Basketball, tennis and padel too while their matches are on (parts
+  // D2b, H2b).
   const matchesSport =
     mode === "matches" && isMatchesModeSport(barSport) ? barSport : null;
   const pages: readonly Screen[] = barPagesOf(barSport);
@@ -2669,6 +2672,8 @@ function MuW() {
                           };
                           return matchesSport === "basketball" ? (
                             <BasketToday onRecord={onRecord} />
+                          ) : matchesSport === "tennis" || matchesSport === "padel" ? (
+                            <TennisToday sport={matchesSport} onRecord={onRecord} />
                           ) : (
                             <MatchesToday sport={matchesSport} onRecord={onRecord} />
                           );
@@ -2688,6 +2693,8 @@ function MuW() {
                         render: () =>
                           matchesSport === "basketball" ? (
                             <BasketPage />
+                          ) : matchesSport === "tennis" || matchesSport === "padel" ? (
+                            <TennisPage sport={matchesSport} />
                           ) : (
                             <MatchesPage sport={matchesSport} />
                           ),

@@ -5444,4 +5444,18 @@ export const FR: Table = {
   "Send my landing spot": "Envoyer mon point d'atterrissage",
   "Landed at {time}, I'm here: {link}": "Atterrissage à {time}, je suis ici : {link}",
   // end of TASK-615
+  // TASK-552 G4: the badges of basketball, tennis and padel
+  "20 points in a match": "20 points en un match",
+  "First three-pointer": "Premier tir à 3 points",
+  "First set won": "Premier set gagné",
+  "10 aces": "10 aces",
+  "Publish a basketball match with 20 points of yours.":
+    "Publie un match de basket avec 20 de tes points.",
+  "Publish a basketball match with a three-pointer of yours.":
+    "Publie un match de basket avec un de tes tirs à 3 points.",
+  "Publish a tennis or padel match with a set won.":
+    "Publie un match de tennis ou de padel avec un set gagné.",
+  "Publish tennis or padel matches with 10 aces of yours in all.":
+    "Publie des matchs de tennis ou de padel avec 10 de tes aces au total.",
+  // end of TASK-552 G4
 };

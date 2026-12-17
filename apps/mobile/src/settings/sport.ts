@@ -261,6 +261,9 @@ const OFFERED_WHEN_READY: { readonly [A in Activity]?: Sport } = {
   wheelchair: "wheelchair",
   snowshoeing: "snowshoe",
 };
+/** The sports with no row in «Settings» yet, never offered: the e-bike
+ * until TASK-605 part A2 gives it its row and moves it above. */
+const NOT_YET: ReadonlySet<Activity> = new Set<Activity>(["e_biking"]);
 
 /**
  * Whether `activity` is offered where a run's sport is chosen or looked for
@@ -269,12 +272,16 @@ const OFFERED_WHEN_READY: { readonly [A in Activity]?: Sport } = {
  * once «Hike» is (TASK-377), a gravel or an MTB ride once «Gravel» or «MTB»
  * is (TASK-378), a skate once «Roller» is (TASK-380), a wheelchair or a
  * stroller once «Wheelchair & stroller» is (TASK-414), a snowshoe outing
- * once «Snowshoes» is (TASK-413); every other as before.
+ * once «Snowshoes» is (TASK-413); never one of NOT_YET; every other as
+ * before.
  */
 export function activityOffered(
   activity: Activity,
   sports: readonly SportOption[] = ALL_SPORTS,
 ): boolean {
+  if (NOT_YET.has(activity)) {
+    return false;
+  }
   const sport = OFFERED_WHEN_READY[activity];
   return sport === undefined || sports.some((s) => s.id === sport && s.ready);
 }

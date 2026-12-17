@@ -51,7 +51,14 @@ test("the bike, gravel, MTB and Roller are ridden; a run, a walk and a hike not"
 test("only the profiles that say rides are ridden", () => {
   expect(
     SPORT_PROFILES.filter((sport) => sport.rides).map((sport) => sport.activity),
-  ).toEqual(["cycling", "mountain_biking", "inline_skating", "gravel_biking"]);
+  ).toEqual([
+    "cycling",
+    "mountain_biking",
+    "inline_skating",
+    "gravel_biking",
+    // The e-bike (TASK-605).
+    "e_biking",
+  ]);
 });
 
 test("ridden, a turn is said 100 m ahead; on foot 50 m", () => {

@@ -247,7 +247,7 @@ def _skate(km: float, kmh: float) -> list[TrackPoint]:
 
 def test_the_bests_of_a_skate_are_a_run_s_distances_of_its_own() -> None:
     sports: tuple[Sport, ...] = get_args(Sport)
-    # A wheelchair after it since TASK-414.
+    # A wheelchair after it since TASK-414, an e-bike ride since TASK-605.
     assert sports == (
         "running",
         "cycling",
@@ -255,6 +255,7 @@ def test_the_bests_of_a_skate_are_a_run_s_distances_of_its_own() -> None:
         SKATE,
         "wheelchair",
         "gravel_biking",
+        "e_biking",
     )
     assert list(SPORTS) == list(sports)
     assert [d.name for d in ON_SKATES.distances] == ["5k", "10k", "half", "marathon"]

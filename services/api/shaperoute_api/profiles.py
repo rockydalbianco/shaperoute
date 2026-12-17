@@ -29,12 +29,18 @@ import unicodedata
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request
 from psycopg import errors as pg_errors
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    SerializerFunctionWrapHandler,
+    model_serializer,
+)
 
 from shaperoute_api.accounts import (
     ACCOUNT_ERRORS,
@@ -51,7 +57,13 @@ from shaperoute_api.accounts import (
     now_utc,
 )
 from shaperoute_api.avatars import big_avatar_url
-from shaperoute_api.badges import Badge, badges_sql, plays_matches_sql
+from shaperoute_api.badges import (
+    Badge,
+    badges_sql,
+    match_sports_sql,
+    plays_matches_sql,
+    reads_court_badges,
+)
 from shaperoute_api.db import Database
 from shaperoute_api.drawings import published_count_sql
 from shaperoute_api.follows import (
@@ -95,6 +107,10 @@ class EditProfileRequestBody(BaseModel):
     bio: str | None = Field(
         default=None, description=f"At most {MAX_BIO_LENGTH} characters."
     )
+
+
+# The sports of a match, as match_sports gives them (badges.ALL_MATCH_SPORTS).
+MatchSportName = Literal["football", "futsal", "basketball", "tennis", "padel"]
 
 
 class PublicProfileBody(BaseModel):
@@ -146,6 +162,17 @@ class PublicProfileBody(BaseModel):
         default=None,
         description="To its owner, whether it recorded a match; null to others.",
     )
+    # The sports of its matches (TASK-552 part G4): its own «Badges» shows
+    # the badges of each. Only to its owner, and only for an app that says
+    # 'court_badges' in X-MuW-Reads: left out of the answer otherwise.
+    match_sports: list[MatchSportName] | None = Field(
+        default=None,
+        description=(
+            "To its owner, for an app that says 'court_badges' in"
+            " X-MuW-Reads: the sports of the matches it recorded, published"
+            " or not. Left out otherwise."
+        ),
+    )
     # The personal bests (TASK-368, ADR-0312): of every run, private ones
     # too, the user's choice; the run opens only for who may see it.
     personal_bests: list[PersonalBestBody] = Field(
@@ -168,6 +195,16 @@ class PublicProfileBody(BaseModel):
         description="The frame, title and up to 3 badges chosen; null when"
         " nothing is.",
     )
+
+    @model_serializer(mode="wrap")
+    def _without_match_sports(self, handler: SerializerFunctionWrapHandler):
+        # No return type, so the answer's schema stays the profile's own
+        # fields. Without `court_badges` or to anyone else the answer is the
+        # one of before (TASK-552 part G4).
+        answer: dict[str, Any] = handler(self)
+        if answer.get("match_sports") is None:
+            answer.pop("match_sports", None)
+        return answer
 
 
 def checked_username(value: str) -> str:
@@ -217,16 +254,24 @@ class Profiles:
         return UserBody.model_validate(row)
 
     def public(
-        self, viewer_id: int, public_id: str, photo_urls: bool = False
+        self,
+        viewer_id: int,
+        public_id: str,
+        photo_urls: bool = False,
+        court_badges: bool = False,
     ) -> PublicProfileBody | None:
         """The profile with this id as `viewer_id` sees it, or None: unknown,
         or not an id at all. With `photo_urls` the picture goes as an address
-        only, and no JPEG is read (ADR-0440)."""
+        only, and no JPEG is read (ADR-0440). With `court_badges` the badges
+        of basketball, tennis and padel and, to its owner, `match_sports`
+        (TASK-552 part G4)."""
         try:
             wanted = UUID(public_id)
         except ValueError:
             return None
         now = self.now()
+        # Without `court_badges` no placeholder: the query of before.
+        sports = match_sports_sql("u.id", "%s") if court_badges else "NULL::text[]"
         with self.database.connect() as conn:
             row = conn.execute(
                 "SELECT u.id, u.public_id, u.username, u.bio,"
@@ -245,8 +290,9 @@ class Profiles:
                 f" {distance_total_sql('u.id')} AS distance_m,"
                 f" {climb_total_sql('u.id')} AS climb_m,"
                 f" {reactions_received_sql('u.id', '%s')} AS reactions,"
-                f" {badges_sql('u.id', '%s')} AS badges,"
+                f" {badges_sql('u.id', '%s', court_badges)} AS badges,"
                 f" {plays_matches_sql('u.id', '%s')} AS plays_matches,"
+                f" {sports} AS match_sports,"
                 f" {personal_bests_sql('u.id', '%s')} AS personal_bests,"
                 f" {vo2max_sql('u.id', '%s')} AS vo2max,"
                 f" {gym_levels_sql('u.id')} AS gym_levels"
@@ -254,7 +300,8 @@ class Profiles:
                 " WHERE u.public_id = %s"
                 # Across a block the profile is not there (TASK-121).
                 f" AND NOT {apart_sql('%s', 'u.id')}",
-                (viewer_id,) * 8 + (since_of(now), wanted, viewer_id),
+                (viewer_id,) * (9 if court_badges else 8)
+                + (since_of(now), wanted, viewer_id),
             ).fetchone()
             prizes = None if row is None else shown_prizes(conn, int(row["id"]))
         if row is None:
@@ -281,6 +328,7 @@ class Profiles:
             reactions=row["reactions"],
             badges=row["badges"],
             plays_matches=row["plays_matches"],
+            match_sports=row["match_sports"],
             personal_bests=row["personal_bests"],
             vo2max=shown(vo2max, now.date()) if vo2max["show"] else None,
             gym_levels=row["gym_levels"],
@@ -311,7 +359,12 @@ def profile_routes() -> APIRouter:
         user: Annotated[UserBody, Depends(current_user)],
         request: Request,
     ) -> PublicProfileBody:
-        found = profiles.public(user.id, public_id, reads_photo_urls(request))
+        found = profiles.public(
+            user.id,
+            public_id,
+            reads_photo_urls(request),
+            reads_court_badges(request),
+        )
         if found is None:
             raise HTTPException(404, NO_PROFILE)
         return found

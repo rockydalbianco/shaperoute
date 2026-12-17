@@ -128,6 +128,8 @@ const NOT_READ_BY_THE_APP = new Set([
   "golf-courses",
   "golf-round",
   "golf-round-list",
+  // Nor have the courts near a point (TASK-552 part J2 reads them).
+  "courts",
 ]);
 
 const isRequestOrPush = (name: string): boolean => /request|push-data/.test(name);

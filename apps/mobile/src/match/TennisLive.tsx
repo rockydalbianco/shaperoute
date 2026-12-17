@@ -34,6 +34,7 @@ import {
 import { TennisStart } from "./TennisStart";
 import { loadTennisMatch, saveTennisMatch } from "./tennisStore";
 import { setText, TENNIS_LABELS, TENNIS_SIGNS, tennisTapText } from "./tennisText";
+import { startCourtIndoor } from "./useCourtIndoor";
 
 /**
  * A match of tennis or padel as it goes (TASK-552 part H2b, ADR-0436, part
@@ -99,9 +100,17 @@ export function TennisLive({ sport, track, now = Date.now }: Props) {
     return (
       <TennisStart
         sport={sport}
-        onDone={(setup) => {
+        onDone={(setup, indoors) => {
           rememberNames(setup.team, setup.opponent);
           rememberTennisChoices({ format: setup.format, side: setup.side });
+          if (indoors) {
+            // Indoors (part D1b-A): the match goes on without the GPS, over
+            // the app (IndoorMatchHost); the recording just started is let
+            // go (App.tsx, useIndoorHandover) and so is this file's match.
+            saveTennisMatch(null);
+            startCourtIndoor(withTennisSetup(match, setup, now()), now());
+            return;
+          }
           update((before) => withTennisSetup(before, setup, now()));
         }}
       />

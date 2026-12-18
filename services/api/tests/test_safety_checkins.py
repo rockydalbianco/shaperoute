@@ -28,6 +28,7 @@ from test_push import FakeExpo, push_on, put_token
 from shaperoute_api import safety_checkins
 from shaperoute_api.db import Database
 from shaperoute_api.expo_push import Expo
+from shaperoute_api.notification_list import NotificationList
 from shaperoute_api.push import Pusher
 from shaperoute_api.safety_checkins import (
     ALERT_LINK_LIFE,
@@ -151,8 +152,15 @@ def phone(app: TestClient, who: Headers, name: str, language: str = "en") -> Non
     put_token(app, who, f"ExponentPushToken[{name}]", language=language)
 
 
-def told(expo: FakeExpo, name: str) -> list[dict[str, Any]]:
-    return [m for m in expo.sent if m["to"] == f"ExponentPushToken[{name}]"]
+def told(expo: FakeExpo, name: str, requests: bool = False) -> list[dict[str, Any]]:
+    """The pushes to `name`; the «… asks you to be a safety contact» ones
+    (part A4) only with `requests`: the other tests count what follows."""
+    return [
+        m
+        for m in expo.sent
+        if m["to"] == f"ExponentPushToken[{name}]"
+        and (requests or m["data"]["kind"] != "safety_request")
+    ]
 
 
 def follow(app: TestClient, follower: Headers, followed: Headers) -> None:
@@ -1767,7 +1775,7 @@ def test_a_person_is_asked_and_can_be_chosen_only_after_saying_yes(
     phone(app, bob, "bob", "it")
     contact = added(app, ada, public_id=public_id(app, bob)).json()
     assert contact["state"] == "pending"
-    [asked] = told(expo, "bob")
+    [asked] = told(expo, "bob", requests=True)
     assert asked["data"] == {"kind": "safety_request"}
     assert asked["body"] == "ada ti chiede di fare da contatto di sicurezza"
     [request] = requests_of(app, bob)
@@ -1867,6 +1875,31 @@ def told_elsewhere(
         )
 
 
+def late_with_all(
+    app: TestClient,
+    ada: Headers,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> str:
+    """A new share of ada's with all her contacts, late and warned."""
+    live = share(app, ada)
+    at(app, ada, live, wall, HOME)
+    contacts = app.get("/me/safety-contacts", headers=ada).json()["contacts"]
+    body = {
+        "back_by": (wall.t + 30 * MINUTE).isoformat(),
+        "utc_offset_min": 60,
+        "language": "it",
+        "contacts": [c["id"] for c in contacts],
+    }
+    answer = arm_put(app, f"/me/live-shares/{live}/checkin", json=body, headers=ada)
+    assert answer.status_code == 200, answer.text
+    walking(app, ada, live, wall, wall.t + 30 * MINUTE)
+    turn(app, database, wall)
+    wall.t += ANSWER_WITHIN
+    turn(app, database, wall)
+    return live
+
+
 def test_three_warnings_a_day_per_mailbox_and_the_all_clear_still_goes(
     app: TestClient,
     database: Database,  # noqa: F811
@@ -1874,14 +1907,12 @@ def test_three_warnings_a_day_per_mailbox_and_the_all_clear_still_goes(
     expo: FakeExpo,
     mailer: Mailer,
 ) -> None:
-    ada, _, live = out(app, wall)
+    ada, _, _ = out(app, wall)
     app.app.state.ada = ada  # type: ignore[attr-defined]
     for _ in range(MAX_WARNINGS_PER_ADDRESS - 1):
         told_elsewhere(app, database, wall)
-    walking(app, ada, live, wall, BACK_BY)
-    turn(app, database, wall)
-    wall.t += ANSWER_WITHIN
-    turn(app, database, wall)
+    # A new share ends the one before: out()'s too.
+    live = late_with_all(app, ada, database, wall)
     # The third of the day: anna is written to.
     [alert] = [letter for letter in mailer.letters if letter.kind == "alert"]
     assert alert.emails == (ANNA,)
@@ -1892,21 +1923,7 @@ def test_three_warnings_a_day_per_mailbox_and_the_all_clear_still_goes(
         (ANNA,)
     ]
     # A fourth warning that day: not to her; bob still.
-    fourth = share(app, ada)
-    at(app, ada, fourth, wall, HOME)
-    contacts = app.get("/me/safety-contacts", headers=ada).json()["contacts"]
-    body = {
-        "back_by": (wall.t + 30 * MINUTE).isoformat(),
-        "utc_offset_min": 60,
-        "language": "it",
-        "contacts": [c["id"] for c in contacts],
-    }
-    answer = arm_put(app, f"/me/live-shares/{fourth}/checkin", json=body, headers=ada)
-    assert answer.status_code == 200, answer.text
-    walking(app, ada, fourth, wall, wall.t + 30 * MINUTE)
-    turn(app, database, wall)
-    wall.t += ANSWER_WITHIN
-    turn(app, database, wall)
+    late_with_all(app, ada, database, wall)
     alerts = [letter for letter in mailer.letters if letter.kind == "alert"]
     assert len(alerts) == 1
     assert (
@@ -1936,6 +1953,9 @@ def test_the_warning_and_the_all_clear_are_in_the_contact_s_bell(
     database: Database,  # noqa: F811
     wall: WallClock,  # noqa: F811
 ) -> None:
+    # The app fixture's own pusher: the bell listens to it as install does.
+    pusher = app.app.state.pusher  # type: ignore[attr-defined]
+    pusher.listeners.append(NotificationList(database, wall).record)
     ada, bob, live = warned(app, database, wall)
     app.post(f"/me/live-shares/{live}/checkin/ok", json={}, headers=ada)
     rows = app.get("/notifications", headers=bob).json()["notifications"]

@@ -174,6 +174,10 @@ OUTING_ACTIVITY: dict[str, str] = {
 }
 """The activity a day out of each sport is done by: any of that sport that
 day (a pool swim and one in open water are both `swimming`)."""
+COUNTED_AS: dict[str, str] = {"e_biking": "cycling"}
+"""An activity that does the day out of another's sport: an e-bike ride does
+a bike day (TASK-605 part A2b, the user's «Sì, conta», 2026-12-17). Not a
+gravel nor an MTB ride: a bike day is done by a ride, as before."""
 
 
 class GymPlanOutingBody(BaseModel):

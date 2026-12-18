@@ -10,11 +10,10 @@ import { GYM } from "../sports/gym";
 import { color, font, fontSize, fontWeight, radius, space } from "../theme/tokens";
 import { useUnits } from "../units/useUnits";
 import { exerciseName } from "./catalog";
-import { ExerciseFigure } from "./ExerciseFigure";
+import { ExerciseFigureBox } from "./ExerciseFigureBox";
 import { rowsOf, setLabel } from "./ExerciseList";
 import { figureLabel } from "./figures";
 import { levelValue } from "./levelValue";
-import { moveOf } from "./moves";
 import { MuscleMap } from "./MuscleMap";
 import { workedBy } from "./NextWorkout";
 
@@ -23,10 +22,6 @@ export const SUMMARY_EXERCISES = 5;
 
 /** The height of the body with the muscles worked. */
 const BODY_HEIGHT = 120;
-
-/** The side of an exercise's figure, and of the square it sits in. */
-const FIGURE = 40;
-const FIGURE_BOX = 52;
 
 /** The height of a page of a workout's post with photos: 4:5, so a
  * photo standing up shows whole (TASK-620). */
@@ -201,18 +196,10 @@ export function GymFeedSummary({
         </View>
       )}
       {shown.map((row, i) => {
-        const key = row.sets[0]?.exercise;
-        const move = key === undefined ? null : moveOf(key);
         const best = bestSetIndex(row.sets);
         return (
           <View key={`${row.name}-${i}`} style={styles.row} testID="gym-feed-exercise">
-            <View style={styles.figure}>
-              {move === null ? (
-                <Text style={styles.figureEmoji}>{GYM.emoji}</Text>
-              ) : (
-                <ExerciseFigure move={move} size={FIGURE} />
-              )}
-            </View>
+            <ExerciseFigureBox exercise={row.sets[0]?.exercise} />
             <View style={styles.rowText}>
               <Text style={styles.name}>{row.name}</Text>
               <View style={styles.sets}>
@@ -303,17 +290,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: space.md,
-  },
-  figure: {
-    width: FIGURE_BOX,
-    height: FIGURE_BOX,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: radius.md,
-    backgroundColor: color.surfaceRaised,
-  },
-  figureEmoji: {
-    fontSize: fontSize.heading,
   },
   rowText: {
     flex: 1,

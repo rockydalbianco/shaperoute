@@ -90,6 +90,20 @@ docs/tasks/TASK-618.md
   fa l'utente sull'app di prova dopo la prossima pubblicazione preview.
   Parte B pronta in locale (`feat/TASK-618-b-new-machines` 55cd0902):
   aspetta 619 B in main.
+- 2026-12-17: foto al simulatore fatte (tema scuro, `out/TASK-618/shots/`);
+  #2316 (parte A) unita in main. Parte B = PR #2350 (8d4469c0): 11 macchine
+  con nomi, guide, figure, muscoli; niente classifica per `assisted_dip`
+  (senza scala, come `assisted_pull_up`). Unione di prova con #2344
+  (619 B) senza conflitti: entrano in qualsiasi ordine.
+
+## Dove si riparte
+
+1. #2350 in main (il Coordinatore la arma a CI verde).
+2. Passo server 53: `gym_catalog.py` sul server (sì dell'utente). Prima del
+   passo nessuna OTA con #2350: l'API rifiuta gli esercizi sconosciuti.
+3. OTA (sì dell'utente), poi prova sul telefono: griglia Petto/Schiena, guida
+   della pectoral machine, una delle 11 nuove salvata in un allenamento.
+4. Chiusura: riga in COMPLETATI, task a Done (lotto docs del Coordinatore).
 
 ## Esito
 

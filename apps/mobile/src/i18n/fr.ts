@@ -5461,6 +5461,21 @@ export const FR: Table = {
   // TASK-605 A2: the e-bike, «E-bike» in every language (the user's choice 2)
   "E-bike": "E-bike",
   // end of TASK-605 A2
+  // TASK-603-C2: the bike on the FTP in «Ready today?» (texts to approve
+  // with the screens).
+  "{reps} × {minutes} min at {low}–{high} W, {rest} min easy between":
+    "{reps} × {minutes} min à {low}–{high} W, {rest} min facile entre chaque",
+  "{reps} × {minutes} min hard but steady, {rest} min easy between":
+    "{reps} × {minutes} min dur mais régulier, {rest} min facile entre chaque",
+  "{minutes} min easy at {low}–{high} W": "{minutes} min facile à {low}–{high} W",
+  "Your FTP": "Ta FTP",
+  "My FTP": "Ma FTP",
+  "20-minute average": "Moyenne sur 20 minutes",
+  "MuW takes {percent}% of it as your FTP.": "MuW en prend {percent} % comme ta FTP.",
+  "Without it, the bike session goes by feel.":
+    "Sans elle, la séance de vélo se fait aux sensations.",
+  "Enter an FTP between {min} and {max} W.": "Saisis une FTP entre {min} et {max} W.",
+  // end of TASK-603-C2
   // TASK-614: recent foods and same as yesterday in the diary
   Recent: "Récents",
   "Same as yesterday": "Comme hier",

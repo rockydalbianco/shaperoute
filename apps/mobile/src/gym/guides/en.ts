@@ -38,6 +38,18 @@ export const GUIDES_EN: Guides = {
     "Bring them back slowly, without letting the weights touch.",
     "Keep your back against the pad.",
   ],
+  incline_chest_press_machine: [
+    "Sit with your back on the pad, handles at the top of your chest.",
+    "Push the handles up and forward until your arms are almost straight.",
+    "Bring them back slowly to your chest.",
+    "Keep your shoulders down and your back on the pad.",
+  ],
+  smith_bench_press: [
+    "Lie on the bench with the bar over your chest, hands a bit wider than your shoulders.",
+    "Unhook the bar with a turn of the wrists and lower it to your chest.",
+    "Push it back up until your arms are straight.",
+    "Set the safety stops just below your chest.",
+  ],
   pec_deck: [
     "Sit with your back on the pad, forearms or hands on the handles.",
     "Bring the handles together in front of your chest.",
@@ -61,6 +73,12 @@ export const GUIDES_EN: Guides = {
     "Bend your elbows and lower until they are at 90°.",
     "Push back up until your arms are straight.",
     "Stop if your shoulders hurt at the bottom.",
+  ],
+  assisted_dip: [
+    "Kneel on the pad and hold the bars at your sides.",
+    "Bend your elbows to lower yourself until your upper arms are level.",
+    "Push back up until your arms are straight.",
+    "More weight on the machine means more help.",
   ],
   deadlift: [
     "Feet under the bar, hands just outside your legs.",
@@ -128,11 +146,23 @@ export const GUIDES_EN: Guides = {
     "Let it go back up slowly to eye level.",
     "Keep the elbows almost straight.",
   ],
+  pullover_machine: [
+    "Sit with your back on the pad, elbows on the arm pads above your head.",
+    "Bring your elbows down and forward to your belly.",
+    "Let them rise back slowly over your head.",
+    "Push with your elbows, not your hands.",
+  ],
   back_extension: [
     "Hips on the pad, heels under the rollers, arms on your chest.",
     "Lower your body slowly bending at the hips.",
     "Come up until your body is in a straight line.",
     "Don't arch back past the straight line.",
+  ],
+  back_extension_machine: [
+    "Sit with the pad across your upper back, feet on the footrest.",
+    "Push back until your body is straight.",
+    "Come forward slowly.",
+    "Don't lean back past straight.",
   ],
   superman: [
     "Lie face down, arms stretched out in front.",
@@ -188,6 +218,12 @@ export const GUIDES_EN: Guides = {
     "Lower it slowly until your legs are straight.",
     "Keep your hips on the bench.",
   ],
+  seated_leg_curl: [
+    "Sit with the pad on your thighs and the roller under your calves.",
+    "Bend your knees to pull the roller down and back.",
+    "Let it come back slowly until your legs are straight.",
+    "Line up your knees with the machine's pivot.",
+  ],
   romanian_deadlift: [
     "Stand with the bar in your hands, knees soft.",
     "Push your hips back and lower the bar along your legs.",
@@ -218,6 +254,12 @@ export const GUIDES_EN: Guides = {
     "Lower them slowly.",
     "Push through your heels, chin tucked.",
   ],
+  hip_thrust_machine: [
+    "Sit with your upper back on the pad and the belt across your hips.",
+    "Push through your heels to lift your hips until your body is straight.",
+    "Lower your hips slowly.",
+    "Squeeze your glutes at the top, don't arch your back.",
+  ],
   glute_bridge: [
     "Lie on your back, knees bent, feet flat on the floor.",
     "Push through your heels and lift your hips.",
@@ -229,6 +271,12 @@ export const GUIDES_EN: Guides = {
     "Push one leg back and up, squeezing the glute.",
     "Bring it back slowly, then switch legs.",
     "Don't arch your lower back to go higher.",
+  ],
+  cable_glute_kickback: [
+    "Strap the low cable to your ankle and hold the machine.",
+    "Push the leg back and up, keeping it almost straight.",
+    "Bring it back slowly, then change leg.",
+    "Move only the hip: don't arch your back.",
   ],
   hip_abduction: [
     "Sit with the pads on the outside of your knees.",
@@ -277,6 +325,18 @@ export const GUIDES_EN: Guides = {
     "Raise your arms to the sides up to shoulder height.",
     "Lower them slowly.",
     "Lead with the elbows; don't swing.",
+  ],
+  lateral_raise_machine: [
+    "Sit with your chest on the pad, arms against the side pads.",
+    "Raise your arms out to the sides up to shoulder height.",
+    "Lower them slowly.",
+    "Don't shrug: keep your shoulders down.",
+  ],
+  cable_lateral_raise: [
+    "Stand side-on to a low pulley, handle in the far hand.",
+    "Raise the arm out to the side up to shoulder height.",
+    "Lower it slowly, then change side.",
+    "Keep the elbow slightly bent and your body still.",
   ],
   front_raise: [
     "Stand with the dumbbells in front of your thighs.",
@@ -415,6 +475,12 @@ export const GUIDES_EN: Guides = {
     "Turn your chest and the weight to one side.",
     "Turn to the other side.",
     "Turn with your chest, not only your arms.",
+  ],
+  torso_rotation_machine: [
+    "Sit or kneel with your hips locked and your chest on the pads.",
+    "Turn your upper body to one side.",
+    "Come back slowly to the middle, then do the other side.",
+    "Turn with your waist, not your arms, and with a light weight.",
   ],
   ab_wheel: [
     "Kneel with your hands on the wheel under your shoulders.",

@@ -53,15 +53,21 @@ lo fa».
 
 ## Testi (da approvare)
 
-Bozza, completata dopo D1–D5:
+«≈» davanti alla riga è un segno, uguale in tutte le lingue; «Close» è già
+tradotto. {plates} = i dischi di un lato dal più grande, con « + »
+(«20 + 10 + 2.5»), nell'unità delle Impostazioni.
 
-| en | it | de | fr | es |
-|---|---|---|---|---|
-| Per side: {plates} | Per lato: {plates} | Pro Seite: {plates} | Par côté : {plates} | Por lado: {plates} |
-| Just the bar | Solo il bilanciere | Nur die Stange | Barre seule | Solo la barra |
-| Bar | Bilanciere | Stange | Barre | Barra |
-| Plates you have | I dischi che hai | Deine Scheiben | Tes disques | Tus discos |
-| Warm-up | Riscaldamento | Aufwärmen | Échauffement | Calentamiento |
+| # | en | it | de | fr | es | Dove |
+|---|---|---|---|---|---|---|
+| T1 | Per side: {plates} | Per lato: {plates} | Pro Seite: {plates} | Par côté : {plates} | Por lado: {plates} | A, sotto «Weight» |
+| T2 | Just the bar | Solo il bilanciere | Nur die Stange | Juste la barre | Solo la barra | A, peso = bilanciere |
+| T3 | Bar and plates | Bilanciere e dischi | Stange und Scheiben | Barre et disques | Barra y discos | A, titolo del foglio |
+| T4 | Bar | Bilanciere | Stange | Barre | Barra | A, nel foglio |
+| T5 | Plates you have | I dischi che hai | Deine Scheiben | Tes disques | Tus discos | A, nel foglio |
+| T6 | Change bar and plates | Cambia bilanciere e dischi | Stange und Scheiben ändern | Changer la barre et les disques | Cambiar barra y discos | A, lettore di schermo sulla riga |
+| T7 | Warm-up | Riscaldamento | Aufwärmen | Échauffement | Calentamiento | B, il tasto |
+| T8 | W | R | A | É | C | B, segno sulla serie |
+| T9 | Warm-up set | Serie di riscaldamento | Aufwärmsatz | Série d'échauffement | Serie de calentamiento | B, lettore di schermo sul segno |
 
 ## Parti
 

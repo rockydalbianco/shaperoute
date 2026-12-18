@@ -18,7 +18,7 @@ What the others see (D2, D3): the members of the group see the name, the
 photo, the sport, the distance and the line of each activity on the
 outing's map, never its start time, times, pace or heart rate; its post
 only when they see it in the Feed already. Who is outside the group sees
-only how many were there (group_runs.attended_count_sql, on the cards).
+only how many were there (GET /groups/{id}/outings/attended, the cards).
 Blocks and accounts hidden from a report are left out as everywhere
 (apart_sql), so is the activity of a post hidden from a report.
 
@@ -212,7 +212,8 @@ class GroupRunAttendedBody(BaseModel):
     people: list[AttendedPersonBody]
     """Empty before the start and for an outing cancelled."""
     may_add: bool
-    """Who asks may add an activity now (or change the one it added)."""
+    """Who asks may add an activity now: started, not cancelled, within
+    KEPT_FOR, and none of its activities on the outing yet."""
     fitting: list[FittingActivityBody]
     """Its activities that fit, newest first; empty when it may not add."""
 
@@ -249,11 +250,24 @@ class GroupRunAttended:
     # --- Reading ---
 
     def _outing(
-        self, conn: Connection[DictRow], viewer_id: int, group_run_id: UUID
+        self,
+        conn: Connection[DictRow],
+        viewer_id: int,
+        group_run_id: UUID,
+        lock: bool = False,
     ) -> DictRow:
         """The outing, for a member of its group who sees it, with whether
         `viewer_id` is its group's admin or a co-admin; 404 otherwise, as
-        for an id that is not there."""
+        for an id that is not there. With `lock`, the group's row is held
+        FOR SHARE first: leaving the group holds it FOR UPDATE
+        (groups.Groups.leave, the removal of a member), so a link is never
+        written for one who has just left."""
+        if lock:
+            conn.execute(
+                "SELECT 1 FROM groups gr JOIN group_runs g ON g.group_id = gr.id"
+                " WHERE g.id = %s FOR SHARE OF gr",
+                (group_run_id,),
+            )
         row = conn.execute(
             "SELECT g.id, g.group_id, g.owner_id, g.title, g.starts_at,"
             " g.cancelled_at, EXISTS (SELECT 1 FROM group_members gm_lead"
@@ -355,7 +369,14 @@ class GroupRunAttended:
         now = self.now()
         status = status_of(outing, now)
         shown = status in ("started", "over")
-        may_add = self._may_add(outing, now)
+        mine = conn.execute(
+            "SELECT 1 FROM group_run_attended WHERE group_run_id = %s"
+            " AND user_id = %s",
+            (outing["id"], viewer_id),
+        ).fetchone()
+        # Once one of its activities is on the outing, nothing more is
+        # offered: «Remove my activity», then another.
+        may_add = mine is None and self._may_add(outing, now)
         return GroupRunAttendedBody(
             status=status,
             count=self._count(conn, viewer_id, outing) if shown else 0,
@@ -415,7 +436,7 @@ class GroupRunAttended:
         `user_id` had on this outing, if any."""
         now = self.now()
         with self.database.connect() as conn:
-            outing = self._outing(conn, user_id, group_run_id)
+            outing = self._outing(conn, user_id, group_run_id, lock=True)
             if outing["cancelled_at"] is not None:
                 raise AccountError(409, "http_error", CANCELLED)
             if now < outing["starts_at"]:
@@ -444,8 +465,7 @@ class GroupRunAttended:
                         " (group_run_id, user_id, run_id, created_at)"
                         " VALUES (%(id)s, %(me)s, %(run)s, %(now)s)"
                         " ON CONFLICT (group_run_id, user_id) DO UPDATE"
-                        " SET run_id = EXCLUDED.run_id,"
-                        " created_at = EXCLUDED.created_at",
+                        " SET run_id = EXCLUDED.run_id",
                         {"id": group_run_id, "me": user_id, "run": run_id, "now": now},
                     )
             except pg_errors.UniqueViolation:
@@ -475,9 +495,18 @@ class GroupRunAttended:
             )
 
     def remove_mine(self, user_id: int, group_run_id: UUID) -> None:
-        """«Remove my activity»: whenever, also past KEPT_FOR."""
+        """«Remove my activity»: whenever, also past KEPT_FOR, and also when
+        the outing is no longer seen (a block with its organiser or the
+        group's admin, a report): the owner is in the WHERE. 404 only for
+        one outside the group, as for an outing that is not there."""
         with self.database.connect() as conn:
-            self._outing(conn, user_id, group_run_id)
+            member = conn.execute(
+                "SELECT 1 FROM group_runs g WHERE g.id = %(id)s"
+                f" AND g.group_id IS NOT NULL AND {group_member_sql('%(viewer)s')}",
+                {"id": group_run_id, "viewer": user_id},
+            ).fetchone()
+            if member is None:
+                raise AccountError(404, "http_error", NO_GROUP_RUN)
             conn.execute(
                 "DELETE FROM group_run_attended WHERE group_run_id = %s"
                 " AND user_id = %s",
@@ -494,6 +523,8 @@ class GroupRunAttended:
                 "DELETE FROM group_run_attended a USING users u, group_runs g"
                 " WHERE a.group_run_id = %(id)s AND g.id = a.group_run_id"
                 " AND u.id = a.user_id AND u.public_id = %(public_id)s"
+                # Never one it does not see: a block, a hidden account.
+                f" AND NOT {apart_sql('%(viewer)s', 'a.user_id')}"
                 " AND EXISTS (SELECT 1 FROM group_members gm_lead"
                 " WHERE gm_lead.group_id = g.group_id"
                 " AND gm_lead.user_id = %(viewer)s"

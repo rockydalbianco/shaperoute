@@ -12,6 +12,8 @@ it on. In a real PostgreSQL, Expo faked. One test for each rule.
 
 from __future__ import annotations
 
+import json
+import zipfile
 from datetime import timedelta
 from pathlib import Path
 from typing import Any
@@ -37,11 +39,13 @@ from test_group_runs import (
     sending,
 )
 from test_group_shapes import track_along
+from test_groups import role
 from test_push import FAST_HASHER, FakeExpo
 
 from shaperoute_api.accounts import Accounts
 from shaperoute_api.activities import PlaceNames
 from shaperoute_api.app import create_app
+from shaperoute_api.data_copy import build
 from shaperoute_api.db import Database
 from shaperoute_api.group_run_attended import (
     ASK_VARIABLE,
@@ -55,7 +59,7 @@ from shaperoute_api.group_run_attended import (
     GroupRunAttended,
     ask_from_env,
 )
-from shaperoute_api.group_runs import CANCELLED, NO_GROUP_RUN
+from shaperoute_api.group_runs import CANCELLED, NO_GROUP_RUN, GroupRunClock
 from shaperoute_api.notice_email import EMAIL_KINDS
 from shaperoute_api.push import OWN_KINDS, TEXTS, PushEvent, data_of, text_of
 
@@ -356,10 +360,11 @@ def test_only_an_activity_of_its_time_and_place(
     ran(client, wall, bea, "early0001", started=-HOUR - MINUTE)
     ran(client, wall, bea, "early0002", started=-HOUR + MINUTE)
     ran(client, wall, bea, "late00001", started=3 * HOUR + MINUTE)
-    # Within 1 km of the meeting point: 0.0155° of latitude, the nearest point
-    # of the far one, is about 1.7 km; 0.008° about 0.9 km.
-    ran(client, wall, bea, "far000001", near=(MEETING[0] - 0.02, MEETING[1]))
-    ran(client, wall, bea, "near00001", near=(MEETING[0] - 0.008, MEETING[1]))
+    # Within 1 km of the meeting point. Each line runs 0.0045° to the north:
+    # the far one comes within 0.0100° of latitude (about 1110 m), the near
+    # one within 0.0085° (about 945 m).
+    ran(client, wall, bea, "far000001", near=(MEETING[0] - 0.0145, MEETING[1]))
+    ran(client, wall, bea, "near00001", near=(MEETING[0] - 0.0130, MEETING[1]))
     # The sport is not checked.
     ran(client, wall, bea, "bike00001", started=20 * MINUTE, activity="cycling")
     assert keys(seen(client, bea, outing_id)) == ["bike00001", "near00001", "early0002"]
@@ -428,6 +433,15 @@ def test_its_owner_removes_it_whenever(
     # Twice is once.
     answer = client.delete(f"/group-runs/{outing_id}/attended", headers=bea)
     assert answer.status_code == 204, answer.text
+    # Even once the outing is out of sight: bea blocks ada, the organiser and
+    # the group's admin.
+    wall.t = START + 2 * HOUR
+    added(client, bea, outing_id, "bearun001")
+    block(client, bea, people["ada"])
+    assert error(attended(client, bea, outing_id), 404, "http_error")
+    answer = client.delete(f"/group-runs/{outing_id}/attended", headers=bea)
+    assert answer.status_code == 204, answer.text
+    assert attendance(database) == []
 
 
 def test_the_admins_remove_another_s_and_it_is_not_offered_again(
@@ -451,6 +465,17 @@ def test_the_admins_remove_another_s_and_it_is_not_offered_again(
     assert attendance(database) == []
     assert error(client.delete(path, headers=ada), 404, "http_error")
     assert seen(client, bea, outing_id)["fitting"] == []
+    # A co-admin too; never across a block, as for one not there.
+    assert role(client, ada, people["group"], cleo, "coadmin").status_code == 204
+    ran(client, wall, bea, "bearun002", started=20 * MINUTE)
+    added(client, bea, outing_id, "bearun002")
+    block(client, bea, cleo)
+    assert error(client.delete(path, headers=cleo), 404, "http_error")
+    assert attendance(database) == [("bea", "bearun002")]
+    unblocked = client.delete(f"/users/{public_id(client, cleo)}/block", headers=bea)
+    assert unblocked.status_code == 204, unblocked.text
+    assert client.delete(path, headers=cleo).status_code == 204
+    assert attendance(database) == []
 
 
 @pytest.mark.parametrize("how", ["leaves", "removed"])
@@ -506,11 +531,27 @@ def test_a_block_either_way_leaves_it_out(
     bea, cleo = people["bea"], people["cleo"]
     ran(client, wall, bea, "bearun001")
     added(client, bea, people["outing"], "bearun001")
+    ran(client, wall, cleo, "cleorun01")
+    added(client, cleo, people["outing"], "cleorun01")
     block(client, cleo, bea)
+    # Either way: neither sees the other.
     body = seen(client, cleo, people["outing"])
+    assert who(body) == ["cleo"] and body["count"] == 1
+    body = seen(client, bea, people["outing"])
+    assert who(body) == ["bea"] and body["count"] == 1
+    assert who(seen(client, people["ada"], people["outing"])) == ["bea", "cleo"]
+
+
+def test_a_hidden_account_is_left_out(
+    client: TestClient, wall: WallClock, people: dict[str, Any], database: Database
+) -> None:
+    bea = people["bea"]
+    ran(client, wall, bea, "bearun001")
+    added(client, bea, people["outing"], "bearun001")
+    with database.connect() as conn:
+        conn.execute("UPDATE users SET hidden_at = %s WHERE username = 'bea'", (NOW,))
+    body = seen(client, people["cleo"], people["outing"])
     assert body["people"] == [] and body["count"] == 0
-    assert who(seen(client, people["ada"], people["outing"])) == ["bea"]
-    assert who(seen(client, bea, people["outing"])) == ["bea"]
 
 
 def test_a_post_shows_only_when_seen_and_a_hidden_one_hides_it(
@@ -623,7 +664,7 @@ def test_the_organiser_is_asked_too_but_not_once_it_added_or_said_no(
     assert them.ask_all() == []
 
 
-def test_muted_off_or_left_no_push(
+def test_muted_or_left_no_push(
     client: TestClient,
     wall: WallClock,
     people: dict[str, Any],
@@ -645,3 +686,79 @@ def test_muted_off_or_left_no_push(
     # And the server off: nothing, whoever went.
     off = GroupRunAttended(database, wall, lambda: None)
     assert off.ask_all() == []
+
+
+def test_with_the_variable_empty_the_app_sends_nothing(
+    client: TestClient,
+    wall: WallClock,
+    people: dict[str, Any],
+    expo: FakeExpo,
+    database: Database,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The app as the server starts it: its clock's rounds ask only with
+    SHAPEROUTE_WHO_WAS_THERE_ASK=1 (the Coordinatore's condition)."""
+    ran(client, wall, people["bea"], "bearun001")  # went, with an activity
+
+    def rounds_of_a_new_app() -> None:
+        app = create_app(
+            FileSource(Path("unused.graphml")),
+            accounts=Accounts(database, now=wall, hasher=FAST_HASHER),
+            run_places=PlaceNames(None),
+        )
+        app.state.pusher = sending(database, expo)
+        clock: GroupRunClock = app.state.group_run_clock
+        for more in clock.rounds:
+            more()
+
+    wall.t = START + 4 * HOUR
+    expo.sent.clear()
+    for empty in ("", None):
+        if empty is None:
+            monkeypatch.delenv(ASK_VARIABLE, raising=False)
+        else:
+            monkeypatch.setenv(ASK_VARIABLE, empty)
+        rounds_of_a_new_app()
+        assert pushes(expo) == []
+    assert rows(database, "SELECT * FROM group_run_attended_asked") == []
+    monkeypatch.setenv(ASK_VARIABLE, "1")
+    rounds_of_a_new_app()
+    assert len(sent_to(expo, "bea")) == 1
+
+
+# --- The copy of one's data ---
+
+
+def test_the_copy_of_one_s_data_holds_only_one_s_own_rows(
+    client: TestClient,
+    wall: WallClock,
+    people: dict[str, Any],
+    database: Database,
+    tmp_path: Path,
+) -> None:
+    bea, cleo, ada = people["bea"], people["cleo"], people["ada"]
+    ran(client, wall, bea, "bearun001")
+    added(client, bea, people["outing"], "bearun001")
+    ran(client, wall, cleo, "cleorun01")
+    added(client, cleo, people["outing"], "cleorun01")
+    ran(client, wall, bea, "bearun002", started=30 * MINUTE)
+    assert refuse(client, bea, people["outing"], "bearun002").status_code == 204
+    ran(client, wall, ada, "adarun001")
+    assert refuse(client, ada, people["outing"], "adarun001").status_code == 204
+    (bea_row,) = rows(database, "SELECT id FROM users WHERE username = 'bea'")
+    path = tmp_path / "copy.zip"
+    build(database, bea_row["id"], path, 50_000_000, None)
+    with zipfile.ZipFile(path) as archive:
+        names = archive.namelist()
+
+        def table(name: str) -> list[dict[str, Any]]:
+            member = f"data/{name}.json"
+            return list(json.loads(archive.read(member))) if member in names else []
+
+        # Two rows on the outing, bea's and cleo's; two «No», bea's and
+        # ada's: only bea's.
+        assert len(rows(database, "SELECT * FROM group_run_attended")) == 2
+        assert len(table("group_run_attended")) == 1
+        assert len(rows(database, "SELECT * FROM group_run_attended_no")) == 2
+        assert len(table("group_run_attended_no")) == 1
+        assert b"cleorun01" not in b"".join(archive.read(one) for one in names)

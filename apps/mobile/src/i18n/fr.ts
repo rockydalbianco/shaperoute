@@ -5461,4 +5461,12 @@ export const FR: Table = {
   // TASK-605 A2: the e-bike, «E-bike» in every language (the user's choice 2)
   "E-bike": "E-bike",
   // end of TASK-605 A2
+  // TASK-623 A: the plates per side of the barbell (texts approved 2026-12-18)
+  "Per side: {plates}": "Par côté : {plates}",
+  "Just the bar": "Juste la barre",
+  "Bar and plates": "Barre et disques",
+  Bar: "Barre",
+  "Plates you have": "Tes disques",
+  "Change bar and plates": "Changer la barre et les disques",
+  // end of TASK-623 A
 };

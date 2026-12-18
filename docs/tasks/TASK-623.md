@@ -1,6 +1,6 @@
 # TASK-623 — Il bilanciere: dischi per lato e serie di riscaldamento
 
-**Stato**: Parte 0 (solo documenti) in corso
+**Stato**: Parte 0 chiusa il 2026-12-18 (scelte e testi approvati); prossima A
 **Fase**: 0 documenti · A app (solo JS, OTA, spenta) · B contratto + server
 **Branch**: documenti su `docs/TASK-623-part-0`; A su
 `feat/TASK-623-a-plates-per-side` · numero dal Coordinatore (fork 7),
@@ -49,9 +49,9 @@ lo fa».
 | D3 | Quali esercizi mostrano i dischi | I 14 col bilanciere olimpico: panca piana, inclinata, declinata, presa stretta; squat, front squat; stacco, stacco rumeno; rematore col bilanciere; lento avanti; hip thrust; curl col bilanciere; girata, strappo. Fuori: Smith, T-bar, scrollate, tirate al mento, affondi, French press (spesso manubri o bilancieri diversi) | **Sì** (utente, 2026-12-18) |
 | D4 | Peso che coi dischi non si fa, o sotto il bilanciere | Il più vicino sotto, con «≈» (61 kg → «≈ Per side: 20»); uguale al bilanciere → «Just the bar»; sotto il bilanciere → niente riga | **Sì** (utente, 2026-12-18) |
 | D5 | Lo schema del riscaldamento (parte B) | Solo esercizi col bilanciere, 3 serie: 50 % × 8, 70 % × 5, 85 % × 2 del peso della prima serie, arrotondate in giù ai dischi (mai sotto il bilanciere); una serie sotto il bilanciere salta; segnate «W», grigie; fuori da record, volume, Coach e post | **Sì** (utente, 2026-12-18) |
-| D6 | I testi in cinque lingue | Tabella sotto, da approvare intera | — |
+| D6 | I testi in cinque lingue | Tabella sotto, da approvare intera | **«Sì, approvo»** (utente, 2026-12-18) |
 
-## Testi (da approvare)
+## Testi (approvati dall'utente il 2026-12-18: «Sì, approvo»)
 
 «≈» davanti alla riga è un segno, uguale in tutte le lingue; «Close» è già
 tradotto. {plates} = i dischi di un lato dal più grande, con « + »
@@ -86,7 +86,7 @@ tradotto. {plates} = i dischi di un lato dal più grande, con « + »
 
 Parte 0: `docs/tasks/TASK-623.md` (nuovo).
 
-Parte A (proposta, da confermare col Coordinatore prima del codice):
+Parte A (lista approvata dal Coordinatore il 2026-12-18; su `SetFields.tsx` prima 623 A, poi 613):
 
 ```
 apps/mobile/src/gym/plates.ts                 (nuovo: il conto)
@@ -126,3 +126,7 @@ Parte B: la lista arriva con B (contratto delle serie, API, app).
 
 - 2026-12-18 — parte 0 aperta (sessione avviata da Pompo, numero
   TASK-623 dal registro del Coordinatore).
+- 2026-12-18 — numero confermato dal Coordinatore; D1–D5 «Sì», testi
+  «Sì, approvo»: parte 0 chiusa. Prossimo: A su
+  `feat/TASK-623-a-plates-per-side` da `main`, spenta; i18n al turno del
+  Coordinatore.

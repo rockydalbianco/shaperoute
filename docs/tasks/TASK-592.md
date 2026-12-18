@@ -890,9 +890,11 @@ vale per uno sport di cui il server non ha il nome.
       numeri (la live risponde 404). Rimedio proposto:
       `COALESCE(CASE WHEN s.stopped_at IS NULL THEN s.audience_feed END,
       pl.audience_feed)`, in una PR a parte.
-    - **N2** (prodotto, domanda all'utente): una live pianificata fermata e
-      fatta ripartire conta come una live nuova, quindi chi ha cominciato
-      a seguire fra le due partenze vede la seconda.
+    - **N2** (prodotto): una live pianificata fermata e fatta ripartire
+      conta come una live nuova, quindi chi ha cominciato a seguire fra le
+      due partenze vede la seconda. **Risposta dell'utente,
+      2026-12-18T07:28Z: «Sì, va bene» = scelta 22**; il codice di #2292
+      fa già così.
     - **N3**: prove che mancano: il tifo di chi segue da dopo (404),
       `shown_share` del profilo, «Remind me» su una live già avviata, un
       blocco durante la live.

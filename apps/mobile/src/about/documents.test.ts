@@ -150,8 +150,10 @@ describe("«Privacy» is final, approved by the user (TASK-237 D)", () => {
     // deletes the account (TASK-602).
     // Redated for the golf courses, holes and greens asked of OpenStreetMap
     // at the start of a round (TASK-552 part C2).
+    // Redated for «Who was there» (TASK-612), the water in «Nutrition»
+    // (TASK-611) and the heart rate of a match indoors (TASK-552 B6b).
     expect(content.privacy.updated).toMatch(
-      /^16 December 2026$|^16 dicembre 2026$|^16\. Dezember 2026$|^16 décembre 2026$|^16 de diciembre de 2026$/,
+      /^18 December 2026$|^18 dicembre 2026$|^18\. Dezember 2026$|^18 décembre 2026$|^18 de diciembre de 2026$/,
     );
   });
 

@@ -5464,4 +5464,7 @@ export const ES: Table = {
   "Sunset {time}": "Puesta de sol {time}",
   "Civil dusk {time}": "Fin del crepúsculo {time}",
   // end of TASK-622 A
+  // TASK-552 J2: the court heat map at the end of a match
+  "Both ends in one half": "Las dos mitades en una",
+  // end of TASK-552 J2
 };

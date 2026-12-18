@@ -5464,4 +5464,12 @@ export const ES: Table = {
   "Sunset {time}": "Puesta de sol {time}",
   "Civil dusk {time}": "Fin del crepúsculo {time}",
   // end of TASK-622 A
+  // TASK-614: recent foods and same as yesterday in the diary
+  Recent: "Recientes",
+  "Same as yesterday": "Como ayer",
+  "Same as the day before": "Como el día anterior",
+  "Add {food}, {grams} g, {kcal}": "Añadir {food}, {grams} g, {kcal}",
+  "{meal}: same as yesterday": "{meal}: como ayer",
+  "{meal}: same as the day before": "{meal}: como el día anterior",
+  // end of TASK-614
 };

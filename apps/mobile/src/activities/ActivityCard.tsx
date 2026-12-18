@@ -9,8 +9,10 @@ import { type ActivityDetail, isImported } from "../api/activities";
 import { ActivityGear } from "../gear/ActivityGear";
 import { t } from "../i18n";
 import { ImportedMark } from "../imports/ImportedMark";
+import { CourtMatchPage } from "../match/CourtMatchPage";
 import { MatchPage } from "../match/MatchPage";
 import { matchPostOfSaved } from "../match/matchShare";
+import { useActivityCourtMatch } from "../match/useActivityCourtMatch";
 import { useActivityMatch } from "../match/useActivityMatch";
 import { drawingOfRun } from "../messages/messageDrawing";
 import { SendDrawingButton } from "../messages/SendDrawingButton";
@@ -88,6 +90,10 @@ export function ActivityCard({ activity, onDelete }: Props) {
   // «Match» (TASK-552 part B5e): there once the API gave the match.
   const match = useActivityMatch(activity.id, activity.activity);
   const [matchOpen, setMatchOpen] = useState(false);
+  // The same for basketball, tennis and padel (TASK-552 part D3/H3): the
+  // sport is one, so at most one of the two is there.
+  const courtMatch = useActivityCourtMatch(activity.id, activity.activity);
+  const [courtMatchOpen, setCourtMatchOpen] = useState(false);
   // The facts are written again when «Settings» changes the units (TASK-182).
   useUnits();
   useEffect(() => {
@@ -188,6 +194,16 @@ export function ActivityCard({ activity, onDelete }: Props) {
           <Text style={styles.buttonText}>{t("Match")}</Text>
         </Tap>
       )}
+      {courtMatch !== null && (
+        <Tap
+          style={styles.button}
+          onPress={() => setCourtMatchOpen(true)}
+          accessibilityRole="button"
+          testID="activity-court-match"
+        >
+          <Text style={styles.buttonText}>{t("Match")}</Text>
+        </Tap>
+      )}
       <View style={styles.buttons}>
         <View style={styles.half}>
           {/* The poster has the post's title, as the card (TASK-450). */}
@@ -227,6 +243,13 @@ export function ActivityCard({ activity, onDelete }: Props) {
           visible={matchOpen}
           onClose={() => setMatchOpen(false)}
           match={match}
+        />
+      )}
+      {courtMatch !== null && (
+        <CourtMatchPage
+          visible={courtMatchOpen}
+          onClose={() => setCourtMatchOpen(false)}
+          match={courtMatch}
         />
       )}
       <PostSheet

@@ -11,7 +11,7 @@ import { BadgesSection, listedBadges } from "./BadgesSection";
 const DRAWN = ["first_drawing", "ten_drawings", "long_drawing"];
 const ANY = ["first_match", "ten_matches", "fifty_matches"];
 const RACKET = ["first_set", "ten_aces"];
-const GOLF = ["first_par", "first_birdie", "under_100", "under_90"];
+const GOLF = ["first_par", "first_birdie", "under_hundred", "under_ninety"];
 
 test("without a round, no badge of golf", async () => {
   expect(listedBadges(new Set(), false, [])).toEqual(DRAWN);
@@ -31,7 +31,10 @@ test("after a round, those of golf and those of every match", () => {
 });
 
 test("a badge of golf earned shows its group, from an API of before too", () => {
-  expect(listedBadges(new Set(["under_90"]), null, null)).toEqual([...DRAWN, ...GOLF]);
+  expect(listedBadges(new Set(["under_ninety"]), null, null)).toEqual([
+    ...DRAWN,
+    ...GOLF,
+  ]);
   expect(listedBadges(new Set(["first_birdie"]), false, [])).toEqual([
     ...DRAWN,
     ...GOLF,
@@ -48,10 +51,10 @@ test("the four, each with how it is earned", async () => {
   expect(screen.getByTestId("badges-first_birdie")).toHaveTextContent(
     "First birdiePublish a round of golf with a hole under par.",
   );
-  expect(screen.getByTestId("badges-under_100")).toHaveTextContent(
+  expect(screen.getByTestId("badges-under_hundred")).toHaveTextContent(
     "Under 100Publish a full round of 18 holes in fewer than 100 strokes.",
   );
-  expect(screen.getByTestId("badges-under_90")).toHaveTextContent(
+  expect(screen.getByTestId("badges-under_ninety")).toHaveTextContent(
     "Under 90Publish a full round of 18 holes in fewer than 90 strokes.",
   );
   expect(
@@ -63,7 +66,10 @@ test("the four, each with how it is earned", async () => {
 
 test("under the name, only the earned ones, in their order", async () => {
   await render(
-    <BadgeRow winner={false} badges={["under_90", "first_match", "first_birdie"]} />,
+    <BadgeRow
+      winner={false}
+      badges={["under_ninety", "first_match", "first_birdie"]}
+    />,
   );
   expect(screen.getByTestId("badge-row")).toHaveTextContent(
     "⚽First match🐦First birdie🏆Under 90",

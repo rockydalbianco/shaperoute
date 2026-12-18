@@ -18,7 +18,12 @@ import {
 
 test("the badges of golf come last, in their order", () => {
   assert.deepEqual(PROFILE_BADGES.slice(-GOLF_BADGES.length), [...GOLF_BADGES]);
-  assert.deepEqual(GOLF_BADGES, ["first_par", "first_birdie", "under_100", "under_90"]);
+  assert.deepEqual(GOLF_BADGES, [
+    "first_par",
+    "first_birdie",
+    "under_hundred",
+    "under_ninety",
+  ]);
 });
 
 test("golf after the sports of a match, the numbers and the read", () => {

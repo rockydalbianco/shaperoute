@@ -147,13 +147,13 @@ def test_under_100_and_90_only_of_18_holes_all_played(
     # 99: under 100; 90: not under 90.
     rounded(client, database, owner, 4, even(UNDER_100 - 1))
     rounded(client, database, owner, 5, even(UNDER_90))
-    assert golf_badges(client, viewer, owner) == ["first_match", "under_100"]
+    assert golf_badges(client, viewer, owner) == ["first_match", "under_hundred"]
     # 89: both.
     rounded(client, database, owner, 6, even(UNDER_90 - 1))
     assert golf_badges(client, viewer, owner) == [
         "first_match",
-        "under_100",
-        "under_90",
+        "under_hundred",
+        "under_ninety",
     ]
 
 
@@ -175,12 +175,8 @@ def test_private_hidden_imported_or_another_sport_make_no_badge(
     rounded(client, database, owner, 4, even(80))
     changed(database, 4, "activity = 'football'")
     assert golf_badges(client, viewer, owner) == ["first_match"]
-    # Its owner sees the private one, never the hidden or imported ones.
-    assert golf_badges(client, owner, owner) == [
-        "first_match",
-        "under_100",
-        "under_90",
-    ]
+    # Its owner too: a private round makes no badge, as a private match.
+    assert golf_badges(client, owner, owner) == ["first_match"]
 
 
 def test_the_matches_count_the_rounds_too(

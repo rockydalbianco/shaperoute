@@ -62,9 +62,9 @@ export function badgeHow(badge: ProfileBadge, units: Units): string {
       return t("Publish a round of golf with a hole at par or better.");
     case "first_birdie":
       return t("Publish a round of golf with a hole under par.");
-    case "under_100":
+    case "under_hundred":
       return t("Publish a full round of 18 holes in fewer than 100 strokes.");
-    case "under_90":
+    case "under_ninety":
       return t("Publish a full round of 18 holes in fewer than 90 strokes.");
   }
 }

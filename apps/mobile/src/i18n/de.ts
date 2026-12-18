@@ -5476,6 +5476,7 @@ export const DE: Table = {
   "Publish tennis or padel matches with 10 aces of yours in all.":
     "Veröffentliche Tennis- oder Padelspiele mit insgesamt 10 Assen von dir.",
   // end of TASK-552 G4
+<<<<<<< HEAD
   // TASK-552 G5: the badges of golf (the user's yes of 2026-12-16)
   "First par": "Erstes Par",
   "First birdie": "Erstes Birdie",
@@ -5490,4 +5491,9 @@ export const DE: Table = {
   "Publish a full round of 18 holes in fewer than 90 strokes.":
     "Veröffentliche eine ganze Runde mit 18 Löchern in weniger als 90 Schlägen.",
   // end of TASK-552 G5
+=======
+  // TASK-605 A2: the e-bike, «E-bike» in every language (the user's choice 2)
+  "E-bike": "E-bike",
+  // end of TASK-605 A2
+>>>>>>> origin/main
 };

@@ -1281,8 +1281,8 @@ export const PROFILE_BADGES = [
   "ten_aces",
   "first_par",
   "first_birdie",
-  "under_100",
-  "under_90",
+  "under_hundred",
+  "under_ninety",
 ] as const;
 
 /** The badges of a match (TASK-552 part G3): its own «Badges» shows them
@@ -1353,8 +1353,8 @@ export const READS_COURT_BADGES = "court_badges";
 export const GOLF_BADGES = [
   "first_par",
   "first_birdie",
-  "under_100",
-  "under_90",
+  "under_hundred",
+  "under_ninety",
 ] as const satisfies readonly ProfileBadge[];
 
 /** «Under 100» and «under 90», as the API counts them (badges.py): the

@@ -66,8 +66,8 @@ Badge = Literal[
     "ten_aces",
     "first_par",
     "first_birdie",
-    "under_100",
-    "under_90",
+    "under_hundred",
+    "under_ninety",
 ]
 
 # The drawings for «10 drawings», and the metres of the run for «30 km
@@ -200,8 +200,8 @@ def badges_sql(
             " THEN 'first_par' END",
             f"CASE WHEN max(o.birdies) FILTER (WHERE r.activity = '{GOLF}') >= 1"
             " THEN 'first_birdie' END",
-            f"CASE WHEN {whole} < {UNDER_100} THEN 'under_100' END",
-            f"CASE WHEN {whole} < {UNDER_90} THEN 'under_90' END",
+            f"CASE WHEN {whole} < {UNDER_100} THEN 'under_hundred' END",
+            f"CASE WHEN {whole} < {UNDER_90} THEN 'under_ninety' END",
         ]
         joins += (
             " LEFT JOIN run_golf_rounds gr ON gr.run_id = r.id"

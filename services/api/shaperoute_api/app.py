@@ -60,6 +60,7 @@ from shaperoute_api.contact import install_contact
 from shaperoute_api.contact_people import install_contact_people
 from shaperoute_api.contests import install_contests
 from shaperoute_api.course_file import install_course_file
+from shaperoute_api.court_match_posts import install_court_match_posts
 from shaperoute_api.drawing_photos import install_drawing_photos
 from shaperoute_api.drawing_search import install_drawing_search
 from shaperoute_api.drawings import install_drawings
@@ -456,6 +457,7 @@ def create_app(
     install_matches(app)
     install_indoor_matches(app)  # their runs indoors, without a track (B6a)
     install_match_posts(app)  # the match of a post, in the Feed (G1)
+    install_court_match_posts(app)  # of basketball, tennis, padel (L)
     # The nights of sleep a person publishes, on the profile and in the
     # post of an activity (TASK-467 B1); they need a token.
     install_sleep(app)

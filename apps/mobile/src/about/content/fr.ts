@@ -529,7 +529,7 @@ const privacy: AboutDocument = {
     {
       heading: "Prêt aujourd'hui ?",
       blocks: [
-        "«Prêt aujourd'hui ?» lit sur ton téléphone tes entraînements, ton sommeil, ce que tu notes dans le journal de «Nutrition» et comment tu te sens le matin, pour te donner une suggestion chaque jour. Tout reste sur le téléphone : MuW ne l'envoie pas à son serveur.",
+        "«Prêt aujourd'hui ?» lit sur ton téléphone tes entraînements, ton sommeil, ce que tu notes dans le journal de «Nutrition», comment tu te sens le matin et la FTP que tu saisis pour le vélo, pour te donner une suggestion chaque jour. Tout reste sur le téléphone : MuW ne l'envoie pas à son serveur.",
       ],
     },
     {

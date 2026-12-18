@@ -529,7 +529,7 @@ const privacy: AboutDocument = {
     {
       heading: "¿Listo hoy?",
       blocks: [
-        "«¿Listo hoy?» lee en tu teléfono tus entrenamientos, tu sueño, lo que anotas en el diario de «Nutrición» y cómo te sientes por la mañana, para darte una sugerencia cada día. Todo se queda en el teléfono: MuW no lo envía a su servidor.",
+        "«¿Listo hoy?» lee en tu teléfono tus entrenamientos, tu sueño, lo que anotas en el diario de «Nutrición», cómo te sientes por la mañana y el FTP que escribes para la bici, para darte una sugerencia cada día. Todo se queda en el teléfono: MuW no lo envía a su servidor.",
       ],
     },
     {

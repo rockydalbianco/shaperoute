@@ -1,7 +1,7 @@
 # TASK-605 — Sport nuovi adatti alla forma: e-bike, cicloturismo, orienteering, ghiaccio, corsa sul prato
 
-**Stato**: In corso · A1 in `main` (#2326); A1b = #2348 (server, passo 53);
-A2 = #2357 (app «Soon»); poi l'accensione col sito
+**Stato**: In corso · A1, A2 in `main` (#2326, #2357); A1b #2348 e A2b #2362
+(server, passo 53); poi l'accensione col sito
 **Fase**: 5 · **Branch**: `feat/TASK-605-a1-e-bike` (A1); documenti su
 `docs/TASK-605-a1-notes` (spinto senza PR, nel lotto del Coordinatore)
 **ADR**: ADR-0471 (proposta) · numeri dal Coordinatore (fork 6)
@@ -449,7 +449,7 @@ Da fare in A2/A3 (dalla rilettura del Coordinatore):
   in `test_e_biking_old_apps.py`. Le forme di gruppo sono sicure
   (`findProfile`, `sameSport` su stringhe, segno che ripiega sulla corsa).
   Va al **passo 53, prima dell'accensione**.
-- **A2 = #2357**: riga «E-bike» «Soon» dopo «Gravel»; `network: "bike"`;
+- **A2 = #2357**, in `main` a `975443ca`: riga «E-bike» «Soon» dopo «Gravel»; `network: "bike"`;
   gruppi, import (`e_biking` solo a sport pronto, prima `cycling`), post,
   record, stretching; `activityName` ripiega su «Activity»; una chiave
   i18n `"E-bike"` nelle 4 lingue (turno i18n del Coordinatore).
@@ -465,9 +465,13 @@ Da fare in A2/A3 (dalla rilettura del Coordinatore):
   - `gallery_page.py`.
 - **`safety_email.py`**: la riga dell'e-bike in una PR piccola quando la
   597 A4 è in `main` (Coordinatore, 2026-12-17).
-- **Aperta per l'utente**: un giro in e-bike conta come uscita in bici nei
-  piani di allenamento? La proposta è di no; se sì, una PR con
-  `gym/outingHistory.ts` e `gym_plans.py`.
+- **Scelta dell'utente (2026-12-17): «Sì, conta»**. Un giro in e-bike conta
+  come uscita in bici nei piani di allenamento. **A2b = #2362**:
+  `gym_plans.COUNTED_AS = {"e_biking": "cycling"}` è l'unica fonte;
+  `gym_calendar.py` fa un giorno «bike» anche con un giro in e-bike;
+  `gym/outingHistory.ts` mette l'e-bike nei traguardi di bici, gravel e MTB.
+  Gravel e MTB non cambiano (non fanno un giorno «bike» lato server).
+  Server al passo 53.
 - Il tono «other» sulla mappa Live (`liveMap/sportColour.ts`) resta per la
   PR di accensione.
 

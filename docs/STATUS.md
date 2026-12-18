@@ -101,9 +101,9 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   domani 9–18 ogni 3 ore, riga di avviso, testi approvati). A = #2315
   (spenta). Prossimo: foto dal simulatore, accensione col sì dell'utente.
   File: `takeoffs/` (#2315) · `tasks/TASK-609.md`
-- **TASK-605 — Sport nuovi adatti alla forma** · ADR-0471; A1 in `main`
-  (#2326, 0120 al passo 52); A1b #2348 (passo 53); A2 #2357 (app «Soon»).
-  Poi l'accensione col sito (scelta utente 12-17). File: #2348, #2357 ·
+- **TASK-605 — Sport nuovi adatti alla forma** · ADR-0471; A1 e A2 in
+  `main` (#2326, #2357; 0120 al passo 52); A1b #2348 e A2b #2362 al passo 53.
+  Poi l'accensione col sito (scelta utente 12-17). File: #2348, #2362 ·
   `tasks/TASK-605.md`
 - **TASK-600 — I piani a forme** · ADR-0466; 0, A, B, C in `main`, A sul
   server (passo 49). D (interruttore acceso + nota alla prima apertura) in

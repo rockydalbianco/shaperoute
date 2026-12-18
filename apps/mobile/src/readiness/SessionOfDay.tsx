@@ -28,6 +28,8 @@ function titleOf(row: SessionRow): string {
   switch (row.kind) {
     case "run":
       return t("Run");
+    case "ride":
+      return t("Bike");
     case "gym":
       return t("Gym");
     case "stretch":
@@ -60,6 +62,29 @@ export function detailOf(row: SessionRow): string {
             minutes: row.minutes,
             pace: paceText(row.paceS),
           });
+    case "ride":
+      if (row.plan === "sweetSpot") {
+        return row.watts === null
+          ? t("{reps} × {minutes} min hard but steady, {rest} min easy between", {
+              reps: row.reps,
+              minutes: row.minutes,
+              rest: row.restMin,
+            })
+          : t("{reps} × {minutes} min at {low}–{high} W, {rest} min easy between", {
+              reps: row.reps,
+              minutes: row.minutes,
+              low: row.watts.low,
+              high: row.watts.high,
+              rest: row.restMin,
+            });
+      }
+      return row.watts === null
+        ? t("{minutes} min easy, at a pace you can talk at", { minutes: row.minutes })
+        : t("{minutes} min easy at {low}–{high} W", {
+            minutes: row.minutes,
+            low: row.watts.low,
+            high: row.watts.high,
+          });
     case "gym":
       return row.plan === "asPlanned"
         ? t("As planned")
@@ -75,14 +100,15 @@ export function detailOf(row: SessionRow): string {
 
 const SIGN: Readonly<Record<SessionRow["kind"], string>> = {
   run: "🏃",
+  ride: "🚴",
   gym: "🏋️",
   stretch: "🤸",
   yoga: "🧘",
 };
 
 /**
- * «Today's session» on the page «Ready today?» (TASK-603 part C1): a row a
- * sport of the last weeks, then on the easy days the stretching or the
+ * «Today's session» on the page «Ready today?» (TASK-603 parts C1 and C2):
+ * a row a sport of the last weeks (the bike in watts on the FTP), then on the easy days the stretching or the
  * yoga. A touch on these asks for their page (`onOpen`): the card opens it
  * over «Today», not over this page, as iOS shows one sheet over another
  * and the stretching session over it would not show (`SessionTargetPage`).

@@ -103,6 +103,7 @@ const DESTINATION_HINTS: readonly { activities: readonly string[]; hint: string 
     activities: [
       "cycling",
       "gravel_biking",
+      "e_biking",
       "mountain_biking",
       "inline_skating",
       "wheelchair",

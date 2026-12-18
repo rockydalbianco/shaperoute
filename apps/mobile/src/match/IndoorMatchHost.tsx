@@ -4,8 +4,12 @@ import { initialWindowMetrics, SafeAreaProvider } from "react-native-safe-area-c
 import { useSignUpAside } from "../gym/useSignUpAside";
 import type { DistanceReader } from "../health/distanceReader";
 import type { HeartReader } from "../health/heartSamples";
+import { CourtIndoorEnd } from "./CourtIndoorEnd";
+import { CourtIndoorScreen } from "./CourtIndoorScreen";
 import { IndoorMatchEnd } from "./IndoorMatchEnd";
 import { IndoorMatchScreen } from "./IndoorMatchScreen";
+import { useCourtIndoor } from "./useCourtIndoor";
+import { useCourtIndoorOutbox } from "./useCourtIndoorOutbox";
 import { useIndoorMatch } from "./useIndoorMatch";
 import { useIndoorOutbox } from "./useIndoorOutbox";
 
@@ -16,7 +20,8 @@ import { useIndoorOutbox } from "./useIndoorOutbox";
  * (pool/PoolSwimHost.tsx), with its own safe area. The matches saved go to
  * the API from here, those left from before too. Signed out, «Sign up or
  * log in» at its end shows the page of the profile, the match aside and
- * kept. `fetchFn`, `distance` and `heart` are for the tests.
+ * kept. A match of basketball, tennis or padel indoors (part D1b-A) the
+ * same, with its own screens and its own queue. `fetchFn`, `distance` and `heart` are for the tests.
  */
 export function IndoorMatchHost({
   fetchFn,
@@ -29,9 +34,39 @@ export function IndoorMatchHost({
 } = {}) {
   const { indoor, nowMs } = useIndoorMatch();
   const { save } = useIndoorOutbox(fetchFn);
+  const court = useCourtIndoor();
+  const courtOut = useCourtIndoorOutbox(fetchFn);
   const { aside, signIn } = useSignUpAside();
   if (indoor === null) {
-    return null;
+    if (court.indoor === null) {
+      return null;
+    }
+    return (
+      <Modal
+        visible={!aside}
+        animationType="slide"
+        statusBarTranslucent
+        onRequestClose={() => {}}
+      >
+        <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+          {court.indoor.match.endedMs === null ? (
+            <CourtIndoorScreen
+              key={court.indoor.key}
+              indoor={court.indoor}
+              nowMs={court.nowMs}
+            />
+          ) : (
+            <CourtIndoorEnd
+              indoor={court.indoor}
+              onSave={courtOut.save}
+              onSignIn={signIn}
+              {...(distance === undefined ? {} : { distance })}
+              {...(heart === undefined ? {} : { heart })}
+            />
+          )}
+        </SafeAreaProvider>
+      </Modal>
+    );
   }
   return (
     <Modal

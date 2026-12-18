@@ -343,7 +343,7 @@ test("who is on the map as the page draws them, the place as the server sent it"
         tone: "wheels",
         exact: false,
         mine: false,
-        paused: true,
+        paused: false,
         // No name on the map for who is not shown where they are.
         name: "",
         zone: zoneRadiusAtZoom0(GRACE.lat),

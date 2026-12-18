@@ -25,14 +25,14 @@
         "photo_url": null
       },
       "activity": "cycling",
-      "state": "paused",
+      "state": "live",
       "lat": 46.085609,
       "lon": 11.122316,
       "exact": false,
       "mine": false,
       "share_id": null,
-      "distance_m": 14850,
-      "duration_s": 2460
+      "distance_m": null,
+      "duration_s": null
     }
   ],
   "more": false

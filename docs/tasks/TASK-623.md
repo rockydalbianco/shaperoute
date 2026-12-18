@@ -47,7 +47,7 @@ lo fa».
 | D1 | Il bilanciere: peso e come si cambia | 20 kg (45 lb) di partenza; toccando la riga «Per side» si sceglie 20 / 15 / 10 kg (45 / 35 / 25 lb), salvato sul telefono per tutti gli esercizi | **Sì** (utente, 2026-12-18) |
 | D2 | I dischi che si hanno | Tutti accesi: 25, 20, 15, 10, 5, 2,5, 1,25 kg (45, 35, 25, 10, 5, 2,5 lb); nello stesso foglio si spengono quelli che la palestra non ha | **Sì** (utente, 2026-12-18) |
 | D3 | Quali esercizi mostrano i dischi | I 14 col bilanciere olimpico: panca piana, inclinata, declinata, presa stretta; squat, front squat; stacco, stacco rumeno; rematore col bilanciere; lento avanti; hip thrust; curl col bilanciere; girata, strappo. Fuori: Smith, T-bar, scrollate, tirate al mento, affondi, French press (spesso manubri o bilancieri diversi) | **Sì** (utente, 2026-12-18) |
-| D4 | Peso che coi dischi non si fa, o sotto il bilanciere | Il più vicino sotto, con «≈» (61 kg → «≈ Per side: 20»); uguale al bilanciere → «Just the bar»; sotto il bilanciere → niente riga | — |
+| D4 | Peso che coi dischi non si fa, o sotto il bilanciere | Il più vicino sotto, con «≈» (61 kg → «≈ Per side: 20»); uguale al bilanciere → «Just the bar»; sotto il bilanciere → niente riga | **Sì** (utente, 2026-12-18) |
 | D5 | Lo schema del riscaldamento (parte B) | Solo esercizi col bilanciere, 3 serie: 50 % × 8, 70 % × 5, 85 % × 2 del peso della prima serie, arrotondate in giù ai dischi (mai sotto il bilanciere); una serie sotto il bilanciere salta; segnate «W», grigie; fuori da record, volume, Coach e post | — |
 | D6 | I testi in cinque lingue | Tabella sotto, da approvare intera | — |
 

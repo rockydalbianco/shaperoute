@@ -274,7 +274,9 @@ Da fare con la parte B o in un seguito piccolo:
 - **N4**: docstring di `ResortWeather.series()`: l'arrotondamento per la
   privacy (~1 km) lo fa chi chiama.
 - **N5** (prodotto, per la parte B): età massima di una previsione vecchia
-  mostrata con «Older forecast…»; proposta all'utente.
+  mostrata con «Older forecast…». Risposta dell'utente il 2026-12-18:
+  «Sì, 6 ore» — oltre 6 ore da `updated_at` la scheda non si mostra (il
+  server dà `weather: null`).
 
 ## Fuori da questa versione
 

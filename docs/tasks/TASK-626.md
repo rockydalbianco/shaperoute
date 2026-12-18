@@ -164,6 +164,10 @@ identica a oggi. Le rotte del server sono nuove e innocue per l'app di prima.
   with …», niente posti presi da altri; ci si accorda nella chat del
   gruppo. `seats` 0–8 solo per `drive` (il primo `PUT` vuole 1–8; 0 solo
   cambiando).
+- **D3 — Da dove parte la macchina** (2026-12-19, «Sì, solo chat»):
+  nell'app **nessun punto, indirizzo o nota di partenza**; ci si accorda
+  nella chat del gruppo. La tabella non ha colonne di luogo né di testo
+  libero.
 
 ## Fuori da questa versione
 

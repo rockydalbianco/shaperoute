@@ -5453,6 +5453,10 @@ export const IT: Table = {
     "Senza, la seduta in bici va a sensazione.",
   "Enter an FTP between {min} and {max} W.": "Scrivi una FTP tra {min} e {max} W.",
   // end of TASK-603-C2
+  // TASK-622 A: the sunset in «Ready to fly» (texts approved 2026-12-18)
+  "Sunset {time}": "Tramonto {time}",
+  "Civil dusk {time}": "Fine crepuscolo {time}",
+  // end of TASK-622 A
   // TASK-614: recent foods and same as yesterday in the diary
   Recent: "Recenti",
   "Same as yesterday": "Come ieri",

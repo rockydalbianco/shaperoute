@@ -1,6 +1,6 @@
 # TASK-623 — Il bilanciere: dischi per lato e serie di riscaldamento
 
-**Stato**: Parte 0 chiusa il 2026-12-18 (scelte e testi approvati); prossima A
+**Stato**: Parte 0 chiusa il 2026-12-18; A = #2367 pronta (spenta); poi accensione col sì dell'utente, B dopo 613 e 620 B
 **Fase**: 0 documenti · A app (solo JS, OTA, spenta) · B contratto + server
 **Branch**: documenti su `docs/TASK-623-part-0`; A su
 `feat/TASK-623-a-plates-per-side` · numero dal Coordinatore (fork 7),
@@ -130,3 +130,8 @@ Parte B: la lista arriva con B (contratto delle serie, API, app).
   «Sì, approvo»: parte 0 chiusa. Prossimo: A su
   `feat/TASK-623-a-plates-per-side` da `main`, spenta; i18n al turno del
   Coordinatore.
+- 2026-12-18 — A = #2367 «pronta» 0d2dbc6e: conto dei dischi, riga «Per
+  side», foglio «Bar and plates», testi T1–T6 al turno i18n; interruttore
+  `PLATES_ON` spento. Nota: a parità di dischi si parte dal più grande
+  (85 kg con tutti i dischi = 25 + 5 + 2.5). Dove si riparte: dopo il
+  merge, PR di accensione col sì dell'utente, poi OTA dal Coordinatore.

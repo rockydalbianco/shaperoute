@@ -6669,6 +6669,7 @@ accounts_unavailable`. Tipi in `shared-types` (`GroupRunRequest`,
 | `PUT /group-runs/{id}/going` | «I'm going» | `204` |
 | `DELETE /group-runs/{id}/going` | «Not going» | `204` |
 | `GET /group-runs/{id}/going?limit=20&cursor=…` | chi va, l'organizzatore per primo | `200` `PeoplePage` |
+| `GET /group-runs/{id}/weather` | la previsione di MET Norway all'ora e al punto di ritrovo, nelle 48 ore prima (TASK-616, ADR-0477): `weather` (`at`, `temperature_c`, `symbol`, `wind_ms`, `precipitation_mm`, `updated_at`, `stale`) o `null` fuori finestra, iniziata, annullata, senza ora di MET o con MET muto; `source` «MET Norway». La stessa 404 di `GET /group-runs/{id}` per chi non la vede; il punto va a MET arrotondato a 2 decimali | `200` `OutingWeatherAnswer` |
 | `GET /users/{public_id}/group-runs` | quelle di un profilo: in arrivo e le ultime 20 finite | `200` `ProfileGroupRuns` |
 
 - **Il corpo di `POST`** è quello di `PUT /me/favorites/{key}` (il

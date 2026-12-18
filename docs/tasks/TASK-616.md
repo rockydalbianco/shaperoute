@@ -2,7 +2,8 @@
 
 **Stato**: In corso · parte 0 (solo documenti) chiusa il 2026-12-17: D1–D6,
 testi e frase della privacy approvati dall'utente; prossimo: la parte A
-(server) col via del Coordinatore, nel passo 53 o in quello dopo
+(server) = #2360 «pronta» 33ada898 (2026-12-18), poi il passo del server
+(53 o il dopo) col sì dell'utente
 **Fase**: 5 · **Branch**: `docs/TASK-616-part-0` (spinto senza PR, nel lotto
 del Coordinatore)
 **ADR**: ADR-0477 (accettata il 2026-12-17) · numero dal Coordinatore (fork 7)

@@ -51,7 +51,8 @@
       "group_name": null,
       "destination": null,
       "series_id": null,
-      "series_n": null
+      "series_n": null,
+      "series_every_weeks": null
     },
     {
       "id": "a41c7e02-9d5b-4f6a-b3c8-2e1d0f9a8b7c",
@@ -97,7 +98,8 @@
       "group_name": null,
       "destination": null,
       "series_id": null,
-      "series_n": null
+      "series_n": null,
+      "series_every_weeks": null
     }
   ]
 }

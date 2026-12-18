@@ -25,6 +25,8 @@ PLACED = {"placed_outline"}
 # before.
 LAPS = {"laps"}
 SWIM = {"laps", "lap_m", "turns"}
+# What a request prefers of its roads (TASK-601 B1): not in them either.
+PREFER = {"prefer"}
 
 
 def _load(name: str) -> Any:
@@ -37,7 +39,7 @@ def _names(model: type) -> set[str]:
 
 def test_an_anchored_request_is_the_engines_request_with_the_placement() -> None:
     data = _load("route-request-anchored.json")
-    assert set(data) == (_names(RouteRequest) - LAPS) | PLACEMENT
+    assert set(data) == (_names(RouteRequest) - LAPS - PREFER) | PLACEMENT
     assert data["placement"] in PLACEMENTS
     check_placement(data["placement"], data["fit"], data["activity"])
     request = RouteRequest(

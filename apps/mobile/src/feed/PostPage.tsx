@@ -17,7 +17,6 @@ import {
 import { dayLabel } from "../activities/activityText";
 import { isOnSnow, isTrackless } from "../activities/snow";
 import type { DrawingChoice } from "../api/drawings";
-import { GALLERY_ON } from "../api/gallery";
 import { cityName } from "../explore/recommendedRoutes";
 import { PostGear } from "../gear/PostGear";
 import { SleepCard } from "../health/SleepCard";
@@ -156,12 +155,14 @@ function Page({ post, onClose, onMap }: Props) {
     <View style={[styles.page, { paddingTop: insets.top }]}>
       <View style={styles.top}>
         <BackButton onPress={onClose} testID="post-back" />
-        {mine && GALLERY_ON && apiUrl !== null && state.status === "signedIn" && (
-          // The gallery's «…» of one's own post (TASK-596 part C).
+        {mine && apiUrl !== null && state.status === "signedIn" && (
+          // The «…» of one's own post: «Edit post» (TASK-621 part A) and the
+          // gallery's choices (TASK-596 part C).
           <OwnPostMenu
             apiUrl={apiUrl}
             token={state.session.token}
             drawingId={drawing.id}
+            startedAt={drawing.started_at}
             onSessionEnded={account.sessionEnded}
           />
         )}

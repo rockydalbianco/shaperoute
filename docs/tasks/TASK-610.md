@@ -356,8 +356,23 @@ dei giorni vengono da `Intl` nella lingua dell'app.
      facoltativi;
   4. l'admin che ha bloccato il creatore può fermare la serie ma non
      leggerla (GET 404): l'app deve tenerne conto.
-- **Parte B** (app, dietro `GROUP_SERIES_ON` spento): lista dei file al
-  Coordinatore prima del codice; le chiavi i18n aspettano il loro turno.
+- **A in main** (#2318, 8f8a5c49). **B1 server in main** (#2349,
+  cfc90b95, 2026-12-18): `series_every_weeks` su ogni uscita (LEFT JOIN
+  `FROM_RUNS`), lucchetto `FOR KEY SHARE OF gr, u SKIP LOCKED`, nit 1 e 2
+  fatti; fixture `group-run-series.json` in `NOT_READ_BY_THE_APP` finché B2
+  non lo legge (togliere la riga in B2).
+- **B2 app** (dietro `GROUP_SERIES_ON` spento), lista approvata dal
+  Coordinatore il 2026-12-17: nuovi `groupRuns/groupSeriesOn.ts`,
+  `groupRuns/groupSeries.ts` (+ test), `groupRuns/RepeatChoice.tsx` (+ test),
+  `packages/shared-types/test/groupSeries.test.ts`; poi
+  `shared-types/src/index.ts` (nit 3: `series_id`, `series_n`,
+  `series_every_weeks` facoltativi + tipi della serie), `GroupRunForm.tsx`,
+  `GroupRunPage.tsx` (404 della serie = pagina com'è oggi, con test),
+  `GroupRunsRow.tsx`, `groups/GroupOutings.tsx`, `groupRunsApi.ts` (tutti +
+  test), `api/fixtureContract.test.ts` (togliere `group-run-series`), i18n
+  it/de/fr/es con i soli testi approvati. **Ordine**: dopo 612 B su
+  `GroupRunPage.tsx` e i18n: partire da main quando 612 B è entrata. Nessun
+  testo nuovo senza dirlo al Coordinatore.
 
 ## Fuori da questa versione
 

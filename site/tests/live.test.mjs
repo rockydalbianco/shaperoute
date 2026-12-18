@@ -221,7 +221,7 @@ test("pace or speed as the app writes it, sport by sport", () => {
   assert.equal(measureOf("walking"), "pace");
   assert.equal(measureOf("hiking"), "pace");
   assert.equal(measureOf("xc_skiing"), "pace");
-  for (const ride of ["cycling", "gravel_biking", "mountain_biking", "inline_skating", "skiing"]) {
+  for (const ride of ["cycling", "gravel_biking", "e_biking", "mountain_biking", "inline_skating", "skiing"]) {
     assert.equal(measureOf(ride), "speed", ride);
   }
   assert.equal(measureOf("paddling"), "paddle");

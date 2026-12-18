@@ -35,7 +35,7 @@ import { distanceLabel } from "../units/format";
  * says (group_shape_rules.same_sport); any other only with itself. */
 const FAMILIES: readonly (readonly string[])[] = [
   ["running", "walking", "hiking"],
-  ["cycling", "gravel_biking", "mountain_biking"],
+  ["cycling", "gravel_biking", "e_biking", "mountain_biking"],
 ];
 
 export function sameSport(shapeActivity: string, runActivity: string): boolean {

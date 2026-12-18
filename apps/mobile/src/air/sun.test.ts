@@ -15,6 +15,7 @@ import {
  */
 
 const TRENTO: LatLon = [46.0679, 11.1211];
+const LEVICO: LatLon = [46.0128, 11.3016];
 const SYDNEY: LatLon = [-33.8688, 151.2093];
 const LOS_ANGELES: LatLon = [34.0522, -118.2437];
 const TROMSO: LatLon = [69.6492, 18.9553];
@@ -41,6 +42,27 @@ function expectNear(actual: number | null, expected: number): void {
 describe("eveningAt", () => {
   const cases: [string, LatLon, number, number, number, number, number, number][] = [
     // name, point, y, m, d, sunset (local), civil dusk (local), offset
+    // Levico Terme: timeanddate gives 16:31 or 16:32 for two points of it.
+    [
+      "Levico Terme in December",
+      LEVICO,
+      2026,
+      12,
+      21,
+      local(2026, 12, 21, 16, 31, 1),
+      local(2026, 12, 21, 17, 6, 1),
+      1,
+    ],
+    [
+      "Levico Terme in June",
+      LEVICO,
+      2026,
+      6,
+      21,
+      local(2026, 6, 21, 21, 9, 2),
+      local(2026, 6, 21, 21, 47, 2),
+      2,
+    ],
     [
       "Trento in December",
       TRENTO,

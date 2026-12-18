@@ -5479,4 +5479,8 @@ export const DE: Table = {
   // TASK-605 A2: the e-bike, «E-bike» in every language (the user's choice 2)
   "E-bike": "E-bike",
   // end of TASK-605 A2
+  // TASK-622 A: the sunset in «Ready to fly» (texts approved 2026-12-18)
+  "Sunset {time}": "Sonnenuntergang {time}",
+  "Civil dusk {time}": "Dämmerungsende {time}",
+  // end of TASK-622 A
 };

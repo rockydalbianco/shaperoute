@@ -1,5 +1,7 @@
 import type { LatLon } from "@shaperoute/shared-types";
 import { render, screen } from "@testing-library/react-native";
+import { readFileSync } from "fs";
+import { join } from "path";
 
 import { clockText } from "./flightUnits";
 import { eveningOf } from "./sun";
@@ -54,6 +56,31 @@ describe("SunsetLine", () => {
       mockPosition.current = { status };
       await render(<SunsetLine nowMs={DEC_21_NOON} />);
       expect(screen.queryByTestId("ready-sunset")).toBeNull();
+    },
+  );
+});
+
+describe("the position stays on the phone", () => {
+  it("asks nothing of the network while the row shows", async () => {
+    const fetchSpy = jest.spyOn(global, "fetch");
+    mockPosition.current = { status: "ok", point: TRENTO };
+    await render(<SunsetLine nowMs={DEC_21_NOON} />);
+    expect(screen.getByTestId("ready-sunset")).toBeTruthy();
+    expect(fetchSpy).not.toHaveBeenCalled();
+    fetchSpy.mockRestore();
+  });
+
+  it.each(["sun.ts", "SunsetLine.tsx", "sunsetSwitch.ts"])(
+    "%s imports no API, storage or file code",
+    (file) => {
+      const source = readFileSync(join(__dirname, file), "utf8");
+      const imports = [...source.matchAll(/from "([^"]+)"/g)].map((m) => m[1]);
+      for (const path of imports) {
+        expect(path).not.toMatch(
+          /api|storage|keptList|expo-file-system|secure-store|async-storage/i,
+        );
+      }
+      expect(source).not.toMatch(/\bfetch\(/);
     },
   );
 });

@@ -157,6 +157,13 @@ identica a oggi. Le rotte del server sono nuove e innocue per l'app di prima.
   a un'uscita «Everyone», non la vede e non può offrire né chiedere: il
   server non manda `rides` e risponde 403 a `PUT`/`DELETE`
   (`group_member_sql` nel `WHERE`); un membro che non va riceve 422.
+- **D2 — I posti** (2026-12-19, «Sì, così»): chi guida sceglie i posti
+  liberi con −/+ da **1 a 8** (partenza 3) e li cambia a mano man mano che
+  la macchina si riempie («Change seats»); a **0** la sua riga dice «Full»
+  e resta in elenco. **Nessuna prenotazione** dentro l'app: niente «Ride
+  with …», niente posti presi da altri; ci si accorda nella chat del
+  gruppo. `seats` 0–8 solo per `drive` (il primo `PUT` vuole 1–8; 0 solo
+  cambiando).
 
 ## Fuori da questa versione
 

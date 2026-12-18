@@ -2,9 +2,10 @@ import {
   ANY_MATCH_BADGES,
   BASKETBALL_BADGES,
   FOOTBALL_BADGES,
+  GOLF_BADGES,
   LONG_MATCH_M,
   MATCH_BADGES,
-  type MatchSportName,
+  type PlayedSportName,
   PROFILE_BADGES,
   type ProfileBadge,
   RACKET_BADGES,
@@ -57,26 +58,38 @@ export function badgeHow(badge: ProfileBadge, units: Units): string {
       return t("Publish a tennis or padel match with a set won.");
     case "ten_aces":
       return t("Publish tennis or padel matches with 10 aces of yours in all.");
+    case "first_par":
+      return t("Publish a round of golf with a hole at par or better.");
+    case "first_birdie":
+      return t("Publish a round of golf with a hole under par.");
+    case "under_100":
+      return t("Publish a full round of 18 holes in fewer than 100 strokes.");
+    case "under_90":
+      return t("Publish a full round of 18 holes in fewer than 90 strokes.");
   }
 }
 
 /** The badges of the drawings, first in PROFILE_BADGES: always listed. */
 const DRAWING_BADGES = 3;
 
-/** The badges of a group of sports, with those sports (TASK-552 part G4). */
+/** The badges of a group of sports, with those sports (TASK-552 part G4;
+ * golf, part G5). */
 type Group = {
   badges: readonly ProfileBadge[];
-  sports: readonly MatchSportName[];
+  sports: readonly PlayedSportName[];
 };
 
 const GROUPS: readonly Group[] = [
   {
     badges: ANY_MATCH_BADGES,
-    sports: ["football", "futsal", "basketball", "tennis", "padel"],
+    // A round of golf counts as a match (the user's choice of 2026-12-16):
+    // the API says `golf` only to an app that says `golf_badges`.
+    sports: ["football", "futsal", "basketball", "tennis", "padel", "golf"],
   },
   { badges: FOOTBALL_BADGES, sports: ["football", "futsal"] },
   { badges: BASKETBALL_BADGES, sports: ["basketball"] },
   { badges: RACKET_BADGES, sports: ["tennis", "padel"] },
+  { badges: GOLF_BADGES, sports: ["golf"] },
 ];
 
 /** The badges «Badges» lists: those of the drawings always; those of a
@@ -89,7 +102,7 @@ const GROUPS: readonly Group[] = [
 export function listedBadges(
   earned: ReadonlySet<ProfileBadge>,
   playsMatches: boolean | null,
-  matchSports: readonly MatchSportName[] | null = null,
+  matchSports: readonly PlayedSportName[] | null = null,
 ): ProfileBadge[] {
   const anyEarned = (badges: readonly ProfileBadge[]): boolean =>
     badges.some((badge) => earned.has(badge));
@@ -98,7 +111,7 @@ export function listedBadges(
     if (playsMatches === true || anyEarned(MATCH_BADGES)) {
       MATCH_BADGES.forEach((badge) => shown.add(badge));
     }
-    for (const badges of [BASKETBALL_BADGES, RACKET_BADGES]) {
+    for (const badges of [BASKETBALL_BADGES, RACKET_BADGES, GOLF_BADGES]) {
       if (anyEarned(badges)) {
         badges.forEach((badge) => shown.add(badge));
       }
@@ -124,7 +137,7 @@ type Props = {
   playsMatches?: boolean | null;
   /** The sports of its matches (TASK-552 part G4); null or absent from an
    * API, or an app, without the badges of a court. */
-  matchSports?: readonly MatchSportName[] | null;
+  matchSports?: readonly PlayedSportName[] | null;
 };
 
 /**

@@ -33,6 +33,11 @@ export const BADGE_ICONS: Record<ProfileBadge, string> = {
   first_three: "🎯",
   first_set: "🎾",
   ten_aces: "⚡",
+  // The badges of golf (TASK-552 part G5).
+  first_par: "⛳",
+  first_birdie: "🐦",
+  under_100: "🏌️",
+  under_90: "🏆",
 };
 
 /** What a badge says, in the app's language and units. */
@@ -68,6 +73,14 @@ export function badgeText(badge: ProfileBadge, units: Units): string {
       return t("First set won");
     case "ten_aces":
       return t("10 aces");
+    case "first_par":
+      return t("First par");
+    case "first_birdie":
+      return t("First birdie");
+    case "under_100":
+      return t("Under 100");
+    case "under_90":
+      return t("Under 90");
   }
 }
 

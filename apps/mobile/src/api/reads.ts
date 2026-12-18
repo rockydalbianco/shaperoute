@@ -3,6 +3,7 @@ import {
   PHOTOS_SOURCE,
   PLANS_READ,
   READS_COURT_BADGES,
+  READS_GOLF_BADGES,
   READS_PHOTO_URLS,
   RECIPES_READ,
   ROUTINES_READ,
@@ -10,6 +11,7 @@ import {
   SLEEP_SOURCE,
 } from "@shaperoute/shared-types";
 
+import { GOLF_ON } from "../golf/golfOn";
 import { sleepPostsOn } from "../health/sleepModules";
 import { COURT_MATCHES_ON } from "../match/courtOn";
 import { USER_RECIPES_ON } from "../nutrition/userRecipes/userRecipesOn";
@@ -100,10 +102,19 @@ export const SAYS: readonly string[] = [READS_PHOTO_URLS];
  * (`COURT_MATCHES_ON`, TASK-552 part G4), `court_badges`: the profile then
  * gives their badges, the matches of the five sports counted, and to its
  * owner the sports of its matches. Off, the app says what it said before
- * and the profile answers as before.
+ * and the profile answers as before. And, while golf is on (`GOLF_ON`,
+ * TASK-552 part G5), `golf_badges`: the badges of golf, a round counted as
+ * a match and `golf` among the owner's sports.
  */
-export function says(courtOn: boolean = COURT_MATCHES_ON): readonly string[] {
-  return courtOn ? [...SAYS, READS_COURT_BADGES] : SAYS;
+export function says(
+  courtOn: boolean = COURT_MATCHES_ON,
+  golfOn: boolean = GOLF_ON,
+): readonly string[] {
+  return [
+    ...SAYS,
+    ...(courtOn ? [READS_COURT_BADGES] : []),
+    ...(golfOn ? [READS_GOLF_BADGES] : []),
+  ];
 }
 
 /** The header, for `ask` (accounts.ts). */

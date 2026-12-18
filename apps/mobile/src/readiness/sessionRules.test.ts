@@ -1,8 +1,11 @@
 /**
- * The session of the day (TASK-603 part C1): one rule a test, the paces of
- * `runPace.ts`, at most two sports, the easy days with stretching or yoga.
+ * The session of the day (TASK-603 parts C1 and C2): one rule a test, the
+ * paces of `runPace.ts`, the watts of the FTP, at most two sports, the easy
+ * days with stretching or yoga.
  */
 import {
+  EASY_RIDE_MIN,
+  EASY_RIDE_TRAIN_MIN,
   EASY_RUN_MIN,
   EASY_RUN_TRAIN_MIN,
   REST_YOGA,
@@ -10,10 +13,12 @@ import {
   sessionOfDay,
   sessionWord,
   sportsOf,
+  wattsOf,
   WHOLE_BODY,
 } from "./sessionRules";
 
 const PACE = 300; // 5:00 a km over 10 km
+const FTP = 250; // watts
 
 function input(extra: Partial<SessionInput> = {}): SessionInput {
   return {
@@ -21,6 +26,7 @@ function input(extra: Partial<SessionInput> = {}): SessionInput {
     sports: ["run", "gym"],
     lastSport: "run",
     pace10kS: PACE,
+    ftpW: FTP,
     ...extra,
   };
 }
@@ -76,6 +82,58 @@ describe("run", () => {
   });
 });
 
+describe("bike", () => {
+  const ride = (extra: Partial<SessionInput> = {}) =>
+    sessionOfDay(input({ sports: ["ride"], ...extra }))[0];
+
+  it("Train: 2 × 20 min at sweet spot (88–94% of the FTP), 5 min easy between", () => {
+    expect(ride()).toEqual({
+      kind: "ride",
+      plan: "sweetSpot",
+      reps: 2,
+      minutes: 20,
+      restMin: 5,
+      watts: { low: 220, high: 235 },
+    });
+  });
+
+  it("Go easy: 45 min in zone 2 (56–75% of the FTP)", () => {
+    expect(ride({ readiness: { word: "easy", easyOnly: null } })).toEqual({
+      kind: "ride",
+      plan: "easy",
+      minutes: EASY_RIDE_MIN,
+      watts: { low: 140, high: 188 },
+    });
+  });
+
+  it("a «Train» day made easy: 60 min in zone 2", () => {
+    expect(ride({ readiness: { word: "train", easyOnly: "intensity" } })).toMatchObject(
+      {
+        plan: "easy",
+        minutes: EASY_RIDE_TRAIN_MIN,
+      },
+    );
+  });
+
+  it("Rest: no ride", () => {
+    const rows = sessionOfDay(
+      input({ sports: ["ride"], readiness: { word: "rest", easyOnly: null } }),
+    );
+    expect(rows.map((row) => row.kind)).toEqual(["yoga"]);
+  });
+
+  it("without an FTP, the same session by feel", () => {
+    for (const ftpW of [null, Number.NaN, 0, -5]) {
+      expect(ride({ ftpW })).toMatchObject({ plan: "sweetSpot", watts: null });
+    }
+  });
+
+  it("rounds the watts to whole numbers", () => {
+    expect(wattsOf({ low: 0.56, high: 0.75 }, 233)).toEqual({ low: 130, high: 175 });
+    expect(wattsOf({ low: 0.56, high: 0.75 }, null)).toBeNull();
+  });
+});
+
 describe("gym", () => {
   it("as planned, a set less, or none, as the word says", () => {
     const gym = (word: "train" | "easy" | "rest") =>
@@ -116,13 +174,13 @@ describe("the easy days", () => {
 });
 
 describe("the sports", () => {
-  it("keeps run and gym, at most two, in their order, once each", () => {
-    const rows = sessionOfDay(input({ sports: ["ride", "gym", "calm", "run", "gym"] }));
-    expect(rows.map((row) => row.kind)).toEqual(["gym", "run"]);
+  it("keeps run, bike and gym, at most two, in their order, once each", () => {
+    const rows = sessionOfDay(input({ sports: ["calm", "gym", "gym", "ride", "run"] }));
+    expect(rows.map((row) => row.kind)).toEqual(["gym", "ride"]);
   });
 
-  it("suggests nothing on a «Train» day without run or gym", () => {
-    expect(sessionOfDay(input({ sports: ["ride", "other"] }))).toEqual([]);
+  it("suggests nothing on a «Train» day without run, bike or gym", () => {
+    expect(sessionOfDay(input({ sports: ["calm", "other"] }))).toEqual([]);
     expect(sessionOfDay(input({ sports: [] }))).toEqual([]);
   });
 

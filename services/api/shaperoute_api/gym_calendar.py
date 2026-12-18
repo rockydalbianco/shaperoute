@@ -30,7 +30,12 @@ from shaperoute_api.accounts import (
     current_user,
 )
 from shaperoute_api.db import Database
-from shaperoute_api.gym_plans import OUTING_ACTIVITY, planned_on, program_of
+from shaperoute_api.gym_plans import (
+    COUNTED_AS,
+    OUTING_ACTIVITY,
+    planned_on,
+    program_of,
+)
 from shaperoute_api.schemas import ErrorBody
 
 # A month asked, as YYYY-MM. The year starts at 1000: PostgreSQL and
@@ -150,7 +155,8 @@ class GymCalendars:
                 params,
             ).fetchone()
             # The days with an activity of each sport: a run day of a plan
-            # done by a run (TASK-433 C), a day out by its sport (TASK-461 B).
+            # done by a run (TASK-433 C), a day out by its sport (TASK-461 B),
+            # a bike day by an e-bike ride too (COUNTED_AS, TASK-605 A2b).
             done: dict[str, set[int]] = {}
             for row in conn.execute(
                 "SELECT DISTINCT r.activity, extract(day FROM r.started_at AT"
@@ -161,10 +167,14 @@ class GymCalendars:
                 " AT TIME ZONE %(tz)s)",
                 {
                     **params,
-                    "sports": ["running", *sorted(set(OUTING_ACTIVITY.values()))],
+                    "sports": [
+                        "running",
+                        *sorted(set(OUTING_ACTIVITY.values()) | set(COUNTED_AS)),
+                    ],
                 },
             ).fetchall():
-                done.setdefault(row["activity"], set()).add(row["day"])
+                sport = COUNTED_AS.get(row["activity"], row["activity"])
+                done.setdefault(sport, set()).add(row["day"])
             ran = done.get("running", set())
             kept = conn.execute(
                 "SELECT key, name, days, created_at, program FROM gym_plans"

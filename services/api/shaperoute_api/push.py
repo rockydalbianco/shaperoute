@@ -565,6 +565,23 @@ TEXTS: dict[str, dict[str, str]] = {
         "es": "{name} ha organizado una nueva salida en {group}: {title}",
         "fr": "{name} a prévu une nouvelle sortie dans {group} : {title}",
     },
+    # A new repeating outing of a group (TASK-610, ADR-0473), every week or
+    # every 2 weeks (`number`), told once when it is born. Approved by the
+    # user 2026-12-16 («Sì, approvo»).
+    "group_outing_new_every_1": {
+        "en": "{name} planned a weekly outing in {group}: {title}",
+        "de": "{name} hat einen wöchentlichen Ausflug in {group} geplant: {title}",
+        "it": "{name} ha organizzato un'uscita ogni settimana in {group}: {title}",
+        "es": "{name} ha organizado una salida semanal en {group}: {title}",
+        "fr": "{name} a prévu une sortie chaque semaine dans {group} : {title}",
+    },
+    "group_outing_new_every_2": {
+        "en": "{name} planned an outing every 2 weeks in {group}: {title}",
+        "de": "{name} hat einen Ausflug alle 2 Wochen in {group} geplant: {title}",
+        "it": "{name} ha organizzato un'uscita ogni 2 settimane in {group}: {title}",
+        "es": "{name} ha organizado una salida cada 2 semanas en {group}: {title}",
+        "fr": "{name} a prévu une sortie toutes les 2 semaines dans {group} : {title}",
+    },
     "group_run_cancelled": {
         "en": "{name} cancelled {title}.",
         "de": "{name} hat {title} abgesagt.",
@@ -998,6 +1015,8 @@ def text_of(event: PushEvent, name: str, language: str | None) -> str:
         which = "live_cheer_many_one"
     if event.kind == "live_started" and not event.names:
         which = "live_started_plain"
+    if event.kind == "group_outing_new" and event.number in (1, 2):
+        which = f"group_outing_new_every_{event.number}"
     texts = TEXTS[which]
     template = texts.get(language or "en", texts["en"])
     names = event.names or {}

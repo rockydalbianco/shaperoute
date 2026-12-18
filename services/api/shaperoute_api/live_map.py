@@ -368,17 +368,21 @@ def _dot(row: DictRow) -> LiveMapDotBody | None:
                 other = (row[f"{side}_lat"], row[f"{side}_lon"])
             if distance_m(other, slow) < STILL_M:
                 return None
+    # The user's choice 18 (2026-12-12): no numbers for a stranger. The
+    # distance and time of now beside a place of five minutes ago would
+    # tell how far the person is from it. A stranger never gets a pause
+    # either: that share is not shown at all.
     return LiveMapDotBody(
         person=_person(row),
         activity=row["activity"],
-        state="paused" if row["paused"] else "live",
+        state="paused" if near and row["paused"] else "live",
         lat=lat,
         lon=lon,
         exact=near,
         mine=row["mine"],
         share_id=str(row["share_id"]) if near and row["opens"] else None,
-        distance_m=stats.get("distance_m"),
-        duration_s=stats.get("duration_s"),
+        distance_m=stats.get("distance_m") if near else None,
+        duration_s=stats.get("duration_s") if near else None,
     )
 
 

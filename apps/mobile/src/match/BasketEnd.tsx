@@ -78,29 +78,7 @@ export function BasketEnd({
   );
   return (
     <View style={styles.finish} testID="basket-end">
-      <Text style={styles.title}>{t("Final score")}</Text>
-      <View style={styles.score}>
-        <ScoreField
-          label={t("Us")}
-          value={match.scoreUs}
-          onChange={(value) => update((before) => basketSetScore(before, "us", value))}
-        />
-        <Text style={styles.dash}>–</Text>
-        <ScoreField
-          label={t("Them")}
-          value={match.scoreThem}
-          onChange={(value) =>
-            update((before) => basketSetScore(before, "them", value))
-          }
-        />
-      </View>
-      <Text style={styles.result} testID="basket-result">
-        {t(RESULT_LABELS[basketResultOf(match)])}
-      </Text>
-      {BASKET_KINDS.map((kind) => (
-        <Counter key={kind} match={match} kind={kind} update={update} />
-      ))}
-      <BasketTaps match={match} />
+      <BasketFinal match={match} update={update} />
       <CourtWhere
         sport="basketball"
         match={match}
@@ -138,6 +116,45 @@ export function BasketEnd({
         )}
       </View>
     </View>
+  );
+}
+
+/** The final score, the result, the six counts with + / − and the taps of
+ * a match of basketball: at the end of one recorded and of one indoors
+ * (part D1b-A, CourtIndoorEnd). */
+export function BasketFinal({
+  match,
+  update,
+}: {
+  match: BasketUnderWay;
+  update: Update;
+}) {
+  return (
+    <>
+      <Text style={styles.title}>{t("Final score")}</Text>
+      <View style={styles.score}>
+        <ScoreField
+          label={t("Us")}
+          value={match.scoreUs}
+          onChange={(value) => update((before) => basketSetScore(before, "us", value))}
+        />
+        <Text style={styles.dash}>–</Text>
+        <ScoreField
+          label={t("Them")}
+          value={match.scoreThem}
+          onChange={(value) =>
+            update((before) => basketSetScore(before, "them", value))
+          }
+        />
+      </View>
+      <Text style={styles.result} testID="basket-result">
+        {t(RESULT_LABELS[basketResultOf(match)])}
+      </Text>
+      {BASKET_KINDS.map((kind) => (
+        <Counter key={kind} match={match} kind={kind} update={update} />
+      ))}
+      <BasketTaps match={match} />
+    </>
   );
 }
 

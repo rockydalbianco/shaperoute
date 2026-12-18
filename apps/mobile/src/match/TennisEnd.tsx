@@ -88,28 +88,12 @@ export function TennisEnd({
       before.endedMs === null ? endTennis(before, lastMs ?? now()) : before,
     );
   }, [update, lastMs, now]);
-  const score = tennisScoreOf(match);
   const calories = numbers.energy !== null && (
     <Tile label={t("Calories")} value={numbers.energy} unit="kcal" energy />
   );
   return (
     <View style={styles.finish} testID="tennis-end">
-      <Text style={styles.title}>{t("Final score")}</Text>
-      <View style={styles.head}>
-        <Text style={styles.headSet} />
-        <Text style={styles.headSide}>{t("Us")}</Text>
-        <Text style={styles.headSide}>{t("Them")}</Text>
-      </View>
-      {Array.from({ length: setRowsOf(match) }, (_, index) => (
-        <SetRow key={index} match={match} index={index} update={update} />
-      ))}
-      <Text style={styles.result} testID="tennis-result">
-        {`${score.us}–${score.them} · ${t(RESULT_LABELS[tennisResultOf(match)])}`}
-      </Text>
-      {TENNIS_KINDS.map((kind) => (
-        <Counter key={kind} match={match} kind={kind} update={update} />
-      ))}
-      <TennisTaps match={match} />
+      <TennisFinal match={match} update={update} />
       <CourtWhere
         sport={sport}
         match={match}
@@ -144,6 +128,39 @@ export function TennisEnd({
         )}
       </View>
     </View>
+  );
+}
+
+/** The games of each set, the sets won and the result, the four counts
+ * with + / − and the taps of a match of tennis or padel: at the end of one
+ * recorded and of one indoors (part D1b-A, CourtIndoorEnd). */
+export function TennisFinal({
+  match,
+  update,
+}: {
+  match: TennisUnderWay;
+  update: Update;
+}) {
+  const score = tennisScoreOf(match);
+  return (
+    <>
+      <Text style={styles.title}>{t("Final score")}</Text>
+      <View style={styles.head}>
+        <Text style={styles.headSet} />
+        <Text style={styles.headSide}>{t("Us")}</Text>
+        <Text style={styles.headSide}>{t("Them")}</Text>
+      </View>
+      {Array.from({ length: setRowsOf(match) }, (_, index) => (
+        <SetRow key={index} match={match} index={index} update={update} />
+      ))}
+      <Text style={styles.result} testID="tennis-result">
+        {`${score.us}–${score.them} · ${t(RESULT_LABELS[tennisResultOf(match)])}`}
+      </Text>
+      {TENNIS_KINDS.map((kind) => (
+        <Counter key={kind} match={match} kind={kind} update={update} />
+      ))}
+      <TennisTaps match={match} />
+    </>
   );
 }
 

@@ -396,20 +396,26 @@ describe("the football and five-a-side mode (TASK-552 part B4b)", () => {
     matches: { choose: "Today match", matches: "Matches" },
   };
 
-  it("off until parts B, C, D and H together: the two sports as always", () => {
-    expect(isMatchesMode("football")).toBe(false);
-    expect(modeOf("football")).toBe("app");
-    expect(modeOf("futsal")).toBe("app");
-    expect(barPagesOf("futsal")).toBe(APP_PAGES);
-    expect(shellPagesOf("football", app, own)).toBe(app);
+  it("off: the two sports as always", () => {
+    expect(isMatchesMode("football", false)).toBe(false);
+    expect(modeOf("football", false)).toBe("app");
+    expect(modeOf("futsal", false)).toBe("app");
+    expect(shellPagesOf("football", app, own, false)).toBe(app);
   });
 
-  it("on, takes football and five-a-side only", () => {
+  it("on since part K (the user's «Accendi senza il golf», 2026-12-17)", () => {
+    expect(isMatchesMode("football")).toBe(true);
+    expect(barPagesOf("futsal")).toBe(MATCHES_PAGES);
+  });
+
+  it("on, takes the five field sports, not golf", () => {
     expect(isMatchesMode("football", true)).toBe(true);
     expect(modeOf("football", true)).toBe("matches");
     expect(modeOf("futsal", true)).toBe("matches");
-    expect(modeOf("basketball", true)).toBe("app");
-    expect(modeOf("tennis", true)).toBe("app");
+    expect(modeOf("basketball", true)).toBe("matches");
+    expect(modeOf("tennis", true)).toBe("matches");
+    expect(modeOf("padel", true)).toBe("matches");
+    expect(modeOf("golf", true)).toBe("app");
     expect(modeOf("paragliding", true)).toBe("flight");
     expect(modeOf("run", true)).toBe("app");
   });

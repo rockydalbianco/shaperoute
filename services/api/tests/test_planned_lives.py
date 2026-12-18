@@ -350,7 +350,8 @@ def test_a_live_in_the_feed_is_for_the_followers_of_before_it_began(
     # For everyone it is in the row of who follows, since when does not
     # matter: anyone with an account may open it.
     change = {"audience_feed": "everyone"}
-    client.patch(f"/me/live-shares/{share['id']}", json=change, headers=ada)
+    changed = client.patch(f"/me/live-shares/{share['id']}", json=change, headers=ada)
+    assert changed.is_success, changed.text
     assert ids(row(client, cleo)) == [share["id"]]
 
 

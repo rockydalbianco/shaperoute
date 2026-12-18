@@ -5496,4 +5496,18 @@ export const DE: Table = {
   "Enter an FTP between {min} and {max} W.":
     "Gib eine FTP zwischen {min} und {max} W ein.",
   // end of TASK-603-C2
+  // TASK-552 G5: the badges of golf (the user's yes of 2026-12-16)
+  "First par": "Erstes Par",
+  "First birdie": "Erstes Birdie",
+  "Under 100": "Unter 100",
+  "Under 90": "Unter 90",
+  "Publish a round of golf with a hole at par or better.":
+    "Veröffentliche eine Golfrunde mit einem Loch auf Par oder besser.",
+  "Publish a round of golf with a hole under par.":
+    "Veröffentliche eine Golfrunde mit einem Loch unter Par.",
+  "Publish a full round of 18 holes in fewer than 100 strokes.":
+    "Veröffentliche eine ganze Runde mit 18 Löchern in weniger als 100 Schlägen.",
+  "Publish a full round of 18 holes in fewer than 90 strokes.":
+    "Veröffentliche eine ganze Runde mit 18 Löchern in weniger als 90 Schlägen.",
+  // end of TASK-552 G5
 };

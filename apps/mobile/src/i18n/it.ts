@@ -5453,4 +5453,18 @@ export const IT: Table = {
     "Senza, la seduta in bici va a sensazione.",
   "Enter an FTP between {min} and {max} W.": "Scrivi una FTP tra {min} e {max} W.",
   // end of TASK-603-C2
+  // TASK-552 G5: the badges of golf (the user's yes of 2026-12-16)
+  "First par": "Primo par",
+  "First birdie": "Primo birdie",
+  "Under 100": "Sotto i 100",
+  "Under 90": "Sotto i 90",
+  "Publish a round of golf with a hole at par or better.":
+    "Pubblica un giro di golf con una buca al par o meglio.",
+  "Publish a round of golf with a hole under par.":
+    "Pubblica un giro di golf con una buca sotto il par.",
+  "Publish a full round of 18 holes in fewer than 100 strokes.":
+    "Pubblica un giro intero di 18 buche in meno di 100 colpi.",
+  "Publish a full round of 18 holes in fewer than 90 strokes.":
+    "Pubblica un giro intero di 18 buche in meno di 90 colpi.",
+  // end of TASK-552 G5
 };

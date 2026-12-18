@@ -165,6 +165,11 @@ END_MARGIN = timedelta(minutes=10)
 MAX_ASK_TRIES = 3
 # «… is OK» by email tried this many times (one a round), then logged.
 MAX_OK_TRIES = 10
+# … one every OK_RETRY_AFTER: ten tries cover about an hour.
+OK_RETRY_AFTER = timedelta(minutes=6)
+# Warnings one mailbox gets in a day, whoever warns (the user's choice of
+# 2026-12-12); «… is OK» after a warning that left is never held back.
+MAX_WARNINGS_PER_ADDRESS = 3
 # The contacts' link: the page's address, then this, then the token.
 ALERT_PREFIX = "c."
 
@@ -181,6 +186,8 @@ BAD_BACK_BY = (
 )
 NO_PUSH = "Turn on notifications: «Are you OK?» comes before your contacts are warned."
 NO_EMAILS = "Safety contacts by email are not available yet."
+CONTACT_PENDING = "This contact has not accepted yet: choose another one."
+UNKNOWN_REQUEST = "No safety request with this id."
 CONTACT_STOPPED = "This contact asked not to receive MuW emails: choose another one."
 ALREADY_ALERTED = "Your contacts were already warned for this live share."
 TOO_MANY_ARMS = "Too many check-ins armed: wait a minute."
@@ -273,7 +280,7 @@ class SafetyContactRequestBody(BaseModel):
         return self
 
 
-ContactState = Literal["ok", "stopped"]
+ContactState = Literal["ok", "pending", "stopped"]
 
 
 class SafetyContactBody(BaseModel):
@@ -284,8 +291,9 @@ class SafetyContactBody(BaseModel):
     person: PersonBody | None = None
     email: str | None = None
     state: ContactState = "ok"
-    """`stopped`: the address asked not to get MuW's emails since it was
-    saved; it cannot be chosen (the user's choice of 2026-12-12)."""
+    """`pending`: not accepted yet (part A4); `stopped`: the address asked
+    not to get MuW's emails since it was saved. Neither can be chosen (the
+    user's choices of 2026-12-12)."""
 
 
 class SafetyContactsBody(BaseModel):
@@ -373,19 +381,24 @@ class SafetyLetter:
     emails: tuple[str, ...]
     # For `alert`: the time of the last point, in the owner's hours.
     last: str = ""
+    # For `ok`: «I've arrived» rather than «I'm OK».
+    arrived: bool = False
 
 
 class SafetyMailer(Protocol):
     """What sends the emails (safety_email.py, part A2); the address is
     never logged."""
 
-    def added(self, owner_id: int, email: str) -> None:
-        """The one email to an address just saved as a contact: returns at
-        once, never raises."""
+    def added(self, owner_id: int, email: str, contact_id: str) -> None:
+        """The one email to an address just saved as a contact, with its
+        link to accept (part A4): returns at once, never raises."""
 
-    def warn(self, letter: SafetyLetter) -> tuple[str, ...]:
+    def warn(
+        self, letter: SafetyLetter, on_taken: Callable[[str], None] | None = None
+    ) -> tuple[str, ...]:
         """The letter to the contacts by email, sent before it returns: the
-        addresses that took it (the round sends it again to the others)."""
+        addresses that took it, each told to `on_taken` as soon as it did
+        (the round sends it again to the others)."""
 
 
 # The purpose of the contacts' links in the HMAC: the links «Don't send me
@@ -453,6 +466,7 @@ CHECKIN_FIELDS = (
     "asked_at",
     "alerted_at",
     "ok_at",
+    "ok_by",
 )
 CHECKIN_COLUMNS = ", ".join(f"c.{name}" for name in CHECKIN_FIELDS)
 CHECKIN_RETURNING = ", ".join(CHECKIN_FIELDS)
@@ -471,6 +485,7 @@ RELATED_SQL = (
 
 CONTACT_SQL = (
     "SELECT sc.id, sc.email, sc.contact_user_id, sc.created_at,"
+    " sc.accepted_at, sc.declined_at,"
     f" {stopped_sql('sc.email')} AS stopped,"
     f" {person_columns(True)}"
     " FROM safety_contacts sc"
@@ -480,10 +495,32 @@ CONTACT_SQL = (
 
 
 def _contact(row: DictRow) -> SafetyContactBody:
+    """A saved contact, or a check-in's copy (no consent columns: it was
+    accepted when chosen). A person who declined reads as pending: the
+    owner learns nothing more than that it does not come (it is not listed
+    either)."""
+    state: ContactState = "ok"
+    if "accepted_at" in row and row["accepted_at"] is None:
+        state = "pending"
     if row["contact_user_id"] is None:
-        state: ContactState = "stopped" if row["stopped"] else "ok"
+        if row["stopped"]:
+            state = "stopped"
         return SafetyContactBody(id=str(row["id"]), email=row["email"], state=state)
-    return SafetyContactBody(id=str(row["id"]), person=_person(row))
+    return SafetyContactBody(id=str(row["id"]), person=_person(row), state=state)
+
+
+class SafetyRequestBody(BaseModel):
+    """Someone who asked the account to be their safety contact."""
+
+    id: str
+    person: PersonBody
+    asked_at: datetime
+
+
+class SafetyRequestsBody(BaseModel):
+    """GET /me/safety-requests: fixtures/safety-requests.json."""
+
+    requests: list[SafetyRequestBody]
 
 
 @dataclass
@@ -502,7 +539,7 @@ class SafetyCheckins:
     def contacts(self, owner_id: int) -> SafetyContactsBody:
         with self.database.connect() as conn:
             rows = conn.execute(
-                CONTACT_SQL + " WHERE sc.owner_id = %(me)s"
+                CONTACT_SQL + " WHERE sc.owner_id = %(me)s AND sc.declined_at IS NULL"
                 " AND (sc.contact_user_id IS NULL OR NOT "
                 + apart_sql("%(me)s", "u.id")
                 + ") ORDER BY sc.created_at, sc.id",
@@ -556,7 +593,8 @@ class SafetyCheckins:
                     stopped = True
             if found is None and not stopped:
                 kept = conn.execute(
-                    "SELECT count(*) AS n FROM safety_contacts WHERE owner_id = %s",
+                    "SELECT count(*) AS n FROM safety_contacts WHERE owner_id = %s"
+                    " AND declined_at IS NULL",
                     (owner_id,),
                 ).fetchone()
                 assert kept is not None
@@ -589,7 +627,12 @@ class SafetyCheckins:
         assert row is not None
         mailer = self.mailer()
         if new and body.email is not None and mailer is not None:
-            mailer.added(owner_id, body.email)
+            mailer.added(owner_id, body.email, str(row["id"]))
+        if new and person_id is not None:
+            # «… asks you to be a safety contact»: in the bell too.
+            self._push(
+                PushEvent("safety_request", owner_id, person_id, key=str(row["id"]))
+            )
         return _contact(row), new
 
     def _address_refused(
@@ -600,7 +643,8 @@ class SafetyCheckins:
         these emails."""
         assert body.email is not None
         kept = conn.execute(
-            "SELECT count(*) AS n FROM safety_contacts WHERE owner_id = %s",
+            "SELECT count(*) AS n FROM safety_contacts WHERE owner_id = %s"
+            " AND declined_at IS NULL",
             (owner_id,),
         ).fetchone()
         assert kept is not None
@@ -628,12 +672,69 @@ class SafetyCheckins:
         """Removed twice, removed once; a check-in under way keeps its copy."""
         wanted = _uuid(contact_id, UNKNOWN_CONTACT)
         with self.database.connect() as conn:
+            # A person who declined stays declined: the row is kept (the
+            # owner cannot ask again), the answer is the same.
             gone = conn.execute(
-                "DELETE FROM safety_contacts WHERE id = %s AND owner_id = %s",
-                (wanted, owner_id),
-            ).rowcount
+                "WITH gone AS (DELETE FROM safety_contacts WHERE id = %(id)s"
+                " AND owner_id = %(me)s AND declined_at IS NULL RETURNING 1)"
+                " SELECT (SELECT count(*) FROM gone) + (SELECT count(*)"
+                " FROM safety_contacts WHERE id = %(id)s AND owner_id = %(me)s"
+                " AND declined_at IS NOT NULL) AS n",
+                {"id": wanted, "me": owner_id},
+            ).fetchone()["n"]
         if gone == 0:
             raise HTTPException(404, UNKNOWN_CONTACT)
+
+    # --- The requests, as the contact sees them ---
+
+    def requests(self, me: int) -> SafetyRequestsBody:
+        """Who asked the account to be their safety contact and is waiting
+        for an answer; nobody kept apart."""
+        with self.database.connect() as conn:
+            rows = conn.execute(
+                f"SELECT sc.id AS request_id, sc.created_at AS asked_at,"
+                f" {person_columns(True)}"
+                " FROM safety_contacts sc JOIN users u ON u.id = sc.owner_id"
+                " LEFT JOIN profile_photos p ON p.user_id = u.id"
+                " WHERE sc.contact_user_id = %(me)s AND sc.accepted_at IS NULL"
+                " AND sc.declined_at IS NULL"
+                f" AND NOT {apart_sql('%(me)s', 'u.id')}"
+                " ORDER BY sc.created_at, sc.id",
+                {"me": me},
+            ).fetchall()
+        return SafetyRequestsBody(
+            requests=[
+                SafetyRequestBody(
+                    id=str(r["request_id"]), person=_person(r), asked_at=r["asked_at"]
+                )
+                for r in rows
+            ]
+        )
+
+    def answer(self, me: int, request_id: str, accept: bool) -> None:
+        """«Accept» or «Decline», once: the same answer again is the same;
+        the other after it, or a request not the account's, 404. The owner
+        is told nothing either way (the bell, the push): a declined contact
+        only stops showing."""
+        wanted = _uuid(request_id, UNKNOWN_REQUEST)
+        column = "accepted_at" if accept else "declined_at"
+        now = self.now()
+        with self.database.connect() as conn:
+            changed = conn.execute(
+                f"UPDATE safety_contacts SET {column} = %s WHERE id = %s"
+                " AND contact_user_id = %s AND accepted_at IS NULL"
+                " AND declined_at IS NULL",
+                (now, wanted, me),
+            ).rowcount
+            if changed:
+                return
+            same = conn.execute(
+                f"SELECT 1 FROM safety_contacts WHERE id = %s"
+                f" AND contact_user_id = %s AND {column} IS NOT NULL",
+                (wanted, me),
+            ).fetchone()
+        if same is None:
+            raise HTTPException(404, UNKNOWN_REQUEST)
 
     # --- The check-in, from the app ---
 
@@ -666,10 +767,11 @@ class SafetyCheckins:
                 raise AccountError(422, "invalid_request", NO_PUSH)
             wanted = list(dict.fromkeys(body.contacts))
             chosen = conn.execute(
-                "SELECT sc.id, sc.contact_user_id, sc.email,"
+                "SELECT sc.id, sc.contact_user_id, sc.email, sc.accepted_at,"
                 f" {stopped_sql('sc.email')} AS stopped FROM safety_contacts sc"
                 " LEFT JOIN users u ON u.id = sc.contact_user_id"
                 " WHERE sc.owner_id = %(me)s AND sc.id = ANY(%(ids)s)"
+                " AND sc.declined_at IS NULL"
                 " AND (sc.contact_user_id IS NULL OR NOT "
                 + apart_sql("%(me)s", "u.id")
                 + ")",
@@ -679,6 +781,10 @@ class SafetyCheckins:
                 raise HTTPException(404, UNKNOWN_CONTACT)
             if any(row["stopped"] for row in chosen):
                 raise AccountError(422, "invalid_request", CONTACT_STOPPED)
+            # Never a contact who did not say yes (the user's choice of
+            # 2026-12-12).
+            if any(row["accepted_at"] is None for row in chosen):
+                raise AccountError(422, "invalid_request", CONTACT_PENDING)
             before = conn.execute(
                 "SELECT alerted_at FROM safety_checkins WHERE share_id = %s"
                 " FOR UPDATE",
@@ -781,7 +887,8 @@ class SafetyCheckins:
             elif state == "alerted":
                 told = conn.execute(
                     "UPDATE safety_checkins SET state = 'ok', ok_at = %s,"
-                    " updated_at = %s WHERE share_id = %s AND state = 'alerted'"
+                    " ok_by = 'ok', updated_at = %s"
+                    " WHERE share_id = %s AND state = 'alerted'"
                     f" RETURNING {CHECKIN_RETURNING}",
                     (now, now, share["id"]),
                 ).fetchone()
@@ -790,7 +897,8 @@ class SafetyCheckins:
                 # Warned, then ended by the round: the contacts are still
                 # told (the user's choice of 2026-12-12).
                 told = conn.execute(
-                    "UPDATE safety_checkins SET ok_at = %s WHERE share_id = %s"
+                    "UPDATE safety_checkins SET ok_at = %s, ok_by = 'ok'"
+                    " WHERE share_id = %s"
                     f" AND ok_at IS NULL RETURNING {CHECKIN_RETURNING}",
                     (now, share["id"]),
                 ).fetchone()
@@ -809,7 +917,8 @@ class SafetyCheckins:
             row = _checkin_row(conn, share["id"], lock=True)
             if row["state"] == "alerted" or _late_all_clear(row, now):
                 told = conn.execute(
-                    "UPDATE safety_checkins SET ok_at = %s WHERE share_id = %s"
+                    "UPDATE safety_checkins SET ok_at = %s, ok_by = 'arrived'"
+                    " WHERE share_id = %s"
                     f" AND ok_at IS NULL RETURNING {CHECKIN_RETURNING}",
                     (now, share["id"]),
                 ).fetchone()
@@ -897,12 +1006,18 @@ class SafetyCheckins:
                 " FROM safety_checkins c JOIN live_shares s ON s.id = c.share_id"
                 " WHERE c.ok_at IS NOT NULL AND c.ok_mailed_at IS NULL"
                 " AND c.ok_tries < %s AND c.ok_at > %s"
+                " AND (c.ok_tried_at IS NULL OR c.ok_tried_at <= %s)"
                 # Written to by the warning: at least one address.
                 " AND EXISTS (SELECT 1 FROM safety_checkin_contacts cc"
                 " WHERE cc.share_id = c.share_id AND cc.email IS NOT NULL"
                 " AND cc.told_at IS NOT NULL)"
                 " ORDER BY c.ok_at LIMIT %s",
-                (MAX_OK_TRIES, now - ALERT_LINK_LIFE, ROUND_LIMIT),
+                (
+                    MAX_OK_TRIES,
+                    now - ALERT_LINK_LIFE,
+                    now - OK_RETRY_AFTER,
+                    ROUND_LIMIT,
+                ),
             ).fetchall()
         moved = 0
         for row in rows:
@@ -1211,8 +1326,27 @@ class SafetyCheckins:
             # these emails while the pushes left. Those already written to
             # are not again.
             with self.database.connect() as conn:
-                emails = _emails_to_tell(conn, share_id, told=False)
+                emails = _emails_to_tell(conn, share_id, told=False, now=now)
+                capped = _over_the_cap(conn, share_id, now)
+            if capped:
+                log.warning(
+                    "safety check-ins: %d address(es) over the day's warnings"
+                    " (share %s)",
+                    capped,
+                    share_id,
+                )
             last_at = row["alert_last_at"]
+
+            def told_one(address: str) -> None:
+                # As soon as Resend took it: a round stopped half way does
+                # not write to it again.
+                with self.database.connect() as conn:
+                    conn.execute(
+                        "UPDATE safety_checkin_contacts SET told_at = %s"
+                        " WHERE share_id = %s AND email = %s",
+                        (now, share_id, address),
+                    )
+
             mailed = self._mail(
                 SafetyLetter(
                     kind="alert",
@@ -1230,15 +1364,9 @@ class SafetyCheckins:
                         if last_at is None
                         else clock_text(last_at, row["utc_offset_min"])
                     ),
-                )
+                ),
+                told_one,
             )
-            if mailed.taken:
-                with self.database.connect() as conn:
-                    conn.execute(
-                        "UPDATE safety_checkin_contacts SET told_at = %s"
-                        " WHERE share_id = %s AND email = ANY(%s)",
-                        (now, share_id, list(mailed.taken)),
-                    )
             if mailed.done:
                 with self.database.connect() as conn:
                     conn.execute(
@@ -1310,6 +1438,8 @@ class SafetyCheckins:
                     person["id"],
                     live_share_id=row["share_id"],
                     key=str(row["share_id"]),
+                    # «I've arrived» has a text of its own.
+                    reason="arrived" if row["ok_by"] == "arrived" else None,
                     time=time,
                 )
             )
@@ -1322,10 +1452,11 @@ class SafetyCheckins:
         most MAX_OK_TRIES times."""
         with self.database.connect() as conn:
             took = conn.execute(
-                "UPDATE safety_checkins SET ok_tries = ok_tries + 1"
+                "UPDATE safety_checkins SET ok_tries = ok_tries + 1,"
+                " ok_tried_at = %s"
                 " WHERE share_id = %s AND ok_mailed_at IS NULL AND ok_tries = %s"
                 " AND ok_tries < %s RETURNING ok_tries",
-                (row["share_id"], row["ok_tries"], MAX_OK_TRIES),
+                (now, row["share_id"], row["ok_tries"], MAX_OK_TRIES),
             ).fetchone()
             if took is None:
                 return False
@@ -1347,6 +1478,7 @@ class SafetyCheckins:
                 time=clock_text(row["ok_at"], row["utc_offset_min"]),
                 url=None,
                 emails=emails,
+                arrived=row["ok_by"] == "arrived",
             )
         )
         if not mailed.done:
@@ -1377,14 +1509,16 @@ class SafetyCheckins:
         pusher = self.pusher()
         return pusher is None or pusher.deliver(event)
 
-    def _mail(self, letter: SafetyLetter) -> Mailed:
+    def _mail(
+        self, letter: SafetyLetter, on_taken: Callable[[str], None] | None = None
+    ) -> Mailed:
         """The letter: the addresses that took it, and whether all did. No
         mailer (the emails off) or no address: nothing to send, done."""
         mailer = self.mailer()
         if mailer is None or not letter.emails:
             return Mailed((), True)
         try:
-            taken = mailer.warn(letter)
+            taken = mailer.warn(letter, on_taken)
         except Exception:
             log.exception("safety check-ins: the letter was not sent")
             return Mailed((), False)
@@ -1432,6 +1566,11 @@ def _people_to_tell(conn: Any, row: Any) -> list[DictRow]:
         "SELECT u.id, u.public_id, cc.told_at FROM safety_checkin_contacts cc"
         " JOIN users u ON u.id = cc.contact_user_id"
         " WHERE cc.share_id = %(share)s"
+        # A contact who said yes, and still keeps it: a pending one is never
+        # warned, whatever a copy says.
+        " AND EXISTS (SELECT 1 FROM safety_contacts sc"
+        " WHERE sc.owner_id = %(owner)s AND sc.contact_user_id = u.id"
+        " AND sc.accepted_at IS NOT NULL AND sc.declined_at IS NULL)"
         f" AND NOT {apart_sql('%(owner)s', 'u.id')}"
         " ORDER BY cc.n",
         {"share": row["share_id"], "owner": row["user_id"]},
@@ -1440,7 +1579,10 @@ def _people_to_tell(conn: Any, row: Any) -> list[DictRow]:
 
 
 def _emails_to_tell(
-    conn: Any, share_id: UUID, told: bool | None = None
+    conn: Any,
+    share_id: UUID,
+    told: bool | None = None,
+    now: datetime | None = None,
 ) -> tuple[str, ...]:
     """The check-in's contacts by email, but those that stopped them; with
     `told`, only those the warning was (True) or was not yet (False)
@@ -1450,14 +1592,47 @@ def _emails_to_tell(
         True: " AND cc.told_at IS NOT NULL",
         False: " AND cc.told_at IS NULL",
     }
+    # Before a warning: an address that said yes, and not over the day's
+    # warnings. «… is OK» goes to those the warning reached, whatever.
+    accepted = (
+        ""
+        if told
+        else " AND EXISTS (SELECT 1 FROM safety_contacts sc"
+        " JOIN live_shares s ON s.user_id = sc.owner_id WHERE s.id = cc.share_id"
+        f" AND sc.email IS NOT NULL AND {email_hash_sql('sc.email')}"
+        f" = {email_hash_sql('cc.email')} AND sc.accepted_at IS NOT NULL)"
+    )
+    capped = "" if told is not False or now is None else f" AND NOT {_OVER_THE_CAP}"
     rows = conn.execute(
         "SELECT cc.email FROM safety_checkin_contacts cc"
-        " WHERE cc.share_id = %s AND cc.email IS NOT NULL"
-        f" AND NOT {stopped_sql('cc.email')}{which[told]}"
+        " WHERE cc.share_id = %(share)s AND cc.email IS NOT NULL"
+        f" AND NOT {stopped_sql('cc.email')}{which[told]}{accepted}{capped}"
         " ORDER BY cc.n",
-        (share_id,),
+        {"share": share_id, "day": None if now is None else now - timedelta(days=1)},
     ).fetchall()
     return tuple(r["email"] for r in rows)
+
+
+# The mailbox of `cc.email` already warned MAX_WARNINGS_PER_ADDRESS times in
+# the last day, by any check-in.
+_OVER_THE_CAP = (
+    f"((SELECT count(*) FROM safety_checkin_contacts o WHERE o.email IS NOT NULL"
+    f" AND o.told_at > %(day)s"
+    f" AND {email_hash_sql('o.email')} = {email_hash_sql('cc.email')})"
+    f" >= {MAX_WARNINGS_PER_ADDRESS})"
+)
+
+
+def _over_the_cap(conn: Any, share_id: UUID, now: datetime) -> int:
+    """How many addresses of the check-in were left out of the warning for
+    the day's cap (for the log: never which)."""
+    row = conn.execute(
+        "SELECT count(*) AS n FROM safety_checkin_contacts cc"
+        " WHERE cc.share_id = %(share)s AND cc.email IS NOT NULL"
+        f" AND cc.told_at IS NULL AND {_OVER_THE_CAP}",
+        {"share": share_id, "day": now - timedelta(days=1)},
+    ).fetchone()
+    return int(row["n"]) if row else 0
 
 
 def _close(conn: Any, share_id: UUID, now: datetime) -> None:
@@ -1651,6 +1826,28 @@ def safety_checkin_routes() -> APIRouter:
         contact_id: str, checkins: Checkins, user: Me
     ) -> Response:
         checkins.remove(user.id, contact_id)
+        return Response(status_code=204)
+
+    @router.get("/me/safety-requests")
+    def safety_requests(checkins: Checkins, user: Me) -> SafetyRequestsBody:
+        return checkins.requests(user.id)
+
+    @router.post(
+        "/me/safety-requests/{request_id}/accept", status_code=204, responses=NOT_FOUND
+    )
+    def accept_safety_request(
+        request_id: str, checkins: Checkins, user: Me
+    ) -> Response:
+        checkins.answer(user.id, request_id, accept=True)
+        return Response(status_code=204)
+
+    @router.post(
+        "/me/safety-requests/{request_id}/decline", status_code=204, responses=NOT_FOUND
+    )
+    def decline_safety_request(
+        request_id: str, checkins: Checkins, user: Me
+    ) -> Response:
+        checkins.answer(user.id, request_id, accept=False)
         return Response(status_code=204)
 
     @router.put("/me/live-shares/{share_id}/checkin", responses=SHARE_ERRORS)

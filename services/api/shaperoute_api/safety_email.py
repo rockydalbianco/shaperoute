@@ -51,9 +51,10 @@ import urllib.request
 from collections.abc import Callable, Mapping
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import UTC, datetime, timedelta
 from html import escape
 from typing import Annotated, get_args
+from uuid import UUID
 
 from fastapi import APIRouter, FastAPI, Query, Request
 from fastapi.responses import HTMLResponse
@@ -64,12 +65,22 @@ from shaperoute_api.away_email import AwaySetup, language_sql
 from shaperoute_api.away_texts import ACCENT, ON_ACCENT
 from shaperoute_api.db import Database
 from shaperoute_api.resend_email import Email, Resend
-from shaperoute_api.safety_checkins import SafetyLetter, email_hash, email_key
+from shaperoute_api.safety_checkins import (
+    SafetyLetter,
+    email_hash,
+    email_key,
+    stopped_sql,
+)
 from shaperoute_api.strava_client import Call, Reply
 
 log = logging.getLogger(__name__)
 
 STOP_PATH = "/safety-email/stop"
+ACCEPT_PATH = "/safety-email/accept"
+ACCEPT_PURPOSE = b"safety-email-accept"
+ACCEPT_LINK_LIFE = timedelta(days=14)
+# base64url of 16 bytes of id, 4 of minutes and 16 of tag.
+ACCEPT_TOKEN_LENGTH = 48
 STOP_PURPOSE = b"safety-email-stop"
 NONCE_PURPOSE = b"safety-email-stop-nonce"
 PAD_PURPOSE = b"safety-email-stop-pad"
@@ -288,6 +299,67 @@ WORDS: Mapping[Language, SafetyWords] = {
     ),
 }
 WRONG_LINK = "This link does not work."
+
+
+@dataclass(frozen=True)
+class ConsentWords:
+    """The words of part A4 (the user's «Sì, approvo» of 2026-12-16, the
+    five languages shown): «I've arrived» to the contacts, and accepting."""
+
+    arrived_subject: str
+    arrived: str
+    accept_line: str
+    accept_button: str
+    accept_ask: str
+    accept_done: str
+
+
+CONSENT_WORDS: Mapping[Language, ConsentWords] = {
+    "en": ConsentWords(
+        arrived_subject="{name} is back",
+        arrived="{name} is back: they ended the activity at {time}.",
+        accept_line="Until you accept, MuW won't warn you about {name}.",
+        accept_button="Accept",
+        accept_ask="Be a safety contact for {name}?",
+        accept_done="Done: MuW will warn you if {name} isn't back in time.",
+    ),
+    "it": ConsentWords(
+        arrived_subject="{name} è al sicuro",
+        arrived="{name} è al sicuro: ha chiuso l'attività alle {time}.",
+        accept_line="Finché non accetti, MuW non ti avvisa per {name}.",
+        accept_button="Accetto",
+        accept_ask="Fare da contatto di sicurezza per {name}?",
+        accept_done="Fatto: MuW ti avvisa se {name} non torna in tempo.",
+    ),
+    "de": ConsentWords(
+        arrived_subject="{name} ist zurück",
+        arrived="{name} ist zurück: Aktivität um {time} beendet.",
+        accept_line="Solange du nicht annimmst, warnt dich MuW nicht wegen {name}.",
+        accept_button="Annehmen",
+        accept_ask="Sicherheitskontakt für {name} sein?",
+        accept_done=(
+            "Erledigt: MuW warnt dich, wenn {name} nicht rechtzeitig zurück ist."
+        ),
+    ),
+    "es": ConsentWords(
+        arrived_subject="{name} ha vuelto",
+        arrived="{name} ha vuelto: terminó la actividad a las {time}.",
+        accept_line="Hasta que aceptes, MuW no te avisará por {name}.",
+        accept_button="Acepto",
+        accept_ask="¿Ser contacto de seguridad de {name}?",
+        accept_done="Hecho: MuW te avisará si {name} no vuelve a tiempo.",
+    ),
+    "fr": ConsentWords(
+        arrived_subject="{name} est de retour",
+        arrived="{name} est de retour : activité terminée à {time}.",
+        accept_line="Tant que tu n'acceptes pas, MuW ne te préviendra pas pour {name}.",
+        accept_button="J'accepte",
+        accept_ask="Être contact de sécurité pour {name} ?",
+        accept_done=(
+            "C'est fait : MuW te préviendra si {name} n'est pas de retour à temps."
+        ),
+    ),
+}
 
 # The sports of a live share with a map, as the app names them (its
 # translations, apps/mobile/src/sports/*.ts and i18n). One not here: the
@@ -524,6 +596,51 @@ class SafetyStopLinks:
         return hashed
 
 
+@dataclass(frozen=True)
+class SafetyAcceptLinks:
+    """The link «Accept» of the «… added you» email (part A4): the contact's
+    id and the time it was made, with an HMAC of the same secret and a
+    purpose of its own. It lasts ACCEPT_LINK_LIFE, has one spelling, and
+    names nobody: the address is not in it."""
+
+    secret: bytes = field(repr=False)
+    base_url: str
+
+    def _tag(self, raw: bytes) -> bytes:
+        message = ACCEPT_PURPOSE + b":" + raw
+        return hmac.new(self.secret, message, hashlib.sha256).digest()[:TAG_BYTES]
+
+    def token(self, contact_id: UUID, made: datetime) -> str:
+        raw = contact_id.bytes + int(made.timestamp() // 60).to_bytes(4, "big")
+        return base64.urlsafe_b64encode(raw + self._tag(raw)).rstrip(b"=").decode()
+
+    def url(self, contact_id: UUID, made: datetime, language: Language) -> str:
+        return (
+            f"{self.base_url}{ACCEPT_PATH}?t={self.token(contact_id, made)}"
+            f"&l={language}"
+        )
+
+    def contact_of(self, token: str, now: datetime) -> UUID | None:
+        """The contact of a token still alive, or None."""
+        if len(token) != ACCEPT_TOKEN_LENGTH or not TOKEN_CHARS.fullmatch(token):
+            return None
+        try:
+            whole = base64.urlsafe_b64decode(token + "=" * (-len(token) % 4))
+        except ValueError:
+            return None
+        raw, tag = whole[:20], whole[20:]
+        if len(raw) != 20 or not hmac.compare_digest(tag, self._tag(raw)):
+            return None
+        contact_id = UUID(bytes=raw[:16])
+        made = datetime.fromtimestamp(int.from_bytes(raw[16:], "big") * 60, UTC)
+        if not made <= now < made + ACCEPT_LINK_LIFE:
+            return None
+        # One spelling only.
+        if not hmac.compare_digest(self.token(contact_id, made), token):
+            return None
+        return contact_id
+
+
 def send_quickly(call: Call) -> Reply:
     """strava_client.send_over_network with SEND_TIMEOUT_S."""
     request = urllib.request.Request(
@@ -598,6 +715,7 @@ class SafetyEmails:
     database: Database
     resend: Resend
     links: SafetyStopLinks
+    accepts: SafetyAcceptLinks
     now: Callable[[], datetime] = now_utc
     # Where «added you» is sent from: a thread; the tests run it at once.
     run: Callable[[Callable[[], None]], object] | None = None
@@ -618,6 +736,7 @@ class SafetyEmails:
             database,
             Resend(away.resend.key, away.resend.sender, send=send_quickly),
             SafetyStopLinks(away.links.secret, away.links.base_url),
+            SafetyAcceptLinks(away.links.secret, away.links.base_url),
         )
 
     @property
@@ -669,16 +788,16 @@ class SafetyEmails:
 
     # --- SafetyMailer ---
 
-    def added(self, owner_id: int, email: str) -> None:
+    def added(self, owner_id: int, email: str, contact_id: str) -> None:
         """«… added you», in a thread: the caller does not wait, and it
         never raises (a pool already closed at shutdown is logged)."""
         assert self.run is not None
         try:
-            self.run(lambda: self._send_added(owner_id, email))
+            self.run(lambda: self._send_added(owner_id, email, UUID(contact_id)))
         except Exception:
             log.exception("safety email: an «added you» could not be queued")
 
-    def _send_added(self, owner_id: int, email: str) -> None:
+    def _send_added(self, owner_id: int, email: str, contact_id: UUID) -> None:
         try:
             if self._stopped((email,)):
                 return
@@ -694,14 +813,19 @@ class SafetyEmails:
                 return
             language = language_of(owner["language"])
             words = WORDS[language]
+            consent = CONSENT_WORDS[language]
             name = owner["username"]
+            accept = self.accepts.url(contact_id, self.now(), language)
             sent = self.resend.deliver(
                 self._email(
                     email,
                     language,
                     words.added_subject.format(name=name),
-                    [words.added.format(name=name)],
-                    None,
+                    [
+                        words.added.format(name=name),
+                        consent.accept_line.format(name=name),
+                    ],
+                    (consent.accept_button, accept),
                     f"safety-added-{owner_id}",
                 )
             )
@@ -710,7 +834,9 @@ class SafetyEmails:
         except Exception:
             log.exception("safety email: an «added you» failed")
 
-    def warn(self, letter: SafetyLetter) -> tuple[str, ...]:
+    def warn(
+        self, letter: SafetyLetter, on_taken: Callable[[str], None] | None = None
+    ) -> tuple[str, ...]:
         """The letter to each address of `letter`, but those stopped and a
         second one of the same mailbox: the addresses Resend took. The
         caller sends it again later to the others; the Idempotency-Key
@@ -734,6 +860,11 @@ class SafetyEmails:
                 if letter.url is None
                 else (words.link.format(last=letter.last or letter.time), letter.url)
             )
+        elif letter.arrived:
+            consent = CONSENT_WORDS[language]
+            subject = consent.arrived_subject.format(name=name)
+            lines = [consent.arrived.format(name=name, time=letter.time)]
+            link = None
         else:
             subject = words.ok_subject.format(name=name)
             lines = [words.ok.format(name=name, time=letter.time)]
@@ -755,9 +886,38 @@ class SafetyEmails:
             )
             if self.resend.deliver(email) is not None:
                 taken.append(to)
+                if on_taken is not None:
+                    on_taken(to)
         return tuple(taken)
 
     # --- The page of the link ---
+
+    def owner_of(self, contact_id: UUID) -> str | None:
+        """Who asked, for the page: an address contact still waiting or
+        accepted; None for one declined, stopped or gone."""
+        with self.database.connect() as conn:
+            row = conn.execute(
+                "SELECT u.username FROM safety_contacts sc"
+                " JOIN users u ON u.id = sc.owner_id WHERE sc.id = %s"
+                " AND sc.email IS NOT NULL AND sc.declined_at IS NULL"
+                f" AND NOT {stopped_sql('sc.email')}",
+                (contact_id,),
+            ).fetchone()
+        return None if row is None else str(row["username"])
+
+    def accept(self, contact_id: UUID) -> str | None:
+        """The contact accepted: once (an accepted one stays as it was). A
+        contact declined, stopped or gone is not brought back: None."""
+        with self.database.connect() as conn:
+            row = conn.execute(
+                "UPDATE safety_contacts sc"
+                " SET accepted_at = coalesce(sc.accepted_at, %s)"
+                " FROM users u WHERE u.id = sc.owner_id AND sc.id = %s"
+                " AND sc.email IS NOT NULL AND sc.declined_at IS NULL"
+                f" AND NOT {stopped_sql('sc.email')} RETURNING u.username",
+                (self.now(), contact_id),
+            ).fetchone()
+        return None if row is None else str(row["username"])
 
     def stop(self, hashed: bytes) -> None:
         """The address of `hashed` gets no more of these emails. Twice,
@@ -812,6 +972,56 @@ def safety_email_routes() -> APIRouter:
             f'font-weight:600">{escape(words.stop_button)}</button></form>'
         )
         return HTMLResponse(_page(language, [words.ask], form), 200, PAGE_HEADERS)
+
+    def accepting(
+        request: Request, t: str, lang: str
+    ) -> tuple[SafetyEmails, UUID | None, Language, HTMLResponse | None]:
+        emails: SafetyEmails = request.app.state.safety_emails
+        language = language_of(lang)
+        client = request.client.host if request.client else "unknown"
+        wait = views.wait_s(client)
+        if wait > 0:
+            headers = {**PAGE_HEADERS, "Retry-After": str(math.ceil(wait))}
+            busy = HTMLResponse(_page("en", [TOO_MANY]), 429, headers)
+            return emails, None, language, busy
+        contact_id = emails.accepts.contact_of(t, emails.now())
+        if contact_id is None:
+            wrong = HTMLResponse(_page("en", [WRONG_LINK]), 404, PAGE_HEADERS)
+            return emails, None, language, wrong
+        return emails, contact_id, language, None
+
+    @router.get(ACCEPT_PATH, response_class=HTMLResponse)
+    def ask_accept(request: Request, t: Token = "", lang: Lang = "en") -> HTMLResponse:
+        # Opening the link accepts nothing: mail filters open links.
+        emails, contact_id, language, refused = accepting(request, t, lang)
+        if refused is not None:
+            return refused
+        assert contact_id is not None
+        name = emails.owner_of(contact_id)
+        if name is None:
+            return HTMLResponse(_page("en", [WRONG_LINK]), 404, PAGE_HEADERS)
+        consent = CONSENT_WORDS[language]
+        action = f"{ACCEPT_PATH}?t={escape(t)}&l={language}"
+        form = (
+            f'<form method="post" action="{action}">'
+            f'<button type="submit" style="background:{ACCENT};color:{ON_ACCENT};'
+            "border:0;padding:12px 24px;border-radius:24px;font-size:16px;"
+            f'font-weight:600">{escape(consent.accept_button)}</button></form>'
+        )
+        page = _page(language, [consent.accept_ask.format(name=name)], form)
+        return HTMLResponse(page, 200, PAGE_HEADERS)
+
+    @router.post(ACCEPT_PATH, response_class=HTMLResponse)
+    def accept(request: Request, t: Token = "", lang: Lang = "en") -> HTMLResponse:
+        emails, contact_id, language, refused = accepting(request, t, lang)
+        if refused is not None:
+            return refused
+        assert contact_id is not None
+        name = emails.accept(contact_id)
+        if name is None:
+            return HTMLResponse(_page("en", [WRONG_LINK]), 404, PAGE_HEADERS)
+        done = CONSENT_WORDS[language].accept_done.format(name=name)
+        return HTMLResponse(_page(language, [done]), 200, PAGE_HEADERS)
 
     # The button of the page, and the mail app's one-click unsubscribe.
     @router.post(STOP_PATH, response_class=HTMLResponse)

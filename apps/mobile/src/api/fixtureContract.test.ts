@@ -129,6 +129,7 @@ const NOT_READ_BY_THE_APP = new Set([
   "safety-checkin",
   "safety-contacts",
   "safety-live-view",
+  "safety-requests",
   // Nor does any app plan sailing yet (TASK-533 part G3 reads it).
   "api-error-sea-distance",
   // No app screen shows a repeating outing yet (TASK-610 part B2 reads it).

@@ -7,6 +7,7 @@ import contactRequest from "../fixtures/safety-contact-request.json" with { type
 import contacts from "../fixtures/safety-contacts.json" with { type: "json" };
 import view from "../fixtures/safety-live-view.json" with { type: "json" };
 import pushData from "../fixtures/safety-push-data.json" with { type: "json" };
+import requests from "../fixtures/safety-requests.json" with { type: "json" };
 import {
   LIVE_PAUSED_UPDATE_EVERY_S,
   LIVE_UPDATE_EVERY_S,
@@ -23,6 +24,7 @@ import {
   type SafetyContacts,
   type SafetyLiveView,
   type SafetyPushData,
+  type SafetyRequests,
 } from "../src/index.ts";
 
 // The same fixtures are checked by the API's test_safety_checkins.py
@@ -45,6 +47,10 @@ test("a contact that stopped the emails says so, and older answers mean ok", () 
     (c) => c.state === "stopped",
   );
   assert.equal(stopped.length, 1);
+  const pending = (contacts as SafetyContacts).contacts.filter(
+    (c) => c.state === "pending",
+  );
+  assert.equal(pending.length, 1);
   assert.equal(stopped[0]?.person, null);
 });
 
@@ -86,4 +92,10 @@ test("the waits hold together", () => {
   assert.ok(SAFETY_ANSWER_WITHIN_S < SAFETY_STILL_AFTER_S);
   // The token of a live link never has a dot: the prefix tells them apart.
   assert.ok(SAFETY_ALERT_PREFIX.endsWith("."));
+});
+
+test("a request names who asked, and when", () => {
+  const [request] = (requests as SafetyRequests).requests;
+  assert.ok(request?.person.username);
+  assert.ok(Date.parse(request?.asked_at ?? "") > 0);
 });

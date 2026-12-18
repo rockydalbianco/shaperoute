@@ -1401,6 +1401,15 @@ sì dell'utente); le foto al simulatore delle tre schermate al chiuso; il
 controllo di App Privacy; l'accensione dei sei sport insieme
 (`COURT_MATCHES_ON`), con l'`indoor_court` in `this_app` di `reads.json`.
 
+**Controllo App Privacy della D1b** (2026-12-18): l'etichetta **non
+cambia**. La partita al chiuso dei tre sport legge da Apple Salute la
+distanza a piedi e di corsa e il battito nel suo tempo, li tiene con la
+partita sul server, collegati alla persona, per il funzionamento, senza
+tracciamento: gli stessi tipi già dichiarati, «Fitness» (dalla 1.0,
+2026-10-10) e «Health» (dal 2026-11-10, TASK-409), con lo stesso scopo
+della partita al chiuso di calcio (B6b). Nessun tipo né scopo nuovo:
+niente da chiedere all'utente. A2 #2336 in main il 2026-12-17.
+
 **D1b-A2 — le schermate** (dopo la A1):
 
 ```

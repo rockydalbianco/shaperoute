@@ -12,6 +12,7 @@ import {
 } from "../theme/tokens";
 import { BASKET_POSITIONS, type BasketPosition, type BasketSetup } from "./basketState";
 import { BASKET_POSITION_LABELS } from "./basketText";
+import { CourtIndoorSwitch, useCourtIndoors } from "./CourtIndoorSwitch";
 import { Chip, NameField, POSITION_TITLE } from "./MatchStart";
 
 /**
@@ -19,17 +20,20 @@ import { Chip, NameField, POSITION_TITLE } from "./MatchStart";
  * 0 choice 6), over the recording just started, as football's sheet
  * (MatchStart): the two teams (the names used before come back as choices,
  * the same as football's) and the position of the five. Each may stay
- * empty: «Done» with nothing chosen goes on to the match.
- *
- * No «Indoors» here yet: a match of basketball without the GPS waits for
- * its part of the API (D1b).
+ * empty: «Done» with nothing chosen goes on to the match. «Indoors»
+ * (part D1b-A), remembered, plays it without the GPS over the app, while
+ * the court matches are on (CourtIndoorSwitch).
  */
-type Props = { onDone: (setup: BasketSetup) => void };
+type Props = {
+  /** `indoors`: «Indoors» was on at «Done». */
+  onDone: (setup: BasketSetup, indoors: boolean) => void;
+};
 
 export function BasketStart({ onDone }: Props) {
   const [team, setTeam] = useState("");
   const [opponent, setOpponent] = useState("");
   const [position, setPosition] = useState<BasketPosition | null>(null);
+  const indoors = useCourtIndoors("basketball");
   return (
     <View style={styles.box} testID="basket-start">
       <NameField side="team" label={t("Your team")} value={team} onChange={setTeam} />
@@ -50,10 +54,11 @@ export function BasketStart({ onDone }: Props) {
           />
         ))}
       </View>
+      <CourtIndoorSwitch sport="basketball" />
       <Pressable
         style={styles.done}
         accessibilityRole="button"
-        onPress={() => onDone({ team, opponent, position })}
+        onPress={() => onDone({ team, opponent, position }, indoors)}
       >
         <Text style={styles.doneText}>{t("Done")}</Text>
       </Pressable>

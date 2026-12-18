@@ -1227,11 +1227,13 @@ export const WHEELCHAIR_BEST_DISTANCES = ["1k", "5k"] as const;
  */
 export interface PersonalBest {
   /** A gravel or an MTB ride's bests are their own (TASK-378, ADR-0322), a
-   * skate's (TASK-380, ADR-0324) and a wheelchair's (TASK-414, ADR-0343). */
+   * skate's (TASK-380, ADR-0324) and a wheelchair's (TASK-414, ADR-0343),
+   * an e-bike ride's too (TASK-605, ADR-0471). */
   sport:
     | "running"
     | "cycling"
     | "gravel_biking"
+    | "e_biking"
     | "mountain_biking"
     | "inline_skating"
     | "wheelchair";
@@ -1649,6 +1651,15 @@ interface DrawingFields {
    * then, on one's own post too. Missing from an API before it: no link.
    */
   linkable?: boolean;
+  /**
+   * Its owner leaves «Links to my posts» on and the drawing is not hidden
+   * (TASK-482 part E, ADR-0391): the app offers «Share link» to everyone
+   * who sees it, on a «Followers» post and on one with no line too, and the
+   * link opens the post in the app for whoever may see it there. The page
+   * of the link still goes by `linkable` alone. Missing from an API before
+   * it: only `linkable` says there is a link.
+   */
+  post_links_on?: boolean;
   /**
    * Other members who see the drawing may make a photo with its line, its
    * owner's username, the distance and the time, and share it outside the
@@ -3341,7 +3352,8 @@ export interface PostLink {
 /**
  * GET and PUT /me/post-links: «Links to my posts», on from the start. Off,
  * no link to the account's drawings works, its owner's own included, and
- * none of them is `linkable`.
+ * none of them is `linkable`, nor `post_links_on` (TASK-482 part E): no
+ * «Share link» in the app either, for anyone.
  */
 export interface PostLinksSwitch {
   post_links: boolean;

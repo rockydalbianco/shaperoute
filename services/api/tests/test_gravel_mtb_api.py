@@ -215,8 +215,17 @@ def _ride(km: float, kmh: float) -> list[TrackPoint]:
 
 def test_gravel_and_mtb_have_a_ride_s_bests_of_their_own() -> None:
     sports: tuple[Sport, ...] = get_args(Sport)
-    # A skate between them since TASK-380, and a wheelchair since TASK-414.
-    assert sports == ("running", "cycling", MTB, "inline_skating", "wheelchair", GRAVEL)
+    # A skate between them since TASK-380, a wheelchair since TASK-414, and
+    # the e-bike after them since TASK-605.
+    assert sports == (
+        "running",
+        "cycling",
+        MTB,
+        "inline_skating",
+        "wheelchair",
+        GRAVEL,
+        "e_biking",
+    )
     assert list(SPORTS) == list(sports)
     track = _ride(21, 25.0)
     ride = bests(track, [], "cycling")
@@ -227,7 +236,7 @@ def test_gravel_and_mtb_have_a_ride_s_bests_of_their_own() -> None:
     # Every run has the bests of each sport, the profile reads its own.
     found = {(b.sport, b.distance) for b in run_bests(track, [])}
     assert {(s, d) for s, d in found if s != "inline_skating"} == {
-        (sport, name) for sport in ("cycling", MTB, GRAVEL) for name in ride
+        (sport, name) for sport in ("cycling", MTB, GRAVEL, "e_biking") for name in ride
     }
 
 

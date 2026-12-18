@@ -293,9 +293,11 @@ def test_the_migration_adds_them_to_runs_and_group_runs_and_keeps_the_rest(
     # The track is always there in this part: its check stays as it was.
     assert _track_check(migrated) == track_check
     # Every activity of a run is let in once all migrations up to this one
-    # ran, and every sport of an outing without a route in a group run.
-    assert set(get_args(RunActivity)) <= set(after["runs_activity_check"])
-    assert set(OUTING_SPORTS) <= set(after["group_runs_activity_check"])
+    # ran, and every sport of an outing without a route in a group run;
+    # but the e-bike, of a later migration (0120, TASK-605).
+    later = {"e_biking"}
+    assert set(get_args(RunActivity)) - later <= set(after["runs_activity_check"])
+    assert set(OUTING_SPORTS) - later <= set(after["group_runs_activity_check"])
 
 
 @each

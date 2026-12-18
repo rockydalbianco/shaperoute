@@ -113,15 +113,27 @@ export function runFacts(run: {
     .join(" · ");
 }
 
-/** Whether `run` is a match indoors (TASK-552 part B6b): football or
- * five-a-side saved without a track and without a route. */
+/** The sports of a match indoors: football and five-a-side (TASK-552 part
+ * B6b), basketball, tennis and padel (part D1b-A; the API sends these only
+ * to an app that reads `indoor_court`). */
+const INDOOR_MATCH_ACTIVITIES: readonly string[] = [
+  "football",
+  "futsal",
+  "basketball",
+  "tennis",
+  "padel",
+];
+
+/** Whether `run` is a match indoors (TASK-552 parts B6b and D1b-A): one of
+ * INDOOR_MATCH_ACTIVITIES saved without a track and without a route. */
 export function isIndoorMatchRun(run: {
   activity?: string;
   route_preview?: unknown;
   track_preview?: readonly unknown[];
 }): boolean {
   return (
-    (run.activity === "football" || run.activity === "futsal") &&
+    run.activity !== undefined &&
+    INDOOR_MATCH_ACTIVITIES.includes(run.activity) &&
     (run.route_preview === null || run.route_preview === undefined) &&
     (run.track_preview === undefined || run.track_preview.length === 0)
   );

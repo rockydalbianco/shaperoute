@@ -17,6 +17,8 @@ it("shows the rows of before, in their order", () => {
     { id: "bike", emoji: "🚴", name: "Bike", ready: true },
     // The gravel and the MTB ride (TASK-378 part B), on since part C.
     { id: "gravel", emoji: "🚲", name: "Gravel", ready: true },
+    // The e-bike (TASK-605 part A2), «Soon» until the server has it.
+    { id: "ebike", emoji: "⚡", name: "E-bike", ready: false },
     { id: "mtb", emoji: "🚵", name: "MTB", ready: true },
     // The skate (TASK-380 part B), on since the server has part A.
     { id: "roller", emoji: "🛼", name: "Roller", ready: true },
@@ -120,6 +122,7 @@ it("asks and saves the activities of before", () => {
     "hiking",
     "cycling",
     "gravel_biking",
+    "e_biking",
     "mountain_biking",
     "inline_skating",
     "wheelchair",
@@ -155,6 +158,7 @@ it("asks and saves the activities of before", () => {
     "hiking",
     "cycling",
     "gravel_biking",
+    "e_biking",
     "mountain_biking",
     "inline_skating",
     "wheelchair",

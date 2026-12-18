@@ -191,6 +191,11 @@ def test_every_drawing_without_a_link_answers_as_one_that_is_not_there(
         # nothing of what it does not open.
         assert answer.status_code == 404
         assert answer.json() == nothing.json()
+        assert answer.content == nothing.content
+        # Every header but the clock's (TASK-482 part E1).
+        assert {k: v for k, v in answer.headers.items() if k.lower() != "date"} == {
+            k: v for k, v in nothing.headers.items() if k.lower() != "date"
+        }
         assert answer.headers["Access-Control-Allow-Origin"] == SITE_ORIGIN
         assert "Sunday star" not in answer.text
 

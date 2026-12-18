@@ -1,5 +1,7 @@
 import type { Activity, LatLon, RunActivity } from "@shaperoute/shared-types";
 
+import { activityOffered } from "../settings/sport";
+
 /**
  * What a file of another app says of an activity (TASK-312, ADR-0272;
  * docs/IMPORTAZIONI.md §3), as the readers of GPX, TCX and FIT give it:
@@ -84,7 +86,7 @@ function offsetMs(zone: string | undefined): number {
  * «cycling», «walking», «hiking», Garmin's «gravel_cycling» and
  * «mountain_biking», MuW's «inline_skating», «wheelchair» and
  * «snowshoeing», Strava's «Wheelchair», «Snowshoe», «9», «1», «10», «4» and
- * «6»), TCX's Sport («Running»,
+ * «6», an e-bike's «e_biking» and «EBikeRide»), TCX's Sport («Running»,
  * «Biking»).
  * null for the others: the form starts from the sport of «Settings».
  */
@@ -122,6 +124,11 @@ export function sportOfWord(word: string): Activity | null {
   if (name.includes("run")) {
     return "running";
   }
+  // An e-bike ride (TASK-605): MuW's «e_biking», Strava's «EBikeRide»;
+  // Garmin's «e_bike_mountain» is no e-bike ride of MuW's: a ride, as before.
+  if (joined.includes("ebik") && !joined.includes("mountain")) {
+    return eBikeRide();
+  }
   // A gravel or an MTB ride (TASK-378), before the rides they also are.
   if (name.includes("gravel")) {
     return "gravel_biking";
@@ -154,4 +161,11 @@ export function sportOfWord(word: string): Activity | null {
     return "hiking";
   }
   return null;
+}
+
+/** An e-bike ride as MuW keeps it (TASK-605 part A2): "e_biking" once
+ * «E-bike» is ready, a ride before, which the server keeps before it has
+ * part A1. */
+export function eBikeRide(): Activity {
+  return activityOffered("e_biking") ? "e_biking" : "cycling";
 }

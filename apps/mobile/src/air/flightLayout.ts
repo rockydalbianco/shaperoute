@@ -399,9 +399,58 @@ function isKeptB1(value: unknown): value is KeptB1 {
   );
 }
 
+/** Widgets a kept profile may hold that this app does not show now
+ * (TASK-622: «To sunset» with its switch off, after a switch-on was taken
+ * back): dropped from their page, the rest of the profile kept. */
+function hiddenWidgets(): readonly string[] {
+  return SUNSET_ON ? [] : ["toSunset"];
+}
+
+function isHiddenCell(cell: unknown, hidden: readonly string[]): boolean {
+  return (
+    typeof cell === "object" &&
+    cell !== null &&
+    hidden.includes((cell as Record<string, unknown>).widget as string)
+  );
+}
+
+/** What was kept, without the cells of hidden widgets; anything else as it
+ * is, for the checks to judge. */
+export function withoutHiddenWidgets(value: unknown): unknown {
+  const hidden = hiddenWidgets();
+  if (hidden.length === 0 || typeof value !== "object" || value === null) {
+    return value;
+  }
+  const prefs = value as Record<string, unknown>;
+  if (!Array.isArray(prefs.profiles)) {
+    return value;
+  }
+  return {
+    ...prefs,
+    profiles: prefs.profiles.map((profile: unknown) => {
+      if (typeof profile !== "object" || profile === null) {
+        return profile;
+      }
+      const one = profile as Record<string, unknown>;
+      if (!Array.isArray(one.pages)) {
+        return profile;
+      }
+      return {
+        ...one,
+        pages: one.pages.map((page: unknown) =>
+          Array.isArray(page)
+            ? page.filter((cell: unknown) => !isHiddenCell(cell, hidden))
+            : page,
+        ),
+      };
+    }),
+  };
+}
+
 /** The prefs of B2 from what was kept: as they are, or B1's with its
  * preset on screen; null when neither. */
-export function upgradeFlightPrefs(value: unknown): FlightPrefs | null {
+export function upgradeFlightPrefs(kept: unknown): FlightPrefs | null {
+  const value = withoutHiddenWidgets(kept);
   if (isFlightPrefs(value)) {
     return withCompetition(value);
   }

@@ -1303,6 +1303,8 @@ export const FR: Table = {
   // TASK-511: the summary at the end of a workout
   "No sets logged": "Aucune série notée",
   "{load} lifted": "{load} soulevés",
+  // TASK-620: the gym post in the Feed
+  Lifted: "Soulevés",
   // src/gym/ (TASK-385 part B), approved on 2026-11-04
   "Start workout": "Commencer la séance",
   "No route in the gym: MuW times your workout.":
@@ -5456,4 +5458,7 @@ export const FR: Table = {
   "Publish tennis or padel matches with 10 aces of yours in all.":
     "Publie des matchs de tennis ou de padel avec 10 de tes aces au total.",
   // end of TASK-552 G4
+  // TASK-605 A2: the e-bike, «E-bike» in every language (the user's choice 2)
+  "E-bike": "E-bike",
+  // end of TASK-605 A2
 };

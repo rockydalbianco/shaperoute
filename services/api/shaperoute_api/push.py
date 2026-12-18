@@ -130,6 +130,7 @@ Kind = Literal[
     "group_run_changed",
     "group_run_cancelled",
     "group_outing_new",
+    "group_run_attended_ask",
     "message",
     "message_request",
     "planned_live_started",
@@ -180,6 +181,8 @@ OWN_KINDS: frozenset[str] = frozenset(
         "safety_check",
         "group_shape_done",
         "group_shape_ending",
+        # «Were you at …?» after an outing (TASK-612): nobody's doing.
+        "group_run_attended_ask",
     }
 )
 
@@ -582,6 +585,25 @@ TEXTS: dict[str, dict[str, str]] = {
         "it": "{name} ha organizzato un'uscita ogni 2 settimane in {group}: {title}",
         "es": "{name} ha organizado una salida cada 2 semanas en {group}: {title}",
         "fr": "{name} a prévu une sortie toutes les 2 semaines dans {group} : {title}",
+    },
+    # «Who was there» (TASK-612, ADR-0476): once, after an outing, to who
+    # went and has an activity that fits it. {title} is the outing's, {group}
+    # the group's name. Approved by the user 2026-12-16 («Sì, approvo»).
+    "group_run_attended_ask": {
+        "en": ("Were you at {title}? Add your activity so {group} sees who was there."),
+        "de": (
+            "Warst du bei {title}? Füge deine Aktivität hinzu,"
+            " damit {group} sieht, wer dabei war."
+        ),
+        "it": "Eri a {title}? Aggiungi la tua attività: {group} vedrà chi c'era.",
+        "es": (
+            "¿Estuviste en {title}? Añade tu actividad"
+            " para que {group} vea quién estuvo."
+        ),
+        "fr": (
+            "Tu étais à {title} ? Ajoute ton activité"
+            " pour que {group} voie qui était là."
+        ),
     },
     "group_run_cancelled": {
         "en": "{name} cancelled {title}.",

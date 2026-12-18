@@ -1,0 +1,62 @@
+import post from "@shaperoute/shared-types/fixtures/court-match-post.json";
+
+import { answers } from "../account/testing";
+import { fetchCourtMatchPost, isCourtMatchPost } from "./courtMatchPosts";
+
+// TASK-552 part L: the match of a basketball, tennis or padel post,
+// GET /drawings/{id}/court-match.
+
+const URL = "http://api";
+const TOKEN = "the-token";
+const options = (fetchFn: jest.Mock) => ({ fetchFn });
+const BASKETBALL = {
+  ...post,
+  activity: "basketball",
+  indoor: true,
+  format: null,
+  score_us: 58,
+  score_them: 52,
+  sets: null,
+  points: 8,
+};
+
+test("the example is a match of a post, of tennis and of basketball", () => {
+  expect(isCourtMatchPost(post)).toBe(true);
+  expect(isCourtMatchPost(BASKETBALL)).toBe(true);
+  expect(isCourtMatchPost({ ...post, activity: "padel", format: null })).toBe(true);
+  expect(isCourtMatchPost({ ...BASKETBALL, team: null, opponent: null })).toBe(true);
+});
+
+test.each([
+  ["football", { activity: "football" }],
+  ["golf", { activity: "golf" }],
+  ["no indoor", { indoor: undefined }],
+  ["a format of none", { format: "mixed" }],
+  ["a score not whole", { score_us: 1.5 }],
+  ["a score below zero", { score_them: -1 }],
+  ["a set of no games", { sets: [{ us: 6 }] }],
+  ["a set below zero", { sets: [{ us: -1, them: 6 }] }],
+  ["sets not a list", { sets: { us: 6, them: 4 } }],
+  ["points not whole", { points: 2.5 }],
+  ["no points", { points: undefined }],
+])("%s is not", (_name, changes) => {
+  expect(isCourtMatchPost({ ...post, ...changes })).toBe(false);
+});
+
+test("it is asked by the post's drawing, with the account's token", async () => {
+  const fetchFn = answers({ status: 200, body: post });
+  const outcome = await fetchCourtMatchPost(URL, TOKEN, "a b", options(fetchFn));
+  expect(outcome).toEqual({ kind: "ok", value: post });
+  const [url, init] = fetchFn.mock.calls[0];
+  expect(url).toBe("http://api/drawings/a%20b/court-match");
+  expect(init?.method).toBe("GET");
+  expect((init?.headers as Record<string, string>).Authorization).toBe(
+    `Bearer ${TOKEN}`,
+  );
+});
+
+test("a post without its match answers 404", async () => {
+  const fetchFn = answers({ status: 404, body: { error: { code: "http_error" } } });
+  const outcome = await fetchCourtMatchPost(URL, TOKEN, "d1", options(fetchFn));
+  expect(outcome.kind).not.toBe("ok");
+});

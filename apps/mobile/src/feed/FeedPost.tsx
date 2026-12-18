@@ -30,9 +30,12 @@ import { useGymExercises } from "../gym/useGymExercises";
 import { isPoolLine, PoolTile } from "../pool/PoolTile";
 import { usePoolFigures } from "../pool/usePoolFigures";
 import { SleepLine } from "../health/SleepLine";
+import { CourtMatchPostTile } from "../match/CourtMatchPostTile";
 import { IndoorTile } from "../match/IndoorTile";
 import { MatchPostTile } from "../match/MatchPostTile";
 import { isMatchSport } from "../match/matchSport";
+import { isCourtMatchSport } from "../match/useActivityCourtMatch";
+import { useCourtMatchPost } from "../match/useCourtMatchPost";
 import { useMatchPost } from "../match/useMatchPost";
 import { t } from "../i18n";
 import { shapeName } from "../i18n/shapeNames";
@@ -224,9 +227,14 @@ export function FeedPost({ post, width, onOpen }: Props) {
   // A match of football or five-a-side: its score, teams and goals on its
   // tile, in place of the line (TASK-552 part G1); one indoors has no line.
   const matchSport = isMatchSport(post.activity ?? "");
-  const indoorMatch = matchSport && post.line.length < 2;
+  // Of basketball, tennis or padel, its own (TASK-552 part L).
+  const courtSport = isCourtMatchSport(post.activity);
+  const indoorMatch = (matchSport || courtSport) && post.line.length < 2;
   const match = useMatchPost(isShown(post) ? post.drawing.id : post.id, {
     on: isShown(post) && matchSport,
+  });
+  const courtMatch = useCourtMatchPost(isShown(post) ? post.drawing.id : post.id, {
+    on: isShown(post) && courtSport,
   });
   // Where the finger came down. «Feed» is the first page: a swipe towards
   // it moves nothing, so nothing takes the touch away, and it would end as
@@ -401,6 +409,15 @@ export function FeedPost({ post, width, onOpen }: Props) {
       width={width}
       height={drawingHeight(width)}
       match={match}
+      durationS={isShown(post) ? post.drawing.duration_s : post.minutes * 60}
+      metres={post.route_m}
+      units={units}
+    />
+  ) : courtSport && courtMatch !== null ? (
+    <CourtMatchPostTile
+      width={width}
+      height={drawingHeight(width)}
+      match={courtMatch}
       durationS={isShown(post) ? post.drawing.duration_s : post.minutes * 60}
       metres={post.route_m}
       units={units}

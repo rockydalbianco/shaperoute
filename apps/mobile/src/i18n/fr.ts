@@ -5476,6 +5476,10 @@ export const FR: Table = {
     "Sans elle, la séance de vélo se fait aux sensations.",
   "Enter an FTP between {min} and {max} W.": "Saisis une FTP entre {min} et {max} W.",
   // end of TASK-603-C2
+  // TASK-622 A: the sunset in «Ready to fly» (texts approved 2026-12-18)
+  "Sunset {time}": "Coucher du soleil {time}",
+  "Civil dusk {time}": "Fin du crépuscule {time}",
+  // end of TASK-622 A
   // TASK-552 J2: the court heat map at the end of a match
   "Both ends in one half": "Les deux moitiés en une",
   // end of TASK-552 J2

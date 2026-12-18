@@ -5496,6 +5496,10 @@ export const DE: Table = {
   "Enter an FTP between {min} and {max} W.":
     "Gib eine FTP zwischen {min} und {max} W ein.",
   // end of TASK-603-C2
+  // TASK-622 A: the sunset in «Ready to fly» (texts approved 2026-12-18)
+  "Sunset {time}": "Sonnenuntergang {time}",
+  "Civil dusk {time}": "Dämmerungsende {time}",
+  // end of TASK-622 A
   // TASK-552 J2: the court heat map at the end of a match
   "Both ends in one half": "Beide Hälften in einer",
   // end of TASK-552 J2

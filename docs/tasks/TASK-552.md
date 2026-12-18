@@ -1280,22 +1280,22 @@ Deciso dall'agente su delega dell'utente:
 
 **Criteri della D3/H3**:
 
-- [ ] Con `COURT_MATCHES_ON` acceso, account e partita: il tasto «Match»
+- [x] Con `COURT_MATCHES_ON` acceso, account e partita: il tasto «Match»
       sulla scheda di basket, tennis e padel apre la pagina; senza
       partita (`404`), da spento, per un altro sport o senza account
       nessun tasto e (da spento) nessuna richiesta.
-- [ ] La pagina del basket: risultato, esito, ruolo, punti propri, sei
+- [x] La pagina del basket: risultato, esito, ruolo, punti propri, sei
       contatori, tocchi col quarto e il minuto.
-- [ ] La pagina di tennis e padel: set vinti e persi, esito, formato o
+- [x] La pagina di tennis e padel: set vinti e persi, esito, formato o
       lato, i set coi game, quattro contatori, tocchi col set e il minuto.
-- [ ] Il calcio identico: `MatchPage.test.tsx`, `ActivityCardMatch.test.tsx`
+- [x] Il calcio identico: `MatchPage.test.tsx`, `ActivityCardMatch.test.tsx`
       non toccati e verdi.
-- [ ] Test deterministici dei file nuovi; `noToFixed`, `textGuards`,
+- [x] Test deterministici dei file nuovi; `noToFixed`, `textGuards`,
       `noHandFontSize`, `fixtureContract`; tsc, eslint, prettier.
 - [ ] Foto dal simulatore della pagina di basket e di tennis (dati
       d'esempio, interruttore acceso solo in locale, mai committato), col
       turno del Coordinatore, mandate all'utente.
-- [ ] CI verde, «pronta» al Coordinatore.
+- [x] CI verde, «pronta» al Coordinatore.
 
 File della D3/H3. Nuovi:
 
@@ -1315,6 +1315,13 @@ apps/mobile/src/activities/ActivityCard.tsx   (il tasto e la pagina)
 
 Prima del codice: la H2b (#2313, `tennisText.ts`) in `main`, perché la
 pagina usa i suoi testi e segni.
+
+**Esito della D3/H3** (2026-12-18): PR #2334 «pronta» 89c814d1, CI
+verde, diff uguale alla lista approvata (5 file nuovi + `ActivityCard.tsx`).
+Nessun testo nuovo. Accordo del Coordinatore con la parte J (campo
+piccolo): la mappa di calore la aggiunge J in `CourtMatchPage.tsx` dopo
+che la #2334 è in `main`; qui nessun segnaposto. Mancano le due foto dal
+simulatore (turno del Coordinatore), poi mandate all'utente.
 
 **Cosa resta dopo la D3/H3**: l'accensione dei sei sport insieme
 (`MATCHES_ON`, `COURT_MATCHES_ON`, dopo il passo 52 del server col sì

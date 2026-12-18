@@ -19,12 +19,14 @@ jest.mock("../health/sleepModules", () => ({
 
 const on = jest.mocked(sleepPostsOn);
 /** What the app said before the sleep. */
-const BEFORE = reads.this_app.replace(/,sleep$/, "");
+const BEFORE = reads.this_app.replace(/,sleep,indoor_court$/, "");
+/** This app's kinds with the court matches off (they are mocked off here). */
+const WITHOUT_COURT = reads.this_app.replace(/,indoor_court$/, "");
 
 test("off: the header is the one of before, without `sleep`", () => {
   on.mockReturnValue(false);
   expect(said()).toEqual(READS);
-  expect(BEFORE).not.toBe(reads.this_app);
+  expect(BEFORE).not.toBe(WITHOUT_COURT);
   expect(readsHeaders()).toEqual({ "X-MuW-Reads": `${BEFORE},photo_urls` });
   expect(readsHeaders()["X-MuW-Reads"].split(",")).not.toContain("sleep");
   expect(readsHeadersWith("post")["X-MuW-Reads"]).toBe(`${BEFORE},photo_urls,post`);
@@ -34,9 +36,9 @@ test("on: `sleep` is said after everything of before, a kind the API knows", () 
   on.mockReturnValue(true);
   expect(said()).toEqual([...READS, "sleep"]);
   expect(reads.kinds).toContain("sleep");
-  expect(readsHeaders()).toEqual({ "X-MuW-Reads": `${reads.this_app},photo_urls` });
+  expect(readsHeaders()).toEqual({ "X-MuW-Reads": `${WITHOUT_COURT},photo_urls` });
   expect(readsHeadersWith("post")["X-MuW-Reads"]).toBe(
-    `${reads.this_app},photo_urls,post`,
+    `${WITHOUT_COURT},photo_urls,post`,
   );
 });
 

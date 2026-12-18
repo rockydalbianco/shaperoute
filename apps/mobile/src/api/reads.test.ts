@@ -14,8 +14,9 @@ import {
 
 // The same JSON is read by the API's tests/test_reads.py (TASK-387).
 
-// With the sleep on everywhere (TASK-467 part C) the header ends with
-// `sleep`, as `this_app` of the JSON does; readsSleep.test.ts tells the
+// With the sleep on everywhere (TASK-467 part C) and the court matches
+// (TASK-552 part K) the kinds end with `sleep,indoor_court`, as `this_app`
+// of the JSON does; readsSleep.test.ts tells the
 // switch.
 
 test("the header and the activities of before are the API's", () => {
@@ -24,10 +25,10 @@ test("the header and the activities of before are the API's", () => {
 });
 
 test("this app says every activity it can save, and only values the API knows", () => {
-  // With the court matches on (TASK-552 part K): `indoor_court` after the
-  // kinds of `this_app`, `court_badges` after `photo_urls`.
+  // With the court matches on (TASK-552 part K): `this_app` ends with
+  // `indoor_court`, `court_badges` comes after `photo_urls`.
   expect(readsHeaders()).toEqual({
-    "X-MuW-Reads": `${fixture.this_app},indoor_court,photo_urls,court_badges`,
+    "X-MuW-Reads": `${fixture.this_app},photo_urls,court_badges`,
   });
   expect([...OLD_APP_ACTIVITIES, ...READS]).toEqual([
     ...RUN_ACTIVITIES,

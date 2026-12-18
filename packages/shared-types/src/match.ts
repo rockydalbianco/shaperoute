@@ -319,6 +319,62 @@ export interface CourtMatchRequest {
   events?: CourtEvent[];
   /** Tennis and padel; with them the score is the sets won and lost. */
   sets?: CourtSet[] | null;
+  /** Part J1, outdoors only: its sides within COURT_SIDE_MIN_M and
+   * COURT_SIDE_MAX_M. Left out, with `heat`, the ones kept stay; null takes
+   * them away. The two go together: sending `court` without `heat` clears
+   * the heat map kept. */
+  court?: MatchPitch | null;
+  /** Part J1: COURT_HEAT_ZONES whole seconds of basketball or tennis, only
+   * with a court (422 for padel, another count or more than the periods). */
+  heat?: number[] | null;
+}
+
+/**
+ * The court of a match of basketball or tennis and where the player was on
+ * it (TASK-552 part J1, from the measures of part J): GPS errs by about as
+ * much as such a court is wide, so the heat map has a few large zones of
+ * half the court, the two ends brought onto one (both teams change ends).
+ * Padel has none: its court is too narrow for the GPS to tell the net from
+ * the back. fixtures/court-match-request-heat.json.
+ */
+export const COURT_SIDE_MIN_M = 8;
+export const COURT_SIDE_MAX_M = 45;
+/** The zones on half the court, row by row from the top as drawn, the net
+ * (or the half-way line) on the right: tennis 3 from the baseline to the
+ * net by 2 sides, basketball 3 from the basket to the half-way line. */
+export const COURT_HEAT_ZONES = { basketball: 3, tennis: 6 } as const;
+export type CourtHeatSport = keyof typeof COURT_HEAT_ZONES;
+/** No zone holds more than five sets of three hours, nor more than the
+ * match's periods. */
+export const COURT_HEAT_ZONE_MAX_S = 54000;
+/** Said in X-MuW-Reads by an app that reads `court` and `heat` back. */
+export const READS_COURT_HEAT = "court_heat";
+
+/** GET /courts?lat=&lon=&sport= (part J1): the courts of the sport in
+ * OpenStreetMap (`leisure=pitch`) this near the point, in metres, the
+ * nearest first, COURTS_MAX at most. Signed in only; 429 past
+ * COURTS_LOOKS_PER_MINUTE; 503 when OpenStreetMap does not answer, and the
+ * app asks for two taps on the corners. fixtures/courts.json. */
+export const COURT_NEAR_M = 400;
+export const COURTS_MAX = 20;
+export const COURTS_LOOKS_PER_MINUTE = 10;
+
+/** A court near the point: the rectangle that holds its outline. */
+export interface Court {
+  /** OpenStreetMap's: `way/123` or `relation/45`. */
+  id: string;
+  sport: CourtSport;
+  /** Around the rectangle; the first side the long one. */
+  corners: [PitchCorner, PitchCorner, PitchCorner, PitchCorner];
+  length_m: number;
+  width_m: number;
+  /** From the point to the court; 0 inside it. */
+  distance_m: number;
+}
+
+/** The answer of GET /courts. */
+export interface Courts {
+  courts: Court[];
 }
 
 /** The match as saved, from PUT and GET /me/court-matches/{key}. */
@@ -336,6 +392,10 @@ export interface CourtMatch {
   events: CourtEvent[];
   sets: CourtSet[] | null;
   updated_at: string;
+  /** Part J1: only to an app that says READS_COURT_HEAT, and only when the
+   * match keeps a court; left out otherwise. */
+  court?: MatchPitch;
+  heat?: number[];
 }
 
 /** A match of the list: the run's numbers always, the match's null (and

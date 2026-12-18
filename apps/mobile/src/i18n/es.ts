@@ -5460,6 +5460,10 @@ export const ES: Table = {
     "Sin él, la sesión en bici va por sensaciones.",
   "Enter an FTP between {min} and {max} W.": "Escribe un FTP entre {min} y {max} W.",
   // end of TASK-603-C2
+  // TASK-622 A: the sunset in «Ready to fly» (texts approved 2026-12-18)
+  "Sunset {time}": "Puesta de sol {time}",
+  "Civil dusk {time}": "Fin del crepúsculo {time}",
+  // end of TASK-622 A
 
   // TASK-617: src/air/LogbookCard.tsx, LogbookSums.tsx, LogbookPage.tsx
   Logbook: "Libro de vuelo",

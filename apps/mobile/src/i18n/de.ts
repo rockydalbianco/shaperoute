@@ -5476,6 +5476,9 @@ export const DE: Table = {
   "Publish tennis or padel matches with 10 aces of yours in all.":
     "Veröffentliche Tennis- oder Padelspiele mit insgesamt 10 Assen von dir.",
   // end of TASK-552 G4
+  // TASK-605 A2: the e-bike, «E-bike» in every language (the user's choice 2)
+  "E-bike": "E-bike",
+  // end of TASK-605 A2
 
   // TASK-617: src/air/LogbookCard.tsx, LogbookSums.tsx, LogbookPage.tsx
   Logbook: "Flugbuch",

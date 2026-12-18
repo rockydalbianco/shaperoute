@@ -98,3 +98,40 @@ describe("the watch's track", () => {
     });
   });
 });
+
+describe("the match's taps in the file (TASK-552 part F1b)", () => {
+  // Not in tracks.json: Wear OS reads that file too, and has no taps yet.
+  const json = {
+    ...TRACKS.valid[1].json,
+    activity: "football",
+    matchTaps: [
+      { id: "6F1C2A90-1", key: "goal", atMs: 1762358405000 },
+      { id: "6F1C2A90-2", key: "yellow", atMs: 1762358412000 },
+    ],
+  };
+
+  it("are read as the watch writes them", () => {
+    const read = decodeWatchTrack(json);
+    expect(read.ok && read.track.matchTaps).toEqual(json.matchTaps);
+  });
+
+  it("are absent from a file without them", () => {
+    const read = decodeWatchTrack(TRACKS.valid[0].json);
+    expect(read.ok && "matchTaps" in read.track).toBe(false);
+  });
+
+  it.each([
+    ["not a list", { id: "a", key: "goal", atMs: 1 }],
+    ["a tap without its id", [{ key: "goal", atMs: 1 }]],
+    ["an id too long", [{ id: "x".repeat(65), key: "goal", atMs: 1 }]],
+    ["a time before 1970", [{ id: "a", key: "goal", atMs: -1 }]],
+    [
+      "too many",
+      Array.from({ length: 401 }, (_, i) => ({ id: `t${i}`, key: "goal", atMs: i })),
+    ],
+  ])("not right (%s) leave the workout as it is, without taps", (_name, taps) => {
+    const read = decodeWatchTrack({ ...json, matchTaps: taps });
+    expect(read.ok).toBe(true);
+    expect(read.ok && read.track.matchTaps).toBeUndefined();
+  });
+});

@@ -19,7 +19,9 @@ import { profileOf } from "../sports";
  * ADR-0322) since the server has them, or swimming in open water
  * (TASK-323, ADR-0283) since the server swims. A wheelchair or a stroller
  * draws only a circle, a heart, a star or a moon on the ways of its own
- * network (TASK-414 part B, ADR-0343), since the server has them.
+ * network (TASK-414 part B, ADR-0343), since the server has them. An
+ * e-bike ride is drawn as a bike ride, 10-30 km (TASK-605 part A2,
+ * ADR-0471), «Soon» until the server has part A1.
  * Paragliding (TASK-305 R2, ADR-0375) is a flight recorded without a
  * shape, never a route. A day of alpine skiing («Ski») or of cross-country skiing is
  * recorded without a shape (TASK-375, ADR-0319): `recordOnly`, and so is
@@ -48,6 +50,7 @@ export type Sport =
   | "walk"
   | "hike"
   | "gravel"
+  | "ebike"
   | "mtb"
   | "roller"
   | "wheelchair"
@@ -112,6 +115,7 @@ const ACTIVITY: { readonly [S in Sport]?: RunActivity } = {
   walk: "walking",
   hike: "hiking",
   gravel: "gravel_biking",
+  ebike: "e_biking",
   mtb: "mountain_biking",
   roller: "inline_skating",
   wheelchair: "wheelchair",
@@ -169,6 +173,11 @@ export const ALL_SPORTS: readonly SportOption[] = [
   // TASK-378 part A and its migration 0052, the user's «Sì, accendili».
   fromProfile("bike", true),
   fromProfile("gravel", true),
+  // An e-bike ride is asked as "e_biking" (activityOf), 10-30 km on the
+  // bike's network, on the phone too (TASK-605 part A2, ADR-0471). «Soon»
+  // until the server has parts A1 and A1b (steps 52 and 53) and the user
+  // says yes: turning it on is a small PR of its own, with the site.
+  fromProfile("ebike", false),
   fromProfile("mtb", true),
   // Inline skating is asked as "inline_skating" (activityOf), 5-30 km on
   // the server's own network (TASK-380 part B); on since the server has part
@@ -256,32 +265,26 @@ const OFFERED_WHEN_READY: { readonly [A in Activity]?: Sport } = {
   walking: "walk",
   hiking: "hike",
   gravel_biking: "gravel",
+  e_biking: "ebike",
   mountain_biking: "mtb",
   inline_skating: "roller",
   wheelchair: "wheelchair",
   snowshoeing: "snowshoe",
 };
-/** The sports with no row in «Settings» yet, never offered: the e-bike
- * until TASK-605 part A2 gives it its row and moves it above. */
-const NOT_YET: ReadonlySet<Activity> = new Set<Activity>(["e_biking"]);
 
 /**
  * Whether `activity` is offered where a run's sport is chosen or looked for
  * (the form to publish, the search's filters): a walk once «Walk» is ready,
  * the server keeping walks (TASK-371), so the two come together, a hike
  * once «Hike» is (TASK-377), a gravel or an MTB ride once «Gravel» or «MTB»
- * is (TASK-378), a skate once «Roller» is (TASK-380), a wheelchair or a
+ * is (TASK-378), an e-bike ride once «E-bike» is (TASK-605), a skate once «Roller» is (TASK-380), a wheelchair or a
  * stroller once «Wheelchair & stroller» is (TASK-414), a snowshoe outing
- * once «Snowshoes» is (TASK-413); never one of NOT_YET; every other as
- * before.
+ * once «Snowshoes» is (TASK-413); every other as before.
  */
 export function activityOffered(
   activity: Activity,
   sports: readonly SportOption[] = ALL_SPORTS,
 ): boolean {
-  if (NOT_YET.has(activity)) {
-    return false;
-  }
   const sport = OFFERED_WHEN_READY[activity];
   return sport === undefined || sports.some((s) => s.id === sport && s.ready);
 }
@@ -413,13 +416,15 @@ export function runActivityOf(sport: Sport): RunActivity {
 /** The way out of «Draw» with the track only (TASK-149), in the sport's
  * words: «Ride» by bike (TASK-190), «Paddle» on the water (TASK-191),
  * «Walk» on foot (TASK-371), «Hike» on the trails (TASK-377), «Swim» in
- * open water (TASK-323). A gravel or an MTB ride is a ride (TASK-378).
+ * open water (TASK-323). A gravel or an MTB ride is a ride (TASK-378), and
+ * an e-bike ride (TASK-605).
  * «Skate» on inline skates (TASK-380). «Go» in a wheelchair or pushing a
  * stroller, which is no walk (TASK-414). */
 export function withoutRouteLabel(sport: Sport): string {
   switch (sport) {
     case "bike":
     case "gravel":
+    case "ebike":
     case "mtb":
       return t("Ride without a route");
     case "paddle":

@@ -323,12 +323,13 @@ class GroupRunSeries:
         the ids made, never more than HORIZON dates to come in all. Nothing
         for a series stopped, whose first date or group is hidden, or whose
         creator is no longer the admin or a co-admin there; nothing this
-        time if another holds the group. Never a date sooner than EARLIEST
-        nor later than LATEST."""
+        time if another holds the group or its creator. Never a date sooner
+        than EARLIEST nor later than LATEST."""
         row = conn.execute(
             "SELECT s.* FROM group_run_series s"
             " JOIN group_runs t ON t.id = s.template_id"
             " JOIN groups gr ON gr.id = s.group_id"
+            " JOIN users u ON u.id = s.owner_id"
             " WHERE s.id = %s AND s.stopped_at IS NULL AND t.hidden_at IS NULL"
             " AND gr.hidden_at IS NULL"
             # Its creator still the admin or a co-admin there (D1, and the
@@ -337,10 +338,11 @@ class GroupRunSeries:
             " WHERE gm_owner.group_id = s.group_id"
             " AND gm_owner.user_id = s.owner_id"
             " AND gm_owner.role IN ('admin', 'coadmin'))"
-            # A group locked by a change of its members (groups.py takes it
-            # FOR UPDATE, then the series) is skipped: the next round makes
-            # the dates. The other order would wait on each other.
-            " FOR KEY SHARE OF gr SKIP LOCKED",
+            # A group or a creator locked by a change of the members or of
+            # the account (groups.py takes them FOR UPDATE, then the series)
+            # is skipped: the next round makes the dates. The other order
+            # would wait on each other.
+            " FOR KEY SHARE OF gr, u SKIP LOCKED",
             (series_id,),
         ).fetchone()
         if row is None:

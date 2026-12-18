@@ -1,8 +1,8 @@
 # TASK-612 — «Chi c'era»: l'uscita di gruppo finita tiene le attività di chi è venuto
 
-**Stato**: In corso · parte 0 (solo documenti) chiusa il 2026-12-16: D1–D5,
-i 18 testi e la frase della privacy approvati dall'utente; prossimo: la
-parte A (server, migrazione 0127) al via del Coordinatore, dopo 610 A e B
+**Stato**: In corso · parte 0 chiusa il 2026-12-16; parte A = PR #2364
+«pronta» 635987bc (2026-12-18, passo 53); privacy = PR #2359 «pronta»
+c0eba2bb; prossimo: la parte B (app) al via del Coordinatore
 **Fase**: 5 · **Branch**: `docs/TASK-612-part-0` (spinto senza PR, nel lotto
 del Coordinatore)
 **ADR**: ADR-0476 · **Migrazione**: `0127_group_run_attended.sql`, solo
@@ -269,6 +269,33 @@ Dopo TASK-610 A (#2318) e B, che toccano gli stessi file delle uscite:
 - **PR della privacy**, al turno del Coordinatore: nella stessa PR anche la
   parola «water» / «acqua» nell'elenco dei dati che restano sul telefono
   (TASK-611, sì dell'utente «Sì, al prossimo giro»), nelle cinque lingue.
+
+### 9d. Esito della parte A e della privacy (2026-12-18)
+
+- **A server** = PR #2364, «pronta» 635987bc, con `main` unito dopo 610 B1
+  (#2349). Lista più piccola approvata dal Coordinatore il 2026-12-17:
+  migrazione 0127, `group_run_attended.py` + test, `group_runs.py` (solo il
+  DELETE in `cancel_outings_of`), `push.py`, `app.py`, `data_copy.py`,
+  `.env.example` (`SHAPEROUTE_WHO_WAS_THERE_ASK`, vuota = nessuna push).
+  Va nel passo 53 del server, col sì dell'utente.
+- **Scarti dal piano, su delega**: i numeri per le card arrivano da
+  `GET /groups/{id}/outings/attended` invece che da un campo in
+  `GET /groups/{id}/outings` (per non toccare `COLUMNS` di 610); la
+  tabella `group_run_attended_asked` sostituisce la colonna
+  `group_run_going.attended_asked_at`, perché l'organizzatore non ha una
+  riga «going». La push nuova va anche nella campanella (come tutte).
+- **Rilettura indipendente**: nessuna fuga di tempi, passo o battito;
+  corretti (4c9a5ecc) la rimozione propria anche fuori vista, nessuna
+  rimozione dell'admin oltre un blocco, la corsa aggiungi/lascia (gruppo
+  FOR SHARE), niente proposta dopo aver aggiunto, `created_at` tenuto.
+- **Domanda di prodotto aperta, per la parte B**: dopo «Remove from the
+  outing» dell'admin, il proprietario può rimettere la stessa attività
+  (il PUT cancella il «No»). Va bene così, o resta tolta?
+- **Privacy** = PR #2359 «pronta» c0eba2bb: la frase «Chi c'era», «acqua»
+  (611) e il battito della partita al chiuso (sì dell'utente del
+  2026-12-18, «Sì, approvo»), data 18 dicembre.
+- **Parte B** (app, dietro `WHO_WAS_THERE_ON`): prima di 610 B2, al via del
+  Coordinatore; usa la route dei numeri qui sopra.
 
 ## File (mandati al Coordinatore il 2026-12-16, prima del codice)
 

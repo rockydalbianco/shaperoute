@@ -259,6 +259,23 @@ Riga dei crediti («Services of others»), allargata:
 - **D6** (2026-12-17): «Sì, approvo» — i testi 1–7 della tabella, nelle
   cinque lingue.
 
+## Note della rilettura di #2360 (Coordinatore, 2026-12-18; non bloccano)
+
+Testo intero: `out/coordinatore/review-2360.md` nel checkout principale.
+Da fare con la parte B o in un seguito piccolo:
+
+- **N1**: dopo un errore di MET, una pausa breve per luogo (~60 s) e il
+  rispetto di 429/503: oggi, con MET muto e niente in cache, ogni apertura
+  della pagina rifà la chiamata (fino a 4 s di un worker).
+- **N2**: nel test della 404, anche un'uscita di un gruppo privato vista da
+  chi non è membro.
+- **N3**: i trasporti finti del `parametrize` costruiti dentro il test
+  (fabbrica), non a livello di modulo.
+- **N4**: docstring di `ResortWeather.series()`: l'arrotondamento per la
+  privacy (~1 km) lo fa chi chiama.
+- **N5** (prodotto, per la parte B): età massima di una previsione vecchia
+  mostrata con «Older forecast…»; proposta all'utente.
+
 ## Fuori da questa versione
 
 - La probabilità di pioggia (MET «complete»), l'allerta meteo, il meteo

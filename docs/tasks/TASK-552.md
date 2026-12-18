@@ -1474,8 +1474,8 @@ per ogni buca giocata `number`, `par`, `strokes`, `putts`, `fairway_hit`.
 | --- | --- |
 | `first_par` | un giro pubblicato con almeno una buca chiusa al par o meglio (`strokes <= par`) |
 | `first_birdie` | un giro pubblicato con almeno una buca un colpo sotto il par o meglio (`strokes <= par - 1`: anche un eagle) |
-| `under_100` | un giro pubblicato **di 18 buche, finito** (18 buche giocate), con meno di 100 colpi in tutto (99 al più) |
-| `under_90` | lo stesso, con meno di 90 colpi (89 al più) |
+| `under_hundred` | un giro pubblicato **di 18 buche, finito** (18 buche giocate), con meno di 100 colpi in tutto (99 al più) |
+| `under_ninety` | lo stesso, con meno di 90 colpi (89 al più) |
 
 **Come si contano** (deciso dall'agente su delega dell'utente):
 
@@ -1558,24 +1558,24 @@ Coordinatore; ramo da `origin/main`.
 
 **Criteri della G5:**
 
-- [ ] Primo par e primo birdie su una buca di un giro pubblicato, anche da
+- [x] Primo par e primo birdie su una buca di un giro pubblicato, anche da
       9 o a metà; un bogey non dà il par, un par non dà il birdie, un eagle
       dà il birdie (`test_golf_badges.py`).
-- [ ] Sotto i 100 / 90 solo con un giro da 18 finito: 99 sì e 100 no, 89
+- [x] Sotto i 100 / 90 solo con un giro da 18 finito: 99 sì e 100 no, 89
       sì e 90 no; 18 buche a metà no, un giro da 9 no.
-- [ ] Nessun badge da un giro privato, nascosto, importato, o di una corsa
+- [x] Nessun badge da un giro privato, nascosto, importato, o di una corsa
       che non è golf.
-- [ ] I badge dei disegni, del calcio, di basket, tennis e padel rispondono
+- [x] I badge dei disegni, del calcio, di basket, tennis e padel rispondono
       come prima (i loro test verdi).
-- [ ] `PROFILE_BADGES` nel contratto dice gli stessi badge di `badges.py`,
+- [x] `PROFILE_BADGES` nel contratto dice gli stessi badge di `badges.py`,
       nello stesso ordine.
-- [ ] Nella propria «Badges» i quattro del golf solo dopo un giro di golf
+- [x] Nella propria «Badges» i quattro del golf solo dopo un giro di golf
       registrato o quando uno è preso; un'API di prima non li mostra.
-- [ ] Un'app senza la lettura `golf_badges` riceve lo stesso profilo di
+- [x] Un'app senza la lettura `golf_badges` riceve lo stesso profilo di
       prima (nessun badge del golf, giri fuori dai tre comuni, niente
       `golf` in `match_sports`), anche dopo l'accensione.
 - [x] Testi in cinque lingue approvati dall'utente, con l'ora del sì.
-- [ ] «Prima partita / 10 / 50» contano anche i giri di golf pubblicati.
+- [x] «Prima partita / 10 / 50» contano anche i giri di golf pubblicati.
 - [ ] CI verde, «pronta <sha>» al Coordinatore.
 
 **File della G5** (lista approvata dal Coordinatore il 2026-12-17; più
@@ -1595,13 +1595,16 @@ apps/mobile/src/profile/GolfBadges.test.tsx        (nuovo)
 apps/mobile/src/i18n/it.ts, de.ts, es.ts, fr.ts    (a turno)
 ```
 
-**Dove è la G5 (2026-12-18)**: ramo `feat/TASK-552-g5-golf-badges`
-(447595ce), da `main` 078b963d. Condizioni del Coordinatore: senza
-`golf_badges` la risposta resta com'è (test), i quattro badge in una sola
-query per profilo, mai N+1 (test che conta le query con 1 e 6 giri), l'app
-dice `golf_badges` solo con `GOLF_ON` (test). In locale verdi `npm test` di
-shared-types (403), jest dei file toccati, guardie e i18n (116), tsc,
-prettier, eslint, ruff, black; pytest in corso. Il server va nel passo 53.
+**Dove è la G5 (2026-12-18)**: **PR #2366**, ramo
+`feat/TASK-552-g5-golf-badges` (c86d2442, `main` unito). Le chiavi dei
+due badge del giro sono in parole, `under_hundred` e `under_ninety`, come
+`twenty_points` e `ten_aces` (deciso dall'agente su delega dell'utente: il
+test del contratto della G3 legge solo lettere e `_`); i nomi visibili sono
+quelli approvati. Condizioni del Coordinatore, ognuna col suo test: senza
+`golf_badges` la risposta resta com'è; una sola query per profilo con 1 o 6
+giri; l'app dice `golf_badges` solo con `GOLF_ON`. In locale verdi i pytest
+dei badge (golf, campo, calcio: 27), `npm test` di shared-types (403), jest
+dei file toccati, guardie e i18n, tsc, ruff, black, eslint, prettier.
 
 **Restano dopo la G5**: il passo sul server (del Coordinatore, col sì
 dell'utente), l'OTA, la prova sul telefono con un giro vero (dopo

@@ -1826,13 +1826,13 @@ def test_a_declined_person_just_stops_showing(
     assert again.status_code == 200
     assert again.json()["id"] == contact["id"]
     assert again.json()["state"] == "pending"
-    assert len(told(expo, "bob")) == 1
+    assert len(told(expo, "bob", requests=True)) == 1
     assert requests_of(app, bob) == []
     # Removing it keeps it declined.
     gone = app.delete(f"/me/safety-contacts/{contact['id']}", headers=ada)
     assert gone.status_code == 204
     assert added(app, ada, public_id=public_id(app, bob)).status_code == 200
-    assert len(told(expo, "bob")) == 1
+    assert len(told(expo, "bob", requests=True)) == 1
 
 
 def test_a_pending_contact_is_never_warned(
@@ -1964,4 +1964,5 @@ def test_the_warning_and_the_all_clear_are_in_the_contact_s_bell(
     assert "safety_request" in kinds
     [alert] = [row for row in rows if row["kind"] == "safety_alert"]
     assert alert["opens"] == {"kind": "safety_alert", "share_id": live}
-    assert alert["text"].startswith("Controlla come sta ada")
+    # In the language of bob's account (the bell's), not of his phone.
+    assert alert["text"].startswith("Check on ada:")

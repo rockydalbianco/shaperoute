@@ -874,6 +874,30 @@ vale per uno sport di cui il server non ha il nome.
     «Live» del Feed, profilo e live pianificata aperta (scritta dopo il
     suo sì); poi `live_map.py` + prove + `API.md` dopo il merge di #2291,
     e la rilettura indipendente, obbligatoria.
+    2026-12-17/18: aggiunta la parte della mappa (`_FOLLOWER_SQL`), main
+    unito dopo 0121, #2343 e #2348; «pronta e5ea4c24». La rilettura
+    indipendente del Coordinatore ha **bloccato** per una cosa: la
+    campanella «started» (`live_bells.DUE_SQL`) usava ancora «segue
+    adesso», e avvisava della live (e del suo sport) anche chi aveva
+    cominciato a seguire dopo l'inizio. Corretta con l'ok del Coordinatore
+    (`live_bells.py` e `test_live_bells.py` fuori dalla lista di prima):
+    per una live dei follower suona solo a chi seguiva prima, per
+    «everyone» a chi segue. Più lo stato del PATCH in `test_planned_lives`
+    (N4). Restano dalla rilettura, non bloccanti:
+    - **N1** (c'era già): la live pianificata guarda `pl.audience_feed`,
+      non quella della share avviata; se la share passa da «everyone» a
+      «followers» durante la live, la riga del Feed resta ad altri con i
+      numeri (la live risponde 404). Rimedio proposto:
+      `COALESCE(CASE WHEN s.stopped_at IS NULL THEN s.audience_feed END,
+      pl.audience_feed)`, in una PR a parte.
+    - **N2** (prodotto, domanda all'utente): una live pianificata fermata e
+      fatta ripartire conta come una live nuova, quindi chi ha cominciato
+      a seguire fra le due partenze vede la seconda.
+    - **N3**: prove che mancano: il tifo di chi segue da dopo (404),
+      `shown_share` del profilo, «Remind me» su una live già avviata, un
+      blocco durante la live.
+    - **N5**: `mine_or_followed_sql` legge `follows` due volte per la
+      stessa coppia; giusto, si può raccogliere in una sola condizione.
   - **S1 — l'arrivo per chi è lento o resta fermo.** I 5 minuti
     nascondono l'arrivo solo a chi va veloce e chiude subito: a 5 km/h in
     5 minuti si fanno 400 m, meno di una cella; e chi resta all'arrivo con

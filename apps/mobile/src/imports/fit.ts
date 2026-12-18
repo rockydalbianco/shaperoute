@@ -1,6 +1,6 @@
 import type { Activity } from "@shaperoute/shared-types";
 
-import { type FilePoint, type FileTrack, positionOf } from "./fileTrack";
+import { eBikeRide, type FilePoint, type FileTrack, positionOf } from "./fileTrack";
 
 /**
  * A FIT file (TASK-312), the binary format of Garmin, Coros, Wahoo, Suunto
@@ -51,7 +51,7 @@ const SPORTS: ReadonlyMap<number, Activity> = new Map([
   [11, "walking"],
   [17, "hiking"],
   [19, "paddling"],
-  [21, "cycling"], // e_biking
+  [21, "e_biking"], // e_biking (TASK-605): a ride until «E-bike» is ready
   [30, "inline_skating"], // inline_skating (TASK-380)
   [37, "paddling"], // stand_up_paddleboarding
   [41, "paddling"], // kayaking
@@ -142,7 +142,8 @@ function activityOf(sport: number | null, subSport: number | null): Activity | n
   }
   const ride =
     sport === 2 && subSport !== null ? CYCLING_SUB_SPORTS.get(subSport) : undefined;
-  return ride ?? SPORTS.get(sport) ?? null;
+  const found = ride ?? SPORTS.get(sport) ?? null;
+  return found === "e_biking" ? eBikeRide() : found;
 }
 
 /** The messages between `start` and `end`, until the end or a cut. */

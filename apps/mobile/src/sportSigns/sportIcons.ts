@@ -13,7 +13,8 @@ import type { ImageSourcePropType } from "react-native";
  * figure drawn the same way, source in `out/yoga-corsi/icons/`. The field
  * sports (TASK-552): a ball, a goal, a basketball, a flag on its green, a
  * racket and a padel bat, drawn the same way, sources in
- * `out/TASK-552/icons/`.
+ * `out/TASK-552/icons/`. The e-bike (TASK-605): Lucide's bike and a bolt,
+ * drawn the same way by `out/TASK-605/icons/draw.py`.
  *
  * The profiles' `emoji` stays for plain text: the watch, a post's lines,
  * a group's sports.
@@ -24,6 +25,7 @@ export const SPORT_ICONS: Record<RunActivity, ImageSourcePropType> = {
   hiking: require("../../assets/ui/sports/backpack.png"),
   cycling: require("../../assets/ui/sports/bike.png"),
   gravel_biking: require("../../assets/ui/sports/gravel-bike.png"),
+  e_biking: require("../../assets/ui/sports/e-bike.png"),
   mountain_biking: require("../../assets/ui/sports/mountain-bike.png"),
   inline_skating: require("../../assets/ui/sports/inline-skate.png"),
   wheelchair: require("../../assets/ui/sports/accessibility.png"),

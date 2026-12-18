@@ -101,7 +101,8 @@ class PostLinksBody(BaseModel):
 
     post_links: bool
     """True: the drawings of the account that are for everyone can be opened
-    by their link."""
+    by their link. False: none of them is `linkable`, nor `post_links_on`
+    (TASK-482 part E): no «Share link» in the app either, for anyone."""
 
 
 @dataclass

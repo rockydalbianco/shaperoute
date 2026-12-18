@@ -517,6 +517,38 @@ proposta:
    Proposta: l'app lo mostra **«non riceve più le email»** nella lista e
    nel foglio del controllo, e non lo conta fra i 3.
 
+### Risposte dell'utente alle domande prima della parte C (2026-12-12)
+
+Sei domande, una alla volta (le 1–5 qui sopra, più il testo di «Sono
+arrivato» e le 24 ore della A3), tutte con la proposta:
+
+1. **Il contatto accetta una volta** — «Sì, accetta una volta». Una
+   persona di MuW o un indirizzo email dice «Va bene» una volta (in app; o
+   nell'email «ti ha aggiunto») prima di poter essere avvisato; finché non
+   accetta, l'app di chi esce lo mostra «in attesa» e non lo avvisa. Al
+   più 3 avvisi al giorno per indirizzo.
+2. **Notifiche spente** — «Sì, servono le notifiche». Il controllo si
+   accende solo con le notifiche di MuW accese; se sono spente il foglio
+   dice «Accendi le notifiche: ti chiediamo «Tutto ok?» prima di avvisare
+   i tuoi contatti», con un pulsante che le accende (server: `422` ad
+   armare senza push).
+3. **«Sta bene» sempre** — «Sì, così». Arriva anche dopo la fine
+   dell'attività, entro 24 ore dall'avviso, solo a chi ha ricevuto
+   l'avviso; avviso e «sta bene» restano anche nel campanello dei
+   contatti.
+4. **Un contatto che ferma le email** — «Sì, mostrarlo così». Nella lista
+   e nel foglio è grigio con «Non riceve più le email di MuW», non si
+   sceglie e non conta fra i 3 (quindi la `POST` di stop **non** cancella
+   le righe dei contatti: le segna).
+5. **«Sono arrivato» dopo un avviso**, testo nuovo — «Sì, approvo»: en
+   «{name} is back: they ended the activity at {time}.» · it «{name} è al
+   sicuro: ha chiuso l'attività alle {time}.»; de/es/fr con i testi della
+   parte C.
+6. **Le 24 ore dopo un avviso** (A3 n. 3) — «Sì, solo ai contatti». Per
+   tutti gli altri (link pubblico, follower, mappa Live) la live finisce
+   quando sarebbe finita comunque; le 24 ore valgono solo per il link dei
+   contatti e i contatti MuW avvisati.
+
 ### Note della seconda lettura di sicurezza (#2231, 2026-12-09)
 
 Rapporto: `out/coordinatore/review-2231-fix.md`. Corretti in #2231: F1–F7;
@@ -637,7 +669,61 @@ read at 9e0398e6»), anche questi nella A3:
 15. **G6 — `ok` «non solleva mai»**, ma un invio a un pool già chiuso
     solleva. Rimedio: prenderlo e scriverlo nel log.
 
-**Accensione di `SWITCHED_ON`**: dopo A1b e A3, dopo le risposte dell'utente
+### Parti dopo A3 (piano del 2026-12-12)
+
+- **A3** (PR a sé, migrazione `0122`): i punti 1, 2, 4, 5, 7, 8, 9 (segnato,
+  non cancellato), 10–15 qui sopra. Fuori: il punto 3 e il 6.
+- **A3b — le 24 ore solo ai contatti** (punto 3, risposta 6): tocca
+  `live_shares.py` (la pulizia dei punti e `MAY_SEE_SQL`), che la S3 di
+  TASK-592 sta cambiando. Dopo la S3, con la sua lista al Coordinatore.
+  Condizione dell'accensione.
+- **A4 — il consenso** (risposte 1, 3 e 5; migrazione `0123`): il contatto
+  accetta una volta (persona di MuW in app; indirizzo dal link dell'email
+  «ti ha aggiunto», percorso aperto con rilettura indipendente); al più 3
+  avvisi al giorno per indirizzo; avviso e «sta bene» nel campanello dei
+  contatti; il testo di «Sono arrivato» (en/it approvati, de/es/fr da
+  approvare) in `push.py` e nelle email. Tocca `push.py` e
+  `notification_list.py` (a turno con TASK-592): lista esatta al
+  Coordinatore prima del codice.
+
+### Note della rilettura di #2302 (A3, 2026-12-12)
+
+Rapporto: `out/coordinatore/review-2302.md`. Corretti in #2302: una casella
+un contatto (`email_key` anche per i doppioni e la scelta del controllo),
+«sta bene» a chi l'avviso ha raggiunto (`told_at` per indirizzo), un tetto
+ai tentativi di «sta bene» (10), i punti di Gmail nella chiave (ADR-0463,
+punto 11). Restano, **condizioni dell'accensione (A4 prima di
+`SWITCHED_ON`)**:
+
+- fino ad A4 un account può mandare circa 10 controlli al minuto × 3
+  indirizzi, senza tetto giornaliero per indirizzo né consenso: li chiude
+  A4 (consenso una volta, 3 avvisi al giorno per indirizzo);
+- `ask_tries` è letto all'inizio del giro (un giro che dura oltre un
+  minuto può contare un tentativo in più: innocuo, ma da rivedere in A4);
+- un avviso fa rivivere una live scaduta (la proroga di 24 ore): è A3b;
+- il `+` in testa alla parte locale ora è rifiutato (la chiave sarebbe
+  stata «@dominio»).
+
+### Note della rilettura del delta di #2302 (2026-12-16)
+
+Rapporto: `out/coordinatore/review-2302-delta.md`. #2302 armata a
+`dcabdf5a`, le quattro correzioni verificate. **Condizioni
+dell'accensione**, in A4 o in una PR piccola prima di `SWITCHED_ON`:
+
+1. «… sta bene» ritentato **con distanza** (`RESEND_AFTER` o un backoff),
+   così i 10 tentativi coprono almeno un'ora, non dieci minuti.
+2. `told_at` di un indirizzo scritto **appena Resend lo prende** (una
+   richiamata da `warn`), non a fine giro: un giro fermato a metà non
+   rimanda a chi l'ha già avuta.
+3. Prove mancanti: il ritentativo va solo agli indirizzi non avvisati;
+   nel test del rifiuto parziale, zoe contata dentro la funzione che la
+   rifiuta; due processi su `_mail_ok` mandano un solo «sta bene».
+
+Note per il passo sul server con la `0122` (le fa il Coordinatore):
+`SELECT count(*) FROM email_stops` prima del passo; i database locali o
+del simulatore che hanno la `0122` di prima vanno ricreati.
+
+**Accensione di `SWITCHED_ON`**: dopo A1b, A3, A3b e A4, dopo le risposte dell'utente
 alle domande 1–3 qui sopra, e con un passo server col suo sì dato al
 Coordinatore.
 

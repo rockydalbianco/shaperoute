@@ -726,6 +726,45 @@ minuto del client resta contato all'ingresso; un corpo in ritardo riceve
 `408` e non conta niente per il web. La lista dei file va al Coordinatore
 prima del codice.
 
+**Dalla rilettura di #2288 (12 dicembre 2026; F1, F2, N1b, N2, N3 corretti
+nella stessa PR), condizioni dell'accensione del web — scelte dell'utente,
+come X1, non codice:**
+
+- N1: quindici client con quattro POST di soli header ciascuno, riaperti
+  via via che scadono (ogni 5 secondi), tengono piena la sala dei corpi
+  piccoli. Intanto lavori e tratti del web ricevono `429` (ricerche,
+  letture, account e telefoni vanno avanti). Prima di R1 bastavano tre
+  indirizzi e trenta connessioni;
+- G1, quello che resta dopo i tre rimedi (sala scelta dalla dimensione
+  dichiarata, attesa guadagnata coi byte arrivati, un posto per client):
+  dieci client che tengono ciascuno un corpo grande in arrivo alla
+  velocità minima (50 KB al secondo: 4,5 MB in 90 secondi) occupano la
+  sala dei corpi grandi, e le foto e i percorsi lunghi del web ricevono
+  `429` finché dura. Un corpo dichiarato e mai mandato tiene un posto 5
+  secondi alla volta;
+- W4, di nuovo: il conto «per client» delle sale, come ogni altro, vale
+  finché Caddy non ha `trusted_proxies`. Da ricontrollare a ogni modifica
+  di Caddy;
+- dalla terza rilettura di #2288 (13 dicembre 2026), in una PR piccola di
+  seguito sugli stessi tre file: **H1** — un corpo senza `Content-Length`
+  non è più rifiutato a 1 MB: è letto fino al tetto del suo percorso,
+  nella sala dei corpi di quella dimensione (una foto mandata a pezzi
+  passa). Prima dell'accensione resta comunque da provare una foto oltre
+  1 MB da Chrome e da Safari contro il server vero. **H2** — la sala dei
+  corpi grandi resta a dieci posti e non sedici: sedici chiederebbero 16
+  client lenti invece di 10, lo stesso ordine di fatica, per 96 MB in più
+  nel caso peggiore su un server senza swap, dove ogni foto letta viene
+  poi tenuta ancora due o tre volte mentre è decodificata (deciso
+  dall'agente su delega; la ragione è accanto al numero in
+  `web_limits.py`). **H3** — una prova che poteva fallire per i tempi;
+- trovato misurando gli schemi, non cambiato (è `schemas.py`): il `text`
+  di `POST /shape-readings` e i nomi `shape`, `activity`, `style`,
+  `placement`, `word` non hanno `maxLength` nei modelli: li rifiuta chi li
+  usa, dopo averli letti. Per il web li limita la dimensione del corpo;
+  per i telefoni solo i 16 MB di Caddy. Da dare a chi ha quei modelli;
+- il Caddyfile letto dalla prova è quello del repository: sul server gira
+  `/etc/caddy/Caddyfile`, che deve restare uguale nei 16 MB.
+
 **R2 — nota:** un `422` che arriva *dopo* che il motore ha provato
 (`shape_not_drawable`) viene restituito come ogni altro `4xx`, in ritardo:
 il posto è stato tenuto per tutta la durata del lavoro. È il male minore;
@@ -819,10 +858,27 @@ a mano hanno tetti loro nel web (40 al minuto per client, 300 per tutti);
 all'ingresso e si restituiscono quando l'API rifiuta. Riletta due volte
 dal revisore di sicurezza (S1, S2).
 
-*(R1, 12 dicembre 2026)* PR #2288: il corpo delle richieste di lavoro del
-web è letto prima del conto di tutto il web (10 s, 16 MB; 60 corpi in
-lettura insieme, 4 per client). In attesa della rilettura di sicurezza e
-del merge.
+*(R1, 13 dicembre 2026, #2288 in `main` ac0fbe41)* Il corpo delle
+richieste di lavoro e dei tratti del web è letto prima del conto di tutto
+il web: attesa guadagnata coi byte arrivati (5 s + 50.000 byte al secondo,
+90 s al più), una dimensione per percorso, due sale (60 e 4 per client;
+10 e uno per client per i corpi dichiarati oltre 1 MB). Riletta tre volte
+dal revisore indipendente (F1, F2, N1b, N2, N3, poi G1, N4).
+
+*(seguito di R1, 13 dicembre 2026, #2304 in `main` 3248b3f0)* H1 (un corpo che
+non dichiara la dimensione è letto fino al tetto del suo percorso, non
+rifiutato), H3; H2 resta a dieci.
+
+**Dove si riparte.** Il lato server del web è tutto in `main` e spento
+finché `SHAPEROUTE_WEB_API_KEY` è vuota. Codice aperto: nessuno. Prossimo
+pezzo: **A2b** (dipendenze `react-native-web` e `react-dom`, `metro.config.js`
+con `webResolver.js`, `app.config.ts`, job `web` in CI, `index.web.ts`
+che monta `webFetch`, `sessionWatch`, `openFileStore` con
+`BroadcastChannel`), in bozza fino al taglio nativo, la cui data decide
+l'utente; i file condivisi a turno dal Coordinatore; le note per A2b
+sono sopra (C1, C3, C4, G5). Prima dell'accensione: le condizioni scritte
+in questo file (W4, X1, N1, G1, H1 da provare con Chrome e Safari, la
+privacy di Photon, i testi nuovi).
 
 Aspetta: **A2b** (dipendenze, Metro, `index.web.ts`, cornice, job `web`)
 in bozza fino al taglio nativo, la cui data la decide l'utente; i file

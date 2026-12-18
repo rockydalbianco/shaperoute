@@ -1,7 +1,6 @@
 /**
  * The switch of the forecast wind on a takeoff's card (TASK-609, ADR-0400
- * precisazione B): off until the user's yes, given to the Coordinatore.
- * While it is off the card asks nothing of GET /winds. Turning it on is one
- * line of its own.
+ * precisazione B): on since the user's yes of 2026-12-17 («Sì, accendilo»),
+ * after the simulator photos. Off, the card asks nothing of GET /winds.
  */
-export const TAKEOFF_WIND_ON: boolean = false;
+export const TAKEOFF_WIND_ON: boolean = true;

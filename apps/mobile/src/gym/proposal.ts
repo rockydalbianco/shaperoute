@@ -179,7 +179,7 @@ const CHEST: Workout = {
   exercises: [
     "bench_press",
     "incline_bench_press",
-    "dumbbell_fly",
+    "pec_deck",
     "chest_press_machine",
     "dips",
   ],

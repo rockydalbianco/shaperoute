@@ -727,8 +727,46 @@ lasciando le righe d'indice.
 - ADR-0473 — Le uscite di gruppo che si ripetono (TASK-610): una regola (`group_run_series`: ogni 1 o 2 settimane, giorno e ora nel fuso IANA di chi crea) e le date generate come righe vere di `group_runs`, idempotenti su `(series_id, series_n)`; le 19:00 restano le 19:00 col cambio dell'ora; «solo questa data» o «questa e le prossime»; nessuna push per le date generate; solo admin e co-admin, ogni 1 o 2 settimane, senza fine, le prossime 2 date; spento di default · 2026-12-16 · Accettata
 - ADR-0475 — La sagoma muscoli più divisa (TASK-619): da 17 a 22 muscoli, la schiena in cinque (trapezi superiori, schiena centrale, dorsali, lombari, deltoidi posteriori), petto alto, deltoidi anteriori e laterali, flessori dell'anca, soleo; ogni muscolo con una forma sua (`Shape` con rotazione); chiavi vecchie tutte tenute; la % settimanale divisa per 22 · 2026-12-16 · Accettata
 - ADR-0474 — Il post della palestra nel Feed (TASK-620): riepilogo stile Apple Fitness con muscoli, tempo, energia e kg sollevati, livelli nuovi in evidenza, ogni esercizio con l'omino animato e le serie, 5 poi «+ N more»; foto intere in pagina 4:5; sostituisce nel Feed il riquadro di ADR-0327 · 2026-12-16 · Attiva
+- ADR-0397, precisazione 12 (TASK-624) — Le misure del corpo accanto al peso: vita, fianchi, petto, braccio e coscia in centimetri, una per giorno, in un file per account sul telefono (`body-measurements.json`, `ownedKept`, cancellato con l'account), mai al server, mai nel Feed né nel profilo; nessun obiettivo; grafico riusato da K1; interruttore spento · 2026-12-18 · Attiva
 
 ## Voci nuove
+
+## ADR-0397, precisazione 12 (TASK-624) — Le misure del corpo accanto al peso, sul telefono e dell'account
+
+**Stato**: Attiva · 2026-12-18 · TASK-624. Nessuna ADR nuova, confermato
+dal Coordinatore (fork 7): segue le pesate (precisazione 8, TASK-507 D).
+Le scelte di prodotto (quali misure, unità, dove, dove restano i dati, i
+testi, la frase della privacy) sono **dell'utente**, in `tasks/TASK-624.md`;
+il resto è **deciso dall'agente su delega dell'utente**.
+
+**Contesto**: chi si allena e tiene il diario vede la bilancia ferma mentre
+la vita scende. Le pesate sono già dell'account e solo sul telefono
+(`body/weighIns.ts`); le misure no, non esistono.
+
+**Decisione**:
+- Cinque misure (vita, fianchi, petto, braccio, coscia), ognuna
+  facoltativa, una per giorno: la seconda dello stesso giorno sostituisce
+  la prima. Tenute in centimetri, al decimo; pollici solo per mostrarle a
+  chi usa le miglia. Limiti per misura (cm): vita 40–200, fianchi 50–200,
+  petto 50–200, braccio 15–80, coscia 25–120.
+- Un file a parte, `body-measurements.json`, scritto con `ownedKept`
+  (TASK-566) per l'account entrato, cancellato con l'account in
+  `account/phoneOwners.ts`. Non dentro `weigh-ins.json`: un'app più
+  vecchia che riscrive le pesate (`weighInsFrom`) perderebbe le misure.
+- Mai al server: niente API, niente migrazione, fuori dalla copia dei dati
+  di «Settings»; mai nel Feed né nel profilo; nessun obiettivo, nessun
+  «ideale», nessuna congratulazione.
+- Il grafico di ogni misura riusa `nutrition/WeightChart.tsx` senza
+  cambiarlo. Interruttore `MEASUREMENTS_ON`, spento fino alla privacy in
+  `main` e al sì dell'utente.
+
+**Alternative scartate**: le misure dentro `weigh-ins.json` (perdita con
+un'app vecchia, vedi sopra); un file del telefono e non dell'account (le
+pesate sono già dell'account, e un altro account non deve vederle).
+
+**Conseguenze**: la privacy di «Nutrition» nomina le misure in tre frasi
+(testo approvato nel task file), nel turno privacy del Coordinatore prima
+dell'accensione.
 
 ## ADR-0474 — Il post della palestra nel Feed: riepilogo stile Apple Fitness e foto intere
 

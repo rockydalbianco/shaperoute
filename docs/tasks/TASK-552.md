@@ -1578,21 +1578,30 @@ Coordinatore; ramo da `origin/main`.
 - [ ] «Prima partita / 10 / 50» contano anche i giri di golf pubblicati.
 - [ ] CI verde, «pronta <sha>» al Coordinatore.
 
-**File della G5** (previsione; lista da far approvare al Coordinatore
-prima del codice, dopo la G4):
+**File della G5** (lista approvata dal Coordinatore il 2026-12-17; più
+una riga di `courtBadges.test.ts` della G4, chiesta a parte):
 
 ```
 services/api/shaperoute_api/badges.py
-services/api/shaperoute_api/profiles.py            (match_sports con golf, se serve)
+services/api/shaperoute_api/profiles.py
 services/api/tests/test_golf_badges.py             (nuovo)
 packages/shared-types/src/index.ts                 (a turno)
 packages/shared-types/test/golfBadges.test.ts      (nuovo)
-apps/mobile/src/api/reads.ts                       (golf_badges con GOLF_ON)
+packages/shared-types/test/courtBadges.test.ts     (slice(9) → slice(9, 13))
+apps/mobile/src/api/reads.ts, reads.test.ts        (golf_badges con GOLF_ON)
 apps/mobile/src/profile/BadgeRow.tsx
 apps/mobile/src/profile/BadgesSection.tsx
 apps/mobile/src/profile/GolfBadges.test.tsx        (nuovo)
 apps/mobile/src/i18n/it.ts, de.ts, es.ts, fr.ts    (a turno)
 ```
+
+**Dove è la G5 (2026-12-18)**: ramo `feat/TASK-552-g5-golf-badges`
+(447595ce), da `main` 078b963d. Condizioni del Coordinatore: senza
+`golf_badges` la risposta resta com'è (test), i quattro badge in una sola
+query per profilo, mai N+1 (test che conta le query con 1 e 6 giri), l'app
+dice `golf_badges` solo con `GOLF_ON` (test). In locale verdi `npm test` di
+shared-types (403), jest dei file toccati, guardie e i18n (116), tsc,
+prettier, eslint, ruff, black; pytest in corso. Il server va nel passo 53.
 
 **Restano dopo la G5**: il passo sul server (del Coordinatore, col sì
 dell'utente), l'OTA, la prova sul telefono con un giro vero (dopo

@@ -38,6 +38,18 @@ export const GUIDES_FR: Guides = {
     "Reviens lentement, sans poser les charges.",
     "Garde le dos contre le dossier.",
   ],
+  incline_chest_press_machine: [
+    "Assieds-toi le dos contre le dossier, poignées au niveau du haut de la poitrine.",
+    "Pousse les poignées vers le haut et l'avant jusqu'à avoir les bras presque tendus.",
+    "Ramène-les lentement vers la poitrine.",
+    "Garde les épaules basses et le dos contre le dossier.",
+  ],
+  smith_bench_press: [
+    "Allonge-toi sur le banc, barre au-dessus de la poitrine, mains un peu plus larges que les épaules.",
+    "Décroche la barre d'un tour de poignets et descends-la jusqu'à la poitrine.",
+    "Repousse-la jusqu'à avoir les bras tendus.",
+    "Règle les butées de sécurité juste sous la poitrine.",
+  ],
   pec_deck: [
     "Assieds-toi le dos contre le dossier, avant-bras ou mains sur les poignées.",
     "Rapproche les poignées devant la poitrine.",
@@ -61,6 +73,12 @@ export const GUIDES_FR: Guides = {
     "Fléchis les coudes et descends jusqu'à 90°.",
     "Repousse jusqu'à avoir les bras tendus.",
     "Arrête-toi si tes épaules font mal en bas.",
+  ],
+  assisted_dip: [
+    "Mets-toi à genoux sur le coussin et attrape les barres sur les côtés.",
+    "Plie les coudes et descends jusqu'à ce que les bras soient à l'horizontale.",
+    "Remonte jusqu'à avoir les bras tendus.",
+    "Plus de charge sur la machine, c'est plus d'aide.",
   ],
   deadlift: [
     "Pieds sous la barre, mains juste à l'extérieur des jambes.",
@@ -128,11 +146,23 @@ export const GUIDES_FR: Guides = {
     "Laisse-la remonter lentement à hauteur des yeux.",
     "Garde les coudes presque tendus.",
   ],
+  pullover_machine: [
+    "Assieds-toi le dos contre le dossier, coudes sur les coussins au-dessus de la tête.",
+    "Ramène les coudes vers le bas et l'avant jusqu'au ventre.",
+    "Laisse-les remonter lentement au-dessus de la tête.",
+    "Pousse avec les coudes, pas avec les mains.",
+  ],
   back_extension: [
     "Hanches sur le coussin, talons sous les rouleaux, bras croisés sur la poitrine.",
     "Descends lentement le buste en fléchissant aux hanches.",
     "Remonte jusqu'à ce que ton corps soit bien aligné.",
     "Ne te cambre pas au-delà de la ligne droite.",
+  ],
+  back_extension_machine: [
+    "Assieds-toi, coussin en haut du dos, pieds sur le repose-pieds.",
+    "Pousse vers l'arrière jusqu'à avoir le buste droit.",
+    "Reviens lentement vers l'avant.",
+    "Ne pars pas en arrière au-delà de la position droite.",
   ],
   superman: [
     "Allongé sur le ventre, bras tendus devant.",
@@ -188,6 +218,12 @@ export const GUIDES_FR: Guides = {
     "Redescends lentement jusqu'à avoir les jambes tendues.",
     "Garde les hanches sur le banc.",
   ],
+  seated_leg_curl: [
+    "Assieds-toi, coussin sur les cuisses et rouleau sous les mollets.",
+    "Plie les genoux pour amener le rouleau vers le bas et l'arrière.",
+    "Laisse-le revenir lentement jusqu'à avoir les jambes tendues.",
+    "Aligne les genoux sur l'axe de la machine.",
+  ],
   romanian_deadlift: [
     "Tiens la barre dans les mains, genoux souples.",
     "Pousse les hanches en arrière et fais glisser la barre le long des jambes.",
@@ -218,6 +254,12 @@ export const GUIDES_FR: Guides = {
     "Redescends lentement.",
     "Pousse sur les talons, menton rentré.",
   ],
+  hip_thrust_machine: [
+    "Assieds-toi, haut du dos contre le coussin et sangle sur les hanches.",
+    "Pousse sur les talons et monte les hanches jusqu'à avoir le corps droit.",
+    "Redescends les hanches lentement.",
+    "Serre les fessiers en haut, sans cambrer le dos.",
+  ],
   glute_bridge: [
     "Allongé sur le dos, genoux pliés, pieds au sol.",
     "Pousse sur les talons et soulève le bassin.",
@@ -229,6 +271,12 @@ export const GUIDES_FR: Guides = {
     "Pousse une jambe vers l'arrière et le haut en serrant la fesse.",
     "Ramène-la lentement, puis change de jambe.",
     "Ne cambre pas le bas du dos pour monter plus haut.",
+  ],
+  cable_glute_kickback: [
+    "Attache le câble bas à la cheville et tiens-toi à la machine.",
+    "Pousse la jambe vers l'arrière et le haut, presque tendue.",
+    "Ramène-la lentement, puis change de jambe.",
+    "Bouge seulement la hanche, sans cambrer le dos.",
   ],
   hip_abduction: [
     "Assieds-toi, coussins sur l'extérieur des genoux.",
@@ -277,6 +325,18 @@ export const GUIDES_FR: Guides = {
     "Monte les bras sur les côtés jusqu'à hauteur des épaules.",
     "Redescends-les lentement.",
     "Mène avec les coudes ; ne balance pas.",
+  ],
+  lateral_raise_machine: [
+    "Assieds-toi poitrine contre le coussin, bras contre les coussins latéraux.",
+    "Monte les bras sur les côtés jusqu'à hauteur des épaules.",
+    "Redescends-les lentement.",
+    "Ne hausse pas les épaules.",
+  ],
+  cable_lateral_raise: [
+    "Mets-toi de profil à la poulie basse, poignée dans la main la plus éloignée.",
+    "Monte le bras sur le côté jusqu'à hauteur de l'épaule.",
+    "Redescends-le lentement, puis change de côté.",
+    "Garde le coude légèrement fléchi et le corps immobile.",
   ],
   front_raise: [
     "Tiens-toi debout, haltères devant les cuisses.",
@@ -415,6 +475,12 @@ export const GUIDES_FR: Guides = {
     "Tourne la poitrine et la charge d'un côté.",
     "Tourne de l'autre côté.",
     "Tourne avec la poitrine, pas seulement avec les bras.",
+  ],
+  torso_rotation_machine: [
+    "Assieds-toi ou mets-toi à genoux, hanches bloquées, poitrine contre les coussins.",
+    "Tourne le buste d'un côté.",
+    "Reviens lentement au centre, puis fais l'autre côté.",
+    "Tourne avec la taille, pas avec les bras, et avec peu de charge.",
   ],
   ab_wheel: [
     "Mets-toi à genoux, mains sur la roue sous les épaules.",

@@ -38,6 +38,17 @@ const ON_A_MACHINE = [
   "cable_crunch",
   "treadmill",
   "curved_treadmill",
+  "incline_chest_press_machine",
+  "smith_bench_press",
+  "assisted_dip",
+  "pullover_machine",
+  "back_extension_machine",
+  "seated_leg_curl",
+  "hip_thrust_machine",
+  "cable_glute_kickback",
+  "lateral_raise_machine",
+  "cable_lateral_raise",
+  "torso_rotation_machine",
 ];
 
 function pointsOf(part: Part): readonly Point[] {

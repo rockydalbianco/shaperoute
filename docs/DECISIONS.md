@@ -727,8 +727,39 @@ lasciando le righe d'indice.
 - ADR-0473 — Le uscite di gruppo che si ripetono (TASK-610): una regola (`group_run_series`: ogni 1 o 2 settimane, giorno e ora nel fuso IANA di chi crea) e le date generate come righe vere di `group_runs`, idempotenti su `(series_id, series_n)`; le 19:00 restano le 19:00 col cambio dell'ora; «solo questa data» o «questa e le prossime»; nessuna push per le date generate; solo admin e co-admin, ogni 1 o 2 settimane, senza fine, le prossime 2 date; spento di default · 2026-12-16 · Accettata
 - ADR-0475 — La sagoma muscoli più divisa (TASK-619): da 17 a 22 muscoli, la schiena in cinque (trapezi superiori, schiena centrale, dorsali, lombari, deltoidi posteriori), petto alto, deltoidi anteriori e laterali, flessori dell'anca, soleo; ogni muscolo con una forma sua (`Shape` con rotazione); chiavi vecchie tutte tenute; la % settimanale divisa per 22 · 2026-12-16 · Accettata
 - ADR-0474 — Il post della palestra nel Feed (TASK-620): riepilogo stile Apple Fitness con muscoli, tempo, energia e kg sollevati, livelli nuovi in evidenza, ogni esercizio con l'omino animato e le serie, 5 poi «+ N more»; foto intere in pagina 4:5; sostituisce nel Feed il riquadro di ADR-0327 · 2026-12-16 · Attiva
+- ADR-0388, precisazione (TASK-622) — Il tramonto nel volo: tramonto (90,833°) e fine del crepuscolo civile (96°) con la formula pubblica NOAA in un file nuovo sul telefono, nessuna libreria; in «Ready to fly» dalla posizione del telefono, nel riquadro «To sunset» dal primo punto della traccia; «–» dopo il tramonto o senza tramonto; nessun avviso, nessun server, interruttore spento · 2026-12-18 · Attiva
 
 ## Voci nuove
+
+## ADR-0388, precisazione (TASK-622) — Il tramonto nel volo, calcolato sul telefono
+
+**Stato**: Attiva · 2026-12-18 · TASK-622. Nessuna ADR nuova, confermato
+dal Coordinatore (fork 7). Le scelte di prodotto (dove, quale ora, nessun
+avviso, cosa mostra il riquadro, i testi) sono **dell'utente**, in
+`tasks/TASK-622.md`; il resto è **deciso dall'agente su delega
+dell'utente**.
+
+**Contesto**: il volo libero si fa con la luce; d'inverno in Trentino il
+sole cala prima delle 17 e il pilota fa il conto a mente. Nell'app non c'è
+nessun calcolo del sole.
+
+**Decisione**:
+- La formula pubblica della NOAA (Meeus), in TypeScript in un file nuovo
+  (`air/sun.ts`), senza librerie: tramonto col Sole a 90,833° dallo zenit
+  (bordo superiore e rifrazione, come le app del meteo), fine del
+  crepuscolo civile a 96°; il giorno è la data del telefono, l'ora quella
+  del telefono.
+- In «Ready to fly» dalla posizione del telefono già letta per il vento;
+  in volo dal primo punto della traccia, così il conto non salta.
+- Nessun tramonto o crepuscolo che non finisce (zone polari): «–».
+- Solo orari e il conto ore:minuti: nessun suono, colore o consiglio
+  (ADR-0388, numeri e mai giudizi).
+- Dietro `SUNSET_ON = false` in un file nuovo; l'accensione col sì
+  dell'utente.
+
+**Conseguenze**: nessun server, nessuna migrazione, nessun nativo, nessuna
+riga di privacy; un OTA dopo l'accensione. Il tramonto mostrato è quello
+all'orizzonte vero: dietro una montagna la luce cala prima, in quota dopo.
 
 ## ADR-0474 — Il post della palestra nel Feed: riepilogo stile Apple Fitness e foto intere
 

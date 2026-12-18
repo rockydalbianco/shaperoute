@@ -101,6 +101,11 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   domani 9–18 ogni 3 ore, riga di avviso, testi approvati). A = #2315
   (spenta). Prossimo: foto dal simulatore, accensione col sì dell'utente.
   File: `takeoffs/` (#2315) · `tasks/TASK-609.md`
+- **TASK-622 — Il tramonto, prima e durante il volo** · precisazione di
+  ADR-0388; parte 0 chiusa il 2026-12-18 (cinque risposte, testi
+  approvati): «Sunset · Civil dusk» in «Ready to fly», riquadro «To
+  sunset» nel catalogo, calcolo NOAA sul telefono, nessun avviso.
+  Prossimo: A (lista dei file al Coordinatore). File: — · `tasks/TASK-622.md`
 - **TASK-605 — Sport nuovi adatti alla forma** · ADR-0471; parte 0
   (solo documenti) chiusa il 2026-12-10, sette scelte e testi approvati:
   e-bike, orienteering, ghiaccio (solo registrato), corsa sul prato,

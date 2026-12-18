@@ -7,7 +7,7 @@ activities) are checked once, by the engine's RouteRequest (models.py).
 from __future__ import annotations
 
 from dataclasses import asdict
-from typing import Literal, Self
+from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from route_engine.anchored import PLACEMENTS
@@ -82,6 +82,9 @@ LAPS_DESCRIPTION = (
     "fewer for a larger shape, the distance staying the same. Null: the "
     "fewest it fits in. With another activity, invalid_request."
 )
+# The longest of quality.PREFERENCES, for each item's maxLength: a longer
+# one is refused before it is read.
+PREFER_LENGTH = max(len(value) for value in PREFERENCES)
 PREFER_DESCRIPTION = (
     f"What the roads should be, beside the shape (TASK-601): any of "
     f"{', '.join(sorted(PREFERENCES))}. quiet: away from busy roads without "
@@ -197,7 +200,7 @@ class RouteRequestBody(BaseModel):
         default=None, description=FIT_DESCRIPTION, examples=[None]
     )
     # Missing from an app of before TASK-601 B1.
-    prefer: list[str] = Field(
+    prefer: list[Annotated[str, Field(max_length=PREFER_LENGTH)]] = Field(
         default_factory=list,
         max_length=len(PREFERENCES),
         description=PREFER_DESCRIPTION,

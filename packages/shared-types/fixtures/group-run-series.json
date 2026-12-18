@@ -1,0 +1,12 @@
+{
+  "id": "6f1c2a4e-8b3d-4e5f-9a7b-1c2d3e4f5a6b",
+  "group_id": "0d9e8f7a-6b5c-4d3e-8f2a-1b0c9d8e7f6a",
+  "every_weeks": 1,
+  "weekday": 2,
+  "local_time": "19:00",
+  "time_zone": "Europe/Rome",
+  "title": "Tuesday lake loop",
+  "stopped": false,
+  "may_change": true,
+  "may_stop": true
+}

@@ -265,6 +265,13 @@ CANCELS = (
     " AND gm_may.user_id = %(viewer)s AND gm_may.role IN ('admin', 'coadmin'))))"
 )
 
+# What COLUMNS reads from: the outing, and the rule of its series in the
+# same query (TASK-610): never a query per outing.
+FROM_RUNS = (
+    "FROM group_runs g"
+    " LEFT JOIN group_run_series g_series ON g_series.id = g.series_id"
+)
+
 COLUMNS = (
     "g.id, g.owner_id, g.title, g.starts_at, g.meeting_note, g.description,"
     " g.visibility, g.activity, g.city, g.shape, g.word, g.style, g.distance_m,"
@@ -272,6 +279,7 @@ COLUMNS = (
     " g.cancelled_at, ST_AsGeoJSON(g.line, 15) AS line,"
     " ST_Y(g.start::geometry) AS start_lat, ST_X(g.start::geometry) AS start_lon,"
     " g.group_id, g.destination, g.series_id, g.series_n,"
+    " g_series.every_weeks AS series_every_weeks,"
     " (SELECT gr.name FROM groups gr WHERE gr.id = g.group_id) AS group_name,"
     " (g.owner_id = %(viewer)s OR EXISTS (SELECT 1 FROM group_run_going mine"
     " WHERE mine.group_run_id = g.id AND mine.user_id = %(viewer)s)) AS i_am_going"
@@ -401,6 +409,10 @@ class GroupRunBody(BaseModel):
     GET /group-run-series/{id}); null for an outing alone."""
     series_n: int | None = None
     """Its number in the series, 0 for the first date."""
+    series_every_weeks: Literal[1, 2] | None = None
+    """Its series' rhythm, every week or every 2 weeks, for «Every Tuesday ·
+    19:00» on the cards (the day and time are those of `starts_at`); null
+    for an outing alone."""
 
 
 class GroupRunDetailBody(GroupRunBody):
@@ -682,6 +694,7 @@ class GroupRuns:
             "destination": row["destination"],
             "series_id": row["series_id"],
             "series_n": row["series_n"],
+            "series_every_weeks": row["series_every_weeks"],
         }
 
     def _body(self, row: DictRow, faces: list[DictRow], now: datetime) -> GroupRunBody:
@@ -695,7 +708,7 @@ class GroupRuns:
         reads: Reads = EVERYTHING,
     ) -> DictRow:
         row = conn.execute(
-            f"SELECT {COLUMNS}, {CANCELS} AS cancels FROM group_runs g"
+            f"SELECT {COLUMNS}, {CANCELS} AS cancels {FROM_RUNS}"
             f" WHERE g.id = %(id)s AND {seen_sql('%(viewer)s')}"
             f" AND {reads.routes_sql('g.activity', 'g.line IS NOT NULL')}",
             {"id": group_run_id, "viewer": viewer_id},
@@ -825,7 +838,7 @@ class GroupRuns:
             )
         with self.database.connect() as conn:
             rows = conn.execute(
-                f"SELECT {COLUMNS} FROM group_runs g"
+                f"SELECT {COLUMNS} {FROM_RUNS}"
                 " WHERE g.cancelled_at IS NULL AND g.starts_at > %(over_before)s"
                 f" AND {seen_sql('%(viewer)s')}"
                 f" AND {reads.routes_sql('g.activity', 'g.line IS NOT NULL')}"
@@ -871,7 +884,7 @@ class GroupRuns:
                 "past": PAST_SIZE,
             }
             mine = (
-                f"SELECT {COLUMNS} FROM group_runs g WHERE g.owner_id = %(owner)s"
+                f"SELECT {COLUMNS} {FROM_RUNS} WHERE g.owner_id = %(owner)s"
                 f" AND g.cancelled_at IS NULL AND {seen_sql('%(viewer)s')}"
                 f" AND {reads.routes_sql('g.activity', 'g.line IS NOT NULL')}"
                 f" AND {'TRUE' if outings else OLD_APP_SQL}"
@@ -919,7 +932,7 @@ class GroupRuns:
             "past": PAST_SIZE,
         }
         chosen = (
-            f"SELECT {COLUMNS} FROM group_runs g WHERE g.group_id = %(group)s"
+            f"SELECT {COLUMNS} {FROM_RUNS} WHERE g.group_id = %(group)s"
             f" AND g.cancelled_at IS NULL AND {seen_sql('%(viewer)s')}"
             f" AND {reads.routes_sql('g.activity', 'g.line IS NOT NULL')}"
         )

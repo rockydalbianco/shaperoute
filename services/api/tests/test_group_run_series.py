@@ -11,6 +11,7 @@ rule's arithmetic without a database. One test for each rule.
 
 from __future__ import annotations
 
+import json
 from datetime import UTC, date, datetime, time, timedelta
 from pathlib import Path
 from typing import Any
@@ -32,6 +33,7 @@ from test_group_outings import (
 )
 from test_group_runs import (
     DAY,
+    FIXTURES,
     NOW,
     Headers,
     WallClock,
@@ -60,6 +62,7 @@ from shaperoute_api.group_run_series import (
     TOO_MANY_OF_YOURS,
     ZONE_WRONG,
     GroupRunSeries,
+    GroupRunSeriesBody,
     next_numbers,
     slot,
     zone_of,
@@ -266,8 +269,10 @@ def test_the_admin_creates_a_series_with_its_next_two_dates(
     # Each date says its series and its number; an outing alone, none.
     assert made["group_run"]["series_id"] == made["series"]["id"]
     assert made["group_run"]["series_n"] == 0
+    assert made["group_run"]["series_every_weeks"] == 1
     alone = outing(client, ada, group_id, title="Alone")
     assert alone["series_id"] is None and alone["series_n"] is None
+    assert alone["series_every_weeks"] is None
     kept = dates(database, made["series"]["id"])
     assert [one["series_n"] for one in kept] == [0, 1]
     assert kept[0]["id"] == made["group_run"]["id"]
@@ -286,6 +291,12 @@ def test_the_admin_creates_a_series_with_its_next_two_dates(
     assert answer.status_code == 201, answer.text
     other = dates(database, answer.json()["series"]["id"])
     assert other[1]["starts_at"] - other[0]["starts_at"] == 2 * WEEK
+    # The rhythm on every date, in the lists too (one query: a LEFT JOIN).
+    later = client.get(f"/group-runs/{other[1]['id']}", headers=ada).json()
+    assert later["series_every_weeks"] == 2
+    listed = client.get(f"/groups/{group_id}/outings", headers=ada).json()
+    rhythms = {one["id"]: one["series_every_weeks"] for one in listed["upcoming"]}
+    assert rhythms[kept[1]["id"]] == 1 and rhythms[alone["id"]] is None
 
 
 def test_only_the_admin_and_the_co_admins_of_the_group(client: TestClient) -> None:
@@ -785,3 +796,25 @@ def test_moving_a_date_sooner_again_and_again_makes_no_more_dates(
         assert answer.status_code == 200, answer.text
         live = [d for d in dates(database, series_id) if d["cancelled_at"] is None]
         assert len(live) <= HORIZON
+
+
+def test_after_the_first_date_a_round_leaves_exactly_two_dates_to_come(
+    client: TestClient, database: Database, wall: WallClock
+) -> None:
+    ada = user(client, "ada")
+    group_id = group_of(client, ada)
+    series_id = series(client, ada, group_id)["series"]["id"]
+    wall.t = datetime(2026, 11, 3, 13, tzinfo=UTC)  # date 0 is past
+    clock_round(client)
+    to_come = [
+        one["series_n"]
+        for one in dates(database, series_id)
+        if one["cancelled_at"] is None and one["starts_at"] > wall.t
+    ]
+    assert to_come == [1, 2]
+
+
+def test_the_example_is_the_body_of_a_series() -> None:
+    whole = json.loads((FIXTURES / "group-run-series.json").read_text(encoding="utf-8"))
+    assert set(whole) == set(GroupRunSeriesBody.model_fields)
+    GroupRunSeriesBody.model_validate(whole)

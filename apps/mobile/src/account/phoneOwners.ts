@@ -11,6 +11,9 @@ import { forgetGymOf } from "../gym/gymOutbox";
 import { forgetHistoriesOf } from "../gym/gymHistoryCache";
 import { forgetPlansOf } from "../gym/plans";
 import { forgetWorkoutOf } from "../gym/workoutStore";
+import { forgetGolfRoundsOf } from "../golf/golfOut";
+import { forgetGolfRoundOf } from "../golf/golfStore";
+import { forgetParsOf } from "../golf/parMemory";
 import { forgetCourtMatchesOf } from "../match/courtOut";
 import { forgetCourtMatchOf } from "../match/courtStore";
 import { INDOOR_MATCH_FILE } from "../match/indoorMatchStore";
@@ -112,6 +115,9 @@ export function forgetPhoneDataOf(owner: number): void {
   // and the format and side it chose last.
   forgetCourtMatchesOf(owner);
   forgetTennisChoicesOf(owner);
+  // Its rounds of golf not sent and the pars it set (part C3).
+  forgetGolfRoundsOf(owner);
+  forgetParsOf(owner);
   // The recipes it wrote and their photos, the copies it saved, and which
   // of its recipes are on MuW (TASK-564 part C1c): each account has its
   // own, switch on or off.
@@ -152,6 +158,7 @@ export function forgetPhoneDataOf(owner: number): void {
   forgetMatchOf(owner);
   forgetCourtMatchOf(owner);
   forgetTennisMatchOf(owner);
+  forgetGolfRoundOf(owner);
   forgetWatchRunsOf(owner);
   forgetMapPictures();
   forgetSavedFeedOf(owner);

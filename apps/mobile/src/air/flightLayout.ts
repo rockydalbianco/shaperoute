@@ -12,6 +12,7 @@ import {
   VARIO_UNITS,
   type VarioUnit,
 } from "./flightUnits";
+import { SUNSET_ON } from "./sunsetSwitch";
 
 /**
  * The flight screen's layout (TASK-479 part B1, ADR-0388): pages of
@@ -57,7 +58,9 @@ export type WidgetId =
   | "taskDistance"
   // Part D3.
   | "glideToTurnpoint"
-  | "nearestLanding";
+  | "nearestLanding"
+  // TASK-622 part B.
+  | "toSunset";
 
 /** Each widget's name on screen, in the user's words of 2026-11-21. */
 export const WIDGET_NAME: Readonly<Record<WidgetId, string>> = {
@@ -87,9 +90,13 @@ export const WIDGET_NAME: Readonly<Record<WidgetId, string>> = {
   taskDistance: tLater("Task distance"),
   glideToTurnpoint: tLater("Glide to turnpoint"),
   nearestLanding: tLater("Nearest landing"),
+  toSunset: tLater("To sunset"),
 };
 
-export const WIDGETS: readonly WidgetId[] = Object.keys(WIDGET_NAME) as WidgetId[];
+/** The catalog: «To sunset» only once its switch is on (TASK-622). */
+export const WIDGETS: readonly WidgetId[] = (
+  Object.keys(WIDGET_NAME) as WidgetId[]
+).filter((widget) => SUNSET_ON || widget !== "toSunset");
 
 /** A unit a widget may show its number in. */
 export type UnitChoice = AltitudeUnit | VarioUnit | SpeedUnit;

@@ -54,14 +54,21 @@ test("who one follows: the sport in its colour, distance and time, the three but
   expect(taps.profile).toHaveBeenCalledTimes(1);
 });
 
-test("anybody else: «Approximate position», paused said, «Profile» alone", async () => {
+test("anybody else: «Approximate position», no numbers, «Profile» alone", async () => {
   await show(GRACE);
   expect(screen.getByText("Approximate position")).toBeOnTheScreen();
-  expect(screen.getByText(`${activityName("cycling")} · Paused`)).toBeOnTheScreen();
+  expect(screen.getByText(activityName("cycling"))).toBeOnTheScreen();
+  expect(screen.queryByLabelText(/^Distance/)).toBeNull();
+  expect(screen.queryByLabelText(/^Time/)).toBeNull();
   expect(kind()).toBe(color.liveMap.wheels);
   expect(screen.getAllByRole("button").map((one) => one.props.testID)).toEqual([
     "live-map-profile",
   ]);
+});
+
+test("who one follows, paused: the pause said", async () => {
+  await show({ ...ADA, state: "paused" });
+  expect(screen.getByText(`${activityName("running")} · Paused`)).toBeOnTheScreen();
 });
 
 test("a live that cannot be opened, or an app without messages: no such button", async () => {

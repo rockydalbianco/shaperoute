@@ -24,6 +24,7 @@ export const FAMILY_OF: { readonly [S in Sport]: SportFamily } = {
   hike: "foot",
   bike: "wheels",
   gravel: "wheels",
+  ebike: "wheels",
   mtb: "wheels",
   roller: "wheels",
   wheelchair: "wheels",

@@ -5491,4 +5491,7 @@ export const FR: Table = {
   Strokes: "Coups",
   "To the green": "Jusqu'au green",
   // end of TASK-552 C4
+  // TASK-605 A2: the e-bike, «E-bike» in every language (the user's choice 2)
+  "E-bike": "E-bike",
+  // end of TASK-605 A2
 };

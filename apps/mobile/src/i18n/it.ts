@@ -5467,4 +5467,7 @@ export const IT: Table = {
   Strokes: "Colpi",
   "To the green": "Al green",
   // end of TASK-552 C4
+  // TASK-605 A2: the e-bike, «E-bike» in every language (the user's choice 2)
+  "E-bike": "E-bike",
+  // end of TASK-605 A2
 };

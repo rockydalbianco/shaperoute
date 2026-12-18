@@ -91,7 +91,7 @@ test("a sport not ready says «Soon» in Italian", async () => {
   // Ciaspole (TASK-413 B), Alpinismo (TASK-463 B) e Stretching (TASK-475 B),
   // Vela, Windsurf, Kitesurf e Surf (TASK-533 B), Yoga (TASK-531 B2),
   // Calcio, Calcetto, Basket, Golf, Tennis e Padel (TASK-552 B1).
-  expect(screen.getAllByText("In arrivo")).toHaveLength(28);
+  expect(screen.getAllByText("In arrivo")).toHaveLength(29);
   expect(screen.getByLabelText("Calcio, in arrivo")).toBeOnTheScreen();
   expect(screen.getByLabelText("Calcetto, in arrivo")).toBeOnTheScreen();
   expect(screen.getByLabelText("Yoga, in arrivo")).toBeOnTheScreen();

@@ -5464,4 +5464,26 @@ export const ES: Table = {
   "Sunset {time}": "Puesta de sol {time}",
   "Civil dusk {time}": "Fin del crepúsculo {time}",
   // end of TASK-622 A
+
+  // TASK-617: src/air/LogbookCard.tsx, LogbookSums.tsx, LogbookPage.tsx
+  Logbook: "Libro de vuelo",
+  "This year": "Este año",
+  "In total": "En total",
+  "{count} flight": "{count} vuelo",
+  "{count} flights": "{count} vuelos",
+  "No flights yet": "Aún no hay vuelos",
+  "Partial: your first {count} activities only":
+    "Parcial: solo tus primeras {count} actividades",
+  "By year": "Por año",
+  Wings: "Velas",
+  "No wing": "Sin vela",
+  "Hours of a wing count every flight it is linked to in your gear.":
+    "Las horas de una vela cuentan cada vuelo al que está vinculada en tu equipo.",
+  "Show all takeoffs": "Ver todos los despegues",
+  // The CSV's headings: src/air/logbookExport.ts
+  "Export CSV": "Exportar CSV",
+  Date: "Fecha",
+  "Takeoff time": "Hora de despegue",
+  Wing: "Vela",
+  // end of TASK-617
 };

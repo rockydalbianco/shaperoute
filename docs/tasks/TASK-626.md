@@ -89,7 +89,7 @@ group_run_rides                                   (migrazione 0129)
   `{ drivers: [{person, seats}], need: [person], my_ride }`; a chi non va
   niente (il campo manca, non un elenco vuoto: l'app di prima lo ignora).
 
-### 3. Chi vede che cosa (da confermare con D1)
+### 3. Chi vede che cosa (D1, risposta dell'utente del 2026-12-19)
 
 | | Chi va (membro) | Membro che non va | Fuori dal gruppo |
 |---|---|---|---|
@@ -150,6 +150,13 @@ identica a oggi. Le rotte del server sono nuove e innocue per l'app di prima.
 ## Risposte dell'utente
 
 (Una per volta; qui la risposta con la data, poi l'ADR.)
+
+- **D1 — Chi vede e chi può offrire** (2026-12-19, «Sì, solo loro»): la
+  sezione «Rides» la vedono e la usano solo i **membri del gruppo che vanno
+  all'uscita**, organizzatore compreso. Chi è fuori dal gruppo, anche se va
+  a un'uscita «Everyone», non la vede e non può offrire né chiedere: il
+  server non manda `rides` e risponde 403 a `PUT`/`DELETE`
+  (`group_member_sql` nel `WHERE`); un membro che non va riceve 422.
 
 ## Fuori da questa versione
 

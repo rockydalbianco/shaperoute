@@ -138,8 +138,17 @@ describe("eveningAt", () => {
 });
 
 describe("eveningOf", () => {
-  it("takes the phone's calendar day", () => {
-    // Noon UTC is the same calendar day from UTC-11 to UTC+11.
+  it("takes the day of the sun's time at the point, not the phone's zone", () => {
+    // 16:00 in Levico; a phone set to Sydney is already on the 22nd.
+    const levico = eveningOf(LEVICO, local(2026, 12, 21, 16, 0, 1));
+    expectNear(levico.sunsetMs, local(2026, 12, 21, 16, 31, 1));
+    // 16:30 in Los Angeles is 00:30 UTC on the 22nd: still the 21st there.
+    const la = eveningOf(LOS_ANGELES, local(2026, 12, 21, 16, 30, -8));
+    expectNear(la.sunsetMs, local(2026, 12, 21, 16, 47, -8));
+    expectNear(la.civilDuskMs, local(2026, 12, 21, 17, 15, -8));
+  });
+
+  it("takes the day of noon at the point", () => {
     const now = Date.UTC(2026, 11, 21, 12, 0);
     const evening = eveningOf(TRENTO, now);
     expectNear(evening.sunsetMs, local(2026, 12, 21, 16, 32, 1));

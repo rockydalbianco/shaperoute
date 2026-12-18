@@ -35,6 +35,7 @@ import { SKI_DAY_FILE } from "../ski/skiDayStore";
 import { forgetDrawingsOf } from "../social/drawingOutbox";
 import { forgetAllPhotosOf } from "../social/drawingPhotos";
 import { FEELING_FILE } from "../readiness/feelingStore";
+import { FTP_FILE } from "../readiness/ftpStore";
 import { READY_REMINDER_FILE } from "../readiness/morningReady";
 import { forgetPhotoPostsOf } from "../social/photoPostOutbox";
 import { forgetVisibilityOf } from "../social/visibilityChoice";
@@ -147,6 +148,8 @@ export function forgetPhoneDataOf(owner: number): void {
     FEELING_FILE,
     // The morning notification's setting of «Ready today?» (part B3).
     READY_REMINDER_FILE,
+    // The rider's FTP of «Ready today?» (part C2).
+    FTP_FILE,
     // Its flight logbook, the flights' numbers read from the API (TASK-617).
     LOGBOOK_FILE,
   ]) {

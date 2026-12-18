@@ -5437,6 +5437,22 @@ export const IT: Table = {
   // TASK-605 A2: the e-bike, «E-bike» in every language (the user's choice 2)
   "E-bike": "E-bike",
   // end of TASK-605 A2
+  // TASK-603-C2: the bike on the FTP in «Ready today?» (texts to approve
+  // with the screens).
+  "{reps} × {minutes} min at {low}–{high} W, {rest} min easy between":
+    "{reps} × {minutes} min a {low}–{high} W, {rest} min facili tra uno e l'altro",
+  "{reps} × {minutes} min hard but steady, {rest} min easy between":
+    "{reps} × {minutes} min duri ma regolari, {rest} min facili tra uno e l'altro",
+  "{minutes} min easy at {low}–{high} W": "{minutes} min facili a {low}–{high} W",
+  "Your FTP": "La tua FTP",
+  "My FTP": "La mia FTP",
+  "20-minute average": "Media dei 20 minuti",
+  "MuW takes {percent}% of it as your FTP.":
+    "MuW ne prende il {percent}% come tua FTP.",
+  "Without it, the bike session goes by feel.":
+    "Senza, la seduta in bici va a sensazione.",
+  "Enter an FTP between {min} and {max} W.": "Scrivi una FTP tra {min} e {max} W.",
+  // end of TASK-603-C2
 
   // TASK-617: src/air/LogbookCard.tsx, LogbookSums.tsx, LogbookPage.tsx
   Logbook: "Libretto di volo",

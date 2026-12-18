@@ -101,3 +101,23 @@ per tutti e due i casi.
 (`runs.key`) nel corpo dei propri post (`GET /feed`, `GET /drawings/{id}`
 solo per il proprietario), così l'app non deve cercarla. È il modo
 pulito; va in un passo successivo, con il suo deploy.
+
+## Dove si riparte (2026-12-18)
+
+La sessione di 607/621 si è archiviata su richiesta dell'utente; il resto
+aspetta solo il turno al simulatore. Da qui:
+
+1. Turno dal Coordinatore → foto in `out/TASK-621/sim/` (scuro e chiaro):
+   B = lista «From Apple Health» con dati finti (giorni, icona, durata,
+   mappa); A = «…» del proprio post con «Edit post». Stesso metodo di
+   TASK-607: harness locale non committato (`index.ts` che registra un
+   componente di prova, Metro con `watchFolders` sul node_modules del
+   checkout principale), poi ripristinare tutto e «simulatore libero».
+2. Unire main in #2341 e #2356, prove toccate (src/feed, src/imports,
+   src/i18n/textGuards, noToFixed, theme/noHandFontSize), poi «pronta
+   <sha>» al Coordinatore per tutte e due.
+3. Dopo il merge: OTA dal Coordinatore (sì dell'utente); `docs/UI.md`
+   (lista e «…» del proprio post); task a `Done`, riga in COMPLETATI.
+
+Worktree: `.claude/worktrees/task-621-a` (#2356, 99c43f86),
+`task-621-b` (#2341, e7f28483), `task-621-docs` (questo branch).

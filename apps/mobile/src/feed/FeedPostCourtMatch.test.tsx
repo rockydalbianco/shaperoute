@@ -35,8 +35,10 @@ const answers = (...list: Parameters<typeof answering>) =>
   answering(...list) as unknown as typeof fetch;
 const hidden = { includeHiddenElements: true };
 const TENNIS = courtPost as CourtMatchPost;
+// Without the court and heat map of part J1, which padel never has.
+const { court: _court, heat: _heat, ...PLAIN } = TENNIS;
 const BASKETBALL: CourtMatchPost = {
-  ...TENNIS,
+  ...PLAIN,
   activity: "basketball",
   indoor: true,
   format: null,
@@ -121,7 +123,7 @@ test.each(["tennis", "padel"])(
   "a match of %s shows its sets won, result, teams and sets in place of its line",
   async (sport) => {
     fetchSpy.mockImplementation(
-      answers({ status: 200, body: { ...TENNIS, activity: sport } }),
+      answers({ status: 200, body: { ...PLAIN, activity: sport } }),
     );
     await inDoor(
       <FeedPost

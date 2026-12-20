@@ -5457,6 +5457,9 @@ export const DE: Table = {
   Error: "Fehler",
   "Set {number}": "Satz {number}",
   // end of TASK-552 H2b
+  // TASK-552 J2: the court heat map at the end of a match
+  "Both ends in one half": "Beide Hälften in einer",
+  // end of TASK-552 J2
   // TASK-615 part A: «Send my landing spot» on a flight"s end (the user"s
   // yes of 2026-12-16).
   "Send my landing spot": "Landeplatz senden",
@@ -5508,7 +5511,7 @@ export const DE: Table = {
   "Plates you have": "Deine Scheiben",
   "Change bar and plates": "Stange und Scheiben ändern",
   // end of TASK-623 A
-  // TASK-552 J2: the court heat map at the end of a match
-  "Both ends in one half": "Beide Hälften in einer",
-  // end of TASK-552 J2
+  // TASK-622 B: the «To sunset» widget of the flight screen (approved 2026-12-18)
+  "To sunset": "Bis Sonnenuntergang",
+  // end of TASK-622 B
 };

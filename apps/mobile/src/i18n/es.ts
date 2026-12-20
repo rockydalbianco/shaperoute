@@ -5508,6 +5508,28 @@ export const ES: Table = {
   // TASK-622 B: the «To sunset» widget of the flight screen (approved 2026-12-18)
   "To sunset": "Hasta la puesta",
   // end of TASK-622 B
+
+  // TASK-617: src/air/LogbookCard.tsx, LogbookSums.tsx, LogbookPage.tsx
+  Logbook: "Libro de vuelo",
+  "This year": "Este año",
+  "In total": "En total",
+  "{count} flight": "{count} vuelo",
+  "{count} flights": "{count} vuelos",
+  "No flights yet": "Aún no hay vuelos",
+  "Partial: your first {count} activities only":
+    "Parcial: solo tus primeras {count} actividades",
+  "By year": "Por año",
+  Wings: "Velas",
+  "No wing": "Sin vela",
+  "Hours of a wing count every flight it is linked to in your gear.":
+    "Las horas de una vela cuentan cada vuelo al que está vinculada en tu equipo.",
+  "Show all takeoffs": "Ver todos los despegues",
+  // The CSV's headings: src/air/logbookExport.ts
+  "Export CSV": "Exportar CSV",
+  Date: "Fecha",
+  "Takeoff time": "Hora de despegue",
+  Wing: "Vela",
+  // end of TASK-617
   // TASK-624 B: the body measurements on the weight page (approved 2026-12-18)
   Measurements: "Medidas",
   "Waist@@measure": "Cintura",

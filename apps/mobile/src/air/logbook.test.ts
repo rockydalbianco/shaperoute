@@ -152,6 +152,10 @@ describe("takeoffsOf", () => {
     const groups = takeoffsOf(flights);
     expect(groups.map((one) => one.sums.flights)).toEqual([2, 1]);
     expect(groups[0]?.at).toEqual(AVENA);
+    expect(groups.map((one) => one.keys)).toEqual([
+      [flights[0]?.key, flights[1]?.key],
+      [flights[2]?.key],
+    ]);
   });
 
   it("puts the most hours first, then the most flights, then the first flown", () => {

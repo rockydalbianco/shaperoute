@@ -727,8 +727,53 @@ lasciando le righe d'indice.
 - ADR-0473 — Le uscite di gruppo che si ripetono (TASK-610): una regola (`group_run_series`: ogni 1 o 2 settimane, giorno e ora nel fuso IANA di chi crea) e le date generate come righe vere di `group_runs`, idempotenti su `(series_id, series_n)`; le 19:00 restano le 19:00 col cambio dell'ora; «solo questa data» o «questa e le prossime»; nessuna push per le date generate; solo admin e co-admin, ogni 1 o 2 settimane, senza fine, le prossime 2 date; spento di default · 2026-12-16 · Accettata
 - ADR-0475 — La sagoma muscoli più divisa (TASK-619): da 17 a 22 muscoli, la schiena in cinque (trapezi superiori, schiena centrale, dorsali, lombari, deltoidi posteriori), petto alto, deltoidi anteriori e laterali, flessori dell'anca, soleo; ogni muscolo con una forma sua (`Shape` con rotazione); chiavi vecchie tutte tenute; la % settimanale divisa per 22 · 2026-12-16 · Accettata
 - ADR-0474 — Il post della palestra nel Feed (TASK-620): riepilogo stile Apple Fitness con muscoli, tempo, energia e kg sollevati, livelli nuovi in evidenza, ogni esercizio con l'omino animato e le serie, 5 poi «+ N more»; foto intere in pagina 4:5; sostituisce nel Feed il riquadro di ADR-0327 · 2026-12-16 · Attiva
+- ADR-0479 — L'allenamento in palestra ridotto a barra (TASK-633): un tasto abbassa lo schermo dell'allenamento, l'app si usa sotto, una barra in alto mostra tempo, esercizio e recupero e un tocco lo riapre; lo stato «ridotto» solo in memoria, in un file nuovo; si riapre da solo quando serve una risposta; solo palestra, solo app · 2026-12-21 · Accettata
 
 ## Voci nuove
+
+## ADR-0479 — L'allenamento in palestra ridotto a barra
+
+**Stato**: Accettata · 2026-12-21 · TASK-633. Numero dal Coordinatore
+(fork 7). Aggiunge a ADR-0327 (TASK-385 parte B, l'allenamento sopra tutta
+l'app). Il cosa è una scelta dell'utente; il come deciso dall'agente su
+delega dell'utente.
+
+**Contesto**: l'utente il 2026-12-21: durante una registrazione in palestra
+vuole poter uscire e guardare l'app, magari il Feed, con l'allenamento che
+resta in alto. Oggi `GymWorkoutHost` tiene l'allenamento in un `Modal` a
+tutto schermo fino a «Save» o «Discard».
+
+**Decisione dell'utente** («Sì, apri il task»; testi «Sì, approvo»):
+1. Un tasto «riduci» abbassa l'allenamento; sotto c'è l'app normale.
+2. Una barra sottile in alto: «Gym», il tempo, l'esercizio in corso e la
+   serie; nel recupero il conto alla rovescia; in pausa «Paused».
+3. Un tocco sulla barra riapre l'allenamento dov'era.
+4. Solo palestra, per ora.
+5. Due testi nuovi, per il lettore di schermo: «Minimize workout», «Back
+   to workout», nelle cinque lingue.
+
+**Decisione dell'agente**:
+1. Lo stato «ridotto» sta in un file nuovo (`gym/useWorkoutMinimized.ts`),
+   solo in memoria: non entra in `workout.ts`, non si salva, non va al
+   server. L'app riaperta con un allenamento in corso lo mostra intero.
+2. Il `Modal` si nasconde come già fa per la pagina di accesso
+   (`useSignUpAside`, TASK-453): l'allenamento non si smonta, i suoi timer
+   continuano.
+3. La barra è un file nuovo (`gym/WorkoutBar.tsx`) montato una volta in
+   `App.tsx`, sotto l'area sicura; legge `useWorkout`, non tiene dati suoi.
+4. Quando serve una risposta (fine del recupero, «Still training?», fine
+   dell'allenamento) lo schermo si riapre da solo: nessuna domanda dentro
+   la barra.
+5. In `WorkoutScreen.tsx` solo il tasto: il file è conteso (TASK-623 B,
+   TASK-613).
+
+**Alternative scartate**: una Live Activity per la palestra (nativa, serve
+fuori dall'app e non dentro); l'allenamento come scheda della barra in
+basso (la regola delle 4 schede, ADR-0398); salvare lo stato «ridotto»
+(riaprendo l'app non si vedrebbe subito l'allenamento in corso).
+
+**Conseguenze**: solo app, esce con un OTA; due testi nuovi approvati
+dall'utente il 2026-12-21; gli sport con GPS restano come sono.
 
 ## ADR-0474 — Il post della palestra nel Feed: riepilogo stile Apple Fitness e foto intere
 

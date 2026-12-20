@@ -1,6 +1,6 @@
 # TASK-633 — L'allenamento in palestra ridotto a barra
 
-**Stato**: Todo (parte 0 aperta: mancano i testi approvati)
+**Stato**: Todo (parte 0 chiusa il 2026-12-21)
 **Fase**: app (solo JS, OTA) · **Branch**: `feat/TASK-633-gym-workout-bar`
 (documenti su `docs/TASK-633-part-0`) · ADR-0479 · numeri dal Coordinatore
 (fork 7), 2026-12-21 · filone Training
@@ -48,8 +48,8 @@ meno»; sulla proposta qui sotto: «Sì, apri il task».
 ## Testi
 
 Riusati: «Gym», «Paused», «Set {n}». Nuovi, due, letti dal lettore di
-schermo sui tasti — **proposti all'utente il 2026-12-21, in attesa del suo
-sì**:
+schermo sui tasti — le cinque colonne approvate dall'utente il 2026-12-21
+(«Sì, approvo»):
 
 | en | it | de | fr | es |
 |---|---|---|---|---|
@@ -95,9 +95,9 @@ apps/mobile/src/i18n/…                        (due chiavi, cinque lingue)
 
 ## Dove si riparte
 
-Parte 0: aspetta il sì dell'utente sui due testi; poi la voce ADR-0479 in
-`docs/DECISIONS.md` su questo branch e l'avviso al Coordinatore. Parte A (il
-codice): lista dei file al Coordinatore, poi branch da `main`.
+Parte 0 chiusa (testi approvati, ADR-0479 scritta). Parte A (il codice):
+lista dei file al Coordinatore per il turno su `App.tsx` e i18n, poi branch
+da `main`.
 
 ## Esito
 

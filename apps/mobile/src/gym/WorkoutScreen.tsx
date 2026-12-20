@@ -39,7 +39,7 @@ import { StillTraining } from "./StillTraining";
 import { useExerciseHistory } from "./useExerciseHistory";
 import { useNow } from "./useNow";
 import { changeWorkout } from "./useWorkout";
-import { minimizeWorkout, workoutGoesOn } from "./useWorkoutMinimized";
+import { minimizeWorkout, typedBefore, workoutGoesOn } from "./useWorkoutMinimized";
 import {
   activeMs,
   chooseExercise,
@@ -228,7 +228,7 @@ export function WorkoutScreen({
   }
   // What is typed; null until something is, and the boxes hold startTexts
   // (so last time fills them when the history comes after the exercise).
-  const [typed, setTyped] = useState<SetTexts | null>(null);
+  const [typed, setTyped] = useState<SetTexts | null>(() => typedBefore(workout));
   const texts =
     typed ?? (workout.current === null ? {} : startTexts(workout, workout.current));
 
@@ -347,7 +347,7 @@ export function WorkoutScreen({
               (TASK-633). */}
           <Pressable
             style={styles.minimize}
-            onPress={() => minimizeWorkout(workout)}
+            onPress={() => minimizeWorkout(workout, typed)}
             hitSlop={space.sm}
             accessibilityRole="button"
             accessibilityLabel={t("Minimize workout")}

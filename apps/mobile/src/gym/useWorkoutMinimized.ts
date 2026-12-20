@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 
+import type { SetTexts } from "./SetFields";
 import type { Workout } from "./workout";
 import { loadWorkout } from "./workoutStore";
 
@@ -34,11 +35,24 @@ function smallKey(): string | null {
   return small;
 }
 
-/** Makes the workout under way small: the bar shows, the app is free. */
-export function minimizeWorkout(workout: Workout): void {
+/** What was typed in the boxes of a set and not logged, as the workout was
+ * made small: its screen is drawn anew when it comes back, and starts from
+ * these. */
+let typedThen: { key: string; typed: SetTexts | null } | null = null;
+
+/** Makes the workout under way small: the bar shows, the app is free.
+ * `typed` is what the boxes of its next set hold, kept for its return. */
+export function minimizeWorkout(workout: Workout, typed: SetTexts | null = null): void {
   if (workout.endedMs === null) {
+    typedThen = { key: workout.key, typed };
     put(workout.key);
   }
+}
+
+/** What the boxes of `workout` held when it was last made small; null when
+ * it never was, or nothing was typed. */
+export function typedBefore(workout: Workout): SetTexts | null {
+  return typedThen !== null && typedThen.key === workout.key ? typedThen.typed : null;
 }
 
 /** The workout's screen comes back over the app. */

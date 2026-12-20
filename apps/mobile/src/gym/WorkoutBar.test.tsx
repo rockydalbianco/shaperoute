@@ -154,6 +154,16 @@ test("through a rest the bar counts it down; at its end the workout is back", as
   expect(screen.getByTestId("gym-workout")).toBeOnTheScreen();
 });
 
+test("what was typed in the boxes of a set is there again", async () => {
+  await startBench();
+  await fireEvent.changeText(screen.getByTestId("set-reps"), "7");
+  await fireEvent.changeText(screen.getByTestId("set-load_kg"), "82.5");
+  await fireEvent.press(screen.getByTestId("gym-minimize"));
+  await fireEvent.press(screen.getByTestId("gym-workout-bar"));
+  expect(screen.getByTestId("set-reps").props.value).toBe("7");
+  expect(screen.getByTestId("set-load_kg").props.value).toBe("82.5");
+});
+
 test("Paused shows in the bar", async () => {
   await startBench();
   await fireEvent.press(screen.getByTestId("gym-pause"));

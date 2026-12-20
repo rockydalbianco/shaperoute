@@ -5442,4 +5442,34 @@ export const ES: Table = {
   "Publish tennis or padel matches with 10 aces of yours in all.":
     "Publica partidos de tenis o pádel con 10 aces tuyos en total.",
   // end of TASK-552 G4
+  // TASK-605 A2: the e-bike, «E-bike» in every language (the user's choice 2)
+  "E-bike": "E-bike",
+  // end of TASK-605 A2
+  // TASK-603-C2: the bike on the FTP in «Ready today?» (texts to approve
+  // with the screens).
+  "{reps} × {minutes} min at {low}–{high} W, {rest} min easy between":
+    "{reps} × {minutes} min a {low}–{high} W, {rest} min suave entre series",
+  "{reps} × {minutes} min hard but steady, {rest} min easy between":
+    "{reps} × {minutes} min duro pero constante, {rest} min suave entre series",
+  "{minutes} min easy at {low}–{high} W": "{minutes} min suave a {low}–{high} W",
+  "Your FTP": "Tu FTP",
+  "My FTP": "Mi FTP",
+  "20-minute average": "Media de 20 minutos",
+  "MuW takes {percent}% of it as your FTP.": "MuW toma el {percent} % como tu FTP.",
+  "Without it, the bike session goes by feel.":
+    "Sin él, la sesión en bici va por sensaciones.",
+  "Enter an FTP between {min} and {max} W.": "Escribe un FTP entre {min} y {max} W.",
+  // end of TASK-603-C2
+  // TASK-622 A: the sunset in «Ready to fly» (texts approved 2026-12-18)
+  "Sunset {time}": "Puesta de sol {time}",
+  "Civil dusk {time}": "Fin del crepúsculo {time}",
+  // end of TASK-622 A
+  // TASK-623 A: the plates per side of the barbell (texts approved 2026-12-18)
+  "Per side: {plates}": "Por lado: {plates}",
+  "Just the bar": "Solo la barra",
+  "Bar and plates": "Barra y discos",
+  Bar: "Barra",
+  "Plates you have": "Tus discos",
+  "Change bar and plates": "Cambiar barra y discos",
+  // end of TASK-623 A
 };

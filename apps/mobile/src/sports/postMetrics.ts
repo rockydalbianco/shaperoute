@@ -31,6 +31,7 @@ const ON_FOOT: ReadonlySet<RunActivity> = new Set(["running", "walking", "hiking
 const BY_SPEED: ReadonlySet<RunActivity> = new Set([
   "cycling",
   "gravel_biking",
+  "e_biking",
   "mountain_biking",
   "inline_skating",
   "skiing",

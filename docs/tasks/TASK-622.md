@@ -221,9 +221,9 @@ nuova, nessuna frase della privacy.
   Roma, posizione Levico; `out/TASK-622/shots` nella copia principale):
   «Pronto al decollo» con «Tramonto 16:31 · Fine crepuscolo 17:06», il
   riquadro prima e dopo il tramonto, il catalogo con «Al tramonto».
-- **B2** #2379: dopo il tramonto solo «Civil dusk» sotto il «–» (risposta
+- **B2** #2379 (`229560f5`): dopo il tramonto solo «Civil dusk» sotto il «–» (risposta
   4 cambiata).
-- **C** #2380: `SUNSET_ON = true` col sì dell'utente («Sì, accendi»,
+- **C** #2380 (`24878696`): `SUNSET_ON = true` col sì dell'utente («Sì, accendi»,
   2026-12-21).
 
 Resta: l'OTA (Coordinatore, col sì dell'utente nella sua sessione); la

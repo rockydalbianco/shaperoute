@@ -7,7 +7,7 @@ import vm from "node:vm";
 
 import type { LatLon } from "@shaperoute/shared-types";
 
-import { buildMapPage, PERSON_FACE_CLASS } from "./mapPage";
+import { buildMapPage, PERSON_FACE_CLASS, PERSON_FACE_SIZE } from "./mapPage";
 import { showPeople, showRoute, type ToPage } from "./messages";
 
 type Geometry = { type: string; coordinates: unknown };
@@ -62,7 +62,12 @@ function runPage() {
     children: Element[];
     appendChild: (child: Element) => void;
   };
-  const markers: { element: Element; at: number[] | null; shown: boolean }[] = [];
+  const markers: {
+    element: Element;
+    offset: number[];
+    at: number[] | null;
+    shown: boolean;
+  }[] = [];
   const document = {
     createElement(): Element {
       const element: Element = {
@@ -77,8 +82,8 @@ function runPage() {
   };
   class Marker {
     one: (typeof markers)[number];
-    constructor({ element }: { element: Element }) {
-      this.one = { element, at: null, shown: false };
+    constructor({ element, offset }: { element: Element; offset: number[] }) {
+      this.one = { element, offset, at: null, shown: false };
       markers.push(this.one);
     }
     setLngLat(at: number[]) {
@@ -248,4 +253,24 @@ test("only a picture the app read goes to the page, and one letter", () => {
   expect(message).toMatchObject({
     lines: [{ face: { photo: null, initial: "A" } }],
   });
+});
+
+test("faces of lines that end in the same place go side by side there", () => {
+  const page = runPage();
+  const near: LatLon[] = [ANNA[0], [46.0104, 11.2892]];
+  page.send(
+    showPeople([
+      { line: ANNA, colour: "#111111", face: { photo: null, initial: "A" } },
+      { line: near, colour: "#222222", face: { photo: null, initial: "B" } },
+      { line: LUCA, colour: "#333333", face: { photo: null, initial: "L" } },
+    ]),
+  );
+  const faces = page.faces();
+  expect(faces.map((one) => one.element.textContent)).toEqual(["A", "B", "L"]);
+  expect(faces[0].at).toEqual(faces[1].at);
+  expect(faces.map((one) => one.offset)).toEqual([
+    [-(PERSON_FACE_SIZE + 2) / 2, 0],
+    [(PERSON_FACE_SIZE + 2) / 2, 0],
+    [0, 0],
+  ]);
 });

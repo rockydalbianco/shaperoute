@@ -314,6 +314,8 @@ export const START_LABEL_CLASS = "start-here-label";
  * disc ringed in the line's colour, the photo or the initial inside. */
 export const PERSON_FACE_CLASS = "person-face";
 export const PERSON_FACE_SIZE = 28;
+/** Ends nearer than this share a place: their faces go side by side. */
+export const PERSON_FACE_TOGETHER_M = 150;
 export const PERSON_FACE_COLORS = {
   background: color.surfaceRaised,
   text: color.text,
@@ -1191,31 +1193,53 @@ ${MAPLIBRE_SCRIPT_SLOT}
       }
     }
     // The faces at the ends of the lines of «Who was there» (TASK-612 B).
+    // Lines that end in the same place (a loop back to the meeting point)
+    // put their faces side by side there, not one over the other.
     function setFaces(lines) {
       faces.forEach(function (marker) {
         marker.remove();
       });
       faces = [];
+      var groups = [];
       lines.forEach(function (one) {
         if (!one.face || one.coordinates.length === 0) {
           return;
         }
-        var element = document.createElement("div");
-        element.className = ${toScript(PERSON_FACE_CLASS)};
-        element.style.borderColor = one.colour;
-        if (one.face.photo) {
-          var picture = document.createElement("img");
-          picture.src = one.face.photo;
-          element.appendChild(picture);
-        } else {
-          element.textContent = one.face.initial;
+        var end = one.coordinates[one.coordinates.length - 1];
+        var group = groups.find(function (other) {
+          return metresApart(other.at, end) < ${PERSON_FACE_TOGETHER_M};
+        });
+        if (!group) {
+          group = { at: end, lines: [] };
+          groups.push(group);
         }
-        faces.push(
-          new maplibregl.Marker({ element: element })
-            .setLngLat(one.coordinates[one.coordinates.length - 1])
-            .addTo(map),
-        );
+        group.lines.push(one);
       });
+      groups.forEach(function (group) {
+        group.lines.forEach(function (one, i) {
+          var element = document.createElement("div");
+          element.className = ${toScript(PERSON_FACE_CLASS)};
+          element.style.borderColor = one.colour;
+          if (one.face.photo) {
+            var picture = document.createElement("img");
+            picture.src = one.face.photo;
+            element.appendChild(picture);
+          } else {
+            element.textContent = one.face.initial;
+          }
+          var shift = (i - (group.lines.length - 1) / 2) * ${PERSON_FACE_SIZE + 2};
+          faces.push(
+            new maplibregl.Marker({ element: element, offset: [shift, 0] })
+              .setLngLat(group.at)
+              .addTo(map),
+          );
+        });
+      });
+    }
+    function metresApart(a, b) {
+      var north = (b[1] - a[1]) * 111320;
+      var east = (b[0] - a[0]) * 111320 * Math.cos((a[1] * Math.PI) / 180);
+      return Math.sqrt(north * north + east * east);
     }
     function setGhost(data) {
       ghost = data;

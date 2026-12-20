@@ -5508,6 +5508,9 @@ export const DE: Table = {
   "Plates you have": "Deine Scheiben",
   "Change bar and plates": "Stange und Scheiben ändern",
   // end of TASK-623 A
+  // TASK-622 B: the «To sunset» widget of the flight screen (approved 2026-12-18)
+  "To sunset": "Bis Sonnenuntergang",
+  // end of TASK-622 B
 
   // TASK-617: src/air/LogbookCard.tsx, LogbookSums.tsx, LogbookPage.tsx
   Logbook: "Flugbuch",

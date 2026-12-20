@@ -5,6 +5,7 @@ import { LOGBOOK_FILE } from "../air/logbookData";
 import { forgetAllSleepOf } from "../activities/sleepOut";
 import { BODY_FILE } from "../body/bodyProfile";
 import { HEART_FILE } from "../body/heartZones";
+import { BODY_MEASUREMENTS_FILE } from "../body/measurements";
 import { WEIGH_INS_FILE } from "../body/weighIns";
 import { forgetMapPictures } from "../feed/mapPictureFiles";
 import { forgetSavedFeedOf } from "../feed/savedFeed";
@@ -131,6 +132,8 @@ export function forgetPhoneDataOf(owner: number): void {
     BODY_FILE,
     HEART_FILE,
     WEIGH_INS_FILE,
+    // Its body measurements (TASK-624).
+    BODY_MEASUREMENTS_FILE,
     // Its ski days and ski notes, and its yoga courses (TASK-566, «Sì,
     // per account»).
     SKI_DAY_FILE,

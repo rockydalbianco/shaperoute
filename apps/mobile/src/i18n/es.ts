@@ -5472,6 +5472,9 @@ export const ES: Table = {
   "Plates you have": "Tus discos",
   "Change bar and plates": "Cambiar barra y discos",
   // end of TASK-623 A
+  // TASK-622 B: the «To sunset» widget of the flight screen (approved 2026-12-18)
+  "To sunset": "Hasta la puesta",
+  // end of TASK-622 B
 
   // TASK-617: src/air/LogbookCard.tsx, LogbookSums.tsx, LogbookPage.tsx
   Logbook: "Libro de vuelo",

@@ -25,6 +25,7 @@ import { WIDGET_NAME, type WidgetId } from "./flightLayout";
 import { bearingBetween } from "./airGeometry";
 import { type Glide, glideOf, heightForM } from "./glide";
 import type { NearLanding } from "./nearestLanding";
+import { sunsetBox } from "./sunsetWidget";
 import { edgeM, gatesOn, startGateAt, type TaskNow } from "./taskProgress";
 import { taskLengthM } from "./taskRoute";
 import type { FlightScreenData } from "./useFlightScreenData";
@@ -517,6 +518,11 @@ export function FlightWidget({
           under: bearing === null ? undefined : bearingText(bearing),
         },
       );
+    }
+    case "toSunset": {
+      // TASK-622 B: the time left to the sunset, from the take-off.
+      const sunset = sunsetBox(now.takeoff?.point ?? null, data.nowMs);
+      return box(sunset.value, undefined, { under: sunset.under });
     }
     case "flightTime":
       return box(durationText(now.flightMs));

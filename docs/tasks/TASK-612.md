@@ -328,7 +328,10 @@ Dopo TASK-610 A (#2318) e B, che toccano gli stessi file delle uscite:
   → sulla mappa, alla fine della linea di ognuno, un tondino con la sua foto
   (o l'iniziale) bordato del colore della linea. La «pronta» è sospesa fino
   al suo ok sulle foto nuove (richiesta del Coordinatore).
-- **Dove si riparte**: foto nuove al turno simulatore → ok di Luca → «pronta» al Coordinatore →
+- **Foto nuove** (2026-12-21, file 8–10 in `out/TASK-612/b/shots/`): ok di
+  Luca («Sì, vanno bene»). Dalle foto: i volti di chi chiude il giro nello
+  stesso punto (entro 150 m) stanno uno accanto all'altro, non impilati.
+- **Dove si riparte**: #2376 «pronta» 3090c5ca al Coordinatore → merge al verde →
   merge al verde → OTA (sì di Luca) →
   parte C: `WHO_WAS_THERE_ON = true` e `SHAPEROUTE_WHO_WAS_THERE_ASK=1`
   dopo la prova sul telefono con due account (passo 53 del server prima).

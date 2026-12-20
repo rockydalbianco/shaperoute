@@ -732,6 +732,7 @@ lasciando le righe d'indice.
 - ADR-0388, precisazione (TASK-617) — Il libretto di volo: i totali dell'anno e di sempre da tutte le pagine di `GET /me/activities` filtrate sul parapendio, le ore per vela dai `totals` dell'attrezzatura (di sempre), i decolli entro 500 m col nome OSM entro 1 km, il CSV fatto sul telefono; nessun server, nessuna scadenza (resta di TASK-494), interruttore spento · 2026-12-17 · Attiva
 - ADR-0477 — Il meteo dell'uscita di gruppo (TASK-616): `GET /group-runs/{id}/weather` in un modulo nuovo, la previsione di MET Norway all'ora e al punto di ritrovo nelle 48 ore prima, dalla stessa cache del meteo dei post (punto a 2 decimali, mai per utente); 401/404 con chi vede nel `WHERE`, `weather: null` mai 500, nessuna coordinata nei log; temperatura, cielo, vento, pioggia in mm, fonte sulla scheda; spento di default · 2026-12-17 · Accettata
 - ADR-0388, precisazione (TASK-622) — Il tramonto nel volo: tramonto (90,833°) e fine del crepuscolo civile (96°) con la formula pubblica NOAA in un file nuovo sul telefono, nessuna libreria; in «Ready to fly» dalla posizione del telefono, nel riquadro «To sunset» dal primo punto della traccia; «–» dopo il tramonto o senza tramonto; nessun avviso, nessun server, interruttore spento · 2026-12-18 · Attiva
+- ADR-0397, precisazione 12 (TASK-624) — Le misure del corpo accanto al peso: vita, fianchi, petto, braccio e coscia in centimetri, una per giorno, in un file per account sul telefono (`body-measurements.json`, `ownedKept`, cancellato con l'account), mai al server, mai nel Feed né nel profilo; nessun obiettivo; grafico riusato da K1; interruttore spento · 2026-12-18 · Attiva
 
 ## Voci nuove
 
@@ -846,6 +847,43 @@ nessun calcolo del sole.
 **Conseguenze**: nessun server, nessuna migrazione, nessun nativo, nessuna
 riga di privacy; un OTA dopo l'accensione. Il tramonto mostrato è quello
 all'orizzonte vero: dietro una montagna la luce cala prima, in quota dopo.
+
+## ADR-0397, precisazione 12 (TASK-624) — Le misure del corpo accanto al peso, sul telefono e dell'account
+
+**Stato**: Attiva · 2026-12-18 · TASK-624. Nessuna ADR nuova, confermato
+dal Coordinatore (fork 7): segue le pesate (precisazione 8, TASK-507 D).
+Le scelte di prodotto (quali misure, unità, dove, dove restano i dati, i
+testi, la frase della privacy) sono **dell'utente**, in `tasks/TASK-624.md`;
+il resto è **deciso dall'agente su delega dell'utente**.
+
+**Contesto**: chi si allena e tiene il diario vede la bilancia ferma mentre
+la vita scende. Le pesate sono già dell'account e solo sul telefono
+(`body/weighIns.ts`); le misure no, non esistono.
+
+**Decisione**:
+- Cinque misure (vita, fianchi, petto, braccio, coscia), ognuna
+  facoltativa, una per giorno: la seconda dello stesso giorno sostituisce
+  la prima. Tenute in centimetri, al decimo; pollici solo per mostrarle a
+  chi usa le miglia. Limiti per misura (cm): vita 40–200, fianchi 50–200,
+  petto 50–200, braccio 15–80, coscia 25–120.
+- Un file a parte, `body-measurements.json`, scritto con `ownedKept`
+  (TASK-566) per l'account entrato, cancellato con l'account in
+  `account/phoneOwners.ts`. Non dentro `weigh-ins.json`: un'app più
+  vecchia che riscrive le pesate (`weighInsFrom`) perderebbe le misure.
+- Mai al server: niente API, niente migrazione, fuori dalla copia dei dati
+  di «Settings»; mai nel Feed né nel profilo; nessun obiettivo, nessun
+  «ideale», nessuna congratulazione.
+- Il grafico di ogni misura riusa `nutrition/WeightChart.tsx` senza
+  cambiarlo. Interruttore `MEASUREMENTS_ON`, spento fino alla privacy in
+  `main` e al sì dell'utente.
+
+**Alternative scartate**: le misure dentro `weigh-ins.json` (perdita con
+un'app vecchia, vedi sopra); un file del telefono e non dell'account (le
+pesate sono già dell'account, e un altro account non deve vederle).
+
+**Conseguenze**: la privacy di «Nutrition» nomina le misure in tre frasi
+(testo approvato nel task file), nel turno privacy del Coordinatore prima
+dell'accensione.
 
 ## ADR-0474 — Il post della palestra nel Feed: riepilogo stile Apple Fitness e foto intere
 

@@ -101,6 +101,11 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   Prossimo: A (server, `outing_weather.py`, senza migrazione), poi B (app,
   spenta) dopo 610 B2 e 612 B, P al turno privacy. File: — ·
   `tasks/TASK-616.md`
+- **TASK-624 — Le misure del corpo accanto al peso** · ADR-0397,
+  precisazione 12; parte 0 chiusa il 2026-12-18: cinque misure, cm o in,
+  nella pagina del peso, solo sul telefono e dell'account; testi e privacy
+  approvati. Prossimo: A (dati, spenta) al turno di `phoneOwners.ts`.
+  File: — · `tasks/TASK-624.md`
 - **TASK-609 — Il vento previsto sulla scheda del decollo** · ex 493 D;
   precisazione B di ADR-0400; parte 0 chiusa il 2026-12-16 (km/h, oggi e
   domani 9–18 ogni 3 ore, riga di avviso, testi approvati). A in `main`

@@ -161,6 +161,21 @@ def follow_state_sql(viewer: str, user_column: str) -> str:
     )
 
 
+def followed_by_sql(follower: str, followed: str, by: str) -> str:
+    """An SQL condition, as follows_sql: `follower` follows `followed`, and
+    the request was accepted no later than `by`, a timestamptz column or
+    expression. Who may see a live meant for the followers: the ones of
+    before it began (TASK-592, the user's choice 16). Following again
+    writes a new `accepted_at`: who leaves and comes back is of now."""
+    return (
+        "EXISTS (SELECT 1 FROM follows follow_row"
+        f" WHERE follow_row.follower_id = {follower}"
+        f" AND follow_row.followed_id = {followed}"
+        " AND follow_row.status = 'accepted'"
+        f" AND follow_row.accepted_at <= {by})"
+    )
+
+
 # --- The bodies ---
 
 

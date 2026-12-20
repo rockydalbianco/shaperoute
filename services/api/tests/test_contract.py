@@ -88,6 +88,9 @@ SWIM = {"laps", "lap_m", "turns"}
 # before are what an older app sends and an older API answers.
 PLACEMENT = {"placement", "fit"}
 PLACED = {"placed_outline"}
+# Added by TASK-601 part B1 (ADR-0467), optional too: the fixtures written
+# before are what an older app sends.
+PREFER = {"prefer"}
 
 
 def _with_no_walks(result: dict[str, Any]) -> dict[str, Any]:
@@ -142,7 +145,10 @@ def test_bodies_have_the_fields_of_the_dataclasses() -> None:
 
 def test_request_fixture_is_a_valid_body() -> None:
     data = _load("route-request.json")
-    assert set(data) == _names(RouteRequestBody) - PEN_UP - NEAR - PLACEMENT - LAPS
+    assert (
+        set(data)
+        == _names(RouteRequestBody) - PEN_UP - NEAR - PLACEMENT - LAPS - PREFER
+    )
     body = RouteRequestBody.model_validate(data)
     assert body.start == (46.0671, 11.1214)
     assert not body.pen_up
@@ -170,11 +176,11 @@ def test_result_fixture_is_a_valid_body() -> None:
 def test_pen_up_fixtures_are_valid_bodies() -> None:
     # TASK-197: a word with the pen up, and its route with the walks.
     request = _load("route-request-pen-up.json")
-    assert set(request) == _names(RouteRequestBody) - NEAR - PLACEMENT - LAPS
+    assert set(request) == _names(RouteRequestBody) - NEAR - PLACEMENT - LAPS - PREFER
     assert RouteRequestBody.model_validate(request).pen_up
     # TASK-223: a shape in pieces with the pen up.
     request = _load("route-request-pen-up-shape.json")
-    assert set(request) == _names(RouteRequestBody) - NEAR - PLACEMENT - LAPS
+    assert set(request) == _names(RouteRequestBody) - NEAR - PLACEMENT - LAPS - PREFER
     assert RouteRequestBody.model_validate(request).pen_up
     result = _load("route-result-pen-up.json")
     assert (
@@ -243,7 +249,7 @@ def test_gpx_request_fixture_is_a_valid_body() -> None:
     assert set(data) == _names(GpxRequestBody)
     assert (
         set(data["request"])
-        == _names(RouteRequestBody) - PEN_UP - NEAR - PLACEMENT - LAPS
+        == _names(RouteRequestBody) - PEN_UP - NEAR - PLACEMENT - LAPS - PREFER
     )
     older = (
         _names(RouteResultBody)
@@ -276,7 +282,10 @@ def test_shape_text_limit_matches_shared_types() -> None:
 def test_word_fixtures_are_valid_bodies() -> None:
     # A word instead of a shape, the other null (TASK-056).
     request = _load("route-request-word.json")
-    assert set(request) == _names(RouteRequestBody) - PEN_UP - NEAR - PLACEMENT - LAPS
+    assert (
+        set(request)
+        == _names(RouteRequestBody) - PEN_UP - NEAR - PLACEMENT - LAPS - PREFER
+    )
     assert RouteRequestBody.model_validate(request).word == "ciao"
     result = _load("route-result-word.json")
     assert (
@@ -346,7 +355,10 @@ def test_the_api_passes_the_pen_up_on_and_answers_its_walks() -> None:
 def test_the_api_passes_a_cycling_request_on_to_the_engine() -> None:
     # TASK-190: the same fields as a run, "cycling" for the activity.
     request = _load("route-request-cycling.json")
-    assert set(request) == _names(RouteRequestBody) - PEN_UP - NEAR - PLACEMENT - LAPS
+    assert (
+        set(request)
+        == _names(RouteRequestBody) - PEN_UP - NEAR - PLACEMENT - LAPS - PREFER
+    )
     assert RouteRequestBody.model_validate(request).activity == "cycling"
     data = _load("route-result.json")
     result = RouteResult(
@@ -421,7 +433,10 @@ def test_the_api_passes_a_paddling_request_on_to_the_engine() -> None:
     # TASK-191: the same fields again, "paddling" for the activity, planned
     # on the water the API has, not on a graph (test_paddling.py).
     request = _load("route-request-paddling.json")
-    assert set(request) == _names(RouteRequestBody) - PEN_UP - NEAR - PLACEMENT - LAPS
+    assert (
+        set(request)
+        == _names(RouteRequestBody) - PEN_UP - NEAR - PLACEMENT - LAPS - PREFER
+    )
     assert RouteRequestBody.model_validate(request).activity == "paddling"
     data = _load("route-result.json")
     result = RouteResult(
@@ -448,7 +463,7 @@ def test_a_moved_shape_and_its_centre_are_in_the_contract() -> None:
     # TASK-238: every field of the request and of the result; the request
     # asks for the shape near the result's centre, moved.
     request = _load("route-request-paddling-near.json")
-    assert set(request) == _names(RouteRequestBody) - PLACEMENT - LAPS
+    assert set(request) == _names(RouteRequestBody) - PLACEMENT - LAPS - PREFER
     body = RouteRequestBody.model_validate(request)
     assert body.activity == "paddling" and body.near is not None
     data = _load("route-result-paddling.json")
@@ -536,12 +551,14 @@ def test_image_fixtures_are_valid_bodies() -> None:
 def test_an_image_route_request_is_a_route_request_with_an_outline() -> None:
     # No letters in an image, so no style (TASK-080); its pen_up goes with
     # its pieces (TASK-297 C2). An image is not drawn on the water, so it is
-    # not moved there (TASK-238).
+    # not moved there (TASK-238). It prefers no roads yet: `prefer` comes to
+    # the images with the app's part of TASK-601 (B), not with B1.
     engine = {f.name for f in fields(RouteRequest)} - {
         "shape",
         "word",
         "style",
         "near",
+        "prefer",
     }
     assert (
         _names(ImageRouteRequestBody)

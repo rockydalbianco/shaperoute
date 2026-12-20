@@ -121,6 +121,8 @@ export type TakeoffGroup = {
   /** The town of its first flight with one. */
   place: string | null;
   sums: Sums;
+  /** Its flights' keys, the oldest first: the CSV names each one's takeoff. */
+  keys: readonly string[];
 };
 
 /**
@@ -154,7 +156,12 @@ export function takeoffsOf(flights: readonly LogbookFlight[]): TakeoffGroup[] {
         b.sums.flights - a.sums.flights ||
         a.order - b.order,
     )
-    .map(({ group, sums }) => ({ at: group.at, place: group.place, sums }));
+    .map(({ group, sums }) => ({
+      at: group.at,
+      place: group.place,
+      sums,
+      keys: group.flights.map((flight) => flight.key),
+    }));
 }
 
 /**

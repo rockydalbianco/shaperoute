@@ -2200,6 +2200,22 @@ PR privacy della J (in coda dopo #2310 → D1b-A2 → 612 → 603 C2):
 | es | Cuando registras un partido de baloncesto o de tenis al aire libre, al final nuestro servidor pide a OpenStreetMap (Overpass) las pistas de baloncesto, tenis y pádel a un kilómetro aproximadamente de donde jugaste, para dibujar dónde estuviste en la pista. A OpenStreetMap solo le llega el recuadro de la zona, nunca quién eres ni tu punto exacto; la respuesta se queda en nuestro servidor 30 días y es la misma para cualquiera que juegue allí. Si OpenStreetMap no tiene tu pista, puedes tocar dos de sus esquinas en el mapa. La pista (sus cuatro esquinas) y el tiempo en cada zona se guardan con el partido en tu cuenta y se borran cuando lo eliminas. |
 | fr | Quand tu enregistres un match de basket ou de tennis en plein air, à la fin notre serveur demande à OpenStreetMap (Overpass) les terrains de basket, de tennis et de padel à environ un kilomètre de l'endroit où tu as joué, pour dessiner où tu étais sur le terrain. OpenStreetMap ne reçoit que le rectangle de la zone, jamais qui tu es ni ta position exacte ; la réponse reste 30 jours sur notre serveur et est la même pour tous ceux qui y jouent. Si OpenStreetMap n'a pas ton terrain, tu peux toucher deux de ses coins sur la carte. Le terrain (ses quatre coins) et le temps passé dans chaque zone sont enregistrés avec le match dans ton compte et disparaissent quand tu le supprimes. |
 
+**Aggiunta alla frase privacy** («Sì, approvo l'aggiunta», 2026-12-21, alla
+tabella delle cinque lingue; il sì è arrivato dalla sessione madre «Sport
+calcio padel tennis»). Il motivo: con la 552 L il campo e le zone si vedono
+nel post. Nell'ultima frase, dopo «nel tuo account»:
+
+| | Aggiunta |
+|---|---|
+| it | , li vede chi può vedere il post, come la traccia, |
+| en | , seen by anyone who can see the post, like the track, |
+| de | , wer den Beitrag sehen kann, sieht sie, wie die Strecke, |
+| es | , los ve quien pueda ver la publicación, como el recorrido, |
+| fr | , ceux qui peuvent voir la publication les voient, comme le tracé, |
+
+La PR privacy (ramo `docs/TASK-552-j-privacy`, commit 987404a6 in locale)
+parte dopo #2373 (603 C2) in main.
+
 **Cosa resta dopo**: l'accensione dei sei sport (`MATCHES_ON`,
 `COURT_MATCHES_ON`) dopo il passo del server con la migrazione (sì
 dell'utente), la riga privacy per `/courts` (come quella della B5),

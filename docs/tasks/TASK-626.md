@@ -175,6 +175,9 @@ identica a oggi. Le rotte del server sono nuove e innocue per l'app di prima.
   uscita cominciata → la sezione sparisce; uscita spostata → le righe
   restano, basta `group_run_changed`. **Nessuna push nuova** in nessuno di
   questi casi (nemmeno a chi cercava quando un autista se ne va).
+- **D5 — Notifiche** (2026-12-21, «Sì, nessuna»): **nessun tipo di push
+  nuovo**; ci si accorda nella chat del gruppo, che ha già `group_message`
+  (al più una ogni 5 minuti, zittita da «Mute»). `push.py` non si tocca.
 
 ## Fuori da questa versione
 

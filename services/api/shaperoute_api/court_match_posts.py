@@ -11,7 +11,8 @@ counted from the taps; to an app that says `court_heat` (part J1), the
 court and its heat map when the match keeps them. Never the position,
 the taps one by one or the periods: the post does not show them.
 Otherwise 404, the same for a drawing that is not there, one not seen,
-and a run saved without its match.
+a run saved without its match, and one whose match is not a court's (a
+football match kept when the post's sport was changed to tennis).
 
 Its own endpoint, apart from /drawings/{id}/match: an app of before asks
 that one for football alone, and never this one. One query a post; the app
@@ -21,10 +22,10 @@ asks it only for a post on the screen, as it does for football.
 from __future__ import annotations
 
 from collections import Counter
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Annotated, Any
+from typing import Annotated, Any, get_args
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request
@@ -38,6 +39,7 @@ from shaperoute_api.accounts import (
     current_user,
 )
 from shaperoute_api.court_matches import (
+    COURT_HEAT_ZONES,
     COURT_SPORTS,
     CourtFormat,
     CourtPitchSavedBody,
@@ -88,6 +90,20 @@ class CourtMatchPostBody(BaseModel):
         return answer
 
 
+COURT_FORMATS: tuple[str, ...] = get_args(CourtFormat)
+
+
+def of_a_court(row: Mapping[str, Any]) -> bool:
+    """True for a match a court sport saved. Changing a post's sport
+    (PUT /me/activities/{key}/drawing) keeps the match of the sport before:
+    one of football has its format («eleven») and its heat map of the pitch,
+    and is not shown as a court's."""
+    if row["format"] is not None and row["format"] not in COURT_FORMATS:
+        return False
+    heat = row["heat"]
+    return heat is None or len(heat) == COURT_HEAT_ZONES.get(row["activity"])
+
+
 COURT_MATCH_POST_SQL = (
     "SELECT r.activity, r.track IS NULL AS indoor, m.format, m.team,"
     " m.opponent, m.score_us, m.score_them, m.sets, m.events, m.pitch, m.heat"
@@ -124,7 +140,7 @@ class CourtMatchPosts:
                 f" AND {reads.sql('r.activity', 'r.track IS NOT NULL')}",
                 (wanted, viewer_id, list(COURT_SPORTS)),
             ).fetchone()
-        if row is None:
+        if row is None or not of_a_court(row):
             return None
         basketball = row["activity"] == "basketball"
         taps = Counter(event["kind"] for event in row["events"] or [])

@@ -12,10 +12,12 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
+import psycopg
 import pytest
 from fastapi.testclient import TestClient
 from test_court_matches import example, played
 from test_court_matches import put as put_court
+from test_drawings import follows, public_id
 from test_match_posts import drawing_of, outdoors
 from test_personal_bests import (
     KEYS,
@@ -28,8 +30,10 @@ from shaperoute_api.court_match_posts import (
     COURT_MATCH_POST_SQL,
     NO_COURT_MATCH_POST,
     CourtMatchPostBody,
+    of_a_court,
 )
 from shaperoute_api.court_matches import READS_COURT_HEAT
+from shaperoute_api.db import Database
 from shaperoute_api.reads import INDOOR_COURT, READS_HEADER
 
 FIXTURES = (
@@ -88,6 +92,17 @@ def test_the_example_is_what_the_endpoint_answers() -> None:
     # Without them, they are left out, not null.
     plain = body.model_copy(update={"court": None, "heat": None})
     assert not {"court", "heat"} & set(plain.model_dump(mode="json"))
+
+
+def test_a_match_of_another_sport_is_not_a_courts() -> None:
+    row = {"activity": "tennis", "format": "doubles", "heat": [0] * 6}
+    assert of_a_court(row)
+    assert of_a_court({**row, "format": None, "heat": None})
+    assert of_a_court({**row, "activity": "basketball", "heat": [0] * 3})
+    # Football's, kept when the post's sport became tennis.
+    assert not of_a_court({**row, "format": "eleven"})
+    assert not of_a_court({**row, "heat": [0] * 96})
+    assert not of_a_court({**row, "activity": "padel"})
 
 
 def test_one_query_a_post() -> None:
@@ -243,3 +258,56 @@ def test_the_court_and_heat_map_only_for_an_app_that_reads_them(
     before = client.get(path, headers=reading(reader))
     assert before.status_code == 200, before.text
     assert not {"court", "heat"} & set(before.json())
+
+
+def test_a_football_match_turned_tennis_has_none(
+    client: TestClient,  # noqa: F811
+) -> None:
+    # The post's sport changed after its match was kept: no 500, nothing.
+    me, reader = signed_up(client, 1), signed_up(client, 2)
+    drawing_id = outdoors(client, me)
+    assert drawing_of(client, me, KEYS[0], activity="tennis") == drawing_id
+    for headers in (reading(me), reading(reader, f"{COURT_APP},{READS_COURT_HEAT}")):
+        answer = client.get(f"/drawings/{drawing_id}/court-match", headers=headers)
+        assert answer.status_code == 404, answer.text
+
+
+def test_a_court_without_its_heat_map(client: TestClient) -> None:  # noqa: F811
+    me = signed_up(client, 1)
+    played(client, me, "tennis")
+    heated = _load("court-match-request-heat.json")
+    court_only = {name: value for name, value in heated.items() if name != "heat"}
+    headers = reading(me, f"{COURT_APP},{READS_COURT_HEAT}")
+    kept = client.put(f"/me/court-matches/{KEYS[0]}", json=court_only, headers=headers)
+    assert kept.status_code == 201, kept.text
+    drawing_id = drawing_of(client, me, KEYS[0])
+    answer = client.get(f"/drawings/{drawing_id}/court-match", headers=headers)
+    assert answer.status_code == 200, answer.text
+    assert answer.json()["court"] == heated["court"]
+    assert "heat" not in answer.json()
+
+
+def test_blocked_hidden_and_not_followed_have_none(
+    client: TestClient, database: Database  # noqa: F811
+) -> None:
+    me, friend, stranger = (signed_up(client, n) for n in (1, 2, 3))
+    drawing_id = posted(client, me, "tennis")
+    path = f"/drawings/{drawing_id}/court-match"
+    follows(client, friend, me)
+    # For followers only: a friend sees it, a stranger does not.
+    drawing_of(client, me, KEYS[0], visibility="followers")
+    assert client.get(path, headers=reading(friend)).status_code == 200
+    assert client.get(path, headers=reading(stranger)).status_code == 404
+    # Blocked, either way: nothing.
+    blocked = client.put(f"/users/{public_id(client, friend)}/block", headers=me)
+    assert blocked.is_success, blocked.text
+    assert client.get(path, headers=reading(friend)).status_code == 404
+    # Hidden by the moderators: nobody but its owner.
+    drawing_of(client, me, KEYS[0], visibility="everyone")
+    assert client.get(path, headers=reading(stranger)).status_code == 200
+    with psycopg.connect(database.url) as conn:
+        conn.execute(
+            "UPDATE drawings SET hidden_at = now() WHERE id = %s", (drawing_id,)
+        )
+    assert client.get(path, headers=reading(stranger)).status_code == 404
+    assert client.get(path, headers=reading(me)).status_code == 200

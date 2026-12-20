@@ -57,15 +57,22 @@ function isCourt(value: unknown): boolean {
   );
 }
 
-/** Part J1: none, or the court with its heat map of the sport's zones. */
+/** Part J1: none, the court alone (kept without its heat map, padel's
+ * too), or the court with its heat map of the sport's zones; never a heat
+ * map without its court. */
 function isCourtHeat(body: Record<string, unknown>): boolean {
-  if (body.court === undefined && body.heat === undefined) {
+  if (body.court === undefined) {
+    return body.heat === undefined;
+  }
+  if (!isCourt(body.court)) {
+    return false;
+  }
+  if (body.heat === undefined) {
     return true;
   }
   const zones = (COURT_HEAT_ZONES as Record<string, number>)[String(body.activity)];
   return (
     zones !== undefined &&
-    isCourt(body.court) &&
     Array.isArray(body.heat) &&
     body.heat.length === zones &&
     body.heat.every((s) => isWhole(s, COURT_HEAT_ZONE_MAX_S))

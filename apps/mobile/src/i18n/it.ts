@@ -4689,6 +4689,25 @@ export const IT: Table = {
   "The latest weigh-in becomes your weight in Settings: from that day on MuW uses it for your energy at rest and your activities. The percent is the change divided by your starting weight. A goal weight can't be below a body mass index of 18.5, the threshold for underweight in adults used by the World Health Organization and the US CDC (pages read on 27 November 2026), and there are no weight goals under 18. MuW is not made by health professionals: this is not medical advice.":
     "L'ultima pesata diventa il tuo peso in Impostazioni: da quel giorno MuW lo usa per l'energia a riposo e per le tue attività. La percentuale è la variazione divisa per il peso di partenza. Un peso obiettivo non può stare sotto un indice di massa corporea di 18,5, la soglia del sottopeso negli adulti usata dall'Organizzazione mondiale della sanità e dai CDC degli Stati Uniti (pagine lette il 27 novembre 2026), e sotto i 18 anni non ci sono obiettivi di peso. MuW non è fatta da professionisti della salute: non è un consiglio medico.",
 
+  // src/nutrition and src/body (TASK-624 part B: the body measurements; approved by the user on 2026-12-18)
+  Measurements: "Misure",
+  "Waist@@measure": "Vita",
+  "Hips@@measure": "Fianchi",
+  "Chest@@measure": "Petto",
+  "Arm@@measure": "Braccio",
+  "Thigh@@measure": "Coscia",
+  "Add measurements": "Aggiungi misure",
+  "No measurements yet": "Ancora nessuna misura",
+  "Write only the ones you want.": "Scrivi solo quelle che vuoi.",
+  "Write a measurement between {min} and {max}.":
+    "Scrivi una misura tra {min} e {max}.",
+  "Since your first measurement, {date}": "Dalla tua prima misura, {date}",
+  "One measurement so far: the line starts with the next.":
+    "Finora una sola misura: la linea parte con la prossima.",
+  "All measurements": "Tutte le misure",
+  "Delete this measurement?": "Eliminare questa misura?",
+  "{value}, {change} since the first": "{value}, {change} dalla prima",
+
   // src/feed/postSections.ts (TASK-410 part E: the weather of a post)
   Weather: "Meteo",
   "Weather: {temperature}, wind {speed}": "Meteo: {temperature}, vento {speed}",

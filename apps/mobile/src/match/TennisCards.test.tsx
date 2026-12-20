@@ -181,8 +181,8 @@ test("the end: the sets with + / −, a set added, the result, the counts", asyn
     />,
   );
   expect(screen.getByTestId("tennis-end")).toBeOnTheScreen();
-  // 0-6 and 1-0: lost one, the second ahead.
-  expect(screen.getByTestId("tennis-result")).toHaveTextContent("1–1 · Tied");
+  // 0-6 and 1-0: lost one; the second, not finished, counts for neither.
+  expect(screen.getByTestId("tennis-result")).toHaveTextContent("0–1 · Lost");
   expect(screen.getByLabelText("Set 1 Them: 6")).toBeOnTheScreen();
   expect(screen.getByLabelText("Set 2 Us: 1")).toBeOnTheScreen();
   // A row more, for a third set.
@@ -191,7 +191,13 @@ test("the end: the sets with + / −, a set added, the result, the counts", asyn
     await fireEvent.press(screen.getByRole("button", { name: "Set 2 Us +" }));
   }
   expect(screen.getByLabelText("Set 2 Us: 6")).toBeOnTheScreen();
+  expect(screen.getByTestId("tennis-result")).toHaveTextContent("1–1 · Tied");
   await fireEvent.press(screen.getByRole("button", { name: "Set 3 Us +" }));
+  // 1-0 in the third: not finished, still level.
+  expect(screen.getByTestId("tennis-result")).toHaveTextContent("1–1 · Tied");
+  for (let i = 0; i < 5; i += 1) {
+    await fireEvent.press(screen.getByRole("button", { name: "Set 3 Us +" }));
+  }
   expect(screen.getByTestId("tennis-result")).toHaveTextContent("2–1 · Won");
   expect(screen.getByTestId("tennis-set-4")).toBeOnTheScreen();
   expect(loadTennisMatch()?.sets).toHaveLength(3);

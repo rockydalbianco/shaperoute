@@ -113,6 +113,21 @@ TypeScript puro, nessuno li importa.
   registrazioni dell'utente (parte C, dopo la build di prova). Nessun
   numero si mostra a qualcuno prima.
 
+### Parte C — tarare le soglie sulle registrazioni
+
+- **C1, gli strumenti: PR #2388** (`feat/TASK-627-c1-recording-report`,
+  1ca1c688, 2026-12-21), solo file nuovi in `sports/`, spenti:
+  `csvSamples.ts` rilegge il CSV della schermata di prova, `report.ts` dà
+  per una registrazione il flusso e i numeri dei sette sport,
+  `recordings.test.ts` stampa il rapporto di ogni CSV in
+  `sports/__recordings__/` e nella cartella indicata da
+  `MUW_RECORDINGS_DIR` (senza file non fa nulla).
+- **C2, la taratura**: dopo la build di prova, con i CSV dell'utente.
+  Regola del Coordinatore: i CSV veri entrano nel repo solo con l'ok
+  dell'utente (detto nella sessione del task e inoltrato), piccoli, senza
+  posizione né orari assoluti; quelli grossi restano in `out/TASK-627/` e
+  si leggono con `MUW_RECORDINGS_DIR=out/TASK-627`.
+
 ### Dopo la prova
 
 Una pagina di esito in questo file («Cosa dice la prova») e **una domanda

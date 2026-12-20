@@ -2,8 +2,8 @@
 
 **Stato**: In corso · parte 0 (solo documenti) chiusa il 2026-12-17: D1–D6,
 testi e frase della privacy approvati dall'utente; prossimo: la parte A
-(server) = #2360 «pronta» 33ada898 (2026-12-18), poi il passo del server
-(53 o il dopo) col sì dell'utente
+(server) = #2360 in `main` (4c51ad6f, 2026-12-21); prossimo: passo del server
+(53 o il dopo) col sì dell'utente, poi B dopo 610 B2 e 612 B
 **Fase**: 5 · **Branch**: `docs/TASK-616-part-0` (spinto senza PR, nel lotto
 del Coordinatore)
 **ADR**: ADR-0477 (accettata il 2026-12-17) · numero dal Coordinatore (fork 7)
@@ -258,6 +258,27 @@ Riga dei crediti («Services of others»), allargata:
   turno privacy del Coordinatore (parte P).
 - **D6** (2026-12-17): «Sì, approvo» — i testi 1–7 della tabella, nelle
   cinque lingue.
+
+## Dove si riparte (2026-12-21, sessione chiusa)
+
+- **A** in `main`: #2360, merge 4c51ad6f (head 33ada898). Sul server col
+  passo 53 o il successivo (Coordinatore, sì dell'utente).
+- **B — app, spenta**: parte quando **610 B2 e 612 B** sono in `main`
+  (tutte e due toccano `GroupRunPage.tsx`), col via del Coordinatore.
+  Branch nuovo da `origin/main`. Dentro B:
+  - `outingWeatherApi.ts`, `OutingWeather.tsx`, `outingWeatherOn.ts`
+    (`OUTING_WEATHER_ON = false`) in `apps/mobile/src/groupRuns/weather/`,
+    la riga in `GroupRunPage.tsx`, la fixture `outing-weather.json`, le
+    traduzioni (testi 1–7 approvati, D6);
+  - la riga «The forecast shows from 48 hours before.» quando mancano più
+    di 48 ore (D2), la fonte sulla scheda (D3), unità come il meteo dei post;
+  - lato server, nella stessa B o in una PR piccola: N5 (oltre 6 ore da
+    `updated_at` una risposta vecchia dà `weather: null`), N1 (pausa ~60 s
+    per luogo dopo un errore di MET, rispetto di 429/503), N2, N3, N4.
+- **P — privacy**: frase e riga dei crediti approvate (D5), al turno
+  privacy del Coordinatore (coda: … → 552 J → 616).
+- **C — accensione**: dopo le foto dal simulatore e la prova sul telefono,
+  col sì dell'utente; poi OTA.
 
 ## Note della rilettura di #2360 (Coordinatore, 2026-12-18; non bloccano)
 

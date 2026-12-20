@@ -14695,9 +14695,13 @@ l'utente: «Sì, tutte e 5».
   transazione; uscita dal gruppo o rimozione la cancella in
   `cancel_outings_of`; annullata o cominciata, la sezione non si mostra;
   uscita spostata, le righe restano. **Nessuna push nuova** (D4, D5).
-- **Rotte**: `PUT` e `DELETE /group-runs/{id}/ride` in un modulo nuovo
-  (`group_run_rides.py`); `rides` nel corpo dell'uscita solo per chi può
-  vederli, campo assente per gli altri.
+- **Rotte**: `GET /group-runs/{id}/rides`, `PUT` e `DELETE
+  /group-runs/{id}/ride` in un modulo nuovo (`group_run_rides.py`).
+  *Precisazione del 2026-12-21 (parte A, deciso dall'agente su delega
+  dell'utente)*: i passaggi si leggono dalla loro rotta e non dal corpo di
+  `GET /group-runs/{id}`, come il meteo di ADR-0477: `group_runs.py` cambia
+  solo di due `DELETE` («Not going», `cancel_outings_of`) e la pagina
+  dell'uscita non aspetta i passaggi.
 - **Interruttore** `GROUP_RIDES_ON` nell'app, spento; la frase della
   privacy online prima dell'OTA che accende.
 

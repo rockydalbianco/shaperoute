@@ -153,3 +153,4 @@ nobody else sees it.».
 ## Esito
 
 - 2026-12-21: parte 0 chiusa (scelte 1–4 e testi approvati).
+- 2026-12-21: parte A = #2392 «pronta» f0f80bd9 (interruttore spento, `phoneOwners` e i18n ai loro turni). Prossimo: B dopo 613 e 633 A in `main`; C (accensione) col sì dell'utente dopo la sua prova, poi OTA.

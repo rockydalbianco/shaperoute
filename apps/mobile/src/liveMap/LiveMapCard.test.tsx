@@ -7,7 +7,7 @@
 import liveMap from "@shaperoute/shared-types/fixtures/live-map.json";
 import type { LiveMapDot, LiveMapView } from "@shaperoute/shared-types";
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import { StyleSheet } from "react-native";
+import { StyleSheet, Text } from "react-native";
 
 import { activityName } from "../social/PublicParts";
 import { color } from "../theme/tokens";
@@ -18,7 +18,7 @@ const [ADA, GRACE] = (liveMap as LiveMapView).dots as LiveMapDot[];
 
 async function show(
   dot: LiveMapDot,
-  given: { watch?: boolean; message?: boolean } = {},
+  given: { watch?: boolean; message?: boolean; cheer?: boolean } = {},
 ) {
   const taps = { watch: jest.fn(), message: jest.fn(), profile: jest.fn() };
   await render(
@@ -28,6 +28,7 @@ async function show(
       onWatch={given.watch === false ? undefined : taps.watch}
       onMessage={given.message === false ? undefined : taps.message}
       onProfile={taps.profile}
+      cheer={given.cheer === true ? <Text testID="the-cheer">Cheer</Text> : undefined}
     />,
   );
   return taps;
@@ -90,4 +91,28 @@ test("without numbers yet, no tiles", async () => {
   await show(bare as LiveMapDot);
   expect(screen.queryByLabelText(/^Distance/)).toBeNull();
   expect(screen.queryByLabelText(/^Time/)).toBeNull();
+});
+
+test("«Cheer» on the card of who one follows and of anybody else, never on one's own", async () => {
+  await show(ADA, { cheer: true });
+  expect(screen.getByTestId("the-cheer")).toBeOnTheScreen();
+  await show(GRACE, { cheer: true });
+  expect(screen.getByTestId("the-cheer")).toBeOnTheScreen();
+  await show({ ...ADA, mine: true }, { cheer: true });
+  expect(screen.queryByTestId("the-cheer")).toBeNull();
+});
+
+test("a word on a button is never cut short: the row wraps instead", async () => {
+  await show(ADA);
+  const row = screen.getByRole("button", { name: "Watch live" }).parent?.parent;
+  for (const name of ["Watch live", "Message", "Profile"]) {
+    const label = screen.getByText(name);
+    expect(label.props.numberOfLines).toBeUndefined();
+    const style = StyleSheet.flatten(
+      screen.getByRole("button", { name }).props.style,
+    ) as { flex?: number; flexShrink?: number };
+    expect(style.flex).toBeUndefined();
+    expect(style.flexShrink).toBe(0);
+  }
+  expect(row).toBeTruthy();
 });

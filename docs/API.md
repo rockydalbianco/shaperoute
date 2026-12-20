@@ -4825,6 +4825,35 @@ la pagina dei contatti.
     informano lo stesso;
   - il link di stop ha una sola grafia (ricodificato dall'hash dev'essere
     lo stesso); un invio di «ti ha aggiunto» a un pool chiuso va nel log.
+- **Il contatto accetta una volta (parte A4, migrazione `0123`)**, scelta
+  dell'utente del 2026-12-12:
+  - un contatto nuovo è `state: "pending"`: non si sceglie (`422`) e non
+    è mai avvisato, nemmeno da una copia di un controllo;
+  - una persona di MuW riceve la push `safety_request` («{name} ti chiede
+    di fare da contatto di sicurezza», anche nel campanello) e risponde
+    con `GET /me/safety-requests` (`SafetyRequests`) e `POST
+    /me/safety-requests/{id}/accept` o `…/decline` (`204`; la stessa
+    risposta due volte è la stessa, l'altra dopo `404`). Chi rifiuta
+    sparisce dalla lista di chi l'ha chiesto, che non ne riceve notizia;
+    aggiungerla di nuovo non chiede più niente;
+  - un indirizzo accetta dal link «Accetto» dell'email «ti ha aggiunto»:
+    `GET`/`POST /safety-email/accept?t=&l=`, **senza chiave**
+    (`access.OPEN_PATHS`). `t` è l'id del contatto e l'ora del link con un
+    HMAC del segreto a scopo `safety-email-accept`; vale 14 giorni, ha una
+    sola grafia, non contiene l'indirizzo. La `GET` mostra «Fare da
+    contatto di sicurezza per {name}?» e non cambia niente; la `POST`
+    accetta una volta. Un contatto fermato, rifiutato o tolto non torna:
+    `404` «This link does not work.». Stesse intestazioni e limite della
+    pagina di stop;
+  - al più 3 avvisi al giorno per casella, chiunque avvisi (gli indirizzi
+    oltre restano fuori, il log ne dice il numero, mai quali); «… sta
+    bene» dopo un avviso partito non è mai trattenuto;
+  - «Sono arrivato» dopo un avviso manda il suo testo («{name} è al
+    sicuro: ha chiuso l'attività alle {time}.», `safety_ok` con `reason:
+    "arrived"`, e la lettera con l'oggetto «{name} è al sicuro»);
+  - avviso, «sta bene» e richiesta stanno nel campanello (`«Tutto ok?»` no);
+  - «sta bene» per email si riprova ogni 6 minuti (10 volte, un'ora);
+    ogni indirizzo è segnato appena Resend prende la lettera.
 - Il log non scrive posizioni, né indirizzi o loro hash. Test in
   `test_safety_checkins.py` e `test_safety_email.py`.
 

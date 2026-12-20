@@ -5,7 +5,8 @@ approvati dall'utente, qui sotto); prossimo: #2329 (TASK-614) in `main`,
 poi il via del Coordinatore alla lista file della parte A
 **Fase**: 5 · **Branch**: `docs/TASK-629-part-0` (spinto senza PR, nel
 lotto del Coordinatore); il codice in `feat/TASK-629-a-quick-add`
-**ADR**: nessuno nuovo: è una parte del diario di ADR-0397 e ne segue le
+**ADR**: ADR-0397, precisazione 13 (nessuna ADR nuova, confermato dal
+Coordinatore): è una parte del diario e ne segue le
 regole; le scelte tecniche sono qui sotto, «Decise dall'agente»
 **Dimensione**: S · **Migrazione**: nessuna · **Server, motore, nativo,
 privacy**: nessuno · **Esce con**: un OTA (A spenta), poi B accende

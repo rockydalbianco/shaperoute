@@ -23,6 +23,8 @@ const ALLOWED = [
   "Allez, en avant toute",
   // TASK-602 part B: the group shape speaks to the whole group.
   "Dessinez ensemble",
+  // TASK-592 E1: the cheer «Allez !» is an interjection
+  "Allez !",
 ];
 const NOT_VERBS = new Set(["chez", "assez", "nez"]);
 

@@ -1652,6 +1652,15 @@ interface DrawingFields {
    */
   linkable?: boolean;
   /**
+   * Its owner leaves «Links to my posts» on and the drawing is not hidden
+   * (TASK-482 part E, ADR-0391): the app offers «Share link» to everyone
+   * who sees it, on a «Followers» post and on one with no line too, and the
+   * link opens the post in the app for whoever may see it there. The page
+   * of the link still goes by `linkable` alone. Missing from an API before
+   * it: only `linkable` says there is a link.
+   */
+  post_links_on?: boolean;
+  /**
    * Other members who see the drawing may make a photo with its line, its
    * owner's username, the distance and the time, and share it outside the
    * app (TASK-525 part A, ADR-0422): it has a line, it is not hidden, and
@@ -3343,7 +3352,8 @@ export interface PostLink {
 /**
  * GET and PUT /me/post-links: «Links to my posts», on from the start. Off,
  * no link to the account's drawings works, its owner's own included, and
- * none of them is `linkable`.
+ * none of them is `linkable`, nor `post_links_on` (TASK-482 part E): no
+ * «Share link» in the app either, for anyone.
  */
 export interface PostLinksSwitch {
   post_links: boolean;
@@ -3644,6 +3654,7 @@ export * from "./poolSwim.ts";
 export * from "./match.ts";
 export * from "./indoorMatch.ts";
 export * from "./matchPost.ts";
+export * from "./courtMatchPost.ts";
 export * from "./stretchSession.ts";
 export * from "./activityCalendar.ts";
 export * from "./flightBests.ts";

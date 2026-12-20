@@ -30,7 +30,9 @@ import {
 } from "./basketState";
 import { BASKET_LABELS, BASKET_SIGNS, basketTapText, quarterText } from "./basketText";
 import { loadCourtMatch, saveCourtMatch } from "./courtStore";
+import { useWatchBasket } from "../watch/useWatchLiveMatch";
 import { rememberNames } from "./matchNames";
+import { startCourtIndoor } from "./useCourtIndoor";
 
 /**
  * A basketball match as it goes (TASK-552 part D2b, ADR-0436, part 0
@@ -86,11 +88,21 @@ type Props = { track: Track; now?: () => number };
 
 export function BasketLive({ track, now = Date.now }: Props) {
   const [match, update] = useBasketUnderWay(track, now);
+  // The buttons on the wrist (TASK-552 part F1c).
+  useWatchBasket(match, update);
   if (!match.set) {
     return (
       <BasketStart
-        onDone={(setup) => {
+        onDone={(setup, indoors) => {
           rememberNames(setup.team, setup.opponent);
+          if (indoors) {
+            // Indoors (part D1b-A): the match goes on without the GPS, over
+            // the app (IndoorMatchHost); the recording just started is let
+            // go (App.tsx, useIndoorHandover) and so is this file's match.
+            saveCourtMatch(null);
+            startCourtIndoor(withBasketSetup(match, setup), now());
+            return;
+          }
           update((before) => withBasketSetup(before, setup));
         }}
       />

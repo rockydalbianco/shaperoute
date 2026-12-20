@@ -48,6 +48,9 @@
   "group_id": null,
   "group_name": null,
   "destination": null,
+  "series_id": null,
+  "series_n": null,
+  "series_every_weeks": null,
   "description": "Easy pace, about 6 min/km.\nWe wait for everyone at the end.",
   "points": [
     [46.067, 11.1215],

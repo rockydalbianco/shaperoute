@@ -53,7 +53,7 @@ from shaperoute_api.accounts import (
     current_user,
 )
 from shaperoute_api.db import Database
-from shaperoute_api.follows import NO_PROFILE, apart_sql, follows_sql
+from shaperoute_api.follows import NO_PROFILE, apart_sql, followed_by_sql, follows_sql
 from shaperoute_api.push import Pusher, PushEvent
 from shaperoute_api.schemas import ErrorBody
 from shaperoute_api.sport_words import sport_words
@@ -89,7 +89,9 @@ class LiveBellBody(BaseModel):
 # process is taking is skipped, and after its commit `told_at` says no.
 # The live is one that began in the last STARTED_WITHIN, still goes on and
 # is for the followers; the follow is accepted and nobody is kept apart,
-# read now; who asked «Remind me» of its planned live is left to that.
+# read now; who asked «Remind me» of its planned live is left to that. A
+# live for the followers rings only who followed before it began, the ones
+# who may open it (TASK-592, the user's choice 16).
 DUE_SQL = (
     "WITH due AS ("
     "SELECT b.user_id, b.of_user_id, s.id AS share_id, s.activity"
@@ -101,7 +103,9 @@ DUE_SQL = (
     " AND (b.told_at IS NULL OR b.told_at <= %(day)s)"
     " AND "
     + follows_sql("b.user_id", "b.of_user_id")
-    + " AND NOT "
+    + " AND (s.audience_feed = 'everyone' OR "
+    + followed_by_sql("b.user_id", "b.of_user_id", "s.created_at")
+    + ") AND NOT "
     + apart_sql("b.user_id", "b.of_user_id")
     + " AND NOT EXISTS (SELECT 1 FROM planned_live_reminders m"
     " WHERE m.planned_live_id = s.planned_live_id AND m.user_id = b.user_id)"

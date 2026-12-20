@@ -83,6 +83,7 @@ from shaperoute_api.notice_email import (
     NoticeSetup,
     install_notice_email,
 )
+from shaperoute_api.outing_weather import install_outing_weather
 from shaperoute_api.phone_zone_api import install_phone_zones
 from shaperoute_api.places import KEY_VARIABLE as PLACES_KEY
 from shaperoute_api.places import PlaceSearch
@@ -356,6 +357,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     install_ski_resorts(app, cache_dir=args.cache_dir)
     # The weather of a run, asked of MET Norway after its figures (TASK-410 E).
     install_run_weather(app)
+    # The same MET Norway for a group outing's meeting (TASK-616).
+    install_outing_weather(app)
     install_ski_days(app)
     # A day's rating and après-ski, shared; the evenings (TASK-549 part G).
     install_ski_day_notes(app)

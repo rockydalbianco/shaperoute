@@ -1,6 +1,6 @@
 /**
- * The e-bike in the app (TASK-605 part A1, ADR-0471): a profile of its own,
- * hidden until part A2 gives it its row in «Settings». «E-bike» ⚡ in every
+ * The e-bike in the app (TASK-605 parts A1 and A2, ADR-0471): a profile of
+ * its own, «Soon» in «Settings» until it is on. «E-bike» ⚡ in every
  * language, 10–30 km drawn as a ride, a ride's bests of its own, a ride for
  * Apple Health and Health Connect, not on the watch yet.
  */
@@ -9,7 +9,17 @@ import { CYCLING_BEST_DISTANCES, DISTANCE_LIMITS_M } from "@shaperoute/shared-ty
 import type { BodyProfile } from "../body/bodyProfile";
 import { activeKcal, type Effort } from "../body/energy";
 import { SEARCH_ACTIVITIES } from "../search/searchFilters";
-import { activityOffered, ALL_SPORTS } from "../settings/sport";
+import { NETWORKS } from "../engine/zones";
+import { sameSport } from "../groupShapes/ActivityChoice";
+import { IT } from "../i18n/it";
+import {
+  activityOf,
+  activityOffered,
+  ALL_SPORTS,
+  canChoose,
+  runActivityOf,
+  withoutRouteLabel,
+} from "../settings/sport";
 import { SPORT_ICONS } from "../sportSigns/sportIcons";
 import { WATCH_SPORTS } from "../watch/watchSports";
 import { profileOf, SPORT_PROFILES } from "./index";
@@ -62,15 +72,46 @@ test("its energy is the Compendium's e-bike, 6.8 at any speed", () => {
   expect(activeKcal(hour, MAN, 2026)).toBeGreaterThan(0);
 });
 
-test("it is hidden: no row in «Settings» until part A2, not on the watch", () => {
-  expect(ALL_SPORTS.map((option) => option.id)).not.toContain("ebike");
-  expect(ALL_SPORTS.map((option) => option.id)).not.toContain("e_biking");
-  // Not offered to search nor in the form to publish, as no row has it.
+test("«E-bike» is «Soon» in «Settings», after «Gravel», not on the watch", () => {
+  const ids = ALL_SPORTS.map((option) => option.id);
+  expect(ids.slice(ids.indexOf("gravel"), ids.indexOf("gravel") + 3)).toEqual([
+    "gravel",
+    "ebike",
+    "mtb",
+  ]);
+  expect(ALL_SPORTS.find((option) => option.id === "ebike")).toEqual({
+    id: "ebike",
+    emoji: "⚡",
+    name: "E-bike",
+    ready: false,
+  });
+  expect(canChoose("ebike", ALL_SPORTS)).toBe(false);
+  // Asked, and saved, as itself; out as a ride.
+  expect(activityOf("ebike")).toBe("e_biking");
+  expect(runActivityOf("ebike")).toBe("e_biking");
+  expect(withoutRouteLabel("ebike")).toBe("Ride without a route");
+  // Not offered to search nor in the form to publish until it is ready.
   expect(activityOffered("e_biking")).toBe(false);
+  const ready = ALL_SPORTS.map((option) =>
+    option.id === "ebike" ? { ...option, ready: true } : option,
+  );
+  expect(activityOffered("e_biking", ready)).toBe(true);
   expect(SEARCH_ACTIVITIES).not.toContain("e_biking");
-  expect(activityOffered("gravel_biking")).toBe(true);
   const watch = WATCH_SPORTS.find((sport) => sport.activity === "e_biking");
   expect(watch?.onWatch).toBe(false);
+});
+
+test("its name stays off the site until it is on: a fixed «E-bike», in the tables", () => {
+  // The site names every sport whose name is `tLater` (site/tests): the
+  // user's «Sì, all'accensione» (2026-12-17).
+  expect(profileOf("e_biking").name).toBe("E-bike");
+  expect(IT["E-bike"]).toBe("E-bike");
+});
+
+test("the phone draws it on the bike's zones, and a group counts it a ride", () => {
+  expect(NETWORKS.e_biking).toBe("bike");
+  expect(sameSport("cycling", "e_biking")).toBe(true);
+  expect(sameSport("e_biking", "running")).toBe(false);
 });
 
 test("it has a sign of its own", () => {

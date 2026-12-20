@@ -263,6 +263,28 @@ def test_the_safety_check_in_texts_name_the_time_and_open_the_share() -> None:
     assert "safety_check" in OWN_KINDS
 
 
+def test_the_safety_texts_of_part_a4() -> None:
+    # The user's «Sì, approvo» of 2026-12-16, the five languages shown.
+    arrived = PushEvent(
+        "safety_ok", 1, 2, live_share_id=UUID(int=3), reason="arrived", time="18:15"
+    )
+    assert text_of(arrived, "ada", "it") == (
+        "ada è al sicuro: ha chiuso l'attività alle 18:15."
+    )
+    assert text_of(arrived, "ada", "en") == (
+        "ada is back: they ended the activity at 18:15."
+    )
+    plain = PushEvent("safety_ok", 1, 2, live_share_id=UUID(int=3), time="18:15")
+    assert text_of(plain, "ada", "it").startswith("ada sta bene")
+    request = PushEvent("safety_request", 1, 2, key="x")
+    assert text_of(request, "ada", "fr") == (
+        "ada te demande d'être son contact de sécurité"
+    )
+    assert data_of(request, UUID(int=1), "ada") == {"kind": "safety_request"}
+    for kind in ("safety_ok_arrived", "safety_request"):
+        assert set(TEXTS[kind]) == {"en", "de", "it", "es", "fr"}
+
+
 def test_a_long_comment_is_cut_on_one_line() -> None:
     assert quoted("one\ntwo") == "one two"
     long = quoted("x" * 300)

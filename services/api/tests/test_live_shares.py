@@ -695,8 +695,8 @@ def test_the_followers_see_it_and_an_unfollow_ends_it_at_once(
 ) -> None:
     ada, bob = person(client, "ada"), person(client, "bob")
     cleo = person(client, "cleo")
-    share = app_share(client, ada, audience_feed="followers")
     follow(client, bob, ada)
+    share = app_share(client, ada, audience_feed="followers")
     assert in_app(client, bob, share).status_code == 200
     assert in_app(client, cleo, share).status_code == 404
     # Ada following Cleo is not Cleo following Ada.
@@ -704,6 +704,93 @@ def test_the_followers_see_it_and_an_unfollow_ends_it_at_once(
     assert in_app(client, cleo, share).status_code == 404
     assert client.delete(f"/users/{pid(client, ada)}/follow", headers=bob).is_success
     assert in_app(client, bob, share).status_code == 404
+
+
+def test_for_the_followers_is_for_the_ones_of_before_it_began(
+    client: TestClient,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    """The user's choice 16 (2026-12-10): who starts following while a live
+    goes on sees the next one."""
+    ada, bob, cleo = (
+        person(client, "ada"),
+        person(client, "bob"),
+        person(client, "cleo"),
+    )
+    # Bob's follow is accepted a second before the start, Cleo's a second
+    # after it.
+    wall.t = START - SECOND
+    follow(client, bob, ada)
+    wall.t = START
+    share = app_share(client, ada, audience_feed="followers")
+    wall.t = START + SECOND
+    follow(client, cleo, ada)
+    assert in_app(client, bob, share).status_code == 200
+    assert in_app(client, cleo, share).status_code == 404
+    # Later too, and when it has finished.
+    wall.t = START + 30 * SECOND
+    sent(client, ada, share)
+    assert in_app(client, cleo, share).status_code == 404
+    # Sent to them, they see this one.
+    assert shared_to(client, ada, share, cleo).json()["sent"] == [pid(client, cleo)]
+    assert in_app(client, cleo, share).status_code == 200
+    # The next one, without sending it.
+    wall.t = START + 60 * SECOND
+    following = app_share(client, ada, audience_feed="followers")
+    assert in_app(client, cleo, following).status_code == 200
+    assert in_app(client, bob, following).status_code == 200
+
+
+def test_who_leaves_and_comes_back_while_it_goes_on_is_of_after(
+    client: TestClient,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    ada, bob = person(client, "ada"), person(client, "bob")
+    wall.t = START - SECOND
+    follow(client, bob, ada)
+    wall.t = START
+    share = app_share(client, ada, audience_feed="followers")
+    wall.t = START + SECOND
+    assert in_app(client, bob, share).status_code == 200
+    assert client.delete(f"/users/{pid(client, ada)}/follow", headers=bob).is_success
+    assert in_app(client, bob, share).status_code == 404
+    follow(client, bob, ada)
+    assert in_app(client, bob, share).status_code == 404
+
+
+def test_a_request_accepted_while_it_goes_on_is_of_after(
+    client: TestClient,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    """What counts is when the request was accepted, not when it was
+    asked."""
+    ada, bob = person(client, "ada"), person(client, "bob")
+    choice = {"approve_followers": True}
+    assert client.put("/me/approve-followers", json=choice, headers=ada).is_success
+    wall.t = START - SECOND
+    asked = client.post(f"/users/{pid(client, ada)}/follow", headers=bob)
+    assert asked.is_success, asked.text
+    wall.t = START
+    share = app_share(client, ada, audience_feed="followers")
+    assert in_app(client, bob, share).status_code == 404
+    wall.t = START + SECOND
+    accept = f"/me/follow-requests/{pid(client, bob)}/accept"
+    assert client.post(accept, headers=ada).is_success
+    assert in_app(client, bob, share).status_code == 404
+    wall.t = START + 60 * SECOND
+    following = app_share(client, ada, audience_feed="followers")
+    assert in_app(client, bob, following).status_code == 200
+
+
+def test_for_everyone_a_follower_of_after_sees_it_as_anyone(
+    client: TestClient,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    ada, cleo = person(client, "ada"), person(client, "cleo")
+    share = app_share(client, ada, audience_feed="everyone")
+    wall.t = START + SECOND
+    follow(client, cleo, ada)
+    assert in_app(client, cleo, share).status_code == 200
 
 
 def test_everyone_with_an_account_and_back_to_nobody(

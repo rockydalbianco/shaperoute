@@ -1300,6 +1300,8 @@ export const IT: Table = {
   // TASK-511: the summary at the end of a workout
   "No sets logged": "Nessuna serie segnata",
   "{load} lifted": "{load} sollevati",
+  // TASK-620: the gym post in the Feed
+  Lifted: "Sollevati",
   // src/gym/ (TASK-385 part B), approved on 2026-11-04
   "Start workout": "Inizia l'allenamento",
   "No route in the gym: MuW times your workout.":
@@ -5432,4 +5434,99 @@ export const IT: Table = {
   "Publish tennis or padel matches with 10 aces of yours in all.":
     "Pubblica partite di tennis o padel con 10 tuoi ace in tutto.",
   // end of TASK-552 G4
+  // TASK-552 C4: the golf round (Annex A and the new texts, the user's
+  // yes of 2026-12-17).
+  "18 holes": "18 buche",
+  "9 holes": "9 buche",
+  "Average to par": "Media sul par",
+  "Back of the green": "Dietro",
+  "Best round": "Miglior giro",
+  "Birdies or better": "Birdie o meglio",
+  Bogeys: "Bogey",
+  "Double bogeys or worse": "Doppi bogey o peggio",
+  "Even par": "In par",
+  "Fairway hit": "Fairway preso",
+  "Fairway missed": "Fairway mancato",
+  Front: "Davanti",
+  "Hole {number}": "Buca {number}",
+  "Holes played": "Buche giocate",
+  "Last round": "Ultimo giro",
+  Middle: "Centro",
+  "Next hole": "Buca successiva",
+  "No course found nearby": "Nessun campo trovato qui vicino",
+  "Par {number}": "Par {number}",
+  Pars: "Par",
+  "Previous hole": "Buca precedente",
+  Putt: "Putt",
+  Putts: "Putt",
+  Rounds: "Giri",
+  "Rounds played": "Giri giocati",
+  Scorecard: "Scorecard",
+  "Set the par": "Imposta il par",
+  Stroke: "Colpo",
+  Strokes: "Colpi",
+  "To the green": "Al green",
+  // end of TASK-552 C4
+  // TASK-605 A2: the e-bike, «E-bike» in every language (the user's choice 2)
+  "E-bike": "E-bike",
+  // end of TASK-605 A2
+  // TASK-603-C2: the bike on the FTP in «Ready today?» (texts to approve
+  // with the screens).
+  "{reps} × {minutes} min at {low}–{high} W, {rest} min easy between":
+    "{reps} × {minutes} min a {low}–{high} W, {rest} min facili tra uno e l'altro",
+  "{reps} × {minutes} min hard but steady, {rest} min easy between":
+    "{reps} × {minutes} min duri ma regolari, {rest} min facili tra uno e l'altro",
+  "{minutes} min easy at {low}–{high} W": "{minutes} min facili a {low}–{high} W",
+  "Your FTP": "La tua FTP",
+  "My FTP": "La mia FTP",
+  "20-minute average": "Media dei 20 minuti",
+  "MuW takes {percent}% of it as your FTP.":
+    "MuW ne prende il {percent}% come tua FTP.",
+  "Without it, the bike session goes by feel.":
+    "Senza, la seduta in bici va a sensazione.",
+  "Enter an FTP between {min} and {max} W.": "Scrivi una FTP tra {min} e {max} W.",
+  // end of TASK-603-C2
+  // TASK-622 A: the sunset in «Ready to fly» (texts approved 2026-12-18)
+  "Sunset {time}": "Tramonto {time}",
+  "Civil dusk {time}": "Fine crepuscolo {time}",
+  // end of TASK-622 A
+  // TASK-623 A: the plates per side of the barbell (texts approved 2026-12-18)
+  "Per side: {plates}": "Per lato: {plates}",
+  "Just the bar": "Solo il bilanciere",
+  "Bar and plates": "Bilanciere e dischi",
+  Bar: "Bilanciere",
+  "Plates you have": "I dischi che hai",
+  "Change bar and plates": "Cambia bilanciere e dischi",
+  // end of TASK-623 A
+  // TASK-622 B: the «To sunset» widget of the flight screen (approved 2026-12-18)
+  "To sunset": "Al tramonto",
+  // end of TASK-622 B
+  // TASK-617: src/air/LogbookCard.tsx, LogbookSums.tsx, LogbookPage.tsx
+  Logbook: "Libretto di volo",
+  "This year": "Quest'anno",
+  "In total": "In totale",
+  "{count} flight": "{count} volo",
+  "{count} flights": "{count} voli",
+  "No flights yet": "Ancora nessun volo",
+  "Partial: your first {count} activities only":
+    "Parziale: solo le tue prime {count} attività",
+  "By year": "Per anno",
+  Wings: "Vele",
+  "No wing": "Senza vela",
+  "Hours of a wing count every flight it is linked to in your gear.":
+    "Le ore di una vela contano ogni volo a cui è agganciata nell'attrezzatura.",
+  "Show all takeoffs": "Mostra tutti i decolli",
+  // The CSV's headings: src/air/logbookExport.ts
+  "Export CSV": "Esporta CSV",
+  Date: "Data",
+  "Takeoff time": "Ora di decollo",
+  Wing: "Vela",
+  // end of TASK-617
+  // TASK-592 E1: the cheer from the Live map (texts approved 2026-12-08 and 2026-12-20)
+  Cheer: "Tifa",
+  "Bravo!": "Bravo!",
+  "Go!": "Forza!",
+  "Cheer sent": "Tifo inviato",
+  "You can cheer again in {minutes} min": "Puoi rifare il tifo tra {minutes} min",
+  // end of TASK-592 E1
 };

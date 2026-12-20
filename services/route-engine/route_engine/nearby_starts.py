@@ -179,6 +179,7 @@ class ShapeJob:
                 word=word,
                 word_result=True,
                 activity=request.activity,
+                prefer=request.prefer,
             )
         assert request.shape is not None  # RouteRequest has one of the two
         if request.pen_up:  # a shape in pieces (TASK-223)
@@ -190,6 +191,7 @@ class ShapeJob:
                 max_tilt_deg=tilt_limit(request.shape),
                 word=pieces,
                 activity=request.activity,
+                prefer=request.prefer,
             )
         return cls(
             tuple(get_shape(request.shape)(SHAPE_POINTS)),
@@ -197,6 +199,7 @@ class ShapeJob:
             request.distance_m,
             max_tilt_deg=tilt_limit(request.shape),
             activity=request.activity,
+            prefer=request.prefer,
         )
 
     @property

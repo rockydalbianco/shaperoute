@@ -26,6 +26,11 @@ import { type DrawingChoice, isSeen } from "../api/drawings";
 import { appBody } from "../body/bodyProfile";
 import { tellUnlocked } from "../game/unlockedRuns";
 import { forgetGearFor, keepGearFor, sendWaitingGear } from "../gear/gearOut";
+import {
+  forgetGolfRoundFor,
+  keepGolfRoundOfRun,
+  sendWaitingGolfRounds,
+} from "../golf/golfOut";
 import { forgetMatchFor, keepMatchOfRun, sendWaitingMatches } from "../match/matchOut";
 import {
   forgetCourtMatchFor,
@@ -481,6 +486,16 @@ export function useActivitiesOf(
           ended = true;
           endSession(token);
         }
+        // The rounds of golf (TASK-552 part C3): nothing while golf is off
+        // (golf/golfOn.ts).
+        if (
+          !ended &&
+          (await sendWaitingGolfRounds(baseUrl, token, owner, { fetchFn, key })) ===
+            "session_ended"
+        ) {
+          ended = true;
+          endSession(token);
+        }
         // And what waits for Strava. A run that ends meanwhile still makes
         // another round.
         if (
@@ -630,6 +645,13 @@ export function useActivitiesOf(
         drawing?.activity ?? null,
         recorded.request.track,
       );
+      // Or its round of golf (golf/golfOut.ts).
+      keepGolfRoundOfRun(
+        owner,
+        recorded.id,
+        drawing?.activity ?? null,
+        recorded.request.track,
+      );
       recount();
       justKept.current.set(recorded.id, Date.now());
       void send();
@@ -678,6 +700,7 @@ export function useActivitiesOf(
         forgetGearFor(owner, id);
         forgetMatchFor(owner, id);
         forgetCourtMatchFor(owner, id);
+        forgetGolfRoundFor(owner, id);
         recount();
       }
     },

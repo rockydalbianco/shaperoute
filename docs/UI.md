@@ -1615,12 +1615,13 @@ grande compare alla sua misura, senza crescere, qui e sul disegno aperto.
   profile.»; collegato, «Connected as Ada Lovelace» e «Disconnect Strava»,
   in rosso, che chiede prima: «Disconnect Strava? Runs already sent stay
   on Strava.», con «Keep it» e «Disconnect».
-- **«Apps and devices»** (TASK-607, ADR-0472), **spenta**
-  (`APPS_DEVICES_ON` in `settings/AppsDevicesSetting.tsx`): finché è spenta
-  la riga «Strava» resta com'è. Accesa, prende il posto della riga «Strava»
-  nel gruppo SPORT: una riga col segno del collegamento e, su iPhone, la
+- **«Apps and devices»** (TASK-607, ADR-0472), **accesa** dalla OTA 44
+  (2026-12-16, `APPS_DEVICES_ON` in `settings/AppsDevicesSetting.tsx`):
+  prende il posto della riga «Strava» qui sopra nel gruppo SPORT: una riga col segno del collegamento e, su iPhone, la
   sottoriga «Connect Strava, Apple Health, your watch or a file». Apre una
-  pagina con: **Strava** (lo stesso blocco di sopra, come gruppo a sé);
+  pagina con: **Strava** (un titolo in grassetto «Strava» come gli altri,
+  scelta dell'utente «Sì, uniformalo», e sotto le righe del blocco di sopra
+  in una card, senza la piccola etichetta «STRAVA»);
   solo su iPhone **Apple Health** («MuW can save your activities there and,
   when you ask it to, read your workouts, heart rate and sleep.», il
   pulsante «From Apple Health» quando la lettura c'è — `HEALTH_ROUTES_ON`,
@@ -4351,6 +4352,21 @@ cui tiene i numeri.
   chiude subito. Una live già aperta (il volo con «Share live at start»)
   va sulla mappa così com'è, col suo link, e non viene mai chiusa da qui
   (scelta 14). Il tifo, la campanella e «Invite» arrivano con la parte E.
+  **Il tifo da chi guarda** (parte E1; scelte 6 e 11, testi approvati il
+  2026-12-08 e, in de/fr/es, il 2026-12-20). Nella card di chiunque tranne
+  la propria, sopra i pulsanti, «Cheer»: un tocco apre i quattro tifi pronti
+  in una fila («Bravo!» · «Go!» · 👏 · 🔥), mai un testo; un tocco su uno lo
+  manda alla persona (non alla live). Poi «Cheer sent» e sotto «You can
+  cheer again in {minutes} min», coi minuti che dice il server (un tifo per
+  persona ogni 5 minuti sulla stessa attività); se il server dice che è
+  troppo presto, solo la seconda riga. Se il server non trova nessuno da
+  tifare (la persona ha finito o non si vede più) il pulsante sparisce,
+  senza parole; senza rete «No connection. Try again when you are
+  online.» e il pulsante resta. Lo stesso «Cheer» sta nella schermata dal
+  vivo aperta dalla mappa, sotto i numeri, finché la live va avanti (anche
+  in pausa). I pulsanti della card sono larghi quanto la loro parola:
+  quando non ci stanno vanno su una seconda riga, mai una parola tagliata
+  («Guarda dal vivo» in italiano).
 - **La live diventa il post** (TASK-468 parte B2b2, scelta 5; testi
   approvati il 2026-11-12). Se la registrazione è partita da una live
   programmata («Start live»), alla fine il modulo di «Save» chiede una volta

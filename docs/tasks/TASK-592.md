@@ -613,6 +613,33 @@ né nelle email.
 Le parole del tifo dentro `{cheer}`: «Bravo!» (es «¡Bravo!», fr
 «Bravo !»); «Go!» / «Forza!» / «Los!» / «Allez !» / «¡Vamos!»; 👏; 🔥.
 
+### Testi della parte E (il tifo nell'app) — **approvati dall'utente il 2026-12-20** («Sì, approvo», 22:10 UTC)
+
+Mostrati in una domanda sola, nelle cinque lingue. Le righe segnate (già)
+erano approvate in en/it il 2026-12-08; qui si aggiungono de/fr/es. La
+riga del tifo durante l'attività riusa i testi delle push (sopra, già
+approvati nelle cinque lingue).
+
+| en | it | de | fr | es |
+|---|---|---|---|---|
+| Cheer | Tifa (già) | Anfeuern | Encourager | Animar |
+| Cheer sent | Tifo inviato | Anfeuerung gesendet | Encouragement envoyé | Ánimo enviado |
+| You can cheer again in {minutes} min | Puoi rifare il tifo tra {minutes} min | In {minutes} Min. kannst du wieder anfeuern | Tu pourras encourager à nouveau dans {minutes} min | Podrás volver a animar en {minutes} min |
+| Mute cheers | Silenzia il tifo (già) | Anfeuern stummschalten | Couper les encouragements | Silenciar ánimos |
+| Unmute cheers | Riattiva il tifo | Anfeuern wieder einschalten | Réactiver les encouragements | Reactivar ánimos |
+| {count} people cheered you on | {count} persone hanno fatto il tifo per te (già) | {count} Personen haben dich angefeuert | {count} personnes t'ont envoyé des encouragements | {count} personas te han animado |
+| 1 person cheered you on | Una persona ha fatto il tifo per te | 1 Person hat dich angefeuert | 1 personne t'a envoyé des encouragements | 1 persona te ha animado |
+| Say thanks | Ringrazia (già) | Danke sagen | Dire merci | Dar las gracias |
+| Thanks sent | Ringraziamento inviato | Dank gesendet | Merci envoyé | Agradecimiento enviado |
+| Notify me when they go live | Avvisami quando parte (già) | Benachrichtige mich, wenn die Person live geht | Me prévenir quand la personne est en direct | Avisarme cuando empiece en directo |
+| No alerts while you are active. At the end you see how many cheered you on. | Niente avvisi mentre fai sport. A fine attività vedi quanti hanno fatto il tifo per te. | Keine Hinweise, während du aktiv bist. Am Ende siehst du, wie viele dich angefeuert haben. | Aucune alerte pendant ton activité. À la fin, tu vois combien de personnes t'ont encouragé. | Sin avisos mientras haces deporte. Al final ves cuántas personas te han animado. |
+
+L'ultima riga sta sotto l'interruttore «Mute cheers» della mappa Live.
+Parte E in quattro PR: E1 il tifo da chi guarda (scheda della mappa,
+schermata dal vivo; «Watch live» non più tagliato in italiano, visto nella
+demo del 2026-12-18), E2 chi fa sport (riga, vibrazione, «Mute cheers»,
+«Say thanks»), E3 la campanella sul profilo, E4 «Invite» a parte.
+
 ### Testi della notifica «ha iniziato» — **approvati dall'utente il 2026-12-10** («Sì, approvo», 04:43:20 UTC)
 
 Parte C (`push.py`, PR #2245). Mostrati in una domanda sola. `{sport}` è lo
@@ -874,6 +901,32 @@ vale per uno sport di cui il server non ha il nome.
     «Live» del Feed, profilo e live pianificata aperta (scritta dopo il
     suo sì); poi `live_map.py` + prove + `API.md` dopo il merge di #2291,
     e la rilettura indipendente, obbligatoria.
+    2026-12-17/18: aggiunta la parte della mappa (`_FOLLOWER_SQL`), main
+    unito dopo 0121, #2343 e #2348; «pronta e5ea4c24». La rilettura
+    indipendente del Coordinatore ha **bloccato** per una cosa: la
+    campanella «started» (`live_bells.DUE_SQL`) usava ancora «segue
+    adesso», e avvisava della live (e del suo sport) anche chi aveva
+    cominciato a seguire dopo l'inizio. Corretta con l'ok del Coordinatore
+    (`live_bells.py` e `test_live_bells.py` fuori dalla lista di prima):
+    per una live dei follower suona solo a chi seguiva prima, per
+    «everyone» a chi segue. Più lo stato del PATCH in `test_planned_lives`
+    (N4). Restano dalla rilettura, non bloccanti:
+    - **N1** (c'era già): la live pianificata guarda `pl.audience_feed`,
+      non quella della share avviata; se la share passa da «everyone» a
+      «followers» durante la live, la riga del Feed resta ad altri con i
+      numeri (la live risponde 404). Rimedio proposto:
+      `COALESCE(CASE WHEN s.stopped_at IS NULL THEN s.audience_feed END,
+      pl.audience_feed)`, in una PR a parte.
+    - **N2** (prodotto): una live pianificata fermata e fatta ripartire
+      conta come una live nuova, quindi chi ha cominciato a seguire fra le
+      due partenze vede la seconda. **Risposta dell'utente,
+      2026-12-18T07:28Z: «Sì, va bene» = scelta 22**; il codice di #2292
+      fa già così.
+    - **N3**: prove che mancano: il tifo di chi segue da dopo (404),
+      `shown_share` del profilo, «Remind me» su una live già avviata, un
+      blocco durante la live.
+    - **N5**: `mine_or_followed_sql` legge `follows` due volte per la
+      stessa coppia; giusto, si può raccogliere in una sola condizione.
   - **S1 — l'arrivo per chi è lento o resta fermo.** I 5 minuti
     nascondono l'arrivo solo a chi va veloce e chiude subito: a 5 km/h in
     5 minuti si fanno 400 m, meno di una cella; e chi resta all'arrivo con
@@ -965,6 +1018,44 @@ vale per uno sport di cui il server non ha il nome.
       possono mancare e `more` può essere falso (nessuna fuga: le righe
       nascoste non si contano mai). Ai numeri di oggi non conta; quando
       conterà, le due distanze vanno in SQL o si alza il limite.
+    - **S1b = PR #2317** (2026-12-16, da main d210abaa; lista: live_map.py,
+      test_live_map.py, API.md, più test_live_cheers.py e live_shares.py
+      aggiunti dal Coordinatore): i due sguardi a un minuto, `STILL_M` =
+      100 m. Rilettura indipendente (`out/coordinatore/review-2317.md`):
+      **«non blocca»**, strettamente meglio di main. Nella stessa PR: le
+      misure vere del limite (una sosta di D minuti si vede ancora se
+      D < 2 − 100/v_arrivo − 100/v_partenza, v in m/min: ~0,7 minuti di
+      corsa, ~1,7 in bici e via in macchina, ~1,8 in macchina, e per un
+      minuto intero); la prova del salto d'orologio controlla il punto che
+      torna; una prova al confine (sosta di 1 e di 2 minuti in macchina,
+      un punto ogni 15 s). **Deciso dall'agente su delega dell'utente
+      (S4a)**: un punto più di 2 minuti nel futuro (`LIVE_CLOCK_AHEAD`) si
+      tiene con l'ora del server invece di essere rifiutato: il revisore
+      proponeva di rifiutarlo, ma l'app butta un aggiornamento rifiutato
+      (`liveShareApi.ts`, `rejected`), e un telefono con l'orologio avanti
+      di qualche minuto perderebbe tutta la live, anche per chi lo segue.
+      Oltre un giorno resta `422`.
+    - **Condizioni di `LIVE_MAP_ON` nate dalla revisione di #2317**:
+      - **S2 — la cella accanto al buco.** Per una sosta di 2–5 minuti
+        lasciata in fretta la sosta non si mostra, ma l'ultimo punto prima
+        del buco o il primo dopo è a ~100–300 m, spesso nella cella della
+        sosta (simulazione: 24–64% delle soste). Scelta di prodotto,
+        chiesta all'utente con la proposta: «nascondi anche la cella: uno
+        sguardo che trova il posto prima del buco più lungo in ±5 minuti e
+        nasconde entro 500 m». **Risposta dell'utente,
+        2026-12-16T10:46:44Z: «No, va bene così» = scelta 21**: la cella
+        accanto al buco resta visibile; non è più una condizione di
+        accensione. La riga di API.md che la chiama così si corregge nella
+        PR di S2 (scelta 18), che tocca lo stesso paragrafo.
+      - **S3 — GPS che tremola da fermo, al chiuso**: il telefono manda
+        ogni spostamento di 5 m con precisione fino a 40 m, quindi da
+        fermo può mandare punti a 60–150 m e la sosta si rivede (13–31%
+        delle soste di 2–4 minuti). Rimedio lato app (con S2/S3 di app):
+        nessun punto a registrazione ferma o in pausa automatica, o sotto
+        ~1 m/s.
+      - **S4b — indice `(share_id, at, id)` nella 0121** (con N1), e le
+        quattro ricerche a ritroso come `ORDER BY at DESC, id DESC LIMIT
+        1`: oggi ognuna legge ~300 righe per condivisione a ogni richiesta.
   - **S2 — distanza, tempo e stato sono di adesso** accanto a un posto di
     5 minuti fa: chi guarda ogni 30 s ricava quanta strada c'è fra la
     cella e la persona, e alla fine quanta fra l'ultima cella e l'arrivo.

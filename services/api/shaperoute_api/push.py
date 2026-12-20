@@ -130,6 +130,7 @@ Kind = Literal[
     "group_run_changed",
     "group_run_cancelled",
     "group_outing_new",
+    "group_run_attended_ask",
     "message",
     "message_request",
     "planned_live_started",
@@ -145,6 +146,7 @@ Kind = Literal[
     "safety_check",
     "safety_alert",
     "safety_ok",
+    "safety_request",
     "live_cheer",
     "live_cheer_many",
     "live_cheer_thanks",
@@ -179,6 +181,8 @@ OWN_KINDS: frozenset[str] = frozenset(
         "safety_check",
         "group_shape_done",
         "group_shape_ending",
+        # «Were you at …?» after an outing (TASK-612): nobody's doing.
+        "group_run_attended_ask",
     }
 )
 
@@ -565,6 +569,42 @@ TEXTS: dict[str, dict[str, str]] = {
         "es": "{name} ha organizado una nueva salida en {group}: {title}",
         "fr": "{name} a prévu une nouvelle sortie dans {group} : {title}",
     },
+    # A new repeating outing of a group (TASK-610, ADR-0473), every week or
+    # every 2 weeks (`number`), told once when it is born. Approved by the
+    # user 2026-12-16 («Sì, approvo»).
+    "group_outing_new_every_1": {
+        "en": "{name} planned a weekly outing in {group}: {title}",
+        "de": "{name} hat einen wöchentlichen Ausflug in {group} geplant: {title}",
+        "it": "{name} ha organizzato un'uscita ogni settimana in {group}: {title}",
+        "es": "{name} ha organizado una salida semanal en {group}: {title}",
+        "fr": "{name} a prévu une sortie chaque semaine dans {group} : {title}",
+    },
+    "group_outing_new_every_2": {
+        "en": "{name} planned an outing every 2 weeks in {group}: {title}",
+        "de": "{name} hat einen Ausflug alle 2 Wochen in {group} geplant: {title}",
+        "it": "{name} ha organizzato un'uscita ogni 2 settimane in {group}: {title}",
+        "es": "{name} ha organizado una salida cada 2 semanas en {group}: {title}",
+        "fr": "{name} a prévu une sortie toutes les 2 semaines dans {group} : {title}",
+    },
+    # «Who was there» (TASK-612, ADR-0476): once, after an outing, to who
+    # went and has an activity that fits it. {title} is the outing's, {group}
+    # the group's name. Approved by the user 2026-12-16 («Sì, approvo»).
+    "group_run_attended_ask": {
+        "en": ("Were you at {title}? Add your activity so {group} sees who was there."),
+        "de": (
+            "Warst du bei {title}? Füge deine Aktivität hinzu,"
+            " damit {group} sieht, wer dabei war."
+        ),
+        "it": "Eri a {title}? Aggiungi la tua attività: {group} vedrà chi c'era.",
+        "es": (
+            "¿Estuviste en {title}? Añade tu actividad"
+            " para que {group} vea quién estuvo."
+        ),
+        "fr": (
+            "Tu étais à {title} ? Ajoute ton activité"
+            " pour que {group} voie qui était là."
+        ),
+    },
     "group_run_cancelled": {
         "en": "{name} cancelled {title}.",
         "de": "{name} hat {title} abgesagt.",
@@ -853,6 +893,23 @@ TEXTS: dict[str, dict[str, str]] = {
         "es": "{name} está bien: respondió «Estoy bien» a las {time}.",
         "fr": "{name} va bien : réponse « Je vais bien » à {time}.",
     },
+    # Part A4 (the user's «Sì, approvo» of 2026-12-16, the five languages
+    # shown): «I've arrived» after a warning, and being asked to be a
+    # safety contact.
+    "safety_ok_arrived": {
+        "en": "{name} is back: they ended the activity at {time}.",
+        "de": "{name} ist zurück: Aktivität um {time} beendet.",
+        "it": "{name} è al sicuro: ha chiuso l'attività alle {time}.",
+        "es": "{name} ha vuelto: terminó la actividad a las {time}.",
+        "fr": "{name} est de retour : activité terminée à {time}.",
+    },
+    "safety_request": {
+        "en": "{name} asks you to be a safety contact",
+        "de": "{name} bittet dich, Sicherheitskontakt zu sein",
+        "it": "{name} ti chiede di fare da contatto di sicurezza",
+        "es": "{name} te pide ser su contacto de seguridad",
+        "fr": "{name} te demande d'être son contact de sécurité",
+    },
     # A live cheer (TASK-592 part B, ADR-0456; live_cheers.py): one, with
     # its word; several summed in one alert, {n} the others beside {name};
     # and the thanks at the end, to each who cheered. English and Italian
@@ -994,10 +1051,14 @@ def text_of(event: PushEvent, name: str, language: str | None) -> str:
         which = f"{event.kind}_{event.attachment}" + ("_text" if event.text else "")
     if event.kind in ("safety_check", "safety_alert") and event.reason == "still":
         which = f"{event.kind}_still"
+    if event.kind == "safety_ok" and event.reason == "arrived":
+        which = "safety_ok_arrived"
     if event.kind == "live_cheer_many" and event.number == 1:
         which = "live_cheer_many_one"
     if event.kind == "live_started" and not event.names:
         which = "live_started_plain"
+    if event.kind == "group_outing_new" and event.number in (1, 2):
+        which = f"group_outing_new_every_{event.number}"
     texts = TEXTS[which]
     template = texts.get(language or "en", texts["en"])
     names = event.names or {}
@@ -1047,6 +1108,9 @@ def data_of(event: PushEvent, actor_public_id: UUID, actor_name: str) -> dict[st
     if event.kind in ("safety_check", "safety_alert", "safety_ok"):
         # The share: its owner's recording, or a contact's live view.
         return {"kind": event.kind, "share_id": str(event.live_share_id or "")}
+    if event.kind == "safety_request":
+        # The list of requests to answer.
+        return {"kind": event.kind}
     if event.kind == "food_list_ready":
         # The list waits in the diary of the app: no person, and no id of
         # a reading the server forgets in half an hour.

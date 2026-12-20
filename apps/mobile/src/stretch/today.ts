@@ -33,6 +33,7 @@ export const STRETCH_SPORT: Readonly<Record<string, string>> = {
   running: "running",
   cycling: "cycling",
   gravel_biking: "cycling",
+  e_biking: "cycling",
   mountain_biking: "cycling",
   swimming: "swimming",
   skiing: "skiing",

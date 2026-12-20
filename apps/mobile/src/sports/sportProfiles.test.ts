@@ -238,6 +238,8 @@ it("names the sports, and draws on the phone the ones of before", () => {
     ["running", "foot"],
     ["cycling", "bike"],
     ["walking", "foot"],
+    // A ride on the bike's zones (TASK-605 A2).
+    ["e_biking", "bike"],
   ]);
 });
 

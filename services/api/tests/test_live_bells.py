@@ -371,6 +371,34 @@ def test_a_live_finished_in_its_first_minutes_rings_no_bell(
     assert expo.sent == []
 
 
+def test_who_follows_after_the_start_hears_of_the_next_live_only(
+    client: TestClient,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+) -> None:
+    # Ada starts a live for her followers; Bob follows her a moment later
+    # and turns the bell on. That live is not his to open (the user's
+    # choice 16): no bell tells him it exists, nor its sport.
+    ada, bob = signed_up(client), other(client)
+    first = made(client, ada)
+    wall.t = START + MINUTE
+    follows(client, bob, ada)
+    on(client, bob, ada)
+    phone(client, bob, BOB_PHONE)
+    expo.sent.clear()
+
+    assert bells(client).tell_due() == 0
+    assert expo.sent == []
+    assert client.get(f"/live-shares/{first}", headers=bob).status_code == 404
+
+    # Her next live began after he followed: that one rings.
+    assert client.delete(f"/me/live-shares/{first}", headers=ada).status_code == 204
+    wall.t = START + 2 * MINUTE
+    share = made(client, ada)
+    assert bells(client).tell_due() == 1
+    assert [message["data"]["share_id"] for message in expo.sent] == [share]
+
+
 def test_a_live_for_everyone_rings_the_bell_of_who_follows(
     client: TestClient,  # noqa: F811
     expo: FakeExpo,

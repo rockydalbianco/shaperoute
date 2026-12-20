@@ -291,6 +291,24 @@ def test_a_stranger_sees_only_the_centre_of_a_cell(
     assert client.get(f"/live-shares/{share}", headers=eve).status_code == 404
 
 
+def test_a_stranger_gets_no_numbers(
+    client: TestClient,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    """The user's choice 18 (2026-12-12): the distance and time of now
+    beside a place of five minutes ago would tell a stranger how far on the
+    person is. The owner and its followers keep them."""
+    ada, bob, eve = signed_up(client), other(client), third(client)
+    follows(client, bob, ada)
+    out(client, wall, ada, "everyone")
+    (far,) = dots(client, eve)
+    assert far["distance_m"] is None and far["duration_s"] is None
+    assert far["state"] == "live"
+    for who in (ada, bob):
+        (exact,) = dots(client, who)
+        assert (exact["distance_m"], exact["duration_s"]) == (2200, 600)
+
+
 def test_a_stranger_sees_nothing_near_where_the_share_began(
     client: TestClient,  # noqa: F811
     wall: WallClock,  # noqa: F811
@@ -1093,6 +1111,33 @@ def test_a_follow_taken_back_takes_the_point_away(
     # For the followers only, nothing is left.
     assert chosen(client, ada, "followers").status_code == 200
     assert dots(client, bob) == []
+
+
+def test_who_follows_after_the_start_sees_it_as_anybody_else(
+    client: TestClient,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    """The user's choice 16 (2026-12-12): a live is for the followers of
+    before it began. Who follows once it is going gets the stranger's view
+    for everyone, and nothing when it is for the followers; the next one is
+    theirs."""
+    ada, bob = signed_up(client), other(client)
+    first = out(client, wall, ada, "everyone")
+    follows(client, bob, ada)
+    (dot,) = dots(client, bob)
+    assert dot["exact"] is False and dot["share_id"] is None
+    assert (dot["lat"], dot["lon"]) == cell_centre(*FAR)
+    assert chosen(client, ada, "followers").status_code == 200
+    assert dots(client, bob) == []
+    # The next live began after the follow: bob is one of its followers.
+    at(client, ada, first, wall, ON, state="finished")
+    wall.t = START + timedelta(hours=1)
+    share = made(client, ada)
+    assert put(client, ada, share).status_code == 204
+    at(client, ada, share, wall, ON)
+    (exact,) = [dot for dot in dots(client, bob) if dot["share_id"] == share]
+    assert exact["exact"] is True
+    assert (exact["lat"], exact["lon"]) == ON
 
 
 def test_turned_off_it_is_off_the_map_at_once(

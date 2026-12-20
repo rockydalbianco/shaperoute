@@ -81,7 +81,7 @@ from shaperoute_api.follows import (
     PersonBody,
     _person,
     apart_sql,
-    follows_sql,
+    followed_by_sql,
     person_columns,
 )
 from shaperoute_api.live_shares import MAY_SEE_SQL, SHARE_ENDED, UNKNOWN_SHARE
@@ -259,7 +259,10 @@ def _look(name: str, moved: str) -> str:
     )
 
 
-_NEAR_SQL = f"(s.user_id = %(viewer)s OR {follows_sql('%(viewer)s', 's.user_id')})"
+# A follower is one of before the share began (the user's choice 16,
+# 2026-12-12): who follows later sees it as anybody else.
+_FOLLOWER_SQL = followed_by_sql("%(viewer)s", "s.user_id", "s.created_at")
+_NEAR_SQL = f"(s.user_id = %(viewer)s OR {_FOLLOWER_SQL})"
 _SEEN_SQL = (
     "SELECT s.id AS share_id, s.activity, s.paused, s.stats,"
     f" {person_columns(True)},"
@@ -293,7 +296,7 @@ _SEEN_SQL = (
     " AND (s.user_id = %(viewer)s OR (NOT "
     + apart_sql("%(viewer)s", "s.user_id")
     + " AND (m.audience = 'everyone' OR "
-    + follows_sql("%(viewer)s", "s.user_id")
+    + _FOLLOWER_SQL
     + ")))"
 )
 # The place the viewer gets: the latest for who is near, the slow one for
@@ -368,17 +371,21 @@ def _dot(row: DictRow) -> LiveMapDotBody | None:
                 other = (row[f"{side}_lat"], row[f"{side}_lon"])
             if distance_m(other, slow) < STILL_M:
                 return None
+    # The user's choice 18 (2026-12-12): no numbers for a stranger. The
+    # distance and time of now beside a place of five minutes ago would
+    # tell how far the person is from it. A stranger never gets a pause
+    # either: that share is not shown at all.
     return LiveMapDotBody(
         person=_person(row),
         activity=row["activity"],
-        state="paused" if row["paused"] else "live",
+        state="paused" if near and row["paused"] else "live",
         lat=lat,
         lon=lon,
         exact=near,
         mine=row["mine"],
         share_id=str(row["share_id"]) if near and row["opens"] else None,
-        distance_m=stats.get("distance_m"),
-        duration_s=stats.get("duration_s"),
+        distance_m=stats.get("distance_m") if near else None,
+        duration_s=stats.get("duration_s") if near else None,
     )
 
 

@@ -53,6 +53,8 @@ export interface LiveMapDot {
   mine: boolean;
   /** GET /live-shares/{id} shows it; null for who may not open it. */
   share_id: string | null;
+  /** The numbers of now, for the owner and its followers only; null for
+   * anybody else (the user's choice 18), whose `state` is always live. */
   distance_m?: number | null;
   duration_s?: number | null;
 }

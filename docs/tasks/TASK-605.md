@@ -1,7 +1,7 @@
 # TASK-605 — Sport nuovi adatti alla forma: e-bike, cicloturismo, orienteering, ghiaccio, corsa sul prato
 
-**Stato**: In corso · A1, A2 in `main` (#2326, #2357); A1b #2348 e A2b #2362
-(server, passo 53); poi l'accensione col sito
+**Stato**: In corso · A1, A1b, A2, A2b in `main`; server ai passi 52 e 53;
+poi l'accensione col sito (vedi «Dove si riparte»)
 **Fase**: 5 · **Branch**: `feat/TASK-605-a1-e-bike` (A1); documenti su
 `docs/TASK-605-a1-notes` (spinto senza PR, nel lotto del Coordinatore)
 **ADR**: ADR-0471 (proposta) · numeri dal Coordinatore (fork 6)
@@ -474,6 +474,28 @@ Da fare in A2/A3 (dalla rilettura del Coordinatore):
   Server al passo 53.
 - Il tono «other» sulla mappa Live (`liveMap/sportColour.ts`) resta per la
   PR di accensione.
+
+## Dove si riparte (2026-12-21)
+
+A1 (#2326), A1b (#2348, `00eb3459`), A2 (#2357) e A2b (#2362, `9abb5431`)
+sono in `main`. La sessione si chiude qui. Restano:
+
+1. il server: la `0120` e `engine.zip` al passo 52; A1b e A2b al passo 53,
+   sempre col sì dell'utente;
+2. la PR di accensione, dopo i due passi: foto dal simulatore (turno del
+   Coordinatore), poi il sì dell'utente sulle schermate. Contiene:
+   - `ready: true` in `settings/sport.ts`;
+   - `tLater("E-bike")` in `sports/e_biking.ts`;
+   - `site/p/texts.js` e `site/content.js` con `e_biking: "E-bike"` in
+     tutte e 5 le lingue;
+   - «30 sports» in `content.js` e `site/index.html`;
+   - `gallery_page.py` «E-bike»;
+   - il tono bici in `liveMap/sportColour.ts`;
+   - poi un'OTA;
+3. `safety_email.py`: la riga dell'e-bike, quando la 597 A4 (#2361) è in
+   `main`;
+4. le parti B–E (cicloturismo, orienteering, ghiaccio, corsa sul prato), una
+   alla volta, ognuna con la sua lista di file e i numeri dal Coordinatore.
 
 ## Server, migrazioni, motore
 

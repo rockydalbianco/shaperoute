@@ -74,7 +74,6 @@ dall'utente il 2026-12-16 («Sì, approvo»):
 
 ```
 apps/mobile/src/gym/GymFeedSummary.tsx        (nuovo)
-apps/mobile/src/gym/GymFeedSummary.test.tsx   (nuovo)
 apps/mobile/src/feed/FeedPost.tsx
 apps/mobile/src/gym/GymFeedTile.test.tsx
 apps/mobile/src/gym/GymDetailHeart.test.tsx   (testID nuovi)
@@ -83,6 +82,25 @@ apps/mobile/src/gym/GymNewLevelsPost.test.tsx (testID nuovi)
 apps/mobile/src/feed/tracklessFeed.test.tsx   (testID nuovi)
 apps/mobile/src/i18n/{it,de,fr,es}.ts         («Lifted»)
 ```
+
+Parte A = #2314 (riepilogo nel Feed e foto intere). I test del riepilogo
+stanno in `GymFeedTile.test.tsx`, non in un file nuovo.
+
+Parte B (#2354, richiesta dell'utente del 2026-12-17: «anche se uno entra
+nell'attività dell'utente deve poter vedere tutti gli esercizi che ha
+fatto», con le animazioni):
+
+```
+apps/mobile/src/gym/ExerciseFigureBox.tsx     (nuovo, l'omino nel quadrato)
+apps/mobile/src/gym/GymFeedSummary.tsx        (lo usa)
+apps/mobile/src/gym/ExerciseList.tsx          (omino accanto a ogni esercizio)
+apps/mobile/src/gym/ExerciseList.test.tsx
+```
+
+La lista compare nell'attività aperta dal Feed (`GymDetail`) e a fine
+allenamento (`WorkoutScreen`). Si muovono i primi 8 omini, gli altri restano
+fermi (`MOVING_FIGURES`) perché un allenamento lungo scorra fluido; con
+«Riduci movimento» sono tutti fermi. Nessun testo nuovo.
 
 In sola lettura: `gym/moves.ts`, `gym/ExerciseFigure.tsx` (TASK-618),
 `gym/muscles.ts`, `gym/MuscleMap.tsx` (TASK-619).
@@ -99,4 +117,8 @@ In sola lettura: `gym/moves.ts`, `gym/ExerciseFigure.tsx` (TASK-618),
 
 ## Esito
 
-*(a fine task)*
+- Parte A: #2314 in main (cbbad7da, 2026-12-17). Foto dal simulatore
+  approvate dall'utente («Sì, vai»).
+- Parte B: #2354 pronta 1f4303b5 (2026-12-21), foto approvate dall'utente.
+- Resta: l'OTA (la chiede il Coordinatore all'utente), poi la prova sul
+  telefono. Nessun interruttore: il cambiamento è visibile da subito.

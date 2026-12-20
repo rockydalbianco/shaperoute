@@ -37,11 +37,11 @@ export type SafetyReason = "late" | "still";
  * the two. 201 for a new contact, 200 for one already saved. */
 export type SafetyContactRequest = { public_id: string } | { email: string };
 
-/** What a contact can still be chosen for (TASK-597 part A3): "stopped"
- * is an address that asked not to get MuW's emails since it was saved; it
- * cannot be chosen (the user's choice of 2026-12-12). Part A4 adds
- * "pending". Left out by older servers: "ok". */
-export const SAFETY_CONTACT_STATES = ["ok", "stopped"] as const;
+/** What a contact can still be chosen for: "pending" has not accepted yet
+ * (part A4), "stopped" is an address that asked not to get MuW's emails
+ * since it was saved (part A3); neither can be chosen (the user's choices
+ * of 2026-12-12). Left out by older servers: "ok". */
+export const SAFETY_CONTACT_STATES = ["ok", "pending", "stopped"] as const;
 export type SafetyContactState = (typeof SAFETY_CONTACT_STATES)[number];
 
 /** A contact the account keeps: `person` on MuW, or an `email`. */
@@ -55,6 +55,20 @@ export interface SafetyContact {
 /** GET /me/safety-contacts: fixtures/safety-contacts.json. */
 export interface SafetyContacts {
   contacts: SafetyContact[];
+}
+
+/** Someone who asked the account to be their safety contact (part A4):
+ * answered with POST /me/safety-requests/{id}/accept or …/decline (204).
+ * The owner is never told of a «decline»: the contact only stops showing. */
+export interface SafetyRequest {
+  id: string;
+  person: Person;
+  asked_at: string;
+}
+
+/** GET /me/safety-requests: fixtures/safety-requests.json. */
+export interface SafetyRequests {
+  requests: SafetyRequest[];
 }
 
 /** PUT /me/live-shares/{id}/checkin: fixtures/safety-checkin-request.json. */
@@ -109,6 +123,12 @@ export interface SafetyLiveView {
 /** The push notifications of the check-in: «Are you OK?» to who is out,
  * the warning and «… is OK» to the contacts on MuW. */
 export type SafetyPushKind = "safety_check" | "safety_alert" | "safety_ok";
+
+/** The push «… asks you to be a safety contact» (part A4): its data is
+ * `{ kind: "safety_request" }`, the app opens the requests to answer. */
+export interface SafetyRequestPushData {
+  kind: "safety_request";
+}
 
 /** Their `data`: fixtures/safety-push-data.json. The app opens the share:
  * the recording for "safety_check", the live view for the others. */

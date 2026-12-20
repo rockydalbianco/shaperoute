@@ -10,6 +10,10 @@ import { eveningOf } from "./sun";
 import { sunsetBox } from "./sunsetWidget";
 import type { FlightScreenData } from "./useFlightScreenData";
 
+// The «off» cases stay pinned to the switch off, whatever it is in the app
+// (TASK-622 C turned it on).
+jest.mock("./sunsetSwitch", () => ({ SUNSET_ON: false }));
+
 /**
  * TASK-622 part B: the «To sunset» widget on the flight screen, and the
  * catalog without it while its switch is off.

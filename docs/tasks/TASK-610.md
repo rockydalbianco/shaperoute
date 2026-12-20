@@ -1,8 +1,8 @@
 # TASK-610 — Le uscite di gruppo che si ripetono
 
 **Stato**: In corso · parte 0 (solo documenti) chiusa il 2026-12-16: le sei
-scelte dell'utente e i testi approvati sono scritti qui; prossimo: la parte A
-(server, migrazione 0126) al via del Coordinatore, dopo #2302 in `main`
+scelte dell'utente e i testi approvati sono scritti qui. Parte A (server) =
+#2318, armata il 2026-12-17; prossimo: la parte B (vedi «Dove si riparte»)
 **Fase**: 5 · **Branch**: `docs/TASK-610-part-0` (spinto senza PR, nel lotto
 del Coordinatore)
 **ADR**: ADR-0473 (accettata il 2026-12-16) · numeri dal Coordinatore (fork 6, 2026-12-12)
@@ -332,6 +332,47 @@ dei giorni vengono da `Intl` nella lingua dell'app.
   the next dates»; annullare «This and the next dates» ferma la serie come
   «Stop repeating»; chi andava a una data spostata resta fra chi va e
   riceve una sola push di cambio anche se va a più date.
+- **Il creatore torna semplice membro** (2026-12-16, «Sì, si fermano»,
+  domanda dalla rilettura di #2318): le sue serie in quel gruppo si
+  fermano, come quando lascia il gruppo; le date a venire si annullano e
+  chi va riceve una sola push. Vale anche per l'admin che passa il ruolo.
+  Le sue uscite singole restano.
+
+## Dove si riparte
+
+- **Parte A (server)** = PR #2318, `feat/TASK-610-a-series-server`
+  3faaef78. Tre riletture: la terza (2026-12-17) dice «non blocca», e il
+  Coordinatore ha armato il merge. Dopo il merge la migrazione 0126 va sul
+  server con il passo 52, e il sì lo chiede il Coordinatore all'utente.
+- Una serie non ha mai più di 2 date a venire (HORIZON), la prima compresa:
+  anche **una data spostata da sola occupa uno dei 2 posti**.
+- **Da portare nella parte B** (piccoli punti della terza rilettura):
+  1. in `extend` fare `JOIN users u ON u.id = s.owner_id` e mettere
+     `FOR KEY SHARE OF gr, u SKIP LOCKED`, per chiudere l'ultimo stallo
+     possibile con `set_role(admin)` e con la cancellazione dell'account;
+  2. aggiungere un test positivo: l'orologio supera la data 0, fa un giro e
+     restano esattamente 2 date a venire;
+  3. nei tipi TS `GroupRun`/`GroupOuting`, `series_id` e `series_n`
+     facoltativi;
+  4. l'admin che ha bloccato il creatore può fermare la serie ma non
+     leggerla (GET 404): l'app deve tenerne conto.
+- **A in main** (#2318, 8f8a5c49). **B1 server in main** (#2349,
+  cfc90b95, 2026-12-18): `series_every_weeks` su ogni uscita (LEFT JOIN
+  `FROM_RUNS`), lucchetto `FOR KEY SHARE OF gr, u SKIP LOCKED`, nit 1 e 2
+  fatti; fixture `group-run-series.json` in `NOT_READ_BY_THE_APP` finché B2
+  non lo legge (togliere la riga in B2).
+- **B2 app** (dietro `GROUP_SERIES_ON` spento), lista approvata dal
+  Coordinatore il 2026-12-17: nuovi `groupRuns/groupSeriesOn.ts`,
+  `groupRuns/groupSeries.ts` (+ test), `groupRuns/RepeatChoice.tsx` (+ test),
+  `packages/shared-types/test/groupSeries.test.ts`; poi
+  `shared-types/src/index.ts` (nit 3: `series_id`, `series_n`,
+  `series_every_weeks` facoltativi + tipi della serie), `GroupRunForm.tsx`,
+  `GroupRunPage.tsx` (404 della serie = pagina com'è oggi, con test),
+  `GroupRunsRow.tsx`, `groups/GroupOutings.tsx`, `groupRunsApi.ts` (tutti +
+  test), `api/fixtureContract.test.ts` (togliere `group-run-series`), i18n
+  it/de/fr/es con i soli testi approvati. **Ordine**: dopo 612 B su
+  `GroupRunPage.tsx` e i18n: partire da main quando 612 B è entrata. Nessun
+  testo nuovo senza dirlo al Coordinatore.
 
 ## Fuori da questa versione
 

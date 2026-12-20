@@ -5544,7 +5544,6 @@ export const DE: Table = {
   // TASK-622 B: the «To sunset» widget of the flight screen (approved 2026-12-18)
   "To sunset": "Bis Sonnenuntergang",
   // end of TASK-622 B
-
   // TASK-617: src/air/LogbookCard.tsx, LogbookSums.tsx, LogbookPage.tsx
   Logbook: "Flugbuch",
   "This year": "Dieses Jahr",
@@ -5566,6 +5565,13 @@ export const DE: Table = {
   "Takeoff time": "Startzeit",
   Wing: "Schirm",
   // end of TASK-617
+  // TASK-592 E1: the cheer from the Live map (texts approved 2026-12-08 and 2026-12-20)
+  Cheer: "Anfeuern",
+  "Bravo!": "Bravo!",
+  "Go!": "Los!",
+  "Cheer sent": "Anfeuerung gesendet",
+  "You can cheer again in {minutes} min": "In {minutes} Min. kannst du wieder anfeuern",
+  // end of TASK-592 E1
   // TASK-552 G5: the badges of golf (the user's yes of 2026-12-16)
   "First par": "Erstes Par",
   "First birdie": "Erstes Birdie",

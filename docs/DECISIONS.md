@@ -727,8 +727,40 @@ lasciando le righe d'indice.
 - ADR-0473 — Le uscite di gruppo che si ripetono (TASK-610): una regola (`group_run_series`: ogni 1 o 2 settimane, giorno e ora nel fuso IANA di chi crea) e le date generate come righe vere di `group_runs`, idempotenti su `(series_id, series_n)`; le 19:00 restano le 19:00 col cambio dell'ora; «solo questa data» o «questa e le prossime»; nessuna push per le date generate; solo admin e co-admin, ogni 1 o 2 settimane, senza fine, le prossime 2 date; spento di default · 2026-12-16 · Accettata
 - ADR-0475 — La sagoma muscoli più divisa (TASK-619): da 17 a 22 muscoli, la schiena in cinque (trapezi superiori, schiena centrale, dorsali, lombari, deltoidi posteriori), petto alto, deltoidi anteriori e laterali, flessori dell'anca, soleo; ogni muscolo con una forma sua (`Shape` con rotazione); chiavi vecchie tutte tenute; la % settimanale divisa per 22 · 2026-12-16 · Accettata
 - ADR-0474 — Il post della palestra nel Feed (TASK-620): riepilogo stile Apple Fitness con muscoli, tempo, energia e kg sollevati, livelli nuovi in evidenza, ogni esercizio con l'omino animato e le serie, 5 poi «+ N more»; foto intere in pagina 4:5; sostituisce nel Feed il riquadro di ADR-0327 · 2026-12-16 · Attiva
+- ADR-0388, precisazione (TASK-625) — «My thermals»: le termiche dei voli tenuti sul telefono calcolate una volta per volo in `my-thermals.json`, solo ≥ +0,5 m/s, unite entro 150 m (salita pesata sulla durata, quota d'uscita media, volte, ultima data), al più 300 punti entro 30 km sulla mappa del volo; bottone a spirale, spento la prima volta; niente al server, nessun consiglio, interruttore spento · 2026-12-21 · Attiva
 
 ## Voci nuove
+
+## ADR-0388, precisazione (TASK-625) — «My thermals», le termiche dei voli passati sulla mappa
+
+**Stato**: Attiva · 2026-12-21 · TASK-625. Nessuna ADR nuova (registro
+del Coordinatore, 2026-12-19). Le scelte di prodotto (quali voli, unione e
+soglia, cosa mostra il punto, dove sta il bottone, dove si vede, i testi)
+sono **dell'utente**, in `tasks/TASK-625.md`; il resto è **deciso
+dall'agente su delega dell'utente**.
+
+**Contesto**: le termiche oggi si vedono solo dentro il singolo volo finito
+(analisi di TASK-479 F); chi vola dagli stessi decolli vuole vedere dove è
+già salito. I voli completi sono già sul telefono (ADR-0388 F, al più 100).
+
+**Decisione**:
+- Le termiche di ogni volo tenuto (`analysisOf`) si calcolano **una volta
+  per volo** e si tengono in un file piccolo `my-thermals.json` (centro,
+  salita, durata, quota d'uscita, data); i voli nuovi si aggiungono uno
+  alla volta dopo il primo disegno, quelli tolti dall'archivio escono.
+- Solo termiche ≥ +0,5 m/s; unite in ordine di data entro 150 m dal
+  centro del gruppo (salita media pesata sulla durata, quota d'uscita
+  media, numero di volte, data più recente); deterministico.
+- Sulla mappa del volo al più 300 punti entro 30 km dal pilota, col colore
+  `vario` della traccia; inviati alla pagina solo quando cambiano.
+- La scelta acceso/spento in `flight-map.json`; un file vecchio senza il
+  campo resta valido e vale «spento».
+- Punti passati con la data, mai un consiglio o un «vai lì» (ADR-0388,
+  numeri e mai giudizi). Dietro `MY_THERMALS_ON = false` in un file nuovo.
+
+**Conseguenze**: nessun server, nessuna migrazione, nessun nativo, nessuna
+riga di privacy; un OTA dopo l'accensione. Su un telefono nuovo restano
+solo i voli con la copia completa.
 
 ## ADR-0474 — Il post della palestra nel Feed: riepilogo stile Apple Fitness e foto intere
 

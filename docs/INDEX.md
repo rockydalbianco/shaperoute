@@ -69,6 +69,7 @@ Le righe qui sotto che dicono «ADR-…» vogliono dire questo.
 | Il Coach MuW: consigli dagli allenamenti fatti, regole e studi, la scheda che cambia con «Apply» | `tasks/TASK-491.md`, ADR-0399, ADR-0396, ADR-0398, ADR-0392 |
 | La mappa dei decolli: i siti di volo da OpenStreetMap, la scheda del decollo con lo storico dei voli | `tasks/TASK-493.md`, ADR-0400, ADR-0388, ADR-0375, `tasks/TASK-479.md` |
 | Il vento previsto in quota sulla scheda del decollo: ore, livelli, frecce, fonte, mai giudizi | `tasks/TASK-609.md`, ADR-0400, ADR-0388, `tasks/TASK-493.md`, `tasks/TASK-479.md` |
+| «My thermals»: le termiche dei voli passati tenuti sul telefono come punti sulla mappa del volo, il bottone, l'unione entro 150 m; mai «vai lì» | `tasks/TASK-625.md`, ADR-0388, `tasks/TASK-479.md` |
 | Le scadenze della vela: revisione, ripiegatura della riserva, controllo dell'imbrago, l'avviso | `tasks/TASK-494.md`, ADR-0401, ADR-0393, `tasks/TASK-486.md` |
 | L'avvio dell'app: quanto codice gira prima del primo disegno, `metro.config.js` con `inlineRequires`, il motore all'apertura | `tasks/TASK-500.md`, ADR-0404, ADR-0248 |
 | Il profilo e le sue griglie: miniature delle foto, righe «memo», le schede che non si ridisegnano tutte | `tasks/TASK-503.md`, ADR-0170, ADR-0159, `API.md` «Drawings» |

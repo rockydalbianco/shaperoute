@@ -323,7 +323,12 @@ Dopo TASK-610 A (#2318) e B, che toccano gli stessi file delle uscite:
 - **Foto al simulatore** (2026-12-21, iPhone 17, schermata di prova non
   committata): `out/TASK-612/b/shots/` nel checkout principale, card en/it,
   vista admin en/it, la propria riga in it, le carte passate en/it.
-- **Dove si riparte**: #2376 tolta dalla bozza, «pronta» al Coordinatore →
+- **Risposte di Luca sulle foto (2026-12-21)**: «Cambia qualcosa» → mappa
+  più grande (220 → 300 punti di altezza); «aggiungi anche la foto profilo»
+  → sulla mappa, alla fine della linea di ognuno, un tondino con la sua foto
+  (o l'iniziale) bordato del colore della linea. La «pronta» è sospesa fino
+  al suo ok sulle foto nuove (richiesta del Coordinatore).
+- **Dove si riparte**: foto nuove al turno simulatore → ok di Luca → «pronta» al Coordinatore →
   merge al verde → OTA (sì di Luca) →
   parte C: `WHO_WAS_THERE_ON = true` e `SHAPEROUTE_WHO_WAS_THERE_ASK=1`
   dopo la prova sul telefono con due account (passo 53 del server prima).

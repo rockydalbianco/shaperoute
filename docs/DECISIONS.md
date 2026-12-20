@@ -3700,8 +3700,42 @@ delega dell'utente).** La seduta del giorno, regole fisse in
 - **Recupero**: nei giorni «Go easy» lo stretching dopo lo sport delle
   ultimi **3 giorni** (corsa, bici, palestra), altrimenti tutto il corpo;
   nei giorni «Rest» lo yoga «Relax» (dolce). Si aprono con le loro pagine
-  (`stretch/CategoryPage`, `yoga/PracticePage`) sopra la pagina «Pronto
-  oggi?», e «Start» salva la seduta come ovunque in MuW.
+  (`stretch/CategoryPage`, `yoga/PracticePage`) e «Start» salva la seduta
+  come ovunque in MuW.
+- **Le pagine si aprono sopra «Today», non sopra «Pronto oggi?»**
+  (2026-12-16, PR #2324). Al simulatore «Start» da una pagina aperta
+  sopra «Pronto oggi?» non mostrava mai la seduta: iOS presenta un foglio
+  da chi lo tiene, e la radice dell'app, che mostra la seduta di
+  stretching (`StretchSessionHost`), stava già mostrando la pagina; in più
+  la seduta restava bloccata. Ora «Pronto oggi?» si chiude prima, e su iOS
+  la pagina si apre quando iOS dice che è sparita (`onDismiss`), o dopo
+  600 ms se non lo dice; su Android subito. «Start» apre la seduta sopra
+  «Today»; «Close» senza partire riporta «Pronto oggi?», ma solo dopo che
+  la pagina è scesa: ripresentata mentre scendeva, iOS la appendeva a
+  quella e la volta dopo non diceva più quando era sparita.
+  `StretchSessionHost` dà solo `onStretchSessionStart(listener)` per
+  sapere se «Start» è stato toccato; il resto non cambia.
+
+**Precisazione C2 (2026-12-17, TASK-603 parte C2; deciso dall'agente su
+delega dell'utente, regole approvate dal coordinatore).** La bici in watt
+sulla FTP, in `sessionRules.ts` e `ftpStore.ts`:
+
+- **Quando**: la riga «Bike» c'è solo se la bici è tra i 2 sport dei 28
+  giorni, come corsa e palestra.
+- **Zone di Coggan** sulla FTP: «Train» = **2 × 20 min** in sweet spot
+  (88–94%) con 5 min facili tra uno e l'altro; «Go easy» = **45 min** in
+  Z2 (56–75%), **60** se il giorno era «Train» reso facile (stesso verso
+  della corsa, 30 e 40); «Rest» = niente bici. I watt arrotondati
+  all'intero; senza FTP la stessa seduta a sensazione.
+- **La FTP** (scelta 5 dell'utente, «La scrivo o test 20 min»): un intero
+  da **50 a 600 W**, fuori si rifiuta e si dice perché; dalla «Media dei
+  20 minuti» MuW tiene il **95%**, arrotondato. Nessun test guidato: MuW
+  non legge un misuratore di potenza. Il campo sta sulla pagina «Pronto
+  oggi?» solo sotto una seduta con la bici.
+- **Dove sta**: sul telefono, nel file dell'account (`ownedKept`,
+  `readiness-ftp.json`), cancellato con l'account (`phoneOwners.ts`).
+  Niente al server. La frase della privacy la nomina («e la FTP che
+  scrivi»), col sì dell'utente.
 - La scheda su «Today» non cambia: la seduta sta solo nella pagina.
 - Lo sport degli allenamenti letti da Apple Salute resta sul telefono:
   la frase della privacy sugli allenamenti lo copre già.

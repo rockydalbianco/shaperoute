@@ -5529,4 +5529,9 @@ export const IT: Table = {
   "Cheer sent": "Tifo inviato",
   "You can cheer again in {minutes} min": "Puoi rifare il tifo tra {minutes} min",
   // end of TASK-592 E1
+  // TASK-630: «My setup», a note per gym exercise (texts approved 2026-12-21)
+  "My setup": "Le mie regolazioni",
+  "Change my setup": "Cambia le mie regolazioni",
+  "e.g. Seat 4 · narrow grip": "es. Sedile 4 · presa stretta",
+  // end of TASK-630
 };

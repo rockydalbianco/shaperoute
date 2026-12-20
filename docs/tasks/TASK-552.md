@@ -2616,6 +2616,239 @@ apps/mobile/src/pitchDraw/*.test.ts(x)                 (nuovi)
 - I1 al turno del motore; poi I2, I3; la prova sul telefono;
   l'accensione col sì dell'utente.
 
+### Il campo piccolo: basket, tennis e padel (J, 2026-12-17)
+
+L'utente il 2026-12-17: «vai avanti anche con il campo piccolo». È la
+scelta 7 (il campo da OSM o da due tocchi, la mappa di calore a zone) sui
+tre campi piccoli: basket 28 × 15 m, tennis 23,77 × 10,97, padel 20 × 10.
+Dietro `COURT_MATCHES_ON`, spento.
+
+#### Le misure (prima di decidere)
+
+Tracce sintetiche di un'ora a 1 Hz (giocatore di padel sul lato sinistro
+fra rete e fondo, tennista da fondo campo, playmaker di basket fra le due
+metà; cambio di campo ogni 8 minuti in tennis e padel) con un errore GPS
+realistico: deriva lenta (Gauss-Markov, 60 s) più uno scarto fisso per
+partita più rumore. Tre casi: **buono** ~3 m (cielo aperto), **tipico**
+~5 m, **scarso** ~8 m (reti, palazzi, orologio). 40 partite per caso.
+Script e numeri: `out/TASK-552-small-court/` (`sim.py`, `fold.py`,
+`skill.py`, `taps.py`) nella copia principale.
+
+Due misure: **giusto** = quota del tempo che cade nella zona giusta;
+**informazione** = quanto di quello che la mappa dice in più di «ovunque
+uguale» è vero (1 tutto, 0 niente, sotto zero inventa). Riferimento: il
+calcetto 40 × 20 con la griglia del calcio (12 × 8), già approvata.
+
+| Campo, GPS tipico | 12 × 8 (come il calcio) | proposta | informazione 12 × 8 → proposta |
+|---|---|---|---|
+| calcetto (riferimento) | giusto 76% | — | 0,47 |
+| tennis | 55% | mezzo campo 3 × 2: 88% | 0,38 → 0,79 |
+| basket | 61% | mezzo campo 3 fasce: 91% | −0,03 → 0,45 |
+| padel | 50% | nessuna griglia regge: mezzo campo 3 × 3 73%, 3 fasce 90% | −0,05 → al più 0,36 (3 fasce 0,17) |
+
+Cosa dicono:
+
+- con la griglia del calcio i campi piccoli **inventano**: sul basket e sul
+  padel la mappa non dice niente di più di «ovunque uguale», e sembra
+  precisa (zone da 2 × 2 m con un errore di 5 m);
+- **il cambio di campo** (tennis e padel a ogni game dispari, basket a
+  metà partita) rende le due metà quasi uguali: ripiegarle in una (girata
+  di 180°, così destra e sinistra restano quelle del giocatore) non perde
+  niente e raddoppia i punti per zona;
+- **tennis**: a metà campo con 3 profondità × 2 lati l'informazione sale
+  sopra quella del calcetto (0,79 contro 0,47): fondo campo / metà /
+  rete, destra / sinistra;
+- **basket**: tre fasce dal canestro alla metà campo, informazione 0,45,
+  come il calcetto; più zone di così di nuovo inventano;
+- **padel**: rete e fondo sono a 5–6 m, quanto l'errore del GPS; il campo è
+  chiuso da vetro e rete metallica (riflessi) e spesso coperto. Nessuna
+  griglia arriva al calcetto: **niente mappa** è l'onesto. Il lato lo dice
+  già il ruolo («Left side» / «Right side»);
+- **GPS scarso** (mediana di `accuracyM` delle posizioni della partita
+  oltre 10 m): anche il tennis scende a 0,56 col p10 a 0,09 → niente mappa.
+
+**Due tocchi su un campo piccolo** (`taps.py`): due angoli opposti e la
+misura regolamentare dello sport danno due rettangoli possibili (uno lo
+specchio dell'altro sulla diagonale); sceglie quello col lato lungo più
+vicino alla direzione in cui la traccia si allunga: giusto 100% dei casi
+in tutti e tre gli sport e in tutti e tre i GPS. Scartato il metodo del
+calcio (rettangolo dalla direzione della traccia): nel padel la traccia
+pende verso la diagonale (il giocatore cambia lato a ogni cambio di
+campo) e il rettangolo esce storto.
+
+#### La proposta all'utente (cambia quello che si vede rispetto alla scelta 7)
+
+Tennis e basket: **mezzo campo** con le sue linee, la rete (o la metà
+campo) sul lato destro, le due metà sovrapposte, poche zone grandi con la
+**percentuale di tempo scritta dentro** (tennis 6, basket 3). Padel:
+**nessuna mappa**. Nessuna mappa con un GPS scarso. Una riga sotto il
+campo dice che le due metà sono sovrapposte (testo nuovo, con le cinque
+lingue nella domanda). Immagine d'esempio:
+`out/TASK-552-small-court/esempio-campo-piccolo.png`.
+
+**Risposta dell'utente** («Sì, così», 2026-12-17): la proposta così com'è,
+con il testo nuovo:
+
+| Inglese | Italiano | Tedesco | Spagnolo | Francese |
+|---|---|---|---|---|
+| Both ends in one half | Le due metà in una | Beide Hälften in einer | Las dos mitades en una | Les deux moitiés en une |
+
+I due tocchi riusano il testo che c'è («Tap two opposite corners of the
+pitch»): in italiano, tedesco, spagnolo e francese dice già «campo»;
+«court» in inglese sarebbe un testo nuovo, da chiedere solo se l'utente
+lo vuole alla prova (deciso dall'agente su delega dell'utente).
+
+#### Scelte tecniche (deciso dall'agente su delega dell'utente)
+
+- **Il campo da OSM** con un endpoint nuovo `GET /courts?lat=&lon=&sport=`
+  (modulo nuovo `courts.py`, che usa le funzioni di `pitches.py` senza
+  toccarle): `leisure=pitch` con `sport=basketball|tennis|padel`, entro
+  400 m, lati fra 8 e 45 m, una cella Overpass tenuta 30 giorni in
+  `/app/data/cache/courts/`, 503 senza Overpass (si passa ai due tocchi).
+  `/pitches` e il calcio non cambiano; `pitches.py` è anche della C2b
+  (#2330).
+- **Il campo scelto** è quello che contiene più tempo della partita, con
+  un margine di 3 m (non 4: su un campo largo 10 m sarebbe metà campo);
+  sotto metà del tempo dentro, due tocchi. Campi da tennis affiancati sono
+  uguali e paralleli: sceglierne uno vicino sbaglia poco.
+- **La griglia** si calcola a fine partita sul mezzo campo ripiegato (solo
+  il tempo dei periodi, ogni punto pesato col tempo come `heatOf`) e si
+  salva con la partita: `court` (quattro angoli e `osm` / `taps`) e
+  `heat` (6 interi nel tennis, 3 nel basket) in `PUT
+  /me/court-matches/{key}`. La colonna `heat` di `run_matches` oggi vuole
+  96 valori (`0108`): una migrazione nuova allarga il vincolo a 96, 6 o 3
+  secondo lo sport (numero dal Coordinatore). Il padel non manda mai
+  `heat`.
+- **File nuovi** accanto a quelli del calcio (`courtMap.ts`,
+  `CourtHeat.tsx`, `useCourt.ts`, `api/courts.ts`), che non si toccano;
+  i due tocchi riusano la mappa di `PitchCorners.tsx` se basta un
+  parametro, altrimenti un componente nuovo.
+- **Dove si monta**: a fine partita nelle schede `BasketEnd.tsx` e
+  `TennisEnd.tsx`; nella pagina della partita (`CourtMatchPage.tsx`, della
+  D3/H3) un solo elemento `<CourtHeatCells>` sotto il risultato, montato
+  da chi arriva secondo, accordo tramite il Coordinatore.
+
+#### Le parti (dopo la risposta dell'utente e il via del Coordinatore)
+
+**J1 — server e contratto**: `courts.py` + test (Overpass finto), il
+corpo della partita con `court` e `heat`, la migrazione, gli esempi in
+`shared-types`. **J2 — l'app a fine partita**: campo da OSM, due tocchi,
+la griglia, la scheda, «Save» col campo. **J3 — la pagina**: la mappa
+salvata nella pagina della partita, dopo la D3/H3 in `main`.
+
+Criteri:
+
+- [x] Le misure scritte qui; la risposta dell'utente alla proposta.
+- [ ] J1: `/courts` coi tre sport, `/pitches` uguale; `court` e `heat`
+      accettati e resi, 422 col numero di zone sbagliato o `heat` nel
+      padel; i test del calcio non toccati e verdi.
+- [ ] J2: tennis e basket all'aperto con il GPS buono mostrano la mappa a
+      fine partita; padel mai; GPS scarso o al chiuso niente mappa; i due
+      tocchi col rettangolo regolamentare; spento, nessuna richiesta.
+- [ ] J3: la pagina ridisegna la griglia salvata; senza griglia niente.
+- [ ] Test deterministici della geometria (ripiegare, zone, due tocchi,
+      soglia del GPS), delle schede e del server; guardie `noToFixed`,
+      `textGuards`, `noHandFontSize`, `fixtureContract`; tsc, eslint,
+      prettier; ruff e black.
+- [ ] Foto dal simulatore col turno del Coordinatore, mandate all'utente.
+- [ ] CI verde, «pronta» al Coordinatore.
+
+File della J1 (server e contratto). Nuovi:
+
+```
+services/api/migrations/0128_court_heat.sql
+services/api/shaperoute_api/courts.py
+services/api/tests/test_courts.py
+services/api/tests/test_court_match_heat.py
+packages/shared-types/fixtures/courts.json
+packages/shared-types/fixtures/court-match-heat.json
+packages/shared-types/test/courtHeat.test.ts
+```
+
+Esistenti (della D1 + H1, finita): `services/api/shaperoute_api/court_matches.py`
+(`court` e `heat` nel corpo e nella risposta), `services/api/shaperoute_api/matches.py`
+(una riga in `install_matches` per `/courts`), `packages/shared-types/src/match.ts`
+(i tipi e le costanti). A turno: `apps/mobile/src/api/fixtureContract.test.ts`.
+
+File della J2 (l'app a fine partita). Nuovi:
+
+```
+apps/mobile/src/api/courts.ts
+apps/mobile/src/api/courts.test.ts
+apps/mobile/src/match/courtMap.ts
+apps/mobile/src/match/courtMap.test.ts
+apps/mobile/src/match/useCourt.ts
+apps/mobile/src/match/useCourt.test.tsx
+apps/mobile/src/match/CourtHeat.tsx
+apps/mobile/src/match/CourtCorners.tsx
+apps/mobile/src/match/CourtHeat.test.tsx
+```
+
+Esistenti (della D2/H2, finite): `basketState.ts`, `tennisState.ts` (il
+campo e la griglia nella partita in corso e nel corpo, come `withPitch`
+del calcio), `BasketEnd.tsx`, `TennisEnd.tsx` (la scheda sotto i
+risultati) e i loro test `BasketCards.test.tsx`, `TennisCards.test.tsx`.
+A turno: i quattro i18n (una chiave). `PitchCorners.tsx` e
+`pitchCornersMapPage.ts` non si toccano: `CourtCorners.tsx` usa la loro
+pagina della mappa.
+
+File della J3: `apps/mobile/src/match/CourtMatchPage.tsx` (della D3/H3)
+e il suo test, dopo la D3/H3 in `main`; o la monta la D3/H3 se arriva
+dopo la J2 (accordo dal Coordinatore).
+
+**Dove sono (2026-12-17)**: il Coordinatore ha dato il via alla J1 con la
+migrazione **0128** e le regole del golf C2 (#2319). **J1 = PR #2338**
+(bozza), ramo `feat/TASK-552-j1-courts-server`, 0b85c6f9: `/courts`,
+`court` e `heat` nella partita (resi solo a chi dice `court_heat` in
+X-MuW-Reads; una richiesta che non li dice tiene quelli salvati), 0128 che
+allarga il vincolo a 96, 6 o 3 zone. File in più rispetto alla lista:
+`overpass_budget.py` (deciso dall'agente su delega dell'utente: il budget
+Overpass del processo, 20 celle nuove al minuto e 5 minuti fermi dopo un
+429 o 504 di Overpass; per ora lo usa solo `/courts`); l'esempio della
+partita si chiama `court-match-request-heat.json`. 158 test toccati verdi
+in locale, ruff e black. Restano: una riga in `fixtureContract.test.ts`
+(turno del Coordinatore) per `courts.json`, poi «pronta»; la frase
+privacy chiesta all'utente (la PR privacy in coda dopo 603 C2); il passo
+del server dopo il 52; poi J2, J3 (montaggio in `CourtMatchPage.tsx`
+d'accordo col Coordinatore, che avvisa la D3/H3).
+
+**Condizione di `GOLF_ON`** (Coordinatore, 2026-12-17): un solo budget
+Overpass per processo. `golf_courses.py` e `pitches.py` adottano
+`overpass_budget.py` (della J1) prima dell'accensione del golf.
+`fixtureContract.test.ts` toccato al turno dato dal Coordinatore; #2338
+pronta per la revisione (77070fa8). Per la J2: anche la D1b-A2
+(local_242cd8ba) tocca `BasketEnd.tsx` e `TennisEnd.tsx`; chi unisce per
+secondo unisce `main`.
+
+**J2 (2026-12-17)**: bozza **#2351**, ramo
+`feat/TASK-552-j2-court-heat-app` sopra la J1 (resta bozza finché #2338
+non è in `main`). File come da lista; in più, ai turni del Coordinatore,
+la chiave «Both ends in one half» in it/de/es/fr (761fb0d6) e `courts`
+tolto da `NOT_READ_BY_THE_APP`. Scelte (deciso dall'agente su delega
+dell'utente): un solo elemento `<CourtWhere>` nelle due schede, per
+toccarle il meno possibile (la D1b-A2 le tocca anche lei); la posizione
+va a `/courts` arrotondata a 3 decimali, il campo lo sceglie il telefono
+con le sue posizioni; senza `accuracyM` nelle posizioni la mappa si
+mostra. 90 test toccati verdi in locale, guardie, tsc, eslint, prettier.
+Restano: le foto dal simulatore al turno del Coordinatore, la J3.
+
+**La frase privacy** («Sì, approvo», 2026-12-17, alle cinque colonne in
+chiaro nella domanda), da mettere uguale, carattere per carattere, nella
+PR privacy della J (in coda dopo #2310 → D1b-A2 → 612 → 603 C2):
+
+| | Testo |
+|---|---|
+| it | Quando registri una partita di basket o di tennis all'aperto, a fine partita il nostro server chiede a OpenStreetMap (Overpass) i campi di basket, tennis e padel nella zona di circa un chilometro dove hai giocato, per disegnare dove sei stato sul campo. A OpenStreetMap arriva solo il riquadro della zona, mai chi sei o il punto esatto; la risposta resta sul nostro server 30 giorni ed è la stessa per chiunque giochi lì. Se OpenStreetMap non ha il tuo campo, puoi toccarne due angoli sulla mappa. Il campo (i suoi quattro angoli) e il tempo passato in ogni zona restano salvati con la partita nel tuo account e se ne vanno quando la cancelli. |
+| en | When you record a game of basketball or tennis outdoors, at the end our server asks OpenStreetMap (Overpass) for the basketball, tennis and padel courts within about a kilometre of where you played, to draw where you were on the court. OpenStreetMap only receives the box of the area, never who you are or your exact spot; the answer stays on our server for 30 days and is the same for anyone playing there. If OpenStreetMap does not have your court, you can tap two of its corners on the map. The court (its four corners) and the time spent in each zone are saved with the match in your account and go when you delete it. |
+| de | Wenn du ein Basketball- oder Tennisspiel im Freien aufzeichnest, fragt unser Server am Ende OpenStreetMap (Overpass) nach den Basketball-, Tennis- und Padelplätzen im Umkreis von etwa einem Kilometer um den Ort, an dem du gespielt hast, um zu zeigen, wo du auf dem Platz warst. OpenStreetMap erhält nur das Rechteck des Gebiets, nie wer du bist oder deinen genauen Standort; die Antwort bleibt 30 Tage auf unserem Server und ist für alle gleich, die dort spielen. Wenn OpenStreetMap deinen Platz nicht kennt, kannst du zwei seiner Ecken auf der Karte antippen. Der Platz (seine vier Ecken) und die Zeit in jeder Zone werden mit dem Spiel in deinem Konto gespeichert und verschwinden, wenn du es löschst. |
+| es | Cuando registras un partido de baloncesto o de tenis al aire libre, al final nuestro servidor pide a OpenStreetMap (Overpass) las pistas de baloncesto, tenis y pádel a un kilómetro aproximadamente de donde jugaste, para dibujar dónde estuviste en la pista. A OpenStreetMap solo le llega el recuadro de la zona, nunca quién eres ni tu punto exacto; la respuesta se queda en nuestro servidor 30 días y es la misma para cualquiera que juegue allí. Si OpenStreetMap no tiene tu pista, puedes tocar dos de sus esquinas en el mapa. La pista (sus cuatro esquinas) y el tiempo en cada zona se guardan con el partido en tu cuenta y se borran cuando lo eliminas. |
+| fr | Quand tu enregistres un match de basket ou de tennis en plein air, à la fin notre serveur demande à OpenStreetMap (Overpass) les terrains de basket, de tennis et de padel à environ un kilomètre de l'endroit où tu as joué, pour dessiner où tu étais sur le terrain. OpenStreetMap ne reçoit que le rectangle de la zone, jamais qui tu es ni ta position exacte ; la réponse reste 30 jours sur notre serveur et est la même pour tous ceux qui y jouent. Si OpenStreetMap n'a pas ton terrain, tu peux toucher deux de ses coins sur la carte. Le terrain (ses quatre coins) et le temps passé dans chaque zone sont enregistrés avec le match dans ton compte et disparaissent quand tu le supprimes. |
+
+**Cosa resta dopo**: l'accensione dei sei sport (`MATCHES_ON`,
+`COURT_MATCHES_ON`) dopo il passo del server con la migrazione (sì
+dell'utente), la riga privacy per `/courts` (come quella della B5),
+l'OTA, la prova sul telefono su un campo vero di tennis e di basket.
+
 ## Criteri di accettazione
 
 - [x] Parte 0: le scelte 1–12 e 1 bis hanno una risposta dell'utente, scritta qui.

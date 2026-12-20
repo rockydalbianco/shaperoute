@@ -79,11 +79,11 @@ function fakeApi(runs: Activity[]) {
 }
 
 function memoryShelf(): LogbookShelf {
-  let list: LogbookStore[] = [];
+  let kept: LogbookStore | null = null;
   return {
-    load: () => list,
+    load: () => kept,
     save: (next) => {
-      list = next;
+      kept = next;
       return true;
     },
   };
@@ -121,7 +121,7 @@ describe("readLogbook", () => {
     });
     expect(outcome.store.flights).toHaveLength(80);
     expect(outcome.store.newestMs).toBe(T0 + 119 * DAY);
-    expect(shelf.load()[0]).toEqual(outcome.store);
+    expect(shelf.load()).toEqual(outcome.store);
   });
 
   it("asks nothing when the account's activities did not change", async () => {
@@ -284,7 +284,7 @@ describe("the takeoffs' names", () => {
     expect(named.sites["4602,1180"]).toEqual([
       { lat: AVENA[0], lon: AVENA[1], name: "Monte Avena" },
     ]);
-    expect(shelf.load()[0]).toEqual(named);
+    expect(shelf.load()).toEqual(named);
     expect(keptTakeoffName(named, { at: AVENA, place: "Feltre" })).toBe("Monte Avena");
     expect(keptTakeoffName(named, { at: [45, 11], place: "Feltre" })).toBe("Feltre");
     await readTakeoffSites(named, groups, API, { fetchFn, shelf });

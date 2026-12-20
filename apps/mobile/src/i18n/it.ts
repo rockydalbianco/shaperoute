@@ -5434,6 +5434,39 @@ export const IT: Table = {
   "Publish tennis or padel matches with 10 aces of yours in all.":
     "Pubblica partite di tennis o padel con 10 tuoi ace in tutto.",
   // end of TASK-552 G4
+  // TASK-552 C4: the golf round (Annex A and the new texts, the user's
+  // yes of 2026-12-17).
+  "18 holes": "18 buche",
+  "9 holes": "9 buche",
+  "Average to par": "Media sul par",
+  "Back of the green": "Dietro",
+  "Best round": "Miglior giro",
+  "Birdies or better": "Birdie o meglio",
+  Bogeys: "Bogey",
+  "Double bogeys or worse": "Doppi bogey o peggio",
+  "Even par": "In par",
+  "Fairway hit": "Fairway preso",
+  "Fairway missed": "Fairway mancato",
+  Front: "Davanti",
+  "Hole {number}": "Buca {number}",
+  "Holes played": "Buche giocate",
+  "Last round": "Ultimo giro",
+  Middle: "Centro",
+  "Next hole": "Buca successiva",
+  "No course found nearby": "Nessun campo trovato qui vicino",
+  "Par {number}": "Par {number}",
+  Pars: "Par",
+  "Previous hole": "Buca precedente",
+  Putt: "Putt",
+  Putts: "Putt",
+  Rounds: "Giri",
+  "Rounds played": "Giri giocati",
+  Scorecard: "Scorecard",
+  "Set the par": "Imposta il par",
+  Stroke: "Colpo",
+  Strokes: "Colpi",
+  "To the green": "Al green",
+  // end of TASK-552 C4
   // TASK-605 A2: the e-bike, «E-bike» in every language (the user's choice 2)
   "E-bike": "E-bike",
   // end of TASK-605 A2
@@ -5468,6 +5501,28 @@ export const IT: Table = {
   // TASK-622 B: the «To sunset» widget of the flight screen (approved 2026-12-18)
   "To sunset": "Al tramonto",
   // end of TASK-622 B
+
+  // TASK-617: src/air/LogbookCard.tsx, LogbookSums.tsx, LogbookPage.tsx
+  Logbook: "Libretto di volo",
+  "This year": "Quest'anno",
+  "In total": "In totale",
+  "{count} flight": "{count} volo",
+  "{count} flights": "{count} voli",
+  "No flights yet": "Ancora nessun volo",
+  "Partial: your first {count} activities only":
+    "Parziale: solo le tue prime {count} attività",
+  "By year": "Per anno",
+  Wings: "Vele",
+  "No wing": "Senza vela",
+  "Hours of a wing count every flight it is linked to in your gear.":
+    "Le ore di una vela contano ogni volo a cui è agganciata nell'attrezzatura.",
+  "Show all takeoffs": "Mostra tutti i decolli",
+  // The CSV's headings: src/air/logbookExport.ts
+  "Export CSV": "Esporta CSV",
+  Date: "Data",
+  "Takeoff time": "Ora di decollo",
+  Wing: "Vela",
+  // end of TASK-617
   // TASK-614: recent foods and same as yesterday in the diary
   Recent: "Recenti",
   "Same as yesterday": "Come ieri",

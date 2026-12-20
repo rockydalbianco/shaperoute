@@ -729,8 +729,48 @@ lasciando le righe d'indice.
 - ADR-0474 — Il post della palestra nel Feed (TASK-620): riepilogo stile Apple Fitness con muscoli, tempo, energia e kg sollevati, livelli nuovi in evidenza, ogni esercizio con l'omino animato e le serie, 5 poi «+ N more»; foto intere in pagina 4:5; sostituisce nel Feed il riquadro di ADR-0327 · 2026-12-16 · Attiva
 - ADR-0476 — «Who was there» (TASK-612): un'uscita di gruppo cominciata lega le attività di chi è venuto solo col «Yes» di ognuno, per id e mai copiate (`group_run_attended`, 0127); nome, foto, sport, distanza e linea solo ai membri del gruppo, da fuori solo il numero; mai tempi, passo, battito; si toglie sempre, admin e co-admin tolgono quelle degli altri, chi lascia il gruppo perde i suoi legami; una sola push di richiesta per persona e uscita · 2026-12-16 · Accettata
 - ADR-0388, precisazione (TASK-615) — «Sono atterrato»: a fine volo il punto è l'ultimo della traccia, mandato solo dalla condivisione del telefono (link Google Maps e coordinate a 5 decimali), mai al server di MuW; nessuna riga nuova nella privacy, nessun GPS in più; dietro LANDING_SPOT_ON · 2026-12-16 · Attiva
+- ADR-0388, precisazione (TASK-617) — Il libretto di volo: i totali dell'anno e di sempre da tutte le pagine di `GET /me/activities` filtrate sul parapendio, le ore per vela dai `totals` dell'attrezzatura (di sempre), i decolli entro 500 m col nome OSM entro 1 km, il CSV fatto sul telefono; nessun server, nessuna scadenza (resta di TASK-494), interruttore spento · 2026-12-17 · Attiva
 
 ## Voci nuove
+
+## ADR-0388, precisazione (TASK-617) — Il libretto di volo dai numeri che l'API dà già
+
+**Stato**: Attiva · 2026-12-17 · TASK-617. Nessuna ADR nuova, confermato
+dal Coordinatore (fork 7). Le scelte di prodotto (dove sta, cosa
+contano le ore, i voli senza vela, i decolli, le colonne del CSV, i testi)
+sono **dell'utente**, in `tasks/TASK-617.md`; il resto è **deciso
+dall'agente su delega dell'utente**.
+
+**Contesto**: «I tuoi voli» mostra solo il mese. I voli completi sul
+telefono (aggiunta F) sono al più 100 e solo da quella versione; il server
+ha tutti i voli con durata e distanza, e le ore di ogni vela (ADR-0393).
+
+**Decisione**:
+- I totali vengono da tutte le pagine di `GET /me/activities` (al più 100
+  da 50), tenute le attività `paragliding`; oltre il limite i totali si
+  dicono «parziali». Una copia di soli numeri sul telefono e in memoria,
+  riscaricata solo quando cambia il conto delle attività, mai a ogni
+  apertura (condizione del Coordinatore). L'anno è
+  quello solare nel fuso del telefono.
+- Ore e distanza sono `duration_s` e `distance_m` dell'API, come «I tuoi
+  voli» e il post. Le ore per vela sono i `totals` delle vele
+  dell'attrezzatura, di sempre, contate dal server; nessun totale per anno
+  di una vela.
+- Il decollo di un volo è il primo punto di `track_preview`; i voli entro
+  500 m (`SAME_TAKEOFF_M`) sono un decollo, col nome OSM entro 1 km da
+  `/flying-sites` (riquadro arrotondato a 2 decimali), se no `place`.
+- Il CSV si fa sul telefono: UTF-8 con BOM, `;` dove i decimali hanno la
+  virgola, se no `,`, RFC 4180; la vela di un volo da
+  `GET /me/activities/{key}/gear` solo all'export; il file per il foglio
+  di condivisione si cancella dopo. Nessun dato nuovo va al server.
+- Niente scadenze, promemoria o revisioni (TASK-494, ADR-0401, fermo).
+- Dietro `LOGBOOK_ON = false` in un file nuovo; l'accensione col sì
+  dell'utente.
+
+**Conseguenze**: nessun server, nessuna migrazione, nessun nativo, nessuna
+riga di privacy (i dati sono già sul server, il file lo manda l'utente);
+un OTA dopo l'accensione. Un account con migliaia di attività aspetta
+qualche secondo la prima volta.
 
 ## ADR-0474 — Il post della palestra nel Feed: riepilogo stile Apple Fitness e foto intere
 

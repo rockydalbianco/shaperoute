@@ -118,6 +118,11 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 - **TASK-605 — Sport nuovi adatti alla forma** · ADR-0471; e-bike A1, A1b,
   A2, A2b in `main` (spenta). Prossimo: passi 52 (0120) e 53, poi la PR di
   accensione col sito e il sì dell'utente. File: — · `tasks/TASK-605.md`
+- **TASK-617 — Il libretto di volo del parapendio** · precisazione di
+  ADR-0388; parte 0 chiusa il 2026-12-17 (sei risposte, testi approvati):
+  totali dell'anno e di sempre, ore per vela e per decollo, CSV dal
+  telefono; solo app, niente scadenze (494). Prossimo: A1, poi A2, A3, B.
+  File: `air/logbook*` (A1) · `tasks/TASK-617.md`
 - **TASK-600 — I piani a forme** · ADR-0466; 0, A, B, C in `main`, A sul
   server (passo 49). D (interruttore acceso + nota alla prima apertura) in
   bozza #2251: aspetta la prova dell'utente e il suo sì al Coordinatore,

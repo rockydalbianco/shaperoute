@@ -734,6 +734,7 @@ lasciando le righe d'indice.
 - ADR-0388, precisazione (TASK-622) — Il tramonto nel volo: tramonto (90,833°) e fine del crepuscolo civile (96°) con la formula pubblica NOAA in un file nuovo sul telefono, nessuna libreria; in «Ready to fly» dalla posizione del telefono, nel riquadro «To sunset» dal primo punto della traccia; «–» dopo il tramonto o senza tramonto; nessun avviso, nessun server, interruttore spento · 2026-12-18 · Attiva
 - ADR-0397, precisazione 12 (TASK-624) — Le misure del corpo accanto al peso: vita, fianchi, petto, braccio e coscia in centimetri, una per giorno, in un file per account sul telefono (`body-measurements.json`, `ownedKept`, cancellato con l'account), mai al server, mai nel Feed né nel profilo; nessun obiettivo; grafico riusato da K1; interruttore spento · 2026-12-18 · Attiva
 - ADR-0478 — I passaggi in auto per l'uscita di gruppo (TASK-626): una riga per persona e uscita (`group_run_rides`, migrazione 0129: «drive» con 0–8 posti o «need»), solo per i membri del gruppo che vanno; nessun luogo, nessuna prenotazione, nessuna push nuova, ci si accorda nella chat del gruppo; le righe vanno con «Not going» e con l'uscita dal gruppo; spento di default · 2026-12-21 · Accettata
+- ADR-0388, precisazione (TASK-625) — «My thermals»: le termiche dei voli tenuti sul telefono calcolate una volta per volo in `my-thermals.json`, solo ≥ +0,5 m/s, unite entro 150 m (salita pesata sulla durata, quota d'uscita media, volte, ultima data), al più 300 punti entro 30 km sulla mappa del volo; bottone a spirale, spento la prima volta; niente al server, nessun consiglio, interruttore spento · 2026-12-21 · Attiva
 
 ## Voci nuove
 
@@ -885,6 +886,37 @@ pesate sono già dell'account, e un altro account non deve vederle).
 **Conseguenze**: la privacy di «Nutrition» nomina le misure in tre frasi
 (testo approvato nel task file), nel turno privacy del Coordinatore prima
 dell'accensione.
+
+## ADR-0388, precisazione (TASK-625) — «My thermals», le termiche dei voli passati sulla mappa
+
+**Stato**: Attiva · 2026-12-21 · TASK-625. Nessuna ADR nuova (registro
+del Coordinatore, 2026-12-19). Le scelte di prodotto (quali voli, unione e
+soglia, cosa mostra il punto, dove sta il bottone, dove si vede, i testi)
+sono **dell'utente**, in `tasks/TASK-625.md`; il resto è **deciso
+dall'agente su delega dell'utente**.
+
+**Contesto**: le termiche oggi si vedono solo dentro il singolo volo finito
+(analisi di TASK-479 F); chi vola dagli stessi decolli vuole vedere dove è
+già salito. I voli completi sono già sul telefono (ADR-0388 F, al più 100).
+
+**Decisione**:
+- Le termiche di ogni volo tenuto (`analysisOf`) si calcolano **una volta
+  per volo** e si tengono in un file piccolo `my-thermals.json` (centro,
+  salita, durata, quota d'uscita, data); i voli nuovi si aggiungono uno
+  alla volta dopo il primo disegno, quelli tolti dall'archivio escono.
+- Solo termiche ≥ +0,5 m/s; unite in ordine di data entro 150 m dal
+  centro del gruppo (salita media pesata sulla durata, quota d'uscita
+  media, numero di volte, data più recente); deterministico.
+- Sulla mappa del volo al più 300 punti entro 30 km dal pilota, col colore
+  `vario` della traccia; inviati alla pagina solo quando cambiano.
+- La scelta acceso/spento in `flight-map.json`; un file vecchio senza il
+  campo resta valido e vale «spento».
+- Punti passati con la data, mai un consiglio o un «vai lì» (ADR-0388,
+  numeri e mai giudizi). Dietro `MY_THERMALS_ON = false` in un file nuovo.
+
+**Conseguenze**: nessun server, nessuna migrazione, nessun nativo, nessuna
+riga di privacy; un OTA dopo l'accensione. Su un telefono nuovo restano
+solo i voli con la copia completa.
 
 ## ADR-0474 — Il post della palestra nel Feed: riepilogo stile Apple Fitness e foto intere
 

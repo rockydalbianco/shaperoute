@@ -134,6 +134,7 @@ def test_a_shape_is_recorded_with_its_request_and_its_outcome(
         "laps": None,  # TASK-323
         "placement": "free",  # TASK-347
         "fit": None,
+        "prefer": [],  # TASK-601 B1
     }
     outcome = line["outcome"]
     assert outcome.pop("elapsed_s") >= 0

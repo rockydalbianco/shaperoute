@@ -577,12 +577,15 @@ def _kept(request: object) -> bool:
     it (TASK-347), not on the snow: what the archive keeps. An image's
     outline is the user's own (ADR-0136); the snow's files are out of the
     engine's fingerprint (route_store.SNOW_ONLY, TASK-413), so a route on
-    the snow kept would outlive the rules that drew it."""
+    the snow kept would outlive the rules that drew it. Nor one that
+    prefers some roads (TASK-601): drawn_routes does not say what a route
+    preferred, so one would be answered with the other's routes."""
     return (
         isinstance(request, RouteRequest)
         and request.near is None
         and getattr(request, "placement", "free") == "free"
         and request.activity not in SNOW_ACTIVITIES
+        and not request.prefer
     )
 
 

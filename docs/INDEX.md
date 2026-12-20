@@ -59,9 +59,11 @@ Le righe qui sotto che dicono «ADR-…» vogliono dire questo.
 | Il «+» del Feed: le voci, l'ordine, chi vede che cosa | `tasks/TASK-481.md`, ADR-0390, ADR-0387, `IMPORTAZIONI.md` §2 |
 | Il parapendio registrato in volo: lo sport «Record only», i numeri del volo nel link dal vivo | `tasks/TASK-305.md` «Le parti R», ADR-0375, ADR-0352, ADR-0319 |
 | Il parapendio come strumento di volo: schermata di widget, vario sonoro, mappa 3D, spazi aerei da file, gare, punteggio XC, meteo | `tasks/TASK-479.md`, ADR-0388, ADR-0375 |
+| «Sono atterrato»: a fine volo il punto di atterraggio mandato dalla condivisione del telefono, per il recupero | `tasks/TASK-615.md`, ADR-0388 precisazione (TASK-615), `tasks/TASK-305.md` «Le parti R» |
 | Apple Salute, Health Connect | ADR-0281, `tasks/TASK-321.md` |
 | Il punteggio del sonno MuW | `tasks/TASK-467.md` |
 | «Alimentazione»: diario dei pasti, piano, bilancio delle calorie, tabella nel profilo | `tasks/TASK-489.md`, ADR-0397, ADR-0318, ADR-0281 |
+| Le misure del corpo accanto al peso: vita, fianchi, petto, braccio, coscia, solo sul telefono, nessun obiettivo | `tasks/TASK-624.md`, ADR-0397, `tasks/TASK-489.md`, `tasks/TASK-507.md` |
 | «Longevity»: le storie animate nella «Explore» di «Nutrition» | `tasks/TASK-513.md`, ADR-0407, ADR-0397 (precisazione 5) |
 | La modalità «Nutrition»: la barra Today · Plan · Explore · Feed · Profile | `tasks/TASK-514.md`, ADR-0408, ADR-0357, ADR-0398 |
 | Le email del server in produzione: quali partono, Resend, «Forgot password?» | `tasks/TASK-515.md`, ADR-0410, ADR-0261, ADR-0244, `DEPLOY.md` «Email di ritorno» |
@@ -69,7 +71,9 @@ Le righe qui sotto che dicono «ADR-…» vogliono dire questo.
 | Il Coach MuW: consigli dagli allenamenti fatti, regole e studi, la scheda che cambia con «Apply» | `tasks/TASK-491.md`, ADR-0399, ADR-0396, ADR-0398, ADR-0392 |
 | La mappa dei decolli: i siti di volo da OpenStreetMap, la scheda del decollo con lo storico dei voli | `tasks/TASK-493.md`, ADR-0400, ADR-0388, ADR-0375, `tasks/TASK-479.md` |
 | Il vento previsto in quota sulla scheda del decollo: ore, livelli, frecce, fonte, mai giudizi | `tasks/TASK-609.md`, ADR-0400, ADR-0388, `tasks/TASK-493.md`, `tasks/TASK-479.md` |
+| Il libretto di volo: totali dell'anno e di sempre, ore per vela e per decollo, export CSV dal telefono; nessuna scadenza | `tasks/TASK-617.md`, ADR-0388, ADR-0393, `tasks/TASK-479.md`, `tasks/TASK-486.md` |
 | Il tramonto e la fine del crepuscolo civile in «Ready to fly» e il riquadro «To sunset» in volo, calcolati sul telefono; mai avvisi | `tasks/TASK-622.md`, ADR-0388, `tasks/TASK-479.md` |
+| «My thermals»: le termiche dei voli passati tenuti sul telefono come punti sulla mappa del volo, il bottone, l'unione entro 150 m; mai «vai lì» | `tasks/TASK-625.md`, ADR-0388, `tasks/TASK-479.md` |
 | Le scadenze della vela: revisione, ripiegatura della riserva, controllo dell'imbrago, l'avviso | `tasks/TASK-494.md`, ADR-0401, ADR-0393, `tasks/TASK-486.md` |
 | L'avvio dell'app: quanto codice gira prima del primo disegno, `metro.config.js` con `inlineRequires`, il motore all'apertura | `tasks/TASK-500.md`, ADR-0404, ADR-0248 |
 | Il profilo e le sue griglie: miniature delle foto, righe «memo», le schede che non si ridisegnano tutte | `tasks/TASK-503.md`, ADR-0170, ADR-0159, `API.md` «Drawings» |
@@ -124,6 +128,7 @@ Le righe qui sotto che dicono «ADR-…» vogliono dire questo.
 | Overpass in errore: una richiesta per job, la pausa di OSMnx, il secondo servizio | `tasks/TASK-471.md`, ADR-0385, `MAPS.md` «Overpass: come si scarica» |
 | L'attrezzatura: scarpe, bici, sci, caschi… coi km, sul profilo, nel post, dai capi taggati | ADR-0393, `tasks/TASK-486.md` |
 | I gruppi per uscire insieme («Groups»): ingresso, ruoli, la pagina, le uscite del gruppo anche senza percorso, Explore, la chat di gruppo | `GRUPPI.md`, `tasks/TASK-495.md`, ADR-0402, `EVENTI.md` |
+| «Who was there»: le attività di chi è venuto legate all'uscita di gruppo, col «Yes» di ognuno | `tasks/TASK-612.md`, ADR-0476, ADR-0402, `GRUPPI.md` §6, §11 |
 | «Surprise me» in «Draw»: la pastiglia del passo 2, la scelta fra i percorsi del catalogo vicini, le forme di riserva, le sorprese venute male | `UI.md` (il passo 2 di «Draw»), ADR-0413, `tasks/TASK-448.md` |
 | Il pannello degli sport (tre caselle per riga, famiglie) e la riga «Sport» di «Settings» che lo apre | `UI.md` «Lo sport» e «Settings», ADR-0420, ADR-0165, `tasks/TASK-512.md` |
 | Una modalità per ogni sport senza «Disegna» (Stretching, Fondo, Scialpinismo, Parapendio, Alpinismo) con Explore e Home | `tasks/TASK-526.md`, ADR-0421, ADR-0398, ADR-0357, ADR-0415, ADR-0400 |
@@ -139,6 +144,7 @@ Le righe qui sotto che dicono «ADR-…» vogliono dire questo.
 | Il volo che non consuma la batteria: la mappa 3D che disegna solo quando si vede, i calcoli della traccia che non crescono col volo, il GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo | `tasks/TASK-534.md`, `tasks/TASK-496.md`, ADR-0388 |
 | Lezioni di yoga online tenute da insegnanti: dal vivo sul link dell'insegnante, prima le lezioni di prova gratuite, poi pagate in-app; gli insegnanti accesi a mano | `tasks/TASK-548.md`, ADR-0432, ADR-0426, `API.md` «Yoga classes», `DATABASE.md` (migrazione 0098) |
 | Percorsi più belli: marciapiedi, luce, strade tranquille, parchi; il fattore di qualità per arco e il banco di misura | `tasks/TASK-601.md`, ADR-0467, `ROUTE_ENGINE.md` §4–§5, `MAPS.md` «Sorgente» |
+| I sensori di movimento degli AirPods (`CMHeadphoneMotionManager`): la prova di fattibilità, il modulo locale, la schermata nascosta | `tasks/TASK-627.md` |
 | Cosa fare dopo | `ROADMAP.md`, `STATUS.md` |
 
 Le righe di prima, con i rimandi ai task chiusi, sono in

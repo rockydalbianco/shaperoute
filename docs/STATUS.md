@@ -88,6 +88,11 @@ condiviso da una giornata pubblicata che entra in classifica.
 Al massimo 5 righe per task: stato, «File toccati» occupati adesso (branch o
 PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 
+- **TASK-627 — I sensori di movimento degli AirPods (prova)** · nessuna
+  ADR per ora; parte 0 (soli documenti) scritta il 2026-12-21: prova di
+  fattibilità (orecchio, tasca, scarpone da sci), tutto nascosto. Prossimo:
+  A, modulo locale + schermata di prova, bozza fino al taglio nativo
+  (lista file al Coordinatore). File: — · `tasks/TASK-627.md`
 - **TASK-620 — Il post della palestra nel Feed: riepilogo stile Apple e
   foto intere** · ADR-0474; bozzetto approvato dall'utente il 2026-12-16.
   In corso su `feat/TASK-620-gym-feed-summary`. File: `feed/FeedPost.tsx`,
@@ -98,16 +103,48 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   Prossimo: A (server, migrazione 0126) al via del Coordinatore, dopo #2302
   in `main`; poi B (app, spenta), C (accensione). File: — ·
   `tasks/TASK-610.md`
+- **TASK-616 — Il meteo dell'uscita di gruppo** · ADR-0477; parte 0
+  (solo documenti) chiusa il 2026-12-17: D1–D6, testi e privacy approvati.
+  Prossimo: A (server, `outing_weather.py`, senza migrazione), poi B (app,
+  spenta) dopo 610 B2 e 612 B, P al turno privacy. File: — ·
+  `tasks/TASK-616.md`
+- **TASK-624 — Le misure del corpo accanto al peso** · ADR-0397,
+  precisazione 12; parte 0 chiusa il 2026-12-18: cinque misure, cm o in,
+  nella pagina del peso, solo sul telefono e dell'account; testi e privacy
+  approvati. Prossimo: A (dati, spenta) al turno di `phoneOwners.ts`.
+  File: — · `tasks/TASK-624.md`
 - **TASK-609 — Il vento previsto sulla scheda del decollo** · ex 493 D;
   precisazione B di ADR-0400; parte 0 chiusa il 2026-12-16 (km/h, oggi e
-  domani 9–18 ogni 3 ore, riga di avviso, testi approvati). A = #2315
-  (spenta). Prossimo: foto dal simulatore, accensione col sì dell'utente.
-  File: `takeoffs/` (#2315) · `tasks/TASK-609.md`
-- **TASK-605 — Sport nuovi adatti alla forma** · ADR-0471; parte 0
-  (solo documenti) chiusa il 2026-12-10, sette scelte e testi approvati:
-  e-bike, orienteering, ghiaccio (solo registrato), corsa sul prato,
-  cicloturismo, in quest'ordine. Prossimo: A1 (e-bike, migrazione 0120,
-  lista approvata) al turno del motore dopo 533 G2b. File: — · `tasks/TASK-605.md`
+  domani 9–18 ogni 3 ore, riga di avviso, testi approvati). A in `main`
+  (#2315), accensione #2337 armata (2026-12-17). Prossimo: OTA (sì
+  dell'utente), prova sul telefono. File: `takeoffs/` (#2337) · `tasks/TASK-609.md`
+- **TASK-612 — «Who was there»: l'uscita di gruppo tiene le attività di chi
+  è venuto** · ADR-0476; parte 0 (solo documenti) chiusa il 2026-12-16:
+  D1–D5, testi e frase della privacy approvati. Prossimo: A (server,
+  migrazione 0127) al via del Coordinatore, dopo 610 A e B. File: — ·
+  `tasks/TASK-612.md`
+- **TASK-615 — «Sono atterrato»: il punto per il recupero** (parapendio) ·
+  precisazione di ADR-0388; parte 0 chiusa il 2026-12-16; A in `main`
+  (#2327, 029938f7, spenta). Resta l'accensione col sì dell'utente, poi l'OTA.
+  File: — · `tasks/TASK-615.md`
+- **TASK-614 — «Recenti» e «Come ieri» nel diario di «Nutrition»** ·
+  parte di ADR-0397, nessuna ADR nuova; parte 0 (solo documenti) chiusa il
+  2026-12-16: tre scelte e testi approvati dall'utente. Prossimo: A (solo
+  app) in bozza #2329, aspetta il turno i18n e le foto, poi OTA.
+  File: — · `tasks/TASK-614.md`
+- **TASK-605 — Sport nuovi adatti alla forma** · ADR-0471; e-bike A1, A1b,
+  A2, A2b in `main` (spenta). Prossimo: passi 52 (0120) e 53, poi la PR di
+  accensione col sito e il sì dell'utente. File: — · `tasks/TASK-605.md`
+- **TASK-617 — Il libretto di volo del parapendio** · precisazione di
+  ADR-0388; parte 0 chiusa il 2026-12-17 (sei risposte, testi approvati):
+  totali dell'anno e di sempre, ore per vela e per decollo, CSV dal
+  telefono; solo app, niente scadenze (494). Prossimo: A1, poi A2, A3, B.
+  File: `air/logbook*` (A1) · `tasks/TASK-617.md`
+- **TASK-625 — «My thermals»: le termiche dei miei voli sulla mappa** ·
+  precisazione di ADR-0388; parte 0 chiusa il 2026-12-21 (cinque risposte,
+  testi approvati): bottone a spirale sulla mappa del volo, voli tenuti sul
+  telefono, entro 30 km, ≥ +0,5 m/s, uniti entro 150 m. Prossimo: A dopo
+  #2365 in `main` (lista file al Coordinatore). File: — · `tasks/TASK-625.md`
 - **TASK-600 — I piani a forme** · ADR-0466; 0, A, B, C in `main`, A sul
   server (passo 49). D (interruttore acceso + nota alla prima apertura) in
   bozza #2251: aspetta la prova dell'utente e il suo sì al Coordinatore,

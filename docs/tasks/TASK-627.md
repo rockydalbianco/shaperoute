@@ -92,6 +92,27 @@ Questo file, la riga in `STATUS.md`, la riga in `INDEX.md`.
    (orecchio, tasca, scarpone), col rilevamento dell'orecchio acceso e
    spento, a schermo acceso e spento. I CSV vanno in `out/TASK-627/`.
 
+### Parte B — i calcoli per sport (spenti)
+
+Richiesta dell'utente del 2026-12-21: «procedi con lo sviluppo intanto per
+tutti gli sport menzionati». **PR #2382**
+(`feat/TASK-627-b-sport-metrics`, 52b0640b), da `main`, separata dalla
+bozza nativa: solo file nuovi in `apps/mobile/src/headphoneMotion/sports/`,
+TypeScript puro, nessuno li importa.
+
+- `signal.ts` strumenti comuni; `sample.ts` il tipo del campione (uguale a
+  quello del modulo della parte A).
+- `ski.ts` curve, inclinazione, simmetria, forza, salti; `run.ts` passi,
+  cadenza, oscillazione verticale (stima), simmetria; `bike.ts` testa
+  bassa, in piedi sui pedali, inclinazione in curva; `gym.ts` ripetizioni,
+  tempo, velocità di picco, calo di velocità; `yoga.ts` stabilità;
+  `paddle.ts` pagaiate; `paraglide.ts` virate, cerchi, forza, inclinazione.
+- **Soglie provvisorie** (`SKI`, `RUN`, `BIKE`, `GYM`, `YOGA`, `PADDLE`,
+  `PARAGLIDE`): i test girano su dati inventati. Cosa conta come curva,
+  passo, ripetizione o pagaiata, e quale segno è «sinistra», si tara sulle
+  registrazioni dell'utente (parte C, dopo la build di prova). Nessun
+  numero si mostra a qualcuno prima.
+
 ### Dopo la prova
 
 Una pagina di esito in questo file («Cosa dice la prova») e **una domanda
@@ -194,6 +215,10 @@ Cosa manca, in ordine:
 3. Build di prova sul telefono, poi le tre registrazioni dell'utente
    (orecchio, tasca, scarpone); CSV in `out/TASK-627/`.
 4. «Cosa dice la prova» qui sotto e la domanda all'utente.
+
+Parte B: PR #2382 «pronta» al verde (codice spento). Poi **parte C**:
+tarare le soglie sui CSV dell'utente (`out/TASK-627/`), e solo dopo la
+domanda su cosa mostrare.
 
 File in più rispetto alla lista: `src/headphoneMotion/testSamples.ts`
 (nuovo, il finto modulo dei test).

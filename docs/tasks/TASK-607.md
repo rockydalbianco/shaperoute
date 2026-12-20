@@ -1,6 +1,6 @@
 # TASK-607 — «Apps and devices» nelle Impostazioni e l'import da Strava
 
-**Stato**: Parte A in main, spenta (#2296, `3a7ec025`, 2026-12-12) · aspetta: accensione (sì dell'utente al Coordinatore, dopo TASK-608), prova dell'utente sul telefono
+**Stato**: Parte A accesa sui telefoni con la OTA 44 (2026-12-16, da `180ba50f`) · resta la prova dell'utente sul telefono
 **ADR**: ADR-0472 (Accettata, 2026-12-12)
 **Branch**: `docs/TASK-607-part-0` (solo documenti, nessuna PR: la raccoglie
 il lotto documenti del giorno)
@@ -302,6 +302,29 @@ Scelte tecniche, decise dall'agente su delega dell'utente:
    voce Strava (testi nuovi, da approvare in 5 lingue **scritte in chat**);
    se no, la voce dice di usare il file.
 4. «MuW is on your watch.» al taglio nativo.
+
+## L'accensione (2026-12-12 → 2026-12-16)
+
+- 2026-12-12: guardata sul simulatore (`out/TASK-607/sim/1-4`); l'utente,
+  al Coordinatore: «Sì, uniformalo» (accendere, con «Strava» titolo come
+  «Apple Health» e «Apple Watch»).
+- PR #2305 (`feat/TASK-607-a-switch-on`): `APPS_DEVICES_ON = true`; in
+  `AppsDevicesPage.tsx` Strava ha un titolo «Strava» (il nome, non
+  tradotto, come «STRAVA» di prima) e le sue righe in una card
+  (`settingsGroupFace` + `InSettingsGroup`), `StravaSetting.tsx` non
+  toccato; `SettingsPage.test.tsx` 19 → 20 bottoni. La CI rossa del job
+  mobile (due prove di `__tests__/AppStrava.test.tsx` cercavano Strava
+  nelle Impostazioni) sistemata il 2026-12-16: le prove aprono la pagina e
+  provano le stesse cose. Foto del titolo nuovo: `out/TASK-607/sim/5-6`.
+- In main come `180ba50f`; OTA 44 dal Coordinatore il 2026-12-16 (iOS
+  `8abaeb92`, Android `3e94d1b9`), col sì dell'utente.
+- Nota: su un'API senza Strava la sottoriga dice comunque «Connect
+  Strava…» (in produzione Strava c'è).
+
+**Cosa resta**: la prova dell'utente sul telefono (un'attività di Strava
+arriva in Apple Health con la traccia?) e poi i due passi «Strava → Apple
+Health» o «usa il file» (testi nuovi, in 5 lingue in chat); «MuW is on
+your watch.» al taglio nativo.
 
 ## Criteri di accettazione (parte 0)
 

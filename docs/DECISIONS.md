@@ -728,6 +728,7 @@ lasciando le righe d'indice.
 - ADR-0475 — La sagoma muscoli più divisa (TASK-619): da 17 a 22 muscoli, la schiena in cinque (trapezi superiori, schiena centrale, dorsali, lombari, deltoidi posteriori), petto alto, deltoidi anteriori e laterali, flessori dell'anca, soleo; ogni muscolo con una forma sua (`Shape` con rotazione); chiavi vecchie tutte tenute; la % settimanale divisa per 22 · 2026-12-16 · Accettata
 - ADR-0474 — Il post della palestra nel Feed (TASK-620): riepilogo stile Apple Fitness con muscoli, tempo, energia e kg sollevati, livelli nuovi in evidenza, ogni esercizio con l'omino animato e le serie, 5 poi «+ N more»; foto intere in pagina 4:5; sostituisce nel Feed il riquadro di ADR-0327 · 2026-12-16 · Attiva
 - ADR-0476 — «Who was there» (TASK-612): un'uscita di gruppo cominciata lega le attività di chi è venuto solo col «Yes» di ognuno, per id e mai copiate (`group_run_attended`, 0127); nome, foto, sport, distanza e linea solo ai membri del gruppo, da fuori solo il numero; mai tempi, passo, battito; si toglie sempre, admin e co-admin tolgono quelle degli altri, chi lascia il gruppo perde i suoi legami; una sola push di richiesta per persona e uscita · 2026-12-16 · Accettata
+- ADR-0388, precisazione (TASK-615) — «Sono atterrato»: a fine volo il punto è l'ultimo della traccia, mandato solo dalla condivisione del telefono (link Google Maps e coordinate a 5 decimali), mai al server di MuW; nessuna riga nuova nella privacy, nessun GPS in più; dietro LANDING_SPOT_ON · 2026-12-16 · Attiva
 
 ## Voci nuove
 
@@ -1018,6 +1019,42 @@ gruppo. L'attività è un dato personale, spesso privata (`only_me`).
 `app.py`, `data_copy.py` dopo TASK-610 A, e `GroupRunPage.tsx`,
 `GroupOutings.tsx` dopo 610 B. La frase della privacy online prima
 dell'OTA che accende.
+
+## ADR-0388, precisazione (TASK-615) — «Sono atterrato»: il punto di atterraggio dalla condivisione del telefono
+
+**Data**: 2026-12-16 · **Stato**: Attiva · deciso dall'agente su delega
+dell'utente (le scelte di prodotto sono dell'utente, `tasks/TASK-615.md`
+«Scelte dell'utente»).
+
+**Contesto**: dopo un cross il pilota atterra lontano e il link dal vivo
+(ADR-0352) finisce col volo. L'utente ha scelto (2026-12-16) un tasto nella
+scheda di fine volo che manda il punto, con un link a Google Maps e le
+coordinate in chiaro.
+
+**Decisione**:
+
+- Il punto è l'**ultimo della traccia** e la sua ora, non una nuova
+  posizione chiesta al GPS: c'è subito, anche senza segnale, ed è dove il
+  pilota è adesso (anche in un volo «a piedi e in aria»).
+- Parte **solo** da `Share.share({ message })` di React Native, a chi il
+  pilota sceglie; nessuna chiamata al server di MuW, nessun dato tenuto.
+  Come l'export GPX/IGC (ADR-0388 aggiunta F), non serve una riga nuova
+  nella privacy (da confermare dal Coordinatore).
+- Coordinate scritte a mano a 5 decimali (~1 m), `lat, lon`, col punto
+  decimale in ogni lingua; il link
+  `https://www.google.com/maps/search/?api=1&query=lat,lon`.
+- Il messaggio non dice il genere di chi lo manda («Atterraggio alle…»).
+- Dietro `LANDING_SPOT_ON = false` (`air/landingSpotSwitch.ts`) fino alla PR
+  d'accensione col sì dell'utente; poi l'OTA.
+
+**Alternative scartate**: il tasto anche in volo ad atterraggio
+riconosciuto (`flightParts.ts`), scartato dall'utente; un link di MuW al
+punto (server, pagina e privacy nuovi per un punto solo); Apple Mappe
+(su Android solo nel browser).
+
+**Conseguenze**: solo app, un'OTA; nessun file di `liveShare/`, del
+controllo di sicurezza (TASK-597, il suo «Sono arrivato» resta suo) o di
+`FreeRunScreen.tsx`.
 
 ## ADR-0471 — Sport nuovi adatti alla forma: riusare le reti dove si può, una rete nuova solo per il cicloturismo
 

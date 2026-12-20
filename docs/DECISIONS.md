@@ -727,8 +727,39 @@ lasciando le righe d'indice.
 - ADR-0473 — Le uscite di gruppo che si ripetono (TASK-610): una regola (`group_run_series`: ogni 1 o 2 settimane, giorno e ora nel fuso IANA di chi crea) e le date generate come righe vere di `group_runs`, idempotenti su `(series_id, series_n)`; le 19:00 restano le 19:00 col cambio dell'ora; «solo questa data» o «questa e le prossime»; nessuna push per le date generate; solo admin e co-admin, ogni 1 o 2 settimane, senza fine, le prossime 2 date; spento di default · 2026-12-16 · Accettata
 - ADR-0475 — La sagoma muscoli più divisa (TASK-619): da 17 a 22 muscoli, la schiena in cinque (trapezi superiori, schiena centrale, dorsali, lombari, deltoidi posteriori), petto alto, deltoidi anteriori e laterali, flessori dell'anca, soleo; ogni muscolo con una forma sua (`Shape` con rotazione); chiavi vecchie tutte tenute; la % settimanale divisa per 22 · 2026-12-16 · Accettata
 - ADR-0474 — Il post della palestra nel Feed (TASK-620): riepilogo stile Apple Fitness con muscoli, tempo, energia e kg sollevati, livelli nuovi in evidenza, ogni esercizio con l'omino animato e le serie, 5 poi «+ N more»; foto intere in pagina 4:5; sostituisce nel Feed il riquadro di ADR-0327 · 2026-12-16 · Attiva
+- ADR-0388, precisazione (TASK-628) — La lista dei controlli prima del decollo: la lista del pilota in «Ready to fly» (sei voci di partenza, modificabile fino a 12), spunte in `preflight-check.json` sul telefono, tolte alla fine del conto alla rovescia di ogni volo e a ogni giorno nuovo; mai un avviso, un blocco o un segno nel volo; MuW non controlla l'attrezzatura; niente al server, interruttore spento · 2026-12-21 · Attiva
 
 ## Voci nuove
+
+## ADR-0388, precisazione (TASK-628) — La lista dei controlli prima del decollo
+
+**Stato**: Attiva · 2026-12-21 · TASK-628. Nessuna ADR nuova (registro
+del Coordinatore, 2026-12-21). Le scelte di prodotto (voci di partenza,
+modifica, azzeramento, nessun blocco, posto in «Ready to fly», testi) sono
+**dell'utente**, in `tasks/TASK-628.md`; il resto è **deciso dall'agente
+su delega dell'utente**.
+
+**Contesto**: il controllo prima del decollo (il «5 punti» delle scuole)
+il pilota lo fa a memoria col telefono già in mano su «Ready to fly».
+ADR-0388 vuole numeri, mai giudizi: una lista da spuntare è uno strumento
+del pilota, non un parere di MuW.
+
+**Decisione**:
+- In «Ready to fly» una riga «Pre-flight check · 2/6» in fondo alla scheda
+  apre un foglio con la lista; sei voci di partenza tradotte, che il pilota
+  può cambiare (al più 12, «Restore defaults»).
+- Voci e spunte in `preflight-check.json` sul telefono (`storage/keptList`);
+  le spunte si tolgono alla fine del conto alla rovescia di ogni volo
+  (in `useStartLiveAtStart`) e a ogni giorno nuovo; un file rotto vale la
+  lista di partenza.
+- Nessun avviso, blocco o suono se non è tutto spuntato; nessun segno nel
+  volo, nel libretto o nel post; sotto la lista «Your own list. MuW does
+  not check your gear.».
+- Con l'interruttore acceso «Ready to fly» c'è anche senza GPS e senza
+  account. Dietro `PREFLIGHT_ON = false` in un file nuovo.
+
+**Conseguenze**: nessun server, nessuna migrazione, nessun nativo, nessuna
+riga di privacy; un OTA dopo l'accensione.
 
 ## ADR-0474 — Il post della palestra nel Feed: riepilogo stile Apple Fitness e foto intere
 

@@ -1,13 +1,13 @@
 # TASK-628 — La lista dei controlli prima del decollo (parapendio)
 
-**Stato**: In corso · parte 0 (soli documenti) aperta il 2026-12-21:
-domande all'utente, una alla volta
+**Stato**: In corso · parte 0 (soli documenti) chiusa il 2026-12-21: sei
+risposte dell'utente, testi approvati; prossima A (al «turno ReadyToFly»
+del Coordinatore)
 **Fase**: 5 · **Branch**: `docs/TASK-628-part-0` (parte 0, senza PR: lo
 unisce il Coordinatore nel lotto dei documenti), poi
 `feat/TASK-628-<parte>-…` per ogni parte
-**ADR**: nessuna nuova · a parte 0 chiusa una precisazione di ADR-0388
-(la lista è del pilota, MuW non giudica), come 622 e 625; se ne serve
-una vera si chiede al Coordinatore (la prossima libera è 0479).
+**ADR**: nessuna nuova · precisazione di ADR-0388 (vedi `DECISIONS.md`,
+«ADR-0388, precisazione (TASK-628)»), come 622 e 625.
 Nessuna migrazione, nessun server, nessun nativo, nessuna frase della
 privacy (tutto sul telefono).
 **Dipende da**: TASK-305 R5b e TASK-523 G4 («Ready to fly», in `main`);
@@ -102,6 +102,31 @@ richiamo di 479 «not a certified flight instrument»).
    apre un foglio dal basso con la lista; tutto spuntato «6/6» col segno ✓
    indaco; sotto la lista la riga «la tua lista»; la scheda c'è anche
    senza GPS e senza account.
+6. **I testi** (2026-12-21): «Sì, approvo» — i 10 testi della tabella
+   sotto, scritti per intero nella domanda.
+
+## Testi (approvati dall'utente il 2026-12-21, cinque lingue)
+
+In francese col «tu» (TASK-590 B1). La riga si legge «{1} · 2/6»: il
+conto non è un testo. Le righe 3–8 sono le voci di partenza (seguono la
+lingua del telefono finché il pilota non le riscrive); 9–10 servono a B
+(il bottone e il testo grigio del campo vuoto).
+
+| # | en | it | de | fr | es |
+|---|---|---|---|---|---|
+| 1 | Pre-flight check | Controlli pre-decollo | Startcheck | Vérifications prévol | Revisión prevuelo |
+| 2 | Your own list. MuW does not check your gear. | La tua lista. MuW non controlla la tua attrezzatura. | Deine eigene Liste. MuW prüft deine Ausrüstung nicht. | Ta propre liste. MuW ne vérifie pas ton matériel. | Tu propia lista. MuW no revisa tu equipo. |
+| 3 | Leg and chest straps closed | Cosciali e pettorale chiusi | Bein- und Brustgurt geschlossen | Cuissards et ventrale fermés | Perneras y ventral cerradas |
+| 4 | Carabiners locked | Moschettoni chiusi | Karabiner verschlossen | Mousquetons verrouillés | Mosquetones cerrados |
+| 5 | Reserve handle and pin in place | Maniglia e spina dell'emergenza al loro posto | Rettergriff und Splint sitzen | Poignée et goupille du secours en place | Asa y pasador del reserva en su sitio |
+| 6 | Helmet strapped | Casco allacciato | Helm geschlossen | Casque attaché | Casco abrochado |
+| 7 | Lines clear, risers untwisted | Cordini liberi e bretelle dritte | Leinen frei, Tragegurte nicht verdreht | Suspentes dégagées, élévateurs non vrillés | Líneas libres, bandas sin cruzar |
+| 8 | Radio on | Radio accesa | Funk an | Radio allumée | Radio encendida |
+| 9 | Add an item | Aggiungi una voce | Punkt hinzufügen | Ajouter un point | Añadir un punto |
+| 10 | New item | Nuova voce | Neuer Punkt | Nouveau point | Nuevo punto |
+
+Già tradotti e riusati: «Edit», «Done», «Remove», «Move up», «Move
+down», «Restore defaults».
 
 ## Come si fa (deciso dall'agente su delega dell'utente)
 
@@ -126,18 +151,16 @@ richiamo di 479 «not a certified flight instrument»).
 
 ## Le parti (PR piccole, una alla volta, ognuna «#NNNN pronta <sha>»)
 
-*(da confermare dopo le risposte; con la risposta 2 «sì»)*
-
 - **A — la lista e la riga**: `air/preflight.ts` (il file, le voci di
   partenza, spunta e azzeramento, il conto «2/6»), `air/preflightSwitch.ts`,
   `air/PreflightRow.tsx` (la riga), `air/PreflightSheet.tsx` (il foglio con
   le spunte); in `ReadyToFly.tsx` un import e un blocco dietro
   l'interruttore; in `FlightPage.tsx` la condizione `ready`; in
-  `liveAtStart.ts` la chiamata d'azzeramento; testi al turno i18n del
-  Coordinatore; test deterministici.
+  `liveAtStart.ts` la chiamata d'azzeramento; testi 1–8 al turno i18n
+  del Coordinatore; test deterministici.
 - **B — modificare la lista**: aggiungere, togliere, spostare, rinominare,
   «Restore defaults» in `air/PreflightSheet.tsx` e `air/preflight.ts`;
-  testi al turno i18n; foto dal simulatore al turno del Coordinatore, poi
+  testi 9–10 al turno i18n; foto dal simulatore al turno del Coordinatore, poi
   all'utente.
 - **C — l'accensione**: `PREFLIGHT_ON = true` col sì dell'utente; l'OTA col
   sì dell'utente dato al Coordinatore.
@@ -145,9 +168,8 @@ richiamo di 479 «not a certified flight instrument»).
 ## File toccati
 
 Parte 0 (`docs/TASK-628-part-0`): `docs/tasks/TASK-628.md` (nuovo),
-`docs/STATUS.md` (la voce di 628), `docs/INDEX.md` (una riga);
-a parte 0 chiusa `docs/DECISIONS.md` (la precisazione di ADR-0388 e la sua
-riga).
+`docs/STATUS.md` (la voce di 628), `docs/INDEX.md` (una riga),
+`docs/DECISIONS.md` (la precisazione di ADR-0388 e la sua riga).
 
 Codice (lista mandata al Coordinatore prima del codice):
 
@@ -182,7 +204,8 @@ Codice (lista mandata al Coordinatore prima del codice):
 - [ ] Con l'interruttore spento l'app è uguale a prima.
 - [ ] In «Ready to fly» la riga col conto; il foglio con la lista da
       spuntare.
-- [ ] Le spunte si azzerano secondo la risposta 3; le voci restano.
+- [ ] Le spunte si tolgono a ogni volo e a ogni giorno nuovo; le voci
+      restano.
 - [ ] Nessun avviso, nessun blocco, nessun suono; nessuna frase di
       consiglio; la riga «la tua lista» sotto.
 - [ ] Tutto sul telefono: nessuna richiesta al server, nessuna dipendenza

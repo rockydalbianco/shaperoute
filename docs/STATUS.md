@@ -92,10 +92,10 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   `gym/GymFeedSummary.tsx` (nuovo), `gym/GymFeedTile.test.tsx`, i18n
   («Lifted») · `tasks/TASK-620.md`
 - **TASK-628 — La lista dei controlli prima del decollo (parapendio)** ·
-  parte 0 aperta il 2026-12-21: domande all'utente una alla volta (voci di
-  partenza, modifica, azzeramento, nessun blocco, posto in «Ready to fly»,
-  testi). Poi A dietro `PREFLIGHT_ON` (lista file al Coordinatore). File: —
-  · `tasks/TASK-628.md`
+  precisazione di ADR-0388; parte 0 chiusa il 2026-12-21 (sei risposte,
+  testi approvati): sei voci, modificabile fino a 12, spunte tolte a ogni
+  volo e giorno, mai blocchi. Prossimo: A al «turno ReadyToFly» del
+  Coordinatore. File: — · `tasks/TASK-628.md`
 - **TASK-610 — Le uscite di gruppo che si ripetono** · ADR-0473; parte 0
   (solo documenti) chiusa il 2026-12-16, sei scelte e testi approvati.
   Prossimo: A (server, migrazione 0126) al via del Coordinatore, dopo #2302

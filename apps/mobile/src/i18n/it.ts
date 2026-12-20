@@ -5457,6 +5457,14 @@ export const IT: Table = {
   "Sunset {time}": "Tramonto {time}",
   "Civil dusk {time}": "Fine crepuscolo {time}",
   // end of TASK-622 A
+  // TASK-623 A: the plates per side of the barbell (texts approved 2026-12-18)
+  "Per side: {plates}": "Per lato: {plates}",
+  "Just the bar": "Solo il bilanciere",
+  "Bar and plates": "Bilanciere e dischi",
+  Bar: "Bilanciere",
+  "Plates you have": "I dischi che hai",
+  "Change bar and plates": "Cambia bilanciere e dischi",
+  // end of TASK-623 A
   // TASK-614: recent foods and same as yesterday in the diary
   Recent: "Recenti",
   "Same as yesterday": "Come ieri",

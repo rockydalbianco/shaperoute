@@ -5500,6 +5500,14 @@ export const DE: Table = {
   "Sunset {time}": "Sonnenuntergang {time}",
   "Civil dusk {time}": "Dämmerungsende {time}",
   // end of TASK-622 A
+  // TASK-623 A: the plates per side of the barbell (texts approved 2026-12-18)
+  "Per side: {plates}": "Pro Seite: {plates}",
+  "Just the bar": "Nur die Stange",
+  "Bar and plates": "Stange und Scheiben",
+  Bar: "Stange",
+  "Plates you have": "Deine Scheiben",
+  "Change bar and plates": "Stange und Scheiben ändern",
+  // end of TASK-623 A
   // TASK-614: recent foods and same as yesterday in the diary
   Recent: "Zuletzt gegessen",
   "Same as yesterday": "Wie gestern",

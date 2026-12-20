@@ -110,6 +110,26 @@ Nessuna prima della prova. Dopo:
    propone come «esperimento», con l'avviso su freddo e rischio di
    perderlo.
 
+### Risposte dell'utente
+
+- **Il testo del permesso `NSMotionUsageDescription`** (2026-12-21): «sì va
+  bene così», nelle cinque lingue, senza la promessa «i dati restano sul
+  telefono» (per non dover cambiare la frase se poi le curve vanno in un
+  post). Va in `app.json` (`ios.infoPlist`) e nei `locales/*.json` al
+  taglio nativo, al turno del Coordinatore.
+  - en: MuW reads the motion sensors of your AirPods during an activity,
+    to measure how you move: lean, turns and rhythm.
+  - it: MuW legge i sensori di movimento dei tuoi AirPods durante
+    un'attività, per misurare come ti muovi: inclinazione, curve e ritmo.
+  - de: MuW liest während einer Aktivität die Bewegungssensoren deiner
+    AirPods, um zu messen, wie du dich bewegst: Neigung, Kurven und
+    Rhythmus.
+  - fr: MuW lit les capteurs de mouvement de tes AirPods pendant une
+    activité, pour mesurer comment tu bouges : inclinaison, virages et
+    rythme.
+  - es: MuW lee los sensores de movimiento de tus AirPods durante una
+    actividad, para medir cómo te mueves: inclinación, giros y ritmo.
+
 ## Criteri di accettazione (parte A)
 
 - [ ] Senza il modulo (Expo Go, Android, test) l'app si comporta come

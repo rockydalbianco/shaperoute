@@ -115,11 +115,9 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   2026-12-16: tre scelte e testi approvati dall'utente. Prossimo: A (solo
   app) in bozza #2329, aspetta il turno i18n e le foto, poi OTA.
   File: — · `tasks/TASK-614.md`
-- **TASK-605 — Sport nuovi adatti alla forma** · ADR-0471; parte 0
-  (solo documenti) chiusa il 2026-12-10, sette scelte e testi approvati:
-  e-bike, orienteering, ghiaccio (solo registrato), corsa sul prato,
-  cicloturismo, in quest'ordine. Prossimo: A1 (e-bike, migrazione 0120,
-  lista approvata) al turno del motore dopo 533 G2b. File: — · `tasks/TASK-605.md`
+- **TASK-605 — Sport nuovi adatti alla forma** · ADR-0471; e-bike A1, A1b,
+  A2, A2b in `main` (spenta). Prossimo: passi 52 (0120) e 53, poi la PR di
+  accensione col sito e il sì dell'utente. File: — · `tasks/TASK-605.md`
 - **TASK-600 — I piani a forme** · ADR-0466; 0, A, B, C in `main`, A sul
   server (passo 49). D (interruttore acceso + nota alla prima apertura) in
   bozza #2251: aspetta la prova dell'utente e il suo sì al Coordinatore,

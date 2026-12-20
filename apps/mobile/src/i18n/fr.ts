@@ -5524,4 +5524,12 @@ export const FR: Table = {
   // TASK-622 B: the «To sunset» widget of the flight screen (approved 2026-12-18)
   "To sunset": "Jusqu'au coucher",
   // end of TASK-622 B
+  // TASK-592 E1: the cheer from the Live map (texts approved 2026-12-08 and 2026-12-20)
+  Cheer: "Encourager",
+  "Bravo!": "Bravo !",
+  "Go!": "Allez !",
+  "Cheer sent": "Encouragement envoyé",
+  "You can cheer again in {minutes} min":
+    "Tu pourras encourager à nouveau dans {minutes} min",
+  // end of TASK-592 E1
 };

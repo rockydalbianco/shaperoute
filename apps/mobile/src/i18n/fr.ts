@@ -5564,5 +5564,8 @@ export const FR: Table = {
   "Helmet strapped": "Casque attaché",
   "Lines clear, risers untwisted": "Suspentes dégagées, élévateurs non vrillés",
   "Radio on": "Radio allumée",
+  // Part B: src/air/PreflightSheet.tsx
+  "Add an item": "Ajouter un point",
+  "New item": "Nouveau point",
   // end of TASK-628
 };

@@ -5547,5 +5547,8 @@ export const ES: Table = {
   "Helmet strapped": "Casco abrochado",
   "Lines clear, risers untwisted": "Líneas libres, bandas sin cruzar",
   "Radio on": "Radio encendida",
+  // Part B: src/air/PreflightSheet.tsx
+  "Add an item": "Añadir un punto",
+  "New item": "Nuevo punto",
   // end of TASK-628
 };

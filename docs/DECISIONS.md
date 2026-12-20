@@ -731,6 +731,7 @@ lasciando le righe d'indice.
 - ADR-0388, precisazione (TASK-615) — «Sono atterrato»: a fine volo il punto è l'ultimo della traccia, mandato solo dalla condivisione del telefono (link Google Maps e coordinate a 5 decimali), mai al server di MuW; nessuna riga nuova nella privacy, nessun GPS in più; dietro LANDING_SPOT_ON · 2026-12-16 · Attiva
 - ADR-0388, precisazione (TASK-617) — Il libretto di volo: i totali dell'anno e di sempre da tutte le pagine di `GET /me/activities` filtrate sul parapendio, le ore per vela dai `totals` dell'attrezzatura (di sempre), i decolli entro 500 m col nome OSM entro 1 km, il CSV fatto sul telefono; nessun server, nessuna scadenza (resta di TASK-494), interruttore spento · 2026-12-17 · Attiva
 - ADR-0477 — Il meteo dell'uscita di gruppo (TASK-616): `GET /group-runs/{id}/weather` in un modulo nuovo, la previsione di MET Norway all'ora e al punto di ritrovo nelle 48 ore prima, dalla stessa cache del meteo dei post (punto a 2 decimali, mai per utente); 401/404 con chi vede nel `WHERE`, `weather: null` mai 500, nessuna coordinata nei log; temperatura, cielo, vento, pioggia in mm, fonte sulla scheda; spento di default · 2026-12-17 · Accettata
+- ADR-0388, precisazione (TASK-622) — Il tramonto nel volo: tramonto (90,833°) e fine del crepuscolo civile (96°) con la formula pubblica NOAA in un file nuovo sul telefono, nessuna libreria; in «Ready to fly» dalla posizione del telefono, nel riquadro «To sunset» dal primo punto della traccia; «–» dopo il tramonto o senza tramonto; nessun avviso, nessun server, interruttore spento · 2026-12-18 · Attiva
 
 ## Voci nuove
 
@@ -815,6 +816,36 @@ regole vogliono il server).
 
 **Conseguenze**: una chiamata a MET per punto ogni ~30 minuti al più,
 chiunque guardi; un passo del server col sì dell'utente; un OTA per l'app.
+
+## ADR-0388, precisazione (TASK-622) — Il tramonto nel volo, calcolato sul telefono
+
+**Stato**: Attiva · 2026-12-18 · TASK-622. Nessuna ADR nuova, confermato
+dal Coordinatore (fork 7). Le scelte di prodotto (dove, quale ora, nessun
+avviso, cosa mostra il riquadro, i testi) sono **dell'utente**, in
+`tasks/TASK-622.md`; il resto è **deciso dall'agente su delega
+dell'utente**.
+
+**Contesto**: il volo libero si fa con la luce; d'inverno in Trentino il
+sole cala prima delle 17 e il pilota fa il conto a mente. Nell'app non c'è
+nessun calcolo del sole.
+
+**Decisione**:
+- La formula pubblica della NOAA (Meeus), in TypeScript in un file nuovo
+  (`air/sun.ts`), senza librerie: tramonto col Sole a 90,833° dallo zenit
+  (bordo superiore e rifrazione, come le app del meteo), fine del
+  crepuscolo civile a 96°; il giorno è la data del telefono, l'ora quella
+  del telefono.
+- In «Ready to fly» dalla posizione del telefono già letta per il vento;
+  in volo dal primo punto della traccia, così il conto non salta.
+- Nessun tramonto o crepuscolo che non finisce (zone polari): «–».
+- Solo orari e il conto ore:minuti: nessun suono, colore o consiglio
+  (ADR-0388, numeri e mai giudizi).
+- Dietro `SUNSET_ON = false` in un file nuovo; l'accensione col sì
+  dell'utente.
+
+**Conseguenze**: nessun server, nessuna migrazione, nessun nativo, nessuna
+riga di privacy; un OTA dopo l'accensione. Il tramonto mostrato è quello
+all'orizzonte vero: dietro una montagna la luce cala prima, in quota dopo.
 
 ## ADR-0474 — Il post della palestra nel Feed: riepilogo stile Apple Fitness e foto intere
 

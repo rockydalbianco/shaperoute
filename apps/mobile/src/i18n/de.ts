@@ -5496,6 +5496,18 @@ export const DE: Table = {
   "Enter an FTP between {min} and {max} W.":
     "Gib eine FTP zwischen {min} und {max} W ein.",
   // end of TASK-603-C2
+  // TASK-622 A: the sunset in «Ready to fly» (texts approved 2026-12-18)
+  "Sunset {time}": "Sonnenuntergang {time}",
+  "Civil dusk {time}": "Dämmerungsende {time}",
+  // end of TASK-622 A
+  // TASK-623 A: the plates per side of the barbell (texts approved 2026-12-18)
+  "Per side: {plates}": "Pro Seite: {plates}",
+  "Just the bar": "Nur die Stange",
+  "Bar and plates": "Stange und Scheiben",
+  Bar: "Stange",
+  "Plates you have": "Deine Scheiben",
+  "Change bar and plates": "Stange und Scheiben ändern",
+  // end of TASK-623 A
   // TASK-552 G5: the badges of golf (the user's yes of 2026-12-16)
   "First par": "Erstes Par",
   "First birdie": "Erstes Birdie",

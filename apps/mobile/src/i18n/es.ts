@@ -5460,6 +5460,18 @@ export const ES: Table = {
     "Sin él, la sesión en bici va por sensaciones.",
   "Enter an FTP between {min} and {max} W.": "Escribe un FTP entre {min} y {max} W.",
   // end of TASK-603-C2
+  // TASK-622 A: the sunset in «Ready to fly» (texts approved 2026-12-18)
+  "Sunset {time}": "Puesta de sol {time}",
+  "Civil dusk {time}": "Fin del crepúsculo {time}",
+  // end of TASK-622 A
+  // TASK-623 A: the plates per side of the barbell (texts approved 2026-12-18)
+  "Per side: {plates}": "Por lado: {plates}",
+  "Just the bar": "Solo la barra",
+  "Bar and plates": "Barra y discos",
+  Bar: "Barra",
+  "Plates you have": "Tus discos",
+  "Change bar and plates": "Cambiar barra y discos",
+  // end of TASK-623 A
   // TASK-552 G5: the badges of golf (the user's yes of 2026-12-16)
   "First par": "Primer par",
   "First birdie": "Primer birdie",

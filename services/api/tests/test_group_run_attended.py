@@ -539,7 +539,7 @@ def test_a_block_either_way_leaves_it_out(
     assert who(body) == ["cleo"] and body["count"] == 1
     body = seen(client, bea, people["outing"])
     assert who(body) == ["bea"] and body["count"] == 1
-    assert sorted(who(seen(client, people["ada"], people["outing"]))) == ["bea", "cleo"]
+    assert who(seen(client, people["ada"], people["outing"])) == ["bea", "cleo"]
 
 
 def test_a_hidden_account_is_left_out(

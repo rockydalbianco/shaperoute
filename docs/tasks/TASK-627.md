@@ -216,7 +216,7 @@ Cosa manca, in ordine:
    (orecchio, tasca, scarpone); CSV in `out/TASK-627/`.
 4. «Cosa dice la prova» qui sotto e la domanda all'utente.
 
-Parte B: PR #2382 «pronta» al verde (codice spento). Poi **parte C**:
+Parte B: PR #2382 in `main` (5e48838c, 2026-12-21), codice spento. Poi **parte C**:
 tarare le soglie sui CSV dell'utente (`out/TASK-627/`), e solo dopo la
 domanda su cosa mostrare.
 

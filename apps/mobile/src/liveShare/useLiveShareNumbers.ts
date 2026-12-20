@@ -26,7 +26,9 @@ export function useLiveShareNumbers(
   }, [numbers, paused]);
   // The screen of the recording goes when the activity ends.
   const asked = useRef(goesOn);
-  asked.current = goesOn;
+  useEffect(() => {
+    asked.current = goesOn;
+  }, [goesOn]);
   useEffect(
     () => () => {
       if (asked.current?.() !== true) {

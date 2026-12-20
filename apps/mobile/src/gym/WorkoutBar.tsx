@@ -106,7 +106,11 @@ function Bar({ workout, fixed }: { workout: Workout; fixed?: number }) {
         >
           {t("Gym")}
         </SportLine>
-        <Text style={[styles.words, styles.what]} numberOfLines={1} testID="gym-bar-what">
+        <Text
+          style={[styles.words, styles.what]}
+          numberOfLines={1}
+          testID="gym-bar-what"
+        >
           {current === null
             ? ""
             : `${entryName(current)} · ${t("Set {n}", {

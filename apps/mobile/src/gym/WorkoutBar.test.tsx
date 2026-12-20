@@ -173,7 +173,9 @@ test("the workout ended while small shows its end, without the bar", async () =>
 
 test("the next workout starts whole", async () => {
   await startBench();
-  const first = { key: "gym-old", endedMs: null } as Parameters<typeof minimizeWorkout>[0];
+  const first = { key: "gym-old", endedMs: null } as Parameters<
+    typeof minimizeWorkout
+  >[0];
   await act(async () => minimizeWorkout(first));
   // Another workout was made small: this one stays whole.
   expect(screen.getByTestId("gym-workout")).toBeOnTheScreen();

@@ -105,12 +105,14 @@ export type Evening = {
 };
 
 /** Today's sunset and end of civil dusk at `point`, today being the
- * phone's calendar day at `nowMs`. */
+ * calendar day of the sun's own time there (UTC plus 4 minutes a degree
+ * east): not the phone's zone, which may be another place's, nor a day
+ * that turns at UTC midnight while it is afternoon in California. */
 export function eveningOf(point: LatLon, nowMs: number): Evening {
-  const today = new Date(nowMs);
-  const y = today.getFullYear();
-  const m = today.getMonth() + 1;
-  const d = today.getDate();
+  const today = new Date(nowMs + point[1] * 4 * MINUTE_MS);
+  const y = today.getUTCFullYear();
+  const m = today.getUTCMonth() + 1;
+  const d = today.getUTCDate();
   return {
     sunsetMs: eveningAt(point, y, m, d, SUNSET_ZENITH_DEG),
     civilDuskMs: eveningAt(point, y, m, d, CIVIL_DUSK_ZENITH_DEG),

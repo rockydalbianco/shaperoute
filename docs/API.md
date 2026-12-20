@@ -907,6 +907,22 @@ la sonda `GET /stroke-matches`, sotto) e non manda `placed_outline`; i tre
 sono facoltativi in `shared-types`. Esempi: `fixtures/route-request-anchored.json`,
 `fixtures/image-route-request-anchored.json`, `fixtures/route-result-anchored.json`.
 
+**`prefer`** nella richiesta (TASK-601 parte B1, ADR-0467 punto 9): una
+lista di `quiet` (via dalle strade trafficate senza marciapiede, sulle vie
+senza auto o col marciapiede) e `lit` (sulle vie illuminate). Il motore
+pesa le strade nel corridoio della forma, fra 0,8 e 1,5 volte la loro
+lunghezza: la forma resta prima. Vuota o assente, il default, è la
+richiesta di prima: stesso percorso, stesso file tenuto, stessa impronta.
+Un altro valore, una stringa o più di due voci sono `422 invalid_request`,
+col messaggio «prefer takes only: lit, quiet», mai il valore mandato.
+Sull'acqua e sulla neve è accettata e non pesa nulla; un disegno ancorato
+e una foto non la usano ancora (parte B). Un percorso con `prefer` è tenuto
+a parte da quello senza (`route_store`), e l'archivio dei percorsi non lo
+tiene né lo risponde (`drawn_routes` non sa cosa ha preferito). Pesa solo
+sulle zone scaricate coi tag `lit` e `sidewalk*` (TASK-601 A1); sulle altre
+il percorso è lo stesso. L'app non la manda ancora; un'API precedente la
+rifiuta (campo sconosciuto).
+
 La richiesta è sincrona: la risposta arriva quando il percorso è pronto
 (tempi sotto). Resta per `/docs`, `curl` e le misure; l'app usa
 `/route-jobs`.
@@ -4516,7 +4532,13 @@ esempio in `fixtures/live-share-send-request.json`.
   un blocco (dei due versi) o un account nascosto (`follows.apart_sql`),
   chi ha ricevuto la live in chat, chi lo segue (follow accettato) se
   `audience_feed` è `followers`, chiunque abbia un account se è
-  `everyone`. Si controlla a ogni richiesta: un follow tolto o un blocco
+  `everyone`. **Chi lo segue** vuol dire da prima che la live cominciasse
+  (scelta 16 dell'utente, 2026-12-12; `follows.followed_by_sql` con
+  `accepted_at`): chi lo segue dopo, o smette e torna a seguirlo, vede
+  quella live come chiunque altro, e la prossima come follower. Vale per
+  la fila «Live» del Feed, il profilo, la live programmata aperta (e il
+  suo «Ricordamelo», finché non parte), `GET /live-shares/{id}` e la mappa
+  Live. Si controlla a ogni richiesta: un follow tolto o un blocco
   fatto durante l'attività tolgono la vista subito. A chi non può, `404`
   come per una live che non c'è, **mai `403`**.
 - **Il battito** (scelta 4 dell'utente): a chi guarda dall'app
@@ -4559,7 +4581,8 @@ vogliono l'account.
   mappa senza link e con `audience_feed: followers`, così chi segue apre la
   schermata dal vivo con la regola di sempre (`GET /live-shares/{id}`).
 - **Chi vede cosa**, deciso a ogni richiesta: il proprietario e **chi lo
-  segue** (follow accettato) hanno l'ultimo punto com'è (`exact: true`) e
+  segue** (follow accettato prima che la live cominciasse, scelta 16) hanno
+  l'ultimo punto com'è (`exact: true`) e
   `share_id`. **Gli altri**, solo se il proprietario ha scelto `everyone`,
   hanno il **centro di una cella di 500 m** (`exact: false`, `share_id:
   null`), com'era **5 minuti prima** dell'inizio del minuto (scelta 15

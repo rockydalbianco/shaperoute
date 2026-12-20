@@ -158,6 +158,11 @@ test("the month's flights, the bests and the GPS, for one signed in", async () =
   expect(urls.some((url) => url.includes("sport=paragliding"))).toBe(true);
   expect(screen.getByText("Your best flights")).toBeOnTheScreen();
   expect(screen.getByText("2341 m")).toBeOnTheScreen();
+  // The logbook's switch is off (TASK-617): no card, nothing asked for it.
+  expect(screen.queryByTestId("logbook-card")).toBeNull();
+  expect(
+    urls.some((url) => url.includes("/me/activities") || url.includes("/me/gear")),
+  ).toBe(false);
   expect(screen.queryByText("Farthest flight")).toBeNull();
   await fireEvent.press(screen.getByTestId("flight-best-longest"));
   expect(openRun).toHaveBeenCalledWith({ id: "e5d0a83f19c7b246" });

@@ -23,6 +23,14 @@ del controllo prima del volo; nessuna PR, nessun branch). L'utente: «Sì,
 tutte», poi «avvia la lista» per questa. Numero 628 dal registro del
 Coordinatore (2026-12-21).
 
+## Regole dal Coordinatore (2026-12-21)
+
+- La lista dei file va bene in linea di massima.
+- `ReadyToFly.tsx` e `FlightPage.tsx` vanno a turno (in volo 625 B e le
+  accensioni di 615, 617, 622): a parte 0 chiusa, prima di scrivere, si
+  chiede «turno ReadyToFly». i18n al turno.
+- Il commit finale della parte 0 va al Coordinatore per il lotto docs.
+
 ## Obiettivo
 
 In «Ready to fly» il pilota ha la **sua** lista dei controlli prima del
@@ -76,7 +84,24 @@ richiamo di 479 «not a certified flight instrument»).
 
 ### Risposte dell'utente
 
-*(a mano a mano)*
+1. **Le voci di partenza** (2026-12-21): «Sì, queste sei» — la lista
+   arriva piena, in quest'ordine: cosciali e pettorale chiusi; moschettoni
+   chiusi; maniglia e spina dell'emergenza al loro posto; casco
+   allacciato; cordini liberi e bretelle dritte; radio accesa.
+2. **Modificare la lista** (2026-12-21): «Sì, così» — aggiungere,
+   togliere, spostare, rinominare; al più 12 voci; «Restore defaults»
+   torna alle sei. Arriva con B; l'accensione (C) dopo B.
+3. **Quando si azzera** (2026-12-21, scritta a Pompo e girata qui):
+   «Sì, così» — le spunte si tolgono alla fine del conto alla rovescia di
+   ogni volo e a ogni giorno nuovo; le voci restano.
+4. **Se non è tutto spuntato** (2026-12-21): «Sì, così» — nulla: nessun
+   avviso, blocco o suono al decollo; nessun segno nel volo, nel libretto
+   o nel post; sulla riga solo il conto («4/6»).
+5. **Dove sta** (2026-12-21): «Sì, così» — la riga «Pre-flight check ·
+   2/6» in fondo alla scheda di «Ready to fly», sotto il vento; il tocco
+   apre un foglio dal basso con la lista; tutto spuntato «6/6» col segno ✓
+   indaco; sotto la lista la riga «la tua lista»; la scheda c'è anche
+   senza GPS e senza account.
 
 ## Come si fa (deciso dall'agente su delega dell'utente)
 

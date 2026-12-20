@@ -1,7 +1,7 @@
 # TASK-619 — Sagoma muscoli più divisa: la schiena in cinque, una forma per muscolo
 
-**Stato**: In corso
-**Fase**: app · **Branch**: `feat/TASK-619-muscle-body-split` · **ADR**: ADR-0475 · **PR**: #2312
+**Stato**: Done
+**Fase**: app · **Branch**: `feat/TASK-619-muscle-body-split` · **ADR**: ADR-0475 · **PR**: #2312 (A), #2344 (B)
 
 ## Obiettivo
 
@@ -75,7 +75,7 @@ apps/mobile/src/trainingmode/weekBody.test.ts
 
 Richiesta dell'utente: «sì, poi fai le animazioni doppie»; pagina di prova
 approvata: «Sì, vanno bene». Branch `feat/TASK-619-b-move-variants`, PR
-#2344 (bozza fino alle foto del simulatore).
+#2344, in main il 2026-12-21 (0563555b).
 
 - 18 mosse proprie in `gym/moveVariants.ts`; le 11 macchine di TASK-618
   (#2316) restano sue; la prima di ogni famiglia tiene `MOVES`.
@@ -95,4 +95,8 @@ apps/mobile/src/gym/moves.ts
 
 ## Esito
 
-*(a fine task)*
+Fatto. A (#2312): 22 muscoli, la schiena in cinque, una forma per
+muscolo; uscita con l'OTA 45. B (#2344, 0563555b, 2026-12-21): 18 esercizi
+con la mossa loro, foto e video al simulatore visti dall'utente («Sì, vai»,
+`out/TASK-619/b/`). Resta: la prova sul telefono dell'utente dopo l'OTA
+che porta B (Coordinatore, col sì dell'utente).

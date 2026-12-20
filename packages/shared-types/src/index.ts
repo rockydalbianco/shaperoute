@@ -3685,6 +3685,7 @@ export * from "./poolSwim.ts";
 export * from "./match.ts";
 export * from "./indoorMatch.ts";
 export * from "./matchPost.ts";
+export * from "./courtMatchPost.ts";
 export * from "./stretchSession.ts";
 export * from "./activityCalendar.ts";
 export * from "./flightBests.ts";

@@ -5544,6 +5544,28 @@ export const DE: Table = {
   // TASK-622 B: the «To sunset» widget of the flight screen (approved 2026-12-18)
   "To sunset": "Bis Sonnenuntergang",
   // end of TASK-622 B
+
+  // TASK-617: src/air/LogbookCard.tsx, LogbookSums.tsx, LogbookPage.tsx
+  Logbook: "Flugbuch",
+  "This year": "Dieses Jahr",
+  "In total": "Insgesamt",
+  "{count} flight": "{count} Flug",
+  "{count} flights": "{count} Flüge",
+  "No flights yet": "Noch keine Flüge",
+  "Partial: your first {count} activities only":
+    "Unvollständig: nur deine ersten {count} Aktivitäten",
+  "By year": "Nach Jahr",
+  Wings: "Schirme",
+  "No wing": "Ohne Schirm",
+  "Hours of a wing count every flight it is linked to in your gear.":
+    "Die Stunden eines Schirms zählen jeden Flug, mit dem er in deiner Ausrüstung verknüpft ist.",
+  "Show all takeoffs": "Alle Startplätze zeigen",
+  // The CSV's headings: src/air/logbookExport.ts
+  "Export CSV": "CSV exportieren",
+  Date: "Datum",
+  "Takeoff time": "Startzeit",
+  Wing: "Schirm",
+  // end of TASK-617
   // TASK-552 G5: the badges of golf (the user's yes of 2026-12-16)
   "First par": "Erstes Par",
   "First birdie": "Erstes Birdie",

@@ -1111,6 +1111,16 @@ mappa Live»; il numero è del Coordinatore):
   `live_shares` a cui puntano: una copia che li tenesse senza la live non
   si ripristinerebbe. `live_map_prefs` resta nelle copie.
 
+Migrazione `0123_safety_consents.sql` (TASK-597 parte A4, ADR-0463; il
+numero è del Coordinatore): solo aggiunte. `safety_contacts.accepted_at`
+(il contatto ha detto sì: in app o dal link dell'email; finché è vuota
+non si sceglie e non si avvisa) e `declined_at` (una persona ha detto no:
+la riga resta, così non si chiede di nuovo, e chi l'aveva chiesta non la
+vede più); indice parziale `safety_contacts_pending` sulle richieste da
+rispondere. `safety_checkins.ok_by` (`ok` o `arrived`: il testo ai
+contatti) e `ok_tried_at` (l'ultimo tentativo di «sta bene» per email, per
+spargerli in un'ora).
+
 Migrazione `0122_safety_checkins_a3.sql` (TASK-597 parte A3, ADR-0463;
 il numero è del Coordinatore): solo aggiunte a `safety_checkins`.
 `ask_tries` (`smallint`, 0): le volte che «Tutto ok?» non è partito;

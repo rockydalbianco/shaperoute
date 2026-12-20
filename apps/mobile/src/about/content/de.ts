@@ -531,7 +531,7 @@ const privacy: AboutDocument = {
     {
       heading: "Bereit für heute?",
       blocks: [
-        "«Bereit für heute?» liest auf deinem Telefon deine Trainings, deinen Schlaf, was du im Tagebuch von «Ernährung» einträgst und wie du dich morgens fühlst, um dir jeden Tag einen Vorschlag zu machen. Alles bleibt auf dem Telefon: MuW schickt es nicht an seinen Server.",
+        "«Bereit für heute?» liest auf deinem Telefon deine Trainings, deinen Schlaf, was du im Tagebuch von «Ernährung» einträgst, wie du dich morgens fühlst und die FTP, die du fürs Rad einträgst, um dir jeden Tag einen Vorschlag zu machen. Alles bleibt auf dem Telefon: MuW schickt es nicht an seinen Server.",
       ],
     },
     {

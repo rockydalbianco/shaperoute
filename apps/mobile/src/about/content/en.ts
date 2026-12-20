@@ -532,7 +532,7 @@ const privacy: AboutDocument = {
     {
       heading: "Ready today?",
       blocks: [
-        "«Ready today?» reads on your phone your workouts, your sleep, what you write in the «Nutrition» diary and how you feel in the morning, to give you a suggestion each day. All of it stays on your phone: MuW does not send it to its server.",
+        "«Ready today?» reads on your phone your workouts, your sleep, what you write in the «Nutrition» diary, how you feel in the morning and the FTP you write for the bike, to give you a suggestion each day. All of it stays on your phone: MuW does not send it to its server.",
       ],
     },
     {

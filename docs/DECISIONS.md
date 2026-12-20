@@ -730,6 +730,7 @@ lasciando le righe d'indice.
 - ADR-0476 — «Who was there» (TASK-612): un'uscita di gruppo cominciata lega le attività di chi è venuto solo col «Yes» di ognuno, per id e mai copiate (`group_run_attended`, 0127); nome, foto, sport, distanza e linea solo ai membri del gruppo, da fuori solo il numero; mai tempi, passo, battito; si toglie sempre, admin e co-admin tolgono quelle degli altri, chi lascia il gruppo perde i suoi legami; una sola push di richiesta per persona e uscita · 2026-12-16 · Accettata
 - ADR-0388, precisazione (TASK-615) — «Sono atterrato»: a fine volo il punto è l'ultimo della traccia, mandato solo dalla condivisione del telefono (link Google Maps e coordinate a 5 decimali), mai al server di MuW; nessuna riga nuova nella privacy, nessun GPS in più; dietro LANDING_SPOT_ON · 2026-12-16 · Attiva
 - ADR-0388, precisazione (TASK-617) — Il libretto di volo: i totali dell'anno e di sempre da tutte le pagine di `GET /me/activities` filtrate sul parapendio, le ore per vela dai `totals` dell'attrezzatura (di sempre), i decolli entro 500 m col nome OSM entro 1 km, il CSV fatto sul telefono; nessun server, nessuna scadenza (resta di TASK-494), interruttore spento · 2026-12-17 · Attiva
+- ADR-0477 — Il meteo dell'uscita di gruppo (TASK-616): `GET /group-runs/{id}/weather` in un modulo nuovo, la previsione di MET Norway all'ora e al punto di ritrovo nelle 48 ore prima, dalla stessa cache del meteo dei post (punto a 2 decimali, mai per utente); 401/404 con chi vede nel `WHERE`, `weather: null` mai 500, nessuna coordinata nei log; temperatura, cielo, vento, pioggia in mm, fonte sulla scheda; spento di default · 2026-12-17 · Accettata
 
 ## Voci nuove
 
@@ -771,6 +772,49 @@ ha tutti i voli con durata e distanza, e le ore di ogni vela (ADR-0393).
 riga di privacy (i dati sono già sul server, il file lo manda l'utente);
 un OTA dopo l'accensione. Un account con migliaia di attività aspetta
 qualche secondo la prima volta.
+
+## ADR-0477 — Il meteo dell'uscita di gruppo: MET Norway al punto e all'ora di ritrovo
+
+**Stato**: Accettata · 2026-12-17 · TASK-616. Numero dal Coordinatore
+(fork 7). Scelte di prodotto dell'utente D1–D6 del 2026-12-17
+(`tasks/TASK-616.md`); il resto deciso dall'agente su delega dell'utente.
+
+**Contesto**: «si va anche se piove?» è la prima domanda nella chat di ogni
+gruppo. Il server chiede già a MET Norway il meteo delle stazioni
+(`resort_weather.py`, ADR-0338) e dei post (`run_weather.py`, ADR-0340).
+
+**Decisione**:
+- **Una rotta nuova in un modulo nuovo**: `GET /group-runs/{id}/weather`
+  (`outing_weather.py`); `group_runs.py` non cambia. 401 senza sessione;
+  la stessa 404 per un'uscita non vista e per una che non c'è:
+  `seen_sql` e `X-MuW-Reads` nel `WHERE` della query che legge punto e ora.
+- **Finestra**: da 48 ore prima della partenza fino alla partenza, non
+  annullata; l'ora di MET che contiene l'ora di ritrovo, solo ore singole
+  (niente passi di sei ore, senza vento). Prima delle 48 ore l'app mostra
+  la riga «The forecast shows from 48 hours before.» (D2).
+- **Cosa**: temperatura, cielo, vento, pioggia in mm dell'ora (D1, niente
+  probabilità: è solo nella versione «complete»); la riga «MET Norway ·
+  updated {time}» sulla scheda (D3); su ogni pagina d'uscita, corse di
+  gruppo e uscite dei gruppi (D4). Solo numeri e fonte, mai consigli.
+- **Cache e rete**: la stessa istanza `ResortWeather` del meteo dei post
+  (`app.state.run_weather`, messa solo da `__main__`): `User-Agent` senza
+  dati personali, `Expires`, `If-Modified-Since`, timeout di 4 s. Chiave:
+  il punto di ritrovo arrotondato a 2 decimali (~1 km), senza quota,
+  **mai l'utente**. MET muto o lento: `weather: null`, mai 500; con una
+  risposta vecchia, `stale` e la riga «Older forecast…».
+- **Privacy**: a MET va solo il punto di ritrovo arrotondato; nessuna
+  coordinata nei log. Frase nuova e riga dei crediti approvate (D5),
+  nell'app al turno privacy.
+- **Interruttore** `OUTING_WEATHER_ON` spento; nessuna migrazione.
+
+**Alternative scartate**: il meteo nel corpo di `GET /group-runs/{id}`
+(toccava `group_runs.py`, occupato da 610 e 612, e rallentava la pagina
+quando MET è lento); la probabilità di pioggia da «complete» (risposta più
+pesante, cache non condivisa); il telefono che chiede a MET (le loro
+regole vogliono il server).
+
+**Conseguenze**: una chiamata a MET per punto ogni ~30 minuti al più,
+chiunque guardi; un passo del server col sì dell'utente; un OTA per l'app.
 
 ## ADR-0474 — Il post della palestra nel Feed: riepilogo stile Apple Fitness e foto intere
 

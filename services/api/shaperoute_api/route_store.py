@@ -265,6 +265,12 @@ SAME_ROUTES_AS: dict[str, str] = {
     "0b00925addc1": "42901f1beed5",  # every route but a swim
     "73b653bb3dc1": "03c9f8f8d507",  # the swims
     "3321a6b785ab": "a2cf67bdcbaa",  # the app's paddling examples
+    # TASK-601 B1 (ADR-0467): `prefer` a field of RouteRequest, empty by
+    # default, carried to the plan; with nothing preferred every route of
+    # the proof drawn the same.
+    "49a3e9ee2993": "0b00925addc1",  # every route but a swim
+    "b96773a566ad": "73b653bb3dc1",  # the swims
+    "0eb31ad6aeed": "3321a6b785ab",  # the app's paddling examples
 }
 # The letters that say what they draw with the pen up (TASK-522, ADR-0418):
 # the A and the Q drew only their `out` before, the A without its apex. Those
@@ -568,6 +574,10 @@ class RouteStore:
             same["pen_up"] = True
         if request.laps is not None:
             same["laps"] = request.laps  # a swim (TASK-323), as the pen up
+        if request.prefer:
+            # Roads weighed otherwise (TASK-601), as the pen up: a route
+            # asked with nothing preferred keeps its name.
+            same["prefer"] = list(request.prefer)
         return same
 
     def _engine_of(self, request: RouteRequest) -> str:

@@ -626,23 +626,44 @@ strada a lunghezza, perché il grafo non ha il segno: niente si rompe, la
 preferenza non ha effetto. Per questo il passo viene **prima**
 dell'accensione di B.
 
-## Dove si riparte (2026-12-16)
+## B1 — `prefer` nel contratto (2026-12-17, PR #2355)
+
+Via del Coordinatore (fork 7) il 2026-12-17 alla lista dei file, più
+`route-engine/tests/test_contract.py` e `test_contract_anchored.py`
+(solo `PREFER` negli insiemi delle fixture vecchie). Scelte tecniche:
+ADR-0467 punto 9.
+
+- `RouteRequest.prefer` (tupla ordinata, vuota di default) e
+  `RouteRequestBody.prefer` (lista, al più 2 voci); `ShapeJob.of_request`
+  la porta al job, `plan_route` usa quella della richiesta se il suo
+  parametro non è dato. Valori sconosciuti: `422 invalid_request` con
+  «prefer takes only: lit, quiet», mai il valore mandato.
+- `route_store`: la chiave prende `prefer` solo se non vuota (nomi dei
+  file di sempre invariati, provato contro la formula di prima); con
+  `prefer` il percorso è tenuto a parte. `route_archive`: con `prefer`
+  non tiene né risponde (nessuna colonna, nessuna migrazione).
+- Fuori da B1 (parte B): tipi condivisi, app, AI, foto, disegni ancorati.
+- **Prova stesse rotte (Mac)**: 9 hash uguali a `0b00925addc1` (main);
+  `SAME_ROUTES_AS` motore `49a3e9ee2993` → `0b00925addc1`, nuoto
+  `b96773a566ad` → `73b653bb3dc1`, pagaia `0eb31ad6aeed` →
+  `3321a6b785ab`. Nessun ridisegno. `engine.zip` ricostruito per ultimo.
+- **Ordine col server** (condizione del Coordinatore): la PR entra in
+  `main` **solo dopo il passo 52**, perché cambia impronta e `engine.zip`.
+  La unisce l'utente quando il Coordinatore glielo dice.
+- Sul server, dopo il deploy: `engine_fingerprint()` deve dare ancora la
+  catena di `SAME_ROUTES_AS` (in fondo `8a02091b6e7f`), e la prova stesse
+  rotte va rifatta su Linux come in «A1 — Cosa deve controllare il passo
+  del server», punto 2.
+
+## Dove si riparte (2026-12-17)
 
 La sessione di A0–A2 è chiusa; il prossimo parte da qui, non dalla chat.
 
 - **Fatto**: A0 (#2262), A1 (#2268, unita dall'utente), banco A2
   (#2301). L'utente il 2026-12-12 ha scelto i pesi W2 (quelli già in
   `quality.py`) e la regola sull'intero banco: nessun codice per i pesi.
-- **Prossimo: B1**, quando il Coordinatore dà il turno motore a 601
-  (coda: 533 G2b in `main` con #2299 → 605 A1 → 601).
-  - Contenuto: `prefer` diventa campo di `RouteRequest` e del corpo API
-    (`schemas.py`), passato a `plan_route`.
-  - File da rimandare al Coordinatore prima di partire: `models.py`,
-    `schemas.py`, `route_store.py` (chiave di cache), `engine.zip`
-    (ricostruito per ultimo), `test_same_routes.py`.
-  - La PR la unisce l'utente. Va provato che, a `prefer` vuoto, restano
-    uguali gli stessi percorsi e le stesse chiavi di cache. Serve una
-    rilettura indipendente.
+- **B1**: PR #2355 (sezione qui sopra), pronta; entra dopo il passo 52,
+  la unisce l'utente.
 - **Passo del server «zone coi tag»**: sezione qui sopra, definitiva.
   Lo fa il Coordinatore dopo il passo 52, con un sì a parte
   dell'utente, prima di accendere B.
@@ -662,6 +683,9 @@ La sessione di A0–A2 è chiusa; il prossimo parte da qui, non dalla chat.
 
 ## Registro
 
+- **2026-12-17**: B1 nella PR #2355 (via del Coordinatore, prova stesse
+  rotte sul Mac: 9 percorsi uguali; rilettura indipendente senza difetti);
+  merge dopo il passo 52.
 - **2026-12-16**: sessione chiusa; «Dove si riparte» scritto, B1
   aspetta il turno motore dopo 605 A1.
 - **2026-12-12**: sezione «Passo del server: zone coi tag» definitiva,

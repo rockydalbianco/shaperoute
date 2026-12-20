@@ -77,7 +77,7 @@ test("«Create» sends the group with the phone's point, «Request to join» fir
   expect(screen.getByText(GROUP_SAFETY)).toBeTruthy();
   expect(screen.queryByText(ALPINISM_SAFETY)).toBeNull();
   expect(screen.getByTestId("group-access-request").props.accessibilityState).toEqual(
-    expect.objectContaining({ selected: true }),
+    expect.objectContaining({ checked: true }),
   );
   await fireEvent.changeText(screen.getByTestId("group-name"), "  Saturday Hikers ");
   await fireEvent.press(screen.getByTestId("group-sport-hiking"));
@@ -147,14 +147,14 @@ test("with alpinism «Public» goes, and the alpinism words show", async () => {
   await shown({ kind: "new" }, fetchFn);
   await fireEvent.press(screen.getByTestId("group-access-public"));
   expect(
-    screen.getByTestId("group-access-public").props.accessibilityState.selected,
+    screen.getByTestId("group-access-public").props.accessibilityState.checked,
   ).toBe(true);
   await fireEvent.press(screen.getByTestId("group-sport-alpinism"));
   expect(screen.getByText(ALPINISM_SAFETY)).toBeTruthy();
   const pub = screen.getByTestId("group-access-public");
-  expect(pub.props.accessibilityState).toEqual({ selected: false, disabled: true });
+  expect(pub.props.accessibilityState).toEqual({ checked: false, disabled: true });
   expect(
-    screen.getByTestId("group-access-request").props.accessibilityState.selected,
+    screen.getByTestId("group-access-request").props.accessibilityState.checked,
   ).toBe(true);
 });
 

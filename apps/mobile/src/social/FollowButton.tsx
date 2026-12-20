@@ -13,7 +13,9 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { buttonGlass } from "../ui/buttonGlass";
 import { Tap } from "../ui/Tap";
+import { useGlassMode } from "../ui/useGlassMode";
 
 type Props = {
   apiUrl: string;
@@ -51,6 +53,10 @@ export function FollowButton({
   fetchFn,
   apiKey,
 }: Props) {
+  const mode = useGlassMode();
+  const plain = buttonGlass(mode, "plain");
+  // «Follow», the strong one, keeps its fill: only the light and shadow.
+  const strong = buttonGlass(mode, "primary");
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -85,14 +91,14 @@ export function FollowButton({
         </Text>
         <View style={styles.choices}>
           <Tap
-            style={[styles.button, styles.choice]}
+            style={[styles.button, plain, styles.choice]}
             onPress={() => setConfirming(false)}
             accessibilityRole="button"
           >
             <Text style={styles.text}>{t("Keep it")}</Text>
           </Tap>
           <Tap
-            style={[styles.button, styles.choice]}
+            style={[styles.button, plain, styles.choice]}
             onPress={() => change("stop")}
             accessibilityRole="button"
           >
@@ -105,7 +111,12 @@ export function FollowButton({
   return (
     <View style={styles.box}>
       <Tap
-        style={[styles.button, follow === "none" && styles.ask, busy && styles.dim]}
+        style={[
+          styles.button,
+          follow === "none" ? strong : plain,
+          follow === "none" && styles.ask,
+          busy && styles.dim,
+        ]}
         onPress={() => {
           if (follow === "none") {
             change("follow");

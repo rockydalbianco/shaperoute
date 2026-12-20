@@ -17,7 +17,6 @@ import { signedKcal } from "./activityEnergy";
 import type { BalanceKind } from "./dayBalance";
 import { intakeOf } from "./intake";
 import { addDays, type LocalDay, localDayOf, weekdayOf, weekOf } from "./localDay";
-import { NUTRITION_ON } from "./nutritionOn";
 import { NutritionWindow } from "./NutritionWindow";
 import { weekdayName } from "./PlanView";
 import { useDaysEnergy } from "./useDayEnergy";
@@ -51,14 +50,13 @@ type Props = {
  * and the activities on this phone at every look: nothing of it goes to the
  * API, so nobody else can see it, and the card says so.
  *
- * Not there while «Nutrition» is off: nothing is read from the phone then.
  * Before its notice was read the profile has only a row «Nutrition» that
  * opens the page (part D2, the user's request of 2026-11-24), and no
  * number; after it, the card ends with «Open Nutrition». Both open the same
  * page as the tile of the sport panel.
  */
 export function OwnBalance({ now }: Props) {
-  return NUTRITION_ON ? <OnProfile now={now} /> : null;
+  return <OnProfile now={now} />;
 }
 
 function OnProfile({ now }: Props) {
@@ -147,6 +145,16 @@ function Card({ now, onOpen }: Props & { onOpen: () => void }) {
           <Text style={styles.arrowMark}>›</Text>
         </Tap>
       </View>
+      {/* One unit for the three columns (TASK-538, U3): written the same in
+          every language, as on the foods (MealCard.tsx). */}
+      <Text
+        style={styles.unit}
+        importantForAccessibility="no"
+        accessibilityElementsHidden
+        testID="balance-unit"
+      >
+        kcal
+      </Text>
       <View style={styles.row} importantForAccessibility="no-hide-descendants">
         <Text style={styles.day} />
         <Text style={styles.heading}>{t("Eaten")}</Text>
@@ -297,6 +305,11 @@ const styles = StyleSheet.create({
     fontSize: fontSize.small,
   },
   soFar: {
+    color: color.textMuted,
+    fontSize: fontSize.small,
+  },
+  unit: {
+    textAlign: "right",
     color: color.textMuted,
     fontSize: fontSize.small,
   },

@@ -391,7 +391,7 @@ def leaders(
     rows = _ranked(
         conn, contest, viewer_id=viewer_id, winner_id=contest.winner_drawing_id
     )
-    details = _details(conn, [r["id"] for r in rows])
+    details = _details(conn, [r["id"] for r in rows], reader_id=viewer_id)
     fields: dict[str, Any] = {
         "top": [
             ContestEntryBody(

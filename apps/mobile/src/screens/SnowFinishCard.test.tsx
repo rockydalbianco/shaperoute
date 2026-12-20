@@ -7,10 +7,12 @@ import type { LatLon } from "@shaperoute/shared-types";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
 
+import { activityKey } from "../activities/activityKey";
 import { translate } from "../i18n/translate";
 import type { FreeRun } from "../navigation/freeRun";
 import { addFix, emptyTrack, type Track } from "../navigation/trackRecorder";
 import type { Sport } from "../settings/sport";
+import { forgetNotes, loadNotes } from "../ski/dayNotesStore";
 import { color } from "../theme/tokens";
 import { tintOver } from "../ui/tint";
 import { saveUnitsChoice } from "../units/units";
@@ -255,4 +257,14 @@ test("a share is whole at most, none of nothing", () => {
   expect(shareOf(10, 0)).toBe(0);
   expect(shareOf(5, 4)).toBe(1);
   expect(percentOf(2 / 3)).toBe("67%");
+});
+
+// TASK-549 part E: the rating of the day, by the key of its first fix.
+
+test("a day of skiing: its rating, kept under the key its run will have", async () => {
+  forgetNotes();
+  const track = twoDescents();
+  await render(<FreeFinishCard run={dayOf(track)} onDone={jest.fn()} />);
+  await fireEvent.press(screen.getByTestId("day-rating-4"));
+  expect(loadNotes(activityKey(track.fixes[0]!)).rating).toBe(4);
 });

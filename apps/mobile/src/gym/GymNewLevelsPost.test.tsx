@@ -90,7 +90,7 @@ afterAll(() => {
   fetchSpy.mockRestore();
 });
 
-test("the Feed names the new level under the tile", async () => {
+test("the Feed names the new level in its summary", async () => {
   fetchSpy.mockImplementation(answers({ status: 200, body: EXERCISES }));
   await show(<FeedPost post={shownPost(post("g1"))} width={320} onOpen={jest.fn()} />);
   expect(screen.getByText(LINE, { includeHiddenElements: true })).toBeTruthy();
@@ -107,7 +107,7 @@ test("hidden by its owner, no level shows", async () => {
   fetchSpy.mockImplementation(answers({ status: 404, body: apiError("not_found") }));
   await show(<FeedPost post={shownPost(post("g3"))} width={320} onOpen={jest.fn()} />);
   expect(
-    screen.queryByTestId("gym-new-levels", { includeHiddenElements: true }),
+    screen.queryByTestId("gym-feed-levels", { includeHiddenElements: true }),
   ).toBeNull();
 });
 

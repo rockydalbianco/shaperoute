@@ -61,7 +61,13 @@ export interface LiveItem {
   planned_live_id: string | null;
   /** While going on or finished: GET /live-shares/{id} shows it. */
   share_id: string | null;
-  owner: { public_id: string; username: string; photo: string | null };
+  /** `photo_url` as Person's (TASK-556, ADR-0440). */
+  owner: {
+    public_id: string;
+    username: string;
+    photo: string | null;
+    photo_url?: string | null;
+  };
   activity: string;
   title: string | null;
   starts_at: string | null;

@@ -6,6 +6,7 @@ import {
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
 
+import { CheerButton } from "../cheers/CheerButton";
 import { clockLabel } from "../feed/postSections";
 import { t } from "../i18n";
 import { MapView } from "../map/MapView";
@@ -18,6 +19,7 @@ import {
   space,
 } from "../theme/tokens";
 import { distanceLabel, paceLabel } from "../units/format";
+import { timeOfDay } from "../units/timeOfDay";
 import { isOver, useLiveView, type LiveViewState } from "./useLiveView";
 
 /** No update for this long: the page says since when (TASK-424). */
@@ -29,6 +31,9 @@ type Props = {
   token: string;
   /** Whose live it is, for the title. */
   name: string;
+  /** Who the live is of, when the opener knows: «Cheer» under the numbers
+   * (TASK-592 part E1) while it goes on. */
+  cheerTo?: string;
   onClose: () => void;
   fetchFn?: typeof fetch;
   apiKey?: string | null;
@@ -58,11 +63,7 @@ export function viewLine(view: LiveViewState, nowMs: number): string | null {
   }
   const ago = Math.max(0, nowMs - at);
   if (ago >= QUIET_MS) {
-    const time = new Date(at).toLocaleTimeString([], {
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-    return t("No update since {time}", { time });
+    return t("No update since {time}", { time: timeOfDay(at) });
   }
   return t("Updated {seconds} s ago", { seconds: Math.round(ago / 1000) });
 }
@@ -89,6 +90,7 @@ function Live({
   apiUrl,
   token,
   name,
+  cheerTo,
   onClose,
   fetchFn,
   apiKey,
@@ -161,6 +163,10 @@ function Live({
             {line}
           </Text>
         )}
+        {cheerTo !== undefined &&
+          (view.status === "live" || view.status === "paused") && (
+            <CheerButton api={api} publicId={cheerTo} now={now} />
+          )}
       </View>
     </View>
   );

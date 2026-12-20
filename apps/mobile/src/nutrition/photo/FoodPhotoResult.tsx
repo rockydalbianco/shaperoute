@@ -6,6 +6,7 @@ import { gymStyles } from "../../gym/gymStyles";
 import { selectionFeel } from "../../haptics/haptics";
 import { t } from "../../i18n";
 import type { Language } from "../../i18n/languages";
+import { keyboardTone } from "../../theme/keyboardTone";
 import { color, font, MIN_TAP_SIZE, radius, space } from "../../theme/tokens";
 import { Tap } from "../../ui/Tap";
 import { foodsFor, NutritionSheet, SEARCH_LIMIT } from "../AddFoodSheet";
@@ -208,7 +209,7 @@ export function PhotoList({ reading, ownFoods, language, onAdd, onCancel }: List
           onChangeText={setQuery}
           placeholder={t("Search food")}
           placeholderTextColor={color.textFaint}
-          keyboardAppearance="dark"
+          keyboardAppearance={keyboardTone}
           autoCorrect={false}
           autoFocus
           returnKeyType="search"
@@ -283,7 +284,7 @@ export function PhotoList({ reading, ownFoods, language, onAdd, onCancel }: List
           keyboardType="number-pad"
           maxLength={String(GRAMS.max).length}
           placeholderTextColor={color.textFaint}
-          keyboardAppearance="dark"
+          keyboardAppearance={keyboardTone}
           returnKeyType="done"
           autoFocus
           onSubmitEditing={save}

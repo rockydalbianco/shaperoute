@@ -311,6 +311,64 @@ client (percorsi, contorni, parole, GPX), poi 429 `too_many_requests`.
 Si cambia con `SHAPEROUTE_RATE_LIMIT` (0 = nessun limite). Dietro un
 tunnel tutti i telefoni contano come un client solo.
 
+## La chiave dell'app nel browser (TASK-594, ADR-0460)
+
+Serve solo quando esisterà l'app web su `https://app.getmuw.app`. **Oggi
+è vuota sul server, e deve restarlo finché l'utente non dà il suo sì
+all'accensione**: senza, l'API non ha niente del web (nessun CORS, nessun
+cookie, nessun limite del web) e i telefoni vanno come sempre. Il codice è
+in `main` (`web_session.py`, `web_limits.py`) e sul server è inerte.
+
+Che cos'è: una **seconda** chiave, `SHAPEROUTE_WEB_API_KEY`, che la pagina
+manda in `X-API-Key`. Sta nel JavaScript dell'app web, quindi **non è un
+segreto**: vale solo insieme a `Origin: https://app.getmuw.app`, e la
+sessione di chi entra è un cookie `HttpOnly` che la pagina non legge
+(`API.md`, «L'app nel browser»).
+
+Per accenderla (passi del Coordinatore, ognuno col sì dell'utente):
+
+1. Una chiave nuova, come per «La chiave dell'API» (almeno 16 caratteri).
+   **Non la stessa** di `SHAPEROUTE_API_KEY`: con lo stesso valore l'API
+   non parte, perché renderebbe pubblica la chiave dei telefoni.
+2. In `deploy/.env` del server: `SHAPEROUTE_WEB_API_KEY=…`, poi il riavvio
+   dell'API. All'avvio stampa «Web app on: https://app.getmuw.app, with
+   its own key (SHAPEROUTE_WEB_API_KEY)».
+3. La stessa chiave nella compilazione dell'app web, come
+   `EXPO_PUBLIC_API_KEY` (parte A2b di TASK-594, non ancora fatta).
+
+Prima dell'accensione devono valere, tutte (elenco intero in
+`tasks/TASK-594.md`, «Condizione dell'accensione»):
+
+- `app.getmuw.app` nel DNS e in Caddy, con HTTPS e HSTS: il cookie è
+  `__Host-…; Secure`, senza HTTPS il browser non lo tiene;
+- per le pagine dell'app web una Content-Security-Policy e
+  `frame-ancestors` che non le lascino mettere in un riquadro di altri;
+- **Caddy senza `trusted_proxies`**, uvicorn con `FORWARDED_ALLOW_IPS`
+  (`deploy/compose.yaml`) e la porta 8000 pubblicata solo su `127.0.0.1`.
+  I limiti del web contano per indirizzo: se una delle tre cambia, un
+  client si sceglie l'indirizzo con un'intestazione e i limiti non contano
+  più niente (vale anche per il limite dei POST e per le password
+  sbagliate). **Da ricontrollare a ogni modifica di Caddy.**
+- l'API resta **un solo processo** (uvicorn senza `--workers`): i conti
+  sono in memoria e si azzerano a ogni riavvio;
+- la riga della privacy sulle ricerche di città che dal browser vanno a
+  Photon, riletta (parte E).
+
+Da sapere, e da dire all'utente quando si propone l'accensione: chi copia
+la chiave del web può, con un programma, far fallire **nel browser, per
+tutti**, il disegno dei percorsi (30 lavori al minuto per tutto il web) e
+la ricerca delle città (750 ricerche al giorno). Finisce col minuto o col
+giorno. I telefoni, il server e la quota a pagamento restano protetti. I
+numeri sono costanti in `web_limits.py`, da rileggere sull'uso vero.
+
+Cambiare la chiave: valore nuovo in `deploy/.env`, riavvio, app web
+ricompilata. Una pagina rimasta aperta con la chiave vecchia riceve `401
+unauthorized` a ogni richiesta, anche a «Sign out»: il suo cookie resta
+finché non ricarica la pagina nuova ed esce, o fino ai 90 giorni.
+
+Spegnerla: variabile vuota e riavvio. I cookie non vengono più letti; le
+sessioni aperte dal web restano nel database fino alla loro scadenza.
+
 ## La ricerca dei luoghi (Geoapify, TASK-123)
 
 I suggerimenti della partenza vengono dall'API, che li chiede a Geoapify
@@ -481,9 +539,26 @@ già fatti.
    docker compose exec api python -m shaperoute_api.notice_email
    ```
 
+6. **Email del controllo di sicurezza** (TASK-597 parte A2, ADR-0463,
+   `API.md`, «Il controllo di sicurezza»): ai contatti scritti a mano, che
+   possono non avere MuW («… ti ha aggiunto», l'avviso, «… sta bene»).
+   Le stesse tre righe, e si accende **a parte**, quando
+   `SHAPEROUTE_EMAIL_ROUNDS` nomina `safety`; col nome mancante l'avvio
+   dice «Emails of the safety check-in: off (SHAPEROUTE_EMAIL_ROUNDS does
+   not name safety)». Nessuna variabile nuova: usano la chiave, il
+   segreto e il dominio di questa. Il segreto firma anche il link dei
+   contatti nell'avviso (scopo diverso da quello del link «non mandarmi
+   più»): **cambiarlo spegne i link degli avvisi già mandati**. Prima di
+   accenderla: l'interruttore del server `safety_checkins.SWITCHED_ON`
+   acceso (senza, nessun avviso parte), le risposte dell'utente alle
+   domande della parte C, la privacy della parte D, e il sì dell'utente al
+   passo del Coordinatore.
+
 Per spegnerla basta togliere `away` da `SHAPEROUTE_EMAIL_ROUNDS` in
 `deploy/.env` e `docker compose up -d`: anche la pagina del link sparisce
-(lo stesso con `notices` per l'email delle notifiche). Togliere
+(lo stesso con `notices` per l'email delle notifiche, e con `safety` per
+quelle del controllo di sicurezza: l'avviso arriva allora solo ai
+contatti che hanno MuW). Togliere
 `RESEND_API_KEY` spegne **tutte** le email, anche quelle dell'account: in
 app «Forgot password?» sparisce. **Il segreto
 non si cambia** se non è finito dove non deve: i link delle email già
@@ -1510,8 +1585,7 @@ passata ad `api.getmuw.app`, prima si ripubblica con l'indirizzo
 nome MuW è in `main` e con il sì dell'utente sulla pubblicazione. Il sito
 è statico, senza build (`SITO.md`): Caddy serve una copia dei soli file
 che la pagina carica, in `/srv/getmuw-site`. Restano fuori `tests/`,
-`tools/`, `package.json` e il merch spento (`merch.*`, `products.js`,
-`prints/`). La copia non viene da `/root/shaperoute`: Caddy gira come
+`tools/` e `package.json` (il merch è uscito dal sito, TASK-588). La copia non viene da `/root/shaperoute`: Caddy gira come
 utente `caddy` e non entra in `/root`.
 
 1. **I file**, sul server. `git fetch` aggiorna solo `origin/main`, non i
@@ -1523,7 +1597,7 @@ utente `caddy` e non entra in `/root`.
    cd /root/shaperoute
    git fetch origin main
    rm -rf /srv/getmuw-site.new && mkdir -p /srv/getmuw-site.new
-   git archive origin/main site/index.html site/styles.css site/main.js site/render.js site/content.js site/config.js site/data site/assets site/privacy site/support site/account-deletion site/live site/p site/.well-known | tar -x -C /srv/getmuw-site.new --strip-components=1
+   git archive origin/main site/index.html site/styles.css site/main.js site/gallery.js site/render.js site/content.js site/config.js site/data site/assets site/privacy site/support site/account-deletion site/live site/p site/.well-known site/robots.txt site/sitemap.xml site/favicon.ico | tar -x -C /srv/getmuw-site.new --strip-components=1
    chmod -R a+rX /srv/getmuw-site.new
    rm -rf /srv/getmuw-site.old
    if [ -d /srv/getmuw-site ]; then mv /srv/getmuw-site /srv/getmuw-site.old; fi
@@ -1718,6 +1792,126 @@ fuori dalle 53 tornerebbe a scaricare alla prima richiesta.
 
 Rollback: `mv data/cache/before-task421/* data/cache/`, ai file `.old` il
 nome di prima, e `docker compose restart api` (tiene le zone in memoria).
+
+### F.16 La galleria di GPS art (TASK-596 parte E, ADR-0462)
+
+Un passo solo, del Coordinatore **col sì dell'utente**, dopo la migrazione
+0114 e la parte B sul server, e dopo l'OTA con la parte C (prima nessuno
+può accendere «Public gallery»). Le pagine le scrive
+`python -m shaperoute_api.gallery_build` (`docs/API.md`, «Gallery»);
+`deploy/gallery.sh` lo lancia in un container dell'immagine dell'API con
+`data/gallery` come sola cartella, e copia la build nuova in
+`/srv/getmuw-gallery` (Caddy non entra in `/root`). Nessun cambio a
+`deploy/compose.yaml`.
+
+**Cosa diventa visibile, nello stesso momento.** Appena `/gallery/`
+risponde `200` (la prima build con almeno 12 disegni), la home mostra da
+sola il link «Gallery» nella barra in alto (`site/gallery.js`: una `HEAD`
+a `/gallery/` a ogni visita; prima, o se la richiesta non riesce, il link
+resta nascosto). Il sì a questo passo è anche il sì al link nella home. E
+le email di revisione di parole, foto e disegni a mano partono dal primo
+giro del timer.
+
+1. **Prima, a vuoto**, per vedere quanti disegni e quante pagine:
+
+   ```bash
+   bash /root/shaperoute/deploy/gallery.sh --dry-run
+   ```
+
+   Non scrive niente, non segna e non manda email.
+2. **La cartella**: `mkdir -p /srv/getmuw-gallery` (di `root`, leggibile
+   da `caddy`).
+3. **Il Caddyfile** (`/etc/caddy/Caddyfile`), con una copia prima
+   (`Caddyfile.before-task596`). Nel blocco `getmuw.app`, **prima** del
+   `file_server` di `/srv/getmuw-site`:
+
+   ```
+   @gallery path /gallery /gallery/*
+   handle @gallery {
+   	root * /srv/getmuw-gallery/current
+   	header Cache-Control "public, max-age=60"
+   	header X-Robots-Tag "noarchive"
+   	file_server
+   }
+   ```
+
+   poi `caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile`
+   e `systemctl reload caddy`. Da guardare qui: che i log di Caddy non
+   tengano l'indirizzo con `?t=` dei link di revisione (che sono
+   dell'API, non di `getmuw.app`).
+4. **Il timer**, due file in `/etc/systemd/system/`:
+
+   ```
+   # muw-gallery.service
+   [Unit]
+   Description=MuW public gallery build (TASK-596)
+   [Service]
+   Type=oneshot
+   ExecStart=/usr/bin/bash /root/shaperoute/deploy/gallery.sh
+   TimeoutStartSec=300
+   OnFailure=<l'unità che avvisa, scelta al passo 52>
+
+   # muw-gallery.timer
+   [Unit]
+   Description=MuW public gallery every 5 minutes
+   [Timer]
+   OnCalendar=*:0/5
+   Persistent=false
+   [Install]
+   WantedBy=timers.target
+   ```
+
+   `systemctl daemon-reload`, poi `systemctl enable --now
+   muw-gallery.timer`. Un giro ha **due passi** (parte F): prima le
+   pagine (`gallery_build --no-ask`, al più 150 s) e la copia in
+   `/srv/getmuw-gallery`, fatta anche se il costruttore è uscito con un
+   errore dopo aver spostato `current`; poi le email di revisione
+   (`--ask-only`, al più 90 s, si fermano da sole dopo 60 s). Il giro esce
+   con lo stato del primo passo fallito. Ogni passo ha `timeout -k 20s` e
+   un nome fisso del container (`muw-gallery-pages`,
+   `muw-gallery-emails`), tolto con `docker rm -f` all'inizio del giro
+   dopo; il costruttore esce al SIGTERM (è il PID 1 del suo container).
+   In tutto al più 280 s, sotto `TimeoutStartSec=300`: un giro appeso
+   finisce comunque, e `OnFailure` avvisa. Uno alla volta (`flock` su
+   `/run/muw-gallery.lock`: un giro a mano mentre gira quello del timer
+   esce subito senza fare niente; `--dry-run` non prende il lock). Caso
+   peggiore per un disegno tolto ≈ 5 min di timer + il passo delle pagine
+   + 1 min di cache del browser (`max-age=60`, passo 52), dentro i 10
+   minuti della privacy: le email non lo ritardano. Sotto i 12 disegni il costruttore scrive comunque una build
+   vuota e `current`: `/gallery/` resta `404`. Si tiene solo la copia di
+   `current`, in `data/gallery` e in `/srv/getmuw-gallery` (dalla prima
+   build diversa dopo il deploy: fino ad allora restano le copie di
+   prima).
+5. **La prova, dal Mac**: `curl -sI https://getmuw.app/gallery/` (`200`
+   con almeno 12 disegni, altrimenti `404`) e
+   `curl -s https://getmuw.app/gallery/sitemap.xml`; la home mostra
+   «Gallery».
+
+**Togliere una scheda dopo un «Report»** (parte F): con il riferimento
+dell'email (**solo le 12 cifre esadecimali**, mai l'oggetto intero: lo
+scrive un estraneo; il comando rifiuta ogni altra cosa), dentro il
+container dell'API,
+
+```bash
+cd /root/shaperoute/deploy
+docker compose run --rm --no-deps -T api python -m shaperoute_api.gallery_build --find REF
+docker compose run --rm --no-deps -T api python -m shaperoute_api.gallery_build --hide REF
+```
+
+`--hide` scrive `kept_out` (anche per una forma del catalogo): la scheda
+esce al giro dopo, e nessun link «Show» né l'interruttore del proprietario
+la rimettono. Cerca fra **tutti** i disegni: anche uno che il proprietario
+ha tolto da sé dopo il «Report». Solo dal server, nessuna strada HTTP.
+`--find` e `--hide` insieme sono un errore. **Il limite**: chi cancella
+l'attività e la salva di nuovo ha un disegno nuovo (id e riferimento
+nuovi), e una forma del catalogo rientra senza revisione. Per chi insiste
+c'è già la leva: nascondere l'account (`hidden_at`), che toglie dalla
+galleria tutti i suoi disegni.
+
+**Tornare indietro**: `systemctl disable --now muw-gallery.timer`, il
+Caddyfile di prima (`Caddyfile.before-task596`) e `systemctl reload
+caddy`: `/gallery/` torna `404` e il link della home sparisce da solo.
+`/srv/getmuw-gallery` si può lasciare o togliere a mano.
 
 ## Scartate (2026-09-26)
 

@@ -22,10 +22,9 @@ const ANNA = { public_id: "p-anna", username: "anna" };
 async function show(
   fetchFn: jest.Mock,
   {
-    on = true,
     author = ANNA,
     apiUrl = "http://api",
-  }: { on?: boolean; author?: typeof ANNA; apiUrl?: string | null } = {},
+  }: { author?: typeof ANNA; apiUrl?: string | null } = {},
 ) {
   const sessionEnded = jest.fn();
   await render(
@@ -39,24 +38,11 @@ async function show(
         openProfile: () => {},
       }}
     >
-      <PostGear
-        drawingId="d-1"
-        author={author}
-        fetchFn={fetchFn}
-        apiKey={null}
-        on={on}
-      />
+      <PostGear drawingId="d-1" author={author} fetchFn={fetchFn} apiKey={null} />
     </FollowsContext.Provider>,
   );
   return sessionEnded;
 }
-
-test("off, nothing is asked and nothing shown", async () => {
-  const fetchFn: jest.Mock = answers();
-  await show(fetchFn, { on: false });
-  expect(screen.queryByTestId("post-gear")).toBeNull();
-  expect(fetchFn).not.toHaveBeenCalled();
-});
 
 test("without an API nothing is asked", async () => {
   const fetchFn: jest.Mock = answers();

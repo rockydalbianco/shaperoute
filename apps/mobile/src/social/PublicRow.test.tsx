@@ -15,6 +15,10 @@ import type { PickedDrawingPhoto } from "./pickDrawingPhoto";
 import { ONLY_ME_PHOTOS, PHOTOS_LEAVE } from "./PublicParts";
 import { PublicRow } from "./PublicRow";
 
+// Contests on, as before TASK-578 turned them off (contestsOn.ts): these
+// tests say what a contest shows. Off is in contest/contestsOff.test.tsx.
+jest.mock("../contest/contestsOn", () => ({ CONTESTS_ON: true }));
+
 // The form of the drawing on a run of «My activities» (TASK-208): what the
 // API has, changed one piece at a time, with the photos of the phone.
 

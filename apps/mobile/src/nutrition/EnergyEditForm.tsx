@@ -4,6 +4,7 @@ import { StyleSheet, Text, TextInput, View } from "react-native";
 import { readNumber } from "../body/bodyUnits";
 import { gymStyles } from "../gym/gymStyles";
 import { t } from "../i18n";
+import { keyboardTone } from "../theme/keyboardTone";
 import { color, font, MIN_TAP_SIZE, space } from "../theme/tokens";
 import { Tap } from "../ui/Tap";
 
@@ -64,7 +65,7 @@ export function EnergyEditForm({
         maxLength={String(range.max).length}
         placeholder={String(estimate)}
         placeholderTextColor={color.textFaint}
-        keyboardAppearance="dark"
+        keyboardAppearance={keyboardTone}
         returnKeyType="done"
         autoFocus
         accessibilityLabel={unit}

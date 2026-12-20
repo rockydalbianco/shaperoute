@@ -14,8 +14,9 @@ import type { PushSent } from "./pushSent";
  * in: the tests give fakes.
  *
  * - «Push notifications» on, the phone allowing them: the token goes to the
- *   API, once; again only for another account, another token or another
- *   language of the app.
+ *   API, once; again only for another account, another token, another
+ *   language of the app or another session (TASK-567: the API forgets the
+ *   tokens of an account whose password changed).
  * - Switched off, or logging out: the token comes back from the API.
  *
  * Nothing here asks the phone for the permission: only the switch does
@@ -25,6 +26,8 @@ export type PushDeps = {
   permission: () => Promise<PushPermission>;
   deviceToken: () => Promise<string | null>;
   platform: PushPlatform;
+  /** `sessionMark` of the session signed in now. */
+  session: string;
   keep: (request: PushTokenRequest) => Promise<AccountOutcome<null>>;
   forget: (pushToken: string) => Promise<AccountOutcome<null>>;
   sent: () => PushSent | null;
@@ -57,7 +60,8 @@ export async function sendPushToken(
     before !== null &&
     before.userId === userId &&
     before.token === token &&
-    before.language === language
+    before.language === language &&
+    before.session === deps.session
   ) {
     return { kind: "already" };
   }
@@ -65,7 +69,7 @@ export async function sendPushToken(
   if (outcome.kind !== "ok") {
     return { kind: "failed", outcome };
   }
-  await deps.save({ userId, token, language });
+  await deps.save({ userId, token, language, session: deps.session });
   return { kind: "sent" };
 }
 

@@ -1,0 +1,20 @@
+{
+  "key": "rp7k2m9q4x1c",
+  "id": "8d1c6e27-3f4a-4b85-a9d2-6e0f3b7c5a14",
+  "description": "Ten minutes after every long run: my legs thank me.",
+  "visibility": "everyone",
+  "published_at": "2026-12-04T09:30:00Z",
+  "routine": {
+    "name": "After the long run",
+    "items": [
+      { "exercise": "quad", "seconds": 60 },
+      { "exercise": "hamstring", "seconds": 60 },
+      { "exercise": "calf", "seconds": 45 },
+      { "exercise": "glute", "seconds": 45 },
+      { "exercise": "figureFour", "seconds": 45 },
+      { "exercise": "child", "seconds": 60 },
+      { "exercise": "kneeHug", "seconds": 30 },
+      { "exercise": "forwardFold", "seconds": 20 }
+    ]
+  }
+}

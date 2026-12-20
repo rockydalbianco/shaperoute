@@ -1,8 +1,13 @@
 import type { Activity, RunActivity } from "@shaperoute/shared-types";
 
 import { ALPINISM } from "./alpinism";
+import { BASKETBALL } from "./basketball";
 import type { SportProfile } from "./base";
 import { CYCLING } from "./cycling";
+import { E_BIKING } from "./e_biking";
+import { FOOTBALL } from "./football";
+import { FUTSAL } from "./futsal";
+import { GOLF } from "./golf";
 import { GRAVEL_BIKING } from "./gravel_biking";
 import { GYM } from "./gym";
 import { HIKING } from "./hiking";
@@ -10,6 +15,7 @@ import { INLINE_SKATING } from "./inline_skating";
 import { KITESURFING } from "./kitesurfing";
 import { MOUNTAIN_BIKING } from "./mountain_biking";
 import { PADDLING } from "./paddling";
+import { PADEL } from "./padel";
 import { PARAGLIDING } from "./paragliding";
 import { RUNNING } from "./running";
 import { SAILING } from "./sailing";
@@ -19,6 +25,7 @@ import { SNOWSHOEING } from "./snowshoeing";
 import { STRETCHING } from "./stretching";
 import { SURFING } from "./surfing";
 import { SWIMMING } from "./swimming";
+import { TENNIS } from "./tennis";
 import { WALKING } from "./walking";
 import { WHEELCHAIR } from "./wheelchair";
 import { WINDSURFING } from "./windsurfing";
@@ -43,6 +50,7 @@ export const SPORT_PROFILES: readonly SportProfile[] = [
   WHEELCHAIR,
   WALKING,
   GRAVEL_BIKING,
+  E_BIKING,
   SKIING,
   XC_SKIING,
   SKI_TOURING,
@@ -52,6 +60,12 @@ export const SPORT_PROFILES: readonly SportProfile[] = [
   WINDSURFING,
   KITESURFING,
   SURFING,
+  FOOTBALL,
+  FUTSAL,
+  BASKETBALL,
+  GOLF,
+  TENNIS,
+  PADEL,
   GYM,
   STRETCHING,
   YOGA,

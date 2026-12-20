@@ -11,7 +11,6 @@ import {
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
 import { t } from "../i18n";
-import { NUTRITION_ON } from "../nutrition/nutritionOn";
 import { NutritionFamily } from "../nutrition/NutritionTile";
 import { isSkiMode } from "../skimode/skiMode";
 import { SportIcon } from "../sportSigns/SportIcon";
@@ -23,7 +22,13 @@ import {
   radius,
   space,
 } from "../theme/tokens";
-import { isOutingsMode, isTrainingMode } from "../trainingmode/trainingMode";
+import {
+  isFlightMode,
+  isOutingsMode,
+  isStretchMode,
+  isTrainingMode,
+} from "../trainingmode/trainingMode";
+import { CloseButton } from "../ui/CloseButton";
 import { Hairline } from "../ui/Hairline";
 import { Tap } from "../ui/Tap";
 import { runActivityOf, type Sport, type SportOption } from "./sport";
@@ -128,14 +133,7 @@ export function SportMenu({ open, sports, chosen, onChoose, onClose, top }: Prop
       >
         <View style={styles.header}>
           <Text style={styles.title}>{t("Sport")}</Text>
-          <Pressable
-            style={styles.close}
-            onPress={onClose}
-            accessibilityRole="button"
-            accessibilityLabel={t("Close")}
-          >
-            <Text style={styles.closeMark}>✕</Text>
-          </Pressable>
+          <CloseButton onPress={onClose} />
         </View>
         <ScrollView
           testID="sport-scroll"
@@ -182,8 +180,8 @@ export function SportMenu({ open, sports, chosen, onChoose, onClose, top }: Prop
             </View>
           ))}
           {/* «Nutrition» is not a sport: it opens its page (TASK-489,
-              ADR-0397). Off until the native build that reads Health. */}
-          {NUTRITION_ON && <NutritionFamily size={tile} />}
+              ADR-0397). */}
+          <NutritionFamily size={tile} />
         </ScrollView>
       </View>
     </Modal>
@@ -248,12 +246,20 @@ function SportTile({ option, size, chosen, onChoose }: TileProps) {
 
 /** The mode `sport` puts the app in, by its name in the test ids; null for
  * the app as always. */
-function modeName(sport: Sport): "ski" | "training" | "outings" | null {
+function modeName(
+  sport: Sport,
+): "ski" | "training" | "flight" | "stretch" | "outings" | null {
   if (isSkiMode(sport)) {
     return "ski";
   }
   if (isTrainingMode(sport)) {
     return "training";
+  }
+  if (isFlightMode(sport)) {
+    return "flight";
+  }
+  if (isStretchMode(sport)) {
+    return "stretch";
   }
   return isOutingsMode(sport) ? "outings" : null;
 }
@@ -265,6 +271,10 @@ function modeTitle(sport: Sport): string {
       return t("Ski mode");
     case "training":
       return t("Training mode");
+    case "flight":
+      return t("Paragliding mode");
+    case "stretch":
+      return t("Stretching mode");
     default:
       return t("Outings mode");
   }
@@ -277,6 +287,10 @@ function modeHint(sport: Sport): string | undefined {
       return t("Turns MuW into your ski app");
     case "training":
       return t("Turns MuW into your training app");
+    case "flight":
+      return t("Turns MuW into your paragliding app");
+    case "stretch":
+      return t("Turns MuW into your stretching app");
     case "outings":
       return t("Turns MuW into your outings app");
     default:
@@ -315,17 +329,6 @@ const styles = StyleSheet.create({
   title: {
     color: color.text,
     fontSize: fontSize.heading,
-    fontWeight: fontWeight.semibold,
-  },
-  close: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  closeMark: {
-    color: color.textMuted,
-    fontSize: fontSize.input,
     fontWeight: fontWeight.semibold,
   },
   content: {

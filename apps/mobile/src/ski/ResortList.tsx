@@ -16,7 +16,10 @@ import { type PositionState, readPosition } from "../location/useCurrentPosition
 import { SEARCH_DELAY_MS } from "../search/useDrawingSearch";
 import { color, font, fontWeight, MIN_TAP_SIZE, space } from "../theme/tokens";
 import { nearDistanceLabel } from "../units/format";
+import { ResortCard } from "./ResortCard";
+import { ResortIcon } from "./ResortIcon";
 import { useFollowedResorts } from "./useFollowedResorts";
+import { type PlaceOptions, usePlaceResorts } from "./usePlaceResorts";
 
 /** From this many letters the resorts are searched by name; below, the
  * nearest. */
@@ -39,6 +42,11 @@ type Options = {
   locate?: () => Promise<PositionState>;
 };
 
+type ListOptions = Options & {
+  /** The places of a name, for «Near …» (part F1). */
+  placesFn?: PlaceOptions["placesFn"];
+};
+
 /** The name asked, or null for the nearest. */
 export function nameOf(typed: string): string | null {
   const name = typed.trim();
@@ -55,7 +63,7 @@ export function useResortSearch(
   typed: string,
   apiUrl: string | null,
   { fetchFn, apiKey, locate = readPosition }: Options = {},
-): { byName: boolean; shown: ResortsShown } {
+): { byName: boolean; asked: string | null; shown: ResortsShown } {
   const [asked, setAsked] = useState(() => nameOf(typed));
   useEffect(() => {
     const timer = setTimeout(() => setAsked(nameOf(typed)), SEARCH_DELAY_MS);
@@ -113,24 +121,26 @@ export function useResortSearch(
 
   const byName = asked !== null;
   if (!byName && position.status === "loading") {
-    return { byName, shown: { kind: "locating" } };
+    return { byName, asked, shown: { kind: "locating" } };
   }
   if (!byName && (position.status === "denied" || position.status === "unavailable")) {
     return {
       byName,
+      asked,
       shown: { kind: "no_position", denied: position.status === "denied" },
     };
   }
   if (apiUrl === null) {
-    return { byName, shown: { kind: "ready", resorts: [] } };
+    return { byName, asked, shown: { kind: "ready", resorts: [] } };
   }
   return {
     byName,
+    asked,
     shown: read !== null && read.key === queryKey ? read.shown : { kind: "loading" },
   };
 }
 
-type Props = Options & {
+type Props = ListOptions & {
   typed: string;
   apiUrl: string | null;
   onPick: (resort: SkiResort) => void;
@@ -139,15 +149,34 @@ type Props = Options & {
   roomBelow?: number;
 };
 
-/** The resorts found, a row each: the name, the region and how far it is. */
+/**
+ * The resorts found, a row each: the icon or MuW's sign, the name, the
+ * region and how far it is. Since TASK-549 part F1: «Your resorts» as
+ * cards with the weather, and «Near …» under the names when the name
+ * searched is also a place.
+ */
 export function ResortList({
   typed,
   apiUrl,
   onPick,
   roomBelow = 0,
+  placesFn,
   ...options
 }: Props) {
-  const { byName, shown } = useResortSearch(typed, apiUrl, options);
+  const { byName, asked, shown } = useResortSearch(typed, apiUrl, options);
+  const near = usePlaceResorts(asked, apiUrl, {
+    fetchFn: options.fetchFn,
+    apiKey: options.apiKey,
+    placesFn,
+  });
+  // Those near the place that the names do not show already.
+  const byNameIds = new Set(
+    shown.kind === "ready" ? shown.resorts.map((resort) => resort.id) : [],
+  );
+  const nearOnly =
+    near.kind === "ready"
+      ? near.resorts.filter((resort) => !byNameIds.has(resort.id))
+      : [];
   // «Your resorts» first, while nothing is typed (part D3).
   const { followed } = useFollowedResorts();
   return (
@@ -163,11 +192,13 @@ export function ResortList({
             {t("Your resorts")}
           </Text>
           {followed.map((resort) => (
-            <ResortRow
+            <ResortCard
               key={resort.id}
               resort={resort}
+              apiUrl={apiUrl}
               onPick={onPick}
-              testID={`followed-${resort.id}`}
+              fetchFn={options.fetchFn}
+              apiKey={options.apiKey}
             />
           ))}
         </>
@@ -187,8 +218,37 @@ export function ResortList({
         byName && <Text style={styles.note}>{t("No ski resort with this name.")}</Text>
       ) : (
         shown.resorts.map((resort) => (
-          <ResortRow key={resort.id} resort={resort} onPick={onPick} />
+          <ResortRow
+            key={resort.id}
+            resort={resort}
+            onPick={onPick}
+            apiUrl={apiUrl}
+            apiKey={options.apiKey}
+          />
         ))
+      )}
+      {near.kind === "ready" && (near.resorts.length === 0 || nearOnly.length > 0) && (
+        <View testID="ski-resorts-near-place">
+          <Text style={styles.heading} accessibilityRole="header">
+            {t("Near {place}", { place: near.place })}
+          </Text>
+          {near.resorts.length === 0 ? (
+            <Text style={styles.note}>
+              {t("No ski resort near {place}.", { place: near.place })}
+            </Text>
+          ) : (
+            nearOnly.map((resort) => (
+              <ResortRow
+                key={resort.id}
+                resort={resort}
+                onPick={onPick}
+                apiUrl={apiUrl}
+                apiKey={options.apiKey}
+                testID={`near-place-${resort.id}`}
+              />
+            ))
+          )}
+        </View>
       )}
     </ScrollView>
   );
@@ -197,10 +257,14 @@ export function ResortList({
 function ResortRow({
   resort,
   onPick,
+  apiUrl,
+  apiKey,
   testID = `resort-${resort.id}`,
 }: {
   resort: SkiResort;
   onPick: (resort: SkiResort) => void;
+  apiUrl: string | null;
+  apiKey?: string | null;
   testID?: string;
 }) {
   const where = [
@@ -214,6 +278,7 @@ function ResortRow({
       accessibilityRole="button"
       testID={testID}
     >
+      <ResortIcon resort={resort} size={36} apiUrl={apiUrl} apiKey={apiKey} />
       <View style={styles.rowText}>
         <Text style={styles.name} numberOfLines={1}>
           {resort.name}

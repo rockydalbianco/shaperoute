@@ -14,7 +14,16 @@ test("cross-country skiing, ski touring and mountaineering have «Outings»", ()
   expect(outingActivityOf("alpinism")).toBe("alpinism");
   expect(outingActivityOf("stretch")).toBeNull();
   expect(outingActivityOf("ski")).toBeNull();
-  expect(Object.keys(OUTING_SPORTS)).toHaveLength(3);
+  expect(Object.keys(OUTING_SPORTS)).toHaveLength(7);
+});
+
+test("the four on the water have outings too (TASK-533 part C)", () => {
+  expect(outingActivityOf("sail")).toBe("sailing");
+  expect(outingActivityOf("windsurf")).toBe("windsurfing");
+  expect(outingActivityOf("kitesurf")).toBe("kitesurfing");
+  expect(outingActivityOf("surf")).toBe("surfing");
+  expect(outingActivityOf("paddle")).toBeNull();
+  expect(outingActivityOf("swim")).toBeNull();
 });
 
 test("kilometres on cross-country skis, the climb up a mountain", () => {
@@ -30,6 +39,11 @@ test("a winter on the snow, a calendar year for mountaineering", () => {
     years: "2026/27",
   });
   expect(outingSeasonOf("alpinism", new Date(2027, 1, 3))).toEqual({
+    from: "2027-01-01",
+    to: "2027-12-31",
+    years: "2027",
+  });
+  expect(outingSeasonOf("surfing", new Date(2027, 1, 3))).toEqual({
     from: "2027-01-01",
     to: "2027-12-31",
     years: "2027",

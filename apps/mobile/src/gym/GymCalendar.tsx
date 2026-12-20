@@ -23,7 +23,9 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { timeOfDay } from "../units/timeOfDay";
 import { gymStyles } from "./gymStyles";
+import { calendarDayLabel } from "../activities/calendarDay";
 import { monthLabel } from "./Leaderboard";
 
 /** The week from Monday, as a calendar of Europe reads it. */
@@ -63,12 +65,10 @@ export function monthSummary(count: number, durationS: number): string {
     : t("{n} times · {time}", { n: String(count), time });
 }
 
-/** «17:30 · 55:00»: when a workout began, on the phone's clock, and its time. */
+/** «5:30 PM · 55:00»: when a workout began, on the phone's clock, and its time. */
 function workoutLine(workout: GymCalendarWorkout): string {
-  const when = new Date(workout.started_at);
-  const hours = String(when.getHours()).padStart(2, "0");
-  const minutes = String(when.getMinutes()).padStart(2, "0");
-  return `${hours}:${minutes} · ${clockLabel(workout.duration_s * 1000)}`;
+  const at = timeOfDay(Date.parse(workout.started_at));
+  return `${at} · ${clockLabel(workout.duration_s * 1000)}`;
 }
 
 /** The title of the calendar and of the line that opens it. */
@@ -255,9 +255,9 @@ function CalendarPage({
                   accessibilityRole="button"
                   accessibilityLabel={
                     trained
-                      ? `${day} ${monthLabel(month)}, ${t("Workout")}`
+                      ? `${calendarDayLabel(day, month)}, ${t("Workout")}`
                       : planned
-                        ? `${day} ${monthLabel(month)}, ${t("Planned")}`
+                        ? `${calendarDayLabel(day, month)}, ${t("Planned")}`
                         : undefined
                   }
                   accessibilityState={{ selected: day === chosen }}

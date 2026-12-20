@@ -96,7 +96,6 @@ from shaperoute_api.follows import (
     MAX_PAGE_SIZE,
     NO_PROFILE,
     PAGE_SIZE,
-    PERSON_COLUMNS,
     SMALL_PHOTOS,
     PeoplePageBody,
     PersonBody,
@@ -106,6 +105,8 @@ from shaperoute_api.follows import (
     apart_sql,
     checked_query,
     like_itself,
+    person_columns,
+    reads_photo_urls,
 )
 from shaperoute_api.group_runs import GroupRuns, ProfileGroupRunsBody, _text
 from shaperoute_api.images import decode_image
@@ -500,6 +501,9 @@ class Groups:
     database: Database
     now: Callable[[], datetime]
     pusher_of: PusherOf = field(default=lambda: None)
+    # The app of the request says follows.READS_PHOTO_URLS: the members'
+    # pictures go as addresses only, and no JPEG is read (ADR-0440).
+    photo_urls: bool = False
 
     # --- Reading ---
 
@@ -609,7 +613,7 @@ class Groups:
             after = "(rank, at, public_id) > (%(rank)s, %(at)s, %(last)s)"
         listed = (
             f"SELECT {ROLE_RANK} AS rank, gm.role, gm.joined_at AS at,"
-            f" {PERSON_COLUMNS} FROM group_members gm"
+            f" {person_columns(self.photo_urls)} FROM group_members gm"
             " JOIN users u ON u.id = gm.user_id"
             " LEFT JOIN profile_photos p ON p.user_id = u.id"
             f" WHERE gm.group_id = %(group)s AND {counted_sql('%(viewer)s')}"
@@ -657,7 +661,8 @@ class Groups:
             values.update(at=EPOCH + int(micros) * MICROSECOND, last=UUID(last))
             after = "(at, public_id) > (%(at)s, %(last)s)"
         asked = (
-            f"SELECT gr.created_at AS at, {PERSON_COLUMNS} FROM group_requests gr"
+            f"SELECT gr.created_at AS at, {person_columns(self.photo_urls)}"
+            " FROM group_requests gr"
             " JOIN users u ON u.id = gr.user_id"
             " LEFT JOIN profile_photos p ON p.user_id = u.id"
             " WHERE gr.group_id = %(group)s"
@@ -687,7 +692,7 @@ class Groups:
         )
 
     def _runs(self) -> GroupRuns:
-        return GroupRuns(self.database, self.now, self.pusher_of)
+        return GroupRuns(self.database, self.now, self.pusher_of, self.photo_urls)
 
     def outings(
         self, viewer_id: int, group_id: UUID, reads: Reads = EVERYTHING
@@ -1149,7 +1154,10 @@ class Groups:
         self, user_id: int, group_id: UUID, public_id: str, role: Role
     ) -> None:
         """The admin names a co-admin, takes the role back, or passes its
-        own: then it is a member."""
+        own: then it is a member. Who becomes a plain member has its
+        repeating outings there stopped (TASK-610)."""
+        runs = self._runs()
+        told: list[Any] = []
         with self.database.connect() as conn:
             self._admin(conn, user_id, group_id)
             other = _account(conn, public_id)
@@ -1181,6 +1189,11 @@ class Groups:
                 " WHERE group_id = %s AND user_id = %s",
                 (role, now, group_id, other),
             )
+            if role == "member":
+                told = runs.stop_series_of(conn, other, group_id)
+            elif role == "admin":
+                told = runs.stop_series_of(conn, user_id, group_id)
+        runs.tell_cancelled(told)
 
     def mute(self, user_id: int, group_id: UUID, muted: bool) -> None:
         with self.database.connect() as conn:
@@ -1244,6 +1257,7 @@ def groups_of(
         accounts.database,
         accounts.now,
         lambda: getattr(request.app.state, "pusher", None),
+        reads_photo_urls(request),
     )
 
 

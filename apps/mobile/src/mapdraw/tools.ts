@@ -27,6 +27,7 @@ import {
   simplify,
 } from "./geometry";
 import { toPlane } from "./plane";
+import { isTapped, tapped } from "./tapped";
 
 /**
  * The tools of «Draw on the map» past the pen (TASK-331 part B, ADR-0288):
@@ -302,10 +303,11 @@ export function straightStarted(
     const origin: LatLon = [(first[0] + second[0]) / 2, (first[1] + second[1]) / 2];
     const a = toPlane(origin, first);
     const b = toPlane(origin, second);
-    return {
-      placed: placedDrawing(origin, startRing(a, b, dist(a, b)), [[a, b]]),
-      straight: { kind: "line", index: 0, from: 0 },
-    };
+    const placed = placedDrawing(origin, startRing(a, b, dist(a, b)), [[a, b]]);
+    if (placed.figure.kind === "drawing") {
+      tapped(placed.figure.details[0]);
+    }
+    return { placed, straight: { kind: "line", index: 0, from: 0 } };
   }
   const { placed, drawing } = on;
   const a = unitsOf(placed, first);
@@ -315,7 +317,7 @@ export function straightStarted(
     changeable(drawing).map((one) => one.line),
   );
   const starts = near.away <= reachM / placed.unitM;
-  const detail = starts ? [near.at, b] : [near.at, a, b];
+  const detail = tapped(starts ? [near.at, b] : [near.at, a, b]);
   const details = [...drawing.details, detail];
   if (travelledPoints(details) > MAX_DETAIL_POINTS) {
     return { problem: "too_much" };
@@ -347,9 +349,9 @@ export function straightGoneOn(
   reach: number,
 ): { drawing: Drawing; closed: boolean } | { problem: "too_much" } {
   const detail = drawing.details[straight.index];
-  const tapped = detail.slice(straight.from);
-  const closed = tapped.length >= 3 && dist(point, tapped[0]) <= reach;
-  const line = closed ? [...detail, tapped[0]] : [...detail, point];
+  const taps = detail.slice(straight.from);
+  const closed = taps.length >= 3 && dist(point, taps[0]) <= reach;
+  const line = tapped(closed ? [...detail, taps[0]] : [...detail, point]);
   const alone =
     drawing.details.length === 1 && isOpenLine(drawing.outline, drawing.details);
   if (closed && alone && line.length <= MAX_OUTLINE_POINTS + 1 && isSimpleRing(line)) {
@@ -408,8 +410,10 @@ function placeOn(line: readonly P[], point: P): { side: number; t: number } {
  * when one is that near, else a new one — and the line bends with it,
  * less and less, along BEND_SHARE of the drawing's size either side. The
  * start of a detail stays where it hangs; a detail hung on the line bent
- * moves with it. Null when no line is held; `crosses` when the outline
- * would cross itself.
+ * moves with it. A line tapped point by point (TASK-347 part E2) does not
+ * bend: only the corner held, or the new one, moves, and the line stays
+ * tapped, so its corners stay kept on the roads. Null when no line is held;
+ * `crosses` when the outline would cross itself.
  */
 export function bent(
   drawing: Drawing,
@@ -450,15 +454,23 @@ export function bent(
     return null;
   }
   const by: P = [to[0] - points[corner][0], to[1] - points[corner][1]];
+  const cornered = isTapped(line);
   const reachAlong = BEND_SHARE * boxOf([drawing.outline, ...drawing.details]).size;
   const at = along(points);
   const total = at[at.length - 1];
   const moved = points.map((point, k): P => {
     const apart = Math.abs(at[k] - at[corner]);
     const away = ring ? Math.min(apart, total - apart) : apart;
-    const part = !ring && k === 0 ? 0 : share(away, reachAlong);
+    const part = cornered
+      ? Number(k === corner)
+      : !ring && k === 0
+        ? 0
+        : share(away, reachAlong);
     return [point[0] + part * by[0], point[1] + part * by[1]];
   });
+  if (cornered) {
+    tapped(moved);
+  }
   if (ring) {
     moved[moved.length - 1] = moved[0];
     if (!isSimpleRing(moved)) {

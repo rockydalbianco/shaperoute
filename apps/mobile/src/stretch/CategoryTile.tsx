@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { Image, type ImageSourcePropType, StyleSheet, Text, View } from "react-native";
 
 import {
@@ -20,17 +21,20 @@ import { FigureFront } from "./FigureFront";
  * exercise is seen (TASK-520, ADR-0415): the one of the stretching screen,
  * at any size.
  */
-export function PoseFigure({
+export const PoseFigure = memo(function PoseFigure({
   exercise,
   height,
   breathing = false,
   mirrored = false,
+  still = false,
 }: {
   exercise: Exercise;
   height: number;
   breathing?: boolean;
   /** Its other side. */
   mirrored?: boolean;
+  /** In its pose at once, without coming in standing (TASK-535 part A). */
+  still?: boolean;
 }) {
   return exercise.front !== undefined ? (
     <FigureFront
@@ -40,6 +44,7 @@ export function PoseFigure({
       breathMs={exercise.tempoMs}
       height={height}
       mirrored={mirrored}
+      still={still}
     />
   ) : (
     <Figure
@@ -49,9 +54,10 @@ export function PoseFigure({
       breathMs={exercise.tempoMs}
       height={height}
       mirrored={mirrored}
+      still={still}
     />
   );
-}
+});
 
 /** The exercise a category shows itself with: its first. */
 export function faceOf(of: Category): Exercise {
@@ -129,7 +135,9 @@ export function CategoryTile({
     >
       <View style={styles.stage}>
         <View style={[styles.halo, { backgroundColor: tint }]} />
-        <PoseFigure exercise={face ?? faceOf(of)} height={TILE_FIGURE} />
+        {/* Already in its pose: a home of many tiles does not bring them
+            all in standing at once (TASK-535 part A). */}
+        <PoseFigure exercise={face ?? faceOf(of)} height={TILE_FIGURE} still />
       </View>
       {icon !== undefined && (
         <Image

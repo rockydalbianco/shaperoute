@@ -16,6 +16,7 @@ import {
 
 import { sessionEnded } from "../account/messages";
 import type { AccountOutcome } from "../api/accounts";
+import { type PersonPicture, personPhotoSource } from "../api/people";
 import { t } from "../i18n";
 import { useFollowsDoor } from "../social/followsDoor";
 import { color, space } from "../theme/tokens";
@@ -288,6 +289,7 @@ export function GroupMembers({
                         was === member.public_id ? null : member.public_id,
                       )
               }
+              source={personPhotoSource(apiUrl, token, member, apiKey)}
               onOpen={onOpenProfile}
             >
               {own}
@@ -313,18 +315,26 @@ function PersonRows({
   member,
   open,
   onToggle,
+  source,
   onOpen,
   children,
 }: {
   member: GroupMember;
   open: boolean;
   onToggle: (() => void) | null;
+  /** Their picture at its address (TASK-556); null: none. */
+  source: PersonPicture | null;
   onOpen: (person: Person) => void;
   children: ReactNode;
 }) {
   return (
     <View style={styles.rows}>
-      <PersonLine person={member} note={roleLabel(member.role)} onOpen={onOpen}>
+      <PersonLine
+        person={member}
+        note={roleLabel(member.role)}
+        source={source}
+        onOpen={onOpen}
+      >
         {onToggle !== null && (
           <LineButton
             label="⋯"

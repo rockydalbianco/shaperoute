@@ -69,9 +69,9 @@ from shaperoute_api.follows import apart_sql
 from shaperoute_api.media_files import (
     MediaError,
     MediaFolder,
+    blank_metadata,
     cap_bytes,
     video_facts,
-    without_metadata,
 )
 from shaperoute_api.messages import (
     PHOTO_MAX_BYTES,
@@ -228,16 +228,22 @@ class MessageMedia:
             )
         return freed
 
-    def upload(self, user_id: int, media_type: str, data: bytes) -> MessageMediaBody:
-        """The file kept for `user_id`, not yet in a message."""
+    def upload(
+        self, user_id: int, media_type: str, data: bytes | bytearray
+    ) -> MessageMediaBody:
+        """The file kept for `user_id`, not yet in a message. A video's
+        metadata is blanked in `data` itself when it is a bytearray (the
+        body as `_body` reads it): one copy of the file in memory, not
+        three."""
         kind = KIND_OF.get(media_type)
         if kind is None:
             raise AccountError(422, "invalid_request", NOT_MEDIA)
         now = self.now()
         self._within_the_day(user_id, kind, now)
+        kept: bytes | bytearray
         if kind == "photo":
             try:
-                photo = fitted_jpeg(data)
+                photo = fitted_jpeg(bytes(data))
             except InvalidRequestError as exc:
                 raise AccountError(422, "invalid_request", str(exc)) from None
             kept, media_type = photo.jpeg, "image/jpeg"
@@ -245,7 +251,8 @@ class MessageMedia:
         else:
             try:
                 facts = video_facts(data)
-                kept = without_metadata(data)
+                kept = data if isinstance(data, bytearray) else bytearray(data)
+                blank_metadata(kept)
             except MediaError as exc:
                 raise AccountError(422, "invalid_request", str(exc)) from None
             if facts.duration_ms > VIDEO_MAX_S * 1000:
@@ -458,19 +465,19 @@ class SweepRound:
 # --- The endpoints ---
 
 
-async def _body(request: Request, most: int, too_large: str) -> bytes:
-    """The bytes sent, never more than `most`: 422 past them."""
+async def _body(request: Request, most: int, too_large: str) -> bytearray:
+    """The bytes sent, never more than `most`: 422 past them. Gathered in
+    one bytearray as they come (TASK-555 part C2): no list of pieces joined
+    at the end, which held a video of 40 MB twice."""
     length = request.headers.get("content-length", "")
     if length.isdigit() and int(length) > most:
         raise AccountError(422, "invalid_request", too_large)
-    chunks: list[bytes] = []
-    size = 0
+    body = bytearray()
     async for chunk in request.stream():
-        size += len(chunk)
-        if size > most:
+        if len(body) + len(chunk) > most:
             raise AccountError(422, "invalid_request", too_large)
-        chunks.append(chunk)
-    return b"".join(chunks)
+        body += chunk
+    return body
 
 
 def _media_type(request: Request) -> str:
@@ -526,7 +533,7 @@ def message_media_routes() -> APIRouter:
         if KIND_OF.get(_media_type(request)) != "photo":
             raise AccountError(422, "invalid_request", NOT_MEDIA)
         data = await _body(request, PHOTO_MAX_BYTES, PHOTO_TOO_LARGE)
-        await run_in_threadpool(media.put_poster, user.id, media_id, data)
+        await run_in_threadpool(media.put_poster, user.id, media_id, bytes(data))
         return Response(status_code=204)
 
     @router.get(

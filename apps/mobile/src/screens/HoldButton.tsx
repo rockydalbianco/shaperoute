@@ -3,6 +3,8 @@ import { Animated, Easing, Pressable, StyleSheet, Text, View } from "react-nativ
 
 import { t } from "../i18n";
 import { color, fontSize, fontWeight, radius, space } from "../theme/tokens";
+import { buttonGlass } from "../ui/buttonGlass";
+import { useGlassMode } from "../ui/useGlassMode";
 
 /** How long «Stop» is held to end the run, in milliseconds: long enough
  * that a hand brushing the screen while running does not end it. */
@@ -13,9 +15,11 @@ export const ROUND_BUTTON = 72;
 
 /**
  * «Stop», to hold (TASK-169): a tap does nothing but say so, a hold of
- * HOLD_STOP_MS ends the run. The button fills while it is held.
+ * HOLD_STOP_MS ends the run. The button fills while it is held. On the
+ * glass it is a circle of veiled glass (TASK-561, ADR-0441).
  */
 export function HoldButton({ onHeld }: { onHeld: () => void }) {
+  const face = buttonGlass(useGlassMode(), "round");
   const [fill] = useState(() => new Animated.Value(0));
   const [tapped, setTapped] = useState(false);
 
@@ -36,7 +40,8 @@ export function HoldButton({ onHeld }: { onHeld: () => void }) {
   return (
     <View style={styles.box}>
       <Pressable
-        style={styles.button}
+        style={[styles.button, face]}
+        testID="stop-button"
         delayLongPress={HOLD_STOP_MS}
         onPressIn={hold}
         onPressOut={release}

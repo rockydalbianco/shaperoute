@@ -20,6 +20,7 @@ import { Cascade } from "../ui/Cascade";
 import { runDistanceLabel } from "../units/format";
 import { speedUnit } from "../units/runFormat";
 import { useUnits } from "../units/useUnits";
+import { SkiDayNotes } from "./SkiDayNotes";
 import { SkiDayPhotos } from "./SkiDayPhotos";
 import { type SkiDaySection, SkiDaySections } from "./SkiDaySections";
 import { partName } from "./skiDayLabels";
@@ -73,6 +74,9 @@ function skiedRing(skied: number) {
 
 type Props = {
   day: Drawing;
+  /** The day's key among the season's days: with it, its rating and
+   * après-ski, which can be changed here (TASK-549 part E). */
+  dayKey?: string;
   onBack: () => void;
 };
 
@@ -87,7 +91,7 @@ type Props = {
  * G5, ADR-0417): the kilometres skied in the hero card with the ring of what
  * of the day was skied, the numbers under a veil of it.
  */
-export function SkiDayPage({ day, onBack }: Props) {
+export function SkiDayPage({ day, dayKey, onBack }: Props) {
   const insets = useSafeAreaInsets();
   const units = useUnits();
   const { skiDayOf, open } = useDrawingsDoor();
@@ -244,6 +248,9 @@ export function SkiDayPage({ day, onBack }: Props) {
             {/* The photos large (TASK-549 part D): only those the post
              * has; a drawing from a list without them shows none. */}
             {day.photos !== undefined && <SkiDayPhotos photos={day.photos} />}
+            {dayKey !== undefined && (
+              <SkiDayNotes dayKey={dayKey} colour={colour} titled />
+            )}
             <SkiDayLine drawingId={day.id} />
             <SkiNamesList drawingId={day.id} />
           </>

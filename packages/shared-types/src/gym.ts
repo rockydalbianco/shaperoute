@@ -454,7 +454,22 @@ export interface GymProgram {
   /** How its days adapted to the answers (TASK-488, ADR-0396); absent from
    * a plan nobody answered for, and from an API older than it. */
   adapt?: GymPlanAdapt;
+  /** A shape every run (TASK-600, ADR-0466): the table the phone works out
+   * each run's shape from. Only with a `target` run of 5 km, 10 km or the
+   * half (the API drops it otherwise); absent from a plan without, and from
+   * an API older than it. */
+  shapes?: GymPlanShapeSet;
 }
+
+/** The tables of shapes of a plan's runs (mirrors gym_plans.py
+ * `ShapeSet`): a table changed later is a new name, so a plan already made
+ * keeps its shapes. */
+export const GYM_PLAN_SHAPE_SETS = ["v1"] as const;
+export type GymPlanShapeSet = (typeof GYM_PLAN_SHAPE_SETS)[number];
+
+/** The runs a plan with shapes leads to (mirrors gym_plans.py
+ * `SHAPE_TARGETS_M`): 5 km, 10 km, the half marathon. */
+export const GYM_PLAN_SHAPE_TARGETS_M = [5000, 10_000, 21_097] as const;
 
 /** A plan as kept, with the key the phone chose. */
 export interface GymPlan extends GymPlanRequest {

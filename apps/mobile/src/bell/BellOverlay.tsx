@@ -5,12 +5,13 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { accountProblem, sessionEnded } from "../account/messages";
 import { fetchNotifications, readNotifications } from "../api/notificationList";
-import { personPhotoUri } from "../api/people";
+import { type PersonPicture, personPhotoSource } from "../api/people";
+import { withoutContestLines } from "../contest/contestLines";
 import { t } from "../i18n";
 import { listWhen } from "../messages/messageTime";
 import { tapTarget } from "../notifications/notificationTap";
 import { type Opens, openTarget } from "../notifications/openTarget";
-import { Avatar } from "../profile/Avatar";
+import { PersonPhoto } from "../profile/PersonPhoto";
 import {
   color,
   fontSize,
@@ -19,6 +20,7 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { BackButton } from "../ui/BackButton";
 import { useBackCloses } from "../ui/backLayers";
 import { useEdgeBack } from "../ui/EdgeBack";
 import { Cascade } from "../ui/Cascade";
@@ -81,7 +83,7 @@ function BellList({ opens, fetchFn, apiKey }: Props) {
           return;
         }
         const { notifications, before } = outcome.value;
-        setList({ kind: "ready", lines: notifications, before });
+        setList({ kind: "ready", lines: withoutContestLines(notifications), before });
         const newest = notifications[0];
         if (outcome.value.unread > 0 && newest !== undefined) {
           read();
@@ -113,7 +115,10 @@ function BellList({ opens, fetchFn, apiKey }: Props) {
           was?.kind === "ready"
             ? {
                 kind: "ready",
-                lines: [...was.lines, ...outcome.value.notifications],
+                lines: [
+                  ...was.lines,
+                  ...withoutContestLines(outcome.value.notifications),
+                ],
                 before: outcome.value.before,
               }
             : was,
@@ -149,14 +154,7 @@ function BellList({ opens, fetchFn, apiKey }: Props) {
         ]}
       >
         <View style={styles.titleRow}>
-          <Pressable
-            style={styles.back}
-            onPress={close}
-            accessibilityRole="button"
-            accessibilityLabel={t("Back")}
-          >
-            <Text style={styles.backText}>←</Text>
-          </Pressable>
+          <BackButton onPress={close} />
           <Text style={styles.title} accessibilityRole="header">
             {t("Notifications")}
           </Text>
@@ -174,7 +172,12 @@ function BellList({ opens, fetchFn, apiKey }: Props) {
           <View style={styles.lines}>
             {list.lines.map((line, index) => (
               <Cascade key={line.id} index={index}>
-                <Line line={line} now={now} onPress={() => touch(line)} />
+                <Line
+                  line={line}
+                  now={now}
+                  source={personPhotoSource(apiUrl, token, line.actor, apiKey)}
+                  onPress={() => touch(line)}
+                />
               </Cascade>
             ))}
           </View>
@@ -200,10 +203,13 @@ function BellList({ opens, fetchFn, apiKey }: Props) {
 function Line({
   line,
   now,
+  source,
   onPress,
 }: {
   line: NotificationLine;
   now: Date;
+  /** Who acted, at the address of their picture (TASK-556); null: none. */
+  source: PersonPicture | null;
   onPress: () => void;
 }) {
   const when = listWhen(line.at, now);
@@ -217,11 +223,7 @@ function Line({
       accessibilityLabel={when === "" ? line.text : `${line.text}, ${when}`}
       testID={`bell-line-${line.id}`}
     >
-      <Avatar
-        name={line.actor.username}
-        size={PHOTO_SIDE}
-        photo={personPhotoUri(line.actor)}
-      />
+      <PersonPhoto person={line.actor} size={PHOTO_SIDE} source={source} />
       <Text style={[styles.text, !line.read && styles.textNew]}>
         {line.text}
         <Text style={styles.when}>{when === "" ? "" : `  ${when}`}</Text>
@@ -244,20 +246,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: space.md,
-  },
-  back: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    borderRadius: radius.pill,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: color.surfaceRaised,
-    borderWidth: 1,
-    borderColor: color.borderStrong,
-  },
-  backText: {
-    color: color.text,
-    fontSize: fontSize.title,
   },
   title: {
     color: color.text,

@@ -13,6 +13,7 @@ import { accountProblem, SESSION_ENDED } from "../account/messages";
 import { t } from "../i18n";
 import { negativeComment } from "../social/commentText";
 import { type AccountOutcome, ask } from "./accounts";
+import { isRecord } from "./guards";
 
 /**
  * Comments (TASK-120): the calls of docs/API.md, «Comments», all with the
@@ -200,10 +201,6 @@ export function commentProblem(outcome: AccountOutcome<unknown>): string | null 
     }
   }
   return accountProblem(outcome);
-}
-
-function isRecord(body: unknown): body is Record<string, unknown> {
-  return typeof body === "object" && body !== null;
 }
 
 function isNoBody(body: unknown, status: number): body is null {

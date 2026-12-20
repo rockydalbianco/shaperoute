@@ -16,6 +16,7 @@ from route_engine.activities import (
     mountain_biking,
     paddling,
     running,
+    sailing,
     snowshoeing,
     swimming,
     wheelchair,
@@ -34,8 +35,11 @@ ENGINE_ACTIVITIES: tuple[Activity, ...] = (
     snowshoeing.ACTIVITY,
     # A wheelchair or a stroller, on the wheel network (TASK-414, ADR-0343).
     wheelchair.ACTIVITY,
+    # Under sail on the water (TASK-533, ADR-0448): in ENGINE_ONLY until its
+    # part G2b gave it to the contract and the API its water.
+    sailing.ACTIVITY,
 )
 
-# Drawn by the engine, not yet in the contract: none now (snowshoeing was,
-# until TASK-413 part A2).
+# Drawn by the engine, not yet in the contract: none now (snowshoeing until
+# TASK-413 part A2, sailing until TASK-533 part G2b).
 ENGINE_ONLY: tuple[Activity, ...] = ()

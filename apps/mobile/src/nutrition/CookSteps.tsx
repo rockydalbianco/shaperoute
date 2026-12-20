@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Modal, ScrollView, StyleSheet, Text, View } from "react-native";
 import {
   initialWindowMetrics,
   SafeAreaProvider,
@@ -8,14 +8,8 @@ import {
 
 import { gymStyles } from "../gym/gymStyles";
 import { t } from "../i18n";
-import {
-  color,
-  font,
-  fontSize,
-  fontWeight,
-  MIN_TAP_SIZE,
-  space,
-} from "../theme/tokens";
+import { color, font, space } from "../theme/tokens";
+import { CloseButton } from "../ui/CloseButton";
 import { Tap } from "../ui/Tap";
 import { useReduceMotion } from "../ui/useReduceMotion";
 
@@ -63,15 +57,7 @@ function Steps({ name, steps, onClose }: Omit<Props, "visible">) {
         <Text style={styles.name} numberOfLines={2} accessibilityRole="header">
           {name}
         </Text>
-        <Pressable
-          style={styles.close}
-          onPress={onClose}
-          accessibilityRole="button"
-          accessibilityLabel={t("Close")}
-          testID="cook-close"
-        >
-          <Text style={styles.closeMark}>✕</Text>
-        </Pressable>
+        <CloseButton onPress={onClose} testID="cook-close" />
       </View>
       <Text style={styles.count} testID="cook-count">
         {t("Step {step} of {steps}", {
@@ -127,17 +113,6 @@ const styles = StyleSheet.create({
     ...font.cardTitle,
     flex: 1,
     color: color.textMuted,
-  },
-  close: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  closeMark: {
-    color: color.textMuted,
-    fontSize: fontSize.input,
-    fontWeight: fontWeight.semibold,
   },
   count: {
     ...font.small,

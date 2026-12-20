@@ -10,6 +10,7 @@ import {
   dayEnergy,
   healthDayActivity,
   healthKey,
+  hubActivitiesByDay,
   hubActivitiesOn,
   hubActivityKcal,
   hubDayActivity,
@@ -134,6 +135,20 @@ describe("the activities of a day", () => {
     expect(hubActivitiesOn(list, "2026-11-21")).toEqual([]);
   });
 
+  test("by day are the same as one day at a time, read once for the list (TASK-538)", () => {
+    const list = [
+      GYM,
+      MORNING_RUN,
+      DAY_BEFORE,
+      at("bad", new Date(2026, 10, 23), { started_at: "not a moment" }),
+    ];
+    const byDay = hubActivitiesByDay(list);
+    expect([...byDay.keys()].sort()).toEqual(["2026-11-22", DAY]);
+    for (const day of [DAY, "2026-11-22", "2026-11-21"]) {
+      expect(byDay.get(day) ?? []).toEqual(hubActivitiesOn(list, day));
+    }
+  });
+
   test("the pages held cover a day once one of them goes before it", () => {
     // No more pages: everything is here.
     expect(listCovers([], false, DAY)).toBe(true);
@@ -174,6 +189,17 @@ describe("the energy of a day", () => {
       used: REST + RUN,
       fromHealth: false,
     });
+  });
+
+  test("is the same with the list by day, and only that day's activities count", () => {
+    const list = [MORNING_RUN, DAY_BEFORE];
+    // A list by day of another list: what is read is the index, not `list`.
+    expect(dayEnergy({ ...base, byDay: hubActivitiesByDay(list) })).toEqual(
+      dayEnergy(base),
+    );
+    expect(
+      dayEnergy({ ...base, byDay: hubActivitiesByDay([DAY_BEFORE]) }).activities,
+    ).toEqual([]);
   });
 
   test("today the rest is counted up to now", () => {

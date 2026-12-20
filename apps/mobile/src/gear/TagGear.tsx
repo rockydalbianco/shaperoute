@@ -11,7 +11,6 @@ import { distanceLabel } from "../units/format";
 import { useUnits } from "../units/useUnits";
 import { GearIcon } from "./GearIcon";
 import { gearTitle, hoursLabel, lookOf } from "./gearKinds";
-import { GEAR_ON } from "./gearOn";
 import { GearSheet } from "./GearSheet";
 
 type Props = {
@@ -22,10 +21,9 @@ type Props = {
   apiUrl: string;
   token: string;
   onSessionEnded: (token: string) => void;
-  /** For the tests: the fake fetch, the API's key, and GEAR_ON. */
+  /** For the tests: the fake fetch and the API's key. */
   fetchFn?: typeof fetch;
   apiKey?: string | null;
-  on?: boolean;
 };
 
 /**
@@ -33,7 +31,7 @@ type Props = {
  * sheet of its dot: a small line, «👟 The red ones · 412 km», that opens
  * the item's sheet; «Shop» stays as it is. Nothing while it comes, for an
  * item one does not see (the API sends its id only to whoever does, and
- * answers 404 to the others), or with GEAR_ON off.
+ * answers 404 to the others).
  */
 export function TagGear({
   gearId,
@@ -43,7 +41,6 @@ export function TagGear({
   onSessionEnded,
   fetchFn,
   apiKey,
-  on = GEAR_ON,
 }: Props) {
   const units = useUnits();
   const asked = `${token} ${gearId}`;
@@ -51,9 +48,6 @@ export function TagGear({
   const [opened, setOpened] = useState(false);
 
   useEffect(() => {
-    if (!on) {
-      return;
-    }
     let live = true;
     void fetchGearItem(apiUrl, token, gearId, { fetchFn, key: apiKey }).then(
       (outcome) => {
@@ -70,9 +64,9 @@ export function TagGear({
     return () => {
       live = false;
     };
-  }, [apiKey, apiUrl, asked, fetchFn, gearId, on, onSessionEnded, token]);
+  }, [apiKey, apiUrl, asked, fetchFn, gearId, onSessionEnded, token]);
 
-  const item = on && answer?.asked === asked ? answer.item : null;
+  const item = answer?.asked === asked ? answer.item : null;
   if (item === null) {
     return null;
   }

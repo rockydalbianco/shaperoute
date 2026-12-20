@@ -10,7 +10,11 @@ import type { ImageSourcePropType } from "react-native";
  * 2026-11-28). The sources are in `out/TASK-510/icons/`. The water sports
  * (TASK-533): Lucide's sailboat; windsurf, kitesurf and surfboard drawn the
  * same way, sources in `out/TASK-533/icons/`. Yoga (TASK-531): a seated
- * figure drawn the same way, source in `out/yoga-corsi/icons/`.
+ * figure drawn the same way, source in `out/yoga-corsi/icons/`. The field
+ * sports (TASK-552): a ball, a goal, a basketball, a flag on its green, a
+ * racket and a padel bat, drawn the same way, sources in
+ * `out/TASK-552/icons/`. The e-bike (TASK-605): Lucide's bike and a bolt,
+ * drawn the same way by `out/TASK-605/icons/draw.py`.
  *
  * The profiles' `emoji` stays for plain text: the watch, a post's lines,
  * a group's sports.
@@ -21,6 +25,7 @@ export const SPORT_ICONS: Record<RunActivity, ImageSourcePropType> = {
   hiking: require("../../assets/ui/sports/backpack.png"),
   cycling: require("../../assets/ui/sports/bike.png"),
   gravel_biking: require("../../assets/ui/sports/gravel-bike.png"),
+  e_biking: require("../../assets/ui/sports/e-bike.png"),
   mountain_biking: require("../../assets/ui/sports/mountain-bike.png"),
   inline_skating: require("../../assets/ui/sports/inline-skate.png"),
   wheelchair: require("../../assets/ui/sports/accessibility.png"),
@@ -30,6 +35,12 @@ export const SPORT_ICONS: Record<RunActivity, ImageSourcePropType> = {
   windsurfing: require("../../assets/ui/sports/windsurf.png"),
   kitesurfing: require("../../assets/ui/sports/kitesurf.png"),
   surfing: require("../../assets/ui/sports/surfboard.png"),
+  football: require("../../assets/ui/sports/football.png"),
+  futsal: require("../../assets/ui/sports/futsal.png"),
+  basketball: require("../../assets/ui/sports/basketball.png"),
+  golf: require("../../assets/ui/sports/golf.png"),
+  tennis: require("../../assets/ui/sports/tennis.png"),
+  padel: require("../../assets/ui/sports/padel.png"),
   skiing: require("../../assets/ui/sports/skiing.png"),
   xc_skiing: require("../../assets/ui/sports/xc-skiing.png"),
   ski_touring: require("../../assets/ui/sports/mountain-snow.png"),

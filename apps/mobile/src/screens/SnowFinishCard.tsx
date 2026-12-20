@@ -2,9 +2,10 @@ import type { RecordActivity } from "@shaperoute/shared-types";
 import { useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
+import { activityKey } from "../activities/activityKey";
 import { distanceCount, EndHero, endColourOf } from "../activities/EndHero";
 import { snowDay, snowParts } from "../activities/snowDay";
-import { t } from "../i18n";
+import { decimal, t } from "../i18n";
 import type { FreeRun } from "../navigation/freeRun";
 import { postOfTrack } from "../share/postRun";
 import { SharePostButton } from "../share/SharePost";
@@ -21,7 +22,7 @@ import {
   radius,
   space,
 } from "../theme/tokens";
-import { runDistanceLabel } from "../units/format";
+import { KM_PER_MILE, runDistanceLabel } from "../units/format";
 import { paceUnit, speedUnit } from "../units/runFormat";
 import type { Units } from "../units/units";
 import { NO_NUMBER, Tile, useRunNumbers } from "./RunPanel";
@@ -45,7 +46,7 @@ export function speedOf(mps: number | null, units: Units): string {
     return NO_NUMBER;
   }
   const kmh = mps * 3.6;
-  return (units === "mi" ? kmh / 1.609344 : kmh).toFixed(1);
+  return decimal(units === "mi" ? kmh / KM_PER_MILE : kmh);
 }
 
 function countOf(count: number | null): string {
@@ -229,7 +230,12 @@ export function SnowFinishCard({ run, activity, onResume, onDone }: Props) {
           {/* The snow and the gear of the day, sent with it at «Save». */}
           {skiing && (
             <Cascade index={2}>
-              <DayChoices colour={colour} />
+              <DayChoices
+                colour={colour}
+                dayKey={
+                  track.fixes[0] === undefined ? undefined : activityKey(track.fixes[0])
+                }
+              />
             </Cascade>
           )}
         </>

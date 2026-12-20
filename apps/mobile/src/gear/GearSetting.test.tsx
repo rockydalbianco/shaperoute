@@ -7,8 +7,8 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react-nativ
 import { answers, apiError } from "../account/testing";
 import { GearSetting } from "./GearSetting";
 
-// «Gear» in «Settings» (TASK-486 part B, ADR-0393): off behind GEAR_ON,
-// only on an API that has it, the list of the items in use then retired.
+// «Gear» in «Settings» (TASK-486 part B, ADR-0393): only on an API that
+// has it, the list of the items in use then retired.
 
 jest.mock(
   "react-native-safe-area-context",
@@ -17,7 +17,7 @@ jest.mock(
 
 const URL = "http://api";
 
-async function show(fetchFn: jest.Mock, on = true) {
+async function show(fetchFn: jest.Mock) {
   const sessionEnded = jest.fn();
   await render(
     <GearSetting
@@ -26,18 +26,10 @@ async function show(fetchFn: jest.Mock, on = true) {
         sessionEnded,
       }}
       api={{ baseUrl: URL, fetchFn, key: null }}
-      on={on}
     />,
   );
   return sessionEnded;
 }
-
-test("off, nothing is asked and nothing shows", async () => {
-  const fetchFn: jest.Mock = answers({ status: 200, body: list });
-  await show(fetchFn, false);
-  expect(fetchFn).not.toHaveBeenCalled();
-  expect(screen.queryByText("Gear")).toBeNull();
-});
 
 test("an API without gear shows no row", async () => {
   const fetchFn: jest.Mock = answers({ status: 404, body: apiError("http_error") });

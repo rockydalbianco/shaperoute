@@ -13,7 +13,10 @@ import type { FeedAds } from "./feedAds";
  * looking at never move. When the Feed goes, its ads go too.
  *
  * `ads[i]` is the ad of slot `i` (`feedWithAds`); `see(post)` tells that a
- * post, by its place in the list, is on the screen.
+ * post, by its place in the list, is on the screen. Without an ad network
+ * (`views` null: the store build, Expo Go) nothing is kept and nothing asked:
+ * a post scrolled into view draws the Feed again for nothing (TASK-557
+ * part C).
  */
 export function useFeedAds(
   posts: number,
@@ -31,15 +34,22 @@ export function useFeedAds(
   const alive = useRef(true);
   const kept = useRef(new Set<NativeAd>());
 
-  const see = useCallback((post: number) => {
-    if (post > seenNow.current) {
-      seenNow.current = post;
-      setSeen(post);
-    }
-  }, []);
+  const none = network.views === null;
+  const see = useCallback(
+    (post: number) => {
+      if (none) {
+        return;
+      }
+      if (post > seenNow.current) {
+        seenNow.current = post;
+        setSeen(post);
+      }
+    },
+    [none],
+  );
 
   useEffect(() => {
-    if (!active || loading.current) {
+    if (none || !active || loading.current) {
       return;
     }
     const target = slotAhead(slots, next, seen);
@@ -72,7 +82,7 @@ export function useFeedAds(
       });
       setNext(at + 1);
     });
-  }, [active, network, next, seen, slots]);
+  }, [active, network, next, none, seen, slots]);
 
   useEffect(() => {
     alive.current = true;

@@ -156,10 +156,11 @@ test("a surf session's numbers: waves, metres and km/h, or mph", () => {
   });
 });
 
-test("under sail, over the recording: the top speed and the nautical miles", async () => {
+test("under sail, over the recording: the top speed; the card says the nautical miles", async () => {
   await render(<WaterLive sport="sailing" track={reach()} />);
   expect(screen.getByLabelText("Top speed: 15.6 kn")).toBeOnTheScreen();
-  expect(screen.getByLabelText("Distance: 1.67 NM")).toBeOnTheScreen();
+  // Once is enough (the user's choice of 2026-12-05): the card has them.
+  expect(screen.queryByText("Distance")).toBeNull();
   expect(screen.queryByText("Waves")).toBeNull();
 });
 

@@ -1,8 +1,11 @@
+import planExample from "@shaperoute/shared-types/fixtures/message-post-plan.json";
+import recipeExample from "@shaperoute/shared-types/fixtures/message-post-recipe.json";
 import postExample from "@shaperoute/shared-types/fixtures/message-post.json";
 import session from "@shaperoute/shared-types/fixtures/session.json";
 import type {
   Message,
   MessageAttachment,
+  MessagePostCard,
   MessagesPage,
   Person,
   Session,
@@ -60,6 +63,40 @@ test("the card shows the line's name, who published it and how long it is", asyn
   expect(screen.getByTestId("message-post")).toBeOnTheScreen();
   expect(screen.getByText("Sunday star")).toBeOnTheScreen();
   expect(screen.getByText("by cleo_draws · 4.0 km")).toBeOnTheScreen();
+});
+
+test("a plan sent has no line: it says it is a plan, its title and who published it", async () => {
+  // TASK-562: a gym plan posted, without a run.
+  await render(<PostCard post={planExample as MessagePostCard} />);
+  expect(screen.getByTestId("message-post-kind")).toHaveTextContent("WORKOUT PLAN");
+  expect(screen.getByText("My push day")).toBeOnTheScreen();
+  expect(screen.getByText("by cleo_draws")).toBeOnTheScreen();
+});
+
+test("a run sent has no kind on top", async () => {
+  await render(<PostCard post={card} />);
+  expect(screen.queryByTestId("message-post-kind")).toBeNull();
+  expect(screen.queryByTestId("message-post-cover")).toBeNull();
+});
+
+test("a recipe sent shows its cover, its name and whose recipe it is", async () => {
+  // TASK-564 part D: a recipe a member published, without a run.
+  const recipe = recipeExample as MessagePostCard;
+  await render(<PostCard post={recipe} apiUrl={URL} token="tok" apiKey={null} />);
+  const cover = screen.getByTestId("message-post-cover");
+  expect(cover.props.source).toEqual({
+    uri: `${URL}${recipe.cover?.url}&size=thumb`,
+    headers: { Authorization: "Bearer tok" },
+  });
+  expect(screen.getByText("Lemon risotto")).toBeOnTheScreen();
+  expect(screen.getByText("Recipe by cleo_draws")).toBeOnTheScreen();
+  expect(screen.queryByTestId("message-post-kind")).toBeNull();
+});
+
+test("a recipe without a way to read its cover still says its name", async () => {
+  await render(<PostCard post={recipeExample as MessagePostCard} />);
+  expect(screen.queryByTestId("message-post-cover")).toBeNull();
+  expect(screen.getByText("Lemon risotto")).toBeOnTheScreen();
 });
 
 test("a post who reads may not open says so, and shows nothing of it", async () => {

@@ -13,6 +13,7 @@ import { keptList } from "../storage/keptList";
 import { type AccountOutcome, ask } from "./accounts";
 import { worthAgain } from "./drawings";
 import { isGymPlanItem, isGymPlanRun } from "./gymPlans";
+import { isRecord } from "./guards";
 
 /**
  * A gym plan as a post (TASK-485 part B, ADR-0394, docs/API.md «Plan
@@ -31,10 +32,6 @@ type Options = { fetchFn?: typeof fetch; key?: string | null };
 
 function postPath(key: string): string {
   return `/me/plan-posts/${encodeURIComponent(key)}`;
-}
-
-function isRecord(body: unknown): body is Record<string, unknown> {
-  return typeof body === "object" && body !== null && !Array.isArray(body);
 }
 
 function isDay(day: unknown): boolean {

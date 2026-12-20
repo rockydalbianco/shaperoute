@@ -1,12 +1,16 @@
-import type { PushTokenRequest } from "@shaperoute/shared-types";
+import type {
+  PushTokenForgetRequest,
+  PushTokenRequest,
+} from "@shaperoute/shared-types";
 
 import { type AccountOutcome, ask } from "./accounts";
 
 /**
  * This phone's push token on the API (TASK-262, docs/API.md, «Push
  * notifications»): PUT /me/push-token keeps it with the account of the
- * session, DELETE /me/push-token/{token} takes it back. Both answer 204.
- * An API older than TASK-262 has neither: `http_error`.
+ * session, POST /me/push-token/forget takes it back (TASK-567 part D: the
+ * token in the body, out of the access log). All answer 204. An API older
+ * than TASK-262 has none: `http_error`.
  */
 
 type Options = { fetchFn?: typeof fetch; key?: string | null };
@@ -31,13 +35,28 @@ export function keepPushToken(
   );
 }
 
-/** DELETE /me/push-token/{token}: this phone is notified no more. */
-export function forgetPushToken(
+/**
+ * POST /me/push-token/forget: this phone is notified no more. An API older
+ * than TASK-567 part C1 has no such route (`http_error`, a 404 or a 405):
+ * then DELETE /me/push-token/{token}, as before.
+ */
+export async function forgetPushToken(
   baseUrl: string,
   token: string,
   pushToken: string,
   options: Options = {},
 ): Promise<AccountOutcome<null>> {
+  const body: PushTokenForgetRequest = { token: pushToken };
+  const gone = await ask(
+    baseUrl,
+    "/me/push-token/forget",
+    { method: "POST", body, token },
+    isNothing,
+    options,
+  );
+  if (gone.kind !== "api_error" || gone.code !== "http_error") {
+    return gone;
+  }
   return ask(
     baseUrl,
     `/me/push-token/${encodeURIComponent(pushToken)}`,

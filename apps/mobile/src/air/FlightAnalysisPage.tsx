@@ -12,7 +12,7 @@ import {
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
 import { activityKey } from "../activities/activityKey";
-import { t } from "../i18n";
+import { decimal, t } from "../i18n";
 import { Tile } from "../screens/RunPanel";
 import {
   color,
@@ -89,7 +89,7 @@ type Props = {
 
 /** "84.37" points, as the rules round them. */
 export function pointsText(points: number | null): string {
-  return points === null || !Number.isFinite(points) ? NO_VALUE : points.toFixed(2);
+  return points === null || !Number.isFinite(points) ? NO_VALUE : decimal(points, 2);
 }
 
 /** «FAI triangle · closed · 42.18 km». */
@@ -100,7 +100,7 @@ export function xcKindText(xc: XcScore): string {
       : xc.kind === "flat"
         ? t("Flat triangle")
         : t("FAI triangle");
-  return [kind, xc.closed ? t("closed") : null, `${xc.distanceKm.toFixed(2)} km`]
+  return [kind, xc.closed ? t("closed") : null, `${decimal(xc.distanceKm, 2)} km`]
     .filter((part): part is string => part !== null)
     .join(" · ");
 }

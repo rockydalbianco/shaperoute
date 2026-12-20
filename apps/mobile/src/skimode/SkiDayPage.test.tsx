@@ -56,10 +56,15 @@ function DoorWith({
   );
 }
 
-async function shown(answer: SkiDay | null, open = jest.fn(), onBack = jest.fn()) {
+async function shown(
+  answer: SkiDay | null,
+  open = jest.fn(),
+  onBack = jest.fn(),
+  dayKey?: string,
+) {
   await render(
     <DoorWith skiDayOf={async () => answer} open={open}>
-      <SkiDayPage day={day} onBack={onBack} />
+      <SkiDayPage day={day} dayKey={dayKey} onBack={onBack} />
     </DoorWith>,
   );
   await act(async () => {});
@@ -151,4 +156,19 @@ test("a day saved before the parts: the distance in the hero, no ring", async ()
   await shown(null);
   expect(backgroundOf("ski-day-hero")).toBe(tintOver(color.sport.snow, color.surface));
   expect(screen.queryByTestId("ski-day-hero-ring")).toBeNull();
+});
+
+// TASK-549 part E: the rating and the après-ski, changed here too.
+
+test("with the day's key: its rating and après-ski, under their title", async () => {
+  await shown(null, jest.fn(), jest.fn(), "k1");
+  expect(
+    screen.getByRole("header", { name: "Rating and après-ski" }),
+  ).toBeOnTheScreen();
+  expect(screen.getByTestId("day-rating")).toBeOnTheScreen();
+});
+
+test("without the key: no rating to give", async () => {
+  await shown(null);
+  expect(screen.queryByTestId("ski-day-notes")).toBeNull();
 });

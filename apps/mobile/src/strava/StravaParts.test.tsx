@@ -2,17 +2,21 @@ import { readFileSync } from "fs";
 import { join } from "path";
 
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import { StyleSheet } from "react-native";
+import type { ReactNode } from "react";
+import { type StyleProp, StyleSheet, type ViewStyle } from "react-native";
 
 import { saveLanguageChoice } from "../i18n/language";
 import { TABLES } from "../i18n/translate";
-import { MIN_TAP_SIZE } from "../theme/tokens";
+import { InSettingsGroup } from "../settings/settingsGroup";
+import { color, MIN_TAP_SIZE, space } from "../theme/tokens";
 import {
   COMPATIBLE_SIZE,
   CONNECT_SIZE,
   ConnectWithStrava,
   StravaSwitch,
 } from "./StravaParts";
+import { StravaSetting } from "./StravaSetting";
+import { StravaContext, type StravaState } from "./useStrava";
 
 jest.mock("expo-file-system");
 
@@ -107,5 +111,106 @@ describe("«Send to Strava»", () => {
       screen.getByRole("switch", { name: "Send to Strava", checked: true }),
     );
     expect(onChange).toHaveBeenCalledWith(false);
+  });
+});
+
+type Json = {
+  type: string;
+  props: Record<string, unknown>;
+  children: (Json | string)[] | null;
+};
+
+/** Every node of `tree` (and below) that `keep` takes. */
+function nodesOf(tree: Json | Json[] | null, keep: (node: Json) => boolean): Json[] {
+  if (tree === null) {
+    return [];
+  }
+  if (Array.isArray(tree)) {
+    return tree.flatMap((node) => nodesOf(node, keep));
+  }
+  const below = (tree.children ?? []).filter(
+    (child): child is Json => typeof child !== "string",
+  );
+  return [
+    ...(keep(tree) ? [tree] : []),
+    ...below.flatMap((node) => nodesOf(node, keep)),
+  ];
+}
+
+/** The lines between rows: one device pixel of `hairline`, and how far in. */
+function lineInsets(
+  tree: Json | Json[] | null = screen.toJSON() as unknown as Json | null,
+) {
+  return nodesOf(tree, (node) => {
+    const style = StyleSheet.flatten(node.props.style as StyleProp<ViewStyle>) ?? {};
+    return (
+      node.type === "View" &&
+      style.height === StyleSheet.hairlineWidth &&
+      style.backgroundColor === color.hairline
+    );
+  }).map(
+    (node) =>
+      StyleSheet.flatten(node.props.style as StyleProp<ViewStyle>).marginHorizontal,
+  );
+}
+
+describe("«Strava» in the SPORT card of «Settings» (TASK-523 C2)", () => {
+  const strava = (over: Partial<StravaState> = {}): StravaState => ({
+    status: { available: true, connected: false, athlete: null },
+    busy: null,
+    problem: null,
+    ensure: () => {},
+    connect: () => {},
+    disconnect: () => {},
+    activityOf: async () => null,
+    send: async () => null,
+    ...over,
+  });
+
+  async function show(state: StravaState, inCard: boolean) {
+    const Around = ({ children }: { children: ReactNode }) => (
+      <StravaContext.Provider value={state}>
+        <InSettingsGroup.Provider value={inCard}>{children}</InSettingsGroup.Provider>
+      </StravaContext.Provider>
+    );
+    await render(<StravaSetting />, { wrapper: Around });
+  }
+
+  const connected = strava({
+    status: { available: true, connected: true, athlete: "Runner" },
+  });
+
+  it("alone it has its name, «STRAVA», and its line set in", async () => {
+    await show(connected, false);
+    expect(screen.getByText("STRAVA")).toBeOnTheScreen();
+    expect(lineInsets()).toEqual([space.md]);
+  });
+
+  it("in the card the rows say Strava: no name of its own, the line edge to edge", async () => {
+    await show(connected, true);
+    expect(screen.queryByText("STRAVA")).toBeNull();
+    expect(screen.getByText("Connected as Runner")).toBeOnTheScreen();
+    expect(lineInsets()).toEqual([undefined]);
+  });
+
+  it("in the card «Connect with Strava» keeps off the card's edges", async () => {
+    await show(strava({ problem: "Strava did not answer." }), true);
+    expect(screen.queryByText("STRAVA")).toBeNull();
+    const button = screen.getByRole("button", { name: "Connect with Strava" });
+    // The block around the button and its line: a row of the card, padded.
+    let block = button.parent;
+    while (
+      block !== null &&
+      StyleSheet.flatten(block.props.style)?.padding !== space.md
+    ) {
+      block = block.parent;
+    }
+    expect(block).not.toBeNull();
+    expect(StyleSheet.flatten(block?.props.style)).toMatchObject({
+      padding: space.md,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      backgroundColor: "transparent",
+    });
+    expect(screen.getByRole("alert")).toHaveTextContent("Strava did not answer.");
   });
 });

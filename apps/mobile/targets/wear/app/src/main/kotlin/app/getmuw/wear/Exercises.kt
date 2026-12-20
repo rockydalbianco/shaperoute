@@ -6,7 +6,7 @@ import androidx.health.services.client.data.ExerciseType
  * The Health Services exercise of each sport of the app (TASK-527 part A2),
  * as `appleWorkout` is Apple's in sports.json. A sport with no exercise of
  * its own records as a generic workout; ExercisesTest keeps every offered
- * sport mapped on purpose.
+ * sport mapped on purpose (the ones off on the watch may wait for theirs).
  */
 object Exercises {
     fun of(activity: String): ExerciseType = when (activity) {
@@ -29,6 +29,11 @@ object Exercises {
         "paragliding" -> ExerciseType.PARA_GLIDING
         "gym" -> ExerciseType.STRENGTH_TRAINING
         "stretching" -> ExerciseType.STRETCHING
+        // The water sports (TASK-533 part F2), as Health Connect on the phone
+        // (SAILING, SURFING) and the iPhone's map (sailing; surfingSports for
+        // the three boards): no windsurf or kitesurf exercise of their own.
+        "sailing" -> ExerciseType.SAILING
+        "windsurfing", "kitesurfing", "surfing" -> ExerciseType.SURFING
         else -> ExerciseType.WORKOUT
     }
 }

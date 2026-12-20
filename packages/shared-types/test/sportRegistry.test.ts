@@ -31,7 +31,8 @@ const BEFORE_LIMITS = {
 // ride (TASK-378), a skate (TASK-380), snowshoeing (TASK-413) and a
 // wheelchair or a stroller (TASK-414), planned before the walk, in the order
 // of the route engine; a gravel ride
-// (TASK-378) after it, drawn as a ride as the walk is drawn as a run.
+// (TASK-378) after it, drawn as a ride as the walk is drawn as a run, and an
+// e-bike ride (TASK-605) after the gravel ride, drawn as a ride too.
 const SINCE_LIMITS: Readonly<Record<string, readonly [number, number]>> = {
   hiking: [1_000, 30_000],
   mountain_biking: [10_000, 30_000],
@@ -39,11 +40,13 @@ const SINCE_LIMITS: Readonly<Record<string, readonly [number, number]>> = {
   snowshoeing: [500, 3_000],
   wheelchair: [1_000, 5_000],
   gravel_biking: [10_000, 30_000],
+  e_biking: [10_000, 30_000],
 };
 const SINCE = Object.keys(SINCE_LIMITS);
 // And a day of ski touring (TASK-415), a paragliding flight (TASK-305
-// parts R), a day of mountaineering (TASK-463) and the four water sports
-// (TASK-533), recorded without a shape after the days on the snow of before.
+// parts R), a day of mountaineering (TASK-463), the four water sports
+// (TASK-533) and the six field sports (TASK-552), recorded without a shape
+// after the days on the snow of before.
 const SINCE_RECORD_ACTIVITIES = [
   "ski_touring",
   "paragliding",
@@ -52,6 +55,12 @@ const SINCE_RECORD_ACTIVITIES = [
   "windsurfing",
   "kitesurfing",
   "surfing",
+  "football",
+  "futsal",
+  "basketball",
+  "golf",
+  "tennis",
+  "padel",
 ];
 const NOW_RECORD_ACTIVITIES = [...BEFORE_RECORD_ACTIVITIES, ...SINCE_RECORD_ACTIVITIES];
 const NOW_ACTIVITIES = [
@@ -63,6 +72,7 @@ const NOW_ACTIVITIES = [
   "wheelchair",
   "walking",
   "gravel_biking",
+  "e_biking",
 ];
 
 test("the activities are those of before, in their order", () => {
@@ -128,6 +138,7 @@ test("the types are the literals of before", () => {
     | "wheelchair"
     | "walking"
     | "gravel_biking"
+    | "e_biking"
     ? true
     : false = true;
   assert.ok(exact);

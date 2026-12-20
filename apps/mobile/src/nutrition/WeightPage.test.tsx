@@ -8,7 +8,7 @@ import {
   saveWeighIns,
 } from "../body/weighIns";
 import { saveLanguageChoice } from "../i18n/language";
-import { WeightPage } from "./WeightPage";
+import { WEIGH_INS_SHOWN, WeightPage, wordDay } from "./WeightPage";
 
 jest.mock("../ui/useReduceMotion", () => ({ useReduceMotion: () => true }));
 
@@ -186,6 +186,32 @@ test("a weigh-in can be changed, and taken away without changing the body", asyn
   expect(appBody().weightKg).toBe(79.4);
 });
 
+test("all the weigh-ins: the latest 30, then 30 more at each «Show more» (TASK-538)", async () => {
+  // A weigh-in a day for 70 days, up to today.
+  const entries = Array.from({ length: 70 }, (_, i) => {
+    const day = new Date(2026, 10, 27 - 69 + i, 12);
+    const iso = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`;
+    return { day: iso, kg: 80 - i * 0.05 };
+  });
+  saveWeighIns({ ...NO_WEIGH_INS, entries });
+  await page();
+  const rows = () => screen.queryAllByTestId(/^weight-entry-/);
+  expect(rows()).toHaveLength(WEIGH_INS_SHOWN);
+  expect(rows()[0].props.testID).toBe(`weight-entry-${TODAY}`);
+  await fireEvent.press(screen.getByText("Show more"));
+  expect(rows()).toHaveLength(2 * WEIGH_INS_SHOWN);
+  await fireEvent.press(screen.getByTestId("weight-more"));
+  expect(rows()).toHaveLength(70);
+  expect(screen.queryByTestId("weight-more")).toBeNull();
+});
+
+test("a few weigh-ins are all shown, with no «Show more»", async () => {
+  saveWeighIns({ ...NO_WEIGH_INS, entries: TWELVE_WEEKS });
+  await page();
+  expect(screen.queryAllByTestId(/^weight-entry-/)).toHaveLength(TWELVE_WEEKS.length);
+  expect(screen.queryByTestId("weight-more")).toBeNull();
+});
+
 test("a goal needs the height and the year of birth", async () => {
   saveBody({ ...ADULT, heightCm: null });
   await page();
@@ -224,4 +250,16 @@ test("the goal is never under a body mass index of 18.5; milestones go on the wa
   expect(appWeighIns().every).toBe(4);
   await fireEvent.press(screen.getByTestId("weight-goal-remove"));
   expect(appWeighIns().goal).toBeNull();
+});
+
+test("a weigh-in is read with the whole day and the weight, no «›» (TASK-541)", async () => {
+  expect(wordDay("2026-11-04", TODAY)).toBe("Wednesday, November 4");
+  expect(wordDay("2025-11-04", TODAY)).toBe("Tuesday, November 4, 2025");
+  saveWeighIns({ ...NO_WEIGH_INS, entries: TWELVE_WEEKS });
+  await page();
+  const label = screen.getByTestId("weight-entry-2026-10-30").props.accessibilityLabel;
+  expect(label).toMatch(/^Friday, October 30, 80[.,]5 kg$/);
+  expect(screen.getByTestId("weight-open-goal").props.accessibilityLabel).toBe(
+    "My goal weight",
+  );
 });

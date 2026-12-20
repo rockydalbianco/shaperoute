@@ -5,6 +5,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { accountProblem, NO_API, sessionEnded } from "../account/messages";
 import type { Account } from "../account/useAccount";
 import type { AccountOutcome } from "../api/accounts";
+import { personPhotoSource } from "../api/people";
 import { fetchProfile, profilePhotoUri } from "../api/profiles";
 import { t, tLater, tPlural } from "../i18n";
 import { MessageButton } from "../messages/MessageButton";
@@ -167,6 +168,7 @@ export function UserProfilePage({ apiUrl, account, publicId, fetchFn, apiKey }: 
           username={profile.username}
           bio={profile.bio}
           photo={profilePhotoUri(profile)}
+          source={personPhotoSource(apiUrl, token, profile, apiKey)}
           winner={(profile.contest_wins ?? 0) > 0}
           badges={profile.badges ?? null}
           gamePrizes={profile.game_prizes ?? null}

@@ -1,9 +1,11 @@
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import calendar from "@shaperoute/shared-types/fixtures/activity-calendar.json";
+import mine from "@shaperoute/shared-types/fixtures/my-yoga-classes.json";
 
 import { answers } from "../account/testing";
 import { Doors } from "../sportmode/testing";
 import { resetChoicesForTests } from "../stretch/stretchChoices";
+import { noteCourseDay, resetCourseProgressForTests } from "./courseProgress";
 import { composePractice, practiceByKey } from "./practices";
 import { YogaToday } from "./YogaToday";
 
@@ -11,8 +13,21 @@ import { YogaToday } from "./YogaToday";
 // approved on 2026-12-02): this week, the practice suggested, the last
 // session.
 
+// The practice's page has its own safe-area edges (TASK-540, O21).
+jest.mock(
+  "react-native-safe-area-context",
+  () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
+);
 jest.mock("../stretchSport/StretchSessionHost", () => ({
   startCategorySession: jest.fn(),
+}));
+
+// The live classes (TASK-548 part B): off, unless a test switches them on.
+let mockClassesOn = false;
+jest.mock("./classes/classesOn", () => ({
+  get YOGA_CLASSES_ON() {
+    return mockClassesOn;
+  },
 }));
 
 const { startCategorySession } = jest.requireMock<{ startCategorySession: jest.Mock }>(
@@ -66,7 +81,9 @@ function press(testID: string) {
 
 beforeEach(() => {
   resetChoicesForTests();
+  resetCourseProgressForTests();
   startCategorySession.mockClear();
+  mockClassesOn = false;
 });
 
 describe("«Today» of yoga", () => {
@@ -110,6 +127,28 @@ describe("«Today» of yoga", () => {
     expect(screen.getByRole("header", { name: "Evening" })).toBeOnTheScreen();
   });
 
+  it("shows no course before one is begun", async () => {
+    await show(at(7));
+    expect(screen.queryByTestId("yoga-your-course")).toBeNull();
+  });
+
+  it("shows the course moved last over the suggestion, and opens it (TASK-531 part C)", async () => {
+    noteCourseDay("course_toes_d01", 1000);
+    noteCourseDay("course_beginners_d01", 2000);
+    noteCourseDay("course_beginners_d02", 3000);
+    await show(at(7));
+    const card = screen.getByTestId("yoga-your-course");
+    expect(card.props.accessibilityLabel).toBe(
+      "Your course: Yoga for beginners, Day 3 of 14",
+    );
+    await press("yoga-your-course");
+    expect(screen.getByTestId("yoga-course-page")).toBeOnTheScreen();
+    expect(screen.getByText("Start day 3")).toBeOnTheScreen();
+    await press("yoga-course-start");
+    expect(startCategorySession.mock.calls[0][0]).toBe("course_beginners_d03");
+    expect(startCategorySession.mock.calls[0][3]).toBe("yoga");
+  });
+
   it("signed in, shows the week of yoga and the last session", async () => {
     // The week began in November: both months are asked.
     const fetchFn = answers(
@@ -140,5 +179,37 @@ describe("«Today» of yoga", () => {
     await show(at(12), { signedIn: true, fetchFn });
     expect(screen.getByText("0 sessions · 0 min")).toBeOnTheScreen();
     expect(screen.queryByTestId("yoga-last")).toBeNull();
+  });
+});
+
+describe("«Today» of yoga with the live classes", () => {
+  /** The calendar asked twice, the classes once, in whatever order. */
+  function api(classes: unknown) {
+    return jest.fn(async (url: string) =>
+      url.includes("/me/yoga-classes")
+        ? Response.json(classes)
+        : Response.json(month(url.includes("2026-11") ? "2026-11" : "2026-12").body),
+    );
+  }
+
+  it("on, shows «Your class» over the suggestion", async () => {
+    mockClassesOn = true;
+    const fetchFn = api(mine);
+    await show(at(7), { signedIn: true, fetchFn });
+    expect(fetchFn.mock.calls.map(([url]) => String(url))).toContain(
+      "http://api/me/yoga-classes",
+    );
+    expect(screen.getByText("Your class")).toBeOnTheScreen();
+    expect(screen.getByText("Morning flow")).toBeOnTheScreen();
+    expect(screen.getByTestId("yoga-your-class-join")).toBeOnTheScreen();
+  });
+
+  it("off, asks for no class", async () => {
+    const fetchFn = api(mine);
+    await show(at(7), { signedIn: true, fetchFn });
+    expect(fetchFn.mock.calls.map(([url]) => String(url))).not.toContain(
+      "http://api/me/yoga-classes",
+    );
+    expect(screen.queryByTestId("yoga-your-class")).toBeNull();
   });
 });

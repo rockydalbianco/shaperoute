@@ -6,6 +6,7 @@ import type {
 
 import { type AccountOutcome, ask } from "./accounts";
 import { isPerson } from "./people";
+import { isRecord } from "./guards";
 
 /**
  * The bell's list (TASK-367 part C, ADR-0311): the calls of docs/API.md,
@@ -74,10 +75,6 @@ export function isBellMissing(outcome: AccountOutcome<unknown>): boolean {
     (outcome.kind === "api_error" && outcome.code === "http_error") ||
     (outcome.kind === "bad_answer" && outcome.status === 404)
   );
-}
-
-function isRecord(body: unknown): body is Record<string, unknown> {
-  return typeof body === "object" && body !== null;
 }
 
 function isNoBody(body: unknown, status: number): body is null {

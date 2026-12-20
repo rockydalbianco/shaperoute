@@ -1,0 +1,17 @@
+{
+  "routine": {
+    "name": "After the long run",
+    "items": [
+      { "exercise": "quad", "seconds": 60 },
+      { "exercise": "hamstring", "seconds": 60 },
+      { "exercise": "calf", "seconds": 45 },
+      { "exercise": "glute", "seconds": 45 },
+      { "exercise": "figureFour", "seconds": 45 },
+      { "exercise": "child", "seconds": 60 },
+      { "exercise": "kneeHug", "seconds": 30 },
+      { "exercise": "forwardFold", "seconds": 20 }
+    ]
+  },
+  "description": "Ten minutes after every long run: my legs thank me.",
+  "visibility": "everyone"
+}

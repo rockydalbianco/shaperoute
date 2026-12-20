@@ -1,0 +1,33 @@
+{
+  "contacts": [
+    {
+      "id": "5a1e2b3c-4d5e-4f60-8a7b-9c0d1e2f3a4b",
+      "person": {
+        "public_id": "7d8e9f0a-1b2c-4d3e-8f4a-5b6c7d8e9f0a",
+        "username": "marco_runs",
+        "photo": null,
+        "photo_url": null
+      },
+      "email": null,
+      "state": "ok"
+    },
+    {
+      "id": "6b2f3c4d-5e6f-4a71-9b8c-0d1e2f3a4b5c",
+      "person": null,
+      "email": "anna.rossi@example.com",
+      "state": "ok"
+    },
+    {
+      "id": "7c3a4d5e-6f70-4b82-8c9d-1e2f3a4b5c6d",
+      "person": null,
+      "email": "luca.bianchi@example.com",
+      "state": "stopped"
+    },
+    {
+      "id": "8d4b5e6f-7081-4c93-9daf-2f3a4b5c6d7e",
+      "person": null,
+      "email": "giulia.neri@example.com",
+      "state": "pending"
+    }
+  ]
+}

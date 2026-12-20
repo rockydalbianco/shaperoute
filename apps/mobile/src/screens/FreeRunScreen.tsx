@@ -1,3 +1,4 @@
+import type { RunActivity } from "@shaperoute/shared-types";
 import { useMemo } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
@@ -15,6 +16,17 @@ import { type FreeRun, pendingFreeRun } from "../navigation/freeRun";
 import { freeRunActivity } from "../navigation/freeSport";
 import { t } from "../i18n";
 import { LocationOff } from "../location/LocationOff";
+import { GolfEnd } from "../golf/GolfEnd";
+import { GolfLive } from "../golf/GolfLive";
+import { isGolfRound } from "../golf/golfMode";
+import { BasketEnd } from "../match/BasketEnd";
+import { BasketLive } from "../match/BasketLive";
+import { isBasketMatch, isTennisMatch } from "../match/courtSport";
+import { TennisEnd } from "../match/TennisEnd";
+import { TennisLive } from "../match/TennisLive";
+import { MatchEnd } from "../match/MatchEnd";
+import { MatchLive } from "../match/MatchLive";
+import { isMatchSport } from "../match/matchSport";
 import { distanceLabel } from "../navigation/phrases";
 import {
   AT_START_M,
@@ -179,7 +191,8 @@ export function FreeRunCard({
   // climbed and the height (TASK-415 part B); in flight, the altitude, the
   // vario and the highest altitude (TASK-305 part R2); under sail and on a
   // board, the top speed, a boat's nautical miles, a surf session's waves
-  // (TASK-533 part B).
+  // (TASK-533 part B); in a football or five-a-side match, the sheet before
+  // the whistle, then the halves and the taps (TASK-552 part B3).
   return sport === "skiing" ? (
     <View style={styles.skiing}>
       <DayResort />
@@ -200,16 +213,47 @@ export function FreeRunCard({
       <WaterLive sport={sport} track={track} />
       {card}
     </View>
+  ) : isGolfRound(sport) ? (
+    // A round of golf (TASK-552 part C4), only with GOLF_ON.
+    <View style={styles.skiing}>
+      <GolfLive track={track} />
+      {card}
+    </View>
+  ) : isBasketMatch(sport) ? (
+    // A basketball match (TASK-552 part D2b), only with COURT_MATCHES_ON.
+    <View style={styles.skiing}>
+      <BasketLive track={track} />
+      {card}
+    </View>
+  ) : isTennisMatch(sport) ? (
+    // A match of tennis or padel (part H2b), only with COURT_MATCHES_ON.
+    <View style={styles.skiing}>
+      <TennisLive sport={sport} track={track} />
+      {card}
+    </View>
+  ) : isMatchSport(sport) ? (
+    <View style={styles.skiing}>
+      <MatchLive sport={sport} track={track} />
+      {card}
+    </View>
   ) : (
     card
   );
 }
 
-export function FreeFinishBanner() {
+/** The sport of the run that ended: the one it came with, for a workout of
+ * the watch (TASK-533 part F), else the one of «Settings», which a run of
+ * the phone was recorded with. */
+function useEndedSport(sport: RunActivity | undefined): RunActivity {
+  const settings = runActivityOf(useSport());
+  return sport ?? settings;
+}
+
+export function FreeFinishBanner({ sport }: { sport?: RunActivity } = {}) {
   // A day on the snow is a day, not a run (TASK-375 part C); a day of
   // skiing has its descents yellow and its lifts red and dashed on the map,
   // numbered, and the legend says so (TASK-429 part B, ADR-0357).
-  const activity = runActivityOf(useSport());
+  const activity = useEndedSport(sport);
   // A race on foot and in the air, its map in two colours (TASK-305 part
   // R6c): the run that ended, read once.
   const race = useMemo(
@@ -235,6 +279,21 @@ export function FreeFinishBanner() {
     return (
       <View style={styles.banner}>
         <Text style={styles.title}>{t("Your outing")}</Text>
+        <Text style={styles.message}>{t("White: your track.")}</Text>
+      </View>
+    );
+  }
+  if (
+    isMatchSport(activity) ||
+    isBasketMatch(activity) ||
+    isTennisMatch(activity) ||
+    isGolfRound(activity)
+  ) {
+    // A match (TASK-552 parts B3, D2b and H2b), or a round of golf (part
+    // C4): where it was played.
+    return (
+      <View style={styles.banner}>
+        <Text style={styles.title}>{t("Where you played")}</Text>
         <Text style={styles.message}>{t("White: your track.")}</Text>
       </View>
     );
@@ -269,15 +328,19 @@ type FinishProps = {
   /** Leaves the screen, and the run with it. Absent when the way out is
    * not the card's: «Save» and «Discard», under it (TASK-172). */
   onDone?: () => void;
+  /** The sport the run came with, over the one of «Settings»: a workout of
+   * the watch says its own (TASK-533 part F). */
+  sport?: RunActivity;
 };
 
 /** The end of a run without a route or, on the snow, of the day
  * (TASK-375 part C), or of a ski tour with its phases (TASK-415 part B), or
  * of a flight (TASK-305 part R2), or of a day on snowshoes (TASK-413 C),
- * or of an outing under sail or on a board (TASK-533 part B): the sport of
- * «Settings» says which. */
+ * or of an outing under sail or on a board (TASK-533 part B), or of a
+ * football or five-a-side match (TASK-552 part B3): the sport of
+ * «Settings» says which, or the watch's for its workout (TASK-533 part F). */
 export function FreeFinishCard(props: FinishProps) {
-  const activity = runActivityOf(useSport());
+  const activity = useEndedSport(props.sport);
   return activity === "paragliding" ? (
     <FlightFinishCard {...props} activity={activity} />
   ) : activity === "ski_touring" ? (
@@ -286,6 +349,18 @@ export function FreeFinishCard(props: FinishProps) {
     // Before the days on the snow: `isOnSnow` is every sport recorded
     // without a shape, these four too.
     <WaterEnd {...props} activity={activity} />
+  ) : isGolfRound(activity) ? (
+    // A round of golf (part C4), before the days on the snow too.
+    <GolfEnd {...props} />
+  ) : isBasketMatch(activity) ? (
+    // A basketball match (part D2b), before the days on the snow too.
+    <BasketEnd {...props} />
+  ) : isTennisMatch(activity) ? (
+    // A match of tennis or padel (part H2b), before the days on the snow too.
+    <TennisEnd {...props} sport={activity} />
+  ) : isMatchSport(activity) ? (
+    // Before the days on the snow too, for the same reason.
+    <MatchEnd {...props} activity={activity} />
   ) : isOnSnow(activity) || activity === "snowshoeing" ? (
     // A day on snowshoes ends as a day of cross-country (TASK-413 part C).
     <SnowFinishCard {...props} activity={activity} />

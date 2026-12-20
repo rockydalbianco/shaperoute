@@ -16,11 +16,15 @@ import { type Recipe, RECIPE_GROUPS, type RecipeGroup, RECIPES } from "./recipes
 import { RecipeSheet } from "./RecipeSheet";
 import { recipeTextIn } from "./recipeTexts";
 import { useNutrition } from "./useNutrition";
+import { UserRecipesSection } from "./userRecipes/UserRecipesSection";
+import { USER_RECIPES_ON } from "./userRecipes/userRecipesOn";
 
 // In English; shown with t() in the app's language.
 const GROUPS: { readonly [G in RecipeGroup]: string } = {
   breakfast: tLater("Breakfast"),
-  main: tLater("Lunch and dinner"),
+  first: tLater("First courses"),
+  second: tLater("Main courses"),
+  desserts: tLater("Desserts"),
   snacks: tLater("Snacks"),
 };
 
@@ -167,6 +171,8 @@ export function RecipesView({ today }: Props) {
         </View>
       ))}
 
+      {USER_RECIPES_ON && <UserRecipesSection />}
+
       <View style={styles.foot}>
         <Text style={styles.small}>
           {t("Home recipes written by MuW, not by a chef.")}
@@ -222,11 +228,16 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: space.md,
   },
+  // Shares the row's width with its neighbour.
   cell: {
     flex: 1,
   },
+  // Fills its cell's height, so two cards side by side end level. Not
+  // `flex: 1`: in the cell (a column) that starts the card from no height
+  // at all, and the card shrank to its padding with the figure and the
+  // words spilling out under the next row (fixed 2026-12-04).
   card: {
-    flex: 1,
+    flexGrow: 1,
     gap: space.md,
     padding: space.lg,
     borderRadius: radius.xl,

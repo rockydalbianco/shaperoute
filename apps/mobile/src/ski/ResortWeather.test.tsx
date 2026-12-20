@@ -57,6 +57,8 @@ test("the base and the top, each with its altitude and the snow expected", async
   expect(screen.getByTestId("weather-base-snow")).toHaveTextContent("0.8 cm");
   expect(screen.getByTestId("weather-top-snow")).toHaveTextContent("4.5 cm");
   expect(screen.getAllByTestId("weather-hour")).toHaveLength(2 * (24 / HOUR_STEP));
+  // Each column's hour as the app's language writes it (TASK-576, choice 2).
+  expect(screen.getAllByText(/^\d{1,2} [AP]M$/)).toHaveLength(2 * (24 / HOUR_STEP));
   // The sky of an hour as a line sign, read by its name, and the sky of now
   // written beside it; each hour has its wind (TASK-510).
   expect(screen.getAllByLabelText("Clear").length).toBeGreaterThan(0);

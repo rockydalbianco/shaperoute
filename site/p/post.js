@@ -50,6 +50,7 @@ function putTexts() {
   get.textContent = text.get;
   get.setAttribute("href", downloadUrl);
   again.textContent = text.retry;
+  document.querySelector("[data-skip]").textContent = LIVE_TEXTS[lang].skip;
   const privacy = document.querySelector("[data-privacy]");
   privacy.textContent = LIVE_TEXTS[lang].privacy;
   if (lang !== "en") {
@@ -77,6 +78,7 @@ function showNothing(words, retry = false) {
   title.hidden = true;
   title.textContent = "";
   facts.textContent = "";
+  by.hidden = false;
   by.textContent = words;
   by.className = words === "" ? "post__by" : "post__by post__by--gone";
   document.title = "MuW";
@@ -150,10 +152,12 @@ function showPost(post) {
   again.remove();
   const who = fill(text.by, { user: post.username });
   const named = titleOf(post);
-  title.hidden = named === null;
-  title.textContent = named ?? "";
+  // Without a title, who drew it is the page's heading, never a hidden one.
+  title.hidden = false;
+  title.textContent = named ?? who;
+  by.hidden = named === null;
   by.textContent = who;
-  by.className = named === null ? "post__by post__by--title" : "post__by";
+  by.className = "post__by";
   facts.textContent = factsOf(post, SPORTS[lang], units, lang);
   document.title = `${named ?? who} — MuW`;
   showMap(post);
@@ -177,7 +181,9 @@ async function ask(id, mine, attempt) {
   if (outcome.kind === "shown") {
     showPost(outcome.post);
   } else if (outcome.kind === "gone") {
-    putAppBar(null);
+    // Safari's bar keeps the post (TASK-482 part E2): a post this page shows
+    // nothing of may open in the app for who reads, and the bar hangs on the
+    // id alone, never on what the API said.
     showNothing(text.gone);
   } else if (outcome.kind === "busy") {
     setTimeout(() => mine === round && ask(id, mine, attempt), outcome.waitMs);
@@ -198,7 +204,9 @@ async function ask(id, mine, attempt) {
  * the App Store. Safari draws it and asks Apple about the app by itself;
  * the page only names the app (index.html) and its own address. bar.js has
  * already put the link as the page was read; here it follows a change of
- * the `#`, and a link that opens no drawing (`id` null) names the app alone.
+ * the `#`, and an address with no id (`id` null) names the app alone. The
+ * bar depends on the id only: the same for a post shown, one for followers,
+ * a deleted one and an id not there (TASK-482 part E2).
  */
 function putAppBar(id) {
   const { origin, pathname } = window.location;

@@ -15,7 +15,6 @@ import {
   knots,
   knotsLabel,
   knotsNumber,
-  knotsOfPace,
   METRES_PER_NM,
   nauticalMiles,
   nauticalMilesLabel,
@@ -35,12 +34,6 @@ test("a speed is written with one decimal and «kn», never below zero", () => {
   expect(knotsLabel(3.5)).toBe("6.8 kn");
   expect(knotsNumber(0)).toBe("0.0");
   expect(knotsNumber(-2)).toBe("0.0");
-});
-
-test("a pace in seconds a kilometre gives its knots", () => {
-  // 5 m/s: 200 seconds for a kilometre.
-  expect(knotsOfPace(200)).toBeCloseTo(knots(5), 10);
-  expect(knotsOfPace(0)).toBe(0);
 });
 
 test("a distance is written with two decimals and «NM»", () => {

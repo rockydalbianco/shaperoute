@@ -38,6 +38,18 @@ export const GUIDES_ES: Guides = {
     "Vuelve despacio, sin que las pesas se toquen.",
     "Mantén la espalda apoyada en el respaldo.",
   ],
+  incline_chest_press_machine: [
+    "Siéntate con la espalda en el respaldo y las agarraderas a la altura de la parte alta del pecho.",
+    "Empuja las agarraderas hacia arriba y adelante hasta casi estirar los brazos.",
+    "Vuelve despacio hacia el pecho.",
+    "Mantén los hombros bajos y la espalda en el respaldo.",
+  ],
+  smith_bench_press: [
+    "Túmbate en el banco con la barra sobre el pecho y las manos algo más abiertas que los hombros.",
+    "Desengancha la barra girando las muñecas y bájala hasta el pecho.",
+    "Empuja de nuevo hacia arriba hasta estirar los brazos.",
+    "Coloca los topes de seguridad justo por debajo del pecho.",
+  ],
   pec_deck: [
     "Siéntate con la espalda en el respaldo y los antebrazos o las manos en las agarraderas.",
     "Junta las agarraderas delante del pecho.",
@@ -61,6 +73,12 @@ export const GUIDES_ES: Guides = {
     "Flexiona los codos y baja hasta que formen 90°.",
     "Empuja hacia arriba hasta estirar los brazos.",
     "Para si te duelen los hombros en la parte baja.",
+  ],
+  assisted_dip: [
+    "Arrodíllate en la almohadilla y agarra las barras a los lados.",
+    "Dobla los codos y baja hasta que los brazos queden paralelos al suelo.",
+    "Empuja hacia arriba hasta estirar los brazos.",
+    "Más peso en la máquina significa más ayuda.",
   ],
   deadlift: [
     "Pies bajo la barra y manos justo por fuera de las piernas.",
@@ -128,11 +146,23 @@ export const GUIDES_ES: Guides = {
     "Déjala subir despacio hasta la altura de los ojos.",
     "Mantén los codos casi estirados.",
   ],
+  pullover_machine: [
+    "Siéntate con la espalda en el respaldo y los codos en las almohadillas sobre la cabeza.",
+    "Lleva los codos hacia abajo y adelante hasta la tripa.",
+    "Deja que suban despacio por encima de la cabeza.",
+    "Empuja con los codos, no con las manos.",
+  ],
   back_extension: [
     "Caderas en el cojín, talones bajo los rodillos y brazos cruzados sobre el pecho.",
     "Baja el cuerpo despacio, flexionando las caderas.",
     "Sube hasta que el cuerpo quede en línea recta.",
     "No arquees la espalda más allá de la línea recta.",
+  ],
+  back_extension_machine: [
+    "Siéntate con la almohadilla en la parte alta de la espalda y los pies en el reposapiés.",
+    "Empuja hacia atrás hasta tener el tronco recto.",
+    "Vuelve despacio hacia delante.",
+    "No te eches hacia atrás más allá de la posición recta.",
   ],
   superman: [
     "Túmbate boca abajo, brazos estirados hacia delante.",
@@ -188,6 +218,12 @@ export const GUIDES_ES: Guides = {
     "Bájalo despacio hasta estirar las piernas.",
     "Mantén las caderas pegadas al banco.",
   ],
+  seated_leg_curl: [
+    "Siéntate con la almohadilla sobre los muslos y el rodillo bajo las pantorrillas.",
+    "Flexiona las rodillas para llevar el rodillo hacia abajo y atrás.",
+    "Deja que vuelva despacio hasta estirar las piernas.",
+    "Alinea las rodillas con el eje de la máquina.",
+  ],
   romanian_deadlift: [
     "De pie, con la barra en las manos y las rodillas ligeramente flexionadas.",
     "Lleva las caderas atrás y baja la barra pegada a las piernas.",
@@ -218,6 +254,12 @@ export const GUIDES_ES: Guides = {
     "Bájalas despacio.",
     "Empuja con los talones y mete la barbilla.",
   ],
+  hip_thrust_machine: [
+    "Siéntate con la parte alta de la espalda en la almohadilla y el cinturón sobre las caderas.",
+    "Empuja con los talones y sube las caderas hasta tener el cuerpo recto.",
+    "Baja las caderas despacio.",
+    "Aprieta los glúteos arriba, sin arquear la espalda.",
+  ],
   glute_bridge: [
     "Túmbate boca arriba, rodillas dobladas, pies en el suelo.",
     "Empuja con los talones y sube la cadera.",
@@ -229,6 +271,12 @@ export const GUIDES_ES: Guides = {
     "Empuja una pierna hacia atrás y arriba, apretando el glúteo.",
     "Vuelve despacio y cambia de pierna.",
     "No arquees la zona lumbar para subir más.",
+  ],
+  cable_glute_kickback: [
+    "Engancha el cable bajo al tobillo y sujétate a la máquina.",
+    "Lleva la pierna hacia atrás y arriba, casi estirada.",
+    "Vuelve despacio y luego cambia de pierna.",
+    "Mueve solo la cadera, sin arquear la espalda.",
   ],
   hip_abduction: [
     "Siéntate con las almohadillas por fuera de las rodillas.",
@@ -277,6 +325,18 @@ export const GUIDES_ES: Guides = {
     "Sube los brazos hacia los lados hasta la altura de los hombros.",
     "Bájalos despacio.",
     "Lleva los codos por delante; no te balancees.",
+  ],
+  lateral_raise_machine: [
+    "Siéntate con el pecho en la almohadilla y los brazos contra las almohadillas laterales.",
+    "Sube los brazos hacia los lados hasta la altura de los hombros.",
+    "Bájalos despacio.",
+    "No subas los hombros hacia las orejas.",
+  ],
+  cable_lateral_raise: [
+    "Ponte de lado a la polea baja, con el agarre en la mano más alejada.",
+    "Sube el brazo hacia el lado hasta la altura del hombro.",
+    "Bájalo despacio y luego cambia de lado.",
+    "Mantén el codo un poco flexionado y el cuerpo quieto.",
   ],
   front_raise: [
     "De pie, con las mancuernas delante de los muslos.",
@@ -415,6 +475,12 @@ export const GUIDES_ES: Guides = {
     "Gira el pecho y el peso hacia un lado.",
     "Gira hacia el otro lado.",
     "Gira con el pecho, no solo con los brazos.",
+  ],
+  torso_rotation_machine: [
+    "Siéntate o arrodíllate con las caderas fijas y el pecho en las almohadillas.",
+    "Gira el tronco hacia un lado.",
+    "Vuelve despacio al centro y luego haz el otro lado.",
+    "Gira con la cintura, no con los brazos, y con poco peso.",
   ],
   ab_wheel: [
     "De rodillas, con las manos en la rueda bajo los hombros.",

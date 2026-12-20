@@ -15,7 +15,6 @@ import { FollowsContext } from "../followsDoor";
 import { OutfitTagEditor } from "./OutfitTagEditor";
 import { OutfitTagSheet } from "./OutfitTagSheet";
 
-jest.mock("../../gear/gearOn", () => ({ GEAR_ON: true }));
 jest.mock(
   "react-native-safe-area-context",
   () => jest.requireActual("react-native-safe-area-context/jest/mock").default,

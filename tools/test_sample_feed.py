@@ -3,6 +3,7 @@ of the repository and small made-up ones."""
 
 from __future__ import annotations
 
+import functools
 import json
 import math
 import re
@@ -29,6 +30,14 @@ from sample_feed import (
 
 # As the app accepts a username (apps/mobile/src/account/fields.ts).
 USERNAME = re.compile(r"^[A-Za-z0-9_.]{3,20}$")
+
+
+@functools.cache
+def seed_figures() -> tuple[Figure, ...]:
+    """The figures of the repository's seed catalogue, read once for every
+    test that needs them (TASK-559 C5a: the seed is 94 MB). Figures are
+    frozen and the tuple cannot change: no test sees another's changes."""
+    return tuple(read_catalogue(DEFAULT_SEED))
 
 
 def figure(city: str, shape: str, similarity: float, route_m: int = 5000) -> Figure:
@@ -103,7 +112,7 @@ def test_no_shape_comes_up_more_than_twice() -> None:
 
 
 def test_the_choice_does_not_depend_on_the_order_of_the_catalogue() -> None:
-    figures = read_catalogue(DEFAULT_SEED)
+    figures = seed_figures()
     again = choose(list(reversed(figures)))
     assert [f.id for f in choose(figures)] == [f.id for f in again]
 
@@ -133,7 +142,7 @@ def test_a_simplified_line_has_at_most_the_points_asked_for() -> None:
 
 
 def test_the_feed_of_the_seed_catalogue() -> None:
-    figures = read_catalogue(DEFAULT_SEED)
+    figures = seed_figures()
     posts = build(figures)
     by_id = {f.id: f for f in figures}
 
@@ -175,7 +184,7 @@ def test_runners_and_titles_are_enough_and_different() -> None:
 
 
 def test_the_file_is_json_as_prettier_writes_it(tmp_path: Path) -> None:
-    posts = build(read_catalogue(DEFAULT_SEED))
+    posts = build(seed_figures())
     text = to_json(posts)
     assert json.loads(text) == json.loads(json.dumps(posts))
     assert text.startswith('[\n  {\n    "id": ') and text.endswith("\n  }\n]\n")

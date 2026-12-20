@@ -142,8 +142,8 @@ export function clockText(startMin: number): string {
   return `${hours}:${minutes}`;
 }
 
-/** «1:05». */
-export function durationText(durationS: number): string {
+/** «1:05»: hours and minutes, as the form's «Length» is written. */
+export function hoursMinutesText(durationS: number): string {
   const minutes = Math.round(durationS / 60);
   return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`;
 }

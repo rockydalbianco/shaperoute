@@ -9,14 +9,20 @@ import { apiUrl } from "../api/apiUrl";
 import { OfflineMapsSetting } from "../engine/OfflineMapsSetting";
 import { GearSetting } from "../gear/GearSetting";
 import { t } from "../i18n";
+import { AppsDevicesSetting } from "../settings/AppsDevicesSetting";
 import { ApproveFollowersSetting } from "../settings/ApproveFollowersSetting";
 import { BodySetting } from "../settings/BodySetting";
+import { DataCopySetting } from "../settings/DataCopySetting";
 import { EmailSetting } from "../settings/EmailSetting";
 import { FeedbackSetting } from "../settings/FeedbackSetting";
+import { GallerySetting } from "../settings/GallerySetting";
+import { LiveMapSetting } from "../settings/LiveMapSetting";
 import { LanguageSetting } from "../settings/LanguageSetting";
 import { NotificationsSetting } from "../settings/NotificationsSetting";
 import { PhoneSetting } from "../settings/PhoneSetting";
 import { PostLinksSetting } from "../settings/PostLinksSetting";
+import { RateMuwRow } from "../settings/RateMuwRow";
+import { ShareMuwRow } from "../settings/ShareMuwRow";
 import { SportSetting } from "../settings/SportSetting";
 import { StyleSetting } from "../settings/StyleSetting";
 import { ToneSetting } from "../settings/ToneSetting";
@@ -26,7 +32,6 @@ import { Vo2MaxSetting } from "../settings/Vo2MaxSetting";
 import { InSettingsGroup, useSettingsGroup } from "../settings/settingsGroup";
 import { useFeedbackService } from "../settings/useFeedbackService";
 import { BlockedPeople } from "../social/BlockedPeople";
-import { StravaSetting } from "../strava/StravaSetting";
 import { MorningStretchSetting } from "../stretch/MorningStretchSetting";
 import {
   color,
@@ -114,7 +119,8 @@ function GroupCard({
  * works: none says «Soon» any more.
  * «Delete account» asks first, on the screen (ADR-0120: the API does not).
  * The blocks come one after the other as on the other pages (`Cascade`,
- * TASK-523 C1); the groups keep the glass of TASK-469.
+ * TASK-523 C1); the groups keep the glass of TASK-469. Every group is one
+ * card, sport, gear and Strava too (TASK-523 C2).
  */
 export function SettingsPage({
   user,
@@ -149,15 +155,24 @@ export function SettingsPage({
             {/* Whom the account blocked, to unblock (TASK-121); here and not on
                 the profile since TASK-457. */}
             <BlockedPeople />
+            {/* A copy of everything the account holds, asked here and
+                downloaded once ready (TASK-574 part C). */}
+            <DataCopySetting account={account} />
           </GroupCard>
         </Section>
       </Cascade>
-      {/* One block: Gear and Strava are nothing when off, and leave no gap. */}
-      <Cascade index={1} style={styles.page}>
-        <SportSetting />
-        {/* Shoes, bikes, skis and the rest, with their kilometres (TASK-486). */}
-        <GearSetting account={account} />
-        <StravaSetting />
+      {/* One card (TASK-523 C2): Gear and Strava are nothing when off, and
+          leave no row. */}
+      <Cascade index={1}>
+        <Section label={t("SPORT")} testID="settings-group-sport">
+          <GroupCard testID="settings-card-sport">
+            <SportSetting />
+            {/* Shoes, bikes, skis and the rest, with their kilometres (TASK-486). */}
+            <GearSetting account={account} />
+            {/* Strava's row, or «Apps and devices» with it inside (TASK-607). */}
+            <AppsDevicesSetting />
+          </GroupCard>
+        </Section>
       </Cascade>
       <Cascade index={2}>
         <Section label={t("PREFERENCES")} testID="settings-group-preferences">
@@ -172,6 +187,10 @@ export function SettingsPage({
             <Vo2MaxSetting account={account} />
             {/* Whether the links to one's posts work, kept by the API (TASK-455). */}
             <PostLinksSetting account={account} />
+            {/* «Public gallery», kept by the API, shown with GALLERY_ON (TASK-596). */}
+            <GallerySetting account={account} />
+            {/* Who sees one on the Live map, kept by the API, shown with LIVE_MAP_ON (TASK-592). */}
+            <LiveMapSetting account={account} />
             {/* Whether others may share a photo with one's track, kept by the API (TASK-525). */}
             <TrackPhotosRow account={account} />
             {/* Whether a follow waits for a yes, kept by the API (TASK-459). */}
@@ -189,7 +208,9 @@ export function SettingsPage({
           colour={color.section.feed}
           testID="settings-group-notifications"
         >
-          <NotificationsSetting user={user} account={account} />
+          <GroupCard testID="settings-card-notifications" endsInNote>
+            <NotificationsSetting user={user} account={account} />
+          </GroupCard>
         </Section>
       </Cascade>
       {/* A message to whoever runs MuW, kept and emailed (TASK-308). */}
@@ -211,7 +232,12 @@ export function SettingsPage({
       {/* The guide and the two legal texts, each on its own page (TASK-184). */}
       <Cascade index={5}>
         <Section label={t("ABOUT")} testID="settings-group-about">
-          <AboutRows onOpen={onAbout} />
+          <GroupCard testID="settings-card-about">
+            <AboutRows onOpen={onAbout} />
+            {/* The phone's sheet with getmuw.app, and the store's page (TASK-608). */}
+            <ShareMuwRow />
+            <RateMuwRow />
+          </GroupCard>
         </Section>
       </Cascade>
       {/* The ways out of the account, last. */}

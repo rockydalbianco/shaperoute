@@ -6,14 +6,23 @@
  */
 import plans from "@shaperoute/shared-types/fixtures/gym-plans.json";
 import session from "@shaperoute/shared-types/fixtures/session.json";
+import answer from "@shaperoute/shared-types/fixtures/my-plan-post.json";
 import type { GymPlan, Session } from "@shaperoute/shared-types";
-import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import {
+  act,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+} from "@testing-library/react-native";
+import type { ReactNode } from "react";
 
 import { ActivitiesContext, type ActivitiesDoor } from "../activities/activitiesDoor";
 import { loadPlanPosts } from "../api/planPosts";
 import { forgetPlans, mergePlans } from "../gym/plans";
 import { FollowsContext, type FollowsDoor } from "../social/followsDoor";
-import { PlanPostFlow } from "./PlanPostFlow";
+import { PlanPostFlow, usePlanPostOutbox } from "./PlanPostFlow";
 
 jest.mock(
   "react-native-safe-area-context",
@@ -164,4 +173,55 @@ test("with a network the post goes up and is remembered by its id", async () => 
   expect(loadPlanPosts()).toMatchObject([
     { state: "sent", id: "5b8e2f14-6a3d-4c97-9e01-2d7f4a8c6b30" },
   ]);
+});
+
+test("a plan posted while one goes up goes right after it (TASK-569)", async () => {
+  const calls: string[] = [];
+  let release: () => void = () => {};
+  let reached: () => void = () => {};
+  const firstOnItsWay = new Promise<void>((resolve) => {
+    reached = resolve;
+  });
+  let holdOne = true;
+  const fetchFn = jest.fn(async (url: string, init?: RequestInit) => {
+    calls.push(`${init?.method ?? "GET"} ${url}`);
+    if (holdOne) {
+      holdOne = false;
+      reached();
+      await new Promise<void>((resolve) => {
+        release = resolve;
+      });
+    }
+    return Response.json(answer);
+  }) as unknown as typeof fetch;
+  const door = {
+    apiUrl: "http://api",
+    account: {
+      state: { status: "signedIn", session: session as Session },
+      sessionEnded: jest.fn(),
+    },
+    openProfile: jest.fn(),
+  } as unknown as FollowsDoor;
+  const { result } = await renderHook(() => usePlanPostOutbox(fetchFn), {
+    wrapper: ({ children }: { children: ReactNode }) => (
+      <FollowsContext.Provider value={door}>{children}</FollowsContext.Provider>
+    ),
+  });
+  await act(async () => {
+    result.current.post(MUSCLE, "First", "everyone");
+  });
+  await firstOnItsWay;
+  await act(async () => {
+    result.current.post(LIFT_AND_RUN, "Second", "everyone");
+  });
+  release();
+  await waitFor(() => expect(calls).toHaveLength(2));
+  expect(calls.every((call) => call.startsWith("PUT http://api/me/plan-posts/"))).toBe(
+    true,
+  );
+  expect(new Set(calls).size).toBe(2);
+  // Both went up: each remembered by the id the API gave it.
+  await waitFor(() =>
+    expect(loadPlanPosts().map((one) => typeof one.id)).toEqual(["string", "string"]),
+  );
 });

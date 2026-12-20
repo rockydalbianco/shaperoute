@@ -108,8 +108,3 @@ export function profileBands(
     return bands;
   });
 }
-
-/** Whether any bar has a band. */
-export function hasBands(bands: readonly ProfileBand[][]): boolean {
-  return bands.some((bar) => bar.length > 0);
-}

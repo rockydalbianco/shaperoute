@@ -2,7 +2,8 @@ import type { GymCalendarWorkout, GymSession } from "@shaperoute/shared-types";
 
 import { exerciseName } from "../gym/catalog";
 import { sessionRequest, type Workout } from "../gym/workout";
-import { decimal, t } from "../i18n";
+import { planWeight } from "../gym/planUnits";
+import { t } from "../i18n";
 import type { Language } from "../i18n/languages";
 import { buildCoachInput, type CoachRaw } from "./coachData";
 import { allTips, type Tip } from "./rules";
@@ -83,11 +84,11 @@ export function nextTimeTip(raw: CoachRaw, workout: Workout): Tip | null {
   );
 }
 
-/** «Next time: Bench press 62.5 kg». */
+/** «Next time: Bench press 62.5 kg», «… 137.8 lb» with miles in
+ * «Settings» (TASK-571 part C), as the sets and the plans write it. */
 export function nextTimeText(tip: Tip, language: Language): string {
-  const kg = tip.values.kg ?? 0;
-  return t("Next time: {exercise} {kg} kg", {
+  return t("Next time: {exercise} {load}", {
     exercise: exerciseName({ exercise: tip.exercise ?? "" }, language),
-    kg: Number.isInteger(kg) ? String(kg) : decimal(kg),
+    load: planWeight(tip.values.kg ?? 0),
   });
 }

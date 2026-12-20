@@ -1,7 +1,7 @@
 import type { GymPlanTarget } from "@shaperoute/shared-types";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { decimal, t } from "../i18n";
+import { t } from "../i18n";
 import type { Sport } from "../settings/sport";
 import {
   color,
@@ -12,6 +12,7 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { useUnits } from "../units/useUnits";
 import {
   beyondDraw,
   DRAW_MAX_M,
@@ -21,6 +22,7 @@ import {
   outingTitle,
 } from "./outingDay";
 import { usePlanReminders } from "./planReminder";
+import { planDistance } from "./planUnits";
 import { type TodayWorkout, todayPlans, useKeptPlans } from "./plans";
 
 /**
@@ -32,20 +34,17 @@ import { type TodayWorkout, todayPlans, useKeptPlans } from "./plans";
  * in the gym's page, where it turns «Draw» to that sport.
  */
 
-/** «60 km», «1000 m». */
+/** «60 km», «37,3 mi» with miles, «1000 m» of climb. */
 function targetText(target: GymPlanTarget): string {
   if (target.climb_m !== undefined) {
     return `${target.climb_m} m`;
   }
-  const km = (target.distance_m ?? 0) / 1000;
-  return `${Number.isInteger(km) ? String(km) : decimal(km)} km`;
+  return planDistance(target.distance_m ?? 0);
 }
 
+/** «45 km», «28 mi», «800 m»: in the units of «Settings» (TASK-539 C). */
 function kmText(metres: number): string {
-  const km = metres / 1000;
-  return metres < 1000
-    ? `${metres} m`
-    : `${Number.isInteger(km) ? String(km) : decimal(km)} km`;
+  return planDistance(metres);
 }
 
 /** The day out of today of the plans, in `sport`'s «Draw». */
@@ -72,6 +71,8 @@ export function OutingToday({
   today: TodayWorkout;
   onRecord?: () => void;
 }) {
+  // A new render when «Settings» changes the units.
+  useUnits();
   const outing = today.outing;
   if (outing === undefined) {
     return null;
@@ -122,7 +123,7 @@ export function OutingToday({
       true,
     );
   } else if (climb) {
-    // «Cerca almeno 600 m di salita»: the hike drawn with its km, or free.
+    // «Cerca almeno 600 m di salita»: the hike drawn with its distance, or free.
     body = (
       <>
         <Text style={styles.strong}>
@@ -132,13 +133,13 @@ export function OutingToday({
           {draw === null
             ? t("Record freely and see how much climb is left.")
             : t(
-                "Draw draws the hike with its km ({km}); the climb depends on where you start. Or record freely and see how much climb is left.",
-                { km: kmText(draw) },
+                "Draw draws the hike with its distance ({distance}); the climb depends on where you start. Or record freely and see how much climb is left.",
+                { distance: kmText(draw) },
               )}
         </Text>
         {draw !== null &&
           button(
-            t("Draw the hike · {km}", { km: kmText(draw) }),
+            t("Draw the hike · {distance}", { distance: kmText(draw) }),
             drawIt,
             "plan-today-draw",
             true,

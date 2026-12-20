@@ -1,6 +1,7 @@
 import type { LatLon } from "@shaperoute/shared-types";
 
 import { fromLngLat } from "../map/coordinates";
+import { isRecord } from "../api/guards";
 
 /**
  * Place search with Photon (ADR-0029): OpenStreetMap data, no key, fair use
@@ -102,8 +103,4 @@ function toPlace(feature: unknown): Place | null {
   }
   const label = placeLabel(feature.properties);
   return label ? { label, point: fromLngLat([coordinates[0], coordinates[1]]) } : null;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
 }

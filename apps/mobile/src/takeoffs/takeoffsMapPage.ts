@@ -1,14 +1,11 @@
 import type { FlyingSite } from "@shaperoute/shared-types";
 
 import type { Language } from "../i18n/languages";
-import {
-  MAPLIBRE_CSS_SRI,
-  MAPLIBRE_CSS_URL,
-  MAPLIBRE_JS_SRI,
-  MAPLIBRE_JS_URL,
-} from "../map/mapPage";
+import { MAPLIBRE_SCRIPT_SLOT, MAPLIBRE_STYLE_SLOT } from "../map/mapPage";
 import { mapStyleFor } from "../map/mapStyle";
 import type { Palette } from "../theme/tokens";
+import { toScript } from "../ui/toScript";
+import { isFiniteNumber } from "../api/guards";
 
 /**
  * The map of takeoffs (TASK-493 part C, ADR-0400): MapLibre in a WebView,
@@ -34,10 +31,6 @@ export const NAMES_ZOOM = 11;
 export const DOT_RADIUS = 6;
 export const SELECTED_RADIUS = 10;
 export const ATTRIBUTION = "© OpenStreetMap contributors";
-
-function toScript(value: unknown): string {
-  return JSON.stringify(value).replace(/</g, "\\u003c");
-}
 
 /** The sites as the page draws them. */
 export function sitesCollection(sites: readonly FlyingSite[]): unknown {
@@ -65,7 +58,7 @@ export function buildTakeoffsMapPage(
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<link rel="stylesheet" href="${MAPLIBRE_CSS_URL}" integrity="${MAPLIBRE_CSS_SRI}" crossorigin="anonymous">
+${MAPLIBRE_STYLE_SLOT}
 <style>
   html, body, #map { margin: 0; width: 100%; height: 100%; background: ${palette.map.background}; }
   .maplibregl-ctrl.maplibregl-ctrl-attrib { font-size: 10px; }
@@ -73,7 +66,7 @@ export function buildTakeoffsMapPage(
 </head>
 <body>
 <div id="map"></div>
-<script src="${MAPLIBRE_JS_URL}" integrity="${MAPLIBRE_JS_SRI}" crossorigin="anonymous"></script>
+${MAPLIBRE_SCRIPT_SLOT}
 <script>
   var STYLE = ${toScript(style)};
   var NONE = { type: "FeatureCollection", features: [] };
@@ -229,9 +222,6 @@ export type TakeoffsMapMessage =
     }
   | { type: "site"; id: number };
 
-const isNumber = (value: unknown): value is number =>
-  typeof value === "number" && Number.isFinite(value);
-
 export function parseTakeoffsMapMessage(data: string): TakeoffsMapMessage | null {
   try {
     const message: unknown = JSON.parse(data);
@@ -244,11 +234,11 @@ export function parseTakeoffsMapMessage(data: string): TakeoffsMapMessage | null
     }
     if (
       one.type === "box" &&
-      isNumber(one.south) &&
-      isNumber(one.west) &&
-      isNumber(one.north) &&
-      isNumber(one.east) &&
-      isNumber(one.zoom)
+      isFiniteNumber(one.south) &&
+      isFiniteNumber(one.west) &&
+      isFiniteNumber(one.north) &&
+      isFiniteNumber(one.east) &&
+      isFiniteNumber(one.zoom)
     ) {
       return {
         type: "box",
@@ -259,7 +249,7 @@ export function parseTakeoffsMapMessage(data: string): TakeoffsMapMessage | null
         zoom: one.zoom,
       };
     }
-    if (one.type === "site" && isNumber(one.id) && Number.isInteger(one.id)) {
+    if (one.type === "site" && isFiniteNumber(one.id) && Number.isInteger(one.id)) {
       return { type: "site", id: one.id };
     }
     return null;

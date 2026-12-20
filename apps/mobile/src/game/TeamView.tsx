@@ -5,13 +5,13 @@ import type {
   GameTeam,
 } from "@shaperoute/shared-types";
 import { useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 
 import { sessionEnded } from "../account/messages";
-import { personPhotoUri } from "../api/people";
+import { personPhotoSource } from "../api/people";
 import { t } from "../i18n";
 import type { Language } from "../i18n/languages";
-import { Avatar } from "../profile/Avatar";
+import { PersonPhoto } from "../profile/PersonPhoto";
 import { useFollowsDoor } from "../social/followsDoor";
 import {
   color,
@@ -21,6 +21,7 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { BackButton } from "../ui/BackButton";
 import { Tap } from "../ui/Tap";
 import type { Units } from "../units/units";
 import { ChallengeView } from "./ChallengeView";
@@ -157,15 +158,7 @@ export function TeamView({
   return (
     <View style={styles.view} testID="team-view">
       <View style={styles.header}>
-        <Tap
-          style={styles.back}
-          onPress={onBack}
-          accessibilityRole="button"
-          accessibilityLabel={t("Back")}
-          testID="team-back"
-        >
-          <Text style={styles.backText}>←</Text>
-        </Tap>
+        <BackButton onPress={onBack} testID="team-back" />
         <Text style={styles.name} accessibilityRole="header" numberOfLines={1}>
           {team?.name ?? t("Challenges")}
         </Text>
@@ -266,10 +259,10 @@ export function TeamView({
               }
               testID={`member-${member.public_id}`}
             >
-              <Avatar
-                name={member.username}
+              <PersonPhoto
+                person={member}
                 size={PHOTO_SIDE}
-                photo={personPhotoUri(member)}
+                source={personPhotoSource(apiUrl, token, member, apiKey)}
               />
               <Text style={styles.memberName} numberOfLines={1}>
                 {member.username}
@@ -342,19 +335,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: space.sm,
-  },
-  back: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: radius.pill,
-    backgroundColor: color.surfaceRaised,
-  },
-  backText: {
-    color: color.text,
-    fontSize: fontSize.input,
-    fontWeight: fontWeight.bold,
   },
   name: {
     flex: 1,

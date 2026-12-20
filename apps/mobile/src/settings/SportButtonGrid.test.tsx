@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
 
+import { t } from "../i18n";
 import {
   ALL_SPORTS,
   loadSport,
@@ -190,11 +191,12 @@ test("VoiceOver reads each tile's name and state, never the emoji alone", async 
     const tile = screen.getByTestId(`sport-tile-${option.id}`);
     if (option.ready) {
       expect(tile.props.accessibilityRole).toBe("radio");
-      expect(tile.props.accessibilityLabel).toBe(option.name);
+      expect(tile.props.accessibilityLabel).toBe(t(option.name));
       expect(tile.props.accessibilityState).toEqual({ checked: option.id === "run" });
     } else {
       expect(tile.props.accessible).toBe(true);
-      expect(tile.props.accessibilityLabel).toBe(`${option.name}, coming soon`);
+      // «Football@@sport» is read «Football» (TASK-552).
+      expect(tile.props.accessibilityLabel).toBe(`${t(option.name)}, coming soon`);
     }
   }
   // The family titles are headers, the panel a group of radios.
@@ -212,19 +214,19 @@ test("on a common phone the sports' rows fit the panel; what does not, scrolls",
       0,
     );
   const row = tileHeight(tileWidth(390));
-  // Eight rows of three in place of ten of two: what a store build shows,
-  // the sports that are ready, fits. The eighth is yoga, the fourth of
-  // «Other», where the user keeps it (TASK-531 part B4, «Sì, lì va bene»);
-  // with the families' titles and «Food» the panel scrolled there already.
+  // Nine rows of three in place of twelve of two: what a store build shows.
+  // Eight fitted until the four water sports came beside the paddle and the
+  // swim (TASK-533 part B3): now the last row, yoga, the fourth of «Other»
+  // where the user keeps it (TASK-531 part B4, «Sì, lì va bene»), is the one
+  // that scrolls; with the families' titles and «Food» the panel scrolled
+  // there already.
   const store = rowsOf(shownSports(ALL_SPORTS, true));
-  expect(store).toBe(8);
-  expect(store * row).toBeLessThan(max);
-  // Nine with the four water sports beside the paddle and the swim
-  // (TASK-533 part B), «Soon» in a try-out build: its last row is the one
-  // that scrolls there.
+  expect(store).toBe(9);
+  expect((store - 1) * row).toBeLessThan(max);
+  // A try-out build shows the six field sports too, «Soon» (TASK-552 part
+  // B1): two rows of «On the field» more, which scroll as the last one did.
   const rows = rowsOf(SPORTS);
-  expect(rows).toBe(9);
-  expect((rows - 1) * row).toBeLessThan(max);
+  expect(rows).toBe(11);
   expect(
     groupSports(SPORTS)
       .at(-1)

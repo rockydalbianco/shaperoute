@@ -359,6 +359,60 @@
           "climb_m": 1000
         }
       }
+    },
+    {
+      "key": "pl00000000000007",
+      "name": "Toward 10 km with shapes",
+      "days": [2, 4, 7],
+      "position": 6,
+      "updated_at": "2026-12-08T10:00:00Z",
+      "items": [],
+      "program": {
+        "starts_on": "2026-12-07",
+        "weeks": 8,
+        "mode": "same",
+        "step_kg": 0,
+        "sessions": [
+          {
+            "day": 2,
+            "name": "Easy run · 4 km",
+            "items": [],
+            "run": {
+              "kind": "easy",
+              "distance_m": 4000
+            }
+          },
+          {
+            "day": 4,
+            "name": "Intervals · 6 × 400 m",
+            "items": [],
+            "run": {
+              "kind": "intervals",
+              "reps": 6,
+              "rep_m": 400
+            }
+          },
+          {
+            "day": 7,
+            "name": "Long run · 6 km",
+            "items": [],
+            "run": {
+              "kind": "long",
+              "distance_m": 6000
+            }
+          }
+        ],
+        "custom": [],
+        "runner": {
+          "pace_10k_s": 360,
+          "long_m": 6000
+        },
+        "target": {
+          "sport": "run",
+          "distance_m": 10000
+        },
+        "shapes": "v1"
+      }
     }
   ]
 }

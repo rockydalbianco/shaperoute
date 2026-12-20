@@ -402,7 +402,7 @@ function Form({
                 onPress={() => setAccess(one)}
                 disabled={off}
                 accessibilityRole="radio"
-                accessibilityState={{ selected: access === one, disabled: off }}
+                accessibilityState={{ checked: access === one, disabled: off }}
                 testID={`group-access-${one}`}
               >
                 <Text

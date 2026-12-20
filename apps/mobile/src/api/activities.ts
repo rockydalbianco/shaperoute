@@ -9,6 +9,7 @@ import type {
 } from "@shaperoute/shared-types";
 
 import { type AccountOutcome, ask } from "./accounts";
+import { isFiniteNumber, isNullable, isRecord } from "./guards";
 
 /**
  * The runs an account recorded (TASK-172): GET, PUT and DELETE
@@ -325,20 +326,34 @@ type SaveOptions = Options & {
   offsetAt?: (ms: number) => number;
 };
 
+/** The most activities a page of the list holds (`MAX_PAGE_SIZE` of the
+ * API): what a reader of days far back asks for (TASK-538). */
+export const MAX_ACTIVITIES_PAGE = 50;
+
+type PageOptions = Options & {
+  /** How many activities the page holds; the API's own page without it. */
+  limit?: number;
+};
+
 /** GET /me/activities: a page, the first without a `cursor`. */
 export function fetchActivities(
   baseUrl: string,
   token: string,
   cursor: string | null = null,
-  options: Options = {},
+  options: PageOptions = {},
 ): Promise<AccountOutcome<ActivitiesPage>> {
-  const query = cursor === null ? "" : `?cursor=${encodeURIComponent(cursor)}`;
+  const { limit, ...asked } = options;
+  const params = [
+    ...(cursor === null ? [] : [`cursor=${encodeURIComponent(cursor)}`]),
+    ...(limit === undefined ? [] : [`limit=${limit}`]),
+  ];
+  const query = params.length === 0 ? "" : `?${params.join("&")}`;
   return ask(
     baseUrl,
     `/me/activities${query}`,
     { method: "GET", token },
     isActivitiesPage,
-    options,
+    asked,
   );
 }
 
@@ -436,10 +451,6 @@ function isEmpty(body: unknown, status: number): body is null {
   return status === 204 && body === null;
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
-
 function isPoint(value: unknown): value is LatLon {
   return (
     Array.isArray(value) &&
@@ -456,9 +467,8 @@ function isText(value: unknown): value is string | null {
   return value === null || typeof value === "string";
 }
 
-function isNumber(value: unknown): value is number | null {
-  return value === null || typeof value === "number";
-}
+/** A number of the answer, or null for none. */
+const isNumberOrNull = isNullable(isFiniteNumber);
 
 function isPause(value: unknown): value is SavedPause {
   return (
@@ -503,11 +513,11 @@ function hasFields(body: Record<string, unknown>): boolean {
     isText(body.title) &&
     typeof body.distance_m === "number" &&
     typeof body.duration_s === "number" &&
-    isNumber(body.score) &&
-    isNumber(body.fidelity) &&
-    (body.rotation_deg === undefined || isNumber(body.rotation_deg)) &&
+    isNumberOrNull(body.score) &&
+    isNumberOrNull(body.fidelity) &&
+    (body.rotation_deg === undefined || isNumberOrNull(body.rotation_deg)) &&
     (body.source === undefined || typeof body.source === "string") &&
-    (body.climb_m === undefined || isNumber(body.climb_m))
+    (body.climb_m === undefined || isNumberOrNull(body.climb_m))
   );
 }
 
@@ -524,7 +534,7 @@ export function isActivityDetail(body: unknown): body is ActivityDetail {
   return (
     isRecord(body) &&
     hasFields(body) &&
-    isNumber(body.similarity) &&
+    isNumberOrNull(body.similarity) &&
     (body.points === null || isLine(body.points)) &&
     isLine(body.track) &&
     body.track.length >= 2 &&

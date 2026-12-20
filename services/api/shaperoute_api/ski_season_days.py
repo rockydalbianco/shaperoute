@@ -30,7 +30,7 @@ from shaperoute_api.drawings import PhotoBody, in_order, photo_url
 from shaperoute_api.schemas import ErrorBody
 from shaperoute_api.ski_day_parts import StoredPartBody, stored_parts
 from shaperoute_api.ski_days import SNOW_TYPES, SkiDayResortBody, SnowType
-from shaperoute_api.ski_season import season_bounds, vertical_of
+from shaperoute_api.ski_season import PARTS_COLUMN, season_bounds, vertical_of
 
 # More days than a winter has: the latest are given.
 MAX_DAYS = 400
@@ -167,7 +167,7 @@ def add_ski_days_route(router: APIRouter) -> None:
         with accounts.database.connect() as conn:
             rows: list[Mapping[str, Any]] = conn.execute(
                 "SELECT r.key, r.started_at, r.distance_m, r.duration_s, r.place,"
-                " r.snow, rs.stats, s.id AS resort_id, s.name AS resort_name,"
+                f" r.snow, {PARTS_COLUMN}, s.id AS resort_id, s.name AS resort_name,"
                 " d.id AS drawing_id"
                 " FROM runs r"
                 " LEFT JOIN run_stats rs ON rs.run_id = r.id"

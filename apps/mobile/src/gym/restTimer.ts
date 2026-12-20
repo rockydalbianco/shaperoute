@@ -8,6 +8,8 @@
  * after a set.
  */
 
+import { clockText } from "../units/duration";
+
 /** The durations offered, in seconds. */
 export const REST_CHOICES_S: readonly number[] = [30, 60, 90, 120, 180];
 
@@ -80,7 +82,5 @@ export function restFor(
 /** «1:30», «0:05»: what is left, rounded up, so «0:00» shows only at the
  * end. */
 export function restClock(leftMs: number): string {
-  const seconds = Math.ceil(Math.max(0, leftMs) / 1000);
-  const minutes = Math.floor(seconds / 60);
-  return `${minutes}:${String(seconds % 60).padStart(2, "0")}`;
+  return clockText(leftMs / 1000, { rounding: "ceil", hours: false });
 }

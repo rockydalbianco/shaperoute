@@ -164,3 +164,109 @@ class WindGrid:
 def speed_and_from(u: float, v: float) -> tuple[float, int]:
     """Speed in m/s and the direction the wind comes from, degrees."""
     return math.hypot(u, v), round(math.degrees(math.atan2(-u, -v)) % 360) % 360
+
+
+SURFACE = "surface"
+
+
+@dataclass(frozen=True)
+class SurfaceGrid:
+    """The wind 10 m above the ground and its gusts (TASK-533 part D1b,
+    ADR-0428 precisazione D): one model run of one source over one area,
+    hour by hour, in signed bytes of UNIT_MS like WindGrid. The gust is the
+    strongest of the hour before (ICON-D2) or of the 3 hours before
+    (ECMWF), MISSING where the model gives none (at the run's start)."""
+
+    source: str
+    area: str
+    run: datetime
+    hours: tuple[int, ...]
+    lat0: float
+    lon0: float
+    dlat: float
+    dlon: float
+    u: np.ndarray  # int8 (hours, nlat, nlon)
+    v: np.ndarray
+    gust: np.ndarray
+
+    @property
+    def shape(self) -> tuple[int, int]:
+        return int(self.u.shape[1]), int(self.u.shape[2])
+
+    def covers(self, lat: float, lon: float) -> bool:
+        nlat, nlon = self.shape
+        return (
+            self.lat0 <= lat <= self.lat0 + (nlat - 1) * self.dlat
+            and self.lon0 <= lon <= self.lon0 + (nlon - 1) * self.dlon
+        )
+
+    def _nearest(self, lat: float, lon: float) -> tuple[int, int]:
+        nlat, nlon = self.shape
+        i = min(nlat - 1, max(0, round((lat - self.lat0) / self.dlat)))
+        j = min(nlon - 1, max(0, round((lon - self.lon0) / self.dlon)))
+        return i, j
+
+    def has_wind(self, lat: float, lon: float) -> bool:
+        """Whether the model has a wind at the grid point nearest (lat, lon):
+        not outside it, not in ICON's empty rim."""
+        i, j = self._nearest(lat, lon)
+        return MISSING not in (int(self.u[0, i, j]), int(self.v[0, i, j]))
+
+    def at(
+        self, lat: float, lon: float
+    ) -> list[tuple[tuple[float, float] | None, float | None]]:
+        """At the grid point nearest (lat, lon), hour by hour: (u, v) in
+        m/s or None, and the gust in m/s or None."""
+        i, j = self._nearest(lat, lon)
+        out: list[tuple[tuple[float, float] | None, float | None]] = []
+        for h in range(len(self.hours)):
+            u = int(self.u[h, i, j])
+            v = int(self.v[h, i, j])
+            gust = int(self.gust[h, i, j])
+            wind = None if MISSING in (u, v) else (u * UNIT_MS, v * UNIT_MS)
+            out.append((wind, None if gust == MISSING else gust * UNIT_MS))
+        return out
+
+    def save(self, path: Path) -> None:
+        """To `path`, whole or not at all: written beside, then swapped."""
+        meta = {
+            "kind": SURFACE,
+            "source": self.source,
+            "area": self.area,
+            "run": self.run.isoformat(),
+            "hours": list(self.hours),
+            "lat0": self.lat0,
+            "lon0": self.lon0,
+            "dlat": self.dlat,
+            "dlon": self.dlon,
+        }
+        beside = path.with_name(path.name + ".part")
+        with open(beside, "wb") as out:
+            np.savez_compressed(
+                out,
+                u=self.u,
+                v=self.v,
+                gust=self.gust,
+                meta=np.array(json.dumps(meta)),
+            )
+        os.replace(beside, path)
+
+    @staticmethod
+    def load(path: Path) -> SurfaceGrid:
+        with np.load(path) as kept:
+            meta = json.loads(str(kept["meta"]))
+            if meta.get("kind") != SURFACE:
+                raise ValueError("not a surface wind")
+            return SurfaceGrid(
+                meta["source"],
+                meta["area"],
+                datetime.fromisoformat(meta["run"]),
+                tuple(meta["hours"]),
+                meta["lat0"],
+                meta["lon0"],
+                meta["dlat"],
+                meta["dlon"],
+                kept["u"],
+                kept["v"],
+                kept["gust"],
+            )

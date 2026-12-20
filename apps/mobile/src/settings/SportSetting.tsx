@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { t } from "../i18n";
@@ -13,7 +13,7 @@ import {
   space,
 } from "../theme/tokens";
 import { Tap } from "../ui/Tap";
-import { useSettingsGroup } from "./settingsGroup";
+import { InSettingsGroup, useSettingsGroup } from "./settingsGroup";
 import {
   loadSport,
   runActivityOf,
@@ -39,6 +39,8 @@ type Props = {
  */
 export function SportSetting({ sports = SPORTS }: Props) {
   const group = useSettingsGroup();
+  // In the card of «Settings» the group's name says «SPORT» (TASK-523 C2).
+  const inCard = useContext(InSettingsGroup);
   const [chosen, setChosen] = useState<Sport>(() => loadSport(sports));
   const [open, setOpen] = useState(false);
   const current = sports.find((option) => option.id === chosen) ?? sports[0];
@@ -49,7 +51,7 @@ export function SportSetting({ sports = SPORTS }: Props) {
   };
   return (
     <View style={styles.section}>
-      <Text style={styles.label}>{t("SPORT")}</Text>
+      {!inCard && <Text style={styles.label}>{t("SPORT")}</Text>}
       <Tap
         style={[styles.row, group]}
         onPress={() => setOpen(true)}

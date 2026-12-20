@@ -20,11 +20,12 @@ import os
 import threading
 import time
 from collections import deque
-from collections.abc import Awaitable, Callable, Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 
-from fastapi import FastAPI, Request, Response
+from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
+from starlette.types import ASGIApp, Receive, Scope, Send
 
 from shaperoute_api.schemas import ErrorBody, ErrorCode
 
@@ -40,13 +41,20 @@ WINDOW_S = 60.0
 # page Strava sends the browser back to (strava.py, TASK-187): a browser has
 # no key, and the page does nothing without the state the API gave the app.
 # So do the pages of the links of an email: «Don't send me these emails»
-# (away_email.py, TASK-284; notice_email.py, TASK-262 B), a report's
+# (away_email.py, TASK-284; notice_email.py, TASK-262 B; safety_email.py,
+# TASK-597, for addresses that may not be MuW's, and its «Accept», part A4),
+# a report's
 # (report_email.py, TASK-291), and those that confirm an address and choose
 # a new password (account_email.py, TASK-300). None does anything without
 # the token of its email. So does the page of a live share (live_shares.py,
 # TASK-424), which shows nothing without the token of its link, and the page
 # of a post opened by its link (post_links.py, TASK-455): only a drawing
-# every member sees already, of an owner who leaves the links on.
+# every member sees already, of an owner who leaves the links on. So does
+# the page the contacts of a safety check-in open (safety_checkins.py,
+# TASK-597): nothing without the token of their warning, and nothing the
+# live share's own page does not show. And the review of a drawing for the
+# public gallery (gallery_review.py, TASK-596): nothing without the token
+# of its email.
 OPEN_PATHS = frozenset(
     {
         "/health",
@@ -57,10 +65,20 @@ OPEN_PATHS = frozenset(
         "/email/confirm",
         "/password/reset",
         "/live",
+        "/live/checkin",
+        "/safety-email/stop",
+        "/safety-email/accept",
         "/post",
+        "/gallery-review",
     }
 )
 LIMITED_METHODS = frozenset({"POST"})
+
+# MuW in a browser (TASK-594 part S, web_session.py): a request that came
+# with the web key from the web app's own origin was checked there, before
+# `CheckAccess`, and carries this mark in its scope. Nothing a client sends
+# can put it there. The limit on POSTs applies to it as to any other.
+WEB_MARK = "muw.web"
 
 WRONG_KEY = f"Missing or wrong API key: send it in the {KEY_HEADER} header."
 TOO_MANY = "Too many requests in a minute: wait a moment and try again."
@@ -107,6 +125,11 @@ class Access:
         return sent is not None and hmac.compare_digest(
             sent.encode(), self.key.encode()
         )
+
+
+def from_web(scope: Scope) -> bool:
+    """Whether web_session.py let the request in (TASK-594 part S)."""
+    return scope.get(WEB_MARK) is True
 
 
 class RateLimiter:
@@ -158,18 +181,42 @@ def protect(
     environment's."""
     rules = access if access is not None else Access.from_env()
     limiter = RateLimiter(rules.posts_per_minute, clock=clock)
+    app.add_middleware(CheckAccess, rules=rules, limiter=limiter)
 
-    @app.middleware("http")
-    async def check_access(
-        request: Request, call_next: Callable[[Request], Awaitable[Response]]
-    ) -> Response:
+
+class CheckAccess:
+    """The check of `protect`, as a plain ASGI middleware (TASK-555 part D2):
+    the request goes on as it came, the answer comes back as the app sends
+    it. As `@app.middleware("http")` it cost about 0.2 ms a request (a task
+    group and a stream in memory each), and sent big files in pieces."""
+
+    def __init__(self, app: ASGIApp, rules: Access, limiter: RateLimiter) -> None:
+        self.app = app
+        self.rules = rules
+        self.limiter = limiter
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        request = Request(scope)
+        refused = self.refused(request)
+        if refused is not None:
+            await refused(scope, receive, send)
+            return
+        await self.app(scope, receive, send)
+
+    def refused(self, request: Request) -> JSONResponse | None:
+        """The answer that stops `request`; None when it goes on."""
         if request.url.path in OPEN_PATHS:
-            return await call_next(request)
-        if not rules.allows(request.headers.get(KEY_HEADER)):
+            return None
+        if not from_web(request.scope) and not self.rules.allows(
+            request.headers.get(KEY_HEADER)
+        ):
             return refuse(401, "unauthorized", WRONG_KEY)
         if request.method in LIMITED_METHODS:
             client = request.client.host if request.client else "unknown"
-            wait = limiter.wait_s(client)
+            wait = self.limiter.wait_s(client)
             if wait > 0:
                 return refuse(
                     429,
@@ -177,4 +224,4 @@ def protect(
                     TOO_MANY,
                     **{"Retry-After": str(math.ceil(wait))},
                 )
-        return await call_next(request)
+        return None

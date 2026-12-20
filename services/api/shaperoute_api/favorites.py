@@ -52,7 +52,7 @@ from shaperoute_api.route_archive import count_favorite
 from shaperoute_api.schemas import (
     ACTIVITY_DESCRIPTION,
     MAX_ON_FOOT,
-    MAX_WALKS,
+    MAX_ROUTE_WALKS,
     ErrorBody,
     Stretch,
     Walk,
@@ -86,7 +86,7 @@ class FavoriteRequestBody(BaseModel):
     route_m: int = Field(gt=0, le=MAX_ROUTE_M)
     similarity: float = Field(ge=0, le=1)
     points: list[LatLon] = Field(min_length=2, max_length=MAX_POINTS)
-    walks: list[Walk] = Field(default_factory=list, max_length=MAX_WALKS)
+    walks: list[Walk] = Field(default_factory=list, max_length=MAX_ROUTE_WALKS)
     """RouteResult.walks, for a word with the pen up (TASK-199); missing
     from an older app."""
     on_foot: list[Stretch] = Field(default_factory=list, max_length=MAX_ON_FOOT)
@@ -247,7 +247,7 @@ class Favorites:
         with self.database.connect() as conn:
             rows = conn.execute(
                 f"SELECT {COLUMNS} FROM favorites WHERE user_id = %s"
-                f" AND {reads.sql('activity')}"
+                f" AND {reads.routes_sql('activity')}"
                 " ORDER BY created_at DESC, id DESC",
                 (user_id,),
             ).fetchall()

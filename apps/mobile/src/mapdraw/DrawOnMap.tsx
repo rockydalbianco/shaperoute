@@ -31,7 +31,14 @@ import { distanceLabel } from "../units/format";
 import type { Anchoring } from "./anchoring";
 import type { Placed } from "./figure";
 import { FigureTiles } from "./FigureTiles";
+import type { GuideState } from "./guide";
+import { GuideControls } from "./GuideControls";
+import type { HistoryState } from "./history";
+import { HistoryButton } from "./HistorySheet";
+import type { AnchoringWithMagnet } from "./magnet";
+import { MagnetSwitch } from "./MagnetSwitch";
 import { placedTile } from "./resultFigure";
+import { hasTapped } from "./tapped";
 import { normalDeg, TURN_STEP_DEG, turnOf } from "./turn";
 import type { CanvasProblem, PiecesState } from "./useMapCanvas";
 
@@ -41,6 +48,7 @@ const MODES = [
   { value: "line", label: tLater("Line") },
   { value: "erase", label: tLater("Erase") },
   { value: "move", label: tLater("Move") },
+  { value: "measure", label: tLater("Measure") },
 ] as const;
 
 /** What the fingers do, said under the switch: with «Draw», a first line
@@ -59,7 +67,16 @@ const HINTS: Record<CanvasMode, string> = {
   move: tLater(
     "Drag the figure or the map. Hold a line still, then drag to bend it. Two fingers resize and turn it.",
   ),
+  // The ruler (TASK-347 part E4): it never changes the drawing.
+  measure: tLater(
+    "Tap two points to measure the distance as the crow flies. Tap again to start over.",
+  ),
 };
+/** With «Move» on a drawing with a line tapped point by point (TASK-347
+ * part E2): its corners move one by one. */
+const ON_CORNERS = tLater(
+  "Drag the figure or the map. Hold a line or a corner still, then drag it. Two fingers resize and turn it.",
+);
 const ON_FIGURE = tLater("Each new line joins the drawing. Two fingers move the map.");
 /** With «Move» on two pieces or more (TASK-402 part B). */
 const AMONG_PIECES = tLater(
@@ -109,8 +126,15 @@ type Props = {
   pieces?: PiecesState;
   /** A drawing anchored to the roads as it is drawn (TASK-347 part C):
    * «Snapping to roads…» or the score over the distance, and the notice of
-   * a stroke in the fields. None leaves them out. */
-  anchoring?: Anchoring;
+   * a stroke in the fields. None leaves them out. With the magnet (part
+   * E1), its switch over them. */
+  anchoring?: AnchoringWithMagnet;
+  /** «Trace a photo» (TASK-347 part E3): the photo under the figure, and
+   * what moves it; «Draw route» takes it away. None leaves it out. */
+  guide?: GuideState;
+  /** «History» (TASK-347 part E5): the steps with their tools, and «go back
+   * to» one, by «Redo». None leaves it out. */
+  history?: HistoryState;
 };
 
 /**
@@ -124,7 +148,9 @@ type Props = {
  * chosen «Delete piece» after its angle (TASK-402 part B). A drawing anchored
  * to the roads (TASK-347 part C): «Snapping to roads…» while a stroke is
  * anchored, then how closely the roads follow it, over the distance; a
- * stroke in the fields says so in the note.
+ * stroke in the fields says so in the note. A figure asked anchored has
+ * «Magnet: Faithful | Normal | Roads» over that line (part E1). Under the
+ * tiles, «Trace a photo» (part E3). After «Redo», «History» (part E5).
  */
 export function DrawOnMap({
   mode,
@@ -145,6 +171,8 @@ export function DrawOnMap({
   onTurn,
   pieces,
   anchoring,
+  guide,
+  history,
 }: Props) {
   // What the angle and the tiles are of: the piece chosen, or the figure.
   const chosen = pieces?.chosen ?? null;
@@ -164,6 +192,7 @@ export function DrawOnMap({
       <View style={styles.top}>
         <Step label={t("Undo")} onPress={onUndo} enabled={canUndo} />
         <Step label={t("Redo")} onPress={onRedo} enabled={canRedo} />
+        {history !== undefined ? <HistoryButton history={history} /> : null}
         <View style={styles.gap} />
         <Step label={t("Clear all")} onPress={askClear} enabled={placed !== null} />
       </View>
@@ -179,6 +208,7 @@ export function DrawOnMap({
         // A line joins a drawing or a photo; on a shape it is a new drawing.
         onFigure={placed !== null && placed.figure.kind !== "shape"}
         amongPieces={(pieces?.count ?? 0) > 1}
+        corners={placed !== null && hasTapped(placed.figure)}
         photo={photo}
         problem={problem}
         offRoads={anchoring?.offRoads === true}
@@ -204,13 +234,22 @@ export function DrawOnMap({
         photoBusy={photo.status === "tracing"}
         testID="map-tiles"
       />
+      {guide !== undefined ? <GuideControls {...guide} /> : null}
+      {anchoring?.magnet ? <MagnetSwitch {...anchoring.magnet} /> : null}
       <Fidelity anchoring={anchoring} />
       <View style={styles.foot}>
         <Text style={styles.distance} testID="map-distance">
           {distanceM === null ? " " : `≈ ${distanceLabel(distanceM)}`}
         </Text>
         <View style={styles.draw}>
-          <DrawButton enabled={onDraw !== null} onDraw={() => onDraw?.()} />
+          <DrawButton
+            enabled={onDraw !== null}
+            onDraw={() => {
+              // The photo traced is never sent: it goes with the route.
+              guide?.remove();
+              onDraw?.();
+            }}
+          />
         </View>
       </View>
     </View>
@@ -374,6 +413,7 @@ function Note({
   mode,
   onFigure,
   amongPieces,
+  corners,
   photo,
   problem,
   offRoads,
@@ -381,6 +421,7 @@ function Note({
   mode: CanvasMode;
   onFigure: boolean;
   amongPieces: boolean;
+  corners: boolean;
   photo: ImageState;
   problem: CanvasProblem | null;
   offRoads: boolean;
@@ -412,7 +453,9 @@ function Note({
       ? ON_FIGURE
       : mode === "move" && amongPieces
         ? AMONG_PIECES
-        : HINTS[mode];
+        : mode === "move" && corners
+          ? ON_CORNERS
+          : HINTS[mode];
   return <Text style={styles.note}>{t(hint)}</Text>;
 }
 

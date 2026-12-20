@@ -1,5 +1,6 @@
 import { saveLanguageChoice } from "../i18n/language";
 import * as freeRun from "../navigation/freeRun";
+import { clockText } from "./duration";
 import {
   awayNumber,
   distanceLabel,
@@ -123,7 +124,13 @@ test("in kilometres a run reads as the run's screen writes it, to the letter", (
     saveLanguageChoice(language);
     for (const [metres, ms] of runs) {
       expect(runDistanceLabel(metres, "km")).toBe(freeRun.kmLabel(metres));
-      expect(paceLabel(metres, ms, "km")).toBe(freeRun.paceLabel(metres, ms));
+      // The pace as the run's screen wrote it before TASK-576: whole seconds
+      // a kilometre on a clock, nothing before MIN_PACE_M.
+      expect(paceLabel(metres, ms, "km")).toBe(
+        metres < MIN_PACE_M || ms <= 0
+          ? null
+          : `${clockText(Math.round(ms / metres), { hours: false })} /km`,
+      );
     }
   }
 });

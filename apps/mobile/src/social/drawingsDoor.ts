@@ -6,9 +6,14 @@ import type {
   MyDrawing,
   ResortSnow,
   SkiDay,
+  SkiDayNotes,
   SkiDayRequest,
+  SkiEveningsBoard,
   SkiNames,
   SkiResort,
+  SkiResortBoard,
+  SkiResortLines,
+  SkiResortMine,
   SkiSeason,
   SkiSeasonDays,
 } from "@shaperoute/shared-types";
@@ -31,6 +36,7 @@ import {
   type DrawingChoice,
   drawingPhotoSource,
   drawingProblem,
+  drawingThumbSource,
   fetchDrawing,
   fetchMyDrawing,
   fetchMyDrawings,
@@ -52,7 +58,18 @@ import {
   type SkiDaySent,
   sentOf,
 } from "../api/skiDays";
+import {
+  fetchSkiEveningsBoard,
+  notesSentOf,
+  shareSkiNotes,
+  unshareSkiNotes,
+} from "../api/skiEveningsBoard";
 import { fetchSkiNames } from "../api/skiNames";
+import {
+  fetchSkiResortBoard,
+  fetchSkiResortLines,
+  fetchSkiResortMine,
+} from "../api/skiResortMine";
 import { fetchSkiSeason } from "../api/skiSeason";
 import { fetchSkiSeasonDays } from "../api/skiSeasonDays";
 import { themedOf } from "../contest/contestApi";
@@ -140,6 +157,9 @@ export type DrawingsDoor = {
   keepOrderOf: (key: string, order: readonly string[]) => boolean;
   /** What an `Image` shows of a photo on the API; null with nobody signed in. */
   photoSource: (photo: DrawingPhoto) => PhotoShown["source"] | null;
+  /** The same photo as its thumbnail, for a small square (TASK-557 part D);
+   * null with nobody signed in. Without it, the photo itself. */
+  thumbSource?: (photo: DrawingPhoto) => PhotoShown["source"] | null;
   /** A page of the drawings of a profile; null with nobody signed in. */
   pageOf: (
     publicId: string,
@@ -190,6 +210,27 @@ export type DrawingsDoor = {
   /** The post of one's own day of skiing, whole, to open it from «Days»
    * (TASK-549 part D); null when it did not come. */
   skiDayDrawingOf?: (drawingId: string) => Promise<Drawing | null>;
+  /** One's own days at a resort, its pistes and lifts done (TASK-549 part
+   * F2); null with nobody signed in, or when the API did not give it. */
+  skiResortMineOf?: (resortId: string) => Promise<SkiResortMine | null>;
+  /** The resort's pistes and lifts, each said done or not, for its map
+   * (TASK-549 part F3); null as skiResortMineOf. */
+  skiResortLinesOf?: (resortId: string) => Promise<SkiResortLines | null>;
+  /** The resort's leaderboard between two days (TASK-549 part F3); null as
+   * skiResortMineOf. */
+  skiResortBoardOf?: (
+    resortId: string,
+    from: string,
+    to: string,
+  ) => Promise<SkiResortBoard | null>;
+  /** Shares a day's rating and après-ski, or no more (TASK-549 part G,
+   * dayNotesStore's sendShares); "later" with nobody signed in. Without
+   * them nothing is sent. */
+  shareSkiNotesOf?: (key: string, notes: SkiDayNotes) => Promise<SkiDaySent>;
+  unshareSkiNotesOf?: (key: string) => Promise<SkiDaySent>;
+  /** The evenings' leaderboard between two days (TASK-549 part G); null as
+   * skiResortMineOf. */
+  skiEveningsBoardOf?: (from: string, to: string) => Promise<SkiEveningsBoard | null>;
 };
 
 const NO_KEYS: ReadonlySet<string> = new Set();
@@ -206,6 +247,7 @@ const NOTHING: DrawingsDoor = {
   orderOf: (_key, fromApi) => fromApi,
   keepOrderOf: () => false,
   photoSource: () => null,
+  thumbSource: () => null,
   pageOf: async () => null,
   opening: null,
   openProblem: null,
@@ -223,6 +265,12 @@ const NOTHING: DrawingsDoor = {
   skiSeasonOf: async () => null,
   skiDaysOf: async () => null,
   skiDayDrawingOf: async () => null,
+  skiResortMineOf: async () => null,
+  skiResortLinesOf: async () => null,
+  skiResortBoardOf: async () => null,
+  shareSkiNotesOf: async () => "later",
+  unshareSkiNotesOf: async () => "later",
+  skiEveningsBoardOf: async () => null,
 };
 
 /** Without «Profile» around it (a test of one screen): no drawings. */
@@ -578,6 +626,14 @@ export function useDrawingsOf(
     [baseUrl, token],
   );
 
+  const thumbSource = useCallback(
+    (photo: DrawingPhoto) =>
+      token === null || baseUrl === null
+        ? null
+        : drawingThumbSource(baseUrl, token, photo),
+    [baseUrl, token],
+  );
+
   const photosOf = useCallback(
     (runKey: string, fromApi: readonly DrawingPhoto[]): PhotoShown[] => {
       if (owner === null) {
@@ -732,6 +788,106 @@ export function useDrawingsOf(
     [baseUrl, ended, fetchFn, key, token],
   );
 
+  // TASK-549 parts F2 and F3: one's own story at a resort.
+  const skiResortMineOf = useCallback(
+    async (resortId: string) => {
+      if (token === null || baseUrl === null) {
+        return null;
+      }
+      const outcome = await fetchSkiResortMine(baseUrl, token, resortId, {
+        fetchFn,
+        key,
+      });
+      if (outcome.kind === "ok") {
+        return outcome.value;
+      }
+      ended(token, outcome);
+      return null;
+    },
+    [baseUrl, ended, fetchFn, key, token],
+  );
+
+  const skiResortLinesOf = useCallback(
+    async (resortId: string) => {
+      if (token === null || baseUrl === null) {
+        return null;
+      }
+      const outcome = await fetchSkiResortLines(baseUrl, token, resortId, {
+        fetchFn,
+        key,
+      });
+      if (outcome.kind === "ok") {
+        return outcome.value;
+      }
+      ended(token, outcome);
+      return null;
+    },
+    [baseUrl, ended, fetchFn, key, token],
+  );
+
+  const skiResortBoardOf = useCallback(
+    async (resortId: string, from: string, to: string) => {
+      if (token === null || baseUrl === null) {
+        return null;
+      }
+      const outcome = await fetchSkiResortBoard(baseUrl, token, resortId, from, to, {
+        fetchFn,
+        key,
+      });
+      if (outcome.kind === "ok") {
+        return outcome.value;
+      }
+      ended(token, outcome);
+      return null;
+    },
+    [baseUrl, ended, fetchFn, key, token],
+  );
+
+  // A day's rating and après-ski, shared (TASK-549 part G): as the day's
+  // snow and gear, with the token.
+  const shareSkiNotesOf = useCallback(
+    async (runKey: string, notes: SkiDayNotes): Promise<SkiDaySent> => {
+      if (token === null || baseUrl === null) {
+        return "later";
+      }
+      const outcome = await shareSkiNotes(baseUrl, token, runKey, notes, {
+        fetchFn,
+        key,
+      });
+      return ended(token, outcome) ? "later" : notesSentOf(outcome);
+    },
+    [baseUrl, ended, fetchFn, key, token],
+  );
+
+  const unshareSkiNotesOf = useCallback(
+    async (runKey: string): Promise<SkiDaySent> => {
+      if (token === null || baseUrl === null) {
+        return "later";
+      }
+      const outcome = await unshareSkiNotes(baseUrl, token, runKey, { fetchFn, key });
+      return ended(token, outcome) ? "later" : notesSentOf(outcome);
+    },
+    [baseUrl, ended, fetchFn, key, token],
+  );
+
+  const skiEveningsBoardOf = useCallback(
+    async (from: string, to: string) => {
+      if (token === null || baseUrl === null) {
+        return null;
+      }
+      const outcome = await fetchSkiEveningsBoard(baseUrl, token, from, to, {
+        fetchFn,
+        key,
+      });
+      if (outcome.kind === "ok") {
+        return outcome.value;
+      }
+      ended(token, outcome);
+      return null;
+    },
+    [baseUrl, ended, fetchFn, key, token],
+  );
+
   const keepSkiDayOf = useCallback(
     async (runKey: string, request: SkiDayRequest): Promise<SkiDaySent> => {
       if (token === null || baseUrl === null) {
@@ -879,6 +1035,7 @@ export function useDrawingsOf(
       orderOf,
       keepOrderOf,
       photoSource,
+      thumbSource,
       pageOf,
       opening: token === null ? null : opening,
       openProblem,
@@ -896,6 +1053,12 @@ export function useDrawingsOf(
       skiSeasonOf,
       skiDaysOf,
       skiDayDrawingOf,
+      skiResortMineOf,
+      skiResortLinesOf,
+      skiResortBoardOf,
+      shareSkiNotesOf,
+      unshareSkiNotesOf,
+      skiEveningsBoardOf,
     }),
     [
       publicKeys,
@@ -909,6 +1072,7 @@ export function useDrawingsOf(
       orderOf,
       keepOrderOf,
       photoSource,
+      thumbSource,
       pageOf,
       opening,
       openProblem,
@@ -927,6 +1091,12 @@ export function useDrawingsOf(
       skiSeasonOf,
       skiDaysOf,
       skiDayDrawingOf,
+      skiResortMineOf,
+      skiResortLinesOf,
+      skiResortBoardOf,
+      shareSkiNotesOf,
+      unshareSkiNotesOf,
+      skiEveningsBoardOf,
     ],
   );
 }

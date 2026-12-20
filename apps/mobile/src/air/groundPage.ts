@@ -1,4 +1,5 @@
 import { TERRAIN_TILES_URL } from "../map/mapKindStyle";
+import { toScript } from "../ui/toScript";
 
 /**
  * The ground under the pilot (TASK-479 part A1, ADR-0388), for «Height
@@ -39,10 +40,6 @@ export function tilePixelOf(
   const x = Math.floor(xf);
   const y = Math.floor(yf);
   return { x, y, px: (xf - x) * TILE_PX, py: (yf - y) * TILE_PX };
-}
-
-function toScript(value: unknown): string {
-  return JSON.stringify(value).replace(/</g, "\\u003c");
 }
 
 export function buildGroundPage(): string {

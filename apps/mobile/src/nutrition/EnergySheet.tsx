@@ -13,6 +13,7 @@ import { color, font, fontWeight, MIN_TAP_SIZE, space } from "../theme/tokens";
 import { Hairline } from "../ui/Hairline";
 import { Tap } from "../ui/Tap";
 import { runDistanceLabel } from "../units/format";
+import { timeOfDay } from "../units/timeOfDay";
 import { type DayEnergy, healthKey } from "./activityEnergy";
 import { NutritionSheet } from "./AddFoodSheet";
 import { EnergyEditForm } from "./EnergyEditForm";
@@ -37,16 +38,10 @@ export function activityName(activity: Activity): string {
   return `${name} · ${much}`;
 }
 
-function clockOf(when: Date): string {
-  const two = (value: number) => String(value).padStart(2, "0");
-  return Number.isNaN(when.getTime())
-    ? ""
-    : `${two(when.getHours())}:${two(when.getMinutes())}`;
-}
-
-/** «07:10»: when it began, on the phone's clock. */
+/** «7:10 AM», «07:10»: when it began, on the phone's clock, as the app's
+ * language writes it (`units/timeOfDay`). */
 export function startTime(activity: Activity): string {
-  return clockOf(new Date(activity.started_at));
+  return timeOfDay(Date.parse(activity.started_at));
 }
 
 /** «Ride · 21.40 km», «Workout · 45:00»: a workout another app recorded,
@@ -161,7 +156,7 @@ function Body({ energy, onClose }: Omit<Props, "visible">) {
     return (
       <EnergyEditForm
         title={t("Calories of this activity")}
-        about={`${workoutName(other.workout)} · ${clockOf(new Date(other.workout.startMs))}`}
+        about={`${workoutName(other.workout)} · ${timeOfDay(other.workout.startMs)}`}
         unit="kcal"
         hint={t(
           "Your number stays on this phone. Your post and Apple Health keep theirs.",
@@ -252,7 +247,7 @@ function Body({ energy, onClose }: Omit<Props, "visible">) {
           <ActivityLine
             key={one.workout.id}
             name={workoutName(one.workout)}
-            time={clockOf(new Date(one.workout.startMs))}
+            time={timeOfDay(one.workout.startMs)}
             kcal={one.counted.kcal}
             edited={one.counted.edited}
             fromHealth

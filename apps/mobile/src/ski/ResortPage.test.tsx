@@ -1,12 +1,22 @@
-import type { SkiResort } from "@shaperoute/shared-types";
+import type {
+  SkiResort,
+  SkiResortBoard,
+  SkiResortLines,
+  SkiResortMine,
+} from "@shaperoute/shared-types";
+import board from "@shaperoute/shared-types/fixtures/ski-resort-board.json";
+import lines from "@shaperoute/shared-types/fixtures/ski-resort-lines.json";
+import mine from "@shaperoute/shared-types/fixtures/ski-resort-mine.json";
 import resorts from "@shaperoute/shared-types/fixtures/ski-resorts.json";
 import weather from "@shaperoute/shared-types/fixtures/ski-resort-weather.json";
 import { fireEvent, render, screen, within } from "@testing-library/react-native";
 import { Linking } from "react-native";
 
 import { answers } from "../account/testing";
+import { DrawingsContext, type DrawingsDoor } from "../social/drawingsDoor";
 import { elevationsLabel, ResortPage, websiteOf } from "./ResortPage";
 
+jest.mock("react-native-webview");
 jest.mock(
   "react-native-safe-area-context",
   () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
@@ -17,7 +27,11 @@ const FULL = resorts.resorts[0] as SkiResort;
 const BARE = resorts.resorts[1] as SkiResort;
 
 function page(resort: SkiResort, onBack = jest.fn()) {
-  const fetchFn: jest.Mock = answers({ status: 200, body: weather });
+  // The next 24 hours and the next 7 days (TASK-549 part F2) ask each.
+  const fetchFn: jest.Mock = answers(
+    { status: 200, body: weather },
+    { status: 200, body: weather },
+  );
   return (
     <ResortPage
       resort={resort}
@@ -81,4 +95,47 @@ test("a resort with little known shows what there is", async () => {
   expect(screen.queryByTestId("elevations")).toBeNull();
   expect(screen.queryByTestId("resort-website")).toBeNull();
   expect(await screen.findByTestId("resort-weather")).toBeOnTheScreen();
+});
+
+test("beside the name, its icon from MuW's server; without one, MuW's sign", async () => {
+  const { rerender } = await render(page(FULL));
+  expect(screen.getByTestId(`resort-icon-${FULL.id}`).props.source.uri).toBe(
+    `${API}${FULL.icon_url}`,
+  );
+  await rerender(page(BARE));
+  expect(
+    screen.getByTestId(`resort-sign-${BARE.id}`, { includeHiddenElements: true }),
+  ).toBeTruthy();
+});
+
+test("under the next 24 hours, the next 7 days; then one's own days there", async () => {
+  const skiResortMineOf = jest.fn(async () => mine as SkiResortMine);
+  await render(
+    <DrawingsContext.Provider value={{ skiResortMineOf } as unknown as DrawingsDoor}>
+      {page(FULL)}
+    </DrawingsContext.Provider>,
+  );
+  expect(await screen.findByTestId("resort-days")).toBeOnTheScreen();
+  expect(await screen.findByTestId("resort-mine")).toBeOnTheScreen();
+  expect(skiResortMineOf).toHaveBeenCalledWith(FULL.id);
+});
+
+test("then the map of its pistes and lifts, and the season's leaderboard", async () => {
+  const skiResortLinesOf = jest.fn(async () => lines as SkiResortLines);
+  const skiResortBoardOf = jest.fn(async () => board as SkiResortBoard);
+  await render(
+    <DrawingsContext.Provider
+      value={{ skiResortLinesOf, skiResortBoardOf } as unknown as DrawingsDoor}
+    >
+      {page(FULL)}
+    </DrawingsContext.Provider>,
+  );
+  expect(await screen.findByTestId("resort-pistes")).toBeOnTheScreen();
+  expect(await screen.findByTestId("resort-board")).toBeOnTheScreen();
+  expect(skiResortLinesOf).toHaveBeenCalledWith(FULL.id);
+  expect(skiResortBoardOf).toHaveBeenCalledWith(
+    FULL.id,
+    expect.any(String),
+    expect.any(String),
+  );
 });

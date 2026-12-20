@@ -1,6 +1,7 @@
 import type { GamePersonal } from "@shaperoute/shared-types";
 
 import { type AccountOutcome, ask } from "../api/accounts";
+import { isRecord } from "../api/guards";
 
 /**
  * The personal challenges and the streak on the API (TASK-423 part C,
@@ -12,10 +13,6 @@ type Options = { fetchFn?: typeof fetch; key?: string | null };
 
 const UNITS = new Set(["m", "count", "days", "pace_s"]);
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
 
 function isNumbers(value: unknown): value is number[] {
   return Array.isArray(value) && value.every((n) => typeof n === "number");

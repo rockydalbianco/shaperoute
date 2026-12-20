@@ -3,6 +3,7 @@ import { StyleSheet, Text, TextInput, View } from "react-native";
 import { t } from "../i18n";
 
 import type { Place } from "../places/photon";
+import { keyboardTone } from "../theme/keyboardTone";
 import {
   color,
   fontSize,
@@ -88,7 +89,7 @@ export function AskForRoute({ city = null, where, onAsk, ideas }: Props) {
         placeholderTextColor={color.textFaint}
         returnKeyType="go"
         onSubmitEditing={() => ready && onAsk(text.trim())}
-        keyboardAppearance="dark"
+        keyboardAppearance={keyboardTone}
       />
       <Text style={styles.note}>
         {t("From {where}. Name a city in the words to go elsewhere.", { where })}

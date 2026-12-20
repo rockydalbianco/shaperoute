@@ -25,13 +25,15 @@ x-logging: &logging
 services:
   # The API runs as uid 10001 (Dockerfile) and must own its folders, also
   # after rsync has copied zones in as another user. Making them here, and
-  # not leaving it to Docker, keeps them from being born root's.
+  # not leaving it to Docker, keeps them from being born root's. Only what
+  # someone else owns is changed (TASK-577): a recursive chown walked every zone
+  # and photo at each `up`, before the API could start.
   data-owner:
     image: busybox:1.36
     command:
       - sh
       - -c
-      - mkdir -p /data/cache /data/insights /data/requests /data/backups /data/media && chown -R 10001:10001 /data
+      - mkdir -p /data/cache /data/insights /data/requests /data/backups /data/media && find /data \( ! -user 10001 -o ! -group 10001 \) -exec chown 10001:10001 {} +
     volumes:
       - ../data:/data
     logging: *logging
@@ -150,7 +152,11 @@ services:
     logging: *logging
 
   ollama:
-    image: ollama/ollama
+    # The image the server has had since 2026-11-27 (read 2026-12-05,
+    # TASK-577), by its digest: it carries no version label, and `latest`
+    # moved Ollama to whatever release a `pull` found. A new Ollama is a
+    # step of its own, with the memory measured again.
+    image: ollama/ollama@sha256:7e8c7ba387b11b09dcce1eff1118b1ab433564ed263434a7730c209f2ee346f4
     profiles: ["ai"]
     restart: unless-stopped
     environment:
@@ -169,7 +175,8 @@ services:
     logging: *logging
 
   caddy:
-    image: caddy:2
+    # The minor of the Caddy the server runs (apt, 2.6.2; TASK-577).
+    image: caddy:2.6
     profiles: ["public"]
     restart: unless-stopped
     depends_on:

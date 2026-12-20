@@ -4,6 +4,11 @@ import { CategoryPage } from "./CategoryPage";
 import { category, compose } from "./compose";
 import { choiceFor, resetChoicesForTests } from "./stretchChoices";
 
+// The pages have their own safe-area edges (TASK-540, O21).
+jest.mock(
+  "react-native-safe-area-context",
+  () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
+);
 jest.mock("../stretchSport/StretchSessionHost", () => ({
   startCategorySession: jest.fn(),
 }));

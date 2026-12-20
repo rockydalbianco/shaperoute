@@ -191,6 +191,12 @@ def test_the_season_needs_an_account_and_sensible_days(
     long = {"from": "2026-01-01", "to": "2027-12-31"}
     assert client.get("/me/ski-season", params=long, headers=me).status_code == 422
     assert client.get("/me/ski-season", headers=me).status_code == 422
+    # The last day Python counts has no day after it: 422, not a 500
+    # (TASK-573 part C1); the day before it is a season like any other.
+    last = {"from": "9999-12-31", "to": "9999-12-31"}
+    assert client.get("/me/ski-season", params=last, headers=me).status_code == 422
+    near = {"from": "9999-12-30", "to": "9999-12-30"}
+    assert client.get("/me/ski-season", params=near, headers=me).status_code == 200
     assert MAX_SEASON_DAYS == 400
 
 

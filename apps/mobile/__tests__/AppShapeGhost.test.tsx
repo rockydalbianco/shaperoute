@@ -160,6 +160,6 @@ test("back to «Draw», the shape goes from the map", async () => {
 test("a route from an API that sends no placed outline has no shape, and no error", async () => {
   answer = done;
   await drawn();
-  expect(screen.getByRole("radio", { name: /^Route A/ })).toBeSelected();
+  expect(screen.getByRole("radio", { name: /^Route A/ })).toBeChecked();
   expect(ghosts()).toEqual([]);
 });

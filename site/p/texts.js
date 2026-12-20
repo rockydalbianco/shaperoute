@@ -1,8 +1,12 @@
 /**
  * The words of the page of a post's link (TASK-455, ADR-0382), in the app's
- * five languages. `by`, `get` and `gone` are the texts the user approved on
- * 2026-11-12 («{user} drew this on MuW», «Get MuW», «This drawing is no
- * longer available.»), the other languages translated from them. The names
+ * five languages. `by` and `get` are the texts the user approved on
+ * 2026-11-12 («{user} drew this on MuW», «Get MuW»), the other languages
+ * translated from them. `gone` is the one text of every link the page opens
+ * nothing for — a post not for everyone, deleted or not there, an address
+ * with no id — approved in the five languages on 2026-12-17 (TASK-482 part
+ * E2): since every post has a link now, one it shows nothing of may well be
+ * there for who opens it in the app. The names
  * of the sports are the app's own (apps/mobile/src/sports, src/i18n), so a
  * post is called here as the app calls it. The language comes from the
  * browser, English when it is none of these (../live/texts.js). `failed`
@@ -15,35 +19,35 @@ export const TEXTS = {
   en: {
     by: "{user} drew this on MuW",
     get: "Get MuW",
-    gone: "This drawing is no longer available.",
+    gone: "This post opens in the MuW app, if it's shared with you.",
     failed: "We couldn't load this drawing.",
     retry: "Try again",
   },
   it: {
     by: "{user} ha disegnato questo con MuW",
     get: "Scarica MuW",
-    gone: "Questo disegno non è più disponibile.",
+    gone: "Questo post si apre nell'app MuW, se è condiviso con te.",
     failed: "Non siamo riusciti a caricare questo disegno.",
     retry: "Riprova",
   },
   de: {
     by: "{user} hat das mit MuW gezeichnet",
     get: "MuW laden",
-    gone: "Diese Zeichnung ist nicht mehr verfügbar.",
+    gone: "Dieser Beitrag öffnet sich in der MuW-App, wenn er mit dir geteilt wurde.",
     failed: "Wir konnten diese Zeichnung nicht laden.",
     retry: "Erneut versuchen",
   },
   fr: {
     by: "{user} a dessiné ceci avec MuW",
     get: "Obtenir MuW",
-    gone: "Ce dessin n'est plus disponible.",
+    gone: "Cette publication s'ouvre dans l'app MuW, si elle est partagée avec toi.",
     failed: "Nous n'avons pas pu charger ce dessin.",
     retry: "Réessayer",
   },
   es: {
     by: "{user} dibujó esto con MuW",
     get: "Consigue MuW",
-    gone: "Este dibujo ya no está disponible.",
+    gone: "Esta publicación se abre en la app MuW, si se ha compartido contigo.",
     failed: "No hemos podido cargar este dibujo.",
     retry: "Reintentar",
   },
@@ -68,6 +72,20 @@ export const SPORTS = {
     xc_skiing: "Cross-country ski",
     ski_touring: "Ski touring",
     paragliding: "Paragliding",
+    alpinism: "Mountaineering",
+    sailing: "Sailing",
+    windsurfing: "Windsurf",
+    kitesurfing: "Kitesurf",
+    surfing: "Surf",
+    football: "Football",
+    futsal: "Five-a-side",
+    basketball: "Basketball",
+    golf: "Golf",
+    tennis: "Tennis",
+    padel: "Padel",
+    gym: "Gym",
+    stretching: "Stretching",
+    yoga: "Yoga",
   },
   it: {
     running: "Corsa",
@@ -85,6 +103,20 @@ export const SPORTS = {
     xc_skiing: "Sci di fondo",
     ski_touring: "Scialpinismo",
     paragliding: "Parapendio",
+    alpinism: "Alpinismo",
+    sailing: "Vela",
+    windsurfing: "Windsurf",
+    kitesurfing: "Kitesurf",
+    surfing: "Surf",
+    football: "Calcio",
+    futsal: "Calcetto",
+    basketball: "Basket",
+    golf: "Golf",
+    tennis: "Tennis",
+    padel: "Padel",
+    gym: "Palestra",
+    stretching: "Stretching",
+    yoga: "Yoga",
   },
   de: {
     running: "Lauf",
@@ -102,6 +134,20 @@ export const SPORTS = {
     xc_skiing: "Langlauf",
     ski_touring: "Skitour",
     paragliding: "Gleitschirmfliegen",
+    alpinism: "Bergsteigen",
+    sailing: "Segeln",
+    windsurfing: "Windsurfen",
+    kitesurfing: "Kitesurfen",
+    surfing: "Surfen",
+    football: "Fußball",
+    futsal: "Kleinfeldfußball",
+    basketball: "Basketball",
+    golf: "Golf",
+    tennis: "Tennis",
+    padel: "Padel",
+    gym: "Fitnessstudio",
+    stretching: "Dehnen",
+    yoga: "Yoga",
   },
   fr: {
     running: "Course",
@@ -119,6 +165,20 @@ export const SPORTS = {
     xc_skiing: "Ski de fond",
     ski_touring: "Ski de randonnée",
     paragliding: "Parapente",
+    alpinism: "Alpinisme",
+    sailing: "Voile",
+    windsurfing: "Planche à voile",
+    kitesurfing: "Kitesurf",
+    surfing: "Surf",
+    football: "Football",
+    futsal: "Foot à 5",
+    basketball: "Basket",
+    golf: "Golf",
+    tennis: "Tennis",
+    padel: "Padel",
+    gym: "Salle de sport",
+    stretching: "Étirements",
+    yoga: "Yoga",
   },
   es: {
     running: "Carrera",
@@ -136,5 +196,19 @@ export const SPORTS = {
     xc_skiing: "Esquí de fondo",
     ski_touring: "Esquí de travesía",
     paragliding: "Parapente",
+    alpinism: "Alpinismo",
+    sailing: "Vela",
+    windsurfing: "Windsurf",
+    kitesurfing: "Kitesurf",
+    surfing: "Surf",
+    football: "Fútbol",
+    futsal: "Fútbol sala",
+    basketball: "Baloncesto",
+    golf: "Golf",
+    tennis: "Tenis",
+    padel: "Pádel",
+    gym: "Gimnasio",
+    stretching: "Estiramientos",
+    yoga: "Yoga",
   },
 };

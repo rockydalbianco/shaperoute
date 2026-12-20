@@ -1,13 +1,6 @@
 import type { Person } from "@shaperoute/shared-types";
 import { useState } from "react";
-import {
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  useWindowDimensions,
-  View,
-} from "react-native";
+import { Platform, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { Account } from "../account/useAccount";
@@ -17,14 +10,8 @@ import { UserProfilePage } from "../profile/UserProfilePage";
 import { ContactsFriends } from "../social/ContactsFriends";
 import { PeopleSearch } from "../social/PeopleSearch";
 import { SightScrollView } from "../social/scrollSight";
-import {
-  color,
-  fontSize,
-  fontWeight,
-  MIN_TAP_SIZE,
-  radius,
-  space,
-} from "../theme/tokens";
+import { color, fontSize, fontWeight, space } from "../theme/tokens";
+import { BackButton } from "../ui/BackButton";
 import { useBackCloses } from "../ui/backLayers";
 import { EdgeKeyboardAvoidingView, useEdgeBack } from "../ui/EdgeBack";
 
@@ -102,14 +89,7 @@ export function PeopleScreen({
         keyboardDismissMode="on-drag"
       >
         <View style={styles.titleRow}>
-          <Pressable
-            style={styles.back}
-            onPress={toNames ? () => setPerson(null) : onBack}
-            accessibilityRole="button"
-            accessibilityLabel={t("Back")}
-          >
-            <Text style={styles.backText}>←</Text>
-          </Pressable>
+          <BackButton onPress={toNames ? () => setPerson(null) : onBack} />
           <Text style={styles.title} accessibilityRole="header">
             {person !== null ? t("Profile") : t("Find friends")}
           </Text>
@@ -167,20 +147,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: space.md,
-  },
-  back: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    borderRadius: radius.pill,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: color.surfaceRaised,
-    borderWidth: 1,
-    borderColor: color.borderStrong,
-  },
-  backText: {
-    color: color.text,
-    fontSize: fontSize.title,
   },
   title: {
     color: color.text,

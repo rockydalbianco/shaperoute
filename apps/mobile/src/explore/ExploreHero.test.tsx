@@ -1,6 +1,7 @@
 import { act, render, screen } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
 
+import { saveLanguageChoice } from "../i18n/language";
 import { DEFAULT_TONE } from "../theme/tone";
 import { color, paletteOf } from "../theme/tokens";
 import { runAnimationsOnJs } from "../ui/animationsOnJs.testing";
@@ -74,6 +75,48 @@ test("without the cities, the count alone; without the catalog, the start", asyn
   await screen.rerender(<ExploreHero count={null} cities={null} fallback={null} />);
   expect(screen.queryByTestId("explore-subtitle")).toBeNull();
   expect(screen.getByTestId("explore-title")).toBeOnTheScreen();
+});
+
+describe("one drawing, one city (TASK-571 part D2)", () => {
+  afterEach(() => saveLanguageChoice("phone"));
+
+  async function line(count: number, cities: number | null): Promise<string> {
+    await render(<ExploreHero count={count} cities={cities} fallback={null} />);
+    return screen.getByTestId("explore-subtitle").props.accessibilityLabel as string;
+  }
+
+  test("a single drawing in a single city, with no «the nearest first»", async () => {
+    expect(await line(1, 1)).toBe("1 drawing in 1 city");
+    expect(screen.getByTestId("explore-subtitle")).toHaveTextContent(
+      "1 drawing in 1 city",
+    );
+  });
+
+  test("more drawings in a single city say «city»", async () => {
+    expect(await line(12, 1)).toBe("12 drawings in 1 city · the nearest first");
+  });
+
+  test("a single drawing with no city known", async () => {
+    expect(await line(1, null)).toBe("1 drawing");
+  });
+
+  test("in Italian too", async () => {
+    saveLanguageChoice("it");
+    expect(await line(1, 1)).toBe("1 disegno in 1 città");
+    expect(await line(12, 1)).toBe("12 disegni in 1 città · prima i più vicini");
+    expect(await line(1, null)).toBe("1 disegno");
+  });
+
+  test("it counts up from zero into the singular sentence", async () => {
+    jest.useFakeTimers();
+    runAnimationsOnJs();
+    reduceMotion.mockReturnValue(false);
+    await render(<ExploreHero count={1} cities={1} fallback={null} />);
+    await act(() => jest.advanceTimersByTime(5000));
+    expect(screen.getByTestId("explore-subtitle")).toHaveTextContent(
+      "1 drawing in 1 city",
+    );
+  });
 });
 
 test("three figures in the route's yellow, a picture screen readers pass by", async () => {

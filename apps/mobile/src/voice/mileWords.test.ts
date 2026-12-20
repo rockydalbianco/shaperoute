@@ -209,7 +209,7 @@ test("with miles a turn is said in feet, to the nearest fifty", () => {
     "En 150 pies, gira a la izquierda hacia Via Roma",
   );
   expect(wordsOf("fr", "mi").announcement([LEFT], 50)).toBe(
-    "Dans 150 pieds, tournez à gauche sur Via Roma",
+    "Dans 150 pieds, tourne à gauche sur Via Roma",
   );
   // Joined directions together, and never "0 feet".
   expect(wordsOf("en", "mi").announcement(directions.slice(3), 4)).toBe(
@@ -244,7 +244,7 @@ test("with miles the bike on foot is said in feet", () => {
     "En 350 pies, bájate y empuja la bici durante 650 pies.",
   );
   expect(wordsOf("fr", "mi").walkTheBike(100, 200)).toBe(
-    "Dans 350 pieds, descendez et poussez le vélo sur 650 pieds.",
+    "Dans 350 pieds, descends et pousse le vélo sur 650 pieds.",
   );
 });
 

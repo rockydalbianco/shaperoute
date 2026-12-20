@@ -4,6 +4,7 @@ import type {
   LatLon,
   LetterStyle,
   PenUpShape,
+  RunActivity,
   Shape,
   Stretch,
   Walk,
@@ -47,6 +48,9 @@ import { PlayRow } from "./src/game/PlayRow";
 import { onOpenPlay } from "./src/game/unlocks";
 import { useRecordAsked } from "./src/groupRuns/recordDoor";
 import { GymWorkoutHost } from "./src/gym/GymWorkoutHost";
+import type { DayShape } from "./src/gym/shapePlan";
+import { IndoorMatchHost } from "./src/match/IndoorMatchHost";
+import { useIndoorHandover } from "./src/match/useIndoorHandover";
 import { PoolSwimHost } from "./src/pool/PoolSwimHost";
 import { startGymWorkout } from "./src/gym/useWorkout";
 import {
@@ -62,6 +66,7 @@ import { useThemedRoute } from "./src/explore/useThemedRoute";
 import { FavoriteHeart } from "./src/favorites/FavoriteHeart";
 import { SaveRouteButton } from "./src/favorites/SaveRouteButton";
 import { useWatchRuns } from "./src/watch/useWatchRuns";
+import { clearsPhoneRun } from "./src/watch/watchRunEnd";
 import {
   drawnKeepable,
   exploredKeepable,
@@ -145,6 +150,7 @@ import { DrawHero } from "./src/route/DrawHero";
 import { DrawButton, RouteChoice, RouteOutcome } from "./src/route/RoutePanel";
 import { averagePace } from "./src/route/runTime";
 import { WaitingShape } from "./src/route/ShapeGhost";
+import { usePlanDay, useDrawShapeAsker } from "./src/route/drawShapeDoor";
 import { shapeName, toShape } from "./src/route/shapeWords";
 import { announcePick } from "./src/route/SurprisePill";
 import type { SurprisePick } from "./src/route/surprisePick";
@@ -186,6 +192,8 @@ import { type ShellPage, TabShell } from "./src/tabs/TabShell";
 import { StretchReminder } from "./src/screens/StretchReminder";
 import { clearSkiDay, queueSkiDay } from "./src/ski/skiDayStore";
 import { useSkiDayOutbox } from "./src/ski/useSkiDayOutbox";
+import { useLiveMapAtStart } from "./src/liveMap/useLiveMapAtStart";
+import { MorningReadyLayer } from "./src/readiness/MorningReadyLayer";
 import { MorningStretchLayer } from "./src/stretch/MorningStretchLayer";
 import { StretchScreen } from "./src/stretch/StretchScreen";
 import {
@@ -223,10 +231,16 @@ import { drawnOf, followedOf } from "./src/social/drawingRoute";
 import { useDrawingsDoor } from "./src/social/drawingsDoor";
 import { t } from "./src/i18n";
 import { color, statusBarStyle } from "./src/theme/tokens";
+import { FlightTabIcon } from "./src/sportmode/FlightTabIcon";
+import { FlightToday } from "./src/sportmode/FlightToday";
 import { OutingsPage } from "./src/sportmode/OutingsPage";
 import { OutingsToday } from "./src/sportmode/OutingsToday";
 import { outingActivityOf } from "./src/sportmode/sportMode";
 import { SportTabIcon } from "./src/sportmode/SportTabIcon";
+import { TakeoffsTabPage } from "./src/sportmode/TakeoffsTabPage";
+import { SpotsTabIcon } from "./src/spots/SpotsTabIcon";
+import { SPOTS_TAB_TITLE, SpotsTabPage } from "./src/spots/SpotsTabPage";
+import { isWaterSport } from "./src/water/waterSport";
 import { TrainingTabIcon } from "./src/trainingmode/TrainingTabIcon";
 import { TrainingTodayPage } from "./src/trainingmode/TrainingTodayPage";
 import { TrainingWorkoutsPage } from "./src/trainingmode/TrainingWorkoutsPage";
@@ -242,9 +256,24 @@ import {
 } from "./src/trainingmode/trainingMode";
 import { useDrawDistance } from "./src/units/useDrawDistance";
 import { useUnits } from "./src/units/useUnits";
+import { StretchRoutinesPage } from "./src/stretch/StretchRoutinesPage";
+import { StretchTabIcon } from "./src/stretch/StretchTabIcon";
+import { StretchToday } from "./src/stretch/StretchToday";
 import { YogaPractice } from "./src/yoga/YogaPractice";
 import { YogaTabIcon } from "./src/yoga/YogaTabIcon";
 import { YogaToday } from "./src/yoga/YogaToday";
+import { GolfPage } from "./src/golf/GolfPage";
+import { GolfTabIcon } from "./src/golf/GolfTabIcon";
+import { GolfToday } from "./src/golf/GolfToday";
+import { isGolfRound } from "./src/golf/golfMode";
+import { BasketPage } from "./src/match/BasketPage";
+import { BasketToday } from "./src/match/BasketToday";
+import { TennisPage } from "./src/match/TennisPage";
+import { TennisToday } from "./src/match/TennisToday";
+import { MatchesPage } from "./src/match/MatchesPage";
+import { MatchesTabIcon } from "./src/match/MatchesTabIcon";
+import { MatchesToday } from "./src/match/MatchesToday";
+import { isMatchesModeSport } from "./src/match/courtSport";
 
 /** A route without directions: one list, so navigation does not restart. */
 const NO_DIRECTIONS: Direction[] = [];
@@ -282,8 +311,16 @@ type Screen =
   | "trainingFood"
   // The page of the «Outings» mode (TASK-526, ADR-0421).
   | "outings"
+  // The page of the paragliding mode (TASK-526 part C): «Takeoffs».
+  | "takeoffs"
+  // The page of the mode on the water (TASK-533 part E): «Spots».
+  | "waterSpots"
   // The page of the Yoga mode (TASK-531 part B3, ADR-0426): «Practice».
-  | "yogaPractice";
+  | "yogaPractice"
+  // The page of the football and five-a-side mode (TASK-552 part B4b).
+  | "matches"
+  // The page of the Stretching mode (TASK-526 part B): «Routines».
+  | "stretchRoutines";
 
 /** The screens that are pages of the tab bar, in the order of their tabs
  * (TASK-367, ADR-0311): «Feed», «Draw», «Messages», «Explore», «Profile».
@@ -303,6 +340,9 @@ type Finished = {
   line: ScorableRun["route"];
   /** Stopped just now, its route still on screen: it can go on. */
   resumable: boolean;
+  /** The sport a workout of the watch came with, over «Settings» at its
+   * «Save» (TASK-533 part F1b); absent for a run of the phone. */
+  sport?: RunActivity;
 };
 
 /** A route of "Explore" run with the directions asked for it (TASK-145). */
@@ -374,6 +414,9 @@ type FreeFinished = {
   lifts: Lifts | null;
   /** The numbers of its descents and lifts on the map (TASK-429 part B). */
   liftLabels: SkiLabel[];
+  /** The sport a workout of the watch came with, over «Settings» at its end
+   * (TASK-533 part F); absent for a run of the phone. */
+  sport?: RunActivity;
 };
 
 function freeFinishedRun(run: FreeRun, resumable: boolean): FreeFinished {
@@ -475,6 +518,9 @@ function MuW() {
   } = useActivitiesDoor();
   // The resort, snow and gear of the days of skiing saved (TASK-406 D2).
   useSkiDayOutbox();
+  // Who chose the Live map goes on it when an activity starts (TASK-592
+  // part D); nothing while LIVE_MAP_ON is off.
+  useLiveMapAtStart();
   // The time under the distance of «Draw» (TASK-361): the pace of the last
   // runs saved, or a usual one.
   const pace = useMemo(() => averagePace(savedRuns), [savedRuns]);
@@ -494,8 +540,19 @@ function MuW() {
   // «Messages» in the header instead of a tab.
   const mode = modeOf(barSport);
   const ownBar = mode !== "app";
-  // The sport of the «Outings» mode (TASK-526); null in any other.
-  const outingsActivity = mode === "outings" ? outingActivityOf(barSport) : null;
+  // The sport of the «Outings» mode (TASK-526), on the water too (TASK-533
+  // part C: its own mode, its own bar, the same «Today»); null in any other.
+  const outingsActivity =
+    mode === "outings" || mode === "water" ? outingActivityOf(barSport) : null;
+  // The sport of the football and five-a-side mode (TASK-552 part B4b);
+  // null in any other.
+  // Basketball, tennis and padel too while their matches are on (parts
+  // D2b, H2b).
+  const matchesSport =
+    mode === "matches" && isMatchesModeSport(barSport) ? barSport : null;
+  // Golf in the same mode while its rounds are on (part C4): «Today» and
+  // «Rounds».
+  const golfMode = mode === "matches" && isGolfRound(barSport);
   const pages: readonly Screen[] = barPagesOf(barSport);
   useEffect(() => {
     void refreshGameCatalog(API_URL);
@@ -626,6 +683,20 @@ function MuW() {
   const distance = useDrawDistance(sportActivity);
   const distanceM = distance.metres;
   const [wordText, setWordText] = useState("");
+  // A run of a plan with shapes opens «Draw» with its shape or word
+  // (TASK-600, ADR-0466); its day, for a shape that does not fit.
+  useDrawShapeAsker(
+    useCallback((chosen: DayShape) => {
+      if (chosen.kind === "word") {
+        setKind("word");
+        setWordText(chosen.word);
+      } else {
+        setKind("shape");
+        setShapeText(shapeName(chosen.shape));
+      }
+    }, []),
+  );
+  const planDay = usePlanDay();
   const wordCheck = checkWord(wordText, distanceM, sportActivity);
   const [letterStyle, setLetterStyle] = useState<LetterStyle>("round");
   // The pen lifted between the letters (TASK-198), on until switched off:
@@ -939,12 +1010,26 @@ function MuW() {
   const freeFirst = useLiveRun((run) => trackOf(run.free).fixes[0]?.point);
   const freeStart = freeFirst ?? (position.status === "ok" ? position.point : null);
   const freeFinishing = screen === "runFinish" && freeFinished !== null;
+  // «Indoors» on the sheet of a match (TASK-552 part B6b): the recording
+  // just started is let go, with nothing kept, and the match goes on
+  // without the GPS over the app (IndoorMatchHost).
+  useIndoorHandover(() => {
+    if (screen === "run") {
+      endFreeRun();
+      clearRun();
+      setScreen("choose");
+    }
+  });
   // The «Save» of the form under the end card, for the folded card's strip
   // (TASK-478 part b).
   const endSave = useRef<(() => void) | null>(null);
   // «Save & redo» (TASK-451): what «Draw» opens with once «Save» kept the run.
   const redoAfterSave = useRef<Redo | null>(null);
   const ended = finishing ? finished.run : freeFinishing ? freeFinished.run : null;
+  // The end on screen, with the sport a workout of the watch came with: its
+  // «Save» reads that workout, not the file of the phone's run (TASK-533
+  // part F1b).
+  const endedHere = finishing ? finished : freeFinishing ? freeFinished : null;
   // Whose the run on screen is (TASK-507 part B2, the user's choice
   // «Nascosta finché rientra»): the end of another account's run leaves the
   // screen, and the run waits on the phone, set aside (trackStore), until
@@ -1113,10 +1198,16 @@ function MuW() {
   // activities» (TASK-370 part B3c2): the end of a run of always.
   useWatchRuns((watch) => {
     if (watch.kind === "route") {
-      setFinished(finishedRun(watch.run, false));
+      setFinished({
+        ...finishedRun(watch.run, false),
+        sport: (watch.run.activity ?? "running") as RunActivity,
+      });
       setScreen("finish");
     } else {
-      setFreeFinished(freeFinishedRun(watch.run, false));
+      setFreeFinished({
+        ...freeFinishedRun(watch.run, false),
+        sport: (watch.run.activity ?? "running") as RunActivity,
+      });
       setScreen("runFinish");
     }
   });
@@ -1246,7 +1337,11 @@ function MuW() {
   /** «Discard», or what follows «Save»: the run leaves the file of the run
    * in progress, with its score or without, and the screen. */
   function onDiscardRun() {
-    clearRun();
+    // A workout of the watch was never in the file: a run of the phone left
+    // there stays (TASK-533 part F1b).
+    if (clearsPhoneRun(finished ?? freeFinished)) {
+      clearRun();
+    }
     if (finished !== null) {
       leaveFinish();
     } else {
@@ -1700,7 +1795,7 @@ function MuW() {
           ) : finishing ? (
             <FinishBanner />
           ) : freeFinishing ? (
-            <FreeFinishBanner />
+            <FreeFinishBanner sport={freeFinished.sport} />
           ) : running ? (
             <LiveFreeRunBanner />
           ) : navigating ? (
@@ -1840,6 +1935,8 @@ function MuW() {
             onTurn={mapDraw.turnTo}
             pieces={mapDraw.pieces}
             anchoring={mapDraw.anchoring}
+            guide={mapDraw.guide}
+            history={mapDraw.history}
           />
         ) : reviewing && activity !== null ? (
           <ActivityCard
@@ -1873,6 +1970,7 @@ function MuW() {
         ) : freeFinishing ? (
           <FreeFinishCard
             run={freeFinished.run}
+            sport={freeFinished.sport}
             onResume={
               freeFinished.resumable
                 ? () => {
@@ -1966,6 +2064,8 @@ function MuW() {
         ) : (
           <RouteOutcome
             view={shown}
+            planDay={planDay}
+            onRecordFreely={() => setScreen("run")}
             onCancel={() => {
               cancel();
               setScreen(fromCanvas ? "canvas" : "choose");
@@ -2050,7 +2150,13 @@ function MuW() {
         {/* Under the card of a run that ended: «Save» or «Discard», with an
             account (TASK-172). */}
         {(finishing || freeFinishing) && (
-          <RunEnd onSave={onSaveRun} onDiscard={onDiscardRun} saveRef={endSave} />
+          <RunEnd
+            onSave={onSaveRun}
+            onDiscard={onDiscardRun}
+            saveRef={endSave}
+            sport={endedHere?.sport}
+            watchRun={endedHere?.sport !== undefined ? endedHere.run : undefined}
+          />
         )}
         {/* The stretching, over the whole screen, until done or skipped
             (TASK-285 part B). */}
@@ -2061,6 +2167,9 @@ function MuW() {
       <MorningStretchLayer
         blocked={stretching || screen === "run" || screen === "navigate"}
       />
+      {/* The morning notification of «Ready today?» kept as its setting
+          says (TASK-603 part B3); shows nothing. */}
+      <MorningReadyLayer />
       {/* Over the map, opposite the way back: keep the route shown. */}
       <FavoriteHeart route={onMap} />
       {page !== -1 && (
@@ -2310,6 +2419,7 @@ function MuW() {
                       apiUrl={API_URL}
                       near={start?.point ?? null}
                       activity={sportActivity}
+                      drawAgainDoor={drawAgainDoor}
                       onOpen={(route) => {
                         closeExplore();
                         openExplored(route);
@@ -2479,6 +2589,48 @@ function MuW() {
                         lazy: true,
                         render: () => <OutingsPage activity={outingsActivity} />,
                       },
+                      // On the water, «Spots» (TASK-533 part E): in the bar
+                      // only while SPOTS_ON.
+                      waterSpots: isWaterSport(outingsActivity)
+                        ? {
+                            title: t(SPOTS_TAB_TITLE),
+                            label: t(SPOTS_TAB_TITLE),
+                            face: (selected) => <SpotsTabIcon selected={selected} />,
+                            lazy: true,
+                            render: () => <SpotsTabPage sport={outingsActivity} />,
+                          }
+                        : undefined,
+                    },
+              // The paragliding mode's own pages (TASK-526 part C, ADR-0421):
+              // only while FLIGHT_MODE_ON puts the sport in it.
+              flight:
+                mode !== "flight"
+                  ? undefined
+                  : {
+                      choose: {
+                        title: t("Today"),
+                        label: t("Today"),
+                        face: (selected) => (
+                          <FlightTabIcon name="today" selected={selected} />
+                        ),
+                        render: () => (
+                          <FlightToday
+                            onRecord={() => {
+                              Keyboard.dismiss();
+                              setScreen("run");
+                            }}
+                          />
+                        ),
+                      },
+                      takeoffs: {
+                        title: t("Takeoffs"),
+                        label: t("Takeoffs"),
+                        face: (selected) => (
+                          <FlightTabIcon name="takeoffs" selected={selected} />
+                        ),
+                        lazy: true,
+                        render: () => <TakeoffsTabPage />,
+                      },
                     },
               // The Yoga mode's own pages (TASK-531 part B3, ADR-0426): only
               // while YOGA_ON puts the sport in it.
@@ -2502,6 +2654,107 @@ function MuW() {
                         ),
                         lazy: true,
                         render: () => <YogaPractice />,
+                      },
+                    },
+              // The football and five-a-side mode's own pages (TASK-552 part
+              // B4b, ADR-0436): only while MATCHES_ON puts the sport in it.
+              matches: golfMode
+                ? {
+                    choose: {
+                      title: t("Today"),
+                      label: t("Today"),
+                      face: (selected) => (
+                        <GolfTabIcon name="today" selected={selected} />
+                      ),
+                      render: () => (
+                        <GolfToday
+                          onRecord={() => {
+                            Keyboard.dismiss();
+                            setScreen("run");
+                          }}
+                        />
+                      ),
+                    },
+                    matches: {
+                      title: t("Rounds"),
+                      label: t("Rounds"),
+                      face: (selected) => (
+                        <GolfTabIcon name="rounds" selected={selected} />
+                      ),
+                      lazy: true,
+                      render: () => <GolfPage />,
+                    },
+                  }
+                : matchesSport === null
+                  ? undefined
+                  : {
+                      choose: {
+                        title: t("Today"),
+                        label: t("Today"),
+                        face: (selected) => (
+                          <MatchesTabIcon
+                            sport={matchesSport}
+                            name="today"
+                            selected={selected}
+                          />
+                        ),
+                        render: () => {
+                          const onRecord = () => {
+                            Keyboard.dismiss();
+                            setScreen("run");
+                          };
+                          return matchesSport === "basketball" ? (
+                            <BasketToday onRecord={onRecord} />
+                          ) : matchesSport === "tennis" || matchesSport === "padel" ? (
+                            <TennisToday sport={matchesSport} onRecord={onRecord} />
+                          ) : (
+                            <MatchesToday sport={matchesSport} onRecord={onRecord} />
+                          );
+                        },
+                      },
+                      matches: {
+                        title: t("Matches"),
+                        label: t("Matches"),
+                        face: (selected) => (
+                          <MatchesTabIcon
+                            sport={matchesSport}
+                            name="matches"
+                            selected={selected}
+                          />
+                        ),
+                        lazy: true,
+                        render: () =>
+                          matchesSport === "basketball" ? (
+                            <BasketPage />
+                          ) : matchesSport === "tennis" || matchesSport === "padel" ? (
+                            <TennisPage sport={matchesSport} />
+                          ) : (
+                            <MatchesPage sport={matchesSport} />
+                          ),
+                      },
+                    },
+              // The Stretching mode's own pages (TASK-526 part B, ADR-0421):
+              // only while STRETCH_MODE_ON puts the sport in it.
+              stretch:
+                mode !== "stretch"
+                  ? undefined
+                  : {
+                      choose: {
+                        title: t("Today"),
+                        label: t("Today"),
+                        face: (selected) => (
+                          <StretchTabIcon name="today" selected={selected} />
+                        ),
+                        render: () => <StretchToday />,
+                      },
+                      stretchRoutines: {
+                        title: t("Routines"),
+                        label: t("Routines"),
+                        face: (selected) => (
+                          <StretchTabIcon name="routines" selected={selected} />
+                        ),
+                        lazy: true,
+                        render: () => <StretchRoutinesPage />,
                       },
                     },
             },
@@ -2545,6 +2798,8 @@ function MuW() {
       {/* A stretching session of the sport «Stretching» (TASK-475 part B). */}
       <StretchSessionHost />
       <PoolSwimHost />
+      {/* A match indoors, without the GPS (TASK-552 part B6b). */}
+      <IndoorMatchHost />
       {/* «Nutrition» opened by its push where the bar has no «Food» tab
           (TASK-489 part M3c). */}
       <NutritionWindow open={nutritionWindow} onClose={nutritionShown} />

@@ -1,0 +1,96 @@
+{
+  "id": "a1b2c3d4e5f60718",
+  "holes_count": 9,
+  "course_name": "Lakeside Golf Club",
+  "course_osm": "way/123456789",
+  "holes": [
+    {
+      "number": 1,
+      "par": 4,
+      "strokes": 5,
+      "putts": 2,
+      "fairway_hit": true,
+      "green_in_regulation": false
+    },
+    {
+      "number": 2,
+      "par": 4,
+      "strokes": 4,
+      "putts": 2,
+      "fairway_hit": true,
+      "green_in_regulation": true
+    },
+    {
+      "number": 3,
+      "par": 3,
+      "strokes": 2,
+      "putts": 1,
+      "fairway_hit": null,
+      "green_in_regulation": true
+    },
+    {
+      "number": 4,
+      "par": 5,
+      "strokes": 7,
+      "putts": 3,
+      "fairway_hit": false,
+      "green_in_regulation": false
+    },
+    {
+      "number": 5,
+      "par": 4,
+      "strokes": 6,
+      "putts": 2,
+      "fairway_hit": false,
+      "green_in_regulation": false
+    },
+    {
+      "number": 6,
+      "par": 4,
+      "strokes": 4,
+      "putts": 1,
+      "fairway_hit": null,
+      "green_in_regulation": false
+    },
+    {
+      "number": 7,
+      "par": 3,
+      "strokes": 4,
+      "putts": 2,
+      "fairway_hit": null,
+      "green_in_regulation": false
+    },
+    {
+      "number": 8,
+      "par": 4,
+      "strokes": 5,
+      "putts": 2,
+      "fairway_hit": true,
+      "green_in_regulation": false
+    },
+    {
+      "number": 9,
+      "par": 5,
+      "strokes": 5,
+      "putts": 2,
+      "fairway_hit": true,
+      "green_in_regulation": true
+    }
+  ],
+  "score": {
+    "holes_played": 9,
+    "finished": true,
+    "strokes": 42,
+    "par": 36,
+    "to_par": 6,
+    "putts": 17,
+    "fairways_hit": 4,
+    "fairways": 6,
+    "greens_in_regulation": 3,
+    "birdies_or_better": 1,
+    "pars": 3,
+    "bogeys": 3,
+    "double_bogeys_or_worse": 2
+  },
+  "updated_at": "2026-10-04T11:05:00Z"
+}

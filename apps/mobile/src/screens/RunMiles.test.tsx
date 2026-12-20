@@ -335,8 +335,8 @@ test("in Italian before the first mile, and by bike", async () => {
     clearRun();
     await render(<LiveRun fixes={north(3700, 150, 180)} activity="cycling" />);
     await fireEvent.press(screen.getByRole("tab", { name: "Dati" }));
-    expect(screen.getByLabelText("Miglio 2: 12.4 mph, -2.5")).toBeOnTheScreen();
-    expect(screen.getByLabelText("Ultimo mi: 12.4 mph")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Miglio 2: 12,4 mph, -2,5")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Ultimo mi: 12,4 mph")).toBeOnTheScreen();
   } finally {
     jest.mocked(appLanguage).mockReturnValue("en");
   }

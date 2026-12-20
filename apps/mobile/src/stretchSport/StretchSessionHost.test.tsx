@@ -16,6 +16,8 @@ import { FollowsContext, type FollowsDoor } from "../social/followsDoor";
 import { category, compose } from "../stretch/compose";
 import { routineExercises } from "../stretch/routines";
 import { READY_S, SWITCH_S, TICK_MS } from "../stretch/StretchScreen";
+import { progressOf, resetCourseProgressForTests } from "../yoga/courseProgress";
+import { composeDay, courseByKey } from "../yoga/courses";
 import { chooseRoutine, FIRST_ROUTINE } from "./stretchChoice";
 import { loadStretchOutbox, STRETCH_OUTBOX_FILE, stretchToSend } from "./stretchOutbox";
 import {
@@ -124,6 +126,7 @@ function wholeSeconds(): number {
 beforeEach(() => {
   jest.useFakeTimers({ now: T0 });
   files.clear();
+  resetCourseProgressForTests();
   refresh.mockClear();
   showSavedLogo.mockClear();
   chooseRoutine(FIRST_ROUTINE);
@@ -260,4 +263,32 @@ test("a session on is not replaced by another «Start»", async () => {
   await act(async () => startStretchSession("morning"));
   expect(screen.queryByTestId("stretch-chooser")).toBeNull();
   expect(screen.getByText(neck.exercises[0].name)).toBeOnTheScreen();
+});
+
+test("a day of a yoga course is done when a pose is held to its end (TASK-531 part C)", async () => {
+  const desk = courseByKey("course_desk")!;
+  const day = composeDay(desk, 1);
+  const fetchFn = answers({ status: 201, body: {} });
+  await show(fetchFn);
+  await act(async () =>
+    startCategorySession("course_desk_d01", day.choice.minutes, day.exercises),
+  );
+  await wait(day.seconds * TICK_MS);
+  expect(showSavedLogo).toHaveBeenCalledTimes(1);
+  const [, init] = fetchFn.mock.calls[0];
+  expect(JSON.parse(init?.body as string)).toMatchObject({
+    routine: "course_desk_d01",
+  });
+  expect(progressOf(desk).done).toBe(1);
+});
+
+test("a day of a yoga course left before any pose ends is not done", async () => {
+  const desk = courseByKey("course_desk")!;
+  const day = composeDay(desk, 1);
+  await show(answers());
+  await act(async () =>
+    startCategorySession("course_desk_d01", day.choice.minutes, day.exercises, "yoga"),
+  );
+  await press("End");
+  expect(progressOf(desk).done).toBe(0);
 });

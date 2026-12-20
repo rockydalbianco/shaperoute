@@ -247,6 +247,25 @@ def test_a_time_zone_and_a_month_of_the_calendar(
     client: TestClient,  # noqa: F811
 ) -> None:
     me = signed_up(client)
-    for query in ({"tz": "Mars/Olympus"}, {"tz": "Europe/Rome", "month": "2026-13"}):
+    for query in (
+        {"tz": "Mars/Olympus"},
+        {"tz": "Europe/Rome", "month": "2026-13"},
+        # Year 0, asked or reached by the 12 months of the trend (TASK-568).
+        {"tz": "Europe/Rome", "month": "0000-06"},
+        {"tz": "Europe/Rome", "month": "0001-05"},
+    ):
         answer = client.get("/me/activity-calendar", params=query, headers=me)
         assert answer.status_code == 422, query
+
+
+def test_the_first_and_last_months_of_the_calendar(
+    client: TestClient,  # noqa: F811
+) -> None:
+    # The year starts at 1000 (TASK-568): the trend of 1000-01 reaches back
+    # into 999, and 9999-12 ends in the year 10000, both fine in PostgreSQL.
+    me = signed_up(client)
+    first = calendar(client, me, month="1000-01")
+    assert first["trend"][0]["month"] == "0999-02"
+    assert first["trend"][-1]["month"] == "1000-01"
+    last = calendar(client, me, month="9999-12")
+    assert last["count"] == 0

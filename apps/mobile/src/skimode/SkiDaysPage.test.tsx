@@ -15,6 +15,14 @@ import type { ReactNode } from "react";
 import { StyleSheet } from "react-native";
 
 import { dayLabel } from "../activities/activityText";
+import * as seasonDays from "../api/skiSeasonDays";
+import {
+  forgetNotes,
+  loadNotes,
+  saveNotes,
+  sendShares,
+  shareNotes,
+} from "../ski/dayNotesStore";
 import {
   DrawingsContext,
   type DrawingsDoor,
@@ -56,6 +64,9 @@ type Door = {
   skiDaysOf?: DrawingsDoor["skiDaysOf"];
   skiDayDrawingOf?: DrawingsDoor["skiDayDrawingOf"];
   skiSeasonOf?: DrawingsDoor["skiSeasonOf"];
+  shareSkiNotesOf?: DrawingsDoor["shareSkiNotesOf"];
+  unshareSkiNotesOf?: DrawingsDoor["unshareSkiNotesOf"];
+  skiEveningsBoardOf?: DrawingsDoor["skiEveningsBoardOf"];
 };
 
 function DoorWith({ children, ...given }: Door & { children: ReactNode }) {
@@ -100,6 +111,7 @@ async function shown(door: Door, signedIn = true) {
 beforeEach(() => {
   saveUnitsChoice("km");
   keepSkiDay(null);
+  forgetNotes();
 });
 
 test("the days of a resort, or all of them", () => {
@@ -141,6 +153,25 @@ test("the map of the season from its resorts, a touch stops the list at one", as
   expect(screen.queryByTestId("ski-day-m3k9x2p4q7r1")).toBeNull();
   await fireEvent.press(screen.getByTestId("season-map-all"));
   expect(screen.getByTestId("ski-day-m3k9x2p4q7r1")).toBeOnTheScreen();
+});
+
+test("a touch builds the map's resorts again only with a new season", async () => {
+  // TASK-557 part D: the map's page is not built again at every touch.
+  const resortsOf = jest.spyOn(seasonDays, "seasonResortsOf");
+  try {
+    await shown({
+      skiDaysOf: async () => answer(DAYS),
+      skiSeasonOf: async () => skiSeason as Season,
+    });
+    const built = resortsOf.mock.calls.length;
+    await fireEvent(screen.getByTestId("season-map-view"), "message", {
+      nativeEvent: { data: JSON.stringify({ type: "resort", id: "9c41e2d7" }) },
+    });
+    await fireEvent.press(screen.getByTestId("season-map-all"));
+    expect(resortsOf.mock.calls.length).toBe(built);
+  } finally {
+    resortsOf.mockRestore();
+  }
 });
 
 test("an API before the resorts: the map says how one gets there", async () => {
@@ -233,4 +264,69 @@ test("the rows have no face of their own: the card's shows through", async () =>
         .props.style,
     ),
   ).toMatchObject({ backgroundColor: color.sport.snow });
+});
+
+test("the shared notes waiting go once the days come, then the evenings' board", async () => {
+  // Shared at the end of the day, before it was saved (TASK-549 part G).
+  saveNotes(paganella.key, { rating: 4, apres: true });
+  shareNotes(paganella.key, true);
+  saveNotes("never-saved", { rating: 2, apres: null });
+  shareNotes("never-saved", true);
+  const shareSkiNotesOf = jest.fn(async () => "sent" as const);
+  const skiEveningsBoardOf = jest.fn(async (from: string, to: string) => ({
+    from,
+    to,
+    rows: [],
+  }));
+  await shown({
+    skiDaysOf: async () => answer(DAYS),
+    shareSkiNotesOf,
+    unshareSkiNotesOf: async () => "sent",
+    skiEveningsBoardOf,
+  });
+  expect(shareSkiNotesOf).toHaveBeenCalledTimes(1);
+  expect(shareSkiNotesOf).toHaveBeenCalledWith(paganella.key, {
+    rating: 4,
+    apres: true,
+  });
+  expect(loadNotes(paganella.key).sharing).toBe("sent");
+  expect(loadNotes("never-saved").sharing).toBe("put");
+  expect(skiEveningsBoardOf).toHaveBeenLastCalledWith("2026-07-01", "2027-06-30");
+  expect(
+    screen.getByRole("header", { name: "Evenings leaderboard" }),
+  ).toBeOnTheScreen();
+  expect(screen.getByText("No shared evenings yet.")).toBeOnTheScreen();
+});
+
+test("a day shared on its own page while «Days» stays: the board asks again", async () => {
+  // The day's page sends the share itself (SkiDayNotes): the board under
+  // the days hears of it when it lands, not at the next start.
+  const share = jest.fn(async () => "sent" as const);
+  const skiEveningsBoardOf = jest.fn(async (from: string, to: string) => ({
+    from,
+    to,
+    rows: [],
+  }));
+  await shown({
+    skiDaysOf: async () => answer(DAYS),
+    shareSkiNotesOf: share,
+    unshareSkiNotesOf: async () => "sent",
+    skiEveningsBoardOf,
+  });
+  expect(skiEveningsBoardOf).toHaveBeenCalledTimes(1);
+  await act(async () => {
+    saveNotes(kronplatz.key, { rating: 5, apres: true });
+    shareNotes(kronplatz.key, true);
+  });
+  expect(skiEveningsBoardOf).toHaveBeenCalledTimes(1);
+  await act(async () => {
+    await sendShares({ share, unshare: async () => "sent" });
+  });
+  expect(loadNotes(kronplatz.key).sharing).toBe("sent");
+  expect(skiEveningsBoardOf).toHaveBeenCalledTimes(2);
+  await act(async () => {
+    shareNotes(kronplatz.key, false);
+    await sendShares({ share, unshare: async () => "sent" });
+  });
+  expect(skiEveningsBoardOf).toHaveBeenCalledTimes(3);
 });

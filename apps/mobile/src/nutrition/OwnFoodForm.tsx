@@ -4,6 +4,7 @@ import { StyleSheet, Text, TextInput, View } from "react-native";
 import { readNumber } from "../body/bodyUnits";
 import { gymStyles } from "../gym/gymStyles";
 import { t } from "../i18n";
+import { keyboardTone } from "../theme/keyboardTone";
 import { color, font, MIN_TAP_SIZE, space } from "../theme/tokens";
 import { Tap } from "../ui/Tap";
 import { type Food, FOOD_NAME_MAX, foodName, KCAL_PER_100G } from "./foods";
@@ -79,7 +80,7 @@ export function OwnFoodForm({
         onChangeText={setName}
         maxLength={FOOD_NAME_MAX}
         placeholderTextColor={color.textFaint}
-        keyboardAppearance="dark"
+        keyboardAppearance={keyboardTone}
         returnKeyType="next"
         accessibilityLabel={t("Name")}
         testID="own-food-name"
@@ -91,7 +92,7 @@ export function OwnFoodForm({
         onChangeText={setKcal}
         keyboardType="decimal-pad"
         placeholderTextColor={color.textFaint}
-        keyboardAppearance="dark"
+        keyboardAppearance={keyboardTone}
         returnKeyType="done"
         accessibilityLabel={t("Calories in 100 g (kcal)")}
         testID="own-food-kcal"

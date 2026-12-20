@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { StyleSheet, Text, TextInput } from "react-native";
 
 import { sessionEnded } from "../account/messages";
-import { findPeople, searchable } from "../api/people";
+import { findPeople, personPhotoSource, searchable } from "../api/people";
 import { t } from "../i18n";
 import { useFollowsDoor } from "../social/followsDoor";
 import { color, fontSize, MIN_TAP_SIZE, radius, space } from "../theme/tokens";
@@ -126,7 +126,12 @@ export function GroupInvite({ group, onBack, onOpenProfile, fetchFn, apiKey }: P
       {found?.map((person) => {
         const done = invited.has(person.public_id);
         return (
-          <PersonLine key={person.public_id} person={person} onOpen={onOpenProfile}>
+          <PersonLine
+            key={person.public_id}
+            person={person}
+            source={personPhotoSource(apiUrl, token, person, apiKey)}
+            onOpen={onOpenProfile}
+          >
             <LineButton
               label={done ? t("Invited") : t("Invite")}
               onPress={() => void invite(person)}

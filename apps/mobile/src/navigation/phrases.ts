@@ -71,11 +71,6 @@ export function instruction(direction: Direction): string {
   return `${VERBS[direction.turn]}${onto(direction)}`;
 }
 
-/** The banner's second line: "Then turn right onto Via Verdi". */
-export function thenText(then: Direction[]): string {
-  return `Then ${then.map((d) => lower(instruction(d))).join(", then ")}`;
-}
-
 /** Metres as a runner hears them: to 10 m, and never "0 metres". */
 export function roundMetres(metres: number): number {
   return Math.max(10, Math.round(metres / 10) * 10);
@@ -91,8 +86,4 @@ export function distanceLabel(metres: number, units: Units = appUnits()): string
     return `${decimal(metres / 1000)} km`;
   }
   return `${roundMetres(metres)} m`;
-}
-
-function lower(words: string): string {
-  return words.charAt(0).toLowerCase() + words.slice(1);
 }

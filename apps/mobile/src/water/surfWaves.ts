@@ -40,28 +40,73 @@ export type SurfSession = {
   longestM: number | null;
 };
 
-/** The waves of `track`, in their order. */
-export function surfWaves(track: Track): Wave[] {
-  const waves: Wave[] = [];
-  // The ride going on: its first fix, its last fast fix, what it holds up
-  // to that fix, and the slow time since.
-  let from: number | null = null;
-  let to = 0;
-  let metres = 0;
-  let ms = 0;
-  let slowM = 0;
-  let slowMs = 0;
-  const close = () => {
-    if (from !== null && ms >= WAVE_MIN_MS && metres >= WAVE_MIN_M) {
-      waves.push({ from, to, startMs: track.fixes[from].timeMs, metres, ms });
-    }
-    from = null;
-    metres = 0;
-    ms = 0;
-    slowM = 0;
-    slowMs = 0;
+/**
+ * Where a count of the waves has got to (TASK-557 part E): the next fix to
+ * read, the waves ended and the ride going on. Kept between two fixes of a
+ * recording, so a new fix reads that fix alone; the waves are the very ones
+ * a whole count finds.
+ */
+export type SurfScan = {
+  /** The next fix to read. */
+  index: number;
+  /** The waves ended, in their order, and the metres of the longest. */
+  waves: Wave[];
+  longestM: number | null;
+  /** The ride going on: its first fix, its last fast fix, what it holds
+   * up to that fix, and the slow time since. */
+  from: number | null;
+  to: number;
+  metres: number;
+  ms: number;
+  slowM: number;
+  slowMs: number;
+};
+
+/** A count of the waves from the first fix. */
+export function surfScan(): SurfScan {
+  return {
+    index: 1,
+    waves: [],
+    longestM: null,
+    from: null,
+    to: 0,
+    metres: 0,
+    ms: 0,
+    slowM: 0,
+    slowMs: 0,
   };
-  for (let index = 1; index < track.fixes.length; index += 1) {
+}
+
+/** The ride going on as a wave, when it is long enough to be one. */
+function rideOf(scan: SurfScan, track: Track): Wave | null {
+  const { from, to, metres, ms } = scan;
+  return from !== null && ms >= WAVE_MIN_MS && metres >= WAVE_MIN_M
+    ? { from, to, startMs: track.fixes[from].timeMs, metres, ms }
+    : null;
+}
+
+/** The ride going on ended: a wave if it is one. */
+function close(scan: SurfScan, track: Track): void {
+  const wave = rideOf(scan, track);
+  if (wave !== null) {
+    scan.waves.push(wave);
+    scan.longestM =
+      scan.longestM === null ? wave.metres : Math.max(scan.longestM, wave.metres);
+  }
+  scan.from = null;
+  scan.metres = 0;
+  scan.ms = 0;
+  scan.slowM = 0;
+  scan.slowMs = 0;
+}
+
+/**
+ * `scan` carried on over the fixes of `track` it has not read: the same
+ * scan, changed. `track` must be the one it read, grown at its end.
+ */
+export function scanSurf(scan: SurfScan, track: Track): SurfScan {
+  for (; scan.index < track.fixes.length; scan.index += 1) {
+    const index = scan.index;
     const step = stepAt(track, index);
     const speed = step.ms > 0 ? step.metres / (step.ms / 1000) : 0;
     const broken =
@@ -71,39 +116,53 @@ export function surfWaves(track: Track): Wave[] {
       speed > MAX_WATER_MPS;
     if (broken) {
       // A pause, a hole in the fixes or a jump of the GPS ends the ride.
-      close();
+      close(scan, track);
       continue;
     }
     if (speed >= WAVE_MIN_MPS) {
-      if (from === null) {
-        from = index - 1;
+      if (scan.from === null) {
+        scan.from = index - 1;
       } else {
         // The slow moment inside the ride is of the ride.
-        metres += slowM;
-        ms += slowMs;
+        scan.metres += scan.slowM;
+        scan.ms += scan.slowMs;
       }
-      metres += step.metres;
-      ms += step.ms;
-      slowM = 0;
-      slowMs = 0;
-      to = index;
-    } else if (from !== null) {
-      slowM += step.metres;
-      slowMs += step.ms;
-      if (slowMs > WAVE_GAP_MS) {
-        close();
+      scan.metres += step.metres;
+      scan.ms += step.ms;
+      scan.slowM = 0;
+      scan.slowMs = 0;
+      scan.to = index;
+    } else if (scan.from !== null) {
+      scan.slowM += step.metres;
+      scan.slowMs += step.ms;
+      if (scan.slowMs > WAVE_GAP_MS) {
+        close(scan, track);
       }
     }
   }
-  close();
-  return waves;
+  return scan;
+}
+
+/** The session `scan` has read so far: its waves, the ride going on as the
+ * last when it is long enough, as the end of the track would close it. */
+export function sessionOf(scan: SurfScan, track: Track): SurfSession {
+  const ride = rideOf(scan, track);
+  if (ride === null) {
+    return { waves: scan.waves.slice(), longestM: scan.longestM };
+  }
+  return {
+    waves: [...scan.waves, ride],
+    longestM:
+      scan.longestM === null ? ride.metres : Math.max(scan.longestM, ride.metres),
+  };
+}
+
+/** The waves of `track`, in their order. */
+export function surfWaves(track: Track): Wave[] {
+  return surfSession(track).waves;
 }
 
 /** The session of `track`: its waves and the longest of them. */
 export function surfSession(track: Track): SurfSession {
-  const waves = surfWaves(track);
-  return {
-    waves,
-    longestM: waves.length === 0 ? null : Math.max(...waves.map((wave) => wave.metres)),
-  };
+  return sessionOf(scanSurf(surfScan(), track), track);
 }

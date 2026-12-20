@@ -1,7 +1,8 @@
 import { exerciseName } from "../gym/catalog";
 import { muscleNames } from "../gym/muscles";
 import { WEEK_DAYS } from "../gym/planLimits";
-import { decimal, t, tLater, tPlural } from "../i18n";
+import { planDistance, planWeight } from "../gym/planUnits";
+import { t, tLater, tPlural } from "../i18n";
 import type { Language } from "../i18n/languages";
 import type { RuleId, Tip } from "./rules";
 
@@ -47,11 +48,15 @@ function dayName(day: number | undefined): string {
   return name === undefined ? "" : t(name);
 }
 
-function kg(value: number | undefined): string {
-  if (value === undefined) {
-    return "";
-  }
-  return Number.isInteger(value) ? String(value) : decimal(value);
+/** «62.5 kg», «137.8 lb»: a load in the units of «Settings» (TASK-571
+ * part C), as the sets and the plans write it. */
+function load(kg: number | undefined): string {
+  return kg === undefined ? "" : planWeight(kg);
+}
+
+/** «30 km», «18.6 mi»: the week's running in the units of «Settings». */
+function distance(km: number | undefined): string {
+  return km === undefined ? "" : planDistance(km * 1000);
 }
 
 function words(tip: Tip, language: Language): Words {
@@ -69,10 +74,10 @@ function words(tip: Tip, language: Language): Words {
   switch (tip.rule) {
     case "P1":
       return {
-        title: t("{exercise}: {kg} kg", { exercise, kg: kg(v.kg) }),
+        title: t("{exercise}: {load}", { exercise, load: load(v.kg) }),
         body: t(
-          "You did all your reps at {old} kg twice in a row. Add weight and start again from {min} reps.",
-          { old: kg(v.old), min: v.min ?? "" },
+          "You did all your reps at {old} twice in a row. Add weight and start again from {min} reps.",
+          { old: load(v.old), min: v.min ?? "" },
         ),
         why,
       };
@@ -84,7 +89,7 @@ function words(tip: Tip, language: Language): Words {
       };
     case "P2":
       return {
-        title: t("{exercise}: {kg} kg", { exercise, kg: kg(v.kg) }),
+        title: t("{exercise}: {load}", { exercise, load: load(v.kg) }),
         body: t(
           "You stopped below {min} reps twice in a row. A little less weight helps you finish your sets.",
           { min: v.min ?? "" },
@@ -102,10 +107,17 @@ function words(tip: Tip, language: Language): Words {
       };
     case "P4":
       return {
-        title: t("Add {n} sets for {muscle}", { n: v.n ?? "", muscle }),
-        body: t(
-          "{muscle} got {sets} sets this week. Around 10 a week builds muscle better.",
-          { muscle: Muscle, sets: v.sets ?? "" },
+        title: tPlural(
+          Number(v.n ?? 0),
+          "Add {count} set for {muscle}",
+          "Add {count} sets for {muscle}",
+          { muscle },
+        ),
+        body: tPlural(
+          Number(v.sets ?? 0),
+          "{muscle} got {count} set this week. Around 10 a week builds muscle better.",
+          "{muscle} got {count} sets this week. Around 10 a week builds muscle better.",
+          { muscle: Muscle },
         ),
         why,
       };
@@ -138,7 +150,7 @@ function words(tip: Tip, language: Language): Words {
       };
     case "C1":
       return {
-        title: t("Keep {km} km this week", { km: v.km ?? "" }),
+        title: t("Keep {distance} this week", { distance: distance(v.km) }),
         body: t(
           "Last week you ran {pct}% more than your usual. Hold the distance before adding more.",
           { pct: v.pct ?? "" },

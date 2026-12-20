@@ -119,6 +119,19 @@ export function withGroups(unread: ConversationsUnread): ConversationsUnread {
 /** The numbers of one account: another token's are nobody's. */
 type Held = { token: string; unread: ConversationsUnread };
 
+/** The same numbers of the same account keep the object they had: the
+ * door and its readers stay as they are when nothing is new (TASK-557
+ * part B). */
+export function heldAgain(was: Held | null, next: Held): Held {
+  return was !== null &&
+    was.token === next.token &&
+    was.unread.unread === next.unread.unread &&
+    was.unread.requests === next.unread.requests &&
+    was.unread.groups === next.unread.groups
+    ? was
+    : next;
+}
+
 /**
  * The messages of the account, for «Profile» to hand to the app. The
  * numbers are asked when the account is known, every minute while the app
@@ -155,7 +168,8 @@ export function useMessagesOf(
           return;
         }
         if (outcome.kind === "ok") {
-          setHeld({ token, unread: withGroups(outcome.value) });
+          const next = { token, unread: withGroups(outcome.value) };
+          setHeld((was) => heldAgain(was, next));
         } else if (outcome.kind === "api_error" && outcome.code === "http_error") {
           off.current = token;
         } else if (sessionEnded(outcome)) {

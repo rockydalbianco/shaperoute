@@ -5,7 +5,7 @@
 	<key>CFBundleAllowMixedLocalizations</key>
 	<true/>
 	<key>NSHealthShareUsageDescription</key>
-	<string>MuW reads your heart rate from Apple Health during each activity, to show it with the activity and in your post. You can hide it before you publish.</string>
+	<string>MuW reads from Apple Health your heart rate, distance and calories during each activity, to show them on your watch, with your activities and in your posts: you can hide your heart rate before you publish.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>MuW saves your finished activities to Apple Health, with their time, distance, route and, for runs, estimated calories, so they also appear in the Fitness app.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

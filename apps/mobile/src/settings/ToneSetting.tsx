@@ -3,6 +3,8 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { t, tLater } from "../i18n";
+import { buttonGlass } from "../ui/buttonGlass";
+import { useGlassMode } from "../ui/useGlassMode";
 import {
   BRIGHTNESS_STEPS,
   sameTone,
@@ -49,6 +51,7 @@ type Trouble = "not-kept" | "not-reopened" | null;
  */
 export function ToneSetting() {
   const group = useSettingsGroup();
+  const plain = buttonGlass(useGlassMode(), "plain");
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<ToneChoice>(shown);
   const [trouble, setTrouble] = useState<Trouble>(null);
@@ -128,7 +131,11 @@ export function ToneSetting() {
             <Preview choice={draft} />
             {changed && (
               <View style={styles.applyBox}>
-                <Tap style={styles.apply} onPress={apply} accessibilityRole="button">
+                <Tap
+                  style={[styles.apply, plain]}
+                  onPress={apply}
+                  accessibilityRole="button"
+                >
                   <Text style={styles.applyText}>{t("Apply")}</Text>
                 </Tap>
                 <Text style={styles.note}>{t("MuW opens again in the new tone.")}</Text>

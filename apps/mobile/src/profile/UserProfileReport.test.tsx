@@ -17,7 +17,7 @@ jest.mock("../health/sleepModules", () => ({
 }));
 
 // The answers here are the profile's: its gear (TASK-486) is gear/ProfileGear's.
-jest.mock("../gear/gearOn", () => ({ GEAR_ON: false }));
+jest.mock("../gear/ProfileGear", () => ({ ProfileGear: () => null }));
 jest.mock(
   "react-native-safe-area-context",
   () => jest.requireActual("react-native-safe-area-context/jest/mock").default,

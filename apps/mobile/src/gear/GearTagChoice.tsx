@@ -5,7 +5,6 @@ import { t } from "../i18n";
 import { IconChip } from "../sportSigns/IconChip";
 import { color, fontSize, space } from "../theme/tokens";
 import { gearTitle, lookOf } from "./gearKinds";
-import { GEAR_ON } from "./gearOn";
 import type { GearApi } from "./GearSetting";
 import { useMyGear } from "./GearPicker";
 
@@ -50,9 +49,8 @@ type Props = {
   chosen: string | null;
   /** An item chosen, or null when the chosen one is touched again. */
   onChoose: (item: Gear | null) => void;
-  /** For the tests: the API, its fake fetch and key, and GEAR_ON. */
+  /** For the tests: the API, its fake fetch and key. */
   api?: Partial<GearApi>;
-  on?: boolean;
 };
 
 /**
@@ -60,10 +58,10 @@ type Props = {
  * a chip for each item in use, and the chosen one even if retired; one
  * chosen fills the kind, brand and model, and the tag keeps the item, whose
  * dot then opens it. Touched again, the tag lets it go and keeps what was
- * written. Nothing without items, or with GEAR_ON off.
+ * written. Nothing without items.
  */
-export function GearTagChoice({ chosen, onChoose, api, on = GEAR_ON }: Props) {
-  const gear = useMyGear(api, on);
+export function GearTagChoice({ chosen, onChoose, api }: Props) {
+  const gear = useMyGear(api);
   const shown = (gear ?? []).filter((item) => !item.retired || item.id === chosen);
   if (shown.length === 0) {
     return null;

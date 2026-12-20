@@ -1,7 +1,13 @@
-import type { CalendarActivity } from "@shaperoute/shared-types";
+import calendar from "@shaperoute/shared-types/fixtures/activity-calendar.json";
+import session from "@shaperoute/shared-types/fixtures/session.json";
+import type { CalendarActivity, Session } from "@shaperoute/shared-types";
+import { renderHook, waitFor } from "@testing-library/react-native";
+import { createElement, type ReactNode } from "react";
 
+import { ActivitiesContext, type ActivitiesDoor } from "../activities/activitiesDoor";
+import { FollowsContext, type FollowsDoor } from "../social/followsDoor";
 import { todayCategory } from "./today";
-import { weekFrom } from "./useStretchWeek";
+import { useStretchWeek, weekFrom } from "./useStretchWeek";
 
 /** 2026-11-27 is a Friday; the week began on Monday the 23rd. */
 const at = (day: number, hour: number, minute = 0) =>
@@ -87,5 +93,50 @@ describe("the week of stretching", () => {
   it("leaves out an activity whose time is not one", () => {
     const broken = { ...activity("stretching", at(25, 7), 5), started_at: "soon" };
     expect(weekFrom([broken], at(27, 12)).sessions).toBe(0);
+  });
+});
+
+describe("the week read from the API", () => {
+  const follows = {
+    apiUrl: "http://api",
+    account: {
+      state: { status: "signedIn", session: session as Session },
+      sessionEnded: () => {},
+    },
+  } as unknown as FollowsDoor;
+
+  function doors(total: number) {
+    return function Doors({ children }: { children: ReactNode }) {
+      return createElement(
+        FollowsContext.Provider,
+        { value: follows },
+        createElement(
+          ActivitiesContext.Provider,
+          { value: { total } as unknown as ActivitiesDoor },
+          children,
+        ),
+      );
+    };
+  }
+
+  it("is read again when the account's activities change (TASK-571 part B)", async () => {
+    const fetchFn = jest.fn(async () => Response.json(calendar, { status: 200 }));
+    const today = at(27, 12);
+    let total = 4;
+    const { result, rerender } = await renderHook(
+      () => useStretchWeek(today, fetchFn as unknown as typeof fetch),
+      { wrapper: ({ children }) => doors(total)({ children }) },
+    );
+    await waitFor(() => expect(result.current).not.toBeNull());
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+
+    // The same activities: nothing asked again.
+    await rerender({});
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+
+    // A session saved and sent: one activity more.
+    total = 5;
+    await rerender({});
+    await waitFor(() => expect(fetchFn).toHaveBeenCalledTimes(2));
   });
 });

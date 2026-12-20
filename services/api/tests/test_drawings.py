@@ -97,6 +97,10 @@ SOURCE |= {"flight_split"}
 # Whether the drawing has a link, TASK-455 part C (test_post_links.py).
 NEW_FIELDS |= {"linkable"}
 SOURCE |= {"linkable"}
+# Whether the app offers the link at all, TASK-482 part E
+# (test_post_links_on.py).
+NEW_FIELDS |= {"post_links_on"}
+SOURCE |= {"post_links_on"}
 # Whether others may make a photo with its line, TASK-525 part A
 # (test_track_photos.py).
 NEW_FIELDS |= {"track_photo"}
@@ -104,6 +108,14 @@ SOURCE |= {"track_photo"}
 # The plan of a gym plan posted, TASK-485 (test_plan_posts.py).
 NEW_FIELDS |= {"plan"}
 SOURCE |= {"plan"}
+# The routine of a stretching routine posted, TASK-466 part E
+# (test_routine_posts.py).
+NEW_FIELDS |= {"routine"}
+SOURCE |= {"routine"}
+# The recipe of a member's recipe posted, TASK-564 part A
+# (test_recipe_posts.py).
+NEW_FIELDS |= {"recipe"}
+SOURCE |= {"recipe"}
 # A race's flights on the post's line, TASK-305 part R6e
 # (test_drawing_flight.py).
 NEW_FIELDS |= {"flight"}
@@ -134,8 +146,8 @@ def wall() -> WallClock:
 
 
 @pytest.fixture
-def database(database_url: str) -> Database:
-    database = Database(database_url)
+def database(migrated_database_url: str) -> Database:
+    database = Database(migrated_database_url)
     database.migrate()
     return database
 

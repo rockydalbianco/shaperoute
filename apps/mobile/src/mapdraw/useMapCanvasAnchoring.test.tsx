@@ -93,11 +93,13 @@ test("a line drawn is anchored: a ghost under its roads, and a score", async () 
     expect.objectContaining({ signal: expect.anything() }),
   );
   expect(result.current.anchored.snapped).toHaveLength(1);
-  expect(result.current.anchoring).toEqual({
+  // With the magnet's switch since part E1, «Roads» at first.
+  expect(result.current.anchoring).toMatchObject({
     snapping: false,
     score: 100,
     offRoads: false,
   });
+  expect(result.current.anchoring.magnet?.magnet).toBe("roads");
 });
 
 test("a shape of the catalogue is not anchored", async () => {

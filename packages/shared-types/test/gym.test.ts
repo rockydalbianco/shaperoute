@@ -137,7 +137,7 @@ test("a workout written by hand has sets none of them live, and no timer", () =>
 
 test("the catalog names each exercise once, of a kind and a scale it has", () => {
   const keys = catalog.exercises.map((exercise) => exercise.key);
-  assert.equal(keys.length, 95);
+  assert.equal(keys.length, 106);
   assert.equal(new Set(keys).size, keys.length);
   for (const exercise of catalog.exercises) {
     assert.ok(

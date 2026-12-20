@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
+import { receiveLeftovers } from "./watchLeftovers";
+import { seedWatchMatch } from "./watchMatchSeed";
 import { type WatchFiles, watchFiles } from "./watchLink";
 import { type WatchRun, watchRunOf } from "./watchRun";
 import {
@@ -30,10 +32,15 @@ export function useWatchRuns(
     opening.current = open;
   });
   useEffect(() => {
-    setWatchRunOpener((pending) => opening.current(watchRunOf(pending.track)));
+    setWatchRunOpener((pending) => {
+      // The match of the watch alone, for the end to find (TASK-552 F1b).
+      seedWatchMatch(pending.track);
+      opening.current(watchRunOf(pending.track));
+    });
     const stop = files?.listen((file) => {
       void receiveWatchFile(file, files, doors);
     });
+    void (files && receiveLeftovers(files, doors));
     return () => {
       setWatchRunOpener(null);
       stop?.();

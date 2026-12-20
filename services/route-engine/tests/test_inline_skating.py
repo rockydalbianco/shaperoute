@@ -196,7 +196,11 @@ def test_inline_skating_is_an_activity_of_the_engine_on_its_own_network() -> Non
     assert inline_skating.ACTIVITY in ENGINE_ACTIVITIES
     # Snowshoeing on the snow after it (TASK-413), then a wheelchair on the
     # wheel network (TASK-414).
-    assert SUPPORTED_ACTIVITIES[-3:] == ("inline_skating", "snowshoeing", "wheelchair")
+    assert SUPPORTED_ACTIVITIES[-4:-1] == (
+        "inline_skating",
+        "snowshoeing",
+        "wheelchair",
+    )
     assert NETWORKS["inline_skating"] == ROLLER_NETWORK_NAME == "roller"
     assert NETWORKS_BY_NAME["roller"].overpass_filter == ROLLER_FILTER
     assert network.FILTERS["roller"] == ROLLER_FILTER

@@ -7,17 +7,9 @@ import { loadSport, saveSport } from "../settings/sport";
 
 // The Yoga mode in the app itself (TASK-531 part B3, ADR-0426): with «Yoga»
 // the tab bar is «Feed · Today · Practice · Explore · Profile», «Messages»
-// in the header; another sport brings the app back. Only while YOGA_ON:
-// off, as it is until part B4, yoga stays in the app as always. The setup
-// is `../sportmode/outingsModeShell.test.tsx`'s.
+// in the header; another sport brings the app back. The setup is
+// `../sportmode/outingsModeShell.test.tsx`'s.
 
-// The switch as each test sets it: read when the app asks.
-let mockYogaOn = true;
-jest.mock("./yogaOn", () => ({
-  get YOGA_ON() {
-    return mockYogaOn;
-  },
-}));
 jest.mock("react-native-webview");
 jest.mock(
   "react-native-safe-area-context",
@@ -50,7 +42,6 @@ const store = jest.requireMock<MemorySecureStore>("expo-secure-store");
 let fetchSpy: jest.SpiedFunction<typeof fetch>;
 
 beforeEach(() => {
-  mockYogaOn = true;
   store.kept.clear();
   fetchSpy = jest.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
     throw new Error(`Not in this test: ${String(input)}`);
@@ -85,7 +76,7 @@ test("with «Yoga» the app opens on «Today», with the mode's tabs", async () 
   expect(screen.getByTestId("ski-messages")).toBeOnTheScreen();
 });
 
-test("«Practice» has the practices, the courses to come and the poses", async () => {
+test("«Practice» has the practices, the courses to come, the live classes and the poses", async () => {
   jest.mocked(loadSport).mockReturnValue("yoga");
   await render(<App />);
   await fireEvent.press(screen.getByRole("tab", { name: "Practice" }));
@@ -93,7 +84,7 @@ test("«Practice» has the practices, the courses to come and the poses", async 
   expect(screen.getByTestId("yoga-practice")).toBeOnTheScreen();
   expect(
     screen.getAllByRole("radio").map((part) => part.props.accessibilityLabel),
-  ).toEqual(["Practices", "Courses", "Poses"]);
+  ).toEqual(["Practices", "Courses", "Classes", "Poses"]);
 });
 
 test("leaving the mode on «Practice» brings the app back, on «Draw»", async () => {
@@ -107,14 +98,5 @@ test("leaving the mode on «Practice» brings the app back, on «Draw»", async 
   expect(tabs()).toEqual(["Feed", "Draw", "Messages", "Explore", "Profile"]);
   expect(screen.getByRole("tab", { name: "Draw" })).toBeSelected();
   expect(screen.queryByTestId("yoga-practice")).toBeNull();
-  expect(screen.queryByTestId("ski-messages")).toBeNull();
-});
-
-test("off, yoga stays in the app as always", async () => {
-  mockYogaOn = false;
-  jest.mocked(loadSport).mockReturnValue("yoga");
-  await render(<App />);
-  expect(tabs()).not.toContain("Practice");
-  expect(screen.queryByTestId("yoga-today")).toBeNull();
   expect(screen.queryByTestId("ski-messages")).toBeNull();
 });

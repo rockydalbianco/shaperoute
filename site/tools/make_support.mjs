@@ -13,7 +13,9 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { TEXTS as LIVE_TEXTS } from "../live/texts.js";
 import { escapeHtml } from "../render.js";
+import { DELETION } from "./account_deletion_text.mjs";
 import { CONTACT, SUPPORT } from "./support_text.mjs";
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -32,6 +34,37 @@ export function folderOf(page, code) {
   return code === "en" ? page : `${page}/${code}`;
 }
 
+/** Where the site is online: the address search engines are given. */
+export const SITE_URL = "https://getmuw.app/";
+
+/**
+ * The same page in the other languages, for search engines (`hreflang`),
+ * English also as the page for any other language.
+ */
+export function alternatesHtml(page) {
+  const url = (code) => `${SITE_URL}${folderOf(page, code)}/`;
+  return [
+    ...LANGUAGES.map(
+      (language) => `<link rel="alternate" hreflang="${language.code}" href="${url(language.code)}" />`,
+    ),
+    `<link rel="alternate" hreflang="x-default" href="${url("en")}" />`,
+  ].join("\n    ");
+}
+
+/** The link that jumps over the header, in the page's language (TASK-588). */
+export function skipHtml(code) {
+  return `<a class="skip" href="#main">${escapeHtml(LIVE_TEXTS[code].skip)}</a>`;
+}
+
+/**
+ * The page's description for search engines: its first sentence, words
+ * already on the page, never new ones (the user, 2026-12-08).
+ */
+export function firstSentence(text) {
+  const match = String(text).match(/^.*?[.?!](?=\s|$)/s);
+  return (match ? match[0] : String(text)).replace(/:$/, "").trim();
+}
+
 /** Text for the page: «12 km» never breaks between the number and its unit. */
 function prose(text) {
   return escapeHtml(text.replace(/(\d) (km)\b/g, "$1\u00a0$2"));
@@ -46,8 +79,17 @@ export function supportPage(language, text) {
       ? `<span class="lang lang--current" aria-current="page">${other.name}</span>`
       : `<a class="lang" href="${up}${folderOf("support", other.code)}/" hreflang="${other.code}" lang="${other.code}">${other.name}</a>`,
   ).join("");
+  // An answer may end on a page of the site, named by its title in the
+  // same language (TASK-589: «How do I delete my account?»).
+  const pageLink = (page) =>
+    page === undefined
+      ? ""
+      : ` <a href="${up}${folderOf(page, language.code)}/">${escapeHtml(DELETION[language.code].title)}</a>`;
   const faq = text.faq
-    .map((item) => `<section><h3>${escapeHtml(item.q)}</h3><p>${prose(item.a)}</p></section>`)
+    .map(
+      (item) =>
+        `<section><h3>${escapeHtml(item.q)}</h3><p>${prose(item.a)}${pageLink(item.link)}</p></section>`,
+    )
     .join("\n        ");
   const privacy = `${up}${folderOf("privacy", language.code)}/`;
   return `<!doctype html>
@@ -57,11 +99,15 @@ export function supportPage(language, text) {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>${escapeHtml(text.title)} — MuW</title>
+    <meta name="description" content="${escapeHtml(firstSentence(text.intro))}" />
     <meta name="theme-color" content="#0A0A0B" />
     <link rel="icon" href="${up}assets/muw-mark.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="${up}styles.css" />
+    ${alternatesHtml("support")}
   </head>
   <body>
+    ${skipHtml(language.code)}
+
     <header class="top">
       <a class="top__logo" href="${up}" aria-label="MuW, home">
         <img class="top__mark" src="${up}assets/muw-mark.svg" alt="" width="34" height="34" />

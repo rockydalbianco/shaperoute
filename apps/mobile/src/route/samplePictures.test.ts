@@ -2,7 +2,7 @@ import imageOutline from "@shaperoute/shared-types/fixtures/image-outline.json";
 import { act, renderHook, waitFor } from "@testing-library/react-native";
 
 import type { Picked } from "./pickImage";
-import { SAMPLE_PICTURES, sampleOf, samplePicture } from "./samplePictures";
+import { SAMPLE_PICTURES, samplePicture } from "./samplePictures";
 import { useImageOutline } from "./useImageOutline";
 
 /**
@@ -59,15 +59,9 @@ test.each(SAMPLE_PICTURES.map((picture) => [picture.id, picture]))(
   },
 );
 
-test("a picture shown is known again, a photo is none of them", () => {
-  const [duck, rocket] = ["duck", "rocket"].map((id) =>
-    SAMPLE_PICTURES.find((picture) => picture.id === id)!,
-  );
-  expect(sampleOf(samplePicture(duck))).toBe("duck");
-  expect(sampleOf(samplePicture(rocket))).toBe("rocket");
+test("a picture shown is the same picture each time", () => {
+  const rocket = SAMPLE_PICTURES.find((picture) => picture.id === "rocket")!;
   expect(samplePicture(rocket)).toBe(samplePicture(rocket));
-  expect(sampleOf({ ...samplePicture(rocket) })).toBeNull();
-  expect(sampleOf({ uri: "file:///apple.jpg", width: 800, height: 600 })).toBeNull();
 });
 
 test("shown, a picture is traced at once, without the API, and its edits start again", async () => {

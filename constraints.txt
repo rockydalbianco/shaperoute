@@ -1,0 +1,77 @@
+# The exact versions of every third-party Python package (TASK-577,
+# ADR-0451), used by the Dockerfile and by every pip install of CI:
+# `pip install -c constraints.txt …`. CI tests what the server runs, and an
+# image built weeks later installs the same versions.
+#
+# The first block is the `pip freeze` of the server's api container on
+# 2026-12-05 (Python 3.12.16, out/TASK-577/versioni-server.txt in the main
+# checkout): pinning those, the next build of the image changes nothing.
+# The second is what only CI and the Mac install (tests, linters), at the
+# versions CI installed that day.
+#
+# Moving a version is a pull request of its own. One that moves numpy,
+# shapely, networkx, osmnx, pyproj or pillow can move the routes: the job
+# same-routes of ci.yml compares them with main's, and the Mac's proof
+# follows the engine rules (ADR-0320). tools/test_constraints.py checks that
+# every dependency of the three pyproject.toml has its line here, inside
+# its range.
+
+# The server's api container.
+annotated-doc==0.0.7
+annotated-types==0.8.0
+anyio==4.16.0
+argon2-cffi==25.1.0
+argon2-cffi-bindings==26.2.0
+attrs==26.1.0
+certifi==2026.11.20
+cffi==2.1.1
+charset-normalizer==3.5.3
+click==8.5.1
+cryptography==50.0.2
+eccodes==2.50.1
+eccodeslib==2.50.0.34
+eckitlib==2.5.0.34
+fastapi==0.165.0
+findlibs==0.1.5
+geopandas==1.2.0
+h11==0.16.0
+idna==3.20
+networkx==3.7
+numpy==2.5.5
+opentelemetry-api==1.45.2
+osmnx==2.2.0
+packaging==26.4
+pandas==3.1.1
+pillow==12.3.0
+psycopg==3.3.9
+psycopg-binary==3.3.9
+psycopg-pool==3.3.3
+pycparser==3.12
+pydantic==2.14.4
+pydantic_core==2.50.5
+PyJWT==2.15.1
+pyogrio==0.13.0
+pyproj==3.8.0
+python-dateutil==4.0.0
+requests==2.34.2
+shapely==2.2.0
+starlette==1.10.0
+typing_extensions==4.16.0
+typing-inspection==0.4.5
+tzdata==2026.6
+urllib3==2.8.0
+uvicorn==0.54.0
+
+# Tests and linters (CI, the Mac).
+black==26.10.1
+httpcore==1.0.9
+httpx==0.29.0
+iniconfig==2.3.1
+mypy_extensions==1.2.0
+pathspec==1.1.1
+platformdirs==4.14.9
+pluggy==1.7.0
+pygments==2.21.0
+pytest==9.1.1
+pytokens==0.4.1
+ruff==0.17.6

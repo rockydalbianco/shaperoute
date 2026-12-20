@@ -36,8 +36,11 @@ let fetchSpy: jest.SpiedFunction<typeof fetch>;
 
 /** How many times «Explore» asked the API for the routes near the start. */
 function listCalls(): number {
-  return fetchSpy.mock.calls.filter(([url]) =>
-    String(url).startsWith(`${API}/recommended-routes?`),
+  // Not the shapes of the season's own (TASK-595), asked by their shape.
+  return fetchSpy.mock.calls.filter(
+    ([url]) =>
+      String(url).startsWith(`${API}/recommended-routes?`) &&
+      !String(url).includes("&shape="),
   ).length;
 }
 

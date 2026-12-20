@@ -157,13 +157,14 @@ test("each card reads out who, where, what and how far", async () => {
   expect(label).toMatch(/km/);
 });
 
-test("until its picture is taken a card is the line alone, and the maps are credited", async () => {
+test("until its picture is taken a card is the line alone, and the maps are not credited twice", async () => {
   jest.useFakeTimers();
   await render(<WhileRouting request={HEART} startedAt={0} />);
   await act(() => jest.advanceTimersByTimeAsync(0));
   expect(screen.getAllByTestId("while-routing-post").length).toBeGreaterThan(0);
   expect(screen.queryByTestId("feed-map")).not.toBeOnTheScreen();
-  expect(screen.getByText(cardMapsCredit())).toBeOnTheScreen();
+  // The big map's own bar, above on the same screen, names their makers.
+  expect(screen.queryByText(cardMapsCredit())).not.toBeOnTheScreen();
 });
 
 /** The name of the picture of `post`'s map on a card of the row. */

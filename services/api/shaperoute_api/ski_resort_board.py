@@ -38,7 +38,7 @@ from shaperoute_api.schemas import ErrorBody
 from shaperoute_api.ski_day_parts import stored_parts
 from shaperoute_api.ski_resorts import resort_of
 from shaperoute_api.ski_resorts_api import NO_RESORT
-from shaperoute_api.ski_season import season_bounds, vertical_of
+from shaperoute_api.ski_season import PARTS_COLUMN, season_bounds, vertical_of
 
 # The rows given, at most: the first.
 MAX_ROWS = 50
@@ -136,7 +136,7 @@ def ski_resort_board_routes() -> APIRouter:
             if resort is None:
                 raise HTTPException(404, NO_RESORT)
             rows: list[Mapping[str, Any]] = conn.execute(
-                "SELECT r.user_id, u.public_id, u.username, rs.stats"
+                f"SELECT r.user_id, u.public_id, u.username, {PARTS_COLUMN}"
                 " FROM runs r"
                 " JOIN drawings d ON d.run_id = r.id"
                 " JOIN users u ON u.id = r.user_id"

@@ -5536,4 +5536,17 @@ export const ES: Table = {
   "Cheer sent": "Ánimo enviado",
   "You can cheer again in {minutes} min": "Podrás volver a animar en {minutes} min",
   // end of TASK-592 E1
+  // TASK-592 E2: the cheers for who is active (push texts approved 2026-12-08, the rest 2026-12-20)
+  "{name} cheers you on: {cheer}": "{name} te anima: {cheer}",
+  "{name} and 1 other cheer you on": "{name} y 1 persona más te animan",
+  "{name} and {n} others cheer you on": "{name} y {n} más te animan",
+  "Mute cheers": "Silenciar ánimos",
+  "Unmute cheers": "Reactivar ánimos",
+  "1 person cheered you on": "1 persona te ha animado",
+  "{count} people cheered you on": "{count} personas te han animado",
+  "Say thanks": "Dar las gracias",
+  "Thanks sent": "Agradecimiento enviado",
+  "No alerts while you are active. At the end you see how many cheered you on.":
+    "Sin avisos mientras haces deporte. Al final ves cuántas personas te han animado.",
+  // end of TASK-592 E2
 };

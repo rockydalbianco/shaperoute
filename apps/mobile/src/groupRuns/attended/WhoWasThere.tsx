@@ -4,7 +4,7 @@ import type {
   GroupRunAttendedPerson,
   Person,
 } from "@shaperoute/shared-types";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Alert, StyleSheet, Text, View } from "react-native";
 
 import { sessionEnded } from "../../account/messages";
@@ -14,6 +14,7 @@ import { sportName } from "../../activities/calendarText";
 import { PERSON_COLORS } from "../../game/personColors";
 import { t, tPlural } from "../../i18n";
 import { MapView } from "../../map/MapView";
+import type { PersonLine } from "../../map/messages";
 import { PersonPhoto } from "../../profile/PersonPhoto";
 import {
   color,
@@ -27,7 +28,12 @@ import { Tap } from "../../ui/Tap";
 import { distanceLabel } from "../../units/format";
 import { groupRunProblem } from "../GroupRunForm";
 import { withoutRoute } from "../groupRunsApi";
-import { addAttended, fetchAttended, refuseAttended, removeAttended } from "./attendedApi";
+import {
+  addAttended,
+  fetchAttended,
+  refuseAttended,
+  removeAttended,
+} from "./attendedApi";
 import { WHO_WAS_THERE_ON } from "./attendedOn";
 import { fittingLabel, WasThisTheOuting } from "./WasThisTheOuting";
 
@@ -56,9 +62,7 @@ export function attendedColour(index: number): string {
 
 /** The lines on the outing's map, each in its colour; a line too short to
  * draw is left out. */
-export function attendedLines(
-  people: readonly GroupRunAttendedPerson[],
-): { line: GroupRunAttendedPerson["line"]; colour: string }[] {
+export function attendedLines(people: readonly GroupRunAttendedPerson[]): PersonLine[] {
   return people.flatMap((one, i) =>
     one.line.length >= 2 ? [{ line: one.line, colour: attendedColour(i) }] : [],
   );
@@ -68,16 +72,14 @@ export function attendedLines(
 const MAP_HEIGHT = 220;
 const FACE = 36;
 
-type Props = {
-  run: GroupOutingDetail;
+type Args = {
+  /** Null while the page reads the outing. */
+  run: GroupOutingDetail | null;
   apiUrl: string | null;
   token: string | null;
   /** Who looks said «I'm going» or organised it: «Was this the outing?» is
    * offered to them (the user's choice D1); anybody else has «I was there». */
   asked: boolean;
-  onOpenProfile: (person: Person) => void;
-  /** The activity's post, only when who looks sees it in the Feed already. */
-  onOpenPost: (postId: string) => void;
   onSessionEnded: () => void;
   /** For the tests: the switch, the fake fetch. */
   on?: boolean;
@@ -90,46 +92,72 @@ type Loaded =
   | { kind: "none" }
   | { kind: "ready"; attended: GroupRunAttended };
 
+/** What the card and the section of «Who was there» share on one page. */
+export type WhoWasThereState = {
+  run: GroupOutingDetail;
+  apiUrl: string | null;
+  token: string | null;
+  attended: GroupRunAttended;
+  /** The activities that fit, without those answered «No» here. */
+  fitting: GroupRunAttended["fitting"];
+  /** The one «Was this the outing?» asks about; null for none. */
+  offered: GroupRunAttended["fitting"][number] | null;
+  lines: PersonLine[];
+  busy: boolean;
+  problem: string | null;
+  choosing: boolean;
+  setChoosing: (choosing: boolean) => void;
+  add: (key: string) => void;
+  refuse: (key: string) => void;
+  remove: (one: GroupRunAttendedPerson) => void;
+};
+
 /**
- * «Who was there» on the page of an outing of a group (TASK-612 part B,
- * ADR-0476), from its start: the faces of who added their activity, «5
- * were there», their lines together on the outing's map, each in its
- * colour, over the planned route (or the meeting point). A face opens the
- * profile; the sport and the distance open the post, only when who looks
- * sees it in the Feed already. The owner removes their own; the group's
- * admin and co-admins remove another's. Only the members of the group read
- * it: for anyone else the API says 404 and nothing shows. Off, nothing.
+ * «Who was there» of an outing of a group (TASK-612 part B, ADR-0476), read
+ * from its start and changed from its page: null when off, before the start,
+ * for an outing cancelled or not of a group, before the answer, and when the
+ * API says 404 (who looks is not a member, an API of before).
  */
-export function WhoWasThere({
+export function useWhoWasThere({
   run,
   apiUrl,
   token,
   asked,
-  onOpenProfile,
-  onOpenPost,
   onSessionEnded,
   on = WHO_WAS_THERE_ON,
   fetchFn,
   apiKey,
-}: Props) {
+}: Args): WhoWasThereState | null {
   const [loaded, setLoaded] = useState<Loaded>({ kind: "loading" });
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [choosing, setChoosing] = useState(false);
   // The activities answered «No» here: the card goes to the next one at once.
   const [refused, setRefused] = useState<readonly string[]>([]);
+  // The page gives a new function at each render: it is not read again.
+  const ended = useRef(onSessionEnded);
+  useEffect(() => {
+    ended.current = onSessionEnded;
+  });
   const shown =
     on &&
+    run !== null &&
     typeof run.group_id === "string" &&
     (run.status === "started" || run.status === "over");
   const options = { fetchFn, key: apiKey };
+  const runId = run?.id ?? null;
+  // The same lines from one render to the next: the map frames them once.
+  const lines = useMemo(
+    () => (loaded.kind === "ready" ? attendedLines(loaded.attended.people) : []),
+    [loaded],
+  );
 
   useEffect(() => {
-    if (!shown || apiUrl === null || token === null) {
+    if (!shown || runId === null || apiUrl === null || token === null) {
       return;
     }
     let live = true;
-    void fetchAttended(apiUrl, token, run.id, { fetchFn, key: apiKey }).then(
+    void fetchAttended(apiUrl, token, runId, { fetchFn, key: apiKey }).then(
       (outcome) => {
         if (!live) {
           return;
@@ -138,7 +166,7 @@ export function WhoWasThere({
           setLoaded({ kind: "ready", attended: outcome.value });
         } else {
           if (sessionEnded(outcome)) {
-            onSessionEnded();
+            ended.current();
           }
           // Not a member, an API of before, no network: nothing shows.
           setLoaded({ kind: "none" });
@@ -148,15 +176,16 @@ export function WhoWasThere({
     return () => {
       live = false;
     };
-  }, [apiKey, apiUrl, fetchFn, onSessionEnded, run.id, shown, token]);
+  }, [apiKey, apiUrl, fetchFn, runId, shown, token]);
 
-  if (!shown || loaded.kind !== "ready") {
+  if (!shown || run === null || loaded.kind !== "ready") {
     return null;
   }
   const { attended } = loaded;
+  // Read in the answers below, after the checks above.
+  const outing: GroupOutingDetail = run;
   const fitting = attended.fitting.filter((one) => !refused.includes(one.key));
   const offered = asked && attended.may_add ? (fitting[0] ?? null) : null;
-  const groupName = run.group_name ?? "";
 
   async function change(
     work: () => Promise<AccountOutcome<GroupRunAttended | null>>,
@@ -170,7 +199,7 @@ export function WhoWasThere({
     const outcome = await work();
     setBusy(false);
     if (sessionEnded(outcome)) {
-      onSessionEnded();
+      ended.current();
       return false;
     }
     if (outcome.kind !== "ok") {
@@ -181,7 +210,7 @@ export function WhoWasThere({
       setLoaded({ kind: "ready", attended: outcome.value });
     } else if (reread) {
       // Removed: who was there is read again.
-      const again = await fetchAttended(apiUrl, token, run.id, options);
+      const again = await fetchAttended(apiUrl, token, outing.id, options);
       if (again.kind === "ok") {
         setLoaded({ kind: "ready", attended: again.value });
       }
@@ -191,7 +220,7 @@ export function WhoWasThere({
 
   function add(key: string) {
     void change(() =>
-      addAttended(apiUrl as string, token as string, run.id, key, options),
+      addAttended(apiUrl as string, token as string, outing.id, key, options),
     ).then((done) => {
       if (done) {
         setChoosing(false);
@@ -201,7 +230,7 @@ export function WhoWasThere({
 
   function refuse(key: string) {
     void change(() =>
-      refuseAttended(apiUrl as string, token as string, run.id, key, options),
+      refuseAttended(apiUrl as string, token as string, outing.id, key, options),
     ).then((done) => {
       if (done) {
         setRefused((before) => [...before, key]);
@@ -216,11 +245,11 @@ export function WhoWasThere({
       mine
         ? t(
             "Remove your activity from {title}? The members won't see it here any more.",
-            { title: run.title },
+            { title: outing.title },
           )
         : t("Remove {name}'s activity from {title}?", {
             name: one.person.username,
-            title: run.title,
+            title: outing.title,
           }),
       [
         { text: t("Not now"), style: "cancel" },
@@ -228,14 +257,15 @@ export function WhoWasThere({
           text: mine ? t("Remove my activity") : t("Remove from the outing"),
           style: "destructive",
           onPress: () => {
-            void change(() =>
-              removeAttended(
-                apiUrl as string,
-                token as string,
-                run.id,
-                mine ? null : one.person.public_id,
-                options,
-              ),
+            void change(
+              () =>
+                removeAttended(
+                  apiUrl as string,
+                  token as string,
+                  outing.id,
+                  mine ? null : one.person.public_id,
+                  options,
+                ),
               true,
             );
           },
@@ -244,20 +274,92 @@ export function WhoWasThere({
     );
   }
 
-  const lines = attendedLines(attended.people);
+  return {
+    run,
+    apiUrl,
+    token,
+    attended,
+    fitting,
+    offered,
+    lines,
+    busy,
+    problem,
+    choosing,
+    setChoosing,
+    add,
+    refuse,
+    remove,
+  };
+}
+
+/**
+ * «Was this the outing?» at the top of the outing's page (TASK-612 part B):
+ * for who went or organised it, with an activity that fits, not added and
+ * not refused. Nothing otherwise.
+ */
+export function AttendedCard({ who }: { who: WhoWasThereState | null }) {
+  if (who === null || who.offered === null) {
+    return null;
+  }
+  const { offered } = who;
+  return (
+    <View style={styles.block}>
+      <WasThisTheOuting
+        activity={offered}
+        groupName={who.run.group_name ?? ""}
+        busy={who.busy}
+        onYes={() => who.add(offered.key)}
+        onNo={() => who.refuse(offered.key)}
+      />
+      {who.problem !== null && (
+        <Text style={styles.problem} accessibilityRole="alert">
+          {who.problem}
+        </Text>
+      )}
+    </View>
+  );
+}
+
+type Props = {
+  who: WhoWasThereState | null;
+  onOpenProfile: (person: Person) => void;
+  /** The activity's post, only when who looks sees it in the Feed already. */
+  onOpenPost: (postId: string) => void;
+};
+
+/**
+ * «Who was there» on the page of an outing of a group (TASK-612 part B,
+ * ADR-0476), from its start: the faces of who added their activity, «5
+ * were there», their lines together on the outing's map, each in its
+ * colour, over the planned route (or the meeting point). A face opens the
+ * profile; the sport and the distance open the post, only when who looks
+ * sees it in the Feed already. The owner removes their own; the group's
+ * admin and co-admins remove another's; who may add an activity has «I was
+ * there» and chooses it. Nothing when `who` is null.
+ */
+export function WhoWasThere({ who, onOpenProfile, onOpenPost }: Props) {
+  if (who === null) {
+    return null;
+  }
+  const {
+    run,
+    apiUrl,
+    token,
+    attended,
+    fitting,
+    offered,
+    lines,
+    busy,
+    problem,
+    choosing,
+    setChoosing,
+    add,
+    remove,
+  } = who;
   const route = withoutRoute(run) || run.points.length < 2 ? null : run.points;
 
   return (
     <View style={styles.block} testID="who-was-there">
-      {offered !== null && (
-        <WasThisTheOuting
-          activity={offered}
-          groupName={groupName}
-          busy={busy}
-          onYes={() => add(offered.key)}
-          onNo={() => refuse(offered.key)}
-        />
-      )}
       <Text style={styles.label} accessibilityRole="header">
         {t("Who was there")}
       </Text>
@@ -300,7 +402,9 @@ export function WhoWasThere({
           </Tap>
           <Tap
             style={styles.middle}
-            onPress={one.post_id === null ? undefined : () => onOpenPost(one.post_id as string)}
+            onPress={
+              one.post_id === null ? undefined : () => onOpenPost(one.post_id as string)
+            }
             disabled={one.post_id === null}
             accessibilityRole={one.post_id === null ? "text" : "button"}
             testID={`who-was-there-${one.person.public_id}`}
@@ -325,7 +429,7 @@ export function WhoWasThere({
           )}
         </View>
       ))}
-      {problem !== null && (
+      {problem !== null && offered === null && (
         <Text style={styles.problem} accessibilityRole="alert">
           {problem}
         </Text>

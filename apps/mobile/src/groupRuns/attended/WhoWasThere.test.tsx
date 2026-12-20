@@ -12,7 +12,13 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-
 import { Alert } from "react-native";
 
 import { answers, apiError } from "../../account/testing";
-import { attendedLines, attendedProblem, WhoWasThere } from "./WhoWasThere";
+import {
+  AttendedCard,
+  attendedLines,
+  attendedProblem,
+  useWhoWasThere,
+  WhoWasThere,
+} from "./WhoWasThere";
 
 const mockMapProps = jest.fn();
 jest.mock("../../map/MapView", () => {
@@ -30,6 +36,45 @@ const ATTENDED = attended as unknown as GroupRunAttended;
 const ASKING = asking as unknown as GroupRunAttended;
 const PATH = `/group-runs/${OVER.id}/attended`;
 
+type Shown = {
+  run?: GroupOutingDetail;
+  asked?: boolean;
+  on?: boolean;
+  onOpenProfile?: jest.Mock;
+  onOpenPost?: jest.Mock;
+  onSessionEnded?: jest.Mock;
+};
+
+/** The outing's page as far as «Who was there» goes: the card at the top,
+ * something between, the section below. */
+function Page({
+  fetchFn,
+  run,
+  asked,
+  on,
+  onOpenProfile,
+  onOpenPost,
+  onSessionEnded,
+}: Required<Shown> & { fetchFn: jest.Mock }) {
+  const who = useWhoWasThere({
+    run,
+    apiUrl: "http://api",
+    token: "t",
+    asked,
+    // A new function at each render, as the page gives.
+    onSessionEnded: () => onSessionEnded(),
+    on,
+    fetchFn,
+    apiKey: null,
+  });
+  return (
+    <>
+      <AttendedCard who={who} />
+      <WhoWasThere who={who} onOpenProfile={onOpenProfile} onOpenPost={onOpenPost} />
+    </>
+  );
+}
+
 async function show(
   fetchFn: jest.Mock,
   {
@@ -39,20 +84,17 @@ async function show(
     onOpenProfile = jest.fn(),
     onOpenPost = jest.fn(),
     onSessionEnded = jest.fn(),
-  } = {},
+  }: Shown = {},
 ) {
   await render(
-    <WhoWasThere
+    <Page
+      fetchFn={fetchFn}
       run={run}
-      apiUrl="http://api"
-      token="t"
       asked={asked}
+      on={on}
       onOpenProfile={onOpenProfile}
       onOpenPost={onOpenPost}
       onSessionEnded={onSessionEnded}
-      on={on}
-      fetchFn={fetchFn}
-      apiKey={null}
     />,
   );
   return { onOpenProfile, onOpenPost, onSessionEnded };
@@ -78,16 +120,22 @@ test("the members see who was there, their lines on the map, in colours", async 
   // Without a route, only the meeting point under the lines.
   expect(props.route).toBeNull();
   expect(props.people).toEqual(attendedLines(ATTENDED.people));
-  expect(new Set(props.people.map((one: { colour: string }) => one.colour)).size).toBe(2);
+  expect(new Set(props.people.map((one: { colour: string }) => one.colour)).size).toBe(
+    2,
+  );
   // Never a time: the activities say their sport and distance only.
   expect(screen.queryByText(/09:05|9:05/)).toBeNull();
 
   await fireEvent.press(screen.getByLabelText("anna's profile"));
   expect(onOpenProfile).toHaveBeenCalledWith(ATTENDED.people[0].person);
   // Anna's post is in who looks' Feed; Luca's is not.
-  await fireEvent.press(screen.getByTestId(`who-was-there-${ATTENDED.people[0].person.public_id}`));
+  await fireEvent.press(
+    screen.getByTestId(`who-was-there-${ATTENDED.people[0].person.public_id}`),
+  );
   expect(onOpenPost).toHaveBeenCalledWith(ATTENDED.people[0].post_id);
-  await fireEvent.press(screen.getByTestId(`who-was-there-${ATTENDED.people[1].person.public_id}`));
+  await fireEvent.press(
+    screen.getByTestId(`who-was-there-${ATTENDED.people[1].person.public_id}`),
+  );
   expect(onOpenPost).toHaveBeenCalledTimes(1);
 });
 
@@ -154,7 +202,10 @@ test("«No» does not offer it again, and adds nothing", async () => {
 });
 
 test("who did not say «I'm going» has «I was there» and chooses the activity", async () => {
-  const fetchFn = answers({ status: 200, body: asking }, { status: 200, body: attended });
+  const fetchFn = answers(
+    { status: 200, body: asking },
+    { status: 200, body: attended },
+  );
   await show(fetchFn, { asked: false });
   await fireEvent.press(await screen.findByTestId("i-was-there"));
   expect(screen.getByText("Choose your activity")).toBeTruthy();
@@ -177,13 +228,16 @@ test("an activity the API refuses says why, in the approved words", async () => 
   const fetchFn = answers({ status: 200, body: asking }, { status: 409, body: used });
   await show(fetchFn, { asked: true });
   await fireEvent.press(await screen.findByTestId("attended-yes"));
-  expect(await screen.findByText("This activity is already on another outing.")).toBeTruthy();
+  expect(
+    await screen.findByText("This activity is already on another outing."),
+  ).toBeTruthy();
   expect(
     attendedProblem({
       kind: "api_error",
       retryAfterS: null,
-      ...apiError("invalid_request", "This activity doesn't fit the outing's day and place.")
-        .error,
+      code: "invalid_request",
+      message: "This activity doesn't fit the outing's day and place.",
+      suggested_distance_m: null,
     }),
   ).toBe("This activity doesn't fit the outing's day and place.");
 });
@@ -197,7 +251,9 @@ test("the owner removes their own, after a question", async () => {
   );
   await show(fetchFn);
   const mine = ATTENDED.people[1];
-  await fireEvent.press(await screen.findByTestId(`who-was-there-remove-${mine.person.public_id}`));
+  await fireEvent.press(
+    await screen.findByTestId(`who-was-there-remove-${mine.person.public_id}`),
+  );
   const [title, message, buttons] = alert.mock.calls[0];
   expect(title).toBe("Remove my activity");
   expect(message).toBe(

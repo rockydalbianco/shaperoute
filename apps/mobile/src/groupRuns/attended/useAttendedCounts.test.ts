@@ -9,7 +9,11 @@ const base = { apiUrl: "http://api", token: "t", groupId: "g-1", apiKey: null };
 test("the counts of the group's outings, by outing", async () => {
   const fetchFn = answers({ status: 200, body: counts });
   const { result } = await renderHook(() =>
-    useAttendedCounts({ ...base, on: true, fetchFn }),
+    useAttendedCounts({
+      ...base,
+      on: true,
+      fetchFn: fetchFn as unknown as typeof fetch,
+    }),
   );
   await waitFor(() => expect(result.current.size).toBe(2));
   expect(result.current.get(counts.outings[0].group_run_id)).toBe(5);
@@ -19,7 +23,11 @@ test("the counts of the group's outings, by outing", async () => {
 test("off, nothing is asked and nothing shown", async () => {
   const fetchFn = answers({ status: 200, body: counts });
   const { result } = await renderHook(() =>
-    useAttendedCounts({ ...base, on: false, fetchFn }),
+    useAttendedCounts({
+      ...base,
+      on: false,
+      fetchFn: fetchFn as unknown as typeof fetch,
+    }),
   );
   expect(result.current.size).toBe(0);
   expect(fetchFn).not.toHaveBeenCalled();
@@ -28,7 +36,11 @@ test("off, nothing is asked and nothing shown", async () => {
 test("an API of before shows the cards as before", async () => {
   const fetchFn = answers({ status: 404, body: apiError("http_error") });
   const { result } = await renderHook(() =>
-    useAttendedCounts({ ...base, on: true, fetchFn }),
+    useAttendedCounts({
+      ...base,
+      on: true,
+      fetchFn: fetchFn as unknown as typeof fetch,
+    }),
   );
   await waitFor(() => expect(fetchFn).toHaveBeenCalled());
   expect(result.current.size).toBe(0);

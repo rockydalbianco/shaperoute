@@ -45,6 +45,11 @@ export type ToPage =
   | { type: "clearProgress" }
   | { type: "showOthers"; lines: LngLat[][] }
   | { type: "showGhost"; lines: LngLat[][] }
+  | {
+      type: "showPeople";
+      lines: { coordinates: LngLat[]; colour: string }[];
+      frame: LngLat[][];
+    }
   /** What lies over the top of the map (TASK-443), or null for nothing
    * told: the route is framed clear of it. */
   | { type: "setCover"; cover: MapCover | null }
@@ -441,6 +446,32 @@ export function clearRejoin(): ToPage {
  * the map (TASK-093); none clears them. */
 export function showOthers(routes: LatLon[][]): ToPage {
   return { type: "showOthers", lines: routes.map((points) => points.map(toLngLat)) };
+}
+
+/** One person's line on a group outing's map, in their colour (TASK-612). */
+export type PersonLine = { line: LatLon[]; colour: string };
+
+/** Draws who was there at a group outing (TASK-612 part B, ADR-0476): each
+ * one's line in its colour, over the route, and frames the map on them and
+ * on `alsoFramed` (the planned route, the meeting point); none clears them
+ * without moving the map. */
+export function showPeople(
+  lines: readonly PersonLine[],
+  alsoFramed: readonly LatLon[][] = [],
+): ToPage {
+  return {
+    type: "showPeople",
+    lines: lines.map((one) => ({
+      coordinates: one.line.map(toLngLat),
+      colour: one.colour,
+    })),
+    frame:
+      lines.length === 0
+        ? []
+        : [...lines.map((one) => one.line), ...alsoFramed].map((line) =>
+            line.map(toLngLat),
+          ),
+  };
 }
 
 /** Draws the shape asked for as the search placed it, faint under the

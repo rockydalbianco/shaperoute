@@ -28,7 +28,10 @@ test("the examples of the API are what the app reads", () => {
     isGroupRunAttended({ ...attended, people: [{ ...attended.people[0], line: "x" }] }),
   ).toBe(false);
   expect(
-    isGroupRunAttended({ ...asking, fitting: [{ ...asking.fitting[0], started_at: "?" }] }),
+    isGroupRunAttended({
+      ...asking,
+      fitting: [{ ...asking.fitting[0], started_at: "?" }],
+    }),
   ).toBe(false);
   expect(isGroupRunsAttendedCounts({ outings: [{ group_run_id: ID }] })).toBe(false);
   // A field the app does not know is left alone.

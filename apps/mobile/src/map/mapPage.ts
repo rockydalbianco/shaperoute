@@ -485,6 +485,8 @@ ${MAPLIBRE_SCRIPT_SLOT}
     var skiLabels = noRoute;
     var stops = noRoute;
     var others = noRoute;
+    // Who was there at a group outing (TASK-612): a line each, its colour.
+    var people = noRoute;
     // The shape asked for, where the search placed it (TASK-442).
     var ghost = noRoute;
     // «Draw on the map» (TASK-281): the figure as drawn, its links dashed
@@ -675,6 +677,20 @@ ${MAPLIBRE_SCRIPT_SLOT}
           "text-color": ${toScript(stop.label)},
           "text-halo-color": ${toScript(stop.halo)},
           "text-halo-width": 1.5,
+        },
+      });
+      // Who was there at a group outing (TASK-612 part B): each one's line
+      // in its own colour, over the planned route.
+      map.addSource("people", { type: "geojson", data: people });
+      map.addLayer({
+        id: "people",
+        type: "line",
+        source: "people",
+        layout: { "line-join": "round", "line-cap": "round" },
+        paint: {
+          "line-color": ["get", "colour"],
+          "line-width": ${TRACK_WIDTH},
+          "line-opacity": ${TRACK_OPACITY},
         },
       });
       // The run, over the route it followed.
@@ -1137,6 +1153,13 @@ ${MAPLIBRE_SCRIPT_SLOT}
       var source = map.getSource("others");
       if (source) {
         source.setData(others);
+      }
+    }
+    function setPeople(data) {
+      people = data;
+      var source = map.getSource("people");
+      if (source) {
+        source.setData(people);
       }
     }
     function setGhost(data) {
@@ -2720,6 +2743,20 @@ ${MAPLIBRE_SCRIPT_SLOT}
             zoom: Math.max(map.getZoom(), ${PLACE_ZOOM}),
             bearing: wanted,
           });
+        } else if (message.type === "showPeople") {
+          setPeople({
+            type: "FeatureCollection",
+            features: message.lines.map(function (one) {
+              return {
+                type: "Feature",
+                properties: { colour: one.colour },
+                geometry: { type: "LineString", coordinates: one.coordinates },
+              };
+            }),
+          });
+          if (message.frame.length > 0) {
+            frameLines(message.frame);
+          }
         } else if (message.type === "showOthers") {
           setOthers({
             type: "Feature",

@@ -652,6 +652,32 @@ def test_the_added_you_email_has_its_accept_link(
     assert ANNA not in accept_url(email)
 
 
+def test_an_address_removed_and_added_again_gets_the_new_link(
+    app: TestClient,  # noqa: F811
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    # Review of #2361 (b): one Idempotency-Key per contact row, so Resend
+    # sends the new row's link and does not answer for the old one.
+    outbox = Outbox()
+    app.app.state.safety_mailer = emails_of(database, wall, outbox)  # type: ignore[attr-defined]
+    ada = person(app, "ada")
+    first = added(app, ada, email=ANNA).json()
+    gone = app.delete(f"/me/safety-contacts/{first['id']}", headers=ada)
+    assert gone.status_code == 204
+    wall.t += MINUTE
+    second = added(app, ada, email=ANNA).json()
+    assert second["id"] != first["id"]
+    old, new = outbox.to(ANNA)
+    keys = [key for key, email in outbox.asked if email["to"] == [ANNA]]
+    assert len(set(keys)) == 2
+    web = accept_app(database, wall, outbox)
+    assert web.post(accept_url(old)).status_code == 404
+    assert web.post(accept_url(new)).status_code == 200
+    [saved] = app.get("/me/safety-contacts", headers=ada).json()["contacts"]
+    assert saved["state"] == "ok"
+
+
 def accept_app(
     database: Database, wall: WallClock, outbox: Outbox  # noqa: F811
 ) -> TestClient:

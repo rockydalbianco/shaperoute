@@ -629,10 +629,11 @@ class SafetyCheckins:
         if new and body.email is not None and mailer is not None:
             mailer.added(owner_id, body.email, str(row["id"]))
         if new and person_id is not None:
-            # «… asks you to be a safety contact»: in the bell too.
-            self._push(
-                PushEvent("safety_request", owner_id, person_id, key=str(row["id"]))
-            )
+            # «… asks you to be a safety contact»: in the bell too. One key
+            # for the pair, not the row's: removing and adding again (a new
+            # row) neither rings again within the pusher's day nor adds a
+            # second line to the bell (review of #2361, a).
+            self._push(PushEvent("safety_request", owner_id, person_id, key="request"))
         return _contact(row), new
 
     def _address_refused(
@@ -669,7 +670,10 @@ class SafetyCheckins:
         return stopped is not None
 
     def remove(self, owner_id: int, contact_id: str) -> None:
-        """Removed twice, removed once; a check-in under way keeps its copy."""
+        """Removed twice, removed once. A check-in under way keeps its copy,
+        but warns only who still is a contact who said yes (part A4: the
+        copy never stands for a yes); who it warned already still gets its
+        «… is OK»."""
         wanted = _uuid(contact_id, UNKNOWN_CONTACT)
         with self.database.connect() as conn:
             # A person who declined stays declined: the row is kept (the
@@ -1561,16 +1565,18 @@ def _reason_time(row: DictRow) -> str:
 
 
 def _people_to_tell(conn: Any, row: Any) -> list[DictRow]:
-    """The check-in's contacts on MuW, not kept apart from its owner now."""
+    """The check-in's contacts on MuW, not kept apart from its owner now:
+    who said yes and keeps it, or was already warned (its «… is OK» goes,
+    whatever, as by email; review of #2361, 4)."""
     people: list[DictRow] = conn.execute(
         "SELECT u.id, u.public_id, cc.told_at FROM safety_checkin_contacts cc"
         " JOIN users u ON u.id = cc.contact_user_id"
         " WHERE cc.share_id = %(share)s"
         # A contact who said yes, and still keeps it: a pending one is never
         # warned, whatever a copy says.
-        " AND EXISTS (SELECT 1 FROM safety_contacts sc"
+        " AND (cc.told_at IS NOT NULL OR EXISTS (SELECT 1 FROM safety_contacts sc"
         " WHERE sc.owner_id = %(owner)s AND sc.contact_user_id = u.id"
-        " AND sc.accepted_at IS NOT NULL AND sc.declined_at IS NULL)"
+        " AND sc.accepted_at IS NOT NULL AND sc.declined_at IS NULL))"
         f" AND NOT {apart_sql('%(owner)s', 'u.id')}"
         " ORDER BY cc.n",
         {"share": row["share_id"], "owner": row["user_id"]},

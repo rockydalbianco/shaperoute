@@ -826,7 +826,10 @@ class SafetyEmails:
                         consent.accept_line.format(name=name),
                     ],
                     (consent.accept_button, accept),
-                    f"safety-added-{owner_id}",
+                    # Each contact row its own: an address removed and added
+                    # again gets the new row's link, not Resend's answer to
+                    # the old one (review of #2361, b).
+                    f"safety-added-{contact_id}",
                 )
             )
             if sent is None:

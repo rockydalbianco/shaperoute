@@ -1966,3 +1966,48 @@ def test_the_warning_and_the_all_clear_are_in_the_contact_s_bell(
     assert alert["opens"] == {"kind": "safety_alert", "share_id": live}
     # In the language of bob's account (the bell's), not of his phone.
     assert alert["text"].startswith("Check on ada:")
+
+
+def test_removing_and_adding_again_rings_once(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+) -> None:
+    # Review of #2361 (a): the push's key is the pair's, not the row's.
+    pusher = app.app.state.pusher  # type: ignore[attr-defined]
+    pusher.listeners.append(NotificationList(database, wall).record)
+    ada, bob = person(app, "ada"), person(app, "bob")
+    follow(app, ada, bob)
+    phone(app, bob, "bob", "it")
+    for _ in range(4):
+        contact = added(app, ada, public_id=public_id(app, bob)).json()
+        gone = app.delete(f"/me/safety-contacts/{contact['id']}", headers=ada)
+        assert gone.status_code == 204
+    contact = added(app, ada, public_id=public_id(app, bob)).json()
+    assert len(told(expo, "bob", requests=True)) == 1
+    rows = app.get("/notifications", headers=bob).json()["notifications"]
+    assert [row["kind"] for row in rows].count("safety_request") == 1
+    # The request bob sees is the last row's: his yes counts.
+    [request] = requests_of(app, bob)
+    assert request["id"] == contact["id"]
+
+
+def test_who_was_warned_still_hears_i_m_ok_after_being_removed(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+) -> None:
+    # Review of #2361 (4): as the email, never held back.
+    ada, bob, live = warned(app, database, wall)
+    [contact] = [
+        c
+        for c in app.get("/me/safety-contacts", headers=ada).json()["contacts"]
+        if c.get("email") is None
+    ]
+    gone = app.delete(f"/me/safety-contacts/{contact['id']}", headers=ada)
+    assert gone.status_code == 204
+    app.post(f"/me/live-shares/{live}/checkin/ok", json={}, headers=ada)
+    kinds = [m["data"]["kind"] for m in told(expo, "bob")]
+    assert kinds == ["safety_alert", "safety_ok"]

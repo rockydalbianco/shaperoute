@@ -1869,6 +1869,269 @@ verificate; corretti nella PR i due «should-fix»: il confronto dei set
 senza cast a intero (un set non intero non dà più 500) e il test della
 risposta senza `court_badges` con le stesse letture.
 
+### La partita dall'orologio (F, 2026-12-16)
+
+L'utente il 2026-12-16: «vai avanti anche con l'orologio». Scelte già
+prese il 2026-12-04: 4 (battito dall'orologio), 5 (gol e punti anche dal
+polso, «con gli stessi tasti»), 8 (il colpo del golf con un tocco, prima
+il telefono poi il polso). Tutto dietro gli interruttori che ci sono
+(`MATCHES_ON`, `COURT_MATCHES_ON`, `GOLF_ON`) più uno suo,
+`WATCH_MATCH_ON`, **spento**.
+
+**Come parlano oggi telefono e Apple Watch** (letto in `main` il
+2026-12-16): i messaggi di `watch/watchMessages.ts` e di
+`WatchCore/WatchMessage.swift`, provati sullo stesso
+`Core/Fixtures/messages.json`; un tipo che un lato non conosce viene
+lasciato cadere (`unknownType`), quindi un tipo nuovo non vuole una
+versione nuova del protocollo. La corsa del telefono e l'allenamento
+dell'orologio vanno insieme (`useWatch.ts`): il telefono avvia
+l'orologio col suo sport, pausa e fine valgono dai due lati, il battito
+arriva ogni 5 s. L'orologio da solo (telefono lontano o spento) registra
+per conto suo e a fine allenamento manda un file (`WatchTrack`,
+`TrackOutbox`) che il telefono tiene in «My activities» e apre nella fine
+della corsa (`watchRuns.ts`, `watchRunEnd.ts`). Nell'elenco degli sport
+dell'orologio (`sports.json`) i sei sport di campo ci sono già: oggi
+dal polso si registra una partita come un allenamento qualunque, senza
+tocchi.
+
+**Cosa vale con un OTA e cosa solo con la build nativa** (regola del
+Coordinatore del 2026-12-07, `fingerprint.config.js`): `targets/watch/**`
+non muove il fingerprint dell'OTA, ma l'app dell'orologio arriva agli
+utenti solo dentro una build nativa nuova. Quindi:
+
+- il lato telefono (leggere i tocchi dell'orologio, mandargli lo stato
+  della partita) va con un OTA, ma da solo non fa niente: l'orologio di
+  oggi (1.2.2) lascia cadere i messaggi nuovi;
+- `WatchCore` (Swift puro, `swift test` in CI) si unisce a CI verde;
+- le schermate dell'orologio (`targets/watch/App/*.swift`) restano in
+  **bozza** finché non passano una compilazione sul Mac, nel turno del
+  Coordinatore; poi `main`, e agli utenti con la build nativa dopo.
+
+Deciso dall'agente su delega dell'utente:
+
+- **Apple Watch prima, Wear OS dopo.** L'app Wear (TASK-527) non è
+  ancora uscita: la sua build aspetta il taglio nativo. I tocchi sul
+  polso Android sono una parte loro (F3) dopo la build Wear, con lo
+  stesso protocollo (il ponte `WearLink` ha gli stessi metodi). Nel task
+  file «TASK-545» è citato accanto a 527 come «l'orologio nel taglio
+  nativo»: TASK-545 è la parte nativa di Wear OS e di Salute (con la
+  build di 527), non dell'Apple Watch (Coordinatore, 2026-12-16).
+- **Il telefono resta il padrone della partita.** La partita in corso
+  sta nei file del telefono (`matchStore.ts`, `courtStore.ts`,
+  `tennisStore.ts`, poi `golfStore.ts`); l'orologio non ne tiene una
+  copia sua quando il telefono registra: manda tocchi, riceve lo stato.
+  Così niente due verità da mettere d'accordo.
+- **Tre messaggi nuovi**, senza cambiare la versione del protocollo:
+  - `match` (telefono → orologio, con `sendMessage` a ogni cambiamento e
+    quando l'orologio manda il suo stato): lo sport, i tasti in ordine
+    (le chiavi dell'API: `goal`, `assist`, `yellow`, `red`;
+    `two`, `three`, `free_throw`…; `ace`, `double_fault`, `winner`,
+    `error`; per il golf quelle della C3), il conteggio di ognuno, il periodo e il
+    suo inizio (per il minuto), il risultato noi–loro; per il golf la
+    buca, il par e i colpi della buca. Il testo lo scrive l'orologio coi
+    suoi `Localizable.strings` (presi dalle tabelle dell'app): nessun
+    testo nel messaggio.
+  - `matchTap` (orologio → telefono): un id (UUID), il tasto, l'istante
+    del tocco sull'orologio. Il telefono lo applica con le funzioni pure
+    che i tasti del telefono usano già (`tap`, `basketTap`, i tocchi del
+    tennis, poi quelli del golf) e **all'istante dell'orologio**, non a
+    quello di arrivo: il minuto è quello giusto anche se il messaggio
+    arriva dopo. Un id già visto non conta due volte.
+  - `matchUndo` (orologio → telefono): toglie l'ultimo tocco, come
+    «Undo» del telefono, solo se è quello che l'orologio crede ultimo
+    (l'id): un undo che arriva dopo un tocco del telefono non toglie il
+    tocco sbagliato.
+- **Come parte un tocco**: con il telefono raggiungibile,
+  `sendMessage`; se non risponde, `transferUserInfo` (WatchConnectivity
+  lo consegna appena può, in ordine). Lo stato sul polso si aggiorna
+  subito da sé (+1 ottimista) e si riallinea col prossimo `match` del
+  telefono.
+- **I limiti dell'API** li tiene il telefono (`canAdd`, `basketCanAdd`…):
+  un tocco oltre il limite (un terzo giallo) cade, e il `match` che
+  segue lo riporta giusto sul polso.
+- **Il periodo** (fischio, pausa, tempo dopo) non si comanda dal polso in
+  F: pausa e fine dell'allenamento ci sono già, e una pausa della corsa
+  non è un intervallo della partita. Si può aggiungere dopo, se l'utente
+  lo chiede alla prova.
+- **I file nuovi accanto a quelli che ci sono**: `watchMessages.ts` si
+  allarga coi tre tipi (è dell'orologio, nessun'altra sessione lo tiene);
+  la logica pura sta in `watch/watchMatch.ts`; i file della partita
+  (`match*`, `basket*`, `tennis*`, `golf/*`) si toccano solo per montare
+  il gancio, quando le loro sessioni li hanno lasciati.
+
+**Il taglio nativo** (Coordinatore, 2026-12-16): ultima build iOS 1.2.2
+(19), taglio ab213d42, fingerprint iOS 8abaeb92; il prossimo taglio non ha
+data, lo decide l'utente. La F2 si aggiunge alla sua lista d'attesa (528 B,
+527 Wear, 545 N1, 489 G2/C2b, 482 D, 586, 598 C/D, 599 C, 594 A2b, R8);
+la F3 va con la build Wear di 527.
+
+**Le parti**:
+
+- **F1 — il telefono** (TypeScript, va con un OTA, spenta):
+  - [ ] `watchMessages.ts`: `match`, `matchTap`, `matchUndo`, letti e
+        scritti con le regole di sempre; esempi in un file nuovo
+        `targets/watch/Core/Fixtures/match-messages.json` (non in
+        `messages.json`, così il test Swift di oggi resta verde finché
+        non c'è la F2a).
+  - [ ] `watchMatch.ts` (puro): lo stato `match` da ogni partita in corso
+        (calcio e calcetto, basket, tennis e padel; il golf quando la C3
+        è in `main`); un `matchTap` o un `matchUndo` applicato alla
+        partita, con gli id visti, all'istante dell'orologio, dentro i
+        limiti.
+  - [ ] `useWatchMatch.ts`: con la partita in corso e un orologio
+        collegato manda `match` a ogni cambiamento, ascolta i tocchi e
+        salva la partita come fanno i tasti del telefono.
+  - [ ] `watchMatchOn.ts`: `WATCH_MATCH_ON = false`. Spento, nessun
+        messaggio parte e nessun tocco si applica.
+  - [ ] Montaggio del gancio dove vive la partita dal vivo (a turno).
+  - [ ] Test deterministici di ogni file; i test di calcio, basket e
+        tennis non toccati e verdi.
+  **Esito della F1** (2026-12-16): PR #2322 (40587a8d), solo i file
+  della lista; spenta. Il gancio non è ancora montato (turno a parte dopo
+  H2b #2313 e C4). Scelte nel codice: il punteggio dei set sul polso conta
+  solo i set chiusi (quello in corso non va a nessuno); il `match` riparte
+  quando l'allenamento dell'orologio cambia fase, non a ogni suo stato
+  (ogni 5 s); gli id dei tocchi visti si tengono per la partita sullo
+  schermo (al più 400), non in un file.
+- **F1b — l'orologio senza il telefono** (dopo la risposta dell'utente):
+  i tocchi fatti sul polso in un allenamento solo dell'orologio viaggiano
+  nel suo file (`WatchTrack`, campo nuovo facoltativo); il telefono, che
+  apre quel file nella fine della corsa, li mette nella fine della
+  partita già contati.
+- **F2a — `WatchCore`** (Swift puro, si unisce a CI verde): i tre
+  messaggi, i tasti di ogni sport, i tocchi in attesa con l'id, «Undo»,
+  il campo dei tocchi in `WatchTrack`; test XCTest sugli stessi esempi
+  della F1 (`match-messages.json` entra nei test Swift).
+  **Esito della F2a** (2026-12-16): PR #2325 (bda78bb9), solo
+  `targets/watch/Core`; `swift test` in locale 145 verdi, in CI il job
+  «Watch / watch-core». `match-messages.json` è identico a quello della
+  #2322. `Fixtures.swift` non è servito. Il campo `matchTaps` di
+  `WatchTrack` si scrive solo con dei tocchi: il telefono di oggi lo
+  ignora.
+- **F2b — le schermate dell'orologio** (`targets/watch/App/`, **bozza**
+  fino alla compilazione sul Mac col turno del Coordinatore; agli utenti
+  con la build nativa): una pagina «partita» nel `TabView`
+  dell'allenamento, prima delle metriche, per i sei sport; i tasti, il
+  risultato, il periodo e il minuto; la vibrazione; i tocchi verso il
+  telefono da `PhoneLink.swift`.
+  **Stato della F2b** (2026-12-16): PR #2328 **in bozza** (9ebad6cc),
+  costruita sopra la #2325. Aspetta la compilazione sul Mac col turno del
+  Coordinatore; poi `main`, e agli utenti con la prossima build nativa
+  iOS. I testi del tennis («Ace», «Double fault», «Winning shot»,
+  «Error», «Set {number}») entrano in `watchTexts.ts` dopo la H2b
+  (#2313) in `main`: fino ad allora il polso li scrive in inglese. Quando
+  il telefono registra la partita, l'orologio mette i tocchi anche nel
+  suo file: la F1b deve contarli solo se il telefono non ha registrato
+  quella partita (o saltare gli id già visti).
+- **F3 — Wear OS**: dopo la build Wear (TASK-527).
+
+**F1c e F1b (2026-12-17)**. L'utente oggi: «vai avanti anche con
+l'orologio»; calcio, calcetto, basket, tennis e padel si accendono ora,
+il golf dopo da solo: il gancio non aspetta il golf.
+
+- **F1c — il gancio**: `watch/useWatchLiveMatch.ts` (nuovo) porta la
+  partita di `MatchLive.tsx`, `BasketLive.tsx` e `TennisLive.tsx` a
+  `useWatchMatch` (una riga in ognuno) e i tocchi dal polso al loro
+  `update`, che salva come i tasti del telefono. Solo la partita
+  registrata: quella al chiuso senza registrazione (B6b) non ha
+  l'allenamento dell'orologio. `useWatchMatch` manda la scheda quando
+  cambia la partita, non a ogni disegno.
+- **F1b — l'allenamento solo dell'orologio**: `watchTrack.ts` legge
+  `matchTaps`; prima di aprire l'allenamento, `watchMatchSeed.ts` crea la
+  partita del suo sport dai tocchi, se il telefono non ne ha già una di
+  quella registrazione (così i tocchi non contano due volte quando il
+  telefono ha registrato). I tocchi vanno senza minuto (il telefono non
+  ha i tempi della partita); tennis e padel cominciano dal set 1 coi
+  game nell'ordine. Senza GPS la fine non ritrova la partita (`belongsToRun`
+  vuole i punti): i tocchi restano fuori, come oggi.
+- **Le squadre** (risposta dell'utente, «Sì, così», 2026-12-17): la fine
+  partita di oggi fa scrivere il risultato ma non i nomi delle squadre
+  (si scelgono prima del fischio). In una partita solo-orologio: tocchi
+  contati, risultato a mano, squadre vuote. I nomi si aggiungeranno dalla
+  pagina della partita quando ci sarà la modifica: un task a parte, da
+  chiedere al Coordinatore. Scartato «aggiungi le squadre alla fine».
+
+**Stato F1b/F1c (2026-12-17 sera)**: F1b = #2346 (94b8d1b2), CI in
+corso; il telefono tiene l'allenamento anche con `matchTaps` sbagliati e
+lascia fuori solo i tocchi (l'orologio invece rifiuta il file: condizione
+del Coordinatore). F1c = bozza #2352: gancio in `useWatchLiveMatch.ts` e
+riga in `MatchLive.tsx`; le righe in `BasketLive.tsx` e `TennisLive.tsx`
+dopo la #2336 in `main` (tocca gli stessi file), poi «pronta».
+
+**Dove si riparte (2026-12-17)**: F1 #2322 e F2a #2325 unite in `main`
+il 2026-12-16. F2b #2328 in bozza, con `main` unito dopo la H2b (#2313)
+e i testi del tennis sul polso aggiunti; aspetta il turno di
+compilazione sul Mac del Coordinatore (coda: 603 → 294 → 620 → 618 →
+609 → 619B → 611 → 552 F), poi `main`. Restano, in una sessione nuova:
+(1) il montaggio di `useWatchMatch` dove vive la partita dal vivo
+(`MatchLive.tsx`, `BasketLive.tsx`, `TennisLive.tsx`, o
+`FreeRunScreen.tsx`) con la lista al Coordinatore; (2) il golf sul polso
+dopo la C4 in `main` (tasti «Colpo» e «Putt», `golfState.ts`); (3) la
+F1b, con la regola scritta sopra (i tocchi del file non contano se il
+telefono ha registrato la partita); (4) a fine parte: build nativa, prova
+sul polso, accensione `WATCH_MATCH_ON` coi sei sport, poi OTA; (5) F3.
+
+**Le risposte dell'utente** (2026-12-16, una domanda per volta):
+
+1. **I tasti sul polso** («Sì, tutti»): gli stessi del telefono. Calcio e
+   calcetto Gol, Assist, Giallo, Rosso (2 × 2); basket i sei (2 × 3, col
+   segno grande); tennis e padel in alto i game «Us» / «Them», sotto Ace,
+   Doppio fallo, Vincente, Errore; golf «Colpo» grande e «Putt». Sopra il
+   risultato noi–loro e il periodo col minuto; «Undo» (l'ultimo tocco)
+   scorrendo in giù. Scartato «solo i principali».
+2. **A ogni tocco** («Sì, così»): una vibrazione breve, la stessa per
+   tutti i tasti, e per un secondo la scritta del tocco col minuto
+   («Goal 23'»), poi torna la griglia; il conteggio sale subito. Un tocco
+   che il telefono rifiuta (un terzo giallo) torna giusto da solo, senza
+   avvisi. Scartato «senza vibrazione».
+3. **Senza il telefono vicino** («Sì, così»): i tasti ci sono sempre. Col
+   telefono che registra ma lontano, i tocchi aspettano sull'orologio e
+   arrivano appena si riavvicina, col minuto giusto (`transferUserInfo`).
+   Con l'allenamento solo dell'orologio, i tocchi viaggiano nel suo file:
+   aperto sul telefono, la fine della partita li ha già contati, e
+   risultato e squadre si scrivono prima di salvare (F1b). Scartato «solo
+   col telefono».
+
+Nessun testo nuovo: il polso usa quelli dell'Allegato A e delle parti
+B3, D2b, H2b, C4 già approvati (anche «Us», «Them», «Undo», «Goal {n}'»).
+
+File della F1 (nuovi salvo i primi due e il montaggio):
+
+```
+apps/mobile/src/watch/watchMessages.ts
+apps/mobile/src/watch/watchMessages.test.ts
+apps/mobile/targets/watch/Core/Fixtures/match-messages.json
+apps/mobile/src/watch/watchMatchOn.ts
+apps/mobile/src/watch/watchMatch.ts
+apps/mobile/src/watch/watchMatch.test.ts
+apps/mobile/src/watch/useWatchMatch.ts
+apps/mobile/src/watch/useWatchMatch.test.tsx
+```
+
+Montaggio, a turno e dopo le sessioni che li tengono: il punto dove la
+partita dal vivo ha il suo stato (`MatchLive.tsx`, `BasketLive.tsx`,
+`TennisLive.tsx` della H2b, la scheda dal vivo della C4, oppure
+`FreeRunScreen.tsx` se lo stato sta lì): si sceglie leggendo il codice in
+`main` quando H2b e C4 ci sono, e si scrive nella lista al Coordinatore.
+
+File della F2a: `WatchCore/WatchMessage.swift`, `WatchCore/WatchTrack.swift`,
+nuovo `WatchCore/MatchPad.swift`, i test `WatchMessageTests.swift`,
+`WatchTrackTests.swift`, nuovo `MatchPadTests.swift`, e `Fixtures.swift`
+se serve per leggere il file nuovo.
+
+File della F2b: nuovo `App/MatchView.swift`; `App/MuWWatchApp.swift`
+(la pagina nel `TabView`), `App/PhoneLink.swift` (tocchi e
+`transferUserInfo`), `App/WorkoutManager.swift` (lo stato `match`
+ricevuto); i testi del polso: `apps/mobile/src/watch/watchTexts.ts` (le
+chiavi già tradotte dell'app che il polso usa, col suo test) e i
+`targets/watch/<lingua>.lproj/Localizable.strings` riscritti da
+`scripts/watch-texts.sh`.
+
+**Cosa resta dopo F** (a fine parte si aggiorna): la build nativa con
+l'orologio (Coordinatore, sì dell'utente); la prova sul polso con un
+iPhone vero; l'accensione `WATCH_MATCH_ON` insieme ai sei sport, poi OTA;
+F3 dopo la build Wear.
+
 ### Difetti trovati dalla scansione del 2026-12-05 (B7, B8)
 
 La scansione del pomeriggio (`out/scan-2026-12-05/PROPOSTE.md`, «Da

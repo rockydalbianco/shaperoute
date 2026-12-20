@@ -4,6 +4,7 @@ import { forgetOutboxOf } from "../activities/outbox";
 import { forgetAllSleepOf } from "../activities/sleepOut";
 import { BODY_FILE } from "../body/bodyProfile";
 import { HEART_FILE } from "../body/heartZones";
+import { BODY_MEASUREMENTS_FILE } from "../body/measurements";
 import { WEIGH_INS_FILE } from "../body/weighIns";
 import { forgetMapPictures } from "../feed/mapPictureFiles";
 import { forgetSavedFeedOf } from "../feed/savedFeed";
@@ -34,6 +35,7 @@ import { SKI_DAY_FILE } from "../ski/skiDayStore";
 import { forgetDrawingsOf } from "../social/drawingOutbox";
 import { forgetAllPhotosOf } from "../social/drawingPhotos";
 import { FEELING_FILE } from "../readiness/feelingStore";
+import { FTP_FILE } from "../readiness/ftpStore";
 import { READY_REMINDER_FILE } from "../readiness/morningReady";
 import { forgetPhotoPostsOf } from "../social/photoPostOutbox";
 import { forgetVisibilityOf } from "../social/visibilityChoice";
@@ -129,6 +131,8 @@ export function forgetPhoneDataOf(owner: number): void {
     BODY_FILE,
     HEART_FILE,
     WEIGH_INS_FILE,
+    // Its body measurements (TASK-624).
+    BODY_MEASUREMENTS_FILE,
     // Its ski days and ski notes, and its yoga courses (TASK-566, «Sì,
     // per account»).
     SKI_DAY_FILE,
@@ -146,6 +150,8 @@ export function forgetPhoneDataOf(owner: number): void {
     FEELING_FILE,
     // The morning notification's setting of «Ready today?» (part B3).
     READY_REMINDER_FILE,
+    // The rider's FTP of «Ready today?» (part C2).
+    FTP_FILE,
   ]) {
     forgetOwnedFile(name, owner);
     forgetOwnedFile(`${name}${COPY_SUFFIX}`, owner);

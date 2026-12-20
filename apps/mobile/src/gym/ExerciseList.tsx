@@ -11,6 +11,7 @@ import { distanceLabel } from "../units/format";
 import { useUnits } from "../units/useUnits";
 import type { Units } from "../units/units";
 import { exerciseName } from "./catalog";
+import { ExerciseFigureBox } from "./ExerciseFigureBox";
 import { hasLeaderboard } from "./Leaderboard";
 
 type Props = {
@@ -19,6 +20,11 @@ type Props = {
    * names are only words. */
   onExercise?: (exercise: string) => void;
 };
+
+/** How many figures of a list move: the ones after it stand still, so a
+ * workout of twenty exercises scrolls as smoothly as one of three
+ * (TASK-620 part B, decided by the agent on the user's behalf). */
+export const MOVING_FIGURES = 8;
 
 /** One exercise and its sets, in the order it was first done. */
 export type ExerciseRow = { name: string; sets: GymSet[] };
@@ -91,6 +97,9 @@ export function restsLabel(exercises: GymExercises): string | null {
  * language with its sets, and the rests the timer counted. Loads in kg or
  * lb as «Settings» says. The texts are the user's, approved on 2026-11-04.
  * With `onExercise`, the name of one with a leaderboard opens it (part F).
+ * Each exercise has its moving figure beside it (TASK-620 part B, the
+ * user's «deve poter vedere tutti gli esercizi che ha fatto»), the first
+ * MOVING_FIGURES moving.
  */
 export function ExerciseList({ exercises, onExercise }: Props) {
   const units = useUnits();
@@ -109,21 +118,24 @@ export function ExerciseList({ exercises, onExercise }: Props) {
         const opens = onExercise !== undefined && hasLeaderboard(key);
         return (
           <View key={n} style={styles.row}>
-            {opens ? (
-              <Pressable
-                onPress={() => onExercise(key)}
-                accessibilityRole="button"
-                hitSlop={space.sm}
-                testID={`gym-exercise-${key}`}
-              >
-                <Text style={[styles.name, styles.link]}>{`${row.name} ›`}</Text>
-              </Pressable>
-            ) : (
-              <Text style={styles.name}>{row.name}</Text>
-            )}
-            <Text style={styles.sets}>
-              {row.sets.map((set) => setLabel(set, units)).join(" · ")}
-            </Text>
+            <ExerciseFigureBox exercise={key} still={n >= MOVING_FIGURES} />
+            <View style={styles.rowText}>
+              {opens ? (
+                <Pressable
+                  onPress={() => onExercise(key)}
+                  accessibilityRole="button"
+                  hitSlop={space.sm}
+                  testID={`gym-exercise-${key}`}
+                >
+                  <Text style={[styles.name, styles.link]}>{`${row.name} ›`}</Text>
+                </Pressable>
+              ) : (
+                <Text style={styles.name}>{row.name}</Text>
+              )}
+              <Text style={styles.sets}>
+                {row.sets.map((set) => setLabel(set, units)).join(" · ")}
+              </Text>
+            </View>
           </View>
         );
       })}
@@ -142,6 +154,12 @@ const styles = StyleSheet.create({
     fontWeight: fontWeight.medium,
   },
   row: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.md,
+  },
+  rowText: {
+    flex: 1,
     gap: space.xs,
   },
   name: {

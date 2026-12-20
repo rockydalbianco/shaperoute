@@ -38,6 +38,18 @@ export const GUIDES_DE: Guides = {
     "Führe sie langsam zurück, ohne die Gewichte abzusetzen.",
     "Halte den Rücken am Polster.",
   ],
+  incline_chest_press_machine: [
+    "Setz dich mit dem Rücken ans Polster, die Griffe auf Höhe der oberen Brust.",
+    "Drück die Griffe nach oben und vorn, bis die Arme fast gestreckt sind.",
+    "Führ sie langsam zur Brust zurück.",
+    "Halte die Schultern unten und den Rücken am Polster.",
+  ],
+  smith_bench_press: [
+    "Leg dich auf die Bank, die Stange über der Brust, Hände etwas breiter als die Schultern.",
+    "Häng die Stange mit einer Drehung der Handgelenke aus und senk sie zur Brust.",
+    "Drück sie wieder hoch, bis die Arme gestreckt sind.",
+    "Stell die Sicherheitsstopper knapp unter die Brust.",
+  ],
   pec_deck: [
     "Setz dich mit dem Rücken ans Polster, Unterarme oder Hände an den Griffen.",
     "Führe die Griffe vor der Brust zusammen.",
@@ -61,6 +73,12 @@ export const GUIDES_DE: Guides = {
     "Beuge die Ellbogen und senke dich ab, bis sie bei 90° sind.",
     "Drücke dich wieder hoch, bis deine Arme gestreckt sind.",
     "Hör auf, wenn die Schultern unten schmerzen.",
+  ],
+  assisted_dip: [
+    "Knie dich aufs Polster und greif die Holme seitlich.",
+    "Beug die Ellbogen und senk dich, bis die Oberarme waagrecht sind.",
+    "Drück dich wieder hoch, bis die Arme gestreckt sind.",
+    "Mehr Gewicht an der Maschine bedeutet mehr Unterstützung.",
   ],
   deadlift: [
     "Füße unter die Stange, Hände knapp außerhalb der Beine.",
@@ -128,11 +146,23 @@ export const GUIDES_DE: Guides = {
     "Lass sie langsam wieder bis auf Augenhöhe nach oben.",
     "Halte die Ellbogen fast gestreckt.",
   ],
+  pullover_machine: [
+    "Setz dich mit dem Rücken ans Polster, die Ellbogen auf den Polstern über dem Kopf.",
+    "Führ die Ellbogen nach unten und vorn bis zum Bauch.",
+    "Lass sie langsam wieder über den Kopf steigen.",
+    "Drück mit den Ellbogen, nicht mit den Händen.",
+  ],
   back_extension: [
     "Hüfte auf das Polster, Fersen unter die Rollen, Arme vor der Brust.",
     "Senke den Oberkörper langsam, indem du dich in der Hüfte beugst.",
     "Komm hoch, bis dein Körper eine gerade Linie bildet.",
     "Geh nicht über die gerade Linie hinaus ins Hohlkreuz.",
+  ],
+  back_extension_machine: [
+    "Setz dich mit dem Polster am oberen Rücken, die Füße auf der Fußstütze.",
+    "Drück nach hinten, bis dein Oberkörper gerade ist.",
+    "Komm langsam wieder nach vorn.",
+    "Geh nicht weiter nach hinten als gerade.",
   ],
   superman: [
     "Leg dich auf den Bauch, Arme nach vorne gestreckt.",
@@ -188,6 +218,12 @@ export const GUIDES_DE: Guides = {
     "Senke es langsam ab, bis deine Beine gestreckt sind.",
     "Halte die Hüfte auf der Bank.",
   ],
+  seated_leg_curl: [
+    "Setz dich, das Polster auf den Oberschenkeln, die Rolle unter den Waden.",
+    "Beug die Knie, um die Rolle nach unten und hinten zu ziehen.",
+    "Lass sie langsam zurück, bis deine Beine gestreckt sind.",
+    "Richte die Knie an der Drehachse der Maschine aus.",
+  ],
   romanian_deadlift: [
     "Steh mit der Stange in den Händen, Knie leicht gebeugt.",
     "Schieb die Hüfte nach hinten und senke die Stange an den Beinen entlang.",
@@ -218,6 +254,12 @@ export const GUIDES_DE: Guides = {
     "Senke sie langsam ab.",
     "Drück dich über die Fersen ab, das Kinn zur Brust.",
   ],
+  hip_thrust_machine: [
+    "Setz dich mit dem oberen Rücken ans Polster, den Gurt über der Hüfte.",
+    "Drück über die Fersen und heb die Hüfte, bis dein Körper gerade ist.",
+    "Senk die Hüfte langsam.",
+    "Spann oben das Gesäß an, ohne ins Hohlkreuz zu gehen.",
+  ],
   glute_bridge: [
     "Auf den Rücken legen, Knie gebeugt, Füße am Boden.",
     "Über die Fersen drücken und das Becken anheben.",
@@ -229,6 +271,12 @@ export const GUIDES_DE: Guides = {
     "Drück ein Bein nach hinten und oben und spann das Gesäß an.",
     "Führe es langsam zurück, dann wechsle das Bein.",
     "Mach kein Hohlkreuz, um höher zu kommen.",
+  ],
+  cable_glute_kickback: [
+    "Befestige das untere Kabel am Knöchel und halt dich an der Maschine fest.",
+    "Führ das Bein nach hinten oben, fast gestreckt.",
+    "Führ es langsam zurück, dann wechsle das Bein.",
+    "Beweg nur die Hüfte, ohne ins Hohlkreuz zu gehen.",
   ],
   hip_abduction: [
     "Setz dich mit den Polstern an der Außenseite der Knie.",
@@ -277,6 +325,18 @@ export const GUIDES_DE: Guides = {
     "Heb die Arme seitlich bis auf Schulterhöhe.",
     "Senke sie langsam ab.",
     "Führe mit den Ellbogen, schwing nicht.",
+  ],
+  lateral_raise_machine: [
+    "Setz dich mit der Brust ans Polster, die Arme an den seitlichen Polstern.",
+    "Heb die Arme seitlich bis auf Schulterhöhe.",
+    "Senk sie langsam.",
+    "Zieh die Schultern nicht hoch.",
+  ],
+  cable_lateral_raise: [
+    "Stell dich seitlich zum unteren Kabelzug, den Griff in der fernen Hand.",
+    "Heb den Arm seitlich bis auf Schulterhöhe.",
+    "Senk ihn langsam, dann wechsle die Seite.",
+    "Halte den Ellbogen leicht gebeugt und den Körper ruhig.",
   ],
   front_raise: [
     "Steh mit den Kurzhanteln vor den Oberschenkeln.",
@@ -415,6 +475,12 @@ export const GUIDES_DE: Guides = {
     "Dreh Brust und Gewicht zu einer Seite.",
     "Dreh zur anderen Seite.",
     "Dreh mit der Brust, nicht nur mit den Armen.",
+  ],
+  torso_rotation_machine: [
+    "Setz oder knie dich hin, die Hüfte fixiert, die Brust an den Polstern.",
+    "Dreh den Oberkörper zu einer Seite.",
+    "Komm langsam zur Mitte zurück, dann die andere Seite.",
+    "Dreh aus der Taille, nicht mit den Armen, und mit wenig Gewicht.",
   ],
   ab_wheel: [
     "Knie dich hin, die Hände am Rad unter den Schultern.",

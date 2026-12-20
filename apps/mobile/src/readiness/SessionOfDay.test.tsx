@@ -1,5 +1,5 @@
 /**
- * «Today's session» on the page «Ready today?» (TASK-603 part C1): each
+ * «Today's session» on the page «Ready today?» (TASK-603 parts C1, C2): each
  * row's words; the stretching and the yoga ask for their page, which the
  * card opens over «Today» (`sessionOpen.test.tsx`); nothing else opens.
  */
@@ -98,6 +98,52 @@ describe("SessionOfDay", () => {
     expect(screen.getByText("40 min easy, at a pace you can talk at")).toBeTruthy();
     expect(screen.getByText("6 × 400 m fast, 2 min easy between")).toBeTruthy();
     expect(screen.getByText("Rest today")).toBeTruthy();
+  });
+
+  it("writes the bike in watts on the FTP, and by feel without it", async () => {
+    await render(
+      <SessionOfDay
+        rows={[
+          {
+            kind: "ride",
+            plan: "sweetSpot",
+            reps: 2,
+            minutes: 20,
+            restMin: 5,
+            watts: { low: 220, high: 235 },
+          },
+          { kind: "ride", plan: "easy", minutes: 45, watts: { low: 140, high: 188 } },
+        ]}
+        hue={HUE}
+        onOpen={jest.fn()}
+      />,
+    );
+    expect(screen.getAllByText("Bike")).toHaveLength(2);
+    expect(
+      screen.getByText("2 × 20 min at 220–235 W, 5 min easy between"),
+    ).toBeTruthy();
+    expect(screen.getByText("45 min easy at 140–188 W")).toBeTruthy();
+    await render(
+      <SessionOfDay
+        rows={[
+          {
+            kind: "ride",
+            plan: "sweetSpot",
+            reps: 2,
+            minutes: 20,
+            restMin: 5,
+            watts: null,
+          },
+          { kind: "ride", plan: "easy", minutes: 60, watts: null },
+        ]}
+        hue={HUE}
+        onOpen={jest.fn()}
+      />,
+    );
+    expect(
+      screen.getByText("2 × 20 min hard but steady, 5 min easy between"),
+    ).toBeTruthy();
+    expect(screen.getByText("60 min easy, at a pace you can talk at")).toBeTruthy();
   });
 
   it("asks for the stretching and the yoga pages, and opens nothing itself", async () => {

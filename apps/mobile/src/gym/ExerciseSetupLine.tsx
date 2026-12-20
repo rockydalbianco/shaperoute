@@ -78,7 +78,11 @@ export function SetupSheet({
           testID="exercise-setup-outside"
         />
         <View
-          style={[styles.sheet, glassSheet, { paddingBottom: insets.bottom + space.lg }]}
+          style={[
+            styles.sheet,
+            glassSheet,
+            { paddingBottom: insets.bottom + space.lg },
+          ]}
         >
           {glassBack}
           <View style={styles.handle} />
@@ -102,7 +106,9 @@ export function SetupSheet({
               returnKeyType="done"
               testID="exercise-setup-input"
             />
-            <Text style={styles.note}>{t("Only on this phone: nobody else sees it.")}</Text>
+            <Text style={styles.note}>
+              {t("Only on this phone: nobody else sees it.")}
+            </Text>
             <View style={styles.buttons}>
               {note !== "" && (
                 <Pressable

@@ -10,7 +10,11 @@ import type { ReactNode } from "react";
 
 import { setCurrentOwner } from "../account/currentOwner";
 import { ExerciseHistory } from "./ExerciseHistoryPage";
-import { exerciseSetup, forgetExerciseSetups, saveExerciseSetup } from "./exerciseSetup";
+import {
+  exerciseSetup,
+  forgetExerciseSetups,
+  saveExerciseSetup,
+} from "./exerciseSetup";
 import { ExerciseSetupLine } from "./ExerciseSetupLine";
 import type { ExerciseHistoryState } from "./useExerciseHistory";
 
@@ -110,14 +114,16 @@ test("no line while the history is not known", async () => {
 
 test("written in the sheet, saved, and kept", async () => {
   await render(<ExerciseSetupLine setupKey="leg_press" />);
-  fireEvent.press(screen.getByTestId("exercise-setup"));
+  await fireEvent.press(screen.getByTestId("exercise-setup"));
   const input = screen.getByTestId("exercise-setup-input");
   expect(input.props.placeholder).toBe("e.g. Seat 4 · narrow grip");
   expect(input.props.maxLength).toBe(80);
-  expect(screen.getByText("Only on this phone: nobody else sees it.")).toBeOnTheScreen();
+  expect(
+    screen.getByText("Only on this phone: nobody else sees it."),
+  ).toBeOnTheScreen();
   expect(screen.queryByTestId("exercise-setup-clear")).toBeNull();
-  fireEvent.changeText(input, "  Seat 4 · pin 6 ");
-  fireEvent.press(screen.getByTestId("exercise-setup-save"));
+  await fireEvent.changeText(input, "  Seat 4 · pin 6 ");
+  await fireEvent.press(screen.getByTestId("exercise-setup-save"));
   expect(screen.queryByTestId("exercise-setup-sheet")).toBeNull();
   expect(screen.getByTestId("exercise-setup")).toHaveTextContent("Seat 4 · pin 6");
   forgetExerciseSetups();
@@ -127,9 +133,9 @@ test("written in the sheet, saved, and kept", async () => {
 test("«Cancel» keeps the note as it was", async () => {
   saveExerciseSetup("leg_press", "Seat 4");
   await render(<ExerciseSetupLine setupKey="leg_press" />);
-  fireEvent.press(screen.getByTestId("exercise-setup"));
-  fireEvent.changeText(screen.getByTestId("exercise-setup-input"), "Seat 9");
-  fireEvent.press(screen.getByTestId("exercise-setup-cancel"));
+  await fireEvent.press(screen.getByTestId("exercise-setup"));
+  await fireEvent.changeText(screen.getByTestId("exercise-setup-input"), "Seat 9");
+  await fireEvent.press(screen.getByTestId("exercise-setup-cancel"));
   expect(screen.queryByTestId("exercise-setup-sheet")).toBeNull();
   expect(exerciseSetup("leg_press")).toBe("Seat 4");
 });
@@ -137,8 +143,8 @@ test("«Cancel» keeps the note as it was", async () => {
 test("«Clear» takes the note out", async () => {
   saveExerciseSetup("leg_press", "Seat 4");
   await render(<ExerciseSetupLine setupKey="leg_press" />);
-  fireEvent.press(screen.getByTestId("exercise-setup"));
-  fireEvent.press(screen.getByTestId("exercise-setup-clear"));
+  await fireEvent.press(screen.getByTestId("exercise-setup"));
+  await fireEvent.press(screen.getByTestId("exercise-setup-clear"));
   expect(exerciseSetup("leg_press")).toBe("");
   expect(screen.getByTestId("exercise-setup")).toHaveTextContent("My setup");
 });

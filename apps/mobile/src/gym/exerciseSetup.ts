@@ -65,7 +65,11 @@ export function setupsFrom(data: unknown): ExerciseSetups {
 
 /** `setups` with the note of `key` set to `text`; an empty note takes the
  * exercise out. */
-export function withSetup(setups: ExerciseSetups, key: string, text: string): ExerciseSetups {
+export function withSetup(
+  setups: ExerciseSetups,
+  key: string,
+  text: string,
+): ExerciseSetups {
   const { [key]: _old, ...rest } = setups;
   const note = cleanSetup(text);
   return note === "" ? rest : { ...rest, [key]: note };

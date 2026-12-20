@@ -64,7 +64,13 @@ describe("the key of an exercise", () => {
 describe("the notes of a file", () => {
   test("every note that reads, the rest left out", () => {
     expect(
-      setupsFrom({ leg_press: " Seat 4 ", row: 3, "": "x", empty: "  ", "name:my row": "Pin 6" }),
+      setupsFrom({
+        leg_press: " Seat 4 ",
+        row: 3,
+        "": "x",
+        empty: "  ",
+        "name:my row": "Pin 6",
+      }),
     ).toEqual({ leg_press: "Seat 4", "name:my row": "Pin 6" });
     expect(setupsFrom(null)).toEqual({});
     expect(setupsFrom(["Seat 4"])).toEqual({});

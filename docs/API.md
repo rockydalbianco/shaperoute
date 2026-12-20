@@ -4516,7 +4516,13 @@ esempio in `fixtures/live-share-send-request.json`.
   un blocco (dei due versi) o un account nascosto (`follows.apart_sql`),
   chi ha ricevuto la live in chat, chi lo segue (follow accettato) se
   `audience_feed` è `followers`, chiunque abbia un account se è
-  `everyone`. Si controlla a ogni richiesta: un follow tolto o un blocco
+  `everyone`. **Chi lo segue** vuol dire da prima che la live cominciasse
+  (scelta 16 dell'utente, 2026-12-12; `follows.followed_by_sql` con
+  `accepted_at`): chi lo segue dopo, o smette e torna a seguirlo, vede
+  quella live come chiunque altro, e la prossima come follower. Vale per
+  la fila «Live» del Feed, il profilo, la live programmata aperta (e il
+  suo «Ricordamelo», finché non parte), `GET /live-shares/{id}` e la mappa
+  Live. Si controlla a ogni richiesta: un follow tolto o un blocco
   fatto durante l'attività tolgono la vista subito. A chi non può, `404`
   come per una live che non c'è, **mai `403`**.
 - **Il battito** (scelta 4 dell'utente): a chi guarda dall'app
@@ -4559,7 +4565,8 @@ vogliono l'account.
   mappa senza link e con `audience_feed: followers`, così chi segue apre la
   schermata dal vivo con la regola di sempre (`GET /live-shares/{id}`).
 - **Chi vede cosa**, deciso a ogni richiesta: il proprietario e **chi lo
-  segue** (follow accettato) hanno l'ultimo punto com'è (`exact: true`) e
+  segue** (follow accettato prima che la live cominciasse, scelta 16) hanno
+  l'ultimo punto com'è (`exact: true`) e
   `share_id`. **Gli altri**, solo se il proprietario ha scelto `everyone`,
   hanno il **centro di una cella di 500 m** (`exact: false`, `share_id:
   null`), com'era **5 minuti prima** dell'inizio del minuto (scelta 15

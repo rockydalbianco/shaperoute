@@ -5476,6 +5476,39 @@ export const DE: Table = {
   "Publish tennis or padel matches with 10 aces of yours in all.":
     "Veröffentliche Tennis- oder Padelspiele mit insgesamt 10 Assen von dir.",
   // end of TASK-552 G4
+  // TASK-552 C4: the golf round (Annex A and the new texts, the user's
+  // yes of 2026-12-17).
+  "18 holes": "18 Löcher",
+  "9 holes": "9 Löcher",
+  "Average to par": "Schnitt zum Par",
+  "Back of the green": "Hinten",
+  "Best round": "Beste Runde",
+  "Birdies or better": "Birdies oder besser",
+  Bogeys: "Bogeys",
+  "Double bogeys or worse": "Doppelbogeys oder schlechter",
+  "Even par": "Par gespielt",
+  "Fairway hit": "Fairway getroffen",
+  "Fairway missed": "Fairway verfehlt",
+  Front: "Vorne",
+  "Hole {number}": "Loch {number}",
+  "Holes played": "Gespielte Löcher",
+  "Last round": "Letzte Runde",
+  Middle: "Mitte",
+  "Next hole": "Nächstes Loch",
+  "No course found nearby": "Kein Platz in der Nähe gefunden",
+  "Par {number}": "Par {number}",
+  Pars: "Pars",
+  "Previous hole": "Vorheriges Loch",
+  Putt: "Putt",
+  Putts: "Putts",
+  Rounds: "Runden",
+  "Rounds played": "Gespielte Runden",
+  Scorecard: "Scorekarte",
+  "Set the par": "Par festlegen",
+  Stroke: "Schlag",
+  Strokes: "Schläge",
+  "To the green": "Zum Grün",
+  // end of TASK-552 C4
   // TASK-605 A2: the e-bike, «E-bike» in every language (the user's choice 2)
   "E-bike": "E-bike",
   // end of TASK-605 A2
@@ -5500,4 +5533,15 @@ export const DE: Table = {
   "Sunset {time}": "Sonnenuntergang {time}",
   "Civil dusk {time}": "Dämmerungsende {time}",
   // end of TASK-622 A
+  // TASK-623 A: the plates per side of the barbell (texts approved 2026-12-18)
+  "Per side: {plates}": "Pro Seite: {plates}",
+  "Just the bar": "Nur die Stange",
+  "Bar and plates": "Stange und Scheiben",
+  Bar: "Stange",
+  "Plates you have": "Deine Scheiben",
+  "Change bar and plates": "Stange und Scheiben ändern",
+  // end of TASK-623 A
+  // TASK-622 B: the «To sunset» widget of the flight screen (approved 2026-12-18)
+  "To sunset": "Bis Sonnenuntergang",
+  // end of TASK-622 B
 };

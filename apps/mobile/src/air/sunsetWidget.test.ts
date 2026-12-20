@@ -2,7 +2,6 @@ import type { LatLon } from "@shaperoute/shared-types";
 
 import { clockText } from "./flightUnits";
 import { eveningOf } from "./sun";
-import { sunsetLineText } from "./SunsetLine";
 import { sunsetBox } from "./sunsetWidget";
 
 /**
@@ -27,13 +26,12 @@ it("counts hours and minutes to the sunset, with the civil dusk under", () => {
   expect(sunsetBox(LEVICO, sunsetMs - 65 * 60_000).value).toBe("1:05");
 });
 
-it("shows a dash and both times once the sun has set", () => {
+it("shows a dash and the civil dusk alone once the sun has set", () => {
   const now = sunsetMs + 60_000;
   expect(sunsetBox(LEVICO, now)).toEqual({
     value: "–",
-    under: sunsetLineText(LEVICO, now),
+    under: `Civil dusk ${clockText(civilDuskMs)}`,
   });
-  expect(sunsetBox(LEVICO, now).under).toContain(`Sunset ${clockText(sunsetMs)}`);
 });
 
 it("shows a dash before the take-off", () => {
@@ -43,6 +41,6 @@ it("shows a dash before the take-off", () => {
 it("shows a dash in the midnight sun", () => {
   expect(sunsetBox(TROMSO, Date.UTC(2026, 5, 21, 12, 0))).toEqual({
     value: "–",
-    under: "Sunset – · Civil dusk –",
+    under: "Civil dusk –",
   });
 });

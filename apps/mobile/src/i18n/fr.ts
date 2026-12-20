@@ -5553,4 +5553,11 @@ export const FR: Table = {
   "You can cheer again in {minutes} min":
     "Tu pourras encourager à nouveau dans {minutes} min",
   // end of TASK-592 E1
+  // TASK-625 B: «My thermals» on the flight map, src/air/FlightMap.tsx,
+  // useMyThermals.ts (texts approved 2026-12-21)
+  "Show my thermals": "Afficher mes thermiques",
+  "Hide my thermals": "Masquer mes thermiques",
+  "up to {altitude}": "jusqu'à {altitude}",
+  "last {date}": "dernière {date}",
+  // end of TASK-625 B
 };

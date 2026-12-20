@@ -7,7 +7,7 @@ import vm from "node:vm";
 
 import type { LatLon } from "@shaperoute/shared-types";
 
-import { buildMapPage } from "./mapPage";
+import { buildMapPage, PERSON_FACE_CLASS } from "./mapPage";
 import { showPeople, showRoute, type ToPage } from "./messages";
 
 type Geometry = { type: string; coordinates: unknown };
@@ -53,8 +53,54 @@ function runPage() {
       return this;
     }
   }
+  // The faces at the ends of the lines: what each marker holds, and where.
+  type Element = {
+    className: string;
+    style: Record<string, string>;
+    textContent: string;
+    src?: string;
+    children: Element[];
+    appendChild: (child: Element) => void;
+  };
+  const markers: { element: Element; at: number[] | null; shown: boolean }[] = [];
+  const document = {
+    createElement(): Element {
+      const element: Element = {
+        className: "",
+        style: {},
+        textContent: "",
+        children: [],
+        appendChild: (child) => element.children.push(child),
+      };
+      return element;
+    },
+  };
+  class Marker {
+    one: (typeof markers)[number];
+    constructor({ element }: { element: Element }) {
+      this.one = { element, at: null, shown: false };
+      markers.push(this.one);
+    }
+    setLngLat(at: number[]) {
+      this.one.at = at;
+      return this;
+    }
+    addTo() {
+      this.one.shown = true;
+      return this;
+    }
+    remove() {
+      this.one.shown = false;
+    }
+  }
   const context: Record<string, unknown> = {
-    maplibregl: { Map: Map_, LngLatBounds: Bounds, AttributionControl: class {} },
+    document,
+    maplibregl: {
+      Map: Map_,
+      LngLatBounds: Bounds,
+      AttributionControl: class {},
+      Marker,
+    },
     ReactNativeWebView: { postMessage() {} },
   };
   context.window = context;
@@ -72,6 +118,8 @@ function runPage() {
     held: (name: string) => sources.get(name),
     /** How many times the map was framed. */
     fits: () => fits,
+    /** The faces on the map now. */
+    faces: () => markers.filter((one) => one.shown),
   };
 }
 
@@ -141,4 +189,63 @@ test("none clears them without moving the map", () => {
   page.send(showPeople([]));
   expect(page.held("people")).toEqual({ type: "FeatureCollection", features: [] });
   expect(page.fits()).toBe(framed);
+});
+
+test("each line ends in its face: the photo, or the initial, ringed in its colour", () => {
+  const page = runPage();
+  page.send(
+    showPeople([
+      {
+        line: ANNA,
+        colour: "#111111",
+        face: { photo: "data:image/jpeg;base64,AAAA", initial: "A" },
+      },
+      { line: LUCA, colour: "#222222", face: { photo: null, initial: "L" } },
+    ]),
+  );
+  const faces = page.faces();
+  expect(faces.map((one) => one.at)).toEqual([
+    lngLat(ANNA).at(-1),
+    lngLat(LUCA).at(-1),
+  ]);
+  expect(faces.map((one) => one.element.className)).toEqual([
+    PERSON_FACE_CLASS,
+    PERSON_FACE_CLASS,
+  ]);
+  expect(faces.map((one) => one.element.style.borderColor)).toEqual([
+    "#111111",
+    "#222222",
+  ]);
+  expect(faces[0].element.children.map((one) => one.src)).toEqual([
+    "data:image/jpeg;base64,AAAA",
+  ]);
+  expect(faces[1].element.children).toEqual([]);
+  expect(faces[1].element.textContent).toBe("L");
+});
+
+test("the faces go with the lines, and a line without one has none", () => {
+  const page = runPage();
+  page.send(
+    showPeople([
+      { line: ANNA, colour: "#111111", face: { photo: null, initial: "A" } },
+    ]),
+  );
+  expect(page.faces()).toHaveLength(1);
+  page.send(showPeople([{ line: LUCA, colour: "#222222" }]));
+  expect(page.faces()).toHaveLength(0);
+  page.send(showPeople([]));
+  expect(page.faces()).toHaveLength(0);
+});
+
+test("only a picture the app read goes to the page, and one letter", () => {
+  const message = showPeople([
+    {
+      line: ANNA,
+      colour: "#111111",
+      face: { photo: "https://example.org/anna.jpg", initial: "Anna" },
+    },
+  ]);
+  expect(message).toMatchObject({
+    lines: [{ face: { photo: null, initial: "A" } }],
+  });
 });

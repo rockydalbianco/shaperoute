@@ -12,6 +12,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-
 import { Alert } from "react-native";
 
 import { answers, apiError } from "../../account/testing";
+import type { PersonLine } from "../../map/messages";
 import {
   AttendedCard,
   attendedLines,
@@ -287,4 +288,42 @@ test("the admin removes another's from the outing", async () => {
   await act(async () => buttons?.at(-1)?.onPress?.());
   await screen.findByText("1 was there");
   expect(calls(fetchFn)[1]).toEqual([`${PATH}/${other.person.public_id}`, "DELETE"]);
+});
+
+test("each line ends in the face: the photo read from its address, or the initial", async () => {
+  const withPhoto = {
+    ...attended,
+    people: [
+      {
+        ...attended.people[0],
+        person: { ...attended.people[0].person, photo_url: "/p/anna" },
+      },
+      attended.people[1],
+    ],
+  };
+  const fetchFn = jest.fn(async (url: string, init?: RequestInit) => {
+    if (url.endsWith("/p/anna")) {
+      expect(init?.headers).toMatchObject({ Authorization: "Bearer t" });
+      return new Response(new Uint8Array([1, 2, 3]), {
+        status: 200,
+        headers: { "Content-Type": "image/jpeg" },
+      });
+    }
+    return new Response(JSON.stringify(withPhoto), {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    });
+  });
+  await show(fetchFn as unknown as jest.Mock);
+  await screen.findByText("2 were there");
+  await waitFor(() =>
+    expect(
+      mockMapProps.mock.calls.at(-1)[0].people.map((one: PersonLine) => one.face),
+    ).toEqual([
+      { photo: "data:image/jpeg;base64,AQID", initial: "A" },
+      { photo: null, initial: "L" },
+    ]),
+  );
+  // Read once: a new render does not ask again.
+  expect(fetchFn.mock.calls.filter(([url]) => url.endsWith("/p/anna"))).toHaveLength(1);
 });

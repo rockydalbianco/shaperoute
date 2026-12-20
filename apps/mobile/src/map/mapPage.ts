@@ -310,6 +310,14 @@ export const START_PIN_SVG =
  * the mark, never closer than `START_LABEL_EDGE_PX` to the sides.
  */
 export const START_LABEL_CLASS = "start-here-label";
+/** The face at the end of a line of «Who was there» (TASK-612 part B): a
+ * disc ringed in the line's colour, the photo or the initial inside. */
+export const PERSON_FACE_CLASS = "person-face";
+export const PERSON_FACE_SIZE = 28;
+export const PERSON_FACE_COLORS = {
+  background: color.surfaceRaised,
+  text: color.text,
+};
 export const START_LABEL_BELOW_CLASS = "below";
 export const START_LABEL_COLORS = {
   background: color.surfaceRaised,
@@ -421,6 +429,25 @@ ${MAPLIBRE_STYLE_SLOT}
     font: 600 14px/18px -apple-system, system-ui, sans-serif;
     white-space: nowrap;
   }
+  .${PERSON_FACE_CLASS} {
+    width: ${PERSON_FACE_SIZE}px;
+    height: ${PERSON_FACE_SIZE}px;
+    box-sizing: border-box;
+    border: 2px solid;
+    border-radius: 50%;
+    overflow: hidden;
+    background: ${PERSON_FACE_COLORS.background};
+    color: ${PERSON_FACE_COLORS.text};
+    font: 600 13px/24px -apple-system, system-ui, sans-serif;
+    text-align: center;
+    pointer-events: none;
+  }
+  .${PERSON_FACE_CLASS} img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
   .${START_LABEL_CLASS}.${START_LABEL_BELOW_CLASS} {
     bottom: auto;
     top: 100%;
@@ -455,6 +482,7 @@ ${MAPLIBRE_SCRIPT_SLOT}
     // and opens its cone. Null off that page.
     var facing = null;
     var startHere = null;
+    var faces = [];
     // The words of «Start here», placed anew as the map moves (TASK-443).
     var startLabel = null;
     // What lies over the top of the map, when the app has told (TASK-443).
@@ -1161,6 +1189,33 @@ ${MAPLIBRE_SCRIPT_SLOT}
       if (source) {
         source.setData(people);
       }
+    }
+    // The faces at the ends of the lines of «Who was there» (TASK-612 B).
+    function setFaces(lines) {
+      faces.forEach(function (marker) {
+        marker.remove();
+      });
+      faces = [];
+      lines.forEach(function (one) {
+        if (!one.face || one.coordinates.length === 0) {
+          return;
+        }
+        var element = document.createElement("div");
+        element.className = ${toScript(PERSON_FACE_CLASS)};
+        element.style.borderColor = one.colour;
+        if (one.face.photo) {
+          var picture = document.createElement("img");
+          picture.src = one.face.photo;
+          element.appendChild(picture);
+        } else {
+          element.textContent = one.face.initial;
+        }
+        faces.push(
+          new maplibregl.Marker({ element: element })
+            .setLngLat(one.coordinates[one.coordinates.length - 1])
+            .addTo(map),
+        );
+      });
     }
     function setGhost(data) {
       ghost = data;
@@ -2754,6 +2809,7 @@ ${MAPLIBRE_SCRIPT_SLOT}
               };
             }),
           });
+          setFaces(message.lines);
           if (message.frame.length > 0) {
             frameLines(message.frame);
           }

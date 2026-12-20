@@ -9,7 +9,11 @@ import { Alert, StyleSheet, Text, View } from "react-native";
 
 import { sessionEnded } from "../../account/messages";
 import type { AccountOutcome } from "../../api/accounts";
-import { personPhotoSource } from "../../api/people";
+import {
+  type PersonPicture,
+  personPhotoSource,
+  personPhotoUri,
+} from "../../api/people";
 import { sportName } from "../../activities/calendarText";
 import { t, tPlural } from "../../i18n";
 import { MapView } from "../../map/MapView";
@@ -70,12 +74,58 @@ export function attendedColour(index: number): string {
   return ATTENDED_COLOURS[index % ATTENDED_COLOURS.length];
 }
 
-/** The lines on the outing's map, each in its colour; a line too short to
- * draw is left out. */
-export function attendedLines(people: readonly GroupRunAttendedPerson[]): PersonLine[] {
+/** The lines on the outing's map, each in its colour, with the face at its
+ * end (the user's choice 2026-12-21): the photo the API sent in the answer,
+ * or the one read from its own address (`photos`, by public id), or the
+ * initial; a line too short to draw is left out. */
+export function attendedLines(
+  people: readonly GroupRunAttendedPerson[],
+  photos: ReadonlyMap<string, string> = NO_PHOTOS,
+): PersonLine[] {
   return people.flatMap((one, i) =>
-    one.line.length >= 2 ? [{ line: one.line, colour: attendedColour(i) }] : [],
+    one.line.length >= 2
+      ? [
+          {
+            line: one.line,
+            colour: attendedColour(i),
+            face: {
+              photo:
+                personPhotoUri(one.person) ?? photos.get(one.person.public_id) ?? null,
+              initial: one.person.username.slice(0, 1).toUpperCase(),
+            },
+          },
+        ]
+      : [],
   );
+}
+
+const NO_PHOTOS: ReadonlyMap<string, string> = new Map();
+
+/** A picture read from the API as the map's page shows it, or null. */
+async function readPhoto(
+  fetchFn: typeof fetch,
+  picture: PersonPicture,
+): Promise<string | null> {
+  try {
+    const response = await fetchFn(picture.uri, { headers: picture.headers });
+    if (!response.ok) {
+      return null;
+    }
+    const type = response.headers.get("Content-Type") ?? "image/jpeg";
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    return type.startsWith("image/") ? `data:${type};base64,${toBase64(bytes)}` : null;
+  } catch {
+    return null;
+  }
+}
+
+function toBase64(bytes: Uint8Array): string {
+  let binary = "";
+  // In pieces: a long picture as arguments of one call would be too many.
+  for (let start = 0; start < bytes.length; start += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(start, start + 0x8000));
+  }
+  return btoa(binary);
 }
 
 /** The map's height in the page: enough for the lines to read. */
@@ -156,11 +206,56 @@ export function useWhoWasThere({
     (run.status === "started" || run.status === "over");
   const options = { fetchFn, key: apiKey };
   const runId = run?.id ?? null;
+  // The photos at their own address, read once for the faces on the map.
+  const [photos, setPhotos] = useState<ReadonlyMap<string, string>>(NO_PHOTOS);
   // The same lines from one render to the next: the map frames them once.
   const lines = useMemo(
-    () => (loaded.kind === "ready" ? attendedLines(loaded.attended.people) : []),
-    [loaded],
+    () =>
+      loaded.kind === "ready" ? attendedLines(loaded.attended.people, photos) : [],
+    [loaded, photos],
   );
+
+  useEffect(() => {
+    if (loaded.kind !== "ready") {
+      return;
+    }
+    const wanted = loaded.attended.people.flatMap((one) => {
+      const picture =
+        one.person.photo === null && !photos.has(one.person.public_id)
+          ? personPhotoSource(
+              apiUrl,
+              token,
+              one.person,
+              ...(apiKey === undefined ? [] : [apiKey]),
+            )
+          : null;
+      return picture === null ? [] : [{ id: one.person.public_id, picture }];
+    });
+    if (wanted.length === 0) {
+      return;
+    }
+    let live = true;
+    void Promise.all(
+      wanted.map(async ({ id, picture }) => ({
+        id,
+        photo: await readPhoto(fetchFn ?? fetch, picture),
+      })),
+    ).then((read) => {
+      const found = read.filter((one) => one.photo !== null);
+      if (live && found.length > 0) {
+        setPhotos((before) => {
+          const next = new Map(before);
+          found.forEach((one) => next.set(one.id, one.photo as string));
+          return next;
+        });
+      }
+    });
+    return () => {
+      live = false;
+    };
+    // The photos read are not a reason to read again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [apiKey, apiUrl, fetchFn, loaded, token]);
 
   useEffect(() => {
     if (!shown || runId === null || apiUrl === null || token === null) {

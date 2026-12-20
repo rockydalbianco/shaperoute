@@ -410,6 +410,14 @@ Se D2–D5 cambiano, la frase si riscrive prima di chiedere il sì.
   frase della privacy» così com'è, nelle cinque lingue; online in
   `about/content/*` e `site/privacy/*` prima dell'OTA che accende, al turno
   del Coordinatore.
+- **B1 — Le linee nella pagina dell'uscita** (2026-12-21, «no metti le
+  mappe»): la pagina dell'uscita non ha una mappa; le linee di chi c'era,
+  ognuna col suo colore, sopra il percorso pianificato (o il ritrovo), si
+  disegnano su una **mappa vera con le strade** (`MapView`), non in un
+  riquadro senza strade.
+- **B2 — Rimettere dopo l'admin** (2026-12-21, «Sì, può rimetterla»): dopo
+  «Remove from the outing» dell'admin il proprietario può rimettere la
+  stessa attività con «I was there», come fa già il server della parte A.
 
 ## Fuori da questa versione
 

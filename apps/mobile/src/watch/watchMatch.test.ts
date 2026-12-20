@@ -1,3 +1,4 @@
+import { newGolfRound, setGolfPar } from "../golf/golfState";
 import { basketWhistle, newBasket } from "../match/basketState";
 import { endMatch, minuteOf, newMatch, whistle } from "../match/matchState";
 import { newTennis, tennisGame, withTennisSetup } from "../match/tennisState";
@@ -33,6 +34,11 @@ function undoOf(id: string): WatchMessage {
 /** A football match whose first half began at T0 + 1'. */
 function football(): LiveMatch {
   return { kind: "football", match: whistle(newMatch("football", T0), T0 + MIN) };
+}
+
+/** The taps of a match with them (golf keeps strokes, not taps). */
+function eventsOf(live: LiveMatch): readonly unknown[] {
+  return live.kind === "golf" ? [] : live.match.events;
 }
 
 function apply(
@@ -168,7 +174,7 @@ describe("a tap from the wrist", () => {
     if (live.kind !== "football") {
       throw new Error("football");
     }
-    expect(live.match.events).toEqual([{ kind: "goal", atMs: T0 + 23 * MIN }]);
+    expect(eventsOf(live)).toEqual([{ kind: "goal", atMs: T0 + 23 * MIN }]);
     expect(minuteOf(live.match, live.match.events[0])).toBe(23);
   });
 
@@ -182,7 +188,7 @@ describe("a tap from the wrist", () => {
       match: whistle(first.match, T0 + 46 * MIN),
     };
     const { live } = apply(breakTime, [tapOf("a", "assist", T0 + 44 * MIN)]);
-    expect(live.match.events).toEqual([{ kind: "assist", atMs: T0 + 44 * MIN }]);
+    expect(eventsOf(live)).toEqual([{ kind: "assist", atMs: T0 + 44 * MIN }]);
   });
 
   it("pressed in the break counts without a minute, as on the phone", () => {
@@ -195,13 +201,13 @@ describe("a tap from the wrist", () => {
       match: whistle(first.match, T0 + 46 * MIN),
     };
     const { live } = apply(breakTime, [tapOf("a", "yellow", T0 + 50 * MIN)]);
-    expect(live.match.events).toEqual([{ kind: "yellow", atMs: null }]);
+    expect(eventsOf(live)).toEqual([{ kind: "yellow", atMs: null }]);
   });
 
   it("counts once, however often it comes", () => {
     const tap = tapOf("a", "goal", T0 + 5 * MIN);
     const { live } = apply(football(), [tap, tap, tap]);
-    expect(live.match.events).toHaveLength(1);
+    expect(eventsOf(live)).toHaveLength(1);
   });
 
   it("is left out past the phone's limits, and the wrist is put right", () => {
@@ -224,7 +230,7 @@ describe("a tap from the wrist", () => {
       [tapOf("a", "goal", T0 + 99 * MIN)],
       T0 + 20 * MIN,
     );
-    expect(live.match.events).toEqual([{ kind: "goal", atMs: T0 + 20 * MIN }]);
+    expect(eventsOf(live)).toEqual([{ kind: "goal", atMs: T0 + 20 * MIN }]);
   });
 
   it("raises a basketball score and counts in its quarter", () => {
@@ -240,7 +246,7 @@ describe("a tap from the wrist", () => {
       scoreUs: 5,
       counts: [1, 1, 0, 0, 0, 0],
     });
-    expect(next.match.events).toEqual([
+    expect(eventsOf(next)).toEqual([
       { kind: "three", atMs: T0 + 3 * MIN },
       { kind: "two", atMs: T0 + 4 * MIN },
     ]);
@@ -282,7 +288,7 @@ describe("a tap from the wrist", () => {
 describe("«Undo» on the wrist", () => {
   it("takes back its last tap, and the point it raised", () => {
     const { live } = apply(football(), [tapOf("a", "goal", T0 + 5 * MIN), undoOf("a")]);
-    expect(live.match.events).toEqual([]);
+    expect(eventsOf(live)).toEqual([]);
     expect(watchMatchCard(live).scoreUs).toBe(0);
   });
 
@@ -310,7 +316,7 @@ describe("«Undo» on the wrist", () => {
       undoOf("b"),
       undoOf("b"),
     ]);
-    expect(live.match.events).toEqual([{ kind: "goal", atMs: T0 + 5 * MIN }]);
+    expect(eventsOf(live)).toEqual([{ kind: "goal", atMs: T0 + 5 * MIN }]);
   });
 
   it("takes back a game of tennis", () => {
@@ -324,5 +330,80 @@ describe("«Undo» on the wrist", () => {
     };
     const next = apply(live, [tapOf("a", "us", T0 + 4 * MIN), undoOf("a")]).live;
     expect(watchMatchCard(next).games).toEqual({ us: 0, them: 0 });
+  });
+});
+
+describe("a round of golf on the wrist (part F4)", () => {
+  /** A round of 9 holes begun at T0, the first two a par 4 and a par 3. */
+  function golf(): LiveMatch {
+    return {
+      kind: "golf",
+      match: setGolfPar(setGolfPar(newGolfRound(T0, 9), 1, 4), 2, 3),
+    };
+  }
+
+  it("has the phone's card buttons, and its card says the hole on", () => {
+    const { live } = apply(golf(), [
+      tapOf("a", "stroke", T0 + MIN),
+      tapOf("b", "stroke", T0 + 2 * MIN),
+      tapOf("c", "putt", T0 + 3 * MIN),
+      tapOf("d", "fairway_hit", T0 + 4 * MIN),
+      tapOf("e", "next_hole", T0 + 5 * MIN),
+      tapOf("f", "stroke", T0 + 6 * MIN),
+    ]);
+    expect(watchKeysOf(live)).toEqual([
+      "stroke",
+      "putt",
+      "fairway_hit",
+      "fairway_missed",
+      "next_hole",
+      "previous_hole",
+    ]);
+    expect(watchMatchCard(live)).toMatchObject({
+      sport: "golf",
+      counts: [1, 0, 0, 0, 0, 0],
+      phase: "period",
+      period: 2,
+      scoreUs: 4,
+      scoreThem: 7,
+      games: null,
+    });
+    if (live.kind !== "golf") {
+      throw new Error("not golf");
+    }
+    expect(live.match.holes[0]).toMatchObject({
+      strokes: 3,
+      putts: 1,
+      fairwayHit: true,
+    });
+  });
+
+  it("marks no fairway on a par 3", () => {
+    const { live } = apply(golf(), [
+      tapOf("a", "next_hole", T0 + MIN),
+      tapOf("b", "fairway_missed", T0 + 2 * MIN),
+    ]);
+    expect(watchMatchCard(live).counts).toEqual([0, 0, 0, 0, 0, 0]);
+  });
+
+  it("takes back the last stroke with «Undo», never a move to a hole", () => {
+    const stroke = apply(golf(), [tapOf("a", "stroke", T0 + MIN), undoOf("a")]);
+    expect(watchMatchCard(stroke.live).counts[0]).toBe(0);
+    const moved = apply(golf(), [
+      tapOf("a", "stroke", T0 + MIN),
+      tapOf("b", "next_hole", T0 + 2 * MIN),
+      undoOf("b"),
+      undoOf("a"),
+    ]);
+    expect(moved.live.kind === "golf" && moved.live.match.holes[0].strokes).toBe(1);
+    expect(moved.live.kind === "golf" && moved.live.match.current).toBe(2);
+  });
+
+  it("is a message the watch reads back as it is", () => {
+    const message = { type: "match" as const, ...watchMatchCard(golf()), at: T0 };
+    expect(decodeWatchMessage(encodeWatchMessage(message))).toEqual({
+      ok: true,
+      message,
+    });
   });
 });

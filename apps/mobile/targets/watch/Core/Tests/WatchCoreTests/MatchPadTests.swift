@@ -28,6 +28,9 @@ final class MatchPadTests: XCTestCase {
             ["two", "three", "free_throw", "rebound", "assist", "foul"])
         XCTAssertEqual(
             WatchMatchSport.padel.keys, ["us", "them", "ace", "double_fault", "winner", "error"])
+        XCTAssertEqual(
+            WatchMatchSport.golf.keys,
+            ["stroke", "putt", "fairway_hit", "fairway_missed", "next_hole", "previous_hole"])
         XCTAssertNil(WatchMatchSport(activity: "running"))
         XCTAssertEqual(WatchMatchSport(activity: "tennis"), .tennis)
     }
@@ -97,5 +100,36 @@ final class MatchPadTests: XCTestCase {
         XCTAssertEqual(pad.keys, WatchMatchSport.tennis.keys)
         XCTAssertEqual(pad.count(of: "us"), 3)
         XCTAssertEqual(pad.card?.games, MatchGames(us: 3, them: 2))
+    }
+
+    func testGolfMovesFromHoleToHoleOnTheWrist() throws {
+        var pad = MatchPad(sport: .golf, startedAtMs: start)
+        _ = pad.tap("stroke", id: "a", atMs: start + 1_000)
+        _ = pad.tap("fairway_hit", id: "b", atMs: start + 2_000)
+        _ = pad.tap("fairway_missed", id: "c", atMs: start + 3_000)
+        XCTAssertEqual(pad.count(of: "fairway_hit"), 0)
+        XCTAssertEqual(pad.count(of: "fairway_missed"), 1)
+        let moved = pad.tap("next_hole", id: "d", atMs: start + 4_000)
+        XCTAssertEqual(
+            moved, .matchTap(id: "d", key: "next_hole", atMs: start + 4_000, at: start + 4_000))
+        XCTAssertEqual(pad.hole, 2)
+        XCTAssertEqual(pad.count(of: "stroke"), 0)
+        XCTAssertNil(pad.last)
+        XCTAssertNil(pad.undo(at: start + 5_000))
+        XCTAssertEqual(pad.taps.count, 4)
+        _ = pad.tap("previous_hole", id: "e", atMs: start + 6_000)
+        _ = pad.tap("previous_hole", id: "f", atMs: start + 7_000)
+        XCTAssertEqual(pad.hole, 1)
+    }
+
+    func testGolfTakesItsHoleFromThePhonesCard() {
+        var pad = MatchPad(sport: .golf, startedAtMs: start)
+        pad.apply(
+            WatchMatchCard(
+                sport: .golf, keys: WatchMatchSport.golf.keys, counts: [3, 1, 1, 0, 0, 0],
+                phase: .period, period: 4, periodFromMs: nil, baseMinutes: 0, scoreUs: 17,
+                scoreThem: 12, games: nil))
+        XCTAssertEqual(pad.hole, 4)
+        XCTAssertEqual(pad.count(of: "stroke"), 3)
     }
 }

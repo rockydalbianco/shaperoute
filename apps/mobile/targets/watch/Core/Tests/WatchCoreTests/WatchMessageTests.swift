@@ -107,7 +107,7 @@ final class MatchMessageTests: XCTestCase {
     func testTheSportsAreThePhones() {
         XCTAssertEqual(
             WatchMatchSport.allCases.map(\.rawValue),
-            ["football", "futsal", "basketball", "tennis", "padel"])
+            ["football", "futsal", "basketball", "tennis", "padel", "golf"])
         XCTAssertEqual(
             WatchMatchPhase.allCases.map(\.rawValue), ["before", "period", "break", "over"])
     }

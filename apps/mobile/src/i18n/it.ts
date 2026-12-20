@@ -5465,6 +5465,9 @@ export const IT: Table = {
   "Plates you have": "I dischi che hai",
   "Change bar and plates": "Cambia bilanciere e dischi",
   // end of TASK-623 A
+  // TASK-622 B: the «To sunset» widget of the flight screen (approved 2026-12-18)
+  "To sunset": "Al tramonto",
+  // end of TASK-622 B
   // TASK-614: recent foods and same as yesterday in the diary
   Recent: "Recenti",
   "Same as yesterday": "Come ieri",

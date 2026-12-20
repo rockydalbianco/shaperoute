@@ -1,4 +1,6 @@
+import { bend, BONES } from "./bend";
 import type { GymExercise } from "./catalog";
+import { MOVE_VARIANTS } from "./moveVariants";
 
 /**
  * How each exercise moves, for the figure beside its name and in its guide
@@ -97,42 +99,10 @@ export type Move = {
 /** The box the poses are drawn in. */
 export const MOVE_BOX = 80;
 
-/** The length of each bone, in the box's units. */
-export const BONES = {
-  upperArm: 12,
-  forearm: 11,
-  thigh: 15,
-  shin: 15,
-} as const;
-
-/**
- * The joint between `from` and `to` with bones `a` and `b`, on the side
- * `side` of the line from `from` to `to` (+1 left of it on the screen, -1
- * right). Too far apart, the joint sits on the line.
- */
-export function bend(
-  from: Point,
-  to: Point,
-  a: number,
-  b: number,
-  side: 1 | -1,
-): Point {
-  const dx = to[0] - from[0];
-  const dy = to[1] - from[1];
-  const d = Math.hypot(dx, dy);
-  if (d === 0) {
-    return [from[0], from[1] + a];
-  }
-  if (d >= a + b) {
-    const k = a / (a + b);
-    return [from[0] + dx * k, from[1] + dy * k];
-  }
-  const along = (a * a - b * b + d * d) / (2 * d);
-  const h = Math.sqrt(Math.max(a * a - along * along, 0));
-  const ux = dx / d;
-  const uy = dy / d;
-  return [from[0] + ux * along + side * h * uy, from[1] + uy * along - side * h * ux];
-}
+// The bones and the joint between two points live in bend.ts, so that the
+// moves of their own (moveVariants.ts) can use them without the two files
+// loading each other (TASK-619 part B); still exported from here.
+export { bend, BONES };
 
 /** The knee between the hip and the foot, bent forward (to the right). */
 function knee(hip: Point, foot: Point): Point {
@@ -1140,7 +1110,8 @@ export const MOVES = {
       { ...LOW_STAND, elbow: [46, 36], hand: [49, 27] },
       { ...LOW_STAND, elbow: [44, 15], hand: [46, 5] },
     ],
-    load: { at: "hand", kind: "dumbbell" },
+    // The barbell: the dumbbells are the seated press's (TASK-619 B).
+    load: { at: "hand", kind: "plate" },
   },
   seated_overhead: {
     // The shoulder press machine: seated, the handles from the shoulders up.
@@ -2427,6 +2398,11 @@ export const MOVE_OF: Readonly<Record<string, MoveKey | "adduction">> = {
 /** The move of an exercise of the catalog; none for one the user named. */
 export function moveOf(exercise: Pick<GymExercise, "key"> | string): Move | null {
   const key = typeof exercise === "string" ? exercise : exercise.key;
+  // A move of its own first (TASK-619 part B), else its family's.
+  const own = MOVE_VARIANTS[key];
+  if (own !== undefined) {
+    return own;
+  }
   const name = MOVE_OF[key];
   if (name === undefined) {
     return null;

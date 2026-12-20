@@ -86,6 +86,11 @@ condiviso da una giornata pubblicata che entra in classifica.
 Al massimo 5 righe per task: stato, «File toccati» occupati adesso (branch o
 PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 
+- **TASK-627 — I sensori di movimento degli AirPods (prova)** · nessuna
+  ADR per ora; parte 0 (soli documenti) scritta il 2026-12-21: prova di
+  fattibilità (orecchio, tasca, scarpone da sci), tutto nascosto. Prossimo:
+  A, modulo locale + schermata di prova, bozza fino al taglio nativo
+  (lista file al Coordinatore). File: — · `tasks/TASK-627.md`
 - **TASK-620 — Il post della palestra nel Feed: riepilogo stile Apple e
   foto intere** · ADR-0474; bozzetto approvato dall'utente il 2026-12-16.
   In corso su `feat/TASK-620-gym-feed-summary`. File: `feed/FeedPost.tsx`,

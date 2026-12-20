@@ -96,15 +96,14 @@ group_run_rides                                   (migrazione 0129)
 | la sezione «Rides» | sì | no | no |
 | chi guida, posti, chi cerca | sì, con i blocchi di `counted_sql` | no | no |
 
-### 4. Quando sparisce
+### 4. Quando sparisce (D4, risposta dell'utente del 2026-12-21)
 
 - Uscita annullata: le righe restano nel DB (finché l'uscita c'è), non si
   mostrano; nessuna push in più oltre a `group_run_cancelled`.
 - «Not going»: la propria riga si cancella.
 - Lascia il gruppo / è rimosso: le sue righe nelle uscite del gruppo si
   cancellano in `cancel_outings_of` (come 612).
-- Cominciata o finita: la sezione si vede in sola lettura fino all'inizio,
-  poi sparisce.
+- Cominciata o finita: la sezione sparisce dall'inizio dell'uscita.
 - Uscita spostata (`change`): le righe restano; la push di cambio basta.
 
 ### 5. Interruttore
@@ -168,6 +167,14 @@ identica a oggi. Le rotte del server sono nuove e innocue per l'app di prima.
   nell'app **nessun punto, indirizzo o nota di partenza**; ci si accorda
   nella chat del gruppo. La tabella non ha colonne di luogo né di testo
   libero.
+- **D4 — Quando un passaggio sparisce** (2026-12-21, «Sì, così»):
+  uscita annullata → la sezione sparisce (le righe restano finché c'è
+  l'uscita), basta `group_run_cancelled`; «Not going» → la propria riga si
+  cancella nella stessa transazione; uscita dal gruppo o rimosso → le sue
+  righe nelle uscite del gruppo si cancellano in `cancel_outings_of`;
+  uscita cominciata → la sezione sparisce; uscita spostata → le righe
+  restano, basta `group_run_changed`. **Nessuna push nuova** in nessuno di
+  questi casi (nemmeno a chi cercava quando un autista se ne va).
 
 ## Fuori da questa versione
 

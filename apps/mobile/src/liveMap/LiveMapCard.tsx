@@ -1,4 +1,5 @@
 import type { LiveMapDot } from "@shaperoute/shared-types";
+import type { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import type { PersonPicture } from "../api/people";
@@ -26,7 +27,9 @@ import { sportColour } from "./sportColour";
  * time in two tiles with large numbers. Somebody one follows has «Watch
  * live» (when the live may be opened), «Message» and «Profile»; anybody
  * else «Approximate position» and «Profile»; one's own card has no
- * buttons. The cheers come with part E.
+ * buttons. «Cheer» (part E1) over the buttons, for anybody but oneself.
+ * A button is as wide as its word: a row that has no room for all of them
+ * goes on a second line, never a word cut short («Guarda dal vivo»).
  */
 type Props = {
   dot: LiveMapDot;
@@ -37,11 +40,20 @@ type Props = {
   /** «Message»: left out where there are no messages. */
   onMessage?: () => void;
   onProfile: () => void;
+  /** «Cheer» (part E1), when there is somebody to cheer. */
+  cheer?: ReactNode;
 };
 
 const PHOTO = 44;
 
-export function LiveMapCard({ dot, photo, onWatch, onMessage, onProfile }: Props) {
+export function LiveMapCard({
+  dot,
+  photo,
+  onWatch,
+  onMessage,
+  onProfile,
+  cheer,
+}: Props) {
   const colour = sportColour(color.liveMap, dot.activity);
   const sport = activityName(dot.activity);
   const state = dot.state === "paused" ? t("Paused") : null;
@@ -78,6 +90,7 @@ export function LiveMapCard({ dot, photo, onWatch, onMessage, onProfile }: Props
           {time !== null && <Tile label={t("Time")} value={time} />}
         </View>
       )}
+      {!dot.mine && cheer}
       {!dot.mine && (
         <View style={styles.buttons}>
           {dot.exact && onWatch !== undefined && (
@@ -126,9 +139,7 @@ function Button({
       accessibilityRole="button"
       testID={testID}
     >
-      <Text style={styles.buttonText} numberOfLines={1}>
-        {label}
-      </Text>
+      <Text style={styles.buttonText}>{label}</Text>
     </Tap>
   );
 }
@@ -198,11 +209,14 @@ const styles = StyleSheet.create({
   },
   buttons: {
     flexDirection: "row",
+    flexWrap: "wrap",
     gap: space.sm,
   },
   // Neutral, as «Message» on a profile: the yellow belongs to the route.
   button: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 0,
+    flexBasis: "auto",
     minHeight: MIN_TAP_SIZE,
     alignItems: "center",
     justifyContent: "center",

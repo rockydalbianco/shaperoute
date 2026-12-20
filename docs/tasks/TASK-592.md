@@ -613,6 +613,33 @@ né nelle email.
 Le parole del tifo dentro `{cheer}`: «Bravo!» (es «¡Bravo!», fr
 «Bravo !»); «Go!» / «Forza!» / «Los!» / «Allez !» / «¡Vamos!»; 👏; 🔥.
 
+### Testi della parte E (il tifo nell'app) — **approvati dall'utente il 2026-12-20** («Sì, approvo», 22:10 UTC)
+
+Mostrati in una domanda sola, nelle cinque lingue. Le righe segnate (già)
+erano approvate in en/it il 2026-12-08; qui si aggiungono de/fr/es. La
+riga del tifo durante l'attività riusa i testi delle push (sopra, già
+approvati nelle cinque lingue).
+
+| en | it | de | fr | es |
+|---|---|---|---|---|
+| Cheer | Tifa (già) | Anfeuern | Encourager | Animar |
+| Cheer sent | Tifo inviato | Anfeuerung gesendet | Encouragement envoyé | Ánimo enviado |
+| You can cheer again in {minutes} min | Puoi rifare il tifo tra {minutes} min | In {minutes} Min. kannst du wieder anfeuern | Tu pourras encourager à nouveau dans {minutes} min | Podrás volver a animar en {minutes} min |
+| Mute cheers | Silenzia il tifo (già) | Anfeuern stummschalten | Couper les encouragements | Silenciar ánimos |
+| Unmute cheers | Riattiva il tifo | Anfeuern wieder einschalten | Réactiver les encouragements | Reactivar ánimos |
+| {count} people cheered you on | {count} persone hanno fatto il tifo per te (già) | {count} Personen haben dich angefeuert | {count} personnes t'ont envoyé des encouragements | {count} personas te han animado |
+| 1 person cheered you on | Una persona ha fatto il tifo per te | 1 Person hat dich angefeuert | 1 personne t'a envoyé des encouragements | 1 persona te ha animado |
+| Say thanks | Ringrazia (già) | Danke sagen | Dire merci | Dar las gracias |
+| Thanks sent | Ringraziamento inviato | Dank gesendet | Merci envoyé | Agradecimiento enviado |
+| Notify me when they go live | Avvisami quando parte (già) | Benachrichtige mich, wenn die Person live geht | Me prévenir quand la personne est en direct | Avisarme cuando empiece en directo |
+| No alerts while you are active. At the end you see how many cheered you on. | Niente avvisi mentre fai sport. A fine attività vedi quanti hanno fatto il tifo per te. | Keine Hinweise, während du aktiv bist. Am Ende siehst du, wie viele dich angefeuert haben. | Aucune alerte pendant ton activité. À la fin, tu vois combien de personnes t'ont encouragé. | Sin avisos mientras haces deporte. Al final ves cuántas personas te han animado. |
+
+L'ultima riga sta sotto l'interruttore «Mute cheers» della mappa Live.
+Parte E in quattro PR: E1 il tifo da chi guarda (scheda della mappa,
+schermata dal vivo; «Watch live» non più tagliato in italiano, visto nella
+demo del 2026-12-18), E2 chi fa sport (riga, vibrazione, «Mute cheers»,
+«Say thanks»), E3 la campanella sul profilo, E4 «Invite» a parte.
+
 ### Testi della notifica «ha iniziato» — **approvati dall'utente il 2026-12-10** («Sì, approvo», 04:43:20 UTC)
 
 Parte C (`push.py`, PR #2245). Mostrati in una domanda sola. `{sport}` è lo

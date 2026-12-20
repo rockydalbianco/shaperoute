@@ -82,7 +82,7 @@ mie regolazioni»: una nota fissa per esercizio»), scelta dall'utente il
 
 Parte 0: `docs/tasks/TASK-630.md` (nuovo).
 
-Parte A (proposta, da approvare dal Coordinatore prima del codice):
+Parte A (lista approvata dal Coordinatore il 2026-12-21, con `phoneOwners.ts` a turno come 624 A):
 
 ```
 apps/mobile/src/gym/exerciseSetup.ts            (nuovo: le note per chiave, per account)
@@ -91,6 +91,8 @@ apps/mobile/src/gym/exerciseSetupOn.ts          (nuovo: interruttore, spento)
 apps/mobile/src/gym/ExerciseSetupLine.tsx       (nuovo: la riga + il foglio per scriverla)
 apps/mobile/src/gym/ExerciseSetupLine.test.tsx  (nuovo)
 apps/mobile/src/gym/ExerciseHistoryPage.tsx     (la riga sotto il titolo)
+apps/mobile/src/account/phoneOwners.ts          (il file nuovo si cancella con l'account; file a turno: «turno phoneOwners» al Coordinatore)
+apps/mobile/src/account/phoneOwnersSetup.test.ts (nuovo, come phoneOwnersLogbook.test.ts)
 apps/mobile/src/i18n/{it,de,fr,es}.ts           (testi approvati, al turno i18n)
 ```
 

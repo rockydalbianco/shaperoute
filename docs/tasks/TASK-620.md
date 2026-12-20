@@ -117,4 +117,8 @@ In sola lettura: `gym/moves.ts`, `gym/ExerciseFigure.tsx` (TASK-618),
 
 ## Esito
 
-*(a fine task)*
+- Parte A: #2314 in main (cbbad7da, 2026-12-17). Foto dal simulatore
+  approvate dall'utente («Sì, vai»).
+- Parte B: #2354 pronta 1f4303b5 (2026-12-21), foto approvate dall'utente.
+- Resta: l'OTA (la chiede il Coordinatore all'utente), poi la prova sul
+  telefono. Nessun interruttore: il cambiamento è visibile da subito.

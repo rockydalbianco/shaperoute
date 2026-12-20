@@ -87,6 +87,7 @@ test("a profile seen by the others has no email, role or internal id", () => {
     "following",
     "game_prizes",
     "gym_levels",
+    "match_sports",
     "personal_bests",
     "photo",
     "photo_url",

@@ -322,7 +322,7 @@ def test_an_activity_the_contract_does_not_offer_is_an_invalid_request(
             f"unsupported activity {activity!r}; "
             "choose one of: running, cycling, paddling, swimming, hiking, "
             "mountain_biking, inline_skating, snowshoeing, wheelchair, sailing, "
-            "walking, gravel_biking"
+            "walking, gravel_biking, e_biking"
         )
     assert foot.asked == bike.asked == []
 

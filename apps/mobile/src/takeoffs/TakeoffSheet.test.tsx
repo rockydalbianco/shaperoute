@@ -56,6 +56,7 @@ test("a takeoff's card: altitude, faces, its landings, flights, who flies now, r
       baseUrl={API}
       onClose={jest.fn()}
       fetchFn={fetchFn as jest.Mock}
+      windOn={false}
     />,
   );
   expect(await screen.findByText("Monte Prova")).toBeTruthy();
@@ -92,6 +93,7 @@ test("under three pilots, no numbers", async () => {
       baseUrl={API}
       onClose={jest.fn()}
       fetchFn={fetchFn as jest.Mock}
+      windOn={false}
     />,
   );
   expect(await screen.findByText("Few flights from here yet.")).toBeTruthy();
@@ -111,6 +113,7 @@ test("a landing has no history, only the takeoffs above it", async () => {
       baseUrl={API}
       onClose={jest.fn()}
       fetchFn={fetchFn as jest.Mock}
+      windOn={false}
     />,
   );
   expect(await screen.findByText("Takeoffs above")).toBeTruthy();
@@ -130,8 +133,80 @@ test("a site that does not load can be asked again", async () => {
       baseUrl={API}
       onClose={jest.fn()}
       fetchFn={fetchFn as jest.Mock}
+      windOn={false}
     />,
   );
   await fireEvent.press(await screen.findByTestId("takeoff-retry"));
   expect(await screen.findByText("Monte Prova")).toBeTruthy();
+});
+
+// TASK-609: the forecast wind on a takeoff, behind its switch.
+const WINDS = {
+  source: "icon-d2",
+  run: new Date().toISOString(),
+  attribution: "DWD ICON-D2, CC BY 4.0",
+  lat: site.lat,
+  lon: site.lon,
+  levels: [850, 700, 600, 500],
+  hours: [],
+};
+
+test("with the wind's switch off, a takeoff asks no wind", async () => {
+  const fetchFn = answers(
+    { status: 200, body: detail },
+    { status: 200, body: history },
+  );
+  await render(
+    <TakeoffSheet
+      siteId={101}
+      baseUrl={API}
+      onClose={jest.fn()}
+      fetchFn={fetchFn as jest.Mock}
+      windOn={false}
+    />,
+  );
+  expect(await screen.findByText("Monte Prova")).toBeTruthy();
+  expect(screen.queryByTestId("takeoff-wind")).toBeNull();
+  expect(fetchFn).toHaveBeenCalledTimes(2);
+});
+
+test("with the switch on, a takeoff shows the forecast wind for its own point", async () => {
+  const fetchFn = answers(
+    { status: 200, body: detail },
+    { status: 200, body: history },
+    { status: 200, body: WINDS },
+  );
+  await render(
+    <TakeoffSheet
+      siteId={101}
+      baseUrl={API}
+      onClose={jest.fn()}
+      fetchFn={fetchFn as jest.Mock}
+      windOn
+    />,
+  );
+  expect(await screen.findByText("Forecast wind aloft")).toBeTruthy();
+  expect(await screen.findByTestId("takeoff-wind-none")).toBeTruthy();
+  expect(fetchFn.mock.calls[2][0]).toMatch(/\/winds\?lat=/);
+});
+
+test("a landing shows no wind, even with the switch on", async () => {
+  const landing = {
+    site: { ...near[0], away_m: null },
+    near: [{ ...site, away_m: 2717 }],
+    attribution: "©",
+  };
+  const fetchFn = answers({ status: 200, body: landing });
+  await render(
+    <TakeoffSheet
+      siteId={102}
+      baseUrl={API}
+      onClose={jest.fn()}
+      fetchFn={fetchFn as jest.Mock}
+      windOn
+    />,
+  );
+  expect(await screen.findByText("Takeoffs above")).toBeTruthy();
+  expect(screen.queryByTestId("takeoff-wind")).toBeNull();
+  expect(fetchFn).toHaveBeenCalledTimes(1);
 });

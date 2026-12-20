@@ -1300,6 +1300,8 @@ export const IT: Table = {
   // TASK-511: the summary at the end of a workout
   "No sets logged": "Nessuna serie segnata",
   "{load} lifted": "{load} sollevati",
+  // TASK-620: the gym post in the Feed
+  Lifted: "Sollevati",
   // src/gym/ (TASK-385 part B), approved on 2026-11-04
   "Start workout": "Inizia l'allenamento",
   "No route in the gym: MuW times your workout.":
@@ -5295,6 +5297,18 @@ export const IT: Table = {
   "Morning reminder": "Promemoria del mattino",
   "Reminder time": "Ora del promemoria",
   "What counts today": "Cosa conta oggi",
+  "Today's session": "Seduta di oggi",
+  "{reps} × {distance} at {pace}, 2 min easy between":
+    "{reps} × {distance} a {pace}, 2 min facili tra una e l'altra",
+  "{reps} × {distance} fast, 2 min easy between":
+    "{reps} × {distance} veloci, 2 min facili tra una e l'altra",
+  "{minutes} min easy at {pace}": "{minutes} min facili a {pace}",
+  "{minutes} min easy, at a pace you can talk at":
+    "{minutes} min facili, a un ritmo in cui riesci a parlare",
+  "As planned": "Come da scheda",
+  "One set less per exercise, last time's weight":
+    "Una serie in meno per esercizio, il peso dell'ultima volta",
+  "Rest today": "Oggi riposo",
   // end of TASK-603 part B
   // src/groupShapes/ (TASK-602 part B: the group shapes; texts approved by the user on 2026-12-08, «Sì, approvati»)
   "Group shape": "Forma di gruppo",
@@ -5358,4 +5372,100 @@ export const IT: Table = {
   "One app for every sport. Or draw a heart or a word as a real route near you.":
     "Un'app per tutti gli sport. O disegna un cuore o una parola sulle strade vicine.",
   // end of TASK-608
+  // TASK-552 part D2b: the basketball match (Annex A; the user's yes of
+  // 2026-12-12 05:22Z).
+  "Q{number}": "{number}° quarto",
+  "2 points": "2 punti",
+  "3 points": "3 punti",
+  "Free throw": "Tiro libero",
+  Rebound: "Rimbalzo",
+  Foul: "Fallo",
+  "Point guard": "Playmaker",
+  "Shooting guard": "Guardia",
+  "Small forward": "Ala",
+  "Power forward": "Ala grande",
+  Center: "Centro",
+  "Points scored": "Punti segnati",
+  // end of TASK-552 D2b
+  // src/takeoffs/TakeoffWind.tsx (TASK-609: the forecast wind on a takeoff's
+  // card; texts approved by the user on 2026-12-16, «Sì, approvo»)
+  "Forecast wind aloft": "Vento in quota previsto",
+  "A model's forecast, not a measurement: the decision to fly is yours.":
+    "Una previsione di un modello, non una misura: la decisione di volare è tua.",
+  // end of TASK-609
+  // TASK-611: water in the diary
+  Water: "Acqua",
+  "+ 1 glass": "+ 1 bicchiere",
+  "{done} of {target} {unit}": "{done} di {target} {unit}",
+  "Glass size": "Misura del bicchiere",
+  "My daily water": "La mia acqua del giorno",
+  "{unit} a day": "{unit} al giorno",
+  "Optional. MuW doesn't suggest a number.":
+    "Facoltativo. MuW non suggerisce un numero.",
+  "Add a glass of {size}": "Aggiungi un bicchiere da {size}",
+  "Remove a glass": "Togli un bicchiere",
+  // end of TASK-611
+  // TASK-552 part H2b: the tennis and padel match (Annex A; the user's yes
+  // of 2026-12-12 05:45Z; «Left side» and «Right side» are those above).
+  Singles: "Singolo",
+  Doubles: "Doppio",
+  Ace: "Ace",
+  "Double fault": "Doppio fallo",
+  "Winning shot": "Vincente",
+  Error: "Errore",
+  "Set {number}": "Set {number}",
+  // end of TASK-552 H2b
+  // TASK-615 part A: «Send my landing spot» on a flight"s end (the user"s
+  // yes of 2026-12-16).
+  "Send my landing spot": "Manda il punto di atterraggio",
+  "Landed at {time}, I'm here: {link}": "Atterraggio alle {time}, sono qui: {link}",
+  // end of TASK-615
+  // TASK-552 G4: the badges of basketball, tennis and padel
+  "20 points in a match": "20 punti in una partita",
+  "First three-pointer": "Prima tripla",
+  "First set won": "Primo set vinto",
+  "10 aces": "10 ace",
+  "Publish a basketball match with 20 points of yours.":
+    "Pubblica una partita di basket con 20 tuoi punti.",
+  "Publish a basketball match with a three-pointer of yours.":
+    "Pubblica una partita di basket con un tuo tiro da 3.",
+  "Publish a tennis or padel match with a set won.":
+    "Pubblica una partita di tennis o padel con un set vinto.",
+  "Publish tennis or padel matches with 10 aces of yours in all.":
+    "Pubblica partite di tennis o padel con 10 tuoi ace in tutto.",
+  // end of TASK-552 G4
+  // TASK-605 A2: the e-bike, «E-bike» in every language (the user's choice 2)
+  "E-bike": "E-bike",
+  // end of TASK-605 A2
+  // TASK-603-C2: the bike on the FTP in «Ready today?» (texts to approve
+  // with the screens).
+  "{reps} × {minutes} min at {low}–{high} W, {rest} min easy between":
+    "{reps} × {minutes} min a {low}–{high} W, {rest} min facili tra uno e l'altro",
+  "{reps} × {minutes} min hard but steady, {rest} min easy between":
+    "{reps} × {minutes} min duri ma regolari, {rest} min facili tra uno e l'altro",
+  "{minutes} min easy at {low}–{high} W": "{minutes} min facili a {low}–{high} W",
+  "Your FTP": "La tua FTP",
+  "My FTP": "La mia FTP",
+  "20-minute average": "Media dei 20 minuti",
+  "MuW takes {percent}% of it as your FTP.":
+    "MuW ne prende il {percent}% come tua FTP.",
+  "Without it, the bike session goes by feel.":
+    "Senza, la seduta in bici va a sensazione.",
+  "Enter an FTP between {min} and {max} W.": "Scrivi una FTP tra {min} e {max} W.",
+  // end of TASK-603-C2
+  // TASK-622 A: the sunset in «Ready to fly» (texts approved 2026-12-18)
+  "Sunset {time}": "Tramonto {time}",
+  "Civil dusk {time}": "Fine crepuscolo {time}",
+  // end of TASK-622 A
+  // TASK-623 A: the plates per side of the barbell (texts approved 2026-12-18)
+  "Per side: {plates}": "Per lato: {plates}",
+  "Just the bar": "Solo il bilanciere",
+  "Bar and plates": "Bilanciere e dischi",
+  Bar: "Bilanciere",
+  "Plates you have": "I dischi che hai",
+  "Change bar and plates": "Cambia bilanciere e dischi",
+  // end of TASK-623 A
+  // TASK-622 B: the «To sunset» widget of the flight screen (approved 2026-12-18)
+  "To sunset": "Al tramonto",
+  // end of TASK-622 B
 };

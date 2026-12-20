@@ -14,7 +14,10 @@ GET /lives is the Feed's row: one's own lives and those of the accounts one
 follows (the user's choice 7: never a stranger's, even «everyone»), planned
 or going on, together with the shares put in the Feed without planning
 («Live in the Feed», choice 6). The ones going on first, the latest first;
-then the planned ones, the soonest first; a page at a time.
+then the planned ones, the soonest first; a page at a time. Like the Feed,
+the row and a profile's lives keep the ones of a sport the app does not
+read from it (X-MuW-Reads, reads.py, TASK-605 part A1b): an app older than
+the e-bike would fail on its name.
 
 «Remind me» keeps who wants to be told when a live starts; the push comes
 with part A2b. Never a position here: the points stay with the share.
@@ -54,6 +57,7 @@ from shaperoute_api.follows import (
     _apart,
     _person,
     apart_sql,
+    followed_by_sql,
     follows_sql,
     person_columns,
     reads_photo_urls,
@@ -66,6 +70,7 @@ from shaperoute_api.live_shares import (
     insert_share,
 )
 from shaperoute_api.push import Pusher, PushEvent
+from shaperoute_api.reads import Reads, Shown
 from shaperoute_api.schemas import ErrorBody
 
 log = logging.getLogger(__name__)
@@ -227,22 +232,37 @@ PLANNED_ON = (
 )
 
 
+# A live that began is for the followers of before its share `s` began
+# (TASK-592, the user's choice 16); one still planned, with no share or
+# with one stopped (nothing of it is left, and it may start again), for the
+# followers of now.
+BEGAN_SQL = (
+    "COALESCE(CASE WHEN s.stopped_at IS NULL THEN s.created_at END,"
+    " 'infinity'::timestamptz)"
+)
+
+
 def seen_sql(owner: str, audience: str) -> str:
     """An SQL condition: the viewer %(viewer)s may see a live of `owner`
     for `audience`: its own, or not kept apart and (everyone or a
-    follower)."""
+    follower, of before it began). Where the share `s` is in the query."""
+    follower = followed_by_sql("%(viewer)s", owner, BEGAN_SQL)
     return (
         f"({owner} = %(viewer)s OR (NOT {apart_sql('%(viewer)s', owner)}"
-        f" AND ({audience} = 'everyone' OR {follows_sql('%(viewer)s', owner)})))"
+        f" AND ({audience} = 'everyone' OR {follower})))"
     )
 
 
-def mine_or_followed_sql(owner: str) -> str:
+def mine_or_followed_sql(owner: str, audience: str) -> str:
     """The row's accounts (the user's choice 7): one's own and those one
-    follows, the request accepted, never across a block or a hidden one."""
+    follows, the request accepted, never across a block or a hidden one.
+    A live for the followers that began: only who followed before it did
+    (BEGAN_SQL), as the share itself opens (live_shares.MAY_SEE_SQL)."""
+    follower = followed_by_sql("%(viewer)s", owner, BEGAN_SQL)
     return (
         f"({owner} = %(viewer)s OR ({owner} IN (SELECT f.followed_id FROM follows f"
         " WHERE f.follower_id = %(viewer)s AND f.status = 'accepted')"
+        f" AND ({audience} = 'everyone' OR {follower})"
         f" AND NOT {apart_sql('%(viewer)s', owner)}))"
     )
 
@@ -439,25 +459,33 @@ class PlannedLives:
         return [_item(r, user_id, now) for r in rows]
 
     def row(
-        self, viewer_id: int, limit: int = PAGE_SIZE, cursor: str | None = None
+        self,
+        viewer_id: int,
+        limit: int = PAGE_SIZE,
+        cursor: str | None = None,
+        reads: Reads | None = None,
     ) -> LivesPageBody:
         """The Feed's row: one's own and the followed accounts' lives not
-        over, the going on first, a page at a time."""
+        over, the going on first, a page at a time; of the sports `reads`
+        shows, all without it."""
         values = self._values(viewer_id, limit=limit + 1)
-        after = ""
+        conditions = [] if reads is None else [reads.sql("activity")]
         if cursor is not None:
             rank, key, item = _after_cursor(cursor)
             values.update(a_rank=rank, a_key=key, a_item=item)
-            after = (
-                " WHERE (rank, sort_key, item_id)"
-                " > (%(a_rank)s, %(a_key)s, %(a_item)s)"
+            conditions.append(
+                "(rank, sort_key, item_id) > (%(a_rank)s, %(a_key)s, %(a_item)s)"
             )
+        after = "".join(
+            f" {'WHERE' if n == 0 else 'AND'} {c}" for n, c in enumerate(conditions)
+        )
         sql = (
             f"SELECT * FROM (SELECT *, {ORDER_SQL} AS rank, {KEY_SQL} AS sort_key"
             f" FROM ({self._planned} WHERE {PLANNED_ON}"
-            f" AND {mine_or_followed_sql('pl.owner_id')}"
+            f" AND {mine_or_followed_sql('pl.owner_id', 'pl.audience_feed')}"
             f" UNION ALL {self._share} AND {SHARE_ON}"
-            f" AND {mine_or_followed_sql('s.user_id')}) items) ranked{after}"
+            f" AND {mine_or_followed_sql('s.user_id', 's.audience_feed')}) items)"
+            f" ranked{after}"
             " ORDER BY rank, sort_key, item_id LIMIT %(limit)s"
         )
         with self.database.connect() as conn:
@@ -470,9 +498,13 @@ class PlannedLives:
             next=_cursor(page[-1]) if more else None,
         )
 
-    def of_profile(self, viewer_id: int, public_id: str) -> list[LiveItemBody]:
-        """A profile's lives not over that `viewer_id` may see: 404 as for
-        the profile itself, across a block or for none."""
+    def of_profile(
+        self, viewer_id: int, public_id: str, reads: Reads | None = None
+    ) -> list[LiveItemBody]:
+        """A profile's lives not over that `viewer_id` may see, of the sports
+        `reads` shows (all without it): 404 as for the profile itself, across
+        a block or for none."""
+        shown = "" if reads is None else f" WHERE {reads.sql('activity')}"
         with self.database.connect() as conn:
             owner = _account(conn, public_id)
             if owner != viewer_id and _apart(conn, viewer_id, owner):
@@ -483,7 +515,7 @@ class PlannedLives:
                 f" FROM ({self._planned} WHERE pl.owner_id = %(owner)s"
                 f" AND {PLANNED_ON} AND {seen_sql('pl.owner_id', 'pl.audience_feed')}"
                 f" UNION ALL {self._share} AND s.user_id = %(owner)s AND {SHARE_ON}"
-                f" AND {seen_sql('s.user_id', 's.audience_feed')}) items"
+                f" AND {seen_sql('s.user_id', 's.audience_feed')}) items{shown}"
                 " ORDER BY rank, sort_key, item_id LIMIT %(limit)s",
                 values,
             ).fetchall()
@@ -756,13 +788,16 @@ def planned_live_routes() -> APIRouter:
     def lives_row(
         lives: Them,
         user: Me,
+        reads: Shown,
         limit: Annotated[int, Query(ge=1, le=MAX_PAGE_SIZE)] = PAGE_SIZE,
         cursor: Annotated[str | None, Query(pattern=CURSOR_PATTERN)] = None,
     ) -> LivesPageBody:
-        return lives.row(user.id, limit, cursor)
+        return lives.row(user.id, limit, cursor, reads)
 
     @router.get("/users/{public_id}/lives", responses=NOT_FOUND)
-    def lives_of_profile(public_id: str, lives: Them, user: Me) -> list[LiveItemBody]:
-        return lives.of_profile(user.id, public_id)
+    def lives_of_profile(
+        public_id: str, lives: Them, user: Me, reads: Shown
+    ) -> list[LiveItemBody]:
+        return lives.of_profile(user.id, public_id, reads)
 
     return router

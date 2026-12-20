@@ -6,6 +6,7 @@ tests never go to the network."""
 from __future__ import annotations
 
 import json
+import os
 from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -226,10 +227,12 @@ def test_overpass_is_asked_once_a_cell_for_thirty_days(
     pitches.near(START)
     pitches.near((START[0] + 0.001, START[1] + 0.001))
     assert len(overpass.queries) == 1
-    clock.at = NOW + timedelta(days=KEEP_DAYS) - timedelta(minutes=1)
+    # Thirty days from the day it was asked (the file keeps the day alone).
+    day = NOW.replace(hour=0)
+    clock.at = day + timedelta(days=KEEP_DAYS) - timedelta(minutes=1)
     pitches.near(START)
     assert len(overpass.queries) == 1
-    clock.at = NOW + timedelta(days=KEEP_DAYS, minutes=1)
+    clock.at = day + timedelta(days=KEEP_DAYS, minutes=1)
     pitches.near(START)
     assert len(overpass.queries) == 2
 
@@ -272,6 +275,57 @@ def test_an_answer_without_elements_is_no_answer(tmp_path: Path, clock: Clock) -
 
     with pytest.raises(PitchesUnavailable):
         Pitches(tmp_path, clock, odd).near(START)
+
+
+def test_a_runtime_error_is_no_answer_and_is_not_kept(
+    tmp_path: Path, clock: Clock
+) -> None:
+    # What Overpass sends when out of time or of memory: 200, no elements,
+    # and the error in the remark. Not an empty cell for thirty days.
+    queries: list[str] = []
+
+    def tired(query: str) -> dict[str, Any]:
+        queries.append(query)
+        return {
+            "elements": [],
+            "remark": 'runtime error: Query timed out in "query" at line 1.',
+        }
+
+    pitches = Pitches(
+        tmp_path, clock, tired, Misses(clock=lambda: clock.at.timestamp())
+    )
+    for _ in range(2):
+        with pytest.raises(PitchesUnavailable):
+            pitches.near(START)
+    assert len(queries) == 1
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_the_cells_older_than_thirty_days_are_deleted(
+    pitches: Pitches, clock: Clock
+) -> None:
+    folder = pitches.folder
+    pitches.near(START)
+    (kept,) = folder.iterdir()
+    # The time on the disk is the day alone, not the minute of the request.
+    day = NOW.replace(hour=0)
+    assert json.loads(kept.read_text(encoding="utf-8"))["fetched_at"] == (
+        day.isoformat()
+    )
+    assert kept.stat().st_mtime == day.timestamp()
+    left = folder / "1_1.part"
+    left.write_text("{", encoding="utf-8")
+    os.utime(left, (day.timestamp(), day.timestamp()))
+    fresh = folder / "2_2.json"
+    fresh.write_text("{}", encoding="utf-8")
+    later = NOW + timedelta(days=KEEP_DAYS + 1)
+    os.utime(fresh, (later.timestamp(), later.timestamp()))
+    clock.at = later
+    # Writing another cell sweeps the old ones and keeps the fresh one.
+    pitches.near((START[0] + 5 * CELL_DEG, START[1]))
+    assert not kept.exists() and not left.exists()
+    assert fresh.exists()
+    assert len(list(folder.iterdir())) == 2
 
 
 # --- The endpoint ---

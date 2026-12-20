@@ -666,6 +666,7 @@ lasciando le righe d'indice.
 - ADR-0367 — Il calcolo anticipato in Crea (TASK-446): dopo un cambio dell'utente in Crea e 1,5 s senza modifiche il percorso si chiede prima di «Draw», senza mostrare niente; al tocco pronto subito, o l'attesa continua; un cambio annulla quello in corso; gli ultimi 3 restano finché si è in Crea; uno alla volta, 5 per visita, il server non si tocca · 2026-12-02 · Attiva
 - ADR-0427 — Tutte le lettere disegnano ogni tratto a penna alzata (TASK-532): `pen` anche per R, B, D tonde e A, B, D, O, Q, R squadrate, col tratto di `back` fatto andata e ritorno; le parole a penna alzata con una di loro tenute sotto «+L3», quelle con sole A o Q tonde restano sotto «+L2» · 2026-12-02 · Attiva
 - ADR-0428, precisazione A (TASK-533) — I quattro sport d'acqua sul server prima del contratto: `sailing`, `windsurfing`, `kitesurfing`, `surfing` registrati senza forma dopo `alpinism`; Strava `Sail`, `Windsurf`, `Kitesurf`, `Surfing`; la migrazione `0095` allarga `runs_activity_check` e `group_runs_activity_check`; gruppi, uscite di gruppo e attrezzatura li prendono da soli dal Literal `RunActivity` · 2026-12-02 · Attiva
+- ADR-0327, aggiunta (TASK-511) — La palestra dal vivo e la sua fine: il cronometro parte al primo esercizio (con una scheda subito), − e + accanto a ogni casella (ripetizioni di 1, peso di 2,5 kg o 5 lb; la prima volta 10 ripetizioni), la scritta di «Stop» a larghezza fissa; a fine allenamento un riquadro sopra il modulo del post (omino, esercizi raggruppati, serie e kg); con zero serie «No sets logged» e il giallo su «+ Exercise» · 2026-12-04 · Attiva
 - ADR-0428, precisazione B (TASK-533) — I quattro sport d'acqua nell'app: Salute (`sailing` 38 / 58, gli altri tre `surfingSports` 45 / 72), energia dal Compendium 2024 (vela 3,0 · windsurf e kitesurf 5,0 · surf 3,0 MET), numeri della card come una bici e nodi dallo sport registrato, velocità massima tenuta 10 s (3 s nel surf), onde dalla traccia (≥ 3 m/s per ≥ 4 s e ≥ 15 m, pause ≤ 2 s dentro), emoji e segni scelti dall'agente · 2026-12-03 · Proposta
 - ADR-0156, precisazione (TASK-547) — La firma su Strava porta l'indirizzo di MuW («Drawn with MuW · https://getmuw.app»), la riga del poster anche in «My activities», i file GPX si chiamano `muw-…`; il vecchio nome resta solo dove nessuno lo vede · 2026-12-03 · Attiva
 - ADR-0429 — Gruppi lato server (TASK-543): nella chat del gruppo le foto anche come indirizzo (`photo_url`), il base64 tolto solo a chi dice `photo_urls` in `X-MuW-Reads`; `GET /groups/{id}/photo`; i push dei gruppi in un solo compito del pool con `Pusher.notify_all`; la pulizia della campanella al più ogni 10 minuti; `faces = people[:3]` e `may_cancel` nel dettaglio dell'uscita · 2026-12-03 · Attiva
@@ -685,6 +686,7 @@ lasciando le righe d'indice.
 - ADR-0428, precisazione D (TASK-533) — Il vento a 10 m e le raffiche per gli sport d'acqua dal lavoro `winds`: ICON-D2 (`U_10M`, `V_10M`, `VMAX_10M`) sul reticolo delle Alpi e ECMWF (`10u`, `10v`, `10fg`) dagli stessi file del vento in quota, tenuti in file `-surface.npz` a parte; `GET /winds/surface` rotta a sé (le app che leggono `GET /winds` non vedono niente di nuovo); nessuna raffica all'ora 0; il vento in quota non si perde se fallisce quello a 10 m; aggiunta D1c: ICON-EU fra ICON-D2 ed ECMWF · 2026-12-05 · Attiva
 - ADR-0428, precisazione E (TASK-533) — La mappa degli spot: una tabella `water_sport_spots` (migrazione `0109`; `water_spots` era già dei punti di «Paddle») estratta da OpenStreetMap (`sport=*` dei quattro, più circoli velici e porti turistici sotto la sola vela), `GET /water-sport-spots` per riquadro e sport come i decolli, «Your outings here» contato sul server dalle sole uscite di chi chiede; nell'app «Spots» terzo tab del modo `water`, spento finché `SPOTS_ON`, la scheda col vento di D · 2026-12-05 · Proposta
 - ADR-0428, precisazione F (TASK-533) — I quattro sport d'acqua sull'Apple Watch: onde e velocità massima contate al polso con le stesse regole del telefono (file di tracce condiviso JS↔Swift), 3 s nel surf e 10 s per il vento, blocco dell'acqua, sport presi dalla corsa dell'orologio e non da «Settings», `WATER_ON_WATCH` acceso solo dalla build 19 del telefono (1.2.2) · 2026-12-05 · Proposta
+- ADR-0428, precisazione G2 (TASK-533) — La vela disegna nell'API prima che nell'app: il motore la conta fra le sue attività, l'API la disegna solo dove il server ha i file dell'acqua (mai Overpass), oltre 5 NM al mare `reason` `sea_distance`, la distanza suggerita a miglia intere; il contratto dell'app fermo fino a G3 (`APP_LATER`); preferiti, uscite di gruppo e post di un percorso a vela solo a chi dice `sail_routes`; migrazione `0119` · 2026-12-12 · Attiva
 - ADR-0437 — CI per area (TASK-559 C2): una PR solo dell'app fa girare solo il job mobile; `CROSS_READS` elenca i file dell'app letti dagli altri job, `tools/test_ci_cross_reads.py` la tiene onesta · 2026-12-05 · Attiva
 - ADR-0438 — Il motore più veloce senza cambiare percorsi (TASK-553): si toglie solo lavoro ripetuto o su coppie che non possono vincere, con la stessa aritmetica per elemento; ogni parte porta la prova «stessi percorsi» e un confronto su zone vere; le partenze vicine con `forkserver` solo dopo il sì dell'utente · 2026-12-05 · Attiva
 - ADR-0439 — MapLibre dentro l'app (TASK-557 F): la libreria della mappa viaggia con l'app dentro il JS e va in linea nelle pagine, non arriva più da unpkg; sostituisce la parte «unpkg» dell'ADR-0029; solo JS, esce con un OTA · 2026-12-05 · Proposta
@@ -719,10 +721,257 @@ lasciando le righe d'indice.
 - ADR-0469 — Il video delle partite (TASK-593): per tutti gli sport di squadra e di circolo (calcio, calcetto, pallavolo, basket, golf, tennis), solo le partite e non le attività singole; un pulsante «Watch live» col link a una diretta esterna (YouTube, Twitch, Facebook) e la push «in diretta» a chi segue la squadra; nessun video ospitato da MuW e nessuna promessa di video in app prima della società · 2026-12-08 · Attiva
 - ADR-0470 — «Pronto oggi?» (TASK-603): un numero di prontezza 0–100 da regole fisse sul telefono (allenamenti, sonno, calorie; battito a riposo, HRV e «How do you feel?» se l'utente li vuole), la parola Train / Go easy / Rest coi due motivi, la seduta del giorno in watt, andature, palestra dal Coach, yoga e stretching; un consiglio, non un parere medico; notifica locale alle 7:30 senza numero; funziona senza account · 2026-12-09 · Accettata
 - ADR-0471 — Sport nuovi adatti alla forma (TASK-605): e-bike disegnato come bici, cicloturismo su una rete nuova `touring` con zone dall'estratto OSM solo dal server, orienteering coi punti di controllo sul percorso già disegnato, ghiaccio solo registrato, corsa sul prato su un'area libera (`grass.py`, con TASK-552 I); vela che disegna in TASK-533 G, droni e regate fuori · 2026-12-10 · Attiva
+- ADR-0437, precisazione B (TASK-606) — Le prove dell'API in 6 parti divise sui secondi veri: `tools/ci_api_times.json` dai log di un giro (`--durations=0`), un file senza tempo pesa i suoi casi × la media, avviso sopra il 20 % senza tempo, nessun controllo obbligatorio nuovo · 2026-12-12 · Attiva
+- ADR-0472 — «Apps and devices» nelle Impostazioni e l'import da Strava (TASK-607): una pagina sola per Strava, Apple Health, Apple Watch e i file; nessun import dall'API di Strava (le sue regole del 2026-06-01 vietano di conservare, unire e mostrare ad altri), l'automatico passa da Apple Health e dalla scheda «New from your watch» · 2026-12-12 · Accettata
+- ADR-0400, precisazione B (TASK-609) — Il vento previsto sulla scheda del decollo: `GET /winds` invariato per il punto OSM del decollo, la risposta solo in memoria (mai in `winds.json`), i 4 livelli come in «Pronto al decollo», solo numeri e frecce, interruttore spento · 2026-12-12 · Attiva
+- ADR-0473 — Le uscite di gruppo che si ripetono (TASK-610): una regola (`group_run_series`: ogni 1 o 2 settimane, giorno e ora nel fuso IANA di chi crea) e le date generate come righe vere di `group_runs`, idempotenti su `(series_id, series_n)`; le 19:00 restano le 19:00 col cambio dell'ora; «solo questa data» o «questa e le prossime»; nessuna push per le date generate; solo admin e co-admin, ogni 1 o 2 settimane, senza fine, le prossime 2 date; spento di default · 2026-12-16 · Accettata
 - ADR-0475 — La sagoma muscoli più divisa (TASK-619): da 17 a 22 muscoli, la schiena in cinque (trapezi superiori, schiena centrale, dorsali, lombari, deltoidi posteriori), petto alto, deltoidi anteriori e laterali, flessori dell'anca, soleo; ogni muscolo con una forma sua (`Shape` con rotazione); chiavi vecchie tutte tenute; la % settimanale divisa per 22 · 2026-12-16 · Accettata
-
+- ADR-0474 — Il post della palestra nel Feed (TASK-620): riepilogo stile Apple Fitness con muscoli, tempo, energia e kg sollevati, livelli nuovi in evidenza, ogni esercizio con l'omino animato e le serie, 5 poi «+ N more»; foto intere in pagina 4:5; sostituisce nel Feed il riquadro di ADR-0327 · 2026-12-16 · Attiva
 
 ## Voci nuove
+
+## ADR-0474 — Il post della palestra nel Feed: riepilogo stile Apple Fitness e foto intere
+
+**Stato**: Attiva · 2026-12-16 · TASK-620. Numero dal Coordinatore
+(fork 7). Sostituisce, nel Feed, il riquadro giallo di ADR-0327 (TASK-385,
+«Prima foto, se no riquadro»); l'immagine condivisa resta quel riquadro.
+Il disegno è una scelta dell'utente; il come deciso dall'agente su delega
+dell'utente.
+
+**Contesto**: l'utente il 2026-12-16: il riepilogo del post palestra non
+gli piace, vuole gli esercizi fatti meglio, le foto non tagliate e le
+animazioni degli esercizi; sul bozzetto «stile Apple, deve attirare
+l'attenzione». Il riquadro mostrava tempo, kcal e 3 nomi; le foto stavano
+in una pagina alta 0,62 × larghezza, ritagliate con `cover`.
+
+**Decisione dell'utente** (secondo bozzetto, «Sì, questa»):
+1. Riepilogo stile Apple Fitness: sagoma dei muscoli lavorati, tre numeri
+   grandi colorati (tempo, energia, kg sollevati), i livelli nuovi in
+   evidenza, ogni esercizio con l'omino animato e le serie in capsule, la
+   più pesante evidenziata; 5 esercizi poi «+ N more».
+2. Foto intere in una pagina 4:5, mai tagliate.
+
+**Decisione dell'agente**:
+1. Un file nuovo `gym/GymFeedSummary.tsx`; `GymTile` resta per le
+   miniature e per l'immagine condivisa.
+2. Riuso senza modifiche: `MuscleMap` e `workedBy` per la sagoma,
+   `ExerciseFigure`/`moveOf` per gli omini (fermi con «Riduci
+   movimento»), `rowsOf`/`setLabel` per le serie, i `new_levels` dell'API
+   per il «record»: nessun calcolo nuovo sul server, nessuna API nuova.
+3. I colori dai token: tempo `readiness.easy`, energia `energy`, kg
+   `readiness.train`, livelli su `accent`/`onAccent`.
+4. Le pagine del post palestra con foto alte almeno 1,25 × larghezza; la
+   foto `contain` su `scrim`. Le altre attività non cambiano.
+5. Il riepilogo cresce con le righe (niente altezza fissa): i nomi vanno a
+   capo, mai troncati.
+
+**Alternative scartate**: un record personale calcolato sul server (vuole
+API e migrazione, i livelli ci sono già); `cover` in 4:5 (taglia ancora le
+foto orizzontali); omini per tutti gli esercizi in una pagina a parte
+(una pagina in più da scorrere, il riepilogo li mostra già).
+
+**Conseguenze**: solo app, esce con un OTA; un testo nuovo («Lifted»)
+approvato con la PR.
+
+## ADR-0473 — Le uscite di gruppo che si ripetono: una regola e le date vere, nel fuso di chi crea
+
+**Stato**: Accettata · 2026-12-16 · TASK-610 (proposta il 2026-12-12). Numero dal Coordinatore
+(`tasks/TASK-610.md`, «Domande di prodotto»); il resto deciso
+dall'agente su delega dell'utente.
+
+**Contesto**: un run club esce ogni settimana alla stessa ora; oggi ogni
+uscita di gruppo si crea a mano (TASK-309, TASK-495 / ADR-0402).
+`GRUPPI.md` §13 e `EVENTI.md` §13 mettevano le uscite che si ripetono
+«fuori da questa versione». L'utente il 2026-12-12: «Sì, le 5 dei filoni»,
+«Sì, avvia le prime due».
+
+**Decisione** (con le sei scelte dell'utente del 2026-12-12 e 2026-12-16
+in `tasks/TASK-610.md`: D1 solo admin e co-admin creano una serie; D2 ogni
+settimana o ogni 2 settimane, niente mensile; D3 nessuna data di fine,
+«Stop repeating»; D4 le prossime 2 date, nel Feed solo la prossima; D5 una
+push quando nasce la serie, «I'm going» data per data; D6 «Only this date»
+o «This and the next dates». Testi approvati il 2026-12-16, «Sì,
+approvo»):
+- **Una regola e le date vere**: `group_run_series` (migrazione 0126, solo
+  additiva) tiene ritmo (`every_weeks` 1 o 2), giorno della settimana, ora
+  e nome IANA del fuso di chi crea, la prima data, i testi; ogni data è una
+  riga di `group_runs` con `series_id` e il suo numero `series_n`, così «I'm going»,
+  promemoria, Feed, pagina, segnalazioni e annullamento restano quelli di
+  oggi. Percorso e ritrovo si copiano dalla prima data (`template_id`):
+  non cambiano mai.
+- **Generare**: alla creazione e nel giro dell'orologio delle uscite (ogni
+  5 minuti), con `ON CONFLICT (series_id, series_n) DO NOTHING`; una data
+  annullata o spostata non rinasce.
+- **Fuso e ora legale**: `zoneinfo` sul server; l'ora locale resta quella
+  col cambio dell'ora; un'ora che non esiste va alla prima valida dopo il
+  salto, un'ora doppia alla prima delle due.
+- **Cambiare o annullare**: «solo questa data» (le rotte di oggi; la data
+  cambiata da sola, `series_own`, la serie non la riscrive) o «questa e le
+  prossime» (`/group-run-series/{id}`); una push per persona, non per data.
+- **Notifiche**: una `group_outing_new` quando nasce la serie, nessuna per
+  le date generate; `group_run_soon` per data come oggi.
+- **Limiti**: le date di una serie fuori dalle 10 uscite in arrivo; al più
+  3 serie attive per account e 5 per gruppo.
+- **Rotte**: 401 senza sessione, 404 per chi non è nel gruppo, chi può nel
+  `WHERE`; `data_copy` e la cancellazione dell'account coprono la tabella
+  nuova.
+- **Interruttore** `GROUP_SERIES_ON` nell'app, spento finché l'utente non
+  dice sì dopo la prova sul telefono.
+
+**Alternative scartate**: una regola senza righe, con le date calcolate a
+ogni lettura (rifarebbe Feed, profilo, promemoria e «I'm going» per date
+che non esistono); copiare le colonne del percorso nella serie (doppie e
+mai cambiate); il fuso fisso del server (le 19:00 diventerebbero le 18:00
+o le 20:00 col cambio dell'ora).
+
+**Conseguenze**: `group_runs.py` (TASK-309/495, chiusi) cambia in pochi
+punti, con la lista al Coordinatore; un'app di prima vede le date come
+uscite normali e ne cambia solo una per volta.
+
+## ADR-0400, precisazione B (TASK-609) — Il vento previsto sulla scheda del decollo
+
+**Stato**: Attiva · 2026-12-12 · TASK-609. Numero dal Coordinatore (fork 6):
+nessuna ADR nuova. Precisa ADR-0400 (la parte D di TASK-493, approvata
+dall'utente il 2026-11-23) e usa il vento di ADR-0388 (TASK-479 H). Le
+scelte di prodotto (unità, ore, riga di avviso, testi) sono **dell'utente**,
+in `tasks/TASK-609.md`; il resto è **deciso dall'agente su delega
+dell'utente**.
+
+**Contesto**: TASK-493 è uscito senza la parte D, rimandata a dopo
+TASK-479 H. H1 (`GET /winds`) e H2 (la scheda in «Pronto al decollo») sono
+in `main`: il vento si vede solo col GPS sul posto.
+
+**Decisione**:
+- L'app chiede `GET /winds` per il punto del decollo di OpenStreetMap
+  quando si apre la sua scheda; la rotta resta invariata. Il punto è un dato
+  pubblico uguale per tutti, non la posizione del telefono.
+- La risposta resta in memoria, mai in `winds.json`: quello è il vento del
+  volo, tenuto per l'aria; guardare un decollo da casa non lo sostituisce.
+- Le colonne sono i 4 livelli di «Pronto al decollo», col riuso in sola
+  lettura di `air/WindCard.tsx`; solo numeri e frecce, fonte e corsa del
+  modello sempre visibili; mai «volabile», «buono», «sicuro», nessun
+  confronto fra vento e orientamento.
+- Senza rete o col 503 «Not available» e «Try again», nessun vento vecchio.
+- Solo sui decolli, dietro `TAKEOFF_WIND_ON = false` in un file nuovo;
+  l'accensione col sì dell'utente.
+
+**Conseguenze**: nessun server, nessuna migrazione, nessun nativo; un OTA
+dopo l'accensione.
+
+## ADR-0437, precisazione B (TASK-606) — Le prove dell'API in 6 parti divise sui secondi veri
+
+**Stato**: Attiva · 2026-12-12 · TASK-606 parte B. Nessun numero nuovo
+(Coordinatore, fork 6). Deciso dall'agente su delega dell'utente; piano,
+file e numero delle parti approvati da fork 6.
+
+**Contesto.** Le 4 parti di `api-tests` erano pesate sui casi raccolti
+(TASK-559 C5b). Su 5 giri verdi di `main` (2026-12-08…10) avevano gli
+stessi casi ma da ~12 a ~20 minuti di prove, fino a 27 su un runner lento:
+il limite di 25 minuti ha tagliato tre PR il 2026-12-10 (TASK-606 A l'ha
+portato a 35).
+
+**Decisione.**
+- 6 parti invece di 4. Le parti non sono controlli obbligatori: lo è solo
+  il riepilogo `api`, che resta rosso se una parte manca, è annullata o
+  fallisce.
+- Il peso di un file è il tempo che le sue prove hanno preso su un giro
+  misurato, in `tools/ci_api_times.json`, scritto da
+  `tools/ci_api_times.py` dai log di quel giro (pytest con `--durations=0
+  --durations-min=0`). Niente artifact né action nuove: i tempi stanno nel
+  log.
+- Un file che la tabella non ha pesa i suoi casi × i millisecondi per
+  caso della tabella: sta sempre in una parte, e una tabella vecchia
+  sbilancia un po' ma non rompe niente. Sopra il 20 % di file senza
+  tempo, un avviso nel controllo della CI e nelle prove di `tools/`, mai
+  un errore.
+- `ci_api_shards.py` legge la tabella da sé: tutti i passi dividono allo
+  stesso modo, e le impronte di ADR-0437 restano il controllo.
+- `tools/test_ci_api_matrix.py` tiene insieme la lista `shard`, le chiavi
+  `fp_N` e il confronto del job `api`.
+
+**Conseguenze.** Una parte in più chiede di toccare tre punti di `ci.yml`,
+e la prova di `tools/` lo controlla. La tabella si rigenera con due
+comandi (`tasks/TASK-606.md`) in una PR col solo file JSON. Ogni giro
+chiede 6 runner insieme invece di 4; i minuti-macchina restano quasi
+uguali (circa 1 minuto di installazione in più per parte).
+
+## ADR-0428, precisazione G2 (TASK-533) — La vela disegna nell'API prima che nell'app
+
+**Stato**: Attiva · 2026-12-12 · deciso dall'agente su delega dell'utente
+(la scelta di prodotto «Come la canoa» è dell'utente, 2026-12-10).
+
+**Contesto**: ADR-0448 vuole che la vela disegni forme sull'acqua. Il
+motore la sa disegnare dalla parte G1 (`ENGINE_ONLY`); l'API non ancora,
+e l'app non sa pianificarla. Un'app di oggi (OTA 39–43, 1.2.2) conosce la
+vela solo registrata: un percorso a vela le arriverebbe senza limiti di
+distanza.
+
+**Decisione**:
+
+- **Motore**: la vela esce da `ENGINE_ONLY` ed entra in
+  `ENGINE_ACTIVITIES`, ultima. È l'unico file del motore cambiato; le tre
+  impronte cambiano e `SAME_ROUTES_AS` le lega alle vecchie con la prova
+  dei 9 percorsi tutti uguali.
+- **API**: disegna la vela solo sull'acqua dei file del server
+  (`FilesOnlyWater`), mai con Overpass: il riquadro di un velista è di
+  30–45 km e Overpass non risponde (misure della parte 0). Senza file è
+  `map_data_unavailable`. Oltre 5 NM al mare: `shape_not_drawable` con
+  `reason` `sea_distance` (nuovo `RouteReason`); la distanza suggerita a
+  miglia intere.
+- **Il contratto dell'app resta fermo fino a G3**: `contract.json`,
+  `run-activities.json` e i tipi TS tengono la vela fra le registrate,
+  altrimenti il prossimo OTA la mostrerebbe nell'app (filtri, preferiti,
+  tabelle degli sport) prima che sappia pianificarla. Le prove lo dicono
+  con l'eccezione esplicita `APP_LATER`; lo sport dell'API resta
+  `record_only` (niente record), con la sua descrizione.
+- **App vecchie**: nuovo tipo `sail_routes` in `X-MuW-Reads`; senza, i
+  preferiti a vela, le uscite di gruppo a vela con la linea e i post di
+  un'uscita a vela su un percorso restano fuori (`Reads.routes_sql`).
+- **Migrazione `0119`**: allarga solo `favorites_activity_check`.
+
+**Conseguenze**: G2c mette i file dell'acqua sul server (passo del
+Coordinatore, col sì dell'utente); G3 sposta la vela nel contratto
+dell'app, aggiunge `sail_routes` a `this_app` e toglie `APP_LATER`.
+
+## ADR-0327, aggiunta (TASK-511) — La palestra dal vivo e la sua fine
+
+**Stato**: Attiva · 2026-12-04 · TASK-511 parti A (#1618) e B (#1922).
+Scelte dell'utente del 2026-11-26 (parte 0, tutte sulla proposta
+dell'agente); testi approvati («Sì, approvo»); il resto deciso dall'agente
+su delega dell'utente.
+
+**Contesto**: nella prova al simulatore del 2026-11-23 (U8, U9) il
+cronometro partiva a «Inizia l'allenamento», mentre si sceglieva ancora il
+primo esercizio; ripetizioni e peso erano caselle vuote; toccando «Stop» i
+pulsanti saltavano; a fine allenamento arrivava subito il modulo del post,
+senza un riepilogo, e con zero serie il giallo restava su «Save».
+
+**Decisione**:
+- **Cronometro** («Al primo esercizio»): `chooseExercise` del primo
+  esercizio, senza serie e prima della fine, rimette l'inizio a quel
+  momento e toglie le pause di prima; prima resta 0:00 con «Starts with the
+  first exercise». Con una scheda il primo esercizio c'è già e parte
+  subito. Finito senza nessun esercizio, il tempo resta quello da «Inizia»
+  (scelta dell'utente, «Sì, così»).
+- **Serie** («− e + accanto»): − e + ai lati di ogni casella con un passo
+  (ripetizioni di 1, peso di 2,5 kg o 5 lb, piani, livello; il tempo di
+  5 s, la distanza no), mai sotto zero, la casella resta scrivibile; senza
+  scheda né volta prima 10 ripetizioni e peso vuoto. Le stesse caselle in
+  `GymEnd` e `SessionEditor`.
+- **«Stop» fermo** (deciso dall'agente): la scritta sotto `HoldButton` ha
+  larghezza fissa e va a capo; vale per corsa, piscina e palestra.
+- **Riepilogo** («Riquadro in cima»): `gym/GymEndSummary.tsx` sopra il
+  modulo del post: l'omino coi muscoli lavorati (`workedBy` di
+  `NextWorkout`), gli esercizi raggruppati con le serie come pastiglie da
+  toccare per correggerle (`gym-set-N`, come prima), «N exercises · N sets ·
+  X kg lifted» (kg = peso × ripetizioni delle serie con carico).
+  «Next time» resta dov'era in `GymEnd`.
+- **Zero serie** («Giallo su "+ Exercise"»): «No sets logged» nel riquadro,
+  il giallo passa a «+ Exercise» (`gym-end-add`), «Save» resta grigio e
+  salva tempo e kcal.
+
+**Conseguenze**: quattro testi nuovi in cinque lingue; nessuna
+dipendenza, niente di nativo, niente sul server: arriva con un OTA.
 
 ## ADR-0471 — Sport nuovi adatti alla forma: riusare le reti dove si può, una rete nuova solo per il cicloturismo
 
@@ -3201,6 +3450,14 @@ risposta per 5 minuti.
 10. **Le email ai contatti esterni hanno il loro interruttore sul
     server**: il nome «safety» in `SHAPEROUTE_EMAIL_ROUNDS` (TASK-515,
     ADR-0410); senza, nessuna email parte. Si aggiunge col sì dell'utente.
+11. **Una casella, un indirizzo** (parte A3, rilettura di #2302; deciso
+    dall'agente su delega dell'utente, col Coordinatore): stop, doppioni e
+    limiti valgono sulla **chiave** della casella, non sulla stringa:
+    minuscolo, senza il `+tag`, e per `gmail.com` e `googlemail.com` (lo
+    stesso servizio) senza i punti della parte locale. La chiave serve
+    solo a riconoscere la casella; le email partono sempre all'indirizzo
+    scritto da chi esce. Gli indirizzi dei contatti sono ASCII semplici,
+    senza `+` in testa.
 
 **Conseguenze.** Senza rete il server vede «muto» e, dopo il «Tutto ok?»
 non arrivato, avvisa: meglio un avviso in più che uno in meno, e l'email
@@ -3325,6 +3582,34 @@ body.».
 
 **Conseguenze.** Nessuna migrazione prevista: tutto resta sul telefono.
 Le soglie esatte e i punti li fissa la parte A, con una precisazione qui.
+
+**Precisazione C1 (2026-12-12, TASK-603 parte C1; deciso dall'agente su
+delega dell'utente).** La seduta del giorno, regole fisse in
+`apps/mobile/src/readiness/sessionRules.ts`:
+
+- **Quali sport**: quelli delle attività degli ultimi **28 giorni** (le
+  4 settimane del carico cronico), Salute e MuW contati una volta, i più
+  fatti prima; **al massimo 2** righe di sport, così la pagina resta
+  corta. In C1 solo corsa e palestra; la bici arriva con la C2 (FTP).
+- **La parola che conta**: quella del giorno, ma «Train» diventa «Go easy»
+  quando il punteggio chiede una seduta facile (`easyOnly`: impara ancora,
+  rientro dopo una pausa, poco tempo facile nella settimana, Seiler 2010).
+- **Corsa**, coi passi di TASK-452 (`gym/runPace.ts`, nessun passo nuovo):
+  «Train» = **6 × 400 m** al passo delle ripetute da 400 m (10 km − 0:25/km),
+  2 min facili tra una e l'altra; «Go easy» = corsa facile (10 km +
+  1:05/km) di **30 min**, **40** se il giorno era «Train» reso facile;
+  «Rest» = niente corsa. Senza passo sui 10 km, la stessa seduta a
+  sensazione. Niente «tempo run»: richiederebbe un passo che MuW non ha.
+- **Palestra**: «Train» come da scheda; «Go easy» una serie in meno per
+  esercizio col peso dell'ultima volta; «Rest» riposo (ACSM 2009, 48–72 h).
+- **Recupero**: nei giorni «Go easy» lo stretching dopo lo sport delle
+  ultimi **3 giorni** (corsa, bici, palestra), altrimenti tutto il corpo;
+  nei giorni «Rest» lo yoga «Relax» (dolce). Si aprono con le loro pagine
+  (`stretch/CategoryPage`, `yoga/PracticePage`) sopra la pagina «Pronto
+  oggi?», e «Start» salva la seduta come ovunque in MuW.
+- La scheda su «Today» non cambia: la seduta sta solo nella pagina.
+- Lo sport degli allenamenti letti da Apple Salute resta sul telefono:
+  la frase della privacy sugli allenamenti lo copre già.
 
 ## ADR-0421, aggiunta A (TASK-526) — La modalità «Uscite» accesa
 
@@ -13545,6 +13830,55 @@ guadagno arriva senza toccare `App.tsx`, file a turno).
 metodo di misura (patch mai committata, `out/TASK-500/`) si riusa per
 confrontare prima e dopo la parte A.
 
+## ADR-0472 — «Apps and devices» nelle Impostazioni e l'import da Strava
+
+**Data**: 2026-12-12 · **Stato**: Accettata il 2026-12-12 (pagina, voci,
+testi e niente import dall'API di Strava: sì dell'utente in
+`tasks/TASK-607.md`, A1–A3, B1b, B7; la tecnica: decisa dall'agente su
+delega dell'utente); parte A in main, spenta (#2296, `3a7ec025`);
+accensione dopo TASK-608 · **Task**: TASK-607
+(parte 0, soli documenti) · numero dal Coordinatore (fork 6) · tocca
+ADR-0156 («Send to Strava»), ADR-0272 (i file), ADR-0464 (l'orologio)
+
+**Contesto.** Il 2026-12-12 l'utente ha chiesto un modo per caricare in MuW
+un'attività di Strava e quelle di Apple Fitness, e una sezione delle
+Impostazioni dove collegare app e dispositivi. Le due cose esistono già
+(«From a file», «From Apple Health») ma partono da «Add past activity», e
+la riga «Strava» delle Impostazioni serve solo a mandare. MuW chiede a
+Strava il solo permesso `activity:write`. Il 2026-11-23 (TASK-312 E)
+l'utente aveva scelto «Strava no (resta il file)».
+
+**Proposta.**
+
+1. **Una pagina «Apps and devices»**, aperta da una riga del gruppo SPORT:
+   Strava (la riga di oggi, spostata), Apple Health, Apple Watch, «From a
+   file». Solo app, nessun dato nuovo. Le voci portano alle funzioni di
+   TASK-598 e TASK-312, non le riscrivono. Nessuna riga per marche che MuW
+   non collega ancora.
+2. **Nessun import dal collegamento Strava.** Le regole dell'API di Strava
+   in vigore dal 2026-06-01 (API Policy §2.3, §5.3–5.5, §6.2, §6.4) non
+   permettono di conservare un'attività oltre 7 giorni, di unirla ad altri
+   dati dell'utente (calorie, totali) né di mostrarla ad altri. MuW continua
+   a chiedere a Strava il solo permesso `activity:write`.
+3. **L'automatico passa da Apple Health**: se l'app di Strava scrive i suoi
+   allenamenti in Apple Health, MuW li propone con la scheda «New from your
+   watch» (TASK-598 B), l'utente li tiene privati o li pubblica, e
+   «Nutrition» li conta. La voce Strava della pagina spiega i due passi e
+   tiene «Connect with Strava» per mandare. Su Android resta il file.
+
+**Alternative scartate.** L'import dall'API di Strava, a scelta o via
+webhook (vietato come sopra; violarlo mette a rischio «Send to Strava»).
+Mettere le voci direttamente nel gruppo SPORT (quattro righe in più in una
+pagina già lunga). Una riga «soon» per Garmin, Coros, Suunto (una promessa
+che dipende dalla società).
+
+**Conseguenze.** Solo app: entra con un OTA, non cambia l'impronta, nessuna
+migrazione, nessun lavoro sul server, nessuna frase nuova nell'informativa
+(la lettura da Apple Health è già descritta, TASK-598). Prima di scrivere i
+due passi nella pagina va provato sul telefono che un'attività di Strava
+arriva in Apple Health con la traccia. La scelta «Strava no (resta il
+file)» del 2026-11-23 resta valida per il collegamento.
+
 ## ADR-0467 — Percorsi più belli: la qualità della strada pesa, la forma resta prima
 
 **Data**: 2026-12-09 · **Stato**: Accettata (le 4 scelte di prodotto
@@ -13583,6 +13917,14 @@ scaricati. Nella cache del Mac, entro 2 km dal centro, `sidewalk` copre il
    nessun percorso, toglie al più 0,01 di somiglianza mediana (0,03 al
    peggio), costa al più +5 % di tempo mediano e abbassa la quota su strade
    trafficate. Piano intero in `tasks/TASK-601.md`.
+   **Scelta dell'utente il 2026-12-12** («Sì, W2 e regola nuova»), dopo
+   le misure di A2: pesi W2, cioè quelli già in `quality.py` (trafficata
+   senza marciapiede +0,3, senza auto o col marciapiede −0,1, illuminata
+   −0,1, fattore fra 0,8 e 1,5). La regola per singolo percorso cade:
+   ogni cambio di costo sposta la ricerca nei due versi. Vale quella
+   sull'intero banco: nessuna perdita netta di percorsi buoni,
+   somiglianza mediana al più −0,01, tempo mediano al più +5 %, i casi
+   peggiori mostrati all'utente in immagine.
 5. **L'AI interpreta, il motore decide**: l'AI può solo tradurre una
    richiesta («strade illuminate») in `prefer`; pesi e strade restano nel
    motore, che non importa nulla da `api` o `ai` e gira offline.

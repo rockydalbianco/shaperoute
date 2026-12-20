@@ -196,8 +196,8 @@ test("a post with its exercises shows its energy on the tile and in its numbers"
   );
   await showPost("g1");
   expect(
-    screen.getByTestId("gym-tile-kcal", { includeHiddenElements: true }),
-  ).toHaveTextContent("184 kcal");
+    screen.getByTestId("gym-feed-kcal", { includeHiddenElements: true }),
+  ).toHaveTextContent(/184 kcal/);
   // Under the card, in its boxes (TASK-410 part F).
   expect(screen.getByLabelText("Calories: 184 kcal")).toBeOnTheScreen();
 });
@@ -206,7 +206,7 @@ test("a post whose exercises are hidden shows no energy", async () => {
   fetchSpy.mockImplementation(answers({ status: 404, body: apiError("not_found") }));
   await showPost("g2");
   expect(
-    screen.queryByTestId("gym-tile-kcal", { includeHiddenElements: true }),
+    screen.queryByTestId("gym-feed-kcal", { includeHiddenElements: true }),
   ).toBeNull();
   expect(screen.queryAllByText(/kcal/, { includeHiddenElements: true })).toHaveLength(
     0,

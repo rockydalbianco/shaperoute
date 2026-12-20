@@ -10,6 +10,7 @@ import { ReadinessCard, ReadinessCardView } from "./ReadinessCard";
 import { ReadinessPage } from "./ReadinessPage";
 import type { Readiness } from "./readinessScore";
 import { reasonsLine } from "./readinessTexts";
+import type { SessionRow } from "./sessionRules";
 import type { ReadinessData } from "./useReadiness";
 
 jest.mock(
@@ -19,6 +20,7 @@ jest.mock(
 
 let mockData: ReadinessData = {
   state: { kind: "off" },
+  session: [],
   feeling: null,
   setFeeling: jest.fn(),
 };
@@ -138,25 +140,59 @@ describe("ReadinessPage", () => {
     expect(screen.getByText("Ready to train")).toBeTruthy();
     expect(screen.getByText("Nothing is holding you back.")).toBeTruthy();
   });
+
+  it("shows the rider's FTP only under a session with the bike", async () => {
+    const { Text } = jest.requireActual("react-native");
+    const page = (session: SessionRow[]) => (
+      <ReadinessPage
+        readiness={EASY}
+        feeling={null}
+        onFeeling={jest.fn()}
+        onBack={jest.fn()}
+        session={session}
+        ftp={<Text>the FTP</Text>}
+      />
+    );
+    await render(page([{ kind: "run", plan: "easy", minutes: 30, paceS: null }]));
+    expect(screen.queryByText("the FTP")).toBeNull();
+    await render(page([{ kind: "ride", plan: "easy", minutes: 45, watts: null }]));
+    expect(screen.getByText("the FTP")).toBeTruthy();
+  });
 });
 
 describe("ReadinessCard", () => {
   it("shows nothing while «Ready today?» is off or loading", async () => {
-    mockData = { state: { kind: "off" }, feeling: null, setFeeling: jest.fn() };
+    mockData = {
+      state: { kind: "off" },
+      session: [],
+      feeling: null,
+      setFeeling: jest.fn(),
+    };
     const { toJSON, rerender } = await render(<ReadinessCard />);
     expect(toJSON()).toBeNull();
-    mockData = { state: { kind: "loading" }, feeling: null, setFeeling: jest.fn() };
+    mockData = {
+      state: { kind: "loading" },
+      session: [],
+      feeling: null,
+      setFeeling: jest.fn(),
+    };
     await rerender(<ReadinessCard />);
     expect(toJSON()).toBeNull();
   });
 
   it("asks for the morning notification when the card first shows, not before", async () => {
     const firstShown = jest.fn(async () => {});
-    mockData = { state: { kind: "loading" }, feeling: null, setFeeling: jest.fn() };
+    mockData = {
+      state: { kind: "loading" },
+      session: [],
+      feeling: null,
+      setFeeling: jest.fn(),
+    };
     const { rerender } = await render(<ReadinessCard firstShown={firstShown} />);
     expect(firstShown).not.toHaveBeenCalled();
     mockData = {
       state: { kind: "ready", readiness: EASY },
+      session: [],
       feeling: null,
       setFeeling: jest.fn(),
     };
@@ -166,12 +202,35 @@ describe("ReadinessCard", () => {
 
   it("shows the card, keeps a face and opens the page", async () => {
     const setFeeling = jest.fn();
-    mockData = { state: { kind: "ready", readiness: EASY }, feeling: null, setFeeling };
+    mockData = {
+      state: { kind: "ready", readiness: EASY },
+      session: [],
+      feeling: null,
+      setFeeling,
+    };
     await render(<ReadinessCard />);
     await fireEvent.press(screen.getByTestId("readiness-feeling-4"));
     expect(setFeeling).toHaveBeenCalledWith(4);
     await fireEvent.press(screen.getByTestId("readiness-open"));
     expect(screen.getByTestId("readiness-page")).toBeTruthy();
     await fireEvent.press(screen.getByTestId("readiness-back"));
+  });
+
+  it("keeps the session off the card on «Today» and shows it on the page", async () => {
+    mockData = {
+      state: { kind: "ready", readiness: EASY },
+      session: [
+        { kind: "run", plan: "easy", minutes: 30, paceS: null },
+        { kind: "stretch", category: "running_after" },
+      ],
+      feeling: null,
+      setFeeling: jest.fn(),
+    };
+    await render(<ReadinessCard />);
+    expect(screen.queryByTestId("readiness-session")).toBeNull();
+    expect(screen.queryByText("Today's session")).toBeNull();
+    await fireEvent.press(screen.getByTestId("readiness-open"));
+    expect(screen.getByTestId("readiness-session")).toBeTruthy();
+    expect(screen.getByText("30 min easy, at a pace you can talk at")).toBeTruthy();
   });
 });

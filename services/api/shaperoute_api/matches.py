@@ -193,17 +193,23 @@ class MatchPitchBody(BaseModel):
     def a_pitch(self) -> MatchPitchBody:
         origin = self.corners[0]
         xy = [latlon_to_local(origin, corner) for corner in self.corners]
+        # The four sides first: a corner given twice is a side of 0 m,
+        # refused here before an angle is divided by it.
         for i in range(4):
-            before, here, after = xy[i - 1], xy[i], xy[(i + 1) % 4]
-            side = math.dist(here, after)
+            side = math.dist(xy[i], xy[(i + 1) % 4])
             if not PITCH_SIDE_MIN_M <= side <= PITCH_SIDE_MAX_M:
                 raise ValueError(
                     f"a pitch's sides are {PITCH_SIDE_MIN_M:g}"
                     f" to {PITCH_SIDE_MAX_M:g} m"
                 )
+        for i in range(4):
+            before, here, after = xy[i - 1], xy[i], xy[(i + 1) % 4]
             a = (before[0] - here[0], before[1] - here[1])
             b = (after[0] - here[0], after[1] - here[1])
-            cos = (a[0] * b[0] + a[1] * b[1]) / (math.hypot(*a) * math.hypot(*b))
+            lengths = math.hypot(*a) * math.hypot(*b)
+            if lengths == 0:
+                raise ValueError("a pitch's corners are four points")
+            cos = (a[0] * b[0] + a[1] * b[1]) / lengths
             angle = math.degrees(math.acos(max(-1.0, min(1.0, cos))))
             if abs(angle - 90) > PITCH_ANGLE_SLACK_DEG:
                 raise ValueError("a pitch's corners are right angles")
@@ -686,8 +692,13 @@ def match_routes() -> APIRouter:
 def install_matches(app: FastAPI) -> None:
     """Without a database the endpoints answer 503, as the others of the
     accounts. With them the matches of basketball, tennis and padel
-    (court_matches.py, which builds on this module)."""
+    (court_matches.py), their courts (courts.py) and the rounds of golf
+    (golf_rounds.py), which build on this module."""
     from shaperoute_api.court_matches import court_match_routes
+    from shaperoute_api.courts import court_routes
+    from shaperoute_api.golf_rounds import golf_round_routes
 
     app.include_router(match_routes())
     app.include_router(court_match_routes())
+    app.include_router(court_routes())
+    app.include_router(golf_round_routes())

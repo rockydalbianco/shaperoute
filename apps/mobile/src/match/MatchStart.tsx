@@ -115,7 +115,7 @@ export function MatchStart({ sport, onDone }: Props) {
   );
 }
 
-function NameField({
+export function NameField({
   side,
   label,
   value,
@@ -157,7 +157,7 @@ function NameField({
   );
 }
 
-function Chip({
+export function Chip({
   label,
   on,
   onPress,

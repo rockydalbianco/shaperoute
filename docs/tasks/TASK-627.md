@@ -156,9 +156,27 @@ Da non toccare senza il turno del Coordinatore: `app.config.ts`,
 
 ## Dove si riparte
 
-Parte 0 scritta il 2026-12-21. Prossimo passo: mandare al Coordinatore la
-lista dei file della parte A (col punto d'ingresso proposto), poi il
-codice su `feat/TASK-627-a-airpods-motion-trial` come PR in bozza.
+Parte 0 scritta il 2026-12-21. **Parte A = PR in bozza #2378**
+(`feat/TASK-627-a-airpods-motion-trial`, a432a490, 2026-12-21): modulo
+locale, riassunto, CSV, schermata di prova, riga in «Apps and devices»
+solo con `isPreview()` e modulo presente. Test dei file toccati verdi.
+
+Cosa manca, in ordine:
+
+1. **La frase `NSMotionUsageDescription`**: i testi dei permessi stanno in
+   `app.json` (`ios.infoPlist`), non in `app.config.ts`. Non è nella
+   bozza: va aggiunta al taglio nativo, al turno del Coordinatore, col
+   testo inglese approvato dall'utente. Senza la frase il modulo risponde
+   `isAvailable() === false` e la riga non si vede (così iOS non ferma
+   mai l'app).
+2. **Compilare lo Swift su Mac** (`HeadphoneMotionModule.swift` non è
+   ancora stato compilato): turno del simulatore/build dal Coordinatore.
+3. Build di prova sul telefono, poi le tre registrazioni dell'utente
+   (orecchio, tasca, scarpone); CSV in `out/TASK-627/`.
+4. «Cosa dice la prova» qui sotto e la domanda all'utente.
+
+File in più rispetto alla lista: `src/headphoneMotion/testSamples.ts`
+(nuovo, il finto modulo dei test).
 
 ## Esito
 

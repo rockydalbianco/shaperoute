@@ -5566,4 +5566,16 @@ export const DE: Table = {
   "Takeoff time": "Startzeit",
   Wing: "Schirm",
   // end of TASK-617
+
+  // TASK-628: src/air/preflight.ts, PreflightRow.tsx, PreflightSheet.tsx
+  "Pre-flight check": "Startcheck",
+  "Your own list. MuW does not check your gear.":
+    "Deine eigene Liste. MuW prüft deine Ausrüstung nicht.",
+  "Leg and chest straps closed": "Bein- und Brustgurt geschlossen",
+  "Carabiners locked": "Karabiner verschlossen",
+  "Reserve handle and pin in place": "Rettergriff und Splint sitzen",
+  "Helmet strapped": "Helm geschlossen",
+  "Lines clear, risers untwisted": "Leinen frei, Tragegurte nicht verdreht",
+  "Radio on": "Funk an",
+  // end of TASK-628
 };

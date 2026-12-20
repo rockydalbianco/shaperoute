@@ -13,6 +13,7 @@ import { FlightBests } from "./FlightBests";
 import { FlightsMonth } from "./FlightsMonth";
 import { Logbook } from "./LogbookCard";
 import { LOGBOOK_ON } from "./logbookSwitch";
+import { PREFLIGHT_ON } from "./preflightSwitch";
 import { ReadyToFly } from "./ReadyToFly";
 import { useFlightData } from "./useFlightData";
 import {
@@ -56,7 +57,8 @@ export function FlightPage({ fetchFn, watch, last = false, takeoffs = true }: Pr
   const [open, setOpen] = useState(false);
   // A block with nothing to show gets no place: an empty one would still
   // take a gap of the page.
-  const ready = gpsLine(gps) !== null || data !== null;
+  // With the pre-flight check (TASK-628) «Ready to fly» always has it.
+  const ready = PREFLIGHT_ON || gpsLine(gps) !== null || data !== null;
   return (
     <View style={styles.page} testID="flight-page">
       {ready && (

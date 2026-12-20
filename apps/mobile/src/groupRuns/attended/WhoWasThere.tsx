@@ -11,7 +11,6 @@ import { sessionEnded } from "../../account/messages";
 import type { AccountOutcome } from "../../api/accounts";
 import { personPhotoSource } from "../../api/people";
 import { sportName } from "../../activities/calendarText";
-import { PERSON_COLORS } from "../../game/personColors";
 import { t, tPlural } from "../../i18n";
 import { MapView } from "../../map/MapView";
 import type { PersonLine } from "../../map/messages";
@@ -54,10 +53,21 @@ export function attendedProblem(outcome: AccountOutcome<unknown>): string | null
   return groupRunProblem(outcome);
 }
 
-/** The colour of each one who was there, in the order the API gives them
- * (the order they were added): as the pieces of a challenge (ADR-0255). */
+/** The colours of who was there, in the order the API gives them (the
+ * order they were added), from the colours a challenge gives its people
+ * (ADR-0255): the cyan, the text's white and the orange first, which read
+ * apart on the map; the red, close to the orange, only from the fourth; the
+ * route's yellow last, as the planned route under them has it. */
+const ATTENDED_COLOURS: readonly string[] = [
+  color.startHere,
+  color.text,
+  color.warning,
+  color.error,
+  color.accent,
+];
+
 export function attendedColour(index: number): string {
-  return PERSON_COLORS[index % PERSON_COLORS.length];
+  return ATTENDED_COLOURS[index % ATTENDED_COLOURS.length];
 }
 
 /** The lines on the outing's map, each in its colour; a line too short to

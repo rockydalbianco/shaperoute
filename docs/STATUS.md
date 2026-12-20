@@ -110,6 +110,11 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   precisazione di ADR-0388; parte 0 chiusa il 2026-12-16; A in `main`
   (#2327, 029938f7, spenta). Resta l'accensione col sì dell'utente, poi l'OTA.
   File: — · `tasks/TASK-615.md`
+- **TASK-614 — «Recenti» e «Come ieri» nel diario di «Nutrition»** ·
+  parte di ADR-0397, nessuna ADR nuova; parte 0 (solo documenti) chiusa il
+  2026-12-16: tre scelte e testi approvati dall'utente. Prossimo: A (solo
+  app) in bozza #2329, aspetta il turno i18n e le foto, poi OTA.
+  File: — · `tasks/TASK-614.md`
 - **TASK-605 — Sport nuovi adatti alla forma** · ADR-0471; parte 0
   (solo documenti) chiusa il 2026-12-10, sette scelte e testi approvati:
   e-bike, orienteering, ghiaccio (solo registrato), corsa sul prato,

@@ -140,11 +140,68 @@ identica a oggi. Le rotte del server sono nuove e innocue per l'app di prima.
 
 ## Testi da approvare (en / it / de / fr / es)
 
-(dopo le risposte)
+Proposti il 2026-12-21, dopo D1–D5. «Ausflug», «uscita», «sortie»,
+«salida» come le uscite di oggi; il francese col «tu» (TASK-590 B1).
+
+| en | it | de | fr | es |
+|---|---|---|---|---|
+| Rides | Passaggi | Fahrgemeinschaft | Covoiturage | Compartir coche |
+| I can drive | Posso guidare io | Ich kann fahren | Je peux conduire | Puedo llevar coche |
+| I need a ride | Mi serve un passaggio | Ich brauche eine Mitfahrt | J'ai besoin d'une place | Necesito que me lleven |
+| Drivers | Chi guida | Fahrer | Conducteurs | Conductores |
+| Looking for a ride | Cercano un passaggio | Suchen eine Mitfahrt | Cherchent une place | Buscan plaza |
+| 1 seat | 1 posto | 1 Platz | 1 place | 1 plaza |
+| {count} seats | {count} posti | {count} Plätze | {count} places | {count} plazas |
+| Full | Al completo | Voll | Complet | Completo |
+| Free seats | Posti liberi | Freie Plätze | Places libres | Plazas libres |
+| Change seats | Cambia i posti | Plätze ändern | Modifier les places | Cambiar plazas |
+| Remove | Togli | Entfernen | Retirer | Quitar |
+| 1 driver | 1 autista | 1 Fahrer | 1 conducteur | 1 conductor |
+| {count} drivers | {count} autisti | {count} Fahrer | {count} conducteurs | {count} conductores |
+| 1 looking for a ride | 1 cerca un passaggio | 1 sucht eine Mitfahrt | 1 cherche une place | 1 busca plaza |
+| {count} looking for a ride | {count} cercano un passaggio | {count} suchen eine Mitfahrt | {count} cherchent une place | {count} buscan plaza |
+| No rides yet. | Ancora nessun passaggio. | Noch keine Fahrgemeinschaft. | Pas encore de covoiturage. | Todavía nadie comparte coche. |
+| Agree on times and where to meet in the group chat. | Orari e ritrovo si decidono nella chat del gruppo. | Uhrzeit und Treffpunkt macht ihr im Gruppenchat aus. | Horaires et lieu de rendez-vous : à voir dans le chat du groupe. | La hora y el punto de encuentro se acuerdan en el chat del grupo. |
+| Open group chat | Apri la chat del gruppo | Gruppenchat öffnen | Ouvrir le chat du groupe | Abrir el chat del grupo |
+| Say «I'm going» first. | Prima tocca «Ci vado». | Tippe zuerst auf «Ich bin dabei». | Touche d'abord « J'y vais ». | Primero toca «Voy». |
+| Rides are only for the group's members. | I passaggi sono solo per i membri del gruppo. | Fahrgemeinschaften gibt es nur für Mitglieder der Gruppe. | Le covoiturage est réservé aux membres du groupe. | Compartir coche es solo para los miembros del grupo. |
+| Rides close when the outing starts. | I passaggi si chiudono quando l'uscita comincia. | Fahrgemeinschaften schließen, wenn der Ausflug beginnt. | Le covoiturage se ferme quand la sortie commence. | Compartir coche se cierra cuando empieza la salida. |
+
+La riga riassunto unisce i pezzi con « · »: «2 drivers · 5 seats · 3
+looking for a ride».
 
 ## Privacy (frase da approvare, nel turno privacy del Coordinatore)
 
-(dopo le risposte)
+Un paragrafo nuovo della sezione dei gruppi dell'informativa (dopo «Who
+was there»), nelle cinque lingue, online **prima** dell'OTA che accende
+(parte C), in una PR a parte nel turno privacy del Coordinatore.
+
+- **en**: If you offer or ask for a ride to a group outing you are going
+  to, the members of that group who are going see your name, your photo
+  and how many seats you offer; never where you leave from. You can remove
+  it at any time. We remove it when you stop going, when you leave the
+  group and when you delete your account.
+- **it**: Se offri o chiedi un passaggio per un'uscita di gruppo a cui vai,
+  i membri di quel gruppo che ci vanno vedono il tuo nome, la tua foto e
+  quanti posti offri; mai da dove parti. Puoi toglierlo quando vuoi. Lo
+  togliamo quando non ci vai più, quando esci dal gruppo e quando elimini
+  l'account.
+- **de**: Wenn du für einen Gruppenausflug, zu dem du gehst, eine Mitfahrt
+  anbietest oder suchst, sehen die Mitglieder der Gruppe, die auch dabei
+  sind, deinen Namen, dein Foto und wie viele Plätze du anbietest; nie, wo
+  du losfährst. Du kannst das jederzeit entfernen. Wir entfernen es, wenn
+  du nicht mehr dabei bist, wenn du die Gruppe verlässt und wenn du dein
+  Konto löschst.
+- **fr**: Si tu proposes ou demandes une place en voiture pour une sortie
+  de groupe à laquelle tu vas, les membres de ce groupe qui y vont voient
+  ton nom, ta photo et combien de places tu proposes ; jamais d'où tu pars.
+  Tu peux la retirer à tout moment. Nous la retirons quand tu n'y vas plus,
+  quand tu quittes le groupe et quand tu supprimes ton compte.
+- **es**: Si ofreces o pides plaza en un coche para una salida de grupo a
+  la que vas, los miembros de ese grupo que van ven tu nombre, tu foto y
+  cuántas plazas ofreces; nunca desde dónde sales. Puedes quitarla cuando
+  quieras. La quitamos cuando dejas de ir, cuando sales del grupo y cuando
+  eliminas tu cuenta.
 
 ## Risposte dell'utente
 

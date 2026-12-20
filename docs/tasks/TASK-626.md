@@ -123,6 +123,30 @@ identica a oggi. Le rotte del server sono nuove e innocue per l'app di prima.
 - **C — accensione**: `GROUP_RIDES_ON = true` dopo la prova sul telefono;
   la frase della privacy online **prima** dell'OTA che accende.
 
+## File (da mandare al Coordinatore prima del codice)
+
+A — server:
+- nuovo `services/api/migrations/0129_group_run_rides.sql`
+- nuovo `services/api/shaperoute_api/group_run_rides.py`
+- nuovo `services/api/tests/test_group_run_rides.py`
+- `services/api/shaperoute_api/group_runs.py` (ganci: `not_go`,
+  `cancel_outings_of`, `rides` nel corpo; dopo 610 B2, 612 B, 616 B)
+- `services/api/shaperoute_api/app.py` (una riga: installare le rotte)
+- `services/api/shaperoute_api/data_copy.py` (una riga: `group_run_rides`
+  dell'account)
+- `docs/DATABASE.md`, `docs/GRUPPI.md` — solo nel lotto docs
+
+B — app:
+- `packages/shared-types/src/index.ts`, nuovo test in `packages/shared-types/test/`
+- nuovo `apps/mobile/src/groupRuns/RidesSection.tsx` (+ test)
+- `apps/mobile/src/groupRuns/GroupRunPage.tsx` (+ test, un gancio)
+- `apps/mobile/src/groupRuns/groupRunsApi.ts` (+ test)
+- l'interruttore `GROUP_RIDES_ON` (dove stanno gli altri dei gruppi)
+- le traduzioni dell'app (file i18n delle cinque lingue)
+
+Privacy — nel turno del Coordinatore: `apps/mobile/src/about/content/*.ts`
+e `site/privacy/index.html`.
+
 ## Domande di prodotto per Luca (una per volta)
 
 - **D1 — Chi vede e chi può offrire.** Proposta: solo **chi va all'uscita

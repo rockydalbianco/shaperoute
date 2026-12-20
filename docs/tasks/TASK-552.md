@@ -1248,6 +1248,243 @@ quattro tasti 🎯 2️⃣ ⚡ 🤦, da guardare con l'utente nelle foto.
 **Resta dopo la H2**: le foto dal simulatore (col turno del Coordinatore),
 D1b/H1b la partita al chiuso dei tre sport, il campo piccolo, C il golf.
 
+### La partita al chiuso di basket, tennis e padel (D1b/H1b, 2026-12-12)
+
+L'utente il 2026-12-12: «vai avanti anche con la partita al chiuso». Tutto
+dietro gli interruttori spenti: i tre sport restano «Soon».
+
+**Cosa riceverebbe un'app di oggi** (controllato su `main` 52aa6989):
+le app di oggi (OTA 41–43, 1.2.2) dicono in X-MuW-Reads `basketball`,
+`tennis`, `padel`, `trackless` **e** `indoor`, e in `reads.py`
+`INDOOR_ACTIVITIES` ha già i cinque sport. Se `/me/indoor-matches`
+prendesse il basket così com'è, una partita al chiuso di basket di un
+amico entrerebbe nel Feed, nei profili e in «Le mie attività» di quelle
+app, che la mostrerebbero rotta: `isIndoorMatchRun` riconosce solo calcio
+e calcetto, quindi un disegno vuoto che si apre su una mappa vuota e un
+passo al km. Oggi una corsa senza traccia di quei tre sport non esiste
+(gli unici `INSERT` senza traccia sono palestra, stretching, vasca e
+`indoor_matches.py` coi due sport del calcio).
+
+Deciso dall'agente su delega dell'utente:
+
+- **un tipo nuovo di X-MuW-Reads, `indoor_court`**: una corsa senza
+  traccia di basket, tennis o padel va solo a chi dice il suo sport,
+  `trackless`, `indoor` **e** `indoor_court`. È la regola di sempre
+  (ADR-0328: un'app che non sa leggere una cosa non la riceve), quindi le
+  app di oggi non vedono niente di diverso: né adesso né dopo
+  l'accensione ricevono una partita al chiuso dei tre sport. Per questo
+  nessuna domanda di prodotto. `indoor` da solo continua a valere per
+  calcio e calcetto come prima;
+- **server: rotte proprie nello stesso modulo**, `PUT`/`GET
+  /me/indoor-court-matches/{key}` in `indoor_matches.py`, col corpo del
+  calcio e lo sport dei tre (`IndoorCourtMatchRequestBody`). Prima l'idea
+  era allargare il corpo di `/me/indoor-matches`, ma le prove del calcio
+  fissano «solo calcio e calcetto» (`INDOOR_SPORTS == MATCH_SPORTS`, il
+  basket rifiutato): allargarlo le cambiava. Così il calcio resta identico
+  (stesso corpo, limiti, errori, prove non toccate) e le due rotte non si
+  vedono (404). La partita (quarti, set, tocchi) la tiene già
+  `/me/court-matches`, che per una corsa senza traccia conta `duration_s`
+  (D1 + H1); non serve toccare `app.py`: le rotte entrano con
+  `install_indoor_matches`;
+- **nessuna migrazione**: la `0110` lascia già entrare i tre sport senza
+  traccia;
+- **app**: l'interruttore «Indoors» nelle schede prima della partita di
+  basket, tennis e padel, ricordato per sport come nel calcio
+  (`indoorChoice.ts`); la stessa nota sotto l'interruttore del calcio
+  (in italiano, tedesco, spagnolo e francese dice «campo», che va bene
+  anche per basket e tennis); la lettura della distanza da Salute
+  (`useIndoorReadings.ts`) e la coda: prima la corsa
+  (`/me/indoor-court-matches`), poi la partita (`/me/court-matches`, `courtOut.ts`
+  che aspetta già la corsa); l'app dice `indoor_court` solo con
+  `COURT_MATCHES_ON` acceso, come `sleep` e `recipes`.
+
+**D1b-S — server e contratto** (una PR):
+
+- [x] `PUT`/`GET /me/indoor-court-matches/{key}` per `basketball`,
+      `tennis`, `padel`: salvata una volta (201, poi 200), 409 sulla
+      chiave di un'altra corsa, 404 fra le due rotte.
+- [x] `reads.py`: il tipo `indoor_court`, nel registro col commento; un'app
+      di oggi (X-MuW-Reads di `reads.json` `this_app`, con
+      basketball, tennis, padel, trackless, indoor) non riceve mai una
+      partita al chiuso dei tre sport: provato su «Le mie attività», il
+      post, il Feed, i post del profilo e la stagione.
+- [x] `/me/court-matches` su una corsa al chiuso: un periodo oltre
+      `duration_s` → 422.
+- [x] Il calcio identico: `test_indoor_matches.py`, `test_reads.py`,
+      `test_court_matches.py` non toccati e verdi.
+- [x] Contratto ed esempio nuovi in `shared-types`, provati dalle due
+      parti; `fixtures/reads.json` col tipo nuovo, `this_app` uguale.
+- [ ] CI verde, «pronta» al Coordinatore; poi il passo del server (suo,
+      col sì dell'utente; nessuna migrazione).
+
+File della D1b-S (lista approvata dal Coordinatore il 2026-12-16, ramo da
+`main` dopo #2299; l'esempio si chiama `…-request.json`, così
+`fixtureContract.test.ts` non va toccato):
+
+```
+services/api/shaperoute_api/indoor_matches.py      (le rotte dei tre sport)
+services/api/shaperoute_api/reads.py               (il tipo indoor_court)
+services/api/tests/test_indoor_court_matches.py    (nuovo)
+packages/shared-types/src/indoorMatch.ts           (i tre sport, INDOOR_COURT_READ)
+packages/shared-types/fixtures/indoor-court-match-request.json  (nuovo)
+packages/shared-types/fixtures/reads.json
+packages/shared-types/test/indoorCourtMatch.test.ts  (nuovo)
+```
+
+**D1b-A — l'app** (spenta; parte quando D2b e H2 sono in `main`, perché
+tocca le loro schede):
+
+- [ ] «Indoors» nelle schede prima della partita dei tre sport, ricordato
+      per sport; acceso, la registrazione non usa il GPS (come
+      `useIndoorHandover` nel calcio).
+- [ ] Alla fine: km «(stima)» e battito da Salute, oppure solo il tempo
+      (scelta (b) del 2026-12-05).
+- [ ] Coda: corsa al chiuso, poi la partita; `404`/`422` come in
+      `courtOut.ts`; tutto fermo con `COURT_MATCHES_ON` spento.
+- [ ] Le righe in «Le mie attività», «Matches», «Oggi» e Feed
+      (`isIndoorMatchRun` ai cinque sport); l'app dice `indoor_court`
+      solo da accesa.
+- [ ] La frase della privacy coi tre sport nelle 5 lingue, col sì
+      dell'utente, e le pagine del sito rigenerate.
+- [ ] Test deterministici; i test del calcio al chiuso non toccati.
+
+Limite noto (rilettura di #2311, non una regressione): il push «ti ha
+taggato in un post» e il «Post» nei messaggi (`push.py`) arrivano anche a
+un'app vecchia, perché il token del push non sa cosa legge l'app; il tocco
+dà 404, come oggi per il calcio al chiuso e la vasca, e il testo del push
+non nomina l'attività. Nessun lavoro nella D1b-A.
+
+Divisione della D1b-A (deciso dall'agente su delega dell'utente, 2026-12-17,
+da `main` d55f4783 con D2b e H2b dentro):
+
+- la partita al chiuso dei tre sport ha **file propri** accanto a quelli
+  del calcio al chiuso (`courtIndoor*`), come il basket accanto al calcio:
+  i test del calcio al chiuso restano com'erano. Lo stato della partita
+  (quarti, set, tocchi) è quello di `basketState.ts` e `tennisState.ts`, e
+  il tabellone è `BasketBoard` / `TennisBoard` già esportati;
+- la coda tiene **corsa e partita insieme** (come `indoorOutbox.ts`): prima
+  `PUT /me/indoor-court-matches/{key}`, poi `PUT /me/court-matches/{key}`;
+  così la partita non parte mai prima della corsa. `404` aspetta
+  `COURT_RETRY_MS`, `422` cade, come `courtOut.ts`; tutto fermo con
+  `COURT_MATCHES_ON` spento;
+- `App.tsx` non si tocca: la partita al chiuso dei tre sport si apre dentro
+  `IndoorMatchHost` e `useIndoorHandover` guarda anche lei;
+- **nessun testo nuovo**: «Indoors», la sua nota, «(estimate)», «Stop»,
+  «Save», «Discard» ci sono già; quindi niente i18n. Se nelle foto serve
+  un testo nuovo, va in coda (G4 → 615 → 614 → D1b-A).
+
+**D1b-A1 — i dati** (nessuna schermata):
+
+```
+apps/mobile/src/api/indoorCourtMatches.ts            (nuovo: PUT/GET /me/indoor-court-matches)
+apps/mobile/src/api/indoorCourtMatches.test.ts       (nuovo)
+apps/mobile/src/match/courtIndoor.ts                 (nuovo: tipo, finestra, i due corpi)
+apps/mobile/src/match/courtIndoor.test.ts            (nuovo)
+apps/mobile/src/match/courtIndoorStore.ts            (nuovo: la partita in corso, file dell'account)
+apps/mobile/src/match/courtIndoorStore.test.ts       (nuovo)
+apps/mobile/src/match/useCourtIndoor.ts              (nuovo: avvio, tocchi, Stop, ripresa, fine)
+apps/mobile/src/match/useCourtIndoor.test.ts         (nuovo)
+apps/mobile/src/match/courtIndoorOut.ts              (nuovo: la coda corsa + partita)
+apps/mobile/src/match/courtIndoorOut.test.ts         (nuovo)
+apps/mobile/src/match/useCourtIndoorOutbox.ts        (nuovo: «Save» e l'invio)
+apps/mobile/src/match/useCourtIndoorOutbox.test.tsx  (nuovo)
+apps/mobile/src/match/courtIndoorChoice.ts          (nuovo: «Indoors» ricordato per i tre sport)
+apps/mobile/src/match/courtIndoorChoice.test.ts     (nuovo)
+apps/mobile/src/api/reads.ts                         (a turno: indoor_court solo con COURT_MATCHES_ON)
+apps/mobile/src/api/readsIndoorCourt.test.ts         (nuovo)
+apps/mobile/src/account/phoneOwners.ts               (a turno: i due file nuovi dell'account)
+apps/mobile/src/account/phoneOwnersCourtIndoor.test.ts  (nuovo)
+```
+
+«Indoors» dei tre sport ha un file suo (`courtIndoorChoice.ts`) invece di
+allargare `indoorChoice.ts`: le prove del calcio fissano il contenuto di
+quel file, e così restano intatte (deciso dall'agente su delega
+dell'utente, approvato dal Coordinatore il 2026-12-17).
+
+**Esito della D1b-A1** (2026-12-17): PR #2331, f24ab7f2; test locali verdi
+(i 9 file nuovi, reads, phoneOwners, fixtureContract e le guardie), tsc,
+eslint, prettier. Condizione del Coordinatore per la A2: con
+`COURT_MATCHES_ON` spento la scheda dei tre sport non mostra «Indoors»
+(prova nella A2). **A1 in main** il 2026-12-17 (#2331).
+
+**Stato della D1b-A2** (2026-12-17): scritta in locale sopra la A1
+(commit 472e4ffa, branch `feat/TASK-552-d1b-a2-indoor-courts-screens`, non
+ancora spinto): `CourtIndoorSwitch.tsx`, `CourtIndoorScreen.tsx`,
+`CourtIndoorEnd.tsx`, `useCourtIndoorReadings.ts` (nuovi), l'interruttore
+in `BasketStart`/`TennisStart`, l'avvio al chiuso in `BasketLive`/
+`TennisLive`, `IndoorMatchHost` e `useIndoorHandover` anche per i tre
+sport; prove `CourtIndoorFlow.test.tsx` (spento: niente «Indoors» e mai al
+chiuso) e `useIndoorHandoverCourt.test.ts`. Aspetta: il sì del
+Coordinatore per estrarre `BasketFinal`/`TennisFinal` dentro
+`BasketEnd.tsx`/`TennisEnd.tsx` (senza cambiare comportamento); il turno di
+`activityText.ts` (`isIndoorMatchRun` con i tre sport); la privacy dopo il
+merge di #2310.
+
+**Esito della D1b-A2** (2026-12-17): PR #2336 «pronta» c0316d5b, CI verde.
+Fatti anche l'estrazione `BasketFinal`/`TennisFinal` (ok del Coordinatore),
+`activityText.ts` (`isIndoorMatchRun` con i tre sport, prova
+`indoorListsCourt.test.ts`) e la parentesi della privacy nelle cinque
+lingue (testi approvati dall'utente il 2026-12-16), con `site/privacy`
+rigenerato. **Resta per la D1b**: il codice di #2311 sul server (passo 52,
+sì dell'utente); le foto al simulatore delle tre schermate al chiuso; il
+controllo di App Privacy; l'accensione dei sei sport insieme
+(`COURT_MATCHES_ON`), con l'`indoor_court` in `this_app` di `reads.json`.
+
+**Controllo App Privacy della D1b** (2026-12-18): l'etichetta **non
+cambia**. La partita al chiuso dei tre sport legge da Apple Salute la
+distanza a piedi e di corsa e il battito nel suo tempo, li tiene con la
+partita sul server, collegati alla persona, per il funzionamento, senza
+tracciamento: gli stessi tipi già dichiarati, «Fitness» (dalla 1.0,
+2026-10-10) e «Health» (dal 2026-11-10, TASK-409), con lo stesso scopo
+della partita al chiuso di calcio (B6b). Nessun tipo né scopo nuovo:
+niente da chiedere all'utente. A2 #2336 in main il 2026-12-17.
+
+**Foto al simulatore della D1b** (2026-12-21, turno del Coordinatore):
+iPhone 17, tema scuro, italiano, interruttore acceso solo in locale;
+scheda, partita in corso e fine di basket e di padel in
+`out/TASK-552/shots/` (cartella principale), mandate all'utente. Il codice
+di #2311 è sul server col passo 52 (2026-12-20). **Resta per la D1b**
+solo l'accensione dei sei sport insieme, col sì dell'utente nella
+sessione del Coordinatore.
+
+**D1b-A2 — le schermate** (dopo la A1):
+
+```
+apps/mobile/src/match/CourtIndoorScreen.tsx          (nuovo: tabellone, tempo, Stop)
+apps/mobile/src/match/CourtIndoorEnd.tsx             (nuovo: risultato, tocchi, km «(stima)» o tempo, battito)
+apps/mobile/src/match/CourtIndoorFlow.test.tsx       (nuovo)
+apps/mobile/src/match/BasketStart.tsx                (della D2b: l'interruttore e la nota)
+apps/mobile/src/match/TennisStart.tsx                (della H2b: l'interruttore e la nota)
+apps/mobile/src/match/BasketLive.tsx                 (della D2b: «Done» acceso → al chiuso)
+apps/mobile/src/match/TennisLive.tsx                 (della H2b: idem)
+apps/mobile/src/match/IndoorMatchHost.tsx            (apre anche quella dei tre sport)
+apps/mobile/src/match/useIndoorHandover.ts           (lascia andare la registrazione anche per lei)
+apps/mobile/src/activities/activityText.ts           (a turno: isIndoorMatchRun ai cinque sport)
+apps/mobile/src/about/content/{it,en,de,es,fr}.ts    (a turno: la parentesi approvata il 2026-12-16)
+site/privacy/index.html, site/privacy/{it,de,es,fr}/index.html  (rigenerate da make_privacy.mjs)
+```
+
+Fuori dalla D1b-A: il post di una partita al chiuso dei tre sport nel Feed
+(è della parte G, come il post del basket all'aperto).
+
+**La frase della privacy** (approvata dall'utente il 2026-12-16, «Sì,
+approvo», alle cinque colonne in chiaro): nella frase già approvata il
+2026-12-05 cambia solo la parentesi:
+
+| | adesso | proposta |
+|---|---|---|
+| it | (calcio o calcetto con «Al chiuso» acceso) | (calcio, calcetto, basket, tennis o padel con «Al chiuso» acceso) |
+| en | (football or five-a-side with «Indoors» on) | (football, five-a-side, basketball, tennis or padel with «Indoors» on) |
+| de | (Fußball oder Futsal mit «In der Halle» eingeschaltet) | (Fußball, Futsal, Basketball, Tennis oder Padel mit «In der Halle» eingeschaltet) |
+| es | (fútbol o fútbol sala con «Bajo techo» activado) | (fútbol, fútbol sala, baloncesto, tenis o pádel con «Bajo techo» activado) |
+| fr | (football ou futsal avec «En salle» activé) | (football, futsal, basket, tennis ou padel avec «En salle» activé) |
+
+**Cosa resta dopo la D1b** (in ordine): il passo del server con la
+D1b-S (del Coordinatore, col sì dell'utente; nessuna migrazione); le foto
+dal simulatore delle schede con «Indoors» (turno del simulatore); il
+controllo App Privacy del Coordinatore; l'accensione dei sei sport
+insieme (`MATCHES_ON`, `COURT_MATCHES_ON`).
+
 ### Il golf (C, 2026-12-12)
 
 L'utente il 2026-12-12: «vai avanti anche con il golf». Scelte di prodotto

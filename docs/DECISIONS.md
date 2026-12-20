@@ -2099,6 +2099,18 @@ passo sul server col sì dell'utente; quattro sport in più da mantenere in
 icone, traduzioni, Salute, orologio e scheda dello store. È un filone nuovo
 rispetto ai tre del 2026-11-26, aperto dalla richiesta diretta dell'utente.
 
+**Aggiunta D1b (2026-12-16, deciso dall'agente su delega dell'utente, via
+del Coordinatore)**: la partita al chiuso di basket, tennis e padel ha
+rotte proprie, `PUT`/`GET /me/indoor-court-matches/{key}`, con lo stesso
+corpo di `/me/indoor-matches` (che resta di calcio e calcetto, identica), e
+un tipo nuovo di X-MuW-Reads, `indoor_court`: una corsa senza traccia dei
+tre sport va solo a chi dice il suo sport, `trackless`, `indoor` **e**
+`indoor_court`. Le app di oggi (OTA 41–43, 1.2.2) dicono `indoor` ma
+conoscono solo il calcio al chiuso e la mostrerebbero rotta: così non la
+ricevono mai. Nessuna migrazione (la `0110` lascia già entrare i tre sport
+senza traccia). Scartato «allargare il corpo di `/me/indoor-matches`»:
+cambiava i limiti e le prove del calcio.
+
 ## ADR-0437 — CI per area: ogni job gira solo per i file che legge, le letture incrociate dell'app in una lista tenuta onesta da un test
 
 **Data**: 2026-12-05 · **Stato**: Attiva · **Task**: TASK-559 C2 · numero

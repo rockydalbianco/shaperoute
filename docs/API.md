@@ -4623,7 +4623,11 @@ vogliono l'account.
   tutti insieme dopo un buco di rete). Il riquadro si confronta col posto che chi chiede
   riceve (l'ultimo per chi segue, quello di 5 minuti prima per gli
   altri): spostare il riquadro non dice a uno sconosciuto dove la persona
-  è adesso. `distance_m`, `duration_s` e `state` restano quelli di adesso.
+  è adesso. A chi segue `distance_m`, `duration_s` e `state` sono quelli
+  di adesso; a uno sconosciuto **niente numeri** (`distance_m` e
+  `duration_s` `null`) e `state` sempre `live` (scelta 18 dell'utente,
+  2026-12-12: accanto a un posto di 5 minuti fa direbbero quanta strada
+  ha fatto da lì; in pausa non compare affatto).
   La posizione esatta di uno sconosciuto non lascia il server. Mai attraverso un blocco (dei
   due versi) o un account nascosto. Con `nobody` non compare a nessuno,
   nemmeno a se stesso.
@@ -4633,7 +4637,8 @@ vogliono l'account.
 - **Un punto** (`LiveMapDot`): `person` (come nelle liste, con
   `photo_url`; `photo` è sempre `null`), `activity`, `state` (`live` o
   `paused`), `lat`, `lon`, `exact`, `mine`, `share_id`, `distance_m`,
-  `duration_s`. Mai il percorso, il passo o il battito.
+  `duration_s` (questi due solo a chi segue). Mai il percorso, il passo o
+  il battito.
 - **Chi esce dalla mappa**: una live finita, fermata o scaduta; una che
   tace da 10 minuti (il telefono se n'è andato); tutte quelle di chi passa
   a `nobody` (riaccendendo, non tornano da sole).
@@ -6196,6 +6201,16 @@ Tipi in `shared-types` (`PostLink`, `PostLinksSwitch`, `POST_LINK_PAGE`, e
   concorsi): vero quando il disegno ha un link. L'app mostra «Share link»
   solo allora. Un'app di prima ignora il campo; un'API di prima non lo ha
   (nessun link).
+- **`post_links_on`** (TASK-482 parte E, ADR-0391) è accanto a `linkable`
+  in tutto quello che un iscritto vede di un disegno: vero quando l'autore
+  lascia «Links to my posts» acceso e il disegno non è nascosto, **per
+  qualsiasi visibilità e anche senza linea**. L'app offre allora «Share
+  link» a chi vede il post, e il link apre il post nell'app per chi può
+  vederlo lì. **Non allarga la pagina del link**: `GET /post` e la sua
+  condizione (`LINKABLE_SQL`) restano quelle di sopra, e un post
+  «Followers» dà lo stesso `404` di un id che non c'è. `GET /post` non dice
+  mai `post_links_on`. La condizione è `drawings.POST_LINKS_ON_SQL`;
+  un'API di prima non lo ha (vale solo `linkable`).
 
 ### Track photos (TASK-525 parte A, ADR-0422)
 

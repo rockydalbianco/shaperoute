@@ -31,8 +31,10 @@ test("«Gravel» 🚲 and «MTB» 🚵 come after «Bike», on since part C", ()
   // On wheels, by family since TASK-371.
   const index = ALL_SPORTS.findIndex((option) => option.id === "gravel");
   expect(ALL_SPORTS[index - 1]?.id).toBe("bike");
-  expect(ALL_SPORTS.slice(index, index + 2)).toEqual([
+  // With the e-bike between them since TASK-605 part A2.
+  expect(ALL_SPORTS.slice(index, index + 3)).toEqual([
     { id: "gravel", emoji: "🚲", name: "Gravel", ready: true },
+    { id: "ebike", emoji: "⚡", name: "E-bike", ready: false },
     { id: "mtb", emoji: "🚵", name: "MTB", ready: true },
   ]);
   expect(canChoose("gravel", ALL_SPORTS)).toBe(true);

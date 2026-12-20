@@ -442,6 +442,13 @@ const FLY_CLOSED = {
   elbow2: [46, 27],
   hand2: [41.5, 29],
 } as const;
+/** Seated from the front, the hands together before the chest. */
+const TWIST_MIDDLE = {
+  elbow: [33, 30],
+  hand: [37, 26],
+  elbow2: [47, 30],
+  hand2: [43, 26],
+} as const;
 const FRONT_SEATED_LEGS = {
   knee: [34, 50],
   foot: [33, 66],
@@ -1963,6 +1970,305 @@ export const MOVES = {
       },
     ],
   },
+  incline_machine_press: {
+    // The incline chest press: the back leaning on a slanted pad, the
+    // handles pushed up and forward.
+    poses: [
+      {
+        head: [28, 25],
+        neck: [30, 33],
+        hip: [36, 54],
+        elbow: [26, 44],
+        hand: [36, 37],
+        knee: [50, 54],
+        foot: [50, 69],
+      },
+      {
+        head: [28, 25],
+        neck: [30, 33],
+        hip: [36, 54],
+        elbow: [40, 25],
+        hand: [50, 18],
+        knee: [50, 54],
+        foot: [50, 69],
+      },
+    ],
+    machine: [
+      { kind: "tube", from: [40, 59], to: [40, 74] },
+      { kind: "pad", at: [29.5, 40.5], size: [5, 30], angle: -14 },
+      { kind: "pad", at: [40, 57], size: [18, 4.5] },
+      { kind: "tube", from: [44, 6], to: [62, 6] },
+      { kind: "tube", from: [62, 6], to: [62, 74] },
+      { kind: "lever", from: [44, 6], to: "hand", end: "grip" },
+      stackOn("hand"),
+    ],
+  },
+  smith_bench: {
+    // The bench press on the Smith machine: the bar straight up and down.
+    poses: [
+      { ...ON_BENCH, elbow: [21, 40], hand: [23, 29] },
+      { ...ON_BENCH, elbow: [28, 55], hand: [23, 44] },
+    ],
+    machine: [
+      { kind: "tube", from: [27, 2], to: [27, 74] },
+      { kind: "tube", from: [14, 2], to: [40, 2] },
+      { kind: "pad", at: [29, 57], size: [46, 4.5] },
+      { kind: "tube", from: [11, 59], to: [11, 74] },
+      { kind: "tube", from: [47, 59], to: [47, 74] },
+      { kind: "rider", on: "hand", size: [5, 5], shade: "frame", inFront: true },
+    ],
+    load: { at: "hand", kind: "plate" },
+  },
+  assisted_dip: {
+    // Kneeling on the pad that pushes up, the hands on the bars.
+    poses: [
+      {
+        head: [43, 12],
+        neck: [42, 20],
+        hip: [42, 42],
+        elbow: [43, 30],
+        hand: [44, 40],
+        knee: [42, 57],
+        foot: [28, 58],
+      },
+      {
+        head: [46, 23],
+        neck: [44, 31],
+        hip: [42, 52],
+        elbow: [35, 35],
+        hand: [44, 40],
+        knee: [42, 67],
+        foot: [28, 68],
+      },
+    ],
+    machine: [
+      { kind: "tube", from: [58, 4], to: [58, 74] },
+      { kind: "tube", from: [36, 41], to: [58, 41] },
+      { kind: "lever", from: [58, 66], to: "knee", offset: [2, 4] },
+      { kind: "rider", on: "knee", offset: [-5, 4], size: [17, 3.5] },
+      stackOn("hip"),
+    ],
+  },
+  pullover: {
+    // The pullover machine: the elbows on pads go from over the head down
+    // to the belly, round the shoulders.
+    poses: [
+      { ...SEATED, elbow: [36, 18], hand: [26, 13] },
+      { ...SEATED, elbow: [42, 39], hand: [33, 46] },
+    ],
+    machine: [
+      { kind: "tube", from: [18, 20], to: [18, 74] },
+      ...MACHINE_SEAT,
+      { kind: "armPad", from: "neck", to: "elbow", width: 5.5 },
+      { kind: "lever", from: [18, 24], to: "elbow", end: "grip" },
+      stackOn("elbow"),
+    ],
+  },
+  back_extension_machine: {
+    // Seated, the pad behind the shoulders: the back straightens from
+    // leaning forward.
+    poses: [
+      {
+        head: [55, 29],
+        neck: [50, 36],
+        hip: [36, 54],
+        elbow: [55, 44],
+        hand: [47, 40],
+        knee: [51, 56],
+        foot: [52, 71],
+      },
+      {
+        head: [31, 24],
+        neck: [32, 32],
+        hip: [36, 54],
+        elbow: [38, 41],
+        hand: [41, 33],
+        knee: [51, 56],
+        foot: [52, 71],
+      },
+    ],
+    machine: [
+      { kind: "tube", from: [37, 59], to: [37, 74] },
+      { kind: "pad", at: [37, 57], size: [18, 4.5] },
+      { kind: "tube", from: [47, 73], to: [59, 73] },
+      { kind: "lever", from: [30, 58], to: "neck", offset: [-4, 4] },
+      { kind: "rider", on: "neck", offset: [-4, 4], size: [4, 11], angle: -30 },
+      stackOn("neck"),
+    ],
+  },
+  seated_leg_curl: {
+    // Seated, the thighs held by a pad: the roller pulled down under.
+    poses: [
+      { ...SEATED, elbow: [36, 41], hand: [42, 49], knee: [49, 52], foot: [63, 54] },
+      { ...SEATED, elbow: [36, 41], hand: [42, 49], knee: [49, 52], foot: [47, 67] },
+    ],
+    machine: [
+      ...MACHINE_SEAT,
+      { kind: "pad", at: [45, 48.5], size: [12, 3.5] },
+      { kind: "lever", from: [49, 51], to: "foot", offset: [1, 2.5], end: "roller" },
+      stackOn("foot"),
+    ],
+  },
+  hip_thrust_machine: {
+    // The back on a pad, a belt over the hips pushed up.
+    poses: [
+      {
+        head: [17, 46],
+        neck: [24, 48],
+        hip: [40, 62],
+        elbow: [32, 58],
+        hand: [40, 57],
+        knee: [54, 57],
+        foot: [56, 72],
+      },
+      {
+        head: [17, 46],
+        neck: [24, 48],
+        hip: [44, 48],
+        elbow: [34, 46],
+        hand: [44, 43],
+        knee: [56, 56],
+        foot: [56, 72],
+      },
+    ],
+    machine: [
+      { kind: "pad", at: [16, 52], size: [20, 4.5] },
+      { kind: "tube", from: [16, 54], to: [16, 74] },
+      { kind: "tube", from: [6, 30], to: [6, 74] },
+      { kind: "lever", from: [6, 32], to: "hip", offset: [0, -3.5] },
+      {
+        kind: "rider",
+        on: "hip",
+        offset: [0, -3.5],
+        size: [11, 3.5],
+        shade: "frame",
+        inFront: true,
+      },
+      stackOn("hip"),
+    ],
+  },
+  cable_kickback: {
+    // A low cable on the ankle: the leg pushed back, the hands on the tower.
+    poses: [
+      {
+        head: [57, 17],
+        neck: [53, 24],
+        hip: [42, 43],
+        elbow: [60, 33],
+        hand: [64, 43],
+        knee: [46, 57],
+        foot: [44, 71],
+        knee2: [43, 58],
+        foot2: [44, 73],
+      },
+      {
+        head: [57, 17],
+        neck: [53, 24],
+        hip: [42, 43],
+        elbow: [60, 33],
+        hand: [64, 43],
+        knee: [30, 52],
+        foot: [18, 58],
+        knee2: [43, 58],
+        foot2: [44, 73],
+      },
+    ],
+    machine: [
+      { kind: "tube", from: [66, 8], to: [66, 74] },
+      stackOn("foot"),
+      { kind: "cable", via: [[66, 72]], to: "foot" },
+    ],
+  },
+  lateral_raise_machine: {
+    // Seated facing the machine: the elbows lift the pads out to the sides.
+    poses: [
+      {
+        ...FRONT_SEATED,
+        ...FRONT_SEATED_LEGS,
+        elbow: [33, 33],
+        hand: [35, 42],
+        elbow2: [47, 33],
+        hand2: [45, 42],
+      },
+      {
+        ...FRONT_SEATED,
+        ...FRONT_SEATED_LEGS,
+        elbow: [29, 23],
+        hand: [26, 32],
+        elbow2: [51, 23],
+        hand2: [54, 32],
+      },
+    ],
+    front: true,
+    machine: [
+      ...SEAT_FRONT,
+      { kind: "armPad", from: "neck", to: "elbow", width: 6 },
+      { kind: "armPad", from: "neck", to: "elbow2", width: 6 },
+      stackOn("elbow", [70, 34]),
+    ],
+  },
+  cable_lateral_raise: {
+    // One arm out to the side, the cable from the low pulley across.
+    poses: [
+      {
+        ...STAND,
+        ...FRONT_LEGS,
+        elbow: [36, 33],
+        hand: [40, 43],
+        elbow2: [46, 32],
+        hand2: [48, 43],
+      },
+      {
+        ...STAND,
+        ...FRONT_LEGS,
+        elbow: [29, 22],
+        hand: [18, 22],
+        elbow2: [46, 32],
+        hand2: [48, 43],
+      },
+    ],
+    front: true,
+    machine: [
+      { kind: "tube", from: [77, 2], to: [77, 74] },
+      { kind: "stack", at: [70, 40], size: [6, 30], by: "hand" },
+      { kind: "cable", via: [[71, 72]], to: "hand" },
+    ],
+  },
+  torso_rotation: {
+    // Seated, the chest on the pads: the upper body turns one way, then
+    // the other.
+    poses: [
+      { ...FRONT_SEATED, ...FRONT_SEATED_LEGS, ...TWIST_MIDDLE },
+      {
+        ...FRONT_SEATED_LEGS,
+        head: [35, 14],
+        neck: [37, 22],
+        hip: [40, 44],
+        elbow: [29, 30],
+        hand: [31, 25],
+        elbow2: [43, 31],
+        hand2: [36, 27],
+      },
+      { ...FRONT_SEATED, ...FRONT_SEATED_LEGS, ...TWIST_MIDDLE },
+      {
+        ...FRONT_SEATED_LEGS,
+        head: [45, 14],
+        neck: [43, 22],
+        hip: [40, 44],
+        elbow: [37, 31],
+        hand: [44, 27],
+        elbow2: [51, 30],
+        hand2: [49, 25],
+      },
+    ],
+    front: true,
+    machine: [
+      ...SEAT_FRONT,
+      { kind: "rider", on: "neck", offset: [0, 7], size: [18, 5], inFront: false },
+      stackOn("hand", [70, 34]),
+    ],
+    seconds: 3.6,
+  },
 } satisfies Record<string, Move>;
 
 export type MoveKey = keyof typeof MOVES;
@@ -1987,10 +2293,13 @@ export const MOVE_OF: Readonly<Record<string, MoveKey | "adduction">> = {
   dumbbell_bench_press: "bench",
   dumbbell_fly: "fly",
   chest_press_machine: "seated_press",
+  incline_chest_press_machine: "incline_machine_press",
+  smith_bench_press: "smith_bench",
   pec_deck: "fly_seated",
   cable_crossover: "fly_standing",
   push_up: "push_up",
   dips: "dips",
+  assisted_dip: "assisted_dip",
   deadlift: "deadlift",
   pull_up: "pull_up",
   chin_up: "pull_up",
@@ -2002,7 +2311,9 @@ export const MOVE_OF: Readonly<Record<string, MoveKey | "adduction">> = {
   dumbbell_row: "bent_row",
   t_bar_row: "bent_row",
   straight_arm_pulldown: "straight_pulldown",
+  pullover_machine: "pullover",
   back_extension: "back_extension",
+  back_extension_machine: "back_extension_machine",
   superman: "superman",
   bodyweight_squat: "air_squat",
   back_squat: "squat",
@@ -2012,13 +2323,16 @@ export const MOVE_OF: Readonly<Record<string, MoveKey | "adduction">> = {
   hack_squat: "hack_squat",
   leg_extension: "leg_extension",
   leg_curl: "leg_curl",
+  seated_leg_curl: "seated_leg_curl",
   romanian_deadlift: "rdl",
   lunge: "lunge",
   bulgarian_split_squat: "lunge",
   step_up: "step_up",
   hip_thrust: "hip_thrust",
+  hip_thrust_machine: "hip_thrust_machine",
   glute_bridge: "glute_bridge",
   glute_machine: "kickback",
+  cable_glute_kickback: "cable_kickback",
   hip_abduction: "abduction",
   hip_adduction: "adduction",
   standing_calf_raise: "calf_raise",
@@ -2027,6 +2341,8 @@ export const MOVE_OF: Readonly<Record<string, MoveKey | "adduction">> = {
   dumbbell_shoulder_press: "overhead_press",
   shoulder_press_machine: "seated_overhead",
   lateral_raise: "lateral_raise",
+  lateral_raise_machine: "lateral_raise_machine",
+  cable_lateral_raise: "cable_lateral_raise",
   front_raise: "front_raise",
   rear_delt_fly: "rear_fly",
   reverse_pec_deck: "rear_fly_machine",
@@ -2050,6 +2366,7 @@ export const MOVE_OF: Readonly<Record<string, MoveKey | "adduction">> = {
   cable_crunch: "cable_crunch",
   hanging_leg_raise: "leg_raise",
   russian_twist: "russian_twist",
+  torso_rotation_machine: "torso_rotation",
   ab_wheel: "ab_wheel",
   plank: "plank",
   side_plank: "side_plank",

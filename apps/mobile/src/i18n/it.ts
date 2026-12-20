@@ -1300,6 +1300,8 @@ export const IT: Table = {
   // TASK-511: the summary at the end of a workout
   "No sets logged": "Nessuna serie segnata",
   "{load} lifted": "{load} sollevati",
+  // TASK-620: the gym post in the Feed
+  Lifted: "Sollevati",
   // src/gym/ (TASK-385 part B), approved on 2026-11-04
   "Start workout": "Inizia l'allenamento",
   "No route in the gym: MuW times your workout.":
@@ -5432,4 +5434,35 @@ export const IT: Table = {
   "Publish tennis or padel matches with 10 aces of yours in all.":
     "Pubblica partite di tennis o padel con 10 tuoi ace in tutto.",
   // end of TASK-552 G4
+  // TASK-605 A2: the e-bike, «E-bike» in every language (the user's choice 2)
+  "E-bike": "E-bike",
+  // end of TASK-605 A2
+  // TASK-603-C2: the bike on the FTP in «Ready today?» (texts to approve
+  // with the screens).
+  "{reps} × {minutes} min at {low}–{high} W, {rest} min easy between":
+    "{reps} × {minutes} min a {low}–{high} W, {rest} min facili tra uno e l'altro",
+  "{reps} × {minutes} min hard but steady, {rest} min easy between":
+    "{reps} × {minutes} min duri ma regolari, {rest} min facili tra uno e l'altro",
+  "{minutes} min easy at {low}–{high} W": "{minutes} min facili a {low}–{high} W",
+  "Your FTP": "La tua FTP",
+  "My FTP": "La mia FTP",
+  "20-minute average": "Media dei 20 minuti",
+  "MuW takes {percent}% of it as your FTP.":
+    "MuW ne prende il {percent}% come tua FTP.",
+  "Without it, the bike session goes by feel.":
+    "Senza, la seduta in bici va a sensazione.",
+  "Enter an FTP between {min} and {max} W.": "Scrivi una FTP tra {min} e {max} W.",
+  // end of TASK-603-C2
+  // TASK-622 A: the sunset in «Ready to fly» (texts approved 2026-12-18)
+  "Sunset {time}": "Tramonto {time}",
+  "Civil dusk {time}": "Fine crepuscolo {time}",
+  // end of TASK-622 A
+  // TASK-623 A: the plates per side of the barbell (texts approved 2026-12-18)
+  "Per side: {plates}": "Per lato: {plates}",
+  "Just the bar": "Solo il bilanciere",
+  "Bar and plates": "Bilanciere e dischi",
+  Bar: "Bilanciere",
+  "Plates you have": "I dischi che hai",
+  "Change bar and plates": "Cambia bilanciere e dischi",
+  // end of TASK-623 A
 };

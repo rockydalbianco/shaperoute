@@ -97,6 +97,10 @@ SOURCE |= {"flight_split"}
 # Whether the drawing has a link, TASK-455 part C (test_post_links.py).
 NEW_FIELDS |= {"linkable"}
 SOURCE |= {"linkable"}
+# Whether the app offers the link at all, TASK-482 part E
+# (test_post_links_on.py).
+NEW_FIELDS |= {"post_links_on"}
+SOURCE |= {"post_links_on"}
 # Whether others may make a photo with its line, TASK-525 part A
 # (test_track_photos.py).
 NEW_FIELDS |= {"track_photo"}

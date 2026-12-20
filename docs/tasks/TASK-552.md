@@ -1486,6 +1486,123 @@ dal simulatore delle schede con «Indoors» (turno del simulatore); il
 controllo App Privacy del Coordinatore; l'accensione dei sei sport
 insieme (`MATCHES_ON`, `COURT_MATCHES_ON`).
 
+### La partita nella pagina dell'attività: basket, tennis e padel (D3/H3, 2026-12-16)
+
+L'utente il 2026-12-16: «vai avanti anche con la partita nella pagina
+attività». Come per il calcio (B5e, scelta del 2026-12-05 «Sì, tasto
+Partita»): sulla scheda di un'attività di basket, tennis o padel un tasto
+«Match» apre una pagina con la partita salvata. Spenta dietro
+`COURT_MATCHES_ON` (`courtOn.ts`): spenta, il tasto non c'è e a
+`/me/court-matches` non parte nessuna richiesta.
+
+**Cosa mostra la pagina** (titolo «Match», tasto «Done», come il calcio):
+
+- **tutti e tre**: «Final score» con la tua squadra e l'avversario (o «Us»
+  e «Them»), il risultato grande, sotto «Won» / «Lost» / «Tied»; sotto il
+  risultato il ruolo (basket), il formato (tennis: «Singles» /
+  «Doubles») o il lato (padel: «Left side» / «Right side»), se scelto;
+- **basket**: «Points scored» coi punti propri (2 × «2 points» +
+  3 × «3 points» + «Free throw»), i sei contatori coi loro segni
+  (🏀 🎯 ☝️ 🙌 🤝 ✋), i tocchi col quarto e il minuto del quarto
+  («🏀 2 points Q2 3'»);
+- **tennis e padel**: il risultato sono i set vinti e persi; sotto, una
+  riga per set («Set 1  6–4»), i quattro contatori (🎯 2️⃣ ⚡ 🤦), i tocchi
+  col set e il minuto del set («🎯 Ace Set 1 5'»);
+- un tocco aggiunto a fine partita con + / − (senza periodo) conta nei
+  contatori ma non è nella riga dei tocchi, come nel calcio;
+- **nessuna mappa**: la mappa di calore su un campo piccolo è una parte
+  dopo; la pagina non ha posto per lei finché non c'è.
+
+**Una partita al chiuso** (D1b): la partita sta comunque in
+`/me/court-matches`, quindi la pagina è la stessa, senza differenze (non
+c'è mappa in nessun caso). Km «(stima)» e battito restano sulla scheda
+dell'attività, non nella pagina.
+
+**Un `404`** (nessuna partita per quella corsa, o un server che non ha
+ancora la rotta, prima del passo 52 con la `0124`): nessun tasto, nessun
+errore a schermo, nessuna nuova richiesta finché la scheda non si riapre;
+anche un `422`/rete giù/senza account → nessun tasto.
+
+Deciso dall'agente su delega dell'utente:
+
+- **file nuovi** (`useActivityCourtMatch.ts`, `CourtMatchPage.tsx`) accanto
+  a quelli del calcio, che non si toccano (`MatchPage.tsx`,
+  `useActivityMatch.ts`, i loro test); in `ActivityCard.tsx` solo il
+  secondo tasto e la seconda pagina, accanto a quelli del calcio (i due
+  tasti non possono esserci insieme: lo sport è uno);
+- **la richiesta** parte solo per `basketball`, `tennis`, `padel`, con
+  account e `COURT_MATCHES_ON` acceso (`GET /me/court-matches/{key}`, la
+  funzione `fetchCourtMatch` della D2a); una risposta che arriva per
+  un'altra scheda non si mostra;
+- **i testi** sono tutti già nell'app (Allegato A, D2b, H2b): «Match»,
+  «Final score», «Us», «Them», «Won», «Lost», «Tied», «Points scored»,
+  «Q{number}», «Set {number}», i tocchi, i ruoli, «Singles», «Doubles»,
+  «Left side», «Right side». Nessun testo nuovo, quindi nessuna domanda di
+  traduzione;
+- **niente «Share» col post della partita** per questi tre sport: il post
+  e la Storia sono della parte G; «Share» della scheda resta il post
+  dell'attività di oggi;
+- il minuto di un tocco è quello del suo periodo (quarto o set), come
+  nelle schede dal vivo: `floor(second / 60) + 1`.
+
+**Criteri della D3/H3**:
+
+- [x] Con `COURT_MATCHES_ON` acceso, account e partita: il tasto «Match»
+      sulla scheda di basket, tennis e padel apre la pagina; senza
+      partita (`404`), da spento, per un altro sport o senza account
+      nessun tasto e (da spento) nessuna richiesta.
+- [x] La pagina del basket: risultato, esito, ruolo, punti propri, sei
+      contatori, tocchi col quarto e il minuto.
+- [x] La pagina di tennis e padel: set vinti e persi, esito, formato o
+      lato, i set coi game, quattro contatori, tocchi col set e il minuto.
+- [x] Il calcio identico: `MatchPage.test.tsx`, `ActivityCardMatch.test.tsx`
+      non toccati e verdi.
+- [x] Test deterministici dei file nuovi; `noToFixed`, `textGuards`,
+      `noHandFontSize`, `fixtureContract`; tsc, eslint, prettier.
+- [ ] Foto dal simulatore della pagina di basket e di tennis (dati
+      d'esempio, interruttore acceso solo in locale, mai committato), col
+      turno del Coordinatore, mandate all'utente.
+- [x] CI verde, «pronta» al Coordinatore.
+
+File della D3/H3. Nuovi:
+
+```
+apps/mobile/src/match/useActivityCourtMatch.ts
+apps/mobile/src/match/useActivityCourtMatch.test.tsx
+apps/mobile/src/match/CourtMatchPage.tsx
+apps/mobile/src/match/CourtMatchPage.test.tsx
+apps/mobile/src/activities/ActivityCardCourtMatch.test.tsx
+```
+
+A turno, dal Coordinatore:
+
+```
+apps/mobile/src/activities/ActivityCard.tsx   (il tasto e la pagina)
+```
+
+Prima del codice: la H2b (#2313, `tennisText.ts`) in `main`, perché la
+pagina usa i suoi testi e segni.
+
+**Esito della D3/H3** (2026-12-18): PR #2334 unita a a2ee72bb
+(2026-12-18 06:43Z), CI verde, diff uguale alla lista approvata (5 file nuovi + `ActivityCard.tsx`).
+Nessun testo nuovo. Accordo del Coordinatore con la parte J (campo
+piccolo): la mappa di calore la aggiunge J in `CourtMatchPage.tsx` dopo
+che la #2334 è in `main`; qui nessun segnaposto. Le due foto dal simulatore
+passano a L2 (decisione del Coordinatore, 2026-12-21), al suo turno di
+simulatore coi campi accesi: con `COURT_MATCHES_ON` acceso solo in locale,
+la scheda di un'attività di basket → «Match» → la pagina (risultato,
+ruolo, «Points scored», sei contatori, tocchi coi quarti) e quella di
+tennis → «Match» → la pagina (set vinti, «Doubles», i set coi game,
+quattro contatori, tocchi coi set). Dati d'esempio: gli esempi del
+contratto `court-match-request-basketball.json` e
+`court-match-request-tennis.json`. Poi mandate all'utente.
+
+**Cosa resta dopo la D3/H3**: l'accensione dei sei sport insieme
+(`MATCHES_ON`, `COURT_MATCHES_ON`, dopo il passo 52 del server col sì
+dell'utente), l'OTA, la prova sul telefono; il post e la Storia dei tre
+sport (G); la mappa di calore sul campo piccolo; il giro di golf nella
+pagina dell'attività è della parte C.
+
 ### Il golf (C, 2026-12-12)
 
 L'utente il 2026-12-12: «vai avanti anche con il golf». Scelte di prodotto

@@ -1410,6 +1410,14 @@ tracciamento: gli stessi tipi già dichiarati, «Fitness» (dalla 1.0,
 della partita al chiuso di calcio (B6b). Nessun tipo né scopo nuovo:
 niente da chiedere all'utente. A2 #2336 in main il 2026-12-17.
 
+**Foto al simulatore della D1b** (2026-12-21, turno del Coordinatore):
+iPhone 17, tema scuro, italiano, interruttore acceso solo in locale;
+scheda, partita in corso e fine di basket e di padel in
+`out/TASK-552/shots/` (cartella principale), mandate all'utente. **Resta
+per la D1b**: il codice di #2311 sul server (passo 52) e l'accensione dei
+sei sport insieme, tutti e due col sì dell'utente nella sessione del
+Coordinatore.
+
 **D1b-A2 — le schermate** (dopo la A1):
 
 ```

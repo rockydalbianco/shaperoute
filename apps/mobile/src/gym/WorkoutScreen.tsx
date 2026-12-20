@@ -39,6 +39,7 @@ import { StillTraining } from "./StillTraining";
 import { useExerciseHistory } from "./useExerciseHistory";
 import { useNow } from "./useNow";
 import { changeWorkout } from "./useWorkout";
+import { minimizeWorkout, workoutGoesOn } from "./useWorkoutMinimized";
 import {
   activeMs,
   chooseExercise,
@@ -266,7 +267,8 @@ export function WorkoutScreen({
     (atMs: number) => gymLiveStats(workout, atMs, body, entryName, null),
     [workout, body],
   );
-  useLiveShareNumbers(liveNumbers, paused);
+  // Made small or whole again (TASK-633), the link goes on.
+  useLiveShareNumbers(liveNumbers, paused, workoutGoesOn);
 
   const current = workout.current;
   const whole =
@@ -341,6 +343,18 @@ export function WorkoutScreen({
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.head}>
+          {/* The workout made small: the app under it, its bar over it
+              (TASK-633). */}
+          <Pressable
+            style={styles.minimize}
+            onPress={() => minimizeWorkout(workout)}
+            hitSlop={space.sm}
+            accessibilityRole="button"
+            accessibilityLabel={t("Minimize workout")}
+            testID="gym-minimize"
+          >
+            <Text style={styles.minimizeSign}>⌄</Text>
+          </Pressable>
           <SportLine
             activity="gym"
             size={fontSize.small}
@@ -590,6 +604,21 @@ const styles = StyleSheet.create({
   head: {
     alignItems: "center",
     gap: space.xs,
+  },
+  minimize: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    zIndex: 1,
+    minWidth: MIN_TAP_SIZE,
+    minHeight: MIN_TAP_SIZE,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  minimizeSign: {
+    color: color.textMuted,
+    fontSize: fontSize.title,
+    fontWeight: fontWeight.semibold,
   },
   clock: {
     color: color.text,

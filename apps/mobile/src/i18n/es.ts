@@ -5530,4 +5530,8 @@ export const ES: Table = {
   "Takeoff time": "Hora de despegue",
   Wing: "Vela",
   // end of TASK-617
+  // TASK-633: src/gym/WorkoutBar.tsx, WorkoutScreen.tsx (approved 2026-12-21)
+  "Minimize workout": "Minimizar entrenamiento",
+  "Back to workout": "Volver al entrenamiento",
+  // end of TASK-633
 };

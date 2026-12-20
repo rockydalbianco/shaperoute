@@ -1320,8 +1320,15 @@ pagina usa i suoi testi e segni.
 (2026-12-18 06:43Z), CI verde, diff uguale alla lista approvata (5 file nuovi + `ActivityCard.tsx`).
 Nessun testo nuovo. Accordo del Coordinatore con la parte J (campo
 piccolo): la mappa di calore la aggiunge J in `CourtMatchPage.tsx` dopo
-che la #2334 è in `main`; qui nessun segnaposto. Mancano le due foto dal
-simulatore (turno del Coordinatore), poi mandate all'utente.
+che la #2334 è in `main`; qui nessun segnaposto. Le due foto dal simulatore
+passano a L2 (decisione del Coordinatore, 2026-12-21), al suo turno di
+simulatore coi campi accesi: con `COURT_MATCHES_ON` acceso solo in locale,
+la scheda di un'attività di basket → «Match» → la pagina (risultato,
+ruolo, «Points scored», sei contatori, tocchi coi quarti) e quella di
+tennis → «Match» → la pagina (set vinti, «Doubles», i set coi game,
+quattro contatori, tocchi coi set). Dati d'esempio: gli esempi del
+contratto `court-match-request-basketball.json` e
+`court-match-request-tennis.json`. Poi mandate all'utente.
 
 **Cosa resta dopo la D3/H3**: l'accensione dei sei sport insieme
 (`MATCHES_ON`, `COURT_MATCHES_ON`, dopo il passo 52 del server col sì

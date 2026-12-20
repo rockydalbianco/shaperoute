@@ -1370,19 +1370,19 @@ sì dell'utente) e la copia del sito per la privacy.
 
 **C2 — buche, par e green da OpenStreetMap** (nessuna migrazione):
 
-- [ ] `GET /golf-courses?lat=&lon=`: i campi da golf entro 1 km
+- [x] `GET /golf-courses?lat=&lon=`: i campi da golf entro 1 km
       (`leisure=golf_course`), ognuno col nome e l'id di OSM e le sue buche
       (`golf=hole`: numero da `ref`, `par`), e per le buche col green
       (`golf=green` che contiene la fine della buca, o il più vicino entro
       60 m) i tre punti davanti, centro, dietro. Dal più vicino. Solo con
       l'account.
-- [ ] Una richiesta a Overpass per cella, su disco 30 giorni, anche vuota;
+- [x] Una richiesta a Overpass per cella, su disco 30 giorni, anche vuota;
       lock 5 s, cella senza risposta lasciata stare 5 minuti, 10 al minuto
       per account (429), 503 `map_data_unavailable` quando Overpass non
       risponde: l'app chiede il par a mano e non mostra distanze.
-- [ ] Una buca senza `par` o senza `ref` valido resta fuori (si mette a
+- [x] Una buca senza `par` o senza `ref` valido resta fuori (si mette a
       mano); un campo senza buche resta col nome solo.
-- [ ] Test deterministici della geometria (davanti, centro, dietro) con
+- [x] Test deterministici della geometria (davanti, centro, dietro) con
       Overpass finto; contratto ed esempio in `golf.ts`.
 - [x] **La riga privacy**, chiesta all'utente nelle cinque lingue in
       chiaro: «Sì, approvo» (2026-12-16). La PR della privacy
@@ -1408,18 +1408,18 @@ File della C2: nuovi `services/api/shaperoute_api/golf_courses.py`,
 
 **C3 — l'app, i dati** (nessun testo, nessuna schermata):
 
-- [ ] `api/golfRounds.ts` e `api/golfCourses.ts`, con le guardie sugli
+- [x] `api/golfRounds.ts` e `api/golfCourses.ts`, con le guardie sugli
       esempi del contratto.
-- [ ] `golfState.ts`: le buche, un tocco = un colpo, il putt = un colpo e
+- [x] `golfState.ts`: le buche, un tocco = un colpo, il putt = un colpo e
       un putt, il fairway, «Undo» dell'ultimo tocco, + / −, il par da OSM o
       a mano, i totali, il corpo della richiesta.
-- [ ] `greenDistance.ts`: la buca in corso e la distanza dal GPS a
+- [x] `greenDistance.ts`: la buca in corso e la distanza dal GPS a
       davanti, centro, dietro.
-- [ ] `golfStore.ts` (il giro in corso in un file, per account),
+- [x] `golfStore.ts` (il giro in corso in un file, per account),
       `parMemory.ts` (i par ricordati), `golfOut.ts` (la coda), tutto
       fermo con `GOLF_ON` spento; «Discard» e il cambio account
       (`activitiesDoor.ts`, `phoneOwners.ts`, a turno con H2).
-- [ ] Test deterministici di ogni file.
+- [x] Test deterministici di ogni file.
 
 File della C3: nuovi `apps/mobile/src/golf/` (`golfOn.ts`,
 `golfState.ts`, `greenDistance.ts`, `golfStore.ts`, `parMemory.ts`,
@@ -1429,20 +1429,21 @@ File della C3: nuovi `apps/mobile/src/golf/` (`golfOn.ts`,
 
 **C4 — l'app, le schermate** (spente):
 
-- [ ] Prima del giro: 9 o 18 buche, il campo trovato in OSM (o nessuno).
-- [ ] Dal vivo: «Hole {number}», «Par {number}» (o «Set the par»), il
+- [x] Prima del giro: 9 o 18 buche, il campo trovato in OSM (o nessuno).
+- [x] Dal vivo: «Hole {number}», «Par {number}» (o «Set the par»), il
       tasto grande dei colpi, il tasto dei putt, «Fairway hit» sui par 4 e
       5, «Undo»; la scheda «To the green» con davanti, centro, dietro solo
       se OSM ha il green.
-- [ ] A fine giro: la scorecard a griglia con + / −, totale, sopra o sotto
-      il par, birdie, par, bogey; km, tempo, battito, calorie.
-- [ ] «Oggi»: «Record your round», «Last round», la settimana. «Rounds»:
+- [x] A fine giro: la scorecard a griglia con + / −, totale, sopra o sotto
+      il par, birdie, par, bogey; km, tempo, calorie (il battito no: nessuna
+      fine partita dell'app ha la casella del battito, come il basket).
+- [x] «Oggi»: «Record your round», «Last round», la settimana. «Rounds»:
       giri, «Best round», «Average to par», l'elenco.
-- [ ] La modalità nel guscio (`trainingMode.ts`, `App.tsx`) e la
+- [x] La modalità nel guscio (`trainingMode.ts`, `App.tsx`) e la
       registrazione (`FreeRunScreen.tsx`) come per il basket, a turno.
 - [x] Testi dell'Allegato A; quelli che mancano e tedesco, spagnolo e
       francese col sì dell'utente, prima del codice della C4 (2026-12-17).
-- [ ] Il golf resta «Soon»: nessun cambiamento visibile.
+- [x] Il golf resta «Soon»: nessun cambiamento visibile.
 
 **Risposte dell'utente prima della C4 (2026-12-17, 07:00:38Z)**, una domanda
 per volta:
@@ -1495,12 +1496,26 @@ Parte 2, testi nuovi:
 | Next hole | Buca successiva | Nächstes Loch | Hoyo siguiente | Trou suivant |
 | Previous hole | Buca precedente | Vorheriges Loch | Hoyo anterior | Trou précédent |
 
-**Cosa resta dopo la C** (a fine parte si aggiorna): i passi sul server
-(la migrazione della C1, la rotta della C2: Coordinatore e sì
-dell'utente); la riga privacy nella PR dell'accensione; le foto dal
-simulatore (turno del Coordinatore); l'accensione dei sei sport insieme
-(`GOLF_ON` con `MATCHES_ON` e `COURT_MATCHES_ON`); il post e i badge del
-golf (G); i colpi dal polso (F).
+**C3 e C4 in main / pronte**: C3 = #2340 (80601484). C4 = #2358
+«pronta» a ddee2409 (2026-12-21): schermate in `apps/mobile/src/golf/`
+(`GolfStart`, `GolfLive`, `GolfEnd`, `GolfToday`, `GolfPage`,
+`GolfTabIcon`, `golfText`, `golfMode`, `useGolfRounds`, coi test
+`GolfCards`, `GolfPages`, `golfModeShell`), più `App.tsx`,
+`trainingMode.ts`, `FreeRunScreen.tsx` e il blocco «TASK-552 C4» in
+it/de/es/fr. Con `GOLF_ON` spento il test `golfModeShell` controlla che
+l'app sia quella di oggi (tab Feed · Draw · Messages · Explore · Profile,
+nessuna pagina e nessuna richiesta del golf). «Birdie», «Bogey» e «Green
+in regulation» (Allegato A) non sono usati dalle schermate: restano fuori
+dalle tabelle finché un codice li usa (`tables.test` vieta chiavi
+inutilizzate).
+
+**Cosa resta dopo la C** (aggiornato 2026-12-21): i passi sul server (la
+migrazione della C1, la rotta `/golf-courses` della C2: Coordinatore e sì
+dell'utente) e la copia del sito per la privacy; le foto dal simulatore
+della C4 (turno del Coordinatore); la condizione su Overpass qui sotto;
+l'accensione di `GOLF_ON` **da sola, più tardi, dopo gli altri cinque
+sport** (indicazione dell'utente del 2026-12-17 via la sessione degli
+sport); il post e i badge del golf (G); i colpi dal polso (F).
 
 **Condizione per accendere `GOLF_ON`** (rilettura della #2319, S3): un
 tetto globale alle chiamate a Overpass per celle nuove, condiviso con i

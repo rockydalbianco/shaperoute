@@ -1316,8 +1316,8 @@ apps/mobile/src/activities/ActivityCard.tsx   (il tasto e la pagina)
 Prima del codice: la H2b (#2313, `tennisText.ts`) in `main`, perché la
 pagina usa i suoi testi e segni.
 
-**Esito della D3/H3** (2026-12-18): PR #2334 «pronta» 89c814d1, CI
-verde, diff uguale alla lista approvata (5 file nuovi + `ActivityCard.tsx`).
+**Esito della D3/H3** (2026-12-18): PR #2334 unita a a2ee72bb
+(2026-12-18 06:43Z), CI verde, diff uguale alla lista approvata (5 file nuovi + `ActivityCard.tsx`).
 Nessun testo nuovo. Accordo del Coordinatore con la parte J (campo
 piccolo): la mappa di calore la aggiunge J in `CourtMatchPage.tsx` dopo
 che la #2334 è in `main`; qui nessun segnaposto. Mancano le due foto dal

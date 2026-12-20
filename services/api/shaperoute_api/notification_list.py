@@ -75,8 +75,10 @@ log = logging.getLogger(__name__)
 # (TASK-574 part A), kept 7 days against the bell's KEPT_DAYS; and for a
 # live cheer and its thanks (TASK-592 part B): who cheered is kept 7 days.
 # Nor «started» (TASK-592 part C): read later, it is no longer true.
-# And the safety check-in's (TASK-597, ADR-0463): of an activity under
-# way, read on the phone and in the chat, not a line to find days later.
+# And «Are you OK?» of the safety check-in (TASK-597, ADR-0463): asked of
+# who is out, now, not a line to find later. The warning, «… is OK» and
+# the request to be a contact are in the bell (part A4, the user's choice
+# of 2026-12-12): a contact who missed the push finds them there.
 BELL_KINDS: frozenset[str] = frozenset(get_args(Kind)) - {
     "message",
     "message_request",
@@ -88,8 +90,6 @@ BELL_KINDS: frozenset[str] = frozenset(get_args(Kind)) - {
     "live_cheer_thanks",
     "live_started",
     "safety_check",
-    "safety_alert",
-    "safety_ok",
 }
 KEPT_DAYS = 90
 # The rows older than KEPT_DAYS go at most this often, not with every row
@@ -135,6 +135,12 @@ def extra_of(event: PushEvent) -> dict[str, Any]:
         extra["number"] = event.number
     if event.names is not None:
         extra["names"] = dict(event.names)
+    if event.live_share_id is not None:
+        extra["live_share_id"] = str(event.live_share_id)
+    if event.reason is not None:
+        extra["reason"] = event.reason
+    if event.time is not None:
+        extra["time"] = event.time
     for name in (
         "challenge_id",
         "group_run_id",
@@ -325,6 +331,9 @@ def notification_of(row: Mapping[str, Any], language: Language) -> NotificationB
         group_id=_uuid(extra.get("group_id")),
         yoga_class_id=_uuid(extra.get("yoga_class_id")),
         group_shape_id=_uuid(extra.get("group_shape_id")),
+        live_share_id=_uuid(extra.get("live_share_id")),
+        reason=extra.get("reason"),
+        time=extra.get("time"),
     )
     actor = _person(row)  # type: ignore[arg-type]
     return NotificationBody(

@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import logging
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -27,6 +28,7 @@ from test_push import FakeExpo, push_on, put_token
 from shaperoute_api import safety_checkins
 from shaperoute_api.db import Database
 from shaperoute_api.expo_push import Expo
+from shaperoute_api.notification_list import NotificationList
 from shaperoute_api.push import Pusher
 from shaperoute_api.safety_checkins import (
     ALERT_LINK_LIFE,
@@ -35,6 +37,7 @@ from shaperoute_api.safety_checkins import (
     MAX_ALERT_TRIES,
     MAX_ASK_TRIES,
     MAX_SAVED_CONTACTS,
+    MAX_WARNINGS_PER_ADDRESS,
     NEW_ADDRESSES_PER_DAY,
     NO_MAP_ACTIVITIES,
     NO_STILL_ACTIVITIES,
@@ -78,15 +81,17 @@ class Mailer:
         self.saved: list[tuple[int, str]] = []
         self.letters: list[SafetyLetter] = []
 
-    def added(self, owner_id: int, email: str) -> None:
+    def added(self, owner_id: int, email: str, contact_id: str) -> None:
         self.saved.append((owner_id, email))
 
-    def warn(self, letter: SafetyLetter) -> tuple[str, ...]:
+    def warn(
+        self, letter: SafetyLetter, on_taken: Callable[[str], None] | None = None
+    ) -> tuple[str, ...]:
         self.letters.append(letter)
+        for address in letter.emails:
+            if on_taken is not None:
+                on_taken(address)
         return letter.emails
-
-    def ok(self, letter: SafetyLetter) -> None:
-        self.letters.append(letter)
 
 
 @pytest.fixture(autouse=True)
@@ -122,6 +127,7 @@ def app(
         database, Expo(send=expo), run=lambda task: task(), later=lambda *_: None
     )
     state.safety_mailer = mailer
+    state.test_expo = expo
     return client
 
 
@@ -146,8 +152,15 @@ def phone(app: TestClient, who: Headers, name: str, language: str = "en") -> Non
     put_token(app, who, f"ExponentPushToken[{name}]", language=language)
 
 
-def told(expo: FakeExpo, name: str) -> list[dict[str, Any]]:
-    return [m for m in expo.sent if m["to"] == f"ExponentPushToken[{name}]"]
+def told(expo: FakeExpo, name: str, requests: bool = False) -> list[dict[str, Any]]:
+    """The pushes to `name`; the «… asks you to be a safety contact» ones
+    (part A4) only with `requests`: the other tests count what follows."""
+    return [
+        m
+        for m in expo.sent
+        if m["to"] == f"ExponentPushToken[{name}]"
+        and (requests or m["data"]["kind"] != "safety_request")
+    ]
 
 
 def follow(app: TestClient, follower: Headers, followed: Headers) -> None:
@@ -185,6 +198,23 @@ def at(
     assert answer.status_code == 200, answer.text
 
 
+def accept_all(app: TestClient) -> None:
+    """Every contact saved so far says yes (part A4): the tests of arming
+    and warning start from contacts who accepted."""
+    db = app.app.state.accounts.database  # type: ignore[attr-defined]
+    with db.connect() as conn:
+        conn.execute(
+            "UPDATE safety_contacts SET accepted_at = coalesce(accepted_at, %s)"
+            " WHERE declined_at IS NULL",
+            (START,),
+        )
+
+
+def arm_put(app: TestClient, url: str, **kwargs: Any) -> Any:
+    accept_all(app)
+    return app.put(url, **kwargs)
+
+
 def armed(app: TestClient, who: Headers, live: str, contacts: list[str]) -> Any:
     body = {
         "back_by": BACK_BY.isoformat(),
@@ -192,7 +222,7 @@ def armed(app: TestClient, who: Headers, live: str, contacts: list[str]) -> Any:
         "language": "it",
         "contacts": contacts,
     }
-    return app.put(f"/me/live-shares/{live}/checkin", json=body, headers=who)
+    return arm_put(app, f"/me/live-shares/{live}/checkin", json=body, headers=who)
 
 
 def checkin(app: TestClient, who: Headers, live: str) -> dict[str, Any]:
@@ -212,6 +242,13 @@ def out(app: TestClient, wall: WallClock) -> tuple[Headers, Headers, str]:  # no
     phone(app, bob, "bob", "it")
     by_person = added(app, ada, public_id=public_id(app, bob)).json()["id"]
     by_email = added(app, ada, email=ANNA).json()["id"]
+    # bob says yes in the app; anna's «Accept» is accept_all's (armed).
+    [request] = app.get("/me/safety-requests", headers=bob).json()["requests"]
+    accepted = app.post(f"/me/safety-requests/{request['id']}/accept", headers=bob)
+    assert accepted.status_code == 204
+    # bob's «ada asks you» push is the past: the tests count what follows.
+    expo: FakeExpo = app.app.state.test_expo  # type: ignore[attr-defined]
+    expo.sent[:] = [m for m in expo.sent if m["data"]["kind"] != "safety_request"]
     live = share(app, ada)
     at(app, ada, live, wall, HOME)
     answer = armed(app, ada, live, [by_person, by_email])
@@ -438,10 +475,10 @@ def test_a_check_in_needs_a_share_with_a_map_and_a_time_in_its_life(
         "language": "it",
         "contacts": [contact],
     }
-    answer = app.put(f"/me/live-shares/{live}/checkin", json=late, headers=ada)
+    answer = arm_put(app, f"/me/live-shares/{live}/checkin", json=late, headers=ada)
     assert answer.status_code == 422
     too_far = {**late, "back_by": (START + timedelta(hours=25)).isoformat()}
-    answer = app.put(f"/me/live-shares/{live}/checkin", json=too_far, headers=ada)
+    answer = arm_put(app, f"/me/live-shares/{live}/checkin", json=too_far, headers=ada)
     assert answer.status_code == 422
     unknown = armed(app, ada, live, ["5a1e2b3c-4d5e-4f60-8a7b-9c0d1e2f3a4b"])
     assert unknown.status_code == 404
@@ -682,7 +719,7 @@ def out_again(
         "language": "it",
         "contacts": [contact["id"]],
     }
-    answer = app.put(f"/me/live-shares/{live}/checkin", json=body, headers=ada)
+    answer = arm_put(app, f"/me/live-shares/{live}/checkin", json=body, headers=ada)
     assert answer.status_code == 200, answer.text
     return ada, None, live
 
@@ -754,7 +791,7 @@ def test_a_check_in_warned_cannot_be_armed_again(
         "language": "it",
         "contacts": [contact["id"]],
     }
-    answer = app.put(f"/me/live-shares/{live}/checkin", json=body, headers=ada)
+    answer = arm_put(app, f"/me/live-shares/{live}/checkin", json=body, headers=ada)
     assert answer.status_code == 409
 
 
@@ -929,7 +966,7 @@ def test_a_warned_check_in_cannot_be_armed_again_after_i_ve_arrived(
         "language": "it",
         "contacts": [contact["id"]],
     }
-    answer = app.put(f"/me/live-shares/{live}/checkin", json=body, headers=ada)
+    answer = arm_put(app, f"/me/live-shares/{live}/checkin", json=body, headers=ada)
     assert answer.status_code == 409
 
 
@@ -1381,7 +1418,9 @@ def test_arming_is_limited_per_account(
         "contacts": [contact["id"]],
     }
     codes = [
-        app.put(f"/me/live-shares/{live}/checkin", json=body, headers=ada).status_code
+        arm_put(
+            app, f"/me/live-shares/{live}/checkin", json=body, headers=ada
+        ).status_code
         for _ in range(12)
     ]
     assert 429 in codes
@@ -1484,10 +1523,10 @@ def test_the_back_by_time_leaves_room_before_the_end(
     end = expires_of(database, live)
     body = {"utc_offset_min": 60, "language": "it", "contacts": [contact]}
     tight = {**body, "back_by": (end - 5 * MINUTE).isoformat()}
-    answer = app.put(f"/me/live-shares/{live}/checkin", json=tight, headers=ada)
+    answer = arm_put(app, f"/me/live-shares/{live}/checkin", json=tight, headers=ada)
     assert answer.status_code == 422
     room = {**body, "back_by": (end - 10 * MINUTE).isoformat()}
-    answer = app.put(f"/me/live-shares/{live}/checkin", json=room, headers=ada)
+    answer = arm_put(app, f"/me/live-shares/{live}/checkin", json=room, headers=ada)
     assert answer.status_code == 200, answer.text
 
 
@@ -1713,3 +1752,262 @@ def test_one_mailbox_is_one_contact(
     answer = armed(app, ada, live, [first.json()["id"], str(twin["id"])])
     assert answer.status_code == 200, answer.text
     assert [c["email"] for c in answer.json()["contacts"]] == [ANNA]
+
+
+# --- A contact accepts once (part A4) ---
+
+
+def requests_of(app: TestClient, who: Headers) -> list[dict[str, Any]]:
+    answer = app.get("/me/safety-requests", headers=who)
+    assert answer.status_code == 200, answer.text
+    found: list[dict[str, Any]] = answer.json()["requests"]
+    return found
+
+
+def test_a_person_is_asked_and_can_be_chosen_only_after_saying_yes(
+    app: TestClient,
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+) -> None:
+    ada, bob = person(app, "ada"), person(app, "bob")
+    follow(app, ada, bob)
+    phone(app, ada, "ada", "it")
+    phone(app, bob, "bob", "it")
+    contact = added(app, ada, public_id=public_id(app, bob)).json()
+    assert contact["state"] == "pending"
+    [asked] = told(expo, "bob", requests=True)
+    assert asked["data"] == {"kind": "safety_request"}
+    assert asked["body"] == "ada ti chiede di fare da contatto di sicurezza"
+    [request] = requests_of(app, bob)
+    assert request["person"]["username"] == "ada"
+    live = share(app, ada)
+    at(app, ada, live, wall, HOME)
+    body = {
+        "back_by": BACK_BY.isoformat(),
+        "utc_offset_min": 60,
+        "language": "it",
+        "contacts": [contact["id"]],
+    }
+    pending = app.put(f"/me/live-shares/{live}/checkin", json=body, headers=ada)
+    assert pending.status_code == 422
+    assert "not accepted" in pending.json()["error"]["message"]
+    url = f"/me/safety-requests/{request['id']}/accept"
+    assert app.post(url, headers=bob).status_code == 204
+    assert app.post(url, headers=bob).status_code == 204
+    assert requests_of(app, bob) == []
+    [saved] = app.get("/me/safety-contacts", headers=ada).json()["contacts"]
+    assert saved["state"] == "ok"
+    answer = app.put(f"/me/live-shares/{live}/checkin", json=body, headers=ada)
+    assert answer.status_code == 200, answer.text
+    # Nobody else answers for bob.
+    assert app.post(url.replace("accept", "decline"), headers=ada).status_code == 404
+
+
+def test_a_declined_person_just_stops_showing(
+    app: TestClient,
+    expo: FakeExpo,
+) -> None:
+    ada, bob = person(app, "ada"), person(app, "bob")
+    follow(app, ada, bob)
+    phone(app, ada, "ada", "it")
+    phone(app, bob, "bob", "it")
+    contact = added(app, ada, public_id=public_id(app, bob)).json()
+    [request] = requests_of(app, bob)
+    decline = f"/me/safety-requests/{request['id']}/decline"
+    assert app.post(decline, headers=bob).status_code == 204
+    # Answered: no accepting it after.
+    accept = decline.replace("decline", "accept")
+    assert app.post(accept, headers=bob).status_code == 404
+    assert app.get("/me/safety-contacts", headers=ada).json() == {"contacts": []}
+    # Nothing tells ada (condition 3 of the go for A4).
+    assert told(expo, "ada") == []
+    # Asking again asks nobody: the same contact, still waiting to ada.
+    again = added(app, ada, public_id=public_id(app, bob))
+    assert again.status_code == 200
+    assert again.json()["id"] == contact["id"]
+    assert again.json()["state"] == "pending"
+    assert len(told(expo, "bob", requests=True)) == 1
+    assert requests_of(app, bob) == []
+    # Removing it keeps it declined.
+    gone = app.delete(f"/me/safety-contacts/{contact['id']}", headers=ada)
+    assert gone.status_code == 204
+    assert added(app, ada, public_id=public_id(app, bob)).status_code == 200
+    assert len(told(expo, "bob", requests=True)) == 1
+
+
+def test_a_pending_contact_is_never_warned(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+    mailer: Mailer,
+) -> None:
+    ada, _, live = out(app, wall)
+    # Whatever a check-in's copy says: only a contact who said yes.
+    with database.connect() as conn:
+        conn.execute("UPDATE safety_contacts SET accepted_at = NULL")
+    walking(app, ada, live, wall, BACK_BY)
+    turn(app, database, wall)
+    wall.t += ANSWER_WITHIN
+    turn(app, database, wall)
+    assert [m for m in told(expo, "bob") if m["data"]["kind"] == "safety_alert"] == []
+    assert all(letter.emails == () for letter in mailer.letters)
+
+
+def told_elsewhere(
+    app: TestClient, database: Database, wall: WallClock  # noqa: F811
+) -> None:
+    """Another check-in of ada's that already warned anna."""
+    ada = app.app.state.ada  # type: ignore[attr-defined]
+    [contact] = [
+        c
+        for c in app.get("/me/safety-contacts", headers=ada).json()["contacts"]
+        if c["email"] == ANNA
+    ]
+    other = share(app, ada)
+    at(app, ada, other, wall, HOME)
+    assert armed(app, ada, other, [contact["id"]]).status_code == 200
+    with database.connect() as conn:
+        conn.execute(
+            "UPDATE safety_checkin_contacts SET told_at = %s"
+            " WHERE share_id = %s AND email = %s",
+            (wall.t, other, ANNA),
+        )
+
+
+def late_with_all(
+    app: TestClient,
+    ada: Headers,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> str:
+    """A new share of ada's with all her contacts, late and warned."""
+    live = share(app, ada)
+    at(app, ada, live, wall, HOME)
+    contacts = app.get("/me/safety-contacts", headers=ada).json()["contacts"]
+    body = {
+        "back_by": (wall.t + 30 * MINUTE).isoformat(),
+        "utc_offset_min": 60,
+        "language": "it",
+        "contacts": [c["id"] for c in contacts],
+    }
+    answer = arm_put(app, f"/me/live-shares/{live}/checkin", json=body, headers=ada)
+    assert answer.status_code == 200, answer.text
+    walking(app, ada, live, wall, wall.t + 30 * MINUTE)
+    turn(app, database, wall)
+    wall.t += ANSWER_WITHIN
+    turn(app, database, wall)
+    return live
+
+
+def test_three_warnings_a_day_per_mailbox_and_the_all_clear_still_goes(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+    mailer: Mailer,
+) -> None:
+    ada, _, _ = out(app, wall)
+    app.app.state.ada = ada  # type: ignore[attr-defined]
+    for _ in range(MAX_WARNINGS_PER_ADDRESS - 1):
+        told_elsewhere(app, database, wall)
+    # A new share ends the one before: out()'s too.
+    live = late_with_all(app, ada, database, wall)
+    # The third of the day: anna is written to.
+    [alert] = [letter for letter in mailer.letters if letter.kind == "alert"]
+    assert alert.emails == (ANNA,)
+    # «I'm OK»: «… is OK» goes to her though the day's warnings are used.
+    app.post(f"/me/live-shares/{live}/checkin/ok", json={}, headers=ada)
+    turn(app, database, wall)
+    assert [letter.emails for letter in mailer.letters if letter.kind == "ok"] == [
+        (ANNA,)
+    ]
+    # A fourth warning that day: not to her; bob still.
+    late_with_all(app, ada, database, wall)
+    alerts = [letter for letter in mailer.letters if letter.kind == "alert"]
+    assert len(alerts) == 1
+    assert (
+        len([m for m in told(expo, "bob") if m["data"]["kind"] == "safety_alert"]) == 2
+    )
+
+
+def test_i_ve_arrived_after_a_warning_has_its_own_text(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+    mailer: Mailer,
+) -> None:
+    ada, _, live = warned(app, database, wall)
+    wall.t += 10 * MINUTE
+    assert app.delete(f"/me/live-shares/{live}/checkin", headers=ada).status_code == 204
+    last = told(expo, "bob")[-1]
+    assert last["body"] == "ada è al sicuro: ha chiuso l'attività alle 18:15."
+    turn(app, database, wall)
+    [ok] = [letter for letter in mailer.letters if letter.kind == "ok"]
+    assert ok.arrived is True
+
+
+def test_the_warning_and_the_all_clear_are_in_the_contact_s_bell(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    # The app fixture's own pusher: the bell listens to it as install does.
+    pusher = app.app.state.pusher  # type: ignore[attr-defined]
+    pusher.listeners.append(NotificationList(database, wall).record)
+    ada, bob, live = warned(app, database, wall)
+    app.post(f"/me/live-shares/{live}/checkin/ok", json={}, headers=ada)
+    rows = app.get("/notifications", headers=bob).json()["notifications"]
+    kinds = [row["kind"] for row in rows]
+    assert "safety_alert" in kinds and "safety_ok" in kinds
+    assert "safety_request" in kinds
+    [alert] = [row for row in rows if row["kind"] == "safety_alert"]
+    assert alert["opens"] == {"kind": "safety_alert", "share_id": live}
+    # In the language of bob's account (the bell's), not of his phone.
+    assert alert["text"].startswith("Check on ada:")
+
+
+def test_removing_and_adding_again_rings_once(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+) -> None:
+    # Review of #2361 (a): the push's key is the pair's, not the row's.
+    pusher = app.app.state.pusher  # type: ignore[attr-defined]
+    pusher.listeners.append(NotificationList(database, wall).record)
+    ada, bob = person(app, "ada"), person(app, "bob")
+    follow(app, ada, bob)
+    phone(app, bob, "bob", "it")
+    for _ in range(4):
+        contact = added(app, ada, public_id=public_id(app, bob)).json()
+        gone = app.delete(f"/me/safety-contacts/{contact['id']}", headers=ada)
+        assert gone.status_code == 204
+    contact = added(app, ada, public_id=public_id(app, bob)).json()
+    assert len(told(expo, "bob", requests=True)) == 1
+    rows = app.get("/notifications", headers=bob).json()["notifications"]
+    assert [row["kind"] for row in rows].count("safety_request") == 1
+    # The request bob sees is the last row's: his yes counts.
+    [request] = requests_of(app, bob)
+    assert request["id"] == contact["id"]
+
+
+def test_who_was_warned_still_hears_i_m_ok_after_being_removed(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+) -> None:
+    # Review of #2361 (4): as the email, never held back.
+    ada, bob, live = warned(app, database, wall)
+    [contact] = [
+        c
+        for c in app.get("/me/safety-contacts", headers=ada).json()["contacts"]
+        if c.get("email") is None
+    ]
+    gone = app.delete(f"/me/safety-contacts/{contact['id']}", headers=ada)
+    assert gone.status_code == 204
+    app.post(f"/me/live-shares/{live}/checkin/ok", json={}, headers=ada)
+    kinds = [m["data"]["kind"] for m in told(expo, "bob")]
+    assert kinds == ["safety_alert", "safety_ok"]

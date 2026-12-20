@@ -5546,4 +5546,33 @@ export const FR: Table = {
   "Remove from the outing": "Retirer de la sortie",
   "Remove {name}'s activity from {title}?": "Retirer l'activité de {name} de {title} ?",
   // end of TASK-612 B
+  // TASK-617: src/air/LogbookCard.tsx, LogbookSums.tsx, LogbookPage.tsx
+  Logbook: "Carnet de vol",
+  "This year": "Cette année",
+  "In total": "Au total",
+  "{count} flight": "{count} vol",
+  "{count} flights": "{count} vols",
+  "No flights yet": "Aucun vol pour l'instant",
+  "Partial: your first {count} activities only":
+    "Partiel : seulement tes {count} premières activités",
+  "By year": "Par année",
+  Wings: "Voiles",
+  "No wing": "Sans voile",
+  "Hours of a wing count every flight it is linked to in your gear.":
+    "Les heures d'une voile comptent chaque vol auquel elle est liée dans ton matériel.",
+  "Show all takeoffs": "Voir tous les décollages",
+  // The CSV's headings: src/air/logbookExport.ts
+  "Export CSV": "Exporter en CSV",
+  Date: "Date",
+  "Takeoff time": "Heure de décollage",
+  Wing: "Voile",
+  // end of TASK-617
+  // TASK-592 E1: the cheer from the Live map (texts approved 2026-12-08 and 2026-12-20)
+  Cheer: "Encourager",
+  "Bravo!": "Bravo !",
+  "Go!": "Allez !",
+  "Cheer sent": "Encouragement envoyé",
+  "You can cheer again in {minutes} min":
+    "Tu pourras encourager à nouveau dans {minutes} min",
+  // end of TASK-592 E1
 };

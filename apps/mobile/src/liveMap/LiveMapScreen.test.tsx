@@ -23,9 +23,17 @@ jest.mock("expo-location", () => ({
 }));
 jest.mock("react-native-webview");
 jest.mock("../liveShare/LiveViewScreen", () => ({
-  LiveViewScreen: ({ shareId, name }: { shareId: string; name: string }) => {
+  LiveViewScreen: ({
+    shareId,
+    name,
+    cheerTo,
+  }: {
+    shareId: string;
+    name: string;
+    cheerTo?: string;
+  }) => {
     const { Text } = jest.requireActual("react-native");
-    return <Text>{`watching ${name} ${shareId}`}</Text>;
+    return <Text>{`watching ${name} ${shareId} cheering ${cheerTo}`}</Text>;
   },
 }));
 
@@ -148,8 +156,14 @@ test("a tap on who one follows opens their card and marks them; «Watch live» o
   expect(sent("select").at(-1)).toContain(
     `window.liveMap.select("${ADA.person.public_id}")`,
   );
+  expect(screen.getByRole("button", { name: "Cheer" })).toBeOnTheScreen();
   await fireEvent.press(screen.getByRole("button", { name: "Watch live" }));
-  expect(screen.getByText(`watching Ada_runs ${ADA.share_id}`)).toBeOnTheScreen();
+  // The live, with «Cheer» to the same person.
+  expect(
+    screen.getByText(
+      `watching Ada_runs ${ADA.share_id} cheering ${ADA.person.public_id}`,
+    ),
+  ).toBeOnTheScreen();
   await fireEvent.press(screen.getByRole("button", { name: "Message" }));
   expect(taps.message).toHaveBeenCalledWith(ADA.person);
   await fireEvent.press(screen.getByRole("button", { name: "Profile" }));
@@ -170,6 +184,8 @@ test("anybody else: an approximate position, and no way to their live", async ()
   expect(screen.queryByRole("button", { name: "Watch live" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Message" })).toBeNull();
   expect(screen.getByRole("button", { name: "Profile" })).toBeOnTheScreen();
+  // A stranger may be cheered too (the user's choice 6).
+  expect(screen.getByRole("button", { name: "Cheer" })).toBeOnTheScreen();
 });
 
 test("somebody whose live ended leaves the map and their card closes", async () => {

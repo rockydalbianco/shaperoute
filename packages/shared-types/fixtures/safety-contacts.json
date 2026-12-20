@@ -22,6 +22,12 @@
       "person": null,
       "email": "luca.bianchi@example.com",
       "state": "stopped"
+    },
+    {
+      "id": "8d4b5e6f-7081-4c93-9daf-2f3a4b5c6d7e",
+      "person": null,
+      "email": "giulia.neri@example.com",
+      "state": "pending"
     }
   ]
 }

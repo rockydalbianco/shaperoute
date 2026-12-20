@@ -1,8 +1,8 @@
 # TASK-612 — «Chi c'era»: l'uscita di gruppo finita tiene le attività di chi è venuto
 
-**Stato**: In corso · parte 0 chiusa il 2026-12-16; parte A = PR #2364
-«pronta» 635987bc (2026-12-18, passo 53); privacy = PR #2359 «pronta»
-c0eba2bb; prossimo: la parte B (app) al via del Coordinatore
+**Stato**: In corso · parte 0 chiusa il 2026-12-16; parte A = #2364 e
+privacy = #2359, in `main`; parte B = PR #2376 in bozza (2026-12-21),
+aspetta le foto al simulatore; poi OTA e la parte C (accensione)
 **Fase**: 5 · **Branch**: `docs/TASK-612-part-0` (spinto senza PR, nel lotto
 del Coordinatore)
 **ADR**: ADR-0476 · **Migrazione**: `0127_group_run_attended.sql`, solo
@@ -296,6 +296,32 @@ Dopo TASK-610 A (#2318) e B, che toccano gli stessi file delle uscite:
   2026-12-18, «Sì, approvo»), data 18 dicembre.
 - **Parte B** (app, dietro `WHO_WAS_THERE_ON`): prima di 610 B2, al via del
   Coordinatore; usa la route dei numeri qui sopra.
+
+### 9e. La parte B (2026-12-21)
+
+- **PR #2376**, bozza, branch `feat/TASK-612-b-who-was-there-app`, dietro
+  `WHO_WAS_THERE_ON = false` (`groupRuns/attended/attendedOn.ts`). Lista
+  approvata dal Coordinatore (fork 7, «VIA» del 2026-12-21).
+- **Cosa c'è**: tipi `shared-types/src/groupRunAttended.ts` (+ 3 fixture);
+  `attendedApi.ts`; `useWhoWasThere` con `AttendedCard` («Was this the
+  outing?» in cima alla pagina, a chi andava o organizzava) e
+  `WhoWasThere` (volti, «N were there», le linee colorate su una **mappa
+  vera**, risposta B1, «I was there» con la scelta fra le attività che
+  combaciano, «Remove my activity» / «Remove from the outing» con
+  conferma); `useAttendedCounts` per «N were there» sotto le carte di
+  «Past outings». La mappa ha una prop nuova `people` (`MapView.tsx`,
+  layer `people` in `mapPage.ts`, `showPeople` in `messages.ts`), che
+  inquadra linee, percorso e ritrovo. Le 15 traduzioni approvate.
+- **Scelte dell'agente su delega**: i colori sono quelli dei pezzi di una
+  sfida (`PERSON_COLORS`, ADR-0255), nell'ordine in cui le attività sono
+  state aggiunte; dopo un «No» la card passa subito alla prossima attività,
+  senza rileggere; il post si apre col `drawingsDoor` sopra la pagina.
+- **In più**: corretto il test instabile della parte A
+  `test_a_block_either_way_leaves_it_out` (ordine con `sorted`).
+- **Dove si riparte**: CI verde sulla bozza → foto al simulatore al turno
+  del Coordinatore (dopo 619 B e 622) → «pronta» → OTA (sì di Luca) →
+  parte C: `WHO_WAS_THERE_ON = true` e `SHAPEROUTE_WHO_WAS_THERE_ASK=1`
+  dopo la prova sul telefono con due account (passo 53 del server prima).
 
 ## File (mandati al Coordinatore il 2026-12-16, prima del codice)
 

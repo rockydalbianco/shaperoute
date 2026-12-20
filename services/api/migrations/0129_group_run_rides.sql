@@ -18,7 +18,7 @@ CREATE TABLE group_run_rides (
     created_at timestamptz NOT NULL,
     updated_at timestamptz NOT NULL,
     PRIMARY KEY (group_run_id, user_id),
-    CONSTRAINT group_run_rides_seats_check CHECK (
+    CONSTRAINT group_run_rides_kind_seats_check CHECK (
         (kind = 'drive' AND seats IS NOT NULL) OR (kind = 'need' AND seats IS NULL)
     )
 );

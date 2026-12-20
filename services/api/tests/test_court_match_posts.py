@@ -29,6 +29,7 @@ from shaperoute_api.court_match_posts import (
     NO_COURT_MATCH_POST,
     CourtMatchPostBody,
 )
+from shaperoute_api.court_matches import READS_COURT_HEAT
 from shaperoute_api.reads import INDOOR_COURT, READS_HEADER
 
 FIXTURES = (
@@ -80,6 +81,13 @@ def test_the_example_is_what_the_endpoint_answers() -> None:
         tennis["format"],
     )
     assert [set_.model_dump() for set_ in body.sets or []] == tennis["sets"]
+    # Part J1: the court and heat map of the request with them.
+    heated = _load("court-match-request-heat.json")
+    assert example_post["court"] == heated["court"]
+    assert example_post["heat"] == heated["heat"]
+    # Without them, they are left out, not null.
+    plain = body.model_copy(update={"court": None, "heat": None})
+    assert not {"court", "heat"} & set(plain.model_dump(mode="json"))
 
 
 def test_one_query_a_post() -> None:
@@ -209,3 +217,29 @@ def test_a_match_indoors_only_for_an_app_that_reads_indoor_court(
     assert (got["indoor"], got["score_us"], got["points"]) == (True, 58, 8)
     for headers in (reader, reading(reader, NO_COURT_APP)):
         assert client.get(path, headers=headers).status_code == 404
+
+
+def test_the_court_and_heat_map_only_for_an_app_that_reads_them(
+    client: TestClient,  # noqa: F811
+) -> None:
+    me, reader = signed_up(client, 1), signed_up(client, 2)
+    played(client, me, "tennis")
+    heated = _load("court-match-request-heat.json")
+    kept = client.put(
+        f"/me/court-matches/{KEYS[0]}",
+        json=heated,
+        headers=reading(me, f"{COURT_APP},{READS_COURT_HEAT}"),
+    )
+    assert kept.status_code == 201, kept.text
+    drawing_id = drawing_of(client, me, KEYS[0])
+    path = f"/drawings/{drawing_id}/court-match"
+    answer = client.get(
+        path, headers=reading(reader, f"{COURT_APP},{READS_COURT_HEAT}")
+    )
+    assert answer.status_code == 200, answer.text
+    assert answer.json()["court"] == heated["court"]
+    assert answer.json()["heat"] == heated["heat"]
+    # An app of before has the answer of before: no court, no heat map.
+    before = client.get(path, headers=reading(reader))
+    assert before.status_code == 200, before.text
+    assert not {"court", "heat"} & set(before.json())

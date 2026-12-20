@@ -1,20 +1,24 @@
 import {
   COURT_FORMATS,
   COURT_GAMES_MAX,
+  COURT_HEAT_ZONE_MAX_S,
+  COURT_HEAT_ZONES,
   COURT_SCORE_MAX,
   COURT_SPORTS,
   type CourtMatchPost,
   type CourtSet,
+  PITCH_SOURCES,
 } from "@shaperoute/shared-types";
 
 import { type AccountOutcome, ask } from "./accounts";
-import { isArrayOf, isNullable, isRecord, isString } from "./guards";
+import { isArrayOf, isFiniteNumber, isNullable, isRecord, isString } from "./guards";
 
 /**
  * The match of a basketball, tennis or padel post on the API (TASK-552
  * part L, ADR-0436): GET /drawings/{id}/court-match, the score, the teams,
  * the sets of tennis and padel and the player's own points of basketball,
- * for whoever sees the post. The body is
+ * for whoever sees the post; with READS_COURT_HEAT said (part J1), the
+ * court and its heat map when the match keeps them. The body is
  * packages/shared-types/fixtures/court-match-post.json.
  */
 
@@ -34,6 +38,40 @@ function isSet(value: unknown): value is CourtSet {
 
 const isText = isNullable(isString);
 
+function isCorner(value: unknown): boolean {
+  return (
+    Array.isArray(value) &&
+    value.length === 2 &&
+    isFiniteNumber(value[0]) &&
+    isFiniteNumber(value[1])
+  );
+}
+
+function isCourt(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    Array.isArray(value.corners) &&
+    value.corners.length === 4 &&
+    value.corners.every(isCorner) &&
+    (PITCH_SOURCES as readonly unknown[]).includes(value.source)
+  );
+}
+
+/** Part J1: none, or the court with its heat map of the sport's zones. */
+function isCourtHeat(body: Record<string, unknown>): boolean {
+  if (body.court === undefined && body.heat === undefined) {
+    return true;
+  }
+  const zones = (COURT_HEAT_ZONES as Record<string, number>)[String(body.activity)];
+  return (
+    zones !== undefined &&
+    isCourt(body.court) &&
+    Array.isArray(body.heat) &&
+    body.heat.length === zones &&
+    body.heat.every((s) => isWhole(s, COURT_HEAT_ZONE_MAX_S))
+  );
+}
+
 export function isCourtMatchPost(body: unknown): body is CourtMatchPost {
   return (
     isRecord(body) &&
@@ -46,7 +84,8 @@ export function isCourtMatchPost(body: unknown): body is CourtMatchPost {
     isWhole(body.score_us, COURT_SCORE_MAX) &&
     isWhole(body.score_them, COURT_SCORE_MAX) &&
     isNullable(isArrayOf(isSet))(body.sets) &&
-    (body.points === null || isWhole(body.points, COURT_SCORE_MAX))
+    (body.points === null || isWhole(body.points, COURT_SCORE_MAX)) &&
+    isCourtHeat(body)
   );
 }
 

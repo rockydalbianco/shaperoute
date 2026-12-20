@@ -1,4 +1,4 @@
-import type { CourtFormat, CourtSet, CourtSport } from "./match.ts";
+import type { CourtFormat, CourtSet, CourtSport, MatchPitch } from "./match.ts";
 
 /**
  * GET /drawings/{id}/court-match (TASK-552 part L, ADR-0436): what the post
@@ -6,7 +6,8 @@ import type { CourtFormat, CourtSet, CourtSport } from "./match.ts";
  * run's time and metres, to whoever sees the drawing, from an app that
  * reads its run (a match indoors only for one that reads `indoor_court`).
  * 404 for a drawing not seen, one that is not there, or of a run without
- * its match. Its own endpoint, apart from football's /match: an app of
+ * its match. To an app that says READS_COURT_HEAT (part J1), also the
+ * court and its heat map, when the match keeps them. Its own endpoint, apart from football's /match: an app of
  * before never asks it. Never the position, the taps one by one or the
  * periods: the post does not show them. fixtures/court-match-post.json.
  */
@@ -25,4 +26,9 @@ export interface CourtMatchPost {
   sets: CourtSet[] | null;
   /** Basketball: the player's own points, from the taps; null otherwise. */
   points: number | null;
+  /** Part J1: only to an app that says READS_COURT_HEAT, and only when the
+   * match keeps a court (basketball or tennis); left out otherwise. */
+  court?: MatchPitch;
+  /** With `court`: the seconds in each of COURT_HEAT_ZONES. */
+  heat?: number[];
 }

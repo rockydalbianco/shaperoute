@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import heated from "../fixtures/court-match-request-heat.json" with { type: "json" };
 import post from "../fixtures/court-match-post.json" with { type: "json" };
 import tennis from "../fixtures/court-match-request-tennis.json" with { type: "json" };
 import {
   COURT_GAMES_MAX,
+  COURT_HEAT_ZONE_MAX_S,
+  COURT_HEAT_ZONES,
   COURT_RULES,
   COURT_SCORE_MAX,
   COURT_SPORTS,
@@ -27,6 +30,11 @@ test("the example match of a post is of the contract", () => {
     assert.ok(set.us <= COURT_GAMES_MAX && set.them <= COURT_GAMES_MAX);
   }
   assert.equal(match.points, null);
+  // Part J1: the court and heat map the match keeps, as it was sent.
+  assert.deepEqual(match.court, heated.court);
+  assert.deepEqual(match.heat, heated.heat);
+  assert.equal(match.heat?.length, COURT_HEAT_ZONES.tennis);
+  assert.ok((match.heat ?? []).every((s) => s >= 0 && s <= COURT_HEAT_ZONE_MAX_S));
 });
 
 test("it shows nothing the post does not", () => {

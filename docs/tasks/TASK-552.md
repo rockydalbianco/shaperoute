@@ -2536,9 +2536,25 @@ Tre fatti per il motore:
   «block» e «round»): una lettera si legge da circa 8 m di altezza (il GPS
   buono sbaglia di circa 3 m); 40×20: GO, CIAO, GOAL 0,84–0,90, lettere
   16–9 m; 100×60: CAMPIONI 0,95, lettere 13 m.
-- I-2 — quali forme: *(in attesa)*
-- I-3 — il numero di maglia scritto a mano: *(in attesa)*
-- I-4 — da dove si parte nel menu, e come si salva la corsa: *(in attesa)*
+- **I-2 — quali forme** (2026-12-17): alla proposta «sui campi grandi
+  cinque forme del catalogo, cuore, stella, pallone, coppa e medaglia,
+  senza disegnarne di nuove» l'utente: «continua». Quindi le forme sono
+  `heart`, `star`, `ball`, `trophy`, `medal` (già in `shapes/`). Misura
+  (`out/TASK-552-I/results/catalog.csv`, GPS buono, Hausdorff, 60×40 →
+  100×60): cuore 0,82 → 0,87; stella 0,81 → 0,90; pallone 0,84 → 0,91;
+  coppa 0,88 → 0,92; medaglia 0,90 → 0,93.
+- **I-3 — il numero di maglia** (2026-12-17): alla proposta «dopo il
+  campo si sceglie "Numero" e si scrive col tastierino un numero da 1 a 99,
+  senza lista né suggerimenti; vale su tutti i campi, anche i piccoli»
+  l'utente: «Sì». Misura: i numeri a due cifre 100 % riconoscibili sui
+  65 campi veri col GPS buono.
+- **I-4 — dove si parte e come si salva** (2026-12-17): alla proposta
+  «nella pagina Partite, accanto all'inizio della partita, un pulsante
+  "Draw on the pitch"; poi il campo come per la partita (mappa o due
+  tocchi), la forma, il numero o la parola, l'anteprima coi metri, "Start";
+  la corsa si salva come **corsa** col suo disegno, non come partita, e nel
+  Feed esce come gli altri disegni, senza punteggio per ora» l'utente:
+  «Sì». Il testo del pulsante si chiede con gli altri testi della parte I3.
 
 #### Le parti
 
@@ -2557,7 +2573,15 @@ services/route-engine/tests/test_pitch_shape.py        (nuovo)
 services/route-engine/tests/test_numbers.py            (nuovo)
 services/api/shaperoute_api/route_store.py             (PITCH_ONLY fra i file mai tenuti)
 services/api/tests/test_pitch_fingerprint.py           (nuovo: nessun modulo che disegna altro li importa; impronta ferma)
+apps/mobile/assets/engine/engine.zip                   (ricostruito per ultimo: contiene tutto il motore)
 ```
+
+Stato 2026-12-17: il codice c'è in locale, commit `af179363` sul ramo
+`feat/TASK-552-i1-pitch-shape-engine` nel worktree `tmp/task-552-i1`, **non
+pushato**. Il motore è di 601 B1 (engine.zip e impronta): al «turno tuo» si
+unisce main, si ricostruisce `engine.zip` (`tools/phone_engine`), si fa il
+push e si apre la PR. `plan_on_pitch` disegna anche le parole (scelta I-1,
+lettere «block» di words.py) e rifiuta lettere o cifre sotto 8 m.
 
 - [ ] La forma sta tutta nel rettangolo ristretto di 2 m, il più grande
       possibile, coi lati del campo; chiusa, parte e finisce nello stesso
@@ -2609,10 +2633,16 @@ apps/mobile/src/pitchDraw/*.test.ts(x)                 (nuovi)
 - [ ] Prova sul telefono su un campo vero (Levico o Caldonazzo) prima
       dell'accensione: la corsa vera deve somigliare al banco.
 
-#### Cosa resta (2026-12-16)
+#### Cosa resta (2026-12-17)
 
-- Le scelte I-1…I-4 dell'utente.
-- Il foglio delle cifre all'utente.
+- Scelte I-1…I-4 prese (sopra).
+- **Cifre approvate** (2026-12-17, ADR-0036): sul foglio
+  `out/TASK-552-I/results/digits.svg.png` (cifre a sette segmenti, un
+  tratto, ripassato; nei numeri a due cifre il raccordo corre lungo la
+  base) l'utente: «Sì, approvo». In I1 `numbers.json` le copia da
+  `out/TASK-552-I/digits_sheet.py` (W = 0,6; GAP = 0,35).
+- Dove si riparte: da questa sezione e da `out/TASK-552-I/RISULTATI.md`;
+  la sessione del banco è chiusa il 2026-12-17.
 - I1 al turno del motore; poi I2, I3; la prova sul telefono;
   l'accensione col sì dell'utente.
 

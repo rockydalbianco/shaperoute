@@ -25,6 +25,11 @@ test("the example is a match of a post, of tennis and of basketball", () => {
   expect(isCourtMatchPost(post)).toBe(true);
   expect(isCourtMatchPost(BASKETBALL)).toBe(true);
   expect(isCourtMatchPost(WITHOUT_COURT)).toBe(true);
+  // A court kept without its heat map, of padel too.
+  expect(isCourtMatchPost({ ...post, heat: undefined })).toBe(true);
+  expect(
+    isCourtMatchPost({ ...post, activity: "padel", format: null, heat: undefined }),
+  ).toBe(true);
   expect(isCourtMatchPost({ ...WITHOUT_COURT, activity: "padel", format: null })).toBe(
     true,
   );
@@ -43,7 +48,6 @@ test.each([
   ["sets not a list", { sets: { us: 6, them: 4 } }],
   ["points not whole", { points: 2.5 }],
   ["no points", { points: undefined }],
-  ["a court without its heat map", { heat: undefined }],
   ["a heat map without its court", { court: undefined }],
   ["a heat map of a zone less", { heat: post.heat.slice(1) }],
   ["a heat map below zero", { heat: post.heat.map(() => -1) }],

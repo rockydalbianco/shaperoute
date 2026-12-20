@@ -727,6 +727,7 @@ lasciando le righe d'indice.
 - ADR-0473 — Le uscite di gruppo che si ripetono (TASK-610): una regola (`group_run_series`: ogni 1 o 2 settimane, giorno e ora nel fuso IANA di chi crea) e le date generate come righe vere di `group_runs`, idempotenti su `(series_id, series_n)`; le 19:00 restano le 19:00 col cambio dell'ora; «solo questa data» o «questa e le prossime»; nessuna push per le date generate; solo admin e co-admin, ogni 1 o 2 settimane, senza fine, le prossime 2 date; spento di default · 2026-12-16 · Accettata
 - ADR-0475 — La sagoma muscoli più divisa (TASK-619): da 17 a 22 muscoli, la schiena in cinque (trapezi superiori, schiena centrale, dorsali, lombari, deltoidi posteriori), petto alto, deltoidi anteriori e laterali, flessori dell'anca, soleo; ogni muscolo con una forma sua (`Shape` con rotazione); chiavi vecchie tutte tenute; la % settimanale divisa per 22 · 2026-12-16 · Accettata
 - ADR-0474 — Il post della palestra nel Feed (TASK-620): riepilogo stile Apple Fitness con muscoli, tempo, energia e kg sollevati, livelli nuovi in evidenza, ogni esercizio con l'omino animato e le serie, 5 poi «+ N more»; foto intere in pagina 4:5; sostituisce nel Feed il riquadro di ADR-0327 · 2026-12-16 · Attiva
+- ADR-0476 — «Who was there» (TASK-612): un'uscita di gruppo cominciata lega le attività di chi è venuto solo col «Yes» di ognuno, per id e mai copiate (`group_run_attended`, 0127); nome, foto, sport, distanza e linea solo ai membri del gruppo, da fuori solo il numero; mai tempi, passo, battito; si toglie sempre, admin e co-admin tolgono quelle degli altri, chi lascia il gruppo perde i suoi legami; una sola push di richiesta per persona e uscita · 2026-12-16 · Accettata
 
 ## Voci nuove
 
@@ -972,6 +973,51 @@ senza un riepilogo, e con zero serie il giallo restava su «Save».
 
 **Conseguenze**: quattro testi nuovi in cinque lingue; nessuna
 dipendenza, niente di nativo, niente sul server: arriva con un OTA.
+
+## ADR-0476 — «Who was there»: l'uscita di gruppo lega le attività di chi è venuto, solo col «Yes» di ognuno
+
+**Stato**: Accettata · 2026-12-16 · TASK-612 (parte 0, soli documenti).
+Numero dal Coordinatore (fork 7). Le scelte D1–D5, i testi e la frase della
+privacy sono **dell'utente** (2026-12-16, `tasks/TASK-612.md`, «Risposte
+dell'utente»); il resto è **deciso dall'agente su delega dell'utente**.
+
+**Contesto**: un'uscita di gruppo finita (TASK-495, ADR-0402) oggi non dice
+chi c'era; TASK-309 lasciava fuori il legame fra corse fatte e corsa di
+gruppo. L'attività è un dato personale, spesso privata (`only_me`).
+
+**Decisione**:
+- **Un legame, non una copia**: `group_run_attended` (migrazione 0127,
+  solo additiva) tiene uscita, persona e `run_id`; una attività per persona
+  e uscita, un'uscita per attività; tutto `ON DELETE CASCADE`. I «No» alla
+  card in `group_run_attended_no`; la push data in
+  `group_run_going.attended_asked_at`.
+- **Il consenso è il legame**: nasce solo col «Yes» (o con «I was there»)
+  di chi ha fatto l'attività, uscita per uscita; si toglie sempre.
+  L'attività non cambia visibilità e non entra nel Feed.
+- **Combacia** un'attività propria partita fra 1 ora prima e 3 ore dopo
+  l'inizio, la cui traccia passa a meno di 1 km dal ritrovo, di un'uscita di
+  un gruppo cominciata da al più 30 giorni; lo sport non si controlla.
+- **Chi può** (D1): ogni membro del gruppo che vede l'uscita.
+- **Cosa si vede** (D2, D3): ai soli membri nome, foto, sport, distanza e
+  linea sulla mappa dell'uscita; da fuori solo il numero; mai ora di
+  partenza, tempi, passo, battito, foto; il post solo se già visibile.
+  Blocchi e nascosti come i volti di «I'm going».
+- **Togliere** (D5): chi l'ha aggiunta, sempre; admin e co-admin quella
+  degli altri (ruolo nel `WHERE`); chi lascia il gruppo o è rimosso perde i
+  suoi legami (cancellati in `cancel_outings_of`, e filtrati in lettura).
+- **La push** (D4): `group_run_attended_ask`, una sola per persona e
+  uscita, fra 3 e 27 ore dopo l'inizio, a chi andava o organizzava e ha
+  un'attività che combacia non aggiunta; mai con le push spente o «Mute».
+- **Rotte** `/group-runs/{id}/attended`: 401 senza sessione, 404 a chi
+  non è membro, proprietario e ruolo nel `WHERE`.
+- **Interruttori**: `WHO_WAS_THERE_ON` nell'app e `WHO_WAS_THERE_ASK` sul
+  server, spenti fino alla prova sul telefono e al sì dell'utente.
+
+**Conseguenze**: nessuna dipendenza, nessun nativo, nessun motore: server
+(un passo col sì dell'utente) e OTA. Tocca `group_runs.py`, `push.py`,
+`app.py`, `data_copy.py` dopo TASK-610 A, e `GroupRunPage.tsx`,
+`GroupOutings.tsx` dopo 610 B. La frase della privacy online prima
+dell'OTA che accende.
 
 ## ADR-0471 — Sport nuovi adatti alla forma: riusare le reti dove si può, una rete nuova solo per il cicloturismo
 

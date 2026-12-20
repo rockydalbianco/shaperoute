@@ -101,6 +101,11 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   domani 9–18 ogni 3 ore, riga di avviso, testi approvati). A = #2315
   (spenta). Prossimo: foto dal simulatore, accensione col sì dell'utente.
   File: `takeoffs/` (#2315) · `tasks/TASK-609.md`
+- **TASK-612 — «Who was there»: l'uscita di gruppo tiene le attività di chi
+  è venuto** · ADR-0476; parte 0 (solo documenti) chiusa il 2026-12-16:
+  D1–D5, testi e frase della privacy approvati. Prossimo: A (server,
+  migrazione 0127) al via del Coordinatore, dopo 610 A e B. File: — ·
+  `tasks/TASK-612.md`
 - **TASK-605 — Sport nuovi adatti alla forma** · ADR-0471; parte 0
   (solo documenti) chiusa il 2026-12-10, sette scelte e testi approvati:
   e-bike, orienteering, ghiaccio (solo registrato), corsa sul prato,

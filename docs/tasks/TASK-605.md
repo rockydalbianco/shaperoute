@@ -1,10 +1,9 @@
 # TASK-605 — Sport nuovi adatti alla forma: e-bike, cicloturismo, orienteering, ghiaccio, corsa sul prato
 
-**Stato**: In corso · parte 0 (solo documenti) chiusa il 2026-12-10, le
-sette scelte dell'utente scritte qui; prossimo: il via del Coordinatore per
-la parte A (e-bike)
-**Fase**: 5 · **Branch**: `docs/TASK-605-part-0` (spinto senza PR, nel lotto
-del Coordinatore)
+**Stato**: In corso · A1, A1b, A2, A2b in `main`; server ai passi 52 e 53;
+poi l'accensione col sito (vedi «Dove si riparte»)
+**Fase**: 5 · **Branch**: `feat/TASK-605-a1-e-bike` (A1); documenti su
+`docs/TASK-605-a1-notes` (spinto senza PR, nel lotto del Coordinatore)
 **ADR**: ADR-0471 (proposta) · numeri dal Coordinatore (fork 6)
 **Migrazione**: `0120_e_biking.sql` per la parte A (Coordinatore, fork 6,
 2026-12-12: la `0119` passa a TASK-533 G2b, la vela, che entra prima e
@@ -399,6 +398,104 @@ Condizioni del Coordinatore:
    contratto, come per la vela.
 4. L'impronta invariata si mostra: `test_same_routes` verde senza righe in
    `SAME_ROUTES_AS` (`walking.py` è in `WALK_ONLY`).
+
+## A1 — com'è andata e cosa passa ad A2/A3 (2026-12-16)
+
+- **PR #2326** (`feat/TASK-605-a1-e-bike`, head `a71e8b49`), dal turno del
+  motore su `main` `c7615a91`. Motore (`walking.py`), contratto, API
+  (`EBikeRide`, record suoi, `0120_e_biking.sql`), `X-MuW-Reads` (le app
+  vecchie non la ricevono mai, prova nel test), profilo nascosto nell'app,
+  `engine.zip`. `test_same_routes` verde senza righe in `SAME_ROUTES_AS`.
+  Rilettura indipendente: «non blocca» (`out/coordinatore/review-2326.md`).
+- **File in più**, approvati dal Coordinatore: `sport_words.py`,
+  `settings/sport.ts` (`NOT_YET`: niente ricerca né modulo per pubblicare),
+  `sportSigns/sportIcons.ts` + `assets/ui/sports/e-bike*.png`, `sports.json`
+  e `Localizable.strings` dell'orologio rigenerati (`onWatch: false`), i test
+  di elenchi e delle migrazioni di prima. `gallery_page.py` non toccato: va
+  con A3.
+- **Il segno**: la bici di Lucide con un fulmine, disegnato da
+  `out/TASK-605/icons/draw.py`; l'utente l'ha approvato il 2026-12-16
+  («Sì, va bene»).
+- **Il nome** in A1 è «E-bike» fisso, non `tLater`: i test del sito
+  (`guide.test`, `post.test`) chiedono sulla guida pubblica ogni sport che
+  ha il nome in `tLater`, e `gallery.test` vuole i nomi di
+  `gallery_page.py` uguali a quelli del sito.
+- **Server**: la `0120` va nel passo 52, col sì dell'utente.
+
+Da fare in A2/A3 (dalla rilettura del Coordinatore):
+
+1. A2 rimette `tLater("E-bike")`: allora `guide.test` e `post.test` del sito
+   chiedono l'e-bike. A2 porta le 4 chiavi i18n **e** le righe del sito di
+   A3 (`site/p/texts.js`, `site/content.js`, `gallery_page.py`) nella stessa
+   PR, oppure A3 va prima.
+2. `E_BIKING` dell'app non ha `network: "bike"`: sul telefono non si
+   disegna, mentre qui si dice di sì. Entra nella lista di A2.
+3. Prima dell'accensione: una prova che un'app vecchia non si rompe con
+   un'attività che non conosce in `planned_lives` e `group_shapes`, dove
+   non c'è il filtro `X-MuW-Reads`.
+4. Piccole: `safety_email.SPORTS` senza `e_biking` (la mail esce senza il
+   nome dello sport); sulla mappa Live il tono è «other».
+5. `gym_plans.py` (l'id «ebike» di «Settings») va con A2.
+
+## A1b e A2 — com'è andata (2026-12-17)
+
+- **A1** in `main` a `9c7069d0` (#2326). La `0120` e `engine.zip` vanno sul
+  server al passo 52.
+- **A1b = #2348**, una PR del server a sé (punto 3 sopra). Nel Feed, la riga
+  Live delle app OTA 39–43 e 1.2.2 (`LivesRow.tsx`, TASK-468) chiama
+  `activityName` → `profileOf`, che lancia un errore su uno sport che
+  l'app non conosce. Ora `GET /lives` e `GET /users/{id}/lives` filtrano
+  con `reads.sql("activity")` (`Shown`, lo stesso helper del Feed); prova
+  in `test_e_biking_old_apps.py`. Le forme di gruppo sono sicure
+  (`findProfile`, `sameSport` su stringhe, segno che ripiega sulla corsa).
+  Va al **passo 53, prima dell'accensione**.
+- **A2 = #2357**, in `main` a `975443ca`: riga «E-bike» «Soon» dopo «Gravel»; `network: "bike"`;
+  gruppi, import (`e_biking` solo a sport pronto, prima `cycling`), post,
+  record, stretching; `activityName` ripiega su «Activity»; una chiave
+  i18n `"E-bike"` nelle 4 lingue (turno i18n del Coordinatore).
+- **Scelta dell'utente (2026-12-17): «Sì, all'accensione»**. Il sito nomina
+  l'e-bike solo quando è accesa. Fino ad allora, nell'app il nome resta
+  «E-bike» fisso, non `tLater`.
+- **PR di accensione** (dopo i passi 52 e 53, col sì dell'utente sulle
+  schermate):
+  - `ready: true`;
+  - `tLater("E-bike")`;
+  - `site/p/texts.js` e `site/content.js` con «30 sports» (anche
+    `site/index.html`);
+  - `gallery_page.py`.
+- **`safety_email.py`**: la riga dell'e-bike in una PR piccola quando la
+  597 A4 è in `main` (Coordinatore, 2026-12-17).
+- **Scelta dell'utente (2026-12-17): «Sì, conta»**. Un giro in e-bike conta
+  come uscita in bici nei piani di allenamento. **A2b = #2362**:
+  `gym_plans.COUNTED_AS = {"e_biking": "cycling"}` è l'unica fonte;
+  `gym_calendar.py` fa un giorno «bike» anche con un giro in e-bike;
+  `gym/outingHistory.ts` mette l'e-bike nei traguardi di bici, gravel e MTB.
+  Gravel e MTB non cambiano (non fanno un giorno «bike» lato server).
+  Server al passo 53.
+- Il tono «other» sulla mappa Live (`liveMap/sportColour.ts`) resta per la
+  PR di accensione.
+
+## Dove si riparte (2026-12-21)
+
+A1 (#2326), A1b (#2348, `00eb3459`), A2 (#2357) e A2b (#2362, `9abb5431`)
+sono in `main`. La sessione si chiude qui. Restano:
+
+1. il server: la `0120` e `engine.zip` al passo 52; A1b e A2b al passo 53,
+   sempre col sì dell'utente;
+2. la PR di accensione, dopo i due passi: foto dal simulatore (turno del
+   Coordinatore), poi il sì dell'utente sulle schermate. Contiene:
+   - `ready: true` in `settings/sport.ts`;
+   - `tLater("E-bike")` in `sports/e_biking.ts`;
+   - `site/p/texts.js` e `site/content.js` con `e_biking: "E-bike"` in
+     tutte e 5 le lingue;
+   - «30 sports» in `content.js` e `site/index.html`;
+   - `gallery_page.py` «E-bike»;
+   - il tono bici in `liveMap/sportColour.ts`;
+   - poi un'OTA;
+3. `safety_email.py`: la riga dell'e-bike, quando la 597 A4 (#2361) è in
+   `main`;
+4. le parti B–E (cicloturismo, orienteering, ghiaccio, corsa sul prato), una
+   alla volta, ognuna con la sua lista di file e i numeri dal Coordinatore.
 
 ## Server, migrazioni, motore
 

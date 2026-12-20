@@ -8,6 +8,7 @@ import base64
 import json
 import logging
 from datetime import UTC, datetime, timedelta
+from html import unescape
 from typing import Any
 from uuid import UUID
 
@@ -23,11 +24,13 @@ from test_safety_checkins import (
     HOME,
     MINUTE,
     RESEND_AFTER,
+    START,
     Flaky,
     added,
     app,  # noqa: F401
     at,
     at_the_start,  # noqa: F401  (the clock at START, as there)
+    checkins_of,
     expo,  # noqa: F401
     mailer,  # noqa: F401
     out,
@@ -44,17 +47,22 @@ from shaperoute_api.resend_email import Resend
 from shaperoute_api.safety_checkins import (
     ALERT_PURPOSE,
     MAX_OK_TRIES,
+    OK_RETRY_AFTER,
     SafetyLetter,
     alert_token,
     email_hash,
     email_key,
 )
 from shaperoute_api.safety_email import (
+    ACCEPT_LINK_LIFE,
+    ACCEPT_PATH,
     NOTICES_PER_ADDRESS,
+    PAGE_HEADERS,
     PAGE_VIEWS_PER_MINUTE,
     STOP_PATH,
     STOP_PURPOSE,
     WORDS,
+    SafetyAcceptLinks,
     SafetyEmails,
     SafetyStopLinks,
     install_safety_email,
@@ -65,6 +73,8 @@ SECRET = b"s" * 64
 BASE = "https://api.example.test"
 SENDER = "MuW <hello@example.test>"
 BOB = "bob.contact@example.com"
+# A contact id for the «added you» emails sent without the API.
+CONTACT = str(UUID(int=1))
 
 
 class Outbox:
@@ -98,6 +108,7 @@ def emails_of(db: Database, clock: WallClock, outbox: Outbox) -> SafetyEmails:
         db,
         Resend("re_key", SENDER, send=outbox),
         SafetyStopLinks(SECRET, BASE),
+        SafetyAcceptLinks(SECRET, BASE),
         now=clock,
         run=lambda task: task(),
     )
@@ -238,7 +249,7 @@ def test_added_says_who_and_that_no_app_is_needed(
     # (test_safety_checkins.py): here, the email itself.
     outbox = Outbox()
     emails = emails_of(database, wall, outbox)
-    emails.added(owner(app, database), ANNA)
+    emails.added(owner(app, database), ANNA, CONTACT)
     [email] = outbox.to(ANNA)
     assert email["subject"] == "ada added you as a safety contact on MuW"
     assert "You don't need the app." in email["text"]
@@ -250,7 +261,7 @@ def test_one_address_added_by_many_gets_few(
     outbox = Outbox()
     emails = emails_of(database, wall, outbox)
     for n in range(NOTICES_PER_ADDRESS + 3):
-        emails.added(owner(app, database, f"user{n}"), BOB)
+        emails.added(owner(app, database, f"user{n}"), BOB, CONTACT)
     assert len(outbox.to(BOB)) == NOTICES_PER_ADDRESS
 
 
@@ -260,7 +271,7 @@ def test_an_address_stopped_gets_no_added_you(
     outbox = Outbox()
     emails = emails_of(database, wall, outbox)
     emails.stop(email_hash(BOB))
-    emails.added(owner(app, database), BOB)
+    emails.added(owner(app, database), BOB, CONTACT)
     assert outbox.sent == []
 
 
@@ -445,7 +456,11 @@ def test_is_ok_leaves_from_the_round_and_is_tried_again(
     outbox.refuse = 1
     wall.t += MINUTE
     turn(app, database, wall)
+    # A refused try waits OK_RETRY_AFTER (delta review of #2302, 1).
     wall.t += MINUTE
+    turn(app, database, wall)
+    assert len([m for _, m in outbox.asked[before:] if "sta bene" in m["subject"]]) == 1
+    wall.t += OK_RETRY_AFTER
     turn(app, database, wall)
     oks = [m for _, m in outbox.asked[before:] if m["subject"] == "ada sta bene"]
     assert len(oks) == 2
@@ -468,7 +483,7 @@ def test_added_never_raises_even_with_its_pool_closed(
 
     emails.run = closed
     with caplog.at_level(logging.ERROR):
-        emails.added(1, ANNA)
+        emails.added(1, ANNA, CONTACT)
     assert "could not be queued" in server_log(caplog)
     assert "@" not in server_log(caplog)
 
@@ -544,15 +559,22 @@ def test_is_ok_goes_to_whoever_the_warning_reached(
     zoe = "zoe.verdi@example.com"
     with database.connect() as conn:
         conn.execute(
+            "INSERT INTO safety_contacts (owner_id, email, created_at, accepted_at)"
+            " SELECT id, %s, %s, %s FROM users WHERE username = 'ada'",
+            (zoe, START, START),
+        )
+        conn.execute(
             "INSERT INTO safety_checkin_contacts (share_id, n, email)"
             " VALUES (%s, 3, %s)",
             (live, zoe),
         )
 
     real = outbox.__call__
+    zoe_asked: list[str] = []
 
     def never_zoe(call: Any) -> Any:
         if zoe.encode() in (call.body or b""):
+            zoe_asked.append("Controlla" if b"Controlla" in (call.body or b"") else "")
             return Reply(422, {}, b'{"name": "validation_error"}')
         return real(call)
 
@@ -567,6 +589,8 @@ def test_is_ok_goes_to_whoever_the_warning_reached(
     wall.t += MINUTE
     turn(app, database, wall)
     assert len([m for m in outbox.to(ANNA) if m["subject"] == "ada sta bene"]) == 1
+    # zoe was tried, and refused: never told, so no «sta bene» either.
+    assert "Controlla" in zoe_asked
     assert outbox.to(zoe) == []
 
 
@@ -589,9 +613,214 @@ def test_is_ok_gives_up_after_its_tries(
     outbox.refuse = 1000
     with caplog.at_level(logging.WARNING):
         for _ in range(MAX_OK_TRIES + 2):
-            wall.t += MINUTE
+            wall.t += OK_RETRY_AFTER
             turn(app, database, wall)
     oks = [m for _, m in outbox.asked if m["subject"] == "ada sta bene"]
     assert len(oks) == MAX_OK_TRIES
     assert "did not leave after" in server_log(caplog)
     assert "@" not in server_log(caplog)
+
+
+# --- Accepting (part A4) ---
+
+
+def contact_row(database: Database, address: str) -> Any:  # noqa: F811
+    with database.connect() as conn:
+        return conn.execute(
+            "SELECT id, accepted_at FROM safety_contacts WHERE email = %s", (address,)
+        ).fetchone()
+
+
+def accept_url(email: dict[str, Any]) -> str:
+    [link] = [word for word in email["text"].split() if ACCEPT_PATH in word]
+    return link.split(BASE, 1)[1]
+
+
+def test_the_added_you_email_has_its_accept_link(
+    app: TestClient,  # noqa: F811
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    outbox = Outbox()
+    app.app.state.safety_mailer = emails_of(database, wall, outbox)  # type: ignore[attr-defined]
+    ada = person(app, "ada")
+    assert added(app, ada, email=ANNA).status_code == 201
+    [email] = outbox.to(ANNA)
+    assert "Until you accept, MuW won't warn you about ada." in email["text"]
+    assert ACCEPT_PATH in email["text"]
+    # The link names no address.
+    assert ANNA not in accept_url(email)
+
+
+def test_an_address_removed_and_added_again_gets_the_new_link(
+    app: TestClient,  # noqa: F811
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    # Review of #2361 (b): one Idempotency-Key per contact row, so Resend
+    # sends the new row's link and does not answer for the old one.
+    outbox = Outbox()
+    app.app.state.safety_mailer = emails_of(database, wall, outbox)  # type: ignore[attr-defined]
+    ada = person(app, "ada")
+    first = added(app, ada, email=ANNA).json()
+    gone = app.delete(f"/me/safety-contacts/{first['id']}", headers=ada)
+    assert gone.status_code == 204
+    wall.t += MINUTE
+    second = added(app, ada, email=ANNA).json()
+    assert second["id"] != first["id"]
+    old, new = outbox.to(ANNA)
+    keys = [key for key, email in outbox.asked if email["to"] == [ANNA]]
+    assert len(set(keys)) == 2
+    web = accept_app(database, wall, outbox)
+    assert web.post(accept_url(old)).status_code == 404
+    assert web.post(accept_url(new)).status_code == 200
+    [saved] = app.get("/me/safety-contacts", headers=ada).json()["contacts"]
+    assert saved["state"] == "ok"
+
+
+def accept_app(
+    database: Database, wall: WallClock, outbox: Outbox  # noqa: F811
+) -> TestClient:
+    web = FastAPI()
+    install_safety_email(web, emails_of(database, wall, outbox))
+    return TestClient(web)
+
+
+def test_the_accept_page_asks_and_only_the_button_accepts(
+    app: TestClient,  # noqa: F811
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    outbox = Outbox()
+    app.app.state.safety_mailer = emails_of(database, wall, outbox)  # type: ignore[attr-defined]
+    ada = person(app, "ada")
+    added(app, ada, email=ANNA)
+    url = accept_url(outbox.to(ANNA)[0])
+    web = accept_app(database, wall, outbox)
+    asked = web.get(url)
+    assert asked.status_code == 200
+    assert "Be a safety contact for ada?" in asked.text
+    for name, value in PAGE_HEADERS.items():
+        assert asked.headers[name.lower()] == value
+    assert "@" not in asked.text
+    # Opening it accepted nothing.
+    assert contact_row(database, ANNA)["accepted_at"] is None
+    done = web.post(url)
+    assert done.status_code == 200
+    assert "Done: MuW will warn you if ada isn't back in time." in unescape(done.text)
+    first = contact_row(database, ANNA)["accepted_at"]
+    assert first is not None
+    # Again: the same, nothing changes.
+    wall.t += MINUTE
+    assert web.post(url).status_code == 200
+    assert contact_row(database, ANNA)["accepted_at"] == first
+    [saved] = app.get("/me/safety-contacts", headers=ada).json()["contacts"]
+    assert saved["state"] == "ok"
+
+
+def test_an_old_a_false_or_a_stopped_accept_link_does_nothing(
+    app: TestClient,  # noqa: F811
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    outbox = Outbox()
+    emails = emails_of(database, wall, outbox)
+    app.app.state.safety_mailer = emails  # type: ignore[attr-defined]
+    ada = person(app, "ada")
+    added(app, ada, email=ANNA)
+    added(app, ada, email=BOB)
+    web = accept_app(database, wall, outbox)
+    anna_url = accept_url(outbox.to(ANNA)[0])
+    bob_url = accept_url(outbox.to(BOB)[0])
+    # Another secret, or one character off: not ours.
+    fake = SafetyAcceptLinks(b"t" * 64, BASE).token(
+        contact_row(database, ANNA)["id"], wall.t
+    )
+    assert web.post(f"{ACCEPT_PATH}?t={fake}").status_code == 404
+    tampered = anna_url[:-6] + ("A" if anna_url[-6] != "A" else "B") + anna_url[-5:]
+    assert web.post(tampered).status_code == 404
+    # An address that stopped the emails is not brought back.
+    emails.stop(email_hash(BOB))
+    assert web.post(bob_url).status_code == 404
+    assert contact_row(database, BOB)["accepted_at"] is None
+    # After ACCEPT_LINK_LIFE, nothing.
+    wall.t += ACCEPT_LINK_LIFE + MINUTE
+    assert web.get(anna_url).status_code == 404
+    assert web.post(anna_url).status_code == 404
+    assert contact_row(database, ANNA)["accepted_at"] is None
+
+
+def test_a_warning_letter_is_tried_again_only_where_it_did_not_leave(
+    app: TestClient,  # noqa: F811
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,  # noqa: F811
+) -> None:
+    # Delta review of #2302 (2, 5): told_at as soon as Resend takes one.
+    outbox = Outbox()
+    state = app.app.state  # type: ignore[attr-defined]
+    state.safety_mailer = emails_of(database, wall, outbox)
+    ada, _, live = out(app, wall)
+    zoe = "zoe.verdi@example.com"
+    with database.connect() as conn:
+        conn.execute(
+            "INSERT INTO safety_contacts (owner_id, email, created_at, accepted_at)"
+            " SELECT id, %s, %s, %s FROM users WHERE username = 'ada'",
+            (zoe, START, START),
+        )
+        conn.execute(
+            "INSERT INTO safety_checkin_contacts (share_id, n, email)"
+            " VALUES (%s, 3, %s)",
+            (live, zoe),
+        )
+    real = outbox.__call__
+    refused: list[int] = []
+
+    def zoe_once(call: Any) -> Any:
+        if zoe.encode() in (call.body or b"") and not refused:
+            refused.append(1)
+            return Reply(500, {}, b'{"name": "internal_server_error"}')
+        return real(call)
+
+    state.safety_mailer.resend = Resend("re_key", SENDER, send=zoe_once)
+    walking(app, ada, live, wall, BACK_BY)
+    turn(app, database, wall)
+    wall.t += ANSWER_WITHIN
+    turn(app, database, wall)
+    wall.t += RESEND_AFTER
+    turn(app, database, wall)
+    warned_anna = [
+        m for _, m in outbox.asked if m["to"] == [ANNA] and "Controlla" in m["subject"]
+    ]
+    warned_zoe = [m for m in outbox.to(zoe) if "Controlla" in m["subject"]]
+    assert len(warned_anna) == 1
+    assert len(warned_zoe) == 1
+
+
+def test_two_processes_send_one_all_clear(
+    app: TestClient,  # noqa: F811
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    outbox = Outbox()
+    state = app.app.state  # type: ignore[attr-defined]
+    state.safety_mailer = emails_of(database, wall, outbox)
+    ada, _, live = out(app, wall)
+    walking(app, ada, live, wall, BACK_BY)
+    turn(app, database, wall)
+    wall.t += ANSWER_WITHIN
+    turn(app, database, wall)
+    app.post(f"/me/live-shares/{live}/checkin/ok", json={}, headers=ada)
+    with database.connect() as conn:
+        row = conn.execute(
+            "SELECT c.share_id, c.back_by, c.utc_offset_min, c.language, c.state,"
+            " c.reason, c.quiet_from, c.still_since, c.asked_at, c.alerted_at,"
+            " c.ok_at, c.ok_by, c.ok_tries, s.user_id, s.activity"
+            " FROM safety_checkins c JOIN live_shares s ON s.id = c.share_id"
+            " WHERE c.share_id = %s",
+            (live,),
+        ).fetchone()
+    first = checkins_of(app, database, wall)._mail_ok(row, wall.t)
+    second = checkins_of(app, database, wall)._mail_ok(row, wall.t)
+    assert (first, second) == (True, False)
+    assert len([m for _, m in outbox.asked if m["subject"] == "ada sta bene"]) == 1

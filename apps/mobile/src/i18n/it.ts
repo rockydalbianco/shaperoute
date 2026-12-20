@@ -5501,7 +5501,6 @@ export const IT: Table = {
   // TASK-622 B: the «To sunset» widget of the flight screen (approved 2026-12-18)
   "To sunset": "Al tramonto",
   // end of TASK-622 B
-
   // TASK-617: src/air/LogbookCard.tsx, LogbookSums.tsx, LogbookPage.tsx
   Logbook: "Libretto di volo",
   "This year": "Quest'anno",
@@ -5523,6 +5522,13 @@ export const IT: Table = {
   "Takeoff time": "Ora di decollo",
   Wing: "Vela",
   // end of TASK-617
+  // TASK-592 E1: the cheer from the Live map (texts approved 2026-12-08 and 2026-12-20)
+  Cheer: "Tifa",
+  "Bravo!": "Bravo!",
+  "Go!": "Forza!",
+  "Cheer sent": "Tifo inviato",
+  "You can cheer again in {minutes} min": "Puoi rifare il tifo tra {minutes} min",
+  // end of TASK-592 E1
   // TASK-624 B: the body measurements on the weight page (approved 2026-12-18)
   Measurements: "Misure",
   "Waist@@measure": "Vita",

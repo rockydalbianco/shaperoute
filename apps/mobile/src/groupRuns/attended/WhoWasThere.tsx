@@ -79,7 +79,7 @@ export function attendedLines(people: readonly GroupRunAttendedPerson[]): Person
 }
 
 /** The map's height in the page: enough for the lines to read. */
-const MAP_HEIGHT = 220;
+const MAP_HEIGHT = 300;
 const FACE = 36;
 
 type Args = {

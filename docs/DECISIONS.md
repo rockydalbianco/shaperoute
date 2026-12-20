@@ -727,6 +727,7 @@ lasciando le righe d'indice.
 - ADR-0473 — Le uscite di gruppo che si ripetono (TASK-610): una regola (`group_run_series`: ogni 1 o 2 settimane, giorno e ora nel fuso IANA di chi crea) e le date generate come righe vere di `group_runs`, idempotenti su `(series_id, series_n)`; le 19:00 restano le 19:00 col cambio dell'ora; «solo questa data» o «questa e le prossime»; nessuna push per le date generate; solo admin e co-admin, ogni 1 o 2 settimane, senza fine, le prossime 2 date; spento di default · 2026-12-16 · Accettata
 - ADR-0475 — La sagoma muscoli più divisa (TASK-619): da 17 a 22 muscoli, la schiena in cinque (trapezi superiori, schiena centrale, dorsali, lombari, deltoidi posteriori), petto alto, deltoidi anteriori e laterali, flessori dell'anca, soleo; ogni muscolo con una forma sua (`Shape` con rotazione); chiavi vecchie tutte tenute; la % settimanale divisa per 22 · 2026-12-16 · Accettata
 - ADR-0474 — Il post della palestra nel Feed (TASK-620): riepilogo stile Apple Fitness con muscoli, tempo, energia e kg sollevati, livelli nuovi in evidenza, ogni esercizio con l'omino animato e le serie, 5 poi «+ N more»; foto intere in pagina 4:5; sostituisce nel Feed il riquadro di ADR-0327 · 2026-12-16 · Attiva
+- ADR-0478 — I passaggi in auto per l'uscita di gruppo (TASK-626): una riga per persona e uscita (`group_run_rides`, migrazione 0129: «drive» con 0–8 posti o «need»), solo per i membri del gruppo che vanno; nessun luogo, nessuna prenotazione, nessuna push nuova, ci si accorda nella chat del gruppo; le righe vanno con «Not going» e con l'uscita dal gruppo; spento di default · 2026-12-21 · Accettata
 
 ## Voci nuove
 
@@ -14323,3 +14324,48 @@ su 22 muscoli invece di 17: a parità di serie scende (nel test da 11 % a
 Nomi nuovi in cinque lingue approvati dall'utente. Le animazioni dell'omino
 condivise tra più esercizi restano fuori (secondo passo, da chiedere).
 
+## ADR-0478 — I passaggi in auto per l'uscita di gruppo
+
+**Stato**: Accettata · 2026-12-21 · TASK-626. Numero dal Coordinatore
+(fork 7, 2026-12-19). Scelte di prodotto dell'utente D1–D5 del 2026-12-19
+e 2026-12-21, testi e privacy approvati il 2026-12-21
+(`tasks/TASK-626.md`); il resto deciso dall'agente su delega dell'utente.
+
+**Contesto**: le uscite di montagna, di trail e di volo partono da un
+parcheggio lontano e la prima domanda nella chat del gruppo è «chi ha
+posto in macchina?». Lo studio del 2026-12-18 (item 5) lo propone;
+l'utente: «Sì, tutte e 5».
+
+**Decisione**:
+- **Una tabella nuova**, solo additiva (`0129_group_run_rides.sql`):
+  `group_run_rides (group_run_id, user_id, kind 'drive'|'need', seats
+  0–8 solo per 'drive', created_at, updated_at)`, chiave
+  `(group_run_id, user_id)`: o guidi o chiedi. `ON DELETE CASCADE` da
+  uscita e account.
+- **Chi** (D1): solo i membri del gruppo che vanno all'uscita,
+  organizzatore compreso; `group_member_sql` e chi va nel `WHERE`. Chi è
+  fuori dal gruppo non riceve `rides` e ha 403; un membro che non va 422.
+  Fra chi guarda e chi guida valgono i blocchi di `counted_sql`.
+- **Posti** (D2): 1–8 alla prima offerta, poi 0–8 a mano; 0 = «Full».
+  Nessuna prenotazione dentro l'app.
+- **Luogo** (D3): nessuno; nessun testo libero.
+- **Quando sparisce** (D4): «Not going» cancella la riga nella stessa
+  transazione; uscita dal gruppo o rimozione la cancella in
+  `cancel_outings_of`; annullata o cominciata, la sezione non si mostra;
+  uscita spostata, le righe restano. **Nessuna push nuova** (D4, D5).
+- **Rotte**: `PUT` e `DELETE /group-runs/{id}/ride` in un modulo nuovo
+  (`group_run_rides.py`); `rides` nel corpo dell'uscita solo per chi può
+  vederli, campo assente per gli altri.
+- **Interruttore** `GROUP_RIDES_ON` nell'app, spento; la frase della
+  privacy online prima dell'OTA che accende.
+
+**Alternative scartate**: prenotare un posto con un tocco (più stato da
+tenere, posti presi e lasciati, disaccordi da risolvere in app); un punto
+o una nota di partenza (dati di dove abita la gente); push agli autisti
+(la chat del gruppo ha già la sua); passaggi anche per chi è fuori dal
+gruppo (non ha la chat per accordarsi); rimborsi (niente soldi fra utenti
+prima della società).
+
+**Conseguenze**: una migrazione e un passo del server col sì dell'utente;
+pochi ganci in `group_runs.py` dopo 610 B2, 612 B e 616 B; un OTA per
+l'app; un paragrafo nuovo dell'informativa nelle cinque lingue.

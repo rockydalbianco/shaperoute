@@ -1,12 +1,13 @@
 # TASK-626 — I passaggi in auto per l'uscita di gruppo
 
-**Stato**: In corso · parte 0 (solo documenti): le scelte di prodotto, i
-testi e la frase della privacy da approvare con l'utente; nessun codice
-prima. Il codice (A server, B app) parte solo dopo TASK-610 B2, TASK-612 B e
-TASK-616 B in `main` e col via del Coordinatore sulla lista dei file.
+**Stato**: In corso · parte 0 (solo documenti) chiusa il 2026-12-21: le
+cinque scelte dell'utente, i testi e la frase della privacy approvati sono
+scritti qui; prossimo: la parte A (server, migrazione 0129) dopo TASK-610
+B2, TASK-612 B e TASK-616 B in `main` e col via del Coordinatore sulla
+lista dei file.
 **Fase**: 5 · **Branch**: `docs/TASK-626-part-0` (spinto senza PR, nel lotto
 del Coordinatore)
-**ADR**: ADR-0478 (riservata dal Coordinatore, fork 7, 2026-12-19) ·
+**ADR**: ADR-0478 (accettata il 2026-12-21; numero dal Coordinatore, fork 7, 2026-12-19) ·
 **Migrazione**: `0129_group_run_rides.sql` per la parte A, solo additiva
 (riservata dal Coordinatore, 2026-12-19; si libera se non serve)
 **Rimanda a**: TASK-495 / ADR-0402 (gruppi e uscite di gruppo, `GRUPPI.md`),
@@ -235,6 +236,10 @@ was there»), nelle cinque lingue, online **prima** dell'OTA che accende
 - **D5 — Notifiche** (2026-12-21, «Sì, nessuna»): **nessun tipo di push
   nuovo**; ci si accorda nella chat del gruppo, che ha già `group_message`
   (al più una ogni 5 minuti, zittita da «Mute»). `push.py` non si tocca.
+- **Testi e privacy** (2026-12-21, «Sì, approvo»): la tabella «Testi da
+  approvare» e il paragrafo della privacy nelle cinque lingue, così come
+  sono qui sotto. La privacy va nel turno privacy del Coordinatore, online
+  prima dell'OTA che accende (parte C).
 
 ## Fuori da questa versione
 

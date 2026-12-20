@@ -1,13 +1,12 @@
 # TASK-630 — «My setup»: una nota fissa per ogni esercizio della palestra
 
-**Stato**: In corso · parte 0 aperta il 2026-12-21 (domande all'utente in
-corso, una per volta)
+**Stato**: In corso · parte 0 chiusa il 2026-12-21 (quattro scelte e i
+testi approvati dall'utente, qui sotto); prossimo: parte A col via del
+Coordinatore (lista file approvata, `phoneOwners.ts` e i18n a turno)
 **Fase**: 5 · **Branch**: `docs/TASK-630-part-0` (spinto senza PR, nel
 lotto del Coordinatore); il codice in `feat/TASK-630-a-my-setup`
-**ADR**: nessuna nuova finché le scelte restano «solo sul telefono»
-(segue ADR-0398, la modalità Allenamento, e il modo di tenere i dati sul
-telefono per account di TASK-566); se l'utente la vuole sul server, ADR
-chiesta al Coordinatore
+**ADR**: nessuna nuova (scelta 4: solo sul telefono; segue ADR-0398, la
+modalità Allenamento, e i dati sul telefono per account di TASK-566)
 **Dimensione**: S · **Migrazione**: nessuna · **Server, motore, nativo**:
 nessuno · **Privacy**: nessuna frase se resta sul telefono · **Esce
 con**: un OTA (A spenta), poi l'accensione col sì dell'utente
@@ -99,24 +98,36 @@ apps/mobile/src/i18n/{it,de,fr,es}.ts           (testi approvati, al turno i18n)
 Parte B: `apps/mobile/src/gym/WorkoutScreen.tsx` (+ il suo test), lista
 esatta con B.
 
-## Domande all'utente (parte 0)
-
-Una per volta, con una proposta pronta. Le risposte vanno in «Scelte».
-
-1. Dove si scrive e dove si vede.
-2. Quanto può essere lunga.
-3. Una nota per esercizio, o per palestra / per macchina.
-4. Solo sul telefono, o anche su un telefono nuovo (server + frase di
-   privacy).
-5. I testi nelle cinque lingue.
-
 ## Scelte
 
-(in attesa)
+1. **Dove** (utente, 2026-12-21: «Sì, così»): una riga grigia sotto il
+   nome dell'esercizio, in «History» (A) e durante l'allenamento in corso
+   (B); vuota mostra l'invito «My setup»; un tocco apre un piccolo foglio
+   con un campo solo per scriverla o cambiarla. Mai nel Feed, nel post né
+   nella foto da condividere.
+2. **Lunghezza** (utente, 2026-12-21: «Sì, 80»): al massimo 80
+   caratteri, mostrati al più su due righe; più lunga sulla riga finisce
+   con «…», intera nel foglio al tocco.
+3. **Per esercizio** (utente, 2026-12-21: «Sì, una sola»): una nota per
+   esercizio (chiave del catalogo), la stessa in ogni palestra; niente
+   scelta della palestra nell'allenamento.
+4. **Solo sul telefono** (utente, 2026-12-21: «Sì, solo telefono»): per
+   account (`ownedKept`), cancellata con l'account (`phoneOwners.ts`);
+   niente server, niente «Scarica i miei dati», nessuna frase di privacy,
+   nessuna ADR; un telefono nuovo parte senza note.
 
 ## Testi
 
-(in attesa dell'approvazione dell'utente)
+Approvati dall'utente il 2026-12-21 («Sì, approvo»).
+
+| en | it | de | fr | es |
+|---|---|---|---|---|
+| My setup | Le mie regolazioni | Meine Einstellungen | Mes réglages | Mis ajustes |
+| e.g. Seat 4 · narrow grip | es. Sedile 4 · presa stretta | z. B. Sitz 4 · enger Griff | ex. Siège 4 · prise serrée | p. ej. Asiento 4 · agarre estrecho |
+| Change my setup | Cambia le mie regolazioni | Meine Einstellungen ändern | Modifier mes réglages | Cambiar mis ajustes |
+
+Già nell'app e riusati: «Save», «Cancel», «Clear», «Only on this phone:
+nobody else sees it.».
 
 ## Decise dall'agente su delega dell'utente
 
@@ -141,4 +152,4 @@ Una per volta, con una proposta pronta. Le risposte vanno in «Scelte».
 
 ## Esito
 
-(in attesa)
+- 2026-12-21: parte 0 chiusa (scelte 1–4 e testi approvati).

@@ -9,8 +9,9 @@ import { fetchCourtMatchPost, isCourtMatchPost } from "./courtMatchPosts";
 const URL = "http://api";
 const TOKEN = "the-token";
 const options = (fetchFn: jest.Mock) => ({ fetchFn });
+const { court: _court, heat: _heat, ...WITHOUT_COURT } = post;
 const BASKETBALL = {
-  ...post,
+  ...WITHOUT_COURT,
   activity: "basketball",
   indoor: true,
   format: null,
@@ -23,7 +24,10 @@ const BASKETBALL = {
 test("the example is a match of a post, of tennis and of basketball", () => {
   expect(isCourtMatchPost(post)).toBe(true);
   expect(isCourtMatchPost(BASKETBALL)).toBe(true);
-  expect(isCourtMatchPost({ ...post, activity: "padel", format: null })).toBe(true);
+  expect(isCourtMatchPost(WITHOUT_COURT)).toBe(true);
+  expect(isCourtMatchPost({ ...WITHOUT_COURT, activity: "padel", format: null })).toBe(
+    true,
+  );
   expect(isCourtMatchPost({ ...BASKETBALL, team: null, opponent: null })).toBe(true);
 });
 
@@ -39,6 +43,16 @@ test.each([
   ["sets not a list", { sets: { us: 6, them: 4 } }],
   ["points not whole", { points: 2.5 }],
   ["no points", { points: undefined }],
+  ["a court without its heat map", { heat: undefined }],
+  ["a heat map without its court", { court: undefined }],
+  ["a heat map of a zone less", { heat: post.heat.slice(1) }],
+  ["a heat map below zero", { heat: post.heat.map(() => -1) }],
+  [
+    "a court of three corners",
+    { court: { ...post.court, corners: post.court.corners.slice(1) } },
+  ],
+  ["a court of no source", { court: { ...post.court, source: "gps" } }],
+  ["a heat map of padel", { activity: "padel", format: null }],
 ])("%s is not", (_name, changes) => {
   expect(isCourtMatchPost({ ...post, ...changes })).toBe(false);
 });

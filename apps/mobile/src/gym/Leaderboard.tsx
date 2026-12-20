@@ -31,7 +31,10 @@ import { levelValue } from "./levelValue";
 
 /** The exercises of the catalog with no scale, so no leaderboard
  * (fixtures/gym-exercises.json; Leaderboard.test.tsx compares). */
-export const NO_LEADERBOARD: ReadonlySet<string> = new Set(["assisted_pull_up"]);
+export const NO_LEADERBOARD: ReadonlySet<string> = new Set([
+  "assisted_dip",
+  "assisted_pull_up",
+]);
 
 /** An exercise of the catalog with a leaderboard. */
 export function hasLeaderboard(key: string | undefined): key is string {

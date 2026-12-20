@@ -7,10 +7,11 @@ GET /drawings/{id}/court-match gives, to whoever sees the drawing
 indoors only for one that reads `indoor_court`, reads.py), the score, the
 two teams as the player wrote them, for tennis its format, for tennis and
 padel the games of each set and, for basketball, the player's own points
-counted from the taps. Never the position, the taps one by one or the
-periods: the post does not show them. Otherwise 404, the same for a
-drawing that is not there, one not seen, and a run saved without its
-match.
+counted from the taps; to an app that says `court_heat` (part J1), the
+court and its heat map when the match keeps them. Never the position,
+the taps one by one or the periods: the post does not show them.
+Otherwise 404, the same for a drawing that is not there, one not seen,
+and a run saved without its match.
 
 Its own endpoint, apart from /drawings/{id}/match: an app of before asks
 that one for football alone, and never this one. One query a post; the app
@@ -23,11 +24,11 @@ from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Any
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, FastAPI, HTTPException
-from pydantic import BaseModel
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request
+from pydantic import BaseModel, SerializerFunctionWrapHandler, model_serializer
 
 from shaperoute_api.accounts import (
     ACCOUNT_ERRORS,
@@ -39,9 +40,11 @@ from shaperoute_api.accounts import (
 from shaperoute_api.court_matches import (
     COURT_SPORTS,
     CourtFormat,
+    CourtPitchSavedBody,
     CourtSetBody,
     CourtSport,
     own_points,
+    reads_court_heat,
 )
 from shaperoute_api.db import Database
 from shaperoute_api.drawings import drawing_seen_sql
@@ -67,11 +70,27 @@ class CourtMatchPostBody(BaseModel):
     """Tennis and padel; null for basketball."""
     points: int | None = None
     """Basketball: the player's own points, from the taps."""
+    court: CourtPitchSavedBody | None = None
+    """Part J1: to an app that says `court_heat`, the court the match
+    keeps. Left out otherwise."""
+    heat: list[int] | None = None
+    """Part J1: with the court, the seconds in each zone of half of it.
+    Left out otherwise."""
+
+    @model_serializer(mode="wrap")
+    def _without_the_court(self, handler: SerializerFunctionWrapHandler):  # type: ignore[no-untyped-def]
+        # Without `court_heat`, or without a court, the answer is the one
+        # of before, as GET /me/court-matches/{key}.
+        answer: dict[str, Any] = handler(self)
+        for name in ("court", "heat"):
+            if answer.get(name) is None:
+                answer.pop(name, None)
+        return answer
 
 
 COURT_MATCH_POST_SQL = (
     "SELECT r.activity, r.track IS NULL AS indoor, m.format, m.team,"
-    " m.opponent, m.score_us, m.score_them, m.sets, m.events"
+    " m.opponent, m.score_us, m.score_them, m.sets, m.events, m.pitch, m.heat"
     " FROM drawings d"
     " JOIN runs r ON r.id = d.run_id"
     " JOIN run_matches m ON m.run_id = r.id"
@@ -86,10 +105,14 @@ class CourtMatchPosts:
     now: Callable[[], datetime]
 
     def of_drawing(
-        self, viewer_id: int, drawing_id: str, reads: Reads = EVERYTHING
+        self,
+        viewer_id: int,
+        drawing_id: str,
+        reads: Reads = EVERYTHING,
+        court_heat: bool = False,
     ) -> CourtMatchPostBody | None:
         """The match of a drawing `viewer_id` sees, of a run `reads` shows;
-        None otherwise."""
+        None otherwise. Its court and heat map only with `court_heat`."""
         try:
             wanted = UUID(drawing_id)
         except ValueError:
@@ -105,6 +128,7 @@ class CourtMatchPosts:
             return None
         basketball = row["activity"] == "basketball"
         taps = Counter(event["kind"] for event in row["events"] or [])
+        kept = court_heat and row["pitch"] is not None
         return CourtMatchPostBody(
             activity=row["activity"],
             indoor=row["indoor"],
@@ -115,6 +139,8 @@ class CourtMatchPosts:
             score_them=row["score_them"],
             sets=None if basketball else row["sets"],
             points=own_points(taps) if basketball else None,
+            court=CourtPitchSavedBody(**row["pitch"]) if kept else None,
+            heat=row["heat"] if kept else None,
         )
 
 
@@ -140,9 +166,11 @@ def court_match_post_routes() -> APIRouter:
         responses={404: {"model": ErrorBody}},
     )
     def drawing_court_match(
-        drawing_id: str, posts: Posts, user: Me, reads: Shown
+        drawing_id: str, request: Request, posts: Posts, user: Me, reads: Shown
     ) -> CourtMatchPostBody:
-        match = posts.of_drawing(user.id, drawing_id, reads)
+        match = posts.of_drawing(
+            user.id, drawing_id, reads, court_heat=reads_court_heat(request)
+        )
         if match is None:
             raise HTTPException(404, NO_COURT_MATCH_POST)
         return match

@@ -4714,25 +4714,6 @@ export const FR: Table = {
   "The latest weigh-in becomes your weight in Settings: from that day on MuW uses it for your energy at rest and your activities. The percent is the change divided by your starting weight. A goal weight can't be below a body mass index of 18.5, the threshold for underweight in adults used by the World Health Organization and the US CDC (pages read on 27 November 2026), and there are no weight goals under 18. MuW is not made by health professionals: this is not medical advice.":
     "Ta dernière pesée devient ton poids dans Réglages : à partir de ce jour, MuW l'utilise pour ton énergie au repos et tes activités. Le pourcentage est la variation divisée par ton poids de départ. Un poids objectif ne peut pas être sous un indice de masse corporelle de 18,5, le seuil d'insuffisance pondérale chez l'adulte utilisé par l'Organisation mondiale de la santé et les CDC américains (pages lues le 27 novembre 2026), et il n'y a pas d'objectif de poids avant 18 ans. MuW n'est pas faite par des professionnels de santé : ce n'est pas un avis médical.",
 
-  // src/nutrition and src/body (TASK-624 part B: the body measurements; approved by the user on 2026-12-18)
-  Measurements: "Mensurations",
-  "Waist@@measure": "Tour de taille",
-  "Hips@@measure": "Tour de hanches",
-  "Chest@@measure": "Tour de poitrine",
-  "Arm@@measure": "Tour de bras",
-  "Thigh@@measure": "Tour de cuisse",
-  "Add measurements": "Ajouter des mensurations",
-  "No measurements yet": "Pas encore de mensurations",
-  "Write only the ones you want.": "Note seulement celles que tu veux.",
-  "Write a measurement between {min} and {max}.":
-    "Écris une mesure entre {min} et {max}.",
-  "Since your first measurement, {date}": "Depuis ta première mesure, {date}",
-  "One measurement so far: the line starts with the next.":
-    "Une seule mesure pour l'instant : la ligne commence avec la suivante.",
-  "All measurements": "Toutes les mesures",
-  "Delete this measurement?": "Supprimer cette mesure ?",
-  "{value}, {change} since the first": "{value}, {change} depuis la première",
-
   // src/feed/postSections.ts (TASK-410 part E: the weather of a post)
   Weather: "Météo",
   "Weather: {temperature}, wind {speed}": "Météo : {temperature}, vent {speed}",
@@ -5543,4 +5524,23 @@ export const FR: Table = {
   // TASK-622 B: the «To sunset» widget of the flight screen (approved 2026-12-18)
   "To sunset": "Jusqu'au coucher",
   // end of TASK-622 B
+  // TASK-624 B: the body measurements on the weight page (approved 2026-12-18)
+  Measurements: "Mensurations",
+  "Waist@@measure": "Tour de taille",
+  "Hips@@measure": "Tour de hanches",
+  "Chest@@measure": "Tour de poitrine",
+  "Arm@@measure": "Tour de bras",
+  "Thigh@@measure": "Tour de cuisse",
+  "Add measurements": "Ajouter des mensurations",
+  "No measurements yet": "Pas encore de mensurations",
+  "Write only the ones you want.": "Note seulement celles que tu veux.",
+  "Write a measurement between {min} and {max}.":
+    "Écris une mesure entre {min} et {max}.",
+  "Since your first measurement, {date}": "Depuis ta première mesure, {date}",
+  "One measurement so far: the line starts with the next.":
+    "Une seule mesure pour l'instant : la ligne commence avec la suivante.",
+  "All measurements": "Toutes les mesures",
+  "Delete this measurement?": "Supprimer cette mesure ?",
+  "{value}, {change} since the first": "{value}, {change} depuis la première",
+  // end of TASK-624 B
 };

@@ -1,0 +1,188 @@
+# TASK-663 — Il campo filmato (tennis: video, diretta, palle fuori)
+
+**Stato**: In corso · parte 0 (soli documenti) aperta il 2026-12-22;
+nessuna parte di codice approvata
+**Fase**: 5 · **Branch**: `docs/TASK-663-part-0` (parte 0, senza PR: lo
+unisce il Coordinatore nel lotto dei documenti)
+**ADR**: nessuna riservata. Si chiede al Coordinatore quando una scelta
+tecnica è presa (prossima libera al 2026-12-22: ADR-0485). Nessuna
+migrazione riservata (prossima libera 0133).
+**Nativo sì**: camera, registrazione a schermo spento o app in secondo
+piano, frasi di permesso → muove il fingerprint, arriva sul telefono solo
+con una build nuova, in coda al taglio nativo. Niente di questo task
+passa da un OTA.
+**Dipende da**: accensione del tennis (552 K, #2353); pulsanti partita
+sull'orologio (552 F2b, #2328, in bozza fino alla compilazione sul Mac);
+il prossimo taglio nativo.
+**Fuori dai tre filoni** fissati dall'utente il 2026-11-26
+(Allenamento/Alimentazione, Gruppi, Parapendio): la parte 0 si scrive
+perché l'ha chiesta l'utente; quando parte il codice lo decide lui.
+
+## Da dove viene
+
+Richiesta dell'utente del 2026-12-22: «attivami tennis e metti la
+possibilità di mettere il telefono dietro il campo a filmare e fare una
+diretta e segna i punti, i fuori, riconoscendo se la palla va fuori,
+collegandoti all'Apple Watch». Numero 663 dal Coordinatore (2026-12-22),
+solo parte 0.
+
+«Attivami tennis» **non è di questo task**: è la parte K di TASK-552
+(#2353), il sì lo chiede il Coordinatore nella sua sessione.
+
+## Obiettivo
+
+Decidere, una scelta per volta, **cosa** di questa richiesta si
+costruisce, in che ordine e cosa si promette. La richiesta contiene
+quattro cose di costo molto diverso:
+
+1. **Filmare** la partita col telefono fermo dietro il campo.
+2. **Segnare i punti** dall'Apple Watch mentre il telefono filma, e
+   vederli sul video.
+3. **Diretta**: altri guardano la partita mentre si gioca.
+4. **Riconoscere da solo** punti e palle fuori dal video.
+
+Fino alle risposte dell'utente niente è promesso e niente è visibile
+nell'app.
+
+## Cosa esiste già
+
+- **552 H** — partita di tennis/padel nell'app: punteggio a mano (un tocco
+  = un game), set, risultato. In main, spento dietro `COURT_MATCHES_ON`.
+- **552 J** — campo piccolo: mappa di calore a metà campo dal GPS. J1 in
+  main, J2 #2351 in bozza.
+- **552 F** — partita dall'orologio: tocchi al polso che arrivano al
+  telefono. F1/F2a in main; F2b #2328 (i pulsanti sul watch) in bozza. Il
+  watch **non conta i set**, manda i tocchi.
+- **552 L** — scheda del risultato nel Feed (#2371, bozza).
+- **592** — mappa Live e Tifo (ADR-0456): chi fa sport adesso, tifo in
+  diretta. È posizione e testo, **non video**.
+- **Video nell'app oggi**: da verificare nella parte A quale libreria di
+  camera/video c'è già (i post con foto sono 312). Nessuna dipendenza
+  nuova senza chiederlo.
+- **Server**: un Hetzner CAX21. Non è dimensionato per ricevere e
+  ridistribuire video in diretta.
+
+## I punti che decidono fattibilità e costo
+
+### (a) Riconoscere punti e palle fuori — visione artificiale
+
+- Serve: trovare le righe del campo nell'inquadratura (taratura), seguire
+  la palla fotogramma per fotogramma, capire dove tocca terra, confrontare
+  con le righe. Poi, per i **punti**, capire anche chi ha vinto lo scambio
+  (rete, doppio rimbalzo, doppio fallo): molto più difficile del solo
+  «dentro/fuori».
+- **Dove gira**. Sul telefono: niente costo di server, il video non lascia
+  il telefono, ma serve un modello di visione dentro l'app (dipendenza
+  nuova, codice nativo, batteria e calore per un'ora di partita). Sul
+  server: serve una macchina con GPU che oggi non c'è, costo per ogni ora
+  di video, e il video di altre persone caricato sul nostro server.
+  Proposta tecnica: **sul telefono**, e prima ancora **a partita finita**
+  (analisi del video registrato), non in tempo reale.
+- **Precisione onesta**. Una sola camera, dietro il campo, a 30–60
+  fotogrammi al secondo: la palla veloce è una striscia sfocata, la riga
+  lontana è larga pochi pixel, la riga di fondo vicina al telefono è vista
+  di taglio. Sulle palle a più di qualche decina di centimetri dalla riga
+  ci si può aspettare un buon risultato; **sulle palle vicine alla riga
+  sbaglierà**, ed è proprio lì che serve. Nessun numero si scrive qui
+  prima di una prova su video veri: la precisione è l'esito della prova,
+  non una promessa.
+- **Cosa si può promettere**: un aiuto («secondo MuW era fuori di
+  poco/dentro»), con il replay del rimbalzo da riguardare. Non un arbitro,
+  non «decide il punto». La parola nell'app va scelta dall'utente.
+- L'AI qui guarda un video: il principio «l'AI interpreta, il Route Engine
+  decide il percorso» non è toccato (nessuna geometria di percorso).
+
+### (b) La diretta video
+
+- Serve un servizio di streaming (ricezione dal telefono, transcodifica,
+  distribuzione): **dipendenza e costo nuovi**, a consumo per minuto
+  trasmesso e per minuto guardato. Il costo vero va chiesto ai fornitori
+  nella parte che la progetta: qui non si scrive nessuna cifra.
+- Dal campo spesso c'è solo rete mobile: un'ora di video consuma dati
+  dell'utente e batteria.
+- **Chi la può vedere** è una scelta di prodotto: solo chi ha il link,
+  solo chi segui / il gruppo, o tutti dalla mappa Live (592).
+- Moderazione: un video in diretta pubblico vuole segnalazione e blocco
+  (le regole degli store per i contenuti degli utenti valgono anche qui).
+- Alternativa che costa quasi niente: **diretta del punteggio** senza
+  video (i tocchi dal watch arrivano già al telefono; la mappa Live esiste).
+
+### (c) Privacy: si filmano altre persone
+
+- Avversario, compagni di doppio, campi vicini, pubblico, **minori**.
+- Registrazione che resta sul telefono di chi filma: uso personale, serve
+  comunque un avviso chiaro prima di iniziare («chiedi a chi giochi»).
+- Pubblicazione o diretta: serve il consenso di chi è ripreso; va deciso
+  come l'app lo chiede (dichiarazione di chi filma, o conferma
+  dell'avversario se ha MuW) e cosa succede coi minori.
+- Riga nuova nella privacy dell'app e del sito (×5 lingue), App Privacy
+  sugli store (video come dato dell'utente se sale sul server), frasi di
+  permesso camera e microfono. Audio: proposta **senza audio** di base.
+- Circoli: molti vietano o regolano le riprese; l'app lo ricorda, non lo
+  risolve.
+
+### (d) Parti native
+
+- Camera che registra per un'ora con lo schermo spento o col telefono
+  bloccato: da verificare cosa iOS permette davvero (un'app in secondo
+  piano non può usare la camera; lo schermo va tenuto acceso e
+  oscurato). Verifica nella parte A, prima di promettere.
+- Spazio: un'ora di video occupa gigabyte; serve una scelta di qualità e
+  un avviso sullo spazio libero.
+- Calore e batteria al sole su un treppiede.
+- Android: stessa funzione o solo iPhone all'inizio — scelta di prodotto.
+- Tutto questo: build nuova, in coda al taglio nativo.
+
+## Proposta di parti (nessuna approvata)
+
+- **A — Filmare con il punteggio** *(primo passo, utile da solo)*: il
+  telefono dietro il campo registra; i punti si toccano sul watch (552 F)
+  o sul telefono; a fine partita il video ha il punteggio sovrimpresso e
+  **i segnalibri di ogni punto** («vai al punto 4-3 del secondo set»). Il
+  video resta sul telefono, niente server, niente diretta, niente
+  riconoscimento. Nativo.
+- **B — Diretta del punteggio** (senza video): chi ti segue vede il
+  punteggio in tempo reale, sulla mappa Live (592). Poco codice nuovo,
+  nessun costo video.
+- **C — Prova «palla fuori»** a partita finita, sul telefono, sui video
+  della parte A: prova di fattibilità come TASK-627, con video veri
+  dell'utente; l'esito dice se e cosa si può promettere.
+- **D — Diretta video**: solo dopo le scelte su costo, chi guarda e
+  consenso.
+- **E — Riconoscere i punti da soli**: solo se C dà un esito buono.
+
+## Scelte di prodotto (dell'utente, una per volta)
+
+Le «proposte» sono previsioni: nessun codice parte da una previsione.
+
+| # | Scelta | Proposta | Risposta |
+|---|--------|----------|----------|
+| 1 | Ordine delle parti | A → B → C, poi D ed E se ha senso | chiesta il 2026-12-22, in attesa |
+| 2 | Cosa si promette sulla palla fuori | «aiuto con replay», mai «arbitro» | — |
+| 3 | Palla fuori: in tempo reale o a fine partita | a fine partita | — |
+| 4 | Diretta: video o solo punteggio all'inizio | solo punteggio | — |
+| 5 | Chi vede la diretta | chi segui e il gruppo, non tutti | — |
+| 6 | Il video registrato si può pubblicare nel Feed | sì, solo spezzoni corti, con la dichiarazione di consenso | — |
+| 7 | Consenso di chi è ripreso | avviso prima di filmare + dichiarazione prima di pubblicare | — |
+| 8 | Audio | no | — |
+| 9 | Solo tennis o anche padel / basket | tennis e padel | — |
+| 10 | Android | dopo iPhone | — |
+| 11 | Costo della diretta video: gratis, limitata o a pagamento | da decidere quando c'è il preventivo | — |
+
+## File toccati (parte 0)
+
+- `docs/tasks/TASK-663.md` (nuovo)
+
+## Criteri di accettazione (parte 0)
+
+- [ ] L'utente ha risposto alle scelte che servono per decidere la prima
+      parte (almeno 1, e per A: 8, 9, 10).
+- [ ] Le risposte sono scritte nella tabella, con la data.
+- [ ] Ramo e commit mandati al Coordinatore.
+
+## Dove si riparte
+
+2026-12-22: file scritto, scelta 1 chiesta all'utente. Dopo la risposta:
+aggiornare la tabella, poi le scelte della parte scelta, una per volta.
+Prima di qualsiasi codice: lista dei file al Coordinatore e verifica di
+quale libreria camera/video c'è già nell'app.

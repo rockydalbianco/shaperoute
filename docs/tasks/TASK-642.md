@@ -1,7 +1,8 @@
 # TASK-642 — «Import several flights»: tanti file IGC in una volta (parapendio)
 
-**Stato**: In corso · parte 0 (soli documenti): domande all'utente, una
-alla volta
+**Stato**: In corso · parte 0 (soli documenti) chiusa il 2026-12-22:
+quattro risposte dell'utente, testi approvati; prossima A (dopo il via del
+Coordinatore sulla lista dei file)
 **Fase**: 5 · **Branch**: `docs/TASK-642-part-0` (parte 0, senza PR: lo
 unisce il Coordinatore nel lotto dei documenti), poi
 `feat/TASK-642-<parte>-…` per ogni parte
@@ -110,8 +111,10 @@ totali «di sempre» sono veri dal primo giorno.
    record annunciato, i totali del libretto si aggiornano in silenzio.
 5. **I testi** nelle cinque lingue (en/it/de/fr/es), scritti per intero in
    chat e approvati prima del codice.
+   **Risposta dell'utente (2026-12-22): «Approvo tutto»** — la tabella
+   sotto.
 
-## I testi (proposta, da approvare)
+## I testi (approvati dall'utente il 2026-12-22, «Approvo tutto»)
 
 Già nell'app e riusati: «From a file», «Stop», «OK», i perché di un file
 non letto (`importFile.ts`, PROBLEMS). Nuovi (i plurali con `tPlural`):
@@ -150,8 +153,8 @@ Le righe 7–9 stanno su una riga unita da « · ».
       letti contati col perché; il riepilogo somma a N.
 - [ ] Mai più di 20 attività nella coda d'invio per colpa della coda;
       «Stop» ferma dopo il volo in corso, gli aggiunti restano.
-- [ ] Ogni volo aggiunto ha sport `paragliding`, la visibilità scelta e
-      `source: "file"`; nessuno va nel Feed se la risposta 2 resta «Only me».
+- [ ] Ogni volo aggiunto ha sport `paragliding`, visibilità `only_me` e
+      `source: "file"`; nessuno va nel Feed, nessuna notifica.
 - [ ] Oltre il tetto per volta, la scelta è rifiutata con il testo
       approvato.
 - [ ] Testi nelle cinque lingue; test verdi (solo i file toccati).

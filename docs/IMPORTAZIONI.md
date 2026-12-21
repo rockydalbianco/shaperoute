@@ -97,6 +97,30 @@ build dopo) «From a file» è nascosto e resta «Photos only».
 Il file non si tiene: resta solo la corsa, come la tiene l'API (e, per un
 IGC, la copia del volo sul telefono).
 
+### 3 bis. Più voli in una volta (TASK-642)
+
+Scelte dell'utente del 2026-12-22 (parte 0 di TASK-642; dietro un
+interruttore spento fino alla parte B):
+
+1. **Dove**: «Import several flights» sotto «From a file», in «Add past
+   activity» e nel «+» del Feed. Solo file IGC, al più **100** per volta
+   (oltre: «Choose up to 100 files at once.»).
+2. **Senza modulo**: ogni volo entra come un IGC singolo (§3.8), sport
+   `paragliding`, titolo vuoto, nessuna foto né tag, **sempre «Only me»**:
+   mai nel Feed, nessuna notifica. Si cambia uno per uno dal volo.
+3. **Un file alla volta** sul telefono; la coda d'invio non supera mai le
+   sue 20 attività (si aspetta che scenda); senza rete si ferma e
+   riprende; «Stop» ferma dopo il volo in corso e i voli aggiunti restano.
+4. **Doppioni**: la regola di §3.2 (stesso primo punto); lo stesso file
+   scelto due volte conta una volta. Lo stesso volo registrato con MuW e
+   col vario può entrare due volte (scelta dell'utente).
+5. **Il riepilogo**: durante «Importing {done} of {total}…»; alla fine
+   «34 flights added · 3 already in My activities · 1 not read» e
+   l'elenco dei file non letti col nome e il perché. Nessun badge o record
+   annunciato: i totali del libretto (TASK-617) si aggiornano in silenzio.
+6. **Privacy**: i file restano sul telefono, ogni volo sale come un import
+   singolo; nessuna frase nuova (§6).
+
 ## 4. Un post di sole foto
 
 1. **Lo stesso modulo senza la mappa e senza i risultati**: da 1 a 10 foto

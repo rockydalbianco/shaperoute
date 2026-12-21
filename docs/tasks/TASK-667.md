@@ -241,7 +241,7 @@ Le «proposte» sono previsioni: nessun codice parte da una previsione.
 | 9 | Avviso a chi trasmette («mostri dove sei, adesso; chiedi a chi riprendi») | sì, una volta, prima di incollare il primo link | **«Sì, tutte»** (2026-12-22): sì, una volta, prima del primo link. Il testo esatto (5 lingue) resta da approvare prima del codice (scelta 12) |
 | 10 | Minori in video e in chat | domanda aperta, senza un «sì» di partenza. Punto di partenza dell'agente: per il video valgono le regole della piattaforma esterna, e la chat è solo tra chi si segue | **«Sì, serve 18+»** (2026-12-22, alla domanda «Per aggiungere un video serve la conferma "18 anni o più", come sulla mappa?»): per aggiungere un video alla live serve la stessa conferma «I am 18 or older» della mappa Live (ADR-0456); la chat non ha regole in più. Scartata «No, tutti». Limiti detti all'utente: è una dichiarazione, MuW non verifica l'età; MuW non può impedire che un adulto riprenda dei minori (valgono le regole della piattaforma, l'avviso della scelta 9 e «Segnala») |
 | 11 | Ordine delle parti | A (prova) → B (video) → C (chat) → D (web) → E | **«Sì, quest'ordine»** (2026-12-22): A (prova sul telefono) → B (video) → C (chat) → D (pagina web) → E (accensione). Scartata «Prima la chat». L'ordine non è il via al codice: quello parte sulla parola dell'utente e con la lista dei file al Coordinatore |
-| 12 | Testi (5 lingue) e riga della privacy | mostrati in chiaro prima del codice che li usa | Testi della parte B (il video): **«Sì, approvo»** (2026-12-22), tabella «Testi della parte B». Testi della chat: chiesti il 2026-12-22, in attesa. Riga della privacy: ancora da mostrare |
+| 12 | Testi (5 lingue) e riga della privacy | mostrati in chiaro prima del codice che li usa | Testi della parte B (il video): **«Sì, approvo»** (2026-12-22), tabella «Testi della parte B». Testi della chat (parte C): **«Sì, approvo»** (2026-12-22), tabella «Testi della parte C». Riga della privacy: da mostrare prima dell'accensione, quando B e C hanno fissato i fatti |
 | 13 | Quando MuW usa la camera (campo filmato): come si fa la diretta | secondo telefono, oppure si sceglie tra registrare e trasmettere; MuW che manda il video a YouTube dal telefono non adesso: una parte sua, più avanti, dopo uno studio | **«Sì, per ora così»** (2026-12-22): secondo telefono (o action cam), oppure si sceglie tra registrare in MuW e trasmettere. MuW che manda lui il video a YouTube dal telefono non adesso: una parte sua, più avanti, dopo uno studio. Scartata per ora «MuW manda a YouTube» |
 
 ## Testi della parte B (il video)
@@ -290,9 +290,13 @@ cambiarli: «Add a comment…» (il campo), «No comments yet. Be the first.»,
 Il testo 1 chiude anche il punto lasciato aperto dalla scelta 1: chi ha
 ricevuto la live ma non segue chi la fa legge la chat e non scrive.
 
-**Esito**: chiesti all'utente il 2026-12-22, in attesa.
+**Esito**: **approvati dall'utente il 2026-12-22 («Sì, approvo»)**, tutti e
+dieci nelle cinque lingue, così come sono scritti qui.
 
-La riga della privacy si mostra a parte, prima dell'accensione.
+La riga della privacy si mostra a parte, prima dell'accensione (parte E):
+si scrive quando le parti B e C hanno fissato i fatti che deve dire (cosa
+si conserva del link e per quanto, quale lettore di YouTube si usa, dove
+finiscono i commenti nella copia dei dati).
 
 ## Incroci
 
@@ -348,7 +352,15 @@ dell'utente (il task è fuori dai tre filoni) e con un posto in coda dal
 Coordinatore. Prima del codice: lista dei file al Coordinatore (è una
 prova, ma tocca l'app) e una sessione nuova che parte da questo file.
 
-Restano dell'utente, prima del codice che le usa: la scelta 7 (la bozza
-disegnata della pagina, prima della parte B) e la 12 (i testi in cinque
-lingue e la riga della privacy). Da precisare con la parte C: se chi ha
-ricevuto la live da te ma non ti segue può scrivere in chat.
+Aggiunte dello stesso giorno, sul ramo `docs/TASK-667-choices-7-12`: la
+scelta 7 (forma della pagina, «Sì, va bene» alla bozza) e i testi delle
+parti B e C in cinque lingue («Sì, approvo» a tutte e due le tabelle). Chi
+ha ricevuto la live ma non segue chi la fa legge la chat e non scrive
+(testo 1 della parte C).
+
+Resta dell'utente: la riga della privacy, prima dell'accensione (parte E).
+
+Parte A: partita il 2026-12-22 sulla parola dell'utente, PR #2439
+(`feat/TASK-667-a-embed-trial`), in revisione dal Coordinatore; la prova
+sul simulatore e sul telefono non è ancora fatta. La parte B aspetta
+l'esito della prova, la parola dell'utente e il posto in coda.

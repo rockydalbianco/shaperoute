@@ -4,6 +4,7 @@ import {
   type GroupPushKind,
   type GroupRunPushKind,
   type GroupShapePushKind,
+  type LiveStartedPushData,
   type MessagePushKind,
   type Person,
   PLANNED_LIVE_PUSH_KIND,
@@ -34,8 +35,9 @@ export type TapTarget =
   | { kind: "play" }
   | { kind: "challenge"; id: string }
   | { kind: "contest"; id: string }
-  /** A planned live that started (TASK-468 part B2b1): its live view. */
-  | { kind: "live"; shareId: string; plannedLiveId: string }
+  /** A planned live that started (TASK-468 part B2b1), or somebody followed
+   * who went live (TASK-592 part E3, no planned live): its live view. */
+  | { kind: "live"; shareId: string; plannedLiveId: string | null }
   /** A group run soon, changed or cancelled (TASK-309 part B): its page. */
   | { kind: "group_run"; id: string }
   /** A request to join, a request accepted, an invite (TASK-495 part B):
@@ -64,6 +66,9 @@ export const FOOD_LIST_READY_KIND = "food_list_ready";
 
 /** The kind of the push of a copy of one's data ready (docs/API.md). */
 export const DATA_COPY_READY_KIND = "data_copy_ready";
+
+/** The kind of the push «{name} started: {sport}» (TASK-592 part C). */
+export const LIVE_STARTED_KIND: LiveStartedPushData["kind"] = "live_started";
 
 /** The kind of the push of a booked yoga class cancelled (docs/API.md). */
 export const YOGA_CLASS_CANCELLED_KIND: YogaClassPushData["kind"] =
@@ -187,6 +192,12 @@ export function tapTarget(data: unknown): TapTarget | null {
     const planned = field(data, "planned_live_id");
     return share !== null && ID.test(share) && planned !== null && ID.test(planned)
       ? { kind: "live", shareId: share, plannedLiveId: planned }
+      : null;
+  }
+  if (kind === LIVE_STARTED_KIND) {
+    const share = field(data, "share_id");
+    return share !== null && ID.test(share)
+      ? { kind: "live", shareId: share, plannedLiveId: null }
       : null;
   }
   const drawing = field(data, "drawing_id");

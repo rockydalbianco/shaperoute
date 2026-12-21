@@ -529,6 +529,12 @@ const privacy: AboutDocument = {
       ],
     },
     {
+      heading: "El calendario de tu teléfono",
+      blocks: [
+        "Cuando activas «Añadir al calendario», MuW crea en tu teléfono un calendario llamado «MuW» y escribe ahí los días de tus planes y las actividades que has guardado: el deporte, el nombre del entrenamiento, cuándo empezó y terminó, y la distancia. A nuestro servidor no va nada nuevo. MuW solo usa ese calendario: no lee ni cambia tus otros eventos. Si tu teléfono guarda sus calendarios en iCloud, Google u otra cuenta, el calendario «MuW» también va allí y sigue las reglas de esa cuenta. «Quitar todo del calendario» borra el calendario y todos sus eventos.",
+      ],
+    },
+    {
       heading: "¿Listo hoy?",
       blocks: [
         "«¿Listo hoy?» lee en tu teléfono tus entrenamientos, tu sueño, lo que anotas en el diario de «Nutrición», cómo te sientes por la mañana y el FTP que escribes para la bici, para darte una sugerencia cada día. Todo se queda en el teléfono: MuW no lo envía a su servidor.",

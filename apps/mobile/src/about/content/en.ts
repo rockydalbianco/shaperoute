@@ -530,6 +530,12 @@ const privacy: AboutDocument = {
       ],
     },
     {
+      heading: "Your phone's calendar",
+      blocks: [
+        "Once you turn on «Add to calendar», MuW creates a calendar called «MuW» on your phone and writes there the days of your plans and the activities you saved: the sport, the name of the workout, when it started and ended, and the distance. Nothing new goes to our server. MuW uses only that calendar: it does not read or change your other events. If your phone keeps its calendars in iCloud, Google or another account, the «MuW» calendar goes there too and follows that account's rules. «Remove everything from the calendar» deletes the calendar and all its events.",
+      ],
+    },
+    {
       heading: "Ready today?",
       blocks: [
         "«Ready today?» reads on your phone your workouts, your sleep, what you write in the «Nutrition» diary, how you feel in the morning and the FTP you write for the bike, to give you a suggestion each day. All of it stays on your phone: MuW does not send it to its server.",

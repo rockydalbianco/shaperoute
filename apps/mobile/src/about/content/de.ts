@@ -529,6 +529,12 @@ const privacy: AboutDocument = {
       ],
     },
     {
+      heading: "Der Kalender deines Handys",
+      blocks: [
+        "Sobald du «Zum Kalender hinzufügen» einschaltest, legt MuW auf deinem Handy einen Kalender namens «MuW» an und trägt dort die Tage deiner Pläne und deine gespeicherten Aktivitäten ein: die Sportart, den Namen des Trainings, Beginn und Ende sowie die Distanz. An unseren Server geht nichts Neues. MuW nutzt nur diesen Kalender: Deine anderen Termine liest und ändert es nicht. Wenn dein Handy seine Kalender in iCloud, Google oder einem anderen Konto führt, landet auch der Kalender «MuW» dort und folgt den Regeln dieses Kontos. «Alles aus dem Kalender entfernen» löscht den Kalender und alle seine Termine.",
+      ],
+    },
+    {
       heading: "Bereit für heute?",
       blocks: [
         "«Bereit für heute?» liest auf deinem Telefon deine Trainings, deinen Schlaf, was du im Tagebuch von «Ernährung» einträgst, wie du dich morgens fühlst und die FTP, die du fürs Rad einträgst, um dir jeden Tag einen Vorschlag zu machen. Alles bleibt auf dem Telefon: MuW schickt es nicht an seinen Server.",

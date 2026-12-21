@@ -738,3 +738,36 @@ test("«Privacy» says what the website sees of who opens it, in all five langua
     expect(text).toContain("OpenFreeMap");
   }
 });
+
+test("«Privacy» says the phone's calendar is MuW's own, written on the phone only (TASK-635)", () => {
+  const calendar: Record<Language, [RegExp, RegExp]> = {
+    en: [
+      /MuW uses only that calendar: it does not read or change your other events/,
+      /Nothing new goes to our server/,
+    ],
+    it: [
+      /MuW usa solo quel calendario: non legge e non cambia gli altri tuoi eventi/,
+      /Al nostro server non va niente di nuovo/,
+    ],
+    de: [
+      /MuW nutzt nur diesen Kalender: Deine anderen Termine liest und ändert es nicht/,
+      /An unseren Server geht nichts Neues/,
+    ],
+    fr: [
+      /MuW n'utilise que ce calendrier : il ne lit pas et ne modifie pas tes autres événements/,
+      /Rien de nouveau ne part vers notre serveur/,
+    ],
+    es: [
+      /MuW solo usa ese calendario: no lee ni cambia tus otros eventos/,
+      /A nuestro servidor no va nada nuevo/,
+    ],
+  };
+  for (const [language, content] of CONTENTS) {
+    const text = all(content.privacy);
+    for (const line of calendar[language]) {
+      expect(text).toMatch(line);
+    }
+    // The other account the calendar may follow is said.
+    expect(text).toMatch(/iCloud, Google/);
+  }
+});

@@ -1595,8 +1595,12 @@ apps/mobile/src/profile/GolfBadges.test.tsx        (nuovo)
 apps/mobile/src/i18n/it.ts, de.ts, es.ts, fr.ts    (a turno)
 ```
 
-**Dove è la G5 (2026-12-18)**: **PR #2366**, ramo
-`feat/TASK-552-g5-golf-badges` (c86d2442, `main` unito). Le chiavi dei
+**Dove è la G5 (2026-12-21)**: **PR #2366**, ramo
+`feat/TASK-552-g5-golf-badges`, armata dal Coordinatore a e4ad2ca1: si
+unisce a CI verde (era tutta verde su 2892af1e). Ogni blocco di testi
+nuovo in `main` la rimette in conflitto in fondo ai file delle lingue: si
+unisce `main`, si tengono i blocchi degli altri prima del G5, e il nuovo
+sha va al Coordinatore, che la riarma. Le chiavi dei
 due badge del giro sono in parole, `under_hundred` e `under_ninety`, come
 `twenty_points` e `ten_aces` (deciso dall'agente su delega dell'utente: il
 test del contratto della G3 legge solo lettere e `_`); i nomi visibili sono
@@ -1606,9 +1610,9 @@ giri; l'app dice `golf_badges` solo con `GOLF_ON`. In locale verdi i pytest
 dei badge (golf, campo, calcio: 27), `npm test` di shared-types (403), jest
 dei file toccati, guardie e i18n, tsc, ruff, black, eslint, prettier.
 
-**Restano dopo la G5**: il passo sul server (del Coordinatore, col sì
-dell'utente), l'OTA, la prova sul telefono con un giro vero (dopo
-l'accensione del golf).
+**Restano dopo la G5**: il passo sul server 54 (non il 53, già fissato), insieme
+al golf C5, del Coordinatore col sì dell'utente; l'OTA; la prova sul
+telefono con un giro vero, dopo l'accensione del golf.
 
 ## Criteri di accettazione
 

@@ -149,6 +149,18 @@ nobody else sees it.».
 - `ExerciseHistoryPage.test.tsx` resta verde; guardie dei testi
   (`textGuards`, `noHandFontSize`…) verdi.
 
+## Dove si riparte (parte B)
+
+- Condizioni: TASK-613 (parte dell'app) e TASK-633 A in `main`, turno su
+  `gym/WorkoutScreen.tsx` dal Coordinatore.
+- Branch `feat/TASK-630-b-workout-line` da `origin/main`.
+- Sotto il nome dell'esercizio in corso (vicino a «Last time»),
+  `<ExerciseSetupLine setupKey={historyKey(entry)} />`: la chiave è
+  quella di `historyKey`, la stessa che A ricava dalla storia
+  (`setupKeyOf`), così la nota è una sola.
+- Nessun testo nuovo, nessun file a turno oltre a `WorkoutScreen.tsx` (+ il
+  suo test); l'interruttore resta `exerciseSetupOn.ts`.
+
 ## Esito
 
 - 2026-12-21: parte 0 chiusa (scelte 1–4 e testi approvati).

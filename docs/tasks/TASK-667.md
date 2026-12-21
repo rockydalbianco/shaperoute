@@ -236,13 +236,38 @@ Le «proposte» sono previsioni: nessun codice parte da una previsione.
 | 4 | Quanto restano i commenti | 7 giorni, come i tifi | **«Sì, tutte»** (2026-12-22): 7 giorni, come i tifi |
 | 5 | Chi ha la live può cancellare un commento e spegnere la chat | sì | **«Sì, tutte»** (2026-12-22): sì, tutte e due le cose |
 | 6 | Piattaforme | YouTube dentro la pagina; Twitch dentro la pagina solo se la prova passa, altrimenti pulsante che apre fuori | **«Sì, così»** (2026-12-22): YouTube dentro la pagina; Twitch dentro la pagina solo se la prova sul telefono passa, altrimenti un pulsante che lo apre fuori da MuW. Scartata «Solo YouTube» |
-| 7 | Forma della pagina | video in alto, sotto due schede «Data» e «Chat»; bozza disegnata prima del codice | — |
+| 7 | Forma della pagina | video in alto, sotto due schede «Data» e «Chat»; bozza disegnata prima del codice | **«Sì, va bene»** (2026-12-22, alla bozza disegnata mostrata in chat): in alto il nome col pallino della diretta e «Close», poi il video; sotto due schede, «Data» (mappa, numeri, «Updated…», il tasto del tifo) e «Chat» (i commenti, ognuno con la bandierina per segnalarlo, e il campo per scrivere). Niente sopra il video. È la forma: colori e stile si vedono con le foto della parte B |
 | 8 | Pagina web del link (`site/live`) | video sì, chat no | **«Sì, tutte»** (2026-12-22): video sì, chat no |
 | 9 | Avviso a chi trasmette («mostri dove sei, adesso; chiedi a chi riprendi») | sì, una volta, prima di incollare il primo link | **«Sì, tutte»** (2026-12-22): sì, una volta, prima del primo link. Il testo esatto (5 lingue) resta da approvare prima del codice (scelta 12) |
 | 10 | Minori in video e in chat | domanda aperta, senza un «sì» di partenza. Punto di partenza dell'agente: per il video valgono le regole della piattaforma esterna, e la chat è solo tra chi si segue | **«Sì, serve 18+»** (2026-12-22, alla domanda «Per aggiungere un video serve la conferma "18 anni o più", come sulla mappa?»): per aggiungere un video alla live serve la stessa conferma «I am 18 or older» della mappa Live (ADR-0456); la chat non ha regole in più. Scartata «No, tutti». Limiti detti all'utente: è una dichiarazione, MuW non verifica l'età; MuW non può impedire che un adulto riprenda dei minori (valgono le regole della piattaforma, l'avviso della scelta 9 e «Segnala») |
 | 11 | Ordine delle parti | A (prova) → B (video) → C (chat) → D (web) → E | **«Sì, quest'ordine»** (2026-12-22): A (prova sul telefono) → B (video) → C (chat) → D (pagina web) → E (accensione). Scartata «Prima la chat». L'ordine non è il via al codice: quello parte sulla parola dell'utente e con la lista dei file al Coordinatore |
 | 12 | Testi (5 lingue) e riga della privacy | mostrati in chiaro prima del codice che li usa | — |
 | 13 | Quando MuW usa la camera (campo filmato): come si fa la diretta | secondo telefono, oppure si sceglie tra registrare e trasmettere; MuW che manda il video a YouTube dal telefono non adesso: una parte sua, più avanti, dopo uno studio | **«Sì, per ora così»** (2026-12-22): secondo telefono (o action cam), oppure si sceglie tra registrare in MuW e trasmettere. MuW che manda lui il video a YouTube dal telefono non adesso: una parte sua, più avanti, dopo uno studio. Scartata per ora «MuW manda a YouTube» |
+
+## Testi della parte B (il video)
+
+Proposti il 2026-12-22, mostrati all'utente in chiaro nelle cinque lingue.
+**Non approvati finché la riga «Esito» non lo dice.** Il francese dà del
+«tu» (TASK-590). Si riusano senza cambiarli i testi che l'app ha già:
+«Data», «Chat», «Report», «Close», «Got it», «I am 18 or older», «Cheer».
+
+| # | Dove | English | Italiano | Deutsch | Français | Español |
+|---|------|---------|----------|---------|----------|---------|
+| 1 | tasto nella condivisione della live | Add a video | Aggiungi un video | Video hinzufügen | Ajouter une vidéo | Añadir un vídeo |
+| 2 | nome del campo | Video link | Link del video | Video-Link | Lien de la vidéo | Enlace del vídeo |
+| 3 | riga sotto il campo | Start a live on YouTube or Twitch, then paste its link here. | Avvia una diretta su YouTube o Twitch, poi incolla qui il link. | Starte einen Livestream auf YouTube oder Twitch und füge den Link hier ein. | Lance un direct sur YouTube ou Twitch, puis colle son lien ici. | Inicia un directo en YouTube o Twitch y pega aquí el enlace. |
+| 4 | errore sul link | Use a YouTube or Twitch link. | Usa un link di YouTube o Twitch. | Nutze einen Link von YouTube oder Twitch. | Utilise un lien YouTube ou Twitch. | Usa un enlace de YouTube o Twitch. |
+| 5 | avviso, una volta (scelta 9) | Your video shows where you are, right now. Ask the people you film first. | Il video mostra dove sei, adesso. Chiedi prima alle persone che riprendi. | Dein Video zeigt, wo du gerade bist. Frag vorher die Menschen, die du filmst. | Ta vidéo montre où tu es, en ce moment. Demande d'abord aux personnes que tu filmes. | Tu vídeo muestra dónde estás, ahora mismo. Pregunta antes a las personas que grabas. |
+| 6 | riga della conferma 18+ (scelta 10) | To add a video, confirm that you are 18 or older. | Per aggiungere un video, conferma di avere almeno 18 anni. | Um ein Video hinzuzufügen, bestätige, dass du 18 oder älter bist. | Pour ajouter une vidéo, confirme que tu as 18 ans ou plus. | Para añadir un vídeo, confirma que tienes 18 años o más. |
+| 7 | pulsante di riserva che apre fuori | Watch on {platform} | Guarda su {platform} | Auf {platform} ansehen | Voir sur {platform} | Ver en {platform} |
+| 8 | riga sotto il video | The video can be a little behind the numbers. | Il video può essere un po' in ritardo rispetto ai numeri. | Das Video kann etwas hinter den Zahlen liegen. | La vidéo peut avoir un peu de retard sur les chiffres. | El vídeo puede ir un poco por detrás de los números. |
+| 9 | segnalazione del video | Report video | Segnala il video | Video melden | Signaler la vidéo | Denunciar el vídeo |
+| 10 | chi trasmette toglie il link | Remove video | Togli il video | Video entfernen | Retirer la vidéo | Quitar el vídeo |
+
+**Esito**: chiesti all'utente il 2026-12-22, in attesa.
+
+I testi della chat (parte C) e la riga della privacy si mostrano a parte,
+prima del codice che li usa.
 
 ## Incroci
 

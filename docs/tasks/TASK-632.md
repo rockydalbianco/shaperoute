@@ -229,6 +229,12 @@ a fine uscita; mai la posizione.)
   porta `arrivals`. Le righe si cancellano a fine uscita (`OVER_AFTER`, 3 h
   dopo l'inizio) dall'orologio. Un'uscita creata a meno di un'ora
   dall'inizio apre subito la finestra.
+- **D3 — Gli stati e i minuti** (2026-12-21, «Sì, così»): tre stati,
+  **uno solo per volta**: «On my way» (`on_way`), «Running late» (`late`)
+  con **5 / 10 / 15 / 30 min** (partenza 10; `late_min` solo per `late`,
+  altri valori 422), «I'm here» (`here`). Si cambia quando si vuole
+  (`PUT`), «Clear» lo toglie (`DELETE`). Nessun «I'm not coming»: c'è già
+  «Not going». Nessun testo libero accanto allo stato.
 
 ## Fuori da questa versione
 

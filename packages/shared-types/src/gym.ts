@@ -33,6 +33,10 @@ export interface GymSet {
   at_s: number;
   /** Logged during the workout; false for one added after it ended. */
   live: boolean;
+  /** A warm-up set of a load (TASK-623 part B, ADR-0484): kept and shown,
+   * but no record, volume, level or leaderboard counts it. Sent and
+   * answered only when true; absent on every set of before. */
+  warmup?: true;
 }
 
 /** A pause («Pause»), in seconds since the workout began: out of its time.

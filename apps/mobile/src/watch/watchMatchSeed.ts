@@ -1,3 +1,7 @@
+import { newGolfRound } from "../golf/golfState";
+import { isGolfRound } from "../golf/golfMode";
+import { GOLF_ON } from "../golf/golfOn";
+import { loadGolfRound, saveGolfRound } from "../golf/golfStore";
 import { newBasket, withBasketSetup } from "../match/basketState";
 import { COURT_MATCHES_ON } from "../match/courtOn";
 import { isBasketMatch, isTennisMatch } from "../match/courtSport";
@@ -24,13 +28,21 @@ import type { WatchTrack } from "./watchTrack";
  * already) or a newer one, nothing changes; so a second call for the same
  * workout changes nothing either. Football and basketball taps come
  * without a minute (no half was whistled); tennis and padel begin their
- * first set with the workout.
+ * first set with the workout; a round of golf (part F4) has its strokes on
+ * the holes the wrist went to, its pars set at the end.
  */
 
 /** The sport of the match `track` is, as the end shows it, or null. */
-type SeedSport = "football" | "basketball" | "tennis";
+type SeedSport = "football" | "basketball" | "tennis" | "golf";
 
-function seedSportOf(activity: string, courtOn: boolean): SeedSport | null {
+function seedSportOf(
+  activity: string,
+  courtOn: boolean,
+  golfOn: boolean,
+): SeedSport | null {
+  if (isGolfRound(activity, golfOn)) {
+    return "golf";
+  }
   if (isMatchSport(activity)) {
     return "football";
   }
@@ -47,15 +59,23 @@ function seedSportOf(activity: string, courtOn: boolean): SeedSport | null {
 export function matchOfWatchTrack(
   track: WatchTrack,
   courtOn: boolean = COURT_MATCHES_ON,
+  golfOn: boolean = GOLF_ON,
 ): LiveMatch | null {
   const taps = track.matchTaps ?? [];
-  const sport = seedSportOf(track.activity, courtOn);
+  const sport = seedSportOf(track.activity, courtOn, golfOn);
   if (taps.length === 0 || sport === null) {
     return null;
   }
   const start = track.startedAtMs;
   let live: LiveMatch;
-  if (sport === "football" && isMatchSport(track.activity)) {
+  if (sport === "golf") {
+    // The course is not known: 18 holes when the wrist went past the ninth,
+    // else 9; the pars are set at the end, as for a course without them.
+    live = {
+      kind: "golf",
+      match: newGolfRound(start, holesReached(taps) > 9 ? 18 : 9),
+    };
+  } else if (sport === "football" && isMatchSport(track.activity)) {
     live = {
       kind: "football",
       match: withSetup(newMatch(track.activity, start), {
@@ -103,6 +123,20 @@ export function matchOfWatchTrack(
   return live;
 }
 
+/** The farthest hole the wrist's taps went to. */
+function holesReached(taps: readonly { key: string }[]): number {
+  let hole = 1;
+  let most = 1;
+  for (const one of taps) {
+    hole = Math.max(
+      1,
+      hole + (one.key === "next_hole" ? 1 : 0) - (one.key === "previous_hole" ? 1 : 0),
+    );
+    most = Math.max(most, hole);
+  }
+  return most;
+}
+
 type Kept = { startedMs: number; endedMs: number | null } | null;
 
 /** Whether `kept`, the match the phone keeps, stays: it is this
@@ -135,15 +169,16 @@ export function seedWatchMatch(
   {
     on = WATCH_MATCH_ON,
     courtOn = COURT_MATCHES_ON,
+    golfOn = GOLF_ON,
     nowMs = Date.now(),
-  }: { on?: boolean; courtOn?: boolean; nowMs?: number } = {},
+  }: { on?: boolean; courtOn?: boolean; golfOn?: boolean; nowMs?: number } = {},
 ): boolean {
   if (!on || track.fixes.length === 0) {
     // Without a position the end does not find the match of the recording
     // (belongsToRun): the taps stay out, as before part F.
     return false;
   }
-  const live = matchOfWatchTrack(track, courtOn);
+  const live = matchOfWatchTrack(track, courtOn, golfOn);
   if (live === null) {
     return false;
   }
@@ -154,5 +189,7 @@ export function seedWatchMatch(
       return !keeps(loadCourtMatch(), track, nowMs) && saveCourtMatch(live.match);
     case "tennis":
       return !keeps(loadTennisMatch(), track, nowMs) && saveTennisMatch(live.match);
+    case "golf":
+      return !keeps(loadGolfRound(), track, nowMs) && saveGolfRound(live.match);
   }
 }

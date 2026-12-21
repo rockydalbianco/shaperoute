@@ -1,0 +1,45 @@
+{
+  "status": "over",
+  "count": 2,
+  "people": [
+    {
+      "person": {
+        "public_id": "5f0c2a8e-7c1d-4b0e-9a51-2f3c4d5e6f70",
+        "username": "anna",
+        "photo": null,
+        "photo_url": null
+      },
+      "activity": "running",
+      "distance_m": 8240,
+      "line": [
+        [46.0103, 11.2891],
+        [46.0121, 11.2934],
+        [46.0148, 11.2952],
+        [46.0103, 11.2891]
+      ],
+      "post_id": "0b7d2e4a-1f3c-4a5b-8c6d-7e8f9a0b1c2d",
+      "mine": false,
+      "may_remove": false
+    },
+    {
+      "person": {
+        "public_id": "8a1b2c3d-4e5f-4a6b-9c7d-8e9f0a1b2c3d",
+        "username": "luca",
+        "photo": null,
+        "photo_url": null
+      },
+      "activity": "cycling",
+      "distance_m": 21500,
+      "line": [
+        [46.0101, 11.2889],
+        [46.0302, 11.3101],
+        [46.0101, 11.2889]
+      ],
+      "post_id": null,
+      "mine": true,
+      "may_remove": true
+    }
+  ],
+  "may_add": false,
+  "fitting": []
+}

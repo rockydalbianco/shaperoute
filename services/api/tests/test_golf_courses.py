@@ -9,6 +9,7 @@ import logging
 import math
 import os
 import threading
+import urllib.error
 from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -24,6 +25,7 @@ from test_personal_bests import (
     signed_up,
 )
 
+import shaperoute_api.golf_courses as golf_module
 from shaperoute_api.access_log import ACCESS_LOGGER, HideQueryString
 from shaperoute_api.db import Database
 from shaperoute_api.golf_courses import (
@@ -48,6 +50,8 @@ from shaperoute_api.golf_courses import (
     read_whole,
     rounded,
 )
+from shaperoute_api.overpass_budget import OverpassBudget
+from shaperoute_api.pitches import CELL_DEG
 
 REPO = Path(__file__).resolve().parents[3]
 FIXTURES = REPO / "packages" / "shared-types" / "fixtures"
@@ -143,6 +147,15 @@ class Clock:
 @pytest.fixture
 def overpass() -> FakeOverpass:
     return FakeOverpass()
+
+
+@pytest.fixture(autouse=True)
+def own_budget(monkeypatch: pytest.MonkeyPatch) -> OverpassBudget:
+    """Each test its own budget of Overpass requests (part C5), not the
+    process's: the tests of a minute would use it up."""
+    budget = OverpassBudget(calls_per_minute=1000)
+    monkeypatch.setattr(golf_module, "BUDGET", budget)
+    return budget
 
 
 @pytest.fixture
@@ -553,3 +566,73 @@ def test_get_golf_courses_wants_a_point(
 ) -> None:
     me = signed_up(served, 1)
     assert served.get("/golf-courses", params=params, headers=me).status_code == 422
+
+
+# --- The budget of Overpass requests (part C5) ---
+
+
+def test_a_kept_cell_takes_nothing_from_the_budget(
+    tmp_path: Path, overpass: FakeOverpass, clock: Clock
+) -> None:
+    budget = OverpassBudget(calls_per_minute=1, clock=lambda: 0.0)
+    misses = Misses(clock=lambda: clock.at.timestamp())
+    courses = GolfCourses(tmp_path, clock, overpass, misses, budget=budget)
+    courses.near(START)
+    assert not budget.take()
+    # The budget is over; the cell on disk is answered as before.
+    for _ in range(5):
+        assert courses.near(START) is not None
+    assert len(overpass.queries) == 1
+
+
+def test_no_budget_is_503_and_the_cell_is_not_left_alone(
+    tmp_path: Path, overpass: FakeOverpass, clock: Clock
+) -> None:
+    now = [0.0]
+    budget = OverpassBudget(calls_per_minute=1, clock=lambda: now[0])
+    misses = Misses(clock=lambda: clock.at.timestamp())
+    courses = GolfCourses(tmp_path, clock, overpass, misses, budget=budget)
+    courses.near(START)
+    far = (START[0] + 10 * CELL_DEG, START[1])
+    with pytest.raises(CoursesUnavailable, match="budget"):
+        courses.near(far)
+    assert len(overpass.queries) == 1
+    assert not misses.recent(cell_of(far))
+    # The minute after, the cell is asked.
+    now[0] += 61
+    courses.near(far)
+    assert len(overpass.queries) == 2
+
+
+def test_overpass_answering_429_or_504_stops_the_budget(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    for status in (429, 504):
+
+        def refused(*args: Any, code: int = status, **kwargs: Any) -> Any:
+            raise urllib.error.HTTPError(
+                "http://overpass", code, "No", {}, None  # type: ignore[arg-type]
+            )
+
+        monkeypatch.setattr(golf_module.urllib.request, "urlopen", refused)
+        budget = OverpassBudget()
+        with pytest.raises(CoursesUnavailable, match=str(status)):
+            golf_module.overpass("[out:json];", budget=budget)
+        assert not budget.take()
+
+
+def test_the_real_request_backs_off_the_golf_courses_own_budget(
+    tmp_path: Path, clock: Clock, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def busy(*args: Any, **kwargs: Any) -> Any:
+        raise urllib.error.HTTPError(
+            "http://overpass", 504, "Busy", {}, None  # type: ignore[arg-type]
+        )
+
+    monkeypatch.setattr(golf_module.urllib.request, "urlopen", busy)
+    budget = OverpassBudget()
+    misses = Misses(clock=lambda: clock.at.timestamp())
+    courses = GolfCourses(tmp_path, clock, misses=misses, budget=budget)
+    with pytest.raises(CoursesUnavailable, match="504"):
+        courses.near(START)
+    assert not budget.take()

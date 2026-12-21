@@ -74,6 +74,7 @@ Le righe qui sotto che dicono «ADR-…» vogliono dire questo.
 | Il libretto di volo: totali dell'anno e di sempre, ore per vela e per decollo, export CSV dal telefono; nessuna scadenza | `tasks/TASK-617.md`, ADR-0388, ADR-0393, `tasks/TASK-479.md`, `tasks/TASK-486.md` |
 | Il tramonto e la fine del crepuscolo civile in «Ready to fly» e il riquadro «To sunset» in volo, calcolati sul telefono; mai avvisi | `tasks/TASK-622.md`, ADR-0388, `tasks/TASK-479.md` |
 | «My thermals»: le termiche dei voli passati tenuti sul telefono come punti sulla mappa del volo, il bottone, l'unione entro 150 m; mai «vai lì» | `tasks/TASK-625.md`, ADR-0388, `tasks/TASK-479.md` |
+| La lista dei controlli prima del decollo in «Ready to fly»: la lista del pilota, le spunte, l'azzeramento; MuW non controlla e non blocca | `tasks/TASK-628.md`, ADR-0388, `tasks/TASK-479.md` |
 | Le scadenze della vela: revisione, ripiegatura della riserva, controllo dell'imbrago, l'avviso | `tasks/TASK-494.md`, ADR-0401, ADR-0393, `tasks/TASK-486.md` |
 | L'avvio dell'app: quanto codice gira prima del primo disegno, `metro.config.js` con `inlineRequires`, il motore all'apertura | `tasks/TASK-500.md`, ADR-0404, ADR-0248 |
 | Il profilo e le sue griglie: miniature delle foto, righe «memo», le schede che non si ridisegnano tutte | `tasks/TASK-503.md`, ADR-0170, ADR-0159, `API.md` «Drawings» |
@@ -94,6 +95,7 @@ Le righe qui sotto che dicono «ADR-…» vogliono dire questo.
 | Il catalogo guardato a occhio: la regola delle strade in più, il voto da 0 a 3, i 499 tolti, i 3120 nuovi, la classifica | `tasks/TASK-521.md`, ADR-0416, `../catalog/README.md` («La revisione e i 3000 disegni nuovi»), ADR-0347 |
 | Le forme di stagione in «Explore»: il calendario delle feste, la riga, «Draw it near me», niente premi | `tasks/TASK-595.md`, ADR-0461, `../catalog/README.md` |
 | Il post della palestra nel Feed: riepilogo stile Apple con muscoli, esercizi animati e serie; foto intere in 4:5 | `tasks/TASK-620.md`, ADR-0474, ADR-0327, ADR-0341, ADR-0376 |
+| «Prevenzione»: routine per zona (spalla, ginocchio, schiena bassa, caviglia, anca), consigli per evitare infortuni, le rotazioni della spalla nel catalogo, la routine finita nel Feed | `tasks/TASK-634.md`, ADR-0481, ADR-0378, ADR-0398, ADR-0327 |
 | Sport nuovi adatti alla forma: e-bike, cicloturismo, orienteering, ghiaccio, corsa sul prato | `tasks/TASK-605.md`, ADR-0471, ADR-0320, ADR-0322, ADR-0342, `sports/COME-AGGIUNGERE.md` |
 | Aggiungere uno sport, il banco `tools/sport_bench/` | `sports/README.md`, `sports/COME-AGGIUNGERE.md`, `sports/CONDIVISO.md`, ADR-0320 |
 | Uno sport in particolare (corsa, bici, canoa, hike, gravel, roller, gym, skimo, wheelchair, snowshoes) | `sports/<sport>.md` e il suo task file se aperto |
@@ -129,6 +131,7 @@ Le righe qui sotto che dicono «ADR-…» vogliono dire questo.
 | L'attrezzatura: scarpe, bici, sci, caschi… coi km, sul profilo, nel post, dai capi taggati | ADR-0393, `tasks/TASK-486.md` |
 | I gruppi per uscire insieme («Groups»): ingresso, ruoli, la pagina, le uscite del gruppo anche senza percorso, Explore, la chat di gruppo | `GRUPPI.md`, `tasks/TASK-495.md`, ADR-0402, `EVENTI.md` |
 | «Who was there»: le attività di chi è venuto legate all'uscita di gruppo, col «Yes» di ognuno | `tasks/TASK-612.md`, ADR-0476, ADR-0402, `GRUPPI.md` §6, §11 |
+| «On my way»: chi sta arrivando, in ritardo o è arrivato, il giorno dell'uscita di gruppo | `tasks/TASK-632.md`, ADR-0480, ADR-0402, `GRUPPI.md` §6, §8, §11, `EVENTI.md` §8 |
 | «Surprise me» in «Draw»: la pastiglia del passo 2, la scelta fra i percorsi del catalogo vicini, le forme di riserva, le sorprese venute male | `UI.md` (il passo 2 di «Draw»), ADR-0413, `tasks/TASK-448.md` |
 | Il pannello degli sport (tre caselle per riga, famiglie) e la riga «Sport» di «Settings» che lo apre | `UI.md` «Lo sport» e «Settings», ADR-0420, ADR-0165, `tasks/TASK-512.md` |
 | Una modalità per ogni sport senza «Disegna» (Stretching, Fondo, Scialpinismo, Parapendio, Alpinismo) con Explore e Home | `tasks/TASK-526.md`, ADR-0421, ADR-0398, ADR-0357, ADR-0415, ADR-0400 |

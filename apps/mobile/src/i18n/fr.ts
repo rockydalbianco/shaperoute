@@ -5524,6 +5524,28 @@ export const FR: Table = {
   // TASK-622 B: the «To sunset» widget of the flight screen (approved 2026-12-18)
   "To sunset": "Jusqu'au coucher",
   // end of TASK-622 B
+  // TASK-612 B: «Who was there» on a group outing (texts approved 2026-12-16)
+  "Who was there": "Qui était là",
+  "{count} were there": "{count} étaient là",
+  "1 was there": "1 personne était là",
+  "Was this the outing?": "C'était la sortie ?",
+  "The members of {group} will see your name, your photo and this activity's sport, distance and line on the outing. Never your times or pace.":
+    "Les membres de {group} verront ton nom, ta photo ainsi que le sport, la distance et le tracé de cette activité sur la sortie. Jamais tes temps ni ton allure.",
+  "I was there": "J'y étais",
+  "Choose your activity": "Choisis ton activité",
+  "None of your activities fits this outing's day and place.":
+    "Aucune de tes activités ne correspond au jour et au lieu de la sortie.",
+  "This activity doesn't fit the outing's day and place.":
+    "Cette activité ne correspond pas au jour et au lieu de la sortie.",
+  "This activity is already on another outing.":
+    "Cette activité est déjà sur une autre sortie.",
+  "Nobody has added an activity yet.": "Personne n'a encore ajouté d'activité.",
+  "Remove my activity": "Retirer mon activité",
+  "Remove your activity from {title}? The members won't see it here any more.":
+    "Retirer ton activité de {title} ? Les membres ne la verront plus ici.",
+  "Remove from the outing": "Retirer de la sortie",
+  "Remove {name}'s activity from {title}?": "Retirer l'activité de {name} de {title} ?",
+  // end of TASK-612 B
   // TASK-617: src/air/LogbookCard.tsx, LogbookSums.tsx, LogbookPage.tsx
   Logbook: "Carnet de vol",
   "This year": "Cette année",
@@ -5545,6 +5567,10 @@ export const FR: Table = {
   "Takeoff time": "Heure de décollage",
   Wing: "Voile",
   // end of TASK-617
+  // TASK-633: src/gym/WorkoutBar.tsx, WorkoutScreen.tsx (approved 2026-12-21)
+  "Minimize workout": "Réduire l'entraînement",
+  "Back to workout": "Revenir à l'entraînement",
+  // end of TASK-633
   // TASK-592 E1: the cheer from the Live map (texts approved 2026-12-08 and 2026-12-20)
   Cheer: "Encourager",
   "Bravo!": "Bravo !",
@@ -5564,5 +5590,51 @@ export const FR: Table = {
   "Helmet strapped": "Casque attaché",
   "Lines clear, risers untwisted": "Suspentes dégagées, élévateurs non vrillés",
   "Radio on": "Radio allumée",
+  // Part B: src/air/PreflightSheet.tsx
+  "Add an item": "Ajouter un point",
+  "New item": "Nouveau point",
   // end of TASK-628
+  // TASK-630: «My setup», a note per gym exercise (texts approved 2026-12-21)
+  "My setup": "Mes réglages",
+  "Change my setup": "Modifier mes réglages",
+  "e.g. Seat 4 · narrow grip": "ex. Siège 4 · prise serrée",
+  // end of TASK-630
+  // TASK-614: recent foods and same as yesterday in the diary
+  Recent: "Récents",
+  "Same as yesterday": "Comme hier",
+  "Same as the day before": "Comme la veille",
+  "Add {food}, {grams} g, {kcal}": "Ajouter {food}, {grams} g, {kcal}",
+  "{meal}: same as yesterday": "{meal} : comme hier",
+  "{meal}: same as the day before": "{meal} : comme la veille",
+  // end of TASK-614
+  // TASK-552 G5: the badges of golf (the user's yes of 2026-12-16)
+  "First par": "Premier par",
+  "First birdie": "Premier birdie",
+  "Under 100": "Moins de 100",
+  "Under 90": "Moins de 90",
+  "Publish a round of golf with a hole at par or better.":
+    "Publie un parcours de golf avec un trou au par ou mieux.",
+  "Publish a round of golf with a hole under par.":
+    "Publie un parcours de golf avec un trou sous le par.",
+  "Publish a full round of 18 holes in fewer than 100 strokes.":
+    "Publie un parcours complet de 18 trous en moins de 100 coups.",
+  "Publish a full round of 18 holes in fewer than 90 strokes.":
+    "Publie un parcours complet de 18 trous en moins de 90 coups.",
+  // end of TASK-552 G5
+  // TASK-625 B: «My thermals» on the flight map, src/air/FlightMap.tsx,
+  // useMyThermals.ts (texts approved 2026-12-21)
+  "Show my thermals": "Afficher mes thermiques",
+  "Hide my thermals": "Masquer mes thermiques",
+  "up to {altitude}": "jusqu'à {altitude}",
+  "last {date}": "dernière {date}",
+  // end of TASK-625 B
+  // TASK-637: the shopping list of «My plan» (texts approved 2026-12-21)
+  "Shopping list": "Liste de courses",
+  "Whole week": "Toute la semaine",
+  "From today": "À partir d'aujourd'hui",
+  "Nothing to buy: your plan is empty.": "Rien à acheter : ton plan est vide.",
+  "Nothing to buy from today to Sunday.": "Rien à acheter d'aujourd'hui à dimanche.",
+  "Added up from your plan as you wrote it. Ticks clear on Monday.":
+    "Additionné depuis ton plan, tel que tu l'as écrit. Les coches s'effacent le lundi.",
+  // end of TASK-637
 };

@@ -257,7 +257,10 @@ function sheet(fetchFn: jest.Mock, siteId: number, starOn: boolean) {
 }
 
 test("with the star's switch off, no star and nothing read or written", async () => {
-  const fetchFn = answers({ status: 200, body: detail }, { status: 200, body: history });
+  const fetchFn = answers(
+    { status: 200, body: detail },
+    { status: 200, body: history },
+  );
   await sheet(fetchFn as jest.Mock, 101, false);
   expect(await screen.findByText("Monte Prova")).toBeTruthy();
   expect(screen.queryByTestId("my-takeoff-star")).toBeNull();
@@ -265,7 +268,10 @@ test("with the star's switch off, no star and nothing read or written", async ()
 });
 
 test("with the switch on, a takeoff has the star, and it keeps the takeoff", async () => {
-  const fetchFn = answers({ status: 200, body: detail }, { status: 200, body: history });
+  const fetchFn = answers(
+    { status: 200, body: detail },
+    { status: 200, body: history },
+  );
   await sheet(fetchFn as jest.Mock, 101, true);
   await fireEvent.press(await screen.findByTestId("my-takeoff-star"));
   expect(myTakeoffs()).toEqual([
@@ -285,7 +291,10 @@ test("with ten kept, the star says so under the title", async () => {
   for (let id = 1; id <= 10; id += 1) {
     pressStar({ id, name: `Site ${id}`, lat: 46, lon: 11 });
   }
-  const fetchFn = answers({ status: 200, body: detail }, { status: 200, body: history });
+  const fetchFn = answers(
+    { status: 200, body: detail },
+    { status: 200, body: history },
+  );
   await sheet(fetchFn as jest.Mock, 101, true);
   await fireEvent.press(await screen.findByTestId("my-takeoff-star"));
   expect(screen.getByText("You can keep up to 10 takeoffs.")).toBeTruthy();
@@ -294,7 +303,10 @@ test("with ten kept, the star says so under the title", async () => {
 
 test("a kept takeoff takes the name OpenStreetMap gives now", async () => {
   pressStar({ id: site.id, name: "Old name", lat: 45, lon: 10 });
-  const fetchFn = answers({ status: 200, body: detail }, { status: 200, body: history });
+  const fetchFn = answers(
+    { status: 200, body: detail },
+    { status: 200, body: history },
+  );
   await sheet(fetchFn as jest.Mock, 101, true);
   expect(await screen.findByText("Monte Prova")).toBeTruthy();
   expect(myTakeoffs()).toEqual([

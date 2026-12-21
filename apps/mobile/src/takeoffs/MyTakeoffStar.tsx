@@ -3,7 +3,6 @@ import { Pressable, StyleSheet, Text } from "react-native";
 import { t } from "../i18n";
 import { color, fontSize, MIN_TAP_SIZE } from "../theme/tokens";
 import {
-  MY_TAKEOFFS_MAX,
   type MyTakeoff,
   pressStar,
   type StarOutcome,
@@ -48,9 +47,10 @@ export function MyTakeoffStar({ site, onPress, testID = "my-takeoff-star" }: Pro
   );
 }
 
-/** The line under the card's title when the list is full. */
+/** The line under the card's title when the list is full: the number
+ * written out, as the user approved it; MY_TAKEOFFS_MAX is 10 (its test). */
 export function fullText(): string {
-  return t("You can keep up to {count} takeoffs.", { count: MY_TAKEOFFS_MAX });
+  return t("You can keep up to 10 takeoffs.");
 }
 
 const styles = StyleSheet.create({

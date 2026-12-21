@@ -65,6 +65,14 @@ le miniature dei risultati di ricerca?»: «Sì, anche lì».
   della card (`<id>:<larghezza>x<altezza>`): una foto a sé per misura. La
   ricerca è un `Modal` trasparente, quindi il `FeedMapShooter` del
   `TabShell` sotto resta disposto e fa le foto (da vedere al simulatore).
+- **Disegni di altri (ricerca): stessa geometria del Feed** (condizione del
+  Coordinatore, 2026-12-22). La card disegna e inquadra `post.track_preview`,
+  la traccia già tagliata dal server (partenza nascosta esclusa, al massimo
+  64 punti): è la stessa linea che `shownPost()` dà alla card del Feed, con
+  la stessa `rotation_deg`. La foto è inquadrata solo su quella linea
+  (`lineCamera`), nel riquadro della card con 8 pt di margine; il riquadro
+  ha un'altra forma rispetto al Feed, quindi la striscia di mappa attorno
+  non è identica al pixel. Nessuna richiesta della card al server.
 - **Nessun interruttore**: il cambio è solo estetico e ricade da solo sul
   fondo scuro se la foto non arriva.
 
@@ -84,8 +92,12 @@ le miniature dei risultati di ricerca?»: «Sì, anche lì».
       mette sotto la linea; senza `mapId`, palestra e piscina: nessuna foto.
 - [x] Risultati e «Featured drawings»: il credito una volta sola, mai con
       una lista vuota.
+- [x] Ricerca, disegno di un altro: la linea è `toBe` quella di
+      `shownPost()`, la foto chiesta ha la camera di `lineCamera` di quella
+      linea, nessun segmento in più, `fetch` mai chiamato (test scritto,
+      primo giro in CI).
 - [ ] Foto al simulatore mostrata all'utente (turno dal Coordinatore): le
-      tre superfici.
+      tre superfici, più uno sguardo allo scorrimento dei risultati.
 - [ ] Scorrimento di «My activities» misurato al simulatore: non peggiora.
 - [ ] CI verde.
 
@@ -119,8 +131,9 @@ docs/tasks/TASK-670.md                                  (ramo docs/TASK-670)
 
 ## Stato (2026-12-22)
 
-Codice e test sul ramo: `b05243da` (liste) e `4e84500f` (ricerca), PR in
-bozza #2425. In locale: 63 file di test verdi (352 test: i toccati, quelli
+Codice e test sul ramo: `b05243da` (liste), `4e84500f` (ricerca) e
+`bb193f75` (test della geometria per i disegni di altri, non girato in
+locale: niente jest durante la compilazione nativa), PR in bozza #2425. In locale: 63 file di test verdi (352 test: i toccati, quelli
 che usano le liste e la card, le guardie), Prettier ed ESLint puliti, `tsc`
 senza errori nei file del task; la suite intera è della CI. Resta: turno al simulatore
 (foto per l'utente e misura dello scorrimento), poi «pronta» al

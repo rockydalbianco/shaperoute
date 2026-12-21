@@ -80,8 +80,7 @@ accensione dei piani a forme, aspetta la prova dell'utente); ora blocca
 - La logica del giro in un file nuovo (`gym/supersets.ts`, puro, test
   deterministici); `workout.ts` la chiama solo con l'interruttore acceso
   (`gym/supersetsOn.ts`, `SUPERSETS_ON = false`).
-- Le serie inviate non cambiano (nessuna migrazione), salvo scelta diversa
-  dell'utente alla domanda 4.
+- Le serie inviate non cambiano (nessuna migrazione): domanda 4.
 
 ## Domande all'utente (una alla volta, con proposta)
 
@@ -131,6 +130,9 @@ accensione dei piani a forme, aspetta la prova dell'utente); ora blocca
    «This week» non cambiano (contano le serie); storico e post (620) restano
    per esercizio, senza segno del gruppo (niente migrazione). Il segno si può
    aggiungere dopo.
+   **Approvato dall'utente il 2026-12-21 («Sì, senza segno»)**: le serie
+   inviate non cambiano, nessuna migrazione; il segno «Circuit · 3 rounds»
+   in storico e post è un seguito possibile, con migrazione e passo server.
 5. **L'orologio**: *proposta*: no, l'orologio non ha serie.
 
 ## Testi (da approvare, cinque colonne)

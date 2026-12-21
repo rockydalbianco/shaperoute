@@ -179,3 +179,5 @@ test toccati, `tsc` e le guardie dei testi; la suite intera in CI.
 1. **Dove stanno** (2026-12-22): «Sì, solo telefono» — per account sul
    telefono (`ownedKept` + `phoneOwners.ts`), come il libretto di volo:
    niente server, migrazione, ADR nuova né frase della privacy.
+2. **Quanti** (2026-12-22): «Sì, 10» — al più 10; all'undicesimo la stella
+   non aggiunge e mostra il testo 4 («You can keep up to 10 takeoffs.»).

@@ -5544,6 +5544,10 @@ export const IT: Table = {
   "Takeoff time": "Ora di decollo",
   Wing: "Vela",
   // end of TASK-617
+  // TASK-633: src/gym/WorkoutBar.tsx, WorkoutScreen.tsx (approved 2026-12-21)
+  "Minimize workout": "Riduci allenamento",
+  "Back to workout": "Torna all'allenamento",
+  // end of TASK-633
   // TASK-592 E1: the cheer from the Live map (texts approved 2026-12-08 and 2026-12-20)
   Cheer: "Tifa",
   "Bravo!": "Bravo!",
@@ -5599,6 +5603,15 @@ export const IT: Table = {
   "up to {altitude}": "fino a {altitude}",
   "last {date}": "ultima {date}",
   // end of TASK-625 B
+  // TASK-637: the shopping list of «My plan» (texts approved 2026-12-21)
+  "Shopping list": "Lista della spesa",
+  "Whole week": "Tutta la settimana",
+  "From today": "Da oggi",
+  "Nothing to buy: your plan is empty.": "Niente da comprare: il tuo piano è vuoto.",
+  "Nothing to buy from today to Sunday.": "Niente da comprare da oggi a domenica.",
+  "Added up from your plan as you wrote it. Ticks clear on Monday.":
+    "Sommato dal tuo piano, come l'hai scritto. Le spunte si azzerano il lunedì.",
+  // end of TASK-637
   // TASK-592 E2: the cheers for who is active (push texts approved 2026-12-08, the rest 2026-12-20)
   "{name} cheers you on: {cheer}": "{name} fa il tifo per te: {cheer}",
   "{name} and 1 other cheer you on": "{name} e un'altra persona fanno il tifo per te",

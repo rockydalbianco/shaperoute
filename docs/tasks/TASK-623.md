@@ -1,6 +1,6 @@
 # TASK-623 — Il bilanciere: dischi per lato e serie di riscaldamento
 
-**Stato**: Parte 0 chiusa il 2026-12-18; A = #2367 pronta (spenta); poi accensione col sì dell'utente, B dopo 613 e 620 B
+**Stato**: A in main e accesa (#2367 44d9fb80, accensione #2372 297bc5b4, sì dell'utente 2026-12-21); restano OTA e prova sul telefono. B divisa in B1–B3 (sotto), B1 dopo #2397 (613 A) in `main`
 **Fase**: 0 documenti · A app (solo JS, OTA, spenta) · B contratto + server
 **Branch**: documenti su `docs/TASK-623-part-0`; A su
 `feat/TASK-623-a-plates-per-side` · numero dal Coordinatore (fork 7),
@@ -104,7 +104,34 @@ Oggi `SetFields.tsx` non è in nessuna PR aperta (controllato il
 2026-12-18: #2350, #2354, #2344, #2356, #2341 non lo toccano); TASK-613 lo
 userà: l'ordine lo decide il Coordinatore.
 
-Parte B: la lista arriva con B (contratto delle serie, API, app).
+Parte B: bozza qui sotto («Piano della parte B»); la lista va al
+Coordinatore prima del codice di ogni sotto-parte.
+
+## Piano della parte B (bozza dell'agente, 2026-12-22)
+
+Letto su `origin/main` il 2026-12-22. Le serie stanno nella tabella
+`gym_sets` (colonne, non JSON): il segno del riscaldamento è **una colonna
+nuova**, quindi serve una migrazione (numero dal Coordinatore) e una voce
+ADR (contratto `GymSet.warmup`, chi la salta).
+
+- **B1 — contratto + server** (dopo #2397 in `main`, che tocca lo stesso
+  `gym.ts`): `warmup?: true` su `GymSet` (`shared-types/src/gym.ts`,
+  fixture `gym-session.json`), migrazione `gym_sets.warmup boolean not
+  null default false`, `gym_sessions.py` (legge e scrive),
+  `gym_history.py` e `gym_levels.py` (record, volume e livelli la
+  saltano), `sports/gym.py` se conta il volume, i loro test,
+  `docs/API.md` «Gym». Un'app vecchia non manda il campo: nulla cambia.
+  Passo sul server col sì dell'utente.
+- **B2 — app, spenta**: interruttore `warmupOn.ts` (nuovo), il tasto
+  «Warm-up» (T7) che propone 50 % × 8, 70 % × 5, 85 % × 2 sugli esercizi
+  di `barbellExercises.ts`, il segno «W» grigio (T8, T9) sulla serie, e chi
+  conta le serie la salta: `exerciseHistory.ts`, `GymEndSummary.tsx`,
+  `GymFeedSummary.tsx` (620), `LastTime.tsx`, `coach/coachData.ts`. In un
+  gruppo di 613 il riscaldamento viene prima del giro e non conta come giro
+  (dal file di 613). `WorkoutScreen.tsx` / `workout.ts` sono contesi con
+  613 B e 633 A: ordine dal Coordinatore. i18n T7–T9 al turno.
+- **B3 — accensione** col sì dell'utente dopo la sua prova e B1 sul
+  server; poi OTA.
 
 ## Criteri di accettazione (parte A)
 
@@ -135,3 +162,11 @@ Parte B: la lista arriva con B (contratto delle serie, API, app).
   `PLATES_ON` spento. Nota: a parità di dischi si parte dal più grande
   (85 kg con tutti i dischi = 25 + 5 + 2.5). Dove si riparte: dopo il
   merge, PR di accensione col sì dell'utente, poi OTA dal Coordinatore.
+- 2026-12-21 — #2367 in `main` (44d9fb80), spenta. Accensione #2372:
+  «Sì, preparala», poi dopo la prova «Sì, accendi»; in `main` 297bc5b4.
+  Restano l'OTA (sì dell'utente, la chiede il Coordinatore) e la prova sul
+  telefono.
+- 2026-12-22 — 620 B in `main`; 613 A = #2397 aperta (contratto `group`
+  in `gym.ts`). Piano della parte B scritto sopra; chiesti al Coordinatore
+  numero ADR e migrazione per B1. Dove si riparte: B1 da `main` quando
+  #2397 è dentro, con la lista approvata.

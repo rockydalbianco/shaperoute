@@ -5605,12 +5605,37 @@ export const DE: Table = {
   "Helmet strapped": "Helm geschlossen",
   "Lines clear, risers untwisted": "Leinen frei, Tragegurte nicht verdreht",
   "Radio on": "Funk an",
+  // Part B: src/air/PreflightSheet.tsx
+  "Add an item": "Punkt hinzufügen",
+  "New item": "Neuer Punkt",
   // end of TASK-628
   // TASK-630: «My setup», a note per gym exercise (texts approved 2026-12-21)
   "My setup": "Meine Einstellungen",
   "Change my setup": "Meine Einstellungen ändern",
   "e.g. Seat 4 · narrow grip": "z. B. Sitz 4 · enger Griff",
   // end of TASK-630
+  // TASK-614: recent foods and same as yesterday in the diary
+  Recent: "Zuletzt gegessen",
+  "Same as yesterday": "Wie gestern",
+  "Same as the day before": "Wie am Vortag",
+  "Add {food}, {grams} g, {kcal}": "{food} hinzufügen, {grams} g, {kcal}",
+  "{meal}: same as yesterday": "{meal}: wie gestern",
+  "{meal}: same as the day before": "{meal}: wie am Vortag",
+  // end of TASK-614
+  // TASK-552 G5: the badges of golf (the user's yes of 2026-12-16)
+  "First par": "Erstes Par",
+  "First birdie": "Erstes Birdie",
+  "Under 100": "Unter 100",
+  "Under 90": "Unter 90",
+  "Publish a round of golf with a hole at par or better.":
+    "Veröffentliche eine Golfrunde mit einem Loch auf Par oder besser.",
+  "Publish a round of golf with a hole under par.":
+    "Veröffentliche eine Golfrunde mit einem Loch unter Par.",
+  "Publish a full round of 18 holes in fewer than 100 strokes.":
+    "Veröffentliche eine ganze Runde mit 18 Löchern in weniger als 100 Schlägen.",
+  "Publish a full round of 18 holes in fewer than 90 strokes.":
+    "Veröffentliche eine ganze Runde mit 18 Löchern in weniger als 90 Schlägen.",
+  // end of TASK-552 G5
   // TASK-592 E2: the cheers for who is active (push texts approved 2026-12-08, the rest 2026-12-20)
   "{name} cheers you on: {cheer}": "{name} feuert dich an: {cheer}",
   "{name} and 1 other cheer you on": "{name} und 1 weitere Person feuern dich an",

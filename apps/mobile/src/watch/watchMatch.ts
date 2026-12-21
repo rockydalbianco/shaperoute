@@ -25,6 +25,15 @@ import {
   tennisTap,
   tennisUndoLast,
 } from "../match/tennisState";
+import {
+  currentHole,
+  type GolfUnderWay,
+  golfFairway,
+  golfPutt,
+  golfStroke,
+  golfUndo,
+  goToHole,
+} from "../golf/golfState";
 import type { WatchMatchCard, WatchMessage } from "./watchMessages";
 
 /**
@@ -45,10 +54,24 @@ import type { WatchMatchCard, WatchMessage } from "./watchMessages";
 export type LiveMatch =
   | { kind: "football"; match: MatchUnderWay }
   | { kind: "basketball"; match: BasketUnderWay }
-  | { kind: "tennis"; match: TennisUnderWay };
+  | { kind: "tennis"; match: TennisUnderWay }
+  | { kind: "golf"; match: GolfUnderWay };
 
 /** The game buttons of tennis and padel, before the taps. */
 const GAME_KEYS: readonly TennisSide[] = ["us", "them"];
+
+/** The buttons of a round of golf (part F4): those of the phone's card. */
+export const GOLF_WATCH_KEYS = [
+  "stroke",
+  "putt",
+  "fairway_hit",
+  "fairway_missed",
+  "next_hole",
+  "previous_hole",
+] as const;
+
+/** The two that move from hole to hole: «Undo» does not take them back. */
+const GOLF_MOVES: readonly string[] = ["next_hole", "previous_hole"];
 
 /** The buttons of the match, in the order the wrist shows them. */
 export function watchKeysOf(live: LiveMatch): readonly string[] {
@@ -59,6 +82,8 @@ export function watchKeysOf(live: LiveMatch): readonly string[] {
       return BASKET_KINDS;
     case "tennis":
       return [...GAME_KEYS, ...TENNIS_KINDS];
+    case "golf":
+      return GOLF_WATCH_KEYS;
   }
 }
 
@@ -173,6 +198,30 @@ export function watchMatchCard(live: LiveMatch): WatchMatchCard {
         games: on === undefined ? null : games,
       };
     }
+    case "golf": {
+      const { match } = live;
+      const hole = currentHole(match);
+      const played = match.holes.filter((one) => one.strokes > 0);
+      return {
+        sport: "golf",
+        keys,
+        counts: [
+          hole.strokes,
+          hole.putts,
+          hole.fairwayHit === true ? 1 : 0,
+          hole.fairwayHit === false ? 1 : 0,
+          0,
+          0,
+        ],
+        phase: match.endedMs !== null ? "over" : "period",
+        period: match.current,
+        periodFromMs: null,
+        baseMinutes: 0,
+        scoreUs: played.reduce((sum, one) => sum + one.strokes, 0),
+        scoreThem: played.reduce((sum, one) => sum + (one.par ?? 0), 0),
+        games: null,
+      };
+    }
   }
 }
 
@@ -190,7 +239,14 @@ export const NO_LEDGER: WatchLedger = { seen: [], last: null };
 
 /** How many steps the match has: «Undo» takes back the last. */
 function sizeOf(live: LiveMatch): number {
-  return live.kind === "tennis" ? live.match.steps.length : live.match.events.length;
+  switch (live.kind) {
+    case "tennis":
+      return live.match.steps.length;
+    case "golf":
+      return live.match.taps.length;
+    default:
+      return live.match.events.length;
+  }
 }
 
 /** The last tap with its time put right: `atMs` inside a period, else none
@@ -252,6 +308,29 @@ function tapped(live: LiveMatch, key: string, atMs: number): LiveMatch {
             match: { ...next, events: retimed(next.events, next.sets, atMs) },
           };
     }
+    case "golf": {
+      const next = golfTapped(live.match, key);
+      return next === live.match ? live : { kind: "golf", match: next };
+    }
+  }
+}
+
+function golfTapped(match: GolfUnderWay, key: string): GolfUnderWay {
+  switch (key) {
+    case "stroke":
+      return golfStroke(match);
+    case "putt":
+      return golfPutt(match);
+    case "fairway_hit":
+      return golfFairway(match, true);
+    case "fairway_missed":
+      return golfFairway(match, false);
+    case "next_hole":
+      return goToHole(match, match.current + 1);
+    case "previous_hole":
+      return goToHole(match, match.current - 1);
+    default:
+      return match;
   }
 }
 
@@ -263,6 +342,8 @@ function undone(live: LiveMatch): LiveMatch {
       return { kind: "basketball", match: basketUndoLast(live.match) };
     case "tennis":
       return { kind: "tennis", match: tennisUndoLast(live.match) };
+    case "golf":
+      return { kind: "golf", match: golfUndo(live.match) };
   }
 }
 
@@ -293,10 +374,13 @@ export function applyWatchMessage(
     if (next === live) {
       return { live, ledger: { ...ledger, seen } };
     }
-    return {
-      live: next,
-      ledger: { seen, last: { id: message.id, size: sizeOf(next) } },
-    };
+    // A move to another hole is not a tap «Undo» takes back, and after it
+    // the wrist's «Undo» waits for the next tap (the phone's card still
+    // takes back any).
+    const last = GOLF_MOVES.includes(message.key)
+      ? null
+      : { id: message.id, size: sizeOf(next) };
+    return { live: next, ledger: { seen, last } };
   }
   if (message.type === "matchUndo") {
     const { last } = ledger;

@@ -1,7 +1,7 @@
 # TASK-635 — Gli allenamenti nel calendario del telefono
 
-**Stato**: In corso · parte 0 aperta (scelte di forma chiuse; mancano il sì
-alla dipendenza, i testi nelle 5 lingue e la riga di privacy)
+**Stato**: In corso · parte 0 aperta (scelte di forma e dipendenza chiuse;
+mancano i testi nelle 5 lingue e la riga di privacy)
 **ADR**: ADR-0482 (da scrivere alla chiusura della parte 0)
 **Branch**: `docs/TASK-635-part-0` (solo documenti, nessuna PR: la raccoglie
 il lotto documenti del giorno)
@@ -43,10 +43,41 @@ Solo documenti, nessun codice.
 | 2 | L'orario dei giorni di piano | «Sì, tutto il giorno»: i giorni futuri sono eventi «tutto il giorno» col nome dell'allenamento («Push · Palestra», «Lungo · 12 km»). Le attività fatte hanno ora di inizio e durata vere. Fatto l'allenamento del piano, l'evento «tutto il giorno» di quel giorno è sostituito da quello vero: niente doppioni. | Un orario scelto dall'utente |
 | 3 | Quanto passato | «Sì, tutto»: il pulsante porta dentro tutto lo storico, di ogni sport (anche quelli senza percorso). Prima mostra il numero e chiede conferma. Si può rifare senza doppioni. | Solo gli ultimi 12 mesi |
 
+### 2b. Dipendenza nuova
+
+`expo-calendar` (nativa, modulo ufficiale di Expo): **sì dell'utente il
+2026-12-21** («Sì, aggiungilo»), detto che arriva solo con un build nuovo e
+che porta un permesso in più.
+
+### 2c. Testi proposti (2026-12-21, in attesa del sì dell'utente)
+
+| # | Dove | en | it | de | es | fr |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Voce in «Apps and devices» | Calendar | Calendario | Kalender | Calendario | Calendrier |
+| 2 | Sotto la voce | Your plans and activities in your phone's calendar | I tuoi piani e le tue attività nel calendario del telefono | Deine Pläne und Aktivitäten im Kalender deines Handys | Tus planes y actividades en el calendario del teléfono | Tes plans et activités dans le calendrier du téléphone |
+| 3 | Interruttore | Add to calendar | Aggiungi al calendario | Zum Kalender hinzufügen | Añadir al calendario | Ajouter au calendrier |
+| 4 | Spiegazione | MuW creates a calendar called «MuW» and writes only there. It doesn't touch your other calendars. | MuW crea un calendario chiamato «MuW» e scrive solo lì. Non tocca gli altri tuoi calendari. | MuW legt einen Kalender namens «MuW» an und schreibt nur dort. Deine anderen Kalender bleiben unberührt. | MuW crea un calendario llamado «MuW» y solo escribe ahí. No toca tus otros calendarios. | MuW crée un calendrier appelé «MuW» et n'écrit que là. Il ne touche pas à tes autres calendriers. |
+| 5 | Pulsante storico | Add past activities too | Aggiungi anche le attività passate | Auch frühere Aktivitäten hinzufügen | Añadir también las actividades pasadas | Ajouter aussi les activités passées |
+| 6 | Conferma storico | Add {n} activities to the calendar? | Aggiungere {n} attività al calendario? | {n} Aktivitäten zum Kalender hinzufügen? | ¿Añadir {n} actividades al calendario? | Ajouter {n} activités au calendrier ? |
+| 7 | Bottone della conferma | Add | Aggiungi | Hinzufügen | Añadir | Ajouter |
+| 8 | Dopo | {n} activities added | {n} attività aggiunte | {n} Aktivitäten hinzugefügt | {n} actividades añadidas | {n} activités ajoutées |
+| 9 | Togliere tutto | Remove everything from the calendar | Togli tutto dal calendario | Alles aus dem Kalender entfernen | Quitar todo del calendario | Tout retirer du calendrier |
+| 10 | Conferma togliere | Remove the «MuW» calendar and all its events? Your activities stay in MuW. | Togliere il calendario «MuW» e tutti i suoi eventi? Le tue attività restano in MuW. | Den Kalender «MuW» und alle seine Termine entfernen? Deine Aktivitäten bleiben in MuW. | ¿Quitar el calendario «MuW» y todos sus eventos? Tus actividades siguen en MuW. | Retirer le calendrier «MuW» et tous ses événements ? Tes activités restent dans MuW. |
+| 11 | Permesso negato | MuW can't write to the calendar. Allow it in Settings › MuW › Calendars. | MuW non può scrivere nel calendario. Consentilo in Impostazioni › MuW › Calendari. | MuW kann nicht in den Kalender schreiben. Erlaube es unter Einstellungen › MuW › Kalender. | MuW no puede escribir en el calendario. Permítelo en Ajustes › MuW › Calendarios. | MuW ne peut pas écrire dans le calendrier. Autorise-le dans Réglages › MuW › Calendriers. |
+| 12 | Permesso del calendario (iOS) | MuW adds your plan days and your finished activities to a calendar called «MuW» on this phone. It uses only that calendar. | MuW aggiunge i giorni dei tuoi piani e le attività fatte a un calendario chiamato «MuW» su questo telefono. Usa solo quel calendario. | MuW trägt deine Plantage und deine abgeschlossenen Aktivitäten in einen Kalender namens «MuW» auf diesem Handy ein. Es nutzt nur diesen Kalender. | MuW añade los días de tus planes y tus actividades terminadas a un calendario llamado «MuW» en este teléfono. Solo usa ese calendario. | MuW ajoute les jours de tes plans et tes activités terminées à un calendrier appelé «MuW» sur ce téléphone. Il n'utilise que ce calendrier. |
+
+I titoli degli eventi riusano nomi che l'app ha già (nome
+dell'allenamento · sport): nessun testo nuovo.
+
+**Nota sul permesso (da verificare in parte A).** Per creare un calendario
+proprio e aggiornare o togliere i suoi eventi iOS chiede l'accesso
+«completo» ai calendari, non quello di sola scrittura: la finestra di iOS
+dirà quindi «accesso completo». Per questo i testi 4 e 12 promettono ciò
+che MuW fa («usa solo quel calendario»), non ciò che iOS tecnicamente
+concede.
+
 ### 3. Ancora aperto
 
-- **Dipendenza `expo-calendar`** (nuova, nativa): chiesto il sì all'utente
-  il 2026-12-21, risposta attesa.
 - **Testi nelle 5 lingue**, in chiaro in tabella: voce delle Impostazioni,
   interruttore, pulsante dello storico e sua conferma, togliere tutto, nomi
   degli eventi, e il **testo del permesso del calendario** (iOS).

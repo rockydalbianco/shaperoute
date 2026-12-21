@@ -5607,4 +5607,9 @@ export const DE: Table = {
   "Lines clear, risers untwisted": "Leinen frei, Tragegurte nicht verdreht",
   "Radio on": "Funk an",
   // end of TASK-628
+  // TASK-630: «My setup», a note per gym exercise (texts approved 2026-12-21)
+  "My setup": "Meine Einstellungen",
+  "Change my setup": "Meine Einstellungen ändern",
+  "e.g. Seat 4 · narrow grip": "z. B. Sitz 4 · enger Griff",
+  // end of TASK-630
 };

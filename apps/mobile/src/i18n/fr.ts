@@ -5587,4 +5587,9 @@ export const FR: Table = {
   "Lines clear, risers untwisted": "Suspentes dégagées, élévateurs non vrillés",
   "Radio on": "Radio allumée",
   // end of TASK-628
+  // TASK-630: «My setup», a note per gym exercise (texts approved 2026-12-21)
+  "My setup": "Mes réglages",
+  "Change my setup": "Modifier mes réglages",
+  "e.g. Seat 4 · narrow grip": "ex. Siège 4 · prise serrée",
+  // end of TASK-630
 };

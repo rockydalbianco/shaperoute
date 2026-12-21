@@ -5563,4 +5563,9 @@ export const IT: Table = {
   "Lines clear, risers untwisted": "Cordini liberi e bretelle dritte",
   "Radio on": "Radio accesa",
   // end of TASK-628
+  // TASK-630: «My setup», a note per gym exercise (texts approved 2026-12-21)
+  "My setup": "Le mie regolazioni",
+  "Change my setup": "Cambia le mie regolazioni",
+  "e.g. Seat 4 · narrow grip": "es. Sedile 4 · presa stretta",
+  // end of TASK-630
 };

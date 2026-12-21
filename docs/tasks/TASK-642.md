@@ -1,8 +1,7 @@
 # TASK-642 — «Import several flights»: tanti file IGC in una volta (parapendio)
 
-**Stato**: In corso · parte 0 (soli documenti) chiusa il 2026-12-22:
-quattro risposte dell'utente, testi approvati; prossima A (dopo il via del
-Coordinatore sulla lista dei file)
+**Stato**: In corso · parte 0 chiusa il 2026-12-22; parte A = PR #2426
+(interruttore spento); poi B, accensione col sì dell'utente
 **Fase**: 5 · **Branch**: `docs/TASK-642-part-0` (parte 0, senza PR: lo
 unisce il Coordinatore nel lotto dei documenti), poi
 `feat/TASK-642-<parte>-…` per ogni parte
@@ -61,9 +60,14 @@ totali «di sempre» sono veri dal primo giorno.
   ha già 20 attività si aspetta che scenda (`waiting` del door) invece di
   riempirla. Senza rete la coda si ferma e riprende da sola; «Stop» la
   ferma: i voli già aggiunti restano.
-- **Senza modulo**: ogni volo parte con `toDrawing` (titolo vuoto, sport
-  `paragliding`, nessun tag, chi lo vede come scelto nella domanda 2) e
-  `recordImported`, il percorso di un import singolo; nessuna foto.
+- **Senza modulo e senza disegno** (parte A): ogni volo va con
+  `recordImported`, il percorso di un import singolo, ma senza disegno
+  (`toDrawing(null)`) e con `activity: "paragliding"` nella richiesta
+  della corsa. Una corsa senza disegno è `only_me` per l'API (`API.md`),
+  quindi mai nel Feed; e un PUT su una chiave già salvata lascia la corsa
+  com'era (`activities.py`, `save`): un doppione che il controllo non ha
+  visto, senza rete, non cambia titolo né visibilità di un volo già
+  pubblicato. Nessuna foto.
 - **I file non si tengono**: ogni file è letto e la sua copia nella cache
   cancellata subito, come oggi; nessun file resta dopo la coda.
 - **Privacy** (visto dal Coordinatore il 2026-12-22): i file restano sul
@@ -130,9 +134,15 @@ non letto (`importFile.ts`, PROBLEMS). Nuovi (i plurali con `tPlural`):
 | 7a | {count} flight added | {count} volo aggiunto | {count} Flug hinzugefügt | {count} vol ajouté | {count} vuelo añadido |
 | 7b | {count} flights added | {count} voli aggiunti | {count} Flüge hinzugefügt | {count} vols ajoutés | {count} vuelos añadidos |
 | 8 | {count} already in My activities | {count} già in Le mie attività | {count} schon in Meine Aktivitäten | {count} déjà dans Mes activités | {count} ya en Mis actividades |
-| 9a | {count} not read | {count} non letto | {count} nicht gelesen | {count} non lu | {count} no leído |
-| 9b | {count} not read (plurale) | {count} non letti | {count} nicht gelesen | {count} non lus | {count} no leídos |
+| 9a | {count} file not read | {count} file non letto | {count} Datei nicht gelesen | {count} fichier non lu | {count} archivo no leído |
+| 9b | {count} files not read | {count} file non letti | {count} Dateien nicht gelesen | {count} fichiers non lus | {count} archivos no leídos |
 | 10 | Files not read | File non letti | Nicht gelesene Dateien | Fichiers non lus | Archivos no leídos |
+| 11 | This is not an IGC file. | Questo non è un file IGC. | Das ist keine IGC-Datei. | Ce n'est pas un fichier IGC. | Este no es un archivo IGC. |
+
+Righe 9a/9b e 11 ritoccate durante la parte A e approvate dall'utente il
+2026-12-22 («Approvo»): in inglese singolare e plurale di «{count} not
+read» erano la stessa chiave; la 11 è il perché di un GPX o FIT scelto fra
+i voli.
 
 Le righe 7–9 stanno su una riga unita da « · ».
 

@@ -106,8 +106,9 @@ interruttore spento fino alla parte B):
    activity» e nel «+» del Feed. Solo file IGC, al più **100** per volta
    (oltre: «Choose up to 100 files at once.»).
 2. **Senza modulo**: ogni volo entra come un IGC singolo (§3.8), sport
-   `paragliding`, titolo vuoto, nessuna foto né tag, **sempre «Only me»**:
-   mai nel Feed, nessuna notifica. Si cambia uno per uno dal volo.
+   `paragliding`, senza disegno (quindi senza titolo, foto né tag),
+   **sempre «Only me»**: mai nel Feed, nessuna notifica. Si cambia uno per
+   uno dal volo. Un volo che c'è già resta com'era.
 3. **Un file alla volta** sul telefono; la coda d'invio non supera mai le
    sue 20 attività (si aspetta che scenda); senza rete si ferma e
    riprende; «Stop» ferma dopo il volo in corso e i voli aggiunti restano.
@@ -115,7 +116,7 @@ interruttore spento fino alla parte B):
    scelto due volte conta una volta. Lo stesso volo registrato con MuW e
    col vario può entrare due volte (scelta dell'utente).
 5. **Il riepilogo**: durante «Importing {done} of {total}…»; alla fine
-   «34 flights added · 3 already in My activities · 1 not read» e
+   «34 flights added · 3 already in My activities · 1 file not read» e
    l'elenco dei file non letti col nome e il perché. Nessun badge o record
    annunciato: i totali del libretto (TASK-617) si aggiornano in silenzio.
 6. **Privacy**: i file restano sul telefono, ogni volo sale come un import

@@ -95,10 +95,6 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   passo del Coordinatore col suo sì); la privacy di app e sito non nomina
   più i concorsi (verificato). Resta poi lo sguardo dell'utente agli eventi
   in App Store Connect e Play. File: — · `tasks/TASK-578.md`
-- **TASK-500 — L'app si apre prima** · riaperto il 2026-12-22 (scelta
-  dell'utente): il blocco di ~1,7 s dopo l'animazione intera (2 aperture
-  su 5 nel simulatore) non è mai stato controllato sull'iPhone; va
-  misurato sulla build di oggi. File: — · `tasks/TASK-500.md`
 - **TASK-630 — «My setup»: una nota fissa per esercizio della palestra** ·
   nessuna ADR (solo sul telefono, per account); parte 0 chiusa il 2026-12-21;
   A (#2392, riga in «History») in `main` 50f22f2b, spenta. Prossimo: B

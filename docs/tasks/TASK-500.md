@@ -1,6 +1,6 @@
 # TASK-500 — L'app si apre prima: meno codice eseguito all'avvio
 
-**Stato**: Riaperto il 2026-12-22 (vedi «Riaperto il 2026-12-22» in fondo) · prima: Done (2026-11-29) — parte 0 (#1745, #1749) e parte A (#1751) in
+**Stato**: Done (richiuso il 2026-12-22 con la prova dell'utente sull'iPhone; vedi in fondo) · prima: Done (2026-11-29) — parte 0 (#1745, #1749) e parte A (#1751) in
 `main`; restano l'OTA sulla 1.2.0 e la prova sull'iPhone, vedi «Cosa resta»
 **OTA**: uscito. Tutto il codice del task è dentro l'OTA 28 di produzione (2026-12-01, da `601160d9`, sulla 1.2.0; visto su EAS il 2026-12-02): dove più sotto si legge che l'OTA resta da fare, vale questa riga.
 **Fase**: 5 · **Branch**: `docs/TASK-500-part-0` (#1745), `docs/TASK-500-part-0-numbers`,
@@ -144,3 +144,10 @@ dov'era.
 ## Riaperto il 2026-12-22
 
 Riaperto su scelta dell'utente («riapri le task chiuse ma non finite»). Lavoro rimasto, da «Cosa resta»: il blocco del thread JS di ~1,7 s dopo la fine dell'animazione intera (2 aperture su 5 nel simulatore) non è mai stato controllato sull'iPhone. Da misurare sulla build di oggi (dopo TASK-536 l'avvio è cambiato): se non si vede più, si richiude con la misura; se c'è, una parte nuova col via del Coordinatore sui file.
+
+**Richiuso il 2026-12-22** — prova dell'utente sull'iPhone con l'app
+dell'App Store: app chiusa del tutto, riaperta, un tocco su un'altra scheda
+appena finita l'animazione, più volte. Esito: «No, risponde subito». Il
+blocco di ~1,7 s visto nel simulatore non si vede sul telefono. Non è
+detto con quale animazione (lunga o corta) l'ha provata; la corsa vera col
+telefono bloccato non era in questa prova. Nessun lavoro rimasto qui.

@@ -17,10 +17,18 @@ the phone sends nothing: no row is written.
 What was done is kept as it was sent the first time: sent again, only its
 line and who sees it change. Who sees it is «Everyone» or «Followers»,
 never «Only me». It is published as it is made. It never counts for the
-game, the contests, the badges or the totals of a profile, which all start
-from runs. Only an app that says `prevention` in X-MuW-Reads receives it
-(reads.py): the lists carry it in `prevention`, and its `source` is
-`prevention`.
+game, the contests, the badges or the distances and times of a profile,
+which all start from runs. Only an app that says `prevention` in
+X-MuW-Reads receives it (reads.py): the lists carry it in `prevention`, and
+its `source` is `prevention`.
+
+One number does count it: the drawings on a profile
+(drawings.published_count_sql), which counts every drawing published that
+the viewer may see, whatever the app reads, as it does a recipe, a plan or
+a routine posted. So to an app that does not read `prevention` the number
+is one more than its list shows. Filtering that count by what the app
+reads would change it for every kind of post, in profiles.py: left as it
+is, said here and fixed by a test (test_prevention_posts.py).
 """
 
 from __future__ import annotations

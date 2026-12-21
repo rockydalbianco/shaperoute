@@ -16,6 +16,14 @@
 -- for every row written from now on, and every row of before has no
 -- routine done, which it allows. It names only columns of 0106 and before,
 -- so it applies the same before or after any later migration.
+--
+-- ALTER TABLE takes the strongest lock on drawings, which every page of
+-- the Feed reads: behind a long query it would wait, and every reader
+-- behind it. So it waits five seconds at most and then fails clean, the
+-- whole migration undone, to be run again (each migration is one
+-- transaction, where SET LOCAL holds to its end).
+SET LOCAL lock_timeout = '5s';
+
 ALTER TABLE drawings
     ADD COLUMN prevention jsonb,
     ADD CONSTRAINT drawings_prevention_post_check

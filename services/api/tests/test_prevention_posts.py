@@ -462,6 +462,80 @@ def test_it_is_reacted_to_and_reported_as_a_post(
     assert client.post("/reports", json=report, headers=bob).status_code == 204
 
 
+def listed(client: TestClient, me: Headers, of: Headers) -> list[str]:  # noqa: F811
+    """The drawings on the profile of `of`, as `me` gets them."""
+    answer = client.get(f"/users/{public_id(client, of)}/drawings", headers=me)
+    assert answer.status_code == 200, answer.text
+    return [drawing["id"] for drawing in answer.json()["drawings"]]
+
+
+def test_one_hidden_from_a_report_is_its_owner_s_only(
+    client: TestClient,  # noqa: F811
+    database: Database,  # noqa: F811
+) -> None:
+    ada, bob = signed_up(client, "ada"), signed_up(client, "bob")
+    post_id = published(client, ada, visibility="everyone")["id"]
+    with database.connect() as conn:
+        conn.execute("UPDATE drawings SET hidden_at = now() WHERE id = %s", (post_id,))
+    assert not seen(client, bob, post_id)
+    assert feed_ids(client, prevention_app(bob), filter="all") == []
+    assert listed(client, prevention_app(bob), ada) == []
+    # Its owner sees it as before, as every post hidden (ADR-0251).
+    assert seen(client, ada, post_id)
+    assert listed(client, prevention_app(ada), ada) == [post_id]
+
+
+def test_the_posts_of_a_member_hidden_are_not_shown(
+    client: TestClient,  # noqa: F811
+    database: Database,  # noqa: F811
+) -> None:
+    ada, bob = signed_up(client, "ada"), signed_up(client, "bob")
+    post_id = published(client, ada, visibility="everyone")["id"]
+    with database.connect() as conn:
+        conn.execute("UPDATE users SET hidden_at = now() WHERE username = 'ada'")
+    assert not seen(client, bob, post_id)
+    assert feed_ids(client, prevention_app(bob), filter="all") == []
+
+
+@pytest.mark.parametrize("feed_filter", ["all", "following"])
+def test_each_tab_of_the_feed_and_the_profile_follow_what_the_app_reads(
+    client: TestClient,  # noqa: F811
+    feed_filter: str,
+) -> None:
+    ada, bob = signed_up(client, "ada"), signed_up(client, "bob")
+    followed(client, bob, ada)
+    post_id = published(client, ada, visibility="everyone")["id"]
+    without = {**bob, READS_HEADER: EVERYTHING_ELSE}
+    assert feed_ids(client, prevention_app(bob), filter=feed_filter) == [post_id]
+    assert feed_ids(client, without, filter=feed_filter) == []
+    assert listed(client, prevention_app(bob), ada) == [post_id]
+    assert listed(client, without, ada) == []
+
+
+def test_the_number_on_the_profile_counts_it_whatever_the_app_reads(
+    client: TestClient,  # noqa: F811
+) -> None:
+    # Known and left so (prevention_posts.py): the number of drawings on a
+    # profile counts every drawing published the viewer may see, as it does
+    # a recipe, a plan or a routine posted; to an app that does not read
+    # `prevention` it is one more than its list shows.
+    ada, bob, cyd = (signed_up(client, name) for name in ("ada", "bob", "cyd"))
+    followed(client, bob, ada)
+    published(client, ada, visibility="followers")
+    address = f"/users/{public_id(client, ada)}"
+    for headers in (prevention_app(bob), {**bob, READS_HEADER: EVERYTHING_ELSE}, bob):
+        assert client.get(address, headers=headers).json()["drawings"] == 1
+    # Who may not see the post does not count it.
+    assert client.get(address, headers=prevention_app(cyd)).json()["drawings"] == 0
+
+
+def test_it_has_no_public_link(client: TestClient) -> None:  # noqa: F811
+    ada = signed_up(client, "ada")
+    post_id = published(client, ada, visibility="everyone")["id"]
+    one = client.get(f"/drawings/{post_id}", headers=prevention_app(ada)).json()
+    assert one["linkable"] is False and one["track_photo"] is False
+
+
 # --- The database ---
 
 

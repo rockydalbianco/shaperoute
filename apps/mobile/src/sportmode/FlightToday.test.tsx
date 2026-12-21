@@ -182,3 +182,10 @@ test("signed out: the button and the GPS, nothing asked", async () => {
   expect(screen.queryByTestId("last-flight")).toBeNull();
   expect(fetchFn).not.toHaveBeenCalled();
 });
+
+test("a button touched with the keyboard up is pressed, not only the keyboard closed (TASK-628)", async () => {
+  await shown(api({ "2026-11": NOVEMBER }));
+  expect(screen.getByTestId("flight-today").props.keyboardShouldPersistTaps).toBe(
+    "handled",
+  );
+});

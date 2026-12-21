@@ -213,9 +213,12 @@ function EditRow({
   const text = itemText(item);
   return (
     <View style={styles.item}>
+      {/* A long line wraps instead of being cut; Return ends the editing. */}
       <TextInput
-        style={styles.input}
+        style={[styles.input, styles.inputLines]}
         defaultValue={text}
+        multiline
+        submitBehavior="blurAndSubmit"
         onEndEditing={(event) => renamePreflightItem(item.id, event.nativeEvent.text)}
         keyboardAppearance={keyboardTone}
         maxLength={PREFLIGHT_TEXT_MAX}
@@ -348,6 +351,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     color: color.text,
     fontSize: fontSize.input,
+  },
+  inputLines: {
+    paddingVertical: space.sm,
   },
   glyph: {
     width: MIN_TAP_SIZE,

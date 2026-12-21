@@ -1,8 +1,8 @@
 # TASK-612 — «Chi c'era»: l'uscita di gruppo finita tiene le attività di chi è venuto
 
 **Stato**: In corso · parte 0 chiusa il 2026-12-16; parte A = #2364 e
-privacy = #2359, in `main`; parte B = PR #2376 «pronta» (2026-12-21,
-foto fatte); poi OTA e la parte C (accensione)
+privacy = #2359, in `main`; parte B = #2376 nel main 907d7c02
+(2026-12-21, spenta); poi OTA e la parte C (accensione)
 **Fase**: 5 · **Branch**: `docs/TASK-612-part-0` (spinto senza PR, nel lotto
 del Coordinatore)
 **ADR**: ADR-0476 · **Migrazione**: `0127_group_run_attended.sql`, solo
@@ -331,8 +331,10 @@ Dopo TASK-610 A (#2318) e B, che toccano gli stessi file delle uscite:
 - **Foto nuove** (2026-12-21, file 8–10 in `out/TASK-612/b/shots/`): ok di
   Luca («Sì, vanno bene»). Dalle foto: i volti di chi chiude il giro nello
   stesso punto (entro 150 m) stanno uno accanto all'altro, non impilati.
-- **Dove si riparte**: #2376 «pronta» 3090c5ca al Coordinatore → merge al verde →
-  merge al verde → OTA (sì di Luca) →
+- **Parte B nel main** (2026-12-21): #2376 = 907d7c02, interruttore spento;
+  la correzione del test API #2377 = 96b6a373.
+- **Dove si riparte**:
+  OTA (sì di Luca) →
   parte C: `WHO_WAS_THERE_ON = true` e `SHAPEROUTE_WHO_WAS_THERE_ASK=1`
   dopo la prova sul telefono con due account (passo 53 del server prima).
 

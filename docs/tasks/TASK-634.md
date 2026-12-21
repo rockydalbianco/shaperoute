@@ -288,13 +288,22 @@ stessi file; le due rotazioni della spalla restano di TASK-634.
 
 ## Dove si riparte
 
-Parte A: PR di `feat/TASK-634-a-shoulder-rotations` (scala L-XS, figura di
-fronte al cavo, muscoli: deltoide anteriore per l'interna, posteriore per
-l'esterna — scelte dell'agente su delega). Resta: CI verde, «pronta» al
-Coordinatore, che la unisce subito prima del passo 54 (server prima
-dell'OTA); la figura non è stata vista nel simulatore. Poi parte B: lista
-dei file al Coordinatore, le righe «come si fa» degli altri esercizi da
-approvare con le schermate.
+**A**: PR #2403 (`feat/TASK-634-a-shoulder-rotations`), «pronta» al verde;
+il Coordinatore la unisce subito prima del passo 54. Figura da fotografare
+nel simulatore (turno in coda).
+
+**B**: PR #2407 in bozza (`feat/TASK-634-b-prevention-section`, worktree
+`/Volumes/T9/Progetti/tmp/task634/b`). Fatto: `prevention/preventionOn.ts`,
+`zones.ts`, `texts.ts` (+ 22 chiavi i18n spinte), e in locale
+`posesPrevention.ts`, `exercisesPrevention.ts` (18 esercizi), `routines.ts`
+con i test. Manca, in ordine: (1) turno i18n → 35 chiavi (nomi + «come si
+fa», blocchi 2 e 4) e spinta; (2) `lastDone.ts` sul modello di
+`gym/exerciseSetup.ts` + riga in `account/phoneOwners.ts` (a turno);
+(3) `PreventionPage.tsx` (cinque riquadri, consigli, `StretchScreen` con
+`exercises={routineOf(zone)}`, riga del medico a fine routine) e la riga in
+`trainingmode/TrainingWorkoutsPage.tsx` dietro `PREVENTION_ON`; (4) foto
+dal simulatore all'utente; (5) «pronta». Le pose sono state viste solo in
+uno schizzo: vanno guardate sulla figura vera.
 
 ## Esito
 

@@ -1,6 +1,6 @@
 # TASK-634 — «Prevenzione»: routine per zona e consigli per evitare infortuni
 
-**Stato**: Parte 0 in corso (2026-12-21): D1–D5 risposte, D6 e i testi aspettano l'utente
+**Stato**: Parte 0 in corso (2026-12-21): D0–D6 risposte, i testi (D7) aspettano l'utente
 **Fase**: 0 documenti · A due esercizi nel catalogo · B la sezione nell'app (spenta) · C server (post nuovo) · D il post nell'app + privacy · E accensione
 **Branch**: documenti su `docs/TASK-634-part-0` (senza PR: lotto docs del
 Coordinatore) · numeri dal Coordinatore (fork 7), 2026-12-21:
@@ -53,7 +53,7 @@ e tips». Filone Training/Nutrition.
 | D3 | Cosa resta di una routine finita | Proposta: solo sul telefono («Fatta 3 giorni fa») | **«Anche nel Feed»** (utente, 2026-12-21): serve server, migrazione, ADR, privacy |
 | D4 | Come si pubblica | Interruttore «Post to Feed» a fine routine; proposta: spento di partenza | **«Acceso di partenza»** (utente, 2026-12-21); la privacy lo deve dire |
 | D5 | La scheda dei consigli | Sei consigli fissi + riga finale (sotto) | **«Sì, questi sei»** (utente, 2026-12-21) |
-| D6 | Gli esercizi delle cinque routine | Tabella sotto | *in attesa* |
+| D6 | Gli esercizi delle cinque routine | Tabella sotto | **«Sì, vanno bene»** (utente, 2026-12-21) |
 | D7 | I testi in cinque lingue (nomi, consigli, post, privacy) | Tabella da portare all'utente, in chiaro | *da fare dopo D6* |
 
 ### I sei consigli (D5, senso approvato; testi finali in D7)
@@ -71,7 +71,7 @@ e tips». Filone Training/Nutrition.
 Riga fissa in fondo: «Se hai dolore, senti un medico o un fisioterapista.
 MuW non dà consigli medici.»
 
-### Gli esercizi proposti (D6, in attesa)
+### Gli esercizi delle routine (D6, approvati il 2026-12-21)
 
 | Zona | Esercizi |
 |---|---|
@@ -84,6 +84,32 @@ MuW non dà consigli medici.»
 Esistono già come figure: wall sit, plank laterale, sollevamenti sui
 polpacci. Quasi tutti gli altri chiedono una figura nuova: è la parte più
 lunga della B.
+
+## Testi — blocco 1: la sezione e i consigli (proposti il 2026-12-21, in attesa)
+
+| # | en | it | de | fr | es | Dove |
+|---|---|---|---|---|---|---|
+| T1 | Prevention | Prevenzione | Prävention | Prévention | Prevención | riga in «Workouts», titolo |
+| T2 | Short routines to help you stay injury-free | Routine brevi per aiutarti a evitare infortuni | Kurze Routinen, die helfen, Verletzungen vorzubeugen | Des routines courtes pour aider à éviter les blessures | Rutinas cortas para ayudarte a evitar lesiones | sotto il titolo |
+| T3 | Shoulder | Spalla | Schulter | Épaule | Hombro | zona |
+| T4 | Knee | Ginocchio | Knie | Genou | Rodilla | zona |
+| T5 | Lower back | Schiena bassa | Unterer Rücken | Bas du dos | Zona lumbar | zona |
+| T6 | Ankle | Caviglia | Sprunggelenk | Cheville | Tobillo | zona |
+| T7 | Hip | Anca | Hüfte | Hanche | Cadera | zona |
+| T8 | {n} exercises · about {min} min | {n} esercizi · circa {min} min | {n} Übungen · ca. {min} Min. | {n} exercices · environ {min} min | {n} ejercicios · unos {min} min | sul riquadro della zona |
+| T9 | Not done yet | Mai fatta | Noch nie gemacht | Pas encore faite | Aún sin hacer | sul riquadro |
+| T10 | Done today | Fatta oggi | Heute gemacht | Faite aujourd'hui | Hecha hoy | sul riquadro |
+| T11 | Done {n} days ago | Fatta {n} giorni fa | Vor {n} Tagen gemacht | Faite il y a {n} jours | Hecha hace {n} días | sul riquadro (1 giorno: «yesterday / ieri / gestern / hier / ayer») |
+| T12 | Start | Inizia | Starten | Commencer | Empezar | il tasto |
+| T13 | How to avoid injuries | Come evitare infortuni | Verletzungen vorbeugen | Comment éviter les blessures | Cómo evitar lesiones | titolo della scheda |
+| T14 | Warm up first: 5–10 easy minutes before you load. | Scaldati prima: 5–10 minuti leggeri prima di caricare. | Erst aufwärmen: 5–10 lockere Minuten vor der Belastung. | Échauffe-toi d'abord : 5 à 10 minutes faciles avant de charger. | Calienta primero: 5–10 minutos suaves antes de cargar. | consiglio 1 |
+| T15 | Build up slowly: add no more than about 10% load or distance a week. | Aumenta poco alla volta: non più del 10 % circa di carico o distanza a settimana. | Langsam steigern: höchstens etwa 10 % mehr Last oder Strecke pro Woche. | Augmente peu à peu : pas plus d'environ 10 % de charge ou de distance par semaine. | Aumenta poco a poco: no más de un 10 % de carga o distancia por semana. | consiglio 2 |
+| T16 | Technique before weight: if your form slips, take weight off. | La tecnica prima del peso: se il movimento si sporca, togli carico. | Technik vor Gewicht: Wird die Ausführung unsauber, nimm Gewicht weg. | La technique avant la charge : si le geste se dégrade, enlève du poids. | La técnica antes que el peso: si el gesto se estropea, quita carga. | consiglio 3 |
+| T17 | Rest: leave at least a day between two hard sessions on the same area, and sleep well. | Riposa: almeno un giorno fra due sedute pesanti sulla stessa zona, e dormi bene. | Erhol dich: mindestens ein Tag zwischen zwei harten Einheiten für denselben Bereich, und schlaf gut. | Repose-toi : au moins un jour entre deux séances dures sur la même zone, et dors bien. | Descansa: al menos un día entre dos sesiones duras de la misma zona, y duerme bien. | consiglio 4 |
+| T18 | Listen to pain: tiredness is fine; sharp pain, or pain that stays, is not. Stop. | Ascolta il dolore: la fatica va bene; un dolore acuto, o che resta, no. Fermati. | Hör auf Schmerzen: Müdigkeit ist in Ordnung; stechender oder bleibender Schmerz nicht. Hör auf. | Écoute la douleur : la fatigue, oui ; une douleur vive, ou qui dure, non. Arrête-toi. | Escucha el dolor: el cansancio está bien; un dolor agudo, o que no se va, no. Para. | consiglio 5 |
+| T19 | A little every week: two short routines beat one long one now and then. | Un po' ogni settimana: due routine brevi valgono più di una lunga ogni tanto. | Jede Woche ein wenig: Zwei kurze Routinen sind besser als ab und zu eine lange. | Un peu chaque semaine : deux routines courtes valent mieux qu'une longue de temps en temps. | Un poco cada semana: dos rutinas cortas valen más que una larga de vez en cuando. | consiglio 6 |
+| T20 | If you feel pain, see a doctor or a physiotherapist. MuW does not give medical advice. | Se hai dolore, senti un medico o un fisioterapista. MuW non dà consigli medici. | Bei Schmerzen wende dich an eine Ärztin, einen Arzt oder die Physiotherapie. MuW gibt keine medizinischen Ratschläge. | En cas de douleur, consulte un médecin ou un kinésithérapeute. MuW ne donne pas de conseils médicaux. | Si sientes dolor, consulta a un médico o a un fisioterapeuta. MuW no da consejos médicos. | riga fissa, in fondo alla scheda e a ogni routine |
+
 
 ## Parti
 
@@ -130,8 +156,8 @@ della palestra: `gym/catalog.ts`, `gym/moves.ts`, `gym/muscles.ts`,
 
 ## Dove si riparte
 
-Dalla risposta dell'utente a D6, poi la tabella dei testi (D7) in chiaro
-nelle cinque lingue, poi ADR-0481 e il commit finale al Coordinatore.
+Dalla tabella dei testi (D7) in chiaro nelle cinque lingue, a blocchi
+(1: sezione e consigli; 2: nomi degli esercizi; 3: post e privacy), poi ADR-0481 e il commit finale al Coordinatore.
 
 ## Esito
 

@@ -1,0 +1,163 @@
+# TASK-613 — Superserie e circuiti nelle schede della palestra
+
+**Stato**: Parte 0 in corso (solo documenti, dal 2026-12-21)
+**Fase**: contratto delle schede + app (JS, OTA) · **Branch**: documenti su
+`docs/TASK-613-part-0`; codice dopo #2251 (TASK-600 D) in `main` · ADR: da
+chiedere al Coordinatore (serve: cambia il contratto delle schede) · nessuna
+migrazione (le schede stanno in JSONB) · filone Training
+
+## Obiettivo
+
+In una scheda della palestra si legano due o più esercizi in **superserie**
+o in **circuito**; durante l'allenamento l'app passa dall'uno all'altro e il
+recupero parte **solo alla fine del giro**.
+
+## Da dove viene
+
+Studio del 2026-12-12 (Pompo, local_bc1a9101), voce 4 («Allenamento —
+superserie e circuiti in palestra»), scelta dall'utente il 2026-12-12 («Sì,
+le 5 dei filoni»); numero dal Coordinatore. Tenuta dietro #2251 (TASK-600 D,
+accensione dei piani a forme, aspetta la prova dell'utente); ora blocca
+623 B, 630 B, 631 e 633: la parte 0 si fa prima.
+
+## Paletti (dallo studio, non si discutono)
+
+- Solo app + contratto delle schede: nessun motore, nessun nativo, niente
+  privacy nuova.
+- Nessuna dipendenza nuova; colori solo da `theme/tokens.ts`.
+- Dietro un interruttore spento fino al sì dell'utente.
+
+## Cosa c'è oggi (letto su `origin/main` 60716a78, 2026-12-21)
+
+- **Le schede**: `GymPlanItem` (`shared-types/src/gym.ts`) = un esercizio
+  con `sets` (1–20) e i valori obiettivo; l'ordine è l'ordine della lista.
+  Sul server `GymPlanItemBody` (`gym_plans.py`) ha `extra="forbid"`: un campo
+  nuovo mandato a un server di oggi dà **422**. Le voci stanno nella colonna
+  JSONB `gym_plans.items` (e in `program`, anch'esso JSONB): **nessuna
+  migrazione**, ma il server va aggiornato **prima** che l'app mandi il campo.
+  Le schede guidate (`GymProgram.sessions[].items`, `custom[]`) e il piano
+  pubblicato nel Feed (TASK-485) usano lo stesso `GymPlanItem`.
+- **L'editor delle voci** è uno solo: `gym/SessionEditor.tsx` (schede a mano,
+  giorni della guida, «Gym workout» scritto a mano di TASK-484), con «Swap»,
+  sposta su/giù, togli.
+- **L'allenamento da scheda** (`gym/workout.ts`): `nextPlanItem`, `planStep`
+  («Set 2 of 4 · Then: …»), `followPlan` (finite le serie di un esercizio
+  passa al successivo). Dopo ogni «Log set» parte il recupero
+  (`restSecondsFor`: l'ultimo scelto per quell'esercizio, `DEFAULT_REST_S`
+  90 s, o il `restS` della guida). Il recupero suona e vibra con
+  `gym/restAlert.ts`; si cambia di ±15 s nel `RestPanel.tsx`.
+- **Le serie inviate** (`GymSet`, tabella `gym_sets` a colonne): esercizio,
+  valori, `at_s`, `live`. Nessun segno di gruppo: per segnarlo servirebbe
+  una migrazione.
+- **L'orologio** registra la palestra come tempo + battito, senza serie:
+  niente da legare.
+- Nessun «superset»/«circuit» in `gym/`, `shared-types`, DECISIONS, PR o
+  branch (i «circuit» di 582/583 sono golf e tennis).
+
+## I task che aspettano 613 (cosa il formato deve reggere)
+
+- **623 B** (serie di riscaldamento): un segno sulla serie. In un gruppo
+  il riscaldamento viene **prima** del giro e non conta come giro.
+- **630 B** (la nota «My setup» durante l'allenamento): la riga segue
+  l'esercizio in corso, che in un gruppo cambia a ogni serie.
+- **631** («Busy? Change» / «Do later»): in un gruppo «Do later» sposta il
+  **gruppo intero** in fondo; un esercizio cambiato resta nel gruppo.
+- **633** (barra dell'allenamento ridotto): mostra esercizio in corso e
+  «Set {n}»; in un gruppo {n} è il giro. Se tra due esercizi del giro non
+  c'è recupero, alla fine di un giro la barra riapre l'allenamento come per
+  ogni recupero.
+
+## Proposta tecnica (decisa dall'agente su delega, da registrare nell'ADR)
+
+- `GymPlanItem.group?: number` (1–15): voci **consecutive** con lo stesso
+  numero formano un gruppo (2–6 esercizi); assente = esercizio da solo. In un
+  gruppo tutte le voci hanno lo stesso `sets` (= i giri). Il server lo
+  valida (consecutive, 2–6, stessi `sets`) e lo tiene così com'è; un'app di
+  prima lo ignora e fa gli esercizi in ordine.
+- La logica del giro in un file nuovo (`gym/supersets.ts`, puro, test
+  deterministici); `workout.ts` la chiama solo con l'interruttore acceso
+  (`gym/supersetsOn.ts`, `SUPERSETS_ON = false`).
+- Le serie inviate non cambiano (nessuna migrazione), salvo scelta diversa
+  dell'utente alla domanda 4.
+
+## Domande all'utente (una alla volta, con proposta)
+
+1. **Superserie e circuito**: una cosa sola o due? *Proposta*: una sola,
+   il nome viene dal numero: 2 esercizi = «Superset», 3 o più = «Circuit».
+2. **Come si fanno nella scheda**: *proposta*: nell'editor, su ogni
+   esercizio «Link with next»; i legati hanno una barra a sinistra col nome
+   del gruppo; le serie diventano «Rounds», uguali per tutti; «Unlink» li
+   separa. Solo nelle schede (non nell'allenamento libero, non nella guida
+   che propone la scheda).
+3. **Il recupero**: *proposta*: niente recupero fra gli esercizi di un
+   giro (l'app passa subito al prossimo), il recupero alla fine del giro,
+   col tempo della scheda o l'ultimo scelto per quel gruppo, ±15 s come oggi.
+4. **Storico, post, record**: *proposta*: i record, il volume, il Coach e
+   «This week» non cambiano (contano le serie); storico e post (620) restano
+   per esercizio, senza segno del gruppo (niente migrazione). Il segno si può
+   aggiungere dopo.
+5. **L'orologio**: *proposta*: no, l'orologio non ha serie.
+
+## Testi (da approvare, cinque colonne)
+
+Bozza, da scrivere per intero e far approvare prima del codice:
+
+| # | en | it | de | fr | es | Dove |
+|---|---|---|---|---|---|---|
+| T1 | Superset | Superserie | Supersatz | Superset | Superserie | etichetta del gruppo (2) |
+| T2 | Circuit | Circuito | Zirkel | Circuit | Circuito | etichetta del gruppo (3+) |
+| T3 | Link with next | Collega al successivo | Mit nächster verbinden | Lier au suivant | Unir con el siguiente | editor |
+| T4 | Unlink | Scollega | Trennen | Délier | Separar | editor |
+| T5 | Rounds | Giri | Runden | Tours | Rondas | editor, al posto di «Sets» |
+| T6 | Round {n} of {total} | Giro {n} di {total} | Runde {n} von {total} | Tour {n} sur {total} | Ronda {n} de {total} | allenamento |
+| T7 | Rest after the round | Recupero a fine giro | Pause nach der Runde | Repos après le tour | Descanso al final de la ronda | allenamento / editor |
+
+## Parti
+
+- **0** — questo file: scelte di prodotto e testi approvati.
+- **A** — contratto + server: `group` in `shared-types` (`gym.ts`, fixture
+  `gym-plans.json`), `gym_plans.py` con i suoi test, `docs/API.md` «Gym».
+  Nessuna migrazione. Passo sul server col sì dell'utente (prima della C).
+- **B** — app, spenta: `gym/supersets.ts` (nuovo, puro), `supersetsOn.ts`
+  (nuovo), `workout.ts` (giro e recupero), `SessionEditor.tsx` (legare),
+  `WorkoutScreen.tsx` (riga del giro), i18n al turno. **Dopo #2251 in
+  `main`** e la lista approvata dal Coordinatore; `WorkoutScreen.tsx` è
+  conteso con 633 A (#2386): ordine dal Coordinatore.
+- **C** — accensione col sì dell'utente, dopo la sua prova e il passo del
+  server; poi OTA.
+
+## Criteri di accettazione (parti A–C)
+
+- [ ] Una scheda con un gruppo si salva sul server e torna uguale; un
+      gruppo non consecutivo, di 1 o 7+ voci o con `sets` diversi dà 422.
+- [ ] Un'app di prima legge la scheda col gruppo e la fa in ordine.
+- [ ] Nell'editor «Link with next» lega, «Unlink» separa, i giri sono
+      uguali per tutti.
+- [ ] Nell'allenamento: A1 → B1 → recupero → A2 → B2 → … ; «Round n of N»
+      e «Then: …» giusti; il recupero solo a fine giro.
+- [ ] Con l'interruttore spento nessun cambiamento visibile.
+- [ ] Test deterministici (`supersets.test.ts`, `workout` con gruppi, API);
+      test di guardia dell'app verdi.
+
+## File toccati
+
+Parte 0: `docs/tasks/TASK-613.md` (nuovo).
+
+Parti A e B: lista definitiva al Coordinatore prima del codice
+(bozza sopra, in «Parti»).
+
+## Fuori scope
+
+- L'allenamento libero (senza scheda) e «Gym workout» scritto a mano: le
+  voci restano singole (salvo scelta diversa alla domanda 2).
+- La guida che propone le schede: non propone gruppi.
+- L'orologio, il segno del gruppo nelle serie inviate (migrazione).
+
+## Dove si riparte
+
+Parte 0 aperta: domande 1–5 all'utente, una alla volta; poi i testi in
+cinque colonne; poi numero ADR dal Coordinatore e voce in DECISIONS.
+
+## Esito
+
+*(a fine task)*

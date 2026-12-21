@@ -5587,6 +5587,20 @@ export const ES: Table = {
   "{meal}: same as yesterday": "{meal}: como ayer",
   "{meal}: same as the day before": "{meal}: como el día anterior",
   // end of TASK-614
+  // TASK-552 G5: the badges of golf (the user's yes of 2026-12-16)
+  "First par": "Primer par",
+  "First birdie": "Primer birdie",
+  "Under 100": "Menos de 100",
+  "Under 90": "Menos de 90",
+  "Publish a round of golf with a hole at par or better.":
+    "Publica una vuelta de golf con un hoyo al par o mejor.",
+  "Publish a round of golf with a hole under par.":
+    "Publica una vuelta de golf con un hoyo bajo par.",
+  "Publish a full round of 18 holes in fewer than 100 strokes.":
+    "Publica una vuelta completa de 18 hoyos en menos de 100 golpes.",
+  "Publish a full round of 18 holes in fewer than 90 strokes.":
+    "Publica una vuelta completa de 18 hoyos en menos de 90 golpes.",
+  // end of TASK-552 G5
   // TASK-629: «Quick add», calories without a food in the diary (texts approved 2026-12-21)
   "Quick add": "Adición rápida",
   "Just the calories, no food or grams": "Solo las calorías, sin alimento ni gramos",

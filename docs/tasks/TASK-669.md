@@ -1,19 +1,18 @@
 # TASK-669 — La palestra condivisa come il post di MuW: immagine «Post» e «Story», video animato
 
-**Stato**: In corso · parte 0 aperta: scelte 1–5 fatte il 2026-12-22 (la
-direzione, il bozzetto, gli esercizi nascosti, la foto, i 12 secondi),
-resta da chiedere la 7, i testi
+**Stato**: In corso · parte 0 chiusa il 2026-12-22 (sette scelte e i
+testi approvati dall'utente, qui sotto); prossimo: A1, spenta
 **Fase**: 5 · **Filone**: Allenamento, chiesto direttamente dall'utente il
 2026-12-22
 **Branch**: `docs/TASK-669-part-0` (spinto senza PR, nel lotto del
-Coordinatore); il codice in `feat/TASK-669-a-…`, una PR per parte
-**ADR**: ADR-0487, da scrivere a parte 0 chiusa · numeri dal Coordinatore
-(fork 7) il 2026-12-22
+Coordinatore); il codice in `feat/TASK-669-a1-gym-share-card`, poi una PR
+per parte
+**ADR**: ADR-0487 · numeri dal Coordinatore (fork 7) il 2026-12-22
 **Dimensione**: M (parte A) + M (parte B) · **Migrazione**: nessuna ·
-**Server, motore**: nessuno · **Nativo**: nessuno previsto (da confermare
-per il video, «Da verificare») · **Esce con**: un OTA per parte
-**Dipende da**: la #2418 (TASK-620 C) in `main` se la parte A riusa
-`GymFeedSummary.tsx`; TASK-666 (ADR-0485) per i colori
+**Server, motore, nativo, privacy**: nessuno · **Esce con**: un OTA per
+accensione
+**Dipende da**: niente per A1; il rinnovo grafico di TASK-666 (ADR-0485)
+si segue dai token, senza aspettarlo
 
 ## Obiettivo
 
@@ -91,7 +90,6 @@ vorrei metterlo su Instagram con tutte le varie animazioni».
    numeri colorati, «New level» sul giallo, gli esercizi con la serie
    migliore, il cuore del logo che si disegna in apertura e in chiusura.
    **Risposta (2026-12-22): «Sì, questa».**
-
 3. **Esercizi nascosti.** Proposta: come il post. Con «Show exercises»
    spento chi guarda il post vede solo il tempo e il battito (niente
    muscoli, esercizi, chili né kcal: `feed/postEnergy.ts`,
@@ -100,7 +98,6 @@ vorrei metterlo su Instagram con tutte le varie animazioni».
    «Sì, come il post».** Scartata: mostrare tutto perché condivide il
    proprietario (un allenamento nascosto in MuW finirebbe in chiaro su
    Instagram).
-
 4. **La foto.** Proposta: in alto nella «Story» la prima foto del post;
    con «Change photo» se ne sceglie un'altra dal telefono, come nel
    formato «Photo» di una corsa, e quella resta sul telefono. Senza foto
@@ -109,16 +106,12 @@ vorrei metterlo su Instagram con tutte le varie animazioni».
    «Sì, così».** Scartata: la foto anche nel video, come sfondo
    dell'apertura (la pagina del video non sa mostrare una foto: parte B
    più lunga, e si tocca anche il video della corsa).
-
 5. **La durata del video e la musica.** Proposta: 12 s come il video
    della corsa, non i 10 del bozzetto, con la stessa scelta della musica
    (i dieci brani, o nessuna): i brani sono lunghi 12 s e entrano interi;
    i due secondi in più vanno ai numeri e alla chiusura col logo.
    **Risposta (2026-12-22): «Sì, 12 secondi».** Scartata: 10 s, coi
    brani accorciati o sfumati uno per uno.
-
-Ancora da chiedere, con la sua proposta:
-
 6. **Il riquadro giallo.** Non è una domanda: l'ha detto l'utente («non
    un poster giallo e basta») e il bozzetto approvato non lo ha. Sparisce
    dalla condivisione della palestra; nel Feed resta dove c'è oggi.
@@ -135,41 +128,71 @@ Ancora da chiedere, con la sua proposta:
    «Time», «Energy», «Lifted», «Avg heart rate», «New level: …»,
    «+ {n} more», «Change photo», «Add photo», «Music», «None». La riga
    «Made with MuW» del bozzetto si toglie: in fondo resta `getmuw.app`
-   col logo, uguale in ogni lingua. **In attesa della risposta.**
+   col logo, uguale in ogni lingua; sotto il battito «Avg heart rate»
+   come nel Feed, non «Heart». **Risposta (2026-12-22): «Sì, approvo».**
 
-   Nota tecnica: la chiave `Post` esiste già ed è il verbo («Pubblica»):
-   il nome del formato prende una chiave sua.
+Le domande della parte 0 sono finite il 2026-12-22.
 
 ## Le parti
 
-- **A — l'immagine.** I formati «Post» e «Story» per la palestra nella
-  pagina di condivisione, dietro un interruttore spento. Poi le foto
-  dell'app, il sì dell'utente e l'accensione.
-- **B — il video.** Il formato «Video» per la palestra, sulla pagina del
-  video della corsa, con la scelta della musica. Stesso giro: spento,
-  foto, sì, accensione.
+Ogni parte è una PR, e la sua lista dei file va al Coordinatore prima del
+codice. I percorsi sono sotto `apps/mobile/src/`.
 
-La lista dei file di ogni parte va al Coordinatore prima del codice. Per
-la parte A, oggi: `gym/GymSharePicture.tsx`, `share/SharePost.tsx`,
-`share/editor/shareEditor.ts` (liberi il 2026-12-22), i file dei testi
-quando tocca, e file nuovi per la scheda. Per la parte B un file nuovo di
-sole funzioni per la scena, come `stretch/routineVideo.ts`.
+- **A1 — la scheda, spenta.** I formati «Post» (4:5, 1080 × 1350) e
+  «Story» (9:16, 1080 × 1920) per la palestra nella pagina di
+  condivisione, la scheda sulla tavolozza scura, la scheda corta con gli
+  esercizi nascosti. Senza foto. Dietro `GYM_SHARE_CARD_ON` spento:
+  spento, la condivisione è quella di oggi.
+  - nuovi: `gym/gymShareOn.ts`, `gym/gymShareCard.ts` (cosa mostra la
+    scheda, sole funzioni) e `gym/gymShareCard.test.ts`,
+    `gym/GymShareCard.tsx` e `gym/GymShareCard.test.tsx`,
+    `share/SharePostGym.test.tsx`;
+  - esistenti: `gym/GymSharePicture.tsx`, `share/SharePost.tsx`,
+    `share/editor/shareEditor.ts`, `share/editor/shareEditor.test.ts`, e
+    al turno dei testi `i18n/it.ts`, `i18n/de.ts`, `i18n/fr.ts`,
+    `i18n/es.ts` (due chiavi).
+- **A2 — la foto nella «Story».** La prima foto del post in alto,
+  «Change photo» e «Add photo» dal telefono.
+  - nuovi: `gym/gymSharePhoto.ts` (da dove viene la prima foto) e
+    `gym/gymSharePhoto.test.ts`;
+  - esistenti: `gym/GymShareCard.tsx`, `gym/GymSharePicture.tsx`,
+    `share/SharePost.tsx`, `share/editor/shareEditor.ts` e le loro prove;
+  - in sola lettura: `social/drawingPhotos.ts`,
+    `social/pickDrawingPhoto.ts`.
+- **A3 — le foto dell'app e l'accensione.** Le foto delle schermate col
+  turno del simulatore dal Coordinatore, il sì dell'utente, poi
+  `gym/gymShareOn.ts` acceso e l'OTA del Coordinatore.
+- **B1 — la scena del video, spenta.** Un file nuovo di sole funzioni,
+  `gym/gymVideo.ts` con `gym/gymVideo.test.ts`: la `VideoScene` di 12 s
+  (apertura col cuore e il titolo, i muscoli che si accendono, i numeri
+  che salgono, gli esercizi in fila, la chiusura col logo), con e senza
+  esercizi.
+- **B2 — «Video» nella pagina.** Il formato «Video» per la palestra con
+  la scelta della musica, dietro `GYM_SHARE_VIDEO_ON` spento:
+  `share/SharePost.tsx`, `share/editor/shareEditor.ts`,
+  `gym/gymShareOn.ts` e le loro prove. `share/RunVideo.tsx` e
+  `share/videoPage.ts` restano come sono, se «Da verificare» regge.
+- **B3 — la prova sul telefono e l'accensione.** Il video sull'iPhone
+  dell'utente (Instagram lo accetta), il suo sì, l'accensione e l'OTA.
 
-## Da verificare (tecnico, prima delle liste dei file)
+## Da verificare (tecnico, nella parte che lo tocca)
 
-- `rect` di `VideoOp` non ha un angolo: i blocchi girati dei muscoli vanno
-  disegnati con `line` spesse a estremi tondi, come gli arti dello
-  stretching, oppure serve un'operazione nuova nella pagina.
-- `VideoColors` non ha il rosso dell'energia né il rosa del battito: o
-  ruoli nuovi, o i numeri del video in bianco e giallo.
-- `VideoOp` non ha un'immagine: una foto nel video chiederebbe
-  un'operazione nuova nella pagina (per questo la proposta 4 la lascia
-  fuori).
-- Gli omini degli esercizi sono View (`gym/ExerciseFigure.tsx`): nel
-  video si ridisegnano dai numeri di `gym/moves.ts`, o restano fuori.
-- La pagina di condivisione ha la chiave dell'allenamento (`run.key`), non
-  le foto del post: da dove prendere la prima foto.
-- L'immagine 4:5 a 1080 px di larghezza con `react-native-view-shot`.
+- A2: la pagina di condivisione ha la chiave dell'allenamento
+  (`run.key`) e, dal Feed, `run.drawingId`, non le foto del post.
+  `photosOnPhone` di `social/drawingPhotos.ts` dà quelle rimaste sul
+  telefono; per le altre serve la foto del post.
+- A1: l'immagine a 1080 px di larghezza con `react-native-view-shot`, in
+  4:5 e in 9:16, anche su uno schermo stretto.
+- B1: `rect` di `VideoOp` non ha un angolo. I blocchi girati dei muscoli
+  si disegnano con `line` spesse a estremi tondi, come gli arti dello
+  stretching; se non basta serve un'operazione nuova nella pagina, e la
+  parte lo dice al Coordinatore prima di toccarla.
+- B1: `VideoColors` non ha il rosso dell'energia né il rosa del battito.
+  O ruoli nuovi, o nel video i numeri in bianco e giallo: nel secondo
+  caso è una differenza dal bozzetto, da dire all'utente.
+- B1: gli omini degli esercizi sono View (`gym/ExerciseFigure.tsx`). Nel
+  video si ridisegnano dai numeri di `gym/moves.ts`, o le righe restano
+  senza omino.
 
 ## Fuori scope
 
@@ -181,7 +204,37 @@ sole funzioni per la scena, come `stretch/routineVideo.ts`.
 
 ## Criteri di accettazione
 
-Si scrivono a parte 0 chiusa, sulle scelte dell'utente.
+Parte A (l'immagine):
+
+- [ ] Con `GYM_SHARE_CARD_ON` spento la condivisione della palestra è
+      quella di oggi, e nessuna prova esistente cambia.
+- [ ] Acceso, la pagina di condivisione di un proprio allenamento in
+      palestra mostra in alto «Post» e «Story», e sotto la scheda: nome,
+      giorno, titolo, corpo coi muscoli allenati, tempo, energia, chili,
+      battito, «New level» quando c'è, gli esercizi con la serie migliore
+      segnata, «+ n more», `getmuw.app` col logo.
+- [ ] «Share» manda al foglio del telefono un PNG di 1080 × 1350 da
+      «Post» e di 1080 × 1920 da «Story».
+- [ ] Con «Show exercises» spento la scheda mostra solo tempo e battito,
+      col manubrio al posto del corpo: nessun esercizio, muscolo, chilo
+      o kcal.
+- [ ] La scheda è la stessa col telefono in chiaro e in scuro.
+- [ ] Nella «Story» c'è la prima foto del post; «Change photo» ne mette
+      un'altra dal telefono, che non va al server; senza foto la scheda
+      da sola, con «Add photo».
+- [ ] Gli altri sport senza traccia, la piscina e le partite condividono
+      come oggi; l'allenamento di un altro membro non ha i formati.
+- [ ] I due testi nuovi nelle cinque lingue come approvati; le guardie del
+      tema e dei testi verdi.
+
+Parte B (il video):
+
+- [ ] «Video» fa un MP4 di 1080 × 1920 e 12 s: apertura, muscoli, numeri,
+      esercizi, chiusura; con la musica scelta o senza.
+- [ ] Con «Show exercises» spento il video mostra solo tempo e battito.
+- [ ] Il video della corsa e quello dello stretching escono come prima: le
+      loro prove non cambiano.
+- [ ] Instagram accetta il video (prova dell'utente sull'iPhone).
 
 ## Decise dall'agente su delega dell'utente (tecniche)
 
@@ -210,4 +263,20 @@ Vanno qui e nell'ADR-0487.
      `font.title.fontWeight`), mai con valori scritti a mano.
 2. `gym/GymFeedSummary.tsx` non entra nei «File toccati» di questo task:
    la scheda condivisa è un file nuovo. Se cambia, lo si dice alla
-   sessione di TASK-666 prima della sua lista della parte C.
+   sessione di TASK-666 prima della sua lista della parte C. Per questo
+   la #2418 (TASK-620 C) non è una dipendenza.
+3. **Solo la palestra**: i formati nuovi valgono per `GYM.activity`. Gli
+   altri sport di `TRACKLESS_ACTIVITIES`, la piscina e le partite tengono
+   il loro riquadro.
+4. **Due interruttori** in `gym/gymShareOn.ts`, spenti:
+   `GYM_SHARE_CARD_ON` per l'immagine e `GYM_SHARE_VIDEO_ON` per il
+   video. Spento vuol dire la condivisione di oggi.
+5. Il nome del formato «Post» si scrive `t("Post@@format")`
+   (`CONTEXT_MARK` di `i18n/translate.ts`): la chiave `Post` c'è già ed è
+   il verbo («Pubblica»).
+6. La parte A in due PR: prima la scheda (A1), poi la foto (A2), che deve
+   sapere da dove viene la prima foto del post.
+7. La scheda disegna gli omini degli esercizi fermi: è un'immagine.
+8. Il video è una `VideoScene` fatta in un file di sole funzioni, come
+   `stretch/routineVideo.ts`, e dura `VIDEO_SECONDS` (12 s): la pagina
+   nascosta e il video della corsa non si toccano.

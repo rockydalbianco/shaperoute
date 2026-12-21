@@ -346,6 +346,16 @@ fa», blocchi 2 e 4) e spinta; (2) `lastDone.ts` sul modello di
 dal simulatore all'utente; (5) «pronta». Le pose sono state viste solo in
 uno schizzo: vanno guardate sulla figura vera.
 
+**C**: PR #2421 in bozza (`feat/TASK-634-c-prevention-posts`, worktree
+`/Volumes/T9/Progetti/tmp/task634/c`, testa 1551f31f): migrazione 0131,
+`prevention_posts.py`, contratto e prove. `test_prevention_posts.py` non è
+girato in locale: la CI è il primo giro. Poi: «pronta» al verde → revisione
+indipendente del Coordinatore → riunire main dopo «#2353 in main»
+(`test_reads.py`, `reads.json`) → docs (`API.md`, `DATABASE.md`,
+precisazione ad ADR-0481) → passo sul server col sì dell'utente.
+**#2403**: rosso solo `test_group_run_rides` (di 626, ordine non
+garantito); rilanciare il job quando il run finisce.
+
 ## Esito
 
 *(a fine task)*

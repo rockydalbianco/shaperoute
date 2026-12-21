@@ -230,7 +230,7 @@ Le «proposte» sono previsioni: nessun codice parte da una previsione.
 |---|--------|----------|----------|
 | 0 | Video trasmesso da MuW, o link esterno mostrato nella pagina Live | link esterno | **«NO SCUSA IL LINK»** (2026-12-22; prima «Video dentro MuW», corretta subito): vale il link |
 | 1 | Chi può scrivere commenti liberi | solo chi ti segue, con «Segnala» e blocco; gli sconosciuti restano ai quattro tifi pronti | **«Sì, solo follower»** (2026-12-22): commenti liberi solo da chi ti segue, con «Segnala» e blocco; gli sconosciuti restano ai quattro tifi pronti. Scartata «Tutti possono scrivere». Da precisare con la parte C: chi ha ricevuto la live da te ma non ti segue |
-| 2 | Chi vede il video | chi può già aprire la tua live (chi ti segue, i destinatari, chi ha il link); mai gli sconosciuti della mappa | — |
+| 2 | Chi vede il video | chi può già aprire la tua live (chi ti segue, i destinatari, chi ha il link); mai gli sconosciuti della mappa | **«Sì, così»** (2026-12-22): il video lo vede chi può già aprire la tua live; mai gli sconosciuti della mappa. Scartata «Anche gli sconosciuti» |
 | 3 | I commenti arrivano a chi fa sport durante l'attività | no: vibrano solo i tifi; i commenti si leggono alla fine | — |
 | 4 | Quanto restano i commenti | 7 giorni, come i tifi | — |
 | 5 | Chi ha la live può cancellare un commento e spegnere la chat | sì | — |
@@ -288,8 +288,8 @@ Le «proposte» sono previsioni: nessun codice parte da una previsione.
 
 ## Dove si riparte
 
-2026-12-22: file scritto, scelte 0 («il link») e 1 («solo follower»)
-chiuse, scelta 2 chiesta all'utente. Dopo ogni risposta: aggiornare la tabella con la data, poi la
+2026-12-22: file scritto, scelte 0 («il link»), 1 («solo follower») e 2
+(«chi può già aprire la live») chiuse, scelta 6 chiesta all'utente. Dopo ogni risposta: aggiornare la tabella con la data, poi la
 scelta successiva, una per volta. A scelte chiuse: ADR-0486, voce in
 `STATUS.md`, riga in `INDEX.md`, ramo e commit al Coordinatore. Prima di
 qualsiasi codice: lista dei file al Coordinatore (la parte A è una prova,

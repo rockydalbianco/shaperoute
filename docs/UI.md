@@ -158,6 +158,10 @@ https://claude.ai/artifact/XRMFiZ9BWbWnKkdJ9Udtjf. Sei regole, tutte in
    restano sotto, per non coprire la figura. **Aggiornato da TASK-469 A4c
    (ADR-0383):** nel Feed le parole sopra una foto stanno su una capsula
    di vetro dentro la foto, non più su `Scrim`; le card hanno il raggio 28.
+   **TASK-558 A1 e A1b (#2030, #2070):** `ui/Scrim.tsx`, `assets/ui/scrim.png`
+   e `tools/ui_scrim.py` non ci sono più (nessuno li usava dalla 469); la
+   stessa curva, `scrim` all'82 % lungo t² (3 − 2t), resta nel video
+   (`share/videoPage.ts`).
 4. **Il movimento** (`motion`): un comando toccato scende a 0,97 e
    all'85 % in 120 ms e torna in 180 (`Tap`, un Pressable animato sul
    driver nativo: al posto dell'opacità 0,6 di prima); ciò che compare
@@ -187,7 +191,10 @@ https://claude.ai/artifact/XRMFiZ9BWbWnKkdJ9Udtjf. Sei regole, tutte in
    Le pagine vuote con un pulsante (TASK-509): il Feed «All» senza post
    ha «Record now», senza account «Log in» (apre «Profile»); il Coach
    senza allenamenti non mostra la scheda del corpo né «Based on your
-   last 4 weeks» e ha «Go to your workouts» (torna a «Today»); «Explore»
+   last 4 weeks» e ha «Go to your workouts» (torna a «Today»); la sua
+   riga su «Today» dice allora «Tips come after your next workout»
+   (TASK-535 E), e in «Workouts» sotto il titolo «This month» la riga dice
+   solo «0 times» / «1 time» / «N times»; «Explore»
    senza partenza ha «My position», che chiede la posizione come «Draw»,
    e nasconde il sottotitolo finché la partenza non c'è.
    Nel foglio «Add to Feed» ogni voce ha a sinistra un'icona a linea
@@ -1608,6 +1615,23 @@ grande compare alla sua misura, senza crescere, qui e sul disegno aperto.
   profile.»; collegato, «Connected as Ada Lovelace» e «Disconnect Strava»,
   in rosso, che chiede prima: «Disconnect Strava? Runs already sent stay
   on Strava.», con «Keep it» e «Disconnect».
+- **«Apps and devices»** (TASK-607, ADR-0472), **accesa** dalla OTA 44
+  (2026-12-16, `APPS_DEVICES_ON` in `settings/AppsDevicesSetting.tsx`):
+  prende il posto della riga «Strava» qui sopra nel gruppo SPORT: una riga col segno del collegamento e, su iPhone, la
+  sottoriga «Connect Strava, Apple Health, your watch or a file». Apre una
+  pagina con: **Strava** (un titolo in grassetto «Strava» come gli altri,
+  scelta dell'utente «Sì, uniformalo», e sotto le righe del blocco di sopra
+  in una card, senza la piccola etichetta «STRAVA»);
+  solo su iPhone **Apple Health** («MuW can save your activities there and,
+  when you ask it to, read your workouts, heart rate and sleep.», il
+  pulsante «From Apple Health» quando la lettura c'è — `HEALTH_ROUTES_ON`,
+  TASK-598 — e «Change what MuW can read in the iPhone's Settings.») e
+  **Apple Watch** («Install MuW from the Watch app on your iPhone.»);
+  **«From a file»** con «GPX, TCX, FIT or IGC from Strava, Garmin,
+  Komoot…», dove l'app ha il selettore dei file. I due pulsanti aprono
+  «Add past activity» dentro la pagina; «Back» torna alle voci, poi chiude.
+  MuW non importa dall'API di Strava: le sue regole non lo permettono
+  (ADR-0472).
 - **«Preferences»**: **«Language»** (🌐, TASK-210, ADR-0172), con in
   fondo la lingua in cui è l'app; un tocco apre sotto la riga «Phone
   language» (con accanto la lingua del telefono) e «English», «Deutsch»,
@@ -1637,7 +1661,10 @@ grande compare alla sua misura, senza crescere, qui e sul disegno aperto.
   «Draw» e il suo risultato (sotto, «Forma e distanza» e «Il risultato»),
   i post del «Feed», i disegni pubblici, «Explore» con «Paddle», la corsa
   e la sua fine, la voce (sotto, «La navigazione»), il post di «Share»
-  («3.23 mi · 28:10 · 8:43 /mi»). Restano in km, perché sono limiti del
+  («3.23 mi · 28:10 · 8:43 /mi»), i piani di allenamento (pesi in lb e
+  distanze in mi, TASK-539; le corse in mi, il lungo e la corsa a mezzo
+  miglio, i ritmi in min/mi e il ritmo di riferimento «sui 6,2 mi» a passi
+  di 5 s/mi, TASK-560). Restano in km, perché sono limiti del
   motore detti così: «Shapes to paddle, within 1 km of the shore» e
   l'avviso di sicurezza sull'acqua. Con «Kilometres» niente cambia. Il
   GPX, l'API e il motore restano in metri.
@@ -2110,7 +2137,13 @@ l'app, come «Find friends»:
   (foto, commenti, reazioni, «Start», «Draw it near me», «Edit the
   drawing»). Se chi legge non può vederlo, o non c'è più, al posto della
   scheda c'è «This post is no longer available.», che non si tocca: vale
-  anche per chi l'ha mandato. Nella lista «🗺️ Post»; VoiceOver legge
+  anche per chi l'ha mandato. **Un piano della palestra o una routine di
+  stretching** si mandano allo stesso modo (TASK-562, scelta dell'utente
+  del 2026-12-05): la scheda dice in alto «WORKOUT PLAN» o «STRETCHING
+  ROUTINE» (su due righe se serve), poi il titolo, o il nome del piano, e
+  «by {user}», senza linea né km; un tocco apre il post. Un'app che non
+  dice `plans` / `routines` in `X-MuW-Reads` vede «This post is no longer
+  available.». I post di sole foto e della notte di sonno non si mandano. Nella lista «🗺️ Post»; VoiceOver legge
   titolo, autore e km. Il «+» della conversazione non ha i post. L'app
   dice `post` in `X-MuW-Reads` solo nelle chiamate dei messaggi
   (`api/messages.ts`).
@@ -4275,6 +4308,65 @@ cui tiene i numeri.
   live» (scelta 3); mai da sola. Mentre si registra, la propria scheda
   programmata nella fila ha «Start live». La push «… is live» toccata apre
   la schermata dal vivo, col nome di chi la fa letto dalla programmata.
+- **La mappa Live** (TASK-592 parte D, ADR-0456; scelte 1, 2, 4, 6, 7 e
+  14, testi e aspetto approvati l'8-12-2026). Tutto dietro `LIVE_MAP_ON`
+  (spento): da spento non c'è né la riga, né l'impostazione, né una
+  richiesta. Prima di «Plan a live», la riga «Map ›» in una card sua, col
+  quadratino azzurro e dentro un punto nel suo anello (per VoiceOver «Live
+  map»). Apre la mappa a tutto schermo sopra l'app (`liveMap/LiveMapScreen`):
+  chi è fuori adesso nel riquadro che la mappa mostra, chiesto quando la
+  mappa si ferma (non più di una volta ogni 2,5 s) e ogni 30 s; mai con
+  l'app dietro un'altra. Chi si segue è un punto pieno col nome sotto (da
+  vicino); gli altri una zona attorno al centro della cella che manda il
+  server, con un anello in mezzo: l'app non sa niente di più fine. Punto,
+  zona e anello hanno **un colore per tipo di sport** (`liveMap.*` in
+  `tokens.ts`: a piedi arancio, ruote verde, acqua azzurro, campo verde
+  acqua, neve blu ghiaccio, aria indaco, il resto viola; mai il giallo, che
+  è del percorso; il rosa resta al tifo); chi è in pausa è più tenue; il
+  proprio punto ha il bordo del colore del testo. In alto tre vetri:
+  «✕» (Close), la capsula «{count} live now» col puntino rosso («{count}+
+  live now» se il server ne ha di più; «Nobody is out right now» se non
+  c'è nessuno; «No connection. Try again when you are online.» senza
+  rete; niente prima della prima risposta) e il pulsante col segno della
+  mappa, che apre «Who can see me on the Live map» in un pannello in
+  basso. Un tocco su una persona apre la sua **card di vetro**: foto,
+  nome, lo sport col pallino del suo colore («· Paused» in pausa),
+  «Distance» e «Time» in due riquadri coi numeri grandi; chi si segue ha
+  «Watch live» (apre la schermata dal vivo sopra la mappa), «Message» e
+  «Profile»; gli altri «Approximate position» e «Profile» soltanto; la
+  propria card non ha pulsanti. Attorno alla persona scelta un anello del
+  suo colore si allarga e svanisce, di continuo (fermo con «Riduci
+  movimento»). «Profile» e «Message» chiudono prima la mappa. Un tocco
+  fuori chiude la card. La mappa parte dove il telefono era l'ultima
+  volta, se l'app può già leggerlo: non lo chiede mai, e al server va
+  solo il riquadro.
+  In «Settings», fra le preferenze, la riga «Live map» col valore scelto;
+  aperta mostra «Who can see me on the Live map» e le tre scelte con la
+  loro spiegazione: «Nobody» («You are not on the map.»), «Followers»
+  («Followers see where you are while you are active, on the map and in
+  their Feed.»), «Everyone» («Everyone else sees an approximate dot, never
+  your start or finish.»). «Everyone» chiede la prima volta «I am 18 or
+  older» (lo tiene l'API). Con «Followers» o «Everyone», alla fine del
+  conto alla rovescia di un'attività l'app apre da sola una live senza
+  link per chi segue e la mette sulla mappa; se la mappa non la prende, la
+  chiude subito. Una live già aperta (il volo con «Share live at start»)
+  va sulla mappa così com'è, col suo link, e non viene mai chiusa da qui
+  (scelta 14). Il tifo, la campanella e «Invite» arrivano con la parte E.
+  **Il tifo da chi guarda** (parte E1; scelte 6 e 11, testi approvati il
+  2026-12-08 e, in de/fr/es, il 2026-12-20). Nella card di chiunque tranne
+  la propria, sopra i pulsanti, «Cheer»: un tocco apre i quattro tifi pronti
+  in una fila («Bravo!» · «Go!» · 👏 · 🔥), mai un testo; un tocco su uno lo
+  manda alla persona (non alla live). Poi «Cheer sent» e sotto «You can
+  cheer again in {minutes} min», coi minuti che dice il server (un tifo per
+  persona ogni 5 minuti sulla stessa attività); se il server dice che è
+  troppo presto, solo la seconda riga. Se il server non trova nessuno da
+  tifare (la persona ha finito o non si vede più) il pulsante sparisce,
+  senza parole; senza rete «No connection. Try again when you are
+  online.» e il pulsante resta. Lo stesso «Cheer» sta nella schermata dal
+  vivo aperta dalla mappa, sotto i numeri, finché la live va avanti (anche
+  in pausa). I pulsanti della card sono larghi quanto la loro parola:
+  quando non ci stanno vanno su una seconda riga, mai una parola tagliata
+  («Guarda dal vivo» in italiano).
 - **La live diventa il post** (TASK-468 parte B2b2, scelta 5; testi
   approvati il 2026-11-12). Se la registrazione è partita da una live
   programmata («Start live»), alla fine il modulo di «Save» chiede una volta
@@ -4883,6 +4975,11 @@ mostra le lettere unite da linee dritte sulla base.
   schermo: il nome dell'esercizio a ogni cambio, «Switch sides», e i
   secondi che restano ogni dieci; la figura non è un elemento. Nessuna
   dipendenza nuova; disegni, nomi e testi sono nostri, non di bEND.
+  Uscendo dall'app (una telefonata, un'altra app, il telefono bloccato)
+  la schermata va in pausa e il tempo fuori è una pausa della sessione;
+  tornando aspetta «Resume» (TASK-535 C). Tick e campanella, anche quella
+  del recupero in palestra, si sentono col tasto silenzioso, mescolati
+  alla musica senza abbassarla; durante una corsa tacciono.
 - **La home dello stretching** (TASK-520 parti D1, D2 e G, ADR-0415; schizzo
   approvato dall'utente il 2026-11-27): in «Draw», con lo sport
   «Stretching», al posto delle tre routine di prima
@@ -4936,8 +5033,9 @@ mostra le lettere unite da linee dritte sulla base.
   altre, col nome della categoria.
 - **La pagina di un esercizio** (TASK-520 parte E;
   `src/stretch/ExercisePage.tsx`): si apre toccando un esercizio nella
-  lista di una categoria, a tutto schermo, con ✕ in alto a destra. Il
-  nome; la figura che ripete l'esercizio dentro un **anello di 48
+  lista di una categoria, a tutto schermo, con ✕ in alto a destra, ferma:
+  la figura già nella posa e il tempo pieno, finché non si tocca ▶
+  (TASK-535 B). Il nome; la figura che ripete l'esercizio dentro un **anello di 48
   puntini** del colore del gruppo, che si spengono coi secondi (l'ultimo
   acceso è più grande); il tempo in grande con il tasto pausa («Pause» /
   «Play» al lettore di schermo); sotto, il lato («Right side», «Left
@@ -4954,11 +5052,13 @@ mostra le lettere unite da linee dritte sulla base.
   schermo non trova i puntini.
 - **Il video di una routine** (TASK-520 parte F, ADR-0415 aggiunta F;
   `src/stretch/routineVideo.ts`, `src/stretch/RoutineVideoButton.tsx`):
-  nella pagina di una categoria la pastiglia **«Export video»** fa un
+  nella pagina di una categoria la pastiglia **«Export video»**, piccola
+  in fondo accanto a «Start», che resta il pulsante principale (TASK-535
+  B; prima era in alto accanto alla ✕), fa un
   video verticale (1080 × 1920, 16–28 secondi, senza musica) della routine
   com'è scelta in quel momento e apre il foglio di condivisione del
   telefono. Mentre lo fa la pastiglia dice «Making the video… 42%» e non
-  si può premere di nuovo; se non riesce, sotto compare la riga del video
+  si può premere di nuovo; se non riesce, sopra la riga in fondo compare la riga del video
   della corsa («The video could not be made. Try again.», «This phone
   cannot make the video.», «This phone cannot open the share sheet.»).
   Il video: in apertura la figura in piedi vista di fronte, «Stretching ·
@@ -5298,7 +5398,9 @@ titolo:
 ### «Video» (TASK-295, TASK-351, TASK-408; strumenti da TASK-529 B3)
 
 - **L'anteprima** è il video che si muove, con sotto il tempo («0:03 /
-  0:12»). «Share» fa un video di 12 s, 9:16, della corsa **sulla sua
+  0:12»). Mentre «Share» fa il video l'anteprima si ferma dov'è e riparte
+  quando il video è pronto o annullato (TASK-538, scelta dell'utente del
+  2026-12-04). «Share» fa un video di 12 s, 9:16, della corsa **sulla sua
   mappa** (ADR-0254, ADR-0303): la mappa dell'app nello stile scelto (con
   i nomi nella lingua dell'app) entra in dissolvenza col logo e il titolo;
   la linea si disegna da sola con la punta della penna mentre distanza e
@@ -5881,9 +5983,9 @@ TASK-305.md, «Testi di R6».
 
 ### La mappa dei decolli (TASK-493 parte C, ADR-0400)
 
-Spenta finché `TAKEOFFS_ON` è `false` (`src/takeoffs/takeoffsOn.ts`): si
-accende quando i siti sono estratti sul server e lo storico (parte B) è
-acceso.
+Accesa dal 2026-11-27; l'interruttore `TAKEOFFS_ON` è stato tolto da
+TASK-576 (D1, scelta dell'utente del 2026-12-05 «Tutti subito»): il
+bottone c'è sempre.
 
 - **Dove si apre:** il bottone «Takeoffs» sotto «Ready to fly», nella
   pagina del volo (`TakeoffsButton.tsx`, una riga in `air/FlightPage.tsx`).
@@ -5951,7 +6053,9 @@ qui esce dal telefono.
   `nutrition/NutritionWelcome.tsx`), quattro passi; prima della fine non
   si può scrivere niente, dopo non torna più da sola:
   1. cosa fa: «Your food diary: what you eat, what you use, and the
-     balance.», i due anelli con numeri finti e la scritta «Example», tre
+     balance.», i due anelli con numeri finti e la scritta «Example»
+     («Eaten 1850 kcal», «Used (est.) 2300 kcal», ognuna col puntino
+     dell'anello come nel Diario, TASK-538), tre
      righe («Write your plan», «Log what you eat», «See your balance») e
      «Next»;
   2. **l'avviso** «Before you start» — «MuW does not provide diets, meal
@@ -5965,7 +6069,7 @@ qui esce dal telefono.
      eat», «Lose weight», «Gain weight», «Follow my dietitian's plan») e
      «Skip»: la risposta resta sul telefono;
   4. il punto di partenza: «You use about {kcal} kcal a day (est.)», il
-     campo di «My daily target» sotto «Best: write your own number, or your
+     campo di «My daily target» (con «kcal» accanto, TASK-538) sotto «Best: write your own number, or your
      dietitian's.», e chiuso, in secondo piano, **«See MuW's estimate
      (demo)»**. Aperto: il numero, «A rough estimate from a public formula,
      only a demonstration. MuW is not made by health professionals: this is
@@ -6004,7 +6108,11 @@ qui esce dal telefono.
   contato fino a adesso**, e sotto i numeri c'è «Today the energy at rest
   is counted up to now.». «Balance» è mangiate meno consumate, col segno e
   sotto «Surplus» o «Deficit» («−660», «Deficit»); senza niente di
-  mangiato scritto è «—». Sotto, **«My daily target»**: un numero
+  mangiato scritto è «—». **Ogni numero di energia ha accanto una «kcal»
+  piccola e grigia** (TASK-538, scelta dell'utente del 2026-12-04), mai
+  dopo «—», e VoiceOver la dice («Eaten, 284 kcal»); anche l'obiettivo e
+  quello che resta («My daily target 2000 kcal (set by you)», «Left
+  1716 kcal»). «kcal» si scrive uguale in ogni lingua. Sotto, **«My daily target»**: un numero
   di kcal che scrive l'utente, e quante ne restano; MuW ne propone uno solo
   come stima «demo», a chi la chiede (la porta della prima volta, passo 4).
   Poi i quattro pasti, «Breakfast», «Lunch», «Dinner», «Snacks»,
@@ -6047,7 +6155,8 @@ qui esce dal telefono.
   kcal»; «250 kcal (edited)» se corrette a mano.
 - **«Calorie balance» nel proprio profilo** (`nutrition/OwnBalance.tsx`),
   sotto il sonno, con «Only you see this»: la settimana da lunedì a
-  domenica, una riga al giorno con «Eaten», «Used» e «Balance» col segno;
+  domenica, una riga al giorno con «Eaten», «Used» e «Balance» col segno,
+  e una sola «kcal» sopra le tre colonne (TASK-538);
   le frecce portano alle settimane prima («16 Nov – 22 Nov»), mai oltre
   «This week». Oggi è «Thu 26 · so far» e non entra in «Week total» finché
   il giorno non è finito («Today is not in the total until the day is
@@ -6156,6 +6265,27 @@ qui esce dal telefono.
   bordo: `Tap` mette la sua opacità sopra quella del tasto.
 - I pulsanti sono quelli neutri dell'app, mai gialli; i numeri non hanno il
   separatore delle migliaia.
+
+## Cosa sentono VoiceOver e TalkBack (TASK-541)
+
+Regole fisse, dalla scansione del 2026-12-03 (O25); a vista niente cambia.
+
+- Un pulsante radio dice di essere scelto con `accessibilityState.checked`,
+  mai `selected` (TalkBack non dice niente per un radio «selected»).
+  `selected` resta per schede e bottoni. Lo controlla
+  `src/a11y/radioChecked.test.ts` su tutto `src/`.
+- Una risposta che con un tocco va avanti è un bottone, non un radio.
+- Un numero da regolare a passi («−» / «+») è, per il lettore di schermo, un
+  solo elemento `adjustable` con etichetta e valore: si sposta scorrendo su
+  e giù; i due tasti non si leggono (l'ora delle uscite di gruppo).
+- Niente abbreviazioni né segni letti come sono: il giorno intero
+  («martedì», non «Mar»), «per 100 g» e non «/ 100 g», niente «›»; il giorno
+  in parole viene da `toLocaleDateString(appLanguage(), …)`.
+- Quello che si trascina col dito si sposta anche con le azioni di
+  VoiceOver «Move up / down / left / right», a passi di un ventesimo (le
+  emoji del poster, come la foto con la traccia).
+- Il recupero della palestra dice solo la fine, «Rest over — next set»
+  (scelta dell'utente «Solo alla fine»): nessun conto alla rovescia.
 
 ## Export del GPX
 
@@ -6423,8 +6553,13 @@ altri pezzi) si aggancia alle strade mentre lo disegni, tratto per tratto,
   tratto resta fantasma senza avvisi e si riprova al tratto dopo.
 - **Undo e Redo**: le risposte restano in memoria (200), quindi un Undo e
   poi un Redo ridisegnano subito l'aggancio di prima.
-- Forme, immagini, foto e pezzi non si agganciano: arrivano nelle parti D
-  ed E.
+- La **linea a tocchi** («Line», parte D) si aggancia come il disegno a
+  mano ma senza lisciatura: ogni tocco resta un angolo netto e un punto
+  di passaggio (`mapdraw/tapped.ts`). Una linea a tocchi piegata o
+  cancellata in parte torna una linea a mano.
+- Forme, immagini pronte e pezzi non si agganciano mentre li metti: si
+  ancorano con «Draw route» (parte D, sotto). Le foto arrivano nella
+  parte E.
 - **«Draw route» ancorato** (parte C3): un disegno a mano si chiede con
   `placement: "anchored"`, senza magnete (quello del motore). Il percorso
   resta dove e come l'hai disegnato: non viene girato, spostato né
@@ -6439,6 +6574,32 @@ altri pezzi) si aggancia alle strade mentre lo disegni, tratto per tratto,
   somiglianza del motore del percorso sullo schermo (stesso testo, già
   tradotto). Solo con un percorso: con più percorsi le tessere A, B, C
   dicono già ognuna la sua.
+- **Forme, immagini pronte e pezzi ancorati** (parte D, scelte
+  dell'utente del 2026-12-04): con «Draw route» una forma del catalogo
+  (per nome; girata, per contorno), un'immagine pronta di «Draw» e più
+  pezzi messi insieme restano dove e come sono sulla mappa
+  (`placement: "anchored"`), con il fantasma e il punteggio sotto il
+  percorso come il disegno a mano. Non si agganciano dal vivo: la sonda
+  parte 300 ms dopo che la figura è sulla mappa, una volta per server. Un
+  pezzo che sia una foto lascia tutti i pezzi liberi. Mai sull'acqua o
+  sulla neve, dove il motore mette la forma da sé: lì tutto resta libero,
+  anche il disegno a mano.
+- **Niente «Try N km»** sotto una figura ancorata (parte D): né come
+  distanza migliore sotto il percorso né sotto un errore. La riscalerebbe
+  sulla mappa; la sua misura la decidi con due dita, e la nota della
+  distanza dice già di quanto viene più lunga.
+- **Il magnete** (parte E1): «Magnete: Fedele / Normale / Strade» sotto la
+  mappa (`fit` 0,3 / 0,6 / 1,0, «Strade» di partenza); cambiarlo
+  riaggancia tutto il disegno.
+- **Spostare un angolo** (parte E2): con «Sposta», il dito fermo su un
+  angolo di una linea a tocchi sposta solo quell'angolo; la linea resta a
+  tocchi.
+- **«Ricalca una foto»** (parte E3): una foto della libreria
+  semitrasparente sotto il disegno, da ricalcare con «Disegna» o «Linea».
+  «Sposta la foto» (un dito la trascina, due la ridimensionano) poi
+  «Fatto»; «Leggera / Media / Forte»; «Togli la foto». Resta sul telefono:
+  «Disegna il percorso» la toglie prima di chiedere. Se la foto non si apre:
+  «Quella foto non si è potuta aprire.»
 
 ## Il kit delle pagine (TASK-523, ADR-0417)
 

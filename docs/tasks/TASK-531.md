@@ -1,11 +1,7 @@
 # TASK-531 — Yoga, corsi e nuove posizioni
 
-**Stato**: In corso · parte 0 e parte A in `main` (2026-12-03); parte B
-avviata il 2026-12-03, in quattro PR (B1 server #1881 e B2 contratto e
-registro #1885 in `main`; B3 e B4 in una sessione nuova, al turno del
-Coordinatore su `App.tsx`); B in `main` (#1914, OTA 33); parte C
-avviata il 2026-12-04 (parte 0: lista dei file al Coordinatore, testi
-all'utente); D aspetta la lista dei file e il via
+**Stato**: Done (2026-12-05) · parti 0, A, B, C, D in `main` (D #1966,
+`f1b3b1de`); restano l'OTA e la prova sul telefono, passi in «Esito»
 **Fase**: 5 · **Filone**: Allenamento
 **Branch**: parte 0 `docs/TASK-531-part-0`; poi una PR per parte
 **ADR**: ADR-0426 · numero del task e dell'ADR dal Coordinatore (fork 3)
@@ -274,10 +270,18 @@ dettaglio in «Parte C — parte 0»):
   di «Soon»), `yoga/YogaToday.tsx` («Your course»), coi loro test, dopo
   che la PR di TASK-548 B è in `main`; `stretch/StretchHome.tsx` e il suo
   test (i quattro corsi), dopo #1921 (TASK-540 A, che tocca i test della
-  home).
+  home); `yoga/CoursePage.tsx` e il suo test (il `CloseButton` della
+  TASK-540, aggiunto dal Coordinatore il 2026-12-04). Ordine del
+  Coordinatore: dopo #1927 e #1921. `StretchHome.tsx` lo tocca anche la
+  466 EB1 (una riga per `MyRoutines`): chi apre la PR per secondo unisce
+  `main` e tiene tutte e due le righe.
 
-**D**: `stretch/flows.ts` (nuovo), `stretch/StretchScreen.tsx`, il corso
-«Sun salutation» in `yoga/courses.ts`, i18n.
+**D** (lista approvata dal Coordinatore il 2026-12-04): `stretch/flows.ts`
+e il suo test (nuovi), `stretch/StretchScreen.tsx` e il suo test, il corso
+«Sun salutation» in `yoga/courses.ts` e `yoga/courseText.ts` coi loro test,
+le righe «Soon» di `yoga/CoursesPage.test.tsx`, `yoga/CoursePage.test.tsx`
+e `yoga/courseProgress.test.ts`, i18n. Proposto in più:
+`yoga/CoursePage.tsx` (le posizioni del mezzo saluto una volta sola).
 
 ## Parte A — fatta (2026-12-02)
 
@@ -526,6 +530,41 @@ nothing», i cerchi dei giorni, il giorno aperto con le sue posizioni e
 «Start day {day}»); in «Today» la scheda «Your course» col corso mosso per
 ultimo; in Stretching una riga «Courses» coi quattro corsi.
 
+**C1 = PR #1931** (2026-12-04, ramo `feat/TASK-531-c1-courses`, «pronta»
+al Coordinatore a `f606f7d9`). Precisazioni venute col codice:
+
+- Un giorno conta come fatto se la sessione ha tenuto almeno una
+  posizione fino alla fine, **anche senza account** (il logo «Saved»
+  invece compare solo a chi è entrato): il progresso è del telefono.
+- Se un giro di una posizione dà la stessa sessione del giorno prima
+  (una posizione in piedi messa in fondo torna comunque prima), il giorno
+  gira di una posizione in più: succedeva in 3 giorni su 147.
+- Testi: «Touch your toes» era già una chiave (una categoria dello
+  stretching) e tiene le traduzioni di oggi in tedesco, francese e
+  spagnolo, leggermente diverse da quelle della tabella; «Your course»
+  entra con C2, che la mostra.
+- Non visto su simulatore né su telefono: nessuna schermata apre i corsi
+  prima di C2, che porterà le foto all'utente.
+
+**C1 in `main`** il 2026-12-04 (#1931, `19528b82`).
+
+**C2, le porte** = #1942 (ramo `feat/TASK-531-c2-course-doors`, `495fa356`):
+
+- «Practice → Courses» mostra i corsi al posto di «Soon»; in «Today» la
+  scheda «Your course» col corso mosso per ultimo, sopra «Suggested»; nella
+  home dello Stretching i quattro corsi in fondo, dopo i gruppi e prima di
+  «Stop if it hurts.», salvati come stretching; la pagina del corso ha il
+  `CloseButton` e il bordo sicuro della TASK-540, come quella di una
+  pratica. «Your course» entra nelle quattro tabelle.
+- Foto dal simulatore (turno del Coordinatore), in italiano e in inglese:
+  `out/yoga-corsi/shots/c2-*.png` del checkout principale. **Sì
+  dell'utente il 2026-12-04** («Sì, vanno bene»), con quello che le foto
+  mostrano: nella home dello Stretching le categorie «Touch your toes» e
+  «Splits» stanno poco sopra i corsi con nomi simili, e i corsi lì non
+  hanno un titolo loro («In progress», «All courses»).
+- File oltre la lista, approvato dal Coordinatore: `yoga/CoursesPage.test.tsx`
+  (solo il mock di `react-native-safe-area-context`).
+
 **Fuori dalla parte C**: la riga «In these courses» nella pagina della
 posizione (`stretch/ExercisePage.tsx` è di #1921, TASK-540 A): una parte
 piccola dopo, se il Coordinatore e l'utente la vogliono.
@@ -538,6 +577,76 @@ le nove descrizioni, i ventidue titoli delle tappe, «Day {day}», «Course
 done», «Start again». Trovato: «Splits» c'è già nell'app e vuol dire
 «Parziali» (della corsa); una chiave ha una sola traduzione, quindi il
 corso si propone come «Front splits».
+
+## Parte D — parte 0 (2026-12-04)
+
+Lista dei file approvata dal Coordinatore (fork 4) il 2026-12-04. Il
+codice è la PR #1966 (`feat/TASK-531-d-sun-salutation`, `e9043ccc`), partita
+da `main` dopo il merge della #1942 (C2), con `main` unito dopo la #1965.
+
+**Le foto e lo stile** (2026-12-05): prime foto dal simulatore, l'utente
+risponde «Sì ma migliora la qualità stile Apple», poi «Sì tutto subito» ai
+quattro punti proposti. Aggiunto il cerchio del respiro
+(`BreathCircle.tsx`, file nuovo approvato dal Coordinatore): dietro il
+timer, l'accento al 18% di opacità, cresce su «Breathe in» e cala su
+«Breathe out», solo nelle sequenze a un respiro per posa; si ferma in
+pausa, resta fermo con «Riduci movimento». La figura cede l'altezza che il
+cerchio prende in più della riga del timer, così lo schermo ci sta.
+«Breathe in/out» più grandi, barra più sottile, «Pause» piena
+dell'accento. Il timer aveva già le cifre a larghezza fissa. La «doppia
+linea» sul braccio è il braccio lontano sbiadito, come in ogni figura con
+le braccia in alto: lasciata com'è. Foto nuove in
+`out/yoga-corsi/shots/d2-*.png`, sì dell'utente il 2026-12-05 («Sì va
+bene»).
+
+**La sequenza** (sì dell'utente il 2026-12-04, «Sì, solo quelle»): il
+Saluto si fa solo con posizioni già approvate, senza figure nuove. Mezzo
+saluto: Mountain → Forward fold → Low lunge → Plank → Cobra → Downward
+dog → Low lunge → Forward fold → Mountain. Nel primo mezzo va indietro la
+gamba destra e torna avanti la stessa. Nel secondo va la sinistra, con la
+figura specchiata. Un giro sono i due mezzi. «Braccia in alto» e «otto
+punti» restano fuori.
+
+**I sette giorni** (corso già approvato: 7 giorni, 5–10 min):
+
+| Giorni | Tappa | Come |
+|---|---|---|
+| 1–2 | Piece by piece | 5 min. Le sei posizioni una per volta, col «Get ready», composte come un giorno degli altri corsi (al livello «intense»: Downward dog è una posizione intensa) |
+| 3–4 | Slow salutation | 10 min. In catena, tre respiri per posizione (15 s): 2 giri, 8:20 sullo schermo |
+| 5–7 | The whole salutation | 10 min. In catena, un respiro per posizione (5 s): 7 giri, 9:30 sullo schermo |
+
+Dove due mezzi saluti si toccano, Mountain si fa una volta sola. I mezzi saluti sono sempre in numero pari, così le due gambe lavorano uguale. Dentro una tappa in catena i giorni sono uguali: in una sequenza ripetere è il
+punto, quindi qui la rotazione degli altri corsi non serve.
+
+**Scelte tecniche** (decise dall'agente su delega dell'utente):
+
+- `stretch/flows.ts` costruisce i passi della catena come copie delle
+  posizioni approvate, con `sides: false` e i secondi del passo, e li
+  segna in un `WeakSet` (`isChained`). La gamba del passo sta in una
+  `WeakMap` (`chainSide`). `Exercise`, `exercises.ts` e
+  `StretchSessionHost` restano come sono.
+- `StretchScreen`: tra due passi in catena niente «Get ready» né «Switch
+  sides». Il «Get ready» resta sul primo passo. A ogni cambio di posizione
+  suona un tic. I tic degli ultimi secondi e il campanello per ogni
+  posizione non ci sono: il campanello suona alla fine della catena. Con
+  `chainSide` = 1 la figura è specchiata e si legge «Left side».
+- Con un respiro per posizione l'etichetta dice «Breathe in» o «Breathe
+  out», a turno: Mountain inspira, Forward fold espira, Low lunge
+  inspira, e così via. Sono testi già nell'app. Con tre respiri per
+  posizione l'etichetta resta quella di oggi.
+- **Il conteggio**: in una sequenza conta un mezzo saluto finito, non ogni
+  passo. 10 minuti di tappa 3 sono 108 passi, e il server ne accetta al
+  massimo 100 (`MAX_EXERCISES`).
+- La pagina del corso, nei giorni in catena, elenca una volta sola le
+  posizioni del mezzo saluto (`posesOf` in `flows.ts`). Senza questo, 10
+  minuti mostrerebbero 54 righe. **Per questo `yoga/CoursePage.tsx` entra
+  nella lista** (una riga, file della 531, nessun'altra PR lo tocca):
+  OK del Coordinatore il 2026-12-04.
+
+**Testi nuovi** (approvati dall'utente il 2026-12-04, «Sì, approvo»;
+tabella in `out/yoga-corsi/TESTI-D.md` del checkout principale): i tre titoli delle
+tappe, nelle cinque lingue. Nient'altro: «Breathe in», «Breathe out» e
+«Left side» ci sono già.
 
 ## Fuori scope
 
@@ -554,5 +663,29 @@ corso si propone come «Front splits».
   e il nome sanscrito nella pagina della posizione (#1873). Resta: vedere
   la pagina su un telefono vero; le posizioni nuove si vedono con la
   parte B.
+- **Parte C** (2026-12-04): nove corsi giorno per giorno, la pagina del
+  corso e il progresso sul telefono (C1 #1931, `19528b82`); le porte da
+  Pratica, Oggi e dalla home dello Stretching (C2 #1942, `81bded15`).
+  «Sun salutation» resta «Soon» fino alla parte D. Resta: OTA e vederli su
+  un telefono vero.
+- **Parte B** (2026-12-03): lo yoga come sport con la sua modalità (B1
+  server #1881, B2 contratto e registro #1885, B #1914), uscita con l'OTA 33.
+- **Parte D** (2026-12-05): il Saluto al sole, sette giorni in tre tappe,
+  come sequenza senza «Preparati» fra le posizioni; lato dell'affondo
+  detto e figura specchiata nel secondo mezzo; «Inspira/Espira» col
+  cerchio del respiro attorno al timer, «Pausa» piena dell'accento (#1966,
+  `f1b3b1de`; foto `out/yoga-corsi/shots/d2-*.png`, sì dell'utente).
+  Tutti i nove corsi sono aperti.
 
-*(il resto a fine task)*
+**Esito del task**: fatto. Yoga come sport, 37 posizioni col nome
+sanscrito, nove corsi giorno per giorno col progresso, il Saluto al sole
+in sequenza. Restano, fuori dal codice:
+
+1. l'OTA (la pubblica il Coordinatore, col sì dell'utente);
+2. la prova dell'utente sul telefono: Yoga → Pratica → Corsi → «Sun
+   salutation», giorno 1 avviato; al giorno 3 (dopo i giorni 1 e 2) la
+   pagina mostra sei posizioni e «10 min»; nella sessione niente
+   «Preparati» fra una posizione e l'altra, il cerchio cresce su
+   «Inspira» e cala su «Espira», l'affondo dice «Lato destro» e poi
+   «Lato sinistro» con la figura girata; a fine sessione il giorno è
+   segnato fatto.

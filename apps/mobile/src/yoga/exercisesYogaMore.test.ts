@@ -94,6 +94,168 @@ const APPROVED: readonly (readonly [key: string, name: string, howTo: string])[]
     "Three-legged dog",
     "From Downward dog, lift one leg high behind you, hips level.",
   ],
+  // Part A2.
+  [
+    "halfSidePlank",
+    "Half side plank",
+    "On one hand and the knee below it, the other leg long to the side. Lift your hips, top arm up.",
+  ],
+  [
+    "eightPoints",
+    "Eight points",
+    "From plank, lower knees, chest and chin to the floor. Hips stay up, elbows close to your ribs.",
+  ],
+  [
+    "forearmPlank",
+    "Forearm plank",
+    "On your forearms and toes, body in one line from head to heels. Elbows under your shoulders.",
+  ],
+  [
+    "forearmSidePlank",
+    "Forearm side plank",
+    "On one forearm, elbow under the shoulder, feet stacked. Lift your hips into one long line.",
+  ],
+  [
+    "upwardPlank",
+    "Upward plank",
+    "Sit with legs long, hands behind you. Press up and lift your hips until your body is one straight line.",
+  ],
+  [
+    "halfBoat",
+    "Half boat",
+    "Sit, lean back a little and lift your feet, knees bent, shins level. Arms reach forward.",
+  ],
+  [
+    "sideCrow",
+    "Side crow",
+    "Squat and twist, hands on the floor beside you, knees on one upper arm. Tip forward, feet up.",
+  ],
+  [
+    "wildThing",
+    "Wild thing",
+    "From a side plank, step the top foot behind you and lift your hips high, top arm over your head.",
+  ],
+  [
+    "babyCobra",
+    "Baby cobra",
+    "Lie on your belly, hands by your chest. Lift your chest a little with your back, hands light.",
+  ],
+  [
+    "crocodile",
+    "Crocodile",
+    "Lie on your belly, forehead on your stacked hands, legs relaxed. Breathe into your belly.",
+  ],
+  [
+    "supportedBridge",
+    "Supported bridge",
+    "On your back, knees bent. Lift your hips and rest them on a block or cushion, arms by your sides.",
+  ],
+  [
+    "supportedFish",
+    "Supported fish",
+    "Lie back over a rolled blanket under your shoulder blades, head down. Arms open, palms up.",
+  ],
+  [
+    "wheel",
+    "Wheel",
+    "On your back, hands by your ears, feet flat. Press up into an arch, arms and legs straight.",
+  ],
+  // Part A3.
+  [
+    "seatedSideBend",
+    "Seated side bend",
+    "Sit cross-legged, one hand on the floor beside you. Reach the other arm up and over.",
+  ],
+  [
+    "seatedCatCow",
+    "Seated cat-cow",
+    "Sit cross-legged, hands on your knees. Breathing in, lift your chest; breathing out, round your back.",
+  ],
+  [
+    "lion",
+    "Lion",
+    "Sit on your heels, hands on your knees. Breathe out hard through an open mouth, tongue out.",
+  ],
+  [
+    "seatedWideAngle",
+    "Seated wide-angle fold",
+    "Sit with your legs wide apart, toes up. Walk your hands forward and fold, back long.",
+  ],
+  [
+    "revolvedHeadToKnee",
+    "Revolved head to knee",
+    "Sit with one leg out to the side, the other foot in. Lean over the long leg, top arm overhead.",
+  ],
+  [
+    "fireLog",
+    "Fire log",
+    "Sit with your shins stacked, one ankle on the other knee. Sit tall or fold forward a little.",
+  ],
+  [
+    "halfLotus",
+    "Half lotus",
+    "Sit cross-legged and lift one foot onto the opposite thigh. Sit tall, hands on your knees.",
+  ],
+  [
+    "garlandTwist",
+    "Garland twist",
+    "In a deep squat, palms together, twist and hook one elbow outside the opposite knee.",
+  ],
+  [
+    "reclinedHero",
+    "Reclined hero",
+    "Sit between your heels, then lean back onto your hands, elbows or the floor. Knees stay down.",
+  ],
+  [
+    "supportedShoulderstand",
+    "Supported shoulderstand",
+    "Legs up, hands on your back, weight on your shoulders. Not with neck pain, high blood pressure or pregnancy.",
+  ],
+  [
+    "plow",
+    "Plow",
+    "From shoulderstand, lower your feet behind your head. Not with neck pain, high blood pressure or pregnancy.",
+  ],
+  [
+    "headstandPrep",
+    "Headstand prep",
+    "Head in your laced hands, hips high, walk your feet in. Not with neck pain, high blood pressure or pregnancy.",
+  ],
+  [
+    "oceanBreath",
+    "Ocean breath",
+    "Sit tall. Breathe in and out through your nose, throat a little narrow, with a soft ocean sound.",
+  ],
+  [
+    "alternateNostrilBreath",
+    "Alternate nostril breath",
+    "Sit tall. Close one nostril, breathe in, switch and breathe out. Then in on that side and switch.",
+  ],
+  [
+    "beeBreath",
+    "Bee breath",
+    "Sit tall, eyes closed. Breathe in through your nose, then hum softly as you breathe out.",
+  ],
+  [
+    "boxBreath",
+    "Box breath",
+    "Sit tall. Breathe in for four, hold for four, breathe out for four, hold for four.",
+  ],
+  [
+    "coolingBreath",
+    "Cooling breath",
+    "Sit tall. Breathe in through a rolled tongue or through your teeth, and out through your nose.",
+  ],
+  [
+    "reclinedEagleTwist",
+    "Reclined eagle twist",
+    "On your back, cross one thigh over the other and drop both knees to the side. Arms open.",
+  ],
+  [
+    "bodyScan",
+    "Body scan",
+    "Lie on your back, eyes closed. Move your attention slowly from your toes up to your head.",
+  ],
 ];
 
 const keysWhere = (test: (exercise: (typeof YOGA_MORE_EXERCISES)[number]) => boolean) =>
@@ -162,16 +324,38 @@ describe("the yoga poses TASK-584 adds", () => {
     }
   });
 
-  it("are held one side at a time, but for the half fold, the star, the thunderbolt and the rabbit", () => {
+  it("are held one side at a time, but for the ones both sides share", () => {
     expect(keysWhere((exercise) => !exercise.sides)).toEqual([
       "halfFold",
       "star",
       "thunderbolt",
       "rabbit",
+      "eightPoints",
+      "forearmPlank",
+      "upwardPlank",
+      "halfBoat",
+      "babyCobra",
+      "crocodile",
+      "supportedBridge",
+      "supportedFish",
+      "wheel",
+      "seatedCatCow",
+      "lion",
+      "seatedWideAngle",
+      "reclinedHero",
+      "supportedShoulderstand",
+      "plow",
+      "headstandPrep",
+      "oceanBreath",
+      "alternateNostrilBreath",
+      "beeBreath",
+      "boxBreath",
+      "coolingBreath",
+      "bodyScan",
     ]);
   });
 
-  it("keep the four the list calls intense for whoever asks «Intense»", () => {
+  it("keep the ones the list calls intense for whoever asks «Intense»", () => {
     for (const exercise of YOGA_MORE_EXERCISES) {
       expect(["gentle", "intense"]).toContain(exercise.level);
     }
@@ -180,6 +364,12 @@ describe("the yoga poses TASK-584 adds", () => {
       "standingSplit",
       "handToBigToe",
       "revolvedHalfMoon",
+      "sideCrow",
+      "wildThing",
+      "wheel",
+      "supportedShoulderstand",
+      "plow",
+      "headstandPrep",
     ]);
   });
 
@@ -195,6 +385,7 @@ describe("the yoga poses TASK-584 adds", () => {
       "standingSplit",
       "handToBigToe",
       "revolvedHalfMoon",
+      "garlandTwist",
     ]);
     expect(keysWhere((exercise) => exercise.position === "floor")).toEqual([
       "gate",
@@ -204,17 +395,60 @@ describe("the yoga poses TASK-584 adds", () => {
       "revolvedLowLunge",
       "rabbit",
       "threeLeggedDog",
+      "halfSidePlank",
+      "eightPoints",
+      "forearmPlank",
+      "forearmSidePlank",
+      "upwardPlank",
+      "halfBoat",
+      "sideCrow",
+      "wildThing",
+      "babyCobra",
+      "crocodile",
+      "supportedBridge",
+      "supportedFish",
+      "wheel",
+      "seatedSideBend",
+      "seatedCatCow",
+      "lion",
+      "seatedWideAngle",
+      "revolvedHeadToKnee",
+      "fireLog",
+      "halfLotus",
+      "reclinedHero",
+      "supportedShoulderstand",
+      "plow",
+      "headstandPrep",
+      "oceanBreath",
+      "alternateNostrilBreath",
+      "beeBreath",
+      "boxBreath",
+      "coolingBreath",
+      "reclinedEagleTwist",
+      "bodyScan",
     ]);
   });
 
-  it("are held 20 seconds where they take strength or balance, a minute to sit, 30 otherwise", () => {
+  it("are held 20 seconds where they take strength or balance, a minute to sit or rest, 30 otherwise", () => {
     for (const exercise of YOGA_MORE_EXERCISES) {
       expect([20, 30, 60]).toContain(exercise.seconds);
       if (exercise.level === "intense") {
         expect(exercise.seconds).toBe(20);
       }
     }
-    expect(keysWhere((exercise) => exercise.seconds === 60)).toEqual(["thunderbolt"]);
+    expect(keysWhere((exercise) => exercise.seconds === 60)).toEqual([
+      "thunderbolt",
+      "crocodile",
+      "supportedBridge",
+      "supportedFish",
+      "halfLotus",
+      "oceanBreath",
+      "alternateNostrilBreath",
+      "beeBreath",
+      "boxBreath",
+      "coolingBreath",
+      "bodyScan",
+    ]);
   });
 
   it("say how in one or two short sentences", () => {

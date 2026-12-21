@@ -469,16 +469,18 @@ class _Wanted:
 
     at: np.ndarray
     legs: np.ndarray
+    # The longest leg from the shore (fit_shape's approach_max_m).
+    approach_max_m: float = APPROACH_MAX_M
 
     def reached(
         self, grid: _Grid, centres: np.ndarray, outline: np.ndarray
     ) -> np.ndarray:
-        """Which of `centres` place `outline` within APPROACH_MAX_M of a
+        """Which of `centres` place `outline` within `approach_max_m` of a
         shore point reachable on foot: the others have no start."""
         if not len(centres):
             return np.zeros(0, dtype=bool)
         reached: np.ndarray = (
-            _on_cells(grid, self.legs, centres, outline) <= APPROACH_MAX_M
+            _on_cells(grid, self.legs, centres, outline) <= self.approach_max_m
         )
         return reached
 
@@ -561,10 +563,13 @@ class _Placement:
 
 
 def _start_on_shore(
-    area: WaterArea, placement: _Placement, distance_m: float
+    area: WaterArea,
+    placement: _Placement,
+    distance_m: float,
+    approach_max_m: float = APPROACH_MAX_M,
 ) -> tuple[float, XY, XY, str, float] | None:
     """The shore start for a placement: of the shore points reachable on
-    foot within APPROACH_MAX_M of the shape and MOVE_MAX_M of the start,
+    foot within `approach_max_m` of the shape and MOVE_MAX_M of the start,
     whose straight leg to the shape stays on open water, the one of lowest
     cost. (cost, shore point, point of the shape, access kind, leg)."""
     if not len(area.access):
@@ -573,17 +578,17 @@ def _start_on_shore(
     x0, y0, x1, y1 = line.bounds
     pts = area.access
     near = (
-        (pts[:, 0] >= x0 - APPROACH_MAX_M)
-        & (pts[:, 0] <= x1 + APPROACH_MAX_M)
-        & (pts[:, 1] >= y0 - APPROACH_MAX_M)
-        & (pts[:, 1] <= y1 + APPROACH_MAX_M)
+        (pts[:, 0] >= x0 - approach_max_m)
+        & (pts[:, 0] <= x1 + approach_max_m)
+        & (pts[:, 1] >= y0 - approach_max_m)
+        & (pts[:, 1] <= y1 + approach_max_m)
         & (np.hypot(pts[:, 0], pts[:, 1]) <= MOVE_MAX_M)
     )
     index = np.flatnonzero(near)
     if not len(index):
         return None
     legs = shapely.distance(shapely.points(pts[index]), line)
-    index, legs = index[legs <= APPROACH_MAX_M], legs[legs <= APPROACH_MAX_M]
+    index, legs = index[legs <= approach_max_m], legs[legs <= approach_max_m]
     if not len(index):
         return None
     total = line.length + placement.extra_m + 2 * legs
@@ -677,6 +682,7 @@ def fit_shape(
     free_rotation: bool = False,
     pieces: Sequence[Sequence[XY]] = (),
     near: LatLon | None = None,
+    approach_max_m: float = APPROACH_MAX_M,
 ) -> WaterRoute:
     """Place a normalized closed `shape` on the water of `area` so that it
     lies in the band, with a shore start reachable on foot, at the lowest
@@ -696,6 +702,10 @@ def fit_shape(
     band, the shore start and its reach from the start of `area` are those
     of any placement.
 
+    `approach_max_m` is the longest straight leg from the shore start to the
+    shape, each way: the canoe's APPROACH_MAX_M unless a band farther off
+    the shore needs more (a sailor's, sail_water.py, TASK-533 G).
+
     NoWaterError when there is no band within reach of the start;
     WaterFitError when the shape does not fit in it, or fits only outside
     DISTANCE_TOLERANCE of `distance_m` (its best_distance_m then says the
@@ -709,7 +719,7 @@ def fit_shape(
     else:
         full = distance_m / (_outline_length(shape) + parts.extra)
         radius = _reach(unit, parts) * full
-    reach = MOVE_MAX_M + APPROACH_MAX_M
+    reach = MOVE_MAX_M + approach_max_m
     if area.band.is_empty or area.band.distance(Point(0.0, 0.0)) > reach:
         raise NoWaterError(
             f"there is no lake or sea to paddle on within {MOVE_MAX_M / 1000:g} km "
@@ -723,7 +733,7 @@ def fit_shape(
     wanted: _Wanted | None = None
     if near is not None:
         at = latlon_to_local_array(area.origin, np.array([near], dtype=float))[0]
-        wanted = _Wanted(at, _shore_legs(grid, area.access)[0])
+        wanted = _Wanted(at, _shore_legs(grid, area.access)[0], approach_max_m)
     # Both legs, as a share of the distance, are at least this long wherever
     # the shape is: at sea 200 m each (ADR-0161).
     legs = 2 * _shortest_leg(area) / distance_m
@@ -731,7 +741,7 @@ def fit_shape(
     best_any: _Found | None = None
     fitted_somewhere = False
     # Below this scale no route is within DISTANCE_TOLERANCE, legs or not.
-    lowest_ok = 1.0 - DISTANCE_TOLERANCE - 2 * APPROACH_MAX_M / distance_m
+    lowest_ok = 1.0 - DISTANCE_TOLERANCE - 2 * approach_max_m / distance_m
     levels = np.arange(1.0, MIN_SCALE - 1e-9, -SCALE_STEP)
 
     def look(angles: Sequence[float]) -> None:
@@ -789,7 +799,7 @@ def fit_shape(
                     if placement.pieces and not placement.in_band(area):
                         continue
                     fitted_somewhere = True
-                    start = _start_on_shore(area, placement, distance_m)
+                    start = _start_on_shore(area, placement, distance_m, approach_max_m)
                     if start is None:
                         continue
                     cost = start[0] + tilt_cost(angle)
@@ -824,7 +834,7 @@ def fit_shape(
     if fitted_somewhere:
         raise WaterFitError(
             f"the {name} fits on the water here, but no shore within "
-            f"{APPROACH_MAX_M:g} m of it can be reached on foot"
+            f"{approach_max_m:g} m of it can be reached on foot"
         )
     raise WaterFitError(_too_small(name, distance_m))
 

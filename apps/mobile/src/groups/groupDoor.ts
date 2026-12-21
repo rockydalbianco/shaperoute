@@ -13,10 +13,12 @@ import { useSyncExternalStore } from "react";
  */
 
 /** One request: a new object each time. `chat`: the chat is open, over
- * the page («over_page») or without it («alone»). */
+ * the page («over_page») or without it («alone»). `shape`: a group shape
+ * open over the page (TASK-602 part B): back from the map after «Start». */
 export type AskedGroup = {
   readonly id: string;
   readonly chat?: "over_page" | "alone";
+  readonly shape?: string;
 };
 /** «New group» asked for: a new object each time. */
 export type AskedGroupForm = { readonly kind: "new" };
@@ -39,6 +41,13 @@ function subscribe(listener: () => void): () => void {
 /** Asks the app to show the page of the group `id`. */
 export function openGroupPage(id: string): void {
   asked = { id };
+  tell();
+}
+
+/** Asks the app to show the page of the group `id` with its shape
+ * `shapeId` open over it (TASK-602 part B). */
+export function openGroupShape(id: string, shapeId: string): void {
+  asked = { id, shape: shapeId };
   tell();
 }
 

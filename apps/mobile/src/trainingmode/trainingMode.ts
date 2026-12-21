@@ -1,5 +1,6 @@
 import { MATCHES_ON } from "../match/matchesOn";
-import { isMatchSport } from "../match/matchSport";
+import { isGolfRound } from "../golf/golfMode";
+import { isMatchesModeSport } from "../match/courtSport";
 import type { Sport } from "../settings/sport";
 import {
   APP_PAGES,
@@ -68,7 +69,10 @@ export function isStretchMode(
  * `matchesOn` (MATCHES_ON, off until parts B, C, D and H together).
  */
 export function isMatchesMode(sport: Sport, matchesOn: boolean = MATCHES_ON): boolean {
-  return matchesOn && isMatchSport(sport);
+  // Basketball, tennis and padel too while their matches are on (parts
+  // D2b, H2b, match/courtOn.ts), and golf while its rounds are (part C4,
+  // golf/golfOn.ts).
+  return matchesOn && (isMatchesModeSport(sport) || isGolfRound(sport));
 }
 
 /** The ways the app can be: as always, for skiing, for training, for the

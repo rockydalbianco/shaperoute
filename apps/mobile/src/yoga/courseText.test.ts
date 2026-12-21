@@ -9,10 +9,11 @@ import {
 } from "./courseText";
 
 // The words of the yoga courses (TASK-531 part C, ADR-0426), in English as
-// the user approved them on 2026-12-02 and 2026-12-04.
+// the user approved them on 2026-12-02 and 2026-12-04, and the eight of
+// TASK-584 part B on 2026-12-08.
 
 describe("the words of the courses", () => {
-  it("name the nine courses as approved, the splits as «Front splits»", () => {
+  it("name the seventeen courses as approved, the splits as «Front splits»", () => {
     expect(COURSES.map(courseName)).toEqual([
       "Yoga for beginners",
       "Sun salutation",
@@ -23,6 +24,14 @@ describe("the words of the courses", () => {
       "Desk posture",
       "Mobility for runners",
       "Better sleep",
+      "Core strength",
+      "Better balance",
+      "Open heart",
+      "Breathe",
+      "Twists",
+      "Arms and upside down",
+      "Yoga for cyclists",
+      "30-day journey",
     ]);
   });
 
@@ -37,6 +46,14 @@ describe("the words of the courses", () => {
       "Five minutes for neck, shoulders and chest after hours at a desk.",
       "Hips, legs and calves, on days with a run and days without.",
       "Slow poses, mostly lying down, for the evening before bed.",
+      "From planks on your knees to Boat and Side plank, two weeks for a stronger middle.",
+      "From Tree to Standing split, Hand to big toe and Half moon, ten days on one leg.",
+      "From Baby cobra to Camel and Wheel, one step at a time.",
+      "Five minutes sitting tall, a new way of breathing each day.",
+      "Standing, seated and lying twists for a spine that turns with ease.",
+      "Arms first, then Crow and the first upside-down poses. Not with neck pain, high blood pressure or pregnancy.",
+      "Hips, thighs, back and neck after the bike, a week of gentle poses.",
+      "A month through the whole catalogue: every week a new theme, from 10 to 20 minutes.",
     ]);
   });
 

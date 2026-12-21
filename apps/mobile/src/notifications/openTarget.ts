@@ -1,6 +1,7 @@
 import type { Person } from "@shaperoute/shared-types";
 
-import { openGroupChat } from "../groups/groupDoor";
+import { openGroupChat, openGroupShape } from "../groups/groupDoor";
+import { GROUP_SHAPES_ON } from "../groupShapes/groupShapesOn";
 import { openNutrition } from "../nutrition/nutritionDoor";
 import { openYogaClasses } from "../yoga/classes/yogaClassesDoor";
 import type { TapTarget } from "./notificationTap";
@@ -61,6 +62,14 @@ export function openTarget(target: TapTarget, opens: Opens): void {
   } else if (target.kind === "group_chat") {
     // The chat of a group (TASK-495 part E) over the app, as its page.
     openGroupChat(target.id);
+  } else if (target.kind === "group_shape") {
+    // A group shape (TASK-602 part C1) over its group's page, through the
+    // door of the chat above. Switched off, the group's page alone.
+    if (GROUP_SHAPES_ON) {
+      openGroupShape(target.group, target.id);
+    } else {
+      opens.openGroup?.(target.group);
+    }
   } else if (target.kind === "nutrition") {
     // The list of a food photo (TASK-489 part M): the page is `App`'s to
     // show, asked through its door as the chat above.

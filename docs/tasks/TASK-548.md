@@ -1,13 +1,23 @@
 # TASK-548 — Lezioni di yoga online a pagamento, tenute da insegnanti dentro MuW
 
 **Stato**: In corso · parte 0 chiusa il 2026-12-03 (solo prodotto e
-documenti, nessun codice); parte A (server) nella PR #1910 il 2026-12-03,
-da unire dal Coordinatore; B, C, D aspettano il suo via
+documenti, nessun codice); parte A (server) unita il 2026-12-03 (#1910),
+sul server dal passo 38 con zero insegnanti; parte B (contratto e app di
+chi prenota, spenta) unita il 2026-12-04 (#1927); parte C (il lato
+dell'insegnante, spento) unita il 2026-12-05 (#1969); parte D: la privacy
+unita il 2026-12-05 (#1992), l'accensione unita lo stesso giorno (#2008, 4aa8fa9d); parte
+D3 (la riga per gli insegnanti in cima a «Classes») in PR; nessun
+insegnante acceso sul server
 **Fase**: 5 · **Filone**: Allenamento
-**Branch**: parte 0 `docs/TASK-548-part-0`, parte A
-`docs/TASK-548-part-a` (senza PR, nel giro dei documenti del
-Coordinatore); codice della parte A `feat/TASK-548-a-yoga-classes-api`
-(#1910); poi una PR per parte
+**Branch**: documenti `docs/TASK-548-part-0`, `docs/TASK-548-part-a`,
+`docs/TASK-548-part-b`, `docs/TASK-548-part-c` (senza PR, nel giro dei
+documenti del Coordinatore); codice della parte A
+`feat/TASK-548-a-yoga-classes-api` (#1910), della parte B
+`feat/TASK-548-b-yoga-classes-app` (#1927), della parte C
+`feat/TASK-548-c-yoga-classes-teacher` (#1969), della parte D
+`feat/TASK-548-d1-privacy` (#1992) e `feat/TASK-548-d2-classes-on`
+(#2008), della D3 `feat/TASK-548-d3-teacher-line`; documenti della D su
+`docs/TASK-548-part-d`, della D3 su `docs/TASK-548-part-d3`
 **ADR**: ADR-0432 · numero del task e dell'ADR dal Coordinatore (fork 3)
 il 2026-12-03
 **Dipende da**: TASK-531 (Yoga e la sua modalità, ADR-0426: le parti B3 e
@@ -276,6 +286,180 @@ Resta: la merge (Coordinatore); il passo sul server con la migrazione
 `yoga_teachers.py on` è un passo a parte, col suo sì. Poi la parte B
 (contratto e app, dopo TASK-531 B4).
 
+## Parte B — il contratto e l'app di chi prenota (2026-12-04)
+
+Lista dei file approvata dal Coordinatore (fork 3) il 2026-12-03, così
+com'era; i 20 testi nuovi in cinque lingue approvati dall'utente il
+2026-12-04 (in francese «Classes» è «En direct», perché «Cours» è già
+«Courses»). PR #1927, branch `feat/TASK-548-b-yoga-classes-app`, da
+`main` `2525cb19`; le traduzioni entrano dopo la #1920 (TASK-549 E), come
+chiesto dal Coordinatore.
+
+Cosa fa, tutto dietro `YOGA_CLASSES_ON = false`
+(`apps/mobile/src/yoga/classes/classesOn.ts`):
+
+- **Il contratto**: `packages/shared-types/src/yogaClasses.ts` (tipi e
+  limiti), quattro fixture, il loro test; `test_yoga_classes.py` le
+  ricontrolla con i corpi del server e confronta i limiti.
+- **«Classes»** fra «Courses» e «Poses» nel selettore di «Practice»:
+  «Live classes», la riga «18+», le lezioni a venire con «Free class»,
+  giorno e ora, «With {name}», durata · livello · lingua, i posti liberi o
+  «Class full», «Booked» se prenotata; «No classes yet» senza lezioni (e
+  senza account: gli endpoint vogliono il token).
+- **La pagina della lezione** (`ClassPage.tsx`): l'insegnante con foto e
+  due righe, la descrizione, i posti; «Book», poi «Booked» con «Cancel
+  booking» e «The link opens 15 minutes before the start»; da 15 minuti
+  prima «Join» apre la videochiamata col telefono; «This class was
+  cancelled»; le righe «MuW does not record it» e «18+».
+- **«Your class»** in «Today», sopra la pratica suggerita: la più vicina
+  fra le prenotate, con «Join» quando il link c'è.
+
+**Scelte tecniche, decise dall'agente su delega dell'utente** (aggiunta ad
+ADR-0432):
+
+1. **Una costante, non una variabile d'ambiente**: `YOGA_CLASSES_ON`
+   come `NUTRITION_ON`; spenta, «Practice» ha le sue tre parti e «Today»
+   non chiede niente al server.
+2. **Rileggere dopo ogni azione**: «Book» e «Cancel booking» rispondono
+   `204` senza corpo; la pagina rilegge la lezione (posti, stato, link) e
+   l'elenco o «Today» prendono la lezione riletta.
+3. **«Class full» dal `409`**: l'esito di `ask()` non porta lo stato HTTP;
+   il `409` si riconosce dalle sue parole («The class is full.»). Gli
+   altri `422` mostrano le parole del server, come le uscite di gruppo.
+4. **Solo `https://`**: la guardia dell'app rifiuta una lezione con un
+   link diverso; «Join» apre il link con `Linking.openURL`, nessun
+   browser dentro MuW.
+5. **«Your class»** è `booked[0]` di `/me/yoga-classes` (la più vicina,
+   anche annullata). Disdetta dalla pagina, sparisce da «Today» alla
+   chiusura, non sotto il dito.
+6. **La lezione dell'insegnante** (`mine`) non ha «Book»; il resto del
+   suo lato è la parte C.
+
+**Punto aperto per la parte D** (scelta di prodotto, da chiedere
+all'utente prima di accendere): senza account «Classes» dice solo «No
+classes yet». Una riga «accedi per vedere le lezioni» chiede un testo
+nuovo.
+
+Resta: la merge (Coordinatore); poi la parte C (il lato
+dell'insegnante, con i suoi 5 testi già tradotti) e la D (accensione).
+
+## Parte C — il lato dell'insegnante (2026-12-05)
+
+Lista dei file approvata dal Coordinatore (fork 4) il 2026-12-04, con la
+proposta A per il link (sotto). I 5 testi di C approvati dall'utente il
+2026-12-04 con quelli della B; il sesto, «Leave it empty to keep the saved
+link.», approvato il 2026-12-04 in cinque lingue (IT «Lascialo vuoto per
+tenere il link salvato.»). PR #1969, branch
+`feat/TASK-548-c-yoga-classes-teacher`, da `main`; nessun cambio al
+server, nessuna migrazione.
+
+Cosa fa, sempre dietro `YOGA_CLASSES_ON = false`:
+
+- **«New class»** in cima a «Classes», solo per chi `GET /me/yoga-teacher`
+  dice insegnante (lo chiede dopo l'elenco). Apre il modulo
+  (`ClassForm.tsx`): Title, Description, Day and time (giorno dal
+  calendario e ora a passi di 15 minuti, da 30 minuti a 60 giorni da
+  adesso, con `groupRuns/dayTime.ts` e `DayCalendar.tsx` importati così
+  come sono), Duration (15–180, a passi di 15), Level, Language (le cinque
+  lingue col loro nome), Seats (1–50), Link to the video call; «Publish».
+  La lezione pubblicata entra nell'elenco al suo orario.
+- **La lezione dell'insegnante** (`mine`), sulla sua pagina: «{count}
+  booked» con nome e foto di chi ha prenotato (`GET …/bookings`), mai
+  l'e-mail; prima dell'inizio «Edit» (lo stesso modulo, «Save») e «Delete
+  class», che chiede conferma (Alert «Cancel» / «Delete class») e annulla
+  la lezione: la pagina la rilegge e mostra «This class was cancelled».
+- Gli errori `422` del modulo mostrano le parole del server (venti lezioni
+  al massimo, orario troppo vicino…); un titolo rifiutato dal filtro dei
+  commenti negativi mostra la riga che esiste già.
+- Contratto: due fixture nuove, `yoga-class-request.json` e
+  `yoga-class-bookings.json`, provate dal test di `shared-types` e da
+  `test_yoga_classes.py` coi corpi del server.
+
+**Scelte tecniche** (aggiunta ad ADR-0432):
+
+1. **Il link nella modifica (proposta A, scelta dal Coordinatore)**: il
+   server non dà il link prima di 15 minuti, nemmeno all'insegnante; il
+   campo è vuoto e vuoto vuol dire «tieni quello salvato» (il `PUT` senza
+   `link`). Nessun endpoint nuovo, nessun passo sul server. Una lezione
+   nuova vuole il link (`https://`, senza spazi) prima di «Publish».
+2. **L'orario non toccato torna uguale**: nella modifica, se l'insegnante
+   non sposta giorno né ora, il `PUT` porta lo stesso `starts_at`
+   ricevuto (il server non lo ricontrolla); spostato, va con l'offset del
+   telefono, come le uscite di gruppo.
+3. **Giorno e ora senza dipendenze**: lo stesso calendario e gli stessi
+   passi di 15 minuti delle uscite di gruppo, che hanno la stessa
+   finestra (30 minuti–60 giorni).
+4. **Chi ha prenotato** si legge una volta all'apertura della pagina; il
+   numero viene da `total`, prima della risposta da `booked`.
+
+Unita il 2026-12-05 (#1969).
+
+## Parte D — l'accensione della prova (2026-12-05)
+
+Il sì dell'utente all'avvio: «sì, accendi le lezioni di prova» (12-05,
+scritto nella sessione di TASK-531 B, riferito al Coordinatore). Lista dei
+file approvata dal Coordinatore (fork 4) lo stesso giorno, in due PR da
+`main`:
+
+- **D1 — la privacy** (#1992, unita): la sezione «Live yoga classes»
+  dell'informativa, subito dopo «Groups», in cinque lingue, col testo
+  approvato dall'utente il 2026-12-05 («Sì, approvo»). Dice: solo
+  maggiorenni; i documenti dell'insegnante arrivano per e-mail e non si
+  tengono, il server tiene il giorno del controllo e le due righe; chi ha
+  l'account vede le lezioni con nome, foto e due righe dell'insegnante;
+  l'insegnante vede nome e foto di chi prenota, mai e-mail o telefono; il
+  link solo ai prenotati da 15 minuti prima; nessuno registra; si
+  cancella tutto con l'account. La data della privacy era già il 5
+  dicembre (#1960), non si è spostata. Pagine del sito rigenerate; la
+  copia sul sito la fa il Coordinatore una volta sola, col sì
+  dell'utente.
+- **D2 — l'accensione** (#2008, unita il 2026-12-05 a 4aa8fa9d): `YOGA_CLASSES_ON = true`, quindi
+  «Classes» in «Practice» (Practices · Courses · Classes · Poses) e «Your
+  class» in «Today». Senza account «Classes» dice «Log in to book a live
+  class.» al posto di «No classes yet», che non era vero
+  (`GET /yoga-classes` vuole l'account): la riga scelta dall'utente il
+  2026-12-05 («Sì, questa riga»), in cinque lingue. Il test dell'app
+  intera (`yogaModeShell.test.tsx`, di 531 B3) ora vede quattro voci, col
+  sì del Coordinatore.
+- **Foto dal simulatore** (iPhone 17e, dati di prova su un'API locale con
+  un insegnante acceso solo lì): senza account, l'elenco, la pagina di una
+  lezione prenotata, «Your class» in «Today». L'utente: «Sì, approvo
+  l'accensione» (12-05, nella sessione della parte 0).
+
+**Scelte tecniche** (aggiunta ad ADR-0432):
+
+1. **Due PR**: la privacy prima e da sola, come le altre privacy (549 G),
+   perché tocca file condivisi con un turno; l'accensione dopo.
+2. **Senza account nessuna domanda al server**: la riga invita ad
+   accedere, nessun endpoint pubblico nuovo.
+
+Resta, ognuno col suo sì: la copia della privacy sul sito (Coordinatore);
+il primo insegnante acceso sul server
+(`python -m shaperoute_api.yoga_teachers on …`), uno per uno; l'OTA.
+Fino al primo insegnante chi ha l'account vede «No classes yet».
+
+## Parte D3 — la riga per gli insegnanti in cima a «Classes» (2026-12-05)
+
+Le parole dell'utente, riferite dalla sessione della parte 0: «pubblica
+l'OTA con le lezioni però aggiungi le frasi se sei un maestro
+contattaci»; poi la scelta «In cima, frase nuova». Lista dei file al
+Coordinatore (fork 4).
+
+- In «Classes», sopra l'elenco, un riquadro che si nota (bordo giallo
+  `accent`, testo pieno) con «Are you a yoga teacher? Write to us to hold
+  your classes in MuW.» e il bottone giallo «Write to MuW»: la stessa
+  e-mail della riga in fondo (`writeToMuwUrl`, oggetto «Working with
+  MuW»). Niente «a pagamento»: le lezioni ora sono gratis. Testo in
+  cinque lingue approvato dall'utente il 2026-12-05 («Sì, approvo»).
+- In «Classes» la vecchia riga in fondo («…paid online classes…») non c'è
+  più, per non dire due volte la stessa cosa; in Pratiche e Corsi resta
+  com'era.
+- Chiamata D3 e non E: la parte E di questo file è quella a pagamento,
+  dopo la società.
+
+L'OTA con le lezioni, dopo la merge, è un passo del Coordinatore col sì
+dell'utente.
+
 ## File toccati
 
 Parte 0: `docs/tasks/TASK-548.md`, `docs/DECISIONS.md` (ADR-0432),
@@ -290,8 +474,48 @@ Parte A (codice, #1910): `services/api/migrations/0098_yoga_classes.sql`,
 `docs/TASK-548-part-a`: `docs/API.md`, `docs/DATABASE.md`,
 `docs/DECISIONS.md` (aggiunta ad ADR-0432), questo file.
 
-Parti B–E: liste provvisorie in «Ordine delle parti»; vanno al
-Coordinatore prima di qualsiasi codice.
+Parte B (codice, #1927): nuovi
+`packages/shared-types/src/yogaClasses.ts`,
+`packages/shared-types/fixtures/yoga-class.json`, `yoga-classes.json`,
+`my-yoga-classes.json`, `yoga-teacher-me.json`,
+`packages/shared-types/test/yogaClasses.test.ts`,
+`apps/mobile/src/yoga/classes/classesOn.ts`, `classesApi.ts`,
+`ClassesList.tsx`, `ClassPage.tsx`, `YourClass.tsx` e i loro test;
+modificati `packages/shared-types/src/index.ts` (una riga),
+`apps/mobile/src/yoga/YogaPractice.tsx` e il suo test,
+`apps/mobile/src/yoga/YogaToday.tsx` e il suo test,
+`apps/mobile/src/i18n/it.ts`, `de.ts`, `fr.ts`, `es.ts` (15 testi),
+`services/api/tests/test_yoga_classes.py`. Documenti, su
+`docs/TASK-548-part-b`: `docs/API.md`, `docs/DECISIONS.md` (aggiunta ad
+ADR-0432), questo file.
+
+Parte C (codice, #1969): nuovi
+`apps/mobile/src/yoga/classes/ClassForm.tsx` e il suo test,
+`packages/shared-types/fixtures/yoga-class-request.json`,
+`yoga-class-bookings.json`; modificati
+`apps/mobile/src/yoga/classes/classesApi.ts`, `ClassesList.tsx`,
+`ClassPage.tsx` e i loro test,
+`packages/shared-types/test/yogaClasses.test.ts`,
+`services/api/tests/test_yoga_classes.py`,
+`apps/mobile/src/i18n/it.ts`, `de.ts`, `fr.ts`, `es.ts` (6 testi).
+Documenti, su `docs/TASK-548-part-c`: `docs/DECISIONS.md` (aggiunta ad
+ADR-0432), questo file.
+
+Parte D1 (codice, #1992): `apps/mobile/src/about/content/en.ts`,
+`it.ts`, `de.ts`, `fr.ts`, `es.ts`, `apps/mobile/src/about/documents.test.ts`
+(un commento), `site/privacy/index.html`, `site/privacy/{it,de,fr,es}/index.html`.
+Parte D2 (codice, #2008): `apps/mobile/src/yoga/classes/classesOn.ts`,
+`ClassesList.tsx` e il suo test, `apps/mobile/src/yoga/yogaModeShell.test.tsx`
+(una riga, col sì del Coordinatore), `apps/mobile/src/i18n/it.ts`, `de.ts`,
+`fr.ts`, `es.ts` (1 testo). Documenti, su `docs/TASK-548-part-d`:
+`docs/DECISIONS.md` (aggiunta ad ADR-0432), questo file.
+Parte D3 (codice): `apps/mobile/src/yoga/YogaPractice.tsx` e il suo test,
+`apps/mobile/src/i18n/it.ts`, `de.ts`, `fr.ts`, `es.ts` (1 testo).
+Documenti, su `docs/TASK-548-part-d3`: `docs/DECISIONS.md` (aggiunta ad
+ADR-0432), questo file.
+
+Parte E: lista provvisoria in «Ordine delle parti»; va al Coordinatore
+prima di qualsiasi codice, dopo la società.
 
 ## Fuori scope
 
@@ -312,5 +536,19 @@ Coordinatore prima di qualsiasi codice.
   #1910, spento finché nessun account è insegnante; 65 test verdi in
   locale. Restano merge, passo sul server e insegnanti accesi, ognuno col
   sì dell'utente.
+- **Parte B** (2026-12-04): contratto e app di chi prenota nella PR
+  #1927, spenti dietro `YOGA_CLASSES_ON`; test dell'app, di
+  `shared-types` e del server verdi in locale. Unita il 2026-12-04.
+- **Parte C** (2026-12-05): il lato dell'insegnante nella PR #1969
+  («New class», il modulo, chi ha prenotato, «Edit», «Delete class»),
+  spento dietro `YOGA_CLASSES_ON`; nessun cambio al server. Unita il
+  2026-12-05.
+- **Parte D** (2026-12-05): privacy in cinque lingue (#1992, unita) e
+  accensione (#2008, unita) con la riga per chi non ha l'account; foto approvate
+  dall'utente. Restano la copia del sito, gli insegnanti accesi uno per
+  uno e l'OTA, ognuno col sì dell'utente.
+- **Parte D3** (2026-12-05): la riga per gli insegnanti in cima a
+  «Classes», col testo approvato dall'utente; in «Classes» non più in
+  fondo. Test toccato verde in locale.
 
 *(il resto a fine task)*

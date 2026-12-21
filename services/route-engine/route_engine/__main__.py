@@ -81,6 +81,8 @@ from route_engine.optimizer import (
 from route_engine.paddling import plan_paddling, water_area
 from route_engine.pen_up import Walk, drawn_m
 from route_engine.pieces import compose as compose_pieces
+from route_engine.sailing import ACTIVITY as SAILING
+from route_engine.sailing import plan_sailing, sail_bbox
 from route_engine.shapes import get_shape
 from route_engine.shapes.outline import (
     InvalidOutlineError,
@@ -259,8 +261,10 @@ def _build_parser() -> argparse.ArgumentParser:
         help=f"one of: {', '.join(ACTIVITIES)}; cycling routes are "
         f"{_km(DISTANCE_LIMITS_M['cycling'])} km, on the bike network; "
         f"paddling routes {_km(DISTANCE_LIMITS_M['paddling'])} km, a shape on "
-        "the water within 1 km of the shore; swims "
-        f"{_km(DISTANCE_LIMITS_M['swimming'])} km, 20-150 m from it; "
+        "the water within 1 km of the shore; sailing routes "
+        f"{_km(DISTANCE_LIMITS_M['sailing'])} km, on a lake or within 1 NM of "
+        "the sea shore, at sea up to 9.26 km; swims "
+        f"{_km(DISTANCE_LIMITS_M['swimming'])} km, 20-150 m from the shore; "
         f"snowshoe routes {_km(DISTANCE_LIMITS_M['snowshoeing'])} km, a shape "
         "on open snow (default: running)",
     )
@@ -598,14 +602,19 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 def _main_on_water(request: RouteRequest, args: argparse.Namespace) -> int:
     """A route on the water (TASK-191): the shape where it fits, from a
-    start on the shore, as `python -m route_engine.water` prints it."""
+    start on the shore, as `python -m route_engine.water` prints it; a
+    sailing route in a sailor's band (TASK-533 G, sailing.py)."""
     source = OverpassWaterSource(args.cache_dir)
-    if source.is_cached(water_area(request)):
+    sailing = request.activity == SAILING
+    area = sail_bbox(request) if sailing else water_area(request)
+    if source.is_cached(area):
         print("Water: from the cache")
     else:
         print("Water: downloading from OpenStreetMap...")
     try:
-        plan = plan_paddling(request, source)
+        plan = (
+            plan_sailing(request, source) if sailing else plan_paddling(request, source)
+        )
     except ShapeNotDrawableError as exc:
         print(f"No route: {exc}", file=sys.stderr)
         return 1

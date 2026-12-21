@@ -10,10 +10,15 @@ side first. The phone never asks Overpass itself.
 Overpass is asked once a cell of the map, never once a person: a cell is
 CELL_DEG of latitude by CELL_DEG of longitude (about 1.1 km by 0.8 km in
 Italy), asked with a margin of NEAR_M around it, and its answer is kept on
-disk for KEEP_DAYS, an empty one too. The query holds the cell and nothing
-else: no one's point, no one's name. One request at a time, with a short
-time limit; when Overpass does not answer, 503 and nothing is kept: the app
-asks for two taps on the corners instead (part B5c).
+disk for KEEP_DAYS, an empty one too, then deleted (each write sweeps the
+files older than KEEP_DAYS, as the privacy policy promises); its time is
+the day alone, so it cannot be matched with an access log line. An answer
+with a «runtime error» remark (Overpass out of time or of memory, which
+then sends no elements) is no answer and is not kept. The query holds
+the cell and nothing else: no one's point, no one's name. One request at a
+time, with a short time limit; when Overpass does not answer, 503 and
+nothing is kept: the app asks for two taps on the corners instead (part
+B5c).
 
 The limits (part B8, from the scan of 2026-12-05):
 - a request waits for the one asking Overpass LOCK_WAIT_S at most, then
@@ -21,7 +26,12 @@ The limits (part B8, from the scan of 2026-12-05):
 - a cell Overpass did not answer for is not asked again for MISS_KEEP_S:
   503 at once, so an Overpass that is down is not asked at every request;
 - an account asks LOOKS_PER_MINUTE times a minute at most, then 429
-  (`RateLimiter` of access.py, in matches.py where the route is).
+  (`RateLimiter` of access.py, in matches.py where the route is);
+- the process's budget of requests to Overpass (overpass_budget.py, shared
+  with the courts and the golf courses, TASK-552 part C5) holds for a cell
+  not kept: a cell on disk is answered as before, without taking from it;
+  with no budget left, 503 and the cell is not left alone for it. A 429 or
+  504 of Overpass stops every module's requests a while.
 
 The folder is `data/cache/pitches/` under the API's working folder, on the
 server the cache's volume (/app/data/cache); a cell's file is a few
@@ -30,6 +40,7 @@ kilobytes.
 
 from __future__ import annotations
 
+import functools
 import json
 import logging
 import math
@@ -52,6 +63,7 @@ from route_engine.geo import latlon_to_local, local_to_latlon
 from shapely.geometry import MultiPoint, Point, Polygon
 
 from shaperoute_api.accounts import AccountError, Accounts, accounts_of
+from shaperoute_api.overpass_budget import BUDGET, OverpassBudget
 
 log = logging.getLogger(__name__)
 
@@ -224,9 +236,10 @@ def query_of(cell: tuple[int, int]) -> str:
     return QUERY.format(timeout=OVERPASS_TIMEOUT_S, box=box)
 
 
-def overpass(query: str) -> dict[str, Any]:
+def overpass(query: str, budget: OverpassBudget = BUDGET) -> dict[str, Any]:
     """One request to the Overpass server the API uses, with its
-    User-Agent, waiting WAIT_S at most."""
+    User-Agent, waiting WAIT_S at most; a 429 or a 504 stops the process's
+    requests a while."""
     import osmnx as ox
 
     request = urllib.request.Request(
@@ -237,6 +250,9 @@ def overpass(query: str) -> dict[str, Any]:
     try:
         with urllib.request.urlopen(request, timeout=WAIT_S) as answer:
             result: dict[str, Any] = json.load(answer)
+    except urllib.error.HTTPError as exc:
+        budget.answered(exc.code)
+        raise PitchesUnavailable(f"HTTP {exc.code}") from exc
     except (OSError, ValueError) as exc:
         raise PitchesUnavailable(str(exc)) from exc
     return result
@@ -286,6 +302,13 @@ class Pitches:
     misses: Misses = field(default_factory=lambda: _misses)
     lock: threading.Lock = field(default_factory=lambda: _asking)
     lock_wait_s: float = LOCK_WAIT_S
+    budget: OverpassBudget = field(default_factory=lambda: BUDGET)
+
+    def __post_init__(self) -> None:
+        # The real request reports a 429 or 504 to this budget, the one
+        # `_cell` takes from.
+        if self.fetch is overpass:
+            self.fetch = functools.partial(overpass, budget=self.budget)
 
     def path(self, cell: tuple[int, int]) -> Path:
         return self.folder / f"{cell[0]}_{cell[1]}.json"
@@ -316,27 +339,51 @@ class Pitches:
                 return kept
             if self.misses.recent(cell):
                 raise PitchesUnavailable(f"cell {cell} not answered a moment ago")
+            if not self.budget.take():
+                # Not the cell's fault: it is not left alone for it.
+                raise PitchesUnavailable("no budget left for Overpass")
             try:
                 answer = self.fetch(query_of(cell))
                 elements = answer.get("elements")
                 if not isinstance(elements, list):
                     raise PitchesUnavailable("no elements in Overpass's answer")
+                if "runtime error" in str(answer.get("remark", "")):
+                    # Out of time or of memory: the elements are not all there.
+                    raise PitchesUnavailable("Overpass ran out of time or memory")
             except PitchesUnavailable:
                 self.misses.remember(cell)
                 raise
             pitches = pitches_of(elements)
+            day = self.now().replace(hour=0, minute=0, second=0, microsecond=0)
             self.folder.mkdir(parents=True, exist_ok=True)
+            self.sweep()
             path = self.path(cell)
             partial = path.with_suffix(".part")
             partial.write_text(
-                json.dumps({"fetched_at": self.now().isoformat(), "pitches": pitches}),
+                json.dumps({"fetched_at": day.isoformat(), "pitches": pitches}),
                 encoding="utf-8",
             )
+            os.utime(partial, (day.timestamp(), day.timestamp()))
             os.replace(partial, path)
             log.info("pitches: cell %s asked, %d found", cell, len(pitches))
             return pitches
         finally:
             self.lock.release()
+
+    def sweep(self) -> int:
+        """Deletes the cells written more than KEEP_DAYS ago (and any file
+        left half written): the answer stays KEEP_DAYS, as the privacy
+        policy says. How many were deleted."""
+        oldest = (self.now() - timedelta(days=KEEP_DAYS)).timestamp()
+        gone = 0
+        for path in [*self.folder.glob("*.json"), *self.folder.glob("*.part")]:
+            try:
+                if path.stat().st_mtime < oldest:
+                    path.unlink()
+                    gone += 1
+            except FileNotFoundError:
+                continue
+        return gone
 
     def near(self, point: LatLon) -> PitchesBody:
         """The pitches within NEAR_M of `point`, the nearest first."""

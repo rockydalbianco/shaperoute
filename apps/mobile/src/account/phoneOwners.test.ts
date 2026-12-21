@@ -205,6 +205,36 @@ test("its match indoors and those waiting go with an account's data (TASK-552 B6
   expect(left.sort()).toEqual([...others].sort());
 });
 
+test("this morning's face goes with an account's data (TASK-603 B2)", () => {
+  const doc = (name: string) => `file:///documents/${name}`;
+  const kept = (owner: number): string[] =>
+    [`readiness-feeling.${owner}.json`, `readiness-feeling.json.${owner}.copy`].map(
+      (name) => {
+        files.set(doc(name), "{}");
+        return doc(name);
+      },
+    );
+  kept(ME.id);
+  const others = kept(OTHER);
+  forgetPhoneDataOf(ME.id);
+  const left = [...files.keys()].filter((uri) => /readiness-feeling/.test(uri));
+  expect(left.sort()).toEqual([...others].sort());
+});
+
+test("the rider's FTP goes with an account's data (TASK-603 C2)", () => {
+  const doc = (name: string) => `file:///documents/${name}`;
+  const kept = (owner: number): string[] =>
+    [`readiness-ftp.${owner}.json`, `readiness-ftp.json.${owner}.copy`].map((name) => {
+      files.set(doc(name), "{}");
+      return doc(name);
+    });
+  kept(ME.id);
+  const others = kept(OTHER);
+  forgetPhoneDataOf(ME.id);
+  const left = [...files.keys()].filter((uri) => /readiness-ftp/.test(uri));
+  expect(left.sort()).toEqual([...others].sort());
+});
+
 test("the pictures of the maps go with an account's data (TASK-502)", () => {
   const forgetMapPictures = jest.spyOn(mapPictures, "forgetMapPictures");
   try {

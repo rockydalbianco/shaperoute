@@ -182,6 +182,11 @@ function Cell({
           {cell.weight !== null && (
             <Text style={[styles.kg, quiet && styles.quiet]}>{cell.weight}</Text>
           )}
+          {cell.shape !== undefined && (
+            <Text style={[styles.shape, quiet && styles.quiet]} numberOfLines={1}>
+              {cell.shape}
+            </Text>
+          )}
         </>
       )}
     </View>
@@ -282,6 +287,10 @@ const styles = StyleSheet.create({
     fontSize: fontSize.small,
     fontWeight: fontWeight.bold,
     fontVariant: ["tabular-nums"],
+  },
+  shape: {
+    color: color.textMuted,
+    fontSize: fontSize.detail,
   },
   quiet: {
     color: color.textMuted,

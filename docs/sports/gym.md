@@ -378,6 +378,38 @@ in un giorno di salita, ai suoi metri («mancano 230 m di salita»). Raggiunta
 la meta la barra sparisce. Letto dai piani tenuti sul telefono, senza
 chiedere all'API (`gym/planToGo.ts`, `screens/RunDashboard.tsx`).
 
+**I piani a forme** (TASK-600, ADR-0466). Un piano di corsa verso 5K, 10K
+o la mezza (21,1 km) ha l'interruttore «A shape every run»: ogni corsa
+disegna una forma, le distanze restano quelle del piano. Si sceglie nella
+guida (`TargetSteps.tsx`) e si tiene nel programma come `shapes: "v1"`
+(vedi `API.md`); verso un'altra meta l'API lo scarta. La tabella `v1`
+(`gym/shapePlan.ts`) va a blocchi di 4 settimane:
+- le corse facili disegnano la forma della settimana;
+- il lungo disegna la più difficile del blocco;
+- la 4ª settimana, più leggera, ha la sua forma;
+- il giorno della gara (il lungo dell'ultima settimana) è il trofeo;
+- gli intervalli non disegnano niente («Intervals: no shape today, just
+  the pace.»);
+- una parola vuole 3 km a lettera, altrimenti la forma base del blocco.
+
+In «My plans» la forma sta sotto i km. Nella scheda di oggi c'è «Draw:
+Circle · 4 km» o «Draw the word RUN · 9 km», che apre «Draw» con la forma
+già scritta (`route/drawShapeDoor.ts`). Il prossimo allenamento dice «Easy
+run · Heart».
+
+Se la forma non entra nelle strade, «Draw» offre prima «Try the circle»,
+poi «Record freely»: mai una distanza oltre il 10% di quella del giorno
+(`route/planDayProblem.ts`).
+
+La nota di sicurezza approvata («The shape changes the route, not the
+plan…») sta sempre sotto l'interruttore e compare una volta sopra la
+prima scheda di oggi di un piano a forme, finché non si tocca «OK»
+(`gym/shapeNoteSeen.ts`). Il «visto» è del telefono, non dell'account,
+come l'avviso dell'acqua: un altro account sullo stesso telefono, o lo
+stesso dopo «Delete account», non la rivede; un telefono nuovo o l'app
+reinstallata la mostrano di nuovo. Tutto si accende con `SHAPE_PLANS_ON`
+(`gym/shapePlansOn.ts`); spento, la palestra è com'era.
+
 ## Il piano pubblicato nel Feed (TASK-485, ADR-0394)
 
 Un piano si pubblica nel Feed da «Workout plan» del «+» (la riga del
@@ -456,10 +488,13 @@ il 2026-11-04 («Sì, approvo tutto»).
 | dumbbell_bench_press | Dumbbell bench press | Panca con manubri | Kurzhantel-Bankdrücken | Développé couché haltères | Press de banca con mancuernas | Chest | L-XS |
 | dumbbell_fly | Dumbbell fly | Croci con manubri | Kurzhantel-Fliegende | Écarté haltères | Aperturas con mancuernas | Chest | L-XS |
 | chest_press_machine | Chest press machine | Chest press | Brustpresse | Presse pectorale | Press de pecho en máquina | Chest | L-M |
+| incline_chest_press_machine | Incline chest press machine | Chest press inclinata | Schrägbrustpresse | Presse pectorale inclinée | Press inclinado en máquina | Chest | L-M |
+| smith_bench_press | Smith machine bench press | Panca piana al multipower | Bankdrücken an der Multipresse | Développé couché à la Smith machine | Press de banca en máquina Smith | Chest | L-M |
 | pec_deck | Pec deck | Pectoral machine | Butterfly-Maschine | Pec deck | Contractor de pecho | Chest | L-S |
 | cable_crossover | Cable crossover | Croci ai cavi | Kabelzug-Crossover | Croisé à la poulie | Cruce de poleas | Chest | L-S |
 | push_up | Push-up | Piegamenti | Liegestütze | Pompes | Flexiones | Chest | B-easy |
 | dips | Dips | Dip alle parallele | Dips | Dips | Fondos | Chest | B-hard |
+| assisted_dip | Assisted dip machine | Dip assistiti | Dipmaschine mit Unterstützung | Dips assistés | Fondos asistidos | Chest | L, senza scala (meno peso è più difficile) |
 | deadlift | Deadlift | Stacco da terra | Kreuzheben | Soulevé de terre | Peso muerto | Back | L-big |
 | pull_up | Pull-up | Trazioni | Klimmzüge | Tractions | Dominadas | Back | B-hard |
 | chin_up | Chin-up | Trazioni presa inversa | Klimmzüge im Untergriff | Tractions en supination | Dominadas supinas | Back | B-hard |
@@ -471,7 +506,9 @@ il 2026-11-04 («Sì, approvo tutto»).
 | dumbbell_row | Dumbbell row | Rematore con manubrio | Kurzhantelrudern | Rowing haltère | Remo con mancuerna | Back | L-S |
 | t_bar_row | T-bar row | Rematore T-bar | T-Bar-Rudern | Rowing T-bar | Remo en barra T | Back | L-M |
 | straight_arm_pulldown | Straight-arm pulldown | Pullover ai cavi | Überzüge am Kabel | Pull-over à la poulie | Pullover en polea | Back | L-S |
+| pullover_machine | Pullover machine | Pullover alla macchina | Pullover-Maschine | Pull-over à la machine | Pullover en máquina | Back | L-M |
 | back_extension | Back extension | Hyperextension | Rückenstrecker | Extension lombaire | Hiperextensiones | Back | B-easy |
+| back_extension_machine | Back extension machine | Lombari alla macchina | Rückenstrecker-Maschine | Extension lombaire à la machine | Extensión lumbar en máquina | Back | L-M |
 | superman | Superman | Superman | Superman | Superman | Superman | Back | B-easy |
 | bodyweight_squat | Bodyweight squat | Squat a corpo libero | Kniebeuge ohne Gewicht | Squat au poids du corps | Sentadilla sin peso | Legs | B-easy |
 | back_squat | Squat | Squat | Kniebeuge | Squat | Sentadilla | Legs | L-big |
@@ -481,13 +518,16 @@ il 2026-11-04 («Sì, approvo tutto»).
 | hack_squat | Hack squat | Hack squat | Hackenschmidt-Kniebeuge | Hack squat | Sentadilla hack | Legs | L-XL |
 | leg_extension | Leg extension | Leg extension | Beinstrecker | Leg extension | Extensión de cuádriceps | Legs | L-M |
 | leg_curl | Leg curl | Leg curl | Beinbeuger | Leg curl | Curl femoral | Legs | L-M |
+| seated_leg_curl | Seated leg curl | Leg curl seduto | Beinbeuger sitzend | Leg curl assis | Curl femoral sentado | Legs | L-M |
 | romanian_deadlift | Romanian deadlift | Stacco rumeno | Rumänisches Kreuzheben | Soulevé de terre roumain | Peso muerto rumano | Legs | L-M |
 | lunge | Lunges | Affondi | Ausfallschritte | Fentes | Zancadas | Legs | L-XS |
 | bulgarian_split_squat | Bulgarian split squat | Squat bulgaro | Bulgarische Kniebeuge | Squat bulgare | Sentadilla búlgara | Legs | L-XS |
 | step_up | Step-up | Step-up | Step-ups | Step-up | Subidas al cajón | Legs | L-XS |
 | hip_thrust | Hip thrust | Hip thrust | Hip Thrust | Hip thrust | Hip thrust | Legs | L-big |
+| hip_thrust_machine | Hip thrust machine | Hip thrust alla macchina | Hip-Thrust-Maschine | Hip thrust à la machine | Hip thrust en máquina | Legs | L-M |
 | glute_bridge | Glute bridge | Ponte glutei | Glute Bridge | Pont fessier | Puente de glúteos | Legs | B-easy |
 | glute_machine | Glute machine | Glute machine | Gesäßmaschine | Machine à fessiers | Máquina de glúteos | Legs | L-M |
+| cable_glute_kickback | Cable glute kickback | Slanci dietro ai cavi | Kickback am Kabelzug | Kickback à la poulie | Patada de glúteo en polea | Legs | L-XS |
 | hip_abduction | Hip abduction machine | Abductor machine | Abduktorenmaschine | Machine à abducteurs | Máquina de abductores | Legs | L-M |
 | hip_adduction | Hip adduction machine | Adductor machine | Adduktorenmaschine | Machine à adducteurs | Máquina de aductores | Legs | L-M |
 | standing_calf_raise | Standing calf raise | Calf raise in piedi | Wadenheben stehend | Mollets debout | Elevación de talones de pie | Legs | L-M |
@@ -496,6 +536,8 @@ il 2026-11-04 («Sì, approvo tutto»).
 | dumbbell_shoulder_press | Dumbbell shoulder press | Shoulder press con manubri | Kurzhantel-Schulterdrücken | Développé épaules haltères | Press de hombros con mancuernas | Shoulders | L-XS |
 | shoulder_press_machine | Shoulder press machine | Shoulder press alla macchina | Schulterpresse | Presse épaules | Press de hombros en máquina | Shoulders | L-S |
 | lateral_raise | Lateral raise | Alzate laterali | Seitheben | Élévations latérales | Elevaciones laterales | Shoulders | L-XS |
+| lateral_raise_machine | Lateral raise machine | Alzate laterali alla macchina | Seitheben an der Maschine | Élévations latérales à la machine | Elevaciones laterales en máquina | Shoulders | L-S |
+| cable_lateral_raise | Cable lateral raise | Alzate laterali ai cavi | Seitheben am Kabelzug | Élévation latérale à la poulie | Elevación lateral en polea | Shoulders | L-XS |
 | front_raise | Front raise | Alzate frontali | Frontheben | Élévations frontales | Elevaciones frontales | Shoulders | L-XS |
 | rear_delt_fly | Rear delt fly | Alzate posteriori | Reverse Flys | Oiseau | Pájaros | Shoulders | L-XS |
 | reverse_pec_deck | Reverse pec deck | Reverse pectoral machine | Reverse-Butterfly | Pec deck inversé | Contractor inverso | Shoulders | L-S |
@@ -519,6 +561,7 @@ il 2026-11-04 («Sì, approvo tutto»).
 | cable_crunch | Cable crunch | Crunch ai cavi | Kabel-Crunches | Crunch à la poulie | Crunch en polea | Core | L-S |
 | hanging_leg_raise | Hanging leg raise | Sollevamento gambe alla sbarra | Hängendes Beinheben | Relevé de jambes suspendu | Elevación de piernas colgado | Core | B-hard |
 | russian_twist | Russian twist | Russian twist | Russian Twist | Russian twist | Giro ruso | Core | B-easy |
+| torso_rotation_machine | Torso rotation machine | Torsioni del busto alla macchina | Rotationsmaschine | Rotation du buste à la machine | Rotación de tronco en máquina | Core | L-S |
 | ab_wheel | Ab wheel | Ruota addominale | Bauchroller | Roue abdominale | Rueda abdominal | Core | B-hard |
 | plank | Plank | Plank | Unterarmstütz | Gainage | Plancha | Core | T |
 | side_plank | Side plank | Plank laterale | Seitstütz | Gainage latéral | Plancha lateral | Core | T |
@@ -546,7 +589,7 @@ il 2026-11-04 («Sì, approvo tutto»).
 | arm_ergometer | Arm bike | Ergometro per braccia | Armergometer | Ergomètre à bras | Ergómetro de brazos | Cardio | C-time (tempo, livello) |
 | jump_rope | Jump rope | Salto della corda | Seilspringen | Corde à sauter | Comba | Cardio | C-time (tempo) |
 
-95 esercizi; un nome libero («Add "{name}"») per quello che manca, con il
+106 esercizi; un nome libero («Add "{name}"») per quello che manca, con il
 tipo scelto da chi lo scrive. Le aggiunte al catalogo dopo il task sono righe
 nuove qui e nel file del catalogo dell'app.
 

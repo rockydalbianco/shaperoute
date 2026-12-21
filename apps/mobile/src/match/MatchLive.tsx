@@ -32,6 +32,7 @@ import {
   withSetup,
 } from "./matchState";
 import { loadMatch, saveMatch } from "./matchStore";
+import { useWatchFootball } from "../watch/useWatchLiveMatch";
 
 /**
  * A football or five-a-side match as it goes (TASK-552 part B3, ADR-0436,
@@ -121,6 +122,8 @@ type Props = {
 
 export function MatchLive({ sport, track, now = Date.now }: Props) {
   const [match, update] = useMatchUnderWay(sport, track, now);
+  // The buttons on the wrist (TASK-552 part F1c).
+  useWatchFootball(match, update);
   if (!match.set) {
     return (
       <MatchStart

@@ -89,6 +89,8 @@ const NOT_ON_WATCH: ReadonlySet<RunActivity> = new Set<RunActivity>([
   "golf",
   "tennis",
   "padel",
+  // The e-bike, until a watch build knows it (TASK-605, at the native cut).
+  "e_biking",
 ]);
 
 export function watchSportOf(profile: SportProfile): WatchSport {

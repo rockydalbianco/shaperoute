@@ -5,7 +5,10 @@ import { t } from "../i18n";
 import { clockLabel } from "../navigation/freeRun";
 import { color, font, fontWeight, MIN_TAP_SIZE, radius, space } from "../theme/tokens";
 import type { Units } from "../units/units";
+import { isBarbell } from "./barbellExercises";
 import { gymStyles } from "./gymStyles";
+import { PlatesLine } from "./PlatesLine";
+import { PLATES_ON } from "./platesOn";
 import {
   type Entry,
   fieldsOf,
@@ -182,6 +185,10 @@ export function SetFields({
                 />
               )}
             </View>
+            {PLATES_ON &&
+              field === "load_kg" &&
+              "exercise" in entry &&
+              isBarbell(entry.exercise) && <PlatesLine text={text} units={units} />}
           </View>
         );
       })}

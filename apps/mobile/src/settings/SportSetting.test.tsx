@@ -56,9 +56,10 @@ test("touched, it opens the sport panel: every sport by family, «Run» chosen",
   // (TASK-414 B), the snowshoes (TASK-413), mountaineering (TASK-463 C),
   // stretching (TASK-475 C), yoga (TASK-531 B4) and the four water sports,
   // on together since TASK-533 part B3. Only the six field sports (TASK-552
-  // part B1) say «Soon», until they are turned on together.
+  // part B1) say «Soon», until they are turned on together, and the e-bike
+  // (TASK-605 A2), until the server has it.
   expect(screen.getAllByRole("radio")).toHaveLength(23);
-  expect(screen.getAllByText("Soon")).toHaveLength(6);
+  expect(screen.getAllByText("Soon")).toHaveLength(7);
   expect(screen.getByLabelText("Football, coming soon")).toBeOnTheScreen();
   expect(screen.getByLabelText("Padel, coming soon")).toBeOnTheScreen();
   expect(screen.queryByLabelText("Yoga, coming soon")).toBeNull();
@@ -106,8 +107,8 @@ test("a sport not ready says «Soon» in the panel and takes no tap", async () =
   await fireEvent.press(row("Run"));
   expect(screen.getAllByRole("radio")).toHaveLength(1);
   expect(screen.getByLabelText("Bike, coming soon")).toBeOnTheScreen();
-  // And the six field sports (TASK-552 B1).
-  expect(screen.getAllByText("Soon")).toHaveLength(28);
+  // And the six field sports (TASK-552 B1) and the e-bike (TASK-605 A2).
+  expect(screen.getAllByText("Soon")).toHaveLength(29);
   await fireEvent.press(screen.getByLabelText("Bike, coming soon"));
   expect(saveSport).not.toHaveBeenCalled();
   expect(screen.getByTestId("sport-panel")).toBeOnTheScreen();

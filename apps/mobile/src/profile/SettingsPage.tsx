@@ -9,15 +9,20 @@ import { apiUrl } from "../api/apiUrl";
 import { OfflineMapsSetting } from "../engine/OfflineMapsSetting";
 import { GearSetting } from "../gear/GearSetting";
 import { t } from "../i18n";
+import { AppsDevicesSetting } from "../settings/AppsDevicesSetting";
 import { ApproveFollowersSetting } from "../settings/ApproveFollowersSetting";
 import { BodySetting } from "../settings/BodySetting";
 import { DataCopySetting } from "../settings/DataCopySetting";
 import { EmailSetting } from "../settings/EmailSetting";
 import { FeedbackSetting } from "../settings/FeedbackSetting";
+import { GallerySetting } from "../settings/GallerySetting";
+import { LiveMapSetting } from "../settings/LiveMapSetting";
 import { LanguageSetting } from "../settings/LanguageSetting";
 import { NotificationsSetting } from "../settings/NotificationsSetting";
 import { PhoneSetting } from "../settings/PhoneSetting";
 import { PostLinksSetting } from "../settings/PostLinksSetting";
+import { RateMuwRow } from "../settings/RateMuwRow";
+import { ShareMuwRow } from "../settings/ShareMuwRow";
 import { SportSetting } from "../settings/SportSetting";
 import { StyleSetting } from "../settings/StyleSetting";
 import { ToneSetting } from "../settings/ToneSetting";
@@ -27,7 +32,6 @@ import { Vo2MaxSetting } from "../settings/Vo2MaxSetting";
 import { InSettingsGroup, useSettingsGroup } from "../settings/settingsGroup";
 import { useFeedbackService } from "../settings/useFeedbackService";
 import { BlockedPeople } from "../social/BlockedPeople";
-import { StravaSetting } from "../strava/StravaSetting";
 import { MorningStretchSetting } from "../stretch/MorningStretchSetting";
 import {
   color,
@@ -165,7 +169,8 @@ export function SettingsPage({
             <SportSetting />
             {/* Shoes, bikes, skis and the rest, with their kilometres (TASK-486). */}
             <GearSetting account={account} />
-            <StravaSetting />
+            {/* Strava's row, or «Apps and devices» with it inside (TASK-607). */}
+            <AppsDevicesSetting />
           </GroupCard>
         </Section>
       </Cascade>
@@ -182,6 +187,10 @@ export function SettingsPage({
             <Vo2MaxSetting account={account} />
             {/* Whether the links to one's posts work, kept by the API (TASK-455). */}
             <PostLinksSetting account={account} />
+            {/* «Public gallery», kept by the API, shown with GALLERY_ON (TASK-596). */}
+            <GallerySetting account={account} />
+            {/* Who sees one on the Live map, kept by the API, shown with LIVE_MAP_ON (TASK-592). */}
+            <LiveMapSetting account={account} />
             {/* Whether others may share a photo with one's track, kept by the API (TASK-525). */}
             <TrackPhotosRow account={account} />
             {/* Whether a follow waits for a yes, kept by the API (TASK-459). */}
@@ -225,6 +234,9 @@ export function SettingsPage({
         <Section label={t("ABOUT")} testID="settings-group-about">
           <GroupCard testID="settings-card-about">
             <AboutRows onOpen={onAbout} />
+            {/* The phone's sheet with getmuw.app, and the store's page (TASK-608). */}
+            <ShareMuwRow />
+            <RateMuwRow />
           </GroupCard>
         </Section>
       </Cascade>

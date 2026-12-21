@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { dayLabel } from "../activities/activityText";
 import { gymStyles } from "../gym/gymStyles";
-import { t } from "../i18n";
+import { t, tLater } from "../i18n";
 import { useLanguage } from "../i18n/useLanguage";
 import {
   color,
@@ -42,8 +42,18 @@ import {
 } from "./plan";
 import { TargetSheet } from "./TargetSheet";
 import { useDayEnergy } from "./useDayEnergy";
-import { useNutrition, writeDay, writeDayAsPlanned, writeTarget } from "./useNutrition";
+import {
+  canWriteMealAsDayBefore,
+  recentFor,
+  useNutrition,
+  writeDay,
+  writeDayAsPlanned,
+  writeMealAsDayBefore,
+  writeTarget,
+} from "./useNutrition";
 import { Celebration } from "./Celebration";
+import { WaterCard } from "./WaterCard";
+import { WATER_ON } from "./waterOn";
 import { WeekStrip } from "./WeekStrip";
 import { WeighInCard } from "./WeighInCard";
 import { WeightPage } from "./WeightPage";
@@ -69,6 +79,19 @@ export function diaryDayLabel(day: LocalDay, today: LocalDay): string {
   }
   return dayLabel(startOf(day)?.toISOString() ?? "");
 }
+
+// «Same as yesterday» (TASK-614): on today, and on a day before, where it
+// copies the day before that one. In English; shown with t().
+const SAME_AS = {
+  today: {
+    words: tLater("Same as yesterday"),
+    label: tLater("{meal}: same as yesterday"),
+  },
+  before: {
+    words: tLater("Same as the day before"),
+    label: tLater("{meal}: same as the day before"),
+  },
+} as const;
 
 type Props = {
   /** The phone's day, now. */
@@ -116,6 +139,11 @@ type Open = { meal: Meal; index: number | null; photo?: boolean };
  * the meal. The meal's card then shows the photo being read and, when its
  * list is ready, «Check the list»; the photos whose list went to the diary
  * stay beside the meal.
+ *
+ * Since TASK-614, «Add food» opens on «Recent», the foods already in the
+ * diary with the grams of the last time, and an empty meal offers «Same as
+ * yesterday», the same meal of the day before; like «Eaten as planned» it
+ * never writes over a meal with something in it.
  */
 export function DiaryView({ today, now, onLogIn }: Props) {
   const language = useLanguage();
@@ -145,6 +173,9 @@ export function DiaryView({ today, now, onLogIn }: Props) {
   const sheet = open ?? shown;
   const touched =
     sheet.index === null ? null : (meals[sheet.meal][sheet.index] ?? null);
+  // «Recent» (TASK-614): for a new food only, read from the diary itself.
+  const recent = sheet.index === null ? recentFor(day, sheet.meal) : undefined;
+  const same = day === today ? SAME_AS.today : SAME_AS.before;
 
   function show(next: Open) {
     setShown(next);
@@ -166,6 +197,13 @@ export function DiaryView({ today, now, onLogIn }: Props) {
       selectionFeel();
     }
     setOpen(null);
+  }
+
+  /** «Same as yesterday»: an empty meal takes the day before's. */
+  function copyDayBefore(meal: Meal) {
+    if (writeMealAsDayBefore(day, meal)) {
+      selectionFeel();
+    }
   }
 
   function remove() {
@@ -312,13 +350,26 @@ export function DiaryView({ today, now, onLogIn }: Props) {
           onAdd={() => show({ meal, index: null })}
           onPortion={(index) => show({ meal, index })}
           beside={
-            FOOD_PHOTO_ON && (
-              <FoodPhotoLink
-                onPress={() => show({ meal, index: null, photo: true })}
-                testID={`meal-${meal}-photo-add`}
-                of={mealTitle(meal)}
-              />
-            )
+            <>
+              {canWriteMealAsDayBefore(day, meal) && (
+                <Tap
+                  style={styles.same}
+                  onPress={() => copyDayBefore(meal)}
+                  accessibilityRole="button"
+                  accessibilityLabel={t(same.label, { meal: mealTitle(meal) })}
+                  testID={`meal-${meal}-same`}
+                >
+                  <Text style={styles.sameText}>{t(same.words)}</Text>
+                </Tap>
+              )}
+              {FOOD_PHOTO_ON && (
+                <FoodPhotoLink
+                  onPress={() => show({ meal, index: null, photo: true })}
+                  testID={`meal-${meal}-photo-add`}
+                  of={mealTitle(meal)}
+                />
+              )}
+            </>
           }
         >
           {FOOD_PHOTO_ON && (
@@ -333,6 +384,8 @@ export function DiaryView({ today, now, onLogIn }: Props) {
         </MealCard>
       ))}
 
+      {/* Water (TASK-611), off until the user has seen it. */}
+      {WATER_ON && <WaterCard day={day} />}
       {eaten !== null && <MacroBars macros={macrosOf(meals)} />}
       <WeekStrip day={day} today={today} now={at} onDay={setDay} />
       <WeightRow onOpen={() => setWeightOpen(true)} />
@@ -347,6 +400,7 @@ export function DiaryView({ today, now, onLogIn }: Props) {
         onRemove={remove}
         onClose={() => setOpen(null)}
         photo={{ day, first: sheet.photo === true, onLogIn }}
+        recent={recent}
       />
       {FOOD_PHOTO_ON && (
         <FoodPhotoResult
@@ -543,5 +597,17 @@ const styles = StyleSheet.create({
   },
   planned: {
     flex: 0,
+  },
+  // As «Add food» beside it (MealCard.tsx).
+  same: {
+    minHeight: MIN_TAP_SIZE,
+    justifyContent: "center",
+    alignSelf: "flex-start",
+  },
+  sameText: {
+    color: color.text,
+    fontSize: fontSize.body,
+    fontWeight: fontWeight.semibold,
+    textDecorationLine: "underline",
   },
 });

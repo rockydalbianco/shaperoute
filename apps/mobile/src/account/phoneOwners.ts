@@ -1,22 +1,35 @@
 import type { User } from "@shaperoute/shared-types";
 
 import { forgetOutboxOf } from "../activities/outbox";
+import { LOGBOOK_FILE } from "../air/logbookData";
 import { forgetAllSleepOf } from "../activities/sleepOut";
 import { BODY_FILE } from "../body/bodyProfile";
 import { HEART_FILE } from "../body/heartZones";
+import { BODY_MEASUREMENTS_FILE } from "../body/measurements";
 import { WEIGH_INS_FILE } from "../body/weighIns";
 import { forgetMapPictures } from "../feed/mapPictureFiles";
 import { forgetSavedFeedOf } from "../feed/savedFeed";
+import { EXERCISE_SETUP_FILE } from "../gym/exerciseSetup";
 import { forgetGymOf } from "../gym/gymOutbox";
 import { forgetHistoriesOf } from "../gym/gymHistoryCache";
 import { forgetPlansOf } from "../gym/plans";
 import { forgetWorkoutOf } from "../gym/workoutStore";
+import { forgetGolfRoundsOf } from "../golf/golfOut";
+import { forgetGolfRoundOf } from "../golf/golfStore";
+import { forgetParsOf } from "../golf/parMemory";
+import { forgetCourtMatchesOf } from "../match/courtOut";
+import { forgetCourtMatchOf } from "../match/courtStore";
 import { INDOOR_MATCH_FILE } from "../match/indoorMatchStore";
+import { COURT_INDOOR_OUTBOX_FILE } from "../match/courtIndoorOut";
+import { COURT_INDOOR_FILE } from "../match/courtIndoorStore";
 import { INDOOR_OUTBOX_FILE } from "../match/indoorOutbox";
 import { forgetMatchesOf } from "../match/matchOut";
 import { forgetNamesOf } from "../match/matchNames";
 import { forgetMatchOf } from "../match/matchStore";
+import { forgetTennisChoicesOf } from "../match/tennisChoices";
+import { forgetTennisMatchOf } from "../match/tennisStore";
 import { forgetRunsOf } from "../navigation/trackStore";
+import { SHOPPING_TICKS_FILE } from "../nutrition/shoppingTicks";
 import { forgetRecipesOf } from "../nutrition/userRecipes/forgetRecipesOf";
 import { forgetPoolOf } from "../pool/poolOutbox";
 import { forgetPoolSwimOf } from "../pool/poolStore";
@@ -24,6 +37,9 @@ import { DAY_NOTES_FILE } from "../ski/dayNotesStore";
 import { SKI_DAY_FILE } from "../ski/skiDayStore";
 import { forgetDrawingsOf } from "../social/drawingOutbox";
 import { forgetAllPhotosOf } from "../social/drawingPhotos";
+import { FEELING_FILE } from "../readiness/feelingStore";
+import { FTP_FILE } from "../readiness/ftpStore";
+import { READY_REMINDER_FILE } from "../readiness/morningReady";
 import { forgetPhotoPostsOf } from "../social/photoPostOutbox";
 import { forgetVisibilityOf } from "../social/visibilityChoice";
 import { COPY_SUFFIX, keptList } from "../storage/keptList";
@@ -100,6 +116,13 @@ export function forgetPhoneDataOf(owner: number): void {
   // Its matches not sent, and the teams it wrote (TASK-552 part B3).
   forgetMatchesOf(owner);
   forgetNamesOf(owner);
+  // Its matches of basketball, tennis and padel not sent (parts D2a, H2a),
+  // and the format and side it chose last.
+  forgetCourtMatchesOf(owner);
+  forgetTennisChoicesOf(owner);
+  // Its rounds of golf not sent and the pars it set (part C3).
+  forgetGolfRoundsOf(owner);
+  forgetParsOf(owner);
   // The recipes it wrote and their photos, the copies it saved, and which
   // of its recipes are on MuW (TASK-564 part C1c): each account has its
   // own, switch on or off.
@@ -111,6 +134,8 @@ export function forgetPhoneDataOf(owner: number): void {
     BODY_FILE,
     HEART_FILE,
     WEIGH_INS_FILE,
+    // Its body measurements (TASK-624).
+    BODY_MEASUREMENTS_FILE,
     // Its ski days and ski notes, and its yoga courses (TASK-566, «Sì,
     // per account»).
     SKI_DAY_FILE,
@@ -120,6 +145,22 @@ export function forgetPhoneDataOf(owner: number): void {
     // part B6b).
     INDOOR_MATCH_FILE,
     INDOOR_OUTBOX_FILE,
+    // Its match of basketball, tennis or padel indoors under way and those
+    // waiting for the API (part D1b-A).
+    COURT_INDOOR_FILE,
+    COURT_INDOOR_OUTBOX_FILE,
+    // This morning's «How do you feel?» (TASK-603 part B2).
+    FEELING_FILE,
+    // The morning notification's setting of «Ready today?» (part B3).
+    READY_REMINDER_FILE,
+    // The rider's FTP of «Ready today?» (part C2).
+    FTP_FILE,
+    // Its flight logbook, the flights' numbers read from the API (TASK-617).
+    LOGBOOK_FILE,
+    // Its «My setup» notes of the gym's exercises (TASK-630).
+    EXERCISE_SETUP_FILE,
+    // The ticks of its shopping list of «My plan» (TASK-637).
+    SHOPPING_TICKS_FILE,
   ]) {
     forgetOwnedFile(name, owner);
     forgetOwnedFile(`${name}${COPY_SUFFIX}`, owner);
@@ -130,6 +171,9 @@ export function forgetPhoneDataOf(owner: number): void {
   forgetWorkoutOf(owner);
   forgetPoolSwimOf(owner);
   forgetMatchOf(owner);
+  forgetCourtMatchOf(owner);
+  forgetTennisMatchOf(owner);
+  forgetGolfRoundOf(owner);
   forgetWatchRunsOf(owner);
   forgetMapPictures();
   forgetSavedFeedOf(owner);

@@ -23,6 +23,7 @@ from shaperoute_api.app import create_app
 from shaperoute_api.db import Database, migrations
 from shaperoute_api.expo_push import DEVICE_NOT_REGISTERED, Expo
 from shaperoute_api.push import (
+    OWN_KINDS,
     RECEIPT_DELAY_S,
     RECEIPT_KEPT_S,
     SAME_EVENT_S,
@@ -236,6 +237,52 @@ def test_the_texts_name_who_acted_in_the_phone_s_language() -> None:
     assert text_of(reaction, "ada", "pt") == "ada reacted 🔥 to your post."
     heart = PushEvent("reaction", 1, 2, reaction="super_like", text="Great  run!")
     assert text_of(heart, "ada", "en") == "ada gave your post a MuW heart: Great run!"
+
+
+def test_the_safety_check_in_texts_name_the_time_and_open_the_share() -> None:
+    # TASK-597, ADR-0463: {time} in every language where English has it.
+    for kind in ("safety_check", "safety_alert", "safety_alert_still", "safety_ok"):
+        assert all("{time}" in text for text in TEXTS[kind].values()), kind
+    share = UUID(_load("safety-push-data.json")["share_id"])
+    late = PushEvent(
+        "safety_check", 1, 1, live_share_id=share, reason="late", time="18:30"
+    )
+    assert text_of(late, "ada", "it") == (
+        "Tutto ok? Sono passate le 18:30, l'ora di rientro."
+        " Se non rispondi entro 5 minuti avvisiamo i tuoi contatti."
+    )
+    still = PushEvent(
+        "safety_alert", 1, 2, live_share_id=share, reason="still", time="16:10"
+    )
+    assert text_of(still, "ada", "en") == (
+        "Check on ada: ada's phone hasn't moved, or sent a signal, since 16:10,"
+        " and ada didn't answer «Are you OK?»."
+    )
+    data = data_of(still, UUID(int=1), "ada")
+    assert data == {**_load("safety-push-data.json"), "share_id": str(share)}
+    assert "safety_check" in OWN_KINDS
+
+
+def test_the_safety_texts_of_part_a4() -> None:
+    # The user's «Sì, approvo» of 2026-12-16, the five languages shown.
+    arrived = PushEvent(
+        "safety_ok", 1, 2, live_share_id=UUID(int=3), reason="arrived", time="18:15"
+    )
+    assert text_of(arrived, "ada", "it") == (
+        "ada è al sicuro: ha chiuso l'attività alle 18:15."
+    )
+    assert text_of(arrived, "ada", "en") == (
+        "ada is back: they ended the activity at 18:15."
+    )
+    plain = PushEvent("safety_ok", 1, 2, live_share_id=UUID(int=3), time="18:15")
+    assert text_of(plain, "ada", "it").startswith("ada sta bene")
+    request = PushEvent("safety_request", 1, 2, key="x")
+    assert text_of(request, "ada", "fr") == (
+        "ada te demande d'être son contact de sécurité"
+    )
+    assert data_of(request, UUID(int=1), "ada") == {"kind": "safety_request"}
+    for kind in ("safety_ok_arrived", "safety_request"):
+        assert set(TEXTS[kind]) == {"en", "de", "it", "es", "fr"}
 
 
 def test_a_long_comment_is_cut_on_one_line() -> None:

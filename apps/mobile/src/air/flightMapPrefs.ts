@@ -10,7 +10,12 @@ import { type KeptList, keptList } from "../storage/keptList";
 
 export const FLIGHT_MAP_FILE = "flight-map.json";
 
-export type FlightMapPrefs = { threeD: boolean; headingUp: boolean };
+export type FlightMapPrefs = {
+  threeD: boolean;
+  headingUp: boolean;
+  /** «My thermals» shown (TASK-625); a file saved before it has none: off. */
+  myThermals?: boolean;
+};
 
 export const DEFAULT_FLIGHT_MAP: FlightMapPrefs = { threeD: true, headingUp: true };
 
@@ -19,7 +24,11 @@ export function isFlightMapPrefs(value: unknown): value is FlightMapPrefs {
     return false;
   }
   const prefs = value as Record<string, unknown>;
-  return typeof prefs.threeD === "boolean" && typeof prefs.headingUp === "boolean";
+  return (
+    typeof prefs.threeD === "boolean" &&
+    typeof prefs.headingUp === "boolean" &&
+    (prefs.myThermals === undefined || typeof prefs.myThermals === "boolean")
+  );
 }
 
 const kept: KeptList<FlightMapPrefs> = keptList(FLIGHT_MAP_FILE, isFlightMapPrefs);

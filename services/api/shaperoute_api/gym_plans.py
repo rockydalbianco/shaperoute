@@ -66,6 +66,64 @@ Mode = Literal["load", "reps", "alternate", "same"]
 weeks in turn, or always the same."""
 
 
+GroupKind = Literal["superset", "circuit"]
+"""A group of exercises done in turn (TASK-613, ADR-0483): a superset goes
+straight from one to the next, a circuit has a change between stations."""
+
+GROUP_SIZES: dict[str, tuple[int, int]] = {"superset": (2, 3), "circuit": (3, 10)}
+"""How many exercises a group of each kind has, at least and at most."""
+MAX_GROUPS = 15
+
+
+class GymPlanGroupBody(BaseModel):
+    """The superset or circuit an item is part of: packages/shared-types
+    src/gym.ts, `GymPlanGroup`. The same on every item of it."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    n: int = Field(ge=1, le=MAX_GROUPS)
+    """Which group of its list."""
+    kind: GroupKind
+    change_s: int | None = Field(default=None, ge=0, le=120)
+    """A circuit's change between its stations."""
+    rest_s: int | None = Field(default=None, ge=10, le=600)
+    """The rest after a round; absent, the one chosen last."""
+
+    @model_validator(mode="after")
+    def a_change_is_a_circuit_s(self) -> GymPlanGroupBody:
+        if self.change_s is not None and self.kind != "circuit":
+            raise ValueError("only a circuit has a change between its stations")
+        return self
+
+
+def _groups_hold(items: list[GymPlanItemBody]) -> None:
+    """The groups of a list of exercises (ADR-0483): each one's items
+    consecutive, of its kind's size, with the same group and the same sets
+    (its rounds)."""
+    runs: list[list[GymPlanItemBody]] = []
+    before: GymPlanGroupBody | None = None
+    for item in items:
+        group = item.group
+        if group is not None and before is not None and group.n == before.n:
+            if group != before:
+                raise ValueError(f"the items of group {group.n} have one group")
+            runs[-1].append(item)
+        elif group is not None:
+            runs.append([item])
+        before = group
+    numbers = [run[0].group.n for run in runs if run[0].group is not None]
+    if len(set(numbers)) != len(numbers):
+        raise ValueError("the items of a group are consecutive")
+    for run in runs:
+        group = run[0].group
+        assert group is not None
+        least, most = GROUP_SIZES[group.kind]
+        if not least <= len(run) <= most:
+            raise ValueError(f"a {group.kind} has {least} to {most} exercises")
+        if len({item.sets for item in run}) != 1:
+            raise ValueError("the items of a group have the same sets, its rounds")
+
+
 class GymPlanItemBody(BaseModel):
     """An exercise of a plan: packages/shared-types src/gym.ts,
     `GymPlanItem`. The values are those aimed at, each optional, of the
@@ -85,6 +143,9 @@ class GymPlanItemBody(BaseModel):
     incline_pct: float | None = Field(default=None, ge=-10, le=40, allow_inf_nan=False)
     level: int | None = Field(default=None, ge=1, le=100)
     floors: int | None = Field(default=None, ge=0, le=10_000)
+    group: GymPlanGroupBody | None = None
+    """The superset or circuit it is part of (TASK-613, ADR-0483); absent
+    from an exercise done on its own."""
 
     @model_validator(mode="after")
     def the_fields_of_its_kind(self) -> GymPlanItemBody:
@@ -174,6 +235,10 @@ OUTING_ACTIVITY: dict[str, str] = {
 }
 """The activity a day out of each sport is done by: any of that sport that
 day (a pool swim and one in open water are both `swimming`)."""
+COUNTED_AS: dict[str, str] = {"e_biking": "cycling"}
+"""An activity that does the day out of another's sport: an e-bike ride does
+a bike day (TASK-605 part A2b, the user's «Sì, conta», 2026-12-17). Not a
+gravel nor an MTB ride: a bike day is done by a ride, as before."""
 
 
 class GymPlanOutingBody(BaseModel):
@@ -225,6 +290,13 @@ class GymPlanOutingBody(BaseModel):
 
 TargetSport = Literal["run", "walk", "hike", "bike", "gravel", "mtb", "swim", "paddle"]
 
+ShapeSet = Literal["v1"]
+"""The table of shapes a plan's runs draw (TASK-600, ADR-0466): the phone
+works out each run's shape from it; a table changed later is a new name, so
+a plan already made keeps its shapes."""
+SHAPE_TARGETS_M = frozenset({5_000, 10_000, 21_097})
+"""The runs a plan with shapes leads to: 5 km, 10 km, the half marathon."""
+
 
 class GymPlanTargetBody(BaseModel):
     """What a plan leads to (TASK-461 B and C, ADR-0371): its last day is a
@@ -268,6 +340,7 @@ class GymPlanSessionBody(BaseModel):
             raise ValueError("a run day has no exercises")
         if self.outing is not None and (self.items or self.run is not None):
             raise ValueError("a day out has no exercises and no run")
+        _groups_hold(self.items)
         return self
 
 
@@ -371,6 +444,9 @@ class GymProgramBody(BaseModel):
     adapt: GymPlanAdaptBody | None = None
     """How its days adapted to the answers (TASK-488); absent from a plan
     nobody answered for, and from an app older than it."""
+    shapes: ShapeSet | None = None
+    """A shape every run (TASK-600, ADR-0466): the table its runs' shapes
+    come from; absent from a plan without, and from an app older than it."""
 
     @model_validator(mode="after")
     def weeks_of_the_cycle(self) -> GymProgramBody:
@@ -394,7 +470,20 @@ class GymProgramBody(BaseModel):
             # it is) loses its answers, rather than the plan being refused.
             planned = self.days()
             self.adapt.days = [one for one in self.adapt.days if one.day in planned]
+        if self.shapes is not None and not self.leads_to_a_shaped_run():
+            # A plan whose target changed (by an app that copies `shapes` as
+            # it is) goes on without its shapes, rather than being refused.
+            self.shapes = None
         return self
+
+    def leads_to_a_shaped_run(self) -> bool:
+        """Whether its target is a run of 5 km, 10 km or the half."""
+        target = self.target
+        return (
+            target is not None
+            and target.sport == "run"
+            and target.distance_m in SHAPE_TARGETS_M
+        )
 
     def days(self) -> list[int]:
         """Every day of the week one of its weeks has a workout on."""
@@ -452,6 +541,7 @@ class GymPlanRequestBody(BaseModel):
             raise ValueError("a day of the week is 1 (Monday) to 7 (Sunday)")
         if len(set(self.days)) != len(self.days):
             raise ValueError("a day is given once")
+        _groups_hold(self.items)
         return self
 
 
@@ -514,6 +604,7 @@ class GymPlanPostedBody(BaseModel):
             raise ValueError("a day of the week is 1 (Monday) to 7 (Sunday)")
         if len(set(self.days)) != len(self.days):
             raise ValueError("a day is given once")
+        _groups_hold(self.items)
         return self
 
 

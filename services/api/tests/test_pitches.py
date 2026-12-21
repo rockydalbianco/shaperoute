@@ -6,6 +6,8 @@ tests never go to the network."""
 from __future__ import annotations
 
 import json
+import os
+import urllib.error
 from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -20,7 +22,9 @@ from test_personal_bests import (
     signed_up,
 )
 
+import shaperoute_api.pitches as pitches_module
 from shaperoute_api.db import Database
+from shaperoute_api.overpass_budget import OverpassBudget
 from shaperoute_api.pitches import (
     CELL_DEG,
     KEEP_DAYS,
@@ -115,6 +119,15 @@ class Clock:
 @pytest.fixture
 def overpass() -> FakeOverpass:
     return FakeOverpass()
+
+
+@pytest.fixture(autouse=True)
+def own_budget(monkeypatch: pytest.MonkeyPatch) -> OverpassBudget:
+    """Each test its own budget of Overpass requests (part C5), not the
+    process's: the tests of a minute would use it up."""
+    budget = OverpassBudget(calls_per_minute=1000)
+    monkeypatch.setattr(pitches_module, "BUDGET", budget)
+    return budget
 
 
 @pytest.fixture
@@ -226,10 +239,12 @@ def test_overpass_is_asked_once_a_cell_for_thirty_days(
     pitches.near(START)
     pitches.near((START[0] + 0.001, START[1] + 0.001))
     assert len(overpass.queries) == 1
-    clock.at = NOW + timedelta(days=KEEP_DAYS) - timedelta(minutes=1)
+    # Thirty days from the day it was asked (the file keeps the day alone).
+    day = NOW.replace(hour=0)
+    clock.at = day + timedelta(days=KEEP_DAYS) - timedelta(minutes=1)
     pitches.near(START)
     assert len(overpass.queries) == 1
-    clock.at = NOW + timedelta(days=KEEP_DAYS, minutes=1)
+    clock.at = day + timedelta(days=KEEP_DAYS, minutes=1)
     pitches.near(START)
     assert len(overpass.queries) == 2
 
@@ -272,6 +287,57 @@ def test_an_answer_without_elements_is_no_answer(tmp_path: Path, clock: Clock) -
 
     with pytest.raises(PitchesUnavailable):
         Pitches(tmp_path, clock, odd).near(START)
+
+
+def test_a_runtime_error_is_no_answer_and_is_not_kept(
+    tmp_path: Path, clock: Clock
+) -> None:
+    # What Overpass sends when out of time or of memory: 200, no elements,
+    # and the error in the remark. Not an empty cell for thirty days.
+    queries: list[str] = []
+
+    def tired(query: str) -> dict[str, Any]:
+        queries.append(query)
+        return {
+            "elements": [],
+            "remark": 'runtime error: Query timed out in "query" at line 1.',
+        }
+
+    pitches = Pitches(
+        tmp_path, clock, tired, Misses(clock=lambda: clock.at.timestamp())
+    )
+    for _ in range(2):
+        with pytest.raises(PitchesUnavailable):
+            pitches.near(START)
+    assert len(queries) == 1
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_the_cells_older_than_thirty_days_are_deleted(
+    pitches: Pitches, clock: Clock
+) -> None:
+    folder = pitches.folder
+    pitches.near(START)
+    (kept,) = folder.iterdir()
+    # The time on the disk is the day alone, not the minute of the request.
+    day = NOW.replace(hour=0)
+    assert json.loads(kept.read_text(encoding="utf-8"))["fetched_at"] == (
+        day.isoformat()
+    )
+    assert kept.stat().st_mtime == day.timestamp()
+    left = folder / "1_1.part"
+    left.write_text("{", encoding="utf-8")
+    os.utime(left, (day.timestamp(), day.timestamp()))
+    fresh = folder / "2_2.json"
+    fresh.write_text("{}", encoding="utf-8")
+    later = NOW + timedelta(days=KEEP_DAYS + 1)
+    os.utime(fresh, (later.timestamp(), later.timestamp()))
+    clock.at = later
+    # Writing another cell sweeps the old ones and keeps the fresh one.
+    pitches.near((START[0] + 5 * CELL_DEG, START[1]))
+    assert not kept.exists() and not left.exists()
+    assert fresh.exists()
+    assert len(list(folder.iterdir())) == 2
 
 
 # --- The endpoint ---
@@ -333,3 +399,73 @@ def test_get_pitches_wants_a_point(
 ) -> None:
     me = signed_up(served, 1)
     assert served.get("/pitches", params=params, headers=me).status_code == 422
+
+
+# --- The budget of Overpass requests (part C5) ---
+
+
+def test_a_kept_cell_takes_nothing_from_the_budget(
+    tmp_path: Path, overpass: FakeOverpass, clock: Clock
+) -> None:
+    budget = OverpassBudget(calls_per_minute=1, clock=lambda: 0.0)
+    misses = Misses(clock=lambda: clock.at.timestamp())
+    pitches = Pitches(tmp_path, clock, overpass, misses, budget=budget)
+    pitches.near(START)
+    assert not budget.take()
+    # The budget is over; the cell on disk is answered as before.
+    for _ in range(5):
+        assert pitches.near(START)
+    assert len(overpass.queries) == 1
+
+
+def test_no_budget_is_503_and_the_cell_is_not_left_alone(
+    tmp_path: Path, overpass: FakeOverpass, clock: Clock
+) -> None:
+    now = [0.0]
+    budget = OverpassBudget(calls_per_minute=1, clock=lambda: now[0])
+    misses = Misses(clock=lambda: clock.at.timestamp())
+    pitches = Pitches(tmp_path, clock, overpass, misses, budget=budget)
+    pitches.near(START)
+    far = (START[0] + 10 * CELL_DEG, START[1])
+    with pytest.raises(PitchesUnavailable, match="budget"):
+        pitches.near(far)
+    assert len(overpass.queries) == 1
+    assert not misses.recent(cell_of(far))
+    # The minute after, the cell is asked.
+    now[0] += 61
+    pitches.near(far)
+    assert len(overpass.queries) == 2
+
+
+def test_overpass_answering_429_or_504_stops_the_budget(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    for status in (429, 504):
+
+        def refused(*args: Any, code: int = status, **kwargs: Any) -> Any:
+            raise urllib.error.HTTPError(
+                "http://overpass", code, "No", {}, None  # type: ignore[arg-type]
+            )
+
+        monkeypatch.setattr(pitches_module.urllib.request, "urlopen", refused)
+        budget = OverpassBudget()
+        with pytest.raises(PitchesUnavailable, match=str(status)):
+            pitches_module.overpass("[out:json];", budget=budget)
+        assert not budget.take()
+
+
+def test_the_real_request_backs_off_the_pitches_own_budget(
+    tmp_path: Path, clock: Clock, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def busy(*args: Any, **kwargs: Any) -> Any:
+        raise urllib.error.HTTPError(
+            "http://overpass", 504, "Busy", {}, None  # type: ignore[arg-type]
+        )
+
+    monkeypatch.setattr(pitches_module.urllib.request, "urlopen", busy)
+    budget = OverpassBudget()
+    misses = Misses(clock=lambda: clock.at.timestamp())
+    pitches = Pitches(tmp_path, clock, misses=misses, budget=budget)
+    with pytest.raises(PitchesUnavailable, match="504"):
+        pitches.near(START)
+    assert not budget.take()

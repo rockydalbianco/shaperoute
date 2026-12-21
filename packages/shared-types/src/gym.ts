@@ -247,6 +247,40 @@ export interface GymPlanItem {
   incline_pct?: number;
   level?: number;
   floors?: number;
+  /** The superset or circuit it is part of (TASK-613, ADR-0483); absent
+   * from an exercise done on its own, and from an API older than it. An
+   * app older than it reads the plan and does its exercises in order. */
+  group?: GymPlanGroup;
+}
+
+/** The two kinds of a group of exercises done in turn (TASK-613, ADR-0483):
+ * a superset of 2–3, a circuit of 3–10. */
+export const GYM_PLAN_GROUP_KINDS = ["superset", "circuit"] as const;
+export type GymPlanGroupKind = (typeof GYM_PLAN_GROUP_KINDS)[number];
+
+/** How many exercises a group of each kind has, at least and at most. */
+export const GYM_PLAN_GROUP_SIZES: Readonly<
+  Record<GymPlanGroupKind, { min: number; max: number }>
+> = {
+  superset: { min: 2, max: 3 },
+  circuit: { min: 3, max: 10 },
+};
+
+/** The most groups a list of exercises has (30 exercises, 2 a group). */
+export const MAX_GYM_PLAN_GROUPS = 15;
+
+/** A superset or a circuit (mirrors gym_plans.py `GymPlanGroupBody`): the
+ * same on every item of it. Its items are consecutive in their list, of
+ * its kind's size, and have the same `sets`: the rounds. */
+export interface GymPlanGroup {
+  /** 1–15, once in a list: which group of the list. */
+  n: number;
+  kind: GymPlanGroupKind;
+  /** A circuit's change between its stations, 0–120 s; never a
+   * superset's, which goes straight to the next exercise. */
+  change_s?: number;
+  /** The rest after a round, 10–600 s; absent: the one chosen last. */
+  rest_s?: number;
 }
 
 /** PUT /me/gym-plans/{key}: a plan without its key. Sent older than the one
@@ -454,7 +488,22 @@ export interface GymProgram {
   /** How its days adapted to the answers (TASK-488, ADR-0396); absent from
    * a plan nobody answered for, and from an API older than it. */
   adapt?: GymPlanAdapt;
+  /** A shape every run (TASK-600, ADR-0466): the table the phone works out
+   * each run's shape from. Only with a `target` run of 5 km, 10 km or the
+   * half (the API drops it otherwise); absent from a plan without, and from
+   * an API older than it. */
+  shapes?: GymPlanShapeSet;
 }
+
+/** The tables of shapes of a plan's runs (mirrors gym_plans.py
+ * `ShapeSet`): a table changed later is a new name, so a plan already made
+ * keeps its shapes. */
+export const GYM_PLAN_SHAPE_SETS = ["v1"] as const;
+export type GymPlanShapeSet = (typeof GYM_PLAN_SHAPE_SETS)[number];
+
+/** The runs a plan with shapes leads to (mirrors gym_plans.py
+ * `SHAPE_TARGETS_M`): 5 km, 10 km, the half marathon. */
+export const GYM_PLAN_SHAPE_TARGETS_M = [5000, 10_000, 21_097] as const;
 
 /** A plan as kept, with the key the phone chose. */
 export interface GymPlan extends GymPlanRequest {

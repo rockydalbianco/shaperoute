@@ -16,6 +16,8 @@ import { useFollowsDoor } from "../social/followsDoor";
 import { keptList } from "../storage/keptList";
 import { gymKey } from "./gymKey";
 import { sessionOn } from "./program";
+import { type DayShape, leadsToShapedRun, shapeOfRun } from "./shapePlan";
+import { SHAPE_PLANS_ON } from "./shapePlansOn";
 import type { WorkoutPlan } from "./workout";
 
 /**
@@ -233,6 +235,9 @@ export type TodayWorkout = {
   outing?: GymPlanOuting;
   /** What the plan leads to, for «Verso i 60 km». */
   target?: GymPlanTarget;
+  /** A run of a plan with shapes (TASK-600, ADR-0466): what it draws, or
+   * null (intervals). Absent from any other day, and with the switch off. */
+  shape?: DayShape | null;
 };
 
 function todayOf(plan: GymPlan, date: Date): TodayWorkout | null {
@@ -258,6 +263,12 @@ function todayOf(plan: GymPlan, date: Date): TodayWorkout | null {
       ...(plan.program.runner === undefined ? {} : { runner: plan.program.runner }),
       ...(found.session.outing === undefined ? {} : { outing: found.session.outing }),
       ...(plan.program.target === undefined ? {} : { target: plan.program.target }),
+      ...(SHAPE_PLANS_ON &&
+      found.session.run !== undefined &&
+      plan.program.shapes !== undefined &&
+      leadsToShapedRun(plan.program)
+        ? { shape: shapeOfRun(plan.program, found.week, found.session.run) }
+        : {}),
     };
   }
   if (!plan.days.includes(isoDay(date)) || plan.items.length === 0) {

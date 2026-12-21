@@ -5,12 +5,16 @@ import { join } from "path";
 
 import approveFollowers from "@shaperoute/shared-types/fixtures/approve-followers.json";
 import commentError from "@shaperoute/shared-types/fixtures/comment-error.json";
+import courtMatchList from "@shaperoute/shared-types/fixtures/court-match-list.json";
 import drawingSki from "@shaperoute/shared-types/fixtures/drawing-ski.json";
 import drawingSleep from "@shaperoute/shared-types/fixtures/drawing-sleep.json";
 import drawingsDetails from "@shaperoute/shared-types/fixtures/drawings-details.json";
 import feedFollowing from "@shaperoute/shared-types/fixtures/feed-following.json";
 import flightBests from "@shaperoute/shared-types/fixtures/flight-bests.json";
 import flightSplit from "@shaperoute/shared-types/fixtures/flight-split.json";
+import golfCourses from "@shaperoute/shared-types/fixtures/golf-courses.json";
+import golfRound from "@shaperoute/shared-types/fixtures/golf-round.json";
+import golfRoundList from "@shaperoute/shared-types/fixtures/golf-round-list.json";
 import groupActivity from "@shaperoute/shared-types/fixtures/group-activity.json";
 import liveView from "@shaperoute/shared-types/fixtures/live-view.json";
 import myDrawingImported from "@shaperoute/shared-types/fixtures/my-drawing-imported.json";
@@ -29,9 +33,12 @@ import { isRecommendedDetail } from "../explore/recommendedRoutes";
 import { isLiveItem, isView } from "../liveShare/liveShareApi";
 import { isRunPost } from "./activities";
 import { isApproveFollowersSwitch } from "./approveFollowers";
+import { isCourtMatchList } from "./courtMatches";
 import { isDrawing, isDrawingsPage, isMyDrawing } from "./drawings";
 import { isFeedPage } from "./feed";
 import { isFlightBests } from "./flightBests";
+import { isGolfCourses } from "./golfCourses";
+import { isGolfRound, isGolfRoundList } from "./golfRounds";
 import { isResortPostsPage } from "./resortFollows";
 import { isApiError, isRouteJob, isRouteResult, withKnownTurns } from "./routes";
 import { isFlightSplit } from "./runStats";
@@ -51,6 +58,10 @@ type Guard = (body: unknown) => boolean;
 const ANSWERS: readonly [name: string, fixture: unknown, guard: Guard][] = [
   ["approve-followers", approveFollowers, isApproveFollowersSwitch],
   ["comment-error", commentError, isApiError],
+  ["court-match-list", courtMatchList, isCourtMatchList],
+  ["golf-courses", golfCourses, isGolfCourses],
+  ["golf-round", golfRound, isGolfRound],
+  ["golf-round-list", golfRoundList, isGolfRoundList],
   ["new-account-error", newAccountError, isApiError],
   ["drawing-ski", drawingSki, isDrawing],
   ["drawing-sleep", drawingSleep, isDrawing],
@@ -108,6 +119,22 @@ const NOT_READ_BY_THE_APP = new Set([
   "strava-send-post",
   // No app screen asks for the sign-in providers yet.
   "sign-in-providers",
+  // Nor have the live cheers of who is active (TASK-592 part E2 reads them).
+  "live-cheer-pref",
+  "live-cheers",
+  // Nor has the «started» bell (TASK-592 part E reads it).
+  "live-bell",
+  // The safety check-in has no app screen yet (TASK-597 part C reads them).
+  "safety-checkin",
+  "safety-contacts",
+  "safety-live-view",
+  "safety-requests",
+  // Nor does any app plan sailing yet (TASK-533 part G3 reads it).
+  "api-error-sea-distance",
+  // No app screen shows a repeating outing yet (TASK-610 part B2 reads it).
+  "group-run-series",
+  // Nor have the courts near a point (TASK-552 part J2 reads them).
+  "courts",
 ]);
 
 const isRequestOrPush = (name: string): boolean => /request|push-data/.test(name);

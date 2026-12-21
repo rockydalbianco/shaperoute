@@ -8,12 +8,16 @@ from __future__ import annotations
 
 import io
 import json
+import logging
+import threading
+import time
 import zipfile
 from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
 import pytest
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from test_drawings import (
     OTHER_EMAIL,
@@ -29,6 +33,8 @@ from test_drawings import (
 )
 from test_push import put_token
 
+from shaperoute_api import __main__ as entry
+from shaperoute_api import data_copy
 from shaperoute_api.data_copy import (
     USER_COLUMNS,
     Archive,
@@ -38,7 +44,7 @@ from shaperoute_api.data_copy import (
     read_catalog,
     unclassified,
 )
-from shaperoute_api.db import Database
+from shaperoute_api.db import DATABASE_VARIABLE, Database
 from shaperoute_api.media_files import MediaFolder
 from shaperoute_api.message_media import MessageMedia, install_message_media
 
@@ -162,6 +168,109 @@ def test_a_copy_is_asked_made_told_and_downloaded(
     manifest = json.loads(archive.read("manifest.json"))
     assert manifest["runs"] == 1
     assert manifest["left_out"] == []
+
+
+def test_the_contacts_of_one_s_safety_check_ins_are_in_the_copy(
+    client: TestClient,
+    copies: DataCopies,
+    database: Database,  # noqa: F811
+) -> None:
+    # TASK-597 part A3: the addresses typed for each check-in are the
+    # owner's, though the table's only column on users is a contact's.
+    me = signed_up(client)
+    stranger = signed_up(client, email=OTHER_EMAIL, username="other_one")
+    with database.connect() as conn:
+        mine = conn.execute(
+            "INSERT INTO live_shares (user_id, activity, created_at, expires_at)"
+            " SELECT id, 'running', now(), now() + interval '1 hour' FROM users"
+            " WHERE email = %s RETURNING id",
+            (OWNER_EMAIL,),
+        ).fetchone()
+        theirs = conn.execute(
+            "INSERT INTO live_shares (user_id, activity, created_at, expires_at)"
+            " SELECT id, 'running', now(), now() + interval '1 hour' FROM users"
+            " WHERE email = %s RETURNING id",
+            (OTHER_EMAIL,),
+        ).fetchone()
+        assert mine is not None and theirs is not None
+        for share, address in (
+            (mine["id"], "anna@example.com"),
+            (theirs["id"], "zoe@example.com"),
+        ):
+            conn.execute(
+                "INSERT INTO safety_checkins (share_id, back_by, utc_offset_min,"
+                " language, quiet_from, armed_at, updated_at)"
+                " VALUES (%s, now() + interval '30 minutes', 60, 'it', now(),"
+                " now(), now())",
+                (share,),
+            )
+            conn.execute(
+                "INSERT INTO safety_checkin_contacts (share_id, n, email)"
+                " VALUES (%s, 1, %s)",
+                (share, address),
+            )
+    assert stranger
+    assert client.post("/me/data-copy", headers=me).status_code == 202
+    made(copies)
+    rows = table(zipped(client, me), "safety_checkin_contacts")
+    assert [row["email"] for row in rows] == ["anna@example.com"]
+
+
+def test_the_gallery_consents_are_in_the_copy(
+    client: TestClient, copies: DataCopies
+) -> None:
+    """«Public gallery» (TASK-596 part A): when it was turned on, and a
+    drawing taken out, are the account's own columns: copied with no line
+    in USER_COLUMNS."""
+    me = signed_up(client)
+    saved(client, me)
+    drawing_id = drawn(client, me)["id"]
+    on = client.put("/me/gallery", json={"gallery": True, "adult": True}, headers=me)
+    assert on.status_code == 200, on.text
+    out = client.put(
+        f"/drawings/{drawing_id}/gallery", json={"in_gallery": False}, headers=me
+    )
+    assert out.json() == {"gallery": "out"}
+    assert client.post("/me/data-copy", headers=me).status_code == 202
+    made(copies)
+    archive = zipped(client, me)
+    (user,) = table(archive, "users")
+    assert user["gallery_since"] is not None
+    (drawing,) = table(archive, "drawings")
+    assert drawing["gallery_out"] is True
+    assert drawing["gallery_review"] is None
+
+
+def test_a_cheer_in_the_copy_says_nothing_of_the_live_or_of_its_alert(
+    client: TestClient,
+    copies: DataCopies,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    """A cheer on the Live map (TASK-592): who sent it has whom, which and
+    when. Not the live's id, which the map never gave to a stranger, nor
+    when the owner was told, which would say whether the cheers were
+    muted."""
+    me, them = signed_up(client), other(client)
+    live = "0b6f6d0e-6c1b-4f0e-9a51-7f3f0c9f2a11"
+    with database.connect() as conn:
+        conn.execute(
+            "INSERT INTO live_cheers"
+            " (id, share_id, to_user_id, from_user_id, cheer, created_at, alerted_at)"
+            " SELECT gen_random_uuid(), %s, t.id, f.id, 'bravo', %s, %s"
+            " FROM users f, users t WHERE f.email = %s AND t.email = %s",
+            (live, wall.t, wall.t, OWNER_EMAIL, OTHER_EMAIL),
+        )
+    for who in (me, them):
+        assert client.post("/me/data-copy", headers=who).status_code == 202
+    made(copies)
+    for who in (me, them):
+        archive = zipped(client, who)
+        (cheer,) = table(archive, "live_cheers")
+        assert cheer["cheer"] == "bravo"
+        assert cheer["created_at"] is not None
+        assert "share_id" not in cheer and "alerted_at" not in cheer
+        assert live.encode() not in everything(archive)
 
 
 def test_one_copy_a_day(client: TestClient, wall: WallClock) -> None:  # noqa: F811
@@ -298,3 +407,114 @@ def test_photos_past_the_cap_are_left_out(tmp_path: Path) -> None:
         assert "photos/large.jpg" not in written.namelist()
         manifest = json.loads(written.read("manifest.json"))
     assert manifest["left_out"] == ["photos/large.jpg"]
+
+
+# --- The round and the app's life (TASK-606 part C) ---
+
+
+def not_quiet(caplog: pytest.LogCaptureFixture) -> list[str]:
+    return [
+        r.getMessage()
+        for r in caplog.records
+        if r.name == "shaperoute_api.data_copy" and r.levelno >= logging.WARNING
+    ]
+
+
+def test_the_round_lives_and_ends_with_the_app(
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    copies: DataCopies,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    app = FastAPI()
+    install_data_copy(app, copies)
+    worker = DataCopyRound(copies)
+    worker.run_with(app)
+    with caplog.at_level(logging.DEBUG, logger="shaperoute_api.data_copy"):
+        # No thread before the app serves: an app built and never served
+        # (the start's own tests) leaves nothing behind.
+        assert worker._thread is None
+        with TestClient(app):
+            assert worker._thread is not None and worker._thread.is_alive()
+            thread = worker._thread
+        # Stopped before what the app opened is closed.
+        assert worker._thread is None
+        assert not thread.is_alive()
+    assert not_quiet(caplog) == []
+
+
+def test_after_the_stop_not_one_more_look(
+    database: Database,  # noqa: F811
+    copies: DataCopies,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(data_copy, "LOOK_EVERY_S", 0.02)
+    app = FastAPI()
+    install_data_copy(app, copies)
+    worker = DataCopyRound(copies)
+    looks: list[int] = []
+    real = worker.once
+
+    def once() -> bool:
+        looks.append(1)
+        return real()
+
+    monkeypatch.setattr(worker, "once", once)
+    worker.run_with(app)
+    with TestClient(app):
+        deadline = time.monotonic() + 10
+        while len(looks) < 3 and time.monotonic() < deadline:
+            time.sleep(0.02)
+        assert len(looks) >= 3
+    seen = len(looks)
+    time.sleep(0.2)
+    assert len(looks) == seen
+
+
+def test_a_start_without_serving_leaves_no_round(
+    database_url: str,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    # The start's own tests fake uvicorn: no lifespan, so no thread.
+    monkeypatch.setattr(entry.uvicorn, "run", lambda app, host, port, **_: None)
+    monkeypatch.setenv(DATABASE_VARIABLE, database_url)
+    before = {t.ident for t in threading.enumerate() if t.name == "data-copies"}
+    entry.main(["--no-insights", "--media-dir", str(tmp_path)])
+    after = {t.ident for t in threading.enumerate() if t.name == "data-copies"}
+    assert after == before
+
+
+def test_any_other_failure_is_still_an_error(
+    copies: DataCopies,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    def broken() -> bool:
+        raise RuntimeError("a disk full")
+
+    monkeypatch.setattr(copies, "make_next", broken)
+    with caplog.at_level(logging.DEBUG, logger="shaperoute_api.data_copy"):
+        assert DataCopyRound(copies).once() is True
+    assert not_quiet(caplog) == ["data copies: the round failed"]
+
+
+def test_a_pool_closed_under_the_round_ends_it_quietly(
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    tmp_path: Path,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    # An app stopped without its lifespan: the pool closes, the round sees it.
+    pooled = Database(database.url).pooled(min_size=1, max_size=1)
+    closed = DataCopies(pooled, tmp_path, wall)
+    pooled.close()
+    worker = DataCopyRound(closed)
+    with caplog.at_level(logging.DEBUG, logger="shaperoute_api.data_copy"):
+        assert worker.once() is False
+        worker.start()
+        assert worker._thread is not None
+        worker._thread.join(timeout=10)
+        assert not worker._thread.is_alive()
+    assert not_quiet(caplog) == []
+    assert "the round ends" in caplog.text

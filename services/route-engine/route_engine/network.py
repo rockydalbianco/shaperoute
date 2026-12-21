@@ -60,6 +60,7 @@ from route_engine.networks.bike import (  # noqa: F401 - imported from here
 from route_engine.networks.foot import FOOT_FILTER, FOOT_NETWORK_NAME
 from route_engine.networks.foot import NETWORK as FOOT_NETWORK
 from route_engine.overpass_address import reachable
+from route_engine.quality import PREFER, factor, tagged
 from route_engine.sidewalks import NamedRoad
 
 log = logging.getLogger(__name__)
@@ -953,6 +954,13 @@ def _corridor_costs(
     contour instead of cutting through the shape.
     """
     steps, which, lengths = _edge_steps(graph)
+    prefer = PREFER.get()
+    if prefer and tagged(graph.graph):
+        # What the request prefers (TASK-601): a metre of a busy road
+        # without a sidewalk costs more, one free of cars less. Nothing
+        # preferred, or a graph built before its edges kept the tags: the
+        # lengths as they are, the same floats as before.
+        lengths = lengths * _edge_factors(graph, prefer)
     if weight > 0:
         # Edges share their ends, and each road runs both ways: every
         # distinct point once (TASK-063).
@@ -1122,6 +1130,24 @@ def _distinct_samples(graph: Graph) -> tuple[np.ndarray, np.ndarray]:
 def _work_out_distinct(graph: Graph) -> tuple[np.ndarray, np.ndarray]:
     points, rows = np.unique(_edge_samples(graph), axis=0, return_inverse=True)
     return points, rows.reshape(-1)
+
+
+# The quality factor of each edge (TASK-601), in `graph.edges()` order, for
+# each set of preferences a graph was weighed with.
+_factors_kept: weakref.WeakKeyDictionary[
+    Graph, tuple[object, dict[frozenset[str], np.ndarray]]
+] = weakref.WeakKeyDictionary()
+
+
+def _edge_factors(graph: Graph, prefer: frozenset[str]) -> np.ndarray:
+    """quality.factor of each edge of `graph` with `prefer`, kept while the
+    graph stays as it is."""
+    per_prefer = _kept(_factors_kept, graph, lambda _: {})
+    if prefer not in per_prefer:
+        per_prefer[prefer] = np.array(
+            [factor(data, prefer) for _, _, data in graph.edges(data=True)]
+        )
+    return per_prefer[prefer]
 
 
 # The u→v steps of each graph (TASK-063): a zone has 100 000 edges and

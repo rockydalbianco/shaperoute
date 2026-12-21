@@ -48,6 +48,8 @@ import { PlayRow } from "./src/game/PlayRow";
 import { onOpenPlay } from "./src/game/unlocks";
 import { useRecordAsked } from "./src/groupRuns/recordDoor";
 import { GymWorkoutHost } from "./src/gym/GymWorkoutHost";
+import { WorkoutBar } from "./src/gym/WorkoutBar";
+import type { DayShape } from "./src/gym/shapePlan";
 import { IndoorMatchHost } from "./src/match/IndoorMatchHost";
 import { useIndoorHandover } from "./src/match/useIndoorHandover";
 import { PoolSwimHost } from "./src/pool/PoolSwimHost";
@@ -149,6 +151,7 @@ import { DrawHero } from "./src/route/DrawHero";
 import { DrawButton, RouteChoice, RouteOutcome } from "./src/route/RoutePanel";
 import { averagePace } from "./src/route/runTime";
 import { WaitingShape } from "./src/route/ShapeGhost";
+import { usePlanDay, useDrawShapeAsker } from "./src/route/drawShapeDoor";
 import { shapeName, toShape } from "./src/route/shapeWords";
 import { announcePick } from "./src/route/SurprisePill";
 import type { SurprisePick } from "./src/route/surprisePick";
@@ -190,6 +193,8 @@ import { type ShellPage, TabShell } from "./src/tabs/TabShell";
 import { StretchReminder } from "./src/screens/StretchReminder";
 import { clearSkiDay, queueSkiDay } from "./src/ski/skiDayStore";
 import { useSkiDayOutbox } from "./src/ski/useSkiDayOutbox";
+import { useLiveMapAtStart } from "./src/liveMap/useLiveMapAtStart";
+import { MorningReadyLayer } from "./src/readiness/MorningReadyLayer";
 import { MorningStretchLayer } from "./src/stretch/MorningStretchLayer";
 import { StretchScreen } from "./src/stretch/StretchScreen";
 import {
@@ -258,10 +263,18 @@ import { StretchToday } from "./src/stretch/StretchToday";
 import { YogaPractice } from "./src/yoga/YogaPractice";
 import { YogaTabIcon } from "./src/yoga/YogaTabIcon";
 import { YogaToday } from "./src/yoga/YogaToday";
+import { GolfPage } from "./src/golf/GolfPage";
+import { GolfTabIcon } from "./src/golf/GolfTabIcon";
+import { GolfToday } from "./src/golf/GolfToday";
+import { isGolfRound } from "./src/golf/golfMode";
+import { BasketPage } from "./src/match/BasketPage";
+import { BasketToday } from "./src/match/BasketToday";
+import { TennisPage } from "./src/match/TennisPage";
+import { TennisToday } from "./src/match/TennisToday";
 import { MatchesPage } from "./src/match/MatchesPage";
 import { MatchesTabIcon } from "./src/match/MatchesTabIcon";
 import { MatchesToday } from "./src/match/MatchesToday";
-import { isMatchSport } from "./src/match/matchSport";
+import { isMatchesModeSport } from "./src/match/courtSport";
 
 /** A route without directions: one list, so navigation does not restart. */
 const NO_DIRECTIONS: Direction[] = [];
@@ -506,6 +519,9 @@ function MuW() {
   } = useActivitiesDoor();
   // The resort, snow and gear of the days of skiing saved (TASK-406 D2).
   useSkiDayOutbox();
+  // Who chose the Live map goes on it when an activity starts (TASK-592
+  // part D); nothing while LIVE_MAP_ON is off.
+  useLiveMapAtStart();
   // The time under the distance of «Draw» (TASK-361): the pace of the last
   // runs saved, or a usual one.
   const pace = useMemo(() => averagePace(savedRuns), [savedRuns]);
@@ -531,7 +547,13 @@ function MuW() {
     mode === "outings" || mode === "water" ? outingActivityOf(barSport) : null;
   // The sport of the football and five-a-side mode (TASK-552 part B4b);
   // null in any other.
-  const matchesSport = mode === "matches" && isMatchSport(barSport) ? barSport : null;
+  // Basketball, tennis and padel too while their matches are on (parts
+  // D2b, H2b).
+  const matchesSport =
+    mode === "matches" && isMatchesModeSport(barSport) ? barSport : null;
+  // Golf in the same mode while its rounds are on (part C4): «Today» and
+  // «Rounds».
+  const golfMode = mode === "matches" && isGolfRound(barSport);
   const pages: readonly Screen[] = barPagesOf(barSport);
   useEffect(() => {
     void refreshGameCatalog(API_URL);
@@ -662,6 +684,20 @@ function MuW() {
   const distance = useDrawDistance(sportActivity);
   const distanceM = distance.metres;
   const [wordText, setWordText] = useState("");
+  // A run of a plan with shapes opens «Draw» with its shape or word
+  // (TASK-600, ADR-0466); its day, for a shape that does not fit.
+  useDrawShapeAsker(
+    useCallback((chosen: DayShape) => {
+      if (chosen.kind === "word") {
+        setKind("word");
+        setWordText(chosen.word);
+      } else {
+        setKind("shape");
+        setShapeText(shapeName(chosen.shape));
+      }
+    }, []),
+  );
+  const planDay = usePlanDay();
   const wordCheck = checkWord(wordText, distanceM, sportActivity);
   const [letterStyle, setLetterStyle] = useState<LetterStyle>("round");
   // The pen lifted between the letters (TASK-198), on until switched off:
@@ -2029,6 +2065,8 @@ function MuW() {
         ) : (
           <RouteOutcome
             view={shown}
+            planDay={planDay}
+            onRecordFreely={() => setScreen("run")}
             onCancel={() => {
               cancel();
               setScreen(fromCanvas ? "canvas" : "choose");
@@ -2130,6 +2168,9 @@ function MuW() {
       <MorningStretchLayer
         blocked={stretching || screen === "run" || screen === "navigate"}
       />
+      {/* The morning notification of «Ready today?» kept as its setting
+          says (TASK-603 part B3); shows nothing. */}
+      <MorningReadyLayer />
       {/* Over the map, opposite the way back: keep the route shown. */}
       <FavoriteHeart route={onMap} />
       {page !== -1 && (
@@ -2379,6 +2420,7 @@ function MuW() {
                       apiUrl={API_URL}
                       near={start?.point ?? null}
                       activity={sportActivity}
+                      drawAgainDoor={drawAgainDoor}
                       onOpen={(route) => {
                         closeExplore();
                         openExplored(route);
@@ -2617,8 +2659,34 @@ function MuW() {
                     },
               // The football and five-a-side mode's own pages (TASK-552 part
               // B4b, ADR-0436): only while MATCHES_ON puts the sport in it.
-              matches:
-                matchesSport === null
+              matches: golfMode
+                ? {
+                    choose: {
+                      title: t("Today"),
+                      label: t("Today"),
+                      face: (selected) => (
+                        <GolfTabIcon name="today" selected={selected} />
+                      ),
+                      render: () => (
+                        <GolfToday
+                          onRecord={() => {
+                            Keyboard.dismiss();
+                            setScreen("run");
+                          }}
+                        />
+                      ),
+                    },
+                    matches: {
+                      title: t("Rounds"),
+                      label: t("Rounds"),
+                      face: (selected) => (
+                        <GolfTabIcon name="rounds" selected={selected} />
+                      ),
+                      lazy: true,
+                      render: () => <GolfPage />,
+                    },
+                  }
+                : matchesSport === null
                   ? undefined
                   : {
                       choose: {
@@ -2631,15 +2699,19 @@ function MuW() {
                             selected={selected}
                           />
                         ),
-                        render: () => (
-                          <MatchesToday
-                            sport={matchesSport}
-                            onRecord={() => {
-                              Keyboard.dismiss();
-                              setScreen("run");
-                            }}
-                          />
-                        ),
+                        render: () => {
+                          const onRecord = () => {
+                            Keyboard.dismiss();
+                            setScreen("run");
+                          };
+                          return matchesSport === "basketball" ? (
+                            <BasketToday onRecord={onRecord} />
+                          ) : matchesSport === "tennis" || matchesSport === "padel" ? (
+                            <TennisToday sport={matchesSport} onRecord={onRecord} />
+                          ) : (
+                            <MatchesToday sport={matchesSport} onRecord={onRecord} />
+                          );
+                        },
                       },
                       matches: {
                         title: t("Matches"),
@@ -2652,7 +2724,14 @@ function MuW() {
                           />
                         ),
                         lazy: true,
-                        render: () => <MatchesPage sport={matchesSport} />,
+                        render: () =>
+                          matchesSport === "basketball" ? (
+                            <BasketPage />
+                          ) : matchesSport === "tennis" || matchesSport === "padel" ? (
+                            <TennisPage sport={matchesSport} />
+                          ) : (
+                            <MatchesPage sport={matchesSport} />
+                          ),
                       },
                     },
               // The Stretching mode's own pages (TASK-526 part B, ADR-0421):
@@ -2717,6 +2796,8 @@ function MuW() {
           B), over everything until saved. Out of the map's card, which has
           nothing while «Draw» shows: «Start workout» there opened nothing. */}
       <GymWorkoutHost />
+      {/* That workout made small, a bar over the app (TASK-633). */}
+      <WorkoutBar />
       {/* A stretching session of the sport «Stretching» (TASK-475 part B). */}
       <StretchSessionHost />
       <PoolSwimHost />

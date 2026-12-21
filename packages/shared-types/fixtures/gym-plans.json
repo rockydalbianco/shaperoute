@@ -359,6 +359,148 @@
           "climb_m": 1000
         }
       }
+    },
+    {
+      "key": "pl00000000000007",
+      "name": "Toward 10 km with shapes",
+      "days": [2, 4, 7],
+      "position": 6,
+      "updated_at": "2026-12-08T10:00:00Z",
+      "items": [],
+      "program": {
+        "starts_on": "2026-12-07",
+        "weeks": 8,
+        "mode": "same",
+        "step_kg": 0,
+        "sessions": [
+          {
+            "day": 2,
+            "name": "Easy run · 4 km",
+            "items": [],
+            "run": {
+              "kind": "easy",
+              "distance_m": 4000
+            }
+          },
+          {
+            "day": 4,
+            "name": "Intervals · 6 × 400 m",
+            "items": [],
+            "run": {
+              "kind": "intervals",
+              "reps": 6,
+              "rep_m": 400
+            }
+          },
+          {
+            "day": 7,
+            "name": "Long run · 6 km",
+            "items": [],
+            "run": {
+              "kind": "long",
+              "distance_m": 6000
+            }
+          }
+        ],
+        "custom": [],
+        "runner": {
+          "pace_10k_s": 360,
+          "long_m": 6000
+        },
+        "target": {
+          "sport": "run",
+          "distance_m": 10000
+        },
+        "shapes": "v1"
+      }
+    },
+    {
+      "key": "pl00000000000008",
+      "name": "Supersets and a circuit",
+      "days": [1, 5],
+      "position": 7,
+      "updated_at": "2026-12-21T09:00:00Z",
+      "items": [
+        {
+          "exercise": "bench_press",
+          "kind": "load",
+          "sets": 3,
+          "reps": 10,
+          "load_kg": 50,
+          "group": {
+            "n": 1,
+            "kind": "superset",
+            "rest_s": 90
+          }
+        },
+        {
+          "exercise": "barbell_row",
+          "kind": "load",
+          "sets": 3,
+          "reps": 10,
+          "load_kg": 40,
+          "group": {
+            "n": 1,
+            "kind": "superset",
+            "rest_s": 90
+          }
+        },
+        {
+          "exercise": "overhead_press",
+          "kind": "load",
+          "sets": 3,
+          "reps": 8,
+          "load_kg": 30
+        },
+        {
+          "exercise": "burpee",
+          "kind": "bodyweight",
+          "sets": 2,
+          "reps": 10,
+          "group": {
+            "n": 2,
+            "kind": "circuit",
+            "change_s": 15,
+            "rest_s": 120
+          }
+        },
+        {
+          "exercise": "mountain_climber",
+          "kind": "timed",
+          "sets": 2,
+          "duration_s": 40,
+          "group": {
+            "n": 2,
+            "kind": "circuit",
+            "change_s": 15,
+            "rest_s": 120
+          }
+        },
+        {
+          "exercise": "push_up",
+          "kind": "bodyweight",
+          "sets": 2,
+          "reps": 12,
+          "group": {
+            "n": 2,
+            "kind": "circuit",
+            "change_s": 15,
+            "rest_s": 120
+          }
+        },
+        {
+          "exercise": "plank",
+          "kind": "timed",
+          "sets": 2,
+          "duration_s": 45,
+          "group": {
+            "n": 2,
+            "kind": "circuit",
+            "change_s": 15,
+            "rest_s": 120
+          }
+        }
+      ]
     }
   ]
 }

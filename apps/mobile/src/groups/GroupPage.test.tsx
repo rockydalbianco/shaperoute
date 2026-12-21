@@ -8,9 +8,11 @@ import feed from "@shaperoute/shared-types/fixtures/feed.json";
 import detail from "@shaperoute/shared-types/fixtures/group.json";
 import members from "@shaperoute/shared-types/fixtures/group-members.json";
 import outings from "@shaperoute/shared-types/fixtures/group-outings.json";
+import shape from "@shaperoute/shared-types/fixtures/group-shape.json";
+import shapes from "@shaperoute/shared-types/fixtures/group-shapes.json";
 import session from "@shaperoute/shared-types/fixtures/session.json";
 import type { GroupDetail, Session } from "@shaperoute/shared-types";
-import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, within } from "@testing-library/react-native";
 import { Alert } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
@@ -19,6 +21,15 @@ import { DrawingsContext, type DrawingsDoor } from "../social/drawingsDoor";
 import { FollowsContext } from "../social/followsDoor";
 import { askedGroup, closeGroupPage } from "./groupDoor";
 import { GroupPage } from "./GroupPage";
+
+// The group shapes (TASK-602 part B) are off until their switch-on part; the
+// tests that try them turn the switch on.
+let mockShapesOn = false;
+jest.mock("../groupShapes/groupShapesOn", () => ({
+  get GROUP_SHAPES_ON() {
+    return mockShapesOn;
+  },
+}));
 
 // A card of «Feed» is tried in its own tests: here, its title.
 jest.mock("../feed/FeedPost", () => {
@@ -78,7 +89,8 @@ async function shown(
   {
     onBack = jest.fn(),
     open = jest.fn(),
-  }: { onBack?: jest.Mock; open?: jest.Mock } = {},
+    shapeId,
+  }: { onBack?: jest.Mock; open?: jest.Mock; shapeId?: string } = {},
 ) {
   const state: AccountState = { status: "signedIn", session: session as Session };
   await render(
@@ -96,7 +108,13 @@ async function shown(
         }}
       >
         <DrawingsContext.Provider value={{ open } as unknown as DrawingsDoor}>
-          <GroupPage groupId={ID} onBack={onBack} fetchFn={fetchFn} apiKey={null} />
+          <GroupPage
+            groupId={ID}
+            shapeId={shapeId}
+            onBack={onBack}
+            fetchFn={fetchFn}
+            apiKey={null}
+          />
         </DrawingsContext.Provider>
       </FollowsContext.Provider>
     </SafeAreaProvider>,
@@ -385,4 +403,53 @@ test("who is outside the group has no «Chat»", async () => {
   await shown(fetchFn);
   await screen.findByTestId("group-join");
   expect(screen.queryByTestId("group-open-chat")).toBeNull();
+});
+
+describe("the group shapes (TASK-602 part B)", () => {
+  const SHAPES: Record<string, Answer> = {
+    ...INSIDE,
+    [`GET /groups/${ID}/shapes`]: { status: 200, body: shapes },
+    [`GET /group-shapes/${shape.id}`]: { status: 200, body: shape },
+  };
+
+  afterEach(() => {
+    mockShapesOn = false;
+  });
+
+  test("off, the page asks nothing of them and shows nothing", async () => {
+    const { fetchFn, calls } = api([ADMIN], SHAPES);
+    await shown(fetchFn);
+    await screen.findByText(ADMIN.name);
+    expect(screen.queryByText("Group shape")).toBeNull();
+    expect(calls.some((c) => c.path.includes("shapes"))).toBe(false);
+  });
+
+  test("on, a member sees the group's shape, and its card opens it over the page", async () => {
+    mockShapesOn = true;
+    const { fetchFn } = api([ADMIN], SHAPES);
+    await shown(fetchFn);
+    expect(await screen.findByText("Group shape")).toBeTruthy();
+    await fireEvent.press(
+      await screen.findByTestId(`group-shape-card-${shapes.shapes[0].id}`),
+    );
+    expect(await screen.findByTestId("group-shape-page")).toBeTruthy();
+    expect(await screen.findByText("Done by bob")).toBeTruthy();
+  });
+
+  test("on, who is not a member sees no shape", async () => {
+    mockShapesOn = true;
+    const { fetchFn, calls } = api([OUTSIDE], SHAPES);
+    await shown(fetchFn);
+    await screen.findByTestId("group-join");
+    expect(screen.queryByText("Group shape")).toBeNull();
+    expect(calls.some((c) => c.path.includes("shapes"))).toBe(false);
+  });
+
+  test("back from the map, the page opens with the shape over it", async () => {
+    mockShapesOn = true;
+    const { fetchFn } = api([ADMIN], SHAPES);
+    await shown(fetchFn, { shapeId: shape.id });
+    const page = await screen.findByTestId("group-shape-page");
+    expect(await within(page).findByText(shape.title)).toBeTruthy();
+  });
 });

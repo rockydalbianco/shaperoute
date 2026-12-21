@@ -13,6 +13,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Activity } from "../api/activities";
 import { GymByHand } from "../gym/GymByHand";
 import { sleepPostsOn, sleepReader } from "../health/sleepModules";
+import { type HealthRoutes, healthRoutes } from "../health/workoutRoutes";
 import type { SleepReader } from "../health/sleepSamples";
 import { AddPastActivity } from "../imports/AddPastActivity";
 import { PhotoPostForm } from "../imports/PhotoPostForm";
@@ -62,6 +63,9 @@ type Props = {
   pickFile?: PickFile;
   pick?: PickPhoto;
   fetchFn?: typeof fetch;
+  /** Apple Health's workouts and routes (TASK-598 part A); null: no «From
+   * Apple Health». The tests give a fake. */
+  routes?: HealthRoutes | null;
 };
 
 /**
@@ -79,7 +83,10 @@ type Props = {
  * opens in the same sheet, with «‹» back
  * to the list; the sheet closes once the run or the post is kept, or the
  * form discarded. In an app built without the file picker there is no
- * «From a file». «Sleep» (TASK-467 part E) is last night with «Publish»,
+ * «From a file». «From Apple Health» (TASK-598 part A, ADR-0464) opens the
+ * list of the workouts other apps saved there, and one with a route goes
+ * to the same form as a file: there only with a reader of them
+ * (`healthRoutes()`). «Sleep» (TASK-467 part E) is last night with «Publish»,
  * a post of its own: there only while the sleep is on (`sleepPostsOn`) and
  * the phone has a reader of it, so in no build until part C. «Already
  * recorded» (TASK-481 part F) lists the activities of «My activities» not
@@ -98,6 +105,7 @@ export function AddToFeed({
   pickFile,
   pick,
   fetchFn,
+  routes = healthRoutes(),
 }: Props) {
   const [open, setOpen] = useState(false);
   const [chosen, setChosen] = useState<AddToFeedEntryId | null>(null);
@@ -112,6 +120,7 @@ export function AddToFeed({
   const entries = addToFeedEntries({
     record: onRecord !== undefined,
     filePicker: available,
+    health: routes !== null,
     sleep: sleepPostsOn() && reader !== null,
     recipe: USER_RECIPES_ON,
   });
@@ -258,6 +267,18 @@ export function AddToFeed({
                   }}
                 />
               </View>
+            )}
+            {entry?.id === "health" && (
+              <AddPastActivity
+                opened
+                healthAtOnce
+                onDone={close}
+                available={available}
+                pickFile={pickFile}
+                routes={routes}
+                pick={pick}
+                fetchFn={fetchFn}
+              />
             )}
             {entry?.id === "file" && (
               <AddPastActivity

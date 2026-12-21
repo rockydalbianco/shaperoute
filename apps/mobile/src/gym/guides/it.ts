@@ -38,6 +38,18 @@ export const GUIDES_IT: Guides = {
     "Torna piano, senza far toccare i pesi.",
     "Tieni la schiena contro lo schienale.",
   ],
+  incline_chest_press_machine: [
+    "Siediti con la schiena allo schienale, maniglie all'altezza della parte alta del petto.",
+    "Spingi le maniglie in alto e avanti fino a braccia quasi tese.",
+    "Riportale piano verso il petto.",
+    "Tieni le spalle basse e la schiena sullo schienale.",
+  ],
+  smith_bench_press: [
+    "Sdraiati sulla panca con il bilanciere sopra il petto, mani un po' più larghe delle spalle.",
+    "Sgancia il bilanciere ruotando i polsi e scendi fino al petto.",
+    "Spingi di nuovo su fino a braccia tese.",
+    "Metti i fermi di sicurezza poco sotto il petto.",
+  ],
   pec_deck: [
     "Siediti con la schiena allo schienale, avambracci o mani sulle maniglie.",
     "Chiudi le maniglie davanti al petto.",
@@ -61,6 +73,12 @@ export const GUIDES_IT: Guides = {
     "Piega i gomiti e scendi fino a 90°.",
     "Spingi fino alle braccia distese.",
     "Fermati se in basso senti male alle spalle.",
+  ],
+  assisted_dip: [
+    "Inginocchiati sul cuscino e afferra le parallele ai lati.",
+    "Piega i gomiti e scendi finché le braccia sono parallele al pavimento.",
+    "Spingi di nuovo su fino a braccia tese.",
+    "Più peso sulla macchina vuol dire più aiuto.",
   ],
   deadlift: [
     "Piedi sotto il bilanciere, mani appena fuori dalle gambe.",
@@ -128,11 +146,23 @@ export const GUIDES_IT: Guides = {
     "Lasciala risalire piano all'altezza degli occhi.",
     "Tieni i gomiti quasi distesi.",
   ],
+  pullover_machine: [
+    "Siediti con la schiena allo schienale, gomiti sui cuscini sopra la testa.",
+    "Porta i gomiti in basso e in avanti fino alla pancia.",
+    "Lasciali risalire piano sopra la testa.",
+    "Spingi con i gomiti, non con le mani.",
+  ],
   back_extension: [
     "Bacino sul cuscino, talloni sotto i rulli, braccia sul petto.",
     "Scendi piano piegandoti dalle anche.",
     "Risali finché il corpo è in linea retta.",
     "Non inarcarti oltre la linea retta.",
+  ],
+  back_extension_machine: [
+    "Siediti con il cuscino sulla parte alta della schiena, piedi sul poggiapiedi.",
+    "Spingi indietro fino ad avere il busto dritto.",
+    "Torna in avanti piano.",
+    "Non andare indietro oltre la posizione dritta.",
   ],
   superman: [
     "Sdraiato a pancia in giù, braccia distese avanti.",
@@ -188,6 +218,12 @@ export const GUIDES_IT: Guides = {
     "Riabbassalo piano fino alle gambe distese.",
     "Tieni il bacino sulla panca.",
   ],
+  seated_leg_curl: [
+    "Siediti con il cuscino sulle cosce e il rullo sotto i polpacci.",
+    "Piega le ginocchia per portare il rullo in basso e indietro.",
+    "Lascialo tornare piano fino a gambe tese.",
+    "Allinea le ginocchia al perno della macchina.",
+  ],
   romanian_deadlift: [
     "In piedi col bilanciere in mano, ginocchia morbide.",
     "Porta indietro le anche e scendi col bilanciere lungo le gambe.",
@@ -218,6 +254,12 @@ export const GUIDES_IT: Guides = {
     "Riabbassalo piano.",
     "Spingi sui talloni, mento verso il petto.",
   ],
+  hip_thrust_machine: [
+    "Siediti con la parte alta della schiena sul cuscino e la cintura sui fianchi.",
+    "Spingi sui talloni e alza i fianchi fino ad avere il corpo dritto.",
+    "Abbassa i fianchi piano.",
+    "Stringi i glutei in alto, non inarcare la schiena.",
+  ],
   glute_bridge: [
     "Sdraiato sulla schiena, ginocchia piegate, piedi a terra.",
     "Spingi sui talloni e solleva il bacino.",
@@ -229,6 +271,12 @@ export const GUIDES_IT: Guides = {
     "Spingi una gamba indietro e in alto, stringendo il gluteo.",
     "Torna piano, poi cambia gamba.",
     "Non inarcare la schiena per salire di più.",
+  ],
+  cable_glute_kickback: [
+    "Aggancia il cavo basso alla caviglia e tieniti alla macchina.",
+    "Spingi la gamba indietro e in alto, quasi tesa.",
+    "Riportala piano, poi cambia gamba.",
+    "Muovi solo l'anca: non inarcare la schiena.",
   ],
   hip_abduction: [
     "Siediti con i cuscinetti all'esterno delle ginocchia.",
@@ -277,6 +325,18 @@ export const GUIDES_IT: Guides = {
     "Alza le braccia di lato fino all'altezza delle spalle.",
     "Riabbassale piano.",
     "Guidano i gomiti: niente slanci.",
+  ],
+  lateral_raise_machine: [
+    "Siediti con il petto contro il cuscino, braccia contro i cuscini laterali.",
+    "Alza le braccia di lato fino all'altezza delle spalle.",
+    "Abbassale piano.",
+    "Non alzare le spalle verso le orecchie.",
+  ],
+  cable_lateral_raise: [
+    "Mettiti di fianco al cavo basso, maniglia nella mano più lontana.",
+    "Alza il braccio di lato fino all'altezza della spalla.",
+    "Abbassalo piano, poi cambia lato.",
+    "Tieni il gomito appena piegato e il corpo fermo.",
   ],
   front_raise: [
     "In piedi con i manubri davanti alle cosce.",
@@ -415,6 +475,12 @@ export const GUIDES_IT: Guides = {
     "Ruota il petto e il peso da un lato.",
     "Ruota dall'altro lato.",
     "Ruota col petto, non solo con le braccia.",
+  ],
+  torso_rotation_machine: [
+    "Siediti o inginocchiati con i fianchi bloccati e il petto contro i cuscini.",
+    "Ruota il busto da un lato.",
+    "Torna piano al centro, poi fai l'altro lato.",
+    "Ruota con la vita, non con le braccia, e con poco peso.",
   ],
   ab_wheel: [
     "In ginocchio, mani sulla ruota sotto le spalle.",

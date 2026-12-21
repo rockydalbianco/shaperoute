@@ -1,11 +1,13 @@
 import type { GymPlanRun, GymRunKind } from "@shaperoute/shared-types";
 
 import { decimal, t, tLater } from "../i18n";
+import { chooseDrawShape, forgetPlanDay } from "../route/drawShapeDoor";
 import { saveSport } from "../settings/sport";
 import { chooseDrawDistance } from "../units/useDrawDistance";
 import { METRES_PER_MILE } from "../units/format";
 import { appUnits, type Units } from "../units/units";
 import { RUN_NAMES } from "./proposal";
+import type { DayShape } from "./shapePlan";
 
 /**
  * A run day of a plan of the gym (TASK-433 C, the user's choices of
@@ -96,11 +98,17 @@ export function runDistanceM(run: GymPlanRun): number | null {
     : null;
 }
 
-/** «Go to the run · 5.5 km»: «Draw» turns to «Run», the distance written. */
-export function goToRun(run: GymPlanRun): void {
+/** «Go to the run · 5.5 km»: «Draw» turns to «Run», the distance written;
+ * a run of a plan with shapes (TASK-600) its shape or word too. */
+export function goToRun(run: GymPlanRun, shape: DayShape | null = null): void {
   saveSport("run");
   const metres = runDistanceM(run);
   if (metres !== null) {
     chooseDrawDistance(metres);
+    if (shape === null) {
+      forgetPlanDay();
+    } else {
+      chooseDrawShape(shape, metres);
+    }
   }
 }

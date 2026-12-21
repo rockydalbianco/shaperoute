@@ -1,6 +1,7 @@
 import type {
   Activity,
   LatLon,
+  MatchPost,
   PostFlightNumbers,
   RunActivity,
 } from "@shaperoute/shared-types";
@@ -62,6 +63,10 @@ export type PostRun = {
   /** A run from a file of another app (TASK-546): the form of its post,
    * opened from the editor, offers it no monthly challenge. Absent, not. */
   imported?: boolean;
+  /** A football or five-a-side match, as its post's card shows it
+   * (TASK-552 part G2): the picture is that card alone. Absent, from the
+   * Feed it is asked by `drawingId`; else the poster. */
+  match?: MatchPost;
 };
 
 /** The turn of a route as the post keeps it: only when it is turned. */

@@ -115,6 +115,7 @@ import {
   useLastMonthBest,
   type When,
 } from "./TargetSteps";
+import { SHAPE_PLANS_ON } from "./shapePlansOn";
 import { roundClimb, roundDistance } from "./targetWeeks";
 import { runDistanceText, runTitle } from "./runDay";
 import { DEFAULT_RUNNER, LEVELS, raceText, referenceText, withRunner } from "./runPace";
@@ -293,6 +294,9 @@ export function GymPlanWizard({
   const [aims, setAims] = useState<Partial<Record<PlanSport, Aim>>>({
     run: { kind: "keepFit" },
   });
+  // «A shape every run» (TASK-600, ADR-0466): off until chosen; kept only
+  // toward a run of 5 km, 10 km or the half (targetPlan.ts).
+  const [shapes, setShapes] = useState(false);
   const aim: Aim | null =
     targetDoor === null ? null : (aims[targetDoor] ?? firstAim(targetDoor, paddle));
   const targetSport = targetDoor === null ? null : targetSportOf(targetDoor, paddle);
@@ -501,6 +505,7 @@ export function GymPlanWizard({
         base: shape,
         startsOn: dayOf(startsOn),
         nameOf: nameOfDay,
+        ...(SHAPE_PLANS_ON && shapes ? { shapes: "v1" as const } : {}),
       });
     } catch {
       return null;
@@ -725,6 +730,8 @@ export function GymPlanWizard({
         onPaddle={setPaddle}
         pool={pool}
         onPool={setPool}
+        shapes={shapes}
+        onShapes={setShapes}
       />
     );
   } else if (step === "level" && targetSport !== null) {

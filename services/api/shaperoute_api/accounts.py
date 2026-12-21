@@ -21,6 +21,7 @@ still applies on top.
 from __future__ import annotations
 
 import hashlib
+import logging
 import math
 import secrets
 import threading
@@ -51,6 +52,9 @@ from pydantic import (
 
 from shaperoute_api.db import Database
 from shaperoute_api.schemas import ErrorBody, ErrorCode, ErrorDetail
+from shaperoute_api.web_session import cookie_of, is_web, signed_in
+
+log = logging.getLogger(__name__)
 
 SESSION_DAYS = 90
 # A session's last use is written at most this often: most requests of an
@@ -544,6 +548,28 @@ def current_user(
     return accounts.user_of(token)
 
 
+def session_answer(
+    request: Request, accounts: Accounts, session: SessionBody, status: int
+) -> SessionBody | JSONResponse:
+    """What a sign in answers. A phone gets the token in the body, as ever.
+    The web app (web_session.py, TASK-594 part S) gets it in a cookie no
+    script can read, and the account alone in the body."""
+    if not is_web(request.scope):
+        return session
+    # A browser has one cookie, so one session: the one it came with ends
+    # now that the new one is made. A copy of the old cookie opens nothing.
+    # At best: the new session is made, and is answered whatever happens
+    # to the old row, which ends on its own if it cannot be deleted now.
+    before = cookie_of(request.scope)
+    if before is not None and before != session.token:
+        try:
+            accounts.sign_out(before)
+        except Exception:
+            log.warning("the session a browser had was not ended", exc_info=True)
+    user = session.user.model_dump(mode="json")
+    return signed_in(session.token, user, status, SESSION_DAYS)
+
+
 ACCOUNT_ERRORS: dict[int | str, dict[str, Any]] = {
     status: {"model": ErrorBody} for status in (401, 409, 422, 429, 503)
 }
@@ -553,12 +579,12 @@ def account_routes() -> APIRouter:
     router = APIRouter(tags=["accounts"], responses=ACCOUNT_ERRORS)
 
     # Signing up signs in: the answer is the same as POST /session.
-    @router.post("/accounts", status_code=201)
+    @router.post("/accounts", status_code=201, response_model=SessionBody)
     def sign_up(
         request: Request,
         body: SignUpRequestBody,
         accounts: Annotated[Accounts, Depends(accounts_of)],
-    ) -> SessionBody:
+    ) -> SessionBody | JSONResponse:
         session = accounts.sign_up(body)
         # What follows a new account: the email that confirms its address
         # (account_email.py). None of them keeps the account from being made.
@@ -567,17 +593,17 @@ def account_routes() -> APIRouter:
         )
         for welcome in welcoming:
             welcome(session.user, body.language)
-        return session
+        return session_answer(request, accounts, session, 201)
 
-    @router.post("/session")
+    @router.post("/session", response_model=SessionBody)
     def sign_in(
         request: Request,
         body: SignInRequestBody,
         accounts: Annotated[Accounts, Depends(accounts_of)],
-    ) -> SessionBody:
+    ) -> SessionBody | JSONResponse:
         # The client's own address behind Caddy (FORWARDED_ALLOW_IPS).
         client = request.client.host if request.client else None
-        return accounts.sign_in(body, client)
+        return session_answer(request, accounts, accounts.sign_in(body, client), 200)
 
     # Only this phone's session: the others stay signed in.
     @router.delete("/session", status_code=204)

@@ -1,7 +1,7 @@
 # TASK-549 — Lo sci: la mappa della stagione, le giornate con numeri e foto, la scheda della stazione
 
-**Stato**: In lavorazione · parte 0 (documenti) dal 2026-12-03, domande
-aperte
+**Stato**: Done · 2026-12-05 · parti A–G in `main` (ultime: G2 #1995 e la
+correzione #1998); restano l'OTA 35 e la prova sul telefono
 **Fase**: 5 · **Branch**: `docs/TASK-549-part-0` (parte 0); i rami del
 codice si decidono con la lista dei file
 **ADR**: ADR-0433 · **Migrazione**: `0099` per la parte C (dal Coordinatore),
@@ -298,6 +298,14 @@ Cosa si fa (scelte tecniche, da registrare in ADR-0433):
   calda, Analcolico. La fascia d'età sugli store resta dell'utente, con un
   sì a parte prima che la E vada al pubblico.
 
+- 2026-12-04, testi della parte F1 (chiesti nella sessione della 549,
+  col permesso del Coordinatore): «Sì, così». In cinque lingue: «Near
+  {place}» → «Vicino a {place}» (de «In der Nähe von {place}», es «Cerca
+  de {place}», fr «Près de {place}»); «No ski resort near {place}.» →
+  «Nessuna stazione vicino a {place}.» (de «Kein Skigebiet in der Nähe von
+  {place}.», es «No hay estaciones de esquí cerca de {place}.», fr «Aucune
+  station de ski près de {place}.»).
+
 ## Le parti
 
 Ordine: A → D; B e C → F; E quando si vuole; G per ultima. Ogni parte è un
@@ -378,10 +386,10 @@ disegna la mappa dentro una pagina (D, F) si vede aprendo
 
 ## Criteri di accettazione
 
-- [ ] Ogni domanda ha una risposta scritta in «Scelte dell'utente».
-- [ ] Ogni parte ha la lista dei file approvata dal Coordinatore e test
+- [x] Ogni domanda ha una risposta scritta in «Scelte dell'utente».
+- [x] Ogni parte ha la lista dei file approvata dal Coordinatore e test
   deterministici.
-- [ ] Nessun logo di terzi nell'app senza la scelta scritta dell'utente.
+- [x] Nessun logo di terzi nell'app senza la scelta scritta dell'utente.
 
 ## Registro
 
@@ -451,3 +459,78 @@ disegna la mappa dentro una pagina (D, F) si vede aprendo
   restano il voto alla giornata e l'après-ski sì/no (quest'ultimo in
   attesa della risposta dell'utente). La classificazione d'età negli store
   non cambia. #1920 a 6c8bae59.
+- 2026-12-04: #1920 unita. La F divisa in tre PR, col via del
+  Coordinatore: F1 («Your resorts» a schede col meteo, l'icona o il segno
+  MuW, «Vicino a …»), poi F2 (la tua storia, quanto ne hai sciata, 7
+  giorni), poi F3 (mappa di piste e impianti, classifica). F1 in #1929.
+- 2026-12-04, testi della parte F2 (lista col via del Coordinatore):
+  «Sì, così». In cinque lingue: «Your days here» → «Le tue giornate qui»
+  (de «Deine Tage hier», es «Tus días aquí», fr «Tes journées ici»); «No
+  days here yet: choose this resort at the end of a day.» → «Ancora
+  nessuna giornata qui: scegli questa stazione a fine giornata.» (de «Noch
+  keine Tage hier: Wähle dieses Skigebiet am Ende eines Tages.», es «Aún
+  no hay días aquí: elige esta estación al final de un día.», fr «Pas
+  encore de journée ici : choisis cette station à la fin d'une journée.»);
+  «Pistes skied» → «Piste fatte» (de «Gefahrene Pisten», es «Pistas
+  esquiadas», fr «Pistes skiées»); «Lifts taken» → «Impianti presi» (de
+  «Genutzte Lifte», es «Remontes usados», fr «Remontées prises»); «{done}
+  of {total}» → «{done} su {total}» (de «von», es «de», fr «sur»); «Still
+  to ski» → «Ancora da sciare» (de «Noch zu fahren», es «Por esquiar», fr
+  «Encore à skier»); «Next 7 days» → «Prossimi 7 giorni» (de «Nächste 7
+  Tage», es «Próximos 7 días», fr «7 prochains jours»). «Ancora da
+  sciare» elenca solo le piste mancanti, non gli impianti.
+- 2026-12-04: #1929 (F1) e #1937 (F2) unite. Testi della parte F3 (lista
+  col via del Coordinatore): «Sì, così». In cinque lingue: «Pistes and
+  lifts» → «Piste e impianti» (de «Pisten und Lifte», es «Pistas y
+  remontes», fr «Pistes et remontées»); «Skied» → «Già fatte» (de «Schon
+  gefahren», es «Ya esquiadas», fr «Déjà skiées»), con la chiave
+  `Skied@@pistes` perché «Skied» c'è già per la fine di un'attività sulla
+  neve («Sciati»); «Not yet» → «Non ancora» (de «Noch nicht», es «Todavía
+  no», fr «Pas encore»); «Map of the resort's pistes and lifts» → «Mappa
+  di piste e impianti della stazione» (de «Karte der Pisten und Lifte des
+  Skigebiets», es «Mapa de pistas y remontes de la estación», fr «Carte
+  des pistes et remontées de la station»); «Season leaderboard» →
+  «Classifica della stagione» (de «Saisonrangliste», es «Clasificación de
+  la temporada», fr «Classement de la saison»); «You and whom you follow,
+  on published days.» → «Tu e chi segui, sulle giornate pubblicate.» (de
+  «Du und wem du folgst, an veröffentlichten Tagen.», es «Tú y quienes
+  sigues, en los días publicados.», fr «Toi et les personnes que tu suis,
+  sur les journées publiées.»). F3 in #1940.
+- 2026-12-04, domanda di prodotto della G (dopo le bevande tolte): «Sì,
+  così». Si condividono solo il voto e l'après-ski sì/no, con un
+  interruttore per giornata spento di default; la classifica delle serate
+  è fra te e chi segui, sulle giornate pubblicate. Lista della G col via
+  del Coordinatore (fork 4): migrazione 0103_ski_day_notes; G1 server →
+  passo sul server (sì dell'utente) → G-privacy (sì dell'utente sui
+  testi) → G2 app, che non va in un OTA prima che G1 sia sul server.
+- 2026-12-05: G1 = #1955 unita (`3ed2d804`): `PUT`/`DELETE
+  /me/activities/{key}/ski-notes`, `GET /me/ski-evenings-board`,
+  migrazione `0103_ski_day_notes` (due colonne senza default e un CHECK
+  `NOT VALID`: misurata su 200.000 giornate, 0,33 s, tabella non
+  riscritta). Passo 40 sul server fatto dal Coordinatore col sì
+  dell'utente (`32e44779`, la `0103` applicata).
+- 2026-12-05: testi della privacy della G: «Sì, così». Un paragrafo dopo
+  quello del meteo dello sci, in cinque lingue, e la data della privacy al
+  5 dicembre 2026: #1960 unita (`39d04201`). La copia sul sito è del
+  Coordinatore, col sì dell'utente.
+- 2026-12-05: testi della parte G2: «Sì, così». In cinque lingue: «Share
+  rating and après-ski» → «Condividi voto e après-ski»; «Shared: it counts
+  on the evenings leaderboard once the day is published.» → «Condiviso:
+  conta nella classifica delle serate quando la giornata è pubblicata.»;
+  «Could not share. Try again.» → «Condivisione non riuscita. Riprova.»;
+  «Evenings leaderboard» → «Classifica delle serate»; «{count} evening /
+  {count} evenings» → «{count} serata / {count} serate»; «No shared
+  evenings yet.» → «Ancora nessuna serata condivisa.»; «The leaderboard
+  could not load.» → «La classifica non si è caricata.» (de, fr, es in
+  `out/TASK-549/G2-testi.md`). La media si scrive «4.5» come nella
+  tessera della stagione.
+- 2026-12-05: G2 = #1995 unita (`abf5b5ee`): l'interruttore per giornata
+  in `SkiDayNotes`, lo stato della condivisione in `ski-notes.json`
+  (`sharing`: put, sent, delete), gli invii in attesa che ripartono
+  all'apertura di «Giornate», la classifica delle serate in fondo a
+  «Giornate». Prova nel simulatore contro un'API locale: tutto giusto,
+  tranne che la classifica non si richiedeva dopo una condivisione fatta
+  dalla pagina della giornata. Correzione #1998 (solo `SkiDaysPage.tsx` e
+  il suo test, lista dal Coordinatore): la classifica si richiede quando
+  una condivisione arriva al server. Task chiuso: restano l'OTA 35 e la
+  prova sul telefono.

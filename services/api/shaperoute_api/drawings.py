@@ -435,6 +435,14 @@ class SeenFields(BaseModel):
     (TASK-455 part C, post_links.py): it is for everyone, it has a line, and
     its owner leaves «Links to my posts» on. The app shows «Share link» only
     then. Always answered; the default is for the examples written before."""
+    post_links_on: bool = False
+    """Its owner leaves «Links to my posts» on and the drawing is not hidden
+    (TASK-482 part E, ADR-0391): the app offers «Share link» to everyone who
+    sees it, on a «Followers» post and on one with no line too, and the link
+    opens the post in the app for whoever may see it there. Told only to who
+    already sees the drawing; the page of the link and GET /post still go by
+    `linkable` alone. Always answered; the default is for the examples
+    written before."""
     track_photo: bool = False
     """Other members who see the drawing may make a photo with its line
     (TASK-525 part A, track_photos.py): it has a line, it is not hidden, and
@@ -549,6 +557,17 @@ LINKABLE_SQL = (
     " AND owner.post_links AND owner.hidden_at IS NULL))"
 )
 
+# Whether the app may offer the link of the drawing `d` to who sees it
+# (TASK-482 part E, ADR-0391): its owner is not hidden and leaves «Links to
+# my posts» on, and it is not hidden. Any visibility, with a line or not: the
+# link opens the post in the app only for who may see it there, and the page
+# of the link still shows only what LINKABLE_SQL allows.
+POST_LINKS_ON_SQL = (
+    "(d.hidden_at IS NULL"
+    " AND EXISTS (SELECT 1 FROM users owner WHERE owner.id = d.user_id"
+    " AND owner.post_links AND owner.hidden_at IS NULL))"
+)
+
 # Whether other members who see the drawing `d` may make a photo with its
 # line (TASK-525 part A, ADR-0422, track_photos.py): it has a line, it is not
 # hidden, and its owner is not hidden and leaves «Photos of my activities»
@@ -592,6 +611,9 @@ _SEEN_FIELDS = (
     # Whether the drawing has a link (TASK-455 part C): for everyone, with a
     # line, and its owner leaves «Links to my posts» on.
     f" {LINKABLE_SQL} AS linkable,"
+    # Whether the app offers its link at all (TASK-482 part E): any
+    # visibility, its owner's switch on.
+    f" {POST_LINKS_ON_SQL} AS post_links_on,"
     # Whether others may make a photo with its line (TASK-525 part A).
     f" {TRACK_PHOTO_SQL} AS track_photo"
 )
@@ -749,6 +771,7 @@ def _seen(row: DictRow, details: Details) -> dict[str, Any]:
         "recipe": row.get("recipe"),
         "sleep": seen_sleep(row.get("sleep")),
         "linkable": bool(row.get("linkable")),
+        "post_links_on": bool(row.get("post_links_on")),
         "track_photo": bool(row.get("track_photo")),
     }
 
@@ -867,11 +890,15 @@ class Drawings:
     def all_mine(self, user_id: int, reads: Reads = EVERYTHING) -> MyDrawingsBody:
         """The drawings of the account's runs, of the activities `reads`
         shows."""
+        # A run under sail on a route only for an app that reads it (TASK-533).
+        shown = reads.routes_sql(
+            "r.activity", "r.route IS NOT NULL", "r.track IS NOT NULL"
+        )
         with self.database.connect() as conn:
             rows = conn.execute(
                 f"SELECT {MINE_COLUMNS} FROM drawings d"
                 " JOIN runs r ON r.id = d.run_id WHERE r.user_id = %s"
-                f" AND {reads.sql('r.activity', 'r.track IS NOT NULL')}"
+                f" AND {shown}"
                 " ORDER BY r.started_at DESC, r.id DESC",
                 (user_id,),
             ).fetchall()

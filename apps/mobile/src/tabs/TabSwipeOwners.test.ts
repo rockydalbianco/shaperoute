@@ -35,6 +35,8 @@ const ROWS = [
   "explore/NearbyTowns.tsx",
   "explore/RecommendedRow.tsx",
   "explore/RideItYourself.tsx",
+  // The shapes of the season (TASK-595).
+  "explore/SeasonRow.tsx",
   "paddle/PaddleExplore.tsx",
   // And, at the very end of «Explore», the groups near you (TASK-495 D).
   "groups/ExploreGroups.tsx",

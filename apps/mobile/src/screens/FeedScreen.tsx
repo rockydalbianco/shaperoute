@@ -60,6 +60,7 @@ import { feedWithMuw } from "../feed/feedWithMuw";
 import { MUW_ROUTES_IN_FEED } from "../feed/muwInFeed";
 import { useMuwRoutes } from "../feed/useMuwRoutes";
 import { GroupRunsRow, useGroupRuns } from "../groupRuns/GroupRunsRow";
+import { NewWorkoutsCard } from "../imports/NewWorkoutsCard";
 import { t } from "../i18n";
 import { LivesRow } from "../liveShare/LivesRow";
 import { useDrawingsDoor } from "../social/drawingsDoor";
@@ -319,6 +320,17 @@ export function FeedScreen({
                 <Cascade index={2}>
                   <GroupRunsRow runs={groupRuns.runs} />
                 </Cascade>
+              )}
+              {/* «New from your watch» (TASK-598 part B): its own block,
+                  none while `HEALTH_ROUTES_ON` is off or nothing is new. */}
+              {signedIn && (
+                <NewWorkoutsCard
+                  active={active}
+                  onAdded={() => {
+                    refreshAll();
+                    refreshFollowing();
+                  }}
+                />
               )}
               {problem}
             </View>

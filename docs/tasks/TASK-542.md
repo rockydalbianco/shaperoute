@@ -1,7 +1,11 @@
 # TASK-542 — Tre scelte piccole: editor del post, Workouts, spazio aereo
 
-**Stato**: In corso (parte 0 fatta) · **Coordinatore**: fork 3 · 2026-12-04
-**Branch**: `feat/TASK-542-workouts-airspace` (codice), `docs/TASK-542-part-0`
+**Stato**: Done · **Coordinatore**: fork 3 · 2026-12-04
+**Branch**: `feat/TASK-542-workouts-airspace` (codice), `docs/TASK-542-part-0`,
+`docs/TASK-542-closing`
+
+**Esito**: #1924 in `main` (`ce227cfc`). (a) senza codice; (b) e (c) come
+le scelte dell'utente. Restano l'OTA e la prova sul telefono.
 
 Gruppo I della scansione del 2026-12-03, punto O27 a/b/c
 (`out/prova-app-2026-12-03/PROPOSTE.md` della copia principale). Solo app.
@@ -59,14 +63,14 @@ di «inside» quando il pilota è nel contorno ma fuori dai limiti di quota.
 
 ## Criteri di accettazione
 
-- [ ] Toccare un piano in Workouts apre quel piano, non la lista; «‹» torna
+- [x] Toccare un piano in Workouts apre quel piano, non la lista; «‹» torna
       a Workouts.
-- [ ] Un allenamento fatto con post apre il post; uno senza post non è un
+- [x] Un allenamento fatto con post apre il post; uno senza post non è un
       pulsante.
-- [ ] Nel contorno e sotto la base il widget dice «below · N m» (unità del
+- [x] Nel contorno e sotto la base il widget dice «below · N m» (unità del
       pilota); sopra il tetto «above · N m»; dentro davvero «inside».
-- [ ] I due testi nuovi nelle 5 lingue come nella tabella.
-- [ ] Impronta iOS invariata (`5e1b5ce5`), nessuna dipendenza nuova.
+- [x] I due testi nuovi nelle 5 lingue come nella tabella.
+- [x] Impronta iOS invariata (`5e1b5ce5`), nessuna dipendenza nuova.
 
 ## File toccati
 
@@ -92,6 +96,23 @@ apps/mobile/src/i18n/es.ts
 - Altri cambi alla riga dell'avviso oltre al pezzo «inside».
 - Un dettaglio dell'allenamento senza post.
 
+## Scelte tecniche (deciso dall'agente su delega dell'utente)
+
+- `GymPlansSheet` riceve `startPlan` accanto a `startNew`: il piano si apre
+  sul passo «plan» come dalla sua riga; uscendo dal wizard aperto così
+  (chiudi, salva, elimina) il foglio si chiude. Se il piano non c'è più, si
+  apre la lista.
+- `Near.side` (`"below" | "above" | null`) si calcola insieme a
+  `verticalM` in `nearAirspaces`. `acrossText` riceve l'unità di quota e la
+  usa per l'altezza; la riga dell'avviso (`nearLine`) la eredita.
+- Chiavi nuove `below · {height}` e `above · {height}` (`tLater`).
+
 ## Esito
 
-*(a fine task)*
+#1924 in `main` il 2026-12-04 (`ce227cfc`), con l'auto-merge armato da
+fork 3. Test dei file toccati verdi (99), più FlightScreen,
+AirspaceAlertLine e le tabelle i18n; solo file JS, nessuna dipendenza.
+Restano l'OTA (fork 3, con il sì dell'utente) e la prova sul telefono:
+in Workouts toccare un piano e un allenamento con post; in volo, sotto o
+sopra uno spazio aereo. Le foto prima/dopo dal simulatore non sono state
+fatte: servono il turno del Coordinatore.

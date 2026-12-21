@@ -62,14 +62,16 @@ afterEach(() => {
 });
 
 describe("«Courses»", () => {
-  it("lists the nine courses with their days and minutes, none in progress", async () => {
+  it("lists the seventeen courses with their days and minutes, none in progress", async () => {
     await render(<CoursesPage activity="yoga" />);
     expect(screen.queryByTestId("yoga-courses-begun")).toBeNull();
     expect(screen.getByText("All courses")).toBeOnTheScreen();
-    expect(screen.getAllByTestId(/^yoga-course-course_[a-z]+$/)).toHaveLength(9);
+    expect(screen.getAllByTestId(/^yoga-course-course_[a-z]+$/)).toHaveLength(17);
     expect(screen.getByText("Touch your toes")).toBeOnTheScreen();
     expect(screen.getByText("30 days · 5 min")).toBeOnTheScreen();
     expect(screen.getByText("Front splits")).toBeOnTheScreen();
+    expect(screen.getByText("30-day journey")).toBeOnTheScreen();
+    expect(screen.getByText("30 days · 10–20 min")).toBeOnTheScreen();
   });
 
   it("opens «Sun salutation» like the others, «Soon» no more", async () => {

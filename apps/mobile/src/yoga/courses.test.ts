@@ -14,8 +14,9 @@ import {
 } from "./courses";
 import { PRACTICES } from "./practices";
 
-// The nine yoga courses (TASK-531 part C, ADR-0426): as many days as the
-// user approved, a session for each, the same one every time.
+// The yoga courses (TASK-531 part C, ADR-0426; eight more in TASK-584 part B):
+// as many days as the user approved, a session for each, the same one every
+// time.
 
 const ROUTINE_PATTERN = /^[A-Za-z0-9_]{1,40}$/;
 
@@ -31,7 +32,7 @@ function everyDay(): [string, number][] {
 }
 
 describe("the yoga courses", () => {
-  it("are the nine approved, with their days and minutes", () => {
+  it("are the seventeen approved, with their days and minutes", () => {
     expect(
       COURSES.map((course) => [course.key, daysOf(course), course.minutes]),
     ).toEqual([
@@ -44,6 +45,14 @@ describe("the yoga courses", () => {
       ["course_desk", 10, [5]],
       ["course_runners", 14, [8]],
       ["course_sleep", 7, [10]],
+      ["course_core", 14, [10]],
+      ["course_balance", 10, [8]],
+      ["course_heart", 14, [10]],
+      ["course_breathe", 7, [5]],
+      ["course_twists", 7, [8]],
+      ["course_upside", 21, [15]],
+      ["course_cyclists", 7, [8]],
+      ["course_journey", 30, [10, 20]],
     ]);
     for (const course of COURSES) {
       expect(daysOf(course)).toBe(COURSE_DAYS[course.key]);

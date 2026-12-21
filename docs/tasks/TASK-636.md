@@ -1,0 +1,110 @@
+# TASK-636 — Scheda esercizio più ricca: omino zoomabile, consigli, spalle ai cavi
+
+**Stato**: In corso · parte 0 (soli documenti) aperta il 2026-12-21;
+prossime A (zoom), B (testi), C (4 esercizi nuovi)
+**Fase**: 5 · **Branch**: `docs/TASK-636-part-0` (parte 0, senza PR: lo
+unisce il Coordinatore nel lotto dei documenti), poi un branch `feat/` per
+parte
+**ADR**: nessuna per ora. Nessuna migrazione. **Server sì, solo per C**:
+`gym_catalog.py` rifiuta le chiavi che non conosce → passo sul server
+PRIMA dell'OTA, come TASK-618 B. A e B sono solo app.
+**Dipende da**: C aspetta il «turno catalogo» dal Coordinatore.
+
+## Da dove viene
+
+Richiesta dell'utente del 2026-12-21, con tre schermate della scheda
+esercizio di un'altra app (video in alto, poi Instructions / Tips /
+Modifications / Benefits): «animazione di come si fa l'esercizio fatta
+meglio, magari poter zoomare, aggiungi informazioni; aggiungi possibilità
+spalle con cavi». Proposta in tre parti, l'utente: «Sì, parti». Numero 636
+dal Coordinatore (2026-12-21).
+
+## Obiettivo
+
+Chi apre la guida di un esercizio in palestra (`gym/ExerciseGuide.tsx`)
+vede meglio il movimento e trova più aiuto: l'omino a tutto schermo con
+zoom, due consigli e una variante più facile per ogni esercizio, e quattro
+esercizi nuovi per le spalle ai cavi.
+
+## Scelte di prodotto dell'utente (2026-12-21)
+
+1. **Resta l'omino disegnato nell'app** (scelta del 2026-11-07, TASK-411
+   E): niente video di persone vere. L'alternativa «Voglio video veri» era
+   offerta e non è stata scelta.
+2. La guida guadagna due sezioni: «Tips» (2 consigli) e «Make it easier»
+   (1 variante). I muscoli lavorati ci sono già (TASK-465) e restano.
+3. Esercizi nuovi spalle ai cavi. Proposti 5, **restano 4**: la rotazione
+   esterna ai cavi passa a TASK-634 «Prevenzione» (decisione del
+   Coordinatore, 2026-12-21), a cui vanno anche nome e guida già approvati.
+4. Nomi dei 5 esercizi in cinque lingue: «Sì, approvo» (2026-12-21).
+5. Guide dei 5 esercizi (tre passi + avvertenza) in cinque lingue: «Sì,
+   approvo» (2026-12-21).
+6. Testi «Tips» / «Make it easier»: l'utente li approva **in chiaro, a
+   lotti per gruppo muscolare**. Spalle mostrate il 2026-12-21, in attesa
+   del sì; poi petto, schiena, gambe, braccia, core, corpo intero, cardio.
+
+I testi approvati e quelli in attesa sono in
+[`TASK-636-texts.md`](TASK-636-texts.md).
+
+## Parti
+
+### Parte 0 — documenti e testi (questa)
+
+Task file, nomi, guide, testi a lotti. Nessun codice.
+
+### Parte A — omino a tutto schermo con zoom (solo app)
+
+- Tocco sull'omino della guida → schermo intero: zoom a due dita, pausa,
+  rallentatore.
+- File: `gym/ExerciseGuide.tsx` (+ test), nuovo `gym/FigureZoom.tsx`
+  (+ test); i18n per le etichette dei comandi (a turno).
+- Niente dipendenze nuove: se lo zoom a due dita non si fa bene con quello
+  che c'è, ci si ferma e si chiede.
+- Interruttore spento fino alle foto dal simulatore e al sì dell'utente.
+
+### Parte B — «Tips» e «Make it easier» (solo app)
+
+- Nuovi `gym/tips/{en,it,de,fr,es}.ts` + `types.ts` + `index.ts`: per
+  chiave d'esercizio `[tip, tip, easier]`; test che ogni chiave del
+  catalogo abbia i suoi testi in tutte le lingue.
+- `gym/ExerciseGuide.tsx`: le due sezioni sotto «Watch out»; i18n per i due
+  titoli (a turno).
+- Entrano solo i gruppi già approvati dall'utente; la sezione non si vede
+  per un esercizio senza testi.
+- Interruttore spento fino alle foto e al sì.
+
+### Parte C — quattro esercizi spalle ai cavi (app + server)
+
+`cable_front_raise`, `cable_rear_delt_fly`, `cable_shoulder_press`,
+`cable_upright_row`.
+
+- File a turno («turno catalogo», uno alla volta, si chiede al
+  Coordinatore): `gym/catalog.ts`, `gym/moves.ts`, `gym/muscles.ts`,
+  `gym/guides/*.ts`, `gym_catalog.py` + fixture + test,
+  `docs/sports/gym.md` (la tabella è letta da `test_gym_catalog`, quindi
+  sta nella PR di codice).
+- Ordine di uscita: main → passo sul server → OTA (sì dell'utente per
+  ciascuno).
+
+## Criteri di accettazione
+
+- [ ] A: dalla guida l'omino si apre grande, si ingrandisce con due dita,
+      si mette in pausa e va al rallentatore; test deterministici.
+- [ ] B: ogni esercizio dei gruppi approvati mostra due consigli e una
+      variante, nelle cinque lingue; test di completezza verde.
+- [ ] C: i quattro esercizi si scelgono, si registrano e hanno omino sulla
+      macchina, guida e muscoli; l'API li accetta.
+- [ ] Foto dal simulatore viste dall'utente prima di accendere A e B.
+
+## File toccati
+
+Parte 0: `docs/tasks/TASK-636.md`, `docs/tasks/TASK-636-texts.md`.
+Parti A–C: elenco sopra; la lista definitiva va al Coordinatore prima del
+codice.
+
+## Dove si riparte
+
+2026-12-21: parte 0 aperta. Approvati nomi e guide; in attesa il sì sui
+testi delle spalle (16 esercizi + i due titoli). Bozze di lavoro nel
+checkout principale, `out/gym-guide-cables/`. Prossimo: gli altri gruppi
+muscolari, poi la lista file di A al Coordinatore.

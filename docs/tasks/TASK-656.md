@@ -1,0 +1,163 @@
+# TASK-656 — La domanda per chi chiede di entrare in un gruppo
+
+**Stato**: In corso · parte 0 (solo documenti) aperta il 2026-12-22: le
+domande di prodotto all'utente una alla volta, poi i testi e la frase della
+privacy nelle cinque lingue; il codice (A server, B app, C accensione) dopo,
+al turno del Coordinatore su `groups.py`.
+**Fase**: 5 · **Branch**: `docs/TASK-656-part-0` (spinto senza PR, nel lotto
+del Coordinatore)
+**ADR**: da chiedere al Coordinatore · **Migrazione**: da chiedere al
+Coordinatore (parte A, solo additiva)
+**Rimanda a**: TASK-495 / ADR-0402 (i gruppi, `GRUPPI.md` §2, §3, §4, §8,
+§11, §12), TASK-213 (il filtro dei testi), TASK-482 (gli inviti), TASK-610,
+TASK-612, TASK-626, TASK-632 (le uscite: altra fila di file).
+**Vengono dopo, sugli stessi file**: TASK-657 «Join with a code» e TASK-660
+«Our routes» (`groups.py`).
+
+## Obiettivo
+
+In un gruppo **Request**, l'admin scrive **una domanda** («What pace do you
+usually run?»). Chi tocca «Join» la vede e risponde in una riga; admin e
+co-admin leggono la risposta accanto al nome, in «Requests». La risposta la
+vedono **solo admin e co-admin** e **si cancella** quando la richiesta è
+accettata, rifiutata o ritirata.
+
+## Da dove viene
+
+Lo studio del 2026-12-22c sui tre filoni (item 5, «Gruppi — la domanda per
+entrare»); l'utente il 2026-12-22: «Sì, tutte e 5». Sessione avviata da
+Pompo (local_bc1a9101).
+
+**Perché**: un run club o un gruppo di volo accetta chi è del livello
+giusto; oggi l'admin vede solo un nome e deve scrivere in privato a ognuno.
+
+**Doppioni** (ricontrollati il 2026-12-22 su `origin/main` d2e5c549): nel
+codice `group_requests` ha solo `(group_id, user_id, created_at)` e `POST
+/groups/{id}/join` non ha corpo; nessuna stringa «join question» nelle
+traduzioni; nessun task file, PR o branch «TASK-656» o «join question».
+`GRUPPI.md` §13 non la esclude.
+
+**Da non fare** (dallo studio): una domanda che chiede **dati personali**
+(telefono, indirizzo, email, salute), e risposte visibili ai membri.
+
+## Cosa vede l'utente (proposta, da confermare con le domande)
+
+- **L'admin**, in «Edit» (`GroupForm.tsx`), solo con ingresso **Request**:
+  il campo «Question for who asks to join», facoltativo, una riga, e sotto
+  la riga «Don't ask for phone numbers or addresses.».
+- **Chi chiede**: tocca «Join» → un foglio con la domanda e il campo «Your
+  answer» → «Send request». Sotto: «Only the group's admins see your answer.
+  It's deleted once they decide.». Poi «Requested», come oggi.
+- **Admin e co-admin**, in «Requests» (`GroupRequests.tsx`): sotto il nome
+  di chi chiede, «Answer: {text}».
+- La push `group_join_request` resta com'è: **senza** la risposta (si
+  legge sulla schermata bloccata).
+- Un gruppo senza domanda funziona come oggi: «Join» manda la richiesta
+  subito.
+
+## Come funziona oggi (da riusare)
+
+- `groups.py`: `join` (Public o invitato → dentro; altrimenti
+  `INSERT INTO group_requests` + push `group_join_request` ad admin e
+  co-admin), `requests` (la pagina «Requests», solo admin e co-admin,
+  `_admin_or_co`), `accept` (`_add`, che cancella richiesta e invito),
+  `refuse` (`DELETE`), `leave` (ritira la richiesta, `_forget`), `invite`
+  (chi aveva chiesto entra), `change` (un gruppo che diventa Public fa
+  entrare chi aveva chiesto).
+- **Ogni decisione cancella già la riga** di `group_requests`: una risposta
+  tenuta su quella riga se ne va con lei, senza codice in più.
+- Il filtro dei testi: `comment_filter.check_comment` (TASK-213), già usato
+  per nome e descrizione del gruppo (`checked`).
+- Account cancellato: `ON DELETE CASCADE`; copia dei dati:
+  `data_copy.py` (`("group_requests", "user_id"): "own"`).
+- App: `groups/GroupForm.tsx`, `groups/GroupPage.tsx` («Join»),
+  `groups/GroupRequests.tsx`, `groups/groupsApi.ts`, i tipi in
+  `packages/shared-types` e la fixture `group-request.json`.
+
+## Il piano tecnico (scelte dell'agente su delega, da ADR)
+
+### 1. Dati (migrazione dal Coordinatore, solo additiva)
+
+```
+groups          + join_question  text NULL   una riga, al più N caratteri
+group_requests  + answer         text NULL   una riga, al più M caratteri
+```
+
+- La risposta vive **sulla riga della richiesta**: accetta, rifiuta,
+  ritira, invito, gruppo che diventa Public, gruppo cancellato, account
+  cancellato la portano via tutti, come oggi.
+- Le richieste di prima restano senza risposta (`NULL`).
+
+### 2. Rotte
+
+- `POST /groups/{id}/join` accetta un corpo facoltativo `{ "answer": "…" }`.
+  Senza corpo (l'app di prima) la richiesta parte **senza risposta**, come
+  oggi: un'app vecchia non resta chiusa fuori. Con il corpo e una domanda
+  sul gruppo, le regole della risposta (domanda 2) valgono; il testo passa
+  dal filtro (422 `comment_rejected`).
+- `PUT /groups/{id}`: il campo `join_question`. **Assente = resta com'è**
+  (un'app di prima che modifica il gruppo non cancella la domanda);
+  `null` o vuoto = tolta. Passa dal filtro e dalla regola sui dati
+  personali (domanda 6).
+- `GET /groups/{id}`: `join_question` a chi vede il gruppo e può chiedere
+  (Request, non membro); ai membri admin/co-admin per «Edit».
+- `GET /groups/{id}/requests`: ogni persona porta `answer` (o `null`).
+  Solo admin e co-admin, come oggi.
+- La push `group_join_request` non cambia.
+
+### 3. App
+
+`GroupForm.tsx` (il campo), `GroupPage.tsx` (il foglio della risposta
+prima di «Join»), `GroupRequests.tsx` (la riga «Answer»), `groupsApi.ts`,
+tipi e fixture. Nessun modulo nativo: esce con un OTA. La lista esatta dei
+file va al Coordinatore prima della parte B (`GroupPage.tsx` è anche delle
+foto del gruppo).
+
+### 4. Privacy
+
+Una frase nuova nel paragrafo «Groups» (`about/content/*`,
+`site/privacy`), nelle cinque lingue, approvata dall'utente e online
+**prima** dell'accensione. La copia dei dati: la risposta è di chi chiede
+(già «own» su `group_requests`); la domanda è del gruppo.
+
+## Le parti
+
+**0** questo file, le scelte, i testi → **A** server: migrazione, rotte,
+fixture, test (dopo 610 B2, 626 B, 632, 641 su `groups.py`, al via del
+Coordinatore) + il passo sul server col sì dell'utente → **B** app (spenta)
+→ **privacy** (frase online) → **C** accensione col sì dell'utente.
+
+## Domande all'utente (una alla volta, con la proposta)
+
+1. Quanto è lunga la domanda e la risposta? — proposta: domanda **120**
+   caratteri, risposta **200**, una riga ciascuna.
+2. La risposta è obbligatoria o facoltativa? — proposta: …
+3. Chi vede la risposta? — proposta: solo admin e co-admin.
+4. Quando si cancella? — proposta: alla decisione (accetta, rifiuta,
+   ritira, invito, gruppo Public), con il gruppo e con l'account.
+5. Cosa vede chi chiede? — proposta: la domanda, il campo, la riga «Only
+   the group's admins see your answer…».
+6. La guardia contro le domande sui dati personali — proposta: la riga
+   sotto il campo + il filtro dei testi + …
+
+## Scelte dell'utente
+
+(da scrivere qui man mano)
+
+## Testi e privacy (cinque lingue, da approvare)
+
+(da scrivere qui dopo le scelte)
+
+## Criteri di accettazione (parte 0)
+
+- [ ] Le sei scelte dell'utente scritte qui.
+- [ ] Testi visibili e frase della privacy approvati in chat nelle cinque
+      lingue.
+- [ ] ADR e numero di migrazione dal Coordinatore scritti qui.
+- [ ] `GRUPPI.md` aggiornato (§3, §11, §12) nel lotto docs.
+
+## File toccati (parte 0)
+
+```
+docs/tasks/TASK-656.md   (nuovo)
+```

@@ -126,4 +126,5 @@ Prossimo: parte A (zoom), solo app, da main; lista file mandata al
 Coordinatore il 2026-12-22, si aspetta il suo ok e il turno i18n. Poi B
 (i testi si copiano da `TASK-636-texts.md`), poi C con le regole scritte
 sopra. Le due rotazioni di TASK-634 non hanno ancora «Tips»: li scrive
-634 o si aggiungono in B dopo #2403.
+la parte B di 636, dopo #2403 in main, con i testi approvati in chiaro
+dall'utente (deciso dal Coordinatore, 2026-12-22).

@@ -154,6 +154,9 @@ enum MatchWords {
             return card.period == 0 ? "" : numbered("Q{number}", card.period)
         case .tennis, .padel:
             return card.period == 0 ? "" : numbered("Set {number}", card.period)
+        case .golf:
+            // Golf's words on the wrist come with part F4c.
+            return ""
         }
     }
 

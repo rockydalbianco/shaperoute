@@ -132,6 +132,7 @@ Le righe qui sotto che dicono «ADR-…» vogliono dire questo.
 | I gruppi per uscire insieme («Groups»): ingresso, ruoli, la pagina, le uscite del gruppo anche senza percorso, Explore, la chat di gruppo | `GRUPPI.md`, `tasks/TASK-495.md`, ADR-0402, `EVENTI.md` |
 | «Who was there»: le attività di chi è venuto legate all'uscita di gruppo, col «Yes» di ognuno | `tasks/TASK-612.md`, ADR-0476, ADR-0402, `GRUPPI.md` §6, §11 |
 | «On my way»: chi sta arrivando, in ritardo o è arrivato, il giorno dell'uscita di gruppo | `tasks/TASK-632.md`, ADR-0480, ADR-0402, `GRUPPI.md` §6, §8, §11, `EVENTI.md` §8 |
+| La domanda per chi chiede di entrare in un gruppo Request: la risposta la leggono solo admin e co-admin e si cancella alla decisione | `tasks/TASK-656.md`, ADR-0490, ADR-0402, `GRUPPI.md` §3, §11, §12 |
 | «Surprise me» in «Draw»: la pastiglia del passo 2, la scelta fra i percorsi del catalogo vicini, le forme di riserva, le sorprese venute male | `UI.md` (il passo 2 di «Draw»), ADR-0413, `tasks/TASK-448.md` |
 | Il pannello degli sport (tre caselle per riga, famiglie) e la riga «Sport» di «Settings» che lo apre | `UI.md` «Lo sport» e «Settings», ADR-0420, ADR-0165, `tasks/TASK-512.md` |
 | Una modalità per ogni sport senza «Disegna» (Stretching, Fondo, Scialpinismo, Parapendio, Alpinismo) con Explore e Home | `tasks/TASK-526.md`, ADR-0421, ADR-0398, ADR-0357, ADR-0415, ADR-0400 |

@@ -742,8 +742,60 @@ lasciando le righe d'indice.
 - ADR-0483 — Superserie e circuiti nelle schede della palestra (TASK-613): `GymPlanItem.group` (`n`, `kind` superset 2–3 o circuit 3–10 esercizi consecutivi, stessi `sets` = giri, `change_s` solo del circuito, `rest_s` a fine giro), uguale su ogni voce del gruppo; nelle voci JSONB già esistenti, nessuna migrazione; il server lo accetta prima che l'app lo mandi; un'app di prima lo ignora e fa gli esercizi in ordine; serie inviate invariate (nessun segno nello storico); l'orologio telecomando e da solo al taglio nativo · 2026-12-21 · Accettata
 - ADR-0481 — «Prevenzione» (TASK-634): cinque routine per zona (spalla, ginocchio, schiena bassa, caviglia, anca) definite nell'app sul motore dello stretching, scheda di consigli fissa con la riga «senti un medico o un fisioterapista»; `shoulder_internal_rotation` e `shoulder_external_rotation` nel catalogo palestra (server prima dell'OTA); la routine finita è un tipo di post nuovo (migrazione 0131), «Post to Feed» acceso di partenza, senza post resta solo sul telefono; spento di default · 2026-12-21 · Accettata
 - ADR-0482 — Gli allenamenti nel calendario del telefono (TASK-635): `expo-calendar`, un calendario proprio «MuW» e solo quello, a senso unico da MuW al calendario; giorni dei piani «tutto il giorno» per tutta la durata, attività fatte con ora vera, storico intero a richiesta; mappa evento↔origine in un file per account sul telefono, nessun server; bozza fino al taglio nativo · 2026-12-21 · Accettata
+- ADR-0490 — La domanda per chi chiede di entrare in un gruppo Request (TASK-656): `groups.join_question` (≤ 120, una riga) e `group_requests.answer` (≤ 200, una riga), migrazione 0133 additiva; risposta obbligatoria dall'app nuova, un'app di prima chiede senza; la leggono solo admin e co-admin in «Requests», mai nella push; vive sulla riga della richiesta e se ne va con ogni decisione, col gruppo e con l'account; la domanda passa dal filtro e da un controllo fisso contro telefoni, email, link e parole dei dati personali; modulo nuovo del server, aggancio a `groups.py` in un commit finale; spento di default · 2026-12-22 · Accettata
 
 ## Voci nuove
+
+## ADR-0490 — La domanda per chi chiede di entrare in un gruppo Request
+
+**Stato**: Accettata · 2026-12-22 · TASK-656. Numero dal Coordinatore
+(fork 7, 2026-12-22). Scelte di prodotto dell'utente 1–6, testi e privacy
+approvati il 2026-12-22 (`tasks/TASK-656.md`); il resto deciso dall'agente
+su delega dell'utente.
+
+**Contesto**: in un gruppo Request l'admin vede solo un nome e deve
+scrivere in privato a ognuno per capire se è del livello giusto. Lo studio
+del 2026-12-22c (item 5) lo propone; l'utente: «Sì, tutte e 5».
+
+**Decisione**:
+- **Dati** (migrazione 0133, solo additiva): `groups.join_question text
+  NULL` (al più 120 caratteri, una riga) e `group_requests.answer text
+  NULL` (al più 200, una riga). Le richieste di prima restano `NULL`.
+- **La risposta vive sulla riga della richiesta**: accetta, rifiuta,
+  ritira, invito di chi aveva chiesto, gruppo che diventa Public, gruppo
+  cancellato, account cancellato la portano via (scelta 4), senza copia.
+  Cambiare o togliere la domanda lascia le risposte in attesa.
+- **Obbligatoria** (scelta 1): `POST /groups/{id}/join` con corpo
+  `{ answer }`; con una domanda sul gruppo, corpo senza risposta → 422.
+  Senza corpo (l'app di prima) la richiesta parte senza risposta e
+  «Requests» mostra «No answer».
+- **`PUT /groups/{id}`**: `join_question` assente = resta; `null` o vuoto =
+  tolta. Un'app di prima che modifica il gruppo non la cancella.
+- **Chi la vede** (scelta 3): solo admin e co-admin, in `GET
+  /groups/{id}/requests` (`answer` per persona); mai nella push
+  `group_join_request`, mai ai membri, mai dopo l'ingresso. La domanda la
+  riceve chi può chiedere (Request, non membro) e l'admin per «Edit».
+- **Guardia** (scelta 6): domanda e risposta passano dal filtro dei testi
+  (TASK-213); la sola domanda anche da un controllo fisso, senza AI: 422 se
+  contiene un numero di telefono, un'email, un link o una parola di una
+  lista corta nelle cinque lingue; la riga sotto il campo lo dice prima.
+- **Forma del codice** (indicazione del Coordinatore): un modulo nuovo del
+  server per domanda e risposta, l'aggancio a `groups.py` in un commit
+  finale piccolo, al via del Coordinatore.
+- **App**: «Join» apre un foglio con la domanda (scelta 5); interruttore
+  nell'app, spento; la frase della privacy online prima dell'accensione.
+
+**Alternative scartate**: una tabella a parte per le risposte (andrebbe
+cancellata a mano a ogni decisione; sulla riga della richiesta lo fa già
+il codice di oggi); tenere la risposta dopo l'ingresso (un dato in più
+senza scopo); la risposta nella push (si legge sulla schermata bloccata e
+passa da Apple e Google); più domande o risposte a scelta (lo studio ne
+chiede una); un controllo con l'AI sulle domande (non deterministico).
+
+**Conseguenze**: una migrazione e un passo del server col sì dell'utente;
+un modulo nuovo e pochi ganci in `groups.py` dopo #2420, 626 B, 632 e 641;
+TASK-657 e TASK-660 vengono dopo sugli stessi file; un OTA per l'app; una
+frase nuova nel paragrafo «Groups» dell'informativa nelle cinque lingue.
 
 ## ADR-0482 — Gli allenamenti nel calendario del telefono: un calendario «MuW», a senso unico
 

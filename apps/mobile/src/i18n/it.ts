@@ -5632,4 +5632,15 @@ export const IT: Table = {
   "Delete this measurement?": "Eliminare questa misura?",
   "{value}, {change} since the first": "{value}, {change} dalla prima",
   // end of TASK-624 B
+  // src/nutrition/DiarySendSheet.tsx (TASK-648 A)
+  "Send to my dietitian": "Invia al mio dietista",
+  "Last week": "Settimana scorsa",
+  Meal: "Pasto",
+  "Food@@csv": "Cibo",
+  Amount: "Quantità",
+  "A CSV file with your diary, water and weight, day by day. You choose who gets it: MuW never sees it.":
+    "Un file CSV col tuo diario, l'acqua e il peso, giorno per giorno. Scegli tu a chi mandarlo: MuW non lo vede mai.",
+  "Nothing to send: your diary is empty for these days.":
+    "Niente da mandare: il tuo diario è vuoto in questi giorni.",
+  // end of TASK-648 A
 };

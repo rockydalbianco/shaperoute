@@ -295,3 +295,8 @@ dell'utente): in «In-App Events» c'è una sola voce, in **Drafts**:
 nessun evento approvato o in corso. È una bozza con le date passate: non
 si vede sullo store. Toglierla è una scelta dell'utente. Resta da guardare
 il questionario dei contenuti di Google Play.
+
+**Bozza dell'evento eliminata (2026-12-22)** — col sì dell'utente («Sì,
+eliminala»): «GPS Art Contest: Animals» tolta da App Store Connect; la
+pagina «In-App Events» riletta dopo è vuota (solo «Create In-App Event»).
+Di questo task resta solo il questionario dei contenuti di Google Play.

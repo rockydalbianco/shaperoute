@@ -65,6 +65,11 @@ totali «di sempre» sono veri dal primo giorno.
   `recordImported`, il percorso di un import singolo; nessuna foto.
 - **I file non si tengono**: ogni file è letto e la sua copia nella cache
   cancellata subito, come oggi; nessun file resta dopo la coda.
+- **Privacy** (visto dal Coordinatore il 2026-12-22): i file restano sul
+  telefono e non salgono mai; ogni volo sale per la stessa porta di un
+  import singolo (`recordImported` → coda d'invio → `PUT
+  /me/activities/{key}`), con gli stessi dati. Per questo nessuna frase
+  nuova nella privacy.
 - **L'archivio dei voli**: ogni IGC va anche in `keepFlight("igc", …)`
   con la regola di sempre (restano i 100 più recenti): importare 300 voli
   vecchi non toglie i voli recenti.

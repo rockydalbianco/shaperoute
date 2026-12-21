@@ -130,6 +130,9 @@ const NOT_READ_BY_THE_APP = new Set([
   "api-error-sea-distance",
   // No app screen shows a repeating outing yet (TASK-610 part B2 reads it).
   "group-run-series",
+  // Nor does the app post a «Prevention» routine yet (TASK-634 part D reads
+  // it).
+  "my-prevention-post",
 ]);
 
 const isRequestOrPush = (name: string): boolean => /request|push-data/.test(name);

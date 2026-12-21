@@ -5692,4 +5692,12 @@ export const DE: Table = {
   "No alerts while you are active. At the end you see how many cheered you on.":
     "Keine Hinweise, während du aktiv bist. Am Ende siehst du, wie viele dich angefeuert haben.",
   // end of TASK-592 E2
+  // TASK-647
+  "On training days": "An Trainingstagen",
+  "Optional. Your own number for days with a workout or another activity; walks don't count. MuW never suggests one.":
+    "Optional. Deine eigene Zahl für Tage mit einem Training oder einer anderen Aktivität; Spaziergänge zählen nicht. MuW schlägt nie eine vor.",
+  "Training day": "Trainingstag",
+  "Mark as training day": "Als Trainingstag markieren",
+  "Mark as rest day": "Als Ruhetag markieren",
+  // end of TASK-647
 };

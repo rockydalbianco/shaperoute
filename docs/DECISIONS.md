@@ -1027,8 +1027,11 @@ tutto schermo fino a «Save» o «Discard».
 
 **Decisione dell'utente** («Sì, apri il task»; testi «Sì, approvo»):
 1. Un tasto «riduci» abbassa l'allenamento; sotto c'è l'app normale.
-2. Una barra sottile in alto: «Gym», il tempo, l'esercizio in corso e la
-   serie; nel recupero il conto alla rovescia; in pausa «Paused».
+2. Una barra in alto: l'esercizio in corso e la serie, il tempo; nel
+   recupero «Rest» e il conto alla rovescia; in pausa «Paused». Dopo le
+   prime foto al simulatore (2026-12-22, «Sì, correggi»): corta, a
+   sinistra, senza la scritta «Gym» (resta l'icona), così «Messages» e lo
+   sport in alto a destra restano liberi.
 3. Un tocco sulla barra riapre l'allenamento dov'era.
 4. Solo palestra, per ora.
 5. Due testi nuovi, per il lettore di schermo: «Minimize workout», «Back
@@ -1039,8 +1042,19 @@ tutto schermo fino a «Save» o «Discard».
    solo in memoria: non entra in `workout.ts`, non si salva, non va al
    server. L'app riaperta con un allenamento in corso lo mostra intero.
 2. Il `Modal` si nasconde come già fa per la pagina di accesso
-   (`useSignUpAside`, TASK-453): l'allenamento non si smonta, i suoi timer
-   continuano.
+   (`useSignUpAside`, TASK-453). Nascosto, il suo contenuto si smonta
+   (React Native non disegna un `Modal` non visibile): dati e timer vivono
+   in `useWorkout` e continuano; quello che faceva lo schermo lo fa la
+   barra finché c'è (avviso del recupero, schermo acceso nel recupero,
+   numeri del link dal vivo).
+2b. Il link «Share live» non si chiude quando lo schermo si smonta:
+   `useLiveShareNumbers` ha un terzo parametro facoltativo `goesOn`, chiesto
+   all'uscita dello schermo; la palestra risponde che l'allenamento è
+   ancora in corso (`workoutGoesOn`). Senza il parametro (la piscina) il
+   comportamento è quello di prima.
+2c. I numeri scritti nelle caselle di una serie e non registrati si tengono
+   in memoria quando l'allenamento si riduce (`typedBefore`) e tornano
+   nelle caselle quando si riapre.
 3. La barra è un file nuovo (`gym/WorkoutBar.tsx`) montato una volta in
    `App.tsx`, sotto l'area sicura; legge `useWorkout`, non tiene dati suoi.
 4. Quando serve una risposta (fine del recupero, «Still training?», fine

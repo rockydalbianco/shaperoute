@@ -739,8 +739,54 @@ lasciando le righe d'indice.
 - ADR-0388, precisazione (TASK-628) — La lista dei controlli prima del decollo: la lista del pilota in «Ready to fly» (sei voci di partenza, modificabile fino a 12), spunte in `preflight-check.json` sul telefono, tolte alla fine del conto alla rovescia di ogni volo e a ogni giorno nuovo; mai un avviso, un blocco o un segno nel volo; MuW non controlla l'attrezzatura; niente al server, interruttore spento · 2026-12-21 · Attiva
 - ADR-0397, precisazione 13 (TASK-629) — «Quick add» nel diario: calorie (1–5000) senza cibo né grammi, proteine, carboidrati e grassi facoltativi che contano solo tutti e tre; un `Portion` con un cibo `source: "quick"` a 100 g fissi, mai cibo proprio, solo nel diario; nei recenti solo col nome; interruttore spento · 2026-12-21 · Attiva
 - ADR-0480 — «On my way» il giorno dell'uscita (TASK-632): una riga per persona e uscita (`group_run_arrivals`, migrazione 0130: «on_way», «late» con 5/10/15/30 min, «here»), da 60 min prima a 30 min dopo l'inizio, in tutte le uscite con «I'm going»; la vede solo chi va; una sola push `group_run_late` all'organizzatore per persona e uscita; mai la posizione; cancellata a fine uscita, se spostata o annullata, con «Not going» e l'uscita dal gruppo; spento di default · 2026-12-21 · Accettata
+- ADR-0483 — Superserie e circuiti nelle schede della palestra (TASK-613): `GymPlanItem.group` (`n`, `kind` superset 2–3 o circuit 3–10 esercizi consecutivi, stessi `sets` = giri, `change_s` solo del circuito, `rest_s` a fine giro), uguale su ogni voce del gruppo; nelle voci JSONB già esistenti, nessuna migrazione; il server lo accetta prima che l'app lo mandi; un'app di prima lo ignora e fa gli esercizi in ordine; serie inviate invariate (nessun segno nello storico); l'orologio telecomando e da solo al taglio nativo · 2026-12-21 · Accettata
 
 ## Voci nuove
+
+## ADR-0483 — Superserie e circuiti nelle schede della palestra
+
+**Stato**: Accettata · 2026-12-21 · TASK-613. Numero dal Coordinatore
+(fork 7). Le scelte di prodotto sono dell'utente (2026-12-21, una alla
+volta, in `tasks/TASK-613.md`); il contratto è deciso dall'agente su delega
+dell'utente.
+
+**Contesto**. Una scheda è una lista ordinata di `GymPlanItem` (TASK-411 C,
+ADR-0341), anche dentro le settimane di una scheda guidata
+(`program.sessions[].items`, `custom[].sessions[].items`) e nel piano
+pubblicato (TASK-485). Le voci stanno in JSONB (`gym_plans.items`,
+`gym_plans.program`). Il server valida le voci con `extra="forbid"`: un
+campo nuovo mandato a un server di prima dà 422.
+
+**Decisione**.
+
+1. Una voce può avere `group`: `{ n, kind, change_s?, rest_s? }`.
+   `n` (1–15) distingue i gruppi di una lista; `kind` è `superset` o
+   `circuit`; `change_s` (0–120 s) è il cambio fra le stazioni, solo del
+   circuito; `rest_s` (10–600 s) è il recupero a fine giro. Il gruppo è
+   **uguale su ogni voce** che ne fa parte (non solo sulla prima): spostare
+   o cancellare una voce non perde le regole del gruppo.
+2. Regole di una lista (la scheda, o il giorno di una scheda guidata): le
+   voci di un gruppo sono **consecutive**; una superserie ha 2–3 voci, un
+   circuito 3–10; tutte con lo stesso `sets` (= i giri) e lo stesso
+   `group`; un `n` una volta sola. Altrimenti 422.
+3. **Nessuna migrazione**: il gruppo vive nelle voci JSONB. Le serie
+   inviate (`GymSet`, `gym_sets`) non cambiano: storico, post, record,
+   livelli, classifica, Coach e «This week» restano per esercizio (scelta
+   dell'utente: niente segno del gruppo per ora).
+4. **Il server prima dell'app**: la parte A (contratto + server) va con un
+   passo del server (col sì dell'utente); l'app (parte B, dietro
+   `SUPERSETS_ON`, spenta) manda `group` solo dopo quel passo e dopo #2251.
+5. **Le app di prima**: leggono una scheda con `group` come oggi (il campo
+   in più non è guardato) e fanno gli esercizi in ordine; se la salvano di
+   nuovo il gruppo può andare perso, accettato.
+6. **L'orologio** (parte D, nativa, al prossimo taglio): telecomando
+   dell'allenamento del telefono (D1) e la scheda di oggi seguita da solo
+   (D2), con le serie che passano al telefono quando è vicino.
+
+**Alternative scartate**. Un solo tipo col nome dal numero (l'utente ha
+scelto due tipi); un segno del gruppo sulle serie (vuole una migrazione e
+cambia storico e post: rimandato); le regole del gruppo solo sulla prima
+voce (fragile a spostamenti e cancellazioni).
 
 ## ADR-0480 — «On my way»: chi sta arrivando il giorno dell'uscita
 

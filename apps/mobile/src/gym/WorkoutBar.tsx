@@ -7,7 +7,7 @@ import { t } from "../i18n";
 import { useLiveShareNumbers } from "../liveShare/useLiveShareNumbers";
 import { clockLabel } from "../navigation/freeRun";
 import { useRunAwake } from "../navigation/useRunAwake";
-import { SportLine } from "../sportSigns/SportIcon";
+import { SportIcon } from "../sportSigns/SportIcon";
 import {
   color,
   fontSize,
@@ -38,8 +38,9 @@ import { entryName, nextLabel } from "./WorkoutScreen";
 
 /**
  * The bar of a workout made small (TASK-633, ADR-0479), over every page of
- * the app under the safe area: «Gym», the exercise under way with its set,
- * the time (through a rest, its countdown) and «Paused». A touch brings the
+ * the app under the safe area, short of the two buttons at the top right:
+ * the exercise under way with its set, the time (through a rest, «Rest» and
+ * its countdown) and «Paused». A touch brings the
  * workout back. What the workout's screen did while it lasted goes on from
  * here: the rest's alert, the screen kept on through a rest, the numbers of
  * the live link. When an answer is needed (a rest over, «Still training?»)
@@ -98,21 +99,14 @@ function Bar({ workout, fixed }: { workout: Workout; fixed?: number }) {
         accessibilityLabel={t("Back to workout")}
         testID="gym-workout-bar"
       >
-        <SportLine
-          activity="gym"
-          size={fontSize.small}
-          tint={color.onAccent}
-          textStyle={styles.words}
-        >
-          {t("Gym")}
-        </SportLine>
+        <SportIcon activity="gym" size={fontSize.small} tint={color.onAccent} />
         <Text
           style={[styles.words, styles.what]}
           numberOfLines={1}
           testID="gym-bar-what"
         >
           {current === null
-            ? ""
+            ? t("Gym")
             : `${entryName(current)} · ${t("Set {n}", {
                 n: String(nextSetNumber(workout)),
               })}`}
@@ -120,6 +114,11 @@ function Bar({ workout, fixed }: { workout: Workout; fixed?: number }) {
         {paused && (
           <Text style={styles.words} testID="gym-bar-paused">
             {t("Paused")}
+          </Text>
+        )}
+        {rest !== null && (
+          <Text style={styles.words} testID="gym-bar-resting">
+            {t("Rest")}
           </Text>
         )}
         <Text
@@ -135,10 +134,12 @@ function Bar({ workout, fixed }: { workout: Workout; fixed?: number }) {
 }
 
 const styles = StyleSheet.create({
+  // Short of the page's two buttons at the top right («Messages» and the
+  // sport): they stay in reach while the workout is small.
   place: {
     position: "absolute",
     left: space.md,
-    right: space.md,
+    right: space.lg + 2 * MIN_TAP_SIZE + space.sm,
     alignItems: "center",
   },
   bar: {

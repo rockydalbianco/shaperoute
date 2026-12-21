@@ -146,6 +146,7 @@ test("through a rest the bar counts it down; at its end the workout is back", as
   expect(screen.getByTestId("rest-clock")).toHaveTextContent("1:30");
   await fireEvent.press(screen.getByTestId("gym-minimize"));
   expect(screen.getByTestId("gym-bar-rest")).toHaveTextContent("1:30");
+  expect(screen.getByTestId("gym-bar-resting")).toHaveTextContent("Rest");
   expect(screen.getByTestId("gym-bar-what")).toHaveTextContent("Bench press · Set 2");
   await wait(30_000);
   expect(screen.getByTestId("gym-bar-rest")).toHaveTextContent("1:00");

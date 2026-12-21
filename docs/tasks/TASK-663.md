@@ -196,7 +196,7 @@ Le «proposte» sono previsioni: nessun codice parte da una previsione.
 | 7 | Consenso di chi è ripreso | avviso prima di filmare + dichiarazione prima di pubblicare | — |
 | 8 | Audio | no | **«Con audio»** (2026-12-22): il video si registra con l'audio → permesso microfono, e le voci di altri entrano nella riga di privacy e nel consenso (scelta 7) |
 | 9 | Solo tennis o anche padel / basket | tennis e padel | **«Sì, tennis e padel»** (2026-12-22); la prova «palla fuori» (C) parte dal tennis |
-| 10 | Android | dopo iPhone | — |
+| 10 | Android | dopo iPhone | **«Insieme ad Android»** (2026-12-22): la parte A esce su iPhone e Android insieme |
 | 11 | Costo della diretta video: gratis, limitata o a pagamento | da decidere quando c'è il preventivo | non serve ora: nessun video trasmesso da MuW (TASK-667 / ADR-0486); torna «dopo la società» |
 
 ## File toccati (parte 0)
@@ -205,15 +205,22 @@ Le «proposte» sono previsioni: nessun codice parte da una previsione.
 
 ## Criteri di accettazione (parte 0)
 
-- [ ] L'utente ha risposto alle scelte che servono per decidere la prima
+- [x] L'utente ha risposto alle scelte che servono per decidere la prima
       parte (almeno 1, e per A: 8, 9, 10).
-- [ ] Le risposte sono scritte nella tabella, con la data.
+- [x] Le risposte sono scritte nella tabella, con la data.
 - [ ] Ramo e commit mandati al Coordinatore.
 
 ## Dove si riparte
 
 2026-12-22: file scritto; scelta 1 risposta («Sì, così»: A → B → C).
-Scelta 8 risposta («Con audio»). Scelta 9 risposta («Sì, tennis e padel»).
-Prossima per la parte A: 10 (Android).
+Scelta 8 risposta («Con audio»). Scelta 9 risposta («Sì, tennis e padel»); scelta 10 risposta («Insieme
+ad Android»). Le scelte che servono alla parte A (1, 8, 9, 10) sono
+chiuse; restano 2, 3, 6, 7 per le parti dopo (la 7 anche per il testo
+dell'avviso prima di filmare, che va approvato in cinque lingue).
+
+Da verificare all'inizio della parte A, perché Android è dentro: come si
+tocca il punteggio su Android mentre il telefono filma dietro il campo
+(552 F è l'Apple Watch; va visto cosa fa oggi l'app Wear OS per la
+partita), e la registrazione lunga su entrambi i sistemi.
 Prima di qualsiasi codice: lista dei file al Coordinatore e verifica di
 quale libreria camera/video c'è già nell'app.

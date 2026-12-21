@@ -97,7 +97,9 @@ libretto lo mostra come scritto da lui, mai come volato con MuW e mai
 
 ### Risposte dell'utente
 
-*(in corso)*
+1. **Cosa si scrive** (2026-12-22): «Sì, così» — solo voli e ore (ore e
+   minuti), un totale unico del pilota; niente distanza, niente ore per
+   vela.
 
 ## Testi
 

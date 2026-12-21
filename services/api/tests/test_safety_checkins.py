@@ -2181,6 +2181,8 @@ def test_i_m_ok_after_the_share_s_end_closes_the_window(
     ok = app.post(f"/me/live-shares/{live}/checkin/ok", json={}, headers=ada)
     assert ok.status_code == 200, ok.text
     assert not sees_points(app, bob, live)
+    # The phone stops at once.
+    assert sent_after_the_end(app, ada, live, wall).status_code == 410
     token = alert_token(mailer.letters)
     assert app.get("/live/checkin", params={"t": token}).json()["live"]["points"] == []
     sweep(database, wall)
@@ -2227,6 +2229,21 @@ def warning_sent(database: Database, live: str) -> bool:  # noqa: F811
     return row["alert_chat_at"] is not None and row["alert_sent_at"] is not None
 
 
+def sent_after_the_end(
+    app: TestClient,
+    ada: Headers,
+    live: str,
+    wall: WallClock,  # noqa: F811
+) -> Any:
+    """A point from ada's phone now, far from HOME."""
+    body = {
+        "points": [{"lat": HOME[0] + 0.05, "lon": HOME[1], "at": wall.t.isoformat()}],
+        "stats": {"distance_m": 9000, "duration_s": 9000},
+        "state": "live",
+    }
+    return app.post(f"/me/live-shares/{live}/updates", json=body, headers=ada)
+
+
 def test_a_chat_that_failed_before_the_share_s_end_is_not_needed_after(
     app: TestClient,
     database: Database,  # noqa: F811
@@ -2254,29 +2271,46 @@ def test_after_the_share_s_end_the_phone_goes_on_for_the_contacts(
 ) -> None:
     # The user's choice of 2026-12-22 (A): a position that moves.
     ada, bob, live = out(app, wall)
-    cleo, _, _ = for_followers_and_sent(app, database, wall, ada, live)
+    cleo, dan, public = for_followers_and_sent(app, database, wall, ada, live)
+    chose = app.put("/me/live-map", json={"audience": "followers"}, headers=ada)
+    assert chose.status_code == 200, chose.text
+    assert app.put(f"/me/live-shares/{live}/map", headers=ada).status_code == 204
     walking(app, ada, live, wall, BACK_BY)
     turn(app, database, wall)
     wall.t += ANSWER_WITHIN
     turn(app, database, wall)
     wall.t = expire_soon(database, live, wall) + MINUTE
-    far = (HOME[0] + 0.05, HOME[1])
-    body = {
-        "points": [{"lat": far[0], "lon": far[1], "at": wall.t.isoformat()}],
-        "stats": {"distance_m": 9000, "duration_s": 9000},
-        "state": "live",
-    }
-    answer = app.post(f"/me/live-shares/{live}/updates", json=body, headers=ada)
+    answer = sent_after_the_end(app, ada, live, wall)
     assert answer.status_code == 200, answer.text
     # «live»: the phone keeps sending.
     assert answer.json()["status"] == "live"
     seen = app.get(f"/live-shares/{live}", headers=bob).json()
-    assert seen["points"][-1][:2] == list(far)
-    assert not sees_points(app, cleo, live)
+    assert seen["points"][-1][:2] == [HOME[0] + 0.05, HOME[1]]
+    # Only the warned contacts: not a follower, one it was sent to in the
+    # chat, the public link, the Live map, though the point is fresh.
+    for who in (cleo, dan):
+        assert not sees_points(app, who, live)
+    page = app.get("/live", params={"t": public}).json()
+    assert page["status"] == "expired" and page["points"] == []
+    world = {"south": -80, "west": -170, "north": 80, "east": 170}
+    for who in (cleo, bob):
+        dots = app.get("/live-map", params=world, headers=who)
+        assert dots.status_code == 200, dots.text
+        assert dots.json()["dots"] == []
     # The window's end: 410, as for any share that ended.
     wall.t = alerted_at(app, ada, live) + ALERT_LINK_LIFE
-    late = app.post(f"/me/live-shares/{live}/updates", json=body, headers=ada)
-    assert late.status_code == 410
+    assert sent_after_the_end(app, ada, live, wall).status_code == 410
+
+
+def test_an_expired_share_without_an_open_warning_takes_no_point(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    # Armed, never warned: expired is expired.
+    ada, _, live = out(app, wall)
+    wall.t = expire_soon(database, live, wall) + MINUTE
+    assert sent_after_the_end(app, ada, live, wall).status_code == 410
 
 
 def test_a_contact_the_warning_did_not_reach_or_who_left_sees_nothing(
@@ -2338,6 +2372,7 @@ def test_finished_or_stopped_in_the_window_closes_it(
     assert checkin(app, ada, other)["state"] == "alerted"
     wall.t = expire_soon(database, other, wall) + MINUTE
     assert app.delete(f"/me/live-shares/{other}", headers=ada).status_code == 204
+    assert sent_after_the_end(app, ada, other, wall).status_code == 410
     turn(app, database, wall)
     assert checkin(app, ada, other)["state"] == "ended"
     assert not sees_points(app, bob, other)
@@ -2355,5 +2390,6 @@ def test_i_ve_arrived_after_the_share_s_end_closes_the_window(
     assert sees_points(app, bob, live)
     assert app.delete(f"/me/live-shares/{live}/checkin", headers=ada).status_code == 204
     assert not sees_points(app, bob, live)
+    assert sent_after_the_end(app, ada, live, wall).status_code == 410
     sweep(database, wall)
     assert points_kept(database, live) == 0

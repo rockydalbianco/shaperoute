@@ -27,6 +27,8 @@ dell'utente, una pubblicazione alla volta, dal Coordinatore (`AGENTI.md`).
 
 **TASK-600 D** (piani a forme): l'utente prova la bozza #2251 coi passi in
 `tasks/TASK-600.md` e dice sì al Coordinatore.
+**TASK-614** (uscito con l'OTA 47): l'utente prova «Recenti» e «Come ieri»
+sul telefono, coi passi in `tasks/TASK-614.md`.
 **La prova generale sul telefono** fatta dall'utente il 2026-11-26
 sull'OTA 25: 18 controlli «ok», nessun «no»; chiusi 355, 417, 424, 431.
 Poi, lo stesso giorno, anche 466, 214 e 496 «ok». Restano da provare,
@@ -101,11 +103,6 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   domani 9–18 ogni 3 ore, riga di avviso, testi approvati). A = #2315
   (spenta). Prossimo: foto dal simulatore, accensione col sì dell'utente.
   File: `takeoffs/` (#2315) · `tasks/TASK-609.md`
-- **TASK-614 — «Recenti» e «Come ieri» nel diario di «Nutrition»** ·
-  parte di ADR-0397, nessuna ADR nuova; parte 0 (solo documenti) chiusa il
-  2026-12-16: tre scelte e testi approvati dall'utente. Prossimo: A (solo
-  app) pronta #2329 con foto approvate; poi OTA e prova sul telefono.
-  File: — · `tasks/TASK-614.md`
 - **TASK-605 — Sport nuovi adatti alla forma** · ADR-0471; parte 0
   (solo documenti) chiusa il 2026-12-10, sette scelte e testi approvati:
   e-bike, orienteering, ghiaccio (solo registrato), corsa sul prato,

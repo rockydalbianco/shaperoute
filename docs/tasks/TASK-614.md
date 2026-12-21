@@ -1,8 +1,7 @@
 # TASK-614 — «Recenti» e «Come ieri» nel diario di «Nutrition»
 
-**Stato**: In corso · parte 0 chiusa il 2026-12-16 (tre scelte e i testi
-approvati dall'utente, qui sotto); A pronta #2329 (26d6a789), foto approvate;
-prossimo: merge del Coordinatore, OTA col sì dell'utente, prova sul telefono
+**Stato**: Done · 2026-12-21 · #2329 in `main` (27e7a88f), uscito con
+l'OTA 47; resta solo la prova dell'utente sul telefono (qui sotto, «Esito»)
 **Fase**: 5 · **Branch**: `docs/TASK-614-part-0` (spinto senza PR, nel
 lotto del Coordinatore); il codice in `feat/TASK-614-a-recent-foods`
 **ADR**: nessuno nuovo: è una parte del diario di ADR-0397 e ne segue le
@@ -186,7 +185,17 @@ apps/mobile/src/i18n/it.ts, de.ts, fr.ts, es.ts   (al turno della coda)
   pronta a 26d6a789. Restano il merge, l'OTA col sì dell'utente e la prova
   sul telefono (un pasto vuoto il giorno dopo uno scritto: «Come ieri»;
   «Aggiungi cibo» senza scrivere: «Recenti»).
+- 2026-12-21: #2329 in `main` (27e7a88f); l'OTA 47 del Coordinatore parte
+  da quel commit (col sì dell'utente).
 
 ## Esito
 
-*(a fine task)*
+Fatto: «Recenti» in «Add food» e «Come ieri» sul pasto vuoto, solo app,
+#2329, uscito con l'OTA 47. Resta la prova dell'utente sul telefono:
+
+1. Un giorno con almeno un pasto scritto; il giorno dopo apri «Nutrition»:
+   sul pasto vuoto c'è «Come ieri»; un tocco copia i cibi con i loro grammi
+   e il bottone sparisce.
+2. «Aggiungi cibo» senza scrivere niente: sotto la ricerca c'è «Recenti»,
+   prima i cibi dello stesso pasto; un tocco aggiunge la porzione.
+3. Su un giorno passato il bottone dice «Come il giorno prima».

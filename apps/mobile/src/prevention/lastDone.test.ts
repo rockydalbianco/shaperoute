@@ -46,10 +46,10 @@ test("a zone done is kept, and read again after the app closes", () => {
 });
 
 test("another account on the same phone sees none of it", () => {
-  setCurrentOwner("a");
+  setCurrentOwner(1);
   saveDone("knee", 5000);
-  setCurrentOwner("b");
+  setCurrentOwner(2);
   expect(lastDone()).toEqual({});
-  setCurrentOwner("a");
+  setCurrentOwner(1);
   expect(lastDone()).toEqual({ knee: 5000 });
 });

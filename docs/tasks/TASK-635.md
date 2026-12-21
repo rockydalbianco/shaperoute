@@ -49,7 +49,7 @@ Solo documenti, nessun codice.
 2026-12-21** («Sì, aggiungilo»), detto che arriva solo con un build nuovo e
 che porta un permesso in più.
 
-### 2c. Testi proposti (2026-12-21, in attesa del sì dell'utente)
+### 2c. Testi (approvati dall'utente il 2026-12-21, «Approvo»)
 
 | # | Dove | en | it | de | es | fr |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -75,6 +75,20 @@ proprio e aggiornare o togliere i suoi eventi iOS chiede l'accesso
 dirà quindi «accesso completo». Per questo i testi 4 e 12 promettono ciò
 che MuW fa («usa solo quel calendario»), non ciò che iOS tecnicamente
 concede.
+
+### 2d. Riga di privacy proposta (2026-12-21, in attesa del sì dell'utente)
+
+Sezione nuova della pagina di privacy (`site/privacy/**`), dopo «Apple
+Health and Health Connect». La modifica alla pagina va a turno
+(Coordinatore).
+
+| Lingua | Titolo | Testo |
+| --- | --- | --- |
+| en | Your phone's calendar | Once you turn on «Add to calendar», MuW creates a calendar called «MuW» on your phone and writes there the days of your plans and the activities you saved: the sport, the name of the workout, when it started and ended, and the distance. Nothing new goes to our server. MuW uses only that calendar: it does not read or change your other events. If your phone keeps its calendars in iCloud, Google or another account, the «MuW» calendar goes there too and follows that account's rules. «Remove everything from the calendar» deletes the calendar and all its events. |
+| it | Il calendario del telefono | Quando accendi «Aggiungi al calendario», MuW crea sul telefono un calendario chiamato «MuW» e ci scrive i giorni dei tuoi piani e le attività che hai salvato: lo sport, il nome dell'allenamento, quando è iniziato e finito, e la distanza. Al nostro server non va niente di nuovo. MuW usa solo quel calendario: non legge e non cambia gli altri tuoi eventi. Se il telefono tiene i calendari su iCloud, Google o un altro account, anche il calendario «MuW» va lì e segue le regole di quell'account. «Togli tutto dal calendario» cancella il calendario e tutti i suoi eventi. |
+| de | Der Kalender deines Handys | Sobald du «Zum Kalender hinzufügen» einschaltest, legt MuW auf deinem Handy einen Kalender namens «MuW» an und trägt dort die Tage deiner Pläne und deine gespeicherten Aktivitäten ein: die Sportart, den Namen des Trainings, Beginn und Ende sowie die Distanz. An unseren Server geht nichts Neues. MuW nutzt nur diesen Kalender: Deine anderen Termine liest und ändert es nicht. Wenn dein Handy seine Kalender in iCloud, Google oder einem anderen Konto führt, landet auch der Kalender «MuW» dort und folgt den Regeln dieses Kontos. «Alles aus dem Kalender entfernen» löscht den Kalender und alle seine Termine. |
+| es | El calendario de tu teléfono | Cuando activas «Añadir al calendario», MuW crea en tu teléfono un calendario llamado «MuW» y escribe ahí los días de tus planes y las actividades que has guardado: el deporte, el nombre del entrenamiento, cuándo empezó y terminó, y la distancia. A nuestro servidor no va nada nuevo. MuW solo usa ese calendario: no lee ni cambia tus otros eventos. Si tu teléfono guarda sus calendarios en iCloud, Google u otra cuenta, el calendario «MuW» también va allí y sigue las reglas de esa cuenta. «Quitar todo del calendario» borra el calendario y todos sus eventos. |
+| fr | Le calendrier de ton téléphone | Quand tu actives «Ajouter au calendrier», MuW crée sur ton téléphone un calendrier appelé «MuW» et y écrit les jours de tes plans et les activités que tu as enregistrées : le sport, le nom de l'entraînement, le début et la fin, et la distance. Rien de nouveau ne part vers notre serveur. MuW n'utilise que ce calendrier : il ne lit pas et ne modifie pas tes autres événements. Si ton téléphone garde ses calendriers dans iCloud, Google ou un autre compte, le calendrier «MuW» y va aussi et suit les règles de ce compte. «Tout retirer du calendrier» supprime le calendrier et tous ses événements. |
 
 ### 3. Ancora aperto
 

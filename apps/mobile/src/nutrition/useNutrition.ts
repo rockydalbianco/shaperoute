@@ -9,7 +9,7 @@ import {
   withRest,
 } from "./energyEdits";
 import type { Food } from "./foods";
-import { type LocalDay, monthOf, type Weekday } from "./localDay";
+import { addDays, type LocalDay, monthOf, type Weekday } from "./localDay";
 import {
   loadDiaryMonth,
   loadOwnFoods,
@@ -43,10 +43,13 @@ import {
   type Meal,
   NO_MEALS,
   planWithDay,
+  type Portion,
   planWithFood,
   type WeekPlan,
 } from "./plan";
 import { oneServing } from "./recipeMath";
+import { recentPortions } from "./recentPortions";
+import { canCopyDayBefore, withMealOfDayBefore } from "./sameAsDayBefore";
 import type { Purpose } from "./targetEstimate";
 
 /**
@@ -144,6 +147,26 @@ export function writeDayAsPlanned(day: LocalDay): boolean {
   months.set(month, diary);
   change({ ...current() });
   return saveDiaryMonth(month, diary);
+}
+
+/** «Recent» for `meal` of `day` (TASK-614): read from the diary, nothing
+ * kept beside it. */
+export function recentFor(day: LocalDay, meal: Meal): Portion[] {
+  return recentPortions(mealsOn, day, meal, current().ownFoods.foods);
+}
+
+/** Whether «Same as yesterday» has something to copy into `meal` of `day`:
+ * the meal is empty and the day before had it. */
+export function canWriteMealAsDayBefore(day: LocalDay, meal: Meal): boolean {
+  return canCopyDayBefore(mealsOn(day), mealsOn(addDays(day, -1)), meal);
+}
+
+/** «Same as yesterday»: the empty `meal` of `day` takes the same meal of
+ * the day before. A meal with something in it is left as it is. */
+export function writeMealAsDayBefore(day: LocalDay, meal: Meal): boolean {
+  const meals = mealsOn(day);
+  const next = withMealOfDayBefore(meals, mealsOn(addDays(day, -1)), meal);
+  return next === meals ? true : writeDay(day, next);
 }
 
 function writePlan(plan: WeekPlan): boolean {

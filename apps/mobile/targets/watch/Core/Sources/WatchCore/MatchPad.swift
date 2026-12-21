@@ -8,6 +8,8 @@ public enum WatchMatchSport: String, CaseIterable, Sendable {
     case basketball
     case tennis
     case padel
+    /// A round of golf (part F4): its hole is the card's period.
+    case golf
 
     /// The sport of an activity of the app; nil for one without a match.
     public init?(activity: String) {
@@ -25,6 +27,10 @@ public enum WatchMatchSport: String, CaseIterable, Sendable {
             return ["two", "three", "free_throw", "rebound", "assist", "foul"]
         case .tennis, .padel:
             return ["us", "them", "ace", "double_fault", "winner", "error"]
+        case .golf:
+            return [
+                "stroke", "putt", "fairway_hit", "fairway_missed", "next_hole", "previous_hole",
+            ]
         }
     }
 }
@@ -133,6 +139,13 @@ public struct MatchPad: Equatable, Sendable {
     public private(set) var last: MatchTapRecord?
     /// The tap whose text shows now, and when it was pressed.
     public private(set) var flash: MatchTapRecord?
+    /// Golf: the hole being played, the card's period, or moved on the
+    /// wrist without the phone. 1 in the other sports.
+    public private(set) var hole = 1
+
+    /// Golf's buttons that move from hole to hole, and the most holes.
+    static let golfMoves = ["next_hole", "previous_hole"]
+    static let golfHolesMax = 18
 
     public init(sport: WatchMatchSport, startedAtMs: Int64) {
         self.sport = sport
@@ -156,6 +169,9 @@ public struct MatchPad: Equatable, Sendable {
             return
         }
         self.card = card
+        if sport == .golf {
+            hole = max(1, card.period)
+        }
         counts = Dictionary(
             zip(card.keys, card.counts).map { ($0, $1) }, uniquingKeysWith: { first, _ in first })
     }
@@ -167,10 +183,23 @@ public struct MatchPad: Equatable, Sendable {
             return nil
         }
         let record = MatchTapRecord(id: id, key: key, atMs: atMs)
-        counts[key, default: 0] += 1
         taps.append(record)
-        last = record
         flash = record
+        if sport == .golf, Self.golfMoves.contains(key) {
+            // Another hole: its counts begin at nothing, and «Undo» waits
+            // for the next tap, as on the phone (watchMatch.ts).
+            hole = min(max(1, hole + (key == "next_hole" ? 1 : -1)), Self.golfHolesMax)
+            counts = Dictionary(uniqueKeysWithValues: keys.map { ($0, 0) })
+            last = nil
+        } else {
+            if sport == .golf, key == "fairway_hit" || key == "fairway_missed" {
+                // One or the other: the fairway was hit, or missed.
+                counts["fairway_hit"] = 0
+                counts["fairway_missed"] = 0
+            }
+            counts[key, default: 0] += 1
+            last = record
+        }
         return .matchTap(id: id, key: key, atMs: atMs, at: atMs)
     }
 

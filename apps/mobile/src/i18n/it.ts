@@ -5604,4 +5604,13 @@ export const IT: Table = {
   "up to {altitude}": "fino a {altitude}",
   "last {date}": "ultima {date}",
   // end of TASK-625 B
+  // TASK-637: the shopping list of «My plan» (texts approved 2026-12-21)
+  "Shopping list": "Lista della spesa",
+  "Whole week": "Tutta la settimana",
+  "From today": "Da oggi",
+  "Nothing to buy: your plan is empty.": "Niente da comprare: il tuo piano è vuoto.",
+  "Nothing to buy from today to Sunday.": "Niente da comprare da oggi a domenica.",
+  "Added up from your plan as you wrote it. Ticks clear on Monday.":
+    "Sommato dal tuo piano, come l'hai scritto. Le spunte si azzerano il lunedì.",
+  // end of TASK-637
 };

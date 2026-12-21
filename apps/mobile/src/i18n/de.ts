@@ -5648,4 +5648,14 @@ export const DE: Table = {
   "up to {altitude}": "bis {altitude}",
   "last {date}": "zuletzt {date}",
   // end of TASK-625 B
+  // TASK-637: the shopping list of «My plan» (texts approved 2026-12-21)
+  "Shopping list": "Einkaufsliste",
+  "Whole week": "Ganze Woche",
+  "From today": "Ab heute",
+  "Nothing to buy: your plan is empty.": "Nichts zu kaufen: Dein Plan ist leer.",
+  "Nothing to buy from today to Sunday.":
+    "Von heute bis Sonntag gibt es nichts zu kaufen.",
+  "Added up from your plan as you wrote it. Ticks clear on Monday.":
+    "Aus deinem Plan zusammengezählt, so wie du ihn geschrieben hast. Die Häkchen werden am Montag gelöscht.",
+  // end of TASK-637
 };

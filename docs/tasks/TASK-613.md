@@ -137,7 +137,26 @@ accensione dei piani a forme, aspetta la prova dell'utente); ora blocca
    Prima risposta «Sì, fuori», **corretta subito dall'utente il 2026-12-21:
    «no scusa dentro l'orologio»** — l'orologio è dentro 613, come parte
    nativa a sé (D), dopo il taglio nativo. Come si comporta: domanda 5b.
-5b. **Che cosa fa l'orologio**: *da chiedere*.
+5b. **Che cosa fa l'orologio** — proposta «telecomando del telefono»;
+   **risposta dell'utente il 2026-12-21: «Anche da solo»**. Quindi due modi:
+   - **D1, telecomando**: con l'allenamento in corso sul telefono, il polso
+     mostra esercizio, «Superset · Round 2 of 4» / «Circuit · Station 3 of
+     6», «Next: …»; «Log set» segna la serie sul telefono coi valori della
+     scheda; conto del cambio e del recupero con un tocco al polso alla
+     fine; «Skip». Serve il telefono vicino.
+   - **D2, da solo**: la scheda di oggi arriva all'orologio quando il
+     telefono è vicino e resta lì; «Start workout» sull'orologio segue la
+     scheda (esercizi singoli, superserie e circuiti), valori della scheda
+     già scritti, ripetizioni e peso si cambiano con la corona prima di
+     «Log set»; cambio e recupero al polso. Le serie restano sull'orologio
+     e vanno al telefono quando è vicino; il telefono le manda all'API come
+     un allenamento normale. Senza scheda di oggi: tempo e battito come
+     oggi.
+   Oggi l'orologio non ha né serie né recupero né schede (nessun testo
+   «Rest», «Set» in `targets/watch/*.lproj`): D2 vuol dire portare le serie
+   della palestra sull'orologio. Dimensione: **L**, nativa, al prossimo
+   taglio nativo, test in `WatchCore` (Swift, deterministici), bozza fino
+   al controllo di compilazione sul Mac.
 
 ## Testi (da approvare, cinque colonne)
 
@@ -158,6 +177,27 @@ Riusati, già tradotti: «Next: {exercise}», «Then: {exercise}», «Skip»,
 | T10 | Rest between rounds | Recupero fra i giri | Pause zwischen den Runden | Repos entre les tours | Descanso entre rondas | editor |
 | T11 | Only a circuit can have more than 3 exercises. | Solo un circuito può avere più di 3 esercizi. | Nur ein Zirkel kann mehr als 3 Übungen haben. | Seul un circuit peut avoir plus de 3 exercices. | Solo un circuito puede tener más de 3 ejercicios. | foglio, sotto «Superset» spento |
 
+### Testi dell'orologio (`targets/watch/*.lproj`, nuovi lì)
+
+Dove il telefono ha già il testo, l'orologio usa la stessa traduzione.
+
+| # | en | it | de | fr | es | Dove |
+|---|---|---|---|---|---|---|
+| W1 | Log set | Segna la serie | Satz eintragen | Noter la série | Anotar serie | D1, D2 (come il telefono) |
+| W2 | Skip | Salta | Überspringen | Passer | Omitir | cambio, recupero (come il telefono) |
+| W3 | Rest | Recupero | Satzpause | Récup | Descanso | recupero (come il telefono) |
+| W4 | Reps | Ripetizioni | Wdh. | Répétitions | Repeticiones | D2, corona (come il telefono) |
+| W5 | Weight | Peso | Gewicht | Poids | Peso | D2, corona (come il telefono) |
+| W6 | Next: {exercise} | Dopo: {exercise} | Als Nächstes: {exercise} | Ensuite : {exercise} | Siguiente: {exercise} | D1, D2 (come il telefono) |
+| W7 | Superset | Superserie | Supersatz | Supersérie | Superserie | = T1 |
+| W8 | Circuit | Circuito | Zirkel | Circuit | Circuito | = T2 |
+| W9 | Round {n} of {total} | Giro {n} di {total} | Runde {n} von {total} | Tour {n} sur {total} | Ronda {n} de {total} | = T6 |
+| W10 | Station {n} of {total} | Stazione {n} di {total} | Station {n} von {total} | Atelier {n} sur {total} | Estación {n} de {total} | = T7 |
+| W11 | Next station | Prossima stazione | Nächste Station | Atelier suivant | Siguiente estación | = T8 |
+| W12 | Today: {plan} | Oggi: {plan} | Heute: {plan} | Aujourd'hui : {plan} | Hoy: {plan} | D2, prima di «Start» |
+| W13 | Workout on iPhone | Allenamento su iPhone | Training auf dem iPhone | Séance sur l'iPhone | Entrenamiento en el iPhone | D1, titolo |
+| W14 | Sent to iPhone when it's nearby. | Va all'iPhone quando è vicino. | Geht ans iPhone, wenn es in der Nähe ist. | Envoyé à l'iPhone quand il est à proximité. | Se envía al iPhone cuando esté cerca. | D2, fine allenamento |
+
 ## Parti
 
 - **0** — questo file: scelte di prodotto e testi approvati.
@@ -171,9 +211,10 @@ Riusati, già tradotti: «Next: {exercise}», «Then: {exercise}», «Skip»,
   conteso con 633 A (#2386): ordine dal Coordinatore.
 - **C** — accensione col sì dell'utente, dopo la sua prova e il passo del
   server; poi OTA.
-- **D** — l'orologio (nativo, `targets/watch/`): bozza fino al controllo
-  di compilazione sul Mac, poi build e revisione Apple col sì dell'utente,
-  al prossimo taglio nativo. Forma: domanda 5b.
+- **D** — l'orologio (nativo, `targets/watch/` + il collegamento sul
+  telefono): **D1** telecomando, **D2** da solo (domanda 5b). Bozza fino al
+  controllo di compilazione sul Mac, poi build e revisione Apple col sì
+  dell'utente, al prossimo taglio nativo.
 
 ## Criteri di accettazione (parti A–C)
 

@@ -2278,6 +2278,12 @@ polso, i par si mettono alla fine. Sessione archiviata. Restano: F2b
 PR a parte in bozza, dopo F2b); build nativa, prova sul polso,
 accensione; F3.
 
+**2026-12-22**: F4 golf sul polso #2395 in `main` (21-12). Ripresa su «vai
+avanti anche con l'orologio» dell'utente. Chiesto al Coordinatore il turno
+Mac di F2b #2328 e mandata la lista F4c (`MatchView.swift`, `watchTexts.ts`,
+i cinque `Localizable.strings`; nessun testo nuovo), in attesa del via. F4c
+si apre da `main` dopo che #2328 vi è entrata.
+
 **Dove si riparte (2026-12-17)**: F1 #2322 e F2a #2325 unite in `main`
 il 2026-12-16. F2b #2328 in bozza, con `main` unito dopo la H2b (#2313)
 e i testi del tennis sul polso aggiunti; aspetta il turno di

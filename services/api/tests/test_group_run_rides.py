@@ -36,15 +36,18 @@ from test_group_runs import (
 )
 from test_push import FAST_HASHER
 
-from shaperoute_api.accounts import Accounts
+from shaperoute_api import group_run_rides
+from shaperoute_api.accounts import AccountError, Accounts
 from shaperoute_api.activities import PlaceNames
 from shaperoute_api.app import create_app
 from shaperoute_api.data_copy import build
 from shaperoute_api.db import Database
 from shaperoute_api.group_run_rides import (
     CLOSED,
+    FIRST_SEATS,
     MEMBERS_ONLY,
     SAY_GOING,
+    GroupRunRides,
     RideRequestBody,
 )
 from shaperoute_api.group_runs import CANCELLED, NO_GROUP_RUN
@@ -116,6 +119,10 @@ def rode(
 
 def unride(client: TestClient, headers: Headers, outing_id: str) -> Any:
     return client.delete(f"/group-runs/{outing_id}/ride", headers=headers)
+
+
+# Rides said at the same instant are ordered by a random public id: a test
+# about the order moves the wall a minute between them.
 
 
 def drivers(body: dict[str, Any]) -> list[tuple[str, int]]:
@@ -204,14 +211,16 @@ def test_a_wrong_body_is_422(client: TestClient, people: dict[str, Any]) -> None
 
 
 def test_who_goes_sees_who_drives_and_who_needs_a_ride(
-    client: TestClient, people: dict[str, Any]
+    client: TestClient, wall: WallClock, people: dict[str, Any]
 ) -> None:
     outing_id = people["outing"]
     body = rode(client, people["bea"], outing_id, "drive", 3)
     assert body["status"] == "upcoming" and body["may_ride"] is True
     assert drivers(body) == [("bea", 3)]
     assert body["mine"]["kind"] == "drive" and body["mine"]["mine"] is True
+    wall.t += MINUTE
     rode(client, people["cleo"], outing_id, "need")
+    wall.t += MINUTE
     # The organiser goes without a row in group_run_going, and drives too.
     rode(client, people["ada"], outing_id, "drive", 4)
     body = seen(client, people["cleo"], outing_id)
@@ -224,23 +233,42 @@ def test_who_goes_sees_who_drives_and_who_needs_a_ride(
 
 
 def test_the_seats_change_by_hand_and_0_is_full(
-    client: TestClient, people: dict[str, Any], database: Database
+    client: TestClient, wall: WallClock, people: dict[str, Any], database: Database
 ) -> None:
     outing_id = people["outing"]
     rode(client, people["bea"], outing_id, "drive", 3)
+    wall.t += MINUTE
     rode(client, people["ada"], outing_id, "drive", 2)
+    wall.t += MINUTE
     body = rode(client, people["bea"], outing_id, "drive", 0)
     # Changing the seats keeps the place in the list.
     assert drivers(body) == [("bea", 0), ("ada", 2)]
     assert kept(database) == [("ada", "drive", 2), ("bea", "drive", 0)]
 
 
-def test_one_drives_or_needs_a_ride_never_both(
+def test_the_first_offer_has_1_to_8_seats_0_only_when_changing(
     client: TestClient, people: dict[str, Any], database: Database
 ) -> None:
     outing_id = people["outing"]
+    answer = ride(client, people["bea"], outing_id, "drive", 0)
+    assert error(answer, 422) == FIRST_SEATS
+    # From needing a ride to driving is a first offer too.
     rode(client, people["bea"], outing_id, "need")
+    answer = ride(client, people["bea"], outing_id, "drive", 0)
+    assert error(answer, 422) == FIRST_SEATS
+    assert kept(database) == [("bea", "need", None)]
+    rode(client, people["bea"], outing_id, "drive", 1)
+    assert drivers(rode(client, people["bea"], outing_id, "drive", 0)) == [("bea", 0)]
+
+
+def test_one_drives_or_needs_a_ride_never_both(
+    client: TestClient, wall: WallClock, people: dict[str, Any], database: Database
+) -> None:
+    outing_id = people["outing"]
+    rode(client, people["bea"], outing_id, "need")
+    wall.t += MINUTE
     rode(client, people["cleo"], outing_id, "drive", 2)
+    wall.t += MINUTE
     body = rode(client, people["bea"], outing_id, "drive", 1)
     # bea now drives, after cleo: as one who says it now.
     assert drivers(body) == [("cleo", 2), ("bea", 1)]
@@ -257,6 +285,49 @@ def test_its_owner_removes_it_twice_is_once(
     assert unride(client, people["bea"], outing_id).status_code == 204
     assert kept(database) == []
     assert seen(client, people["bea"], outing_id)["mine"] is None
+
+
+def test_one_sees_its_own_ride_past_the_lists_cap(
+    client: TestClient,
+    wall: WallClock,
+    people: dict[str, Any],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    outing_id = people["outing"]
+    rode(client, people["bea"], outing_id, "drive", 3)
+    wall.t += MINUTE
+    rode(client, people["cleo"], outing_id, "need")
+    monkeypatch.setattr(group_run_rides, "MAX_RIDES", 1)
+    body = seen(client, people["cleo"], outing_id)
+    assert drivers(body) == [("bea", 3)] and looking(body) == []
+    assert body["mine"]["kind"] == "need" and body["mine"]["mine"] is True
+
+
+def test_an_outing_deleted_meanwhile_is_404_not_500(
+    people: dict[str, Any],
+    database: Database,
+    wall: WallClock,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The outing goes between the check and the INSERT: the foreign key
+    fails, and the answer is 404 as for an outing that is not there."""
+    them = GroupRunRides(database, wall)
+    checked = GroupRunRides._outing
+
+    def then_deleted(self: GroupRunRides, conn: Any, *args: Any, **kw: Any) -> Any:
+        row = checked(self, conn, *args, **kw)
+        conn.execute("DELETE FROM group_runs WHERE id = %s", (row["id"],))
+        return row
+
+    monkeypatch.setattr(GroupRunRides, "_outing", then_deleted)
+    (bea,) = rows(database, "SELECT id FROM users WHERE username = 'bea'")
+    with pytest.raises(AccountError) as raised:
+        them.put(bea["id"], people["outing"], RideRequestBody(kind="need"))
+    assert raised.value.status == 404
+    assert raised.value.message == NO_GROUP_RUN
+    # Rolled back: the outing is still there, without a ride.
+    assert len(rows(database, "SELECT id FROM group_runs")) == 1
+    assert kept(database) == []
 
 
 # --- Who (D1) ---

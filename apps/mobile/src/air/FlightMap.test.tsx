@@ -142,6 +142,10 @@ it("turns 2D and north up with its buttons, and keeps it", async () => {
   await fireEvent.press(screen.getByTestId("flight-map-turn"));
   expect(loadFlightMapPrefs()).toEqual({ threeD: false, headingUp: false });
   expect(screen.getByText("2D")).toBeTruthy();
+  // The button says where it takes, in words VoiceOver can read.
+  expect(screen.getByTestId("flight-map-kind").props.accessibilityLabel).toBe(
+    "Show the map in 3D",
+  );
   expect(screen.getByText("N")).toBeTruthy();
   await act(async () => {});
 });

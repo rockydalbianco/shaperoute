@@ -7,7 +7,7 @@ activities) are checked once, by the engine's RouteRequest (models.py).
 from __future__ import annotations
 
 from dataclasses import asdict
-from typing import Literal, Self
+from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from route_engine.anchored import PLACEMENTS
@@ -24,6 +24,7 @@ from route_engine.models import (
 from route_engine.outline_edits import MAX_DETAIL_POINTS, MAX_DRAWN_POINTS
 from route_engine.pen_up import walks_problem
 from route_engine.pieces import compose_shape
+from route_engine.quality import PREFERENCES
 from route_engine.shapes import SUPPORTED_SHAPES, in_pieces
 from route_engine.walking import API_ACTIVITIES, API_DISTANCE_LIMITS_M
 from route_engine.words import (
@@ -52,6 +53,12 @@ MAX_WALKS = max(
     MAX_WORD_LETTERS - 1,
     *(len(compose_shape(name).letters) for name in PEN_UP_SHAPES),
 )
+# The most walks a route has (TASK-568): on the water one more a lap, back
+# to the outline, than pieces, which an image has up to MAX_WALKS of
+# (images.MAX_PIECES); and a swim goes round its shape up to MAX_SWIM_LAPS
+# times, each lap with its walks. The sun swum in 2 laps has 18, and the
+# engine picks the laps itself. What a result, a run and a favorite keep.
+MAX_ROUTE_WALKS = (MAX_WALKS + 1) * MAX_SWIM_LAPS
 # A stretch walked with the bike on foot (TASK-206, ADR-0167): its first and
 # last point, indices into the route's points, as a walk.
 Stretch = tuple[int, int]
@@ -74,6 +81,17 @@ LAPS_DESCRIPTION = (
     f"A swim (TASK-323): how many times round its shape, 1 to {MAX_SWIM_LAPS}; "
     "fewer for a larger shape, the distance staying the same. Null: the "
     "fewest it fits in. With another activity, invalid_request."
+)
+# The longest of quality.PREFERENCES, for each item's maxLength: a longer
+# one is refused before it is read.
+PREFER_LENGTH = max(len(value) for value in PREFERENCES)
+PREFER_DESCRIPTION = (
+    f"What the roads should be, beside the shape (TASK-601): any of "
+    f"{', '.join(sorted(PREFERENCES))}. quiet: away from busy roads without "
+    "a sidewalk, onto ways free of cars or with a sidewalk; lit: onto lit "
+    "ways. The shape still comes first. Empty or missing: the roads weighed "
+    "by their length alone, as before. Ignored on the water and on the snow. "
+    "Another value, invalid_request."
 )
 WALKS_DESCRIPTION = (
     "A word with the pen up (TASK-197), or a shape in pieces (TASK-223): "
@@ -181,6 +199,13 @@ class RouteRequestBody(BaseModel):
     fit: float | None = Field(
         default=None, description=FIT_DESCRIPTION, examples=[None]
     )
+    # Missing from an app of before TASK-601 B1.
+    prefer: list[Annotated[str, Field(max_length=PREFER_LENGTH)]] = Field(
+        default_factory=list,
+        max_length=len(PREFERENCES),
+        description=PREFER_DESCRIPTION,
+        examples=[["quiet"]],
+    )
 
 
 class LandmarkBody(BaseModel):
@@ -285,7 +310,9 @@ class RouteResultBody(BaseModel):
     )
     # Missing from an older API, and in a GPX request from an older app.
     walks: list[Walk] = Field(
-        default_factory=list, max_length=MAX_WALKS, description=WALKS_DESCRIPTION
+        default_factory=list,
+        max_length=MAX_ROUTE_WALKS,
+        description=WALKS_DESCRIPTION,
     )
     # Missing from an older API, and in a GPX request from an older app.
     on_foot: list[Stretch] = Field(
@@ -453,6 +480,11 @@ OutfitTagReason = Literal[
     "words",
 ]
 
+# Why a route was refused besides its fit, with shape_not_drawable (TASK-533
+# G2b, ADR-0448): a sailing route at sea longer than 5 NM, its suggested
+# distance the 5 NM (errors.py).
+RouteReason = Literal["sea_distance"]
+
 
 class ErrorDetail(BaseModel):
     code: ErrorCode
@@ -463,8 +495,11 @@ class ErrorDetail(BaseModel):
     # Only with image_not_usable: why the engine found no outline (TASK-073);
     # with outline_edit_rejected, why the drawing was refused (TASK-079);
     # with comment_rejected, why the comment was (TASK-120); with
-    # outfit_tag_rejected, why the item was (TASK-394).
-    reason: ImageReason | EditReason | CommentReason | OutfitTagReason | None = None
+    # outfit_tag_rejected, why the item was (TASK-394); with
+    # shape_not_drawable, sea_distance for a sail too long at sea (TASK-533).
+    reason: (
+        ImageReason | EditReason | CommentReason | OutfitTagReason | RouteReason | None
+    ) = None
 
 
 class ErrorBody(BaseModel):
@@ -501,6 +536,51 @@ class RouteJobWithFirstBody(RouteJobBody):
     )
 
 
+# What POST /gpx takes of a result (TASK-565, ADR-0443): far more than the
+# engine writes, far less than a body made to fill a worker. The limits are
+# the request's own: RouteResultBody is the answer of the routes too, and a
+# max_length there would turn a real answer into a 500.
+GPX_MAX_ALTERNATIVES = 3
+GPX_MAX_DIRECTIONS = 10_000
+GPX_MAX_TURNS = 1_000
+GPX_MAX_STRETCHES = 1_000
+GPX_MAX_OUTLINE_POINTS = 50_000
+GPX_MAX_WARNINGS = 50
+
+
+def gpx_result_problem(
+    result: RouteResultBody, alternative: bool = False
+) -> str | None:
+    """What of `result` is beyond the limits of POST /gpx, in words; None
+    when nothing is. An alternative has no alternatives of its own."""
+    what = "an alternative's" if alternative else "the result's"
+    counts = (
+        ("points", len(result.points), MAX_ROUTE_POINTS),
+        ("directions", len(result.directions), GPX_MAX_DIRECTIONS),
+        ("turns", len(result.turns), GPX_MAX_TURNS),
+        ("on_foot", len(result.on_foot), GPX_MAX_STRETCHES),
+        (
+            "placed_outline points",
+            sum(len(line) for line in result.placed_outline),
+            GPX_MAX_OUTLINE_POINTS,
+        ),
+        ("warnings", len(result.warnings), GPX_MAX_WARNINGS),
+        (
+            "alternatives",
+            len(result.alternatives),
+            0 if alternative else GPX_MAX_ALTERNATIVES,
+        ),
+    )
+    for name, count, most in counts:
+        if count > most:
+            return f"{what} {name}: at most {most}, got {count}"
+    for other in result.alternatives:
+        problem = gpx_result_problem(other, alternative=True)
+        if problem is not None:
+            return problem
+    return None
+
+
 class GpxRequestBody(BaseModel):
     """What the app sends to POST /gpx: GpxRequest in packages/shared-types."""
 
@@ -509,6 +589,13 @@ class GpxRequestBody(BaseModel):
     # An image route has its own request (TASK-073), defined below.
     request: RouteRequestBody | ImageRouteRequestBody
     result: RouteResultBody
+
+    @model_validator(mode="after")
+    def _within_limits(self) -> Self:
+        problem = gpx_result_problem(self.result)
+        if problem is not None:
+            raise ValueError(problem)
+        return self
 
 
 # The longest run POST /track-scores takes: a fix every 5 m (the app's
@@ -519,9 +606,10 @@ MAX_ROUTE_POINTS = 50_000
 
 
 class TrackFixBody(BaseModel):
-    """One GPS fix of a run: TrackFix in packages/shared-types."""
+    """One GPS fix of a run: TrackFix in packages/shared-types. Its numbers
+    are finite: Python's JSON reads NaN and Infinity (TASK-568)."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
     point: tuple[float, float] = Field(description="Where, as [lat, lon].")
     time_ms: float = Field(description="When, in milliseconds on the phone's clock.")
@@ -532,9 +620,10 @@ class TrackFixBody(BaseModel):
 
 class TrackScoreRequestBody(BaseModel):
     """What the app sends to POST /track-scores: TrackScoreRequest in
-    packages/shared-types."""
+    packages/shared-types. Its numbers are finite: a NaN in the route made a
+    500 (TASK-568)."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
     points: list[tuple[float, float]] = Field(
         max_length=MAX_ROUTE_POINTS,
@@ -548,7 +637,7 @@ class TrackScoreRequestBody(BaseModel):
     )
     walks: list[Walk] = Field(
         default_factory=list,
-        max_length=MAX_WALKS,
+        max_length=MAX_ROUTE_WALKS,
         description=(
             "The planned route's: RouteResult.walks (TASK-197). The run is "
             "then judged on the letters alone. Missing from an older app."

@@ -6,6 +6,7 @@ import {
 } from "@shaperoute/shared-types";
 
 import { type AccountOutcome, ask } from "./accounts";
+import { isFiniteNumber } from "./guards";
 
 /**
  * The outings of a sport without «Draw» (TASK-526 part A, ADR-0421,
@@ -17,9 +18,7 @@ type Options = { fetchFn?: typeof fetch; key?: string | null };
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
-const isNumber = (value: unknown): value is number =>
-  typeof value === "number" && Number.isFinite(value);
-const isNumberOrNull = (value: unknown) => value === null || isNumber(value);
+const isNumberOrNull = (value: unknown) => value === null || isFiniteNumber(value);
 const isTextOrNull = (value: unknown) => value === null || typeof value === "string";
 
 export function isSportOuting(value: unknown): value is SportOuting {
@@ -27,8 +26,8 @@ export function isSportOuting(value: unknown): value is SportOuting {
     isObject(value) &&
     typeof value.id === "string" &&
     typeof value.started_at === "string" &&
-    isNumber(value.distance_m) &&
-    isNumber(value.duration_s) &&
+    isFiniteNumber(value.distance_m) &&
+    isFiniteNumber(value.duration_s) &&
     isNumberOrNull(value.climb_m) &&
     isNumberOrNull(value.top_m) &&
     isTextOrNull(value.title) &&

@@ -8,7 +8,7 @@ describe("the choice of how long to stretch", () => {
     await render(
       <RoutineChooser routine="afterGym" onChoose={onChoose} onLeave={jest.fn()} />,
     );
-    expect(screen.getByText("Stretch")).toBeTruthy();
+    expect(screen.getByRole("header", { name: "STRETCH" })).toBeTruthy();
     expect(screen.getByRole("header", { name: "After gym" })).toBeTruthy();
     expect(screen.getByText("How long?")).toBeTruthy();
     await fireEvent.press(screen.getByRole("button", { name: "5 min" }));

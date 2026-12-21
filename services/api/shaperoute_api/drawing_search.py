@@ -321,7 +321,7 @@ class DrawingSearch:
             conn.execute("SET LOCAL jit = off")
             rows = conn.execute(search_sql(sort, where), values).fetchall()
             page, more = rows[:limit], len(rows) > limit
-            details = _details(conn, [row["id"] for row in page])
+            details = _details(conn, [row["id"] for row in page], reader_id=viewer_id)
         return DrawingSearchBody(
             posts=[
                 FeedPostBody(

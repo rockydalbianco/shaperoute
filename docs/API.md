@@ -45,6 +45,13 @@ to Strava», più sotto): un browser non ha la chiave. Così anche `GET
 limite); il polling dei job è GET e non conta. La chiave non si passa mai
 da riga di comando.
 
+Per l'app nel browser (TASK-594, ADR-0460) c'è una seconda chiave,
+`SHAPEROUTE_WEB_API_KEY`: almeno 16 caratteri e **diversa** da
+`SHAPEROUTE_API_KEY`, altrimenti l'API non parte. Senza, non esiste niente
+di quanto segue (nessun CORS, nessun cookie), come prima. Con, l'API
+stampa «Web app on: https://app.getmuw.app, with its own key» e vale
+«L'app nel browser», più sotto.
+
 Con `SHAPEROUTE_DATABASE_URL` (un indirizzo `postgresql://…`) l'API usa il
 database degli account (TASK-114, `DATABASE.md`): all'avvio applica le
 migrazioni che mancano e lo scrive; se il database non risponde, non
@@ -417,7 +424,8 @@ Riceve un `GpxRequest`, cioè `{"request": RouteRequest, "result":
 RouteResult}`, e risponde `200` con il percorso in GPX 1.1
 (`application/gpx+xml`), scritto da `export_gpx.py` del motore come fa la
 CLI (`GPX.md`). Il nome del file è nell'intestazione:
-`Content-Disposition: attachment; filename="sgrava-heart-5km-2026-09-23.gpx"`.
+`Content-Disposition: attachment; filename="muw-heart-5km-2026-09-23.gpx"`
+(`muw-` da TASK-547; prima `sgrava-`).
 L'API non ricorda niente, quindi l'export funziona anche dopo i 10 minuti
 di vita di una richiesta in due tempi. Un corpo non valido risponde
 `422 invalid_request` (ADR-0033). Con i `walks` di una parola con la penna
@@ -899,6 +907,22 @@ la sonda `GET /stroke-matches`, sotto) e non manda `placed_outline`; i tre
 sono facoltativi in `shared-types`. Esempi: `fixtures/route-request-anchored.json`,
 `fixtures/image-route-request-anchored.json`, `fixtures/route-result-anchored.json`.
 
+**`prefer`** nella richiesta (TASK-601 parte B1, ADR-0467 punto 9): una
+lista di `quiet` (via dalle strade trafficate senza marciapiede, sulle vie
+senza auto o col marciapiede) e `lit` (sulle vie illuminate). Il motore
+pesa le strade nel corridoio della forma, fra 0,8 e 1,5 volte la loro
+lunghezza: la forma resta prima. Vuota o assente, il default, è la
+richiesta di prima: stesso percorso, stesso file tenuto, stessa impronta.
+Un altro valore, una stringa o più di due voci sono `422 invalid_request`,
+col messaggio «prefer takes only: lit, quiet», mai il valore mandato.
+Sull'acqua e sulla neve è accettata e non pesa nulla; un disegno ancorato
+e una foto non la usano ancora (parte B). Un percorso con `prefer` è tenuto
+a parte da quello senza (`route_store`), e l'archivio dei percorsi non lo
+tiene né lo risponde (`drawn_routes` non sa cosa ha preferito). Pesa solo
+sulle zone scaricate coi tag `lit` e `sidewalk*` (TASK-601 A1); sulle altre
+il percorso è lo stesso. L'app non la manda ancora; un'API precedente la
+rifiuta (campo sconosciuto).
+
 La richiesta è sincrona: la risposta arriva quando il percorso è pronto
 (tempi sotto). Resta per `/docs`, `curl` e le misure; l'app usa
 `/route-jobs`.
@@ -1121,6 +1145,38 @@ motore.)
   ad allora): in `shared-types` `Activity` resta quella dell'app, e
   `API_ACTIVITIES` ha anche `swimming`.
 
+### A vela: `"activity": "sailing"` (TASK-533 parte G2b, ADR-0448)
+
+Dalla parte G2b l'API disegna anche la vela, una forma del catalogo
+sull'acqua con il motore della canoa e la fascia della vela
+(`route_engine/sailing.py`). **L'app la pianifica solo dalla parte G3**:
+fino ad allora il contratto dell'app (`contract.json`,
+`run-activities.json`) la tiene fra gli sport registrati senza forma, e
+l'eccezione `APP_LATER` delle prove lo dice.
+
+- **Distanza**: 3704–18520 m (2–10 miglia nautiche); fuori è `422
+  invalid_request`. Solo una forma del catalogo: una parola e un'immagine
+  sono `422 invalid_request`, come sulla neve.
+- **Dove**: al mare fra 300 m e 1 NM dalla riva, sul lago tutto il lago
+  oltre 150 m dalla riva; partenza dalla riva, tratto fino a 1,5 km.
+- **Al mare oltre 5 NM**: `422 shape_not_drawable` con `reason`
+  **`sea_distance`** e `suggested_distance_m` 9260
+  (`packages/shared-types/fixtures/api-error-sea-distance.json`). Per la
+  vela la distanza suggerita è sempre **a miglia intere** (per difetto),
+  mai sotto 2 né sopra 10.
+- **L'acqua solo dai file**: la vela legge l'acqua di `data/cache/water/`
+  soltanto dove un file la copre (`shaperoute_api/sailing.py`,
+  `FilesOnlyWater`): **mai Overpass**, mai `downloading_map`. Senza file è
+  `503 map_data_unavailable`, `No water for sailing is kept for this area:
+  sailing routes are drawn only where the server has its water`. I file li
+  prepara la parte G2c (le località di «Explore» della canoa e i laghi del
+  catalogo sopra ~10 km²).
+- Niente indicazioni, alternative, ritorno (`/way-back` è `422`), gioco
+  delle forme ed esempi in «Explore».
+- **Preferiti, uscite di gruppo e post**: un percorso a vela si tiene nei
+  preferiti (migrazione `0119`) e si propone come uscita di gruppo, ma
+  arriva solo a un'app che dice `sail_routes` in `X-MuW-Reads` (sotto).
+
 ### Sulla neve: `"activity": "snowshoeing"` (TASK-413 parte A2, ADR-0342)
 
 ```json
@@ -1302,11 +1358,43 @@ pubblicata, un disegno senza corsa che porta la scheda (TASK-485, «Plan
 posts», sotto): senza, ogni elenco la lascia fuori e `GET /drawings/{id}` è
 `404`. Anche questo è un tipo a sé, per la stessa ragione.
 
+Un'app dice **`recipes`** quando sa mostrare la ricetta di un utente
+pubblicata, un disegno senza corsa che porta la ricetta e le sue foto
+(TASK-564 parte A, ADR-0442, «Recipe posts», sotto): senza, ogni elenco la
+lascia fuori e `GET /drawings/{id}` è `404`. È un tipo a sé e non `photos`:
+ha delle foto, e l'app delle sole foto la mostrerebbe come un post di sole
+foto, senza la ricetta. L'app lo dirà a interruttore acceso (parte E); il
+server esce prima.
+
+Un'app dice **`sail_routes`** quando sa aprire un percorso a vela
+(TASK-533 parte G2b, sopra «A vela»): senza, nessun elenco le manda un
+preferito a vela, un'uscita di gruppo a vela con la sua linea (un'uscita
+senza percorso resta, se dice `sailing`) né il post di un'uscita a vela
+fatta su un percorso; `GET /group-runs/{id}` di una di quelle è `404`.
+Serve anche `sailing`: un'app che dice `sailing` e non `sail_routes`
+conosce la vela solo registrata, e aprirebbe il percorso come uno che non
+sa pianificare. L'app lo dirà dalla parte G3; il server esce prima.
+
 Nello stesso header un'app dice **`post`** quando sa mostrare un post
 allegato a un messaggio (TASK-455, ADR-0382, «Un post in un messaggio»,
 sotto). Non è un tipo di corsa: lo legge `messages.py`, non `reads.py`.
 Senza, il messaggio arriva con «[Post]» davanti al testo e `attachment`
 `null`.
+
+Un'app dice **`photo_urls`** quando mostra le foto delle persone dal loro
+indirizzo (TASK-543, ADR-0429, per la chat di un gruppo; TASK-556,
+ADR-0440, per tutte le altre). Anche questo non lo legge `reads.py`: lo
+leggono `follows.reads_photo_urls` e la chat. Ogni persona (`PersonBody` e
+i corpi che lo estendono) porta sempre **`photo_url`**,
+`/users/{public_id}/photo?v=<µs>`, o `null` senza foto: campanella
+(`actor`), posta (la persona di una conversazione, l'autore di un post
+allegato), ricerca, follower, seguiti, richieste, bloccati, contatti,
+squadra del gioco, membri e richieste di un gruppo, organizzatore, facce e
+partecipanti delle uscite, proprietario di una live, insegnante e
+prenotati dello yoga. Il profilo (`GET /users/{public_id}`) porta la foto
+grande, `…/photo?v=<µs>&side=256`. Con `photo_urls` `photo` è `null` e il
+server non legge il JPEG; senza, `photo` arriva in base64 come prima.
+L'app lo dice dalla TASK-556 parte D2, dopo il valore dei tipi.
 
 ### Una parola invece di una forma (TASK-056)
 
@@ -1548,6 +1636,9 @@ Tipi e esempi in `shared-types` (`SignUpRequest`, `SignInRequest`,
 | `DELETE /session` | uscire, solo da questo telefono | `204` |
 | `GET /me` | chi sono | `200` `User` |
 | `DELETE /me` | cancellare l'account e tutto ciò che è suo, subito | `204` |
+| `POST /me/data-copy` | chiedere la copia dei propri dati (TASK-574) | `202` `DataCopy` `preparing`; `429 too_many_requests` se già chiesta nelle ultime 24 ore |
+| `GET /me/data-copy` | dov'è la copia | `200` `DataCopy` |
+| `GET /me/data-copy/file` | lo ZIP della copia pronta, solo al proprietario | `200` `application/zip`; `404` senza una copia pronta |
 
 - `Session` è `{ "token": "…", "user": User }`; `User` è `id`, `email`,
   `username`, `role` (`user` o `admin`) e `created_at`, più `bio` e
@@ -1577,9 +1668,142 @@ Tipi e esempi in `shared-types` (`SignUpRequest`, `SignInRequest`,
   sua: uscire da uno non fa uscire gli altri.
 - Password sbagliata ed email sconosciuta danno lo stesso
   `401 wrong_credentials`, nello stesso tempo. Dopo 5 password sbagliate in
-  15 minuti per la stessa email, `429 too_many_requests` con `Retry-After`,
-  anche con quella giusta. Il limite dei POST di `SHAPEROUTE_RATE_LIMIT`
-  vale in più.
+- **La copia dei propri dati** (TASK-574, ADR-0447): `DataCopy` è
+  `{ "state": "none" | "preparing" | "ready", "bytes": int | null,
+  "expires_at": datetime | null }`. Una copia al giorno per account; la
+  prepara un lavoratore del server, una alla volta, e la notifica
+  `data_copy_ready` dice che è pronta (mai nella campanella). Resta 7 giorni.
+  Lo ZIP ha un JSON per tabella (`data/<tabella>.json`), un GPX per corsa
+  (`runs/<id>.gpx`), le foto (`photos/…`), foto e video mandati nei
+  messaggi (`messages/…`) e `manifest.json` (conteggi, `left_out`). Degli
+  altri solo testo, data e nome utente dei messaggi delle proprie
+  conversazioni e chat; mai password, sessioni, token o chiavi. Oltre
+  `SHAPEROUTE_DATA_COPY_MAX_GB` le foto e i video rimasti restano fuori,
+  nominati in `left_out`. Senza la cartella dei media (`--media-dir`) le tre
+  rotte danno `404`.
+  15 minuti per la stessa email **dallo stesso indirizzo IP**,
+  `429 too_many_requests` con `Retry-After`, anche con quella giusta, solo
+  per quell'IP: da un altro la password giusta entra. Per l'email intera il
+  tetto è **50** sbagliate in 15 minuti, da qualsiasi IP (TASK-567 C2). Una
+  password giusta azzera il conto di quel client e dell'email; il reset
+  della password azzera ogni conto dell'email. Gli sbagli da una sessione
+  già aperta («Change email») hanno un conto loro, che ferma il login da
+  ogni IP. I conti stanno in memoria: valgono perché l'API è un solo
+  processo HTTP. Il limite dei POST di `SHAPEROUTE_RATE_LIMIT` vale in più.
+
+### L'app nel browser (TASK-594 parti S e S2, ADR-0460)
+
+Solo con `SHAPEROUTE_WEB_API_KEY` impostata (`web_session.py`,
+`web_limits.py`). I telefoni non cambiano in niente: una loro richiesta
+non è mai «del web», e un cookie che mandassero non viene letto.
+
+**Quando una richiesta è del web.** Porta la chiave del web in `X-API-Key`
+**e** `Origin: https://app.getmuw.app`, scritto esattamente così
+(l'origine è una costante del codice, nessuna variabile la allarga). La
+chiave del web sta nel JavaScript della pagina, quindi non è un segreto:
+da sola, senza quell'origine, risponde `401 unauthorized`; e la chiave dei
+telefoni mandata da quell'origine risponde `401 unauthorized` lo stesso.
+
+**La sessione è un cookie**, non un token che la pagina possa leggere:
+
+```
+__Host-muw-session=<token>; Max-Age=7776000; Path=/; Secure; HttpOnly; SameSite=Strict
+```
+
+È la stessa sessione di «Account» (stessa riga, stessi 90 giorni
+dall'ultimo uso), tenuta altrove.
+
+| Richiesta dal web | Cosa cambia rispetto al telefono |
+|---|---|
+| `POST /accounts`, `POST /session` | la risposta è `{ "user": User }`, **senza `token`**, e porta `Set-Cookie`; se la richiesta arrivava con un cookie valido, quella sessione viene chiusa |
+| qualsiasi richiesta | l'`Authorization` che portasse viene buttato: conta solo il cookie, che l'API trasforma da sé in `Bearer` per il resto del codice |
+| `GET /me` con `200` | il cookie viene riscritto (altri 90 giorni nel browser) |
+| `DELETE /session` | il cookie viene tolto con **qualsiasi** risposta dell'API (anche `401`, `429`, `500`); non con il `401 unauthorized` di una chiave sbagliata |
+| `DELETE /me` con `2xx` | il cookie viene tolto |
+| `POST /session/{provider}` | `503 provider_unavailable`: nel browser si entra con email e password, per ora |
+
+**CORS**, solo verso quell'origine: `Access-Control-Allow-Origin:
+https://app.getmuw.app`, `Access-Control-Allow-Credentials: true`, `Vary:
+Origin`; esposti `Retry-After`, `Content-Disposition`, `ETag`. Il
+preflight (`OPTIONS`) risponde `204` e ammette `GET, POST, PUT, PATCH,
+DELETE` con le intestazioni `X-API-Key`, `Content-Type`, `If-None-Match`,
+`X-MuW-Reads`, `X-Phone-Id` (non `Authorization`), valido 10 minuti. Le
+risposte al web senza un loro `Cache-Control` sono `no-store`.
+
+**Cosa non risponde al web** (`404 http_error`): `/docs`, `/redoc`,
+`/openapi.json` e quello che fa solo un telefono — `/me/live-shares…`,
+`/way-back` (il ritorno al percorso mentre si corre), `/me/push-token…`,
+`/people/from-contacts`, `/phone-zones/…` (una voce per ogni parte di
+`PHONE_ONLY` in `apps/mobile/src/web/hiddenOnWeb.ts`).
+
+**I limiti del web** (in più del limite dei POST), contati in memoria e
+azzerati a ogni riavvio. Un client è l'indirizzo che arriva da Caddy; un
+IPv6 conta per il suo `/64`.
+
+| Cosa | Per client | Per tutto il web |
+|---|---|---|
+| ogni richiesta, GET compresi | 300 al minuto | — |
+| il preflight | 600 al minuto | — |
+| ricerche: `GET /places`, `/cities`, `/city-suggestions`, `/nearby-cities` | 40 al minuto | — |
+| lavori del motore e del modello: `POST /route-jobs`, `/image-route-jobs`, `/themed-route-jobs`, `/routes`, `/image-outlines`, `/image-outline-edits`, `/shape-readings`, `/route-directions` | 10 al minuto | 30 al minuto |
+| tratti disegnati a mano: `POST /stroke-matches` (uno a ogni dito alzato) | 40 al minuto | 300 al minuto |
+| ricerche del giorno (le quattro sopra, più `POST /themed-route-jobs`, che cerca i suoi posti) | 200 in 24 ore | 750 in 24 ore |
+
+- Oltre un limite al minuto: `429 too_many_requests` con `Retry-After`.
+- Oltre un tetto del giorno: il `503 http_error` di un'API senza la chiave
+  della ricerca («Place search is off on this API.», «City search is off
+  on this API.», «Nearby towns are off on this API.», «Themed routes are
+  off on this API.»). Per i luoghi l'app chiede allora a Photon da sé
+  (ADR-0029); per le città lo fa l'app web (`cityFallback.ts`).
+- Il tetto dei lavori di tutto il web è chiesto prima di quello del giorno:
+  un percorso a tema fermato lì non spende ricerche.
+- I due tetti «per tutto il web» (lavori e tratti) sono contati
+  all'ingresso, quindi valgono anche per quello che sta girando, e il
+  colpo viene **restituito** quando l'API rifiuta la richiesta (ogni
+  `4xx`) o la manda altrove (ogni `3xx`, per esempio un percorso scritto
+  con la barra finale). Restano contati i `2xx`, i `5xx` e una richiesta
+  che non riceve risposta. Un corpo che l'API non accetta tiene il posto
+  per il momento che serve a dirlo.
+- **Il corpo prima del conto** (R1): per i lavori e i tratti il web è
+  contato «per tutto il web» solo dopo che il corpo della richiesta è
+  arrivato tutto. Lo legge l'API stessa, prima di ogni altra cosa.
+  - *Tempo:* 5 secondi dall'inizio, più il tempo che i byte **arrivati**
+    hanno richiesto a 50.000 byte al secondo, mai oltre 90 secondi in
+    tutto. Una foto che arriva a 1 Mbit/s ha sempre più tempo di quello
+    che ha usato; una richiesta che dichiara 16 MB e non manda niente è
+    chiusa dopo 5 secondi, come ogni silenzio. In ritardo: `408
+    http_error`.
+  - *Dimensione, per percorso:* 16 MB solo per `/image-outlines` (la
+    foto; è quanto Caddy dà ai percorsi che non sono media), 4 MB per
+    `/route-directions`, 250 KB per `/image-outline-edits`, 100 KB per gli
+    altri lavori e per un tratto. Un corpo è letto fino a quanto dichiara
+    nel `Content-Length`; uno che non dichiara niente (mandato a pezzi) è
+    letto fino al tetto del suo percorso. Oltre, anche solo dichiarato:
+    `413 http_error`, senza leggere.
+  - *Corpi in lettura insieme:* 60 per tutto il web e 4 per client. Chi
+    dichiara più di 1 MB, o non dichiara niente su un percorso che può
+    portarne tanti, è letto in una sala a parte, 10 per tutto il web e
+    **uno** per client (una persona manda una foto alla volta). Oltre:
+    `429 too_many_requests` con `Retry-After: 2`; se è piena la sala di
+    tutti, al client viene ridato il suo minuto.
+  - Né il `408`, né il `413`, né il `429` della sala contano per il web.
+    Così una richiesta tenuta aperta senza mandare niente non occupa un
+    posto di tutti.
+- I tratti hanno tetti loro, più larghi, e non spendono quelli dei lavori
+  (né il contrario): chi disegna una parola a mano manda dieci o quindici
+  tratti, e non deve consumare i percorsi degli altri. La sonda
+  `GET /stroke-matches` non è un tratto.
+- Le rotte che rispondono **senza account** sono nominate una per una in
+  `services/api/tests/test_web_limits.py` (`OPEN_WITHOUT_AN_ACCOUNT`): una
+  rotta nuova senza account fa fallire quella prova finché non si decide
+  se una pagina può chiamarla, e con quale limite.
+- Le tabelle non crescono oltre 20.000 client: un'ondata di indirizzi
+  diversi le riempie e viene rifiutata, senza rallentare i telefoni.
+
+Il lato dell'app (da TASK-594 parte A2a, non ancora montato): `webFetch.ts`
+manda le richieste all'API con `credentials: "include"` e mai con
+`Authorization`; `owedSignOut.ts` ripete `DELETE /session` finché l'API non
+ha risposto.
 
 ### Sign in with Apple and Google (TASK-322, ADR-0282)
 
@@ -2249,8 +2473,13 @@ servizio push di Expo. Tutti e due gli endpoint vogliono il token: senza,
 | Endpoint | Cosa | Risposta |
 |---|---|---|
 | `PUT /me/push-token` | il token Expo di questo telefono: `token`, `platform` (`ios`, `android`), `language` (`en`, `de`, `it`, `es`, `fr`, facoltativa) | `204` |
-| `DELETE /me/push-token/{token}` | questo telefono non riceve più | `204` |
+| `POST /me/push-token/forget` | questo telefono non riceve più: `{token}`, stesso controllo di forma del `PUT` (TASK-567 C1) | `204` |
+| `DELETE /me/push-token/{token}` | lo stesso, col token nel percorso: resta per le build di prima | `204` |
 
+- **Togliere il token**: l'app di TASK-567 D usa il `POST`, così il token
+  non finisce nei log degli accessi; da un'API senza la rotta (`404`/`405`)
+  riprova il `DELETE`. Il `POST` toglie solo il token dell'account che
+  chiede; tipo `PushTokenForgetRequest` in `shared-types`.
 - **Il token** è `ExponentPushToken[…]` (o `ExpoPushToken[…]`), al più 200
   caratteri; un altro testo, una piattaforma o una lingua fuori elenco o
   un campo in più: `422 invalid_request`. **Un token è di un account alla
@@ -2620,7 +2849,10 @@ nuovi. Il codice in `drawings.py` e `drawing_photos.py`.
     (un undicesimo è `422`); `[]` li toglie. Un id che non è un iscritto,
     «Only Sgrava members can be tagged: one of these is not.»; sé stessi,
     «You cannot tag yourself.»; due volte lo stesso, «Each person is
-    tagged once.».
+    tagged once.». Un iscritto tenuto lontano dall'autore da un blocco, in
+    uno dei due versi, **si toglie in silenzio** e gli altri restano
+    nell'ordine (TASK-567 A): niente `422`, così un post in coda nell'app
+    si salva lo stesso e non si scopre chi ha bloccato chi.
 
   Tutti gli errori sono `422 invalid_request`, e non cambiano niente.
   Campi in più (`score`, `track`, `photos`…): `422 invalid_request`.
@@ -2722,7 +2954,9 @@ nuovi. Il codice in `drawings.py` e `drawing_photos.py`.
   corsa senza percorso si pubblica anche lei, con `score` e `fidelity`
   `null` (scelta dell'utente). Da TASK-208 anche `visibility`,
   `description`, `activity`, `tags` (`public_id` e `username` di ognuno,
-  mai l'email; cancellato l'account taggato, il suo nome sparisce) e
+  mai l'email; cancellato l'account taggato, il suo nome sparisce; un
+  taggato tenuto lontano da un blocco dall'autore o da chi legge non
+  compare, TASK-567 A) e
   `photos` (gli indirizzi, mai i byte). Nell'elenco c'è `track_preview`,
   al più 64 punti della traccia tagliata; intero (`GET /drawings/{id}`) ha
   `track`, tutta la traccia tagliata, `author` (`public_id` e `username`,
@@ -2736,6 +2970,12 @@ nuovi. Il codice in `drawings.py` e `drawing_photos.py`.
   per chi segue; il proprietario vede i suoi `everyone` e `followers`, mai
   gli `only_me` (ADR-0159, punto 8). `total` e `PublicProfile.drawings`
   contano gli stessi.
+- **Togliersi da un post**: `DELETE /drawings/{id}/tags/me` (TASK-567 F1)
+  toglie il tag di chi chiede e ricompatta l'ordine degli altri. `204`
+  anche se il tag non c'era; `404 http_error` se chi chiede non vede il
+  post, come per un id che non c'è. L'autore non è avvisato; la notifica
+  `tag` già arrivata esce dalla lista; se l'autore lo tagga di nuovo, il
+  taggato è avvisato di nuovo. Nell'app è «Remove my tag» nel foglio «…».
 - **Cancellare** la corsa (`DELETE /me/activities/{key}`) o l'account
   (`DELETE /me`) cancella il disegno, le sue foto e i suoi tag: non
   compare più in nessun elenco né dal suo id. Per toglierlo agli altri
@@ -2862,6 +3102,154 @@ tipi in `shared-types` (`PlanPostRequest`, `MyPlanPost`, `GymPlanPosted`,
 - **«Use this plan»** non ha una rotta sua: il telefono fa una scheda nuova
   dalla copia (chiave nuova, il primo giorno di chi copia, i ritmi chiesti
   di nuovo) con `PUT /me/gym-plans/{key}`, che tiene il limite di 20.
+- Reazioni, commenti, segnalazioni (`kind: "drawing"`), blocchi e nascosti
+  come ogni disegno. Fuori da concorso, gioco, badge, totali, ricerca,
+  link pubblico e chat; non è in «My activities». Le rotte
+  `/me/photo-posts` non la vedono.
+
+### Recipe posts (TASK-564 parte A, ADR-0442)
+
+La **ricetta di un utente pubblicata** è un disegno senza corsa che porta
+la ricetta (`drawings.recipe`, migrazione `0106`) e le sue foto
+(`drawing_photos`). È **sempre per tutti**: non c'è una `visibility` da
+mandare. Vogliono il token. Codice in `recipe_posts.py` (gli schemi sono lì,
+non in `schemas.py`); tipi in `shared-types` (`RecipePostRequest`,
+`MyRecipePost`, `RecipePosted`, `RecipePostedIngredient`,
+`CommunityRecipes`, `CommunityRecipe`, `RecipeRules`, `RECIPE_SOURCE`,
+`RECIPES_READ`, `RECIPE_POST_GROUPS`, `RECIPE_PHOTO_PLACES`,
+`RECIPE_POST_LIMITS`, `recipePosts.ts`); esempi in
+`fixtures/recipe-post-request.json`, `my-recipe-post.json` e
+`community-recipes.json`.
+
+| Endpoint | Cosa | Risposta |
+|---|---|---|
+| `GET /me/recipe-rules` | quando l'account ha accettato le regole | `200` `{ "accepted_at": … \| null }` |
+| `PUT /me/recipe-rules` | «Accetto», senza corpo | `200` `RecipeRules`; rimandato, resta la prima data |
+| `GET /me/recipe-posts/{key}` | la mia ricetta pubblicata | `200` `MyRecipePost`, `404` |
+| `PUT /me/recipe-posts/{key}` | farla o cambiarla | `200` `MyRecipePost`; `403`, `409`, `422` |
+| `DELETE /me/recipe-posts/{key}` | toglierla | `204` sempre |
+| `PUT /me/recipe-posts/{key}/photos/{n}` | la foto al posto `n`, 1–4 | `200` `MyRecipePost`; `404`, `422`, `429` |
+| `DELETE /me/recipe-posts/{key}/photos/{n}` | togliere quella foto | `204`; `404` senza il post |
+| `GET /recipes` | «Community recipes», a pagine | `200` `CommunityRecipes` |
+
+- **`recipe`** (`RecipePosted`): `name` (una riga, 1–60), `group` (uno di
+  `breakfast`, `first`, `second`, `desserts`, `snacks`: i gruppi di
+  TASK-563), `servings` (1–24), `prep_min` e `cook_min` (facoltativi,
+  0–1440; non detti tornano `null`), `language` (due lettere minuscole, la
+  lingua dell'app quando è stata scritta), `ingredients` (1–40, in ordine)
+  e `steps` (1–30, ognuno 1–500 caratteri, anche su più righe).
+- **Gli ingredienti sono di due specie**: `{ "key", "grams" }`, un cibo
+  della tabella dell'app coi grammi interi (1–5000) per tutte le porzioni;
+  oppure `{ "text" }`, una riga scritta a mano (1–80). Il server non conosce
+  la tabella: una chiave nuova passa. Una chiave `own-…` (un cibo aggiunto
+  dall'utente sul suo telefono) è `422`: l'app la manda come riga a mano.
+- **Nessun numero di calorie**, né mandato né risposto: ogni campo non
+  elencato è `422` (`kcal`, `calories`, `protein_g`…), sulla ricetta e su
+  ogni ingrediente. Le calorie le conta ogni telefono dalla sua tabella,
+  solo sugli ingredienti dell'elenco (ADR-0397).
+- **Il filtro delle parole** (`comment_filter.py`) legge il nome, le righe
+  a mano e i passi: `422 comment_rejected`, e non si salva niente.
+- **Le regole**: finché l'account non le ha accettate (`PUT
+  /me/recipe-rules`, data in `users.recipe_rules_at`) il `PUT` della
+  ricetta è `403 http_error` e non nasce nessuna riga. L'app mostra il
+  foglio una volta: vale anche dopo una reinstallazione.
+- **`PUT /me/recipe-posts/{key}`** fa il post la prima volta, **in attesa
+  della prima foto** (`published_at` `null`: lo trova solo l'autore, come un
+  post di sole foto); rimandato, **il post mostra la ricetta mandata per
+  ultima** (l'autore la può correggere; id, data di pubblicazione e foto
+  restano). `key` scelta dal telefono (`[a-z0-9]{8,40}`); `409` se la
+  chiave è di un altro post dell'account.
+- **Le foto**: da 1 a 4, il corpo è quello della foto di un disegno
+  (`DrawingPhotoRequest`), rifatte dal server senza EXIF e lette da chi
+  vede il post a `GET /drawings/{id}/photos/{n}`. La prima caricata
+  pubblica la ricetta; la copertina è quella col posto più basso. Tolta
+  l'ultima, la ricetta torna in attesa. `n` fuori da 1–4 è `422`; al più
+  20 foto al minuto per account (`429`).
+- **Si legge come ogni disegno**, con `source: "recipe"`, la ricetta nel
+  campo `recipe` (`null` per ogni altro post) e le foto in `photos`: in
+  `GET /feed`, `GET /users/{id}/drawings` e `GET /drawings/{id}`, **solo** a
+  un'app che dice `recipes` in `X-MuW-Reads`. Niente attività, linea,
+  titolo né descrizione; `distance_m` e `duration_s` `0`, `started_at` la
+  pubblicazione, `linkable` falso.
+- **`GET /recipes?language=&group=&limit=&cursor=`**: le ricette
+  pubblicate come le vede chi chiede (mai una nascosta, mai di una persona
+  bloccata, nei due versi: la regola del Feed, `drawings.shown_sql`).
+  **Prima quelle scritte in `language`, poi le altre; dentro ogni gruppo le
+  più recenti in cima.** `group` filtra una delle cinque categorie. `limit`
+  1–50 (20), `next` è il `cursor` della pagina dopo, da mandare con gli
+  stessi `language` e `group`; `null` all'ultima. Ogni voce porta `id` del
+  post, `published_at`, `author` (`public_id`, `username`), la ricetta
+  intera e le foto: la scheda conta le calorie sul telefono. Non serve
+  nessuna parola nell'header: la chiede solo un'app nuova.
+- Reazioni, commenti, segnalazioni (`kind: "drawing"`), blocchi e nascosti
+  come ogni disegno. Fuori da concorso, gioco, badge, totali, ricerca e
+  link pubblico; non è in «My activities». **In chat non si manda ancora**
+  (`messages.SENDABLE_SQL` non la comprende: è la parte D). Le rotte
+  `/me/photo-posts`, `/me/plan-posts` e `/me/routine-posts` non la vedono.
+- Cancellare la ricetta o l'account toglie la riga e le foto (`ON DELETE
+  CASCADE`).
+
+### Stretching routines (TASK-466 parte EA, ADR-0378)
+
+Le **routine di stretching fatte dall'utente** («My routines» nella home
+dello stretching): un nome e fino a 20 esercizi nell'ordine scelto, ognuno
+tenuto 20, 30, 45 o 60 secondi (per lato se ne ha due). Come le schede
+della palestra: vogliono il token, solo il proprietario (`/me`), vanno via
+con l'account. Codice in `stretch_routines.py` (tabella
+`stretch_routines`, migrazione `0100`); tipi in `shared-types`
+(`StretchRoutine`, `StretchRoutineRequest`, `StretchRoutines`,
+`StretchRoutineItem`, `STRETCH_ROUTINES_MAX`, `STRETCH_ROUTINE_SECONDS`,
+`stretchRoutines.ts`); esempio in `fixtures/stretch-routines.json`.
+
+- `GET /me/stretch-routines` → `200` `{ "routines": [StretchRoutine, …] }`,
+  per `position` (0–100) e poi per chiave.
+- `PUT /me/stretch-routines/{key}` → `201` la prima volta, poi `200`:
+  `name` (1–40), `items` (1–20 `{ exercise, seconds }`), `position`,
+  `updated_at` (con fuso). `key` scelta dal telefono (`[a-z0-9]{8,40}`):
+  una routine fatta senza rete sale dopo, mandata due volte è una riga
+  sola. **Una più vecchia di quella tenuta non la sostituisce** (risponde
+  quella tenuta). **Al più 20 per account**: la 21ª è `422
+  invalid_request` «An account keeps at most 20 stretching routines.».
+- **Gli esercizi sono le chiavi del telefono** (`quad`, `catCow`…,
+  `^[A-Za-z0-9_]{1,40}$`): l'API non conosce l'elenco, quindi passa anche
+  un esercizio di un'app più nuova; l'app che non lo conosce lo salta e
+  dice di aggiornare.
+- `DELETE /me/stretch-routines/{key}` → `204` sempre.
+- Una routine pubblicata è una **copia** («Routine posts»): cambiarla o
+  cancellarla qui lascia il post com'era.
+
+### Routine posts (TASK-466 parte EA, ADR-0378)
+
+Una **routine di stretching pubblicata** («Stretching routine» nel «+» del
+Feed, o «Post» in «My routines») è un disegno senza corsa che porta una
+copia della routine (`drawings.stretch_routine`, migrazione `0100`), come
+una scheda pubblicata. Vogliono il token. Codice in `routine_posts.py`;
+tipi in `shared-types` (`RoutinePostRequest`, `MyRoutinePost`,
+`StretchRoutinePosted`, `ROUTINE_SOURCE`, `ROUTINES_READ`,
+`ROUTINE_POST_VISIBILITIES`); esempi in `fixtures/routine-post-request.json`
+e `my-routine-post.json`.
+
+- `PUT /me/routine-posts/{key}` → `200` `MyRoutinePost`: `routine` (nome
+  ed esercizi, regole di «Stretching routines»; nient'altro, `422` se
+  mandato), `description` (la riga dell'autore, regole di un disegno) e
+  `visibility` (`everyone` o `followers`; `only_me` è `422`). Fatto e
+  pubblicato la prima volta; rimandato cambiano solo la riga e chi lo
+  vede, **la routine resta quella della prima volta**. `409` se la chiave
+  è di un altro post dell'account.
+- `GET /me/routine-posts/{key}` → `200` `MyRoutinePost`; `404` «No post of
+  a stretching routine with this key.». `DELETE /me/routine-posts/{key}`
+  → `204` sempre, con reazioni, commenti e segnalazioni; le copie già
+  fatte restano a chi le ha fatte.
+- **Si legge come ogni disegno**, con `source: "routine"` e la routine nel
+  campo `routine` (`null` per ogni altro post): in `GET /feed`,
+  `GET /users/{id}/drawings` e `GET /drawings/{id}`, **solo** a un'app che
+  dice `routines` in `X-MuW-Reads` (l'app lo dice da EB2). Niente
+  attività (`null`), linea, foto né titolo; `distance_m` e `duration_s`
+  `0`, `started_at` la pubblicazione, `linkable` falso.
+- **«Do this routine»** e **«Save to my routines»** non hanno rotte loro:
+  la prima salva una sessione di stretching (`stretch_sessions`), la
+  seconda una routine nuova con `PUT /me/stretch-routines/{key}`, che
+  tiene il limite di 20.
 - Reazioni, commenti, segnalazioni (`kind: "drawing"`), blocchi e nascosti
   come ogni disegno. Fuori da concorso, gioco, badge, totali, ricerca,
   link pubblico e chat; non è in «My activities». Le rotte
@@ -3256,7 +3644,10 @@ esempio in `fixtures/feed.json`; il codice in `feed.py`.
   max-age=86400`. Vuole il token (`401`); a chi è separato da un blocco o per
   un account nascosto, a un iscritto senza foto e a un id che non c'è,
   `404 http_error` «This member has no picture here.». Il parametro `v` è
-  solo la versione per la cache.
+  solo la versione per la cache. Con **`side=256`** (TASK-556, ADR-0440) dà
+  la foto salvata così com'è, 256 px, con gli stessi controlli, lo stesso
+  `404` e lo stesso `Cache-Control`: è l'indirizzo di `photo_url` del
+  profilo. Senza `side`, o con un altro valore, la foto da 128 px.
 - **I vicini**: con `lat` e `lon`, dove sta il telefono (l'app li manda con
   due decimali, circa 1 km: TASK-356), il terzo gruppo
   tiene solo i disegni la cui traccia tagliata passa entro **50 km**
@@ -3627,7 +4018,14 @@ con le sue serie. Token richiesto; tipi in `shared-types/src/gym.ts`
   `hike`, `climb_m` (100–5000), `on` facoltativo (`YYYY-MM-DD`); con un
   obiettivo `weeks` arriva a 24. Un'app di prima non mostra «Today» in un
   giorno fuori (non ha né corsa né esercizi), ne mostra il nome nella lista
-  e, salvando di nuovo la scheda, tiene `outing` e `target`.
+  e, salvando di nuovo la scheda, tiene `outing` e `target`. Il programma
+  può avere `shapes` (TASK-600, ADR-0466), una forma per ogni corsa: il
+  nome della tabella da cui il telefono ricava la forma di ogni giorno
+  (oggi solo `"v1"`; un altro valore è `422`). Resta solo con un `target`
+  di corsa da 5000, 10 000 o 21 097 m; con un altro obiettivo, o senza, il
+  campo cade e la scheda si tiene. Un'app di prima non lo manda: salvando
+  di nuovo la scheda la lascia senza forme, con le stesse distanze. Una
+  scheda pubblicata nel Feed tiene `shapes`.
 - **Fuori per costruzione**: niente record personali, gioco delle forme,
   GPX, Strava (`POST /me/activities/{key}/strava` è `422`, non ha una
   traccia da caricare). `PUT /me/activities/{key}` con `activity: "gym"`
@@ -3804,8 +4202,51 @@ quando c'è e i tocchi contati (`taps`, tutti i tipi dello sport, 0 senza);
 `points` i punti propri nel basket, `null` negli altri; `totals` e
 `records` (più punti propri in una partita, più metri).
 
-Non c'è ancora: la partita al chiuso dei tre sport (`/me/indoor-matches`
-resta di calcio e calcetto), il campo e la mappa di calore.
+La partita al chiuso dei tre sport (TASK-552 parte D1b): la corsa senza
+traccia con `PUT`/`GET /me/indoor-court-matches/{key}`, lo stesso corpo di
+`/me/indoor-matches` (inizio, fine, metri stimati dai passi, battito) con lo
+sport `basketball`, `tennis` o `padel`; tipi `IndoorCourtMatchRequest` e
+`IndoorCourtMatch` in `shared-types/src/indoorMatch.ts`, esempio
+`indoor-court-match-request.json`. La partita su di essa con `PUT
+/me/court-matches/{key}`: i periodi entro i suoi secondi, senza campo. Due
+volte la stessa chiave: salvata una volta (201, poi 200); la chiave di
+un'altra corsa: 409. `/me/indoor-matches` resta di calcio e calcetto, e le
+due rotte non si vedono (404). La corsa è nelle liste solo per un'app che
+dice in X-MuW-Reads il suo sport, `trackless`, `indoor` **e**
+`indoor_court`.
+
+Non c'è ancora: il campo e la mappa di calore.
+
+### Golf round (TASK-552 parte C1, ADR-0436)
+
+Il **giro di golf** di una corsa di golf: tabella sua
+(`run_golf_rounds`) ed endpoint suoi (`golf_rounds.py`), così le partite
+restano come sono e un'app di prima, che non chiede mai
+`/me/golf-rounds`, non riceve mai un giro. La corsa si salva prima, come
+ogni corsa (`PUT /me/activities/{key}`). Solo con l'account: `401` senza.
+
+| Endpoint | Cosa fa | Risposta |
+|---|---|---|
+| `PUT /me/golf-rounds/{key}` | salva il giro della corsa | `201` `GolfRound` la prima volta, poi `200` col nuovo al posto di quello di prima; `404`; `422` |
+| `GET /me/golf-rounds/{key}` | il giro del suo proprietario | `200` `GolfRound`, o `404` |
+| `GET /me/golf-rounds?from=&to=` | i giri nei giorni, dal più recente | `200` `GolfRoundList`; `422` per giorni che non fanno una stagione |
+
+Il corpo (`GolfRoundRequest`, esempio `golf-round-request.json`):
+`holes_count` (9 o 18), `course_name` (1–80 caratteri) e `course_osm`
+(`way/…` o `relation/…`) facoltativi, `holes` (al più `holes_count`, ogni
+numero una volta, 1–18): `number`, `par` (3–6), `strokes` (1–20), `putts`
+(0 fino ai colpi), `fairway_hit` (sì, no o nullo; sempre nullo su un par
+3). Contratto in `packages/shared-types/src/golf.ts`, importato col suo
+percorso.
+
+La risposta ridà le buche in ordine, ognuna col suo
+`green_in_regulation` (colpi − putt ≤ par − 2, calcolato, mai inviato), e
+`score`: buche giocate, `finished`, colpi, par, `to_par`, putt, fairway
+presi su quelli segnati, green in regolamento, buche birdie o meglio, par,
+bogey, doppio bogey o peggio. La lista (`golf-round-list.json`) ha ogni
+corsa di golf (col giro o `null`), i totali e `bests`: miglior giro e
+media sul par dei soli giri finiti, da 18 buche se ce n'è uno, altrimenti
+da 9. `404` per una corsa che non c'è, di un altro o di un altro sport.
 
 ### Stretching (TASK-475, ADR-0386)
 
@@ -3842,8 +4283,13 @@ traccia**, come la palestra, con la routine fatta. Token richiesto; tipi in
   (`StretchSession`) porta sempre `activity`: `stretching` o `yoga`. Mandata
   di nuovo, anche con un'altra `activity`, resta com'era. La legge solo
   un'app che dice `yoga` **e** `trackless` in `X-MuW-Reads`: quelle di oggi
-  no. Nessuna uscita di gruppo, nessun record, niente Strava. Il contratto
-  (`shared-types`) la prende con la parte B2. Test in `test_yoga_api.py`.
+  no. Nessuna uscita di gruppo, nessun record, niente Strava. Dalla parte B2
+  il contratto (`shared-types`) la ha: `sports/yoga.ts`, `activity?` in
+  `StretchSessionRequest` e `StretchSession` (`STRETCH_SESSION_ACTIVITIES`),
+  l'esempio in `fixtures/yoga-session.json`; l'app dice `yoga` in
+  `X-MuW-Reads` e mostra una sessione altrui come ogni attività senza
+  traccia, ma non ne salva finché Yoga non è acceso (parte B4). Test in
+  `test_yoga_api.py`.
 
 ### Sleep (TASK-467 parti B1, B1b ed E, ADR-0380)
 
@@ -4053,7 +4499,11 @@ senza app né account. Tipi in `shared-types/src/liveShare.ts`
 - **I punti**: esatti, `[lat, lon, secondi epoch]` nella risposta, in
   ordine di arrivo; `after` è il `last_seq` della risposta prima, e `more`
   dice di chiedere subito ancora (2000 per risposta, 20 000 per link). Un
-  punto più vecchio di 5 minuti prima del link, o nel futuro, è `422`.
+  punto più vecchio di 5 minuti prima del link, o più di un giorno nel
+  futuro, è `422`; uno più di 2 minuti nel futuro (`LIVE_CLOCK_AHEAD`) si
+  tiene con l'ora del server, perché la mappa Live cerca i punti a ritroso
+  dal più nuovo (rifiutarlo farebbe perdere tutta la live a un telefono
+  con l'orologio avanti di qualche minuto).
 - **I numeri** (`LiveStats`): distanza, tempo senza pause, dislivello,
   calorie, battito (quando l'orologio lo manda), vasche stimate, esercizio
   della palestra. La pagina calcola passo o velocità medi.
@@ -4094,7 +4544,13 @@ esempio in `fixtures/live-share-send-request.json`.
   un blocco (dei due versi) o un account nascosto (`follows.apart_sql`),
   chi ha ricevuto la live in chat, chi lo segue (follow accettato) se
   `audience_feed` è `followers`, chiunque abbia un account se è
-  `everyone`. Si controlla a ogni richiesta: un follow tolto o un blocco
+  `everyone`. **Chi lo segue** vuol dire da prima che la live cominciasse
+  (scelta 16 dell'utente, 2026-12-12; `follows.followed_by_sql` con
+  `accepted_at`): chi lo segue dopo, o smette e torna a seguirlo, vede
+  quella live come chiunque altro, e la prossima come follower. Vale per
+  la fila «Live» del Feed, il profilo, la live programmata aperta (e il
+  suo «Ricordamelo», finché non parte), `GET /live-shares/{id}` e la mappa
+  Live. Si controlla a ogni richiesta: un follow tolto o un blocco
   fatto durante l'attività tolgono la vista subito. A chi non può, `404`
   come per una live che non c'è, **mai `403`**.
 - **Il battito** (scelta 4 dell'utente): a chi guarda dall'app
@@ -4114,6 +4570,390 @@ esempio in `fixtures/live-share-send-request.json`.
 - **`LiveShare`** ha in più `link` (c'è il token), `audience_feed`,
   `heart_visible`; un'app di prima non li legge. Il log non scrive
   posizioni (test in `test_live_shares.py`).
+
+#### La mappa Live (TASK-592 parte A, ADR-0456)
+
+Chi sta facendo sport adesso, come punti su una mappa, **solo per chi l'ha
+acceso**. Il server c'è; l'app lo usa dietro l'interruttore `LIVE_MAP_ON`,
+spento finché l'utente non dice di accenderlo. Modulo `live_map.py`, tipi
+in `liveMap.ts`, esempi in `fixtures/live-map.json`,
+`live-map-pref.json`, `live-map-pref-request.json`. Tutti gli endpoint
+vogliono l'account.
+
+| Endpoint | Cosa | Risposta |
+|---|---|---|
+| `GET /me/live-map` | chi può vedermi sulla mappa | `200` `LiveMapPref` (`audience`, `adult_confirmed`); senza una scelta: `nobody`, `false` |
+| `PUT /me/live-map` | `audience` (`nobody`/`followers`/`everyone`) e, facoltativo, `adult` («ho almeno 18 anni», detto adesso) | `200` `LiveMapPref`; `422` per `everyone` senza conferma, data adesso o prima |
+| `PUT /me/live-shares/{id}/map` | mette sulla mappa una propria live in corso | `204`; `404` se non è sua; `410` se è finita, fermata o scaduta; `422` con la mappa su `nobody` |
+| `DELETE /me/live-shares/{id}/map` | la toglie dalla mappa; la live continua | `204`; `404` se non è sua |
+| `GET /live-map?south=&west=&north=&east=` | chi c'è nel riquadro, come lo può vedere chi chiede | `200` `LiveMapView` (`dots`, `more`); `422` se `south` non è sotto `north` o i gradi sono fuori dal mondo; `429` oltre 30 richieste al minuto per persona |
+
+- **La mappa non tiene posizioni sue**: legge i punti che la live manda già
+  (`live_share_points`), che vanno via come oggi. L'app apre la live della
+  mappa senza link e con `audience_feed: followers`, così chi segue apre la
+  schermata dal vivo con la regola di sempre (`GET /live-shares/{id}`).
+- **Chi vede cosa**, deciso a ogni richiesta: il proprietario e **chi lo
+  segue** (follow accettato prima che la live cominciasse, scelta 16) hanno
+  l'ultimo punto com'è (`exact: true`) e
+  `share_id`. **Gli altri**, solo se il proprietario ha scelto `everyone`,
+  hanno il **centro di una cella di 500 m** (`exact: false`, `share_id:
+  null`), com'era **5 minuti prima** dell'inizio del minuto (scelta 15
+  dell'utente, 2026-12-10; `STRANGER_DELAY`), e mai più tardi di 5 minuti
+  prima dell'ultima volta che il server ha sentito il telefono: gli ultimi
+  5 minuti di un'attività non si mostrano mai, nemmeno dopo, né quando
+  finisce con «finito» (il punto sparisce subito) né quando il telefono
+  ammutolisce (batteria, niente rete, app chiusa: il punto resta fermo a
+  5 minuti prima dell'ultimo punto finché la live scade, 10 minuti); e
+  un'attività più corta non compare affatto. E **niente** finché quel
+  posto, o il centro della sua cella (il punto che si mostra, fino a
+  354 m più in là), è a meno di 500 m da dove la persona è adesso
+  (`HIDDEN_NOW_M`, scelta 17 dell'utente, 2026-12-12): chi cammina, nuota,
+  arrampica o resta fermo in 5 minuti si è mosso meno di una cella, e la
+  cella mostrata sarebbe quella in cui è — quella dell'arrivo, quando è
+  arrivato e lascia la registrazione accesa. Chi sta fermo non compare
+  comunque il telefono lo dica: **niente in pausa**, e niente quando
+  l'ultimo punto è più vecchio di 2 minuti rispetto all'ultimo
+  aggiornamento (`STILL_AFTER`) — un telefono fermo manda aggiornamenti
+  senza punti (in pausa nessuno, e nessuno sotto i 5 m di spostamento), e
+  senza questa regola il posto di 5 minuti prima dell'ultimo punto
+  resterebbe sulla mappa per tutta la sosta. Quanto è vecchio l'ultimo
+  punto si legge dall'ora del telefono contro quella del server: un
+  telefono indietro di 2 minuti o più agli sconosciuti non compare (mai
+  prima del dovuto). Il prezzo, accettato: chi va piano o sta fermo non
+  compare agli sconosciuti; chi segue vede sempre, pausa compresa.
+  E una sosta non si mostra nemmeno dopo che la persona l'ha lasciata
+  (scelta 19 dell'utente, 2026-12-12): **niente** finché quel posto è a
+  meno di 500 m da dove la persona era altri 5 minuti prima (senza un
+  punto così vecchio, da dove la live è cominciata). Un posto si mostra
+  solo se la persona ci stava passando, in arrivo e in uscita; il prezzo:
+  dopo una sosta il punto ricompare circa 5 minuti più tardi. E le soste
+  brevi (scelta 20 dell'utente, 2026-12-12): **niente** finché il posto di
+  un minuto prima, o di un minuto dopo, è a meno di 100 m da quel posto
+  (`STILL_M`, 6 km/h su un minuto). In movimento il telefono manda un
+  punto ogni pochi secondi; fermo non ne manda (sotto i 5 m, o sotto
+  l'errore del fix quando è più grande: un telefono fermo al chiuso che si
+  ritrova a qualche decina di metri non si è mosso; `liveSharer.ts`),
+  quindi il posto di un minuto dopo è lo stesso punto. Ogni sosta di 2 minuti o più
+  è nascosta. Resta aperta una sosta di D minuti con
+  D < 2 − 100/v_arrivo − 100/v_partenza (v in m/min): meno di ~0,7 minuti
+  di corsa, ~1,7 in bici e via in macchina, ~1,8 in macchina; quando si
+  vede, si vede per un minuto intero (il posto di uno sconosciuto avanza
+  di minuto in minuto). Per le soste di 2–5 minuti lasciate in fretta la
+  sosta non si mostra, ma il punto prima o dopo il buco può essere nella
+  sua cella (scelta 21 dell'utente, 2026-12-16: va bene così). Il prezzo, accettato: chi va sotto i 6 km/h
+  per un minuto (tornanti in salita, un incrocio) sparisce agli
+  sconosciuti per un minuto o due, cinque minuti dopo. Fissato da
+  `test_a_short_stop_left_fast_never_shows`.
+  E **niente** finché quel posto, o il centro della sua cella, è a
+  meno di 500 m da dove la live è cominciata: il posto da cui si parte, e
+  dove spesso si torna, non si mostra. I 5 minuti si contano sull'orologio del server: i
+  punti hanno l'ora del telefono, e di quanto l'ultimo punto era indietro
+  rispetto al server quando è arrivato il suo aggiornamento (orologio del
+  telefono indietro, punti rimasti in attesa della rete, una pausa che non
+  manda punti), di tanto uno sconosciuto vede più indietro; mai più
+  avanti. E uno sconosciuto riceve solo punti **arrivati al server** da
+  almeno 5 minuti (`received_at`, migrazione 0121): un punto arrivato
+  allora è stato preso allora, qualunque cosa dica l'orologio del
+  telefono (indietro e poi rimesso a posto a metà attività, punti mandati
+  tutti insieme dopo un buco di rete). Il riquadro si confronta col posto che chi chiede
+  riceve (l'ultimo per chi segue, quello di 5 minuti prima per gli
+  altri): spostare il riquadro non dice a uno sconosciuto dove la persona
+  è adesso. A chi segue `distance_m`, `duration_s` e `state` sono quelli
+  di adesso; a uno sconosciuto **niente numeri** (`distance_m` e
+  `duration_s` `null`) e `state` sempre `live` (scelta 18 dell'utente,
+  2026-12-12: accanto a un posto di 5 minuti fa direbbero quanta strada
+  ha fatto da lì; in pausa non compare affatto).
+  La posizione esatta di uno sconosciuto non lascia il server. Mai attraverso un blocco (dei
+  due versi) o un account nascosto. Con `nobody` non compare a nessuno,
+  nemmeno a se stesso.
+- **`everyone` e i 18 anni**: è un'autodichiarazione, come quella dei 16
+  anni all'iscrizione. Il server tiene quando è stata data
+  (`adult_confirmed_at`) e non verifica l'età; data una volta, resta.
+- **Un punto** (`LiveMapDot`): `person` (come nelle liste, con
+  `photo_url`; `photo` è sempre `null`), `activity`, `state` (`live` o
+  `paused`), `lat`, `lon`, `exact`, `mine`, `share_id`, `distance_m`,
+  `duration_s` (questi due solo a chi segue). Mai il percorso, il passo o
+  il battito.
+- **Chi esce dalla mappa**: una live finita, fermata o scaduta; una che
+  tace da 10 minuti (il telefono se n'è andato); tutte quelle di chi passa
+  a `nobody` (riaccendendo, non tornano da sole).
+- **Il riquadro**: `west` maggiore di `east` è un riquadro a cavallo del
+  180° meridiano. Al più 200 punti per risposta, prima chi si segue; oltre,
+  `more: true`. Il punto di uno sconosciuto è nel riquadro quando lo è il
+  centro della sua cella, non la posizione vera.
+- Il log non scrive posizioni. Test in `test_live_map.py`.
+
+#### Il controllo di sicurezza (TASK-597 parte A1, ADR-0463)
+
+Chi esce da solo con una live sceglie un'ora di rientro e fino a 3
+contatti; se l'attività non è chiusa in tempo, o il telefono non si muove
+per 20 minuti, il server chiede «Tutto ok?» e, senza risposta in 5
+minuti, avvisa i contatti. Il server c'è, **spento**
+(`safety_checkins.SWITCHED_ON = False`): senza le route (`404`), senza
+giro, e la pagina dei contatti risponde come a un link ignoto. Si accende
+con il sì dell'utente, dopo le domande della parte C in `TASK-597.md` (il
+contatto accetta una volta?). L'app lo userà dietro l'interruttore
+`SAFETY_CHECKIN_ON`, spento anch'esso. Le email ai contatti senza l'app
+(parte A2, `safety_email.py`) sono spente finché `SHAPEROUTE_EMAIL_ROUNDS`
+non nomina `safety` (`DEPLOY.md`, «Email di ritorno», punto 6). Modulo
+`safety_checkins.py`, tipi in `safetyCheckin.ts`, esempi in
+`fixtures/safety-*.json`. Tutti gli endpoint vogliono l'account, tranne
+la pagina dei contatti.
+
+| Endpoint | Cosa | Risposta |
+|---|---|---|
+| `GET /me/safety-contacts` | i contatti salvati, senza chi ha un blocco di mezzo o è nascosto | `200` `SafetyContacts` |
+| `POST /me/safety-contacts` | `public_id` di una persona **o** `email` | `201` `SafetyContact` nuovo, `200` se c'era già; `404` per chi non si segue e con cui non si scrive, o con un blocco di mezzo; `422` oltre 10, o per un indirizzo che ha chiesto di non ricevere queste email |
+| `DELETE /me/safety-contacts/{id}` | toglie un contatto; un controllo in corso tiene la sua copia | `204`; `404` |
+| `PUT /me/live-shares/{id}/checkin` | `back_by`, `utc_offset_min`, `language`, `contacts` (1–3 id) | `200` `SafetyCheckin` armato (o riarmato); `404` live non sua o contatto ignoto; `429` oltre 10 al minuto per account; `409` dopo un avviso; `410` live finita; `422` per una live senza mappa (piscina, palestra, stretching, yoga) o un'ora non dopo adesso e non entro la fine della live |
+| `GET /me/live-shares/{id}/checkin` | il controllo | `200` `SafetyCheckin`; `404` |
+| `POST /me/live-shares/{id}/checkin/ok` | «Sto bene»; `extend_min` è «+30 min» | `200` `SafetyCheckin` |
+| `DELETE /me/live-shares/{id}/checkin` | «Sono arrivato» | `204` |
+| `GET /live/checkin?t=&after=` | la pagina dei contatti, **senza chiave** (`access.OPEN_PATHS`) | `200` `SafetyLiveView` (`live` come `GET /live`, `alert`); dopo «Sto bene» `live.status: stopped` senza punti e `alert` con `ok_at`; a live finita `live.status: finished` senza punti; token ignoto o scaduto, live fermata o scaduta: `live.status: expired`, `alert: null`; `429` oltre 120 richieste al minuto per token |
+
+- **Il giro**, ogni 60 s in un thread suo, un passo alla volta con
+  `UPDATE … WHERE state = …` (mai due domande né due avvisi):
+  `armed` → `asking` quando passa `back_by` (`late`) o quando nessun punto
+  è oltre 50 m dall'ultimo da 20 minuti, contati dall'inizio o dall'ultimo
+  «Sto bene» (`still`; un telefono che tace è fermo anche lui); push
+  `safety_check` al proprietario. `asking` → `alerted` 5 minuti dopo: un
+  token nuovo di 128 bit, tenuto solo come SHA-256, per il link dei
+  contatti `https://getmuw.app/live/#c.<token>`; la live resta aperta 24
+  ore dopo l'avviso; i contatti di MuW la possono aprire nell'app
+  (`live_share_recipients`), la ricevono in chat dove la conversazione è
+  aperta e hanno la push `safety_alert`; agli indirizzi email scrive la
+  parte A2. Ogni pezzo dell'avviso si segna quando è partito davvero: la
+  chat (`alert_chat_at`, solo se scritta), la push di ciascuno
+  (`told_at`, solo se Expo ha risposto: `Pusher.deliver`), la lettera
+  (`alert_mailed_at`); l'avviso intero alla fine (`alert_sent_at`). Un
+  giro fermato a metà, o un pezzo non partito, si rimanda 2 minuti dopo
+  con un token nuovo, solo per quello che manca, al più 10 volte
+  (`alert_tries`; al decimo fallito, una riga d'errore nel log). Dopo la
+  chat, e di nuovo prima della push di ciascuno e prima della lettera, il
+  check-in si rilegge con la live bloccata: se nel frattempo è arrivato
+  «Sto bene» o «Sono arrivato», la live si toglie di nuovo a chi l'aveva
+  avuta per l'avviso e non parte più niente; a live finita non parte più
+  niente e il giro dopo chiude il link. Il token del link viaggia solo
+  nella lettera: finché la lettera non è partita ogni tentativo ne fa uno
+  nuovo (nessuno ha il vecchio), dopo resta lo stesso e il link della
+  lettera continua a valere. Prima dell'avviso la live si rilegge bloccata: a
+  live finita nel frattempo, nessun avviso. Una live finita, fermata o
+  scaduta chiude il controllo. Un controllo avvisato non si riarma mai
+  sulla stessa live (`409`).
+- **Il link dei contatti si chiude** con «Sto bene», con «Sono arrivato»
+  dopo un avviso o alla fine della live: la live torna a scadere quando
+  sarebbe scaduta senza l'avviso (`share_expires_at`), e chi l'aveva avuta
+  solo per l'avviso (`recipient_added`) la perde.
+- **«Sto bene»**: dopo la domanda, `late` dà 30 minuti da adesso e `still`
+  riparte a contare da adesso; prima, `extend_min` sposta l'ora; dopo
+  l'avviso, `ok` e ai contatti la push `safety_ok`. «Sono arrivato» dopo
+  un avviso dice prima ai contatti che va tutto bene.
+- **Le push** (`safety_check`, `safety_alert`, `safety_ok`) aprono la live
+  (`data.share_id`); non stanno nel campanello. Le ore dei testi sono
+  quelle del telefono di chi è uscito (`utc_offset_min`).
+- **La pagina dei contatti** mostra quello che mostra `GET /live` e il
+  perché (`username` di chi è uscito, `reason`, `back_by`, `still_since`,
+  `alerted_at`, `ok_at`): mai un contatto, un indirizzo o una posizione
+  in più; dopo «Sto bene» o a live finita, nessuna posizione. Stesse intestazioni di `GET /live` (solo `getmuw.app` la legge).
+- **Le email** (parte A2, `safety_email.py`), ai contatti scritti a
+  mano, nella lingua dell'app di chi è uscito:
+  - «… ti ha aggiunto come contatto di sicurezza»: una volta, quando
+    l'indirizzo è salvato; al più 2 al giorno per indirizzo, chiunque lo
+    aggiunga (in memoria: il link «non mandarmi più» della prima è il
+    blocco che resta). Parte in un thread suo: la richiesta non aspetta
+    Resend.
+  - **Gli indirizzi nuovi**: al più 5 al giorno per account
+    (`safety_notices`, una riga per indirizzo provato, anche fermato:
+    `429`); prima si guarda il posto (10 contatti, `422` «At most 10»),
+    poi si prende lo slot, poi si guarda se l'indirizzo è fermato. Così
+    ogni domanda «questo indirizzo ha fermato le email?» costa uno slot.
+  - «Controlla come sta …» (il motivo, lo sport, il link all'ultima
+    posizione con la sua ora, «prova a chiamare»; il 112 in italiano):
+    dal giro, nel suo thread, con 8 s di tempo per Resend, indirizzo per
+    indirizzo. Se Resend non ne prende una, il giro la rimanda **uguale**
+    (l'ora dell'ultima posizione è quella dell'avviso, il link è lo stesso)
+    con la stessa `Idempotency-Key`, così Resend non la manda due volte.
+    Gli indirizzi fermati si rileggono subito prima dell'invio.
+  - «… sta bene»: nel thread delle email, così «Sto bene» risponde
+    subito; 3 tentativi, a 30 s l'uno dall'altro.
+  - **Il link dei contatti** è un HMAC della live e dell'ora dell'avviso
+    con `SHAPEROUTE_EMAIL_SECRET` (scopo `safety-alert-link`): lo stesso a
+    ogni tentativo, e sul database resta solo il suo SHA-256.
+  - Un indirizzo che ha chiesto di non ricevere queste email non si può
+    aggiungere (`422`, scelta dell'utente del 2026-12-10: l'app lo dice
+    chiaro).
+- **`GET`/`POST /safety-email/stop?t=&l=`**, **senza chiave**
+  (`access.OPEN_PATHS`): il link «Non mandarmi più queste email». `t`
+  porta lo SHA-256 dell'indirizzo nascosto (xor con un HMAC di un nonce,
+  il nonce stesso un HMAC dell'hash) e un'etichetta HMAC con lo stesso
+  segreto e un altro scopo (`safety-email-stop`): chi vede il link non può
+  verificarci un indirizzo indovinato, e un link d'avviso non vale mai
+  qui, né il contrario. La `GET` mostra la domanda e un pulsante e non cambia niente
+  (i filtri della posta aprono i link); la `POST` (il pulsante, o
+  l'«unsubscribe» dell'app di posta, RFC 8058) scrive l'hash in
+  `email_stops`. Stessa pagina per un indirizzo appena fermato, già
+  fermato o mai scritto; solo un token falso dà `404` («This link does not
+  work.»), controllato con `hmac.compare_digest`. La pagina non mostra
+  l'indirizzo, non carica niente da fuori, ha `Cache-Control: no-store`,
+  `Referrer-Policy: no-referrer`, `noindex`, `X-Content-Type-Options:
+  nosniff` e una `Content-Security-Policy` che permette solo i suoi stili
+  e il suo modulo; al più 30 richieste al minuto per indirizzo IP, poi
+  `429` («Too many requests», `Retry-After`): i percorsi aperti escono
+  prima del limite delle `POST` di `access.py`, questo è il loro.
+  `l` sceglie solo la lingua della pagina.
+- **Prima dell'accensione (parte A3, migrazione `0122`)**:
+  - armare vuole le notifiche di chi esce accese e un telefono con le push
+    (`422`, scelta dell'utente del 2026-12-12); «Tutto ok?» parte con
+    `Pusher.deliver`: se non parte, il controllo torna `armed` e il giro lo
+    richiede (`ask_tries`), e dopo 3 tentativi lo chiede comunque;
+  - `back_by` almeno 10 minuti prima della fine della live; una live
+    scaduta (non fermata né finita) con l'ora passata conta come «in
+    ritardo», non come fine;
+  - il «fermo» vale solo per gli sport di percorso: campi e campi da
+    gioco (tennis, padel, basket, calcetto, calcio, golf) contano solo
+    l'ora; gli sport senza mappa vengono dal registro (`trackless`);
+  - gli indirizzi dei contatti sono solo ASCII semplici; stop e tetti
+    valgono sulla casella (minuscolo, senza `+tag`); con le email spente
+    un indirizzo nuovo dà `422`; un contatto fermato dopo compare con
+    `state: "stopped"` e non si può scegliere (`422`);
+  - la lettera d'avviso tiene l'ora dell'ultimo punto del primo tentativo
+    (`alert_last_at`), e un tentativo si prende con l'`updated_at` letto
+    (due processi non lo mandano due volte);
+  - «… sta bene» per email lo manda il giro (`ok_mailed_at`), solo dove
+    la lettera d'avviso era partita, entro 24 ore; «Sto bene» o «Sono
+    arrivato» dopo che il giro aveva chiuso un controllo avvisato li
+    informano lo stesso;
+  - il link di stop ha una sola grafia (ricodificato dall'hash dev'essere
+    lo stesso); un invio di «ti ha aggiunto» a un pool chiuso va nel log.
+- **Il contatto accetta una volta (parte A4, migrazione `0123`)**, scelta
+  dell'utente del 2026-12-12:
+  - un contatto nuovo è `state: "pending"`: non si sceglie (`422`) e non
+    è mai avvisato, nemmeno da una copia di un controllo;
+  - una persona di MuW riceve la push `safety_request` («{name} ti chiede
+    di fare da contatto di sicurezza», anche nel campanello) e risponde
+    con `GET /me/safety-requests` (`SafetyRequests`) e `POST
+    /me/safety-requests/{id}/accept` o `…/decline` (`204`; la stessa
+    risposta due volte è la stessa, l'altra dopo `404`). Chi rifiuta
+    sparisce dalla lista di chi l'ha chiesto, che non ne riceve notizia;
+    aggiungerla di nuovo non chiede più niente;
+  - un indirizzo accetta dal link «Accetto» dell'email «ti ha aggiunto»:
+    `GET`/`POST /safety-email/accept?t=&l=`, **senza chiave**
+    (`access.OPEN_PATHS`). `t` è l'id del contatto e l'ora del link con un
+    HMAC del segreto a scopo `safety-email-accept`; vale 14 giorni, ha una
+    sola grafia, non contiene l'indirizzo. La `GET` mostra «Fare da
+    contatto di sicurezza per {name}?» e non cambia niente; la `POST`
+    accetta una volta. Un contatto fermato, rifiutato o tolto non torna:
+    `404` «This link does not work.». Stesse intestazioni e limite della
+    pagina di stop;
+  - al più 3 avvisi al giorno per casella, chiunque avvisi (gli indirizzi
+    oltre restano fuori, il log ne dice il numero, mai quali); «… sta
+    bene» dopo un avviso partito non è mai trattenuto;
+  - «Sono arrivato» dopo un avviso manda il suo testo («{name} è al
+    sicuro: ha chiuso l'attività alle {time}.», `safety_ok` con `reason:
+    "arrived"`, e la lettera con l'oggetto «{name} è al sicuro»);
+  - avviso, «sta bene» e richiesta stanno nel campanello (`«Tutto ok?»` no);
+  - «sta bene» per email si riprova ogni 6 minuti (10 volte, un'ora);
+    ogni indirizzo è segnato appena Resend prende la lettera.
+- Il log non scrive posizioni, né indirizzi o loro hash. Test in
+  `test_safety_checkins.py` e `test_safety_email.py`.
+
+#### Il tifo dal vivo (TASK-592 parte B, ADR-0456)
+
+Un tocco di chi vede una persona che sta facendo sport, e il «grazie» a
+fine attività. Come la mappa: il server c'è, l'app lo usa dietro
+`LIVE_MAP_ON`. Modulo `live_cheers.py`, tipi in `liveCheer.ts`, esempi in
+`fixtures/live-cheer-request.json`, `live-cheer-sent.json`,
+`live-cheers.json`, `live-cheer-pref.json`. Tutti gli endpoint vogliono
+l'account.
+
+| Endpoint | Cosa | Risposta |
+|---|---|---|
+| `POST /users/{public_id}/live-cheers` | `cheer`: uno dei quattro tifi pronti (`bravo`, `go`, `clap`, `fire`), mai un testo | `201` `LiveCheerSent` (`cheer`, `again_at`); `404` se chi chiede non vede quella persona in attività; `422` a se stessi o con un tifo che non c'è; `429` con `Retry-After` entro 5 minuti sulla stessa attività, e oltre 20 tifi al minuto |
+| `GET /me/live-shares/{id}/cheers?after=` | chi fa l'attività legge i tifi arrivati dopo quello con id `after` | `200` `LiveCheers` (`cheers`, `people`, `muted`, `thanked`); `404` se la live non è sua |
+| `PUT` / `DELETE /me/live-shares/{id}/cheers/mute` | «Mute cheers» per quell'attività, acceso o spento | `204`; `404` se la live non è sua o non c'è più |
+| `POST /me/live-shares/{id}/cheers/thanks` | «Say thanks»: una notifica a ognuno di chi ha tifato e non è ancora stato ringraziato | `204`, anche senza nessuno da ringraziare; `404` se la live non è sua |
+| `GET` / `PUT /me/live-cheers` | l'interruttore di «Settings»: `muted`, il tifo muto per ogni attività | `200` `LiveCheerPref`; senza una scelta `false` |
+
+- **Si tifa una persona, non una live**: a chi non segue la mappa non dà
+  l'id della live, e resta così. Il server trova l'attività che chi chiede
+  **vede adesso**, con le regole che ci sono già: quella della schermata
+  dal vivo (`MAY_SEE_SQL`: chi segue, chi l'ha ricevuta, tutti per una live
+  di tutti) oppure quella della mappa (`live_map.shown_share`: anche uno
+  sconosciuto, se la persona ha scelto `everyone`, ma **non** mentre la
+  mappa la nasconde: nei primi 5 minuti, vicino alla partenza, vicino a
+  dov'è adesso, in pausa o ferma. Un `201` direbbe che è uscita, o dov'è).
+  Nessuno fuori, un blocco in uno dei due versi, un account nascosto e un
+  id che non c'è sono lo stesso `404`.
+- **Quanto spesso**: un tifo per persona ogni 5 minuti sulla stessa
+  attività. Al telefono di chi fa sport arriva **al più un avviso ogni 30
+  secondi** per attività: il primo tifo subito («{name} cheers you on:
+  {cheer}»), quelli dei 30 secondi dopo sommati in uno solo alla fine
+  («{name} and {n} others cheer you on», col nome dell'ultimo). L'attesa è
+  in memoria: un riavvio perde l'avviso sommato, non i tifi.
+- **Solo notifiche push**: i tre tipi `live_cheer`, `live_cheer_many`,
+  `live_cheer_thanks` non entrano nella campanella né nell'email del
+  giorno, che terrebbero chi ha tifato più a lungo del tifo. I dati della
+  notifica di un tifo: `kind` e `share_id`, l'attività a cui è arrivato;
+  quelli del «grazie»: il profilo di chi ringrazia. Mai una posizione.
+  Valgono le regole di ogni push (`notify_push`, i blocchi).
+- **Muto**, per un'attività o per tutte: niente notifica e niente righe in
+  `cheers` per chi fa sport; i tifi **si contano lo stesso** (`people`),
+  così a fine attività si può dire quanti hanno tifato e ringraziarli. Chi
+  tifa non lo viene a sapere.
+- **Il «grazie»** segna i tifi come ringraziati (`thanked`): due volte è
+  una volta. Vale anche quando la riga della live non c'è più (va via un
+  giorno dopo la fine), finché i tifi ci sono.
+- **Sette giorni**: chi ha tifato si tiene 7 giorni, come dice la pagina
+  della privacy, poi si cancella. Ogni lettura lascia già fuori i più
+  vecchi; la cancellazione la fa la prima richiesta che arriva al modulo,
+  al più ogni 10 minuti. Chi ha tifato ed è poi tenuto a parte (blocco,
+  account nascosto) non si legge e non si conta più.
+- Test in `test_live_cheers.py`.
+
+#### La campanella «è partito» (TASK-592 parte C, ADR-0456)
+
+Chi segue una persona può chiedere di essere avvisato quando parte dal
+vivo. Spenta di partenza, persona per persona. Come la mappa: il server
+c'è, l'app la usa dietro `LIVE_MAP_ON`. Modulo `live_bells.py`, tipi in
+`liveBell.ts`, esempio in `fixtures/live-bell.json`. Tutti gli endpoint
+vogliono l'account.
+
+| Endpoint | Cosa | Risposta |
+|---|---|---|
+| `GET /users/{public_id}/live-bell` | la campanella di chi chiede su quella persona | `200` `LiveBell` (`on`); `404` per un id che non c'è o una persona tenuta a parte |
+| `PUT /users/{public_id}/live-bell` | la accende; due volte è una volta | `204`; `422` se non la si segue (richiesta non ancora accettata compresa) o è se stessi; `404` come sopra |
+| `DELETE /users/{public_id}/live-bell` | la spegne | `204`, anche se era spenta; `404` come sopra |
+
+- **Chi è seguito non sa** chi ha acceso la campanella: nessun endpoint lo
+  dice.
+- **Chi fa partire l'avviso**: non la partenza della live
+  (`live_shares.py` non si tocca), ma un giro ogni 30 secondi
+  (`LiveBellRound`, avviato e fermato attorno al ciclo di vita dell'app).
+  Cerca le live cominciate negli ultimi 10 minuti, ancora in corso e che
+  chi segue può aprire (`audience_feed` `followers` o `everyone`), e avvisa
+  le campanelle di chi le ha cominciate. L'avviso arriva quindi entro
+  mezzo minuto dalla partenza. Una campanella accesa quando la persona è
+  fuori da più di 10 minuti non dice nulla di quell'uscita.
+- **Chi può essere avvisato si richiede in quel momento**, non
+  all'accensione: il follow ancora accettato, nessun blocco in uno dei due
+  versi, nessun account nascosto. Una campanella rimasta dopo la fine del
+  follow non manda nulla, risponde `on: false` e il giro la cancella (al
+  più ogni 10 minuti).
+- **Al più una al giorno per persona** (`told_at`): la riga si prende in
+  una sola istruzione (`UPDATE … RETURNING` su righe prese con `FOR UPDATE
+  SKIP LOCKED`), così due processi non avvisano due volte. Al più 500
+  avvisi per giro; un giro senza niente da dire non scrive nel log.
+- **Chi ha chiesto «Remind me»** di una live programmata è avvisato da
+  quella (`planned_live_started`), non una seconda volta da qui.
+- **Solo notifica push**: `live_started` non entra nella campanella
+  dell'app né nell'email del giorno, dove «è partito» si leggerebbe quando
+  non è più vero. Testo «{name} started: {sport}», con lo sport come lo
+  chiama l'app nelle cinque lingue (`sport_words.py`, copiato dalle tabelle
+  dell'app); per uno sport senza nome «{name} started an activity». I
+  dati: `kind` e `share_id`. **Mai una posizione né un luogo.** L'app apre
+  la live con `GET /live-shares/{id}`, che richiede di nuovo se chi legge
+  può vederla. Valgono le regole di ogni push (`notify_push`, i blocchi).
+- Test in `test_live_bells.py`.
 
 #### Le live programmate e la fila «Live» del Feed (TASK-468 parte A2a, ADR-0381)
 
@@ -4260,6 +5100,20 @@ dell'app in `apps/mobile/src/api/runStats.ts`.
     compresi.
   - **Prima il server, poi l'app**: un server senza R5a rifiuta i due campi
     (422, `extra="forbid"`).
+- **I numeri di un'uscita in acqua** (TASK-533 parte C1, ADR-0428
+  «precisazione C»; esempio in `fixtures/water-stats-request.json`, test in
+  `test_water_outings.py`).
+  - Vela, windsurf, kitesurf e surf mandano `top_speed_mps` come un volo:
+    la velocità massima tenuta 10 secondi (3 nel surf), contata dalla
+    traccia a fine uscita (`water/topSpeed.ts`). Il server la tiene in
+    `stats` per i quattro sport.
+  - Il surf manda in più `waves` (0…1000, le onde contate dalla traccia,
+    una stima) e `longest_wave_m` (0…5000 m, l'onda più lunga, al decimo).
+    Tenuti **solo per `surfing`**; per gli altri sport ignorati, non
+    rifiutati. Non escono in `GET /drawings/{id}`: li dà
+    `GET /me/sport-outings`.
+  - **Prima il server, poi l'app**: un server senza C1 rifiuta `waves`
+    (422); l'app rimanda i numeri senza (`sendRunStats`).
 - **A piedi e in volo, hike & fly** (TASK-305 parte R6a, ADR-0375
   «precisazione R6»; tipi in `packages/shared-types/src/flightParts.ts`,
   esempi in `fixtures/flight-parts-request.json` e
@@ -4588,20 +5442,57 @@ tabella nuova: si conta a ogni lettura.
   `ski_resort_board.py`, il meteo in `resort_weather.py`; tipi in
   `packages/shared-types/src/skiResorts.ts`.
 
+#### Voto e après-ski condivisi, la classifica delle serate (TASK-549 parte G)
+
+Il telefono tiene per sé voto (da 1 a 5 stelle) e après-ski (sì/no) di ogni
+giornata (parte E). Il server li ha solo per una giornata su cui chi scia
+sceglie di condividerli (scelta dell'utente del 2026-12-04: spento di
+default, mai le bevande). Migrazione `0103_ski_day_notes.sql`.
+
+- **`PUT /me/activities/{key}/ski-notes`**, con il token
+  (`ski-day-notes.json`): `{"rating": 1–5 | null, "apres": true | false |
+  null}`, non tutti e due `null` (`422`); scritto intero, vince l'ultimo.
+  Solo su una propria giornata di sci: `404` per una chiave che non è
+  propria, `422` per un altro sport o un campo in più (anche `drinks`).
+  Risponde con le note salvate.
+- **`DELETE /me/activities/{key}/ski-notes`**: non le condivide più e il
+  server le dimentica; `204`, anche la seconda volta. Stessi `404` e `422`.
+- **`GET /me/ski-evenings-board?from=YYYY-MM-DD&to=YYYY-MM-DD`**
+  (`ski-evenings-board.json`): la classifica delle serate. `from` e `to`
+  servono, con gli stessi `422` della stagione.
+  - **Chi c'è e cosa conta:** come in `/ski-resorts/{id}/board`: chi
+    chiede e chi segue, solo le giornate col post pubblicato, non nascosto
+    e che chi chiede può aprire, mai attraverso un blocco; in più, solo le
+    giornate con le note condivise. Chi non ne ha non c'è.
+  - **Cosa esce:** `public_id`, `username`, `evenings` (le giornate con
+    après-ski), `average_rating` (la media dei voti a un decimale, `null`
+    senza voti) e `rated_days`. Mai il voto o l'après-ski di una singola
+    giornata.
+  - Una riga a persona, al più 50: prima più serate, poi la media più alta,
+    poi per nome. Stesse serate e media, stesso `rank`; `me` segna la
+    propria.
+- **Il codice:** `ski_day_notes.py`; tipi in
+  `packages/shared-types/src/skiDays.ts`.
+
 ### Le uscite degli sport senza «Disegna» (TASK-526 parte A, ADR-0421)
 
-La pagina «Uscite» della modalità di Sci di fondo, Scialpinismo e Alpinismo:
-solo le proprie attività, solo numeri che l'API tiene già. Nessuna tabella
-nuova, nessuna migrazione.
+La pagina «Uscite» della modalità di Sci di fondo, Scialpinismo e Alpinismo,
+e «Today» dei quattro sport d'acqua (TASK-533 parte C1, ADR-0428): solo le
+proprie attività, solo numeri che l'API tiene già. Nessuna tabella nuova,
+nessuna migrazione.
 
 - **`GET /me/sport-outings?activity=…&from=YYYY-MM-DD&to=YYYY-MM-DD`**, con
   il token: le proprie attività di `activity` (`xc_skiing`, `ski_touring`,
-  `alpinism`) iniziate fra i due giorni (UTC, compresi), la più recente per
+  `alpinism`, `sailing`, `windsurfing`, `kitesurfing`, `surfing`) iniziate
+  fra i due giorni (UTC, compresi), la più recente per
   prima (`sport-outings.json`). Di ognuna: `id` (la chiave, come `id` del
   calendario), `started_at`, `distance_m`, `duration_s` (pause escluse),
   `climb_m` (il dislivello contato dall'API, TASK-324; null senza quote),
   `top_m` (il punto più alto del profilo mandato dal telefono in
-  `run_stats`; null senza), `title`, `place`. `422` per un altro sport, se
+  `run_stats`; null senza), `top_speed_mps`, `waves`, `longest_wave_m`
+  (i numeri di un'uscita in acqua mandati a fine uscita, sopra; null per gli
+  altri sport e per le uscite salvate prima di C1; esempio
+  `water-outings.json`), `title`, `place`. `422` per un altro sport, se
   `to` viene prima di `from`, o per più di 400 giorni.
 - **Il codice:** `sport_outings.py`; tipi in
   `packages/shared-types/src/sportOutings.ts`. Le somme della stagione e i
@@ -4726,6 +5617,37 @@ testi), `shaperoute_ai/food_photo.py` (la domanda al modello e il
 controllo della risposta). Fuori da qui: privacy e termini (M4),
 l'accensione (M5).
 
+### Winds (TASK-479 parte H, ADR-0388; TASK-533 parte D, ADR-0428)
+
+Il vento previsto dal nostro server, scaricato da DWD ICON-D2 e da ECMWF
+open data per zone intere (`shaperoute_api/winds/`, il lavoro `winds.job`
+ogni 6 ore). Solo numeri: velocità in m/s, la direzione da cui viene
+(gradi), mai un giudizio. La chiave dell'API serve come su ogni percorso;
+il posto arriva arrotondato a 2 decimali (~1 km) e non si tiene.
+
+**Le rotte**
+- **`GET /winds?lat=…&lon=…`**: il vento in quota a 850, 700, 600 e
+  500 hPa, ora per ora da adesso: `{source, run, attribution, lat, lon,
+  levels, hours: [{time, winds: [{hpa, speed_ms, from_deg}]}]}`. Un
+  livello sotto il suolo ha `speed_ms` e `from_deg` `null`.
+- **`GET /winds/surface?lat=…&lon=…`** (TASK-533 D1b): il vento a 10 m e
+  le raffiche, per gli sport d'acqua: `{source, run, attribution, lat, lon,
+  hours: [{time, speed_ms, from_deg, gust_ms}]}`. `gust_ms` è la raffica
+  più forte dell'ora prima (ICON-D2, ICON-EU) o delle 3 ore prima (ECMWF), `null`
+  all'inizio della corsa del modello.
+
+**Da dove**: ICON-D2 (~2 km) sul riquadro delle Alpi (43,5–48,5 N,
+4,5–17,5 E: anche Garda, alto Adriatico, Liguria), dove ha un valore; fuori
+o sulla sua cornice vuota ECMWF a 0,25° (Europa 35–72 N, 12 W–35 E; USA).
+Per `GET /winds/surface`, fra i due, ICON-EU (~5 km, Europa 35–72 N,
+12 W–35 E; TASK-533 D1c). Una corsa più vecchia di 12 h (ICON-D2), 18 h
+(ICON-EU) o 36 h (ECMWF) non si dà.
+
+**Gli errori**
+- **`503`:** nessun modello fresco arriva al posto, o il server non ha
+  ancora una corsa.
+- **`422`:** `lat` o `lon` mancanti o fuori dai limiti.
+
 ### Flying sites (TASK-493 parte A, ADR-0400)
 
 I decolli e gli atterraggi del volo libero, per la mappa dei decolli. Sono
@@ -4773,7 +5695,9 @@ quindi non serve il token; la chiave dell'API serve come su ogni percorso.
 - **Il volo di un decollo**: un volo in parapendio salvato il cui punto di
   decollo è entro 300 m dal sito. Il punto è quello dove comincia il primo
   tratto in aria (le parti di `run_stats`), altrimenti il primo punto della
-  traccia. La traccia non ha la quota: quella del sito non si confronta.
+  traccia, salvato in `runs.takeoff_point` (TASK-544, `DATABASE.md`,
+  `0097`): conta il decollo, non dove è partita la camminata. La traccia
+  non ha la quota: quella del sito non si confronta.
 - **I numeri** contano tutti i voli salvati, anche privati, senza nomi:
   `flights` e `pilots` di sempre, `today` (dalla mezzanotte di chi chiede:
   `utc_offset_min` da −840 a 840, 0 se manca) e `months`, gli ultimi 12
@@ -4787,13 +5711,55 @@ quindi non serve il token; la chiave dell'API serve come su ogni percorso.
   più alta raggiunta, sul mare) e `farthest_m` (più metri in aria), solo
   dai voli con un post per tutti, pubblicato, non nascosto, di un account
   visibile: `value`, `drawing_id`, `username`, `started_at`, o `null`.
-- **Il calcolo** si fa alla lettura, senza tabelle: i voli di un sito
-  restano in memoria 10 minuti; i voli in aria e «oggi» si leggono a ogni
+- **Il calcolo** si fa alla lettura, dai punti di decollo salvati: i voli
+  di un sito restano in memoria 10 minuti; i voli in aria e «oggi» si leggono a ogni
   richiesta. Come i siti, non serve l'account.
 
 **Un formato stabile**: lo legge anche TASK-479 D6 (l'atterraggio più
 vicino, con `kind=landing`). I campi si possono solo aggiungere, mai
 togliere o cambiare di senso.
+
+### Water sport spots (TASK-533 parte E1, ADR-0428 precisazione E)
+
+Gli spot di vela, windsurf, kitesurf e surf, per la mappa «Spots». Sono
+dati di OpenStreetMap (ODbL), uguali per tutti; il token serve solo per
+«Your outings here». La chiave dell'API serve come su ogni percorso. Non
+sono i punti di «Paddle».
+
+**Le rotte**
+- **`GET /water-sport-spots?south=…&west=…&north=…&east=…`**: gli spot di
+  un riquadro della mappa, per `id`.
+  - Il riquadro è al massimo 5° per lato.
+  - `sport` (`sailing`, `windsurfing`, `kitesurfing`, `surfing`) li
+    filtra; circoli e porti escono sotto `sailing`.
+  - `limit` va da 1 a 1000, 1000 se manca; `more` è `true` quando il
+    riquadro ne ha altri.
+  - Il riquadro resta fuori dal registro degli accessi.
+- **`GET /water-sport-spots/{id}`**: uno spot e `outings_here`: le uscite
+  dei quattro sport di chi chiede partite entro 1500 m dallo spot, `null`
+  senza token. Si contano a ogni richiesta, solo le proprie.
+
+**La forma**
+- Ogni spot è: `id`, `kind` (`spot`, `club`, `marina`), `sports` (almeno
+  uno, nell'ordine vela, windsurf, kitesurf, surf), `lat`, `lon`, `name`,
+  `place` (da `addr:city` o `is_in`, o `null`), `osm_url`.
+- Il riquadro risponde `{"spots": [...], "more": false, "attribution": "©
+  OpenStreetMap contributors"}`; uno spot `{"spot": {...},
+  "outings_here": 4, "attribution": "…"}`. L'app mostra sempre
+  l'attribuzione.
+- Tipi in `packages/shared-types/src/waterSportSpots.ts`, fixture
+  `water-sport-spots.json` e `water-sport-spot.json`.
+
+**Gli errori**
+- **`422`:** un riquadro più largo di 5°, rovesciato, un valore mancante o
+  fuori dai limiti, uno `sport` che non c'è.
+- **`401`:** un token che non è una sessione.
+- **`404`:** un id che non c'è.
+
+**Da dove vengono**
+- Da estratti Geofabrik filtrati con osmium, con
+  `water_sport_spots_extract.py`; il giro sul server è un passo del
+  Coordinatore col sì dell'utente.
 
 ### Drawing search (TASK-344, ADR-0297)
 
@@ -4855,7 +5821,7 @@ Tipi in `shared-types` (`ReportRequest`, `ReportKind`, `REPORT_KINDS`,
 
 | Endpoint | Cosa | Risposta |
 |---|---|---|
-| `PUT /users/{public_id}/block` | blocca l'iscritto, e chiude ogni follow fra i due | `204` |
+| `PUT /users/{public_id}/block` | blocca l'iscritto, chiude ogni follow e toglie i tag fra i due | `204` |
 | `DELETE /users/{public_id}/block` | lo sblocca | `204` |
 | `GET /me/blocked?limit=20&cursor=…` | gli iscritti bloccati, l'ultimo per primo | `200` `PeoplePage` |
 | `POST /reports` | segnala un disegno, un commento, un iscritto, una corsa di gruppo, un messaggio o un capo segnato | `204` |
@@ -4874,6 +5840,11 @@ Tipi in `shared-types` (`ReportRequest`, `ReportKind`, `REPORT_KINDS`,
   due sensi, richieste in attesa comprese; chiedere di seguire attraverso
   un blocco è `404` «No profile with this id.». Sbloccare non rimette
   niente.
+- **I tag** (TASK-567 A): bloccare cancella, nella stessa transazione, i
+  tag fra i due nei due versi (i post dell'uno che taggano l'altro); quelli
+  con terzi restano e sbloccare non li rimette. Chi ha bloccato non vede
+  l'altro fra i taggati dei post di un terzo. Il foglio «Block» dell'app lo
+  dice.
 - **Fatto due volte non cambia niente**: un secondo blocco tiene la riga
   com'è; sbloccare chi non è bloccato è `204`. Sbloccare toglie solo il
   proprio blocco: se anche l'altro ha bloccato, restano lontani.
@@ -4917,6 +5888,13 @@ else». Il codice in `report_email.py`, l'invio in `send_email.py`. Spenta
 senza le quattro variabili di `DEPLOY.md`, «Email delle segnalazioni»:
 allora la segnalazione si salva come prima e non parte niente. Un errore
 di Resend non cambia mai la risposta di `POST /reports`.
+
+Di una **ricetta pubblicata** (TASK-564, «Recipe posts»), che non ha né
+titolo né descrizione, l'email porta quello che l'autore ha scritto
+(`recipe_lines`): `Recipe:` il nome, gruppo, porzioni e lingua, una riga
+`Ingredient N:` per ingrediente (il testo scritto a mano, oppure grammi e
+chiave per un alimento dell'elenco) e una riga `Step N:` per passo. Le
+foto non sono nell'email: restano sul post.
 
 | Endpoint | Cosa | Risposta |
 |---|---|---|
@@ -5192,6 +6170,24 @@ nel blocco «A post attached» di `messages.py`, la migrazione
   può non essere tra quelli che lo vedono.
 - **Un'API di prima** ignora `post` nell'header e rifiuta `post_id` con
   `422` (campo in più).
+- **Una ricetta pubblicata (TASK-564 parte D1, ADR-0442)** si manda come
+  ogni altro post, con lo stesso `post_id`: il messaggio tiene solo l'id.
+  Si manda solo se è pubblicata (ha la prima foto): quella che aspetta
+  ancora la foto è `404` «No drawing with this id.» anche per chi l'ha
+  scritta, perché nessun altro la aprirebbe. La scheda ha `source:
+  "recipe"`, `name` (il nome della ricetta) e il campo nuovo `cover`
+  (`MessagePostCover`: `url`, `width`, `height`): la prima foto per posto,
+  all'indirizzo con versione di `GET /drawings/{id}/photos/{n}?v=…`, che
+  cambia quando cambia la foto. `activity` dice `recipe` (non è uno
+  sport: l'app guarda `source`), `distance_m` è `0`, `preview` è vuota,
+  `title` è `null`. `cover` è `null` nella scheda di ogni altro post.
+  **La riceve solo un'app che dice `recipes`** in `X-MuW-Reads`, oltre a
+  `post`: a ogni altra `post` è `null`, come per un post che non può
+  aprire, e legge «This post is no longer available.». Una ricetta
+  cancellata, nascosta, di un autore bloccato (nei due versi) o rimasta
+  senza foto dà `post` `null` dalla lettura dopo, anche a chi l'ha
+  mandata. I post di sole foto e della notte di sonno restano non
+  mandabili. Esempio in `fixtures/message-post-recipe.json`.
 
 #### Una live in un messaggio (TASK-468 parte A1b, ADR-0381)
 
@@ -5269,6 +6265,16 @@ Tipi in `shared-types` (`PostLink`, `PostLinksSwitch`, `POST_LINK_PAGE`, e
   concorsi): vero quando il disegno ha un link. L'app mostra «Share link»
   solo allora. Un'app di prima ignora il campo; un'API di prima non lo ha
   (nessun link).
+- **`post_links_on`** (TASK-482 parte E, ADR-0391) è accanto a `linkable`
+  in tutto quello che un iscritto vede di un disegno: vero quando l'autore
+  lascia «Links to my posts» acceso e il disegno non è nascosto, **per
+  qualsiasi visibilità e anche senza linea**. L'app offre allora «Share
+  link» a chi vede il post, e il link apre il post nell'app per chi può
+  vederlo lì. **Non allarga la pagina del link**: `GET /post` e la sua
+  condizione (`LINKABLE_SQL`) restano quelle di sopra, e un post
+  «Followers» dà lo stesso `404` di un id che non c'è. `GET /post` non dice
+  mai `post_links_on`. La condizione è `drawings.POST_LINKS_ON_SQL`;
+  un'API di prima non lo ha (vale solo `linkable`).
 
 ### Track photos (TASK-525 parte A, ADR-0422)
 
@@ -5298,6 +6304,154 @@ migrazione `0092_track_photos.sql` (`DATABASE.md`).
 - **Compatibilità**: un campo in più, `false` di default. Un'app di prima
   lo ignora; un'API di prima non lo ha (l'app non offre la foto sui
   disegni degli altri).
+
+### Gallery (TASK-596 parte A, ADR-0462)
+
+La galleria pubblica di GPS art su `getmuw.app/gallery/`, solo coi
+disegni di chi l'ha chiesto. La parte A tiene **soltanto i consensi**:
+nessuna pagina, nessun endpoint aperto senza account; le pagine le scrive
+la parte B. Tipi in `shared-types` (`gallery.ts`), esempi in
+`fixtures/gallery-switch.json` e `fixtures/drawing-gallery.json`; il
+codice e le condizioni (`GALLERY_SQL`, `GALLERY_STATE_SQL`) in
+`gallery.py`, la migrazione `0114_gallery.sql` (`DATABASE.md`).
+
+| Endpoint | Account | Cosa | Risposta |
+|---|---|---|---|
+| `GET /me/gallery` | sì | «Public gallery» | `200` `{ "gallery": false }` |
+| `PUT /me/gallery` | sì | lo accende o lo spegne, corpo `{ "gallery": true, "adult": true }` | `200` `{ "gallery": true }`, `422` |
+| `GET /drawings/{id}/gallery` | sì, il proprietario | come sta il disegno nella galleria | `200` `{ "gallery": "in" }`, `404` |
+| `PUT /drawings/{id}/gallery` | sì, il proprietario | «Remove from gallery» / «Show in gallery», corpo `{ "in_gallery": false }` | `200` `{ "gallery": "out" }`, `404`, `422` |
+
+- **Spento all'inizio** per tutti, anche gli account di prima. Acceso
+  **solo con `adult: true`** («I'm 18 or older», che l'app chiede ogni
+  volta): senza, `422 invalid_request` «To show your drawings in the
+  gallery, confirm that you are 18 or older.». Riacceso tiene la data della
+  prima volta; spegnerlo non chiede niente.
+- **Chi entra** (`GALLERY_SQL`): un disegno `everyone`, non nascosto, con
+  una linea, che ha seguito un percorso disegnato (`runs.route`: una forma,
+  una parola, una foto o un disegno a mano; mai una corsa senza percorso né
+  un post di sole foto), di un autore non nascosto con l'interruttore
+  acceso, non tolto dal proprietario; e una **forma del catalogo**
+  (`runs.shape`) che chi gestisce MuW non ha tolto dopo un «Report»
+  (`gallery_review = 'kept_out'`, `gallery_build --hide`), oppure una
+  parola, una foto o un disegno a mano che ha lasciato entrare
+  (`gallery_review = 'shown'`).
+- **24 ore dopo l'attività** (`SETTLED_SQL`, scelta dell'utente del
+  2026-12-10, parte F): chi guarda la galleria non sa chi ha appena finito.
+  La fine è il primo punto (`runs.started_at`) più tutto il tempo, pause
+  comprese (la M dell'ultimo punto della traccia), mai meno di
+  `duration_s`. Un'attività senza tempo (`duration_s = 0`) o che finisce
+  dopo l'ora di chi chiede non entra. E devono essere passate 24 ore
+  anche da quando il server ha salvato l'attività (`runs.created_at`,
+  scelta dell'utente del 2026-12-11): l'orologio del telefono non è il
+  nostro, e un'attività mandata in ritardo aspetta 24 ore dal suo arrivo.
+  L'ora è quella di chi chiede
+  (`%(now)s`: l'orologio dell'API, o della build). La traccia si apre solo
+  per i disegni lasciati entrare, e i secondi hanno un tetto di dieci anni
+  (`MAX_SECONDS`): una corsa assurda non fa fallire le letture.
+- **`gallery`**, la risposta dei due endpoint del disegno: `in`, `soon`
+  (lasciato entrare, ma non ancora 24 ore dopo l'attività; un'attività
+  senza tempo, che non entra mai, è `null`), `out` (tolto
+  dal proprietario), `waiting` (da guardare), `kept_out` (guardato e
+  lasciato fuori, anche una forma tolta dopo un «Report»: il proprietario
+  non la rimette); `null` per un disegno che non è candidato (interruttore
+  spento, non «Everyone», senza percorso, nascosto). **Solo al
+  proprietario**: il disegno di un altro, un id che non c'è o che non è un
+  UUID rispondono `404` «No drawing with this id.», uguali.
+- **I disegni non cambiano**: `GET /drawings/{id}`, il feed e gli elenchi
+  non dicono niente della galleria, a nessuno. Un'app di prima non vede
+  niente di nuovo; l'app chiede lo stato quando apre il «…» del proprio
+  post (parte C).
+- Tolto resta tolto anche se l'interruttore si spegne e si riaccende.
+
+**Le pagine (parte B).** Non le scrive l'API a ogni visita: le scrive
+`python -m shaperoute_api.gallery_build --out DIR` (`gallery_build.py`),
+pagine statiche che Caddy serve da `/srv/getmuw-gallery/current`
+(`deploy/gallery.sh`, ogni 5 minuti dal timer della parte E, col sì
+dell'utente; fino ad allora solo a mano con `--dry-run`, che legge e conta
+e non scrive, non segna e non manda niente).
+
+- **Una lettura** (`BUILD_SQL`, dentro `GALLERY_SQL`), dal più recente,
+  **al più `MAX_READ`** (3000: quello che le pagine possono mostrare, con
+  margine): con tanti disegni una build dura come con questi;
+  ogni disegno diventa una scheda (`gallery_page.py`, funzioni pure): la
+  linea **senza i primi e gli ultimi 300 m** misurati lungo la linea,
+  ridotta a 2000 punti, girata dritta come la mostra l'app, sfoltita (al
+  più 300 punti) e messa
+  in un quadrato 100 × 100 con un decimale: **nessuna coordinata**. Una
+  linea che, tagliata, resta sotto 1 km non entra. Poi cosa disegna (la
+  forma, la parola, o «Drawing»), lo sport, i km, «by {username}». Mai
+  titolo, città, giorno, orari, foto, né l'id del disegno: «Report» è un
+  `mailto:` con un riferimento (`ref_of`, 12 cifre esadecimali) che non
+  riporta all'id; chi gestisce MuW lo ritrova con `gallery_build --find REF`
+  e lo toglie per sempre con `gallery_build --hide REF` (scrive `kept_out`,
+  anche per una forma del catalogo; esce alla build dopo). Tutti e due
+  cercano fra tutti i disegni e accettano solo 12 cifre esadecimali; mai
+  insieme. Solo dal server: nessuna strada HTTP. Un disegno cancellato con
+  la sua attività e salvato di nuovo è un disegno nuovo (`docs/DEPLOY.md`
+  F.16). Le pagine: l'svg è `aria-hidden` (il testo sotto
+  dice la stessa cosa), ogni «Report» ha l'`aria-label` «Report the drawing
+  by {username}», in alto il link «MuW» alla home.
+- **Pagine**: `gallery/index.html` (gli ultimi 60 e l'elenco delle
+  sezioni), una per forma, `words/`, `drawings/`, ognuna a pagine di 60
+  fino a 10; `gallery/sitemap.xml`. `robots` `index, follow, noarchive`,
+  `referrer` `no-referrer`, niente JavaScript, lo stile `/styles.css` del
+  sito. **Sotto 12 disegni nessuna pagina**: la build è vuota.
+- **Scrittura**: ogni build in `DIR/build-<ora>/` (prima con un nome
+  nascosto), poi `DIR/current` spostato sopra con un rename; se le pagine
+  sono identiche a quelle di prima (`DIR/fingerprint`) non scrive niente;
+  tiene **solo quella di `current`** (parte F): un disegno uscito o un
+  account cancellato non resta in un'altra copia sul disco.
+- **Parole, foto e disegni a mano**: **dopo le pagine** (parte F: un
+  servizio email lento non tiene online un disegno tolto; sul server sono
+  due comandi, `--no-ask` e poi `--ask-only`, con la copia delle pagine in
+  mezzo) la build segna
+  `waiting` quelli non ancora chiesti (al più 20 per giro, per al più
+  `ASK_SECONDS` = 60 s; il resto al giro dopo) e manda **una**
+  email a `SHAPEROUTE_REPORTS_TO`: la linea come la mostrerebbe la
+  galleria, cosa disegna, sport e km (niente nome, niente titolo), e due
+  link, «Show in the gallery» e «Keep it out». Il segno `waiting` si scrive
+  **dopo** l'invio riuscito: un'email che non parte, o una build fermata a
+  metà, e la build dopo richiede. Ogni email ha l'`Idempotency-Key`
+  `gallery-review:<id>:<giorno UTC>` e, quel giorno, sempre gli stessi
+  byte (la scadenza dei link è la stessa per tutto il giorno): un'email
+  partita ma non segnata, mandata di nuovo, riceve da Resend la prima
+  risposta e si segna; non arriva due volte. Senza le quattro variabili delle
+  segnalazioni non manda e non segna niente. Della parola l'email e le
+  pagine mostrano solo lettere e cifre (`clean_word`, al più 40).
+- **Forma del catalogo** vuol dire un nome di `route_engine.shapes`
+  (`CATALOG_SQL`): `runs.shape` è quello che manda l'app, testo libero per
+  chi scrive la richiesta a mano. Qualunque altro valore, anche `""`, passa
+  dalla revisione come una parola; l'etichetta di una forma viene dal
+  catalogo, mai dalla riga.
+
+| Endpoint | Account | Cosa | Risposta |
+|---|---|---|---|
+| `GET /gallery-review?t=…` | no, né la chiave dell'app | la pagina del link: la linea e un bottone | `200` HTML, `404` HTML |
+| `POST /gallery-review?t=…` | no, né la chiave dell'app | il bottone: scrive `shown` o `kept_out` | `200` HTML, `404` HTML |
+
+- Il link è firmato con `SHAPEROUTE_EMAIL_SECRET` sotto un **prefisso
+  suo** (`gallery-review:`): non si legge mai come il link di una
+  segnalazione, né il contrario. Dice una decisione, un disegno e la
+  scadenza: **la mezzanotte UTC 8 giorni dopo l'inizio del giorno
+  dell'email** (`expiry_of`), cioè almeno 7 giorni.
+- **GET non cambia niente** (un lettore di posta o un antivirus che apre il
+  link non decide). **POST due volte scrive la stessa cosa**: non c'è un
+  uso da spendere. **«Keep it out» vince sempre** (parte F): un link
+  «Show» non fa niente su un disegno `kept_out` (dall'altro link della
+  stessa email o da `--hide`), così una vecchia email non lo rimette. La
+  pagina dopo «Show» ha il bottone «Keep it out»; quella dopo «Keep it
+  out» non ha bottoni.
+- Un token non nostro, scaduto, di un disegno cancellato o non più in
+  attesa, o senza le variabili delle email: **la stessa pagina `404`**, che
+  non dice niente del disegno (anche un «Show» su un disegno `kept_out`).
+  `Cache-Control: no-store`, `noindex`. Il «Keep it out» della pagina dopo
+  «Show» ha **la stessa scadenza** del link aperto: un link avuto una volta
+  non diventa eterno.
+- È in `OPEN_PATHS` (`access.py`) come `/report-link`: il token è la sua
+  chiave. Come `/report-link`, **non passa dal limite delle richieste**
+  (per gli `OPEN_PATHS` il controllo esce prima): ogni richiesta costa una
+  firma da controllare e, se buona, una lettura per id.
 
 ### Shape game (TASK-296, ADR-0255)
 
@@ -5400,7 +6554,7 @@ iscritto solo nome, foto, pezzi e metri: mai tracce, orari o luoghi.
 | Endpoint | Cosa | Risposta |
 |---|---|---|
 | `POST /game/teams` | una squadra: `{name}`, da 1 a 40 caratteri su una riga, dal filtro delle parole di TASK-213 | `201` `Team`; `422 invalid_request` (vuoto, lungo, caratteri di controllo, già in 10 squadre), `422 comment_rejected` (negativo) |
-| `POST /game/teams/join` | entrare: `{code}`, 6 caratteri in qualunque maiuscola | `200` `Team` (anche se già dentro); `404` codice sconosciuto; `403 http_error` «You can't join this team.» con un blocco in mezzo, 20 iscritti o 10 squadre |
+| `POST /game/teams/join` | entrare: `{code}`, 6 caratteri in qualunque maiuscola | `200` `Team` (anche se già dentro); `404` codice sconosciuto; `403 http_error` «You can't join this team.» con un blocco in mezzo, 20 iscritti o 10 squadre; dopo 10 codici sbagliati in un'ora per account, `429 too_many_requests` con `Retry-After`, anche per un codice giusto (TASK-567 C3) |
 | `GET /game/teams` | le mie squadre, nell'ordine in cui sono entrato, ognuna con la sfida più recente | `200` `{teams: [Team]}` |
 | `DELETE /game/teams/{id}/members/{public_id}` | esco (il mio `public_id`), o chi ha creato la squadra toglie un iscritto | `204`; `404` squadra o iscritto che non c'è; `422` se non sono il proprietario |
 | `POST /game/teams/{id}/challenges` | una sfida: `{shape_id, pieces (2–20; 2–12 prima di TASK-423 C), piece, days (1–30; 1–14 prima), default 7}`; `piece` è `{kind: "distance", total_m}` (1 000–50 000) o `{kind: "pace", distance_m (1000 o 5000), pace_s (150–900)}` | `201` `Challenge`; `409` se ce n'è una in corso; `422` fuori dai limiti o forma non in catalogo |
@@ -5584,6 +6738,7 @@ accounts_unavailable`. Tipi in `shared-types` (`GroupRunRequest`,
 | `PUT /group-runs/{id}/going` | «I'm going» | `204` |
 | `DELETE /group-runs/{id}/going` | «Not going» | `204` |
 | `GET /group-runs/{id}/going?limit=20&cursor=…` | chi va, l'organizzatore per primo | `200` `PeoplePage` |
+| `GET /group-runs/{id}/weather` | la previsione di MET Norway all'ora e al punto di ritrovo, nelle 48 ore prima (TASK-616, ADR-0477): `weather` (`at`, `temperature_c`, `symbol`, `wind_ms`, `precipitation_mm`, `updated_at`, `stale`) o `null` fuori finestra, iniziata, annullata, senza ora di MET o con MET muto; `source` «MET Norway». La stessa 404 di `GET /group-runs/{id}` per chi non la vede; il punto va a MET arrotondato a 2 decimali | `200` `OutingWeatherAnswer` |
 | `GET /users/{public_id}/group-runs` | quelle di un profilo: in arrivo e le ultime 20 finite | `200` `ProfileGroupRuns` |
 
 - **Il corpo di `POST`** è quello di `PUT /me/favorites/{key}` (il
@@ -5618,8 +6773,13 @@ accounts_unavailable`. Tipi in `shared-types` (`GroupRunRequest`,
   going» valgono da `upcoming` e `started` (dopo: `422` «The group run is
   over.» o «The group run was cancelled.»). Un altro iscritto che prova a
   cambiare o annullare: `404`.
+- **`may_cancel`** (TASK-543, ADR-0429), solo nel dettaglio: `true`
+  quando l'annullamento di chi chiede riuscirebbe adesso, cioè è
+  l'organizzatore o, per un'uscita di un gruppo, l'admin o un co-admin, e
+  lo `status` è `upcoming`. Un'API di prima non lo manda: l'app chiede il
+  gruppo come prima.
 - **Chi va**: `going` è il numero (organizzatore compreso), `faces` i
-  primi tre, `people` nella pagina i primi 20, `i_am_going` se chi chiede
+  primi tre (i primi di `people`, nello stesso ordine), `people` nella pagina i primi 20, `i_am_going` se chi chiede
   va. **L'ordine**: l'organizzatore, poi gli altri nell'ordine in cui
   hanno detto «I'm going»; il cursore è `rango-microsecondi-public_id`.
   Conta solo chi vede ancora la corsa di gruppo e non è lontano da chi
@@ -5760,6 +6920,7 @@ del gruppo arrivano con la parte C.
 | `DELETE /groups/{id}` | l'admin cancella il gruppo, con chi c'è dentro (parte A3) | `204` |
 | `PUT /groups/{id}/photo` | l'admin mette la foto (`{ "image": "…" }`, come `PUT /me/photo`) | `200` `GroupDetail` |
 | `DELETE /groups/{id}/photo` | l'admin la toglie | `204` |
+| `GET /groups/{id}/photo?v=…` | la foto quadrata piccola in JPEG, a chi vede il gruppo (TASK-543) | `200` `image/jpeg`, `404` |
 | `PUT /groups/{id}/membership` | «Join» | `200` `GroupJoin` |
 | `DELETE /groups/{id}/membership` | esce; ritira la richiesta; rifiuta l'invito | `204` |
 | `PUT /groups/{id}/mute`, `DELETE …/mute` | «Mute» del membro, e il contrario | `204` |
@@ -5850,6 +7011,261 @@ del gruppo arrivano con la parte C.
   Poi appartenenze, richieste e inviti se ne vanno con l'account.
 - **Un'API precedente** non ha questi endpoint (`404 http_error`): l'app
   non mostra i gruppi.
+
+
+#### Le foto della chat del gruppo (TASK-543 parte A, ADR-0429)
+
+`GET /groups/{id}/messages` (pagina e `?after=`), `POST
+/groups/{id}/messages` e `GET /me/group-chats` portano due campi nuovi,
+sempre: `sender.photo_url` (l'indirizzo della foto piccola di chi scrive,
+`/users/{public_id}/photo?v=…`, come nel Feed) e `group.photo_url`
+(`/groups/{id}/photo?v=…`); `null` senza foto. Una foto nuova ha un
+indirizzo nuovo; le due rotte rispondono con `Cache-Control: private,
+max-age=86400`, solo a chi vede la persona o il gruppo, `404` altrimenti.
+
+Con **`photo_urls`** in `X-MuW-Reads` `sender.photo` e `group.photo` sono
+`null` e il server non legge i JPEG. Senza (le app di prima) restano in
+base64 come prima. Il controllo «sono membro?» della chat non legge mai la
+foto del gruppo.
+
+#### La chiave del telefono (TASK-569 parte D, ADR-0445)
+
+`POST /groups/{id}/messages` e `POST /yoga-classes` prendono un campo
+facoltativo **`client_key`**: 8–64 caratteri `[A-Za-z0-9_-]`
+(`CLIENT_KEY_PATTERN` in `shared-types`); un'altra forma è `422`. L'app lo
+crea quando si preme «Send» (o quando si apre il modulo di una lezione
+nuova) e lo rimanda uguale quando ritenta dopo un tempo scaduto.
+
+- **Chat del gruppo**: una chiave già mandata dalla stessa persona allo
+  stesso gruppo restituisce il messaggio fatto allora, uguale, `201`,
+  **senza un secondo push** e senza ricollegare la foto (prima il
+  secondo invio con la stessa foto dava `404` «sent already»). Il
+  controllo «sei membro?» viene prima. La stessa chiave in un altro
+  gruppo è un messaggio nuovo.
+- **Lezioni di yoga**: una chiave già mandata dallo stesso insegnante
+  restituisce la lezione fatta allora, com'è adesso, `201`; anche quando
+  l'inizio è ormai più vicino dei 30 minuti richiesti per una lezione
+  nuova. Due richieste insieme fanno una lezione sola (la riga
+  dell'insegnante è bloccata).
+- **Senza chiave** tutto come prima: ogni invio è un messaggio o una
+  lezione nuova. Le app di prima non la mandano.
+- **Un'API precedente** rifiuta il campo (`422`, i corpi sono
+  `extra="forbid"`): l'app lo manda solo dopo il passo sul server con la
+  migrazione `0107` (parte E del task).
+
+#### I push dei gruppi (TASK-543 parte B, ADR-0429)
+
+I push di un messaggio della chat, di un'uscita nuova o annullata e di un
+gruppo cancellato partono dopo la risposta, in un solo compito per
+richiesta: «Send» e «Publish» non aspettano i destinatari. Le righe della
+campanella arrivano con loro. Le righe più vecchie di 90 giorni si tolgono
+al più ogni 10 minuti; nessuna lettura le mostra intanto.
+
+#### Group shapes — le forme di gruppo (TASK-602 parte A, ADR-0468)
+
+Un gruppo disegna insieme una forma grande: il percorso è uno solo, già
+fatto dal motore (Disegna o un Preferito), tagliato in pezzi uguali; ogni
+membro ne prende uno e lo corre o pedala. È una cosa fatta insieme, non una
+gara: niente classifiche, e una forma che finisce i giorni resta com'è
+arrivata, mai «fallita». Nessuna AI e nessun calcolo di percorso: il server
+taglia e confronta, non disegna. Codice in `group_shapes.py` (rotte, push,
+orologio) e `group_shape_rules.py` (taglio e controllo, puri); tipi e taglio
+uguale nell'app in `shared-types` `groupShapes.ts`; esempi in
+`fixtures/group-shape*.json`. Non c'è un interruttore sul server: le rotte
+rispondono dal passo che le porta, e l'app le usa solo con la parte B.
+
+**Le rotte** (sessione obbligatoria, `401` senza; chi non è membro del
+gruppo riceve `404`, come se la forma non ci fosse):
+
+- **`POST /groups/{group_id}/shapes`** → `201` con la forma. Il corpo è
+  quello di un Preferito (`FavoriteRequestBody`: `activity`, `city`,
+  `shape`/`word`/`style`, `distance_m`, `route_m`, `similarity`, `points`,
+  `on_foot`, `rotation_deg`) più `title` (1–60 caratteri su una riga,
+  passato dal filtro dei commenti), `pieces` (2–20) e `days` (1–30, 7 se
+  manca). Errori: `422` con un percorso che ha tratti a penna alzata
+  (`on_foot` non vuoto: non si può ancora tagliare), con più pezzi che
+  membri del gruppo o con un titolo sbagliato; `409` se il gruppo ha già
+  una forma in corso (una per volta, controllato con la riga del gruppo
+  bloccata). Qualsiasi membro la può iniziare.
+- **`GET /groups/{group_id}/shapes`** → `{shapes}`: le ultime 20 forme del
+  gruppo, la più recente prima, come schede (`id`, `title`, `activity`,
+  `shape`, `word`, `distance_m`, `pieces`, `pieces_done`, `starts_at`,
+  `ends_at`, `status`).
+- **`GET /group-shapes/{shape_id}`** → la forma intera: i campi del
+  percorso, `points`, `starts_at`, `ends_at`, `status`, `done_at`,
+  `pieces_done`, `started_by` (persona o `null`), `can_cancel` e `pieces`.
+  Ogni pezzo ha `n` (1…N), `points` (il suo tratto della linea),
+  `length_m`, `state` (`free`/`held`/`done`), `person` (chi lo tiene o
+  l'ha fatto, con nome e foto; `null` se libero, se l'account non c'è più
+  o è nascosto per un blocco) e `mine`.
+- **`DELETE /group-shapes/{shape_id}`** → `204`: annulla. Solo chi l'ha
+  iniziata, l'admin o i co-admin (`403` per gli altri); `409` se non è più
+  in corso.
+- **`PUT /group-shapes/{shape_id}/pieces/{n}`** → prende il pezzo `n`,
+  risponde con la forma. Un pezzo per persona alla volta (`409` se ne tiene
+  già uno: prima lo lascia); `409` se il pezzo è già preso o fatto, o se la
+  forma non è più in corso. Dalla fine dei giorni non si prende più niente.
+- **`DELETE /group-shapes/{shape_id}/pieces/{n}`** → lascia il pezzo,
+  risponde con la forma; `409` se non è suo o è già fatto.
+- **`POST /group-shapes/{shape_id}/pieces/{n}/run`** con `{key}` (la
+  chiave dell'attività già salvata, `^[a-z0-9]{8,40}$`) → `{done,
+  covered, shape}`. Il server confronta la traccia salvata con il tratto
+  del pezzo (`route_engine.track_score.score_track`, la stessa misura di
+  «quanto hai seguito il percorso»): il pezzo è fatto con `covered ≥ 0,8`.
+  Altrimenti non si scrive niente e l'app mostra quanto mancava. Errori:
+  `404` se l'attività non è dell'account; `422` se non è registrata con MuW
+  (`source` diverso da `muw`), se è di un altro sport (a piedi: corsa,
+  camminata, escursione; in bici: bici, gravel, mountain bike) o se è
+  partita fuori dai giorni della forma; `409` se la stessa attività ha già
+  fatto un altro pezzo, se il pezzo non è di chi chiama o se la forma è
+  finita. Il salvataggio delle attività (`PUT /me/activities/{key}`) non sa
+  niente delle forme: il legame lo fa l'app, dopo.
+
+**Lo stato** (`status`): `going` fino a 3 ore dopo `ends_at` (il tempo per
+salvare e collegare una corsa finita all'ultimo momento), poi `over`;
+`done` quando l'ultimo pezzo è fatto; `cancelled` se annullata.
+
+**I pezzi** non si salvano: sono il taglio della linea in N tratti di
+uguale lunghezza, misurata in metri sul piano tangente al primo punto. Il
+taglio è uguale sul server e nel telefono (`groupShapePiecesOf`), provato
+con `group-shape-pieces.json`. Un membro che esce dal gruppo non tiene più
+niente: il suo pezzo torna libero (letto così, nessuna riga cambia); un
+pezzo già fatto resta fatto.
+
+**Cosa non esce mai**: la traccia di chi corre, i tempi, il passo, il
+punto di partenza. Gli altri membri vedono solo il tratto pianificato del
+pezzo e chi lo tiene o l'ha fatto.
+
+**I push** (`push.py`, dopo la risposta), con il nome del gruppo come
+titolo e il titolo della forma nel testo, nelle 5 lingue:
+
+- `group_shape_new`: ai membri, tranne chi l'ha iniziata e chi ha
+  silenziato il gruppo;
+- `group_shape_piece_done`: agli altri che tengono o hanno fatto un pezzo;
+- `group_shape_done`: a ogni membro che non ha silenziato il gruppo e a
+  chiunque abbia partecipato;
+- `group_shape_ending`: agli stessi, un giorno prima della fine, una volta
+  sola (`ending_told_at`), da `ShapeClock`, un orologio del processo
+  dell'API che guarda ogni 15 minuti. Con un solo pezzo mancante il testo è
+  al singolare (`group_shape_ending_one`).
+
+I `data` del push sono `{kind, group_shape_id, group_id}`; la campanella
+tiene `group_shape_id`.
+
+### Yoga classes (TASK-548 parte A, ADR-0432)
+
+Le lezioni di yoga dal vivo tenute da insegnanti approvati, per ora solo
+**lezioni di prova gratuite**: niente prezzo, niente pagamento, niente
+push, nessuna registrazione, nessuna lezione che si ripete. Il codice è in
+`yoga_classes.py`, il comando a mano in `yoga_teachers.py`, le tabelle
+nella migrazione `0098` (`DATABASE.md`). Tutti gli endpoint vogliono il
+token: senza, `401 not_signed_in`; senza database, `503
+accounts_unavailable`. Tipi in `shared-types` dalla parte B
+(`src/yogaClasses.ts`: `YogaClass`, `YogaClasses`, `MyYogaClasses`,
+`YogaTeacherMe`, `YogaClassBookings`, `YogaClassRequest`,
+`YogaClassChange`, e i limiti `YOGA_CLASS_*`), con le fixture
+`yoga-class.json`, `yoga-classes.json`, `my-yoga-classes.json`,
+`yoga-teacher-me.json`, ricontrollate da `test_yoga_classes.py`. L'app
+(`apps/mobile/src/yoga/classes/`) li chiama solo con `YOGA_CLASSES_ON`
+acceso, spento fino alla parte D: `GET /yoga-classes` per «Classes»,
+`GET /yoga-classes/{id}` all'apertura della lezione e dopo ogni «Book» o
+«Cancel booking» (i `204` non hanno corpo), `GET /me/yoga-classes` per
+«Your class» in «Today». Apre solo un `link` che comincia con
+`https://`; una lezione con un altro link è una risposta che non legge.
+
+| Endpoint | Cosa | Risposta |
+|---|---|---|
+| `GET /yoga-classes` | le lezioni non finite e non annullate, la più vicina prima, al più 100 | `200` `{ classes }` |
+| `GET /yoga-classes/{id}` | una lezione | `200` lezione |
+| `POST /yoga-classes` | un insegnante crea una lezione | `201` lezione |
+| `PUT /yoga-classes/{id}` | l'insegnante la cambia, tutta, prima dell'inizio | `200` lezione |
+| `DELETE /yoga-classes/{id}` | l'insegnante la annulla, prima dell'inizio; due volte è una | `204` |
+| `PUT /yoga-classes/{id}/booking` | «Book»: prenota un posto; due volte è una | `204` |
+| `DELETE /yoga-classes/{id}/booking` | «Cancel booking»: libera il posto | `204` |
+| `GET /yoga-classes/{id}/bookings` | l'insegnante legge chi ha prenotato | `200` `{ people, total }` |
+| `GET /me/yoga-classes` | le prenotate non finite (anche annullate) e quelle che tengo | `200` `{ booked, teaching }` |
+| `GET /me/yoga-teacher` | se chi chiede può pubblicare | `200` `{ teacher, about }` |
+
+- **Spento senza interruttore**: può pubblicare solo un account con una
+  riga in `yoga_teachers`, scritta solo a mano col comando (sotto). Finché
+  la tabella è vuota nessuno pubblica, l'elenco è vuoto, e l'app non
+  chiama questi endpoint prima della parte D. Nessuna variabile
+  d'ambiente.
+- **Solo l'insegnante, solo le sue**: chi non è in `yoga_teachers` riceve
+  `403 http_error` «Only a yoga teacher approved by MuW publishes
+  classes.» su `POST`, `PUT` e `DELETE`; un insegnante su una lezione di
+  un altro riceve `404 http_error` «No yoga class with this id.», come per
+  un id che non c'è. Un insegnante spento non cambia né annulla più
+  nemmeno le sue.
+- **Il corpo di `POST`**: `title` 1–80 caratteri su una riga, `about` al
+  più 300 con gli a capo (vuoto è `null`), `starts_at` con il suo fuso, da
+  30 minuti a 60 giorni da adesso, `minutes` 15–180, `level` `gentle`,
+  `moderate` o `intense`, `language` una delle cinque lingue dell'app
+  (`en`, `de`, `it`, `es`, `fr`), `seats` 1–50 (1 per una lezione a uno),
+  `link` il link della videochiamata dell'insegnante. Un campo in più
+  (`price`, …) è `422`. Titolo e descrizione passano dal filtro dei
+  commenti negativi (`422 comment_rejected`). **Al più 20 lezioni non
+  finite e non annullate per insegnante.**
+- **Il link**: solo `https://` in minuscolo, con un host, senza spazi né
+  caratteri di controllo, al più 500 caratteri; altrimenti `422` «The link
+  to the video call starts with https:// and is 500 characters at most,
+  without spaces.». Anche il database rifiuta un link che non comincia
+  con `https://`.
+- **Quando esce il link**: il campo `link` della lezione è pieno solo per
+  chi ha prenotato e per l'insegnante, e solo da 15 minuti prima
+  dell'inizio (`link_opens_at`) alla fine (`starts_at` + `minutes`), e mai
+  per una lezione annullata. In ogni altro caso è `null`, in ogni risposta
+  (elenco, lezione, `/me/yoga-classes`), anche quella di chi l'ha appena
+  scritto. Chi disdice il posto lo perde subito.
+- **Il `PUT`** riscrive tutta la lezione prima dell'inizio (dopo, `422`
+  «The class has started: it cannot change any more.»); il `link` lasciato
+  fuori resta quello salvato, `about` lasciato fuori si toglie; i posti mai
+  meno di chi ha già prenotato (`422` «The seats cannot be fewer than who
+  booked already.»); un orario nuovo da 30 minuti a 60 giorni da adesso,
+  lo stesso orario non si ricontrolla. Una lezione annullata non cambia
+  più (`422` «The class was cancelled.»).
+- **I posti**: prenotare una lezione piena dà `409 http_error` «The class
+  is full.», anche con due richieste insieme per l'ultimo posto (la riga
+  della lezione è bloccata mentre si contano le prenotazioni). Chi ha già
+  il posto lo tiene (`204`). Non si prenota una lezione annullata (`422`)
+  né una cominciata (`422` «The class has started: it cannot be booked any
+  more.»); l'insegnante non prenota la sua (`422` «The teacher holds the
+  class and books no seat.»). Nelle lezioni di prova la disdetta libera
+  solo il posto: nessun credito.
+- **La lezione** (risposta): `id`, `title`, `about`, `starts_at` (in UTC,
+  il fuso lo mette l'app), `minutes`, `level`, `language`, `seats`,
+  `booked`, `seats_left`, `status` (`upcoming` fino all'inizio, `live` fino
+  alla fine, poi `over`; `cancelled` sempre, se annullata), `teacher`
+  (`public_id`, `username`, `photo`, `about`: le due righe
+  dell'insegnante), `i_booked`, `mine` (chi chiede è l'insegnante),
+  `link_opens_at` (in UTC), `link`.
+- **Chi vede una lezione**: l'insegnante sempre; gli altri se nessun
+  blocco sta fra loro e l'insegnante, nei due sensi, e l'insegnante non è
+  nascosto (`follows.apart_sql`); altrimenti `404` come per un id che non
+  c'è, anche per prenotare.
+- **Chi ha prenotato** (`…/bookings`, solo l'insegnante): **solo nome e
+  foto del profilo** (`public_id`, `username`, `photo`), nell'ordine in cui
+  hanno prenotato, mai e-mail o telefono; chi è lontano dall'insegnante
+  per un blocco è lasciato fuori.
+- **«Adults only»** è una riga dell'app: un account non ha la data di
+  nascita, quindi il server non controlla niente.
+- **`DELETE /me`**: la riga di insegnante, le sue lezioni e le loro
+  prenotazioni, e le prenotazioni dell'account, se ne vanno con lui
+  (`ON DELETE CASCADE`). Nessun avviso.
+- **Il comando a mano** (sul server, nel passo del Coordinatore, col sì
+  dell'utente per ogni insegnante):
+  `python -m shaperoute_api.yoga_teachers list` (solo lettura: nome, giorno
+  della verifica, lezioni da tenere; mai l'e-mail);
+  `… on USERNAME [--about TESTO] [--verified-on AAAA-MM-GG]` accende
+  l'account (il giorno di default è oggi, mai dopo oggi; ripetuto lascia il
+  giorno com'era e cambia solo quello che gli si dà; `--about ""` toglie le
+  due righe); `… off USERNAME` lo spegne e annulla le sue lezioni non
+  ancora cominciate (quelle tenute restano). Ogni comando si può lanciare
+  due volte. Esce con `1` per un account che non c'è o un dato sbagliato,
+  senza scrivere niente; con `2` senza `SHAPEROUTE_DATABASE_URL`.
+  Documento, attestato e assicurazione dell'insegnante non si salvano mai:
+  resta solo il giorno della verifica.
+- **Un'API precedente** non ha questi endpoint (`404 http_error`).
 
 ### Feedback (TASK-308, ADR-0268)
 
@@ -5971,9 +7387,12 @@ posto con i suoi indirizzi).
   manda un nome e Strava le dà il suo («Morning Run»). Il nome conta solo
   per il primo invio: una corsa già mandata, o che Strava sta leggendo,
   resta com'è. Lo stesso nome va nel `<name>` del GPX.
-- **La descrizione** è «Drawn with Sgrava» per una corsa che ha seguito un
-  percorso, «Recorded with Sgrava» per una corsa libera (scelta
-  dell'utente: su ogni corsa). Da TASK-208 sopra quella riga, dopo una riga
+- **La descrizione** è «Drawn with MuW · https://getmuw.app» per una corsa
+  che ha seguito un percorso, «Recorded with MuW · https://getmuw.app» per
+  una corsa libera (scelta dell'utente: su ogni corsa). L'indirizzo c'è da
+  TASK-547, scritto intero perché Strava ne faccia un link: Strava non
+  prende immagini né loghi da un'altra app, e quella riga è l'unica strada
+  da un'attività a MuW. Da TASK-208 sopra quella riga, dopo una riga
   vuota, va «How did it go?»: il `description` del corpo, scritto prima di
   «Save» (`fixtures/strava-send-description.json`), con gli a capo,
   tagliato a 500 caratteri e non rifiutato; vuoto o assente, la
@@ -5982,8 +7401,9 @@ posto con i suoi indirizzi).
 - **Il testo del post** (TASK-231, ADR-0194): `post` nel corpo
   (`fixtures/strava-send-post.json`), le emoji e i risultati scelti sul
   post, tagliato a 500 caratteri come la descrizione. Va **in cima**,
-  sopra le parole di chi corre e la riga di Sgrava, separato da una riga
-  vuota: «🔥❤️ 5.20 km · Score 87», «Legs heavy.», «Drawn with Sgrava».
+  sopra le parole di chi corre e la riga di MuW, separato da una riga
+  vuota: «🔥❤️ 5.20 km · Score 87», «Legs heavy.», «Drawn with MuW ·
+  https://getmuw.app».
   Su una corsa **già mandata** l'API rifà quel testo e lo mette
   sull'attività con `PUT /api/v3/activities/{id}` di Strava (il permesso
   `activity:write` basta); il nome non cambia, e risponde `200` com'era.
@@ -6199,6 +7619,9 @@ motore, in una parola.
 | Il motore viola le sue regole (ADR-0026) o altro imprevisto | 500 | `engine_error` |
 | Indirizzo o metodo sbagliato | 404, 405 | `http_error` |
 | Con `SHAPEROUTE_API_KEY` impostata: `X-API-Key` mancante o sbagliata (TASK-081) | 401 | `unauthorized` |
+| Dal web (TASK-594): un percorso che non risponde al web | 404 | `http_error` |
+| Dal web (TASK-594): oltre un limite al minuto del web | 429 | `too_many_requests` |
+| Dal web (TASK-594): oltre un tetto del giorno delle ricerche | 503 | `http_error` |
 | Più di `SHAPEROUTE_RATE_LIMIT` POST in un minuto dallo stesso client (default 30; `Retry-After` in secondi) | 429 | `too_many_requests` |
 | Account: 5 password sbagliate in 15 minuti per la stessa email (`Retry-After` in secondi) | 429 | `too_many_requests` |
 | Account: iscrizione con un'email già usata | 409 | `email_taken` |

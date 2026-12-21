@@ -8,19 +8,22 @@
   "organiser": {
     "public_id": "8c1f7a52-3d4e-4b9a-9f61-2a7c0e5d9b13",
     "username": "Ada_runs",
-    "photo": null
+    "photo": null,
+    "photo_url": null
   },
   "going": 2,
   "faces": [
     {
       "public_id": "8c1f7a52-3d4e-4b9a-9f61-2a7c0e5d9b13",
       "username": "Ada_runs",
-      "photo": null
+      "photo": null,
+      "photo_url": null
     },
     {
       "public_id": "3b9d2e10-7c4a-4f8e-a1d6-5e2f9c0b7a44",
       "username": "adam.trento",
-      "photo": null
+      "photo": null,
+      "photo_url": null
     }
   ],
   "i_am_going": true,
@@ -45,6 +48,9 @@
   "group_id": null,
   "group_name": null,
   "destination": null,
+  "series_id": null,
+  "series_n": null,
+  "series_every_weeks": null,
   "description": "Easy pace, about 6 min/km.\nWe wait for everyone at the end.",
   "points": [
     [46.067, 11.1215],
@@ -59,12 +65,14 @@
     {
       "public_id": "8c1f7a52-3d4e-4b9a-9f61-2a7c0e5d9b13",
       "username": "Ada_runs",
-      "photo": null
+      "photo": null,
+      "photo_url": null
     },
     {
       "public_id": "3b9d2e10-7c4a-4f8e-a1d6-5e2f9c0b7a44",
       "username": "adam.trento",
-      "photo": null
+      "photo": null,
+      "photo_url": null
     }
   ],
   "next": null,

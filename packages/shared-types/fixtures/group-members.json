@@ -4,18 +4,21 @@
       "public_id": "1b2c3d4e-5f60-4718-89a0-b1c2d3e4f501",
       "username": "ada",
       "photo": null,
+      "photo_url": null,
       "role": "admin"
     },
     {
       "public_id": "2c3d4e5f-6071-4829-90b1-c2d3e4f50612",
       "username": "bob",
       "photo": null,
+      "photo_url": null,
       "role": "coadmin"
     },
     {
       "public_id": "3d4e5f60-7182-4930-a1c2-d3e4f5061723",
       "username": "cleo",
       "photo": null,
+      "photo_url": null,
       "role": "member"
     }
   ],

@@ -27,15 +27,16 @@ export type SavedOuting = {
 };
 
 /** The activities that say where one is in a target's sport: on foot a
- * walk and a hike, on a bike any bike. A run is a run (an activity of an
- * API older than TASK-251 too). */
+ * walk and a hike, on a bike any bike, an e-bike too (TASK-605 part A2b, the
+ * user's «Sì, conta»). A run is a run (an activity of an API older than
+ * TASK-251 too). */
 export const ACTIVITIES_OF: Readonly<Record<TargetSport, readonly RunActivity[]>> = {
   run: ["running"],
   walk: ["walking", "hiking"],
   hike: ["walking", "hiking"],
-  bike: ["cycling", "gravel_biking", "mountain_biking"],
-  gravel: ["cycling", "gravel_biking", "mountain_biking"],
-  mtb: ["cycling", "gravel_biking", "mountain_biking"],
+  bike: ["cycling", "gravel_biking", "e_biking", "mountain_biking"],
+  gravel: ["cycling", "gravel_biking", "e_biking", "mountain_biking"],
+  mtb: ["cycling", "gravel_biking", "e_biking", "mountain_biking"],
   swim: ["swimming"],
   paddle: ["paddling"],
 };

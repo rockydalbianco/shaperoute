@@ -1045,7 +1045,8 @@ libero al merge):
   unico: il token non si tiene), `activity`, `pool_length_m` (solo per la
   piscina), `created_at`, `expires_at`, `finished_at`, `stopped_at`,
   `paused`, `stats` (`jsonb`, gli ultimi numeri), `updated_at`.
-- **`live_share_points`**: i punti del link, esatti (`lat`, `lon`, `at`),
+- **`live_share_points`**: i punti del link, esatti (`lat`, `lon`, `at`
+  l'ora del telefono; `received_at` dalla 0121, quella del server),
   `CASCADE` sul link; `id` è il `seq` che la pagina chiede.
 - **Si cancellano presto**: punti e `stats` allo stop subito, alla
   scadenza dal giro di pulizia (5 minuti); la riga vuota un giorno dopo.
@@ -1088,6 +1089,219 @@ Coordinatore, dopo la `0074` di TASK-455 A):
   nessuna chiave verso tabelle lasciate fuori. Test in
   `test_planned_lives.py`.
 
+Migrazione `0113_live_map.sql` (TASK-592 parte A, ADR-0456, `API.md` «La
+mappa Live»; il numero è del Coordinatore):
+
+- **`live_map_prefs`**: chi può vedere l'account sulla mappa Live. Una
+  riga per persona (`user_id`, chiave, `CASCADE` su `users`): `audience`
+  (`nobody`/`followers`/`everyone`, default `nobody`; nessuna riga vale
+  `nobody`), `adult_confirmed_at` (quando ha detto «ho almeno 18 anni»;
+  l'età non si verifica), `updated_at`. Un `CHECK` rifiuta `everyone`
+  senza la conferma. Nessuna posizione. È nella copia dei dati
+  dell'account (`data_copy.USER_COLUMNS`).
+- **`live_map_shares`**: le live che stanno sulla mappa (`share_id`,
+  chiave, `CASCADE` su `live_shares`; `added_at`). Nessuna posizione: la
+  mappa legge `live_share_points`. Va via con la live, quindi con
+  l'account.
+- **Cancellare l'account**: le due tabelle vanno via per `CASCADE`
+  (`live_map_prefs` da `users`, `live_map_shares` da `live_shares`); test
+  in `test_live_map.py`.
+- **Le copie notturne**: i dati di `live_map_shares` restano fuori
+  (`deploy/backup.sh`, `--exclude-table-data`), come quelli di
+  `live_shares` a cui puntano: una copia che li tenesse senza la live non
+  si ripristinerebbe. `live_map_prefs` resta nelle copie.
+
+Migrazione `0123_safety_consents.sql` (TASK-597 parte A4, ADR-0463; il
+numero è del Coordinatore): solo aggiunte. `safety_contacts.accepted_at`
+(il contatto ha detto sì: in app o dal link dell'email; finché è vuota
+non si sceglie e non si avvisa) e `declined_at` (una persona ha detto no:
+la riga resta, così non si chiede di nuovo, e chi l'aveva chiesta non la
+vede più); indice parziale `safety_contacts_pending` sulle richieste da
+rispondere. `safety_checkins.ok_by` (`ok` o `arrived`: il testo ai
+contatti) e `ok_tried_at` (l'ultimo tentativo di «sta bene» per email, per
+spargerli in un'ora).
+
+Migrazione `0122_safety_checkins_a3.sql` (TASK-597 parte A3, ADR-0463;
+il numero è del Coordinatore): solo aggiunte a `safety_checkins`.
+`ask_tries` (`smallint`, 0): le volte che «Tutto ok?» non è partito;
+`alert_last_at`: l'ora dell'ultimo punto all'avviso, tenuta dal primo
+tentativo; `ok_mailed_at`: «… sta bene» per email partito (lo manda il
+giro). Indice parziale `safety_checkins_ok_to_mail` per quelle ancora da
+mandare. La copia dei dati porta le righe di `safety_checkin_contacts`
+dei controlli di chi la chiede (`data_copy.EXTRA`).
+
+Migrazione `0115_safety_checkins.sql` (TASK-597 parte A1, ADR-0463,
+`API.md` «Il controllo di sicurezza»; il numero è del Coordinatore):
+
+- **`safety_contacts`**: i contatti di sicurezza che un account tiene
+  (`id` uuid; `owner_id`, `CASCADE` su `users`): o una persona di MuW
+  (`contact_user_id`, `CASCADE` su `users`) o un indirizzo email scritto a
+  mano (`email`), mai i due insieme né se stesso (`CHECK`). Uno per
+  persona e uno per indirizzo (in minuscolo) per account; al più 10 (il
+  limite lo tiene il server). Nella copia dei dati di chi li tiene
+  (`data_copy.USER_COLUMNS`). Indici: `safety_contacts_owner`, i due
+  unici, `safety_contacts_contact` (la chiave verso `users`, ADR-0450).
+- **`safety_checkins`**: un controllo per live al più (`share_id`,
+  chiave, `CASCADE` su `live_shares`): `back_by`, `utc_offset_min` (le
+  ore dei testi), `language` (le email), `state`
+  (`armed`/`asking`/`alerted`/`ok`/`ended`), `reason` (`late`/`still`),
+  `quiet_from` (da quando si conta la quiete: l'inizio, poi ogni «Sto
+  bene»), `still_since`, `asked_at`, `alerted_at`, `ok_at`,
+  `alert_token_hash` (l'SHA-256 del link dei contatti, unico; il token
+  non si tiene), `share_expires_at` (la fine della live prima che
+  l'avviso la spostasse; chiudere il link la rimette), `alert_chat_at`,
+  `alert_mailed_at` e `alert_sent_at` (la chat, la lettera, l'avviso
+  tutto: finché manca, il giro lo rimanda), `alert_tries` (al più 10
+  invii), `closed_at` (il link dei contatti chiuso), `armed_at`,
+  `updated_at`. Nessuna posizione: il giro legge `live_share_points`.
+  Indice parziale `safety_checkins_watched` sugli stati che il giro
+  guarda (`armed`, `asking`, `alerted`). Nella copia dei dati
+  `alert_token_hash` non va mai (`data_copy.SECRET_COLUMNS`).
+- **`safety_checkin_contacts`**: i contatti di un controllo, copiati
+  quando si arma (`share_id`, `n` da 1 a 3; `contact_user_id` o
+  `email`): un contatto tolto dopo è avvisato lo stesso per l'attività in
+  corso. `recipient_added`: l'avviso gli ha dato la live
+  (`live_share_recipients`), e chiudere il link gliela toglie; `told_at`:
+  la push dell'avviso è partita per lui. Va via col
+  controllo.
+- **`email_stops`**: gli indirizzi che non vogliono più queste email,
+  come SHA-256 dell'indirizzo in minuscolo (`email_hash`, chiave;
+  `stopped_at`). L'indirizzo non si tiene. Lo scrive la parte A2.
+- **`safety_notices`**: le email «ti ha aggiunto» che un account ha
+  causato (`owner_id`, `CASCADE`; `sent_at`), per il limite al giorno; il
+  giro cancella quelle più vecchie di un giorno. Le scrive la parte A2.
+- **Cancellare l'account**: tutto va via per `CASCADE` (i contatti da
+  `users` in tutti e due i versi, i controlli dalla live).
+- **Le copie notturne**: i dati di `safety_checkins` e
+  `safety_checkin_contacts` restano fuori (`deploy/backup.sh`), come
+  quelli di `live_shares` a cui puntano. `safety_contacts`,
+  `email_stops` e `safety_notices` restano nelle copie.
+
+Migrazione `0117_live_cheers.sql` (TASK-592 parte B, ADR-0456, `API.md`
+«Il tifo dal vivo»; il numero è del Coordinatore):
+
+- **`live_cheers`**: un tifo. `id` (chiave), `share_id` (la live a cui è
+  arrivato, **senza chiave esterna**: la riga della live va via un giorno
+  dopo la fine, il tifo resta 7 giorni per il «grazie»), `to_user_id` e
+  `from_user_id` (`CASCADE` su `users`; un `CHECK` li vuole diversi),
+  `cheer` (`bravo`/`go`/`clap`/`fire`), `created_at`, `alerted_at`
+  (quando il telefono di chi fa sport ne è stato avvisato, da solo o
+  sommato ad altri; `NULL` se era muto o aspetta), `thanked_at`. Mai un
+  testo, mai una posizione. Indici su `(share_id, created_at)`,
+  `to_user_id`, `from_user_id`, `created_at`.
+- **`live_cheer_mutes`**: «Mute cheers» di un'attività (`share_id`, chiave,
+  `CASCADE` su `live_shares`; `muted_at`).
+- **`live_cheer_prefs`**: l'interruttore di «Settings» (`user_id`, chiave,
+  `CASCADE` su `users`; `muted`, `updated_at`). Nessuna riga vale «non
+  muto».
+- **Sette giorni**: `live_cheers` più vecchi di 7 giorni si cancellano
+  (`live_cheers.py`, al più ogni 10 minuti, alla prima richiesta che
+  arriva al modulo); nessuna lettura li usa più già prima.
+- **Cancellare l'account**: i tifi mandati e ricevuti e la scelta vanno via
+  per `CASCADE` da `users`, il muto da `live_shares`; test in
+  `test_live_cheers.py`.
+- **La copia dei dati** (`data_copy.USER_COLUMNS`): i tifi mandati e
+  ricevuti negli ultimi 7 giorni e `live_cheer_prefs` sono dell'account.
+- **Le copie notturne**: i dati di `live_cheers` e di `live_cheer_mutes`
+  restano fuori (`deploy/backup.sh`): le copie si tengono più dei 7 giorni
+  promessi, e il muto punta a una live che nelle copie non c'è.
+  `live_cheer_prefs` resta nelle copie.
+
+Migrazione `0118_live_bells.sql` (TASK-592 parte C, ADR-0456, `API.md`
+«La campanella «è partito»»; il numero è del Coordinatore):
+
+- **`live_bells`**: una campanella. `user_id` (chi l'ha accesa) e
+  `of_user_id` (su chi), chiave i due insieme, `CASCADE` su `users`, un
+  `CHECK` li vuole diversi; `created_at`; `told_at`, l'ultima volta che
+  `user_id` è stato avvisato che `of_user_id` è partito (`NULL` mai): non
+  di nuovo per un giorno. Mai una posizione, mai un luogo. Indice su
+  `of_user_id`.
+- **Nessuna riga vale «spenta»**. Una riga rimasta dopo la fine del follow
+  non conta e `live_bells.py` la cancella (al più ogni 10 minuti).
+- **Cancellare l'account**: le campanelle accese da lui e quelle accese su
+  di lui vanno via per `CASCADE` da `users`.
+- **La copia dei dati** (`data_copy.USER_COLUMNS`): le campanelle che
+  l'account ha acceso sono sue (`user_id`); quelle che altri hanno acceso
+  su di lui no (`of_user_id` è «l'altro»).
+- **Le copie notturne**: `live_bells` resta nelle copie, è una preferenza.
+
+Migrazione `0121_live_share_points_arrival.sql` (TASK-592, condizioni
+di `LIVE_MAP_ON` N1 e S4b, ADR-0456, `API.md` «La mappa Live»; il numero
+è del Coordinatore). Solo aggiunte:
+
+- **`live_share_points.received_at`**: quando il punto è arrivato al
+  server (l'ora del server all'aggiornamento che lo portava). Lo scrive
+  solo il server (`live_shares.py`), mai dal corpo della richiesta. I punti
+  già presenti prendono l'ora della migrazione (le loro live sono finite);
+  il default non volatile resta nel catalogo: la tabella non si riscrive.
+- **Indice `(share_id, at, id)`**: le quattro ricerche a ritroso della
+  mappa (`live_map._look`) prendono il punto più recente per l'ora del
+  telefono fino a una soglia, un passo d'indice ciascuna invece di
+  scorrere i punti dal più nuovo. Sul server: contare le righe prima di
+  crearlo (la migrazione gira in transazione, niente `CONCURRENTLY`).
+
+Migrazione `0114_gallery.sql` (TASK-596 parte A, ADR-0462, `API.md`
+«Gallery»; il numero è del Coordinatore):
+
+- **`users.gallery_since`** (`timestamptz`, vuota): quando l'account ha
+  acceso «Public gallery» confermando «I'm 18 or older»; vuota, spento.
+  Spento per tutti all'inizio, anche gli account di prima (scelta
+  dell'utente del 2026-12-08). Riacceso resta la data della prima volta;
+  spento torna vuota.
+- **`drawings.gallery_out`** (`boolean NOT NULL DEFAULT false`): il
+  proprietario ha tolto quel disegno («Remove from gallery»), qualunque
+  cosa dica l'interruttore.
+- **`drawings.gallery_review`** (`text`, vuota, `CHECK` fra `waiting`,
+  `shown`, `kept_out`): una parola, una foto o un disegno a mano entra solo
+  dopo il sì di chi gestisce MuW (parte B lo chiede per email); una forma
+  del catalogo non ne ha bisogno.
+- **Chi entra** è una condizione sola, `gallery.GALLERY_SQL`, chiesta a
+  ogni giro della galleria; il proprietario lo chiede con `GET
+  /drawings/{id}/gallery` (`GALLERY_STATE_SQL`). Nessuna riga in più:
+  niente da tenere allineato.
+- Tre `ADD COLUMN` con un default costante o vuoto: solo il catalogo,
+  nessuna riga riscritta, nessun indice (la galleria legge ogni 5 minuti,
+  la parte B misura se ne serve uno).
+- **Cancellare l'account**: le colonne vanno via con le righe di `users` e
+  di `drawings`; **la copia dei dati** le porta da sola (colonne proprie
+  dell'account, non chiavi verso `users`: nessuna riga in
+  `data_copy.USER_COLUMNS`). Test in `test_gallery.py` e
+  `test_data_copy.py`.
+
+Migrazione `0116_group_shapes.sql` (TASK-602 parte A, ADR-0468, `API.md`
+«Group shapes — le forme di gruppo»; il numero è del Coordinatore):
+
+- **`group_shapes`**: una forma di un gruppo. `id` (uuid casuale),
+  `group_id` (`CASCADE` su `groups`), `created_by` (`SET NULL` su
+  `users`: la forma resta senza nome), `title` (1–60). Il percorso come lo
+  tiene un Preferito: `activity`, `city`, `shape`, `word`, `style`,
+  `distance_m`, `route_m`, `similarity`, `line` (`LineString` WGS84),
+  `on_foot` (`jsonb`, oggi sempre `[]`), `rotation_deg`. Poi `pieces`
+  (2–20), `starts_at`, `ends_at` (dopo `starts_at`), `cancelled_at`,
+  `done_at` (l'ultimo pezzo fatto) ed `ending_told_at` (quando è partito
+  «1 day left», una volta sola). Indici: `(group_id, starts_at DESC)` per
+  la lista del gruppo, `created_by`, e `ends_at` delle forme ancora aperte
+  per l'orologio. «Una forma in corso per gruppo» non è un indice (la
+  scadenza non può stare in una condizione): si controlla con la riga del
+  gruppo bloccata.
+- **`group_shape_pieces`**: un pezzo, chiave `(shape_id, n)` con `n`
+  1–20, `CASCADE` sulla forma. `holder_id` e `held_at` (chi lo tiene),
+  `done_by`, `done_run_id` (`SET NULL` su `runs`), `covered` (0–1) e
+  `done_at`. Il tratto del pezzo non si salva: lo taglia
+  `group_shape_rules.pieces_of` da `line` e `pieces`. Indici unici: un
+  pezzo tenuto e non fatto per persona in ogni forma, una corsa per un
+  solo pezzo di una forma. Indici sulle tre chiavi verso `users` e `runs`.
+  Chi esce dal gruppo non tiene più niente: si legge così, nessuna riga
+  cambia.
+- **Cancellare l'account**: `created_by`, `holder_id` e `done_by`
+  diventano `NULL` (il pezzo fatto resta fatto, senza nome),
+  `done_run_id` pure quando va via la corsa. Le tre colonne sono nella
+  copia dei dati dell'account (`data_copy.USER_COLUMNS`). Cancellare il
+  gruppo cancella forme e pezzi. Test in `test_group_shapes.py`.
+- **Le copie notturne**: le due tabelle restano nelle copie, come le corse
+  di gruppo: la linea è un percorso pianificato, non una posizione di
+  qualcuno, e `runs` a cui punta `done_run_id` è anch'essa nelle copie.
+
 Migrazione `0054_ski_resorts.sql` (TASK-406 parte A, ADR-0338, `API.md`
 «Ski resorts»; il numero è del Coordinatore):
 
@@ -1126,6 +1340,40 @@ Migrazione `0099_resort_search_icons.sql` (TASK-549 parte C, ADR-0433,
 - **Nessun dato degli utenti**: le stesse righe per tutti. Nessuna riga di
   prima cambia, nessun backfill. Test in `test_ski_resorts_api.py`,
   `test_resort_import.py` e `test_resort_icons.py`.
+
+Migrazione `0100_stretch_routines.sql` (TASK-466 parte EA, «ADR-0378,
+aggiunta C ed E», `API.md` «Stretching routines» e «Routine posts»; numero
+del Coordinatore). **Le routine di stretching dell'utente e i loro post**:
+
+- **`stretch_routines`**: chiave `(user_id, key)`, `user_id` su `users`
+  `ON DELETE CASCADE`; `key` (`^[a-z0-9]{8,40}$`), `name` (1–40), `items`
+  (`jsonb`, un array di `{ exercise, seconds }` controllato da
+  `stretch_routines.py`, come il limite di 20 per account), `position`
+  (0–100), `updated_at`, `created_at`.
+- **`drawings.stretch_routine`** (`jsonb`, facoltativa): la copia della
+  routine di un post. `drawings_stretch_routine_post_check` la vuole solo
+  su un disegno senza corsa, senza notte e senza scheda, già pubblicato.
+  La colonna non ha default e il vincolo è `NOT VALID`, quindi la
+  migrazione non riscrive né legge la tabella: 0,621 s su 500 000 disegni
+  (misura in `out/TASK-466/ea/`). Nessun backfill.
+
+Migrazione `0103_ski_day_notes.sql` (TASK-549 parte G, ADR-0433,
+`API.md` «Voto e après-ski condivisi»; il numero è del Coordinatore, la
+`0102` è della TASK-552 B):
+
+- **`runs.ski_rating`** (`smallint`, da 1 a 5) e **`runs.ski_apres`**
+  (`boolean`): il voto e l'après-ski di una giornata di sci, solo quando chi
+  scia li condivide. Tutti e due `NULL` è una giornata non condivisa.
+- **Chi li scrive:** `PUT /me/activities/{key}/ski-notes`; `DELETE` li
+  rimette a `NULL`. Li legge solo `GET /me/ski-evenings-board`, come somme.
+- **Il vincolo** `runs_ski_rating_check` è `NOT VALID`: le colonne non
+  hanno default e il vincolo non legge la tabella, quindi la migrazione
+  tocca solo il catalogo (misurata su 200.000 giornate: 0,33 s, la tabella
+  non è riscritta; `out/TASK-549/g1/`). Ogni riga di prima ha le colonne
+  `NULL`, che il vincolo ammette.
+- **Nessuna riga di prima cambia, nessun backfill.** Cancellare l'account
+  cancella le sue giornate e con loro le note. Test in
+  `test_ski_day_notes.py`.
 
 Migrazione `0056_ski_days.sql` (TASK-406 parte D1, ADR-0338, `API.md`
 «Ski resorts»; il numero è del Coordinatore, il primo libero al merge):
@@ -1480,6 +1728,31 @@ una copia della scheda**:
   comprende le schede pubblicate: sono righe di `drawings`. Nessuna riga di
   prima cambia, nessun backfill. Test in `test_plan_posts.py`.
 
+Migrazione `0106_recipe_posts.sql` (TASK-564 parte A, ADR-0442, `API.md`
+«Recipe posts»; numero del Coordinatore, dopo la 0105 di TASK-552).
+**La ricetta di un utente pubblicata è un disegno senza corsa che porta la
+ricetta**, come la scheda (`0084`) e la routine (`0100`):
+
+- `drawings.recipe` (`jsonb`): nome, gruppo, porzioni, tempi, lingua,
+  ingredienti (`{key, grams}` o `{text}`) e passi, controllati da
+  `recipe_posts.RecipeBody`. **Nessun numero di calorie.** Non è una copia
+  di qualcosa che sta altrove nel server: la ricetta vive sul telefono, e
+  il post tiene quella mandata per ultima.
+- Vincolo `drawings_recipe_post_check` (`NOT VALID`, come la `0100`): solo
+  un disegno senza corsa, notte, scheda e routine ne ha una, è un oggetto, e
+  `visibility` è `everyone`. `published_at` può essere vuoto: aspetta la
+  prima foto, come un post di sole foto (`0080`).
+- Indice parziale `drawings_recipes_idx` su `(published_at DESC, id DESC)`
+  per le sole righe con `recipe`: l'elenco `GET /recipes`.
+- `users.recipe_rules_at` (`timestamptz`, vuota: mai): quando l'account ha
+  accettato le regole delle ricette. Senza default: la tabella non si
+  riscrive.
+- Le foto sono righe di `drawing_photos` (al più 4 per una ricetta, lo
+  controlla l'API). Un disegno senza corsa è di sole foto solo senza
+  `recipe` (`photo_posts.PHOTO_POST_SQL`). Una richiesta di copia dei dati
+  comprende le ricette pubblicate: sono righe di `drawings`. Nessuna riga di
+  prima cambia, nessun backfill. Test in `test_recipe_posts.py`.
+
 Migrazione `0085_outfit_gear_link.sql` (TASK-486 parte F, ADR-0393,
 `API.md` «Outfit tags»; numero del Coordinatore). Un capo taggato su una
 foto può essere un attrezzo del suo proprietario (la scelta 3
@@ -1605,10 +1878,10 @@ Migrazione `0091_approve_followers.sql` (TASK-459 parte A, ADR-0370,
   2026-11-28): quei disegni non si aprono a chi chiede senza una scelta
   del proprietario.
 - Le richieste in attesa verso un account lasciato aperto **non le tocca
-  la migrazione**: le accetta `python -m shaperoute_api.accepted_after_0091`
-  subito dopo, nel passo del server, che avvisa chi aveva chiesto
-  (`follow_accepted`, push e campanella). `--count` le conta soltanto.
-  Rifatto, non trova più niente.
+  la migrazione**: le ha accettate, una volta sola, il comando
+  `python -m shaperoute_api.accepted_after_0091` subito dopo, nel passo del
+  server, avvisando chi aveva chiesto (`follow_accepted`, push e
+  campanella). Fatto il passo, il comando è stato tolto (TASK-576, E1).
 - `email_notices` prende il tipo `new_follower`:
   `email_notices_kind_check` ed `email_notices_check` (senza disegno per i
   tre tipi dei follow) rifatti coi loro nomi. Test in
@@ -1766,6 +2039,118 @@ che ci sono: la tabella è piccola (una riga a partita) e ogni riga di
 prima li rispetta già. Quello che scrive un'API di prima entra ancora.
 Test in `test_court_matches.py`.
 
+Migrazione `0125_golf_rounds.sql` (TASK-552 parte C1, ADR-0436; numero
+del Coordinatore). **Tabella nuova `run_golf_rounds`**, solo
+`CREATE TABLE`: una riga per corsa di golf (`run_id` chiave, verso `runs`
+con `ON DELETE CASCADE`), `holes_count` 9 o 18, `course_name` (1–80) e
+`course_osm` (`way/…` o `relation/…`) facoltativi, `holes` (`jsonb`, al
+più 18 oggetti `{number, par, strokes, putts, fairway_hit}`), `updated_at`.
+Il resto (ogni buca una volta, putt dentro i colpi, lo sport della corsa)
+lo controlla l'API. La copia dei propri dati la prende dal catalogo, sotto
+la corsa. Test in `test_golf_rounds.py`.
+
+Migrazione `0097_takeoff_point.sql` (TASK-544 parte A, ADR-0430; numero del
+Coordinatore). **Il punto di decollo dei voli**:
+
+- **`runs.takeoff_point`** (`geography(Point)`, nullable, senza default:
+  la tabella non si riscrive): dove un volo in parapendio lascia terra, il
+  primo punto del primo tratto in aria, altrimenti il primo punto della
+  traccia. `NULL` per ogni altro sport e per un volo senza traccia.
+- **Chi la scrive**: l'API (`flight_takeoffs.py`) quando una corsa si
+  salva, quando si salvano le parti del volo e quando lo sport cambia dal
+  post; le corse di prima le riempie `python -m
+  shaperoute_api.flight_takeoffs`, una alla volta, da rilanciare senza
+  danni (la seconda volta riempie 0).
+- **Indici**: `runs_takeoff_point`, GIST parziale `WHERE takeoff_point IS
+  NOT NULL` (solo i voli), letto dallo storico di un decollo (parte B);
+  `flying_sites_point_geom`, GIST sull'espressione `(point::geometry)`,
+  letto dal riquadro della mappa (`GET /flying-sites`) senza cambiarne la
+  query né i siti che escono.
+- L'indice parziale nasce vuoto: nella transazione della migrazione
+  PostgreSQL legge `runs` una volta, con le scritture ferme per quel tempo.
+  Test in `test_flight_takeoffs.py`.
+Migrazione `0098_yoga_classes.sql` (TASK-548 parte A, ADR-0432; numero del
+Coordinatore). **Le lezioni di yoga degli insegnanti**, per ora solo di
+prova, gratuite (`API.md` «Yoga classes»):
+
+- `yoga_teachers`: `user_id` (chiave, `users` `ON DELETE CASCADE`),
+  `verified_at` (il giorno in cui chi gestisce MuW ha guardato i documenti
+  dell'insegnante, per e-mail), `about` (due righe, 1–300, `NULL` senza).
+  **La riga c'è = l'account può pubblicare.** La scrive solo il comando a
+  mano `python -m shaperoute_api.yoga_teachers`, col sì dell'utente.
+  Documento d'identità, attestato e assicurazione **non** stanno da nessuna
+  parte: solo la data (scelta 7 dell'utente).
+- `yoga_classes`: `id` (uuid), `teacher_id` (`users` `ON DELETE CASCADE`:
+  la lezione è dell'account, non della riga di `yoga_teachers`, così un
+  insegnante spento tiene lo storico), `title` 1–80, `about` 1–300 o
+  `NULL`, `starts_at` (`timestamptz`), `minutes` 15–180, `level`
+  (`gentle`, `moderate`, `intense`), `language` (`en`, `de`, `it`, `es`,
+  `fr`), `seats` 1–50, `link` (`CHECK (link LIKE 'https://%')`, al più
+  500), `created_at`, `updated_at`, `cancelled_at` (`NULL` finché tiene).
+  Indici: le non annullate per `starts_at` (l'elenco), e `(teacher_id,
+  starts_at)` (le sue).
+- `yoga_class_bookings`: `class_id` (`ON DELETE CASCADE`), `user_id`
+  (`ON DELETE CASCADE`), `created_at`; chiave (`class_id`, `user_id`):
+  un posto per account. Indice su `user_id` («Today»).
+- Nessuna colonna di prezzo, credito o pagamento: arrivano con la parte E,
+  in una migrazione sua.
+- Il posto: la prenotazione blocca la riga della lezione (`FOR UPDATE`)
+  prima di contare le prenotazioni, così due richieste insieme per
+  l'ultimo posto ne prendono uno (`409` all'altra).
+- Tre tabelle nuove e vuote: nessuna riga esistente toccata, nessun
+  blocco su tabelle in uso. Test in `test_yoga_classes.py` e
+  `test_yoga_teachers.py`.
+
+Migrazione `0109_water_sport_spots.sql` (TASK-533 parte E1, ADR-0428
+precisazione E, `API.md` «Water sport spots»; numero del Coordinatore):
+
+- **`water_sport_spots`**: gli spot di vela, windsurf, kitesurf e surf da
+  OpenStreetMap (ODbL), una riga per oggetto OSM. Non sono i punti di
+  «Paddle» (`water_spots.py`, nessuna tabella).
+  - **Identità:** `id` (generato, stabile da un'estrazione all'altra),
+    `osm_type` (`node` o `way`), `osm_id`, unici insieme.
+  - **Cosa:** `kind` (`spot` per `sport=*`, `club` per `club=sailing`,
+    `marina` per `leisure=marina`), `sports` (almeno uno dei quattro;
+    circoli e porti hanno sempre la vela).
+  - **Dove:** `point` (`geography(Point)`, indice GIST su
+    `(point::geometry)` dall'inizio); una via è il centro dei suoi nodi.
+  - **Altro:** `name` e `place` (1–120; il luogo da `addr:city`, se no da
+    `is_in`), `updated_at`.
+- **Chi la scrive:** solo l'estrazione (`water_sport_spots_extract.py`), che
+  rimpiazza ogni riga per oggetto. Con `--clean` toglie gli spot non
+  riscritti in quel giro.
+- **Nessun dato degli utenti**: le stesse righe per tutti. «Your outings
+  here» si conta a ogni richiesta dalle sole corse di chi chiede, e non si
+  tiene. Una tabella nuova e vuota. Test in `test_water_sport_spots.py` e
+  `test_water_sport_spots_extract.py`.
+
+Migrazione `0107_client_keys.sql` (TASK-569 parte D, ADR-0445; numero del
+Coordinatore). **La chiave del telefono** di un messaggio di gruppo e di
+una lezione di yoga (`API.md` «La chiave del telefono»):
+
+- `group_messages.client_key` e `yoga_classes.client_key`: `text`, `NULL`
+  senza chiave, `CHECK (client_key ~ '^[A-Za-z0-9_-]{8,64}$')`.
+- Indici unici parziali `WHERE client_key IS NOT NULL`:
+  `group_messages_client_key` su (`group_id`, `sender_id`, `client_key`) e
+  `yoga_classes_client_key` su (`teacher_id`, `client_key`). Una riga
+  senza chiave (le app di prima) non viene mai rifiutata.
+- Colonne senza default: nessuna riga riscritta. Gli indici sono normali,
+  nella transazione della migrazione: le due tabelle sono giovani (0094,
+  0098) e piccole, le scritture si fermano solo per quel momento. Test in
+  `test_group_chat.py` e `test_yoga_classes.py`.
+
+Migrazione `0119_sailing_routes.sql` (TASK-533 parte G2b, ADR-0448; il
+numero è del Coordinatore, prima di 605 che prende la `0120`):
+
+- **`favorites_activity_check`** si allarga a `sailing`, letto e riscritto
+  come fa la `0068`: le attività di prima restano, nel loro ordine.
+  `runs` e `group_runs` prendono la vela dalla `0095`; `run_bests` resta
+  com'è (nessun record).
+- Solo un controllo allargato: le righe che ci sono lo passano tutte, ed
+  è sicuro sul database in uso. Un'app che non dice `sail_routes` non
+  riceve mai uno di questi preferiti (`reads.py`). Test in
+  `test_sailing_routes_api.py`.
+
 ## Come si memorizza una traccia
 
 In PostGIS, non come GPX su un disco: le domande «vicino a me» si fanno
@@ -1807,3 +2192,20 @@ ADR-0111).
   finché il link vale; poi si cancella, e non entra nelle copie di
   sicurezza.
 - Età minima 16 anni.
+Migrazione `0111_data_copies.sql` (TASK-574 parte A, ADR-0447; numero del
+Coordinatore, dopo la `0110`). **Le copie dei propri dati**, «Scarica i miei
+dati» (`API.md` «Account»):
+
+- `data_copies`: `id` (uuid, anche il nome del file
+  `data/media/copies/<id>.zip`), `user_id` (`users` `ON DELETE CASCADE`),
+  `asked_at`, `ready_at`, `bytes`, `expires_at` (`ready_at` + 7 giorni). Le
+  tre colonne della copia pronta sono tutte `NULL` o tutte presenti
+  (`CHECK`): una riga senza `ready_at` aspetta in coda.
+- Indici: `(user_id, asked_at DESC)` (lo stato e «una al giorno»), e
+  parziale su `asked_at` delle righe in coda (il lavoratore).
+- Lo ZIP **non** è nel database né nelle sue copie notturne: è un file del
+  volume `data/media`, mai servito da Caddy, tolto dal giro orario dopo 7
+  giorni e subito alla cancellazione dell'account.
+- Una tabella nuova e vuota: nessuna riga esistente toccata. Test in
+  `test_data_copy.py`, che fallisce anche se una tabella nuova con una
+  colonna verso `users` non è classificata in `data_copy.USER_COLUMNS`.

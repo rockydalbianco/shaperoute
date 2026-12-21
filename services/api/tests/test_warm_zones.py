@@ -403,7 +403,7 @@ def test_the_api_gives_its_workers_the_warm_zones_and_the_ceiling(
 ) -> None:
     from shaperoute_api import __main__ as entry
 
-    monkeypatch.setattr(entry.uvicorn, "run", lambda app, host, port: None)
+    monkeypatch.setattr(entry.uvicorn, "run", lambda app, host, port, **_: None)
     monkeypatch.setattr(entry, "RouteProcesses", FakeProcesses)
     monkeypatch.setenv("SHAPEROUTE_ZONES_MB", "700")
     FakeProcesses.made.clear()

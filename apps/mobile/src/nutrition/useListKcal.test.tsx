@@ -9,8 +9,6 @@ import { forgetNutrition, writeActivityKcal } from "./useNutrition";
 // The private list with «Nutrition» on (TASK-489 part C1): every activity
 // ends with the calories its day's balance counts.
 
-jest.mock("./nutritionOn", () => ({ NUTRITION_ON: true }));
-
 jest.mock(
   "react-native-safe-area-context",
   () => jest.requireActual("react-native-safe-area-context/jest/mock").default,

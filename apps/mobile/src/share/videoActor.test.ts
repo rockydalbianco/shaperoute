@@ -1,6 +1,6 @@
 import { gif } from "./gifWriter.testing";
 import { MY_IMAGE, MY_IMAGE_GIF, MY_IMAGE_PHOTO, removeMyImage } from "./myImage";
-import { actorName, prepareActorCall } from "./videoActor";
+import { prepareActorCall } from "./videoActor";
 import { characterModel } from "./videoCharacter";
 
 // The app's mockFolder, in memory: what the phone keeps of the runner's image.
@@ -132,13 +132,5 @@ describe("prepareActorCall", () => {
     );
     jest.mocked(characterModel).mockRejectedValueOnce(new Error("no model"));
     expect(await prepareActorCall("fox")).toBeNull();
-  });
-});
-
-describe("actorName", () => {
-  it("names the runner's image, an animal and none", () => {
-    expect(actorName(MY_IMAGE)).toBe("My image");
-    expect(actorName("fox")).toBe("Fox");
-    expect(actorName(null)).toBe("No animal");
   });
 });

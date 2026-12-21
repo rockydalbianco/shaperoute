@@ -3,9 +3,9 @@ import { render, screen } from "@testing-library/react-native";
 import type { SportOption } from "./sport";
 import { SportMenu } from "./SportMenu";
 
-// The «Outings» mode in the sport panel (TASK-526 part A): off, the three
-// sports are tiles like the others; on, the screen reader hears that they
-// change the app, and in the mode the panel says how to go back.
+// The «Outings» mode in the sport panel (TASK-526 part A): the screen
+// reader hears that the three sports change the app, and in the mode the
+// panel says how to go back.
 
 const SOME: SportOption[] = [
   { id: "run", emoji: "🏃‍♂️", name: "Run", ready: true },
@@ -19,33 +19,7 @@ const SOME: SportOption[] = [
   },
 ];
 
-// The switch as each test sets it: read when the panel asks.
-let mockOutingsOn = false;
-jest.mock("../sportmode/outingsOn", () => ({
-  get OUTINGS_ON() {
-    return mockOutingsOn;
-  },
-}));
-
-test("off, the three sports change nothing", async () => {
-  mockOutingsOn = false;
-  await render(
-    <SportMenu
-      open
-      sports={SOME}
-      chosen="skimo"
-      onChoose={jest.fn()}
-      onClose={jest.fn()}
-    />,
-  );
-  expect(screen.queryByTestId("sport-outings-mode")).toBeNull();
-  expect(
-    screen.getByRole("radio", { name: "Ski touring" }).props.accessibilityHint,
-  ).toBeUndefined();
-});
-
-test("on, the screen reader hears the mode, and in it how to go back", async () => {
-  mockOutingsOn = true;
+test("the screen reader hears the mode, and in it how to go back", async () => {
   await render(
     <SportMenu
       open

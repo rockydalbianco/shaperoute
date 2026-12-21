@@ -20,6 +20,7 @@ import { HeartBadge } from "../intro/HeartBadge";
 import { metresBetween } from "../map/coordinates";
 import type { Place } from "../places/photon";
 import { SWIM_EXAMPLES } from "../swim/swimExamples";
+import { keyboardTone } from "../theme/keyboardTone";
 import {
   color,
   fontSize,
@@ -309,7 +310,7 @@ export function PaddleExplore({
                 choose({ kind: "spot", spot: suggestions[0].spot });
               }
             }}
-            keyboardAppearance="dark"
+            keyboardAppearance={keyboardTone}
             autoCorrect={false}
             accessibilityLabel={t("Type a lake or a beach")}
           />

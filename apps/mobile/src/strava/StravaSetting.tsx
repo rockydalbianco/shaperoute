@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { t } from "../i18n";
-import { useSettingsGroup } from "../settings/settingsGroup";
+import { InSettingsGroup, useSettingsGroup } from "../settings/settingsGroup";
 import {
   color,
   fontSize,
@@ -22,6 +22,9 @@ import { useStrava } from "./useStrava";
  */
 export function StravaSetting() {
   const group = useSettingsGroup();
+  // In the card of «Settings» (TASK-523 C2): rows of the card, the lines
+  // from edge to edge, and no name of its own (the rows say Strava).
+  const inCard = useContext(InSettingsGroup);
   const strava = useStrava();
   const { status, busy, problem } = strava;
   const [confirming, setConfirming] = useState(false);
@@ -30,8 +33,8 @@ export function StravaSetting() {
   }
   const disconnecting = busy === "disconnecting";
   return (
-    <View style={styles.section}>
-      <Text style={styles.label}>STRAVA</Text>
+    <View style={[styles.section, inCard && styles.sectionInCard]}>
+      {!inCard && <Text style={styles.label}>STRAVA</Text>}
       {status.connected ? (
         <View style={[styles.menu, group]}>
           <View
@@ -49,7 +52,7 @@ export function StravaSetting() {
                 : t("Connected as {athlete}", { athlete: status.athlete })}
             </Text>
           </View>
-          <Hairline style={styles.inset} />
+          <Hairline style={!inCard && styles.inset} />
           {confirming ? (
             <View style={styles.confirm}>
               <Text style={styles.confirmText}>
@@ -94,26 +97,43 @@ export function StravaSetting() {
           )}
         </View>
       ) : (
-        <View style={styles.connect}>
+        <View style={[styles.connect, inCard && [group, styles.inCardPadding]]}>
           <ConnectWithStrava busy={busy === "connecting"} onPress={strava.connect} />
           <StravaLine
             text={t("Send the runs you save in MuW to your Strava profile.")}
           />
         </View>
       )}
-      {problem !== null && <StravaLine text={problem} alert />}
+      {problem !== null && (
+        <View style={inCard && styles.problemInCard}>
+          <StravaLine text={problem} alert />
+        </View>
+      )}
     </View>
   );
 }
 
 // The rows of «Settings» (`../profile/SettingsPage`), as SportSetting's.
 const styles = StyleSheet.create({
-  /** A division set in from the card's edge, as the rows' words are. */
+  /** Alone, a division set in from the card's edge, as the rows' words are. */
   inset: {
     marginHorizontal: space.md,
   },
   section: {
     gap: space.lg,
+  },
+  // In the card the rows touch, as the card's other rows do.
+  sectionInCard: {
+    gap: 0,
+  },
+  // The button and its line keep off the card's edges.
+  inCardPadding: {
+    padding: space.md,
+  },
+  problemInCard: {
+    paddingHorizontal: space.md,
+    paddingTop: space.sm,
+    paddingBottom: space.md,
   },
   label: {
     color: color.textMuted,

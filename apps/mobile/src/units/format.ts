@@ -11,6 +11,10 @@ import { appUnits, type Units } from "./units";
 export const METRES_PER_KM = 1000;
 export const METRES_PER_MILE = 1609.344;
 export const METRES_PER_FOOT = 0.3048;
+/** Kilometres in a mile, for speeds in mph. */
+export const KM_PER_MILE = 1.609344;
+/** Feet in a metre, as a climb has always been written in feet. */
+export const FEET_PER_METRE = 3.28084;
 
 /** Below this the pace is noise, as in `navigation/freeRun`. */
 export const MIN_PACE_M = 100;
@@ -51,9 +55,10 @@ export function awayNumber(metres: number, units: Units = appUnits()): string {
 }
 
 /** "4.01 km", "2.49 mi": the distance of a run, as runners read it on the
- * run's screen: two decimals and a point in every language. */
+ * run's screen: two decimals, written as the app's language writes them
+ * (ADR-0454). */
 export function runDistanceLabel(metres: number, units: Units = appUnits()): string {
-  return `${inUnits(Math.max(0, metres), units).toFixed(2)} ${units}`;
+  return `${decimal(inUnits(Math.max(0, metres), units), 2)} ${units}`;
 }
 
 /** "4:44 /km", "7:37 /mi": the average pace; null before MIN_PACE_M. */

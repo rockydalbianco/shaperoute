@@ -2,8 +2,8 @@ import { type ReactNode, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { t, tLater } from "../i18n";
-import { appLanguage } from "../i18n/language";
 import type { Palette } from "../theme/tokens";
+import { timeOfDay } from "../units/timeOfDay";
 import { airspacePickerAvailable } from "./airspaceFile";
 import { loadedDay } from "./AirspaceOptions";
 import { removeManualWaypoints, useManualWaypoints } from "./manualWaypoints";
@@ -50,10 +50,7 @@ export function gateTime(gate: string, dayMs: number): string | null {
     Number(match[2]),
     Number(match[3] ?? 0),
   );
-  return new Date(at).toLocaleTimeString(appLanguage(), {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  return timeOfDay(at);
 }
 
 export function WaypointOptions({

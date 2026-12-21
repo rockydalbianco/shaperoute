@@ -5,6 +5,16 @@
 > chiude un concorso. Perché è fatto così: ADR-0260. Lo stato delle parti:
 > `tasks/TASK-299.md`.
 
+> **Spenti dal 2026-12-05 (TASK-578).** Per scelta dell'utente l'app non
+> mostra più concorsi né sfide del mese: `CONTESTS_ON = false` in
+> `apps/mobile/src/contest/contestsOn.ts`. Con l'interruttore spento l'app
+> non chiede `GET /contests/current`, non legge `contest.json`, non apre la
+> pagina di una sfida, non mostra «Winner» e lascia fuori dalla campanella
+> le righe `contest_*`. Il server e i suoi dati sono rimasti come sono, ma
+> **non si apre più nessun concorso** (`contests open`). Quello che segue
+> descrive il codice che resta, spento; che cosa resta da fare su server e
+> testi è in `tasks/TASK-578.md`.
+
 ## 1. L'idea
 
 Per un periodo deciso dall'utente, i post pubblicati per tutti gareggiano:

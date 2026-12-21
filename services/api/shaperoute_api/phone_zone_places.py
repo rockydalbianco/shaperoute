@@ -49,7 +49,7 @@ from route_engine.network import (
     OsmnxSource,
     area_around,
 )
-from starlette.middleware.base import RequestResponseEndpoint
+from starlette.types import ASGIApp, Receive, Scope, Send
 
 from shaperoute_api.access import refuse
 from shaperoute_api.phone_zone_cap import TrafficCap, phone_of
@@ -117,14 +117,22 @@ class RouteWork:
 
 def watch_route_work(app: FastAPI, work: RouteWork) -> None:
     """Tells `work` of every request of a route job, before it is answered."""
+    app.add_middleware(NoteRouteWork, work=work)
 
-    @app.middleware("http")
-    async def note_route_work(
-        request: Request, call_next: RequestResponseEndpoint
-    ) -> Response:
-        if request.url.path.startswith(ROUTE_PATHS):
-            work.seen()
-        return await call_next(request)
+
+class NoteRouteWork:
+    """`watch_route_work` as a plain ASGI middleware (TASK-555 part D2): it
+    only looks at the path, and passes the request and the answer through
+    untouched, the zones' big files too."""
+
+    def __init__(self, app: ASGIApp, work: RouteWork) -> None:
+        self.app = app
+        self.work = work
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] == "http" and Request(scope).url.path.startswith(ROUTE_PATHS):
+            self.work.seen()
+        await self.app(scope, receive, send)
 
 
 def download_zone(source: OsmnxSource, bbox: BBox) -> None:

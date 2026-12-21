@@ -12,7 +12,7 @@ import {
 import { t } from "../i18n";
 import { distanceLabel } from "../units/format";
 import { useUnits } from "../units/useUnits";
-import { choiceLabel, likeness } from "./choices";
+import { choiceLabel, likeness, likenessPercent } from "./choices";
 
 type Props = {
   /** The routes to choose from, the engine's first (`choicesOf`). */
@@ -44,7 +44,7 @@ export function RouteTiles({ choices, chosen, onChoose }: Props) {
             style={[styles.tile, selected && styles.chosen]}
             onPress={() => onChoose(index)}
             accessibilityRole="radio"
-            accessibilityState={{ selected }}
+            accessibilityState={{ checked: selected }}
             accessibilityLabel={t(
               "Route {label}, {distance}, {likeness} like the shape",
               {
@@ -55,7 +55,10 @@ export function RouteTiles({ choices, chosen, onChoose }: Props) {
             )}
           >
             <Text style={styles.label}>{choiceLabel(index)}</Text>
-            <Text style={styles.detail}>{`${km} · ${likeness(result)}`}</Text>
+            {/* What the number is (TASK-540, U11): «Similarity 85%». */}
+            <Text style={styles.detail}>
+              {`${km} · ${t("Similarity {percent}%", { percent: likenessPercent(result) })}`}
+            </Text>
           </Pressable>
         );
       })}

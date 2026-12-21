@@ -29,7 +29,8 @@ from __future__ import annotations
 import argparse
 import logging
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated
 
@@ -191,16 +192,60 @@ def wide_file(
     return None
 
 
+# The zones of a network as the folder last listed them (TASK-555 part C3):
+# the folder holds thousands of files, and a glob of it at every wide zone
+# asked cost more than the rest of the answer. Listed again when the folder
+# changed (a zone written or moved in changes its mtime; a folder swapped for
+# another, its inode), and at least every LISTED_FOR_S, should two changes
+# fall within one tick of the folder's clock.
+LISTED_FOR_S = 60.0
+
+
+@dataclass(frozen=True)
+class ListedZones:
+    folder: tuple[int, int]
+    """The folder's inode and mtime when it was listed."""
+    at_s: float
+    zones: tuple[tuple[BBox, str, Path], ...]
+    """Each zone's area, file name and path."""
+
+
+_listed: dict[tuple[Path, str], ListedZones] = {}
+
+
+def zones_of(
+    source: OsmnxSource, clock_s: Callable[[], float] = time.monotonic
+) -> tuple[tuple[BBox, str, Path], ...]:
+    """Every cached zone of `source`'s network with its area; the folder is
+    listed again only when it changed or LISTED_FOR_S went by."""
+    try:
+        stat = source.cache_dir.stat()
+    except FileNotFoundError:
+        return ()
+    # The folder seen before it is listed: a zone written while it is
+    # listed changes the mtime again, and the next call lists it.
+    folder = (stat.st_ino, stat.st_mtime_ns)
+    key = (source.cache_dir, source.network_name)
+    now = clock_s()
+    listed = _listed.get(key)
+    if listed is None or listed.folder != folder or now - listed.at_s > LISTED_FOR_S:
+        zones: list[tuple[BBox, str, Path]] = []
+        for path in source.cache_dir.glob(f"{source.network_name}_*.graphml"):
+            area = zone_bbox(path.with_name(f"{path.stem}{SUFFIX}"))
+            if area is not None:
+                zones.append((area, path.name, path))
+        listed = ListedZones(folder, now, tuple(zones))
+        _listed[key] = listed
+    return listed.zones
+
+
 def covering_zones(source: OsmnxSource, bbox: BBox) -> list[Path]:
     """Every cached zone of `source`'s network whose area contains `bbox`,
     the smallest first: OsmnxSource.covering_path gives only that one."""
     south, west, north, east = bbox
     eps = 1e-5  # names are rounded to 5 decimals
     found: list[tuple[float, str, Path]] = []
-    for path in source.cache_dir.glob(f"{source.network_name}_*.graphml"):
-        area = zone_bbox(path.with_name(f"{path.stem}{SUFFIX}"))
-        if area is None:
-            continue
+    for area, name, path in zones_of(source):
         s, w, n, e = area
         if (
             s <= south + eps
@@ -208,7 +253,7 @@ def covering_zones(source: OsmnxSource, bbox: BBox) -> list[Path]:
             and n >= north - eps
             and e >= east - eps
         ):
-            found.append(((n - s) * (e - w), path.name, path))
+            found.append(((n - s) * (e - w), name, path))
     return [path for _, _, path in sorted(found)]
 
 

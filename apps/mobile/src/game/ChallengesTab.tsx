@@ -13,6 +13,7 @@ import { t, tPlural } from "../i18n";
 import { useLanguage } from "../i18n/useLanguage";
 import { useContest } from "../contest/useContest";
 import { useFollowsDoor } from "../social/followsDoor";
+import { keyboardTone } from "../theme/keyboardTone";
 import {
   color,
   fontSize,
@@ -344,7 +345,7 @@ export function ChallengesTab({ active, onSignIn, fetchFn, apiKey, now }: Props)
               accessibilityLabel={t("Team name")}
               maxLength={40}
               editable={!creating}
-              keyboardAppearance="dark"
+              keyboardAppearance={keyboardTone}
               returnKeyType="done"
               onSubmitEditing={() => void create()}
               testID="team-name"
@@ -382,7 +383,7 @@ export function ChallengesTab({ active, onSignIn, fetchFn, apiKey, now }: Props)
               autoCorrect={false}
               maxLength={8}
               editable={!joining}
-              keyboardAppearance="dark"
+              keyboardAppearance={keyboardTone}
               returnKeyType="done"
               onSubmitEditing={() => void join()}
               testID="team-code-field"

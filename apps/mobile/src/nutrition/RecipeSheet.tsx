@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { gymStyles } from "../gym/gymStyles";
 import { t } from "../i18n";
@@ -13,6 +13,7 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { CloseButton } from "../ui/CloseButton";
 import { Tap } from "../ui/Tap";
 import { AddFoodSheet, NutritionSheet } from "./AddFoodSheet";
 import { CookSteps } from "./CookSteps";
@@ -39,7 +40,9 @@ import {
  * often eaten at. The sheet is called «Add an ingredient», not by it. */
 const MEAL_OF: { readonly [G in RecipeGroup]: Meal } = {
   breakfast: "breakfast",
-  main: "lunch",
+  first: "lunch",
+  second: "lunch",
+  desserts: "snacks",
   snacks: "snacks",
 };
 
@@ -160,15 +163,9 @@ function Body({
               <DishPill key={time}>{time}</DishPill>
             ))}
           </View>
-          <Pressable
-            style={styles.close}
-            onPress={onClose}
-            accessibilityRole="button"
-            accessibilityLabel={t("Close")}
-            testID="recipe-close"
-          >
-            <Text style={styles.closeMark}>✕</Text>
-          </Pressable>
+          <View style={styles.close}>
+            <CloseButton onPress={onClose} testID="recipe-close" />
+          </View>
         </View>
         <MacroRings numbers={numbers} />
 
@@ -462,10 +459,6 @@ const styles = StyleSheet.create({
     height: MIN_TAP_SIZE,
     alignItems: "center",
     justifyContent: "center",
-  },
-  closeMark: {
-    ...font.body,
-    color: color.text,
   },
   scroll: {
     flexShrink: 1,

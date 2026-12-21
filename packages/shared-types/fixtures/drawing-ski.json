@@ -46,7 +46,10 @@
   "flight_split": null,
   "flight_numbers": null,
   "plan": null,
+  "routine": null,
+  "recipe": null,
   "sleep": null,
   "linkable": false,
+  "post_links_on": true,
   "track_photo": false
 }

@@ -3,7 +3,6 @@ import flat from "@shaperoute/shared-types/fixtures/comments.json";
 import type { Comment, CommentsPage } from "@shaperoute/shared-types";
 
 import {
-  findComment,
   hasThreads,
   hiddenReplies,
   NO_COMMENT_REACTIONS,
@@ -50,12 +49,6 @@ test("how many replies are still to ask for", () => {
   expect(hiddenReplies(ALONE)).toBe(0);
   // Never fewer than the ones shown: one written since the count was read.
   expect(replyCount({ ...TOP, reply_count: 1 })).toBe(2);
-});
-
-test("a comment or a reply is found wherever it is", () => {
-  expect(findComment(LIST, TOP.id)).toBe(TOP);
-  expect(findComment(LIST, SECOND.id)).toBe(SECOND);
-  expect(findComment(LIST, "gone")).toBeNull();
 });
 
 test("a reply written goes under its comment, shown at once", () => {

@@ -13,12 +13,14 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Activity } from "../api/activities";
 import { GymByHand } from "../gym/GymByHand";
 import { sleepPostsOn, sleepReader } from "../health/sleepModules";
+import { type HealthRoutes, healthRoutes } from "../health/workoutRoutes";
 import type { SleepReader } from "../health/sleepSamples";
 import { AddPastActivity } from "../imports/AddPastActivity";
 import { PhotoPostForm } from "../imports/PhotoPostForm";
 import { filePickerAvailable, type PickFile } from "../imports/pickActivityFile";
 import type { PickPhoto } from "../social/PublicParts";
 import { t } from "../i18n";
+import { USER_RECIPES_ON } from "../nutrition/userRecipes/userRecipesOn";
 import {
   color,
   fontSize,
@@ -27,6 +29,8 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { BackButton } from "../ui/BackButton";
+import { CloseButton } from "../ui/CloseButton";
 import { SheetModal } from "../ui/SheetModal";
 import { useGlassSheet } from "../ui/SheetGlass";
 import { Tap } from "../ui/Tap";
@@ -37,6 +41,8 @@ import {
 } from "./addToFeedEntries";
 import { PastActivityPost } from "./PastActivityPost";
 import { PlanPostFlow } from "./PlanPostFlow";
+import { RecipePostFlow } from "./RecipePostFlow";
+import { RoutinePostFlow } from "./RoutinePostFlow";
 import { SleepPostPage } from "./SleepPostPage";
 
 type Props = {
@@ -57,6 +63,9 @@ type Props = {
   pickFile?: PickFile;
   pick?: PickPhoto;
   fetchFn?: typeof fetch;
+  /** Apple Health's workouts and routes (TASK-598 part A); null: no «From
+   * Apple Health». The tests give a fake. */
+  routes?: HealthRoutes | null;
 };
 
 /**
@@ -74,12 +83,18 @@ type Props = {
  * opens in the same sheet, with «‹» back
  * to the list; the sheet closes once the run or the post is kept, or the
  * form discarded. In an app built without the file picker there is no
- * «From a file». «Sleep» (TASK-467 part E) is last night with «Publish»,
+ * «From a file». «From Apple Health» (TASK-598 part A, ADR-0464) opens the
+ * list of the workouts other apps saved there, and one with a route goes
+ * to the same form as a file: there only with a reader of them
+ * (`healthRoutes()`). «Sleep» (TASK-467 part E) is last night with «Publish»,
  * a post of its own: there only while the sleep is on (`sleepPostsOn`) and
  * the phone has a reader of it, so in no build until part C. «Already
  * recorded» (TASK-481 part F) lists the activities of «My activities» not
  * in the Feed yet, and opens the form of «Edit post» of the one chosen:
- * «‹» goes back to that list first.
+ * «‹» goes back to that list first. «Recipe» (TASK-564 part C2, ADR-0442)
+ * is «Choose a recipe» among the ones written on the phone, or the guide
+ * to write one, then its publishing: there only while the users' recipes
+ * are on (`USER_RECIPES_ON`); once one is on MuW the Feed reads again.
  */
 export function AddToFeed({
   onRecord,
@@ -90,6 +105,7 @@ export function AddToFeed({
   pickFile,
   pick,
   fetchFn,
+  routes = healthRoutes(),
 }: Props) {
   const [open, setOpen] = useState(false);
   const [chosen, setChosen] = useState<AddToFeedEntryId | null>(null);
@@ -104,7 +120,9 @@ export function AddToFeed({
   const entries = addToFeedEntries({
     record: onRecord !== undefined,
     filePicker: available,
+    health: routes !== null,
     sleep: sleepPostsOn() && reader !== null,
+    recipe: USER_RECIPES_ON,
   });
   const entry = entries.find(({ id }) => id === chosen) ?? null;
   const close = () => {
@@ -154,29 +172,11 @@ export function AddToFeed({
         <View style={[styles.sheet, glassSheet]}>
           {glassBack}
           <View style={[styles.head, entry !== null && styles.headWithBack]}>
-            {entry !== null && (
-              <Pressable
-                style={({ pressed }) => [styles.close, pressed && styles.pressed]}
-                onPress={back}
-                accessibilityRole="button"
-                accessibilityLabel={t("Back")}
-                testID="feed-add-back"
-              >
-                <Text style={styles.backText}>‹</Text>
-              </Pressable>
-            )}
+            {entry !== null && <BackButton onPress={back} testID="feed-add-back" />}
             <Text style={styles.title} accessibilityRole="header" numberOfLines={1}>
               {entry?.title ?? t("Add to Feed")}
             </Text>
-            <Pressable
-              style={({ pressed }) => [styles.close, pressed && styles.pressed]}
-              onPress={close}
-              accessibilityRole="button"
-              accessibilityLabel={t("Close")}
-              testID="feed-add-close"
-            >
-              <Text style={styles.closeText}>✕</Text>
-            </Pressable>
+            <CloseButton onPress={close} testID="feed-add-close" />
           </View>
           <ScrollView
             contentContainerStyle={[
@@ -246,6 +246,39 @@ export function AddToFeed({
                   width={width - 2 * (space.lg + space.md)}
                 />
               </View>
+            )}
+            {entry?.id === "routine" && (
+              <View style={styles.card}>
+                <RoutinePostFlow
+                  onDone={close}
+                  fetchFn={fetchFn}
+                  width={width - 2 * (space.lg + space.md)}
+                />
+              </View>
+            )}
+            {USER_RECIPES_ON && entry?.id === "recipe" && (
+              <View style={styles.card}>
+                <RecipePostFlow
+                  onDone={(published) => {
+                    close();
+                    if (published) {
+                      onActivityPosted?.();
+                    }
+                  }}
+                />
+              </View>
+            )}
+            {entry?.id === "health" && (
+              <AddPastActivity
+                opened
+                healthAtOnce
+                onDone={close}
+                available={available}
+                pickFile={pickFile}
+                routes={routes}
+                pick={pick}
+                fetchFn={fetchFn}
+              />
             )}
             {entry?.id === "file" && (
               <AddPastActivity
@@ -326,20 +359,6 @@ const styles = StyleSheet.create({
   },
   headWithBack: {
     paddingLeft: space.sm,
-  },
-  backText: {
-    color: color.text,
-    fontSize: fontSize.title,
-  },
-  close: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  closeText: {
-    color: color.textMuted,
-    fontSize: fontSize.body,
   },
   content: {
     paddingHorizontal: space.lg,

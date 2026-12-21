@@ -9,10 +9,9 @@ import {
   MAP_STYLE,
   mapStyle,
   MAPLIBRE_CSS_SRI,
-  MAPLIBRE_CSS_URL,
   MAPLIBRE_JS_SRI,
-  MAPLIBRE_JS_URL,
-  MAPLIBRE_VERSION,
+  MAPLIBRE_SCRIPT_SLOT,
+  MAPLIBRE_STYLE_SLOT,
   ON_FOOT_COLOR,
   ON_FOOT_DASH,
   ON_FOOT_WIDTH,
@@ -40,11 +39,14 @@ const tokenColours = new Set<string>(
   ].flatMap((value) => (typeof value === "string" ? [value] : [])),
 );
 
-test("loads a pinned MapLibre GL JS with SRI hashes", () => {
-  expect(MAPLIBRE_JS_URL).toContain(`maplibre-gl@${MAPLIBRE_VERSION}/`);
-  expect(MAPLIBRE_CSS_URL).toContain(`maplibre-gl@${MAPLIBRE_VERSION}/`);
-  expect(page).toContain(`src="${MAPLIBRE_JS_URL}" integrity="${MAPLIBRE_JS_SRI}"`);
-  expect(page).toContain(`href="${MAPLIBRE_CSS_URL}" integrity="${MAPLIBRE_CSS_SRI}"`);
+test("marks where MapLibre GL JS goes, and loads nothing of it from the network", () => {
+  // The library travels with the app (TASK-557 part F, ADR-0439):
+  // `withMapLibre` puts it in place of the marks (mapLibreSource.test.ts).
+  expect(page.indexOf(MAPLIBRE_STYLE_SLOT)).toBeGreaterThan(0);
+  expect(page.indexOf(MAPLIBRE_SCRIPT_SLOT)).toBeGreaterThan(
+    page.indexOf(MAPLIBRE_STYLE_SLOT),
+  );
+  expect(page).not.toMatch(/unpkg|integrity=|<script src=/);
   expect(MAPLIBRE_JS_SRI).toMatch(/^sha384-/);
   expect(MAPLIBRE_CSS_SRI).toMatch(/^sha384-/);
 });
@@ -105,7 +107,7 @@ test("starts on Italy, with the bounds in MapLibre order", () => {
 });
 
 test("reports a script that did not load", () => {
-  expect(page).toContain(`onerror="fail('MapLibre GL JS did not load')"`);
+  expect(page).toContain(`fail("MapLibre GL JS did not load")`);
 });
 
 test.each([

@@ -98,8 +98,8 @@ def test_the_climb_migration_accepts_a_database_that_has_the_column_already(
 
 
 @pytest.fixture
-def database(database_url: str) -> Database:
-    database = Database(database_url)
+def database(migrated_database_url: str) -> Database:
+    database = Database(migrated_database_url)
     database.migrate()
     return database
 

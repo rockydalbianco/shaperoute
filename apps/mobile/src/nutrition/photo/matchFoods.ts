@@ -1,6 +1,5 @@
 import { type Food, searchText } from "../foods";
 import { FOOD_TABLE } from "../foodTable";
-import { portionsKcal } from "../intake";
 import { type Portion, portionOf } from "../plan";
 import type { FoodPhotoItem } from "./foodPhotoApi";
 
@@ -280,10 +279,4 @@ export function portionsOf(rows: readonly PhotoRow[]): Portion[] {
     }
   }
   return portions;
-}
-
-/** «Total (est.)»: the kilocalories of the lines with a food, counted by
- * the app from the table as for any meal (intake.ts). */
-export function rowsKcal(rows: readonly PhotoRow[]): number {
-  return portionsKcal(portionsOf(rows));
 }

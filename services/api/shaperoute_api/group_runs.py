@@ -57,7 +57,7 @@ import threading
 import unicodedata
 from collections.abc import AsyncIterator, Callable, Sequence
 from contextlib import asynccontextmanager
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 from typing import Annotated, Any, Literal, get_args
 from uuid import UUID
@@ -94,7 +94,6 @@ from shaperoute_api.follows import (
     MAX_PAGE_SIZE,
     NO_PROFILE,
     PAGE_SIZE,
-    PERSON_COLUMNS,
     PeoplePageBody,
     PersonBody,
     _account,
@@ -102,6 +101,8 @@ from shaperoute_api.follows import (
     _person,
     apart_sql,
     follows_sql,
+    person_columns,
+    reads_photo_urls,
 )
 from shaperoute_api.push import Kind, Pusher, PushEvent
 from shaperoute_api.reads import EVERYTHING, Reads, Shown
@@ -169,6 +170,21 @@ EVERYONE_PUBLIC = (
 OLD_APP_SQL = "(g.line IS NOT NULL AND g.visibility <> 'group')"
 
 
+# An upcoming outing of `group_runs` counted in MAX_UPCOMING: all but the
+# dates of a repeating outing still running, which count as their series
+# (TASK-610, group_run_series.MAX_SERIES_OF_ACCOUNT). A date of a series
+# stopped counts again, or stopping a series would make room for more.
+def counted_upcoming_sql(alias: str = "group_runs") -> str:
+    """The outings of `alias` counted in MAX_UPCOMING: the outings alone,
+    and the dates of a series stopped (TASK-610); a running series' dates
+    are not, HORIZON of them at most."""
+    return (
+        f"({alias}.series_id IS NULL OR EXISTS (SELECT 1 FROM group_run_series"
+        f" s_counted WHERE s_counted.id = {alias}.series_id"
+        " AND s_counted.stopped_at IS NOT NULL))"
+    )
+
+
 # --- In the SQL ---
 
 
@@ -221,19 +237,24 @@ def counted_sql(viewer: str) -> str:
 
 # Who goes, as `viewer` sees them: the organiser first (rank 0), then the
 # others in the order they said «I'm going».
-PEOPLE_SQL = (
-    "SELECT 0 AS rank, g.id AS group_run_id, g.created_at AS at,"
-    f" {PERSON_COLUMNS} FROM group_runs g JOIN users u ON u.id = g.owner_id"
-    " LEFT JOIN profile_photos p ON p.user_id = u.id"
-    " WHERE g.id = ANY(%(ids)s)"
-    " UNION ALL"
-    " SELECT 1, g.id, gg.created_at, u.public_id, u.username, p.jpeg"
-    " FROM group_run_going gg JOIN group_runs g ON g.id = gg.group_run_id"
-    " JOIN users u ON u.id = gg.user_id"
-    " LEFT JOIN profile_photos p ON p.user_id = u.id"
-    " WHERE g.id = ANY(%(ids)s) AND gg.user_id <> g.owner_id"
-    f" AND {counted_sql('%(viewer)s')}"
-)
+# Their pictures as follows.person_columns reads them: the JPEG only for an
+# app without READS_PHOTO_URLS (TASK-556, ADR-0440).
+def people_sql(photo_urls: bool) -> str:
+    columns = person_columns(photo_urls)
+    return (
+        "SELECT 0 AS rank, g.id AS group_run_id, g.created_at AS at,"
+        f" {columns} FROM group_runs g JOIN users u ON u.id = g.owner_id"
+        " LEFT JOIN profile_photos p ON p.user_id = u.id"
+        " WHERE g.id = ANY(%(ids)s)"
+        " UNION ALL"
+        f" SELECT 1, g.id, gg.created_at, {columns}"
+        " FROM group_run_going gg JOIN group_runs g ON g.id = gg.group_run_id"
+        " JOIN users u ON u.id = gg.user_id"
+        " LEFT JOIN profile_photos p ON p.user_id = u.id"
+        " WHERE g.id = ANY(%(ids)s) AND gg.user_id <> g.owner_id"
+        f" AND {counted_sql('%(viewer)s')}"
+    )
+
 
 # The viewer is the organiser, or the admin or a co-admin of the group of
 # an outing: who cancels it before the start (GroupRuns.cancel). In the
@@ -244,13 +265,21 @@ CANCELS = (
     " AND gm_may.user_id = %(viewer)s AND gm_may.role IN ('admin', 'coadmin'))))"
 )
 
+# What COLUMNS reads from: the outing, and the rule of its series in the
+# same query (TASK-610): never a query per outing.
+FROM_RUNS = (
+    "FROM group_runs g"
+    " LEFT JOIN group_run_series g_series ON g_series.id = g.series_id"
+)
+
 COLUMNS = (
     "g.id, g.owner_id, g.title, g.starts_at, g.meeting_note, g.description,"
     " g.visibility, g.activity, g.city, g.shape, g.word, g.style, g.distance_m,"
     " g.route_m, g.similarity, g.walks, g.on_foot, g.rotation_deg, g.created_at,"
     " g.cancelled_at, ST_AsGeoJSON(g.line, 15) AS line,"
     " ST_Y(g.start::geometry) AS start_lat, ST_X(g.start::geometry) AS start_lon,"
-    " g.group_id, g.destination,"
+    " g.group_id, g.destination, g.series_id, g.series_n,"
+    " g_series.every_weeks AS series_every_weeks,"
     " (SELECT gr.name FROM groups gr WHERE gr.id = g.group_id) AS group_name,"
     " (g.owner_id = %(viewer)s OR EXISTS (SELECT 1 FROM group_run_going mine"
     " WHERE mine.group_run_id = g.id AND mine.user_id = %(viewer)s)) AS i_am_going"
@@ -375,6 +404,15 @@ class GroupRunBody(BaseModel):
     group_name: str | None = None
     destination: str | None = None
     """«Destination», for an outing without a route only."""
+    series_id: UUID | None = None
+    """The repeating outing this is a date of (TASK-610,
+    GET /group-run-series/{id}); null for an outing alone."""
+    series_n: int | None = None
+    """Its number in the series, 0 for the first date."""
+    series_every_weeks: Literal[1, 2] | None = None
+    """Its series' rhythm, every week or every 2 weeks, for «Every Tuesday ·
+    19:00» on the cards (the day and time are those of `starts_at`); null
+    for an outing alone."""
 
 
 class GroupRunDetailBody(GroupRunBody):
@@ -537,7 +575,45 @@ def _goers(conn: Connection[DictRow], group_run_id: UUID) -> tuple[int, ...]:
     return tuple(int(row["user_id"]) for row in rows)
 
 
+def _once_per_series(told: Sequence[tuple[_Told, UUID | None]]) -> list[_Told]:
+    """The pushes of `told`, each with the series its date belongs to (or
+    None), in order: of the dates of one series, one push per person, from
+    the first date that tells it (TASK-610, ADR-0473)."""
+    merged: list[_Told] = []
+    of_series: dict[UUID, int] = {}
+    for one, series_id in told:
+        if series_id is None:
+            merged.append(one)
+            continue
+        at = of_series.get(series_id)
+        if at is None:
+            of_series[series_id] = len(merged)
+            merged.append(one)
+            continue
+        first = merged[at]
+        more = tuple(r for r in one.recipients if r not in first.recipients)
+        merged[at] = replace(first, recipients=(*first.recipients, *more))
+    return merged
+
+
 PusherOf = Callable[[], Pusher | None]
+
+
+def _events(told: Sequence[_Told]) -> list[PushEvent]:
+    """One push for each recipient of each of `told`."""
+    return [
+        PushEvent(
+            one.kind,
+            one.actor_id,
+            recipient,
+            text=one.title,
+            key=one.key,
+            group_run_id=one.group_run_id,
+            names=None if one.group_name is None else {"en": one.group_name},
+        )
+        for one in told
+        for recipient in one.recipients
+    ]
 
 
 def _tell(pusher_of: PusherOf, told: Sequence[_Told]) -> None:
@@ -546,21 +622,7 @@ def _tell(pusher_of: PusherOf, told: Sequence[_Told]) -> None:
     pusher = pusher_of()
     if pusher is None:
         return
-    pusher.notify_all(
-        [
-            PushEvent(
-                one.kind,
-                one.actor_id,
-                recipient,
-                text=one.title,
-                key=one.key,
-                group_run_id=one.group_run_id,
-                names=None if one.group_name is None else {"en": one.group_name},
-            )
-            for one in told
-            for recipient in one.recipients
-        ]
-    )
+    pusher.notify_all(_events(told))
 
 
 @dataclass
@@ -570,6 +632,9 @@ class GroupRuns:
     database: Database
     now: Callable[[], datetime]
     pusher_of: PusherOf = field(default=lambda: None)
+    # The app of the request says follows.READS_PHOTO_URLS: the pictures go
+    # as addresses only, and no JPEG is read (ADR-0440).
+    photo_urls: bool = False
 
     # --- Reading ---
 
@@ -584,7 +649,8 @@ class GroupRuns:
             " row_number() OVER (PARTITION BY group_run_id"
             " ORDER BY rank, at, public_id) AS n,"
             " count(*) OVER (PARTITION BY group_run_id) AS total"
-            f" FROM ({PEOPLE_SQL}) people) numbered WHERE n <= %(faces)s"
+            f" FROM ({people_sql(self.photo_urls)}) people) numbered"
+            " WHERE n <= %(faces)s"
             " ORDER BY group_run_id, n",
             {"ids": [row["id"] for row in rows], "viewer": viewer_id, "faces": FACES},
         ).fetchall()
@@ -626,6 +692,9 @@ class GroupRuns:
             "group_id": row["group_id"],
             "group_name": row["group_name"],
             "destination": row["destination"],
+            "series_id": row["series_id"],
+            "series_n": row["series_n"],
+            "series_every_weeks": row["series_every_weeks"],
         }
 
     def _body(self, row: DictRow, faces: list[DictRow], now: datetime) -> GroupRunBody:
@@ -639,9 +708,9 @@ class GroupRuns:
         reads: Reads = EVERYTHING,
     ) -> DictRow:
         row = conn.execute(
-            f"SELECT {COLUMNS}, {CANCELS} AS cancels FROM group_runs g"
+            f"SELECT {COLUMNS}, {CANCELS} AS cancels {FROM_RUNS}"
             f" WHERE g.id = %(id)s AND {seen_sql('%(viewer)s')}"
-            f" AND {reads.sql('g.activity')}",
+            f" AND {reads.routes_sql('g.activity', 'g.line IS NOT NULL')}",
             {"id": group_run_id, "viewer": viewer_id},
         ).fetchone()
         if row is None:
@@ -687,12 +756,14 @@ class GroupRuns:
             )
             where = "(rank, at, public_id) > (%(rank)s, %(at)s, %(last)s)"
         rows = conn.execute(
-            f"SELECT * FROM ({PEOPLE_SQL}) people WHERE {where}"
+            f"SELECT * FROM ({people_sql(self.photo_urls)}) people WHERE {where}"
             " ORDER BY rank, at, public_id LIMIT %(limit)s",
             values,
         ).fetchall()
         total = conn.execute(
-            f"SELECT count(*) AS n FROM ({PEOPLE_SQL}) people", values
+            # How many: no picture needed, whatever the app.
+            f"SELECT count(*) AS n FROM ({people_sql(True)}) people",
+            values,
         ).fetchone()
         assert total is not None
         return rows[:limit], len(rows) > limit, int(total["n"])
@@ -767,9 +838,10 @@ class GroupRuns:
             )
         with self.database.connect() as conn:
             rows = conn.execute(
-                f"SELECT {COLUMNS} FROM group_runs g"
+                f"SELECT {COLUMNS} {FROM_RUNS}"
                 " WHERE g.cancelled_at IS NULL AND g.starts_at > %(over_before)s"
-                f" AND {seen_sql('%(viewer)s')} AND {reads.sql('g.activity')}"
+                f" AND {seen_sql('%(viewer)s')}"
+                f" AND {reads.routes_sql('g.activity', 'g.line IS NOT NULL')}"
                 f" AND {'TRUE' if outings else OLD_APP_SQL}"
                 " AND (g.owner_id = %(viewer)s"
                 f" OR {follows_sql('%(viewer)s', 'g.owner_id')}"
@@ -778,6 +850,13 @@ class GroupRuns:
                 " OR (g.group_id IS NOT NULL"
                 f" AND {group_member_sql('%(viewer)s')})"
                 f" OR {near})"
+                # Of a repeating outing, only its next date (TASK-610, the
+                # user's choice D4); its page and the group's show them all.
+                " AND (g.series_id IS NULL OR NOT EXISTS (SELECT 1"
+                " FROM group_runs gs WHERE gs.series_id = g.series_id"
+                " AND gs.cancelled_at IS NULL AND gs.hidden_at IS NULL"
+                " AND gs.starts_at > %(over_before)s"
+                " AND (gs.starts_at, gs.id) < (g.starts_at, g.id)))"
                 " ORDER BY g.starts_at, g.id LIMIT %(limit)s",
                 values,
             ).fetchall()
@@ -805,9 +884,9 @@ class GroupRuns:
                 "past": PAST_SIZE,
             }
             mine = (
-                f"SELECT {COLUMNS} FROM group_runs g WHERE g.owner_id = %(owner)s"
+                f"SELECT {COLUMNS} {FROM_RUNS} WHERE g.owner_id = %(owner)s"
                 f" AND g.cancelled_at IS NULL AND {seen_sql('%(viewer)s')}"
-                f" AND {reads.sql('g.activity')}"
+                f" AND {reads.routes_sql('g.activity', 'g.line IS NOT NULL')}"
                 f" AND {'TRUE' if outings else OLD_APP_SQL}"
             )
             return self._upcoming_and_past(conn, viewer_id, mine, values)
@@ -853,9 +932,9 @@ class GroupRuns:
             "past": PAST_SIZE,
         }
         chosen = (
-            f"SELECT {COLUMNS} FROM group_runs g WHERE g.group_id = %(group)s"
+            f"SELECT {COLUMNS} {FROM_RUNS} WHERE g.group_id = %(group)s"
             f" AND g.cancelled_at IS NULL AND {seen_sql('%(viewer)s')}"
-            f" AND {reads.sql('g.activity')}"
+            f" AND {reads.routes_sql('g.activity', 'g.line IS NOT NULL')}"
         )
         return self._upcoming_and_past(conn, viewer_id, chosen, values)
 
@@ -914,7 +993,8 @@ class GroupRuns:
                     raise AccountError(422, "invalid_request", EVERYONE_PUBLIC)
                 count = conn.execute(
                     "SELECT count(*) AS n FROM group_runs WHERE owner_id = %s"
-                    " AND cancelled_at IS NULL AND starts_at > %s",
+                    " AND cancelled_at IS NULL AND starts_at > %s"
+                    f" AND {counted_upcoming_sql()}",
                     (user_id, now - OVER_AFTER),
                 ).fetchone()
                 assert count is not None
@@ -1111,8 +1191,10 @@ class GroupRuns:
             conn.execute(
                 "UPDATE group_runs SET title = %s, starts_at = %s, meeting_note = %s,"
                 " description = %s, destination = %s, updated_at = %s,"
-                " reminded_at = CASE WHEN %s THEN NULL ELSE reminded_at END"
-                " WHERE id = %s",
+                " reminded_at = CASE WHEN %s THEN NULL ELSE reminded_at END,"
+                # A date of a repeating outing changed alone: a change of the
+                # whole series leaves it as it is (TASK-610).
+                " series_own = series_id IS NOT NULL WHERE id = %s",
                 (
                     texts.title,
                     body.starts_at,
@@ -1174,25 +1256,68 @@ class GroupRuns:
     ) -> list[_Told]:
         """The upcoming outings `user_id` organised in the group, cancelled
         as it leaves the group or is taken out (GRUPPI.md §6), in the
-        caller's transaction; the pushes to who goes, to send with
-        tell_cancelled once it is over."""
+        caller's transaction; its repeating outings there stop too
+        (TASK-610). The pushes to who goes, to send with tell_cancelled once
+        it is over. Its activities on the group's outings go too: the
+        members no longer see them (TASK-612, «Who was there», the user's
+        choice D5)."""
+        conn.execute(
+            "DELETE FROM group_run_attended a USING group_runs g"
+            " WHERE g.id = a.group_run_id AND a.user_id = %s AND g.group_id = %s",
+            (user_id, group_id),
+        )
+        return self._cancel_of(conn, user_id, group_id, series_only=False)
+
+    def stop_series_of(
+        self, conn: Connection[DictRow], user_id: int, group_id: UUID
+    ) -> list[_Told]:
+        """The repeating outings `user_id` created in the group stopped, and
+        the dates to come of all its series there cancelled, those of a
+        series stopped before included, as it becomes a plain member
+        (TASK-610, the user's choice of 2026-12-16): only the admin and the
+        co-admins have outings that repeat. Its outings alone stay. In the
+        caller's transaction; the pushes for tell_cancelled."""
+        return self._cancel_of(conn, user_id, group_id, series_only=True)
+
+    def _cancel_of(
+        self,
+        conn: Connection[DictRow],
+        user_id: int,
+        group_id: UUID,
+        series_only: bool,
+    ) -> list[_Told]:
+        now = self.now()
+        # No date is made any more; the dates to come are cancelled below.
+        conn.execute(
+            "UPDATE group_run_series SET stopped_at = %s, updated_at = %s"
+            " WHERE owner_id = %s AND group_id = %s AND stopped_at IS NULL",
+            (now, now, user_id, group_id),
+        )
+        only = " AND series_id IS NOT NULL" if series_only else ""
         rows = conn.execute(
             "UPDATE group_runs SET cancelled_at = %s WHERE owner_id = %s"
-            " AND group_id = %s AND cancelled_at IS NULL AND starts_at > %s"
-            " RETURNING id, title",
-            (self.now(), user_id, group_id, self.now()),
+            f" AND group_id = %s AND cancelled_at IS NULL AND starts_at > %s{only}"
+            " RETURNING id, title, series_id, starts_at",
+            (now, user_id, group_id, now),
         ).fetchall()
-        return [
-            _Told(
-                "group_run_cancelled",
-                user_id,
-                _goers(conn, row["id"]),
-                row["id"],
-                row["title"],
-                str(row["id"]),
-            )
-            for row in sorted(rows, key=lambda one: str(one["id"]))
-        ]
+        return _once_per_series(
+            [
+                (
+                    _Told(
+                        "group_run_cancelled",
+                        user_id,
+                        _goers(conn, row["id"]),
+                        row["id"],
+                        row["title"],
+                        str(row["id"]),
+                    ),
+                    row["series_id"],
+                )
+                for row in sorted(
+                    rows, key=lambda one: (one["starts_at"], str(one["id"]))
+                )
+            ]
+        )
 
     def tell_cancelled(self, told: Sequence[_Told]) -> None:
         """The pushes of cancel_outings_of, after the write; never raises."""
@@ -1239,28 +1364,40 @@ class GroupRuns:
 
     def before_account_delete(self, user_id: int) -> None:
         """Who goes to a group run of the account not started yet is told it
-        is cancelled, before the rows go with the account. Never raises: the
-        account is deleted all the same."""
+        is cancelled, before the rows go with the account. Each push reads
+        the organiser's name here, while the account is still there, and
+        not with notify_all on the push thread, which would find it gone
+        (TASK-574); only the sending waits for that thread. Never raises:
+        the account is deleted all the same."""
         try:
+            pusher = self.pusher_of()
+            if pusher is None:
+                return
             with self.database.connect() as conn:
                 rows = conn.execute(
-                    "SELECT id, title FROM group_runs WHERE owner_id = %s"
+                    "SELECT id, title, series_id FROM group_runs WHERE owner_id = %s"
                     " AND cancelled_at IS NULL AND starts_at > %s"
                     " ORDER BY starts_at, id",
                     (user_id, self.now()),
                 ).fetchall()
-                told = [
-                    _Told(
-                        "group_run_cancelled",
-                        user_id,
-                        _goers(conn, row["id"]),
-                        row["id"],
-                        row["title"],
-                        str(row["id"]),
-                    )
-                    for row in rows
-                ]
-            _tell(self.pusher_of, told)
+                told = _once_per_series(
+                    [
+                        (
+                            _Told(
+                                "group_run_cancelled",
+                                user_id,
+                                _goers(conn, row["id"]),
+                                row["id"],
+                                row["title"],
+                                str(row["id"]),
+                            ),
+                            row["series_id"],
+                        )
+                        for row in rows
+                    ]
+                )
+            for event in _events(told):
+                pusher.notify(event)
         except Exception:
             log.exception("group runs: who goes was not told of an account deleted")
 
@@ -1290,6 +1427,9 @@ class GroupRunClock:
     pusher_of: PusherOf
     later: Later = _later
     every_s: float = CHECK_EVERY_S
+    # More work for each round, after the reminders: the next dates of the
+    # repeating outings (TASK-610, group_run_series.install_group_run_series).
+    rounds: list[Callable[[], object]] = field(default_factory=list)
 
     def __post_init__(self) -> None:
         self._lock = threading.Lock()
@@ -1325,6 +1465,11 @@ class GroupRunClock:
                 self.check()
             except Exception:
                 log.exception("group runs: the reminders were not checked")
+            for more in self.rounds:
+                try:
+                    more()
+                except Exception:
+                    log.exception("group runs: a round was not done")
         with self._lock:
             if self._running:
                 self._timer = self.later(self.every_s, self._tick)
@@ -1368,6 +1513,7 @@ def group_runs_of(
         accounts.database,
         accounts.now,
         lambda: getattr(request.app.state, "pusher", None),
+        reads_photo_urls(request),
     )
 
 

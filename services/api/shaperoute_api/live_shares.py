@@ -67,7 +67,7 @@ from shaperoute_api.accounts import (
 )
 from shaperoute_api.activities import CLOCK_AHEAD, RunActivity
 from shaperoute_api.db import Database
-from shaperoute_api.follows import apart_sql, follows_sql
+from shaperoute_api.follows import apart_sql, followed_by_sql
 from shaperoute_api.schemas import ErrorBody
 
 log = logging.getLogger(__name__)
@@ -92,6 +92,13 @@ POINTS_PER_PAGE = 2_000
 VIEWS_PER_MINUTE = 120
 # Points a little older than the link: the fix that came while it was made.
 EARLY_POINT = timedelta(minutes=5)
+# A point stamped more than this ahead of the server is kept at the
+# server's time (TASK-592, review of #2317): the map's looks back
+# (live_map.py) walk a share's points from the newest, and points up to
+# CLOCK_AHEAD ahead would make every look walk the whole share. Refusing
+# them instead would lose the whole live of a phone whose clock is a few
+# minutes ahead: the app drops an update that is refused.
+LIVE_CLOCK_AHEAD = timedelta(minutes=2)
 SWEEP_EVERY_S = 300.0
 # The chat (TASK-468, ADR-0381): people a share goes to in one request, and
 # requests a minute for an account, as the messages' 20 a minute.
@@ -288,14 +295,17 @@ def _ended(row: DictRow, now: datetime) -> bool:
 
 # A signed-in viewer (%(viewer)s) may see the share `s`: its owner; or, not
 # kept apart from the owner, one it was sent to, a follower when the Feed
-# is for the followers, anyone when it is for everyone.
+# is for the followers, anyone when it is for everyone. A follower of
+# before the share began (TASK-592, the user's choice 16): who starts
+# following while it goes on sees the next one, or this one when it is sent
+# to them.
 MAY_SEE_SQL = (
     "(s.user_id = %(viewer)s OR (NOT "
     + apart_sql("%(viewer)s", "s.user_id")
     + " AND (EXISTS (SELECT 1 FROM live_share_recipients r"
     " WHERE r.share_id = s.id AND r.user_id = %(viewer)s)"
     " OR (s.audience_feed = 'followers' AND "
-    + follows_sql("%(viewer)s", "s.user_id")
+    + followed_by_sql("%(viewer)s", "s.user_id", "s.created_at")
     + ") OR s.audience_feed = 'everyone')))"
 )
 
@@ -485,13 +495,18 @@ class LiveShares:
             ).fetchone()
             assert kept is not None
             room = max(0, MAX_POINTS - kept["n"])
-            points = body.points[:room]
+            ahead = now + LIVE_CLOCK_AHEAD
+            points = [
+                p if p.at <= ahead else p.model_copy(update={"at": now})
+                for p in body.points[:room]
+            ]
             if points:
                 with conn.cursor() as cur:
                     cur.executemany(
-                        "INSERT INTO live_share_points (share_id, lat, lon, at)"
-                        " VALUES (%s, %s, %s, %s)",
-                        [(row["id"], p.lat, p.lon, p.at) for p in points],
+                        "INSERT INTO live_share_points"
+                        " (share_id, lat, lon, at, received_at)"
+                        " VALUES (%s, %s, %s, %s, %s)",
+                        [(row["id"], p.lat, p.lon, p.at, now) for p in points],
                     )
             finished = body.state == "finished"
             expires_at = (

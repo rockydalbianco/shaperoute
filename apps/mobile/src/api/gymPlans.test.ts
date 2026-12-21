@@ -123,3 +123,16 @@ test("how a plan adapted to its answers (TASK-488): read; a feel it does not kno
     expect(isGymPlans({ plans: [{ ...liftAndRun, program: broken }] })).toBe(false);
   }
 });
+
+test("a plan with shapes (TASK-600): its table read; a newer table's kept, a wrong one not", () => {
+  const shaped = (plans.plans as GymPlan[])[6];
+  expect(shaped.program?.shapes).toBe("v1");
+  expect(isGymPlans({ plans: [shaped] })).toBe(true);
+  const program = shaped.program!;
+  expect(
+    isGymPlans({ plans: [{ ...shaped, program: { ...program, shapes: "v2" } }] }),
+  ).toBe(true);
+  expect(
+    isGymPlans({ plans: [{ ...shaped, program: { ...program, shapes: 1 } }] }),
+  ).toBe(false);
+});

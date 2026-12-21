@@ -13,7 +13,7 @@ export const sports = [
     steps: [
       {
         title: "Pick a shape",
-        text: "A heart, a star, a cat, a word from A to Z, or the outline of your own photo.",
+        text: "A heart, a star, a cat, a word from A to Z, the outline of your own photo, or a line you draw by hand on the map.",
       },
       {
         title: "Set the distance",
@@ -25,14 +25,14 @@ export const sports = [
       },
       {
         title: "Run it",
-        text: "Follow the voice turn by turn, or take the GPX file to your watch. At the end, save the run and share the drawing.",
+        text: "Follow the voice turn by turn, on your iPhone or on MuW for Apple Watch, or take the GPX file to any watch. At the end, save the run and share the drawing.",
       },
     ],
   },
   {
     id: "bike",
     label: "Bike",
-    facts: ["10 to 30 km", "Cycle paths and open streets", "Speed in km/h"],
+    facts: ["10 to 30 km", "Cycle paths and open streets", "Speed in km/h or mph"],
     steps: [
       {
         title: "Pick a shape",
@@ -48,7 +48,7 @@ export const sports = [
       },
       {
         title: "Ride it",
-        text: "Turns are called ahead of time, and the screen shows your speed in km/h.",
+        text: "Turns are called ahead of time, and the screen shows your speed in km/h or mph.",
       },
     ],
   },
@@ -81,11 +81,15 @@ export const sports = [
 export const pages = [
   {
     name: "Feed",
-    text: "Drawings published by you, by the people you follow and by runners nearby.",
+    text: "Activities and drawings from you, from the people you follow and from athletes nearby.",
   },
   {
     name: "Draw",
     text: "Your shape, your distance, your start. The route is yours to keep or change.",
+  },
+  {
+    name: "Messages",
+    text: "Private conversations with photos, videos and the routes you want to share.",
   },
   {
     name: "Explore",
@@ -93,9 +97,61 @@ export const pages = [
   },
   {
     name: "Profile",
-    text: "Your saved runs, your favourite routes and the drawings you chose to publish.",
+    text: "Your picture in the bar: your activities, favourite routes, gear and the posts you chose to publish.",
   },
 ];
+
+/**
+ * Every sport of the app, in three groups (TASK-589): the names the app
+ * shows, keyed by its activity. A test checks them against
+ * `apps/mobile/src/sports/`, so a new sport of the app is named here too.
+ */
+export const allSports = {
+  title: "29 sports, one app",
+  groups: [
+    {
+      name: "Draw a shape",
+      sports: {
+        running: "Run",
+        walking: "Walk",
+        hiking: "Hike",
+        cycling: "Bike",
+        mountain_biking: "MTB",
+        gravel_biking: "Gravel",
+        inline_skating: "Roller",
+        wheelchair: "Wheelchair & stroller",
+        snowshoeing: "Snowshoes",
+        swimming: "Swim",
+        paddling: "Paddle",
+      },
+    },
+    {
+      name: "Record your track",
+      sports: {
+        skiing: "Ski",
+        xc_skiing: "Cross-country ski",
+        ski_touring: "Ski touring",
+        alpinism: "Mountaineering",
+        paragliding: "Paragliding",
+        sailing: "Sailing",
+        windsurfing: "Windsurf",
+        kitesurfing: "Kitesurf",
+        surfing: "Surf",
+        football: "Football",
+        futsal: "Five-a-side",
+        basketball: "Basketball",
+        golf: "Golf",
+        tennis: "Tennis",
+        padel: "Padel",
+      },
+    },
+    {
+      name: "Train",
+      sports: { gym: "Gym", stretching: "Stretching", yoga: "Yoga" },
+      more: "with your plans, routines and live yoga classes",
+    },
+  ],
+};
 
 /** The filters over «Best drawings». */
 export const postFilters = [

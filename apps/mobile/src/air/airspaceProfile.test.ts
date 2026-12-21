@@ -2,7 +2,7 @@
  * The airspace under the altitude chart (TASK-479 part E3): the volumes
  * whose outline held the pilot in each bar, floor to ceiling.
  */
-import { hasBands, placeSeries, profileBands } from "./airspaceProfile";
+import { placeSeries, profileBands } from "./airspaceProfile";
 import { CHART_BARS } from "./instrument";
 import type { Airspace } from "./openair";
 import { flightOf, pointAt, T0 } from "./syntheticFlight";
@@ -65,7 +65,6 @@ describe("profileBands", () => {
     expect(bands[25][0].floorM).toBe(1000);
     expect(bands[25][0].ceilingM).toBeCloseTo(2895.6, 1);
     expect(bands[25][0].danger).toBe(true);
-    expect(hasBands(bands)).toBe(true);
   });
 
   it("opens a band on a side not known, and uses the ground when known", () => {
@@ -86,14 +85,12 @@ describe("profileBands", () => {
 
   it("has no bands away from every volume, or with no file", () => {
     expect(
-      hasBands(
-        profileBands(
-          places,
-          [square(9000, 9500, { kind: "ground" }, { kind: "unlimited" })],
-          null,
-        ),
-      ),
-    ).toBe(false);
-    expect(hasBands(profileBands(places, [], null))).toBe(false);
+      profileBands(
+        places,
+        [square(9000, 9500, { kind: "ground" }, { kind: "unlimited" })],
+        null,
+      ).flat(),
+    ).toEqual([]);
+    expect(profileBands(places, [], null).flat()).toEqual([]);
   });
 });

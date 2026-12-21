@@ -19,20 +19,36 @@ export const MAX_WATER_MPS = 36;
 export const MAX_STEP_MS = 5_000;
 
 /**
- * The fastest stretch of `track` held for `holdMs`, in metres a second;
- * null when no stretch is that long. Each window is the shortest one, back
- * from a fix, that lasts at least `holdMs`.
+ * Where a reading of the top speed has got to (TASK-557 part E): the next
+ * fix to read, the window it holds and the best so far. Kept between two
+ * fixes of a recording, so a new fix reads that fix alone, not the whole
+ * track again; the numbers are the very ones a whole reading gives.
  */
-export function topSpeedMps(
-  track: Track,
-  holdMs: number = TOP_SPEED_HOLD_MS,
-): number | null {
-  let top: number | null = null;
-  // The fix the window starts from, and what it holds.
-  let back = 0;
-  let metres = 0;
-  let ms = 0;
-  for (let index = 1; index < track.fixes.length; index += 1) {
+export type TopSpeedScan = {
+  readonly holdMs: number;
+  /** The next fix to read. */
+  index: number;
+  /** The fix the window starts from, and what it holds. */
+  back: number;
+  metres: number;
+  ms: number;
+  top: number | null;
+};
+
+/** A reading of the top speed held for `holdMs`, from the first fix. */
+export function topSpeedScan(holdMs: number = TOP_SPEED_HOLD_MS): TopSpeedScan {
+  return { holdMs, index: 1, back: 0, metres: 0, ms: 0, top: null };
+}
+
+/**
+ * `scan` carried on over the fixes of `track` it has not read: the same
+ * scan, changed. `track` must be the one it read, grown at its end.
+ */
+export function scanTopSpeed(scan: TopSpeedScan, track: Track): TopSpeedScan {
+  const { holdMs } = scan;
+  let { back, metres, ms, top } = scan;
+  let index = scan.index;
+  for (; index < track.fixes.length; index += 1) {
     const step = stepAt(track, index);
     const jump =
       track.fixes[index].gap === true ||
@@ -64,5 +80,22 @@ export function topSpeedMps(
       }
     }
   }
-  return top;
+  scan.index = index;
+  scan.back = back;
+  scan.metres = metres;
+  scan.ms = ms;
+  scan.top = top;
+  return scan;
+}
+
+/**
+ * The fastest stretch of `track` held for `holdMs`, in metres a second;
+ * null when no stretch is that long. Each window is the shortest one, back
+ * from a fix, that lasts at least `holdMs`.
+ */
+export function topSpeedMps(
+  track: Track,
+  holdMs: number = TOP_SPEED_HOLD_MS,
+): number | null {
+  return scanTopSpeed(topSpeedScan(holdMs), track).top;
 }

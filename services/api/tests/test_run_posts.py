@@ -50,8 +50,8 @@ def no_place(url: str) -> Any:
 
 
 @pytest.fixture
-def client(database_url: str) -> TestClient:
-    database = Database(database_url)
+def client(migrated_database_url: str) -> TestClient:
+    database = Database(migrated_database_url)
     database.migrate()
     return TestClient(
         create_app(

@@ -29,6 +29,10 @@ import { forgetChallenges } from "./useChallenge";
 import { forgetPersonal } from "./usePersonal";
 import { forgetTeams } from "./useTeams";
 
+// Contests on, as before TASK-578 turned them off (contestsOn.ts): these
+// tests say what a contest shows. Off is in contest/contestsOff.test.tsx.
+jest.mock("../contest/contestsOn", () => ({ CONTESTS_ON: true }));
+
 // The phone's documents folder, in memory: the catalog.
 jest.mock("expo-file-system", () => {
   const files = new Map<string, string>();

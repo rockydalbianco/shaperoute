@@ -1,4 +1,4 @@
-import type { GroupRole, MessageAttachment, Person } from "./index.ts";
+import type { GroupRole, MessageAttachment, Person, RunActivity } from "./index.ts";
 
 /**
  * The chat of a group (TASK-495 part E, ADR-0402 precisazione E,
@@ -20,7 +20,18 @@ export const GROUP_MESSAGE_MAX_LENGTH = 1000;
 export interface GroupMessageRequest {
   text: string;
   attachment?: { media_id: string } | null;
+  /**
+   * The phone's key of this message (TASK-569, ADR-0445), made when «Send»
+   * is pressed: sent again with a try after a timeout, the API gives back
+   * the message made the first time, with no second push. Matches
+   * CLIENT_KEY_PATTERN; left out, every send is a new message. Only for an
+   * API with migration 0107: an API of before answers 422 to it.
+   */
+  client_key?: string;
 }
+
+/** The form of a phone's key (TASK-569): 8 to 64 letters, digits, - or _. */
+export const CLIENT_KEY_PATTERN = /^[A-Za-z0-9_-]{8,64}$/;
 
 /**
  * What an app says in the header X-MuW-Reads when it shows the pictures of
@@ -60,6 +71,9 @@ export interface GroupChatGroup {
   /** GET /groups/{id}/photo?v=…, a new address for a new photo; null
    * without one. Absent from an API of before (TASK-543). */
   photo_url?: string | null;
+  /** The group's sports, for its sign when it has no photo (TASK-540 S).
+   * Absent from an API of before: the sign is then the plain one. */
+  sports?: RunActivity[];
 }
 
 /** GET /groups/{id}/messages: a page, the latest first. */

@@ -2,9 +2,12 @@ import session from "@shaperoute/shared-types/fixtures/session.json";
 import type { NotificationsRequest, User } from "@shaperoute/shared-types";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { useState } from "react";
+import { type StyleProp, StyleSheet, type ViewStyle } from "react-native";
 
 import { saveLanguageChoice } from "../i18n/language";
+import { color, space } from "../theme/tokens";
 import { NotificationsSetting } from "./NotificationsSetting";
+import { InSettingsGroup } from "./settingsGroup";
 
 jest.mock("expo-notifications");
 
@@ -236,4 +239,60 @@ test("while the phone asks, the switch shows on and busy", async () => {
   );
   expect(change).toHaveBeenCalledWith({ push: true });
   expect(push()).toBeChecked();
+});
+
+type Json = {
+  type: string;
+  props: Record<string, unknown>;
+  children: (Json | string)[] | null;
+};
+
+/** Every node of `tree` (and below) that `keep` takes. */
+function nodesOf(tree: Json | Json[] | null, keep: (node: Json) => boolean): Json[] {
+  if (tree === null) {
+    return [];
+  }
+  if (Array.isArray(tree)) {
+    return tree.flatMap((node) => nodesOf(node, keep));
+  }
+  const below = (tree.children ?? []).filter(
+    (child): child is Json => typeof child !== "string",
+  );
+  return [
+    ...(keep(tree) ? [tree] : []),
+    ...below.flatMap((node) => nodesOf(node, keep)),
+  ];
+}
+
+/** The lines between rows: one device pixel of `hairline`, and how far in. */
+function lineInsets(
+  tree: Json | Json[] | null = screen.toJSON() as unknown as Json | null,
+) {
+  return nodesOf(tree, (node) => {
+    const style = StyleSheet.flatten(node.props.style as StyleProp<ViewStyle>) ?? {};
+    return (
+      node.type === "View" &&
+      style.height === StyleSheet.hairlineWidth &&
+      style.backgroundColor === color.hairline
+    );
+  }).map(
+    (node) =>
+      StyleSheet.flatten(node.props.style as StyleProp<ViewStyle>).marginHorizontal,
+  );
+}
+
+test("alone, the lines between the switches are set in, as before", async () => {
+  await show();
+  expect(lineInsets()).toEqual([space.md, space.md]);
+});
+
+test("in a card of «Settings» the lines run from edge to edge (TASK-523 C2)", async () => {
+  await render(
+    <InSettingsGroup.Provider value={true}>
+      <AsInTheApp user={off} change={jest.fn(async () => null)} />
+    </InSettingsGroup.Provider>,
+  );
+  expect(lineInsets()).toEqual([undefined, undefined]);
+  expect(screen.getAllByRole("switch")).toHaveLength(3);
+  expect(screen.getByText(NOTE)).toBeOnTheScreen();
 });

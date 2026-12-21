@@ -1,12 +1,12 @@
-import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { Modal, StyleSheet, View } from "react-native";
 import {
   initialWindowMetrics,
   SafeAreaProvider,
   SafeAreaView,
 } from "react-native-safe-area-context";
 
-import { t } from "../i18n";
-import { color, fontSize, fontWeight, MIN_TAP_SIZE, space } from "../theme/tokens";
+import { color, space } from "../theme/tokens";
+import { CloseButton } from "../ui/CloseButton";
 import { NutritionPage } from "./NutritionPage";
 
 type Props = {
@@ -34,15 +34,7 @@ export function NutritionWindow({ open, onClose }: Props) {
         <SafeAreaProvider initialMetrics={initialWindowMetrics}>
           <SafeAreaView style={styles.page} edges={["top", "left", "right"]}>
             <View style={styles.bar}>
-              <Pressable
-                style={styles.close}
-                onPress={onClose}
-                accessibilityRole="button"
-                accessibilityLabel={t("Close")}
-                testID="nutrition-close"
-              >
-                <Text style={styles.closeMark}>✕</Text>
-              </Pressable>
+              <CloseButton onPress={onClose} testID="nutrition-close" />
             </View>
             <NutritionPage />
           </SafeAreaView>
@@ -61,16 +53,5 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "flex-end",
     paddingHorizontal: space.sm,
-  },
-  close: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  closeMark: {
-    color: color.textMuted,
-    fontSize: fontSize.input,
-    fontWeight: fontWeight.semibold,
   },
 });

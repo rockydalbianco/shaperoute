@@ -138,12 +138,13 @@ def test_a_run_shorter_than_a_distance_has_no_best_of_it() -> None:
 
 def test_a_run_has_its_bests_of_every_sport() -> None:
     # 20 km at 30 km/h: on foot faster than the jump of a step, by bike not.
-    # An MTB and a gravel ride have a ride's, of their own (TASK-378); a
+    # An MTB and a gravel ride have a ride's, of their own (TASK-378), an
+    # e-bike ride too (TASK-605); a
     # skate a run's distances, of its own, a GPS jump at 60 km/h (TASK-380).
     found = run_bests(line((250, 30, 80)), [])
     assert {(b.sport, b.distance) for b in found} == {
         (sport, distance)
-        for sport in ("cycling", "mountain_biking", "gravel_biking")
+        for sport in ("cycling", "mountain_biking", "gravel_biking", "e_biking")
         for distance in ("10k", "20k")
     } | {("inline_skating", "5k"), ("inline_skating", "10k")}
 
@@ -172,8 +173,8 @@ class WallClock:
 
 
 @pytest.fixture
-def database(database_url: str) -> Database:
-    database = Database(database_url)
+def database(migrated_database_url: str) -> Database:
+    database = Database(migrated_database_url)
     database.migrate()
     return database
 

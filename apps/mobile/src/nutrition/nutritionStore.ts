@@ -1,11 +1,10 @@
-import { File, Paths } from "expo-file-system";
-
 import { type Diary, diaryFrom, diaryOfMonth } from "./diary";
 import { type EnergyEdits, energyEditsFrom, NO_EDITS } from "./energyEdits";
 import { type OwnFoods, ownFoodsFrom } from "./ownFoods";
 import { type OwnRecipes, ownRecipesFrom } from "./ownRecipes";
 import { targetOf } from "./ownTarget";
 import { isEmptyPlan, planFrom, type WeekPlan } from "./plan";
+import { keptDocument } from "../storage/keptValue";
 import { type Purpose, purposeOf } from "./targetEstimate";
 
 /**
@@ -96,34 +95,18 @@ export function settingsFrom(data: unknown): NutritionSettings {
   };
 }
 
-/** What the file `name` holds; null when there is none or it does not read. */
+/** What the file `name` holds; null when neither it nor its copy reads.
+ * Each file is written through a copy beside it (TASK-566): a write cut
+ * short leaves what was there before. */
 function read(name: string): unknown {
-  try {
-    const file = new File(Paths.document, name);
-    return file.exists ? (JSON.parse(file.textSync()) as unknown) : null;
-  } catch {
-    return null;
-  }
+  return keptDocument(name).load();
 }
 
-/** Keeps `value` in the file `name`, or removes the file for null. Whether
- * the phone kept it: a full phone refuses, and what is on the screen then
- * holds only while the app is open. */
+/** Keeps `value` in the file `name`, or removes the file and its copy for
+ * null. Whether the phone kept it: a full phone refuses, and what is on the
+ * screen then holds only while the app is open. */
 function write(name: string, value: unknown): boolean {
-  try {
-    const file = new File(Paths.document, name);
-    if (value === null) {
-      if (file.exists) {
-        file.delete();
-      }
-    } else {
-      file.create({ overwrite: true });
-      file.write(JSON.stringify(value));
-    }
-    return true;
-  } catch {
-    return false;
-  }
+  return keptDocument(name).save(value);
 }
 
 export function loadOwnFoods(): OwnFoods {

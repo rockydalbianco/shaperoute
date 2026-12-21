@@ -55,7 +55,14 @@ export function MessageMedia({ attachment, apiUrl, token, apiKey }: Props) {
     return <LiveMessageCard card={withLive.live ?? null} />;
   }
   if (attachment.kind === "post") {
-    return <PostCard post={attachment.post ?? null} />;
+    return (
+      <PostCard
+        post={attachment.post ?? null}
+        apiUrl={apiUrl}
+        token={token}
+        apiKey={apiKey}
+      />
+    );
   }
   if (attachment.kind === "drawing") {
     const card = attachment.drawing;

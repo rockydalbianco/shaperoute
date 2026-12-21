@@ -18,7 +18,7 @@ import pytest
 from test_nearby_starts import ORIGIN, GridSource, LoopJob, _grid, _latlon
 
 from route_engine.geo import LatLon
-from route_engine.nearby_starts import OneGraph, _Workers, plan_nearby
+from route_engine.nearby_starts import OneGraph, _start_context, _Workers, plan_nearby
 from route_engine.network import BBox, Graph
 from route_engine.optimizer import Plan, ShapeNotDrawableError
 
@@ -139,7 +139,7 @@ def test_a_start_refused_at_once_does_not_wait_for_the_nearby_ones() -> None:
 def test_the_processes_that_started_are_stopped_when_one_does_not(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    process = multiprocessing.get_context("spawn").Process
+    process = _start_context().Process
     start = process.start
     started: list[Any] = []
 

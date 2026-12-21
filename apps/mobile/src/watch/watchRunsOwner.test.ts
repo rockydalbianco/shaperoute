@@ -37,6 +37,7 @@ const FREE = TRACKS.valid[1].json;
 function doors(): WatchRunDoors {
   let kept: unknown[] = [];
   let now = 1000;
+  const starts = new Map<string, number>();
   return {
     store: {
       load: () => kept as never[],
@@ -45,7 +46,15 @@ function doors(): WatchRunDoors {
         return true;
       },
     },
-    read: (url) => (url.startsWith("file:///") ? JSON.stringify(FREE) : null),
+    // Each file a workout of its own, started at its own moment (ADR-0455).
+    read: (url) => {
+      if (!url.startsWith("file:///")) {
+        return null;
+      }
+      const at = starts.get(url) ?? starts.size;
+      starts.set(url, at);
+      return JSON.stringify({ ...FREE, startedAtMs: Number(FREE.startedAtMs) + at });
+    },
     remove: () => {},
     notify: () => Promise.resolve(),
     now: () => (now += 1000),

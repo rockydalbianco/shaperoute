@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Literal
 
 from route_engine.activities import ENGINE_ACTIVITIES, ENGINE_ONLY, running
 from route_engine.directions import Direction
+from route_engine.quality import PREFERENCES
 from route_engine.shapes import SUPPORTED_SHAPES, in_pieces
 from route_engine.words import (
     LETTER_DISTANCE_M,
@@ -88,6 +90,9 @@ PEN_UP_WITHOUT_PIECES = f"{PEN_UP_WITHOUT_WORD}, or the pieces of a shape"
 # the same text: the API says it): on the roads the search decides where it
 # fits.
 NEAR_ON_WATER_ONLY = "a shape is placed near a point only on the water"
+# What a request may prefer of its roads (TASK-601, ADR-0467): never the
+# values asked, which may be anything.
+PREFER_VALUES = f"prefer takes only: {', '.join(sorted(PREFERENCES))}"
 
 
 # The turns of a swim (TASK-323, swim_turns.py): data of the contract, as
@@ -150,8 +155,14 @@ class RouteRequest:
     # shape, as many laps as that make the distance. None: the fewest it
     # fits in.
     laps: int | None = None
+    # What the roads should be, beside the shape (TASK-601, ADR-0467): some
+    # of quality.PREFERENCES, kept sorted and once each. Empty, the default,
+    # weighs the roads by their length alone, as before; the roads of the
+    # water and of the snow are never weighed.
+    prefer: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
+        object.__setattr__(self, "prefer", check_prefer(self.prefer))
         check_start(self.start)
         check_distance(self.distance_m, self.activity)
         if (self.shape is None) == (self.word is None):
@@ -194,12 +205,33 @@ class RouteRequest:
 # runs them for an outline read from a file (TASK-032).
 
 
+# Farther north or south the plane tangent at the start divides by a cosine
+# near 0 (geo.local_to_latlon): at a pole the box of the area is 1e14 degrees
+# of longitude wide and its download fails. Nobody runs there: Alert, the
+# northernmost place lived in, is at 82.5 (TASK-570).
+MAX_START_LAT = 85.0
+
+
 def check_start(start: tuple[float, float]) -> None:
     lat, lon = start
-    if not -90.0 <= lat <= 90.0:
-        raise InvalidRequestError(f"latitude must be between -90 and 90, got {lat}")
+    if not -MAX_START_LAT <= lat <= MAX_START_LAT:
+        raise InvalidRequestError(
+            f"latitude must be between -{MAX_START_LAT:g} and {MAX_START_LAT:g}, "
+            f"got {lat}"
+        )
     if not -180.0 <= lon <= 180.0:
         raise InvalidRequestError(f"longitude must be between -180 and 180, got {lon}")
+
+
+def check_prefer(prefer: Iterable[str]) -> tuple[str, ...]:
+    """`prefer` sorted, each once; InvalidRequestError for a value that is
+    not one of quality.PREFERENCES, saying which are, not what was asked."""
+    if isinstance(prefer, str):
+        raise InvalidRequestError(PREFER_VALUES)
+    wanted = tuple(prefer)
+    if not all(isinstance(value, str) and value in PREFERENCES for value in wanted):
+        raise InvalidRequestError(PREFER_VALUES)
+    return tuple(sorted(set(wanted)))
 
 
 def check_distance(distance_m: int, activity: str = "running") -> None:

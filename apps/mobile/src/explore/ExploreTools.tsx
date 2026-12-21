@@ -6,6 +6,7 @@ import { t } from "../i18n";
 import { sendSignal } from "../api/signals";
 import { featuredPlace, keepFeaturedPlace } from "../engine/aheadZones";
 import type { Place } from "../places/photon";
+import { keyboardTone } from "../theme/keyboardTone";
 import {
   color,
   fontSize,
@@ -218,7 +219,7 @@ export function CityPicker({
         placeholderTextColor={color.textFaint}
         returnKeyType="search"
         onSubmitEditing={submit}
-        keyboardAppearance="dark"
+        keyboardAppearance={keyboardTone}
         autoCorrect={false}
         accessibilityLabel={t("Type a city or a place")}
       />

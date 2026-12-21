@@ -55,14 +55,13 @@ export function AdaptQuestion({
         <Text style={styles.note}>
           {t("Next time the plan adjusts to your answer.")}
         </Text>
-        <View style={styles.choices} accessibilityRole="radiogroup">
+        <View style={styles.choices}>
           {FEELS.map((one) => (
             <Pressable
               key={one.feel}
               style={({ pressed }) => [styles.choice, pressed && styles.pressed]}
               onPress={() => onFeel(one.feel)}
-              accessibilityRole="radio"
-              accessibilityState={{ selected: false }}
+              accessibilityRole="button"
               accessibilityLabel={`${t(one.title)}, ${t(one.note)}`}
               testID={`adapt-${one.feel}`}
             >

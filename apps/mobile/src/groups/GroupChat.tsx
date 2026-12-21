@@ -19,7 +19,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { sessionEnded } from "../account/messages";
 import type { AccountOutcome } from "../api/accounts";
 import { uploadMedia, type Upload } from "../api/messageMedia";
-import { personPhotoUri } from "../api/people";
+import { messageOf } from "../api/messages";
+import { personPhotoSource } from "../api/people";
 import { t } from "../i18n";
 import { type AttachKind, AttachButton } from "../messages/AttachButton";
 import { AttachmentPreview, type DraftStatus } from "../messages/AttachmentPreview";
@@ -36,7 +37,7 @@ import { MessageMedia } from "../messages/MessageMedia";
 import { dayTitle, opensDay, timeLabel } from "../messages/messageTime";
 import { useMessagesDoor } from "../messages/messagesDoor";
 import { type MessageFile, pickMessageFile } from "../messages/pickMessageMedia";
-import { Avatar } from "../profile/Avatar";
+import { PersonPhoto } from "../profile/PersonPhoto";
 import { useFollowsDoor } from "../social/followsDoor";
 import {
   color,
@@ -46,6 +47,7 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { BackButton } from "../ui/BackButton";
 import { useBackCloses } from "../ui/backLayers";
 import { EdgeKeyboardAvoidingView, useEdgeBack } from "../ui/EdgeBack";
 import { GroupPicture } from "./GroupCard";
@@ -54,6 +56,7 @@ import {
   fetchNewGroupMessages,
   groupChatProblem,
   groupMessageTextProblem,
+  newClientKey,
   readGroupChat,
   sendGroupMessage,
 } from "./groupChatApi";
@@ -156,6 +159,14 @@ export function GroupChat({
   const changed = useRef(0);
   // A message sent: the questions go fast again, from now.
   const wake = useRef(() => {});
+  // The key of the message not yet answered (TASK-569 part E): the same
+  // words and photo sent again keep it, so a try after an answer lost on
+  // the way gets the message kept instead of a second one.
+  const unanswered = useRef<{
+    text: string;
+    mediaId: string | null;
+    key: string;
+  } | null>(null);
   const options = { fetchFn, key: apiKey };
   const { fastMs, slowMs, slowestMs, slowAfterMs, slowestAfterMs, pageEveryMs } =
     rhythm;
@@ -392,6 +403,19 @@ export function GroupChat({
     }));
   }
 
+  /** The key of these words and photo: the one not yet answered when it is
+   * the same message, a new one when anything changed. */
+  function keyOf(words: string, mediaId: string | null): string {
+    const was = unanswered.current;
+    const kept = messageOf(words);
+    if (was !== null && was.text === kept && was.mediaId === mediaId) {
+      return was.key;
+    }
+    const key = newClientKey();
+    unanswered.current = { text: kept, mediaId, key };
+    return key;
+  }
+
   function send() {
     if (token === null || apiUrl === null || held === null) {
       return;
@@ -403,13 +427,15 @@ export function GroupChat({
     }
     setSending(true);
     setProblem(null);
-    void sendGroupMessage(apiUrl, token, groupId, text, null, options).then(
+    const key = keyOf(text, null);
+    void sendGroupMessage(apiUrl, token, groupId, text, null, key, options).then(
       (outcome) => {
         setSending(false);
         if (outcome.kind !== "ok") {
           failed(outcome);
           return;
         }
+        unanswered.current = null;
         setText("");
         added(outcome.value);
       },
@@ -469,12 +495,14 @@ export function GroupChat({
       groupId,
       draft.text,
       mediaId,
+      keyOf(draft.text, mediaId),
       options,
     );
     if (outcome.kind !== "ok") {
       fail(outcome, mediaId);
       return;
     }
+    unanswered.current = null;
     setDraft(null);
     added(outcome.value);
   }
@@ -550,14 +578,7 @@ export function GroupChat({
       {edge.shade}
       <View style={[styles.inside, padding]}>
         <View style={styles.titleRow}>
-          <Pressable
-            style={styles.back}
-            onPress={onBack}
-            accessibilityRole="button"
-            accessibilityLabel={t("Back")}
-          >
-            <Text style={styles.backText}>←</Text>
-          </Pressable>
+          <BackButton onPress={onBack} />
           {group !== null && (
             <Pressable
               style={({ pressed }) => [styles.titleTap, pressed && styles.pressed]}
@@ -566,7 +587,10 @@ export function GroupChat({
               accessibilityHint={t("Opens the group's page")}
               testID="group-chat-title"
             >
-              <GroupPicture group={{ ...group, sports: [] }} size={PICTURE_SIDE} />
+              <GroupPicture
+                group={{ ...group, sports: group.sports ?? [] }}
+                size={PICTURE_SIDE}
+              />
               <Text style={styles.title} accessibilityRole="header" numberOfLines={1}>
                 {group.name}
               </Text>
@@ -584,7 +608,10 @@ export function GroupChat({
             {shown.messages.length === 0 ? (
               // Outside the list: an inverted list shows its empty part upside down.
               <View style={[styles.messages, styles.empty]} testID="group-chat-empty">
-                <GroupPicture group={{ ...shown.group, sports: [] }} size={64} />
+                <GroupPicture
+                  group={{ ...shown.group, sports: shown.group.sports ?? [] }}
+                  size={64}
+                />
                 <Text style={styles.emptyLine}>
                   {t("No messages yet. Say hi to the group.")}
                 </Text>
@@ -759,10 +786,10 @@ const Bubble = memo(function Bubble({
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
         >
-          <Avatar
-            name={message.sender.username}
+          <PersonPhoto
+            person={message.sender}
             size={SENDER_SIDE}
-            photo={personPhotoUri(message.sender)}
+            source={personPhotoSource(apiUrl, token, message.sender, apiKey)}
           />
           <Text style={styles.senderName} numberOfLines={1}>
             {message.sender.username}
@@ -815,20 +842,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: space.md,
-  },
-  back: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    borderRadius: radius.pill,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: color.surfaceRaised,
-    borderWidth: 1,
-    borderColor: color.borderStrong,
-  },
-  backText: {
-    color: color.text,
-    fontSize: fontSize.title,
   },
   titleTap: {
     flex: 1,

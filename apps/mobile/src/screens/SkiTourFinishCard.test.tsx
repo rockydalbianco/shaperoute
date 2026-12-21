@@ -189,7 +189,7 @@ test("«Changeover» marks one by hand, «Resume» ends it, and the end of the t
   );
   expect(screen.getByText("Skins off")).toBeOnTheScreen();
   expect(
-    screen.getByLabelText(/^Skins off, from \d\d:30, for 3 min$/),
+    screen.getByLabelText(/^Skins off, from \d{1,2}:30 [AP]M, for 3 min$/),
   ).toBeOnTheScreen();
 });
 

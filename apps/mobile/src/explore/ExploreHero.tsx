@@ -160,22 +160,34 @@ export function ExploreHero({
   );
 }
 
-function Subtitle({ count, cities, fallback }: Omit<Props, "testID">) {
-  if (count !== null && cities !== null) {
-    const said = t("{count} drawings in {cities} cities · the nearest first", {
-      count,
-      cities,
-    });
-    const marked = t("{count} drawings in {cities} cities · the nearest first", {
-      count: COUNT_MARK,
-      cities: CITIES_MARK,
-    });
-    return <Counting marked={marked} said={said} numbers={{ count, cities }} />;
+/** The sentence under the title, with `values` where the numbers go: «1
+ * drawing in 1 city», «12 drawings in 1 city · the nearest first», and no
+ * «the nearest first» for a single drawing (TASK-571 part D2, texts the user
+ * approved on 2026-12-05). The real numbers choose it, not the ones counting. */
+function sentence(
+  count: number,
+  cities: number | null,
+  values: { count: number | string; cities: number | string },
+): string {
+  if (cities !== null) {
+    if (count === 1 && cities === 1) {
+      return t("{count} drawing in {cities} city", values);
+    }
+    if (cities === 1) {
+      return t("{count} drawings in {cities} city · the nearest first", values);
+    }
+    return t("{count} drawings in {cities} cities · the nearest first", values);
   }
+  return count === 1
+    ? t("{count} drawing", values)
+    : t("{count} drawings · the nearest first", values);
+}
+
+function Subtitle({ count, cities, fallback }: Omit<Props, "testID">) {
   if (count !== null) {
-    const said = t("{count} drawings · the nearest first", { count });
-    const marked = t("{count} drawings · the nearest first", { count: COUNT_MARK });
-    return <Counting marked={marked} said={said} numbers={{ count, cities: null }} />;
+    const said = sentence(count, cities, { count, cities: cities ?? "" });
+    const marked = sentence(count, cities, { count: COUNT_MARK, cities: CITIES_MARK });
+    return <Counting marked={marked} said={said} numbers={{ count, cities }} />;
   }
   if (fallback !== null) {
     return (

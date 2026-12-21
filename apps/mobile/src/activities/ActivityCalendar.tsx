@@ -26,6 +26,7 @@ import { phoneMonth, phoneTimeZone } from "../api/gymCalendar";
 import { shiftMonth } from "../api/gymLeaderboard";
 import { monthGrid } from "../gym/GymCalendar";
 import { monthLabel } from "../gym/Leaderboard";
+import { calendarDayLabel } from "./calendarDay";
 import { t } from "../i18n";
 import { PersonalBests } from "../profile/PersonalBests";
 import { DrawingsContext, useDrawingsDoor } from "../social/drawingsDoor";
@@ -342,7 +343,7 @@ function CalendarPage({
                   accessibilityRole="button"
                   accessibilityLabel={
                     any
-                      ? `${day} ${monthLabel(month)}, ${done
+                      ? `${calendarDayLabel(day, month)}, ${done
                           .map((one) => sportName(one.activity))
                           .join(", ")}`
                       : undefined

@@ -71,6 +71,20 @@ export const GYM_EXERCISES: readonly GymExercise[] = [
     "Presse pectorale",
     "Press de pecho en máquina",
   ]),
+  exercise("incline_chest_press_machine", "chest", "load", [
+    "Incline chest press machine",
+    "Chest press inclinata",
+    "Schrägbrustpresse",
+    "Presse pectorale inclinée",
+    "Press inclinado en máquina",
+  ]),
+  exercise("smith_bench_press", "chest", "load", [
+    "Smith machine bench press",
+    "Panca piana al multipower",
+    "Bankdrücken an der Multipresse",
+    "Développé couché à la Smith machine",
+    "Press de banca en máquina Smith",
+  ]),
   exercise("pec_deck", "chest", "load", [
     "Pec deck",
     "Pectoral machine",
@@ -98,6 +112,13 @@ export const GYM_EXERCISES: readonly GymExercise[] = [
     "Dips",
     "Dips",
     "Fondos",
+  ]),
+  exercise("assisted_dip", "chest", "load", [
+    "Assisted dip machine",
+    "Dip assistiti",
+    "Dipmaschine mit Unterstützung",
+    "Dips assistés",
+    "Fondos asistidos",
   ]),
   exercise("deadlift", "back", "load", [
     "Deadlift",
@@ -176,12 +197,26 @@ export const GYM_EXERCISES: readonly GymExercise[] = [
     "Pull-over à la poulie",
     "Pullover en polea",
   ]),
+  exercise("pullover_machine", "back", "load", [
+    "Pullover machine",
+    "Pullover alla macchina",
+    "Pullover-Maschine",
+    "Pull-over à la machine",
+    "Pullover en máquina",
+  ]),
   exercise("back_extension", "back", "bodyweight", [
     "Back extension",
     "Hyperextension",
     "Rückenstrecker",
     "Extension lombaire",
     "Hiperextensiones",
+  ]),
+  exercise("back_extension_machine", "back", "load", [
+    "Back extension machine",
+    "Lombari alla macchina",
+    "Rückenstrecker-Maschine",
+    "Extension lombaire à la machine",
+    "Extensión lumbar en máquina",
   ]),
   exercise("superman", "back", "bodyweight", [
     "Superman",
@@ -246,6 +281,13 @@ export const GYM_EXERCISES: readonly GymExercise[] = [
     "Leg curl",
     "Curl femoral",
   ]),
+  exercise("seated_leg_curl", "legs", "load", [
+    "Seated leg curl",
+    "Leg curl seduto",
+    "Beinbeuger sitzend",
+    "Leg curl assis",
+    "Curl femoral sentado",
+  ]),
   exercise("romanian_deadlift", "legs", "load", [
     "Romanian deadlift",
     "Stacco rumeno",
@@ -281,6 +323,13 @@ export const GYM_EXERCISES: readonly GymExercise[] = [
     "Hip thrust",
     "Hip thrust",
   ]),
+  exercise("hip_thrust_machine", "legs", "load", [
+    "Hip thrust machine",
+    "Hip thrust alla macchina",
+    "Hip-Thrust-Maschine",
+    "Hip thrust à la machine",
+    "Hip thrust en máquina",
+  ]),
   exercise("glute_bridge", "legs", "bodyweight", [
     "Glute bridge",
     "Ponte glutei",
@@ -294,6 +343,13 @@ export const GYM_EXERCISES: readonly GymExercise[] = [
     "Gesäßmaschine",
     "Machine à fessiers",
     "Máquina de glúteos",
+  ]),
+  exercise("cable_glute_kickback", "legs", "load", [
+    "Cable glute kickback",
+    "Slanci dietro ai cavi",
+    "Kickback am Kabelzug",
+    "Kickback à la poulie",
+    "Patada de glúteo en polea",
   ]),
   exercise("hip_abduction", "legs", "load", [
     "Hip abduction machine",
@@ -350,6 +406,20 @@ export const GYM_EXERCISES: readonly GymExercise[] = [
     "Seitheben",
     "Élévations latérales",
     "Elevaciones laterales",
+  ]),
+  exercise("lateral_raise_machine", "shoulders", "load", [
+    "Lateral raise machine",
+    "Alzate laterali alla macchina",
+    "Seitheben an der Maschine",
+    "Élévations latérales à la machine",
+    "Elevaciones laterales en máquina",
+  ]),
+  exercise("cable_lateral_raise", "shoulders", "load", [
+    "Cable lateral raise",
+    "Alzate laterali ai cavi",
+    "Seitheben am Kabelzug",
+    "Élévation latérale à la poulie",
+    "Elevación lateral en polea",
   ]),
   exercise("front_raise", "shoulders", "load", [
     "Front raise",
@@ -511,6 +581,13 @@ export const GYM_EXERCISES: readonly GymExercise[] = [
     "Russian Twist",
     "Russian twist",
     "Giro ruso",
+  ]),
+  exercise("torso_rotation_machine", "core", "load", [
+    "Torso rotation machine",
+    "Torsioni del busto alla macchina",
+    "Rotationsmaschine",
+    "Rotation du buste à la machine",
+    "Rotación de tronco en máquina",
   ]),
   exercise("ab_wheel", "core", "bodyweight", [
     "Ab wheel",

@@ -1,7 +1,7 @@
 import readingExample from "@shaperoute/shared-types/fixtures/food-photo-reading.json";
 
 import type { Food } from "../foods";
-import { matchFood, portionsOf, rowsKcal, rowsOf, singular } from "./matchFoods";
+import { matchFood, portionsOf, rowsOf, singular } from "./matchFoods";
 
 // From what the model saw to foods of the table (TASK-489 part M). The
 // names are the ones `qwen3-vl:2b` gave in the measure of M1 (docs/AI.md,
@@ -111,12 +111,6 @@ test("the fixture's list becomes lines, portions and calories counted by the app
     ["Pasta, cooked", 180],
     ["Tomato sauce", 90],
   ]);
-  const [pasta, sauce] = portions.map((portion) => portion.food);
-  expect(rowsKcal(rows)).toBeCloseTo(
-    pasta.kcalPer100g * 1.8 + sauce.kcalPer100g * 0.9,
-    6,
-  );
-  expect(rowsKcal([])).toBe(0);
 });
 
 test("the foods can be another list; grams that are no portion write nothing", () => {

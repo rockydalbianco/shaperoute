@@ -23,6 +23,9 @@ import { useMessagesDoor } from "../messages/messagesDoor";
 import { isTrackless } from "../activities/snow";
 import { GymSharePicture } from "../gym/GymSharePicture";
 import { PoolSharePicture } from "../pool/PoolSharePicture";
+import { MatchSharePicture } from "../match/MatchSharePicture";
+import { isMatchSport } from "../match/matchSport";
+import { useMatchPost } from "../match/useMatchPost";
 import { isPoolLine } from "../pool/PoolTile";
 import { t } from "../i18n";
 import type { ImageSource } from "../route/pickImage";
@@ -50,7 +53,7 @@ import {
   toolsOf,
 } from "./editor/shareEditor";
 import { ToolBar } from "./editor/ToolBar";
-import { TrackPlacement } from "./editor/TrackPlacement";
+import { PlacedTrackPhoto } from "./editor/PlacedTrackPhoto";
 import { VideoPanel } from "./editor/VideoPanels";
 import { togetherTracks } from "./togetherClock";
 import { useTogether } from "./useTogether";
@@ -77,7 +80,6 @@ import {
   stickersOf,
 } from "./stickers";
 import { StravaPostRow } from "./StravaPostRow";
-import { TrackPhoto } from "./TrackPhoto";
 import {
   canMakeTrackPhoto,
   FIRST_PLACE,
@@ -170,7 +172,18 @@ function SharePage({ run, onClose, owner, first }: Props) {
   const results = useMemo(() => resultsOf(run), [run]);
   // A swim in a pool goes as a workout: its tile alone (TASK-400 part C).
   const pool = isPoolLine(run.activity, run.track);
-  const gym = isTrackless(run.activity) || pool;
+  // A match shares its post's card alone (TASK-552 part G2): the one made
+  // with it, or from the Feed the one its post has; without either, the
+  // poster as before.
+  const asked = useMatchPost(run.drawingId ?? "", {
+    on:
+      run.match === undefined &&
+      run.drawingId !== undefined &&
+      run.activity !== undefined &&
+      isMatchSport(run.activity),
+  });
+  const match = run.match ?? asked;
+  const gym = isTrackless(run.activity) || pool || match !== null;
   const { keepPost } = useActivitiesDoor();
   const kept = run.post ?? null;
   // Every result the run has, on: the runner turns off what they keep. A
@@ -222,8 +235,14 @@ function SharePage({ run, onClose, owner, first }: Props) {
   // no emoji of its own when the post opens (TASK-351, TASK-408).
   const [edit, setEdit] = useState<VideoEdit>(FIRST_EDIT);
   // «Together» (TASK-417 part D2b): the people tagged who ran with the
-  // author, for a post of the Feed only; asked once, as the post opens.
-  const together = useTogether(run.drawingId ?? null);
+  // author, for a post of the Feed only. Asked once the video is opened,
+  // not for a poster or a photo (TASK-538): it is the heaviest question of
+  // the editor, and kept while the editor is open.
+  const [videoOpened, setVideoOpened] = useState(format === "video");
+  if (format === "video" && !videoOpened) {
+    setVideoOpened(true);
+  }
+  const together = useTogether(videoOpened ? (run.drawingId ?? null) : null);
   const page = together.page;
   /** The scene's options of an edit: the runners when «Together» is on. */
   const optionsOf = useCallback(
@@ -450,7 +469,16 @@ function SharePage({ run, onClose, owner, first }: Props) {
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.center}>
-          {pool ? (
+          {match !== null ? (
+            <MatchSharePicture
+              ref={post}
+              match={match}
+              durationS={Math.round(run.durationMs / 1000)}
+              metres={Math.round(run.distanceM)}
+              width={postWidth}
+              height={postWidth * POST_RATIO}
+            />
+          ) : pool ? (
             <PoolSharePicture
               ref={post}
               poolKey={run.key}
@@ -469,7 +497,7 @@ function SharePage({ run, onClose, owner, first }: Props) {
               height={postWidth * POST_RATIO}
             />
           ) : onVideo ? (
-            <VideoPreview edit={edit} sceneOf={sceneOf} />
+            <VideoPreview edit={edit} sceneOf={sceneOf} held={video !== null} />
           ) : format === "photo" && ownName !== null ? (
             photo === null ? (
               <View
@@ -482,29 +510,20 @@ function SharePage({ run, onClose, owner, first }: Props) {
                 <PhotoButtons onChoose={(source) => void choosePhoto(source)} />
               </View>
             ) : (
-              <View>
-                <TrackPhoto
-                  ref={post}
-                  source={{ uri: `data:image/jpeg;base64,${photo}` }}
-                  run={run}
-                  username={ownName}
-                  width={photoWidth}
-                  line={trackLine}
-                  thickness={trackThickness}
-                  results={trackShown}
-                  place={place}
-                  onLoad={() => setPhotoReady(true)}
-                  onError={() =>
-                    setProblem(t("Could not open the picture. Try again."))
-                  }
-                />
-                <TrackPlacement
-                  width={photoWidth}
-                  height={photoWidth * TRACK_PHOTO_RATIO}
-                  place={place}
-                  onPlace={setPlace}
-                />
-              </View>
+              <PlacedTrackPhoto
+                ref={post}
+                photo={photo}
+                run={run}
+                username={ownName}
+                width={photoWidth}
+                line={trackLine}
+                thickness={trackThickness}
+                results={trackShown}
+                place={place}
+                onPlace={setPlace}
+                onLoad={() => setPhotoReady(true)}
+                onError={() => setProblem(t("Could not open the picture. Try again."))}
+              />
             )
           ) : format === "sticker" && ownName !== null ? (
             // A ground under the sticker, not in it: the PNG stays clear.

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { t } from "../i18n";
+import { decimal, t } from "../i18n";
 import { useLiveShare } from "../liveShare/liveShareStore";
 import { climbM } from "../navigation/runMetrics";
 import { useRunSeen } from "../navigation/runSeen";
@@ -44,7 +44,7 @@ export function varioText(mps: number | null): string {
     return NO_NUMBER;
   }
   const tenths = Math.round(mps * 10);
-  const text = (Math.abs(tenths) / 10).toFixed(1);
+  const text = decimal(Math.abs(tenths) / 10);
   return tenths > 0 ? `+${text}` : tenths < 0 ? `-${text}` : text;
 }
 

@@ -39,7 +39,7 @@ from typing import Annotated, Any, Literal
 from uuid import UUID
 
 import psycopg
-from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request, Response
 from psycopg import errors as pg_errors
 from psycopg.rows import DictRow
 from pydantic import (
@@ -79,7 +79,7 @@ from shaperoute_api.flight_takeoffs import refresh_takeoff
 from shaperoute_api.follows import apart_sql, follows_sql
 from shaperoute_api.outfit_tags import OutfitTagBody, tags_on_photos
 from shaperoute_api.push import notify_tagged, tagged_before
-from shaperoute_api.reads import EVERYTHING, Reads, Shown
+from shaperoute_api.reads import EVERYTHING, INDOOR_ACTIVITIES, Reads, Shown
 from shaperoute_api.recommended import preview
 from shaperoute_api.run_stats import (
     FlightSplitBody,
@@ -112,8 +112,10 @@ Visibility = Literal["everyone", "followers", "only_me"]
 # Where a drawing comes from: its run's `source`, or `photos` for a post of
 # photos only, without a run (TASK-312 part C, photo_posts.py).
 PHOTOS_SOURCE = "photos"
-# `plan` for a gym plan posted (TASK-485, plan_posts.py).
-DrawingSource = RunSource | Literal["photos", "sleep", "plan"]
+# `plan` for a gym plan posted (TASK-485, plan_posts.py), `routine` for a
+# stretching routine posted (TASK-466 part E, routine_posts.py), `recipe`
+# for a member's recipe posted (TASK-564 part A, recipe_posts.py).
+DrawingSource = RunSource | Literal["photos", "sleep", "plan", "routine", "recipe"]
 # The only ones that come with the line of a description.
 LINE_BREAK = "\n"
 
@@ -433,6 +435,14 @@ class SeenFields(BaseModel):
     (TASK-455 part C, post_links.py): it is for everyone, it has a line, and
     its owner leaves «Links to my posts» on. The app shows «Share link» only
     then. Always answered; the default is for the examples written before."""
+    post_links_on: bool = False
+    """Its owner leaves «Links to my posts» on and the drawing is not hidden
+    (TASK-482 part E, ADR-0391): the app offers «Share link» to everyone who
+    sees it, on a «Followers» post and on one with no line too, and the link
+    opens the post in the app for whoever may see it there. Told only to who
+    already sees the drawing; the page of the link and GET /post still go by
+    `linkable` alone. Always answered; the default is for the examples
+    written before."""
     track_photo: bool = False
     """Other members who see the drawing may make a photo with its line
     (TASK-525 part A, track_photos.py): it has a line, it is not hidden, and
@@ -444,6 +454,19 @@ class SeenFields(BaseModel):
     as it was posted, `GymPlanPosted`, with its exercises and kg; null for
     any other post. Always answered; the default is for the examples
     written before."""
+    routine: dict[str, Any] | None = None
+    """A stretching routine posted (TASK-466 part E, routine_posts.py,
+    `source` `routine`): the routine as it was posted,
+    `StretchRoutinePosted`, with its exercises and seconds; null for any
+    other post. Always answered; the default is for the examples written
+    before, and an app that does not know it leaves it unread."""
+    recipe: dict[str, Any] | None = None
+    """A member's recipe posted (TASK-564 part A, recipe_posts.py, `source`
+    `recipe`): the recipe as its owner sent it last, `RecipePosted`, with
+    its ingredients and steps and no number of calories; its photos are in
+    `photos`. Null for any other post. Always answered; the default is for
+    the examples written before, and an app that does not know it leaves it
+    unread."""
     sleep: SleepSummaryBody | None = None
     """«Sleep last night» (TASK-467 part B1b, sleep_seen.py): the night
     before the activity, while its owner shows it in the post; null for a
@@ -534,6 +557,17 @@ LINKABLE_SQL = (
     " AND owner.post_links AND owner.hidden_at IS NULL))"
 )
 
+# Whether the app may offer the link of the drawing `d` to who sees it
+# (TASK-482 part E, ADR-0391): its owner is not hidden and leaves «Links to
+# my posts» on, and it is not hidden. Any visibility, with a line or not: the
+# link opens the post in the app only for who may see it there, and the page
+# of the link still shows only what LINKABLE_SQL allows.
+POST_LINKS_ON_SQL = (
+    "(d.hidden_at IS NULL"
+    " AND EXISTS (SELECT 1 FROM users owner WHERE owner.id = d.user_id"
+    " AND owner.post_links AND owner.hidden_at IS NULL))"
+)
+
 # Whether other members who see the drawing `d` may make a photo with its
 # line (TASK-525 part A, ADR-0422, track_photos.py): it has a line, it is not
 # hidden, and its owner is not hidden and leaves «Photos of my activities»
@@ -551,9 +585,16 @@ _SEEN_FIELDS = (
     " coalesce(r.duration_s, 0) AS duration_s, r.score, r.fidelity, r.activity,"
     " r.route_rotation_deg, coalesce(r.source, CASE"
     " WHEN d.sleep_night_id IS NOT NULL THEN 'sleep'"
-    f" WHEN d.plan IS NOT NULL THEN 'plan' ELSE '{PHOTOS_SOURCE}' END) AS source,"
+    " WHEN d.plan IS NOT NULL THEN 'plan'"
+    " WHEN d.stretch_routine IS NOT NULL THEN 'routine'"
+    " WHEN d.recipe IS NOT NULL THEN 'recipe'"
+    f" ELSE '{PHOTOS_SOURCE}' END) AS source,"
     # The plan of a gym plan posted (TASK-485): on the drawing itself.
     " d.plan,"
+    # The routine of a stretching routine posted (TASK-466 part E): the same.
+    " d.stretch_routine AS routine,"
+    # The recipe of a member's recipe posted (TASK-564 part A): the same.
+    " d.recipe,"
     # The descents of a day of skiing (TASK-424 part C2b): one key of its
     # run_stats row, by its primary key.
     " (SELECT s.stats -> 'ski_descents' FROM run_stats s WHERE s.run_id = r.id)"
@@ -570,6 +611,9 @@ _SEEN_FIELDS = (
     # Whether the drawing has a link (TASK-455 part C): for everyone, with a
     # line, and its owner leaves «Links to my posts» on.
     f" {LINKABLE_SQL} AS linkable,"
+    # Whether the app offers its link at all (TASK-482 part E): any
+    # visibility, its owner's switch on.
+    f" {POST_LINKS_ON_SQL} AS post_links_on,"
     # Whether others may make a photo with its line (TASK-525 part A).
     f" {TRACK_PHOTO_SQL} AS track_photo"
 )
@@ -584,7 +628,7 @@ MINE_COLUMNS = (
 )
 # The run of a drawing, locked while its drawing changes.
 RUN_TO_DRAW = (
-    "SELECT id, ST_AsGeoJSON(ST_Force2D(track), 15) AS track,"
+    "SELECT id, activity, ST_AsGeoJSON(ST_Force2D(track), 15) AS track,"
     " EXISTS (SELECT 1 FROM pool_swims p WHERE p.run_id = runs.id) AS pool"
     " FROM runs"
     " WHERE user_id = %s AND key = %s FOR UPDATE"
@@ -635,20 +679,33 @@ def in_order(
 
 
 def _details(
-    conn: Connection, ids: Sequence[UUID], viewer_id: int | None = None
+    conn: Connection,
+    ids: Sequence[UUID],
+    viewer_id: int | None = None,
+    reader_id: int | None = None,
 ) -> Details:
     """In four reads for a page, never the bytes of a photo. The items on
     the photos as `viewer_id` sees them (outfit_tags.tags_on_photos): None,
-    as anyone but their owner."""
+    as anyone but their owner.
+
+    The people tagged as the reader sees them (TASK-567 part A): never one
+    kept apart from the post's owner (a block between them, rows written
+    before blocks took tags away included) or from the reader, who is
+    `reader_id`, else `viewer_id`; nobody: only the first rule."""
     tags: dict[UUID, list[TagBody]] = defaultdict(list)
     photos: dict[UUID, list[PhotoBody]] = defaultdict(list)
     orders: dict[UUID, list[str]] = {}
+    reader = reader_id if reader_id is not None else viewer_id
     if ids:
+        seen = "" if reader is None else f" AND NOT {apart_sql('%s', 't.user_id')}"
         for row in conn.execute(
             "SELECT t.drawing_id, u.public_id, u.username FROM drawing_tags t"
-            " JOIN users u ON u.id = t.user_id WHERE t.drawing_id = ANY(%s)"
+            " JOIN users u ON u.id = t.user_id"
+            " JOIN drawings tagged_in ON tagged_in.id = t.drawing_id"
+            " WHERE t.drawing_id = ANY(%s)"
+            f" AND NOT {apart_sql('tagged_in.user_id', 't.user_id')}{seen}"
             " ORDER BY t.position",
-            (list(ids),),
+            (list(ids),) if reader is None else (list(ids), reader),
         ):
             tags[row["drawing_id"]].append(
                 TagBody(public_id=row["public_id"], username=row["username"])
@@ -710,8 +767,11 @@ def _seen(row: DictRow, details: Details) -> dict[str, Any]:
         "flight_split": row.get("flight_split"),
         "flight_numbers": row.get("flight_numbers"),
         "plan": row.get("plan"),
+        "routine": row.get("routine"),
+        "recipe": row.get("recipe"),
         "sleep": seen_sleep(row.get("sleep")),
         "linkable": bool(row.get("linkable")),
+        "post_links_on": bool(row.get("post_links_on")),
         "track_photo": bool(row.get("track_photo")),
     }
 
@@ -765,18 +825,26 @@ def _mine_of_run(conn: Connection, run_id: int) -> MyDrawingBody:
 
 def _tagged(conn: Connection, user_id: int, wanted: Sequence[UUID]) -> list[int]:
     """The users.id of the members tagged, in order; 422 for one twice,
-    one who is not a member, or the owner itself."""
+    one who is not a member, or the owner itself.
+
+    A member kept apart from the owner (a block made by either, TASK-567
+    part A) is left out without a word: the phone's queue sends the whole
+    list again, and a 422 would keep a post saved after a block there for
+    good; nor does it tell who blocked whom (ADR-0228)."""
     if len(set(wanted)) < len(wanted):
         raise AccountError(422, "invalid_request", TAG_TWICE)
     rows = conn.execute(
-        "SELECT id, public_id FROM users WHERE public_id = ANY(%s)", (list(wanted),)
+        f"SELECT u.id, u.public_id, {apart_sql('%s', 'u.id')} AS apart"
+        " FROM users u WHERE u.public_id = ANY(%s)",
+        (user_id, list(wanted)),
     ).fetchall()
     found: dict[UUID, int] = {row["public_id"]: row["id"] for row in rows}
+    apart = {row["public_id"] for row in rows if row["apart"]}
     if len(found) < len(wanted):
         raise AccountError(422, "invalid_request", TAG_UNKNOWN)
     if user_id in found.values():
         raise AccountError(422, "invalid_request", TAG_YOURSELF)
-    return [found[public_id] for public_id in wanted]
+    return [found[public_id] for public_id in wanted if public_id not in apart]
 
 
 def shared_drawing(conn: Connection, user_id: int, key: str) -> UUID | None:
@@ -822,11 +890,15 @@ class Drawings:
     def all_mine(self, user_id: int, reads: Reads = EVERYTHING) -> MyDrawingsBody:
         """The drawings of the account's runs, of the activities `reads`
         shows."""
+        # A run under sail on a route only for an app that reads it (TASK-533).
+        shown = reads.routes_sql(
+            "r.activity", "r.route IS NOT NULL", "r.track IS NOT NULL"
+        )
         with self.database.connect() as conn:
             rows = conn.execute(
                 f"SELECT {MINE_COLUMNS} FROM drawings d"
                 " JOIN runs r ON r.id = d.run_id WHERE r.user_id = %s"
-                f" AND {reads.sql('r.activity', 'r.track IS NOT NULL')}"
+                f" AND {shown}"
                 " ORDER BY r.started_at DESC, r.id DESC",
                 (user_id,),
             ).fetchall()
@@ -863,13 +935,19 @@ class Drawings:
                 trackless = run["track"] is None
                 if visibility != "only_me" and not shown and not trackless:
                     raise AccountError(422, "invalid_request", TOO_SHORT)
-                # A swim in a pool (TASK-400) stays `swimming`; no other run
+                # A swim in a pool (TASK-400) stays `swimming`, a match
+                # indoors (TASK-552 part B6a) its own sport; no other run
                 # without a track becomes an activity with one: an app that
                 # reads only `trackless` could not show it.
+                indoor = trackless and run["activity"] in INDOOR_ACTIVITIES
                 if body.activity is not None and (
                     body.activity != "swimming"
                     if run["pool"]
-                    else (body.activity in TRACKLESS_ACTIVITIES) != trackless
+                    else (
+                        body.activity != run["activity"]
+                        if indoor
+                        else (body.activity in TRACKLESS_ACTIVITIES) != trackless
+                    )
                 ):
                     raise AccountError(422, "invalid_request", NOT_TRACKLESS)
                 before = conn.execute(
@@ -1044,6 +1122,47 @@ class Drawings:
             flight=flight,
         )
 
+    def untag(self, viewer_id: int, drawing_id: str) -> bool:
+        """«Remove my tag» (TASK-567 part F1): `viewer_id` no longer among
+        the people tagged in the drawing, the others kept in their order.
+        True also when it was not tagged; False when the drawing is not
+        one `viewer_id` may see (drawing_seen_sql), as for an id that is
+        not there. Nobody is told; the author may tag it again."""
+        try:
+            wanted = UUID(drawing_id)
+        except ValueError:
+            return False
+        with self.database.connect() as conn:
+            seen = conn.execute(
+                "SELECT 1 FROM drawings d"
+                f" WHERE d.id = %s AND {drawing_seen_sql('%s')}",
+                (wanted, viewer_id),
+            ).fetchone()
+            if seen is None:
+                return False
+            rows = conn.execute(
+                "SELECT user_id FROM drawing_tags WHERE drawing_id = %s"
+                " ORDER BY position FOR UPDATE",
+                (wanted,),
+            ).fetchall()
+            others = [int(row["user_id"]) for row in rows]
+            if viewer_id not in others:
+                return True
+            others.remove(viewer_id)
+            # Written again, not shifted: (drawing_id, position) is unique
+            # row by row.
+            conn.execute("DELETE FROM drawing_tags WHERE drawing_id = %s", (wanted,))
+            if others:
+                conn.cursor().executemany(
+                    "INSERT INTO drawing_tags (drawing_id, user_id, position)"
+                    " VALUES (%s, %s, %s)",
+                    [
+                        (wanted, user_id, position)
+                        for position, user_id in enumerate(others, start=1)
+                    ],
+                )
+        return True
+
 
 def drawings_of(accounts: Annotated[Accounts, Depends(accounts_of)]) -> Drawings:
     """In the database of the accounts, on the same clock."""
@@ -1114,6 +1233,21 @@ def drawing_routes() -> APIRouter:
         if found is None:
             raise HTTPException(404, NO_DRAWING)
         return found
+
+    # «Remove my tag» (TASK-567 part F1).
+    @router.delete(
+        "/drawings/{drawing_id}/tags/me",
+        status_code=204,
+        responses={404: {"model": ErrorBody}},
+    )
+    def remove_my_tag(
+        drawing_id: str,
+        drawings: Annotated[Drawings, Depends(drawings_of)],
+        user: Annotated[UserBody, Depends(current_user)],
+    ) -> Response:
+        if not drawings.untag(user.id, drawing_id):
+            raise HTTPException(404, NO_DRAWING)
+        return Response(status_code=204)
 
     return router
 

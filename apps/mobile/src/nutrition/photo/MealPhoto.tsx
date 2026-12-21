@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { Image, StyleSheet, Text, View } from "react-native";
 
 import { gymStyles } from "../../gym/gymStyles";
 import { t } from "../../i18n";
-import { color, font, MIN_TAP_SIZE, radius, space } from "../../theme/tokens";
+import { color, font, radius, space } from "../../theme/tokens";
+import { CloseButton } from "../../ui/CloseButton";
 import { Tap } from "../../ui/Tap";
 import { NutritionSheet } from "../AddFoodSheet";
 import { mealPhotoUri } from "./mealPhotos";
@@ -68,15 +69,7 @@ export function MealPhoto({ name, onRemove }: Props) {
           <Text style={styles.title} accessibilityRole="header">
             {t("Photo of this meal")}
           </Text>
-          <Pressable
-            style={styles.close}
-            onPress={() => setOpen(false)}
-            accessibilityRole="button"
-            accessibilityLabel={t("Close")}
-            testID="meal-photo-close"
-          >
-            <Text style={styles.closeMark}>✕</Text>
-          </Pressable>
+          <CloseButton onPress={() => setOpen(false)} testID="meal-photo-close" />
         </View>
         <Image
           style={styles.large}
@@ -122,16 +115,6 @@ const styles = StyleSheet.create({
     ...font.heading,
     flexShrink: 1,
     color: color.text,
-  },
-  close: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  closeMark: {
-    ...font.body,
-    color: color.textMuted,
   },
   large: {
     width: "100%",

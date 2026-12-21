@@ -115,7 +115,12 @@ function gps(metres: number | null): WatchAccuracy {
   };
 }
 
-async function shown(fetchFn: jest.Mock, watch: WatchAccuracy, signedIn = true) {
+async function shown(
+  fetchFn: jest.Mock,
+  watch: WatchAccuracy,
+  signedIn = true,
+  mode: { last?: boolean; takeoffs?: boolean } = {},
+) {
   await render(
     <FollowsContext.Provider value={follows(signedIn)}>
       <ActivitiesContext.Provider
@@ -124,7 +129,7 @@ async function shown(fetchFn: jest.Mock, watch: WatchAccuracy, signedIn = true) 
         <DrawingsContext.Provider
           value={{ open: jest.fn() } as unknown as DrawingsDoor}
         >
-          <FlightPage fetchFn={fetchFn} watch={watch} />
+          <FlightPage fetchFn={fetchFn} watch={watch} {...mode} />
         </DrawingsContext.Provider>
       </ActivitiesContext.Provider>
     </FollowsContext.Provider>,
@@ -153,6 +158,11 @@ test("the month's flights, the bests and the GPS, for one signed in", async () =
   expect(urls.some((url) => url.includes("sport=paragliding"))).toBe(true);
   expect(screen.getByText("Your best flights")).toBeOnTheScreen();
   expect(screen.getByText("2341 m")).toBeOnTheScreen();
+  // The logbook's switch is off (TASK-617): no card, nothing asked for it.
+  expect(screen.queryByTestId("logbook-card")).toBeNull();
+  expect(
+    urls.some((url) => url.includes("/me/activities") || url.includes("/me/gear")),
+  ).toBe(false);
   expect(screen.queryByText("Farthest flight")).toBeNull();
   await fireEvent.press(screen.getByTestId("flight-best-longest"));
   expect(openRun).toHaveBeenCalledWith({ id: "e5d0a83f19c7b246" });
@@ -240,10 +250,10 @@ test("the words, in each language", () => {
       "Schwaches GPS · ±{m} m: warte im Freien",
     ],
     [
-      "Vos vols",
+      "Tes vols",
       "Prêt à décoller",
       "Partager en direct au départ",
-      "GPS faible · ±{m} m : attendez à découvert",
+      "GPS faible · ±{m} m : attends à découvert",
     ],
     [
       "Tus vuelos",
@@ -287,4 +297,26 @@ test("in the indigo of the air (TASK-523 G4): the hero, the GPS, the days, the r
 test("a weak GPS keeps its dot faint: the words say it is weak", async () => {
   await shown(api(), gps(25.2));
   expect(styleOf("ready-gps-dot")).toMatchObject({ backgroundColor: color.textFaint });
+});
+
+test("in «Draw», no «Last flight»; the «Takeoffs» row", async () => {
+  await shown(api(), gps(5));
+  expect(screen.queryByTestId("last-flight")).toBeNull();
+  expect(screen.getByTestId("takeoffs-button")).toBeOnTheScreen();
+});
+
+test("on «Today» of the paragliding mode (TASK-526 C): «Last flight», no «Takeoffs» row", async () => {
+  await shown(api(), gps(5), true, { last: true, takeoffs: false });
+  expect(screen.getByText("Last flight")).toBeOnTheScreen();
+  expect(screen.queryByTestId("takeoffs-button")).toBeNull();
+  await fireEvent.press(screen.getByTestId("last-flight"));
+  expect(openRun).toHaveBeenCalledWith({ id: "e5d0a83f19c7b246" });
+});
+
+test("«Last flight» in each language", () => {
+  expect(
+    (["it", "de", "fr", "es"] as const).map((language) =>
+      translate(language, "Last flight"),
+    ),
+  ).toEqual(["Ultimo volo", "Letzter Flug", "Dernier vol", "Último vuelo"]);
 });

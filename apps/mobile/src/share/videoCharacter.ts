@@ -144,24 +144,60 @@ export function storedFileOf(zip: Uint8Array): Uint8Array {
 }
 
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+/** The 4096 pairs of characters, one for each 12 bits. */
+const PAIRS = Array.from(
+  { length: 4096 },
+  (_, i) => ALPHABET[i >> 6] + ALPHABET[i & 63],
+);
+/** Characters kept in one piece before it joins the others. */
+const PIECE = 8192;
 
-/** Bytes as base64, for the page: Hermes has no btoa for bytes. */
+/**
+ * Bytes as base64, for the page: Hermes has no btoa for bytes. Two pairs
+ * of characters for three bytes, from a table, in pieces joined once
+ * (TASK-538: an animal's model is some hundred KB, a GIF's frames some MB;
+ * in Node, 4 MB in half the time of four characters at a time).
+ */
 export function base64OfBytes(bytes: Uint8Array): string {
-  let out = "";
-  for (let i = 0; i < bytes.length; i += 3) {
-    const a = bytes[i];
-    const b = i + 1 < bytes.length ? bytes[i + 1] : 0;
-    const c = i + 2 < bytes.length ? bytes[i + 2] : 0;
-    const n = (a << 16) | (b << 8) | c;
-    out += ALPHABET[(n >> 18) & 63] + ALPHABET[(n >> 12) & 63];
-    out += i + 1 < bytes.length ? ALPHABET[(n >> 6) & 63] : "=";
-    out += i + 2 < bytes.length ? ALPHABET[n & 63] : "=";
+  const pieces: string[] = [];
+  let piece = "";
+  const whole = bytes.length - (bytes.length % 3);
+  for (let i = 0; i < whole; i += 3) {
+    const n = (bytes[i] << 16) | (bytes[i + 1] << 8) | bytes[i + 2];
+    piece += PAIRS[n >> 12] + PAIRS[n & 4095];
+    if (piece.length >= PIECE) {
+      pieces.push(piece);
+      piece = "";
+    }
   }
-  return out;
+  if (bytes.length - whole === 1) {
+    piece += `${PAIRS[bytes[whole] << 4]}==`;
+  } else if (bytes.length - whole === 2) {
+    const n = (bytes[whole] << 16) | (bytes[whole + 1] << 8);
+    piece += `${PAIRS[n >> 12]}${ALPHABET[(n >> 6) & 63]}=`;
+  }
+  pieces.push(piece);
+  return pieces.join("");
 }
 
-/** The animal's model, its `.glb` bytes, from the app's own file of it. */
-export async function characterModel(character: Character): Promise<Uint8Array> {
+/** The models read so far, each once while the app is open (TASK-538):
+ * the preview's page asks for one at each new style or animal. */
+const models = new Map<Character, Promise<Uint8Array>>();
+
+/** The animal's model, its `.glb` bytes, from the app's own file of it.
+ * The same bytes each time; read again after a reading that failed. */
+export function characterModel(character: Character): Promise<Uint8Array> {
+  const kept = models.get(character);
+  if (kept !== undefined) {
+    return kept;
+  }
+  const reading = readModel(character);
+  models.set(character, reading);
+  reading.catch(() => models.delete(character));
+  return reading;
+}
+
+async function readModel(character: Character): Promise<Uint8Array> {
   const asset = Asset.fromModule(FILES[character]);
   await asset.downloadAsync();
   if (asset.localUri === null) {

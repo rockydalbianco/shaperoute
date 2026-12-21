@@ -1,6 +1,6 @@
 import * as Sharing from "expo-sharing";
 import { type ReactElement, useRef, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text } from "react-native";
 
 import { t } from "../i18n";
 import { RunVideo } from "../share/RunVideo";
@@ -31,14 +31,17 @@ import {
  * draws and encodes the pictures of `routineVideoScene`, with no map, no
  * animal and no music to wait for. The words are the run's video's own.
  *
- * Two pieces for the page to place: `layer`, the hidden page while a video
- * is made, to mount first, at the page's top corner, under everything else
- * (a page out of sight may get nothing drawn on a phone); and `pill`, the
- * button, with what went wrong under it.
+ * Three pieces for the page to place: `layer`, the hidden page while a
+ * video is made, to mount first, at the page's top corner, under everything
+ * else (a page out of sight may get nothing drawn on a phone); `pill`, the
+ * button, small, beside «Start» at the page's foot (TASK-535 part B, U9:
+ * «Start» stays the page's main button); and `problem`, what went wrong,
+ * null when nothing did, over that row where it has the page's width.
  */
 export function useRoutineVideo(routine: RoutineVideo): {
   layer: ReactElement | null;
   pill: ReactElement;
+  problem: ReactElement | null;
 } {
   const [scene, setScene] = useState<VideoScene | null>(null);
   const [made, setMade] = useState(0);
@@ -83,34 +86,28 @@ export function useRoutineVideo(routine: RoutineVideo): {
       />
     ) : null,
     pill: (
-      <View style={styles.column}>
-        <Tap
-          style={[styles.pill, busy && styles.busy]}
-          onPress={() => void exportVideo()}
-          disabled={busy}
-          accessibilityRole="button"
-          accessibilityLabel={label}
-          accessibilityState={{ busy, disabled: busy }}
-          testID="stretch-video"
-        >
-          <Text style={styles.text}>{label}</Text>
-        </Tap>
-        {problem !== null && (
-          <Text style={styles.problem} accessibilityRole="alert">
-            {problem}
-          </Text>
-        )}
-      </View>
+      <Tap
+        style={[styles.pill, busy && styles.busy]}
+        onPress={() => void exportVideo()}
+        disabled={busy}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        accessibilityState={{ busy, disabled: busy }}
+        testID="stretch-video"
+      >
+        <Text style={styles.text}>{label}</Text>
+      </Tap>
     ),
+    problem:
+      problem === null ? null : (
+        <Text style={styles.problem} accessibilityRole="alert">
+          {problem}
+        </Text>
+      ),
   };
 }
 
 const styles = StyleSheet.create({
-  column: {
-    flex: 1,
-    alignItems: "flex-start",
-    gap: space.xs,
-  },
   pill: {
     minHeight: MIN_TAP_SIZE,
     alignItems: "center",
@@ -123,8 +120,8 @@ const styles = StyleSheet.create({
     opacity: 0.7,
   },
   text: {
-    color: color.text,
-    fontSize: fontSize.body,
+    color: color.textMuted,
+    fontSize: fontSize.small,
     fontWeight: fontWeight.semibold,
   },
   problem: {

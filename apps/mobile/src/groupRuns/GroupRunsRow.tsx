@@ -2,12 +2,12 @@ import type { GroupOuting, LatLon } from "@shaperoute/shared-types";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 
-import { personPhotoUri } from "../api/people";
+import { personPhotoSource } from "../api/people";
 import { RouteThumb } from "../explore/RouteThumb";
 import { knownPoint } from "../groups/groupText";
 import { t, tPlural } from "../i18n";
 import { appLanguage } from "../i18n/language";
-import { Avatar } from "../profile/Avatar";
+import { PersonPhoto } from "../profile/PersonPhoto";
 import { useFollowsDoor } from "../social/followsDoor";
 import { findProfile } from "../sports";
 import { color, fontSize, fontWeight, radius, space } from "../theme/tokens";
@@ -163,6 +163,11 @@ export function GroupRunTile({
   const where = free ? (run.destination ?? "") : km;
   const going = goingLine(run);
   const inner = width - 2 * space.md;
+  // The faces at their addresses (TASK-556): the API and the session of the
+  // Feed's row and of a group's outings, which read the same door.
+  const { apiUrl, account } = useFollowsDoor();
+  const token =
+    account.state.status === "signedIn" ? account.state.session.token : null;
   return (
     <Tap
       style={[styles.card, { width }, run.i_am_going && styles.mine]}
@@ -203,10 +208,10 @@ export function GroupRunTile({
               key={person.public_id}
               style={[styles.face, i > 0 && styles.faceOver]}
             >
-              <Avatar
-                name={person.username}
-                photo={personPhotoUri(person)}
+              <PersonPhoto
+                person={person}
                 size={FACE}
+                source={personPhotoSource(apiUrl, token, person)}
               />
             </View>
           ))}

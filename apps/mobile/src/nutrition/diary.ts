@@ -1,12 +1,5 @@
 import { isLocalDay, type LocalDay, monthOf, weekdayOf } from "./localDay";
-import {
-  type DayMeals,
-  isEmptyMeals,
-  type Meal,
-  mealsFrom,
-  NO_MEALS,
-  type WeekPlan,
-} from "./plan";
+import { type DayMeals, isEmptyMeals, mealsFrom, type WeekPlan } from "./plan";
 
 /**
  * The diary (TASK-489, ADR-0397): what the user ate, a day of the phone's
@@ -49,21 +42,6 @@ export function diaryWithDay(diary: Diary, day: LocalDay, meals: DayMeals): Diar
 export function eatenAsPlanned(diary: Diary, day: LocalDay, plan: WeekPlan): Diary {
   const planned = plan[weekdayOf(day)];
   return isEmptyMeals(planned) ? diary : diaryWithDay(diary, day, planned);
-}
-
-/** One meal of `day` becomes the plan's; the other meals stay. */
-export function mealAsPlanned(
-  diary: Diary,
-  day: LocalDay,
-  meal: Meal,
-  plan: WeekPlan,
-): Diary {
-  const planned = plan[weekdayOf(day)][meal];
-  if (planned.length === 0) {
-    return diary;
-  }
-  const meals = dayOf(diary, day) ?? NO_MEALS;
-  return diaryWithDay(diary, day, { ...meals, [meal]: planned });
 }
 
 /** The days of `diary` that are in `month` («2026-11»): what one file of

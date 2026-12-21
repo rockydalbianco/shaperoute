@@ -4,14 +4,17 @@
  * and `data/drawings.js`; how it is written comes from `render.js`.
  */
 import { downloadUrl } from "./config.js";
-import { pages, postFilters, sports } from "./content.js";
+import { allSports, pages, postFilters, sports } from "./content.js";
 import { box, posts, tryIt } from "./data/drawings.js";
+import { showGalleryLink } from "./gallery.js";
 import {
+  allSportsHtml,
   chipsHtml,
   downloadHtml,
   factsHtml,
   pagesHtml,
   postCardHtml,
+  postsCountText,
   sportOf,
   stepsHtml,
   tryReadout,
@@ -72,12 +75,9 @@ function showTryRoute() {
 
 function showPosts() {
   fill("[data-post-filters]", chipsHtml("filter", postFilters, state.filter));
-  fill(
-    "[data-posts]",
-    visiblePosts(posts, state.filter)
-      .map((post) => postCardHtml(post, box))
-      .join(""),
-  );
+  const shown = visiblePosts(posts, state.filter);
+  fill("[data-posts]", shown.map((post) => postCardHtml(post, box)).join(""));
+  return shown.length;
 }
 
 document.addEventListener("click", (event) => {
@@ -98,15 +98,18 @@ document.addEventListener("click", (event) => {
     find(shape ? `[data-shape="${shape}"]` : `[data-km="${km}"]`)?.focus();
   } else if (filter) {
     state.filter = filter;
-    showPosts();
+    // Only the count is said aloud, not the ten cards again.
+    find("[data-posts-count]").textContent = postsCountText(showPosts());
     find(`[data-filter="${filter}"]`)?.focus();
   }
 });
 
 showSport();
 fill("[data-pages]", pagesHtml(pages));
+fill("[data-all-sports]", allSportsHtml(allSports));
 showTryControls();
 showPosts();
 for (const slot of document.querySelectorAll("[data-download]")) {
   slot.innerHTML = downloadHtml(downloadUrl);
 }
+showGalleryLink(find("[data-gallery-link]"));

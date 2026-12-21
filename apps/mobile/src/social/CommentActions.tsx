@@ -15,6 +15,8 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { buttonGlass } from "../ui/buttonGlass";
+import { useGlassMode } from "../ui/useGlassMode";
 import { topCommentKinds } from "./commentThreads";
 import { REACTION_EMOJI, reactionName } from "./reactionKinds";
 
@@ -55,6 +57,7 @@ type Props = {
  * the list moves. There is no MuW heart here: the super like is a post's.
  */
 export function CommentActions({ reactions, onReply, onReact, testID }: Props) {
+  const round = buttonGlass(useGlassMode(), "round");
   const [choosing, setChoosing] = useState(false);
   const { mine, total } = reactions;
 
@@ -68,7 +71,12 @@ export function CommentActions({ reactions, onReply, onReact, testID }: Props) {
         {COMMENT_REACTION_KINDS.map((kind) => (
           <Pressable
             key={kind}
-            style={[styles.choice, mine === kind && styles.choiceMine]}
+            style={[
+              styles.choice,
+              mine === kind && styles.choiceMine,
+              mine === kind && round,
+              mine === kind && styles.mineEdge,
+            ]}
             onPress={() => {
               setChoosing(false);
               onReact(kind);
@@ -192,6 +200,10 @@ const styles = StyleSheet.create({
   choiceMine: {
     borderColor: color.text,
     backgroundColor: color.surfaceRaised,
+  },
+  // One's own on the glass: its edge stays the text's, to be told apart.
+  mineEdge: {
+    borderColor: color.text,
   },
   emoji: {
     color: color.text,

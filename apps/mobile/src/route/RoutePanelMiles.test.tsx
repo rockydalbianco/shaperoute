@@ -432,6 +432,6 @@ test("in kilometres the field and the tiles read as before the units", async () 
   expect(
     screen.getByLabelText("Route A, 5.2 km, 90% like the shape"),
   ).toBeOnTheScreen();
-  expect(screen.getByText("4.6 km · 80%")).toBeOnTheScreen();
+  expect(screen.getByText("4.6 km · Similarity 80%")).toBeOnTheScreen();
   expect(screen.queryByText(/ mi\b/)).toBeNull();
 });

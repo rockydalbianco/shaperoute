@@ -9,35 +9,42 @@ import {
   Text,
   View,
 } from "react-native";
-import { type GymExercises, PLAN_SOURCE } from "@shaperoute/shared-types";
+import {
+  type GymExercises,
+  PLAN_SOURCE,
+  ROUTINE_SOURCE,
+} from "@shaperoute/shared-types";
 
 import { sportPaceLabel } from "../activities/activityText";
 import { isOnSnow, isTrackless } from "../activities/snow";
 import { authHeaders } from "../api/accounts";
 import { keyHeaders } from "../api/apiUrl";
 import { drawingPhotoSource } from "../api/drawings";
+import { GALLERY_ON } from "../api/gallery";
 import { isGymPlanPosted } from "../api/planPosts";
+import { isStretchRoutinePosted } from "../api/stretchRoutines";
 import { cityName } from "../explore/recommendedRoutes";
 import { RouteThumb } from "../explore/RouteThumb";
-import { GymTile } from "../gym/GymTile";
-import { mainExercises } from "../gym/mainExercises";
-import { NewLevels } from "../gym/NewLevels";
+import { GymFeedSummary, gymPageHeight } from "../gym/GymFeedSummary";
 import { useGymExercises } from "../gym/useGymExercises";
 import { isPoolLine, PoolTile } from "../pool/PoolTile";
 import { usePoolFigures } from "../pool/usePoolFigures";
 import { SleepLine } from "../health/SleepLine";
+import { IndoorTile } from "../match/IndoorTile";
+import { MatchPostTile } from "../match/MatchPostTile";
+import { isMatchSport } from "../match/matchSport";
+import { useMatchPost } from "../match/useMatchPost";
 import { t } from "../i18n";
 import { shapeName } from "../i18n/shapeNames";
 import { useLanguage } from "../i18n/useLanguage";
 import { bearingOf } from "../map/turnedMap";
-import { durationLabel } from "../screens/FinishScreen";
 import { segmentTrackFace } from "../screens/Segmented";
 import { useBlockedNow } from "../social/blockedNow";
 import { itemsOf } from "../social/composer/postOrder";
 import { useFollowsDoor } from "../social/followsDoor";
 import { agoLabel } from "../social/commentText";
 import { OutfitTagLayer, OutfitTotals } from "../social/outfit/OutfitTagLayer";
-import { ReportMenu } from "../social/ReportMenu";
+import { ReportMenu, taggedIn } from "../social/ReportMenu";
 import {
   color,
   font,
@@ -51,6 +58,7 @@ import { DEFAULT_ACTIVITY, findProfile } from "../sports";
 import { Hairline } from "../ui/Hairline";
 import { Tap } from "../ui/Tap";
 import { useGlassMode } from "../ui/useGlassMode";
+import { minutesText } from "../units/duration";
 import { distanceLabel } from "../units/format";
 import { useUnits } from "../units/useUnits";
 import { useEditRunDoor } from "./editRunDoor";
@@ -58,9 +66,12 @@ import { postSplit, postSplitLine } from "../air/flightSplit";
 import { defaultFlightUnits } from "../air/flightUnits";
 import { feedFlightNumbers, flightRows, xcNote } from "../air/postFlightNumbers";
 import { isImportedPost, isShown } from "./feedPosts";
+import { OwnPostMenu } from "./OwnPostMenu";
 import { PhotoViewer } from "./PhotoViewer";
 import { PlanPost } from "./PlanPostTile";
 import { PostActions } from "./PostActions";
+import { RecipePost, recipeOfPost } from "./RecipePost";
+import { RoutinePost } from "./RoutinePostDetail";
 import type { PostReactionsHandle } from "./PostReactions";
 import { gymPostEnergy, postEnergy } from "./postEnergy";
 import { FactsText, factsEnergy } from "./FactsText";
@@ -122,7 +133,7 @@ export function postFacts(post: SamplePost, exercises?: GymExercises | null): st
   const facts = [
     what,
     gym ? null : distanceLabel(post.route_m),
-    durationLabel(post.minutes * 60_000),
+    minutesText(post.minutes * 60),
     gym ? null : sportPaceLabel(post.activity, post.route_m, ms),
     gym ? gymPostEnergy(post, exercises) : postEnergy(post),
   ]
@@ -210,6 +221,13 @@ export function FeedPost({ post, width, onOpen }: Props) {
   const figures = usePoolFigures(isShown(post) ? post.drawing.id : post.id, {
     on: isShown(post) && pool,
   });
+  // A match of football or five-a-side: its score, teams and goals on its
+  // tile, in place of the line (TASK-552 part G1); one indoors has no line.
+  const matchSport = isMatchSport(post.activity ?? "");
+  const indoorMatch = matchSport && post.line.length < 2;
+  const match = useMatchPost(isShown(post) ? post.drawing.id : post.id, {
+    on: isShown(post) && matchSport,
+  });
   // Where the finger came down. «Feed» is the first page: a swipe towards
   // it moves nothing, so nothing takes the touch away, and it would end as
   // a tap on the card it crossed.
@@ -245,20 +263,27 @@ export function FeedPost({ post, width, onOpen }: Props) {
     return null;
   }
   const { state } = account;
-  const menu =
-    isShown(post) &&
-    author !== null &&
-    apiUrl !== null &&
-    state.status === "signedIn" &&
-    state.session.user.public_id !== author.public_id ? (
-      <ReportMenu
-        apiUrl={apiUrl}
-        token={state.session.token}
-        target={{ kind: "drawing", id: post.drawing.id }}
-        person={author}
-        onSessionEnded={account.sessionEnded}
-      />
-    ) : null;
+  const signedIn =
+    isShown(post) && author !== null && apiUrl !== null && state.status === "signedIn";
+  const menu = !signedIn ? null : state.session.user.public_id !== author.public_id ? (
+    <ReportMenu
+      apiUrl={apiUrl}
+      token={state.session.token}
+      target={{ kind: "drawing", id: post.drawing.id }}
+      person={author}
+      myTagIn={taggedIn(post.drawing, state.session.user.public_id)}
+      onSessionEnded={account.sessionEnded}
+    />
+  ) : GALLERY_ON ? (
+    // One's own post: the gallery's «…» (TASK-596 part C), only while
+    // «Public gallery» is on.
+    <OwnPostMenu
+      apiUrl={apiUrl}
+      token={state.session.token}
+      drawingId={post.drawing.id}
+      onSessionEnded={account.sessionEnded}
+    />
+  ) : null;
   // A member's photos, read with the token; an example has none.
   const photos =
     isShown(post) && apiUrl !== null && state.status === "signedIn"
@@ -281,7 +306,7 @@ export function FeedPost({ post, width, onOpen }: Props) {
   const pages =
     photos.length === 0
       ? []
-      : (gym || pool) && (order === null || order === undefined)
+      : (gym || pool || indoorMatch) && (order === null || order === undefined)
         ? [
             ...ordered.filter((item) => item.kind !== "drawing"),
             { kind: "drawing" as const },
@@ -371,14 +396,27 @@ export function FeedPost({ post, width, onOpen }: Props) {
       metres={post.route_m}
       figures={figures}
     />
-  ) : gym ? (
-    <GymTile
+  ) : matchSport && match !== null ? (
+    <MatchPostTile
       width={width}
       height={drawingHeight(width)}
+      match={match}
       durationS={isShown(post) ? post.drawing.duration_s : post.minutes * 60}
-      exercises={exercises === null ? [] : mainExercises(exercises.sets, language)}
+      metres={post.route_m}
+      units={units}
+    />
+  ) : indoorMatch ? (
+    <IndoorTile activity={post.activity} width={width} height={drawingHeight(width)} />
+  ) : gym ? (
+    <GymFeedSummary
+      width={width}
+      minHeight={photos.length === 0 ? drawingHeight(width) : gymPageHeight(width)}
+      paged={photos.length > 0}
+      durationS={isShown(post) ? post.drawing.duration_s : post.minutes * 60}
+      exercises={exercises}
       kcal={gymPostEnergy(post, exercises)}
       heartBpm={exercises?.heart_avg_bpm ?? null}
+      language={language}
     />
   ) : (
     <RouteMap
@@ -410,8 +448,6 @@ export function FeedPost({ post, width, onOpen }: Props) {
           kcal={factsEnergy(post, exercises)}
         />
       )}
-      {/* The figures this workout reached first (TASK-385 E). */}
-      {gym && <NewLevels exercises={exercises} />}
     </View>
   );
   // Over a photo, on a capsule of glass laid inside it, 8 pt from its edges
@@ -421,7 +457,7 @@ export function FeedPost({ post, width, onOpen }: Props) {
   const wordsOnPhoto = (
     <>
       {/* No figure in the corner of a workout at the gym: it has none. */}
-      {!gym && !pool && (
+      {!gym && !pool && !indoorMatch && (
         <View
           style={styles.thumb}
           pointerEvents="none"
@@ -460,7 +496,10 @@ export function FeedPost({ post, width, onOpen }: Props) {
           headers: { ...keyHeaders(), ...authHeaders(state.session.token) },
         }
       : null;
-  const sport = postSport(post);
+  // A recipe posted was never a sport: no emoji beside who wrote it
+  // (TASK-564 part C2; the API sends it with no activity).
+  const sport =
+    isShown(post) && recipeOfPost(post.drawing) !== null ? null : postSport(post);
   const whoBody = (
     <>
       <View style={styles.avatar}>
@@ -567,16 +606,22 @@ export function FeedPost({ post, width, onOpen }: Props) {
                     <>
                       <Image
                         testID="feed-photo"
-                        style={[StyleSheet.absoluteFill, styles.photo]}
+                        style={[
+                          StyleSheet.absoluteFill,
+                          styles.photo,
+                          gym && styles.photoWhole,
+                        ]}
                         source={photo.source}
-                        resizeMode="cover"
+                        // At the gym the whole photo on a 4:5 page, never
+                        // cut (TASK-620, ADR-0474).
+                        resizeMode={gym ? "contain" : "cover"}
                         accessible={false}
                       />
                       {wordsOnPhoto}
                       {/* The items worn, under the page counter (TASK-394). */}
                       <OutfitTagLayer
                         photo={photo.drawn}
-                        fit="cover"
+                        fit={gym ? "contain" : "cover"}
                         toggle="hanger"
                         author={author}
                         hangerStyle={{ top: space.xxl + space.sm, left: space.md }}
@@ -683,10 +728,54 @@ export function FeedPost({ post, width, onOpen }: Props) {
       </View>
     );
   }
+  // A stretching routine posted (TASK-466 part EB): its tile in the same
+  // way, opened whole by a tap.
+  const routine = source === ROUTINE_SOURCE ? post.drawing.routine : null;
+  if (isStretchRoutinePosted(routine)) {
+    return (
+      <View style={styles.card} testID="feed-routine-post">
+        {who}
+        <RoutinePost
+          routine={routine}
+          description={post.drawing.description ?? null}
+          mine={mine}
+          drawingId={post.drawing.id}
+          width={width}
+        />
+        {menu !== null && <View style={styles.menu}>{menu}</View>}
+        {onOpen !== undefined && (
+          <>
+            <Hairline />
+            <PostActions post={post} mine={mine} reactionsHandle={reactions} />
+          </>
+        )}
+      </View>
+    );
+  }
+  // A member's recipe posted (TASK-564 part C2): its cover and its numbers
+  // in place of the drawing, the recipe whole at a tap; it was never run.
+  const recipe = recipeOfPost(post.drawing);
+  if (recipe !== null) {
+    return (
+      <View style={styles.card} testID="feed-recipe-post">
+        {who}
+        <RecipePost recipe={recipe} cover={photos[0]?.source ?? null} width={width} />
+        {menu !== null && <View style={styles.menu}>{menu}</View>}
+        {onOpen !== undefined && (
+          <>
+            <Hairline />
+            <PostActions post={post} mine={mine} reactionsHandle={reactions} />
+          </>
+        )}
+      </View>
+    );
+  }
   // «Edit & run» where there is a line to run: not on the snow, at the gym
-  // nor in a pool.
+  // nor in a pool, nor of a match indoors (TASK-552 part G1).
   const onEditRun =
-    gym || pool || isOnSnow(post.drawing.activity) ? undefined : editRun(post.line);
+    gym || pool || indoorMatch || isOnSnow(post.drawing.activity)
+      ? undefined
+      : editRun(post.line);
   return (
     <View style={styles.card}>
       {who}
@@ -802,6 +891,10 @@ const styles = StyleSheet.create({
   },
   photo: {
     backgroundColor: color.surfaceRaised,
+  },
+  // Round a whole photo at the gym, the dark of a photo's frame.
+  photoWhole: {
+    backgroundColor: color.scrim,
   },
   // A capsule of glass laid on the photo (TASK-469 A4c): `segmentTrackFace`.
   counter: {

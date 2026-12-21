@@ -1,0 +1,203 @@
+{
+  "valid": [
+    {
+      "name": "a football match in the first half",
+      "json": {
+        "v": 1,
+        "type": "match",
+        "sport": "football",
+        "keys": ["goal", "assist", "yellow", "red"],
+        "counts": [1, 0, 1, 0],
+        "phase": "period",
+        "period": 1,
+        "periodFromMs": 1762358400000,
+        "baseMinutes": 0,
+        "scoreUs": 1,
+        "scoreThem": 0,
+        "games": null,
+        "at": 1762359780000
+      }
+    },
+    {
+      "name": "a basketball match in the pause after the second quarter",
+      "json": {
+        "v": 1,
+        "type": "match",
+        "sport": "basketball",
+        "keys": ["two", "three", "free_throw", "rebound", "assist", "foul"],
+        "counts": [4, 1, 2, 3, 0, 1],
+        "phase": "break",
+        "period": 2,
+        "periodFromMs": null,
+        "baseMinutes": 0,
+        "scoreUs": 31,
+        "scoreThem": 28,
+        "games": null,
+        "at": 1762361400000
+      }
+    },
+    {
+      "name": "a padel match in its second set",
+      "json": {
+        "v": 1,
+        "type": "match",
+        "sport": "padel",
+        "keys": ["us", "them", "ace", "double_fault", "winner", "error"],
+        "counts": [8, 7, 1, 0, 5, 3],
+        "phase": "period",
+        "period": 2,
+        "periodFromMs": 1762360200000,
+        "baseMinutes": 0,
+        "scoreUs": 1,
+        "scoreThem": 0,
+        "games": { "us": 2, "them": 1 },
+        "at": 1762360900000
+      }
+    },
+    {
+      "name": "a round of golf on its fourth hole",
+      "json": {
+        "v": 1,
+        "type": "match",
+        "sport": "golf",
+        "keys": [
+          "stroke",
+          "putt",
+          "fairway_hit",
+          "fairway_missed",
+          "next_hole",
+          "previous_hole"
+        ],
+        "counts": [3, 1, 1, 0, 0, 0],
+        "phase": "period",
+        "period": 4,
+        "periodFromMs": null,
+        "baseMinutes": 0,
+        "scoreUs": 17,
+        "scoreThem": 12,
+        "games": null,
+        "at": 1762359780000
+      }
+    },
+    {
+      "name": "a goal tapped on the wrist",
+      "json": {
+        "v": 1,
+        "type": "matchTap",
+        "id": "6F1C2A4E-0B7D-4E57-9C1A-2D3E4F5A6B7C",
+        "key": "goal",
+        "atMs": 1762359780000,
+        "at": 1762359780120
+      }
+    },
+    {
+      "name": "the tap taken back",
+      "json": {
+        "v": 1,
+        "type": "matchUndo",
+        "id": "6F1C2A4E-0B7D-4E57-9C1A-2D3E4F5A6B7C",
+        "at": 1762359784000
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "a match of a sport the wrist has no buttons for",
+      "json": {
+        "v": 1,
+        "type": "match",
+        "sport": "running",
+        "keys": ["goal"],
+        "counts": [0],
+        "phase": "before",
+        "period": 0,
+        "periodFromMs": null,
+        "baseMinutes": 0,
+        "scoreUs": 0,
+        "scoreThem": 0,
+        "games": null,
+        "at": 1762359780000
+      },
+      "error": "invalidField"
+    },
+    {
+      "name": "counts that are not one for each button",
+      "json": {
+        "v": 1,
+        "type": "match",
+        "sport": "football",
+        "keys": ["goal", "assist"],
+        "counts": [1],
+        "phase": "period",
+        "period": 1,
+        "periodFromMs": 1762358400000,
+        "baseMinutes": 0,
+        "scoreUs": 1,
+        "scoreThem": 0,
+        "games": null,
+        "at": 1762359780000
+      },
+      "error": "invalidField"
+    },
+    {
+      "name": "a button twice",
+      "json": {
+        "v": 1,
+        "type": "match",
+        "sport": "football",
+        "keys": ["goal", "goal"],
+        "counts": [1, 1],
+        "phase": "period",
+        "period": 1,
+        "periodFromMs": 1762358400000,
+        "baseMinutes": 0,
+        "scoreUs": 1,
+        "scoreThem": 0,
+        "games": null,
+        "at": 1762359780000
+      },
+      "error": "invalidField"
+    },
+    {
+      "name": "a match without its games field",
+      "json": {
+        "v": 1,
+        "type": "match",
+        "sport": "tennis",
+        "keys": ["us", "them"],
+        "counts": [0, 0],
+        "phase": "before",
+        "period": 0,
+        "periodFromMs": null,
+        "baseMinutes": 0,
+        "scoreUs": 0,
+        "scoreThem": 0,
+        "at": 1762359780000
+      },
+      "error": "invalidField"
+    },
+    {
+      "name": "a tap without its id",
+      "json": {
+        "v": 1,
+        "type": "matchTap",
+        "key": "goal",
+        "atMs": 1762359780000,
+        "at": 1762359780120
+      },
+      "error": "invalidField"
+    },
+    {
+      "name": "a tap before 1970",
+      "json": {
+        "v": 1,
+        "type": "matchTap",
+        "id": "a",
+        "key": "goal",
+        "atMs": -1,
+        "at": 1762359780120
+      },
+      "error": "invalidField"
+    }
+  ]
+}

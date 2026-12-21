@@ -3,17 +3,22 @@ import type { GymPlanItem, GymPlanSession, GymProgram } from "@shaperoute/shared
 import { t } from "../i18n";
 import type { Language } from "../i18n/languages";
 import { exerciseName } from "./catalog";
-import { kgText } from "./GymPlanWizard";
 import { outingAmount, outingName } from "./outingDay";
+import { planWeightNumber } from "./planUnits";
 import { WEEK_DAYS } from "./planLimits";
 import { cycleWeekOf, sessionsOfWeek } from "./program";
 import { dayLetter, isGymDay } from "./proposal";
 import { runAmount } from "./runDay";
+import { dayShapeText, shapeOfRun } from "./shapePlan";
+import { SHAPE_PLANS_ON } from "./shapePlansOn";
 import { setsLabel } from "./SessionEditor";
+import { appUnits, type Units } from "../units/units";
 import { planSportWord, sportOfSession } from "./SportsDoor";
 
-/** What a box of the table says: «4 × 10» and the kg, when it has them. */
-export type TableCell = { amount: string; kg: string | null };
+/** What a box of the table says: «4 × 10» and the load, when it has one, in
+ * the units of «Settings» (kg or lb, TASK-539 part A); a run of a plan with
+ * shapes (TASK-600) also its shape, «Heart» or «RUN». */
+export type TableCell = { amount: string; weight: string | null; shape?: string };
 
 /** An exercise (or a day's run, or its outing) through the weeks: null in a
  * week without it. */
@@ -47,10 +52,10 @@ function isLighter(program: GymProgram, week: number, byHand: boolean): boolean 
   );
 }
 
-function cellOfItem(item: GymPlanItem): TableCell {
+function cellOfItem(item: GymPlanItem, units: Units): TableCell {
   return {
     amount: setsLabel(item),
-    kg: item.load_kg === undefined ? null : kgText(item.load_kg),
+    weight: item.load_kg === undefined ? null : planWeightNumber(item.load_kg, units),
   };
 }
 
@@ -58,8 +63,10 @@ function cellOfItem(item: GymPlanItem): TableCell {
  * key (the second time it is in the same workout, its own row), in the
  * order they first come; a run day or a day out is one row. */
 function rowsOf(
+  program: GymProgram,
   byWeek: (GymPlanSession | undefined)[],
   language: Language,
+  units: Units,
 ): TableRow[] {
   const rows: TableRow[] = [];
   const find = (key: string, label: string): TableRow => {
@@ -75,16 +82,18 @@ function rowsOf(
       return;
     }
     if (session.run !== undefined) {
+      const shape = SHAPE_PLANS_ON ? shapeOfRun(program, week + 1, session.run) : null;
       find("run", session.name).cells[week] = {
-        amount: runAmount(session.run),
-        kg: null,
+        amount: runAmount(session.run, units),
+        weight: null,
+        ...(shape === null ? {} : { shape: dayShapeText(shape) }),
       };
       return;
     }
     if (session.outing !== undefined) {
       find("outing", t(outingName(session.outing))).cells[week] = {
         amount: outingAmount(session.outing),
-        kg: null,
+        weight: null,
       };
       return;
     }
@@ -94,7 +103,7 @@ function rowsOf(
       const times = seen.get(id) ?? 0;
       seen.set(id, times + 1);
       const key = times === 0 ? id : `${id}#${times}`;
-      find(key, exerciseName(item, language)).cells[week] = cellOfItem(item);
+      find(key, exerciseName(item, language)).cells[week] = cellOfItem(item, units);
     }
   });
   return rows;
@@ -121,6 +130,7 @@ export function planTable(
   program: GymProgram,
   today: Date,
   language: Language,
+  units: Units = appUnits(),
 ): PlanTable {
   const where = cycleWeekOf(program, today);
   const cycle = where?.cycle ?? 0;
@@ -137,7 +147,7 @@ export function planTable(
     return {
       day,
       label: tabLabel(program.sessions, first),
-      rows: rowsOf(byWeek, language),
+      rows: rowsOf(program, byWeek, language, units),
     };
   });
   return {

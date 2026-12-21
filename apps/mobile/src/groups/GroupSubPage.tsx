@@ -3,9 +3,9 @@ import type { ReactNode } from "react";
 import { Animated, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { personPhotoUri } from "../api/people";
+import type { PersonPicture } from "../api/people";
 import { t } from "../i18n";
-import { Avatar } from "../profile/Avatar";
+import { PersonPhoto } from "../profile/PersonPhoto";
 import {
   color,
   fontSize,
@@ -14,6 +14,7 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { BackButton } from "../ui/BackButton";
 import { useBackCloses } from "../ui/backLayers";
 import { useEdgeBack } from "../ui/EdgeBack";
 import { Tap } from "../ui/Tap";
@@ -46,14 +47,7 @@ export function GroupSubPage({
   const edge = useEdgeBack(onBack, true);
   const titleRow = (
     <View style={styles.titleRow}>
-      <Tap
-        style={styles.back}
-        onPress={onBack}
-        accessibilityRole="button"
-        accessibilityLabel={t("Back")}
-      >
-        <Text style={styles.backText}>←</Text>
-      </Tap>
+      <BackButton onPress={onBack} />
       <Text style={styles.title} accessibilityRole="header">
         {title}
       </Text>
@@ -104,10 +98,14 @@ export function useListBottom(): { gap: number; paddingBottom: number } {
 export function PersonLine({
   person,
   note,
+  source = null,
   onOpen,
   children,
 }: {
   person: Person;
+  /** Their picture at its address (TASK-556, personPhotoSource); null or
+   * left out: the base64 or the letter, as before. */
+  source?: PersonPicture | null;
   /** A word under the name: the role. */
   note?: string | null;
   onOpen: (person: Person) => void;
@@ -121,7 +119,7 @@ export function PersonLine({
         accessibilityRole="button"
         accessibilityLabel={t("{name}'s profile", { name: person.username })}
       >
-        <Avatar name={person.username} size={FACE} photo={personPhotoUri(person)} />
+        <PersonPhoto person={person} size={FACE} source={source} />
         <View style={styles.names}>
           <Text style={styles.name} numberOfLines={1}>
             {person.username}
@@ -204,16 +202,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: space.sm,
-  },
-  back: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  backText: {
-    color: color.text,
-    fontSize: fontSize.title,
   },
   title: {
     flex: 1,

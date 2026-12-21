@@ -1,6 +1,6 @@
-import { File, Paths } from "expo-file-system";
 import { useMemo, useSyncExternalStore } from "react";
 
+import { keptDocument } from "../../storage/keptValue";
 import type { LocalDay } from "../localDay";
 import type { Meal } from "../plan";
 import { mealOfPhoto, mealPhotoUri, removeMealPhoto } from "./mealPhotos";
@@ -39,13 +39,12 @@ export function mealPhotosFrom(data: unknown): string[] {
   return found;
 }
 
+/** Written through a copy beside it (TASK-566): a write cut short leaves
+ * the list of before, and no photo goes missing from its meal. */
+const photosFile = keptDocument(MEAL_PHOTOS_FILE);
+
 function load(): readonly string[] {
-  try {
-    const file = new File(Paths.document, MEAL_PHOTOS_FILE);
-    return file.exists ? mealPhotosFrom(JSON.parse(file.textSync()) as unknown) : [];
-  } catch {
-    return [];
-  }
+  return mealPhotosFrom(photosFile.load());
 }
 
 function current(): readonly string[] {
@@ -55,14 +54,7 @@ function current(): readonly string[] {
 
 function put(next: readonly string[]): boolean {
   names = next;
-  let kept = true;
-  try {
-    const file = new File(Paths.document, MEAL_PHOTOS_FILE);
-    file.create({ overwrite: true });
-    file.write(JSON.stringify(next));
-  } catch {
-    kept = false;
-  }
+  const kept = photosFile.save(next);
   for (const listener of listeners) {
     listener();
   }

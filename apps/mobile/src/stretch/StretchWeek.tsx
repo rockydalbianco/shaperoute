@@ -1,8 +1,9 @@
 import { StyleSheet, Text, View } from "react-native";
 
 import { WEEKDAYS } from "../activities/calendarText";
-import { t } from "../i18n";
-import { color, fontSize, fontWeight, radius, space, tracking } from "../theme/tokens";
+import { t, tPlural } from "../i18n";
+import { color, fontSize, fontWeight, radius, space } from "../theme/tokens";
+import { SectionHeader } from "../ui/SectionHeader";
 import type { StretchWeek as Week } from "./useStretchWeek";
 
 type Props = {
@@ -20,13 +21,13 @@ type Props = {
  * done is filled and ticked, never told by its colour alone.
  */
 export function StretchWeek({ week, today, tint }: Props) {
-  const totals =
-    week.sessions === 1
-      ? t("1 session · {minutes} min", { minutes: week.minutes })
-      : t("{count} sessions · {minutes} min", {
-          count: week.sessions,
-          minutes: week.minutes,
-        });
+  // French says «0 séance»: the singular is the language's own (TASK-540).
+  const totals = tPlural(
+    week.sessions,
+    "{count} session · {minutes} min",
+    "{count} sessions · {minutes} min",
+    { minutes: week.minutes },
+  );
   return (
     <View
       style={styles.strip}
@@ -34,10 +35,10 @@ export function StretchWeek({ week, today, tint }: Props) {
       accessibilityLabel={`${t("This week")}: ${totals}`}
       testID="stretch-week"
     >
-      <View style={styles.top}>
-        <Text style={styles.title}>{t("This week")}</Text>
-        <Text style={styles.totals}>{totals}</Text>
-      </View>
+      <SectionHeader
+        title={t("This week").toUpperCase()}
+        trailing={<Text style={styles.totals}>{totals}</Text>}
+      />
       <View style={styles.days}>
         {week.days.map((done, day) => (
           <View key={WEEKDAYS[day]} style={styles.day}>
@@ -69,19 +70,6 @@ const styles = StyleSheet.create({
     padding: space.md,
     borderRadius: radius.lg,
     backgroundColor: color.surface,
-  },
-  top: {
-    flexDirection: "row",
-    alignItems: "baseline",
-    justifyContent: "space-between",
-    gap: space.sm,
-  },
-  title: {
-    color: color.textMuted,
-    fontSize: fontSize.label,
-    fontWeight: fontWeight.semibold,
-    letterSpacing: tracking.label,
-    textTransform: "uppercase",
   },
   totals: {
     color: color.text,

@@ -39,13 +39,14 @@ from shaperoute_api.accounts import (
 )
 from shaperoute_api.db import Database
 from shaperoute_api.follows import (
-    PERSON_COLUMNS,
     Follows,
     FollowState,
     PersonBody,
     apart_sql,
+    avatar_url,
     follow_state_sql,
     follows_of,
+    person_columns,
     small_photo,
 )
 
@@ -91,13 +92,17 @@ class ContactsPeopleBody(BaseModel):
     people: list[ContactPersonBody]
 
 
-def find(database: Database, user_id: int, hashes: list[str]) -> ContactsPeopleBody:
+def find(
+    database: Database, user_id: int, hashes: list[str], photo_urls: bool = False
+) -> ContactsPeopleBody:
     """The members whose number has one of `hashes`, without the one who
     asks and those apart from it. The hashes are only a parameter of the
-    query: nothing writes them."""
+    query: nothing writes them. With `photo_urls` the pictures go as
+    addresses only, and no JPEG is read (ADR-0440)."""
     with database.connect() as conn:
         rows = conn.execute(
-            f"SELECT {PERSON_COLUMNS}, {follow_state_sql('%s', 'u.id')} AS follow"
+            f"SELECT {person_columns(photo_urls)},"
+            f" {follow_state_sql('%s', 'u.id')} AS follow"
             " FROM users u"
             " LEFT JOIN profile_photos p ON p.user_id = u.id"
             " WHERE u.phone IS NOT NULL AND u.id <> %s"
@@ -113,6 +118,11 @@ def find(database: Database, user_id: int, hashes: list[str]) -> ContactsPeopleB
                 public_id=row["public_id"],
                 username=row["username"],
                 photo=None if row["jpeg"] is None else small_photo(row["jpeg"]),
+                photo_url=(
+                    None
+                    if row["photo_at"] is None
+                    else avatar_url(row["public_id"], row["photo_at"])
+                ),
                 follow=row["follow"],
             )
             for row in rows
@@ -136,7 +146,7 @@ def contact_people_routes() -> APIRouter:
             raise AccountError(
                 429, "too_many_requests", TOO_MANY_LOOKS, math.ceil(wait)
             )
-        return find(follows.database, user.id, body.hashes)
+        return find(follows.database, user.id, body.hashes, follows.photo_urls)
 
     return router
 

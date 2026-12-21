@@ -44,13 +44,12 @@ test("a tap adds or takes off, never past ten", () => {
   expect(toggled(ten, "x")).toEqual(ten);
 });
 
-type FormProps = { fetchFn: jest.Mock; on?: boolean; withDefaults?: boolean };
+type FormProps = { fetchFn: jest.Mock; withDefaults?: boolean };
 
-function Form({ fetchFn, on = true, withDefaults }: FormProps) {
+function Form({ fetchFn, withDefaults }: FormProps) {
   const [activity, setActivity] = useState<RunActivity>("running");
   const choice = useGearChoice(activity, {
     api: { baseUrl: URL, fetchFn, key: null },
-    on,
     withDefaults,
   });
   return (
@@ -62,7 +61,7 @@ function Form({ fetchFn, on = true, withDefaults }: FormProps) {
   );
 }
 
-async function show(fetchFn: jest.Mock, on = true, withDefaults?: boolean, forms = 1) {
+async function show(fetchFn: jest.Mock, withDefaults?: boolean, forms = 1) {
   await render(
     <FollowsContext.Provider
       value={{
@@ -75,18 +74,11 @@ async function show(fetchFn: jest.Mock, on = true, withDefaults?: boolean, forms
       }}
     >
       {Array.from({ length: forms }, (_, n) => (
-        <Form key={n} fetchFn={fetchFn} on={on} withDefaults={withDefaults} />
+        <Form key={n} fetchFn={fetchFn} withDefaults={withDefaults} />
       ))}
     </FollowsContext.Provider>,
   );
 }
-
-test("off, nothing is asked and there is no row", async () => {
-  const off: jest.Mock = answers({ status: 200, body: { gear: MINE } });
-  await show(off, false);
-  expect(off).not.toHaveBeenCalled();
-  expect(screen.queryByTestId("gear-picker")).toBeNull();
-});
 
 test("an API without gear shows no row", async () => {
   const old: jest.Mock = answers({ status: 404, body: apiError("http_error") });
@@ -112,14 +104,14 @@ test("the sport's defaults start chosen and follow the sport until a tap", async
 
 test("an activity from a file starts with no gear chosen", async () => {
   const fetchFn: jest.Mock = answers({ status: 200, body: { gear: MINE } });
-  await show(fetchFn, true, false);
+  await show(fetchFn, false);
   expect(await screen.findByText("The red ones")).toBeOnTheScreen();
   expect(screen.getByTestId("chosen")).toHaveTextContent("");
 });
 
 test("two rows of gear open together read the list once (TASK-537)", async () => {
   const fetchFn: jest.Mock = answers({ status: 200, body: { gear: MINE } });
-  await show(fetchFn, true, undefined, 2);
+  await show(fetchFn, undefined, 2);
   expect(await screen.findAllByText("The red ones")).toHaveLength(2);
   expect(fetchFn).toHaveBeenCalledTimes(1);
 });

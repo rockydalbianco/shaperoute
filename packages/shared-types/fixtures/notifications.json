@@ -9,7 +9,8 @@
       "actor": {
         "public_id": "8f14e45f-ceea-467f-a0e6-b6f1c2d3e4f5",
         "username": "other_runner",
-        "photo": null
+        "photo": null,
+        "photo_url": null
       },
       "opens": {
         "kind": "comment",
@@ -25,7 +26,8 @@
       "actor": {
         "public_id": "2b7e1516-28ae-4d2a-abf7-158809cf4f3c",
         "username": "third_runner",
-        "photo": null
+        "photo": null,
+        "photo_url": null
       },
       "opens": {
         "kind": "follow_request",

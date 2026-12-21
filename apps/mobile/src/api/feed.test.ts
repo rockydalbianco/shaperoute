@@ -67,6 +67,25 @@ test("a page with a day on the snow comes whole from the API", async () => {
   expect(got.kind === "ok" && got.value.posts).toHaveLength(2);
 });
 
+test("a page with a member's recipe in it comes whole from the API (TASK-564)", async () => {
+  // A recipe posted has no run: no activity, and `source` says what it is.
+  const recipe = {
+    ...structuredClone(page.posts[0]),
+    title: null,
+    distance_m: 0,
+    duration_s: 0,
+    activity: null,
+    source: "recipe",
+  };
+  const body = { ...structuredClone(page), posts: [recipe, page.posts[1]] };
+  expect(isFeedPost(structuredClone(recipe))).toBe(true);
+  const fetchFn = answers({ status: 200, body });
+  const got = await fetchFeed(URL, TOKEN, {}, options(fetchFn));
+  expect(got.kind === "ok" && got.value.posts).toHaveLength(2);
+  // A post with no run from a source this app does not know is not read.
+  expect(isFeedPost({ ...structuredClone(recipe), source: "poem" })).toBe(false);
+});
+
 test("the query says where the phone is, then the cursor", () => {
   expect(feedPath({})).toBe("/feed");
   expect(feedPath({ cursor: null, near: null })).toBe("/feed");

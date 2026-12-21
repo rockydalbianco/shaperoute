@@ -3,10 +3,17 @@ import SwiftUI
 import WatchCore
 
 /// The small map of a run with a route (TASK-370 part B3b): the line, and
-/// where the runner is, one swipe after the arrow.
+/// where the runner is, one swipe after the arrow. The runner's mark moves
+/// at most every three seconds, and stands still with the screen dimmed
+/// (TASK-587, `MapPace`).
 struct RouteMapView: View {
     @EnvironmentObject private var guide: GuideSession
     @EnvironmentObject private var live: LiveRun
+    @Environment(\.isLuminanceReduced) private var isLuminanceReduced
+    @State private var pace = MapPace()
+    /// Where the runner was and went as the map last followed.
+    @State private var shownHere: LatLon?
+    @State private var shownCourseDeg: Double?
 
     var body: some View {
         if let route = guide.route {
@@ -14,14 +21,37 @@ struct RouteMapView: View {
                 MapPolyline(coordinates: route.points.map(\.coordinate))
                     .stroke(.yellow, lineWidth: 4)
                 // Where the runner is, and towards where (part B5).
-                if let here = guide.position {
-                    Annotation("", coordinate: here.coordinate) {
-                        HereMarker(courseDeg: live.courseDeg)
+                if let shownHere {
+                    Annotation("", coordinate: shownHere.coordinate) {
+                        HereMarker(courseDeg: shownCourseDeg)
                     }
                 }
             }
             .mapStyle(.standard(pointsOfInterest: .excludingAll))
+            .onAppear {
+                pace.reset()
+                follow()
+            }
+            .onChange(of: guide.position) {
+                follow()
+            }
+            .onChange(of: isLuminanceReduced) {
+                if !isLuminanceReduced {
+                    pace.reset()
+                    follow()
+                }
+            }
         }
+    }
+
+    private func follow() {
+        guard let here = guide.position,
+            pace.follows(at: WorkoutManager.now(), dimmed: isLuminanceReduced)
+        else {
+            return
+        }
+        shownHere = here
+        shownCourseDeg = live.courseDeg
     }
 
     /// The whole drawing, with a margin of a fifth around it.

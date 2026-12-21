@@ -7,12 +7,13 @@ knows about latitude, longitude or metres.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterator, Mapping
 from pathlib import Path
 
 from route_engine.shapes.circle import circle
 from route_engine.shapes.heart import heart
-from route_engine.shapes.outline import Outline, read_outline
+from route_engine.shapes.outline import Outline
+from route_engine.shapes.outline import read_outline as _read_file
 from route_engine.shapes.resample import Point
 
 ShapeFn = Callable[[int], list[Point]]
@@ -21,10 +22,50 @@ ShapeFn = Callable[[int], list[Point]]
 # shapes and the ones only tried from the CLI, like the house.
 OUTLINES = Path(__file__).with_name("outlines")
 
+
+class _OnFirstUse:
+    """An outline file read and checked when its shape is first asked for,
+    not when the engine is imported: reading all of them took 0.2 s of
+    every process, each worker of the nearby starts too (TASK-553). The
+    table below holds it until then; called, it reads the outline too."""
+
+    def __init__(self, path: Path) -> None:
+        self.path = path
+
+    def __call__(self, n_points: int) -> list[Point]:
+        return _read_file(self.path)(n_points)
+
+
+def read_outline(path: Path) -> ShapeFn:
+    """In the table below, the outline of `path` read on first use
+    (`_OnFirstUse`); `outline.read_outline` reads it at once."""
+    return _OnFirstUse(path)
+
+
+class _Shapes(Mapping[str, ShapeFn]):
+    """The shapes by name, in the order written; an outline read on first
+    use, then kept."""
+
+    def __init__(self, entries: Mapping[str, ShapeFn]) -> None:
+        self._entries = dict(entries)
+
+    def __getitem__(self, name: str) -> ShapeFn:
+        entry = self._entries[name]
+        if isinstance(entry, _OnFirstUse):
+            entry = self._entries[name] = _read_file(entry.path)
+        return entry
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(self._entries)
+
+    def __len__(self) -> int:
+        return len(self._entries)
+
+
 # Adding a shape: write its module, or its outline in OUTLINES, and add one
 # entry here. An outline enters only once the user has judged it by eye on
 # real roads (ADR-0036).
-SHAPES: dict[str, ShapeFn] = {
+SHAPES: Mapping[str, ShapeFn] = {
     "circle": circle,
     "heart": heart,
     "star": read_outline(OUTLINES / "star.json"),
@@ -101,6 +142,9 @@ SHAPES: dict[str, ShapeFn] = {
     "turtle": read_outline(OUTLINES / "turtle.json"),
     "umbrella": read_outline(OUTLINES / "umbrella.json"),
 }
+
+# The table above, each outline read when first asked for.
+SHAPES = _Shapes(SHAPES)
 
 SUPPORTED_SHAPES: tuple[str, ...] = tuple(SHAPES)
 

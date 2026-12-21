@@ -17,12 +17,13 @@ export const DAYS = 30;
 export const DELETION = {
   en: {
     title: "Delete your MuW account",
+    updated: "Last updated: 8 December 2026",
     intro:
-      "MuW is the app by Luca Pallaoro that draws routes shaped like a heart, a word or a picture. You can delete your account and everything that is yours at any time, from the app or by email.",
+      "MuW: All Sports Tracker is the app by Luca Pallaoro to record your sports and draw routes shaped like a heart, a word or a picture. You can delete your account and everything that is yours at any time, from the app or by email.",
     inAppHeading: "From the app",
     inAppSteps: [
-      "Open MuW and go to «Profile».",
-      "Open «Settings».",
+      "Open MuW and tap «Profile», your picture in the bar at the bottom.",
+      "Tap the gear at the top right to open «Settings».",
       "At the bottom, tap «Delete account» and confirm.",
     ],
     inAppNote: "The account and its data are deleted at once. This cannot be undone.",
@@ -33,8 +34,13 @@ export const DELETION = {
     deletedHeading: "What is deleted",
     deleted: [
       "your profile: username, bio, picture, email address and phone number;",
-      "your runs and the drawings you published;",
+      "your activities, the drawings and posts you published, your published recipes, your gym plans and stretching routines, and your gear;",
       "your favorites, comments, reactions, who you follow and who follows you;",
+      "your private messages, with their photos and videos, and your messages in group chats;",
+      "your groups, memberships, requests and invites (a group you run passes to another member first), your group runs and your answers;",
+      "your yoga classes and bookings;",
+      "the messages you sent with «Send feedback»;",
+      "your live shares, the sleep you shared, and your weigh-ins, goal weight and milestones;",
       "your game data and any notification waiting to be sent;",
       "the push token of your phone and the sessions of your phones.",
     ],
@@ -44,7 +50,9 @@ export const DELETION = {
     kept: [
       "the routes our engine drew, which say nothing about who asked for them;",
       "the search events, kept without anything that says who you are;",
-      "in a team's challenges, the pieces you ran, without your name.",
+      "in a team's challenges, the pieces you ran, without your name;",
+      "on your phone only, never on our server: your «Nutrition» diary and the photos of your meals, until you remove them or uninstall the app;",
+      "copies of your plans, routines and recipes that other members saved stay with them.",
     ],
     partialHeading: "Deleting only some of your data",
     partialText:
@@ -54,12 +62,13 @@ export const DELETION = {
   },
   it: {
     title: "Eliminare il tuo account MuW",
+    updated: "Ultimo aggiornamento: 8 dicembre 2026",
     intro:
-      "MuW è l'app di Luca Pallaoro che disegna percorsi a forma di cuore, di parola o di immagine. Puoi eliminare il tuo account e tutto ciò che è tuo in qualsiasi momento, dall'app o via email.",
+      "MuW: All Sports Tracker è l'app di Luca Pallaoro per registrare i tuoi sport e disegnare percorsi a forma di cuore, di parola o di immagine. Puoi eliminare il tuo account e tutto ciò che è tuo in qualsiasi momento, dall'app o via email.",
     inAppHeading: "Dall'app",
     inAppSteps: [
-      "Apri MuW e vai in «Profilo».",
-      "Apri «Impostazioni».",
+      "Apri MuW e tocca «Profilo», la tua foto nella barra in basso.",
+      "Tocca l'ingranaggio in alto a destra per aprire «Impostazioni».",
       "In fondo, tocca «Elimina account» e conferma.",
     ],
     inAppNote: "L'account e i suoi dati si cancellano subito. Non si può annullare.",
@@ -70,8 +79,13 @@ export const DELETION = {
     deletedHeading: "Che cosa viene eliminato",
     deleted: [
       "il tuo profilo: nome utente, bio, foto, indirizzo email e numero di telefono;",
-      "le tue corse e i disegni che hai pubblicato;",
+      "le tue attività, i disegni e i post che hai pubblicato, le tue ricette pubblicate, i tuoi piani di palestra e le routine di stretching, e la tua attrezzatura;",
       "i preferiti, i commenti, le reazioni, chi segui e chi ti segue;",
+      "i tuoi messaggi privati, con le loro foto e i video, e i tuoi messaggi nelle chat dei gruppi;",
+      "i tuoi gruppi, le iscrizioni, le richieste e gli inviti (un gruppo che amministri passa prima a un altro membro), le tue corse di gruppo e le tue risposte;",
+      "le tue lezioni di yoga e le prenotazioni;",
+      "i messaggi che hai mandato con «Mandaci un feedback»;",
+      "le tue condivisioni dal vivo, il sonno che hai condiviso, e le tue pesate, il peso obiettivo e i traguardi;",
       "i dati del gioco e le notifiche in attesa di invio;",
       "il token delle notifiche push e le sessioni dei tuoi telefoni.",
     ],
@@ -81,7 +95,9 @@ export const DELETION = {
     kept: [
       "i percorsi disegnati dal nostro motore, che non dicono nulla su chi li ha chiesti;",
       "gli eventi delle ricerche, tenuti senza nulla che dica chi sei;",
-      "nelle sfide di una squadra, i pezzi che hai corso, senza il tuo nome.",
+      "nelle sfide di una squadra, i pezzi che hai corso, senza il tuo nome;",
+      "solo sul tuo telefono, mai sul nostro server: il tuo diario di «Alimentazione» e le foto dei pasti, finché non li togli o disinstalli l'app;",
+      "le copie dei tuoi piani, routine e ricette che altri membri hanno salvato restano a loro.",
     ],
     partialHeading: "Eliminare solo una parte dei dati",
     partialText:
@@ -91,12 +107,13 @@ export const DELETION = {
   },
   de: {
     title: "Dein MuW-Konto löschen",
+    updated: "Zuletzt aktualisiert: 8. Dezember 2026",
     intro:
-      "MuW ist die App von Luca Pallaoro, die Routen in Form eines Herzens, eines Wortes oder eines Bildes zeichnet. Du kannst dein Konto und alles, was dir gehört, jederzeit löschen, in der App oder per E-Mail.",
+      "MuW: All Sports Tracker ist die App von Luca Pallaoro, mit der du deine Sportarten aufzeichnest und Routen in Form eines Herzens, eines Wortes oder eines Bildes zeichnest. Du kannst dein Konto und alles, was dir gehört, jederzeit löschen, in der App oder per E-Mail.",
     inAppHeading: "In der App",
     inAppSteps: [
-      "Öffne MuW und gehe zu «Profil».",
-      "Öffne «Einstellungen».",
+      "Öffne MuW und tippe auf «Profil», dein Bild in der Leiste unten.",
+      "Tippe oben rechts auf das Zahnrad, um «Einstellungen» zu öffnen.",
       "Tippe ganz unten auf «Konto löschen» und bestätige.",
     ],
     inAppNote: "Das Konto und seine Daten werden sofort gelöscht. Das lässt sich nicht rückgängig machen.",
@@ -107,8 +124,13 @@ export const DELETION = {
     deletedHeading: "Was gelöscht wird",
     deleted: [
       "dein Profil: Benutzername, Bio, Bild, E-Mail-Adresse und Telefonnummer;",
-      "deine Läufe und die Zeichnungen, die du veröffentlicht hast;",
+      "deine Aktivitäten, die Zeichnungen und Beiträge, die du veröffentlicht hast, deine veröffentlichten Rezepte, deine Trainingspläne und Dehnroutinen sowie deine Ausrüstung;",
       "deine Favoriten, Kommentare, Reaktionen, wem du folgst und wer dir folgt;",
+      "deine privaten Nachrichten mit ihren Fotos und Videos und deine Nachrichten in Gruppenchats;",
+      "deine Gruppen, Mitgliedschaften, Anfragen und Einladungen (eine Gruppe, die du leitest, geht vorher an ein anderes Mitglied), deine Gruppenläufe und deine Antworten;",
+      "deine Yogakurse und Buchungen;",
+      "die Nachrichten, die du mit «Feedback senden» geschickt hast;",
+      "deine Live-Freigaben, den Schlaf, den du geteilt hast, und deine Wiegungen, dein Zielgewicht und deine Meilensteine;",
       "deine Spieldaten und jede Benachrichtigung, die noch gesendet werden sollte;",
       "das Push-Token deines Telefons und die Sitzungen deiner Telefone.",
     ],
@@ -118,7 +140,9 @@ export const DELETION = {
     kept: [
       "die Routen, die unsere Engine gezeichnet hat; sie sagen nichts darüber, wer sie angefragt hat;",
       "die Suchereignisse, ohne irgendetwas, das sagt, wer du bist;",
-      "in den Herausforderungen eines Teams die Stücke, die du gelaufen bist, ohne deinen Namen.",
+      "in den Herausforderungen eines Teams die Stücke, die du gelaufen bist, ohne deinen Namen;",
+      "nur auf deinem Telefon, nie auf unserem Server: dein Tagebuch in «Ernährung» und die Fotos deiner Mahlzeiten, bis du sie entfernst oder die App deinstallierst;",
+      "Kopien deiner Pläne, Routinen und Rezepte, die andere Mitglieder gespeichert haben, bleiben bei ihnen.",
     ],
     partialHeading: "Nur einen Teil der Daten löschen",
     partialText:
@@ -128,12 +152,13 @@ export const DELETION = {
   },
   fr: {
     title: "Supprimer ton compte MuW",
+    updated: "Dernière mise à jour : 8 décembre 2026",
     intro:
-      "MuW est l'app de Luca Pallaoro qui dessine des parcours en forme de cœur, de mot ou d'image. Tu peux supprimer ton compte et tout ce qui est à toi à tout moment, depuis l'app ou par e-mail.",
+      "MuW: All Sports Tracker est l'app de Luca Pallaoro pour enregistrer tes sports et dessiner des parcours en forme de cœur, de mot ou d'image. Tu peux supprimer ton compte et tout ce qui est à toi à tout moment, depuis l'app ou par e-mail.",
     inAppHeading: "Depuis l'app",
     inAppSteps: [
-      "Ouvre MuW et va dans «Profil».",
-      "Ouvre «Réglages».",
+      "Ouvre MuW et touche «Profil», ta photo dans la barre en bas.",
+      "Touche la roue dentée en haut à droite pour ouvrir «Réglages».",
       "Tout en bas, touche «Supprimer le compte» et confirme.",
     ],
     inAppNote: "Le compte et ses données sont supprimés tout de suite. C'est irréversible.",
@@ -144,8 +169,13 @@ export const DELETION = {
     deletedHeading: "Ce qui est supprimé",
     deleted: [
       "ton profil : nom d'utilisateur, bio, photo, adresse e-mail et numéro de téléphone ;",
-      "tes courses et les dessins que tu as publiés ;",
+      "tes activités, les dessins et publications que tu as publiés, tes recettes publiées, tes programmes de salle et tes routines d'étirements, et ton équipement ;",
       "tes favoris, commentaires, réactions, qui tu suis et qui te suit ;",
+      "tes messages privés, avec leurs photos et vidéos, et tes messages dans les discussions de groupe ;",
+      "tes groupes, adhésions, demandes et invitations (un groupe que tu gères passe d'abord à un autre membre), tes courses en groupe et tes réponses ;",
+      "tes cours de yoga et tes réservations ;",
+      "les messages que tu as envoyés avec «Envoie-nous ton avis» ;",
+      "tes partages en direct, le sommeil que tu as partagé, et tes pesées, ton poids cible et tes étapes ;",
       "tes données de jeu et toute notification en attente d'envoi ;",
       "le jeton des notifications push de ton téléphone et les sessions de tes téléphones.",
     ],
@@ -155,7 +185,9 @@ export const DELETION = {
     kept: [
       "les parcours dessinés par notre moteur, qui ne disent rien sur qui les a demandés ;",
       "les événements de recherche, gardés sans rien qui dise qui tu es ;",
-      "dans les défis d'une équipe, les morceaux que tu as courus, sans ton nom.",
+      "dans les défis d'une équipe, les morceaux que tu as courus, sans ton nom ;",
+      "uniquement sur ton téléphone, jamais sur notre serveur : ton journal «Nutrition» et les photos de tes repas, jusqu'à ce que tu les retires ou désinstalles l'app ;",
+      "les copies de tes programmes, routines et recettes que d'autres membres ont enregistrées restent chez eux.",
     ],
     partialHeading: "Supprimer seulement une partie de tes données",
     partialText:
@@ -165,12 +197,13 @@ export const DELETION = {
   },
   es: {
     title: "Eliminar tu cuenta de MuW",
+    updated: "Última actualización: 8 de diciembre de 2026",
     intro:
-      "MuW es la app de Luca Pallaoro que dibuja rutas con forma de corazón, de palabra o de imagen. Puedes eliminar tu cuenta y todo lo que es tuyo en cualquier momento, desde la app o por correo.",
+      "MuW: All Sports Tracker es la app de Luca Pallaoro para registrar tus deportes y dibujar rutas con forma de corazón, de palabra o de imagen. Puedes eliminar tu cuenta y todo lo que es tuyo en cualquier momento, desde la app o por correo.",
     inAppHeading: "Desde la app",
     inAppSteps: [
-      "Abre MuW y ve a «Perfil».",
-      "Abre «Ajustes».",
+      "Abre MuW y toca «Perfil», tu foto en la barra de abajo.",
+      "Toca el engranaje arriba a la derecha para abrir «Ajustes».",
       "Abajo del todo, toca «Eliminar cuenta» y confirma.",
     ],
     inAppNote: "La cuenta y sus datos se borran al instante. No se puede deshacer.",
@@ -181,8 +214,13 @@ export const DELETION = {
     deletedHeading: "Qué se elimina",
     deleted: [
       "tu perfil: nombre de usuario, bio, foto, dirección de correo y número de teléfono;",
-      "tus carreras y los dibujos que has publicado;",
+      "tus actividades, los dibujos y publicaciones que has publicado, tus recetas publicadas, tus planes de gimnasio y rutinas de estiramientos, y tu equipo;",
       "tus favoritos, comentarios, reacciones, a quién sigues y quién te sigue;",
+      "tus mensajes privados, con sus fotos y vídeos, y tus mensajes en los chats de grupo;",
+      "tus grupos, membresías, solicitudes e invitaciones (un grupo que administras pasa antes a otro miembro), tus carreras en grupo y tus respuestas;",
+      "tus clases de yoga y tus reservas;",
+      "los mensajes que enviaste con «Envíanos tus comentarios»;",
+      "lo que compartiste en directo, el sueño que compartiste, y tus pesajes, tu peso objetivo y tus hitos;",
       "tus datos del juego y cualquier notificación pendiente de envío;",
       "el token de notificaciones push de tu teléfono y las sesiones de tus teléfonos.",
     ],
@@ -192,7 +230,9 @@ export const DELETION = {
     kept: [
       "las rutas dibujadas por nuestro motor, que no dicen nada de quién las pidió;",
       "los eventos de búsqueda, guardados sin nada que diga quién eres;",
-      "en los retos de un equipo, los tramos que corriste, sin tu nombre.",
+      "en los retos de un equipo, los tramos que corriste, sin tu nombre;",
+      "solo en tu teléfono, nunca en nuestro servidor: tu diario de «Nutrición» y las fotos de tus comidas, hasta que los quites o desinstales la app;",
+      "las copias de tus planes, rutinas y recetas que otros miembros guardaron se quedan con ellos.",
     ],
     partialHeading: "Eliminar solo una parte de tus datos",
     partialText:

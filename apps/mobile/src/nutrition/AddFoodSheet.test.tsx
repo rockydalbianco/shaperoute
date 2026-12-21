@@ -1,4 +1,4 @@
-import { foodsFor, SEARCH_LIMIT } from "./AddFoodSheet";
+import { foodsFor, resultLabel, SEARCH_LIMIT } from "./AddFoodSheet";
 import type { Food } from "./foods";
 import { kcalLabel, mealTitle } from "./MealCard";
 
@@ -60,4 +60,12 @@ test("calories are whole kilocalories, the same in every language", () => {
 test("a meal has its name", () => {
   expect(mealTitle("breakfast")).toBe("Breakfast");
   expect(mealTitle("snacks")).toBe("Snacks");
+});
+
+test("a result is read in words, «per 100 g» in place of «/ 100 g» (TASK-541)", () => {
+  expect(resultLabel(GRANOLA, "en")).toBe("Granola, My food, 450 kcal per 100 g");
+  const table = foodsFor("pasta", [], "en")[0];
+  expect(resultLabel(table, "en")).toBe(
+    `${table.name}, ${Math.round(table.kcalPer100g)} kcal per 100 g`,
+  );
 });

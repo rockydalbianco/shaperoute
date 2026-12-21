@@ -1,9 +1,9 @@
 import type { SkiDayRequest, SnowType } from "@shaperoute/shared-types";
 import { SKI_GEAR_MAX, SNOW_TYPES } from "@shaperoute/shared-types";
-import { File, Paths } from "expo-file-system";
-
+import { onOwnerChange } from "../account/currentOwner";
 import { activityKey } from "../activities/activityKey";
 import type { SavedRun } from "../navigation/trackStore";
+import { ownedKept } from "../storage/ownedKept";
 
 /**
  * What the skier gives of a day of skiing (TASK-406 part D2, ADR-0338), on
@@ -11,7 +11,9 @@ import type { SavedRun } from "../navigation/trackStore";
  * the end, and the days saved whose choices still have to reach the API. The
  * gear is remembered for the next day (the user's choice, question 2). One
  * file for the phone: the gear only fills the field, nothing is sent with it
- * until a day is saved.
+ * until a day is saved. The file is the account's signed in (TASK-566, the
+ * user's choice «Sì, per account»): the days one account saved are never
+ * sent with another's token.
  */
 
 export const SKI_DAY_FILE = "ski-day.json";
@@ -74,37 +76,29 @@ function pendingOf(value: unknown): PendingSkiDay[] {
   });
 }
 
+/** The file of the account signed in, written through a copy beside it
+ * (TASK-566): a write cut short leaves the day, and the days still to send,
+ * of before. */
+const dayFile = ownedKept(SKI_DAY_FILE);
+
 function load(): Kept {
-  try {
-    const file = new File(Paths.document, SKI_DAY_FILE);
-    if (!file.exists) {
-      return EMPTY;
-    }
-    const data: unknown = JSON.parse(file.textSync());
-    if (!isObject(data)) {
-      return EMPTY;
-    }
-    return {
-      resort: resortOf(data.resort),
-      snow: snowOf(data.snow),
-      gear: typeof data.gear === "string" ? data.gear : "",
-      pending: pendingOf(data.pending),
-    };
-  } catch {
+  const data = dayFile.load();
+  if (!isObject(data)) {
     return EMPTY;
   }
+  return {
+    resort: resortOf(data.resort),
+    snow: snowOf(data.snow),
+    gear: typeof data.gear === "string" ? data.gear : "",
+    pending: pendingOf(data.pending),
+  };
 }
 
 const listeners = new Set<() => void>();
 
 function save(kept: Kept): void {
-  try {
-    const file = new File(Paths.document, SKI_DAY_FILE);
-    file.create({ overwrite: true });
-    file.write(JSON.stringify(kept));
-  } catch {
-    // The day goes on with what the file still says.
-  }
+  // Refused, the day goes on with what the file still says.
+  dayFile.save(kept);
   for (const listener of listeners) {
     listener();
   }
@@ -139,11 +133,53 @@ export function saveSnow(snow: SnowType | null): void {
 
 /** The gear of the last day, or what is being written now. */
 export function loadGear(): string {
+  flushGear();
   return load().gear;
 }
 
 export function saveGear(gear: string): void {
   save({ ...load(), gear: gear.slice(0, SKI_GEAR_MAX) });
+}
+
+/** How long the gear being written waits before it goes to the file. */
+export const GEAR_SAVE_MS = 400;
+
+let gearSoon: { gear: string; timer: ReturnType<typeof setTimeout> } | null = null;
+
+/**
+ * The gear as it is being written (TASK-557 part B): kept GEAR_SAVE_MS after
+ * the last letter, not at each one. Whatever reads the gear writes it first
+ * (`flushGear`), so «Save» touched at once still sends every letter.
+ */
+export function saveGearSoon(gear: string): void {
+  if (gearSoon !== null) {
+    clearTimeout(gearSoon.timer);
+  }
+  gearSoon = { gear, timer: setTimeout(flushGear, GEAR_SAVE_MS) };
+}
+
+// Another account signed in, or none (TASK-566): the gear being written
+// was the other account's and is not kept in this one's file; the outbox
+// is told, to send what this account has waiting.
+onOwnerChange(() => {
+  if (gearSoon !== null) {
+    clearTimeout(gearSoon.timer);
+    gearSoon = null;
+  }
+  for (const listener of listeners) {
+    listener();
+  }
+});
+
+/** The gear still waiting goes to the file now; none waiting, nothing. */
+export function flushGear(): void {
+  if (gearSoon === null) {
+    return;
+  }
+  const { gear, timer } = gearSoon;
+  clearTimeout(timer);
+  gearSoon = null;
+  saveGear(gear);
 }
 
 /** What `kept` would send: null when the skier gave nothing. */
@@ -169,6 +205,7 @@ export function requestOf(kept: {
  * the snow are of this day only; the gear stays for the next.
  */
 export function queueSkiDay(run: SavedRun, now: number = Date.now()): void {
+  flushGear();
   const kept = load();
   const first = run.track.fixes[0];
   const resort =

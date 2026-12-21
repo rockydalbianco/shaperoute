@@ -1,10 +1,11 @@
+import { SectionHeader } from "../ui/SectionHeader";
 import type { GymProgram } from "@shaperoute/shared-types";
 import { useEffect, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Switch, Text, View } from "react-native";
 
 import { dayLabel } from "../activities/activityText";
 import { fetchActivities } from "../api/activities";
-import { decimal, t, tLater } from "../i18n";
+import { t, tLater } from "../i18n";
 import { useFollowsDoor } from "../social/followsDoor";
 import {
   color,
@@ -16,6 +17,9 @@ import {
   space,
 } from "../theme/tokens";
 import { type Best, lastMonthOutings, longestOf, mostClimbOf } from "./outingHistory";
+import { planDistance, steppedPlanDistance } from "./planUnits";
+import { isShapedTarget } from "./shapePlan";
+import { SHAPE_PLANS_ON } from "./shapePlansOn";
 import type { PlanSport } from "./SportsDoor";
 import { FROM_ZERO_CLIMB_M, FROM_ZERO_M, type TargetPlan } from "./targetPlan";
 import {
@@ -28,6 +32,7 @@ import {
 } from "./targetWeeks";
 import { glassRaise } from "../ui/glassRaise";
 import { useGlassMode } from "../ui/useGlassMode";
+import { useUnits } from "../units/useUnits";
 
 /**
  * The guide's steps toward a target (TASK-461 B and C, ADR-0371; rows F
@@ -94,13 +99,9 @@ export function firstAim(door: PlanSport, paddle: boolean): Aim {
   return { kind: "distance", metres: GOAL_CHIPS_M[targetSportOf(door, paddle)][1] };
 }
 
-/** «10 km», «21,1 km», «800 m». */
+/** «10 km», «21,1 km», «13,1 mi» with miles (TASK-539 C), «800 m». */
 export function metresText(metres: number): string {
-  if (metres < 1000) {
-    return `${metres} m`;
-  }
-  const km = Math.round(metres / 100) / 10;
-  return `${Number.isInteger(km) ? String(km) : decimal(km)} km`;
+  return planDistance(metres);
 }
 
 /** The aim as it reads: «10 km», «1000 m». */
@@ -145,7 +146,7 @@ function Option({
       ]}
       onPress={onPress}
       accessibilityRole="radio"
-      accessibilityState={{ selected: on }}
+      accessibilityState={{ checked: on }}
       testID={testID}
     >
       <View style={styles.optionText}>
@@ -182,7 +183,7 @@ function Chip({
       ]}
       onPress={onPress}
       accessibilityRole="radio"
-      accessibilityState={{ selected: on }}
+      accessibilityState={{ checked: on }}
       testID={testID}
     >
       <Text style={styles.chipText}>{label}</Text>
@@ -248,6 +249,8 @@ export function TargetGoalPage({
   onPaddle,
   pool,
   onPool,
+  shapes = false,
+  onShapes,
 }: {
   door: PlanSport;
   aim: Aim;
@@ -256,13 +259,20 @@ export function TargetGoalPage({
   onPaddle: (paddle: boolean) => void;
   pool: boolean;
   onPool: (pool: boolean) => void;
+  /** «A shape every run» (TASK-600): on; and how to turn it. */
+  shapes?: boolean;
+  onShapes?: (on: boolean) => void;
 }) {
   const mountain = door === "mountain";
   const sport = targetSportOf(door, paddle);
   const chips = GOAL_CHIPS_M[mountain ? "climb" : sport];
   const other = aim.kind !== "keepFit" && !chips.includes(aim.metres);
   const [otherOpen, setOtherOpen] = useState(other);
+  const units = useUnits();
   const step = mountain ? 100 : distanceStep(sport) * 2;
+  // With miles a distance moves by round miles; the climb by 100 m.
+  const moved = (metres: number, by: 1 | -1) =>
+    mountain ? metres + by * step : steppedPlanDistance(metres, step, by, units);
   const value = aim.kind === "keepFit" ? chips[1] : aim.metres;
   const set = (metres: number) =>
     onAim(mountain ? { kind: "climb", metres } : { kind: "distance", metres });
@@ -321,8 +331,8 @@ export function TargetGoalPage({
       {otherOpen && aim.kind !== "keepFit" && (
         <Stepper
           value={mountain ? `${aim.metres} m` : metresText(aim.metres)}
-          onLess={() => set(Math.max(mountain ? 100 : 1000, aim.metres - step))}
-          onMore={() => set(Math.min(mountain ? 5000 : 300_000, aim.metres + step))}
+          onLess={() => set(Math.max(mountain ? 100 : 1000, moved(aim.metres, -1)))}
+          onMore={() => set(Math.min(mountain ? 5000 : 300_000, moved(aim.metres, 1)))}
           testID="target-amount"
         />
       )}
@@ -339,9 +349,14 @@ export function TargetGoalPage({
           testID="target-keep-fit"
         />
       )}
+      {SHAPE_PLANS_ON &&
+        onShapes !== undefined &&
+        sport === "run" &&
+        aim.kind === "distance" &&
+        isShapedTarget(aim.metres) && <ShapesSwitch on={shapes} onChange={onShapes} />}
       {sport === "swim" && (
         <>
-          <Text style={styles.label}>{t("Where do you swim?").toUpperCase()}</Text>
+          <SectionHeader title={t("Where do you swim?").toUpperCase()} />
           <View style={styles.chips}>
             <Chip
               label={t("Pool")}
@@ -359,6 +374,45 @@ export function TargetGoalPage({
         </>
       )}
     </>
+  );
+}
+
+/**
+ * «A shape every run» (TASK-600, ADR-0466; the texts and the safety note
+ * the user approved on 2026-12-08): toward 5 km, 10 km or the half, every
+ * run of the plan draws a shape; the distances stay the plan's.
+ */
+function ShapesSwitch({
+  on,
+  onChange,
+}: {
+  on: boolean;
+  onChange: (on: boolean) => void;
+}) {
+  return (
+    <View style={styles.shapes} testID="target-shapes">
+      <View style={styles.shapesRow}>
+        <View style={styles.shapesText}>
+          <Text style={styles.optionTitle}>{t("A shape every run")}</Text>
+          <Text style={styles.optionLine}>
+            {t(
+              "Circles and hearts first, then animals and words. The distances stay the plan's.",
+            )}
+          </Text>
+        </View>
+        <Switch
+          value={on}
+          onValueChange={onChange}
+          accessibilityLabel={t("A shape every run")}
+          testID="target-shapes-switch"
+        />
+      </View>
+      <Text style={styles.small} testID="target-shapes-safety">
+        {t(
+          "The shape changes the route, not the plan: each run is the plan's distance, within 10%. If something hurts, stop and rest. This plan does not replace a doctor or a coach.",
+        )}
+      </Text>
+    </View>
   );
 }
 
@@ -621,21 +675,12 @@ const styles = StyleSheet.create({
     marginBottom: space.xs,
   },
   title: {
+    ...font.title,
     color: color.text,
-    fontSize: 28,
-    lineHeight: 33,
-    fontWeight: fontWeight.bold,
-    letterSpacing: -0.5,
   },
   lead: {
     ...font.body,
     color: color.textMuted,
-  },
-  label: {
-    color: color.textMuted,
-    fontSize: fontSize.label,
-    fontWeight: fontWeight.semibold,
-    letterSpacing: 1.2,
   },
   option: {
     minHeight: MIN_TAP_SIZE + space.lg,
@@ -743,6 +788,18 @@ const styles = StyleSheet.create({
   small: {
     color: color.textMuted,
     fontSize: fontSize.small,
+  },
+  shapes: {
+    gap: space.sm,
+  },
+  shapesRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.md,
+  },
+  shapesText: {
+    flex: 1,
+    gap: space.xs,
   },
   warning: {
     gap: space.sm,

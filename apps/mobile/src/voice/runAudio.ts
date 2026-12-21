@@ -34,11 +34,25 @@ export const AFTER_RUN_AUDIO = {
   allowsRecording: false,
 } as const;
 
+/**
+ * The stretching's tick and bell, and the gym's rest bell, which ring
+ * through `stretch/chime.ts` (TASK-535 part C, O9; the user's choice of
+ * 2026-12-04): heard with the silent switch on, mixed with another app's
+ * music without turning it down. Not with the phone locked: the stretching
+ * pauses when the app is left.
+ */
+export const STRETCH_AUDIO = {
+  playsInSilentMode: true,
+  shouldPlayInBackground: false,
+  interruptionMode: "mixWithOthers",
+  allowsRecording: false,
+} as const;
+
 /** While the voice has words to say, how often it is asked if it is done:
  * the music comes back up at most this long after the last word. */
 export const QUIET_CHECK_MS = 1000;
 
-type AudioMode = typeof RUN_AUDIO | typeof AFTER_RUN_AUDIO;
+type AudioMode = typeof RUN_AUDIO | typeof AFTER_RUN_AUDIO | typeof STRETCH_AUDIO;
 
 /** What is used of expo-audio's native module. */
 type NativeAudio = {
@@ -59,26 +73,36 @@ function audio(): NativeAudio | null {
 }
 
 /** Asks the native module, and never fails the run: a sound that cannot be
- * set leaves the voice as it was. */
-function ask(call: (module: NativeAudio) => Promise<void> | undefined): void {
+ * set leaves the voice as it was. Settled once asked, or at once without
+ * the module. */
+function asked(
+  call: (module: NativeAudio) => Promise<void> | undefined,
+): Promise<void> {
   const module = audio();
   if (module === null) {
-    return;
+    return Promise.resolve();
   }
-  void Promise.resolve()
+  return Promise.resolve()
     .then(() => call(module))
     .catch(() => {});
+}
+
+function ask(call: (module: NativeAudio) => Promise<void> | undefined): void {
+  void asked(call);
 }
 
 /** The runs holding the sound: one at a time, but a run's screen may start
  * again before the one before has ended. */
 let holders = 0;
 let quietCheck: ReturnType<typeof setInterval> | null = null;
+/** The stretching's sound asked for, until a run sets its own. */
+let stretchMode: Promise<void> | null = null;
 
 /** A run starts: its voice speaks over the silent switch, with the phone
  * locked, and over the music. */
 export function startRunAudio(): void {
   holders += 1;
+  stretchMode = null;
   ask((module) => module.setAudioModeAsync(RUN_AUDIO));
 }
 
@@ -89,8 +113,24 @@ export function endRunAudio(): void {
     return;
   }
   stopQuietCheck();
+  stretchMode = null;
   ask((module) => module.setAudioModeAsync(AFTER_RUN_AUDIO));
   release();
+}
+
+/**
+ * Before a stretching or rest sound: true once the phone's sound is
+ * `STRETCH_AUDIO`, asked the first time and again after a run; false while
+ * a run holds the sound, which keeps its own mode and stays silent of them.
+ */
+export function stretchAudio(): Promise<boolean> {
+  if (holders > 0) {
+    return Promise.resolve(false);
+  }
+  if (stretchMode === null) {
+    stretchMode = asked((module) => module.setAudioModeAsync(STRETCH_AUDIO));
+  }
+  return stretchMode.then(() => true);
 }
 
 /**
@@ -135,5 +175,6 @@ function release(): void {
 export function resetRunAudio(): void {
   stopQuietCheck();
   holders = 0;
+  stretchMode = null;
   native = undefined;
 }

@@ -71,3 +71,51 @@ final class WatchMessageTests: XCTestCase {
                 as? [Int], limits)
     }
 }
+
+/// The match's messages (TASK-552 part F): the same examples as the phone's
+/// jest (src/watch/watchMessages.test.ts), in Fixtures/match-messages.json.
+final class MatchMessageTests: XCTestCase {
+    func testEveryValidFixtureIsReadAndWrittenBack() throws {
+        let fixtures = try XCTUnwrap(fixture("match-messages.json") as? [String: Any])
+        let valid = cases(fixtures["valid"])
+        XCTAssertFalse(valid.isEmpty)
+        for entry in valid {
+            let name = entry["name"] as? String ?? "?"
+            let json = try XCTUnwrap(entry["json"], name)
+            let message = try WatchMessage.decode(json)
+            let expected = try XCTUnwrap((entry["encoded"] ?? json) as? [String: Any], name)
+            XCTAssertEqual(
+                NSDictionary(dictionary: message.encoded()), NSDictionary(dictionary: expected),
+                name)
+        }
+    }
+
+    func testEveryInvalidFixtureIsRefusedWithItsCode() throws {
+        let fixtures = try XCTUnwrap(fixture("match-messages.json") as? [String: Any])
+        let invalid = cases(fixtures["invalid"])
+        XCTAssertFalse(invalid.isEmpty)
+        for entry in invalid {
+            let name = entry["name"] as? String ?? "?"
+            let json = try XCTUnwrap(entry["json"], name)
+            XCTAssertThrowsError(try WatchMessage.decode(json), name) { error in
+                XCTAssertEqual(
+                    (error as? WatchMessageError)?.rawValue, entry["error"] as? String, name)
+            }
+        }
+    }
+
+    func testTheSportsAreThePhones() {
+        XCTAssertEqual(
+            WatchMatchSport.allCases.map(\.rawValue),
+            ["football", "futsal", "basketball", "tennis", "padel", "golf"])
+        XCTAssertEqual(
+            WatchMatchPhase.allCases.map(\.rawValue), ["before", "period", "break", "over"])
+    }
+
+    func testATapGoesAndComesBack() throws {
+        let message = WatchMessage.matchTap(id: "a", key: "goal", atMs: 5, at: 6)
+        XCTAssertEqual(try WatchMessage.decode(message.encoded()), message)
+        let undo = WatchMessage.matchUndo(id: "a", at: 7)
+        XCTAssertEqual(try WatchMessage.decode(undo.encoded()), undo)
+    }
+}

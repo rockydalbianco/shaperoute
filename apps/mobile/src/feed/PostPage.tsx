@@ -17,22 +17,28 @@ import {
 import { dayLabel } from "../activities/activityText";
 import { isOnSnow, isTrackless } from "../activities/snow";
 import type { DrawingChoice } from "../api/drawings";
+import { GALLERY_ON } from "../api/gallery";
 import { cityName } from "../explore/recommendedRoutes";
 import { PostGear } from "../gear/PostGear";
 import { SleepCard } from "../health/SleepCard";
 import { t } from "../i18n";
+import { MatchPostTile } from "../match/MatchPostTile";
+import { isMatchSport } from "../match/matchSport";
+import { useMatchPost } from "../match/useMatchPost";
 import { isPoolLine } from "../pool/PoolTile";
 import { Avatar } from "../profile/Avatar";
 import { useFollowsDoor } from "../social/followsDoor";
 import { activityName } from "../social/PublicParts";
 import { OverAppSlot, useModalPage, useOverAppShown } from "../screens/overAppContext";
-import { ReportMenu } from "../social/ReportMenu";
-import { color, font, fontWeight, MIN_TAP_SIZE, radius, space } from "../theme/tokens";
+import { ReportMenu, taggedIn } from "../social/ReportMenu";
+import { color, font, fontWeight, radius, space } from "../theme/tokens";
+import { BackButton } from "../ui/BackButton";
 import { closeTopLayer } from "../ui/backLayers";
 import { Tap } from "../ui/Tap";
 import { useUnits } from "../units/useUnits";
 import { useEditRunDoor } from "./editRunDoor";
 import type { ShownPost } from "./feedPosts";
+import { OwnPostMenu } from "./OwnPostMenu";
 import { PostElevation } from "./PostElevation";
 import type { PostReactionsHandle } from "./PostReactions";
 import { type PostSection, postSections } from "./postSections";
@@ -40,7 +46,7 @@ import { PostSettings } from "./PostSettings";
 import { PostSheet } from "./PostSheet";
 import { PostSplits } from "./PostSplits";
 import { PostWeather } from "./PostWeather";
-import { RouteMap } from "./RouteMap";
+import { drawingHeight, RouteMap } from "./RouteMap";
 import { useDoubleTap } from "./useDoubleTap";
 import { usePostStats } from "./usePostStats";
 
@@ -130,6 +136,11 @@ function Page({ post, onClose, onMap }: Props) {
     .filter((part): part is string => part !== null)
     .join(" · ");
   const stats = usePostStats(drawing.id);
+  // A match's score, teams and goals, under its map; one indoors has none
+  // (TASK-552 part G1).
+  const match = useMatchPost(drawing.id, {
+    on: isMatchSport(drawing.activity ?? ""),
+  });
   const sections = postSections(post, units, undefined, stats);
   const map = (
     <RouteMap
@@ -144,23 +155,23 @@ function Page({ post, onClose, onMap }: Props) {
   return (
     <View style={[styles.page, { paddingTop: insets.top }]}>
       <View style={styles.top}>
-        <Tap
-          style={styles.back}
-          onPress={onClose}
-          accessibilityRole="button"
-          accessibilityLabel={t("Back")}
-          testID="post-back"
-        >
-          <Text style={styles.backMark} accessible={false}>
-            ‹
-          </Text>
-        </Tap>
+        <BackButton onPress={onClose} testID="post-back" />
+        {mine && GALLERY_ON && apiUrl !== null && state.status === "signedIn" && (
+          // The gallery's «…» of one's own post (TASK-596 part C).
+          <OwnPostMenu
+            apiUrl={apiUrl}
+            token={state.session.token}
+            drawingId={drawing.id}
+            onSessionEnded={account.sessionEnded}
+          />
+        )}
         {!mine && apiUrl !== null && state.status === "signedIn" && (
           <ReportMenu
             apiUrl={apiUrl}
             token={state.session.token}
             target={{ kind: "drawing", id: drawing.id }}
             person={drawing.author}
+            myTagIn={taggedIn(drawing, state.session.user.public_id)}
             onSessionEnded={account.sessionEnded}
           />
         )}
@@ -203,6 +214,16 @@ function Page({ post, onClose, onMap }: Props) {
               {map}
             </Tap>
           ))}
+        {match !== null && (
+          <MatchPostTile
+            width={width}
+            height={drawingHeight(width)}
+            match={match}
+            durationS={drawing.duration_s}
+            metres={post.route_m}
+            units={units}
+          />
+        )}
         <View style={styles.words}>
           <Text style={styles.title} accessibilityRole="header">
             {title}
@@ -291,16 +312,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: space.sm,
-  },
-  back: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  backMark: {
-    ...font.title,
-    color: color.text,
   },
   who: {
     flexDirection: "row",

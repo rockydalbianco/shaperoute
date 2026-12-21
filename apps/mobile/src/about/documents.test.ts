@@ -108,8 +108,9 @@ test("«Help» in Italian names the buttons as the app shows them now", () => {
 describe("«Terms» is a draft", () => {
   test.each(CONTENTS)("in «%s», with its day", (_, content) => {
     expect(content.terms.draft).toBe(true);
+    // Redated for the recipes users publish (TASK-564 part B0).
     expect(content.terms.updated).toMatch(
-      /^27 (November|novembre) 2026$|^27\. November 2026$|^27 de noviembre de 2026$/,
+      /^5 (December|dicembre|décembre) 2026$|^5\. Dezember 2026$|^5 de diciembre de 2026$/,
     );
   });
 
@@ -134,8 +135,25 @@ describe("«Privacy» is final, approved by the user (TASK-237 D)", () => {
     // Redated for a paragliding flight's numbers in its post (TASK-479 F4a).
     // And for the chat of a group, its messages and photos (TASK-495 part E).
     // Redated for a picture of «Share» as a photo of the post (TASK-546 part B).
+    // Redated for the photo of a meal read on our server (TASK-489 part M4).
+    // Redated for a ski day's rating and après-ski, shared (TASK-549 part G).
+    // And for the live yoga classes held by teachers (TASK-548 part D).
+    // And for the recipes users publish (TASK-564 part B0).
+    // And for the wind on the water and the map of spots (TASK-533 parts D0, E0).
+    // Redated for the copy of one's data in «Settings» and the bell without
+    // contests (TASK-574, TASK-578).
+    // And for the visitors of the website (TASK-589 D).
+    // Redated for the workouts read with «From Apple Health» (TASK-598 A).
+    // Redated for the group shape drawn together, a piece each (TASK-602).
+    // Redated for «Ready today?», on the phone only (TASK-603).
+    // And for a shape that stays with the group when who started it
+    // deletes the account (TASK-602).
+    // Redated for the golf courses, holes and greens asked of OpenStreetMap
+    // at the start of a round (TASK-552 part C2).
+    // Redated for «Who was there» (TASK-612), the water in «Nutrition»
+    // (TASK-611) and the heart rate of a match indoors (TASK-552 B6b).
     expect(content.privacy.updated).toMatch(
-      /^3 December 2026$|^3 dicembre 2026$|^3\. Dezember 2026$|^3 décembre 2026$|^3 de diciembre de 2026$/,
+      /^21 December 2026$|^21 dicembre 2026$|^21\. Dezember 2026$|^21 décembre 2026$|^21 de diciembre de 2026$/,
     );
   });
 
@@ -479,7 +497,7 @@ test("«Privacy» says what is kept of the gear and who sees it, in all five lan
     for (const sentence of gear[language]) {
       expect(privacy).toMatch(sentence);
     }
-    // The gear is off in the app (GEAR_ON): the help does not tell it yet.
+    // The help does not tell of the gear yet.
     expect(all(content.help)).not.toMatch(gear[language][0]);
   }
 });
@@ -619,5 +637,103 @@ test("«Privacy» says what a group's chat keeps, who sees it, who deletes it an
   };
   for (const [language, content] of CONTENTS) {
     expect(all(content.privacy)).toMatch(chat[language]);
+  }
+});
+
+test("«Privacy» and «Terms» say what happens to the photo of a meal, its list and its push (TASK-489 M4)", () => {
+  const photo: Record<Language, RegExp> = {
+    en: /If you add food from a photo, the photo is sent to our server with your account[^]*The server keeps the photo only while it reads it: it is not saved, not copied to backups and not used to train models, and no other company receives it[^]*for 30 minutes at most[^]*without your account: never the photo or the foods[^]*it never names the foods/,
+    it: /Se aggiungi cibo da una foto, la foto viene mandata al nostro server insieme al tuo account[^]*Il server tiene la foto solo mentre la legge: non viene salvata, non entra nelle copie di sicurezza e non serve ad addestrare modelli, e nessun'altra azienda la riceve[^]*al massimo 30 minuti[^]*senza il tuo account: mai la foto né i cibi[^]*non nomina mai i cibi/,
+    de: /Wenn du Lebensmittel aus einem Foto hinzufügst, wird das Foto zusammen mit deinem Konto an unseren Server gesendet[^]*Der Server behält das Foto nur, während er es liest: Es wird nicht gespeichert, kommt nicht in Sicherungskopien und wird nicht zum Trainieren von Modellen verwendet, und kein anderes Unternehmen erhält es[^]*höchstens 30 Minuten[^]*ohne dein Konto: nie das Foto oder die Lebensmittel[^]*Sie nennt nie die Lebensmittel/,
+    fr: /Si tu ajoutes des aliments depuis une photo, la photo est envoyée à notre serveur avec ton compte[^]*Le serveur ne conserve la photo que le temps de la lire : elle n'est pas enregistrée, n'entre pas dans les sauvegardes et ne sert pas à entraîner des modèles, et aucune autre entreprise ne la reçoit[^]*30 minutes au plus[^]*sans ton compte : jamais la photo ni les aliments[^]*elle ne nomme jamais les aliments/,
+    es: /Si añades alimentos desde una foto, la foto se envía a nuestro servidor junto con tu cuenta[^]*El servidor conserva la foto solo mientras la lee: no se guarda, no entra en las copias de seguridad y no se usa para entrenar modelos, y ninguna otra empresa la recibe[^]*30 minutos como máximo[^]*sin tu cuenta: nunca la foto ni los alimentos[^]*nunca nombra los alimentos/,
+  };
+  const phoneOnly: Record<Language, string> = {
+    en: "what you write in «Nutrition» (except a recipe you publish) and the photos of your meals.",
+    it: "quello che scrivi in «Alimentazione» (tranne una ricetta che pubblichi) e le foto dei tuoi pasti.",
+    de: "was du in «Ernährung» einträgst (außer einem Rezept, das du veröffentlichst) und die Fotos deiner Mahlzeiten.",
+    fr: "ce que tu écris dans «Nutrition» (sauf une recette que tu publies) et les photos de tes repas.",
+    es: "lo que escribes en «Nutrición» (salvo una receta que publicas) y las fotos de tus comidas.",
+  };
+  const estimate: Record<Language, RegExp> = {
+    en: /Foods and grams suggested from a photo are estimates made by an AI model[^]*never rely on them for allergies or intolerances/,
+    it: /I cibi e i grammi proposti da una foto sono stime di un modello di AI[^]*non fidarti mai di loro per allergie o intolleranze/,
+    de: /Aus einem Foto vorgeschlagene Lebensmittel und Gramm sind Schätzungen eines KI-Modells[^]*verlass dich bei Allergien oder Unverträglichkeiten nie auf sie/,
+    fr: /Les aliments et les grammes proposés d'après une photo sont des estimations d'un modèle d'IA[^]*ne t'y fie jamais pour les allergies ou les intolérances/,
+    es: /Los alimentos y gramos propuestos a partir de una foto son estimaciones de un modelo de IA[^]*nunca te fíes de ellos para alergias o intolerancias/,
+  };
+  for (const [language, content] of CONTENTS) {
+    expect(all(content.privacy)).toMatch(photo[language]);
+    expect(all(content.privacy)).toContain(phoneOnly[language]);
+    expect(all(content.terms)).toMatch(estimate[language]);
+  }
+});
+
+test("«Privacy» says what is kept of one's stretching routines and what their post shows (TASK-466 E)", () => {
+  const routines: Record<Language, RegExp> = {
+    en: /Your stretching routines \(their names, exercises and seconds\) are kept on your phone and on your account/,
+    it: /Le tue routine di stretching \(nome, esercizi e secondi\) restano sul telefono/,
+    de: /Deine Dehn-Routinen \(Name, Übungen und Sekunden\) bleiben auf deinem Telefon/,
+    fr: /Tes routines d'étirements \(nom, exercices et secondes\) restent sur ton téléphone/,
+    es: /Tus rutinas de estiramientos \(nombre, ejercicios y segundos\) se quedan en tu teléfono/,
+  };
+  for (const [language, content] of CONTENTS) {
+    expect(all(content.privacy)).toMatch(routines[language]);
+  }
+});
+
+test("«Privacy» and «Terms» say what a published recipe sends, who sees it and whose it must be (TASK-564 B0)", () => {
+  // Until now «Nutrition» sent nothing off the phone (ADR-0397): a recipe
+  // the user publishes is the first thing that does (ADR-0442).
+  const published: Record<Language, RegExp> = {
+    en: /A recipe you write in «Nutrition» stays on your phone, with its photos, until you publish it[^]*Every member sees it, with your username and your profile picture: in the Feed, in «Community recipes», on your profile and in the chats where someone sends it[^]*we keep the day you did on your account[^]*Deleting the recipe or your account deletes it and its photos from our server[^]*the copy stays on their phone, with your username, even after you delete the recipe/,
+    it: /Una ricetta che scrivi in «Alimentazione» resta sul tuo telefono, con le sue foto, finché non la pubblichi[^]*La vedono tutti gli iscritti, con il tuo nome utente e la tua foto del profilo: nel Feed, in «Ricette degli utenti», sul tuo profilo e nelle chat in cui qualcuno la manda[^]*teniamo sul tuo account il giorno in cui l'hai fatto[^]*la ricetta e le sue foto vengono cancellate dal nostro server[^]*la copia resta sul suo telefono, con il tuo nome utente, anche dopo che hai cancellato la ricetta/,
+    de: /Ein Rezept, das du in «Ernährung» schreibst, bleibt mit seinen Fotos auf deinem Handy, bis du es veröffentlichst[^]*Alle Mitglieder sehen es, mit deinem Benutzernamen und deinem Profilbild: im Feed, in «Rezepte der Community», in deinem Profil und in den Chats, in denen jemand es sendet[^]*Wir speichern in deinem Konto den Tag, an dem du es getan hast[^]*werden das Rezept und seine Fotos von unserem Server gelöscht[^]*Die Kopie bleibt auf seinem Handy, mit deinem Benutzernamen, auch nachdem du das Rezept gelöscht hast/,
+    fr: /Une recette que tu écris dans «Nutrition» reste sur ton téléphone, avec ses photos, jusqu'à ce que tu la publies[^]*Tous les membres la voient, avec ton nom d'utilisateur et ta photo de profil : dans le Feed, dans «Recettes de la communauté», sur ton profil et dans les chats où quelqu'un l'envoie[^]*nous gardons sur ton compte le jour où tu l'as fait[^]*la recette et ses photos sont effacées de notre serveur[^]*la copie reste sur son téléphone, avec ton nom d'utilisateur, même après que tu as supprimé la recette/,
+    es: /Una receta que escribes en «Nutrición» se queda en tu teléfono, con sus fotos, hasta que la publicas[^]*La ven todos los miembros, con tu nombre de usuario y tu foto de perfil: en el Feed, en «Recetas de la comunidad», en tu perfil y en los chats donde alguien la envía[^]*guardamos en tu cuenta el día en que lo hiciste[^]*la receta y sus fotos se borran de nuestro servidor[^]*la copia se queda en su teléfono, con tu nombre de usuario, incluso después de que borres la receta/,
+  };
+  // The photos, in the words already used for the posts of photos only.
+  const photos: Record<Language, string> = {
+    en: "The photos are kept resized, without the data your phone adds to them, such as where and when they were taken.",
+    it: "Le foto sono ridotte e senza i dati che il telefono aggiunge, come dove e quando sono state scattate.",
+    de: "Die Fotos werden verkleinert gespeichert, ohne die Daten, die dein Handy hinzufügt, etwa wo und wann sie aufgenommen wurden.",
+    fr: "Les photos sont gardées réduites, sans les données que ton téléphone y ajoute, comme le lieu et le moment où elles ont été prises.",
+    es: "Las fotos se guardan reducidas, sin los datos que tu teléfono les añade, como dónde y cuándo se hicieron.",
+  };
+  const rules: Record<Language, RegExp> = {
+    en: /A recipe you publish, with its photos, must be your own: nothing copied from websites or books\. No offensive content and no promises about health or diets[^]*MuW does not check users' recipes before they appear[^]*the calories the app shows are an estimate[^]*We may hide a recipe that is reported\. If you have an allergy or an intolerance, check the ingredients yourself\./,
+    it: /Una ricetta che pubblichi, con le sue foto, deve essere tua: niente copiato da siti o libri\. Niente contenuti offensivi e niente promesse di salute o di dieta[^]*MuW non controlla le ricette degli utenti prima che escano[^]*le calorie che l'app mostra sono una stima[^]*Possiamo nascondere una ricetta segnalata\. Se hai un'allergia o un'intolleranza, controlla tu gli ingredienti\./,
+    de: /Ein Rezept, das du veröffentlichst, muss mit seinen Fotos dein eigenes sein: nichts von Websites oder aus Büchern Kopiertes\. Keine beleidigenden Inhalte und keine Gesundheits- oder Diätversprechen[^]*MuW prüft die Rezepte der Nutzer nicht, bevor sie erscheinen[^]*die Kalorien, die die App anzeigt, sind eine Schätzung[^]*Ein gemeldetes Rezept können wir verbergen\. Wenn du eine Allergie oder eine Unverträglichkeit hast, prüfe die Zutaten selbst\./,
+    fr: /Une recette que tu publies, avec ses photos, doit être la tienne : rien de copié sur des sites ou dans des livres\. Pas de contenu offensant ni de promesses de santé ou de régime[^]*MuW ne vérifie pas les recettes des utilisateurs avant leur parution[^]*les calories affichées par l'app sont une estimation[^]*Nous pouvons masquer une recette signalée\. Si tu as une allergie ou une intolérance, vérifie toi-même les ingrédients\./,
+    es: /Una receta que publicas, con sus fotos, debe ser tuya: nada copiado de webs o libros\. Nada de contenido ofensivo ni de promesas de salud o de dieta[^]*MuW no revisa las recetas de los usuarios antes de que aparezcan[^]*las calorías que muestra la app son una estimación[^]*Podemos ocultar una receta denunciada\. Si tienes una alergia o una intolerancia, comprueba tú los ingredientes\./,
+  };
+  for (const [language, content] of CONTENTS) {
+    expect(all(content.privacy)).toMatch(published[language]);
+    expect(all(content.privacy)).toContain(photos[language]);
+    expect(all(content.terms)).toMatch(rules[language]);
+    // The rules stay inside «What you publish», the sixth section of «Terms».
+    expect(
+      lines({ ...content.terms, sections: [content.terms.sections[5]] }).join("\n"),
+    ).toMatch(rules[language]);
+  }
+});
+
+test("«Privacy» says what the website sees of who opens it, in all five languages (TASK-589 D)", () => {
+  const headings: Record<Language, string> = {
+    en: "This website",
+    it: "Questo sito",
+    de: "Diese Website",
+    fr: "Ce site",
+    es: "Este sitio web",
+  };
+  for (const [language, content] of CONTENTS) {
+    const section = content.privacy.sections.find(
+      (one) => one.heading === headings[language],
+    );
+    expect(section).toBeDefined();
+    const text = section?.blocks.join(" ") ?? "";
+    expect(text).toMatch(/^getmuw\.app /);
+    expect(text).toContain("(IP)");
+    expect(text).toContain("OpenFreeMap");
   }
 });

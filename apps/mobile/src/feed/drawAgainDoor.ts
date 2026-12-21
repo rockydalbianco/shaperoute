@@ -1,5 +1,5 @@
 import type { Activity } from "@shaperoute/shared-types";
-import { createContext, useContext, useEffect, useMemo, useRef } from "react";
+import { createContext, useEffect, useMemo, useRef } from "react";
 
 import {
   againOfDrawing,
@@ -17,10 +17,6 @@ export type DrawAgainDoor = (figure: DrawnFigure) => (() => void) | undefined;
 
 /** Without the app around it (a test of one screen): no button. */
 export const DrawAgainContext = createContext<DrawAgainDoor>(() => undefined);
-
-export function useDrawAgainDoor(): DrawAgainDoor {
-  return useContext(DrawAgainContext);
-}
 
 /**
  * The door for the sport of «Draw», with the rule of the drawing's own button

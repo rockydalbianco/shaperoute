@@ -5,17 +5,16 @@ import { t } from "../i18n";
 import { durationText } from "../route/runTime";
 import { color, font, fontWeight, radius, space } from "../theme/tokens";
 import { Hairline } from "../ui/Hairline";
+import { timeOfDay } from "../units/timeOfDay";
 import { partName } from "./skiDayLabels";
 
 /** A stop between two parts this long is a line of its own. */
 export const STOP_MS = 10 * 60_000;
 
-/** "09:12": a moment on the phone's clock. */
+/** "9:12 AM", "09:12": a moment of the day, as the app's language writes
+ * it (TASK-576, `units/timeOfDay`). */
 export function clockOf(ms: number): string {
-  const when = new Date(ms);
-  return `${String(when.getHours()).padStart(2, "0")}:${String(
-    when.getMinutes(),
-  ).padStart(2, "0")}`;
+  return timeOfDay(ms);
 }
 
 /** A row of «Runs»: a part of the day, or a long stop between two. */

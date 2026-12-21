@@ -26,6 +26,18 @@ import { type DrawingChoice, isSeen } from "../api/drawings";
 import { appBody } from "../body/bodyProfile";
 import { tellUnlocked } from "../game/unlockedRuns";
 import { forgetGearFor, keepGearFor, sendWaitingGear } from "../gear/gearOut";
+import {
+  forgetGolfRoundFor,
+  keepGolfRoundOfRun,
+  sendWaitingGolfRounds,
+} from "../golf/golfOut";
+import { forgetMatchFor, keepMatchOfRun, sendWaitingMatches } from "../match/matchOut";
+import {
+  forgetCourtMatchFor,
+  keepCourtMatchOfRun,
+  sendWaitingCourtMatches,
+} from "../match/courtOut";
+import { keepTennisMatchOfRun } from "../match/tennisOut";
 import { t, tLater } from "../i18n";
 import { metresBetween } from "../map/coordinates";
 import type { SavedRun } from "../navigation/trackStore";
@@ -455,6 +467,35 @@ export function useActivitiesOf(
           ended = true;
           endSession(token);
         }
+        // The matches of football and five-a-side (TASK-552 part B3).
+        if (
+          !ended &&
+          (await sendWaitingMatches(baseUrl, token, owner, { fetchFn, key })) ===
+            "session_ended"
+        ) {
+          ended = true;
+          endSession(token);
+        }
+        // Those of basketball (TASK-552 part D2a): nothing while they are
+        // off (match/courtOn.ts).
+        if (
+          !ended &&
+          (await sendWaitingCourtMatches(baseUrl, token, owner, { fetchFn, key })) ===
+            "session_ended"
+        ) {
+          ended = true;
+          endSession(token);
+        }
+        // The rounds of golf (TASK-552 part C3): nothing while golf is off
+        // (golf/golfOn.ts).
+        if (
+          !ended &&
+          (await sendWaitingGolfRounds(baseUrl, token, owner, { fetchFn, key })) ===
+            "session_ended"
+        ) {
+          ended = true;
+          endSession(token);
+        }
         // And what waits for Strava. A run that ends meanwhile still makes
         // another round.
         if (
@@ -583,6 +624,34 @@ export function useActivitiesOf(
       }
       // Its gear (gear/gearOut.ts).
       keepGearFor(owner, recorded.id, gear);
+      // Its match, for football and five-a-side (match/matchOut.ts).
+      keepMatchOfRun(
+        owner,
+        recorded.id,
+        drawing?.activity ?? null,
+        recorded.request.track,
+      );
+      // Or its match of basketball (match/courtOut.ts).
+      keepCourtMatchOfRun(
+        owner,
+        recorded.id,
+        drawing?.activity ?? null,
+        recorded.request.track,
+      );
+      // Or its match of tennis or padel, in the same queue (match/tennisOut.ts).
+      keepTennisMatchOfRun(
+        owner,
+        recorded.id,
+        drawing?.activity ?? null,
+        recorded.request.track,
+      );
+      // Or its round of golf (golf/golfOut.ts).
+      keepGolfRoundOfRun(
+        owner,
+        recorded.id,
+        drawing?.activity ?? null,
+        recorded.request.track,
+      );
       recount();
       justKept.current.set(recorded.id, Date.now());
       void send();
@@ -629,6 +698,9 @@ export function useActivitiesOf(
         stopWaiting(owner, id);
         forgetSleepFor(owner, id);
         forgetGearFor(owner, id);
+        forgetMatchFor(owner, id);
+        forgetCourtMatchFor(owner, id);
+        forgetGolfRoundFor(owner, id);
         recount();
       }
     },

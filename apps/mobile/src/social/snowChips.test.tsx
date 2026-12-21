@@ -50,3 +50,10 @@ test("a day on the snow has its name", () => {
   expect(activityName("ski_touring")).toBe("Ski touring");
   expect(activityName("cycling")).toBe("Bike");
 });
+
+test("a match or a round stays what it was, apart from the snow", async () => {
+  // TASK-552 (ADR-0436): recorded without a shape, but no day on the snow.
+  await render(<ActivityChips value="golf" onChange={jest.fn()} />);
+  expect(screen.getByRole("radio", { name: "Golf", checked: true })).toBeTruthy();
+  expect(screen.getAllByRole("radio")).toHaveLength(1);
+});

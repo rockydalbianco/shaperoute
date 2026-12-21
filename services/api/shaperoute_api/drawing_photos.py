@@ -79,6 +79,7 @@ from shaperoute_api.drawings import (
     shared_drawing,
 )
 from shaperoute_api.images import decode_image
+from shaperoute_api.photo_limits import check_pixels, reducing
 from shaperoute_api.profile_photos import BACKGROUND, FORMATS, MAX_PIXELS
 from shaperoute_api.schemas import MAX_IMAGE_BASE64, MAX_IMAGE_BYTES, ErrorBody
 
@@ -169,7 +170,13 @@ class Photo:
 def fitted_jpeg(image: bytes) -> Photo:
     """The photo upright, at most PHOTO_SIDE pixels on its longer side, as
     a JPEG with nothing of the file it came from; InvalidRequestError, which
-    says why, when it is not a picture."""
+    says why, when it is not a picture, and AccountError 429 when too many
+    are being reduced (photo_limits.py)."""
+    with reducing():
+        return _fitted_jpeg(image)
+
+
+def _fitted_jpeg(image: bytes) -> Photo:
     try:
         picture = Image.open(io.BytesIO(image))
         kind = picture.format
@@ -177,11 +184,8 @@ def fitted_jpeg(image: bytes) -> Photo:
             raise InvalidRequestError(
                 f"image: only JPEG and PNG pictures are supported, got {kind}"
             )
-        if picture.width * picture.height > MAX_PIXELS:
-            raise InvalidRequestError(
-                f"image: at most {MAX_PIXELS // 1_000_000} megapixels, got "
-                f"{picture.width * picture.height / 1_000_000:.0f}"
-            )
+        # A PNG has a lower limit: it is unfolded whole (TASK-565).
+        check_pixels(picture, MAX_PIXELS)
         # JPEG only: decoded near the size wanted, in a fraction of the time.
         picture.draft("RGB", (2 * PHOTO_SIDE, 2 * PHOTO_SIDE))
         # A photo taken sideways says so in its EXIF: turned here, since the

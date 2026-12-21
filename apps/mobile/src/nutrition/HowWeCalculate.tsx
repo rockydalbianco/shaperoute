@@ -1,7 +1,8 @@
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Linking, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { t } from "../i18n";
 import { color, font, MIN_TAP_SIZE, space } from "../theme/tokens";
+import { CloseButton } from "../ui/CloseButton";
 import { Tap } from "../ui/Tap";
 import { NutritionSheet } from "./AddFoodSheet";
 import { OPEN_FOOD_FACTS_SITE } from "./openFoodFacts";
@@ -61,15 +62,7 @@ export function HowWeCalculate({ visible, onClose }: Props) {
         <Text style={styles.title} accessibilityRole="header">
           {t("How we calculate")}
         </Text>
-        <Pressable
-          style={styles.close}
-          onPress={onClose}
-          accessibilityRole="button"
-          accessibilityLabel={t("Close")}
-          testID="how-we-calculate-close"
-        >
-          <Text style={styles.closeMark}>✕</Text>
-        </Pressable>
+        <CloseButton onPress={onClose} testID="how-we-calculate-close" />
       </View>
       <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}>
         <Text style={styles.heading} accessibilityRole="header">
@@ -179,16 +172,6 @@ const styles = StyleSheet.create({
     ...font.heading,
     flexShrink: 1,
     color: color.text,
-  },
-  close: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  closeMark: {
-    ...font.body,
-    color: color.textMuted,
   },
   scroll: {
     flexShrink: 1,

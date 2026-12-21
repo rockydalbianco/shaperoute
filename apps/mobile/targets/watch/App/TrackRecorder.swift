@@ -17,6 +17,8 @@ final class TrackRecorder: NSObject {
     private let location = CLLocationManager()
     private var routeBuilder: HKWorkoutRouteBuilder?
     private(set) var log = TrackLog()
+    /// The top speed and the waves so far, on the water (TASK-533 part F).
+    private(set) var water = WaterLive()
     private var recording = false
 
     override init() {
@@ -26,14 +28,24 @@ final class TrackRecorder: NSObject {
         location.distanceFilter = kCLDistanceFilterNone
     }
 
-    /// A workout of a sport with the GPS about to start: the location asked
-    /// for now, during the countdown. In the air (TASK-305 part R4) the
+    /// A workout about to start: nothing of the one before is kept, whatever
+    /// the sport (TASK-586 A1). With the GPS, the location is asked for now,
+    /// during the countdown. In the air (TASK-305 part R4) the
     /// positions are a flight's: Apple's `.airborne` does not hold them to
     /// roads and paths.
-    func prepare(store: HKHealthStore, ride: Bool, air: Bool = false) {
+    /// On the water (TASK-533 part F) as a ride: Apple's `.otherNavigation`
+    /// does not hold the positions to roads.
+    func prepare(
+        store: HKHealthStore, gps: Bool, ride: Bool, air: Bool = false, waves: Bool = false
+    ) {
+        stop()
         log = TrackLog()
-        routeBuilder = HKHealthStore.isHealthDataAvailable()
+        water = WaterLive(waves: waves)
+        routeBuilder = gps && HKHealthStore.isHealthDataAvailable()
             ? HKWorkoutRouteBuilder(healthStore: store, device: nil) : nil
+        guard gps else {
+            return
+        }
         location.activityType = air ? .airborne : ride ? .otherNavigation : .fitness
         location.requestWhenInUseAuthorization()
     }
@@ -50,6 +62,7 @@ final class TrackRecorder: NSObject {
 
     func resume(at ms: Int64) {
         log.resume(at: ms)
+        water.resume()
     }
 
     /// No more positions: the workout ended, or never started.
@@ -58,14 +71,17 @@ final class TrackRecorder: NSObject {
         location.stopUpdatingLocation()
     }
 
-    /// The line added to the workout Apple Health saved.
-    func finishRoute(with workout: HKWorkout?) {
-        guard let routeBuilder, let workout else {
-            self.routeBuilder = nil
-            return
-        }
-        routeBuilder.finishRoute(with: workout, metadata: nil) { _, _ in }
-        self.routeBuilder = nil
+    /// The workout ended (TASK-586 A2): the positions stop, and its log and
+    /// the builder of its line in Apple Health go with it, so that a new
+    /// workout started while Apple Health is still saving can neither stop
+    /// them nor be stopped by them. The water's numbers stay for the summary
+    /// until the next `prepare`.
+    func handOff() -> (log: TrackLog, routeBuilder: HKWorkoutRouteBuilder?) {
+        stop()
+        let handed = (log: log, routeBuilder: routeBuilder)
+        log = TrackLog()
+        routeBuilder = nil
+        return handed
     }
 
     /// Nothing kept: a workout ended during its countdown.
@@ -74,6 +90,7 @@ final class TrackRecorder: NSObject {
         routeBuilder?.discard()
         routeBuilder = nil
         log = TrackLog()
+        water = WaterLive()
     }
 
     private func received(_ locations: [CLLocation]) {
@@ -87,12 +104,16 @@ final class TrackRecorder: NSObject {
             routeBuilder?.insertRouteData(good) { _, _ in }
         }
         for fix in locations where fix.horizontalAccuracy >= 0 {
+            let kept = log.fixes.count
             log.add(
                 TrackFixPoint(
                     point: LatLon(fix.coordinate.latitude, fix.coordinate.longitude),
                     timeMs: Int64((fix.timestamp.timeIntervalSince1970 * 1000).rounded(.down)),
                     accuracyM: fix.horizontalAccuracy,
                     altitudeM: fix.verticalAccuracy >= 0 ? fix.altitude : nil))
+            if log.fixes.count > kept, let last = log.fixes.last {
+                water.add(last, pauses: log.pauses)
+            }
             onFix?(fix)
         }
     }

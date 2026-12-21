@@ -1,19 +1,11 @@
-import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
+import { Animated, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { t } from "../i18n";
 import { pageTitle } from "../screens/pageTitles";
-import {
-  color,
-  fontSize,
-  fontWeight,
-  MIN_TAP_SIZE,
-  radius,
-  space,
-} from "../theme/tokens";
+import { color, fontSize, fontWeight, space } from "../theme/tokens";
+import { BackButton } from "../ui/BackButton";
 import { closeTopLayer, useBackCloses } from "../ui/backLayers";
 import { useEdgeBack } from "../ui/EdgeBack";
-import { Tap } from "../ui/Tap";
 import { PlayScreen } from "./PlayScreen";
 
 type Props = {
@@ -50,14 +42,7 @@ export function PlayOverlay({ onBack, onSignIn }: Props) {
       {edge.shade}
       {/* As the title of «Messages» (MessagesOverlay.tsx). */}
       <View style={styles.titleRow}>
-        <Tap
-          style={styles.back}
-          onPress={onBack}
-          accessibilityRole="button"
-          accessibilityLabel={t("Back")}
-        >
-          <Text style={styles.backText}>←</Text>
-        </Tap>
+        <BackButton onPress={onBack} />
         <Text style={styles.title} accessibilityRole="header">
           {pageTitle("play")}
         </Text>
@@ -76,20 +61,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: space.md,
     paddingHorizontal: space.lg,
-  },
-  back: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    borderRadius: radius.pill,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: color.surfaceRaised,
-    borderWidth: 1,
-    borderColor: color.borderStrong,
-  },
-  backText: {
-    color: color.text,
-    fontSize: fontSize.title,
   },
   title: {
     color: color.text,

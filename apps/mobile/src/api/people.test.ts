@@ -1,11 +1,13 @@
 import people from "@shaperoute/shared-types/fixtures/people.json";
 
 import { answers, apiError } from "../account/testing";
+import { API_KEY_HEADER } from "./apiUrl";
 import {
   findPeople,
   isPeopleFound,
   isPerson,
   peopleQuery,
+  personPhotoSource,
   personPhotoUri,
   searchable,
 } from "./people";
@@ -55,4 +57,25 @@ test("an API without the search says so as an http_error", async () => {
 test("the picture of a member shows as it came, or not at all", () => {
   expect(personPhotoUri(ada)).toBe(`data:image/jpeg;base64,${ada.photo}`);
   expect(personPhotoUri(adam)).toBeNull();
+});
+
+describe("the picture of a member at its address (TASK-556)", () => {
+  test("read with the token and the API's key", () => {
+    expect(personPhotoSource(URL, TOKEN, ada, "k1")).toEqual({
+      uri: `${URL}${ada.photo_url}`,
+      headers: { [API_KEY_HEADER]: "k1", Authorization: `Bearer ${TOKEN}` },
+    });
+  });
+
+  test("none without an address: a server from before, or no picture", () => {
+    const { photo_url: _, ...before } = ada;
+    expect(personPhotoSource(URL, TOKEN, before)).toBeNull();
+    expect(personPhotoSource(URL, TOKEN, adam)).toBeNull();
+  });
+
+  test("none without an API or a session", () => {
+    const person = ada;
+    expect(personPhotoSource(null, TOKEN, person)).toBeNull();
+    expect(personPhotoSource(URL, null, person)).toBeNull();
+  });
 });

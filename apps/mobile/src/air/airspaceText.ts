@@ -19,6 +19,10 @@ import type { Limit } from "./openair";
 
 export const NEAR_LINE = tLater("{name} ({class}) · {dist} · floor {floor}");
 export const FL_LINE = tLater("FL limits from GPS altitude (≈).");
+/** Within the outline but under its floor or over its ceiling, by so much
+ * (TASK-542, the user's words of 2026-12-04). */
+export const BELOW_LINE = tLater("below · {height}");
+export const ABOVE_LINE = tLater("above · {height}");
 
 /** A limit as pilots write it, in the pilot's altitude unit. */
 export function limitLabel(limit: Limit, unit: AltitudeUnit): string {
@@ -36,11 +40,20 @@ export function limitLabel(limit: Limit, unit: AltitudeUnit): string {
   }
 }
 
-/** How far across: «inside» within the outline, else the distance. */
-export function acrossText(near: Near, units: Units): string {
-  return near.within
-    ? t("inside")
-    : `${distanceText(near.horizontalM, units)} ${distanceUnit(near.horizontalM, units)}`;
+/**
+ * Where the pilot is: outside the outline, how far across; within it, under
+ * the floor or over the ceiling by so much, in the pilot's altitude unit;
+ * else «inside», also when the height is not known.
+ */
+export function acrossText(near: Near, units: Units, unit: AltitudeUnit): string {
+  if (!near.within) {
+    return `${distanceText(near.horizontalM, units)} ${distanceUnit(near.horizontalM, units)}`;
+  }
+  if (near.side === null || near.verticalM === null) {
+    return t("inside");
+  }
+  const height = `${altitudeText(near.verticalM, unit)} ${UNIT_LABEL[unit]}`;
+  return t(near.side === "below" ? BELOW_LINE : ABOVE_LINE, { height });
 }
 
 /** The warning's line: name, class, how far, the floor. */
@@ -48,7 +61,7 @@ export function nearLine(near: Near, units: Units, unit: AltitudeUnit): string {
   return t(NEAR_LINE, {
     name: near.airspace.name,
     class: near.airspace.class,
-    dist: acrossText(near, units),
+    dist: acrossText(near, units, unit),
     floor: limitLabel(near.airspace.floor, unit),
   });
 }

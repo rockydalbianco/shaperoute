@@ -8,6 +8,10 @@ import type {
 import { File, Paths } from "expo-file-system";
 
 import { tLater } from "../i18n";
+import { clockText } from "../units/duration";
+import { paceUnit, perUnitS } from "../units/runFormat";
+import { appUnits, type Units } from "../units/units";
+import { planDistance } from "./planUnits";
 import { cycleWeekOf } from "./program";
 
 /**
@@ -62,10 +66,78 @@ export function paceOf(run: GymPlanRun, runner: GymPlanRunner): number {
   }
 }
 
-/** «6:35»: seconds as minutes and seconds. */
+/** «6:35»: seconds as minutes and seconds, as a pace is written. */
 export function clock(seconds: number): string {
-  const whole = Math.round(seconds);
-  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
+  return clockText(seconds, { hours: false });
+}
+
+/**
+ * The paces in the units of «Settings» (TASK-560 B, the user's choices of
+ * 2026-12-05): min/km, or min/mi to the second with miles. Only on the
+ * screen: the runner keeps seconds a km.
+ */
+
+/** «6:35», «10:36» with miles: a pace without its unit. */
+export function paceClock(secondsPerKm: number, units: Units = appUnits()): string {
+  return clock(perUnitS(secondsPerKm, units));
+}
+
+/** «6:35/km», «10:36/mi». */
+export function paceText(secondsPerKm: number, units: Units = appUnits()): string {
+  return `${paceClock(secondsPerKm, units)}${paceUnit(units)}`;
+}
+
+/** The step of the pace over 10 km: five seconds a km, or a mile. */
+const PACE_STEP_S = 5;
+
+/** «5:30», «8:50» with miles: the pace over 10 km the runner chose, in
+ * min/mi on the stepper's five seconds (S1), the seconds a km kept being
+ * whole. */
+export function referenceClock(pace10kS: number, units: Units = appUnits()): string {
+  return units === "mi"
+    ? clock(Math.round(perUnitS(pace10kS, units) / PACE_STEP_S) * PACE_STEP_S)
+    : clock(pace10kS);
+}
+
+/** «5:30/km», «8:50/mi». */
+export function referenceText(pace10kS: number, units: Units = appUnits()): string {
+  return `${referenceClock(pace10kS, units)}${paceUnit(units)}`;
+}
+
+/** The pace over 10 km one touch of «−» (`by` −1) or «+» (`by` 1) gives,
+ * in seconds a km: five seconds a km, or with miles the next five seconds
+ * a mile, back to the nearest whole second a km. */
+export function steppedPace10k(
+  pace10kS: number,
+  by: 1 | -1,
+  units: Units = appUnits(),
+): number {
+  if (units === "km") {
+    return pace10kS + by * PACE_STEP_S;
+  }
+  const perMile = perUnitS(1, units);
+  const shown = Math.round((pace10kS * perMile) / PACE_STEP_S) * PACE_STEP_S;
+  return Math.round((shown + by * PACE_STEP_S) / perMile);
+}
+
+/** «10 km», «6.2 mi»: the race the runner's pace is over (S2). */
+export function raceText(units: Units = appUnits()): string {
+  return planDistance(10_000, units);
+}
+
+/** «1:05», «1:15», «0:25»; with miles «1:45», «2:01», «0:40»: what the easy
+ * run, the long run and intervals of 400 m add to (or take from) the pace
+ * over 10 km, as «How I work them out» writes them. */
+export function paceOffsets(units: Units = appUnits()): {
+  easy: string;
+  long: string;
+  intervals: string;
+} {
+  return {
+    easy: paceClock(EASY_S, units),
+    long: paceClock(LONG_S, units),
+    intervals: paceClock(-REP_S[400], units),
+  };
 }
 
 /** «≈ 1 h 28», «≈ 37 min»: how long a run at `paceS` takes; null for

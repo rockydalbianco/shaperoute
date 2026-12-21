@@ -7,6 +7,9 @@ import type { Account } from "../account/useAccount";
 import { apiUrl } from "../api/apiUrl";
 import { sendFeedback } from "../api/feedback";
 import { t } from "../i18n";
+import { buttonGlass } from "../ui/buttonGlass";
+import { useGlassMode } from "../ui/useGlassMode";
+import { keyboardTone } from "../theme/keyboardTone";
 import { color, fontSize, radius, space } from "../theme/tokens";
 import { contactStyles } from "./ContactField";
 import {
@@ -43,6 +46,7 @@ export function FeedbackSetting({
   options = {},
 }: Props) {
   const group = useSettingsGroup();
+  const plain = buttonGlass(useGlassMode(), "plain");
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
@@ -129,7 +133,7 @@ export function FeedbackSetting({
               onChangeText={setText}
               placeholder={t("Write here…")}
               placeholderTextColor={color.textFaint}
-              keyboardAppearance="dark"
+              keyboardAppearance={keyboardTone}
               multiline
               maxLength={MAX_FEEDBACK_LENGTH}
               textAlignVertical="top"
@@ -141,7 +145,7 @@ export function FeedbackSetting({
               )}
             </Text>
             <Pressable
-              style={[contactStyles.button, sending && contactStyles.busy]}
+              style={[contactStyles.button, plain, sending && contactStyles.busy]}
               onPress={() => void submit()}
               disabled={sending}
               accessibilityRole="button"

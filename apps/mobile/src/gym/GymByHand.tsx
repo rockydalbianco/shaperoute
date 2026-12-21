@@ -22,9 +22,9 @@ import {
   clockMinutes,
   clockText,
   durationSeconds,
-  durationText,
   endsByNow,
   firstTime,
+  hoursMinutesText,
   nearDay,
   planWorkouts,
   type PlanWorkout,
@@ -72,7 +72,7 @@ export function GymByHand({
   const [first] = useState(() => firstTime(now()));
   const [day, setDay] = useState(first.day);
   const [startText, setStartText] = useState(clockText(first.startMin));
-  const [lengthText, setLengthText] = useState(durationText(first.durationS));
+  const [lengthText, setLengthText] = useState(hoursMinutesText(first.durationS));
   const [items, setItems] = useState<GymPlanItem[]>([]);
   // From the Feed's «+», «Everyone» (as «From a file», ADR-0387).
   const [post, setPost] = useState<GymPost>(() => {
@@ -214,7 +214,7 @@ export function GymByHand({
         <ImportedMark />
         <Text style={gymStyles.muted}>
           {t(
-            "Workouts written by hand don't count for Play, contests, levels or the leaderboard.",
+            "Workouts written by hand don't count for Play, levels or the leaderboard.",
           )}
         </Text>
       </View>

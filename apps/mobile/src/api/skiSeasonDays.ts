@@ -6,6 +6,7 @@ import type {
 } from "@shaperoute/shared-types";
 
 import { type AccountOutcome, ask } from "./accounts";
+import { isFiniteNumber } from "./guards";
 
 /**
  * Every day of skiing of the season, published or not (TASK-549 part A on
@@ -19,17 +20,15 @@ type Options = { fetchFn?: typeof fetch; key?: string | null };
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
-const isNumber = (value: unknown): value is number =>
-  typeof value === "number" && Number.isFinite(value);
 const isTextOrNull = (value: unknown) => value === null || typeof value === "string";
 
 function isPhoto(value: unknown): boolean {
   return (
     isObject(value) &&
-    isNumber(value.n) &&
+    isFiniteNumber(value.n) &&
     typeof value.url === "string" &&
-    isNumber(value.width) &&
-    isNumber(value.height)
+    isFiniteNumber(value.width) &&
+    isFiniteNumber(value.height)
   );
 }
 
@@ -41,7 +40,7 @@ function isPost(value: unknown): boolean {
       typeof value.visibility === "string" &&
       Array.isArray(value.photos) &&
       value.photos.every(isPhoto) &&
-      isNumber(value.photo_count))
+      isFiniteNumber(value.photo_count))
   );
 }
 
@@ -50,8 +49,8 @@ export function isSkiSeasonDay(value: unknown): value is SkiSeasonDay {
     isObject(value) &&
     typeof value.key === "string" &&
     typeof value.started_at === "string" &&
-    isNumber(value.distance_m) &&
-    isNumber(value.duration_s) &&
+    isFiniteNumber(value.distance_m) &&
+    isFiniteNumber(value.duration_s) &&
     isTextOrNull(value.place) &&
     (value.resort === null ||
       (isObject(value.resort) &&
@@ -59,12 +58,12 @@ export function isSkiSeasonDay(value: unknown): value is SkiSeasonDay {
         typeof value.resort.name === "string")) &&
     isTextOrNull(value.snow) &&
     typeof value.has_parts === "boolean" &&
-    isNumber(value.vertical_m) &&
-    isNumber(value.skied_m) &&
-    isNumber(value.descents) &&
-    isNumber(value.lifts) &&
-    (value.top_mps === null || isNumber(value.top_mps)) &&
-    isNumber(value.moving_s) &&
+    isFiniteNumber(value.vertical_m) &&
+    isFiniteNumber(value.skied_m) &&
+    isFiniteNumber(value.descents) &&
+    isFiniteNumber(value.lifts) &&
+    (value.top_mps === null || isFiniteNumber(value.top_mps)) &&
+    isFiniteNumber(value.moving_s) &&
     isPost(value.post)
   );
 }
@@ -113,10 +112,10 @@ function isResort(value: unknown): value is SkiSeasonResort {
     isObject(value) &&
     typeof value.id === "string" &&
     typeof value.name === "string" &&
-    isNumber(value.lat) &&
-    isNumber(value.lon) &&
-    isNumber(value.days) &&
-    isNumber(value.vertical_m)
+    isFiniteNumber(value.lat) &&
+    isFiniteNumber(value.lon) &&
+    isFiniteNumber(value.days) &&
+    isFiniteNumber(value.vertical_m)
   );
 }
 

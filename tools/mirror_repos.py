@@ -20,10 +20,16 @@ For every branch of either side:
 fast-forward is refused by git, and the refusal is reported. Tags are not
 mirrored.
 
-    python3 tools/mirror_repos.py URL_OR_PATH_A URL_OR_PATH_B
+    python3 tools/mirror_repos.py URL_OR_PATH_A URL_OR_PATH_B [FALLBACK_A]
 
 The two can be any git remotes: URLs with a token, or paths (the tests use
 bare repositories on disk). The URLs are never printed: only branches are.
+
+FALLBACK_A (TASK-577): side A again, with another token. A push (or a
+deletion) that side A refuses is tried once more through it. In MUW the
+token of the workflow pushes, which starts no other workflow there, but it
+can never write a commit that touches `.github/workflows/`; those, and only
+those, go with the personal token of MIRROR_TOKEN.
 """
 
 from __future__ import annotations
@@ -37,6 +43,8 @@ from pathlib import Path
 
 MAIN = "main"
 SIDES = ("a", "b")
+# The remote of FALLBACK_A, side A through another token.
+FALLBACK = "a-fallback"
 
 
 @dataclass(frozen=True)
@@ -122,10 +130,13 @@ def heads_of(repo: Path, remote: str) -> dict[str, str]:
     return found
 
 
-def mirror(url_a: str, url_b: str, workdir: Path) -> int:
+def mirror(url_a: str, url_b: str, workdir: Path, fallback_a: str | None = None) -> int:
     """Both sides fetched into `workdir`, the plan applied; the exit code:
-    0 when every branch is now the same on both sides, 1 otherwise."""
+    0 when every branch is now the same on both sides, 1 otherwise. A push
+    side A refuses is tried once more through `fallback_a`, if given."""
     git(workdir, "init", "-q")
+    if fallback_a is not None:
+        git(workdir, "remote", "add", FALLBACK, fallback_a)
     for side, url in zip(SIDES, (url_a, url_b), strict=True):
         git(workdir, "remote", "add", side, url)
         git(
@@ -153,6 +164,18 @@ def mirror(url_a: str, url_b: str, workdir: Path) -> int:
         )
         return done.returncode == 0
 
+    def push(side: str, refspec: str) -> str:
+        """`refspec` pushed to `side`; " (fallback)" when side A took it
+        only through `fallback_a`. A refusal raises."""
+        try:
+            git(workdir, "push", "-q", side, refspec)
+            return ""
+        except subprocess.CalledProcessError:
+            if side != "a" or fallback_a is None:
+                raise
+        git(workdir, "push", "-q", FALLBACK, refspec)
+        return " (fallback)"
+
     problems = 0
     for action in plan(heads["a"], heads["b"], is_ancestor):
         if isinstance(action, Diverged):
@@ -164,17 +187,11 @@ def mirror(url_a: str, url_b: str, workdir: Path) -> int:
         try:
             if isinstance(action, Push):
                 sha = heads[action.source][action.branch]
-                git(
-                    workdir,
-                    "push",
-                    "-q",
-                    action.target,
-                    f"{sha}:refs/heads/{action.branch}",
-                )
-                print(f"{action.branch}: {action.source} -> {action.target}")
+                how = push(action.target, f"{sha}:refs/heads/{action.branch}")
+                print(f"{action.branch}: {action.source} -> {action.target}{how}")
             else:
-                git(workdir, "push", "-q", action.side, f":refs/heads/{action.branch}")
-                print(f"{action.branch}: merged, deleted on {action.side}")
+                how = push(action.side, f":refs/heads/{action.branch}")
+                print(f"{action.branch}: merged, deleted on {action.side}{how}")
         except subprocess.CalledProcessError as error:
             # The remote changed since the fetch, or refuses: the next run sees.
             print(f"refused: {action.branch}: {refusal_reason(error.stderr)}")
@@ -185,22 +202,27 @@ def mirror(url_a: str, url_b: str, workdir: Path) -> int:
 def refusal_reason(stderr: str) -> str:
     """Why git could not push, from its stderr: what the server said
     (`remote: …`) and the line of the ref refused (` ! …`), or the last line
-    when there is neither. Never a URL: git names the remote by its URL only
-    in a line this leaves out."""
+    when there is neither. Never a line with a URL."""
     lines = [line.strip() for line in stderr.splitlines() if line.strip()]
+    # A line with a URL may carry its token (TASK-577: the fallback's
+    # "unable to access 'https://…'" too): never printed.
+    lines = [line for line in lines if "://" not in line]
     said = [
         line for line in lines if line.startswith("remote:") or line.startswith("!")
     ]
-    said = [line for line in said if "https://" not in line]
     return " | ".join(said) if said else (lines[-1] if lines else "no reason given")
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) != 3:
-        print("usage: mirror_repos.py URL_OR_PATH_A URL_OR_PATH_B", file=sys.stderr)
+    if len(argv) not in (3, 4):
+        print(
+            "usage: mirror_repos.py URL_OR_PATH_A URL_OR_PATH_B [FALLBACK_A]",
+            file=sys.stderr,
+        )
         return 2
+    fallback_a = argv[3] if len(argv) == 4 else None
     with tempfile.TemporaryDirectory() as workdir:
-        return mirror(argv[1], argv[2], Path(workdir))
+        return mirror(argv[1], argv[2], Path(workdir), fallback_a)
 
 
 if __name__ == "__main__":

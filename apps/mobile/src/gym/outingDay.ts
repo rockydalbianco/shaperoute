@@ -4,10 +4,12 @@ import type {
   GymPlanOuting,
 } from "@shaperoute/shared-types";
 
-import { decimal, t, tLater } from "../i18n";
+import { t, tLater } from "../i18n";
 import { savePlace } from "../pool/poolChoice";
 import { saveSport } from "../settings/sport";
+import { clockText } from "../units/duration";
 import { chooseDrawDistance } from "../units/useDrawDistance";
+import { planDistance } from "./planUnits";
 
 /**
  * A day out of a plan that is not a run (TASK-461 B and C, ADR-0371): its
@@ -60,24 +62,18 @@ export function outingName(outing: GymPlanOuting): string {
   return byKind[outing.kind];
 }
 
-/** «45 km», «800 m», «45 min». */
+/** «45 km», «28 mi» with miles (TASK-539 C), «800 m». */
 function distanceText(metres: number): string {
-  if (metres < 1000) {
-    return `${metres} m`;
-  }
-  const km = metres / 1000;
-  return `${Number.isInteger(km) ? String(km) : decimal(km)} km`;
-}
-
-function clock(seconds: number): string {
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+  return planDistance(metres);
 }
 
 /** How much: «45 km», «8 × 100 m», «5 × 3:00», «45 min», «600 m» of climb. */
 export function outingAmount(outing: GymPlanOuting): string {
   if (outing.kind === "intervals") {
     const each =
-      outing.rep_m !== undefined ? `${outing.rep_m} m` : clock(outing.rep_s ?? 0);
+      outing.rep_m !== undefined
+        ? `${outing.rep_m} m`
+        : clockText(outing.rep_s ?? 0, { hours: false });
     return `${outing.reps ?? 1} × ${each}`;
   }
   if (outing.kind === "climb" && outing.climb_m !== undefined) {

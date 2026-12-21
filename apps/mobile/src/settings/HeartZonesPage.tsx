@@ -32,6 +32,7 @@ import {
 } from "../body/heartZones";
 import { useBody } from "../body/useBody";
 import { t, tLater } from "../i18n";
+import { keyboardTone } from "../theme/keyboardTone";
 import {
   color,
   fontSize,
@@ -40,6 +41,7 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { BackButton } from "../ui/BackButton";
 import { Tap } from "../ui/Tap";
 
 // In English; shown with t() in the app's language (TASK-210).
@@ -113,9 +115,7 @@ function Page({ onClose }: { onClose: () => void }) {
   return (
     <View style={[styles.page, { paddingTop: insets.top }]}>
       <View style={styles.header}>
-        <Tap style={styles.back} onPress={onClose} accessibilityRole="button">
-          <Text style={styles.backText}>{t("Back")}</Text>
-        </Tap>
+        <BackButton onPress={onClose} />
         <Text style={styles.title} accessibilityRole="header">
           {t("Heart rate zones")}
         </Text>
@@ -263,7 +263,7 @@ function BpmInput(input: TextInputProps) {
         ref={ref}
         style={styles.input}
         placeholderTextColor={color.textFaint}
-        keyboardAppearance="dark"
+        keyboardAppearance={keyboardTone}
         returnKeyType="done"
         keyboardType="number-pad"
         maxLength={3}
@@ -338,15 +338,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: space.md,
     gap: space.md,
-  },
-  back: {
-    minHeight: MIN_TAP_SIZE,
-    justifyContent: "center",
-  },
-  backText: {
-    color: color.text,
-    fontSize: fontSize.body,
-    fontWeight: fontWeight.semibold,
   },
   title: {
     flex: 1,

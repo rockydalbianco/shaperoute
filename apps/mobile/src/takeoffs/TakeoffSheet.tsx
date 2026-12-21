@@ -17,9 +17,12 @@ import { durationText } from "../route/runTime";
 import { altitudeLabel } from "../ski/ResortWeather";
 import { useDrawingsDoor } from "../social/drawingsDoor";
 import { color, fontSize, fontWeight, MIN_TAP_SIZE, space } from "../theme/tokens";
+import { CloseButton } from "../ui/CloseButton";
 import { nearDistanceLabel } from "../units/format";
 import type { Units } from "../units/units";
 import { useUnits } from "../units/useUnits";
+import { TakeoffWind } from "./TakeoffWind";
+import { TAKEOFF_WIND_ON } from "./takeoffWindSwitch";
 
 /**
  * The card of a takeoff or a landing on the map of takeoffs (TASK-493 part
@@ -28,7 +31,8 @@ import { useUnits } from "../units/useUnits";
  * with how far and how much lower; for a takeoff, the flights of MuW from
  * it (part B): month by month, today, who is in the air now, and the
  * records of the flights posted for everyone. Only facts: nothing says
- * whether one may fly.
+ * whether one may fly. With its switch on, a takeoff also shows the
+ * forecast wind aloft (TASK-609): numbers and arrows only.
  */
 
 type Props = {
@@ -39,6 +43,8 @@ type Props = {
   /** Closes the card only, back to the map. */
   onDismiss?: () => void;
   fetchFn?: typeof fetch;
+  /** The forecast wind on a takeoff (TASK-609): its switch, for the tests. */
+  windOn?: boolean;
 };
 
 type Loaded =
@@ -84,7 +90,14 @@ export function barShares(months: readonly { flights: number }[]): number[] {
   return months.map((m) => (most === 0 ? 0 : m.flights / most));
 }
 
-export function TakeoffSheet({ siteId, baseUrl, onClose, onDismiss, fetchFn }: Props) {
+export function TakeoffSheet({
+  siteId,
+  baseUrl,
+  onClose,
+  onDismiss,
+  fetchFn,
+  windOn = TAKEOFF_WIND_ON,
+}: Props) {
   const language = useLanguage();
   const units = useUnits();
   const drawings = useDrawingsDoor();
@@ -166,17 +179,7 @@ export function TakeoffSheet({ siteId, baseUrl, onClose, onDismiss, fetchFn }: P
         <Text style={styles.title} accessibilityRole="header">
           {siteName(site)}
         </Text>
-        {onDismiss && (
-          <Pressable
-            style={styles.dismiss}
-            onPress={onDismiss}
-            accessibilityRole="button"
-            accessibilityLabel={t("Close")}
-            testID="takeoff-dismiss"
-          >
-            <Text style={styles.value}>✕</Text>
-          </Pressable>
-        )}
+        {onDismiss && <CloseButton onPress={onDismiss} testID="takeoff-dismiss" />}
       </View>
       <Text style={styles.muted}>
         {[
@@ -192,6 +195,14 @@ export function TakeoffSheet({ siteId, baseUrl, onClose, onDismiss, fetchFn }: P
           {t("Faces")}{" "}
           {site.orientation.map((p) => compassLabel(p, language)).join(", ")}
         </Text>
+      )}
+      {windOn && site.kind === "takeoff" && (
+        <TakeoffWind
+          siteId={site.id}
+          place={[site.lat, site.lon]}
+          baseUrl={baseUrl}
+          fetchFn={fetchFn}
+        />
       )}
 
       <Text style={styles.heading}>
@@ -295,12 +306,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     gap: space.md,
-  },
-  dismiss: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    alignItems: "center",
-    justifyContent: "center",
   },
   body: {
     gap: space.sm,

@@ -1,5 +1,6 @@
 import type { Activity } from "@shaperoute/shared-types";
 
+import { decimal } from "../i18n";
 import { BASE_LANGUAGE, type Language } from "../i18n/languages";
 import { findProfile } from "../sports";
 import { metresPer } from "../units/format";
@@ -57,7 +58,7 @@ export function kmh(secondsPerKm: number): number {
 
 /** "24.3": a speed as cyclists read it, to a tenth of a km/h. */
 export function speedNumber(secondsPerKm: number): string {
-  return kmh(secondsPerKm).toFixed(1);
+  return decimal(kmh(secondsPerKm));
 }
 
 /** "+1.2" faster, "-0.8" slower, "0.0" the same: a kilometre's speed
@@ -65,7 +66,7 @@ export function speedNumber(secondsPerKm: number): string {
 export function speedChange(seconds: number, before: number): string {
   const tenths = Math.round((kmh(seconds) - kmh(before)) * 10);
   const sign = tenths > 0 ? "+" : tenths < 0 ? "-" : "";
-  return `${sign}${(Math.abs(tenths) / 10).toFixed(1)}`;
+  return `${sign}${decimal(Math.abs(tenths) / 10)}`;
 }
 
 /** The kilometres of `track` the voice has said by now: every whole one on

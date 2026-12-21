@@ -56,10 +56,11 @@ from shaperoute_api.follows import (
     MAX_PAGE_SIZE,
     NO_PROFILE,
     PAGE_SIZE,
-    PERSON_COLUMNS,
     PeoplePageBody,
     _account,
     _person,
+    person_columns,
+    reads_photo_urls,
 )
 from shaperoute_api.report_email import notify_report
 from shaperoute_api.schemas import ErrorBody
@@ -163,10 +164,13 @@ class Moderation:
     database: Database
     now: Callable[[], datetime]
     on_block: Sequence[BlockHook] = ()
+    # The app of the request says follows.READS_PHOTO_URLS: the pictures go
+    # as addresses only, and no JPEG is read (ADR-0440).
+    photo_urls: bool = False
 
     def block(self, user_id: int, public_id: str) -> None:
-        """`public_id` blocked by `user_id`, and every follow between the
-        two gone; blocked already, it stays so."""
+        """`public_id` blocked by `user_id`, and every follow and every tag
+        between the two gone; blocked already, it stays so."""
         try:
             with self.database.connect() as conn:
                 other = _account(conn, public_id)
@@ -182,6 +186,15 @@ class Moderation:
                 conn.execute(
                     "DELETE FROM follows WHERE (follower_id = %s AND followed_id = %s)"
                     " OR (follower_id = %s AND followed_id = %s)",
+                    (user_id, other, other, user_id),
+                )
+                # And the tags between the two, either way (TASK-567 part
+                # A): an unblock does not bring them back.
+                conn.execute(
+                    "DELETE FROM drawing_tags t USING drawings d"
+                    " WHERE d.id = t.drawing_id"
+                    " AND ((d.user_id = %s AND t.user_id = %s)"
+                    " OR (d.user_id = %s AND t.user_id = %s))",
                     (user_id, other, other, user_id),
                 )
                 for hook in self.on_block:
@@ -215,7 +228,8 @@ class Moderation:
             values += _after_cursor(cursor)
         with self.database.connect() as conn:
             rows = conn.execute(
-                f"SELECT {PERSON_COLUMNS}, b.created_at AS at FROM blocks b"
+                f"SELECT {person_columns(self.photo_urls)}, b.created_at AS at"
+                " FROM blocks b"
                 " JOIN users u ON u.id = b.blocked_id"
                 " LEFT JOIN profile_photos p ON p.user_id = u.id"
                 f" WHERE {where} ORDER BY b.created_at DESC, u.public_id DESC"
@@ -272,7 +286,12 @@ def moderation_of(
 ) -> Moderation:
     """In the database of the accounts, on the same clock, with the hooks
     the other modules put in app.state.on_block."""
-    return Moderation(accounts.database, accounts.now, request.app.state.on_block)
+    return Moderation(
+        accounts.database,
+        accounts.now,
+        request.app.state.on_block,
+        reads_photo_urls(request),
+    )
 
 
 Them = Annotated[Moderation, Depends(moderation_of)]

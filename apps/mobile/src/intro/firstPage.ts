@@ -8,6 +8,9 @@ import { AppState } from "react-native";
  * error does not play the animation again.
  */
 let shown = false;
+// Whether the launch animation started (TASK-536): without it, as in the
+// tests of the app, nothing waits for it.
+let introOn = false;
 const listeners = new Set<() => void>();
 
 function subscribe(listener: () => void): () => void {
@@ -23,6 +26,12 @@ export function markFirstPage(): void {
   }
 }
 
+/** The launch animation starts (Root): the map behind another page waits
+ * for its end (TASK-536). */
+export function introStarts(): void {
+  introOn = true;
+}
+
 export function firstPageShown(): boolean {
   return shown;
 }
@@ -31,9 +40,20 @@ export function useFirstPageShown(): boolean {
   return useSyncExternalStore(subscribe, firstPageShown);
 }
 
-/** For tests: as when the app has just opened. */
+/**
+ * Whether the map behind another page still waits for the end of the
+ * launch animation (TASK-536): under the animation, building it held the
+ * app for most of a second.
+ */
+export function useMapWaits(): boolean {
+  const first = useFirstPageShown();
+  return introOn && !first;
+}
+
+/** For tests: as when the app has just opened, before the animation. */
 export function forgetFirstPage(): void {
   shown = false;
+  introOn = false;
   listeners.forEach((listener) => listener());
 }
 

@@ -4,18 +4,27 @@ import { StyleSheet, Text, View } from "react-native";
 import { t } from "../i18n";
 import type { Language } from "../i18n/languages";
 import { color, font, fontSize, fontWeight, space } from "../theme/tokens";
+import type { Units } from "../units/units";
+import { useUnits } from "../units/useUnits";
 import { exerciseName } from "./catalog";
-import { kgText } from "./GymPlanWizard";
 import { gymStyles } from "./gymStyles";
 import { MuscleMap } from "./MuscleMap";
 import { type Muscle, musclesOf, type Worked } from "./muscles";
 import { outingTitle } from "./outingDay";
 import { WEEK_DAYS } from "./planLimits";
+import { planWeight } from "./planUnits";
 import { isoDay } from "./plans";
 import { sessionOn } from "./program";
 import { dayLetter } from "./proposal";
 import { runTitle } from "./runDay";
 import { setsLabel } from "./SessionEditor";
+import {
+  type DayShape,
+  dayShapeTitle,
+  leadsToShapedRun,
+  shapeOfRun,
+} from "./shapePlan";
+import { SHAPE_PLANS_ON } from "./shapePlansOn";
 import { planSportWord, sportOfSession } from "./SportsDoor";
 
 /** The exercises the card lists; «+ 2 more» for the others. */
@@ -62,11 +71,37 @@ export function comingTitle(program: GymProgram, coming: Coming, now: Date): str
   return `${when} · ${what}`;
 }
 
-/** «4 × 10 · 65 kg», «3 × 0:45». */
-export function itemValues(item: GymPlanItem): string {
+/** What the coming run of a plan with shapes draws (TASK-600): null for
+ * any other workout, intervals, and with the switch off. */
+export function comingShape(
+  program: GymProgram,
+  coming: Coming,
+  now: Date,
+): DayShape | null {
+  const run = coming.session.run;
+  if (
+    !SHAPE_PLANS_ON ||
+    run === undefined ||
+    program.shapes === undefined ||
+    !leadsToShapedRun(program)
+  ) {
+    return null;
+  }
+  const date = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() + coming.ahead,
+    12,
+  );
+  const found = sessionOn(program, date);
+  return found === null ? null : shapeOfRun(program, found.week, run);
+}
+
+/** «4 × 10 · 65 kg», «4 × 10 · 143,3 lb», «3 × 0:45». */
+export function itemValues(item: GymPlanItem, units?: Units): string {
   return item.load_kg === undefined
     ? setsLabel(item)
-    : `${setsLabel(item)} · ${kgText(item.load_kg)} kg`;
+    : `${setsLabel(item)} · ${planWeight(item.load_kg, units)}`;
 }
 
 /** What the workout works: the main muscles of its exercises, and those
@@ -109,13 +144,17 @@ export function NextWorkout({
   now: Date;
   language: Language;
 }) {
+  const units = useUnits();
   const { session } = coming;
   const worked = workedBy(session.items);
   const shown = session.items.slice(0, SHOWN_ITEMS);
   const more = session.items.length - shown.length;
+  const shape = comingShape(program, coming, now);
   const line =
     session.run !== undefined
-      ? runTitle(session.run)
+      ? shape === null
+        ? runTitle(session.run)
+        : `${runTitle(session.run)} · ${dayShapeTitle(shape)}`
       : session.outing !== undefined
         ? outingTitle(session.outing)
         : null;
@@ -139,7 +178,7 @@ export function NextWorkout({
           <Text style={styles.name} numberOfLines={1}>
             {exerciseName(item, language)}
           </Text>
-          <Text style={styles.values}>{itemValues(item)}</Text>
+          <Text style={styles.values}>{itemValues(item, units)}</Text>
         </View>
       ))}
       {more > 0 && (

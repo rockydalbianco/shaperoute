@@ -55,7 +55,9 @@ BEFORE_STREET_NAMES = {"running": True, "cycling": False}
 # wheelchair after snowshoeing (TASK-414); a day of ski touring after the
 # days on the snow (TASK-415); a paragliding flight after it (TASK-305
 # parts R); a day of alpinism after the flight (TASK-463); the water sports
-# after it, under sail, windsurf, kitesurf and surf (TASK-533).
+# after it, under sail, windsurf, kitesurf and surf (TASK-533); the field
+# sports after them, football, five-a-side, basketball, golf, tennis and
+# padel (TASK-552); an e-bike ride after the gravel ride (TASK-605).
 SINCE_SPORT_TYPES = {
     "hiking": "Hike",
     "mountain_biking": "MountainBikeRide",
@@ -63,6 +65,7 @@ SINCE_SPORT_TYPES = {
     "snowshoeing": "Snowshoe",
     "wheelchair": "Wheelchair",
     "gravel_biking": "GravelRide",
+    "e_biking": "EBikeRide",
     "ski_touring": "BackcountrySki",
     "paragliding": "Workout",
     "alpinism": "Hike",
@@ -70,6 +73,12 @@ SINCE_SPORT_TYPES = {
     "windsurfing": "Windsurf",
     "kitesurfing": "Kitesurf",
     "surfing": "Surfing",
+    "football": "Soccer",
+    "futsal": "Soccer",
+    "basketball": "Basketball",
+    "golf": "Golf",
+    "tennis": "Tennis",
+    "padel": "Padel",
 }
 SINCE = tuple(SINCE_SPORT_TYPES)
 SINCE_GPX_TYPES = {
@@ -79,6 +88,7 @@ SINCE_GPX_TYPES = {
     "snowshoeing": "snowshoeing",
     "wheelchair": "wheelchair",
     "gravel_biking": "gravel_biking",
+    "e_biking": "e_biking",
     "ski_touring": "ski_touring",
     "paragliding": "paragliding",
     "alpinism": "alpinism",
@@ -86,12 +96,38 @@ SINCE_GPX_TYPES = {
     "windsurfing": "windsurfing",
     "kitesurfing": "kitesurfing",
     "surfing": "surfing",
+    "football": "football",
+    "futsal": "futsal",
+    "basketball": "basketball",
+    "golf": "golf",
+    "tennis": "tennis",
+    "padel": "padel",
 }
 
 # The water sports (TASK-533, ADR-0428), after a day of alpinism: the API
 # saved them before the contract had them (part A), as a day of alpinism
 # before them (TASK-463 part A); the contract has them since part B.
 WATER: tuple[str, ...] = ("sailing", "windsurfing", "kitesurfing", "surfing")
+
+# The field sports (TASK-552, ADR-0436), after the water sports: the API
+# saved them before the contract had them (part A), as the water sports
+# before them (TASK-533 part A); the contract has them since part B1.
+FIELD: tuple[str, ...] = (
+    "football",
+    "futsal",
+    "basketball",
+    "golf",
+    "tennis",
+    "padel",
+)
+
+
+# Drawn by the API before the app plans it: sailing since TASK-533 part G2b,
+# planned by the app with part G3, which moves it in the contract of the app
+# (run-activities.json, contract.json). Until then the contract keeps it
+# recorded without a shape, and so does its sport here (record_only).
+APP_LATER: tuple[str, ...] = ("sailing",)
+APP_ACTIVITIES = tuple(a for a in API_ACTIVITIES if a not in APP_LATER)
 
 
 def _without_since(table: dict[str, object]) -> list[tuple[str, object]]:
@@ -106,7 +142,7 @@ def test_the_sports_are_those_of_the_contract_in_its_order() -> None:
     assert names == contract["run_activities"]
     assert list(SPORTS_BY_ACTIVITY) == names
     planned = [s.activity for s in API_SPORTS if not s.record_only and not s.trackless]
-    assert tuple(planned) == API_ACTIVITIES
+    assert tuple(planned) == APP_ACTIVITIES
     assert list(get_args(RunActivity)) == names
 
 
@@ -120,16 +156,20 @@ def test_the_tables_are_those_of_before_in_their_order() -> None:
     assert order.index("snowshoeing") == order.index("walking") - 2
     assert order.index("wheelchair") == order.index("walking") - 1
     assert order.index("gravel_biking") == order.index("walking") + 1
+    assert order.index("e_biking") == order.index("gravel_biking") + 1
     assert order.index("ski_touring") == order.index("xc_skiing") + 1
     assert order.index("paragliding") == order.index("ski_touring") + 1
     assert order.index("alpinism") == order.index("paragliding") + 1
     assert order[order.index("alpinism") + 1 :][: len(WATER)] == list(WATER)
+    first = order.index("surfing") + 1
+    assert order[first : first + len(FIELD)] == list(FIELD)
     assert RECORD_ACTIVITIES == (
         *BEFORE_RECORD_ACTIVITIES,
         "ski_touring",
         "paragliding",
         "alpinism",
         *WATER,
+        *FIELD,
     )
     assert _without_since(GPX_TYPES) == list(BEFORE_GPX_TYPES.items())
     assert {name: GPX_TYPES[name] for name in SINCE} == SINCE_GPX_TYPES
@@ -140,6 +180,7 @@ def test_the_tables_are_those_of_before_in_their_order() -> None:
         ("inline_skating", ON_SKATES),
         ("wheelchair", PUSHED),
         ("gravel_biking", BY_BIKE),
+        ("e_biking", BY_BIKE),
     ]
     assert list(SPORTS) == list(get_args(Sport))
     assert prefetch_zones.STREET_NAMES == {
@@ -211,7 +252,9 @@ def test_a_sport_recorded_without_a_shape_has_no_bests_nor_zones() -> None:
     for sport in API_SPORTS:
         if sport.record_only:
             assert sport.bests is None and sport.zones is None, sport.activity
-            assert sport.description is None, sport.activity
+            # But one the API draws before the app plans it.
+            if sport.activity not in APP_LATER:
+                assert sport.description is None, sport.activity
 
 
 def _imports(path: Path) -> set[str]:
@@ -263,5 +306,10 @@ def test_the_zones_in_memory_and_the_description_are_those_of_before() -> None:
         f"star or a moon, on its own network: no steps, raised kerbs, rough "
         f"surfaces or big roads without a sidewalk (TASK-414); "
         f"walking on the foot network of a run (TASK-371); "
-        f"gravel_biking is drawn as cycling, on the bike network (TASK-378)."
+        f"gravel_biking is drawn as cycling, on the bike network (TASK-378); "
+        f"e_biking is drawn as cycling, on the bike network (TASK-605); "
+        f"sailing on a lake beyond 150 m of the shore, or at sea between 300 m "
+        f"and 1 NM of it and up to 5 NM, 2-10 NM, from a start on the shore, a "
+        f"shape of the catalogue only, where the server keeps the water "
+        f"(TASK-533)."
     )

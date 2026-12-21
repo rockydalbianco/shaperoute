@@ -15,6 +15,7 @@ import {
   space,
 } from "../theme/tokens";
 import { Cascade } from "../ui/Cascade";
+import { minutesText } from "../units/duration";
 import { runDistanceLabel } from "../units/format";
 import { useUnits } from "../units/useUnits";
 
@@ -26,14 +27,7 @@ import { useUnits } from "../units/useUnits";
 
 /** "32 min", "1 h 05 min": how long the run took, pauses included. */
 export function durationLabel(ms: number): string {
-  const minutes = Math.round(ms / 60_000);
-  if (minutes < 60) {
-    return t("{minutes} min", { minutes });
-  }
-  return t("{hours} h {minutes} min", {
-    hours: Math.floor(minutes / 60),
-    minutes: String(minutes % 60).padStart(2, "0"),
-  });
+  return minutesText(ms / 1000);
 }
 
 export function FinishBanner() {

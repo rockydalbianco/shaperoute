@@ -9,10 +9,14 @@ on their own start only when SHAPEROUTE_EMAIL_ROUNDS names them:
 - "away": the email to who has not opened the app for two weeks
   (away_email.py), on for every member until they turn it off;
 - "notices": the daily email of the notices (notice_email.py), to who
-  turned «Email notifications» on.
+  turned «Email notifications» on;
+- "safety": the emails of the safety check-in (safety_email.py, TASK-597)
+  to the contacts typed by hand, who may not have MuW: «… added you», the
+  warning and «… is OK».
 
 Names are separated by commas. Empty, neither round starts, whatever else
-the environment has: an email to every member is asked for on the server,
+the environment has: an email to every member, or to someone who is not
+one, is asked for on the server,
 never the effect of a line left out. A name that is not a round stops the
 start, so a typo is not a round silently off.
 """
@@ -25,7 +29,7 @@ from typing import Literal, TypeVar, get_args
 
 VARIABLE = "SHAPEROUTE_EMAIL_ROUNDS"
 
-Round = Literal["away", "notices"]
+Round = Literal["away", "notices", "safety"]
 ROUNDS: tuple[Round, ...] = get_args(Round)
 
 Setup = TypeVar("Setup")

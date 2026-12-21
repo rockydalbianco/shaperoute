@@ -1,4 +1,5 @@
 import { YOGA_EXERCISES } from "../yoga/exercisesYoga";
+import { YOGA_MORE_EXERCISES } from "../yoga/exercisesYogaMore";
 import { type Exercise, EXERCISES, MORE_EXERCISES } from "./exercises";
 import { NEW_EXERCISES } from "./exercisesMore";
 
@@ -12,13 +13,14 @@ import { NEW_EXERCISES } from "./exercisesMore";
  *
  * The 37 yoga poses come last (TASK-531 part B3, ADR-0426): the yoga
  * practices make their sessions from them, and from the stretches before
- * them that are yoga poses too.
+ * them that are yoga poses too. The ones TASK-584 adds come after them.
  */
 export const ALL_EXERCISES: readonly Exercise[] = [
   ...EXERCISES,
   ...MORE_EXERCISES,
   ...NEW_EXERCISES,
   ...YOGA_EXERCISES,
+  ...YOGA_MORE_EXERCISES,
 ];
 
 const BY_KEY: ReadonlyMap<string, Exercise> = new Map(

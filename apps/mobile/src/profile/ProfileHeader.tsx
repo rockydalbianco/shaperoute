@@ -1,6 +1,8 @@
 import type { GamePrizesShown, ProfileBadge } from "@shaperoute/shared-types";
-import { StyleSheet, Text, View } from "react-native";
+import { useState } from "react";
+import { Image, StyleSheet, Text, View } from "react-native";
 
+import type { PersonPicture } from "../api/people";
 import { t } from "../i18n";
 import {
   color,
@@ -39,6 +41,11 @@ type Props = {
   bio: string;
   /** The picture as an `Image` shows it; null: the initial. */
   photo: string | null;
+  /**
+   * The same picture at its address (TASK-556, personPhotoSource), drawn
+   * over `photo` or the initial; null or left out: `photo` alone, as before.
+   */
+  source?: PersonPicture | null;
   /** A line under the name: the email on one's own, the drawings on another's. */
   detail: string;
   /** One's own profile: the circle changes the picture; left out, it does not. */
@@ -73,6 +80,7 @@ export function ProfileHeader({
   username,
   bio,
   photo,
+  source = null,
   detail,
   photoButton,
   winner = false,
@@ -87,8 +95,24 @@ export function ProfileHeader({
     frame === null
       ? undefined
       : catalog?.shapes.filter((shape) => shape.collection === frame).at(-1);
+  // The address that did not answer: what is under stays; another is tried.
+  const [failed, setFailed] = useState<string | null>(null);
+  const over = source !== null && source.uri !== failed ? source : null;
+  const round = { width: PROFILE_AVATAR_SIZE, height: PROFILE_AVATAR_SIZE };
   const photoCircle = (
-    <Avatar name={username} size={PROFILE_AVATAR_SIZE} photo={photo} />
+    <View style={round}>
+      <Avatar name={username} size={PROFILE_AVATAR_SIZE} photo={photo} />
+      {over !== null && (
+        <Image
+          source={over}
+          style={[styles.over, round]}
+          onError={() => setFailed(over.uri)}
+          testID="profile-photo-over"
+          // A photo keeps its colours when the phone inverts the screen.
+          accessibilityIgnoresInvertColors
+        />
+      )}
+    </View>
   );
   // A frame the catalog on the phone knows goes around the photo.
   const framed = frame !== null && hardest !== undefined;
@@ -142,6 +166,16 @@ export function ProfileHeader({
 }
 
 const styles = StyleSheet.create({
+  // Avatar's circle without a ground of its own: what is under shows through
+  // until the picture at its address is there (as PersonPhoto).
+  over: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    borderRadius: radius.pill,
+    borderWidth: 2,
+    borderColor: color.borderStrong,
+  },
   who: {
     alignItems: "center",
     gap: space.xs,

@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { t } from "../i18n";
@@ -6,23 +6,27 @@ import type { Track } from "../navigation/trackRecorder";
 import { Tile } from "../screens/RunPanel";
 import { color, radius, space } from "../theme/tokens";
 import { useUnits } from "../units/useUnits";
-import { NM_UNIT, waterNumbers } from "./waterNumbers";
+import { waterNumbersKeeper } from "./waterNumbers";
 import type { WaterSport } from "./waterSport";
 
 /**
  * An outing on the water as it goes (TASK-533 part B, ADR-0428), over the
- * numbers of the recording: the top speed held ten seconds and, for a boat,
- * the distance in nautical miles; for a surf session the waves counted so
- * far and the longest: its top speed is at the end. The speed now, the
- * average and the time are the recording's, under it, in knots where the
- * sport has them. Two to a row at most, as the flight's: «Longest wave» is
- * cut short three abreast. Worked out once per fix: nothing ticks here.
+ * numbers of the recording: the top speed held ten seconds; for a surf
+ * session the waves counted so far and the longest: its top speed is at the
+ * end. The distance, the speed now, the average and the time are the
+ * recording's, under it, in nautical miles and knots where the sport has
+ * them: under sail the card says the nautical miles since part B2b, so the
+ * panel no longer does (the user's choice of 2026-12-05). Two to a row at most, as the flight's: «Longest wave» is
+ * cut short three abreast. Worked out once per fix, and from that fix
+ * alone (TASK-557 part E): nothing ticks here.
  */
 export function WaterLive({ sport, track }: { sport: WaterSport; track: Track }) {
   const units = useUnits();
+  // One keeper for the life of the panel: it holds what it has read.
+  const [keeper] = useState(waterNumbersKeeper);
   const numbers = useMemo(
-    () => waterNumbers(sport, track, units),
-    [sport, track, units],
+    () => keeper(sport, track, units),
+    [keeper, sport, track, units],
   );
   return (
     <View style={styles.box} testID="water-live">
@@ -37,9 +41,6 @@ export function WaterLive({ sport, track }: { sport: WaterSport; track: Track })
             value={numbers.topSpeed}
             unit={numbers.speedUnit}
           />
-        )}
-        {numbers.nauticalMiles !== null && (
-          <Tile label={t("Distance")} value={numbers.nauticalMiles} unit={NM_UNIT} />
         )}
       </View>
     </View>

@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import { t } from "../i18n";
 import {
@@ -9,6 +9,10 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { RoundIconButton } from "../ui/CloseButton";
+
+/** Lucide's chevron (ISC), as `BackButton`'s: round here, over the map. */
+const BACK_SIGN = require("../../assets/ui/icons/chevron-left.png");
 
 /**
  * Over the map of «Draw on the map» (TASK-281): the way back to «Draw», as
@@ -24,14 +28,7 @@ export function CanvasTop({
 }) {
   return (
     <View style={styles.row} pointerEvents="box-none">
-      <Pressable
-        style={styles.back}
-        onPress={onBack}
-        accessibilityRole="button"
-        accessibilityLabel={t("Back")}
-      >
-        <Text style={styles.backText}>←</Text>
-      </Pressable>
+      <RoundIconButton sign={BACK_SIGN} label={t("Back")} onPress={onBack} />
       {place !== null && (
         <View style={styles.place}>
           <Text style={styles.placeText} numberOfLines={1}>
@@ -51,20 +48,6 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   // As the way back of MapScreen.
-  back: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: color.borderStrong,
-    backgroundColor: color.surfaceRaised,
-  },
-  backText: {
-    color: color.text,
-    fontSize: fontSize.title,
-  },
   place: {
     flexShrink: 1,
     minHeight: MIN_TAP_SIZE,

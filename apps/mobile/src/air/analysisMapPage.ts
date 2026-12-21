@@ -2,12 +2,7 @@ import type { LatLon } from "@shaperoute/shared-types";
 
 import type { Language } from "../i18n/languages";
 import { kindLayers, PITCH_3D, TERRAIN_SPEC, withKinds } from "../map/mapKindStyle";
-import {
-  MAPLIBRE_CSS_SRI,
-  MAPLIBRE_CSS_URL,
-  MAPLIBRE_JS_SRI,
-  MAPLIBRE_JS_URL,
-} from "../map/mapPage";
+import { MAPLIBRE_SCRIPT_SLOT, MAPLIBRE_STYLE_SLOT } from "../map/mapPage";
 import { LABEL_FONT, mapStyleFor } from "../map/mapStyle";
 import { type Palette, vario } from "../theme/tokens";
 import { bearingBetween } from "./airGeometry";
@@ -18,6 +13,7 @@ import { PILOT_PX, TRACK_WIDTH, VARIO_STOPS } from "./flightMapPage";
 import { UNIT_LABEL, type VarioUnit, varioText } from "./flightUnits";
 import { xcFeatures } from "./xcMapData";
 import type { XcScore } from "./xcScore";
+import { toScript } from "../ui/toScript";
 
 /**
  * The map of «Flight analysis» (TASK-479 part F3c, ADR-0388 addition F, A2
@@ -202,10 +198,6 @@ export function analysisFlightOf(
   };
 }
 
-function toScript(value: unknown): string {
-  return JSON.stringify(value).replace(/</g, "\\u003c");
-}
-
 export function buildAnalysisMapPage(palette: Palette, language: Language): string {
   const style = withKinds(mapStyleFor(palette, language));
   const layers = kindLayers(style);
@@ -215,7 +207,7 @@ export function buildAnalysisMapPage(palette: Palette, language: Language): stri
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<link rel="stylesheet" href="${MAPLIBRE_CSS_URL}" integrity="${MAPLIBRE_CSS_SRI}" crossorigin="anonymous">
+${MAPLIBRE_STYLE_SLOT}
 <style>
   html, body, #map { margin: 0; width: 100%; height: 100%; background: ${palette.map.background}; }
   .maplibregl-ctrl.maplibregl-ctrl-attrib { font-size: 9px; }
@@ -224,7 +216,7 @@ export function buildAnalysisMapPage(palette: Palette, language: Language): stri
 </head>
 <body>
 <div id="map"></div>
-<script src="${MAPLIBRE_JS_URL}" integrity="${MAPLIBRE_JS_SRI}" crossorigin="anonymous"></script>
+${MAPLIBRE_SCRIPT_SLOT}
 <script>
   var STYLE = ${toScript(style)};
   var SHOWN = ${toScript(layers["3d"])};

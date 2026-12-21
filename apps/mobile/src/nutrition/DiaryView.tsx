@@ -44,10 +44,21 @@ import { TargetSheet } from "./TargetSheet";
 import { useDayEnergy } from "./useDayEnergy";
 import { useNutrition, writeDay, writeDayAsPlanned, writeTarget } from "./useNutrition";
 import { Celebration } from "./Celebration";
+import { WaterCard } from "./WaterCard";
+import { WATER_ON } from "./waterOn";
 import { WeekStrip } from "./WeekStrip";
 import { WeighInCard } from "./WeighInCard";
 import { WeightPage } from "./WeightPage";
 import { WeightRow } from "./WeightRow";
+
+/** The unit beside every number of energy (TASK-538, U3): written the same
+ * in every language, as on the foods (MealCard.tsx). */
+const KCAL = "kcal";
+
+/** «284 kcal» as a screen reader hears it; «—» stays alone. */
+function withKcal(value: string): string {
+  return value === "—" ? value : `${value} ${KCAL}`;
+}
 
 /** «Today», «Yesterday», or the day as the activities write it
  * («Fri 2 Oct 2026»). */
@@ -216,19 +227,23 @@ export function DiaryView({ today, now, onLogIn }: Props) {
               value={eaten === null ? "—" : String(eaten.kcal)}
               count={eaten?.kcal ?? null}
               mark={color.food}
+              testID="diary-unit-eaten"
             />
             <Tap
               style={styles.number}
               onPress={() => setEnergyOpen(true)}
               accessibilityRole="button"
-              accessibilityLabel={`${t("Used (est.)")}, ${used}`}
+              accessibilityLabel={`${t("Used (est.)")}, ${withKcal(used)}`}
               testID="diary-used"
             >
               <View style={styles.labelLine}>
                 <Dot colour={color.energy} testID="diary-dot-used" />
                 <Text style={styles.numberLabel}>{`${t("Used (est.)")} ›`}</Text>
               </View>
-              <CountUp style={styles.numberValue} value={usedKcal} />
+              <View style={styles.valueLine}>
+                <CountUp style={styles.numberValue} value={usedKcal} />
+                {usedKcal !== null && <Unit testID="diary-unit-used" />}
+              </View>
             </Tap>
             <Figure
               label={t("Balance")}
@@ -242,6 +257,7 @@ export function DiaryView({ today, now, onLogIn }: Props) {
                     ? t("Surplus")
                     : t("Deficit")
               }
+              testID="diary-unit-balance"
             />
           </View>
         </View>
@@ -267,10 +283,10 @@ export function DiaryView({ today, now, onLogIn }: Props) {
                 style={[styles.targetText, styles.targetName]}
                 testID="diary-target-name"
               >
-                {`${t("My daily target")} ${target} ${t("(set by you)")}`}
+                {`${t("My daily target")} ${target} ${KCAL} ${t("(set by you)")}`}
               </Text>
               <Text style={styles.targetText} testID="diary-left">
-                {`${t("Left")} ${left}`}
+                {`${t("Left")} ${left} ${KCAL}`}
               </Text>
             </>
           )}
@@ -319,6 +335,8 @@ export function DiaryView({ today, now, onLogIn }: Props) {
         </MealCard>
       ))}
 
+      {/* Water (TASK-611), off until the user has seen it. */}
+      {WATER_ON && <WaterCard day={day} />}
       {eaten !== null && <MacroBars macros={macrosOf(meals)} />}
       <WeekStrip day={day} today={today} now={at} onDay={setDay} />
       <WeightRow onOpen={() => setWeightOpen(true)} />
@@ -373,6 +391,7 @@ function Figure({
   format,
   note,
   mark,
+  testID,
 }: {
   label: string;
   /** The number as it is said: screen readers hear this, not the count. */
@@ -384,12 +403,14 @@ function Figure({
   note?: string;
   /** The colour of this figure's ring, as a dot before its label. */
   mark?: string;
+  /** Of the «kcal» beside the number. */
+  testID: string;
 }) {
   return (
     <View
       style={styles.number}
       accessible
-      accessibilityLabel={[label, value, note].filter(Boolean).join(", ")}
+      accessibilityLabel={[label, withKcal(value), note].filter(Boolean).join(", ")}
     >
       <View style={styles.labelLine}>
         {mark !== undefined && <Dot colour={mark} testID="diary-dot-eaten" />}
@@ -397,9 +418,20 @@ function Figure({
       </View>
       <View style={styles.valueLine}>
         <CountUp style={styles.numberValue} value={count} format={format} />
+        {count !== null && <Unit testID={testID} />}
         {note !== undefined && <Text style={styles.numberLabel}>{note}</Text>}
       </View>
     </View>
+  );
+}
+
+/** «kcal», small and grey after a number: not after «—». The figure's label
+ * says it already. */
+function Unit({ testID }: { testID: string }) {
+  return (
+    <Text style={styles.numberLabel} testID={testID}>
+      {KCAL}
+    </Text>
   );
 }
 

@@ -1,10 +1,10 @@
 import { StyleSheet, Text, View } from "react-native";
 
 import { t } from "../i18n";
-import { durationLabel } from "../screens/FinishScreen";
 import { GYM } from "../sports/gym";
 import { SportIcon } from "../sportSigns/SportIcon";
 import { color, font, fontSize, fontWeight, space } from "../theme/tokens";
+import { minutesText } from "../units/duration";
 
 type Props = {
   width: number;
@@ -56,7 +56,7 @@ export function GymTile({
       {!small && (
         <>
           <Text style={styles.name}>{t(GYM.name)}</Text>
-          <Text style={styles.time}>{durationLabel(durationS * 1000)}</Text>
+          <Text style={styles.time}>{minutesText(durationS)}</Text>
           {kcal !== null && (
             <Text style={[styles.name, styles.energy]} testID="gym-tile-kcal">
               {kcal}

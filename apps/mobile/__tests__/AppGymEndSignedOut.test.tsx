@@ -183,7 +183,8 @@ test("the line at the end of a workout shows «Sign up»; signed up, the workout
   // Back by itself, with the workout to save.
   expect(await screen.findByTestId("gym-end")).toBeOnTheScreen();
   expect(screen.getByTestId("gym-save")).toBeOnTheScreen();
-  expect(screen.getByText("1 exercise · 1 set")).toBeOnTheScreen();
+  // The summary over the post (TASK-511): its counts, then the kilograms.
+  expect(screen.getByTestId("gym-end-totals")).toHaveTextContent(/^1 exercise · 1 set/);
   expect(screen.queryByRole("button", { name: SIGN_IN_TO_KEEP_RUNS })).toBeNull();
   expect(loadWorkout()?.sets).toHaveLength(1);
 });

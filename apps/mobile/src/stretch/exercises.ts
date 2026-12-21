@@ -237,11 +237,6 @@ export const MORE_EXERCISES: readonly Exercise[] = [
   },
 ];
 
-/** How long the whole routine takes, every side held to the end. */
-export function routineSeconds(exercises: readonly Exercise[] = EXERCISES): number {
-  return exercises.reduce((sum, e) => sum + e.seconds * (e.sides ? 2 : 1), 0);
-}
-
 /**
  * How long a routine takes on the screen: each exercise's «Get ready», its
  * holds and, held on each side, the «Switch sides» between them.

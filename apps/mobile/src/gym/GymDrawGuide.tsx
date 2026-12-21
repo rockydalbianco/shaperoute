@@ -2,6 +2,7 @@ import type {
   GymCalendar,
   GymCalendarWorkout,
   GymPlanItem,
+  GymPlanRun,
 } from "@shaperoute/shared-types";
 import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -25,6 +26,8 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { paceUnit } from "../units/runFormat";
+import { useUnits } from "../units/useUnits";
 import { exerciseName } from "./catalog";
 import { GymCalendarSheet } from "./GymCalendar";
 import { closeGymIntro, showGymIntro, useGymIntro } from "./gymIntro";
@@ -34,13 +37,16 @@ import { GymPlansSheet } from "./GymPlans";
 import { isoDay, todayPlan, useGymPlans } from "./plans";
 import { usePlanReminders } from "./planReminder";
 import { OutingToday } from "./PlanTodayCard";
-import { goToRun, RUN_HINTS, runAmount, runTitle } from "./runDay";
+import { goToRun, RUN_HINTS, runAmount, runDistanceM, runTitle } from "./runDay";
+import { type DayShape, dayShapeTitle } from "./shapePlan";
 import {
-  clock,
   fasterRunner,
   keepPaceAsked,
   paceAsked,
+  paceClock,
   paceOf,
+  raceText,
+  referenceText,
   timeOf,
   withRunner,
 } from "./runPace";
@@ -105,6 +111,20 @@ export function plansCount(count: number): string {
   return count === 1 ? t("1 plan") : t("{n} plans", { n: String(count) });
 }
 
+/** «Go to the run · 5 km»; a run of a plan with shapes (TASK-600, the
+ * user's approved words) «Draw: Heart · 5 km», «Draw the word RUN · 9 km». */
+function goRunText(run: GymPlanRun, shape: DayShape | null, amount: string): string {
+  if (shape === null || runDistanceM(run) === null) {
+    return t("Go to the run · {amount}", { amount });
+  }
+  return shape.kind === "word"
+    ? t("Draw the word {word} · {distance}", { word: shape.word, distance: amount })
+    : t("Draw: {shape} · {distance}", {
+        shape: dayShapeTitle(shape),
+        distance: amount,
+      });
+}
+
 /**
  * The gym in Draw (TASK-411 B, C and F, ADR-0341, the user's «Sì, così» of
  * 2026-11-08): one card with one yellow button. With a plan for today,
@@ -141,6 +161,8 @@ export function GymDrawGuide({
   const { apiUrl, account } = useFollowsDoor();
   const { total, list } = useActivitiesDoor();
   const language = useLanguage();
+  // The run's distance in km or mi, as «Settings» says (TASK-560 A).
+  const units = useUnits();
   const token =
     account.state.status === "signedIn" ? account.state.session.token : null;
   const [calendar, setCalendar] = useState<GymCalendar | null>(null);
@@ -217,8 +239,9 @@ export function GymDrawGuide({
       {proposal !== null && (
         <View style={styles.box} testID="gym-guide-new-paces">
           <Text style={styles.proposalText}>
-            {t("Your runs say {pace}/km over 10 km: update the paces?", {
-              pace: clock(proposal.runner.pace_10k_s),
+            {t("Your runs say {pace} over {race}: update the paces?", {
+              pace: referenceText(proposal.runner.pace_10k_s, units),
+              race: raceText(units),
             })}
           </Text>
           <View style={styles.proposalRow}>
@@ -282,12 +305,18 @@ export function GymDrawGuide({
           ) : today.run !== undefined ? (
             <>
               <View style={styles.runHead}>
-                <Text style={styles.runMark} importantForAccessibility="no">
-                  RUN
+                <Text
+                  style={styles.runMark}
+                  importantForAccessibility="no"
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.6}
+                >
+                  {t("RUN@@mark")}
                 </Text>
                 <View style={styles.runText}>
                   <Text style={styles.title} accessibilityRole="header">
-                    {runTitle(today.run)}
+                    {runTitle(today.run, units)}
                   </Text>
                   <Text style={styles.muted}>{today.plan}</Text>
                 </View>
@@ -297,7 +326,7 @@ export function GymDrawGuide({
                   <View style={styles.paceTile}>
                     <Text style={styles.tileLabel}>{t("Pace@@run").toUpperCase()}</Text>
                     <Text style={styles.paceValue} testID="gym-guide-pace">
-                      {`${clock(paceOf(today.run, today.runner))} /km`}
+                      {`${paceClock(paceOf(today.run, today.runner), units)} ${paceUnit(units)}`}
                     </Text>
                   </View>
                   {timeOf(today.run, paceOf(today.run, today.runner)) !== null && (
@@ -311,14 +340,26 @@ export function GymDrawGuide({
                 </View>
               )}
               <Text style={styles.muted}>{t(RUN_HINTS[today.run.kind])}</Text>
+              {today.shape === null && (
+                // A plan with shapes (TASK-600): intervals draw nothing.
+                <Text style={styles.muted} testID="gym-guide-no-shape">
+                  {t("Intervals: no shape today, just the pace.")}
+                </Text>
+              )}
               <Pressable
                 style={({ pressed }) => [styles.start, pressed && styles.pressed]}
-                onPress={() => today.run !== undefined && goToRun(today.run)}
+                onPress={() =>
+                  today.run !== undefined && goToRun(today.run, today.shape ?? null)
+                }
                 accessibilityRole="button"
                 testID="gym-guide-go-run"
               >
                 <Text style={styles.startText}>
-                  {t("Go to the run · {amount}", { amount: runAmount(today.run) })}
+                  {goRunText(
+                    today.run,
+                    today.shape ?? null,
+                    runAmount(today.run, units),
+                  )}
                 </Text>
               </Pressable>
               <Pressable

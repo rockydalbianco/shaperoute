@@ -4,6 +4,7 @@ import { WebView } from "react-native-webview";
 
 import { t } from "../i18n";
 import { useLanguage } from "../i18n/useLanguage";
+import { withMapLibre } from "../map/mapPage";
 import {
   color,
   fontSize,
@@ -61,7 +62,10 @@ export function AnalysisMap({
   onCursor,
 }: Props) {
   const language = useLanguage();
-  const page = useMemo(() => buildAnalysisMapPage(color, language), [language]);
+  const page = useMemo(
+    () => withMapLibre(buildAnalysisMapPage(color, language)),
+    [language],
+  );
   const view = useRef<WebView>(null);
   const [ready, setReady] = useState(false);
   const [loaded, setLoaded] = useState(false);

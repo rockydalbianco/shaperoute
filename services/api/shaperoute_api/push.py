@@ -3,9 +3,10 @@
 
 The app sends its Expo push token once the phone allowed notifications and
 «Push notifications» is on in «Settings» (PUT /me/push-token); it takes it
-back when the switch goes off or the account logs out (DELETE
-/me/push-token/{token}). One row per token: a phone belongs to the account
-that sent its token last.
+back when the switch goes off or the account logs out (POST
+/me/push-token/forget, the token in the body; DELETE /me/push-token/{token}
+stays for the apps of before, TASK-567 part C1). One row per token: a
+phone belongs to the account that sent its token last.
 
 Five events are notified, the same list for every channel (the user's
 choice of 2026-10-07): a follow request, a follow request accepted, a
@@ -57,6 +58,15 @@ comment_reactions.py): a reply, told to who it answers as every event
 above; and a reaction to a comment, which goes to the listeners only
 (BELL_ONLY): it is read in the bell and no phone rings (the user's choice,
 2026-11-11).
+
+Three more are the live cheers' (TASK-592 part B, ADR-0456;
+live_cheers.py): a cheer, several cheers summed in one, and the thanks at
+the end. A push only, as a message: who cheered is kept 7 days, and the
+bell and the email would keep it longer.
+
+One more is the «started» bell's (TASK-592 part C; live_bells.py): somebody
+one follows went live, to who turned the bell on for that person. A push
+only: read later, «started» is no longer true.
 """
 
 from __future__ import annotations
@@ -86,6 +96,7 @@ from shaperoute_api.accounts import (
 from shaperoute_api.db import Database
 from shaperoute_api.expo_push import (
     DEVICE_NOT_REGISTERED,
+    UNREACHABLE,
     Expo,
     Message,
     Ticket,
@@ -119,6 +130,7 @@ Kind = Literal[
     "group_run_changed",
     "group_run_cancelled",
     "group_outing_new",
+    "group_run_attended_ask",
     "message",
     "message_request",
     "planned_live_started",
@@ -129,6 +141,20 @@ Kind = Literal[
     "group_deleted",
     "group_message",
     "food_list_ready",
+    "data_copy_ready",
+    "yoga_class_cancelled",
+    "safety_check",
+    "safety_alert",
+    "safety_ok",
+    "safety_request",
+    "live_cheer",
+    "live_cheer_many",
+    "live_cheer_thanks",
+    "live_started",
+    "group_shape_new",
+    "group_shape_piece_done",
+    "group_shape_done",
+    "group_shape_ending",
 ]
 # The events of what one did oneself, or of nobody's doing: told to
 # oneself too (the shape game, TASK-296; the contest won, TASK-299; the
@@ -149,6 +175,14 @@ OWN_KINDS: frozenset[str] = frozenset(
         "group_run_soon",
         "gear_limit",
         "food_list_ready",
+        "data_copy_ready",
+        # «Are you OK?» of the safety check-in (TASK-597): the server asks
+        # the one who is out.
+        "safety_check",
+        "group_shape_done",
+        "group_shape_ending",
+        # «Were you at …?» after an outing (TASK-612): nobody's doing.
+        "group_run_attended_ask",
     }
 )
 
@@ -185,6 +219,16 @@ class PushTokenRequestBody(BaseModel):
         default=None,
         description="The app's language on this phone; English without it.",
     )
+
+
+class PushTokenForgetRequestBody(BaseModel):
+    """POST /me/push-token/forget: the token this phone takes back, in the
+    body, so that it is not written in the access log as a path would be
+    (TASK-567 part C1)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    token: str = Field(max_length=MAX_TOKEN_LENGTH, pattern=TOKEN_PATTERN)
 
 
 # --- The tokens, in the database ---
@@ -261,6 +305,10 @@ class PushEvent:
     # A planned live that started (TASK-468 part A2b): the app opens its
     # live view; its title is `text`.
     planned_live_id: UUID | None = None
+    # The share of a live that started (TASK-592 part C): the sport's name,
+    # by language, is in `names`; none for a sport without words. Also the
+    # share of a live cheer (TASK-592 part B): `reaction` is the
+    # cheer, `number` the others summed with it, `key` its id.
     live_share_id: UUID | None = None
     # What a private message carries (TASK-333): "photo", "video",
     # "drawing", "post" (TASK-455) or "live" (TASK-468); its text, if any,
@@ -272,6 +320,18 @@ class PushEvent:
     # A group (TASK-495, groups.py): the app opens its page; its name is
     # `text`, `key` its id.
     group_id: UUID | None = None
+    # A yoga class its teacher cancelled (TASK-574 part B): the app opens
+    # it; its title is `text`, `key` its id.
+    yoga_class_id: UUID | None = None
+    # The safety check-in (TASK-597, ADR-0463): the app opens the share
+    # (`live_share_id`); `reason` is "late" or "still", `time` the time the
+    # text names, already in the hours of the one who is out ("18:30").
+    reason: str | None = None
+    time: str | None = None
+    # A group shape (TASK-602, group_shapes.py): the app opens it; its
+    # title is `text`, the group's name is in `names`, `key` its id (and the
+    # piece's number).
+    group_shape_id: UUID | None = None
 
     def same(self) -> tuple[str, int, int, str, str]:
         return (
@@ -509,12 +569,59 @@ TEXTS: dict[str, dict[str, str]] = {
         "es": "{name} ha organizado una nueva salida en {group}: {title}",
         "fr": "{name} a prévu une nouvelle sortie dans {group} : {title}",
     },
+    # A new repeating outing of a group (TASK-610, ADR-0473), every week or
+    # every 2 weeks (`number`), told once when it is born. Approved by the
+    # user 2026-12-16 («Sì, approvo»).
+    "group_outing_new_every_1": {
+        "en": "{name} planned a weekly outing in {group}: {title}",
+        "de": "{name} hat einen wöchentlichen Ausflug in {group} geplant: {title}",
+        "it": "{name} ha organizzato un'uscita ogni settimana in {group}: {title}",
+        "es": "{name} ha organizado una salida semanal en {group}: {title}",
+        "fr": "{name} a prévu une sortie chaque semaine dans {group} : {title}",
+    },
+    "group_outing_new_every_2": {
+        "en": "{name} planned an outing every 2 weeks in {group}: {title}",
+        "de": "{name} hat einen Ausflug alle 2 Wochen in {group} geplant: {title}",
+        "it": "{name} ha organizzato un'uscita ogni 2 settimane in {group}: {title}",
+        "es": "{name} ha organizado una salida cada 2 semanas en {group}: {title}",
+        "fr": "{name} a prévu une sortie toutes les 2 semaines dans {group} : {title}",
+    },
+    # «Who was there» (TASK-612, ADR-0476): once, after an outing, to who
+    # went and has an activity that fits it. {title} is the outing's, {group}
+    # the group's name. Approved by the user 2026-12-16 («Sì, approvo»).
+    "group_run_attended_ask": {
+        "en": ("Were you at {title}? Add your activity so {group} sees who was there."),
+        "de": (
+            "Warst du bei {title}? Füge deine Aktivität hinzu,"
+            " damit {group} sieht, wer dabei war."
+        ),
+        "it": "Eri a {title}? Aggiungi la tua attività: {group} vedrà chi c'era.",
+        "es": (
+            "¿Estuviste en {title}? Añade tu actividad"
+            " para que {group} vea quién estuvo."
+        ),
+        "fr": (
+            "Tu étais à {title} ? Ajoute ton activité"
+            " pour que {group} voie qui était là."
+        ),
+    },
     "group_run_cancelled": {
         "en": "{name} cancelled {title}.",
         "de": "{name} hat {title} abgesagt.",
         "it": "{name} ha annullato {title}.",
         "es": "{name} ha cancelado {title}.",
         "fr": "{name} a annulé {title}.",
+    },
+    # A yoga class cancelled by its teacher, or with the teacher's account,
+    # to who booked it (TASK-574 part B, ADR-0447): {title} is the class's,
+    # {name} its teacher. The Italian approved by the user 2026-12-05, the
+    # others in the same sense.
+    "yoga_class_cancelled": {
+        "en": "{name} cancelled the class “{title}”.",
+        "de": "{name} hat die Stunde „{title}“ abgesagt.",
+        "it": "{name} ha annullato la lezione «{title}».",
+        "es": "{name} ha cancelado la clase «{title}».",
+        "fr": "{name} a annulé le cours « {title} ».",
     },
     # The private messages (TASK-319): a message with its beginning; a
     # request without it, which may come from anyone.
@@ -671,6 +778,250 @@ TEXTS: dict[str, dict[str, str]] = {
         "es": "Tu lista de alimentos está lista.",
         "fr": "Ta liste d'aliments est prête.",
     },
+    # The copy of one's data (TASK-574 part A, ADR-0447): approved by the
+    # user in Italian 2026-12-05, the other languages its translation.
+    "data_copy_ready": {
+        "en": "The copy of your data is ready. Download it within 7 days.",
+        "de": (
+            "Die Kopie deiner Daten ist fertig. "
+            "Lade sie innerhalb von 7 Tagen herunter."
+        ),
+        "it": "La copia dei tuoi dati è pronta. Scaricala entro 7 giorni.",
+        "es": "La copia de tus datos está lista. Descárgala en un plazo de 7 días.",
+        "fr": "La copie de tes données est prête. Télécharge-la sous 7 jours.",
+    },
+    # The safety check-in (TASK-597, ADR-0463): en and it approved by the
+    # user 2026-12-08 («Sì, approvo»), the others their translation. The
+    # sport stays in the email; {time} is in the hours of who is out.
+    "safety_check": {
+        "en": (
+            "Are you OK? It's past {time}, your back-by time. If you don't"
+            " answer within 5 minutes, we'll warn your contacts."
+        ),
+        "de": (
+            "Alles okay? Es ist nach {time}, deiner Rückkehrzeit. Wenn du nicht"
+            " innerhalb von 5 Minuten antwortest, warnen wir deine Kontakte."
+        ),
+        "it": (
+            "Tutto ok? Sono passate le {time}, l'ora di rientro. Se non"
+            " rispondi entro 5 minuti avvisiamo i tuoi contatti."
+        ),
+        "es": (
+            "¿Todo bien? Son más de las {time}, tu hora de vuelta. Si no"
+            " respondes en 5 minutos, avisaremos a tus contactos."
+        ),
+        "fr": (
+            "Tout va bien ? Il est plus de {time}, ton heure de retour. Si tu"
+            " ne réponds pas dans les 5 minutes, nous prévenons tes contacts."
+        ),
+    },
+    "safety_check_still": {
+        "en": (
+            "Are you OK? You haven't moved for 20 minutes. If you don't answer"
+            " within 5 minutes, we'll warn your contacts."
+        ),
+        "de": (
+            "Alles okay? Du hast dich seit 20 Minuten nicht bewegt. Wenn du"
+            " nicht innerhalb von 5 Minuten antwortest, warnen wir deine"
+            " Kontakte."
+        ),
+        "it": (
+            "Tutto ok? Non ti muovi da 20 minuti. Se non rispondi entro 5"
+            " minuti avvisiamo i tuoi contatti."
+        ),
+        "es": (
+            "¿Todo bien? No te mueves desde hace 20 minutos. Si no respondes"
+            " en 5 minutos, avisaremos a tus contactos."
+        ),
+        "fr": (
+            "Tout va bien ? Tu ne bouges plus depuis 20 minutes. Si tu ne"
+            " réponds pas dans les 5 minutes, nous prévenons tes contacts."
+        ),
+    },
+    "safety_alert": {
+        "en": (
+            "Check on {name}: {name} planned to be back by {time} and hasn't"
+            " ended their activity yet."
+        ),
+        "de": (
+            "Schau nach {name}: {name} wollte bis {time} zurück sein und hat"
+            " die Aktivität noch nicht beendet."
+        ),
+        "it": (
+            "Controlla come sta {name}: {name} doveva rientrare entro le"
+            " {time} e non ha ancora chiuso l'attività."
+        ),
+        "es": (
+            "Comprueba cómo está {name}: {name} tenía que volver antes de las"
+            " {time} y aún no ha terminado la actividad."
+        ),
+        "fr": (
+            "Prends des nouvelles de {name} : {name} devait être de retour à"
+            " {time} et n'a pas encore terminé son activité."
+        ),
+    },
+    "safety_alert_still": {
+        "en": (
+            "Check on {name}: {name}'s phone hasn't moved, or sent a signal,"
+            " since {time}, and {name} didn't answer «Are you OK?»."
+        ),
+        "de": (
+            "Schau nach {name}: Das Handy von {name} bewegt sich seit {time}"
+            " nicht oder sendet kein Signal, und {name} hat auf «Alles okay?»"
+            " nicht geantwortet."
+        ),
+        "it": (
+            "Controlla come sta {name}: il telefono di {name} è fermo, o non"
+            " manda segnale, dalle {time}, e {name} non ha risposto a «Tutto"
+            " ok?»."
+        ),
+        "es": (
+            "Comprueba cómo está {name}: el teléfono de {name} no se mueve, o"
+            " no envía señal, desde las {time}, y {name} no ha respondido a"
+            " «¿Todo bien?»."
+        ),
+        "fr": (
+            "Prends des nouvelles de {name} : le téléphone de {name} ne bouge"
+            " plus, ou n'envoie plus de signal, depuis {time}, et {name} n'a"
+            " pas répondu à « Tout va bien ? »."
+        ),
+    },
+    "safety_ok": {
+        "en": "{name} is OK: they answered «I'm OK» at {time}.",
+        "de": "{name} geht es gut: Antwort «Mir geht's gut» um {time}.",
+        "it": "{name} sta bene: ha risposto «Sto bene» alle {time}.",
+        "es": "{name} está bien: respondió «Estoy bien» a las {time}.",
+        "fr": "{name} va bien : réponse « Je vais bien » à {time}.",
+    },
+    # Part A4 (the user's «Sì, approvo» of 2026-12-16, the five languages
+    # shown): «I've arrived» after a warning, and being asked to be a
+    # safety contact.
+    "safety_ok_arrived": {
+        "en": "{name} is back: they ended the activity at {time}.",
+        "de": "{name} ist zurück: Aktivität um {time} beendet.",
+        "it": "{name} è al sicuro: ha chiuso l'attività alle {time}.",
+        "es": "{name} ha vuelto: terminó la actividad a las {time}.",
+        "fr": "{name} est de retour : activité terminée à {time}.",
+    },
+    "safety_request": {
+        "en": "{name} asks you to be a safety contact",
+        "de": "{name} bittet dich, Sicherheitskontakt zu sein",
+        "it": "{name} ti chiede di fare da contatto di sicurezza",
+        "es": "{name} te pide ser su contacto de seguridad",
+        "fr": "{name} te demande d'être son contact de sécurité",
+    },
+    # A live cheer (TASK-592 part B, ADR-0456; live_cheers.py): one, with
+    # its word; several summed in one alert, {n} the others beside {name};
+    # and the thanks at the end, to each who cheered. English and Italian
+    # approved by the user 2026-12-08.
+    "live_cheer": {
+        "en": "{name} cheers you on: {cheer}",
+        "de": "{name} feuert dich an: {cheer}",
+        "it": "{name} fa il tifo per te: {cheer}",
+        "es": "{name} te anima: {cheer}",
+        "fr": "{name} t'encourage : {cheer}",
+    },
+    "live_cheer_many": {
+        "en": "{name} and {n} others cheer you on",
+        "de": "{name} und {n} weitere feuern dich an",
+        "it": "{name} e altri {n} fanno il tifo per te",
+        "es": "{name} y {n} más te animan",
+        "fr": "{name} et {n} autres t'encouragent",
+    },
+    "live_cheer_many_one": {
+        "en": "{name} and 1 other cheer you on",
+        "de": "{name} und 1 weitere Person feuern dich an",
+        "it": "{name} e un'altra persona fanno il tifo per te",
+        "es": "{name} y 1 persona más te animan",
+        "fr": "{name} et 1 autre personne t'encouragent",
+    },
+    "live_cheer_thanks": {
+        "en": "{name} says thanks for the cheer",
+        "de": "{name} bedankt sich fürs Anfeuern",
+        "it": "{name} ti ringrazia per il tifo",
+        "es": "{name} te da las gracias por los ánimos",
+        "fr": "{name} te remercie pour tes encouragements",
+    },
+    # The «started» bell (TASK-592 part C, ADR-0456; live_bells.py): {sport}
+    # is the sport as the app names it (sport_words.py); without it, for a
+    # sport that has no words there, the plain line. Both approved by the
+    # user in the five languages 2026-12-10 (the colon in English too: the
+    # app's sports are nouns, «Run»).
+    "live_started": {
+        "en": "{name} started: {sport}",
+        "de": "{name} ist gestartet: {sport}",
+        "it": "{name} ha iniziato: {sport}",
+        "es": "{name} ha empezado: {sport}",
+        "fr": "{name} a commencé : {sport}",
+    },
+    "live_started_plain": {
+        "en": "{name} started an activity",
+        "de": "{name} hat eine Aktivität gestartet",
+        "it": "{name} ha iniziato un'attività",
+        "es": "{name} ha empezado una actividad",
+        "fr": "{name} a commencé une activité",
+    },
+    # The group shapes (TASK-602, ADR-0468): approved by the user in the
+    # five languages on 2026-12-08 (tasks/TASK-602.md, texts 14–17). {title}
+    # is the shape's, {group} the group's name, {name} who drew a piece,
+    # {n} the piece, or the pieces still to draw.
+    "group_shape_new": {
+        "en": "New group shape in {group}: take a piece",
+        "de": "Neue Gruppenform in {group}: Nimm dir ein Stück",
+        "it": "Nuova forma di gruppo in {group}: prendi un pezzo",
+        "es": "Nueva forma de grupo en {group}: toma un trozo",
+        "fr": "Nouvelle forme de groupe dans {group} : prends un morceau",
+    },
+    "group_shape_piece_done": {
+        "en": "{name} drew piece {n} of «{title}»",
+        "de": "{name} hat Stück {n} von «{title}» gezeichnet",
+        "it": "{name} ha disegnato il pezzo {n} di «{title}»",
+        "es": "{name} dibujó el trozo {n} de «{title}»",
+        "fr": "{name} a dessiné le morceau {n} de « {title} »",
+    },
+    "group_shape_done": {
+        "en": "«{title}» is done: {group} drew it together!",
+        "de": "«{title}» ist fertig: {group} hat sie zusammen gezeichnet!",
+        "it": "«{title}» è finita: {group} l'ha disegnata insieme!",
+        "es": "«{title}» está hecha: ¡{group} la dibujó en grupo!",
+        "fr": "« {title} » est terminée : {group} l'a dessinée ensemble !",
+    },
+    "group_shape_ending": {
+        "en": "1 day left for «{title}»: {n} pieces still to draw",
+        "de": "Noch 1 Tag für «{title}»: {n} Stücke noch zu zeichnen",
+        "it": "Manca 1 giorno per «{title}»: {n} pezzi ancora da disegnare",
+        "es": "Queda 1 día para «{title}»: {n} trozos aún por dibujar",
+        "fr": "Plus qu'1 jour pour « {title} » : {n} morceaux encore à dessiner",
+    },
+    # The same with one piece left: the singular of the approved text.
+    "group_shape_ending_one": {
+        "en": "1 day left for «{title}»: 1 piece still to draw",
+        "de": "Noch 1 Tag für «{title}»: 1 Stück noch zu zeichnen",
+        "it": "Manca 1 giorno per «{title}»: 1 pezzo ancora da disegnare",
+        "es": "Queda 1 día para «{title}»: 1 trozo aún por dibujar",
+        "fr": "Plus qu'1 jour pour « {title} » : 1 morceau encore à dessiner",
+    },
+}
+
+# The four ready cheers as a notification says them (TASK-592, the user's
+# choice 3): two words, by language, and two signs.
+CHEER_WORDS: dict[str, dict[str, str]] = {
+    "bravo": {
+        "en": "Bravo!",
+        "de": "Bravo!",
+        "it": "Bravo!",
+        "es": "¡Bravo!",
+        "fr": "Bravo !",
+    },
+    "go": {
+        "en": "Go!",
+        "de": "Los!",
+        "it": "Forza!",
+        "es": "¡Vamos!",
+        "fr": "Allez !",
+    },
+    "clap": {language: "👏" for language in ("en", "de", "it", "es", "fr")},
+    "fire": {language: "🔥" for language in ("en", "de", "it", "es", "fr")},
 }
 
 
@@ -680,6 +1031,13 @@ def quoted(text: str | None) -> str:
     return line if len(line) <= MAX_QUOTED else line[: MAX_QUOTED - 1] + "…"
 
 
+def cheer_word(cheer: str | None, language: str | None) -> str:
+    """A ready cheer in `language`, else in English; nothing for an unknown
+    one."""
+    words = CHEER_WORDS.get(cheer or "", {})
+    return words.get(language or "en", words.get("en", ""))
+
+
 def text_of(event: PushEvent, name: str, language: str | None) -> str:
     """What the notification says, in `language`, else in English."""
     which: str = event.kind
@@ -687,12 +1045,25 @@ def text_of(event: PushEvent, name: str, language: str | None) -> str:
         which = "super_like"
     if event.kind == "edition_up" and event.number == GOLD_RUNS:
         which = "edition_up_gold"
+    if event.kind == "group_shape_ending" and event.number == 1:
+        which = "group_shape_ending_one"
     if event.kind in ("message", "group_message") and event.attachment is not None:
         which = f"{event.kind}_{event.attachment}" + ("_text" if event.text else "")
+    if event.kind in ("safety_check", "safety_alert") and event.reason == "still":
+        which = f"{event.kind}_still"
+    if event.kind == "safety_ok" and event.reason == "arrived":
+        which = "safety_ok_arrived"
+    if event.kind == "live_cheer_many" and event.number == 1:
+        which = "live_cheer_many_one"
+    if event.kind == "live_started" and not event.names:
+        which = "live_started_plain"
+    if event.kind == "group_outing_new" and event.number in (1, 2):
+        which = f"group_outing_new_every_{event.number}"
     texts = TEXTS[which]
     template = texts.get(language or "en", texts["en"])
     names = event.names or {}
     named = names.get(language or "en") or names.get("en", "")
+    cheering = event.kind == "live_cheer"
     return template.format(
         name=name,
         emoji=REACTION_EMOJI.get(event.reaction or "", ""),
@@ -701,7 +1072,10 @@ def text_of(event: PushEvent, name: str, language: str | None) -> str:
         shape=named,
         theme=named,
         group=named,
+        sport=named,
         n="" if event.number is None else event.number,
+        time=event.time or "",
+        cheer=cheer_word(event.reaction, language) if cheering else "",
     )
 
 
@@ -715,15 +1089,36 @@ def data_of(event: PushEvent, actor_public_id: UUID, actor_name: str) -> dict[st
         return {"kind": event.kind, "gear_id": str(event.gear_id)}
     if event.group_run_id is not None:
         return {"kind": event.kind, "group_run_id": str(event.group_run_id)}
+    if event.group_shape_id is not None:
+        return {
+            "kind": event.kind,
+            "group_shape_id": str(event.group_shape_id),
+            "group_id": str(event.group_id or ""),
+        }
     if event.group_id is not None:
         return {"kind": event.kind, "group_id": str(event.group_id)}
+    if event.yoga_class_id is not None:
+        return {"kind": event.kind, "yoga_class_id": str(event.yoga_class_id)}
     if event.kind == "group_deleted":
         # The group is gone: nothing to open, not even who deleted it.
+        return {"kind": event.kind}
+    if event.kind == "data_copy_ready":
+        # Settings opens it; the copy's id says nothing to the phone.
+        return {"kind": event.kind}
+    if event.kind in ("safety_check", "safety_alert", "safety_ok"):
+        # The share: its owner's recording, or a contact's live view.
+        return {"kind": event.kind, "share_id": str(event.live_share_id or "")}
+    if event.kind == "safety_request":
+        # The list of requests to answer.
         return {"kind": event.kind}
     if event.kind == "food_list_ready":
         # The list waits in the diary of the app: no person, and no id of
         # a reading the server forgets in half an hour.
         return {"kind": event.kind}
+    if event.kind in ("live_cheer", "live_cheer_many", "live_started"):
+        # The activity it was sent to, or the live that started: the app
+        # shows it there. Never who else cheered, never a position.
+        return {"kind": event.kind, "share_id": str(event.live_share_id or "")}
     if event.planned_live_id is not None:
         return {
             "kind": event.kind,
@@ -818,6 +1213,24 @@ class Pusher:
                 self.run(lambda: self._send(messages))
         except Exception:
             log.exception("push: %s not notified", event.kind)
+
+    def deliver(self, event: PushEvent) -> bool:
+        """As notify, but now, in the caller's thread, and without the check
+        of the same event: whether the push left (Expo answered for each
+        message, or there was nobody to tell). For a warning that must not be
+        lost (the safety check-in, TASK-597): its caller sends it again when
+        this is False."""
+        try:
+            self._tell(event)
+            messages = self.messages(event)
+            if not messages:
+                return True
+            tickets = self.expo.push(messages)
+            self._after(tickets)
+        except Exception:
+            log.exception("push: %s not delivered", event.kind)
+            return False
+        return not any(t.error == UNREACHABLE for t in tickets)
 
     def notify_all(self, events: Sequence[PushEvent]) -> None:
         """The events of one write, each as notify does, in their order and
@@ -1100,7 +1513,16 @@ def push_routes() -> APIRouter:
         tokens.keep(user.id, body)
         return Response(status_code=204)
 
-    # Any text: a token that is not one was never kept, and is gone already.
+    # The token in the body, out of the access log (TASK-567 part C1).
+    @router.post("/me/push-token/forget", status_code=204)
+    def forget_push_token_in_body(
+        body: PushTokenForgetRequestBody, tokens: Tokens, user: Me
+    ) -> Response:
+        tokens.forget(user.id, body.token)
+        return Response(status_code=204)
+
+    # The apps of before. Any text: a token that is not one was never kept,
+    # and is gone already.
     @router.delete("/me/push-token/{token}", status_code=204)
     def forget_push_token(token: str, tokens: Tokens, user: Me) -> Response:
         tokens.forget(user.id, token)

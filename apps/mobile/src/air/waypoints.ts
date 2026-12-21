@@ -1,6 +1,6 @@
 import type { LatLon } from "@shaperoute/shared-types";
 
-import { METRES_PER_FOOT } from "./openair";
+import { METRES_PER_FOOT } from "../units/format";
 
 /**
  * The pilot's waypoints from a file (TASK-479 part D1, ADR-0388): turnpoints

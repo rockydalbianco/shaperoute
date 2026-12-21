@@ -2,7 +2,8 @@ import skiSeason from "@shaperoute/shared-types/fixtures/ski-season.json";
 import type { SkiSeasonResort } from "@shaperoute/shared-types";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 
-import { MAPLIBRE_JS_URL } from "../map/mapPage";
+import { saveLanguageChoice } from "../i18n/language";
+import { MAPLIBRE_SCRIPT_SLOT } from "../map/mapPage";
 import { color } from "../theme/tokens";
 import {
   ATTRIBUTION,
@@ -50,7 +51,7 @@ test("the resorts as dots with their days", () => {
 
 test("the page: MapLibre, the dots in the snow's colour, the attribution", () => {
   const page = buildSeasonMapPage(color, "en", RESORTS);
-  expect(page).toContain(MAPLIBRE_JS_URL);
+  expect(page).toContain(MAPLIBRE_SCRIPT_SLOT);
   expect(page).toContain(JSON.stringify(color.sport.snow));
   expect(page).toContain(ATTRIBUTION);
   expect(page).toContain("fitBounds");
@@ -74,9 +75,7 @@ test("the messages of the page", () => {
 
 test("the lines of the totals", () => {
   expect(daysLine(1, 0)).toBe("1 day · 0 m");
-  expect(seasonLine(3, 6, 18400)).toBe(
-    `3 resorts · 6 days · ${(18400).toLocaleString()} m`,
-  );
+  expect(seasonLine(3, 6, 18400)).toBe("3 resorts · 6 days · 18,400 m");
   expect(seasonLine(1, 2, 500)).toBe("1 resort · 2 days · 500 m");
 });
 
@@ -130,4 +129,13 @@ test("no resort yet: the line that says how, no map", async () => {
     "No resort yet: choose one at the end of a day to see it here.",
   );
   expect(screen.queryByTestId("season-map-view")).toBeNull();
+});
+
+test("the metres in the app's language, not the phone's (TASK-539 part B)", () => {
+  saveLanguageChoice("it");
+  try {
+    expect(daysLine(8, 21400)).toBe("8 giornate · 21.400 m");
+  } finally {
+    saveLanguageChoice("phone");
+  }
 });

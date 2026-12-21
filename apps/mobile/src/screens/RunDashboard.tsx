@@ -60,6 +60,12 @@ import { useSport } from "../settings/useSport";
 import { metresPer } from "../units/format";
 import type { Units } from "../units/units";
 import { VoiceSetting } from "../voice/VoiceSetting";
+import {
+  KNOTS_UNIT,
+  knots,
+  METRES_PER_NM,
+  NAUTICAL_MILES_UNIT,
+} from "../water/waterUnits";
 import { useWatch } from "../watch/useWatch";
 import { WatchHeart } from "../watch/WatchHeart";
 import { CompassLine } from "./CompassLine";
@@ -67,6 +73,7 @@ import { Countdown } from "./Countdown";
 import { HoldButton, ROUND_BUTTON } from "./HoldButton";
 import { confirmPocketMode, PocketScreen } from "./PocketScreen";
 import {
+  distanceUnitOf,
   RouteBar,
   type RouteProgress,
   RunGrid,
@@ -270,7 +277,7 @@ function Kilometres({
       accessible
       accessibilityLabel={t("Distance: {distance} {units}", {
         distance: numbers.km,
-        units: numbers.units,
+        units: distanceUnitOf(numbers),
       })}
     >
       <Text
@@ -281,7 +288,12 @@ function Kilometres({
         {numbers.km}
       </Text>
       <Text style={styles.kmUnit}>
-        {numbers.units === "mi" ? t("miles") : "kilometres"}
+        {/* Under sail in nautical miles (TASK-533 part B2b). */}
+        {numbers.nautical === true
+          ? NAUTICAL_MILES_UNIT
+          : numbers.units === "mi"
+            ? t("miles")
+            : "kilometres"}
       </Text>
     </View>
   );
@@ -550,6 +562,7 @@ function DataPage({
     paddle: numbers.paddle,
     swim: numbers.swim,
     energy: numbers.energy !== null,
+    water: numbers.water === true,
   };
   const [layout, setLayout] = useTileLayout(sport, has);
   const [editing, setEditing] = useState(false);
@@ -695,6 +708,8 @@ function DataPage({
             paddle={numbers.paddle}
             swim={numbers.swim}
             units={numbers.units}
+            knots={numbers.knots === true}
+            nautical={numbers.nautical === true}
           />
           <View style={styles.switches}>
             <Switch
@@ -733,17 +748,39 @@ export function splitShare(seconds: number, fastest: number, slowest: number): n
 /** The bar of the slowest kilometre, as a share of the fastest one's. */
 const MIN_SPLIT_SHARE = 0.35;
 
+/** The metres of a row in knots, under sail, on a windsurf and on a kite
+ * (TASK-533 part B2b): a speed is in knots there. Null: not in knots. */
+type KnotsRow = number | null;
+
+/** "6.8": a row of `everyM` metres in `seconds`, in knots. */
+function rowKnots(everyM: number, seconds: number): number {
+  return seconds > 0 ? knots(everyM / seconds) : 0;
+}
+
 /** A kilometre's pace, or on a bike its speed in km/h (TASK-216). A row a
- * mile long (TASK-182) gives the mile's pace, and mph. */
-function splitSpeed(row: Split, ride: boolean): string {
+ * mile long (TASK-182) gives the mile's pace, and mph; in knots, its speed
+ * in knots. */
+function splitSpeed(row: Split, ride: boolean, inKnots: KnotsRow = null): string {
+  if (inKnots !== null) {
+    return rowKnots(inKnots, row.seconds).toFixed(1);
+  }
   return ride ? speedNumber(row.seconds) : paceClock(row.seconds);
 }
 
 /** How a kilometre went against the one before: seconds more or fewer, or
- * on a bike km/h more or less. Nothing for the first. */
-function splitChange(row: Split, ride: boolean): string {
+ * on a bike km/h more or less, in knots knots more or less. Nothing for
+ * the first. */
+function splitChange(row: Split, ride: boolean, inKnots: KnotsRow = null): string {
   if (row.change === null) {
     return "";
+  }
+  if (inKnots !== null) {
+    const tenths = Math.round(
+      (rowKnots(inKnots, row.seconds) - rowKnots(inKnots, row.seconds - row.change)) *
+        10,
+    );
+    const sign = tenths > 0 ? "+" : tenths < 0 ? "-" : "";
+    return `${sign}${(Math.abs(tenths) / 10).toFixed(1)}`;
   }
   return ride
     ? speedChange(row.seconds, row.seconds - row.change)
@@ -759,7 +796,20 @@ function splitName(
   ride: boolean,
   waterM: number | null,
   units: Units,
+  inKnots: KnotsRow = null,
+  nautical = false,
 ): string {
+  if (inKnots !== null) {
+    // In knots (TASK-533 part B2b): "Kilometre 2: 6.8 kn", "Mile 2: 6.8 kn";
+    // under sail "2 NM: 6.8 kn", whose units are the same in every language.
+    const speed = `${splitSpeed(row, ride, inKnots)} ${KNOTS_UNIT}`;
+    if (nautical) {
+      return `${row.km} ${NAUTICAL_MILES_UNIT}: ${speed}`;
+    }
+    return units === "mi"
+      ? t("Mile {mile}: {pace}", { mile: row.km, pace: speed })
+      : t("Kilometre {km}: {pace}", { km: row.km, pace: speed });
+  }
   if (waterM !== null) {
     return t("{metres} metres: {pace}", {
       metres: row.km * waterM,
@@ -780,24 +830,33 @@ function splitName(
  * a bar beside each, longer the faster it was (TASK-204). On a bike, the
  * speed (TASK-216). With miles, each whole mile (TASK-182). On the water,
  * each 500 m and their time, a paddler's pace, with miles too (TASK-251);
- * swum, each 100 m (TASK-323 D). */
+ * swum, each 100 m (TASK-323 D). Under sail, on a windsurf and on a kite
+ * the speeds are in knots, and under sail a row is a nautical mile
+ * (TASK-533 part B2b). */
 function Splits({
   track,
   ride,
   paddle,
   swim,
   units,
+  knots: inKnots = false,
+  nautical = false,
 }: {
   track: Track;
   ride: boolean;
   paddle: boolean;
   swim: boolean;
   units: Units;
+  /** The speeds are in knots. */
+  knots?: boolean;
+  /** A row is a nautical mile. */
+  nautical?: boolean;
 }) {
   // The metres of a row on the water; null elsewhere.
   const waterM = paddle ? PADDLE_PACE_M : swim ? SWIM_PACE_M : null;
   const water = waterM !== null;
-  const everyM = waterM ?? metresPer(units);
+  const everyM = waterM ?? (nautical ? METRES_PER_NM : metresPer(units));
+  const knotsRow: KnotsRow = inKnots ? everyM : null;
   const rows = useMemo(() => splits(track, everyM), [track, everyM]);
   // On the water a row is named by its metres, "1500": wider than a "12".
   const nameStyle = water ? styles.splitMetres : styles.splitKm;
@@ -807,11 +866,17 @@ function Splits({
     <View style={styles.splits}>
       <View style={styles.splitRow}>
         <Text style={[styles.splitHead, nameStyle]}>
-          {water ? "m" : units === "mi" ? t("Mi") : t("Km")}
+          {water
+            ? "m"
+            : nautical
+              ? NAUTICAL_MILES_UNIT
+              : units === "mi"
+                ? t("Mi")
+                : t("Km")}
         </Text>
         <View style={styles.splitBarCell} />
         <Text style={[styles.splitHead, styles.splitCell]}>
-          {ride
+          {ride || inKnots
             ? t("Speed")
             : paddle
               ? PADDLE_PACE_UNIT
@@ -822,15 +887,18 @@ function Splits({
         <Text style={[styles.splitHead, styles.splitCell]}>{t("Change")}</Text>
       </View>
       {rows.length === 0 ? (
-        <Text style={styles.noSplits}>
-          {paddle
-            ? t("Your first 500 metres will show here.")
-            : swim
-              ? t("Your first 100 metres will show here.")
-              : units === "mi"
-                ? t("Your first mile will show here.")
-                : t("Your first kilometre will show here.")}
-        </Text>
+        // Under sail no line: the first nautical mile would be a new text.
+        nautical ? null : (
+          <Text style={styles.noSplits}>
+            {paddle
+              ? t("Your first 500 metres will show here.")
+              : swim
+                ? t("Your first 100 metres will show here.")
+                : units === "mi"
+                  ? t("Your first mile will show here.")
+                  : t("Your first kilometre will show here.")}
+          </Text>
+        )
       ) : (
         // In the page's scroll, not one of their own (TASK-268).
         <>
@@ -841,8 +909,8 @@ function Splits({
               style={styles.splitRow}
               accessible
               accessibilityLabel={
-                splitName(row, ride, waterM, units) +
-                (row.change === null ? "" : `, ${splitChange(row, ride)}`)
+                splitName(row, ride, waterM, units, knotsRow, nautical) +
+                (row.change === null ? "" : `, ${splitChange(row, ride, knotsRow)}`)
               }
             >
               <Text style={[styles.splitText, nameStyle]}>
@@ -861,10 +929,10 @@ function Splits({
                 />
               </View>
               <Text style={[styles.splitText, styles.splitCell]}>
-                {splitSpeed(row, ride)}
+                {splitSpeed(row, ride, knotsRow)}
               </Text>
               <Text style={[styles.splitChange, styles.splitCell]}>
-                {splitChange(row, ride)}
+                {splitChange(row, ride, knotsRow)}
               </Text>
             </View>
           ))}

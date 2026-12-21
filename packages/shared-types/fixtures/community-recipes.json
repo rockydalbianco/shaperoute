@@ -1,0 +1,83 @@
+{
+  "recipes": [
+    {
+      "id": "5b0e9c41-7a2d-4f36-8c1e-2d9f6a4b7e03",
+      "published_at": "2026-12-05T12:00:00Z",
+      "author": {
+        "public_id": "0b9d3f52-6c1e-4a87-9f20-3e5d7c8a1b46",
+        "username": "ada"
+      },
+      "recipe": {
+        "name": "Lemon risotto",
+        "group": "first",
+        "servings": 2,
+        "prep_min": 10,
+        "cook_min": 20,
+        "language": "en",
+        "ingredients": [
+          { "key": "usda-168877", "grams": 160 },
+          { "key": "usda-173430", "grams": 20 },
+          { "key": "usda-170848", "grams": 30 },
+          { "text": "The zest and juice of one lemon" },
+          { "text": "A litre of vegetable stock" }
+        ],
+        "steps": [
+          "Toast the rice in half of the butter for a minute, stirring.",
+          "Add the hot stock a ladle at a time, stirring, until the rice is tender.",
+          "Off the heat, stir in the rest of the butter, the Parmesan, the lemon zest and a little juice."
+        ]
+      },
+      "photos": [
+        {
+          "n": 1,
+          "url": "/drawings/5b0e9c41-7a2d-4f36-8c1e-2d9f6a4b7e03/photos/1?v=1796472000000000",
+          "width": 4,
+          "height": 3,
+          "outfit_tags": []
+        }
+      ]
+    },
+    {
+      "id": "c7d2a8f0-1e4b-4c69-b3a5-9f0e6d2c8b17",
+      "published_at": "2026-12-05T18:30:00Z",
+      "author": {
+        "public_id": "7e4a1c90-2b5d-4f38-a6c1-8d0f3b9e5a72",
+        "username": "bob"
+      },
+      "recipe": {
+        "name": "Porridge della domenica",
+        "group": "breakfast",
+        "servings": 1,
+        "prep_min": null,
+        "cook_min": null,
+        "language": "it",
+        "ingredients": [
+          { "key": "usda-173904", "grams": 50 },
+          { "key": "usda-171267", "grams": 250 },
+          { "text": "Un pizzico di cannella" }
+        ],
+        "steps": [
+          "Cuoci l'avena nel latte a fuoco basso, mescolando, finché è cremosa.",
+          "Versa nella tazza e finisci con la cannella."
+        ]
+      },
+      "photos": [
+        {
+          "n": 1,
+          "url": "/drawings/c7d2a8f0-1e4b-4c69-b3a5-9f0e6d2c8b17/photos/1?v=1796495400000000",
+          "width": 3,
+          "height": 4,
+          "outfit_tags": []
+        },
+        {
+          "n": 2,
+          "url": "/drawings/c7d2a8f0-1e4b-4c69-b3a5-9f0e6d2c8b17/photos/2?v=1796495460000000",
+          "width": 4,
+          "height": 3,
+          "outfit_tags": []
+        }
+      ]
+    }
+  ],
+  "next": "0-1796495400000000-c7d2a8f01e4b4c69b3a59f0e6d2c8b17"
+}

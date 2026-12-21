@@ -6,7 +6,7 @@ import {
   waitFor,
   within,
 } from "@testing-library/react-native";
-import { Linking } from "react-native";
+import { Linking, StyleSheet } from "react-native";
 
 import { saveLanguageChoice } from "../i18n/language";
 import { DISH_LOOKS, dishLookOf, PLAIN_LOOK } from "./DishFigure";
@@ -89,17 +89,37 @@ test("every recipe has its look, and two cards side by side differ in tint", () 
   }
 });
 
-test("the twelve recipes are cards in three groups", async () => {
+test("the recipes are cards in five groups, as an Italian menu (TASK-563)", async () => {
   await render(<RecipesView today={TODAY} />);
-  expect(screen.getByRole("header", { name: "Breakfast" })).toBeOnTheScreen();
-  expect(screen.getByRole("header", { name: "Lunch and dinner" })).toBeOnTheScreen();
-  expect(screen.getByRole("header", { name: "Snacks" })).toBeOnTheScreen();
+  for (const name of [
+    "Breakfast",
+    "First courses",
+    "Main courses",
+    "Desserts",
+    "Snacks",
+  ]) {
+    expect(screen.getByText(name)).toBeOnTheScreen();
+  }
+  expect(screen.queryByText("Lunch and dinner")).toBeNull();
   for (const recipe of RECIPES) {
     expect(screen.getByTestId(`recipe-${recipe.id}`)).toBeOnTheScreen();
   }
   expect(
     within(screen.getByTestId("recipes-snacks")).getByTestId(
       "recipe-hummus-pita-carrots",
+    ),
+  ).toBeOnTheScreen();
+  expect(
+    within(screen.getByTestId("recipes-first")).getByTestId("recipe-pasta-tomato"),
+  ).toBeOnTheScreen();
+  expect(
+    within(screen.getByTestId("recipes-second")).getByTestId(
+      "recipe-chicken-rice-broccoli",
+    ),
+  ).toBeOnTheScreen();
+  expect(
+    within(screen.getByTestId("recipes-desserts")).getByTestId(
+      "recipe-chia-cocoa-pudding",
     ),
   ).toBeOnTheScreen();
 });
@@ -125,6 +145,18 @@ test("a card shows the calories in large, and two labels for servings and time",
   expect(pasta.getByText("20 min")).toBeOnTheScreen();
 });
 
+test("a card grows with what it holds: it is never started from no height", async () => {
+  // `flex: 1` (flexBasis 0) in its cell, a column, shrank every card to its
+  // padding, with the figure and the words spilling out under the next row.
+  await render(<RecipesView today={TODAY} />);
+  for (const id of ["recipe-pasta-tomato", "recipe-porridge-banana-walnuts"]) {
+    const card = StyleSheet.flatten(screen.getByTestId(id).props.style);
+    expect(card.flex).toBeUndefined();
+    expect(card.flexBasis).toBeUndefined();
+    expect(card.flexGrow).toBe(1);
+  }
+});
+
 test("every recipe has a figure of its dish", () => {
   for (const recipe of RECIPES) {
     expect(DISH_LOOKS[recipe.id].figure).not.toBe("");
@@ -135,7 +167,7 @@ test("every recipe has a figure of its dish", () => {
 test("the cards are in the language of the app", async () => {
   await act(async () => saveLanguageChoice("it"));
   await render(<RecipesView today={TODAY} />);
-  expect(screen.getByRole("header", { name: "Pranzo e cena" })).toBeOnTheScreen();
+  expect(screen.getByRole("header", { name: "Primi" })).toBeOnTheScreen();
   expect(
     screen.getByLabelText(
       "Pasta al pomodoro, 2 porzioni · 20 min, 463 kcal a porzione (stima)",
@@ -189,4 +221,11 @@ test("the subject is in the app's language, and a mail app that is not there is 
   await render(<RecipesView today={TODAY} />);
   await fireEvent.press(screen.getByTestId("recipes-write"));
   expect(screen.getByTestId("nutrition-recipes")).toBeOnTheScreen();
+});
+
+test("the members' recipes are off: «Recipes» ends as before, with no «Community recipes»", async () => {
+  await render(<RecipesView today={TODAY} />);
+  expect(screen.queryByTestId("user-recipes-section")).toBeNull();
+  expect(screen.queryByText("Community recipes")).toBeNull();
+  expect(screen.queryByText("Write your recipe")).toBeNull();
 });

@@ -9,6 +9,7 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { SectionHeader } from "../ui/SectionHeader";
 import { Figure } from "./Figure";
 import { STAND } from "./poses";
 import { MINUTES, type Minutes, routine, type RoutineKey } from "./routines";
@@ -33,7 +34,7 @@ export function RoutineChooser({ routine: key, onChoose, onLeave }: Props) {
   return (
     <View style={styles.screen} testID="stretch-chooser">
       <View style={styles.top}>
-        <Text style={styles.label}>{t("Stretch")}</Text>
+        <SectionHeader title={t("Stretch").toUpperCase()} />
         <Text style={styles.name} accessibilityRole="header">
           {t(routine(key).name)}
         </Text>
@@ -73,13 +74,6 @@ const styles = StyleSheet.create({
   },
   top: {
     gap: space.sm,
-  },
-  label: {
-    color: color.textMuted,
-    fontSize: fontSize.label,
-    fontWeight: fontWeight.semibold,
-    letterSpacing: 1.2,
-    textTransform: "uppercase",
   },
   name: {
     color: color.text,

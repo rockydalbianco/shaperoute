@@ -1,3 +1,4 @@
+import { decimal } from "../i18n";
 import {
   inUnits,
   METRES_PER_FOOT,
@@ -18,9 +19,10 @@ import { appUnits, type Units } from "./units";
  */
 
 /** "2.34": the distance of a run without its unit, which is written beside
- * it: in kilometres or in miles, two decimals and a point in every language. */
+ * it: in kilometres or in miles, two decimals in the app's language
+ * (ADR-0454). */
 export function runDistanceNumber(metres: number, units: Units = appUnits()): string {
-  return inUnits(Math.max(0, metres), units).toFixed(2);
+  return decimal(inUnits(Math.max(0, metres), units), 2);
 }
 
 /**
@@ -62,10 +64,10 @@ export function roundFeet(metres: number): number {
 
 /**
  * For the banner of a turn with miles: "150 ft", and from a thousand feet
- * "0.4 mi", with a point as the banner writes kilometres.
+ * "0.4 mi", the decimal as the app's language writes it (ADR-0454).
  */
 export function milesBannerLabel(metres: number): string {
   return metres < shortBelowM("mi")
     ? `${roundFeet(metres)} ft`
-    : `${inUnits(metres, "mi").toFixed(1)} mi`;
+    : `${decimal(inUnits(metres, "mi"))} mi`;
 }

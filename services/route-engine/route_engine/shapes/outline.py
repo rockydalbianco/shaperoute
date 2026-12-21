@@ -552,8 +552,12 @@ def _attach(
 
 
 def _share(p: Point, a: Point, b: Point) -> float:
-    """Where the point of the segment a-b nearest to p lies: 0 at a, 1 at b."""
+    """Where the point of the segment a-b nearest to p lies: 0 at a, 1 at b.
+    A side of no length is its point a: a stroke whose start is moved onto
+    its own second point has one (TASK-568)."""
     dx, dy = b[0] - a[0], b[1] - a[1]
+    if dx == 0 and dy == 0:
+        return 0.0
     t = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy)
     return min(1.0, max(0.0, t))
 

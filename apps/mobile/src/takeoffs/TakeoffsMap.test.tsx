@@ -2,10 +2,18 @@ import box from "@shaperoute/shared-types/fixtures/flying-sites.json";
 import detail from "@shaperoute/shared-types/fixtures/flying-site.json";
 import history from "@shaperoute/shared-types/fixtures/flying-site-history.json";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 
 import { answers } from "../account/testing";
 import { FollowsContext } from "../social/followsDoor";
-import { BOX_WAIT_MS, noticeText, TakeoffsMap, tooWide } from "./TakeoffsMap";
+import { space } from "../theme/tokens";
+import {
+  BOX_WAIT_MS,
+  noticeText,
+  TakeoffsMap,
+  TakeoffsPage,
+  tooWide,
+} from "./TakeoffsMap";
 
 jest.mock("expo-location", () => ({
   getForegroundPermissionsAsync: jest.fn(async () => ({ granted: false })),
@@ -153,4 +161,22 @@ test("a map closed while waiting asks nothing", async () => {
   await page.unmount();
   await still();
   expect(fetchFn).not.toHaveBeenCalled();
+});
+
+test("the map's page as a tab (TASK-526 part C): no ✕, the bar's room at the bottom", async () => {
+  await render(
+    <FollowsContext.Provider value={DOOR}>
+      <TakeoffsPage fetchFn={answers() as jest.Mock} room={{ top: 0, bottom: 83 }} />
+    </FollowsContext.Provider>,
+  );
+  expect(screen.getByText("Takeoffs")).toBeTruthy();
+  expect(screen.queryByTestId("takeoffs-close")).toBeNull();
+  expect(
+    StyleSheet.flatten(screen.getByTestId("takeoffs-missing").props.style),
+  ).toMatchObject({ marginBottom: 83 + space.xl });
+});
+
+test("in its Modal the map keeps its ✕", async () => {
+  await show(answers());
+  expect(screen.getByTestId("takeoffs-close")).toBeTruthy();
 });

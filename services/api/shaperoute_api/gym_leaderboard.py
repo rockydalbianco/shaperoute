@@ -21,7 +21,6 @@ precisazione F, says when one will be needed).
 
 from __future__ import annotations
 
-import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
@@ -40,6 +39,7 @@ from shaperoute_api.accounts import (
 )
 from shaperoute_api.db import Database
 from shaperoute_api.follows import apart_sql
+from shaperoute_api.gym_calendar import MONTH
 from shaperoute_api.gym_catalog import EXERCISES_BY_KEY, SCALES, Measure
 from shaperoute_api.gym_levels import _CATALOG_SQL, _VALUE_SQL
 from shaperoute_api.schemas import ErrorBody
@@ -52,7 +52,6 @@ WINNER_PEOPLE = 3
 ZONE = "Europe/Rome"
 
 UNKNOWN_EXERCISE = "unknown_exercise"
-MONTH = re.compile(r"^(\d{4})-(0[1-9]|1[0-2])$")
 
 
 class LeaderboardPersonBody(BaseModel):

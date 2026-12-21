@@ -5,6 +5,7 @@ import { WebView } from "react-native-webview";
 
 import { subscribeLanguage } from "../i18n/language";
 import { useLanguage } from "../i18n/useLanguage";
+import { withMapLibre } from "../map/mapPage";
 import { color } from "../theme/tokens";
 import {
   buildFeedMapPage,
@@ -205,7 +206,7 @@ function Page({ next, width, height, broken }: PageProps) {
   const webView = useRef<WebView>(null);
   const [ready, setReady] = useState(false);
   const language = useLanguage();
-  const page = useMemo(() => buildFeedMapPage(language), [language]);
+  const page = useMemo(() => withMapLibre(buildFeedMapPage(language)), [language]);
 
   useEffect(() => {
     if (!ready || next === null) {

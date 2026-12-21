@@ -1,0 +1,9 @@
+{
+  "activity": "football",
+  "started_at": "2026-12-04T19:00:00Z",
+  "ended_at": "2026-12-04T20:10:00Z",
+  "distance_m": 5400,
+  "heart_avg_bpm": 148,
+  "heart_max_bpm": 186,
+  "heart_shown": true
+}

@@ -2,7 +2,7 @@ import type { LatLon } from "@shaperoute/shared-types";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 
 import { saveLanguageChoice } from "../i18n/language";
-import { buildMapPage } from "./mapPage";
+import { buildMapPage, withMapLibre } from "./mapPage";
 import { MapView } from "./MapView";
 
 // The map in the app's language (TASK-210, part F): the names of places
@@ -69,7 +69,8 @@ test("a new language loads the map again in it, and the map is told everything a
   await render(<MapView start={TRENTO} route={null} onError={() => {}} />);
   const html = () =>
     (screen.getByTestId("map").props as { source: { html: string } }).source.html;
-  expect(html()).toBe(buildMapPage("en"));
+  // With MapLibre GL JS inline (TASK-557 part F).
+  expect(html()).toBe(withMapLibre(buildMapPage("en")));
   await fireEvent(screen.getByTestId("map"), "message", {
     nativeEvent: { data: '{"type":"ready"}' },
   });
@@ -77,7 +78,7 @@ test("a new language loads the map again in it, and the map is told everything a
   expect(told).toBeGreaterThan(0);
 
   await act(async () => saveLanguageChoice("de"));
-  expect(html()).toBe(buildMapPage("de"));
+  expect(html()).toBe(withMapLibre(buildMapPage("de")));
   expect(html()).toContain("Hier starten");
   // The page loads again, says it is ready, and has the start again.
   await fireEvent(screen.getByTestId("map"), "loadStart");

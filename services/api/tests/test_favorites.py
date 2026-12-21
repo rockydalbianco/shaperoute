@@ -44,8 +44,9 @@ BIKE_KEY = "b7d2e94a0c3f6158"
 # The migrations of a favorite's activity: the column (TASK-200), and the
 # check widened for paddling (TASK-191), for swimming (TASK-323), for
 # walking (TASK-371), for hiking (TASK-377), for gravel and MTB (TASK-378),
-# for inline skating (TASK-380), for snowshoeing (TASK-413) and for a
-# wheelchair (TASK-414).
+# for inline skating (TASK-380), for snowshoeing (TASK-413), for a
+# wheelchair (TASK-414), for a route under sail (TASK-533 G2b) and for an
+# e-bike ride (TASK-605 A1).
 ACTIVITY_MIGRATIONS = (
     "_favorite_activity.sql",
     "_favorite_paddling.sql",
@@ -56,6 +57,8 @@ ACTIVITY_MIGRATIONS = (
     "_inline_skating.sql",
     "_snowshoeing.sql",
     "_wheelchair.sql",
+    "_sailing_routes.sql",
+    "_e_biking.sql",
 )
 # Added by TASK-206 part B: the fixtures written before are what an older
 # app sends and an older API answers.
@@ -86,8 +89,8 @@ def wall() -> WallClock:
 
 
 @pytest.fixture
-def database(database_url: str) -> Database:
-    database = Database(database_url)
+def database(migrated_database_url: str) -> Database:
+    database = Database(migrated_database_url)
     database.migrate()
     return database
 

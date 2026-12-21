@@ -5,6 +5,7 @@ import { showSavedLogo } from "../intro/SavedLogo";
 import type { Exercise } from "../stretch/exercises";
 import type { RoutineKey } from "../stretch/routines";
 import { StretchScreen } from "../stretch/StretchScreen";
+import { noteCourseDay } from "../yoga/courseProgress";
 import { chosenRoutine } from "./stretchChoice";
 import { useStretchOutbox } from "./useStretchOutbox";
 
@@ -59,6 +60,21 @@ export function startCategorySession(
   );
 }
 
+/**
+ * Told of every session asked for, as the host is; nothing else changes.
+ * «Ready today?» (TASK-603 part C1) opens a category or a practice of its
+ * own and needs to know whether «Start» was touched there or it was only
+ * closed. The returned call stops it.
+ */
+export function onStretchSessionStart(
+  listener: (session: StretchSession) => void,
+): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
 export function StretchSessionHost({ fetchFn }: { fetchFn?: typeof fetch } = {}) {
   const [session, setSession] = useState<StretchSession | null>(null);
   const { save } = useStretchOutbox(fetchFn);
@@ -84,6 +100,11 @@ export function StretchSessionHost({ fetchFn }: { fetchFn?: typeof fetch } = {})
         const kept = save(done, "routine" in session ? undefined : session.activity);
         if (kept === "kept") {
           showSavedLogo();
+        }
+        // A day of a yoga course is done with a pose held to its end, signed
+        // in or not (TASK-531 part C).
+        if (kept !== "nothing" && !("routine" in session)) {
+          noteCourseDay(session.category);
         }
       }}
       onLeave={() => setSession(null)}

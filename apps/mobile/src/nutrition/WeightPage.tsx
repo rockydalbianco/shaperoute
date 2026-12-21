@@ -18,12 +18,15 @@ import {
 } from "../body/weighIns";
 import { gymStyles } from "../gym/gymStyles";
 import { t } from "../i18n";
-import { color, font, MIN_TAP_SIZE, radius, space } from "../theme/tokens";
+import { appLanguage } from "../i18n/language";
+import { keyboardTone } from "../theme/keyboardTone";
+import { color, font, fontWeight, MIN_TAP_SIZE, radius, space } from "../theme/tokens";
+import { BackButton } from "../ui/BackButton";
 import { Tap } from "../ui/Tap";
 import { useUnits } from "../units/useUnits";
 import { signedKcal } from "./activityEnergy";
 import { NutritionSheet } from "./AddFoodSheet";
-import type { LocalDay } from "./localDay";
+import { type LocalDay, startOf } from "./localDay";
 import { chartPoints, WeightChart } from "./WeightChart";
 import { WeightGoalView } from "./WeightGoalSheet";
 import { useWeightPeriod } from "./weightPeriod";
@@ -37,6 +40,11 @@ type Props = {
 };
 
 type View_ = { at: "page" } | { at: "goal" } | { at: "edit"; day: LocalDay | null };
+
+/** The weigh-ins «All weigh-ins» shows at first, the latest, and how many
+ * more each «Show more» adds (TASK-538, the user's choice 2): a year of
+ * daily weigh-ins is not 365 rows at once. */
+export const WEIGH_INS_SHOWN = 30;
 
 /**
  * The weight page (TASK-489 part K1, ADR-0397 precisazione 8): the weight
@@ -60,6 +68,7 @@ function Body({ today, now }: { today: LocalDay; now: Date }) {
   const [mode, setMode] = useState<WeightMode>("kg");
   const [range, setRange] = useState<WeightRange>("months");
   const [view, setView] = useState<View_>({ at: "page" });
+  const [listed, setListed] = useState(WEIGH_INS_SHOWN);
   const stats = weightStats(weighIns);
   const total = useWeightPeriod(stats?.start.day ?? null, today, now);
 
@@ -225,6 +234,11 @@ function Body({ today, now }: { today: LocalDay; now: Date }) {
         style={styles.row}
         onPress={() => setView({ at: "goal" })}
         accessibilityRole="button"
+        accessibilityLabel={
+          weighIns.goal === null
+            ? t("My goal weight")
+            : `${t("My goal weight")}, ${label(weighIns.goal.kg)}`
+        }
         testID="weight-open-goal"
       >
         <Text style={styles.text}>{t("My goal weight")}</Text>
@@ -238,22 +252,55 @@ function Body({ today, now }: { today: LocalDay; now: Date }) {
           <Text style={styles.section} accessibilityRole="header">
             {t("All weigh-ins")}
           </Text>
-          {[...weighIns.entries].reverse().map((entry) => (
+          {[...weighIns.entries]
+            .reverse()
+            .slice(0, listed)
+            .map((entry) => (
+              <Tap
+                key={entry.day}
+                style={styles.row}
+                onPress={() => setView({ at: "edit", day: entry.day })}
+                accessibilityRole="button"
+                accessibilityLabel={`${wordDay(entry.day, today)}, ${label(entry.kg)}`}
+                testID={`weight-entry-${entry.day}`}
+              >
+                <Text style={styles.text}>{shortDay(entry.day, today)}</Text>
+                <Text style={styles.muted}>{`${label(entry.kg)} ›`}</Text>
+              </Tap>
+            ))}
+          {weighIns.entries.length > listed && (
             <Tap
-              key={entry.day}
-              style={styles.row}
-              onPress={() => setView({ at: "edit", day: entry.day })}
+              style={styles.more}
+              onPress={() => setListed(listed + WEIGH_INS_SHOWN)}
               accessibilityRole="button"
-              testID={`weight-entry-${entry.day}`}
+              testID="weight-more"
             >
-              <Text style={styles.text}>{shortDay(entry.day, today)}</Text>
-              <Text style={styles.muted}>{`${label(entry.kg)} ›`}</Text>
+              <Text style={styles.moreText}>{t("Show more")}</Text>
             </Tap>
-          ))}
+          )}
         </>
       )}
     </ScrollView>
   );
+}
+
+/** The day of a weigh-in in words, for a screen reader (TASK-541):
+ * «Wednesday 4 September», with its year when it is of another year; the
+ * row itself shows «4 Sep». */
+export function wordDay(day: LocalDay, today: LocalDay): string {
+  const date = startOf(day);
+  if (date === null) {
+    return "";
+  }
+  const words: Intl.DateTimeFormatOptions = {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  };
+  if (day.slice(0, 4) !== today.slice(0, 4)) {
+    words.year = "numeric";
+  }
+  return date.toLocaleDateString(appLanguage(), words);
 }
 
 /** A view inside the page, with a way back to it. */
@@ -265,15 +312,7 @@ function Frame({ onBack, children }: { onBack: () => void; children: ReactNode }
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
     >
-      <Tap
-        style={styles.back}
-        onPress={onBack}
-        accessibilityRole="button"
-        accessibilityLabel={t("Weight")}
-        testID="weight-back"
-      >
-        <Text style={styles.text}>{`‹ ${t("Weight")}`}</Text>
-      </Tap>
+      <BackButton onPress={onBack} testID="weight-back" />
       {children}
     </ScrollView>
   );
@@ -325,7 +364,7 @@ function WeighInForm({
           onChangeText={setText}
           keyboardType="decimal-pad"
           maxLength={6}
-          keyboardAppearance="dark"
+          keyboardAppearance={keyboardTone}
           returnKeyType="done"
           onSubmitEditing={save}
           autoFocus
@@ -421,7 +460,7 @@ function Choices({
             style={[styles.choice, chosen && styles.choiceOn]}
             onPress={() => onChoose(option.key)}
             accessibilityRole="radio"
-            accessibilityState={{ selected: chosen }}
+            accessibilityState={{ checked: chosen }}
             testID={`${testID}-${option.key}`}
           >
             <Text style={chosen ? styles.text : styles.muted}>{option.label}</Text>
@@ -480,6 +519,16 @@ const styles = StyleSheet.create({
   muted: {
     ...font.small,
     color: color.textMuted,
+  },
+  more: {
+    minHeight: MIN_TAP_SIZE,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  moreText: {
+    ...font.body,
+    fontWeight: fontWeight.semibold,
+    color: color.text,
   },
   problem: {
     ...font.small,

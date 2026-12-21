@@ -18,7 +18,7 @@ import {
   View,
 } from "react-native";
 
-import { decimal, t, tLater } from "../i18n";
+import { t, tLater, tPlural } from "../i18n";
 import { appLanguage } from "../i18n/language";
 import { SportIcon } from "../sportSigns/SportIcon";
 import {
@@ -30,6 +30,10 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { BackButton } from "../ui/BackButton";
+import { CloseButton } from "../ui/CloseButton";
+import { SectionHeader } from "../ui/SectionHeader";
+import { useUnits } from "../units/useUnits";
 import {
   BODYWEIGHT_GOALS,
   EQUIPMENT_OPTIONS,
@@ -42,7 +46,6 @@ import { MAX_NAME } from "./ExercisePicker";
 import { WEEK_DAYS } from "./planLimits";
 import {
   CYCLE_WEEKS,
-  itemInWeek,
   isoDate,
   programDays,
   programItemCount,
@@ -52,14 +55,12 @@ import {
 import {
   dayLetter,
   emptyProgram,
-  isGymDay,
   isRunDay,
   RUN_NAMES,
   GOALS,
   goalOf,
   type Naming,
   proposeProgram,
-  sessionLetter,
   withCycle,
   withDays,
 } from "./proposal";
@@ -82,6 +83,17 @@ import {
 import { outingTitle } from "./outingDay";
 import { OutingDayEditor } from "./OutingDayEditor";
 import { planReminderOn, setPlanReminder } from "./planReminder";
+import { planWeightStep } from "./planUnits";
+import {
+  exampleItems,
+  hasGym,
+  minutesOf,
+  nextMonday,
+  weekCaption,
+  weekHeight,
+  withAdaptOf,
+  withoutRunnerIfNoRuns,
+} from "./planWizardWeeks";
 import {
   MAX_TARGET_DAYS,
   sportDays,
@@ -103,9 +115,10 @@ import {
   useLastMonthBest,
   type When,
 } from "./TargetSteps";
+import { SHAPE_PLANS_ON } from "./shapePlansOn";
 import { roundClimb, roundDistance } from "./targetWeeks";
-import { runTitle } from "./runDay";
-import { clock, DEFAULT_RUNNER, LEVELS, withRunner } from "./runPace";
+import { runDistanceText, runTitle } from "./runDay";
+import { DEFAULT_RUNNER, LEVELS, raceText, referenceText, withRunner } from "./runPace";
 import { RunnerPaces, RunnerQuestions } from "./RunnerStep";
 import { RunDayEditor } from "./RunDayEditor";
 import { SessionEditor } from "./SessionEditor";
@@ -158,12 +171,12 @@ const MODES: readonly { mode: GymPlanMode; title: string; line: string }[] = [
   {
     mode: "load",
     title: tLater("More load each week"),
-    line: tLater("+{kg} kg, the last week lighter to recover"),
+    line: tLater("{weight}, the last week lighter to recover"),
   },
   {
     mode: "reps",
     title: tLater("More reps each week"),
-    line: tLater("10, 11, 12, then more kg and back to 10"),
+    line: tLater("10, 11, 12, then more weight and back to 10"),
   },
   {
     mode: "alternate",
@@ -188,142 +201,17 @@ const BODY_MODES: readonly { mode: GymPlanMode; title: string; line: string }[] 
   ...MODES.filter((one) => one.mode === "alternate" || one.mode === "same"),
 ];
 
-/** Whether a program has days of the gym: without, its weeks grow by reps
- * and seconds. */
-function hasGym(program: GymProgram): boolean {
-  return program.sessions.some(isGymDay);
-}
-
-/** The example of a plan without the gym's weeks: its first exercise of
- * reps and its first held one («Piegamenti e plank, per esempio»). */
-function exampleItems(program: GymProgram) {
-  const items = program.sessions.flatMap((one) => one.items);
-  return {
-    reps: items.find((item) => item.reps !== undefined && item.load_kg === undefined),
-    held: items.find((item) => item.kind === "timed" && item.duration_s !== undefined),
-  };
-}
-
-/** «2,5», «5»: kg without a needless «,0». */
-export function kgText(kg: number): string {
-  return Number.isInteger(kg) ? String(kg) : decimal(kg);
-}
-
 /** «Get back in shape»: the beginner's pace and long run at first. */
 const FIT_RUNNER: GymPlanRunner = {
   pace_10k_s: LEVELS[0].pace10kS,
   long_m: LEVELS[0].longM,
 };
 
-/** A plan whose run days were all taken away keeps no runner. */
-/** The plan's answers (TASK-488) kept through the guide, for the days it
- * still has: the guide's steps make the program again without them. */
-function withAdaptOf(
-  program: GymProgram,
-  was: GymProgram | null | undefined,
-): GymProgram {
-  const adapt = program.adapt ?? was?.adapt;
-  if (adapt === undefined) {
-    return program;
-  }
-  const days = programDays(program);
-  return {
-    ...program,
-    adapt: { off: adapt.off, days: adapt.days.filter((one) => days.includes(one.day)) },
-  };
-}
-
-function withoutRunnerIfNoRuns(program: GymProgram): GymProgram {
-  if (program.sessions.some((one) => one.run !== undefined)) {
-    return program;
-  }
-  const { runner: _runner, ...rest } = program;
-  return rest;
-}
-
-/** About how long a workout lasts: a set and its rest, two minutes or
- * the goal's rest. */
-function minutesOf(session: GymPlanSession, restS: number): number {
-  const sets = session.items.reduce((count, item) => count + item.sets, 0);
-  return Math.max(5, Math.round((sets * (40 + restS)) / 60 / 5) * 5);
-}
-
 /** «rest 90 s», «rest 3 min». */
 function restLabel(seconds: number): string {
   return seconds >= 120 && seconds % 60 === 0
     ? t("rest {n} min", { n: String(seconds / 60) })
     : t("rest {n} s", { n: String(seconds) });
-}
-
-/** The day after `date` that is a Monday; `date` itself when it is one. */
-function nextMonday(date: Date): Date {
-  const days = (8 - date.getDay()) % 7;
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
-}
-
-/** What a week of the cycle is, under its bar: «+2.5 kg», «Lighter»,
- * «11 reps», «A», «B». */
-function weekCaption(program: GymProgram, week: number): string {
-  if (program.custom.some((one) => one.week === week) && program.mode !== "alternate") {
-    return t("By hand");
-  }
-  switch (program.mode) {
-    case "load":
-      if (program.weeks >= 3 && week === program.weeks) {
-        return t("Lighter");
-      }
-      return week === 1
-        ? t("Base@@week")
-        : `+${kgText(program.step_kg * (week - 1))} kg`;
-    case "reps": {
-      if (!hasGym(program)) {
-        if (program.weeks >= 3 && week === program.weeks) {
-          return t("Lighter");
-        }
-        const { reps, held } = exampleItems(program);
-        const values = [
-          reps === undefined
-            ? null
-            : String(itemInWeek(reps, "reps", program.weeks, 0, week, 0).reps),
-          held === undefined
-            ? null
-            : `${itemInWeek(held, "reps", program.weeks, 0, week, 0).duration_s} s`,
-        ].filter((one): one is string => one !== null);
-        return values.length > 0 ? values.join(" · ") : t("Base@@week");
-      }
-      const step = week - 1;
-      if (step % 3 === 0) {
-        const kg = Math.floor(step / 3) * program.step_kg;
-        return kg > 0 ? `+${kgText(kg)} kg` : t("Base@@week");
-      }
-      return step % 3 === 1 ? t("+1 rep") : t("+{n} reps", { n: String(step % 3) });
-    }
-    case "alternate":
-      return sessionLetter(week - 1);
-    case "same":
-      return t("Every week");
-  }
-}
-
-/** How high a week's bar is, from 0 to 1. */
-function weekHeight(program: GymProgram, week: number): number {
-  switch (program.mode) {
-    case "load":
-      if (program.weeks >= 3 && week === program.weeks) {
-        return 0.35;
-      }
-      return 0.5 + (0.5 * (week - 1)) / Math.max(1, program.weeks - 2);
-    case "reps":
-      if (!hasGym(program)) {
-        if (program.weeks >= 3 && week === program.weeks) {
-          return 0.35;
-        }
-        return 0.5 + (0.5 * (week - 1)) / Math.max(1, program.weeks - 2);
-      }
-      return 0.5 + 0.17 * ((week - 1) % 3) + 0.05 * Math.floor((week - 1) / 3);
-    default:
-      return 0.75;
-  }
 }
 
 /**
@@ -354,6 +242,8 @@ export function GymPlanWizard({
   onClose: () => void;
 }) {
   const language = appLanguage();
+  // The runs in km or mi, as «Settings» says (TASK-560 A).
+  const units = useUnits();
   const naming: Naming = { t, language };
   const today = new Date();
   const kept = plan === null ? null : programOfPlan(plan, today);
@@ -404,6 +294,9 @@ export function GymPlanWizard({
   const [aims, setAims] = useState<Partial<Record<PlanSport, Aim>>>({
     run: { kind: "keepFit" },
   });
+  // «A shape every run» (TASK-600, ADR-0466): off until chosen; kept only
+  // toward a run of 5 km, 10 km or the half (targetPlan.ts).
+  const [shapes, setShapes] = useState(false);
   const aim: Aim | null =
     targetDoor === null ? null : (aims[targetDoor] ?? firstAim(targetDoor, paddle));
   const targetSport = targetDoor === null ? null : targetSportOf(targetDoor, paddle);
@@ -612,6 +505,7 @@ export function GymPlanWizard({
         base: shape,
         startsOn: dayOf(startsOn),
         nameOf: nameOfDay,
+        ...(SHAPE_PLANS_ON && shapes ? { shapes: "v1" as const } : {}),
       });
     } catch {
       return null;
@@ -727,10 +621,9 @@ export function GymPlanWizard({
         if (name.trim() === "") {
           const count = program === null ? 0 : programDays(program).length;
           setName(
-            (count === 1
-              ? t("{goal} · 1 day", { goal: t(goalValues.title) })
-              : t("{goal} · {n} days", { goal: t(goalValues.title), n: String(count) })
-            ).slice(0, MAX_NAME),
+            tPlural(count, "{goal} · {count} day", "{goal} · {count} days", {
+              goal: t(goalValues.title),
+            }).slice(0, MAX_NAME),
           );
         }
         goOn();
@@ -837,6 +730,8 @@ export function GymPlanWizard({
         onPaddle={setPaddle}
         pool={pool}
         onPool={setPool}
+        shapes={shapes}
+        onShapes={setShapes}
       />
     );
   } else if (step === "level" && targetSport !== null) {
@@ -889,17 +784,11 @@ export function GymPlanWizard({
   return (
     <View style={styles.wizard} testID="plan-wizard">
       <View style={styles.top}>
-        <Pressable
-          style={({ pressed }) => [styles.round, pressed && styles.pressed]}
-          onPress={back}
-          accessibilityRole="button"
-          accessibilityLabel={index === 0 && week === null ? t("Close") : t("Back")}
-          testID="wizard-back"
-        >
-          <Text style={styles.roundText}>
-            {index === 0 && week === null ? "✕" : "‹"}
-          </Text>
-        </Pressable>
+        {index === 0 && week === null ? (
+          <CloseButton onPress={back} testID="wizard-back" />
+        ) : (
+          <BackButton onPress={back} testID="wizard-back" />
+        )}
         <Text style={styles.stepLabel}>
           {(step === "door"
             ? t("New plan")
@@ -1017,7 +906,7 @@ export function GymPlanWizard({
               ]}
               onPress={() => setGoal(one.goal)}
               accessibilityRole="radio"
-              accessibilityState={{ selected: on }}
+              accessibilityState={{ checked: on }}
               testID={`wizard-goal-${one.goal}`}
             >
               <View style={styles.optionText}>
@@ -1034,7 +923,7 @@ export function GymPlanWizard({
         })}
         {sports.includes("body") && (
           <>
-            <Text style={styles.label}>{t("What do you have?").toUpperCase()}</Text>
+            <SectionHeader title={t("What do you have?").toUpperCase()} />
             <View style={styles.counts}>
               {EQUIPMENT_OPTIONS.map((one) => {
                 const on = one.equipment === equipment;
@@ -1049,7 +938,7 @@ export function GymPlanWizard({
                     ]}
                     onPress={() => setEquipment(one.equipment)}
                     accessibilityRole="radio"
-                    accessibilityState={{ selected: on }}
+                    accessibilityState={{ checked: on }}
                     testID={`wizard-equipment-${one.equipment}`}
                   >
                     <Text style={[styles.optionTitle, styles.centered]}>
@@ -1117,9 +1006,12 @@ export function GymPlanWizard({
     const current = daysOf(sport).length;
     return (
       <View key={sport}>
-        <Text style={styles.label}>
-          {(withDoor || !run ? sportLabel(sport) : t("And running?")).toUpperCase()}
-        </Text>
+        <SectionHeader
+          title={(withDoor || !run
+            ? sportLabel(sport)
+            : t("And running?")
+          ).toUpperCase()}
+        />
         <View style={styles.counts}>
           {choices.map((count) => {
             const on = current === count;
@@ -1151,7 +1043,7 @@ export function GymPlanWizard({
                   respread(roundOfDays(), counts);
                 }}
                 accessibilityRole="radio"
-                accessibilityState={{ selected: on }}
+                accessibilityState={{ checked: on }}
                 testID={
                   sport === "run"
                     ? `wizard-runs-${count}`
@@ -1207,7 +1099,7 @@ export function GymPlanWizard({
         {withDoor
           ? sports.filter(isEndurance).map(countRow)
           : roundOfDays().includes("run") && countRow("run")}
-        <Text style={styles.label}>{t("Your week").toUpperCase()}</Text>
+        <SectionHeader title={t("Your week").toUpperCase()} />
         <View style={styles.weekDays}>
           {WEEK_DAYS.map((day, i) => {
             const number = i + 1;
@@ -1272,15 +1164,15 @@ export function GymPlanWizard({
         </Text>
         {sessions.length > 0 && !scratch && (
           <View style={styles.card}>
-            <Text style={[styles.label, styles.cardLabel]}>
-              {t("How the work is split").toUpperCase()}
-            </Text>
+            <SectionHeader title={t("How the work is split").toUpperCase()} />
             {sessions.map((session) => (
               <View key={session.day} style={styles.splitRow}>
                 {mark(sessions, session)}
                 <View style={styles.optionText}>
                   <Text style={styles.optionTitle}>
-                    {session.run !== undefined ? runTitle(session.run) : session.name}
+                    {session.run !== undefined
+                      ? runTitle(session.run, units)
+                      : session.name}
                   </Text>
                   <Text style={styles.optionLine}>{t(WEEK_DAYS[session.day - 1])}</Text>
                 </View>
@@ -1312,14 +1204,15 @@ export function GymPlanWizard({
     if (paces) {
       const long =
         runner.long_m !== undefined
-          ? `${runner.long_m / 1000} km`
+          ? runDistanceText(runner.long_m, units)
           : `${Math.round((runner.long_s ?? 0) / 60)} min`;
       return (
         <>
           {heading(
             t("Your paces"),
-            t("From your {pace}/km over 10 km and your long run of {long}.", {
-              pace: clock(runner.pace_10k_s),
+            t("From your {pace} over {race} and your long run of {long}.", {
+              pace: referenceText(runner.pace_10k_s, units),
+              race: raceText(units),
               long,
             }),
           )}
@@ -1480,7 +1373,7 @@ export function GymPlanWizard({
                       EQUIPMENT_OPTIONS.find((one) => one.equipment === equipment)
                         ?.title ?? "",
                     )
-                : t("Write the kg at the first workout")}
+                : t("Write the weight at the first workout")}
             </Text>
           </View>
         )}
@@ -1569,14 +1462,14 @@ export function GymPlanWizard({
                 setProgram(withCycle(current, one.mode, weeksChoice, naming))
               }
               accessibilityRole="radio"
-              accessibilityState={{ selected: on }}
+              accessibilityState={{ checked: on }}
               testID={`wizard-mode-${one.mode}`}
             >
               <View style={styles.optionText}>
                 <Text style={styles.optionTitle}>{t(one.title)}</Text>
                 <Text style={styles.optionLine}>
                   {t(one.line, {
-                    kg: kgText(current.step_kg || 2.5),
+                    weight: planWeightStep(current.step_kg || 2.5),
                     n: String(length),
                   })}
                 </Text>
@@ -1586,7 +1479,7 @@ export function GymPlanWizard({
         })}
         {counted && (
           <View style={styles.cycle}>
-            <Text style={styles.label}>{t("Weeks").toUpperCase()}</Text>
+            <SectionHeader title={t("Weeks").toUpperCase()} />
             <View style={styles.counts}>
               {CYCLE_WEEKS.map((count) => {
                 const on = count === length;
@@ -1599,7 +1492,7 @@ export function GymPlanWizard({
                       setProgram(withCycle(current, current.mode, count, naming));
                     }}
                     accessibilityRole="radio"
-                    accessibilityState={{ selected: on }}
+                    accessibilityState={{ checked: on }}
                     testID={`wizard-weeks-${count}`}
                   >
                     <Text style={styles.countTextSmall}>{count}</Text>
@@ -1693,7 +1586,9 @@ export function GymPlanWizard({
     }
     const modeLine =
       current.mode === "load"
-        ? t("+{kg} kg a week · the last one lighter", { kg: kgText(current.step_kg) })
+        ? t("{weight} a week · the last one lighter", {
+            weight: planWeightStep(current.step_kg),
+          })
         : current.mode === "reps"
           ? t("A rep more each week")
           : current.mode === "alternate"
@@ -1702,7 +1597,7 @@ export function GymPlanWizard({
     return (
       <>
         {heading(t("All set"))}
-        <Text style={styles.label}>{t("Name").toUpperCase()}</Text>
+        <SectionHeader title={t("Name").toUpperCase()} />
         <TextInput
           style={styles.input}
           value={name}
@@ -1713,7 +1608,7 @@ export function GymPlanWizard({
           accessibilityLabel={t("Plan name")}
           testID="plan-name"
         />
-        <Text style={styles.label}>{t("It starts").toUpperCase()}</Text>
+        <SectionHeader title={t("It starts").toUpperCase()} />
         <View style={styles.counts}>
           {choices.map((one) => {
             const on = one.iso === startsOn;
@@ -1723,7 +1618,7 @@ export function GymPlanWizard({
                 style={[styles.count, styles.startChoice, on && styles.optionOn]}
                 onPress={() => setStartsOn(one.iso)}
                 accessibilityRole="radio"
-                accessibilityState={{ selected: on }}
+                accessibilityState={{ checked: on }}
                 testID={`wizard-start-${one.iso}`}
               >
                 <Text style={styles.optionTitle}>{one.label}</Text>
@@ -1753,7 +1648,7 @@ export function GymPlanWizard({
                 <Text style={styles.summaryKey}>{t(WEEK_DAYS[session.day - 1])}</Text>
                 <Text style={styles.summaryValue} numberOfLines={1}>
                   {session.run !== undefined
-                    ? runTitle(session.run)
+                    ? runTitle(session.run, units)
                     : session.outing !== undefined
                       ? outingTitle(session.outing)
                       : `${dayLetter(current.sessions, session.day)} · ${session.name}`}
@@ -1819,10 +1714,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderRadius: MIN_TAP_SIZE / 2,
   },
-  roundText: {
-    color: color.text,
-    fontSize: fontSize.heading,
-  },
   stepLabel: {
     ...font.label,
     color: color.textMuted,
@@ -1850,11 +1741,8 @@ const styles = StyleSheet.create({
     marginBottom: space.xs,
   },
   title: {
+    ...font.title,
     color: color.text,
-    fontSize: 28,
-    lineHeight: 33,
-    fontWeight: fontWeight.bold,
-    letterSpacing: -0.5,
   },
   lead: {
     ...font.body,
@@ -1938,11 +1826,6 @@ const styles = StyleSheet.create({
     fontSize: 17,
     fontWeight: fontWeight.semibold,
   },
-  label: {
-    ...font.label,
-    color: color.textMuted,
-    marginTop: space.xs,
-  },
   weekDays: {
     flexDirection: "row",
     gap: 6,
@@ -2004,9 +1887,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: color.border,
     backgroundColor: color.surface,
-  },
-  cardLabel: {
-    marginTop: 0,
   },
   splitRow: {
     flexDirection: "row",

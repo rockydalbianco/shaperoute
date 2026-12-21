@@ -21,7 +21,7 @@ import { EnterSwitch } from "../contest/EnterSwitch";
 import { t, tLater } from "../i18n";
 import type { ImageSource } from "../route/pickImage";
 import { activityOffered } from "../settings/sport";
-import { profileOf } from "../sports";
+import { findProfile } from "../sports";
 import {
   color,
   fontSize,
@@ -80,9 +80,12 @@ export function waitingText(visibility: Visibility): string {
 }
 
 /** What a run was, as a word: a day on the snow by its sport (TASK-375),
- * the name each sport says in src/sports (TASK-376 part B3c). */
+ * the name each sport says in src/sports (TASK-376 part B3c); «Activity»
+ * for a sport newer than this app, which the server may still send (a live
+ * of the Feed's row, TASK-605): never a throw. */
 export function activityName(activity: RunActivity): string {
-  return t(profileOf(activity).name);
+  const profile = findProfile(activity);
+  return profile === undefined ? t("Activity") : t(profile.name);
 }
 
 /** The first empty place for a photo, 1 to `max` (DRAWING_MAX_PHOTOS;
@@ -242,7 +245,8 @@ function Chips<T extends string>({
 
 // A walk once «Walk» can be chosen (activityOffered, TASK-371), a hike
 // once «Hike» can (TASK-377), a gravel or an MTB ride once «Gravel» or
-// «MTB» can (TASK-378), a skate once «Roller» can (TASK-380), a wheelchair
+// «MTB» can (TASK-378), an e-bike ride once «E-bike» can (TASK-605), a
+// skate once «Roller» can (TASK-380), a wheelchair
 // or a stroller once «Wheelchair & stroller» can (TASK-414), snowshoes
 // once «Snowshoes» can (TASK-413 B).
 const ACTIVITIES_SHOWN: readonly Activity[] = (
@@ -253,6 +257,7 @@ const ACTIVITIES_SHOWN: readonly Activity[] = (
     "walking",
     "hiking",
     "gravel_biking",
+    "e_biking",
     "mountain_biking",
     "inline_skating",
     "wheelchair",
@@ -264,18 +269,28 @@ const ACTIVITIES_SHOWN: readonly Activity[] = (
  * or a paddle, which have a route. A paragliding flight is recorded without
  * a shape too (TASK-305, ADR-0375), but it is no day on the snow: it stays
  * a flight; and so does a day of mountaineering (TASK-463, ADR-0373). An
- * outing on the water (TASK-533, ADR-0428) is none either. */
+ * outing on the water (TASK-533, ADR-0428) is none either, nor a match on
+ * the field (TASK-552, ADR-0436). */
 const WATER_ACTIVITIES: readonly RunActivity[] = [
   "sailing",
   "windsurfing",
   "kitesurfing",
   "surfing",
 ];
+const FIELD_ACTIVITIES: readonly RunActivity[] = [
+  "football",
+  "futsal",
+  "basketball",
+  "golf",
+  "tennis",
+  "padel",
+];
 const SNOW_ACTIVITIES: readonly RunActivity[] = RECORD_ACTIVITIES.filter(
   (activity) =>
     activity !== "paragliding" &&
     activity !== "alpinism" &&
-    !WATER_ACTIVITIES.includes(activity),
+    !WATER_ACTIVITIES.includes(activity) &&
+    !FIELD_ACTIVITIES.includes(activity),
 );
 
 function isSnowActivity(activity: RunActivity): boolean {
@@ -302,7 +317,9 @@ export function ActivityChips({
     isTrackless(value) ||
     value === "paragliding" ||
     // Under sail or on a board it stays what it was (TASK-533).
-    WATER_ACTIVITIES.includes(value)
+    WATER_ACTIVITIES.includes(value) ||
+    // A match or a round too (TASK-552).
+    FIELD_ACTIVITIES.includes(value)
       ? [value]
       : isSnowActivity(value)
         ? SNOW_ACTIVITIES

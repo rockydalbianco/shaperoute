@@ -59,4 +59,6 @@ test("the clock rounds up, so 0:00 shows only at the end", () => {
   expect(restClock(4_100)).toBe("0:05");
   expect(restClock(0)).toBe("0:00");
   expect(restClock(-3)).toBe("0:00");
+  // An hour or more goes on in minutes, as before.
+  expect(restClock(3_725_000)).toBe("62:05");
 });

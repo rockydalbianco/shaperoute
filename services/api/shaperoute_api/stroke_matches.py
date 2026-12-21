@@ -17,6 +17,7 @@ server of before TASK-347, and the app asks only after that.
 from __future__ import annotations
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+from route_engine.geo import haversine_m
 from route_engine.models import (
     InvalidRequestError,
     check_activity,
@@ -50,7 +51,16 @@ MAX_STROKE_M = 10_000
 # Digits of the points answered: a tenth of a metre, as the API's zones.
 DIGITS = 6
 
+# How far `from` may be from the stroke's first point, in a straight line
+# (TASK-565, ADR-0443): the stroke before ended there, a few km at most in a
+# drawing. The area read holds both: a `from` hundreds of km away asked a
+# zone of hundreds of km, under the zone's lock.
+MAX_FROM_M = MAX_STROKE_M
+
 TOO_LONG = f"the stroke is longer than {MAX_STROKE_M // 1000} km along its points"
+FROM_TOO_FAR = (
+    f"`from` is more than {MAX_FROM_M // 1000} km from the stroke's first point"
+)
 
 
 class StrokeMatchRequestBody(BaseModel):
@@ -100,6 +110,8 @@ class StrokeMatchRequestBody(BaseModel):
             check_start(point)
         if self.from_ is not None:
             check_start(self.from_)
+            if haversine_m(self.from_, self.line[0]) > MAX_FROM_M:
+                raise InvalidRequestError(FROM_TOO_FAR)
         if self.fit is not None:
             check_fit(self.fit)
         if stroke_length_m(self.line) > MAX_STROKE_M:

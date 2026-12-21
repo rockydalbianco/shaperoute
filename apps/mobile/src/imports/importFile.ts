@@ -154,6 +154,15 @@ export function importedRun(bytes: Uint8Array): ImportOutcome {
   if (track === null) {
     return { kind: "problem", problem: "not_activity_file" };
   }
+  return importedTrack(track);
+}
+
+/**
+ * The points read from a file, or from a route of Apple Health (TASK-598
+ * part A), as a run to save, by the same rules: only the points with a
+ * position and a time, in time order; none before 2020.
+ */
+export function importedTrack(track: FileTrack): ImportOutcome {
   const placed = track.points.filter((p) => p.point !== null);
   if (placed.length === 0) {
     return { kind: "problem", problem: track.igc ? "igc_no_points" : "no_positions" };

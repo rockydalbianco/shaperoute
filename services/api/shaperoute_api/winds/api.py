@@ -6,6 +6,10 @@ place comes rounded to PLACE_DECIMALS (about a kilometre), as every «near
 me» of the app: the models know nothing of who asks. Numbers only, never
 a verdict: speed in m/s and the direction the wind comes from, with the
 source, its run and the attribution the app always shows.
+
+GET /winds/surface (TASK-533 D1b, ADR-0428 precisazione D): the same for
+the wind 10 m above the ground and its gusts, for the water sports' «Wind»
+card. A route of its own, so the apps that read GET /winds see nothing new.
 """
 
 from __future__ import annotations
@@ -37,6 +41,22 @@ class LevelWind(BaseModel):
 class HourWinds(BaseModel):
     time: datetime
     winds: list[LevelWind]
+
+
+class SurfaceHour(BaseModel):
+    time: datetime
+    speed_ms: float | None
+    from_deg: int | None
+    gust_ms: float | None
+
+
+class SurfaceWindsBody(BaseModel):
+    source: str
+    run: datetime
+    attribution: str
+    lat: float
+    lon: float
+    hours: list[SurfaceHour]
 
 
 class WindsBody(BaseModel):
@@ -92,9 +112,45 @@ def winds_routes(
             hours=hours,
         )
 
+    @router.get("/winds/surface", responses={503: {"model": ErrorBody}})
+    def surface_winds(
+        lat: Annotated[float, Query(ge=-90, le=90)],
+        lon: Annotated[float, Query(ge=-180, le=180)],
+    ) -> SurfaceWindsBody:
+        lat = round(lat, PLACE_DECIMALS)
+        lon = round(lon, PLACE_DECIMALS)
+        at = now()
+        grid = store.best_surface(lat, lon, at)
+        if grid is None:
+            raise HTTPException(503, NO_WINDS)
+        start = at.replace(minute=0, second=0, microsecond=0)
+        hours = []
+        for hour, (wind, gust) in zip(grid.hours, grid.at(lat, lon), strict=True):
+            when = grid.run + timedelta(hours=hour)
+            if when < start:
+                continue
+            speed, from_deg = (None, None) if wind is None else speed_and_from(*wind)
+            hours.append(
+                SurfaceHour(
+                    time=when,
+                    speed_ms=None if speed is None else round(speed, 1),
+                    from_deg=from_deg,
+                    gust_ms=None if gust is None else round(gust, 1),
+                )
+            )
+        return SurfaceWindsBody(
+            source=grid.source,
+            run=grid.run,
+            attribution=ATTRIBUTION.get(grid.source, grid.source),
+            lat=lat,
+            lon=lon,
+            hours=hours,
+        )
+
     return router
 
 
 def install_winds(app: FastAPI, store: WindStore | None = None) -> None:
-    """GET /winds, from the directory of SHAPEROUTE_WINDS_DIR."""
+    """GET /winds and GET /winds/surface, from the directory of
+    SHAPEROUTE_WINDS_DIR."""
     app.include_router(winds_routes(store or WindStore.from_environment()))

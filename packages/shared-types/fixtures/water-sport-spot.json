@@ -1,0 +1,14 @@
+{
+  "spot": {
+    "id": 201,
+    "kind": "spot",
+    "sports": ["sailing", "windsurfing"],
+    "lat": 46.0671,
+    "lon": 11.1214,
+    "name": "Spiaggia Prova",
+    "place": "Lago Prova",
+    "osm_url": "https://www.openstreetmap.org/node/1"
+  },
+  "outings_here": 4,
+  "attribution": "© OpenStreetMap contributors"
+}

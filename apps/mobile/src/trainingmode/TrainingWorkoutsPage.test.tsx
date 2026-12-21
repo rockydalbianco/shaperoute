@@ -11,9 +11,11 @@ import { act, fireEvent, render, screen } from "@testing-library/react-native";
 
 import { ActivitiesContext, type ActivitiesDoor } from "../activities/activitiesDoor";
 import { forgetPlans } from "../gym/plans";
+import { DrawingsContext, type DrawingsDoor } from "../social/drawingsDoor";
 import { FollowsContext, type FollowsDoor } from "../social/followsDoor";
 import {
   planEntries,
+  timesLine,
   TrainingWorkoutsPage,
   workoutLine,
   workoutsOf,
@@ -63,7 +65,12 @@ function api(remote: GymPlan[]) {
   });
 }
 
-async function shown(signedIn: boolean, fetchFn: jest.Mock, onLogIn = jest.fn()) {
+async function shown(
+  signedIn: boolean,
+  fetchFn: jest.Mock,
+  onLogIn = jest.fn(),
+  open = jest.fn(),
+) {
   await render(
     <FollowsContext.Provider
       value={
@@ -88,10 +95,12 @@ async function shown(signedIn: boolean, fetchFn: jest.Mock, onLogIn = jest.fn())
           } as unknown as ActivitiesDoor
         }
       >
-        <TrainingWorkoutsPage
-          onLogIn={onLogIn}
-          fetchFn={fetchFn as unknown as typeof fetch}
-        />
+        <DrawingsContext.Provider value={{ open } as unknown as DrawingsDoor}>
+          <TrainingWorkoutsPage
+            onLogIn={onLogIn}
+            fetchFn={fetchFn as unknown as typeof fetch}
+          />
+        </DrawingsContext.Provider>
       </ActivitiesContext.Provider>
     </FollowsContext.Provider>,
   );
@@ -134,6 +143,12 @@ test("a workout: its day, its plan or «Workout at the gym», its time", () => {
   ).toBe("Today · Workout at the gym · 10:00");
 });
 
+test("«{n} times» under «This month», «0 times» too, and «1 time»", () => {
+  expect(timesLine(0)).toBe("0 times");
+  expect(timesLine(1)).toBe("1 time");
+  expect(timesLine(12)).toBe("12 times");
+});
+
 test("the exercises of the plans, once each, without empty names", () => {
   const entries = planEntries([
     {
@@ -169,7 +184,10 @@ test("with an account: the plans, the month with its workouts, the exercises", a
   expect(screen.getByRole("header", { name: "My plans" })).toBeOnTheScreen();
   expect(screen.getByTestId(`training-plan-${PUSH.key}`)).toBeOnTheScreen();
   expect(screen.getByText(PUSH.name)).toBeOnTheScreen();
-  expect(screen.getByText(`This month: ${calendar.count} times`)).toBeOnTheScreen();
+  // Under the «This month» title, the month is not said again (TASK-535 E).
+  expect(screen.getByRole("header", { name: "This month" })).toBeOnTheScreen();
+  expect(screen.getByText(`${calendar.count} times`)).toBeOnTheScreen();
+  expect(screen.queryByText(/^This month: /)).toBeNull();
   for (const workout of workoutsOf(calendar as GymCalendar)) {
     expect(screen.getByTestId(`training-done-${workout.id}`)).toBeOnTheScreen();
   }
@@ -186,6 +204,34 @@ test("«Find an exercise» opens the catalog", async () => {
 test("«How it works» is at the end, with «How plans work» (part E)", async () => {
   await shown(true, api([PUSH]));
   expect(screen.getByRole("header", { name: "How it works" })).toBeOnTheScreen();
-  expect(screen.getByText("Pick an exercise from the grid")).toBeOnTheScreen();
+  // The page has no grid: its first step is its own (TASK-539 part A).
+  expect(screen.getByText("Find an exercise or start from a plan")).toBeOnTheScreen();
+  expect(screen.queryByText("Pick an exercise from the grid")).toBeNull();
+  expect(screen.getByText("Log each set: the rest starts by itself")).toBeOnTheScreen();
   expect(screen.getByTestId("training-how-plans")).toBeOnTheScreen();
+});
+
+test("a plan touched opens on its page, not on the list (TASK-542)", async () => {
+  await shown(true, api([PUSH]));
+  await fireEvent.press(screen.getByTestId(`training-plan-${PUSH.key}`));
+  expect(screen.getByTestId("gym-plan")).toBeOnTheScreen();
+  expect(screen.queryByTestId("gym-plans")).toBeNull();
+});
+
+test("a workout done with a post opens it; one without is words only (TASK-542)", async () => {
+  const open = jest.fn();
+  await shown(true, api([PUSH]), jest.fn(), open);
+  const done = workoutsOf(calendar as GymCalendar);
+  const posted = done.find((one) => one.drawing_id !== null)!;
+  const bare = done.find((one) => one.drawing_id === null)!;
+  await fireEvent.press(screen.getByTestId(`training-done-${posted.id}`));
+  expect(open).toHaveBeenCalledWith({ id: posted.drawing_id });
+  expect(screen.getByTestId(`training-done-${posted.id}`)).toHaveProp(
+    "accessibilityRole",
+    "button",
+  );
+  expect(screen.getByTestId(`training-done-${bare.id}`)).toHaveProp(
+    "accessibilityRole",
+    "text",
+  );
 });

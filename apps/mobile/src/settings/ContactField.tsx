@@ -1,6 +1,7 @@
 import type { Ref } from "react";
 import { StyleSheet, Text, TextInput, type TextInputProps, View } from "react-native";
 
+import { keyboardTone } from "../theme/keyboardTone";
 import {
   color,
   fontSize,
@@ -27,7 +28,7 @@ export function ContactField({ label, ref, ...input }: Props) {
         ref={ref}
         style={styles.input}
         placeholderTextColor={color.textFaint}
-        keyboardAppearance="dark"
+        keyboardAppearance={keyboardTone}
         autoCapitalize="none"
         autoCorrect={false}
         accessibilityLabel={label.toLowerCase()}

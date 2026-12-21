@@ -20,6 +20,8 @@ import type { PostFlightNumbers } from "./postFlight.ts";
 import type { SkiDescents } from "./skiParts.ts";
 import type { SLEEP_SOURCE, SleepSummary } from "./sleep.ts";
 import type { GymPlanPosted, PLAN_SOURCE } from "./planPosts.ts";
+import type { ROUTINE_SOURCE, StretchRoutinePosted } from "./stretchRoutines.ts";
+import type { RECIPE_SOURCE, RecipePosted } from "./recipePosts.ts";
 
 /** A point as [latitude, longitude], WGS84, in that order. */
 export type LatLon = [lat: number, lon: number];
@@ -566,9 +568,12 @@ export interface ApiError {
      * outline (TASK-073). Missing from an API older than TASK-073. With
      * "outline_edit_rejected", why the drawing was refused (TASK-079); with
      * "comment_rejected", why the comment was (TASK-120); with
-     * "outfit_tag_rejected", why the item was (TASK-394).
+     * "outfit_tag_rejected", why the item was (TASK-394); with
+     * "shape_not_drawable", "sea_distance" when a sailing route at sea is
+     * longer than 5 NM (TASK-533 G2b), else null.
      */
-    reason?: ImageReason | EditReason | CommentReason | OutfitTagReason | null;
+    reason?:
+      ImageReason | EditReason | CommentReason | OutfitTagReason | RouteReason | null;
   };
 }
 
@@ -1067,8 +1072,17 @@ export interface PublicProfile {
   username: string;
   /** "" without one. */
   bio: string;
-  /** The square JPEG of the picture in base64, as /me/photo; null without. */
+  /**
+   * The square JPEG of the picture in base64, as /me/photo; null without,
+   * and for an app that says READS_PHOTO_URLS (TASK-556, ADR-0440).
+   */
   photo: string | null;
+  /**
+   * GET /users/{public_id}/photo?v=…&side=256, the same picture at its
+   * address: a new picture has a new address. Null without one; missing from
+   * an API older than TASK-556.
+   */
+  photo_url?: string | null;
   /** How many runs it made public as drawings (TASK-117). */
   drawings: number;
   /**
@@ -1099,6 +1113,20 @@ export interface PublicProfile {
    * sees. «Winner» is `contest_wins`. Missing from an API older than TASK-341.
    */
   badges?: ProfileBadge[];
+  /**
+   * To its owner, whether it recorded a match of football or five-a-side,
+   * published or not (TASK-552 part G3): its own «Badges» then shows the
+   * badges of a match. Null to anyone else; missing from an older API.
+   */
+  plays_matches?: boolean | null;
+  /**
+   * To its owner, for an app that says READS_COURT_BADGES: the sports of
+   * the matches it recorded, published or not, in the order of
+   * MATCH_SPORT_NAMES (TASK-552 part G4): its own «Badges» shows the badges
+   * of each. Missing for anyone else, without READS_COURT_BADGES, and from
+   * an older API.
+   */
+  match_sports?: MatchSportName[] | null;
   /**
    * The personal bests (TASK-368, ADR-0312): on foot, then by bike, by
    * distance; only the distances it has a best of. Missing from an API
@@ -1199,11 +1227,13 @@ export const WHEELCHAIR_BEST_DISTANCES = ["1k", "5k"] as const;
  */
 export interface PersonalBest {
   /** A gravel or an MTB ride's bests are their own (TASK-378, ADR-0322), a
-   * skate's (TASK-380, ADR-0324) and a wheelchair's (TASK-414, ADR-0343). */
+   * skate's (TASK-380, ADR-0324) and a wheelchair's (TASK-414, ADR-0343),
+   * an e-bike ride's too (TASK-605, ADR-0471). */
   sport:
     | "running"
     | "cycling"
     | "gravel_biking"
+    | "e_biking"
     | "mountain_biking"
     | "inline_skating"
     | "wheelchair";
@@ -1223,13 +1253,93 @@ export interface PersonalBest {
 
 /**
  * The badges of a profile (TASK-341): a first drawing, ten drawings, a
- * drawing of 30 km or more, of runs recorded by the app.
+ * drawing of 30 km or more, of runs recorded by the app. Then those of a
+ * match of football or five-a-side (TASK-552 part G3): the first match, ten
+ * and fifty matches, the first goal, a hat-trick (3 goals in one match) and
+ * 10 km in a match outdoors. Then those of basketball, tennis and padel
+ * (TASK-552 part G4), only for an app that says READS_COURT_BADGES: 20
+ * points in a match, the first three-pointer, the first set won and ten
+ * aces. An app ignores a badge it does not know.
  */
 export const PROFILE_BADGES = [
   "first_drawing",
   "ten_drawings",
   "long_drawing",
+  "first_match",
+  "ten_matches",
+  "fifty_matches",
+  "first_goal",
+  "hat_trick",
+  "ten_km_match",
+  "twenty_points",
+  "first_three",
+  "first_set",
+  "ten_aces",
 ] as const;
+
+/** The badges of a match (TASK-552 part G3): its own «Badges» shows them
+ * only to who recorded a match (`plays_matches`) or earned one. */
+export const MATCH_BADGES = [
+  "first_match",
+  "ten_matches",
+  "fifty_matches",
+  "first_goal",
+  "hat_trick",
+  "ten_km_match",
+] as const satisfies readonly ProfileBadge[];
+export type MatchBadge = (typeof MATCH_BADGES)[number];
+
+/** «10 km in a match», as the API counts it (badges.py): outdoors only. */
+export const LONG_MATCH_M = 10_000;
+
+/** The badges of a match of football or five-a-side alone (TASK-552 G4). */
+export const FOOTBALL_BADGES = [
+  "first_goal",
+  "hat_trick",
+  "ten_km_match",
+] as const satisfies readonly ProfileBadge[];
+
+/** The badges of the matches of every sport (TASK-552 G4): with
+ * READS_COURT_BADGES they count the five sports, without them football and
+ * five-a-side. */
+export const ANY_MATCH_BADGES = [
+  "first_match",
+  "ten_matches",
+  "fifty_matches",
+] as const satisfies readonly ProfileBadge[];
+
+/** The badges of basketball (TASK-552 part G4). */
+export const BASKETBALL_BADGES = [
+  "twenty_points",
+  "first_three",
+] as const satisfies readonly ProfileBadge[];
+
+/** The badges of tennis and padel (TASK-552 part G4). */
+export const RACKET_BADGES = [
+  "first_set",
+  "ten_aces",
+] as const satisfies readonly ProfileBadge[];
+
+/** «20 points in a match» and «10 aces», as the API counts them
+ * (badges.py): the player's own points in one match; the aces of all the
+ * matches. */
+export const TWENTY_POINTS = 20;
+export const TEN_ACES = 10;
+
+/** The sports of a match, in the order of `match_sports`. */
+export const MATCH_SPORT_NAMES = [
+  "football",
+  "futsal",
+  "basketball",
+  "tennis",
+  "padel",
+] as const;
+export type MatchSportName = (typeof MATCH_SPORT_NAMES)[number];
+
+/** What an app says in X-MuW-Reads to receive the badges of basketball,
+ * tennis and padel and `match_sports` (TASK-552 part G4). Not a kind of
+ * run: an API of before leaves it out as every value it does not know. */
+export const READS_COURT_BADGES = "court_badges";
 export type ProfileBadge = (typeof PROFILE_BADGES)[number];
 
 /**
@@ -1270,9 +1380,26 @@ export const PERSON_PHOTO_SIDE = 128;
 export interface Person {
   public_id: string;
   username: string;
-  /** A square JPEG of PERSON_PHOTO_SIDE px in base64; null without a picture. */
+  /**
+   * A square JPEG of PERSON_PHOTO_SIDE px in base64; null without a picture,
+   * and for an app that says READS_PHOTO_URLS.
+   */
   photo: string | null;
+  /**
+   * GET /users/{public_id}/photo?v=…, the same picture at its address: a new
+   * picture has a new address. Null without one; absent from an API of
+   * before (TASK-556, ADR-0440).
+   */
+  photo_url?: string | null;
 }
+
+/**
+ * What an app says in the header X-MuW-Reads when it shows the members'
+ * pictures from their addresses (TASK-556, ADR-0440; the group's chat since
+ * TASK-543, READS_GROUP_CHAT_PHOTO_URLS): then `photo` is null and
+ * `photo_url` is the picture. Without it `photo` stays in base64.
+ */
+export const READS_PHOTO_URLS = "photo_urls";
 
 /**
  * GET /users?q= (TASK-211): at most PEOPLE_FOUND_MAX members whose name
@@ -1503,12 +1630,36 @@ interface DrawingFields {
    */
   plan?: GymPlanPosted | null;
   /**
+   * A stretching routine posted (TASK-466 part E, stretchRoutines.ts,
+   * `source` `routine`): the routine as it was posted, with its exercises
+   * and seconds. Null for any other post; missing from an API before it,
+   * and an app before it never reads it.
+   */
+  routine?: StretchRoutinePosted | null;
+  /**
+   * A member's recipe posted (TASK-564 part A, recipePosts.ts, `source`
+   * `recipe`): the recipe as its owner sent it last, with its ingredients
+   * and steps and no number of calories; its photos are in `photos`. Null
+   * for any other post; missing from an API before it, and an app before
+   * it never reads it.
+   */
+  recipe?: RecipePosted | null;
+  /**
    * The drawing can be opened by its link on the site, without an account
    * (TASK-455 part C, PostLink): it is for everyone, it has a line, and its
    * owner leaves «Links to my posts» on. The app shows «Share link» only
    * then, on one's own post too. Missing from an API before it: no link.
    */
   linkable?: boolean;
+  /**
+   * Its owner leaves «Links to my posts» on and the drawing is not hidden
+   * (TASK-482 part E, ADR-0391): the app offers «Share link» to everyone
+   * who sees it, on a «Followers» post and on one with no line too, and the
+   * link opens the post in the app for whoever may see it there. The page
+   * of the link still goes by `linkable` alone. Missing from an API before
+   * it: only `linkable` says there is a link.
+   */
+  post_links_on?: boolean;
   /**
    * Other members who see the drawing may make a photo with its line, its
    * owner's username, the distance and the time, and share it outside the
@@ -1835,10 +1986,16 @@ export interface FollowingFeedPage extends FilteredFeedPage {
 /** `source` of a post of photos only, and the value said in X-MuW-Reads. */
 export const PHOTOS_SOURCE = "photos" as const;
 /** Where a drawing comes from: its run, photos only, a night of sleep
- * (TASK-467 part E, sleep.ts) or a gym plan posted (TASK-485,
- * planPosts.ts). */
+ * (TASK-467 part E, sleep.ts), a gym plan posted (TASK-485, planPosts.ts),
+ * a stretching routine posted (TASK-466 part E, stretchRoutines.ts) or a
+ * member's recipe posted (TASK-564 part A, recipePosts.ts). */
 export type DrawingSource =
-  RunSource | typeof PHOTOS_SOURCE | typeof SLEEP_SOURCE | typeof PLAN_SOURCE;
+  | RunSource
+  | typeof PHOTOS_SOURCE
+  | typeof SLEEP_SOURCE
+  | typeof PLAN_SOURCE
+  | typeof ROUTINE_SOURCE
+  | typeof RECIPE_SOURCE;
 /** Never «Only me»: its photos are on the server only while others see it. */
 export const PHOTO_POST_VISIBILITIES = ["everyone", "followers"] as const;
 export type PhotoPostVisibility = (typeof PHOTO_POST_VISIBILITIES)[number];
@@ -1915,6 +2072,12 @@ interface WithoutRun {
   sleep: null;
   /** Not a gym plan posted (TASK-485). */
   plan: null;
+  /** Not a stretching routine posted (TASK-466 part E); missing from an API
+   * before it. */
+  routine?: null;
+  /** Not a member's recipe posted (TASK-564 part A); missing from an API
+   * before it. */
+  recipe?: null;
   /** Never: a link shows a line, and it has none. */
   linkable: false;
 }
@@ -2035,13 +2198,24 @@ export type PushLanguage = "en" | "de" | "it" | "es" | "fr";
  * PUT /me/push-token (TASK-262): this phone's Expo push token, sent once the
  * phone allowed notifications and «Push notifications» is on. `language`
  * is the app's on this phone: the notifications are written in it, in
- * English without it. Taken back with DELETE /me/push-token/{token}. Both
- * answer 204.
+ * English without it. Taken back with POST /me/push-token/forget
+ * (`PushTokenForgetRequest`; DELETE /me/push-token/{token} stays for the
+ * apps of before). Both answer 204.
  */
 export interface PushTokenRequest {
   token: string;
   platform: PushPlatform;
   language?: PushLanguage | null;
+}
+
+/**
+ * POST /me/push-token/forget (TASK-567 part C1): the token this phone takes
+ * back, in the body and not in the path, so that no access log writes it.
+ * 204, also for a token the account did not have; 422 for one that is not
+ * an Expo token.
+ */
+export interface PushTokenForgetRequest {
+  token: string;
 }
 
 /**
@@ -2786,6 +2960,16 @@ export interface GroupRunPushData {
   group_run_id: string;
 }
 
+/**
+ * The push notification of a yoga class its teacher cancelled, or that
+ * went with the teacher's account (TASK-574 part B, ADR-0447), to who
+ * booked it: the app opens the class, or the yoga classes once it is gone.
+ */
+export interface YogaClassPushData {
+  kind: "yoga_class_cancelled";
+  yoga_class_id: string;
+}
+
 // --- The outings of a group (TASK-495 part C, ADR-0402; docs/GRUPPI.md §6) ---
 
 /** An outing of a group: for its members only, or for everyone in a
@@ -3168,7 +3352,8 @@ export interface PostLink {
 /**
  * GET and PUT /me/post-links: «Links to my posts», on from the start. Off,
  * no link to the account's drawings works, its owner's own included, and
- * none of them is `linkable`.
+ * none of them is `linkable`, nor `post_links_on` (TASK-482 part E): no
+ * «Share link» in the app either, for anyone.
  */
 export interface PostLinksSwitch {
   post_links: boolean;
@@ -3196,6 +3381,11 @@ export const MESSAGE_POST_KIND = "post";
 /** Said in the header X-MuW-Reads, among the kinds the app reads, by an app
  * that shows a post attached. An API of before leaves it out. */
 export const READS_MESSAGE_POST = "post";
+/** Said in X-MuW-Reads by an app that plans sailing routes (TASK-533 G2b):
+ * only it receives a favorite, a group run with a route or a drawing of a run
+ * on a sailing route. An app that says only `sailing` reads the outings under
+ * sail recorded without one, as before. */
+export const READS_SAIL_ROUTES = "sail_routes";
 
 /** A post to send: the id of a drawing who sends sees. 404 for one it does
  * not see; 422 for its own that only it sees. */
@@ -3227,6 +3417,31 @@ export interface MessagePostCard {
   rotation_deg: number | null;
   /** At most 64 points of its line; none for a post without one. */
   preview: LatLon[];
+  /** A gym plan posted (TASK-485) or a stretching routine posted (TASK-466
+   * part E), without a run (TASK-562): `activity` is "gym" or
+   * "stretching", no distance, no line. Null for the post of a run; absent
+   * from an API of before. Only an app that says PLANS_READ or
+   * ROUTINES_READ is given one (fixtures/message-post-plan.json). A
+   * member's recipe posted (TASK-564 part D) is RECIPE_SOURCE: `activity`
+   * says "recipe" too, which is no sport, and only an app that says
+   * RECIPES_READ is given one (fixtures/message-post-recipe.json). */
+  source?: typeof PLAN_SOURCE | typeof ROUTINE_SOURCE | typeof RECIPE_SOURCE | null;
+  /** The plan's, the routine's or the recipe's name; null for the post of
+   * a run. */
+  name?: string | null;
+  /** The cover of a recipe posted (TASK-564 part D): the first of its
+   * photos. Null for every other post; absent from an API of before. */
+  cover?: MessagePostCover | null;
+}
+
+/** The cover of a recipe on the card of its post in a message (TASK-564
+ * part D): a JPEG fetched with the token, as a photo of a drawing. */
+export interface MessagePostCover {
+  /** On this API (GET /drawings/{id}/photos/{n}); it changes when the
+   * photo does. */
+  url: string;
+  width: number;
+  height: number;
 }
 
 /**
@@ -3436,10 +3651,20 @@ export interface ImagePenUpRouteRequest extends Omit<ImageRouteRequest, "pen_up"
 
 export * from "./gym.ts";
 export * from "./poolSwim.ts";
+export * from "./match.ts";
+export * from "./indoorMatch.ts";
+export * from "./matchPost.ts";
+export * from "./courtMatchPost.ts";
 export * from "./stretchSession.ts";
 export * from "./activityCalendar.ts";
 export * from "./flightBests.ts";
 export * from "./liveShare.ts";
+export * from "./liveMap.ts";
+export * from "./liveCheer.ts";
+export * from "./liveBell.ts";
+export * from "./safetyCheckin.ts";
+export * from "./groupShapes.ts";
+export * from "./gallery.ts";
 
 /**
  * The items a member tags on the photos of its own posts (TASK-394,
@@ -3483,6 +3708,12 @@ export const OUTFIT_TAG_REASONS = [
   "words",
 ] as const;
 export type OutfitTagReason = (typeof OUTFIT_TAG_REASONS)[number];
+
+/** Why a route was refused besides its fit, with "shape_not_drawable"
+ * (TASK-533 G2b): "sea_distance", a sailing route at sea longer than 5 NM,
+ * whose suggested_distance_m is the 5 NM (9260 m). */
+export const ROUTE_REASONS = ["sea_distance"] as const;
+export type RouteReason = (typeof ROUTE_REASONS)[number];
 
 /** An item on a photo, in DrawingPhoto.outfit_tags. */
 export interface OutfitTag {
@@ -3557,9 +3788,14 @@ export * from "./flightParts.ts";
 export * from "./postFlight.ts";
 export * from "./sleep.ts";
 export * from "./planPosts.ts";
+export * from "./stretchRoutines.ts";
+export * from "./recipePosts.ts";
 export * from "./together.ts";
 export * from "./gymHistory.ts";
 export * from "./gear.ts";
 export * from "./groups.ts";
 export * from "./groupChat.ts";
 export * from "./flyingSites.ts";
+export * from "./waterSportSpots.ts";
+export * from "./yogaClasses.ts";
+export * from "./groupRunAttended.ts";

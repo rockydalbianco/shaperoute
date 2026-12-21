@@ -45,6 +45,13 @@ test("the estimate changed by hand, or a number written, is the user's", async (
   expect(onTarget).toHaveBeenLastCalledWith(1750, false);
 });
 
+test("the field has «kcal» beside it (TASK-538)", async () => {
+  await show(2000);
+  expect(
+    screen.getByTestId("target-unit", { includeHiddenElements: true }),
+  ).toHaveTextContent("kcal");
+});
+
 test("a target taken away is no estimate", async () => {
   const onTarget = await show(1900);
   await fireEvent.press(screen.getByTestId("target-remove"));

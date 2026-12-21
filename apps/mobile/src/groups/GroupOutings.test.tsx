@@ -70,9 +70,9 @@ test("«With a route»: one of the Favorites, then the form of an outing of the 
   expect(await screen.findByTestId("group-run-group")).toBeTruthy();
   expect(
     screen.getByTestId(`group-run-group-${GROUP.id}`).props.accessibilityState,
-  ).toEqual({ selected: true });
+  ).toEqual({ checked: true });
   expect(screen.getByTestId("group-run-group").props.accessibilityState).toEqual({
-    selected: true,
+    checked: true,
   });
   expect(calls.map((call) => call.path)).toContain(`/me/favorites/${first!.id}`);
   alert.mockRestore();

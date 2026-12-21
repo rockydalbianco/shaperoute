@@ -71,6 +71,8 @@ test("«Plan» sends the sport, the name, the time, who can follow and the heart
       />
     </FollowsContext.Provider>,
   );
+  // The hour as the app's language writes it (TASK-576, choice 2).
+  expect(screen.getByText("9:00 AM")).toBeTruthy();
   const plan = screen.getByTestId("plan-live-plan");
   expect(plan.props.accessibilityState.disabled).toBe(true);
   await fireEvent.changeText(

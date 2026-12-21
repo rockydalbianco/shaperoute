@@ -19,6 +19,7 @@ import { foodNameIn } from "./foodNames";
 import { kcalOf } from "./foods";
 import { portionsKcal } from "./intake";
 import type { Meal, Portion } from "./plan";
+import { isQuick } from "./quickAdd";
 
 // In English; shown with t() in the app's language.
 const TITLES: { readonly [M in Meal]: string } = {
@@ -54,7 +55,8 @@ type Props = {
   language: Language;
   /** «Add food». */
   onAdd: () => void;
-  /** A portion touched: its grams can be changed, or it can be removed. */
+  /** A portion touched: its grams can be changed (a «Quick add», its
+   * numbers), or it can be removed. */
   onPortion: (index: number) => void;
   /** Under the portions: what «Add from a photo» leaves here (part M). */
   children?: ReactNode;
@@ -100,6 +102,8 @@ export function MealCard({
       {portions.map((portion, index) => {
         const name = foodNameIn(portion.food, language);
         const kcal = kcalLabel(kcalOf(portion.food, portion.grams));
+        // A «Quick add» (TASK-629): its name and calories, no grams.
+        const grams = isQuick(portion.food) ? "" : ` · ${portion.grams} g`;
         return (
           // Each food comes in after the one above it (part H).
           <Cascade key={`${portion.food.key}-${index}`} index={index}>
@@ -107,12 +111,16 @@ export function MealCard({
               style={styles.portion}
               onPress={() => onPortion(index)}
               accessibilityRole="button"
-              accessibilityLabel={`${name}, ${portion.grams} g, ${kcal}`}
+              accessibilityLabel={
+                grams === ""
+                  ? `${name}, ${kcal}`
+                  : `${name}, ${portion.grams} g, ${kcal}`
+              }
               testID={`meal-${meal}-portion-${index}`}
             >
               <Text style={styles.name} numberOfLines={2}>
                 {name}
-                <Text style={styles.grams}>{` · ${portion.grams} g`}</Text>
+                {grams !== "" && <Text style={styles.grams}>{grams}</Text>}
               </Text>
               <Text style={styles.kcal}>{kcal}</Text>
             </Tap>

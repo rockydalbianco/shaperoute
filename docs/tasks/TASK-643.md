@@ -128,6 +128,9 @@ l'adattamento delle schede (488) lavorano sui suoi pesi veri.
    allenamento scritto a mano: contano per «Last time», «History», il
    calendario e le kcal; non per livelli, classifica, badge, Apple
    Salute, né per il giorno fatto della scheda.
+   **Risposta dell'utente (2026-12-22): «Sì»** — solo in «My activities»
+   con «Imported», `source: "manual"`, nessun post né notifica; contano
+   e non contano come un allenamento scritto a mano. Nessun server.
 3. **I nomi degli esercizi.** Proposta: una tabella fissa dei nomi più
    comuni delle due app → catalogo («Bench Press (Barbell)» →
    `bench_press`); gli altri entrano col nome del file (40 caratteri)

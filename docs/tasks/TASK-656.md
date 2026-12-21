@@ -165,6 +165,8 @@ Coordinatore) + il passo sul server col sì dell'utente → **B** app (spenta)
    ha una domanda, «Send request» resta spento finché il campo è vuoto e il
    server risponde 422 a un corpo senza risposta. Le richieste delle app di
    prima (senza corpo) passano senza risposta.
+2. **Lunghezze** (2026-12-22, «Sì, 120 e 200»): domanda al più **120**
+   caratteri, risposta al più **200**, una riga ciascuna (niente a capo).
 
 ## Testi e privacy (cinque lingue, da approvare)
 

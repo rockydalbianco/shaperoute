@@ -87,7 +87,10 @@ contesto pulito.
    a chi si pesa spesso. Proposta: linea e cifra solo quando nelle ultime
    2 settimane (fino all'ultima pesata) ci sono **almeno 3 pesate**;
    altrimenti la pagina resta com'è oggi. Alternativa: sempre, da 3
-   pesate in su. **Risposta**: —
+   pesate in su. **Risposta: «Sì, solo così»** (2026-12-22). Scartata:
+   sempre, da 3 pesate in su. Regola: le pesate dei 14 giorni che
+   finiscono con l'ultima (ultima compresa) sono almeno 3; vale per la
+   pagina intera, qualunque periodo sia scelto (deciso dall'agente).
 2. **Dove la cifra.** Proposta: il numero grande resta la pesata di
    oggi (è quello che l'utente ha scritto); sotto, una riga «Trend 78.4
    kg»; la frase che spiega la linea, piccola, sotto il grafico.

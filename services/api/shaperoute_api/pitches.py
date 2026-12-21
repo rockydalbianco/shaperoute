@@ -26,7 +26,12 @@ The limits (part B8, from the scan of 2026-12-05):
 - a cell Overpass did not answer for is not asked again for MISS_KEEP_S:
   503 at once, so an Overpass that is down is not asked at every request;
 - an account asks LOOKS_PER_MINUTE times a minute at most, then 429
-  (`RateLimiter` of access.py, in matches.py where the route is).
+  (`RateLimiter` of access.py, in matches.py where the route is);
+- the process's budget of requests to Overpass (overpass_budget.py, shared
+  with the courts and the golf courses, TASK-552 part C5) holds for a cell
+  not kept: a cell on disk is answered as before, without taking from it;
+  with no budget left, 503 and the cell is not left alone for it. A 429 or
+  504 of Overpass stops every module's requests a while.
 
 The folder is `data/cache/pitches/` under the API's working folder, on the
 server the cache's volume (/app/data/cache); a cell's file is a few
@@ -35,6 +40,7 @@ kilobytes.
 
 from __future__ import annotations
 
+import functools
 import json
 import logging
 import math
@@ -57,6 +63,7 @@ from route_engine.geo import latlon_to_local, local_to_latlon
 from shapely.geometry import MultiPoint, Point, Polygon
 
 from shaperoute_api.accounts import AccountError, Accounts, accounts_of
+from shaperoute_api.overpass_budget import BUDGET, OverpassBudget
 
 log = logging.getLogger(__name__)
 
@@ -229,9 +236,10 @@ def query_of(cell: tuple[int, int]) -> str:
     return QUERY.format(timeout=OVERPASS_TIMEOUT_S, box=box)
 
 
-def overpass(query: str) -> dict[str, Any]:
+def overpass(query: str, budget: OverpassBudget = BUDGET) -> dict[str, Any]:
     """One request to the Overpass server the API uses, with its
-    User-Agent, waiting WAIT_S at most."""
+    User-Agent, waiting WAIT_S at most; a 429 or a 504 stops the process's
+    requests a while."""
     import osmnx as ox
 
     request = urllib.request.Request(
@@ -242,6 +250,9 @@ def overpass(query: str) -> dict[str, Any]:
     try:
         with urllib.request.urlopen(request, timeout=WAIT_S) as answer:
             result: dict[str, Any] = json.load(answer)
+    except urllib.error.HTTPError as exc:
+        budget.answered(exc.code)
+        raise PitchesUnavailable(f"HTTP {exc.code}") from exc
     except (OSError, ValueError) as exc:
         raise PitchesUnavailable(str(exc)) from exc
     return result
@@ -291,6 +302,13 @@ class Pitches:
     misses: Misses = field(default_factory=lambda: _misses)
     lock: threading.Lock = field(default_factory=lambda: _asking)
     lock_wait_s: float = LOCK_WAIT_S
+    budget: OverpassBudget = field(default_factory=lambda: BUDGET)
+
+    def __post_init__(self) -> None:
+        # The real request reports a 429 or 504 to this budget, the one
+        # `_cell` takes from.
+        if self.fetch is overpass:
+            self.fetch = functools.partial(overpass, budget=self.budget)
 
     def path(self, cell: tuple[int, int]) -> Path:
         return self.folder / f"{cell[0]}_{cell[1]}.json"
@@ -321,6 +339,9 @@ class Pitches:
                 return kept
             if self.misses.recent(cell):
                 raise PitchesUnavailable(f"cell {cell} not answered a moment ago")
+            if not self.budget.take():
+                # Not the cell's fault: it is not left alone for it.
+                raise PitchesUnavailable("no budget left for Overpass")
             try:
                 answer = self.fetch(query_of(cell))
                 elements = answer.get("elements")

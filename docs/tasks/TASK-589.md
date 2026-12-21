@@ -1,6 +1,6 @@
 # TASK-589 — Sito: testi che non corrispondono più all'app
 
-**Stato**: Riaperto il 2026-12-22 (vedi «Riaperto il 2026-12-22» in fondo) · prima: Done (2026-12-08) · A #2192, C #2207, B #2209, D #2210 in `main`
+**Stato**: Done (richiuso il 2026-12-22: B4 non si fa, scelta dell'utente; vedi in fondo) · prima: Done (2026-12-08) · A #2192, C #2207, B #2209, D #2210 in `main`
 (`84e9176c`). Previsioni confermate dall'utente il 2026-12-08. Restano,
 fuori dal codice: la seconda copia del sito online (Coordinatore, col sì dell'utente);
 l'OTA per la privacy nell'app; il «Try it» 21 km (B4), scelta dell'utente
@@ -327,3 +327,8 @@ dall'utente quando capita.
 ## Riaperto il 2026-12-22
 
 Riaperto su scelta dell'utente («riapri le task chiuse ma non finite»). Lavoro rimasto: il «Try it» 21 km (B4). `site/tools/make_drawings.py` non gira più sui dati di oggi; rimetterlo in piedi ridisegna le rotte di «Try it» e di «Best drawings», cambio visibile da far vedere all'utente prima della copia del sito. Proposta già scritta sopra: la rotta della stessa forma più vicina a 21 km entro 21,5 km. Verificato il 2026-12-22 nel repository: la seconda copia del sito è fatta (copia del 12-12 da `67c3e8ca`, che contiene `84e9176c`) e la privacy è nell'app dall'OTA 47 (`27e7a88f`). Resta solo B4.
+
+**Richiuso il 2026-12-22** — scelta dell'utente: alla domanda «Rifaccio il
+tasto "Try it" da 21 km con la farfalla da 21,2 km?» ha risposto «Lascia
+perdere B4». Il tasto da 21 km non si fa e `site/tools/make_drawings.py`
+resta com'è; sito e privacy sono già online. Nessun lavoro rimasto.

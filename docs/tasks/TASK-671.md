@@ -56,9 +56,10 @@ così».
    ordine del Feed, e si apre sulla pagina toccata. **Deciso
    dall'utente, 2026-12-22: «Sì, come nel Feed».**
 2. **Doppio tocco e zoom** — proposta: due dita = zoom sulla foto; due
-   tocchi = super like, come nella pagina del post. *In attesa.*
+   tocchi = super like, come nella pagina del post. **Deciso
+   dall'utente, 2026-12-22: «Sì, così».**
 3. **«Save»** — proposta: come oggi, solo sulle pagine foto, apre il foglio
-   del telefono. *Da chiedere.*
+   del telefono. *In attesa.*
 4. **Dal Feed, il tocco sull'attività** — proposta: apre il visore sulla
    pagina attività solo se il post ha foto; senza foto resta com'è oggi.
    *Da chiedere.*

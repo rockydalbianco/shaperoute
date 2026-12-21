@@ -6,8 +6,9 @@ privacy nelle cinque lingue; il codice (A server, B app, C accensione) dopo,
 al turno del Coordinatore su `groups.py`.
 **Fase**: 5 · **Branch**: `docs/TASK-656-part-0` (spinto senza PR, nel lotto
 del Coordinatore)
-**ADR**: da chiedere al Coordinatore · **Migrazione**: da chiedere al
-Coordinatore (parte A, solo additiva)
+**ADR**: ADR-0490 (numero dal Coordinatore, fork 7, 2026-12-22) ·
+**Migrazione**: `0133` per la parte A, solo additiva (riservata dal
+Coordinatore il 2026-12-22; il file si scrive solo nella PR della parte A)
 **Rimanda a**: TASK-495 / ADR-0402 (i gruppi, `GRUPPI.md` §2, §3, §4, §8,
 §11, §12), TASK-213 (il filtro dei testi), TASK-482 (gli inviti), TASK-610,
 TASK-612, TASK-626, TASK-632 (le uscite: altra fila di file).
@@ -76,7 +77,15 @@ traduzioni; nessun task file, PR o branch «TASK-656» o «join question».
 
 ## Il piano tecnico (scelte dell'agente su delega, da ADR)
 
-### 1. Dati (migrazione dal Coordinatore, solo additiva)
+### 0. Forma del codice (indicazione del Coordinatore, 2026-12-22)
+
+`groups.py` ha davanti #2420 (610 B2), 626 B, 632 e 641: la parte A mette
+domanda e risposta in un **modulo nuovo** del server (lettura, scrittura,
+regole, filtro) e l'aggancio a `groups.py` (`join`, `change`, `requests`,
+il dettaglio) in **un commit finale**, piccolo, al via del Coordinatore
+con la lista dei file.
+
+### 1. Dati (migrazione 0133, solo additiva)
 
 ```
 groups          + join_question  text NULL   una riga, al più N caratteri
@@ -114,6 +123,16 @@ file va al Coordinatore prima della parte B (`GroupPage.tsx` è anche delle
 foto del gruppo).
 
 ### 4. Privacy
+
+La risposta è testo libero di chi chiede, letto dagli amministratori del
+gruppo. Da scrivere nella frase (dopo le scelte):
+
+- **chi la vede**: solo admin e co-admin del gruppo, in «Requests»; mai i
+  membri, mai chi è fuori, mai nella push;
+- **per quanto resta**: finché la richiesta è in attesa;
+- **richiesta accettata, rifiutata o ritirata** (e invito, gruppo che
+  diventa Public o cancellato): la risposta si cancella con la richiesta;
+- **account cancellato**: si cancella con l'account (`ON DELETE CASCADE`).
 
 Una frase nuova nel paragrafo «Groups» (`about/content/*`,
 `site/privacy`), nelle cinque lingue, approvata dall'utente e online
@@ -153,7 +172,7 @@ Coordinatore) + il passo sul server col sì dell'utente → **B** app (spenta)
 - [ ] Le sei scelte dell'utente scritte qui.
 - [ ] Testi visibili e frase della privacy approvati in chat nelle cinque
       lingue.
-- [ ] ADR e numero di migrazione dal Coordinatore scritti qui.
+- [x] ADR e numero di migrazione dal Coordinatore scritti qui (ADR-0490, 0133).
 - [ ] `GRUPPI.md` aggiornato (§3, §11, §12) nel lotto docs.
 
 ## File toccati (parte 0)

@@ -182,6 +182,13 @@ Coordinatore) + il passo sul server col sì dell'utente → **B** app (spenta)
    risposta non si modifica: si ritira e si rimanda. La domanda non compare
    sulla pagina del gruppo prima di «Join». Senza domanda, «Join» come
    oggi.
+6. **Guardia sui dati personali** (2026-12-22, «Sì, tutte e tre»): (a) la
+   riga sotto il campo dell'admin; (b) il filtro dei testi (TASK-213) su
+   domanda e risposta; (c) sul server, **solo per la domanda**, un
+   controllo deterministico senza AI: rifiutata (422) se contiene un
+   numero di telefono, un'email, un link o una parola di una lista corta
+   nelle cinque lingue (telefono, indirizzo, email, data di nascita e
+   simili). Il resto si segnala con «Report» sul gruppo.
 
 ## Testi e privacy (cinque lingue, da approvare)
 

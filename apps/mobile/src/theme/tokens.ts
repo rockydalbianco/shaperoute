@@ -8,6 +8,7 @@
  * Adding a token is cheap; hard-coding a colour somewhere else is not.
  */
 
+import { BLACK_YELLOW_ON } from "./blackYellow";
 import {
   BRIGHTNESS_STEPS,
   loadToneChoice,
@@ -744,13 +745,68 @@ function mixShade(from: Shade, to: Shade, share: number): Shade {
   return mixed as Shade;
 }
 
-/** Every colour of the app in `choice`'s tone, at its step. */
-export function paletteOf(choice: ToneChoice): Palette {
+/**
+ * The yellow as a section's colour in the black-and-yellow look (TASK-666,
+ * ADR-0485), at each tone's darkest step and at its brightest. In the dark
+ * tone it is the brand yellow at every step: 4.5:1 at least on `background`,
+ * `surface` and `surfaceRaised`, so a group's name is written in it. On the
+ * light tone that yellow is 1.5:1 on white, neither a word nor a shape: there
+ * the section is an ochre of the same hue, 3:1 at least on `background`,
+ * `surface`, `surfaceRaised`, `border` and its own veil at every step, and
+ * the words stay in the text's colour (`../ui/tint`, `inkOn`), as the
+ * sections of ADR-0417 already do (`blackYellowContrast.test.ts`).
+ */
+export const sectionYellow: Readonly<
+  Record<Tone, { readonly darkest: string; readonly brightest: string }>
+> = {
+  dark: { darkest: FIXED.accent, brightest: FIXED.accent },
+  light: { darkest: "#604600", brightest: "#946C00" },
+};
+
+/**
+ * `palette` in the black-and-yellow look: the five sections and the two
+ * hues that stand where a section's colour would (`hue.orange`,
+ * `hue.blue`) are the yellow. `hue.red` stays: it is the heart of «Like».
+ * Nothing else changes: the colours of the data and of the sports are the
+ * user's earlier choices.
+ */
+function inBlackAndYellow(palette: Palette, tone: Tone, share: number): Palette {
+  const { darkest, brightest } = sectionYellow[tone];
+  const yellow = mixHex(darkest, brightest, share);
+  return {
+    ...palette,
+    section: {
+      draw: yellow,
+      profile: yellow,
+      explore: yellow,
+      feed: yellow,
+      messages: yellow,
+    },
+    hue: { ...palette.hue, orange: yellow, blue: yellow },
+  };
+}
+
+/**
+ * Every colour of the app in `choice`'s tone, at its step, with the
+ * black-and-yellow look on or off (TASK-666, ADR-0485). Off, it is the
+ * palette as it was before, value by value (`blackYellow.test.ts`).
+ */
+export function paletteIn(choice: ToneChoice, blackYellow: boolean): Palette {
   const { darkest, brightest } = SHADES[choice.tone];
   const share = stepOf(choice) / (BRIGHTNESS_STEPS - 1);
   const shade = mixShade(darkest, brightest, share);
   // `#RRGGBBAA`: the text at 20 %.
-  return { ...FIXED, ...shade, hairline: `${shade.text}33` };
+  const palette: Palette = { ...FIXED, ...shade, hairline: `${shade.text}33` };
+  return blackYellow ? inBlackAndYellow(palette, choice.tone, share) : palette;
+}
+
+/**
+ * Every colour of the app in `choice`'s tone, at its step. One argument
+ * only, so it can be handed to `map`: the look comes from the switch
+ * (`./blackYellow`).
+ */
+export function paletteOf(choice: ToneChoice): Palette {
+  return paletteIn(choice, BLACK_YELLOW_ON);
 }
 
 /**
@@ -981,7 +1037,7 @@ export const tracking = {
  * (`fontSize.hero`). Numbers that must line up add `fontVariant:
  * ["tabular-nums"]` where they are drawn.
  */
-export const font = {
+const FONT = {
   /** The number people look for: the distance on the result. */
   display: {
     fontSize: 44,
@@ -1021,6 +1077,28 @@ export const font = {
     lineHeight: 14,
   },
 } as const;
+
+/**
+ * The same scale in the black-and-yellow look (TASK-666, ADR-0485; the
+ * user's choice of 2026-12-22): titles and numbers bold, where ADR-0293 had
+ * them large and light. Sizes, tracking and line heights stay, so nothing
+ * moves on a page.
+ */
+const FONT_BOLD = {
+  ...FONT,
+  display: { ...FONT.display, fontWeight: fontWeight.bold },
+  title: { ...FONT.title, fontWeight: fontWeight.bold },
+  heading: { ...FONT.heading, fontWeight: fontWeight.bold },
+  cardTitle: { ...FONT.cardTitle, fontWeight: fontWeight.semibold },
+} as const;
+
+/** The text styles with the black-and-yellow look on or off. */
+export function fontOf(blackYellow: boolean): typeof FONT | typeof FONT_BOLD {
+  return blackYellow ? FONT_BOLD : FONT;
+}
+
+/** The text styles of the app: the look comes from the switch (`./blackYellow`). */
+export const font = fontOf(BLACK_YELLOW_ON);
 
 /**
  * How the app moves (TASK-339, ADR-0293; springs TASK-388, ADR-0329): short,

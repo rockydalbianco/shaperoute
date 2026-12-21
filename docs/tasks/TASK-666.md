@@ -4,8 +4,9 @@
 approvata dall'utente («Sì, vai avanti»); le domande rimaste sono sotto,
 una alla volta, ognuna quando arriva la sua parte. Parti **A** (PR #2423)
 e **B** (PR #2432) in `main` il 2026-12-22, con l'interruttore spento:
-nell'app non cambia niente. Prossimo: C1, la scheda del Feed (lista file
-al Coordinatore)
+nell'app non cambia niente. Parte **C1** (la scheda del Feed) = PR #2440,
+spenta, «pronta» al verde. Prossimo: C2, le schede «All / Following» e
+l'alone del Feed (lista file al Coordinatore)
 **Fase**: 5 · **Branch**: `docs/TASK-666-part-0` (spinto senza PR, nel
 lotto del Coordinatore); il codice in `feat/TASK-666-a-…`, una PR per parte
 **ADR**: ADR-0485 (numero dal Coordinatore, fork 7): modifica esplicita
@@ -151,6 +152,9 @@ Ancora da chiedere, una alla volta, ognuna quando arriva la sua parte:
    binario. Altre quattro coppie provate cadevano sotto 3:1 sul binario.
    *Il bordo scuro del tasto pieno nel tono chiaro* non è nella parte B
    (lì il tasto è come «Draw route» oggi, senza bordo): arriva con C1.
+   Fatto in C1: `pillColours("primary")` dà il bordo del colore delle
+   parole (`onAccent`) dove il giallo non arriva a 3:1 su pagina e schede,
+   cioè in tutto il tono chiaro; nel tono scuro il bordo resta giallo.
 4. **Il grassetto è nella scala `font`**: con l'interruttore acceso
    `display`, `title`, `heading` e `cardTitle` salgono di peso (700, 700,
    700, 600); i 48 file che li spandono seguono da soli. I corpi non
@@ -216,6 +220,25 @@ Ancora da chiedere, una alla volta, ognuna quando arriva la sua parte:
     sceglie con l'interruttore in poche righe. Le prove nuove accendono
     l'interruttore con un mock di `theme/blackYellow`; quelle di oggi
     restano verdi senza essere toccate.
+15. **I numeri della scheda del Feed a 17 punti, non a 20** (C1):
+    `StatBlock` ha una misura `small` (17, in grassetto) ed è quella della
+    scheda, perché una riga di quattro — una corsa con le calorie — deve
+    avere i numeri grandi come una riga di tre (TASK-474), e a 20 quattro
+    numeri con l'unità non ci stanno senza rimpicciolirsi. **È una
+    differenza dalla tavola approvata dall'utente (20): si mostra nelle
+    foto prima dell'accensione**, vedi la parte Z; se l'utente vuole il 20,
+    la riga di quattro va ripensata (due righe, o l'unità più piccola).
+    Il numero non ha interlinea fissa (la lezione di TASK-474 scritta in
+    `SummaryBoxes`): due punti di margine tengono l'altezza che aveva. Un
+    numero troppo lungo si restringe fino al 75 %, mai sotto il suo nome.
+16. **L'aggancio in `feed/PostActions.tsx`** (C1; il file è della bozza
+    #2347, TASK-482 E3): +12 −1, concordato col Coordinatore prima del
+    commit. La funzione interna `Action` diventa l'unico ramo — accesa
+    `LookAction` di `feed/PostActionsLook.tsx`, spenta quella di oggi, che
+    cambia solo nome in `PlainAction` — e riceve un `count` facoltativo per
+    «Like» e «Comment». Così le quattro chiamate restano dove sono e la
+    condizione che decide se «Share» c'è resta una sola, che è ciò che
+    #2347 cambia. Spenta, `count` non arriva a nessun elemento.
 
 ## Testi
 
@@ -285,6 +308,13 @@ Divisa in tre (decisione 14), ognuna con la sua lista al Coordinatore:
   oggi restano per i lettori di schermo. `feed/FeedPost.tsx` non si tocca:
   titolo e nome passano al grassetto coi token. Il «+» del Feed è già del
   colore di sezione: diventa giallo da solo.
+
+  **Scritta**: PR #2440 (ramo `feat/TASK-666-c1-feed-card`, 6b37b528), il
+  2026-12-22, dieci file, tre commit con `feed/PostActions.tsx` per ultimo
+  (decisione 16). Prove locali: 8 file, 114 prove verdi (le quattro nuove
+  o cambiate più `SummaryBoxes`, `PostActions`, `PostActionsFeedCounts`,
+  `energyRed` non toccate), eslint e prettier puliti; `tsc` e le guardie
+  alla CI. Chi entra secondo fra questa e #2347 unisce `main`.
 - **C2 — le schede «All / Following» e l'alone del Feed.**
   `feed/FeedTabs.tsx` e `screens/FeedScreen.tsx`.
 - **C3 — la pagina del post.** `feed/PostPage.tsx`, dopo aver chiarito col
@@ -325,6 +355,17 @@ Foto dal simulatore di ogni pagina nei due toni → il sì dell'utente →
 `BLACK_YELLOW_ON = true` → OTA del Coordinatore. Nella stessa parte
 `docs/UI.md` («Il tema», «Il look premium», «Il kit delle pagine», la
 barra) è riscritto sulle regole nuove.
+
+Da mostrare all'utente nelle foto, perché sono differenze dalle tavole
+che ha approvato o cose che le tavole non dicevano:
+
+- la scheda del Feed **con tre numeri e con quattro** (una corsa con le
+  calorie): i numeri sono a 17 punti in grassetto, non a 20 come nella
+  tavola (decisione 15). La scelta fra 17 e 20 è sua;
+- la riga delle azioni senza parole (icona e numero) con «Edit & run» a
+  pillola in fondo, su un post proprio e su uno altrui, con e senza
+  «Edit & run»;
+- il tasto giallo pieno nel tono chiaro, col suo bordo scuro (decisione 3).
 
 Da fare nella stessa PR dell'accensione, perché oggi passano solo a
 interruttore spento: riscrivere in `theme/sectionContrast.test.ts` «no

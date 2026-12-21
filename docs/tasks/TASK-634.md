@@ -1,0 +1,258 @@
+# TASK-634 — «Prevenzione»: routine per zona e consigli per evitare infortuni
+
+**Stato**: Parte 0 chiusa il 2026-12-21; A (le due rotazioni nel catalogo) in PR dal 2026-12-22, entra in main subito prima del passo sul server; poi B
+**Fase**: 0 documenti · A due esercizi nel catalogo · B la sezione nell'app (spenta) · C server (post nuovo) · D il post nell'app + privacy · E accensione
+**Branch**: documenti su `docs/TASK-634-part-0` (senza PR: lotto docs del
+Coordinatore) · numeri dal Coordinatore (fork 7), 2026-12-21:
+**TASK-634, ADR-0481, migrazione 0131**
+
+## Obiettivo
+
+Nella modalità Allenamento c'è una sezione «Prevenzione»: cinque routine
+brevi e guidate, una per zona del corpo, e una scheda di consigli per
+evitare infortuni. Nel catalogo della palestra ci sono la rotazione interna
+e quella esterna della spalla. Una routine finita si può pubblicare nel
+Feed.
+
+## Da dove viene
+
+Idea dettata dall'utente il 2026-12-21: «Esercizio rotazione interna
+spalla. Esercizi in una sezione di riabilitazione, come evitare infortuni
+e tips». Filone Training/Nutrition.
+
+## Cosa c'è oggi
+
+- Il catalogo (`gym/catalog.ts`, `gym_catalog.py`, fixture
+  `gym-exercises.json`) non ha né la rotazione interna né quella esterna
+  della spalla; per la cuffia dei rotatori c'è solo `face_pull`.
+- Nessuna sezione di prevenzione o riabilitazione, in nessun documento.
+- Lo stretching (TASK-466, ADR-0378) ha già il motore delle routine
+  guidate: figura animata, secondi o ripetizioni, «Skip», routine salvate
+  (`apps/mobile/src/stretch/`). Fatto da solo, oggi non si salva.
+- La modalità Allenamento (TASK-490, ADR-0398) ha la pagina «Workouts».
+
+## Già deciso dai documenti (non si chiede)
+
+- Interruttore spento finché l'utente non dice sì; nessuna dipendenza
+  nuova; nessun motore di percorso toccato.
+- `gym_catalog.py` è server: il passo sul server viene **prima** dell'OTA
+  che porta gli esercizi nuovi (regola di TASK-618 B).
+- Il testo dei consigli è prudente, senza diagnosi, con la riga «senti un
+  professionista»; ogni testo si approva in chiaro nelle cinque lingue.
+- Un tipo di post nuovo tocca `shared-types` (`index.ts`, `reads.ts`,
+  `fixtureContract`) e i file del Feed: tutti a turno dal Coordinatore.
+  Privacy a turno, dopo il testo approvato.
+
+## Le scelte della parte 0 (una alla volta, con una proposta)
+
+| # | Domanda | Proposta | Risposta |
+|---|---|---|---|
+| D0 | Il nome | «Prevenzione», non «Riabilitazione» (la riabilitazione la prescrive un fisioterapista; rischio con la revisione di Apple) | **«Sì, vai con Prevenzione»** (utente, 2026-12-21) |
+| D1 | Le zone della prima versione | Spalla, ginocchio, schiena bassa, caviglia, anca; una routine per zona, 5–6 esercizi, circa 8 minuti, corpo libero o elastico | **«Sì, queste 5»** (utente, 2026-12-21) |
+| D2 | Dove si entra e come è una routine | Una riga «Prevenzione» nella pagina «Workouts» della modalità Allenamento; dentro, le cinque zone e sotto la scheda dei consigli; routine guidate come lo stretching | **«Sì, così»** (utente, 2026-12-21) |
+| D3 | Cosa resta di una routine finita | Proposta: solo sul telefono («Fatta 3 giorni fa») | **«Anche nel Feed»** (utente, 2026-12-21): serve server, migrazione, ADR, privacy |
+| D4 | Come si pubblica | Interruttore «Post to Feed» a fine routine; proposta: spento di partenza | **«Acceso di partenza»** (utente, 2026-12-21); la privacy lo deve dire |
+| D5 | La scheda dei consigli | Sei consigli fissi + riga finale (sotto) | **«Sì, questi sei»** (utente, 2026-12-21) |
+| D6 | Gli esercizi delle cinque routine | Tabella sotto | **«Sì, vanno bene»** (utente, 2026-12-21) |
+| D7 | I testi in cinque lingue (nomi, consigli, post, privacy) | Tre blocchi, sotto | **«Sì, approvo»** tre volte (utente, 2026-12-21) |
+| D8 | Rotazione esterna: elastico (qui) o cavi (TASK-636) | Un solo esercizio per rotazione, nome generico, guida «elastico o cavo» | **«Sì, uno solo»** (utente, 2026-12-21) |
+
+### I sei consigli (D5, senso approvato; testi finali in D7)
+
+1. Scaldati prima: 5–10 minuti leggeri prima di caricare.
+2. Aumenta poco alla volta: carico o chilometri non più del 10 % circa a
+   settimana.
+3. La tecnica prima del peso: se il movimento si sporca, togli carico.
+4. Riposa: almeno un giorno fra due sedute pesanti sulla stessa zona, e
+   dormi.
+5. Ascolta il dolore: fatica sì, dolore acuto o che resta no: fermati.
+6. Un po' di prevenzione ogni settimana: due routine brevi valgono più di
+   una lunga ogni tanto.
+
+Riga fissa in fondo: «Se hai dolore, senti un medico o un fisioterapista.
+MuW non dà consigli medici.»
+
+### Gli esercizi delle routine (D6, approvati il 2026-12-21)
+
+| Zona | Esercizi |
+|---|---|
+| Spalla | Rotazione esterna con elastico · Rotazione interna con elastico · Aperture con elastico (pull-apart) · Scivolamenti al muro · Y-T-W a pancia in giù · Allungamento del braccio al petto |
+| Ginocchio | Sedia al muro (wall sit) · Ponte glutei · Discesa dal gradino su una gamba · Estensione finale del ginocchio con elastico · Conchiglia (clamshell) · Equilibrio su una gamba |
+| Schiena bassa | Gatto-mucca · Bird dog · Dead bug · Ponte glutei · Plank laterale · Posizione del bambino |
+| Caviglia | Sollevamenti sui polpacci · Equilibrio su una gamba · Cerchi con la caviglia · Flessione del piede con elastico · Camminata su talloni e punte · Allungamento del polpaccio |
+| Anca | Conchiglia (clamshell) · Cambio 90/90 · Allungamento del flessore dell'anca · Passi laterali con elastico · Fire hydrant · Ponte glutei su una gamba |
+
+Esistono già come figure: wall sit, plank laterale, sollevamenti sui
+polpacci. Quasi tutti gli altri chiedono una figura nuova: è la parte più
+lunga della B.
+
+## Testi — blocco 1: la sezione e i consigli (approvati dall'utente il 2026-12-21: «Sì, approvo»)
+
+| # | en | it | de | fr | es | Dove |
+|---|---|---|---|---|---|---|
+| T1 | Prevention | Prevenzione | Prävention | Prévention | Prevención | riga in «Workouts», titolo |
+| T2 | Short routines to help you stay injury-free | Routine brevi per aiutarti a evitare infortuni | Kurze Routinen, die helfen, Verletzungen vorzubeugen | Des routines courtes pour aider à éviter les blessures | Rutinas cortas para ayudarte a evitar lesiones | sotto il titolo |
+| T3 | Shoulder | Spalla | Schulter | Épaule | Hombro | zona |
+| T4 | Knee | Ginocchio | Knie | Genou | Rodilla | zona |
+| T5 | Lower back | Schiena bassa | Unterer Rücken | Bas du dos | Zona lumbar | zona |
+| T6 | Ankle | Caviglia | Sprunggelenk | Cheville | Tobillo | zona |
+| T7 | Hip | Anca | Hüfte | Hanche | Cadera | zona |
+| T8 | {n} exercises · about {min} min | {n} esercizi · circa {min} min | {n} Übungen · ca. {min} Min. | {n} exercices · environ {min} min | {n} ejercicios · unos {min} min | sul riquadro della zona |
+| T9 | Not done yet | Mai fatta | Noch nie gemacht | Pas encore faite | Aún sin hacer | sul riquadro |
+| T10 | Done today | Fatta oggi | Heute gemacht | Faite aujourd'hui | Hecha hoy | sul riquadro |
+| T11 | Done {n} days ago | Fatta {n} giorni fa | Vor {n} Tagen gemacht | Faite il y a {n} jours | Hecha hace {n} días | sul riquadro (1 giorno: «yesterday / ieri / gestern / hier / ayer») |
+| T12 | Start | Inizia | Starten | Commencer | Empezar | il tasto |
+| T13 | How to avoid injuries | Come evitare infortuni | Verletzungen vorbeugen | Comment éviter les blessures | Cómo evitar lesiones | titolo della scheda |
+| T14 | Warm up first: 5–10 easy minutes before you load. | Scaldati prima: 5–10 minuti leggeri prima di caricare. | Erst aufwärmen: 5–10 lockere Minuten vor der Belastung. | Échauffe-toi d'abord : 5 à 10 minutes faciles avant de charger. | Calienta primero: 5–10 minutos suaves antes de cargar. | consiglio 1 |
+| T15 | Build up slowly: add no more than about 10% load or distance a week. | Aumenta poco alla volta: non più del 10 % circa di carico o distanza a settimana. | Langsam steigern: höchstens etwa 10 % mehr Last oder Strecke pro Woche. | Augmente peu à peu : pas plus d'environ 10 % de charge ou de distance par semaine. | Aumenta poco a poco: no más de un 10 % de carga o distancia por semana. | consiglio 2 |
+| T16 | Technique before weight: if your form slips, take weight off. | La tecnica prima del peso: se il movimento si sporca, togli carico. | Technik vor Gewicht: Wird die Ausführung unsauber, nimm Gewicht weg. | La technique avant la charge : si le geste se dégrade, enlève du poids. | La técnica antes que el peso: si el gesto se estropea, quita carga. | consiglio 3 |
+| T17 | Rest: leave at least a day between two hard sessions on the same area, and sleep well. | Riposa: almeno un giorno fra due sedute pesanti sulla stessa zona, e dormi bene. | Erhol dich: mindestens ein Tag zwischen zwei harten Einheiten für denselben Bereich, und schlaf gut. | Repose-toi : au moins un jour entre deux séances dures sur la même zone, et dors bien. | Descansa: al menos un día entre dos sesiones duras de la misma zona, y duerme bien. | consiglio 4 |
+| T18 | Listen to pain: tiredness is fine; sharp pain, or pain that stays, is not. Stop. | Ascolta il dolore: la fatica va bene; un dolore acuto, o che resta, no. Fermati. | Hör auf Schmerzen: Müdigkeit ist in Ordnung; stechender oder bleibender Schmerz nicht. Hör auf. | Écoute la douleur : la fatigue, oui ; une douleur vive, ou qui dure, non. Arrête-toi. | Escucha el dolor: el cansancio está bien; un dolor agudo, o que no se va, no. Para. | consiglio 5 |
+| T19 | A little every week: two short routines beat one long one now and then. | Un po' ogni settimana: due routine brevi valgono più di una lunga ogni tanto. | Jede Woche ein wenig: Zwei kurze Routinen sind besser als ab und zu eine lange. | Un peu chaque semaine : deux routines courtes valent mieux qu'une longue de temps en temps. | Un poco cada semana: dos rutinas cortas valen más que una larga de vez en cuando. | consiglio 6 |
+| T20 | If you feel pain, see a doctor or a physiotherapist. MuW does not give medical advice. | Se hai dolore, senti un medico o un fisioterapista. MuW non dà consigli medici. | Bei Schmerzen wende dich an eine Ärztin, einen Arzt oder die Physiotherapie. MuW gibt keine medizinischen Ratschläge. | En cas de douleur, consulte un médecin ou un kinésithérapeute. MuW ne donne pas de conseils médicaux. | Si sientes dolor, consulta a un médico o a un fisioterapeuta. MuW no da consejos médicos. | riga fissa, in fondo alla scheda e a ogni routine |
+
+
+## Testi — blocco 2: i nomi degli esercizi e le due guide del catalogo (approvati dall'utente il 2026-12-21: «Sì, approvo»)
+
+Già tradotti e riusati così come sono: «Glute bridge», «Wall sit» (it
+«Sedia al muro»), «Side plank», «Standing calf raise» (catalogo palestra);
+«Calf stretch», «Hip flexor stretch», «Child's pose» (stretching). N1 e N2
+sono anche i nomi nel catalogo della palestra (parte A). Le righe «come si
+fa» degli altri esercizi arrivano con le schermate della parte B.
+
+| # | en | it | de | fr | es |
+|---|---|---|---|---|---|
+| N1 | Shoulder internal rotation | Rotazione interna della spalla | Schulter-Innenrotation | Rotation interne de l'épaule | Rotación interna de hombro |
+| N2 | Shoulder external rotation | Rotazione esterna della spalla | Schulter-Außenrotation | Rotation externe de l'épaule | Rotación externa de hombro |
+| N3 | Band pull-apart | Aperture con elastico | Band Pull-Apart | Écarté à l'élastique | Aperturas con banda |
+| N4 | Wall slide | Scivolamenti al muro | Wall Slides | Glissés au mur | Deslizamientos en la pared |
+| N5 | Prone Y-T-W | Y-T-W a pancia in giù | Y-T-W in Bauchlage | Y-T-W sur le ventre | Y-T-W boca abajo |
+| N6 | Cross-body shoulder stretch | Allungamento della spalla al petto | Schulterdehnung vor der Brust | Étirement de l'épaule bras croisé | Estiramiento de hombro cruzado |
+| N7 | Single-leg step-down | Discesa dal gradino su una gamba | Einbeiniger Step-Down | Descente de marche sur une jambe | Descenso de escalón a una pierna |
+| N8 | Terminal knee extension | Estensione finale del ginocchio | Terminale Kniestreckung | Extension terminale du genou | Extensión terminal de rodilla |
+| N9 | Clamshell | Conchiglia | Muschel | Clamshell | Almeja |
+| N10 | Single-leg balance | Equilibrio su una gamba | Einbeinstand | Équilibre sur une jambe | Equilibrio a una pierna |
+| N11 | Cat-cow | Gatto-mucca | Katze-Kuh | Chat-vache | Gato-vaca |
+| N12 | Bird dog | Bird dog | Bird Dog | Bird dog | Bird dog |
+| N13 | Dead bug | Dead bug | Dead Bug | Dead bug | Dead bug |
+| N14 | Ankle circles | Cerchi con la caviglia | Fußkreisen | Cercles de cheville | Círculos de tobillo |
+| N15 | Band ankle dorsiflexion | Flessione del piede con elastico | Fußheben mit Band | Flexion du pied à l'élastique | Flexión dorsal del tobillo con banda |
+| N16 | Heel and toe walk | Camminata su talloni e punte | Fersen- und Zehengang | Marche sur talons et pointes | Caminar de talones y de puntas |
+| N17 | 90/90 hip switch | Cambio 90/90 | 90/90-Hüftwechsel | Rotation de hanches 90/90 | Cambio de cadera 90/90 |
+| N18 | Lateral band walk | Passi laterali con elastico | Seitwärtsschritte mit Band | Pas latéraux à l'élastique | Pasos laterales con banda |
+| N19 | Fire hydrant | Fire hydrant | Fire Hydrant | Fire hydrant | Hidrante |
+| N20 | Single-leg glute bridge | Ponte glutei su una gamba | Einbeinige Glute Bridge | Pont fessier sur une jambe | Puente de glúteos a una pierna |
+| G1 | Fix a band at elbow height and stand side-on, working arm nearest to it, elbow bent 90° at your side. | Fissa un elastico all'altezza del gomito e mettiti di fianco, il braccio che lavora dal lato dell'elastico, gomito a 90° contro il fianco. | Befestige ein Band auf Ellbogenhöhe und stell dich seitlich, der arbeitende Arm am Band, Ellbogen 90° am Körper. | Fixe un élastique à hauteur du coude et place-toi de profil, le bras qui travaille côté élastique, coude à 90° contre le flanc. | Fija una banda a la altura del codo y ponte de lado, el brazo que trabaja junto a la banda, codo a 90° pegado al costado. |
+| G2 | Pull your hand in across your belly, elbow glued to your side. | Porta la mano verso la pancia, il gomito resta incollato al fianco. | Zieh die Hand vor den Bauch, der Ellbogen bleibt am Körper. | Ramène la main vers le ventre, le coude reste collé au flanc. | Lleva la mano hacia el abdomen, el codo sigue pegado al costado. |
+| G3 | Let it go back slowly. | Torna indietro piano. | Geh langsam zurück. | Reviens lentement. | Vuelve despacio. |
+| G4 | Light resistance: your body must not twist. | Resistenza leggera: il busto non deve ruotare. | Leichter Widerstand: Der Oberkörper dreht nicht mit. | Résistance légère : le buste ne doit pas tourner. | Resistencia ligera: el tronco no debe girar. |
+| G5 | Fix a band at elbow height and stand side-on, working arm farthest from it, elbow bent 90° at your side. | Fissa un elastico all'altezza del gomito e mettiti di fianco, il braccio che lavora dal lato opposto, gomito a 90° contro il fianco. | Befestige ein Band auf Ellbogenhöhe und stell dich seitlich, der arbeitende Arm vom Band abgewandt, Ellbogen 90° am Körper. | Fixe un élastique à hauteur du coude et place-toi de profil, le bras qui travaille du côté opposé, coude à 90° contre le flanc. | Fija una banda a la altura del codo y ponte de lado, el brazo que trabaja en el lado opuesto, codo a 90° pegado al costado. |
+| G6 | Turn your hand outward, away from your belly, elbow glued to your side. | Ruota la mano verso l'esterno, lontano dalla pancia, il gomito resta incollato al fianco. | Dreh die Hand nach außen, weg vom Bauch, der Ellbogen bleibt am Körper. | Tourne la main vers l'extérieur, loin du ventre, le coude reste collé au flanc. | Gira la mano hacia fuera, lejos del abdomen, el codo sigue pegado al costado. |
+| G7 | Come back slowly. | Torna indietro piano. | Geh langsam zurück. | Reviens lentement. | Vuelve despacio. |
+| G8 | Light resistance: stop if your shoulder pinches. | Resistenza leggera: fermati se la spalla pizzica. | Leichter Widerstand: Hör auf, wenn es in der Schulter zwickt. | Résistance légère : arrête si l'épaule pince. | Resistencia ligera: para si el hombro pellizca. |
+
+### Rotazione esterna: due testi approvati — sciolto da D8, vedi sotto
+
+Il 2026-12-21 l'utente ha approvato anche, in TASK-636, nome e guida di
+`cable_external_rotation` («Cable external rotation» / «Extrarotazione ai
+cavi», guida alla puleggia; testo in `out/gym-guide-cables/guides.md` del
+checkout principale, «Sì, approvo»). TASK-636 ha poi lasciato l'esercizio a
+TASK-634 (Coordinatore, 2026-12-21). Qui sopra N2 e G5–G8 sono la versione
+con l'elastico, approvata in questa sessione. Quale dei due vale nel
+catalogo (o se servono tutti e due) lo sceglie l'utente: domanda dopo il
+blocco 3.
+
+### G1 e G5 dopo D8 (approvati dall'utente il 2026-12-21: «Sì, uno solo»)
+
+Sostituiscono G1 e G5 della tabella sopra; G2–G4 e G6–G8 restano. Il nome
+«Extrarotazione ai cavi» di TASK-636 non si usa.
+
+| # | en | it | de | fr | es |
+|---|---|---|---|---|---|
+| G1 | Fix a band, or set a cable, at elbow height and stand side-on, working arm nearest to it, elbow bent 90° at your side. | Fissa un elastico, o regola un cavo, all'altezza del gomito e mettiti di fianco, il braccio che lavora da quel lato, gomito a 90° contro il fianco. | Befestige ein Band oder stell einen Kabelzug auf Ellbogenhöhe ein und stell dich seitlich, der arbeitende Arm zur Zugseite, Ellbogen 90° am Körper. | Fixe un élastique, ou règle une poulie, à hauteur du coude et place-toi de profil, le bras qui travaille de ce côté, coude à 90° contre le flanc. | Fija una banda, o ajusta una polea, a la altura del codo y ponte de lado, el brazo que trabaja de ese lado, codo a 90° pegado al costado. |
+| G5 | Fix a band, or set a cable, at elbow height and stand side-on, working arm farthest from it, elbow bent 90° at your side. | Fissa un elastico, o regola un cavo, all'altezza del gomito e mettiti di fianco, il braccio che lavora dal lato opposto, gomito a 90° contro il fianco. | Befestige ein Band oder stell einen Kabelzug auf Ellbogenhöhe ein und stell dich seitlich, der arbeitende Arm auf der abgewandten Seite, Ellbogen 90° am Körper. | Fixe un élastique, ou règle une poulie, à hauteur du coude et place-toi de profil, le bras qui travaille du côté opposé, coude à 90° contre le flanc. | Fija una banda, o ajusta una polea, a la altura del codo y ponte de lado, el brazo que trabaja en el lado opuesto, codo a 90° pegado al costado. |
+
+### G1 e G5 accorciati (approvati dall'utente il 2026-12-22: «Sì, approvo»)
+
+`moves.test.ts` vuole ogni riga di guida entro 110 caratteri: la prima riga
+approvata dopo D8 era più lunga in tutte le lingue. Questi sono i testi che
+valgono nell'app; G2–G4 e G6–G8 restano.
+
+| # | en | it | de | fr | es |
+|---|---|---|---|---|---|
+| G1 | Band or cable at elbow height. Stand side-on, working arm next to it, elbow at 90° by your side. | Elastico o cavo ad altezza gomito. Di fianco, il braccio che lavora da quel lato, gomito a 90° al fianco. | Band oder Kabelzug auf Ellbogenhöhe. Seitlich stehen, der arbeitende Arm zur Zugseite, Ellbogen 90° am Körper. | Élastique ou poulie à hauteur du coude. De profil, le bras qui travaille de ce côté, coude à 90° au flanc. | Banda o polea a la altura del codo. De lado, el brazo que trabaja de ese lado, codo a 90° pegado al costado. |
+| G5 | Band or cable at elbow height. Stand side-on, working arm away from it, elbow at 90° by your side. | Elastico o cavo ad altezza gomito. Di fianco, il braccio che lavora dal lato opposto, gomito a 90° al fianco. | Band oder Kabelzug auf Ellbogenhöhe. Seitlich stehen, der arbeitende Arm abgewandt, Ellbogen 90° am Körper. | Élastique ou poulie à hauteur du coude. De profil, le bras qui travaille à l'opposé, coude à 90° au flanc. | Banda o polea a la altura del codo. De lado, el brazo que trabaja en el lado opuesto, codo a 90° al costado. |
+
+## Testi — blocco 3: il post e la privacy (approvati dall'utente il 2026-12-21: «Sì, approvo»)
+
+«Post to Feed» è già tradotto (TASK-546) e si riusa. {zone} è uno dei
+cinque nomi T3–T7.
+
+| # | en | it | de | fr | es | Dove |
+|---|---|---|---|---|---|---|
+| P1 | Routine done | Routine finita | Routine geschafft | Routine terminée | Rutina terminada | titolo a fine routine |
+| P2 | People who see your posts will see the body area and the exercises. | Chi vede i tuoi post vedrà la zona del corpo e gli esercizi. | Wer deine Beiträge sieht, sieht den Körperbereich und die Übungen. | Les personnes qui voient tes posts verront la zone du corps et les exercices. | Quien ve tus publicaciones verá la zona del cuerpo y los ejercicios. | sotto l'interruttore «Post to Feed» (acceso di partenza) |
+| P3 | Prevention · {zone} · {min} min | Prevenzione · {zone} · {min} min | Prävention · {zone} · {min} Min. | Prévention · {zone} · {min} min | Prevención · {zone} · {min} min | riga del post nel Feed |
+| P4 | A Prevention routine is posted to the Feed when you finish it, unless you turn «Post to Feed» off. The post shows the body area, the exercises and how long it took to the people who can see your posts. With the switch off, the routine stays on your phone only. | Una routine di Prevenzione viene pubblicata nel Feed quando la finisci, a meno che tu non spenga «Pubblica nel Feed». Il post mostra la zona del corpo, gli esercizi e la durata a chi può vedere i tuoi post. Con l'interruttore spento, la routine resta solo sul tuo telefono. | Eine Präventions-Routine wird im Feed gepostet, wenn du sie beendest, außer du schaltest «Im Feed posten» aus. Der Beitrag zeigt den Körperbereich, die Übungen und die Dauer allen, die deine Beiträge sehen können. Ist der Schalter aus, bleibt die Routine nur auf deinem Handy. | Une routine de Prévention est publiée dans le Feed quand tu la termines, sauf si tu désactives «Publier dans le Feed». Le post montre la zone du corps, les exercices et la durée aux personnes qui peuvent voir tes posts. Si l'interrupteur est désactivé, la routine reste uniquement sur ton téléphone. | Una rutina de Prevención se publica en el Feed cuando la terminas, salvo que apagues «Publicar en el Feed». La publicación muestra la zona del cuerpo, los ejercicios y la duración a quienes pueden ver tus publicaciones. Con el interruptor apagado, la rutina se queda solo en tu teléfono. | pagina della privacy (app e sito), a turno |
+
+## Parti
+
+- **A — Due esercizi nel catalogo** (S): `shoulder_internal_rotation` e
+  `shoulder_external_rotation` (gruppo spalle, con carico: elastico o
+  cavo), nomi e guida in cinque lingue, figura, muscolo. App + fixture +
+  `gym_catalog.py`; passo sul server prima dell'OTA.
+- **B — La sezione nell'app** (L, solo app, OTA, spenta): la riga in
+  «Workouts», la pagina con le cinque zone, le routine guidate sul motore
+  dello stretching, le figure nuove, la scheda dei consigli, «Fatta N
+  giorni fa» sul telefono. Interruttore `PREVENTION_ON = false`.
+- **C — Server** (M): il tipo di post della routine finita, migrazione
+  0131, contratto in `shared-types`, ADR-0481. Passo sul server col sì
+  dell'utente.
+- **D — Il post nell'app + privacy** (M): «Post to Feed» acceso di
+  partenza a fine routine, la tessera nel Feed, i testi di privacy a turno.
+- **E — Accensione**: PR a parte col sì dell'utente, poi OTA.
+
+## Criteri di accettazione (parte 0)
+
+- [x] D6 e D7 hanno la risposta dell'utente scritta in tabella.
+- [x] ADR-0481 è in «Voci nuove» di `docs/DECISIONS.md` con la sua riga
+      nell'«Indice».
+- [ ] La lista dei file della parte A è stata mandata al Coordinatore.
+
+## File toccati
+
+Parte 0: `docs/tasks/TASK-634.md` (nuovo); a chiusura, la voce ADR-0481 in
+`docs/DECISIONS.md` e la riga in `docs/INDEX.md`.
+
+Parti A–E: lista da mandare al Coordinatore prima del codice. Condivisi
+della palestra: `gym/catalog.ts`, `gym/moves.ts`, `gym/muscles.ts`,
+`gym/guides/*.ts`, `services/api/shaperoute_api/gym_catalog.py`,
+`packages/shared-types/fixtures/gym-exercises.json`.
+
+«Turno catalogo» (Coordinatore, 2026-12-21): questi file si toccano uno
+alla volta, il turno si chiede quando la parte A è pronta. TASK-636 (scheda
+dell'esercizio più ricca + quattro esercizi di spalle ai cavi) lavora sugli
+stessi file; le due rotazioni della spalla restano di TASK-634.
+
+## Fuori scope
+
+- Programmi di riabilitazione dopo un infortunio, diagnosi, domande sul
+  dolore: non è un'app medica.
+- Routine di prevenzione create o modificate dall'utente (si vedrà dopo la
+  prima versione).
+- Promemoria e notifiche per le routine.
+- Il Coach che propone una routine di prevenzione (TASK-491).
+
+## Dove si riparte
+
+Parte A: PR di `feat/TASK-634-a-shoulder-rotations` (scala L-XS, figura di
+fronte al cavo, muscoli: deltoide anteriore per l'interna, posteriore per
+l'esterna — scelte dell'agente su delega). Resta: CI verde, «pronta» al
+Coordinatore, che la unisce subito prima del passo 54 (server prima
+dell'OTA); la figura non è stata vista nel simulatore. Poi parte B: lista
+dei file al Coordinatore, le righe «come si fa» degli altri esercizi da
+approvare con le schermate.
+
+## Esito
+
+*(a fine task)*

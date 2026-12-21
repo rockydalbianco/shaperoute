@@ -60,8 +60,8 @@ function fakes(access: CalendarAccess = "granted") {
   return { phone, keeper, read, events, asked: () => asked, kept: () => kept };
 }
 
-function show(made: ReturnType<typeof fakes>, more: { enabled?: boolean } = {}) {
-  return render(
+async function show(made: ReturnType<typeof fakes>, more: { enabled?: boolean } = {}) {
+  return await render(
     <CalendarEntry
       enabled={more.enabled ?? true}
       available
@@ -77,24 +77,24 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-test("with the feature off there is no entry", () => {
+test("with the feature off there is no entry", async () => {
   const made = fakes();
-  show(made, { enabled: false });
+  await show(made, { enabled: false });
   expect(screen.queryByTestId("apps-devices-calendar")).toBeNull();
   expect(made.asked()).toBe(0);
 });
 
-test("in an app built without the calendar there is no entry", () => {
+test("in an app built without the calendar there is no entry", async () => {
   const made = fakes();
-  render(
+  await render(
     <CalendarEntry enabled available={false} phone={made.phone} keeper={made.keeper} />,
   );
   expect(screen.queryByTestId("apps-devices-calendar")).toBeNull();
 });
 
-test("off at first: the switch, and the phone not asked", () => {
+test("off at first: the switch, and the phone not asked", async () => {
   const made = fakes();
-  show(made);
+  await show(made);
   expect(screen.getByText("Calendar")).toBeTruthy();
   expect(screen.getByTestId("calendar-switch").props.value).toBe(false);
   expect(screen.queryByText("Add past activities too")).toBeNull();
@@ -104,7 +104,7 @@ test("off at first: the switch, and the phone not asked", () => {
 
 test("turned on: the phone is asked once and the calendar is written", async () => {
   const made = fakes();
-  show(made);
+  await show(made);
   fireEvent(screen.getByTestId("calendar-switch"), "valueChange", true);
   await waitFor(() =>
     expect(screen.getByText("Remove everything from the calendar")).toBeTruthy(),
@@ -119,7 +119,7 @@ test("turned on: the phone is asked once and the calendar is written", async () 
 
 test("the phone says no: the switch stays off and the way out is said", async () => {
   const made = fakes("blocked");
-  show(made);
+  await show(made);
   fireEvent(screen.getByTestId("calendar-switch"), "valueChange", true);
   await waitFor(() =>
     expect(
@@ -135,7 +135,7 @@ test("the phone says no: the switch stays off and the way out is said", async ()
 test("the history: the number is asked first, then written with the yes", async () => {
   const made = fakes();
   const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
-  show(made);
+  await show(made);
   fireEvent(screen.getByTestId("calendar-switch"), "valueChange", true);
   await waitFor(() => expect(screen.getByText("Add past activities too")).toBeTruthy());
   fireEvent.press(screen.getByText("Add past activities too"));
@@ -154,7 +154,7 @@ test("the history: the number is asked first, then written with the yes", async 
 test("«Remove everything» asks, then the calendar is gone and the switch off", async () => {
   const made = fakes();
   const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
-  show(made);
+  await show(made);
   fireEvent(screen.getByTestId("calendar-switch"), "valueChange", true);
   await waitFor(() =>
     expect(screen.getByText("Remove everything from the calendar")).toBeTruthy(),

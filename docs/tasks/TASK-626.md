@@ -1,10 +1,9 @@
 # TASK-626 — I passaggi in auto per l'uscita di gruppo
 
-**Stato**: In corso · parte 0 (solo documenti) chiusa il 2026-12-21: le
-cinque scelte dell'utente, i testi e la frase della privacy approvati sono
-scritti qui; prossimo: la parte A (server, migrazione 0129) dopo TASK-610
-B2, TASK-612 B e TASK-616 B in `main` e col via del Coordinatore sulla
-lista dei file.
+**Stato**: In corso · parte 0 chiusa il 2026-12-21; parte A (server,
+migrazione 0129) = PR #2387 in bozza (2026-12-21), «pronta» al Coordinatore
+quando la CI è verde, poi un passo del server col sì dell'utente; prossimo:
+la parte B (app) dopo TASK-610 B2, TASK-612 B e TASK-616 B in `main`.
 **Fase**: 5 · **Branch**: `docs/TASK-626-part-0` (spinto senza PR, nel lotto
 del Coordinatore)
 **ADR**: ADR-0478 (accettata il 2026-12-21; numero dal Coordinatore, fork 7, 2026-12-19) ·
@@ -86,9 +85,11 @@ group_run_rides                                   (migrazione 0129)
 - `PUT /group-runs/{id}/ride` `{ kind, seats? }`: crea o cambia la propria;
   422 se non va, se annullata, cominciata o finita; 403 se non membro (D1).
 - `DELETE /group-runs/{id}/ride`: due volte è una.
-- Il corpo dell'uscita (`GET /group-runs/{id}`) porta `rides` solo a chi va:
-  `{ drivers: [{person, seats}], need: [person], my_ride }`; a chi non va
-  niente (il campo manca, non un elenco vuoto: l'app di prima lo ignora).
+- `GET /group-runs/{id}/rides`, una rotta a parte (precisazione del
+  2026-12-21, parte A): `{ status, may_ride, drivers, looking, mine }`, ogni
+  riga `{ person, kind, seats, mine }`; a un membro che non va elenchi vuoti
+  e `may_ride: false`; fuori dal gruppo 403; un'uscita non vista 404. Come
+  il meteo di TASK-616: `group_runs.py` cambia solo di due `DELETE`.
 
 ### 3. Chi vede che cosa (D1, risposta dell'utente del 2026-12-19)
 

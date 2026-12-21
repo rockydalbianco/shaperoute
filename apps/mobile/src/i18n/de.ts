@@ -5588,6 +5588,10 @@ export const DE: Table = {
   "Takeoff time": "Startzeit",
   Wing: "Schirm",
   // end of TASK-617
+  // TASK-633: src/gym/WorkoutBar.tsx, WorkoutScreen.tsx (approved 2026-12-21)
+  "Minimize workout": "Training minimieren",
+  "Back to workout": "Zurück zum Training",
+  // end of TASK-633
   // TASK-592 E1: the cheer from the Live map (texts approved 2026-12-08 and 2026-12-20)
   Cheer: "Anfeuern",
   "Bravo!": "Bravo!",
@@ -5644,6 +5648,35 @@ export const DE: Table = {
   "up to {altitude}": "bis {altitude}",
   "last {date}": "zuletzt {date}",
   // end of TASK-625 B
+  // TASK-637: the shopping list of «My plan» (texts approved 2026-12-21)
+  "Shopping list": "Einkaufsliste",
+  "Whole week": "Ganze Woche",
+  "From today": "Ab heute",
+  "Nothing to buy: your plan is empty.": "Nichts zu kaufen: Dein Plan ist leer.",
+  "Nothing to buy from today to Sunday.":
+    "Von heute bis Sonntag gibt es nichts zu kaufen.",
+  "Added up from your plan as you wrote it. Ticks clear on Monday.":
+    "Aus deinem Plan zusammengezählt, so wie du ihn geschrieben hast. Die Häkchen werden am Montag gelöscht.",
+  // end of TASK-637
+  // TASK-624 B: the body measurements on the weight page (approved 2026-12-18)
+  Measurements: "Körpermaße",
+  "Waist@@measure": "Taille",
+  "Hips@@measure": "Hüfte",
+  "Chest@@measure": "Brust",
+  "Arm@@measure": "Oberarm",
+  "Thigh@@measure": "Oberschenkel",
+  "Add measurements": "Maße hinzufügen",
+  "No measurements yet": "Noch keine Maße",
+  "Write only the ones you want.": "Trag nur die ein, die du möchtest.",
+  "Write a measurement between {min} and {max}.":
+    "Gib ein Maß zwischen {min} und {max} ein.",
+  "Since your first measurement, {date}": "Seit deiner ersten Messung, {date}",
+  "One measurement so far: the line starts with the next.":
+    "Bisher nur eine Messung: Die Linie beginnt mit der nächsten.",
+  "All measurements": "Alle Messungen",
+  "Delete this measurement?": "Diese Messung löschen?",
+  "{value}, {change} since the first": "{value}, {change} seit der ersten",
+  // end of TASK-624 B
   // src/calendar/CalendarEntry.tsx (TASK-635, ADR-0482: texts approved by the
   // user on 2026-12-21)
   "Your plans and activities in your phone's calendar":

@@ -81,6 +81,9 @@ totali «di sempre» sono veri dal primo giorno.
    nel «From a file» del «+» del Feed, una voce «Import several flights»
    sotto «From a file»; al più **100 file** per volta; solo IGC (GPX/FIT degli altri sport no,
    per ora).
+   **Risposta dell'utente (2026-12-22): «Sì»** — voce «Import several
+   flights» sotto «From a file», in «My activities» e nel «+» del Feed;
+   al più 100 file per volta; solo IGC.
 2. **Chi li vede e il Feed.** Proposta: tutti «Only me», mai nel Feed,
    nessuna notifica agli amici; si cambiano uno per uno dal volo, come
    oggi.

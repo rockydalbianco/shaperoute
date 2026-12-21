@@ -1,9 +1,8 @@
 # TASK-614 — «Recenti» e «Come ieri» nel diario di «Nutrition»
 
 **Stato**: In corso · parte 0 chiusa il 2026-12-16 (tre scelte e i testi
-approvati dall'utente, qui sotto); A in bozza #2329 senza le chiavi i18n;
-prossimo: il turno i18n (dopo H2b → G4 → 615), le foto dal simulatore a
-turno, poi «pronta»
+approvati dall'utente, qui sotto); A pronta #2329 (26d6a789), foto approvate;
+prossimo: merge del Coordinatore, OTA col sì dell'utente, prova sul telefono
 **Fase**: 5 · **Branch**: `docs/TASK-614-part-0` (spinto senza PR, nel
 lotto del Coordinatore); il codice in `feat/TASK-614-a-recent-foods`
 **ADR**: nessuno nuovo: è una parte del diario di ADR-0397 e ne segue le
@@ -179,6 +178,14 @@ apps/mobile/src/i18n/it.ts, de.ts, fr.ts, es.ts   (al turno della coda)
   ritirata lo stesso giorno); guardie dei testi verdi.
 - 2026-12-16: bozza #2329 (c74d16b1). Test toccati, guardie, tsc, eslint
   e prettier verdi in locale; `tables.test.ts` aspetta le chiavi.
+- 2026-12-17…21: chiavi i18n al turno (681fd332); `main` unito più volte
+  per i blocchi i18n degli altri task (tenuti tutti, 614 per ultimo).
+- 2026-12-21: foto dal simulatore (iPhone 17, turno del Coordinatore) in
+  `out/TASK-614/foto/`: «Recenti» it/en, «Come ieri» it/en, colazione dopo
+  il tocco. Approvate dall'utente («Sì, approvo»). Bozza tolta: #2329
+  pronta a 26d6a789. Restano il merge, l'OTA col sì dell'utente e la prova
+  sul telefono (un pasto vuoto il giorno dopo uno scritto: «Come ieri»;
+  «Aggiungi cibo» senza scrivere: «Recenti»).
 
 ## Esito
 

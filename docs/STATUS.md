@@ -104,7 +104,7 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 - **TASK-614 — «Recenti» e «Come ieri» nel diario di «Nutrition»** ·
   parte di ADR-0397, nessuna ADR nuova; parte 0 (solo documenti) chiusa il
   2026-12-16: tre scelte e testi approvati dall'utente. Prossimo: A (solo
-  app) in bozza #2329, aspetta il turno i18n e le foto, poi OTA.
+  app) pronta #2329 con foto approvate; poi OTA e prova sul telefono.
   File: — · `tasks/TASK-614.md`
 - **TASK-605 — Sport nuovi adatti alla forma** · ADR-0471; parte 0
   (solo documenti) chiusa il 2026-12-10, sette scelte e testi approvati:

@@ -89,7 +89,7 @@ Solo fatti, come tutta la mappa (ADR-0400): la stella dice «è mio», mai
 
 ## Testi (da approvare dall'utente, cinque colonne)
 
-Bozza: si completa con le risposte (5 e 6 solo se scelte).
+Il testo 5 (fila vuota) è uscito con la risposta 5; il 6 resta (risposta 6).
 
 | # | Dove | en | it | de | fr | es |
 |---|---|---|---|---|---|---|
@@ -97,7 +97,6 @@ Bozza: si completa con le risposte (5 e 6 solo se scelte).
 | 2 | Stella piena (etichetta) | Remove from my takeoffs | Togli dai miei decolli | Aus meinen Startplätzen entfernen | Retirer de mes décos | Quitar de mis despegues |
 | 3 | La fila sopra la mappa | My takeoffs | I miei decolli | Meine Startplätze | Mes décos | Mis despegues |
 | 4 | Al limite | You can keep up to 10 takeoffs. | Puoi tenere al massimo 10 decolli. | Du kannst bis zu 10 Startplätze behalten. | Tu peux garder jusqu'à 10 décos. | Puedes guardar hasta 10 despegues. |
-| 5 | Fila vuota (solo se scelta) | Tap ☆ on a takeoff to keep it here. | Tocca ☆ su un decollo per tenerlo qui. | Tippe bei einem Startplatz auf ☆, um ihn hier zu behalten. | Touche ☆ sur un déco pour le garder ici. | Toca ☆ en un despegue para guardarlo aquí. |
 | 6 | Decollo tolto da OSM | This takeoff is no longer on OpenStreetMap. | Questo decollo non è più su OpenStreetMap. | Dieser Startplatz ist nicht mehr auf OpenStreetMap. | Ce déco n'est plus sur OpenStreetMap. | Este despegue ya no está en OpenStreetMap. |
 
 Già tradotti e riusati: «Unnamed takeoff», «Takeoffs». Le parole dei
@@ -192,3 +191,6 @@ test toccati, `tsc` e le guardie dei testi; la suite intera in CI.
    nella fila col nome salvato; toccato, la mappa va al punto salvato e la
    scheda (404 da `GET /flying-sites/{id}`) mostra il testo 6 e la stella
    per toglierlo.
+7. **«Ready to fly»** (2026-12-22): «Sì, solo mappa» — la fila solo sulla
+   mappa dei decolli (Modal e scheda «Takeoffs» della modalità parapendio);
+   in «Ready to fly» eventualmente un task a sé.

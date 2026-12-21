@@ -2310,19 +2310,27 @@ mostra il totale dei colpi né lo scarto dal par (la scheda non dice se i
 par delle buche giocate sono tutti noti); si vede alla prova sul polso se
 serve.
 
-Difetto visto, fuori dalla lista (segnalato al Coordinatore): un tocco del
-polso che il telefono rifiuta non riceve una scheda di ritorno
-(`useWatchMatch.ts` la manda solo se la partita cambia), quindi il polso
-resta sbagliato fino al cambiamento dopo (un terzo giallo; «buca
-successiva» all'ultima buca di un giro da 9).
+Difetto visto e corretto (via del Coordinatore, 2026-12-22): un messaggio
+del polso che non cambia la partita non riceveva una scheda di ritorno
+(`useWatchMatch.ts` la mandava solo se la partita cambia), quindi il polso
+restava sbagliato fino al cambiamento dopo: un terzo giallo, un tocco già
+contato, un «Undo» del polso arrivato dopo un tocco del telefono. PR
+**#2424** (2a6602c8, ramo `fix/TASK-552-f5-watch-card-after-refused-tap`,
+solo `useWatchMatch.ts` e il suo test): in quei casi il telefono rimanda
+la scheda com'è. Rettifica: «buca successiva» all'ultima buca di un giro
+da 9, segnalata come secondo caso, andava già bene (`goToHole` dà sempre
+un giro nuovo, lo schermo lo salva e la scheda riparte con la buca 9); un
+test lo fissa. I test nuovi non sono girati sul Mac: li fa girare la CI.
 
 **Dove si riparte (2026-12-22)**: F1, F1b, F1c, F2a, F4 (telefono e
 `WatchCore`) in `main`. F2b #2328 «pronta» 352fbb13 e F4c #2415 (328ee78e)
 le unisce il Coordinatore, l'orologio dopo AirPods (627) e calendario
 (635); #2203 (586 B2, stesso `WorkoutManager.swift`) si riallinea dopo.
-Restano: (1) «#2415 pronta» quando la sua CI è verde; (2) se il
-Coordinatore dà il via, la riga che rimanda la scheda al polso anche
-quando il telefono rifiuta un tocco; (3) la build nativa (taglio chiesto
+#2328 è in `main` (4370f988); #2415 armata dal Coordinatore, si unisce al
+verde. Restano: (1) #2415 in `main` (se il job mobile cade su
+`watchTexts.test.ts`, riscrivere i `Localizable.strings` con
+`scripts/watch-texts.sh`); (2) #2424 «pronta» 2a6602c8 al verde;
+(3) la build nativa (taglio chiesto
 dall'utente il 2026-12-22), la prova sul polso con un iPhone vero,
 l'accensione `WATCH_MATCH_ON` coi sei sport, poi OTA: ogni passo col sì
 dell'utente, chiesto dal Coordinatore; (4) F3 Wear OS dopo la build Wear.

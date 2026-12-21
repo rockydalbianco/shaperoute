@@ -4721,7 +4721,8 @@ la pagina dei contatti.
   contatti `https://getmuw.app/live/#c.<token>`; i contatti avvisati la
   vedono 24 ore dopo l'avviso (solo loro, vedi sotto); i contatti di MuW la possono aprire nell'app
   (`live_share_recipients`), la ricevono in chat dove la conversazione è
-  aperta e hanno la push `safety_alert`; agli indirizzi email scrive la
+  aperta (non se la live è già scaduta: la chat si salta e si segna fatta)
+  e hanno la push `safety_alert`; agli indirizzi email scrive la
   parte A2. Ogni pezzo dell'avviso si segna quando è partito davvero: la
   chat (`alert_chat_at`, solo se scritta), la push di ciascuno
   (`told_at`, solo se Expo ha risposto: `Pusher.deliver`), la lettera
@@ -4747,8 +4748,12 @@ la pagina dei contatti.
   live finisce quando sarebbe finita. Il link dei contatti e i contatti
   MuW avvisati (`told_at`, ancora contatti che hanno accettato) la vedono
   fino a 24 ore dall'avviso, anche oltre `expires_at`, finché il link è
-  aperto; la pulizia tiene i punti fino ad allora e li toglie alla fine
-  della finestra o alla chiusura del link. Il giro chiude un controllo
+  aperto. Il telefono continua a mandare punti fino ad allora (scelta
+  dell'utente del 2026-12-22): `POST …/updates` risponde `live` invece di
+  `410` e i punti nuovi li vedono solo loro. La scheda in chat non ha più
+  distanza e durata a live fermata o scaduta. La pulizia tiene i punti
+  fino ad allora e li toglie alla fine della finestra o alla chiusura del
+  link. Il giro chiude un controllo
   avvisato quando la live è fermata o finita dal proprietario o dopo le
   24 ore, non alla sola scadenza.
 - **Il link dei contatti si chiude** con «Sto bene», con «Sono arrivato»

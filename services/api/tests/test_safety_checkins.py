@@ -1550,6 +1550,8 @@ def test_a_share_that_expired_past_the_time_still_warns(
     # Part A3b: still expired for everyone; bob, warned, sees it.
     assert expires_of(database, live) == BACK_BY + MINUTE
     assert sees_points(app, bob, live)
+    # Review of #2398 (B1): the warning is all sent, its chat skipped.
+    assert warning_sent(database, live)
 
 
 def test_no_address_while_the_emails_are_off(app: TestClient) -> None:
@@ -2209,3 +2211,149 @@ def test_the_live_map_keeps_to_the_share_s_end(
         answer = app.get("/live-map", params=world, headers=who)
         assert answer.status_code == 200, answer.text
         assert answer.json()["dots"] == []
+
+
+# --- Review of #2398 (B1, N1, N4) ---
+
+
+def warning_sent(database: Database, live: str) -> bool:  # noqa: F811
+    with database.connect() as conn:
+        row = conn.execute(
+            "SELECT alert_chat_at, alert_sent_at FROM safety_checkins"
+            " WHERE share_id = %s",
+            (live,),
+        ).fetchone()
+    assert row is not None
+    return row["alert_chat_at"] is not None and row["alert_sent_at"] is not None
+
+
+def test_a_chat_that_failed_before_the_share_s_end_is_not_needed_after(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def send(self: Any, *args: Any, **kwargs: Any) -> Any:
+        raise RuntimeError("the chat failed")
+
+    monkeypatch.setattr(safety_checkins.LiveShares, "send", send)
+    ada, _, live = warned(app, database, wall)
+    assert not warning_sent(database, live)
+    wall.t = expire_soon(database, live, wall) + MINUTE
+    wall.t += RESEND_AFTER
+    turn(app, database, wall)
+    assert warning_sent(database, live)
+    assert checkin(app, ada, live)["state"] == "alerted"
+
+
+def test_after_the_share_s_end_the_phone_goes_on_for_the_contacts(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    # The user's choice of 2026-12-22 (A): a position that moves.
+    ada, bob, live = out(app, wall)
+    cleo, _, _ = for_followers_and_sent(app, database, wall, ada, live)
+    walking(app, ada, live, wall, BACK_BY)
+    turn(app, database, wall)
+    wall.t += ANSWER_WITHIN
+    turn(app, database, wall)
+    wall.t = expire_soon(database, live, wall) + MINUTE
+    far = (HOME[0] + 0.05, HOME[1])
+    body = {
+        "points": [{"lat": far[0], "lon": far[1], "at": wall.t.isoformat()}],
+        "stats": {"distance_m": 9000, "duration_s": 9000},
+        "state": "live",
+    }
+    answer = app.post(f"/me/live-shares/{live}/updates", json=body, headers=ada)
+    assert answer.status_code == 200, answer.text
+    # «live»: the phone keeps sending.
+    assert answer.json()["status"] == "live"
+    seen = app.get(f"/live-shares/{live}", headers=bob).json()
+    assert seen["points"][-1][:2] == list(far)
+    assert not sees_points(app, cleo, live)
+    # The window's end: 410, as for any share that ended.
+    wall.t = alerted_at(app, ada, live) + ALERT_LINK_LIFE
+    late = app.post(f"/me/live-shares/{live}/updates", json=body, headers=ada)
+    assert late.status_code == 410
+
+
+def test_a_contact_the_warning_did_not_reach_or_who_left_sees_nothing(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    ada, bob, live = warned(app, database, wall)
+    wall.t = expire_soon(database, live, wall) + MINUTE
+    assert sees_points(app, bob, live)
+    # Chosen, but the push had not left (told_at empty): nothing.
+    with database.connect() as conn:
+        conn.execute(
+            "UPDATE safety_checkin_contacts SET told_at = NULL WHERE share_id = %s",
+            (live,),
+        )
+    assert not sees_points(app, bob, live)
+    with database.connect() as conn:
+        conn.execute(
+            "UPDATE safety_checkin_contacts SET told_at = %s WHERE share_id = %s",
+            (wall.t, live),
+        )
+    assert sees_points(app, bob, live)
+    # Declined since (as a later «stop being a contact» would): nothing.
+    with database.connect() as conn:
+        conn.execute(
+            "UPDATE safety_contacts SET declined_at = %s WHERE email IS NULL",
+            (wall.t,),
+        )
+    assert not sees_points(app, bob, live)
+    with database.connect() as conn:
+        conn.execute("UPDATE safety_contacts SET declined_at = NULL")
+    assert sees_points(app, bob, live)
+    # A block, either way: nothing.
+    blocked = app.put(f"/users/{public_id(app, ada)}/block", headers=bob)
+    assert blocked.status_code == 204
+    assert not sees_points(app, bob, live)
+
+
+def test_finished_or_stopped_in_the_window_closes_it(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    ada, bob, live = warned(app, database, wall)
+    wall.t = expire_soon(database, live, wall) + MINUTE
+    at(app, ada, live, wall, HOME, state="finished")
+    assert turn(app, database, wall) == 1
+    assert checkin(app, ada, live)["state"] == "ended"
+    assert not sees_points(app, bob, live)
+    sweep(database, wall)
+    assert points_kept(database, live) == 0
+    # Another, stopped by its owner after its end.
+    _, _, other = out_again(app, ada, wall)
+    walking(app, ada, other, wall, wall.t + timedelta(hours=1))
+    turn(app, database, wall)
+    wall.t += ANSWER_WITHIN
+    turn(app, database, wall)
+    assert checkin(app, ada, other)["state"] == "alerted"
+    wall.t = expire_soon(database, other, wall) + MINUTE
+    assert app.delete(f"/me/live-shares/{other}", headers=ada).status_code == 204
+    turn(app, database, wall)
+    assert checkin(app, ada, other)["state"] == "ended"
+    assert not sees_points(app, bob, other)
+    sweep(database, wall)
+    assert points_kept(database, other) == 0
+
+
+def test_i_ve_arrived_after_the_share_s_end_closes_the_window(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    ada, bob, live = warned(app, database, wall)
+    wall.t = expire_soon(database, live, wall) + MINUTE
+    assert sees_points(app, bob, live)
+    assert app.delete(f"/me/live-shares/{live}/checkin", headers=ada).status_code == 204
+    assert not sees_points(app, bob, live)
+    sweep(database, wall)
+    assert points_kept(database, live) == 0

@@ -929,7 +929,10 @@ def _live_cards(
     cards: dict[UUID, LiveCardBody] = {}
     for row in found:
         status = _status(row, now)
-        stats: dict[str, Any] = row["stats"] or {}
+        # Null after the end: the sweep may keep a warned share's numbers
+        # for its safety contacts (TASK-597 part A3b), not for the chat.
+        ended = status in ("stopped", "expired")
+        stats: dict[str, Any] = {} if ended else (row["stats"] or {})
         cards[row["id"]] = LiveCardBody(
             share_id=row["id"],
             activity=row["activity"],

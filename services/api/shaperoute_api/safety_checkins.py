@@ -1285,7 +1285,16 @@ class SafetyCheckins:
         user = UserBody.model_validate(owner)
         time = _reason_time(row)
         sent = True
-        if people and row["alert_chat_at"] is None:
+        if people and row["alert_chat_at"] is None and self._expired(share_id, now):
+            # Part A3b: an expired share goes in no chat (it would read
+            # «expired» there); the push and the letter carry the warning.
+            with self.database.connect() as conn:
+                conn.execute(
+                    "UPDATE safety_checkins SET alert_chat_at = %s"
+                    " WHERE share_id = %s",
+                    (now, share_id),
+                )
+        elif people and row["alert_chat_at"] is None:
             # In the chat too, where the conversation is open: skipped
             # where not, as «Send in MuW» skips.
             try:
@@ -1407,6 +1416,16 @@ class SafetyCheckins:
                 (now, share_id),
             )
         return True
+
+    def _expired(self, share_id: UUID, now: datetime) -> bool:
+        """Whether the share's own end has passed (the contacts' window
+        aside)."""
+        with self.database.connect() as conn:
+            share = conn.execute(
+                f"SELECT {SHARE_COLUMNS} FROM live_shares WHERE id = %s",
+                (share_id,),
+            ).fetchone()
+        return share is not None and _status(share, now) == "expired"
 
     def _still_warned(self, share_id: UUID, now: datetime) -> bool:
         """Whether the check-in is still `alerted` and its share has not

@@ -291,11 +291,11 @@ SHARE_COLUMNS = (
 )
 
 
-def _share(row: DictRow, now: datetime) -> LiveShareBody:
+def _share(row: DictRow, now: datetime, until: datetime | None = None) -> LiveShareBody:
     return LiveShareBody(
         id=str(row["id"]),
-        status=_status(row, now),
-        expires_at=row["expires_at"],
+        status=_status(row, now, until),
+        expires_at=_end(row, until),
         link=row["link"],
         audience_feed=row["audience_feed"],
         heart_visible=row["heart_visible"],
@@ -527,11 +527,19 @@ class LiveShares:
     def update(
         self, user_id: int, share_id: str, body: LiveUpdateBody
     ) -> LiveShareBody:
-        """410 once the link has ended: stopped, expired or finished."""
+        """410 once the link has ended: stopped, expired or finished. A
+        share expired while a warning of its safety check-in is open goes on
+        taking points until the contacts' window ends (part A3b, the user's
+        choice of 2026-12-22): only they see them, and the answer says
+        `live` so the phone keeps sending."""
         now = self.now()
         with self.database.connect() as conn:
             row = self._owned(conn, user_id, share_id)
-            if _ended(row, now):
+            window = conn.execute(
+                f"SELECT {contacts_until_sql('%s')} AS until", (row["id"],)
+            ).fetchone()
+            until = None if window is None else window["until"]
+            if _status(row, now, until) in ("stopped", "expired", "finished"):
                 raise HTTPException(410, SHARE_ENDED)
             earliest = row["created_at"] - EARLY_POINT
             if any(not earliest <= p.at <= now + CLOCK_AHEAD for p in body.points):
@@ -575,7 +583,7 @@ class LiveShares:
                 ),
             ).fetchone()
             assert updated is not None
-        return _share(updated, now)
+        return _share(updated, now, until)
 
     def stop(self, user_id: int, share_id: str) -> None:
         """Stopped twice, stopped once."""

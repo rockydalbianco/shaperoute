@@ -227,7 +227,11 @@ def test_the_card_follows_the_share_and_ends(
     moved(client, ada, share, state="finished")
     assert card(client, bob, ada)["status"] == "finished"
     wall.t += timedelta(hours=2)
-    assert card(client, bob, ada)["status"] == "expired"
+    ended = card(client, bob, ada)
+    assert ended["status"] == "expired"
+    # No numbers after the end, even while the row keeps them (the sweep
+    # keeps a warned share's for its safety contacts: TASK-597 part A3b).
+    assert ended["distance_m"] is None and ended["duration_s"] is None
     # The share's row goes a day later: «Live ended», the message stays.
     with database.connect() as conn:
         conn.execute("DELETE FROM live_shares")

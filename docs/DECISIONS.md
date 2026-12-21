@@ -735,8 +735,50 @@ lasciando le righe d'indice.
 - ADR-0397, precisazione 12 (TASK-624) — Le misure del corpo accanto al peso: vita, fianchi, petto, braccio e coscia in centimetri, una per giorno, in un file per account sul telefono (`body-measurements.json`, `ownedKept`, cancellato con l'account), mai al server, mai nel Feed né nel profilo; nessun obiettivo; grafico riusato da K1; interruttore spento · 2026-12-18 · Attiva
 - ADR-0478 — I passaggi in auto per l'uscita di gruppo (TASK-626): una riga per persona e uscita (`group_run_rides`, migrazione 0129: «drive» con 0–8 posti o «need»), solo per i membri del gruppo che vanno; nessun luogo, nessuna prenotazione, nessuna push nuova, ci si accorda nella chat del gruppo; le righe vanno con «Not going» e con l'uscita dal gruppo; spento di default · 2026-12-21 · Accettata
 - ADR-0388, precisazione (TASK-625) — «My thermals»: le termiche dei voli tenuti sul telefono calcolate una volta per volo in `my-thermals.json`, solo ≥ +0,5 m/s, unite entro 150 m (salita pesata sulla durata, quota d'uscita media, volte, ultima data), al più 300 punti entro 30 km sulla mappa del volo; bottone a spirale, spento la prima volta; niente al server, nessun consiglio, interruttore spento · 2026-12-21 · Attiva
+- ADR-0484 — Le serie di riscaldamento (TASK-623 B): `warmup` vero su una serie `load` (`gym_sets.warmup`, migrazione 0132, falso di default), tenuta e mostrata con l'allenamento ma fuori da punti e record della cronologia, livelli, `new_levels` e classifica; risposte con il campo solo quando è vero, identiche a prima senza; prima il server, poi l'app spenta · 2026-12-22 · Accettata
 
 ## Voci nuove
+
+## ADR-0484 — Le serie di riscaldamento: un segno sulla serie, fuori da record, livelli e classifica
+
+**Stato**: Accettata · 2026-12-22 · TASK-623 parte B. Numero e migrazione
+dal Coordinatore (fork 7). Scelta di prodotto dell'utente D5 del 2026-12-18
+(`tasks/TASK-623.md`: 50 % × 8, 70 % × 5, 85 % × 2, solo esercizi col
+bilanciere, segnate «W», fuori da record, volume, Coach e post); il resto
+deciso dall'agente su delega dell'utente.
+
+**Contesto**: chi si scalda col bilanciere oggi segna le serie leggere come
+serie vere: abbassano la media, gonfiano il volume e non dicono niente sui
+progressi. Le serie stanno nella tabella `gym_sets` (migrazione 0047), una
+riga per serie, lette da cronologia, livelli e classifica.
+
+**Decisione**:
+- **Contratto**: `GymSet.warmup?: true` (`shared-types/src/gym.ts`),
+  `GymSetBody.warmup` (`gym_sessions.py`). Solo su una serie `load`
+  (altrimenti `422`); `false` vale come assente. Esempio nuovo
+  `fixtures/gym-session-warmup.json`; `gym-session.json` non cambia.
+- **Database**: colonna `gym_sets.warmup boolean NOT NULL DEFAULT false`
+  (migrazione 0132): solo aggiunta, nessuna riga riscritta.
+- **Risposte**: il campo c'è solo quando è vero (`NULLIF(warmup, false)`):
+  un'app di oggi riceve risposte identiche a prima.
+- **Chi la salta**: punti e record della cronologia (`gym_history.py`; la
+  serie resta nell'elenco dell'allenamento), livelli e `new_levels`
+  (`gym_levels.py`), classifica del mese (`gym_leaderboard.py`). Volume,
+  Coach e riepilogo del post si contano sul telefono: li fa saltare la
+  parte B2.
+- **Ordine**: prima il server (un server di prima risponde `422` a un'app
+  che manda il campo), poi l'app con l'interruttore spento (B2), poi
+  l'accensione col sì dell'utente (B3).
+
+**Alternative scartate**: un tipo di serie nuovo `warmup` accanto a `load`
+(cambiava `GYM_SET_KINDS` e ogni `switch` sul tipo, app di prima comprese);
+tenere il riscaldamento solo sul telefono (record e livelli del server lo
+avrebbero contato); rispondere `warmup: false` su ogni serie (risposte
+diverse per le app di oggi).
+
+**Conseguenze**: un passo del server col sì dell'utente (54 se arriva in
+tempo); nessun cambio di `engine.zip`; in un gruppo di TASK-613 il
+riscaldamento viene prima del giro e non conta come giro (parte B2).
 
 ## ADR-0388, precisazione (TASK-617) — Il libretto di volo dai numeri che l'API dà già
 

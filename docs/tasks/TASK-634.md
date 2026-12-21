@@ -232,7 +232,7 @@ Deciso dall'agente su delega, dopo aver letto il codice:
 - File esistenti da toccare: `trainingmode/TrainingWorkoutsPage.tsx` (la
   riga, dietro `PREVENTION_ON`) e le tabelle i18n it/de/fr/es (a turno).
 
-### Testi — blocco 4: «come si fa» dei diciotto esercizi nuovi (proposti il 2026-12-22, in attesa)
+### Testi — blocco 4: «come si fa» dei diciotto esercizi nuovi (approvati dall'utente il 2026-12-22: «Sì, approvo»)
 
 | # | Esercizio | en | it | de | fr | es |
 |---|---|---|---|---|---|---|

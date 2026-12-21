@@ -115,8 +115,7 @@ TypeScript puro, nessuno li importa.
 
 ### Parte C — tarare le soglie sulle registrazioni
 
-- **C1, gli strumenti: PR #2388** (`feat/TASK-627-c1-recording-report`,
-  1ca1c688, 2026-12-21), solo file nuovi in `sports/`, spenti:
+- **C1, gli strumenti: PR #2388 in `main`** (374a3128, 2026-12-21), solo file nuovi in `sports/`, spenti:
   `csvSamples.ts` rilegge il CSV della schermata di prova, `report.ts` dà
   per una registrazione il flusso e i numeri dei sette sport,
   `recordings.test.ts` stampa il rapporto di ogni CSV in
@@ -216,6 +215,12 @@ Parte 0 scritta il 2026-12-21. **Parte A = PR in bozza #2378**
 (`feat/TASK-627-a-airpods-motion-trial`, a432a490, 2026-12-21): modulo
 locale, riassunto, CSV, schermata di prova, riga in «Apps and devices»
 solo con `isPreview()` e modulo presente. Test dei file toccati verdi.
+
+**Stato della bozza #2378 (23394909, 2026-12-21)**: dentro c'è ora anche
+il testo del permesso (`app.json` + `locales/*.json`, al turno del
+Coordinatore) e, dopo una registrazione, la schermata elenca i numeri di
+ogni sport (`sports/report.ts`) con la scritta «provisional thresholds».
+Il punto 1 qui sotto è quindi fatto.
 
 Cosa manca, in ordine:
 

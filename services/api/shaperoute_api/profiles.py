@@ -63,6 +63,7 @@ from shaperoute_api.badges import (
     match_sports_sql,
     plays_matches_sql,
     reads_court_badges,
+    reads_golf_badges,
 )
 from shaperoute_api.db import Database
 from shaperoute_api.drawings import published_count_sql
@@ -111,6 +112,8 @@ class EditProfileRequestBody(BaseModel):
 
 # The sports of a match, as match_sports gives them (badges.ALL_MATCH_SPORTS).
 MatchSportName = Literal["football", "futsal", "basketball", "tennis", "padel"]
+# And golf, for an app that says 'golf_badges' (TASK-552 part G5).
+PlayedSportName = Literal["football", "futsal", "basketball", "tennis", "padel", "golf"]
 
 
 class PublicProfileBody(BaseModel):
@@ -165,12 +168,13 @@ class PublicProfileBody(BaseModel):
     # The sports of its matches (TASK-552 part G4): its own «Badges» shows
     # the badges of each. Only to its owner, and only for an app that says
     # 'court_badges' in X-MuW-Reads: left out of the answer otherwise.
-    match_sports: list[MatchSportName] | None = Field(
+    match_sports: list[PlayedSportName] | None = Field(
         default=None,
         description=(
-            "To its owner, for an app that says 'court_badges' in"
-            " X-MuW-Reads: the sports of the matches it recorded, published"
-            " or not. Left out otherwise."
+            "To its owner, for an app that says 'court_badges' or"
+            " 'golf_badges' in X-MuW-Reads: the sports of the matches it"
+            " recorded, published or not, and 'golf' with 'golf_badges'."
+            " Left out otherwise."
         ),
     )
     # The personal bests (TASK-368, ADR-0312): of every run, private ones
@@ -259,19 +263,22 @@ class Profiles:
         public_id: str,
         photo_urls: bool = False,
         court_badges: bool = False,
+        golf_badges: bool = False,
     ) -> PublicProfileBody | None:
         """The profile with this id as `viewer_id` sees it, or None: unknown,
         or not an id at all. With `photo_urls` the picture goes as an address
         only, and no JPEG is read (ADR-0440). With `court_badges` the badges
         of basketball, tennis and padel and, to its owner, `match_sports`
-        (TASK-552 part G4)."""
+        (TASK-552 part G4); with `golf_badges` those of golf, and golf in
+        `match_sports` (TASK-552 part G5)."""
         try:
             wanted = UUID(public_id)
         except ValueError:
             return None
         now = self.now()
         # Without `court_badges` no placeholder: the query of before.
-        sports = match_sports_sql("u.id", "%s") if court_badges else "NULL::text[]"
+        said = court_badges or golf_badges
+        sports = match_sports_sql("u.id", "%s", golf_badges) if said else "NULL::text[]"
         with self.database.connect() as conn:
             row = conn.execute(
                 "SELECT u.id, u.public_id, u.username, u.bio,"
@@ -290,7 +297,7 @@ class Profiles:
                 f" {distance_total_sql('u.id')} AS distance_m,"
                 f" {climb_total_sql('u.id')} AS climb_m,"
                 f" {reactions_received_sql('u.id', '%s')} AS reactions,"
-                f" {badges_sql('u.id', '%s', court_badges)} AS badges,"
+                f" {badges_sql('u.id', '%s', court_badges, golf_badges)} AS badges,"
                 f" {plays_matches_sql('u.id', '%s')} AS plays_matches,"
                 f" {sports} AS match_sports,"
                 f" {personal_bests_sql('u.id', '%s')} AS personal_bests,"
@@ -300,8 +307,7 @@ class Profiles:
                 " WHERE u.public_id = %s"
                 # Across a block the profile is not there (TASK-121).
                 f" AND NOT {apart_sql('%s', 'u.id')}",
-                (viewer_id,) * (9 if court_badges else 8)
-                + (since_of(now), wanted, viewer_id),
+                (viewer_id,) * (9 if said else 8) + (since_of(now), wanted, viewer_id),
             ).fetchone()
             prizes = None if row is None else shown_prizes(conn, int(row["id"]))
         if row is None:
@@ -364,6 +370,7 @@ def profile_routes() -> APIRouter:
             public_id,
             reads_photo_urls(request),
             reads_court_badges(request),
+            reads_golf_badges(request),
         )
         if found is None:
             raise HTTPException(404, NO_PROFILE)

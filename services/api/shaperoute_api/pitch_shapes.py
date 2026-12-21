@@ -63,7 +63,12 @@ ENGINE_FAILED = "The drawing could not be made: try again later."
 
 # What the engine says a request cannot be drawn: its message is for the
 # asker. Anything else is the server's fault.
-NOT_DRAWABLE = (ShapeNotDrawableError, PitchShapeError, InvalidNumberError, InvalidWordError)
+NOT_DRAWABLE = (
+    ShapeNotDrawableError,
+    PitchShapeError,
+    InvalidNumberError,
+    InvalidWordError,
+)
 
 log = logging.getLogger(__name__)
 

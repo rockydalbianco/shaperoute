@@ -90,11 +90,6 @@ condiviso da una giornata pubblicata che entra in classifica.
 Al massimo 5 righe per task: stato, «File toccati» occupati adesso (branch o
 PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 
-- **TASK-578 — I concorsi fuori dall'app** · riaperto il 2026-12-22: il
-  concorso di novembre è chiuso sul server (Coordinatore, 12-22, senza
-  vincitore né notifiche); la privacy non nomina più i concorsi; la bozza
-  dell'evento in App Store Connect è eliminata. Resta solo il questionario
-  dei contenuti di Google Play. File: — · `tasks/TASK-578.md`
 - **TASK-630 — «My setup»: una nota fissa per esercizio della palestra** ·
   nessuna ADR (solo sul telefono, per account); parte 0 chiusa il 2026-12-21;
   A (#2392, riga in «History») in `main` 50f22f2b, spenta. Prossimo: B

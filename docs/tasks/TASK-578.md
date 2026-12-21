@@ -1,6 +1,6 @@
 # TASK-578 — I concorsi fuori dall'app
 
-**Stato**: Riaperto il 2026-12-22 (vedi «Riaperto il 2026-12-22» in fondo) · prima: Done · app in `main` il 2026-12-07 (#2180, `63d3b8cb`) · restano l'OTA e la chiusura del vecchio concorso sul server (Coordinatore, col sì dell'utente), la prova sul telefono e i testi della privacy (sotto, «Che cosa resta»)
+**Stato**: Done (richiuso il 2026-12-22: concorso chiuso sul server, bozza dell'evento eliminata, store guardati; vedi in fondo) · prima: Done · app in `main` il 2026-12-07 (#2180, `63d3b8cb`) · restano l'OTA e la chiusura del vecchio concorso sul server (Coordinatore, col sì dell'utente), la prova sul telefono e i testi della privacy (sotto, «Che cosa resta»)
 **Fase**: 5 · **Branch**: `feat/TASK-578-contests-off` (codice), `docs/TASK-578-part-0` (documenti)
 **Dipende da**: TASK-299 (il primo concorso), TASK-343 (le sfide del mese)
 **ADR**: ADR-0453 (rovescia, per l'app, ADR-0260 e ADR-0296)
@@ -300,3 +300,12 @@ il questionario dei contenuti di Google Play.
 eliminala»): «GPS Art Contest: Animals» tolta da App Store Connect; la
 pagina «In-App Events» riletta dopo è vuota (solo «Create In-App Event»).
 Di questo task resta solo il questionario dei contenuti di Google Play.
+
+**Google Play guardato e task richiuso (2026-12-22)** — sola lettura nella
+Play Console: il questionario dei contenuti in vigore è del 16 dicembre
+2026 (dopo lo spegnimento dei concorsi) e dichiara solo condivisione di
+contenuti degli utenti, chat moderata, contenuto online e posizione
+condivisa; niente concorsi, premi o gioco d'azzardo. Classificazione «Per
+tutti» / PEGI 3. Nessuna risposta da cambiare. **Nessun lavoro rimasto.**
+Resta valido per il futuro quanto scritto in «Che cosa resta», punti 3–5
+(non lanciare più `contests open`; endpoint e tabelle in un task a parte).

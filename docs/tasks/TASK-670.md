@@ -139,6 +139,32 @@ senza errori nei file del task; la suite intera è della CI. Resta: turno al sim
 (foto per l'utente e misura dello scorrimento), poi «pronta» al
 Coordinatore; arriva sui telefoni con la OTA successiva.
 
+## Passi per il turno al simulatore (da fare a «turno tuo»)
+
+1. Un solo simulatore su tutto il Mac: `simctl list devices | grep Booted`
+   prima di accendere; iPhone 17 è quello di MuW. Carico sotto 20.
+2. Metro dal worktree `.claude/worktrees/task-670` con `--clear` (sul disco
+   T9 non vede le modifiche): prima di guardare, cercare `ActivityDrawing`
+   nel bundle servito.
+3. Con un account che ha attività con traccia, una di palestra e una in
+   piscina, tre foto:
+   - Profilo → «My activities»: righe con la mappa sotto la linea, riquadri
+     di palestra e piscina invariati, il credito una volta in fondo;
+   - Feed → «+» → «Already recorded»: lo stesso nel riquadro piccolo. È un
+     `Modal` trasparente: se le foto della mappa non arrivano, il
+     `FeedMapShooter` del `TabShell` sotto non sta lavorando → dirlo al
+     Coordinatore prima di «pronta»;
+   - Ricerca: «Featured drawings» e una ricerca con risultati (stessa
+     verifica del `Modal`).
+4. Scorrimento: in «My activities» con più pagine caricate («Show more») e
+   nei risultati di ricerca, scorrere in fretta su e giù col monitor delle
+   prestazioni acceso, sul ramo e su `main`; scrivere nella PR i fotogrammi
+   al secondo dei due e quante foto vengono chieste (solo le righe a
+   schermo).
+5. Spegnere simulatore e Metro, togliere il `metro.config.js` non
+   tracciato, mostrare le foto all'utente, poi «#2425 pronta <sha>» al
+   Coordinatore a CI verde.
+
 ## Esito
 
 *(a fine task)*

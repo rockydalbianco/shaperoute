@@ -2270,6 +2270,29 @@ del Coordinatore). F1c = bozza #2352: gancio in `useWatchLiveMatch.ts` e
 riga in `MatchLive.tsx`; le righe in `BasketLive.tsx` e `TennisLive.tsx`
 dopo la #2336 in `main` (tocca gli stessi file), poi «pronta».
 
+**2026-12-21**: F1b #2346 e F1c #2352 in `main`. I test F (108) passano
+sul ramo della #2385 (un set non finito non conta). Golf sul polso (F4)
+mandato al Coordinatore, in attesa del via: F4a telefono (`watchMessages`,
+`match-messages.json`, `watchMatch`, `useWatchLiveMatch`, `GolfLive.tsx`
+una riga, `watchMatchSeed`), F4b WatchCore (`MatchPad.swift`,
+`WatchMessage.swift`), F4c app dell'orologio dopo F2b. Tasti: Colpo,
+Putt, Fairway preso/mancato, Buca dopo/prima, Annulla; testi già tradotti.
+
+**2026-12-21 sera**: golf sul polso F4a+F4b = #2395, «pronta» 5a5bc327
+(una PR sola: `match-messages.json` lo leggono sia jest sia XCTest). Sul
+polso uno spostamento di buca azzera i conti della buca e non si annulla;
+un giro solo-orologio ha 9 o 18 buche secondo quanto è andato avanti il
+polso, i par si mettono alla fine. Sessione archiviata. Restano: F2b
+#2328 al turno Mac (dopo 627); F4c (parole del golf in `MatchView.swift`,
+PR a parte in bozza, dopo F2b); build nativa, prova sul polso,
+accensione; F3.
+
+**2026-12-22**: F4 golf sul polso #2395 in `main` (21-12). Ripresa su «vai
+avanti anche con l'orologio» dell'utente. Chiesto al Coordinatore il turno
+Mac di F2b #2328 e mandata la lista F4c (`MatchView.swift`, `watchTexts.ts`,
+i cinque `Localizable.strings`; nessun testo nuovo), in attesa del via. F4c
+si apre da `main` dopo che #2328 vi è entrata.
+
 **Dove si riparte (2026-12-17)**: F1 #2322 e F2a #2325 unite in `main`
 il 2026-12-16. F2b #2328 in bozza, con `main` unito dopo la H2b (#2313)
 e i testi del tennis sul polso aggiunti; aspetta il turno di

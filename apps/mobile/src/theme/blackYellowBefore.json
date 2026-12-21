@@ -1,0 +1,2169 @@
+{
+  "values": {
+    "GLASS_VEIL": 0.88,
+    "MIN_TAP_SIZE": 44,
+    "REAL_GLASS_SHEET_EXTRA": 0.1,
+    "REAL_GLASS_TINT": 0.6,
+    "RUN_TILE_TINT": 0.3,
+    "SHADES": {
+      "dark": {
+        "darkest": {
+          "background": "#0B0A08",
+          "surface": "#161411",
+          "surfaceRaised": "#2C2924",
+          "border": "#3D3934",
+          "borderStrong": "#7B746B",
+          "text": "#F6F3EC",
+          "textMuted": "#A49D93",
+          "textFaint": "#908980",
+          "warning": "#FF7A59",
+          "error": "#FF6B6B",
+          "energy": "#FF6363",
+          "startHere": "#4DD2FF",
+          "you": "#3D9BFF",
+          "north": "#FF5B4F",
+          "runDay": "#4DD2FF",
+          "muscle": "#FF6FB5",
+          "food": "#4FD08A",
+          "protein": "#6FA8FF",
+          "carbs": "#B892FF",
+          "fat": "#FF8AC4",
+          "dish": {
+            "amber": "#8A5A00",
+            "tomato": "#A8321F",
+            "leaf": "#2E6B2A",
+            "sea": "#1F5F7A",
+            "plum": "#6A3585",
+            "sand": "#6B5A3A"
+          },
+          "stretch": {
+            "body": "#FF8A5C",
+            "moments": "#A99BFF",
+            "sports": "#4DD2FF",
+            "intimacy": "#FF6FB5",
+            "more": "#4FD08A"
+          },
+          "section": {
+            "draw": "#F5A066",
+            "profile": "#A99BFF",
+            "explore": "#4DD2FF",
+            "feed": "#E3C596",
+            "messages": "#4FD08A"
+          },
+          "hue": {
+            "red": "#FF6961",
+            "orange": "#FFA640",
+            "blue": "#5AA9FF"
+          },
+          "sport": {
+            "snow": "#6CB4FF",
+            "pool": "#3DD6C3",
+            "air": "#8F8CFF"
+          },
+          "readiness": {
+            "train": "#30D158",
+            "easy": "#FF9F0A",
+            "rest": "#BF8CFF",
+            "sleep": "#8E9BFF",
+            "heart": "#FF6B8B",
+            "load": "#5AC8FA",
+            "food": "#4FE0B6",
+            "feeling": "#F07AE8"
+          },
+          "weather": {
+            "sun": "#FFB547",
+            "cloud": "#C9C4BB",
+            "rain": "#5CC8FF",
+            "snow": "#E3F1FF",
+            "thunder": "#B892FF",
+            "fog": "#A39C92"
+          },
+          "map": {
+            "background": "#100F0C",
+            "water": "#101F29",
+            "waterLine": "#1D3C4E",
+            "green": "#141A12",
+            "builtUp": "#131210",
+            "building": "#1A1915",
+            "roadFaint": "#1F1D19",
+            "roadMinor": "#292722",
+            "roadMedium": "#34312B",
+            "roadMajor": "#3F3B34",
+            "label": "#908980",
+            "labelHalo": "#100F0C"
+          },
+          "liveMap": {
+            "foot": "#F5A066",
+            "wheels": "#4FD08A",
+            "water": "#4DD2FF",
+            "field": "#3DD6C3",
+            "snow": "#6CB4FF",
+            "air": "#8F8CFF",
+            "other": "#B892FF"
+          }
+        },
+        "brightest": {
+          "background": "#2D2B27",
+          "surface": "#38352F",
+          "surfaceRaised": "#4D4942",
+          "border": "#5D5951",
+          "borderStrong": "#A09A90",
+          "text": "#F6F3EC",
+          "textMuted": "#C8C3BA",
+          "textFaint": "#BAB4AB",
+          "warning": "#FF9478",
+          "error": "#FF8A8A",
+          "energy": "#FFA3A3",
+          "startHere": "#6EDBFF",
+          "you": "#5AAEFF",
+          "north": "#FF7068",
+          "runDay": "#6EDBFF",
+          "muscle": "#FF8FC5",
+          "food": "#7BE3AA",
+          "protein": "#9CC4FF",
+          "carbs": "#CDB2FF",
+          "fat": "#FFB0D6",
+          "dish": {
+            "amber": "#915F08",
+            "tomato": "#B23E2B",
+            "leaf": "#387535",
+            "sea": "#2A6A85",
+            "plum": "#764191",
+            "sand": "#766545"
+          },
+          "stretch": {
+            "body": "#FFA382",
+            "moments": "#C4BAFF",
+            "sports": "#6EDBFF",
+            "intimacy": "#FF9CCC",
+            "more": "#7BE3AA"
+          },
+          "section": {
+            "draw": "#FFBC8F",
+            "profile": "#C4BAFF",
+            "explore": "#6EDBFF",
+            "feed": "#EED9B5",
+            "messages": "#7BE3AA"
+          },
+          "hue": {
+            "red": "#FFA8A3",
+            "orange": "#FFC27A",
+            "blue": "#9CCBFF"
+          },
+          "sport": {
+            "snow": "#91C7FF",
+            "pool": "#6EE0D2",
+            "air": "#BEBCFF"
+          },
+          "readiness": {
+            "train": "#33DB6B",
+            "easy": "#FFAE52",
+            "rest": "#D9BDFA",
+            "sleep": "#BBC4FB",
+            "heart": "#FFB3C3",
+            "load": "#34CEF4",
+            "food": "#2FDAA7",
+            "feeling": "#F4AFEE"
+          },
+          "weather": {
+            "sun": "#FFC266",
+            "cloud": "#DAD6CF",
+            "rain": "#7DD6FF",
+            "snow": "#EEF7FF",
+            "thunder": "#CDB3FF",
+            "fog": "#C2BCB2"
+          },
+          "map": {
+            "background": "#2B2925",
+            "water": "#1F3A4B",
+            "waterLine": "#30586E",
+            "green": "#28332A",
+            "builtUp": "#2E2C28",
+            "building": "#37352F",
+            "roadFaint": "#3C3A34",
+            "roadMinor": "#484540",
+            "roadMedium": "#55524B",
+            "roadMajor": "#625E56",
+            "label": "#BAB4AB",
+            "labelHalo": "#2B2925"
+          },
+          "liveMap": {
+            "foot": "#FFBC8F",
+            "wheels": "#7BE3AA",
+            "water": "#6EDBFF",
+            "field": "#6EE0D2",
+            "snow": "#91C7FF",
+            "air": "#BEBCFF",
+            "other": "#CDB2FF"
+          }
+        }
+      },
+      "light": {
+        "darkest": {
+          "background": "#DDDAD3",
+          "surface": "#D1CEC7",
+          "surfaceRaised": "#C4C0B9",
+          "border": "#ADA9A2",
+          "borderStrong": "#6B655D",
+          "text": "#0B0A08",
+          "textMuted": "#4A4640",
+          "textFaint": "#55504A",
+          "warning": "#9A330A",
+          "error": "#A1221B",
+          "energy": "#8F1216",
+          "startHere": "#006E94",
+          "you": "#1565C0",
+          "north": "#C42F24",
+          "runDay": "#006E94",
+          "muscle": "#A8185F",
+          "food": "#095428",
+          "protein": "#0F3F8F",
+          "carbs": "#4B2696",
+          "fat": "#86174F",
+          "dish": {
+            "amber": "#F5C453",
+            "tomato": "#F59A80",
+            "leaf": "#A3D683",
+            "sea": "#84C8E6",
+            "plum": "#CDA3E8",
+            "sand": "#DDC59A"
+          },
+          "stretch": {
+            "body": "#8A2E0A",
+            "moments": "#3F2FA3",
+            "sports": "#005370",
+            "intimacy": "#8F1552",
+            "more": "#095428"
+          },
+          "section": {
+            "draw": "#7A3A08",
+            "profile": "#3F2FA3",
+            "explore": "#005370",
+            "feed": "#5E4712",
+            "messages": "#095428"
+          },
+          "hue": {
+            "red": "#8E1A14",
+            "orange": "#7A3D00",
+            "blue": "#0A3F8A"
+          },
+          "sport": {
+            "snow": "#114B8F",
+            "pool": "#00564E",
+            "air": "#454099"
+          },
+          "readiness": {
+            "train": "#105B29",
+            "easy": "#7A4100",
+            "rest": "#6F12D9",
+            "sleep": "#1230F3",
+            "heart": "#A30023",
+            "load": "#06566B",
+            "food": "#0F5741",
+            "feeling": "#931589"
+          },
+          "weather": {
+            "sun": "#7A4F00",
+            "cloud": "#4A4640",
+            "rain": "#005A7A",
+            "snow": "#2F5F80",
+            "thunder": "#5B34A0",
+            "fog": "#55504A"
+          },
+          "map": {
+            "background": "#DAD7CF",
+            "water": "#9CC2D8",
+            "waterLine": "#6E9FBD",
+            "green": "#C6D6BC",
+            "builtUp": "#D2D0C9",
+            "building": "#C6C3BB",
+            "roadFaint": "#C9C7C0",
+            "roadMinor": "#BDBAB2",
+            "roadMedium": "#AFACA4",
+            "roadMajor": "#A19E95",
+            "label": "#5A554E",
+            "labelHalo": "#DAD7CF"
+          },
+          "liveMap": {
+            "foot": "#7A3A08",
+            "wheels": "#095428",
+            "water": "#006E94",
+            "field": "#00564E",
+            "snow": "#114B8F",
+            "air": "#454099",
+            "other": "#4B2696"
+          }
+        },
+        "brightest": {
+          "background": "#FFFFFF",
+          "surface": "#F4F2ED",
+          "surfaceRaised": "#EAE7E1",
+          "border": "#D9D5CE",
+          "borderStrong": "#7B746B",
+          "text": "#0B0A08",
+          "textMuted": "#5C564F",
+          "textFaint": "#68625A",
+          "warning": "#B23C0B",
+          "error": "#B3261E",
+          "energy": "#B71C1C",
+          "startHere": "#007BA3",
+          "you": "#1460B8",
+          "north": "#C8352A",
+          "runDay": "#007BA3",
+          "muscle": "#B81D6A",
+          "food": "#0F6B35",
+          "protein": "#1A4FA8",
+          "carbs": "#5A2FB0",
+          "fat": "#9E1C5E",
+          "dish": {
+            "amber": "#FAD57A",
+            "tomato": "#F8B09B",
+            "leaf": "#B9E29E",
+            "sea": "#A0D6EE",
+            "plum": "#DAB9EF",
+            "sand": "#E8D5B0"
+          },
+          "stretch": {
+            "body": "#A8380C",
+            "moments": "#4B39BF",
+            "sports": "#006A8F",
+            "intimacy": "#A51A60",
+            "more": "#0F6B35"
+          },
+          "section": {
+            "draw": "#BA5B16",
+            "profile": "#7563E6",
+            "explore": "#007DAB",
+            "feed": "#9A6F21",
+            "messages": "#168649"
+          },
+          "hue": {
+            "red": "#D42A20",
+            "orange": "#B85400",
+            "blue": "#0062CC"
+          },
+          "sport": {
+            "snow": "#1A70D6",
+            "pool": "#00877A",
+            "air": "#6A62EC"
+          },
+          "readiness": {
+            "train": "#1E8038",
+            "easy": "#C24E00",
+            "rest": "#8944AB",
+            "sleep": "#5856D6",
+            "heart": "#D30F45",
+            "load": "#0071A4",
+            "food": "#0C817B",
+            "feeling": "#B5179E"
+          },
+          "weather": {
+            "sun": "#9A5B00",
+            "cloud": "#5C564F",
+            "rain": "#00739E",
+            "snow": "#3E6F96",
+            "thunder": "#7240C0",
+            "fog": "#68625A"
+          },
+          "map": {
+            "background": "#F5F4F0",
+            "water": "#B5D6E8",
+            "waterLine": "#86B6D2",
+            "green": "#DDE9D4",
+            "builtUp": "#EEEDE8",
+            "building": "#E2E0D9",
+            "roadFaint": "#E3E1DB",
+            "roadMinor": "#D6D4CD",
+            "roadMedium": "#C9C6BE",
+            "roadMajor": "#BBB8AF",
+            "label": "#68625A",
+            "labelHalo": "#F5F4F0"
+          },
+          "liveMap": {
+            "foot": "#BA5B16",
+            "wheels": "#0F6B35",
+            "water": "#007BA3",
+            "field": "#00877A",
+            "snow": "#1A70D6",
+            "air": "#6A62EC",
+            "other": "#5A2FB0"
+          }
+        }
+      }
+    },
+    "color": {
+      "accent": "#FFD02B",
+      "onAccent": "#0B0A08",
+      "badge": "#E02D2D",
+      "onBadge": "#FFFFFF",
+      "energyOnAccent": "#8F1216",
+      "energyOnScrim": "#FF6363",
+      "scrim": "#0B0A08",
+      "onScrim": "#FFFFFF",
+      "strava": "#FC5200",
+      "onStrava": "#FFFFFF",
+      "ski": {
+        "descent": "#FFD02B",
+        "lift": "#FF5A4E",
+        "onLine": "#0B0A08"
+      },
+      "background": "#0B0A08",
+      "surface": "#161411",
+      "surfaceRaised": "#2C2924",
+      "border": "#3D3934",
+      "borderStrong": "#7B746B",
+      "text": "#F6F3EC",
+      "textMuted": "#A49D93",
+      "textFaint": "#908980",
+      "warning": "#FF7A59",
+      "error": "#FF6B6B",
+      "energy": "#FF6363",
+      "startHere": "#4DD2FF",
+      "you": "#3D9BFF",
+      "north": "#FF5B4F",
+      "runDay": "#4DD2FF",
+      "muscle": "#FF6FB5",
+      "food": "#4FD08A",
+      "protein": "#6FA8FF",
+      "carbs": "#B892FF",
+      "fat": "#FF8AC4",
+      "dish": {
+        "amber": "#8A5A00",
+        "tomato": "#A8321F",
+        "leaf": "#2E6B2A",
+        "sea": "#1F5F7A",
+        "plum": "#6A3585",
+        "sand": "#6B5A3A"
+      },
+      "stretch": {
+        "body": "#FF8A5C",
+        "moments": "#A99BFF",
+        "sports": "#4DD2FF",
+        "intimacy": "#FF6FB5",
+        "more": "#4FD08A"
+      },
+      "section": {
+        "draw": "#F5A066",
+        "profile": "#A99BFF",
+        "explore": "#4DD2FF",
+        "feed": "#E3C596",
+        "messages": "#4FD08A"
+      },
+      "hue": {
+        "red": "#FF6961",
+        "orange": "#FFA640",
+        "blue": "#5AA9FF"
+      },
+      "sport": {
+        "snow": "#6CB4FF",
+        "pool": "#3DD6C3",
+        "air": "#8F8CFF"
+      },
+      "readiness": {
+        "train": "#30D158",
+        "easy": "#FF9F0A",
+        "rest": "#BF8CFF",
+        "sleep": "#8E9BFF",
+        "heart": "#FF6B8B",
+        "load": "#5AC8FA",
+        "food": "#4FE0B6",
+        "feeling": "#F07AE8"
+      },
+      "weather": {
+        "sun": "#FFB547",
+        "cloud": "#C9C4BB",
+        "rain": "#5CC8FF",
+        "snow": "#E3F1FF",
+        "thunder": "#B892FF",
+        "fog": "#A39C92"
+      },
+      "map": {
+        "background": "#100F0C",
+        "water": "#101F29",
+        "waterLine": "#1D3C4E",
+        "green": "#141A12",
+        "builtUp": "#131210",
+        "building": "#1A1915",
+        "roadFaint": "#1F1D19",
+        "roadMinor": "#292722",
+        "roadMedium": "#34312B",
+        "roadMajor": "#3F3B34",
+        "label": "#908980",
+        "labelHalo": "#100F0C"
+      },
+      "liveMap": {
+        "foot": "#F5A066",
+        "wheels": "#4FD08A",
+        "water": "#4DD2FF",
+        "field": "#3DD6C3",
+        "snow": "#6CB4FF",
+        "air": "#8F8CFF",
+        "other": "#B892FF"
+      },
+      "hairline": "#F6F3EC33"
+    },
+    "font": {
+      "display": {
+        "fontSize": 44,
+        "fontWeight": "300",
+        "letterSpacing": -1,
+        "lineHeight": 50
+      },
+      "title": {
+        "fontSize": 30,
+        "fontWeight": "400",
+        "letterSpacing": -0.6,
+        "lineHeight": 36
+      },
+      "heading": {
+        "fontSize": 20,
+        "fontWeight": "500",
+        "letterSpacing": -0.3,
+        "lineHeight": 26
+      },
+      "cardTitle": {
+        "fontSize": 17,
+        "fontWeight": "500",
+        "letterSpacing": -0.2,
+        "lineHeight": 22
+      },
+      "body": {
+        "fontSize": 15,
+        "fontWeight": "400",
+        "lineHeight": 22
+      },
+      "small": {
+        "fontSize": 13,
+        "fontWeight": "400",
+        "lineHeight": 18
+      },
+      "detail": {
+        "fontSize": 12,
+        "fontWeight": "400",
+        "lineHeight": 16
+      },
+      "label": {
+        "fontSize": 11,
+        "fontWeight": "600",
+        "letterSpacing": 1.2,
+        "lineHeight": 14
+      }
+    },
+    "fontSize": {
+      "label": 11,
+      "detail": 12,
+      "small": 13,
+      "body": 15,
+      "input": 16,
+      "heading": 20,
+      "title": 25,
+      "display": 40,
+      "hero": 88
+    },
+    "fontWeight": {
+      "light": "300",
+      "regular": "400",
+      "medium": "500",
+      "semibold": "600",
+      "bold": "700"
+    },
+    "gamePrize": {
+      "frame": {
+        "geometry": "#FFD02B",
+        "animals": "#F2A65A",
+        "sea": "#4FB3E8",
+        "sky": "#9BB8FF",
+        "nature": "#7DD87A",
+        "city": "#C9A0FF",
+        "milestones": "#FF7A7A",
+        "seasons": "#FF9ED2",
+        "legends": "#E8C76A",
+        "greece": "#7FD6C8"
+      },
+      "silver": "#C7CDD6",
+      "gold": "#E8B23A"
+    },
+    "glass": {
+      "tint": "#0B0A08",
+      "veil": 0.88,
+      "fill": "#0B0A08E0",
+      "rimTop": "#FFFFFF38",
+      "rim": "#FFFFFF14",
+      "shadow": "#0B0A088C",
+      "selected": "#F6F3EC1F",
+      "realTint": "#0B0A0899",
+      "realSheetTint": "#0B0A08B3"
+    },
+    "motion": {
+      "pressScale": 0.97,
+      "pressOpacity": 0.85,
+      "pressMs": 120,
+      "releaseMs": 180,
+      "spring": {
+        "snappy": {
+          "stiffness": 270,
+          "damping": 25,
+          "mass": 1
+        },
+        "smooth": {
+          "stiffness": 170,
+          "damping": 24,
+          "mass": 1
+        },
+        "island": {
+          "stiffness": 160,
+          "damping": 20,
+          "mass": 1
+        },
+        "glide": {
+          "stiffness": 256,
+          "damping": 32,
+          "mass": 1
+        }
+      },
+      "appearMs": 220,
+      "appearRise": 6,
+      "sheetMs": 280
+    },
+    "onFoot": {
+      "color": "#0B0A08",
+      "width": 2,
+      "opacity": 0.9,
+      "dash": [1.5, 1.5]
+    },
+    "otherRoute": {
+      "color": "#908980",
+      "width": 2.5,
+      "opacity": 0.8
+    },
+    "qrCode": {
+      "dark": "#000000",
+      "light": "#FFFFFF"
+    },
+    "radius": {
+      "sm": 8,
+      "md": 12,
+      "lg": 16,
+      "xl": 20,
+      "sheet": 26,
+      "card": 28,
+      "group": 24,
+      "pill": 999
+    },
+    "route": {
+      "color": "#FFD02B",
+      "width": 5,
+      "opacity": 0.95
+    },
+    "routeAhead": {
+      "color": "#FFD02B",
+      "width": 5,
+      "opacity": 0.95,
+      "dimOpacity": 0.3,
+      "dash": [2, 1.5],
+      "beatMs": 700
+    },
+    "routeCasing": null,
+    "runTileSwatch": {
+      "violet": "#A78BFA",
+      "teal": "#2DD4BF",
+      "pink": "#F472B6",
+      "sky": "#38BDF8",
+      "lime": "#A3E635",
+      "indigo": "#818CF8",
+      "coral": "#FB7185",
+      "magenta": "#E879F9",
+      "peach": "#FDBA74",
+      "mint": "#6EE7B7",
+      "blue": "#60A5FA",
+      "cyan": "#22D3EE",
+      "green": "#4ADE80",
+      "red": "#FF6363",
+      "silver": "#D4D4D8",
+      "white": "#FFFFFF"
+    },
+    "runTileThemes": {
+      "aurora": ["violet", "teal", "pink", "sky", "lime", "indigo"],
+      "sunset": ["coral", "magenta", "peach", "pink", "violet", "red"],
+      "ocean": ["sky", "teal", "indigo", "mint", "blue", "cyan"],
+      "lime": ["lime", "green", "mint", "teal", "cyan", "lime"],
+      "mono": ["white", "silver"]
+    },
+    "shapeGhost": {
+      "color": "#F6F3EC",
+      "width": 1.5,
+      "opacity": 0.55,
+      "dash": [2, 2],
+      "waitWidth": 2,
+      "waitDim": 0.35,
+      "waitBright": 0.8,
+      "breathMs": 1400,
+      "pen": 8,
+      "lapMs": 5000
+    },
+    "shareColour": {
+      "yellow": {
+        "vivid": "#FFD02B",
+        "deep": "#6E5300"
+      },
+      "orange": {
+        "vivid": "#FF9F0A",
+        "deep": "#A63F00"
+      },
+      "pink": {
+        "vivid": "#FF8FB8",
+        "deep": "#B0124F"
+      },
+      "purple": {
+        "vivid": "#B57BFF",
+        "deep": "#5E2BB0"
+      },
+      "blue": {
+        "vivid": "#409CFF",
+        "deep": "#004FB8"
+      },
+      "lightBlue": {
+        "vivid": "#7CC4FF",
+        "deep": "#005F87"
+      },
+      "green": {
+        "vivid": "#8EE08A",
+        "deep": "#196B2C"
+      },
+      "white": {
+        "vivid": "#FFFFFF",
+        "deep": "#FFFFFF"
+      }
+    },
+    "shareDay": {
+      "ground": "#FFFFFF",
+      "ink": "#0B0A08"
+    },
+    "shareInk": {
+      "dark": "#0B0A08",
+      "light": "#FFFFFF"
+    },
+    "shareNight": {
+      "ground": "#0B0A08",
+      "ink": "#F6F3EC"
+    },
+    "space": {
+      "xs": 4,
+      "sm": 8,
+      "md": 12,
+      "lg": 16,
+      "xl": 24,
+      "xxl": 32
+    },
+    "statusBarStyle": "light",
+    "stop": {
+      "passed": "#F6F3EC",
+      "missed": "#908980",
+      "outline": "#100F0C",
+      "radius": 6,
+      "label": "#F6F3EC",
+      "halo": "#100F0C"
+    },
+    "tone": {
+      "tone": "dark",
+      "dark": 0,
+      "light": 4
+    },
+    "track": {
+      "color": "#F6F3EC",
+      "width": 2,
+      "opacity": 0.9
+    },
+    "tracking": {
+      "display": -1,
+      "title": -0.6,
+      "heading": -0.3,
+      "cardTitle": -0.2,
+      "label": 1.2
+    },
+    "vario": {
+      "sinkStrong": "#3D6BFF",
+      "sink": "#7DB8FF",
+      "level": "#A8A196",
+      "climb": "#FFD02B",
+      "climbStrong": "#FF4D2E"
+    },
+    "videoLine": {
+      "lightBlue": "#7CC4FF",
+      "pink": "#FF8FB8",
+      "green": "#8EE08A",
+      "white": "#FFFFFF"
+    },
+    "walk": {
+      "color": "#A49D93",
+      "width": 3,
+      "opacity": 0.9,
+      "dash": [2, 1.5]
+    }
+  },
+  "functions": ["contrastOf", "glassOf", "paletteOf", "routeCasingOf", "runTileFaceOf"],
+  "byChoice": {
+    "dark-0": {
+      "palette": {
+        "accent": "#FFD02B",
+        "onAccent": "#0B0A08",
+        "badge": "#E02D2D",
+        "onBadge": "#FFFFFF",
+        "energyOnAccent": "#8F1216",
+        "energyOnScrim": "#FF6363",
+        "scrim": "#0B0A08",
+        "onScrim": "#FFFFFF",
+        "strava": "#FC5200",
+        "onStrava": "#FFFFFF",
+        "ski": {
+          "descent": "#FFD02B",
+          "lift": "#FF5A4E",
+          "onLine": "#0B0A08"
+        },
+        "background": "#0B0A08",
+        "surface": "#161411",
+        "surfaceRaised": "#2C2924",
+        "border": "#3D3934",
+        "borderStrong": "#7B746B",
+        "text": "#F6F3EC",
+        "textMuted": "#A49D93",
+        "textFaint": "#908980",
+        "warning": "#FF7A59",
+        "error": "#FF6B6B",
+        "energy": "#FF6363",
+        "startHere": "#4DD2FF",
+        "you": "#3D9BFF",
+        "north": "#FF5B4F",
+        "runDay": "#4DD2FF",
+        "muscle": "#FF6FB5",
+        "food": "#4FD08A",
+        "protein": "#6FA8FF",
+        "carbs": "#B892FF",
+        "fat": "#FF8AC4",
+        "dish": {
+          "amber": "#8A5A00",
+          "tomato": "#A8321F",
+          "leaf": "#2E6B2A",
+          "sea": "#1F5F7A",
+          "plum": "#6A3585",
+          "sand": "#6B5A3A"
+        },
+        "stretch": {
+          "body": "#FF8A5C",
+          "moments": "#A99BFF",
+          "sports": "#4DD2FF",
+          "intimacy": "#FF6FB5",
+          "more": "#4FD08A"
+        },
+        "section": {
+          "draw": "#F5A066",
+          "profile": "#A99BFF",
+          "explore": "#4DD2FF",
+          "feed": "#E3C596",
+          "messages": "#4FD08A"
+        },
+        "hue": {
+          "red": "#FF6961",
+          "orange": "#FFA640",
+          "blue": "#5AA9FF"
+        },
+        "sport": {
+          "snow": "#6CB4FF",
+          "pool": "#3DD6C3",
+          "air": "#8F8CFF"
+        },
+        "readiness": {
+          "train": "#30D158",
+          "easy": "#FF9F0A",
+          "rest": "#BF8CFF",
+          "sleep": "#8E9BFF",
+          "heart": "#FF6B8B",
+          "load": "#5AC8FA",
+          "food": "#4FE0B6",
+          "feeling": "#F07AE8"
+        },
+        "weather": {
+          "sun": "#FFB547",
+          "cloud": "#C9C4BB",
+          "rain": "#5CC8FF",
+          "snow": "#E3F1FF",
+          "thunder": "#B892FF",
+          "fog": "#A39C92"
+        },
+        "map": {
+          "background": "#100F0C",
+          "water": "#101F29",
+          "waterLine": "#1D3C4E",
+          "green": "#141A12",
+          "builtUp": "#131210",
+          "building": "#1A1915",
+          "roadFaint": "#1F1D19",
+          "roadMinor": "#292722",
+          "roadMedium": "#34312B",
+          "roadMajor": "#3F3B34",
+          "label": "#908980",
+          "labelHalo": "#100F0C"
+        },
+        "liveMap": {
+          "foot": "#F5A066",
+          "wheels": "#4FD08A",
+          "water": "#4DD2FF",
+          "field": "#3DD6C3",
+          "snow": "#6CB4FF",
+          "air": "#8F8CFF",
+          "other": "#B892FF"
+        },
+        "hairline": "#F6F3EC33"
+      },
+      "glass": {
+        "tint": "#0B0A08",
+        "veil": 0.88,
+        "fill": "#0B0A08E0",
+        "rimTop": "#FFFFFF38",
+        "rim": "#FFFFFF14",
+        "shadow": "#0B0A088C",
+        "selected": "#F6F3EC1F",
+        "realTint": "#0B0A0899",
+        "realSheetTint": "#0B0A08B3"
+      }
+    },
+    "dark-1": {
+      "palette": {
+        "accent": "#FFD02B",
+        "onAccent": "#0B0A08",
+        "badge": "#E02D2D",
+        "onBadge": "#FFFFFF",
+        "energyOnAccent": "#8F1216",
+        "energyOnScrim": "#FF6363",
+        "scrim": "#0B0A08",
+        "onScrim": "#FFFFFF",
+        "strava": "#FC5200",
+        "onStrava": "#FFFFFF",
+        "ski": {
+          "descent": "#FFD02B",
+          "lift": "#FF5A4E",
+          "onLine": "#0B0A08"
+        },
+        "background": "#141210",
+        "surface": "#1F1C19",
+        "surfaceRaised": "#34312C",
+        "border": "#45413B",
+        "borderStrong": "#847E74",
+        "text": "#F6F3EC",
+        "textMuted": "#ADA79D",
+        "textFaint": "#9B948B",
+        "warning": "#FF8161",
+        "error": "#FF7373",
+        "energy": "#FF7373",
+        "startHere": "#55D4FF",
+        "you": "#44A0FF",
+        "north": "#FF6055",
+        "runDay": "#55D4FF",
+        "muscle": "#FF77B9",
+        "food": "#5AD592",
+        "protein": "#7AAFFF",
+        "carbs": "#BD9AFF",
+        "fat": "#FF94C9",
+        "dish": {
+          "amber": "#8C5B02",
+          "tomato": "#AB3522",
+          "leaf": "#316E2D",
+          "sea": "#22627D",
+          "plum": "#6D3888",
+          "sand": "#6E5D3D"
+        },
+        "stretch": {
+          "body": "#FF9066",
+          "moments": "#B0A3FF",
+          "sports": "#55D4FF",
+          "intimacy": "#FF7ABB",
+          "more": "#5AD592"
+        },
+        "section": {
+          "draw": "#F8A770",
+          "profile": "#B0A3FF",
+          "explore": "#55D4FF",
+          "feed": "#E6CA9E",
+          "messages": "#5AD592"
+        },
+        "hue": {
+          "red": "#FF7972",
+          "orange": "#FFAD4F",
+          "blue": "#6BB2FF"
+        },
+        "sport": {
+          "snow": "#75B9FF",
+          "pool": "#49D9C7",
+          "air": "#9B98FF"
+        },
+        "readiness": {
+          "train": "#31D45D",
+          "easy": "#FFA31C",
+          "rest": "#C698FE",
+          "sleep": "#99A5FE",
+          "heart": "#FF7D99",
+          "load": "#51CAF9",
+          "food": "#47DFB2",
+          "feeling": "#F187EA"
+        },
+        "weather": {
+          "sun": "#FFB84F",
+          "cloud": "#CDC9C0",
+          "rain": "#64CCFF",
+          "snow": "#E6F3FF",
+          "thunder": "#BD9AFF",
+          "fog": "#ABA49A"
+        },
+        "map": {
+          "background": "#171612",
+          "water": "#142632",
+          "waterLine": "#224356",
+          "green": "#192018",
+          "builtUp": "#1A1916",
+          "building": "#21201C",
+          "roadFaint": "#262420",
+          "roadMinor": "#312F2A",
+          "roadMedium": "#3C3933",
+          "roadMajor": "#48443D",
+          "label": "#9B948B",
+          "labelHalo": "#171612"
+        },
+        "liveMap": {
+          "foot": "#F8A770",
+          "wheels": "#5AD592",
+          "water": "#55D4FF",
+          "field": "#49D9C7",
+          "snow": "#75B9FF",
+          "air": "#9B98FF",
+          "other": "#BD9AFF"
+        },
+        "hairline": "#F6F3EC33"
+      },
+      "glass": {
+        "tint": "#141210",
+        "veil": 0.88,
+        "fill": "#141210E0",
+        "rimTop": "#FFFFFF38",
+        "rim": "#FFFFFF14",
+        "shadow": "#0B0A088C",
+        "selected": "#F6F3EC1F",
+        "realTint": "#1412109E",
+        "realSheetTint": "#141210B8"
+      }
+    },
+    "dark-2": {
+      "palette": {
+        "accent": "#FFD02B",
+        "onAccent": "#0B0A08",
+        "badge": "#E02D2D",
+        "onBadge": "#FFFFFF",
+        "energyOnAccent": "#8F1216",
+        "energyOnScrim": "#FF6363",
+        "scrim": "#0B0A08",
+        "onScrim": "#FFFFFF",
+        "strava": "#FC5200",
+        "onStrava": "#FFFFFF",
+        "ski": {
+          "descent": "#FFD02B",
+          "lift": "#FF5A4E",
+          "onLine": "#0B0A08"
+        },
+        "background": "#1C1B18",
+        "surface": "#272520",
+        "surfaceRaised": "#3D3933",
+        "border": "#4D4943",
+        "borderStrong": "#8E877E",
+        "text": "#F6F3EC",
+        "textMuted": "#B6B0A7",
+        "textFaint": "#A59F96",
+        "warning": "#FF8769",
+        "error": "#FF7B7B",
+        "energy": "#FF8383",
+        "startHere": "#5ED7FF",
+        "you": "#4CA5FF",
+        "north": "#FF665C",
+        "runDay": "#5ED7FF",
+        "muscle": "#FF7FBD",
+        "food": "#65DA9A",
+        "protein": "#86B6FF",
+        "carbs": "#C3A2FF",
+        "fat": "#FF9DCD",
+        "dish": {
+          "amber": "#8E5D04",
+          "tomato": "#AD3825",
+          "leaf": "#337030",
+          "sea": "#256580",
+          "plum": "#703B8B",
+          "sand": "#716040"
+        },
+        "stretch": {
+          "body": "#FF976F",
+          "moments": "#B7ABFF",
+          "sports": "#5ED7FF",
+          "intimacy": "#FF86C1",
+          "more": "#65DA9A"
+        },
+        "section": {
+          "draw": "#FAAE7B",
+          "profile": "#B7ABFF",
+          "explore": "#5ED7FF",
+          "feed": "#E9CFA6",
+          "messages": "#65DA9A"
+        },
+        "hue": {
+          "red": "#FF8982",
+          "orange": "#FFB45D",
+          "blue": "#7BBAFF"
+        },
+        "sport": {
+          "snow": "#7FBEFF",
+          "pool": "#56DBCB",
+          "air": "#A7A4FF"
+        },
+        "readiness": {
+          "train": "#32D662",
+          "easy": "#FFA72E",
+          "rest": "#CCA5FD",
+          "sleep": "#A5B0FD",
+          "heart": "#FF8FA7",
+          "load": "#47CBF7",
+          "food": "#3FDDAF",
+          "feeling": "#F295EB"
+        },
+        "weather": {
+          "sun": "#FFBC57",
+          "cloud": "#D2CDC5",
+          "rain": "#6DCFFF",
+          "snow": "#E9F4FF",
+          "thunder": "#C3A3FF",
+          "fog": "#B3ACA2"
+        },
+        "map": {
+          "background": "#1E1C19",
+          "water": "#182D3A",
+          "waterLine": "#274A5E",
+          "green": "#1E271E",
+          "builtUp": "#211F1C",
+          "building": "#292722",
+          "roadFaint": "#2E2C27",
+          "roadMinor": "#393631",
+          "roadMedium": "#45423B",
+          "roadMajor": "#514D45",
+          "label": "#A59F96",
+          "labelHalo": "#1E1C19"
+        },
+        "liveMap": {
+          "foot": "#FAAE7B",
+          "wheels": "#65DA9A",
+          "water": "#5ED7FF",
+          "field": "#56DBCB",
+          "snow": "#7FBEFF",
+          "air": "#A7A4FF",
+          "other": "#C3A2FF"
+        },
+        "hairline": "#F6F3EC33"
+      },
+      "glass": {
+        "tint": "#1C1B18",
+        "veil": 0.88,
+        "fill": "#1C1B18E0",
+        "rimTop": "#FFFFFF38",
+        "rim": "#FFFFFF14",
+        "shadow": "#0B0A088C",
+        "selected": "#F6F3EC1F",
+        "realTint": "#1C1B18A3",
+        "realSheetTint": "#1C1B18BD"
+      }
+    },
+    "dark-3": {
+      "palette": {
+        "accent": "#FFD02B",
+        "onAccent": "#0B0A08",
+        "badge": "#E02D2D",
+        "onBadge": "#FFFFFF",
+        "energyOnAccent": "#8F1216",
+        "energyOnScrim": "#FF6363",
+        "scrim": "#0B0A08",
+        "onScrim": "#FFFFFF",
+        "strava": "#FC5200",
+        "onStrava": "#FFFFFF",
+        "ski": {
+          "descent": "#FFD02B",
+          "lift": "#FF5A4E",
+          "onLine": "#0B0A08"
+        },
+        "background": "#25231F",
+        "surface": "#302D28",
+        "surfaceRaised": "#45413B",
+        "border": "#55514A",
+        "borderStrong": "#979187",
+        "text": "#F6F3EC",
+        "textMuted": "#BFBAB0",
+        "textFaint": "#B0A9A0",
+        "warning": "#FF8E70",
+        "error": "#FF8282",
+        "energy": "#FF9393",
+        "startHere": "#66D9FF",
+        "you": "#53A9FF",
+        "north": "#FF6B62",
+        "runDay": "#66D9FF",
+        "muscle": "#FF87C1",
+        "food": "#70DEA2",
+        "protein": "#91BDFF",
+        "carbs": "#C8AAFF",
+        "fat": "#FFA7D2",
+        "dish": {
+          "amber": "#8F5E06",
+          "tomato": "#B03B28",
+          "leaf": "#367332",
+          "sea": "#276782",
+          "plum": "#733E8E",
+          "sand": "#736242"
+        },
+        "stretch": {
+          "body": "#FF9D79",
+          "moments": "#BDB2FF",
+          "sports": "#66D9FF",
+          "intimacy": "#FF91C6",
+          "more": "#70DEA2"
+        },
+        "section": {
+          "draw": "#FDB585",
+          "profile": "#BDB2FF",
+          "explore": "#66D9FF",
+          "feed": "#EBD4AD",
+          "messages": "#70DEA2"
+        },
+        "hue": {
+          "red": "#FF9893",
+          "orange": "#FFBB6C",
+          "blue": "#8CC3FF"
+        },
+        "sport": {
+          "snow": "#88C2FF",
+          "pool": "#62DECE",
+          "air": "#B2B0FF"
+        },
+        "readiness": {
+          "train": "#32D966",
+          "easy": "#FFAA40",
+          "rest": "#D3B1FB",
+          "sleep": "#B0BAFC",
+          "heart": "#FFA1B5",
+          "load": "#3ECDF6",
+          "food": "#37DCAB",
+          "feeling": "#F3A2ED"
+        },
+        "weather": {
+          "sun": "#FFBF5E",
+          "cloud": "#D6D2CA",
+          "rain": "#75D3FF",
+          "snow": "#EBF6FF",
+          "thunder": "#C8ABFF",
+          "fog": "#BAB4AA"
+        },
+        "map": {
+          "background": "#24231F",
+          "water": "#1B3343",
+          "waterLine": "#2B5166",
+          "green": "#232D24",
+          "builtUp": "#272622",
+          "building": "#302E29",
+          "roadFaint": "#35332D",
+          "roadMinor": "#403E39",
+          "roadMedium": "#4D4A43",
+          "roadMajor": "#59554E",
+          "label": "#B0A9A0",
+          "labelHalo": "#24231F"
+        },
+        "liveMap": {
+          "foot": "#FDB585",
+          "wheels": "#70DEA2",
+          "water": "#66D9FF",
+          "field": "#62DECE",
+          "snow": "#88C2FF",
+          "air": "#B2B0FF",
+          "other": "#C8AAFF"
+        },
+        "hairline": "#F6F3EC33"
+      },
+      "glass": {
+        "tint": "#25231F",
+        "veil": 0.88,
+        "fill": "#25231FE0",
+        "rimTop": "#FFFFFF38",
+        "rim": "#FFFFFF14",
+        "shadow": "#0B0A088C",
+        "selected": "#F6F3EC1F",
+        "realTint": "#25231FA8",
+        "realSheetTint": "#25231FC2"
+      }
+    },
+    "dark-4": {
+      "palette": {
+        "accent": "#FFD02B",
+        "onAccent": "#0B0A08",
+        "badge": "#E02D2D",
+        "onBadge": "#FFFFFF",
+        "energyOnAccent": "#8F1216",
+        "energyOnScrim": "#FF6363",
+        "scrim": "#0B0A08",
+        "onScrim": "#FFFFFF",
+        "strava": "#FC5200",
+        "onStrava": "#FFFFFF",
+        "ski": {
+          "descent": "#FFD02B",
+          "lift": "#FF5A4E",
+          "onLine": "#0B0A08"
+        },
+        "background": "#2D2B27",
+        "surface": "#38352F",
+        "surfaceRaised": "#4D4942",
+        "border": "#5D5951",
+        "borderStrong": "#A09A90",
+        "text": "#F6F3EC",
+        "textMuted": "#C8C3BA",
+        "textFaint": "#BAB4AB",
+        "warning": "#FF9478",
+        "error": "#FF8A8A",
+        "energy": "#FFA3A3",
+        "startHere": "#6EDBFF",
+        "you": "#5AAEFF",
+        "north": "#FF7068",
+        "runDay": "#6EDBFF",
+        "muscle": "#FF8FC5",
+        "food": "#7BE3AA",
+        "protein": "#9CC4FF",
+        "carbs": "#CDB2FF",
+        "fat": "#FFB0D6",
+        "dish": {
+          "amber": "#915F08",
+          "tomato": "#B23E2B",
+          "leaf": "#387535",
+          "sea": "#2A6A85",
+          "plum": "#764191",
+          "sand": "#766545"
+        },
+        "stretch": {
+          "body": "#FFA382",
+          "moments": "#C4BAFF",
+          "sports": "#6EDBFF",
+          "intimacy": "#FF9CCC",
+          "more": "#7BE3AA"
+        },
+        "section": {
+          "draw": "#FFBC8F",
+          "profile": "#C4BAFF",
+          "explore": "#6EDBFF",
+          "feed": "#EED9B5",
+          "messages": "#7BE3AA"
+        },
+        "hue": {
+          "red": "#FFA8A3",
+          "orange": "#FFC27A",
+          "blue": "#9CCBFF"
+        },
+        "sport": {
+          "snow": "#91C7FF",
+          "pool": "#6EE0D2",
+          "air": "#BEBCFF"
+        },
+        "readiness": {
+          "train": "#33DB6B",
+          "easy": "#FFAE52",
+          "rest": "#D9BDFA",
+          "sleep": "#BBC4FB",
+          "heart": "#FFB3C3",
+          "load": "#34CEF4",
+          "food": "#2FDAA7",
+          "feeling": "#F4AFEE"
+        },
+        "weather": {
+          "sun": "#FFC266",
+          "cloud": "#DAD6CF",
+          "rain": "#7DD6FF",
+          "snow": "#EEF7FF",
+          "thunder": "#CDB3FF",
+          "fog": "#C2BCB2"
+        },
+        "map": {
+          "background": "#2B2925",
+          "water": "#1F3A4B",
+          "waterLine": "#30586E",
+          "green": "#28332A",
+          "builtUp": "#2E2C28",
+          "building": "#37352F",
+          "roadFaint": "#3C3A34",
+          "roadMinor": "#484540",
+          "roadMedium": "#55524B",
+          "roadMajor": "#625E56",
+          "label": "#BAB4AB",
+          "labelHalo": "#2B2925"
+        },
+        "liveMap": {
+          "foot": "#FFBC8F",
+          "wheels": "#7BE3AA",
+          "water": "#6EDBFF",
+          "field": "#6EE0D2",
+          "snow": "#91C7FF",
+          "air": "#BEBCFF",
+          "other": "#CDB2FF"
+        },
+        "hairline": "#F6F3EC33"
+      },
+      "glass": {
+        "tint": "#2D2B27",
+        "veil": 0.88,
+        "fill": "#2D2B27E0",
+        "rimTop": "#FFFFFF38",
+        "rim": "#FFFFFF14",
+        "shadow": "#0B0A088C",
+        "selected": "#F6F3EC1F",
+        "realTint": "#2D2B27AD",
+        "realSheetTint": "#2D2B27C7"
+      }
+    },
+    "light-0": {
+      "palette": {
+        "accent": "#FFD02B",
+        "onAccent": "#0B0A08",
+        "badge": "#E02D2D",
+        "onBadge": "#FFFFFF",
+        "energyOnAccent": "#8F1216",
+        "energyOnScrim": "#FF6363",
+        "scrim": "#0B0A08",
+        "onScrim": "#FFFFFF",
+        "strava": "#FC5200",
+        "onStrava": "#FFFFFF",
+        "ski": {
+          "descent": "#FFD02B",
+          "lift": "#FF5A4E",
+          "onLine": "#0B0A08"
+        },
+        "background": "#DDDAD3",
+        "surface": "#D1CEC7",
+        "surfaceRaised": "#C4C0B9",
+        "border": "#ADA9A2",
+        "borderStrong": "#6B655D",
+        "text": "#0B0A08",
+        "textMuted": "#4A4640",
+        "textFaint": "#55504A",
+        "warning": "#9A330A",
+        "error": "#A1221B",
+        "energy": "#8F1216",
+        "startHere": "#006E94",
+        "you": "#1565C0",
+        "north": "#C42F24",
+        "runDay": "#006E94",
+        "muscle": "#A8185F",
+        "food": "#095428",
+        "protein": "#0F3F8F",
+        "carbs": "#4B2696",
+        "fat": "#86174F",
+        "dish": {
+          "amber": "#F5C453",
+          "tomato": "#F59A80",
+          "leaf": "#A3D683",
+          "sea": "#84C8E6",
+          "plum": "#CDA3E8",
+          "sand": "#DDC59A"
+        },
+        "stretch": {
+          "body": "#8A2E0A",
+          "moments": "#3F2FA3",
+          "sports": "#005370",
+          "intimacy": "#8F1552",
+          "more": "#095428"
+        },
+        "section": {
+          "draw": "#7A3A08",
+          "profile": "#3F2FA3",
+          "explore": "#005370",
+          "feed": "#5E4712",
+          "messages": "#095428"
+        },
+        "hue": {
+          "red": "#8E1A14",
+          "orange": "#7A3D00",
+          "blue": "#0A3F8A"
+        },
+        "sport": {
+          "snow": "#114B8F",
+          "pool": "#00564E",
+          "air": "#454099"
+        },
+        "readiness": {
+          "train": "#105B29",
+          "easy": "#7A4100",
+          "rest": "#6F12D9",
+          "sleep": "#1230F3",
+          "heart": "#A30023",
+          "load": "#06566B",
+          "food": "#0F5741",
+          "feeling": "#931589"
+        },
+        "weather": {
+          "sun": "#7A4F00",
+          "cloud": "#4A4640",
+          "rain": "#005A7A",
+          "snow": "#2F5F80",
+          "thunder": "#5B34A0",
+          "fog": "#55504A"
+        },
+        "map": {
+          "background": "#DAD7CF",
+          "water": "#9CC2D8",
+          "waterLine": "#6E9FBD",
+          "green": "#C6D6BC",
+          "builtUp": "#D2D0C9",
+          "building": "#C6C3BB",
+          "roadFaint": "#C9C7C0",
+          "roadMinor": "#BDBAB2",
+          "roadMedium": "#AFACA4",
+          "roadMajor": "#A19E95",
+          "label": "#5A554E",
+          "labelHalo": "#DAD7CF"
+        },
+        "liveMap": {
+          "foot": "#7A3A08",
+          "wheels": "#095428",
+          "water": "#006E94",
+          "field": "#00564E",
+          "snow": "#114B8F",
+          "air": "#454099",
+          "other": "#4B2696"
+        },
+        "hairline": "#0B0A0833"
+      },
+      "glass": {
+        "tint": "#DDDAD3",
+        "veil": 0.88,
+        "fill": "#DDDAD3E0",
+        "rimTop": "#FFFFFFF2",
+        "rim": "#0B0A0814",
+        "shadow": "#0B0A0829",
+        "selected": "#0B0A081F",
+        "realTint": "#DDDAD399",
+        "realSheetTint": "#DDDAD3B3"
+      }
+    },
+    "light-1": {
+      "palette": {
+        "accent": "#FFD02B",
+        "onAccent": "#0B0A08",
+        "badge": "#E02D2D",
+        "onBadge": "#FFFFFF",
+        "energyOnAccent": "#8F1216",
+        "energyOnScrim": "#FF6363",
+        "scrim": "#0B0A08",
+        "onScrim": "#FFFFFF",
+        "strava": "#FC5200",
+        "onStrava": "#FFFFFF",
+        "ski": {
+          "descent": "#FFD02B",
+          "lift": "#FF5A4E",
+          "onLine": "#0B0A08"
+        },
+        "background": "#E6E3DE",
+        "surface": "#DAD7D1",
+        "surfaceRaised": "#CECAC3",
+        "border": "#B8B4AD",
+        "borderStrong": "#6F6961",
+        "text": "#0B0A08",
+        "textMuted": "#4F4A44",
+        "textFaint": "#5A554E",
+        "warning": "#A0350A",
+        "error": "#A6231C",
+        "energy": "#991518",
+        "startHere": "#007198",
+        "you": "#1564BE",
+        "north": "#C53126",
+        "runDay": "#007198",
+        "muscle": "#AC1962",
+        "food": "#0B5A2B",
+        "protein": "#124395",
+        "carbs": "#4F289D",
+        "fat": "#8C1853",
+        "dish": {
+          "amber": "#F6C85D",
+          "tomato": "#F6A087",
+          "leaf": "#A9D98A",
+          "sea": "#8BCCE8",
+          "plum": "#D0A9EA",
+          "sand": "#E0C9A0"
+        },
+        "stretch": {
+          "body": "#92310B",
+          "moments": "#4232AA",
+          "sports": "#005978",
+          "intimacy": "#951656",
+          "more": "#0B5A2B"
+        },
+        "section": {
+          "draw": "#8A420C",
+          "profile": "#4D3CB4",
+          "explore": "#005E7F",
+          "feed": "#6D5116",
+          "messages": "#0C6130"
+        },
+        "hue": {
+          "red": "#A01E17",
+          "orange": "#8A4300",
+          "blue": "#08489B"
+        },
+        "sport": {
+          "snow": "#1354A1",
+          "pool": "#006259",
+          "air": "#4E49AE"
+        },
+        "readiness": {
+          "train": "#14642D",
+          "easy": "#8C4400",
+          "rest": "#761FCE",
+          "sleep": "#243AEC",
+          "heart": "#AF042C",
+          "load": "#055D79",
+          "food": "#0E6250",
+          "feeling": "#9C168E"
+        },
+        "weather": {
+          "sun": "#825200",
+          "cloud": "#4F4A44",
+          "rain": "#006083",
+          "snow": "#336386",
+          "thunder": "#6137A8",
+          "fog": "#5A554E"
+        },
+        "map": {
+          "background": "#E1DED7",
+          "water": "#A2C7DC",
+          "waterLine": "#74A5C2",
+          "green": "#CCDBC2",
+          "builtUp": "#D9D7D1",
+          "building": "#CDCAC3",
+          "roadFaint": "#D0CEC7",
+          "roadMinor": "#C3C1B9",
+          "roadMedium": "#B6B3AB",
+          "roadMajor": "#A8A59C",
+          "label": "#5E5851",
+          "labelHalo": "#E1DED7"
+        },
+        "liveMap": {
+          "foot": "#8A420C",
+          "wheels": "#0B5A2B",
+          "water": "#007198",
+          "field": "#006259",
+          "snow": "#1354A1",
+          "air": "#4E49AE",
+          "other": "#4F289D"
+        },
+        "hairline": "#0B0A0833"
+      },
+      "glass": {
+        "tint": "#E6E3DE",
+        "veil": 0.88,
+        "fill": "#E6E3DEE0",
+        "rimTop": "#FFFFFFF2",
+        "rim": "#0B0A0814",
+        "shadow": "#0B0A0829",
+        "selected": "#0B0A081F",
+        "realTint": "#E6E3DE99",
+        "realSheetTint": "#E6E3DEB3"
+      }
+    },
+    "light-2": {
+      "palette": {
+        "accent": "#FFD02B",
+        "onAccent": "#0B0A08",
+        "badge": "#E02D2D",
+        "onBadge": "#FFFFFF",
+        "energyOnAccent": "#8F1216",
+        "energyOnScrim": "#FF6363",
+        "scrim": "#0B0A08",
+        "onScrim": "#FFFFFF",
+        "strava": "#FC5200",
+        "onStrava": "#FFFFFF",
+        "ski": {
+          "descent": "#FFD02B",
+          "lift": "#FF5A4E",
+          "onLine": "#0B0A08"
+        },
+        "background": "#EEEDE9",
+        "surface": "#E3E0DA",
+        "surfaceRaised": "#D7D4CD",
+        "border": "#C3BFB8",
+        "borderStrong": "#736D64",
+        "text": "#0B0A08",
+        "textMuted": "#534E48",
+        "textFaint": "#5F5952",
+        "warning": "#A6380B",
+        "error": "#AA241D",
+        "energy": "#A31719",
+        "startHere": "#00759C",
+        "you": "#1563BC",
+        "north": "#C63227",
+        "runDay": "#00759C",
+        "muscle": "#B01B65",
+        "food": "#0C602F",
+        "protein": "#15479C",
+        "carbs": "#532BA3",
+        "fat": "#921A57",
+        "dish": {
+          "amber": "#F8CD67",
+          "tomato": "#F7A58E",
+          "leaf": "#AEDC91",
+          "sea": "#92CFEA",
+          "plum": "#D4AEEC",
+          "sand": "#E3CDA5"
+        },
+        "stretch": {
+          "body": "#99330B",
+          "moments": "#4534B1",
+          "sports": "#005F80",
+          "intimacy": "#9A1859",
+          "more": "#0C602F"
+        },
+        "section": {
+          "draw": "#9A4B0F",
+          "profile": "#5A49C5",
+          "explore": "#00688E",
+          "feed": "#7C5B1A",
+          "messages": "#106D39"
+        },
+        "hue": {
+          "red": "#B1221A",
+          "orange": "#994900",
+          "blue": "#0551AB"
+        },
+        "sport": {
+          "snow": "#165EB3",
+          "pool": "#006F64",
+          "air": "#5851C3"
+        },
+        "readiness": {
+          "train": "#176E31",
+          "easy": "#9E4800",
+          "rest": "#7C2BC2",
+          "sleep": "#3543E5",
+          "heart": "#BB0834",
+          "load": "#036488",
+          "food": "#0E6C5E",
+          "feeling": "#A41694"
+        },
+        "weather": {
+          "sun": "#8A5500",
+          "cloud": "#534E48",
+          "rain": "#00678C",
+          "snow": "#37678B",
+          "thunder": "#673AB0",
+          "fog": "#5F5952"
+        },
+        "map": {
+          "background": "#E8E6E0",
+          "water": "#A9CCE0",
+          "waterLine": "#7AABC8",
+          "green": "#D2E0C8",
+          "builtUp": "#E0DFD9",
+          "building": "#D4D2CA",
+          "roadFaint": "#D6D4CE",
+          "roadMinor": "#CAC7C0",
+          "roadMedium": "#BCB9B1",
+          "roadMajor": "#AEABA2",
+          "label": "#615C54",
+          "labelHalo": "#E8E6E0"
+        },
+        "liveMap": {
+          "foot": "#9A4B0F",
+          "wheels": "#0C602F",
+          "water": "#00759C",
+          "field": "#006F64",
+          "snow": "#165EB3",
+          "air": "#5851C3",
+          "other": "#532BA3"
+        },
+        "hairline": "#0B0A0833"
+      },
+      "glass": {
+        "tint": "#EEEDE9",
+        "veil": 0.88,
+        "fill": "#EEEDE9E0",
+        "rimTop": "#FFFFFFF2",
+        "rim": "#0B0A0814",
+        "shadow": "#0B0A0829",
+        "selected": "#0B0A081F",
+        "realTint": "#EEEDE999",
+        "realSheetTint": "#EEEDE9B3"
+      }
+    },
+    "light-3": {
+      "palette": {
+        "accent": "#FFD02B",
+        "onAccent": "#0B0A08",
+        "badge": "#E02D2D",
+        "onBadge": "#FFFFFF",
+        "energyOnAccent": "#8F1216",
+        "energyOnScrim": "#FF6363",
+        "scrim": "#0B0A08",
+        "onScrim": "#FFFFFF",
+        "strava": "#FC5200",
+        "onStrava": "#FFFFFF",
+        "ski": {
+          "descent": "#FFD02B",
+          "lift": "#FF5A4E",
+          "onLine": "#0B0A08"
+        },
+        "background": "#F7F6F4",
+        "surface": "#EBE9E4",
+        "surfaceRaised": "#E1DDD7",
+        "border": "#CECAC3",
+        "borderStrong": "#777068",
+        "text": "#0B0A08",
+        "textMuted": "#58524B",
+        "textFaint": "#635E56",
+        "warning": "#AC3A0B",
+        "error": "#AF251D",
+        "energy": "#AD1A1B",
+        "startHere": "#00789F",
+        "you": "#1461BA",
+        "north": "#C73429",
+        "runDay": "#00789F",
+        "muscle": "#B41C67",
+        "food": "#0E6532",
+        "protein": "#174BA2",
+        "carbs": "#562DAA",
+        "fat": "#981B5A",
+        "dish": {
+          "amber": "#F9D170",
+          "tomato": "#F7AB94",
+          "leaf": "#B4DF97",
+          "sea": "#99D3EC",
+          "plum": "#D7B4ED",
+          "sand": "#E5D1AB"
+        },
+        "stretch": {
+          "body": "#A1360C",
+          "moments": "#4837B8",
+          "sports": "#006487",
+          "intimacy": "#A0195D",
+          "more": "#0E6532"
+        },
+        "section": {
+          "draw": "#AA5313",
+          "profile": "#6856D5",
+          "explore": "#00739C",
+          "feed": "#8B651D",
+          "messages": "#137A41"
+        },
+        "hue": {
+          "red": "#C3261D",
+          "orange": "#A94E00",
+          "blue": "#0359BC"
+        },
+        "sport": {
+          "snow": "#1867C4",
+          "pool": "#007B6F",
+          "air": "#615AD7"
+        },
+        "readiness": {
+          "train": "#1B7734",
+          "easy": "#B04B00",
+          "rest": "#8338B7",
+          "sleep": "#474DDD",
+          "heart": "#C70B3D",
+          "load": "#026A96",
+          "food": "#0D776D",
+          "feeling": "#AD1799"
+        },
+        "weather": {
+          "sun": "#925800",
+          "cloud": "#58524B",
+          "rain": "#006D95",
+          "snow": "#3A6B91",
+          "thunder": "#6C3DB8",
+          "fog": "#635E56"
+        },
+        "map": {
+          "background": "#EEEDE8",
+          "water": "#AFD1E4",
+          "waterLine": "#80B0CD",
+          "green": "#D7E4CE",
+          "builtUp": "#E7E6E0",
+          "building": "#DBD9D2",
+          "roadFaint": "#DDDBD4",
+          "roadMinor": "#D0CEC6",
+          "roadMedium": "#C3C0B8",
+          "roadMajor": "#B5B2A9",
+          "label": "#655F57",
+          "labelHalo": "#EEEDE8"
+        },
+        "liveMap": {
+          "foot": "#AA5313",
+          "wheels": "#0E6532",
+          "water": "#00789F",
+          "field": "#007B6F",
+          "snow": "#1867C4",
+          "air": "#615AD7",
+          "other": "#562DAA"
+        },
+        "hairline": "#0B0A0833"
+      },
+      "glass": {
+        "tint": "#F7F6F4",
+        "veil": 0.88,
+        "fill": "#F7F6F4E0",
+        "rimTop": "#FFFFFFF2",
+        "rim": "#0B0A0814",
+        "shadow": "#0B0A0829",
+        "selected": "#0B0A081F",
+        "realTint": "#F7F6F499",
+        "realSheetTint": "#F7F6F4B3"
+      }
+    },
+    "light-4": {
+      "palette": {
+        "accent": "#FFD02B",
+        "onAccent": "#0B0A08",
+        "badge": "#E02D2D",
+        "onBadge": "#FFFFFF",
+        "energyOnAccent": "#8F1216",
+        "energyOnScrim": "#FF6363",
+        "scrim": "#0B0A08",
+        "onScrim": "#FFFFFF",
+        "strava": "#FC5200",
+        "onStrava": "#FFFFFF",
+        "ski": {
+          "descent": "#FFD02B",
+          "lift": "#FF5A4E",
+          "onLine": "#0B0A08"
+        },
+        "background": "#FFFFFF",
+        "surface": "#F4F2ED",
+        "surfaceRaised": "#EAE7E1",
+        "border": "#D9D5CE",
+        "borderStrong": "#7B746B",
+        "text": "#0B0A08",
+        "textMuted": "#5C564F",
+        "textFaint": "#68625A",
+        "warning": "#B23C0B",
+        "error": "#B3261E",
+        "energy": "#B71C1C",
+        "startHere": "#007BA3",
+        "you": "#1460B8",
+        "north": "#C8352A",
+        "runDay": "#007BA3",
+        "muscle": "#B81D6A",
+        "food": "#0F6B35",
+        "protein": "#1A4FA8",
+        "carbs": "#5A2FB0",
+        "fat": "#9E1C5E",
+        "dish": {
+          "amber": "#FAD57A",
+          "tomato": "#F8B09B",
+          "leaf": "#B9E29E",
+          "sea": "#A0D6EE",
+          "plum": "#DAB9EF",
+          "sand": "#E8D5B0"
+        },
+        "stretch": {
+          "body": "#A8380C",
+          "moments": "#4B39BF",
+          "sports": "#006A8F",
+          "intimacy": "#A51A60",
+          "more": "#0F6B35"
+        },
+        "section": {
+          "draw": "#BA5B16",
+          "profile": "#7563E6",
+          "explore": "#007DAB",
+          "feed": "#9A6F21",
+          "messages": "#168649"
+        },
+        "hue": {
+          "red": "#D42A20",
+          "orange": "#B85400",
+          "blue": "#0062CC"
+        },
+        "sport": {
+          "snow": "#1A70D6",
+          "pool": "#00877A",
+          "air": "#6A62EC"
+        },
+        "readiness": {
+          "train": "#1E8038",
+          "easy": "#C24E00",
+          "rest": "#8944AB",
+          "sleep": "#5856D6",
+          "heart": "#D30F45",
+          "load": "#0071A4",
+          "food": "#0C817B",
+          "feeling": "#B5179E"
+        },
+        "weather": {
+          "sun": "#9A5B00",
+          "cloud": "#5C564F",
+          "rain": "#00739E",
+          "snow": "#3E6F96",
+          "thunder": "#7240C0",
+          "fog": "#68625A"
+        },
+        "map": {
+          "background": "#F5F4F0",
+          "water": "#B5D6E8",
+          "waterLine": "#86B6D2",
+          "green": "#DDE9D4",
+          "builtUp": "#EEEDE8",
+          "building": "#E2E0D9",
+          "roadFaint": "#E3E1DB",
+          "roadMinor": "#D6D4CD",
+          "roadMedium": "#C9C6BE",
+          "roadMajor": "#BBB8AF",
+          "label": "#68625A",
+          "labelHalo": "#F5F4F0"
+        },
+        "liveMap": {
+          "foot": "#BA5B16",
+          "wheels": "#0F6B35",
+          "water": "#007BA3",
+          "field": "#00877A",
+          "snow": "#1A70D6",
+          "air": "#6A62EC",
+          "other": "#5A2FB0"
+        },
+        "hairline": "#0B0A0833"
+      },
+      "glass": {
+        "tint": "#FFFFFF",
+        "veil": 0.88,
+        "fill": "#FFFFFFE0",
+        "rimTop": "#FFFFFFF2",
+        "rim": "#0B0A0814",
+        "shadow": "#0B0A0829",
+        "selected": "#0B0A081F",
+        "realTint": "#FFFFFF99",
+        "realSheetTint": "#FFFFFFB3"
+      }
+    }
+  },
+  "routeCasing": {
+    "dark": null,
+    "light": {
+      "color": "#0B0A08",
+      "width": 8,
+      "opacity": 0.85
+    }
+  },
+  "runTileFaces": {
+    "violet": {
+      "fill": "#3A3151",
+      "rim": "#A78BFA80",
+      "rimTop": "#FFFFFF38",
+      "label": "#B097FB",
+      "value": "#FFFFFF"
+    },
+    "teal": {
+      "fill": "#15473F",
+      "rim": "#2DD4BF80",
+      "rimTop": "#FFFFFF38",
+      "label": "#2DD4BF",
+      "value": "#FFFFFF"
+    },
+    "pink": {
+      "fill": "#51293C",
+      "rim": "#F472B680",
+      "rimTop": "#FFFFFF38",
+      "label": "#F472B6",
+      "value": "#FFFFFF"
+    },
+    "sky": {
+      "fill": "#194050",
+      "rim": "#38BDF880",
+      "rimTop": "#FFFFFF38",
+      "label": "#38BDF8",
+      "value": "#FFFFFF"
+    },
+    "lime": {
+      "fill": "#394C16",
+      "rim": "#A3E63580",
+      "rimTop": "#FFFFFF38",
+      "label": "#A3E635",
+      "value": "#FFFFFF"
+    },
+    "indigo": {
+      "fill": "#2E3150",
+      "rim": "#818CF880",
+      "rimTop": "#FFFFFF38",
+      "label": "#8E98F9",
+      "value": "#FFFFFF"
+    },
+    "coral": {
+      "fill": "#53292E",
+      "rim": "#FB718580",
+      "rimTop": "#FFFFFF38",
+      "label": "#FB7185",
+      "value": "#FFFFFF"
+    },
+    "magenta": {
+      "fill": "#4D2B50",
+      "rim": "#E879F980",
+      "rimTop": "#FFFFFF38",
+      "label": "#E879F9",
+      "value": "#FFFFFF"
+    },
+    "peach": {
+      "fill": "#543F28",
+      "rim": "#FDBA7480",
+      "rimTop": "#FFFFFF38",
+      "label": "#FDBA74",
+      "value": "#FFFFFF"
+    },
+    "mint": {
+      "fill": "#294C3D",
+      "rim": "#6EE7B780",
+      "rimTop": "#FFFFFF38",
+      "label": "#6EE7B7",
+      "value": "#FFFFFF"
+    },
+    "blue": {
+      "fill": "#253951",
+      "rim": "#60A5FA80",
+      "rimTop": "#FFFFFF38",
+      "label": "#60A5FA",
+      "value": "#FFFFFF"
+    },
+    "cyan": {
+      "fill": "#12464D",
+      "rim": "#22D3EE80",
+      "rimTop": "#FFFFFF38",
+      "label": "#22D3EE",
+      "value": "#FFFFFF"
+    },
+    "green": {
+      "fill": "#1E4A2C",
+      "rim": "#4ADE8080",
+      "rimTop": "#FFFFFF38",
+      "label": "#4ADE80",
+      "value": "#FFFFFF"
+    },
+    "red": {
+      "fill": "#542523",
+      "rim": "#FF636380",
+      "rimTop": "#FFFFFF38",
+      "label": "#FF7373",
+      "value": "#FFFFFF"
+    },
+    "silver": {
+      "fill": "#474746",
+      "rim": "#D4D4D880",
+      "rimTop": "#FFFFFF38",
+      "label": "#D4D4D8",
+      "value": "#FFFFFF"
+    },
+    "white": {
+      "fill": "#545452",
+      "rim": "#FFFFFF80",
+      "rimTop": "#FFFFFF38",
+      "label": "#FFFFFF",
+      "value": "#FFFFFF"
+    }
+  }
+}

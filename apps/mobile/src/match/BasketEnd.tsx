@@ -29,6 +29,7 @@ import {
   endBasket,
 } from "./basketState";
 import { BASKET_LABELS, BASKET_SIGNS, basketTapText } from "./basketText";
+import { CourtWhere } from "./CourtHeat";
 import { RESULT_LABELS, Step } from "./MatchEnd";
 
 /**
@@ -48,9 +49,20 @@ type Props = {
   onResume?: () => void;
   onDone?: () => void;
   now?: () => number;
+  /** The API's answers, in the tests. */
+  fetchFn?: typeof fetch;
+  /** The court matches on (courtOn.ts); the tests give it. */
+  courtsOn?: boolean;
 };
 
-export function BasketEnd({ run, onResume, onDone, now = Date.now }: Props) {
+export function BasketEnd({
+  run,
+  onResume,
+  onDone,
+  now = Date.now,
+  fetchFn,
+  courtsOn,
+}: Props) {
   const { track } = run;
   const numbers = useRunNumbers(track, false, undefined, undefined, "basketball");
   const [match, update] = useBasketUnderWay(track, now);
@@ -67,6 +79,15 @@ export function BasketEnd({ run, onResume, onDone, now = Date.now }: Props) {
   return (
     <View style={styles.finish} testID="basket-end">
       <BasketFinal match={match} update={update} />
+      <CourtWhere
+        sport="basketball"
+        match={match}
+        update={update}
+        fixes={track.fixes}
+        periods={match.quarters}
+        fetchFn={fetchFn}
+        on={courtsOn}
+      />
       <View style={styles.tiles}>
         <Tile label={t("Points scored")} value={String(basketPointsOf(match))} />
         <Tile

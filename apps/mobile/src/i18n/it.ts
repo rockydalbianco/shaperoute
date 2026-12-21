@@ -5415,6 +5415,9 @@ export const IT: Table = {
   Error: "Errore",
   "Set {number}": "Set {number}",
   // end of TASK-552 H2b
+  // TASK-552 J2: the court heat map at the end of a match
+  "Both ends in one half": "Le due metà in una",
+  // end of TASK-552 J2
   // TASK-615 part A: «Send my landing spot» on a flight"s end (the user"s
   // yes of 2026-12-16).
   "Send my landing spot": "Manda il punto di atterraggio",
@@ -5644,6 +5647,14 @@ export const IT: Table = {
   "No alerts while you are active. At the end you see how many cheered you on.":
     "Niente avvisi mentre fai sport. A fine attività vedi quanti hanno fatto il tifo per te.",
   // end of TASK-592 E2
+  // TASK-647
+  "On training days": "Nei giorni di allenamento",
+  "Optional. Your own number for days with a workout or another activity; walks don't count. MuW never suggests one.":
+    "Facoltativo. Il tuo numero per i giorni con un allenamento o un'altra attività; le camminate non contano. MuW non ne propone mai uno.",
+  "Training day": "Giorno di allenamento",
+  "Mark as training day": "Segna come giorno di allenamento",
+  "Mark as rest day": "Segna come giorno di riposo",
+  // end of TASK-647
   // TASK-645: the flights before MuW in the logbook (texts approved 2026-12-22)
   "Before MuW": "Prima di MuW",
   "Add flights before MuW": "Aggiungi i voli prima di MuW",

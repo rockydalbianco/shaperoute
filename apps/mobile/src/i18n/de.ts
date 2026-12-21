@@ -5644,4 +5644,35 @@ export const DE: Table = {
   "up to {altitude}": "bis {altitude}",
   "last {date}": "zuletzt {date}",
   // end of TASK-625 B
+  // TASK-634 B: «Prevention», src/prevention/texts.ts (texts approved 2026-12-21)
+  Prevention: "Prävention",
+  "Short routines to help you stay injury-free":
+    "Kurze Routinen, die helfen, Verletzungen vorzubeugen",
+  Start: "Starten",
+  Shoulder: "Schulter",
+  Knee: "Knie",
+  Ankle: "Sprunggelenk",
+  Hip: "Hüfte",
+  "How to avoid injuries": "Verletzungen vorbeugen",
+  "Warm up first: 5–10 easy minutes before you load.":
+    "Erst aufwärmen: 5–10 lockere Minuten vor der Belastung.",
+  "Build up slowly: add no more than about 10% load or distance a week.":
+    "Langsam steigern: höchstens etwa 10 % mehr Last oder Strecke pro Woche.",
+  "Technique before weight: if your form slips, take weight off.":
+    "Technik vor Gewicht: Wird die Ausführung unsauber, nimm Gewicht weg.",
+  "Rest: leave at least a day between two hard sessions on the same area, and sleep well.":
+    "Erhol dich: mindestens ein Tag zwischen zwei harten Einheiten für denselben Bereich, und schlaf gut.",
+  "Listen to pain: tiredness is fine; sharp pain, or pain that stays, is not. Stop.":
+    "Hör auf Schmerzen: Müdigkeit ist in Ordnung; stechender oder bleibender Schmerz nicht. Hör auf.",
+  "A little every week: two short routines beat one long one now and then.":
+    "Jede Woche ein wenig: Zwei kurze Routinen sind besser als ab und zu eine lange.",
+  "If you feel pain, see a doctor or a physiotherapist. MuW does not give medical advice.":
+    "Bei Schmerzen wende dich an eine Ärztin, einen Arzt oder die Physiotherapie. MuW gibt keine medizinischen Ratschläge.",
+  "about {min} min": "ca. {min} Min.",
+  "Not done yet": "Noch nie gemacht",
+  "Done today": "Heute gemacht",
+  "Done yesterday": "Gestern gemacht",
+  "Done {count} day ago": "Vor {count} Tag gemacht",
+  "Done {count} days ago": "Vor {count} Tagen gemacht",
+  // end of TASK-634 B
 };

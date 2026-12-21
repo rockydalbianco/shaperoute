@@ -1,10 +1,16 @@
-import { act, render, screen } from "@testing-library/react-native";
+import { act, render } from "@testing-library/react-native";
 import type { ReactElement } from "react";
 import { createRef } from "react";
 
 import { FRAME_CHANNEL, FRAME_SANDBOX, framePrelude } from "../frameBridge";
 
-import { heardFromFrame, WebView, type WebViewHandle } from "./react-native-webview";
+import {
+  heardFromFrame,
+  PUT_BACK_LIMIT,
+  WAITING_LIMIT,
+  WebView,
+  type WebViewHandle,
+} from "./react-native-webview";
 
 const PAGE = "<html><head><title>Map</title></head><body>map</body></html>";
 
@@ -25,28 +31,42 @@ function frames(container: Container): Props[] {
     .map((one) => one.props as Props);
 }
 
-/** The name the bridge's lines give a page. */
+/** The name and the key the bridge's lines give a page. */
 const nameIn = (props: Props | undefined): string =>
   /var frame = "([^"]+)";/.exec(props?.srcDoc ?? "")?.[1] ?? "";
+const keyIn = (props: Props | undefined): string =>
+  /var key = "([^"]+)";/.exec(props?.srcDoc ?? "")?.[1] ?? "";
 
-/** A window that hears, in the place of the browser's. */
+/** A page's port, as the app holds it. */
+const port = () => ({ postMessage: jest.fn(), close: jest.fn() });
+
+/** A window that hears and opens tabs, in the place of the browser's. */
 function hearing() {
   const scope = globalThis as unknown as {
     addEventListener?: unknown;
     removeEventListener?: unknown;
+    open?: unknown;
   };
-  const before = { add: scope.addEventListener, remove: scope.removeEventListener };
+  const before = {
+    add: scope.addEventListener,
+    remove: scope.removeEventListener,
+    open: scope.open,
+  };
   const heard = new Set<(event: unknown) => void>();
+  const opened = jest.fn();
   scope.addEventListener = (_type: string, one: (event: unknown) => void) =>
     void heard.add(one);
   scope.removeEventListener = (_type: string, one: (event: unknown) => void) =>
     void heard.delete(one);
+  scope.open = opened;
   return {
     heard,
+    opened,
     post: (event: unknown) => [...heard].forEach((one) => one(event)),
     restore() {
       scope.addEventListener = before.add;
       scope.removeEventListener = before.remove;
+      scope.open = before.open;
     },
   };
 }
@@ -54,51 +74,94 @@ function hearing() {
 describe("a message heard by the window", () => {
   const inside = { postMessage: jest.fn() };
   const frame = { contentWindow: inside };
-  const from = (source: unknown, data: unknown = "ready") => ({
+  const KEY = "0123456789abcdef0123456789abcdef";
+  const from = (source: unknown, more: object = { data: "ready" }) => ({
     source,
-    data: { channel: FRAME_CHANNEL, frame: "page-1", data },
+    data: { channel: FRAME_CHANNEL, frame: "page-1", key: KEY, ...more },
   });
 
-  it("is the page's when its own window sent it, on its channel, with its name", () => {
-    expect(heardFromFrame("page-1", frame, from(inside))).toBe("ready");
+  it("is the page's when its own window sent it, with its name and its key", () => {
+    expect(heardFromFrame("page-1", KEY, frame, from(inside))).toEqual({
+      message: { kind: "data", data: "ready" },
+      port: null,
+    });
   });
 
   it("is nobody's from any other window, whatever it says", () => {
-    expect(heardFromFrame("page-1", frame, from({}))).toBeNull();
-    expect(heardFromFrame("page-1", frame, from(null))).toBeNull();
-    expect(heardFromFrame("page-1", frame, from(undefined))).toBeNull();
+    expect(heardFromFrame("page-1", KEY, frame, from({}))).toBeNull();
+    expect(heardFromFrame("page-1", KEY, frame, from(null))).toBeNull();
+    expect(heardFromFrame("page-1", KEY, frame, from(undefined))).toBeNull();
   });
 
-  it("is nobody's for another frame, another channel, or what is not text", () => {
-    expect(heardFromFrame("page-2", frame, from(inside))).toBeNull();
+  it("is nobody's from the frame's own window without the page's key", () => {
+    // A site the frame was taken to: the same window, and no key.
+    const taken = (key: unknown) => ({
+      source: inside,
+      data: { channel: FRAME_CHANNEL, frame: "page-1", key, data: "ready" },
+    });
+    expect(heardFromFrame("page-1", KEY, frame, taken(undefined))).toBeNull();
+    expect(heardFromFrame("page-1", KEY, frame, taken(""))).toBeNull();
+    expect(heardFromFrame("page-1", KEY, frame, taken(`${KEY}0`))).toBeNull();
+    expect(heardFromFrame("page-1", KEY, frame, taken(7))).toBeNull();
+    expect(heardFromFrame("page-1", "", frame, taken(""))).toBeNull();
+  });
+
+  it("is nobody's for another frame, another channel, or what says nothing", () => {
+    expect(heardFromFrame("page-2", KEY, frame, from(inside))).toBeNull();
     expect(
-      heardFromFrame("page-1", frame, {
+      heardFromFrame("page-1", KEY, frame, {
         source: inside,
-        data: { channel: "other", frame: "page-1", data: "ready" },
+        data: { channel: "other", frame: "page-1", key: KEY, data: "ready" },
       }),
     ).toBeNull();
-    expect(heardFromFrame("page-1", frame, from(inside, { type: "ready" }))).toBeNull();
+    expect(heardFromFrame("page-1", KEY, frame, from(inside, { data: 7 }))).toBeNull();
+    expect(heardFromFrame("page-1", KEY, frame, from(inside, {}))).toBeNull();
     expect(
-      heardFromFrame("page-1", frame, { source: inside, data: "ready" }),
+      heardFromFrame("page-1", KEY, frame, { source: inside, data: "ready" }),
     ).toBeNull();
   });
 
-  it("is nobody's while the frame is not there, or has no window", () => {
-    expect(heardFromFrame("page-1", null, from(inside))).toBeNull();
-    expect(heardFromFrame("page-1", { contentWindow: null }, from(null))).toBeNull();
+  it("is nobody's while there is no frame, no window in it, or no page with a key", () => {
+    expect(heardFromFrame("page-1", KEY, null, from(inside))).toBeNull();
     expect(
-      heardFromFrame("page-1", { contentWindow: undefined }, from(undefined)),
+      heardFromFrame("page-1", KEY, { contentWindow: null }, from(null)),
     ).toBeNull();
+    expect(
+      heardFromFrame("page-1", KEY, { contentWindow: undefined }, from(undefined)),
+    ).toBeNull();
+    expect(heardFromFrame("page-1", null, frame, from(inside))).toBeNull();
   });
 
   it("is nobody's when it cannot even be looked at", () => {
     const closed = {
       get source(): unknown {
-        throw new Error("SecurityError");
+        throw new Error("gone");
       },
     };
-    expect(heardFromFrame("page-1", frame, closed)).toBeNull();
-    expect(heardFromFrame("page-1", frame, null)).toBeNull();
+    expect(heardFromFrame("page-1", KEY, frame, closed)).toBeNull();
+    expect(heardFromFrame("page-1", KEY, frame, null)).toBeNull();
+  });
+
+  it("brings the page's port when the page opens, and none with anything else", () => {
+    const one = port();
+    expect(
+      heardFromFrame("page-1", KEY, frame, {
+        ...from(inside, { open: true }),
+        ports: [one],
+      }),
+    ).toEqual({ message: { kind: "open" }, port: one });
+    expect(
+      heardFromFrame("page-1", KEY, frame, { ...from(inside), ports: [one] }),
+    ).toEqual({ message: { kind: "data", data: "ready" }, port: null });
+    expect(
+      heardFromFrame("page-1", KEY, frame, {
+        ...from(inside, { open: true }),
+        ports: [{}],
+      }),
+    ).toEqual({ message: { kind: "open" }, port: null });
+    expect(heardFromFrame("page-1", KEY, frame, from(inside, { open: true }))).toEqual(
+      { message: { kind: "open" }, port: null },
+    );
   });
 });
 
@@ -109,15 +172,44 @@ describe("a page in a frame", () => {
   /** Draws it, and gives the frame the window a browser would. */
   async function draw(element: ReactElement) {
     const made = await render(element);
-    const hold = (): void => {
-      frames(made.container).forEach((frame) => frame.ref({ contentWindow: inside }));
+    const hold = async (): Promise<void> => {
+      await act(async () => {
+        frames(made.container).forEach((frame) =>
+          frame.ref({ contentWindow: inside }),
+        );
+      });
     };
-    await act(async () => hold());
+    await hold();
+    const frame = (): Props => frames(made.container)[0];
+    /** What the page in the frame now says, from the frame's own window. */
+    const says = async (more: object, ports: unknown[] = []): Promise<void> => {
+      const data = {
+        channel: FRAME_CHANNEL,
+        frame: nameIn(frame()),
+        key: keyIn(frame()),
+        ...more,
+      };
+      await act(async () => window.post({ source: inside, data, ports }));
+    };
+    /** The page gives its port, as its first lines do. */
+    const opens = async () => {
+      const given = port();
+      await says({ open: true }, [given]);
+      return given;
+    };
+    const loaded = async (): Promise<void> => {
+      await act(async () => frame().onLoad());
+      await hold();
+    };
     return {
       ...made,
       hold,
-      frame: () => frames(made.container)[0],
-      name: () => nameIn(frames(made.container)[0]),
+      frame,
+      says,
+      opens,
+      loaded,
+      name: () => nameIn(frame()),
+      key: () => keyIn(frame()),
     };
   }
 
@@ -128,52 +220,103 @@ describe("a page in a frame", () => {
   afterEach(() => window.restore());
 
   it("is drawn sandboxed, as text, with the bridge's lines first", async () => {
-    const { frame, name } = await draw(
-      <WebView source={{ html: PAGE }} accessibilityLabel="Map" testID="map" />,
+    const { frame, name, key } = await draw(
+      <WebView source={{ html: PAGE }} accessibilityLabel="Map" />,
     );
-    expect(frame()?.sandbox).toBe(FRAME_SANDBOX);
-    expect(frame()?.sandbox).toBe("allow-scripts");
-    expect(frame()?.title).toBe("Map");
-    expect(name()).toMatch(/^page-\d+$/);
-    expect(frame()?.srcDoc).toContain(
-      `<head><script>${framePrelude(name())}</script><title>Map`,
+    // Scripts, and nothing else: no origin of the app's, no new windows.
+    expect(FRAME_SANDBOX).toBe("allow-scripts");
+    expect(frame().sandbox).toBe("allow-scripts");
+    expect(frame().title).toBe("Map");
+    expect(key()).toMatch(/^[0-9a-f]{32}$/);
+    expect(frame().srcDoc).toBe(
+      `<html><head><base target="_blank"><script>${framePrelude(name(), key())}</script>` +
+        "<title>Map</title></head><body>map</body></html>",
     );
-    expect(screen.getByTestId("map")).toBeOnTheScreen();
   });
 
-  it("gives two pages two names", async () => {
-    const { container } = await draw(
-      <>
-        <WebView source={{ html: PAGE }} />
-        <WebView source={{ html: PAGE }} />
-      </>,
-    );
-    const [one, two] = frames(container).map(nameIn);
-    expect(one).toMatch(/^page-\d+$/);
-    expect(two).toMatch(/^page-\d+$/);
-    expect(one).not.toBe(two);
+  it("gives two pages two names and two keys", async () => {
+    const first = await draw(<WebView source={{ html: PAGE }} />);
+    const second = await draw(<WebView source={{ html: PAGE }} />);
+    expect(first.name()).not.toBe(second.name());
+    expect(first.key()).not.toBe(second.key());
   });
 
-  it("runs in the page what the app injects, posted to the frame's own window", async () => {
+  it("runs what the app injects through the port its page gave, in order", async () => {
     const ref = createRef<WebViewHandle>();
-    const { name } = await draw(<WebView ref={ref} source={{ html: PAGE }} />);
+    const { opens } = await draw(<WebView ref={ref} source={{ html: PAGE }} />);
+    // Before the page is there, a script waits for it.
     ref.current?.injectJavaScript("window.show(1)");
-    expect(inside.postMessage).toHaveBeenCalledWith(
-      { channel: FRAME_CHANNEL, frame: name(), run: "window.show(1)" },
-      "*",
+    const given = await opens();
+    expect(given.postMessage.mock.calls).toEqual([
+      [{ channel: FRAME_CHANNEL, run: "window.show(1)" }],
+    ]);
+    ref.current?.injectJavaScript("window.show(2)");
+    expect(given.postMessage).toHaveBeenLastCalledWith({
+      channel: FRAME_CHANNEL,
+      run: "window.show(2)",
+    });
+    // Never through the frame's window, which may hold another site.
+    expect(inside.postMessage).not.toHaveBeenCalled();
+  });
+
+  it("keeps only so many scripts for a page that does not open", async () => {
+    const ref = createRef<WebViewHandle>();
+    const { opens } = await draw(<WebView ref={ref} source={{ html: PAGE }} />);
+    for (let index = 0; index < WAITING_LIMIT + 5; index += 1) {
+      ref.current?.injectJavaScript(`window.show(${index})`);
+    }
+    const given = await opens();
+    expect(given.postMessage).toHaveBeenCalledTimes(WAITING_LIMIT);
+  });
+
+  it("gives a site that took the frame no script, and takes no word of it", async () => {
+    const ref = createRef<WebViewHandle>();
+    const onMessage = jest.fn();
+    const { name } = await draw(
+      <WebView ref={ref} source={{ html: PAGE }} onMessage={onMessage} />,
     );
+    // The frame's own window, as before: the page in it is another site's.
+    const theirs = port();
+    const said = { channel: FRAME_CHANNEL, frame: name() };
+    await act(async () => {
+      window.post({ source: inside, data: { ...said, open: true }, ports: [theirs] });
+      window.post({
+        source: inside,
+        data: { ...said, key: "guess", open: true },
+        ports: [theirs],
+      });
+      window.post({ source: inside, data: { ...said, data: '{"type":"ready"}' } });
+    });
+    ref.current?.injectJavaScript("window.show({ lat: 46.01, lon: 11.3 })");
+    expect(theirs.postMessage).not.toHaveBeenCalled();
+    expect(inside.postMessage).not.toHaveBeenCalled();
+    expect(onMessage).not.toHaveBeenCalled();
+  });
+
+  it("takes one port a page: the first that came with its key", async () => {
+    const ref = createRef<WebViewHandle>();
+    const { opens } = await draw(<WebView ref={ref} source={{ html: PAGE }} />);
+    const first = await opens();
+    const second = await opens();
+    ref.current?.injectJavaScript("window.show(1)");
+    expect(first.postMessage).toHaveBeenCalledTimes(1);
+    expect(second.postMessage).not.toHaveBeenCalled();
   });
 
   it("gives the app what its page posts, and nothing of any other window", async () => {
     const onMessage = jest.fn();
-    const { name } = await draw(
+    const { name, key, says } = await draw(
       <WebView source={{ html: PAGE }} onMessage={onMessage} />,
     );
-    const said = { channel: FRAME_CHANNEL, frame: name(), data: '{"type":"ready"}' };
-
+    const said = {
+      channel: FRAME_CHANNEL,
+      frame: name(),
+      key: key(),
+      data: '{"type":"ready"}',
+    };
     await act(async () => window.post({ source: {}, data: said }));
     expect(onMessage).not.toHaveBeenCalled();
-    await act(async () => window.post({ source: inside, data: said }));
+    await says({ data: '{"type":"ready"}' });
     expect(onMessage).toHaveBeenCalledTimes(1);
     expect(onMessage).toHaveBeenCalledWith({
       nativeEvent: { data: '{"type":"ready"}' },
@@ -181,23 +324,22 @@ describe("a page in a frame", () => {
   });
 
   it("calls the handlers as they are now, not as they were when it was drawn", async () => {
-    const first = jest.fn();
-    const second = jest.fn();
-    const { rerender, name } = await draw(
-      <WebView source={{ html: PAGE }} onMessage={first} />,
+    const before = jest.fn();
+    const after = jest.fn();
+    const { rerender, says } = await draw(
+      <WebView source={{ html: PAGE }} onMessage={before} />,
     );
-    await rerender(<WebView source={{ html: PAGE }} onMessage={second} />);
-    const said = { channel: FRAME_CHANNEL, frame: name(), data: "x" };
-    await act(async () => window.post({ source: inside, data: said }));
-    expect(first).not.toHaveBeenCalled();
-    expect(second).toHaveBeenCalledTimes(1);
+    await rerender(<WebView source={{ html: PAGE }} onMessage={after} />);
+    await says({ data: "x" });
+    expect(before).not.toHaveBeenCalled();
+    expect(after).toHaveBeenCalledTimes(1);
   });
 
   it("says when a page starts to load and when it has loaded", async () => {
     const onLoadStart = jest.fn();
     const onLoad = jest.fn();
     const onLoadEnd = jest.fn();
-    const { frame } = await draw(
+    const { loaded } = await draw(
       <WebView
         source={{ html: PAGE }}
         onLoadStart={onLoadStart}
@@ -206,61 +348,155 @@ describe("a page in a frame", () => {
       />,
     );
     expect(onLoadStart).toHaveBeenCalledTimes(1);
-    expect(onLoadEnd).not.toHaveBeenCalled();
-    await act(async () => frame()?.onLoad());
+    expect(onLoad).not.toHaveBeenCalled();
+    await loaded();
     expect(onLoad).toHaveBeenCalledTimes(1);
     expect(onLoadEnd).toHaveBeenCalledTimes(1);
   });
 
-  it("loads the page again from the start on reload, with the same name", async () => {
+  it("loads the page again from the start on reload: its name, a new key, a new door", async () => {
     const ref = createRef<WebViewHandle>();
     const onLoadStart = jest.fn();
-    const { container, name } = await draw(
+    const { name, key, opens, hold } = await draw(
       <WebView ref={ref} source={{ html: PAGE }} onLoadStart={onLoadStart} />,
     );
-    const before = container.queryAll((one) => one.type === "iframe")[0];
-    const named = name();
+    const [named, keyed] = [name(), key()];
+    const old = await opens();
     await act(async () => ref.current?.reload());
-    expect(onLoadStart).toHaveBeenCalledTimes(2);
-    // A new frame, not the old one told to load: the old page is gone.
-    expect(container.queryAll((one) => one.type === "iframe")[0]).not.toBe(before);
+    await hold();
     expect(name()).toBe(named);
+    expect(key()).not.toBe(keyed);
+    expect(onLoadStart).toHaveBeenCalledTimes(2);
+    // The page before is gone, and its port with it.
+    expect(old.close).toHaveBeenCalledTimes(1);
+    ref.current?.injectJavaScript("window.show(1)");
+    expect(old.postMessage).not.toHaveBeenCalled();
+    const fresh = await opens();
+    expect(fresh.postMessage).toHaveBeenCalledTimes(1);
   });
 
-  it("loads again when the app gives it another page", async () => {
+  it("loads again when the app gives it another page, with another key", async () => {
     const onLoadStart = jest.fn();
-    const { rerender, frame } = await draw(
+    const { rerender, frame, key, hold } = await draw(
       <WebView source={{ html: PAGE }} onLoadStart={onLoadStart} />,
     );
+    const keyed = key();
     await rerender(
-      <WebView
-        source={{ html: PAGE.replace("map", "carte") }}
-        onLoadStart={onLoadStart}
-      />,
+      <WebView source={{ html: "<p>other</p>" }} onLoadStart={onLoadStart} />,
     );
+    await hold();
+    expect(frame().srcDoc).toContain("<p>other</p>");
+    expect(key()).not.toBe(keyed);
     expect(onLoadStart).toHaveBeenCalledTimes(2);
-    expect(frame()?.srcDoc).toContain("carte");
+  });
+
+  it("gives a frame that loads a second time its page back, a few times at most", async () => {
+    const ref = createRef<WebViewHandle>();
+    const onLoad = jest.fn();
+    const { key, opens, loaded } = await draw(
+      <WebView ref={ref} source={{ html: PAGE }} onLoad={onLoad} />,
+    );
+    const keyed = key();
+    const old = await opens();
+    await loaded();
+    expect(onLoad).toHaveBeenCalledTimes(1);
+
+    // Loaded again, and not by the app: a link took the frame elsewhere.
+    await loaded();
+    expect(key()).not.toBe(keyed);
+    expect(old.close).toHaveBeenCalledTimes(1);
+    // What loaded there was not the app's page: the app is not told.
+    expect(onLoad).toHaveBeenCalledTimes(1);
+
+    // A browser that says «loaded» twice for one page must not spin.
+    let last = key();
+    let putBack = 1;
+    for (let round = 0; round < PUT_BACK_LIMIT + 2; round += 1) {
+      await loaded();
+      await loaded();
+      if (key() !== last) {
+        putBack += 1;
+        last = key();
+      }
+    }
+    expect(putBack).toBe(PUT_BACK_LIMIT);
+    // And the page still there keeps its door.
+    const still = await opens();
+    ref.current?.injectJavaScript("window.show(1)");
+    expect(still.postMessage).toHaveBeenCalledTimes(1);
+  });
+
+  describe("a link touched in the page", () => {
+    it("is asked to the app, as on the phone, and opens nothing it refuses", async () => {
+      const ask = jest.fn(() => false);
+      const { says } = await draw(
+        <WebView source={{ html: PAGE }} onShouldStartLoadWithRequest={ask} />,
+      );
+      await says({ link: "https://www.openstreetmap.org/copyright" });
+      expect(ask).toHaveBeenCalledWith(
+        expect.objectContaining({
+          url: "https://www.openstreetmap.org/copyright",
+          navigationType: "click",
+        }),
+      );
+      expect(window.opened).not.toHaveBeenCalled();
+    });
+
+    it("opens in a new tab when the app allows it, or asks nothing", async () => {
+      const allowed = await draw(
+        <WebView source={{ html: PAGE }} onShouldStartLoadWithRequest={() => true} />,
+      );
+      await allowed.says({ link: "https://example.org/a" });
+      const unasked = await draw(<WebView source={{ html: PAGE }} />);
+      await unasked.says({ link: "http://example.org/b" });
+      expect(window.opened.mock.calls).toEqual([
+        ["https://example.org/a", "_blank", "noopener,noreferrer"],
+        ["http://example.org/b", "_blank", "noopener,noreferrer"],
+      ]);
+    });
+
+    it("opens nothing that is not a page of the web, and nothing when the app fails", async () => {
+      const { says } = await draw(<WebView source={{ html: PAGE }} />);
+      await says({ link: "javascript:alert(1)" });
+      await says({ link: "data:text/html,<p>x</p>" });
+      await says({ link: "about:srcdoc#top" });
+      const failing = await draw(
+        <WebView
+          source={{ html: PAGE }}
+          onShouldStartLoadWithRequest={() => {
+            throw new Error("no");
+          }}
+        />,
+      );
+      await failing.says({ link: "https://example.org/a" });
+      expect(window.opened).not.toHaveBeenCalled();
+    });
   });
 
   it("stays empty for a page given by address: the phone's own files", async () => {
+    const ref = createRef<WebViewHandle>();
     const { frame } = await draw(
-      <WebView source={{ uri: "file:///document/engine/index.html" }} />,
+      <WebView ref={ref} source={{ uri: "file:///engine/index.html" }} />,
     );
-    expect(frame()?.srcDoc).toBe("");
-    expect(frame()?.sandbox).toBe(FRAME_SANDBOX);
-    expect(frame()).not.toHaveProperty("src");
+    expect(frame().srcDoc).toBe("");
+    expect(frame().sandbox).toBe("allow-scripts");
+    // Nothing to talk to: a script goes nowhere, and waits for nobody.
+    ref.current?.injectJavaScript("window.show(1)");
+    expect(inside.postMessage).not.toHaveBeenCalled();
   });
 
-  it("stops hearing the window when it goes", async () => {
-    const { unmount } = await draw(<WebView source={{ html: PAGE }} />);
+  it("stops hearing the window when it goes, and closes its page's port", async () => {
+    const { unmount, opens } = await draw(<WebView source={{ html: PAGE }} />);
+    const given = await opens();
     expect(window.heard.size).toBe(1);
     await unmount();
     expect(window.heard.size).toBe(0);
+    expect(given.close).toHaveBeenCalledTimes(1);
   });
 
   it("is drawn where the window hears nothing at all", async () => {
     window.restore();
     const { frame } = await draw(<WebView source={{ html: PAGE }} />);
-    expect(frame()?.sandbox).toBe(FRAME_SANDBOX);
+    expect(frame().srcDoc).toContain("map");
   });
 });

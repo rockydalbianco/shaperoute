@@ -13,6 +13,15 @@
  * (`FRAME_SANDBOX`): the page runs as a stranger to the app, and reads
  * nothing of what the app keeps in the browser, the session least of all.
  *
+ * The door is the page's, not the frame's (`frameBridge.ts`): each page
+ * loaded has its own key, and the app writes to it only through the port
+ * that page gave with its key. Scripts injected before the port is there
+ * wait for it. A frame that loads a second time was taken elsewhere: its
+ * page is put back, a few times at most, and what took its place never
+ * had the key nor the port. A link touched in the page is asked to
+ * `onShouldStartLoadWithRequest`, as on the phone, and never loads in the
+ * frame: allowed, it opens in a new tab.
+ *
  * What is here is what the app uses; anything else the phone's WebView
  * takes is the phone's, and is not looked at. A page given by address
  * (`source={{ uri }}`) is the route engine on the phone's own files, which
@@ -27,6 +36,7 @@ import {
   useCallback,
   useEffect,
   useImperativeHandle,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -35,13 +45,28 @@ import { type StyleProp, StyleSheet, View, type ViewStyle } from "react-native";
 
 import {
   FRAME_SANDBOX,
-  pageMessageData,
+  frameKey,
+  type PageMessage,
+  pageMessage,
   runMessage,
   withPrelude,
 } from "../frameBridge";
 
 /** What `onMessage` is given, as on the phone. */
 export type WebViewMessage = { nativeEvent: { data: string } };
+
+/** What `onShouldStartLoadWithRequest` is given of a link touched. */
+export type WebViewRequest = {
+  url: string;
+  navigationType: "click";
+  mainDocumentURL: string;
+  isTopFrame: boolean;
+  title: string;
+  loading: boolean;
+  canGoBack: boolean;
+  canGoForward: boolean;
+  lockIdentifier: number;
+};
 
 /** What the app holds of a WebView through its `ref`. */
 export type WebViewHandle = {
@@ -57,6 +82,8 @@ export type WebViewProps = {
   onLoadStart?: (event: { nativeEvent: Record<string, never> }) => void;
   onLoad?: (event: { nativeEvent: Record<string, never> }) => void;
   onLoadEnd?: (event: { nativeEvent: Record<string, never> }) => void;
+  /** False keeps a link touched in the page from opening anywhere. */
+  onShouldStartLoadWithRequest?: (request: WebViewRequest) => boolean;
   style?: StyleProp<ViewStyle>;
   containerStyle?: StyleProp<ViewStyle>;
   pointerEvents?: ViewStyle["pointerEvents"];
@@ -67,11 +94,36 @@ export type WebViewProps = {
 /** What of a frame's element is used. */
 type Frame = { contentWindow: unknown };
 
+/** What of a page's port is used. */
+export type Port = { postMessage(message: unknown): void; close(): void };
+
 /** The window's events, where there is a window that has any. */
 type Hears = {
   addEventListener?(type: "message", heard: (event: unknown) => void): void;
   removeEventListener?(type: "message", heard: (event: unknown) => void): void;
+  open?(url: string, target: string, features: string): unknown;
 };
+
+/** The door of the page now in the frame. */
+type Door = {
+  /** The page's key; null when there is no page of the app's to talk to. */
+  key: string | null;
+  /** Where the app writes, once the page gave it. */
+  port: Port | null;
+  /** Scripts injected before the port was there. */
+  waiting: string[];
+  /** How many times the frame said it loaded. */
+  loads: number;
+};
+
+const shut = (key: string | null): Door => ({ key, port: null, waiting: [], loads: 0 });
+
+/** Scripts kept for a page that has not opened yet: more are a page that
+ * never will. */
+export const WAITING_LIMIT = 200;
+
+/** How many times in a row a frame taken elsewhere is given its page back. */
+export const PUT_BACK_LIMIT = 3;
 
 const NOTHING = { nativeEvent: {} };
 
@@ -83,24 +135,41 @@ function nextFrame(): string {
   return `page-${frames}`;
 }
 
+function isPort(one: unknown): one is Port {
+  return (
+    typeof one === "object" &&
+    one !== null &&
+    typeof (one as Port).postMessage === "function" &&
+    typeof (one as Port).close === "function"
+  );
+}
+
 /**
- * The text a message carries when it is from `frame`'s own page, else
- * null. Who sent it only the browser can tell (`source`): a message that
- * names this frame and comes from any other window is not its page's.
+ * What a message says when it is from the page of `frame` that has `key`,
+ * else null. It must come from the frame's own window (only the browser
+ * can tell, `source`) and carry the key: the window alone is not enough,
+ * since a frame taken to another site keeps its window.
  */
 export function heardFromFrame(
   frame: string,
+  key: string | null,
   from: Frame | null,
   event: unknown,
-): string | null {
+): { message: PageMessage; port: Port | null } | null {
   let source: unknown;
   let data: unknown;
+  let ports: unknown;
   try {
-    ({ source, data } = event as { source?: unknown; data?: unknown });
+    ({ source, data, ports } = event as {
+      source?: unknown;
+      data?: unknown;
+      ports?: unknown;
+    });
   } catch {
     return null;
   }
   if (
+    key === null ||
     from === null ||
     from.contentWindow === null ||
     from.contentWindow === undefined
@@ -110,7 +179,24 @@ export function heardFromFrame(
   if (source !== from.contentWindow) {
     return null;
   }
-  return pageMessageData(frame, data);
+  try {
+    const message = pageMessage(frame, key, data);
+    if (message === null) {
+      return null;
+    }
+    const first = message.kind === "open" ? (ports as ArrayLike<unknown>)?.[0] : null;
+    return { message, port: isPort(first) ? first : null };
+  } catch {
+    return null;
+  }
+}
+
+function send(port: Port, script: string): void {
+  try {
+    port.postMessage(runMessage(script));
+  } catch {
+    // A port that is gone: its page is, too.
+  }
 }
 
 export const WebView = forwardRef<WebViewHandle, WebViewProps>(function WebView(
@@ -120,6 +206,7 @@ export const WebView = forwardRef<WebViewHandle, WebViewProps>(function WebView(
     onLoadStart,
     onLoad,
     onLoadEnd,
+    onShouldStartLoadWithRequest,
     style,
     containerStyle,
     pointerEvents,
@@ -137,32 +224,71 @@ export const WebView = forwardRef<WebViewHandle, WebViewProps>(function WebView(
   }, []);
 
   const html = source !== undefined && "html" in source ? source.html : null;
-  const page = useMemo(
-    () => (typeof html === "string" ? withPrelude(html, frame) : null),
-    [html, frame],
-  );
+  // Each page loaded has its own key: a new page, and the same one again.
+  const page = useMemo(() => {
+    const key = typeof html === "string" ? frameKey() : null;
+    return {
+      key,
+      loads,
+      text: typeof html === "string" && key !== null ? withPrelude(html, frame, key) : "",
+    };
+  }, [html, frame, loads]);
 
   // The handlers as they are now, for listeners set up once.
-  const handlers = useRef({ onMessage, onLoadStart, onLoad, onLoadEnd });
-  useEffect(() => {
-    handlers.current = { onMessage, onLoadStart, onLoad, onLoadEnd };
+  const handlers = useRef({
+    onMessage,
+    onLoadStart,
+    onLoad,
+    onLoadEnd,
+    onShouldStartLoadWithRequest,
   });
+  useEffect(() => {
+    handlers.current = {
+      onMessage,
+      onLoadStart,
+      onLoad,
+      onLoadEnd,
+      onShouldStartLoadWithRequest,
+    };
+  });
+
+  // Before the browser runs anything of the new page: its door, and none
+  // of the page before.
+  const door = useRef<Door>(shut(null));
+  useLayoutEffect(() => {
+    door.current = shut(page.key);
+    return () => {
+      door.current.port?.close();
+      door.current = shut(null);
+    };
+  }, [page]);
+
+  // How many times in a row the frame was given its page back.
+  const putBack = useRef(0);
+  useEffect(() => {
+    putBack.current = 0;
+  }, [html]);
 
   useImperativeHandle(
     ref,
     () => ({
       injectJavaScript(script) {
-        const inside = element.current?.contentWindow as
-          { postMessage(message: unknown, to: string): void } | null | undefined;
-        // A sandboxed page has no origin to name: «*», to the one window
-        // that holds it.
-        inside?.postMessage(runMessage(frame, script), "*");
+        const now = door.current;
+        if (now.key === null) {
+          return;
+        }
+        if (now.port !== null) {
+          send(now.port, script);
+        } else if (now.waiting.length < WAITING_LIMIT) {
+          now.waiting.push(script);
+        }
       },
       reload() {
+        putBack.current = 0;
         setLoads((count) => count + 1);
       },
     }),
-    [frame],
+    [],
   );
 
   useEffect(() => {
@@ -174,9 +300,46 @@ export const WebView = forwardRef<WebViewHandle, WebViewProps>(function WebView(
       return undefined;
     }
     const heard = (event: unknown): void => {
-      const data = heardFromFrame(frame, element.current, event);
-      if (data !== null) {
-        handlers.current.onMessage?.({ nativeEvent: { data } });
+      const now = door.current;
+      const got = heardFromFrame(frame, now.key, element.current, event);
+      if (got === null) {
+        return;
+      }
+      const { message, port } = got;
+      if (message.kind === "data") {
+        handlers.current.onMessage?.({ nativeEvent: { data: message.data } });
+      } else if (message.kind === "open") {
+        // One port a page: the first it gives, with its key.
+        if (now.port === null && port !== null) {
+          now.port = port;
+          now.waiting.splice(0).forEach((script) => send(port, script));
+        }
+      } else {
+        const { url } = message;
+        let go = true;
+        try {
+          go =
+            handlers.current.onShouldStartLoadWithRequest?.({
+              url,
+              navigationType: "click",
+              mainDocumentURL: url,
+              isTopFrame: true,
+              title: "",
+              loading: false,
+              canGoBack: false,
+              canGoForward: false,
+              lockIdentifier: 0,
+            }) !== false;
+        } catch {
+          go = false;
+        }
+        if (go && /^https?:\/\//i.test(url)) {
+          try {
+            hears.open?.(url, "_blank", "noopener,noreferrer");
+          } catch {
+            // A browser that opens no tab: the link does nothing.
+          }
+        }
       }
     };
     hears.addEventListener("message", heard);
@@ -186,7 +349,7 @@ export const WebView = forwardRef<WebViewHandle, WebViewProps>(function WebView(
   // A page starts loading: the first one, a new one, the same one again.
   useEffect(() => {
     handlers.current.onLoadStart?.(NOTHING);
-  }, [page, loads]);
+  }, [page]);
 
   return (
     <View
@@ -199,15 +362,28 @@ export const WebView = forwardRef<WebViewHandle, WebViewProps>(function WebView(
     >
       <View style={[styles.page, style]}>
         {createElement("iframe", {
-          key: loads,
+          // A frame of its own for each page loaded: one load is its page.
+          key: `${page.loads}:${page.key ?? ""}`,
           ref: hold,
           title: accessibilityLabel ?? "",
           sandbox: FRAME_SANDBOX,
-          srcDoc: page ?? "",
+          srcDoc: page.text,
           style: FRAME_STYLE,
           onLoad: () => {
-            handlers.current.onLoad?.(NOTHING);
-            handlers.current.onLoadEnd?.(NOTHING);
+            const now = door.current;
+            now.loads += 1;
+            if (now.loads === 1) {
+              handlers.current.onLoad?.(NOTHING);
+              handlers.current.onLoadEnd?.(NOTHING);
+              return;
+            }
+            // Loaded again, and not by the app: the frame was taken to
+            // another page. Whatever is there has no key and no port; the
+            // app's page is put back, unless that keeps happening.
+            if (putBack.current < PUT_BACK_LIMIT) {
+              putBack.current += 1;
+              setLoads((count) => count + 1);
+            }
           },
         })}
       </View>

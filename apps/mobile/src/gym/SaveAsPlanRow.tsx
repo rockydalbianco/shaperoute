@@ -35,7 +35,11 @@ export function SaveAsPlanRow({
 
   if (step === "added") {
     return (
-      <Text style={gymStyles.muted} accessibilityRole="alert" testID="save-as-plan-added">
+      <Text
+        style={gymStyles.muted}
+        accessibilityRole="alert"
+        testID="save-as-plan-added"
+      >
         {t("Added to your plans")}
       </Text>
     );

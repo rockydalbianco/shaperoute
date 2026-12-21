@@ -34,8 +34,16 @@ export function workoutToPlan(sets: readonly GymSet[]): GymPlanItem[] {
     const entry = entryOf(last);
     const item: GymPlanItem =
       "exercise" in entry
-        ? { exercise: entry.exercise, kind: entry.kind, sets: Math.min(count, MAX_SETS) }
-        : { name: entry.name.trim(), kind: entry.kind, sets: Math.min(count, MAX_SETS) };
+        ? {
+            exercise: entry.exercise,
+            kind: entry.kind,
+            sets: Math.min(count, MAX_SETS),
+          }
+        : {
+            name: entry.name.trim(),
+            kind: entry.kind,
+            sets: Math.min(count, MAX_SETS),
+          };
     for (const field of fieldsOf(entry)) {
       const value = last[field];
       if (value !== undefined) {

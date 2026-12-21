@@ -70,7 +70,13 @@ describe("workoutToPlan", () => {
   it("leaves the warm-up sets out of the count and of the values", () => {
     const items = workoutToPlan([
       set({ exercise: "back_squat", kind: "load", reps: 8, load_kg: 40, warmup: true }),
-      set({ exercise: "bench_press", kind: "load", reps: 5, load_kg: 40, warmup: true }),
+      set({
+        exercise: "bench_press",
+        kind: "load",
+        reps: 5,
+        load_kg: 40,
+        warmup: true,
+      }),
       set({ exercise: "back_squat", kind: "load", reps: 5, load_kg: 80 }),
       set({ exercise: "back_squat", kind: "load", reps: 5, load_kg: 80 }),
       set({ exercise: "back_squat", kind: "load", reps: 2, load_kg: 60, warmup: true }),
@@ -96,7 +102,12 @@ describe("workoutToPlan", () => {
       reps: 5,
       load_kg: 50,
     });
-    expect(items[29]).toEqual({ name: "Move 29", kind: "bodyweight", sets: 1, reps: 10 });
+    expect(items[29]).toEqual({
+      name: "Move 29",
+      kind: "bodyweight",
+      sets: 1,
+      reps: 10,
+    });
     expect(items.some((item) => "group" in item)).toBe(false);
   });
 
@@ -104,7 +115,13 @@ describe("workoutToPlan", () => {
     expect(workoutToPlan([])).toEqual([]);
     expect(
       workoutToPlan([
-        set({ exercise: "bench_press", kind: "load", reps: 8, load_kg: 30, warmup: true }),
+        set({
+          exercise: "bench_press",
+          kind: "load",
+          reps: 8,
+          load_kg: 30,
+          warmup: true,
+        }),
       ]),
     ).toEqual([]);
   });

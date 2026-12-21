@@ -103,7 +103,11 @@ mandare la settimana alla dietista»), scelta dall'utente il 2026-12-22
 4. **Acqua e pesate.** Proposta: sì, nello stesso file, come righe del
    giorno dopo i pasti: Meal = «Water» con i ml nella colonna dei grammi
    rinominata «Amount» + una colonna «Unit» (g, ml, kg); Meal = «Weight»
-   con i kg. **Risposta: —**
+   con i kg. **Risposta: «Sì, così»** (2026-12-22). Scartata: solo i
+   cibi. Quindi le colonne sono Date · Meal · Food · Amount · Unit · kcal ·
+   Protein (g) · Carbs (g) · Fat (g); l'acqua è il totale del giorno in
+   ml, la pesata solo nei giorni che ne hanno una (kg, un decimale); un
+   giorno con sola acqua o solo peso compare lo stesso.
 5. **Nome del file e privacy.** Proposta: `MuW-food-diary-AAAA-MM-GG.csv`
    col lunedì della settimana; nessuna frase nuova nella privacy (il file
    lo fa il telefono e lo manda l'utente, come il CSV del libretto).

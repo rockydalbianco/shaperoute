@@ -25,14 +25,17 @@ import { isGymPlanPosted } from "../api/planPosts";
 import { isStretchRoutinePosted } from "../api/stretchRoutines";
 import { cityName } from "../explore/recommendedRoutes";
 import { RouteThumb } from "../explore/RouteThumb";
-import { GymFeedSummary, gymPageHeight } from "../gym/GymFeedSummary";
+import { GymFeedSummary, gymPageHeight, gymPhotoHeight } from "../gym/GymFeedSummary";
 import { useGymExercises } from "../gym/useGymExercises";
 import { isPoolLine, PoolTile } from "../pool/PoolTile";
 import { usePoolFigures } from "../pool/usePoolFigures";
 import { SleepLine } from "../health/SleepLine";
+import { CourtMatchPostTile } from "../match/CourtMatchPostTile";
 import { IndoorTile } from "../match/IndoorTile";
 import { MatchPostTile } from "../match/MatchPostTile";
 import { isMatchSport } from "../match/matchSport";
+import { isCourtMatchSport } from "../match/useActivityCourtMatch";
+import { useCourtMatchPost } from "../match/useCourtMatchPost";
 import { useMatchPost } from "../match/useMatchPost";
 import { t } from "../i18n";
 import { shapeName } from "../i18n/shapeNames";
@@ -224,9 +227,14 @@ export function FeedPost({ post, width, onOpen }: Props) {
   // A match of football or five-a-side: its score, teams and goals on its
   // tile, in place of the line (TASK-552 part G1); one indoors has no line.
   const matchSport = isMatchSport(post.activity ?? "");
-  const indoorMatch = matchSport && post.line.length < 2;
+  // Of basketball, tennis or padel, its own (TASK-552 part L).
+  const courtSport = isCourtMatchSport(post.activity);
+  const indoorMatch = (matchSport || courtSport) && post.line.length < 2;
   const match = useMatchPost(isShown(post) ? post.drawing.id : post.id, {
     on: isShown(post) && matchSport,
+  });
+  const courtMatch = useCourtMatchPost(isShown(post) ? post.drawing.id : post.id, {
+    on: isShown(post) && courtSport,
   });
   // Where the finger came down. «Feed» is the first page: a swipe towards
   // it moves nothing, so nothing takes the touch away, and it would end as
@@ -349,6 +357,18 @@ export function FeedPost({ post, width, onOpen }: Props) {
       </Tap>
     );
   }
+  // At the gym the pages are as tall as the one shown (TASK-620 part C, the
+  // user's «la foto è troppo grande», 2026-12-22): a photo's page as tall
+  // as its photo, at most 4:5, never as tall as the list of exercises.
+  const shownPage = pages[page];
+  const shownPhoto =
+    gym && shownPage !== undefined && shownPage.kind !== "drawing"
+      ? photos.find((one) => one.n === shownPage.n)
+      : undefined;
+  const pagesHeight =
+    shownPhoto === undefined
+      ? undefined
+      : gymPhotoHeight(width, shownPhoto.drawn.width, shownPhoto.drawn.height);
   function onPaged({ nativeEvent }: NativeSyntheticEvent<NativeScrollEvent>) {
     const shown = Math.round(nativeEvent.contentOffset.x / width);
     setPage(shown);
@@ -401,6 +421,15 @@ export function FeedPost({ post, width, onOpen }: Props) {
       width={width}
       height={drawingHeight(width)}
       match={match}
+      durationS={isShown(post) ? post.drawing.duration_s : post.minutes * 60}
+      metres={post.route_m}
+      units={units}
+    />
+  ) : courtSport && courtMatch !== null ? (
+    <CourtMatchPostTile
+      width={width}
+      height={drawingHeight(width)}
+      match={courtMatch}
       durationS={isShown(post) ? post.drawing.duration_s : post.minutes * 60}
       metres={post.route_m}
       units={units}
@@ -580,7 +609,7 @@ export function FeedPost({ post, width, onOpen }: Props) {
               photo stays here and never turns the app's page. */}
           <View>
             <ScrollView
-              style={{ width }}
+              style={{ width, height: pagesHeight }}
               horizontal
               pagingEnabled
               showsHorizontalScrollIndicator={false}

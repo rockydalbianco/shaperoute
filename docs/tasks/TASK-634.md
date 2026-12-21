@@ -1,6 +1,6 @@
 # TASK-634 — «Prevenzione»: routine per zona e consigli per evitare infortuni
 
-**Stato**: Parte 0 in corso (2026-12-21): D0–D6 risposte; testi: blocchi 1 e 2 approvati, il 3 (post e privacy) aspetta l'utente
+**Stato**: Parte 0 in corso (2026-12-21): D0–D6 risposte, testi dei tre blocchi approvati; resta la scelta sulla rotazione esterna (elastico o cavi), poi ADR-0481
 **Fase**: 0 documenti · A due esercizi nel catalogo · B la sezione nell'app (spenta) · C server (post nuovo) · D il post nell'app + privacy · E accensione
 **Branch**: documenti su `docs/TASK-634-part-0` (senza PR: lotto docs del
 Coordinatore) · numeri dal Coordinatore (fork 7), 2026-12-21:
@@ -54,7 +54,8 @@ e tips». Filone Training/Nutrition.
 | D4 | Come si pubblica | Interruttore «Post to Feed» a fine routine; proposta: spento di partenza | **«Acceso di partenza»** (utente, 2026-12-21); la privacy lo deve dire |
 | D5 | La scheda dei consigli | Sei consigli fissi + riga finale (sotto) | **«Sì, questi sei»** (utente, 2026-12-21) |
 | D6 | Gli esercizi delle cinque routine | Tabella sotto | **«Sì, vanno bene»** (utente, 2026-12-21) |
-| D7 | I testi in cinque lingue (nomi, consigli, post, privacy) | Tabella da portare all'utente, in chiaro | *da fare dopo D6* |
+| D7 | I testi in cinque lingue (nomi, consigli, post, privacy) | Tre blocchi, sotto | **«Sì, approvo»** tre volte (utente, 2026-12-21) |
+| D8 | Rotazione esterna: elastico (qui) o cavi (TASK-636) | Un solo esercizio per rotazione, nome generico, guida «elastico o cavo» | *in attesa* |
 
 ### I sei consigli (D5, senso approvato; testi finali in D7)
 
@@ -161,7 +162,7 @@ con l'elastico, approvata in questa sessione. Quale dei due vale nel
 catalogo (o se servono tutti e due) lo sceglie l'utente: domanda dopo il
 blocco 3.
 
-## Testi — blocco 3: il post e la privacy (proposti il 2026-12-21, in attesa)
+## Testi — blocco 3: il post e la privacy (approvati dall'utente il 2026-12-21: «Sì, approvo»)
 
 «Post to Feed» è già tradotto (TASK-546) e si riusa. {zone} è uno dei
 cinque nomi T3–T7.

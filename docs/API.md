@@ -4155,6 +4155,36 @@ esempio in `fixtures/match.json`; il codice in `matches.py`.
   che non sono 96, con un valore negativo, oltre 10 800 s o non intero.
   Rimandata senza `heat`, la partita non ha più la mappa.
 
+#### Il disegno sul campo (TASK-552 parte I2)
+
+| Endpoint | Cosa | Risposta |
+|---|---|---|
+| `POST /pitch-shape` | una forma, un numero o una parola da correre sull'erba di un campo | `200` `PitchShape`; `422` `shape_not_drawable` se il campo non lo tiene; `429`; `503` `engine_error` |
+
+- Token richiesto, 10 richieste al minuto per account (`429` poi). Niente
+  si tiene: la corsa si salva come ogni corsa.
+- Il corpo (esempio `fixtures/pitch-shape-request.json`): `pitch` come
+  quello della partita (quattro angoli, `source`, gli stessi controlli di
+  `PUT /me/matches`), e **una** fra `shape` (`heart`, `star`, `ball`,
+  `trophy`, `medal`), `number` (intero 1–99) e `word` (lettere A–Z, al
+  più 8); `near` `[lat, lon]` facoltativo, dove sta chi chiede: numeri e
+  parole sono diritti per lui (senza, per chi sta sul lato lungo a sud).
+  **`422`** per niente o più di una cosa, valori fuori da questi.
+- Il motore (`route_engine.pitch_shape`) mette il disegno il più grande
+  possibile 2 m dentro le righe, girato col campo; il percorso è il
+  disegno. **`422` `shape_not_drawable`** con il motivo del motore per
+  quello che il campo non tiene (scelte I-1…I-3): una forma su un campo col
+  lato corto sotto 40 m, una parola oltre 4 lettere su un campo piccolo,
+  lettere o cifre sotto 8 m.
+- La risposta (esempio `fixtures/pitch-shape.json`): `points` chiusi
+  `[lat, lon]`, `distance_m`, `centre`, `rotation_deg` (antiorario dal
+  diritto, in (-180, 180]), e `shape`, `number`, `word` (in maiuscolo) di
+  quello che è disegnato.
+- Il motore risponde in pochi millisecondi (sotto 30 ms col Mac carico);
+  oltre 2 s **`503` `engine_error`**. Contratto `pitchShape.ts`, il codice
+  in `pitch_shapes.py`, la rotta nel router delle partite. Test in
+  `test_pitch_shapes_api.py`.
+
 #### La partita del post (TASK-552 parte G1)
 
 Il post di una partita nel Feed mostra il risultato, le squadre, i gol col

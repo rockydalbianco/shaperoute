@@ -1,7 +1,7 @@
 # TASK-669 — La palestra condivisa come il post di MuW: immagine «Post» e «Story», video animato
 
-**Stato**: In corso · parte 0 aperta: scelta 1 fatta il 2026-12-22, la 2
-(il bozzetto) aspetta l'utente
+**Stato**: In corso · parte 0 aperta: scelte 1 e 2 fatte il 2026-12-22
+(la direzione e il bozzetto), restano da chiedere la 3, 4, 5 e 7
 **Fase**: 5 · **Filone**: Allenamento, chiesto direttamente dall'utente il
 2026-12-22
 **Branch**: `docs/TASK-669-part-0` (spinto senza PR, nel lotto del
@@ -86,7 +86,10 @@ vorrei metterlo su Instagram con tutte le varie animazioni».
    Scartata: solo l'immagine.
 2. **Il bozzetto.** `out/TASK-669/proposta.html` nel checkout principale:
    il riquadro di oggi, «Post» 4:5, «Story» 9:16 con la foto, il video di
-   10 s che si ripete. **In attesa della risposta.**
+   10 s che si ripete. Fondo scuro, giallo come accento, i quattro
+   numeri colorati, «New level» sul giallo, gli esercizi con la serie
+   migliore, il cuore del logo che si disegna in apertura e in chiusura.
+   **Risposta (2026-12-22): «Sì, questa».**
 
 Ancora da chiedere, ognuna con la sua proposta:
 
@@ -98,8 +101,9 @@ Ancora da chiedere, ognuna con la sua proposta:
    scheda da sola.
 5. **La durata del video.** Proposta: 12 s come il video della corsa,
    perché i dieci brani sono lunghi 12 s e vanno bene così come sono.
-6. **Il riquadro giallo.** Proposta: sparisce dalla condivisione della
-   palestra; nel Feed resta dove c'è oggi.
+6. **Il riquadro giallo.** Non è una domanda: l'ha detto l'utente («non
+   un poster giallo e basta») e il bozzetto approvato non lo ha. Sparisce
+   dalla condivisione della palestra; nel Feed resta dove c'è oggi.
 7. **I testi nuovi** nelle cinque lingue, in chiaro nella domanda: i nomi
    dei formati («Post», «Story», «Video») e la riga del logo.
 

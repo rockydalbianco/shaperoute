@@ -742,8 +742,50 @@ lasciando le righe d'indice.
 - ADR-0483 — Superserie e circuiti nelle schede della palestra (TASK-613): `GymPlanItem.group` (`n`, `kind` superset 2–3 o circuit 3–10 esercizi consecutivi, stessi `sets` = giri, `change_s` solo del circuito, `rest_s` a fine giro), uguale su ogni voce del gruppo; nelle voci JSONB già esistenti, nessuna migrazione; il server lo accetta prima che l'app lo mandi; un'app di prima lo ignora e fa gli esercizi in ordine; serie inviate invariate (nessun segno nello storico); l'orologio telecomando e da solo al taglio nativo · 2026-12-21 · Accettata
 - ADR-0481 — «Prevenzione» (TASK-634): cinque routine per zona (spalla, ginocchio, schiena bassa, caviglia, anca) definite nell'app sul motore dello stretching, scheda di consigli fissa con la riga «senti un medico o un fisioterapista»; `shoulder_internal_rotation` e `shoulder_external_rotation` nel catalogo palestra (server prima dell'OTA); la routine finita è un tipo di post nuovo (migrazione 0131), «Post to Feed» acceso di partenza, senza post resta solo sul telefono; spento di default · 2026-12-21 · Accettata
 - ADR-0482 — Gli allenamenti nel calendario del telefono (TASK-635): `expo-calendar`, un calendario proprio «MuW» e solo quello, a senso unico da MuW al calendario; giorni dei piani «tutto il giorno» per tutta la durata, attività fatte con ora vera, storico intero a richiesta; mappa evento↔origine in un file per account sul telefono, nessun server; bozza fino al taglio nativo · 2026-12-21 · Accettata
+- ADR-0397, precisazione 15 (TASK-648) — «Send to my dietitian»: la tabella resta «solo io» (scelta 6 di 489); l'unica uscita è un file CSV della settimana (cibi del diario, acqua, pesate; mai misure del corpo né bilancio) fatto sul telefono e mandato dall'utente col foglio di condivisione, cancellato alla chiusura del foglio; niente server, niente link, niente destinatario salvato, nessun invio automatico; interruttore spento · 2026-12-22 · Attiva
 
 ## Voci nuove
+
+## ADR-0397, precisazione 15 (TASK-648) — «Send to my dietitian»: la settimana del diario come file mandato dall'utente
+
+**Stato**: Attiva · 2026-12-22 · TASK-648. Numero dal Coordinatore
+(fork 7). Le scelte di prodotto (dove, quale settimana, colonne, acqua e
+pesate, nome del file, privacy, testi) sono **dell'utente**, in
+`tasks/TASK-648.md`; il resto è **deciso dall'agente su delega
+dell'utente**.
+
+**Contesto**: la scelta 6 di TASK-489 («Chi vede la tabella: solo io,
+sempre», scartato «un tasto Share a mano») chiudeva ogni uscita dei dati
+dell'alimentazione. Chi segue una dietista le manda ogni settimana il
+diario a mano o in foto; lo studio del 2026-12-22b, scelto dall'utente,
+riapre la scelta per questo solo caso.
+
+**Decisione**:
+- La tabella resta «solo io»: mai sul profilo, nel Feed, in un post,
+  per la pubblicità. La scelta 6 vale per tutto il resto.
+- L'**unica uscita** è un file CSV che l'utente crea toccando «Send to my
+  dietitian» (in fondo a «Nutrition», vista «Diary») e manda lui col
+  foglio di condivisione del telefono (`expo-sharing`, come il libretto di
+  TASK-617). Il file si scrive nella cache e si cancella appena il foglio
+  si chiude, mandato o no.
+- **Niente server, niente link, niente destinatario salvato**, nessun
+  account della dietista, nessun invio automatico o a scadenza: MuW non sa
+  se il file è partito né a chi.
+- Il contenuto: la settimana scelta («This week» o «Last week»), una riga
+  per cibo del diario (data, pasto, cibo, quantità, unità, kcal, macro),
+  l'acqua del giorno e le pesate. **Mai** le misure del corpo
+  (precisazione 12), il bilancio con le attività, l'obiettivo, il piano.
+- Interruttore `DIARY_CSV_ON`, spento fino alle foto e al sì dell'utente.
+
+**Alternative scartate**: un account o un link per la dietista (dati al
+server, contro la precisazione 3); un testo nel messaggio invece del file
+(non si apre in un foglio di calcolo); il tasto dentro il diario
+(`DiaryView.tsx`, dopo 629).
+
+**Conseguenze**: nessun server, nessuna migrazione, nessuna dipendenza
+nuova, nessuna frase della privacy (scelta 5 dell'utente: il file lo fa
+il telefono e lo manda l'utente). Il peso entra nel file: il Coordinatore
+lo guarda prima del codice della parte A.
 
 ## ADR-0482 — Gli allenamenti nel calendario del telefono: un calendario «MuW», a senso unico
 

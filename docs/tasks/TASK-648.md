@@ -2,12 +2,13 @@
 
 **Stato**: In corso · parte 0 chiusa il 2026-12-22 (cinque scelte e i
 testi approvati dall'utente, qui sotto); prossimo: il via del
-Coordinatore alla lista file della parte A
+Coordinatore (lista della parte A approvata in linea di massima il
+2026-12-22; il peso nel file da guardare prima del codice)
 **Fase**: 5 · **Branch**: `docs/TASK-648-part-0` (spinto senza PR, nel
 lotto del Coordinatore); il codice in `feat/TASK-648-a-diary-csv`
-**ADR**: ADR-0397; **precisazione da chiedere al Coordinatore** (numero):
-la scelta 6 di 489 («Chi vede la tabella: solo io, sempre», scartato «un
-tasto Share a mano») si riapre solo verso un file mandato dall'utente
+**ADR**: ADR-0397, **precisazione 15** (numero dal Coordinatore): la
+scelta 6 di 489 («Chi vede la tabella: solo io, sempre») resta; l'unica
+uscita è un file che l'utente crea e manda lui
 **Dimensione**: S · **Migrazione**: nessuna · **Server, motore, nativo**:
 nessuno · **Privacy**: proposta nessuna frase (domanda 5) · **Esce con**:
 un OTA (A spenta), poi B accende

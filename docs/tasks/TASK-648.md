@@ -111,7 +111,11 @@ mandare la settimana alla dietista»), scelta dall'utente il 2026-12-22
 5. **Nome del file e privacy.** Proposta: `MuW-food-diary-AAAA-MM-GG.csv`
    col lunedì della settimana; nessuna frase nuova nella privacy (il file
    lo fa il telefono e lo manda l'utente, come il CSV del libretto).
-   **Risposta: —**
+   **Risposta: «Sì, così»** (2026-12-22). Scartata: una frase nella
+   privacy.
+
+Le domande della parte 0 sono finite il 2026-12-22. Le note non sono una
+domanda: il diario non le ha.
 
 Poi i testi nuovi nelle cinque lingue, approvati in chat prima del codice.
 
@@ -139,14 +143,26 @@ Poi i testi nuovi nelle cinque lingue, approvati in chat prima del codice.
 
 ## Testi
 
-Da scrivere dopo le risposte, in cinque colonne (en, it, de, fr, es)
-scritte per intero nella chat e approvate dall'utente prima del codice.
-Francese col «tu» (TASK-590 B1). Già nell'app (`i18n/it.ts`, controllo
-del 2026-12-22): «Send», «Date», «Food», «Grams», «Unit», «Water»,
-«Weight», «Protein», «Carbs», «Fat», «This week», i quattro pasti. Da
-scrivere: «Send to my dietitian», «Last week», «Meal», «Amount» (se
-domanda 4 = sì), la frase della settimana vuota, una riga sotto la scelta
-della settimana; «Quick add» arriva con 629.
+Proposti all'utente il 2026-12-22 in cinque colonne; **approvazione: —**.
+Francese col «tu» (TASK-590 B1); «dietista» come nei testi di 489
+(it «dietista», de «Ernährungsfachkraft», fr «diététicien», es
+«dietista»). Già nell'app e riusati: «Send», «This week», «Date»,
+«Water», «Weight», «Protein», «Carbs», «Fat», i quattro pasti; «Quick
+add» arriva con 629. Le intestazioni delle macro sono «{Protein} (g)»
+fatte nel codice, senza chiavi nuove; le unità «g», «ml», «kg» uguali in
+tutte le lingue. «Food» oggi è tradotto «Gastronomie» in francese (un
+altro uso): l'intestazione ha la sua chiave `Food@@csv`. Il nome del file
+è in inglese in tutte le lingue.
+
+| en | it | de | fr | es |
+|---|---|---|---|---|
+| Send to my dietitian | Invia al mio dietista | An meine Ernährungsfachkraft senden | Envoyer à mon diététicien | Enviar a mi dietista |
+| Last week | Settimana scorsa | Letzte Woche | Semaine dernière | Semana pasada |
+| Meal (CSV) | Pasto | Mahlzeit | Repas | Comida |
+| Food (CSV, `Food@@csv`) | Cibo | Lebensmittel | Aliment | Alimento |
+| Amount (CSV) | Quantità | Menge | Quantité | Cantidad |
+| A CSV file with your diary, water and weight, day by day. You choose who gets it: MuW never sees it. | Un file CSV col tuo diario, l'acqua e il peso, giorno per giorno. Scegli tu a chi mandarlo: MuW non lo vede mai. | Eine CSV-Datei mit deinem Tagebuch, Wasser und Gewicht, Tag für Tag. Du wählst, wer sie bekommt: MuW sieht sie nie. | Un fichier CSV avec ton journal, l'eau et le poids, jour par jour. Tu choisis à qui l'envoyer : MuW ne le voit jamais. | Un archivo CSV con tu diario, el agua y el peso, día a día. Tú eliges a quién enviarlo: MuW nunca lo ve. |
+| Nothing to send: your diary is empty for these days. | Niente da mandare: il tuo diario è vuoto in questi giorni. | Nichts zu senden: Dein Tagebuch ist für diese Tage leer. | Rien à envoyer : ton journal est vide pour ces jours. | Nada que enviar: tu diario está vacío en estos días. |
 
 ## Le parti
 

@@ -5613,4 +5613,16 @@ export const IT: Table = {
   "Added up from your plan as you wrote it. Ticks clear on Monday.":
     "Sommato dal tuo piano, come l'hai scritto. Le spunte si azzerano il lunedì.",
   // end of TASK-637
+  // TASK-645: the flights before MuW in the logbook (texts approved 2026-12-22)
+  "Before MuW": "Prima di MuW",
+  "Add flights before MuW": "Aggiungi i voli prima di MuW",
+  Flights: "Voli",
+  Hours: "Ore",
+  "incl. {count} flight · {hours} before MuW":
+    "di cui {count} volo · {hours} prima di MuW",
+  "incl. {count} flights · {hours} before MuW":
+    "di cui {count} voli · {hours} prima di MuW",
+  "Written by you. Kept on this phone only.":
+    "Scritto da te. Tenuto solo su questo telefono.",
+  // end of TASK-645
 };

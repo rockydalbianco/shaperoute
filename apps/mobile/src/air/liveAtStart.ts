@@ -7,6 +7,8 @@ import { runControl, subscribeRunControl } from "../navigation/runControl";
 import { useFollowsDoor } from "../social/followsDoor";
 import { type KeptList, keptList } from "../storage/keptList";
 import { afterFlightNotice } from "./flightNotice";
+import { clearPreflightTicks } from "./preflight";
+import { PREFLIGHT_ON } from "./preflightSwitch";
 
 /**
  * «Share live at start» (TASK-305 part R5b, ADR-0352 «precisazione»; the
@@ -94,6 +96,11 @@ export function useStartLiveAtStart(
     before.current = phase;
     if (!flight || was !== "countdown" || phase !== "running") {
       return;
+    }
+    // TASK-628: the next flight's pre-flight check starts from none ticked,
+    // with or without the live link.
+    if (PREFLIGHT_ON) {
+      clearPreflightTicks();
     }
     if (!liveAtStart() || apiUrl === null || token === null) {
       return;

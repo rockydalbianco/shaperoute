@@ -67,6 +67,7 @@ import {
   showTrackFramed,
   showGhost,
   showOthers,
+  showPeople,
   showProgress,
   showRejoinLine,
   showRoute,
@@ -74,6 +75,7 @@ import {
   showTrack,
   stopFollow,
   turn as turnMap,
+  type PersonLine,
 } from "./messages";
 import { doneMetres, splitRoute } from "./routeSplit";
 import type { Turn } from "./turnedMap";
@@ -81,6 +83,7 @@ import type { SkiLabel } from "../skimode/skiDayLabels";
 
 /** One empty list, so the map is not told again and again of no routes. */
 const NO_OTHERS: LatLon[][] = [];
+const NO_PEOPLE: readonly PersonLine[] = [];
 const NO_LABELS: readonly SkiLabel[] = [];
 /** No shape under the route. */
 const NO_GHOST: LatLon[][] = [];
@@ -188,6 +191,10 @@ type Props = {
   onFoot?: Stretch[] | null;
   /** The other routes to choose from, grey under the route (TASK-093). */
   others?: LatLon[][];
+  /** Who was there at a group outing (TASK-612 part B): each one's line in
+   * its colour, over the route; the map framed on them, the route and the
+   * start. None draws nothing. */
+  people?: readonly PersonLine[];
   /** The shape asked for as the search placed it, a result's
    * `placed_outline`: dotted under the route and the others, to compare
    * the route with (TASK-442). None, or no line, draws nothing. */
@@ -283,6 +290,7 @@ export function MapView({
   walks = null,
   onFoot = null,
   others = NO_OTHERS,
+  people = NO_PEOPLE,
   ghost = null,
   over,
   track = null,
@@ -483,6 +491,21 @@ export function MapView({
       routeShown.current = false;
     }
   }, [ready, route, start, walks, onFoot, bearing]);
+
+  // After the route, so the map frames who was there with it (TASK-612).
+  // None after some: the lines go away.
+  const peopleShown = useRef(false);
+  useEffect(() => {
+    if (!ready) {
+      peopleShown.current = false;
+      return;
+    }
+    if (people.length > 0 || peopleShown.current) {
+      const framedWith = [...(route ? [route] : []), ...(start ? [[start]] : [])];
+      webView.current?.injectJavaScript(pageScript(showPeople(people, framedWith)));
+      peopleShown.current = people.length > 0;
+    }
+  }, [ready, people, route, start]);
 
   useEffect(() => {
     if (!ready) {

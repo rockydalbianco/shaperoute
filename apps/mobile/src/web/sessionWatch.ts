@@ -24,8 +24,14 @@
  * A browser without `localStorage` tells its pages nothing: there each
  * page knows only itself.
  *
- * Nothing in the app reads this yet: part A2b mounts it in the browser's
- * own entry file (`storage`, `pageshow`, `visibilitychange`, a reload).
+ * One change is no reason to start again: the mark of a sign-out owed that
+ * **goes** (point C3 of the review). The API answered that sign-out, here
+ * or in another page; nobody new is signed in by it, and a session opened
+ * since is told by its own key. Starting again there made a tab load up to
+ * three times for one sign-out in another.
+ *
+ * The browser's entry file mounts this (`openPage.ts`: `storage`,
+ * `pageshow`, `visibilitychange`, a reload).
  */
 
 import { isRecord } from "../api/guards";
@@ -92,8 +98,8 @@ export function whatIsKept(kept: Kept | null): Shown {
  *   very person the page shows (a name changed, the session renewed). A
  *   session that does not read, or a page that could not read what it
  *   shows, is nobody known: yes.
- * - The mark of a sign-out owed was written and is not as the page read
- *   it: yes.
+ * - The mark of a sign-out owed was written where the page read none:
+ *   yes. A mark that goes, or is written again: no.
  * - Any other key is not about who is signed in: no.
  */
 export function mustStartAgain(change: StorageChange, shown: Shown): boolean {
@@ -107,9 +113,20 @@ export function mustStartAgain(change: StorageChange, shown: Shown): boolean {
     return shown === null || who === null || who !== shown.who;
   }
   if (key === OWED_KEY) {
-    return shown === null || (newValue !== null) !== shown.owed;
+    return shown === null || (newValue !== null && !shown.owed);
   }
   return false;
+}
+
+/**
+ * What the page shows once it heard `change` and was not started again:
+ * the same, but for a mark that went, which the page owes no more. So the
+ * next mark written is heard as a new one.
+ */
+export function afterHeard(change: StorageChange, shown: Shown): Shown {
+  return shown !== null && change.key === OWED_KEY && change.newValue === null
+    ? { who: shown.who, owed: false }
+    : shown;
 }
 
 /**
@@ -117,12 +134,13 @@ export function mustStartAgain(change: StorageChange, shown: Shown): boolean {
  * keeps `now` (`whatIsKept`): for a page shown again, which heard nothing
  * while it was set aside. Two readings that both failed are the same
  * nothing: a page that could never read is not started again for ever.
+ * A mark that went meanwhile is not a difference (`mustStartAgain`).
  */
 export function noLongerShown(shown: Shown, now: Shown): boolean {
   if (shown === null || now === null) {
     return shown !== now;
   }
-  return shown.who !== now.who || shown.owed !== now.owed;
+  return shown.who !== now.who || (now.owed && !shown.owed);
 }
 
 export type SessionWatch = {
@@ -189,8 +207,31 @@ export function watchSession({
     }
   }
 
-  stops.push(listen((change) => when(() => mustStartAgain(change, shown))));
-  stops.push(shownAgain(() => when(() => noLongerShown(shown, whatIsKept(kept)))));
+  stops.push(
+    listen((change) => {
+      when(() => mustStartAgain(change, shown));
+      if (!done) {
+        try {
+          shown = afterHeard(change, shown);
+        } catch {
+          // What cannot be looked at started the page again already.
+        }
+      }
+    }),
+  );
+  stops.push(
+    shownAgain(() => {
+      let now: Shown = null;
+      when(() => {
+        now = whatIsKept(kept);
+        return noLongerShown(shown, now);
+      });
+      if (!done && shown !== null && now !== null && shown.owed && !now.owed) {
+        // The mark went while the page was set aside.
+        shown = { who: shown.who, owed: false };
+      }
+    }),
+  );
   if (done) {
     // Told to start again while still being set up.
     stop();

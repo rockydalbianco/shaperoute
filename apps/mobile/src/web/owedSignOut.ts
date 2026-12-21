@@ -13,7 +13,13 @@
  * until it gets through (`settle`), and while it is owed `webFetch.ts`
  * lets no other request leave with the cookie.
  *
- * Nothing in the app reads this yet (part A2b mounts `webFetch`).
+ * A mark already there when a page opens is another page's sign-out, or
+ * this tab's before it was loaded again, and may still be on its way: the
+ * page leaves it `OTHERS_TRY_MS` before sending its own (point C3 of the
+ * review of the browser's session). Without that, one sign-out in one tab
+ * was sent once more by every other tab the mark started again.
+ *
+ * The browser's entry file mounts this (`openPage.ts`).
  */
 
 import type { Kept } from "./keptSecrets";
@@ -29,6 +35,11 @@ export const RETRY_AFTER_MS = 5_000;
  * would otherwise hold every request of the page behind it: past this the
  * try counts as failed, and the page goes on without the cookie. */
 export const TRY_LIMIT_MS = 10_000;
+
+/** How long a mark found at opening is left to the page that wrote it: a
+ * sign-out is answered in well under a second, and a page that waits this
+ * long shows nothing wrong meanwhile, it only asks the API a moment later. */
+export const OTHERS_TRY_MS = 2_000;
 
 /** The page's clock: the time, and something to run later. A test passes
  * its own, and moves it. */
@@ -58,6 +69,9 @@ export type OwedSignOut = {
    * a try failed less than RETRY_AFTER_MS ago. One try at a time: who asks
    * meanwhile waits for the same one. True when nothing is owed any more.
    * A try that takes more than TRY_LIMIT_MS is given up: `signal` aborts.
+   * A mark this page found at opening is first left OTHERS_TRY_MS to the
+   * page that wrote it: who asks meanwhile waits, and nothing is sent
+   * when that page was answered by then.
    */
   settle(send: (signal: AbortSignal) => Promise<boolean>): Promise<boolean>;
   /**
@@ -96,7 +110,22 @@ export function owedSignOut(
     }
   }
 
+  // A mark that was there before this page: somebody else's try, since
+  // when this page knows of it. Null once this page owes one of its own.
+  let foundAt: number | null = owed() ? now() : null;
+
+  /** What is left of the time given to the page that wrote the mark. */
+  function othersTimeLeft(): number {
+    if (foundAt === null) {
+      return 0;
+    }
+    const since = now() - foundAt;
+    // A clock set back is no reason to wait longer than the whole time.
+    return since < 0 ? 0 : Math.max(0, OTHERS_TRY_MS - since);
+  }
+
   function owe(): void {
+    foundAt = null;
     try {
       if (kept !== null) {
         kept.setItem(OWED_KEY, "1");
@@ -163,6 +192,20 @@ export function owedSignOut(
     }
     if (failedAt !== null && now() - failedAt < RETRY_AFTER_MS) {
       return Promise.resolve(false);
+    }
+    const left = othersTimeLeft();
+    if (left > 0) {
+      const waiting: Promise<boolean> = new Promise<boolean>((resolve) => {
+        later(left, () => {
+          if (trying === waiting) {
+            trying = null;
+          }
+          // Paid meanwhile by the page that owed it, or sent from here.
+          resolve(settle(send));
+        });
+      });
+      trying = waiting;
+      return waiting;
     }
     const stop = new AbortController();
     let sending: Promise<boolean>;

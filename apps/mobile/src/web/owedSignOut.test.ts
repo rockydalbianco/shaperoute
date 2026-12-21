@@ -1,6 +1,7 @@
 import type { Kept } from "./keptSecrets";
 import {
   type Clock,
+  OTHERS_TRY_MS,
   OWED_KEY,
   owedSignOut,
   RETRY_AFTER_MS,
@@ -304,3 +305,88 @@ function refusing(): Kept {
   };
   return { getItem: refuse, setItem: refuse, removeItem: refuse };
 }
+
+describe("a mark that was there when the page opened (C3)", () => {
+  it("is left a moment to the page that wrote it, and not sent when that page was answered", async () => {
+    const kept = memory();
+    const time = clock();
+    // Another tab signed out; its request is on its way.
+    owedSignOut(kept, time).owe();
+    const { send } = pending();
+    const here = owedSignOut(kept, time);
+
+    const settled = here.settle(send);
+    // Who asks meanwhile waits for the same answer.
+    expect(here.settle(send)).toBe(settled);
+    time.pass(OTHERS_TRY_MS - 1);
+    expect(send).not.toHaveBeenCalled();
+
+    // The other tab's sign-out is answered: its mark goes.
+    kept.removeItem(OWED_KEY);
+    time.pass(1);
+    await expect(settled).resolves.toBe(true);
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("is sent from here when that page was not answered in time", async () => {
+    const kept = memory();
+    const time = clock();
+    owedSignOut(kept, time).owe();
+    const { send, answer } = pending();
+    const here = owedSignOut(kept, time);
+
+    const settled = here.settle(send);
+    time.pass(OTHERS_TRY_MS);
+    await Promise.resolve();
+    expect(send).toHaveBeenCalledTimes(1);
+    answer(true);
+    await expect(settled).resolves.toBe(true);
+    expect(here.owed()).toBe(false);
+  });
+
+  it("waits only what is left of the moment", async () => {
+    const kept = memory();
+    const time = clock();
+    owedSignOut(kept, time).owe();
+    const { send } = pending();
+    const here = owedSignOut(kept, time);
+    time.pass(OTHERS_TRY_MS - 500);
+
+    void here.settle(send);
+    time.pass(499);
+    expect(send).not.toHaveBeenCalled();
+    time.pass(1);
+    await Promise.resolve();
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not wait for a mark older than the moment, nor for the page's own", () => {
+    const kept = memory();
+    const time = clock();
+    owedSignOut(kept, time).owe();
+    const old = owedSignOut(kept, time);
+    time.pass(OTHERS_TRY_MS);
+    const first = pending();
+    void old.settle(first.send);
+    expect(first.send).toHaveBeenCalledTimes(1);
+
+    // This page's own sign-out, over a mark it found: sent again at once
+    // when its try has failed and the pause is over.
+    const mine = owedSignOut(kept, time);
+    mine.owe();
+    const second = pending();
+    void mine.settle(second.send);
+    expect(second.send).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not wait longer because the clock was set back", () => {
+    const kept = memory();
+    const time = clock();
+    owedSignOut(kept, time).owe();
+    const here = owedSignOut(kept, time);
+    time.pass(-60_000);
+    const { send } = pending();
+    void here.settle(send);
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+});

@@ -173,6 +173,10 @@ un video serve la conferma 18+ della mappa Live.
   **i segnalibri di ogni punto** («vai al punto 4-3 del secondo set»). Il
   video resta sul telefono, niente server, niente diretta, niente
   riconoscimento. Nativo.
+- **A2 — Pulsanti partita su Wear OS** (chiesta dall'utente il
+  2026-12-22, scelta 13): i tocchi dal polso anche su Android, come 552 F
+  sull'Apple Watch. Non blocca la A. Da chiedere al Coordinatore se sta
+  qui o in TASK-552 F.
 - **B — Diretta del punteggio** (senza video): chi ti segue vede il
   punteggio in tempo reale, sulla mappa Live (592). Poco codice nuovo,
   nessun costo video.
@@ -237,7 +241,7 @@ Le «proposte» sono previsioni: nessun codice parte da una previsione.
 | 10 | Android | dopo iPhone | **«Insieme ad Android»** (2026-12-22): la parte A esce su iPhone e Android insieme |
 | 11 | Costo della diretta video: gratis, limitata o a pagamento | da decidere quando c'è il preventivo | non serve ora: nessun video trasmesso da MuW (TASK-667 / ADR-0486); torna «dopo la società» |
 | 12 | Parte A: dipendenze nuove per registrare e riguardare (`expo-camera`, `expo-video`) | sì | **«Sì, aggiungile»** (2026-12-22): `expo-camera` e `expo-video`, versioni dell'SDK in uso |
-| 13 | Parte A su Android, dove il polso non ha la partita | Android filma e i punti si segnano dopo riguardando | — |
+| 13 | Parte A su Android, dove il polso non ha la partita | Android filma e i punti si segnano dopo riguardando | **«Entrambe»** (2026-12-22): la parte A segna i punti dopo, riguardando il video (vale per Android e per iPhone senza Apple Watch); **in più** si fanno i pulsanti partita su Wear OS, come parte a sé che non blocca la A (lettura dell'agente, detta all'utente) |
 | 14 | Parte A: punteggio dentro l'app o stampato nel file video | dentro l'app; file stampato dopo | — |
 | 15 | Frase nuova del permesso microfono (cinque lingue) | da proporre | — |
 

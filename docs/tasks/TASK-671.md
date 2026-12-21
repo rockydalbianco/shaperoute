@@ -1,6 +1,6 @@
 # TASK-671 — Il post a tutto schermo: swipe tra foto e attività, comandi in vetro
 
-**Stato**: Parte 0 (domande di prodotto in corso)
+**Stato**: Parte 0 chiusa (2026-12-22); parte A approvata dal Coordinatore, da iniziare a contesto pulito
 **Fase**: app (solo JS, OTA) · **Branch**: parte A `feat/TASK-671-a-post-viewer`
 (documenti su `docs/TASK-671-part-0`) · nessun ADR per ora · numero dal
 Coordinatore (fork 7), 2026-12-22
@@ -64,9 +64,25 @@ così».
    una build nativa.)
 4. **Dal Feed, il tocco sull'attività** — proposta: apre il visore sulla
    pagina attività solo se il post ha foto; senza foto resta com'è oggi.
-   *In attesa.*
+   **Deciso dall'utente, 2026-12-22: «Sì, solo con foto».**
 5. **Video con audio** — fuori scope oggi (i post non hanno video); da
    decidere quando arriveranno i video.
+
+Da mostrare all'utente con le foto del simulatore (proposta dell'agente,
+non ancora chiesta): nel visore un tocco solo sulla pagina attività apre
+ciò che oggi apre il tocco nel Feed (pagina del post o percorso).
+
+## Per chi riparte (parte A)
+
+- File nuovi soltanto: `feed/PostViewer.tsx`, `feed/PostViewer.test.tsx`,
+  `feed/postViewerOn.ts` (`false`). Lista approvata dal Coordinatore
+  (fork 7) il 2026-12-22.
+- Da leggere, senza toccarli: `feed/PhotoViewer.tsx` (zoom e «Save» da
+  riprendere), `feed/FeedPost.tsx` (come nascono `pages` e `photos`),
+  `ui/NativeGlass.tsx` e `segmentTrackFace` (il vetro),
+  `feed/PostPageDoubleTap.test.tsx` (il doppio tocco).
+- Niente i18n. Foto dal simulatore solo in parte B, col turno del
+  Coordinatore.
 
 ## Criteri di accettazione
 

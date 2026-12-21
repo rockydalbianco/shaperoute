@@ -208,12 +208,74 @@ Testi e frase della privacy: nella tabella a cinque colonne dopo D1–D6.
 
 ## Testi da approvare (en / it / de / fr / es)
 
-(Dopo D1–D6.)
+Proposti il 2026-12-21, dopo D1–D6. Il francese col «tu» (TASK-590 B1);
+«Organiser» come oggi senza genere («Organizza», «Organisiert»). Il bottone
+parla in prima persona, lo stato accanto al nome in terza.
+
+| en | it | de | fr | es |
+|---|---|---|---|---|
+| On my way | Sto arrivando | Bin unterwegs | J'arrive | Voy de camino |
+| Running late | Sono in ritardo | Ich verspäte mich | Je suis en retard | Llego tarde |
+| I'm here | Sono qui | Bin da | Je suis là | Ya estoy aquí |
+| How late? | Quanto ritardo? | Wie viel später? | Combien de retard ? | ¿Cuánto retraso? |
+| {count} min | {count} min | {count} Min. | {count} min | {count} min |
+| On the way | In arrivo | Unterwegs | En route | De camino |
+| Late · {count} min | In ritardo · {count} min | Verspätet · {count} Min. | En retard · {count} min | Con retraso · {count} min |
+| Here | È qui | Ist da | Est là | Ya está |
+| Clear | Togli | Entfernen | Retirer | Quitar |
+| Starting soon: let the others know. | Si parte tra poco: fallo sapere agli altri. | Gleich geht's los: sag den anderen Bescheid. | Ça commence bientôt : préviens les autres. | Empieza pronto: avisa a los demás. |
+| Only people going see this. | Lo vede solo chi va. | Das sehen nur die, die dabei sind. | Seules les personnes qui y vont le voient. | Solo lo ve quien va. |
+| The organiser gets a notification. | Chi organizza riceve una notifica. | Wer organisiert, bekommt eine Mitteilung. | La personne qui organise reçoit une notification. | Quien organiza recibe una notificación. |
+| *(push)* {name} is running late for {title}: about {count} min. | {name} è in ritardo per {title}: circa {count} min. | {name} verspätet sich bei {title}: etwa {count} Min. | {name} est en retard pour {title} : environ {count} min. | {name} llega tarde a {title}: unos {count} min. |
+
+Dove vanno: i tre bottoni sotto l'elenco di chi va, con sopra «Starting
+soon: let the others know.» e sotto «Only people going see this.»;
+«Running late» apre «How late?» con i quattro «{count} min»; «The
+organiser gets a notification.» è il suggerimento d'accessibilità di
+«Running late» e la riga sotto i minuti (non per l'organizzatore). Accanto
+ai nomi: «On the way», «Late · {count} min», «Here». «Clear» sul proprio
+stato.
 
 ## Privacy (frase da approvare, nel turno privacy del Coordinatore)
 
-(Dopo D1–D6. Una frase: lo stato lo vede solo chi va all'uscita e sparisce
-a fine uscita; mai la posizione.)
+Un paragrafo nuovo della sezione dei gruppi dell'informativa (dopo i
+passaggi in auto di TASK-626, o dopo «Who was there» se 626 non è ancora
+online), nelle cinque lingue, online **prima** dell'OTA che accende (parte
+C), in una PR a parte nel turno privacy del Coordinatore. Vale anche per le
+corse di gruppo senza gruppo (D1): dice «group outing or group run».
+
+- **en**: On the day of a group outing or group run you are going to, you
+  can say that you are on your way, running late or there. Only the people
+  going see it, and the organiser gets a notification if you are running
+  late; we never use your location for it. We delete it when the outing
+  ends, when it is moved or cancelled, when you stop going, when you leave
+  the group and when you delete your account.
+- **it**: Il giorno di un'uscita o di una corsa di gruppo a cui vai, puoi
+  dire che stai arrivando, che sei in ritardo o che sei arrivato. Lo vede
+  solo chi ci va, e chi organizza riceve una notifica se sei in ritardo;
+  non usiamo mai la tua posizione. Lo cancelliamo quando l'uscita finisce,
+  quando viene spostata o annullata, quando non ci vai più, quando esci dal
+  gruppo e quando elimini l'account.
+- **de**: Am Tag eines Gruppenausflugs oder Gruppenlaufs, zu dem du gehst,
+  kannst du sagen, dass du unterwegs bist, dich verspätest oder schon da
+  bist. Das sehen nur die, die dabei sind, und wer organisiert, bekommt
+  eine Mitteilung, wenn du dich verspätest; deinen Standort verwenden wir
+  dafür nie. Wir löschen es, wenn der Ausflug endet, verschoben oder
+  abgesagt wird, wenn du nicht mehr dabei bist, wenn du die Gruppe
+  verlässt und wenn du dein Konto löschst.
+- **fr**: Le jour d'une sortie ou d'une course de groupe à laquelle tu vas,
+  tu peux dire que tu arrives, que tu es en retard ou que tu es là. Seules
+  les personnes qui y vont le voient, et la personne qui organise reçoit
+  une notification si tu es en retard ; nous n'utilisons jamais ta
+  position pour cela. Nous l'effaçons quand la sortie se termine, quand
+  elle est déplacée ou annulée, quand tu n'y vas plus, quand tu quittes le
+  groupe et quand tu supprimes ton compte.
+- **es**: El día de una salida o carrera de grupo a la que vas, puedes
+  decir que vas de camino, que llegas tarde o que ya estás. Solo lo ve
+  quien va, y quien organiza recibe una notificación si llegas tarde;
+  nunca usamos tu ubicación para ello. Lo borramos cuando la salida
+  termina, cuando se cambia o se cancela, cuando dejas de ir, cuando sales
+  del grupo y cuando eliminas tu cuenta.
 
 ## Risposte dell'utente
 
@@ -249,6 +311,14 @@ a fine uscita; mai la posizione.)
   valgono «Push notifications» e i blocchi; non va nell'email del giorno.
   Se in ritardo è **l'organizzatore**, nessuna push: chi va lo vede sulla
   pagina. Nessuna push per «On my way» né per «I'm here».
+- **D6 — Quando sparisce** (2026-12-21, «Sì, così»): «Not going» → il
+  proprio stato si cancella nella stessa transazione; uscita annullata →
+  gli stati spariscono (il corpo non li porta, l'orologio li cancella),
+  basta `group_run_cancelled`; uscita spostata (ora o luogo, `change`) →
+  gli stati si cancellano; uscito dal gruppo o rimosso → i suoi stati nelle
+  uscite del gruppo si cancellano in `cancel_outings_of`; fine uscita
+  (`OVER_AFTER`) → l'orologio li cancella tutti. **Nessuna push in più** in
+  nessuno di questi casi.
 
 ## Fuori da questa versione
 

@@ -5603,6 +5603,20 @@ export const FR: Table = {
   "{meal}: same as yesterday": "{meal} : comme hier",
   "{meal}: same as the day before": "{meal} : comme la veille",
   // end of TASK-614
+  // TASK-552 G5: the badges of golf (the user's yes of 2026-12-16)
+  "First par": "Premier par",
+  "First birdie": "Premier birdie",
+  "Under 100": "Moins de 100",
+  "Under 90": "Moins de 90",
+  "Publish a round of golf with a hole at par or better.":
+    "Publie un parcours de golf avec un trou au par ou mieux.",
+  "Publish a round of golf with a hole under par.":
+    "Publie un parcours de golf avec un trou sous le par.",
+  "Publish a full round of 18 holes in fewer than 100 strokes.":
+    "Publie un parcours complet de 18 trous en moins de 100 coups.",
+  "Publish a full round of 18 holes in fewer than 90 strokes.":
+    "Publie un parcours complet de 18 trous en moins de 90 coups.",
+  // end of TASK-552 G5
   // TASK-624 B: the body measurements on the weight page (approved 2026-12-18)
   Measurements: "Mensurations",
   "Waist@@measure": "Tour de taille",

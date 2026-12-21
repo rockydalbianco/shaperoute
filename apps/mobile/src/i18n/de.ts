@@ -5572,6 +5572,18 @@ export const DE: Table = {
   "Cheer sent": "Anfeuerung gesendet",
   "You can cheer again in {minutes} min": "In {minutes} Min. kannst du wieder anfeuern",
   // end of TASK-592 E1
+
+  // TASK-628: src/air/preflight.ts, PreflightRow.tsx, PreflightSheet.tsx
+  "Pre-flight check": "Startcheck",
+  "Your own list. MuW does not check your gear.":
+    "Deine eigene Liste. MuW prüft deine Ausrüstung nicht.",
+  "Leg and chest straps closed": "Bein- und Brustgurt geschlossen",
+  "Carabiners locked": "Karabiner verschlossen",
+  "Reserve handle and pin in place": "Rettergriff und Splint sitzen",
+  "Helmet strapped": "Helm geschlossen",
+  "Lines clear, risers untwisted": "Leinen frei, Tragegurte nicht verdreht",
+  "Radio on": "Funk an",
+  // end of TASK-628
   // TASK-630: «My setup», a note per gym exercise (texts approved 2026-12-21)
   "My setup": "Meine Einstellungen",
   "Change my setup": "Meine Einstellungen ändern",

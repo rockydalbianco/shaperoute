@@ -122,8 +122,23 @@ Ancora da chiedere, con la sua proposta:
 6. **Il riquadro giallo.** Non è una domanda: l'ha detto l'utente («non
    un poster giallo e basta») e il bozzetto approvato non lo ha. Sparisce
    dalla condivisione della palestra; nel Feed resta dove c'è oggi.
-7. **I testi nuovi** nelle cinque lingue, in chiaro nella domanda: i nomi
-   dei formati («Post», «Story», «Video») e la riga del logo.
+7. **I testi nuovi.** Proposta: due soli, i nomi dei formati, con le
+   parole che Instagram usa in ogni lingua. Il video si chiama «Video»,
+   che c'è già.
+
+   | Inglese | Italiano | Tedesco | Francese | Spagnolo |
+   |---|---|---|---|---|
+   | Post | Post | Beitrag | Publication | Publicación |
+   | Story | Storia | Story | Story | Historia |
+
+   Tutto il resto c'è già nell'app e si riusa: «Share», «Video»,
+   «Time», «Energy», «Lifted», «Avg heart rate», «New level: …»,
+   «+ {n} more», «Change photo», «Add photo», «Music», «None». La riga
+   «Made with MuW» del bozzetto si toglie: in fondo resta `getmuw.app`
+   col logo, uguale in ogni lingua. **In attesa della risposta.**
+
+   Nota tecnica: la chiave `Post` esiste già ed è il verbo («Pubblica»):
+   il nome del formato prende una chiave sua.
 
 ## Le parti
 

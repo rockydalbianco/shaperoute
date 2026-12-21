@@ -23,8 +23,10 @@ rounds at once, or a round after a restart, never ask or warn twice:
   The owner gets the push «safety_check».
 - asking → alerted, ANSWER_WITHIN later, while the share has not ended: a
   new token of 128 bits, kept only as its SHA-256, for the contacts' own
-  link (`https://getmuw.app/live/#c.<token>`); the share stays open
-  ALERT_LINK_LIFE after the warning. The people on MuW may now open the
+  link (`https://getmuw.app/live/#c.<token>`); the contacts the warning
+  reached, and only they, keep the share ALERT_LINK_LIFE after the warning
+  (part A3b: for everyone else it ends when it would have, its expires_at
+  untouched; live_shares.contacts_until_sql). The people on MuW may now open the
   share in the app (live_share_recipients), get it in the chat when the
   conversation is open, and the push «safety_alert»; the email addresses
   get a letter from the mailer, when the server has one (part A2). The
@@ -32,11 +34,14 @@ rounds at once, or a round after a restart, never ask or warn twice:
   way sends it again RESEND_AFTER later, with a new token.
 - alerted → ok: «I'm OK» after a warning; the contacts are told
   («safety_ok»).
-- alerted → ended: the share ended before «I'm OK».
+- alerted → ended: the owner stopped or finished the share before «I'm
+  OK», or ALERT_LINK_LIFE passed since the warning (_warning_over). A share
+  that only expired is no end: its contacts keep their window.
 
-«I'm OK» or «I've arrived» after a warning, or the end of the share, close
-the contacts' link: the share's end goes back to what it was before the
-warning, and the people the warning gave the share lose it. A check-in
+«I'm OK» or «I've arrived» after a warning, or the end of the warning,
+close the contacts' link: the contacts lose the share (its points go with
+the next sweep, if it expired), and the people the warning gave the share
+lose it. A check-in
 warned once is never armed again on the same share.
 
 GET /live/checkin?t=<token>&after=<seq> is the page the contacts open,
@@ -88,6 +93,7 @@ from shaperoute_api.follows import (
     person_columns,
 )
 from shaperoute_api.live_shares import (
+    CONTACTS_WINDOW,
     LIVE_PAGE,
     SHARE_COLUMNS,
     SHARE_ENDED,
@@ -127,7 +133,7 @@ STILL_RADIUS_M = 50.0
 # «I'm OK» to a late back-by time gives this much more.
 SNOOZE = timedelta(minutes=30)
 MAX_EXTEND_MIN = 120
-ALERT_LINK_LIFE = timedelta(hours=24)
+ALERT_LINK_LIFE = CONTACTS_WINDOW
 MAX_SAVED_CONTACTS = 10
 # New addresses an account may add in a day (rows of safety_notices, one
 # per address tried, the stopped ones too): each «… added you» and each
@@ -949,7 +955,7 @@ class SafetyCheckins:
             return nothing
         with self.database.connect() as conn:
             row = conn.execute(
-                f"SELECT {CHECKIN_COLUMNS}, u.username"
+                f"SELECT {CHECKIN_COLUMNS}, c.closed_at, u.username"
                 " FROM safety_checkins c"
                 " JOIN live_shares s ON s.id = c.share_id"
                 " JOIN users u ON u.id = s.user_id"
@@ -963,7 +969,14 @@ class SafetyCheckins:
                 (row["share_id"],),
             ).fetchone()
             assert share is not None
-            status = _status(share, now)
+            # The contacts' window, while the link is open: an expiry
+            # before its end is not one for them.
+            until = (
+                row["alerted_at"] + ALERT_LINK_LIFE
+                if row["closed_at"] is None
+                else None
+            )
+            status = _status(share, now, until)
             if row["ok_at"] is not None:
                 live = LiveViewBody(status="stopped")
             elif status in ("stopped", "expired"):
@@ -971,7 +984,7 @@ class SafetyCheckins:
             elif status == "finished":
                 live = LiveViewBody(status="finished")
             else:
-                live = _view(conn, share, now, after, heart=True)
+                live = _view(conn, share, now, after, heart=True, until=until)
         return SafetyLiveViewBody(
             live=live,
             alert=SafetyAlertBody(
@@ -1040,7 +1053,7 @@ class SafetyCheckins:
 
     def _step(self, row: DictRow, now: datetime) -> bool:
         if row["state"] == "alerted":
-            if _ended(row, now):
+            if _warning_over(row, row["alerted_at"], now):
                 return self._end_warned(row, now)
             if (
                 row["alert_sent_at"] is None
@@ -1058,7 +1071,8 @@ class SafetyCheckins:
         return False
 
     def _end_warned(self, row: DictRow, now: datetime) -> bool:
-        """The share of a warned check-in ended: its link is closed."""
+        """The warning of a check-in is over (_warning_over): its link is
+        closed."""
         with self.database.connect() as conn:
             conn.execute(
                 "SELECT 1 FROM live_shares WHERE id = %s FOR UPDATE",
@@ -1197,12 +1211,8 @@ class SafetyCheckins:
             ).rowcount
             if changed == 0:
                 return False
-            # The link and its points stay while the contacts may need them.
-            conn.execute(
-                "UPDATE live_shares SET expires_at = greatest(expires_at, %s)"
-                " WHERE id = %s",
-                (now + ALERT_LINK_LIFE, row["share_id"]),
-            )
+            # The share's end is untouched (part A3b): the contacts keep it
+            # ALERT_LINK_LIFE from now, the sweep keeps its points for them.
             for person in _people_to_tell(conn, row):
                 added = conn.execute(
                     "INSERT INTO live_share_recipients (share_id, user_id, sent_at)"
@@ -1403,20 +1413,21 @@ class SafetyCheckins:
         ended. If «I'm OK» or «I've arrived» came meanwhile, the chat may
         have given the share back to the people the warning added: taken
         back again, and no push nor letter follows. A share ended is closed
-        by the next round (_end_warned)."""
+        by the next round (_end_warned); one that only expired is not."""
         with self.database.connect() as conn:
             share = conn.execute(
                 f"SELECT {SHARE_COLUMNS} FROM live_shares WHERE id = %s FOR UPDATE",
                 (share_id,),
             ).fetchone()
             row = conn.execute(
-                "SELECT state FROM safety_checkins WHERE share_id = %s FOR UPDATE",
+                "SELECT state, alerted_at FROM safety_checkins"
+                " WHERE share_id = %s FOR UPDATE",
                 (share_id,),
             ).fetchone()
             if share is None or row is None:
                 return False
             if row["state"] == "alerted":
-                return not _ended(share, now)
+                return not _warning_over(share, row["alerted_at"], now)
             _take_back(conn, share_id)
         return False
 
@@ -1539,6 +1550,17 @@ class Mailed:
     done: bool
 
 
+def _warning_over(share: Any, alerted_at: datetime, now: datetime) -> bool:
+    """The end of a warning: its owner stopped or finished the share, or
+    ALERT_LINK_LIFE passed since it. A share that only expired is no end
+    (part A3b): the others lost it at its expires_at, its contacts keep it."""
+    return (
+        share["stopped_at"] is not None
+        or share["finished_at"] is not None
+        or now >= alerted_at + ALERT_LINK_LIFE
+    )
+
+
 def _late_and_expired(row: Any, now: datetime) -> bool:
     """A share that expired (neither stopped nor finished by its owner)
     with the back-by time passed: as late as any, not an end."""
@@ -1642,23 +1664,17 @@ def _over_the_cap(conn: Any, share_id: UUID, now: datetime) -> int:
 
 
 def _close(conn: Any, share_id: UUID, now: datetime) -> None:
-    """The contacts' link of a warned check-in, closed: the share ends when
-    it would have before the warning (or sooner), and the people the
-    warning gave the share lose it. Closed twice, closed once. The caller
-    holds the share's lock."""
+    """The contacts' link of a warned check-in, closed: the contacts' window
+    ends (live_shares.contacts_until_sql), and the people the warning gave
+    the share lose it. Closed twice, closed once. The caller holds the
+    share's lock."""
     row = conn.execute(
         "UPDATE safety_checkins SET closed_at = %s WHERE share_id = %s"
-        " AND alerted_at IS NOT NULL AND closed_at IS NULL"
-        " RETURNING share_expires_at",
+        " AND alerted_at IS NOT NULL AND closed_at IS NULL RETURNING share_id",
         (now, share_id),
     ).fetchone()
     if row is None:
         return
-    if row["share_expires_at"] is not None:
-        conn.execute(
-            "UPDATE live_shares SET expires_at = least(expires_at, %s) WHERE id = %s",
-            (row["share_expires_at"], share_id),
-        )
     _take_back(conn, share_id)
 
 

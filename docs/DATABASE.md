@@ -1148,8 +1148,10 @@ Migrazione `0115_safety_checkins.sql` (TASK-597 parte A1, ADR-0463,
   `quiet_from` (da quando si conta la quiete: l'inizio, poi ogni «Sto
   bene»), `still_since`, `asked_at`, `alerted_at`, `ok_at`,
   `alert_token_hash` (l'SHA-256 del link dei contatti, unico; il token
-  non si tiene), `share_expires_at` (la fine della live prima che
-  l'avviso la spostasse; chiudere il link la rimette), `alert_chat_at`,
+  non si tiene), `share_expires_at` (la fine della live al momento
+  dell'avviso, solo da leggere: dalla parte A3b l'avviso non la sposta più,
+  le 24 ore dei contatti si contano da `alerted_at` finché `closed_at` è
+  vuoto), `alert_chat_at`,
   `alert_mailed_at` e `alert_sent_at` (la chat, la lettera, l'avviso
   tutto: finché manca, il giro lo rimanda), `alert_tries` (al più 10
   invii), `closed_at` (il link dei contatti chiuso), `armed_at`,

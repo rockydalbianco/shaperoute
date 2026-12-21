@@ -4718,8 +4718,8 @@ la pagina dei contatti.
   «Sto bene» (`still`; un telefono che tace è fermo anche lui); push
   `safety_check` al proprietario. `asking` → `alerted` 5 minuti dopo: un
   token nuovo di 128 bit, tenuto solo come SHA-256, per il link dei
-  contatti `https://getmuw.app/live/#c.<token>`; la live resta aperta 24
-  ore dopo l'avviso; i contatti di MuW la possono aprire nell'app
+  contatti `https://getmuw.app/live/#c.<token>`; i contatti avvisati la
+  vedono 24 ore dopo l'avviso (solo loro, vedi sotto); i contatti di MuW la possono aprire nell'app
   (`live_share_recipients`), la ricevono in chat dove la conversazione è
   aperta e hanno la push `safety_alert`; agli indirizzi email scrive la
   parte A2. Ogni pezzo dell'avviso si segna quando è partito davvero: la
@@ -4732,18 +4732,29 @@ la pagina dei contatti.
   chat, e di nuovo prima della push di ciascuno e prima della lettera, il
   check-in si rilegge con la live bloccata: se nel frattempo è arrivato
   «Sto bene» o «Sono arrivato», la live si toglie di nuovo a chi l'aveva
-  avuta per l'avviso e non parte più niente; a live finita non parte più
-  niente e il giro dopo chiude il link. Il token del link viaggia solo
+  avuta per l'avviso e non parte più niente; a live fermata o finita dal
+  proprietario non parte più niente e il giro dopo chiude il link. Il token del link viaggia solo
   nella lettera: finché la lettera non è partita ogni tentativo ne fa uno
   nuovo (nessuno ha il vecchio), dopo resta lo stesso e il link della
   lettera continua a valere. Prima dell'avviso la live si rilegge bloccata: a
-  live finita nel frattempo, nessun avviso. Una live finita, fermata o
+  live finita nel frattempo, nessun avviso (una live scaduta con l'ora
+  passata avvisa comunque). Prima dell'avviso, una live finita, fermata o
   scaduta chiude il controllo. Un controllo avvisato non si riarma mai
   sulla stessa live (`409`).
+- **Le 24 ore sono solo dei contatti** (parte A3b, risposta 6 del
+  2026-12-12): l'avviso non sposta la fine della live (`expires_at`). Per
+  il link pubblico, i follower, la mappa Live e chi l'ha avuta in chat la
+  live finisce quando sarebbe finita. Il link dei contatti e i contatti
+  MuW avvisati (`told_at`, ancora contatti che hanno accettato) la vedono
+  fino a 24 ore dall'avviso, anche oltre `expires_at`, finché il link è
+  aperto; la pulizia tiene i punti fino ad allora e li toglie alla fine
+  della finestra o alla chiusura del link. Il giro chiude un controllo
+  avvisato quando la live è fermata o finita dal proprietario o dopo le
+  24 ore, non alla sola scadenza.
 - **Il link dei contatti si chiude** con «Sto bene», con «Sono arrivato»
-  dopo un avviso o alla fine della live: la live torna a scadere quando
-  sarebbe scaduta senza l'avviso (`share_expires_at`), e chi l'aveva avuta
-  solo per l'avviso (`recipient_added`) la perde.
+  dopo un avviso, con la live fermata o finita, o 24 ore dopo l'avviso: la
+  finestra dei contatti finisce, e chi aveva avuto la live solo per
+  l'avviso (`recipient_added`) la perde.
 - **«Sto bene»**: dopo la domanda, `late` dà 30 minuti da adesso e `still`
   riparte a contare da adesso; prima, `extend_min` sposta l'ora; dopo
   l'avviso, `ok` e ai contatti la push `safety_ok`. «Sono arrivato» dopo

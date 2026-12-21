@@ -28,6 +28,7 @@ from test_push import FakeExpo, push_on, put_token
 from shaperoute_api import safety_checkins
 from shaperoute_api.db import Database
 from shaperoute_api.expo_push import Expo
+from shaperoute_api.live_shares import LIVE_PAGE, LiveShares
 from shaperoute_api.notification_list import NotificationList
 from shaperoute_api.push import Pusher
 from shaperoute_api.safety_checkins import (
@@ -828,14 +829,8 @@ def test_the_contacts_page_shows_the_share_and_why_and_no_more(
     assert unknown["live"]["status"] == "expired"
     assert unknown["alert"] is None
     assert app.get("/live/checkin", params={"t": "bad"}).json()["alert"] is None
-    # The share stays open while the contacts may need it.
-    with database.connect() as conn:
-        row = conn.execute(
-            "SELECT expires_at FROM live_shares WHERE id = %s", (live,)
-        ).fetchone()
-    assert row is not None
-    assert row["expires_at"] >= wall.t + ALERT_LINK_LIFE
-    # Then nothing.
+    # ALERT_LINK_LIFE after the warning (part A3b: only the contacts keep
+    # it), nothing.
     wall.t += ALERT_LINK_LIFE
     assert app.get("/live/checkin", params={"t": token}).json()["alert"] is None
 
@@ -888,7 +883,8 @@ def test_i_m_ok_closes_the_contacts_link(
     wall.t += ANSWER_WITHIN
     turn(app, database, wall)
     warned_row = share_row(database, live)
-    assert warned_row["expires_at"] > before
+    # Part A3b: the warning leaves the share's end alone.
+    assert warned_row["expires_at"] == before
     assert warned_row["recipients"] == 1
     token = alert_token(mailer.letters)
     assert app.get("/live/checkin", params={"t": token}).json()["live"]["points"]
@@ -1536,7 +1532,7 @@ def test_a_share_that_expired_past_the_time_still_warns(
     wall: WallClock,  # noqa: F811
     expo: FakeExpo,
 ) -> None:
-    ada, _, live = out(app, wall)
+    ada, bob, live = out(app, wall)
     walking(app, ada, live, wall, BACK_BY)
     # The rounds stalled until the share had expired.
     with database.connect() as conn:
@@ -1551,7 +1547,9 @@ def test_a_share_that_expired_past_the_time_still_warns(
     turn(app, database, wall)
     assert checkin(app, ada, live)["state"] == "alerted"
     assert len(told(expo, "bob")) == 1
-    assert expires_of(database, live) > wall.t
+    # Part A3b: still expired for everyone; bob, warned, sees it.
+    assert expires_of(database, live) == BACK_BY + MINUTE
+    assert sees_points(app, bob, live)
 
 
 def test_no_address_while_the_emails_are_off(app: TestClient) -> None:
@@ -1704,21 +1702,21 @@ def test_a_hidden_contact_is_neither_listed_nor_warned(
     assert told(expo, "bob") == []
 
 
-def test_the_warning_extends_the_share(
+def test_the_warning_leaves_the_share_s_end_alone(
     app: TestClient,
     database: Database,  # noqa: F811
     wall: WallClock,  # noqa: F811
 ) -> None:
-    # Until the share's own end is kept for everyone but the contacts (the
-    # user's choice of 2026-12-12, a part of its own after TASK-592's S3),
-    # the warning extends the share: what this asserts today.
+    # Part A3b (the user's answer 6 of 2026-12-12): the 24 hours are the
+    # contacts' only, the share ends for everyone else when it would have.
     ada, _, live = out(app, wall)
     before = expires_of(database, live)
     walking(app, ada, live, wall, BACK_BY)
     turn(app, database, wall)
     wall.t += ANSWER_WITHIN
     turn(app, database, wall)
-    assert expires_of(database, live) >= max(before, wall.t + ALERT_LINK_LIFE)
+    assert checkin(app, ada, live)["state"] == "alerted"
+    assert expires_of(database, live) == before
 
 
 def test_one_mailbox_is_one_contact(
@@ -2011,3 +2009,203 @@ def test_who_was_warned_still_hears_i_m_ok_after_being_removed(
     app.post(f"/me/live-shares/{live}/checkin/ok", json={}, headers=ada)
     kinds = [m["data"]["kind"] for m in told(expo, "bob")]
     assert kinds == ["safety_alert", "safety_ok"]
+
+
+# --- The contacts' window (part A3b) ---
+
+
+def expire_soon(
+    database: Database,  # noqa: F811
+    live: str,
+    wall: WallClock,  # noqa: F811
+) -> datetime:
+    """The share's own end a minute from now, as if made a day before: what
+    LINK_LIFE does."""
+    end = wall.t + MINUTE
+    with database.connect() as conn:
+        conn.execute(
+            "UPDATE live_shares SET expires_at = %s WHERE id = %s", (end, live)
+        )
+    return end
+
+
+def sees_points(app: TestClient, who: Headers, live: str) -> bool:
+    """Whether `who` sees where the share is, in the app."""
+    answer = app.get(f"/live-shares/{live}", headers=who)
+    if answer.status_code == 404:
+        return False
+    assert answer.status_code == 200, answer.text
+    return bool(answer.json()["points"])
+
+
+def points_kept(database: Database, live: str) -> int:  # noqa: F811
+    with database.connect() as conn:
+        row = conn.execute(
+            "SELECT count(*) AS n FROM live_share_points WHERE share_id = %s",
+            (live,),
+        ).fetchone()
+    assert row is not None
+    return int(row["n"])
+
+
+def sweep(database: Database, wall: WallClock) -> int:  # noqa: F811
+    return LiveShares(database, wall).sweep()
+
+
+def alerted_at(app: TestClient, ada: Headers, live: str) -> datetime:
+    return datetime.fromisoformat(checkin(app, ada, live)["alerted_at"])
+
+
+def for_followers_and_sent(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    ada: Headers,
+    live: str,
+) -> tuple[Headers, Headers, str]:
+    """cleo follows ada from before the share, which is for the followers;
+    dan got it in the chat; the public link: its token."""
+    cleo, dan = person(app, "cleo"), person(app, "dan")
+    follow(app, cleo, ada)
+    follow(app, dan, ada)
+    follow(app, ada, dan)
+    with database.connect() as conn:
+        # Begun after cleo's follow (TASK-592's choice 16).
+        conn.execute(
+            "UPDATE live_shares SET created_at = %s WHERE id = %s", (wall.t, live)
+        )
+    feed = {"audience_feed": "followers"}
+    changed = app.patch(f"/me/live-shares/{live}", json=feed, headers=ada)
+    assert changed.status_code == 200, changed.text
+    sent = app.post(
+        f"/me/live-shares/{live}/send",
+        json={"to": [public_id(app, dan)]},
+        headers=ada,
+    )
+    assert sent.status_code == 200, sent.text
+    url = app.post(f"/me/live-shares/{live}/link", headers=ada).json()["url"]
+    return cleo, dan, url[len(LIVE_PAGE) :]
+
+
+def test_after_its_end_only_the_warned_contacts_see_the_share(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    mailer: Mailer,
+) -> None:
+    ada, bob, live = out(app, wall)
+    cleo, dan, public = for_followers_and_sent(app, database, wall, ada, live)
+    walking(app, ada, live, wall, BACK_BY)
+    turn(app, database, wall)
+    wall.t += ANSWER_WITHIN
+    turn(app, database, wall)
+    assert checkin(app, ada, live)["state"] == "alerted"
+    # Before the share's end, as always: everyone it is for sees it.
+    for who in (bob, cleo, dan):
+        assert sees_points(app, who, live)
+    assert app.get("/live", params={"t": public}).json()["points"]
+    wall.t = expire_soon(database, live, wall) + MINUTE
+    # After it: the public link, a follower, one it was sent to in the chat
+    # see nothing.
+    page = app.get("/live", params={"t": public}).json()
+    assert page["status"] == "expired" and page["points"] == []
+    for who in (cleo, dan):
+        assert not sees_points(app, who, live)
+    # bob, warned, and the contacts' link still do; the round ends neither
+    # the check-in nor the sweep the points.
+    assert sees_points(app, bob, live)
+    token = alert_token(mailer.letters)
+    assert app.get("/live/checkin", params={"t": token}).json()["live"]["points"]
+    turn(app, database, wall)
+    assert checkin(app, ada, live)["state"] == "alerted"
+    sweep(database, wall)
+    assert points_kept(database, live) > 0
+    assert sees_points(app, bob, live)
+    # The window's end: nobody, and no point left after the sweep.
+    wall.t = alerted_at(app, ada, live) + ALERT_LINK_LIFE
+    turn(app, database, wall)
+    assert checkin(app, ada, live)["state"] == "ended"
+    for who in (bob, cleo, dan):
+        assert not sees_points(app, who, live)
+    assert app.get("/live/checkin", params={"t": token}).json()["alert"] is None
+    sweep(database, wall)
+    assert points_kept(database, live) == 0
+
+
+def test_a_contact_removed_or_not_warned_does_not_keep_the_share(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    ada, bob, live = out(app, wall)
+    # eve: a contact of ada's who said yes, not chosen this time, and given
+    # the share in the chat.
+    eve = person(app, "eve")
+    follow(app, eve, ada)
+    follow(app, ada, eve)
+    added(app, ada, public_id=public_id(app, eve))
+    accept_all(app)
+    sent = app.post(
+        f"/me/live-shares/{live}/send",
+        json={"to": [public_id(app, eve)]},
+        headers=ada,
+    )
+    assert sent.status_code == 200, sent.text
+    walking(app, ada, live, wall, BACK_BY)
+    turn(app, database, wall)
+    wall.t += ANSWER_WITHIN
+    turn(app, database, wall)
+    wall.t = expire_soon(database, live, wall) + MINUTE
+    assert not sees_points(app, eve, live)
+    assert sees_points(app, bob, live)
+    # bob removed from ada's contacts: no more.
+    contacts = app.get("/me/safety-contacts", headers=ada).json()["contacts"]
+    [mine] = [c for c in contacts if c["person"] and c["person"]["username"] == "bob"]
+    assert app.delete(f"/me/safety-contacts/{mine['id']}", headers=ada).status_code
+    assert not sees_points(app, bob, live)
+
+
+def test_i_m_ok_after_the_share_s_end_closes_the_window(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    mailer: Mailer,
+) -> None:
+    ada, bob, live = warned(app, database, wall)
+    wall.t = expire_soon(database, live, wall) + MINUTE
+    assert sees_points(app, bob, live)
+    sweep(database, wall)
+    assert points_kept(database, live) > 0
+    ok = app.post(f"/me/live-shares/{live}/checkin/ok", json={}, headers=ada)
+    assert ok.status_code == 200, ok.text
+    assert not sees_points(app, bob, live)
+    token = alert_token(mailer.letters)
+    assert app.get("/live/checkin", params={"t": token}).json()["live"]["points"] == []
+    sweep(database, wall)
+    assert points_kept(database, live) == 0
+
+
+def test_the_live_map_keeps_to_the_share_s_end(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    ada, bob, live = out(app, wall)
+    cleo, _, _ = for_followers_and_sent(app, database, wall, ada, live)
+    chose = app.put("/me/live-map", json={"audience": "followers"}, headers=ada)
+    assert chose.status_code == 200, chose.text
+    assert app.put(f"/me/live-shares/{live}/map", headers=ada).status_code == 204
+    walking(app, ada, live, wall, BACK_BY)
+    turn(app, database, wall)
+    wall.t += ANSWER_WITHIN
+    turn(app, database, wall)
+    end = expire_soon(database, live, wall)
+    at(app, ada, live, wall, HOME)
+    world = {"south": -80, "west": -170, "north": 80, "east": 170}
+    seen = app.get("/live-map", params=world, headers=cleo).json()["dots"]
+    assert seen
+    wall.t = end + MINUTE
+    for who in (cleo, bob):
+        answer = app.get("/live-map", params=world, headers=who)
+        assert answer.status_code == 200, answer.text
+        assert answer.json()["dots"] == []

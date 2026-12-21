@@ -11,6 +11,12 @@ jest.mock(
   () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
 );
 
+jest.mock("expo-secure-store", () =>
+  jest
+    .requireActual<typeof import("../account/testing")>("../account/testing")
+    .memorySecureStore(),
+);
+
 // The phone's documents folder, in memory, as in nutritionStore.test.ts.
 jest.mock("expo-file-system", () => {
   const files = new Map<string, string>();

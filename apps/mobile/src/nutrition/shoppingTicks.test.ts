@@ -1,3 +1,4 @@
+import { setCurrentOwner } from "../account/currentOwner";
 import {
   loadTicks,
   mondayOf,
@@ -10,36 +11,18 @@ import {
 
 // The ticks of the shopping list (TASK-637): on the phone, until Monday.
 
-jest.mock("expo-file-system", () => {
-  const files = new Map<string, string>();
-  class File {
-    uri: string;
-    constructor(directory: { uri: string }, name: string) {
-      this.uri = `${directory.uri}${name}`;
-    }
-    get exists(): boolean {
-      return files.has(this.uri);
-    }
-    create(): void {
-      files.set(this.uri, "");
-    }
-    write(text: string): void {
-      files.set(this.uri, text);
-    }
-    textSync(): string {
-      return files.get(this.uri) ?? "";
-    }
-    delete(): void {
-      files.delete(this.uri);
-    }
-  }
-  return { File, Paths: { document: { uri: "file:///documents/" } }, files };
-});
+jest.mock("expo-secure-store", () =>
+  jest
+    .requireActual<typeof import("../account/testing")>("../account/testing")
+    .memorySecureStore(),
+);
+jest.mock("expo-file-system", () => jest.requireActual("../match/memoryFiles.testing"));
 
 const disk = jest.requireMock<{ files: Map<string, string> }>("expo-file-system");
 
 beforeEach(() => {
   disk.files.clear();
+  setCurrentOwner(null);
 });
 
 // 2026-12-21 is a Monday.
@@ -77,4 +60,12 @@ test("saved ticks read back the same week and are gone on Monday", () => {
   expect(disk.files.has(`file:///documents/${SHOPPING_TICKS_FILE}`)).toBe(true);
   expect([...loadTicks("2026-12-26")]).toEqual(["usda-1"]);
   expect(loadTicks("2026-12-28").size).toBe(0);
+});
+
+test("each account on the phone has its own ticks", () => {
+  setCurrentOwner(7);
+  saveTicks(new Set(["usda-1"]), "2026-12-22");
+  expect([...loadTicks("2026-12-22")]).toEqual(["usda-1"]);
+  setCurrentOwner(8);
+  expect(loadTicks("2026-12-22").size).toBe(0);
 });

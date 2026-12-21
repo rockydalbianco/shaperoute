@@ -5637,4 +5637,14 @@ export const DE: Table = {
   "Publish a full round of 18 holes in fewer than 90 strokes.":
     "Veröffentliche eine ganze Runde mit 18 Löchern in weniger als 90 Schlägen.",
   // end of TASK-552 G5
+  // TASK-637: the shopping list of «My plan» (texts approved 2026-12-21)
+  "Shopping list": "Einkaufsliste",
+  "Whole week": "Ganze Woche",
+  "From today": "Ab heute",
+  "Nothing to buy: your plan is empty.": "Nichts zu kaufen: Dein Plan ist leer.",
+  "Nothing to buy from today to Sunday.":
+    "Von heute bis Sonntag gibt es nichts zu kaufen.",
+  "Added up from your plan as you wrote it. Ticks clear on Monday.":
+    "Aus deinem Plan zusammengezählt, so wie du ihn geschrieben hast. Die Häkchen werden am Montag gelöscht.",
+  // end of TASK-637
 };

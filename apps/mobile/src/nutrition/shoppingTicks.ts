@@ -1,4 +1,4 @@
-import { keptDocument } from "../storage/keptValue";
+import { ownedKept } from "../storage/ownedKept";
 import { type LocalDay, weekOf } from "./localDay";
 
 /**
@@ -6,9 +6,13 @@ import { type LocalDay, weekOf } from "./localDay";
  * Monday (the user's choice, «Sì, fino a lunedì»): they are written with
  * the Monday of their week, and read in another week they are none. No
  * timer clears them. A change of the plan leaves a food's tick where it is.
+ * Each account on the phone has its own (`ownedKept`), let go with the
+ * account (`account/phoneOwners.ts`).
  */
 
 export const SHOPPING_TICKS_FILE = "nutrition-shopping-ticks.json";
+
+const ticksFile = ownedKept(SHOPPING_TICKS_FILE);
 
 /** The Monday of the week `day` is in. */
 export function mondayOf(day: LocalDay): LocalDay {
@@ -46,11 +50,11 @@ export function toggled(ticked: ReadonlySet<string>, key: string): ReadonlySet<s
 }
 
 export function loadTicks(today: LocalDay): ReadonlySet<string> {
-  return ticksFrom(keptDocument(SHOPPING_TICKS_FILE).load(), today);
+  return ticksFrom(ticksFile.load(), today);
 }
 
 /** Whether the phone kept them: a full phone refuses, and the ticks then
  * hold only while the list is open. */
 export function saveTicks(ticked: ReadonlySet<string>, today: LocalDay): boolean {
-  return keptDocument(SHOPPING_TICKS_FILE).save(ticksDocument(ticked, today));
+  return ticksFile.save(ticksDocument(ticked, today));
 }

@@ -14686,7 +14686,9 @@ l'utente: «Sì, tutte e 5».
   uscita e account.
 - **Chi** (D1): solo i membri del gruppo che vanno all'uscita,
   organizzatore compreso; `group_member_sql` e chi va nel `WHERE`. Chi è
-  fuori dal gruppo non riceve `rides` e ha 403; un membro che non va 422.
+  fuori dal gruppo ha 403 su `GET` e `PUT`, 404 su `DELETE` (come per
+  un'uscita che non c'è); un membro che non va elenchi vuoti e 422 su `PUT`;
+  un'uscita annullata 409, come «I'm going».
   Fra chi guarda e chi guida valgono i blocchi di `counted_sql`.
 - **Posti** (D2): 1–8 alla prima offerta, poi 0–8 a mano; 0 = «Full».
   Nessuna prenotazione dentro l'app.

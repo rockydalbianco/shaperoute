@@ -1,11 +1,13 @@
 # TASK-626 — I passaggi in auto per l'uscita di gruppo
 
 **Stato**: In corso · parte 0 chiusa il 2026-12-21; parte A (server,
-migrazione 0129) = PR #2387 in bozza (2026-12-21), «pronta» al Coordinatore
-quando la CI è verde, poi un passo del server col sì dell'utente; prossimo:
-la parte B (app) dopo TASK-610 B2, TASK-612 B e TASK-616 B in `main`.
-**Fase**: 5 · **Branch**: `docs/TASK-626-part-0` (spinto senza PR, nel lotto
-del Coordinatore)
+migrazione 0129) in `main` il 2026-12-22 (#2387, f2be9671), dopo una
+revisione indipendente; A2 (i tre rilievi non bloccanti) = PR #2408;
+il passo del server (0129 e rotte) va col passo 54, col sì dell'utente al
+Coordinatore; prossimo: la parte B (app) dopo TASK-610 B2 e TASK-616 B in
+`main` (612 B c'è).
+**Fase**: 5 · **Branch**: `docs/TASK-626-part-0` (nel lotto del 2026-12-21),
+poi `docs/TASK-626-a` (spinto senza PR, nel lotto del Coordinatore)
 **ADR**: ADR-0478 (accettata il 2026-12-21; numero dal Coordinatore, fork 7, 2026-12-19) ·
 **Migrazione**: `0129_group_run_rides.sql` per la parte A, solo additiva
 (riservata dal Coordinatore, 2026-12-19; si libera se non serve)
@@ -83,8 +85,13 @@ group_run_rides                                   (migrazione 0129)
 ### 2. Rotte
 
 - `PUT /group-runs/{id}/ride` `{ kind, seats? }`: crea o cambia la propria;
-  422 se non va, se annullata, cominciata o finita; 403 se non membro (D1).
-- `DELETE /group-runs/{id}/ride`: due volte è una.
+  422 se non va, se cominciata o finita, e per `drive` con 0 posti alla
+  prima offerta; **409** se annullata (come «I'm going»); 403 fuori dal
+  gruppo (D1); 404 per un'uscita non vista, anche se sparisce fra il
+  controllo e la scrittura.
+- `DELETE /group-runs/{id}/ride`: la propria, sempre, anche dopo l'inizio;
+  due volte è una; **404** fuori dal gruppo, come per un'uscita che non c'è
+  (più prudente di un 403: non dice che l'uscita esiste).
 - `GET /group-runs/{id}/rides`, una rotta a parte (precisazione del
   2026-12-21, parte A): `{ status, may_ride, drivers, looking, mine }`, ogni
   riga `{ person, kind, seats, mine }`; a un membro che non va elenchi vuoti
@@ -237,15 +244,17 @@ was there»), nelle cinque lingue, online **prima** dell'OTA che accende
   sezione «Rides» la vedono e la usano solo i **membri del gruppo che vanno
   all'uscita**, organizzatore compreso. Chi è fuori dal gruppo, anche se va
   a un'uscita «Everyone», non la vede e non può offrire né chiedere: il
-  server non manda `rides` e risponde 403 a `PUT`/`DELETE`
-  (`group_member_sql` nel `WHERE`); un membro che non va riceve 422.
+  server risponde 403 a `GET` e `PUT`, 404 a `DELETE`
+  (`group_member_sql` nel `WHERE`); un membro che non va riceve elenchi
+  vuoti da `GET` e 422 da `PUT`.
 - **D2 — I posti** (2026-12-19, «Sì, così»): chi guida sceglie i posti
   liberi con −/+ da **1 a 8** (partenza 3) e li cambia a mano man mano che
   la macchina si riempie («Change seats»); a **0** la sua riga dice «Full»
   e resta in elenco. **Nessuna prenotazione** dentro l'app: niente «Ride
   with …», niente posti presi da altri; ci si accorda nella chat del
-  gruppo. `seats` 0–8 solo per `drive` (il primo `PUT` vuole 1–8; 0 solo
-  cambiando).
+  gruppo. `seats` 0–8 solo per `drive`: il primo «I can drive» (anche da
+  «I need a ride») vuole 1–8, altrimenti 422; 0 solo cambiando i posti di
+  chi guida già (A2, #2408).
 - **D3 — Da dove parte la macchina** (2026-12-19, «Sì, solo chat»):
   nell'app **nessun punto, indirizzo o nota di partenza**; ci si accorda
   nella chat del gruppo. La tabella non ha colonne di luogo né di testo

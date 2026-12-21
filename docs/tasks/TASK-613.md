@@ -119,6 +119,14 @@ accensione dei piani a forme, aspetta la prova dell'utente); ora blocca
 3. **Il recupero**: *proposta*: niente recupero fra gli esercizi di un
    giro (l'app passa subito al prossimo), il recupero alla fine del giro,
    col tempo della scheda o l'ultimo scelto per quel gruppo, ±15 s come oggi.
+   **Approvato dall'utente il 2026-12-21 («Sì, va bene»)**, nella forma:
+   superserie — dopo «Log set» subito il prossimo esercizio, nessun conto;
+   dopo l'ultimo del giro il recupero di oggi (suono, vibrazione, notifica,
+   ±15 s). Circuito — fra le stazioni il conto del cambio («Next: {exercise}
+   · 0:15») con una sola vibrazione alla fine, niente suono né notifica;
+   cambio 0 = subito; a fine giro il recupero normale. Le stazioni a tempo
+   si segnano a mano con «Log set» (nessun avvio o fine automatico).
+   «Skip» vale per cambio e recupero; cambiare esercizio resta possibile.
 4. **Storico, post, record**: *proposta*: i record, il volume, il Coach e
    «This week» non cambiano (contano le serie); storico e post (620) restano
    per esercizio, senza segno del gruppo (niente migrazione). Il segno si può

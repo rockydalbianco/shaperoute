@@ -1,6 +1,6 @@
 # TASK-638 — «Save as plan»: l'allenamento libero diventa una scheda
 
-**Stato**: Parte 0 in corso (domande all'utente)
+**Stato**: Parte 0 chiusa il 2026-12-22; A aspetta #2406 (623 B1) in `main` e la lista approvata dal Coordinatore
 **Fase**: 0 documenti · A app (solo JS, OTA, spenta) · B accensione
 **Branch**: documenti su `docs/TASK-638-part-0`; A su
 `feat/TASK-638-a-save-as-plan` · numero dal registro del Coordinatore
@@ -71,7 +71,7 @@ nelle note di Pompo, `scan-2026-12-21b/PROPOSTE.md`, «## 2».
 | D4 | I giorni della settimana | Vuoti: la scheda è in «My plans» e si sceglie da lì; i giorni si danno dopo nella guida | **Sì** (utente, 2026-12-22: «Sì, va bene») |
 | D5 | Con 20 schede già salvate | La riga c'è, il tocco dice «You already have 20 plans: delete one to add this.» come dal Feed | **Sì** (utente, 2026-12-22: «Sì, va bene») |
 
-## Testi (da approvare)
+## Testi (approvati dall'utente il 2026-12-22: «Sì, approvo»)
 
 | # | en | it | de | fr | es | Dove |
 |---|---|---|---|---|---|---|
@@ -128,12 +128,14 @@ apps/mobile/src/i18n/{it,de,fr,es}.ts         (T1, T2 al turno i18n)
 
 ## Dove si riparte
 
-Domande D1–D5 all'utente, poi i testi; poi la lista della parte A al
-Coordinatore.
+Parte 0 chiusa (D1–D5 e testi approvati). Parte A: lista dei file al
+Coordinatore, poi il codice dopo #2406 in `main`, su
+`feat/TASK-638-a-save-as-plan` da `main`, interruttore spento.
 
 ## Cronologia
 
 - 2026-12-22: parte 0 aperta (sessione great-ellis-4656a3, da Pompo).
+- 2026-12-22: D1–D5 «Sì, va bene» e testi T1–T2 «Sì, approvo»: parte 0 chiusa.
 
 ## Esito
 

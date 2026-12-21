@@ -192,11 +192,25 @@ Coordinatore) + il passo sul server col sì dell'utente → **B** app (spenta)
 
 ## Testi e privacy (cinque lingue, da approvare)
 
-(da scrivere qui dopo le scelte)
+Proposta del 2026-12-22, mandata all'utente in chat; francese col «tu»
+(TASK-590 B1). In attesa del sì.
+
+| # | en | it | de | fr | es |
+|---|---|---|---|---|---|
+| 1 campo dell'admin | Question for people asking to join | Domanda per chi chiede di entrare | Frage an alle, die beitreten möchten | Question pour qui demande à rejoindre | Pregunta para quien pide unirse |
+| 2 esempio nel campo | e.g. What pace do you usually run? | es. A che ritmo corri di solito? | z. B. In welchem Tempo läufst du meistens? | ex. À quelle allure cours-tu d'habitude ? | p. ej. ¿A qué ritmo sueles correr? |
+| 3 riga sotto il campo | Don't ask for phone numbers, addresses, emails or health details. | Non chiedere numeri di telefono, indirizzi, email o dati sulla salute. | Frag nicht nach Telefonnummern, Adressen, E-Mails oder Gesundheitsdaten. | Ne demande pas de numéros de téléphone, d'adresses, d'e-mails ni d'informations de santé. | No pidas números de teléfono, direcciones, correos ni datos de salud. |
+| 4 domanda rifiutata | Questions can't ask for contact or personal details. | La domanda non può chiedere contatti o dati personali. | Die Frage darf nicht nach Kontaktdaten oder persönlichen Daten fragen. | La question ne peut pas demander de coordonnées ni de données personnelles. | La pregunta no puede pedir datos de contacto ni personales. |
+| 5 campo di chi chiede | Your answer | La tua risposta | Deine Antwort | Ta réponse | Tu respuesta |
+| 6 riga nel foglio | Only the group's admins see your answer. It's deleted once they decide. | Solo gli admin del gruppo vedono la tua risposta. Si cancella appena decidono. | Nur die Admins der Gruppe sehen deine Antwort. Sie wird gelöscht, sobald sie entschieden haben. | Seuls les admins du groupe voient ta réponse. Elle est supprimée dès qu'ils ont décidé. | Solo los admins del grupo ven tu respuesta. Se borra en cuanto decidan. |
+| 7 bottone | Send request | Invia richiesta | Anfrage senden | Envoyer la demande | Enviar solicitud |
+| 8 in «Requests» | Answer: {text} | Risposta: {text} | Antwort: {text} | Réponse : {text} | Respuesta: {text} |
+| 9 richiesta da app vecchia | No answer | Nessuna risposta | Keine Antwort | Pas de réponse | Sin respuesta |
+| P privacy, «Groups» | If a group asks a question of people who ask to join, your answer is kept on our server with your request. Only the group's admin and co-admins see it: never other members, never in a notification. We delete it as soon as your request is accepted, refused or withdrawn, or the group is deleted, and when you delete your account. | Se un gruppo fa una domanda a chi chiede di entrare, la tua risposta resta sul nostro server con la tua richiesta. La vedono solo l'admin e i co-admin del gruppo: mai gli altri membri, mai in una notifica. La cancelliamo appena la richiesta è accettata, rifiutata o ritirata, o il gruppo è cancellato, e quando cancelli il tuo account. | Wenn eine Gruppe allen, die beitreten möchten, eine Frage stellt, speichern wir deine Antwort mit deiner Anfrage auf unserem Server. Nur der Admin und die Co-Admins der Gruppe sehen sie: nie andere Mitglieder, nie in einer Benachrichtigung. Wir löschen sie, sobald deine Anfrage angenommen, abgelehnt oder zurückgezogen oder die Gruppe gelöscht wird, und wenn du dein Konto löschst. | Si un groupe pose une question à qui demande à le rejoindre, ta réponse est conservée sur notre serveur avec ta demande. Seuls l'admin et les co-admins du groupe la voient : jamais les autres membres, jamais dans une notification. Nous la supprimons dès que ta demande est acceptée, refusée ou retirée, ou que le groupe est supprimé, et quand tu supprimes ton compte. | Si un grupo hace una pregunta a quien pide unirse, tu respuesta se guarda en nuestro servidor con tu solicitud. Solo el admin y los co-admins del grupo la ven: nunca los demás miembros, nunca en una notificación. La borramos en cuanto tu solicitud se acepta, se rechaza o se retira, o el grupo se borra, y cuando borras tu cuenta. |
 
 ## Criteri di accettazione (parte 0)
 
-- [ ] Le sei scelte dell'utente scritte qui.
+- [x] Le sei scelte dell'utente scritte qui.
 - [ ] Testi visibili e frase della privacy approvati in chat nelle cinque
       lingue.
 - [x] ADR e numero di migrazione dal Coordinatore scritti qui (ADR-0490, 0133).

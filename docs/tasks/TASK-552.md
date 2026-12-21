@@ -2269,6 +2269,15 @@ una riga, `watchMatchSeed`), F4b WatchCore (`MatchPad.swift`,
 `WatchMessage.swift`), F4c app dell'orologio dopo F2b. Tasti: Colpo,
 Putt, Fairway preso/mancato, Buca dopo/prima, Annulla; testi già tradotti.
 
+**2026-12-21 sera**: golf sul polso F4a+F4b = #2395, «pronta» 5a5bc327
+(una PR sola: `match-messages.json` lo leggono sia jest sia XCTest). Sul
+polso uno spostamento di buca azzera i conti della buca e non si annulla;
+un giro solo-orologio ha 9 o 18 buche secondo quanto è andato avanti il
+polso, i par si mettono alla fine. Sessione archiviata. Restano: F2b
+#2328 al turno Mac (dopo 627); F4c (parole del golf in `MatchView.swift`,
+PR a parte in bozza, dopo F2b); build nativa, prova sul polso,
+accensione; F3.
+
 **Dove si riparte (2026-12-17)**: F1 #2322 e F2a #2325 unite in `main`
 il 2026-12-16. F2b #2328 in bozza, con `main` unito dopo la H2b (#2313)
 e i testi del tennis sul polso aggiunti; aspetta il turno di

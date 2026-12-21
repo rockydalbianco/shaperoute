@@ -27,6 +27,10 @@ dell'utente, una pubblicazione alla volta, dal Coordinatore (`AGENTI.md`).
 
 **TASK-600 D** (piani a forme): l'utente prova la bozza #2251 coi passi in
 `tasks/TASK-600.md` e dice sì al Coordinatore.
+**TASK-614** (uscito con l'OTA 47): l'utente prova «Recenti» e «Come ieri»
+sul telefono, coi passi in `tasks/TASK-614.md`.
+**TASK-622** (tramonto, chiuso): resta l'OTA col sì dell'utente, poi la
+prova in volo (`tasks/TASK-622.md`, «Esito»).
 **La prova generale sul telefono** fatta dall'utente il 2026-11-26
 sull'OTA 25: 18 controlli «ok», nessun «no»; chiusi 355, 417, 424, 431.
 Poi, lo stesso giorno, anche 466, 214 e 496 «ok». Restano da provare,
@@ -86,16 +90,40 @@ condiviso da una giornata pubblicata che entra in classifica.
 Al massimo 5 righe per task: stato, «File toccati» occupati adesso (branch o
 PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 
+- **TASK-630 — «My setup»: una nota fissa per esercizio della palestra** ·
+  nessuna ADR (solo sul telefono, per account); parte 0 chiusa il 2026-12-21;
+  A (#2392, riga in «History») in `main` 50f22f2b, spenta. Prossimo: B
+  (riga nell'allenamento) dopo 613 e 633 A in `main`; C col sì dell'utente.
+  File: — · `tasks/TASK-630.md`
+- **TASK-634 — «Prevenzione»: routine per zona e consigli per evitare
+  infortuni** · ADR-0481, migrazione 0131; parte 0 chiusa il 2026-12-21
+  (scelte e testi approvati). In corso A: le due rotazioni della spalla nel
+  catalogo, `feat/TASK-634-a-shoulder-rotations`. File: `gym/catalog.ts`,
+  `moves.ts`, `muscles.ts`, `guides/*`, fixture, `gym_catalog.py` · `tasks/TASK-634.md`
+- **TASK-635 — Gli allenamenti nel calendario del telefono** · ADR-0482;
+  parte 0 (soli documenti) chiusa il 2026-12-21: scelte, `expo-calendar`,
+  testi e privacy approvati. Prossimo: A, in bozza fino al taglio nativo
+  (lista file al Coordinatore). File: — · `tasks/TASK-635.md`
 - **TASK-627 — I sensori di movimento degli AirPods (prova)** · nessuna
   ADR per ora; parte 0 (soli documenti) scritta il 2026-12-21: prova di
   fattibilità (orecchio, tasca, scarpone da sci), tutto nascosto. Prossimo:
   A, modulo locale + schermata di prova, bozza fino al taglio nativo
   (lista file al Coordinatore). File: — · `tasks/TASK-627.md`
+- **TASK-629 — «Quick add»: calorie senza cibo nel diario** · ADR-0397,
+  precisazione 13; parte 0 chiusa il 2026-12-21: calorie + tre macro
+  facoltativi, solo nel diario, nei recenti col nome; testi approvati.
+  Prossimo: A (spenta) dopo #2329 in `main` e la lista file approvata.
+  File: — · `tasks/TASK-629.md`
 - **TASK-620 — Il post della palestra nel Feed: riepilogo stile Apple e
   foto intere** · ADR-0474; bozzetto approvato dall'utente il 2026-12-16.
   In corso su `feat/TASK-620-gym-feed-summary`. File: `feed/FeedPost.tsx`,
   `gym/GymFeedSummary.tsx` (nuovo), `gym/GymFeedTile.test.tsx`, i18n
   («Lifted») · `tasks/TASK-620.md`
+- **TASK-628 — La lista dei controlli prima del decollo (parapendio)** ·
+  precisazione di ADR-0388; parte 0 chiusa il 2026-12-21 (sei risposte,
+  testi approvati): sei voci, modificabile fino a 12, spunte tolte a ogni
+  volo e giorno, mai blocchi. Prossimo: A al «turno ReadyToFly» del
+  Coordinatore. File: — · `tasks/TASK-628.md`
 - **TASK-610 — Le uscite di gruppo che si ripetono** · ADR-0473; parte 0
   (solo documenti) chiusa il 2026-12-16, sei scelte e testi approvati.
   Prossimo: A (server, migrazione 0126) al via del Coordinatore, dopo #2302
@@ -109,8 +137,8 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 - **TASK-624 — Le misure del corpo accanto al peso** · ADR-0397,
   precisazione 12; parte 0 chiusa il 2026-12-18: cinque misure, cm o in,
   nella pagina del peso, solo sul telefono e dell'account; testi e privacy
-  approvati. Prossimo: A (dati, spenta) al turno di `phoneOwners.ts`.
-  File: — · `tasks/TASK-624.md`
+  approvati. A in `main` (#2369); B pronta (#2374), spenta. Prossimo: C
+  (privacy, foto approvate dall'utente, accensione). File: `nutrition/Measure*` (#2374) · `tasks/TASK-624.md`
 - **TASK-609 — Il vento previsto sulla scheda del decollo** · ex 493 D;
   precisazione B di ADR-0400; parte 0 chiusa il 2026-12-16 (km/h, oggi e
   domani 9–18 ogni 3 ore, riga di avviso, testi approvati). A in `main`
@@ -125,24 +153,15 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   precisazione di ADR-0388; parte 0 chiusa il 2026-12-16; A in `main`
   (#2327, 029938f7, spenta). Resta l'accensione col sì dell'utente, poi l'OTA.
   File: — · `tasks/TASK-615.md`
-- **TASK-614 — «Recenti» e «Come ieri» nel diario di «Nutrition»** ·
-  parte di ADR-0397, nessuna ADR nuova; parte 0 (solo documenti) chiusa il
-  2026-12-16: tre scelte e testi approvati dall'utente. Prossimo: A (solo
-  app) in bozza #2329, aspetta il turno i18n e le foto, poi OTA.
-  File: — · `tasks/TASK-614.md`
 - **TASK-605 — Sport nuovi adatti alla forma** · ADR-0471; e-bike A1, A1b,
   A2, A2b in `main` (spenta). Prossimo: passi 52 (0120) e 53, poi la PR di
   accensione col sito e il sì dell'utente. File: — · `tasks/TASK-605.md`
 - **TASK-617 — Il libretto di volo del parapendio** · precisazione di
   ADR-0388; parte 0 chiusa il 2026-12-17 (sei risposte, testi approvati):
   totali dell'anno e di sempre, ore per vela e per decollo, CSV dal
-  telefono; solo app, niente scadenze (494). Prossimo: A1, poi A2, A3, B.
-  File: `air/logbook*` (A1) · `tasks/TASK-617.md`
-- **TASK-622 — Il tramonto, prima e durante il volo** · precisazione di
-  ADR-0388; parte 0 chiusa il 2026-12-18 (cinque risposte, testi
-  approvati): «Sunset · Civil dusk» in «Ready to fly», riquadro «To
-  sunset» nel catalogo, calcolo NOAA sul telefono, nessun avviso.
-  Prossimo: A (lista dei file al Coordinatore). File: — · `tasks/TASK-622.md`
+  telefono; solo app, niente scadenze (494). A1 (#2345) e A2+A3 (#2365) in
+  `main`, spente. Prossimo: B (l'accensione) col sì dell'utente, poi l'OTA.
+  File: — · `tasks/TASK-617.md`
 - **TASK-625 — «My thermals»: le termiche dei miei voli sulla mappa** ·
   precisazione di ADR-0388; parte 0 chiusa il 2026-12-21 (cinque risposte,
   testi approvati): bottone a spirale sulla mappa del volo, voli tenuti sul

@@ -1,8 +1,8 @@
 # TASK-612 — «Chi c'era»: l'uscita di gruppo finita tiene le attività di chi è venuto
 
 **Stato**: In corso · parte 0 chiusa il 2026-12-16; parte A = #2364 e
-privacy = #2359, in `main`; parte B = PR #2376 in bozza (2026-12-21),
-aspetta le foto al simulatore; poi OTA e la parte C (accensione)
+privacy = #2359, in `main`; parte B = #2376 nel main 907d7c02
+(2026-12-21, spenta); poi OTA e la parte C (accensione)
 **Fase**: 5 · **Branch**: `docs/TASK-612-part-0` (spinto senza PR, nel lotto
 del Coordinatore)
 **ADR**: ADR-0476 · **Migrazione**: `0127_group_run_attended.sql`, solo
@@ -312,14 +312,29 @@ Dopo TASK-610 A (#2318) e B, che toccano gli stessi file delle uscite:
   «Past outings». La mappa ha una prop nuova `people` (`MapView.tsx`,
   layer `people` in `mapPage.ts`, `showPeople` in `messages.ts`), che
   inquadra linee, percorso e ritrovo. Le 15 traduzioni approvate.
-- **Scelte dell'agente su delega**: i colori sono quelli dei pezzi di una
-  sfida (`PERSON_COLORS`, ADR-0255), nell'ordine in cui le attività sono
-  state aggiunte; dopo un «No» la card passa subito alla prossima attività,
+- **Scelte dell'agente su delega**: i colori vengono da quelli dei pezzi di
+  una sfida (ADR-0255), nell'ordine in cui le attività sono state aggiunte,
+  ma riordinati dopo le foto: azzurro, bianco, arancione, rosso, giallo
+  (l'arancione e il rosso vicini si confondevano; il giallo è il colore del
+  percorso pianificato sotto); dopo un «No» la card passa subito alla prossima attività,
   senza rileggere; il post si apre col `drawingsDoor` sopra la pagina.
 - **In più**: corretto il test instabile della parte A
   `test_a_block_either_way_leaves_it_out` (ordine con `sorted`).
-- **Dove si riparte**: CI verde sulla bozza → foto al simulatore al turno
-  del Coordinatore (dopo 619 B e 622) → «pronta» → OTA (sì di Luca) →
+- **Foto al simulatore** (2026-12-21, iPhone 17, schermata di prova non
+  committata): `out/TASK-612/b/shots/` nel checkout principale, card en/it,
+  vista admin en/it, la propria riga in it, le carte passate en/it.
+- **Risposte di Luca sulle foto (2026-12-21)**: «Cambia qualcosa» → mappa
+  più grande (220 → 300 punti di altezza); «aggiungi anche la foto profilo»
+  → sulla mappa, alla fine della linea di ognuno, un tondino con la sua foto
+  (o l'iniziale) bordato del colore della linea. La «pronta» è sospesa fino
+  al suo ok sulle foto nuove (richiesta del Coordinatore).
+- **Foto nuove** (2026-12-21, file 8–10 in `out/TASK-612/b/shots/`): ok di
+  Luca («Sì, vanno bene»). Dalle foto: i volti di chi chiude il giro nello
+  stesso punto (entro 150 m) stanno uno accanto all'altro, non impilati.
+- **Parte B nel main** (2026-12-21): #2376 = 907d7c02, interruttore spento;
+  la correzione del test API #2377 = 96b6a373.
+- **Dove si riparte**:
+  OTA (sì di Luca) →
   parte C: `WHO_WAS_THERE_ON = true` e `SHAPEROUTE_WHO_WAS_THERE_ASK=1`
   dopo la prova sul telefono con due account (passo 53 del server prima).
 

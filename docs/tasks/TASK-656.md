@@ -175,6 +175,13 @@ Coordinatore) + il passo sul server col sì dell'utente → **B** app (spenta)
    chiesto, gruppo che diventa Public, gruppo cancellato, account
    cancellato. Se l'admin cambia o toglie la domanda, le risposte già date
    restano fino alla decisione.
+5. **Cosa vede chi chiede** (2026-12-22, «Sì, così»): «Join» apre un foglio
+   dal basso con la domanda, il campo «Your answer», la riga «Only the
+   group's admins see your answer. It's deleted once they decide.» e
+   «Send request» (spento col campo vuoto); poi «Requested» come oggi. La
+   risposta non si modifica: si ritira e si rimanda. La domanda non compare
+   sulla pagina del gruppo prima di «Join». Senza domanda, «Join» come
+   oggi.
 
 ## Testi e privacy (cinque lingue, da approvare)
 

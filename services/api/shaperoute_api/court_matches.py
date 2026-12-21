@@ -122,6 +122,9 @@ COURT_SPORTS: tuple[str, ...] = get_args(CourtSport)
 MAX_COURT_SCORE = 250
 # A set without a tie-break can go on: 70–68 was played.
 MAX_GAMES = 99
+# A set closes at 6 games with two ahead, or at 7-6 after the tie-break.
+SET_GAMES = 6
+TIE_BREAK_GAMES = 7
 # The fouls that send a player off, where the rule gives the most.
 MAX_FOULS = 6
 # What a basket is worth.
@@ -340,11 +343,42 @@ class CourtMatchRequestBody(BaseModel):
     def the_score_is_the_sets_won(self) -> CourtMatchRequestBody:
         if self.sets is None:
             return self
-        won = sum(one.us > one.them for one in self.sets)
-        lost = sum(one.us < one.them for one in self.sets)
-        if (self.score_us, self.score_them) != (won, lost):
+        # The finished sets (the user, 2026-12-21), or every set ahead as
+        # an app of before counted them.
+        if (self.score_us, self.score_them) not in (
+            sets_won(self.sets),
+            sets_ahead(self.sets),
+        ):
             raise ValueError("with its sets, the score is the sets won and lost")
         return self
+
+
+def is_set_finished(one: SetBody) -> bool:
+    """A set closes at 6 games with two ahead (a long one too, 8-6 or
+    70-68) or at 7-5 and 7-6, the tie-break: apps/mobile src/match/
+    setsWon.ts."""
+    most, least = max(one.us, one.them), min(one.us, one.them)
+    return (most >= SET_GAMES and most - least >= 2) or (
+        most == TIE_BREAK_GAMES and least == TIE_BREAK_GAMES - 1
+    )
+
+
+def sets_won(sets: list[SetBody]) -> tuple[int, int]:
+    """The finished sets each side won: a set stopped in the middle counts
+    for neither (the user, 2026-12-21)."""
+    finished = [one for one in sets if is_set_finished(one)]
+    return (
+        sum(one.us > one.them for one in finished),
+        sum(one.us < one.them for one in finished),
+    )
+
+
+def sets_ahead(sets: list[SetBody]) -> tuple[int, int]:
+    """Every set ahead, finished or not: the count of an app of before."""
+    return (
+        sum(one.us > one.them for one in sets),
+        sum(one.us < one.them for one in sets),
+    )
 
 
 class CourtPeriodBody(BaseModel):

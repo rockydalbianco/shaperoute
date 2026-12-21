@@ -187,16 +187,24 @@ test("the summary's + / − on the games and the taps", () => {
   expect(tennisChangeCount(taps, "error", -1)).toBe(taps);
 });
 
-test("the score is the sets won and lost; a level set counts for neither", () => {
+test("the score is the finished sets won and lost; one in the middle counts for neither", () => {
   let m = games(started(), "uuuuuu" + "tttttt", T0 + 2 * MIN);
   expect(tennisScoreOf(m)).toEqual({ us: 1, them: 1 });
   expect(tennisResultOf(m)).toBe("tied");
+  // Stopped at 2-1 in the third set: it counts for neither (the user,
+  // 2026-12-21), shown as it is.
   m = games(m, "uut", T0 + 20 * MIN);
+  expect(tennisScoreOf(m)).toEqual({ us: 1, them: 1 });
+  expect(tennisResultOf(m)).toBe("tied");
+  expect(setsLine(playedSets(m))).toBe("6-0 0-6 2-1");
+  m = games(m, "uuuu", T0 + 40 * MIN);
   expect(tennisScoreOf(m)).toEqual({ us: 2, them: 1 });
   expect(tennisResultOf(m)).toBe("won");
-  m = tennisChangeGames(m, 2, "them", 1);
+  for (let i = 0; i < 5; i += 1) {
+    m = tennisChangeGames(m, 2, "them", 1);
+  }
+  expect(setsLine(playedSets(m))).toBe("6-0 0-6 6-6");
   expect(tennisScoreOf(m)).toEqual({ us: 1, them: 1 });
-  expect(setsLine(playedSets(m))).toBe("6-0 0-6 2-2");
 });
 
 test("the end closes the set on, «Keep running» opens it again", () => {
@@ -299,5 +307,6 @@ test("a set added at the end goes as a set without its period", () => {
     { from_s: 60, to_s: 420 },
     { from_s: 420, to_s: 600 },
   ]);
-  expect([request.score_us, request.score_them]).toEqual([2, 1]);
+  // 0-1 and 1-0 are not finished: only the 6-0 counts.
+  expect([request.score_us, request.score_them]).toEqual([1, 0]);
 });

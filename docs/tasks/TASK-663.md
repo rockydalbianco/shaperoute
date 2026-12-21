@@ -173,7 +173,7 @@ un video serve la conferma 18+ della mappa Live.
   **i segnalibri di ogni punto** («vai al punto 4-3 del secondo set»). Il
   video resta sul telefono, niente server, niente diretta, niente
   riconoscimento. Nativo.
-- **A2 — Pulsanti partita su Wear OS** (chiesta dall'utente il
+- **W — Pulsanti partita su Wear OS** (chiesta dall'utente il
   2026-12-22, scelta 13): i tocchi dal polso anche su Android, come 552 F
   sull'Apple Watch. Non blocca la A. Da chiedere al Coordinatore se sta
   qui o in TASK-552 F.
@@ -223,6 +223,78 @@ servono quattro risposte, perché il codice di oggi non basta:
 Quello che c'è e si riusa: `src/match/TennisLive.tsx` + `tennisState.ts`
 (punteggio, tocchi dal watch), `expo-keep-awake`, `expo-file-system`.
 
+## Parte A — criteri e lista dei file (proposta al Coordinatore, 2026-12-22)
+
+Tutto spento dietro un interruttore nuovo `MATCH_FILM_ON = false`, e
+visibile solo dove `COURT_MATCHES_ON` è acceso. Cartella nuova
+`apps/mobile/src/matchFilm/`: i file nuovi non hanno padroni; quelli
+esistenti sono elencati a parte e aspettano il turno.
+
+**A1 — la logica, senza nativo** (si può unire subito, spenta):
+`filmOn.ts`; `filmState.ts` + test (il film di una partita: inizio,
+segnalibri = momento del video + punteggio in quel momento, ricavati dai
+tocchi; segnare o correggere un punto dopo); `filmStore.ts` + test (cosa
+resta sul telefono: dove sta il file, i segnalibri, a quale partita
+appartiene; cancellare il video); `filmSpace.ts` + test (spazio che serve
+per la durata scelta, avviso se non basta).
+
+**A2 — registrare** (nativo, bozza fino al taglio nativo):
+nuovi `FilmSetup.tsx` (avviso «chiedi a chi giochi», inquadratura, spazio),
+`FilmRecorder.tsx` (`expo-camera`, video con audio, schermo acceso e
+oscurato con `expo-keep-awake`), i loro test, `__mocks__/expo-camera.ts`.
+Esistenti: `package.json`, `package-lock.json` (`expo-camera`,
+`expo-video`), `app.json` (plugin `expo-camera`; `expo-audio`:
+`recordAudioAndroid`), `locales/{en,it,de,fr,es}.json` (le due frasi),
+`src/i18n/permissionLocales.test.ts`, `src/match/TennisLive.tsx` (voce
+«filma questa partita» e l'ora di ogni tocco), i18n dell'app ×5.
+
+**A3 — riguardare** (nativo per `expo-video`, bozza come A2):
+nuovi `FilmReplay.tsx` (video, punteggio sopra, lista dei segnalibri,
+segnare i punti dopo), test, `__mocks__/expo-video.ts`. Esistenti:
+`src/match/TennisEnd.tsx`, `src/match/TennisPage.tsx` (aprire il video
+della partita), i18n dell'app ×5.
+
+**A4 — privacy e accensione**: riga di privacy (app ×5 + sito), App
+Privacy sugli store, foto dal telefono, sì dell'utente, `MATCH_FILM_ON`.
+
+**Criteri di accettazione (A)**
+
+- [ ] Con l'interruttore spento l'app è identica a prima.
+- [ ] Prima di filmare si vede l'avviso sulle altre persone e lo spazio
+      libero; senza spazio non parte.
+- [ ] Un tocco dal watch o dal telefono durante la registrazione diventa
+      un segnalibro col punteggio di quel momento (test deterministico su
+      `filmState`).
+- [ ] Riguardando: punteggio sopra il video, salto al segnalibro, punti
+      segnati dopo che danno lo stesso punteggio dei tocchi dal vivo.
+- [ ] Il video resta sul telefono: nessuna chiamata al server lo porta.
+- [ ] Cancellare la partita o il video toglie il file.
+- [ ] Registrazione di un'ora provata su iPhone e su Android (calore,
+      batteria, spazio) prima dell'accensione.
+
+**Da sapere**: oggi nel tennis **un tocco è un game**, non un punto
+(scelta dell'utente del 2026-12-12). I segnalibri della parte A sono
+quindi uno per game, finché l'utente non chiede il punto per punto
+(scelta 16).
+
+## Frasi dei permessi (approvate il 2026-12-22)
+
+Camera (`NSCameraUsageDescription`, una sola per tutta l'app):
+
+- en: MuW uses the camera to trace the outline of your route from a photo, and to film your match when you ask it to.
+- it: MuW usa la fotocamera per ricavare da una foto il contorno del tuo percorso e per filmare la tua partita quando lo chiedi tu.
+- de: MuW nutzt die Kamera, um aus einem Foto den Umriss deiner Route zu zeichnen und dein Match zu filmen, wenn du es möchtest.
+- fr: MuW utilise l'appareil photo pour tracer le contour de ton parcours à partir d'une photo et pour filmer ton match quand tu le demandes.
+- es: MuW usa la cámara para trazar el contorno de tu ruta a partir de una foto y para grabar tu partido cuando tú lo pides.
+
+Microfono (`NSMicrophoneUsageDescription`):
+
+- en: MuW records sound only while it films your match. In every other activity it never listens: it only speaks the directions.
+- it: MuW registra l'audio solo mentre filma la tua partita. In tutte le altre attività non ascolta mai: ti dice soltanto le indicazioni.
+- de: MuW nimmt Ton nur auf, während es dein Match filmt. Bei allen anderen Aktivitäten hört es nie zu: Es sagt dir nur die Richtung an.
+- fr: MuW n'enregistre le son que pendant qu'il filme ton match. Dans toutes les autres activités, il n'écoute jamais : il annonce seulement les indications.
+- es: MuW graba el sonido solo mientras filma tu partido. En las demás actividades nunca escucha: solo te dice las indicaciones.
+
 ## Scelte di prodotto (dell'utente, una per volta)
 
 Le «proposte» sono previsioni: nessun codice parte da una previsione.
@@ -241,9 +313,10 @@ Le «proposte» sono previsioni: nessun codice parte da una previsione.
 | 10 | Android | dopo iPhone | **«Insieme ad Android»** (2026-12-22): la parte A esce su iPhone e Android insieme |
 | 11 | Costo della diretta video: gratis, limitata o a pagamento | da decidere quando c'è il preventivo | non serve ora: nessun video trasmesso da MuW (TASK-667 / ADR-0486); torna «dopo la società» |
 | 12 | Parte A: dipendenze nuove per registrare e riguardare (`expo-camera`, `expo-video`) | sì | **«Sì, aggiungile»** (2026-12-22): `expo-camera` e `expo-video`, versioni dell'SDK in uso |
-| 13 | Parte A su Android, dove il polso non ha la partita | Android filma e i punti si segnano dopo riguardando | **«Entrambe»** (2026-12-22): la parte A segna i punti dopo, riguardando il video (vale per Android e per iPhone senza Apple Watch); **in più** si fanno i pulsanti partita su Wear OS, come parte a sé che non blocca la A (lettura dell'agente, detta all'utente) |
+| 13 | Parte A su Android, dove il polso non ha la partita | Android filma e i punti si segnano dopo riguardando | **«Entrambe»** (2026-12-22): la parte A segna i punti dopo, riguardando il video (vale per Android e per iPhone senza Apple Watch); **in più** si fanno i pulsanti partita su Wear OS, come parte a sé (W) che non blocca la A (lettura dell'agente, detta all'utente) |
 | 14 | Parte A: punteggio dentro l'app o stampato nel file video | dentro l'app; file stampato dopo | **«Sì, dentro MuW»** (2026-12-22): punteggio e segnalibri sopra il video quando si riguarda nell'app; il file resta pulito; il file col punteggio stampato è una parte dopo |
-| 15 | Frasi nuove dei permessi **camera e microfono** (cinque lingue): iOS ha una sola frase per tutta l'app, quindi deve dire sia la foto del contorno sia il video della partita | proposte all'utente il 2026-12-22 | in attesa |
+| 15 | Frasi nuove dei permessi **camera e microfono** (cinque lingue): iOS ha una sola frase per tutta l'app, quindi deve dire sia la foto del contorno sia il video della partita | proposte all'utente il 2026-12-22 | **«Sì, vanno bene»** (2026-12-22): testi qui sotto, «Frasi dei permessi» |
+| 16 | Segnalibri: uno per game (come il tennis di oggi) o punto per punto | per game nella parte A | — |
 
 ## File toccati (parte 0)
 

@@ -98,7 +98,8 @@ mandare la settimana alla dietista»), scelta dall'utente il 2026-12-22
    Protein (g) · Carbs (g) · Fat (g); intestazioni nella lingua dell'app;
    macro vuote per un cibo che non le ha; grammi sempre in g anche con le
    miglia; nessuna riga di totale (la dietista somma nel suo foglio di
-   calcolo); i giorni senza niente scritto non compaiono. **Risposta: —**
+   calcolo); i giorni senza niente scritto non compaiono. **Risposta:
+   «Sì, così»** (2026-12-22). Scartata: una riga di totale per giorno.
 4. **Acqua e pesate.** Proposta: sì, nello stesso file, come righe del
    giorno dopo i pasti: Meal = «Water» con i ml nella colonna dei grammi
    rinominata «Amount» + una colonna «Unit» (g, ml, kg); Meal = «Weight»

@@ -121,8 +121,9 @@ def unride(client: TestClient, headers: Headers, outing_id: str) -> Any:
     return client.delete(f"/group-runs/{outing_id}/ride", headers=headers)
 
 
-# Rides said at the same instant are ordered by a random public id: a test
-# about the order moves the wall a minute between them.
+# Rides come in the order they were said: a test about the order moves the
+# wall a minute between them. Two said at the same instant: the older account
+# first (test_rides_said_at_the_same_instant_keep_one_order).
 
 
 def drivers(body: dict[str, Any]) -> list[tuple[str, int]]:
@@ -274,6 +275,21 @@ def test_one_drives_or_needs_a_ride_never_both(
     assert drivers(body) == [("cleo", 2), ("bea", 1)]
     assert looking(body) == []
     assert kept(database) == [("bea", "drive", 1), ("cleo", "drive", 2)]
+
+
+def test_rides_said_at_the_same_instant_keep_one_order(
+    client: TestClient, people: dict[str, Any]
+) -> None:
+    # The wall stands still: the same created_at for all three, so the order
+    # falls to the accounts, ada (made first), then bea, then cleo, whoever
+    # said it first.
+    outing_id = people["outing"]
+    rode(client, people["cleo"], outing_id, "drive", 1)
+    rode(client, people["bea"], outing_id, "drive", 3)
+    rode(client, people["ada"], outing_id, "drive", 4)
+    for _ in range(5):
+        body = seen(client, people["cleo"], outing_id)
+        assert drivers(body) == [("ada", 4), ("bea", 3), ("cleo", 1)]
 
 
 def test_its_owner_removes_it_twice_is_once(

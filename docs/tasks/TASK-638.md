@@ -65,11 +65,11 @@ nelle note di Pompo, `scan-2026-12-21b/PROPOSTE.md`, «## 2».
 
 | # | Domanda | Proposta | Risposta |
 |---|---|---|---|
-| D1 | Quali valori finiscono nella scheda | Un esercizio una volta, nell'ordine della sua prima serie; le serie contate (al più 20); reps e peso **dell'ultima serie** (per il tempo e il cardio, i valori dell'ultima serie/blocco) | — |
-| D2 | Dove sta la riga e cosa fa | Sopra «Discard / Save», sotto le serie: «Save as plan» → la casella «Plan name» già scritta → «Save plan»; la scheda si salva subito (anche se poi non si salva l'allenamento) e la riga diventa «Added to your plans» | — |
-| D3 | Il nome già scritto | «Workout {date}» (es. «Workout 22 Dec»), cambiabile, 1–40 caratteri | — |
-| D4 | I giorni della settimana | Vuoti: la scheda è in «My plans» e si sceglie da lì; i giorni si danno dopo nella guida | — |
-| D5 | Con 20 schede già salvate | La riga c'è, il tocco dice «You already have 20 plans: delete one to add this.» come dal Feed | — |
+| D1 | Quali valori finiscono nella scheda | Un esercizio una volta, nell'ordine della sua prima serie; le serie contate (al più 20); reps e peso **dell'ultima serie** (per il tempo e il cardio, i valori dell'ultima serie/blocco) | **Sì** (utente, 2026-12-22: «Sì, va bene») |
+| D2 | Dove sta la riga e cosa fa | Sopra «Discard / Save», sotto le serie: «Save as plan» → la casella «Plan name» già scritta → «Save plan»; la scheda si salva subito (anche se poi non si salva l'allenamento) e la riga diventa «Added to your plans» | **Sì** (utente, 2026-12-22: «Sì, va bene») |
+| D3 | Il nome già scritto | «Workout {date}» (es. «Workout 22 Dec»), cambiabile, 1–40 caratteri | **Sì** (utente, 2026-12-22: «Sì, va bene») |
+| D4 | I giorni della settimana | Vuoti: la scheda è in «My plans» e si sceglie da lì; i giorni si danno dopo nella guida | **Sì** (utente, 2026-12-22: «Sì, va bene») |
+| D5 | Con 20 schede già salvate | La riga c'è, il tocco dice «You already have 20 plans: delete one to add this.» come dal Feed | **Sì** (utente, 2026-12-22: «Sì, va bene») |
 
 ## Testi (da approvare)
 

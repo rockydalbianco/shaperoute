@@ -104,6 +104,10 @@ totali «di sempre» sono veri dal primo giorno.
    alla fine «34 flights added · 3 already in My activities · 1 not read»,
    con l'elenco dei nomi dei file non letti e il perché; nessun badge o
    record «nuovo» annunciato per i voli importati.
+   **Risposta dell'utente (2026-12-22): «Sì»** — conteggio durante con
+   «Stop» (ferma dopo il volo in corso, gli aggiunti restano), totali alla
+   fine, elenco dei file non letti col nome e il perché; nessun badge o
+   record annunciato, i totali del libretto si aggiornano in silenzio.
 5. **I testi** nelle cinque lingue (en/it/de/fr/es), scritti per intero in
    chat e approvati prima del codice.
 

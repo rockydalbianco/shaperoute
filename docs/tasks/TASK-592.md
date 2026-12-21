@@ -249,6 +249,14 @@ previsioni 6–10 di TASK-592 così come sono?». Restano da approvare i testi
     un minuto prima o di un minuto dopo quello di 5 minuti fa è entro
     100 m da esso (`earlier` resta). È S1b della revisione di #2291: PR
     piccola da main dopo #2291. Condizione di `LIVE_MAP_ON`, con N1.
+    (Le scelte 21 e 22 sono scritte in «Avanzamento».)
+23. **Chi vede l'uscita di «Invite»** — «no tutti i followers»
+    (2026-12-21T23:05Z), alla domanda: l'uscita proposta da «Invite»
+    (parte E4) la vedono solo tu e gli invitati, oppure è un'uscita
+    normale per i follower col suo link in chat? Scelta: **un'uscita
+    normale con visibilità «Followers»** (quella che MuW ha già,
+    TASK-309), che arriva in chat alla persona invitata; niente
+    visibilità nuova «solo gli invitati». Precisa la scelta 5.
 
 ### Gli orari dei turni dell'utente (UTC)
 
@@ -1116,6 +1124,10 @@ vale per uno sport di cui il server non ha il nome.
   dell'accensione le condizioni S2, N1, N2, N4, N7 qui sopra; l'accensione
   di `LIVE_MAP_ON` = PR di una riga dopo G e i passi sul server (0118 col
   passo 51), col sì dell'utente al Coordinatore.
+
+- 2026-12-21T23:05Z: **scelta 23** (vedi sopra): l'uscita di «Invite»
+  è un'uscita «Followers» normale, col link in chat. E2 #2396 in main
+  (ae7349e0); E3 = bozza #2430 (i18n fatto), nel treno dopo #2427.
 
 ## Esito
 

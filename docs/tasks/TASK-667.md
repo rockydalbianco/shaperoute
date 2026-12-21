@@ -241,7 +241,7 @@ Le «proposte» sono previsioni: nessun codice parte da una previsione.
 | 9 | Avviso a chi trasmette («mostri dove sei, adesso; chiedi a chi riprendi») | sì, una volta, prima di incollare il primo link | **«Sì, tutte»** (2026-12-22): sì, una volta, prima del primo link. Il testo esatto (5 lingue) resta da approvare prima del codice (scelta 12) |
 | 10 | Minori in video e in chat | domanda aperta, senza un «sì» di partenza. Punto di partenza dell'agente: per il video valgono le regole della piattaforma esterna, e la chat è solo tra chi si segue | **«Sì, serve 18+»** (2026-12-22, alla domanda «Per aggiungere un video serve la conferma "18 anni o più", come sulla mappa?»): per aggiungere un video alla live serve la stessa conferma «I am 18 or older» della mappa Live (ADR-0456); la chat non ha regole in più. Scartata «No, tutti». Limiti detti all'utente: è una dichiarazione, MuW non verifica l'età; MuW non può impedire che un adulto riprenda dei minori (valgono le regole della piattaforma, l'avviso della scelta 9 e «Segnala») |
 | 11 | Ordine delle parti | A (prova) → B (video) → C (chat) → D (web) → E | **«Sì, quest'ordine»** (2026-12-22): A (prova sul telefono) → B (video) → C (chat) → D (pagina web) → E (accensione). Scartata «Prima la chat». L'ordine non è il via al codice: quello parte sulla parola dell'utente e con la lista dei file al Coordinatore |
-| 12 | Testi (5 lingue) e riga della privacy | mostrati in chiaro prima del codice che li usa | — |
+| 12 | Testi (5 lingue) e riga della privacy | mostrati in chiaro prima del codice che li usa | Testi della parte B (il video): **«Sì, approvo»** (2026-12-22), tabella «Testi della parte B». Testi della chat: chiesti il 2026-12-22, in attesa. Riga della privacy: ancora da mostrare |
 | 13 | Quando MuW usa la camera (campo filmato): come si fa la diretta | secondo telefono, oppure si sceglie tra registrare e trasmettere; MuW che manda il video a YouTube dal telefono non adesso: una parte sua, più avanti, dopo uno studio | **«Sì, per ora così»** (2026-12-22): secondo telefono (o action cam), oppure si sceglie tra registrare in MuW e trasmettere. MuW che manda lui il video a YouTube dal telefono non adesso: una parte sua, più avanti, dopo uno studio. Scartata per ora «MuW manda a YouTube» |
 
 ## Testi della parte B (il video)
@@ -264,10 +264,35 @@ Proposti il 2026-12-22, mostrati all'utente in chiaro nelle cinque lingue.
 | 9 | segnalazione del video | Report video | Segnala il video | Video melden | Signaler la vidéo | Denunciar el vídeo |
 | 10 | chi trasmette toglie il link | Remove video | Togli il video | Video entfernen | Retirer la vidéo | Quitar el vídeo |
 
+**Esito**: **approvati dall'utente il 2026-12-22 («Sì, approvo»)**, tutti e
+dieci nelle cinque lingue, così come sono scritti qui.
+
+## Testi della parte C (la chat)
+
+Proposti il 2026-12-22, mostrati all'utente in chiaro nelle cinque lingue.
+**Non approvati finché la riga «Esito» non lo dice.** Si riusano senza
+cambiarli: «Add a comment…» (il campo), «No comments yet. Be the first.»,
+«Send», «Report», «Delete», «Chat».
+
+| # | Dove | English | Italiano | Deutsch | Français | Español |
+|---|------|---------|----------|---------|----------|---------|
+| 1 | a chi vede la live ma non segue | Only people who follow {name} can comment. | Solo chi segue {name} può commentare. | Nur wer {name} folgt, kann kommentieren. | Seules les personnes qui suivent {name} peuvent commenter. | Solo quien sigue a {name} puede comentar. |
+| 2 | chi ha la live spegne la chat | Turn off chat | Spegni la chat | Chat ausschalten | Désactiver le chat | Desactivar el chat |
+| 3 | chi ha la live la riaccende | Turn on chat | Accendi la chat | Chat einschalten | Activer le chat | Activar el chat |
+| 4 | a chi guarda, con la chat spenta | Chat is off. | La chat è spenta. | Der Chat ist aus. | Le chat est désactivé. | El chat está desactivado. |
+| 5 | chi ha la live cancella un commento | Delete comment | Elimina il commento | Kommentar löschen | Supprimer le commentaire | Eliminar el comentario |
+| 6 | la bandierina | Report comment | Segnala il commento | Kommentar melden | Signaler le commentaire | Denunciar el comentario |
+| 7 | a fine attività, un commento | 1 comment during your activity | 1 commento durante la tua attività | 1 Kommentar während deiner Aktivität | 1 commentaire pendant ton activité | 1 comentario durante tu actividad |
+| 8 | a fine attività, più commenti | {count} comments during your activity | {count} commenti durante la tua attività | {count} Kommentare während deiner Aktivität | {count} commentaires pendant ton activité | {count} comentarios durante tu actividad |
+| 9 | riga sotto la lista | Comments stay for 7 days. | I commenti restano 7 giorni. | Kommentare bleiben 7 Tage. | Les commentaires restent 7 jours. | Los comentarios se guardan 7 días. |
+| 10 | chi scrive troppo in fretta | Wait a moment before your next comment. | Aspetta un momento prima del prossimo commento. | Warte kurz vor deinem nächsten Kommentar. | Attends un instant avant ton prochain commentaire. | Espera un momento antes de tu próximo comentario. |
+
+Il testo 1 chiude anche il punto lasciato aperto dalla scelta 1: chi ha
+ricevuto la live ma non segue chi la fa legge la chat e non scrive.
+
 **Esito**: chiesti all'utente il 2026-12-22, in attesa.
 
-I testi della chat (parte C) e la riga della privacy si mostrano a parte,
-prima del codice che li usa.
+La riga della privacy si mostra a parte, prima dell'accensione.
 
 ## Incroci
 

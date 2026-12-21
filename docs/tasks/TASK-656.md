@@ -1,12 +1,13 @@
 # TASK-656 — La domanda per chi chiede di entrare in un gruppo
 
-**Stato**: In corso · parte 0 (solo documenti) aperta il 2026-12-22: le
-domande di prodotto all'utente una alla volta, poi i testi e la frase della
-privacy nelle cinque lingue; il codice (A server, B app, C accensione) dopo,
-al turno del Coordinatore su `groups.py`.
+**Stato**: In corso · parte 0 (solo documenti) chiusa il 2026-12-22: le sei
+scelte dell'utente, i nove testi e la frase della privacy approvati sono
+scritti qui; prossimo: la parte A (server, migrazione 0133) al via del
+Coordinatore sulla lista dei file, dopo #2420 (610 B2), 626 B, 632 e 641 su
+`groups.py`.
 **Fase**: 5 · **Branch**: `docs/TASK-656-part-0` (spinto senza PR, nel lotto
 del Coordinatore)
-**ADR**: ADR-0490 (numero dal Coordinatore, fork 7, 2026-12-22) ·
+**ADR**: ADR-0490 (accettata il 2026-12-22; numero dal Coordinatore, fork 7) ·
 **Migrazione**: `0133` per la parte A, solo additiva (riservata dal
 Coordinatore il 2026-12-22; il file si scrive solo nella PR della parte A)
 **Rimanda a**: TASK-495 / ADR-0402 (i gruppi, `GRUPPI.md` §2, §3, §4, §8,
@@ -146,19 +147,6 @@ fixture, test (dopo 610 B2, 626 B, 632, 641 su `groups.py`, al via del
 Coordinatore) + il passo sul server col sì dell'utente → **B** app (spenta)
 → **privacy** (frase online) → **C** accensione col sì dell'utente.
 
-## Domande all'utente (una alla volta, con la proposta)
-
-1. Quanto è lunga la domanda e la risposta? — proposta: domanda **120**
-   caratteri, risposta **200**, una riga ciascuna.
-2. La risposta è obbligatoria o facoltativa? — proposta: …
-3. Chi vede la risposta? — proposta: solo admin e co-admin.
-4. Quando si cancella? — proposta: alla decisione (accetta, rifiuta,
-   ritira, invito, gruppo Public), con il gruppo e con l'account.
-5. Cosa vede chi chiede? — proposta: la domanda, il campo, la riga «Only
-   the group's admins see your answer…».
-6. La guardia contro le domande sui dati personali — proposta: la riga
-   sotto il campo + il filtro dei testi + …
-
 ## Scelte dell'utente
 
 1. **Risposta obbligatoria** (2026-12-22, «Sì, obbligatoria»): se il gruppo
@@ -192,8 +180,10 @@ Coordinatore) + il passo sul server col sì dell'utente → **B** app (spenta)
 
 ## Testi e privacy (cinque lingue, da approvare)
 
-Proposta del 2026-12-22, mandata all'utente in chat; francese col «tu»
-(TASK-590 B1). In attesa del sì.
+Approvati dall'utente il 2026-12-22 («Sì, approvati»), nelle cinque
+lingue scritte in chat; francese col «tu» (TASK-590 B1). La frase P va nel
+paragrafo «Groups» di `about/content/*` e `site/privacy`, online prima
+dell'accensione (turno privacy del Coordinatore).
 
 | # | en | it | de | fr | es |
 |---|---|---|---|---|---|
@@ -211,13 +201,18 @@ Proposta del 2026-12-22, mandata all'utente in chat; francese col «tu»
 ## Criteri di accettazione (parte 0)
 
 - [x] Le sei scelte dell'utente scritte qui.
-- [ ] Testi visibili e frase della privacy approvati in chat nelle cinque
-      lingue.
+- [x] Testi visibili e frase della privacy approvati in chat nelle cinque
+      lingue (2026-12-22).
 - [x] ADR e numero di migrazione dal Coordinatore scritti qui (ADR-0490, 0133).
-- [ ] `GRUPPI.md` aggiornato (§3, §11, §12) nel lotto docs.
+- [x] `GRUPPI.md` aggiornato (§3, §11, §12) nel lotto docs; ADR-0490 in
+      `DECISIONS.md`; riga in `INDEX.md` e in `STATUS.md`.
 
 ## File toccati (parte 0)
 
 ```
 docs/tasks/TASK-656.md   (nuovo)
+docs/DECISIONS.md        (ADR-0490: voce e riga nell'indice)
+docs/GRUPPI.md           (§3 la domanda, §11 la privacy, §12 i dati)
+docs/INDEX.md            (una riga)
+docs/STATUS.md           (la voce del task)
 ```

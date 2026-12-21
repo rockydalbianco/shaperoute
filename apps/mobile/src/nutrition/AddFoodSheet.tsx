@@ -29,6 +29,7 @@ import { FOOD_PHOTO_ON } from "./photo/foodPhotoOn";
 import { FoodPhotoStep } from "./photo/FoodPhotoStep";
 import { FoodPhotoLink } from "./photo/FoodPhotoLink";
 import { GRAMS, type Meal, type Portion, portionOf } from "./plan";
+import { RecentFoods } from "./RecentFoods";
 
 // In English; shown with t() in the app's language.
 const ADD_TO: { readonly [M in Meal]: string } = {
@@ -143,6 +144,12 @@ type Props = {
    * app has the account, for who has none.
    */
   photo?: { day: LocalDay; first?: boolean; onLogIn?: () => void };
+  /**
+   * «Recent» (TASK-614), given by the diary alone: shown over the user's
+   * own foods while nothing is typed; one touch is `onPortion` with the
+   * grams of the last time.
+   */
+  recent?: readonly Portion[];
 };
 
 /**
@@ -179,6 +186,7 @@ function Body({
   onClose,
   fetchFn,
   photo,
+  recent,
 }: Props) {
   const withPhoto = FOOD_PHOTO_ON && photo !== undefined && !portion;
   const [query, setQuery] = useState("");
@@ -358,6 +366,9 @@ function Body({
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
+        {query.trim() === "" && recent !== undefined && (
+          <RecentFoods portions={recent} language={language} onPortion={onPortion} />
+        )}
         {found.map((food) => (
           <Tap
             key={food.key}

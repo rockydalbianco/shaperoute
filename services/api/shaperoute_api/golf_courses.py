@@ -28,7 +28,12 @@ without changing them):
   not answered is left alone MISS_KEEP_S; Overpass's answer is read up to
   MAX_ANSWER_BYTES, within WAIT_S; 503 `map_data_unavailable` when it does
   not answer, and the app asks for the par by hand and shows no distance;
-- an account asks LOOKS_PER_MINUTE times a minute at most, then 429.
+- an account asks LOOKS_PER_MINUTE times a minute at most, then 429;
+- the process's budget of requests to Overpass (overpass_budget.py, shared
+  with the courts and the pitches, part C5) holds for a cell not kept: a
+  cell on disk is answered without taking from it; with no budget left,
+  503 and the cell is not left alone for it. A 429 or 504 of Overpass
+  stops every module's requests a while.
 
 The folder is `data/cache/golf-courses/` under the API's working folder,
 on the server the cache's volume (/app/data/cache).
@@ -36,6 +41,7 @@ on the server the cache's volume (/app/data/cache).
 
 from __future__ import annotations
 
+import functools
 import json
 import logging
 import math
@@ -43,6 +49,7 @@ import os
 import re
 import threading
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from collections.abc import Callable, Sequence
@@ -67,6 +74,7 @@ from shaperoute_api.accounts import (
     current_user,
 )
 from shaperoute_api.golf_rounds import OSM_ID_PATTERN
+from shaperoute_api.overpass_budget import BUDGET, OverpassBudget
 from shaperoute_api.pitches import (
     CELL_DEG,
     DEGREE_M,
@@ -378,9 +386,14 @@ def query_of(cell: Cell) -> str:
     )
 
 
-def overpass(query: str, clock: Callable[[], float] = time.monotonic) -> dict[str, Any]:
+def overpass(
+    query: str,
+    clock: Callable[[], float] = time.monotonic,
+    budget: OverpassBudget = BUDGET,
+) -> dict[str, Any]:
     """One request to the Overpass server the API uses, with its
-    User-Agent, waiting WAIT_S at most and reading MAX_ANSWER_BYTES."""
+    User-Agent, waiting WAIT_S at most and reading MAX_ANSWER_BYTES; a 429
+    or a 504 stops the process's requests a while."""
     import osmnx as ox
 
     request = urllib.request.Request(
@@ -392,6 +405,9 @@ def overpass(query: str, clock: Callable[[], float] = time.monotonic) -> dict[st
         with urllib.request.urlopen(request, timeout=WAIT_S) as answer:
             raw = read_whole(answer, clock)
         result: dict[str, Any] = json.loads(raw)
+    except urllib.error.HTTPError as exc:
+        budget.answered(exc.code)
+        raise CoursesUnavailable(f"HTTP {exc.code}") from exc
     except (OSError, ValueError, RecursionError) as exc:
         raise CoursesUnavailable(type(exc).__name__) from exc
     if not isinstance(result, dict):
@@ -433,6 +449,13 @@ class GolfCourses:
     misses: Misses = field(default_factory=lambda: _misses)
     lock: threading.Lock = field(default_factory=lambda: _asking)
     lock_wait_s: float = LOCK_WAIT_S
+    budget: OverpassBudget = field(default_factory=lambda: BUDGET)
+
+    def __post_init__(self) -> None:
+        # The real request reports a 429 or 504 to this budget, the one
+        # `_cell` takes from.
+        if self.fetch is overpass:
+            self.fetch = functools.partial(overpass, budget=self.budget)
 
     def path(self, cell: Cell) -> Path:
         return self.folder / f"{cell[0]}_{cell[1]}.json"
@@ -463,6 +486,9 @@ class GolfCourses:
                 return kept
             if self.misses.recent(cell):
                 raise CoursesUnavailable("a cell not answered a moment ago")
+            if not self.budget.take():
+                # Not the cell's fault: it is not left alone for it.
+                raise CoursesUnavailable("no budget left for Overpass")
             try:
                 courses = self._asked(cell)
             except CoursesUnavailable:

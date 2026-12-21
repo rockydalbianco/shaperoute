@@ -155,6 +155,7 @@ function EditList({ view }: { view: PreflightView }) {
       style={styles.list}
       contentContainerStyle={styles.listInside}
       keyboardShouldPersistTaps="handled"
+      testID="preflight-edit-list"
     >
       {view.items.map((item, n) => (
         <EditRow
@@ -300,8 +301,11 @@ const styles = StyleSheet.create({
     fontSize: fontSize.body,
     fontWeight: fontWeight.bold,
   },
+  // Shorter than its lines when the sheet is (the keyboard up): it
+  // scrolls, and the «New item» field stays above the keyboard.
   list: {
     flexGrow: 0,
+    flexShrink: 1,
   },
   listInside: {
     gap: space.xs,

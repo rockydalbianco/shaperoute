@@ -1,8 +1,8 @@
 # TASK-624 — Le misure del corpo accanto al peso
 
-**Stato**: In corso — parte 0 (solo documenti) chiusa il 2026-12-18: quattro
-scelte, 15 testi e tre frasi della privacy approvati dall'utente. Prossimo:
-A (dati, spenta).
+**Stato**: In corso — parte 0 chiusa il 2026-12-18; A in `main` (#2369,
+499ca509); B pronta (#2374), spenta. Prossimo: C (privacy, foto dal
+simulatore approvate dall'utente, accensione col suo sì).
 **Origine**: studio del 2026-12-18 (Pompo, `scan-2026-12-18/PROPOSTE.md`,
 voce 4), «Sì, tutte e 5» dell'utente.
 **Filone**: Allenamento / Alimentazione.
@@ -102,23 +102,35 @@ la sola aggiunta in grassetto.)
   (617 A2), #2342 (603 C2), #2329 (614 A): il turno lo dà il Coordinatore.
 - **B — le schermate (spenta)**: `nutrition/MeasurementsSection.tsx`,
   `nutrition/MeasurementPage.tsx`, `nutrition/MeasurementsForm.tsx` (nuovi),
-  l'aggancio in `nutrition/WeightPage.tsx`, i testi in `i18n/{it,de,fr,es}.ts` (turno
-  i18n), foto dal simulatore (turno simulatore).
-- **C — accensione**: la privacy (turno privacy del Coordinatore, in coda
-  dopo 603 C2 → 552 J → 616 C), `MEASUREMENTS_ON = true`
-  col sì dell'utente, poi l'OTA del Coordinatore e la prova sul telefono.
+  `nutrition/measureText.ts`, `nutrition/weightParts.tsx` (nuovi: le parti
+  in comune con la pagina del peso), l'aggancio in `nutrition/WeightPage.tsx`,
+  i testi in `i18n/{it,de,fr,es}.ts` (turno i18n, fatto il 2026-12-21).
+  Le foto dal simulatore passano a C (decisione del Coordinatore del
+  2026-12-22: con l'interruttore spento B non si vede).
+- **C — accensione**, in quest'ordine: la privacy (turno privacy del
+  Coordinatore, in coda dopo 603 C2 → 552 J → 616 C); **le foto dal
+  simulatore** (turno simulatore del Coordinatore) della sezione, del
+  modulo e della pagina di una misura, mostrate all'utente; il suo sì
+  alle schermate; `MEASUREMENTS_ON = true`; poi l'OTA del Coordinatore e la
+  prova sul telefono.
 
 ## File toccati
 
 `apps/mobile/src/body/measurements*.ts`, `body/useMeasurements.ts`,
 `body/lengthUnits*.ts`, `account/phoneOwners.ts` (+ test),
-`nutrition/Measurement*.tsx`, `nutrition/WeightPage.tsx` (+ test),
+`nutrition/Measurement*.tsx`, `nutrition/measureText.ts`,
+`nutrition/weightParts.tsx`, `nutrition/WeightPage.tsx` (+ test),
 `i18n/{it,de,fr,es}.ts` (turno), `about/content/*.ts` (turno privacy),
 `docs/tasks/TASK-624.md`.
 
 ## Dove si riparte
 
-Parte 0 chiusa il 2026-12-18 (branch `docs/TASK-624-part-0`, senza PR: la
-PR dei documenti la fa il Coordinatore). Prossimo: la lista dei file di A
-al Coordinatore e il turno di `account/phoneOwners.ts`; poi A su
-`feat/TASK-624-a-measurements-data` da `main`, spenta.
+A in `main` (#2369, 499ca509, 2026-12-21). B = #2374, pronta il
+2026-12-22, spenta (`MEASUREMENTS_ON = false`). Prossimo è C, e **non si
+accende senza le foto**: chi riprende chiede al Coordinatore il turno
+privacy (le tre frasi approvate qui sopra) e il turno simulatore; fa le
+foto della sezione «Measurements» nella pagina del peso, del modulo «Add
+measurements» e della pagina di una misura col grafico (anche in
+italiano e con le miglia); le mostra all'utente e solo col suo sì alle
+schermate porta `MEASUREMENTS_ON` a `true`, in una PR a parte. Poi l'OTA
+del Coordinatore e la prova sul telefono.

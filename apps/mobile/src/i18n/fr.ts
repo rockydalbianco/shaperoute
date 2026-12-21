@@ -5637,6 +5637,25 @@ export const FR: Table = {
   "Added up from your plan as you wrote it. Ticks clear on Monday.":
     "Additionné depuis ton plan, tel que tu l'as écrit. Les coches s'effacent le lundi.",
   // end of TASK-637
+  // TASK-624 B: the body measurements on the weight page (approved 2026-12-18)
+  Measurements: "Mensurations",
+  "Waist@@measure": "Tour de taille",
+  "Hips@@measure": "Tour de hanches",
+  "Chest@@measure": "Tour de poitrine",
+  "Arm@@measure": "Tour de bras",
+  "Thigh@@measure": "Tour de cuisse",
+  "Add measurements": "Ajouter des mensurations",
+  "No measurements yet": "Pas encore de mensurations",
+  "Write only the ones you want.": "Note seulement celles que tu veux.",
+  "Write a measurement between {min} and {max}.":
+    "Écris une mesure entre {min} et {max}.",
+  "Since your first measurement, {date}": "Depuis ta première mesure, {date}",
+  "One measurement so far: the line starts with the next.":
+    "Une seule mesure pour l'instant : la ligne commence avec la suivante.",
+  "All measurements": "Toutes les mesures",
+  "Delete this measurement?": "Supprimer cette mesure ?",
+  "{value}, {change} since the first": "{value}, {change} depuis la première",
+  // end of TASK-624 B
   // TASK-636 A: the guide's figure enlarged (texts approved 2026-12-22)
   "Slow motion": "Ralenti",
   Enlarge: "Agrandir",

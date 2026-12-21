@@ -5613,6 +5613,25 @@ export const IT: Table = {
   "Added up from your plan as you wrote it. Ticks clear on Monday.":
     "Sommato dal tuo piano, come l'hai scritto. Le spunte si azzerano il lunedì.",
   // end of TASK-637
+  // TASK-624 B: the body measurements on the weight page (approved 2026-12-18)
+  Measurements: "Misure",
+  "Waist@@measure": "Vita",
+  "Hips@@measure": "Fianchi",
+  "Chest@@measure": "Petto",
+  "Arm@@measure": "Braccio",
+  "Thigh@@measure": "Coscia",
+  "Add measurements": "Aggiungi misure",
+  "No measurements yet": "Ancora nessuna misura",
+  "Write only the ones you want.": "Scrivi solo quelle che vuoi.",
+  "Write a measurement between {min} and {max}.":
+    "Scrivi una misura tra {min} e {max}.",
+  "Since your first measurement, {date}": "Dalla tua prima misura, {date}",
+  "One measurement so far: the line starts with the next.":
+    "Finora una sola misura: la linea parte con la prossima.",
+  "All measurements": "Tutte le misure",
+  "Delete this measurement?": "Eliminare questa misura?",
+  "{value}, {change} since the first": "{value}, {change} dalla prima",
+  // end of TASK-624 B
   // TASK-645: the flights before MuW in the logbook (texts approved 2026-12-22)
   "Before MuW": "Prima di MuW",
   "Add flights before MuW": "Aggiungi i voli prima di MuW",

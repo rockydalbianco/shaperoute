@@ -155,6 +155,10 @@ l'adattamento delle schede (488) lavorano sui suoi pesi veri.
    nell'anteprima per cambiarle; si buttano riscaldamento, note, RPE/RIR
    (esclusi da 491), superserie e timer di recupero; drop e cedimento
    restano serie normali.
+   **Risposta dell'utente (2026-12-22): «Sì»** — kg/lb dall'intestazione,
+   altrimenti le unità di MuW con «kg · lb» nell'anteprima; scartati
+   riscaldamento, note, RPE/RIR, superserie, timer di recupero; drop e
+   cedimento come serie normali.
 6. **La privacy.** Proposta: nessuna frase nuova — il file resta sul
    telefono e ogni allenamento sale con gli stessi dati di uno scritto a
    mano, già nella privacy (TASK-484); da far vedere al Coordinatore.

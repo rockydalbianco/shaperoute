@@ -1,6 +1,7 @@
 import { act, renderHook } from "@testing-library/react-native";
 
-import { newMatch, whistle } from "../match/matchState";
+import { goToHole, newGolfRound } from "../golf/golfState";
+import { newMatch, tap as phoneTap, whistle } from "../match/matchState";
 import type { WatchLink } from "./watchLink";
 import type { LiveMatch } from "./watchMatch";
 import { WATCH_MATCH_ON } from "./watchMatchOn";
@@ -141,6 +142,100 @@ describe("useWatchMatch", () => {
     });
     const last = onChange.mock.calls[1][0] as LiveMatch;
     expect(eventsOf(last)).toHaveLength(2);
+  });
+
+  it("sends the match back for a tap it does not take: a third yellow card", async () => {
+    const link = fakeLink();
+    const onChange = jest.fn();
+    await render({
+      live: football(),
+      onChange,
+      link,
+      on: true,
+      now: () => T0 + 30 * MIN,
+    });
+    await act(async () => {
+      link.hear(tap("a", "yellow", T0 + 5 * MIN));
+      link.hear(tap("b", "yellow", T0 + 6 * MIN));
+    });
+    // The screen of this test does not draw again: only the first card.
+    expect(link.sent).toHaveLength(1);
+    await act(async () => link.hear(tap("c", "yellow", T0 + 7 * MIN)));
+    // The wrist shows three: the card says two.
+    expect(onChange).toHaveBeenCalledTimes(2);
+    expect(link.sent).toHaveLength(2);
+    expect(link.sent[1]).toMatchObject({
+      type: "match",
+      sport: "football",
+      keys: ["goal", "assist", "yellow", "red"],
+      counts: [0, 0, 2, 0],
+      at: T0 + 30 * MIN,
+    });
+  });
+
+  it("sends the match back for a tap already counted", async () => {
+    const link = fakeLink();
+    const onChange = jest.fn();
+    await render({
+      live: football(),
+      onChange,
+      link,
+      on: true,
+      now: () => T0 + 30 * MIN,
+    });
+    await act(async () => {
+      link.hear(tap("a", "goal", T0 + 5 * MIN));
+      link.hear(tap("a", "goal", T0 + 5 * MIN));
+    });
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(link.sent).toHaveLength(2);
+    expect(link.sent[1]).toMatchObject({ type: "match", counts: [1, 0, 0, 0] });
+  });
+
+  it("sends the match back for an «Undo» after a tap of the phone", async () => {
+    const link = fakeLink();
+    const onChange = jest.fn();
+    const props = { onChange, link, on: true, now: () => T0 + 30 * MIN };
+    const { rerender } = await render({ live: football(), ...props });
+    await act(async () => link.hear(tap("a", "goal", T0 + 5 * MIN)));
+    const tapped = onChange.mock.calls[0][0] as LiveMatch;
+    if (tapped.kind !== "football") {
+      throw new Error("not football");
+    }
+    // A goal on the phone, after the wrist's.
+    const both: LiveMatch = {
+      kind: "football",
+      match: phoneTap(tapped.match, "goal", T0 + 8 * MIN),
+    };
+    await rerender({ live: both, ...props });
+    const before = link.sent.length;
+    await act(async () => link.hear({ type: "matchUndo", id: "a", at: T0 + 9 * MIN }));
+    // The wrist took one away: the phone did not, and says so.
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(link.sent).toHaveLength(before + 1);
+    expect(link.sent[before]).toMatchObject({ type: "match", counts: [2, 0, 0, 0] });
+  });
+
+  it("puts the wrist right on the hole after the last one", async () => {
+    const link = fakeLink();
+    const onChange = jest.fn();
+    const props = { onChange, link, on: true, now: () => T0 + 30 * MIN };
+    const last: LiveMatch = { kind: "golf", match: goToHole(newGolfRound(T0, 9), 9) };
+    const { rerender } = await render({ live: last, ...props });
+    await act(async () => link.hear(tap("a", "next_hole", T0 + 20 * MIN)));
+    // The round stays on its last hole, and the screen keeps it as a move:
+    // its next drawing sends the card, the wrist is back on hole 9.
+    expect(onChange).toHaveBeenCalledTimes(1);
+    const kept = onChange.mock.calls[0][0] as LiveMatch;
+    expect(kept.kind === "golf" && kept.match.current).toBe(9);
+    const before = link.sent.length;
+    await rerender({ live: kept, ...props });
+    expect(link.sent).toHaveLength(before + 1);
+    expect(link.sent[before]).toMatchObject({
+      type: "match",
+      sport: "golf",
+      period: 9,
+    });
   });
 
   it("sends the match again when the watch's workout changes phase", async () => {

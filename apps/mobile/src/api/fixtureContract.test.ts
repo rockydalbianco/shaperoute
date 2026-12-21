@@ -119,9 +119,6 @@ const NOT_READ_BY_THE_APP = new Set([
   "strava-send-post",
   // No app screen asks for the sign-in providers yet.
   "sign-in-providers",
-  // Nor have the live cheers of who is active (TASK-592 part E2 reads them).
-  "live-cheer-pref",
-  "live-cheers",
   // Nor has the «started» bell (TASK-592 part E reads it).
   "live-bell",
   // The safety check-in has no app screen yet (TASK-597 part C reads them).
@@ -133,8 +130,6 @@ const NOT_READ_BY_THE_APP = new Set([
   "api-error-sea-distance",
   // No app screen shows a repeating outing yet (TASK-610 part B2 reads it).
   "group-run-series",
-  // Nor have the courts near a point (TASK-552 part J2 reads them).
-  "courts",
 ]);
 
 const isRequestOrPush = (name: string): boolean => /request|push-data/.test(name);

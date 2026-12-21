@@ -5423,6 +5423,9 @@ export const ES: Table = {
   Error: "Error",
   "Set {number}": "Set {number}",
   // end of TASK-552 H2b
+  // TASK-552 J2: the court heat map at the end of a match
+  "Both ends in one half": "Las dos mitades en una",
+  // end of TASK-552 J2
   // TASK-615 part A: «Send my landing spot» on a flight"s end (the user"s
   // yes of 2026-12-16).
   "Send my landing spot": "Enviar mi punto de aterrizaje",
@@ -5563,7 +5566,6 @@ export const ES: Table = {
   "Cheer sent": "Ánimo enviado",
   "You can cheer again in {minutes} min": "Podrás volver a animar en {minutes} min",
   // end of TASK-592 E1
-
   // TASK-628: src/air/preflight.ts, PreflightRow.tsx, PreflightSheet.tsx
   "Pre-flight check": "Revisión prevuelo",
   "Your own list. MuW does not check your gear.":
@@ -5640,6 +5642,19 @@ export const ES: Table = {
   "Delete this measurement?": "¿Eliminar esta medida?",
   "{value}, {change} since the first": "{value}, {change} desde la primera",
   // end of TASK-624 B
+  // TASK-592 E2: the cheers for who is active (push texts approved 2026-12-08, the rest 2026-12-20)
+  "{name} cheers you on: {cheer}": "{name} te anima: {cheer}",
+  "{name} and 1 other cheer you on": "{name} y 1 persona más te animan",
+  "{name} and {n} others cheer you on": "{name} y {n} más te animan",
+  "Mute cheers": "Silenciar ánimos",
+  "Unmute cheers": "Reactivar ánimos",
+  "1 person cheered you on": "1 persona te ha animado",
+  "{count} people cheered you on": "{count} personas te han animado",
+  "Say thanks": "Dar las gracias",
+  "Thanks sent": "Agradecimiento enviado",
+  "No alerts while you are active. At the end you see how many cheered you on.":
+    "Sin avisos mientras haces deporte. Al final ves cuántas personas te han animado.",
+  // end of TASK-592 E2
   // TASK-610 B2: the outings of a group that repeat
   Repeats: "Se repite",
   "Every {weekday} · {time}": "Cada {weekday} · {time}",

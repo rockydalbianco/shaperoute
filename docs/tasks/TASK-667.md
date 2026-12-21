@@ -53,7 +53,7 @@ dell'utente niente è promesso e niente è visibile nell'app.
 | ADR-0469, scelta 2 | il video solo per le partite, non per le attività singole | anche le attività singole, in tutti gli sport (richiesta dell'utente del 2026-12-22) |
 | ADR-0469, scelta 3 | un pulsante «Watch live» che porta fuori da MuW | resta un link a una diretta esterna, ma il video si guarda **dentro** la pagina Live; il pulsante che apre fuori resta come riserva |
 | ADR-0469, punti 4 e 5 | MuW non riceve né conserva video; nessun video trasmesso da MuW prima della società | **invariati** |
-| ADR-0456 (592), «solo tifi pronti» | durante l'attività solo tifi a un tocco, niente testo libero | **aperta**: scelta 1 di questo task |
+| ADR-0456 (592), «solo tifi pronti» | durante l'attività solo tifi a un tocco, niente testo libero | chi ti segue può scrivere commenti liberi nella chat della live (scelta 1, 2026-12-22); per gli sconosciuti **invariato**: solo i quattro tifi pronti |
 
 ## Cosa esiste già
 
@@ -229,7 +229,7 @@ Le «proposte» sono previsioni: nessun codice parte da una previsione.
 | # | Scelta | Proposta | Risposta |
 |---|--------|----------|----------|
 | 0 | Video trasmesso da MuW, o link esterno mostrato nella pagina Live | link esterno | **«NO SCUSA IL LINK»** (2026-12-22; prima «Video dentro MuW», corretta subito): vale il link |
-| 1 | Chi può scrivere commenti liberi | solo chi ti segue, con «Segnala» e blocco; gli sconosciuti restano ai quattro tifi pronti | chiesta il 2026-12-22, in attesa |
+| 1 | Chi può scrivere commenti liberi | solo chi ti segue, con «Segnala» e blocco; gli sconosciuti restano ai quattro tifi pronti | **«Sì, solo follower»** (2026-12-22): commenti liberi solo da chi ti segue, con «Segnala» e blocco; gli sconosciuti restano ai quattro tifi pronti. Scartata «Tutti possono scrivere». Da precisare con la parte C: chi ha ricevuto la live da te ma non ti segue |
 | 2 | Chi vede il video | chi può già aprire la tua live (chi ti segue, i destinatari, chi ha il link); mai gli sconosciuti della mappa | — |
 | 3 | I commenti arrivano a chi fa sport durante l'attività | no: vibrano solo i tifi; i commenti si leggono alla fine | — |
 | 4 | Quanto restano i commenti | 7 giorni, come i tifi | — |
@@ -288,8 +288,8 @@ Le «proposte» sono previsioni: nessun codice parte da una previsione.
 
 ## Dove si riparte
 
-2026-12-22: file scritto, scelta 0 chiusa («il link»), scelta 1 chiesta
-all'utente. Dopo ogni risposta: aggiornare la tabella con la data, poi la
+2026-12-22: file scritto, scelte 0 («il link») e 1 («solo follower»)
+chiuse, scelta 2 chiesta all'utente. Dopo ogni risposta: aggiornare la tabella con la data, poi la
 scelta successiva, una per volta. A scelte chiuse: ADR-0486, voce in
 `STATUS.md`, riga in `INDEX.md`, ramo e commit al Coordinatore. Prima di
 qualsiasi codice: lista dei file al Coordinatore (la parte A è una prova,

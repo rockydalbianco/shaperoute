@@ -1,8 +1,8 @@
 # TASK-625 — «My thermals»: le termiche dei miei voli sulla mappa (parapendio)
 
-**Stato**: In corso · parte 0 (soli documenti) chiusa il 2026-12-21: cinque
-risposte dell'utente, testi approvati; prossima A (dopo #2365 in `main` e
-il via del Coordinatore sulla lista dei file)
+**Stato**: In corso · parte 0 chiusa il 2026-12-21; A in `main` (#2384);
+B = #2391 «pronta» (spenta, 2026-12-22); prossima: foto dal simulatore,
+poi C (accensione col sì dell'utente)
 **Fase**: 5 · **Branch**: `docs/TASK-625-part-0` (parte 0, senza PR: lo
 unisce il Coordinatore nel lotto dei documenti), poi
 `feat/TASK-625-<parte>-…` per ogni parte
@@ -220,6 +220,27 @@ Codice (lista mandata al Coordinatore prima del codice):
 - Il livello in «Analisi del volo» o nella mappa dei decolli.
 - Le termiche del volo in corso sulla stessa mappa (le segna già B1).
 - Apple Watch.
+
+## Dove si riparte
+
+- **A** (#2384, in `main` il 2026-12-21): `air/myThermals.ts`,
+  `myThermalsSwitch.ts` (`MY_THERMALS_ON = false`), 10 test. La riga del
+  punto, prevista in A, è passata a B insieme ai testi (deciso dall'agente:
+  i testi entrano tutti insieme al turno i18n).
+- **B** (#2391, «pronta» il 2026-12-22, spenta): bottone «🌀» accanto a
+  «3D» e «▲», punti sotto la traccia, riga al tocco per 6 s
+  (`DOT_LINE_MS`), scelta in `flight-map.json` (`myThermals`),
+  `air/useMyThermals.ts`, 12 test; blocco «TASK-625 B» in it/de/fr/es
+  (4 testi). «3 volte» riusa il testo già tradotto `{n} times`
+  (in tedesco «3 Mal», come nel resto dell'app, invece di «3-mal»).
+- **Foto**: col via del Coordinatore (2026-12-22, come per 624) B è
+  entrata senza le foto, perché con l'interruttore spento non si vede.
+  Le foto dal simulatore (bottone spento e acceso, punti, riga al tocco;
+  interruttore acceso **solo in locale**, mai committato) si fanno al
+  turno del simulatore del Coordinatore, **prima di C**, e vanno
+  all'utente, che approva le schermate insieme all'accensione.
+- **C**: `MY_THERMALS_ON = true` col sì dell'utente; l'OTA col sì
+  dell'utente dato al Coordinatore; poi la prova in volo.
 
 ## Esito
 

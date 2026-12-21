@@ -5508,6 +5508,29 @@ export const ES: Table = {
   // TASK-622 B: the «To sunset» widget of the flight screen (approved 2026-12-18)
   "To sunset": "Hasta la puesta",
   // end of TASK-622 B
+  // TASK-612 B: «Who was there» on a group outing (texts approved 2026-12-16)
+  "Who was there": "Quién estuvo",
+  "{count} were there": "Estuvieron {count}",
+  "1 was there": "Estuvo 1 persona",
+  "Was this the outing?": "¿Era esta la salida?",
+  "The members of {group} will see your name, your photo and this activity's sport, distance and line on the outing. Never your times or pace.":
+    "Los miembros de {group} verán tu nombre, tu foto y el deporte, la distancia y la línea de esta actividad en la salida. Nunca tus tiempos ni tu ritmo.",
+  "I was there": "Yo estuve",
+  "Choose your activity": "Elige tu actividad",
+  "None of your activities fits this outing's day and place.":
+    "Ninguna de tus actividades encaja con el día y el lugar de la salida.",
+  "This activity doesn't fit the outing's day and place.":
+    "Esta actividad no encaja con el día y el lugar de la salida.",
+  "This activity is already on another outing.":
+    "Esta actividad ya está en otra salida.",
+  "Nobody has added an activity yet.": "Nadie ha añadido aún una actividad.",
+  "Remove my activity": "Quitar mi actividad",
+  "Remove your activity from {title}? The members won't see it here any more.":
+    "¿Quitar tu actividad de {title}? Los miembros ya no la verán aquí.",
+  "Remove from the outing": "Quitar de la salida",
+  "Remove {name}'s activity from {title}?":
+    "¿Quitar la actividad de {name} de {title}?",
+  // end of TASK-612 B
   // TASK-617: src/air/LogbookCard.tsx, LogbookSums.tsx, LogbookPage.tsx
   Logbook: "Libro de vuelo",
   "This year": "Este año",
@@ -5548,6 +5571,11 @@ export const ES: Table = {
   "Lines clear, risers untwisted": "Líneas libres, bandas sin cruzar",
   "Radio on": "Radio encendida",
   // end of TASK-628
+  // TASK-630: «My setup», a note per gym exercise (texts approved 2026-12-21)
+  "My setup": "Mis ajustes",
+  "Change my setup": "Cambiar mis ajustes",
+  "e.g. Seat 4 · narrow grip": "p. ej. Asiento 4 · agarre estrecho",
+  // end of TASK-630
   // TASK-625 B: «My thermals» on the flight map, src/air/FlightMap.tsx,
   // useMyThermals.ts (texts approved 2026-12-21)
   "Show my thermals": "Mostrar mis térmicas",

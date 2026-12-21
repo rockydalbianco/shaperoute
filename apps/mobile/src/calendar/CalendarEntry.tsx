@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Alert, StyleSheet, Switch, Text, View } from "react-native";
 
 import { useKeptPlans } from "../gym/plans";
-import { t } from "../i18n";
+import { t, tPlural } from "../i18n";
 import { useFollowsDoor } from "../social/followsDoor";
 import {
   color,
@@ -148,18 +148,26 @@ export function CalendarEntry({
         return;
       }
       const n = pastCount(items, kept.sinceMs);
-      Alert.alert(t("Add {n} activities to the calendar?", { n }), undefined, [
-        { text: t("Cancel"), style: "cancel" },
-        {
-          text: t("Add"),
-          onPress: () =>
-            void work(async () => {
-              await addPastActivities(keeper);
-              await write();
-              setAdded(n);
-            }),
-        },
-      ]);
+      Alert.alert(
+        tPlural(
+          n,
+          "Add {count} activity to the calendar?",
+          "Add {count} activities to the calendar?",
+        ),
+        undefined,
+        [
+          { text: t("Cancel"), style: "cancel" },
+          {
+            text: t("Add"),
+            onPress: () =>
+              void work(async () => {
+                await addPastActivities(keeper);
+                await write();
+                setAdded(n);
+              }),
+          },
+        ],
+      );
     });
   }
 
@@ -224,7 +232,9 @@ export function CalendarEntry({
         )}
       </View>
       {added !== null && (
-        <Text style={styles.note}>{t("{n} activities added", { n: added })}</Text>
+        <Text style={styles.note}>
+          {tPlural(added, "{count} activity added", "{count} activities added")}
+        </Text>
       )}
       {refused && (
         <Text style={styles.note}>

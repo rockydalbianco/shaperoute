@@ -141,12 +141,12 @@ test("the history: the number is asked first, then written with the yes", async 
   fireEvent.press(screen.getByText("Add past activities too"));
   await waitFor(() => expect(alert).toHaveBeenCalled());
   const [title, , buttons] = alert.mock.calls[0];
-  expect(title).toBe("Add 1 activities to the calendar?");
+  expect(title).toBe("Add 1 activity to the calendar?");
   expect(made.events.has("done:old")).toBe(false);
   await act(async () => {
     buttons?.find((one) => one.text === "Add")?.onPress?.();
   });
-  await waitFor(() => expect(screen.getByText("1 activities added")).toBeTruthy());
+  await waitFor(() => expect(screen.getByText("1 activity added")).toBeTruthy());
   expect(made.events.has("done:old")).toBe(true);
   expect(screen.queryByText("Add past activities too")).toBeNull();
 });

@@ -5648,8 +5648,11 @@ export const ES: Table = {
   "MuW creates a calendar called «MuW» and writes only there. It doesn't touch your other calendars.":
     "MuW crea un calendario llamado «MuW» y solo escribe ahí. No toca tus otros calendarios.",
   "Add past activities too": "Añadir también las actividades pasadas",
-  "Add {n} activities to the calendar?": "¿Añadir {n} actividades al calendario?",
-  "{n} activities added": "{n} actividades añadidas",
+  "Add {count} activity to the calendar?": "¿Añadir {count} actividad al calendario?",
+  "Add {count} activities to the calendar?":
+    "¿Añadir {count} actividades al calendario?",
+  "{count} activity added": "{count} actividad añadida",
+  "{count} activities added": "{count} actividades añadidas",
   "Remove everything from the calendar": "Quitar todo del calendario",
   "Remove the «MuW» calendar and all its events? Your activities stay in MuW.":
     "¿Quitar el calendario «MuW» y todos sus eventos? Tus actividades siguen en MuW.",

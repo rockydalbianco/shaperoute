@@ -5689,4 +5689,8 @@ export const DE: Table = {
   "No alerts while you are active. At the end you see how many cheered you on.":
     "Keine Hinweise, während du aktiv bist. Am Ende siehst du, wie viele dich angefeuert haben.",
   // end of TASK-592 E2
+  // TASK-638 A: «Save as plan» at the end of a free workout (approved 2026-12-22)
+  "Save as plan": "Als Plan speichern",
+  "Workout {date}": "Training vom {date}",
+  // end of TASK-638 A
 };

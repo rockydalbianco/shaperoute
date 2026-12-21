@@ -161,7 +161,10 @@ Coordinatore) + il passo sul server col sì dell'utente → **B** app (spenta)
 
 ## Scelte dell'utente
 
-(da scrivere qui man mano)
+1. **Risposta obbligatoria** (2026-12-22, «Sì, obbligatoria»): se il gruppo
+   ha una domanda, «Send request» resta spento finché il campo è vuoto e il
+   server risponde 422 a un corpo senza risposta. Le richieste delle app di
+   prima (senza corpo) passano senza risposta.
 
 ## Testi e privacy (cinque lingue, da approvare)
 

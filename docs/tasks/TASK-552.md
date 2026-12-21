@@ -2225,6 +2225,15 @@ sono in main; la J2 (#2351) va «pronta» a CI verde. Restano la J3 (la mappa
 nella pagina della partita, dopo D3/H3), l'accensione dei sei sport, l'OTA e
 la prova sul telefono.
 
+**J2 in main** a 31742f85 (2026-12-22). **J3 = PR #2437** (2f7ef9fa), con i 4
+file approvati dal Coordinatore: `CourtMatchPage.tsx` mostra «Where you
+played» con la mappa salvata (basket e tennis, mai padel); `reads.ts` dice
+`court_heat` con `COURT_MATCHES_ON`, come terzo argomento di `says()` messo
+in fondo, così le liste esatte di `reads.test.ts` restano vere; due test
+nuovi. Niente testi, privacy o server nuovi. **Cosa resta**: l'accensione
+dei sei sport (`MATCHES_ON`, `COURT_MATCHES_ON`) col sì dell'utente, l'OTA,
+la prova sul telefono.
+
 **Cosa resta dopo**: l'accensione dei sei sport (`MATCHES_ON`,
 `COURT_MATCHES_ON`) dopo il passo del server con la migrazione (sì
 dell'utente), la riga privacy per `/courts` (come quella della B5),

@@ -69,11 +69,14 @@ accensione dei piani a forme, aspetta la prova dell'utente); ora blocca
 
 ## Proposta tecnica (decisa dall'agente su delega, da registrare nell'ADR)
 
-- `GymPlanItem.group?: number` (1–15): voci **consecutive** con lo stesso
-  numero formano un gruppo (2–6 esercizi); assente = esercizio da solo. In un
-  gruppo tutte le voci hanno lo stesso `sets` (= i giri). Il server lo
-  valida (consecutive, 2–6, stessi `sets`) e lo tiene così com'è; un'app di
-  prima lo ignora e fa gli esercizi in ordine.
+- `GymPlanItem.group?: { n: number; kind: "superset" | "circuit";
+  change_s?: number; rest_s?: number }` (nome definitivo in parte A): voci
+  **consecutive** con lo stesso `n` formano un gruppo (superserie 2–3,
+  circuito 3–10 esercizi); assente = esercizio da solo. In un gruppo tutte
+  le voci hanno lo stesso `sets` (= i giri) e lo stesso `kind`; `change_s`
+  (0–120 s, solo circuito) e `rest_s` (10–600 s) sul primo. Il server lo
+  valida e lo tiene così com'è; un'app di prima lo ignora e fa gli esercizi
+  in ordine.
 - La logica del giro in un file nuovo (`gym/supersets.ts`, puro, test
   deterministici); `workout.ts` la chiama solo con l'interruttore acceso
   (`gym/supersetsOn.ts`, `SUPERSETS_ON = false`).
@@ -86,7 +89,20 @@ accensione dei piani a forme, aspetta la prova dell'utente); ora blocca
    il nome viene dal numero. **Risposta dell'utente (2026-12-21): «No, due
    cose»** — superserie e circuito sono due tipi distinti di gruppo
    (nel contratto il gruppo porta il suo tipo).
-1b. **Che cosa li distingue**: *da chiedere*.
+1b. **Che cosa li distingue** — **approvato dall'utente il 2026-12-21
+   («Sì, va bene»)**:
+
+   | | Superserie | Circuito |
+   |---|---|---|
+   | Esercizi | 2–3 | 3–10 |
+   | Tipico | serie di forza (ripetizioni × peso) | «stazioni», anche a tempo |
+   | Fra un esercizio e l'altro | nessun recupero, subito al prossimo | cambio breve regolabile, 15 s all'inizio (anche 0) |
+   | A fine giro | il recupero di oggi (90 s o quello della scheda) | recupero fra i giri, 2 min all'inizio |
+   | Giri | le serie, uguali per tutti | i giri del circuito, uguali per tutti |
+   | Durante | «Superset · Round 2 of 4» | «Circuit · Round 2 of 3 · Station 3 of 6» |
+
+   Nel contratto il gruppo ha il suo tipo (`superset` / `circuit`) e il
+   circuito i secondi del cambio.
 2. **Come si fanno nella scheda**: *proposta*: nell'editor, su ogni
    esercizio «Link with next»; i legati hanno una barra a sinistra col nome
    del gruppo; le serie diventano «Rounds», uguali per tutti; «Unlink» li

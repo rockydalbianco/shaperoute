@@ -2004,6 +2004,11 @@ calore quando c'è. Nessun testo nuovo.
   tessere nel Feed (tennis; basket al chiuso e padel fermato a 6-4 2-1 =
   1–0) e le due pagine «Match» della D3/H3 (basket, tennis), in
   `out/task-552-l2/`. L'utente: «Sì, le foto della scheda vanno bene».
+- **Mappa di calore sulla tessera** (#2371 a5408732): basket e tennis
+  all'aperto mostrano il mezzo campo a destra del punteggio, come il calcio;
+  padel e partite al chiuso mai. `court_heat` lo dice solo la chiamata della
+  scheda. Foto dal simulatore il 2026-12-22 (`l2-feed-tennis-court.png`,
+  `l2-feed-basket-court.png`). L'utente: «Sì, va bene».
 
 ## Il conteggio dei set (2026-12-21)
 

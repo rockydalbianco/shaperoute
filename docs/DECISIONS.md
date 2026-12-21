@@ -742,8 +742,64 @@ lasciando le righe d'indice.
 - ADR-0483 — Superserie e circuiti nelle schede della palestra (TASK-613): `GymPlanItem.group` (`n`, `kind` superset 2–3 o circuit 3–10 esercizi consecutivi, stessi `sets` = giri, `change_s` solo del circuito, `rest_s` a fine giro), uguale su ogni voce del gruppo; nelle voci JSONB già esistenti, nessuna migrazione; il server lo accetta prima che l'app lo mandi; un'app di prima lo ignora e fa gli esercizi in ordine; serie inviate invariate (nessun segno nello storico); l'orologio telecomando e da solo al taglio nativo · 2026-12-21 · Accettata
 - ADR-0481 — «Prevenzione» (TASK-634): cinque routine per zona (spalla, ginocchio, schiena bassa, caviglia, anca) definite nell'app sul motore dello stretching, scheda di consigli fissa con la riga «senti un medico o un fisioterapista»; `shoulder_internal_rotation` e `shoulder_external_rotation` nel catalogo palestra (server prima dell'OTA); la routine finita è un tipo di post nuovo (migrazione 0131), «Post to Feed» acceso di partenza, senza post resta solo sul telefono; spento di default · 2026-12-21 · Accettata
 - ADR-0482 — Gli allenamenti nel calendario del telefono (TASK-635): `expo-calendar`, un calendario proprio «MuW» e solo quello, a senso unico da MuW al calendario; giorni dei piani «tutto il giorno» per tutta la durata, attività fatte con ora vera, storico intero a richiesta; mappa evento↔origine in un file per account sul telefono, nessun server; bozza fino al taglio nativo · 2026-12-21 · Accettata
+- ADR-0460, precisazione 1 (TASK-594) — L'apertura della pagina nel browser (A2b): prima chi mostra la pagina, poi `webFetch`, poi i file tenuti, e solo dopo l'app (prima i file lanciano un errore); un segno d'uscita che se ne va non riavvia nessuna pagina e lascia 2 s a chi l'ha scritto; `ownChange()` solo per la sessione; ingresso `index.web.ts` con `"main": "./index"`; nessuno script `web` né sezione `web` nel config, perché spostano l'impronta nativa
 
 ## Voci nuove
+
+## ADR-0460, precisazione 1 (TASK-594) — L'apertura della pagina nel browser: uscita dovuta, sostituti, ingresso e impronta
+
+**Stato**: Attiva · 2026-12-22 · TASK-594, parte A2b (bozza #2433). Nessuna
+ADR nuova (registro del Coordinatore, 2026-12-22). Tutto **deciso
+dall'agente su delega dell'utente**; nessuna scelta di prodotto.
+
+**Contesto**: A2b monta nel browser i moduli di `apps/mobile/src/web/` già
+in `main` (sessione a cookie, file in IndexedDB, riquadri al posto della
+WebView). La revisione del web aveva lasciato tre punti (C1, C3, C4), e il
+Coordinatore ha chiesto se le dipendenze del web spostano l'impronta
+nativa.
+
+**Decisione**:
+- *L'ordine dell'apertura* (`openPage.ts`, chiamato da `index.web.ts`):
+  prima si guarda chi mostra la pagina (`watchSession`), poi il `fetch` del
+  browser diventa `webFetch` e l'uscita dovuta si salda, poi i file tenuti
+  entrano in memoria; l'app si carica solo dopo. Prima dell'apertura i file
+  **lanciano un errore**, non rispondono «vuoto»: un'app che leggesse
+  «niente tenuto» scriverebbe il suo inizio vuoto sopra quel che il browser
+  conserva.
+- *C3, senza cambiare il segno d'uscita*: un segno che **se ne va** non
+  riavvia nessuna pagina, uno che **arriva** sì; un segno trovato
+  all'apertura lascia 2 secondi (`OTHERS_TRY_MS`) alla pagina che l'ha
+  scritto, contati da quando *questa* pagina ne sa: il valore resta `"1"` e
+  non porta né ora né identità.
+- *C1*: la pagina dice a `sessionWatch` quel che ha scritto da sé
+  (`ownChange()`), ma nel sostituto del portachiavi solo per la chiave della
+  sessione: avvisare per le altre farebbe rileggere la sessione mentre
+  un'altra scheda la cambia, nascondendo il cambio.
+- *I sostituti* stanno in una mappa sola (`standIns.js`) che
+  `metro.config.js` passa a `webResolver.js`; ogni percorso interno di un
+  pacchetto sostituito ha la sua riga (C4), e una prova tiene fuori dal
+  telefono tutto `src/web`, i file `*.web.*` e `index.web.ts`.
+- *L'ingresso del browser* è `index.web.ts`, scelto con `"main": "./index"`:
+  con `"main": "index.ts"` Expo trova il file esatto e non sceglie mai
+  quello del browser. Al turno dei file condivisi, con la prova (bundle di
+  export delle due piattaforme) che iOS e Android risolvono ancora
+  `index.ts`.
+- *La barra delle schede nel browser* (`TabBar.web.tsx`) esporta per nome
+  tutto quel che esporta quella del telefono, e una prova segnala un nome
+  dimenticato; sotto 900 px è la barra del telefono.
+- *Niente che sposti l'impronta*: nessuno script `web` nel `package.json`
+  (la sezione `scripts` è una fonte dell'impronta, e `fingerprint.config.js`
+  esclude solo `android`/`ios`) e nessuna sezione `web` in `app.config.ts`
+  (tutto il config è una fonte). `react-native-web` e `react-dom` non hanno
+  codice nativo. Nome e icona per il browser passano alla parte E, con una
+  voce «web» in `fingerprint.config.js`.
+
+**Conseguenze**: sulla carta A2b non chiede una build nativa; la prova sono
+le due impronte (iOS e Android) prima e dopo, sulla copia pulita del
+Coordinatore, e fino a quel numero #2433 resta bozza. Il delta di
+`owedSignOut.ts` e `sessionWatch.ts` è codice già rivisto: torna al
+revisore del web prima di «pronta». Nessun server, nessuna migrazione,
+nessuna riga di privacy nuova (quella su Photon resta della parte E).
 
 ## ADR-0482 — Gli allenamenti nel calendario del telefono: un calendario «MuW», a senso unico
 

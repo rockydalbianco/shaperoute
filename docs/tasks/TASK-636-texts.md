@@ -124,7 +124,7 @@ Names: Cable upright row | Tirate al mento ai cavi | Aufrechtes Rudern am Kabelz
   3. Bájala despacio hasta estirar los brazos.
   W. Para a la altura del pecho: codos no más altos que los hombros.
 
-# Parte B — spalle (mostrati il 2026-12-21, in attesa del sì)
+# Parte B — spalle (approvati dall'utente il 2026-12-21, «Sì, approvo», titoli compresi)
 
 Order: en | it | de | fr | es. T1, T2 = tips; E = make it easier.
 
@@ -210,3 +210,72 @@ E | Sit on a bench between the pulleys. | Siediti su una panca tra le pulegge. |
 T1 | Use the rope to let your wrists move freely. | Usa la corda per lasciare liberi i polsi. | Nimm das Seil, damit die Handgelenke frei bleiben. | Utilisez la corde pour libérer les poignets. | Usa la cuerda para dejar libres las muñecas.
 T2 | Stand tall: don't lean back as you pull. | Stai dritto: non inclinarti indietro mentre tiri. | Steh aufrecht: lehn dich beim Ziehen nicht zurück. | Tenez-vous droit : ne vous penchez pas en arrière en tirant. | Mantente erguido: no te inclines hacia atrás al tirar.
 E | Pull only to the bottom of your ribs. | Tira solo fino alla base delle costole. | Zieh nur bis zum unteren Rippenbogen. | Tirez seulement jusqu'au bas des côtes. | Tira solo hasta la base de las costillas.
+
+# Parte B — petto (mostrati il 2026-12-21, in attesa del sì)
+
+Order: en | it | de | fr | es. T1, T2 = tips; E = make it easier.
+
+## bench_press
+T1 | Pull your shoulder blades together and down before you unrack. | Avvicina e abbassa le scapole prima di staccare il bilanciere. | Zieh die Schulterblätter zusammen und nach unten, bevor du die Stange aushebst. | Serrez et abaissez les omoplates avant de décrocher la barre. | Junta y baja las escápulas antes de sacar la barra.
+T2 | Push your feet into the floor as you press. | Spingi i piedi contro il pavimento mentre sali. | Drück die Füße beim Drücken in den Boden. | Poussez les pieds dans le sol pendant la poussée. | Empuja los pies contra el suelo al subir.
+E | Use dumbbells or the chest press machine. | Usa i manubri o la chest press. | Nimm Kurzhanteln oder die Brustpresse. | Utilisez des haltères ou la presse pectorale. | Usa mancuernas o la máquina de press de pecho.
+
+## incline_bench_press
+T1 | Keep your wrists straight over your elbows. | Tieni i polsi dritti sopra i gomiti. | Halte die Handgelenke gerade über den Ellbogen. | Gardez les poignets droits au-dessus des coudes. | Mantén las muñecas rectas sobre los codos.
+T2 | A lower incline works the chest more, a higher one the shoulders. | Un'inclinazione bassa lavora più il petto, una alta più le spalle. | Eine flachere Neigung trifft mehr die Brust, eine steilere mehr die Schultern. | Une inclinaison faible travaille plus la poitrine, une forte plus les épaules. | Una inclinación baja trabaja más el pecho, una alta más los hombros.
+E | Use dumbbells on the same bench. | Usa i manubri sulla stessa panca. | Nimm Kurzhanteln auf derselben Bank. | Utilisez des haltères sur le même banc. | Usa mancuernas en el mismo banco.
+
+## decline_bench_press
+T1 | Lock your legs firmly before you lie back. | Blocca bene le gambe prima di sdraiarti. | Fixiere die Beine fest, bevor du dich zurücklegst. | Calez bien les jambes avant de vous allonger. | Bloquea bien las piernas antes de tumbarte.
+T2 | Keep the bar over the lower chest all the way. | Tieni la barra sopra la parte bassa del petto per tutto il movimento. | Halte die Stange die ganze Zeit über der unteren Brust. | Gardez la barre au-dessus du bas de la poitrine tout du long. | Mantén la barra sobre la parte baja del pecho todo el recorrido.
+E | Start with the bar alone to learn the path. | Inizia con il solo bilanciere per imparare la traiettoria. | Beginne nur mit der Stange, um die Bahn zu lernen. | Commencez avec la barre seule pour apprendre la trajectoire. | Empieza solo con la barra para aprender el recorrido.
+
+## dumbbell_bench_press
+T1 | Rest the dumbbells on your thighs and kick them up as you lie back. | Appoggia i manubri sulle cosce e aiutati con le gambe mentre ti sdrai. | Leg die Hanteln auf die Oberschenkel und nimm sie mit Schwung mit, wenn du dich zurücklegst. | Posez les haltères sur les cuisses et aidez-vous des jambes en vous allongeant. | Apoya las mancuernas en los muslos y ayúdate con las piernas al tumbarte.
+T2 | Keep your shoulder blades together on the bench. | Tieni le scapole unite sulla panca. | Halte die Schulterblätter auf der Bank zusammen. | Gardez les omoplates serrées sur le banc. | Mantén las escápulas juntas sobre el banco.
+E | Do it lying on the floor: it shortens the movement. | Fallo sdraiato a terra: il movimento è più corto. | Mach es auf dem Boden liegend: Die Bewegung wird kürzer. | Faites-le allongé au sol : le mouvement est plus court. | Hazlo tumbado en el suelo: el recorrido es más corto.
+
+## dumbbell_fly
+T1 | Move as if you were hugging a big tree. | Muoviti come per abbracciare un grande albero. | Beweg dich, als würdest du einen dicken Baum umarmen. | Bougez comme pour enlacer un gros arbre. | Muévete como si abrazaras un árbol grande.
+T2 | Stop when your hands are level with your chest. | Fermati quando le mani sono all'altezza del petto. | Stopp, wenn die Hände auf Brusthöhe sind. | Arrêtez-vous quand les mains sont au niveau de la poitrine. | Para cuando las manos estén a la altura del pecho.
+E | Use the pec deck: it guides the movement. | Usa la pectoral machine: guida il movimento. | Nimm den Butterfly: Er führt die Bewegung. | Utilisez le pec deck : il guide le mouvement. | Usa el contractor: guía el movimiento.
+
+## chest_press_machine
+T1 | Set the seat so the handles are level with the middle of your chest. | Regola il sedile così le maniglie sono a metà petto. | Stell den Sitz so ein, dass die Griffe auf Höhe der Brustmitte sind. | Réglez le siège pour avoir les poignées au milieu de la poitrine. | Ajusta el asiento para que los agarres queden a mitad del pecho.
+T2 | Don't lock your elbows at the end. | Non bloccare i gomiti alla fine. | Streck die Ellbogen am Ende nicht ganz durch. | Ne verrouillez pas les coudes en fin de mouvement. | No bloquees los codos al final.
+E | Press one arm at a time with less weight. | Spingi un braccio alla volta con meno peso. | Drück einen Arm nach dem anderen mit weniger Gewicht. | Poussez un bras à la fois avec moins de charge. | Empuja un brazo cada vez con menos peso.
+
+## incline_chest_press_machine
+T1 | Keep your head and back against the pad. | Tieni testa e schiena contro lo schienale. | Halte Kopf und Rücken am Polster. | Gardez la tête et le dos contre le dossier. | Mantén la cabeza y la espalda contra el respaldo.
+T2 | Press up and slightly inward, following the machine. | Spingi in alto e leggermente verso l'interno, seguendo la macchina. | Drück nach oben und leicht nach innen, der Maschine folgend. | Poussez vers le haut et légèrement vers l'intérieur, en suivant la machine. | Empuja hacia arriba y un poco hacia dentro, siguiendo la máquina.
+E | Lower the weight and shorten the way down. | Riduci il peso e accorcia la discesa. | Nimm weniger Gewicht und verkürze den Weg nach unten. | Réduisez la charge et raccourcissez la descente. | Reduce el peso y acorta la bajada.
+
+## smith_bench_press
+T1 | Place the bench so the bar comes down on the middle of your chest. | Metti la panca così la barra scende a metà petto. | Stell die Bank so, dass die Stange auf die Brustmitte kommt. | Placez le banc pour que la barre descende au milieu de la poitrine. | Coloca el banco para que la barra baje a mitad del pecho.
+T2 | Set the safety stops just above your chest. | Metti i fermi di sicurezza poco sopra il petto. | Stell die Sicherheitsanschläge knapp über der Brust ein. | Réglez les butées de sécurité juste au-dessus de la poitrine. | Pon los topes de seguridad justo por encima del pecho.
+E | Start with the bar alone. | Inizia con la sola barra. | Beginne nur mit der Stange. | Commencez avec la barre seule. | Empieza solo con la barra.
+
+## pec_deck
+T1 | Set the seat so your hands are at chest height. | Regola il sedile così le mani sono all'altezza del petto. | Stell den Sitz so ein, dass die Hände auf Brusthöhe sind. | Réglez le siège pour avoir les mains à hauteur de poitrine. | Ajusta el asiento para que las manos queden a la altura del pecho.
+T2 | Squeeze for a second when your hands meet. | Stringi un secondo quando le mani si incontrano. | Halte eine Sekunde, wenn sich die Hände treffen. | Serrez une seconde quand les mains se rejoignent. | Aprieta un segundo cuando las manos se junten.
+E | Don't open past the line of your shoulders. | Non aprire oltre la linea delle spalle. | Öffne nicht über die Schulterlinie hinaus. | N'ouvrez pas au-delà de la ligne des épaules. | No abras más allá de la línea de los hombros.
+
+## cable_crossover
+T1 | Put one foot forward and lean slightly from the hips. | Metti un piede avanti e inclinati leggermente dalle anche. | Stell einen Fuß vor und beug dich leicht aus der Hüfte vor. | Avancez un pied et penchez-vous légèrement depuis les hanches. | Adelanta un pie e inclínate un poco desde las caderas.
+T2 | Keep the same bend in your elbows all the way. | Tieni la stessa piega dei gomiti per tutto il movimento. | Halte die Ellbogen die ganze Zeit gleich gebeugt. | Gardez la même flexion des coudes tout du long. | Mantén la misma flexión de codos todo el recorrido.
+E | Do one arm at a time, holding the frame with the other. | Fai un braccio alla volta, tenendoti alla macchina con l'altro. | Mach einen Arm nach dem anderen und halte dich mit dem anderen am Gerät fest. | Faites un bras à la fois, en vous tenant à la machine de l'autre. | Haz un brazo cada vez, sujetándote a la máquina con el otro.
+
+## push_up
+T1 | Keep your body in one line from head to heels. | Tieni il corpo in linea dalla testa ai talloni. | Halte den Körper von Kopf bis Fersen in einer Linie. | Gardez le corps aligné de la tête aux talons. | Mantén el cuerpo en línea de la cabeza a los talones.
+T2 | Keep your elbows at about 45° from your body. | Tieni i gomiti a circa 45° dal corpo. | Halte die Ellbogen etwa 45° vom Körper. | Gardez les coudes à environ 45° du corps. | Mantén los codos a unos 45° del cuerpo.
+E | Put your knees on the floor or your hands on a bench. | Appoggia le ginocchia a terra o le mani su una panca. | Setz die Knie auf den Boden oder die Hände auf eine Bank. | Posez les genoux au sol ou les mains sur un banc. | Apoya las rodillas en el suelo o las manos en un banco.
+
+## dips
+T1 | Lean forward a little to work the chest more. | Inclinati un po' in avanti per lavorare di più il petto. | Lehn dich etwas vor, um die Brust stärker zu treffen. | Penchez-vous un peu en avant pour travailler davantage la poitrine. | Inclínate un poco hacia delante para trabajar más el pecho.
+T2 | Go down until your upper arms are parallel to the floor. | Scendi finché le braccia sono parallele al pavimento. | Geh runter, bis die Oberarme parallel zum Boden sind. | Descendez jusqu'à avoir les bras parallèles au sol. | Baja hasta que los brazos queden paralelos al suelo.
+E | Use the assisted dip machine or a band under your knees. | Usa la macchina per dip assistiti o un elastico sotto le ginocchia. | Nimm die Dip-Maschine mit Unterstützung oder ein Band unter den Knien. | Utilisez la machine à dips assistés ou un élastique sous les genoux. | Usa la máquina de fondos asistidos o una banda bajo las rodillas.
+
+## assisted_dip
+T1 | More weight on the stack means more help. | Più peso sul pacco pesi vuol dire più aiuto. | Mehr Gewicht am Stapel heißt mehr Hilfe. | Plus de charge sur la pile, c'est plus d'aide. | Más peso en la pila significa más ayuda.
+T2 | Keep your shoulders down, away from your ears. | Tieni le spalle basse, lontane dalle orecchie. | Halte die Schultern unten, weg von den Ohren. | Gardez les épaules basses, loin des oreilles. | Mantén los hombros bajos, lejos de las orejas.
+E | Add help and go down only halfway. | Aumenta l'aiuto e scendi solo a metà. | Nimm mehr Hilfe und geh nur halb runter. | Augmentez l'aide et descendez seulement à moitié. | Aumenta la ayuda y baja solo hasta la mitad.

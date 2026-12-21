@@ -1,6 +1,6 @@
 # TASK-638 — «Save as plan»: l'allenamento libero diventa una scheda
 
-**Stato**: Parte 0 chiusa il 2026-12-22; A aspetta #2406 (623 B1) in `main` e la lista approvata dal Coordinatore
+**Stato**: Parte 0 chiusa il 2026-12-22; A = PR #2436 in bozza (spenta, testi tradotti), nel treno delle unioni dopo #2412
 **Fase**: 0 documenti · A app (solo JS, OTA, spenta) · B accensione
 **Branch**: documenti su `docs/TASK-638-part-0`; A su
 `feat/TASK-638-a-save-as-plan` · numero dal registro del Coordinatore
@@ -128,14 +128,20 @@ apps/mobile/src/i18n/{it,de,fr,es}.ts         (T1, T2 al turno i18n)
 
 ## Dove si riparte
 
-Parte 0 chiusa (D1–D5 e testi approvati). Parte A: lista dei file al
-Coordinatore, poi il codice dopo #2406 in `main`, su
-`feat/TASK-638-a-save-as-plan` da `main`, interruttore spento.
+Parte A = PR #2436 (`feat/TASK-638-a-save-as-plan`, in bozza): lista dei
+file approvata dal Coordinatore, `SAVE_AS_PLAN_ON = false`, i due testi in
+it/de/fr/es (turno i18n restituito). Resta in conflitto con `main` finché
+il Coordinatore non scrive «tocca a te» (dopo #2412): allora una sola
+unione di `main`, test toccati, «#2436 pronta <sha>».
+Poi la parte B: foto al turno del simulatore, sì dell'utente, accensione,
+OTA; prova sul telefono: un allenamento libero salvato come scheda e rifatto
+da «My plans» con «Then: …» e «Last time».
 
 ## Cronologia
 
 - 2026-12-22: parte 0 aperta (sessione great-ellis-4656a3, da Pompo).
 - 2026-12-22: D1–D5 «Sì, va bene» e testi T1–T2 «Sì, approvo»: parte 0 chiusa.
+- 2026-12-22: parte A in #2436 (dopo #2406), testi tradotti; in attesa del turno di unione.
 
 ## Esito
 

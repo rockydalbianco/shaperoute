@@ -5588,6 +5588,10 @@ export const DE: Table = {
   "Takeoff time": "Startzeit",
   Wing: "Schirm",
   // end of TASK-617
+  // TASK-633: src/gym/WorkoutBar.tsx, WorkoutScreen.tsx (approved 2026-12-21)
+  "Minimize workout": "Training minimieren",
+  "Back to workout": "Zurück zum Training",
+  // end of TASK-633
   // TASK-592 E1: the cheer from the Live map (texts approved 2026-12-08 and 2026-12-20)
   Cheer: "Anfeuern",
   "Bravo!": "Bravo!",

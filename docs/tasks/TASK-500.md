@@ -1,6 +1,6 @@
 # TASK-500 — L'app si apre prima: meno codice eseguito all'avvio
 
-**Stato**: Done (2026-11-29) — parte 0 (#1745, #1749) e parte A (#1751) in
+**Stato**: Riaperto il 2026-12-22 (vedi «Riaperto il 2026-12-22» in fondo) · prima: Done (2026-11-29) — parte 0 (#1745, #1749) e parte A (#1751) in
 `main`; restano l'OTA sulla 1.2.0 e la prova sull'iPhone, vedi «Cosa resta»
 **OTA**: uscito. Tutto il codice del task è dentro l'OTA 28 di produzione (2026-12-01, da `601160d9`, sulla 1.2.0; visto su EAS il 2026-12-02): dove più sotto si legge che l'OTA resta da fare, vale questa riga.
 **Fase**: 5 · **Branch**: `docs/TASK-500-part-0` (#1745), `docs/TASK-500-part-0-numbers`,
@@ -140,3 +140,7 @@ Nutrition (accesa solo nella copia) si aprono senza errori.
 **Esito**: l'app disegna il primo schermo ~0,4 s prima e l'animazione
 finisce 0,4–0,5 s prima (simulatore), senza build nativa; il motore resta
 dov'era.
+
+## Riaperto il 2026-12-22
+
+Riaperto su scelta dell'utente («riapri le task chiuse ma non finite»). Lavoro rimasto, da «Cosa resta»: il blocco del thread JS di ~1,7 s dopo la fine dell'animazione intera (2 aperture su 5 nel simulatore) non è mai stato controllato sull'iPhone. Da misurare sulla build di oggi (dopo TASK-536 l'avvio è cambiato): se non si vede più, si richiude con la misura; se c'è, una parte nuova col via del Coordinatore sui file.

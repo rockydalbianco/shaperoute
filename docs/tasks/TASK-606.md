@@ -1,6 +1,6 @@
 # TASK-606 — Le prove dell'API dentro il limite
 
-**Stato**: Done · 2026-12-16 · A, B e C in `main`
+**Stato**: Riaperto il 2026-12-22 (vedi «Riaperto il 2026-12-22» in fondo) · prima: Done · 2026-12-16 · A, B e C in `main`
 **Fase**: 5 · **Filone**: piccola corsia (CI)
 **Branch**: una PR per parte, ognuna da `main`; documenti su
 `docs/TASK-606-b` (senza PR, li raccoglie il Coordinatore)
@@ -132,3 +132,7 @@ la previsione è 9,5 minuti a parte, i giri veri vanno da 7,7 a 15,6 a
 seconda della velocità del runner (prima 20–27 su un runner lento).
 Resta, in una PR sua dopo una settimana di giri misurati di `main`: il
 `timeout-minutes` da 35 a 25, se la parte peggiore resta sotto ~16 minuti.
+
+## Riaperto il 2026-12-22
+
+Riaperto su scelta dell'utente («riapri le task chiuse ma non finite»). Lavoro rimasto: `timeout-minutes` da 35 a 25 in una PR sua, dopo una settimana di giri misurati di `main` (B è in `main` dal 2026-12-16), se la parte peggiore resta sotto ~16 minuti; i tempi si leggono dai giri di `main`, non si stimano.

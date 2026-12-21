@@ -90,6 +90,23 @@ condiviso da una giornata pubblicata che entra in classifica.
 Al massimo 5 righe per task: stato, «File toccati» occupati adesso (branch o
 PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 
+- **TASK-578 — I concorsi fuori dall'app** · riaperto il 2026-12-22
+  (scelta dell'utente): il concorso di novembre sul server è scaduto e mai
+  chiuso (scelta dell'utente: chiuderlo o lasciarlo), la frase della privacy
+  nomina ancora i concorsi. Prima: il Coordinatore conferma cosa è già
+  fatto. File: — · `tasks/TASK-578.md`
+- **TASK-589 — Sito: testi che non corrispondono più all'app** · riaperto
+  il 2026-12-22 (scelta dell'utente): manca il «Try it» 21 km (B4),
+  `site/tools/make_drawings.py` non gira sui dati di oggi; ridisegna le
+  rotte del sito, proposta nel task file. File: — · `tasks/TASK-589.md`
+- **TASK-500 — L'app si apre prima** · riaperto il 2026-12-22 (scelta
+  dell'utente): il blocco di ~1,7 s dopo l'animazione intera (2 aperture
+  su 5 nel simulatore) non è mai stato controllato sull'iPhone; va
+  misurato sulla build di oggi. File: — · `tasks/TASK-500.md`
+- **TASK-606 — Le prove dell'API dentro il limite** · riaperto il
+  2026-12-22 (scelta dell'utente): `timeout-minutes` da 35 a 25 in una PR
+  sua, dopo una settimana di giri di `main` (dal 12-16), se la parte
+  peggiore resta sotto ~16 minuti. File: — · `tasks/TASK-606.md`
 - **TASK-630 — «My setup»: una nota fissa per esercizio della palestra** ·
   nessuna ADR (solo sul telefono, per account); parte 0 chiusa il 2026-12-21;
   A (#2392, riga in «History») in `main` 50f22f2b, spenta. Prossimo: B

@@ -1,6 +1,6 @@
 # TASK-578 — I concorsi fuori dall'app
 
-**Stato**: Done · app in `main` il 2026-12-07 (#2180, `63d3b8cb`) · restano l'OTA e la chiusura del vecchio concorso sul server (Coordinatore, col sì dell'utente), la prova sul telefono e i testi della privacy (sotto, «Che cosa resta»)
+**Stato**: Riaperto il 2026-12-22 (vedi «Riaperto il 2026-12-22» in fondo) · prima: Done · app in `main` il 2026-12-07 (#2180, `63d3b8cb`) · restano l'OTA e la chiusura del vecchio concorso sul server (Coordinatore, col sì dell'utente), la prova sul telefono e i testi della privacy (sotto, «Che cosa resta»)
 **Fase**: 5 · **Branch**: `feat/TASK-578-contests-off` (codice), `docs/TASK-578-part-0` (documenti)
 **Dipende da**: TASK-299 (il primo concorso), TASK-343 (le sfide del mese)
 **ADR**: ADR-0453 (rovescia, per l'app, ADR-0260 e ADR-0296)
@@ -264,3 +264,7 @@ quel concorso (Coordinatore, ognuno col sì dell'utente; l'OTA dopo il passo
 46 del server); la prova sul telefono dopo l'OTA; la frase della campanella
 nell'informativa sulla privacy (proposta, non pubblicata); la cancellazione
 vera del codice e degli endpoint, in task a parte.
+
+## Riaperto il 2026-12-22
+
+Riaperto su scelta dell'utente («riapri le task chiuse ma non finite»). Lavoro rimasto, da «Che cosa resta»: (1) il concorso `352727ce…` scaduto il 2026-11-29 e mai chiuso: scelta dell'utente fra chiuderlo e lasciarlo, poi passo del Coordinatore (rileggere `standings` prima); (2) la frase della campanella nell'informativa (sito EN/IT e copia nell'app) senza «contest»/«concorso», testi da approvare; (3) lo sguardo in App Store Connect e Play sugli eventi dei concorsi. Prima di partire: il Coordinatore conferma cosa è già stato fatto dopo il 2026-12-07.

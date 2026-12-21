@@ -42,8 +42,9 @@ esercizi nuovi per le spalle ai cavi.
 6. Testi «Tips» / «Make it easier»: l'utente li approva **in chiaro, a
    lotti per gruppo muscolare**. Spalle e i due titoli: «Sì, approvo»
    (2026-12-21). Petto: «Sì, approvo» (2026-12-22). Schiena: «Sì, approvo»
-   (2026-12-22). Gambe: «Sì, approvo» (2026-12-22). Braccia e core
-   mostrati il 2026-12-22, in attesa
+   (2026-12-22). Gambe: «Sì, approvo» (2026-12-22). Braccia e core: «Sì,
+   approvo» (2026-12-22). Corpo intero e cardio mostrati il 2026-12-22, in
+   attesa
    del sì; poi petto, schiena, gambe, braccia, core, corpo intero, cardio.
 
 I testi approvati e quelli in attesa sono in
@@ -108,7 +109,7 @@ codice.
 ## Dove si riparte
 
 2026-12-21: parte 0 aperta. Approvati nomi e guide; in attesa il sì sui
-testi di braccia e core (23 esercizi); spalle, titoli, petto, schiena e
-gambe approvati. Bozze di lavoro nel
+testi di corpo intero e cardio (21 esercizi, ultimo lotto); tutti gli
+altri gruppi approvati. Bozze di lavoro nel
 checkout principale, `out/gym-guide-cables/`. Prossimo: gli altri gruppi
 muscolari, poi la lista file di A al Coordinatore.

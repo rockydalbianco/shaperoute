@@ -473,7 +473,7 @@ T1 | Place the pad just above your knees. | Metti il cuscino appena sopra le gin
 T2 | Pause for a second at the top and at the bottom. | Fermati un secondo in alto e in basso. | Halte oben und unten jeweils eine Sekunde. | Marquez une seconde en haut et en bas. | Haz una pausa de un segundo arriba y abajo.
 E | Use less weight and a smaller movement. | Usa meno peso e un movimento più piccolo. | Nimm weniger Gewicht und eine kleinere Bewegung. | Prenez moins de charge et un mouvement plus petit. | Usa menos peso y un recorrido más pequeño.
 
-# Parte B — braccia e core (mostrati il 2026-12-22, in attesa del sì)
+# Parte B — braccia e core (approvati dall'utente il 2026-12-22, «Sì, approvo»)
 
 Order: en | it | de | fr | es. T1, T2 = tips; E = make it easier.
 
@@ -591,3 +591,112 @@ E | Sit higher, with your knees less bent. | Stai più in alto, con le ginocchia
 T1 | Keep your shoulders over your hands. | Tieni le spalle sopra le mani. | Halte die Schultern über den Händen. | Gardez les épaules au-dessus des mains. | Mantén los hombros sobre las manos.
 T2 | Keep your hips low, in line with your back. | Tieni il bacino basso, in linea con la schiena. | Halte die Hüfte tief, in Linie mit dem Rücken. | Gardez le bassin bas, aligné avec le dos. | Mantén la cadera baja, en línea con la espalda.
 E | Step your feet forward one at a time, or put your hands on a bench. | Porta avanti un piede alla volta, o metti le mani su una panca. | Setz die Füße einzeln nach vorn oder stütz die Hände auf eine Bank. | Avancez un pied à la fois, ou posez les mains sur un banc. | Adelanta un pie cada vez, o pon las manos en un banco.
+
+# Parte B — corpo intero e cardio (mostrati il 2026-12-22, in attesa del sì)
+
+Order: en | it | de | fr | es. T1, T2 = tips; E = make it easier.
+
+## power_clean
+T1 | Keep the bar close to your body all the way up. | Tieni il bilanciere vicino al corpo per tutta la salita. | Halte die Stange den ganzen Weg nach oben nah am Körper. | Gardez la barre près du corps pendant toute la montée. | Mantén la barra cerca del cuerpo durante toda la subida.
+T2 | Jump with your legs first: the arms pull last. | Salta prima con le gambe: le braccia tirano per ultime. | Spring zuerst mit den Beinen: Die Arme ziehen zuletzt. | Sautez d'abord avec les jambes : les bras tirent en dernier. | Salta primero con las piernas: los brazos tiran al final.
+E | Start with the bar at knee height and a light weight. | Parti con il bilanciere all'altezza delle ginocchia e poco peso. | Beginne mit der Stange auf Kniehöhe und wenig Gewicht. | Partez avec la barre à hauteur de genou et une charge légère. | Empieza con la barra a la altura de las rodillas y poco peso.
+
+## snatch
+T1 | Use a wide grip and keep your arms long until you jump. | Usa una presa larga e tieni le braccia distese fino al salto. | Greif weit und halte die Arme bis zum Sprung lang. | Prenez une prise large et gardez les bras tendus jusqu'au saut. | Usa un agarre ancho y mantén los brazos estirados hasta el salto.
+T2 | Catch the bar with your arms locked over your head. | Ricevi il bilanciere a braccia bloccate sopra la testa. | Fang die Stange mit gestreckten Armen über dem Kopf. | Recevez la barre bras verrouillés au-dessus de la tête. | Recibe la barra con los brazos bloqueados sobre la cabeza.
+E | Learn it with a stick or the empty bar. | Imparalo con un bastone o con il bilanciere scarico. | Lerne es mit einem Stab oder der leeren Stange. | Apprenez-le avec un bâton ou la barre à vide. | Apréndelo con un palo o con la barra sin peso.
+
+## kettlebell_swing
+T1 | The power comes from your hips, not your arms. | La forza viene dalle anche, non dalle braccia. | Die Kraft kommt aus der Hüfte, nicht aus den Armen. | La force vient des hanches, pas des bras. | La fuerza viene de las caderas, no de los brazos.
+T2 | Let the kettlebell rise to chest height, no higher. | Lascia salire il kettlebell fino al petto, non oltre. | Lass die Kettlebell bis auf Brusthöhe steigen, nicht höher. | Laissez la kettlebell monter à hauteur de poitrine, pas plus. | Deja subir la kettlebell hasta el pecho, no más.
+E | Use a lighter kettlebell and a smaller swing. | Usa un kettlebell più leggero e un'oscillazione più piccola. | Nimm eine leichtere Kettlebell und einen kleineren Schwung. | Prenez une kettlebell plus légère et un balancé plus petit. | Usa una kettlebell más ligera y un balanceo más pequeño.
+
+## farmer_carry
+T1 | Stand tall with your shoulders back and down. | Stai dritto con le spalle indietro e basse. | Steh aufrecht mit den Schultern hinten und unten. | Tenez-vous droit, épaules en arrière et basses. | Mantente erguido con los hombros atrás y bajos.
+T2 | Take short, quick steps. | Fai passi corti e rapidi. | Mach kurze, schnelle Schritte. | Faites des pas courts et rapides. | Da pasos cortos y rápidos.
+E | Use lighter weights and walk a shorter distance. | Usa pesi più leggeri e cammina per un tratto più breve. | Nimm leichtere Gewichte und geh eine kürzere Strecke. | Prenez des charges plus légères et marchez moins loin. | Usa pesos más ligeros y camina una distancia más corta.
+
+## burpee
+T1 | Keep your abs tight when you jump your feet back. | Tieni gli addominali contratti quando porti i piedi indietro. | Halte den Bauch fest, wenn du die Füße nach hinten springst. | Gardez les abdominaux serrés en lançant les pieds en arrière. | Mantén el abdomen firme al llevar los pies atrás.
+T2 | Find a steady rhythm you can keep. | Trova un ritmo costante che riesci a tenere. | Finde einen gleichmäßigen Rhythmus, den du halten kannst. | Trouvez un rythme régulier que vous pouvez tenir. | Busca un ritmo constante que puedas mantener.
+E | Step your feet back one at a time and skip the jump. | Porta indietro un piede alla volta e salta il salto finale. | Setz die Füße einzeln zurück und lass den Sprung weg. | Reculez un pied à la fois et supprimez le saut. | Lleva atrás un pie cada vez y no hagas el salto.
+
+## box_jump
+T1 | Land softly with your whole foot on the box. | Atterra morbido con tutto il piede sul box. | Lande weich mit dem ganzen Fuß auf der Box. | Atterrissez en douceur, tout le pied sur la box. | Aterriza suave con todo el pie en el cajón.
+T2 | Step down instead of jumping down. | Scendi con un passo invece di saltare giù. | Steig runter, statt runterzuspringen. | Redescendez en marchant plutôt qu'en sautant. | Baja con un paso en lugar de saltar.
+E | Use a lower box, or step up onto it. | Usa un box più basso, o sali con un passo. | Nimm eine niedrigere Box oder steig hinauf. | Utilisez une box plus basse, ou montez-y en marchant. | Usa un cajón más bajo, o sube con un paso.
+
+## battle_ropes
+T1 | Bend your knees and keep your back straight. | Piega le ginocchia e tieni la schiena dritta. | Beug die Knie und halte den Rücken gerade. | Pliez les genoux et gardez le dos droit. | Flexiona las rodillas y mantén la espalda recta.
+T2 | Make waves that reach the anchor. | Fai onde che arrivano fino all'ancoraggio. | Mach Wellen, die bis zur Verankerung laufen. | Faites des vagues qui arrivent jusqu'à l'ancrage. | Haz ondas que lleguen hasta el anclaje.
+E | Stand closer to the anchor and make smaller waves. | Stai più vicino all'ancoraggio e fai onde più piccole. | Steh näher an der Verankerung und mach kleinere Wellen. | Rapprochez-vous de l'ancrage et faites des vagues plus petites. | Colócate más cerca del anclaje y haz ondas más pequeñas.
+
+## treadmill
+T1 | Clip the safety key to your clothes. | Aggancia la chiave di sicurezza ai vestiti. | Befestige den Sicherheitsclip an deiner Kleidung. | Accrochez la clé de sécurité à vos vêtements. | Engancha la llave de seguridad a la ropa.
+T2 | Look ahead, not down at your feet. | Guarda avanti, non i piedi. | Schau nach vorn, nicht auf die Füße. | Regardez devant vous, pas vos pieds. | Mira al frente, no a los pies.
+E | Walk fast on a slight incline instead of running. | Cammina veloce con una leggera pendenza invece di correre. | Geh zügig mit leichter Steigung, statt zu laufen. | Marchez vite avec une légère pente au lieu de courir. | Camina rápido con una ligera pendiente en lugar de correr.
+
+## curved_treadmill
+T1 | You set the speed: step further forward to go faster. | La velocità la decidi tu: più avanti appoggi, più vai veloce. | Du bestimmst das Tempo: Tritt weiter vorn auf, um schneller zu werden. | C'est vous qui réglez la vitesse : posez le pied plus en avant pour accélérer. | La velocidad la marcas tú: pisa más adelante para ir más rápido.
+T2 | Take short steps and stay in the middle of the curve. | Fai passi corti e resta al centro della curva. | Mach kurze Schritte und bleib in der Mitte der Kurve. | Faites des pas courts et restez au milieu de la courbe. | Da pasos cortos y quédate en el centro de la curva.
+E | Start by walking, with your hands on the rails. | Inizia camminando, con le mani sui corrimano. | Beginne im Gehen, mit den Händen an den Holmen. | Commencez en marchant, les mains sur les barres. | Empieza caminando, con las manos en las barras.
+
+## exercise_bike
+T1 | Set the saddle at hip height when you stand beside it. | Regola la sella all'altezza dell'anca quando sei in piedi accanto. | Stell den Sattel auf Hüfthöhe ein, wenn du daneben stehst. | Réglez la selle à hauteur de hanche quand vous êtes debout à côté. | Ajusta el sillín a la altura de la cadera cuando estás de pie al lado.
+T2 | Keep your knee slightly bent at the bottom of the pedal stroke. | Tieni il ginocchio leggermente piegato nel punto più basso della pedalata. | Halte das Knie am tiefsten Punkt der Pedalumdrehung leicht gebeugt. | Gardez le genou légèrement fléchi en bas du coup de pédale. | Mantén la rodilla un poco flexionada en el punto más bajo del pedaleo.
+E | Lower the resistance and pedal at an easy pace. | Abbassa la resistenza e pedala a ritmo tranquillo. | Senke den Widerstand und tritt in lockerem Tempo. | Baissez la résistance et pédalez à un rythme tranquille. | Baja la resistencia y pedalea a un ritmo suave.
+
+## spin_bike
+T1 | Tighten the straps over your feet. | Stringi le cinghie sui piedi. | Zieh die Riemen über den Füßen fest. | Serrez les sangles sur les pieds. | Aprieta las correas sobre los pies.
+T2 | Add resistance before you stand on the pedals. | Aumenta la resistenza prima di alzarti sui pedali. | Erhöhe den Widerstand, bevor du aus dem Sattel gehst. | Ajoutez de la résistance avant de vous mettre en danseuse. | Sube la resistencia antes de ponerte de pie sobre los pedales.
+E | Stay seated and keep the resistance light. | Resta seduto e tieni la resistenza leggera. | Bleib sitzen und halte den Widerstand leicht. | Restez assis et gardez une résistance légère. | Quédate sentado y mantén una resistencia ligera.
+
+## recumbent_bike
+T1 | Slide the seat so your knee stays slightly bent. | Regola il sedile così il ginocchio resta leggermente piegato. | Schieb den Sitz so, dass das Knie leicht gebeugt bleibt. | Réglez le siège pour garder le genou légèrement fléchi. | Ajusta el asiento para que la rodilla quede un poco flexionada.
+T2 | Keep your back against the backrest. | Tieni la schiena contro lo schienale. | Halte den Rücken an der Lehne. | Gardez le dos contre le dossier. | Mantén la espalda contra el respaldo.
+E | Lower the resistance and pedal at an easy pace. | Abbassa la resistenza e pedala a ritmo tranquillo. | Senke den Widerstand und tritt in lockerem Tempo. | Baissez la résistance et pédalez à un rythme tranquille. | Baja la resistencia y pedalea a un ritmo suave.
+
+## air_bike
+T1 | The harder you push, the harder it gets: start slowly. | Più spingi, più diventa dura: parti piano. | Je stärker du trittst, desto schwerer wird es: Fang langsam an. | Plus vous poussez, plus c'est dur : partez doucement. | Cuanto más empujas, más duro se pone: empieza despacio.
+T2 | Push and pull with your arms as well as your legs. | Spingi e tira con le braccia oltre che con le gambe. | Drück und zieh auch mit den Armen, nicht nur mit den Beinen. | Poussez et tirez avec les bras autant qu'avec les jambes. | Empuja y tira con los brazos además de con las piernas.
+E | Use only your legs and keep your hands still. | Usa solo le gambe, con le mani ferme. | Nimm nur die Beine und lass die Hände ruhen. | Utilisez seulement les jambes, les mains au repos. | Usa solo las piernas, con las manos quietas.
+
+## elliptical
+T1 | Stand tall: don't lean on the handles. | Stai dritto: non appoggiarti alle maniglie. | Steh aufrecht: Stütz dich nicht auf die Griffe. | Tenez-vous droit : ne vous appuyez pas sur les poignées. | Mantente erguido: no te apoyes en los agarres.
+T2 | Keep your whole foot on the pedal. | Tieni tutto il piede sul pedale. | Halte den ganzen Fuß auf dem Pedal. | Gardez tout le pied sur la pédale. | Mantén todo el pie en el pedal.
+E | Lower the resistance and hold the fixed handles. | Abbassa la resistenza e tieniti alle maniglie fisse. | Senke den Widerstand und halte dich an den festen Griffen. | Baissez la résistance et tenez les poignées fixes. | Baja la resistencia y sujétate a los agarres fijos.
+
+## rowing_machine
+T1 | Push with your legs first, then lean back, then pull. | Spingi prima con le gambe, poi inclina il busto, poi tira. | Drück zuerst mit den Beinen, dann lehn dich zurück, dann zieh. | Poussez d'abord avec les jambes, puis basculez le buste, puis tirez. | Empuja primero con las piernas, luego inclina el tronco y después tira.
+T2 | Come forward slowly: twice as long as the pull. | Torna avanti lentamente: il doppio del tempo della tirata. | Roll langsam vor: doppelt so lang wie der Zug. | Revenez lentement : deux fois plus longtemps que la traction. | Vuelve despacio: el doble de tiempo que el tirón.
+E | Set the damper low and row at an easy pace. | Metti la resistenza bassa e voga a ritmo tranquillo. | Stell den Widerstand niedrig und rudere in lockerem Tempo. | Réglez la résistance bas et ramez à un rythme tranquille. | Pon la resistencia baja y rema a un ritmo suave.
+
+## ski_machine
+T1 | Bend at the hips as you pull the handles down. | Piegati dalle anche mentre tiri giù le maniglie. | Beug dich aus der Hüfte, während du die Griffe nach unten ziehst. | Fléchissez les hanches en tirant les poignées vers le bas. | Flexiona las caderas al tirar de los agarres hacia abajo.
+T2 | Finish with your hands beside your thighs. | Finisci con le mani accanto alle cosce. | Ende mit den Händen neben den Oberschenkeln. | Finissez les mains à côté des cuisses. | Termina con las manos junto a los muslos.
+E | Pull with one arm at a time, at an easy pace. | Tira con un braccio alla volta, a ritmo tranquillo. | Zieh abwechselnd mit einem Arm, in lockerem Tempo. | Tirez un bras à la fois, à un rythme tranquille. | Tira con un brazo cada vez, a un ritmo suave.
+
+## stair_climber
+T1 | Stand tall and put your whole foot on each step. | Stai dritto e appoggia tutto il piede su ogni gradino. | Steh aufrecht und setz den ganzen Fuß auf jede Stufe. | Tenez-vous droit et posez tout le pied sur chaque marche. | Mantente erguido y apoya todo el pie en cada escalón.
+T2 | Touch the rails lightly: don't hang on them. | Sfiora i corrimano: non appenderti. | Berühr die Holme nur leicht: Häng dich nicht daran. | Effleurez les rampes : ne vous y suspendez pas. | Roza las barandillas: no te cuelgues de ellas.
+E | Lower the speed and hold the rails. | Abbassa la velocità e tieniti ai corrimano. | Senke das Tempo und halte dich an den Holmen fest. | Baissez la vitesse et tenez les rampes. | Baja la velocidad y sujétate a las barandillas.
+
+## stepper
+T1 | Don't let the pedals hit the bottom. | Non far arrivare i pedali a fine corsa. | Lass die Pedale nicht unten anschlagen. | Ne laissez pas les pédales arriver en butée. | No dejes que los pedales lleguen al tope.
+T2 | Keep your weight on your heels. | Tieni il peso sui talloni. | Halte das Gewicht auf den Fersen. | Gardez le poids sur les talons. | Mantén el peso en los talones.
+E | Take shorter steps at a lower resistance. | Fai passi più corti con meno resistenza. | Mach kürzere Schritte bei weniger Widerstand. | Faites des pas plus courts avec moins de résistance. | Da pasos más cortos con menos resistencia.
+
+## vertical_climber
+T1 | Move the opposite arm and leg together. | Muovi insieme braccio e gamba opposti. | Beweg jeweils den gegenüberliegenden Arm und das Bein zusammen. | Bougez ensemble le bras et la jambe opposés. | Mueve a la vez el brazo y la pierna contrarios.
+T2 | Keep your hips close to the machine. | Tieni il bacino vicino alla macchina. | Halte die Hüfte nah am Gerät. | Gardez le bassin près de la machine. | Mantén la cadera cerca de la máquina.
+E | Take short steps and hold the fixed handles. | Fai passi corti e tieniti alle maniglie fisse. | Mach kurze Schritte und halte dich an den festen Griffen. | Faites des pas courts et tenez les poignées fixes. | Da pasos cortos y sujétate a los agarres fijos.
+
+## arm_ergometer
+T1 | Set the seat so the crank is at shoulder height. | Regola il sedile così la manovella è all'altezza delle spalle. | Stell den Sitz so ein, dass die Kurbel auf Schulterhöhe ist. | Réglez le siège pour avoir la manivelle à hauteur d'épaules. | Ajusta el asiento para que la manivela quede a la altura de los hombros.
+T2 | Keep your elbows slightly bent at the far point. | Tieni i gomiti leggermente piegati nel punto più lontano. | Halte die Ellbogen am fernsten Punkt leicht gebeugt. | Gardez les coudes légèrement fléchis au point le plus éloigné. | Mantén los codos un poco flexionados en el punto más alejado.
+E | Lower the resistance and turn at an easy pace. | Abbassa la resistenza e gira a ritmo tranquillo. | Senke den Widerstand und kurble in lockerem Tempo. | Baissez la résistance et tournez à un rythme tranquille. | Baja la resistencia y gira a un ritmo suave.
+
+## jump_rope
+T1 | Turn the rope with your wrists, not your arms. | Gira la corda con i polsi, non con le braccia. | Dreh das Seil aus den Handgelenken, nicht aus den Armen. | Tournez la corde avec les poignets, pas avec les bras. | Gira la cuerda con las muñecas, no con los brazos.
+T2 | Jump low: just enough to clear the rope. | Salta basso: quanto basta per far passare la corda. | Spring flach: gerade hoch genug für das Seil. | Sautez bas : juste assez pour laisser passer la corde. | Salta bajo: lo justo para que pase la cuerda.
+E | Jump without the rope, or step over it one foot at a time. | Salta senza corda, o passala un piede alla volta. | Spring ohne Seil oder steig mit einem Fuß nach dem anderen darüber. | Sautez sans corde, ou passez-la un pied à la fois. | Salta sin cuerda, o pásala con un pie cada vez.

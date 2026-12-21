@@ -46,6 +46,13 @@ test("start, samples, stop: the summary, and the file with the place in its name
   expect(summary).toHaveTextContent(
     /Lean: left 20\.0° · right 20\.0° · 2 changes of side/,
   );
+  // Every sport's numbers of the recording, one line each.
+  const sports = screen.getByTestId("headphone-motion-sports");
+  expect(sports).toHaveTextContent(/By sport \(provisional thresholds\):/);
+  expect(sports).toHaveTextContent(/ski: turns \d+, /);
+  expect(sports).toHaveTextContent(/gym: reps 0, /);
+  expect(sports).toHaveTextContent(/paraglide: turnedLeftDeg 0, /);
+  expect(sports).not.toHaveTextContent(/flow: /);
   await fireEvent.press(screen.getByRole("button", { name: "Share CSV" }));
   expect(share).toHaveBeenCalledTimes(1);
   expect(share).toHaveBeenCalledWith(
@@ -75,6 +82,7 @@ test("no samples: a summary of zeros and nothing to share", async () => {
     /0 samples in 0\.0 s/,
   );
   expect(screen.queryByRole("button", { name: "Share CSV" })).toBeNull();
+  expect(screen.queryByTestId("headphone-motion-sports")).toBeNull();
 });
 
 test("leaving the screen stops the sensors and its listeners", async () => {

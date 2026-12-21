@@ -18,6 +18,7 @@ import {
 } from "../theme/tokens";
 import { Tap } from "../ui/Tap";
 import { csvFileName, motionCsv, type TrialPlace } from "./csv";
+import { reportLines, sportReport } from "./sports/report";
 import { type MotionSummary, summaryOf } from "./summary";
 
 /** The numbers on the screen change once every this many samples. */
@@ -68,6 +69,10 @@ export function HeadphoneMotionTrial({
     null,
   );
   const [summary, setSummary] = useState<MotionSummary | null>(null);
+  // What each sport's calculation says of the recording (part B): its
+  // thresholds are provisional, so the numbers are here to be compared
+  // with what was really done.
+  const [sports, setSports] = useState<readonly string[]>([]);
   const samples = useRef<HeadphoneSample[]>([]);
   const startedAt = useRef<Date>(now());
 
@@ -92,6 +97,7 @@ export function HeadphoneMotionTrial({
     samples.current = [];
     startedAt.current = now();
     setSummary(null);
+    setSports([]);
     setLive(null);
     const started = motion.start();
     setRefused(!started);
@@ -101,6 +107,8 @@ export function HeadphoneMotionTrial({
     motion.stop();
     setRecording(false);
     setSummary(summaryOf(samples.current));
+    // Without the flow's line: the summary above has it.
+    setSports(reportLines(sportReport(samples.current)).slice(1));
   };
 
   const permission = motion.permission();
@@ -167,6 +175,16 @@ export function HeadphoneMotionTrial({
           <Text style={styles.words}>
             {`Peak ${decimal(summary.peakG)} g · read from: ${summary.sides.join(", ") || "none"}`}
           </Text>
+          {summary.count > 0 && (
+            <View style={styles.summary} testID="headphone-motion-sports">
+              <Text style={styles.note}>By sport (provisional thresholds):</Text>
+              {sports.map((line) => (
+                <Text key={line} style={styles.note}>
+                  {line}
+                </Text>
+              ))}
+            </View>
+          )}
           {summary.count > 0 && (
             <Tap
               style={styles.main}

@@ -76,7 +76,7 @@ MuW non dà consigli medici.»
 | Zona | Esercizi |
 |---|---|
 | Spalla | Rotazione esterna con elastico · Rotazione interna con elastico · Aperture con elastico (pull-apart) · Scivolamenti al muro · Y-T-W a pancia in giù · Allungamento del braccio al petto |
-| Ginocchio | Wall sit · Ponte glutei · Discesa dal gradino su una gamba · Estensione finale del ginocchio con elastico · Conchiglia (clamshell) · Equilibrio su una gamba |
+| Ginocchio | Sedia al muro (wall sit) · Ponte glutei · Discesa dal gradino su una gamba · Estensione finale del ginocchio con elastico · Conchiglia (clamshell) · Equilibrio su una gamba |
 | Schiena bassa | Gatto-mucca · Bird dog · Dead bug · Ponte glutei · Plank laterale · Posizione del bambino |
 | Caviglia | Sollevamenti sui polpacci · Equilibrio su una gamba · Cerchi con la caviglia · Flessione del piede con elastico · Camminata su talloni e punte · Allungamento del polpaccio |
 | Anca | Conchiglia (clamshell) · Cambio 90/90 · Allungamento del flessore dell'anca · Passi laterali con elastico · Fire hydrant · Ponte glutei su una gamba |
@@ -85,7 +85,7 @@ Esistono già come figure: wall sit, plank laterale, sollevamenti sui
 polpacci. Quasi tutti gli altri chiedono una figura nuova: è la parte più
 lunga della B.
 
-## Testi — blocco 1: la sezione e i consigli (proposti il 2026-12-21, in attesa)
+## Testi — blocco 1: la sezione e i consigli (approvati dall'utente il 2026-12-21: «Sì, approvo»)
 
 | # | en | it | de | fr | es | Dove |
 |---|---|---|---|---|---|---|
@@ -110,6 +110,45 @@ lunga della B.
 | T19 | A little every week: two short routines beat one long one now and then. | Un po' ogni settimana: due routine brevi valgono più di una lunga ogni tanto. | Jede Woche ein wenig: Zwei kurze Routinen sind besser als ab und zu eine lange. | Un peu chaque semaine : deux routines courtes valent mieux qu'une longue de temps en temps. | Un poco cada semana: dos rutinas cortas valen más que una larga de vez en cuando. | consiglio 6 |
 | T20 | If you feel pain, see a doctor or a physiotherapist. MuW does not give medical advice. | Se hai dolore, senti un medico o un fisioterapista. MuW non dà consigli medici. | Bei Schmerzen wende dich an eine Ärztin, einen Arzt oder die Physiotherapie. MuW gibt keine medizinischen Ratschläge. | En cas de douleur, consulte un médecin ou un kinésithérapeute. MuW ne donne pas de conseils médicaux. | Si sientes dolor, consulta a un médico o a un fisioterapeuta. MuW no da consejos médicos. | riga fissa, in fondo alla scheda e a ogni routine |
 
+
+## Testi — blocco 2: i nomi degli esercizi e le due guide del catalogo (proposti il 2026-12-21, in attesa)
+
+Già tradotti e riusati così come sono: «Glute bridge», «Wall sit» (it
+«Sedia al muro»), «Side plank», «Standing calf raise» (catalogo palestra);
+«Calf stretch», «Hip flexor stretch», «Child's pose» (stretching). N1 e N2
+sono anche i nomi nel catalogo della palestra (parte A). Le righe «come si
+fa» degli altri esercizi arrivano con le schermate della parte B.
+
+| # | en | it | de | fr | es |
+|---|---|---|---|---|---|
+| N1 | Shoulder internal rotation | Rotazione interna della spalla | Schulter-Innenrotation | Rotation interne de l'épaule | Rotación interna de hombro |
+| N2 | Shoulder external rotation | Rotazione esterna della spalla | Schulter-Außenrotation | Rotation externe de l'épaule | Rotación externa de hombro |
+| N3 | Band pull-apart | Aperture con elastico | Band Pull-Apart | Écarté à l'élastique | Aperturas con banda |
+| N4 | Wall slide | Scivolamenti al muro | Wall Slides | Glissés au mur | Deslizamientos en la pared |
+| N5 | Prone Y-T-W | Y-T-W a pancia in giù | Y-T-W in Bauchlage | Y-T-W sur le ventre | Y-T-W boca abajo |
+| N6 | Cross-body shoulder stretch | Allungamento della spalla al petto | Schulterdehnung vor der Brust | Étirement de l'épaule bras croisé | Estiramiento de hombro cruzado |
+| N7 | Single-leg step-down | Discesa dal gradino su una gamba | Einbeiniger Step-Down | Descente de marche sur une jambe | Descenso de escalón a una pierna |
+| N8 | Terminal knee extension | Estensione finale del ginocchio | Terminale Kniestreckung | Extension terminale du genou | Extensión terminal de rodilla |
+| N9 | Clamshell | Conchiglia | Muschel | Clamshell | Almeja |
+| N10 | Single-leg balance | Equilibrio su una gamba | Einbeinstand | Équilibre sur une jambe | Equilibrio a una pierna |
+| N11 | Cat-cow | Gatto-mucca | Katze-Kuh | Chat-vache | Gato-vaca |
+| N12 | Bird dog | Bird dog | Bird Dog | Bird dog | Bird dog |
+| N13 | Dead bug | Dead bug | Dead Bug | Dead bug | Dead bug |
+| N14 | Ankle circles | Cerchi con la caviglia | Fußkreisen | Cercles de cheville | Círculos de tobillo |
+| N15 | Band ankle dorsiflexion | Flessione del piede con elastico | Fußheben mit Band | Flexion du pied à l'élastique | Flexión dorsal del tobillo con banda |
+| N16 | Heel and toe walk | Camminata su talloni e punte | Fersen- und Zehengang | Marche sur talons et pointes | Caminar de talones y de puntas |
+| N17 | 90/90 hip switch | Cambio 90/90 | 90/90-Hüftwechsel | Rotation de hanches 90/90 | Cambio de cadera 90/90 |
+| N18 | Lateral band walk | Passi laterali con elastico | Seitwärtsschritte mit Band | Pas latéraux à l'élastique | Pasos laterales con banda |
+| N19 | Fire hydrant | Fire hydrant | Fire Hydrant | Fire hydrant | Hidrante |
+| N20 | Single-leg glute bridge | Ponte glutei su una gamba | Einbeinige Glute Bridge | Pont fessier sur une jambe | Puente de glúteos a una pierna |
+| G1 | Fix a band at elbow height and stand side-on, working arm nearest to it, elbow bent 90° at your side. | Fissa un elastico all'altezza del gomito e mettiti di fianco, il braccio che lavora dal lato dell'elastico, gomito a 90° contro il fianco. | Befestige ein Band auf Ellbogenhöhe und stell dich seitlich, der arbeitende Arm am Band, Ellbogen 90° am Körper. | Fixe un élastique à hauteur du coude et place-toi de profil, le bras qui travaille côté élastique, coude à 90° contre le flanc. | Fija una banda a la altura del codo y ponte de lado, el brazo que trabaja junto a la banda, codo a 90° pegado al costado. |
+| G2 | Pull your hand in across your belly, elbow glued to your side. | Porta la mano verso la pancia, il gomito resta incollato al fianco. | Zieh die Hand vor den Bauch, der Ellbogen bleibt am Körper. | Ramène la main vers le ventre, le coude reste collé au flanc. | Lleva la mano hacia el abdomen, el codo sigue pegado al costado. |
+| G3 | Let it go back slowly. | Torna indietro piano. | Geh langsam zurück. | Reviens lentement. | Vuelve despacio. |
+| G4 | Light resistance: your body must not twist. | Resistenza leggera: il busto non deve ruotare. | Leichter Widerstand: Der Oberkörper dreht nicht mit. | Résistance légère : le buste ne doit pas tourner. | Resistencia ligera: el tronco no debe girar. |
+| G5 | Fix a band at elbow height and stand side-on, working arm farthest from it, elbow bent 90° at your side. | Fissa un elastico all'altezza del gomito e mettiti di fianco, il braccio che lavora dal lato opposto, gomito a 90° contro il fianco. | Befestige ein Band auf Ellbogenhöhe und stell dich seitlich, der arbeitende Arm vom Band abgewandt, Ellbogen 90° am Körper. | Fixe un élastique à hauteur du coude et place-toi de profil, le bras qui travaille du côté opposé, coude à 90° contre le flanc. | Fija una banda a la altura del codo y ponte de lado, el brazo que trabaja en el lado opuesto, codo a 90° pegado al costado. |
+| G6 | Turn your hand outward, away from your belly, elbow glued to your side. | Ruota la mano verso l'esterno, lontano dalla pancia, il gomito resta incollato al fianco. | Dreh die Hand nach außen, weg vom Bauch, der Ellbogen bleibt am Körper. | Tourne la main vers l'extérieur, loin du ventre, le coude reste collé au flanc. | Gira la mano hacia fuera, lejos del abdomen, el codo sigue pegado al costado. |
+| G7 | Come back slowly. | Torna indietro piano. | Geh langsam zurück. | Reviens lentement. | Vuelve despacio. |
+| G8 | Light resistance: stop if your shoulder pinches. | Resistenza leggera: fermati se la spalla pizzica. | Leichter Widerstand: Hör auf, wenn es in der Schulter zwickt. | Résistance légère : arrête si l'épaule pince. | Resistencia ligera: para si el hombro pellizca. |
 
 ## Parti
 

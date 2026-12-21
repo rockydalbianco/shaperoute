@@ -196,6 +196,11 @@ della palestra: `gym/catalog.ts`, `gym/moves.ts`, `gym/muscles.ts`,
 `gym/guides/*.ts`, `services/api/shaperoute_api/gym_catalog.py`,
 `packages/shared-types/fixtures/gym-exercises.json`.
 
+«Turno catalogo» (Coordinatore, 2026-12-21): questi file si toccano uno
+alla volta, il turno si chiede quando la parte A è pronta. TASK-636 (scheda
+dell'esercizio più ricca + quattro esercizi di spalle ai cavi) lavora sugli
+stessi file; le due rotazioni della spalla restano di TASK-634.
+
 ## Fuori scope
 
 - Programmi di riabilitazione dopo un infortunio, diagnosi, domande sul

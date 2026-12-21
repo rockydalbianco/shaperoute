@@ -5620,6 +5620,25 @@ export const ES: Table = {
   "Added up from your plan as you wrote it. Ticks clear on Monday.":
     "Sumado de tu plan, tal como lo escribiste. Las marcas se borran el lunes.",
   // end of TASK-637
+  // TASK-624 B: the body measurements on the weight page (approved 2026-12-18)
+  Measurements: "Medidas",
+  "Waist@@measure": "Cintura",
+  "Hips@@measure": "Cadera",
+  "Chest@@measure": "Pecho",
+  "Arm@@measure": "Brazo",
+  "Thigh@@measure": "Muslo",
+  "Add measurements": "Añadir medidas",
+  "No measurements yet": "Aún no hay medidas",
+  "Write only the ones you want.": "Escribe solo las que quieras.",
+  "Write a measurement between {min} and {max}.":
+    "Escribe una medida entre {min} y {max}.",
+  "Since your first measurement, {date}": "Desde tu primera medida, {date}",
+  "One measurement so far: the line starts with the next.":
+    "Por ahora una sola medida: la línea empieza con la siguiente.",
+  "All measurements": "Todas las medidas",
+  "Delete this measurement?": "¿Eliminar esta medida?",
+  "{value}, {change} since the first": "{value}, {change} desde la primera",
+  // end of TASK-624 B
   // TASK-592 E2: the cheers for who is active (push texts approved 2026-12-08, the rest 2026-12-20)
   "{name} cheers you on: {cheer}": "{name} te anima: {cheer}",
   "{name} and 1 other cheer you on": "{name} y 1 persona más te animan",

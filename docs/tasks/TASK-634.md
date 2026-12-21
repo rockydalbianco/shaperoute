@@ -1,6 +1,6 @@
 # TASK-634 — «Prevenzione»: routine per zona e consigli per evitare infortuni
 
-**Stato**: Parte 0 chiusa il 2026-12-21 (D0–D8 e testi approvati, ADR-0481 scritto); A aspetta il «turno catalogo» dal Coordinatore
+**Stato**: Parte 0 chiusa il 2026-12-21; A (le due rotazioni nel catalogo) in PR dal 2026-12-22, entra in main subito prima del passo sul server; poi B
 **Fase**: 0 documenti · A due esercizi nel catalogo · B la sezione nell'app (spenta) · C server (post nuovo) · D il post nell'app + privacy · E accensione
 **Branch**: documenti su `docs/TASK-634-part-0` (senza PR: lotto docs del
 Coordinatore) · numeri dal Coordinatore (fork 7), 2026-12-21:
@@ -172,6 +172,17 @@ Sostituiscono G1 e G5 della tabella sopra; G2–G4 e G6–G8 restano. Il nome
 | G1 | Fix a band, or set a cable, at elbow height and stand side-on, working arm nearest to it, elbow bent 90° at your side. | Fissa un elastico, o regola un cavo, all'altezza del gomito e mettiti di fianco, il braccio che lavora da quel lato, gomito a 90° contro il fianco. | Befestige ein Band oder stell einen Kabelzug auf Ellbogenhöhe ein und stell dich seitlich, der arbeitende Arm zur Zugseite, Ellbogen 90° am Körper. | Fixe un élastique, ou règle une poulie, à hauteur du coude et place-toi de profil, le bras qui travaille de ce côté, coude à 90° contre le flanc. | Fija una banda, o ajusta una polea, a la altura del codo y ponte de lado, el brazo que trabaja de ese lado, codo a 90° pegado al costado. |
 | G5 | Fix a band, or set a cable, at elbow height and stand side-on, working arm farthest from it, elbow bent 90° at your side. | Fissa un elastico, o regola un cavo, all'altezza del gomito e mettiti di fianco, il braccio che lavora dal lato opposto, gomito a 90° contro il fianco. | Befestige ein Band oder stell einen Kabelzug auf Ellbogenhöhe ein und stell dich seitlich, der arbeitende Arm auf der abgewandten Seite, Ellbogen 90° am Körper. | Fixe un élastique, ou règle une poulie, à hauteur du coude et place-toi de profil, le bras qui travaille du côté opposé, coude à 90° contre le flanc. | Fija una banda, o ajusta una polea, a la altura del codo y ponte de lado, el brazo que trabaja en el lado opuesto, codo a 90° pegado al costado. |
 
+### G1 e G5 accorciati (approvati dall'utente il 2026-12-22: «Sì, approvo»)
+
+`moves.test.ts` vuole ogni riga di guida entro 110 caratteri: la prima riga
+approvata dopo D8 era più lunga in tutte le lingue. Questi sono i testi che
+valgono nell'app; G2–G4 e G6–G8 restano.
+
+| # | en | it | de | fr | es |
+|---|---|---|---|---|---|
+| G1 | Band or cable at elbow height. Stand side-on, working arm next to it, elbow at 90° by your side. | Elastico o cavo ad altezza gomito. Di fianco, il braccio che lavora da quel lato, gomito a 90° al fianco. | Band oder Kabelzug auf Ellbogenhöhe. Seitlich stehen, der arbeitende Arm zur Zugseite, Ellbogen 90° am Körper. | Élastique ou poulie à hauteur du coude. De profil, le bras qui travaille de ce côté, coude à 90° au flanc. | Banda o polea a la altura del codo. De lado, el brazo que trabaja de ese lado, codo a 90° pegado al costado. |
+| G5 | Band or cable at elbow height. Stand side-on, working arm away from it, elbow at 90° by your side. | Elastico o cavo ad altezza gomito. Di fianco, il braccio che lavora dal lato opposto, gomito a 90° al fianco. | Band oder Kabelzug auf Ellbogenhöhe. Seitlich stehen, der arbeitende Arm abgewandt, Ellbogen 90° am Körper. | Élastique ou poulie à hauteur du coude. De profil, le bras qui travaille à l'opposé, coude à 90° au flanc. | Banda o polea a la altura del codo. De lado, el brazo que trabaja en el lado opuesto, codo a 90° al costado. |
+
 ## Testi — blocco 3: il post e la privacy (approvati dall'utente il 2026-12-21: «Sì, approvo»)
 
 «Post to Feed» è già tradotto (TASK-546) e si riusa. {zone} è uno dei
@@ -234,11 +245,13 @@ stessi file; le due rotazioni della spalla restano di TASK-634.
 
 ## Dove si riparte
 
-Dalla parte A: mandare al Coordinatore la lista dei file (catalogo app,
-fixture, `gym_catalog.py`, guide, figura, muscolo, test), chiedere il
-«turno catalogo», branch `feat/TASK-634-a-shoulder-rotations` da `main`.
-Le righe «come si fa» degli altri esercizi delle routine vanno approvate
-con le schermate della parte B.
+Parte A: PR di `feat/TASK-634-a-shoulder-rotations` (scala L-XS, figura di
+fronte al cavo, muscoli: deltoide anteriore per l'interna, posteriore per
+l'esterna — scelte dell'agente su delega). Resta: CI verde, «pronta» al
+Coordinatore, che la unisce subito prima del passo 54 (server prima
+dell'OTA); la figura non è stata vista nel simulatore. Poi parte B: lista
+dei file al Coordinatore, le righe «come si fa» degli altri esercizi da
+approvare con le schermate.
 
 ## Esito
 

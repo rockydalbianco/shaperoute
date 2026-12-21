@@ -390,3 +390,34 @@ describe("a mark that was there when the page opened (C3)", () => {
     expect(send).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("what the page wrote itself", () => {
+  it("is told after the mark is written and after it is taken away", async () => {
+    const kept = memory();
+    const seen: boolean[] = [];
+    const signOut = owedSignOut(kept, clock(), () => seen.push(kept.all.has(OWED_KEY)));
+    signOut.owe();
+    expect(seen).toEqual([true]);
+    await signOut.during(Promise.resolve(true));
+    expect(seen).toEqual([true, false]);
+  });
+
+  it("is told where the browser keeps nothing too", () => {
+    const written = jest.fn();
+    const signOut = owedSignOut(null, clock(), written);
+    signOut.owe();
+    signOut.paid();
+    expect(written).toHaveBeenCalledTimes(2);
+  });
+
+  it("a listener that throws stops no sign-out", () => {
+    const kept = memory();
+    const signOut = owedSignOut(kept, clock(), () => {
+      throw new Error("no");
+    });
+    expect(() => signOut.owe()).not.toThrow();
+    expect(signOut.owed()).toBe(true);
+    expect(() => signOut.paid()).not.toThrow();
+    expect(signOut.owed()).toBe(false);
+  });
+});

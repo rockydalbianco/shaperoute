@@ -85,11 +85,14 @@ export type OwedSignOut = {
 /**
  * `kept` is the browser's `localStorage` (`browserKept()`): the mark must
  * outlive the page. Without one, or with one that refuses, it lasts as long
- * as the page does.
+ * as the page does. `written` is called after each time the mark is
+ * written or taken away from here: the browser tells a page nothing of
+ * what it wrote itself (`sessionWatch.ts`, `ownChange`).
  */
 export function owedSignOut(
   kept: Kept | null,
   { now, later }: Clock = BROWSER_CLOCK,
+  written: () => void = () => {},
 ): OwedSignOut {
   // Owed by this page alone: only when the browser would not keep the
   // mark. Otherwise the kept mark is the one truth, for every page of the
@@ -124,17 +127,28 @@ export function owedSignOut(
     return since < 0 ? 0 : Math.max(0, OTHERS_TRY_MS - since);
   }
 
+  /** Whoever listens must not stop a sign-out. */
+  function tell(): void {
+    try {
+      written();
+    } catch {
+      // Its own trouble.
+    }
+  }
+
   function owe(): void {
     foundAt = null;
     try {
       if (kept !== null) {
         kept.setItem(OWED_KEY, "1");
+        tell();
         return;
       }
     } catch {
       // Kept by the page alone, then.
     }
     here = true;
+    tell();
   }
 
   function paid(): void {
@@ -145,6 +159,7 @@ export function owedSignOut(
     } catch {
       // A mark that cannot be removed was not written either.
     }
+    tell();
   }
 
   function during(sending: Promise<boolean>, giveUp?: () => void): Promise<boolean> {

@@ -221,11 +221,11 @@ export function watchSession({
   );
   stops.push(
     shownAgain(() => {
-      let now: Shown = null;
-      when(() => {
-        now = whatIsKept(kept);
-        return noLongerShown(shown, now);
-      });
+      if (done) {
+        return;
+      }
+      const now = whatIsKept(kept);
+      when(() => noLongerShown(shown, now));
       if (!done && shown !== null && now !== null && shown.owed && !now.owed) {
         // The mark went while the page was set aside.
         shown = { who: shown.who, owed: false };

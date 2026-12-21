@@ -153,9 +153,9 @@ describe("what another page wrote, against who this page shows", () => {
     expect(afterHeard(wrote("theme", "dark", null), shows(7, true))).toEqual(
       shows(7, true),
     );
-    expect(
-      afterHeard(wrote(KEPT_SESSION, session(7), null), shows(7, true)),
-    ).toEqual(shows(7, true));
+    expect(afterHeard(wrote(KEPT_SESSION, session(7), null), shows(7, true))).toEqual(
+      shows(7, true),
+    );
   });
 
   it("starts it again when everything kept was emptied", () => {

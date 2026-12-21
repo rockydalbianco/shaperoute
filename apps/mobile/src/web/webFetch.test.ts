@@ -927,9 +927,10 @@ describe("without an API to talk to", () => {
 });
 
 /**
- * Part A2a is files nobody loads: what mounts them is the browser's own
- * entry file (A2b). A phone must never run them, so no file of the app
- * imports them, and this test keeps it so.
+ * A phone must never run the browser's session: no file of the app
+ * imports these modules, and this test keeps it so. What mounts them is
+ * the browser's own entry file (`index.web.ts`, part A2b), which a phone
+ * does not load; `standIns.test.ts` keeps that for the whole of `src/web`.
  */
 describe("on the phone", () => {
   const APP = join(__dirname, "..", "..");

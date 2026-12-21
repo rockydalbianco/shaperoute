@@ -134,9 +134,10 @@ accensione dei piani a forme, aspetta la prova dell'utente); ora blocca
    inviate non cambiano, nessuna migrazione; il segno «Circuit · 3 rounds»
    in storico e post è un seguito possibile, con migrazione e passo server.
 5. **L'orologio**: *proposta*: no, l'orologio non ha serie.
-   **Approvato dall'utente il 2026-12-21 («Sì, fuori»)**: l'orologio è
-   fuori da 613 (servirebbero le serie sull'orologio: nativo, build,
-   revisione Apple); seguito possibile.
+   Prima risposta «Sì, fuori», **corretta subito dall'utente il 2026-12-21:
+   «no scusa dentro l'orologio»** — l'orologio è dentro 613, come parte
+   nativa a sé (D), dopo il taglio nativo. Come si comporta: domanda 5b.
+5b. **Che cosa fa l'orologio**: *da chiedere*.
 
 ## Testi (da approvare, cinque colonne)
 
@@ -170,6 +171,9 @@ Riusati, già tradotti: «Next: {exercise}», «Then: {exercise}», «Skip»,
   conteso con 633 A (#2386): ordine dal Coordinatore.
 - **C** — accensione col sì dell'utente, dopo la sua prova e il passo del
   server; poi OTA.
+- **D** — l'orologio (nativo, `targets/watch/`): bozza fino al controllo
+  di compilazione sul Mac, poi build e revisione Apple col sì dell'utente,
+  al prossimo taglio nativo. Forma: domanda 5b.
 
 ## Criteri di accettazione (parti A–C)
 
@@ -196,7 +200,7 @@ Parti A e B: lista definitiva al Coordinatore prima del codice
 - L'allenamento libero (senza scheda) e «Gym workout» scritto a mano: le
   voci restano singole (salvo scelta diversa alla domanda 2).
 - La guida che propone le schede: non propone gruppi.
-- L'orologio, il segno del gruppo nelle serie inviate (migrazione).
+- Il segno del gruppo nelle serie inviate (migrazione).
 
 ## Dove si riparte
 

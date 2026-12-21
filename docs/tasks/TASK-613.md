@@ -1,6 +1,6 @@
 # TASK-613 — Superserie e circuiti nelle schede della palestra
 
-**Stato**: Parte 0 chiusa il 2026-12-21 (domande e testi approvati, ADR-0483); A = PR #2397 (via del Coordinatore 2026-12-21)
+**Stato**: Parte 0 chiusa il 2026-12-21 (domande e testi approvati, ADR-0483); A = #2397 in `main` (dc28c4ad, 2026-12-22), sul server col passo 54
 **Fase**: contratto delle schede + app (JS, OTA) · **Branch**: documenti su
 `docs/TASK-613-part-0`; codice dopo #2251 (TASK-600 D) in `main` · ADR-0483
 (dal Coordinatore, 2026-12-21) · nessuna
@@ -263,6 +263,12 @@ approvati. Restano: il numero ADR dal Coordinatore (chiesto il
 orologio D1/D2), nel lotto dei documenti. Poi A (contratto + server) con
 la lista dei file al Coordinatore; B dopo #2251 in `main`; D al taglio
 nativo.
+
+## Cronologia
+
+- 2026-12-22: A = #2397 in `main` (dc28c4ad); va sul server col passo 54
+  (sì dell'utente chiesto dal Coordinatore); C solo dopo. B dopo #2251 in
+  `main`, con la lista dei file al Coordinatore.
 
 ## Esito
 

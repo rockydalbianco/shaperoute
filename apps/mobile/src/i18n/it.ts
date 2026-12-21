@@ -5562,10 +5562,42 @@ export const IT: Table = {
   "Helmet strapped": "Casco allacciato",
   "Lines clear, risers untwisted": "Cordini liberi e bretelle dritte",
   "Radio on": "Radio accesa",
+  // Part B: src/air/PreflightSheet.tsx
+  "Add an item": "Aggiungi una voce",
+  "New item": "Nuova voce",
   // end of TASK-628
   // TASK-630: «My setup», a note per gym exercise (texts approved 2026-12-21)
   "My setup": "Le mie regolazioni",
   "Change my setup": "Cambia le mie regolazioni",
   "e.g. Seat 4 · narrow grip": "es. Sedile 4 · presa stretta",
   // end of TASK-630
+  // TASK-614: recent foods and same as yesterday in the diary
+  Recent: "Recenti",
+  "Same as yesterday": "Come ieri",
+  "Same as the day before": "Come il giorno prima",
+  "Add {food}, {grams} g, {kcal}": "Aggiungi {food}, {grams} g, {kcal}",
+  "{meal}: same as yesterday": "{meal}: come ieri",
+  "{meal}: same as the day before": "{meal}: come il giorno prima",
+  // end of TASK-614
+  // TASK-552 G5: the badges of golf (the user's yes of 2026-12-16)
+  "First par": "Primo par",
+  "First birdie": "Primo birdie",
+  "Under 100": "Sotto i 100",
+  "Under 90": "Sotto i 90",
+  "Publish a round of golf with a hole at par or better.":
+    "Pubblica un giro di golf con una buca al par o meglio.",
+  "Publish a round of golf with a hole under par.":
+    "Pubblica un giro di golf con una buca sotto il par.",
+  "Publish a full round of 18 holes in fewer than 100 strokes.":
+    "Pubblica un giro intero di 18 buche in meno di 100 colpi.",
+  "Publish a full round of 18 holes in fewer than 90 strokes.":
+    "Pubblica un giro intero di 18 buche in meno di 90 colpi.",
+  // end of TASK-552 G5
+  // TASK-625 B: «My thermals» on the flight map, src/air/FlightMap.tsx,
+  // useMyThermals.ts (texts approved 2026-12-21)
+  "Show my thermals": "Mostra le mie termiche",
+  "Hide my thermals": "Nascondi le mie termiche",
+  "up to {altitude}": "fino a {altitude}",
+  "last {date}": "ultima {date}",
+  // end of TASK-625 B
 };

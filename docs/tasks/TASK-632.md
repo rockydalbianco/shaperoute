@@ -223,6 +223,12 @@ a fine uscita; mai la posizione.)
   **tutte le uscite con «I'm going»**: le uscite di un gruppo (`group_id`
   non NULL, TASK-495) e le corse di gruppo senza gruppo (TASK-309, `group_id`
   NULL), con o senza percorso. Il server non filtra per `group_id`.
+- **D2 — La finestra** (2026-12-21, «Sì, così»): bottoni e stati ci sono
+  **da 60 minuti prima dell'inizio a 30 minuti dopo** (`starts_at − 60 min ≤
+  adesso < starts_at + 30 min`); fuori, il `PUT` risponde 422 e il corpo non
+  porta `arrivals`. Le righe si cancellano a fine uscita (`OVER_AFTER`, 3 h
+  dopo l'inizio) dall'orologio. Un'uscita creata a meno di un'ora
+  dall'inizio apre subito la finestra.
 
 ## Fuori da questa versione
 

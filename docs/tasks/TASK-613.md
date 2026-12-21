@@ -1,6 +1,6 @@
 # TASK-613 — Superserie e circuiti nelle schede della palestra
 
-**Stato**: Parte 0 in corso (solo documenti, dal 2026-12-21)
+**Stato**: Parte 0 chiusa il 2026-12-21 (domande e testi approvati); ADR in attesa del numero dal Coordinatore
 **Fase**: contratto delle schede + app (JS, OTA) · **Branch**: documenti su
 `docs/TASK-613-part-0`; codice dopo #2251 (TASK-600 D) in `main` · ADR: da
 chiedere al Coordinatore (serve: cambia il contratto delle schede) · nessuna
@@ -158,7 +158,7 @@ accensione dei piani a forme, aspetta la prova dell'utente); ora blocca
    taglio nativo, test in `WatchCore` (Swift, deterministici), bozza fino
    al controllo di compilazione sul Mac.
 
-## Testi (da approvare, cinque colonne)
+## Testi (approvati dall'utente il 2026-12-21, «Sì, approvo»)
 
 Riusati, già tradotti: «Next: {exercise}», «Then: {exercise}», «Skip»,
 «Set {n} of {total}». Nuovi, undici:
@@ -245,8 +245,13 @@ Parti A e B: lista definitiva al Coordinatore prima del codice
 
 ## Dove si riparte
 
-Parte 0 aperta: domande 1–5 all'utente, una alla volta; poi i testi in
-cinque colonne; poi numero ADR dal Coordinatore e voce in DECISIONS.
+Parte 0 chiusa il 2026-12-21: domande 1–5b e testi T1–T11, W1–W14
+approvati. Restano: il numero ADR dal Coordinatore (chiesto il
+2026-12-21) e la voce in `DECISIONS.md` (contratto `group`, tipi
+`superset`/`circuit`, server prima dell'app, nessuna migrazione,
+orologio D1/D2), nel lotto dei documenti. Poi A (contratto + server) con
+la lista dei file al Coordinatore; B dopo #2251 in `main`; D al taglio
+nativo.
 
 ## Esito
 

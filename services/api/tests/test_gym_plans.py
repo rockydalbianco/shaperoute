@@ -30,6 +30,7 @@ from shaperoute_api.gym_plans import (
     GymPlanAdaptBody,
     GymPlanItemBody,
     GymPlanOutingBody,
+    GymPlanPostedBody,
     GymPlanRequestBody,
     GymPlanRunBody,
     GymPlanRunnerBody,
@@ -54,6 +55,7 @@ LIFT_AND_RUN = EXAMPLE["plans"][3]
 BIKE = EXAMPLE["plans"][4]
 MOUNTAIN = EXAMPLE["plans"][5]
 SHAPES = EXAMPLE["plans"][6]
+GROUPS = EXAMPLE["plans"][7]
 
 
 def request(plan: dict[str, Any], **changes: Any) -> dict[str, Any]:
@@ -91,6 +93,7 @@ def test_the_example_is_the_contract() -> None:
         BIKE["key"],
         MOUNTAIN["key"],
         SHAPES["key"],
+        GROUPS["key"],
     ]
 
 
@@ -735,3 +738,215 @@ def test_a_plan_with_shapes_is_kept_as_sent(
     (kept_plan,) = listed(client, me)
     assert "shapes" not in kept_plan["program"]
     assert kept_plan["program"]["sessions"] == SHAPES["program"]["sessions"]
+
+
+# --- Supersets and circuits (TASK-613, ADR-0483) ---
+
+SUPERSET = {"n": 1, "kind": "superset", "rest_s": 90}
+CIRCUIT = {"n": 2, "kind": "circuit", "change_s": 15, "rest_s": 120}
+
+
+def item(exercise: str, sets: int = 3, **group: Any) -> dict[str, Any]:
+    """An item of the catalog's kind with nothing aimed at, in `group` if
+    given."""
+    kinds = {
+        "bench_press": "load",
+        "barbell_row": "load",
+        "overhead_press": "load",
+        "lateral_raise": "load",
+        "burpee": "bodyweight",
+        "push_up": "bodyweight",
+        "pull_up": "bodyweight",
+        "plank": "timed",
+        "mountain_climber": "timed",
+        "wall_sit": "timed",
+        "side_plank": "timed",
+        "crunch": "bodyweight",
+        "dips": "bodyweight",
+    }
+    one: dict[str, Any] = {"exercise": exercise, "kind": kinds[exercise], "sets": sets}
+    return {**one, "group": group} if group else one
+
+
+EIGHT = [
+    "burpee",
+    "push_up",
+    "pull_up",
+    "plank",
+    "mountain_climber",
+    "wall_sit",
+    "side_plank",
+    "crunch",
+]
+
+
+def test_the_example_has_a_superset_and_a_circuit() -> None:
+    body = GymPlanRequestBody.model_validate(request(GROUPS))
+    kinds = [one.group.kind if one.group else None for one in body.items]
+    assert kinds == [
+        "superset",
+        "superset",
+        None,
+        "circuit",
+        "circuit",
+        "circuit",
+        "circuit",
+    ]
+
+
+@pytest.mark.parametrize(
+    "items",
+    [
+        # A superset of 2 or 3, a circuit of 3 to 10.
+        [item("bench_press", **SUPERSET), item("barbell_row", **SUPERSET)],
+        [
+            item("bench_press", **SUPERSET),
+            item("barbell_row", **SUPERSET),
+            item("dips", **SUPERSET),
+        ],
+        [item(key, 2, **CIRCUIT) for key in ["burpee", "push_up", "plank"]],
+        [item(key, 2, **CIRCUIT) for key in [*EIGHT, "dips", "lateral_raise"]],
+        # Two groups side by side, an exercise on its own between others.
+        [
+            item("overhead_press"),
+            item("bench_press", **SUPERSET),
+            item("barbell_row", **SUPERSET),
+            item("burpee", 2, **CIRCUIT),
+            item("push_up", 2, **CIRCUIT),
+            item("plank", 2, **CIRCUIT),
+            item("dips"),
+        ],
+        # A circuit without a change or a rest: the last chosen.
+        [item(key, 2, n=1, kind="circuit") for key in ["burpee", "push_up", "plank"]],
+        # A change of 0: straight on.
+        [
+            item(key, 2, n=1, kind="circuit", change_s=0)
+            for key in ["burpee", "push_up", "plank"]
+        ],
+    ],
+)
+def test_a_group_is_consecutive_of_its_size_and_rounds(
+    items: list[dict[str, Any]],
+) -> None:
+    body = GymPlanRequestBody.model_validate(request(PUSH, items=items))
+    assert [one.model_dump(exclude_none=True) for one in body.items] == items
+
+
+@pytest.mark.parametrize(
+    "items",
+    [
+        # A group of one; a superset of 4; a circuit of 2 or 11.
+        [item("bench_press", **SUPERSET), item("dips")],
+        [
+            item(key, **SUPERSET)
+            for key in ["bench_press", "barbell_row", "dips", "crunch"]
+        ],
+        [item(key, 2, **CIRCUIT) for key in ["burpee", "push_up"]],
+        [
+            item(key, 2, **CIRCUIT)
+            for key in [*EIGHT, "dips", "lateral_raise", "bench_press"]
+        ],
+        # Not consecutive.
+        [
+            item("bench_press", **SUPERSET),
+            item("dips"),
+            item("barbell_row", **SUPERSET),
+        ],
+        # Not the same rounds.
+        [item("bench_press", 3, **SUPERSET), item("barbell_row", 4, **SUPERSET)],
+        # Not the same group: kind, rest, change.
+        [
+            item("burpee", 2, **CIRCUIT),
+            item("push_up", 2, **CIRCUIT),
+            item("plank", 2, **{**CIRCUIT, "rest_s": 60}),
+        ],
+        [item("bench_press", **SUPERSET), item("barbell_row", n=1, kind="circuit")],
+        # A superset has no change; a change of at most 2 minutes; a rest of
+        # 10 s to 10 min; a group number of 1 to 15.
+        [
+            item("bench_press", **SUPERSET, change_s=10),
+            item("barbell_row", **SUPERSET, change_s=10),
+        ],
+        [item(key, 2, n=1, kind="circuit", change_s=121) for key in EIGHT[:3]],
+        [item(key, 2, n=1, kind="circuit", rest_s=5) for key in EIGHT[:3]],
+        [item(key, 2, n=1, kind="circuit", rest_s=601) for key in EIGHT[:3]],
+        [item(key, 2, n=16, kind="circuit") for key in EIGHT[:3]],
+        [item(key, 2, n=0, kind="circuit") for key in EIGHT[:3]],
+        # Another kind; another field.
+        [item(key, 2, n=1, kind="giant") for key in EIGHT[:3]],
+        [item(key, 2, n=1, kind="circuit", rounds=2) for key in EIGHT[:3]],
+    ],
+)
+def test_a_group_out_of_its_rules_is_refused(items: list[dict[str, Any]]) -> None:
+    with pytest.raises(ValueError):
+        GymPlanRequestBody.model_validate(request(PUSH, items=items))
+    # The same rules for a day of a program, and for a plan posted.
+    with pytest.raises(ValueError):
+        GymPlanSessionBody.model_validate({"day": 1, "name": "A", "items": items})
+    with pytest.raises(ValueError):
+        GymPlanPostedBody.model_validate({"name": "A", "days": [1], "items": items})
+
+
+def test_a_plan_of_today_without_groups_comes_out_the_same(
+    client: TestClient,  # noqa: F811
+) -> None:
+    me = signed_up(client)
+    for plan in (PUSH, LEGS, MUSCLE, LIFT_AND_RUN, BIKE, MOUNTAIN, SHAPES):
+        made = put(client, me, plan["key"], request(plan))
+        assert made.status_code == 201, made.text
+        assert comparable(made.json()) == comparable(plan)
+    plans = listed(client, me)
+    assert plans == [
+        comparable(plan)
+        for plan in (PUSH, LEGS, MUSCLE, LIFT_AND_RUN, BIKE, MOUNTAIN, SHAPES)
+    ]
+    # No `group` where none was sent, not even null.
+    assert "group" not in json.dumps([{**plan, "updated_at": ""} for plan in plans])
+
+
+def test_a_plan_with_groups_is_kept_and_reads_as_before_without_them(
+    client: TestClient,  # noqa: F811
+) -> None:
+    me = signed_up(client)
+    made = put(client, me, GROUPS["key"], request(GROUPS))
+    assert made.status_code == 201, made.text
+    assert comparable(made.json()) == comparable(GROUPS)
+    [kept_plan] = listed(client, me)
+    assert kept_plan == comparable(GROUPS)
+    # What an app older than the groups reads of it: the same exercises,
+    # sets and values in the same order, with `group` beside them only.
+    older = [
+        {field: value for field, value in one.items() if field != "group"}
+        for one in kept_plan["items"]
+    ]
+    assert older == [
+        {field: value for field, value in one.items() if field != "group"}
+        for one in GROUPS["items"]
+    ]
+    for one, before in zip(kept_plan["items"], older, strict=True):
+        assert set(one) - set(before) <= {"group"}
+
+    # A day of a program keeps its groups too, the weeks written by hand
+    # as well.
+    program = json.loads(json.dumps(MUSCLE["program"]))
+    monday = program["sessions"][0]
+    monday["items"] = [
+        {**one, "sets": 3, "group": {"n": 1, "kind": "superset"}}
+        for one in monday["items"]
+    ]
+    program["custom"][0]["sessions"][0]["items"] = [
+        item(key, 2, **CIRCUIT) for key in ["burpee", "push_up", "plank"]
+    ]
+    grouped = put(client, me, MUSCLE["key"], request(MUSCLE, program=program))
+    assert grouped.status_code == 201, grouped.text
+    assert grouped.json()["program"] == program
+
+    # Out of the rules, the API refuses it and keeps nothing.
+    apart = request(
+        GROUPS,
+        items=[GROUPS["items"][0], GROUPS["items"][2], GROUPS["items"][1]],
+        updated_at="2026-12-21T10:00:00Z",
+    )
+    assert put(client, me, GROUPS["key"], apart).status_code == 422
+    [still] = [one for one in listed(client, me) if one["key"] == GROUPS["key"]]
+    assert still == comparable(GROUPS)

@@ -11,10 +11,9 @@ every module of the API that adopts it):
 - at most CALLS_PER_MINUTE new cells asked a minute;
 - after a 429 or a 504, nothing asked for BACK_OFF_S.
 
-For now only GET /courts (courts.py) uses it; the golf courses
-(golf_courses.py) and the football pitches (pitches.py) adopt it before
-golf is switched on (GOLF_ON, TASK-552 part J1, the Coordinatore's
-condition).
+GET /courts (courts.py), GET /golf-courses (golf_courses.py) and GET
+/pitches (pitches.py) take from this one budget (TASK-552 parts J1 and
+C5): a cell kept on disk takes nothing, only a cell asked of Overpass.
 
 A request that finds no budget is answered as when Overpass is down (503,
 `map_data_unavailable`); its cell is not left alone for it, as no answer

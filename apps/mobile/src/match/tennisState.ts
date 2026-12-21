@@ -10,6 +10,7 @@ import {
 
 import { courtRequestPart } from "./courtMap";
 import { BEFORE_FIRST_FIX_MS, cleanName } from "./matchState";
+import { setsWon } from "./setsWon";
 
 /**
  * A match of tennis or padel as it goes (TASK-552 part H2a, ADR-0436, part 0
@@ -383,14 +384,10 @@ export function playedSets(match: TennisUnderWay): LiveSet[] {
   return match.sets.filter((one) => one.us + one.them > 0);
 }
 
-/** Sets won and lost, as the API counts them: a set level counts for
- * neither side. */
+/** Sets won and lost: only a finished set counts (setsWon.ts), one
+ * stopped in the middle is shown as it is and counts for neither side. */
 export function tennisScoreOf(match: TennisUnderWay): { us: number; them: number } {
-  const sets = playedSets(match);
-  return {
-    us: sets.filter((one) => one.us > one.them).length,
-    them: sets.filter((one) => one.us < one.them).length,
-  };
+  return setsWon(playedSets(match));
 }
 
 export type TennisResult = "won" | "lost" | "tied";
@@ -477,13 +474,14 @@ export function tennisRequest(
     us: Math.min(one.us, COURT_GAMES_MAX),
     them: Math.min(one.them, COURT_GAMES_MAX),
   }));
+  const score = setsWon(sets);
   return {
     format: match.sport === "tennis" ? match.setup.format : null,
     team: match.setup.team,
     opponent: match.setup.opponent,
     position: match.sport === "padel" ? match.setup.side : null,
-    score_us: sets.filter((one) => one.us > one.them).length,
-    score_them: sets.filter((one) => one.us < one.them).length,
+    score_us: score.us,
+    score_them: score.them,
     periods: kept.map((period) => ({
       from_s: round3((period.fromMs - runStartMs) / 1000),
       to_s: round3((period.toMs - runStartMs) / 1000),

@@ -240,3 +240,65 @@ test("a session that ended is told", async () => {
   const sessionEnded = await show(fetchFn);
   await waitFor(() => expect(sessionEnded).toHaveBeenCalledWith(TOKEN));
 });
+
+// «Mute cheers» under the choices (TASK-592 part E2): every activity's
+// cheers silent, with what it means; off until chosen.
+
+async function showWithCheers(fetchFn: jest.Mock) {
+  await render(
+    <LiveMapSetting
+      account={{
+        state: { status: "signedIn", session: session as Session },
+        sessionEnded: () => {},
+      }}
+      enabled
+      opened
+      cheers
+      api={{ baseUrl: URL, fetchFn, key: null }}
+    />,
+  );
+}
+
+test("«Mute cheers» is read when the choices open, and kept by the API", async () => {
+  const fetchFn: jest.Mock = answers(
+    pref(NOBODY),
+    { status: 200, body: { muted: false } },
+    { status: 200, body: { muted: true } },
+  );
+  await showWithCheers(fetchFn);
+  const mute = await screen.findByRole("switch", { name: "Mute cheers" });
+  expect(mute.props.accessibilityState).toMatchObject({ checked: false });
+  expect(
+    screen.getByText(
+      "No alerts while you are active. At the end you see how many cheered you on.",
+    ),
+  ).toBeOnTheScreen();
+  await act(async () => {
+    fireEvent.press(mute);
+  });
+  await waitFor(() =>
+    expect(
+      screen.getByRole("switch", { name: "Mute cheers" }).props.accessibilityState,
+    ).toMatchObject({ checked: true }),
+  );
+  expect(fetchFn.mock.calls[1][0]).toBe(`${URL}/me/live-cheers`);
+  expect(fetchFn.mock.calls[2][1].method).toBe("PUT");
+  expect(sent(fetchFn, 2)).toEqual({ muted: true });
+});
+
+test("«Mute cheers» not kept says why and stays as it was", async () => {
+  const fetchFn: jest.Mock = answers(
+    pref(NOBODY),
+    { status: 200, body: { muted: false } },
+    new TypeError("offline"),
+  );
+  await showWithCheers(fetchFn);
+  await act(async () => {
+    fireEvent.press(await screen.findByRole("switch", { name: "Mute cheers" }));
+  });
+  await waitFor(() => expect(fetchFn).toHaveBeenCalledTimes(3));
+  expect(
+    screen.getByRole("switch", { name: "Mute cheers" }).props.accessibilityState,
+  ).toMatchObject({ checked: false });
+  expect(screen.getByText(/No connection/)).toBeOnTheScreen();
+});

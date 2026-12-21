@@ -10,7 +10,7 @@ import type { AboutContent, AboutDocument } from "../documents";
 /** «Terms» redated for the recipes users publish: your own, nothing copied, not checked by MuW (TASK-564 B0). */
 const UPDATED = "5 dicembre 2026";
 /** «Privacy» is final since the user approved it (TASK-237 D; without ads, TASK-267 B); dated the day Apple Health and Health Connect entered (TASK-321 B); redated for the whole drawing (TASK-390). Redated for the MuW app on Apple Watch (TASK-370). Redated for the prizes of the game shown on the profile (TASK-423 E2b). Redated for the posts of photos only (TASK-312 C2). Redated for following at once with «Approve followers» off (TASK-459 C). The photo of a meal read on our server for «Add from a photo» (TASK-489 M4). A stretching routine posted in the Feed (TASK-466 E). A recipe you publish: what goes to our server, who sees it, the day of the accepted rules (TASK-564 B0). The distance of a match indoors from Apple Health (TASK-552 B6b). The workouts read with «From Apple Health» (TASK-598 A). A group shape drawn together, a piece each (TASK-602). Redated for «Ready today?», which reads workouts, sleep, the food diary and how one feels on the phone only (TASK-603). A shape stays with the group when who started it deletes the account (TASK-602). Redated for the golf courses, holes and greens asked of OpenStreetMap at the start of a round (TASK-552 C2). */
-const PRIVACY_UPDATED = "18 dicembre 2026";
+const PRIVACY_UPDATED = "21 dicembre 2026";
 
 const help: AboutDocument = {
   title: "Come funziona MuW",
@@ -385,6 +385,7 @@ const privacy: AboutDocument = {
         "Il voto e l'après-ski che dai a una giornata di sci restano su questo telefono. Accendi «Condividi voto e après-ski» su quella giornata e vanno al nostro server, per contare nella classifica delle serate: vedi te e chi segui, solo nelle giornate di cui puoi vedere il post. Chi ti segue e può vedere il post di quella giornata vede, con il tuo nome utente, le tue serate di après-ski e il tuo voto medio, come totali, mai giornata per giornata. Spegnilo, cancella la giornata o l'account, e il server li dimentica.",
         "Quando salvi un'attività all'aperto entro 3 ore dalla fine, il nostro server manda a MET Norway il suo punto di partenza, arrotondato a circa 1 km, per chiedere il meteo di quell'ora; MET Norway non riceve il tuo nome. Il meteo (temperatura, cielo e vento) si vede sul post, per chi può vederlo.",
         "Quando inizi un giro di golf, il nostro server chiede a OpenStreetMap (Overpass) i campi da golf entro circa un chilometro da dove ti trovi, con buche, par e green, per mostrarti il par e la distanza dal green. A OpenStreetMap arriva solo il riquadro della zona, mai chi sei o il punto esatto; la risposta resta sul nostro server 30 giorni ed è la stessa per chiunque giochi lì. La distanza dal green la calcola il tuo telefono, non il nostro server. Il giro (buche, colpi, putt, il nome del campo) resta salvato con l'attività nel tuo account e se ne va quando la cancelli.",
+        "Quando registri una partita di basket o di tennis all'aperto, a fine partita il nostro server chiede a OpenStreetMap (Overpass) i campi di basket, tennis e padel nella zona di circa un chilometro dove hai giocato, per disegnare dove sei stato sul campo. A OpenStreetMap arriva solo il riquadro della zona, mai chi sei o il punto esatto; la risposta resta sul nostro server 30 giorni ed è la stessa per chiunque giochi lì. Se OpenStreetMap non ha il tuo campo, puoi toccarne due angoli sulla mappa. Il campo (i suoi quattro angoli) e il tempo passato in ogni zona restano salvati con la partita nel tuo account, li vede chi può vedere il post, come la traccia, e se ne vanno quando la cancelli.",
       ],
     },
     {
@@ -528,7 +529,7 @@ const privacy: AboutDocument = {
     {
       heading: "Pronto oggi?",
       blocks: [
-        "«Pronto oggi?» legge sul tuo telefono i tuoi allenamenti, il tuo sonno, quello che scrivi nel diario del cibo e come ti senti la mattina, per darti un suggerimento ogni giorno. Tutto resta sul telefono: MuW non lo manda al suo server.",
+        "«Pronto oggi?» legge sul tuo telefono i tuoi allenamenti, il tuo sonno, quello che scrivi nel diario del cibo, come ti senti la mattina e la FTP che scrivi per la bici, per darti un suggerimento ogni giorno. Tutto resta sul telefono: MuW non lo manda al suo server.",
       ],
     },
     {

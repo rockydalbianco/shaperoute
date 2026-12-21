@@ -25,7 +25,7 @@ import { isGymPlanPosted } from "../api/planPosts";
 import { isStretchRoutinePosted } from "../api/stretchRoutines";
 import { cityName } from "../explore/recommendedRoutes";
 import { RouteThumb } from "../explore/RouteThumb";
-import { GymFeedSummary, gymPageHeight } from "../gym/GymFeedSummary";
+import { GymFeedSummary, gymPageHeight, gymPhotoHeight } from "../gym/GymFeedSummary";
 import { useGymExercises } from "../gym/useGymExercises";
 import { isPoolLine, PoolTile } from "../pool/PoolTile";
 import { usePoolFigures } from "../pool/usePoolFigures";
@@ -357,6 +357,18 @@ export function FeedPost({ post, width, onOpen }: Props) {
       </Tap>
     );
   }
+  // At the gym the pages are as tall as the one shown (TASK-620 part C, the
+  // user's «la foto è troppo grande», 2026-12-22): a photo's page as tall
+  // as its photo, at most 4:5, never as tall as the list of exercises.
+  const shownPage = pages[page];
+  const shownPhoto =
+    gym && shownPage !== undefined && shownPage.kind !== "drawing"
+      ? photos.find((one) => one.n === shownPage.n)
+      : undefined;
+  const pagesHeight =
+    shownPhoto === undefined
+      ? undefined
+      : gymPhotoHeight(width, shownPhoto.drawn.width, shownPhoto.drawn.height);
   function onPaged({ nativeEvent }: NativeSyntheticEvent<NativeScrollEvent>) {
     const shown = Math.round(nativeEvent.contentOffset.x / width);
     setPage(shown);
@@ -597,7 +609,7 @@ export function FeedPost({ post, width, onOpen }: Props) {
               photo stays here and never turns the app's page. */}
           <View>
             <ScrollView
-              style={{ width }}
+              style={{ width, height: pagesHeight }}
               horizontal
               pagingEnabled
               showsHorizontalScrollIndicator={false}

@@ -181,3 +181,5 @@ test toccati, `tsc` e le guardie dei testi; la suite intera in CI.
    niente server, migrazione, ADR nuova né frase della privacy.
 2. **Quanti** (2026-12-22): «Sì, 10» — al più 10; all'undicesimo la stella
    non aggiunge e mostra il testo 4 («You can keep up to 10 takeoffs.»).
+3. **Ordine** (2026-12-22): «Sì, ordine di aggiunta» — il primo aggiunto
+   resta primo; togliere e rimettere un decollo lo porta in fondo.

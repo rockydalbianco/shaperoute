@@ -15076,7 +15076,9 @@ quando la settimana va bene.
   niente. Vale per la pagina intera, qualunque periodo sia scelto.
 - La linea è un secondo `WeightChart` sulla stessa scala dei punti
   (minimo e massimo di pesate e tendenza insieme), più spessa, senza
-  punti, nel colore di accento; sempre visibile quando vale la regola,
+  punti, nel colore del testo (`color.text`; il giallo in MuW vuol dire
+  «percorso» e su fondo chiaro si legge poco), con le pesate più sottili
+  in `color.textFaint`; sempre visibile quando vale la regola,
   senza interruttore nel grafico. Il numero grande resta la pesata di
   oggi; sotto, «Trend {weight}» nella stessa lettura (kg, «Change», %).
 - Calcolata ogni volta dalle pesate già sul telefono: nessun file nuovo,

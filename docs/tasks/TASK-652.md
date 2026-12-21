@@ -2,7 +2,8 @@
 
 **Stato**: In corso · parte 0 chiusa il 2026-12-22 (tre scelte e i testi
 approvati dall'utente, qui sotto); prossimo: il via del Coordinatore alla
-lista file della parte A
+lista file della parte A; parte A = PR #2445 in bozza (spenta), aspetta
+il turno i18n
 **Fase**: 5 · **Branch**: `docs/TASK-652-part-0` (spinto senza PR, nel
 lotto del Coordinatore); il codice in `feat/TASK-652-a-weight-trend`
 **ADR**: nessuna nuova finora; il modo di calcolo è una scelta tecnica
@@ -71,8 +72,9 @@ contesto pulito.
 2. **La linea**: un secondo `WeightChart` sopra il primo, stessa scala
    (minimo e massimo presi da pesate **e** tendenza insieme: un argomento
    facoltativo nuovo di `chartPoints`, senza cambiare chi lo usa oggi),
-   più spessa, senza punti, nel colore di accento dei token; i punti
-   delle pesate restano, più leggeri. Nelle letture «Change» e % la
+   più spessa, senza punti, in `color.text` (non il giallo: in MuW vuol
+   dire «percorso» e su fondo chiaro si legge poco); i punti delle pesate
+   restano, più leggeri, in `color.textFaint`. Nelle letture «Change» e % la
    tendenza passa per `valueIn` come le pesate.
 3. **La cifra**: `modeLabel` sulla tendenza dell'ultima pesata (kg,
    cambio o percento, come il numero grande).

@@ -5640,4 +5640,20 @@ export const ES: Table = {
   "Delete this measurement?": "¿Eliminar esta medida?",
   "{value}, {change} since the first": "{value}, {change} desde la primera",
   // end of TASK-624 B
+  // TASK-642 A: «Import several flights»
+  "Import several flights": "Importar varios vuelos",
+  "Up to 100 IGC files at once. They are added as Only me and stay out of the Feed.":
+    "Hasta 100 archivos IGC a la vez. Se añaden como Solo yo y quedan fuera del Feed.",
+  "Choose up to 100 files at once.": "Elige como máximo 100 archivos a la vez.",
+  "Importing {done} of {total}…": "Importando {done} de {total}…",
+  "Waiting for a connection…": "Esperando conexión…",
+  "Import stopped": "Importación detenida",
+  "{count} flight added": "{count} vuelo añadido",
+  "{count} flights added": "{count} vuelos añadidos",
+  "{count} already in My activities": "{count} ya en Mis actividades",
+  "{count} file not read": "{count} archivo no leído",
+  "{count} files not read": "{count} archivos no leídos",
+  "Files not read": "Archivos no leídos",
+  "This is not an IGC file.": "Este no es un archivo IGC.",
+  // end of TASK-642 A
 };

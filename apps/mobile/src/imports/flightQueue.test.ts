@@ -36,7 +36,11 @@ const bytes = (text: string) => new Uint8Array(Buffer.from(text, "utf8"));
 
 /** A file picked: its content, read once; `dropped` tells which copies
  * were deleted unread. */
-function picked(name: string, read: Picked, log: { read: string[]; dropped: string[] }) {
+function picked(
+  name: string,
+  read: Picked,
+  log: { read: string[]; dropped: string[] },
+) {
   return {
     name,
     read: jest.fn(async () => {
@@ -136,7 +140,11 @@ test("files not read, with why; the summary adds up to the files picked", async 
     picked("ok.igc", { kind: "picked", bytes: bytes(igc(1)) }, log),
     picked("ride.gpx", { kind: "picked", bytes: bytes(GPX) }, log),
     picked("notes.txt", { kind: "picked", bytes: bytes("hello") }, log),
-    picked("empty.igc", { kind: "picked", bytes: bytes("AXXX\r\nHFDTEDATE:310526") }, log),
+    picked(
+      "empty.igc",
+      { kind: "picked", bytes: bytes("AXXX\r\nHFDTEDATE:310526") },
+      log,
+    ),
     picked("huge.igc", { kind: "too_big" }, log),
     picked("broken.igc", { kind: "unreadable" }, log),
   ];

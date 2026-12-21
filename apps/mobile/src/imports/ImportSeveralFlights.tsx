@@ -63,7 +63,9 @@ function reasonText(reason: NotReadReason): string {
 
 /** «34 flights added · 3 already in My activities · 1 file not read»: the
  * flights added always, the other two when there are some. */
-export function summaryLine(summary: Pick<FlightsEnd, "added" | "same" | "notRead">): string {
+export function summaryLine(
+  summary: Pick<FlightsEnd, "added" | "same" | "notRead">,
+): string {
   const parts = [
     tPlural(summary.added, "{count} flight added", "{count} flights added"),
   ];
@@ -216,7 +218,9 @@ export function ImportSeveralFlights({
   const { summary } = stage;
   return (
     <View style={styles.card} testID="several-flights">
-      {summary.end === "stopped" && <Text style={styles.title}>{t("Import stopped")}</Text>}
+      {summary.end === "stopped" && (
+        <Text style={styles.title}>{t("Import stopped")}</Text>
+      )}
       <Text style={styles.title} accessibilityRole="summary">
         {summaryLine(summary)}
       </Text>

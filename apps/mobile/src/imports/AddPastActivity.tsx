@@ -184,7 +184,9 @@ export function AddPastActivity({
   // Many IGC files at once (TASK-642): back to the choices at the end.
   if (stage.kind === "flights") {
     return (
-      <ImportSeveralFlights onClose={() => setStage({ kind: "choosing", problem: null })} />
+      <ImportSeveralFlights
+        onClose={() => setStage({ kind: "choosing", problem: null })}
+      />
     );
   }
 

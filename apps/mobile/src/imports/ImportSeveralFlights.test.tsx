@@ -112,7 +112,9 @@ test("the entry is there only with the switch on", async () => {
 
 test("the flights go without a drawing, and the summary counts them", async () => {
   const door = spies();
-  door.alreadyKept.mockImplementation(async () => door.alreadyKept.mock.calls.length === 2);
+  door.alreadyKept.mockImplementation(
+    async () => door.alreadyKept.mock.calls.length === 2,
+  );
   const picked: PickedFlights = {
     kind: "picked",
     files: [
@@ -124,10 +126,15 @@ test("the flights go without a drawing, and the summary counts them", async () =
   };
   const onClose = jest.fn();
   await render(
-    withDoor(door, <ImportSeveralFlights onClose={onClose} pickFiles={async () => picked} />),
+    withDoor(
+      door,
+      <ImportSeveralFlights onClose={onClose} pickFiles={async () => picked} />,
+    ),
   );
   expect(
-    await screen.findByText("2 flights added · 1 already in My activities · 1 file not read"),
+    await screen.findByText(
+      "2 flights added · 1 already in My activities · 1 file not read",
+    ),
   ).toBeTruthy();
   expect(screen.getByText("Files not read")).toBeTruthy();
   expect(
@@ -160,7 +167,10 @@ test("«Importing … of …» while it goes, and «Stop» ends it", async () =>
     files: [file("a.igc", igc(1)), file("b.igc", () => second), file("c.igc", igc(3))],
   };
   await render(
-    withDoor(door, <ImportSeveralFlights onClose={jest.fn()} pickFiles={async () => picked} />),
+    withDoor(
+      door,
+      <ImportSeveralFlights onClose={jest.fn()} pickFiles={async () => picked} />,
+    ),
   );
   expect(await screen.findByText("Importing 2 of 3…")).toBeTruthy();
   await fireEvent.press(screen.getByRole("button", { name: "Stop" }));
@@ -176,7 +186,10 @@ test("more than 100 files: it says so, and nothing is added", async () => {
   await render(
     withDoor(
       door,
-      <ImportSeveralFlights onClose={onClose} pickFiles={async () => ({ kind: "too_many" })} />,
+      <ImportSeveralFlights
+        onClose={onClose}
+        pickFiles={async () => ({ kind: "too_many" })}
+      />,
     ),
   );
   expect(await screen.findByText("Choose up to 100 files at once.")).toBeTruthy();
@@ -190,7 +203,10 @@ test("nothing chosen in «Files»: back to the choices", async () => {
   await render(
     withDoor(
       spies(),
-      <ImportSeveralFlights onClose={onClose} pickFiles={async () => ({ kind: "canceled" })} />,
+      <ImportSeveralFlights
+        onClose={onClose}
+        pickFiles={async () => ({ kind: "canceled" })}
+      />,
     ),
   );
   await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));

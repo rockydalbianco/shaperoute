@@ -167,6 +167,9 @@ Coordinatore) + il passo sul server col sì dell'utente → **B** app (spenta)
    prima (senza corpo) passano senza risposta.
 2. **Lunghezze** (2026-12-22, «Sì, 120 e 200»): domanda al più **120**
    caratteri, risposta al più **200**, una riga ciascuna (niente a capo).
+3. **Chi la vede** (2026-12-22, «Sì, solo loro»): solo admin e co-admin,
+   in «Requests», sotto il nome. Mai nella push `group_join_request`, mai
+   ai membri né a chi è fuori, mai dopo l'ingresso.
 
 ## Testi e privacy (cinque lingue, da approvare)
 

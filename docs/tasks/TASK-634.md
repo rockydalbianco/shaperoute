@@ -1,6 +1,6 @@
 # TASK-634 — «Prevenzione»: routine per zona e consigli per evitare infortuni
 
-**Stato**: Parte 0 in corso (2026-12-21): D0–D6 risposte, testi dei tre blocchi approvati; resta la scelta sulla rotazione esterna (elastico o cavi), poi ADR-0481
+**Stato**: Parte 0 chiusa il 2026-12-21 (D0–D8 e testi approvati, ADR-0481 scritto); A aspetta il «turno catalogo» dal Coordinatore
 **Fase**: 0 documenti · A due esercizi nel catalogo · B la sezione nell'app (spenta) · C server (post nuovo) · D il post nell'app + privacy · E accensione
 **Branch**: documenti su `docs/TASK-634-part-0` (senza PR: lotto docs del
 Coordinatore) · numeri dal Coordinatore (fork 7), 2026-12-21:
@@ -55,7 +55,7 @@ e tips». Filone Training/Nutrition.
 | D5 | La scheda dei consigli | Sei consigli fissi + riga finale (sotto) | **«Sì, questi sei»** (utente, 2026-12-21) |
 | D6 | Gli esercizi delle cinque routine | Tabella sotto | **«Sì, vanno bene»** (utente, 2026-12-21) |
 | D7 | I testi in cinque lingue (nomi, consigli, post, privacy) | Tre blocchi, sotto | **«Sì, approvo»** tre volte (utente, 2026-12-21) |
-| D8 | Rotazione esterna: elastico (qui) o cavi (TASK-636) | Un solo esercizio per rotazione, nome generico, guida «elastico o cavo» | *in attesa* |
+| D8 | Rotazione esterna: elastico (qui) o cavi (TASK-636) | Un solo esercizio per rotazione, nome generico, guida «elastico o cavo» | **«Sì, uno solo»** (utente, 2026-12-21) |
 
 ### I sei consigli (D5, senso approvato; testi finali in D7)
 
@@ -151,7 +151,7 @@ fa» degli altri esercizi arrivano con le schermate della parte B.
 | G7 | Come back slowly. | Torna indietro piano. | Geh langsam zurück. | Reviens lentement. | Vuelve despacio. |
 | G8 | Light resistance: stop if your shoulder pinches. | Resistenza leggera: fermati se la spalla pizzica. | Leichter Widerstand: Hör auf, wenn es in der Schulter zwickt. | Résistance légère : arrête si l'épaule pince. | Resistencia ligera: para si el hombro pellizca. |
 
-### Rotazione esterna: due testi approvati (da sciogliere con l'utente)
+### Rotazione esterna: due testi approvati — sciolto da D8, vedi sotto
 
 Il 2026-12-21 l'utente ha approvato anche, in TASK-636, nome e guida di
 `cable_external_rotation` («Cable external rotation» / «Extrarotazione ai
@@ -161,6 +161,16 @@ TASK-634 (Coordinatore, 2026-12-21). Qui sopra N2 e G5–G8 sono la versione
 con l'elastico, approvata in questa sessione. Quale dei due vale nel
 catalogo (o se servono tutti e due) lo sceglie l'utente: domanda dopo il
 blocco 3.
+
+### G1 e G5 dopo D8 (approvati dall'utente il 2026-12-21: «Sì, uno solo»)
+
+Sostituiscono G1 e G5 della tabella sopra; G2–G4 e G6–G8 restano. Il nome
+«Extrarotazione ai cavi» di TASK-636 non si usa.
+
+| # | en | it | de | fr | es |
+|---|---|---|---|---|---|
+| G1 | Fix a band, or set a cable, at elbow height and stand side-on, working arm nearest to it, elbow bent 90° at your side. | Fissa un elastico, o regola un cavo, all'altezza del gomito e mettiti di fianco, il braccio che lavora da quel lato, gomito a 90° contro il fianco. | Befestige ein Band oder stell einen Kabelzug auf Ellbogenhöhe ein und stell dich seitlich, der arbeitende Arm zur Zugseite, Ellbogen 90° am Körper. | Fixe un élastique, ou règle une poulie, à hauteur du coude et place-toi de profil, le bras qui travaille de ce côté, coude à 90° contre le flanc. | Fija una banda, o ajusta una polea, a la altura del codo y ponte de lado, el brazo que trabaja de ese lado, codo a 90° pegado al costado. |
+| G5 | Fix a band, or set a cable, at elbow height and stand side-on, working arm farthest from it, elbow bent 90° at your side. | Fissa un elastico, o regola un cavo, all'altezza del gomito e mettiti di fianco, il braccio che lavora dal lato opposto, gomito a 90° contro il fianco. | Befestige ein Band oder stell einen Kabelzug auf Ellbogenhöhe ein und stell dich seitlich, der arbeitende Arm auf der abgewandten Seite, Ellbogen 90° am Körper. | Fixe un élastique, ou règle une poulie, à hauteur du coude et place-toi de profil, le bras qui travaille du côté opposé, coude à 90° contre le flanc. | Fija una banda, o ajusta una polea, a la altura del codo y ponte de lado, el brazo que trabaja en el lado opuesto, codo a 90° pegado al costado. |
 
 ## Testi — blocco 3: il post e la privacy (approvati dall'utente il 2026-12-21: «Sì, approvo»)
 
@@ -193,8 +203,8 @@ cinque nomi T3–T7.
 
 ## Criteri di accettazione (parte 0)
 
-- [ ] D6 e D7 hanno la risposta dell'utente scritta in tabella.
-- [ ] ADR-0481 è in «Voci nuove» di `docs/DECISIONS.md` con la sua riga
+- [x] D6 e D7 hanno la risposta dell'utente scritta in tabella.
+- [x] ADR-0481 è in «Voci nuove» di `docs/DECISIONS.md` con la sua riga
       nell'«Indice».
 - [ ] La lista dei file della parte A è stata mandata al Coordinatore.
 
@@ -224,8 +234,11 @@ stessi file; le due rotazioni della spalla restano di TASK-634.
 
 ## Dove si riparte
 
-Dalla tabella dei testi (D7) in chiaro nelle cinque lingue, a blocchi
-(1: sezione e consigli; 2: nomi degli esercizi; 3: post e privacy), poi ADR-0481 e il commit finale al Coordinatore.
+Dalla parte A: mandare al Coordinatore la lista dei file (catalogo app,
+fixture, `gym_catalog.py`, guide, figura, muscolo, test), chiedere il
+«turno catalogo», branch `feat/TASK-634-a-shoulder-rotations` da `main`.
+Le righe «come si fa» degli altri esercizi delle routine vanno approvate
+con le schermate della parte B.
 
 ## Esito
 

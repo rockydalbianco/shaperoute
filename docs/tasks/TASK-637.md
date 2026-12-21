@@ -1,7 +1,7 @@
 # TASK-637 — La lista della spesa da «My plan»
 
-**Stato**: In corso · parte 0: quattro scelte dell'utente prese il
-2026-12-21 (qui sotto); testi mostrati in chat, in attesa del «sì»
+**Stato**: In corso · parte 0 chiusa il 2026-12-21 (quattro scelte e i
+testi approvati dall'utente, qui sotto); prossimo: A, spenta
 **Fase**: 5 · **Branch**: `docs/TASK-637-part-0` (spinto senza PR, nel
 lotto del Coordinatore); il codice in `feat/TASK-637-a-shopping-list`
 **ADR**: nessuno nuovo: è una parte di «My plan» di ADR-0397 e ne segue le
@@ -72,6 +72,8 @@ migrazione.
    once sotto la libbra («12 oz»), libbre con un decimale da lì
    («2.6 lb»). **Risposta: «Sì, come l'acqua».** Scartata: sempre g e kg.
 
+Le domande della parte 0 sono finite il 2026-12-21.
+
 Le ricette non sono una domanda: entrano già nel piano come ingredienti.
 
 ## Decise dall'agente su delega dell'utente (tecniche)
@@ -102,8 +104,8 @@ Le ricette non sono una domanda: entrano già nel piano come ingredienti.
 
 ## Testi
 
-Mostrati all'utente in chat il 2026-12-21, in cinque colonne; in attesa
-del «sì». Francese col «tu» (TASK-590 B1). «Share» e «Done» ci sono già.
+Approvati dall'utente il 2026-12-21 in cinque colonne («Sì, approvo»,
+scritto nella chat di Pompo e girato qui con le sue parole). Francese col «tu» (TASK-590 B1). «Share» e «Done» ci sono già.
 La riga di un cibo è «Chicken breast · 1,2 kg», uguale in tutte le lingue
 (nome del cibo nella lingua dell'app). Per VoiceOver e TalkBack nessuna
 frase nuova: ogni riga è una casella (`accessibilityRole="checkbox"`,

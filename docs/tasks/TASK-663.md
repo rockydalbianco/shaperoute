@@ -181,6 +181,42 @@ se ADR-0469 punto 5 lo esclude. Scelta dell'utente.
   consenso.
 - **E — Riconoscere i punti da soli**: solo se C dà un esito buono.
 
+## Parte A — cosa c'è nel codice (letto il 2026-12-22, main 56c0855e)
+
+L'utente ha detto «Sì, parti» il 2026-12-22. Prima di una lista di file
+servono quattro risposte, perché il codice di oggi non basta:
+
+1. **Nessuna libreria che registra video.** In `apps/mobile/package.json`
+   c'è solo `expo-image-picker` (la foto per il contorno del percorso):
+   apre la camera di sistema, non registra un'ora da sola. Non c'è un
+   lettore video. Servono **dipendenze nuove**: una per registrare
+   (proposta: `expo-camera`, del pacchetto Expo già in uso) e una per
+   riguardare con punteggio e segnalibri (proposta: `expo-video`).
+   Entrambe native → fingerprint. Da chiedere all'utente.
+2. **Il microfono oggi è promesso spento.** `app.json`, plugin
+   `expo-audio`: «MuW never records sound: during your activity it only
+   speaks the directions.» e `recordAudioAndroid: false`. «Con audio»
+   (scelta 8) cambia quella frase in cinque lingue
+   (`permissionLocales`), la riga di privacy e la dichiarazione sugli
+   store. Il testo nuovo va approvato dall'utente.
+3. **Su Android il polso non ha la partita.** `targets/wear/` non ha
+   nulla per partite o punteggio; i tocchi dal polso sono solo
+   dell'Apple Watch (`targets/watch/.../MatchPad.swift`,
+   `src/watch/useWatchLiveMatch.ts`, già usato da `TennisLive.tsx`). Col
+   telefono dietro il campo, su Android il punteggio durante la partita
+   non si può toccare. Scelta dell'utente: Android filma soltanto e i
+   punti si segnano dopo riguardando, oppure prima si fanno i pulsanti
+   partita su Wear OS (parte nuova).
+4. **Punteggio «sul video».** Scriverlo dentro il file video (per
+   mandarlo fuori da MuW col punteggio stampato) vuol dire ricomporre il
+   video sul telefono: lavoro nativo a parte. Proposta per A: il file
+   resta pulito, MuW lo fa rivedere **dentro l'app** col punteggio sopra e
+   i segnalibri dei punti; il video «col punteggio stampato» è una parte
+   dopo.
+
+Quello che c'è e si riusa: `src/match/TennisLive.tsx` + `tennisState.ts`
+(punteggio, tocchi dal watch), `expo-keep-awake`, `expo-file-system`.
+
 ## Scelte di prodotto (dell'utente, una per volta)
 
 Le «proposte» sono previsioni: nessun codice parte da una previsione.
@@ -198,6 +234,10 @@ Le «proposte» sono previsioni: nessun codice parte da una previsione.
 | 9 | Solo tennis o anche padel / basket | tennis e padel | **«Sì, tennis e padel»** (2026-12-22); la prova «palla fuori» (C) parte dal tennis |
 | 10 | Android | dopo iPhone | **«Insieme ad Android»** (2026-12-22): la parte A esce su iPhone e Android insieme |
 | 11 | Costo della diretta video: gratis, limitata o a pagamento | da decidere quando c'è il preventivo | non serve ora: nessun video trasmesso da MuW (TASK-667 / ADR-0486); torna «dopo la società» |
+| 12 | Parte A: dipendenze nuove per registrare e riguardare (`expo-camera`, `expo-video`) | sì | chiesta il 2026-12-22, in attesa |
+| 13 | Parte A su Android, dove il polso non ha la partita | Android filma e i punti si segnano dopo riguardando | — |
+| 14 | Parte A: punteggio dentro l'app o stampato nel file video | dentro l'app; file stampato dopo | — |
+| 15 | Frase nuova del permesso microfono (cinque lingue) | da proporre | — |
 
 ## File toccati (parte 0)
 

@@ -73,8 +73,8 @@ function wing(over: Partial<Gear> = {}): Gear {
 }
 
 describe("the logbook's switch", () => {
-  it("is off until the user says yes", () => {
-    expect(LOGBOOK_ON).toBe(false);
+  it("is on since the user's yes (part B)", () => {
+    expect(LOGBOOK_ON).toBe(true);
   });
 });
 

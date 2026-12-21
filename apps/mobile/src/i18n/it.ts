@@ -5544,6 +5544,10 @@ export const IT: Table = {
   "Takeoff time": "Ora di decollo",
   Wing: "Vela",
   // end of TASK-617
+  // TASK-633: src/gym/WorkoutBar.tsx, WorkoutScreen.tsx (approved 2026-12-21)
+  "Minimize workout": "Riduci allenamento",
+  "Back to workout": "Torna all'allenamento",
+  // end of TASK-633
   // TASK-592 E1: the cheer from the Live map (texts approved 2026-12-08 and 2026-12-20)
   Cheer: "Tifa",
   "Bravo!": "Bravo!",
@@ -5600,11 +5604,19 @@ export const IT: Table = {
   "up to {altitude}": "fino a {altitude}",
   "last {date}": "ultima {date}",
   // end of TASK-625 B
+  // TASK-637: the shopping list of «My plan» (texts approved 2026-12-21)
+  "Shopping list": "Lista della spesa",
+  "Whole week": "Tutta la settimana",
+  "From today": "Da oggi",
+  "Nothing to buy: your plan is empty.": "Niente da comprare: il tuo piano è vuoto.",
+  "Nothing to buy from today to Sunday.": "Niente da comprare da oggi a domenica.",
+  "Added up from your plan as you wrote it. Ticks clear on Monday.":
+    "Sommato dal tuo piano, come l'hai scritto. Le spunte si azzerano il lunedì.",
+  // end of TASK-637
   // TASK-634 B: «Prevention», src/prevention/texts.ts (texts approved 2026-12-21)
   Prevention: "Prevenzione",
   "Short routines to help you stay injury-free":
     "Routine brevi per aiutarti a evitare infortuni",
-  Start: "Inizia",
   Shoulder: "Spalla",
   Knee: "Ginocchio",
   Ankle: "Caviglia",
@@ -5630,5 +5642,60 @@ export const IT: Table = {
   "Done yesterday": "Fatta ieri",
   "Done {count} day ago": "Fatta {count} giorno fa",
   "Done {count} days ago": "Fatta {count} giorni fa",
+  // the eighteen exercises, src/prevention/exercisesPrevention.ts (texts
+  // approved 2026-12-21 and 2026-12-22)
+  "Shoulder internal rotation": "Rotazione interna della spalla",
+  "Shoulder external rotation": "Rotazione esterna della spalla",
+  "Band pull-apart": "Aperture con elastico",
+  "Wall slide": "Scivolamenti al muro",
+  "Prone Y-T-W": "Y-T-W a pancia in giù",
+  "Wall sit": "Sedia al muro",
+  "Single-leg step-down": "Discesa dal gradino su una gamba",
+  "Terminal knee extension": "Estensione finale del ginocchio",
+  Clamshell: "Conchiglia",
+  "Single-leg balance": "Equilibrio su una gamba",
+  "Bird dog": "Bird dog",
+  "Dead bug": "Dead bug",
+  "Band ankle dorsiflexion": "Flessione del piede con elastico",
+  "Heel and toe walk": "Camminata su talloni e punte",
+  "Lateral band walk": "Passi laterali con elastico",
+  "Fire hydrant": "Fire hydrant",
+  "Single-leg glute bridge": "Ponte glutei su una gamba",
+  "Elbow at your side, bent 90°. Pull the band in across your belly, then return slowly.":
+    "Gomito al fianco, piegato a 90°. Tira l'elastico verso la pancia, poi torna piano.",
+  "Elbow at your side, bent 90°. Turn your hand outward against the band, then return slowly.":
+    "Gomito al fianco, piegato a 90°. Ruota la mano verso l'esterno contro l'elastico, poi torna piano.",
+  "Hold a band at chest height, arms straight. Pull it apart, squeezing your shoulder blades.":
+    "Tieni un elastico all'altezza del petto, braccia tese. Aprilo stringendo le scapole.",
+  "Back and arms against a wall, elbows bent. Slide your arms up and down, staying in contact.":
+    "Schiena e braccia contro il muro, gomiti piegati. Fai scivolare le braccia su e giù senza staccarle.",
+  "Lie face down. Lift your arms into a Y, then a T, then a W, thumbs up.":
+    "A pancia in giù. Solleva le braccia a Y, poi a T, poi a W, pollici in alto.",
+  "Stand on a step on one leg. Lower the other heel to the floor slowly, knee over your toes.":
+    "In piedi su un gradino, su una gamba. Abbassa piano l'altro tallone a terra, ginocchio in linea col piede.",
+  "Band behind one knee, slightly bent. Straighten the knee against the band, then release.":
+    "Elastico dietro un ginocchio, appena piegato. Distendi il ginocchio contro l'elastico, poi rilascia.",
+  "Lie on your side, knees bent, feet together. Open the top knee without rolling back.":
+    "Sul fianco, ginocchia piegate, piedi uniti. Apri il ginocchio di sopra senza ruotare indietro.",
+  "Stand on one leg, knee soft. Keep your hips level. Hold on if you need to.":
+    "In piedi su una gamba, ginocchio morbido. Tieni il bacino in piano. Appoggiati se serve.",
+  "On all fours, reach one arm and the opposite leg out. Keep your back still, then switch.":
+    "A quattro zampe, allunga un braccio e la gamba opposta. Schiena ferma, poi cambia.",
+  "On your back, arms and knees up. Lower one arm and the opposite leg, lower back down.":
+    "Sulla schiena, braccia e ginocchia in alto. Abbassa un braccio e la gamba opposta, schiena a terra.",
+  "On your side, elbow under your shoulder. Lift your hips into one straight line.":
+    "Sul fianco, gomito sotto la spalla. Solleva il bacino fino a fare una linea dritta.",
+  "Back against a wall, slide down until your knees are bent. Hold, feet flat.":
+    "Schiena contro il muro, scendi finché le ginocchia sono piegate. Tieni, piedi a terra.",
+  "Sit with a band around your foot. Pull your toes toward you against it, then release.":
+    "Seduto, elastico attorno al piede. Tira la punta verso di te contro l'elastico, poi rilascia.",
+  "Walk a few steps on your heels, then a few on your toes. Stay tall.":
+    "Fai qualche passo sui talloni, poi qualcuno sulle punte. Resta dritto.",
+  "Band around your legs, knees soft. Step sideways, feet apart, without leaning.":
+    "Elastico attorno alle gambe, ginocchia morbide. Fai passi di lato, piedi larghi, senza inclinarti.",
+  "On all fours, lift one bent knee out to the side. Keep your hips square.":
+    "A quattro zampe, solleva di lato un ginocchio piegato. Il bacino resta fermo.",
+  "On your back, one knee bent, the other leg straight. Lift your hips, then lower slowly.":
+    "Sulla schiena, un ginocchio piegato, l'altra gamba tesa. Solleva il bacino, poi scendi piano.",
   // end of TASK-634 B
 };

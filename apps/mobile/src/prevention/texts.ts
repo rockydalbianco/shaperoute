@@ -9,7 +9,6 @@ import type { Zone } from "./zones";
  */
 export const PREVENTION_TITLE = tLater("Prevention");
 export const PREVENTION_LINE = tLater("Short routines to help you stay injury-free");
-export const START = tLater("Start");
 
 export const ZONE_NAMES: Readonly<Record<Zone, string>> = {
   shoulder: tLater("Shoulder"),

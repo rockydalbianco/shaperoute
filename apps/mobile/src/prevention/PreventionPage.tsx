@@ -15,7 +15,6 @@ import {
   PREVENTION_LINE,
   PREVENTION_TITLE,
   routineLine,
-  START,
   TIPS,
   TIPS_NOTE,
   TIPS_TITLE,
@@ -61,7 +60,6 @@ export function PreventionPage({ onClose, now = Date.now }: Props) {
                     style={styles.row}
                     onPress={() => setRunning(zone)}
                     accessibilityRole="button"
-                    accessibilityHint={t(START)}
                     testID={`prevention-zone-${zone}`}
                   >
                     <Text style={styles.name}>{t(ZONE_NAMES[zone])}</Text>

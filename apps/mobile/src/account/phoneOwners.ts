@@ -29,9 +29,11 @@ import { forgetMatchOf } from "../match/matchStore";
 import { forgetTennisChoicesOf } from "../match/tennisChoices";
 import { forgetTennisMatchOf } from "../match/tennisStore";
 import { forgetRunsOf } from "../navigation/trackStore";
+import { SHOPPING_TICKS_FILE } from "../nutrition/shoppingTicks";
 import { forgetRecipesOf } from "../nutrition/userRecipes/forgetRecipesOf";
 import { forgetPoolOf } from "../pool/poolOutbox";
 import { forgetPoolSwimOf } from "../pool/poolStore";
+import { PREVENTION_DONE_FILE } from "../prevention/lastDone";
 import { DAY_NOTES_FILE } from "../ski/dayNotesStore";
 import { SKI_DAY_FILE } from "../ski/skiDayStore";
 import { forgetDrawingsOf } from "../social/drawingOutbox";
@@ -158,6 +160,10 @@ export function forgetPhoneDataOf(owner: number): void {
     LOGBOOK_FILE,
     // Its «My setup» notes of the gym's exercises (TASK-630).
     EXERCISE_SETUP_FILE,
+    // The ticks of its shopping list of «My plan» (TASK-637).
+    SHOPPING_TICKS_FILE,
+    // When each «Prevention» zone was last done (TASK-634).
+    PREVENTION_DONE_FILE,
   ]) {
     forgetOwnedFile(name, owner);
     forgetOwnedFile(`${name}${COPY_SUFFIX}`, owner);

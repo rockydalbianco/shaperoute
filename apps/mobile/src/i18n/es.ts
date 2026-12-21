@@ -5552,6 +5552,10 @@ export const ES: Table = {
   "Takeoff time": "Hora de despegue",
   Wing: "Vela",
   // end of TASK-617
+  // TASK-633: src/gym/WorkoutBar.tsx, WorkoutScreen.tsx (approved 2026-12-21)
+  "Minimize workout": "Minimizar entrenamiento",
+  "Back to workout": "Volver al entrenamiento",
+  // end of TASK-633
   // TASK-592 E1: the cheer from the Live map (texts approved 2026-12-08 and 2026-12-20)
   Cheer: "Animar",
   "Bravo!": "¡Bravo!",
@@ -5608,11 +5612,19 @@ export const ES: Table = {
   "up to {altitude}": "hasta {altitude}",
   "last {date}": "última {date}",
   // end of TASK-625 B
+  // TASK-637: the shopping list of «My plan» (texts approved 2026-12-21)
+  "Shopping list": "Lista de la compra",
+  "Whole week": "Toda la semana",
+  "From today": "Desde hoy",
+  "Nothing to buy: your plan is empty.": "Nada que comprar: tu plan está vacío.",
+  "Nothing to buy from today to Sunday.": "Nada que comprar de hoy al domingo.",
+  "Added up from your plan as you wrote it. Ticks clear on Monday.":
+    "Sumado de tu plan, tal como lo escribiste. Las marcas se borran el lunes.",
+  // end of TASK-637
   // TASK-634 B: «Prevention», src/prevention/texts.ts (texts approved 2026-12-21)
   Prevention: "Prevención",
   "Short routines to help you stay injury-free":
     "Rutinas cortas para ayudarte a evitar lesiones",
-  Start: "Empezar",
   Shoulder: "Hombro",
   Knee: "Rodilla",
   Ankle: "Tobillo",
@@ -5638,5 +5650,60 @@ export const ES: Table = {
   "Done yesterday": "Hecha ayer",
   "Done {count} day ago": "Hecha hace {count} día",
   "Done {count} days ago": "Hecha hace {count} días",
+  // the eighteen exercises, src/prevention/exercisesPrevention.ts (texts
+  // approved 2026-12-21 and 2026-12-22)
+  "Shoulder internal rotation": "Rotación interna de hombro",
+  "Shoulder external rotation": "Rotación externa de hombro",
+  "Band pull-apart": "Aperturas con banda",
+  "Wall slide": "Deslizamientos en la pared",
+  "Prone Y-T-W": "Y-T-W boca abajo",
+  "Wall sit": "Sentadilla isométrica en pared",
+  "Single-leg step-down": "Descenso de escalón a una pierna",
+  "Terminal knee extension": "Extensión terminal de rodilla",
+  Clamshell: "Almeja",
+  "Single-leg balance": "Equilibrio a una pierna",
+  "Bird dog": "Bird dog",
+  "Dead bug": "Dead bug",
+  "Band ankle dorsiflexion": "Flexión dorsal del tobillo con banda",
+  "Heel and toe walk": "Caminar de talones y de puntas",
+  "Lateral band walk": "Pasos laterales con banda",
+  "Fire hydrant": "Hidrante",
+  "Single-leg glute bridge": "Puente de glúteos a una pierna",
+  "Elbow at your side, bent 90°. Pull the band in across your belly, then return slowly.":
+    "Codo pegado al costado, a 90°. Tira de la banda hacia el abdomen y vuelve despacio.",
+  "Elbow at your side, bent 90°. Turn your hand outward against the band, then return slowly.":
+    "Codo pegado al costado, a 90°. Gira la mano hacia fuera contra la banda y vuelve despacio.",
+  "Hold a band at chest height, arms straight. Pull it apart, squeezing your shoulder blades.":
+    "Sujeta una banda a la altura del pecho, brazos rectos. Ábrela juntando los omóplatos.",
+  "Back and arms against a wall, elbows bent. Slide your arms up and down, staying in contact.":
+    "Espalda y brazos contra la pared, codos doblados. Desliza los brazos arriba y abajo sin despegarlos.",
+  "Lie face down. Lift your arms into a Y, then a T, then a W, thumbs up.":
+    "Túmbate boca abajo. Levanta los brazos en Y, luego en T, luego en W, pulgares arriba.",
+  "Stand on a step on one leg. Lower the other heel to the floor slowly, knee over your toes.":
+    "De pie en un escalón, sobre una pierna. Baja despacio el otro talón al suelo, rodilla sobre el pie.",
+  "Band behind one knee, slightly bent. Straighten the knee against the band, then release.":
+    "Banda detrás de una rodilla, algo doblada. Estira la rodilla contra la banda y suelta.",
+  "Lie on your side, knees bent, feet together. Open the top knee without rolling back.":
+    "De lado, rodillas dobladas, pies juntos. Abre la rodilla de arriba sin rodar hacia atrás.",
+  "Stand on one leg, knee soft. Keep your hips level. Hold on if you need to.":
+    "De pie sobre una pierna, rodilla suelta. Mantén la cadera nivelada. Apóyate si hace falta.",
+  "On all fours, reach one arm and the opposite leg out. Keep your back still, then switch.":
+    "A cuatro patas, estira un brazo y la pierna contraria. Espalda quieta, luego cambia.",
+  "On your back, arms and knees up. Lower one arm and the opposite leg, lower back down.":
+    "Boca arriba, brazos y rodillas arriba. Baja un brazo y la pierna contraria, lumbares en el suelo.",
+  "On your side, elbow under your shoulder. Lift your hips into one straight line.":
+    "De lado, codo bajo el hombro. Levanta la cadera hasta formar una línea recta.",
+  "Back against a wall, slide down until your knees are bent. Hold, feet flat.":
+    "Espalda contra la pared, baja hasta doblar las rodillas. Aguanta, pies planos.",
+  "Sit with a band around your foot. Pull your toes toward you against it, then release.":
+    "Sentado, con una banda en el pie. Lleva los dedos hacia ti contra la banda y suelta.",
+  "Walk a few steps on your heels, then a few on your toes. Stay tall.":
+    "Da unos pasos de talones y luego unos de puntas. Mantente erguido.",
+  "Band around your legs, knees soft. Step sideways, feet apart, without leaning.":
+    "Banda alrededor de las piernas, rodillas sueltas. Da pasos laterales, pies separados, sin inclinarte.",
+  "On all fours, lift one bent knee out to the side. Keep your hips square.":
+    "A cuatro patas, levanta una rodilla doblada hacia un lado. La cadera no se mueve.",
+  "On your back, one knee bent, the other leg straight. Lift your hips, then lower slowly.":
+    "Boca arriba, una rodilla doblada y la otra pierna estirada. Sube la cadera y baja despacio.",
   // end of TASK-634 B
 };

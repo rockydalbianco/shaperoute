@@ -159,4 +159,29 @@ Si scrivono a parte 0 chiusa, sulle scelte dell'utente.
 
 ## Decise dall'agente su delega dell'utente (tecniche)
 
-Nessuna finora. Vanno qui e nell'ADR-0487.
+Vanno qui e nell'ADR-0487.
+
+1. **Un solo stile con il rinnovo grafico** (accordo con la sessione di
+   TASK-666, 2026-12-22; i nomi controllati su `origin/main` fb6b331f):
+   - la scheda è **sempre sulla tavolozza scura**, anche col telefono in
+     chiaro, come i video («the video is for whoever watches it»): i
+     colori da `NIGHT` di `share/videoStyle.ts`, non da `color`, che
+     segue il tono del telefono;
+   - il giallo da `NIGHT.accent`, il segno sopra da `NIGHT.onAccent`;
+     `NIGHT.section.*` no, resta dei colori vecchi finché l'interruttore
+     di TASK-666 è spento;
+   - i **colori dei dati restano**: `readiness.*` ed `energy` come in
+     `GymFeedSummary.tsx`, letti da `NIGHT`. ADR-0485 cambia solo i
+     colori di sezione. Numeri gialli e bianchi sarebbero una scelta di
+     prodotto nuova, e il bozzetto approvato li ha colorati;
+   - i caratteri da `font` di `theme/tokens.ts` con lo spread
+     (`...font.title`, `...font.display`), senza riscrivere `fontWeight`:
+     all'accensione del rinnovo passano da soli al grassetto;
+   - l'alone giallo in cima, se resta, con `tintOver` (`ui/tint.ts`) e
+     `HERO_HALO_SHARE` (`ui/HeroCard.tsx`), le stesse della scheda
+     dell'app: non è un token, la sessione di TASK-666 avvisa se cambia;
+   - le prove confrontano coi token (`NIGHT.accent`,
+     `font.title.fontWeight`), mai con valori scritti a mano.
+2. `gym/GymFeedSummary.tsx` non entra nei «File toccati» di questo task:
+   la scheda condivisa è un file nuovo. Se cambia, lo si dice alla
+   sessione di TASK-666 prima della sua lista della parte C.

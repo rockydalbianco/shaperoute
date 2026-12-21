@@ -5601,6 +5601,13 @@ export const ES: Table = {
   "Publish a full round of 18 holes in fewer than 90 strokes.":
     "Publica una vuelta completa de 18 hoyos en menos de 90 golpes.",
   // end of TASK-552 G5
+  // TASK-625 B: «My thermals» on the flight map, src/air/FlightMap.tsx,
+  // useMyThermals.ts (texts approved 2026-12-21)
+  "Show my thermals": "Mostrar mis térmicas",
+  "Hide my thermals": "Ocultar mis térmicas",
+  "up to {altitude}": "hasta {altitude}",
+  "last {date}": "última {date}",
+  // end of TASK-625 B
   // TASK-629: «Quick add», calories without a food in the diary (texts approved 2026-12-21)
   "Quick add": "Adición rápida",
   "Just the calories, no food or grams": "Solo las calorías, sin alimento ni gramos",

@@ -1,8 +1,8 @@
 # TASK-669 — La palestra condivisa come il post di MuW: immagine «Post» e «Story», video animato
 
-**Stato**: In corso · parte 0 aperta: scelte 1, 2 e 3 fatte il 2026-12-22
-(la direzione, il bozzetto, gli esercizi nascosti), restano da chiedere
-la 4, 5 e 7
+**Stato**: In corso · parte 0 aperta: scelte 1–4 fatte il 2026-12-22 (la
+direzione, il bozzetto, gli esercizi nascosti, la foto), restano da
+chiedere la 5 e la 7
 **Fase**: 5 · **Filone**: Allenamento, chiesto direttamente dall'utente il
 2026-12-22
 **Branch**: `docs/TASK-669-part-0` (spinto senza PR, nel lotto del
@@ -101,11 +101,17 @@ vorrei metterlo su Instagram con tutte le varie animazioni».
    proprietario (un allenamento nascosto in MuW finirebbe in chiaro su
    Instagram).
 
+4. **La foto.** Proposta: in alto nella «Story» la prima foto del post;
+   con «Change photo» se ne sceglie un'altra dal telefono, come nel
+   formato «Photo» di una corsa, e quella resta sul telefono. Senza foto
+   nel post la «Story» è la scheda da sola, e lo stesso tasto ne aggiunge
+   una. Il «Post» 4:5 e il video senza foto. **Risposta (2026-12-22):
+   «Sì, così».** Scartata: la foto anche nel video, come sfondo
+   dell'apertura (la pagina del video non sa mostrare una foto: parte B
+   più lunga, e si tocca anche il video della corsa).
+
 Ancora da chiedere, ognuna con la sua proposta:
 
-4. **La foto.** Proposta: la prima foto del post in alto nella «Story»;
-   il «Post» 4:5 e il video senza foto. Senza foto, la «Story» è la
-   scheda da sola.
 5. **La durata del video.** Proposta: 12 s come il video della corsa,
    perché i dieci brani sono lunghi 12 s e vanno bene così come sono.
 6. **Il riquadro giallo.** Non è una domanda: l'ha detto l'utente («non

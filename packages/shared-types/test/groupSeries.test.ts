@@ -31,8 +31,7 @@ test("an outing alone has no series, also from an API of before", () => {
   assert.equal(detail.series_id, null);
   assert.equal(detail.series_n, null);
   assert.equal(detail.series_every_weeks, null);
-  const before: Pick<GroupOuting, "series_id" | "series_n" | "series_every_weeks"> =
-    {};
+  const before: Pick<GroupOuting, "series_id" | "series_n" | "series_every_weeks"> = {};
   assert.equal(before.series_id, undefined);
 });
 

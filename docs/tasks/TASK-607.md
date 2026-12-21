@@ -356,3 +356,19 @@ docs/UI.md          (la voce «Apps and devices», dopo il merge di A)
 - Strava API Agreement — `https://www.strava.com/legal/api`
 - Strava, «API Agreement Update: How Data Appears on 3rd Party Apps» —
   `https://support.strava.com/en-us/articles/15401608-api-agreement-update-how-data-appears-on-3rd-party-apps`
+
+## Prova sul telefono (2026-12-22)
+
+L'utente ha registrato un'attività con Strava e l'ha cercata in Apple
+Salute: arriva **con la mappa** («Sì, con la mappa»). Quindi nella pagina
+«Apps and devices» la voce Strava spiega i due passi (B7). Testi proposti
+all'utente lo stesso giorno, nelle cinque lingue, **in attesa del suo sì**:
+
+| | EN | IT | DE | FR | ES |
+|---|---|---|---|---|---|
+| titolo | Bring your Strava activities to MuW | Porta in MuW le tue attività di Strava | Deine Strava-Aktivitäten in MuW holen | Importe tes activités Strava dans MuW | Trae a MuW tus actividades de Strava |
+| passo 1 | 1. In Strava, turn on Apple Health in the settings. | 1. In Strava, attiva Apple Salute nelle impostazioni. | 1. Aktiviere in Strava Apple Health in den Einstellungen. | 1. Dans Strava, active Apple Santé dans les réglages. | 1. En Strava, activa Apple Salud en los ajustes. |
+| passo 2 | 2. In MuW, open «Add past activity», then «From Apple Health». | 2. In MuW, apri «Aggiungi un'attività passata», poi «Da Apple Salute». | 2. Öffne in MuW «Frühere Aktivität hinzufügen», dann «Aus Apple Health». | 2. Dans MuW, ouvre «Ajouter une activité passée», puis «Depuis Apple Santé». | 2. En MuW, abre «Añadir una actividad pasada» y luego «De Apple Salud». |
+
+Dopo il sì: una PR dell'app (solo iPhone, sotto la riga di Strava nella
+pagina), file e turno i18n dal Coordinatore, poi OTA.

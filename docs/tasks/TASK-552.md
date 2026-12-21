@@ -1998,7 +1998,12 @@ calore quando c'è. Nessun testo nuovo.
   sport) dà 404. Passo 53.
 - **L2 (#2371)**: la tessera nel Feed e nella pagina del post; al chiuso
   senza partita, la tessera dello sport. Restano: la mappa di calore sulla
-  tessera dopo J2 #2351, le foto dal simulatore (con le due della D3/H3).
+  tessera dopo J2 #2351.
+- **Foto dal simulatore** (2026-12-21, turno del Coordinatore, iPhone 17,
+  dati d'esempio, interruttore acceso solo in una copia locale): le
+  tessere nel Feed (tennis; basket al chiuso e padel fermato a 6-4 2-1 =
+  1–0) e le due pagine «Match» della D3/H3 (basket, tennis), in
+  `out/task-552-l2/`. L'utente: «Sì, le foto della scheda vanno bene».
 
 ## Il conteggio dei set (2026-12-21)
 

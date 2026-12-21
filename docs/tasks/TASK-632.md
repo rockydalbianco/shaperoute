@@ -241,6 +241,14 @@ a fine uscita; mai la posizione.)
   chi guarda non c'è, né lui né il suo stato). Chi vede l'uscita ma non va
   vede l'elenco di chi va come oggi, senza stati: il corpo non porta
   `arrivals` (il campo manca).
+- **D5 — Le push** (2026-12-21, «Sì, così»): un solo tipo nuovo,
+  `group_run_late`, **solo per «Running late»**, **solo all'organizzatore**,
+  **una volta per persona e uscita** (`late_told_at`, `UPDATE` condizionato:
+  passare da 10 a 15 min o tornare a «Running late» dopo «On my way» non
+  manda altro). Niente ore di silenzio; «Mute» del gruppo non la zittisce;
+  valgono «Push notifications» e i blocchi; non va nell'email del giorno.
+  Se in ritardo è **l'organizzatore**, nessuna push: chi va lo vede sulla
+  pagina. Nessuna push per «On my way» né per «I'm here».
 
 ## Fuori da questa versione
 

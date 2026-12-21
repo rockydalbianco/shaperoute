@@ -5552,6 +5552,10 @@ export const ES: Table = {
   "Takeoff time": "Hora de despegue",
   Wing: "Vela",
   // end of TASK-617
+  // TASK-633: src/gym/WorkoutBar.tsx, WorkoutScreen.tsx (approved 2026-12-21)
+  "Minimize workout": "Minimizar entrenamiento",
+  "Back to workout": "Volver al entrenamiento",
+  // end of TASK-633
   // TASK-592 E1: the cheer from the Live map (texts approved 2026-12-08 and 2026-12-20)
   Cheer: "Animar",
   "Bravo!": "¡Bravo!",
@@ -5601,4 +5605,39 @@ export const ES: Table = {
   "Publish a full round of 18 holes in fewer than 90 strokes.":
     "Publica una vuelta completa de 18 hoyos en menos de 90 golpes.",
   // end of TASK-552 G5
+  // TASK-625 B: «My thermals» on the flight map, src/air/FlightMap.tsx,
+  // useMyThermals.ts (texts approved 2026-12-21)
+  "Show my thermals": "Mostrar mis térmicas",
+  "Hide my thermals": "Ocultar mis térmicas",
+  "up to {altitude}": "hasta {altitude}",
+  "last {date}": "última {date}",
+  // end of TASK-625 B
+  // TASK-637: the shopping list of «My plan» (texts approved 2026-12-21)
+  "Shopping list": "Lista de la compra",
+  "Whole week": "Toda la semana",
+  "From today": "Desde hoy",
+  "Nothing to buy: your plan is empty.": "Nada que comprar: tu plan está vacío.",
+  "Nothing to buy from today to Sunday.": "Nada que comprar de hoy al domingo.",
+  "Added up from your plan as you wrote it. Ticks clear on Monday.":
+    "Sumado de tu plan, tal como lo escribiste. Las marcas se borran el lunes.",
+  // end of TASK-637
+  // TASK-624 B: the body measurements on the weight page (approved 2026-12-18)
+  Measurements: "Medidas",
+  "Waist@@measure": "Cintura",
+  "Hips@@measure": "Cadera",
+  "Chest@@measure": "Pecho",
+  "Arm@@measure": "Brazo",
+  "Thigh@@measure": "Muslo",
+  "Add measurements": "Añadir medidas",
+  "No measurements yet": "Aún no hay medidas",
+  "Write only the ones you want.": "Escribe solo las que quieras.",
+  "Write a measurement between {min} and {max}.":
+    "Escribe una medida entre {min} y {max}.",
+  "Since your first measurement, {date}": "Desde tu primera medida, {date}",
+  "One measurement so far: the line starts with the next.":
+    "Por ahora una sola medida: la línea empieza con la siguiente.",
+  "All measurements": "Todas las medidas",
+  "Delete this measurement?": "¿Eliminar esta medida?",
+  "{value}, {change} since the first": "{value}, {change} desde la primera",
+  // end of TASK-624 B
 };

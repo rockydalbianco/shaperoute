@@ -48,6 +48,7 @@ import { PlayRow } from "./src/game/PlayRow";
 import { onOpenPlay } from "./src/game/unlocks";
 import { useRecordAsked } from "./src/groupRuns/recordDoor";
 import { GymWorkoutHost } from "./src/gym/GymWorkoutHost";
+import { WorkoutBar } from "./src/gym/WorkoutBar";
 import type { DayShape } from "./src/gym/shapePlan";
 import { IndoorMatchHost } from "./src/match/IndoorMatchHost";
 import { useIndoorHandover } from "./src/match/useIndoorHandover";
@@ -2795,6 +2796,8 @@ function MuW() {
           B), over everything until saved. Out of the map's card, which has
           nothing while «Draw» shows: «Start workout» there opened nothing. */}
       <GymWorkoutHost />
+      {/* That workout made small, a bar over the app (TASK-633). */}
+      <WorkoutBar />
       {/* A stretching session of the sport «Stretching» (TASK-475 part B). */}
       <StretchSessionHost />
       <PoolSwimHost />

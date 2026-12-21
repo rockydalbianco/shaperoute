@@ -2300,10 +2300,10 @@ contiene F2b), una sola `xcodebuild -project ios/MuW.xcodeproj -target
 watch -sdk watchsimulator` dopo il prebuild, senza simulatore né
 `pod install`, 26 s (script `tmp/TASK-552-f-compile-watch.sh`, ricetta di
 TASK-586; log `tmp/552-f-compile.log` sul disco T9). Nessun errore; un
-avviso non di questa parte (`WorkoutManager.swift:407`). #2328 tolta dalla
-bozza e mandata «pronta» (CI verde); #2415 in bozza finché il job mobile
-non verifica i `Localizable.strings` (scritti a mano nell'ordine di
-`watchTexts.ts`), poi «pronta»; va unita dopo #2328.
+avviso non di questa parte (`WorkoutManager.swift:407`). #2328 e #2415 unite
+in `main` dal Coordinatore il 2026-12-22 (i `Localizable.strings` della
+F4c, scritti a mano nell'ordine di `watchTexts.ts`, verificati dal job
+mobile).
 
 Deciso dall'agente su delega dell'utente (F4c): sul polso il golf non
 mostra il totale dei colpi né lo scarto dal par (la scheda non dice se i
@@ -2320,20 +2320,21 @@ solo `useWatchMatch.ts` e il suo test): in quei casi il telefono rimanda
 la scheda com'è. Rettifica: «buca successiva» all'ultima buca di un giro
 da 9, segnalata come secondo caso, andava già bene (`goToHole` dà sempre
 un giro nuovo, lo schermo lo salva e la scheda riparte con la buca 9); un
-test lo fissa. I test nuovi non sono girati sul Mac: li fa girare la CI.
+test lo fissa. #2424 in `main` (c0b77e26), test verdi in CI.
 
-**Dove si riparte (2026-12-22)**: F1, F1b, F1c, F2a, F4 (telefono e
-`WatchCore`) in `main`. F2b #2328 «pronta» 352fbb13 e F4c #2415 (328ee78e)
-le unisce il Coordinatore, l'orologio dopo AirPods (627) e calendario
-(635); #2203 (586 B2, stesso `WorkoutManager.swift`) si riallinea dopo.
-#2328 è in `main` (4370f988); #2415 armata dal Coordinatore, si unisce al
-verde. Restano: (1) #2415 in `main` (se il job mobile cade su
-`watchTexts.test.ts`, riscrivere i `Localizable.strings` con
-`scripts/watch-texts.sh`); (2) #2424 «pronta» 2a6602c8 al verde;
-(3) la build nativa (taglio chiesto
-dall'utente il 2026-12-22), la prova sul polso con un iPhone vero,
-l'accensione `WATCH_MATCH_ON` coi sei sport, poi OTA: ogni passo col sì
-dell'utente, chiesto dal Coordinatore; (4) F3 Wear OS dopo la build Wear.
+**Dove si riparte (2026-12-22, sera)**: tutta la parte F dell'Apple Watch
+è in `main`, spenta (`WATCH_MATCH_ON = false`): F1, F1b, F1c, F2a, F4
+(telefono e `WatchCore`), F2b #2328 (4370f988), F4c #2415 (664c5634), la
+scheda di ritorno #2424 (c0b77e26). Il target `watch` compila (F2b + F4c,
+2026-12-22); i `Localizable.strings` della F4c e i test della #2424 sono
+passati in CI. Niente è stato provato su un orologio vero. Restano, ognuno
+col sì dell'utente chiesto dal Coordinatore: (1) la build nativa con
+l'orologio (taglio chiesto dall'utente il 2026-12-22); (2) la prova sul
+polso con un iPhone vero, i sei sport — da guardare nel golf: solo «Hole
+N» sopra i tasti, il fairway ● / ○, «‹» e «›»; (3) l'accensione
+`WATCH_MATCH_ON` coi sei sport, poi OTA; (4) F3 Wear OS dopo la build
+Wear (TASK-527). #2203 (586 B2) tocca lo stesso `WorkoutManager.swift` e
+si riallinea su `main`.
 
 **Le risposte dell'utente** (2026-12-16, una domanda per volta):
 

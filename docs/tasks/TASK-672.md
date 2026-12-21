@@ -1,7 +1,7 @@
 # TASK-672 — Gli allenamenti senza percorso da «From Apple Health»
 
-**Stato**: parte 0 in corso (domande di prodotto all'utente, una per volta)
-**ADR**: ADR-0489 (riservato dal Coordinatore; si scrive a scelte chiuse)
+**Stato**: parte 0 chiusa (2026-12-22, sei scelte dell'utente); parte A dopo il via del Coordinatore sulla lista dei file
+**ADR**: ADR-0489 (riservato dal Coordinatore; si scrive con la parte A, quando la via dell'indoor sul server è decisa)
 **Branch**: `docs/TASK-672-part-0` (solo documenti, nessuna PR: la raccoglie
 il lotto documenti del giorno)
 
@@ -64,28 +64,77 @@ kcal e battito non chiede una build nuova.
    MuW dalla durata), nome dell'app o dell'orologio, e **il battito medio e
    massimo** dell'allenamento, con «Show heart rate». Al server va solo
    l'allenamento scelto e salvato.
-4. **Chi lo vede alla partenza** — *domanda aperta*. Proposta: come ogni
-   importata (parte dall'ultimo post, o «Everyone»); «Show heart rate»
-   acceso; conta per Feed, «My activities» e calendario con «Imported», non
-   per gioco, concorsi, livelli, classifica e badge.
-5. **Non due volte** — *domanda aperta*. Proposta: la chiave dell'attività
+4. **Chi lo vede alla partenza** (2026-12-22, «Sì»): come ogni importata
+   (parte dall'ultimo post, o «Everyone», e si cambia prima di «Save»);
+   «Show heart rate» parte acceso; conta per Feed, «My activities» e
+   calendario con «Imported», non per gioco, concorsi, livelli, classifica
+   e badge.
+5. **Non due volte** (2026-12-22, «va bene»): la chiave dell'attività
    nasce dall'UUID dell'allenamento in Salute (lo stesso allenamento è
-   sempre la stessa attività); la riga già aggiunta dice «Already added»; un
-   allenamento scritto da MuW resta saltato; nessun confronto con le
-   attività registrate a mano alla stessa ora.
-6. **Privacy e testi** — *domanda aperta*. La frase di oggi («…reads… the
-   workouts other apps saved there, with their routes… when you pick it, a
-   code made from its start time and place… when you save it, its route and
-   times…», `about/content/en.ts`, e il sito) **non regge** per un
-   allenamento senza percorso: non dice sport, distanza, calorie e battito,
-   e il codice non ha un luogo. Il testo del permesso regge. Testi nuovi
-   (frase di privacy, riga dell'elenco, riquadro) da approvare in chiaro
-   nelle cinque lingue.
+   sempre la stessa attività); la riga già aggiunta dice «Already added» e
+   non si tocca; un allenamento scritto da MuW resta saltato; nessun
+   confronto con le attività registrate o scritte a mano alla stessa ora.
+6. **Privacy e testi** (2026-12-22, «sì vanno bene», cinque lingue lette
+   in chat). La frase di oggi su «From Apple Health» (`about/content/*.ts`
+   e il sito) dice solo percorsi, orari e un codice da ora e luogo: per un
+   allenamento senza percorso **non regge**, quindi le si aggiunge subito
+   dopo la frase qui sotto, in app e sul sito, con l'accensione (parte B).
+   Il testo del permesso (`NSHealthShareUsageDescription`) regge e non si
+   tocca. La riga grigia degli sport che MuW non ha resta «No route in
+   Apple Health»; il resto del modulo riusa testi già approvati.
+
+   **Testo 1 — frase di privacy da aggiungere**
+
+   - EN — "A workout with no route can be added too. When you pick it, a
+     code made from the number Apple Health gives it reaches our server, to
+     tell whether it is already among your activities; when you save it,
+     its sport, its times, its distance and active calories if it has them,
+     and the average and maximum of the heart rate your watch recorded
+     during it. The heart rate shows in its post unless you turn off «Show
+     heart rate»."
+   - IT — "Puoi aggiungere anche un allenamento senza percorso. Quando lo
+     tocchi, arriva al nostro server un codice ricavato dal numero che
+     Apple Salute gli dà, per sapere se è già tra le tue attività; quando
+     lo salvi, lo sport, gli orari, la distanza e le calorie attive se ci
+     sono, e la media e il massimo del battito che il tuo orologio ha
+     registrato in quel tempo. Il battito si vede nel suo post, a meno che
+     tu spenga «Mostra il battito»."
+   - DE — "Auch ein Training ohne Route kannst du hinzufügen. Wenn du es
+     antippst, kommt ein Code aus der Nummer, die Apple Health ihm gibt,
+     auf unseren Server, um zu prüfen, ob es schon unter deinen Aktivitäten
+     ist; wenn du es speicherst, seine Sportart, seine Uhrzeiten, seine
+     Distanz und seine aktiven Kalorien, falls vorhanden, sowie
+     Durchschnitt und Maximum der Herzfrequenz, die deine Uhr in dieser
+     Zeit aufgezeichnet hat. Die Herzfrequenz erscheint in seinem Beitrag,
+     außer du schaltest «Herzfrequenz zeigen» aus."
+   - FR — "Tu peux aussi ajouter un entraînement sans parcours. Quand tu le
+     touches, un code tiré du numéro qu'Apple Santé lui donne arrive sur
+     notre serveur, pour savoir s'il est déjà parmi tes activités ; quand
+     tu l'enregistres, son sport, ses heures, sa distance et ses calories
+     actives s'il en a, ainsi que la moyenne et le maximum de la fréquence
+     cardiaque que ta montre a enregistrée pendant ce temps. La fréquence
+     cardiaque apparaît dans sa publication, sauf si tu désactives
+     «Afficher la fréquence cardiaque»."
+   - ES — "También puedes añadir un entrenamiento sin ruta. Cuando lo
+     tocas, llega a nuestro servidor un código creado a partir del número
+     que Apple Salud le da, para saber si ya está entre tus actividades;
+     cuando lo guardas, su deporte, sus horas, su distancia y sus calorías
+     activas si las tiene, y la media y el máximo de la frecuencia cardiaca
+     que tu reloj registró en ese tiempo. La frecuencia cardiaca se ve en
+     su publicación, salvo que desactives «Mostrar la frecuencia
+     cardiaca»."
+
+   **Testo 2 — la riga già aggiunta**
+
+   | EN | IT | DE | FR | ES |
+   |---|---|---|---|---|
+   | Already added | Già aggiunto | Schon hinzugefügt | Déjà ajouté | Ya añadido |
 
 ### 3. Scelte tecniche (dell'agente su delega, da scrivere in ADR-0489)
 
 - **Chiave**: l'UUID di Salute senza trattini, minuscolo (32 caratteri,
-  dentro `^[a-z0-9]{8,40}$`). Da confermare con la domanda 5.
+  dentro `^[a-z0-9]{8,40}$`): scelta 5. Il codice «già aggiunta?» nasce
+  dallo stesso UUID.
 - **Palestra**: da verificare nella parte A se `source: manual` senza serie
   passa; se no, un `source` nuovo (`health`) è un pezzo della parte server.
 - **Indoor**: come si salva una corsa senza linea è la scelta tecnica della
@@ -128,7 +177,10 @@ apps/mobile/src/feed/AddToFeed.tsx                 (se la voce del «+» passa d
 apps/mobile/src/i18n/it.ts, de.ts, es.ts, fr.ts    (al turno i18n)
 ```
 
-La lista si chiude dopo le domande 4–6; i file di S e A2 a parte.
+In più, col battito (scelta 3): `healthTrackless.ts` usa `health/heartSamples.ts`
+così com'è, senza modificarlo. Per «Already added» serve sapere se la
+chiave è già tra le attività: se il controllo di TASK-598 N1 non basta, è
+un pezzo della parte S. I file di S e A2 a parte, con la loro lista.
 
 ## Fuori scope
 

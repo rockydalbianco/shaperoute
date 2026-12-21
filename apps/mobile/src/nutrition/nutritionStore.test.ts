@@ -135,6 +135,8 @@ test("the notice read, the target and the corrections are read back", () => {
     noticeSeen: true,
     target: 1850,
     targetFromEstimate: true,
+    trainingTarget: 2300,
+    dayKinds: { "2026-12-21": "training" as const, "2026-12-22": "rest" as const },
     edits: withActivityKcal(withRest(NO_EDITS, 1540), "run-1", 520),
     invite: { seen: 2, off: true },
     purpose: "lose" as const,
@@ -223,6 +225,31 @@ test("a target from before K1 reads as the user's own number", () => {
   ).toBe(false);
   // No target, nothing taken from the estimate.
   expect(settingsFrom({ targetFromEstimate: true }).targetFromEstimate).toBe(false);
+});
+
+test("a file from before TASK-647 has no number for training days and no day marked", () => {
+  const settings = settingsFrom({ noticeSeen: true, target: 1850 });
+  expect(settings.trainingTarget).toBeNull();
+  expect(settings.dayKinds).toEqual({});
+});
+
+test("the number for training days reads as a target, and only with a target", () => {
+  expect(settingsFrom({ target: 2000, trainingTarget: 2400.4 }).trainingTarget).toBe(
+    2400,
+  );
+  expect(settingsFrom({ target: 2000, trainingTarget: 0 }).trainingTarget).toBeNull();
+  expect(
+    settingsFrom({ target: 2000, trainingTarget: "2400" }).trainingTarget,
+  ).toBeNull();
+  expect(settingsFrom({ trainingTarget: 2400 }).trainingTarget).toBeNull();
+});
+
+test("a day marked that does not read is left out", () => {
+  expect(
+    settingsFrom({ dayKinds: { "2026-12-22": "training", "2026-12-21": "gym" } })
+      .dayKinds,
+  ).toEqual({ "2026-12-22": "training" });
+  expect(settingsFrom({ dayKinds: "training" }).dayKinds).toEqual({});
 });
 
 test("a purpose that does not read is none", () => {

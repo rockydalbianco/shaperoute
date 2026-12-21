@@ -5415,6 +5415,9 @@ export const IT: Table = {
   Error: "Errore",
   "Set {number}": "Set {number}",
   // end of TASK-552 H2b
+  // TASK-552 J2: the court heat map at the end of a match
+  "Both ends in one half": "Le due metà in una",
+  // end of TASK-552 J2
   // TASK-615 part A: «Send my landing spot» on a flight"s end (the user"s
   // yes of 2026-12-16).
   "Send my landing spot": "Manda il punto di atterraggio",
@@ -5644,6 +5647,26 @@ export const IT: Table = {
   "No alerts while you are active. At the end you see how many cheered you on.":
     "Niente avvisi mentre fai sport. A fine attività vedi quanti hanno fatto il tifo per te.",
   // end of TASK-592 E2
+  // TASK-647
+  "On training days": "Nei giorni di allenamento",
+  "Optional. Your own number for days with a workout or another activity; walks don't count. MuW never suggests one.":
+    "Facoltativo. Il tuo numero per i giorni con un allenamento o un'altra attività; le camminate non contano. MuW non ne propone mai uno.",
+  "Training day": "Giorno di allenamento",
+  "Mark as training day": "Segna come giorno di allenamento",
+  "Mark as rest day": "Segna come giorno di riposo",
+  // end of TASK-647
+  // TASK-629: «Quick add», calories without a food in the diary (texts approved 2026-12-21)
+  "Quick add": "Aggiunta rapida",
+  "Just the calories, no food or grams": "Solo le calorie, senza cibo né grammi",
+  "Name (optional)": "Nome (facoltativo)",
+  "Calories (kcal)": "Calorie (kcal)",
+  "Protein (g)": "Proteine (g)",
+  "Carbs (g)": "Carboidrati (g)",
+  "Fat (g)": "Grassi (g)",
+  "Optional. They count in protein, carbs and fat only if you write all three.":
+    "Facoltativi. Contano in proteine, carboidrati e grassi solo se li scrivi tutti e tre.",
+  "Add {name}, {kcal}": "Aggiungi {name}, {kcal}",
+  // end of TASK-629
   // TASK-639 A: «My takeoffs», the star on a takeoff's card,
   // src/takeoffs/MyTakeoffStar.tsx, TakeoffSheet.tsx (texts approved 2026-12-22)
   "Add to my takeoffs": "Aggiungi ai miei decolli",

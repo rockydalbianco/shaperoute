@@ -270,16 +270,23 @@ export function TakeoffsPage({
         style={[styles.top, { paddingTop: top + space.sm }]}
         pointerEvents="box-none"
       >
-        <View style={styles.heading} pointerEvents="box-none">
-          {onClose !== undefined && (
-            <CloseButton onPress={onClose} testID="takeoffs-close" />
-          )}
-          <Text style={styles.title} accessibilityRole="header">
-            {t("Takeoffs")}
-          </Text>
-        </View>
-        <MyTakeoffsRow list={mine} chosen={chosen} onPick={pick} />
+        {onClose !== undefined && (
+          <CloseButton onPress={onClose} testID="takeoffs-close" />
+        )}
+        <Text style={styles.title} accessibilityRole="header">
+          {t("Takeoffs")}
+        </Text>
       </View>
+      {starOn && mine.length > 0 && (
+        // Under the title's line (as tall as the ✕), only with kept
+        // takeoffs: with the switch off the page is as it was.
+        <View
+          style={[styles.mine, { top: top + space.sm + MIN_TAP_SIZE + space.sm }]}
+          pointerEvents="box-none"
+        >
+          <MyTakeoffsRow list={mine} chosen={chosen} onPick={pick} />
+        </View>
+      )}
       {text !== null && (
         <View style={styles.notice} pointerEvents="none" testID="takeoffs-notice">
           <Text style={styles.noticeText}>{text}</Text>
@@ -335,13 +342,15 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     top: 0,
-    gap: space.sm,
-  },
-  heading: {
     flexDirection: "row",
     alignItems: "center",
     gap: space.sm,
     paddingHorizontal: space.md,
+  },
+  mine: {
+    position: "absolute",
+    left: 0,
+    right: 0,
   },
   title: {
     color: color.text,

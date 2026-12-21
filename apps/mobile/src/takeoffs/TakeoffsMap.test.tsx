@@ -216,6 +216,21 @@ test("with the switch off, no row even with kept takeoffs", async () => {
   expect(screen.queryByTestId("my-takeoffs-row")).toBeNull();
 });
 
+test("with the switch off the page is the same as with nothing kept, the title's line as before", async () => {
+  const bare = await page(answers() as jest.Mock, true);
+  const before = JSON.stringify(bare.toJSON());
+  await bare.unmount();
+  pressStar(PANAROTTA);
+  const off = await page(answers() as jest.Mock, false);
+  expect(JSON.stringify(off.toJSON())).toBe(before);
+  const title = screen.getByText("Takeoffs");
+  expect(StyleSheet.flatten(title.parent?.props.style)).toMatchObject({
+    position: "absolute",
+    flexDirection: "row",
+    alignItems: "center",
+  });
+});
+
 test("with the switch on and nothing kept, no row", async () => {
   await page(answers() as jest.Mock, true);
   expect(screen.queryByTestId("my-takeoffs-row")).toBeNull();

@@ -742,6 +742,7 @@ lasciando le righe d'indice.
 - ADR-0483 — Superserie e circuiti nelle schede della palestra (TASK-613): `GymPlanItem.group` (`n`, `kind` superset 2–3 o circuit 3–10 esercizi consecutivi, stessi `sets` = giri, `change_s` solo del circuito, `rest_s` a fine giro), uguale su ogni voce del gruppo; nelle voci JSONB già esistenti, nessuna migrazione; il server lo accetta prima che l'app lo mandi; un'app di prima lo ignora e fa gli esercizi in ordine; serie inviate invariate (nessun segno nello storico); l'orologio telecomando e da solo al taglio nativo · 2026-12-21 · Accettata
 - ADR-0481 — «Prevenzione» (TASK-634): cinque routine per zona (spalla, ginocchio, schiena bassa, caviglia, anca) definite nell'app sul motore dello stretching, scheda di consigli fissa con la riga «senti un medico o un fisioterapista»; `shoulder_internal_rotation` e `shoulder_external_rotation` nel catalogo palestra (server prima dell'OTA); la routine finita è un tipo di post nuovo (migrazione 0131), «Post to Feed» acceso di partenza, senza post resta solo sul telefono; spento di default · 2026-12-21 · Accettata
 - ADR-0482 — Gli allenamenti nel calendario del telefono (TASK-635): `expo-calendar`, un calendario proprio «MuW» e solo quello, a senso unico da MuW al calendario; giorni dei piani «tutto il giorno» per tutta la durata, attività fatte con ora vera, storico intero a richiesta; mappa evento↔origine in un file per account sul telefono, nessun server; bozza fino al taglio nativo · 2026-12-21 · Accettata
+- ADR-0397, precisazione 16 (TASK-652) — La linea «Trend» del peso: media esponenziale che tiene conto dei giorni (10 % al giorno, come «The Hacker's Diet») su tutte le pesate, calcolata ogni volta sul telefono; linea e riga «Trend {weight}» solo con almeno 3 pesate nei 14 giorni che finiscono con l'ultima; il numero grande resta la pesata di oggi; niente al server, nessun consiglio; interruttore spento · 2026-12-22 · Attiva
 
 ## Voci nuove
 
@@ -15048,3 +15049,45 @@ prima della società).
 **Conseguenze**: una migrazione e un passo del server col sì dell'utente;
 pochi ganci in `group_runs.py` dopo 610 B2, 612 B e 616 B; un OTA per
 l'app; un paragrafo nuovo dell'informativa nelle cinque lingue.
+
+## ADR-0397, precisazione 16 (TASK-652) — La linea «Trend» del peso
+
+**Stato**: Attiva · 2026-12-22 · TASK-652. Nessuna ADR nuova, numero dal
+Coordinatore (fork 7). Le scelte di prodotto (per chi, dove la cifra,
+linea sempre, i testi) sono **dell'utente**, in `tasks/TASK-652.md`; il
+metodo e la soglia scritta in giorni sono **decisi dall'agente su delega
+dell'utente**.
+
+**Contesto**: la pagina del peso (TASK-489 K1, precisazione 8) mostra le
+pesate scritte a mano, una al giorno. Chi si pesa spesso vede i
+saliscendi di acqua e sale da un giorno all'altro e si scoraggia, anche
+quando la settimana va bene.
+
+**Decisione**:
+- La tendenza è una media esponenziale che tiene conto dei giorni: la
+  prima pesata è la tendenza; dopo `g` giorni la pesata nuova pesa
+  `1 − 0,9^g` (ogni giorno la tendenza si avvicina del 10 % al peso, come
+  «The Hacker's Diet»). Calcolata su **tutte** le pesate, anche fuori dal
+  periodo scelto, così lo stesso giorno dà lo stesso valore in «Weeks»,
+  «Months» e «All».
+- Si mostra solo se nei 14 giorni che finiscono con l'ultima pesata
+  (ultima compresa) ci sono almeno 3 pesate: con il promemoria di base
+  (ogni 2 settimane) la tendenza starebbe sopra i punti e non direbbe
+  niente. Vale per la pagina intera, qualunque periodo sia scelto.
+- La linea è un secondo `WeightChart` sulla stessa scala dei punti
+  (minimo e massimo di pesate e tendenza insieme), più spessa, senza
+  punti, nel colore di accento; sempre visibile quando vale la regola,
+  senza interruttore nel grafico. Il numero grande resta la pesata di
+  oggi; sotto, «Trend {weight}» nella stessa lettura (kg, «Change», %).
+- Calcolata ogni volta dalle pesate già sul telefono: nessun file nuovo,
+  niente al server, nessuna frase nuova nella privacy, nessun giudizio né
+  consiglio. Interruttore `WEIGHT_TREND_ON`, spento fino al sì
+  dell'utente.
+
+**Alternative scartate**: media mobile su 7 giorni (salta con le pesate
+rade e non ha valore nei primi giorni); tendenza sempre da 3 pesate in su
+(scelta dell'utente); la tendenza come numero grande (scelta
+dell'utente); un interruttore nel grafico (scelta dell'utente).
+
+**Conseguenze**: due PR dell'app (A spenta, B accensione con le foto) e
+un OTA; nessun passo del server.

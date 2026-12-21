@@ -38,6 +38,15 @@ jest.mock("expo-file-system", () => {
   return { File, Paths: { document: { uri: "file:///documents/" } }, files };
 });
 
+// The switch of the shopping list (TASK-637), off as it ships; a test
+// turns it on.
+let mockShoppingOn = false;
+jest.mock("./shoppingListOn", () => ({
+  get SHOPPING_LIST_ON() {
+    return mockShoppingOn;
+  },
+}));
+
 const disk = jest.requireMock<{ files: Map<string, string> }>("expo-file-system");
 
 /** A Monday. */
@@ -46,6 +55,7 @@ const TODAY = "2026-11-23";
 const PASTA = "usda-169737";
 
 afterEach(async () => {
+  mockShoppingOn = false;
   await act(async () => {
     saveLanguageChoice("phone");
     forgetNutrition();
@@ -148,4 +158,24 @@ test("a screen reader hears the whole day, not «Tue» (TASK-541)", async () => 
   expect(screen.getByTestId("plan-day-tue")).toHaveTextContent("Tue");
   await act(async () => saveLanguageChoice("it"));
   expect(screen.getByTestId("plan-day-tue").props.accessibilityLabel).toBe("martedì");
+});
+
+test("with its switch off, «My plan» has no shopping list (TASK-637)", async () => {
+  await render(<PlanView today={TODAY} />);
+  expect(screen.queryByTestId("plan-shopping")).toBeNull();
+});
+
+test("«Shopping list» adds up the week of the plan (TASK-637)", async () => {
+  mockShoppingOn = true;
+  await render(<PlanView today={TODAY} />);
+  await addPasta("lunch", "180");
+  await fireEvent.press(screen.getByTestId("plan-day-thu"));
+  await addPasta("dinner", "120");
+  await fireEvent.press(screen.getByRole("button", { name: "Shopping list" }));
+  const sheet = screen.getByTestId("shopping-sheet");
+  expect(within(sheet).getByRole("checkbox")).toHaveProp(
+    "accessibilityLabel",
+    "Pasta, cooked, 300 g",
+  );
+  await fireEvent.press(within(sheet).getByRole("button", { name: "Done" }));
 });

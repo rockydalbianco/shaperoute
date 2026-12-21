@@ -30,6 +30,7 @@ import {
 } from "./basketState";
 import { BASKET_LABELS, BASKET_SIGNS, basketTapText, quarterText } from "./basketText";
 import { loadCourtMatch, saveCourtMatch } from "./courtStore";
+import { useWatchBasket } from "../watch/useWatchLiveMatch";
 import { rememberNames } from "./matchNames";
 import { startCourtIndoor } from "./useCourtIndoor";
 
@@ -87,6 +88,8 @@ type Props = { track: Track; now?: () => number };
 
 export function BasketLive({ track, now = Date.now }: Props) {
   const [match, update] = useBasketUnderWay(track, now);
+  // The buttons on the wrist (TASK-552 part F1c).
+  useWatchBasket(match, update);
   if (!match.set) {
     return (
       <BasketStart

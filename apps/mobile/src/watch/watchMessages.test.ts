@@ -125,6 +125,7 @@ describe("the match's messages", () => {
       "basketball",
       "tennis",
       "padel",
+      "golf",
     ]);
     const keys = Array.from({ length: WATCH_MATCH_KEYS_MAX + 1 }, (_, i) => `k${i}`);
     const card = {

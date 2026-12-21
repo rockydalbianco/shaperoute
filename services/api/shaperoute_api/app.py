@@ -60,6 +60,7 @@ from shaperoute_api.contact import install_contact
 from shaperoute_api.contact_people import install_contact_people
 from shaperoute_api.contests import install_contests
 from shaperoute_api.course_file import install_course_file
+from shaperoute_api.court_match_posts import install_court_match_posts
 from shaperoute_api.drawing_photos import install_drawing_photos
 from shaperoute_api.drawing_search import install_drawing_search
 from shaperoute_api.drawings import install_drawings
@@ -76,6 +77,8 @@ from shaperoute_api.game import install_game
 from shaperoute_api.gear import install_gear
 from shaperoute_api.graphs import MapDataUnavailableError
 from shaperoute_api.group_chat import install_group_chat
+from shaperoute_api.group_run_attended import install_group_run_attended
+from shaperoute_api.group_run_rides import install_group_run_rides
 from shaperoute_api.group_run_series import install_group_run_series
 from shaperoute_api.group_runs import install_group_runs
 from shaperoute_api.group_shapes import install_group_shapes
@@ -456,6 +459,7 @@ def create_app(
     install_matches(app)
     install_indoor_matches(app)  # their runs indoors, without a track (B6a)
     install_match_posts(app)  # the match of a post, in the Feed (G1)
+    install_court_match_posts(app)  # of basketball, tennis, padel (L)
     # The nights of sleep a person publishes, on the profile and in the
     # post of an activity (TASK-467 B1); they need a token.
     install_sleep(app)
@@ -533,6 +537,10 @@ def create_app(
     # (TASK-309); they need a token.
     install_group_runs(app)
     install_group_run_series(app)
+    # «Who was there» (TASK-612): the activities of who came to an outing.
+    install_group_run_attended(app)
+    # Car rides for an outing (TASK-626): who drives, who needs a ride.
+    install_group_run_rides(app)
     # Groups to go out together: members, requests, invites, roles
     # (TASK-495); they need a token.
     install_groups(app)

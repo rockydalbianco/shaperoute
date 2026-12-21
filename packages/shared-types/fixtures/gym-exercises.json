@@ -69,10 +69,18 @@
     },
     { "key": "dumbbell_fly", "group": "chest", "kind": "load", "scale": "L-XS" },
     { "key": "chest_press_machine", "group": "chest", "kind": "load", "scale": "L-M" },
+    {
+      "key": "incline_chest_press_machine",
+      "group": "chest",
+      "kind": "load",
+      "scale": "L-M"
+    },
+    { "key": "smith_bench_press", "group": "chest", "kind": "load", "scale": "L-M" },
     { "key": "pec_deck", "group": "chest", "kind": "load", "scale": "L-S" },
     { "key": "cable_crossover", "group": "chest", "kind": "load", "scale": "L-S" },
     { "key": "push_up", "group": "chest", "kind": "bodyweight", "scale": "B-easy" },
     { "key": "dips", "group": "chest", "kind": "bodyweight", "scale": "B-hard" },
+    { "key": "assisted_dip", "group": "chest", "kind": "load", "scale": null },
     {
       "key": "deadlift",
       "group": "back",
@@ -90,11 +98,18 @@
     { "key": "dumbbell_row", "group": "back", "kind": "load", "scale": "L-S" },
     { "key": "t_bar_row", "group": "back", "kind": "load", "scale": "L-M" },
     { "key": "straight_arm_pulldown", "group": "back", "kind": "load", "scale": "L-S" },
+    { "key": "pullover_machine", "group": "back", "kind": "load", "scale": "L-M" },
     {
       "key": "back_extension",
       "group": "back",
       "kind": "bodyweight",
       "scale": "B-easy"
+    },
+    {
+      "key": "back_extension_machine",
+      "group": "back",
+      "kind": "load",
+      "scale": "L-M"
     },
     { "key": "superman", "group": "back", "kind": "bodyweight", "scale": "B-easy" },
     {
@@ -116,6 +131,7 @@
     { "key": "hack_squat", "group": "legs", "kind": "load", "scale": "L-XL" },
     { "key": "leg_extension", "group": "legs", "kind": "load", "scale": "L-M" },
     { "key": "leg_curl", "group": "legs", "kind": "load", "scale": "L-M" },
+    { "key": "seated_leg_curl", "group": "legs", "kind": "load", "scale": "L-M" },
     { "key": "romanian_deadlift", "group": "legs", "kind": "load", "scale": "L-M" },
     { "key": "lunge", "group": "legs", "kind": "load", "scale": "L-XS" },
     {
@@ -132,8 +148,10 @@
       "scale": "L-big",
       "cap": 600
     },
+    { "key": "hip_thrust_machine", "group": "legs", "kind": "load", "scale": "L-M" },
     { "key": "glute_bridge", "group": "legs", "kind": "bodyweight", "scale": "B-easy" },
     { "key": "glute_machine", "group": "legs", "kind": "load", "scale": "L-M" },
+    { "key": "cable_glute_kickback", "group": "legs", "kind": "load", "scale": "L-XS" },
     { "key": "hip_abduction", "group": "legs", "kind": "load", "scale": "L-M" },
     { "key": "hip_adduction", "group": "legs", "kind": "load", "scale": "L-M" },
     { "key": "standing_calf_raise", "group": "legs", "kind": "load", "scale": "L-M" },
@@ -152,6 +170,18 @@
       "scale": "L-S"
     },
     { "key": "lateral_raise", "group": "shoulders", "kind": "load", "scale": "L-XS" },
+    {
+      "key": "lateral_raise_machine",
+      "group": "shoulders",
+      "kind": "load",
+      "scale": "L-S"
+    },
+    {
+      "key": "cable_lateral_raise",
+      "group": "shoulders",
+      "kind": "load",
+      "scale": "L-XS"
+    },
     { "key": "front_raise", "group": "shoulders", "kind": "load", "scale": "L-XS" },
     { "key": "rear_delt_fly", "group": "shoulders", "kind": "load", "scale": "L-XS" },
     { "key": "reverse_pec_deck", "group": "shoulders", "kind": "load", "scale": "L-S" },
@@ -194,6 +224,12 @@
       "group": "core",
       "kind": "bodyweight",
       "scale": "B-easy"
+    },
+    {
+      "key": "torso_rotation_machine",
+      "group": "core",
+      "kind": "load",
+      "scale": "L-S"
     },
     { "key": "ab_wheel", "group": "core", "kind": "bodyweight", "scale": "B-hard" },
     { "key": "plank", "group": "core", "kind": "timed", "scale": "T" },

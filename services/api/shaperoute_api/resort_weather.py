@@ -439,6 +439,17 @@ class ResortWeather:
             out.append(forecast_of(series, altitude, now, utc_offset_of(lon)))
         return out, stale
 
+    def series(
+        self, lat: float, lon: float, altitude: int | None = None
+    ) -> tuple[Series, bool]:
+        """Every hour MET Norway gives for one place, from the same cache as
+        `forecasts`, and whether it is an old answer kept because MET Norway
+        did not answer (the weather of a group outing, TASK-616: up to 48
+        hours ahead, past the HOURS of a forecast). WeatherUnavailable
+        without any answer."""
+        lat, lon = round(lat, DECIMALS), round(lon, DECIMALS)
+        return self._series((lat, lon, altitude), self.now())
+
     def _series(self, key: Key, now: datetime) -> tuple[Series, bool]:
         with self._lock:
             kept = self._kept.get(key)

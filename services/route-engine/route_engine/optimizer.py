@@ -1393,13 +1393,14 @@ def plan_route(
     *,
     first: Placement | None = None,
     first_scale_m: float | None = None,
-    prefer: Collection[str] = (),
+    prefer: Collection[str] | None = None,
 ) -> Plan:
     """`_plan_route` with the roads weighed as `prefer` asks (TASK-601,
-    ADR-0467; quality.PREFERENCES, none by default): set here for this call
-    only, in this call's own context, so a request planned at the same time
-    in another thread never sees it."""
-    with preferring(prefer):
+    ADR-0467; quality.PREFERENCES), or when it is None as the request's own
+    `prefer` asks (none by default): set here for this call only, in this
+    call's own context, so a request planned at the same time in another
+    thread never sees it."""
+    with preferring(request.prefer if prefer is None else prefer):
         return _plan_route(
             request,
             source,

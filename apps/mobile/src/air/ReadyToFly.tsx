@@ -6,6 +6,10 @@ import { t } from "../i18n";
 import { color, fontSize, fontWeight, radius, space } from "../theme/tokens";
 import { HeroCard } from "../ui/HeroCard";
 import { setLiveAtStart, useLiveAtStart } from "./liveAtStart";
+import { PreflightRow } from "./PreflightRow";
+import { PREFLIGHT_ON } from "./preflightSwitch";
+import { SunsetLine } from "./SunsetLine";
+import { SUNSET_ON } from "./sunsetSwitch";
 import { GPS_READY_M, type GpsState, gpsLine } from "./useGpsAccuracy";
 import { WindCard } from "./WindCard";
 
@@ -29,7 +33,8 @@ export function ReadyToFly({ gps, signedIn }: Props) {
   const live = useLiveAtStart();
   const line = gpsLine(gps);
   const ready = gps.kind === "fix" && gps.accuracyM <= GPS_READY_M;
-  if (line === null && !signedIn) {
+  // TASK-628: with the pre-flight check the card is always there.
+  if (line === null && !signedIn && !PREFLIGHT_ON) {
     return null;
   }
   return (
@@ -57,8 +62,14 @@ export function ReadyToFly({ gps, signedIn }: Props) {
             </Text>
           </View>
         )}
+        {/* TASK-622 A: today's sunset and end of civil dusk, where the phone
+            is; the position is read only while the row shows. */}
+        {SUNSET_ON && gps.kind === "fix" ? <SunsetLine /> : null}
         {/* Part H: the wind aloft, where the phone is. */}
         {gps.kind === "fix" ? <WindCard /> : null}
+        {/* TASK-628 A: the pilot's own pre-flight check, last before the
+            start; never a warning. */}
+        {PREFLIGHT_ON ? <PreflightRow /> : null}
       </HeroCard>
       {signedIn && (
         <>

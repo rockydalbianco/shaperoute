@@ -11,6 +11,7 @@ import {
   SAYS,
   says,
 } from "./reads";
+import { GOLF_ON } from "../golf/golfOn";
 
 // The same JSON is read by the API's tests/test_reads.py (TASK-387).
 
@@ -91,4 +92,15 @@ test("the badges of a court are said only while their sports are on (TASK-552 G4
   // Not a kind of post: the API's list of kinds does not have it.
   expect(READS).not.toContain("court_badges");
   expect(fixture.kinds).not.toContain("court_badges");
+});
+
+test("the badges of golf are said only while golf is on (TASK-552 G5)", () => {
+  // Off, as in every build until golf is switched on: not said.
+  expect(GOLF_ON).toBe(false);
+  expect(readsHeaders()["X-MuW-Reads"].split(",")).not.toContain("golf_badges");
+  expect(says(false, false)).toEqual(["photo_urls"]);
+  expect(says(false, true)).toEqual(["photo_urls", "golf_badges"]);
+  expect(says(true, true)).toEqual(["photo_urls", "court_badges", "golf_badges"]);
+  expect(READS).not.toContain("golf_badges");
+  expect(fixture.kinds).not.toContain("golf_badges");
 });

@@ -11,6 +11,9 @@ import { Cascade } from "../ui/Cascade";
 import { useUnits } from "../units/useUnits";
 import { FlightBests } from "./FlightBests";
 import { FlightsMonth } from "./FlightsMonth";
+import { Logbook } from "./LogbookCard";
+import { LOGBOOK_ON } from "./logbookSwitch";
+import { PREFLIGHT_ON } from "./preflightSwitch";
 import { ReadyToFly } from "./ReadyToFly";
 import { useFlightData } from "./useFlightData";
 import {
@@ -39,7 +42,8 @@ type Props = {
 /**
  * What «Draw» shows under «Record your flight» (TASK-305 part R5b, the
  * user's choices of 2026-11-12): «Ready to fly» first, what matters before
- * the start; then «Your flights», the month, and «Your best flights». The
+ * the start; then «Your flights», the month, the «Logbook» under it
+ * (TASK-617, while its switch is on) and «Your best flights». The
  * month and the bests need an account; the GPS does not. The blocks come
  * in one after the other (`Cascade`, TASK-523 part G4). «Today» of the
  * paragliding mode shows the same page with «Last flight» and without the
@@ -53,7 +57,8 @@ export function FlightPage({ fetchFn, watch, last = false, takeoffs = true }: Pr
   const [open, setOpen] = useState(false);
   // A block with nothing to show gets no place: an empty one would still
   // take a gap of the page.
-  const ready = gpsLine(gps) !== null || data !== null;
+  // With the pre-flight check (TASK-628) «Ready to fly» always has it.
+  const ready = PREFLIGHT_ON || gpsLine(gps) !== null || data !== null;
   return (
     <View style={styles.page} testID="flight-page">
       {ready && (
@@ -81,6 +86,8 @@ export function FlightPage({ fetchFn, watch, last = false, takeoffs = true }: Pr
           <FlightsMonth calendar={data.month} onOpen={() => setOpen(true)} />
         </Cascade>
       )}
+      {/* Its own Cascade: nothing at all until its flights are read. */}
+      {LOGBOOK_ON && data !== null && <Logbook fetchFn={fetchFn} cascade={3} />}
       {data?.bests && hasBests(data.bests) && (
         <Cascade index={3}>
           <FlightBests

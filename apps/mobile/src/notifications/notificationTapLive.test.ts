@@ -32,3 +32,18 @@ test("the live target goes to openLive, and to nothing without it", () => {
   ).not.toThrow();
   expect(opens.openPlay).not.toHaveBeenCalled();
 });
+
+// The cheers (TASK-592 part E2): the thanks opens the profile of who says
+// it; a cheer carries only its live, and opens the app as it is.
+test("the thanks for a cheer opens who says it; a cheer opens nothing", () => {
+  const person = "8c1f7a52-3d4e-4b9a-9f61-2a7c0e5d9b13";
+  expect(
+    tapTarget({ kind: "live_cheer_thanks", public_id: person, username: "Ada_runs" }),
+  ).toEqual({
+    kind: "profile",
+    person: { public_id: person, username: "Ada_runs", photo: null },
+  });
+  const share = "3f2b1c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d";
+  expect(tapTarget({ kind: "live_cheer", share_id: share })).toBeNull();
+  expect(tapTarget({ kind: "live_cheer_many", share_id: share })).toBeNull();
+});

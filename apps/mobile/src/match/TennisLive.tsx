@@ -33,6 +33,7 @@ import {
 } from "./tennisState";
 import { TennisStart } from "./TennisStart";
 import { loadTennisMatch, saveTennisMatch } from "./tennisStore";
+import { useWatchTennis } from "../watch/useWatchLiveMatch";
 import { setText, TENNIS_LABELS, TENNIS_SIGNS, tennisTapText } from "./tennisText";
 import { startCourtIndoor } from "./useCourtIndoor";
 
@@ -96,6 +97,8 @@ type Props = { sport: TennisSport; track: Track; now?: () => number };
 
 export function TennisLive({ sport, track, now = Date.now }: Props) {
   const [match, update] = useTennisUnderWay(sport, track, now);
+  // The buttons on the wrist (TASK-552 part F1c).
+  useWatchTennis(match, update);
   if (!match.set) {
     return (
       <TennisStart

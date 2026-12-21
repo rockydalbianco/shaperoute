@@ -1615,12 +1615,13 @@ grande compare alla sua misura, senza crescere, qui e sul disegno aperto.
   profile.»; collegato, «Connected as Ada Lovelace» e «Disconnect Strava»,
   in rosso, che chiede prima: «Disconnect Strava? Runs already sent stay
   on Strava.», con «Keep it» e «Disconnect».
-- **«Apps and devices»** (TASK-607, ADR-0472), **spenta**
-  (`APPS_DEVICES_ON` in `settings/AppsDevicesSetting.tsx`): finché è spenta
-  la riga «Strava» resta com'è. Accesa, prende il posto della riga «Strava»
-  nel gruppo SPORT: una riga col segno del collegamento e, su iPhone, la
+- **«Apps and devices»** (TASK-607, ADR-0472), **accesa** dalla OTA 44
+  (2026-12-16, `APPS_DEVICES_ON` in `settings/AppsDevicesSetting.tsx`):
+  prende il posto della riga «Strava» qui sopra nel gruppo SPORT: una riga col segno del collegamento e, su iPhone, la
   sottoriga «Connect Strava, Apple Health, your watch or a file». Apre una
-  pagina con: **Strava** (lo stesso blocco di sopra, come gruppo a sé);
+  pagina con: **Strava** (un titolo in grassetto «Strava» come gli altri,
+  scelta dell'utente «Sì, uniformalo», e sotto le righe del blocco di sopra
+  in una card, senza la piccola etichetta «STRAVA»);
   solo su iPhone **Apple Health** («MuW can save your activities there and,
   when you ask it to, read your workouts, heart rate and sleep.», il
   pulsante «From Apple Health» quando la lettura c'è — `HEALTH_ROUTES_ON`,
@@ -4351,6 +4352,45 @@ cui tiene i numeri.
   chiude subito. Una live già aperta (il volo con «Share live at start»)
   va sulla mappa così com'è, col suo link, e non viene mai chiusa da qui
   (scelta 14). Il tifo, la campanella e «Invite» arrivano con la parte E.
+  **Il tifo da chi guarda** (parte E1; scelte 6 e 11, testi approvati il
+  2026-12-08 e, in de/fr/es, il 2026-12-20). Nella card di chiunque tranne
+  la propria, sopra i pulsanti, «Cheer»: un tocco apre i quattro tifi pronti
+  in una fila («Bravo!» · «Go!» · 👏 · 🔥), mai un testo; un tocco su uno lo
+  manda alla persona (non alla live). Poi «Cheer sent» e sotto «You can
+  cheer again in {minutes} min», coi minuti che dice il server (un tifo per
+  persona ogni 5 minuti sulla stessa attività); se il server dice che è
+  troppo presto, solo la seconda riga. Se il server non trova nessuno da
+  tifare (la persona ha finito o non si vede più) il pulsante sparisce,
+  senza parole; senza rete «No connection. Try again when you are
+  online.» e il pulsante resta. Lo stesso «Cheer» sta nella schermata dal
+  vivo aperta dalla mappa, sotto i numeri, finché la live va avanti (anche
+  in pausa). I pulsanti della card sono larghi quanto la loro parola:
+  quando non ci stanno vanno su una seconda riga, mai una parola tagliata
+  («Guarda dal vivo» in italiano).
+  **Il tifo per chi fa sport** (parte E2; scelte 7 e 8). Durante
+  un'attività con la live accesa e l'app davanti, l'app legge i tifi
+  arrivati ogni 30 secondi, il ritmo degli avvisi del server. Quelli nuovi
+  fanno una riga sotto «Sharing live», con le parole della notifica
+  («{name} cheers you on: {cheer}», «{name} and 1 other cheer you on»,
+  «{name} and {n} others cheer you on», col nome dell'ultimo), e una
+  vibrazione breve; la riga va via dopo 10 secondi. I tifi arrivati prima
+  che la schermata si aprisse non fanno né riga né vibrazione. Accanto alla
+  riga «Mute cheers»: spegne il tifo di quell'attività (niente righe e
+  niente notifiche, il server li conta lo stesso); poi resta solo «Unmute
+  cheers», per tornare indietro. Col telefono bloccato o l'app dietro
+  avvisa la notifica del server. Con la scheda ripiegata la riga non si
+  vede, la vibrazione sì.
+  Alla fine, nel modulo di «Save», sopra il sonno: «{count} people cheered
+  you on» («1 person cheered you on» per uno; contano anche i tifi
+  silenziati) e «Say thanks»: un tocco manda una notifica a ognuno, una
+  volta; poi «Thanks sent». Mai da solo. Niente se nessuno ha tifato o
+  l'attività non aveva la live; senza rete l'errore dell'account e il
+  pulsante resta. Il tocco sulla notifica del grazie apre il profilo di
+  chi ringrazia; quella del tifo apre l'app com'è.
+  In «Settings», nella riga «Live map» aperta, sotto le tre scelte,
+  l'interruttore «Mute cheers» (spento di partenza) con sotto «No alerts
+  while you are active. At the end you see how many cheered you on.»:
+  il tifo muto per ogni attività.
 - **La live diventa il post** (TASK-468 parte B2b2, scelta 5; testi
   approvati il 2026-11-12). Se la registrazione è partita da una live
   programmata («Start live»), alla fine il modulo di «Save» chiede una volta

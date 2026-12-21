@@ -1258,7 +1258,19 @@ class GroupRuns:
         as it leaves the group or is taken out (GRUPPI.md §6), in the
         caller's transaction; its repeating outings there stop too
         (TASK-610). The pushes to who goes, to send with tell_cancelled once
-        it is over."""
+        it is over. Its activities on the group's outings go too: the
+        members no longer see them (TASK-612, «Who was there», the user's
+        choice D5). So do its car rides there (TASK-626, D4)."""
+        conn.execute(
+            "DELETE FROM group_run_attended a USING group_runs g"
+            " WHERE g.id = a.group_run_id AND a.user_id = %s AND g.group_id = %s",
+            (user_id, group_id),
+        )
+        conn.execute(
+            "DELETE FROM group_run_rides r USING group_runs g"
+            " WHERE g.id = r.group_run_id AND r.user_id = %s AND g.group_id = %s",
+            (user_id, group_id),
+        )
         return self._cancel_of(conn, user_id, group_id, series_only=False)
 
     def stop_series_of(
@@ -1345,13 +1357,18 @@ class GroupRuns:
             raise AccountError(404, "http_error", NO_GROUP_RUN) from None
 
     def not_go(self, user_id: int, group_run_id: UUID) -> None:
-        """«Not going»: not going already is done already."""
+        """«Not going»: not going already is done already. Its car ride on
+        the outing goes too, in the same transaction (TASK-626, D4)."""
         with self.database.connect() as conn:
             row = self._open_to_answer(conn, user_id, group_run_id)
             if row["owner_id"] == user_id:
                 raise AccountError(422, "invalid_request", ORGANISER_GOES)
             conn.execute(
                 "DELETE FROM group_run_going WHERE group_run_id = %s AND user_id = %s",
+                (group_run_id, user_id),
+            )
+            conn.execute(
+                "DELETE FROM group_run_rides WHERE group_run_id = %s AND user_id = %s",
                 (group_run_id, user_id),
             )
 

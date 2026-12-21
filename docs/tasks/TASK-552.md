@@ -1166,19 +1166,19 @@ registrazione; tutto si corregge a fine partita con + / −.
 
 **H2b — le schermate** (spente):
 
-- [ ] Prima della partita: tennis «Singles» / «Doubles», padel «Left
+- [x] Prima della partita: tennis «Singles» / «Doubles», padel «Left
       side» / «Right side», la tua squadra e l'avversario; tutto si salta.
-- [ ] Dal vivo: «Set {number}» coi game, i tasti «Us» e «Them» dei
+- [x] Dal vivo: «Set {number}» coi game, i tasti «Us» e «Them» dei
       game (scelta dell'utente del 2026-12-12), i quattro tasti dei tocchi coi contatori,
       l'ultimo con «Undo».
-- [ ] A fine partita: i set con + / −, vinta / persa / pari, i quattro
+- [x] A fine partita: i set con + / −, vinta / persa / pari, i quattro
       contatori, i tocchi col set e il minuto, km, tempo, calorie.
-- [ ] «Oggi» e «Matches» come sopra, coi set vinti.
-- [ ] La modalità nel guscio (`trainingMode.ts`, `App.tsx`) e la
+- [x] «Oggi» e «Matches» come sopra, coi set vinti.
+- [x] La modalità nel guscio (`trainingMode.ts`, `App.tsx`) e la
       registrazione (`FreeRunScreen.tsx`) come per il basket.
-- [ ] Testi dell'Allegato A; tedesco, spagnolo e francese col sì
+- [x] Testi dell'Allegato A; tedesco, spagnolo e francese col sì
       dell'utente. Test deterministici delle schede e del guscio.
-- [ ] Tennis e padel restano «Soon»: nessun cambiamento visibile.
+- [x] Tennis e padel restano «Soon»: nessun cambiamento visibile.
 
 File della H2a (nuovi salvo gli ultimi due, a turno):
 
@@ -1233,20 +1233,375 @@ sono già («Lato sinistro» / «Lato destro»), senza chiavi nuove.
 | Left side (c'è già) | Lato sinistro | Linke Seite | Lado izquierdo | Côté gauche |
 | Right side (c'è già) | Lato destro | Rechte Seite | Lado derecho | Côté droit |
 
-**Dove sono (2026-12-12)**: **H2a = PR #2307** (ramo
-`feat/TASK-552-h2a-tennis-data`, da `main` dopo #2303), test toccati,
-guardie, eslint, prettier verdi in locale; «pronta» al Coordinatore a CI
-verde (12-16: CI verde a 08eb4311, «pronta» al Coordinatore). H2b: le
-schede, le pagine e i loro test (`TennisCards.test.tsx`,
-`TennisPages.test.tsx`) sono scritti e verdi in locale (worktree
-`tmp/task-552-h2b`, ramo locale `feat/TASK-552-h2b-tennis-screens`, sopra
-la D2b); mancano `courtSport.ts`, il montaggio a turno (`FreeRunScreen.tsx`,
-`trainingMode.ts`, `App.tsx`), le 7 chiavi nei quattro i18n e
-`tennisModeShell.test.tsx`: dopo la D2b (#2306) in `main`. Segni dei
-quattro tasti 🎯 2️⃣ ⚡ 🤦, da guardare con l'utente nelle foto.
+**Dove sono (2026-12-16)**: **H2a = PR #2307**, in `main` il 2026-12-16.
+**H2b = PR #2313** (ramo `feat/TASK-552-h2b-tennis-screens`): schede,
+pagine, `courtSport.ts`, montaggio in `FreeRunScreen.tsx` e `App.tsx`,
+commento in `trainingMode.ts`, le 7 chiavi nei quattro i18n, una riga in
+`BasketCards.test.tsx` (lista approvata dal Coordinatore). Unita due volte
+con `main` (blocchi i18n di 609 e 611 tenuti prima del nostro); test
+toccati e tabelle i18n verdi, «pronta» al Coordinatore a CI verde.
+Foto dal simulatore fatte il 2026-12-16 (iPhone 17, Expo Go, chiaro e
+scuro, cinque schermate: inizio tennis, inizio padel, dal vivo, fine,
+«Oggi»/«Matches»), in `out/TASK-552-h2/` del checkout principale. L'utente
+il 2026-12-16: «Sì, vanno bene» ai segni dei quattro tasti 🎯 2️⃣ ⚡ 🤦.
 
-**Resta dopo la H2**: le foto dal simulatore (col turno del Coordinatore),
-D1b/H1b la partita al chiuso dei tre sport, il campo piccolo, C il golf.
+**Resta dopo la H2**: D1b/H1b la partita al chiuso dei tre sport, il
+campo piccolo, C il golf; l'accensione di tennis e padel insieme agli
+altri sport (scelta 1), poi OTA e prova sul telefono.
+
+### La partita al chiuso di basket, tennis e padel (D1b/H1b, 2026-12-12)
+
+L'utente il 2026-12-12: «vai avanti anche con la partita al chiuso». Tutto
+dietro gli interruttori spenti: i tre sport restano «Soon».
+
+**Cosa riceverebbe un'app di oggi** (controllato su `main` 52aa6989):
+le app di oggi (OTA 41–43, 1.2.2) dicono in X-MuW-Reads `basketball`,
+`tennis`, `padel`, `trackless` **e** `indoor`, e in `reads.py`
+`INDOOR_ACTIVITIES` ha già i cinque sport. Se `/me/indoor-matches`
+prendesse il basket così com'è, una partita al chiuso di basket di un
+amico entrerebbe nel Feed, nei profili e in «Le mie attività» di quelle
+app, che la mostrerebbero rotta: `isIndoorMatchRun` riconosce solo calcio
+e calcetto, quindi un disegno vuoto che si apre su una mappa vuota e un
+passo al km. Oggi una corsa senza traccia di quei tre sport non esiste
+(gli unici `INSERT` senza traccia sono palestra, stretching, vasca e
+`indoor_matches.py` coi due sport del calcio).
+
+Deciso dall'agente su delega dell'utente:
+
+- **un tipo nuovo di X-MuW-Reads, `indoor_court`**: una corsa senza
+  traccia di basket, tennis o padel va solo a chi dice il suo sport,
+  `trackless`, `indoor` **e** `indoor_court`. È la regola di sempre
+  (ADR-0328: un'app che non sa leggere una cosa non la riceve), quindi le
+  app di oggi non vedono niente di diverso: né adesso né dopo
+  l'accensione ricevono una partita al chiuso dei tre sport. Per questo
+  nessuna domanda di prodotto. `indoor` da solo continua a valere per
+  calcio e calcetto come prima;
+- **server: rotte proprie nello stesso modulo**, `PUT`/`GET
+  /me/indoor-court-matches/{key}` in `indoor_matches.py`, col corpo del
+  calcio e lo sport dei tre (`IndoorCourtMatchRequestBody`). Prima l'idea
+  era allargare il corpo di `/me/indoor-matches`, ma le prove del calcio
+  fissano «solo calcio e calcetto» (`INDOOR_SPORTS == MATCH_SPORTS`, il
+  basket rifiutato): allargarlo le cambiava. Così il calcio resta identico
+  (stesso corpo, limiti, errori, prove non toccate) e le due rotte non si
+  vedono (404). La partita (quarti, set, tocchi) la tiene già
+  `/me/court-matches`, che per una corsa senza traccia conta `duration_s`
+  (D1 + H1); non serve toccare `app.py`: le rotte entrano con
+  `install_indoor_matches`;
+- **nessuna migrazione**: la `0110` lascia già entrare i tre sport senza
+  traccia;
+- **app**: l'interruttore «Indoors» nelle schede prima della partita di
+  basket, tennis e padel, ricordato per sport come nel calcio
+  (`indoorChoice.ts`); la stessa nota sotto l'interruttore del calcio
+  (in italiano, tedesco, spagnolo e francese dice «campo», che va bene
+  anche per basket e tennis); la lettura della distanza da Salute
+  (`useIndoorReadings.ts`) e la coda: prima la corsa
+  (`/me/indoor-court-matches`), poi la partita (`/me/court-matches`, `courtOut.ts`
+  che aspetta già la corsa); l'app dice `indoor_court` solo con
+  `COURT_MATCHES_ON` acceso, come `sleep` e `recipes`.
+
+**D1b-S — server e contratto** (una PR):
+
+- [x] `PUT`/`GET /me/indoor-court-matches/{key}` per `basketball`,
+      `tennis`, `padel`: salvata una volta (201, poi 200), 409 sulla
+      chiave di un'altra corsa, 404 fra le due rotte.
+- [x] `reads.py`: il tipo `indoor_court`, nel registro col commento; un'app
+      di oggi (X-MuW-Reads di `reads.json` `this_app`, con
+      basketball, tennis, padel, trackless, indoor) non riceve mai una
+      partita al chiuso dei tre sport: provato su «Le mie attività», il
+      post, il Feed, i post del profilo e la stagione.
+- [x] `/me/court-matches` su una corsa al chiuso: un periodo oltre
+      `duration_s` → 422.
+- [x] Il calcio identico: `test_indoor_matches.py`, `test_reads.py`,
+      `test_court_matches.py` non toccati e verdi.
+- [x] Contratto ed esempio nuovi in `shared-types`, provati dalle due
+      parti; `fixtures/reads.json` col tipo nuovo, `this_app` uguale.
+- [ ] CI verde, «pronta» al Coordinatore; poi il passo del server (suo,
+      col sì dell'utente; nessuna migrazione).
+
+File della D1b-S (lista approvata dal Coordinatore il 2026-12-16, ramo da
+`main` dopo #2299; l'esempio si chiama `…-request.json`, così
+`fixtureContract.test.ts` non va toccato):
+
+```
+services/api/shaperoute_api/indoor_matches.py      (le rotte dei tre sport)
+services/api/shaperoute_api/reads.py               (il tipo indoor_court)
+services/api/tests/test_indoor_court_matches.py    (nuovo)
+packages/shared-types/src/indoorMatch.ts           (i tre sport, INDOOR_COURT_READ)
+packages/shared-types/fixtures/indoor-court-match-request.json  (nuovo)
+packages/shared-types/fixtures/reads.json
+packages/shared-types/test/indoorCourtMatch.test.ts  (nuovo)
+```
+
+**D1b-A — l'app** (spenta; parte quando D2b e H2 sono in `main`, perché
+tocca le loro schede):
+
+- [ ] «Indoors» nelle schede prima della partita dei tre sport, ricordato
+      per sport; acceso, la registrazione non usa il GPS (come
+      `useIndoorHandover` nel calcio).
+- [ ] Alla fine: km «(stima)» e battito da Salute, oppure solo il tempo
+      (scelta (b) del 2026-12-05).
+- [ ] Coda: corsa al chiuso, poi la partita; `404`/`422` come in
+      `courtOut.ts`; tutto fermo con `COURT_MATCHES_ON` spento.
+- [ ] Le righe in «Le mie attività», «Matches», «Oggi» e Feed
+      (`isIndoorMatchRun` ai cinque sport); l'app dice `indoor_court`
+      solo da accesa.
+- [ ] La frase della privacy coi tre sport nelle 5 lingue, col sì
+      dell'utente, e le pagine del sito rigenerate.
+- [ ] Test deterministici; i test del calcio al chiuso non toccati.
+
+Limite noto (rilettura di #2311, non una regressione): il push «ti ha
+taggato in un post» e il «Post» nei messaggi (`push.py`) arrivano anche a
+un'app vecchia, perché il token del push non sa cosa legge l'app; il tocco
+dà 404, come oggi per il calcio al chiuso e la vasca, e il testo del push
+non nomina l'attività. Nessun lavoro nella D1b-A.
+
+Divisione della D1b-A (deciso dall'agente su delega dell'utente, 2026-12-17,
+da `main` d55f4783 con D2b e H2b dentro):
+
+- la partita al chiuso dei tre sport ha **file propri** accanto a quelli
+  del calcio al chiuso (`courtIndoor*`), come il basket accanto al calcio:
+  i test del calcio al chiuso restano com'erano. Lo stato della partita
+  (quarti, set, tocchi) è quello di `basketState.ts` e `tennisState.ts`, e
+  il tabellone è `BasketBoard` / `TennisBoard` già esportati;
+- la coda tiene **corsa e partita insieme** (come `indoorOutbox.ts`): prima
+  `PUT /me/indoor-court-matches/{key}`, poi `PUT /me/court-matches/{key}`;
+  così la partita non parte mai prima della corsa. `404` aspetta
+  `COURT_RETRY_MS`, `422` cade, come `courtOut.ts`; tutto fermo con
+  `COURT_MATCHES_ON` spento;
+- `App.tsx` non si tocca: la partita al chiuso dei tre sport si apre dentro
+  `IndoorMatchHost` e `useIndoorHandover` guarda anche lei;
+- **nessun testo nuovo**: «Indoors», la sua nota, «(estimate)», «Stop»,
+  «Save», «Discard» ci sono già; quindi niente i18n. Se nelle foto serve
+  un testo nuovo, va in coda (G4 → 615 → 614 → D1b-A).
+
+**D1b-A1 — i dati** (nessuna schermata):
+
+```
+apps/mobile/src/api/indoorCourtMatches.ts            (nuovo: PUT/GET /me/indoor-court-matches)
+apps/mobile/src/api/indoorCourtMatches.test.ts       (nuovo)
+apps/mobile/src/match/courtIndoor.ts                 (nuovo: tipo, finestra, i due corpi)
+apps/mobile/src/match/courtIndoor.test.ts            (nuovo)
+apps/mobile/src/match/courtIndoorStore.ts            (nuovo: la partita in corso, file dell'account)
+apps/mobile/src/match/courtIndoorStore.test.ts       (nuovo)
+apps/mobile/src/match/useCourtIndoor.ts              (nuovo: avvio, tocchi, Stop, ripresa, fine)
+apps/mobile/src/match/useCourtIndoor.test.ts         (nuovo)
+apps/mobile/src/match/courtIndoorOut.ts              (nuovo: la coda corsa + partita)
+apps/mobile/src/match/courtIndoorOut.test.ts         (nuovo)
+apps/mobile/src/match/useCourtIndoorOutbox.ts        (nuovo: «Save» e l'invio)
+apps/mobile/src/match/useCourtIndoorOutbox.test.tsx  (nuovo)
+apps/mobile/src/match/courtIndoorChoice.ts          (nuovo: «Indoors» ricordato per i tre sport)
+apps/mobile/src/match/courtIndoorChoice.test.ts     (nuovo)
+apps/mobile/src/api/reads.ts                         (a turno: indoor_court solo con COURT_MATCHES_ON)
+apps/mobile/src/api/readsIndoorCourt.test.ts         (nuovo)
+apps/mobile/src/account/phoneOwners.ts               (a turno: i due file nuovi dell'account)
+apps/mobile/src/account/phoneOwnersCourtIndoor.test.ts  (nuovo)
+```
+
+«Indoors» dei tre sport ha un file suo (`courtIndoorChoice.ts`) invece di
+allargare `indoorChoice.ts`: le prove del calcio fissano il contenuto di
+quel file, e così restano intatte (deciso dall'agente su delega
+dell'utente, approvato dal Coordinatore il 2026-12-17).
+
+**Esito della D1b-A1** (2026-12-17): PR #2331, f24ab7f2; test locali verdi
+(i 9 file nuovi, reads, phoneOwners, fixtureContract e le guardie), tsc,
+eslint, prettier. Condizione del Coordinatore per la A2: con
+`COURT_MATCHES_ON` spento la scheda dei tre sport non mostra «Indoors»
+(prova nella A2). **A1 in main** il 2026-12-17 (#2331).
+
+**Stato della D1b-A2** (2026-12-17): scritta in locale sopra la A1
+(commit 472e4ffa, branch `feat/TASK-552-d1b-a2-indoor-courts-screens`, non
+ancora spinto): `CourtIndoorSwitch.tsx`, `CourtIndoorScreen.tsx`,
+`CourtIndoorEnd.tsx`, `useCourtIndoorReadings.ts` (nuovi), l'interruttore
+in `BasketStart`/`TennisStart`, l'avvio al chiuso in `BasketLive`/
+`TennisLive`, `IndoorMatchHost` e `useIndoorHandover` anche per i tre
+sport; prove `CourtIndoorFlow.test.tsx` (spento: niente «Indoors» e mai al
+chiuso) e `useIndoorHandoverCourt.test.ts`. Aspetta: il sì del
+Coordinatore per estrarre `BasketFinal`/`TennisFinal` dentro
+`BasketEnd.tsx`/`TennisEnd.tsx` (senza cambiare comportamento); il turno di
+`activityText.ts` (`isIndoorMatchRun` con i tre sport); la privacy dopo il
+merge di #2310.
+
+**Esito della D1b-A2** (2026-12-17): PR #2336 «pronta» c0316d5b, CI verde.
+Fatti anche l'estrazione `BasketFinal`/`TennisFinal` (ok del Coordinatore),
+`activityText.ts` (`isIndoorMatchRun` con i tre sport, prova
+`indoorListsCourt.test.ts`) e la parentesi della privacy nelle cinque
+lingue (testi approvati dall'utente il 2026-12-16), con `site/privacy`
+rigenerato. **Resta per la D1b**: il codice di #2311 sul server (passo 52,
+sì dell'utente); le foto al simulatore delle tre schermate al chiuso; il
+controllo di App Privacy; l'accensione dei sei sport insieme
+(`COURT_MATCHES_ON`), con l'`indoor_court` in `this_app` di `reads.json`.
+
+**Controllo App Privacy della D1b** (2026-12-18): l'etichetta **non
+cambia**. La partita al chiuso dei tre sport legge da Apple Salute la
+distanza a piedi e di corsa e il battito nel suo tempo, li tiene con la
+partita sul server, collegati alla persona, per il funzionamento, senza
+tracciamento: gli stessi tipi già dichiarati, «Fitness» (dalla 1.0,
+2026-10-10) e «Health» (dal 2026-11-10, TASK-409), con lo stesso scopo
+della partita al chiuso di calcio (B6b). Nessun tipo né scopo nuovo:
+niente da chiedere all'utente. A2 #2336 in main il 2026-12-17.
+
+**Foto al simulatore della D1b** (2026-12-21, turno del Coordinatore):
+iPhone 17, tema scuro, italiano, interruttore acceso solo in locale;
+scheda, partita in corso e fine di basket e di padel in
+`out/TASK-552/shots/` (cartella principale), mandate all'utente. Il codice
+di #2311 è sul server col passo 52 (2026-12-20). **Resta per la D1b**
+solo l'accensione dei sei sport insieme, col sì dell'utente nella
+sessione del Coordinatore.
+
+**D1b-A2 — le schermate** (dopo la A1):
+
+```
+apps/mobile/src/match/CourtIndoorScreen.tsx          (nuovo: tabellone, tempo, Stop)
+apps/mobile/src/match/CourtIndoorEnd.tsx             (nuovo: risultato, tocchi, km «(stima)» o tempo, battito)
+apps/mobile/src/match/CourtIndoorFlow.test.tsx       (nuovo)
+apps/mobile/src/match/BasketStart.tsx                (della D2b: l'interruttore e la nota)
+apps/mobile/src/match/TennisStart.tsx                (della H2b: l'interruttore e la nota)
+apps/mobile/src/match/BasketLive.tsx                 (della D2b: «Done» acceso → al chiuso)
+apps/mobile/src/match/TennisLive.tsx                 (della H2b: idem)
+apps/mobile/src/match/IndoorMatchHost.tsx            (apre anche quella dei tre sport)
+apps/mobile/src/match/useIndoorHandover.ts           (lascia andare la registrazione anche per lei)
+apps/mobile/src/activities/activityText.ts           (a turno: isIndoorMatchRun ai cinque sport)
+apps/mobile/src/about/content/{it,en,de,es,fr}.ts    (a turno: la parentesi approvata il 2026-12-16)
+site/privacy/index.html, site/privacy/{it,de,es,fr}/index.html  (rigenerate da make_privacy.mjs)
+```
+
+Fuori dalla D1b-A: il post di una partita al chiuso dei tre sport nel Feed
+(è della parte G, come il post del basket all'aperto).
+
+**La frase della privacy** (approvata dall'utente il 2026-12-16, «Sì,
+approvo», alle cinque colonne in chiaro): nella frase già approvata il
+2026-12-05 cambia solo la parentesi:
+
+| | adesso | proposta |
+|---|---|---|
+| it | (calcio o calcetto con «Al chiuso» acceso) | (calcio, calcetto, basket, tennis o padel con «Al chiuso» acceso) |
+| en | (football or five-a-side with «Indoors» on) | (football, five-a-side, basketball, tennis or padel with «Indoors» on) |
+| de | (Fußball oder Futsal mit «In der Halle» eingeschaltet) | (Fußball, Futsal, Basketball, Tennis oder Padel mit «In der Halle» eingeschaltet) |
+| es | (fútbol o fútbol sala con «Bajo techo» activado) | (fútbol, fútbol sala, baloncesto, tenis o pádel con «Bajo techo» activado) |
+| fr | (football ou futsal avec «En salle» activé) | (football, futsal, basket, tennis ou padel avec «En salle» activé) |
+
+**Cosa resta dopo la D1b** (in ordine): il passo del server con la
+D1b-S (del Coordinatore, col sì dell'utente; nessuna migrazione); le foto
+dal simulatore delle schede con «Indoors» (turno del simulatore); il
+controllo App Privacy del Coordinatore; l'accensione dei sei sport
+insieme (`MATCHES_ON`, `COURT_MATCHES_ON`).
+
+### La partita nella pagina dell'attività: basket, tennis e padel (D3/H3, 2026-12-16)
+
+L'utente il 2026-12-16: «vai avanti anche con la partita nella pagina
+attività». Come per il calcio (B5e, scelta del 2026-12-05 «Sì, tasto
+Partita»): sulla scheda di un'attività di basket, tennis o padel un tasto
+«Match» apre una pagina con la partita salvata. Spenta dietro
+`COURT_MATCHES_ON` (`courtOn.ts`): spenta, il tasto non c'è e a
+`/me/court-matches` non parte nessuna richiesta.
+
+**Cosa mostra la pagina** (titolo «Match», tasto «Done», come il calcio):
+
+- **tutti e tre**: «Final score» con la tua squadra e l'avversario (o «Us»
+  e «Them»), il risultato grande, sotto «Won» / «Lost» / «Tied»; sotto il
+  risultato il ruolo (basket), il formato (tennis: «Singles» /
+  «Doubles») o il lato (padel: «Left side» / «Right side»), se scelto;
+- **basket**: «Points scored» coi punti propri (2 × «2 points» +
+  3 × «3 points» + «Free throw»), i sei contatori coi loro segni
+  (🏀 🎯 ☝️ 🙌 🤝 ✋), i tocchi col quarto e il minuto del quarto
+  («🏀 2 points Q2 3'»);
+- **tennis e padel**: il risultato sono i set vinti e persi; sotto, una
+  riga per set («Set 1  6–4»), i quattro contatori (🎯 2️⃣ ⚡ 🤦), i tocchi
+  col set e il minuto del set («🎯 Ace Set 1 5'»);
+- un tocco aggiunto a fine partita con + / − (senza periodo) conta nei
+  contatori ma non è nella riga dei tocchi, come nel calcio;
+- **nessuna mappa**: la mappa di calore su un campo piccolo è una parte
+  dopo; la pagina non ha posto per lei finché non c'è.
+
+**Una partita al chiuso** (D1b): la partita sta comunque in
+`/me/court-matches`, quindi la pagina è la stessa, senza differenze (non
+c'è mappa in nessun caso). Km «(stima)» e battito restano sulla scheda
+dell'attività, non nella pagina.
+
+**Un `404`** (nessuna partita per quella corsa, o un server che non ha
+ancora la rotta, prima del passo 52 con la `0124`): nessun tasto, nessun
+errore a schermo, nessuna nuova richiesta finché la scheda non si riapre;
+anche un `422`/rete giù/senza account → nessun tasto.
+
+Deciso dall'agente su delega dell'utente:
+
+- **file nuovi** (`useActivityCourtMatch.ts`, `CourtMatchPage.tsx`) accanto
+  a quelli del calcio, che non si toccano (`MatchPage.tsx`,
+  `useActivityMatch.ts`, i loro test); in `ActivityCard.tsx` solo il
+  secondo tasto e la seconda pagina, accanto a quelli del calcio (i due
+  tasti non possono esserci insieme: lo sport è uno);
+- **la richiesta** parte solo per `basketball`, `tennis`, `padel`, con
+  account e `COURT_MATCHES_ON` acceso (`GET /me/court-matches/{key}`, la
+  funzione `fetchCourtMatch` della D2a); una risposta che arriva per
+  un'altra scheda non si mostra;
+- **i testi** sono tutti già nell'app (Allegato A, D2b, H2b): «Match»,
+  «Final score», «Us», «Them», «Won», «Lost», «Tied», «Points scored»,
+  «Q{number}», «Set {number}», i tocchi, i ruoli, «Singles», «Doubles»,
+  «Left side», «Right side». Nessun testo nuovo, quindi nessuna domanda di
+  traduzione;
+- **niente «Share» col post della partita** per questi tre sport: il post
+  e la Storia sono della parte G; «Share» della scheda resta il post
+  dell'attività di oggi;
+- il minuto di un tocco è quello del suo periodo (quarto o set), come
+  nelle schede dal vivo: `floor(second / 60) + 1`.
+
+**Criteri della D3/H3**:
+
+- [x] Con `COURT_MATCHES_ON` acceso, account e partita: il tasto «Match»
+      sulla scheda di basket, tennis e padel apre la pagina; senza
+      partita (`404`), da spento, per un altro sport o senza account
+      nessun tasto e (da spento) nessuna richiesta.
+- [x] La pagina del basket: risultato, esito, ruolo, punti propri, sei
+      contatori, tocchi col quarto e il minuto.
+- [x] La pagina di tennis e padel: set vinti e persi, esito, formato o
+      lato, i set coi game, quattro contatori, tocchi col set e il minuto.
+- [x] Il calcio identico: `MatchPage.test.tsx`, `ActivityCardMatch.test.tsx`
+      non toccati e verdi.
+- [x] Test deterministici dei file nuovi; `noToFixed`, `textGuards`,
+      `noHandFontSize`, `fixtureContract`; tsc, eslint, prettier.
+- [ ] Foto dal simulatore della pagina di basket e di tennis (dati
+      d'esempio, interruttore acceso solo in locale, mai committato), col
+      turno del Coordinatore, mandate all'utente.
+- [x] CI verde, «pronta» al Coordinatore.
+
+File della D3/H3. Nuovi:
+
+```
+apps/mobile/src/match/useActivityCourtMatch.ts
+apps/mobile/src/match/useActivityCourtMatch.test.tsx
+apps/mobile/src/match/CourtMatchPage.tsx
+apps/mobile/src/match/CourtMatchPage.test.tsx
+apps/mobile/src/activities/ActivityCardCourtMatch.test.tsx
+```
+
+A turno, dal Coordinatore:
+
+```
+apps/mobile/src/activities/ActivityCard.tsx   (il tasto e la pagina)
+```
+
+Prima del codice: la H2b (#2313, `tennisText.ts`) in `main`, perché la
+pagina usa i suoi testi e segni.
+
+**Esito della D3/H3** (2026-12-18): PR #2334 unita a a2ee72bb
+(2026-12-18 06:43Z), CI verde, diff uguale alla lista approvata (5 file nuovi + `ActivityCard.tsx`).
+Nessun testo nuovo. Accordo del Coordinatore con la parte J (campo
+piccolo): la mappa di calore la aggiunge J in `CourtMatchPage.tsx` dopo
+che la #2334 è in `main`; qui nessun segnaposto. Le due foto dal simulatore
+passano a L2 (decisione del Coordinatore, 2026-12-21), al suo turno di
+simulatore coi campi accesi: con `COURT_MATCHES_ON` acceso solo in locale,
+la scheda di un'attività di basket → «Match» → la pagina (risultato,
+ruolo, «Points scored», sei contatori, tocchi coi quarti) e quella di
+tennis → «Match» → la pagina (set vinti, «Doubles», i set coi game,
+quattro contatori, tocchi coi set). Dati d'esempio: gli esempi del
+contratto `court-match-request-basketball.json` e
+`court-match-request-tennis.json`. Poi mandate all'utente.
+
+**Cosa resta dopo la D3/H3**: l'accensione dei sei sport insieme
+(`MATCHES_ON`, `COURT_MATCHES_ON`, dopo il passo 52 del server col sì
+dell'utente), l'OTA, la prova sul telefono; il post e la Storia dei tre
+sport (G); la mappa di calore sul campo piccolo; il giro di golf nella
+pagina dell'attività è della parte C.
 
 ### Il golf (C, 2026-12-12)
 
@@ -1381,21 +1736,38 @@ allungarsi oltre il chilometro); risposta di Overpass letta fino a 8 MB;
 al più 5 campi e 18 buche; un green più largo di 120 m non è un green;
 la riga del log dice solo quanti campi, né il punto né la cella.
 
+**C2, rilettura del Coordinatore (2026-12-16)**: PR #2319. Corretti nella
+PR: una risposta di Overpass con «runtime error» (fuori tempo o memoria:
+200 senza elementi) non si tiene come cella vuota; ogni scrittura
+cancella le celle più vecchie di 30 giorni (la promessa della privacy);
+ogni altro errore è 503 e la cella resta ferma 5 minuti; la lettura ha
+15 s in tutto, non per singola lettura; ora del file tagliata al giorno
+(non si incrocia coi log d'accesso); id del campo controllato. Tutto con
+prove (100 pytest con giri e campetti).
+
+**C2 in main (2026-12-17)**: #2319 unita (d55f4783). La riga privacy è la
+#2310 (main unito a fa30213e, armata dal Coordinatore). **C2b**: gli stessi
+due buchi in `pitches.py` (runtime error salvato come cella vuota, file
+scaduti mai cancellati) corretti con le stesse prove, più l'ora del file
+tagliata al giorno: #2330 «pronta» 3cff5bee. Resta per la C2 il passo sul
+server (solo codice nuovo e riavvio, nessuna migrazione: Coordinatore e
+sì dell'utente) e la copia del sito per la privacy.
+
 **C2 — buche, par e green da OpenStreetMap** (nessuna migrazione):
 
-- [ ] `GET /golf-courses?lat=&lon=`: i campi da golf entro 1 km
+- [x] `GET /golf-courses?lat=&lon=`: i campi da golf entro 1 km
       (`leisure=golf_course`), ognuno col nome e l'id di OSM e le sue buche
       (`golf=hole`: numero da `ref`, `par`), e per le buche col green
       (`golf=green` che contiene la fine della buca, o il più vicino entro
       60 m) i tre punti davanti, centro, dietro. Dal più vicino. Solo con
       l'account.
-- [ ] Una richiesta a Overpass per cella, su disco 30 giorni, anche vuota;
+- [x] Una richiesta a Overpass per cella, su disco 30 giorni, anche vuota;
       lock 5 s, cella senza risposta lasciata stare 5 minuti, 10 al minuto
       per account (429), 503 `map_data_unavailable` quando Overpass non
       risponde: l'app chiede il par a mano e non mostra distanze.
-- [ ] Una buca senza `par` o senza `ref` valido resta fuori (si mette a
+- [x] Una buca senza `par` o senza `ref` valido resta fuori (si mette a
       mano); un campo senza buche resta col nome solo.
-- [ ] Test deterministici della geometria (davanti, centro, dietro) con
+- [x] Test deterministici della geometria (davanti, centro, dietro) con
       Overpass finto; contratto ed esempio in `golf.ts`.
 - [x] **La riga privacy**, chiesta all'utente nelle cinque lingue in
       chiaro: «Sì, approvo» (2026-12-16). La PR della privacy
@@ -1421,18 +1793,18 @@ File della C2: nuovi `services/api/shaperoute_api/golf_courses.py`,
 
 **C3 — l'app, i dati** (nessun testo, nessuna schermata):
 
-- [ ] `api/golfRounds.ts` e `api/golfCourses.ts`, con le guardie sugli
+- [x] `api/golfRounds.ts` e `api/golfCourses.ts`, con le guardie sugli
       esempi del contratto.
-- [ ] `golfState.ts`: le buche, un tocco = un colpo, il putt = un colpo e
+- [x] `golfState.ts`: le buche, un tocco = un colpo, il putt = un colpo e
       un putt, il fairway, «Undo» dell'ultimo tocco, + / −, il par da OSM o
       a mano, i totali, il corpo della richiesta.
-- [ ] `greenDistance.ts`: la buca in corso e la distanza dal GPS a
+- [x] `greenDistance.ts`: la buca in corso e la distanza dal GPS a
       davanti, centro, dietro.
-- [ ] `golfStore.ts` (il giro in corso in un file, per account),
+- [x] `golfStore.ts` (il giro in corso in un file, per account),
       `parMemory.ts` (i par ricordati), `golfOut.ts` (la coda), tutto
       fermo con `GOLF_ON` spento; «Discard» e il cambio account
       (`activitiesDoor.ts`, `phoneOwners.ts`, a turno con H2).
-- [ ] Test deterministici di ogni file.
+- [x] Test deterministici di ogni file.
 
 File della C3: nuovi `apps/mobile/src/golf/` (`golfOn.ts`,
 `golfState.ts`, `greenDistance.ts`, `golfStore.ts`, `parMemory.ts`,
@@ -1442,32 +1814,109 @@ File della C3: nuovi `apps/mobile/src/golf/` (`golfOn.ts`,
 
 **C4 — l'app, le schermate** (spente):
 
-- [ ] Prima del giro: 9 o 18 buche, il campo trovato in OSM (o nessuno).
-- [ ] Dal vivo: «Hole {number}», «Par {number}» (o «Set the par»), il
+- [x] Prima del giro: 9 o 18 buche, il campo trovato in OSM (o nessuno).
+- [x] Dal vivo: «Hole {number}», «Par {number}» (o «Set the par»), il
       tasto grande dei colpi, il tasto dei putt, «Fairway hit» sui par 4 e
       5, «Undo»; la scheda «To the green» con davanti, centro, dietro solo
       se OSM ha il green.
-- [ ] A fine giro: la scorecard a griglia con + / −, totale, sopra o sotto
-      il par, birdie, par, bogey; km, tempo, battito, calorie.
-- [ ] «Oggi»: «Record your round», «Last round», la settimana. «Rounds»:
+- [x] A fine giro: la scorecard a griglia con + / −, totale, sopra o sotto
+      il par, birdie, par, bogey; km, tempo, calorie (il battito no: nessuna
+      fine partita dell'app ha la casella del battito, come il basket).
+- [x] «Oggi»: «Record your round», «Last round», la settimana. «Rounds»:
       giri, «Best round», «Average to par», l'elenco.
-- [ ] La modalità nel guscio (`trainingMode.ts`, `App.tsx`) e la
+- [x] La modalità nel guscio (`trainingMode.ts`, `App.tsx`) e la
       registrazione (`FreeRunScreen.tsx`) come per il basket, a turno.
-- [ ] Testi dell'Allegato A; quelli che mancano e tedesco, spagnolo e
-      francese col sì dell'utente, prima del codice della C4.
-- [ ] Il golf resta «Soon»: nessun cambiamento visibile.
+- [x] Testi dell'Allegato A; quelli che mancano e tedesco, spagnolo e
+      francese col sì dell'utente, prima del codice della C4 (2026-12-17).
+- [x] Il golf resta «Soon»: nessun cambiamento visibile.
 
-**Da chiedere all'utente prima della C4** (una domanda per volta): i testi
-che l'Allegato A non ha (per esempio il «Par» contato nel riepilogo) e
-l'anno della pagina «Rounds» (proposta: l'anno solare, gennaio–dicembre,
-non agosto–luglio come le partite).
+**Risposte dell'utente prima della C4 (2026-12-17, 07:00:38Z)**, una domanda
+per volta:
 
-**Cosa resta dopo la C** (a fine parte si aggiorna): i passi sul server
-(la migrazione della C1, la rotta della C2: Coordinatore e sì
-dell'utente); la riga privacy nella PR dell'accensione; le foto dal
-simulatore (turno del Coordinatore); l'accensione dei sei sport insieme
-(`GOLF_ON` con `MATCHES_ON` e `COURT_MATCHES_ON`); il post e i badge del
-golf (G); i colpi dal polso (F).
+1. **L'anno di «Rounds»**: «Anno solare» (gennaio–dicembre; a gennaio la
+   pagina riparte da zero). Le partite restano agosto–luglio.
+2. **I testi**: «Sì, approvo» per le due parti, mostrate in cinque colonne
+   nella domanda.
+
+Parte 1, Allegato A (inglese e italiano già approvati il 2026-12-04):
+
+| Inglese | Italiano | Tedesco | Spagnolo | Francese |
+|---|---|---|---|---|
+| Rounds | Giri | Runden | Recorridos | Parcours |
+| Last round | Ultimo giro | Letzte Runde | Último recorrido | Dernier parcours |
+| Hole {number} | Buca {number} | Loch {number} | Hoyo {number} | Trou {number} |
+| Par {number} | Par {number} | Par {number} | Par {number} | Par {number} |
+| Strokes | Colpi | Schläge | Golpes | Coups |
+| Putts | Putt | Putts | Putts | Putts |
+| Fairway hit | Fairway preso | Fairway getroffen | Calle acertada | Fairway touché |
+| Green in regulation | Green in regolamento | Green in Regulation | Green en regulación | Green en régulation |
+| 9 holes | 9 buche | 9 Löcher | 9 hoyos | 9 trous |
+| 18 holes | 18 buche | 18 Löcher | 18 hoyos | 18 trous |
+| Set the par | Imposta il par | Par festlegen | Fijar el par | Définir le par |
+| To the green | Al green | Zum Grün | Al green | Jusqu'au green |
+| Front | Davanti | Vorne | Delante | Avant |
+| Middle | Centro | Mitte | Centro | Milieu |
+| Back of the green | Dietro | Hinten | Detrás | Arrière |
+| Best round | Miglior giro | Beste Runde | Mejor recorrido | Meilleur parcours |
+| Average to par | Media sul par | Schnitt zum Par | Media sobre el par | Moyenne par rapport au par |
+| Birdie | Birdie | Birdie | Birdie | Birdie |
+| Bogey | Bogey | Bogey | Bogey | Bogey |
+
+Parte 2, testi nuovi:
+
+| Inglese | Italiano | Tedesco | Spagnolo | Francese |
+|---|---|---|---|---|
+| Stroke | Colpo | Schlag | Golpe | Coup |
+| Putt | Putt | Putt | Putt | Putt |
+| Fairway missed | Fairway mancato | Fairway verfehlt | Calle fallada | Fairway manqué |
+| Scorecard | Scorecard | Scorekarte | Tarjeta | Carte de score |
+| Pars | Par | Pars | Pares | Pars |
+| Birdies or better | Birdie o meglio | Birdies oder besser | Birdies o mejor | Birdies ou mieux |
+| Bogeys | Bogey | Bogeys | Bogeys | Bogeys |
+| Double bogeys or worse | Doppi bogey o peggio | Doppelbogeys oder schlechter | Dobles bogeys o peor | Doubles bogeys ou pire |
+| Even par | In par | Par gespielt | Al par | Dans le par |
+| Holes played | Buche giocate | Gespielte Löcher | Hoyos jugados | Trous joués |
+| Rounds played | Giri giocati | Gespielte Runden | Recorridos jugados | Parcours joués |
+| No course found nearby | Nessun campo trovato qui vicino | Kein Platz in der Nähe gefunden | No hay ningún campo cerca | Aucun parcours trouvé à proximité |
+| Next hole | Buca successiva | Nächstes Loch | Hoyo siguiente | Trou suivant |
+| Previous hole | Buca precedente | Vorheriges Loch | Hoyo anterior | Trou précédent |
+
+**C3 e C4 in main / pronte**: C3 = #2340 (80601484). C4 = #2358
+«pronta» a ddee2409 (2026-12-21): schermate in `apps/mobile/src/golf/`
+(`GolfStart`, `GolfLive`, `GolfEnd`, `GolfToday`, `GolfPage`,
+`GolfTabIcon`, `golfText`, `golfMode`, `useGolfRounds`, coi test
+`GolfCards`, `GolfPages`, `golfModeShell`), più `App.tsx`,
+`trainingMode.ts`, `FreeRunScreen.tsx` e il blocco «TASK-552 C4» in
+it/de/es/fr. Con `GOLF_ON` spento il test `golfModeShell` controlla che
+l'app sia quella di oggi (tab Feed · Draw · Messages · Explore · Profile,
+nessuna pagina e nessuna richiesta del golf). «Birdie», «Bogey» e «Green
+in regulation» (Allegato A) non sono usati dalle schermate: restano fuori
+dalle tabelle finché un codice li usa (`tables.test` vieta chiavi
+inutilizzate).
+
+**Cosa resta dopo la C** (aggiornato 2026-12-21): i passi sul server (la
+migrazione della C1, la rotta `/golf-courses` della C2: Coordinatore e sì
+dell'utente) e la copia del sito per la privacy; le foto dal simulatore
+della C4 (turno del Coordinatore); la condizione su Overpass qui sotto;
+l'accensione di `GOLF_ON` **da sola, più tardi, dopo gli altri cinque
+sport** (indicazione dell'utente del 2026-12-17 via la sessione degli
+sport); il post e i badge del golf (G); i colpi dal polso (F).
+
+**C5 — il budget di Overpass per golf e campetti** (solo server, nessuna
+migrazione): `golf_courses.py` e `pitches.py` prendono dallo stesso
+`overpass_budget.py` di `courts.py` (20 celle nuove al minuto per
+processo, 300 s di pausa dopo un 429 o 504 di Overpass). Prima la cella
+su disco, poi il budget, solo per una chiamata vera; senza budget 503 e
+la cella non resta ferma. Test «una cella in cache non consuma budget».
+#2389 «pronta» 2230004b (2026-12-22): con questa la condizione qui sotto
+è soddisfatta nel codice; va sul server col passo 53 o 54.
+
+**Condizione per accendere `GOLF_ON`** (rilettura della #2319, S3): un
+tetto globale alle chiamate a Overpass per celle nuove, condiviso con i
+campetti (`pitches.py`), e una pausa globale di qualche minuto dopo un
+429 o 504 di Overpass. Oggi il tetto è solo per account (10 al minuto):
+pochi account che girano celle nuove supererebbero l'uso corretto del
+server pubblico. I buchi uguali dei campetti sono la C2b (#2330).
 
 ### I badge di basket, tennis e padel (G4, 2026-12-16)
 
@@ -1562,24 +2011,24 @@ calcio o calcetto (o quando uno è preso).
 
 **Criteri della G4:**
 
-- [ ] I quattro badge si prendono con le partite pubblicate del loro
+- [x] I quattro badge si prendono con le partite pubblicate del loro
       sport, all'aperto e al chiuso; non con una privata, una nascosta, una
       importata, una di un altro sport (`test_court_badges.py`).
-- [ ] 20 punti in una partita sì, 20 punti in due partite no; 10 ace in
+- [x] 20 punti in una partita sì, 20 punti in due partite no; 10 ace in
       più partite sì; un set perso o nessun set no.
-- [ ] I badge del calcio e dei disegni rispondono come prima
+- [x] I badge del calcio e dei disegni rispondono come prima
       (`test_match_badges.py`, `test_profiles.py` verdi).
-- [ ] `PROFILE_BADGES` nel contratto dice gli stessi badge di `badges.py`,
+- [x] `PROFILE_BADGES` nel contratto dice gli stessi badge di `badges.py`,
       nello stesso ordine (il test della G3).
-- [ ] Nella propria «Badges» quelli del basket solo dopo una partita di
+- [x] Nella propria «Badges» quelli del basket solo dopo una partita di
       basket, quelli di tennis e padel solo dopo una di tennis o padel, o
       quando uno è preso; un'API di prima (senza `match_sports`) non li
       mostra se non presi.
-- [ ] Un'app di oggi non vede cambiare niente prima dell'accensione.
+- [x] Un'app di oggi non vede cambiare niente prima dell'accensione.
 - [x] Testi in cinque lingue approvati dall'utente, con l'ora del sì.
-- [ ] «Prima partita / 10 / 50» contano i cinque sport; primo gol,
+- [x] «Prima partita / 10 / 50» contano i cinque sport; primo gol,
       tripletta e 10 km restano del calcio.
-- [ ] CI verde, «pronta <sha>» al Coordinatore.
+- [x] CI verde, «pronta <sha>» al Coordinatore; #2323 in main 001f1c59.
 
 **File della G4** (lista da far approvare al Coordinatore prima del
 codice):
@@ -1602,9 +2051,321 @@ apps/mobile/src/profile/CourtBadges.test.tsx      (nuovo)
 apps/mobile/src/i18n/it.ts, de.ts, es.ts, fr.ts   (a turno)
 ```
 
+**Dove si riparte (2026-12-16).** PR **#2323** in bozza, ramo
+`feat/TASK-552-g4-court-badges` (ae7c9abd): server, contratto e app con i
+test verdi in locale (pytest 55, shared-types 384, jest 57). Lista dei
+19 file approvata dal Coordinatore (fork 7), con la lettura `court_badges`.
+2026-12-17: main unito dopo la H2b (#2313) e la #2327, blocco i18n in
+fondo alle quattro tabelle; rilettura del Coordinatore «non blocca».
+
+**Esito G4 (2026-12-17).** #2323 in main a 001f1c59. Restano, in ordine:
+1. il passo sul server 52 (del Coordinatore, col sì dell'utente): prima
+   che un'app dica `court_badges`;
+2. nessun OTA serve oggi: con `COURT_MATCHES_ON` spento l'app non dice
+   `court_badges` e non cambia niente;
+3. l'accensione va con quella dei tre sport (`COURT_MATCHES_ON` a `true`,
+   PR dell'accensione): lì si gira anche il test di `reads.test.ts`, poi
+   OTA e prova sul telefono (badge sotto il nome e in «Badges»);
+4. i badge del golf con la parte C (G5).
+
 **Restano dopo la G4**: il passo sul server (del Coordinatore, col sì
 dell'utente), l'OTA, la prova sul telefono; i badge del golf vanno con la
-parte C.
+parte C. Nella PR dell'accensione (`COURT_MATCHES_ON` a `true`) va girato
+anche `apps/mobile/src/api/reads.test.ts` (il test «said only while their
+sports are on», che oggi si aspetta `court_badges` assente): nota della
+rilettura del Coordinatore su #2323.
+
+Rilettura indipendente (Coordinatore, 2026-12-17, report
+`out/coordinatore/review-2323.md`): «non blocca», le quattro condizioni
+verificate; corretti nella PR i due «should-fix»: il confronto dei set
+senza cast a intero (un set non intero non dà più 500) e il test della
+risposta senza `court_badges` con le stesse letture.
+
+### La partita dall'orologio (F, 2026-12-16)
+
+L'utente il 2026-12-16: «vai avanti anche con l'orologio». Scelte già
+prese il 2026-12-04: 4 (battito dall'orologio), 5 (gol e punti anche dal
+polso, «con gli stessi tasti»), 8 (il colpo del golf con un tocco, prima
+il telefono poi il polso). Tutto dietro gli interruttori che ci sono
+(`MATCHES_ON`, `COURT_MATCHES_ON`, `GOLF_ON`) più uno suo,
+`WATCH_MATCH_ON`, **spento**.
+
+**Come parlano oggi telefono e Apple Watch** (letto in `main` il
+2026-12-16): i messaggi di `watch/watchMessages.ts` e di
+`WatchCore/WatchMessage.swift`, provati sullo stesso
+`Core/Fixtures/messages.json`; un tipo che un lato non conosce viene
+lasciato cadere (`unknownType`), quindi un tipo nuovo non vuole una
+versione nuova del protocollo. La corsa del telefono e l'allenamento
+dell'orologio vanno insieme (`useWatch.ts`): il telefono avvia
+l'orologio col suo sport, pausa e fine valgono dai due lati, il battito
+arriva ogni 5 s. L'orologio da solo (telefono lontano o spento) registra
+per conto suo e a fine allenamento manda un file (`WatchTrack`,
+`TrackOutbox`) che il telefono tiene in «My activities» e apre nella fine
+della corsa (`watchRuns.ts`, `watchRunEnd.ts`). Nell'elenco degli sport
+dell'orologio (`sports.json`) i sei sport di campo ci sono già: oggi
+dal polso si registra una partita come un allenamento qualunque, senza
+tocchi.
+
+**Cosa vale con un OTA e cosa solo con la build nativa** (regola del
+Coordinatore del 2026-12-07, `fingerprint.config.js`): `targets/watch/**`
+non muove il fingerprint dell'OTA, ma l'app dell'orologio arriva agli
+utenti solo dentro una build nativa nuova. Quindi:
+
+- il lato telefono (leggere i tocchi dell'orologio, mandargli lo stato
+  della partita) va con un OTA, ma da solo non fa niente: l'orologio di
+  oggi (1.2.2) lascia cadere i messaggi nuovi;
+- `WatchCore` (Swift puro, `swift test` in CI) si unisce a CI verde;
+- le schermate dell'orologio (`targets/watch/App/*.swift`) restano in
+  **bozza** finché non passano una compilazione sul Mac, nel turno del
+  Coordinatore; poi `main`, e agli utenti con la build nativa dopo.
+
+Deciso dall'agente su delega dell'utente:
+
+- **Apple Watch prima, Wear OS dopo.** L'app Wear (TASK-527) non è
+  ancora uscita: la sua build aspetta il taglio nativo. I tocchi sul
+  polso Android sono una parte loro (F3) dopo la build Wear, con lo
+  stesso protocollo (il ponte `WearLink` ha gli stessi metodi). Nel task
+  file «TASK-545» è citato accanto a 527 come «l'orologio nel taglio
+  nativo»: TASK-545 è la parte nativa di Wear OS e di Salute (con la
+  build di 527), non dell'Apple Watch (Coordinatore, 2026-12-16).
+- **Il telefono resta il padrone della partita.** La partita in corso
+  sta nei file del telefono (`matchStore.ts`, `courtStore.ts`,
+  `tennisStore.ts`, poi `golfStore.ts`); l'orologio non ne tiene una
+  copia sua quando il telefono registra: manda tocchi, riceve lo stato.
+  Così niente due verità da mettere d'accordo.
+- **Tre messaggi nuovi**, senza cambiare la versione del protocollo:
+  - `match` (telefono → orologio, con `sendMessage` a ogni cambiamento e
+    quando l'orologio manda il suo stato): lo sport, i tasti in ordine
+    (le chiavi dell'API: `goal`, `assist`, `yellow`, `red`;
+    `two`, `three`, `free_throw`…; `ace`, `double_fault`, `winner`,
+    `error`; per il golf quelle della C3), il conteggio di ognuno, il periodo e il
+    suo inizio (per il minuto), il risultato noi–loro; per il golf la
+    buca, il par e i colpi della buca. Il testo lo scrive l'orologio coi
+    suoi `Localizable.strings` (presi dalle tabelle dell'app): nessun
+    testo nel messaggio.
+  - `matchTap` (orologio → telefono): un id (UUID), il tasto, l'istante
+    del tocco sull'orologio. Il telefono lo applica con le funzioni pure
+    che i tasti del telefono usano già (`tap`, `basketTap`, i tocchi del
+    tennis, poi quelli del golf) e **all'istante dell'orologio**, non a
+    quello di arrivo: il minuto è quello giusto anche se il messaggio
+    arriva dopo. Un id già visto non conta due volte.
+  - `matchUndo` (orologio → telefono): toglie l'ultimo tocco, come
+    «Undo» del telefono, solo se è quello che l'orologio crede ultimo
+    (l'id): un undo che arriva dopo un tocco del telefono non toglie il
+    tocco sbagliato.
+- **Come parte un tocco**: con il telefono raggiungibile,
+  `sendMessage`; se non risponde, `transferUserInfo` (WatchConnectivity
+  lo consegna appena può, in ordine). Lo stato sul polso si aggiorna
+  subito da sé (+1 ottimista) e si riallinea col prossimo `match` del
+  telefono.
+- **I limiti dell'API** li tiene il telefono (`canAdd`, `basketCanAdd`…):
+  un tocco oltre il limite (un terzo giallo) cade, e il `match` che
+  segue lo riporta giusto sul polso.
+- **Il periodo** (fischio, pausa, tempo dopo) non si comanda dal polso in
+  F: pausa e fine dell'allenamento ci sono già, e una pausa della corsa
+  non è un intervallo della partita. Si può aggiungere dopo, se l'utente
+  lo chiede alla prova.
+- **I file nuovi accanto a quelli che ci sono**: `watchMessages.ts` si
+  allarga coi tre tipi (è dell'orologio, nessun'altra sessione lo tiene);
+  la logica pura sta in `watch/watchMatch.ts`; i file della partita
+  (`match*`, `basket*`, `tennis*`, `golf/*`) si toccano solo per montare
+  il gancio, quando le loro sessioni li hanno lasciati.
+
+**Il taglio nativo** (Coordinatore, 2026-12-16): ultima build iOS 1.2.2
+(19), taglio ab213d42, fingerprint iOS 8abaeb92; il prossimo taglio non ha
+data, lo decide l'utente. La F2 si aggiunge alla sua lista d'attesa (528 B,
+527 Wear, 545 N1, 489 G2/C2b, 482 D, 586, 598 C/D, 599 C, 594 A2b, R8);
+la F3 va con la build Wear di 527.
+
+**Le parti**:
+
+- **F1 — il telefono** (TypeScript, va con un OTA, spenta):
+  - [ ] `watchMessages.ts`: `match`, `matchTap`, `matchUndo`, letti e
+        scritti con le regole di sempre; esempi in un file nuovo
+        `targets/watch/Core/Fixtures/match-messages.json` (non in
+        `messages.json`, così il test Swift di oggi resta verde finché
+        non c'è la F2a).
+  - [ ] `watchMatch.ts` (puro): lo stato `match` da ogni partita in corso
+        (calcio e calcetto, basket, tennis e padel; il golf quando la C3
+        è in `main`); un `matchTap` o un `matchUndo` applicato alla
+        partita, con gli id visti, all'istante dell'orologio, dentro i
+        limiti.
+  - [ ] `useWatchMatch.ts`: con la partita in corso e un orologio
+        collegato manda `match` a ogni cambiamento, ascolta i tocchi e
+        salva la partita come fanno i tasti del telefono.
+  - [ ] `watchMatchOn.ts`: `WATCH_MATCH_ON = false`. Spento, nessun
+        messaggio parte e nessun tocco si applica.
+  - [ ] Montaggio del gancio dove vive la partita dal vivo (a turno).
+  - [ ] Test deterministici di ogni file; i test di calcio, basket e
+        tennis non toccati e verdi.
+  **Esito della F1** (2026-12-16): PR #2322 (40587a8d), solo i file
+  della lista; spenta. Il gancio non è ancora montato (turno a parte dopo
+  H2b #2313 e C4). Scelte nel codice: il punteggio dei set sul polso conta
+  solo i set chiusi (quello in corso non va a nessuno); il `match` riparte
+  quando l'allenamento dell'orologio cambia fase, non a ogni suo stato
+  (ogni 5 s); gli id dei tocchi visti si tengono per la partita sullo
+  schermo (al più 400), non in un file.
+- **F1b — l'orologio senza il telefono** (dopo la risposta dell'utente):
+  i tocchi fatti sul polso in un allenamento solo dell'orologio viaggiano
+  nel suo file (`WatchTrack`, campo nuovo facoltativo); il telefono, che
+  apre quel file nella fine della corsa, li mette nella fine della
+  partita già contati.
+- **F2a — `WatchCore`** (Swift puro, si unisce a CI verde): i tre
+  messaggi, i tasti di ogni sport, i tocchi in attesa con l'id, «Undo»,
+  il campo dei tocchi in `WatchTrack`; test XCTest sugli stessi esempi
+  della F1 (`match-messages.json` entra nei test Swift).
+  **Esito della F2a** (2026-12-16): PR #2325 (bda78bb9), solo
+  `targets/watch/Core`; `swift test` in locale 145 verdi, in CI il job
+  «Watch / watch-core». `match-messages.json` è identico a quello della
+  #2322. `Fixtures.swift` non è servito. Il campo `matchTaps` di
+  `WatchTrack` si scrive solo con dei tocchi: il telefono di oggi lo
+  ignora.
+- **F2b — le schermate dell'orologio** (`targets/watch/App/`, **bozza**
+  fino alla compilazione sul Mac col turno del Coordinatore; agli utenti
+  con la build nativa): una pagina «partita» nel `TabView`
+  dell'allenamento, prima delle metriche, per i sei sport; i tasti, il
+  risultato, il periodo e il minuto; la vibrazione; i tocchi verso il
+  telefono da `PhoneLink.swift`.
+  **Stato della F2b** (2026-12-16): PR #2328 **in bozza** (9ebad6cc),
+  costruita sopra la #2325. Aspetta la compilazione sul Mac col turno del
+  Coordinatore; poi `main`, e agli utenti con la prossima build nativa
+  iOS. I testi del tennis («Ace», «Double fault», «Winning shot»,
+  «Error», «Set {number}») entrano in `watchTexts.ts` dopo la H2b
+  (#2313) in `main`: fino ad allora il polso li scrive in inglese. Quando
+  il telefono registra la partita, l'orologio mette i tocchi anche nel
+  suo file: la F1b deve contarli solo se il telefono non ha registrato
+  quella partita (o saltare gli id già visti).
+- **F3 — Wear OS**: dopo la build Wear (TASK-527).
+
+**F1c e F1b (2026-12-17)**. L'utente oggi: «vai avanti anche con
+l'orologio»; calcio, calcetto, basket, tennis e padel si accendono ora,
+il golf dopo da solo: il gancio non aspetta il golf.
+
+- **F1c — il gancio**: `watch/useWatchLiveMatch.ts` (nuovo) porta la
+  partita di `MatchLive.tsx`, `BasketLive.tsx` e `TennisLive.tsx` a
+  `useWatchMatch` (una riga in ognuno) e i tocchi dal polso al loro
+  `update`, che salva come i tasti del telefono. Solo la partita
+  registrata: quella al chiuso senza registrazione (B6b) non ha
+  l'allenamento dell'orologio. `useWatchMatch` manda la scheda quando
+  cambia la partita, non a ogni disegno.
+- **F1b — l'allenamento solo dell'orologio**: `watchTrack.ts` legge
+  `matchTaps`; prima di aprire l'allenamento, `watchMatchSeed.ts` crea la
+  partita del suo sport dai tocchi, se il telefono non ne ha già una di
+  quella registrazione (così i tocchi non contano due volte quando il
+  telefono ha registrato). I tocchi vanno senza minuto (il telefono non
+  ha i tempi della partita); tennis e padel cominciano dal set 1 coi
+  game nell'ordine. Senza GPS la fine non ritrova la partita (`belongsToRun`
+  vuole i punti): i tocchi restano fuori, come oggi.
+- **Le squadre** (risposta dell'utente, «Sì, così», 2026-12-17): la fine
+  partita di oggi fa scrivere il risultato ma non i nomi delle squadre
+  (si scelgono prima del fischio). In una partita solo-orologio: tocchi
+  contati, risultato a mano, squadre vuote. I nomi si aggiungeranno dalla
+  pagina della partita quando ci sarà la modifica: un task a parte, da
+  chiedere al Coordinatore. Scartato «aggiungi le squadre alla fine».
+
+**Stato F1b/F1c (2026-12-17 sera)**: F1b = #2346 (94b8d1b2), CI in
+corso; il telefono tiene l'allenamento anche con `matchTaps` sbagliati e
+lascia fuori solo i tocchi (l'orologio invece rifiuta il file: condizione
+del Coordinatore). F1c = bozza #2352: gancio in `useWatchLiveMatch.ts` e
+riga in `MatchLive.tsx`; le righe in `BasketLive.tsx` e `TennisLive.tsx`
+dopo la #2336 in `main` (tocca gli stessi file), poi «pronta».
+
+**2026-12-21**: F1b #2346 e F1c #2352 in `main`. I test F (108) passano
+sul ramo della #2385 (un set non finito non conta). Golf sul polso (F4)
+mandato al Coordinatore, in attesa del via: F4a telefono (`watchMessages`,
+`match-messages.json`, `watchMatch`, `useWatchLiveMatch`, `GolfLive.tsx`
+una riga, `watchMatchSeed`), F4b WatchCore (`MatchPad.swift`,
+`WatchMessage.swift`), F4c app dell'orologio dopo F2b. Tasti: Colpo,
+Putt, Fairway preso/mancato, Buca dopo/prima, Annulla; testi già tradotti.
+
+**2026-12-21 sera**: golf sul polso F4a+F4b = #2395, «pronta» 5a5bc327
+(una PR sola: `match-messages.json` lo leggono sia jest sia XCTest). Sul
+polso uno spostamento di buca azzera i conti della buca e non si annulla;
+un giro solo-orologio ha 9 o 18 buche secondo quanto è andato avanti il
+polso, i par si mettono alla fine. Sessione archiviata. Restano: F2b
+#2328 al turno Mac (dopo 627); F4c (parole del golf in `MatchView.swift`,
+PR a parte in bozza, dopo F2b); build nativa, prova sul polso,
+accensione; F3.
+
+**2026-12-22**: F4 golf sul polso #2395 in `main` (21-12). Ripresa su «vai
+avanti anche con l'orologio» dell'utente. Chiesto al Coordinatore il turno
+Mac di F2b #2328 e mandata la lista F4c (`MatchView.swift`, `watchTexts.ts`,
+i cinque `Localizable.strings`; nessun testo nuovo), in attesa del via. F4c
+si apre da `main` dopo che #2328 vi è entrata.
+
+**Dove si riparte (2026-12-17)**: F1 #2322 e F2a #2325 unite in `main`
+il 2026-12-16. F2b #2328 in bozza, con `main` unito dopo la H2b (#2313)
+e i testi del tennis sul polso aggiunti; aspetta il turno di
+compilazione sul Mac del Coordinatore (coda: 603 → 294 → 620 → 618 →
+609 → 619B → 611 → 552 F), poi `main`. Restano, in una sessione nuova:
+(1) il montaggio di `useWatchMatch` dove vive la partita dal vivo
+(`MatchLive.tsx`, `BasketLive.tsx`, `TennisLive.tsx`, o
+`FreeRunScreen.tsx`) con la lista al Coordinatore; (2) il golf sul polso
+dopo la C4 in `main` (tasti «Colpo» e «Putt», `golfState.ts`); (3) la
+F1b, con la regola scritta sopra (i tocchi del file non contano se il
+telefono ha registrato la partita); (4) a fine parte: build nativa, prova
+sul polso, accensione `WATCH_MATCH_ON` coi sei sport, poi OTA; (5) F3.
+
+**Le risposte dell'utente** (2026-12-16, una domanda per volta):
+
+1. **I tasti sul polso** («Sì, tutti»): gli stessi del telefono. Calcio e
+   calcetto Gol, Assist, Giallo, Rosso (2 × 2); basket i sei (2 × 3, col
+   segno grande); tennis e padel in alto i game «Us» / «Them», sotto Ace,
+   Doppio fallo, Vincente, Errore; golf «Colpo» grande e «Putt». Sopra il
+   risultato noi–loro e il periodo col minuto; «Undo» (l'ultimo tocco)
+   scorrendo in giù. Scartato «solo i principali».
+2. **A ogni tocco** («Sì, così»): una vibrazione breve, la stessa per
+   tutti i tasti, e per un secondo la scritta del tocco col minuto
+   («Goal 23'»), poi torna la griglia; il conteggio sale subito. Un tocco
+   che il telefono rifiuta (un terzo giallo) torna giusto da solo, senza
+   avvisi. Scartato «senza vibrazione».
+3. **Senza il telefono vicino** («Sì, così»): i tasti ci sono sempre. Col
+   telefono che registra ma lontano, i tocchi aspettano sull'orologio e
+   arrivano appena si riavvicina, col minuto giusto (`transferUserInfo`).
+   Con l'allenamento solo dell'orologio, i tocchi viaggiano nel suo file:
+   aperto sul telefono, la fine della partita li ha già contati, e
+   risultato e squadre si scrivono prima di salvare (F1b). Scartato «solo
+   col telefono».
+
+Nessun testo nuovo: il polso usa quelli dell'Allegato A e delle parti
+B3, D2b, H2b, C4 già approvati (anche «Us», «Them», «Undo», «Goal {n}'»).
+
+File della F1 (nuovi salvo i primi due e il montaggio):
+
+```
+apps/mobile/src/watch/watchMessages.ts
+apps/mobile/src/watch/watchMessages.test.ts
+apps/mobile/targets/watch/Core/Fixtures/match-messages.json
+apps/mobile/src/watch/watchMatchOn.ts
+apps/mobile/src/watch/watchMatch.ts
+apps/mobile/src/watch/watchMatch.test.ts
+apps/mobile/src/watch/useWatchMatch.ts
+apps/mobile/src/watch/useWatchMatch.test.tsx
+```
+
+Montaggio, a turno e dopo le sessioni che li tengono: il punto dove la
+partita dal vivo ha il suo stato (`MatchLive.tsx`, `BasketLive.tsx`,
+`TennisLive.tsx` della H2b, la scheda dal vivo della C4, oppure
+`FreeRunScreen.tsx` se lo stato sta lì): si sceglie leggendo il codice in
+`main` quando H2b e C4 ci sono, e si scrive nella lista al Coordinatore.
+
+File della F2a: `WatchCore/WatchMessage.swift`, `WatchCore/WatchTrack.swift`,
+nuovo `WatchCore/MatchPad.swift`, i test `WatchMessageTests.swift`,
+`WatchTrackTests.swift`, nuovo `MatchPadTests.swift`, e `Fixtures.swift`
+se serve per leggere il file nuovo.
+
+File della F2b: nuovo `App/MatchView.swift`; `App/MuWWatchApp.swift`
+(la pagina nel `TabView`), `App/PhoneLink.swift` (tocchi e
+`transferUserInfo`), `App/WorkoutManager.swift` (lo stato `match`
+ricevuto); i testi del polso: `apps/mobile/src/watch/watchTexts.ts` (le
+chiavi già tradotte dell'app che il polso usa, col suo test) e i
+`targets/watch/<lingua>.lproj/Localizable.strings` riscritti da
+`scripts/watch-texts.sh`.
+
+**Cosa resta dopo F** (a fine parte si aggiorna): la build nativa con
+l'orologio (Coordinatore, sì dell'utente); la prova sul polso con un
+iPhone vero; l'accensione `WATCH_MATCH_ON` insieme ai sei sport, poi OTA;
+F3 dopo la build Wear.
 
 ### Difetti trovati dalla scansione del 2026-12-05 (B7, B8)
 
@@ -1683,8 +2444,8 @@ per ogni buca giocata `number`, `par`, `strokes`, `putts`, `fairway_hit`.
 | --- | --- |
 | `first_par` | un giro pubblicato con almeno una buca chiusa al par o meglio (`strokes <= par`) |
 | `first_birdie` | un giro pubblicato con almeno una buca un colpo sotto il par o meglio (`strokes <= par - 1`: anche un eagle) |
-| `under_100` | un giro pubblicato **di 18 buche, finito** (18 buche giocate), con meno di 100 colpi in tutto (99 al più) |
-| `under_90` | lo stesso, con meno di 90 colpi (89 al più) |
+| `under_hundred` | un giro pubblicato **di 18 buche, finito** (18 buche giocate), con meno di 100 colpi in tutto (99 al più) |
+| `under_ninety` | lo stesso, con meno di 90 colpi (89 al più) |
 
 **Come si contano** (deciso dall'agente su delega dell'utente):
 
@@ -1767,45 +2528,61 @@ Coordinatore; ramo da `origin/main`.
 
 **Criteri della G5:**
 
-- [ ] Primo par e primo birdie su una buca di un giro pubblicato, anche da
+- [x] Primo par e primo birdie su una buca di un giro pubblicato, anche da
       9 o a metà; un bogey non dà il par, un par non dà il birdie, un eagle
       dà il birdie (`test_golf_badges.py`).
-- [ ] Sotto i 100 / 90 solo con un giro da 18 finito: 99 sì e 100 no, 89
+- [x] Sotto i 100 / 90 solo con un giro da 18 finito: 99 sì e 100 no, 89
       sì e 90 no; 18 buche a metà no, un giro da 9 no.
-- [ ] Nessun badge da un giro privato, nascosto, importato, o di una corsa
+- [x] Nessun badge da un giro privato, nascosto, importato, o di una corsa
       che non è golf.
-- [ ] I badge dei disegni, del calcio, di basket, tennis e padel rispondono
+- [x] I badge dei disegni, del calcio, di basket, tennis e padel rispondono
       come prima (i loro test verdi).
-- [ ] `PROFILE_BADGES` nel contratto dice gli stessi badge di `badges.py`,
+- [x] `PROFILE_BADGES` nel contratto dice gli stessi badge di `badges.py`,
       nello stesso ordine.
-- [ ] Nella propria «Badges» i quattro del golf solo dopo un giro di golf
+- [x] Nella propria «Badges» i quattro del golf solo dopo un giro di golf
       registrato o quando uno è preso; un'API di prima non li mostra.
-- [ ] Un'app senza la lettura `golf_badges` riceve lo stesso profilo di
+- [x] Un'app senza la lettura `golf_badges` riceve lo stesso profilo di
       prima (nessun badge del golf, giri fuori dai tre comuni, niente
       `golf` in `match_sports`), anche dopo l'accensione.
 - [x] Testi in cinque lingue approvati dall'utente, con l'ora del sì.
-- [ ] «Prima partita / 10 / 50» contano anche i giri di golf pubblicati.
+- [x] «Prima partita / 10 / 50» contano anche i giri di golf pubblicati.
 - [ ] CI verde, «pronta <sha>» al Coordinatore.
 
-**File della G5** (previsione; lista da far approvare al Coordinatore
-prima del codice, dopo la G4):
+**File della G5** (lista approvata dal Coordinatore il 2026-12-17; più
+una riga di `courtBadges.test.ts` della G4, chiesta a parte):
 
 ```
 services/api/shaperoute_api/badges.py
-services/api/shaperoute_api/profiles.py            (match_sports con golf, se serve)
+services/api/shaperoute_api/profiles.py
 services/api/tests/test_golf_badges.py             (nuovo)
 packages/shared-types/src/index.ts                 (a turno)
 packages/shared-types/test/golfBadges.test.ts      (nuovo)
-apps/mobile/src/api/reads.ts                       (golf_badges con GOLF_ON)
+packages/shared-types/test/courtBadges.test.ts     (slice(9) → slice(9, 13))
+apps/mobile/src/api/reads.ts, reads.test.ts        (golf_badges con GOLF_ON)
 apps/mobile/src/profile/BadgeRow.tsx
 apps/mobile/src/profile/BadgesSection.tsx
 apps/mobile/src/profile/GolfBadges.test.tsx        (nuovo)
 apps/mobile/src/i18n/it.ts, de.ts, es.ts, fr.ts    (a turno)
 ```
 
-**Restano dopo la G5**: il passo sul server (del Coordinatore, col sì
-dell'utente), l'OTA, la prova sul telefono con un giro vero (dopo
-l'accensione del golf).
+**Dove è la G5 (2026-12-21)**: **PR #2366**, ramo
+`feat/TASK-552-g5-golf-badges`, armata dal Coordinatore a e4ad2ca1: si
+unisce a CI verde (era tutta verde su 2892af1e). Ogni blocco di testi
+nuovo in `main` la rimette in conflitto in fondo ai file delle lingue: si
+unisce `main`, si tengono i blocchi degli altri prima del G5, e il nuovo
+sha va al Coordinatore, che la riarma. Le chiavi dei
+due badge del giro sono in parole, `under_hundred` e `under_ninety`, come
+`twenty_points` e `ten_aces` (deciso dall'agente su delega dell'utente: il
+test del contratto della G3 legge solo lettere e `_`); i nomi visibili sono
+quelli approvati. Condizioni del Coordinatore, ognuna col suo test: senza
+`golf_badges` la risposta resta com'è; una sola query per profilo con 1 o 6
+giri; l'app dice `golf_badges` solo con `GOLF_ON`. In locale verdi i pytest
+dei badge (golf, campo, calcio: 27), `npm test` di shared-types (403), jest
+dei file toccati, guardie e i18n, tsc, ruff, black, eslint, prettier.
+
+**Restano dopo la G5**: il passo sul server 54 (non il 53, già fissato), insieme
+al golf C5, del Coordinatore col sì dell'utente; l'OTA; la prova sul
+telefono con un giro vero, dopo l'accensione del golf.
 
 ### Disegna sul campo (I) — 2026-12-16
 
@@ -1892,9 +2669,25 @@ Tre fatti per il motore:
   «block» e «round»): una lettera si legge da circa 8 m di altezza (il GPS
   buono sbaglia di circa 3 m); 40×20: GO, CIAO, GOAL 0,84–0,90, lettere
   16–9 m; 100×60: CAMPIONI 0,95, lettere 13 m.
-- I-2 — quali forme: *(in attesa)*
-- I-3 — il numero di maglia scritto a mano: *(in attesa)*
-- I-4 — da dove si parte nel menu, e come si salva la corsa: *(in attesa)*
+- **I-2 — quali forme** (2026-12-17): alla proposta «sui campi grandi
+  cinque forme del catalogo, cuore, stella, pallone, coppa e medaglia,
+  senza disegnarne di nuove» l'utente: «continua». Quindi le forme sono
+  `heart`, `star`, `ball`, `trophy`, `medal` (già in `shapes/`). Misura
+  (`out/TASK-552-I/results/catalog.csv`, GPS buono, Hausdorff, 60×40 →
+  100×60): cuore 0,82 → 0,87; stella 0,81 → 0,90; pallone 0,84 → 0,91;
+  coppa 0,88 → 0,92; medaglia 0,90 → 0,93.
+- **I-3 — il numero di maglia** (2026-12-17): alla proposta «dopo il
+  campo si sceglie "Numero" e si scrive col tastierino un numero da 1 a 99,
+  senza lista né suggerimenti; vale su tutti i campi, anche i piccoli»
+  l'utente: «Sì». Misura: i numeri a due cifre 100 % riconoscibili sui
+  65 campi veri col GPS buono.
+- **I-4 — dove si parte e come si salva** (2026-12-17): alla proposta
+  «nella pagina Partite, accanto all'inizio della partita, un pulsante
+  "Draw on the pitch"; poi il campo come per la partita (mappa o due
+  tocchi), la forma, il numero o la parola, l'anteprima coi metri, "Start";
+  la corsa si salva come **corsa** col suo disegno, non come partita, e nel
+  Feed esce come gli altri disegni, senza punteggio per ora» l'utente:
+  «Sì». Il testo del pulsante si chiede con gli altri testi della parte I3.
 
 #### Le parti
 
@@ -1913,7 +2706,15 @@ services/route-engine/tests/test_pitch_shape.py        (nuovo)
 services/route-engine/tests/test_numbers.py            (nuovo)
 services/api/shaperoute_api/route_store.py             (PITCH_ONLY fra i file mai tenuti)
 services/api/tests/test_pitch_fingerprint.py           (nuovo: nessun modulo che disegna altro li importa; impronta ferma)
+apps/mobile/assets/engine/engine.zip                   (ricostruito per ultimo: contiene tutto il motore)
 ```
+
+Stato 2026-12-21: **PR #2393** (testa 86b714da), CI verde, «pronta» al
+Coordinatore. Impronta di codice 49a3e9ee2993 prima e dopo (PITCH_ONLY),
+nessuna riga SAME_ROUTES_AS; `engine.zip` ricostruito coi soli 3 file nuovi.
+La unisce l'utente **dopo il passo 53**. `plan_on_pitch` disegna anche le
+parole (scelta I-1, lettere «block» di words.py) e rifiuta lettere o cifre
+sotto 8 m.
 
 - [ ] La forma sta tutta nel rettangolo ristretto di 2 m, il più grande
       possibile, coi lati del campo; chiusa, parte e finisce nello stesso
@@ -1965,12 +2766,328 @@ apps/mobile/src/pitchDraw/*.test.ts(x)                 (nuovi)
 - [ ] Prova sul telefono su un campo vero (Levico o Caldonazzo) prima
       dell'accensione: la corsa vera deve somigliare al banco.
 
-#### Cosa resta (2026-12-16)
+#### Cosa resta (2026-12-17)
 
-- Le scelte I-1…I-4 dell'utente.
-- Il foglio delle cifre all'utente.
-- I1 al turno del motore; poi I2, I3; la prova sul telefono;
+- Scelte I-1…I-4 prese (sopra).
+- **Cifre approvate** (2026-12-17, ADR-0036): sul foglio
+  `out/TASK-552-I/results/digits.svg.png` (cifre a sette segmenti, un
+  tratto, ripassato; nei numeri a due cifre il raccordo corre lungo la
+  base) l'utente: «Sì, approvo». In I1 `numbers.json` le copia da
+  `out/TASK-552-I/digits_sheet.py` (W = 0,6; GAP = 0,35).
+- Dove si riparte: da questa sezione e da `out/TASK-552-I/RISULTATI.md`;
+  la sessione del banco è chiusa il 2026-12-17.
+- I1 **in main** (#2393, 64a502bc, 2026-12-21). I2: lista mandata al
+  Coordinatore il 2026-12-22, si parte al suo via (ramo
+  `feat/TASK-552-i2-pitch-shape-api` da main); poi I3; la prova sul telefono;
   l'accensione col sì dell'utente.
+
+### Il campo piccolo: basket, tennis e padel (J, 2026-12-17)
+
+L'utente il 2026-12-17: «vai avanti anche con il campo piccolo». È la
+scelta 7 (il campo da OSM o da due tocchi, la mappa di calore a zone) sui
+tre campi piccoli: basket 28 × 15 m, tennis 23,77 × 10,97, padel 20 × 10.
+Dietro `COURT_MATCHES_ON`, spento.
+
+#### Le misure (prima di decidere)
+
+Tracce sintetiche di un'ora a 1 Hz (giocatore di padel sul lato sinistro
+fra rete e fondo, tennista da fondo campo, playmaker di basket fra le due
+metà; cambio di campo ogni 8 minuti in tennis e padel) con un errore GPS
+realistico: deriva lenta (Gauss-Markov, 60 s) più uno scarto fisso per
+partita più rumore. Tre casi: **buono** ~3 m (cielo aperto), **tipico**
+~5 m, **scarso** ~8 m (reti, palazzi, orologio). 40 partite per caso.
+Script e numeri: `out/TASK-552-small-court/` (`sim.py`, `fold.py`,
+`skill.py`, `taps.py`) nella copia principale.
+
+Due misure: **giusto** = quota del tempo che cade nella zona giusta;
+**informazione** = quanto di quello che la mappa dice in più di «ovunque
+uguale» è vero (1 tutto, 0 niente, sotto zero inventa). Riferimento: il
+calcetto 40 × 20 con la griglia del calcio (12 × 8), già approvata.
+
+| Campo, GPS tipico | 12 × 8 (come il calcio) | proposta | informazione 12 × 8 → proposta |
+|---|---|---|---|
+| calcetto (riferimento) | giusto 76% | — | 0,47 |
+| tennis | 55% | mezzo campo 3 × 2: 88% | 0,38 → 0,79 |
+| basket | 61% | mezzo campo 3 fasce: 91% | −0,03 → 0,45 |
+| padel | 50% | nessuna griglia regge: mezzo campo 3 × 3 73%, 3 fasce 90% | −0,05 → al più 0,36 (3 fasce 0,17) |
+
+Cosa dicono:
+
+- con la griglia del calcio i campi piccoli **inventano**: sul basket e sul
+  padel la mappa non dice niente di più di «ovunque uguale», e sembra
+  precisa (zone da 2 × 2 m con un errore di 5 m);
+- **il cambio di campo** (tennis e padel a ogni game dispari, basket a
+  metà partita) rende le due metà quasi uguali: ripiegarle in una (girata
+  di 180°, così destra e sinistra restano quelle del giocatore) non perde
+  niente e raddoppia i punti per zona;
+- **tennis**: a metà campo con 3 profondità × 2 lati l'informazione sale
+  sopra quella del calcetto (0,79 contro 0,47): fondo campo / metà /
+  rete, destra / sinistra;
+- **basket**: tre fasce dal canestro alla metà campo, informazione 0,45,
+  come il calcetto; più zone di così di nuovo inventano;
+- **padel**: rete e fondo sono a 5–6 m, quanto l'errore del GPS; il campo è
+  chiuso da vetro e rete metallica (riflessi) e spesso coperto. Nessuna
+  griglia arriva al calcetto: **niente mappa** è l'onesto. Il lato lo dice
+  già il ruolo («Left side» / «Right side»);
+- **GPS scarso** (mediana di `accuracyM` delle posizioni della partita
+  oltre 10 m): anche il tennis scende a 0,56 col p10 a 0,09 → niente mappa.
+
+**Due tocchi su un campo piccolo** (`taps.py`): due angoli opposti e la
+misura regolamentare dello sport danno due rettangoli possibili (uno lo
+specchio dell'altro sulla diagonale); sceglie quello col lato lungo più
+vicino alla direzione in cui la traccia si allunga: giusto 100% dei casi
+in tutti e tre gli sport e in tutti e tre i GPS. Scartato il metodo del
+calcio (rettangolo dalla direzione della traccia): nel padel la traccia
+pende verso la diagonale (il giocatore cambia lato a ogni cambio di
+campo) e il rettangolo esce storto.
+
+#### La proposta all'utente (cambia quello che si vede rispetto alla scelta 7)
+
+Tennis e basket: **mezzo campo** con le sue linee, la rete (o la metà
+campo) sul lato destro, le due metà sovrapposte, poche zone grandi con la
+**percentuale di tempo scritta dentro** (tennis 6, basket 3). Padel:
+**nessuna mappa**. Nessuna mappa con un GPS scarso. Una riga sotto il
+campo dice che le due metà sono sovrapposte (testo nuovo, con le cinque
+lingue nella domanda). Immagine d'esempio:
+`out/TASK-552-small-court/esempio-campo-piccolo.png`.
+
+**Risposta dell'utente** («Sì, così», 2026-12-17): la proposta così com'è,
+con il testo nuovo:
+
+| Inglese | Italiano | Tedesco | Spagnolo | Francese |
+|---|---|---|---|---|
+| Both ends in one half | Le due metà in una | Beide Hälften in einer | Las dos mitades en una | Les deux moitiés en une |
+
+I due tocchi riusano il testo che c'è («Tap two opposite corners of the
+pitch»): in italiano, tedesco, spagnolo e francese dice già «campo»;
+«court» in inglese sarebbe un testo nuovo, da chiedere solo se l'utente
+lo vuole alla prova (deciso dall'agente su delega dell'utente).
+
+#### Scelte tecniche (deciso dall'agente su delega dell'utente)
+
+- **Il campo da OSM** con un endpoint nuovo `GET /courts?lat=&lon=&sport=`
+  (modulo nuovo `courts.py`, che usa le funzioni di `pitches.py` senza
+  toccarle): `leisure=pitch` con `sport=basketball|tennis|padel`, entro
+  400 m, lati fra 8 e 45 m, una cella Overpass tenuta 30 giorni in
+  `/app/data/cache/courts/`, 503 senza Overpass (si passa ai due tocchi).
+  `/pitches` e il calcio non cambiano; `pitches.py` è anche della C2b
+  (#2330).
+- **Il campo scelto** è quello che contiene più tempo della partita, con
+  un margine di 3 m (non 4: su un campo largo 10 m sarebbe metà campo);
+  sotto metà del tempo dentro, due tocchi. Campi da tennis affiancati sono
+  uguali e paralleli: sceglierne uno vicino sbaglia poco.
+- **La griglia** si calcola a fine partita sul mezzo campo ripiegato (solo
+  il tempo dei periodi, ogni punto pesato col tempo come `heatOf`) e si
+  salva con la partita: `court` (quattro angoli e `osm` / `taps`) e
+  `heat` (6 interi nel tennis, 3 nel basket) in `PUT
+  /me/court-matches/{key}`. La colonna `heat` di `run_matches` oggi vuole
+  96 valori (`0108`): una migrazione nuova allarga il vincolo a 96, 6 o 3
+  secondo lo sport (numero dal Coordinatore). Il padel non manda mai
+  `heat`.
+- **File nuovi** accanto a quelli del calcio (`courtMap.ts`,
+  `CourtHeat.tsx`, `useCourt.ts`, `api/courts.ts`), che non si toccano;
+  i due tocchi riusano la mappa di `PitchCorners.tsx` se basta un
+  parametro, altrimenti un componente nuovo.
+- **Dove si monta**: a fine partita nelle schede `BasketEnd.tsx` e
+  `TennisEnd.tsx`; nella pagina della partita (`CourtMatchPage.tsx`, della
+  D3/H3) un solo elemento `<CourtHeatCells>` sotto il risultato, montato
+  da chi arriva secondo, accordo tramite il Coordinatore.
+
+#### Le parti (dopo la risposta dell'utente e il via del Coordinatore)
+
+**J1 — server e contratto**: `courts.py` + test (Overpass finto), il
+corpo della partita con `court` e `heat`, la migrazione, gli esempi in
+`shared-types`. **J2 — l'app a fine partita**: campo da OSM, due tocchi,
+la griglia, la scheda, «Save» col campo. **J3 — la pagina**: la mappa
+salvata nella pagina della partita, dopo la D3/H3 in `main`.
+
+Criteri:
+
+- [x] Le misure scritte qui; la risposta dell'utente alla proposta.
+- [ ] J1: `/courts` coi tre sport, `/pitches` uguale; `court` e `heat`
+      accettati e resi, 422 col numero di zone sbagliato o `heat` nel
+      padel; i test del calcio non toccati e verdi.
+- [ ] J2: tennis e basket all'aperto con il GPS buono mostrano la mappa a
+      fine partita; padel mai; GPS scarso o al chiuso niente mappa; i due
+      tocchi col rettangolo regolamentare; spento, nessuna richiesta.
+- [ ] J3: la pagina ridisegna la griglia salvata; senza griglia niente.
+- [ ] Test deterministici della geometria (ripiegare, zone, due tocchi,
+      soglia del GPS), delle schede e del server; guardie `noToFixed`,
+      `textGuards`, `noHandFontSize`, `fixtureContract`; tsc, eslint,
+      prettier; ruff e black.
+- [ ] Foto dal simulatore col turno del Coordinatore, mandate all'utente.
+- [ ] CI verde, «pronta» al Coordinatore.
+
+File della J1 (server e contratto). Nuovi:
+
+```
+services/api/migrations/0128_court_heat.sql
+services/api/shaperoute_api/courts.py
+services/api/tests/test_courts.py
+services/api/tests/test_court_match_heat.py
+packages/shared-types/fixtures/courts.json
+packages/shared-types/fixtures/court-match-heat.json
+packages/shared-types/test/courtHeat.test.ts
+```
+
+Esistenti (della D1 + H1, finita): `services/api/shaperoute_api/court_matches.py`
+(`court` e `heat` nel corpo e nella risposta), `services/api/shaperoute_api/matches.py`
+(una riga in `install_matches` per `/courts`), `packages/shared-types/src/match.ts`
+(i tipi e le costanti). A turno: `apps/mobile/src/api/fixtureContract.test.ts`.
+
+File della J2 (l'app a fine partita). Nuovi:
+
+```
+apps/mobile/src/api/courts.ts
+apps/mobile/src/api/courts.test.ts
+apps/mobile/src/match/courtMap.ts
+apps/mobile/src/match/courtMap.test.ts
+apps/mobile/src/match/useCourt.ts
+apps/mobile/src/match/useCourt.test.tsx
+apps/mobile/src/match/CourtHeat.tsx
+apps/mobile/src/match/CourtCorners.tsx
+apps/mobile/src/match/CourtHeat.test.tsx
+```
+
+Esistenti (della D2/H2, finite): `basketState.ts`, `tennisState.ts` (il
+campo e la griglia nella partita in corso e nel corpo, come `withPitch`
+del calcio), `BasketEnd.tsx`, `TennisEnd.tsx` (la scheda sotto i
+risultati) e i loro test `BasketCards.test.tsx`, `TennisCards.test.tsx`.
+A turno: i quattro i18n (una chiave). `PitchCorners.tsx` e
+`pitchCornersMapPage.ts` non si toccano: `CourtCorners.tsx` usa la loro
+pagina della mappa.
+
+File della J3: `apps/mobile/src/match/CourtMatchPage.tsx` (della D3/H3)
+e il suo test, dopo la D3/H3 in `main`; o la monta la D3/H3 se arriva
+dopo la J2 (accordo dal Coordinatore).
+
+**Dove sono (2026-12-17)**: il Coordinatore ha dato il via alla J1 con la
+migrazione **0128** e le regole del golf C2 (#2319). **J1 = PR #2338**
+(bozza), ramo `feat/TASK-552-j1-courts-server`, 0b85c6f9: `/courts`,
+`court` e `heat` nella partita (resi solo a chi dice `court_heat` in
+X-MuW-Reads; una richiesta che non li dice tiene quelli salvati), 0128 che
+allarga il vincolo a 96, 6 o 3 zone. File in più rispetto alla lista:
+`overpass_budget.py` (deciso dall'agente su delega dell'utente: il budget
+Overpass del processo, 20 celle nuove al minuto e 5 minuti fermi dopo un
+429 o 504 di Overpass; per ora lo usa solo `/courts`); l'esempio della
+partita si chiama `court-match-request-heat.json`. 158 test toccati verdi
+in locale, ruff e black. Restano: una riga in `fixtureContract.test.ts`
+(turno del Coordinatore) per `courts.json`, poi «pronta»; la frase
+privacy chiesta all'utente (la PR privacy in coda dopo 603 C2); il passo
+del server dopo il 52; poi J2, J3 (montaggio in `CourtMatchPage.tsx`
+d'accordo col Coordinatore, che avvisa la D3/H3).
+
+**Condizione di `GOLF_ON`** (Coordinatore, 2026-12-17): un solo budget
+Overpass per processo. `golf_courses.py` e `pitches.py` adottano
+`overpass_budget.py` (della J1) prima dell'accensione del golf.
+`fixtureContract.test.ts` toccato al turno dato dal Coordinatore; #2338
+pronta per la revisione (77070fa8). Per la J2: anche la D1b-A2
+(local_242cd8ba) tocca `BasketEnd.tsx` e `TennisEnd.tsx`; chi unisce per
+secondo unisce `main`.
+
+**J2 (2026-12-17)**: bozza **#2351**, ramo
+`feat/TASK-552-j2-court-heat-app` sopra la J1 (resta bozza finché #2338
+non è in `main`). File come da lista; in più, ai turni del Coordinatore,
+la chiave «Both ends in one half» in it/de/es/fr (761fb0d6) e `courts`
+tolto da `NOT_READ_BY_THE_APP`. Scelte (deciso dall'agente su delega
+dell'utente): un solo elemento `<CourtWhere>` nelle due schede, per
+toccarle il meno possibile (la D1b-A2 le tocca anche lei); la posizione
+va a `/courts` arrotondata a 3 decimali, il campo lo sceglie il telefono
+con le sue posizioni; senza `accuracyM` nelle posizioni la mappa si
+mostra. 90 test toccati verdi in locale, guardie, tsc, eslint, prettier.
+Restano: le foto dal simulatore al turno del Coordinatore, la J3.
+
+**La frase privacy** («Sì, approvo», 2026-12-17, alle cinque colonne in
+chiaro nella domanda), da mettere uguale, carattere per carattere, nella
+PR privacy della J (in coda dopo #2310 → D1b-A2 → 612 → 603 C2):
+
+| | Testo |
+|---|---|
+| it | Quando registri una partita di basket o di tennis all'aperto, a fine partita il nostro server chiede a OpenStreetMap (Overpass) i campi di basket, tennis e padel nella zona di circa un chilometro dove hai giocato, per disegnare dove sei stato sul campo. A OpenStreetMap arriva solo il riquadro della zona, mai chi sei o il punto esatto; la risposta resta sul nostro server 30 giorni ed è la stessa per chiunque giochi lì. Se OpenStreetMap non ha il tuo campo, puoi toccarne due angoli sulla mappa. Il campo (i suoi quattro angoli) e il tempo passato in ogni zona restano salvati con la partita nel tuo account e se ne vanno quando la cancelli. |
+| en | When you record a game of basketball or tennis outdoors, at the end our server asks OpenStreetMap (Overpass) for the basketball, tennis and padel courts within about a kilometre of where you played, to draw where you were on the court. OpenStreetMap only receives the box of the area, never who you are or your exact spot; the answer stays on our server for 30 days and is the same for anyone playing there. If OpenStreetMap does not have your court, you can tap two of its corners on the map. The court (its four corners) and the time spent in each zone are saved with the match in your account and go when you delete it. |
+| de | Wenn du ein Basketball- oder Tennisspiel im Freien aufzeichnest, fragt unser Server am Ende OpenStreetMap (Overpass) nach den Basketball-, Tennis- und Padelplätzen im Umkreis von etwa einem Kilometer um den Ort, an dem du gespielt hast, um zu zeigen, wo du auf dem Platz warst. OpenStreetMap erhält nur das Rechteck des Gebiets, nie wer du bist oder deinen genauen Standort; die Antwort bleibt 30 Tage auf unserem Server und ist für alle gleich, die dort spielen. Wenn OpenStreetMap deinen Platz nicht kennt, kannst du zwei seiner Ecken auf der Karte antippen. Der Platz (seine vier Ecken) und die Zeit in jeder Zone werden mit dem Spiel in deinem Konto gespeichert und verschwinden, wenn du es löschst. |
+| es | Cuando registras un partido de baloncesto o de tenis al aire libre, al final nuestro servidor pide a OpenStreetMap (Overpass) las pistas de baloncesto, tenis y pádel a un kilómetro aproximadamente de donde jugaste, para dibujar dónde estuviste en la pista. A OpenStreetMap solo le llega el recuadro de la zona, nunca quién eres ni tu punto exacto; la respuesta se queda en nuestro servidor 30 días y es la misma para cualquiera que juegue allí. Si OpenStreetMap no tiene tu pista, puedes tocar dos de sus esquinas en el mapa. La pista (sus cuatro esquinas) y el tiempo en cada zona se guardan con el partido en tu cuenta y se borran cuando lo eliminas. |
+| fr | Quand tu enregistres un match de basket ou de tennis en plein air, à la fin notre serveur demande à OpenStreetMap (Overpass) les terrains de basket, de tennis et de padel à environ un kilomètre de l'endroit où tu as joué, pour dessiner où tu étais sur le terrain. OpenStreetMap ne reçoit que le rectangle de la zone, jamais qui tu es ni ta position exacte ; la réponse reste 30 jours sur notre serveur et est la même pour tous ceux qui y jouent. Si OpenStreetMap n'a pas ton terrain, tu peux toucher deux de ses coins sur la carte. Le terrain (ses quatre coins) et le temps passé dans chaque zone sont enregistrés avec le match dans ton compte et disparaissent quand tu le supprimes. |
+
+**Aggiunta alla frase privacy** («Sì, approvo l'aggiunta», 2026-12-21, alla
+tabella delle cinque lingue; il sì è arrivato dalla sessione madre «Sport
+calcio padel tennis»). Il motivo: con la 552 L il campo e le zone si vedono
+nel post. Nell'ultima frase, dopo «nel tuo account»:
+
+| | Aggiunta |
+|---|---|
+| it | , li vede chi può vedere il post, come la traccia, |
+| en | , seen by anyone who can see the post, like the track, |
+| de | , wer den Beitrag sehen kann, sieht sie, wie die Strecke, |
+| es | , los ve quien pueda ver la publicación, como el recorrido, |
+| fr | , ceux qui peuvent voir la publication les voient, comme le tracé, |
+
+La PR privacy (ramo `docs/TASK-552-j-privacy`, commit 987404a6 in locale)
+parte dopo #2373 (603 C2) in main.
+
+**Cosa resta dopo**: l'accensione dei sei sport (`MATCHES_ON`,
+`COURT_MATCHES_ON`) dopo il passo del server con la migrazione (sì
+dell'utente), la riga privacy per `/courts` (come quella della B5),
+l'OTA, la prova sul telefono su un campo vero di tennis e di basket.
+
+## Parte K — l'accensione dei cinque sport (2026-12-17)
+
+Scelta dell'utente: «Accendi senza il golf». Si accendono calcio, calcetto,
+basket, tennis e padel; il golf resta spento col suo `GOLF_ON`.
+PR #2353, in bozza: `MATCHES_ON` e `COURT_MATCHES_ON` veri, `ready` per i
+cinque sport in `settings/sport.ts`, `indoor_court` in fondo al
+`this_app` di `fixtures/reads.json`. Ordine del Coordinatore: passo 53 con
+L1 → L2 #2371 (foto al simulatore) → J2 #2351 → PR privacy della J → K
+fuori dalla bozza → OTA (sì dell'utente a parte).
+
+## Parte L — la scheda di basket, tennis e padel nel Feed (2026-12-17)
+
+Scelta dell'utente: «Sì, così». Basket: punteggio grande, Vinta/Persa/
+Pareggio, le due squadre, i propri «Points scored», km · tempo. Tennis e
+padel: set vinti grandi, il risultato, le squadre, la riga dei set «6-4
+3-6 7-6», km · tempo. Al chiuso come il calcio. Il campo con la mappa di
+calore quando c'è. Nessun testo nuovo.
+
+- **L1 (#2363)**: `GET /drawings/{id}/court-match` (`court_match_posts.py`),
+  contratto `CourtMatchPost`. Stessa 404 per non visto, inesistente e id
+  senza senso; al chiuso solo con `indoor_court`; una query a post. Con
+  `court_heat` anche `court` e `heat` (parte J1), il campo anche da solo.
+  Una partita che non è di un campo (calcio rimasto dopo un cambio di
+  sport) dà 404. Passo 53.
+- **L2 (#2371)**: la tessera nel Feed e nella pagina del post; al chiuso
+  senza partita, la tessera dello sport. Restano: la mappa di calore sulla
+  tessera dopo J2 #2351.
+- **Foto dal simulatore** (2026-12-21, turno del Coordinatore, iPhone 17,
+  dati d'esempio, interruttore acceso solo in una copia locale): le
+  tessere nel Feed (tennis; basket al chiuso e padel fermato a 6-4 2-1 =
+  1–0) e le due pagine «Match» della D3/H3 (basket, tennis), in
+  `out/task-552-l2/`. L'utente: «Sì, le foto della scheda vanno bene».
+
+## Il conteggio dei set (2026-12-21)
+
+Scelta dell'utente: «Sì, correggi il conteggio dei set». Dalle foto del
+padel al chiuso: una partita fermata a 2-1 nel secondo set si leggeva
+«2–0 · Vinta».
+
+**Regola.** Nei set vinti conta solo un set finito: 6 game con due di
+vantaggio (anche lungo, 8-6 o 70-68) oppure 7-5 e 7-6 (tie-break). Un set a
+metà si mostra com'è nella riga dei set e non conta per nessuno. Vinta,
+Persa e Pareggio vengono dai soli set finiti: 6-4 2-1 è «1–0 · Vinta»;
+6-4 3-6 2-1 è «1–1 · Pareggio»; 0-6 1-0 è «0–1 · Persa».
+
+L'app conta così (`match/setsWon.ts`, usato da `tennisScoreOf` e da
+`tennisRequest`); il server accetta questo conteggio e quello di prima
+(ogni set in vantaggio), che le app vecchie mandano ancora. Le partite già
+salvate restano come sono. Il server va col passo 53, prima di K.
+
+**Sul server** dal passo 53 (2026-12-21, ac106363), insieme alla L1. Lo
+script del passo non poteva provare il validatore, perché serve un account.
+
+**Prova dell'utente dal telefono, prima di K:**
+
+1. Salvare una partita di padel fermata a 6-4 2-1. Deve risultare
+   «1–0 · Vinta» e la partita si deve salvare senza errore.
+2. Salvarne una a 6-4 3-6 2-1. Deve risultare «1–1 · Pareggio».
 
 ## Criteri di accettazione
 

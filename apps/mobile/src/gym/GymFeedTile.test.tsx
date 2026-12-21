@@ -6,14 +6,14 @@
  */
 import type { FeedPost as ApiFeedPost, Session } from "@shaperoute/shared-types";
 import session from "@shaperoute/shared-types/fixtures/session.json";
-import { act, render, screen } from "@testing-library/react-native";
+import { act, fireEvent, render, screen } from "@testing-library/react-native";
 
 import { answers as answering, apiError } from "../account/testing";
 import { FeedPost } from "../feed/FeedPost";
 import { shownPost } from "../feed/feedPosts";
 import { FollowsContext, type FollowsDoor } from "../social/followsDoor";
 import { space } from "../theme/tokens";
-import { gymPageHeight } from "./GymFeedSummary";
+import { gymPageHeight, gymPhotoHeight } from "./GymFeedSummary";
 import { forgetGymExercises } from "./useGymExercises";
 
 jest.mock(
@@ -182,4 +182,34 @@ test("its photos are whole, on a page as tall as 4:5", async () => {
 test("a run's card asks for no exercises", async () => {
   await show({ ...post("r1"), activity: "running", distance_m: 5_000 });
   expect(fetchSpy).not.toHaveBeenCalled();
+});
+
+test("a photo's page is as tall as its photo, at most 4:5", async () => {
+  // Lying down, square, standing up, taller than 4:5, with no size.
+  expect(gymPhotoHeight(320, 1600, 1200)).toBe(240);
+  expect(gymPhotoHeight(320, 1000, 1000)).toBe(320);
+  expect(gymPhotoHeight(320, 1080, 1350)).toBe(400);
+  expect(gymPhotoHeight(320, 1080, 1920)).toBe(400);
+  expect(gymPhotoHeight(320, 3000, 1000)).toBe(240);
+  expect(gymPhotoHeight(320, 0, 0)).toBe(400);
+  fetchSpy.mockImplementation(answers({ status: 404, body: apiError("not_found") }));
+  await show({
+    ...post("g8"),
+    photos: [{ n: 1, url: "/drawings/g8/photos/1?v=1", width: 1600, height: 1200 }],
+  } as ApiFeedPost);
+  // The photo is the first page: the pages are as tall as it, not as the
+  // list of exercises beside it.
+  expect(screen.getByTestId("feed-pages")).toHaveStyle({ height: 240 });
+});
+
+test("on the page of the exercises the pages are as tall as their list", async () => {
+  fetchSpy.mockImplementation(answers({ status: 404, body: apiError("not_found") }));
+  await show({
+    ...post("g9"),
+    photos: [{ n: 1, url: "/drawings/g9/photos/1?v=1", width: 1600, height: 1200 }],
+  } as ApiFeedPost);
+  await fireEvent(screen.getByTestId("feed-pages"), "momentumScrollEnd", {
+    nativeEvent: { contentOffset: { x: 320, y: 0 } },
+  });
+  expect(screen.getByTestId("feed-pages").props.style.height).toBeUndefined();
 });

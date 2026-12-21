@@ -185,6 +185,8 @@ def route_request_of(body: RouteRequestBody) -> RouteRequest:
         "near": body.near,
         # A swim's laps (TASK-323): refused with another activity.
         "laps": body.laps,
+        # What the roads should be (TASK-601): RouteRequest refuses the rest.
+        "prefer": tuple(body.prefer),
     }
     if body.placement == "anchored":
         return AnchoredRouteRequest(**fields, fit=body.fit)

@@ -727,8 +727,529 @@ lasciando le righe d'indice.
 - ADR-0473 — Le uscite di gruppo che si ripetono (TASK-610): una regola (`group_run_series`: ogni 1 o 2 settimane, giorno e ora nel fuso IANA di chi crea) e le date generate come righe vere di `group_runs`, idempotenti su `(series_id, series_n)`; le 19:00 restano le 19:00 col cambio dell'ora; «solo questa data» o «questa e le prossime»; nessuna push per le date generate; solo admin e co-admin, ogni 1 o 2 settimane, senza fine, le prossime 2 date; spento di default · 2026-12-16 · Accettata
 - ADR-0475 — La sagoma muscoli più divisa (TASK-619): da 17 a 22 muscoli, la schiena in cinque (trapezi superiori, schiena centrale, dorsali, lombari, deltoidi posteriori), petto alto, deltoidi anteriori e laterali, flessori dell'anca, soleo; ogni muscolo con una forma sua (`Shape` con rotazione); chiavi vecchie tutte tenute; la % settimanale divisa per 22 · 2026-12-16 · Accettata
 - ADR-0474 — Il post della palestra nel Feed (TASK-620): riepilogo stile Apple Fitness con muscoli, tempo, energia e kg sollevati, livelli nuovi in evidenza, ogni esercizio con l'omino animato e le serie, 5 poi «+ N more»; foto intere in pagina 4:5; sostituisce nel Feed il riquadro di ADR-0327 · 2026-12-16 · Attiva
+- ADR-0476 — «Who was there» (TASK-612): un'uscita di gruppo cominciata lega le attività di chi è venuto solo col «Yes» di ognuno, per id e mai copiate (`group_run_attended`, 0127); nome, foto, sport, distanza e linea solo ai membri del gruppo, da fuori solo il numero; mai tempi, passo, battito; si toglie sempre, admin e co-admin tolgono quelle degli altri, chi lascia il gruppo perde i suoi legami; una sola push di richiesta per persona e uscita · 2026-12-16 · Accettata
+- ADR-0388, precisazione (TASK-615) — «Sono atterrato»: a fine volo il punto è l'ultimo della traccia, mandato solo dalla condivisione del telefono (link Google Maps e coordinate a 5 decimali), mai al server di MuW; nessuna riga nuova nella privacy, nessun GPS in più; dietro LANDING_SPOT_ON · 2026-12-16 · Attiva
+- ADR-0388, precisazione (TASK-617) — Il libretto di volo: i totali dell'anno e di sempre da tutte le pagine di `GET /me/activities` filtrate sul parapendio, le ore per vela dai `totals` dell'attrezzatura (di sempre), i decolli entro 500 m col nome OSM entro 1 km, il CSV fatto sul telefono; nessun server, nessuna scadenza (resta di TASK-494), interruttore spento · 2026-12-17 · Attiva
+- ADR-0477 — Il meteo dell'uscita di gruppo (TASK-616): `GET /group-runs/{id}/weather` in un modulo nuovo, la previsione di MET Norway all'ora e al punto di ritrovo nelle 48 ore prima, dalla stessa cache del meteo dei post (punto a 2 decimali, mai per utente); 401/404 con chi vede nel `WHERE`, `weather: null` mai 500, nessuna coordinata nei log; temperatura, cielo, vento, pioggia in mm, fonte sulla scheda; spento di default · 2026-12-17 · Accettata
+- ADR-0388, precisazione (TASK-622) — Il tramonto nel volo: tramonto (90,833°) e fine del crepuscolo civile (96°) con la formula pubblica NOAA in un file nuovo sul telefono, nessuna libreria; in «Ready to fly» dalla posizione del telefono, nel riquadro «To sunset» dal primo punto della traccia; «–» dopo il tramonto o senza tramonto; nessun avviso, nessun server, interruttore spento · 2026-12-18 · Attiva
+- ADR-0397, precisazione 12 (TASK-624) — Le misure del corpo accanto al peso: vita, fianchi, petto, braccio e coscia in centimetri, una per giorno, in un file per account sul telefono (`body-measurements.json`, `ownedKept`, cancellato con l'account), mai al server, mai nel Feed né nel profilo; nessun obiettivo; grafico riusato da K1; interruttore spento · 2026-12-18 · Attiva
+- ADR-0478 — I passaggi in auto per l'uscita di gruppo (TASK-626): una riga per persona e uscita (`group_run_rides`, migrazione 0129: «drive» con 0–8 posti o «need»), solo per i membri del gruppo che vanno; nessun luogo, nessuna prenotazione, nessuna push nuova, ci si accorda nella chat del gruppo; le righe vanno con «Not going» e con l'uscita dal gruppo; spento di default · 2026-12-21 · Accettata
+- ADR-0388, precisazione (TASK-625) — «My thermals»: le termiche dei voli tenuti sul telefono calcolate una volta per volo in `my-thermals.json`, solo ≥ +0,5 m/s, unite entro 150 m (salita pesata sulla durata, quota d'uscita media, volte, ultima data), al più 300 punti entro 30 km sulla mappa del volo; bottone a spirale, spento la prima volta; niente al server, nessun consiglio, interruttore spento · 2026-12-21 · Attiva
+- ADR-0479 — L'allenamento in palestra ridotto a barra (TASK-633): un tasto abbassa lo schermo dell'allenamento, l'app si usa sotto, una barra in alto mostra tempo, esercizio e recupero e un tocco lo riapre; lo stato «ridotto» solo in memoria, in un file nuovo; si riapre da solo quando serve una risposta; solo palestra, solo app · 2026-12-21 · Accettata
+- ADR-0388, precisazione (TASK-628) — La lista dei controlli prima del decollo: la lista del pilota in «Ready to fly» (sei voci di partenza, modificabile fino a 12), spunte in `preflight-check.json` sul telefono, tolte alla fine del conto alla rovescia di ogni volo e a ogni giorno nuovo; mai un avviso, un blocco o un segno nel volo; MuW non controlla l'attrezzatura; niente al server, interruttore spento · 2026-12-21 · Attiva
+- ADR-0397, precisazione 13 (TASK-629) — «Quick add» nel diario: calorie (1–5000) senza cibo né grammi, proteine, carboidrati e grassi facoltativi che contano solo tutti e tre; un `Portion` con un cibo `source: "quick"` a 100 g fissi, mai cibo proprio, solo nel diario; nei recenti solo col nome; interruttore spento · 2026-12-21 · Attiva
+- ADR-0480 — «On my way» il giorno dell'uscita (TASK-632): una riga per persona e uscita (`group_run_arrivals`, migrazione 0130: «on_way», «late» con 5/10/15/30 min, «here»), da 60 min prima a 30 min dopo l'inizio, in tutte le uscite con «I'm going»; la vede solo chi va; una sola push `group_run_late` all'organizzatore per persona e uscita; mai la posizione; cancellata a fine uscita, se spostata o annullata, con «Not going» e l'uscita dal gruppo; spento di default · 2026-12-21 · Accettata
+- ADR-0483 — Superserie e circuiti nelle schede della palestra (TASK-613): `GymPlanItem.group` (`n`, `kind` superset 2–3 o circuit 3–10 esercizi consecutivi, stessi `sets` = giri, `change_s` solo del circuito, `rest_s` a fine giro), uguale su ogni voce del gruppo; nelle voci JSONB già esistenti, nessuna migrazione; il server lo accetta prima che l'app lo mandi; un'app di prima lo ignora e fa gli esercizi in ordine; serie inviate invariate (nessun segno nello storico); l'orologio telecomando e da solo al taglio nativo · 2026-12-21 · Accettata
+- ADR-0481 — «Prevenzione» (TASK-634): cinque routine per zona (spalla, ginocchio, schiena bassa, caviglia, anca) definite nell'app sul motore dello stretching, scheda di consigli fissa con la riga «senti un medico o un fisioterapista»; `shoulder_internal_rotation` e `shoulder_external_rotation` nel catalogo palestra (server prima dell'OTA); la routine finita è un tipo di post nuovo (migrazione 0131), «Post to Feed» acceso di partenza, senza post resta solo sul telefono; spento di default · 2026-12-21 · Accettata
+- ADR-0482 — Gli allenamenti nel calendario del telefono (TASK-635): `expo-calendar`, un calendario proprio «MuW» e solo quello, a senso unico da MuW al calendario; giorni dei piani «tutto il giorno» per tutta la durata, attività fatte con ora vera, storico intero a richiesta; mappa evento↔origine in un file per account sul telefono, nessun server; bozza fino al taglio nativo · 2026-12-21 · Accettata
 
 ## Voci nuove
+
+## ADR-0482 — Gli allenamenti nel calendario del telefono: un calendario «MuW», a senso unico
+
+**Stato**: Accettata · 2026-12-21 · TASK-635. Numero dal Coordinatore
+(fork 7). Scelte di prodotto dell'utente 1–3, sì alla dipendenza, testi e
+privacy del 2026-12-21 (`tasks/TASK-635.md`); il resto deciso dall'agente
+su delega dell'utente.
+
+**Contesto**: l'utente vuole vedere gli allenamenti, fatti e in piano,
+nel calendario del telefono accanto agli altri impegni. L'app non ha
+accesso al calendario; i giorni futuri esistono nei piani (TASK-433,
+ADR-0371), le attività fatte nel calendario attività (ADR-0372).
+
+**Decisione**:
+- **Dipendenza**: `expo-calendar` (nativa, sì dell'utente). Sposta il
+  fingerprint: il codice resta in bozza fino al taglio nativo.
+- **Un calendario proprio**: MuW crea un calendario «MuW» e scrive solo
+  lì; ogni scrittura porta il suo id. Gli altri calendari non si leggono
+  e non si toccano. Se l'utente lo cancella dall'app Calendario, alla
+  sincronizzazione successiva si ricrea.
+- **Senso unico**: da MuW al calendario. Un evento cambiato a mano nel
+  calendario non torna in MuW e viene riscritto.
+- **Cosa si scrive**: i giorni futuri di ogni piano attivo, per l'intera
+  durata, come eventi «tutto il giorno» col nome dell'allenamento; le
+  attività salvate, con inizio e durata veri (sport, distanza nelle note).
+  Il giorno di piano fatto perde l'evento «tutto il giorno». Lo storico
+  intero entra solo col pulsante, dopo conteggio e conferma.
+- **Come**: una funzione pura dà la lista degli eventi voluti, ognuno con
+  una chiave stabile (piano+giorno, id dell'attività); un file per account
+  sul telefono tiene chiave → id dell'evento e l'id del calendario; la
+  sincronizzazione scrive solo le differenze, quindi rifarla non crea
+  doppioni. Parte all'accensione, all'apertura dell'app, al salvataggio di
+  un'attività e al cambio di un piano.
+- **Permesso**: chiesto solo all'accensione dell'interruttore. Su iOS
+  serve l'accesso completo ai calendari (creare un calendario, aggiornare
+  e togliere eventi), da verificare in parte A; i testi promettono ciò che
+  MuW fa («usa solo quel calendario»).
+- **Spegnere**: l'interruttore ferma le scritture; «Remove everything from
+  the calendar» toglie il calendario «MuW» e il file della mappa.
+- **Privacy**: nessun dato nuovo al server. Il calendario può finire
+  sull'account dei calendari del telefono (iCloud, Google): detto nella
+  sezione di privacy approvata.
+
+**Alternative scartate**: scrivere nel calendario predefinito dell'utente
+(togliere tutto diventa rischioso, si mescolano eventi non nostri); un
+link `.ics` dal server (dati nuovi fuori dal telefono, un passo del
+server, aggiornamenti lenti); solo scrittura senza mappa (doppioni a ogni
+giro, impossibile aggiornare un piano cambiato); un orario scelto per i
+giorni di piano (scartato dall'utente).
+
+**Conseguenze**: arriva solo con un build nativo; una riga in «Apps and
+devices»; una sezione nuova nella pagina di privacy; su Android i permessi
+del calendario nel manifest.
+
+## ADR-0481 — «Prevenzione»: routine per zona sul motore dello stretching, la routine finita come post
+
+**Stato**: Accettata · 2026-12-21 · TASK-634. Numeri dal Coordinatore
+(fork 7, 2026-12-21): ADR-0481, migrazione 0131. Scelte di prodotto
+dell'utente D0–D8 e testi nelle cinque lingue approvati il 2026-12-21
+(`tasks/TASK-634.md`); il resto deciso dall'agente su delega dell'utente.
+
+**Contesto**: l'utente chiede la rotazione interna della spalla come
+esercizio e una sezione con esercizi e consigli per evitare infortuni. Il
+catalogo della palestra non ha le rotazioni della spalla; nessuna sezione
+di prevenzione esiste. Lo stretching (ADR-0378) ha già routine guidate con
+figura, secondi o ripetizioni e «Skip».
+
+**Decisione**:
+- **Il nome è «Prevenzione»**, mai «riabilitazione»: nessuna diagnosi,
+  nessuna domanda sul dolore, nessun programma dopo un infortunio. La riga
+  «Se hai dolore, senti un medico o un fisioterapista. MuW non dà consigli
+  medici.» chiude la scheda dei consigli e ogni routine.
+- **Le routine sono dati dell'app**: cinque zone, sei esercizi l'una,
+  elenco fisso nel codice dell'app, eseguite dal motore dello stretching
+  (`apps/mobile/src/stretch/`) invece di un secondo lettore. Gli esercizi
+  che esistono già (palestra o stretching) si riusano con la loro chiave,
+  figura e nome.
+- **Due esercizi nuovi nel catalogo della palestra**:
+  `shoulder_internal_rotation` e `shoulder_external_rotation`, gruppo
+  spalle, con carico; un solo esercizio per rotazione, la guida dice
+  «elastico o cavo» (D8: l'utente ha scelto uno solo, non la voce «ai
+  cavi» di TASK-636). `gym_catalog.py` va sul server prima dell'OTA che li
+  porta (regola di TASK-618 B).
+- **La routine finita è un tipo di post nuovo**, additivo (migrazione
+  0131): zona, durata, chiavi degli esercizi fatti. «Post to Feed» è
+  acceso di partenza (scelta dell'utente); spento, al server non arriva
+  niente e sul telefono resta solo la data dell'ultima volta per zona. Il
+  server non ricava nulla sulla salute dalle zone: le legge solo per
+  mostrare il post a chi può vederlo. La forma esatta della tabella e del
+  contratto si scrive nella parte C, qui come precisazione.
+- **Spento di default** (`PREVENTION_ON = false`); l'accensione è una PR a
+  parte col sì dell'utente.
+
+**Alternative scartate**: solo sul telefono senza post (proposta
+dell'agente, l'utente ha scelto il Feed); «Post to Feed» spento di
+partenza (idem); due esercizi distinti elastico e cavi (elenco delle
+spalle più lungo con voci quasi uguali); routine modificabili dall'utente
+nella prima versione (fuori scope).
+
+**Conseguenze**: privacy nuova (testo P4 approvato), a turno; file
+condivisi del catalogo a «turno catalogo» con TASK-636; `shared-types` e i
+file del Feed a turno nella parte C e D; molte figure nuove nella parte B.
+
+## ADR-0483 — Superserie e circuiti nelle schede della palestra
+
+**Stato**: Accettata · 2026-12-21 · TASK-613. Numero dal Coordinatore
+(fork 7). Le scelte di prodotto sono dell'utente (2026-12-21, una alla
+volta, in `tasks/TASK-613.md`); il contratto è deciso dall'agente su delega
+dell'utente.
+
+**Contesto**. Una scheda è una lista ordinata di `GymPlanItem` (TASK-411 C,
+ADR-0341), anche dentro le settimane di una scheda guidata
+(`program.sessions[].items`, `custom[].sessions[].items`) e nel piano
+pubblicato (TASK-485). Le voci stanno in JSONB (`gym_plans.items`,
+`gym_plans.program`). Il server valida le voci con `extra="forbid"`: un
+campo nuovo mandato a un server di prima dà 422.
+
+**Decisione**.
+
+1. Una voce può avere `group`: `{ n, kind, change_s?, rest_s? }`.
+   `n` (1–15) distingue i gruppi di una lista; `kind` è `superset` o
+   `circuit`; `change_s` (0–120 s) è il cambio fra le stazioni, solo del
+   circuito; `rest_s` (10–600 s) è il recupero a fine giro. Il gruppo è
+   **uguale su ogni voce** che ne fa parte (non solo sulla prima): spostare
+   o cancellare una voce non perde le regole del gruppo.
+2. Regole di una lista (la scheda, o il giorno di una scheda guidata): le
+   voci di un gruppo sono **consecutive**; una superserie ha 2–3 voci, un
+   circuito 3–10; tutte con lo stesso `sets` (= i giri) e lo stesso
+   `group`; un `n` una volta sola. Altrimenti 422.
+3. **Nessuna migrazione**: il gruppo vive nelle voci JSONB. Le serie
+   inviate (`GymSet`, `gym_sets`) non cambiano: storico, post, record,
+   livelli, classifica, Coach e «This week» restano per esercizio (scelta
+   dell'utente: niente segno del gruppo per ora).
+4. **Il server prima dell'app**: la parte A (contratto + server) va con un
+   passo del server (col sì dell'utente); l'app (parte B, dietro
+   `SUPERSETS_ON`, spenta) manda `group` solo dopo quel passo e dopo #2251.
+5. **Le app di prima**: leggono una scheda con `group` come oggi (il campo
+   in più non è guardato) e fanno gli esercizi in ordine; se la salvano di
+   nuovo il gruppo può andare perso, accettato.
+6. **L'orologio** (parte D, nativa, al prossimo taglio): telecomando
+   dell'allenamento del telefono (D1) e la scheda di oggi seguita da solo
+   (D2), con le serie che passano al telefono quando è vicino.
+
+**Alternative scartate**. Un solo tipo col nome dal numero (l'utente ha
+scelto due tipi); un segno del gruppo sulle serie (vuole una migrazione e
+cambia storico e post: rimandato); le regole del gruppo solo sulla prima
+voce (fragile a spostamenti e cancellazioni).
+
+## ADR-0480 — «On my way»: chi sta arrivando il giorno dell'uscita
+
+**Stato**: Accettata · 2026-12-21 · TASK-632. Numero dal Coordinatore
+(fork 7, 2026-12-21). Scelte di prodotto dell'utente D1–D6, testi e
+privacy approvati il 2026-12-21 (`tasks/TASK-632.md`); il resto deciso
+dall'agente su delega dell'utente.
+
+**Contesto**: «On my way» è il messaggio più scritto la mattina di
+un'uscita, e una corsa di gruppo senza gruppo (TASK-309) non ha una chat
+dove scriverlo. Lo studio del 2026-12-21 (item 5) lo propone; l'utente:
+«Sì, tutte».
+
+**Decisione**:
+- **Una tabella nuova**, solo additiva (`0130_group_run_arrivals.sql`):
+  `group_run_arrivals (group_run_id, user_id, state 'on_way'|'late'|'here',
+  late_min 5|10|15|30 solo per 'late', updated_at, late_told_at)`, chiave
+  `(group_run_id, user_id)`, `ON DELETE CASCADE` da uscita e account. Non
+  colonne su `group_run_going`: l'organizzatore non ha riga lì e può essere
+  in ritardo anche lui.
+- **Quali uscite** (D1): tutte quelle con «I'm going», con o senza gruppo.
+- **Quando** (D2): da 60 min prima a 30 min dopo l'inizio; fuori, `PUT`
+  422 e niente `arrivals` nel corpo.
+- **Stati** (D3): uno per volta; `PUT` e `DELETE
+  /group-runs/{id}/arrival` in un modulo nuovo (`group_run_arrivals.py`);
+  nessun testo libero.
+- **Chi vede** (D4): solo chi va (riga in `group_run_going` o
+  organizzatore), con i blocchi di `counted_sql`; agli altri il campo
+  `arrivals` manca.
+- **Push** (D5): un tipo nuovo `group_run_late`, solo all'organizzatore,
+  una volta per persona e uscita (`UPDATE` condizionato su `late_told_at`);
+  nessuna se in ritardo è l'organizzatore; «Mute» non la zittisce; non va
+  nell'email del giorno.
+- **Quando sparisce** (D6): «Not going» e `cancel_outings_of` cancellano le
+  righe; `change` le cancella; annullata o finita (`OVER_AFTER`),
+  l'orologio le cancella. Nessuna push in più.
+- **Mai la posizione**: lo stato lo scrive la persona; niente GPS, niente
+  arrivo calcolato (è la mappa Live, TASK-592), niente contatti esterni (è
+  TASK-597).
+- **Interruttore** `GROUP_ARRIVALS_ON` nell'app, spento; la frase della
+  privacy online prima dell'OTA che accende.
+
+**Alternative scartate**: colonne su `group_run_going` (l'organizzatore ne
+resterebbe fuori); l'arrivo dalla posizione del telefono (dati di dove si
+è, già della mappa Live); una push a ogni cambio o a tutti quando
+l'organizzatore è in ritardo (rumore nell'ora prima dell'uscita); tenere
+gli stati dopo l'uscita (porterebbe a statistiche dei ritardi, fuori da
+`GRUPPI.md` §13).
+
+**Conseguenze**: una migrazione e un passo del server col sì dell'utente;
+pochi ganci in `group_runs.py` dopo 610 B2, 612 B, 616 B e 626 A; un tipo
+di push in `push.py`; un OTA per l'app; un paragrafo nuovo
+dell'informativa nelle cinque lingue; una rilettura indipendente del
+Coordinatore prima di armare A.
+
+## ADR-0397, precisazione 13 (TASK-629) — «Quick add»: le calorie di un pasto senza cibo né grammi
+
+**Stato**: Attiva · 2026-12-21 · TASK-629. Nessuna ADR nuova, confermato
+dal Coordinatore (fork 7): è una parte del diario di ADR-0397. Le scelte
+di prodotto (quali numeri, dove, recenti e «Same as yesterday», i testi)
+sono **dell'utente**, in `tasks/TASK-629.md`; il resto è **deciso
+dall'agente su delega dell'utente**.
+
+**Contesto**: al ristorante o con un piatto che non si pesa, l'unica
+strada era «Add my own food», con le calorie per 100 g e poi i grammi:
+chi non le sa salta il pasto e il diario si rompe.
+
+**Decisione**:
+- Un «Quick add» è un `Portion` del diario: il suo `Food` ha
+  `source: "quick"`, `grams: 100` fissi e nei campi «per 100 g» i numeri
+  interi scritti dall'utente. Così bilancio, anelli, totale del pasto,
+  macronutrienti e «Same as yesterday» lo contano senza codice nuovo.
+- Limiti: calorie intere 1–5000 kcal; proteine, carboidrati e grassi
+  interi 0–500 g, facoltativi, contati nei macronutrienti solo tutti e tre
+  (la regola di `macrosOf`); nome facoltativo fino a 60 caratteri, senza
+  nome si mostra «Quick add».
+- `key` = `quick:` più il nome in minuscolo: stesso nome, stesso recente,
+  vale l'ultimo; senza nome non entra nei recenti.
+- Mai cibo proprio, mai nella ricerca, mai nel piano né nelle ricette; il
+  numero è dell'utente: MuW non lo stima né lo corregge.
+- Interruttore `QUICK_ADD_ON`, spento fino alla prova e al sì
+  dell'utente; prima dell'accensione nessun «Quick add» esiste, quindi
+  un'app più vecchia (che scarta `source: "quick"`) non ne incontra.
+
+**Alternative scartate**: un tipo nuovo accanto a `Portion` (stesso
+risultato, ma tocca `plan.ts`, `intake.ts`, `dayBalance.ts`, `MealCard.tsx`
+e il piano); un cibo proprio creato di nascosto (riempirebbe la lista dei
+cibi dell'utente).
+
+**Conseguenze**: nessun server, nessuna migrazione, nessuna frase della
+privacy (il diario resta sul telefono). La parte A segue #2329 (TASK-614).
+
+## ADR-0388, precisazione (TASK-628) — La lista dei controlli prima del decollo
+
+**Stato**: Attiva · 2026-12-21 · TASK-628. Nessuna ADR nuova (registro
+del Coordinatore, 2026-12-21). Le scelte di prodotto (voci di partenza,
+modifica, azzeramento, nessun blocco, posto in «Ready to fly», testi) sono
+**dell'utente**, in `tasks/TASK-628.md`; il resto è **deciso dall'agente
+su delega dell'utente**.
+
+**Contesto**: il controllo prima del decollo (il «5 punti» delle scuole)
+il pilota lo fa a memoria col telefono già in mano su «Ready to fly».
+ADR-0388 vuole numeri, mai giudizi: una lista da spuntare è uno strumento
+del pilota, non un parere di MuW.
+
+**Decisione**:
+- In «Ready to fly» una riga «Pre-flight check · 2/6» in fondo alla scheda
+  apre un foglio con la lista; sei voci di partenza tradotte, che il pilota
+  può cambiare (al più 12, «Restore defaults»).
+- Voci e spunte in `preflight-check.json` sul telefono (`storage/keptList`);
+  le spunte si tolgono alla fine del conto alla rovescia di ogni volo
+  (in `useStartLiveAtStart`) e a ogni giorno nuovo; un file rotto vale la
+  lista di partenza.
+- Nessun avviso, blocco o suono se non è tutto spuntato; nessun segno nel
+  volo, nel libretto o nel post; sotto la lista «Your own list. MuW does
+  not check your gear.».
+- Con l'interruttore acceso «Ready to fly» c'è anche senza GPS e senza
+  account. Dietro `PREFLIGHT_ON = false` in un file nuovo.
+
+**Conseguenze**: nessun server, nessuna migrazione, nessun nativo, nessuna
+riga di privacy; un OTA dopo l'accensione.
+
+## ADR-0479 — L'allenamento in palestra ridotto a barra
+
+**Stato**: Accettata · 2026-12-21 · TASK-633. Numero dal Coordinatore
+(fork 7). Aggiunge a ADR-0327 (TASK-385 parte B, l'allenamento sopra tutta
+l'app). Il cosa è una scelta dell'utente; il come deciso dall'agente su
+delega dell'utente.
+
+**Contesto**: l'utente il 2026-12-21: durante una registrazione in palestra
+vuole poter uscire e guardare l'app, magari il Feed, con l'allenamento che
+resta in alto. Oggi `GymWorkoutHost` tiene l'allenamento in un `Modal` a
+tutto schermo fino a «Save» o «Discard».
+
+**Decisione dell'utente** («Sì, apri il task»; testi «Sì, approvo»):
+1. Un tasto «riduci» abbassa l'allenamento; sotto c'è l'app normale.
+2. Una barra in alto: l'esercizio in corso e la serie, il tempo; nel
+   recupero «Rest» e il conto alla rovescia; in pausa «Paused». Dopo le
+   prime foto al simulatore (2026-12-22, «Sì, correggi»): corta, a
+   sinistra, senza la scritta «Gym» (resta l'icona), così «Messages» e lo
+   sport in alto a destra restano liberi.
+3. Un tocco sulla barra riapre l'allenamento dov'era.
+4. Solo palestra, per ora.
+5. Due testi nuovi, per il lettore di schermo: «Minimize workout», «Back
+   to workout», nelle cinque lingue.
+
+**Decisione dell'agente**:
+1. Lo stato «ridotto» sta in un file nuovo (`gym/useWorkoutMinimized.ts`),
+   solo in memoria: non entra in `workout.ts`, non si salva, non va al
+   server. L'app riaperta con un allenamento in corso lo mostra intero.
+2. Il `Modal` si nasconde come già fa per la pagina di accesso
+   (`useSignUpAside`, TASK-453). Nascosto, il suo contenuto si smonta
+   (React Native non disegna un `Modal` non visibile): dati e timer vivono
+   in `useWorkout` e continuano; quello che faceva lo schermo lo fa la
+   barra finché c'è (avviso del recupero, schermo acceso nel recupero,
+   numeri del link dal vivo).
+2b. Il link «Share live» non si chiude quando lo schermo si smonta:
+   `useLiveShareNumbers` ha un terzo parametro facoltativo `goesOn`, chiesto
+   all'uscita dello schermo; la palestra risponde che l'allenamento è
+   ancora in corso (`workoutGoesOn`). Senza il parametro (la piscina) il
+   comportamento è quello di prima.
+2c. I numeri scritti nelle caselle di una serie e non registrati si tengono
+   in memoria quando l'allenamento si riduce (`typedBefore`) e tornano
+   nelle caselle quando si riapre.
+3. La barra è un file nuovo (`gym/WorkoutBar.tsx`) montato una volta in
+   `App.tsx`, sotto l'area sicura; legge `useWorkout`, non tiene dati suoi.
+4. Quando serve una risposta (fine del recupero, «Still training?», fine
+   dell'allenamento) lo schermo si riapre da solo: nessuna domanda dentro
+   la barra.
+5. In `WorkoutScreen.tsx` solo il tasto: il file è conteso (TASK-623 B,
+   TASK-613).
+
+**Alternative scartate**: una Live Activity per la palestra (nativa, serve
+fuori dall'app e non dentro); l'allenamento come scheda della barra in
+basso (la regola delle 4 schede, ADR-0398); salvare lo stato «ridotto»
+(riaprendo l'app non si vedrebbe subito l'allenamento in corso).
+
+**Conseguenze**: solo app, esce con un OTA; due testi nuovi approvati
+dall'utente il 2026-12-21; gli sport con GPS restano come sono.
+
+## ADR-0388, precisazione (TASK-617) — Il libretto di volo dai numeri che l'API dà già
+
+**Stato**: Attiva · 2026-12-17 · TASK-617. Nessuna ADR nuova, confermato
+dal Coordinatore (fork 7). Le scelte di prodotto (dove sta, cosa
+contano le ore, i voli senza vela, i decolli, le colonne del CSV, i testi)
+sono **dell'utente**, in `tasks/TASK-617.md`; il resto è **deciso
+dall'agente su delega dell'utente**.
+
+**Contesto**: «I tuoi voli» mostra solo il mese. I voli completi sul
+telefono (aggiunta F) sono al più 100 e solo da quella versione; il server
+ha tutti i voli con durata e distanza, e le ore di ogni vela (ADR-0393).
+
+**Decisione**:
+- I totali vengono da tutte le pagine di `GET /me/activities` (al più 100
+  da 50), tenute le attività `paragliding`; oltre il limite i totali si
+  dicono «parziali». Una copia di soli numeri sul telefono e in memoria,
+  riscaricata solo quando cambia il conto delle attività, mai a ogni
+  apertura (condizione del Coordinatore). L'anno è
+  quello solare nel fuso del telefono.
+- Ore e distanza sono `duration_s` e `distance_m` dell'API, come «I tuoi
+  voli» e il post. Le ore per vela sono i `totals` delle vele
+  dell'attrezzatura, di sempre, contate dal server; nessun totale per anno
+  di una vela.
+- Il decollo di un volo è il primo punto di `track_preview`; i voli entro
+  500 m (`SAME_TAKEOFF_M`) sono un decollo, col nome OSM entro 1 km da
+  `/flying-sites` (riquadro arrotondato a 2 decimali), se no `place`.
+- Il CSV si fa sul telefono: UTF-8 con BOM, `;` dove i decimali hanno la
+  virgola, se no `,`, RFC 4180; la vela di un volo da
+  `GET /me/activities/{key}/gear` solo all'export; il file per il foglio
+  di condivisione si cancella dopo. Nessun dato nuovo va al server.
+- Niente scadenze, promemoria o revisioni (TASK-494, ADR-0401, fermo).
+- Dietro `LOGBOOK_ON = false` in un file nuovo; l'accensione col sì
+  dell'utente.
+
+**Conseguenze**: nessun server, nessuna migrazione, nessun nativo, nessuna
+riga di privacy (i dati sono già sul server, il file lo manda l'utente);
+un OTA dopo l'accensione. Un account con migliaia di attività aspetta
+qualche secondo la prima volta.
+
+## ADR-0477 — Il meteo dell'uscita di gruppo: MET Norway al punto e all'ora di ritrovo
+
+**Stato**: Accettata · 2026-12-17 · TASK-616. Numero dal Coordinatore
+(fork 7). Scelte di prodotto dell'utente D1–D6 del 2026-12-17
+(`tasks/TASK-616.md`); il resto deciso dall'agente su delega dell'utente.
+
+**Contesto**: «si va anche se piove?» è la prima domanda nella chat di ogni
+gruppo. Il server chiede già a MET Norway il meteo delle stazioni
+(`resort_weather.py`, ADR-0338) e dei post (`run_weather.py`, ADR-0340).
+
+**Decisione**:
+- **Una rotta nuova in un modulo nuovo**: `GET /group-runs/{id}/weather`
+  (`outing_weather.py`); `group_runs.py` non cambia. 401 senza sessione;
+  la stessa 404 per un'uscita non vista e per una che non c'è:
+  `seen_sql` e `X-MuW-Reads` nel `WHERE` della query che legge punto e ora.
+- **Finestra**: da 48 ore prima della partenza fino alla partenza, non
+  annullata; l'ora di MET che contiene l'ora di ritrovo, solo ore singole
+  (niente passi di sei ore, senza vento). Prima delle 48 ore l'app mostra
+  la riga «The forecast shows from 48 hours before.» (D2).
+- **Cosa**: temperatura, cielo, vento, pioggia in mm dell'ora (D1, niente
+  probabilità: è solo nella versione «complete»); la riga «MET Norway ·
+  updated {time}» sulla scheda (D3); su ogni pagina d'uscita, corse di
+  gruppo e uscite dei gruppi (D4). Solo numeri e fonte, mai consigli.
+- **Cache e rete**: la stessa istanza `ResortWeather` del meteo dei post
+  (`app.state.run_weather`, messa solo da `__main__`): `User-Agent` senza
+  dati personali, `Expires`, `If-Modified-Since`, timeout di 4 s. Chiave:
+  il punto di ritrovo arrotondato a 2 decimali (~1 km), senza quota,
+  **mai l'utente**. MET muto o lento: `weather: null`, mai 500; con una
+  risposta vecchia, `stale` e la riga «Older forecast…».
+- **Privacy**: a MET va solo il punto di ritrovo arrotondato; nessuna
+  coordinata nei log. Frase nuova e riga dei crediti approvate (D5),
+  nell'app al turno privacy.
+- **Interruttore** `OUTING_WEATHER_ON` spento; nessuna migrazione.
+
+**Alternative scartate**: il meteo nel corpo di `GET /group-runs/{id}`
+(toccava `group_runs.py`, occupato da 610 e 612, e rallentava la pagina
+quando MET è lento); la probabilità di pioggia da «complete» (risposta più
+pesante, cache non condivisa); il telefono che chiede a MET (le loro
+regole vogliono il server).
+
+**Conseguenze**: una chiamata a MET per punto ogni ~30 minuti al più,
+chiunque guardi; un passo del server col sì dell'utente; un OTA per l'app.
+
+## ADR-0388, precisazione (TASK-622) — Il tramonto nel volo, calcolato sul telefono
+
+**Stato**: Attiva · 2026-12-18 · TASK-622. Nessuna ADR nuova, confermato
+dal Coordinatore (fork 7). Le scelte di prodotto (dove, quale ora, nessun
+avviso, cosa mostra il riquadro, i testi) sono **dell'utente**, in
+`tasks/TASK-622.md`; il resto è **deciso dall'agente su delega
+dell'utente**.
+
+**Contesto**: il volo libero si fa con la luce; d'inverno in Trentino il
+sole cala prima delle 17 e il pilota fa il conto a mente. Nell'app non c'è
+nessun calcolo del sole.
+
+**Decisione**:
+- La formula pubblica della NOAA (Meeus), in TypeScript in un file nuovo
+  (`air/sun.ts`), senza librerie: tramonto col Sole a 90,833° dallo zenit
+  (bordo superiore e rifrazione, come le app del meteo), fine del
+  crepuscolo civile a 96°; il giorno è la data del telefono, l'ora quella
+  del telefono.
+- In «Ready to fly» dalla posizione del telefono già letta per il vento;
+  in volo dal primo punto della traccia, così il conto non salta.
+- Nessun tramonto o crepuscolo che non finisce (zone polari): «–».
+- Solo orari e il conto ore:minuti: nessun suono, colore o consiglio
+  (ADR-0388, numeri e mai giudizi).
+- Dietro `SUNSET_ON = false` in un file nuovo; l'accensione col sì
+  dell'utente.
+
+**Conseguenze**: nessun server, nessuna migrazione, nessun nativo, nessuna
+riga di privacy; un OTA dopo l'accensione. Il tramonto mostrato è quello
+all'orizzonte vero: dietro una montagna la luce cala prima, in quota dopo.
+
+## ADR-0397, precisazione 12 (TASK-624) — Le misure del corpo accanto al peso, sul telefono e dell'account
+
+**Stato**: Attiva · 2026-12-18 · TASK-624. Nessuna ADR nuova, confermato
+dal Coordinatore (fork 7): segue le pesate (precisazione 8, TASK-507 D).
+Le scelte di prodotto (quali misure, unità, dove, dove restano i dati, i
+testi, la frase della privacy) sono **dell'utente**, in `tasks/TASK-624.md`;
+il resto è **deciso dall'agente su delega dell'utente**.
+
+**Contesto**: chi si allena e tiene il diario vede la bilancia ferma mentre
+la vita scende. Le pesate sono già dell'account e solo sul telefono
+(`body/weighIns.ts`); le misure no, non esistono.
+
+**Decisione**:
+- Cinque misure (vita, fianchi, petto, braccio, coscia), ognuna
+  facoltativa, una per giorno: la seconda dello stesso giorno sostituisce
+  la prima. Tenute in centimetri, al decimo; pollici solo per mostrarle a
+  chi usa le miglia. Limiti per misura (cm): vita 40–200, fianchi 50–200,
+  petto 50–200, braccio 15–80, coscia 25–120.
+- Un file a parte, `body-measurements.json`, scritto con `ownedKept`
+  (TASK-566) per l'account entrato, cancellato con l'account in
+  `account/phoneOwners.ts`. Non dentro `weigh-ins.json`: un'app più
+  vecchia che riscrive le pesate (`weighInsFrom`) perderebbe le misure.
+- Mai al server: niente API, niente migrazione, fuori dalla copia dei dati
+  di «Settings»; mai nel Feed né nel profilo; nessun obiettivo, nessun
+  «ideale», nessuna congratulazione.
+- Il grafico di ogni misura riusa `nutrition/WeightChart.tsx` senza
+  cambiarlo. Interruttore `MEASUREMENTS_ON`, spento fino alla privacy in
+  `main` e al sì dell'utente.
+
+**Alternative scartate**: le misure dentro `weigh-ins.json` (perdita con
+un'app vecchia, vedi sopra); un file del telefono e non dell'account (le
+pesate sono già dell'account, e un altro account non deve vederle).
+
+**Conseguenze**: la privacy di «Nutrition» nomina le misure in tre frasi
+(testo approvato nel task file), nel turno privacy del Coordinatore prima
+dell'accensione.
+
+## ADR-0388, precisazione (TASK-625) — «My thermals», le termiche dei voli passati sulla mappa
+
+**Stato**: Attiva · 2026-12-21 · TASK-625. Nessuna ADR nuova (registro
+del Coordinatore, 2026-12-19). Le scelte di prodotto (quali voli, unione e
+soglia, cosa mostra il punto, dove sta il bottone, dove si vede, i testi)
+sono **dell'utente**, in `tasks/TASK-625.md`; il resto è **deciso
+dall'agente su delega dell'utente**.
+
+**Contesto**: le termiche oggi si vedono solo dentro il singolo volo finito
+(analisi di TASK-479 F); chi vola dagli stessi decolli vuole vedere dove è
+già salito. I voli completi sono già sul telefono (ADR-0388 F, al più 100).
+
+**Decisione**:
+- Le termiche di ogni volo tenuto (`analysisOf`) si calcolano **una volta
+  per volo** e si tengono in un file piccolo `my-thermals.json` (centro,
+  salita, durata, quota d'uscita, data); i voli nuovi si aggiungono uno
+  alla volta dopo il primo disegno, quelli tolti dall'archivio escono.
+- Solo termiche ≥ +0,5 m/s; unite in ordine di data entro 150 m dal
+  centro del gruppo (salita media pesata sulla durata, quota d'uscita
+  media, numero di volte, data più recente); deterministico.
+- Sulla mappa del volo al più 300 punti entro 30 km dal pilota, col colore
+  `vario` della traccia; inviati alla pagina solo quando cambiano.
+- La scelta acceso/spento in `flight-map.json`; un file vecchio senza il
+  campo resta valido e vale «spento».
+- Punti passati con la data, mai un consiglio o un «vai lì» (ADR-0388,
+  numeri e mai giudizi). Dietro `MY_THERMALS_ON = false` in un file nuovo.
+
+**Conseguenze**: nessun server, nessuna migrazione, nessun nativo, nessuna
+riga di privacy; un OTA dopo l'accensione. Su un telefono nuovo restano
+solo i voli con la copia completa.
 
 ## ADR-0474 — Il post della palestra nel Feed: riepilogo stile Apple Fitness e foto intere
 
@@ -772,6 +1293,15 @@ foto orizzontali); omini per tutti gli esercizi in una pagina a parte
 
 **Conseguenze**: solo app, esce con un OTA; un testo nuovo («Lifted»)
 approvato con la PR.
+
+**Parte B (2026-12-17, deciso dall'agente su delega dell'utente)**: su
+richiesta dell'utente l'omino animato accompagna anche ogni esercizio della
+lista completa (`ExerciseList`: attività aperta dal Feed e fine
+allenamento), con lo stesso quadrato del Feed (`ExerciseFigureBox`). Si
+muovono i primi 8, gli altri restano fermi: venti animazioni insieme
+rallenterebbero lo scorrimento sui telefoni vecchi. Scartato: tutti in
+movimento (scatti nelle liste lunghe); animazione solo al tocco (l'utente
+vuole vederli subito).
 
 ## ADR-0473 — Le uscite di gruppo che si ripetono: una regola e le date vere, nel fuso di chi crea
 
@@ -972,6 +1502,87 @@ senza un riepilogo, e con zero serie il giallo restava su «Save».
 
 **Conseguenze**: quattro testi nuovi in cinque lingue; nessuna
 dipendenza, niente di nativo, niente sul server: arriva con un OTA.
+
+## ADR-0476 — «Who was there»: l'uscita di gruppo lega le attività di chi è venuto, solo col «Yes» di ognuno
+
+**Stato**: Accettata · 2026-12-16 · TASK-612 (parte 0, soli documenti).
+Numero dal Coordinatore (fork 7). Le scelte D1–D5, i testi e la frase della
+privacy sono **dell'utente** (2026-12-16, `tasks/TASK-612.md`, «Risposte
+dell'utente»); il resto è **deciso dall'agente su delega dell'utente**.
+
+**Contesto**: un'uscita di gruppo finita (TASK-495, ADR-0402) oggi non dice
+chi c'era; TASK-309 lasciava fuori il legame fra corse fatte e corsa di
+gruppo. L'attività è un dato personale, spesso privata (`only_me`).
+
+**Decisione**:
+- **Un legame, non una copia**: `group_run_attended` (migrazione 0127,
+  solo additiva) tiene uscita, persona e `run_id`; una attività per persona
+  e uscita, un'uscita per attività; tutto `ON DELETE CASCADE`. I «No» alla
+  card in `group_run_attended_no`; la push data in
+  `group_run_going.attended_asked_at`.
+- **Il consenso è il legame**: nasce solo col «Yes» (o con «I was there»)
+  di chi ha fatto l'attività, uscita per uscita; si toglie sempre.
+  L'attività non cambia visibilità e non entra nel Feed.
+- **Combacia** un'attività propria partita fra 1 ora prima e 3 ore dopo
+  l'inizio, la cui traccia passa a meno di 1 km dal ritrovo, di un'uscita di
+  un gruppo cominciata da al più 30 giorni; lo sport non si controlla.
+- **Chi può** (D1): ogni membro del gruppo che vede l'uscita.
+- **Cosa si vede** (D2, D3): ai soli membri nome, foto, sport, distanza e
+  linea sulla mappa dell'uscita; da fuori solo il numero; mai ora di
+  partenza, tempi, passo, battito, foto; il post solo se già visibile.
+  Blocchi e nascosti come i volti di «I'm going».
+- **Togliere** (D5): chi l'ha aggiunta, sempre; admin e co-admin quella
+  degli altri (ruolo nel `WHERE`); chi lascia il gruppo o è rimosso perde i
+  suoi legami (cancellati in `cancel_outings_of`, e filtrati in lettura).
+- **La push** (D4): `group_run_attended_ask`, una sola per persona e
+  uscita, fra 3 e 27 ore dopo l'inizio, a chi andava o organizzava e ha
+  un'attività che combacia non aggiunta; mai con le push spente o «Mute».
+- **Rotte** `/group-runs/{id}/attended`: 401 senza sessione, 404 a chi
+  non è membro, proprietario e ruolo nel `WHERE`.
+- **Interruttori**: `WHO_WAS_THERE_ON` nell'app e `WHO_WAS_THERE_ASK` sul
+  server, spenti fino alla prova sul telefono e al sì dell'utente.
+
+**Conseguenze**: nessuna dipendenza, nessun nativo, nessun motore: server
+(un passo col sì dell'utente) e OTA. Tocca `group_runs.py`, `push.py`,
+`app.py`, `data_copy.py` dopo TASK-610 A, e `GroupRunPage.tsx`,
+`GroupOutings.tsx` dopo 610 B. La frase della privacy online prima
+dell'OTA che accende.
+
+## ADR-0388, precisazione (TASK-615) — «Sono atterrato»: il punto di atterraggio dalla condivisione del telefono
+
+**Data**: 2026-12-16 · **Stato**: Attiva · deciso dall'agente su delega
+dell'utente (le scelte di prodotto sono dell'utente, `tasks/TASK-615.md`
+«Scelte dell'utente»).
+
+**Contesto**: dopo un cross il pilota atterra lontano e il link dal vivo
+(ADR-0352) finisce col volo. L'utente ha scelto (2026-12-16) un tasto nella
+scheda di fine volo che manda il punto, con un link a Google Maps e le
+coordinate in chiaro.
+
+**Decisione**:
+
+- Il punto è l'**ultimo della traccia** e la sua ora, non una nuova
+  posizione chiesta al GPS: c'è subito, anche senza segnale, ed è dove il
+  pilota è adesso (anche in un volo «a piedi e in aria»).
+- Parte **solo** da `Share.share({ message })` di React Native, a chi il
+  pilota sceglie; nessuna chiamata al server di MuW, nessun dato tenuto.
+  Come l'export GPX/IGC (ADR-0388 aggiunta F), non serve una riga nuova
+  nella privacy (da confermare dal Coordinatore).
+- Coordinate scritte a mano a 5 decimali (~1 m), `lat, lon`, col punto
+  decimale in ogni lingua; il link
+  `https://www.google.com/maps/search/?api=1&query=lat,lon`.
+- Il messaggio non dice il genere di chi lo manda («Atterraggio alle…»).
+- Dietro `LANDING_SPOT_ON = false` (`air/landingSpotSwitch.ts`) fino alla PR
+  d'accensione col sì dell'utente; poi l'OTA.
+
+**Alternative scartate**: il tasto anche in volo ad atterraggio
+riconosciuto (`flightParts.ts`), scartato dall'utente; un link di MuW al
+punto (server, pagina e privacy nuovi per un punto solo); Apple Mappe
+(su Android solo nel browser).
+
+**Conseguenze**: solo app, un'OTA; nessun file di `liveShare/`, del
+controllo di sicurezza (TASK-597, il suo «Sono arrivato» resta suo) o di
+`FreeRunScreen.tsx`.
 
 ## ADR-0471 — Sport nuovi adatti alla forma: riusare le reti dove si può, una rete nuova solo per il cicloturismo
 
@@ -2015,6 +2626,18 @@ di schermate nuove.
 passo sul server col sì dell'utente; quattro sport in più da mantenere in
 icone, traduzioni, Salute, orologio e scheda dello store. È un filone nuovo
 rispetto ai tre del 2026-11-26, aperto dalla richiesta diretta dell'utente.
+
+**Aggiunta D1b (2026-12-16, deciso dall'agente su delega dell'utente, via
+del Coordinatore)**: la partita al chiuso di basket, tennis e padel ha
+rotte proprie, `PUT`/`GET /me/indoor-court-matches/{key}`, con lo stesso
+corpo di `/me/indoor-matches` (che resta di calcio e calcetto, identica), e
+un tipo nuovo di X-MuW-Reads, `indoor_court`: una corsa senza traccia dei
+tre sport va solo a chi dice il suo sport, `trackless`, `indoor` **e**
+`indoor_court`. Le app di oggi (OTA 41–43, 1.2.2) dicono `indoor` ma
+conoscono solo il calcio al chiuso e la mostrerebbero rotta: così non la
+ricevono mai. Nessuna migrazione (la `0110` lascia già entrare i tre sport
+senza traccia). Scartato «allargare il corpo di `/me/indoor-matches`»:
+cambiava i limiti e le prove del calcio.
 
 ## ADR-0437 — CI per area: ogni job gira solo per i file che legge, le letture incrociate dell'app in una lista tenuta onesta da un test
 
@@ -3605,8 +4228,42 @@ delega dell'utente).** La seduta del giorno, regole fisse in
 - **Recupero**: nei giorni «Go easy» lo stretching dopo lo sport delle
   ultimi **3 giorni** (corsa, bici, palestra), altrimenti tutto il corpo;
   nei giorni «Rest» lo yoga «Relax» (dolce). Si aprono con le loro pagine
-  (`stretch/CategoryPage`, `yoga/PracticePage`) sopra la pagina «Pronto
-  oggi?», e «Start» salva la seduta come ovunque in MuW.
+  (`stretch/CategoryPage`, `yoga/PracticePage`) e «Start» salva la seduta
+  come ovunque in MuW.
+- **Le pagine si aprono sopra «Today», non sopra «Pronto oggi?»**
+  (2026-12-16, PR #2324). Al simulatore «Start» da una pagina aperta
+  sopra «Pronto oggi?» non mostrava mai la seduta: iOS presenta un foglio
+  da chi lo tiene, e la radice dell'app, che mostra la seduta di
+  stretching (`StretchSessionHost`), stava già mostrando la pagina; in più
+  la seduta restava bloccata. Ora «Pronto oggi?» si chiude prima, e su iOS
+  la pagina si apre quando iOS dice che è sparita (`onDismiss`), o dopo
+  600 ms se non lo dice; su Android subito. «Start» apre la seduta sopra
+  «Today»; «Close» senza partire riporta «Pronto oggi?», ma solo dopo che
+  la pagina è scesa: ripresentata mentre scendeva, iOS la appendeva a
+  quella e la volta dopo non diceva più quando era sparita.
+  `StretchSessionHost` dà solo `onStretchSessionStart(listener)` per
+  sapere se «Start» è stato toccato; il resto non cambia.
+
+**Precisazione C2 (2026-12-17, TASK-603 parte C2; deciso dall'agente su
+delega dell'utente, regole approvate dal coordinatore).** La bici in watt
+sulla FTP, in `sessionRules.ts` e `ftpStore.ts`:
+
+- **Quando**: la riga «Bike» c'è solo se la bici è tra i 2 sport dei 28
+  giorni, come corsa e palestra.
+- **Zone di Coggan** sulla FTP: «Train» = **2 × 20 min** in sweet spot
+  (88–94%) con 5 min facili tra uno e l'altro; «Go easy» = **45 min** in
+  Z2 (56–75%), **60** se il giorno era «Train» reso facile (stesso verso
+  della corsa, 30 e 40); «Rest» = niente bici. I watt arrotondati
+  all'intero; senza FTP la stessa seduta a sensazione.
+- **La FTP** (scelta 5 dell'utente, «La scrivo o test 20 min»): un intero
+  da **50 a 600 W**, fuori si rifiuta e si dice perché; dalla «Media dei
+  20 minuti» MuW tiene il **95%**, arrotondato. Nessun test guidato: MuW
+  non legge un misuratore di potenza. Il campo sta sulla pagina «Pronto
+  oggi?» solo sotto una seduta con la bici.
+- **Dove sta**: sul telefono, nel file dell'account (`ownedKept`,
+  `readiness-ftp.json`), cancellato con l'account (`phoneOwners.ts`).
+  Niente al server. La frase della privacy la nomina («e la FTP che
+  scrivi»), col sì dell'utente.
 - La scheda su «Today» non cambia: la seduta sta solo nella pagina.
 - Lo sport degli allenamenti letti da Apple Salute resta sul telefono:
   la frase della privacy sugli allenamenti lo copre già.
@@ -13959,6 +14616,25 @@ scaricati. Nella cache del Mac, entro 2 km dal centro, `sidewalk` copre il
    (fatto prima di A1) resta a lunghezza anche con `prefer`. Scartato: un
    parametro esplicito da `plan_route` a ogni chiamante di
    `snap_to_network` e `step_cost`, 5–6 file per lo stesso effetto.
+9. **`prefer` nel contratto** (parte B1, 2026-12-17, deciso dall'agente su
+   delega dell'utente, con l'ok del Coordinatore ai file e alle quattro
+   condizioni). `prefer` diventa campo di `RouteRequest` (tupla, vuota di
+   default, tenuta in ordine e senza doppi) e di `RouteRequestBody` (lista,
+   al più due voci, facoltativa). `ShapeJob.of_request` la porta al job, e
+   `plan_route` usa quella della richiesta quando il suo parametro `prefer`
+   non è dato (`None`). Un valore fuori da `quality.PREFERENCES`, una
+   stringa o troppe voci sono `422 invalid_request` con un messaggio fisso
+   («prefer takes only: lit, quiet»), mai il valore mandato. Con `prefer`
+   vuota tutto resta com'era: stessa richiesta, stesso nome del file in
+   `route_store` (la chiave prende `prefer` solo se non vuota, come la penna
+   alzata), stessi percorsi (prova stesse rotte, riga in `SAME_ROUTES_AS`).
+   Con `prefer` piena il percorso è tenuto a parte in `route_store`, e
+   l'archivio (`drawn_routes`, senza una colonna per `prefer`) non lo tiene
+   né lo risponde: niente migrazione in B1. Accettata sull'acqua e sulla
+   neve, dove non pesa nulla; le foto (`ImageRouteRequestBody`) e i disegni
+   ancorati non la usano ancora: arrivano con la parte B, coi tipi condivisi
+   e l'app. Scartato: una colonna `prefer` in `drawn_routes` (una
+   migrazione e un passo del server per percorsi che nessuno chiede ancora).
 
 **Alternative scartate**: un motore di routing esterno coi suoi profili
 (GraphHopper, Valhalla): cambia tutto il motore e la prova stesse rotte non
@@ -14323,3 +14999,52 @@ su 22 muscoli invece di 17: a parità di serie scende (nel test da 11 % a
 Nomi nuovi in cinque lingue approvati dall'utente. Le animazioni dell'omino
 condivise tra più esercizi restano fuori (secondo passo, da chiedere).
 
+## ADR-0478 — I passaggi in auto per l'uscita di gruppo
+
+**Stato**: Accettata · 2026-12-21 · TASK-626. Numero dal Coordinatore
+(fork 7, 2026-12-19). Scelte di prodotto dell'utente D1–D5 del 2026-12-19
+e 2026-12-21, testi e privacy approvati il 2026-12-21
+(`tasks/TASK-626.md`); il resto deciso dall'agente su delega dell'utente.
+
+**Contesto**: le uscite di montagna, di trail e di volo partono da un
+parcheggio lontano e la prima domanda nella chat del gruppo è «chi ha
+posto in macchina?». Lo studio del 2026-12-18 (item 5) lo propone;
+l'utente: «Sì, tutte e 5».
+
+**Decisione**:
+- **Una tabella nuova**, solo additiva (`0129_group_run_rides.sql`):
+  `group_run_rides (group_run_id, user_id, kind 'drive'|'need', seats
+  0–8 solo per 'drive', created_at, updated_at)`, chiave
+  `(group_run_id, user_id)`: o guidi o chiedi. `ON DELETE CASCADE` da
+  uscita e account.
+- **Chi** (D1): solo i membri del gruppo che vanno all'uscita,
+  organizzatore compreso; `group_member_sql` e chi va nel `WHERE`. Chi è
+  fuori dal gruppo non riceve `rides` e ha 403; un membro che non va 422.
+  Fra chi guarda e chi guida valgono i blocchi di `counted_sql`.
+- **Posti** (D2): 1–8 alla prima offerta, poi 0–8 a mano; 0 = «Full».
+  Nessuna prenotazione dentro l'app.
+- **Luogo** (D3): nessuno; nessun testo libero.
+- **Quando sparisce** (D4): «Not going» cancella la riga nella stessa
+  transazione; uscita dal gruppo o rimozione la cancella in
+  `cancel_outings_of`; annullata o cominciata, la sezione non si mostra;
+  uscita spostata, le righe restano. **Nessuna push nuova** (D4, D5).
+- **Rotte**: `GET /group-runs/{id}/rides`, `PUT` e `DELETE
+  /group-runs/{id}/ride` in un modulo nuovo (`group_run_rides.py`).
+  *Precisazione del 2026-12-21 (parte A, deciso dall'agente su delega
+  dell'utente)*: i passaggi si leggono dalla loro rotta e non dal corpo di
+  `GET /group-runs/{id}`, come il meteo di ADR-0477: `group_runs.py` cambia
+  solo di due `DELETE` («Not going», `cancel_outings_of`) e la pagina
+  dell'uscita non aspetta i passaggi.
+- **Interruttore** `GROUP_RIDES_ON` nell'app, spento; la frase della
+  privacy online prima dell'OTA che accende.
+
+**Alternative scartate**: prenotare un posto con un tocco (più stato da
+tenere, posti presi e lasciati, disaccordi da risolvere in app); un punto
+o una nota di partenza (dati di dove abita la gente); push agli autisti
+(la chat del gruppo ha già la sua); passaggi anche per chi è fuori dal
+gruppo (non ha la chat per accordarsi); rimborsi (niente soldi fra utenti
+prima della società).
+
+**Conseguenze**: una migrazione e un passo del server col sì dell'utente;
+pochi ganci in `group_runs.py` dopo 610 B2, 612 B e 616 B; un OTA per
+l'app; un paragrafo nuovo dell'informativa nelle cinque lingue.

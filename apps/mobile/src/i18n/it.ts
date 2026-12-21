@@ -5415,6 +5415,9 @@ export const IT: Table = {
   Error: "Errore",
   "Set {number}": "Set {number}",
   // end of TASK-552 H2b
+  // TASK-552 J2: the court heat map at the end of a match
+  "Both ends in one half": "Le due metà in una",
+  // end of TASK-552 J2
   // TASK-615 part A: «Send my landing spot» on a flight"s end (the user"s
   // yes of 2026-12-16).
   "Send my landing spot": "Manda il punto di atterraggio",
@@ -5434,7 +5437,214 @@ export const IT: Table = {
   "Publish tennis or padel matches with 10 aces of yours in all.":
     "Pubblica partite di tennis o padel con 10 tuoi ace in tutto.",
   // end of TASK-552 G4
+  // TASK-552 C4: the golf round (Annex A and the new texts, the user's
+  // yes of 2026-12-17).
+  "18 holes": "18 buche",
+  "9 holes": "9 buche",
+  "Average to par": "Media sul par",
+  "Back of the green": "Dietro",
+  "Best round": "Miglior giro",
+  "Birdies or better": "Birdie o meglio",
+  Bogeys: "Bogey",
+  "Double bogeys or worse": "Doppi bogey o peggio",
+  "Even par": "In par",
+  "Fairway hit": "Fairway preso",
+  "Fairway missed": "Fairway mancato",
+  Front: "Davanti",
+  "Hole {number}": "Buca {number}",
+  "Holes played": "Buche giocate",
+  "Last round": "Ultimo giro",
+  Middle: "Centro",
+  "Next hole": "Buca successiva",
+  "No course found nearby": "Nessun campo trovato qui vicino",
+  "Par {number}": "Par {number}",
+  Pars: "Par",
+  "Previous hole": "Buca precedente",
+  Putt: "Putt",
+  Putts: "Putt",
+  Rounds: "Giri",
+  "Rounds played": "Giri giocati",
+  Scorecard: "Scorecard",
+  "Set the par": "Imposta il par",
+  Stroke: "Colpo",
+  Strokes: "Colpi",
+  "To the green": "Al green",
+  // end of TASK-552 C4
   // TASK-605 A2: the e-bike, «E-bike» in every language (the user's choice 2)
   "E-bike": "E-bike",
   // end of TASK-605 A2
+  // TASK-603-C2: the bike on the FTP in «Ready today?» (texts to approve
+  // with the screens).
+  "{reps} × {minutes} min at {low}–{high} W, {rest} min easy between":
+    "{reps} × {minutes} min a {low}–{high} W, {rest} min facili tra uno e l'altro",
+  "{reps} × {minutes} min hard but steady, {rest} min easy between":
+    "{reps} × {minutes} min duri ma regolari, {rest} min facili tra uno e l'altro",
+  "{minutes} min easy at {low}–{high} W": "{minutes} min facili a {low}–{high} W",
+  "Your FTP": "La tua FTP",
+  "My FTP": "La mia FTP",
+  "20-minute average": "Media dei 20 minuti",
+  "MuW takes {percent}% of it as your FTP.":
+    "MuW ne prende il {percent}% come tua FTP.",
+  "Without it, the bike session goes by feel.":
+    "Senza, la seduta in bici va a sensazione.",
+  "Enter an FTP between {min} and {max} W.": "Scrivi una FTP tra {min} e {max} W.",
+  // end of TASK-603-C2
+  // TASK-622 A: the sunset in «Ready to fly» (texts approved 2026-12-18)
+  "Sunset {time}": "Tramonto {time}",
+  "Civil dusk {time}": "Fine crepuscolo {time}",
+  // end of TASK-622 A
+  // TASK-623 A: the plates per side of the barbell (texts approved 2026-12-18)
+  "Per side: {plates}": "Per lato: {plates}",
+  "Just the bar": "Solo il bilanciere",
+  "Bar and plates": "Bilanciere e dischi",
+  Bar: "Bilanciere",
+  "Plates you have": "I dischi che hai",
+  "Change bar and plates": "Cambia bilanciere e dischi",
+  // end of TASK-623 A
+  // TASK-622 B: the «To sunset» widget of the flight screen (approved 2026-12-18)
+  "To sunset": "Al tramonto",
+  // end of TASK-622 B
+  // TASK-612 B: «Who was there» on a group outing (texts approved 2026-12-16)
+  "Who was there": "Chi c'era",
+  "{count} were there": "C'erano in {count}",
+  "1 was there": "C'era 1 persona",
+  "Was this the outing?": "Era questa l'uscita?",
+  "The members of {group} will see your name, your photo and this activity's sport, distance and line on the outing. Never your times or pace.":
+    "I membri di {group} vedranno il tuo nome, la tua foto e lo sport, la distanza e la linea di questa attività nell'uscita. Mai i tuoi tempi o il tuo passo.",
+  "I was there": "C'ero anch'io",
+  "Choose your activity": "Scegli la tua attività",
+  "None of your activities fits this outing's day and place.":
+    "Nessuna tua attività combacia con giorno e luogo dell'uscita.",
+  "This activity doesn't fit the outing's day and place.":
+    "Questa attività non combacia con giorno e luogo dell'uscita.",
+  "This activity is already on another outing.":
+    "Questa attività è già in un'altra uscita.",
+  "Nobody has added an activity yet.": "Nessuno ha ancora aggiunto un'attività.",
+  "Remove my activity": "Togli la mia attività",
+  "Remove your activity from {title}? The members won't see it here any more.":
+    "Togliere la tua attività da {title}? I membri non la vedranno più qui.",
+  "Remove from the outing": "Togli dall'uscita",
+  "Remove {name}'s activity from {title}?": "Togliere l'attività di {name} da {title}?",
+  // end of TASK-612 B
+  // TASK-617: src/air/LogbookCard.tsx, LogbookSums.tsx, LogbookPage.tsx
+  Logbook: "Libretto di volo",
+  "This year": "Quest'anno",
+  "In total": "In totale",
+  "{count} flight": "{count} volo",
+  "{count} flights": "{count} voli",
+  "No flights yet": "Ancora nessun volo",
+  "Partial: your first {count} activities only":
+    "Parziale: solo le tue prime {count} attività",
+  "By year": "Per anno",
+  Wings: "Vele",
+  "No wing": "Senza vela",
+  "Hours of a wing count every flight it is linked to in your gear.":
+    "Le ore di una vela contano ogni volo a cui è agganciata nell'attrezzatura.",
+  "Show all takeoffs": "Mostra tutti i decolli",
+  // The CSV's headings: src/air/logbookExport.ts
+  "Export CSV": "Esporta CSV",
+  Date: "Data",
+  "Takeoff time": "Ora di decollo",
+  Wing: "Vela",
+  // end of TASK-617
+  // TASK-633: src/gym/WorkoutBar.tsx, WorkoutScreen.tsx (approved 2026-12-21)
+  "Minimize workout": "Riduci allenamento",
+  "Back to workout": "Torna all'allenamento",
+  // end of TASK-633
+  // TASK-592 E1: the cheer from the Live map (texts approved 2026-12-08 and 2026-12-20)
+  Cheer: "Tifa",
+  "Bravo!": "Bravo!",
+  "Go!": "Forza!",
+  "Cheer sent": "Tifo inviato",
+  "You can cheer again in {minutes} min": "Puoi rifare il tifo tra {minutes} min",
+  // end of TASK-592 E1
+  // TASK-628: src/air/preflight.ts, PreflightRow.tsx, PreflightSheet.tsx
+  "Pre-flight check": "Controlli pre-decollo",
+  "Your own list. MuW does not check your gear.":
+    "La tua lista. MuW non controlla la tua attrezzatura.",
+  "Leg and chest straps closed": "Cosciali e pettorale chiusi",
+  "Carabiners locked": "Moschettoni chiusi",
+  "Reserve handle and pin in place": "Maniglia e spina dell'emergenza al loro posto",
+  "Helmet strapped": "Casco allacciato",
+  "Lines clear, risers untwisted": "Cordini liberi e bretelle dritte",
+  "Radio on": "Radio accesa",
+  // Part B: src/air/PreflightSheet.tsx
+  "Add an item": "Aggiungi una voce",
+  "New item": "Nuova voce",
+  // end of TASK-628
+  // TASK-630: «My setup», a note per gym exercise (texts approved 2026-12-21)
+  "My setup": "Le mie regolazioni",
+  "Change my setup": "Cambia le mie regolazioni",
+  "e.g. Seat 4 · narrow grip": "es. Sedile 4 · presa stretta",
+  // end of TASK-630
+  // TASK-614: recent foods and same as yesterday in the diary
+  Recent: "Recenti",
+  "Same as yesterday": "Come ieri",
+  "Same as the day before": "Come il giorno prima",
+  "Add {food}, {grams} g, {kcal}": "Aggiungi {food}, {grams} g, {kcal}",
+  "{meal}: same as yesterday": "{meal}: come ieri",
+  "{meal}: same as the day before": "{meal}: come il giorno prima",
+  // end of TASK-614
+  // TASK-552 G5: the badges of golf (the user's yes of 2026-12-16)
+  "First par": "Primo par",
+  "First birdie": "Primo birdie",
+  "Under 100": "Sotto i 100",
+  "Under 90": "Sotto i 90",
+  "Publish a round of golf with a hole at par or better.":
+    "Pubblica un giro di golf con una buca al par o meglio.",
+  "Publish a round of golf with a hole under par.":
+    "Pubblica un giro di golf con una buca sotto il par.",
+  "Publish a full round of 18 holes in fewer than 100 strokes.":
+    "Pubblica un giro intero di 18 buche in meno di 100 colpi.",
+  "Publish a full round of 18 holes in fewer than 90 strokes.":
+    "Pubblica un giro intero di 18 buche in meno di 90 colpi.",
+  // end of TASK-552 G5
+  // TASK-625 B: «My thermals» on the flight map, src/air/FlightMap.tsx,
+  // useMyThermals.ts (texts approved 2026-12-21)
+  "Show my thermals": "Mostra le mie termiche",
+  "Hide my thermals": "Nascondi le mie termiche",
+  "up to {altitude}": "fino a {altitude}",
+  "last {date}": "ultima {date}",
+  // end of TASK-625 B
+  // TASK-637: the shopping list of «My plan» (texts approved 2026-12-21)
+  "Shopping list": "Lista della spesa",
+  "Whole week": "Tutta la settimana",
+  "From today": "Da oggi",
+  "Nothing to buy: your plan is empty.": "Niente da comprare: il tuo piano è vuoto.",
+  "Nothing to buy from today to Sunday.": "Niente da comprare da oggi a domenica.",
+  "Added up from your plan as you wrote it. Ticks clear on Monday.":
+    "Sommato dal tuo piano, come l'hai scritto. Le spunte si azzerano il lunedì.",
+  // end of TASK-637
+  // TASK-624 B: the body measurements on the weight page (approved 2026-12-18)
+  Measurements: "Misure",
+  "Waist@@measure": "Vita",
+  "Hips@@measure": "Fianchi",
+  "Chest@@measure": "Petto",
+  "Arm@@measure": "Braccio",
+  "Thigh@@measure": "Coscia",
+  "Add measurements": "Aggiungi misure",
+  "No measurements yet": "Ancora nessuna misura",
+  "Write only the ones you want.": "Scrivi solo quelle che vuoi.",
+  "Write a measurement between {min} and {max}.":
+    "Scrivi una misura tra {min} e {max}.",
+  "Since your first measurement, {date}": "Dalla tua prima misura, {date}",
+  "One measurement so far: the line starts with the next.":
+    "Finora una sola misura: la linea parte con la prossima.",
+  "All measurements": "Tutte le misure",
+  "Delete this measurement?": "Eliminare questa misura?",
+  "{value}, {change} since the first": "{value}, {change} dalla prima",
+  // end of TASK-624 B
+  // TASK-592 E2: the cheers for who is active (push texts approved 2026-12-08, the rest 2026-12-20)
+  "{name} cheers you on: {cheer}": "{name} fa il tifo per te: {cheer}",
+  "{name} and 1 other cheer you on": "{name} e un'altra persona fanno il tifo per te",
+  "{name} and {n} others cheer you on": "{name} e altri {n} fanno il tifo per te",
+  "Mute cheers": "Silenzia il tifo",
+  "Unmute cheers": "Riattiva il tifo",
+  "1 person cheered you on": "Una persona ha fatto il tifo per te",
+  "{count} people cheered you on": "{count} persone hanno fatto il tifo per te",
+  "Say thanks": "Ringrazia",
+  "Thanks sent": "Ringraziamento inviato",
+  "No alerts while you are active. At the end you see how many cheered you on.":
+    "Niente avvisi mentre fai sport. A fine attività vedi quanti hanno fatto il tifo per te.",
+  // end of TASK-592 E2
 };

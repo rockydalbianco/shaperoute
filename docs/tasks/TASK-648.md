@@ -91,7 +91,8 @@ mandare la settimana alla dietista»), scelta dall'utente il 2026-12-22
 2. **Quale settimana.** Proposta: due scelte, «This week» (da lunedì a
    oggi) e «Last week» (lunedì–domenica scorsi); il foglio apre su «Last
    week» il lunedì, su «This week» gli altri giorni. Con la settimana
-   vuota il tasto è spento e il foglio lo dice. **Risposta: —**
+   vuota il tasto è spento e il foglio lo dice. **Risposta: «Sì, così»**
+   (2026-12-22). Scartata: solo la settimana scorsa, senza scelta.
 3. **Le righe e le colonne.** Proposta: una riga per cibo, in ordine di
    giorno e di pasto; colonne Date · Meal · Food · Grams · kcal ·
    Protein (g) · Carbs (g) · Fat (g); intestazioni nella lingua dell'app;

@@ -5501,6 +5501,28 @@ export const IT: Table = {
   // TASK-622 B: the «To sunset» widget of the flight screen (approved 2026-12-18)
   "To sunset": "Al tramonto",
   // end of TASK-622 B
+  // TASK-612 B: «Who was there» on a group outing (texts approved 2026-12-16)
+  "Who was there": "Chi c'era",
+  "{count} were there": "C'erano in {count}",
+  "1 was there": "C'era 1 persona",
+  "Was this the outing?": "Era questa l'uscita?",
+  "The members of {group} will see your name, your photo and this activity's sport, distance and line on the outing. Never your times or pace.":
+    "I membri di {group} vedranno il tuo nome, la tua foto e lo sport, la distanza e la linea di questa attività nell'uscita. Mai i tuoi tempi o il tuo passo.",
+  "I was there": "C'ero anch'io",
+  "Choose your activity": "Scegli la tua attività",
+  "None of your activities fits this outing's day and place.":
+    "Nessuna tua attività combacia con giorno e luogo dell'uscita.",
+  "This activity doesn't fit the outing's day and place.":
+    "Questa attività non combacia con giorno e luogo dell'uscita.",
+  "This activity is already on another outing.":
+    "Questa attività è già in un'altra uscita.",
+  "Nobody has added an activity yet.": "Nessuno ha ancora aggiunto un'attività.",
+  "Remove my activity": "Togli la mia attività",
+  "Remove your activity from {title}? The members won't see it here any more.":
+    "Togliere la tua attività da {title}? I membri non la vedranno più qui.",
+  "Remove from the outing": "Togli dall'uscita",
+  "Remove {name}'s activity from {title}?": "Togliere l'attività di {name} da {title}?",
+  // end of TASK-612 B
   // TASK-617: src/air/LogbookCard.tsx, LogbookSums.tsx, LogbookPage.tsx
   Logbook: "Libretto di volo",
   "This year": "Quest'anno",
@@ -5529,6 +5551,23 @@ export const IT: Table = {
   "Cheer sent": "Tifo inviato",
   "You can cheer again in {minutes} min": "Puoi rifare il tifo tra {minutes} min",
   // end of TASK-592 E1
+
+  // TASK-628: src/air/preflight.ts, PreflightRow.tsx, PreflightSheet.tsx
+  "Pre-flight check": "Controlli pre-decollo",
+  "Your own list. MuW does not check your gear.":
+    "La tua lista. MuW non controlla la tua attrezzatura.",
+  "Leg and chest straps closed": "Cosciali e pettorale chiusi",
+  "Carabiners locked": "Moschettoni chiusi",
+  "Reserve handle and pin in place": "Maniglia e spina dell'emergenza al loro posto",
+  "Helmet strapped": "Casco allacciato",
+  "Lines clear, risers untwisted": "Cordini liberi e bretelle dritte",
+  "Radio on": "Radio accesa",
+  // end of TASK-628
+  // TASK-630: «My setup», a note per gym exercise (texts approved 2026-12-21)
+  "My setup": "Le mie regolazioni",
+  "Change my setup": "Cambia le mie regolazioni",
+  "e.g. Seat 4 · narrow grip": "es. Sedile 4 · presa stretta",
+  // end of TASK-630
   // TASK-552 G5: the badges of golf (the user's yes of 2026-12-16)
   "First par": "Primo par",
   "First birdie": "Primo birdie",

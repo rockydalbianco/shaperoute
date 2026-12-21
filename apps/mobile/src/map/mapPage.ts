@@ -310,6 +310,16 @@ export const START_PIN_SVG =
  * the mark, never closer than `START_LABEL_EDGE_PX` to the sides.
  */
 export const START_LABEL_CLASS = "start-here-label";
+/** The face at the end of a line of «Who was there» (TASK-612 part B): a
+ * disc ringed in the line's colour, the photo or the initial inside. */
+export const PERSON_FACE_CLASS = "person-face";
+export const PERSON_FACE_SIZE = 28;
+/** Ends nearer than this share a place: their faces go side by side. */
+export const PERSON_FACE_TOGETHER_M = 150;
+export const PERSON_FACE_COLORS = {
+  background: color.surfaceRaised,
+  text: color.text,
+};
 export const START_LABEL_BELOW_CLASS = "below";
 export const START_LABEL_COLORS = {
   background: color.surfaceRaised,
@@ -421,6 +431,25 @@ ${MAPLIBRE_STYLE_SLOT}
     font: 600 14px/18px -apple-system, system-ui, sans-serif;
     white-space: nowrap;
   }
+  .${PERSON_FACE_CLASS} {
+    width: ${PERSON_FACE_SIZE}px;
+    height: ${PERSON_FACE_SIZE}px;
+    box-sizing: border-box;
+    border: 2px solid;
+    border-radius: 50%;
+    overflow: hidden;
+    background: ${PERSON_FACE_COLORS.background};
+    color: ${PERSON_FACE_COLORS.text};
+    font: 600 13px/24px -apple-system, system-ui, sans-serif;
+    text-align: center;
+    pointer-events: none;
+  }
+  .${PERSON_FACE_CLASS} img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
   .${START_LABEL_CLASS}.${START_LABEL_BELOW_CLASS} {
     bottom: auto;
     top: 100%;
@@ -455,6 +484,7 @@ ${MAPLIBRE_SCRIPT_SLOT}
     // and opens its cone. Null off that page.
     var facing = null;
     var startHere = null;
+    var faces = [];
     // The words of «Start here», placed anew as the map moves (TASK-443).
     var startLabel = null;
     // What lies over the top of the map, when the app has told (TASK-443).
@@ -485,6 +515,8 @@ ${MAPLIBRE_SCRIPT_SLOT}
     var skiLabels = noRoute;
     var stops = noRoute;
     var others = noRoute;
+    // Who was there at a group outing (TASK-612): a line each, its colour.
+    var people = noRoute;
     // The shape asked for, where the search placed it (TASK-442).
     var ghost = noRoute;
     // «Draw on the map» (TASK-281): the figure as drawn, its links dashed
@@ -675,6 +707,20 @@ ${MAPLIBRE_SCRIPT_SLOT}
           "text-color": ${toScript(stop.label)},
           "text-halo-color": ${toScript(stop.halo)},
           "text-halo-width": 1.5,
+        },
+      });
+      // Who was there at a group outing (TASK-612 part B): each one's line
+      // in its own colour, over the planned route.
+      map.addSource("people", { type: "geojson", data: people });
+      map.addLayer({
+        id: "people",
+        type: "line",
+        source: "people",
+        layout: { "line-join": "round", "line-cap": "round" },
+        paint: {
+          "line-color": ["get", "colour"],
+          "line-width": ${TRACK_WIDTH},
+          "line-opacity": ${TRACK_OPACITY},
         },
       });
       // The run, over the route it followed.
@@ -1138,6 +1184,62 @@ ${MAPLIBRE_SCRIPT_SLOT}
       if (source) {
         source.setData(others);
       }
+    }
+    function setPeople(data) {
+      people = data;
+      var source = map.getSource("people");
+      if (source) {
+        source.setData(people);
+      }
+    }
+    // The faces at the ends of the lines of «Who was there» (TASK-612 B).
+    // Lines that end in the same place (a loop back to the meeting point)
+    // put their faces side by side there, not one over the other.
+    function setFaces(lines) {
+      faces.forEach(function (marker) {
+        marker.remove();
+      });
+      faces = [];
+      var groups = [];
+      lines.forEach(function (one) {
+        if (!one.face || one.coordinates.length === 0) {
+          return;
+        }
+        var end = one.coordinates[one.coordinates.length - 1];
+        var group = groups.find(function (other) {
+          return metresApart(other.at, end) < ${PERSON_FACE_TOGETHER_M};
+        });
+        if (!group) {
+          group = { at: end, lines: [] };
+          groups.push(group);
+        }
+        group.lines.push(one);
+      });
+      groups.forEach(function (group) {
+        group.lines.forEach(function (one, i) {
+          var element = document.createElement("div");
+          element.className = ${toScript(PERSON_FACE_CLASS)};
+          element.style.borderColor = one.colour;
+          if (one.face.photo) {
+            var picture = document.createElement("img");
+            picture.src = one.face.photo;
+            element.appendChild(picture);
+          } else {
+            element.textContent = one.face.initial;
+          }
+          var shift = (i - (group.lines.length - 1) / 2) * ${PERSON_FACE_SIZE + 2};
+          faces.push(
+            new maplibregl.Marker({ element: element, offset: [shift, 0] })
+              .setLngLat(group.at)
+              .addTo(map),
+          );
+        });
+      });
+    }
+    function metresApart(a, b) {
+      var north = (b[1] - a[1]) * 111320;
+      var east = (b[0] - a[0]) * 111320 * Math.cos((a[1] * Math.PI) / 180);
+      return Math.sqrt(north * north + east * east);
     }
     function setGhost(data) {
       ghost = data;
@@ -2720,6 +2822,21 @@ ${MAPLIBRE_SCRIPT_SLOT}
             zoom: Math.max(map.getZoom(), ${PLACE_ZOOM}),
             bearing: wanted,
           });
+        } else if (message.type === "showPeople") {
+          setPeople({
+            type: "FeatureCollection",
+            features: message.lines.map(function (one) {
+              return {
+                type: "Feature",
+                properties: { colour: one.colour },
+                geometry: { type: "LineString", coordinates: one.coordinates },
+              };
+            }),
+          });
+          setFaces(message.lines);
+          if (message.frame.length > 0) {
+            frameLines(message.frame);
+          }
         } else if (message.type === "showOthers") {
           setOthers({
             type: "Feature",

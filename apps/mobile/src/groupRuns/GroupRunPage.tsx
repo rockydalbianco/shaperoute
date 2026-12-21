@@ -19,6 +19,7 @@ import { closeGroupPage, openGroupPage } from "../groups/groupDoor";
 import { fetchGroup } from "../groups/groupsApi";
 import { t, tPlural } from "../i18n";
 import { ReportMenu } from "../social/ReportMenu";
+import { useDrawingsDoor } from "../social/drawingsDoor";
 import { useFollowsDoor } from "../social/followsDoor";
 import {
   color,
@@ -33,6 +34,7 @@ import { useBackCloses } from "../ui/backLayers";
 import { useEdgeBack } from "../ui/EdgeBack";
 import { Tap } from "../ui/Tap";
 import { distanceLabel } from "../units/format";
+import { AttendedCard, useWhoWasThere, WhoWasThere } from "./attended/WhoWasThere";
 import { GroupRunForm, groupRunProblem } from "./GroupRunForm";
 import { closeGroupRunPage, openGroupRunPage, useAskedGroupRun } from "./groupRunDoor";
 import { cancelGroupRun, fetchGroupRun, setGoing, withoutRoute } from "./groupRunsApi";
@@ -98,6 +100,12 @@ export function GroupRunPage({ groupRunId, onBack, fetchFn, apiKey }: Props) {
   const openProfile = (person: Person) => {
     onBack();
     showProfile(person);
+  };
+  // An activity's post, from «Who was there» (TASK-612): over the page too.
+  const drawings = useDrawingsDoor();
+  const openPost = (postId: string) => {
+    onBack();
+    drawings.open({ id: postId });
   };
   const favorites = useFavoritesDoor();
   const { state } = account;
@@ -229,6 +237,21 @@ export function GroupRunPage({ groupRunId, onBack, fetchFn, apiKey }: Props) {
   const run = loaded.kind === "ready" ? loaded.run : null;
   const mine = run !== null && me !== null && run.organiser.public_id === me;
   const free = run !== null && withoutRoute(run);
+  // «Who was there» (TASK-612 part B, ADR-0476): off, null, and the page
+  // is as before.
+  const who = useWhoWasThere({
+    run,
+    apiUrl,
+    token,
+    asked: mine || (run?.i_am_going ?? false),
+    onSessionEnded: () => {
+      if (token !== null) {
+        account.sessionEnded(token);
+      }
+    },
+    fetchFn,
+    apiKey,
+  });
 
   return (
     <Animated.View
@@ -297,6 +320,7 @@ export function GroupRunPage({ groupRunId, onBack, fetchFn, apiKey }: Props) {
                 <Text style={styles.personName}>{run.group_name}</Text>
               </Tap>
             )}
+            <AttendedCard who={who} />
             {free && (
               <>
                 <Text style={styles.label}>{t("Destination")}</Text>
@@ -328,6 +352,7 @@ export function GroupRunPage({ groupRunId, onBack, fetchFn, apiKey }: Props) {
                   onOpen={openProfile}
                 />
               ))}
+            <WhoWasThere who={who} onOpenProfile={openProfile} onOpenPost={openPost} />
             {problem !== null && (
               <Text style={styles.problem} accessibilityRole="alert">
                 {problem}

@@ -12,7 +12,7 @@ import type { AboutContent, AboutDocument } from "../documents";
 /** «Terms» redated for the recipes users publish: your own, nothing copied, not checked by MuW (TASK-564 B0). */
 const UPDATED = "5 décembre 2026";
 /** «Privacy» is final since the user approved it (TASK-237 D; without ads, TASK-267 B); dated the day Apple Health and Health Connect entered (TASK-321 B); redated for the whole drawing (TASK-390). Redated for the MuW app on Apple Watch (TASK-370). Redated for the prizes of the game shown on the profile (TASK-423 E2b). Redated for the posts of photos only (TASK-312 C2). Redated for following at once with «Approve followers» off (TASK-459 C). The photo of a meal read on our server for «Add from a photo» (TASK-489 M4). A stretching routine posted in the Feed (TASK-466 E). A recipe you publish: what goes to our server, who sees it, the day of the accepted rules (TASK-564 B0). The distance of a match indoors from Apple Health (TASK-552 B6b). The workouts read with «From Apple Health» (TASK-598 A). A group shape drawn together, a piece each (TASK-602). Redated for «Ready today?», which reads workouts, sleep, the food diary and how one feels on the phone only (TASK-603). A shape stays with the group when who started it deletes the account (TASK-602). Redated for the golf courses, holes and greens asked of OpenStreetMap at the start of a round (TASK-552 C2). */
-const PRIVACY_UPDATED = "18 décembre 2026";
+const PRIVACY_UPDATED = "21 décembre 2026";
 
 const help: AboutDocument = {
   title: "Comment fonctionne MuW",
@@ -387,6 +387,7 @@ const privacy: AboutDocument = {
         "La note et l'après-ski que tu donnes à une journée de ski restent sur ce téléphone. Active «Partager la note et l'après-ski» sur cette journée et ils vont à notre serveur, pour compter dans le classement des soirées : tu vois toi-même et les personnes que tu suis, seulement pour les journées dont tu peux voir la publication. Qui te suit et peut voir la publication de cette journée voit, avec ton nom d'utilisateur, tes soirées d'après-ski et ta note moyenne, en totaux, jamais journée par journée. Désactive-le, supprime la journée ou ton compte, et le serveur les oublie.",
         "Quand tu enregistres une activité en plein air dans les 3 heures après sa fin, notre serveur envoie à MET Norway son point de départ, arrondi à environ 1 km, pour demander la météo de cette heure ; MET Norway ne reçoit pas ton nom. La météo (température, ciel et vent) apparaît sur la publication, pour qui peut la voir.",
         "Quand tu commences un parcours de golf, notre serveur demande à OpenStreetMap (Overpass) les parcours de golf à environ un kilomètre de l'endroit où tu te trouves, avec leurs trous, pars et greens, pour t'afficher le par et la distance au green. OpenStreetMap ne reçoit que le rectangle de la zone, jamais qui tu es ni ta position exacte ; la réponse reste 30 jours sur notre serveur et est la même pour tous ceux qui y jouent. La distance au green est calculée par ton téléphone, pas par notre serveur. Le parcours (trous, coups, putts, le nom du terrain) est enregistré avec l'activité dans ton compte et disparaît quand tu la supprimes.",
+        "Quand tu enregistres un match de basket ou de tennis en plein air, à la fin notre serveur demande à OpenStreetMap (Overpass) les terrains de basket, de tennis et de padel à environ un kilomètre de l'endroit où tu as joué, pour dessiner où tu étais sur le terrain. OpenStreetMap ne reçoit que le rectangle de la zone, jamais qui tu es ni ta position exacte ; la réponse reste 30 jours sur notre serveur et est la même pour tous ceux qui y jouent. Si OpenStreetMap n'a pas ton terrain, tu peux toucher deux de ses coins sur la carte. Le terrain (ses quatre coins) et le temps passé dans chaque zone sont enregistrés avec le match dans ton compte, ceux qui peuvent voir la publication les voient, comme le tracé, et disparaissent quand tu le supprimes.",
       ],
     },
     {
@@ -530,7 +531,7 @@ const privacy: AboutDocument = {
     {
       heading: "Prêt aujourd'hui ?",
       blocks: [
-        "«Prêt aujourd'hui ?» lit sur ton téléphone tes entraînements, ton sommeil, ce que tu notes dans le journal de «Nutrition» et comment tu te sens le matin, pour te donner une suggestion chaque jour. Tout reste sur le téléphone : MuW ne l'envoie pas à son serveur.",
+        "«Prêt aujourd'hui ?» lit sur ton téléphone tes entraînements, ton sommeil, ce que tu notes dans le journal de «Nutrition», comment tu te sens le matin et la FTP que tu saisis pour le vélo, pour te donner une suggestion chaque jour. Tout reste sur le téléphone : MuW ne l'envoie pas à son serveur.",
       ],
     },
     {

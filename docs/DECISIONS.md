@@ -735,8 +735,53 @@ lasciando le righe d'indice.
 - ADR-0397, precisazione 12 (TASK-624) — Le misure del corpo accanto al peso: vita, fianchi, petto, braccio e coscia in centimetri, una per giorno, in un file per account sul telefono (`body-measurements.json`, `ownedKept`, cancellato con l'account), mai al server, mai nel Feed né nel profilo; nessun obiettivo; grafico riusato da K1; interruttore spento · 2026-12-18 · Attiva
 - ADR-0478 — I passaggi in auto per l'uscita di gruppo (TASK-626): una riga per persona e uscita (`group_run_rides`, migrazione 0129: «drive» con 0–8 posti o «need»), solo per i membri del gruppo che vanno; nessun luogo, nessuna prenotazione, nessuna push nuova, ci si accorda nella chat del gruppo; le righe vanno con «Not going» e con l'uscita dal gruppo; spento di default · 2026-12-21 · Accettata
 - ADR-0388, precisazione (TASK-625) — «My thermals»: le termiche dei voli tenuti sul telefono calcolate una volta per volo in `my-thermals.json`, solo ≥ +0,5 m/s, unite entro 150 m (salita pesata sulla durata, quota d'uscita media, volte, ultima data), al più 300 punti entro 30 km sulla mappa del volo; bottone a spirale, spento la prima volta; niente al server, nessun consiglio, interruttore spento · 2026-12-21 · Attiva
+- ADR-0479 — L'allenamento in palestra ridotto a barra (TASK-633): un tasto abbassa lo schermo dell'allenamento, l'app si usa sotto, una barra in alto mostra tempo, esercizio e recupero e un tocco lo riapre; lo stato «ridotto» solo in memoria, in un file nuovo; si riapre da solo quando serve una risposta; solo palestra, solo app · 2026-12-21 · Accettata
 
 ## Voci nuove
+
+## ADR-0479 — L'allenamento in palestra ridotto a barra
+
+**Stato**: Accettata · 2026-12-21 · TASK-633. Numero dal Coordinatore
+(fork 7). Aggiunge a ADR-0327 (TASK-385 parte B, l'allenamento sopra tutta
+l'app). Il cosa è una scelta dell'utente; il come deciso dall'agente su
+delega dell'utente.
+
+**Contesto**: l'utente il 2026-12-21: durante una registrazione in palestra
+vuole poter uscire e guardare l'app, magari il Feed, con l'allenamento che
+resta in alto. Oggi `GymWorkoutHost` tiene l'allenamento in un `Modal` a
+tutto schermo fino a «Save» o «Discard».
+
+**Decisione dell'utente** («Sì, apri il task»; testi «Sì, approvo»):
+1. Un tasto «riduci» abbassa l'allenamento; sotto c'è l'app normale.
+2. Una barra sottile in alto: «Gym», il tempo, l'esercizio in corso e la
+   serie; nel recupero il conto alla rovescia; in pausa «Paused».
+3. Un tocco sulla barra riapre l'allenamento dov'era.
+4. Solo palestra, per ora.
+5. Due testi nuovi, per il lettore di schermo: «Minimize workout», «Back
+   to workout», nelle cinque lingue.
+
+**Decisione dell'agente**:
+1. Lo stato «ridotto» sta in un file nuovo (`gym/useWorkoutMinimized.ts`),
+   solo in memoria: non entra in `workout.ts`, non si salva, non va al
+   server. L'app riaperta con un allenamento in corso lo mostra intero.
+2. Il `Modal` si nasconde come già fa per la pagina di accesso
+   (`useSignUpAside`, TASK-453): l'allenamento non si smonta, i suoi timer
+   continuano.
+3. La barra è un file nuovo (`gym/WorkoutBar.tsx`) montato una volta in
+   `App.tsx`, sotto l'area sicura; legge `useWorkout`, non tiene dati suoi.
+4. Quando serve una risposta (fine del recupero, «Still training?», fine
+   dell'allenamento) lo schermo si riapre da solo: nessuna domanda dentro
+   la barra.
+5. In `WorkoutScreen.tsx` solo il tasto: il file è conteso (TASK-623 B,
+   TASK-613).
+
+**Alternative scartate**: una Live Activity per la palestra (nativa, serve
+fuori dall'app e non dentro); l'allenamento come scheda della barra in
+basso (la regola delle 4 schede, ADR-0398); salvare lo stato «ridotto»
+(riaprendo l'app non si vedrebbe subito l'allenamento in corso).
+
+**Conseguenze**: solo app, esce con un OTA; due testi nuovi approvati
+dall'utente il 2026-12-21; gli sport con GPS restano come sono.
 
 ## ADR-0388, precisazione (TASK-617) — Il libretto di volo dai numeri che l'API dà già
 

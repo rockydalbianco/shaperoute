@@ -5439,6 +5439,9 @@ export const FR: Table = {
   Error: "Faute",
   "Set {number}": "Set {number}",
   // end of TASK-552 H2b
+  // TASK-552 J2: the court heat map at the end of a match
+  "Both ends in one half": "Les deux moitiés en une",
+  // end of TASK-552 J2
   // TASK-615 part A: «Send my landing spot» on a flight's end (the user's
   // yes of 2026-12-16).
   "Send my landing spot": "Envoyer mon point d'atterrissage",

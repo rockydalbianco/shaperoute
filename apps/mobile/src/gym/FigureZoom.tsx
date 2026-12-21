@@ -16,12 +16,7 @@ import {
 
 import { t } from "../i18n";
 import { color, MIN_TAP_SIZE, space } from "../theme/tokens";
-import {
-  CloseButton,
-  PAUSE_SIGN,
-  PLAY_SIGN,
-  RoundIconButton,
-} from "../ui/CloseButton";
+import { CloseButton, PAUSE_SIGN, PLAY_SIGN, RoundIconButton } from "../ui/CloseButton";
 import { springTo } from "../ui/motion";
 import { Tap } from "../ui/Tap";
 import { useReduceMotion } from "../ui/useReduceMotion";

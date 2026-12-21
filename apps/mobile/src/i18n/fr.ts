@@ -5637,4 +5637,8 @@ export const FR: Table = {
   "Added up from your plan as you wrote it. Ticks clear on Monday.":
     "Additionné depuis ton plan, tel que tu l'as écrit. Les coches s'effacent le lundi.",
   // end of TASK-637
+  // TASK-636 A: the guide's figure enlarged (texts approved 2026-12-22)
+  "Slow motion": "Ralenti",
+  Enlarge: "Agrandir",
+  // end of TASK-636 A
 };

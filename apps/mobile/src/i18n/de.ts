@@ -5658,4 +5658,8 @@ export const DE: Table = {
   "Added up from your plan as you wrote it. Ticks clear on Monday.":
     "Aus deinem Plan zusammengezählt, so wie du ihn geschrieben hast. Die Häkchen werden am Montag gelöscht.",
   // end of TASK-637
+  // TASK-636 A: the guide's figure enlarged (texts approved 2026-12-22)
+  "Slow motion": "Zeitlupe",
+  Enlarge: "Vergrößern",
+  // end of TASK-636 A
 };

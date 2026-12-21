@@ -162,6 +162,8 @@ l'adattamento delle schede (488) lavorano sui suoi pesi veri.
 6. **La privacy.** Proposta: nessuna frase nuova — il file resta sul
    telefono e ogni allenamento sale con gli stessi dati di uno scritto a
    mano, già nella privacy (TASK-484); da far vedere al Coordinatore.
+   **Risposta dell'utente (2026-12-22): «Sì»** — nessuna frase nuova;
+   il Coordinatore la vede al suo turno della privacy.
 7. **I testi** nelle cinque lingue (en/it/de/fr/es), scritti per intero in
    chat e approvati prima del codice.
 

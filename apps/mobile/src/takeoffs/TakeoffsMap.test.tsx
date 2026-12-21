@@ -4,6 +4,7 @@ import history from "@shaperoute/shared-types/fixtures/flying-site-history.json"
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
 
+import { setCurrentOwner } from "../account/currentOwner";
 import { answers } from "../account/testing";
 import { FollowsContext } from "../social/followsDoor";
 import { space } from "../theme/tokens";
@@ -14,6 +15,7 @@ import {
   TakeoffsPage,
   tooWide,
 } from "./TakeoffsMap";
+import { forgetMyTakeoffs, pressStar } from "./myTakeoffs";
 
 jest.mock("expo-location", () => ({
   getForegroundPermissionsAsync: jest.fn(async () => ({ granted: false })),
@@ -24,6 +26,13 @@ jest.mock(
   () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
 );
 jest.mock("react-native-webview");
+jest.mock("expo-secure-store", () =>
+  jest
+    .requireActual<typeof import("../account/testing")>("../account/testing")
+    .memorySecureStore(),
+);
+jest.mock("expo-file-system", () => jest.requireActual("../match/memoryFiles.testing"));
+const { files } = jest.requireMock<{ files: Map<string, string> }>("expo-file-system");
 const { injectJavaScript } =
   jest.requireMock<typeof import("../../__mocks__/react-native-webview")>(
     "react-native-webview",
@@ -69,6 +78,9 @@ async function still(ms = BOX_WAIT_MS) {
 beforeEach(() => {
   injectJavaScript.mockClear();
   jest.useFakeTimers();
+  files.clear();
+  setCurrentOwner(null);
+  forgetMyTakeoffs();
 });
 
 afterEach(() => {
@@ -179,4 +191,71 @@ test("the map's page as a tab (TASK-526 part C): no ✕, the bar's room at the b
 test("in its Modal the map keeps its ✕", async () => {
   await show(answers());
   expect(screen.getByTestId("takeoffs-close")).toBeTruthy();
+});
+
+// TASK-639 part B: the row of «My takeoffs» over the map, behind its switch.
+const PANAROTTA = { id: 101, name: "Panarotta", lat: 46.04, lon: 11.31 };
+
+function page(fetchFn: jest.Mock, starOn: boolean) {
+  return render(
+    <FollowsContext.Provider value={DOOR}>
+      <TakeoffsPage fetchFn={fetchFn} starOn={starOn} />
+    </FollowsContext.Provider>,
+  );
+}
+
+function centred(): string[] {
+  return injectJavaScript.mock.calls
+    .map(([script]: [string]) => script)
+    .filter((script: string) => script.includes("window.takeoffs.center("));
+}
+
+test("with the switch off, no row even with kept takeoffs", async () => {
+  pressStar(PANAROTTA);
+  await page(answers() as jest.Mock, false);
+  expect(screen.queryByTestId("my-takeoffs-row")).toBeNull();
+});
+
+test("with the switch on and nothing kept, no row", async () => {
+  await page(answers() as jest.Mock, true);
+  expect(screen.queryByTestId("my-takeoffs-row")).toBeNull();
+});
+
+test("a kept takeoff in the row: a tap takes the map there and opens its card", async () => {
+  pressStar(PANAROTTA);
+  const fetchFn = answers(
+    { status: 200, body: detail },
+    { status: 200, body: history },
+  );
+  await page(fetchFn as jest.Mock, true);
+  await tell({ type: "ready" });
+  await fireEvent.press(screen.getByTestId("my-takeoff-101"));
+  expect(centred()).toContain(
+    "if (window.takeoffs) { window.takeoffs.center(46.04, 11.31, 11); } true;",
+  );
+  expect(await screen.findByTestId("takeoff-sheet")).toBeTruthy();
+  expect(fetchFn.mock.calls[0][0]).toBe("http://api/flying-sites/101");
+  // The card read OpenStreetMap's name now: the row takes it too.
+  expect(screen.getAllByText("Monte Prova")).toHaveLength(2);
+  expect(screen.queryByText("Panarotta")).toBeNull();
+  expect(
+    injectJavaScript.mock.calls.some(([s]: [string]) =>
+      s.includes("window.takeoffs.select(101)"),
+    ),
+  ).toBe(true);
+});
+
+test("picked before the map is ready, the map goes there once it is", async () => {
+  pressStar(PANAROTTA);
+  const fetchFn = answers(
+    { status: 200, body: detail },
+    { status: 200, body: history },
+  );
+  await page(fetchFn as jest.Mock, true);
+  await fireEvent.press(screen.getByTestId("my-takeoff-101"));
+  expect(centred()).toHaveLength(0);
+  await tell({ type: "ready" });
+  expect(centred()).toEqual([
+    "if (window.takeoffs) { window.takeoffs.center(46.04, 11.31, 11); } true;",
+  ]);
 });

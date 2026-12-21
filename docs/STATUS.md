@@ -95,6 +95,11 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   A (#2392, riga in «History») in `main` 50f22f2b, spenta. Prossimo: B
   (riga nell'allenamento) dopo 613 e 633 A in `main`; C col sì dell'utente.
   File: — · `tasks/TASK-630.md`
+- **TASK-634 — «Prevenzione»: routine per zona e consigli per evitare
+  infortuni** · ADR-0481, migrazione 0131; parte 0 chiusa il 2026-12-21
+  (scelte e testi approvati). In corso A: le due rotazioni della spalla nel
+  catalogo, `feat/TASK-634-a-shoulder-rotations`. File: `gym/catalog.ts`,
+  `moves.ts`, `muscles.ts`, `guides/*`, fixture, `gym_catalog.py` · `tasks/TASK-634.md`
 - **TASK-627 — I sensori di movimento degli AirPods (prova)** · nessuna
   ADR per ora; parte 0 (soli documenti) scritta il 2026-12-21: prova di
   fattibilità (orecchio, tasca, scarpone da sci), tutto nascosto. Prossimo:

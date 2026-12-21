@@ -95,6 +95,7 @@ Le righe qui sotto che dicono «ADR-…» vogliono dire questo.
 | Il catalogo guardato a occhio: la regola delle strade in più, il voto da 0 a 3, i 499 tolti, i 3120 nuovi, la classifica | `tasks/TASK-521.md`, ADR-0416, `../catalog/README.md` («La revisione e i 3000 disegni nuovi»), ADR-0347 |
 | Le forme di stagione in «Explore»: il calendario delle feste, la riga, «Draw it near me», niente premi | `tasks/TASK-595.md`, ADR-0461, `../catalog/README.md` |
 | Il post della palestra nel Feed: riepilogo stile Apple con muscoli, esercizi animati e serie; foto intere in 4:5 | `tasks/TASK-620.md`, ADR-0474, ADR-0327, ADR-0341, ADR-0376 |
+| «Prevenzione»: routine per zona (spalla, ginocchio, schiena bassa, caviglia, anca), consigli per evitare infortuni, le rotazioni della spalla nel catalogo, la routine finita nel Feed | `tasks/TASK-634.md`, ADR-0481, ADR-0378, ADR-0398, ADR-0327 |
 | Sport nuovi adatti alla forma: e-bike, cicloturismo, orienteering, ghiaccio, corsa sul prato | `tasks/TASK-605.md`, ADR-0471, ADR-0320, ADR-0322, ADR-0342, `sports/COME-AGGIUNGERE.md` |
 | Aggiungere uno sport, il banco `tools/sport_bench/` | `sports/README.md`, `sports/COME-AGGIUNGERE.md`, `sports/CONDIVISO.md`, ADR-0320 |
 | Uno sport in particolare (corsa, bici, canoa, hike, gravel, roller, gym, skimo, wheelchair, snowshoes) | `sports/<sport>.md` e il suo task file se aperto |

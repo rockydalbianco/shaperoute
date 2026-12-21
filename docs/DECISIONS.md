@@ -740,8 +740,58 @@ lasciando le righe d'indice.
 - ADR-0397, precisazione 13 (TASK-629) — «Quick add» nel diario: calorie (1–5000) senza cibo né grammi, proteine, carboidrati e grassi facoltativi che contano solo tutti e tre; un `Portion` con un cibo `source: "quick"` a 100 g fissi, mai cibo proprio, solo nel diario; nei recenti solo col nome; interruttore spento · 2026-12-21 · Attiva
 - ADR-0480 — «On my way» il giorno dell'uscita (TASK-632): una riga per persona e uscita (`group_run_arrivals`, migrazione 0130: «on_way», «late» con 5/10/15/30 min, «here»), da 60 min prima a 30 min dopo l'inizio, in tutte le uscite con «I'm going»; la vede solo chi va; una sola push `group_run_late` all'organizzatore per persona e uscita; mai la posizione; cancellata a fine uscita, se spostata o annullata, con «Not going» e l'uscita dal gruppo; spento di default · 2026-12-21 · Accettata
 - ADR-0483 — Superserie e circuiti nelle schede della palestra (TASK-613): `GymPlanItem.group` (`n`, `kind` superset 2–3 o circuit 3–10 esercizi consecutivi, stessi `sets` = giri, `change_s` solo del circuito, `rest_s` a fine giro), uguale su ogni voce del gruppo; nelle voci JSONB già esistenti, nessuna migrazione; il server lo accetta prima che l'app lo mandi; un'app di prima lo ignora e fa gli esercizi in ordine; serie inviate invariate (nessun segno nello storico); l'orologio telecomando e da solo al taglio nativo · 2026-12-21 · Accettata
+- ADR-0481 — «Prevenzione» (TASK-634): cinque routine per zona (spalla, ginocchio, schiena bassa, caviglia, anca) definite nell'app sul motore dello stretching, scheda di consigli fissa con la riga «senti un medico o un fisioterapista»; `shoulder_internal_rotation` e `shoulder_external_rotation` nel catalogo palestra (server prima dell'OTA); la routine finita è un tipo di post nuovo (migrazione 0131), «Post to Feed» acceso di partenza, senza post resta solo sul telefono; spento di default · 2026-12-21 · Accettata
 
 ## Voci nuove
+
+## ADR-0481 — «Prevenzione»: routine per zona sul motore dello stretching, la routine finita come post
+
+**Stato**: Accettata · 2026-12-21 · TASK-634. Numeri dal Coordinatore
+(fork 7, 2026-12-21): ADR-0481, migrazione 0131. Scelte di prodotto
+dell'utente D0–D8 e testi nelle cinque lingue approvati il 2026-12-21
+(`tasks/TASK-634.md`); il resto deciso dall'agente su delega dell'utente.
+
+**Contesto**: l'utente chiede la rotazione interna della spalla come
+esercizio e una sezione con esercizi e consigli per evitare infortuni. Il
+catalogo della palestra non ha le rotazioni della spalla; nessuna sezione
+di prevenzione esiste. Lo stretching (ADR-0378) ha già routine guidate con
+figura, secondi o ripetizioni e «Skip».
+
+**Decisione**:
+- **Il nome è «Prevenzione»**, mai «riabilitazione»: nessuna diagnosi,
+  nessuna domanda sul dolore, nessun programma dopo un infortunio. La riga
+  «Se hai dolore, senti un medico o un fisioterapista. MuW non dà consigli
+  medici.» chiude la scheda dei consigli e ogni routine.
+- **Le routine sono dati dell'app**: cinque zone, sei esercizi l'una,
+  elenco fisso nel codice dell'app, eseguite dal motore dello stretching
+  (`apps/mobile/src/stretch/`) invece di un secondo lettore. Gli esercizi
+  che esistono già (palestra o stretching) si riusano con la loro chiave,
+  figura e nome.
+- **Due esercizi nuovi nel catalogo della palestra**:
+  `shoulder_internal_rotation` e `shoulder_external_rotation`, gruppo
+  spalle, con carico; un solo esercizio per rotazione, la guida dice
+  «elastico o cavo» (D8: l'utente ha scelto uno solo, non la voce «ai
+  cavi» di TASK-636). `gym_catalog.py` va sul server prima dell'OTA che li
+  porta (regola di TASK-618 B).
+- **La routine finita è un tipo di post nuovo**, additivo (migrazione
+  0131): zona, durata, chiavi degli esercizi fatti. «Post to Feed» è
+  acceso di partenza (scelta dell'utente); spento, al server non arriva
+  niente e sul telefono resta solo la data dell'ultima volta per zona. Il
+  server non ricava nulla sulla salute dalle zone: le legge solo per
+  mostrare il post a chi può vederlo. La forma esatta della tabella e del
+  contratto si scrive nella parte C, qui come precisazione.
+- **Spento di default** (`PREVENTION_ON = false`); l'accensione è una PR a
+  parte col sì dell'utente.
+
+**Alternative scartate**: solo sul telefono senza post (proposta
+dell'agente, l'utente ha scelto il Feed); «Post to Feed» spento di
+partenza (idem); due esercizi distinti elastico e cavi (elenco delle
+spalle più lungo con voci quasi uguali); routine modificabili dall'utente
+nella prima versione (fuori scope).
+
+**Conseguenze**: privacy nuova (testo P4 approvato), a turno; file
+condivisi del catalogo a «turno catalogo» con TASK-636; `shared-types` e i
+file del Feed a turno nella parte C e D; molte figure nuove nella parte B.
 
 ## ADR-0483 — Superserie e circuiti nelle schede della palestra
 

@@ -1,4 +1,4 @@
-# TASK-670 — La mappa sotto le miniature di «My activities»
+# TASK-670 — La mappa sotto le miniature di «My activities» e della ricerca
 
 **Stato**: In corso
 **Fase**: app (solo JS, OTA) · **Branch**: `feat/TASK-670-activity-row-map`
@@ -7,9 +7,10 @@
 
 ## Obiettivo
 
-Nelle righe di «My activities» e di «Already recorded» il disegno
-dell'attività sta sulla foto della mappa del posto, come nel Feed e nella
-griglia del profilo, e non più sul fondo scuro.
+Nelle righe di «My activities» e di «Already recorded» e nelle card della
+ricerca (risultati e «Featured drawings») il disegno sta sulla foto della
+mappa del posto, come nel Feed e nella griglia del profilo, e non più sul
+fondo scuro.
 
 ## Le parole dell'utente (2026-12-22)
 
@@ -17,7 +18,8 @@ griglia del profilo, e non più sul fondo scuro.
 controllo: la mappa c'è nel Feed, nella pagina del post, nella griglia del
 profilo e in registrazione per tutti i 27 sport con traccia; mancava nelle
 miniature delle liste. Alla domanda «Vuoi la mappa anche sotto le miniature
-di «My activities»?»: «Sì, aggiungila».
+di «My activities»?»: «Sì, aggiungila». Poi, a «Vuoi la mappa anche sotto
+le miniature dei risultati di ricerca?»: «Sì, anche lì».
 
 ## Cosa c'era
 
@@ -40,6 +42,11 @@ di «My activities»?»: «Sì, aggiungila».
 3. Il credito della mappa (`CardMapsCredit`, testo già esistente «Maps:
    {credit}») una volta sola sotto le righe, in `ActivitiesList.tsx` e in
    `PastActivityPost.tsx`, solo se almeno una riga ha una linea.
+4. **Ricerca** (secondo sì): `search/DrawingResultCard.tsx` ha la prop
+   facoltativa `mapId`; con quella mette la foto sotto la linea (stessa
+   tecnica), senza resta identica. `ResultsGrid.tsx` e `StartState.tsx`
+   («Featured drawings») le passano l'id del disegno e mostrano il credito
+   una volta.
 
 ## Scelte tecniche (decise dall'agente su delega dell'utente)
 
@@ -54,6 +61,10 @@ di «My activities»?»: «Sì, aggiungila».
   che c'è già (`TabShell`), una per volta, e restano sul telefono
   (`mapPictureFiles`, al massimo 300 foto / 30 MB, le meno usate escono).
   Le liste mostrano solo attività dell'utente: stessa visibilità di prima.
+- **Nella ricerca la chiave è l'id del disegno**, come nel Feed, nel lato
+  della card (`<id>:<larghezza>x<altezza>`): una foto a sé per misura. La
+  ricerca è un `Modal` trasparente, quindi il `FeedMapShooter` del
+  `TabShell` sotto resta disposto e fa le foto (da vedere al simulatore).
 - **Nessun interruttore**: il cambio è solo estetico e ricade da solo sul
   fondo scuro se la foto non arriva.
 
@@ -69,7 +80,12 @@ di «My activities»?»: «Sì, aggiungila».
       prima.
 - [x] Il credito della mappa compare una volta sola, e non compare in una
       lista senza linee.
-- [ ] Foto al simulatore mostrata all'utente (turno dal Coordinatore).
+- [x] Una card della ricerca con `mapId` chiede la foto nel suo lato e la
+      mette sotto la linea; senza `mapId`, palestra e piscina: nessuna foto.
+- [x] Risultati e «Featured drawings»: il credito una volta sola, mai con
+      una lista vuota.
+- [ ] Foto al simulatore mostrata all'utente (turno dal Coordinatore): le
+      tre superfici.
 - [ ] Scorrimento di «My activities» misurato al simulatore: non peggiora.
 - [ ] CI verde.
 
@@ -84,13 +100,18 @@ apps/mobile/src/activities/ActivitiesList.tsx
 apps/mobile/src/activities/ActivitiesListRows.test.tsx
 apps/mobile/src/feed/PastActivityPost.tsx
 apps/mobile/src/feed/PastActivityPost.test.tsx
+apps/mobile/src/search/DrawingResultCard.tsx
+apps/mobile/src/search/DrawingResultCardMap.test.tsx    (nuovo)
+apps/mobile/src/search/ResultsGrid.tsx
+apps/mobile/src/search/StartState.tsx
 docs/tasks/TASK-670.md                                  (ramo docs/TASK-670)
 ```
 
 ## Fuori scope
 
-- Le miniature dei risultati di ricerca (`search/DrawingResultCard.tsx`):
-  disegni di altri, una superficie a sé; va chiesto all'utente.
+- «Members' days here» nella pagina del comprensorio
+  (`ski/ResortPosts.tsx`): usa la stessa card ma non le passa `mapId`,
+  resta com'è; va chiesto all'utente.
 - Il modulo di importazione (`imports/AddPastActivity.tsx`): è di TASK-668.
 - La card del Feed di calcio e calcetto col punteggio (riquadro giallo al
   posto della mappa, scelta 11 di TASK-552): resta com'è.
@@ -98,9 +119,10 @@ docs/tasks/TASK-670.md                                  (ramo docs/TASK-670)
 
 ## Stato (2026-12-22)
 
-Codice e test sul ramo (commit `b05243da`). In locale: i 5 file di test
-toccati verdi (25 test), Prettier ed ESLint puliti; `tsc`, guardie e suite
-intera lasciati alla CI (Mac a carico 175–209). Resta: turno al simulatore
+Codice e test sul ramo: `b05243da` (liste) e `4e84500f` (ricerca), PR in
+bozza #2425. In locale: 63 file di test verdi (352 test: i toccati, quelli
+che usano le liste e la card, le guardie), Prettier ed ESLint puliti, `tsc`
+senza errori nei file del task; la suite intera è della CI. Resta: turno al simulatore
 (foto per l'utente e misura dello scorrimento), poi «pronta» al
 Coordinatore; arriva sui telefoni con la OTA successiva.
 

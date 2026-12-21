@@ -1,15 +1,16 @@
 # TASK-667 — La pagina Live a due sezioni: video esterno, dati e commenti in tutti gli sport
 
-**Stato**: In corso · parte 0 (soli documenti) aperta il 2026-12-22;
-nessuna parte di codice approvata
+**Stato**: In corso · parte 0 (soli documenti) **chiusa il 2026-12-22**
+(scelte 0–6, 8–11 e 13 dell'utente, ADR-0486; 7 e 12 si chiudono con le
+parti); nessuna parte di codice partita: la A aspetta la parola
+dell'utente e un posto in coda dal Coordinatore
 **Fase**: 5 · **Branch**: `docs/TASK-667-part-0` (parte 0, senza PR: lo
 unisce il Coordinatore nel lotto dei documenti)
-**ADR**: ADR-0486, dal Coordinatore (2026-12-22); si scrive alla chiusura
-delle scelte. Dice in chiaro cosa cambia di ADR-0469 (scelta 2 allargata
-alle attività singole; il link mostrato dentro la pagina) e, se l'utente
-sceglie i commenti liberi, cosa cambia di ADR-0456 («solo tifi pronti»).
-Nessuna migrazione riservata: il numero si chiede con la lista dei file
-della parte che ne ha bisogno.
+**ADR**: ADR-0486, dal Coordinatore (2026-12-22), scritta alla chiusura
+delle scelte: dice cosa cambia di ADR-0469 (scelta 2 allargata alle
+attività singole; il link mostrato dentro la pagina) e di ADR-0456
+(commenti liberi per chi ti segue). Nessuna migrazione riservata: il
+numero si chiede con la lista dei file della parte che ne ha bisogno.
 **Nativo**: da confermare con la prova della parte A. Proposta tecnica:
 nessun modulo nuovo (`react-native-webview` 13.16.1 è già nell'app), quindi
 via OTA. Se la prova chiede un modulo nativo, quella parte va in coda al
@@ -241,7 +242,7 @@ Le «proposte» sono previsioni: nessun codice parte da una previsione.
 | 10 | Minori in video e in chat | domanda aperta, senza un «sì» di partenza. Punto di partenza dell'agente: per il video valgono le regole della piattaforma esterna, e la chat è solo tra chi si segue | **«Sì, serve 18+»** (2026-12-22, alla domanda «Per aggiungere un video serve la conferma "18 anni o più", come sulla mappa?»): per aggiungere un video alla live serve la stessa conferma «I am 18 or older» della mappa Live (ADR-0456); la chat non ha regole in più. Scartata «No, tutti». Limiti detti all'utente: è una dichiarazione, MuW non verifica l'età; MuW non può impedire che un adulto riprenda dei minori (valgono le regole della piattaforma, l'avviso della scelta 9 e «Segnala») |
 | 11 | Ordine delle parti | A (prova) → B (video) → C (chat) → D (web) → E | **«Sì, quest'ordine»** (2026-12-22): A (prova sul telefono) → B (video) → C (chat) → D (pagina web) → E (accensione). Scartata «Prima la chat». L'ordine non è il via al codice: quello parte sulla parola dell'utente e con la lista dei file al Coordinatore |
 | 12 | Testi (5 lingue) e riga della privacy | mostrati in chiaro prima del codice che li usa | — |
-| 13 | Quando MuW usa la camera (campo filmato): come si fa la diretta | secondo telefono, oppure si sceglie tra registrare e trasmettere; MuW che manda il video a YouTube dal telefono non adesso: una parte sua, più avanti, dopo uno studio | — |
+| 13 | Quando MuW usa la camera (campo filmato): come si fa la diretta | secondo telefono, oppure si sceglie tra registrare e trasmettere; MuW che manda il video a YouTube dal telefono non adesso: una parte sua, più avanti, dopo uno studio | **«Sì, per ora così»** (2026-12-22): secondo telefono (o action cam), oppure si sceglie tra registrare in MuW e trasmettere. MuW che manda lui il video a YouTube dal telefono non adesso: una parte sua, più avanti, dopo uno studio. Scartata per ora «MuW manda a YouTube» |
 
 ## Incroci
 
@@ -266,11 +267,11 @@ Le «proposte» sono previsioni: nessun codice parte da una previsione.
 
 - [x] L'utente ha risposto alle scelte che servono per la prima parte
       (almeno 1, 2, 6 e 11): fatto il 2026-12-22.
-- [ ] Le risposte sono scritte nella tabella, con la data.
-- [ ] ADR-0486 scritta, con cosa cambia di ADR-0469 e di ADR-0456.
+- [x] Le risposte sono scritte nella tabella, con la data.
+- [x] ADR-0486 scritta, con cosa cambia di ADR-0469 e di ADR-0456.
 - [x] La sessione della 663 sa che «dove vive il video» lo decide ADR-0486
       (2026-12-22: d'accordo; la 663 la cita sul suo ramo, commit d0a9664f).
-- [ ] Ramo e commit mandati al Coordinatore.
+- [x] Ramo e commit mandati al Coordinatore (2026-12-22).
 
 ## Fonti (lette il 2026-12-22)
 
@@ -288,13 +289,16 @@ Le «proposte» sono previsioni: nessun codice parte da una previsione.
 
 ## Dove si riparte
 
-2026-12-22: file scritto, scelte 0 («il link»), 1 («solo follower»), 2
-(«chi può già aprire la live»), 6 (YouTube dentro, Twitch solo se la
-prova passa), 11 (ordine A → B → C → D → E) e 3, 4, 5, 8, 9 («Sì,
-tutte») e 10 (video solo con la conferma 18+) chiuse; scelta 13 (campo
-filmato) chiesta all'utente. Le scelte 7 e 12 si chiudono con le parti
-(bozza e testi prima del codice). Dopo ogni risposta: aggiornare la tabella con la data, poi la
-scelta successiva, una per volta. A scelte chiuse: ADR-0486, voce in
-`STATUS.md`, riga in `INDEX.md`, ramo e commit al Coordinatore. Prima di
-qualsiasi codice: lista dei file al Coordinatore (la parte A è una prova,
-ma tocca l'app).
+2026-12-22: **parte 0 chiusa**. Scelte 0–6, 8–11 e 13 dell'utente nella
+tabella; ADR-0486 scritta; voce in `STATUS.md` e riga in `INDEX.md`
+aggiunte; ramo e commit mandati al Coordinatore.
+
+Prossimo: **parte A, la prova sul telefono**. Parte solo sulla parola
+dell'utente (il task è fuori dai tre filoni) e con un posto in coda dal
+Coordinatore. Prima del codice: lista dei file al Coordinatore (è una
+prova, ma tocca l'app) e una sessione nuova che parte da questo file.
+
+Restano dell'utente, prima del codice che le usa: la scelta 7 (la bozza
+disegnata della pagina, prima della parte B) e la 12 (i testi in cinque
+lingue e la riga della privacy). Da precisare con la parte C: se chi ha
+ricevuto la live da te ma non ti segue può scrivere in chat.

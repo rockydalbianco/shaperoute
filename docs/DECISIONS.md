@@ -742,8 +742,88 @@ lasciando le righe d'indice.
 - ADR-0483 — Superserie e circuiti nelle schede della palestra (TASK-613): `GymPlanItem.group` (`n`, `kind` superset 2–3 o circuit 3–10 esercizi consecutivi, stessi `sets` = giri, `change_s` solo del circuito, `rest_s` a fine giro), uguale su ogni voce del gruppo; nelle voci JSONB già esistenti, nessuna migrazione; il server lo accetta prima che l'app lo mandi; un'app di prima lo ignora e fa gli esercizi in ordine; serie inviate invariate (nessun segno nello storico); l'orologio telecomando e da solo al taglio nativo · 2026-12-21 · Accettata
 - ADR-0481 — «Prevenzione» (TASK-634): cinque routine per zona (spalla, ginocchio, schiena bassa, caviglia, anca) definite nell'app sul motore dello stretching, scheda di consigli fissa con la riga «senti un medico o un fisioterapista»; `shoulder_internal_rotation` e `shoulder_external_rotation` nel catalogo palestra (server prima dell'OTA); la routine finita è un tipo di post nuovo (migrazione 0131), «Post to Feed» acceso di partenza, senza post resta solo sul telefono; spento di default · 2026-12-21 · Accettata
 - ADR-0482 — Gli allenamenti nel calendario del telefono (TASK-635): `expo-calendar`, un calendario proprio «MuW» e solo quello, a senso unico da MuW al calendario; giorni dei piani «tutto il giorno» per tutta la durata, attività fatte con ora vera, storico intero a richiesta; mappa evento↔origine in un file per account sul telefono, nessun server; bozza fino al taglio nativo · 2026-12-21 · Accettata
+- ADR-0486 — La pagina Live col video (TASK-667): il video in diretta vive sempre su una piattaforma esterna (YouTube, Twitch) e MuW non lo riceve, non lo distribuisce e non lo conserva; si può aggiungere alla live di ogni sport, non solo alle partite, e si guarda in alto nella pagina Live col lettore ufficiale, coi dati e la chat sotto e mai niente sopra il lettore; lo vede chi può già aprire la live, mai gli sconosciuti della mappa; lo aggiunge solo chi ha dato la conferma dei 18 anni; nella chat scrive solo chi ti segue, gli sconosciuti restano ai tifi pronti; cambia in parte ADR-0469 (scelte 2 e 3) e ADR-0456, è la regola citata da 593 A e 663 D · 2026-12-22 · Accettata
 
 ## Voci nuove
+
+## ADR-0486 — La pagina Live col video: un link esterno mostrato dentro MuW, i dati e la chat sotto
+
+**Stato**: Accettata · 2026-12-22 · TASK-667. Numero dal Coordinatore
+(fork 7). Scelte di prodotto dell'utente 0–6, 8–11 e 13 del 2026-12-22
+(`tasks/TASK-667.md`); il resto deciso dall'agente su delega dell'utente.
+Cambia in parte ADR-0469 (scelte 2 e 3) e ADR-0456 («solo tifi pronti»).
+È la regola unica su «dove vive il video in diretta»: la citano TASK-593 A
+e TASK-663 D.
+
+**Contesto**: il 2026-12-22 l'utente chiede la diretta video in tutti gli
+sport, coi dati dell'allenamento, due sezioni come su Twitch e i commenti
+in diretta. ADR-0469 (2026-12-08) aveva deciso il video solo per le
+partite, con un pulsante che porta a una diretta esterna, e nessun video
+ospitato da MuW prima della società; ADR-0456 solo tifi pronti durante
+l'attività. Un video ospitato costa ≈ $0,06 per ora‑spettatore
+(`tasks/TASK-593.md`). Viste le tre scelte e i costi, l'utente ha scelto
+il link. Le regole delle piattaforme lette il 2026-12-22: YouTube ammette
+il lettore incorporato in un'app che si identifica e vieta qualsiasi cosa
+davanti al lettore; Twitch chiede il dominio `parent`, https e un lettore
+di almeno 400×300 px, e non dice se dentro un'app è ammesso. Apple (linea
+guida 1.2) chiede filtro, segnalazione, blocco e un contatto per i
+contenuti degli utenti.
+
+**Decisione**:
+
+1. **Dove vive il video**: sempre su una piattaforma esterna (YouTube,
+   Twitch). MuW non riceve, non distribuisce e non conserva video: i punti
+   4 e 5 di ADR-0469 restano. Vale per le attività, per le partite
+   (593 A) e per il campo filmato (663 D).
+2. **In tutti gli sport**: il video si può aggiungere a ogni live, dove
+   oggi c'è «Share live», non solo alle partite. Sostituisce la scelta 2
+   di ADR-0469.
+3. **Dentro la pagina Live**: il video sta in alto, col lettore ufficiale
+   della piattaforma; sotto, i dati e la chat. Niente sopra il lettore:
+   nessun numero di MuW sovrimpresso al video. YouTube dentro la pagina;
+   Twitch dentro la pagina solo se la prova sul telefono passa, altrimenti
+   un pulsante che lo apre fuori. Il pulsante che apre fuori (scelta 3 di
+   ADR-0469) resta sempre come riserva.
+4. **Chi vede il video**: chi può già aprire la live (chi ti segue, i
+   destinatari, chi ha il link). Gli sconosciuti della mappa Live non
+   vedono né il video né la chat: la cella di 500 m e il ritardo di 5
+   minuti di ADR-0456 non si allentano.
+5. **Chi aggiunge un video**: solo chi ha dato la conferma «I am 18 or
+   older», la stessa di ADR-0456 per «Everyone». Un avviso, una volta,
+   prima del primo link. È una dichiarazione: MuW non verifica l'età.
+6. **La chat**: commenti liberi solo da chi ti segue, con «Segnala» e
+   blocco; gli sconosciuti restano ai quattro tifi pronti (ADR-0456 cambia
+   solo per chi ti segue). I commenti non vibrano durante l'attività,
+   restano 7 giorni, e chi ha la live può cancellarne uno e spegnere la
+   chat. Nella pagina web del link: video sì, chat no.
+7. **Il link** (deciso dall'agente): solo domini ammessi; il server ne
+   ricava l'identificativo e l'app costruisce da lì l'indirizzo del
+   lettore, mai un indirizzo qualsiasi nella WebView. «Segnala» sul video
+   col giro delle segnalazioni di ADR-0228.
+8. **La tecnica** (decisa dall'agente): nessun modulo nativo nuovo
+   previsto, perché `react-native-webview` è già nell'app; la chat rilegge
+   a intervalli come la chat di gruppo, senza connessione sempre aperta;
+   prima di ogni promessa una prova sul telefono (parte A).
+9. **Quando MuW usa la camera** (663 A): un secondo telefono, oppure si
+   sceglie tra registrare in MuW e trasmettere. MuW che manda lui il video
+   a YouTube dal telefono non adesso: una parte sua, dopo uno studio.
+
+**Conseguenze**: nessun costo video per MuW. La chat è carico sul server
+attuale e una tabella nuova (migrazione con la parte C). Segnalazione e
+blocco vanno estesi al commento di una live e al link video. Privacy nelle
+cinque lingue e risposte agli store prima dell'accensione. Video e dati
+non sono allineati al secondo. Twitch dentro l'app non è promesso. Chi
+trasmette e chi guarda sottostanno anche alle regole della piattaforma
+esterna. Ordine delle parti: A (prova) → B (video) → C (chat) → D (pagina
+web) → E (accensione); il codice parte sulla parola dell'utente.
+
+**Alternative scartate**: il video trasmesso e ospitato da MuW (scelto
+per primo dall'utente e corretto subito: costo che cresce con chi guarda,
+moderazione in diretta e minori a carico di una persona fisica; resta a
+dopo la società); la chat aperta a chiunque veda la diretta; il video
+anche agli sconosciuti della mappa; solo YouTube; la chat prima del
+video; il video senza la conferma dei 18 anni; MuW che manda il video a
+YouTube già adesso.
 
 ## ADR-0482 — Gli allenamenti nel calendario del telefono: un calendario «MuW», a senso unico
 

@@ -100,6 +100,11 @@ libretto lo mostra come scritto da lui, mai come volato con MuW e mai
 1. **Cosa si scrive** (2026-12-22): «Sì, così» — solo voli e ore (ore e
    minuti), un totale unico del pilota; niente distanza, niente ore per
    vela.
+2. **Dove contano** (2026-12-22): «Sì, così» — solo in «In totale»
+   (scheda e pagina) con la riga «incl. … before MuW»; «Quest'anno»,
+   «Per anno», vele e decolli solo i voli di MuW; nel CSV una riga in
+   cima: Data «Before MuW», Durata le ore, Decollo «{count} flights», il
+   resto vuoto.
 
 ## Testi
 

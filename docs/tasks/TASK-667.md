@@ -238,7 +238,7 @@ Le «proposte» sono previsioni: nessun codice parte da una previsione.
 | 7 | Forma della pagina | video in alto, sotto due schede «Data» e «Chat»; bozza disegnata prima del codice | — |
 | 8 | Pagina web del link (`site/live`) | video sì, chat no | **«Sì, tutte»** (2026-12-22): video sì, chat no |
 | 9 | Avviso a chi trasmette («mostri dove sei, adesso; chiedi a chi riprendi») | sì, una volta, prima di incollare il primo link | **«Sì, tutte»** (2026-12-22): sì, una volta, prima del primo link. Il testo esatto (5 lingue) resta da approvare prima del codice (scelta 12) |
-| 10 | Minori in video e in chat | domanda aperta, senza un «sì» di partenza. Punto di partenza dell'agente: per il video valgono le regole della piattaforma esterna, e la chat è solo tra chi si segue | — |
+| 10 | Minori in video e in chat | domanda aperta, senza un «sì» di partenza. Punto di partenza dell'agente: per il video valgono le regole della piattaforma esterna, e la chat è solo tra chi si segue | **«Sì, serve 18+»** (2026-12-22, alla domanda «Per aggiungere un video serve la conferma "18 anni o più", come sulla mappa?»): per aggiungere un video alla live serve la stessa conferma «I am 18 or older» della mappa Live (ADR-0456); la chat non ha regole in più. Scartata «No, tutti». Limiti detti all'utente: è una dichiarazione, MuW non verifica l'età; MuW non può impedire che un adulto riprenda dei minori (valgono le regole della piattaforma, l'avviso della scelta 9 e «Segnala») |
 | 11 | Ordine delle parti | A (prova) → B (video) → C (chat) → D (web) → E | **«Sì, quest'ordine»** (2026-12-22): A (prova sul telefono) → B (video) → C (chat) → D (pagina web) → E (accensione). Scartata «Prima la chat». L'ordine non è il via al codice: quello parte sulla parola dell'utente e con la lista dei file al Coordinatore |
 | 12 | Testi (5 lingue) e riga della privacy | mostrati in chiaro prima del codice che li usa | — |
 | 13 | Quando MuW usa la camera (campo filmato): come si fa la diretta | secondo telefono, oppure si sceglie tra registrare e trasmettere; MuW che manda il video a YouTube dal telefono non adesso: una parte sua, più avanti, dopo uno studio | — |
@@ -291,9 +291,9 @@ Le «proposte» sono previsioni: nessun codice parte da una previsione.
 2026-12-22: file scritto, scelte 0 («il link»), 1 («solo follower»), 2
 («chi può già aprire la live»), 6 (YouTube dentro, Twitch solo se la
 prova passa), 11 (ordine A → B → C → D → E) e 3, 4, 5, 8, 9 («Sì,
-tutte») chiuse; scelta 10 (minori) chiesta all'utente. Resta poi la 13
-(campo filmato); 7 e 12 si chiudono con le parti (bozza e testi prima del
-codice). Dopo ogni risposta: aggiornare la tabella con la data, poi la
+tutte») e 10 (video solo con la conferma 18+) chiuse; scelta 13 (campo
+filmato) chiesta all'utente. Le scelte 7 e 12 si chiudono con le parti
+(bozza e testi prima del codice). Dopo ogni risposta: aggiornare la tabella con la data, poi la
 scelta successiva, una per volta. A scelte chiuse: ADR-0486, voce in
 `STATUS.md`, riga in `INDEX.md`, ramo e commit al Coordinatore. Prima di
 qualsiasi codice: lista dei file al Coordinatore (la parte A è una prova,

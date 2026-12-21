@@ -5600,6 +5600,13 @@ export const ES: Table = {
   "Publish a full round of 18 holes in fewer than 90 strokes.":
     "Publica una vuelta completa de 18 hoyos en menos de 90 golpes.",
   // end of TASK-552 G5
+  // TASK-625 B: «My thermals» on the flight map, src/air/FlightMap.tsx,
+  // useMyThermals.ts (texts approved 2026-12-21)
+  "Show my thermals": "Mostrar mis térmicas",
+  "Hide my thermals": "Ocultar mis térmicas",
+  "up to {altitude}": "hasta {altitude}",
+  "last {date}": "última {date}",
+  // end of TASK-625 B
   // TASK-592 E2: the cheers for who is active (push texts approved 2026-12-08, the rest 2026-12-20)
   "{name} cheers you on: {cheer}": "{name} te anima: {cheer}",
   "{name} and 1 other cheer you on": "{name} y 1 persona más te animan",

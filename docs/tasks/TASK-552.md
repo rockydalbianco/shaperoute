@@ -2036,6 +2036,18 @@ script del passo non poteva provare il validatore, perché serve un account.
    «1–0 · Vinta» e la partita si deve salvare senza errore.
 2. Salvarne una a 6-4 3-6 2-1. Deve risultare «1–1 · Pareggio».
 
+## La distanza da Salute al chiuso sulla 1.2.2 (2026-12-22)
+
+Con l'accensione (K), la prima partita al chiuso apre il foglio di Apple
+Salute per la distanza a piedi e di corsa e il battito
+(`health/distanceReader.ts`, B6b). La frase del permesso di Salute della
+1.2.2 nomina il battito ma non la distanza. Alla domanda «spegnere i km
+stimati al chiuso fino alla 1.3.0?» l'utente ha risposto, a voce:
+«continua e tienii», letto come «continua e tienili». Quindi i km stimati
+restano e la distanza si legge da subito, come nella scelta «Accesa da
+subito». La frase di Salute che spiega la distanza arriva con il taglio
+nativo 1.3.0 (B6b). La PR che spegneva la distanza (#2442) non serve più.
+
 ## Criteri di accettazione
 
 - [x] Parte 0: le scelte 1–12 e 1 bis hanno una risposta dell'utente, scritta qui.

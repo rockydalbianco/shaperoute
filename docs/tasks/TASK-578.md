@@ -268,3 +268,9 @@ vera del codice e degli endpoint, in task a parte.
 ## Riaperto il 2026-12-22
 
 Riaperto su scelta dell'utente («riapri le task chiuse ma non finite»). Lavoro rimasto, da «Che cosa resta»: (1) il concorso `352727ce…` scaduto il 2026-11-29 e mai chiuso: scelta dell'utente fra chiuderlo e lasciarlo, poi passo del Coordinatore (rileggere `standings` prima); (2) la frase della campanella nell'informativa (sito EN/IT e copia nell'app) senza «contest»/«concorso», testi da approvare; (3) lo sguardo in App Store Connect e Play sugli eventi dei concorsi. Prima di partire: il Coordinatore conferma cosa è già stato fatto dopo il 2026-12-07.
+
+**Scelta dell'utente (2026-12-22)**: il concorso di novembre `352727ce…`
+si **chiude** («Sì, chiudilo»). Passo del Coordinatore, col sì dell'utente
+nella sua sessione: prima `standings` o `close --dry-run` (al 2026-12-07
+nessun vincitore, nessuna push), poi `close`. Restano dopo: la frase della
+privacy senza «contest»/«concorso» e lo sguardo agli eventi negli store.

@@ -5458,6 +5458,39 @@ export const FR: Table = {
   "Publish tennis or padel matches with 10 aces of yours in all.":
     "Publie des matchs de tennis ou de padel avec 10 de tes aces au total.",
   // end of TASK-552 G4
+  // TASK-552 C4: the golf round (Annex A and the new texts, the user's
+  // yes of 2026-12-17).
+  "18 holes": "18 trous",
+  "9 holes": "9 trous",
+  "Average to par": "Moyenne par rapport au par",
+  "Back of the green": "Arrière",
+  "Best round": "Meilleur parcours",
+  "Birdies or better": "Birdies ou mieux",
+  Bogeys: "Bogeys",
+  "Double bogeys or worse": "Doubles bogeys ou pire",
+  "Even par": "Dans le par",
+  "Fairway hit": "Fairway touché",
+  "Fairway missed": "Fairway manqué",
+  Front: "Avant",
+  "Hole {number}": "Trou {number}",
+  "Holes played": "Trous joués",
+  "Last round": "Dernier parcours",
+  Middle: "Milieu",
+  "Next hole": "Trou suivant",
+  "No course found nearby": "Aucun parcours trouvé à proximité",
+  "Par {number}": "Par {number}",
+  Pars: "Pars",
+  "Previous hole": "Trou précédent",
+  Putt: "Putt",
+  Putts: "Putts",
+  Rounds: "Parcours",
+  "Rounds played": "Parcours joués",
+  Scorecard: "Carte de score",
+  "Set the par": "Définir le par",
+  Stroke: "Coup",
+  Strokes: "Coups",
+  "To the green": "Jusqu'au green",
+  // end of TASK-552 C4
   // TASK-605 A2: the e-bike, «E-bike» in every language (the user's choice 2)
   "E-bike": "E-bike",
   // end of TASK-605 A2
@@ -5491,4 +5524,45 @@ export const FR: Table = {
   // TASK-622 B: the «To sunset» widget of the flight screen (approved 2026-12-18)
   "To sunset": "Jusqu'au coucher",
   // end of TASK-622 B
+  // TASK-617: src/air/LogbookCard.tsx, LogbookSums.tsx, LogbookPage.tsx
+  Logbook: "Carnet de vol",
+  "This year": "Cette année",
+  "In total": "Au total",
+  "{count} flight": "{count} vol",
+  "{count} flights": "{count} vols",
+  "No flights yet": "Aucun vol pour l'instant",
+  "Partial: your first {count} activities only":
+    "Partiel : seulement tes {count} premières activités",
+  "By year": "Par année",
+  Wings: "Voiles",
+  "No wing": "Sans voile",
+  "Hours of a wing count every flight it is linked to in your gear.":
+    "Les heures d'une voile comptent chaque vol auquel elle est liée dans ton matériel.",
+  "Show all takeoffs": "Voir tous les décollages",
+  // The CSV's headings: src/air/logbookExport.ts
+  "Export CSV": "Exporter en CSV",
+  Date: "Date",
+  "Takeoff time": "Heure de décollage",
+  Wing: "Voile",
+  // end of TASK-617
+  // TASK-592 E1: the cheer from the Live map (texts approved 2026-12-08 and 2026-12-20)
+  Cheer: "Encourager",
+  "Bravo!": "Bravo !",
+  "Go!": "Allez !",
+  "Cheer sent": "Encouragement envoyé",
+  "You can cheer again in {minutes} min":
+    "Tu pourras encourager à nouveau dans {minutes} min",
+  // end of TASK-592 E1
+
+  // TASK-628: src/air/preflight.ts, PreflightRow.tsx, PreflightSheet.tsx
+  "Pre-flight check": "Vérifications prévol",
+  "Your own list. MuW does not check your gear.":
+    "Ta propre liste. MuW ne vérifie pas ton matériel.",
+  "Leg and chest straps closed": "Cuissards et ventrale fermés",
+  "Carabiners locked": "Mousquetons verrouillés",
+  "Reserve handle and pin in place": "Poignée et goupille du secours en place",
+  "Helmet strapped": "Casque attaché",
+  "Lines clear, risers untwisted": "Suspentes dégagées, élévateurs non vrillés",
+  "Radio on": "Radio allumée",
+  // end of TASK-628
 };

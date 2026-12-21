@@ -22,6 +22,7 @@ import type { SLEEP_SOURCE, SleepSummary } from "./sleep.ts";
 import type { GymPlanPosted, PLAN_SOURCE } from "./planPosts.ts";
 import type { ROUTINE_SOURCE, StretchRoutinePosted } from "./stretchRoutines.ts";
 import type { RECIPE_SOURCE, RecipePosted } from "./recipePosts.ts";
+import type { PREVENTION_SOURCE, PreventionDone } from "./preventionPosts.ts";
 
 /** A point as [latitude, longitude], WGS84, in that order. */
 export type LatLon = [lat: number, lon: number];
@@ -1676,6 +1677,13 @@ interface DrawingFields {
    */
   recipe?: RecipePosted | null;
   /**
+   * A «Prevention» routine done and posted (TASK-634 part C,
+   * preventionPosts.ts, `source` `prevention`): the zone, the minutes and
+   * the keys of the exercises. Null for any other post; missing from an API
+   * before it, and an app before it never reads it.
+   */
+  prevention?: PreventionDone | null;
+  /**
    * The drawing can be opened by its link on the site, without an account
    * (TASK-455 part C, PostLink): it is for everyone, it has a line, and its
    * owner leaves «Links to my posts» on. The app shows «Share link» only
@@ -2026,7 +2034,8 @@ export type DrawingSource =
   | typeof SLEEP_SOURCE
   | typeof PLAN_SOURCE
   | typeof ROUTINE_SOURCE
-  | typeof RECIPE_SOURCE;
+  | typeof RECIPE_SOURCE
+  | typeof PREVENTION_SOURCE;
 /** Never «Only me»: its photos are on the server only while others see it. */
 export const PHOTO_POST_VISIBILITIES = ["everyone", "followers"] as const;
 export type PhotoPostVisibility = (typeof PHOTO_POST_VISIBILITIES)[number];
@@ -2109,6 +2118,9 @@ interface WithoutRun {
   /** Not a member's recipe posted (TASK-564 part A); missing from an API
    * before it. */
   recipe?: null;
+  /** Not a «Prevention» routine posted (TASK-634 part C); missing from an
+   * API before it. */
+  prevention?: null;
   /** Never: a link shows a line, and it has none. */
   linkable: false;
 }
@@ -3821,6 +3833,7 @@ export * from "./sleep.ts";
 export * from "./planPosts.ts";
 export * from "./stretchRoutines.ts";
 export * from "./recipePosts.ts";
+export * from "./preventionPosts.ts";
 export * from "./together.ts";
 export * from "./gymHistory.ts";
 export * from "./gear.ts";

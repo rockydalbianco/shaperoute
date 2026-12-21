@@ -117,7 +117,8 @@ nell'app.
   dell'avversario se ha MuW) e cosa succede coi minori.
 - Riga nuova nella privacy dell'app e del sito (×5 lingue), App Privacy
   sugli store (video come dato dell'utente se sale sul server), frasi di
-  permesso camera e microfono. Audio: proposta **senza audio** di base.
+  permesso camera e microfono. Audio: l'utente ha scelto **con audio**
+  (2026-12-22).
 - Circoli: molti vietano o regolano le riprese; l'app lo ricorda, non lo
   risolve.
 
@@ -164,7 +165,7 @@ Le «proposte» sono previsioni: nessun codice parte da una previsione.
 | 5 | Chi vede la diretta | chi segui e il gruppo, non tutti | — |
 | 6 | Il video registrato si può pubblicare nel Feed | sì, solo spezzoni corti, con la dichiarazione di consenso | — |
 | 7 | Consenso di chi è ripreso | avviso prima di filmare + dichiarazione prima di pubblicare | — |
-| 8 | Audio | no | — |
+| 8 | Audio | no | **«Con audio»** (2026-12-22): il video si registra con l'audio → permesso microfono, e le voci di altri entrano nella riga di privacy e nel consenso (scelta 7) |
 | 9 | Solo tennis o anche padel / basket | tennis e padel | — |
 | 10 | Android | dopo iPhone | — |
 | 11 | Costo della diretta video: gratis, limitata o a pagamento | da decidere quando c'è il preventivo | — |
@@ -183,7 +184,7 @@ Le «proposte» sono previsioni: nessun codice parte da una previsione.
 ## Dove si riparte
 
 2026-12-22: file scritto; scelta 1 risposta («Sì, così»: A → B → C).
-Prossime, una per volta, quelle che servono alla parte A: 8 (audio),
-9 (quali sport), 10 (Android).
+Scelta 8 risposta («Con audio»). Prossime, una per volta, per la
+parte A: 9 (quali sport), 10 (Android).
 Prima di qualsiasi codice: lista dei file al Coordinatore e verifica di
 quale libreria camera/video c'è già nell'app.

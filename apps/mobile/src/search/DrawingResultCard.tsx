@@ -1,10 +1,14 @@
 import type { LatLon, RunActivity } from "@shaperoute/shared-types";
+import { useMemo, useRef } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
-import { RunDrawing } from "../activities/RunDrawing";
+import { RUN_DRAWING_PAD, RunDrawing } from "../activities/RunDrawing";
 import { isTrackless } from "../activities/snow";
+import { useFeedMap } from "../feed/FeedMaps";
 import { GymTile } from "../gym/GymTile";
+import { bearingOf } from "../map/turnedMap";
 import { isPoolLine, PoolTile } from "../pool/PoolTile";
+import { useSeen } from "../social/scrollSight";
 import { Tap } from "../ui/Tap";
 import { color, font, radius, space } from "../theme/tokens";
 import { distanceLabel } from "../units/format";
@@ -24,14 +28,71 @@ type Props = {
   /** What the run was: a workout at the gym shows its tile and no
    * distance (TASK-385 B0); none, a run. */
   activity?: RunActivity;
+  /** Whose picture of the map lies under the line (TASK-670): the drawing's
+   * id, as «Feed» asks for it; none, the line on the dark. Whoever gives it
+   * names the map's makers once (`CardMapsCredit`). */
+  mapId?: string;
   width: number;
   onPress: () => void;
   testID?: string;
 };
 
+const NO_LINE: LatLon[] = [];
+
+/** Whether a drawing found has a line to lay on a map: not a workout at
+ * the gym, not a swim in a pool. */
+export function hasMapLine(
+  line: readonly LatLon[],
+  activity?: RunActivity | null,
+): boolean {
+  return line.length >= 2 && !isTrackless(activity);
+}
+
+type LineProps = {
+  line: readonly LatLon[];
+  rotationDeg?: number | null;
+  mapId?: string;
+  width: number;
+  height: number;
+};
+
 /**
- * A drawing found (TASK-344): the line in the route's yellow on the dark,
- * its title, who drew it and how long it is. VoiceOver reads the three.
+ * The line of a drawing found, on a picture of the map of where it was run
+ * when `mapId` is given (TASK-670), as a drawing of the profile's grid
+ * (TASK-332): asked for once the card is on screen, and until it comes the
+ * line on the dark as before.
+ */
+function LineOnMap({ line, rotationDeg, mapId, width, height }: LineProps) {
+  const place = useRef<View>(null);
+  const { seen, look } = useSeen(place);
+  // The same list while the line is the same: the picture is asked once.
+  const route = useMemo(() => [...line], [line]);
+  const map = useFeedMap(
+    mapId ?? "",
+    seen && mapId !== undefined ? route : NO_LINE,
+    width,
+    height,
+    RUN_DRAWING_PAD,
+    bearingOf(rotationDeg),
+  );
+  return (
+    <View ref={place} onLayout={look} collapsable={false}>
+      <RunDrawing
+        route={route}
+        track={NO_LINE}
+        width={width}
+        height={height}
+        rotationDeg={rotationDeg}
+        map={map}
+      />
+    </View>
+  );
+}
+
+/**
+ * A drawing found (TASK-344): the line in the route's yellow, on the map of
+ * where it was run when asked (`mapId`, TASK-670), else on the dark; its
+ * title, who drew it and how long it is. VoiceOver reads the three.
  */
 export function DrawingResultCard({
   title,
@@ -40,6 +101,7 @@ export function DrawingResultCard({
   line,
   rotationDeg,
   activity,
+  mapId,
   width,
   onPress,
   testID,
@@ -62,12 +124,12 @@ export function DrawingResultCard({
           // A swim in a pool has no line: its tile (TASK-400 part C).
           <PoolTile width={width} height={width * PREVIEW_RATIO} />
         ) : (
-          <RunDrawing
-            route={[...line]}
-            track={[]}
+          <LineOnMap
+            line={line}
+            rotationDeg={rotationDeg}
+            mapId={mapId}
             width={width}
             height={width * PREVIEW_RATIO}
-            rotationDeg={rotationDeg}
           />
         )}
       </View>

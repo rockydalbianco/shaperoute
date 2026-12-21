@@ -326,4 +326,4 @@ dall'utente quando capita.
 
 ## Riaperto il 2026-12-22
 
-Riaperto su scelta dell'utente («riapri le task chiuse ma non finite»). Lavoro rimasto: il «Try it» 21 km (B4). `site/tools/make_drawings.py` non gira più sui dati di oggi; rimetterlo in piedi ridisegna le rotte di «Try it» e di «Best drawings», cambio visibile da far vedere all'utente prima della copia del sito. Proposta già scritta sopra: la rotta della stessa forma più vicina a 21 km entro 21,5 km. Prima di partire: il Coordinatore conferma se la seconda copia del sito e l'OTA della privacy sono già fatti.
+Riaperto su scelta dell'utente («riapri le task chiuse ma non finite»). Lavoro rimasto: il «Try it» 21 km (B4). `site/tools/make_drawings.py` non gira più sui dati di oggi; rimetterlo in piedi ridisegna le rotte di «Try it» e di «Best drawings», cambio visibile da far vedere all'utente prima della copia del sito. Proposta già scritta sopra: la rotta della stessa forma più vicina a 21 km entro 21,5 km. Verificato il 2026-12-22 nel repository: la seconda copia del sito è fatta (copia del 12-12 da `67c3e8ca`, che contiene `84e9176c`) e la privacy è nell'app dall'OTA 47 (`27e7a88f`). Resta solo B4.

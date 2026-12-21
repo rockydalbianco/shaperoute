@@ -87,7 +87,7 @@ async function shown(runs: Activity[]) {
       <ActivitiesContext.Provider
         value={{ open: jest.fn(), total: runs.length } as unknown as ActivitiesDoor}
       >
-        <Logbook fetchFn={fakeApi(runs)} cascade={0} />
+        <Logbook fetchFn={fakeApi(runs) as unknown as typeof fetch} cascade={0} />
       </ActivitiesContext.Provider>
     </FollowsContext.Provider>,
   );

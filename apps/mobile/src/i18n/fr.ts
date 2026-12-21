@@ -5553,6 +5553,18 @@ export const FR: Table = {
   "You can cheer again in {minutes} min":
     "Tu pourras encourager à nouveau dans {minutes} min",
   // end of TASK-592 E1
+
+  // TASK-628: src/air/preflight.ts, PreflightRow.tsx, PreflightSheet.tsx
+  "Pre-flight check": "Vérifications prévol",
+  "Your own list. MuW does not check your gear.":
+    "Ta propre liste. MuW ne vérifie pas ton matériel.",
+  "Leg and chest straps closed": "Cuissards et ventrale fermés",
+  "Carabiners locked": "Mousquetons verrouillés",
+  "Reserve handle and pin in place": "Poignée et goupille du secours en place",
+  "Helmet strapped": "Casque attaché",
+  "Lines clear, risers untwisted": "Suspentes dégagées, élévateurs non vrillés",
+  "Radio on": "Radio allumée",
+  // end of TASK-628
   // TASK-624 B: the body measurements on the weight page (approved 2026-12-18)
   Measurements: "Mensurations",
   "Waist@@measure": "Tour de taille",

@@ -1,7 +1,7 @@
 # TASK-622 — Il tramonto, prima e durante il volo (parapendio)
 
-**Stato**: In corso · parte 0 (soli documenti) chiusa il 2026-12-18: cinque
-risposte dell'utente, testi approvati; prossima A (via del Coordinatore)
+**Stato**: Done · 2026-12-21: A, B, B2 e C in `main`, interruttore acceso;
+resta l'OTA (Coordinatore, col sì dell'utente), poi la prova in volo
 **Fase**: 5 · **Branch**: `docs/TASK-622-part-0` (parte 0, senza PR: lo
 unisce il Coordinatore nel lotto dei documenti), poi
 `feat/TASK-622-<parte>-…` per ogni parte
@@ -109,6 +109,10 @@ Solo orari e minuti: nessun consiglio, nessun avviso.
    e sotto «Civil dusk 17:07»; dopo il tramonto «–» e sotto «Sunset
    16:32 · Civil dusk 17:07»; in «Ready to fly» «Sunset 16:32 · Civil
    dusk 17:07»; niente alba.
+   **Cambiata il 2026-12-21** sulle foto dal simulatore: dopo il
+   tramonto i due orari non stavano in un riquadro largo metà schermo
+   («Sunset 4:31 PM · Civil…»); l'utente: «Sì, solo crepuscolo» — sotto
+   il «–» solo «Civil dusk 17:06» (parte B2).
 5. **I testi** (2026-12-18): «Sì, approvo» — i 3 testi della tabella
    sotto, scritti per intero nella domanda.
 
@@ -124,7 +128,7 @@ Solo orari e minuti: nessun consiglio, nessun avviso.
 
 Il conto «0:35» non è un testo; il «–» è `NO_VALUE`, già usato.
 
-## Le parti (PR piccole, una alla volta, ognuna «#622N pronta <sha>»)
+## Le parti (PR piccole, una alla volta, ognuna «#NNNN pronta <sha>»)
 
 - **A — il calcolo e la riga in «Ready to fly»**: `air/sun.ts` (tramonto
   e fine del crepuscolo civile per un punto e un giorno, il conto
@@ -175,15 +179,15 @@ Codice (lista mandata al Coordinatore prima del codice):
 
 ## Criteri di accettazione
 
-- [ ] Con l'interruttore spento l'app è uguale a prima.
-- [ ] In «Ready to fly», con la posizione, la riga «Sunset 16:32 · Civil
+- [x] Con l'interruttore spento l'app è uguale a prima.
+- [x] In «Ready to fly», con la posizione, la riga «Sunset 16:32 · Civil
       dusk 17:07» (a Trento il 21 dicembre).
-- [ ] In volo, il riquadro «To sunset» nel catalogo; nessun profilo
+- [x] In volo, il riquadro «To sunset» nel catalogo; nessun profilo
       cambiato da solo; «–» dopo il tramonto.
-- [ ] Nessun suono, nessun colore, nessuna frase di consiglio.
-- [ ] Il calcolo entro un minuto dai valori NOAA nei test; nessuna
+- [x] Nessun suono, nessun colore, nessuna frase di consiglio.
+- [x] Il calcolo entro un minuto dai valori NOAA nei test; nessuna
       libreria nuova; nessuna richiesta al server.
-- [ ] Testi approvati dall'utente nelle cinque lingue.
+- [x] Testi approvati dall'utente nelle cinque lingue.
 
 ## Fuori scope
 
@@ -197,4 +201,31 @@ Codice (lista mandata al Coordinatore prima del codice):
 
 ## Esito
 
-*(a fine task)*
+2026-12-21 · Done. Tutto solo nell'app, nessun server, nessuna libreria
+nuova, nessuna frase della privacy.
+
+- **A** #2368 (`6b5c9af8`): `air/sun.ts` (formula NOAA; nei test entro
+  90 s da timeanddate.com a Trento, Levico Terme, Sydney, Los Angeles;
+  «–» a Tromsø nel sole di mezzanotte e nella notte polare),
+  `SunsetLine.tsx`, la riga in `ReadyToFly.tsx`, testi 1–2. Condizioni
+  del Coordinatore: la posizione si legge solo con l'interruttore acceso e
+  la riga visibile; nulla salvato né mandato (test).
+- **B** #2370: il riquadro «To sunset» (`sunsetWidget.ts`, `toSunset` in
+  `flightLayout.ts` e `FlightWidget.tsx`), testo 3. Un profilo salvato con
+  «toSunset» e l'interruttore spento perde solo quella casella (condizione
+  del Coordinatore; un'app di prima di 622 lo vede non valido e torna ai
+  profili di partenza, senza bloccarsi). «Oggi» è il giorno dell'ora solare
+  del punto, non del fuso del telefono: il test l'ha trovato su un Mac a
+  UTC+11 (un pomeriggio a Levico contava al tramonto del giorno dopo).
+- **Foto dal simulatore** (2026-12-21, iPhone 17, Expo Go con l'ora di
+  Roma, posizione Levico; `out/TASK-622/shots` nella copia principale):
+  «Pronto al decollo» con «Tramonto 16:31 · Fine crepuscolo 17:06», il
+  riquadro prima e dopo il tramonto, il catalogo con «Al tramonto».
+- **B2** #2379 (`229560f5`): dopo il tramonto solo «Civil dusk» sotto il «–» (risposta
+  4 cambiata).
+- **C** #2380 (`24878696`): `SUNSET_ON = true` col sì dell'utente («Sì, accendi»,
+  2026-12-21).
+
+Resta: l'OTA (Coordinatore, col sì dell'utente nella sua sessione); la
+prova dell'utente in volo (riga in «Pronto al decollo» e riquadro «Al
+tramonto» aggiunto a un profilo).

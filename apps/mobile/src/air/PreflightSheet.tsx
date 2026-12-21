@@ -155,6 +155,7 @@ function EditList({ view }: { view: PreflightView }) {
       style={styles.list}
       contentContainerStyle={styles.listInside}
       keyboardShouldPersistTaps="handled"
+      testID="preflight-edit-list"
     >
       {view.items.map((item, n) => (
         <EditRow
@@ -213,9 +214,12 @@ function EditRow({
   const text = itemText(item);
   return (
     <View style={styles.item}>
+      {/* A long line wraps instead of being cut; Return ends the editing. */}
       <TextInput
-        style={styles.input}
+        style={[styles.input, styles.inputLines]}
         defaultValue={text}
+        multiline
+        submitBehavior="blurAndSubmit"
         onEndEditing={(event) => renamePreflightItem(item.id, event.nativeEvent.text)}
         keyboardAppearance={keyboardTone}
         maxLength={PREFLIGHT_TEXT_MAX}
@@ -297,8 +301,11 @@ const styles = StyleSheet.create({
     fontSize: fontSize.body,
     fontWeight: fontWeight.bold,
   },
+  // Shorter than its lines when the sheet is (the keyboard up): it
+  // scrolls, and the «New item» field stays above the keyboard.
   list: {
     flexGrow: 0,
+    flexShrink: 1,
   },
   listInside: {
     gap: space.xs,
@@ -348,6 +355,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     color: color.text,
     fontSize: fontSize.input,
+  },
+  inputLines: {
+    paddingVertical: space.sm,
   },
   glyph: {
     width: MIN_TAP_SIZE,

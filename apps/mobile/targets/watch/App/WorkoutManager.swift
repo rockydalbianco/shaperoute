@@ -23,6 +23,9 @@ final class WorkoutManager: NSObject, ObservableObject {
     /// The distance by moving time, for the pace now and the last
     /// kilometre.
     @Published private(set) var paces = WatchPaces()
+    /// The match's buttons (TASK-552 part F), for a sport with a match;
+    /// kept until the next workout, so its taps go with this one's file.
+    @Published private(set) var matchPad: MatchPad?
 
     /// The sports of the watch, in the app's order; the swim is not one yet.
     let sports: [WatchSport] = (try? WatchSports.offered()) ?? []
@@ -186,6 +189,9 @@ final class WorkoutManager: NSObject, ObservableObject {
             air: sport.activity == "paragliding", waves: sport.waves)
         self.sport = sport
         workout = next
+        matchPad = WatchMatchSport(activity: sport.activity).map {
+            MatchPad(sport: $0, startedAtMs: Self.now())
+        }
         distanceM = 0
         heartRate = nil
         kcal = 0
@@ -324,9 +330,36 @@ final class WorkoutManager: NSObject, ObservableObject {
             UserDefaults.standard.set(zones?.limits, forKey: Self.zonesKey)
         case .route, .routes:
             routes?.receive(message)
+        case let .match(card, _):
+            matchPad?.apply(card)
         default:
             break
         }
+    }
+
+    // MARK: The match from the wrist (TASK-552 part F, ADR-0436)
+
+    /// A button of the match: counted on the wrist at once, sent to the
+    /// phone (now, or as soon as it is near), with a short tap on the wrist.
+    func matchTap(_ key: String) {
+        guard workout != nil, var pad = matchPad,
+            let message = pad.tap(key, id: UUID().uuidString, atMs: Self.now())
+        else {
+            return
+        }
+        matchPad = pad
+        phone.sendMatch(message)
+        WKInterfaceDevice.current().play(.click)
+    }
+
+    /// «Undo»: the wrist's last tap taken back.
+    func matchUndo() {
+        guard var pad = matchPad, let message = pad.undo(at: Self.now()) else {
+            return
+        }
+        matchPad = pad
+        phone.sendMatch(message)
+        WKInterfaceDevice.current().play(.click)
     }
 
     // MARK: The end (TASK-586, ADR-0457)
@@ -350,6 +383,7 @@ final class WorkoutManager: NSObject, ObservableObject {
         let ending = Ending(
             record: record, workout: workout, endedAt: date, session: session,
             builder: builder, routeBuilder: handed.routeBuilder)
+        ending.matchTaps = matchPad?.taps ?? []
         session = nil
         builder = nil
         if ending.session != nil {
@@ -398,11 +432,14 @@ final class WorkoutManager: NSObject, ObservableObject {
     private func deliver(_ ending: Ending, endedAt date: Date) {
         let endedAtMs = Self.ms(date)
         guard
-            let track = ending.record.takeTrack(
+            var track = ending.record.takeTrack(
                 endedAtMs: endedAtMs, movingMs: ending.workout.movingMs(at: endedAtMs))
         else {
             return
         }
+        // The match's taps (TASK-552 part F): the phone counts them at the
+        // match's end when it did not record the match itself.
+        track.matchTaps = Array(ending.matchTaps.suffix(WatchTrack.maxMatchTaps))
         phone.sendTrack(track)
     }
 
@@ -680,6 +717,8 @@ private final class Ending {
     let session: HKWorkoutSession?
     let builder: HKLiveWorkoutBuilder?
     private var routeBuilder: HKWorkoutRouteBuilder?
+    /// The match's taps on the wrist (TASK-552 part F), for the file.
+    var matchTaps: [MatchTapRecord] = []
 
     init(
         record: WorkoutRecord, workout: Workout, endedAt: Date, session: HKWorkoutSession?,

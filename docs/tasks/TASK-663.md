@@ -157,7 +157,7 @@ Le «proposte» sono previsioni: nessun codice parte da una previsione.
 
 | # | Scelta | Proposta | Risposta |
 |---|--------|----------|----------|
-| 1 | Ordine delle parti | A → B → C, poi D ed E se ha senso | chiesta il 2026-12-22, in attesa |
+| 1 | Ordine delle parti | A → B → C, poi D ed E se ha senso | **«Sì, così»** (2026-12-22): A → B → C |
 | 2 | Cosa si promette sulla palla fuori | «aiuto con replay», mai «arbitro» | — |
 | 3 | Palla fuori: in tempo reale o a fine partita | a fine partita | — |
 | 4 | Diretta: video o solo punteggio all'inizio | solo punteggio | — |
@@ -182,7 +182,8 @@ Le «proposte» sono previsioni: nessun codice parte da una previsione.
 
 ## Dove si riparte
 
-2026-12-22: file scritto, scelta 1 chiesta all'utente. Dopo la risposta:
-aggiornare la tabella, poi le scelte della parte scelta, una per volta.
+2026-12-22: file scritto; scelta 1 risposta («Sì, così»: A → B → C).
+Prossime, una per volta, quelle che servono alla parte A: 8 (audio),
+9 (quali sport), 10 (Android).
 Prima di qualsiasi codice: lista dei file al Coordinatore e verifica di
 quale libreria camera/video c'è già nell'app.

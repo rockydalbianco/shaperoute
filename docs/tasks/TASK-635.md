@@ -192,6 +192,19 @@ site/privacy/**                           (a turno)
   Promemoria su iOS e `READ_CALENDAR` / `WRITE_CALENDAR` su Android. Le chiavi
   del calendario vanno scritte a mano in `app.json` (`ios.infoPlist`).
 
+- **Anche Android** (scelta dell'utente, 2026-12-22, «Anche Android», alla
+  proposta «solo iPhone nella 1.3.0»): la funzione vale su tutte e due le
+  piattaforme. Nel manifest Android entrano `READ_CALENDAR` e
+  `WRITE_CALENDAR`, scritti a mano in `app.json` (`android.permissions`).
+  Su Android il calendario «MuW» è un calendario locale del telefono. Non è
+  mai stato provato su un telefono vero: la prova qui sotto va fatta prima
+  che la build Android arrivi al pubblico.
+- **Promemoria su iOS**: il binario di expo-calendar contiene comunque le
+  API dei Promemoria; per non rischiare ITMS-90683 al caricamento si mettono
+  a mano anche `NSRemindersUsageDescription` e
+  `NSRemindersFullAccessUsageDescription`, col testo approvato dall'utente.
+  MuW non chiede mai quell'accesso: la frase non compare.
+
 ### Prova sul telefono (TestFlight) — per l'utente
 
 1. Impostazioni › «Apps and devices»: c'è la voce «Calendar», spenta.
@@ -214,6 +227,14 @@ site/privacy/**                           (a turno)
     poi accendi l'interruttore in MuW: compare la frase che manda alle
     Impostazioni e l'interruttore resta spento. L'app non cade.
 12. Chiudi e riapri l'app più volte: gli eventi non si moltiplicano.
+
+### Prova su un telefono Android
+
+1. Accendi «Add to calendar»: Android chiede il permesso del calendario.
+2. Google Calendar (o l'app calendario del telefono) › elenco dei
+   calendari: c'è «MuW»; se è nascosto, si può mostrare.
+3. Passi 4–12 della prova iPhone, uguali.
+4. Permesso negato due volte: compare la frase che manda alle Impostazioni.
 
 ## Fuori scope
 

@@ -152,8 +152,9 @@ describe("«Privacy» is final, approved by the user (TASK-237 D)", () => {
     // at the start of a round (TASK-552 part C2).
     // Redated for «Who was there» (TASK-612), the water in «Nutrition»
     // (TASK-611) and the heart rate of a match indoors (TASK-552 B6b).
+    // Redated for the body measurements kept on the phone (TASK-624).
     expect(content.privacy.updated).toMatch(
-      /^21 December 2026$|^21 dicembre 2026$|^21\. Dezember 2026$|^21 décembre 2026$|^21 de diciembre de 2026$/,
+      /^22 December 2026$|^22 dicembre 2026$|^22\. Dezember 2026$|^22 décembre 2026$|^22 de diciembre de 2026$/,
     );
   });
 
@@ -517,26 +518,26 @@ test("«Privacy» says a saved flight counts, without a name, in the history of 
   }
 });
 
-test("«Privacy» says the weigh-ins stay on the phone, with the account signed in, and go when it is deleted (TASK-489 K1)", () => {
+test("«Privacy» says the weigh-ins and the body measurements stay on the phone, with the account signed in, and go when it is deleted (TASK-489 K1, TASK-624)", () => {
   const weighIns: Record<Language, [RegExp, RegExp]> = {
     en: [
-      /your weigh-ins, your goal weight and your milestones are kept on your phone only/,
+      /your weigh-ins, your body measurements, your goal weight and your milestones are kept on your phone only/,
       /deleted from this phone when you delete the account/,
     ],
     it: [
-      /le tue pesate, il tuo peso obiettivo e le tue tappe restano solo sul tuo telefono/,
+      /le tue pesate, le tue misure del corpo, il tuo peso obiettivo e le tue tappe restano solo sul tuo telefono/,
       /si cancellano da questo telefono quando elimini l'account/,
     ],
     de: [
-      /deine Wiegungen, dein Zielgewicht und deine Etappen bleiben nur auf deinem Handy/,
+      /deine Wiegungen, deine Körpermaße, dein Zielgewicht und deine Etappen bleiben nur auf deinem Handy/,
       /von diesem Handy gelöscht, wenn du das Konto in der App löschst/,
     ],
     fr: [
-      /tes pesées, ton poids objectif et tes étapes restent uniquement sur ton téléphone/,
+      /tes pesées, tes mensurations, ton poids objectif et tes étapes restent uniquement sur ton téléphone/,
       /effacés de ce téléphone quand tu supprimes le compte/,
     ],
     es: [
-      /tus pesadas, tu peso objetivo y tus etapas se guardan solo en tu teléfono/,
+      /tus pesadas, tus medidas corporales, tu peso objetivo y tus etapas se guardan solo en tu teléfono/,
       /se borran de este teléfono cuando eliminas la cuenta/,
     ],
   };

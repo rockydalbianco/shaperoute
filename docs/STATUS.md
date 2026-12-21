@@ -103,10 +103,6 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   dell'utente): il blocco di ~1,7 s dopo l'animazione intera (2 aperture
   su 5 nel simulatore) non è mai stato controllato sull'iPhone; va
   misurato sulla build di oggi. File: — · `tasks/TASK-500.md`
-- **TASK-606 — Le prove dell'API dentro il limite** · riaperto il
-  2026-12-22 (scelta dell'utente): `timeout-minutes` da 35 a 25 in una PR
-  sua, dopo una settimana di giri di `main` (dal 12-16), se la parte
-  peggiore resta sotto ~16 minuti. File: — · `tasks/TASK-606.md`
 - **TASK-630 — «My setup»: una nota fissa per esercizio della palestra** ·
   nessuna ADR (solo sul telefono, per account); parte 0 chiusa il 2026-12-21;
   A (#2392, riga in «History») in `main` 50f22f2b, spenta. Prossimo: B

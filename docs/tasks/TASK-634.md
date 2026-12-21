@@ -255,6 +255,47 @@ Deciso dall'agente su delega, dopo aver letto il codice:
 | H17 | Fire hydrant | On all fours, lift one bent knee out to the side. Keep your hips square. | A quattro zampe, solleva di lato un ginocchio piegato. Il bacino resta fermo. | Im Vierfüßlerstand ein gebeugtes Knie zur Seite heben. Das Becken bleibt gerade. | À quatre pattes, lève un genou plié sur le côté. Le bassin reste droit. | A cuatro patas, levanta una rodilla doblada hacia un lado. La cadera no se mueve. |
 | H18 | Single-leg glute bridge | On your back, one knee bent, the other leg straight. Lift your hips, then lower slowly. | Sulla schiena, un ginocchio piegato, l'altra gamba tesa. Solleva il bacino, poi scendi piano. | Auf dem Rücken, ein Knie gebeugt, das andere Bein gestreckt. Heb die Hüfte, dann langsam senken. | Sur le dos, un genou plié, l'autre jambe tendue. Soulève le bassin, puis redescends lentement. | Boca arriba, una rodilla doblada y la otra pierna estirada. Sube la cadera y baja despacio. |
 
+## Parte C — come si costruisce (2026-12-22, deciso dall'agente su delega)
+
+Modello: il post della routine di stretching (`routine_posts.py`,
+migrazione 0100) e quello della ricetta (0106): **un disegno senza corsa**
+che porta i suoi dati in una colonna `jsonb` di `drawings`. Niente tabella
+nuova e niente sport nuovo: reazioni, commenti, segnalazioni, blocchi e
+«nascondi» valgono come per ogni disegno; non conta per gioco, sfide,
+badge e totali del profilo (che partono dalle corse).
+
+- **Migrazione `0131_prevention_posts.sql`**: `drawings.prevention jsonb`
+  senza default + check `NOT VALID` (esclusiva con `run_id`,
+  `sleep_night_id`, `plan`, `stretch_routine`, `recipe`; pubblicata;
+  oggetto).
+- **Dato**: `{"zone": shoulder|knee|lowerBack|ankle|hip, "minutes": 1–60,
+  "exercises": [chiavi, 1–12, ^[A-Za-z0-9_]{1,40}$]}`. Le chiavi sono
+  quelle dell'app (`prevention/zones.ts`): il server non le conosce una per
+  una, controlla solo la forma. Nessun campo sul dolore o sulla salute.
+- **Rotte** (`prevention_posts.py`, nuovo): `PUT /me/prevention-posts/{key}`
+  (la prima volta crea e pubblica; rimandata, cambia solo riga e
+  visibilità; 409 se la chiave è di un altro post), `GET` e `DELETE` lo
+  stesso indirizzo. Visibilità come gli altri post senza corsa:
+  `everyone` o `followers` (l'app nella parte D manda quella dei post
+  dell'utente; con «Solo io» non pubblica).
+- **Lettura**: `source = "prevention"` e campo `prevention` nel disegno
+  (`drawings.py`); tipo di lettura nuovo `prevention` in `reads.py` /
+  `fixtures/reads.json`: un'app che non lo dichiara non riceve questi post
+  (quindi le app di oggi non li vedono come post vuoti).
+- **File esistenti da toccare (a turno)**: `services/api/shaperoute_api/`
+  `app.py` (2 righe), `drawings.py` (~8), `photo_posts.py` (2),
+  `reads.py` (~10), `tests/test_reads.py`; `packages/shared-types/`
+  `src/index.ts`, `fixtures/reads.json`. `schemas.py` non si tocca.
+- **File nuovi**: la migrazione, `prevention_posts.py`,
+  `tests/test_prevention_posts.py`, `shared-types/src/preventionPosts.ts`,
+  `fixtures/prevention-post-request.json`, `my-prevention-post.json`,
+  `test/preventionPosts.test.ts`.
+- **Docs** (ramo docs): `API.md` «Prevention posts», `DATABASE.md`,
+  precisazione ad ADR-0481.
+- Passo sul server (migrazione 0131) col sì dell'utente, chiesto dal
+  Coordinatore; finché l'app non manda niente (parte D, spenta) le rotte
+  restano inusate.
+
 ## Criteri di accettazione (parte 0)
 
 - [x] D6 e D7 hanno la risposta dell'utente scritta in tabella.

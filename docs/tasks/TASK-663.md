@@ -4,7 +4,8 @@
 nessuna parte di codice approvata
 **Fase**: 5 · **Branch**: `docs/TASK-663-part-0` (parte 0, senza PR: lo
 unisce il Coordinatore nel lotto dei documenti)
-**ADR**: nessuna riservata. Si chiede al Coordinatore quando una scelta
+**ADR**: **ADR-0488** (2026-12-22, dal Coordinatore): il video resta sul
+telefono, `expo-camera` + `expo-video`. Per altre scelte tecniche: Si chiede al Coordinatore quando una scelta
 tecnica è presa (prossima libera al 2026-12-22: ADR-0485). Nessuna
 migrazione riservata (prossima libera 0133).
 **Nativo sì**: camera, registrazione a schermo spento o app in secondo
@@ -321,6 +322,7 @@ Le «proposte» sono previsioni: nessun codice parte da una previsione.
 ## File toccati (parte 0)
 
 - `docs/tasks/TASK-663.md` (nuovo)
+- `docs/DECISIONS.md` (voce ADR-0488 e la sua riga nell'indice)
 
 ## Criteri di accettazione (parte 0)
 

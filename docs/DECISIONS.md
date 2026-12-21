@@ -735,8 +735,53 @@ lasciando le righe d'indice.
 - ADR-0397, precisazione 12 (TASK-624) — Le misure del corpo accanto al peso: vita, fianchi, petto, braccio e coscia in centimetri, una per giorno, in un file per account sul telefono (`body-measurements.json`, `ownedKept`, cancellato con l'account), mai al server, mai nel Feed né nel profilo; nessun obiettivo; grafico riusato da K1; interruttore spento · 2026-12-18 · Attiva
 - ADR-0478 — I passaggi in auto per l'uscita di gruppo (TASK-626): una riga per persona e uscita (`group_run_rides`, migrazione 0129: «drive» con 0–8 posti o «need»), solo per i membri del gruppo che vanno; nessun luogo, nessuna prenotazione, nessuna push nuova, ci si accorda nella chat del gruppo; le righe vanno con «Not going» e con l'uscita dal gruppo; spento di default · 2026-12-21 · Accettata
 - ADR-0388, precisazione (TASK-625) — «My thermals»: le termiche dei voli tenuti sul telefono calcolate una volta per volo in `my-thermals.json`, solo ≥ +0,5 m/s, unite entro 150 m (salita pesata sulla durata, quota d'uscita media, volte, ultima data), al più 300 punti entro 30 km sulla mappa del volo; bottone a spirale, spento la prima volta; niente al server, nessun consiglio, interruttore spento · 2026-12-21 · Attiva
+- ADR-0488 — Il video della partita resta sul telefono (TASK-663): si registra con `expo-camera` (con audio) e si riguarda con `expo-video`, due dipendenze native approvate dall'utente; il punteggio non è nel file ma in segnalibri (momento + punteggio) tenuti accanto, mostrati sopra il video dentro MuW; i punti si possono segnare dopo; nessun video al server; tutto dietro `MATCH_FILM_ON` · 2026-12-22 · Attiva
 
 ## Voci nuove
+
+## ADR-0488 — Il video della partita resta sul telefono: si registra con `expo-camera`, si riguarda con `expo-video`
+
+**Stato**: Accettata · 2026-12-22 · TASK-663. Numero dal Coordinatore
+(fork 7). Scelte di prodotto dell'utente del 2026-12-22
+(`tasks/TASK-663.md`, scelte 1, 8, 9, 10, 12, 13, 14, 15); il resto deciso
+dall'agente su delega dell'utente.
+
+**Contesto**: l'utente vuole mettere il telefono dietro il campo e filmare
+la partita di tennis o padel, col punteggio toccato dal polso. L'app non
+ha nulla che registri o riproduca video (solo `expo-image-picker` per una
+foto). Il video in diretta è un'altra regola: ADR-0486 (TASK-667), link
+esterno; MuW non riceve né conserva video (ADR-0469, punti 4 e 5).
+
+**Decisione**:
+- **Il file video resta sul telefono.** Nessuna rotta dell'API lo riceve,
+  nessuna copia sul server. Al server arriva, come oggi, solo la partita
+  (`/me/court-matches`). Cancellare la partita o il video toglie il file.
+- **Due dipendenze nuove, approvate dall'utente**: `expo-camera` per
+  registrare (con audio, scelta 8) ed `expo-video` per riguardare. Sono
+  native: spostano l'impronta, entrano con un taglio nativo, e fino ad
+  allora le parti che le usano restano in bozza. `expo-camera` è una riga
+  sola condivisa con chi altro la chiede (489 G2), e la frase del permesso
+  camera è una sola per tutta l'app.
+- **Il punteggio non è nel file.** Ogni tocco (watch o telefono) diventa
+  un **segnalibro**: il momento del video e il punteggio in quel momento,
+  tenuti accanto al file. Riguardando dentro MuW il punteggio sta sopra il
+  video e si salta da un segnalibro all'altro (scelta 14). Il file col
+  punteggio stampato è una parte dopo.
+- **I punti si possono segnare dopo**, riguardando: stessa struttura dei
+  segnalibri, stesso punteggio dei tocchi dal vivo. Serve ad Android, dove
+  il polso non ha la partita, e all'iPhone senza Apple Watch (scelta 13).
+- **Logica separata dal nativo**: `apps/mobile/src/matchFilm/` ha lo stato
+  e lo store senza importare né `expo-camera` né `expo-video` (parte A1),
+  così si prova con test deterministici e si unisce prima del taglio
+  nativo. Tutto dietro `MATCH_FILM_ON`, spento.
+- **L'AI non c'entra** in questa parte: nessun riconoscimento. La prova
+  «palla fuori» (parte C) avrà la sua voce.
+
+**Conseguenze**: un'ora di video occupa gigabyte sul telefono dell'utente:
+prima di filmare l'app guarda lo spazio libero e non parte se non basta.
+La frase del microfono non può più dire «MuW never records sound»: testi
+nuovi approvati il 2026-12-22, riga di privacy e App Privacy da allineare
+prima dell'accensione (parte A4, sì dell'utente).
 
 ## ADR-0388, precisazione (TASK-617) — Il libretto di volo dai numeri che l'API dà già
 

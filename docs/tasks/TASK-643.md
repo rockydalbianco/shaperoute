@@ -120,6 +120,9 @@ l'adattamento delle schede (488) lavorano sui suoi pesi veri.
    volta (ognuna esporta tutto lo storico in un file solo); in «Apps and
    devices» una riga «From Strong or Hevy» sotto «From a file»; prima di
    importare un'anteprima con i conti e «Import».
+   **Risposta dell'utente (2026-12-22): «Sì»** — Strong e Hevy, il loro
+   CSV, un file per volta; riga «From Strong or Hevy» sotto «From a file»
+   in «Apps and devices»; anteprima coi conti, poi «Import».
 2. **Chi li vede, cosa contano.** Proposta: solo in «My activities», con
    «Imported»; nessun post, mai nel Feed, nessuna notifica; come un
    allenamento scritto a mano: contano per «Last time», «History», il

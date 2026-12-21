@@ -188,3 +188,7 @@ test toccati, `tsc` e le guardie dei testi; la suite intera in CI.
    richiesta di vento per la fila: il vento resta sulla scheda.
 5. **Fila vuota** (2026-12-22): «Sì, nessuna fila» — senza preferiti la
    fila non c'è e la mappa resta com'è oggi; il testo 5 esce dalla tabella.
+6. **Decollo tolto da OSM** (2026-12-22): «Sì, resta con la riga» — resta
+   nella fila col nome salvato; toccato, la mappa va al punto salvato e la
+   scheda (404 da `GET /flying-sites/{id}`) mostra il testo 6 e la stella
+   per toglierlo.

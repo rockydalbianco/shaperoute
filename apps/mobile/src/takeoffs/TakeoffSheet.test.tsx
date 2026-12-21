@@ -3,6 +3,7 @@ import detail from "@shaperoute/shared-types/fixtures/flying-site.json";
 import type { FlyingSite, FlyingSiteDetail } from "@shaperoute/shared-types";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 
+import { setCurrentOwner } from "../account/currentOwner";
 import { answers } from "../account/testing";
 import {
   barShares,
@@ -11,6 +12,22 @@ import {
   siteName,
   TakeoffSheet,
 } from "./TakeoffSheet";
+import { forgetMyTakeoffs, myTakeoffs, NO_FLYING_SITE, pressStar } from "./myTakeoffs";
+
+jest.mock("expo-secure-store", () =>
+  jest
+    .requireActual<typeof import("../account/testing")>("../account/testing")
+    .memorySecureStore(),
+);
+jest.mock("expo-file-system", () => jest.requireActual("../match/memoryFiles.testing"));
+
+const { files } = jest.requireMock<{ files: Map<string, string> }>("expo-file-system");
+
+beforeEach(() => {
+  files.clear();
+  setCurrentOwner(null);
+  forgetMyTakeoffs();
+});
 
 const API = "http://api";
 const site = (detail as FlyingSiteDetail).site;
@@ -209,4 +226,105 @@ test("a landing shows no wind, even with the switch on", async () => {
   expect(await screen.findByText("Takeoffs above")).toBeTruthy();
   expect(screen.queryByTestId("takeoff-wind")).toBeNull();
   expect(fetchFn).toHaveBeenCalledTimes(1);
+});
+
+// TASK-639: the star of «My takeoffs», behind its switch.
+const GONE = {
+  error: {
+    code: "http_error",
+    message: NO_FLYING_SITE,
+    suggested_distance_m: null,
+  },
+};
+const LANDING = {
+  site: { ...near[0], away_m: null },
+  near: [{ ...site, away_m: 2717 }],
+  attribution: "©",
+};
+
+function sheet(fetchFn: jest.Mock, siteId: number, starOn: boolean) {
+  return render(
+    <TakeoffSheet
+      siteId={siteId}
+      baseUrl={API}
+      onClose={jest.fn()}
+      onDismiss={jest.fn()}
+      fetchFn={fetchFn}
+      windOn={false}
+      starOn={starOn}
+    />,
+  );
+}
+
+test("with the star's switch off, no star and nothing read or written", async () => {
+  const fetchFn = answers({ status: 200, body: detail }, { status: 200, body: history });
+  await sheet(fetchFn as jest.Mock, 101, false);
+  expect(await screen.findByText("Monte Prova")).toBeTruthy();
+  expect(screen.queryByTestId("my-takeoff-star")).toBeNull();
+  expect(files.size).toBe(0);
+});
+
+test("with the switch on, a takeoff has the star, and it keeps the takeoff", async () => {
+  const fetchFn = answers({ status: 200, body: detail }, { status: 200, body: history });
+  await sheet(fetchFn as jest.Mock, 101, true);
+  await fireEvent.press(await screen.findByTestId("my-takeoff-star"));
+  expect(myTakeoffs()).toEqual([
+    { id: site.id, name: "Monte Prova", lat: site.lat, lon: site.lon },
+  ]);
+  expect(screen.queryByTestId("my-takeoffs-full")).toBeNull();
+});
+
+test("a landing has no star, even with the switch on", async () => {
+  const fetchFn = answers({ status: 200, body: LANDING });
+  await sheet(fetchFn as jest.Mock, 102, true);
+  expect(await screen.findByText("Takeoffs above")).toBeTruthy();
+  expect(screen.queryByTestId("my-takeoff-star")).toBeNull();
+});
+
+test("with ten kept, the star says so under the title", async () => {
+  for (let id = 1; id <= 10; id += 1) {
+    pressStar({ id, name: `Site ${id}`, lat: 46, lon: 11 });
+  }
+  const fetchFn = answers({ status: 200, body: detail }, { status: 200, body: history });
+  await sheet(fetchFn as jest.Mock, 101, true);
+  await fireEvent.press(await screen.findByTestId("my-takeoff-star"));
+  expect(screen.getByText("You can keep up to 10 takeoffs.")).toBeTruthy();
+  expect(myTakeoffs()).toHaveLength(10);
+});
+
+test("a kept takeoff takes the name OpenStreetMap gives now", async () => {
+  pressStar({ id: site.id, name: "Old name", lat: 45, lon: 10 });
+  const fetchFn = answers({ status: 200, body: detail }, { status: 200, body: history });
+  await sheet(fetchFn as jest.Mock, 101, true);
+  expect(await screen.findByText("Monte Prova")).toBeTruthy();
+  expect(myTakeoffs()).toEqual([
+    { id: site.id, name: "Monte Prova", lat: site.lat, lon: site.lon },
+  ]);
+});
+
+test("a kept takeoff no longer on OpenStreetMap: its name, the line, the star to take it out", async () => {
+  pressStar({ id: 101, name: "Panarotta", lat: 46.04, lon: 11.31 });
+  const fetchFn = answers({ status: 404, body: GONE });
+  await sheet(fetchFn as jest.Mock, 101, true);
+  expect(await screen.findByTestId("takeoff-sheet-gone")).toBeTruthy();
+  expect(screen.getByText("Panarotta")).toBeTruthy();
+  expect(screen.getByText("This takeoff is no longer on OpenStreetMap.")).toBeTruthy();
+  expect(screen.queryByTestId("takeoff-retry")).toBeNull();
+  await fireEvent.press(screen.getByTestId("my-takeoff-star"));
+  expect(myTakeoffs()).toEqual([]);
+});
+
+test("a site that is gone but not kept, or a network error, is a plain failure", async () => {
+  const fetchFn = answers({ status: 404, body: GONE });
+  await sheet(fetchFn as jest.Mock, 101, true);
+  expect(await screen.findByTestId("takeoff-retry")).toBeTruthy();
+  expect(screen.queryByText("This takeoff is no longer on OpenStreetMap.")).toBeNull();
+});
+
+test("a kept takeoff that does not load for another reason is never called gone", async () => {
+  pressStar({ id: 101, name: "Panarotta", lat: 46.04, lon: 11.31 });
+  const fetchFn = answers({ status: 500 });
+  await sheet(fetchFn as jest.Mock, 101, true);
+  expect(await screen.findByTestId("takeoff-retry")).toBeTruthy();
+  expect(screen.queryByTestId("takeoff-sheet-gone")).toBeNull();
 });

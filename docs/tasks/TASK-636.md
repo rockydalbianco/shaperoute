@@ -89,6 +89,12 @@ Task file, nomi, guide, testi a lotti. Nessun codice.
   sta nella PR di codice).
 - Ordine di uscita: main → passo sul server → OTA (sì dell'utente per
   ciascuno).
+- Coordinatore, 2026-12-22: TASK-634 aggiunge due esercizi (rotazione
+  interna ed esterna, dopo `face_pull`; conteggi dei test 106→108) nella
+  PR #2403, che entra in main solo subito prima del passo 54. La parte C
+  parte da `feat/TASK-634-a-shoulder-rotations` (o da main dopo #2403),
+  mai dal main di prima; il turno catalogo si chiede prima di toccare i
+  file; anche la PR di C si unisce solo subito prima di un passo server.
 
 ## Criteri di accettazione
 

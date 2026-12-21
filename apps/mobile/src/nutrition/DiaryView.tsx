@@ -41,6 +41,9 @@ import {
   withPortion,
 } from "./plan";
 import { TargetSheet } from "./TargetSheet";
+import { dayKindOf, dayTargetOf, kindByRule, trainsBy } from "./trainingDay";
+import { dayKindName, markAsOther } from "./trainingDayTexts";
+import { TRAINING_TARGET_ON } from "./trainingTargetOn";
 import { useDayEnergy } from "./useDayEnergy";
 import {
   canWriteMealAsDayBefore,
@@ -49,6 +52,7 @@ import {
   writeDay,
   writeDayAsPlanned,
   writeMealAsDayBefore,
+  writeDayKind,
   writeTarget,
 } from "./useNutrition";
 import { Celebration } from "./Celebration";
@@ -121,6 +125,13 @@ type Open = { meal: Meal; index: number | null; photo?: boolean };
  * written. «My daily target» is there only if the user wrote one, with
  * what is «Left» of it.
  *
+ * Since TASK-647, off until TRAINING_TARGET_ON: with a second number of the
+ * user's, «On training days», the line says the kind of the day («Training
+ * day · 2400 kcal (set by you)») and counts that day's number, «Left» and
+ * the ring too; a tap under it («Mark as rest day») changes the kind of
+ * that day only. A day with an activity other than a walk is a training
+ * day (trainingDay.ts).
+ *
  * «Eaten as planned» writes the whole day as the plan has it for that day
  * of the week. It is offered while the day has nothing written, so that it
  * never takes away what the user wrote by hand.
@@ -163,8 +174,13 @@ export function DiaryView({ today, now, onLogIn }: Props) {
 
   const meals = nutrition.mealsOn(day);
   const eaten = intakeOf(meals);
-  const target = nutrition.settings.target;
-  const left = leftKcal(target, eaten?.kcal ?? null);
+  const { target, trainingTarget, dayKinds } = nutrition.settings;
+  // «On training days» (TASK-647): the kind of the day, and its target.
+  const twoTargets = TRAINING_TARGET_ON && target !== null && trainingTarget !== null;
+  const trains = trainsBy(energy.activities, energy.others);
+  const kind = dayKindOf(day, trains, dayKinds);
+  const dayTarget = twoTargets ? dayTargetOf(target, trainingTarget, kind) : target;
+  const left = leftKcal(dayTarget, eaten?.kcal ?? null);
   const balance = balanceOf(eaten?.kcal ?? null, energy);
   const usedKcal = energy.used?.used ?? null;
   const used = usedKcal === null ? "—" : String(usedKcal);
@@ -261,7 +277,7 @@ export function DiaryView({ today, now, onLogIn }: Props) {
 
       <View style={styles.card}>
         <View style={styles.top}>
-          <EnergyRings shares={ringShares(eaten?.kcal ?? null, usedKcal, target)} />
+          <EnergyRings shares={ringShares(eaten?.kcal ?? null, usedKcal, dayTarget)} />
           <View style={styles.numbers}>
             <Figure
               label={t("Eaten")}
@@ -314,7 +330,7 @@ export function DiaryView({ today, now, onLogIn }: Props) {
           accessibilityRole="button"
           testID="diary-target"
         >
-          {target === null || left === null ? (
+          {dayTarget === null || left === null ? (
             <Text style={styles.link}>{t("Set my daily target")}</Text>
           ) : (
             <>
@@ -324,7 +340,9 @@ export function DiaryView({ today, now, onLogIn }: Props) {
                 style={[styles.targetText, styles.targetName]}
                 testID="diary-target-name"
               >
-                {`${t("My daily target")} ${target} ${KCAL} ${t("(set by you)")}`}
+                {twoTargets
+                  ? `${dayKindName(kind)} · ${dayTarget} ${KCAL} ${t("(set by you)")}`
+                  : `${t("My daily target")} ${dayTarget} ${KCAL} ${t("(set by you)")}`}
               </Text>
               <Text style={styles.targetText} testID="diary-left">
                 {`${t("Left")} ${left} ${KCAL}`}
@@ -332,6 +350,27 @@ export function DiaryView({ today, now, onLogIn }: Props) {
             </>
           )}
         </Tap>
+        {twoTargets && (
+          <Tap
+            style={styles.dayKind}
+            onPress={() => {
+              if (
+                writeDayKind(
+                  day,
+                  kind === "training" ? "rest" : "training",
+                  kindByRule(trains),
+                  at,
+                )
+              ) {
+                selectionFeel();
+              }
+            }}
+            accessibilityRole="button"
+            testID="diary-day-kind"
+          >
+            <Text style={styles.dayKindText}>{markAsOther(kind)}</Text>
+          </Tap>
+        )}
       </View>
 
       {asPlanned && (
@@ -419,8 +458,9 @@ export function DiaryView({ today, now, onLogIn }: Props) {
       <TargetSheet
         visible={targetOpen}
         target={target}
-        onTarget={(kcal, fromEstimate) => {
-          writeTarget(kcal, fromEstimate);
+        trainingTarget={trainingTarget}
+        onTarget={(kcal, fromEstimate, training) => {
+          writeTarget(kcal, fromEstimate, training);
           setTargetOpen(false);
         }}
         onClose={() => setTargetOpen(false)}
@@ -595,6 +635,17 @@ const styles = StyleSheet.create({
   },
   targetName: {
     flexShrink: 1,
+  },
+  // «Mark as rest day» (TASK-647): under the line of the target.
+  dayKind: {
+    alignSelf: "flex-start",
+    justifyContent: "center",
+    minHeight: MIN_TAP_SIZE,
+  },
+  dayKindText: {
+    ...font.small,
+    color: color.text,
+    textDecorationLine: "underline",
   },
   link: {
     ...font.body,

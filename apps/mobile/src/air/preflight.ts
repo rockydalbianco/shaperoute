@@ -175,6 +175,115 @@ export function clearPreflightTicks(list: KeptList<PreflightState> = kept): void
   set({ ...state, ticked: [] }, list);
 }
 
+/** The most letters of a line the pilot writes. */
+export const PREFLIGHT_TEXT_MAX = 60;
+
+function cleaned(text: string): string {
+  return text.trim().replace(/\s+/g, " ").slice(0, PREFLIGHT_TEXT_MAX);
+}
+
+function setItems(
+  state: PreflightState,
+  items: PreflightItem[],
+  list: KeptList<PreflightState>,
+): void {
+  set({ ...state, items }, list);
+}
+
+/**
+ * Adds a line the pilot wrote at the end of the list (part B, the user's
+ * answer 2). False with nothing written, or with the list full.
+ */
+export function addPreflightItem(
+  text: string,
+  list: KeptList<PreflightState> = kept,
+): boolean {
+  const state = preflightState(list);
+  const items = itemsOf(state);
+  const words = cleaned(text);
+  if (words === "" || items.length >= PREFLIGHT_MAX) {
+    return false;
+  }
+  const taken = new Set(items.map((item) => item.id));
+  let n = 1;
+  while (taken.has(`own-${n}`)) {
+    n += 1;
+  }
+  setItems(state, [...items, { id: `own-${n}`, text: words, own: true }], list);
+  return true;
+}
+
+/** Takes a line away, and its tick with it. */
+export function removePreflightItem(
+  id: string,
+  list: KeptList<PreflightState> = kept,
+): void {
+  const state = preflightState(list);
+  const items = itemsOf(state);
+  if (!items.some((item) => item.id === id)) {
+    return;
+  }
+  set(
+    {
+      ...state,
+      items: items.filter((item) => item.id !== id),
+      ticked: state.ticked.filter((one) => one !== id),
+    },
+    list,
+  );
+}
+
+/** One place up (-1) or down (+1); nothing past either end. */
+export function movePreflightItem(
+  id: string,
+  by: -1 | 1,
+  list: KeptList<PreflightState> = kept,
+): void {
+  const state = preflightState(list);
+  const items = [...itemsOf(state)];
+  const from = items.findIndex((item) => item.id === id);
+  const to = from + by;
+  if (from < 0 || to < 0 || to >= items.length) {
+    return;
+  }
+  [items[from], items[to]] = [items[to], items[from]];
+  setItems(state, items, list);
+}
+
+/**
+ * The pilot's own words for a line. A default rewritten is the pilot's
+ * from then on, shown as written in every language; the words it already
+ * had, or none, change nothing.
+ */
+export function renamePreflightItem(
+  id: string,
+  text: string,
+  list: KeptList<PreflightState> = kept,
+): void {
+  const state = preflightState(list);
+  const items = itemsOf(state);
+  const at = items.findIndex((item) => item.id === id);
+  const words = cleaned(text);
+  if (at < 0 || words === "" || words === itemText(items[at])) {
+    return;
+  }
+  setItems(
+    state,
+    items.map((item, n) => (n === at ? { ...item, text: words, own: true } : item)),
+    list,
+  );
+}
+
+/** Back to the six, in the phone's language; ticks of lines gone count no
+ * more. */
+export function restorePreflightDefaults(list: KeptList<PreflightState> = kept): void {
+  const state = preflightState(list);
+  if (state.items === undefined) {
+    return;
+  }
+  set({ ticked: state.ticked, day: state.day }, list);
+}
+
 function subscribe(listener: () => void): () => void {
   listeners.add(listener);
   return () => {

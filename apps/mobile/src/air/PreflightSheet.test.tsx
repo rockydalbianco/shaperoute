@@ -56,3 +56,62 @@ it("shows the six lines, the note under them, and closes with «Done»", async (
   fireEvent.press(screen.getByTestId("preflight-done"));
   expect(onClose).toHaveBeenCalledTimes(1);
 });
+
+// Part B: «Edit» changes the list; «Done» goes back to ticking.
+
+it("adds, rewrites, moves and removes lines, then restores the six", async () => {
+  await render(<PreflightSheet visible onClose={() => {}} now={NOW} />);
+  await act(async () => fireEvent.press(screen.getByTestId("preflight-edit")));
+  expect(screen.queryByTestId("preflight-note")).toBeNull();
+  expect(
+    screen.getByTestId("preflight-up-straps").props.accessibilityState,
+  ).toMatchObject({ disabled: true });
+
+  await act(async () =>
+    fireEvent.changeText(screen.getByTestId("preflight-new"), "Speed bar hooked"),
+  );
+  await act(async () => fireEvent.press(screen.getByTestId("preflight-add")));
+  expect(preflightState().items?.map((item) => item.id)).toContain("own-1");
+  expect(screen.getByTestId("preflight-new").props.value).toBe("");
+
+  await act(async () =>
+    fireEvent(screen.getByTestId("preflight-text-helmet"), "endEditing", {
+      nativeEvent: { text: "Helmet on" },
+    }),
+  );
+  await act(async () => fireEvent.press(screen.getByTestId("preflight-up-own-1")));
+  await act(async () => fireEvent.press(screen.getByTestId("preflight-remove-radio")));
+  expect(preflightState().items?.map((item) => item.id)).toEqual([
+    "straps",
+    "carabiners",
+    "reserve",
+    "helmet",
+    "lines",
+    "own-1",
+  ]);
+  expect(preflightState().items?.[3].text).toBe("Helmet on");
+
+  await act(async () => fireEvent.press(screen.getByTestId("preflight-restore")));
+  expect(preflightState().items).toBeUndefined();
+  expect(screen.getByTestId("preflight-text-radio").props.defaultValue).toBe(
+    "Radio on",
+  );
+
+  // «Done» goes back to the list to tick.
+  await act(async () => fireEvent.press(screen.getByTestId("preflight-done")));
+  expect(screen.getByTestId("preflight-item-radio")).toBeTruthy();
+  expect(screen.queryByTestId("preflight-text-radio")).toBeNull();
+});
+
+it("with twelve lines there is no field to add one", async () => {
+  await render(<PreflightSheet visible onClose={() => {}} now={NOW} />);
+  await act(async () => fireEvent.press(screen.getByTestId("preflight-edit")));
+  for (let n = 1; n <= 6; n += 1) {
+    await act(async () =>
+      fireEvent.changeText(screen.getByTestId("preflight-new"), `Line ${n}`),
+    );
+    await act(async () => fireEvent.press(screen.getByTestId("preflight-add")));
+  }
+  expect(screen.queryByTestId("preflight-new")).toBeNull();
+  expect(screen.getByTestId("preflight-restore")).toBeTruthy();
+});

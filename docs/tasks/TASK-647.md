@@ -193,7 +193,7 @@ solo in locale), in inglese e in italiano:
 3. Lo stesso giorno dopo il tocco: «Training day · 2400 kcal (set by
    you)», «Mark as rest day», il segno sull'anello spostato.
 4. In italiano la riga lunga («Giorno di allenamento · 2400 kcal …»): va
-   a capo e «Rimanenti» resta intero.
+   a capo e «Restano» resta intero.
 
 Prova sul telefono dopo l'OTA: un giorno con una corsa vera diventa
 giorno di allenamento da solo; una camminata no.

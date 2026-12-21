@@ -3798,3 +3798,4 @@ export * from "./groupChat.ts";
 export * from "./flyingSites.ts";
 export * from "./waterSportSpots.ts";
 export * from "./yogaClasses.ts";
+export * from "./groupRunAttended.ts";

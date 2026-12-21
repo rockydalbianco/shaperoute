@@ -23,6 +23,7 @@ import type { AccountOutcome } from "../api/accounts";
 import { personPhotoSource } from "../api/people";
 import { FeedPost } from "../feed/FeedPost";
 import { shownPost } from "../feed/feedPosts";
+import { useAttendedCounts } from "../groupRuns/attended/useAttendedCounts";
 import { fetchGroupOutings } from "../groupRuns/groupRunsApi";
 import { GroupShapePage } from "../groupShapes/GroupShapePage";
 import { GroupShapesSection } from "../groupShapes/GroupShapesSection";
@@ -138,6 +139,15 @@ export function GroupPage({ groupId, shapeId, onBack, fetchFn, apiKey }: Props) 
   const [inside, setInside] = useState<Inside | null>(null);
   // «Next outings» and «Past outings» (TASK-495 part C2); null while asked.
   const [outingsOf, setOutingsOf] = useState<Outings | null>(null);
+  // «5 were there» on «Past outings» (TASK-612 part B): none while off.
+  const attendedCounts = useAttendedCounts({
+    apiUrl,
+    token,
+    groupId,
+    asked: outingsOf === null ? 0 : 1,
+    fetchFn,
+    apiKey,
+  });
   const [asked, setAsked] = useState(0);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -620,7 +630,11 @@ export function GroupPage({ groupId, shapeId, onBack, fetchFn, apiKey }: Props) 
             )}
             {outings && outingsOf !== null && (
               <Section title={t("Past outings")}>
-                <GroupOutingsGrid runs={outingsOf.past} width={cardWidth} />
+                <GroupOutingsGrid
+                  runs={outingsOf.past}
+                  width={cardWidth}
+                  attended={attendedCounts}
+                />
               </Section>
             )}
             {member && (

@@ -1,14 +1,15 @@
 # TASK-639 — «My takeoffs»: i decolli preferiti in cima alla mappa (parapendio)
 
-**Stato**: In corso · parte 0 (soli documenti) aperta il 2026-12-22:
-domande all'utente una alla volta, poi i testi in cinque lingue
+**Stato**: In corso · parte 0 (soli documenti) chiusa il 2026-12-22: otto
+risposte dell'utente, testi approvati; prossima A (dopo il via del
+Coordinatore sulla lista dei file)
 **Fase**: 5 · **Branch**: `docs/TASK-639-part-0` (parte 0, senza PR: lo
 unisce il Coordinatore nel lotto dei documenti), poi
 `feat/TASK-639-<parte>-…` per ogni parte
-**ADR**: nessuna nuova attesa · alla chiusura della parte 0 una
-precisazione di ADR-0400 (la mappa dei decolli) in `DECISIONS.md`. Se
-l'utente sceglie i preferiti anche sul server (domanda 1), servono un
-numero di ADR e di migrazione dal Coordinatore e una frase della privacy.
+**ADR**: nessuna nuova (Coordinatore fork 7, 2026-12-22) · precisazione C
+di ADR-0400 (vedi `DECISIONS.md`, «ADR-0400, precisazione C (TASK-639)»).
+Nessuna migrazione, nessun server, nessun nativo, nessuna frase della
+privacy (risposta 1: i preferiti stanno solo sul telefono).
 **Dipende da**: TASK-493 C (la mappa e la scheda dei decolli) e TASK-609
 (il vento sulla scheda, acceso con #2337), in `main`.
 
@@ -87,7 +88,7 @@ Solo fatti, come tutta la mappa (ADR-0400): la stella dice «è mio», mai
    decolli); eventuale task a sé dopo.
 8. **I testi**: la tabella sotto, nelle cinque lingue.
 
-## Testi (da approvare dall'utente, cinque colonne)
+## Testi (approvati dall'utente il 2026-12-22, cinque colonne)
 
 Il testo 5 (fila vuota) è uscito con la risposta 5; il 6 resta (risposta 6).
 
@@ -104,7 +105,7 @@ decolli di oggi nelle tabelle: «Startplatz/Startplätze» (de), «déco/décos�
 (fr, il gergo dei piloti), «despegue/despegues» (es). Francese col «tu»
 (TASK-590 B1).
 
-## Come si fa (deciso dall'agente su delega dell'utente, dopo le risposte)
+## Come si fa (deciso dall'agente su delega dell'utente)
 
 - File nuovo `takeoffs/myTakeoffs.ts`: la lista in `my-takeoffs.json`
   (`ownedKept`), ogni voce `{ id, name, lat, lon }` (il nome può essere
@@ -115,6 +116,12 @@ decolli di oggi nelle tabelle: «Startplatz/Startplätze» (de), «déco/décos�
   carica un decollo già preferito, nome e punto si aggiornano da OSM.
 - Toccando una voce della fila: `center(lat, lon, NAMES_ZOOM)` e
   `setChosen(id)`; la scheda si apre come per un tocco sulla mappa.
+- La fila (B) è nella `TakeoffsPage`, sotto il titolo: così c'è sia nel
+  Modal sia nella scheda «Takeoffs» della modalità parapendio senza
+  toccare `sportmode/`. Senza preferiti non c'è (risposta 5).
+- Un preferito il cui id risponde 404: la scheda mostra il nome salvato,
+  il testo 6 e la stella piena per toglierlo (risposta 6); un errore di
+  rete resta «Not available» / «Try again» come oggi, mai «non c'è più».
 - Dietro `MY_TAKEOFFS_ON = false` in `takeoffs/myTakeoffsSwitch.ts`;
   spento non c'è né stella né fila.
 
@@ -130,20 +137,24 @@ Parte 0 (`docs/TASK-639-part-0`): `docs/tasks/TASK-639.md` (nuovo),
 `docs/STATUS.md` (la voce di 639); alla chiusura `docs/INDEX.md` (una
 riga) e `docs/DECISIONS.md` (la precisazione di ADR-0400 e la sua riga).
 
-Parte A (lista da mandare al Coordinatore prima del codice, provvisoria):
+Parte A (lista mandata al Coordinatore prima del codice; tutti sotto
+`apps/mobile/src/`):
 
-- nuovi: `apps/mobile/src/takeoffs/myTakeoffs.ts`, `myTakeoffs.test.ts`,
-  `myTakeoffsSwitch.ts`, `MyTakeoffStar.tsx`, `MyTakeoffStar.test.tsx`;
-- modificati: `takeoffs/TakeoffSheet.tsx`, `TakeoffSheet.test.tsx`,
-  `account/phoneOwners.ts` (a turno), `i18n/it.ts`, `de.ts`, `fr.ts`,
-  `es.ts` (un blocco «TASK-639» in fondo, a turno).
+- nuovi: `takeoffs/myTakeoffs.ts`, `takeoffs/myTakeoffs.test.ts`,
+  `takeoffs/myTakeoffsSwitch.ts`, `takeoffs/MyTakeoffStar.tsx`,
+  `takeoffs/MyTakeoffStar.test.tsx`,
+  `account/phoneOwnersMyTakeoffs.test.ts`;
+- modificati: `takeoffs/TakeoffSheet.tsx`, `takeoffs/TakeoffSheet.test.tsx`,
+  `account/phoneOwners.ts` (una riga, a turno: c'è anche #2400),
+  `i18n/it.ts`, `de.ts`, `fr.ts`, `es.ts` (un blocco «TASK-639» in fondo,
+  a turno).
 
 Parte B: nuovi `takeoffs/MyTakeoffsRow.tsx`, `MyTakeoffsRow.test.tsx`;
 modificati `takeoffs/TakeoffsMap.tsx`, `TakeoffsMap.test.tsx`.
 
-Prima della lista: `gh pr list --search TASK-639` e le PR aperte su
-`takeoffs/` e sulla mappa del volo (#2391 «My thermals» B; 617 e 628 in
-`sportmode/`).
+Controllato il 2026-12-22: nessuna PR su TASK-639; nessuna PR aperta tocca
+`takeoffs/`; `account/phoneOwners.ts` è anche in #2400 (TASK-637), quindi a
+turno.
 
 ## Test
 
@@ -194,3 +205,8 @@ test toccati, `tsc` e le guardie dei testi; la suite intera in CI.
 7. **«Ready to fly»** (2026-12-22): «Sì, solo mappa» — la fila solo sulla
    mappa dei decolli (Modal e scheda «Takeoffs» della modalità parapendio);
    in «Ready to fly» eventualmente un task a sé.
+8. **Testi** (2026-12-22): «Sì, approvo» — i testi 1, 2, 3, 4 e 6 della
+   tabella, nelle cinque lingue.
+
+Parte 0 chiusa il 2026-12-22. Prossimo: A (`feat/TASK-639-a-star`) dopo il
+via del Coordinatore sulla lista dei file.

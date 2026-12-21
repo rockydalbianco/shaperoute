@@ -74,6 +74,7 @@ Le righe qui sotto che dicono «ADR-…» vogliono dire questo.
 | Il libretto di volo: totali dell'anno e di sempre, ore per vela e per decollo, export CSV dal telefono; nessuna scadenza | `tasks/TASK-617.md`, ADR-0388, ADR-0393, `tasks/TASK-479.md`, `tasks/TASK-486.md` |
 | Il tramonto e la fine del crepuscolo civile in «Ready to fly» e il riquadro «To sunset» in volo, calcolati sul telefono; mai avvisi | `tasks/TASK-622.md`, ADR-0388, `tasks/TASK-479.md` |
 | «My thermals»: le termiche dei voli passati tenuti sul telefono come punti sulla mappa del volo, il bottone, l'unione entro 150 m; mai «vai lì» | `tasks/TASK-625.md`, ADR-0388, `tasks/TASK-479.md` |
+| «My takeoffs»: i decolli preferiti con la stella sulla scheda e la fila sopra la mappa dei decolli, sul telefono, al più 10 | `tasks/TASK-639.md`, ADR-0400, `tasks/TASK-609.md`, `tasks/TASK-493.md` |
 | Le scadenze della vela: revisione, ripiegatura della riserva, controllo dell'imbrago, l'avviso | `tasks/TASK-494.md`, ADR-0401, ADR-0393, `tasks/TASK-486.md` |
 | L'avvio dell'app: quanto codice gira prima del primo disegno, `metro.config.js` con `inlineRequires`, il motore all'apertura | `tasks/TASK-500.md`, ADR-0404, ADR-0248 |
 | Il profilo e le sue griglie: miniature delle foto, righe «memo», le schede che non si ridisegnano tutte | `tasks/TASK-503.md`, ADR-0170, ADR-0159, `API.md` «Drawings» |

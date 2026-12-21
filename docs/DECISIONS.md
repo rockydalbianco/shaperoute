@@ -735,8 +735,44 @@ lasciando le righe d'indice.
 - ADR-0397, precisazione 12 (TASK-624) — Le misure del corpo accanto al peso: vita, fianchi, petto, braccio e coscia in centimetri, una per giorno, in un file per account sul telefono (`body-measurements.json`, `ownedKept`, cancellato con l'account), mai al server, mai nel Feed né nel profilo; nessun obiettivo; grafico riusato da K1; interruttore spento · 2026-12-18 · Attiva
 - ADR-0478 — I passaggi in auto per l'uscita di gruppo (TASK-626): una riga per persona e uscita (`group_run_rides`, migrazione 0129: «drive» con 0–8 posti o «need»), solo per i membri del gruppo che vanno; nessun luogo, nessuna prenotazione, nessuna push nuova, ci si accorda nella chat del gruppo; le righe vanno con «Not going» e con l'uscita dal gruppo; spento di default · 2026-12-21 · Accettata
 - ADR-0388, precisazione (TASK-625) — «My thermals»: le termiche dei voli tenuti sul telefono calcolate una volta per volo in `my-thermals.json`, solo ≥ +0,5 m/s, unite entro 150 m (salita pesata sulla durata, quota d'uscita media, volte, ultima data), al più 300 punti entro 30 km sulla mappa del volo; bottone a spirale, spento la prima volta; niente al server, nessun consiglio, interruttore spento · 2026-12-21 · Attiva
+- ADR-0400, precisazione C (TASK-639) — «My takeoffs»: i decolli preferiti per account sul telefono (`my-takeoffs.json`, `ownedKept`, nella lista di `phoneOwners.ts`), voci `{ id, name, lat, lon }`, al più 10 nell'ordine di aggiunta; stella solo sui decolli; fila col solo nome sopra la mappa, assente senza preferiti; un id che risponde 404 resta col nome e la riga «no longer on OpenStreetMap»; nessun server, nessun vento nella fila, interruttore spento · 2026-12-22 · Attiva
 
 ## Voci nuove
+
+## ADR-0400, precisazione C (TASK-639) — «My takeoffs», i decolli preferiti sul telefono
+
+**Stato**: Attiva · 2026-12-22 · TASK-639. Nessuna ADR nuova (Coordinatore
+fork 7). Precisa ADR-0400 (la mappa dei decolli, TASK-493 C) e la
+precisazione B (il vento sulla scheda, TASK-609). Le scelte di prodotto
+(dove stanno, quanti, ordine, cosa mostra la fila, fila vuota, decollo
+tolto da OSM, solo la mappa, testi) sono **dell'utente**, in
+`tasks/TASK-639.md`; il resto è **deciso dall'agente su delega
+dell'utente**.
+
+**Contesto**: un pilota vola da pochi decolli; per vedere il vento di
+domani su uno di questi deve trascinare la mappa e trovare il punto.
+
+**Decisione**:
+- I preferiti stanno in `my-takeoffs.json` dell'account sul telefono
+  (`ownedKept`, ADR-0446), nella lista di `account/phoneOwners.ts`; mai
+  al server.
+- Ogni voce tiene `id` del sito, nome e punto: l'id resta lo stesso agli
+  aggiornamenti da OSM, ma un sito tolto risponde 404, e la fila deve
+  ancora poterlo mostrare. Nome e punto si aggiornano quando la scheda
+  carica il decollo.
+- Al più 10, nell'ordine di aggiunta; la stella solo sui decolli.
+- La fila (solo i nomi) è nella `TakeoffsPage`, quindi nel Modal e nella
+  scheda «Takeoffs» della modalità parapendio; senza preferiti non c'è. Un
+  tocco centra la mappa sul punto salvato e apre la scheda, col vento di
+  TASK-609; nessuna richiesta di vento per la fila.
+- 404 sulla scheda di un preferito: nome salvato, «This takeoff is no
+  longer on OpenStreetMap.» e la stella per toglierlo; un errore di rete
+  resta «Not available».
+- Dietro `MY_TAKEOFFS_ON = false` in un file nuovo; l'accensione col sì
+  dell'utente.
+
+**Conseguenze**: nessun server, migrazione, nativo né frase della privacy;
+un OTA dopo l'accensione. Un telefono nuovo riparte senza preferiti.
 
 ## ADR-0388, precisazione (TASK-617) — Il libretto di volo dai numeri che l'API dà già
 

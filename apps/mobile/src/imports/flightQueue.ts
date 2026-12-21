@@ -1,3 +1,4 @@
+import type { ActivityRequest } from "../api/activities";
 import { importedRun, type ImportedRun, type ImportProblem } from "./importFile";
 import type { FlightFile } from "./pickFlightFiles";
 
@@ -67,9 +68,16 @@ export type FlightQueueDoors = {
   onProgress: (progress: FlightsProgress) => void;
 };
 
+/** A run's request with what it was: the API takes `activity`
+ * (`activities.py`, ActivityRequest, «Its drawing may change it later»);
+ * the app's type leaves it to the drawing, and `saveActivity` sends the
+ * request as it is. */
+export type FlightRequest = ActivityRequest & { activity: "paragliding" };
+
 /** `run` as a flight without a drawing: «Only me», paragliding. */
-export function asFlight(run: ImportedRun): ImportedRun {
-  return { ...run, request: { ...run.request, activity: "paragliding" } };
+export function asFlight(run: ImportedRun): ImportedRun & { request: FlightRequest } {
+  const request: FlightRequest = { ...run.request, activity: "paragliding" };
+  return { ...run, request };
 }
 
 /** The flights of `files`, one at a time; the summary at the end. */

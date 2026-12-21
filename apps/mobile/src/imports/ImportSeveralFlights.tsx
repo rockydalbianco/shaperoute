@@ -92,27 +92,13 @@ export function ImportSeveralFlights({
   const door = useActivitiesDoor();
   // The door of now, for the queue that outlives a render.
   const doorNow = useRef(door);
-  doorNow.current = door;
+  useEffect(() => {
+    doorNow.current = door;
+  });
   const [stage, setStage] = useState<Stage>({ kind: "picking" });
   const stop = useRef(false);
   const live = useRef(true);
   const started = useRef(false);
-
-  useEffect(() => {
-    live.current = true;
-    // Once, on the first render: a second effect run (strict mode) would
-    // open «Files» twice.
-    if (!started.current) {
-      started.current = true;
-      void run();
-    }
-    return () => {
-      // Left mid-way: the queue stops after the flight under way.
-      live.current = false;
-      stop.current = true;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const show = (next: Stage) => {
     if (live.current) {
@@ -168,6 +154,24 @@ export function ImportSeveralFlights({
     });
     show({ kind: "ended", summary });
   }
+
+  useEffect(() => {
+    live.current = true;
+    // Back after strict mode's cleanup: not a «Stop».
+    stop.current = false;
+    // Once, on the first render: a second effect run (strict mode) would
+    // open «Files» twice.
+    if (!started.current) {
+      started.current = true;
+      void run();
+    }
+    return () => {
+      // Left mid-way: the queue stops after the flight under way.
+      live.current = false;
+      stop.current = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   if (stage.kind === "picking") {
     return (

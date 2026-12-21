@@ -88,7 +88,7 @@ test("each IGC becomes a paragliding flight without a drawing, in order", async 
   expect(log.read).toEqual(["f1.igc", "f2.igc", "f3.igc"]);
   expect(kept).toHaveLength(3);
   for (const run of kept) {
-    expect(run.request.activity).toBe("paragliding");
+    expect((run.request as { activity?: string }).activity).toBe("paragliding");
     expect(run.request.source).toBe("file");
     // The whole flight, for the archive on the phone.
     expect(run.flight).not.toBeNull();
@@ -105,12 +105,13 @@ test("duplicates: already kept, or picked twice in the same go", async () => {
     picked("b.igc", { kind: "picked", bytes: bytes(igc(2)) }, log),
     picked("a-copy.igc", { kind: "picked", bytes: bytes(igc(1)) }, log),
   ];
-  const { all, kept } = doors();
   // b is the account's already.
   let calls = 0;
-  all.alreadyKept.mockImplementation(async () => {
-    calls += 1;
-    return calls === 2;
+  const { all, kept } = doors({
+    alreadyKept: jest.fn(async () => {
+      calls += 1;
+      return calls === 2;
+    }),
   });
   const end = await importFlights(files, all);
   expect(end.added).toBe(1);
@@ -131,7 +132,7 @@ test("a flight goes as paragliding, the rest of the run as it was", () => {
     request: { source: "file", activity: "paragliding" },
   });
   // Not the run it came from.
-  expect(run.request.activity).toBeUndefined();
+  expect("activity" in run.request).toBe(false);
 });
 
 test("files not read, with why; the summary adds up to the files picked", async () => {
@@ -199,11 +200,13 @@ test("«Stop» stops after the flight under way; the copies left are deleted", a
     picked(`f${m}.igc`, { kind: "picked", bytes: bytes(igc(m)) }, log),
   );
   let stop = false;
+  let keeps = 0;
   const { all } = doors({
     stopped: jest.fn(() => stop),
     keep: jest.fn(() => {
+      keeps += 1;
       // «Stop» pressed while the second flight goes.
-      if (all.keep.mock.calls.length === 2) {
+      if (keeps === 2) {
         stop = true;
       }
       return true;

@@ -26,7 +26,9 @@ export const MAX_BEFORE_HOURS = 99_999;
 const MAX_DURATION_S = (MAX_BEFORE_HOURS * 60 + 59) * 60;
 
 function wholeIn(value: unknown, max: number): value is number {
-  return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= max;
+  return (
+    typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= max
+  );
 }
 
 /** A value read from the file: whole numbers within the form's bounds, the
@@ -120,7 +122,15 @@ export function beforeCsvFields(
   before: BeforeMuw,
   words: { beforeMuw: string; flights: string },
 ): string[] {
-  return [words.beforeMuw, "", hoursMinutes(before.durationS), "", words.flights, "", ""];
+  return [
+    words.beforeMuw,
+    "",
+    hoursMinutes(before.durationS),
+    "",
+    words.flights,
+    "",
+    "",
+  ];
 }
 
 /** The phone's file, or a test's. */

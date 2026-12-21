@@ -17,7 +17,9 @@ import {
 import { BEFORE_MUW_ON } from "./logbookBeforeSwitch";
 
 jest.mock("expo-secure-store", () =>
-  jest.requireActual<typeof import("../account/testing")>("../account/testing").memorySecureStore(),
+  jest
+    .requireActual<typeof import("../account/testing")>("../account/testing")
+    .memorySecureStore(),
 );
 jest.mock("expo-file-system", () => jest.requireActual("../match/memoryFiles.testing"));
 
@@ -44,9 +46,9 @@ describe("isBeforeMuw", () => {
     expect(isBeforeMuw({ flights: 1.5, durationS: 60 })).toBe(false);
     expect(isBeforeMuw({ flights: 1, durationS: 61 })).toBe(false);
     expect(isBeforeMuw({ flights: MAX_BEFORE_FLIGHTS + 1, durationS: 0 })).toBe(false);
-    expect(
-      isBeforeMuw({ flights: 1, durationS: (MAX_BEFORE_HOURS + 1) * HOUR }),
-    ).toBe(false);
+    expect(isBeforeMuw({ flights: 1, durationS: (MAX_BEFORE_HOURS + 1) * HOUR })).toBe(
+      false,
+    );
     expect(isBeforeMuw({ flights: "3", durationS: 60 })).toBe(false);
     expect(isBeforeMuw({ flights: 3 })).toBe(false);
     expect(isBeforeMuw(null)).toBe(false);

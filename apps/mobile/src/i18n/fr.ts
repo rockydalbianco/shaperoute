@@ -5628,6 +5628,15 @@ export const FR: Table = {
   "up to {altitude}": "jusqu'à {altitude}",
   "last {date}": "dernière {date}",
   // end of TASK-625 B
+  // TASK-637: the shopping list of «My plan» (texts approved 2026-12-21)
+  "Shopping list": "Liste de courses",
+  "Whole week": "Toute la semaine",
+  "From today": "À partir d'aujourd'hui",
+  "Nothing to buy: your plan is empty.": "Rien à acheter : ton plan est vide.",
+  "Nothing to buy from today to Sunday.": "Rien à acheter d'aujourd'hui à dimanche.",
+  "Added up from your plan as you wrote it. Ticks clear on Monday.":
+    "Additionné depuis ton plan, tel que tu l'as écrit. Les coches s'effacent le lundi.",
+  // end of TASK-637
   // TASK-629: «Quick add», calories without a food in the diary (texts approved 2026-12-21)
   "Quick add": "Ajout rapide",
   "Just the calories, no food or grams": "Juste les calories, sans aliment ni grammes",

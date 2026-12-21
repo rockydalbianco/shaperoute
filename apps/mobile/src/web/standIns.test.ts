@@ -37,12 +37,18 @@ function asked(path: string): string[] {
   ].map((match) => match[1] ?? "");
 }
 
-/** The app as a phone runs it: everything but the browser's own files. */
+/**
+ * The app as a phone runs it: everything but the browser's own files,
+ * which are `src/web` and the files Metro picks for the browser alone by
+ * their name (`TabBar.web.tsx`).
+ */
 const PHONE_FILES = [
   join(APP, "App.tsx"),
   join(APP, "index.ts"),
   ...sourceFiles(join(APP, "src")).filter(
-    (path) => !relative(APP, path).startsWith(join("src", "web") + sep),
+    (path) =>
+      !relative(APP, path).startsWith(join("src", "web") + sep) &&
+      !/\.web\.tsx?$/.test(path),
   ),
 ];
 
@@ -116,6 +122,27 @@ describe("on the phone", () => {
         .some((name) => isTheBrowsers(relative(APP, join(dirname(path), name)))),
     ).map((path) => relative(APP, path));
     expect(users).toEqual([]);
+  });
+
+  it("no file of the app asks by name for a file that is the browser's alone", () => {
+    // `./TabBar` is the phone's bar on a phone; only `./TabBar.web`,
+    // written out, would bring the browser's into its bundle.
+    const users = PHONE_FILES.filter((path) =>
+      asked(path).some((name) => /\.web(\.tsx?)?$/.test(name)),
+    ).map((path) => relative(APP, path));
+    expect(users).toEqual([]);
+  });
+
+  it("a file that is the browser's alone stands beside the phone's it takes the place of", () => {
+    const browsers = sourceFiles(join(APP, "src")).filter((path) =>
+      /\.web\.tsx?$/.test(path),
+    );
+    expect(browsers.map((path) => relative(APP, path))).toEqual([
+      join("src", "tabs", "TabBar.web.tsx"),
+    ]);
+    for (const path of browsers) {
+      expect(existsSync(path.replace(/\.web(\.tsx?)$/, "$1"))).toBe(true);
+    }
   });
 
   it("the phone's entry is not the browser's", () => {

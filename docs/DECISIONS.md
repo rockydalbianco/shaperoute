@@ -742,7 +742,7 @@ lasciando le righe d'indice.
 - ADR-0483 — Superserie e circuiti nelle schede della palestra (TASK-613): `GymPlanItem.group` (`n`, `kind` superset 2–3 o circuit 3–10 esercizi consecutivi, stessi `sets` = giri, `change_s` solo del circuito, `rest_s` a fine giro), uguale su ogni voce del gruppo; nelle voci JSONB già esistenti, nessuna migrazione; il server lo accetta prima che l'app lo mandi; un'app di prima lo ignora e fa gli esercizi in ordine; serie inviate invariate (nessun segno nello storico); l'orologio telecomando e da solo al taglio nativo · 2026-12-21 · Accettata
 - ADR-0481 — «Prevenzione» (TASK-634): cinque routine per zona (spalla, ginocchio, schiena bassa, caviglia, anca) definite nell'app sul motore dello stretching, scheda di consigli fissa con la riga «senti un medico o un fisioterapista»; `shoulder_internal_rotation` e `shoulder_external_rotation` nel catalogo palestra (server prima dell'OTA); la routine finita è un tipo di post nuovo (migrazione 0131), «Post to Feed» acceso di partenza, senza post resta solo sul telefono; spento di default · 2026-12-21 · Accettata
 - ADR-0482 — Gli allenamenti nel calendario del telefono (TASK-635): `expo-calendar`, un calendario proprio «MuW» e solo quello, a senso unico da MuW al calendario; giorni dei piani «tutto il giorno» per tutta la durata, attività fatte con ora vera, storico intero a richiesta; mappa evento↔origine in un file per account sul telefono, nessun server; bozza fino al taglio nativo · 2026-12-21 · Accettata
-- ADR-0460, precisazione 1 (TASK-594) — L'apertura della pagina nel browser (A2b): prima chi mostra la pagina, poi `webFetch`, poi i file tenuti, e solo dopo l'app (prima i file lanciano un errore); un segno d'uscita che se ne va non riavvia nessuna pagina e lascia 2 s a chi l'ha scritto; `ownChange()` solo per la sessione; ingresso `index.web.ts` con `"main": "./index"`; nessuno script `web` né sezione `web` nel config, perché spostano l'impronta nativa
+- ADR-0460, precisazione 1 (TASK-594) — L'apertura della pagina nel browser (A2b): prima chi mostra la pagina, poi `webFetch`, poi i file tenuti, e solo dopo l'app (prima i file lanciano un errore); un segno d'uscita che se ne va non riavvia nessuna pagina e lascia 2 s a chi l'ha scritto, contati dall'ora che porta; `ownChange` dice che cosa ha scritto; la porta di un riquadro è della sua pagina (chiave a 128 bit e `MessagePort`), i link non caricano nel riquadro; un deposito muto dopo 10 s apre la pagina con file solo per la visita; ingresso `index.web.ts` con `"main": "./index"`; nessuno script `web` né sezione `web` nel config, perché spostano l'impronta nativa
 
 ## Voci nuove
 
@@ -766,15 +766,35 @@ nativa.
   **lanciano un errore**, non rispondono «vuoto»: un'app che leggesse
   «niente tenuto» scriverebbe il suo inizio vuoto sopra quel che il browser
   conserva.
-- *C3, senza cambiare il segno d'uscita*: un segno che **se ne va** non
-  riavvia nessuna pagina, uno che **arriva** sì; un segno trovato
-  all'apertura lascia 2 secondi (`OTHERS_TRY_MS`) alla pagina che l'ha
-  scritto, contati da quando *questa* pagina ne sa: il valore resta `"1"` e
-  non porta né ora né identità.
-- *C1*: la pagina dice a `sessionWatch` quel che ha scritto da sé
-  (`ownChange()`), ma nel sostituto del portachiavi solo per la chiave della
-  sessione: avvisare per le altre farebbe rileggere la sessione mentre
-  un'altra scheda la cambia, nascondendo il cambio.
+- *C3, il segno d'uscita porta la sua ora*: un segno che **se ne va** non
+  riavvia nessuna pagina, uno che **arriva** sì; un segno che la pagina non
+  ha scritto lascia 2 secondi (`OTHERS_TRY_MS`) alla pagina che l'ha
+  scritto, contati dall'ora che il segno porta (`String(Date.now())`,
+  nessuna identità). Così tutte le schede contano lo stesso momento, un
+  segno scoperto dopo l'apertura ha il suo, e uno lasciato ore prima senza
+  rete non trattiene nessuna pagina; un segno senza un'ora leggibile, o con
+  un'ora futura, non si aspetta (al peggio l'uscita parte due volte).
+- *C1*: la pagina dice a `sessionWatch` **che cosa** ha scritto da sé
+  (`ownChange({ key, newValue })`) e il browser non viene riletto: quel che
+  un'altra scheda scrive nello stesso momento arriva ancora come altrui.
+  Nel sostituto del portachiavi solo per la chiave della sessione.
+- *La porta di un riquadro è della sua pagina, non del riquadro* (revisione
+  indipendente di A2b, punto 1): un riquadro `sandbox="allow-scripts"` può
+  ancora navigare e la sua finestra resta la stessa. Ogni pagina caricata
+  ha una chiave a 128 bit scritta solo nelle sue righe; un messaggio senza
+  chiave non è di nessuno; gli script dell'app passano solo da una
+  `MessagePort` che la pagina stessa crea e consegna con la chiave (una
+  porta finisce con la sua pagina), mai dalla finestra del riquadro. Un
+  link toccato è detto all'app (`onShouldStartLoadWithRequest`, come sul
+  telefono) e non carica mai nel riquadro; `<base target="_blank">` manda
+  il resto a una finestra nuova, che il sandbox rifiuta; un riquadro che
+  carica una seconda volta riceve di nuovo la sua pagina, al più 3 volte.
+- *Un deposito che non risponde* entro 10 secondi (`FILES_OPEN_LIMIT_MS`)
+  non lascia la pagina bianca: si apre con file solo per questa visita, mai
+  scritti nel deposito nemmeno se si sveglia dopo. Se l'apertura stessa
+  fallisse, `index.web.ts` carica l'app con nulla del browser.
+- *Eventi `storage`*: si scarta solo quello del `sessionStorage` della
+  pagina; ogni altro, o uno che non si sa di chi sia, conta.
 - *I sostituti* stanno in una mappa sola (`standIns.js`) che
   `metro.config.js` passa a `webResolver.js`; ogni percorso interno di un
   pacchetto sostituito ha la sua riga (C4), e una prova tiene fuori dal
@@ -797,8 +817,9 @@ nativa.
 **Conseguenze**: sulla carta A2b non chiede una build nativa; la prova sono
 le due impronte (iOS e Android) prima e dopo, sulla copia pulita del
 Coordinatore, e fino a quel numero #2433 resta bozza. Il delta di
-`owedSignOut.ts` e `sessionWatch.ts` è codice già rivisto: torna al
-revisore del web prima di «pronta». Nessun server, nessuna migrazione,
+`owedSignOut.ts` e `sessionWatch.ts` è codice già rivisto: la revisione
+indipendente del 22 dicembre (0 bloccanti, 7 non bloccanti) è accolta
+tutta, e il file del riquadro torna al revisore prima di «pronta». Nessun server, nessuna migrazione,
 nessuna riga di privacy nuova (quella su Photon resta della parte E).
 
 ## ADR-0482 — Gli allenamenti nel calendario del telefono: un calendario «MuW», a senso unico

@@ -910,14 +910,14 @@ fra `src/web`, `src/tabs` e le guardie; tipi, lint e formato puliti):
 **Decisioni (decise dall'agente su delega dell'utente; da portare in
 ADR-0460 come precisazione, numero dal Coordinatore):**
 
-1. *C3 senza cambiare il segno.* Un segno d'uscita che **se ne va** non
-   riavvia nessuna pagina; uno che **arriva** sì. Un segno trovato
-   all'apertura lascia 2 secondi (`OTHERS_TRY_MS`) alla pagina che l'ha
-   scritto prima di essere mandato da qui. Il tempo è contato da quando
-   *questa* pagina sa del segno: il valore resta `"1"` e non dice nulla.
-2. *`ownChange()` solo per la chiave della sessione* nel sostituto del
-   portachiavi: avvisare per le altre chiavi farebbe rileggere la sessione
-   proprio mentre un'altra scheda la cambia, nascondendo il cambio.
+1. *C3, il segno porta la sua ora.* Un segno d'uscita che **se ne va** non
+   riavvia nessuna pagina; uno che **arriva** sì. Un segno che la pagina non
+   ha scritto lascia 2 secondi (`OTHERS_TRY_MS`) alla pagina che l'ha
+   scritto, contati dall'ora che il segno porta (nessuna identità); un
+   segno vecchio, o senza ora leggibile, non si aspetta.
+2. *`ownChange({ key, newValue })`, solo per la chiave della sessione* nel
+   sostituto del portachiavi: la pagina dice che cosa ha scritto e il
+   browser non viene riletto.
 3. *Prima dell'apertura i file lanciano un errore*, non rispondono «vuoto»:
    un'app che leggesse «niente tenuto» scriverebbe il suo inizio vuoto sopra
    quel che il browser conserva.
@@ -927,6 +927,19 @@ ADR-0460 come precisazione, numero dal Coordinatore):**
    Android continuino a risolvere `index.ts`.
 5. *La barra web esporta per nome tutto quel che esporta quella del telefono*
    (niente `export *`), e una prova segnala un nome dimenticato.
+
+**Revisione indipendente del 22 dicembre (su `8604afc7`): 0 bloccanti, 7
+non bloccanti, tutti accolti.** (1) la porta di un riquadro è della sua
+pagina: chiave a 128 bit per pagina caricata, script solo su una
+`MessagePort` data dalla pagina, link detti all'app e mai caricati nel
+riquadro, `<base target="_blank">`, pagina rimessa al secondo caricamento
+(al più 3 volte); (2) e (3) il segno d'uscita porta la sua ora; (4) si
+scarta solo l'evento del `sessionStorage` della pagina; (5) `ownChange`
+dice che cosa è stato scritto; (6) un deposito muto dopo 10 secondi apre
+la pagina con file solo per la visita, e `index.web.ts` carica l'app anche
+se l'apertura fallisse; (7) le prove di C1 passano dal sostituto del
+portachiavi nell'ordine di `useAccount`. Il Coordinatore fa rileggere il
+solo file del riquadro.
 
 **L'impronta nativa, letta sulla carta** (`@expo/fingerprint` 0.20.13 e
 `fingerprint.config.js`; la domanda del Coordinatore):
@@ -957,12 +970,14 @@ ADR-0460 come precisazione, numero dal Coordinatore):**
    una domanda all'utente;
 3. da guardare in quella prova: che `./TabBar.tsx` scritto con l'estensione
    dia il file del telefono; la mappa in un riquadro senza origine (tessere con
-   `Origin: null`, i worker di MapLibre da `blob:`); i link dentro un riquadro
-   (oggi caricherebbero nel riquadro); le due domande a Photon dal vivo; il
+   `Origin: null`, i worker di MapLibre da `blob:`); il riquadro nei browser
+   veri (un solo «caricato» per pagina `srcdoc`, la porta consegnata da un
+   riquadro in sandbox, un link della mappa che si apre in una scheda nuova
+   dal gestore dell'app); le due domande a Photon dal vivo; il
    bundle iOS prima e dopo `metro.config.js`; le due impronte;
-4. il delta di `owedSignOut.ts` e `sessionWatch.ts` al revisore del web;
-5. poi «pronta». Limiti noti: un deposito che né si apre né fallisce lascia la
-   pagina in attesa; la colonna delle schede sta sopra il lato sinistro delle
+4. la rilettura del file del riquadro da parte del revisore del web;
+5. poi «pronta». Limiti noti: un deposito che risponde dopo 10 secondi non è
+   usato in quella visita; la colonna delle schede sta sopra il lato sinistro delle
    pagine finché ogni pagina non riceve la sua forma (fette B–D); i moduli di
    avvio del telefono non sono caricati nel browser.
 

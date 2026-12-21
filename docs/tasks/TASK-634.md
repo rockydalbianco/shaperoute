@@ -1,6 +1,6 @@
 # TASK-634 — «Prevenzione»: routine per zona e consigli per evitare infortuni
 
-**Stato**: Parte 0 in corso (2026-12-21): D0–D6 risposte, i testi (D7) aspettano l'utente
+**Stato**: Parte 0 in corso (2026-12-21): D0–D6 risposte; testi: blocchi 1 e 2 approvati, il 3 (post e privacy) aspetta l'utente
 **Fase**: 0 documenti · A due esercizi nel catalogo · B la sezione nell'app (spenta) · C server (post nuovo) · D il post nell'app + privacy · E accensione
 **Branch**: documenti su `docs/TASK-634-part-0` (senza PR: lotto docs del
 Coordinatore) · numeri dal Coordinatore (fork 7), 2026-12-21:
@@ -111,7 +111,7 @@ lunga della B.
 | T20 | If you feel pain, see a doctor or a physiotherapist. MuW does not give medical advice. | Se hai dolore, senti un medico o un fisioterapista. MuW non dà consigli medici. | Bei Schmerzen wende dich an eine Ärztin, einen Arzt oder die Physiotherapie. MuW gibt keine medizinischen Ratschläge. | En cas de douleur, consulte un médecin ou un kinésithérapeute. MuW ne donne pas de conseils médicaux. | Si sientes dolor, consulta a un médico o a un fisioterapeuta. MuW no da consejos médicos. | riga fissa, in fondo alla scheda e a ogni routine |
 
 
-## Testi — blocco 2: i nomi degli esercizi e le due guide del catalogo (proposti il 2026-12-21, in attesa)
+## Testi — blocco 2: i nomi degli esercizi e le due guide del catalogo (approvati dall'utente il 2026-12-21: «Sì, approvo»)
 
 Già tradotti e riusati così come sono: «Glute bridge», «Wall sit» (it
 «Sedia al muro»), «Side plank», «Standing calf raise» (catalogo palestra);
@@ -149,6 +149,18 @@ fa» degli altri esercizi arrivano con le schermate della parte B.
 | G6 | Turn your hand outward, away from your belly, elbow glued to your side. | Ruota la mano verso l'esterno, lontano dalla pancia, il gomito resta incollato al fianco. | Dreh die Hand nach außen, weg vom Bauch, der Ellbogen bleibt am Körper. | Tourne la main vers l'extérieur, loin du ventre, le coude reste collé au flanc. | Gira la mano hacia fuera, lejos del abdomen, el codo sigue pegado al costado. |
 | G7 | Come back slowly. | Torna indietro piano. | Geh langsam zurück. | Reviens lentement. | Vuelve despacio. |
 | G8 | Light resistance: stop if your shoulder pinches. | Resistenza leggera: fermati se la spalla pizzica. | Leichter Widerstand: Hör auf, wenn es in der Schulter zwickt. | Résistance légère : arrête si l'épaule pince. | Resistencia ligera: para si el hombro pellizca. |
+
+## Testi — blocco 3: il post e la privacy (proposti il 2026-12-21, in attesa)
+
+«Post to Feed» è già tradotto (TASK-546) e si riusa. {zone} è uno dei
+cinque nomi T3–T7.
+
+| # | en | it | de | fr | es | Dove |
+|---|---|---|---|---|---|---|
+| P1 | Routine done | Routine finita | Routine geschafft | Routine terminée | Rutina terminada | titolo a fine routine |
+| P2 | People who see your posts will see the body area and the exercises. | Chi vede i tuoi post vedrà la zona del corpo e gli esercizi. | Wer deine Beiträge sieht, sieht den Körperbereich und die Übungen. | Les personnes qui voient tes posts verront la zone du corps et les exercices. | Quien ve tus publicaciones verá la zona del cuerpo y los ejercicios. | sotto l'interruttore «Post to Feed» (acceso di partenza) |
+| P3 | Prevention · {zone} · {min} min | Prevenzione · {zone} · {min} min | Prävention · {zone} · {min} Min. | Prévention · {zone} · {min} min | Prevención · {zone} · {min} min | riga del post nel Feed |
+| P4 | A Prevention routine is posted to the Feed when you finish it, unless you turn «Post to Feed» off. The post shows the body area, the exercises and how long it took to the people who can see your posts. With the switch off, the routine stays on your phone only. | Una routine di Prevenzione viene pubblicata nel Feed quando la finisci, a meno che tu non spenga «Pubblica nel Feed». Il post mostra la zona del corpo, gli esercizi e la durata a chi può vedere i tuoi post. Con l'interruttore spento, la routine resta solo sul tuo telefono. | Eine Präventions-Routine wird im Feed gepostet, wenn du sie beendest, außer du schaltest «Im Feed posten» aus. Der Beitrag zeigt den Körperbereich, die Übungen und die Dauer allen, die deine Beiträge sehen können. Ist der Schalter aus, bleibt die Routine nur auf deinem Handy. | Une routine de Prévention est publiée dans le Feed quand tu la termines, sauf si tu désactives «Publier dans le Feed». Le post montre la zone du corps, les exercices et la durée aux personnes qui peuvent voir tes posts. Si l'interrupteur est désactivé, la routine reste uniquement sur ton téléphone. | Una rutina de Prevención se publica en el Feed cuando la terminas, salvo que apagues «Publicar en el Feed». La publicación muestra la zona del cuerpo, los ejercicios y la duración a quienes pueden ver tus publicaciones. Con el interruptor apagado, la rutina se queda solo en tu teléfono. | pagina della privacy (app e sito), a turno |
 
 ## Parti
 

@@ -362,7 +362,7 @@ docs/UI.md          (la voce «Apps and devices», dopo il merge di A)
 L'utente ha registrato un'attività con Strava e l'ha cercata in Apple
 Salute: arriva **con la mappa** («Sì, con la mappa»). Quindi nella pagina
 «Apps and devices» la voce Strava spiega i due passi (B7). Testi proposti
-all'utente lo stesso giorno, nelle cinque lingue, **in attesa del suo sì**:
+all'utente lo stesso giorno, nelle cinque lingue, e **approvati** («Sì, approvo», 2026-12-22):
 
 | | EN | IT | DE | FR | ES |
 |---|---|---|---|---|---|

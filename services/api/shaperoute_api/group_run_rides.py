@@ -11,8 +11,9 @@ gets an empty list from GET and 422 from PUT. Who does not see the outing
 gets 404, as for an id that is not there.
 
 The seats (D2): who drives says its free seats, 0 to MAX_SEATS, and changes
-them by hand; 0 is «Full». No booking: nobody takes a seat in the app. No
-place, no note (D3): they agree in the group chat.
+them by hand; 0 is «Full», only once it already drives: the first «I can
+drive» has 1 to MAX_SEATS (422 otherwise). No booking: nobody takes a seat
+in the app. No place, no note (D3): they agree in the group chat.
 
 Shown while the outing is upcoming only; cancelled or started, the lists
 are empty and nothing is written (D4). Each row shown keeps to who still
@@ -42,6 +43,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, FastAPI, Request, Response
 from psycopg import Connection
+from psycopg import errors as pg_errors
 from psycopg.rows import DictRow
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -76,6 +78,9 @@ RideKind = Literal["drive", "need"]
 SAY_GOING = "Say «I'm going» first."
 MEMBERS_ONLY = "Rides are only for the group's members."
 CLOSED = "Rides close when the outing starts."
+# Never shown by the app, which starts the seats at 1 (D2): for a client
+# that sends 0 with its first «I can drive».
+FIRST_SEATS = "A first offer of a ride has 1 to 8 free seats."
 
 
 def goes_sql(who: str, outing: str = "g") -> str:
@@ -194,7 +199,8 @@ class GroupRunRides:
     ) -> list[RideBody]:
         """The rides of the outing that count for `viewer_id`: who still goes
         and is in the group, as counted_sql keeps who goes. Aliased `gg`,
-        the alias counted_sql reads."""
+        the alias counted_sql reads. In the order they were said; two said
+        at the same instant by the older account first, never at random."""
         rows = conn.execute(
             "SELECT gg.user_id, gg.kind, gg.seats,"
             f" {person_columns(self.photo_urls)}"
@@ -205,10 +211,25 @@ class GroupRunRides:
             f" AND {goes_sql('gg.user_id')}"
             f" AND {group_member_sql('gg.user_id')}"
             f" AND {counted_sql('%(viewer)s')}"
-            " ORDER BY gg.created_at, u.public_id LIMIT %(most)s",
+            " ORDER BY gg.created_at, gg.user_id LIMIT %(most)s",
             {"id": outing_id, "viewer": viewer_id, "most": MAX_RIDES},
         ).fetchall()
         return [_ride(row, viewer_id) for row in rows]
+
+    def _mine(
+        self, conn: Connection[DictRow], viewer_id: int, outing_id: UUID
+    ) -> RideBody | None:
+        """The ride of `viewer_id` itself, read on its own: the lists stop at
+        MAX_RIDES, and a late rider still sees its own."""
+        row = conn.execute(
+            "SELECT gg.user_id, gg.kind, gg.seats,"
+            f" {person_columns(self.photo_urls)}"
+            " FROM group_run_rides gg JOIN users u ON u.id = gg.user_id"
+            " LEFT JOIN profile_photos p ON p.user_id = u.id"
+            " WHERE gg.group_run_id = %s AND gg.user_id = %s",
+            (outing_id, viewer_id),
+        ).fetchone()
+        return None if row is None else _ride(row, viewer_id)
 
     def _body(
         self, conn: Connection[DictRow], viewer_id: int, outing: DictRow
@@ -221,7 +242,7 @@ class GroupRunRides:
             may_ride=may_ride,
             drivers=[one for one in rides if one.kind == "drive"],
             looking=[one for one in rides if one.kind == "need"],
-            mine=next((one for one in rides if one.mine), None),
+            mine=self._mine(conn, viewer_id, outing["id"]) if may_ride else None,
         )
 
     def get(self, viewer_id: int, group_run_id: UUID) -> GroupRunRidesBody:
@@ -244,6 +265,28 @@ class GroupRunRides:
                 raise AccountError(422, "invalid_request", CLOSED)
             if not outing["goes"]:
                 raise AccountError(422, "invalid_request", SAY_GOING)
+            if body.kind == "drive" and body.seats == 0:
+                drives = conn.execute(
+                    "SELECT 1 FROM group_run_rides WHERE group_run_id = %s"
+                    " AND user_id = %s AND kind = 'drive'",
+                    (group_run_id, user_id),
+                ).fetchone()
+                if drives is None:
+                    raise AccountError(422, "invalid_request", FIRST_SEATS)
+            self._write(conn, user_id, group_run_id, body, now)
+            return self._body(conn, user_id, outing)
+
+    def _write(
+        self,
+        conn: Connection[DictRow],
+        user_id: int,
+        group_run_id: UUID,
+        body: RideRequestBody,
+        now: datetime,
+    ) -> None:
+        """The ride written, or replaced. The outing or the account deleted
+        between the check and the INSERT: 404, as GroupRuns.go answers."""
+        try:
             conn.execute(
                 "INSERT INTO group_run_rides"
                 " (group_run_id, user_id, kind, seats, created_at, updated_at)"
@@ -263,7 +306,9 @@ class GroupRunRides:
                     "now": now,
                 },
             )
-            return self._body(conn, user_id, outing)
+        except pg_errors.ForeignKeyViolation:
+            # The outing, or the account, was deleted meanwhile.
+            raise AccountError(404, "http_error", NO_GROUP_RUN) from None
 
     def remove(self, user_id: int, group_run_id: UUID) -> None:
         """«Remove»: whenever, also once the outing started or is no longer

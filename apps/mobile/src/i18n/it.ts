@@ -5415,6 +5415,9 @@ export const IT: Table = {
   Error: "Errore",
   "Set {number}": "Set {number}",
   // end of TASK-552 H2b
+  // TASK-552 J2: the court heat map at the end of a match
+  "Both ends in one half": "Le due metà in una",
+  // end of TASK-552 J2
   // TASK-615 part A: «Send my landing spot» on a flight"s end (the user"s
   // yes of 2026-12-16).
   "Send my landing spot": "Manda il punto di atterraggio",
@@ -5555,7 +5558,6 @@ export const IT: Table = {
   "Cheer sent": "Tifo inviato",
   "You can cheer again in {minutes} min": "Puoi rifare il tifo tra {minutes} min",
   // end of TASK-592 E1
-
   // TASK-628: src/air/preflight.ts, PreflightRow.tsx, PreflightSheet.tsx
   "Pre-flight check": "Controlli pre-decollo",
   "Your own list. MuW does not check your gear.":
@@ -5604,4 +5606,45 @@ export const IT: Table = {
   "up to {altitude}": "fino a {altitude}",
   "last {date}": "ultima {date}",
   // end of TASK-625 B
+  // TASK-637: the shopping list of «My plan» (texts approved 2026-12-21)
+  "Shopping list": "Lista della spesa",
+  "Whole week": "Tutta la settimana",
+  "From today": "Da oggi",
+  "Nothing to buy: your plan is empty.": "Niente da comprare: il tuo piano è vuoto.",
+  "Nothing to buy from today to Sunday.": "Niente da comprare da oggi a domenica.",
+  "Added up from your plan as you wrote it. Ticks clear on Monday.":
+    "Sommato dal tuo piano, come l'hai scritto. Le spunte si azzerano il lunedì.",
+  // end of TASK-637
+  // TASK-624 B: the body measurements on the weight page (approved 2026-12-18)
+  Measurements: "Misure",
+  "Waist@@measure": "Vita",
+  "Hips@@measure": "Fianchi",
+  "Chest@@measure": "Petto",
+  "Arm@@measure": "Braccio",
+  "Thigh@@measure": "Coscia",
+  "Add measurements": "Aggiungi misure",
+  "No measurements yet": "Ancora nessuna misura",
+  "Write only the ones you want.": "Scrivi solo quelle che vuoi.",
+  "Write a measurement between {min} and {max}.":
+    "Scrivi una misura tra {min} e {max}.",
+  "Since your first measurement, {date}": "Dalla tua prima misura, {date}",
+  "One measurement so far: the line starts with the next.":
+    "Finora una sola misura: la linea parte con la prossima.",
+  "All measurements": "Tutte le misure",
+  "Delete this measurement?": "Eliminare questa misura?",
+  "{value}, {change} since the first": "{value}, {change} dalla prima",
+  // end of TASK-624 B
+  // TASK-592 E2: the cheers for who is active (push texts approved 2026-12-08, the rest 2026-12-20)
+  "{name} cheers you on: {cheer}": "{name} fa il tifo per te: {cheer}",
+  "{name} and 1 other cheer you on": "{name} e un'altra persona fanno il tifo per te",
+  "{name} and {n} others cheer you on": "{name} e altri {n} fanno il tifo per te",
+  "Mute cheers": "Silenzia il tifo",
+  "Unmute cheers": "Riattiva il tifo",
+  "1 person cheered you on": "Una persona ha fatto il tifo per te",
+  "{count} people cheered you on": "{count} persone hanno fatto il tifo per te",
+  "Say thanks": "Ringrazia",
+  "Thanks sent": "Ringraziamento inviato",
+  "No alerts while you are active. At the end you see how many cheered you on.":
+    "Niente avvisi mentre fai sport. A fine attività vedi quanti hanno fatto il tifo per te.",
+  // end of TASK-592 E2
 };

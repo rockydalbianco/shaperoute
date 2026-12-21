@@ -156,6 +156,10 @@ class GymSetBody(BaseModel):
     live: bool
     """Logged during the workout; false for one added after it ended. Only
     the live ones will count for the monthly leaderboard (ADR-0327)."""
+    warmup: bool | None = None
+    """A warm-up set (TASK-623 part B, ADR-0484): kept and shown, but no
+    record, volume, level or leaderboard counts it. Answered only when true;
+    an app that does not send it writes none."""
 
     @model_validator(mode="after")
     def the_fields_of_its_kind(self) -> GymSetBody:
@@ -177,6 +181,9 @@ class GymSetBody(BaseModel):
         extra = given - allowed
         if extra:
             raise ValueError(f"a {self.kind} set has no {', '.join(sorted(extra))}")
+        if self.warmup and self.kind != "load":
+            # The app offers it on the exercises with the bar (ADR-0484).
+            raise ValueError("only a load set is a warm-up")
         return self
 
 
@@ -359,7 +366,9 @@ class ShowExercisesRequestBody(BaseModel):
 SET_COLUMNS = (
     "exercise, name, kind, reps, load_kg::float8 AS load_kg, duration_s,"
     " distance_m, speed_kmh::float8 AS speed_kmh,"
-    " incline_pct::float8 AS incline_pct, level, floors, at_s, live"
+    " incline_pct::float8 AS incline_pct, level, floors, at_s, live,"
+    # Answered only when true: a set of before reads as it did (ADR-0484).
+    " NULLIF(warmup, false) AS warmup"
 )
 
 
@@ -387,6 +396,7 @@ def _set_values(run_id: int, n: int, item: GymSetBody) -> tuple[Any, ...]:
         *(getattr(item, field) for field in VALUE_FIELDS),
         item.at_s,
         item.live,
+        item.warmup is True,
     )
 
 
@@ -520,8 +530,8 @@ class GymSessions:
                 with conn.cursor() as cursor:
                     cursor.executemany(
                         "INSERT INTO gym_sets (run_id, n, exercise, name, kind,"
-                        f" {', '.join(VALUE_FIELDS)}, at_s, live) VALUES"
-                        f" ({', '.join(['%s'] * (7 + len(VALUE_FIELDS)))})",
+                        f" {', '.join(VALUE_FIELDS)}, at_s, live, warmup) VALUES"
+                        f" ({', '.join(['%s'] * (8 + len(VALUE_FIELDS)))})",
                         [
                             _set_values(run["id"], n, item)
                             for n, item in enumerate(body.sets, start=1)

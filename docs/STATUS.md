@@ -138,10 +138,10 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   totali dell'anno e di sempre, ore per vela e per decollo, CSV dal
   telefono; solo app, niente scadenze (494). Prossimo: A1, poi A2, A3, B.
   File: `air/logbook*` (A1) · `tasks/TASK-617.md`
-- **TASK-645 — Il libretto di volo: i voli di prima di MuW** · parte 0
-  aperta il 2026-12-22: il pilota scrive voli e ore di prima, sommati in
-  «In totale» con la riga «incl. … before MuW»; solo telefono, per
-  account. Prossimo: le risposte dell'utente, poi A dopo 617.
+- **TASK-645 — Il libretto di volo: i voli di prima di MuW** · precisazione
+  di ADR-0388; parte 0 chiusa il 2026-12-22 (tre risposte, testi
+  approvati): voli e ore di prima solo in «In totale» con «incl. … before
+  MuW», riga in cima al CSV; solo telefono, per account. Prossimo: A.
   File: — · `tasks/TASK-645.md`
 - **TASK-622 — Il tramonto, prima e durante il volo** · precisazione di
   ADR-0388; parte 0 chiusa il 2026-12-18 (cinque risposte, testi

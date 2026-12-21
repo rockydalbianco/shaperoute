@@ -735,6 +735,7 @@ lasciando le righe d'indice.
 - ADR-0397, precisazione 12 (TASK-624) — Le misure del corpo accanto al peso: vita, fianchi, petto, braccio e coscia in centimetri, una per giorno, in un file per account sul telefono (`body-measurements.json`, `ownedKept`, cancellato con l'account), mai al server, mai nel Feed né nel profilo; nessun obiettivo; grafico riusato da K1; interruttore spento · 2026-12-18 · Attiva
 - ADR-0478 — I passaggi in auto per l'uscita di gruppo (TASK-626): una riga per persona e uscita (`group_run_rides`, migrazione 0129: «drive» con 0–8 posti o «need»), solo per i membri del gruppo che vanno; nessun luogo, nessuna prenotazione, nessuna push nuova, ci si accorda nella chat del gruppo; le righe vanno con «Not going» e con l'uscita dal gruppo; spento di default · 2026-12-21 · Accettata
 - ADR-0388, precisazione (TASK-625) — «My thermals»: le termiche dei voli tenuti sul telefono calcolate una volta per volo in `my-thermals.json`, solo ≥ +0,5 m/s, unite entro 150 m (salita pesata sulla durata, quota d'uscita media, volte, ultima data), al più 300 punti entro 30 km sulla mappa del volo; bottone a spirale, spento la prima volta; niente al server, nessun consiglio, interruttore spento · 2026-12-21 · Attiva
+- ADR-0388, precisazione (TASK-645) — I voli di prima di MuW nel libretto: voli e ore scritti dal pilota (un totale, niente distanza né vela) in un file per account sul telefono (`logbook-before.json`, `ownedKept`), mai al server; sommati solo in «In total» con la riga «incl. … before MuW», mai nell'anno, nelle vele o nei decolli; una riga «Before MuW» in cima al CSV; interruttore spento · 2026-12-22 · Attiva
 
 ## Voci nuove
 
@@ -14711,3 +14712,35 @@ prima della società).
 **Conseguenze**: una migrazione e un passo del server col sì dell'utente;
 pochi ganci in `group_runs.py` dopo 610 B2, 612 B e 616 B; un OTA per
 l'app; un paragrafo nuovo dell'informativa nelle cinque lingue.
+
+## ADR-0388, precisazione (TASK-645) — I voli di prima di MuW nel libretto
+
+**Stato**: Attiva · 2026-12-22 · TASK-645. Nessuna ADR nuova. Le scelte di
+prodotto (cosa si scrive, dove conta, dove si scrive, i testi) sono
+**dell'utente**, in `tasks/TASK-645.md`; il resto è **deciso dall'agente
+su delega dell'utente**.
+
+**Contesto**: il libretto (precisazione TASK-617) somma solo i voli
+registrati o importati in MuW; chi ha voli su carta o senza IGC vede un
+totale di sempre più basso del vero, e per scuola e passaggio di
+categoria contano le ore totali.
+
+**Decisione**:
+- Il dato è `{ flights, durationS }`, interi ≥ 0 (voli e ore al più
+  99 999, minuti 0–59), scritto dal pilota; voli e durata a zero = nessun
+  dato. Sta nel file `logbook-before.json` dell'account (`ownedKept`,
+  ADR-0446; una riga in `account/phoneOwners.ts`), mai al server; un file
+  illeggibile vale «nessuno».
+- Si somma solo nel totale di sempre (voli e durata), sempre con la riga
+  «incl. … before MuW»; la distanza, l'anno, gli anni, le vele e i decolli
+  restano i soli voli di MuW.
+- Il CSV ha, solo col dato, una riga in cima: Data «Before MuW», Durata le
+  ore, Decollo «{count} flights», il resto vuoto.
+- Il numero è sempre detto «scritto da te», mai «certificato».
+- Dietro `BEFORE_MUW_ON = false` in un file nuovo; l'accensione col sì
+  dell'utente.
+
+**Conseguenze**: nessun server, nessuna migrazione, nessun nativo,
+nessuna riga di privacy (il dato non lascia il telefono se non nel CSV
+che manda l'utente); cambiando telefono il numero si riscrive. Un OTA
+dopo l'accensione.

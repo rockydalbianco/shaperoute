@@ -1,11 +1,13 @@
 # TASK-645 — Il libretto di volo: i voli di prima di MuW
 
-**Stato**: In corso · parte 0 (soli documenti) aperta il 2026-12-22
+**Stato**: In corso · parte 0 (soli documenti) chiusa il 2026-12-22: tre
+risposte dell'utente, testi approvati; prossima A (lista dei file al
+Coordinatore)
 **Fase**: 5 · **Branch**: `docs/TASK-645-part-0` (parte 0, senza PR: lo
 unisce il Coordinatore nel lotto dei documenti), poi
 `feat/TASK-645-<parte>-…` per ogni parte
-**ADR**: nessuna nuova (se serve, una precisazione di ADR-0388 alla
-chiusura della parte 0). Nessuna migrazione, nessun server, nessun nativo.
+**ADR**: nessuna nuova · precisazione di ADR-0388 (vedi `DECISIONS.md`,
+«ADR-0388, precisazione (TASK-645)»). Nessuna migrazione, nessun server, nessun nativo.
 **Dipende da**: TASK-617 (il libretto di volo, acceso in `main` da
 0366105f, #2404).
 
@@ -110,8 +112,10 @@ libretto lo mostra come scritto da lui, mai come volato con MuW e mai
    before MuW» senza numero, «340 flights · 212 h 00 min» ed «Edit» col
    numero; foglio con Voli, Ore, Minuti, «Save», «Remove» (solo se c'è
    già); sotto, «Written by you. Kept on this phone only.».
+4. **I testi** (2026-12-22): «Sì, approvo» — i 7 testi della tabella
+   sotto, nelle cinque lingue, scritti per intero nella domanda.
 
-## Testi (proposti il 2026-12-22, da approvare)
+## Testi (approvati dall'utente il 2026-12-22, cinque lingue)
 
 | # | en | it | de | fr | es |
 |---|---|---|---|---|---|
@@ -143,7 +147,7 @@ Già tradotti e riusati: «Minutes», «Edit», «Save», «Remove», «Cancel»
 
 Parte 0 (`docs/TASK-645-part-0`): `docs/tasks/TASK-645.md` (nuovo),
 `docs/STATUS.md` (la voce di 645), `docs/INDEX.md` (una riga); alla
-chiusura, se serve, `docs/DECISIONS.md` (una precisazione e la sua riga).
+chiusura `docs/DECISIONS.md` (la precisazione di ADR-0388 e la sua riga).
 
 Codice (lista mandata al Coordinatore prima del codice, dopo la parte 0):
 

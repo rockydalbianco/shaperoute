@@ -736,8 +736,39 @@ lasciando le righe d'indice.
 - ADR-0478 — I passaggi in auto per l'uscita di gruppo (TASK-626): una riga per persona e uscita (`group_run_rides`, migrazione 0129: «drive» con 0–8 posti o «need»), solo per i membri del gruppo che vanno; nessun luogo, nessuna prenotazione, nessuna push nuova, ci si accorda nella chat del gruppo; le righe vanno con «Not going» e con l'uscita dal gruppo; spento di default · 2026-12-21 · Accettata
 - ADR-0388, precisazione (TASK-625) — «My thermals»: le termiche dei voli tenuti sul telefono calcolate una volta per volo in `my-thermals.json`, solo ≥ +0,5 m/s, unite entro 150 m (salita pesata sulla durata, quota d'uscita media, volte, ultima data), al più 300 punti entro 30 km sulla mappa del volo; bottone a spirale, spento la prima volta; niente al server, nessun consiglio, interruttore spento · 2026-12-21 · Attiva
 - ADR-0479 — L'allenamento in palestra ridotto a barra (TASK-633): un tasto abbassa lo schermo dell'allenamento, l'app si usa sotto, una barra in alto mostra tempo, esercizio e recupero e un tocco lo riapre; lo stato «ridotto» solo in memoria, in un file nuovo; si riapre da solo quando serve una risposta; solo palestra, solo app · 2026-12-21 · Accettata
+- ADR-0388, precisazione (TASK-628) — La lista dei controlli prima del decollo: la lista del pilota in «Ready to fly» (sei voci di partenza, modificabile fino a 12), spunte in `preflight-check.json` sul telefono, tolte alla fine del conto alla rovescia di ogni volo e a ogni giorno nuovo; mai un avviso, un blocco o un segno nel volo; MuW non controlla l'attrezzatura; niente al server, interruttore spento · 2026-12-21 · Attiva
 
 ## Voci nuove
+
+## ADR-0388, precisazione (TASK-628) — La lista dei controlli prima del decollo
+
+**Stato**: Attiva · 2026-12-21 · TASK-628. Nessuna ADR nuova (registro
+del Coordinatore, 2026-12-21). Le scelte di prodotto (voci di partenza,
+modifica, azzeramento, nessun blocco, posto in «Ready to fly», testi) sono
+**dell'utente**, in `tasks/TASK-628.md`; il resto è **deciso dall'agente
+su delega dell'utente**.
+
+**Contesto**: il controllo prima del decollo (il «5 punti» delle scuole)
+il pilota lo fa a memoria col telefono già in mano su «Ready to fly».
+ADR-0388 vuole numeri, mai giudizi: una lista da spuntare è uno strumento
+del pilota, non un parere di MuW.
+
+**Decisione**:
+- In «Ready to fly» una riga «Pre-flight check · 2/6» in fondo alla scheda
+  apre un foglio con la lista; sei voci di partenza tradotte, che il pilota
+  può cambiare (al più 12, «Restore defaults»).
+- Voci e spunte in `preflight-check.json` sul telefono (`storage/keptList`);
+  le spunte si tolgono alla fine del conto alla rovescia di ogni volo
+  (in `useStartLiveAtStart`) e a ogni giorno nuovo; un file rotto vale la
+  lista di partenza.
+- Nessun avviso, blocco o suono se non è tutto spuntato; nessun segno nel
+  volo, nel libretto o nel post; sotto la lista «Your own list. MuW does
+  not check your gear.».
+- Con l'interruttore acceso «Ready to fly» c'è anche senza GPS e senza
+  account. Dietro `PREFLIGHT_ON = false` in un file nuovo.
+
+**Conseguenze**: nessun server, nessuna migrazione, nessun nativo, nessuna
+riga di privacy; un OTA dopo l'accensione.
 
 ## ADR-0479 — L'allenamento in palestra ridotto a barra
 

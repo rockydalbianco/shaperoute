@@ -5621,4 +5621,12 @@ export const ES: Table = {
   "Added up from your plan as you wrote it. Ticks clear on Monday.":
     "Sumado de tu plan, tal como lo escribiste. Las marcas se borran el lunes.",
   // end of TASK-637
+  // TASK-647
+  "On training days": "Los días de entrenamiento",
+  "Optional. Your own number for days with a workout or another activity; walks don't count. MuW never suggests one.":
+    "Opcional. Tu propio número para los días con un entrenamiento u otra actividad; las caminatas no cuentan. MuW nunca propone uno.",
+  "Training day": "Día de entrenamiento",
+  "Mark as training day": "Marcar como día de entrenamiento",
+  "Mark as rest day": "Marcar como día de descanso",
+  // end of TASK-647
 };

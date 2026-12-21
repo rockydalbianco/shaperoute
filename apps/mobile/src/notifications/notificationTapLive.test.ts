@@ -46,6 +46,8 @@ test("the thanks for a cheer opens who says it; a cheer opens nothing", () => {
   const share = "3f2b1c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d";
   expect(tapTarget({ kind: "live_cheer", share_id: share })).toBeNull();
   expect(tapTarget({ kind: "live_cheer_many", share_id: share })).toBeNull();
+});
+
 // «{name} started: {sport}» (TASK-592 part E3): the live view of its share,
 // with no planned live.
 test("«… started» opens the live view of its share", () => {

@@ -88,15 +88,24 @@ export function CalendarEntry({
     if (items !== null) {
       await syncCalendar({ plans, items, now: now() }, phone, keeper);
     }
-    setKept(keeper.load());
   }, [keeper, now, phone, plans, readItems]);
 
   // In step again whenever the page shows and whenever the plans change.
   useEffect(() => {
-    if (enabled && available) {
-      void write().catch(() => undefined);
+    if (!enabled || !available) {
+      return;
     }
-  }, [available, enabled, write]);
+    let live = true;
+    const show = () => {
+      if (live) {
+        setKept(keeper.load());
+      }
+    };
+    void write().then(show, show);
+    return () => {
+      live = false;
+    };
+  }, [available, enabled, keeper, write]);
 
   if (!enabled || !available) {
     return null;

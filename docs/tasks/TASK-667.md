@@ -234,7 +234,7 @@ Le «proposte» sono previsioni: nessun codice parte da una previsione.
 | 3 | I commenti arrivano a chi fa sport durante l'attività | no: vibrano solo i tifi; i commenti si leggono alla fine | — |
 | 4 | Quanto restano i commenti | 7 giorni, come i tifi | — |
 | 5 | Chi ha la live può cancellare un commento e spegnere la chat | sì | — |
-| 6 | Piattaforme | YouTube dentro la pagina; Twitch dentro la pagina solo se la prova passa, altrimenti pulsante che apre fuori | — |
+| 6 | Piattaforme | YouTube dentro la pagina; Twitch dentro la pagina solo se la prova passa, altrimenti pulsante che apre fuori | **«Sì, così»** (2026-12-22): YouTube dentro la pagina; Twitch dentro la pagina solo se la prova sul telefono passa, altrimenti un pulsante che lo apre fuori da MuW. Scartata «Solo YouTube» |
 | 7 | Forma della pagina | video in alto, sotto due schede «Data» e «Chat»; bozza disegnata prima del codice | — |
 | 8 | Pagina web del link (`site/live`) | video sì, chat no | — |
 | 9 | Avviso a chi trasmette («mostri dove sei, adesso; chiedi a chi riprendi») | sì, una volta, prima di incollare il primo link | — |
@@ -288,8 +288,9 @@ Le «proposte» sono previsioni: nessun codice parte da una previsione.
 
 ## Dove si riparte
 
-2026-12-22: file scritto, scelte 0 («il link»), 1 («solo follower») e 2
-(«chi può già aprire la live») chiuse, scelta 6 chiesta all'utente. Dopo ogni risposta: aggiornare la tabella con la data, poi la
+2026-12-22: file scritto, scelte 0 («il link»), 1 («solo follower»), 2
+(«chi può già aprire la live») e 6 (YouTube dentro, Twitch solo se la
+prova passa) chiuse, scelta 11 chiesta all'utente. Dopo ogni risposta: aggiornare la tabella con la data, poi la
 scelta successiva, una per volta. A scelte chiuse: ADR-0486, voce in
 `STATUS.md`, riga in `INDEX.md`, ramo e commit al Coordinatore. Prima di
 qualsiasi codice: lista dei file al Coordinatore (la parte A è una prova,

@@ -2,6 +2,7 @@ import { memo, useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import type { Activity } from "../api/activities";
+import { CardMapsCredit } from "../explore/RouteCard";
 import { t, tPlural } from "../i18n";
 import { AddPastActivity } from "../imports/AddPastActivity";
 import { WatchRunCard } from "../watch/WatchRunCard";
@@ -26,6 +27,7 @@ import {
   activityCalendarTitle,
   CalendarIcon,
 } from "./ActivityCalendar";
+import { isDrawnOnMap } from "./ActivityDrawing";
 import { ActivityRow } from "./ActivityRow";
 import { startedLabel } from "./activityText";
 
@@ -123,6 +125,8 @@ export function ActivitiesList() {
               remove={activities.remove}
             />
           ))}
+          {/* The makers of the maps under the drawings, once (TASK-670). */}
+          {activities.list.some(isDrawnOnMap) && <CardMapsCredit />}
           {activities.more && (
             <Pressable
               style={[styles.button, activities.loadingMore && styles.busy]}

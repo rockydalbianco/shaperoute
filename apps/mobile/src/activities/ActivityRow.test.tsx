@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react-nativ
 
 import type { Account } from "../account/useAccount";
 import type { Activity } from "../api/activities";
+import { FeedMapShooter, forgetFeedMaps } from "../feed/FeedMaps";
 import { FollowsContext } from "../social/followsDoor";
 import { ActivityRow } from "./ActivityRow";
 import { startedLabel } from "./activityText";
@@ -150,4 +151,42 @@ test("without an account the «…» has neither: a post is the account's", asyn
   expect(screen.getByRole("button", { name: "Delete" })).toBeOnTheScreen();
   expect(screen.queryByRole("button", { name: "Post to Feed" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Edit post" })).toBeNull();
+});
+
+test("the run's drawing lies on the map of where it was, once its picture comes", async () => {
+  // TASK-670: as a drawing of the profile's grid, in the row's own square.
+  forgetFeedMaps();
+  await render(
+    <>
+      <FeedMapShooter width={358} height={222} />
+      <ActivityRow
+        activity={STAR}
+        isPublic={false}
+        title={null}
+        opening={false}
+        onOpen={jest.fn()}
+        onDelete={jest.fn()}
+      />
+    </>,
+  );
+  const hidden = { includeHiddenElements: true };
+  // Until the picture comes, the lines on the dark as before.
+  expect(screen.queryByTestId("run-drawing-map", hidden)).toBeNull();
+  const page = screen.getByTestId("feed-map-page", hidden);
+  await fireEvent(page, "message", { nativeEvent: { data: '{"type":"ready"}' } });
+  const picture = "data:image/jpeg;base64,AAAA";
+  await fireEvent(page, "message", {
+    nativeEvent: {
+      data: JSON.stringify({
+        type: "shot",
+        key: `activity:${STAR.id}:88x88`,
+        image: picture,
+      }),
+    },
+  });
+  const map = screen.getByTestId("run-drawing-map", hidden);
+  expect(map).toHaveProp("source", { uri: picture });
+  // Under the route and the run, which stay drawn over it.
+  expect(map.parent?.children[0]).toBe(map);
+  expect(map.parent?.children.length).toBeGreaterThan(1);
 });

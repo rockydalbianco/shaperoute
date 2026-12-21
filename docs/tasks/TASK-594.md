@@ -1,8 +1,8 @@
 # TASK-594 — MuW nel browser: la stessa app su web e desktop
 
-**Stato**: In corso — parte 0 fatta; A1 in `main` l'8 dicembre 2026
-(#2216); A1b (#2218) armata; A1c e A1d scritte, in attesa del via; la
-sessione nel browser («i») è scritta come parte a sé, senza codice
+**Stato**: In corso — parte 0 fatta; A1–A2a e tutto il lato server in
+`main`, spenti; **A2b in bozza, #2433** (22 dicembre 2026): file nuovi
+scritti e provati, file condivisi a turno; poi le fette B–E
 **Fase**: prodotto · **Branch**: `docs/TASK-594-part-0` (parte 0), poi un
 branch per fetta · **ADR**: ADR-0460
 
@@ -570,14 +570,17 @@ A2b (bozza fino al taglio nativo o alla prova delle impronte; i file
 condivisi sono a turno, da chiedere al Coordinatore quando parte):
 
 ```
-apps/mobile/package.json            (condiviso: react-native-web, react-dom, script web)
+apps/mobile/package.json            (condiviso: react-native-web, react-dom, "main": "./index";
+                                     NIENTE script web: sposterebbe le due impronte, vedi
+                                     «A2b — stato al 22 dicembre»)
 package-lock.json                   (condiviso; `npx expo install` lo fa il Coordinatore nella copia pulita)
 apps/mobile/metro.config.js         (condiviso: resolveRequest che solo per platform "web"
                                      manda i pacchetti solo-telefono ai sostituti; per le altre
                                      piattaforme restituisce context.resolveRequest invariato,
                                      con una prova e il confronto del bundle iOS prima/dopo)
-apps/mobile/app.config.ts           (condiviso: solo la sezione web; se muove l'impronta
-                                     viaggia col taglio o passa alla parte E)
+apps/mobile/app.config.ts           (NON toccato in A2b: una sezione web sposta le due
+                                     impronte; nome e icona per il browser passano alla parte E,
+                                     con una voce «web» in fingerprint.config.js)
 .github/workflows/ci.yml            (condiviso: job web)
 apps/mobile/index.web.ts            (nuovo: monta webFetch, chiama settle() all'apertura e
                                      al ritorno della rete, carica il deposito, poi Root)
@@ -585,6 +588,15 @@ apps/mobile/src/web/shims/*.ts(x)   (nuovi: un sostituto per pacchetto; elenco c
                                      prova di compilazione)
 apps/mobile/src/web/WebFrame.tsx    (nuovo: la cornice a tutto schermo)
 apps/mobile/src/tabs/TabBar.web.tsx (nuovo: Metro lo sceglie da solo nel browser)
+apps/mobile/src/tabs/TabBarWeb.test.tsx (nuovo)
+apps/mobile/src/web/openPage.ts     (nuovo, 22 dicembre: l'apertura della pagina, che
+                                     index.web.ts chiama prima di caricare l'app)
+apps/mobile/src/web/thisPage.ts     (nuovo: quel che i sostituti di una pagina condividono)
+apps/mobile/src/web/standIns.js     (nuovo: la mappa nome → sostituto per webResolver.js)
+apps/mobile/src/web/*.test.ts(x), src/web/shims/*.test.ts(x)   (nuove prove)
+apps/mobile/src/web/owedSignOut.ts, sessionWatch.ts, cityFallback.ts, con le loro prove e
+webFetch.test.ts                    (del task, già in main: C3, C1, C4 — codice già rivisto,
+                                     il delta va al revisore del web)
 ```
 
 Tolti dalla previsione: `src/tabs/TabShell.tsx`, `src/theme/tokens.ts`.
@@ -869,19 +881,96 @@ dal revisore indipendente (F1, F2, N1b, N2, N3, poi G1, N4).
 non dichiara la dimensione è letto fino al tetto del suo percorso, non
 rifiutato), H3; H2 resta a dieci.
 
-**Dove si riparte.** Il lato server del web è tutto in `main` e spento
-finché `SHAPEROUTE_WEB_API_KEY` è vuota. Codice aperto: nessuno. Prossimo
-pezzo: **A2b** (dipendenze `react-native-web` e `react-dom`, `metro.config.js`
-con `webResolver.js`, `app.config.ts`, job `web` in CI, `index.web.ts`
-che monta `webFetch`, `sessionWatch`, `openFileStore` con
-`BroadcastChannel`), in bozza fino al taglio nativo, la cui data decide
-l'utente; i file condivisi a turno dal Coordinatore; le note per A2b
-sono sopra (C1, C3, C4, G5). Prima dell'accensione: le condizioni scritte
-in questo file (W4, X1, N1, G1, H1 da provare con Chrome e Safari, la
-privacy di Photon, i testi nuovi).
+### A2b — stato al 22 dicembre 2026 (bozza #2433, ramo `feat/TASK-594-a2b-web-build`)
 
-Aspetta: **A2b** (dipendenze, Metro, `index.web.ts`, cornice, job `web`)
-in bozza fino al taglio nativo, la cui data la decide l'utente; i file
-condivisi a turno, da chiedere al Coordinatore quando parte. Poi le fette
-B–E. L'accensione sul server è della parte E: passi del Coordinatore, col
-sì dell'utente; i testi nuovi da far approvare.
+L'utente ha detto «Sì, riparti» il 22 dicembre. Il Coordinatore (12-21): via ai
+file nuovi in bozza; i file condivisi in un ultimo commit, a turno, dopo #2378
+e #2402; A2b **non** sale sul taglio nativo del 22 dicembre.
+
+**Scritto e provato in locale** (tre commit, fino a `8604afc7`; 521 prove verdi
+fra `src/web`, `src/tabs` e le guardie; tipi, lint e formato puliti):
+
+- `index.web.ts` → `openPage.ts`: prima si guarda chi mostra la pagina
+  (`watchSession`), poi il `fetch` del browser diventa `webFetch` e l'uscita
+  dovuta si salda (all'apertura e al ritorno della rete), poi i file tenuti in
+  IndexedDB entrano in memoria (`openFileStore`, canale «muw-files», riletti
+  quando la pagina torna in vista); solo dopo si carica l'app (`require`).
+- Sostituti (`standIns.js` + `shims/`): `expo-file-system`,
+  `expo-file-system/legacy`, `expo-secure-store`, `react-native-webview`
+  (iframe `srcdoc` con `sandbox="allow-scripts"`, sopra `frameBridge.ts`).
+- `TabBar.web.tsx`: sotto 900 px la barra del telefono; da 900 px le schede in
+  colonna a sinistra, da 1200 px col nome della pagina. `WebFrame.tsx`: mette
+  le parti di una pagina dove dice `wideFrame.ts`; nulla in finestra stretta.
+- C1 fatto (`ownChange()` dopo le scritture della pagina stessa: sessione e
+  segno d'uscita). C3 fatto. C4 fatto per quel che è codice (commento di
+  `ASKING_PHOTON`, riga per `expo-file-system/legacy`, guardia allargata a
+  tutto `src/web`, ai file `*.web.*` e a `index.web.ts`); la riga di privacy
+  su Photon resta della parte E.
+
+**Decisioni (decise dall'agente su delega dell'utente; da portare in
+ADR-0460 come precisazione, numero dal Coordinatore):**
+
+1. *C3 senza cambiare il segno.* Un segno d'uscita che **se ne va** non
+   riavvia nessuna pagina; uno che **arriva** sì. Un segno trovato
+   all'apertura lascia 2 secondi (`OTHERS_TRY_MS`) alla pagina che l'ha
+   scritto prima di essere mandato da qui. Il tempo è contato da quando
+   *questa* pagina sa del segno: il valore resta `"1"` e non dice nulla.
+2. *`ownChange()` solo per la chiave della sessione* nel sostituto del
+   portachiavi: avvisare per le altre chiavi farebbe rileggere la sessione
+   proprio mentre un'altra scheda la cambia, nascondendo il cambio.
+3. *Prima dell'apertura i file lanciano un errore*, non rispondono «vuoto»:
+   un'app che leggesse «niente tenuto» scriverebbe il suo inizio vuoto sopra
+   quel che il browser conserva.
+4. *L'ingresso del browser è `index.web.ts`*, e serve `"main": "./index"`
+   nel `package.json`: con `"main": "index.ts"` Expo trova il file esatto e
+   non sceglie mai quello del browser. Da provare alla compilazione che iOS e
+   Android continuino a risolvere `index.ts`.
+5. *La barra web esporta per nome tutto quel che esporta quella del telefono*
+   (niente `export *`), e una prova segnala un nome dimenticato.
+
+**L'impronta nativa, letta sulla carta** (`@expo/fingerprint` 0.20.13 e
+`fingerprint.config.js`; la domanda del Coordinatore):
+
+- `react-native-web` e `react-dom` non hanno codice nativo: nessuna delle due
+  liste di moduli nativi li conta, e il lock non è una fonte. **Non la
+  spostano.**
+- Uno **script `web`** nel `package.json` **la sposterebbe** su entrambi i
+  telefoni: la sezione `scripts` è una fonte (`packageJson:scripts`) e la
+  nostra configurazione esclude solo gli script `android`/`ios`. Quindi niente
+  script: si chiama `npx expo export --platform web`.
+- Una **sezione `web`** in `app.config.ts` **la sposterebbe**: tutto il config
+  è una fonte e nulla toglie `web`. Quindi niente sezione in A2b (i valori
+  predefiniti di Expo bastano: Metro, pagina singola).
+- `main` e `metro.config.js` non sono letti da nessuna fonte.
+- Conclusione sulla carta: **A2b non ha bisogno di una build nativa** e può
+  uscire da sola. La prova vera sono le due impronte prima e dopo l'ultimo
+  commit, sulla copia pulita (turno del Coordinatore).
+
+**Resta, nell'ordine:**
+
+1. turno sui file condivisi (dopo #2378 e #2402): `package.json` + lock
+   (`npx expo install` del Coordinatore), `metro.config.js`; il job `web` in
+   `ci.yml` col sì dell'utente;
+2. turno sul Mac per `npx expo export --platform web`: chiude l'elenco dei
+   sostituti (ogni pacchetto solo-telefono su cui il bundle inciampa: salute,
+   orologio, notifiche, contatti…); se Expo chiede `@expo/metro-runtime` è
+   una domanda all'utente;
+3. da guardare in quella prova: che `./TabBar.tsx` scritto con l'estensione
+   dia il file del telefono; la mappa in un riquadro senza origine (tessere con
+   `Origin: null`, i worker di MapLibre da `blob:`); i link dentro un riquadro
+   (oggi caricherebbero nel riquadro); le due domande a Photon dal vivo; il
+   bundle iOS prima e dopo `metro.config.js`; le due impronte;
+4. il delta di `owedSignOut.ts` e `sessionWatch.ts` al revisore del web;
+5. poi «pronta». Limiti noti: un deposito che né si apre né fallisce lascia la
+   pagina in attesa; la colonna delle schede sta sopra il lato sinistro delle
+   pagine finché ogni pagina non riceve la sua forma (fette B–D); i moduli di
+   avvio del telefono non sono caricati nel browser.
+
+**Dove si riparte.** Da #2433 (bozza) e da «Resta» qui sopra. Il lato server
+del web è tutto in `main` e spento finché `SHAPEROUTE_WEB_API_KEY` è vuota.
+Prima dell'accensione: le condizioni scritte in questo file (W4, X1, N1, G1,
+H1 da provare con Chrome e Safari, la privacy di Photon, i testi nuovi).
+
+Aspetta: i turni del Coordinatore per **A2b** (file condivisi, prova di
+compilazione). Poi le fette B–E. L'accensione sul server è della parte E:
+passi del Coordinatore, col sì dell'utente; i testi nuovi da far approvare.

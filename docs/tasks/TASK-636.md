@@ -1,7 +1,8 @@
 # TASK-636 — Scheda esercizio più ricca: omino zoomabile, consigli, spalle ai cavi
 
-**Stato**: In corso · parte 0 (soli documenti) aperta il 2026-12-21;
-prossime A (zoom), B (testi), C (4 esercizi nuovi)
+**Stato**: In corso · parte 0 (soli documenti) aperta il 2026-12-21, testi
+tutti approvati il 2026-12-22; prossime A (zoom), B (testi), C (4 esercizi
+nuovi)
 **Fase**: 5 · **Branch**: `docs/TASK-636-part-0` (parte 0, senza PR: lo
 unisce il Coordinatore nel lotto dei documenti), poi un branch `feat/` per
 parte
@@ -43,11 +44,11 @@ esercizi nuovi per le spalle ai cavi.
    lotti per gruppo muscolare**. Spalle e i due titoli: «Sì, approvo»
    (2026-12-21). Petto: «Sì, approvo» (2026-12-22). Schiena: «Sì, approvo»
    (2026-12-22). Gambe: «Sì, approvo» (2026-12-22). Braccia e core: «Sì,
-   approvo» (2026-12-22). Corpo intero e cardio mostrati il 2026-12-22, in
-   attesa
-   del sì; poi petto, schiena, gambe, braccia, core, corpo intero, cardio.
+   approvo» (2026-12-22). Corpo intero e cardio: «Sì, approvo» (2026-12-22).
+   **Tutti i 110 esercizi hanno i testi approvati** (106 del catalogo + i
+   4 nuovi).
 
-I testi approvati e quelli in attesa sono in
+I testi approvati sono in
 [`TASK-636-texts.md`](TASK-636-texts.md).
 
 ## Parti
@@ -114,8 +115,14 @@ codice.
 
 ## Dove si riparte
 
-2026-12-21: parte 0 aperta. Approvati nomi e guide; in attesa il sì sui
-testi di corpo intero e cardio (21 esercizi, ultimo lotto); tutti gli
-altri gruppi approvati. Bozze di lavoro nel
-checkout principale, `out/gym-guide-cables/`. Prossimo: gli altri gruppi
-muscolari, poi la lista file di A al Coordinatore.
+2026-12-22: **parte 0 chiusa sui testi**. Approvati dall'utente: nomi e
+guide dei 4 esercizi nuovi, i due titoli, «Tips» e «Make it easier» di
+tutti i gruppi. Restano da approvare solo due etichette della parte A
+(«Slow motion», «Enlarge»: chieste all'utente il 2026-12-22); «Pause»,
+«Resume» e «Close» esistono già nelle tabelle i18n.
+
+Prossimo: parte A (zoom), solo app, da main; lista file mandata al
+Coordinatore il 2026-12-22, si aspetta il suo ok e il turno i18n. Poi B
+(i testi si copiano da `TASK-636-texts.md`), poi C con le regole scritte
+sopra. Le due rotazioni di TASK-634 non hanno ancora «Tips»: li scrive
+634 o si aggiungono in B dopo #2403.

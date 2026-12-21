@@ -592,7 +592,7 @@ T1 | Keep your shoulders over your hands. | Tieni le spalle sopra le mani. | Hal
 T2 | Keep your hips low, in line with your back. | Tieni il bacino basso, in linea con la schiena. | Halte die Hüfte tief, in Linie mit dem Rücken. | Gardez le bassin bas, aligné avec le dos. | Mantén la cadera baja, en línea con la espalda.
 E | Step your feet forward one at a time, or put your hands on a bench. | Porta avanti un piede alla volta, o metti le mani su una panca. | Setz die Füße einzeln nach vorn oder stütz die Hände auf eine Bank. | Avancez un pied à la fois, ou posez les mains sur un banc. | Adelanta un pie cada vez, o pon las manos en un banco.
 
-# Parte B — corpo intero e cardio (mostrati il 2026-12-22, in attesa del sì)
+# Parte B — corpo intero e cardio (approvati dall'utente il 2026-12-22, «Sì, approvo»)
 
 Order: en | it | de | fr | es. T1, T2 = tips; E = make it easier.
 

@@ -183,3 +183,6 @@ test toccati, `tsc` e le guardie dei testi; la suite intera in CI.
    non aggiunge e mostra il testo 4 («You can keep up to 10 takeoffs.»).
 3. **Ordine** (2026-12-22): «Sì, ordine di aggiunta» — il primo aggiunto
    resta primo; togliere e rimettere un decollo lo porta in fondo.
+4. **Cosa mostra la fila** (2026-12-22): «Sì, solo il nome» — pastiglie
+   col nome (o «Unnamed takeoff»), una riga che scorre di lato; nessuna
+   richiesta di vento per la fila: il vento resta sulla scheda.

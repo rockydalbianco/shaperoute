@@ -11,6 +11,7 @@ import { join } from "path";
 import type { LiveVideo } from "./liveVideoLink";
 import {
   APP_ID,
+  isOwnAddress,
   largeEnough,
   loadChoice,
   PLAYER_SETUP,
@@ -168,24 +169,56 @@ test("a screen under 400 points is under Twitch's smallest player, 400 is not", 
 describe("where an address may load", () => {
   const youtube: PlayerPage = page(YOUTUBE);
   const blank: PlayerPage = page(YOUTUBE, { youtubeIdentity: "none" });
+  const twitch: PlayerPage = page(TWITCH);
+  // Whether the WebView has been given the page already.
+  const FIRST = false;
+  const LOADED = true;
 
-  test("the page itself, and nothing else, in the WebView", () => {
+  test("the page itself loads once, as the WebView is given it", () => {
+    for (const url of ["https://com.lppl1316.sgrava/", "https://com.lppl1316.sgrava"]) {
+      expect(loadChoice({ url, isTopFrame: true }, youtube, FIRST)).toBe("inside");
+    }
+    expect(loadChoice({ url: "about:blank", isTopFrame: true }, blank, FIRST)).toBe(
+      "inside",
+    );
     expect(
-      loadChoice({ url: "https://com.lppl1316.sgrava/", isTopFrame: true }, youtube),
+      loadChoice({ url: "https://getmuw.app/", isTopFrame: true }, twitch, FIRST),
     ).toBe("inside");
-    expect(
-      loadChoice({ url: "https://com.lppl1316.sgrava", isTopFrame: true }, youtube),
-    ).toBe("inside");
-    expect(loadChoice({ url: "about:blank", isTopFrame: true }, blank)).toBe("inside");
-    expect(loadChoice({ url: "about:blank", isTopFrame: true }, youtube)).toBe(
+    // Another page's address is not this page's.
+    expect(loadChoice({ url: "about:blank", isTopFrame: true }, youtube, FIRST)).toBe(
       "nowhere",
     );
+    expect(
+      loadChoice({ url: "https://getmuw.app/", isTopFrame: true }, youtube, FIRST),
+    ).toBe("nowhere");
     expect(
       loadChoice(
         { url: "https://com.lppl1316.sgrava/else", isTopFrame: true },
         youtube,
+        FIRST,
       ),
     ).toBe("nowhere");
+  });
+
+  test("a second load of the page's address is refused: it would be the real site", () => {
+    for (const url of ["https://getmuw.app/", "https://getmuw.app"]) {
+      expect(loadChoice({ url, isTopFrame: true }, twitch, LOADED)).toBe("nowhere");
+      // As Android asks, with no frame told.
+      expect(loadChoice({ url }, twitch, LOADED)).toBe("nowhere");
+    }
+    expect(
+      loadChoice(
+        { url: "https://com.lppl1316.sgrava/", isTopFrame: true },
+        youtube,
+        LOADED,
+      ),
+    ).toBe("nowhere");
+    expect(loadChoice({ url: "about:blank", isTopFrame: true }, blank, LOADED)).toBe(
+      "nowhere",
+    );
+    expect(isOwnAddress("https://getmuw.app/", twitch)).toBe(true);
+    expect(isOwnAddress("https://getmuw.app/privacy", twitch)).toBe(false);
+    expect(isOwnAddress("https://getmuw.app.evil.example/", twitch)).toBe(false);
   });
 
   test.each([
@@ -194,10 +227,15 @@ describe("where an address may load", () => {
     "https://m.youtube.com/",
     "https://www.twitch.tv/muw_live",
     "https://twitch.tv",
+    // A host is the same in capital letters.
+    `HTTPS://WWW.YOUTUBE.COM/watch?v=${ID}`,
+    `https://YOUTU.BE/${ID}`,
   ])("a link of the player to the platform's site opens outside: %s", (url) => {
-    expect(loadChoice({ url, isTopFrame: true }, youtube)).toBe("outside");
-    // Android tells no frame: every address it asks about is the page's.
-    expect(loadChoice({ url }, youtube)).toBe("outside");
+    for (const loaded of [FIRST, LOADED]) {
+      expect(loadChoice({ url, isTopFrame: true }, youtube, loaded)).toBe("outside");
+      // Android tells no frame: every address it asks about is the page's.
+      expect(loadChoice({ url }, youtube, loaded)).toBe("outside");
+    }
   });
 
   test.each([
@@ -205,6 +243,9 @@ describe("where an address may load", () => {
     "https://www.youtube.com.evil.example/watch",
     "https://www.youtube.com@evil.example/",
     "https://www.youtube.com:8443/",
+    // A dot after the host is another name.
+    "https://www.youtube.com./",
+    "https://youtu.be./x",
     "https://accounts.google.com/",
     `https://www.youtube-nocookie.com/embed/${ID}`,
     "https://player.twitch.tv/?channel=muw_live",
@@ -218,34 +259,45 @@ describe("where an address may load", () => {
     "tel:112",
     "",
   ])("any other address in the page's place goes nowhere: %s", (url) => {
-    expect(loadChoice({ url, isTopFrame: true }, youtube)).toBe("nowhere");
-    expect(loadChoice({ url }, youtube)).toBe("nowhere");
+    for (const loaded of [FIRST, LOADED]) {
+      expect(loadChoice({ url, isTopFrame: true }, youtube, loaded)).toBe("nowhere");
+      expect(loadChoice({ url }, youtube, loaded)).toBe("nowhere");
+    }
+  });
+
+  test("Android tells no frame: the player's own address in the page's place is refused", () => {
+    expect(loadChoice({ url: youtube.playerUrl }, youtube, LOADED)).toBe("nowhere");
+    expect(loadChoice({ url: twitch.playerUrl }, twitch, LOADED)).toBe("nowhere");
+    expect(loadChoice({ url: "about:blank" }, youtube, LOADED)).toBe("nowhere");
   });
 
   test("a frame inside the page: the player and what it loads, https only", () => {
-    expect(loadChoice({ url: youtube.playerUrl, isTopFrame: false }, youtube)).toBe(
-      "inside",
-    );
-    expect(
-      loadChoice(
-        { url: "https://player.twitch.tv/?channel=x", isTopFrame: false },
-        youtube,
-      ),
-    ).toBe("inside");
-    expect(loadChoice({ url: "about:blank", isTopFrame: false }, youtube)).toBe(
-      "inside",
-    );
-    expect(loadChoice({ url: "about:srcdoc", isTopFrame: false }, youtube)).toBe(
-      "inside",
-    );
-    expect(
-      loadChoice({ url: "http://evil.example/", isTopFrame: false }, youtube),
-    ).toBe("nowhere");
-    expect(loadChoice({ url: "file:///etc/hosts", isTopFrame: false }, youtube)).toBe(
-      "nowhere",
-    );
-    expect(loadChoice({ url: "javascript:alert(1)", isTopFrame: false }, youtube)).toBe(
-      "nowhere",
-    );
+    for (const loaded of [FIRST, LOADED]) {
+      expect(
+        loadChoice({ url: youtube.playerUrl, isTopFrame: false }, youtube, loaded),
+      ).toBe("inside");
+      expect(
+        loadChoice(
+          { url: "https://player.twitch.tv/?channel=x", isTopFrame: false },
+          youtube,
+          loaded,
+        ),
+      ).toBe("inside");
+      expect(
+        loadChoice({ url: "about:blank", isTopFrame: false }, youtube, loaded),
+      ).toBe("inside");
+      expect(
+        loadChoice({ url: "about:srcdoc", isTopFrame: false }, youtube, loaded),
+      ).toBe("inside");
+      expect(
+        loadChoice({ url: "http://evil.example/", isTopFrame: false }, youtube, loaded),
+      ).toBe("nowhere");
+      expect(
+        loadChoice({ url: "file:///etc/hosts", isTopFrame: false }, youtube, loaded),
+      ).toBe("nowhere");
+      expect(
+        loadChoice({ url: "javascript:alert(1)", isTopFrame: false }, youtube, loaded),
+      ).toBe("nowhere");
+    }
   });
 });

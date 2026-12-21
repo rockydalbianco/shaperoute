@@ -10,6 +10,19 @@ import { isPreview } from "../updates/channel";
 import { LiveVideoTrialEntry } from "./LiveVideoTrialEntry";
 import { LIVE_VIDEO_ON } from "./liveVideoOn";
 
+// The channel this copy of the app takes its updates from, as `expo-updates`
+// says it: the stores' unless a test says the testers'.
+jest.mock("expo-updates", () => ({
+  ...jest.requireActual("expo-updates"),
+  __esModule: true,
+  channel: "production",
+}));
+const updates = jest.requireMock<{ channel: string | null }>("expo-updates");
+
+afterEach(() => {
+  updates.channel = "production";
+});
+
 // The page's edges as the tests of the other pages take them: in a test the
 // phone gives none, and a page opened in a Modal would stay empty.
 jest.mock(
@@ -31,9 +44,25 @@ test.each(["production", null])(
   },
 );
 
-test("as the tests run it, a copy that is not the testers', nothing is drawn", async () => {
+test("on the stores' build, by its own channel, nothing is drawn", async () => {
+  expect(updates.channel).toBe("production");
+  expect(isPreview()).toBe(false);
   await render(<LiveVideoTrialEntry />);
   expect(screen.toJSON()).toBeNull();
+});
+
+test("a copy with no channel at all (Expo Go, a development build) draws nothing", async () => {
+  updates.channel = null;
+  await render(<LiveVideoTrialEntry />);
+  expect(screen.toJSON()).toBeNull();
+});
+
+test("on the testers' build, by its own channel, the row is drawn", async () => {
+  updates.channel = "preview";
+  expect(isPreview()).toBe(true);
+  await render(<LiveVideoTrialEntry />);
+  expect(screen.getByTestId("live-video-trial-row")).toBeOnTheScreen();
+  expect(screen.getByText("Live video (trial)")).toBeOnTheScreen();
 });
 
 test("on the testers' build the row opens the trial, and «back» closes it", async () => {
@@ -53,4 +82,12 @@ test("under «Help» on the stores' build there is no row and no trial", async (
   expect(screen.queryByTestId("live-video-trial-row")).toBeNull();
   expect(screen.queryByText("Live video (trial)")).toBeNull();
   expect(screen.queryByTestId("live-video-trial")).toBeNull();
+});
+
+test("under «Help» on the testers' build the row is there, and only under «Help»", async () => {
+  updates.channel = "preview";
+  const shown = await render(<AboutScreen id="help" onBack={jest.fn()} />);
+  expect(screen.getByTestId("live-video-trial-row")).toBeOnTheScreen();
+  await shown.rerender(<AboutScreen id="privacy" onBack={jest.fn()} />);
+  expect(screen.queryByTestId("live-video-trial-row")).toBeNull();
 });

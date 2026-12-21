@@ -200,11 +200,20 @@ const EMPTY_FRAMES: ReadonlySet<string> = new Set(["about:blank", "about:srcdoc"
 
 export type LoadChoice = "inside" | "outside" | "nowhere";
 
+/** Whether `url` is the address the page itself says it is at. */
+export function isOwnAddress(url: string, page: PlayerPage): boolean {
+  const own = page.baseUrl ?? "about:blank";
+  return url === own || url === `${own}/`;
+}
+
 /**
  * What the WebView does with an address it is about to load:
  *
  * - the page itself is the only one the WebView shows: its own address
- *   loads `inside`, and nothing else ever takes its place;
+ *   loads `inside` once, as the WebView is given the page, and never
+ *   again. `loaded` says the page is there already: a second load of the
+ *   same address would be a real one («https://getmuw.app» is MuW's site,
+ *   and a player could send the WebView there);
  * - a link of the player to YouTube's or Twitch's own site («Watch on
  *   YouTube») opens `outside`, in the phone's browser or the platform's
  *   app, as the platforms want their links to work;
@@ -212,18 +221,21 @@ export type LoadChoice = "inside" | "outside" | "nowhere";
  * - a frame inside the page (`isTopFrame` false, told by iOS alone) is the
  *   player and what the player itself loads: «https://» only, and the
  *   empty frames a player starts from.
+ *
+ * Android tells no frame and does not ask about the page it is given: there
+ * every address is taken as the page's, and `loaded` is true from the start.
  */
 export function loadChoice(
   request: { url: string; isTopFrame?: boolean },
   page: PlayerPage,
+  loaded: boolean,
 ): LoadChoice {
   const host = httpsHost(request.url);
   if (request.isTopFrame === false) {
     return host !== null || EMPTY_FRAMES.has(request.url) ? "inside" : "nowhere";
   }
-  const own = page.baseUrl ?? "about:blank";
-  if (request.url === own || request.url === `${own}/`) {
-    return "inside";
+  if (isOwnAddress(request.url, page)) {
+    return loaded ? "nowhere" : "inside";
   }
   return host !== null && OUTSIDE_HOSTS.has(host) ? "outside" : "nowhere";
 }

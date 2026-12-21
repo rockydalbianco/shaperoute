@@ -87,6 +87,14 @@ test("no way into the phone's files, no script of MuW, no account", async () => 
   expect(props.setSupportMultipleWindows).toBe(false);
 });
 
+test("every address comes to the gate: the WebView's own list lets all through", async () => {
+  await render(<LiveVideoPlayer video={YOUTUBE} width={393} os="ios" />);
+  // With a list of hosts here the WebView would send the player's own
+  // frames to the phone's browser by itself: the gate is `loadChoice`.
+  expect(webView().props.originWhitelist).toEqual(["*"]);
+  expect(typeof webView().props.onShouldStartLoadWithRequest).toBe("function");
+});
+
 test("the video plays in the page and starts at a touch, never by itself", async () => {
   await render(<LiveVideoPlayer video={YOUTUBE} width={393} os="ios" />);
   expect(webView().props.allowsInlineMediaPlayback).toBe(true);
@@ -115,6 +123,72 @@ test("the gate: the page stays, the player's link to its platform opens outside"
   expect(ask({ url: watch, isTopFrame: true })).toBe(false);
   expect(openOutside).toHaveBeenCalledTimes(1);
   expect(openOutside).toHaveBeenCalledWith(watch);
+});
+
+test("the gate: the page's own address loads once, then never again (iPhone)", async () => {
+  const openOutside = jest.fn();
+  const shown = await render(
+    <LiveVideoPlayer video={TWITCH} width={393} os="ios" openOutside={openOutside} />,
+  );
+  const given = webView().props.source;
+  // As the WebView is given the page.
+  expect(ask({ url: "https://getmuw.app/", isTopFrame: true })).toBe(true);
+  // The player sending the WebView to MuW's real site: refused.
+  expect(ask({ url: "https://getmuw.app/", isTopFrame: true })).toBe(false);
+  expect(ask({ url: "https://getmuw.app", isTopFrame: true })).toBe(false);
+  expect(ask({ url: "https://getmuw.app/privacy", isTopFrame: true })).toBe(false);
+  // The player's frame still loads.
+  expect(
+    ask({
+      url: "https://player.twitch.tv/?channel=muw_live&parent=getmuw.app&autoplay=false",
+      isTopFrame: false,
+    }),
+  ).toBe(true);
+
+  // Drawn again, the page is the same one: not given a second time.
+  await shown.rerender(
+    <LiveVideoPlayer video={TWITCH} width={393} os="ios" openOutside={openOutside} />,
+  );
+  expect(webView().props.source).toBe(given);
+  expect(ask({ url: "https://getmuw.app/", isTopFrame: true })).toBe(false);
+
+  // Another video is another page, given once as well.
+  await shown.rerender(
+    <LiveVideoPlayer
+      video={{ platform: "twitch", channel: "other_live" }}
+      width={393}
+      os="ios"
+      openOutside={openOutside}
+    />,
+  );
+  expect(webView().props.source).not.toBe(given);
+  expect(ask({ url: "https://getmuw.app/", isTopFrame: true })).toBe(true);
+  expect(ask({ url: "https://getmuw.app/", isTopFrame: true })).toBe(false);
+  expect(openOutside).not.toHaveBeenCalled();
+});
+
+test("the gate on Android: the page is never asked about, so its address never loads", async () => {
+  const openOutside = jest.fn();
+  await render(
+    <LiveVideoPlayer
+      video={TWITCH}
+      width={393}
+      os="android"
+      openOutside={openOutside}
+    />,
+  );
+  // Android tells no frame: whatever it asks about would take the page's place.
+  expect(ask({ url: "https://getmuw.app/" })).toBe(false);
+  expect(ask({ url: "https://getmuw.app" })).toBe(false);
+  expect(
+    ask({
+      url: "https://player.twitch.tv/?channel=muw_live&parent=getmuw.app&autoplay=false",
+    }),
+  ).toBe(false);
+  expect(openOutside).not.toHaveBeenCalled();
+  // The link to Twitch's own site still leaves MuW.
+  expect(ask({ url: "https://www.twitch.tv/muw_live" })).toBe(false);
+  expect(openOutside).toHaveBeenCalledWith("https://www.twitch.tv/muw_live");
 });
 
 test("the gate: any other address neither loads nor leaves MuW", async () => {

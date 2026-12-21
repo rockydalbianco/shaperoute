@@ -1,10 +1,11 @@
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import { Linking, Platform, StyleSheet, useWindowDimensions, View } from "react-native";
 import { WebView } from "react-native-webview";
 
 import { color } from "../theme/tokens";
 import { type LiveVideo, PLATFORM_NAME } from "./liveVideoLink";
 import {
+  isOwnAddress,
   loadChoice,
   PLAYER_SETUP,
   playerPage,
@@ -64,26 +65,42 @@ export function LiveVideoPlayer({
     () => playerPage(video, os, color.background, setup),
     [video, os, setup],
   );
-  if (page === null) {
+  // The same object while the page is the same: the WebView is given the
+  // page once, and a second load of its address is refused.
+  const source = useMemo(() => {
+    if (page === null) {
+      return null;
+    }
+    return page.baseUrl === null
+      ? { html: page.html }
+      : { html: page.html, baseUrl: page.baseUrl };
+  }, [page]);
+  // The page the WebView has been given already, by its key: its own
+  // address loads once and no more (`loadChoice`).
+  const given = useRef<string | null>(null);
+  if (page === null || source === null) {
     return null;
   }
   const size = playerSize(video.platform, width ?? screen.width, setup);
+  const pageKey = `${page.baseUrl ?? ""} ${page.playerUrl}`;
   return (
     <View style={[styles.box, size]} testID="live-video-player">
       <WebView
         // Another page is another WebView: nothing of the one before stays.
-        key={`${page.baseUrl ?? ""} ${page.playerUrl}`}
+        key={pageKey}
         testID="live-video-webview"
         style={styles.fill}
         containerStyle={styles.fill}
-        source={
-          page.baseUrl === null
-            ? { html: page.html }
-            : { html: page.html, baseUrl: page.baseUrl }
-        }
+        source={source}
         originWhitelist={EVERY_ADDRESS}
         onShouldStartLoadWithRequest={(request) => {
-          const choice = loadChoice(request, page);
+          // Android does not ask about the page it is given: there the
+          // page's own address is never a first load.
+          const loaded = os === "android" || given.current === pageKey;
+          const choice = loadChoice(request, page, loaded);
+          if (choice === "inside" && isOwnAddress(request.url, page)) {
+            given.current = pageKey;
+          }
           if (choice === "outside") {
             openOutside(request.url);
           }

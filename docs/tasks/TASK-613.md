@@ -108,6 +108,14 @@ accensione dei piani a forme, aspetta la prova dell'utente); ora blocca
    del gruppo; le serie diventano «Rounds», uguali per tutti; «Unlink» li
    separa. Solo nelle schede (non nell'allenamento libero, non nella guida
    che propone la scheda).
+   **Approvato dall'utente il 2026-12-21 («Sì, va bene»)**, nella forma:
+   «Link with next» su ogni esercizio dell'editor → foglio «Superset» /
+   «Circuit» (oltre 3 esercizi solo «Circuit»); barra colorata a sinistra
+   col nome del gruppo; «Rounds» al posto di «Sets», uno per il gruppo; un
+   tocco sul nome del gruppo cambia giri, recupero e (circuito) cambio;
+   «Unlink» stacca, un gruppo rimasto con un esercizio sparisce. Non
+   nell'allenamento libero, non in «Gym workout» scritto a mano, non
+   proposti dalla guida.
 3. **Il recupero**: *proposta*: niente recupero fra gli esercizi di un
    giro (l'app passa subito al prossimo), il recupero alla fine del giro,
    col tempo della scheda o l'ultimo scelto per quel gruppo, ±15 s come oggi.

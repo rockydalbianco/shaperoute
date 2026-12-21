@@ -327,6 +327,11 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   chiusa lo stesso giorno (sette scelte, testi dell'invito approvati),
   nessun codice. Parti A (server), B, B0 (privacy), C1, C2, D (chat, dopo
   562 B2), E: aspettano il via del Coordinatore. File: — · `tasks/TASK-564.md`
+- **TASK-670 — La mappa sotto le miniature di «My activities»** · nessuna
+  ADR; sì dell'utente del 2026-12-22. Codice e test sul ramo
+  `feat/TASK-670-activity-row-map` (solo app, senza interruttore); resta la
+  foto al simulatore per l'utente, poi «pronta». File: `ActivityRow.tsx`,
+  `ActivitiesList.tsx`, `feed/PastActivityPost.tsx` · `tasks/TASK-670.md`
 
 In attesa (Fermo — in attesa nel task file, nessun file occupato; si
 riprendono col sì dell'utente). Aspettano la società o servizi esterni:

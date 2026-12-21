@@ -27,6 +27,8 @@ import {
   pointsIn,
 } from "./exerciseHistory";
 import { setLabel } from "./ExerciseList";
+import { ExerciseSetupLine } from "./ExerciseSetupLine";
+import { setupKeyOf } from "./exerciseSetup";
 import { gymStyles } from "./gymStyles";
 import { HistoryChart, shortDay } from "./HistoryChart";
 import type { ExerciseHistoryState } from "./useExerciseHistory";
@@ -117,6 +119,8 @@ export function ExerciseHistory({
   const [range, setRange] = useState<HistoryRange>("3M");
   // The chip stands out of the glass (TASK-469 A7c).
   const history = state.history;
+  // «My setup» of this exercise (TASK-630 A), once its history says which.
+  const setupKey = history === null ? null : setupKeyOf(history);
   return (
     <View style={styles.page} testID="exercise-history">
       <View style={styles.top}>
@@ -126,6 +130,7 @@ export function ExerciseHistory({
             {title}
           </Text>
           <Text style={gymStyles.muted}>{t("History")}</Text>
+          {setupKey !== null && <ExerciseSetupLine setupKey={setupKey} />}
         </View>
       </View>
       {history === null ? (

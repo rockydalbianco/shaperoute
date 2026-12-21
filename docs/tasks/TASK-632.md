@@ -218,6 +218,11 @@ a fine uscita; mai la posizione.)
 
 (Una per volta; qui la risposta con la data, poi l'ADR.)
 
+- **D1 — Quali uscite** (2026-12-21, «Sì, tutte»): «On my way» c'è in
+  **tutte le uscite con «I'm going»**: le uscite di un gruppo (`group_id`
+  non NULL, TASK-495) e le corse di gruppo senza gruppo (TASK-309, `group_id`
+  NULL), con o senza percorso. Il server non filtra per `group_id`.
+
 ## Fuori da questa versione
 
 - La posizione di chi sta arrivando, il tempo d'arrivo calcolato, un «I'm

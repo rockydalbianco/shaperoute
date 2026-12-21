@@ -3,12 +3,13 @@
 **Stato**: In corso · parte 0 (solo documenti) aperta il 2026-12-21: domande
 di prodotto all'utente una per volta, poi testi e frase della privacy nelle
 cinque lingue. Il codice dopo TASK-626 (e 610 B2, 612 B, 616 B) in `main` e
-col via del Coordinatore sulla lista dei file.
+col via del Coordinatore sulla lista dei file; prima di armare A il
+Coordinatore fa una rilettura indipendente (strada nuova del server).
 **Fase**: 5 · **Branch**: `docs/TASK-632-part-0` (spinto senza PR, nel lotto
 del Coordinatore)
-**ADR**: da chiedere al Coordinatore (prossima libera ADR-0480) ·
-**Migrazione**: da chiedere al Coordinatore (prossima libera 0130), solo
-additiva
+**ADR**: ADR-0480 (riservata dal Coordinatore, fork 7, 2026-12-21; si scrive
+a parte 0 chiusa) · **Migrazione**: `0130_group_run_arrivals.sql` per la
+parte A, solo additiva (riservata dal Coordinatore, 2026-12-21)
 **Rimanda a**: TASK-309 (le corse di gruppo, `EVENTI.md` §6, §8), TASK-495 /
 ADR-0402 (gruppi e uscite di gruppo, `GRUPPI.md` §6, §8, §11, §13), TASK-610,
 TASK-612, TASK-616, TASK-626 (stessi file dell'uscita, vengono prima).
@@ -90,7 +91,7 @@ solito».
 ### 1. Modello dati: una tabella nuova, non colonne su chi va
 
 ```
-group_run_arrivals                              (migrazione da riservare)
+group_run_arrivals                              (migrazione 0130)
   group_run_id  → group_runs ON DELETE CASCADE
   user_id       → users      ON DELETE CASCADE
   state         'on_way' | 'late' | 'here'
@@ -153,7 +154,7 @@ parte solo da un `PUT`, che solo l'app accesa manda.
 ## File (da mandare al Coordinatore prima del codice)
 
 A — server:
-- nuovo `services/api/migrations/0NNN_group_run_arrivals.sql`
+- nuovo `services/api/migrations/0130_group_run_arrivals.sql`
 - nuovo `services/api/shaperoute_api/group_run_arrivals.py`
 - nuovo `services/api/tests/test_group_run_arrivals.py`
 - `services/api/shaperoute_api/group_runs.py` (ganci: `not_go`,

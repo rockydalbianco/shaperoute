@@ -280,7 +280,7 @@ T1 | More weight on the stack means more help. | Più peso sul pacco pesi vuol d
 T2 | Keep your shoulders down, away from your ears. | Tieni le spalle basse, lontane dalle orecchie. | Halte die Schultern unten, weg von den Ohren. | Gardez les épaules basses, loin des oreilles. | Mantén los hombros bajos, lejos de las orejas.
 E | Add help and go down only halfway. | Aumenta l'aiuto e scendi solo a metà. | Nimm mehr Hilfe und geh nur halb runter. | Augmentez l'aide et descendez seulement à moitié. | Aumenta la ayuda y baja solo hasta la mitad.
 
-# Parte B — schiena (mostrati il 2026-12-22, in attesa del sì)
+# Parte B — schiena (approvati dall'utente il 2026-12-22, «Sì, approvo»)
 
 Order: en | it | de | fr | es. T1, T2 = tips; E = make it easier.
 
@@ -358,3 +358,117 @@ E | Use a light weight and a short movement. | Usa un peso leggero e un moviment
 T1 | Look at the floor to keep your neck long. | Guarda il pavimento per tenere il collo lungo. | Schau auf den Boden, damit der Nacken lang bleibt. | Regardez le sol pour garder la nuque longue. | Mira al suelo para mantener el cuello largo.
 T2 | Hold for two seconds at the top. | Tieni due secondi in alto. | Halte oben zwei Sekunden. | Tenez deux secondes en haut. | Aguanta dos segundos arriba.
 E | Lift one arm and the opposite leg at a time. | Alza un braccio e la gamba opposta alla volta. | Hebe jeweils einen Arm und das gegenüberliegende Bein. | Levez un bras et la jambe opposée à la fois. | Sube un brazo y la pierna contraria cada vez.
+
+# Parte B — gambe (mostrati il 2026-12-22, in attesa del sì)
+
+Order: en | it | de | fr | es. T1, T2 = tips; E = make it easier.
+
+## bodyweight_squat
+T1 | Keep your weight on your whole foot, heels down. | Tieni il peso su tutto il piede, talloni a terra. | Halte das Gewicht auf dem ganzen Fuß, Fersen am Boden. | Gardez le poids sur tout le pied, talons au sol. | Mantén el peso en todo el pie, talones en el suelo.
+T2 | Push your knees out in line with your toes. | Spingi le ginocchia in fuori, in linea con le punte dei piedi. | Drück die Knie nach außen, in Linie mit den Zehen. | Poussez les genoux vers l'extérieur, dans l'axe des orteils. | Empuja las rodillas hacia fuera, en línea con las puntas de los pies.
+E | Sit down onto a bench and stand up again. | Siediti su una panca e rialzati. | Setz dich auf eine Bank und steh wieder auf. | Asseyez-vous sur un banc et relevez-vous. | Siéntate en un banco y vuelve a levantarte.
+
+## back_squat
+T1 | Take a deep breath and tighten your abs before you go down. | Fai un respiro profondo e contrai gli addominali prima di scendere. | Atme tief ein und spann den Bauch an, bevor du runtergehst. | Inspirez profondément et serrez les abdominaux avant de descendre. | Respira hondo y aprieta el abdomen antes de bajar.
+T2 | Set the safety bars just below your lowest point. | Metti le barre di sicurezza poco sotto il punto più basso. | Stell die Sicherheitsablagen knapp unter deinen tiefsten Punkt. | Réglez les barres de sécurité juste sous votre point le plus bas. | Pon las barras de seguridad justo por debajo de tu punto más bajo.
+E | Hold one dumbbell against your chest instead of the bar. | Tieni un manubrio contro il petto al posto del bilanciere. | Halte eine Kurzhantel vor der Brust statt der Stange. | Tenez un haltère contre la poitrine à la place de la barre. | Sujeta una mancuerna contra el pecho en lugar de la barra.
+
+## front_squat
+T1 | Keep your elbows high so the bar stays on your shoulders. | Tieni i gomiti alti così il bilanciere resta sulle spalle. | Halte die Ellbogen hoch, damit die Stange auf den Schultern bleibt. | Gardez les coudes hauts pour que la barre reste sur les épaules. | Mantén los codos altos para que la barra se quede en los hombros.
+T2 | Keep your chest up all the way down. | Tieni il petto alto per tutta la discesa. | Halte die Brust den ganzen Weg nach unten oben. | Gardez la poitrine haute pendant toute la descente. | Mantén el pecho alto durante toda la bajada.
+E | Cross your arms over the bar if your wrists are stiff. | Incrocia le braccia sul bilanciere se hai i polsi rigidi. | Kreuz die Arme über der Stange, wenn die Handgelenke steif sind. | Croisez les bras sur la barre si vos poignets sont raides. | Cruza los brazos sobre la barra si tienes las muñecas rígidas.
+
+## smith_squat
+T1 | Place your feet a little in front of the bar. | Metti i piedi un po' più avanti del bilanciere. | Stell die Füße etwas vor die Stange. | Placez les pieds un peu en avant de la barre. | Coloca los pies un poco por delante de la barra.
+T2 | Set the safety stops before you start. | Metti i fermi di sicurezza prima di iniziare. | Stell die Sicherheitsanschläge ein, bevor du anfängst. | Réglez les butées de sécurité avant de commencer. | Pon los topes de seguridad antes de empezar.
+E | Start with the bar alone and go down only halfway. | Inizia con la sola barra e scendi solo a metà. | Beginne nur mit der Stange und geh nur halb runter. | Commencez avec la barre seule et descendez seulement à moitié. | Empieza solo con la barra y baja solo hasta la mitad.
+
+## leg_press
+T1 | Keep your lower back and hips against the seat. | Tieni la zona lombare e il bacino contro il sedile. | Halte unteren Rücken und Hüfte am Sitz. | Gardez le bas du dos et le bassin contre le siège. | Mantén la zona lumbar y la cadera contra el asiento.
+T2 | Don't lock your knees at the top. | Non bloccare le ginocchia in alto. | Streck die Knie oben nicht ganz durch. | Ne verrouillez pas les genoux en haut. | No bloquees las rodillas arriba.
+E | Place your feet higher on the platform and use less weight. | Metti i piedi più in alto sulla pedana e usa meno peso. | Stell die Füße höher auf die Platte und nimm weniger Gewicht. | Placez les pieds plus haut sur le plateau et prenez moins de charge. | Coloca los pies más arriba en la plataforma y usa menos peso.
+
+## hack_squat
+T1 | Keep your back and head against the pad. | Tieni schiena e testa contro lo schienale. | Halte Rücken und Kopf am Polster. | Gardez le dos et la tête contre le dossier. | Mantén la espalda y la cabeza contra el respaldo.
+T2 | Go down slowly, at least to thighs parallel. | Scendi lentamente, almeno fino alle cosce parallele. | Geh langsam runter, mindestens bis die Oberschenkel parallel sind. | Descendez lentement, au moins jusqu'aux cuisses parallèles. | Baja despacio, al menos hasta tener los muslos paralelos.
+E | Place your feet higher and go down only halfway. | Metti i piedi più in alto e scendi solo a metà. | Stell die Füße höher und geh nur halb runter. | Placez les pieds plus haut et descendez seulement à moitié. | Coloca los pies más arriba y baja solo hasta la mitad.
+
+## leg_extension
+T1 | Line up your knees with the pivot of the machine. | Allinea le ginocchia con il perno della macchina. | Bring die Knie auf Höhe des Drehpunkts der Maschine. | Alignez les genoux avec l'axe de la machine. | Alinea las rodillas con el eje de la máquina.
+T2 | Hold for a second with your legs straight. | Tieni un secondo con le gambe distese. | Halte eine Sekunde mit gestreckten Beinen. | Tenez une seconde jambes tendues. | Aguanta un segundo con las piernas estiradas.
+E | Do one leg at a time with less weight. | Fai una gamba alla volta con meno peso. | Mach ein Bein nach dem anderen mit weniger Gewicht. | Faites une jambe à la fois avec moins de charge. | Haz una pierna cada vez con menos peso.
+
+## leg_curl
+T1 | Keep your hips pressed into the pad. | Tieni il bacino premuto contro il cuscino. | Halte die Hüfte ins Polster gedrückt. | Gardez le bassin plaqué contre le coussin. | Mantén la cadera pegada a la almohadilla.
+T2 | Take three seconds to lower the weight. | Impiega tre secondi per abbassare il peso. | Nimm dir drei Sekunden zum Senken des Gewichts. | Prenez trois secondes pour redescendre la charge. | Tarda tres segundos en bajar el peso.
+E | Do one leg at a time with less weight. | Fai una gamba alla volta con meno peso. | Mach ein Bein nach dem anderen mit weniger Gewicht. | Faites une jambe à la fois avec moins de charge. | Haz una pierna cada vez con menos peso.
+
+## seated_leg_curl
+T1 | Lower the thigh pad until your legs can't lift. | Abbassa il fermo sulle cosce finché le gambe non si alzano. | Senk das Oberschenkelpolster, bis die Beine nicht mehr abheben. | Abaissez le coussin de cuisses jusqu'à bloquer les jambes. | Baja la almohadilla de los muslos hasta que las piernas no se levanten.
+T2 | Point your toes towards you as you curl. | Tieni le punte dei piedi verso di te mentre pieghi. | Zieh die Zehen beim Beugen zu dir. | Ramenez les pointes de pieds vers vous en fléchissant. | Lleva las puntas de los pies hacia ti al flexionar.
+E | Use less weight and stop halfway back. | Usa meno peso e fermati a metà del ritorno. | Nimm weniger Gewicht und stopp auf halbem Rückweg. | Prenez moins de charge et arrêtez-vous à mi-retour. | Usa menos peso y para a mitad de la vuelta.
+
+## romanian_deadlift
+T1 | Push your hips back as if closing a door behind you. | Porta le anche indietro come per chiudere una porta dietro di te. | Schieb die Hüfte nach hinten, als würdest du eine Tür hinter dir schließen. | Reculez les hanches comme pour fermer une porte derrière vous. | Lleva las caderas atrás como para cerrar una puerta detrás de ti.
+T2 | Stop when you feel your hamstrings stretch. | Fermati quando senti tirare dietro le cosce. | Stopp, wenn du die Dehnung hinten im Oberschenkel spürst. | Arrêtez-vous quand vous sentez l'étirement derrière les cuisses. | Para cuando notes el estiramiento detrás de los muslos.
+E | Use two dumbbells and go down to your knees. | Usa due manubri e scendi fino alle ginocchia. | Nimm zwei Kurzhanteln und geh bis zu den Knien. | Utilisez deux haltères et descendez jusqu'aux genoux. | Usa dos mancuernas y baja hasta las rodillas.
+
+## lunge
+T1 | Take a long step so the front knee stays over the foot. | Fai un passo lungo così il ginocchio davanti resta sopra il piede. | Mach einen langen Schritt, damit das vordere Knie über dem Fuß bleibt. | Faites un grand pas pour garder le genou avant au-dessus du pied. | Da un paso largo para que la rodilla delantera quede sobre el pie.
+T2 | Keep your torso upright. | Tieni il busto dritto. | Halte den Oberkörper aufrecht. | Gardez le buste droit. | Mantén el tronco erguido.
+E | Step backward instead of forward, without weights. | Fai il passo indietro invece che avanti, senza pesi. | Mach den Schritt nach hinten statt nach vorn, ohne Gewichte. | Faites le pas en arrière plutôt qu'en avant, sans charge. | Da el paso hacia atrás en lugar de hacia delante, sin peso.
+
+## bulgarian_split_squat
+T1 | Stand far enough from the bench to go straight down. | Stai abbastanza lontano dalla panca da scendere in verticale. | Steh weit genug von der Bank, um senkrecht runterzugehen. | Placez-vous assez loin du banc pour descendre à la verticale. | Colócate lo bastante lejos del banco para bajar en vertical.
+T2 | Keep most of your weight on the front leg. | Tieni quasi tutto il peso sulla gamba davanti. | Halte das meiste Gewicht auf dem vorderen Bein. | Gardez l'essentiel du poids sur la jambe avant. | Mantén casi todo el peso en la pierna delantera.
+E | Do it without weights, one hand on a support. | Fallo senza pesi, con una mano su un appoggio. | Mach es ohne Gewichte, eine Hand an einer Stütze. | Faites-le sans charge, une main sur un appui. | Hazlo sin peso, con una mano apoyada.
+
+## step_up
+T1 | Push through the heel of the foot on the step. | Spingi con il tallone del piede sul rialzo. | Drück dich über die Ferse des Fußes auf der Stufe hoch. | Poussez sur le talon du pied posé sur la marche. | Empuja con el talón del pie que está en el escalón.
+T2 | Come down slowly, without dropping. | Scendi lentamente, senza lasciarti cadere. | Komm langsam runter, ohne dich fallen zu lassen. | Redescendez lentement, sans vous laisser tomber. | Baja despacio, sin dejarte caer.
+E | Use a lower step and no weights. | Usa un rialzo più basso e niente pesi. | Nimm eine niedrigere Stufe und keine Gewichte. | Utilisez une marche plus basse et aucune charge. | Usa un escalón más bajo y sin peso.
+
+## hip_thrust
+T1 | Rest your shoulder blades on the edge of the bench. | Appoggia le scapole sul bordo della panca. | Leg die Schulterblätter auf die Bankkante. | Appuyez les omoplates sur le bord du banc. | Apoya las escápulas en el borde del banco.
+T2 | Tuck your chin and squeeze your glutes at the top. | Avvicina il mento al petto e stringi i glutei in alto. | Zieh das Kinn zur Brust und spann oben den Po an. | Rentrez le menton et serrez les fessiers en haut. | Mete la barbilla y aprieta los glúteos arriba.
+E | Do the glute bridge on the floor, without weights. | Fai il ponte glutei a terra, senza pesi. | Mach die Glute Bridge am Boden, ohne Gewichte. | Faites le pont fessier au sol, sans charge. | Haz el puente de glúteos en el suelo, sin peso.
+
+## hip_thrust_machine
+T1 | Fasten the belt low on your hips. | Allaccia la cintura bassa sul bacino. | Schließ den Gurt tief an der Hüfte. | Attachez la ceinture bas sur le bassin. | Abróchate el cinturón bajo, sobre la cadera.
+T2 | Place your feet so your shins are vertical at the top. | Metti i piedi così le tibie sono verticali in alto. | Stell die Füße so, dass die Schienbeine oben senkrecht stehen. | Placez les pieds pour avoir les tibias verticaux en haut. | Coloca los pies para que las tibias queden verticales arriba.
+E | Use less weight and pause a second at the top. | Usa meno peso e fermati un secondo in alto. | Nimm weniger Gewicht und halte oben eine Sekunde. | Prenez moins de charge et marquez une seconde en haut. | Usa menos peso y haz una pausa de un segundo arriba.
+
+## glute_bridge
+T1 | Keep your feet hip-width apart, close to your glutes. | Tieni i piedi alla larghezza del bacino, vicini ai glutei. | Stell die Füße hüftbreit und nah am Po auf. | Gardez les pieds à largeur de bassin, près des fessiers. | Mantén los pies al ancho de la cadera, cerca de los glúteos.
+T2 | Lift until knees, hips and shoulders are in one line. | Sali finché ginocchia, bacino e spalle sono in linea. | Heb an, bis Knie, Hüfte und Schultern eine Linie bilden. | Montez jusqu'à aligner genoux, bassin et épaules. | Sube hasta alinear rodillas, cadera y hombros.
+E | Lift only halfway and hold for two seconds. | Sali solo a metà e tieni due secondi. | Heb nur halb an und halte zwei Sekunden. | Montez seulement à moitié et tenez deux secondes. | Sube solo hasta la mitad y aguanta dos segundos.
+
+## glute_machine
+T1 | Keep your back flat and your abs tight. | Tieni la schiena piatta e gli addominali contratti. | Halte den Rücken gerade und den Bauch fest. | Gardez le dos plat et les abdominaux serrés. | Mantén la espalda recta y el abdomen firme.
+T2 | Push with your heel, not your toes. | Spingi con il tallone, non con la punta. | Drück mit der Ferse, nicht mit den Zehen. | Poussez avec le talon, pas avec la pointe. | Empuja con el talón, no con la punta.
+E | Use less weight and a shorter push. | Usa meno peso e una spinta più corta. | Nimm weniger Gewicht und einen kürzeren Weg. | Prenez moins de charge et une poussée plus courte. | Usa menos peso y un empuje más corto.
+
+## cable_glute_kickback
+T1 | Hold the frame and lean slightly forward. | Tieniti alla macchina e inclinati leggermente in avanti. | Halte dich am Gerät fest und beug dich leicht vor. | Tenez-vous à la machine et penchez-vous légèrement en avant. | Sujétate a la máquina e inclínate un poco hacia delante.
+T2 | Move only the leg: keep your hips square. | Muovi solo la gamba: tieni il bacino fermo e dritto. | Beweg nur das Bein: Halte die Hüfte gerade. | Bougez seulement la jambe : gardez le bassin de face. | Mueve solo la pierna: mantén la cadera recta.
+E | Do it on all fours on the floor, without the cable. | Fallo a quattro zampe a terra, senza il cavo. | Mach es im Vierfüßlerstand am Boden, ohne Kabel. | Faites-le à quatre pattes au sol, sans le câble. | Hazlo a cuatro patas en el suelo, sin el cable.
+
+## hip_abduction
+T1 | Sit with your back against the pad. | Siediti con la schiena contro lo schienale. | Setz dich mit dem Rücken ans Polster. | Asseyez-vous, le dos contre le dossier. | Siéntate con la espalda contra el respaldo.
+T2 | Open slowly and come back even slower. | Apri lentamente e torna ancora più piano. | Öffne langsam und geh noch langsamer zurück. | Ouvrez lentement et revenez encore plus lentement. | Abre despacio y vuelve aún más despacio.
+E | Use a light weight and a smaller opening. | Usa un peso leggero e un'apertura più piccola. | Nimm wenig Gewicht und öffne weniger weit. | Prenez une charge légère et une ouverture plus petite. | Usa poco peso y una apertura más pequeña.
+
+## hip_adduction
+T1 | Set the starting width where you feel a light stretch. | Regola l'apertura di partenza dove senti un leggero allungamento. | Stell die Startweite so ein, dass du eine leichte Dehnung spürst. | Réglez l'ouverture de départ là où vous sentez un léger étirement. | Ajusta la apertura inicial donde notes un ligero estiramiento.
+T2 | Squeeze for a second with your legs together. | Stringi un secondo con le gambe unite. | Halte eine Sekunde mit geschlossenen Beinen. | Serrez une seconde jambes jointes. | Aprieta un segundo con las piernas juntas.
+E | Start from a narrower position with less weight. | Parti da una posizione più stretta con meno peso. | Beginne aus einer engeren Position mit weniger Gewicht. | Partez d'une position plus serrée avec moins de charge. | Empieza desde una posición más cerrada con menos peso.
+
+## standing_calf_raise
+T1 | Go up as high as you can on your toes. | Sali più che puoi sulle punte. | Geh so hoch wie möglich auf die Zehenspitzen. | Montez le plus haut possible sur les pointes. | Sube todo lo que puedas de puntillas.
+T2 | Let your heels drop below the step at the bottom. | Lascia scendere i talloni sotto il gradino in basso. | Lass die Fersen unten unter die Stufe sinken. | Laissez les talons descendre sous la marche en bas. | Deja bajar los talones por debajo del escalón.
+E | Do it on the floor, holding a support. | Fallo a terra, tenendoti a un appoggio. | Mach es am Boden und halte dich fest. | Faites-le au sol, en vous tenant à un appui. | Hazlo en el suelo, sujetándote a un apoyo.
+
+## seated_calf_raise
+T1 | Place the pad just above your knees. | Metti il cuscino appena sopra le ginocchia. | Leg das Polster knapp über die Knie. | Placez le coussin juste au-dessus des genoux. | Coloca la almohadilla justo encima de las rodillas.
+T2 | Pause for a second at the top and at the bottom. | Fermati un secondo in alto e in basso. | Halte oben und unten jeweils eine Sekunde. | Marquez une seconde en haut et en bas. | Haz una pausa de un segundo arriba y abajo.
+E | Use less weight and a smaller movement. | Usa meno peso e un movimento più piccolo. | Nimm weniger Gewicht und eine kleinere Bewegung. | Prenez moins de charge et un mouvement plus petit. | Usa menos peso y un recorrido más pequeño.

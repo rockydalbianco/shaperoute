@@ -45,6 +45,11 @@ export type ToPage =
   | { type: "clearProgress" }
   | { type: "showOthers"; lines: LngLat[][] }
   | { type: "showGhost"; lines: LngLat[][] }
+  | {
+      type: "showPeople";
+      lines: { coordinates: LngLat[]; colour: string; face: PersonFace | null }[];
+      frame: LngLat[][];
+    }
   /** What lies over the top of the map (TASK-443), or null for nothing
    * told: the route is framed clear of it. */
   | { type: "setCover"; cover: MapCover | null }
@@ -441,6 +446,50 @@ export function clearRejoin(): ToPage {
  * the map (TASK-093); none clears them. */
 export function showOthers(routes: LatLon[][]): ToPage {
   return { type: "showOthers", lines: routes.map((points) => points.map(toLngLat)) };
+}
+
+/** One person's line on a group outing's map, in their colour (TASK-612). */
+/** The face at the end of a line of «Who was there» (TASK-612 part B, the
+ * user's choice 2026-12-21): the profile photo as a `data:image/` address,
+ * or null for the initial in its place. */
+export type PersonFace = { photo: string | null; initial: string };
+
+export type PersonLine = { line: LatLon[]; colour: string; face?: PersonFace };
+
+/** Only a picture the app read itself goes into the page: no address the
+ * page would fetch on its own. */
+function pageFace(face: PersonFace | undefined): PersonFace | null {
+  if (face === undefined) {
+    return null;
+  }
+  const photo =
+    face.photo !== null && face.photo.startsWith("data:image/") ? face.photo : null;
+  return { photo, initial: face.initial.slice(0, 1) };
+}
+
+/** Draws who was there at a group outing (TASK-612 part B, ADR-0476): each
+ * one's line in its colour, over the route, with their face at its end, and
+ * frames the map on them and
+ * on `alsoFramed` (the planned route, the meeting point); none clears them
+ * without moving the map. */
+export function showPeople(
+  lines: readonly PersonLine[],
+  alsoFramed: readonly LatLon[][] = [],
+): ToPage {
+  return {
+    type: "showPeople",
+    lines: lines.map((one) => ({
+      coordinates: one.line.map(toLngLat),
+      colour: one.colour,
+      face: pageFace(one.face),
+    })),
+    frame:
+      lines.length === 0
+        ? []
+        : [...lines.map((one) => one.line), ...alsoFramed].map((line) =>
+            line.map(toLngLat),
+          ),
+  };
 }
 
 /** Draws the shape asked for as the search placed it, faint under the

@@ -97,7 +97,6 @@ from shaperoute_api.follows import (
     NO_PROFILE,
     PAGE_SIZE,
     SMALL_PHOTOS,
-    PeoplePageBody,
     PersonBody,
     _account,
     _apart,
@@ -107,6 +106,18 @@ from shaperoute_api.follows import (
     like_itself,
     person_columns,
     reads_photo_urls,
+)
+from shaperoute_api.group_join_question import (
+    AskingPageBody,
+    JoinQuestionBody,
+    JoinQuestionRequestBody,
+    JoinRequestBody,
+    asking_of,
+    checked_answer,
+    checked_question,
+    question_of,
+    shown_question,
+    write_question,
 )
 from shaperoute_api.group_runs import GroupRuns, ProfileGroupRunsBody, _text
 from shaperoute_api.images import decode_image
@@ -648,8 +659,9 @@ class Groups:
         group_id: UUID,
         limit: int = PAGE_SIZE,
         cursor: str | None = None,
-    ) -> PeoplePageBody:
-        """Who asked to join, the first first: admin and co-admins only."""
+    ) -> AskingPageBody:
+        """Who asked to join, the first first, with the answers to the
+        group's question (TASK-656): admin and co-admins only."""
         values: dict[str, Any] = {
             "group": group_id,
             "viewer": viewer_id,
@@ -661,7 +673,7 @@ class Groups:
             values.update(at=EPOCH + int(micros) * MICROSECOND, last=UUID(last))
             after = "(at, public_id) > (%(at)s, %(last)s)"
         asked = (
-            f"SELECT gr.created_at AS at, {person_columns(self.photo_urls)}"
+            f"SELECT gr.created_at AS at, gr.answer, {person_columns(self.photo_urls)}"
             " FROM group_requests gr"
             " JOIN users u ON u.id = gr.user_id"
             " LEFT JOIN profile_photos p ON p.user_id = u.id"
@@ -681,8 +693,8 @@ class Groups:
             ).fetchone()
         assert total is not None
         page, more = rows[:limit], len(rows) > limit
-        return PeoplePageBody(
-            people=[_person(one) for one in page],
+        return AskingPageBody(
+            people=[asking_of(one) for one in page],
             next=(
                 f"{(page[-1]['at'] - EPOCH) // MICROSECOND}-{page[-1]['public_id'].hex}"
                 if more
@@ -933,6 +945,25 @@ class Groups:
                     self._add(conn, group_id, int(one["user_id"]))
             return detail_of(self._seen(conn, user_id, group_id))
 
+    def join_question(self, viewer_id: int, group_id: UUID) -> JoinQuestionBody:
+        """The question to who may ask to join, and to the admins (TASK-656)."""
+        with self.database.connect() as conn:
+            row = self._seen(conn, viewer_id, group_id)
+            return JoinQuestionBody(
+                question=shown_question(row, question_of(conn, group_id))
+            )
+
+    def set_join_question(
+        self, user_id: int, group_id: UUID, body: JoinQuestionRequestBody
+    ) -> JoinQuestionBody:
+        """The question written or taken away, by the admin only; the
+        answers already given stay with their requests."""
+        question = checked_question(body.question)
+        with self.database.connect() as conn:
+            self._admin(conn, user_id, group_id)
+            write_question(conn, group_id, question)
+        return JoinQuestionBody(question=question)
+
     def put_photo(self, user_id: int, group_id: UUID, image: bytes) -> GroupDetailBody:
         jpeg = square_jpeg(image)
         with self.database.connect() as conn:
@@ -965,9 +996,13 @@ class Groups:
             self._admin(conn, user_id, group_id)
             conn.execute("DELETE FROM group_photos WHERE group_id = %s", (group_id,))
 
-    def join(self, user_id: int, group_id: UUID) -> JoinBody:
+    def join(
+        self, user_id: int, group_id: UUID, body: JoinRequestBody | None = None
+    ) -> JoinBody:
         """«Join»: in at once when public or invited; else a request, told
-        to the admin and the co-admins once. Twice is once."""
+        to the admin and the co-admins once, with the answer to the group's
+        question (TASK-656; none from an app without a body). Twice is
+        once."""
         told: list[_Told] = []
         try:
             with self.database.connect() as conn:
@@ -979,10 +1014,16 @@ class Groups:
                     self._add(conn, group_id, user_id)
                     return JoinBody(me="member")
                 if me == "none":
+                    answer = (
+                        None
+                        if body is None
+                        else checked_answer(body.answer, question_of(conn, group_id))
+                    )
                     conn.execute(
-                        "INSERT INTO group_requests (group_id, user_id, created_at)"
-                        " VALUES (%s, %s, %s) ON CONFLICT DO NOTHING",
-                        (group_id, user_id, self.now()),
+                        "INSERT INTO group_requests"
+                        " (group_id, user_id, created_at, answer)"
+                        " VALUES (%s, %s, %s, %s) ON CONFLICT DO NOTHING",
+                        (group_id, user_id, self.now(), answer),
                     )
                     told.append(
                         _Told(
@@ -1343,8 +1384,23 @@ def group_routes() -> APIRouter:
         return Response(status_code=204)
 
     @router.put("/groups/{group_id}/membership", responses=NOT_FOUND)
-    def join(group_id: UUID, groups: Them, user: User) -> JoinBody:
-        return groups.join(user.id, group_id)
+    def join(
+        group_id: UUID,
+        groups: Them,
+        user: User,
+        body: JoinRequestBody | None = None,
+    ) -> JoinBody:
+        return groups.join(user.id, group_id, body)
+
+    @router.get("/groups/{group_id}/join-question", responses=NOT_FOUND)
+    def join_question(group_id: UUID, groups: Them, user: User) -> JoinQuestionBody:
+        return groups.join_question(user.id, group_id)
+
+    @router.put("/groups/{group_id}/join-question", responses=NOT_FOUND)
+    def set_join_question(
+        group_id: UUID, body: JoinQuestionRequestBody, groups: Them, user: User
+    ) -> JoinQuestionBody:
+        return groups.set_join_question(user.id, group_id, body)
 
     @router.delete(
         "/groups/{group_id}/membership", status_code=204, responses=NOT_FOUND
@@ -1419,7 +1475,7 @@ def group_routes() -> APIRouter:
         user: User,
         limit: Annotated[int, Query(ge=1, le=MAX_PAGE_SIZE)] = PAGE_SIZE,
         cursor: Annotated[str | None, Query(pattern=REQUESTS_CURSOR)] = None,
-    ) -> PeoplePageBody:
+    ) -> AskingPageBody:
         return groups.requests(user.id, group_id, limit, cursor)
 
     @router.put(

@@ -53,9 +53,10 @@ così».
 ## Domande di prodotto (una per volta, all'utente)
 
 1. **Ordine delle pagine e pagina di partenza** — proposta: lo stesso
-   ordine del Feed, e si apre sulla pagina toccata. *In attesa.*
+   ordine del Feed, e si apre sulla pagina toccata. **Deciso
+   dall'utente, 2026-12-22: «Sì, come nel Feed».**
 2. **Doppio tocco e zoom** — proposta: due dita = zoom sulla foto; due
-   tocchi = super like, come nella pagina del post. *Da chiedere.*
+   tocchi = super like, come nella pagina del post. *In attesa.*
 3. **«Save»** — proposta: come oggi, solo sulle pagine foto, apre il foglio
    del telefono. *Da chiedere.*
 4. **Dal Feed, il tocco sull'attività** — proposta: apre il visore sulla

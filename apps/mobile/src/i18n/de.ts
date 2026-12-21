@@ -5700,4 +5700,17 @@ export const DE: Table = {
   "Mark as training day": "Als Trainingstag markieren",
   "Mark as rest day": "Als Ruhetag markieren",
   // end of TASK-647
+  // TASK-629: «Quick add», calories without a food in the diary (texts approved 2026-12-21)
+  "Quick add": "Schnelleintrag",
+  "Just the calories, no food or grams":
+    "Nur die Kalorien, ohne Lebensmittel und Gramm",
+  "Name (optional)": "Name (optional)",
+  "Calories (kcal)": "Kalorien (kcal)",
+  "Protein (g)": "Eiweiß (g)",
+  "Carbs (g)": "Kohlenhydrate (g)",
+  "Fat (g)": "Fett (g)",
+  "Optional. They count in protein, carbs and fat only if you write all three.":
+    "Freiwillig. Sie zählen bei Eiweiß, Kohlenhydraten und Fett nur, wenn du alle drei einträgst.",
+  "Add {name}, {kcal}": "{name} hinzufügen, {kcal}",
+  // end of TASK-629
 };

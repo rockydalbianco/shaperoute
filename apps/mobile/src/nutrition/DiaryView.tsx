@@ -54,6 +54,8 @@ import {
 import { Celebration } from "./Celebration";
 import { WaterCard } from "./WaterCard";
 import { WATER_ON } from "./waterOn";
+import { isQuick, withPortionAt } from "./quickAdd";
+import { QUICK_ADD_ON } from "./quickAddOn";
 import { WeekStrip } from "./WeekStrip";
 import { WeighInCard } from "./WeighInCard";
 import { WeightPage } from "./WeightPage";
@@ -190,7 +192,10 @@ export function DiaryView({ today, now, onLogIn }: Props) {
       day,
       open.index === null
         ? withPortion(meals, open.meal, portion)
-        : withGrams(meals, open.meal, open.index, portion.grams),
+        : // A «Quick add» changed (TASK-629): its numbers, not its grams.
+          isQuick(portion.food)
+          ? withPortionAt(meals, open.meal, open.index, portion)
+          : withGrams(meals, open.meal, open.index, portion.grams),
     );
     if (open.index === null) {
       // A food on the plate: a light touch of the phone.
@@ -401,6 +406,7 @@ export function DiaryView({ today, now, onLogIn }: Props) {
         onClose={() => setOpen(null)}
         photo={{ day, first: sheet.photo === true, onLogIn }}
         recent={recent}
+        quickAdd={QUICK_ADD_ON}
       />
       {FOOD_PHOTO_ON && (
         <FoodPhotoResult

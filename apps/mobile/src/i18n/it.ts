@@ -5655,4 +5655,16 @@ export const IT: Table = {
   "Mark as training day": "Segna come giorno di allenamento",
   "Mark as rest day": "Segna come giorno di riposo",
   // end of TASK-647
+  // TASK-629: «Quick add», calories without a food in the diary (texts approved 2026-12-21)
+  "Quick add": "Aggiunta rapida",
+  "Just the calories, no food or grams": "Solo le calorie, senza cibo né grammi",
+  "Name (optional)": "Nome (facoltativo)",
+  "Calories (kcal)": "Calorie (kcal)",
+  "Protein (g)": "Proteine (g)",
+  "Carbs (g)": "Carboidrati (g)",
+  "Fat (g)": "Grassi (g)",
+  "Optional. They count in protein, carbs and fat only if you write all three.":
+    "Facoltativi. Contano in proteine, carboidrati e grassi solo se li scrivi tutti e tre.",
+  "Add {name}, {kcal}": "Aggiungi {name}, {kcal}",
+  // end of TASK-629
 };

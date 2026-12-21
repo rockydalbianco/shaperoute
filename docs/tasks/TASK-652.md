@@ -94,7 +94,10 @@ contesto pulito.
 2. **Dove la cifra.** Proposta: il numero grande resta la pesata di
    oggi (è quello che l'utente ha scritto); sotto, una riga «Trend 78.4
    kg»; la frase che spiega la linea, piccola, sotto il grafico.
-   **Risposta**: —
+   **Risposta: «Sì, così»** (2026-12-22). Scartata: la tendenza come
+   numero grande e la pesata di oggi in piccolo. La riga «Trend …» sta
+   tra il numero grande e «−2.8 kg in 12 weeks», nella stessa lettura
+   del numero grande (kg, «Change» o %).
 3. **Linea sempre o con un interruttore nel grafico.** Proposta: sempre
    (quando la regola della scelta 1 vale), nessun comando in più.
    **Risposta**: —

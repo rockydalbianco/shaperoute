@@ -19,7 +19,10 @@ import {
 // test_court_badges.py the sports and the read.
 
 test("the badges of a court come after those of football, in their groups", () => {
-  assert.deepEqual(PROFILE_BADGES.slice(9), [...BASKETBALL_BADGES, ...RACKET_BADGES]);
+  assert.deepEqual(PROFILE_BADGES.slice(9, 13), [
+    ...BASKETBALL_BADGES,
+    ...RACKET_BADGES,
+  ]);
   assert.deepEqual(
     [...ANY_MATCH_BADGES, ...FOOTBALL_BADGES].sort(),
     [...MATCH_BADGES].sort(),

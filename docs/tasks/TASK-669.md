@@ -1,7 +1,8 @@
 # TASK-669 — La palestra condivisa come il post di MuW: immagine «Post» e «Story», video animato
 
-**Stato**: In corso · parte 0 chiusa il 2026-12-22 (sette scelte e i
-testi approvati dall'utente, qui sotto); prossimo: A1, spenta
+**Stato**: In corso · parte 0 chiusa il 2026-12-22 (le scelte e i testi
+approvati dall'utente, qui sotto; la 8 è arrivata dalla parte A1); A1 in
+corso, spenta
 **Fase**: 5 · **Filone**: Allenamento, chiesto direttamente dall'utente il
 2026-12-22
 **Branch**: `docs/TASK-669-part-0` (spinto senza PR, nel lotto del
@@ -125,13 +126,23 @@ vorrei metterlo su Instagram con tutte le varie animazioni».
    | Story | Storia | Story | Story | Historia |
 
    Tutto il resto c'è già nell'app e si riusa: «Share», «Video»,
-   «Time», «Energy», «Lifted», «Avg heart rate», «New level: …»,
+   «Time», «Energy», «Lifted», «Avg heart rate»,
    «+ {n} more», «Change photo», «Add photo», «Music», «None». La riga
    «Made with MuW» del bozzetto si toglie: in fondo resta `getmuw.app`
    col logo, uguale in ogni lingua; sotto il battito «Avg heart rate»
    come nel Feed, non «Heart». **Risposta (2026-12-22): «Sì, approvo».**
 
-Le domande della parte 0 sono finite il 2026-12-22.
+8. **«New level».** Arrivata dalla parte A1: il bozzetto della scelta 2
+   ha la targhetta gialla «New level», ma lo stesso giorno l'utente l'ha
+   tolta dal post della palestra (TASK-620 C, #2418 in `main` a9b561c3:
+   «non mi piace vedere i nuovi livelli, toglili dal post»), dopo che
+   questo file era stato scritto su fb6b331f. Proposta: toglierla anche
+   dalla scheda e dal video, come dal post. **Risposta (2026-12-22):
+   «Sì, toglilo».** Scartata: tenerla (una richiesta in più all'API, e la
+   scheda mostrerebbe una cosa che il post non mostra).
+
+Le domande della parte 0 sono finite il 2026-12-22; la 8 corregge il
+bozzetto della 2 su questo solo punto.
 
 ## Le parti
 
@@ -211,8 +222,8 @@ Parte A (l'immagine):
 - [ ] Acceso, la pagina di condivisione di un proprio allenamento in
       palestra mostra in alto «Post» e «Story», e sotto la scheda: nome,
       giorno, titolo, corpo coi muscoli allenati, tempo, energia, chili,
-      battito, «New level» quando c'è, gli esercizi con la serie migliore
-      segnata, «+ n more», `getmuw.app` col logo.
+      battito, gli esercizi con la serie migliore segnata, «+ n more»,
+      `getmuw.app` col logo. Nessun «New level» (scelta 8).
 - [ ] «Share» manda al foglio del telefono un PNG di 1080 × 1350 da
       «Post» e di 1080 × 1920 da «Story».
 - [ ] Con «Show exercises» spento la scheda mostra solo tempo e battito,

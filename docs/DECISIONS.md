@@ -15053,7 +15053,7 @@ l'app; un paragrafo nuovo dell'informativa nelle cinque lingue.
 ## ADR-0487 — La palestra condivisa come il post: scheda «Post» e «Story», video animato
 
 **Stato**: Accettata · 2026-12-22 · TASK-669. Numero dal Coordinatore
-(fork 7, 2026-12-22). Scelte di prodotto dell'utente 1–7 e testi
+(fork 7, 2026-12-22). Scelte di prodotto dell'utente 1–8 e testi
 approvati il 2026-12-22 (`tasks/TASK-669.md`); il resto deciso
 dall'agente su delega dell'utente.
 
@@ -15068,7 +15068,7 @@ metterlo su Instagram con tutte le varie animazioni».
 - **L'immagine è la scheda del Feed**, in due formati nella pagina di
   condivisione: «Post» 4:5 (1080 × 1350) e «Story» 9:16 (1080 × 1920).
   Nome, giorno, titolo, corpo coi muscoli allenati, tempo, energia, chili
-  e battito, «New level», gli esercizi con la serie migliore,
+  e battito, gli esercizi con la serie migliore,
   `getmuw.app` col logo. Il riquadro giallo esce dalla condivisione della
   palestra e resta nel Feed dov'è.
 - **La foto** solo nella «Story»: la prima del post, cambiata o aggiunta
@@ -15080,6 +15080,8 @@ metterlo su Instagram con tutte le varie animazioni».
   video della corsa non si toccano.
 - **Niente più del post**: con «Show exercises» spento immagine e video
   mostrano solo tempo e battito.
+  E nessun «New level»: l'utente l'ha tolto dal post lo stesso giorno
+  (TASK-620 C, #2418) e la scheda lo segue (scelta 8).
 - **Solo la palestra e solo il proprio allenamento** (TASK-355); gli
   altri sport senza traccia, la piscina e le partite restano come sono.
 - **Sul telefono**: niente di nuovo al server, nessuna frase nuova nella
@@ -15106,7 +15108,8 @@ sa mostrare una foto, si toccherebbe anche il video della corsa); 10 s
 coi brani accorciati; riusare `GymFeedSummary.tsx` (è del Feed, si muove
 con le sue righe e cambia col rinnovo grafico); numeri gialli e bianchi
 (scelta di prodotto non chiesta, il bozzetto approvato li ha colorati);
-musica di terzi (licenze e Content ID).
+musica di terzi (licenze e Content ID); tenere «New level» sulla scheda
+(il post non lo mostra più).
 
 **Conseguenze**: solo app, niente server né nativo; una PR per parte (A1
 la scheda, A2 la foto, B1 la scena, B2 il video nella pagina) e un OTA per

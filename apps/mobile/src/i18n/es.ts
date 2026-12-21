@@ -5608,4 +5608,20 @@ export const ES: Table = {
   "up to {altitude}": "hasta {altitude}",
   "last {date}": "última {date}",
   // end of TASK-625 B
+  // src/calendar/CalendarEntry.tsx (TASK-635, ADR-0482: texts approved by the
+  // user on 2026-12-21)
+  "Your plans and activities in your phone's calendar":
+    "Tus planes y actividades en el calendario del teléfono",
+  "Add to calendar": "Añadir al calendario",
+  "MuW creates a calendar called «MuW» and writes only there. It doesn't touch your other calendars.":
+    "MuW crea un calendario llamado «MuW» y solo escribe ahí. No toca tus otros calendarios.",
+  "Add past activities too": "Añadir también las actividades pasadas",
+  "Add {n} activities to the calendar?": "¿Añadir {n} actividades al calendario?",
+  "{n} activities added": "{n} actividades añadidas",
+  "Remove everything from the calendar": "Quitar todo del calendario",
+  "Remove the «MuW» calendar and all its events? Your activities stay in MuW.":
+    "¿Quitar el calendario «MuW» y todos sus eventos? Tus actividades siguen en MuW.",
+  "MuW can't write to the calendar. Allow it in Settings › MuW › Calendars.":
+    "MuW no puede escribir en el calendario. Permítelo en Ajustes › MuW › Calendarios.",
+  // end of TASK-635
 };

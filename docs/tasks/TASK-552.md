@@ -2022,6 +2022,15 @@ L'app conta così (`match/setsWon.ts`, usato da `tennisScoreOf` e da
 (ogni set in vantaggio), che le app vecchie mandano ancora. Le partite già
 salvate restano come sono. Il server va col passo 53, prima di K.
 
+**Sul server** dal passo 53 (2026-12-21, ac106363), insieme alla L1. Lo
+script del passo non poteva provare il validatore, perché serve un account.
+
+**Prova dell'utente dal telefono, prima di K:**
+
+1. Salvare una partita di padel fermata a 6-4 2-1. Deve risultare
+   «1–0 · Vinta» e la partita si deve salvare senza errore.
+2. Salvarne una a 6-4 3-6 2-1. Deve risultare «1–1 · Pareggio».
+
 ## Criteri di accettazione
 
 - [x] Parte 0: le scelte 1–12 e 1 bis hanno una risposta dell'utente, scritta qui.

@@ -2213,8 +2213,17 @@ nel post. Nell'ultima frase, dopo «nel tuo account»:
 | es | , los ve quien pueda ver la publicación, como el recorrido, |
 | fr | , ceux qui peuvent voir la publication les voient, comme le tracé, |
 
-La PR privacy (ramo `docs/TASK-552-j-privacy`, commit 987404a6 in locale)
-parte dopo #2373 (603 C2) in main.
+La PR privacy (ramo `docs/TASK-552-j-privacy`, #2381)
+è in main a cf4c1a8a.
+
+**J2, foto del simulatore** (2026-12-22, iPhone 17, dati di prova, in
+`out/TASK-552-j2-photos/shots/` del checkout principale): tennis con le 6
+zone e «Le due metà in una»; basket con le 3 fasce; basket senza campo in
+OpenStreetMap, con i due tocchi e la mappa che compare dopo il secondo; GPS
+scarso, nessuna mappa. L'utente: «Sì, vanno bene». J1 (#2338) e la privacy
+sono in main; la J2 (#2351) va «pronta» a CI verde. Restano la J3 (la mappa
+nella pagina della partita, dopo D3/H3), l'accensione dei sei sport, l'OTA e
+la prova sul telefono.
 
 **Cosa resta dopo**: l'accensione dei sei sport (`MATCHES_ON`,
 `COURT_MATCHES_ON`) dopo il passo del server con la migrazione (sì

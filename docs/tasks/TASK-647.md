@@ -1,10 +1,11 @@
 # TASK-647 — «On training days»: un secondo obiettivo calorico, scritto dall'utente
 
-**Stato**: In corso · parte 0 chiusa il 2026-12-22 (quattro scelte e i
-testi approvati dall'utente, qui sotto); prossimo: il via del
-Coordinatore alla lista file della parte A
+**Stato**: In corso · parte 0 chiusa il 2026-12-22; A in `main`
+(#2417, c7e0f2f5); B = #2441 (spenta); prossimo: foto dal simulatore
+(turno del Coordinatore) e il sì dell'utente per C
 **Fase**: 5 · **Branch**: `docs/TASK-647-part-0` (spinto senza PR, nel
-lotto del Coordinatore); il codice in `feat/TASK-647-a-training-day-target`
+lotto del Coordinatore); il codice in `feat/TASK-647-a-training-day-target` e
+`feat/TASK-647-b-diary-day`
 **ADR**: ADR-0397, **precisazione 14** (nessuna ADR nuova, numero dal
 Coordinatore): la regola cambia da «un obiettivo» a «due, scelti dal
 giorno», quindi la precisazione è scritta in `DECISIONS.md`
@@ -148,8 +149,13 @@ la riga di oggi, «My daily target 2000 kcal (set by you)».
 
 ### A — il secondo numero e il giorno (una PR, solo app, interruttore spento)
 
-Lista prevista, da rileggere su `main` del giorno e da far approvare al
-Coordinatore (629 A #2401 e 658 lavorano vicino al diario):
+**Fatta**: #2417, in `main` il 2026-12-22 (c7e0f2f5). Lista approvata dal
+Coordinatore; in più solo file nuovi: `trainingDayTexts.ts` (+ test: le
+parole del diario, così B non ha turno i18n), `trainingTarget.test.ts`
+(le funzioni che scrivono), `TargetSheet.training.test.tsx`
+(interruttore acceso). Al posto di `writeTrainingTarget`, `writeTarget`
+prende un terzo argomento (il numero dei giorni di allenamento). I 6
+testi sono entrati con A (5 chiavi nuove, «Rest day» c'era già).
 
 ```
 apps/mobile/src/nutrition/trainingDay.ts           (nuovo: giorno e obiettivo del giorno)
@@ -165,14 +171,32 @@ apps/mobile/src/i18n/{it,de,fr,es}.ts              (i 6 testi, nel turno i18n de
 
 ### B — la riga del giorno e il tocco nel diario (una PR, spenta)
 
-`nutrition/DiaryView.tsx` (+ test): la riga dell'obiettivo del giorno,
-«Left» e l'anello con quel numero, il tocco «Mark as …». Dopo A in
-`main`.
+**PR #2441** (2026-12-22, «pronta» al Coordinatore): solo
+`nutrition/DiaryView.tsx` e il test nuovo `DiaryView.trainingDay.test.tsx`
+(`DiaryView.test.tsx` non toccato). La riga dell'obiettivo del giorno,
+«Left» e l'anello con quel numero, il tocco «Mark as …»; il foglio salva
+il secondo numero. Se #2401 (629 A, anche lei sul diario) entra prima,
+si unisce `main` e si rimanda lo SHA.
 
 ### C — accensione
 
-`TRAINING_TARGET_ON = true`, con le foto dal simulatore e il sì
-dell'utente; poi un OTA.
+`TRAINING_TARGET_ON = true` in `trainingTargetOn.ts` (una riga, una PR),
+con le foto dal simulatore e il sì dell'utente; poi un OTA.
+
+Le foto (turno simulatore del Coordinatore, con l'interruttore acceso
+solo in locale), in inglese e in italiano:
+
+1. Foglio «My daily target» con 2000 e, sotto, «On training days» 2400
+   e la frase «Optional. …».
+2. Diario di un giorno senza attività: «Rest day · 2000 kcal (set by
+   you)», «Left …», e sotto «Mark as training day».
+3. Lo stesso giorno dopo il tocco: «Training day · 2400 kcal (set by
+   you)», «Mark as rest day», il segno sull'anello spostato.
+4. In italiano la riga lunga («Giorno di allenamento · 2400 kcal …»): va
+   a capo e «Rimanenti» resta intero.
+
+Prova sul telefono dopo l'OTA: un giorno con una corsa vera diventa
+giorno di allenamento da solo; una camminata no.
 
 ## Esito
 

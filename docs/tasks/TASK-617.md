@@ -1,8 +1,7 @@
 # TASK-617 — Il libretto di volo del parapendio
 
-**Stato**: In corso · parte 0 chiusa il 2026-12-17; A1 (#2345) e A2+A3
-(#2365) in `main`, spente; resta B (l'accensione, col sì dell'utente) e
-l'OTA
+**Stato**: Done · 2026-12-22: A1 (#2345), A2+A3 (#2365) e B (#2404) in
+`main`, acceso, uscito con l'OTA 48; resta la prova dell'utente sul telefono
 **Fase**: 5 · **Branch**: `docs/TASK-617-part-0` (parte 0, senza PR: lo
 unisce il Coordinatore nel lotto dei documenti), poi
 `feat/TASK-617-<parte>-…` per ogni parte
@@ -197,7 +196,9 @@ available», «Try again».
   toccarlo). A2 e A3 sono uscite in una sola PR (#2365), col sì del
   Coordinatore.
 - **B — l'accensione**: `LOGBOOK_ON = true` col sì dell'utente; l'OTA col
-  sì dell'utente dato al Coordinatore.
+  sì dell'utente dato al Coordinatore. Fatta: #2404 (sì dell'utente del
+  2026-12-22), `logbookSwitch.ts`, `logbook.test.ts`, `FlightPage.test.tsx`
+  (il finto server risponde anche per il libretto; la scheda c'è).
 
 ## File toccati
 
@@ -256,16 +257,20 @@ Aggiunti in A2+A3 (#2365), col sì del Coordinatore:
 - Totale per anno di una vela.
 - Firme, timbri, invio diretto alla scuola o al club, PDF.
 
-## Dove si riparte (2026-12-22)
-
-- A1 = #2345 (`main` 8943688e); A2+A3 = #2365 (`main` d3347741), spente.
-  Foto dal simulatore approvate dall'utente il 2026-12-21
-  (`out/TASK-617/shots/`); il file del CSV sparisce dalla cache dopo il
-  foglio di condivisione (verificato nel simulatore).
-- Prossimo: B, la PR di accensione (`logbookSwitch.ts`: `LOGBOOK_ON = true`)
-  solo col sì dell'utente; poi l'OTA col sì dell'utente dato al
-  Coordinatore; poi la prova sul telefono (aprire il CSV in Numbers).
-
 ## Esito
 
-*(a fine task)*
+Done il 2026-12-22. A1 = #2345 (`main` 8943688e), A2+A3 = #2365 (`main`
+d3347741), B = #2404 (`main` 0366105f), uscito con l'OTA 48 (Coordinatore,
+col sì dell'utente). Foto dal simulatore approvate il 2026-12-21
+(`out/TASK-617/shots/`); nel simulatore il file del CSV sparisce dalla
+cache dopo il foglio di condivisione.
+
+Resta la prova dell'utente sul telefono, coi passi:
+
+1. Parapendio › «Registra il volo»: sotto «I tuoi voli» c'è la scheda
+   «Libretto di volo» con «Quest'anno» e «In totale».
+2. Un tocco apre la pagina: «Per anno», «Vele» (le ore della vela
+   dall'attrezzatura), «Decolli» coi nomi dei decolli.
+3. «Esporta CSV» apre il foglio di condivisione; salvato in File e aperto in
+   Numbers, le colonne sono Data, Ora di decollo, Durata, Distanza,
+   Decollo, Luogo, Vela (l'ultimo criterio di accettazione).

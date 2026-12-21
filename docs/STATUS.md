@@ -31,6 +31,9 @@ dell'utente, una pubblicazione alla volta, dal Coordinatore (`AGENTI.md`).
 sul telefono, coi passi in `tasks/TASK-614.md`.
 **TASK-622** (tramonto, chiuso): resta l'OTA col sì dell'utente, poi la
 prova in volo (`tasks/TASK-622.md`, «Esito»).
+**TASK-617** (libretto di volo, chiuso, uscito con l'OTA 48): l'utente
+apre il libretto ed esporta il CSV, poi lo apre in Numbers
+(`tasks/TASK-617.md`, «Esito»).
 **La prova generale sul telefono** fatta dall'utente il 2026-11-26
 sull'OTA 25: 18 controlli «ok», nessun «no»; chiusi 355, 417, 424, 431.
 Poi, lo stesso giorno, anche 466, 214 e 496 «ok». Restano da provare,
@@ -156,12 +159,6 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 - **TASK-605 — Sport nuovi adatti alla forma** · ADR-0471; e-bike A1, A1b,
   A2, A2b in `main` (spenta). Prossimo: passi 52 (0120) e 53, poi la PR di
   accensione col sito e il sì dell'utente. File: — · `tasks/TASK-605.md`
-- **TASK-617 — Il libretto di volo del parapendio** · precisazione di
-  ADR-0388; parte 0 chiusa il 2026-12-17 (sei risposte, testi approvati):
-  totali dell'anno e di sempre, ore per vela e per decollo, CSV dal
-  telefono; solo app, niente scadenze (494). A1 (#2345) e A2+A3 (#2365) in
-  `main`, spente. Prossimo: B (l'accensione) col sì dell'utente, poi l'OTA.
-  File: — · `tasks/TASK-617.md`
 - **TASK-625 — «My thermals»: le termiche dei miei voli sulla mappa** ·
   precisazione di ADR-0388; parte 0 chiusa il 2026-12-21 (cinque risposte,
   testi approvati): bottone a spirale sulla mappa del volo, voli tenuti sul

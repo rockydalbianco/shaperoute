@@ -190,13 +190,13 @@ test("Run records a run without a route, and Stop shows it", async () => {
   await fireEvent(screen.getByLabelText("Stop"), "longPress");
   // The stretching is asked first (TASK-285 part A); «Skip» shows the run.
   expect(await screen.findByText("Remember to stretch")).toBeOnTheScreen();
-  expect(screen.queryByText("0.30 km")).toBeNull();
+  expect(screen.queryByLabelText("Distance: 0.30 km")).toBeNull();
   await fireEvent.press(screen.getByText("Skip"));
   expect(screen.queryByText("Remember to stretch")).toBeNull();
   expect(await screen.findByText("Your run")).toBeOnTheScreen();
   // The arrow is the position marker again.
   expect(scripts("stopFollow")).toHaveLength(1);
-  expect(screen.getByText("0.30 km")).toBeOnTheScreen();
+  expect(screen.getByLabelText("Distance: 0.30 km")).toBeOnTheScreen();
   expect(screen.getByLabelText("Time: 1:00")).toBeOnTheScreen();
   expect(screen.getByLabelText("Avg pace: 3:20 /km")).toBeOnTheScreen();
   expect(loadRun()?.route).toEqual([]);
@@ -298,7 +298,7 @@ test("a free run left when the app closed a while ago opens again, paused (TASK-
   // The stretching is asked first (TASK-285): skipped here.
   await fireEvent.press(await screen.findByText("Skip"));
   expect(await screen.findByText("Your run")).toBeOnTheScreen();
-  expect(screen.getByText("0.60 km")).toBeOnTheScreen();
+  expect(screen.getByLabelText("Distance: 0.60 km")).toBeOnTheScreen();
   // A minute before the app closed, 40 seconds after «Resume».
   expect(screen.getByLabelText("Time: 1:40")).toBeOnTheScreen();
 });
@@ -323,6 +323,6 @@ test("a free run closed long ago opens on its end, to be saved (TASK-272)", asyn
   expect(await screen.findByText("Your run")).toBeOnTheScreen();
   // A run that ended long ago is not asked for the stretching (TASK-285).
   expect(screen.queryByText("Remember to stretch")).toBeNull();
-  expect(screen.getByText("0.50 km")).toBeOnTheScreen();
+  expect(screen.getByLabelText("Distance: 0.50 km")).toBeOnTheScreen();
   expect(screen.queryByText("Keep running")).toBeNull();
 });

@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { dayLabel } from "../activities/activityText";
 import { gymStyles } from "../gym/gymStyles";
-import { t } from "../i18n";
+import { t, tLater } from "../i18n";
 import { useLanguage } from "../i18n/useLanguage";
 import {
   color,
@@ -26,8 +26,12 @@ import { EnergySheet } from "./EnergySheet";
 import { intakeOf, macrosOf, plannedIntake } from "./intake";
 import { addDays, type LocalDay, startOf, weekdayOf } from "./localDay";
 import { MacroBars } from "./MacroBars";
-import { MealCard } from "./MealCard";
+import { MealCard, mealTitle } from "./MealCard";
 import { leftKcal } from "./ownTarget";
+import { FOOD_PHOTO_ON } from "./photo/foodPhotoOn";
+import { FoodPhotoLink } from "./photo/FoodPhotoLink";
+import { FoodPhotoResult } from "./photo/FoodPhotoResult";
+import { MealPhotoParts } from "./photo/MealPhotoParts";
 import {
   type Meal,
   MEALS,
@@ -38,12 +42,31 @@ import {
 } from "./plan";
 import { TargetSheet } from "./TargetSheet";
 import { useDayEnergy } from "./useDayEnergy";
-import { useNutrition, writeDay, writeDayAsPlanned, writeTarget } from "./useNutrition";
+import {
+  canWriteMealAsDayBefore,
+  recentFor,
+  useNutrition,
+  writeDay,
+  writeDayAsPlanned,
+  writeMealAsDayBefore,
+  writeTarget,
+} from "./useNutrition";
 import { Celebration } from "./Celebration";
+import { WaterCard } from "./WaterCard";
+import { WATER_ON } from "./waterOn";
 import { WeekStrip } from "./WeekStrip";
 import { WeighInCard } from "./WeighInCard";
 import { WeightPage } from "./WeightPage";
 import { WeightRow } from "./WeightRow";
+
+/** The unit beside every number of energy (TASK-538, U3): written the same
+ * in every language, as on the foods (MealCard.tsx). */
+const KCAL = "kcal";
+
+/** «284 kcal» as a screen reader hears it; «—» stays alone. */
+function withKcal(value: string): string {
+  return value === "—" ? value : `${value} ${KCAL}`;
+}
 
 /** «Today», «Yesterday», or the day as the activities write it
  * («Fri 2 Oct 2026»). */
@@ -57,15 +80,32 @@ export function diaryDayLabel(day: LocalDay, today: LocalDay): string {
   return dayLabel(startOf(day)?.toISOString() ?? "");
 }
 
+// «Same as yesterday» (TASK-614): on today, and on a day before, where it
+// copies the day before that one. In English; shown with t().
+const SAME_AS = {
+  today: {
+    words: tLater("Same as yesterday"),
+    label: tLater("{meal}: same as yesterday"),
+  },
+  before: {
+    words: tLater("Same as the day before"),
+    label: tLater("{meal}: same as the day before"),
+  },
+} as const;
+
 type Props = {
   /** The phone's day, now. */
   today: LocalDay;
   /** The moment, for the rest counted so far today; a test gives its own. */
   now?: Date;
+  /** «Log in», for «Add from a photo» without an account (part M): where
+   * the app has the account. Left out, the words alone. */
+  onLogIn?: () => void;
 };
 
-/** The portion the sheet is open on: a new one for a meal, or one touched. */
-type Open = { meal: Meal; index: number | null };
+/** The portion the sheet is open on: a new one for a meal, or one touched.
+ * `photo`: a new one, with the sheet on «Add from a photo» (part M). */
+type Open = { meal: Meal; index: number | null; photo?: boolean };
 
 /**
  * «Diary» (TASK-489 part B, ADR-0397): what the user ate on a day, meal by
@@ -94,8 +134,18 @@ type Open = { meal: Meal; index: number | null };
  * Since part K1 the weight is here too: on today, «Time to weigh in» when a
  * weigh-in is due and the congratulations; under the week, «Weight», which
  * opens the weight page.
+ *
+ * Since part M, off until FOOD_PHOTO_ON: «Add food» also takes a photo of
+ * the meal. The meal's card then shows the photo being read and, when its
+ * list is ready, «Check the list»; the photos whose list went to the diary
+ * stay beside the meal.
+ *
+ * Since TASK-614, «Add food» opens on «Recent», the foods already in the
+ * diary with the grams of the last time, and an empty meal offers «Same as
+ * yesterday», the same meal of the day before; like «Eaten as planned» it
+ * never writes over a meal with something in it.
  */
-export function DiaryView({ today, now }: Props) {
+export function DiaryView({ today, now, onLogIn }: Props) {
   const language = useLanguage();
   const nutrition = useNutrition();
   const [day, setDay] = useState<LocalDay>(today);
@@ -104,6 +154,7 @@ export function DiaryView({ today, now }: Props) {
   const [targetOpen, setTargetOpen] = useState(false);
   const [energyOpen, setEnergyOpen] = useState(false);
   const [weightOpen, setWeightOpen] = useState(false);
+  const [listOpen, setListOpen] = useState(false);
   const at = now ?? new Date();
   // The week under the diary asks for the pages: its days reach further back.
   const energy = useDayEnergy(day, at, false);
@@ -122,6 +173,9 @@ export function DiaryView({ today, now }: Props) {
   const sheet = open ?? shown;
   const touched =
     sheet.index === null ? null : (meals[sheet.meal][sheet.index] ?? null);
+  // «Recent» (TASK-614): for a new food only, read from the diary itself.
+  const recent = sheet.index === null ? recentFor(day, sheet.meal) : undefined;
+  const same = day === today ? SAME_AS.today : SAME_AS.before;
 
   function show(next: Open) {
     setShown(next);
@@ -143,6 +197,13 @@ export function DiaryView({ today, now }: Props) {
       selectionFeel();
     }
     setOpen(null);
+  }
+
+  /** «Same as yesterday»: an empty meal takes the day before's. */
+  function copyDayBefore(meal: Meal) {
+    if (writeMealAsDayBefore(day, meal)) {
+      selectionFeel();
+    }
   }
 
   function remove() {
@@ -202,19 +263,23 @@ export function DiaryView({ today, now }: Props) {
               value={eaten === null ? "—" : String(eaten.kcal)}
               count={eaten?.kcal ?? null}
               mark={color.food}
+              testID="diary-unit-eaten"
             />
             <Tap
               style={styles.number}
               onPress={() => setEnergyOpen(true)}
               accessibilityRole="button"
-              accessibilityLabel={`${t("Used (est.)")}, ${used}`}
+              accessibilityLabel={`${t("Used (est.)")}, ${withKcal(used)}`}
               testID="diary-used"
             >
               <View style={styles.labelLine}>
                 <Dot colour={color.energy} testID="diary-dot-used" />
                 <Text style={styles.numberLabel}>{`${t("Used (est.)")} ›`}</Text>
               </View>
-              <CountUp style={styles.numberValue} value={usedKcal} />
+              <View style={styles.valueLine}>
+                <CountUp style={styles.numberValue} value={usedKcal} />
+                {usedKcal !== null && <Unit testID="diary-unit-used" />}
+              </View>
             </Tap>
             <Figure
               label={t("Balance")}
@@ -228,6 +293,7 @@ export function DiaryView({ today, now }: Props) {
                     ? t("Surplus")
                     : t("Deficit")
               }
+              testID="diary-unit-balance"
             />
           </View>
         </View>
@@ -247,11 +313,16 @@ export function DiaryView({ today, now }: Props) {
             <Text style={styles.link}>{t("Set my daily target")}</Text>
           ) : (
             <>
-              <Text style={styles.targetText}>
-                {`${t("My daily target")} ${target} ${t("(set by you)")}`}
+              {/* Long in some languages: it takes a second line, and what
+                  is left stays whole beside it. */}
+              <Text
+                style={[styles.targetText, styles.targetName]}
+                testID="diary-target-name"
+              >
+                {`${t("My daily target")} ${target} ${KCAL} ${t("(set by you)")}`}
               </Text>
               <Text style={styles.targetText} testID="diary-left">
-                {`${t("Left")} ${left}`}
+                {`${t("Left")} ${left} ${KCAL}`}
               </Text>
             </>
           )}
@@ -278,9 +349,43 @@ export function DiaryView({ today, now }: Props) {
           language={language}
           onAdd={() => show({ meal, index: null })}
           onPortion={(index) => show({ meal, index })}
-        />
+          beside={
+            <>
+              {canWriteMealAsDayBefore(day, meal) && (
+                <Tap
+                  style={styles.same}
+                  onPress={() => copyDayBefore(meal)}
+                  accessibilityRole="button"
+                  accessibilityLabel={t(same.label, { meal: mealTitle(meal) })}
+                  testID={`meal-${meal}-same`}
+                >
+                  <Text style={styles.sameText}>{t(same.words)}</Text>
+                </Tap>
+              )}
+              {FOOD_PHOTO_ON && (
+                <FoodPhotoLink
+                  onPress={() => show({ meal, index: null, photo: true })}
+                  testID={`meal-${meal}-photo-add`}
+                  of={mealTitle(meal)}
+                />
+              )}
+            </>
+          }
+        >
+          {FOOD_PHOTO_ON && (
+            <MealPhotoParts
+              day={day}
+              meal={meal}
+              onCheck={() => setListOpen(true)}
+              onSearch={() => show({ meal, index: null })}
+              onRetry={() => show({ meal, index: null, photo: true })}
+            />
+          )}
+        </MealCard>
       ))}
 
+      {/* Water (TASK-611), off until the user has seen it. */}
+      {WATER_ON && <WaterCard day={day} />}
       {eaten !== null && <MacroBars macros={macrosOf(meals)} />}
       <WeekStrip day={day} today={today} now={at} onDay={setDay} />
       <WeightRow onOpen={() => setWeightOpen(true)} />
@@ -294,7 +399,17 @@ export function DiaryView({ today, now }: Props) {
         onPortion={write}
         onRemove={remove}
         onClose={() => setOpen(null)}
+        photo={{ day, first: sheet.photo === true, onLogIn }}
+        recent={recent}
       />
+      {FOOD_PHOTO_ON && (
+        <FoodPhotoResult
+          visible={listOpen}
+          ownFoods={nutrition.ownFoods.foods}
+          language={language}
+          onClose={() => setListOpen(false)}
+        />
+      )}
       <TargetSheet
         visible={targetOpen}
         target={target}
@@ -326,6 +441,7 @@ function Figure({
   format,
   note,
   mark,
+  testID,
 }: {
   label: string;
   /** The number as it is said: screen readers hear this, not the count. */
@@ -337,12 +453,14 @@ function Figure({
   note?: string;
   /** The colour of this figure's ring, as a dot before its label. */
   mark?: string;
+  /** Of the «kcal» beside the number. */
+  testID: string;
 }) {
   return (
     <View
       style={styles.number}
       accessible
-      accessibilityLabel={[label, value, note].filter(Boolean).join(", ")}
+      accessibilityLabel={[label, withKcal(value), note].filter(Boolean).join(", ")}
     >
       <View style={styles.labelLine}>
         {mark !== undefined && <Dot colour={mark} testID="diary-dot-eaten" />}
@@ -350,9 +468,20 @@ function Figure({
       </View>
       <View style={styles.valueLine}>
         <CountUp style={styles.numberValue} value={count} format={format} />
+        {count !== null && <Unit testID={testID} />}
         {note !== undefined && <Text style={styles.numberLabel}>{note}</Text>}
       </View>
     </View>
+  );
+}
+
+/** «kcal», small and grey after a number: not after «—». The figure's label
+ * says it already. */
+function Unit({ testID }: { testID: string }) {
+  return (
+    <Text style={styles.numberLabel} testID={testID}>
+      {KCAL}
+    </Text>
   );
 }
 
@@ -448,6 +577,7 @@ const styles = StyleSheet.create({
   },
   target: {
     minHeight: MIN_TAP_SIZE,
+    paddingVertical: space.xs,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
@@ -457,6 +587,9 @@ const styles = StyleSheet.create({
     ...font.small,
     color: color.textMuted,
   },
+  targetName: {
+    flexShrink: 1,
+  },
   link: {
     ...font.body,
     color: color.text,
@@ -464,5 +597,17 @@ const styles = StyleSheet.create({
   },
   planned: {
     flex: 0,
+  },
+  // As «Add food» beside it (MealCard.tsx).
+  same: {
+    minHeight: MIN_TAP_SIZE,
+    justifyContent: "center",
+    alignSelf: "flex-start",
+  },
+  sameText: {
+    color: color.text,
+    fontSize: fontSize.body,
+    fontWeight: fontWeight.semibold,
+    textDecorationLine: "underline",
   },
 });

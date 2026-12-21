@@ -95,6 +95,11 @@ Serve il segreto `MIRROR_TOKEN` in MUW (Settings → Secrets and variables →
 Actions): un token classico di GitHub con gli scope `repo` e `workflow` di
 un account che scrive in `shaperoute`. Senza, il flusso non fa niente e lo
 scrive.
+Il flusso spinge in MUW col token del flusso stesso, che non può toccare
+commit con file in `.github/workflows/`: quando MUW rifiuta una spinta, la
+riprova **una volta** col `MIRROR_TOKEN` e lo scrive accanto al branch
+(«(fallback)»). Gli errori riportati non contengono mai indirizzi con il
+token (TASK-577, parte A).
 
 **`main` di `shaperoute` accetta solo pull request** (regola del
 repository del proprietario, quattro controlli obbligatori): lo specchio

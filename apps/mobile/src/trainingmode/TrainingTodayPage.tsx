@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, Text } from "react-native";
 
 import { GymDrawGuide } from "../gym/GymDrawGuide";
 import { t } from "../i18n";
+import { ReadinessCard } from "../readiness/ReadinessCard";
 import { withoutRouteIcon } from "../screens/RunNoRouteButton";
 import { withoutRouteLabel } from "../settings/sport";
 import { useHeaderScroll, useUnderHeader } from "../tabs/headerScroll";
@@ -44,6 +45,7 @@ export function TrainingTodayPage({ onStart, guide }: Props) {
       <Text style={styles.title} accessibilityRole="header">
         {t("Today")}
       </Text>
+      <ReadinessCard />
       <WeekBody />
       <TrainingCoachRow />
       {guide ?? (

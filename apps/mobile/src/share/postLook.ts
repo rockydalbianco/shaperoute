@@ -1,6 +1,5 @@
 import { t } from "../i18n";
-import { color } from "../theme/tokens";
-import { DAY, NIGHT } from "./videoStyle";
+import { FIRST_STYLE, type PostStyle, styleColours } from "./postStyle";
 
 /**
  * The looks of the post's picture (TASK-450, the user's choice of
@@ -28,15 +27,21 @@ export type LookColours = {
   line: string;
 };
 
-export function lookColours(look: PostLook): LookColours {
+/** The look as a style of the picture (TASK-529, ADR-0425): «Night» draws
+ * the line in the route's yellow, «Yellow» and «Day» in black. */
+export function lookStyle(look: PostLook): PostStyle {
   switch (look) {
     case "night":
-      return { ground: NIGHT.background, ink: NIGHT.text, line: NIGHT.accent };
+      return { ...FIRST_STYLE, ground: "night", line: "yellow" };
     case "day":
-      return { ground: DAY.background, ink: DAY.text, line: DAY.text };
+      return { ...FIRST_STYLE, ground: "day", line: "black" };
     case "yellow":
-      return { ground: color.accent, ink: color.onAccent, line: color.onAccent };
+      return FIRST_STYLE;
   }
+}
+
+export function lookColours(look: PostLook): LookColours {
+  return styleColours(lookStyle(look));
 }
 
 /** The look's name, as the row shows it. */

@@ -2,6 +2,7 @@ import { type Activity, type Shape, SHAPES } from "@shaperoute/shared-types";
 
 import { profileOf } from "../sports";
 import { APP_DISTANCE_LIMITS_KM } from "./distance";
+import { PROPOSED_SHAPES } from "./proposedShapes";
 
 /**
  * «Surprise me» (TASK-448, ADR-0413; the user's choices of 2026-11-26): a
@@ -97,7 +98,7 @@ function isShape(name: string | null): name is Shape {
 /** The shapes `activity` draws by surprise: the sport's own, and of those
  * only the ones its catalogue has. */
 function shapesOf(activity: Activity, sport: SurpriseSport): readonly Shape[] {
-  const own = profileOf(activity).shapes ?? SHAPES;
+  const own = profileOf(activity).shapes ?? PROPOSED_SHAPES;
   return sport.only === undefined
     ? own
     : own.filter((shape) => sport.only?.includes(shape));

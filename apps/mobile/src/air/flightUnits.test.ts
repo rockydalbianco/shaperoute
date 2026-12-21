@@ -83,6 +83,7 @@ describe("texts", () => {
     expect(durationText(309_000)).toBe("5:09");
     expect(durationText(3_909_000)).toBe("1:05:09");
     expect(durationText(null)).toBe(NO_VALUE);
-    expect(clockText(new Date(2026, 10, 21, 9, 5).getTime())).toBe("09:05");
+    // The app's language in the tests is English: a 12-hour clock (TASK-576).
+    expect(clockText(new Date(2026, 10, 21, 9, 5).getTime())).toBe("9:05 AM");
   });
 });

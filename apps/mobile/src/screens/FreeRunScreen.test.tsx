@@ -1,9 +1,11 @@
 import type { LatLon } from "@shaperoute/shared-types";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import { Linking } from "react-native";
+import { Linking, StyleSheet } from "react-native";
 
 import type { FreeRun } from "../navigation/freeRun";
 import { addFix, emptyTrack, type Track } from "../navigation/trackRecorder";
+import { color } from "../theme/tokens";
+import { tintOver } from "../ui/tint";
 import { FreeFinishCard, FreeRunBanner, FreeRunCard } from "./FreeRunScreen";
 import { TICK_MS } from "./RunPanel";
 
@@ -184,7 +186,7 @@ test("the end of a free run has its numbers, Keep running and Done", async () =>
   const onResume = jest.fn();
   const onDone = jest.fn();
   await render(<FreeFinishCard run={run} onResume={onResume} onDone={onDone} />);
-  expect(screen.getByText("4.21 km")).toBeOnTheScreen();
+  expect(screen.getByLabelText("Distance: 4.21 km")).toBeOnTheScreen();
   expect(screen.getByLabelText("Time: 25:00")).toBeOnTheScreen();
   expect(screen.getByLabelText("Avg pace: 5:56 /km")).toBeOnTheScreen();
   expect(screen.getByLabelText("Calories: 295 kcal")).toBeOnTheScreen();
@@ -202,7 +204,7 @@ test("without a way out of its own the end has no Done: Save and Discard are und
     status: "stopped",
   };
   await render(<FreeFinishCard run={run} onResume={jest.fn()} />);
-  expect(screen.getByText("4.21 km")).toBeOnTheScreen();
+  expect(screen.getByLabelText("Distance: 4.21 km")).toBeOnTheScreen();
   expect(screen.getByText("Keep running")).toBeOnTheScreen();
   expect(screen.queryByText("Done")).toBeNull();
 });
@@ -215,9 +217,25 @@ test("a run that can no longer go on has Done only", async () => {
     status: "running",
   };
   await render(<FreeFinishCard run={run} onDone={jest.fn()} />);
-  expect(screen.getByText("0.05 km")).toBeOnTheScreen();
+  expect(screen.getByLabelText("Distance: 0.05 km")).toBeOnTheScreen();
   // Too short for a pace.
   expect(screen.getByLabelText("Time: 0:30")).toBeOnTheScreen();
   expect(screen.getByLabelText("Avg pace: – /km")).toBeOnTheScreen();
   expect(screen.queryByText("Keep running")).toBeNull();
+});
+
+test("the end of a run is the road's apricot: the hero, and the tiles on its veil (TASK-523 G1)", async () => {
+  const run: FreeRun = {
+    version: 1,
+    route: [],
+    track: track(4210, 0, 1_500_000),
+    status: "stopped",
+  };
+  await render(<FreeFinishCard run={run} onDone={jest.fn()} />);
+  expect(StyleSheet.flatten(screen.getByTestId("end-hero").props.style)).toMatchObject({
+    backgroundColor: tintOver(color.section.draw, color.surface),
+  });
+  expect(
+    StyleSheet.flatten(screen.getByLabelText("Time: 25:00").props.style),
+  ).toMatchObject({ backgroundColor: tintOver(color.section.draw, color.background) });
 });

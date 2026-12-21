@@ -30,8 +30,9 @@ import { color, fontSize, fontWeight, space } from "../theme/tokens";
 import { useUnits } from "../units/useUnits";
 import { adaptDayOf, answered } from "./adapt";
 import { AdaptQuestion } from "./AdaptQuestion";
-import { countsLabel, restsLabel, rowsOf, setLabel } from "./ExerciseList";
+import { restsLabel } from "./ExerciseList";
 import { ExercisePicker } from "./ExercisePicker";
+import { GymEndSummary } from "./GymEndSummary";
 import { type GymPost, GymPostForm, newGymPost } from "./GymPostForm";
 import { saveGymToHealth } from "./gymHealth";
 import { gymKcal, gymKcalLabel } from "./gymKcal";
@@ -223,6 +224,8 @@ export function GymEnd({
       ? null
       : setOf(editing.entry, valuesOfTexts(editing.entry, texts, units), 0, true);
   const timeMs = activeMs(workout, workout.endedMs ?? workout.startedMs);
+  // No set logged: «Save» keeps the time alone, not yellow (TASK-511).
+  const noSets = workout.sets.length === 0;
   const year = new Date(workout.startedMs).getFullYear();
   const energy =
     (heart === null ? null : heartKcal(heart.avgBpm, timeMs / 1000, body, year)) ??
@@ -252,14 +255,6 @@ export function GymEnd({
             </Text>
           )}
         </View>
-        {workout.sets.length > 0 && (
-          <Text style={gymStyles.text}>
-            {countsLabel(
-              rowsOf(workout.sets, appLanguage()).length,
-              workout.sets.length,
-            )}
-          </Text>
-        )}
         {rests !== null && <Text style={gymStyles.muted}>{rests}</Text>}
         {signedIn && nextTime !== null && (
           <Text style={styles.nextTime} testID="gym-end-next-time">
@@ -315,26 +310,17 @@ export function GymEnd({
           </View>
         ) : (
           <>
-            <View style={styles.sets}>
-              {workout.sets.map((set) => (
-                <Pressable
-                  key={set.n}
-                  style={styles.setRow}
-                  onPress={() => edit(set)}
-                  accessibilityRole="button"
-                  testID={`gym-set-${set.n}`}
-                >
-                  <Text style={gymStyles.text}>{entryName(entryOf(set))}</Text>
-                  <Text style={gymStyles.muted}>{setLabel(set, units)}</Text>
-                </Pressable>
-              ))}
-            </View>
+            <GymEndSummary sets={workout.sets} units={units} onSet={edit} />
+            {/* With no set, adding the ones done is the way on (TASK-511). */}
             <Pressable
-              style={gymStyles.button}
+              style={[gymStyles.button, noSets && gymStyles.primary]}
               onPress={() => setPicking(true)}
               accessibilityRole="button"
+              testID="gym-end-add"
             >
-              <Text style={gymStyles.buttonText}>{t("+ Exercise")}</Text>
+              <Text style={[gymStyles.buttonText, noSets && gymStyles.primaryText]}>
+                {t("+ Exercise")}
+              </Text>
             </Pressable>
             {signedIn && adaptDay !== null && (
               <AdaptQuestion
@@ -409,7 +395,7 @@ export function GymEnd({
                 <Pressable
                   style={[
                     gymStyles.button,
-                    gymStyles.primary,
+                    !noSets && gymStyles.primary,
                     !savable(workout) && gymStyles.disabled,
                   ]}
                   disabled={!savable(workout)}
@@ -418,7 +404,9 @@ export function GymEnd({
                   accessibilityLabel={t("Save to My activities")}
                   testID="gym-save"
                 >
-                  <Text style={[gymStyles.buttonText, gymStyles.primaryText]}>
+                  <Text
+                    style={[gymStyles.buttonText, !noSets && gymStyles.primaryText]}
+                  >
                     {t("Save")}
                   </Text>
                 </Pressable>
@@ -452,18 +440,6 @@ const styles = StyleSheet.create({
   },
   edit: {
     gap: space.md,
-  },
-  sets: {
-    gap: space.xs,
-  },
-  setRow: {
-    minHeight: 48,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: space.md,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: color.border,
   },
   link: {
     textDecorationLine: "underline",

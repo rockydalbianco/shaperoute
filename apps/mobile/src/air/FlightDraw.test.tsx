@@ -58,7 +58,7 @@ test("the flight's words, in each language", () => {
   ).toEqual([
     "Niente forme in volo, per ora: MuW registra il tuo volo.",
     "Noch keine Formen in der Luft: MuW zeichnet deinen Flug auf.",
-    "Pas encore de formes en vol : MuW enregistre votre vol.",
+    "Pas encore de formes en vol : MuW enregistre ton vol.",
     "Todavía no hay formas en el aire: MuW registra tu vuelo.",
   ]);
 });

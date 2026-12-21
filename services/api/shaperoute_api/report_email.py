@@ -22,13 +22,17 @@ group_runs.seen_sql (TASK-309), a hidden message out of messages.SEEN, a
 hidden item of a photo out of outfit_tags.tags_on_photos (TASK-394: only
 that item, never its post), a hidden item of gear out of gear._seen_sql
 (TASK-486), a hidden group out of groups.seen_sql for all but its members
-(TASK-495), and a hidden member is kept apart from everyone as across a
-block (follows.apart_sql). Nothing is deleted. Of a private message
-(TASK-319) the email holds that message only, never the rest of its
-conversation. A message with a photo, a video or a drawing (TASK-333)
+(TASK-495), a hidden message of a group's chat out of group_chat.SEEN
+(TASK-495 part E, with its photo), and a hidden member is kept apart
+from everyone as across a block (follows.apart_sql). Nothing is deleted.
+Of a private message (TASK-319) the email holds that message only, never
+the rest of its conversation. A message with a photo, a video or a drawing (TASK-333)
 says so, and the page of the link shows it: the file comes from the same
 address, `?t=…&part=media`, so whoever runs MuW needs no account; «Hide»
 hides the attachment with its message.
+Of a member's recipe posted (TASK-564, recipe_posts.py), which has no title
+and no description, the email holds what its author wrote: the name, the
+ingredients and the steps (recipe_lines).
 
 Off unless the environment has RESEND_API_KEY, SHAPEROUTE_EMAIL_SECRET,
 SHAPEROUTE_DOMAIN and SHAPEROUTE_REPORTS_TO (docs/DEPLOY.md, «Email delle
@@ -48,7 +52,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from html import escape
-from typing import TYPE_CHECKING, Annotated, Literal, get_args
+from typing import TYPE_CHECKING, Annotated, Any, Literal, get_args
 from urllib.parse import urlsplit
 from uuid import UUID, uuid4
 
@@ -91,6 +95,7 @@ Kind = Literal[
     "outfit_tag",
     "gear",
     "group",
+    "group_message",
 ]
 ACTIONS: tuple[Action, ...] = get_args(Action)
 KINDS: tuple[Kind, ...] = get_args(Kind)
@@ -104,6 +109,7 @@ NOUN: dict[Kind, str] = {
     "outfit_tag": "tagged item",
     "gear": "gear item",
     "group": "group",
+    "group_message": "group chat message",
 }
 
 # The row of each kind, by the id a report keeps (a member: its public_id).
@@ -116,6 +122,7 @@ TABLE_OF: dict[Kind, tuple[str, str]] = {
     "outfit_tag": ("drawing_outfit_tags", "id"),
     "gear": ("gear", "id"),
     "group": ("groups", "id"),
+    "group_message": ("group_messages", "id"),
 }
 
 
@@ -239,8 +246,8 @@ class Reported:
     reporter: str
     author: str
     author_id: UUID
-    # Title and description, the comment's text, the name and the bio, or a
-    # group run's title, «Where exactly», notes and day.
+    # Title and description, a recipe's words, the comment's text, the name
+    # and the bio, or a group run's title, «Where exactly», notes and day.
     lines: tuple[str, ...]
     reports: int
     hidden: bool
@@ -248,10 +255,30 @@ class Reported:
 
 def _drawing(conn: Connection[DictRow], target: UUID) -> DictRow | None:
     return conn.execute(
-        "SELECT d.title, d.description, d.hidden_at, u.username, u.public_id"
-        " FROM drawings d JOIN users u ON u.id = d.user_id WHERE d.id = %s",
+        "SELECT d.title, d.description, d.recipe, d.hidden_at, u.username,"
+        " u.public_id FROM drawings d JOIN users u ON u.id = d.user_id"
+        " WHERE d.id = %s",
         (target,),
     ).fetchone()
+
+
+def recipe_lines(recipe: Mapping[str, Any]) -> tuple[str, ...]:
+    """A member's recipe posted (TASK-564), for the email: every word its
+    author wrote, so its name, the ingredients typed by hand and the steps.
+    A food of the app's table is its key and its grams: nobody typed it.
+    No title and no description: a recipe has neither."""
+    ingredients = tuple(
+        str(item["text"]) if "text" in item else f"{item['grams']} g of {item['key']}"
+        for item in recipe.get("ingredients") or ()
+    )
+    return (
+        f"Recipe: {recipe.get('name') or '(none)'}",
+        f"Group: {recipe.get('group')}, servings: {recipe.get('servings')},"
+        f" language: {recipe.get('language')}",
+        *(f"Ingredient {n}: {line}" for n, line in enumerate(ingredients, 1)),
+        *(f"Step {n}: {step}" for n, step in enumerate(recipe.get("steps") or (), 1)),
+        "Its photos are not in this email: they are on the post.",
+    )
 
 
 def _comment(conn: Connection[DictRow], target: UUID) -> DictRow | None:
@@ -268,6 +295,19 @@ def _message(conn: Connection[DictRow], target: UUID) -> DictRow | None:
         " mm.duration_ms, mm.stored, u.username, u.public_id FROM messages m"
         " JOIN users u ON u.id = m.sender_id"
         " LEFT JOIN message_media mm ON mm.message_id = m.id WHERE m.id = %s",
+        (target,),
+    ).fetchone()
+
+
+def _group_message(conn: Connection[DictRow], target: UUID) -> DictRow | None:
+    """A message of a group's chat (TASK-495 part E), with its group's
+    name; a photo is its only attachment."""
+    return conn.execute(
+        "SELECT m.text, m.hidden_at, m.attachment, NULL AS drawing_card,"
+        " NULL AS post_id, NULL AS duration_ms, mm.stored, u.username,"
+        " u.public_id, g.name AS group_name FROM group_messages m"
+        " JOIN users u ON u.id = m.sender_id JOIN groups g ON g.id = m.group_id"
+        " LEFT JOIN message_media mm ON mm.group_message_id = m.id WHERE m.id = %s",
         (target,),
     ).fetchone()
 
@@ -400,7 +440,9 @@ def reported(conn: Connection[DictRow], report_id: UUID) -> Reported | None:
     lines: tuple[str, ...]
     if kind == "drawing":
         row = _drawing(conn, target)
-        if row is not None:
+        if row is not None and row["recipe"] is not None:
+            lines = recipe_lines(row["recipe"])
+        elif row is not None:
             lines = (
                 f"Title: {row['title'] or '(none)'}",
                 f"Description: {row['description'] or '(none)'}",
@@ -448,6 +490,15 @@ def reported(conn: Connection[DictRow], report_id: UUID) -> Reported | None:
                 f"Message: {row['text'] or '(no text)'}",
                 *attachment_lines(row),
                 "A private message to who reported it: only this one is here.",
+            )
+    elif kind == "group_message":
+        row = _group_message(conn, target)
+        if row is not None:
+            lines = (
+                f"Message: {row['text'] or '(no text)'}",
+                *attachment_lines(row),
+                f"In the chat of the group {row['group_name']}: only this message"
+                " is here.",
             )
     else:
         row = _user(conn, target)
@@ -714,7 +765,7 @@ def attached(request: Request, link: Link) -> Response:
     media: MessageMedia | None = getattr(request.app.state, "message_media", None)
     stored = (
         None
-        if media is None or link.kind != "message"
+        if media is None or link.kind not in ("message", "group_message")
         else media.of_message(link.target)
     )
     if stored is None:
@@ -743,9 +794,10 @@ def report_link_routes() -> APIRouter:
         if part is not None:
             return attached(request, link)
         shown = ""
-        if link.kind == "message":
+        if link.kind in ("message", "group_message"):
+            read = _message if link.kind == "message" else _group_message
             with emails.database.connect() as conn:
-                shown = shown_html(_message(conn, link.target), t)
+                shown = shown_html(read(conn, link.target), t)
         url = emails.setup.links.url(link)
         return HTMLResponse(ask_page(link, url, shown), 200, PAGE_HEADERS)
 

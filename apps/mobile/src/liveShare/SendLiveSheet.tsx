@@ -9,10 +9,10 @@ import {
 
 import { fetchFollowList } from "../api/follows";
 import { fetchConversations } from "../api/messages";
-import { personPhotoUri } from "../api/people";
+import { personPhotoSource } from "../api/people";
 import { t } from "../i18n";
 import { peopleOf } from "../messages/SendToFriend";
-import { Avatar } from "../profile/Avatar";
+import { PersonPhoto } from "../profile/PersonPhoto";
 import { useFollowsDoor } from "../social/followsDoor";
 import {
   color,
@@ -157,10 +157,10 @@ function People({ onClose, fetchFn, apiKey }: Props) {
                 accessibilityState={{ checked: on, disabled: sending }}
                 testID={`send-live-person-${item.public_id}`}
               >
-                <Avatar
-                  name={item.username}
+                <PersonPhoto
+                  person={item}
                   size={PHOTO_SIDE}
-                  photo={personPhotoUri(item)}
+                  source={personPhotoSource(apiUrl, token, item, apiKey)}
                 />
                 <Text style={styles.name} numberOfLines={1}>
                   {item.username}

@@ -2,6 +2,9 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react-n
 
 import { saveSport } from "../settings/sport";
 import { SportButton } from "../settings/SportButton";
+import { saveLanguageChoice } from "../i18n/language";
+import { color } from "../theme/tokens";
+import { NutritionFamily, TILE_NAME_MIN_SCALE } from "./NutritionTile";
 import { forgetNutrition } from "./useNutrition";
 
 // The page stands still, as with «Reduce Motion»: its numbers are there at
@@ -23,7 +26,6 @@ jest.mock("../settings/sport", () => {
   };
 });
 // «Nutrition» as it will be with the native build: on.
-jest.mock("./nutritionOn", () => ({ NUTRITION_ON: true }));
 
 afterEach(async () => {
   await act(async () => forgetNutrition());
@@ -63,4 +65,23 @@ test("«Close» takes the page away and the panel is there again", async () => {
   await fireEvent.press(screen.getByTestId("nutrition-close"));
   expect(screen.queryByTestId("nutrition-page")).toBeNull();
   expect(screen.getByTestId("sport-panel")).toBeOnTheScreen();
+});
+
+test("the tile's name stays on one line, smaller when it is long", async () => {
+  await act(async () => saveLanguageChoice("it"));
+  await render(<NutritionFamily size={104} />);
+  // «Alimentazione» broke in two in the simulator («Alimentazio / ne»).
+  const name = within(screen.getByTestId("nutrition-tile")).getByText("Alimentazione");
+  expect(name.props.numberOfLines).toBe(1);
+  expect(name.props.adjustsFontSizeToFit).toBe(true);
+  expect(name.props.minimumFontScale).toBe(TILE_NAME_MIN_SCALE);
+  await act(async () => saveLanguageChoice("phone"));
+});
+
+test("the tile shows a line sign as the sports beside it, no emoji (TASK-540)", async () => {
+  await render(<NutritionFamily size={104} />);
+  const tile = within(screen.getByTestId("nutrition-tile"));
+  const sign = tile.getByTestId("nutrition-tile-sign", { includeHiddenElements: true });
+  expect(sign.props.tintColor).toBe(color.text);
+  expect(tile.queryByText("🥗")).toBeNull();
 });

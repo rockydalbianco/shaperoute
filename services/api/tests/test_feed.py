@@ -126,9 +126,13 @@ def test_the_example_is_the_body() -> None:
         "ski_descents",
         "sleep",
         "flight_split",
+        "flight_numbers",
         "linkable",
+        "post_links_on",
         "track_photo",
         "plan",
+        "routine",
+        "recipe",
     }
     assert set(post["author"]) == set(AuthorBody.model_fields)
     assert post["author"] == _load("drawing-details.json")["author"]

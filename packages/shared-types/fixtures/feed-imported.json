@@ -36,9 +36,13 @@
       },
       "ski_descents": null,
       "flight_split": null,
+      "flight_numbers": null,
       "plan": null,
+      "routine": null,
+      "recipe": null,
       "sleep": null,
       "linkable": true,
+      "post_links_on": true,
       "track_photo": true,
       "reactions": { "total": 0, "mine": null },
       "comments": 0

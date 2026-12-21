@@ -30,9 +30,13 @@
   "rotation_deg": null,
   "ski_descents": null,
   "flight_split": null,
+  "flight_numbers": null,
   "linkable": false,
+  "post_links_on": true,
   "track_photo": false,
   "plan": null,
+  "routine": null,
+  "recipe": null,
   "sleep": null,
   "author": {
     "public_id": "d2f76566-653f-43e9-8177-1bf3fa509ffe",

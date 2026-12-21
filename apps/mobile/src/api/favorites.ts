@@ -7,6 +7,7 @@ import {
 } from "@shaperoute/shared-types";
 
 import { type AccountOutcome, ask } from "./accounts";
+import { isRecord } from "./guards";
 
 /**
  * The routes an account keeps (TASK-171): GET, PUT and DELETE
@@ -248,10 +249,6 @@ export function removeFavorite(
 
 function isEmpty(body: unknown, status: number): body is null {
   return status === 204 && body === null;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
 }
 
 function isPoint(value: unknown): value is LatLon {

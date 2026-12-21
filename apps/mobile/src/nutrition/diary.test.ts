@@ -4,7 +4,6 @@ import {
   diaryOfMonth,
   diaryWithDay,
   eatenAsPlanned,
-  mealAsPlanned,
   NO_DIARY,
 } from "./diary";
 import type { Food } from "./foods";
@@ -57,23 +56,6 @@ test("a change to the plan afterwards does not reach a day already written", () 
   const later = planWithFood(PLAN, { ...OATS, kcalPer100g: 400 });
   expect(later.mon.breakfast[0].food.kcalPer100g).toBe(400);
   expect(dayOf(diary, MONDAY)?.breakfast[0].food.kcalPer100g).toBe(379);
-});
-
-test("one meal alone is taken from the plan, the others stay", () => {
-  const dinner = withPortion(NO_MEALS, "dinner", { food: OATS, grams: 30 });
-  const diary = mealAsPlanned(
-    diaryWithDay(NO_DIARY, MONDAY, dinner),
-    MONDAY,
-    "lunch",
-    PLAN,
-  );
-  expect(dayOf(diary, MONDAY)).toEqual({
-    ...NO_MEALS,
-    lunch: [{ food: PASTA, grams: 90 }],
-    dinner: [{ food: OATS, grams: 30 }],
-  });
-  // Nothing is planned for Monday's snacks.
-  expect(mealAsPlanned(diary, MONDAY, "snacks", PLAN)).toBe(diary);
 });
 
 test("taking the last portion away takes the day out of the diary", () => {

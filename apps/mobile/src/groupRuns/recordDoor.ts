@@ -18,10 +18,16 @@ let asked: AskedRecord | null = null;
 const listeners = new Set<() => void>();
 
 /** The sport an outing's activity is recorded as, or null for one this
- * app does not know or has no recording of (the gym, the stretching). */
+ * app does not know or has no recording of (the gym, the stretching, the
+ * yoga). */
 export function sportOfActivity(activity: string): Sport | null {
   const sport = ALL_SPORTS.find((one) => runActivityOf(one.id) === activity);
-  if (sport === undefined || sport.id === "gym" || sport.id === "stretch") {
+  if (
+    sport === undefined ||
+    sport.id === "gym" ||
+    sport.id === "stretch" ||
+    sport.id === "yoga"
+  ) {
     return null;
   }
   return sport.id;

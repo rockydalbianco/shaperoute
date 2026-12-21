@@ -233,11 +233,13 @@ test("«My activities» in «Profile» lists the runs, with how many they are", 
   expect(screen.getAllByTestId("activity-row")).toHaveLength(2);
   expect(screen.getByText(STAR_WHEN)).toBeOnTheScreen();
   expect(screen.getByText("Trento · Star")).toBeOnTheScreen();
-  expect(screen.getByText("4.01 km · 19:00 · 4:45 /km")).toBeOnTheScreen();
+  // With «Nutrition» on (TASK-489, since 2026-12-02) a row ends with the
+  // calories the day's balance counts for it: MuW's estimate.
+  expect(screen.getByText("4.01 km · 19:00 · 4:45 /km · 280 kcal")).toBeOnTheScreen();
   // A run without a route, from a place nobody found: no name.
   expect(screen.getByText(FREE_WHEN)).toBeOnTheScreen();
   expect(screen.getByText("Run")).toBeOnTheScreen();
-  expect(screen.getByText("2.31 km · 13:35 · 5:53 /km")).toBeOnTheScreen();
+  expect(screen.getByText("2.31 km · 13:35 · 5:53 /km · 162 kcal")).toBeOnTheScreen();
   expect(screen.queryByText(/^Score/)).toBeNull();
   expect(screen.queryByLabelText(/^Score/)).toBeNull();
   // The drawing: the route and, over it, what was run; a run alone.
@@ -265,7 +267,7 @@ test("a run opens on the map, its route under what was run, and goes back to the
   await openActivities();
   await fireEvent.press(
     screen.getByRole("button", {
-      name: `${STAR_WHEN}, Trento · Star, 4.01 km · 19:00 · 4:45 /km, open on the map`,
+      name: `${STAR_WHEN}, Trento · Star, 4.01 km · 19:00 · 4:45 /km · 280 kcal, open on the map`,
     }),
   );
   // «Profile» gets out of the way: the map, with the run's card under it.

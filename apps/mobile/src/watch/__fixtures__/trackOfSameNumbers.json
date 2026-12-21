@@ -1,0 +1,432 @@
+{
+  "tracks.json valid 0": {
+    "fixes": [
+      {
+        "point": [46.01, 11.29],
+        "timeMs": 1762358400000,
+        "accuracyM": 4.5,
+        "altitudeM": 212.3
+      },
+      {
+        "point": [46.0105, 11.29],
+        "timeMs": 1762358403000,
+        "accuracyM": 5,
+        "altitudeM": null
+      },
+      {
+        "point": [46.011, 11.29],
+        "timeMs": 1762358406000,
+        "accuracyM": null,
+        "altitudeM": null
+      }
+    ],
+    "distanceM": 111.19492664508967,
+    "pauses": [
+      {
+        "fromMs": 1762358407000,
+        "toMs": 1762358412000
+      }
+    ]
+  },
+  "tracks.json valid 1": {
+    "fixes": [
+      {
+        "point": [46.01, 11.29],
+        "timeMs": 1762358400000,
+        "accuracyM": 4.5,
+        "altitudeM": 212.3
+      },
+      {
+        "point": [46.0105, 11.29],
+        "timeMs": 1762358403000,
+        "accuracyM": 5,
+        "altitudeM": null
+      },
+      {
+        "point": [46.011, 11.29],
+        "timeMs": 1762358406000,
+        "accuracyM": null,
+        "altitudeM": null
+      }
+    ],
+    "distanceM": 111.19492664508967
+  },
+  "tracks.json valid 2": {
+    "fixes": [
+      {
+        "point": [46.01, 11.29],
+        "timeMs": 1762358400000,
+        "accuracyM": 4.5,
+        "altitudeM": 212.3
+      },
+      {
+        "point": [46.0105, 11.29],
+        "timeMs": 1762358403000,
+        "accuracyM": 5,
+        "altitudeM": null
+      },
+      {
+        "point": [46.011, 11.29],
+        "timeMs": 1762358406000,
+        "accuracyM": null,
+        "altitudeM": null
+      }
+    ],
+    "distanceM": 111.19492664508967,
+    "pauses": [
+      {
+        "fromMs": 1762358407000,
+        "toMs": 1762358412000
+      }
+    ]
+  },
+  "tracks.json valid 3": {
+    "fixes": [],
+    "distanceM": 0
+  },
+  "north 6": {
+    "fixes": [
+      {
+        "point": [46, 11],
+        "timeMs": 1000,
+        "accuracyM": 5,
+        "altitudeM": null
+      },
+      {
+        "point": [46.00017986420253, 11],
+        "timeMs": 7000,
+        "accuracyM": 5,
+        "altitudeM": null
+      },
+      {
+        "point": [46.00035972840505, 11],
+        "timeMs": 13000,
+        "accuracyM": 5,
+        "altitudeM": null
+      },
+      {
+        "point": [46.00053959260758, 11],
+        "timeMs": 19000,
+        "accuracyM": 5,
+        "altitudeM": null
+      },
+      {
+        "point": [46.00071945681011, 11],
+        "timeMs": 25000,
+        "accuracyM": 5,
+        "altitudeM": null
+      },
+      {
+        "point": [46.00089932101263, 11],
+        "timeMs": 31000,
+        "accuracyM": 5,
+        "altitudeM": null
+      }
+    ],
+    "distanceM": 99.9999340295272
+  },
+  "north 6 paused": {
+    "fixes": [
+      {
+        "point": [46, 11],
+        "timeMs": 1000,
+        "accuracyM": 5,
+        "altitudeM": null
+      },
+      {
+        "point": [46.00017986420253, 11],
+        "timeMs": 7000,
+        "accuracyM": 5,
+        "altitudeM": null
+      },
+      {
+        "point": [46.00035972840505, 11],
+        "timeMs": 13000,
+        "accuracyM": 5,
+        "altitudeM": null
+      },
+      {
+        "point": [46.00053959260758, 11],
+        "timeMs": 19000,
+        "accuracyM": 5,
+        "altitudeM": null,
+        "gap": true
+      },
+      {
+        "point": [46.00071945681011, 11],
+        "timeMs": 25000,
+        "accuracyM": 5,
+        "altitudeM": null
+      },
+      {
+        "point": [46.00089932101263, 11],
+        "timeMs": 31000,
+        "accuracyM": 5,
+        "altitudeM": null
+      }
+    ],
+    "distanceM": 79.99994722330572,
+    "pauses": [
+      {
+        "fromMs": 14000,
+        "toMs": 18000
+      }
+    ]
+  },
+  "north 3 poor fix": {
+    "fixes": [
+      {
+        "point": [46, 11],
+        "timeMs": 1000,
+        "accuracyM": 5,
+        "altitudeM": null
+      },
+      {
+        "point": [46.00035972840505, 11],
+        "timeMs": 13000,
+        "accuracyM": 5,
+        "altitudeM": null
+      }
+    ],
+    "distanceM": 39.999973611652855
+  },
+  "north 40 two pauses": {
+    "fixes": [
+      {
+        "point": [46, 11],
+        "timeMs": 1000,
+        "accuracyM": 5,
+        "altitudeM": null
+      },
+      {
+        "point": [46.00017986420253, 11],
+        "timeMs": 7000,
+        "accuracyM": 5,
+        "altitudeM": null
+      },
+      {
+        "point": [46.00035972840505, 11],
+        "timeMs": 13000,
+        "accuracyM": 5,
+        "altitudeM": null
+      },
+      {
+        "point": [46.00053959260758, 11],
+        "timeMs": 19000,
+        "accuracyM": 5,
+        "altitudeM": null
+      },
+      {
+        "point": [46.00071945681011, 11],
+        "timeMs": 25000,
+        "accuracyM": 5,
+        "altitudeM": null
+      },
+      {
+        "point": [46.00143891362022, 11],
+        "timeMs": 49000,
+        "accuracyM": 5,
+        "altitudeM": null,
+        "gap": true
+      },
+      {
+        "point": [46.00161877782274, 11],
+        "timeMs": 55000,
+        "accuracyM": 5,
+        "altitudeM": null
+      },
+      {
+        "point": [46.00179864202527, 11],
+        "timeMs": 61000,
+        "accuracyM": 5,
+        "altitudeM": null
+      },
+      {
+        "point": [46.0019785062278, 11],
+        "timeMs": 67000,
+        "accuracyM": 5,
+        "altitudeM": null
+      },
+      {
+        "point": [46.00215837043032, 11],
+        "timeMs": 73000,
+        "accuracyM": 5,
+        "altitudeM": null
+      },
+      {
+        "point": [46.00233823463285, 11],
+        "timeMs": 79000,
+        "accuracyM": 5,
+        "altitudeM": null
+      },
+      {
+        "point": [46.00251809883538, 11],
+        "timeMs": 85000,
+        "accuracyM": 5,
+        "altitudeM": null
+      },
+      {
+        "point": [46.0026979630379, 11],
+        "timeMs": 91000,
+        "accuracyM": 5,
+        "altitudeM": null
+      },
+      {
+        "point": [46.00287782724043, 11],
+        "timeMs": 97000,
+        "accuracyM": 5,
+        "altitudeM": null
+      },
+      {
+        "point": [46.00305769144296, 11],
+        "timeMs": 103000,
+        "accuracyM": 5,
+        "altitudeM": null
+      },
+      {
+        "point": [46.00323755564549, 11],
+        "timeMs": 109000,
+        "accuracyM": 5,
+        "altitudeM": null
+      },
+      {
+        "point": [46.00341741984801, 11],
+        "timeMs": 115000,
+        "accuracyM": 5,
+        "altitudeM": null
+      },
+      {
+        "point": [46.00359728405054, 11],
+        "timeMs": 121000,
+        "accuracyM": 5,
+        "altitudeM": null,
+        "gap": true
+      },
+      {
+        "point": [46.00377714825307, 11],
+        "timeMs": 127000,
+        "accuracyM": 5,
+        "altitudeM": null
+      },
+      {
+        "point": [46.003957012455594, 11],
+        "timeMs": 133000,
+        "accuracyM": 5,
+        "altitudeM": null
+      },
+      {
+        "point": [46.00413687665812, 11],
+        "timeMs": 139000,
+        "accuracyM": 5,
+        "altitudeM": null
+      },
+      {
+        "point": [46.00431674086065, 11],
+        "timeMs": 145000,
+        "accuracyM": 5,
+        "altitudeM": null
+      },
+      {
+        "point": [46.004496605063174, 11],
+        "timeMs": 151000,
+        "accuracyM": 5,
+        "altitudeM": null
+      },
+      {
+        "point": [46.0046764692657, 11],
+        "timeMs": 157000,
+        "accuracyM": 5,
+        "altitudeM": null
+      },
+      {
+        "point": [46.00485633346823, 11],
+        "timeMs": 163000,
+        "accuracyM": 5,
+        "altitudeM": null
+      },
+      {
+        "point": [46.00503619767076, 11],
+        "timeMs": 169000,
+        "accuracyM": 5,
+        "altitudeM": null
+      },
+      {
+        "point": [46.005216061873284, 11],
+        "timeMs": 175000,
+        "accuracyM": 5,
+        "altitudeM": null
+      },
+      {
+        "point": [46.00539592607581, 11],
+        "timeMs": 181000,
+        "accuracyM": 5,
+        "altitudeM": null
+      },
+      {
+        "point": [46.00557579027834, 11],
+        "timeMs": 187000,
+        "accuracyM": 5,
+        "altitudeM": null
+      },
+      {
+        "point": [46.005755654480865, 11],
+        "timeMs": 193000,
+        "accuracyM": 5,
+        "altitudeM": null
+      },
+      {
+        "point": [46.005935518683394, 11],
+        "timeMs": 199000,
+        "accuracyM": 5,
+        "altitudeM": null
+      },
+      {
+        "point": [46.00611538288592, 11],
+        "timeMs": 205000,
+        "accuracyM": 5,
+        "altitudeM": null
+      },
+      {
+        "point": [46.006295247088445, 11],
+        "timeMs": 211000,
+        "accuracyM": 5,
+        "altitudeM": null
+      },
+      {
+        "point": [46.006475111290975, 11],
+        "timeMs": 217000,
+        "accuracyM": 5,
+        "altitudeM": null
+      },
+      {
+        "point": [46.006654975493504, 11],
+        "timeMs": 223000,
+        "accuracyM": 5,
+        "altitudeM": null
+      },
+      {
+        "point": [46.006834839696026, 11],
+        "timeMs": 229000,
+        "accuracyM": 5,
+        "altitudeM": null
+      },
+      {
+        "point": [46.007014703898555, 11],
+        "timeMs": 235000,
+        "accuracyM": 5,
+        "altitudeM": null
+      }
+    ],
+    "distanceM": 679.9995514028394,
+    "pauses": [
+      {
+        "fromMs": 30000,
+        "toMs": 45000
+      },
+      {
+        "fromMs": 120000,
+        "toMs": 121000
+      }
+    ]
+  }
+}

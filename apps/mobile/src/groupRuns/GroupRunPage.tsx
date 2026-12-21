@@ -19,6 +19,7 @@ import { closeGroupPage, openGroupPage } from "../groups/groupDoor";
 import { fetchGroup } from "../groups/groupsApi";
 import { t, tPlural } from "../i18n";
 import { ReportMenu } from "../social/ReportMenu";
+import { useDrawingsDoor } from "../social/drawingsDoor";
 import { useFollowsDoor } from "../social/followsDoor";
 import {
   color,
@@ -28,10 +29,12 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { BackButton } from "../ui/BackButton";
 import { useBackCloses } from "../ui/backLayers";
 import { useEdgeBack } from "../ui/EdgeBack";
 import { Tap } from "../ui/Tap";
 import { distanceLabel } from "../units/format";
+import { AttendedCard, useWhoWasThere, WhoWasThere } from "./attended/WhoWasThere";
 import { GroupRunForm, groupRunProblem } from "./GroupRunForm";
 import { closeGroupRunPage, openGroupRunPage, useAskedGroupRun } from "./groupRunDoor";
 import { cancelGroupRun, fetchGroupRun, setGoing, withoutRoute } from "./groupRunsApi";
@@ -98,6 +101,12 @@ export function GroupRunPage({ groupRunId, onBack, fetchFn, apiKey }: Props) {
     onBack();
     showProfile(person);
   };
+  // An activity's post, from «Who was there» (TASK-612): over the page too.
+  const drawings = useDrawingsDoor();
+  const openPost = (postId: string) => {
+    onBack();
+    drawings.open({ id: postId });
+  };
   const favorites = useFavoritesDoor();
   const { state } = account;
   const signedIn = state.status === "signedIn";
@@ -108,8 +117,8 @@ export function GroupRunPage({ groupRunId, onBack, fetchFn, apiKey }: Props) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [changing, setChanging] = useState(false);
-  // Of an outing of a group: whether who looks leads the group, and so may
-  // cancel it.
+  // Of an outing of a group: whether who looks may cancel it, as the API
+  // says (`may_cancel`), or, from an API of before, leads the group.
   const [leads, setLeads] = useState(false);
   useBackCloses(true, onBack);
   const edge = useEdgeBack(onBack, true);
@@ -128,7 +137,14 @@ export function GroupRunPage({ groupRunId, onBack, fetchFn, apiKey }: Props) {
         if (outcome.kind === "ok") {
           setLoaded({ kind: "ready", run: outcome.value });
           const groupId = outcome.value.group_id;
-          if (typeof groupId === "string") {
+          // In every answer since TASK-543, outings too (not yet in the
+          // outing's type of shared-types).
+          const mayCancel = (outcome.value as { may_cancel?: unknown }).may_cancel;
+          if (typeof mayCancel === "boolean") {
+            // The API says it (TASK-543): no group to read for a yes or no.
+            setLeads(mayCancel);
+          } else if (typeof groupId === "string") {
+            // An API of before: whether who looks leads the group.
             void fetchGroup(apiUrl, token, groupId, { fetchFn, key: apiKey }).then(
               (group) => {
                 if (live && group.kind === "ok") {
@@ -221,6 +237,21 @@ export function GroupRunPage({ groupRunId, onBack, fetchFn, apiKey }: Props) {
   const run = loaded.kind === "ready" ? loaded.run : null;
   const mine = run !== null && me !== null && run.organiser.public_id === me;
   const free = run !== null && withoutRoute(run);
+  // «Who was there» (TASK-612 part B, ADR-0476): off, null, and the page
+  // is as before.
+  const who = useWhoWasThere({
+    run,
+    apiUrl,
+    token,
+    asked: mine || (run?.i_am_going ?? false),
+    onSessionEnded: () => {
+      if (token !== null) {
+        account.sessionEnded(token);
+      }
+    },
+    fetchFn,
+    apiKey,
+  });
 
   return (
     <Animated.View
@@ -233,14 +264,7 @@ export function GroupRunPage({ groupRunId, onBack, fetchFn, apiKey }: Props) {
         contentContainerStyle={[styles.content, { paddingTop, paddingBottom }]}
       >
         <View style={styles.titleRow}>
-          <Tap
-            style={styles.back}
-            onPress={onBack}
-            accessibilityRole="button"
-            accessibilityLabel={t("Back")}
-          >
-            <Text style={styles.backText}>←</Text>
-          </Tap>
+          <BackButton onPress={onBack} />
           <Text style={styles.eyebrow} accessibilityRole="header">
             {t("Group runs")}
           </Text>
@@ -296,6 +320,7 @@ export function GroupRunPage({ groupRunId, onBack, fetchFn, apiKey }: Props) {
                 <Text style={styles.personName}>{run.group_name}</Text>
               </Tap>
             )}
+            <AttendedCard who={who} />
             {free && (
               <>
                 <Text style={styles.label}>{t("Destination")}</Text>
@@ -327,6 +352,7 @@ export function GroupRunPage({ groupRunId, onBack, fetchFn, apiKey }: Props) {
                   onOpen={openProfile}
                 />
               ))}
+            <WhoWasThere who={who} onOpenProfile={openProfile} onOpenPost={openPost} />
             {problem !== null && (
               <Text style={styles.problem} accessibilityRole="alert">
                 {problem}
@@ -461,16 +487,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: space.sm,
-  },
-  back: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  backText: {
-    color: color.text,
-    fontSize: fontSize.title,
   },
   eyebrow: {
     color: color.textMuted,

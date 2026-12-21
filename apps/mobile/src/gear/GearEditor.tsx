@@ -11,7 +11,7 @@ import {
   type GearRequest,
   type RunActivity,
 } from "@shaperoute/shared-types";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import {
   Alert,
   Image,
@@ -40,11 +40,14 @@ import {
   saveGearPhoto,
   deleteGear,
 } from "../api/gear";
+import { isoDate } from "../gym/program";
 import { t } from "../i18n";
 import { pickDrawingPhoto } from "../social/pickDrawingPhoto";
-import { FilterChip } from "../search/FilterChip";
 import { runActivityOf, SPORTS } from "../settings/sport";
+import { IconChip } from "../sportSigns/IconChip";
+import { sportIconOf } from "../sportSigns/sportIcons";
 import { SPORT_PROFILES } from "../sports";
+import { keyboardTone } from "../theme/keyboardTone";
 import {
   color,
   fontSize,
@@ -56,6 +59,8 @@ import {
 import { Tap } from "../ui/Tap";
 import { inUnits, metresPer } from "../units/format";
 import { useUnits } from "../units/useUnits";
+import { GearIcon } from "./GearIcon";
+import { GEAR_EXAMPLES } from "./gearExamples";
 import { GEAR_LOOKS, lookOf } from "./gearKinds";
 import type { GearApi } from "./GearSetting";
 
@@ -86,17 +91,38 @@ export const GEAR_SPORTS: readonly RunActivity[] = [
  * photo, the sports it starts with, a limit for what goes far, «Hide from
  * profile» and «Retire». «Save» sends it whole, then the photo.
  */
-export function GearEditor({ visible, onClose, ...rest }: Props) {
+export function GearEditor({ visible, onClose, onSaved, ...rest }: Props) {
+  // An item created by a «Save» whose photo then failed (TASK-571 part A):
+  // leaving the editor shows it in the list, as a save does.
+  const created = useRef(false);
+  const saved = () => {
+    created.current = false;
+    onSaved();
+  };
+  const leave = () => {
+    if (created.current) {
+      saved();
+    } else {
+      onClose();
+    }
+  };
   return (
     <Modal
       visible={visible}
       animationType="slide"
       statusBarTranslucent
-      onRequestClose={onClose}
+      onRequestClose={leave}
     >
       {visible && (
         <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-          <Editor onClose={onClose} {...rest} />
+          <Editor
+            onClose={leave}
+            onSaved={saved}
+            onCreated={() => {
+              created.current = true;
+            }}
+            {...rest}
+          />
         </SafeAreaProvider>
       )}
     </Modal>
@@ -148,7 +174,9 @@ export function boughtOn(
     return undefined;
   }
   const first = `${y}-${String(m).padStart(2, "0")}-01`;
-  if (first > today.toISOString().slice(0, 10)) {
+  // The phone's own day: in Italy the first hour of a month is still the
+  // last day of the month before in UTC (TASK-571 part A).
+  if (first > isoDate(today)) {
     return undefined;
   }
   if (kept !== undefined && kept.slice(0, 7) === first.slice(0, 7)) {
@@ -161,11 +189,12 @@ function Editor({
   item,
   onClose,
   onSaved,
+  onCreated,
   token,
   api,
   onSessionEnded,
   pick = pickDrawingPhoto,
-}: Omit<Props, "visible">) {
+}: Omit<Props, "visible"> & { onCreated: () => void }) {
   const insets = useSafeAreaInsets();
   const units = useUnits();
   const { baseUrl, fetchFn, key } = api;
@@ -188,6 +217,9 @@ function Editor({
   const [photo, setPhoto] = useState<PhotoChange>({ kind: "kept" });
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  // The id of the new item once a «Save» made it: a «Save» after its photo
+  // failed changes that item instead of adding a second one.
+  const [createdId, setCreatedId] = useState<string | null>(null);
   const goesFar = lookOf(kind).measure === "distance";
 
   const shownPhoto =
@@ -269,16 +301,21 @@ function Editor({
     setBusy(true);
     setProblem(null);
     const options = { fetchFn, key };
+    const keptId = item?.id ?? createdId;
     const kept =
-      item === null
+      keptId === null
         ? await addGear(baseUrl, token, asked, options)
-        : await saveGear(baseUrl, token, item.id, asked, options);
+        : await saveGear(baseUrl, token, keptId, asked, options);
     if (kept.kind !== "ok") {
       setBusy(false);
       failed(kept);
       return;
     }
     const id = kept.value.id;
+    if (keptId === null) {
+      setCreatedId(id);
+      onCreated();
+    }
     const photoDone =
       photo.kind === "new"
         ? await saveGearPhoto(baseUrl, token, id, photo.base64, options)
@@ -360,9 +397,11 @@ function Editor({
         <Field label={t("Kind")}>
           <View style={styles.chips}>
             {GEAR_KINDS.map((each) => (
-              <FilterChip
+              <IconChip
                 key={each}
-                label={`${GEAR_LOOKS[each].emoji} ${t(GEAR_LOOKS[each].name)}`}
+                label={t(GEAR_LOOKS[each].name)}
+                source={GEAR_LOOKS[each].icon}
+                iconTestID={`gear-icon-${each}`}
                 selected={kind === each}
                 onPress={() => setKind(each)}
               />
@@ -380,7 +419,7 @@ function Editor({
               />
             ) : (
               <View style={styles.photo}>
-                <Text style={styles.emoji}>{lookOf(kind).emoji}</Text>
+                <GearIcon kind={kind} size={PHOTO_SIGN} tint={color.textMuted} />
               </View>
             )}
             <View style={styles.photoChoices}>
@@ -404,7 +443,7 @@ function Editor({
             onChangeText={setBrand}
             maxLength={GEAR_MAX_BRAND}
             accessibilityLabel={t("Brand")}
-            placeholder="Nike"
+            placeholder={GEAR_EXAMPLES[kind].brand}
           />
         </Field>
         <Field label={t("Model")}>
@@ -413,7 +452,7 @@ function Editor({
             onChangeText={setModel}
             maxLength={GEAR_MAX_MODEL}
             accessibilityLabel={t("Model")}
-            placeholder="Pegasus 41"
+            placeholder={GEAR_EXAMPLES[kind].model}
           />
         </Field>
         <Field label={t("Your name for it")}>
@@ -479,9 +518,11 @@ function Editor({
             {GEAR_SPORTS.map((sport) => {
               const profile = SPORT_PROFILES.find((each) => each.activity === sport);
               return (
-                <FilterChip
+                <IconChip
                   key={sport}
-                  label={`${profile?.emoji ?? ""} ${t(profile?.name ?? sport)}`}
+                  label={t(profile?.name ?? sport)}
+                  source={sportIconOf(sport)}
+                  iconTestID={`sport-icon-${sport}`}
                   selected={defaults.includes(sport)}
                   onPress={() => toggle(sport)}
                 />
@@ -530,7 +571,7 @@ function Input({ style, ...input }: TextInputProps) {
     <TextInput
       style={[styles.input, style]}
       placeholderTextColor={color.textFaint}
-      keyboardAppearance="dark"
+      keyboardAppearance={keyboardTone}
       {...input}
     />
   );
@@ -576,6 +617,8 @@ function Switch({
 }
 
 const PHOTO_SIDE = 96;
+/** The kind's sign where there is no photo yet. */
+const PHOTO_SIGN = 40;
 
 const styles = StyleSheet.create({
   page: {
@@ -640,9 +683,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: color.surfaceRaised,
-  },
-  emoji: {
-    fontSize: fontSize.input * 2,
   },
   photoChoices: {
     flex: 1,

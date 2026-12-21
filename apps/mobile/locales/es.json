@@ -3,6 +3,12 @@
     "NSLocationWhenInUseUsageDescription": "MuW usa tu ubicación para dibujar rutas cerca de ti y registrar tus actividades. Durante una actividad sigue registrando también con el teléfono bloqueado, y iOS muestra la barra azul.",
     "NSMicrophoneUsageDescription": "MuW nunca graba sonido: durante tu actividad solo dice las indicaciones.",
     "NSHealthUpdateUsageDescription": "MuW guarda tus actividades terminadas en Apple Salud, con su tiempo, distancia, ruta y, en las carreras, las calorías estimadas, para que también aparezcan en la app Fitness.",
-    "NSHealthShareUsageDescription": "MuW lee de Apple Salud tu frecuencia cardíaca durante cada actividad, tu sueño y tus entrenamientos de otras apps con sus rutas, para mostrarlos con tus actividades y en tus publicaciones: puedes ocultarlos antes de publicar."
+    "NSHealthShareUsageDescription": "MuW lee de Apple Salud tu frecuencia cardíaca durante cada actividad, tu sueño y tus entrenamientos de otras apps con sus rutas, para mostrarlos con tus actividades y en tus publicaciones: puedes ocultarlos antes de publicar.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "MuW usa tu ubicación para dibujar rutas cerca de ti y registrar tus actividades. Durante una actividad sigue registrando también con el teléfono bloqueado, y iOS muestra la barra azul.",
+    "NSLocationAlwaysUsageDescription": "MuW usa tu ubicación para dibujar rutas cerca de ti y registrar tus actividades. Durante una actividad sigue registrando también con el teléfono bloqueado, y iOS muestra la barra azul.",
+    "NSMotionUsageDescription": "MuW no lee tus datos de movimiento y actividad física: registra tus actividades con tu ubicación.",
+    "NSCameraUsageDescription": "MuW usa la cámara solo cuando eliges hacer una foto: para convertir una imagen en una ruta, para tu foto de perfil o para una foto de tu actividad que quieras publicar o compartir.",
+    "NSPhotoLibraryUsageDescription": "MuW usa solo las fotos y los vídeos que eliges: una imagen para convertirla en ruta, tu foto de perfil, fotos de publicaciones, comidas, recetas, equipo y grupos, y fotos o vídeos para enviar en mensajes.",
+    "NSContactsUsageDescription": "MuW lee solo los números de teléfono de tus contactos, cuando tocas «Buscar amigos en tus contactos», para encontrar a los amigos que están en MuW. Los números salen del teléfono cifrados y el servidor no conserva ninguno."
   }
 }

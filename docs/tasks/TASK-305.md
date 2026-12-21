@@ -1,9 +1,6 @@
 # TASK-305 — Parapendio: proposta e prova di fattibilità
 
-**Stato**: In lavorazione · parti R (la registrazione in volo, ADR-0375):
-PR di documenti, poi R1 → R2 → R3. Le parti del pianificatore (A1…F)
-restano Proposte: partono dopo le tre condizioni dello studio (licenza
-degli spazi aerei, decolli scelti, parere legale)
+**Stato**: Done · 2026-12-02 · le parti R (registrazione in volo, ADR-0375) R1–R3, R5, R6–R6e in produzione; R4 (il volo sull'orologio, #1218) è entrata nel taglio nativo, nell'app 1.2.0. Resta solo un volo vero col link dal vivo, in `docs/PROVE-SUL-CAMPO.md`. Il pianificatore (A1…F) resta Proposto, in attesa in STATUS (scelta dell'utente del 2026-11-26, mossa 6).
 **Fase**: 5 · **Branch**: `docs/TASK-305-paragliding-proposal` (studio),
 `docs/TASK-305-r-recording` (le parti R); il codice
 `feat/TASK-305-r1-paragliding-api` e così via

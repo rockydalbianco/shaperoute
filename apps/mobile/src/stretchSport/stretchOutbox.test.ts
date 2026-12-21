@@ -61,6 +61,22 @@ test("a session done is the request of the contract's example", () => {
   });
 });
 
+test("only a yoga session says what it is saved as (TASK-531 part B3)", () => {
+  // An API without migration 0096 refuses the field: stretching never sends it.
+  expect(stretchRequest(DONE)).not.toHaveProperty("activity");
+  expect(stretchRequest(DONE, "stretching")).not.toHaveProperty("activity");
+  expect(stretchRequest({ ...DONE, routine: "yoga_morning" }, "yoga")).toEqual({
+    started_at: "2026-11-21T07:00:00.000Z",
+    ended_at: "2026-11-21T07:11:00.000Z",
+    pauses: [{ from_s: 300, to_s: 360 }],
+    routine: "yoga_morning",
+    minutes: 10,
+    exercises: 10,
+    activity: "yoga",
+  });
+  expect(stretchRequest({ ...DONE, exercises: 0 }, "yoga")).toBeNull();
+});
+
 test("nothing to keep: no exercise held, no length, or too long", () => {
   expect(stretchRequest({ ...DONE, exercises: 0 })).toBeNull();
   expect(stretchRequest({ ...DONE, minutes: null })).toBeNull();

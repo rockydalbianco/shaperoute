@@ -3,6 +3,7 @@ import { type Shape, SHAPES } from "@shaperoute/shared-types";
 import { t } from "../i18n";
 import type { Language } from "../i18n/languages";
 import { shapeWord } from "../i18n/shapeNames";
+import { PROPOSED_SHAPES } from "./proposedShapes";
 
 /**
  * The words that name each shape of the catalogue (ADR-0036), in the
@@ -565,9 +566,10 @@ export function shapeName(shape: Shape): string {
   return shapeWord(shape);
 }
 
-/** "circle, heart, star, …, donut or sun": the shapes to suggest. */
+/** "circle, heart, star, …, donut or sun": the shapes to suggest, the ones
+ * the app proposes (TASK-551: not the fox, the medal or the bell). */
 export function shapeList(): string {
-  const names = SHAPES.map(shapeName);
+  const names = PROPOSED_SHAPES.map(shapeName);
   return t("{list} or {last}", {
     list: names.slice(0, -1).join(", "),
     last: names[names.length - 1],

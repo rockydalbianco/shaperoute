@@ -12,6 +12,11 @@ import { resetChoicesForTests } from "./stretchChoices";
 import { ENTER_GAP_MS, ENTER_MS, StretchHome } from "./StretchHome";
 import { facesOf } from "./CategoryTile";
 
+// The pages have their own safe-area edges (TASK-540, O21).
+jest.mock(
+  "react-native-safe-area-context",
+  () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
+);
 jest.mock("../stretchSport/StretchSessionHost", () => ({
   startCategorySession: jest.fn(),
 }));
@@ -168,12 +173,98 @@ describe("the stretching home", () => {
     expect(startCategorySession.mock.calls[0].slice(0, 2)).toEqual(["morning", 10]);
   });
 
+  it("lists the four yoga courses that are stretching too, saved as stretching (TASK-531 part C)", async () => {
+    await show(at(7));
+    const courses = within(screen.getByTestId("stretch-courses"));
+    expect(
+      courses
+        .getAllByTestId(/^yoga-course-course_[a-z]+$/)
+        .map((one) => one.props.testID),
+    ).toEqual([
+      "yoga-course-course_toes",
+      "yoga-course-course_splits",
+      "yoga-course-course_desk",
+      "yoga-course-course_runners",
+    ]);
+    await press("yoga-course-course_desk");
+    await press("yoga-course-start");
+    expect(startCategorySession).toHaveBeenLastCalledWith(
+      "course_desk_d01",
+      5,
+      expect.any(Array),
+      undefined,
+    );
+  });
+
   it("is there at once with «Reduce Motion» on", async () => {
     jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(true);
     await render(<StretchHome now={at(7)} />);
     await act(() => jest.advanceTimersByTimeAsync(0));
     expect(screen.getByTestId("stretch-home")).toBeOnTheScreen();
     expect(screen.getByTestId("stretch-tile-toes")).toBeOnTheScreen();
+  });
+});
+
+/** The test ids in the rendered tree, in the order of the page. */
+function testIDs(node: unknown): string[] {
+  if (node === null || typeof node !== "object") {
+    return [];
+  }
+  if (Array.isArray(node)) {
+    return node.flatMap(testIDs);
+  }
+  const { props, children } = node as {
+    props?: { testID?: string };
+    children?: unknown[] | null;
+  };
+  return [
+    ...(typeof props?.testID === "string" ? [props.testID] : []),
+    ...testIDs(children ?? null),
+  ];
+}
+
+describe("the home split in two for the Stretching mode (TASK-526 part B)", () => {
+  it("«today» has the routine of the moment and «My routines», no group", async () => {
+    await render(<StretchHome now={at(7)} part="today" />);
+    await act(() => jest.advanceTimersByTimeAsync(ENTER_MS + 6 * ENTER_GAP_MS));
+    expect(screen.getByRole("header", { name: "Morning" })).toBeOnTheScreen();
+    expect(screen.queryByTestId("stretch-shortcuts")).toBeNull();
+    expect(screen.queryByTestId("stretch-tile-neck")).toBeNull();
+    expect(screen.queryByTestId("stretch-courses")).toBeNull();
+  });
+
+  it("«today» puts `over` above the routine and `under` after it", async () => {
+    const { Text } = jest.requireActual<typeof import("react-native")>("react-native");
+    const under = jest.fn(() => <Text testID="under">under</Text>);
+    await render(
+      <StretchHome
+        now={at(7)}
+        part="today"
+        over={<Text testID="over">over</Text>}
+        under={under}
+      />,
+    );
+    await act(() => jest.advanceTimersByTimeAsync(ENTER_MS + 6 * ENTER_GAP_MS));
+    expect(testIDs(screen.toJSON())).toEqual(
+      expect.arrayContaining(["over", "stretch-today", "under"]),
+    );
+    const order = testIDs(screen.toJSON()).filter((id) =>
+      ["over", "stretch-today", "under"].includes(id),
+    );
+    expect(order).toEqual(["over", "stretch-today", "under"]);
+    // Signed out, no week.
+    expect(under).toHaveBeenLastCalledWith(null);
+  });
+
+  it("«routines» has the shortcuts, the groups and the courses, no «Today»", async () => {
+    await render(<StretchHome now={at(7)} part="routines" />);
+    await act(() => jest.advanceTimersByTimeAsync(ENTER_MS + 6 * ENTER_GAP_MS));
+    expect(screen.queryByTestId("stretch-today")).toBeNull();
+    expect(screen.getByTestId("stretch-shortcuts")).toBeOnTheScreen();
+    expect(screen.getAllByTestId(/^stretch-tile-[A-Za-z_]+$/)).toHaveLength(
+      12 + 7 + 14 + 1 + 5,
+    );
+    expect(screen.getByTestId("stretch-courses")).toBeOnTheScreen();
   });
 });
 

@@ -1,3 +1,5 @@
+import { YOGA_EXERCISES } from "../yoga/exercisesYoga";
+import { YOGA_MORE_EXERCISES } from "../yoga/exercisesYogaMore";
 import { ALL_EXERCISES, exerciseByKey, isMove } from "./allExercises";
 import { EXERCISES, MORE_EXERCISES } from "./exercises";
 import { NEW_EXERCISES } from "./exercisesMore";
@@ -34,8 +36,16 @@ describe("every stretching exercise in one list", () => {
 
   it("puts the new exercises after them, so the old ones keep their place", () => {
     const old = EXERCISES.length + MORE_EXERCISES.length;
-    expect(ALL_EXERCISES.slice(old)).toEqual(NEW_EXERCISES);
-    expect(ALL_EXERCISES).toHaveLength(old + NEW_EXERCISES.length);
+    expect(ALL_EXERCISES.slice(old, old + NEW_EXERCISES.length)).toEqual(NEW_EXERCISES);
+  });
+
+  it("ends with the 37 yoga poses of TASK-531, then the ones of TASK-584", () => {
+    const stretching = EXERCISES.length + MORE_EXERCISES.length + NEW_EXERCISES.length;
+    expect(stretching).toBe(65);
+    expect(ALL_EXERCISES.slice(stretching, stretching + 37)).toEqual(YOGA_EXERCISES);
+    expect(ALL_EXERCISES.slice(stretching + 37)).toEqual(YOGA_MORE_EXERCISES);
+    expect(ALL_EXERCISES).toHaveLength(102 + YOGA_MORE_EXERCISES.length);
+    expect(exerciseByKey("crow")).toBe(YOGA_EXERCISES[YOGA_EXERCISES.length - 1]);
   });
 
   it("keeps every key that a saved routine may name", () => {

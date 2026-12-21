@@ -1,5 +1,3 @@
-import { useSyncExternalStore } from "react";
-
 import type { RoutineKey } from "../stretch/routines";
 
 /**
@@ -11,7 +9,6 @@ import type { RoutineKey } from "../stretch/routines";
 export const FIRST_ROUTINE: RoutineKey = "morning";
 
 let chosen: RoutineKey = FIRST_ROUTINE;
-const listeners = new Set<() => void>();
 
 export function chosenRoutine(): RoutineKey {
   return chosen;
@@ -19,17 +16,4 @@ export function chosenRoutine(): RoutineKey {
 
 export function chooseRoutine(routine: RoutineKey): void {
   chosen = routine;
-  listeners.forEach((listener) => listener());
-}
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-}
-
-/** The routine chosen, following each new choice. */
-export function useChosenRoutine(): RoutineKey {
-  return useSyncExternalStore(subscribe, chosenRoutine, chosenRoutine);
 }

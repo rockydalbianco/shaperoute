@@ -9,11 +9,11 @@ import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { useActivitiesDoor } from "../activities/activitiesDoor";
 import { exerciseName } from "../gym/catalog";
-import { kgText } from "../gym/GymPlanWizard";
 import { gymStyles } from "../gym/gymStyles";
 import { outingTitle } from "../gym/outingDay";
 import { WEEK_DAYS } from "../gym/planLimits";
 import { plansOf } from "../gym/plans";
+import { planWeight } from "../gym/planUnits";
 import { dayLetter, goalOf, isRunDay } from "../gym/proposal";
 import { runTitle } from "../gym/runDay";
 import { type PlanSport, sportOfSession, sportsOf } from "../gym/SportsDoor";
@@ -21,6 +21,7 @@ import { t, tLater, tPlural } from "../i18n";
 import type { Language } from "../i18n/languages";
 import { color, font, fontWeight, MIN_TAP_SIZE, radius, space } from "../theme/tokens";
 import { Tap } from "../ui/Tap";
+import { clockText } from "../units/duration";
 import { PlanPostDetail } from "./PlanPostDetail";
 
 /**
@@ -77,26 +78,23 @@ export function planSports(plan: GymPlanPosted): string {
     .join(" · ");
 }
 
-function clock(seconds: number): string {
-  return `${Math.floor(seconds / 60)}:${String(Math.round(seconds % 60)).padStart(2, "0")}`;
-}
-
 /** «Bench press 4 × 10 · 60 kg», «Plank 3 × 0:45»: an exercise of the plan
- * with its sets, what each aims at and its kg (the user's «Anche i kg»). */
+ * with its sets, what each aims at and its kg (the user's «Anche i kg»), in
+ * lb for whoever reads in miles (TASK-539 C). */
 export function planItemText(item: GymPlanItem, language: Language): string {
   const name = exerciseName(item, language);
   const each =
     item.reps !== undefined
       ? String(item.reps)
       : item.duration_s !== undefined
-        ? clock(item.duration_s)
+        ? clockText(item.duration_s, { hours: false })
         : item.distance_m !== undefined
           ? `${item.distance_m} m`
           : null;
   const sets = each === null ? `${item.sets} ×` : `${item.sets} × ${each}`;
   const kg =
     item.load_kg !== undefined && item.load_kg > 0
-      ? ` · ${kgText(item.load_kg)} kg`
+      ? ` · ${planWeight(item.load_kg)}`
       : "";
   return `${name} ${sets}${kg}`;
 }

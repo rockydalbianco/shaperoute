@@ -28,6 +28,9 @@ const NOT_SENT: Known = { kind: "known", activity: { status: "not_sent", url: nu
  * Strava on a run of «My activities» (TASK-187), on its card: «View on
  * Strava» once it is there, «Send to Strava» with its name before. Nothing
  * when the API has no Strava; «Connect with Strava» before the athlete is.
+ * Once the run is there, a line on its poster (TASK-547): Strava takes no
+ * picture from another app, so the poster made with the card's «Share» is
+ * added there by hand, as the post's screen says of its own (TASK-231).
  */
 export function StravaActivityRow({ activity }: { activity: ActivityDetail }) {
   const strava = useStrava();
@@ -111,6 +114,11 @@ export function StravaActivityRow({ activity }: { activity: ActivityDetail }) {
             ) : (
               <StravaLine text={t("This run is on Strava.")} />
             )}
+            <StravaLine
+              text={t(
+                "Strava takes no pictures from other apps: make your poster with «Share», keep it in Photos and add it there.",
+              )}
+            />
           </View>
         );
       }

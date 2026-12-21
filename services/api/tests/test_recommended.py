@@ -19,7 +19,10 @@ from route_engine.network import FileSource
 from shaperoute_api.app import create_app
 from shaperoute_api.best_routes import near as _best_near
 from shaperoute_api.recommended import (
+    KEPT_ORDERS,
+    NOT_PROPOSED,
     CatalogRoute,
+    Line,
     RecommendedCatalog,
     activity_of,
     distance_m,
@@ -615,3 +618,104 @@ def test_an_activity_that_does_not_read_is_a_run(said: Any) -> None:
     assert activity_of({"activity": said}) == "running"
     assert activity_of({}) == "running"
     assert activity_of({"activity": "cycling"}) == "cycling"
+
+
+# The shapes no list proposes any more (TASK-551, ADR-0434).
+
+
+def _city_with_hidden_shapes() -> dict[str, Any]:
+    line = [[46.067, 11.1215], [46.068, 11.1225]]
+    return {
+        "city": "trento",
+        "routes": [
+            {
+                "shape": s,
+                "distance_m": 5000,
+                "route_m": 5100,
+                "similarity": q,
+                "points": line,
+            }
+            for s, q in [
+                ("heart", 0.95),
+                ("fox_head", 0.99),
+                ("bell", 0.98),
+                ("star", 0.94),
+                ("medal", 0.97),
+                ("circle", 0.93),
+            ]
+        ],
+    }
+
+
+def test_the_shapes_no_longer_proposed_are_these_three() -> None:
+    assert NOT_PROPOSED == {"fox_head", "medal", "bell"}
+
+
+def test_a_shape_no_longer_proposed_is_in_no_list() -> None:
+    catalog = RecommendedCatalog(parse_city(_city_with_hidden_shapes()))
+    here = (46.067, 11.1215)
+    shown = ["trento-heart-5000-0", "trento-star-5000-3", "trento-circle-5000-5"]
+    assert len(catalog) == 3
+    assert [r.id for r in catalog.near(here)] == shown
+    assert catalog.near(here, shape="fox_head") == []
+    assert [r.id for r in best_near(catalog, here, 5_000)] == shown
+    page = client(catalog).get("/catalog", params=PIAZZA_DUOMO).json()
+    assert (page["total"], page["cities"]) == (3, 1)
+    assert [r["id"] for r in page["routes"]] == shown
+
+
+def test_the_routes_left_keep_the_ids_of_their_places_in_the_file() -> None:
+    # A route's id ends with its place in the city file: the hidden ones stay
+    # in the file, so the star is still the fourth and the circle the sixth.
+    ids = [r.id for r in parse_city(_city_with_hidden_shapes())]
+    assert ids == [
+        "trento-heart-5000-0",
+        "trento-fox_head-5000-1",
+        "trento-bell-5000-2",
+        "trento-star-5000-3",
+        "trento-medal-5000-4",
+        "trento-circle-5000-5",
+    ]
+
+
+@pytest.mark.parametrize(
+    "route_id",
+    ["trento-fox_head-5000-1", "trento-bell-5000-2", "trento-medal-5000-4"],
+)
+def test_a_route_no_longer_proposed_still_opens_by_its_id(route_id: str) -> None:
+    api = client(RecommendedCatalog(parse_city(_city_with_hidden_shapes())))
+    found = api.get(f"/recommended-routes/{route_id}")
+    assert found.status_code == 200
+    assert found.json()["id"] == route_id
+    assert len(found.json()["points"]) == 2
+
+
+# --- The points in numpy, the order of the pages kept (TASK-554) ---------------
+
+
+def test_a_line_reads_back_the_floats_it_was_made_from() -> None:
+    points = [(46.06712345678901, 11.12149876543219), (-33.8688, 151.2093), (0.1, 0.2)]
+    line = Line(points)
+    assert list(line) == points
+    assert line[0] == points[0] and line[-1] == points[-1]
+    assert all(type(v) is float for p in line for v in p)
+    assert list(line[1:]) == points[1:]
+    assert line.at([2, 0]) == [points[2], points[0]]
+    assert line == Line(tuple(points)) and len(line) == 3
+    assert _route("trento", "star", 46.0, 11.0, 0.9).points == Line(
+        [(46.0, 11.0), (46.001, 11.001)]
+    )
+
+
+def test_the_pages_from_one_point_share_one_order() -> None:
+    catalog = RecommendedCatalog(
+        [_route("trento", f"s{i}", 46.0 + i / 1000, 11.0, 0.5, i) for i in range(30)]
+    )
+    point = (46.01, 11.0)
+    whole = catalog.page(point, 0, 30).routes
+    pages = [catalog.page(point, offset, 7).routes for offset in range(0, 30, 7)]
+    assert [r.id for page in pages for r in page] == [r.id for r in whole]
+    assert len(catalog._orders) == 1
+    for i in range(KEPT_ORDERS + 5):
+        catalog.page((45.0 + i, 11.0), 0, 1)
+    assert len(catalog._orders) == KEPT_ORDERS

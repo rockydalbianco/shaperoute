@@ -1,6 +1,7 @@
 import type { GymPlan, GymSession } from "@shaperoute/shared-types";
 
 import type { Workout } from "../gym/workout";
+import { saveUnitsChoice } from "../units/units";
 import type { CoachRaw } from "./coachData";
 import { nextTimeText, nextTimeTip } from "./nextTime";
 
@@ -107,6 +108,19 @@ test("legs go up by 5 kg, and a whole number has no decimals", () => {
     workout("back_squat", 10, 80),
   );
   expect(nextTimeText(tip!, "en")).toBe("Next time: Squat 85 kg");
+});
+
+test("with miles in «Settings» the load says pounds (TASK-571 part C)", () => {
+  saveUnitsChoice("mi");
+  try {
+    const tip = nextTimeTip(
+      raw([session("a", 3, "bench_press")]),
+      workout("bench_press"),
+    );
+    expect(nextTimeText(tip!, "en")).toBe("Next time: Bench press 137.8 lb");
+  } finally {
+    saveUnitsChoice("phone");
+  }
 });
 
 test("reps missed in this workout: no line", () => {

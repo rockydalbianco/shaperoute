@@ -59,6 +59,8 @@ from shaperoute_api.comments import install_comments
 from shaperoute_api.contact import install_contact
 from shaperoute_api.contact_people import install_contact_people
 from shaperoute_api.contests import install_contests
+from shaperoute_api.course_file import install_course_file
+from shaperoute_api.court_match_posts import install_court_match_posts
 from shaperoute_api.drawing_photos import install_drawing_photos
 from shaperoute_api.drawing_search import install_drawing_search
 from shaperoute_api.drawings import install_drawings
@@ -69,10 +71,17 @@ from shaperoute_api.feedback import install_feedback
 from shaperoute_api.flying_history import install_flying_history
 from shaperoute_api.flying_sites import install_flying_sites
 from shaperoute_api.follows import install_follows
+from shaperoute_api.food_photos import RoutesInFlight, install_food_photos
+from shaperoute_api.gallery import install_gallery
 from shaperoute_api.game import install_game
 from shaperoute_api.gear import install_gear
 from shaperoute_api.graphs import MapDataUnavailableError
+from shaperoute_api.group_chat import install_group_chat
+from shaperoute_api.group_run_attended import install_group_run_attended
+from shaperoute_api.group_run_rides import install_group_run_rides
+from shaperoute_api.group_run_series import install_group_run_series
 from shaperoute_api.group_runs import install_group_runs
+from shaperoute_api.group_shapes import install_group_shapes
 from shaperoute_api.groups import install_groups
 from shaperoute_api.gym_calendar import install_gym_calendar
 from shaperoute_api.gym_history import install_gym_history
@@ -89,6 +98,7 @@ from shaperoute_api.images import (
     trace,
     with_placed,
 )
+from shaperoute_api.indoor_matches import install_indoor_matches
 from shaperoute_api.insights import Insights, route_fields
 from shaperoute_api.jobs import Job, JobEnd, Planner, RouteJobs
 from shaperoute_api.line_directions import (
@@ -96,7 +106,12 @@ from shaperoute_api.line_directions import (
     RouteDirectionsRequestBody,
     directions_of,
 )
+from shaperoute_api.live_bells import install_live_bells
+from shaperoute_api.live_cheers import install_live_cheers
+from shaperoute_api.live_map import install_live_map
 from shaperoute_api.live_shares import install_live_shares
+from shaperoute_api.match_posts import install_match_posts
+from shaperoute_api.matches import install_matches
 from shaperoute_api.messages import install_messages
 from shaperoute_api.moderation import install_moderation
 from shaperoute_api.muw_routes import MuwRouteCatalog, install_muw_routes
@@ -119,6 +134,7 @@ from shaperoute_api.profile_photos import install_profile_photos
 from shaperoute_api.profiles import install_profiles
 from shaperoute_api.push import install_push
 from shaperoute_api.reactions import install_reactions
+from shaperoute_api.recipe_posts import install_recipe_posts
 from shaperoute_api.recommended import (
     DEFAULT_PAGE,
     DEFAULT_RADIUS_M,
@@ -132,8 +148,10 @@ from shaperoute_api.recommended import (
 )
 from shaperoute_api.request_log import RequestLog
 from shaperoute_api.route_store import RouteStore
+from shaperoute_api.routine_posts import install_routine_posts
 from shaperoute_api.run_gpx import with_type
 from shaperoute_api.run_stats import install_run_stats
+from shaperoute_api.safety_checkins import install_safety_checkins
 from shaperoute_api.schemas import (
     ErrorBody,
     ErrorCode,
@@ -161,6 +179,7 @@ from shaperoute_api.sleep import install_sleep
 from shaperoute_api.sleep_posts import install_sleep_posts
 from shaperoute_api.strava import install_strava
 from shaperoute_api.strava_client import Strava
+from shaperoute_api.stretch_routines import install_stretch_routines
 from shaperoute_api.stretch_sessions import install_stretch_sessions
 from shaperoute_api.stroke_matches_api import install_stroke_matches
 from shaperoute_api.style_posts import install_style_posts
@@ -170,8 +189,11 @@ from shaperoute_api.track_photos import install_track_photos
 from shaperoute_api.track_scores import score_run
 from shaperoute_api.user_photos import install_user_photos
 from shaperoute_api.vo2max import install_vo2max
+from shaperoute_api.water_sport_spots import install_water_sport_spots
 from shaperoute_api.way_back_api import install_way_back
+from shaperoute_api.web_session import install_web_session
 from shaperoute_api.winds.api import install_winds
+from shaperoute_api.yoga_classes import install_yoga_classes
 
 log = logging.getLogger(__name__)
 
@@ -235,10 +257,11 @@ def to_request(body: RouteRequestBody | ImageRouteRequestBody) -> AnyRequest:
 
 def gpx_file_name(request: AnyRequest, when: datetime) -> str:
     """No spaces or odd characters: some apps refuse them, e.g.
-    'sgrava-heart-5km-2026-09-23.gpx', 'sgrava-CIAO-15km-2026-09-24.gpx',
-    'sgrava-image-15km-2026-09-26.gpx'."""
+    'muw-heart-5km-2026-09-23.gpx', 'muw-CIAO-15km-2026-09-24.gpx',
+    'muw-image-15km-2026-09-26.gpx'. The app's name first (TASK-547), as
+    the file of a drawing of the Feed has it (`drawingRoute.ts`)."""
     km = f"{request.distance_m / 1000:g}km"
-    return f"sgrava-{request.name}-{km}-{when:%Y-%m-%d}.gpx"
+    return f"muw-{request.name}-{km}-{when:%Y-%m-%d}.gpx"
 
 
 def job_body(job: Job) -> RouteJobBody:
@@ -322,6 +345,10 @@ def create_app(
             )
             insights.record("route", ms=round(elapsed * 1000), **fields)
 
+    # A food photo is not read while a route is being drawn (TASK-489 M,
+    # ADR-0397 note 11): the planner is counted, to say when one is.
+    routes = RoutesInFlight()
+    planner = routes.counting(planner)
     # A city's examples are kept once drawn (ADR-0136).
     route_jobs = jobs or RouteJobs(source, planner, on_end=on_end, store=route_store)
 
@@ -358,6 +385,9 @@ def create_app(
         GZipMiddleware, minimum_size=GZIP_MIN_BYTES, compresslevel=GZIP_LEVEL
     )
     protect(app)
+    # MuW in a browser (TASK-594 part S): added after protect, so around
+    # it. Nothing without SHAPEROUTE_WEB_API_KEY.
+    install_web_session(app)
     # Sign up, sign in, /me (TASK-114, ADR-0115); without a database, 503.
     install_accounts(app, accounts)
     # The routes an account keeps (TASK-171); they need its token.
@@ -399,6 +429,8 @@ def create_app(
     # «Photos of my activities»: the owner's consent to the photo with the
     # line (TASK-525 part A).
     install_track_photos(app)
+    # «Public gallery»: the consents of the gallery of GPS art (TASK-596 part A).
+    install_gallery(app)
     # The workouts at the gym, saved without a track, and their sets
     # (TASK-385); they need a token.
     install_gym_sessions(app)
@@ -419,6 +451,15 @@ def create_app(
     # The stretching sessions, saved without a track, and their routine
     # (TASK-475); they need a token.
     install_stretch_sessions(app)
+    # The stretching routines an account makes (TASK-466 part E); they need
+    # a token.
+    install_stretch_routines(app)
+    # The football and five-a-side matches, besides their runs (TASK-552
+    # part B2); they need a token.
+    install_matches(app)
+    install_indoor_matches(app)  # their runs indoors, without a track (B6a)
+    install_match_posts(app)  # the match of a post, in the Feed (G1)
+    install_court_match_posts(app)  # of basketball, tennis, padel (L)
     # The nights of sleep a person publishes, on the profile and in the
     # post of an activity (TASK-467 B1); they need a token.
     install_sleep(app)
@@ -429,6 +470,16 @@ def create_app(
     # «Share live activity» (TASK-424): the links need a token, their page
     # only the token of the link.
     install_live_shares(app)
+    # The Live map (TASK-592): who is active now, for who turned it on.
+    install_live_map(app)
+    # Live cheers (TASK-592 part B): one tap of who sees somebody active.
+    install_live_cheers(app)
+    # The «started» bell (TASK-592 part C): told when somebody one follows
+    # goes live.
+    install_live_bells(app)
+    # The safety check-in on a live share (TASK-597): its round warns the
+    # contacts; their page needs only the token of the warning.
+    install_safety_checkins(app)
     # Up to three photos of a drawing, besides its map (TASK-208); they need
     # a token.
     install_drawing_photos(app)
@@ -438,6 +489,13 @@ def create_app(
     # Gym plans posted, drawings without a run that carry the plan
     # (TASK-485); they need a token.
     install_plan_posts(app)
+    # Stretching routines posted, drawings without a run that carry the
+    # routine (TASK-466 part E); they need a token.
+    install_routine_posts(app)
+    # The members' own recipes posted, drawings without a run that carry the
+    # recipe and its photos, and «Community recipes» (TASK-564 part A); they
+    # need a token.
+    install_recipe_posts(app)
     install_together(app)
     # The photos of a profile's drawings, a page at a time (TASK-324); they
     # need a token.
@@ -478,9 +536,21 @@ def create_app(
     # Group runs on a route, «I'm going» and the reminder an hour before
     # (TASK-309); they need a token.
     install_group_runs(app)
+    install_group_run_series(app)
+    # «Who was there» (TASK-612): the activities of who came to an outing.
+    install_group_run_attended(app)
+    # Car rides for an outing (TASK-626): who drives, who needs a ride.
+    install_group_run_rides(app)
     # Groups to go out together: members, requests, invites, roles
     # (TASK-495); they need a token.
     install_groups(app)
+    install_group_chat(app)
+    # The group shapes (TASK-602): a shape drawn together, a piece each.
+    install_group_shapes(app)
+    install_yoga_classes(app)
+    # «Add from a photo» in the food diary (TASK-489 M, ADR-0397 notes 10
+    # and 11): off, 503, until the environment names a model.
+    install_food_photos(app, routes.busy)
     # A stroke drawn on the map, anchored to the roads as the finger lifts
     # (TASK-347 A), and the probe that says this server does it.
     install_stroke_matches(app, source)
@@ -898,5 +968,10 @@ def create_app(
     install_flying_history(app)
     # The wind aloft for paragliding (TASK-479 part H): no run, no wind (503).
     install_winds(app)
+    # The spots of the four sports on the water (TASK-533 part E, ADR-0428).
+    install_water_sport_spots(app)
+    # A route as the file a sports watch follows: a FIT course or a GPX
+    # (TASK-599 part A2, ADR-0465); it keeps nothing.
+    install_course_file(app, now)
 
     return app

@@ -251,6 +251,14 @@ describe("the video of a stretching routine", () => {
     expect(drawn).toEqual(standing.lines.map((line) => line.points));
   });
 
+  it("says «1 exercise» for a routine of one (TASK-571 part D1)", () => {
+    const one = routineVideoScene({
+      ...routine,
+      exercises: routine.exercises.slice(0, 1),
+    });
+    expect(texts(one.frames[intro / 2])).toContain("Stretching · 5 min · 1 exercise");
+  });
+
   it("shows each exercise in turn, with its name and its time", () => {
     shown.forEach((one, i) => {
       const frame = scene.frames[intro + i * each + each / 2];

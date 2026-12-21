@@ -1,13 +1,10 @@
 import {
-  activitiesOn,
   countedActivities,
   type DayActivity,
   dayBalance,
   usedKcal,
 } from "./dayBalance";
 import { NO_EDITS, withActivityKcal } from "./energyEdits";
-
-const DAY = "2026-11-23";
 
 /** A time of 23 November 2026, by the phone's clock. */
 function at(hour: number, minute: number = 0, date: number = 23): number {
@@ -120,13 +117,6 @@ test("two other apps that recorded the same outing count once, the earliest", ()
 test("an activity with no length is never taken for another", () => {
   const point = health("hk-6", at(7, 30), at(7, 30), 10);
   expect(countedActivities([RUN, point])).toHaveLength(2);
-});
-
-test("an activity belongs to the day it started on", () => {
-  const late = muw("run-2", at(23, 30), at(0, 40, 24), 500);
-  const next = muw("run-3", at(6, 0, 24), at(7, 0, 24), 400);
-  expect(activitiesOn([RUN, late, next], DAY)).toEqual([RUN, late]);
-  expect(activitiesOn([RUN, late, next], "2026-11-24")).toEqual([next]);
 });
 
 test("an activity corrected by hand counts for the user's number", () => {

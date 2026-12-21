@@ -1,6 +1,7 @@
 # TASK-343 — Le sfide del mese: un tema per concorso, l'iscrizione, la galleria, l'archivio
 
 **Stato**: Done · 2026-11-24 · documenti (#648), A (#657, migrazione 0039 sul server), B (#667) e il punto 2, `EnterOnPost` montato in `DrawingCard` (#1574, `6b8d8010`), in `main`: una sfida col tema nel Feed, la sua pagina con la galleria «Top» | «New» e l'archivio, l'iscrizione dal modulo di fine corsa, da «My activities» e dal proprio post aperto; esce col prossimo OTA di produzione (Coordinatore, col sì dell'utente), poi uno sguardo sul telefono all'interruttore del post.
+**OTA**: uscito. Tutto il codice del task è dentro l'OTA 28 di produzione (2026-12-01, da `601160d9`, sulla 1.2.0; visto su EAS il 2026-12-02): dove più sotto si legge che l'OTA resta da fare, vale questa riga.
 **Fase**: 4 · **Branch**: `feat/TASK-343-a-themed-contest-api` (A),
 `feat/TASK-343-b-themed-contest-app` (B)
 **ADR**: ADR-0296 (estende ADR-0260) · **Migrazione**: una, in A; il

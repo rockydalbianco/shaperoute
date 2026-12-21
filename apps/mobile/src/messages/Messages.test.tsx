@@ -1,4 +1,5 @@
 import conversationsExample from "@shaperoute/shared-types/fixtures/conversations.json";
+import groupChats from "@shaperoute/shared-types/fixtures/group-chats.json";
 import messagesExample from "@shaperoute/shared-types/fixtures/messages.json";
 import session from "@shaperoute/shared-types/fixtures/session.json";
 import type {
@@ -11,6 +12,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { Text } from "react-native";
 
 import { apiError } from "../account/testing";
+import { askedGroup, closeGroupPage } from "../groups/groupDoor";
 import type { AccountState } from "../account/useAccount";
 import { forgetBlocked, useBlockedNow } from "../social/blockedNow";
 import { IslandLayer } from "../ui/IslandLayer";
@@ -87,6 +89,8 @@ const UNREAD = "GET /me/conversations/unread";
 const INBOX = "GET /me/conversations?box=inbox&with=attachments";
 const MESSAGES = `GET /conversations/${ID}/messages?with=attachments`;
 const unread = (n = 0, requests = 0) => json({ unread: n, requests });
+// The chats of one's groups, read with the inbox (TASK-495 part E).
+const GROUP_CHATS = "GET /me/group-chats";
 
 beforeEach(forgetBlocked);
 
@@ -106,7 +110,7 @@ test("«Messages» counts what waits and opens the list", async () => {
   expect(
     screen.getByRole("button", { name: "Message requests, 2 waiting" }),
   ).toBeOnTheScreen();
-  expect(calls()).toEqual([UNREAD, INBOX]);
+  expect(calls().filter((call) => call !== GROUP_CHATS)).toEqual([UNREAD, INBOX]);
   expect(fetchFn.mock.calls[1][1]).toMatchObject({
     headers: { Authorization: `Bearer ${session.token}` },
   });
@@ -326,4 +330,26 @@ test("the other's message held long is reported, that message only", async () =>
     id: theirs.id,
     reason: "harassment",
   });
+});
+
+test("a group's chat is in «Messages» among the conversations, counted, and opens (TASK-495 E)", async () => {
+  const { fetchFn } = api({
+    [UNREAD]: json({ unread: 1, requests: 0, groups: 1 }),
+    [INBOX]: json(conversationsExample),
+    [GROUP_CHATS]: json(groupChats),
+  });
+  await render(<Harness fetchFn={fetchFn} />);
+  // One conversation and one group chat with news.
+  await fireEvent.press(
+    await screen.findByRole("button", { name: "Messages, 2 waiting" }),
+  );
+  const row = await screen.findByRole("button", {
+    name: /^Dolomites Saturday Hikers, new message: bob: /,
+  });
+  // The group wrote last: first in the list.
+  const rows = screen.getAllByRole("button", { name: /new message/ });
+  expect(rows[0]).toBe(row);
+  await fireEvent.press(row);
+  expect(askedGroup()).toEqual({ id: groupChats.chats[0].group.id, chat: "alone" });
+  closeGroupPage();
 });

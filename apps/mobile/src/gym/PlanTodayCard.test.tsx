@@ -35,7 +35,7 @@ test("a long ride beyond what «Draw» draws: record freely first", async () => 
   expect(onRecord).toHaveBeenCalled();
 });
 
-test("a climb day: at least its climb, the hike drawn with its km", async () => {
+test("a climb day: at least its climb, the hike drawn with its distance", async () => {
   await render(
     <OutingToday
       today={{

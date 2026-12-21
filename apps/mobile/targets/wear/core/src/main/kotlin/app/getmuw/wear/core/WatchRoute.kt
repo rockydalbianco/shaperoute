@@ -125,7 +125,7 @@ data class WatchRoute(
             )
         }
 
-        private fun point(value: Any?): LatLon {
+        internal fun point(value: Any?): LatLon {
             val pair = value as? List<*>
             if (pair == null || pair.size != 2) fail(WatchMessageError.INVALID_FIELD)
             val lat = real(pair[0])
@@ -164,7 +164,7 @@ data class WatchRoute(
         /** The walks when they fit the points: whole indices, in order, one
          * after the other, each at least one step long. A message with one
          * that does not fit is refused: the phone never sends it. */
-        private fun fitting(walks: List<*>, pointCount: Int): List<List<Int>> {
+        internal fun fitting(walks: List<*>, pointCount: Int): List<List<Int>> {
             var after = 0L
             return walks.map { walk ->
                 val pair = walk as? List<*>

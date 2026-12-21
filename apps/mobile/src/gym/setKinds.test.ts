@@ -2,7 +2,6 @@ import catalog from "@shaperoute/shared-types/fixtures/gym-exercises.json";
 
 import {
   CARDIO_FIELDS,
-  catalogEntry,
   entryKey,
   fieldsOf,
   fieldText,
@@ -156,6 +155,4 @@ test("an exercise is told apart by its key, or by its name whatever the case", (
   expect(
     sameEntry({ name: "squat", kind: "load" }, { exercise: "squat", kind: "load" }),
   ).toBe(false);
-  expect(catalogEntry("treadmill")).toEqual({ exercise: "treadmill", kind: "cardio" });
-  expect(catalogEntry("nothing")).toBeNull();
 });

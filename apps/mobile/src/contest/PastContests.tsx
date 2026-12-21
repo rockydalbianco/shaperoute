@@ -14,6 +14,7 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { BackButton } from "../ui/BackButton";
 import { fetchPastContests, noContest, themeText } from "./contestApi";
 import { TopRow } from "./ContestCard";
 import { WinnerBadge } from "./WinnerBadge";
@@ -96,14 +97,7 @@ export function PastContests({
       }}
       ListHeaderComponent={
         <View style={styles.titleRow}>
-          <Pressable
-            style={styles.back}
-            onPress={onBack}
-            accessibilityRole="button"
-            accessibilityLabel={t("Back")}
-          >
-            <Text style={styles.backText}>←</Text>
-          </Pressable>
+          <BackButton onPress={onBack} />
           <Text style={styles.title} accessibilityRole="header">
             {t("Past challenges")}
           </Text>
@@ -186,16 +180,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: space.sm,
-  },
-  back: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  backText: {
-    color: color.text,
-    fontSize: fontSize.title,
   },
   title: {
     flex: 1,

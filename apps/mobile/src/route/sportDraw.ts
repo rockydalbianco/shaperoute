@@ -1,8 +1,9 @@
-import { type Activity, type Shape, SHAPES } from "@shaperoute/shared-types";
+import type { Activity, Shape } from "@shaperoute/shared-types";
 
 import { isSnowshoeRoute } from "../snow/snow";
 import { profileOf } from "../sports";
 import type { ChoiceKind } from "./problems";
+import { PROPOSED_SHAPES } from "./proposedShapes";
 
 /**
  * What «Draw» asks for `activity` when `kind` was chosen: a word or a
@@ -52,7 +53,7 @@ export function figuresOf(activity: Activity): {
 } {
   const { noImages = false, shapes } = profileOf(activity);
   return {
-    shapes: shapes ?? SHAPES,
+    shapes: shapes ?? PROPOSED_SHAPES,
     pictures: !noImages,
     editDrawing: drawsByHand(activity),
   };

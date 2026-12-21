@@ -2,16 +2,18 @@ import type { GroupOuting, LatLon } from "@shaperoute/shared-types";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 
-import { personPhotoUri } from "../api/people";
+import { personPhotoSource } from "../api/people";
 import { RouteThumb } from "../explore/RouteThumb";
 import { knownPoint } from "../groups/groupText";
 import { t, tPlural } from "../i18n";
 import { appLanguage } from "../i18n/language";
-import { Avatar } from "../profile/Avatar";
+import { PersonPhoto } from "../profile/PersonPhoto";
 import { useFollowsDoor } from "../social/followsDoor";
 import { findProfile } from "../sports";
 import { color, fontSize, fontWeight, radius, space } from "../theme/tokens";
+import { SectionHeader } from "../ui/SectionHeader";
 import { Tap } from "../ui/Tap";
+import { inkOn, tintOver } from "../ui/tint";
 import { GROUP_RUN_GLYPH } from "./CreateGroupRunButton";
 import { distanceLabel } from "../units/format";
 import { openGroupRunPage } from "./groupRunDoor";
@@ -96,8 +98,10 @@ export function useGroupRuns(active: boolean, options: Options = {}): GroupRunsS
  * choice 1): small cards that scroll sideways, the nearest in time first.
  * Each has the shape's line (choice 2, no map), its title, day and time in
  * the phone's time, the km and how many go with their first faces; those of
- * one's own and those one goes to have the yellow edge and «You're going»
+ * one's own and those one goes to have the edge and «You're going»
  * (choice 3). A touch opens the group run's page. Nothing without one.
+ * The cards have the veil of the Feed's sand and its edge (TASK-523 F2, the
+ * user's choice 20), where they were neutral with a yellow edge.
  */
 export function GroupRunsRow({ runs }: { runs: readonly GroupOuting[] }) {
   if (runs.length === 0) {
@@ -105,9 +109,7 @@ export function GroupRunsRow({ runs }: { runs: readonly GroupOuting[] }) {
   }
   return (
     <View style={styles.section} testID="group-runs-row">
-      <Text style={styles.heading} accessibilityRole="header">
-        {t("Group runs")}
-      </Text>
+      <SectionHeader title={t("Group runs")} colour={color.section.feed} />
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -161,6 +163,11 @@ export function GroupRunTile({
   const where = free ? (run.destination ?? "") : km;
   const going = goingLine(run);
   const inner = width - 2 * space.md;
+  // The faces at their addresses (TASK-556): the API and the session of the
+  // Feed's row and of a group's outings, which read the same door.
+  const { apiUrl, account } = useFollowsDoor();
+  const token =
+    account.state.status === "signedIn" ? account.state.session.token : null;
   return (
     <Tap
       style={[styles.card, { width }, run.i_am_going && styles.mine]}
@@ -201,10 +208,10 @@ export function GroupRunTile({
               key={person.public_id}
               style={[styles.face, i > 0 && styles.faceOver]}
             >
-              <Avatar
-                name={person.username}
-                photo={personPhotoUri(person)}
+              <PersonPhoto
+                person={person}
                 size={FACE}
+                source={personPhotoSource(apiUrl, token, person)}
               />
             </View>
           ))}
@@ -234,6 +241,11 @@ export function SportIcon({ activity }: { activity: string }) {
   );
 }
 
+/** The cards' veil: the Feed's sand over the card (`ui/tint`). */
+export const GROUP_RUN_VEIL = tintOver(color.section.feed, color.surface);
+/** The edge of the card one goes to, as wide as a chosen tile's. */
+const EDGE = 1.5;
+
 const styles = StyleSheet.create({
   icon: {
     height: THUMB_HEIGHT,
@@ -246,11 +258,6 @@ const styles = StyleSheet.create({
   section: {
     gap: space.sm,
   },
-  heading: {
-    color: color.text,
-    fontSize: fontSize.body,
-    fontWeight: fontWeight.bold,
-  },
   row: {
     gap: space.sm,
   },
@@ -258,12 +265,14 @@ const styles = StyleSheet.create({
     gap: space.xs,
     padding: space.md,
     borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: color.border,
-    backgroundColor: color.surface,
+    // Every card has the edge, in the veil's own colour, so the one one goes
+    // to is not a hair larger.
+    borderWidth: EDGE,
+    borderColor: GROUP_RUN_VEIL,
+    backgroundColor: GROUP_RUN_VEIL,
   },
   mine: {
-    borderColor: color.accent,
+    borderColor: color.section.feed,
   },
   title: {
     color: color.text,
@@ -275,8 +284,9 @@ const styles = StyleSheet.create({
     color: color.textMuted,
     fontSize: fontSize.small,
   },
+  // In the sand where the tone reads it as words (`inkOn`), else the text's.
   mineText: {
-    color: color.accent,
+    color: inkOn(color.section.feed, color.text),
     fontWeight: fontWeight.semibold,
   },
   going: {
@@ -292,7 +302,7 @@ const styles = StyleSheet.create({
   face: {
     borderRadius: FACE / 2,
     borderWidth: 1,
-    borderColor: color.surface,
+    borderColor: GROUP_RUN_VEIL,
   },
   faceOver: {
     marginLeft: -FACE / 3,

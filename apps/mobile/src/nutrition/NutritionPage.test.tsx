@@ -141,7 +141,7 @@ test("the notice is in the language of the app", async () => {
   ).toBeOnTheScreen();
 });
 
-test("the page has two views, the diary first", async () => {
+test("the page has three views, the diary first", async () => {
   await render(<NutritionPage today="2026-11-23" />);
   await enter();
   expect(screen.getByRole("button", { name: "Diary" })).toBeSelected();
@@ -149,7 +149,11 @@ test("the page has two views, the diary first", async () => {
   await fireEvent.press(screen.getByRole("button", { name: "My plan" }));
   expect(screen.getByTestId("nutrition-plan")).toBeOnTheScreen();
   expect(screen.queryByTestId("nutrition-diary")).toBeNull();
-  // The line on the estimates stays under both.
+  expect(screen.queryByTestId("nutrition-recipes")).toBeNull();
+  await fireEvent.press(screen.getByRole("button", { name: "Recipes" }));
+  expect(screen.getByTestId("nutrition-recipes")).toBeOnTheScreen();
+  expect(screen.queryByTestId("nutrition-plan")).toBeNull();
+  // The line on the estimates stays under all three.
   expect(
     screen.getByText("Estimates only. MuW does not provide diets or medical advice."),
   ).toBeOnTheScreen();

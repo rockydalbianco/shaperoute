@@ -159,6 +159,10 @@ SKI_FIELDS = {
     # On foot and in the air (test_flight_parts.py, TASK-305 part R6a).
     "flight_parts",
     "flight_split",
+    # A surf session's waves (test_water_outings.py, water-stats-request.json,
+    # TASK-533 part C1).
+    "waves",
+    "longest_wave_m",
 }
 
 

@@ -429,3 +429,260 @@ approvati dall'utente il 2026-11-22):
   «Snapping to roads…», punteggio e avviso fuori strada. Schermate da
   mostrare all'utente prima della PR.
 - **C3**: «Draw route» ancorato. Non serve un passo sul server.
+
+### Parte D — la linea a tocchi e le forme del disegno ancorato: parte 0 (2026-12-04)
+
+Assegnata dal Coordinatore il 2026-11-26 («Avvia D ed E», scelta
+dell'utente), ripresa il 2026-12-04. Con la divisione della proposta C la
+**D** è la linea a tocchi e le forme, la **E** (dopo) foto e strumenti.
+Le parti C1, C2, C3 e C3b sono in `main` (#1398, #1449, #1468, #1491).
+
+**Com'è oggi** (dal codice, `main` 2525cb19):
+
+- la **linea a tocchi** («Line») fa parte del disegno ed è già agganciata,
+  ma come un tratto a mano: `strokes.ts` la liscia (Chaikin) e gli angoli
+  toccati si arrotondano;
+- **forme del catalogo e immagini pronte** sulla mappa vanno `free`: il
+  motore le sposta, gira e ingrandisce; niente fantasma agganciato né
+  punteggio;
+- **più pezzi** (TASK-402) non sono mai ancorati (`handDrawn` vuole un
+  pezzo solo);
+- **«Prova X km»** (punto aperto dalla C3b): il motore ancorato non dà mai
+  `better_distance_m`, quindi sotto un disegno ancorato oggi non compare; se
+  comparisse (da un errore con `suggested_distance_m`), `sizeTo`
+  riscalerebbe il disegno attorno al centro.
+
+Il server accetta già `placement: "anchored"` per una forma per nome
+(`RouteRequest`) e per un contorno (`ImageRouteRequest`): **la D è solo
+app**. Niente motore (niente prova «stessi percorsi»), niente server,
+niente `engine.zip`, niente impronta; testi nuovi non previsti.
+
+**Scelte di prodotto**, una per volta, ognuna con la proposta:
+
+1. **La linea a tocchi fra un tocco e l'altro.** Proposta: le strade più
+   vicine alla linea dritta, con il magnete del disegno a mano, ma senza
+   lisciatura: ogni tocco resta un angolo netto e un punto di passaggio.
+   Alternativa: il percorso più breve su strada fra i tocchi (da
+   pianificatore). **Scelta dell'utente, 2026-12-04: «Angoli netti».**
+2. **Le forme del catalogo sulla mappa.** Proposta: con «Disegna percorso»
+   restano dove e come sono state messe (`anchored`), con fantasma e
+   punteggio; niente aggancio dal vivo mentre si spostano. Alternativa:
+   libere come oggi. **Scelta dell'utente, 2026-12-04: «Restano dove
+   sono».**
+3. **Immagini pronte e pezzi.** Proposta: le immagini pronte con le forme,
+   ancorate in D; più pezzi ancorati insieme come un disegno solo; le foto
+   alla E. **Scelta dell'utente, 2026-12-04: «Sì, entrambi».**
+4. **«Prova X km» sotto un disegno ancorato.** Proposta: mai offerto; la
+   dimensione si decide con due dita e il percorso dice già di quanto è
+   più lungo. **Scelta dell'utente, 2026-12-04: «Mai».**
+
+Dopo le scelte: la lista dei file al Coordinatore prima del codice, le
+schermate all'utente prima della PR (turno di simulatore dal
+Coordinatore).
+
+Tutte e quattro fatte il 2026-12-04, una per volta, con la proposta.
+
+**File** (proposti al Coordinatore prima del codice; solo app, niente
+i18n):
+
+```
+apps/mobile/src/mapdraw/tapped.ts                  (nuovo: le linee a tocchi)
+apps/mobile/src/mapdraw/tools.ts                   (segna le linee a tocchi)
+apps/mobile/src/mapdraw/strokes.ts                 (angoli netti, senza Chaikin)
+apps/mobile/src/mapdraw/useMapMatching.ts          (gli angoli per linea)
+apps/mobile/src/mapdraw/canvasRequest.ts           (forme, immagini pronte, pezzi)
+apps/mobile/src/mapdraw/useMapCanvas.ts            (cosa si ancora, sonda, pezzi)
+apps/mobile/src/route/betterDistance.ts            (niente «Prova» se ancorato)
+apps/mobile/src/route/RoutePanel.tsx               (idem sotto un errore)
+apps/mobile/src/mapdraw/*.test.ts(x), route/*.test.ts(x) (nuovi, e
+    canvasRequest.test.ts)
+docs/UI.md
+```
+
+
+### Parte E5b — spostare una figura è un passo di «Annulla» (2026-12-05)
+
+Scelta dell'utente, 2026-12-05, via il Coordinatore: **«Sì, annullabile»**.
+In «Disegna sulla mappa» spostare e ingrandire con le dita **una figura
+sola** diventa un passo: uno per gesto, dato quando il dito si alza (mai uno
+per movimento). «Annulla» lo riprende e la Cronologia lo mostra come
+«Sposta» (testo già presente dalla E5, niente i18n). Un gesto che lascia la
+figura dov'era e grande uguale non è un passo. Pezzi scelti e più pezzi
+erano già passi.
+
+#2090, in `main` ade68918 (`useMapCanvas.ts`, `MoveStep.test.ts` nuovo,
+`useMapCanvas.test.ts` approvato dal Coordinatore). `history.ts` non
+toccato. Resta: OTA 38 (Coordinatore), prova sul telefono dell'utente.
+
+**Esito della parte D** (2026-12-04): PR #1928, `e6764ed0`, CI verde,
+«pronta» al Coordinatore (fork 4); solo app, come previsto.
+
+- **Linea a tocchi**: `mapdraw/tapped.ts` segna le linee fatte con «Line»;
+  `strokesOf(line, corners)` le manda senza Chaikin, ogni tocco un angolo.
+  Una linea piegata o cancellata in parte torna un tratto a mano.
+- **Forme, immagini pronte, pezzi**: ancorati con «Disegna percorso» dove
+  sono (per nome, o per contorno se girati); niente tratti mentre si
+  spostano, la sonda `GET /stroke-matches` 300 ms dopo. Una foto fra i
+  pezzi li lascia tutti liberi (foto = parte E).
+- **«Prova N km»**: mai sotto un disegno ancorato, né sotto il percorso né
+  sotto un errore.
+- **Trovato strada facendo**: un disegno a mano sull'acqua o sulla neve
+  partiva ancorato e il server lo rifiutava (`ANCHORED_ON_LAND_ONLY`); ora
+  lì niente ancoraggio e niente sonda.
+- **File in più** rispetto alla lista, approvati dal Coordinatore:
+  `mapdraw/matching.ts`, `useMapCanvasAnchoredRoute.test.tsx`, la fixture
+  `packages/shared-types/fixtures/route-request-shape-anchored.json` e
+  `services/api/tests/test_anchored_shapes_from_the_map.py` (il server
+  prende il corpo dell'app così com'è).
+- **Simulatore** (iPhone 17, Trento): la linea a tocchi arriva al server
+  con i suoi 3 punti («stroke of 3 points», 100%); il cuore ancorato dà
+  fantasma e «Le strade seguono il tuo disegno: 85%», senza «Prova».
+  Schermate approvate dall'utente il 2026-12-04.
+- **Resta**: OTA e prova sul telefono dopo il merge; poi la parte E (foto
+  e strumenti), dal Coordinatore.
+
+### Parte E — foto e strumenti: parte 0 (2026-12-04)
+
+Via del Coordinatore (fork 4) il 2026-12-04, dopo la «pronta» della D
+(#1928). La E raccoglie quello che resta delle vecchie D ed E della
+proposta: la foto ancorata, il livello guida e gli strumenti.
+
+**Com'è oggi** (dal codice, `main` più #1928):
+
+- **«+ foto»**: il motore traccia il contorno (`POST /image-outlines`) e
+  la foto va sulla mappa come figura `picture` senza `sample`; con
+  «Disegna percorso» va **libera** (`anchorable` dice no: scelta 3 della
+  D, «le foto alla E»). Una foto fra più pezzi li lascia tutti liberi.
+- **Livello guida**: non c'è. La foto si vede solo come contorno giallo,
+  mai come immagine sotto la mappa da ricalcare a mano.
+- **Magnete**: l'app non manda mai `fit`, quindi vale il default del
+  motore, `DEFAULT_FIT = 1.0` (fascia larga, «tutto su strada»). Il
+  contratto lo prende già, da 0 (fedele) a 1.
+- **Strumenti** di oggi: Disegna, Linea, Cancella, Sposta (trascina, due
+  dita per ingrandire e girare, ±15°), piega una linea tenendo il dito,
+  Annulla/Ripeti, Cancella tutto; la mappa si sposta con due dita; i km
+  sono sotto. Ogni linea cambiata si riaggancia da sola (300 ms).
+- Della vecchia lista mancano: spostare un singolo punto (vertice) di un
+  tratto, righello, blocco della mappa, cronologia con «torna a».
+
+Il server prende già tutto (`placement`, `fit`, `/image-outlines`): **la E
+è solo app**, come la D. Niente motore, niente server, niente impronta;
+servono testi nuovi (i18n) per ciò che l'utente sceglie di vedere.
+
+**Scelte di prodotto**, una per volta, ognuna con la proposta:
+
+1. **La foto sulla mappa.** Proposta: con «Disegna percorso» resta dove e
+   come l'hai messa (`anchored`), con fantasma e punteggio, come forme e
+   immagini pronte; anche fra più pezzi. Alternativa: libera come oggi.
+   **Scelta dell'utente, 2026-12-04: «Libera come oggi»** (contro la
+   proposta): la foto resta `free` e, fra più pezzi, li lascia liberi.
+2. **Il livello guida** (ricalcare una foto a mano). Proposta: sì, nella
+   versione semplice: «Ricalca» mette la foto semitrasparente sulla mappa,
+   la sposti e ingrandisci con gli stessi gesti di Sposta, una sola
+   regolazione di trasparenza, e ci disegni sopra con Disegna e Linea; la
+   foto guida non si manda mai al server e sparisce con «Disegna
+   percorso». Alternativa: niente guida, basta «+ foto».
+   **Scelta dell'utente, 2026-12-04: «Sì, versione semplice».**
+3. **Il magnete.** Proposta: tre posizioni invece di uno slider —
+   «Fedele», «Normale», «Strade» (`fit` 0,3 / 0,6 / 1,0), «Strade» come
+   oggi; cambiarlo riaggancia tutto il disegno. Alternativa: niente
+   magnete, resta «Strade».
+   **Scelta dell'utente, 2026-12-04: «Tre posizioni».**
+4. **Gli altri strumenti.** Proposta: solo **spostare un angolo della
+   linea a tocchi** (tieni il dito su un angolo e trascina), che con la D
+   ha un senso preciso; niente righello (i km ci sono già), niente blocco
+   mappa (un dito disegna, due spostano), niente cronologia «torna a»
+   (Annulla e Ripeti bastano). Alternativa: anche righello e «torna a».
+   **Scelta dell'utente, 2026-12-04: «Angolo più righello e "torna a"»**
+   (più della proposta): spostare un angolo, il righello e la cronologia
+   con «torna a». Blocco mappa no.
+
+Tutte e quattro fatte il 2026-12-04, una per volta, con la proposta.
+
+**Divisione e file** (proposti al Coordinatore prima del codice; solo app,
+una PR per pezzo, in quest'ordine; testi nuovi in `i18n/` × 5):
+
+- **E1 — magnete**: `fit` 0,3 / 0,6 / 1,0 nei tratti e in «Disegna
+  percorso».
+  `mapdraw/magnet.ts` (nuovo), `mapdraw/MagnetSwitch.tsx` (nuovo),
+  `mapdraw/useMapCanvas.ts`, `mapdraw/canvasRequest.ts`,
+  `mapdraw/DrawOnMap.tsx`, `i18n/index.ts it.ts de.ts es.ts fr.ts`, test
+  nuovi in `mapdraw/`.
+- **E2 — spostare un angolo** della linea a tocchi (dito fermo su un
+  angolo, poi trascina; il tratto resta a tocchi e si riaggancia).
+  `mapdraw/tools.ts`, `mapdraw/tapped.ts`, `mapdraw/useMapCanvas.ts`,
+  `mapdraw/DrawOnMap.tsx` (la riga d'aiuto), `i18n/` × 5, test.
+- **E3 — livello guida «Ricalca»**: la foto rimpicciolita
+  (`expo-image-manipulator`, già nell'app) come immagine semitrasparente
+  nella pagina della mappa, spostata e ingrandita con Sposta, una
+  trasparenza; mai mandata al server, tolta con «Disegna percorso».
+  `mapdraw/guide.ts` (nuovo), `mapdraw/GuideControls.tsx` (nuovo),
+  `map/messages.ts`, `map/mapPage.ts`, `map/MapView.tsx`,
+  `mapdraw/useMapCanvas.ts`, `mapdraw/DrawOnMap.tsx`, `i18n/` × 5, test
+  (`map/mapPageGuide.test.ts` nuovo).
+- **E4 — righello**: modo «Misura» (`CanvasMode` + `"measure"`): due tocchi,
+  la distanza in linea d'aria sulla mappa; non cambia il disegno.
+  `mapdraw/ruler.ts` (nuovo), `map/messages.ts`, `map/mapPage.ts`,
+  `mapdraw/useMapCanvas.ts`, `mapdraw/DrawOnMap.tsx`, `i18n/` × 5, test.
+- **E5 — cronologia «torna a»**: la lista dei passi (lo strumento di ogni
+  passo, dalla pila di Annulla di oggi) e «torna a» un passo; Ripeti
+  riporta avanti.
+  `mapdraw/history.ts` (nuovo), `mapdraw/HistorySheet.tsx` (nuovo),
+  `mapdraw/useMapCanvas.ts`, `mapdraw/DrawOnMap.tsx`, `i18n/` × 5, test.
+
+Non tocca `RoutePanel.tsx` (nella 540 E2) né `CanvasTop.tsx` (nella #1941
+di 540 B4). La foto resta libera (scelta 1): niente cambio in
+`canvasRequest.anchorable`. Schermate all'utente prima di ogni PR con
+qualcosa di nuovo da vedere (turno di simulatore dal Coordinatore).
+
+Dopo le scelte: la lista dei file al Coordinatore prima del codice
+(`RoutePanel.tsx` è anche nella 540 E2; `CanvasTop.tsx` è nella #1941 di
+540 B4), le schermate all'utente prima della PR (turno di simulatore dal
+Coordinatore).
+
+### Parte E — esito di E1, E2, E3 (2026-12-05)
+
+- **E1 — magnete**: PR #1973, in `main` (edc5d883). «Magnete: Fedele /
+  Normale / Strade» (`fit` 0,3 / 0,6 / 1,0) sotto la mappa quando c'è un
+  disegno da agganciare; cambiarlo riaggancia tutto. Viaggia dentro
+  `anchoring`, così `App.tsx` resta fuori. Prova al simulatore: Strade
+  38% → Fedele 46%; sì dell'utente.
+- **E2 — spostare un angolo**: PR #1997, in `main` (4fad3916). Con
+  «Sposta», il dito fermo su un angolo di una linea a tocchi sposta solo
+  quell'angolo; i lati restano dritti e la linea resta a tocchi. La pagina
+  della mappa lo mostra dal vivo (`cornered` accanto a `bendable`). Foto
+  approvate dall'utente.
+- **E3 — «Ricalca una foto»**: PR #2011, in `main` (8eb00c7e); testi e foto
+  approvati dall'utente il 2026-12-05. Sotto gli strumenti di «Disegna
+  sulla mappa»: si sceglie una foto dalla libreria, rimpicciolita a 1024 px
+  (JPEG 0,7, in base64) e messa in mezzo alla mappa, semitrasparente,
+  larga quanto la distanza / π (fra 100 m e 30 km). Finché si posiziona
+  («Sposta la foto» / «Fatto») un dito la trascina e due la ridimensionano
+  (al massimo ×5 o ÷5 per gesto); poi le dita disegnano sopra.
+  «Leggera / Media / Forte» = opacità 0,3 / 0,5 / 0,75. «Togli la foto», e
+  «Disegna il percorso» la toglie sempre prima di chiedere: non lascia mai
+  il telefono. Nella pagina è una sorgente `image` di MapLibre con un
+  livello `raster` sotto il disegno. Una riga in `App.tsx`
+  (`guide={mapDraw.guide}`), approvata. Il ridimensionamento con due dita
+  è provato solo nei test.
+- **Scelte tecniche di E3** (decise dall'agente su delega dell'utente, voce
+  in `DECISIONS.md` sotto ADR-0300): un modo «posiziona» a parte invece di
+  mescolare la foto con «Sposta» della figura (le dita non spostano mai le
+  due cose insieme); la guida vive in `useMapCanvas` e arriva alla pagina
+  dentro il canvas (`canvas.guide`); la larghezza iniziale come un cerchio
+  della distanza scelta.
+- **Restano**: E4 righello, E5 cronologia «torna a» (liste file al
+  Coordinatore prima del codice); OTA dopo il 35 e prova sul telefono.
+- **Lista di E4 — righello** (al Coordinatore il 2026-12-05, prima del
+  codice): `CanvasMode` + `"measure"`, quinto segmento «Misura»; due tocchi
+  sulla mappa, linea tratteggiata fra i due punti e la distanza in linea
+  d'aria scritta dalla pagina accanto alla linea (testo già formattato
+  dall'app, km o miglia); un terzo tocco ricomincia; non cambia il disegno
+  né Annulla. La misura viaggia nel canvas come la guida, così `App.tsx`
+  resta fuori. File: `mapdraw/ruler.ts` (nuovo), `map/messages.ts`,
+  `map/mapPage.ts`, `map/MapView.tsx`, `mapdraw/useMapCanvas.ts`,
+  `mapdraw/DrawOnMap.tsx`, `i18n/` it de es fr (nel blocco della E), test
+  nuovi `map/mapPageRuler.test.ts`, `mapdraw/ruler.test.ts`,
+  `mapdraw/DrawOnMapRuler.test.tsx`. `mapPage.ts` e `MapView.tsx` sono
+  anche nella 557 F: si parte dopo il suo merge, o si unisce `main` prima
+  della PR.

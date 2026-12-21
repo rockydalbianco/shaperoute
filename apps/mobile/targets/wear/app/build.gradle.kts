@@ -46,6 +46,8 @@ android {
         compose = true
     }
 
+    sourceSets["main"].java.srcDir(rootDir.resolve("phone/protocol"))
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -62,6 +64,8 @@ dependencies {
     implementation("androidx.wear.compose:compose-material3:1.5.0")
     implementation("androidx.health:health-services-client:1.1.0")
     implementation("androidx.wear:wear-ongoing:1.1.0")
+    // The Data Layer to MuW on the phone (part A3; approved 2026-12-01).
+    implementation("com.google.android.gms:play-services-wearable:19.0.0")
     testImplementation(kotlin("test"))
 }
 
@@ -84,7 +88,38 @@ val copySharedAssets by tasks.registering(Sync::class) {
     into(sharedAssets)
 }
 android.sourceSets["main"].assets.srcDir(sharedAssets)
-tasks.named("preBuild") { dependsOn(copySharedAssets) }
+
+// The routes to try the guide with (part B2): the phone's routes of the
+// Apple Watch's routes.json, in the debug build only. The release build has
+// none: its routes come from the phone.
+val tryAssets = layout.buildDirectory.dir("generated/tryAssets")
+val copyTryRoutes by tasks.registering(Sync::class) {
+    from(watchDir.resolve("Core/Fixtures/routes.json")) { rename { "try-routes.json" } }
+    into(tryAssets)
+}
+android.sourceSets["debug"].assets.srcDir(tryAssets)
+
+// The brand yellow, the route's colour, read from the app's tokens
+// (src/theme/tokens.ts, `accent`) at each build: no colour by hand here.
+val brandRes = layout.buildDirectory.dir("generated/brandRes")
+val brandColors by tasks.registering {
+    val tokens = rootDir.resolve("../../src/theme/tokens.ts")
+    inputs.file(tokens)
+    outputs.dir(brandRes)
+    doLast {
+        val accent = Regex("""accent:\s*"(#[0-9A-Fa-f]{6})"""").find(tokens.readText())?.groupValues?.get(1)
+            ?: error("no accent in ${tokens.path}")
+        val file = brandRes.get().file("values/brand.xml").asFile
+        file.parentFile.mkdirs()
+        file.writeText(
+            "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" +
+                "<!-- Generated from src/theme/tokens.ts by app/build.gradle.kts. -->\n" +
+                "<resources>\n    <color name=\"route\">$accent</color>\n</resources>\n",
+        )
+    }
+}
+android.sourceSets["main"].res.srcDir(brandRes)
+tasks.named("preBuild") { dependsOn(copySharedAssets, copyTryRoutes, brandColors) }
 
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()

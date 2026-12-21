@@ -6,8 +6,9 @@ import { addToFeedEntries } from "./addToFeedEntries";
 // the one of before.
 
 test("off, or left out: the list is the one of before", () => {
-  // «Gym workout» (TASK-484) and «Workout plan» (TASK-485) are always last.
-  const before = ["record", "done", "photos", "file", "gym", "plan"];
+  // «Gym workout» (TASK-484), «Workout plan» (TASK-485) and «Stretching
+  // routine» (TASK-466 EB) are always last.
+  const before = ["record", "done", "photos", "file", "gym", "plan", "routine"];
   expect(
     addToFeedEntries({ record: true, filePicker: true }).map(({ id }) => id),
   ).toEqual(before);
@@ -28,6 +29,7 @@ test("on: «Sleep» comes after «From a file», with what it publishes", () => 
     "sleep",
     "gym",
     "plan",
+    "routine",
   ]);
   expect(entries[4]).toEqual({
     id: "sleep",
@@ -44,5 +46,6 @@ test("on, with nothing else ready: after «Photos only»", () => {
     "sleep",
     "gym",
     "plan",
+    "routine",
   ]);
 });

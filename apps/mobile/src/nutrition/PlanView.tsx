@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { gymStyles } from "../gym/gymStyles";
 import { t, tLater } from "../i18n";
+import { appLanguage } from "../i18n/language";
 import { useLanguage } from "../i18n/useLanguage";
 import {
   color,
@@ -14,6 +15,7 @@ import {
   space,
 } from "../theme/tokens";
 import { Tap } from "../ui/Tap";
+import { useUnits } from "../units/useUnits";
 import { AddFoodSheet, NutritionSheet } from "./AddFoodSheet";
 import { plannedIntake } from "./intake";
 import { type LocalDay, type Weekday, weekdayOf, WEEKDAYS } from "./localDay";
@@ -26,6 +28,8 @@ import {
   withoutPortion,
   withPortion,
 } from "./plan";
+import { SHOPPING_LIST_ON } from "./shoppingListOn";
+import { ShoppingSheet } from "./ShoppingSheet";
 import { copyPlanDay, useNutrition, writePlanDay } from "./useNutrition";
 
 // In English; shown with t() in the app's language. The names the
@@ -43,6 +47,13 @@ const DAYS: { readonly [D in Weekday]: string } = {
 /** «Mon», in the app's language. */
 export function weekdayName(weekday: Weekday): string {
   return t(DAYS[weekday]);
+}
+
+/** «Monday», in the app's language, for a screen reader: «Mon» is read as
+ * written (TASK-541). 1 January 2024 was a Monday. */
+export function weekdayWord(weekday: Weekday): string {
+  const date = new Date(2024, 0, 1 + WEEKDAYS.indexOf(weekday));
+  return date.toLocaleDateString(appLanguage(), { weekday: "long" });
 }
 
 type Props = {
@@ -67,6 +78,8 @@ export function PlanView({ today }: Props) {
   const [open, setOpen] = useState<Open | null>(null);
   const [shown, setShown] = useState<Open>({ meal: "breakfast", index: null });
   const [copying, setCopying] = useState(false);
+  const [shopping, setShopping] = useState(false);
+  const units = useUnits();
 
   const meals = nutrition.plan[weekday];
   const planned = plannedIntake(nutrition.plan, weekday);
@@ -109,6 +122,7 @@ export function PlanView({ today }: Props) {
             style={[styles.day, day === weekday && styles.dayOn]}
             onPress={() => setWeekday(day)}
             accessibilityRole="button"
+            accessibilityLabel={weekdayWord(day)}
             accessibilityState={{ selected: day === weekday }}
             testID={`plan-day-${day}`}
           >
@@ -117,7 +131,11 @@ export function PlanView({ today }: Props) {
         ))}
       </View>
       <View style={styles.head}>
-        <Text style={styles.title} accessibilityRole="header">
+        <Text
+          style={styles.title}
+          accessibilityRole="header"
+          accessibilityLabel={weekdayWord(weekday)}
+        >
           {weekdayName(weekday)}
         </Text>
         <Text style={styles.total} testID="plan-kcal">
@@ -146,6 +164,16 @@ export function PlanView({ today }: Props) {
           <Text style={gymStyles.buttonText}>{t("Copy this day to…")}</Text>
         </Tap>
       )}
+      {SHOPPING_LIST_ON && (
+        <Tap
+          style={[gymStyles.button, styles.copy]}
+          onPress={() => setShopping(true)}
+          accessibilityRole="button"
+          testID="plan-shopping"
+        >
+          <Text style={gymStyles.buttonText}>{t("Shopping list")}</Text>
+        </Tap>
+      )}
       <Text style={styles.small}>
         {t("This is the plan you write. MuW never changes it.")}
       </Text>
@@ -160,6 +188,16 @@ export function PlanView({ today }: Props) {
         onRemove={remove}
         onClose={() => setOpen(null)}
       />
+      {SHOPPING_LIST_ON && (
+        <ShoppingSheet
+          visible={shopping}
+          plan={nutrition.plan}
+          today={today}
+          language={language}
+          units={units}
+          onClose={() => setShopping(false)}
+        />
+      )}
       <NutritionSheet
         visible={copying}
         onClose={() => setCopying(false)}

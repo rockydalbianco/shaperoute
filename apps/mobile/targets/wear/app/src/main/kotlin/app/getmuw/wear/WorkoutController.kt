@@ -11,12 +11,19 @@ import androidx.health.services.client.data.DataType
 import androidx.health.services.client.data.ExerciseConfig
 import androidx.health.services.client.data.ExerciseLapSummary
 import androidx.health.services.client.data.ExerciseUpdate
+import androidx.health.services.client.data.LocationAccuracy
+import androidx.health.services.client.data.LocationData
 import androidx.health.services.client.endExercise
 import androidx.health.services.client.getCapabilities
 import androidx.health.services.client.pauseExercise
 import androidx.health.services.client.resumeExercise
 import androidx.health.services.client.startExercise
+import app.getmuw.wear.core.LatLon
+import app.getmuw.wear.core.TrackFixPoint
+import app.getmuw.wear.core.TrackLog
+import app.getmuw.wear.core.WatchTrack
 import app.getmuw.wear.core.WatchCommand
+import app.getmuw.wear.core.WatchRoute
 import app.getmuw.wear.core.WatchPaces
 import app.getmuw.wear.core.WatchSport
 import app.getmuw.wear.core.WatchSports
@@ -62,6 +69,16 @@ object WorkoutController {
     private var workout: Workout? = null
     private val paces = WatchPaces()
     private var appContext: Context? = null
+    private var route: WatchRoute? = null
+
+    /** The fixes and pauses of the workout, for the track to the phone (part B3). */
+    private var log = TrackLog()
+
+    /** When the clock first ran, milliseconds since 1970. */
+    private var startedAtMs = 0L
+
+    /** Milliseconds since 1970 now. */
+    private fun epochMs(): Long = System.currentTimeMillis()
 
     /** Health Services' calls, one after the other on the main thread. */
     private val scope = MainScope()
@@ -76,14 +93,17 @@ object WorkoutController {
 
     fun paces(): WatchPaces = paces
 
-    /** The countdown, then the exercise. */
-    fun start(context: Context, sport: WatchSport) {
+    /** The countdown, then the exercise; along `route` when there is one
+     * (part B2), with the guide from the end of the countdown. */
+    fun start(context: Context, sport: WatchSport, route: WatchRoute? = null) {
         if (state.value.phase != WorkoutPhase.READY) return
         appContext = context.applicationContext
+        this.route = route
         val next = Workout(sport.activity)
         next.apply(WorkoutEvent.START, now())
         workout = next
         paces.clear()
+        log = TrackLog()
         state.value = WorkoutUi(
             phase = next.phase, sport = sport, countdown = COUNTDOWN_S, units = state.value.units,
         )
@@ -100,7 +120,9 @@ object WorkoutController {
                 countDown(left - 1)
             } else {
                 current.apply(WorkoutEvent.COUNTDOWN_DONE, now())
+                startedAtMs = epochMs()
                 state.value = state.value.copy(phase = current.phase, countdown = 0)
+                route?.let { followed -> appContext?.let { GuideSession.start(it, followed) } }
                 startExercise()
             }
         }, 1000)
@@ -125,6 +147,8 @@ object WorkoutController {
                 add(DataType.HEART_RATE_BPM_STATS)
                 add(DataType.CALORIES_TOTAL)
                 if (sport.gps) add(DataType.DISTANCE_TOTAL)
+                // The fixes the guide follows (part B2) and the track keeps (B3).
+                if (sport.gps) add(DataType.LOCATION)
             }.filter { it in supported }.toSet()
             val config = ExerciseConfig.builder(type)
                 .setDataTypes(wanted)
@@ -155,11 +179,66 @@ object WorkoutController {
                     }
                 }
             }
-            if (command == WatchCommand.END) {
-                context.stopService(Intent(context, WorkoutService::class.java))
+            when (command) {
+                WatchCommand.PAUSE -> log.pause(epochMs())
+                WatchCommand.RESUME -> log.resume(epochMs())
+                else -> Unit
+            }
+            when (command) {
+                WatchCommand.END -> {
+                    sendTrack(context)
+                    GuideSession.stop()
+                    context.stopService(Intent(context, WorkoutService::class.java))
+                }
+                // The clock on the face stops and goes on with the workout's.
+                WatchCommand.PAUSE, WatchCommand.RESUME -> context.startService(
+                    Intent(context, WorkoutService::class.java)
+                        .setAction(WorkoutService.ACTION_CLOCK)
+                        .putExtra(WorkoutService.PAUSED, command == WatchCommand.PAUSE),
+                )
+                WatchCommand.START -> Unit
             }
         }
         state.value = state.value.copy(phase = current.phase, tick = state.value.tick + 1)
+    }
+
+    /** The units the runner chose on the phone (part A3): kept for the
+     * next workouts too. */
+    fun setUnits(units: WatchUnits) {
+        state.value = state.value.copy(units = units)
+    }
+
+    /** A fix of the running workout: kept for the track and, along a
+     * route, followed by the guide. From Health Services, or by hand in the
+     * debug build (TryFixReceiver). */
+    fun onFix(context: Context, fix: LatLon, bearingDeg: Double?, accuracyM: Double?, atMs: Long, altitudeM: Double? = null) {
+        if (workout?.phase != WorkoutPhase.RUNNING) return
+        log.add(TrackFixPoint(fix, atMs, accuracyM, altitudeM))
+        if (GuideSession.active) GuideSession.onFix(context, fix, bearingDeg, accuracyM, atMs.toDouble())
+    }
+
+    /** The finished workout to the phone, as the Apple Watch's file. */
+    private fun sendTrack(context: Context) {
+        val current = workout ?: return
+        val sport = state.value.sport ?: return
+        if (startedAtMs == 0L) return
+        val ui = state.value
+        val track = log.track(
+            activity = sport.activity,
+            startedAtMs = startedAtMs,
+            endedAtMs = epochMs(),
+            status = if (GuideSession.ui.value.screen.mode == app.getmuw.wear.core.guide.GuideScreen.Mode.ARRIVED) {
+                WatchTrack.Status.ARRIVED
+            } else {
+                WatchTrack.Status.STOPPED
+            },
+            route = route,
+            distanceM = ui.distanceM,
+            movingMs = current.movingMs(now()),
+            kcal = ui.kcal.takeIf { it > 0 },
+            heartAvgBpm = ui.heartAvgBpm,
+        )
+        PhoneLink.sendTrack(context, track)
     }
 
     /** The summary seen: ready for the next workout. */
@@ -167,6 +246,8 @@ object WorkoutController {
         val current = workout ?: return
         if (current.apply(WorkoutEvent.RESET, now())) {
             workout = null
+            route = null
+            GuideSession.stop()
             state.value = WorkoutUi(units = state.value.units)
         }
     }
@@ -189,6 +270,24 @@ object WorkoutController {
                 if (average > 0) next = next.copy(heartAvgBpm = Math.round(average).toInt())
             }
             state.value = next.copy(tick = next.tick + 1)
+            if (current.phase == WorkoutPhase.RUNNING && !GuideSession.fixesByHand) {
+                val context = appContext ?: return
+                // Health Services dates a point from the boot: to 1970 here.
+                val bootMs = epochMs() - SystemClock.elapsedRealtime()
+                for (point in metrics.getData(DataType.LOCATION)) {
+                    val location: LocationData = point.value
+                    val accuracy = (point.accuracy as? LocationAccuracy)?.horizontalPositionErrorMeters
+                    onFix(
+                        context,
+                        LatLon(location.latitude, location.longitude),
+                        // Health Services gives -1 when the GPS has no course.
+                        location.bearing.takeIf { it >= 0 },
+                        accuracy?.takeIf { it > 0 },
+                        bootMs + point.timeDurationFromBoot.toMillis(),
+                        location.altitude.takeIf { it.isFinite() && it != -1.0 },
+                    )
+                }
+            }
         }
 
         override fun onLapSummaryReceived(lapSummary: ExerciseLapSummary) = Unit

@@ -1,6 +1,16 @@
-import { isPhotoPost } from "@shaperoute/shared-types";
-import { type ReactNode, type Ref, useRef, useState } from "react";
-import { Image, type ImageSourcePropType, StyleSheet, Text, View } from "react-native";
+import { isPhotoPost, RECIPE_SOURCE } from "@shaperoute/shared-types";
+
+import { isTrackless } from "../activities/snow";
+import { type ReactNode, type Ref, useEffect, useRef, useState } from "react";
+import {
+  Animated,
+  Easing,
+  Image,
+  type ImageSourcePropType,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 
 import { t, tPlural } from "../i18n";
 import { postOfFeed } from "../messages/messagePost";
@@ -19,11 +29,18 @@ import {
   space,
 } from "../theme/tokens";
 import { Tap } from "../ui/Tap";
+import { useReduceMotion } from "../ui/useReduceMotion";
 import type { ShownPost } from "./feedPosts";
 import { PostReactions, type PostReactionsHandle, type RowBox } from "./PostReactions";
 import { usePostLink } from "./postLink";
 import { PostShareSheet, usePostReader, usePostSendable } from "./PostShareSheet";
 import { isSleepPost } from "./sleepPost";
+
+/** A member's recipe posted (TASK-564 part C2): «Share» only sends it to a
+ * friend. The shared type of a post's `source` names only a run's. */
+function isRecipePost(post: { source?: string | null }): boolean {
+  return post.source === RECIPE_SOURCE;
+}
 
 /** The actions' icons, from Lucide (ISC, assets/ui/icons/LICENSE-lucide.txt)
  * as the bar's are (TASK-444): white, coloured by `tintColor`. Emoji in
@@ -54,6 +71,28 @@ export function postOfDrawing({ drawing }: Pick<ShownPost, "drawing">): PostRun 
     ...(drawing.activity === undefined ? {} : { activity: drawing.activity }),
     ...(drawing.rotation_deg == null ? {} : { rotationDeg: drawing.rotation_deg }),
   };
+}
+
+/** What «Photo with track» needs from a post (TASK-525, ADR-0422): who ran
+ * it, written on the photo, and the run, made when it is touched. */
+export type TrackPhotoOf = { username: string; run: () => PostRun };
+
+/**
+ * Whether «Share» offers «Photo with track» on `post`, and for whom: a post
+ * with a line, one's own always; another's only while its owner leaves
+ * «Photos of my activities» on (`track_photo`, the user's choices of
+ * 2026-11-29: «Everyone» and «Followers» posts alike). Who sees the post at
+ * all is already the Feed's rule. The run is made only when it is touched.
+ */
+export function trackPhotoOf(post: ShownPost, mine: boolean): TrackPhotoOf | null {
+  const { drawing } = post;
+  if (drawing.track_preview.length < 2 || isTrackless(drawing.activity)) {
+    return null;
+  }
+  if (!mine && drawing.track_photo !== true) {
+    return null;
+  }
+  return { username: drawing.author.username, run: () => postOfDrawing(post) };
 }
 
 type Props = {
@@ -102,6 +141,8 @@ export function PostActions({ post, mine, onEditRun, reactionsHandle }: Props) {
   const [sharing, setSharing] = useState(false);
   const [shared, setShared] = useState(false);
   const sendable = usePostSendable();
+  const recipe = isRecipePost(post.drawing);
+  const trackPhoto = trackPhotoOf(post, mine);
   // «Share link» (TASK-455 part E): only on a post the API says has a link,
   // and on none of one's own once «Links to my posts» is off.
   const link = usePostLink(post.drawing, mine, usePostReader());
@@ -120,6 +161,7 @@ export function PostActions({ post, mine, onEditRun, reactionsHandle }: Props) {
   const reactionsReady = reactions.status === "ready";
   const reaction = reactionsReady ? reactions.mine : null;
   const reactionCount = reactionsReady ? reactions.total : 0;
+  const beat = useReactionBeat(reaction, reactionsReady);
 
   function onLike() {
     // Nobody signed in, an API without reactions, no answer yet: no bar.
@@ -137,9 +179,17 @@ export function PostActions({ post, mine, onEditRun, reactionsHandle }: Props) {
       <View ref={row} style={styles.actions} collapsable={false} testID="feed-actions">
         <Action
           icon={ICONS.like}
+          // The heart in red on every post (TASK-523 F2, the user's choice
+          // of 2026-12-02); one's own reaction comes in its place with a beat.
+          iconColour={color.hue.red}
           mark={
             reaction === null ? undefined : (
-              <ReactionMark kind={reaction} side={ICON_SIZE} />
+              <Animated.View
+                style={{ transform: [{ scale: beat }] }}
+                testID="post-like-beat"
+              >
+                <ReactionMark kind={reaction} side={ICON_SIZE} />
+              </Animated.View>
             )
           }
           label={`${t("Like")}${reactionCount > 0 ? ` · ${reactionCount}` : ""}`}
@@ -176,7 +226,12 @@ export function PostActions({ post, mine, onEditRun, reactionsHandle }: Props) {
             of sleep the same (TASK-467 part E). */}
         {!isPhotoPost(post.drawing) &&
           !isSleepPost(post.drawing) &&
-          (mine || sendable || link !== null) && (
+          // A member's recipe is only sent to a friend (TASK-564, the user's
+          // choice 4): it has no line for a poster, a link or a photo, so
+          // without the messages there is no «Share», on one's own too.
+          (recipe
+            ? sendable
+            : mine || sendable || link !== null || trackPhoto !== null) && (
             <Action
               icon={ICONS.share}
               label={t("Share")}
@@ -225,8 +280,9 @@ export function PostActions({ post, mine, onEditRun, reactionsHandle }: Props) {
         <PostShareSheet
           visible={sharing}
           post={postOfFeed(post.drawing)}
-          poster={mine ? () => postOfDrawing(post) : undefined}
-          link={link}
+          poster={mine && !recipe ? () => postOfDrawing(post) : undefined}
+          link={recipe ? null : link}
+          trackPhoto={recipe ? null : trackPhoto}
           onClose={() => setSharing(false)}
         />
       )}
@@ -234,9 +290,59 @@ export function PostActions({ post, mine, onEditRun, reactionsHandle }: Props) {
   );
 }
 
+/** How much the reaction grows on its beat, and how long each half lasts. */
+export const BEAT_SCALE = 1.18;
+export const BEAT_MS = 160;
+
+/**
+ * The beat of one's own reaction when it changes (TASK-523 F2): it grows and
+ * goes back, as a heart beats. Not when the card's reactions come with one
+ * already left (`ready`: they have been read), and never with «Reduce
+ * Motion».
+ */
+function useReactionBeat(kind: string | null, ready: boolean): Animated.Value {
+  const still = useReduceMotion();
+  const [scale] = useState(() => new Animated.Value(1));
+  // What was read first, then each one left; undefined until read.
+  const seen = useRef<string | null | undefined>(undefined);
+  useEffect(() => {
+    if (!ready) {
+      return undefined;
+    }
+    if (seen.current === undefined || seen.current === kind) {
+      seen.current = kind;
+      return undefined;
+    }
+    seen.current = kind;
+    if (kind === null || still) {
+      scale.setValue(1);
+      return undefined;
+    }
+    const beating = Animated.sequence([
+      Animated.timing(scale, {
+        toValue: BEAT_SCALE,
+        duration: BEAT_MS,
+        easing: Easing.out(Easing.quad),
+        useNativeDriver: true,
+      }),
+      Animated.timing(scale, {
+        toValue: 1,
+        duration: BEAT_MS,
+        easing: Easing.in(Easing.quad),
+        useNativeDriver: true,
+      }),
+    ]);
+    beating.start();
+    return () => beating.stop();
+  }, [kind, ready, scale, still]);
+  return scale;
+}
+
 type ActionProps = {
   /** Drawn over the word, hidden from a screen reader: the word says it. */
   icon: ImageSourcePropType;
+  /** The icon's colour where it has one of its own; the text's if not. */
+  iconColour?: string;
   /** Drawn in place of the icon, in its box: one's own reaction on «Like». */
   mark?: ReactNode;
   label: string;
@@ -255,6 +361,7 @@ type ActionProps = {
 
 function Action({
   icon,
+  iconColour,
   mark,
   label,
   spoken = label,
@@ -280,7 +387,11 @@ function Action({
       {mark === undefined ? (
         <Image
           source={icon}
-          style={[styles.icon, strong && styles.iconStrong]}
+          style={[
+            styles.icon,
+            iconColour !== undefined && { tintColor: iconColour },
+            strong && styles.iconStrong,
+          ]}
           accessible={false}
           importantForAccessibility="no"
           testID={`${testID}-icon`}

@@ -34,6 +34,10 @@ type Props = {
   /** The fake fetch of the tests. */
   fetchFn?: typeof fetch;
   apiKey?: string | null;
+  /** Opened from elsewhere (the page's «⋯», TASK-537): no «…» of its own;
+   * the reasons show while true, `onClosed` when they go. */
+  opened?: boolean;
+  onClosed?: () => void;
 };
 
 /**
@@ -49,9 +53,22 @@ export function GroupReport({
   onSessionEnded,
   fetchFn,
   apiKey,
+  opened,
+  onClosed,
 }: Props) {
   const [step, setStep] = useState<Step>({ kind: "closed" });
-  const close = () => setStep({ kind: "closed" });
+  const close = () => {
+    setStep({ kind: "closed" });
+    onClosed?.();
+  };
+  // Opened from elsewhere: the reasons, once each time it is opened.
+  const [wasOpened, setWasOpened] = useState(opened);
+  if (opened !== wasOpened) {
+    setWasOpened(opened);
+    if (opened === true) {
+      setStep({ kind: "reasons" });
+    }
+  }
 
   function reportFor(reason: ReportReason) {
     setStep({ kind: "sending" });
@@ -72,17 +89,19 @@ export function GroupReport({
 
   return (
     <>
-      <Tap
-        style={styles.more}
-        onPress={() => setStep({ kind: "reasons" })}
-        accessibilityRole="button"
-        accessibilityLabel={t("More")}
-        accessibilityHint={t("Report")}
-        hitSlop={space.sm}
-        testID="group-report"
-      >
-        <Text style={styles.moreText}>…</Text>
-      </Tap>
+      {opened === undefined && (
+        <Tap
+          style={styles.more}
+          onPress={() => setStep({ kind: "reasons" })}
+          accessibilityRole="button"
+          accessibilityLabel={t("More")}
+          accessibilityHint={t("Report")}
+          hitSlop={space.sm}
+          testID="group-report"
+        >
+          <Text style={styles.moreText}>…</Text>
+        </Tap>
+      )}
       <SheetModal visible={step.kind !== "closed"} onRequestClose={close}>
         <Pressable
           style={styles.backdrop}

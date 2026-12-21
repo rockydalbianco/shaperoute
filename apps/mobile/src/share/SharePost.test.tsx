@@ -15,7 +15,7 @@ import { captureRef } from "react-native-view-shot";
 import { ActivitiesContext, useActivitiesDoor } from "../activities/activitiesDoor";
 import type { StravaActivity, StravaOutcome } from "../api/strava";
 import { StravaContext, type StravaState } from "../strava/useStrava";
-import { lookColours } from "./postLook";
+import { groundHex } from "./postStyle";
 import type { PostRun } from "./postRun";
 import { SharePost, SharePostButton } from "./SharePost";
 import { MAX_STICKERS, POST_EMOJI } from "./stickers";
@@ -103,6 +103,21 @@ beforeEach(() => {
   keepPost.mockClear();
 });
 
+/** Opens a tool's panel under the picture (TASK-529). */
+async function tool(name: string) {
+  await fireEvent.press(screen.getByTestId(`share-tool-${name}`));
+}
+
+/** The yellow «Share» at the foot of the page (TASK-529). */
+function shareButton() {
+  return within(screen.getByTestId("post-actions")).getByRole("button");
+}
+
+/** The picture as it is drawn now. */
+function picture() {
+  return within(screen.getByTestId("post-image"));
+}
+
 describe("the post", () => {
   it("shows the title, the drawing, and every result", async () => {
     await shown(<SharePost run={RUN} onClose={() => {}} />);
@@ -116,22 +131,23 @@ describe("the post", () => {
 
   it("drops a result turned off, and brings it back", async () => {
     await shown(<SharePost run={RUN} onClose={() => {}} />);
+    await tool("numbers");
     const pace = screen.getByRole("checkbox", { name: "Pace" });
     expect(pace).toBeChecked();
     await fireEvent.press(pace);
-    expect(screen.queryByText("5:25 /km")).toBeNull();
+    expect(picture().queryByText("5:25 /km")).toBeNull();
     expect(screen.getByRole("checkbox", { name: "Pace" })).not.toBeChecked();
     await fireEvent.press(screen.getByRole("checkbox", { name: "Pace" }));
-    expect(screen.getByText("5:25 /km")).toBeOnTheScreen();
+    expect(picture().getByText("5:25 /km")).toBeOnTheScreen();
     await screen.findByText("Send to Strava");
   });
 
-  it("offers the animals in «Character», in «Edit video», none chosen when the post opens (TASK-408)", async () => {
+  it("offers the animals in the video's «Character», none chosen when the post opens (TASK-408)", async () => {
     await shown(<SharePost run={RUN} onClose={() => {}} />);
     expect(screen.queryByText("Character")).toBeNull();
-    expect(screen.getByText("Night · No animal")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByTestId("edit-video-open"));
-    expect(screen.getByText("Character")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("share-format-video"));
+    // A tool of the video's own since TASK-529 part B3.
+    await tool("character");
     expect(screen.getByRole("radio", { name: "No animal" })).toBeChecked();
     for (const name of ["Horse", "White horse", "Stag", "Fox", "Shiba Inu", "Alpaca"]) {
       expect(screen.getByRole("radio", { name })).not.toBeChecked();
@@ -139,8 +155,6 @@ describe("the post", () => {
     await fireEvent.press(screen.getByRole("radio", { name: "Fox" }));
     expect(screen.getByRole("radio", { name: "Fox" })).toBeChecked();
     expect(screen.getByRole("radio", { name: "No animal" })).not.toBeChecked();
-    await fireEvent.press(screen.getByTestId("edit-video-done"));
-    expect(screen.getByText("Night · Fox")).toBeOnTheScreen();
     await screen.findByText("Send to Strava");
   });
 
@@ -153,6 +167,7 @@ describe("the post", () => {
 
   it("takes emoji, five at most, and lets one go when it is tapped", async () => {
     await shown(<SharePost run={RUN} onClose={() => {}} />);
+    await tool("emoji");
     for (const emoji of POST_EMOJI.slice(0, MAX_STICKERS + 1)) {
       await fireEvent.press(screen.getByRole("button", { name: `Add ${emoji}` }));
     }
@@ -175,6 +190,7 @@ describe("the post", () => {
 
   it("moves an emoji the finger drags, without taking it off", async () => {
     await shown(<SharePost run={RUN} onClose={() => {}} />);
+    await tool("emoji");
     await fireEvent.press(screen.getByRole("button", { name: "Add 🔥" }));
     const before = screen.getByTestId("post-sticker").props.style;
     const sticker = screen.getByTestId("post-sticker");
@@ -195,6 +211,7 @@ describe("the post", () => {
 
   it("lets VoiceOver take an emoji off", async () => {
     await shown(<SharePost run={RUN} onClose={() => {}} />);
+    await tool("emoji");
     await fireEvent.press(screen.getByRole("button", { name: "Add 🎉" }));
     await fireEvent(screen.getByTestId("post-sticker"), "accessibilityAction", {
       nativeEvent: { actionName: "activate" },
@@ -212,31 +229,36 @@ describe("the page's order (TASK-450)", () => {
     return place;
   }
 
-  it("has «Instagram» and «Export video» right under the post, before what dresses it", async () => {
+  it("has the formats on top, then the picture, its tools, Strava and «Share» at the foot (TASK-529)", async () => {
     await shown(<SharePost run={RUN} onClose={() => {}} />);
     await screen.findByText("Send to Strava");
     const order = [
+      "Poster",
+      "Video",
       "Heart in Trento",
-      "Instagram",
-      "Export video",
-      "Pick Instagram in the list: Story, Feed or Messages.",
-      "Style",
-      "Results",
-      "Add emoji",
-      "Edit video",
-      "Music",
+      "Colour",
+      "Line",
+      "Numbers",
+      "Title",
+      "Emoji",
       "Send to Strava",
+      "Share",
     ].map(placeOf);
     expect(order).toEqual([...order].sort((a, b) => a - b));
+    // No title over the page, no hint that says the obvious.
+    expect(screen.queryByText("Share your run")).toBeNull();
+    expect(
+      screen.queryByText("Pick Instagram in the list: Story, Feed or Messages."),
+    ).toBeNull();
   });
 
   it("says what went wrong under the buttons, not at the foot of the page", async () => {
     capture.mockRejectedValueOnce(new Error("no picture"));
     await shown(<SharePost run={RUN} onClose={() => {}} />);
-    await fireEvent.press(screen.getByRole("button", { name: "Instagram" }));
+    await fireEvent.press(shareButton());
     await screen.findByText("The picture could not be made. Try again.");
     expect(placeOf("The picture could not be made. Try again.")).toBeLessThan(
-      placeOf("Results"),
+      placeOf("Colour"),
     );
     await screen.findByText("Send to Strava");
   });
@@ -249,18 +271,55 @@ describe("the post's look (TASK-450)", () => {
       .backgroundColor;
   }
 
-  it("opens on «Yellow», and takes «Night» and «Day» from the row", async () => {
+  it("opens on yellow, and takes any ground from «Colour» (TASK-529)", async () => {
     await shown(<SharePost run={RUN} onClose={() => {}} />);
-    expect(screen.getByRole("radio", { name: "Yellow" })).toBeChecked();
-    expect(ground()).toBe(lookColours("yellow").ground);
+    expect(ground()).toBe(groundHex("yellow"));
+    await tool("colour");
+    expect(screen.getByTestId("share-ground-yellow")).toBeChecked();
 
-    await fireEvent.press(screen.getByRole("radio", { name: "Night" }));
-    expect(screen.getByRole("radio", { name: "Night" })).toBeChecked();
-    expect(screen.getByRole("radio", { name: "Yellow" })).not.toBeChecked();
-    expect(ground()).toBe(lookColours("night").ground);
+    await fireEvent.press(screen.getByTestId("share-ground-night"));
+    expect(screen.getByTestId("share-ground-night")).toBeChecked();
+    expect(screen.getByTestId("share-ground-yellow")).not.toBeChecked();
+    expect(ground()).toBe(groundHex("night"));
 
-    await fireEvent.press(screen.getByRole("radio", { name: "Day" }));
-    expect(ground()).toBe(lookColours("day").ground);
+    await fireEvent.press(screen.getByTestId("share-ground-purple"));
+    expect(ground()).toBe(groundHex("purple"));
+    await screen.findByText("Send to Strava");
+  });
+
+  it("dims the lines that would not show on the ground, and keeps one that does", async () => {
+    await shown(<SharePost run={RUN} onClose={() => {}} />);
+    await tool("colour");
+    // On yellow the yellow line and the white one do not show.
+    expect(screen.getByTestId("share-line-yellow")).toBeDisabled();
+    expect(screen.getByTestId("share-line-white")).toBeDisabled();
+    expect(screen.getByTestId("share-line-black")).toBeChecked();
+    // On «Night» the black one becomes white, as it would not show.
+    await fireEvent.press(screen.getByTestId("share-ground-night"));
+    expect(screen.getByTestId("share-line-black")).toBeDisabled();
+    expect(screen.getByTestId("share-line-white")).toBeChecked();
+    await fireEvent.press(screen.getByTestId("share-line-pink"));
+    expect(screen.getByTestId("share-line-pink")).toBeChecked();
+    await screen.findByText("Send to Strava");
+  });
+
+  it("draws the line as thick as «Line» says, and the title only with «Title» on", async () => {
+    await shown(<SharePost run={RUN} onClose={() => {}} />);
+    const height = () =>
+      StyleSheet.flatten(screen.getAllByTestId("post-drawing")[0].props.style)
+        .height as number;
+    const medium = height();
+    await tool("line");
+    await fireEvent.press(screen.getByTestId("share-thickness-thick"));
+    expect(height()).toBeGreaterThan(medium);
+
+    const title = screen.getByTestId("share-tool-title");
+    expect(title).toBeChecked();
+    await fireEvent.press(title);
+    expect(screen.getByTestId("share-tool-title")).not.toBeChecked();
+    expect(picture().queryByText("Heart in Trento")).toBeNull();
+    await fireEvent.press(screen.getByTestId("share-tool-title"));
+    expect(picture().getByText("Heart in Trento")).toBeOnTheScreen();
     await screen.findByText("Send to Strava");
   });
 
@@ -272,7 +331,7 @@ describe("the post's look (TASK-450)", () => {
       StyleSheet.hairlineWidth,
     );
     // The picture is made of the post alone: the edge is its parent's.
-    await fireEvent.press(screen.getByRole("button", { name: "Instagram" }));
+    await fireEvent.press(shareButton());
     await waitFor(() => expect(capture).toHaveBeenCalledTimes(1));
     const made = capture.mock.calls[0][0] as {
       current: { props: { testID?: string } };
@@ -283,8 +342,9 @@ describe("the post's look (TASK-450)", () => {
 
   it("is not kept with the post: the API gets what it always got", async () => {
     await shown(<SharePost run={RUN} onClose={() => {}} />);
-    await fireEvent.press(screen.getByRole("radio", { name: "Night" }));
-    await fireEvent.press(screen.getByRole("button", { name: "Instagram" }));
+    await tool("colour");
+    await fireEvent.press(screen.getByTestId("share-ground-night"));
+    await fireEvent.press(shareButton());
     await waitFor(() => expect(keepPost).toHaveBeenCalledTimes(1));
     expect(Object.keys(keepPost.mock.calls[0][1]).sort()).toEqual([
       "emoji",
@@ -298,7 +358,7 @@ describe("the post's look (TASK-450)", () => {
 describe("«Instagram»", () => {
   it("makes the picture of the post and opens the share sheet", async () => {
     await shown(<SharePost run={RUN} onClose={() => {}} />);
-    await fireEvent.press(screen.getByRole("button", { name: "Instagram" }));
+    await fireEvent.press(shareButton());
     await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
     expect(capture).toHaveBeenCalledWith(
       expect.objectContaining({ current: expect.anything() }),
@@ -313,7 +373,7 @@ describe("«Instagram»", () => {
   it("says so when the picture could not be made", async () => {
     capture.mockRejectedValueOnce(new Error("no view"));
     await shown(<SharePost run={RUN} onClose={() => {}} />);
-    await fireEvent.press(screen.getByRole("button", { name: "Instagram" }));
+    await fireEvent.press(shareButton());
     expect(
       await screen.findByText("The picture could not be made. Try again."),
     ).toBeOnTheScreen();
@@ -325,7 +385,9 @@ describe("Strava on the post", () => {
   it("sends the run with the emoji and the results shown as its text", async () => {
     const state = strava();
     await shown(<SharePost run={RUN} onClose={() => {}} />, state);
+    await tool("emoji");
     await fireEvent.press(screen.getByRole("button", { name: "Add 🔥" }));
+    await tool("numbers");
     await fireEvent.press(screen.getByRole("checkbox", { name: "Time" }));
     await fireEvent.press(
       await screen.findByRole("button", { name: "Send to Strava" }),
@@ -357,6 +419,7 @@ describe("Strava on the post", () => {
     const url = "https://www.strava.com/activities/7";
     const state = strava({ activity: { status: "sent", url } });
     await shown(<SharePost run={RUN} onClose={() => {}} />, state);
+    await tool("emoji");
     await fireEvent.press(screen.getByRole("button", { name: "Add 🏆" }));
     await fireEvent.press(
       await screen.findByRole("button", { name: "Update on Strava" }),
@@ -408,6 +471,7 @@ describe("Strava on the post", () => {
         activity: { status: "sent", url: "https://www.strava.com/activities/7" },
       }),
     );
+    await tool("numbers");
     for (const name of ["Distance", "Time"]) {
       await fireEvent.press(screen.getByRole("checkbox", { name }));
     }
@@ -451,13 +515,13 @@ test("«Share» opens the post of the run, and «Close» closes it", async () =>
     <SharePostButton makeRun={makeRun} />,
     strava({ status: { available: false, connected: false, athlete: null } }),
   );
-  expect(screen.queryByText("Share your run")).toBeNull();
+  expect(screen.queryByTestId("share-close")).toBeNull();
   expect(makeRun).not.toHaveBeenCalled();
   await fireEvent.press(screen.getByRole("button", { name: "Share" }));
   expect(makeRun).toHaveBeenCalledTimes(1);
-  expect(screen.getByText("Share your run")).toBeOnTheScreen();
+  expect(screen.getByTestId("share-close")).toBeOnTheScreen();
   await fireEvent.press(screen.getByRole("button", { name: "Close" }));
-  expect(screen.queryByText("Share your run")).toBeNull();
+  expect(screen.queryByTestId("share-close")).toBeNull();
 });
 
 describe("the post kept with the run (TASK-258)", () => {
@@ -473,9 +537,11 @@ describe("the post kept with the run (TASK-258)", () => {
 
   it("goes to the API once the share sheet has opened, as it is", async () => {
     await shown(<SharePost run={RUN} onClose={() => {}} />);
+    await tool("emoji");
     await fireEvent.press(screen.getByRole("button", { name: "Add 🔥" }));
+    await tool("numbers");
     await fireEvent.press(screen.getByRole("checkbox", { name: "Time" }));
-    await fireEvent.press(screen.getByRole("button", { name: "Instagram" }));
+    await fireEvent.press(shareButton());
     await waitFor(() => expect(keepPost).toHaveBeenCalledTimes(1));
     expect(keepPost).toHaveBeenCalledWith("run-1", {
       title: "Heart in Trento",
@@ -487,10 +553,11 @@ describe("the post kept with the run (TASK-258)", () => {
   it("goes to the API when the run is sent to Strava, and not when the picture fails", async () => {
     capture.mockRejectedValueOnce(new Error("no view"));
     await shown(<SharePost run={RUN} onClose={() => {}} />);
-    await fireEvent.press(screen.getByRole("button", { name: "Instagram" }));
+    await fireEvent.press(shareButton());
     await screen.findByText("The picture could not be made. Try again.");
     expect(keepPost).not.toHaveBeenCalled();
 
+    await tool("emoji");
     await fireEvent.press(screen.getByRole("button", { name: "Add ❤️" }));
     await fireEvent.press(
       await screen.findByRole("button", { name: "Send to Strava" }),
@@ -505,7 +572,7 @@ describe("the post kept with the run (TASK-258)", () => {
 
   it("is not kept before «Save»: the run has no key yet", async () => {
     await shown(<SharePost run={{ ...RUN, key: null }} onClose={() => {}} />);
-    await fireEvent.press(screen.getByRole("button", { name: "Instagram" }));
+    await fireEvent.press(shareButton());
     await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
     expect(keepPost).not.toHaveBeenCalled();
   });
@@ -515,10 +582,11 @@ describe("the post kept with the run (TASK-258)", () => {
     expect(screen.getAllByTestId("post-sticker")).toHaveLength(2);
     expect(screen.getByRole("button", { name: "🔥" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "🎉" })).toBeOnTheScreen();
+    await tool("numbers");
     expect(screen.getByRole("checkbox", { name: "Distance" })).toBeChecked();
     expect(screen.getByRole("checkbox", { name: "Time" })).not.toBeChecked();
     expect(screen.getByRole("checkbox", { name: "Pace" })).toBeChecked();
-    expect(screen.queryByText("28:10")).toBeNull();
+    expect(picture().queryByText("28:10")).toBeNull();
     await screen.findByText("Send to Strava");
   });
 
@@ -526,8 +594,71 @@ describe("the post kept with the run (TASK-258)", () => {
     // Too short for a pace: the kept «pace» has nothing to show.
     const short = { ...RUN, distanceM: 60, durationMs: 20_000, post: KEPT };
     await shown(<SharePost run={short} onClose={() => {}} />);
+    await tool("numbers");
     expect(screen.queryByRole("checkbox", { name: "Pace" })).toBeNull();
     expect(screen.getByRole("checkbox", { name: "Distance" })).toBeChecked();
     await screen.findByText("Send to Strava");
+  });
+});
+
+describe("the editor (TASK-529)", () => {
+  it("offers the climb only for a run that has one, on when the post opens", async () => {
+    const { unmount } = await shown(<SharePost run={RUN} onClose={() => {}} />);
+    await tool("numbers");
+    expect(screen.queryByRole("checkbox", { name: "Climb" })).toBeNull();
+    await screen.findByText("Send to Strava");
+    await unmount();
+
+    await shown(<SharePost run={{ ...RUN, climbM: 132 }} onClose={() => {}} />);
+    expect(picture().getByText("↑ 132 m")).toBeOnTheScreen();
+    await tool("numbers");
+    expect(screen.getByRole("checkbox", { name: "Climb" })).toBeChecked();
+    await screen.findByText("Send to Strava");
+  });
+
+  it("keeps the climb with the post when it is shared", async () => {
+    await shown(<SharePost run={{ ...RUN, climbM: 132 }} onClose={() => {}} />);
+    await fireEvent.press(shareButton());
+    await waitFor(() => expect(keepPost).toHaveBeenCalledTimes(1));
+    expect(keepPost.mock.calls[0][1].results).toEqual([
+      "distance",
+      "time",
+      "pace",
+      "climb",
+    ]);
+  });
+
+  it("opens and closes a tool's panel, one at a time", async () => {
+    await shown(<SharePost run={RUN} onClose={() => {}} />);
+    expect(screen.queryByTestId("share-panel-colour")).toBeNull();
+    await tool("colour");
+    expect(screen.getByTestId("share-panel-colour")).toBeOnTheScreen();
+    await tool("numbers");
+    expect(screen.queryByTestId("share-panel-colour")).toBeNull();
+    expect(screen.getByTestId("share-panel-numbers")).toBeOnTheScreen();
+    await tool("numbers");
+    expect(screen.queryByTestId("share-panel-numbers")).toBeNull();
+    await screen.findByText("Send to Strava");
+  });
+
+  it("shows the video's tools on «Video», and the poster's back on «Poster»", async () => {
+    await shown(<SharePost run={RUN} onClose={() => {}} />);
+    await fireEvent.press(screen.getByTestId("share-format-video"));
+    expect(screen.getByTestId("share-format-video")).toBeSelected();
+    expect(screen.queryByTestId("post-image")).toBeNull();
+    for (const name of ["colour", "style", "music", "emoji"]) {
+      expect(screen.getByTestId(`share-tool-${name}`)).toBeOnTheScreen();
+    }
+    expect(screen.queryByTestId("share-tool-line")).toBeNull();
+    await fireEvent.press(screen.getByTestId("share-format-poster"));
+    expect(screen.getByTestId("post-image")).toBeOnTheScreen();
+    await screen.findByText("Send to Strava");
+  });
+
+  it("has no formats nor tools for a workout at the gym: its tile and «Share»", async () => {
+    await shown(<SharePost run={{ ...RUN, activity: "gym" }} onClose={() => {}} />);
+    expect(screen.queryByTestId("share-formats")).toBeNull();
+    expect(screen.queryByTestId("share-tools")).toBeNull();
+    expect(shareButton()).toBeOnTheScreen();
   });
 });

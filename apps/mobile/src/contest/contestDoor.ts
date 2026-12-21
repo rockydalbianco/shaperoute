@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from "react";
 
+import { CONTESTS_ON } from "./contestsOn";
+
 /**
  * The page of a monthly challenge asked for from anywhere in the app
  * (TASK-343 part B): the card of «Feed», or one of the three notifications
@@ -17,8 +19,12 @@ function tell(): void {
   listeners.forEach((listener) => listener());
 }
 
-/** Asks the app to show the page of the challenge `id`. */
+/** Asks the app to show the page of the challenge `id`: no page while
+ * contests are off. */
 export function openContestPage(id: string): void {
+  if (!CONTESTS_ON) {
+    return;
+  }
   asked = { id };
   tell();
 }

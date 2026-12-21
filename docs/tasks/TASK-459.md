@@ -3,6 +3,7 @@
 **Stato**: Done · 1 dicembre 2026 · esito: «Segui subito» con
 l'interruttore «Approve followers», API sul server col passo 29 e app in
 `main`; restano l'OTA (dopo la 1.2.0) e la prova dell'utente sul telefono
+**OTA**: uscito. Tutto il codice del task è dentro l'OTA 28 di produzione (2026-12-01, da `601160d9`, sulla 1.2.0; visto su EAS il 2026-12-02): dove più sotto si legge che l'OTA resta da fare, vale questa riga.
 **Fase**: 5 · **Branch**: `docs/TASK-459-part-0` (#1736),
 `feat/TASK-459-a-approve-followers` (#1740), `docs/TASK-459-c-privacy`
 (#1742), `feat/TASK-459-b-approve-followers` (#1764),

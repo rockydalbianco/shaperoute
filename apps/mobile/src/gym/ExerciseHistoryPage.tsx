@@ -12,6 +12,7 @@ import { weightLabel } from "../body/bodyUnits";
 import { t, tPlural } from "../i18n";
 import { clockLabel } from "../navigation/freeRun";
 import { color, font, fontSize, fontWeight, radius, space } from "../theme/tokens";
+import { BackButton } from "../ui/BackButton";
 import { glassRaise } from "../ui/glassRaise";
 import { useGlassMode } from "../ui/useGlassMode";
 import { distanceLabel } from "../units/format";
@@ -26,6 +27,8 @@ import {
   pointsIn,
 } from "./exerciseHistory";
 import { setLabel } from "./ExerciseList";
+import { ExerciseSetupLine } from "./ExerciseSetupLine";
+import { setupKeyOf } from "./exerciseSetup";
 import { gymStyles } from "./gymStyles";
 import { HistoryChart, shortDay } from "./HistoryChart";
 import type { ExerciseHistoryState } from "./useExerciseHistory";
@@ -115,25 +118,19 @@ export function ExerciseHistory({
 }) {
   const [range, setRange] = useState<HistoryRange>("3M");
   // The chip stands out of the glass (TASK-469 A7c).
-  const chipRaise = glassRaise(useGlassMode());
   const history = state.history;
+  // «My setup» of this exercise (TASK-630 A), once its history says which.
+  const setupKey = history === null ? null : setupKeyOf(history);
   return (
     <View style={styles.page} testID="exercise-history">
       <View style={styles.top}>
-        <Pressable
-          style={[gymStyles.chip, chipRaise]}
-          onPress={onBack}
-          accessibilityRole="button"
-          accessibilityLabel={t("Back")}
-          testID="history-back"
-        >
-          <Text style={gymStyles.chipText}>‹</Text>
-        </Pressable>
+        <BackButton onPress={onBack} testID="history-back" />
         <View style={styles.titles}>
           <Text style={gymStyles.title} accessibilityRole="header">
             {title}
           </Text>
           <Text style={gymStyles.muted}>{t("History")}</Text>
+          {setupKey !== null && <ExerciseSetupLine setupKey={setupKey} />}
         </View>
       </View>
       {history === null ? (

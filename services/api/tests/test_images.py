@@ -356,6 +356,15 @@ def test_points_that_are_not_finite_are_refused() -> None:
         outline_of([(0.0, 0.0), (math.inf, 0.0), (0.0, 1.0), (0.0, 0.0)])
 
 
+def test_a_stroke_moved_onto_its_own_second_point_is_an_outline() -> None:
+    # The start of the first stroke moves onto the corner, its second point;
+    # the next stroke was then a ZeroDivisionError, a 500 (TASK-568).
+    square = [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0), (-1.0, -1.0)]
+    strokes = [[(0.9995, 1.0), (1.0, 1.0), (0.5, 0.5)], [(0.5, 0.5), (0.0, 0.0)]]
+    outline = outline_of(square, strokes)
+    assert len(outline.strokes) == 2
+
+
 def test_an_image_route_is_planned_upright_and_names_no_shape(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -415,7 +424,7 @@ def test_the_gpx_of_an_image_route_is_named_image(
     )
     assert response.status_code == 200, response.text
     disposition = response.headers["content-disposition"]
-    assert 'filename="sgrava-image-15km-2026-09-26.gpx"' in disposition
+    assert 'filename="muw-image-15km-2026-09-26.gpx"' in disposition
 
 
 def test_a_shape_or_a_word_is_planned_with_nearby_starts(

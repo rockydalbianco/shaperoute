@@ -25,6 +25,18 @@ const EVERY: Sport[] = ALL_SPORTS.map((option) => option.id);
 test("«Ski» ⛷️, «Cross-country ski» 🎿, «Ski touring» 🏔️ and «Paragliding» 🪂 are recorded without a shape", () => {
   const snow = ALL_SPORTS.filter((option) => option.recordOnly === true);
   expect(snow.map(({ id, emoji, name }) => [id, emoji, name])).toEqual([
+    // The water sports, since TASK-533 part B («Soon» for now).
+    ["sail", "⛵", "Sailing"],
+    ["windsurf", "🌬️", "Windsurf"],
+    ["kitesurf", "🪁", "Kitesurf"],
+    ["surf", "🏄", "Surf"],
+    // The field sports, since TASK-552 part B1 («Soon» for now).
+    ["football", "⚽", "Football@@sport"],
+    ["futsal", "⚽", "Five-a-side"],
+    ["basketball", "🏀", "Basketball"],
+    ["golf", "⛳", "Golf"],
+    ["tennis", "🎾", "Tennis"],
+    ["padel", "🎾", "Padel"],
     ["ski", "⛷️", "Ski"],
     ["xc_ski", "🎿", "Cross-country ski"],
     ["skimo", "🏔️", "Ski touring"],
@@ -38,7 +50,23 @@ test("«Ski» ⛷️, «Cross-country ski» 🎿, «Ski touring» 🏔️ and «
   expect(isRecordOnly("skimo")).toBe(true);
   expect(isRecordOnly("paragliding")).toBe(true);
   expect(isRecordOnly("alpinism")).toBe(true);
-  const recorded = ["ski", "xc_ski", "skimo", "alpinism", "paragliding"];
+  const recorded = [
+    "sail",
+    "windsurf",
+    "kitesurf",
+    "surf",
+    "football",
+    "futsal",
+    "basketball",
+    "golf",
+    "tennis",
+    "padel",
+    "ski",
+    "xc_ski",
+    "skimo",
+    "alpinism",
+    "paragliding",
+  ];
   for (const sport of EVERY.filter((id) => !recorded.includes(id))) {
     expect(isRecordOnly(sport)).toBe(false);
   }
@@ -68,8 +96,10 @@ test("a day on the snow is saved as its own activity, the others as their route"
   expect(runActivityOf("gym")).toBe("gym");
   // And a stretching session as one, without a route (TASK-475 B).
   expect(runActivityOf("stretch")).toBe("stretching");
+  // And a yoga session (TASK-531 part B2).
+  expect(runActivityOf("yoga")).toBe("yoga");
   for (const sport of EVERY.filter(
-    (id) => !isRecordOnly(id) && id !== "gym" && id !== "stretch",
+    (id) => !isRecordOnly(id) && id !== "gym" && id !== "stretch" && id !== "yoga",
   )) {
     expect(runActivityOf(sport)).toBe(activityOf(sport));
   }

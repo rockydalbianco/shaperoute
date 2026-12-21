@@ -21,6 +21,10 @@ import { forgetContest, setContest } from "../contest/contestKept";
 import { DrawingCard } from "./DrawingCard";
 import { FollowsContext } from "./followsDoor";
 
+// Contests on, as before TASK-578 turned them off (contestsOn.ts): these
+// tests say what a contest shows. Off is in contest/contestsOff.test.tsx.
+jest.mock("../contest/contestsOn", () => ({ CONTESTS_ON: true }));
+
 jest.mock(
   "react-native-safe-area-context",
   () => jest.requireActual("react-native-safe-area-context/jest/mock").default,

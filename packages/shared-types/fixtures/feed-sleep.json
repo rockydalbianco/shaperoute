@@ -24,9 +24,13 @@
       "rotation_deg": null,
       "ski_descents": null,
       "flight_split": null,
+      "flight_numbers": null,
       "linkable": false,
+      "post_links_on": true,
       "track_photo": false,
       "plan": null,
+      "routine": null,
+      "recipe": null,
       "sleep": {
         "night": "2026-09-21",
         "score": 82,

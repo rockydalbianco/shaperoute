@@ -4,9 +4,9 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { sessionEnded } from "../account/messages";
 import { fetchBlocked, unblockMember } from "../api/moderation";
-import { personPhotoUri } from "../api/people";
+import { personPhotoSource } from "../api/people";
 import { t } from "../i18n";
-import { Avatar } from "../profile/Avatar";
+import { PersonPhoto } from "../profile/PersonPhoto";
 import { useSettingsGroup } from "../settings/settingsGroup";
 import {
   color,
@@ -16,10 +16,13 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { buttonGlass } from "../ui/buttonGlass";
 import { Tap } from "../ui/Tap";
 import { markUnblocked } from "./blockedNow";
 import { useFollowsDoor } from "./followsDoor";
 import { moderationProblem } from "./ReportMenu";
+import { RowIcon } from "../sportSigns/RowIcon";
+import { useGlassMode } from "../ui/useGlassMode";
 
 /** The side of a member's picture in the list, as in the lists of who follows. */
 const PHOTO_SIDE = 40;
@@ -44,6 +47,7 @@ type Props = {
  * block. A blocked profile does not open: the API has it as nobody's.
  */
 export function BlockedPeople({ fetchFn, apiKey }: Props) {
+  const plain = buttonGlass(useGlassMode(), "plain");
   const { apiUrl, account } = useFollowsDoor();
   const group = useSettingsGroup();
   const { state, sessionEnded: onSessionEnded } = account;
@@ -156,12 +160,12 @@ export function BlockedPeople({ fetchFn, apiKey }: Props) {
           setOpen(!open);
         }}
         accessibilityRole="button"
-        // One name for the row: the emoji and the arrow are not read.
+        // One name for the row: the sign and the arrow are not read.
         accessibilityLabel={t("Blocked people")}
         accessibilityState={{ expanded: open }}
         testID="blocked-people"
       >
-        <Text style={styles.emoji}>🚫</Text>
+        <RowIcon name="blocked" />
         <Text style={styles.rowText}>{t("Blocked people")}</Text>
         <Text style={styles.rowArrow}>{open ? "⌄" : "›"}</Text>
       </Tap>
@@ -184,16 +188,16 @@ export function BlockedPeople({ fetchFn, apiKey }: Props) {
               const waiting = busy.has(person.public_id);
               return (
                 <View key={person.public_id} style={styles.member}>
-                  <Avatar
-                    name={person.username}
+                  <PersonPhoto
+                    person={person}
                     size={PHOTO_SIDE}
-                    photo={personPhotoUri(person)}
+                    source={personPhotoSource(apiUrl, token, person, apiKey)}
                   />
                   <Text style={styles.name} numberOfLines={1}>
                     {person.username}
                   </Text>
                   <Tap
-                    style={[styles.action, waiting && styles.dim]}
+                    style={[styles.action, plain, waiting && styles.dim]}
                     onPress={() => unblock(person)}
                     disabled={waiting}
                     accessibilityRole="button"
@@ -226,7 +230,7 @@ const styles = StyleSheet.create({
     gap: space.md,
   },
   // As the other rows of «Settings» (`../profile/PhotoRow`), where it sits
-  // since TASK-457: an emoji, the name, and the arrow of a row that opens.
+  // since TASK-457: a sign, the name, and the arrow of a row that opens.
   row: {
     flexDirection: "row",
     alignItems: "center",
@@ -240,9 +244,6 @@ const styles = StyleSheet.create({
   },
   dim: {
     opacity: 0.6,
-  },
-  emoji: {
-    fontSize: fontSize.input + space.xs,
   },
   rowText: {
     flex: 1,

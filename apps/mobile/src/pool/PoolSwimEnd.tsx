@@ -8,6 +8,7 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { SIGN_IN_TO_KEEP_RUNS, useActivitiesDoor } from "../activities/activitiesDoor";
+import { EndSquare } from "../activities/EndHero";
 import { keepSleepFor } from "../activities/sleepOut";
 import { isSeen } from "../api/drawings";
 import { useBody } from "../body/useBody";
@@ -25,15 +26,25 @@ import { useHealth } from "../health/useHealth";
 import { t } from "../i18n";
 import { clockLabel } from "../navigation/freeRun";
 import type { PickPhoto } from "../social/PublicParts";
-import { SportLine } from "../sportSigns/SportIcon";
 import { POOL_ICON } from "../sportSigns/sportIcons";
-import { color, fontSize, fontWeight, MIN_TAP_SIZE, space } from "../theme/tokens";
+import {
+  color,
+  font,
+  fontSize,
+  fontWeight,
+  MIN_TAP_SIZE,
+  radius,
+  space,
+} from "../theme/tokens";
+import { Cascade } from "../ui/Cascade";
+import { HeroCard } from "../ui/HeroCard";
+import { tintOver } from "../ui/tint";
 import { averagePace } from "./poolChoice";
 import { PoolHeartLines } from "./PoolHeartLines";
 import type { PoolHeart as PoolHeartRead } from "./poolHeart";
 import { metresLabel } from "./PoolDraw";
 import { savePoolToHealth } from "./poolHealth";
-import { poolKcal, poolKcalLabel } from "./poolKcal";
+import { poolKcal } from "./poolKcal";
 import { newPoolPost, type PoolPost, PoolPostForm } from "./PoolPostForm";
 import {
   activeMs,
@@ -68,6 +79,10 @@ export function maxLengths(activeS: number, poolLengthM: number): number {
  * `onSignIn` is the way there of what shows it over the app (TASK-453).
  * Over «Save», «Sleep last night» as at the end of a run (TASK-467 part
  * B2b): nothing in any build until part C, where the phone has no reader.
+ * In the pool's turquoise (TASK-523 part G3, ADR-0417, the sketch the user
+ * approved on 2026-12-02): the pool's sign in a square of it, the lengths
+ * with − and + in its hero card, the numbers under a veil of it, the heart
+ * rate in a card with its zones as bars; «Save» stays yellow.
  */
 export function PoolSwimEnd({
   swim,
@@ -133,10 +148,10 @@ export function PoolSwimEnd({
   const pace = metres === null ? null : pacePer100S(activeS, metres);
   const kcal =
     lengths === null || metres === null
-      ? null
-      : poolKcalLabel(
-          poolKcal(metres, activeS, body, new Date(swim.startedMs).getFullYear()),
-        );
+      ? 0
+      : poolKcal(metres, activeS, body, new Date(swim.startedMs).getFullYear());
+  // The pool's turquoise (TASK-523 part G3).
+  const colour = color.sport.pool;
 
   function step(by: number) {
     const from = written ?? 0;
@@ -175,72 +190,88 @@ export function PoolSwimEnd({
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.head}>
-          <SportLine
-            source={POOL_ICON}
-            size={fontSize.small}
-            tint={color.textMuted}
-            textStyle={gymStyles.muted}
-          >
-            {`${t("Pool swim")} · ${metresLabel(swim.poolLengthM)}`}
-          </SportLine>
+          <View style={styles.sport}>
+            <EndSquare colour={colour} source={POOL_ICON} testID="pool-end-square" />
+            <Text style={gymStyles.muted}>
+              {`${t("Pool swim")} · ${metresLabel(swim.poolLengthM)}`}
+            </Text>
+          </View>
           <Text style={gymStyles.title} accessibilityRole="header">
             {t("How many lengths?")}
           </Text>
         </View>
-        <View style={styles.lengths}>
-          <Pressable
-            style={[styles.step, (written ?? 0) <= 1 && gymStyles.disabled]}
-            disabled={(written ?? 0) <= 1}
-            onPress={() => step(-1)}
-            accessibilityRole="button"
-            accessibilityLabel="−"
-            testID="pool-fewer"
-          >
-            <Text style={styles.stepText}>−</Text>
-          </Pressable>
-          <TextInput
-            style={[styles.count, lengths === null && styles.invalid]}
-            value={text}
-            onChangeText={setText}
-            keyboardType="number-pad"
-            maxLength={4}
-            accessibilityLabel={t("How many lengths?")}
-            testID="pool-lengths"
-          />
-          <Pressable
-            style={[styles.step, (written ?? 0) >= most && gymStyles.disabled]}
-            disabled={(written ?? 0) >= most}
-            onPress={() => step(1)}
-            accessibilityRole="button"
-            accessibilityLabel="+"
-            testID="pool-more"
-          >
-            <Text style={styles.stepText}>+</Text>
-          </Pressable>
-        </View>
-        <View style={styles.figures}>
-          <Figure
-            label={t("Lengths")}
-            value={lengths === null ? "–" : String(lengths)}
-          />
-          <Figure
-            label={t("Distance")}
-            value={lengths === null || metres === null ? "–" : `${metres} m`}
-            testID="pool-metres"
-          />
-          <Figure
-            label={t("Time")}
-            value={clockLabel(activeS * 1000)}
-            testID="pool-time"
-          />
-          <Figure
-            label={t("Pace /100 m")}
-            value={lengths === null || pace === null ? "–" : clockLabel(pace * 1000)}
-            testID="pool-pace"
-          />
-          <Figure label={t("Calories")} value={kcal ?? "–"} testID="pool-kcal" energy />
-        </View>
-        <PoolHeartLines state={heartState} onAdd={addHeart} />
+        <Cascade index={0}>
+          <HeroCard colour={colour} testID="pool-end-hero">
+            <View style={styles.lengths}>
+              <Pressable
+                style={[styles.step, (written ?? 0) <= 1 && gymStyles.disabled]}
+                disabled={(written ?? 0) <= 1}
+                onPress={() => step(-1)}
+                accessibilityRole="button"
+                accessibilityLabel="−"
+                testID="pool-fewer"
+              >
+                <Text style={styles.stepText}>−</Text>
+              </Pressable>
+              <TextInput
+                style={[styles.count, lengths === null && styles.invalid]}
+                value={text}
+                onChangeText={setText}
+                keyboardType="number-pad"
+                maxLength={4}
+                accessibilityLabel={t("How many lengths?")}
+                testID="pool-lengths"
+              />
+              <Pressable
+                style={[styles.step, (written ?? 0) >= most && gymStyles.disabled]}
+                disabled={(written ?? 0) >= most}
+                onPress={() => step(1)}
+                accessibilityRole="button"
+                accessibilityLabel="+"
+                testID="pool-more"
+              >
+                <Text style={styles.stepText}>+</Text>
+              </Pressable>
+            </View>
+          </HeroCard>
+        </Cascade>
+        {/* Two to a row: the labels are long in Italian and German. */}
+        <Cascade index={1} style={styles.figures}>
+          <View style={styles.pair}>
+            <Figure
+              veil={colour}
+              label={t("Distance")}
+              value={lengths === null || metres === null ? "–" : String(metres)}
+              unit={lengths === null || metres === null ? undefined : "m"}
+              testID="pool-metres"
+            />
+            <Figure
+              veil={colour}
+              label={t("Time")}
+              value={clockLabel(activeS * 1000)}
+              testID="pool-time"
+            />
+          </View>
+          <View style={styles.pair}>
+            <Figure
+              veil={colour}
+              label={t("Pace /100 m")}
+              value={lengths === null || pace === null ? "–" : clockLabel(pace * 1000)}
+              testID="pool-pace"
+            />
+            <Figure
+              veil={colour}
+              label={t("Calories")}
+              value={kcal > 0 ? String(kcal) : "–"}
+              unit={kcal > 0 ? "kcal" : undefined}
+              testID="pool-kcal"
+              energy
+            />
+          </View>
+        </Cascade>
+        <Cascade index={2}>
+          <PoolHeartLines state={heartState} onAdd={addHeart} colour={colour} />
+        </Cascade>
         {signedIn && (
           <PoolPostForm
             post={post}
@@ -252,9 +283,14 @@ export function PoolSwimEnd({
           />
         )}
         {phone !== null && signedIn && (
-          <HealthRunEnd store={phone.store} health={healthState} />
+          <HealthRunEnd store={phone.store} health={healthState} colour={colour} />
         )}
-        <SleepRunEnd night={night} shown={sleepShown} onShown={setSleepShown} />
+        <SleepRunEnd
+          night={night}
+          shown={sleepShown}
+          onShown={setSleepShown}
+          colour={colour}
+        />
         {problem && (
           <Text style={[gymStyles.muted, gymStyles.danger]}>
             {t("This run could not be kept on the phone. Try again.")}
@@ -322,37 +358,59 @@ export function PoolSwimEnd({
   );
 }
 
+/**
+ * A number of the swim on a tile under the veil of `veil`, as the tiles of
+ * the end of a run (TASK-523 part G3): the number, its unit smaller, its
+ * name under it in capitals. Screen readers are told it once, whole.
+ */
 function Figure({
   label,
   value,
+  unit,
+  veil,
   testID,
   energy = false,
 }: {
   label: string;
   value: string;
+  unit?: string;
+  veil: string;
   testID?: string;
   /** The calories: in red (TASK-424 part C3). */
   energy?: boolean;
 }) {
   return (
-    <View style={styles.figure} accessible accessibilityLabel={`${label}: ${value}`}>
+    <View
+      style={[styles.figure, { backgroundColor: tintOver(veil, color.background) }]}
+      accessible
+      accessibilityLabel={`${label}: ${value}${unit ? ` ${unit}` : ""}`}
+    >
       <Text style={[styles.value, energy && styles.energy]} testID={testID}>
         {value}
+        {unit !== undefined && (
+          <Text style={[styles.unit, energy && styles.energy]}>{` ${unit}`}</Text>
+        )}
       </Text>
-      <Text style={gymStyles.muted}>{label}</Text>
+      <Text style={styles.label} numberOfLines={1}>
+        {label}
+      </Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   head: {
+    gap: space.sm,
+  },
+  sport: {
+    flexDirection: "row",
     alignItems: "center",
-    gap: space.xs,
+    gap: space.sm,
   },
   lengths: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
+    justifyContent: "space-between",
     gap: space.md,
   },
   step: {
@@ -370,37 +428,55 @@ const styles = StyleSheet.create({
     fontSize: fontSize.display,
     fontWeight: fontWeight.bold,
   },
+  // The number of lengths, as the hero's number of the end of a run; it is
+  // written on the veil, so with no box of its own unless it is not valid.
   count: {
-    minWidth: 120,
+    flex: 1,
     minHeight: MIN_TAP_SIZE + space.md,
     textAlign: "center",
-    borderRadius: space.md,
+    borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: color.borderStrong,
-    backgroundColor: color.surfaceRaised,
+    borderColor: "transparent",
     color: color.text,
-    fontSize: fontSize.display,
+    fontSize: fontSize.display + space.md,
     fontWeight: fontWeight.bold,
+    letterSpacing: font.display.letterSpacing,
     fontVariant: ["tabular-nums"],
   },
   invalid: {
     borderColor: color.error,
   },
   figures: {
+    gap: space.sm,
+  },
+  pair: {
     flexDirection: "row",
-    flexWrap: "wrap",
-    rowGap: space.md,
+    gap: space.sm,
   },
   figure: {
-    width: "50%",
-    alignItems: "center",
+    flex: 1,
     gap: space.xs,
+    paddingVertical: space.md,
+    paddingHorizontal: space.md,
+    borderRadius: radius.md,
   },
   value: {
     color: color.text,
-    fontSize: fontSize.heading,
+    fontSize: fontSize.title,
     fontWeight: fontWeight.bold,
     fontVariant: ["tabular-nums"],
+  },
+  unit: {
+    color: color.textMuted,
+    fontSize: fontSize.small,
+    fontWeight: fontWeight.semibold,
+  },
+  label: {
+    color: color.textMuted,
+    fontSize: fontSize.label,
+    fontWeight: fontWeight.semibold,
+    letterSpacing: 1.2,
+    textTransform: "uppercase",
   },
   // The calories, in red wherever they are (TASK-424 part C3).
   energy: {

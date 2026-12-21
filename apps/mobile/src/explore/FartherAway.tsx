@@ -8,6 +8,7 @@ import { awayNumber } from "../units/format";
 import type { Units } from "../units/units";
 import type { CatalogState, FarRow } from "./catalogList";
 import { cityName, type RecommendedRoute } from "./recommendedRoutes";
+import { SectionHeader } from "../ui/SectionHeader";
 
 /**
  * «Farther away» (TASK-420): every drawing of the catalog that «Near you»
@@ -24,10 +25,15 @@ type HeaderProps = {
 export function FarHeader({ count }: HeaderProps) {
   return (
     <View style={styles.header}>
-      <Text style={styles.label}>{t("FARTHER AWAY")}</Text>
-      <Text style={styles.detail}>
-        {tPlural(count, "{count} drawing · by city", "{count} drawings · by city")}
-      </Text>
+      <SectionHeader
+        title={t("FARTHER AWAY")}
+        colour={color.section.explore}
+        trailing={
+          <Text style={styles.detail}>
+            {tPlural(count, "{count} drawing · by city", "{count} drawings · by city")}
+          </Text>
+        }
+      />
     </View>
   );
 }
@@ -103,10 +109,6 @@ export function FarFooter({ status, more, onRetry }: FooterProps) {
 
 const styles = StyleSheet.create({
   header: {
-    flexDirection: "row",
-    alignItems: "baseline",
-    justifyContent: "space-between",
-    gap: space.sm,
     marginTop: space.md,
   },
   city: {

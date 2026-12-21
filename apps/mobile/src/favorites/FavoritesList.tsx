@@ -1,9 +1,10 @@
 import { useEffect } from "react";
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 
+import { MONTHS } from "../activities/activityText";
 import type { Favorite } from "../api/favorites";
 import { cardWidth, RouteCard } from "../explore/RouteCard";
-import { t, tLater } from "../i18n";
+import { t } from "../i18n";
 import {
   color,
   fontSize,
@@ -18,22 +19,6 @@ import { useUnits } from "../units/useUnits";
 import { HEART_EMPTY, HEART_KEPT } from "./FavoriteHeart";
 import { favoriteHeading, favoritePlace, favoriteTitle } from "./favoriteRoute";
 import { useFavoritesDoor } from "./favoritesDoor";
-
-// In English; shown with t() in the app's language (TASK-210).
-const MONTHS = [
-  tLater("Jan"),
-  tLater("Feb"),
-  tLater("Mar"),
-  tLater("Apr"),
-  tLater("May"),
-  tLater("Jun"),
-  tLater("Jul"),
-  tLater("Aug"),
-  tLater("Sep"),
-  tLater("Oct"),
-  tLater("Nov"),
-  tLater("Dec"),
-];
 
 /** "Kept 2 Oct 2026", on the phone's clock; "" for a date that is not one. */
 export function keptOn(createdAt: string): string {

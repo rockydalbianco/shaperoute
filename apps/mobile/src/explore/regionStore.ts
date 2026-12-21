@@ -1,4 +1,5 @@
 import { Directory, File, Paths } from "expo-file-system";
+import { isRecord } from "../api/guards";
 
 /**
  * The files of the examples prepared ahead for the towns near and of the
@@ -32,10 +33,6 @@ const read = new Map<string, unknown[]>();
 /** A file of the folder; made inside a `try`, as everything that may throw. */
 function fileOf(name: string): File {
   return new File(new Directory(Paths.cache, REGION_DIRECTORY), name);
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function isEntry(value: unknown): value is TownEntry {

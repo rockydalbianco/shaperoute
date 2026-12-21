@@ -227,10 +227,10 @@ test("French drops the vowel of «de» before a name that starts with one", () =
   const beside = (along: string) =>
     wordsOf("fr").direction(turn({ turn: "left", road_type: "path", along }));
   expect(beside("Avenue Foch")).toBe(
-    "Tournez à gauche sur le sentier à côté d'Avenue Foch",
+    "Tourne à gauche sur le sentier à côté d'Avenue Foch",
   );
   expect(beside("Rue de Rivoli")).toBe(
-    "Tournez à gauche sur le sentier à côté de Rue de Rivoli",
+    "Tourne à gauche sur le sentier à côté de Rue de Rivoli",
   );
 });
 

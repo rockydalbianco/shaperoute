@@ -9,6 +9,7 @@ import {
 
 import { t } from "../i18n";
 import { color, fontSize, fontWeight, MIN_TAP_SIZE, space } from "../theme/tokens";
+import { BackButton } from "../ui/BackButton";
 import { Tap } from "../ui/Tap";
 import { GearEditor } from "./GearEditor";
 import { GearRow } from "./GearRow";
@@ -65,9 +66,7 @@ function Page({
   return (
     <View style={[styles.page, { paddingTop: insets.top }]}>
       <View style={styles.header}>
-        <Tap style={styles.back} onPress={onClose} accessibilityRole="button">
-          <Text style={styles.backText}>{t("Back")}</Text>
-        </Tap>
+        <BackButton onPress={onClose} />
         <Text style={styles.title} accessibilityRole="header">
           {t("Gear")}
         </Text>
@@ -143,15 +142,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: space.md,
     gap: space.md,
-  },
-  back: {
-    minHeight: MIN_TAP_SIZE,
-    justifyContent: "center",
-  },
-  backText: {
-    color: color.text,
-    fontSize: fontSize.body,
-    fontWeight: fontWeight.semibold,
   },
   title: {
     flex: 1,

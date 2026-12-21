@@ -5,7 +5,6 @@ import { StyleSheet, Text, View } from "react-native";
 import { sessionEnded } from "../account/messages";
 import type { Account } from "../account/useAccount";
 import { apiUrl } from "../api/apiUrl";
-import { fetchMyGear } from "../api/gear";
 import { t } from "../i18n";
 import { useSettingsGroup } from "../settings/settingsGroup";
 import {
@@ -17,8 +16,9 @@ import {
   space,
 } from "../theme/tokens";
 import { Tap } from "../ui/Tap";
-import { GEAR_ON } from "./gearOn";
 import { GearPage } from "./GearPage";
+import { forgetMyGear, readMyGear } from "./gearStore";
+import { RowIcon } from "../sportSigns/RowIcon";
 
 export type GearApi = {
   baseUrl: string | null;
@@ -30,20 +30,14 @@ type Props = {
   account: Pick<Account, "state" | "sessionEnded">;
   /** The API and, in the tests, its fake fetch. */
   api?: GearApi;
-  /** GEAR_ON; the tests turn it on. */
-  on?: boolean;
 };
 
 /**
  * «Gear» in «Settings» (TASK-486 part B, ADR-0393): how many items there
- * are, and a tap opens the list. Only with GEAR_ON and on an API that has
- * the gear: an older one answers 404 and the row is not there.
+ * are, and a tap opens the list. Only on an API that has the gear: an
+ * older one answers 404 and the row is not there.
  */
-export function GearSetting({
-  account,
-  api = { baseUrl: apiUrl() },
-  on = GEAR_ON,
-}: Props) {
+export function GearSetting({ account, api = { baseUrl: apiUrl() } }: Props) {
   const group = useSettingsGroup();
   const { baseUrl, fetchFn, key } = api;
   const { state, sessionEnded: onSessionEnded } = account;
@@ -51,15 +45,17 @@ export function GearSetting({
   const [items, setItems] = useState<{ token: string; gear: Gear[] } | null>(null);
   const [open, setOpen] = useState(false);
 
-  // One more each time an item is saved or deleted: the list is read again.
+  // One more each time an item is saved or deleted: the list is read again,
+  // and the one the activities share is forgotten (TASK-537).
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
-    if (!on || token === null || baseUrl === null) {
+    if (token === null || baseUrl === null) {
       return;
     }
     let live = true;
-    void fetchMyGear(baseUrl, token, { fetchFn, key }).then((outcome) => {
+    // Fresh, for the distances as they are now; kept for the activities.
+    void readMyGear(baseUrl, token, { fetchFn, key }, true).then((outcome) => {
       if (!live) {
         return;
       }
@@ -72,9 +68,9 @@ export function GearSetting({
     return () => {
       live = false;
     };
-  }, [baseUrl, fetchFn, key, on, onSessionEnded, token, version]);
+  }, [baseUrl, fetchFn, key, onSessionEnded, token, version]);
 
-  if (!on || token === null || baseUrl === null || items?.token !== token) {
+  if (token === null || baseUrl === null || items?.token !== token) {
     return null;
   }
   const inUse = items.gear.filter((item) => !item.retired).length;
@@ -86,7 +82,7 @@ export function GearSetting({
         accessibilityRole="button"
         accessibilityLabel={inUse > 0 ? `${t("Gear")}, ${inUse}` : t("Gear")}
       >
-        <Text style={styles.emoji}>👟</Text>
+        <RowIcon name="gear" />
         <Text style={styles.rowText}>{t("Gear")}</Text>
         {inUse > 0 && <Text style={styles.value}>{inUse}</Text>}
       </Tap>
@@ -94,7 +90,10 @@ export function GearSetting({
         visible={open}
         onClose={() => setOpen(false)}
         gear={items.gear}
-        onChanged={() => setVersion((was) => was + 1)}
+        onChanged={() => {
+          forgetMyGear();
+          setVersion((was) => was + 1);
+        }}
         token={token}
         api={api}
         onSessionEnded={() => onSessionEnded(token)}
@@ -117,9 +116,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: space.md,
     paddingHorizontal: space.md,
-  },
-  emoji: {
-    fontSize: fontSize.input + space.xs,
   },
   rowText: {
     flex: 1,

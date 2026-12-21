@@ -3,6 +3,8 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { t, tLater } from "../i18n";
+import { buttonGlass } from "../ui/buttonGlass";
+import { useGlassMode } from "../ui/useGlassMode";
 import {
   BRIGHTNESS_STEPS,
   sameTone,
@@ -28,6 +30,7 @@ import {
 import { Hairline } from "../ui/Hairline";
 import { Tap } from "../ui/Tap";
 import { useSettingsGroup } from "./settingsGroup";
+import { RowIcon } from "../sportSigns/RowIcon";
 
 // In English; shown with t() in the app's language (TASK-210).
 const NAMES: Readonly<Record<Tone, string>> = {
@@ -48,6 +51,7 @@ type Trouble = "not-kept" | "not-reopened" | null;
  */
 export function ToneSetting() {
   const group = useSettingsGroup();
+  const plain = buttonGlass(useGlassMode(), "plain");
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<ToneChoice>(shown);
   const [trouble, setTrouble] = useState<Trouble>(null);
@@ -78,11 +82,11 @@ export function ToneSetting() {
         style={styles.row}
         onPress={toggle}
         accessibilityRole="button"
-        // One name for the row: the emoji is not read on its own.
+        // One name for the row: the sign is not read on its own.
         accessibilityLabel={`${t("Tone")}, ${t(NAMES[shown.tone])}`}
         accessibilityState={{ expanded: open }}
       >
-        <Text style={styles.emoji}>🌗</Text>
+        <RowIcon name="tone" />
         <Text style={styles.rowText}>{t("Tone")}</Text>
         <Text style={styles.value}>{t(NAMES[shown.tone])}</Text>
       </Tap>
@@ -127,7 +131,11 @@ export function ToneSetting() {
             <Preview choice={draft} />
             {changed && (
               <View style={styles.applyBox}>
-                <Tap style={styles.apply} onPress={apply} accessibilityRole="button">
+                <Tap
+                  style={[styles.apply, plain]}
+                  onPress={apply}
+                  accessibilityRole="button"
+                >
                   <Text style={styles.applyText}>{t("Apply")}</Text>
                 </Tap>
                 <Text style={styles.note}>{t("MuW opens again in the new tone.")}</Text>
@@ -258,9 +266,6 @@ const styles = StyleSheet.create({
   // The choices start where the row's name does, under it.
   choice: {
     paddingLeft: space.md + space.xl + space.md,
-  },
-  emoji: {
-    fontSize: fontSize.input + space.xs,
   },
   rowText: {
     flex: 1,

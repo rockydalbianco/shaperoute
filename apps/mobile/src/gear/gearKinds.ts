@@ -1,48 +1,156 @@
 import { GEAR_KINDS, type Gear, type GearKind } from "@shaperoute/shared-types";
+import type { ImageSourcePropType } from "react-native";
 
 import { decimal, t, tLater, tPlural } from "../i18n";
 import { distanceLabel } from "../units/format";
 import type { Units } from "../units/units";
 
 /**
- * The kinds of gear as the app shows them (TASK-486, ADR-0393): a name, an
- * emoji, and what its totals say first. Shoes, a bike, skis and the like
+ * The kinds of gear as the app shows them (TASK-486, ADR-0393): a name, a
+ * line sign, and what its totals say first. Shoes, a bike, skis and the like
  * go far: kilometres. A helmet, a harness, a sail are worn or used: hours.
  * Every kind counts its activities.
  */
 
 export type GearMeasure = "distance" | "time";
 
-type KindLook = { name: string; emoji: string; measure: GearMeasure };
+/** `icon`: a white PNG coloured by `tintColor` (TASK-510, the signs of
+ * `out/TASK-510/foglio.html`): a sport's own sign where the kind belongs to
+ * one, else Lucide's in `assets/ui/gear/` (ISC). */
+type KindLook = { name: string; icon: ImageSourcePropType; measure: GearMeasure };
 
 // In English; shown with t() in the app's language (TASK-210).
 export const GEAR_LOOKS: Readonly<Record<GearKind, KindLook>> = {
-  shoes: { name: tLater("Shoes"), emoji: "👟", measure: "distance" },
-  bike: { name: tLater("Bike"), emoji: "🚲", measure: "distance" },
-  skis: { name: tLater("Skis"), emoji: "🎿", measure: "distance" },
-  ski_boots: { name: tLater("Ski boots"), emoji: "🥾", measure: "distance" },
-  snowboard: { name: tLater("Snowboard"), emoji: "🏂", measure: "distance" },
-  poles: { name: tLater("Poles"), emoji: "🦯", measure: "distance" },
-  boots: { name: tLater("Boots"), emoji: "🥾", measure: "distance" },
-  climbing_shoes: { name: tLater("Climbing shoes"), emoji: "🧗", measure: "time" },
-  harness: { name: tLater("Harness"), emoji: "🧗", measure: "time" },
-  helmet: { name: tLater("Helmet"), emoji: "⛑️", measure: "time" },
-  rope: { name: tLater("Rope"), emoji: "🪢", measure: "time" },
-  crampons: { name: tLater("Crampons"), emoji: "🏔️", measure: "time" },
-  ice_axe: { name: tLater("Ice axe"), emoji: "⛏️", measure: "time" },
-  snowshoes: { name: tLater("Snowshoes"), emoji: "❄️", measure: "distance" },
-  inline_skates: { name: tLater("Inline skates"), emoji: "🛼", measure: "distance" },
-  sail: { name: tLater("Sail"), emoji: "⛵", measure: "time" },
-  board: { name: tLater("Board"), emoji: "🏄", measure: "time" },
-  paddle: { name: tLater("Paddle"), emoji: "🛶", measure: "distance" },
-  boat: { name: tLater("Boat"), emoji: "🚣", measure: "distance" },
-  wetsuit: { name: tLater("Wetsuit"), emoji: "🤿", measure: "time" },
-  paraglider: { name: tLater("Paraglider"), emoji: "🪂", measure: "time" },
-  wheelchair: { name: tLater("Wheelchair"), emoji: "🦽", measure: "distance" },
-  clothing: { name: tLater("Clothing"), emoji: "👕", measure: "time" },
-  backpack: { name: tLater("Backpack"), emoji: "🎒", measure: "distance" },
-  watch: { name: tLater("Watch"), emoji: "⌚", measure: "time" },
-  other: { name: tLater("Other"), emoji: "🧰", measure: "time" },
+  shoes: {
+    name: tLater("Shoes"),
+    icon: require("../../assets/ui/sports/sport-shoe.png"),
+    measure: "distance",
+  },
+  bike: {
+    name: tLater("Bike"),
+    icon: require("../../assets/ui/sports/bike.png"),
+    measure: "distance",
+  },
+  skis: {
+    name: tLater("Skis"),
+    icon: require("../../assets/ui/sports/skiing.png"),
+    measure: "distance",
+  },
+  ski_boots: {
+    name: tLater("Ski boots"),
+    icon: require("../../assets/ui/sports/skiing.png"),
+    measure: "distance",
+  },
+  snowboard: {
+    name: tLater("Snowboard"),
+    icon: require("../../assets/ui/sports/mountain-snow.png"),
+    measure: "distance",
+  },
+  poles: {
+    name: tLater("Poles"),
+    icon: require("../../assets/ui/sports/xc-skiing.png"),
+    measure: "distance",
+  },
+  boots: {
+    name: tLater("Boots"),
+    icon: require("../../assets/ui/sports/footprints.png"),
+    measure: "distance",
+  },
+  climbing_shoes: {
+    name: tLater("Climbing shoes"),
+    icon: require("../../assets/ui/sports/pickaxe.png"),
+    measure: "time",
+  },
+  harness: {
+    name: tLater("Harness"),
+    icon: require("../../assets/ui/sports/pickaxe.png"),
+    measure: "time",
+  },
+  helmet: {
+    name: tLater("Helmet"),
+    icon: require("../../assets/ui/gear/hard-hat.png"),
+    measure: "time",
+  },
+  rope: {
+    name: tLater("Rope"),
+    icon: require("../../assets/ui/gear/cable.png"),
+    measure: "time",
+  },
+  crampons: {
+    name: tLater("Crampons"),
+    icon: require("../../assets/ui/sports/mountain-snow.png"),
+    measure: "time",
+  },
+  ice_axe: {
+    name: tLater("Ice axe"),
+    icon: require("../../assets/ui/gear/axe.png"),
+    measure: "time",
+  },
+  snowshoes: {
+    name: tLater("Snowshoes"),
+    icon: require("../../assets/ui/sports/snowshoe.png"),
+    measure: "distance",
+  },
+  inline_skates: {
+    name: tLater("Inline skates"),
+    icon: require("../../assets/ui/sports/inline-skate.png"),
+    measure: "distance",
+  },
+  sail: {
+    name: tLater("Sail"),
+    icon: require("../../assets/ui/gear/sailboat.png"),
+    measure: "time",
+  },
+  board: {
+    name: tLater("Board"),
+    icon: require("../../assets/ui/sports/waves-horizontal.png"),
+    measure: "time",
+  },
+  paddle: {
+    name: tLater("Paddle"),
+    icon: require("../../assets/ui/sports/kayak.png"),
+    measure: "distance",
+  },
+  boat: {
+    name: tLater("Boat"),
+    icon: require("../../assets/ui/sports/kayak.png"),
+    measure: "distance",
+  },
+  wetsuit: {
+    name: tLater("Wetsuit"),
+    icon: require("../../assets/ui/gear/shirt.png"),
+    measure: "time",
+  },
+  paraglider: {
+    name: tLater("Paraglider"),
+    icon: require("../../assets/ui/sports/paraglider.png"),
+    measure: "time",
+  },
+  wheelchair: {
+    name: tLater("Wheelchair"),
+    icon: require("../../assets/ui/sports/accessibility.png"),
+    measure: "distance",
+  },
+  clothing: {
+    name: tLater("Clothing"),
+    icon: require("../../assets/ui/gear/shirt.png"),
+    measure: "time",
+  },
+  backpack: {
+    name: tLater("Backpack"),
+    icon: require("../../assets/ui/sports/backpack.png"),
+    measure: "distance",
+  },
+  watch: {
+    name: tLater("Watch"),
+    icon: require("../../assets/ui/gear/watch.png"),
+    measure: "time",
+  },
+  other: {
+    name: tLater("Other"),
+    icon: require("../../assets/ui/gear/package.png"),
+    measure: "time",
+  },
 };
 
 /** The look of a kind; one of a newer API is «Other». */

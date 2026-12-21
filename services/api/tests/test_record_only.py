@@ -27,6 +27,7 @@ from test_personal_bests import (
     saved,
     signed_up,
 )
+from test_sport_registry_api import APP_ACTIVITIES, APP_LATER, FIELD
 
 from shaperoute_api.activities import (
     RECORD_ACTIVITIES,
@@ -57,14 +58,17 @@ def test_the_activities_of_a_run_are_those_of_shared_types() -> None:
     assert list(get_args(RunActivity)) == fixture["run_activities"]
     trackless = fixture["trackless_activities"]
     assert fixture["run_activities"][-len(trackless) :] == trackless
+    # The API draws sailing before the app plans it (TASK-533 G2b).
     assert list(get_args(RunActivity)) == [
-        *API_ACTIVITIES,
+        *APP_ACTIVITIES,
         *RECORD_ACTIVITIES,
         *TRACKLESS_ACTIVITIES,
     ]
 
 
-@pytest.mark.parametrize("activity", RECORD_ACTIVITIES)
+@pytest.mark.parametrize(
+    "activity", [a for a in RECORD_ACTIVITIES if a not in APP_LATER]
+)
 def test_no_route_is_planned_for_a_day_on_the_snow(activity: str) -> None:
     assert activity not in API_ACTIVITIES
     with pytest.raises(InvalidRequestError):
@@ -75,10 +79,13 @@ def test_the_engine_and_its_fingerprint_know_nothing_of_the_snow() -> None:
     # The engine's fingerprint (route_store.engine_fingerprint) is its files:
     # none names these activities, so a day on the snow leaves every route
     # kept as it is (ADR-0319).
+    # An activity the API draws before the app plans it (sailing since
+    # TASK-533 G2b) is recorded only until the contract of the app takes it.
+    recorded = [a for a in RECORD_ACTIVITIES if a not in APP_LATER]
     engine = Path(route_engine.__file__).parent
     for path in engine.rglob("*.py"):
         text = path.read_text(encoding="utf-8")
-        assert not any(f'"{a}"' in text for a in RECORD_ACTIVITIES), path.name
+        assert not any(f'"{a}"' in text for a in recorded), path.name
 
 
 def test_every_activity_of_a_run_has_its_sport_on_strava() -> None:
@@ -194,6 +201,10 @@ def test_the_migration_keeps_the_walk_of_0043(
         "inline_skating",
         "snowshoeing",
         "wheelchair",
+        # Recorded since 0095 (TASK-533), drawn since part G2b.
+        "sailing",
+        # An e-bike ride with 0120 (TASK-605).
+        "e_biking",
     }
     assert before == [a for a in API_ACTIVITIES if a not in newer]
     shutil.copy(record[0], tmp_path / MIGRATION)
@@ -203,6 +214,19 @@ def test_the_migration_keeps_the_walk_of_0043(
     # snow; the gym comes with 0047 (TASK-385), a hike with 0051 (TASK-377),
     # gravel and MTB with 0052 (TASK-378), a skate with 0055 (TASK-380), a
     # day of ski touring with its own (TASK-415), a paragliding flight with
-    # its own (TASK-305 parts R), a day of alpinism with its own (TASK-463).
-    later = {*TRACKLESS_ACTIVITIES, *newer, "ski_touring", "paragliding", "alpinism"}
+    # its own (TASK-305 parts R), a day of alpinism with its own (TASK-463),
+    # the water sports with theirs (TASK-533).
+    later = {
+        *TRACKLESS_ACTIVITIES,
+        *newer,
+        "ski_touring",
+        "paragliding",
+        "alpinism",
+        "sailing",
+        "windsurfing",
+        "kitesurfing",
+        "surfing",
+        # The field sports (TASK-552).
+        *FIELD,
+    }
     assert after == [a for a in get_args(RunActivity) if a not in later]

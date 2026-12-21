@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { stepFeel } from "../haptics/haptics";
 import { t } from "../i18n";
+import { keyboardTone } from "../theme/keyboardTone";
 import {
   color,
   fontSize,
@@ -13,6 +14,7 @@ import {
   space,
 } from "../theme/tokens";
 import { useTourPart } from "../tour/tourParts";
+import { tintOver } from "../ui/tint";
 import { TOUR_PART } from "../tour/tourSteps";
 import { shownNumber, writeDistance } from "../units/distanceInput";
 import { useUnits } from "../units/useUnits";
@@ -67,7 +69,7 @@ export function DistanceDial({ text, onText, activity = "running", timeText }: P
             value={shownNumber(text, units)}
             onChangeText={(typed) => onText(writeDistance(typed, units))}
             keyboardType="decimal-pad"
-            keyboardAppearance="dark"
+            keyboardAppearance={keyboardTone}
             selectTextOnFocus
             textAlign="center"
             accessibilityLabel={unitName}
@@ -148,8 +150,14 @@ function HoldStep({
 }
 
 const styles = StyleSheet.create({
+  // A card, as the sketch of «Draw» has it (TASK-523 part D).
   box: {
     gap: space.xs,
+    padding: space.md,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: color.border,
+    backgroundColor: color.surface,
   },
   row: {
     flexDirection: "row",
@@ -162,15 +170,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: color.borderStrong,
-    backgroundColor: color.surfaceRaised,
+    // The veil of «Draw» and its colour on the sign (TASK-523 part D).
+    backgroundColor: tintOver(color.section.draw, color.surface),
   },
   pressed: {
     opacity: 0.7,
   },
   stepText: {
-    color: color.text,
+    color: color.section.draw,
     fontSize: fontSize.title,
     fontWeight: fontWeight.medium,
   },

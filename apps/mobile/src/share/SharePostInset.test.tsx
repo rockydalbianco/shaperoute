@@ -37,7 +37,7 @@ const RUN: PostRun = {
 
 /** The space above «Close», from the screen that holds it. */
 function spaceAboveClose(): number | undefined {
-  let at = screen.getByRole("header", { name: "Share your run" }).parent;
+  let at = screen.getByTestId("share-close").parent;
   while (at !== null) {
     const style = StyleSheet.flatten(at.props.style) as ViewStyle | undefined;
     if (typeof style?.paddingTop === "number") {

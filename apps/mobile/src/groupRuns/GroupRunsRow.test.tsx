@@ -14,8 +14,9 @@ import { Pressable, StyleSheet, Text } from "react-native";
 
 import { FollowsContext, type FollowsDoor } from "../social/followsDoor";
 import { color } from "../theme/tokens";
+import { tintOver } from "../ui/tint";
 import { askedGroupRun, closeGroupRunPage } from "./groupRunDoor";
-import { GroupRunsRow, useGroupRuns, whenLabel } from "./GroupRunsRow";
+import { GROUP_RUN_VEIL, GroupRunsRow, useGroupRuns, whenLabel } from "./GroupRunsRow";
 
 const RUNS = row.group_runs as unknown as GroupOuting[];
 const [FIRST, SECOND] = RUNS as [GroupOuting, GroupOuting];
@@ -105,7 +106,7 @@ test("each card: the line, the title, day and time · km, who goes; a touch open
   expect(askedGroupRun()).toEqual({ id: FIRST.id });
 });
 
-test("one's own and those one goes to: the yellow edge and «You're going»", async () => {
+test("one's own and those one goes to: the sand edge and «You're going»", async () => {
   const mine = { ...SECOND, i_am_going: true, going: 3 };
   await shown(answering(200, { group_runs: [FIRST, mine] }));
   const edge = (id: string) =>
@@ -114,8 +115,14 @@ test("one's own and those one goes to: the yellow edge and «You're going»", as
   expect(screen.getByTestId(`group-runs-going-${mine.id}`)).toHaveTextContent(
     "You're going · 3",
   );
-  expect(edge(mine.id)).toBe(color.accent);
-  expect(edge(FIRST.id)).not.toBe(color.accent);
+  // The Feed's sand (TASK-523 F2, the user's choice 20); the others edged in
+  // their own veil, so every card is as large.
+  expect(edge(mine.id)).toBe(color.section.feed);
+  expect(edge(FIRST.id)).toBe(GROUP_RUN_VEIL);
+  const face = StyleSheet.flatten(
+    screen.getByTestId(`group-runs-card-${FIRST.id}`).props.style,
+  );
+  expect(face.backgroundColor).toBe(tintOver(color.section.feed, color.surface));
 });
 
 test("an outing with no route: the card without the line", async () => {

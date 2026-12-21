@@ -8,12 +8,16 @@ import calendar from "@shaperoute/shared-types/fixtures/activity-calendar.json";
 import session from "@shaperoute/shared-types/fixtures/session.json";
 import type { ActivityCalendar, Session } from "@shaperoute/shared-types";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 
 import { ActivitiesContext, type ActivitiesDoor } from "../activities/activitiesDoor";
 import { type FlightBests, isFlightBests } from "../api/flightBests";
 import { translate } from "../i18n/translate";
+import { inkOnFilled } from "../route/DrawKinds";
 import { DrawingsContext, type DrawingsDoor } from "../social/drawingsDoor";
 import { FollowsContext, type FollowsDoor } from "../social/followsDoor";
+import { color } from "../theme/tokens";
+import { tintOver } from "../ui/tint";
 import { bestRows } from "./FlightBests";
 import { FlightPage } from "./FlightPage";
 import { flightsLine } from "./FlightsMonth";
@@ -97,6 +101,13 @@ function api(bests: unknown = BESTS) {
     if (url.includes("/me/activity-calendar")) {
       return Response.json(MONTH, { status: 200 });
     }
+    // The logbook (TASK-617): no paragliding flight read yet.
+    if (url.includes("/me/activities")) {
+      return Response.json({ activities: [], next: null, total: 0 }, { status: 200 });
+    }
+    if (url.includes("/me/gear")) {
+      return Response.json({ gear: [] }, { status: 200 });
+    }
     throw new Error(`Not asked here: ${url}`);
   });
 }
@@ -111,7 +122,12 @@ function gps(metres: number | null): WatchAccuracy {
   };
 }
 
-async function shown(fetchFn: jest.Mock, watch: WatchAccuracy, signedIn = true) {
+async function shown(
+  fetchFn: jest.Mock,
+  watch: WatchAccuracy,
+  signedIn = true,
+  mode: { last?: boolean; takeoffs?: boolean } = {},
+) {
   await render(
     <FollowsContext.Provider value={follows(signedIn)}>
       <ActivitiesContext.Provider
@@ -120,7 +136,7 @@ async function shown(fetchFn: jest.Mock, watch: WatchAccuracy, signedIn = true) 
         <DrawingsContext.Provider
           value={{ open: jest.fn() } as unknown as DrawingsDoor}
         >
-          <FlightPage fetchFn={fetchFn} watch={watch} />
+          <FlightPage fetchFn={fetchFn} watch={watch} {...mode} />
         </DrawingsContext.Provider>
       </ActivitiesContext.Provider>
     </FollowsContext.Provider>,
@@ -149,6 +165,8 @@ test("the month's flights, the bests and the GPS, for one signed in", async () =
   expect(urls.some((url) => url.includes("sport=paragliding"))).toBe(true);
   expect(screen.getByText("Your best flights")).toBeOnTheScreen();
   expect(screen.getByText("2341 m")).toBeOnTheScreen();
+  // The logbook (TASK-617), on since part B: its card under the flights.
+  expect(await screen.findByTestId("logbook-card")).toHaveTextContent(/No flights yet/);
   expect(screen.queryByText("Farthest flight")).toBeNull();
   await fireEvent.press(screen.getByTestId("flight-best-longest"));
   expect(openRun).toHaveBeenCalledWith({ id: "e5d0a83f19c7b246" });
@@ -236,10 +254,10 @@ test("the words, in each language", () => {
       "Schwaches GPS · ±{m} m: warte im Freien",
     ],
     [
-      "Vos vols",
+      "Tes vols",
       "Prêt à décoller",
       "Partager en direct au départ",
-      "GPS faible · ±{m} m : attendez à découvert",
+      "GPS faible · ±{m} m : attends à découvert",
     ],
     [
       "Tus vuelos",
@@ -248,4 +266,61 @@ test("the words, in each language", () => {
       "GPS débil · ±{m} m: espera al aire libre",
     ],
   ]);
+});
+
+const styleOf = (testID: string) =>
+  StyleSheet.flatten(screen.getByTestId(testID, HIDDEN).props.style);
+
+test("in the indigo of the air (TASK-523 G4): the hero, the GPS, the days, the rows", async () => {
+  await shown(api(), gps(4.6));
+  // «Ready to fly» on the veil of the air, its square filled with it.
+  expect(styleOf("ready-to-fly-hero")).toMatchObject({
+    backgroundColor: tintOver(color.sport.air, color.surface),
+  });
+  expect(styleOf("ready-to-fly-square")).toMatchObject({
+    backgroundColor: color.sport.air,
+  });
+  // The dot of a ready GPS, no longer the route's yellow.
+  expect(styleOf("ready-gps-dot")).toMatchObject({ backgroundColor: color.sport.air });
+  // The days flown filled with the indigo, their number in the ink that reads.
+  expect(styleOf("flown-8")).toMatchObject({ backgroundColor: color.sport.air });
+  expect(StyleSheet.flatten(screen.getByText("8", HIDDEN).props.style)).toMatchObject({
+    color: inkOnFilled(color.sport.air),
+  });
+  // A square for each best, and for «Takeoffs».
+  expect(styleOf("flight-best-highest-square")).toMatchObject({
+    backgroundColor: color.sport.air,
+  });
+  expect(styleOf("flight-best-longest-square")).toBeTruthy();
+  expect(screen.queryByTestId("flight-best-farthest-square", HIDDEN)).toBeNull();
+  expect(styleOf("takeoffs-button-square")).toMatchObject({
+    backgroundColor: color.sport.air,
+  });
+});
+
+test("a weak GPS keeps its dot faint: the words say it is weak", async () => {
+  await shown(api(), gps(25.2));
+  expect(styleOf("ready-gps-dot")).toMatchObject({ backgroundColor: color.textFaint });
+});
+
+test("in «Draw», no «Last flight»; the «Takeoffs» row", async () => {
+  await shown(api(), gps(5));
+  expect(screen.queryByTestId("last-flight")).toBeNull();
+  expect(screen.getByTestId("takeoffs-button")).toBeOnTheScreen();
+});
+
+test("on «Today» of the paragliding mode (TASK-526 C): «Last flight», no «Takeoffs» row", async () => {
+  await shown(api(), gps(5), true, { last: true, takeoffs: false });
+  expect(screen.getByText("Last flight")).toBeOnTheScreen();
+  expect(screen.queryByTestId("takeoffs-button")).toBeNull();
+  await fireEvent.press(screen.getByTestId("last-flight"));
+  expect(openRun).toHaveBeenCalledWith({ id: "e5d0a83f19c7b246" });
+});
+
+test("«Last flight» in each language", () => {
+  expect(
+    (["it", "de", "fr", "es"] as const).map((language) =>
+      translate(language, "Last flight"),
+    ),
+  ).toEqual(["Ultimo volo", "Letzter Flug", "Dernier vol", "Último vuelo"]);
 });

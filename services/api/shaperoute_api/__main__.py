@@ -43,6 +43,11 @@ from shaperoute_api.away_email import (
 )
 from shaperoute_api.cities import CitySearch
 from shaperoute_api.city_photos import PHOTOS_FOLDER, CityPhotos, install_city_photos
+from shaperoute_api.data_copy import (
+    DataCopyRound,
+    data_copies_from,
+    install_data_copy,
+)
 from shaperoute_api.db import DATABASE_VARIABLE, Database, MigrationError
 from shaperoute_api.email_rounds import (
     RoundsConfigError,
@@ -56,6 +61,7 @@ from shaperoute_api.feedback import (
     FeedbackSetup,
     install_feedback_email,
 )
+from shaperoute_api.gallery_review import GalleryReviews, install_gallery_review
 from shaperoute_api.images import plan_request
 from shaperoute_api.insights import Insights
 from shaperoute_api.insights.events import DEFAULT_DIR as INSIGHTS_DIR
@@ -77,6 +83,7 @@ from shaperoute_api.notice_email import (
     NoticeSetup,
     install_notice_email,
 )
+from shaperoute_api.outing_weather import install_outing_weather
 from shaperoute_api.phone_zone_api import install_phone_zones
 from shaperoute_api.places import KEY_VARIABLE as PLACES_KEY
 from shaperoute_api.places import PlaceSearch
@@ -95,6 +102,8 @@ from shaperoute_api.route_archive import RouteArchive
 from shaperoute_api.route_processes import WORKERS, RouteProcesses
 from shaperoute_api.route_store import STORE_FOLDER, RouteStore
 from shaperoute_api.run_weather import install_run_weather
+from shaperoute_api.safety_email import SafetyEmails, install_safety_email
+from shaperoute_api.ski_day_notes import install_ski_day_notes
 from shaperoute_api.ski_days import install_ski_days
 from shaperoute_api.ski_names_api import install_ski_names
 from shaperoute_api.ski_resorts_api import install_ski_resorts
@@ -103,8 +112,19 @@ from shaperoute_api.sport_outings import install_sport_outings
 from shaperoute_api.themed import StopFinder, ThemedJobs
 from shaperoute_api.warm_zones import ZonesConfigError, warm_graphs, zones_mb_from_env
 from shaperoute_api.water_spots import read_spots
+from shaperoute_api.web_session import WEB_KEY_VARIABLE, WebAccess
 
 DEFAULT_PORT = 8000
+# How long uvicorn keeps a connection with no request open (TASK-555 part
+# D3). Two numbers: Caddy, in front, keeps its idle connections to the API
+# for 2 minutes (reverse_proxy's default keepalive, the Caddyfile sets no
+# transport); uvicorn's default is 5 s. With 5 s uvicorn closed first, and a
+# POST Caddy sent on a connection just as uvicorn closed it came back as EOF,
+# a 502 (3 on POST /route-jobs in 14 days, none near a deploy): Caddy does
+# not send a POST again. Longer than Caddy's, the closing is always Caddy's.
+# Holds while the Caddyfile has no transport: one that sets `keepalive` must
+# keep it below this.
+KEEP_ALIVE_S = 130
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
@@ -219,6 +239,9 @@ def main(argv: Sequence[str] | None = None) -> None:
     args = parse_args(argv)
     try:
         access = Access.from_env()
+        # MuW in a browser (TASK-594 part S): a web key that cannot be
+        # used stops the API here, in words, as the phones' key does.
+        web = WebAccess.from_env()
         away_setup = AwaySetup.from_env()
         notice_setup = NoticeSetup.from_env()
         report_setup = ReportSetup.from_env()
@@ -331,10 +354,14 @@ def main(argv: Sequence[str] | None = None) -> None:
     # The lifts and pistes of a day of skiing, from the ski tiles (TASK-375).
     install_ski_names(app, args.cache_dir)
     # The ski resorts of the world, by name and near a place (TASK-406).
-    install_ski_resorts(app)
+    install_ski_resorts(app, cache_dir=args.cache_dir)
     # The weather of a run, asked of MET Norway after its figures (TASK-410 E).
     install_run_weather(app)
+    # The same MET Norway for a group outing's meeting (TASK-616).
+    install_outing_weather(app)
     install_ski_days(app)
+    # A day's rating and après-ski, shared; the evenings (TASK-549 part G).
+    install_ski_day_notes(app)
     install_ski_season(app)
     # The outings of a sport without «Draw» (TASK-526 part A, ADR-0421).
     install_sport_outings(app)
@@ -362,6 +389,16 @@ def main(argv: Sequence[str] | None = None) -> None:
         else NoticeEmails(database, notice_round)
     )
     install_notice_email(app, notices)
+    # The emails of the safety check-in to contacts without MuW (TASK-597
+    # part A2): with what the away email needs, when the rounds name
+    # «safety»; the check-in's round sends them.
+    safety_round = only_named("safety", rounds, away_setup)
+    safety_emails = (
+        None
+        if database is None or safety_round is None
+        else SafetyEmails.from_away(database, safety_round)
+    )
+    install_safety_email(app, safety_emails)
     # Each new report emailed to whoever runs MuW, with a link that hides
     # (TASK-291): off without the database, Resend and the address.
     report_emails = (
@@ -370,6 +407,16 @@ def main(argv: Sequence[str] | None = None) -> None:
         else ReportEmails(database, report_setup)
     )
     install_report_email(app, report_emails)
+    # A word, a photo or a hand drawing let into the public gallery from the
+    # links of its email (TASK-596 part B): the reports' own setup.
+    install_gallery_review(
+        app,
+        (
+            None
+            if database is None or report_setup is None
+            else GalleryReviews(database, report_setup)
+        ),
+    )
     # The photos and videos of the messages (TASK-333), files under
     # --media-dir with their rows in the database, and the hourly round
     # that takes away those no longer kept: off without the database.
@@ -384,6 +431,23 @@ def main(argv: Sequence[str] | None = None) -> None:
     install_message_media(app, message_media)
     if message_media is not None:
         SweepRound(message_media).start()
+    # The copies of one's data, «Download my data» (TASK-574): ZIPs under
+    # --media-dir/copies, written one at a time by a worker of their own,
+    # kept 7 days; off without the database.
+    try:
+        data_copies = (
+            None
+            if accounts is None
+            else data_copies_from(accounts.database, args.media_dir, accounts.now)
+        )
+    except MediaConfigError as exc:
+        raise SystemExit(str(exc)) from None
+    install_data_copy(app, data_copies)
+    if data_copies is not None:
+        # Around the app's lifespan (TASK-606 part C): it starts when the
+        # app serves, «data copies: the round started» in the log, and
+        # stops before the database's pool closes.
+        DataCopyRound(data_copies).run_with(app)
     # Each message of «Send feedback» emailed to whoever runs MuW (TASK-308):
     # off without Resend and the address; the messages are kept either way.
     feedback_emails = None if feedback_setup is None else FeedbackEmails(feedback_setup)
@@ -408,6 +472,8 @@ def main(argv: Sequence[str] | None = None) -> None:
         print(f"No API key ({KEY_VARIABLE} not set): only for the home network")
     else:
         print(f"API key required in the {KEY_HEADER} header ({KEY_VARIABLE})")
+    if web.on:
+        print(f"Web app on: {web.origin}, with its own key ({WEB_KEY_VARIABLE})")
     if access.posts_per_minute:
         print(f"At most {access.posts_per_minute} POSTs a minute from each client")
     if places.key is None:
@@ -439,6 +505,10 @@ def main(argv: Sequence[str] | None = None) -> None:
         print(f"Email of the notices: every day at {at} UTC, to who has it on")
     elif database is not None and notice_setup is not None:
         print(off_line("notices", "Email of the notices"))
+    if safety_emails is not None:
+        print("Emails of the safety check-in: on")
+    elif database is not None and away_setup is not None:
+        print(off_line("safety", "Emails of the safety check-in"))
     if report_emails is None:
         print(f"Reports are not emailed ({REPORTS_TO} and the rest not set)")
     else:
@@ -468,7 +538,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         address = lan_address() or "<this PC's address>"
         print(f"From the phone, same Wi-Fi: http://{address}:{args.port}/health")
     try:
-        uvicorn.run(app, host=host, port=args.port)
+        uvicorn.run(app, host=host, port=args.port, timeout_keep_alive=KEEP_ALIVE_S)
     finally:
         # The app's end closes the pool; this, when the app never started.
         if database is not None:

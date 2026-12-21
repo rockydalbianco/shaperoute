@@ -22,6 +22,7 @@ import {
 } from "../units/units";
 import { useUnits } from "../units/useUnits";
 import { useSettingsGroup } from "./settingsGroup";
+import { RowIcon } from "../sportSigns/RowIcon";
 
 // In English; shown with t() in the app's language (TASK-210).
 const NAMES: Readonly<Record<Units, string>> = {
@@ -53,11 +54,11 @@ export function UnitsSetting() {
         style={styles.row}
         onPress={() => setOpen(!open)}
         accessibilityRole="button"
-        // One name for the row: the emoji is not read on its own.
+        // One name for the row: the sign is not read on its own.
         accessibilityLabel={`${t("Units")}, ${shown}`}
         accessibilityState={{ expanded: open }}
       >
-        <Text style={styles.emoji}>📏</Text>
+        <RowIcon name="units" />
         <Text style={styles.rowText}>{t("Units")}</Text>
         <Text style={styles.value}>{shown}</Text>
       </Tap>
@@ -133,9 +134,6 @@ const styles = StyleSheet.create({
   // The choices start where the row's name does, under it.
   choice: {
     paddingLeft: space.md + space.xl + space.md,
-  },
-  emoji: {
-    fontSize: fontSize.input + space.xs,
   },
   rowText: {
     flex: 1,

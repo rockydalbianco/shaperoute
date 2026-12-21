@@ -1,0 +1,6 @@
+{
+  "name": "muw-wear-link",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MuW's phone side of the Wear OS Data Layer (TASK-527 A3). Autolinked only by plugins/withWearApp.js with the Wear build."
+}

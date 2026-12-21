@@ -1,0 +1,96 @@
+import matchList from "@shaperoute/shared-types/fixtures/match-list.json";
+import session from "@shaperoute/shared-types/fixtures/session.json";
+import type { MatchSport, Session } from "@shaperoute/shared-types";
+import { renderHook, waitFor } from "@testing-library/react-native";
+import type { ReactNode } from "react";
+
+import { ActivitiesContext, type ActivitiesDoor } from "../activities/activitiesDoor";
+import { FollowsContext, type FollowsDoor } from "../social/followsDoor";
+import { useMatches } from "./useMatches";
+
+// The matches of «Today» and «Matches» (TASK-552, as TASK-571 part B did
+// for the outings): switching between football and five-a-side shows none
+// until the new sport's come, never the last sport's; another activity
+// saved keeps the list shown while it is read again.
+
+const follows = {
+  apiUrl: "http://api",
+  account: {
+    state: { status: "signedIn", session: session as Session },
+    sessionEnded: () => {},
+  },
+} as unknown as FollowsDoor;
+
+let total = 1;
+
+function Doors({ children }: { children: ReactNode }) {
+  return (
+    <FollowsContext.Provider value={follows}>
+      <ActivitiesContext.Provider value={{ total } as unknown as ActivitiesDoor}>
+        {children}
+      </ActivitiesContext.Provider>
+    </FollowsContext.Provider>
+  );
+}
+
+/** An API whose answers wait until `answer()`, one per request. */
+function heldApi() {
+  const waiting: (() => void)[] = [];
+  const fetchFn = jest.fn(
+    (url: string) =>
+      new Promise<Response>((resolve) => {
+        const activity = new URL(url).searchParams.get("sport");
+        waiting.push(() =>
+          resolve(Response.json({ ...matchList, activity }, { status: 200 })),
+        );
+      }),
+  );
+  const answer = () => waiting.shift()?.();
+  return { fetchFn, answer };
+}
+
+beforeEach(() => {
+  total = 1;
+});
+
+test("switching sport shows no matches until the new sport's come", async () => {
+  const { fetchFn, answer } = heldApi();
+  let sport: MatchSport = "football";
+  const { result, rerender } = await renderHook(
+    () =>
+      useMatches(sport, "2026-08-01", "2027-07-31", fetchFn as unknown as typeof fetch),
+    { wrapper: Doors },
+  );
+  answer();
+  await waitFor(() => expect(result.current?.list?.activity).toBe("football"));
+
+  sport = "futsal";
+  await rerender({});
+  expect(result.current).toEqual({ list: null });
+
+  answer();
+  await waitFor(() => expect(result.current?.list?.activity).toBe("futsal"));
+  expect(fetchFn).toHaveBeenCalledTimes(2);
+});
+
+test("another activity saved keeps the matches shown while they are read again", async () => {
+  const { fetchFn, answer } = heldApi();
+  const { result, rerender } = await renderHook(
+    () =>
+      useMatches(
+        "football",
+        "2026-08-01",
+        "2027-07-31",
+        fetchFn as unknown as typeof fetch,
+      ),
+    { wrapper: Doors },
+  );
+  answer();
+  await waitFor(() => expect(result.current?.list).not.toBeNull());
+
+  total = 2;
+  await rerender({});
+
+  await waitFor(() => expect(fetchFn).toHaveBeenCalledTimes(2));
+  expect(result.current?.list?.matches).toHaveLength(matchList.matches.length);
+});

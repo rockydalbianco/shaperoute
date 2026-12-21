@@ -88,6 +88,8 @@ it("gives «Draw» the distances of before", () => {
       [DISTANCE_LIMITS_M.walking[0] / 1000, DISTANCE_LIMITS_M.walking[1] / 1000],
     ],
     ["gravel_biking", [10, 30]],
+    // An e-bike ride (TASK-605), a ride's.
+    ["e_biking", [10, 30]],
   ]);
   expect(Object.entries(APP_DISTANCE_LIMITS_MI)).toEqual([
     ["running", [1, 13]],
@@ -101,9 +103,10 @@ it("gives «Draw» the distances of before", () => {
     ["wheelchair", [1, 3]],
     ["walking", [1, 18]],
     ["gravel_biking", [7, 18]],
+    ["e_biking", [7, 18]],
   ]);
   expect(ACTIVITIES.map((activity) => distanceStep(activity))).toEqual([
-    1, 1, 1, 0.5, 1, 1, 1, 0.5, 1, 1, 1,
+    1, 1, 1, 0.5, 1, 1, 1, 0.5, 1, 1, 1, 1,
   ]);
   expect(distanceForSport("7", "paddling", "km")).toBe("2");
   expect(distanceForSport("7", "swimming", "km")).toBe("1");
@@ -127,6 +130,8 @@ it("gives Apple Health and Health Connect the numbers of before", () => {
     wheelchair: 70,
     walking: 52,
     gravel_biking: 13,
+    // `.cycling`: an e-bike ride is a ride for Apple Health (TASK-605).
+    e_biking: 13,
     skiing: 61,
     xc_skiing: 60,
     // `.crossCountrySkiing` too (TASK-415).
@@ -135,10 +140,25 @@ it("gives Apple Health and Health Connect the numbers of before", () => {
     paragliding: 3000,
     // `.climbing` (TASK-463).
     alpinism: 9,
+    // `.sailing` and, for the three on a board, `.surfingSports` (TASK-533).
+    sailing: 38,
+    windsurfing: 45,
+    kitesurfing: 45,
+    surfing: 45,
+    // `.soccer` for both kinds of football, `.basketball`, `.golf`, and
+    // `.tennis` for padel too: Apple Health has no padel (TASK-552).
+    football: 41,
+    futsal: 41,
+    basketball: 6,
+    golf: 21,
+    tennis: 48,
+    padel: 48,
     // `.traditionalStrengthTraining` (TASK-385).
     gym: 50,
     // `.flexibility` (TASK-475).
     stretching: 62,
+    // `.yoga` (TASK-531).
+    yoga: 57,
   });
   expect(Object.entries(DISTANCE_TYPE)).toEqual([
     ["running", "HKQuantityTypeIdentifierDistanceWalkingRunning"],
@@ -150,6 +170,7 @@ it("gives Apple Health and Health Connect the numbers of before", () => {
     ["snowshoeing", "HKQuantityTypeIdentifierDistanceWalkingRunning"],
     ["walking", "HKQuantityTypeIdentifierDistanceWalkingRunning"],
     ["gravel_biking", "HKQuantityTypeIdentifierDistanceCycling"],
+    ["e_biking", "HKQuantityTypeIdentifierDistanceCycling"],
   ]);
   expect(tableOf((sport) => sport.healthConnect)).toEqual({
     running: 56,
@@ -166,6 +187,7 @@ it("gives Apple Health and Health Connect the numbers of before", () => {
     wheelchair: 82,
     walking: 79,
     gravel_biking: 8,
+    e_biking: 8,
     skiing: 61,
     xc_skiing: 61,
     // EXERCISE_TYPE_SKIING too (TASK-415).
@@ -174,10 +196,26 @@ it("gives Apple Health and Health Connect the numbers of before", () => {
     paragliding: 47,
     // EXERCISE_TYPE_ROCK_CLIMBING: no mountaineering there (TASK-463).
     alpinism: 51,
+    // EXERCISE_TYPE_SAILING and, for the three on a board,
+    // EXERCISE_TYPE_SURFING (TASK-533).
+    sailing: 58,
+    windsurfing: 72,
+    kitesurfing: 72,
+    surfing: 72,
+    // EXERCISE_TYPE_SOCCER, _BASKETBALL, _GOLF and _TENNIS, padel's too
+    // (TASK-552).
+    football: 64,
+    futsal: 64,
+    basketball: 5,
+    golf: 32,
+    tennis: 76,
+    padel: 76,
     // EXERCISE_TYPE_STRENGTH_TRAINING (TASK-385).
     gym: 70,
     // EXERCISE_TYPE_STRETCHING (TASK-475).
     stretching: 71,
+    // EXERCISE_TYPE_YOGA (TASK-531).
+    yoga: 83,
   });
 });
 
@@ -194,11 +232,14 @@ it("names the sports, and draws on the phone the ones of before", () => {
     ["wheelchair", "Wheelchair & stroller"],
     ["walking", "Walk"],
     ["gravel_biking", "Gravel"],
+    ["e_biking", "E-bike"],
   ]);
   expect(Object.entries(NETWORKS)).toEqual([
     ["running", "foot"],
     ["cycling", "bike"],
     ["walking", "foot"],
+    // A ride on the bike's zones (TASK-605 A2).
+    ["e_biking", "bike"],
   ]);
 });
 
@@ -214,6 +255,8 @@ it("counts the energy as before", () => {
     inline_skating: "met",
     walking: "oxygen",
     gravel_biking: "met",
+    // An e-bike ride (TASK-605): the Compendium's e-bike, 6.8.
+    e_biking: "met",
     // Every activity its calories (TASK-424 part C2, the user's choice of
     // 2026-11-10): the swim in open water and the days on the snow too.
     swimming: "met",
@@ -224,10 +267,26 @@ it("counts the energy as before", () => {
     paragliding: "met",
     // A day of mountaineering as a hike, as ski touring (TASK-463).
     alpinism: "oxygen",
+    // The water sports, the Compendium's sailing, windsurfing and surfing
+    // (TASK-533).
+    sailing: "met",
+    windsurfing: "met",
+    kitesurfing: "met",
+    surfing: "met",
+    // The field sports, the Compendium's soccer, basketball, golf and tennis
+    // (TASK-552).
+    football: "met",
+    futsal: "met",
+    basketball: "met",
+    golf: "met",
+    tennis: "met",
+    padel: "met",
     // Snowshoeing as a hike (TASK-413).
     snowshoeing: "oxygen",
     // A stretching session, the Compendium's light stretching (TASK-475).
     stretching: "met",
+    // A yoga session, the Compendium's Hatha yoga (TASK-531).
+    yoga: "met",
     // A wheelchair route as a walk until part B (TASK-414).
     wheelchair: "oxygen",
   });
@@ -321,6 +380,7 @@ it("starts a run without a route and labels a MuW route as before", () => {
     "wheelchair",
     "walking",
     "gravel_biking",
+    "e_biking",
     "cycling",
     undefined,
     undefined,
@@ -328,6 +388,19 @@ it("starts a run without a route and labels a MuW route as before", () => {
     "cycling",
     // A day of mountaineering with a hike's numbers (TASK-463).
     "hiking",
+    // The water sports as a ride: speeds, never a pace (TASK-533).
+    "cycling",
+    "cycling",
+    "cycling",
+    "cycling",
+    // The field sports as a run until the match has its screen, a round of
+    // golf as a walk (TASK-552).
+    undefined,
+    undefined,
+    undefined,
+    "walking",
+    undefined,
+    undefined,
     undefined,
   ]);
   expect(muwLabel("running")).toBe("Route created by MuW – run it yourself");
@@ -372,19 +445,39 @@ it("gives the screens what they told apart before (part B3b)", () => {
     wheelchair: "♿",
     walking: "🚶",
     gravel_biking: "🚲",
+    e_biking: "⚡",
     skiing: "⛷️",
     xc_skiing: "🎿",
     ski_touring: "🏔️",
     paragliding: "🪂",
     alpinism: "🧗",
+    sailing: "⛵",
+    windsurfing: "🌬️",
+    kitesurfing: "🪁",
+    surfing: "🏄",
+    football: "⚽",
+    futsal: "⚽",
+    basketball: "🏀",
+    golf: "⛳",
+    tennis: "🎾",
+    padel: "🎾",
     gym: "🏋️",
     stretching: "🧘",
+    yoga: "🪷",
   });
   expect(tableOf((sport) => sport.pace)).toEqual({
     paddling: "paddle",
     swimming: "swim",
   });
-  expect(tableOf((sport) => sport.onWater)).toEqual({ paddling: true, swimming: true });
+  expect(tableOf((sport) => sport.onWater)).toEqual({
+    paddling: true,
+    swimming: true,
+    // The water sports (TASK-533).
+    sailing: true,
+    windsurfing: true,
+    kitesurfing: true,
+    surfing: true,
+  });
   expect(tableOf((sport) => sport.noWords)).toEqual({
     paddling: true,
     swimming: true,
@@ -418,6 +511,7 @@ it("gives the screens what they told apart before (part B3b)", () => {
     // A ride's, kept apart from a ride's (TASK-378).
     mountain_biking: { distances: CYCLING_BEST_DISTANCES, named: "km" },
     gravel_biking: { distances: CYCLING_BEST_DISTANCES, named: "km" },
+    e_biking: { distances: CYCLING_BEST_DISTANCES, named: "km" },
     // A run's races, kept apart from a run's (TASK-380).
     inline_skating: { distances: INLINE_SKATING_BEST_DISTANCES, named: "race" },
     // 1 and 5 km, its own (TASK-414, the user's choice 7).
@@ -430,12 +524,14 @@ it("gives the screens what they told apart before (part B3b)", () => {
     swimming: "{drawn} km of drawing + {between} km swimming between the parts",
     mountain_biking: "{drawn} km of drawing + {between} km riding between the parts",
     gravel_biking: "{drawn} km of drawing + {between} km riding between the parts",
+    e_biking: "{drawn} km of drawing + {between} km riding between the parts",
   });
   expect(tableOf((sport) => sport.lettersBetween?.mi)).toEqual({
     running: "{letters} mi of letters + {between} mi walking between them",
     cycling: "{letters} mi of letters + {between} mi riding between them",
     mountain_biking: "{letters} mi of letters + {between} mi riding between them",
     gravel_biking: "{letters} mi of letters + {between} mi riding between them",
+    e_biking: "{letters} mi of letters + {between} mi riding between them",
   });
   expect(findProfile("climbing")).toBeUndefined();
   expect(findProfile(undefined)).toBeUndefined();

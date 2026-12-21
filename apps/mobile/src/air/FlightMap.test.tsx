@@ -142,6 +142,10 @@ it("turns 2D and north up with its buttons, and keeps it", async () => {
   await fireEvent.press(screen.getByTestId("flight-map-turn"));
   expect(loadFlightMapPrefs()).toEqual({ threeD: false, headingUp: false });
   expect(screen.getByText("2D")).toBeTruthy();
+  // The button says where it takes, in words VoiceOver can read.
+  expect(screen.getByTestId("flight-map-kind").props.accessibilityLabel).toBe(
+    "Show the map in 3D",
+  );
   expect(screen.getByText("N")).toBeTruthy();
   await act(async () => {});
 });
@@ -233,4 +237,36 @@ describe("the wind aloft (H)", () => {
     expect(last).toContain('"from":');
     expect(last).toMatch(/"label":"\d{3} hPa · \d+ km\/h"/);
   });
+});
+
+it("tells the page nothing while unseen, and how things are once seen again (TASK-534 B)", async () => {
+  const at = (seconds: number, seen: boolean) => (
+    <FlightMap
+      track={upTo(seconds)}
+      takeoffMs={T0}
+      takeoff={FULL.fixes[0].point}
+      headingDeg={90}
+      circling={false}
+      palette={color}
+      height={400}
+      seen={seen}
+    />
+  );
+  const view = await render(at(10, true));
+  await fireEvent(screen.getByTestId("flight-map").children[0] as never, "message", {
+    nativeEvent: { data: '{"type":"ready"}' },
+  });
+  injectJavaScript.mockClear();
+  for (let seconds = 11; seconds <= 20; seconds += 1) {
+    await view.rerender(at(seconds, false));
+  }
+  for (const name of ["setPilot", "setTrack", "setAirspace", "setTask"]) {
+    expect(calls(name)).toHaveLength(0);
+  }
+  await view.rerender(at(20, true));
+  expect(calls("setPilot")).toHaveLength(1);
+  expect(calls("setTrack")).toHaveLength(1);
+  expect(calls("setPilot")[0]).toContain(
+    `setPilot(${FULL.fixes[20].point[0]}, ${FULL.fixes[20].point[1]},`,
+  );
 });

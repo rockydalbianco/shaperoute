@@ -79,9 +79,10 @@ MAX_CENTRES = 50_000
 # 4 decimals: 11 m of latitude, the app's `cityKey`.
 CELL_DECIMALS = 4
 # Files of the engine that draw no route: the way back to a route
-# (TASK-314, ADR-0274). Changing them keeps the routes kept; a test fails
-# when a module of the engine imports one.
-NOT_ROUTES = frozenset({"way_back.py"})
+# (TASK-314, ADR-0274), the FIT course for a watch (TASK-599, ADR-0465).
+# Changing them keeps the routes kept; a test fails when a module of the
+# engine imports one.
+NOT_ROUTES = frozenset({"way_back.py", "export_fit.py"})
 # Files of the engine that draw only swims (TASK-323, ADR-0283): the swims
 # kept have a fingerprint of their own, with them, and changing them keeps
 # every other route kept. A test fails when a module that draws other routes
@@ -90,6 +91,13 @@ SWIM_ONLY = frozenset(
     {"shore_names.py", "swim_turns.py", "swim_water.py", "swimming.py"}
 )
 SWIMMING = "swimming"
+# Files of the engine that draw only under sail (TASK-533 G2a, ADR-0448): a
+# sailed route kept has a fingerprint of its own, with them, and changing
+# them keeps every other route kept, as the swims' (SWIM_ONLY). A test fails
+# when a module that draws other routes imports one. activities/sailing.py
+# stays in: the register of the activities reads it.
+SAIL_ONLY = frozenset({"sail_water.py", "sailing.py"})
+SAILING = "sailing"
 # Files of the engine that trace only what is never kept (TASK-347,
 # ADR-0300): a drawing anchored where the user drew it, and a stroke of one.
 # Changing them keeps the routes kept; a test fails when a module that
@@ -109,6 +117,11 @@ SNOW_ONLY = frozenset({"heights.py", "snow.py", "snowshoeing.py"})
 # foot network, so a walk is a run kept. Changing it keeps the routes kept; a
 # test fails when a module that draws routes imports it.
 WALK_ONLY = frozenset({"walking.py"})
+# A small drawing run on a pitch (TASK-552 part I, ADR-0436): placed in the
+# pitch's rectangle, never on a network, and not kept yet. Changing them keeps
+# the routes kept; a test fails when a module that draws other routes
+# imports one.
+PITCH_ONLY = frozenset({"numbers.json", "numbers.py", "pitch_shape.py"})
 # An engine whose code moved without drawing anything else (TASK-376,
 # ADR-0320): its fingerprint and the earlier one it draws the same routes
 # as, {moved: earlier}, so the routes kept and the examples stay. A line only
@@ -192,6 +205,77 @@ SAME_ROUTES_AS: dict[str, str] = {
     "71c18b07221b": "030243086cea",  # every route but a swim
     "be0cdba04cc4": "da3da1914fdf",  # the swims
     "6dffc96ddaf5": "f01152178efe",  # the app's paddling examples
+    # TASK-532: the round R, B, D and the block A, B, D, O, Q, R say it too
+    # (ADR-0427); every route of the proof drawn the same, the paddling
+    # examples' fingerprint not moved. The words with the pen up and one of
+    # them are kept apart (`kept_engine`, PEN_LETTERS_3).
+    "09d89aaba640": "71c18b07221b",  # every route but a swim
+    "d92a2a5f3401": "be0cdba04cc4",  # the swims
+    # TASK-447: the shapes that weigh their whiskers look for a clean route
+    # (ADR-0368). Runs, walks and rides are drawn anew (no line for them);
+    # the swims draw the same, and the paddling keeps its fingerprint.
+    "ad566e4cc2c6": "d92a2a5f3401",  # the swims
+    # TASK-553 M-a: the engine faster, the same arithmetic on fewer pairs or
+    # fewer times (nearest nodes in a window, sides drawn twice at once,
+    # outlines read on first use, the two runs of the whiskers sharing what
+    # they measure); every route of the proof drawn the same.
+    "21d14546fe6c": "a50f813f6892",  # every route but a swim
+    "ae9c68f0fa65": "ad566e4cc2c6",  # the swims
+    "8a4ff90956e1": "6dffc96ddaf5",  # the app's paddling examples
+    # TASK-553 M-b: the corridor measures each road point only against the
+    # sides of the outline that can be its nearest, with the same arithmetic;
+    # every route of the proof drawn the same.
+    "03eab452d46d": "21d14546fe6c",  # every route but a swim
+    "95e194a82958": "ae9c68f0fa65",  # the swims
+    "34ef85dd255b": "8a4ff90956e1",  # the app's paddling examples
+    # TASK-553 M-c: on Linux the nearby starts' workers come from a fork
+    # server that already imported the engine; every route from a start is
+    # drawn the same, only more nearby starts may end before the deadline
+    # (which already hung on the load). The paddling keeps its fingerprint.
+    "17ef3bbcf27e": "03eab452d46d",  # every route but a swim
+    "e7605969c56c": "95e194a82958",  # the swims
+    # TASK-568: a side of no length in an outline's stroke is its first
+    # point, not a division by zero; every outline read before is the same.
+    "f7896790c1f0": "17ef3bbcf27e",  # every route but a swim
+    "2b14b7299b12": "e7605969c56c",  # the swims
+    "edbd9a9cb0d8": "34ef85dd255b",  # the app's paddling examples
+    # TASK-570: a start beyond 85 degrees of latitude is refused
+    # (models.MAX_START_LAT); every route of the proof drawn the same.
+    "8a02091b6e7f": "f7896790c1f0",  # every route but a swim
+    "b32cc8810778": "2b14b7299b12",  # the swims
+    "ddc63458bf6a": "edbd9a9cb0d8",  # the app's paddling examples
+    # TASK-533 G1: sailing drawn by the engine before the contract has it
+    # (ENGINE_ONLY), and fit_shape's leg from the shore a parameter whose
+    # default is the canoe's 300 m; every route of the proof drawn the same.
+    "331db626ec74": "8a02091b6e7f",  # every route but a swim
+    "ab68d39d4c04": "b32cc8810778",  # the swims
+    "4ed13748de0d": "ddc63458bf6a",  # the app's paddling examples
+    # TASK-601 A1 (ADR-0467): a road quality factor that weighs the shape's
+    # corridor only when a plan is asked to prefer something (plan_route's
+    # `prefer`, empty by default: no factor at all); every route of the
+    # proof drawn the same.
+    "878b6fa65bf8": "331db626ec74",  # every route but a swim
+    "7698d3c2abe3": "ab68d39d4c04",  # the swims
+    "a2cf67bdcbaa": "4ed13748de0d",  # the app's paddling examples
+    # TASK-533 G2a: the files that draw only under sail out of the other
+    # routes' fingerprints (SAIL_ONLY), with no file of the engine changed;
+    # every route of the proof drawn the same. The paddling examples never
+    # read them and keep their fingerprint.
+    "42901f1beed5": "878b6fa65bf8",  # every route but a swim
+    "03c9f8f8d507": "7698d3c2abe3",  # the swims
+    # TASK-533 G2b: sailing out of ENGINE_ONLY into ENGINE_ACTIVITIES, last,
+    # the one file of the engine changed (activities/__init__.py): the other
+    # activities keep their order and their networks; every route of the
+    # proof drawn the same.
+    "0b00925addc1": "42901f1beed5",  # every route but a swim
+    "73b653bb3dc1": "03c9f8f8d507",  # the swims
+    "3321a6b785ab": "a2cf67bdcbaa",  # the app's paddling examples
+    # TASK-601 B1 (ADR-0467): `prefer` a field of RouteRequest, empty by
+    # default, carried to the plan; with nothing preferred every route of
+    # the proof drawn the same.
+    "49a3e9ee2993": "0b00925addc1",  # every route but a swim
+    "b96773a566ad": "73b653bb3dc1",  # the swims
+    "0eb31ad6aeed": "3321a6b785ab",  # the app's paddling examples
 }
 # The letters that say what they draw with the pen up (TASK-522, ADR-0418):
 # the A and the Q drew only their `out` before, the A without its apex. Those
@@ -199,22 +283,33 @@ SAME_ROUTES_AS: dict[str, str] = {
 # apart (`kept_engine`) and those kept before are drawn again, while every
 # other route keeps its fingerprint (SAME_ROUTES_AS).
 PEN_LETTERS = "+L2"
+# TASK-532 (ADR-0427): the round R, B, D and the block A, B, D, O, Q, R say it
+# too. A word with one of them is drawn otherwise once more, also one kept
+# under PEN_LETTERS for its A or its Q («AMORE»): it takes a mark of its own,
+# while a word whose only letters with a `pen` are those of TASK-522 keeps
+# PEN_LETTERS and its routes.
+PEN_LETTERS_3 = "+L3"
+FIRST_PEN_LETTERS = {"round": frozenset("AQ")}
 
 
 def kept_engine(request: object, engine: str) -> str:
     """The fingerprint a route of `request` is kept by, with `engine` the
     one of every other route: a word written with the pen up with a letter
-    that has its `pen` (TASK-522) adds PEN_LETTERS, so a route of it kept
-    before is not found and is drawn again (the files here, the rows of
+    that has its `pen` adds PEN_LETTERS (TASK-522) or, with a letter that
+    has it since TASK-532, PEN_LETTERS_3, so a route of it kept before is
+    not found and is drawn again (the files here, the rows of
     route_archive)."""
     if not isinstance(request, RouteRequest) or not request.pen_up:
         return engine
     if request.word is None:
         return engine  # a shape in pieces: no letters
     alphabet = STYLES[request.style][0]
-    if any(alphabet[c].pen for c in request.word if c in alphabet):
+    pens = {c for c in request.word if c in alphabet and alphabet[c].pen}
+    if not pens:
+        return engine
+    if pens <= FIRST_PEN_LETTERS.get(request.style, frozenset()):
         return engine + PEN_LETTERS
-    return engine
+    return engine + PEN_LETTERS_3
 
 
 def same_routes_as(fingerprint: str, aliases: dict[str, str] | None = None) -> str:
@@ -230,25 +325,41 @@ def same_routes_as(fingerprint: str, aliases: dict[str, str] | None = None) -> s
     return fingerprint
 
 
-def engine_fingerprint(folder: Path | None = None, swims: bool = False) -> str:
+def engine_fingerprint(
+    folder: Path | None = None, swims: bool = False, sails: bool = False
+) -> str:
     """The engine's code and outlines, as a few letters: another engine,
     other routes. From the files' content, not their dates: a new image of
     the same code keeps what it drew. `folder`: the engine's own. Without
-    `swims` the files that draw only swims are left out (SWIM_ONLY): the
-    fingerprint of every route but a swim. The files of what is never kept
-    are always left out (ANCHORED_ONLY, DRAWN_WATER_ONLY), the snow's
-    (SNOW_ONLY), and the walk's,
-    which draws as a run (WALK_ONLY). An engine that only moved its code
-    keeps the earlier fingerprint (SAME_ROUTES_AS)."""
-    return same_routes_as(code_fingerprint(folder, swims))
+    `swims` the files that draw only swims are left out (SWIM_ONLY), without
+    `sails` those that draw only under sail (SAIL_ONLY): with neither, the
+    fingerprint of every route but a swim or a sail. The files of what is
+    never kept are always left out (ANCHORED_ONLY, DRAWN_WATER_ONLY), the
+    snow's (SNOW_ONLY), the walk's, which draws as a run (WALK_ONLY), and
+    the pitch's (PITCH_ONLY). An engine that only moved its code keeps the
+    earlier fingerprint (SAME_ROUTES_AS)."""
+    return same_routes_as(code_fingerprint(folder, swims, sails))
 
 
-def code_fingerprint(folder: Path | None = None, swims: bool = False) -> str:
+def code_fingerprint(
+    folder: Path | None = None, swims: bool = False, sails: bool = False
+) -> str:
     """The fingerprint of the engine's files as they are, before
     SAME_ROUTES_AS (engine_fingerprint)."""
     folder = Path(route_engine.__file__).parent if folder is None else folder
-    never_kept = NOT_ROUTES | ANCHORED_ONLY | DRAWN_WATER_ONLY | SNOW_ONLY | WALK_ONLY
-    left_out = never_kept if swims else never_kept | SWIM_ONLY
+    never_kept = (
+        NOT_ROUTES
+        | ANCHORED_ONLY
+        | DRAWN_WATER_ONLY
+        | SNOW_ONLY
+        | WALK_ONLY
+        | PITCH_ONLY
+    )
+    left_out = never_kept
+    if not swims:
+        left_out = left_out | SWIM_ONLY
+    if not sails:
+        left_out = left_out | SAIL_ONLY
     digest = hashlib.sha256()
     for path in sorted(folder.rglob("*")):
         if path.relative_to(folder).as_posix() in left_out:
@@ -344,6 +455,8 @@ class RouteStore:
         self._engine = engine_fingerprint() if engine is None else engine
         # The swims' (TASK-323): the engine with the files of the swims.
         self._swim_engine = engine_fingerprint(swims=True) if engine is None else engine
+        # A sail's (TASK-533 G2a): the engine with the files of the sails.
+        self._sail_engine = engine_fingerprint(sails=True) if engine is None else engine
         self._keep_s = keep_s
         self._max_routes = max_routes
         self._max_centres = max_centres
@@ -473,15 +586,21 @@ class RouteStore:
             same["pen_up"] = True
         if request.laps is not None:
             same["laps"] = request.laps  # a swim (TASK-323), as the pen up
+        if request.prefer:
+            # Roads weighed otherwise (TASK-601), as the pen up: a route
+            # asked with nothing preferred keeps its name.
+            same["prefer"] = list(request.prefer)
         return same
 
     def _engine_of(self, request: RouteRequest) -> str:
         """The fingerprint a route of `request` is kept by: a swim's has
-        the files of the swims (SWIM_ONLY), the others leave them out; a
-        word with the pen up and a letter with its `pen` is apart
-        (`kept_engine`)."""
+        the files of the swims (SWIM_ONLY), a sail's those of the sails
+        (SAIL_ONLY), the others leave them out; a word with the pen up and a
+        letter with its `pen` is apart (`kept_engine`)."""
         if request.activity == SWIMMING:
             return self._swim_engine
+        if request.activity == SAILING:
+            return self._sail_engine
         return kept_engine(request, self._engine)
 
     def _path(self, request: object) -> Path | None:

@@ -6,7 +6,8 @@ import { t } from "../i18n";
 import { color, fontSize, fontWeight, radius, space } from "../theme/tokens";
 import { Tap } from "../ui/Tap";
 import { useUnits } from "../units/useUnits";
-import { gearSubtitle, gearTitle, lookOf, pastLimit, totalsLabel } from "./gearKinds";
+import { GearIcon } from "./GearIcon";
+import { gearSubtitle, gearTitle, pastLimit, totalsLabel } from "./gearKinds";
 import type { GearApi } from "./GearSetting";
 
 type Props = {
@@ -18,13 +19,12 @@ type Props = {
 };
 
 /**
- * An item in a list (TASK-486, ADR-0393): its photo or its kind's emoji,
+ * An item in a list (TASK-486, ADR-0393): its photo or its kind's sign,
  * its name, brand and model, its totals, and «Past its limit» to its owner.
  * The page of «Gear» (part B) and the profile (part D) show it.
  */
 export function GearRow({ item, token, api, onPress, testID }: Props) {
   const units = useUnits();
-  const look = lookOf(item.kind);
   const title = gearTitle(item);
   const totals = totalsLabel(item, units);
   const past = pastLimit(item);
@@ -52,7 +52,7 @@ export function GearRow({ item, token, api, onPress, testID }: Props) {
         />
       ) : (
         <View style={styles.photo}>
-          <Text style={styles.emoji}>{look.emoji}</Text>
+          <GearIcon kind={item.kind} size={ROW_SIGN} tint={color.textMuted} />
         </View>
       )}
       <View style={styles.words}>
@@ -71,6 +71,8 @@ export function GearRow({ item, token, api, onPress, testID }: Props) {
 }
 
 const PHOTO_SIDE = 64;
+/** The kind's sign where there is no photo (TASK-510). */
+const ROW_SIGN = 28;
 
 const styles = StyleSheet.create({
   row: {
@@ -90,9 +92,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: color.surfaceRaised,
-  },
-  emoji: {
-    fontSize: fontSize.input + space.md,
   },
   words: {
     flex: 1,

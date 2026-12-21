@@ -185,8 +185,8 @@ export function nextTime(
     return [
       {
         name: t(RUN_NAMES[then.run.kind]),
-        was: runAmount(was.run),
-        next: runAmount(then.run),
+        was: runAmount(was.run, units),
+        next: runAmount(then.run, units),
       },
     ];
   }

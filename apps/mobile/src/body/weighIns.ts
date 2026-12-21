@@ -1,5 +1,6 @@
-import { onOwnerChange, ownedFile } from "../account/currentOwner";
+import { onOwnerChange } from "../account/currentOwner";
 import { addDays, isLocalDay, type LocalDay, startOf } from "../nutrition/localDay";
+import { ownedKept } from "../storage/ownedKept";
 import { WEIGHT_KG } from "./bodyProfile";
 
 /**
@@ -249,15 +250,14 @@ export function weeksIn(days: number): number {
   return Math.round(days / 7);
 }
 
-/** The weigh-ins of the account signed in; none when none were kept or the
- * file does not read. */
+/** The file of the account signed in, written through a copy beside it
+ * (TASK-566): a write cut short leaves the weigh-ins of before. */
+const weighInsFile = ownedKept(WEIGH_INS_FILE);
+
+/** The weigh-ins of the account signed in; none when none were kept or
+ * neither the file nor its copy reads. */
 export function loadWeighIns(): WeighIns {
-  try {
-    const file = ownedFile(WEIGH_INS_FILE);
-    return file.exists ? weighInsFrom(JSON.parse(file.textSync())) : NO_WEIGH_INS;
-  } catch {
-    return NO_WEIGH_INS;
-  }
+  return weighInsFrom(weighInsFile.load());
 }
 
 let current: WeighIns | null = null;
@@ -296,14 +296,7 @@ export function saveWeighIns(weighIns: WeighIns): boolean {
   const kept = weighInsFrom(weighIns);
   current = kept;
   tell();
-  try {
-    const file = ownedFile(WEIGH_INS_FILE);
-    file.create({ overwrite: true });
-    file.write(JSON.stringify(kept));
-    return true;
-  } catch {
-    return false;
-  }
+  return weighInsFile.save(kept);
 }
 
 /** Forgets what was read: for the tests, which each start from their files. */

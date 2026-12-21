@@ -145,7 +145,6 @@ const SHEETS = [
   "activities/ActivitySheet.tsx",
   "ski/DayResort.tsx",
   "gym/GymIntroSheet.tsx",
-  "share/EditVideoSheet.tsx",
 ];
 
 test.each(SHEETS)("%s wears the sheet's face", (file) => {

@@ -3,6 +3,7 @@
 **Stato**: Done (2026-11-12) · #1284 in `main` (`bf049887`), unita dal
 Coordinatore col sì dell'utente. Resta: l'OTA, poi la copia del sito con
 le frasi nuove (sì dell'utente al Coordinatore).
+**OTA**: uscito. Tutto il codice del task è dentro l'OTA 28 di produzione (2026-12-01, da `601160d9`, sulla 1.2.0; visto su EAS il 2026-12-02): dove più sotto si legge che l'OTA resta da fare, vale questa riga.
 **Fase**: 5 · **Branch**: `feat/TASK-476-feed-add-activity`
 **Dipende da**: TASK-312 B (il flusso «From a file», in `main` con la #622)
 **ADR**: ADR-0387 (l'eccezione ad ADR-0304 per il «+»)

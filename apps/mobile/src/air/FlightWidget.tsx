@@ -25,6 +25,7 @@ import { WIDGET_NAME, type WidgetId } from "./flightLayout";
 import { bearingBetween } from "./airGeometry";
 import { type Glide, glideOf, heightForM } from "./glide";
 import type { NearLanding } from "./nearestLanding";
+import { sunsetBox } from "./sunsetWidget";
 import { edgeM, gatesOn, startGateAt, type TaskNow } from "./taskProgress";
 import { taskLengthM } from "./taskRoute";
 import type { FlightScreenData } from "./useFlightScreenData";
@@ -152,7 +153,22 @@ export function overGoalM(
     : altM - need - goal.waypoint.altM;
 }
 
-function Box({
+/**
+ * What VoiceOver reads for a box: name, number, unit and the line under it
+ * in one go, «Altitude, 1,250 m, 30 m above take-off», instead of three or
+ * four loose pieces (TASK-539 part A, O20).
+ */
+export function boxLabel(
+  name: string,
+  value: string,
+  unit?: string,
+  under?: string,
+): string {
+  const number = unit === undefined ? value : `${value} ${unit}`;
+  return [name, number, under].filter((part) => part !== undefined).join(", ");
+}
+
+export function Box({
   name,
   value,
   unit,
@@ -196,6 +212,8 @@ function Box({
         { backgroundColor: background ?? palette.surface, borderColor: palette.border },
       ]}
       testID={testID}
+      accessible
+      accessibilityLabel={boxLabel(name, value, unit, under)}
     >
       <Text
         style={[styles.name, { color: ink ?? palette.textMuted }]}
@@ -295,7 +313,7 @@ export function FlightWidget({
         return box(NO_VALUE);
       }
       const { airspace } = nearest;
-      const across = acrossText(nearest, units);
+      const across = acrossText(nearest, units, flight.altitude);
       return box(across, undefined, {
         under: `${airspace.class} ${airspace.name} · ${limitLabel(
           airspace.floor,
@@ -500,6 +518,11 @@ export function FlightWidget({
           under: bearing === null ? undefined : bearingText(bearing),
         },
       );
+    }
+    case "toSunset": {
+      // TASK-622 B: the time left to the sunset, from the take-off.
+      const sunset = sunsetBox(now.takeoff?.point ?? null, data.nowMs);
+      return box(sunset.value, undefined, { under: sunset.under });
     }
     case "flightTime":
       return box(durationText(now.flightMs));

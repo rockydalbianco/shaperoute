@@ -56,6 +56,8 @@ ciano di «Start here».
 | `badge`, `onBadge` | `#E02D2D`, `#FFFFFF` | qualcuno aspetta una risposta: il numero delle richieste di follow sul pulsante di «Profile» e il pallino di «Requests» (TASK-239, rosso per scelta dell'utente); il numero è bianco, 4,6:1 |
 | `energy` | `#FF6363` (scuro, fino a `#FFA3A3` al passo più chiaro); `#8F1216`–`#B71C1C` nel tono chiaro | le calorie, ovunque si vedano: riquadri della corsa e della neve, piscina, palestra, la riga del post e dell'attività, i riquadri e le righe della pagina del post (TASK-424 parte C3, scelta dell'utente del 2026-11-10: «segnate con colore rosso in tutte»); almeno 4,5:1 su `background`, `surface` e `surfaceRaised` a ogni passo. Sul giallo della palestra `energyOnAccent` `#8F1216` (6,3:1), sopra una foto `energyOnScrim` `#FF6363` (6,8:1 sul velo) |
 | `food` | `#4FD08A` (scuro, fino a `#7BE3AA` al passo più chiaro); `#095428`–`#0F6B35` nel tono chiaro | quello che si è mangiato, in «Nutrition»: il suo anello, le sue colonne della settimana e il puntino accanto al suo numero, vicino al rosso di `energy` per quello che si è consumato (TASK-489 parte H, scelta dell'utente del 2026-11-26: «rosso e verde»); almeno 4,5:1 su `background`, `surface` e `surfaceRaised` a ogni passo e 3:1 su `border`, la traccia dell'anello (`theme/foodContrast.test.ts`). Mai l'unico segno: ogni anello ha la sua etichetta e il suo numero |
+| `protein`, `carbs`, `fat` | `#6FA8FF`, `#B892FF`, `#FF8AC4` nel tono scuro; `#0F3F8F`–`#1A4FA8`, `#4B2696`–`#5A2FB0`, `#86174F`–`#9E1C5E` nel tono chiaro | proteine, carboidrati e grassi in «Nutrition»: gli anelli di una ricetta e le barre del diario (TASK-489 parte L, scelta dell'utente del 2026-11-27: «Sì, stessi colori»). Non sono il giallo del percorso né il rosso e il verde di consumate e mangiate; almeno 4,5:1 su `background`, `surface` e `surfaceRaised` e 3:1 su `border` a ogni passo (`theme/macroContrast.test.ts`). Mai l'unico segno: ogni anello e ogni barra ha nome e numero |
+| `dish.amber`, `.tomato`, `.leaf`, `.sea`, `.plum`, `.sand` | scuro `#8A5A00`, `#A8321F`, `#2E6B2A`, `#1F5F7A`, `#6A3585`, `#6B5A3A`; chiaro `#F5C453`, `#F59A80`, `#A3D683`, `#84C8E6`, `#CDA3E8`, `#DDC59A` (un po' più chiare al passo più luminoso) | le tinte delle schede e delle copertine delle ricette (TASK-489 parte L; rese più vive il 2026-12-02 su richiesta dell'utente). Il testo ci sta sopra nel suo colore (`text`) con almeno 4,5:1 su ognuna, in ogni tono e a ogni passo (`theme/macroContrast.test.ts`); le etichette sulla tinta hanno sotto un velo del colore della pagina, che il contrasto lo aumenta soltanto |
 | `scrim`, `onScrim` | `#0B0A08`, `#FFFFFF` | il buio del tour (TASK-266) e il velo sotto le parole sulle foto (`Scrim`, TASK-339); il bordo della luce |
 | `startHere` | `#4DD2FF` | il segnaposto «Start here» (ADR-0040) |
 | `you` | `#3D9BFF` | chi corre sulla mappa: l'anello della freccia e il suo cono su «Compass» e «Map» (TASK-519); il disegno e la linea della pagina aperta della corsa (TASK-431); nel tono chiaro `#1565C0` |
@@ -156,6 +158,10 @@ https://claude.ai/artifact/XRMFiZ9BWbWnKkdJ9Udtjf. Sei regole, tutte in
    restano sotto, per non coprire la figura. **Aggiornato da TASK-469 A4c
    (ADR-0383):** nel Feed le parole sopra una foto stanno su una capsula
    di vetro dentro la foto, non più su `Scrim`; le card hanno il raggio 28.
+   **TASK-558 A1 e A1b (#2030, #2070):** `ui/Scrim.tsx`, `assets/ui/scrim.png`
+   e `tools/ui_scrim.py` non ci sono più (nessuno li usava dalla 469); la
+   stessa curva, `scrim` all'82 % lungo t² (3 − 2t), resta nel video
+   (`share/videoPage.ts`).
 4. **Il movimento** (`motion`): un comando toccato scende a 0,97 e
    all'85 % in 120 ms e torna in 180 (`Tap`, un Pressable animato sul
    driver nativo: al posto dell'opacità 0,6 di prima); ciò che compare
@@ -185,7 +191,10 @@ https://claude.ai/artifact/XRMFiZ9BWbWnKkdJ9Udtjf. Sei regole, tutte in
    Le pagine vuote con un pulsante (TASK-509): il Feed «All» senza post
    ha «Record now», senza account «Log in» (apre «Profile»); il Coach
    senza allenamenti non mostra la scheda del corpo né «Based on your
-   last 4 weeks» e ha «Go to your workouts» (torna a «Today»); «Explore»
+   last 4 weeks» e ha «Go to your workouts» (torna a «Today»); la sua
+   riga su «Today» dice allora «Tips come after your next workout»
+   (TASK-535 E), e in «Workouts» sotto il titolo «This month» la riga dice
+   solo «0 times» / «1 time» / «N times»; «Explore»
    senza partenza ha «My position», che chiede la posizione come «Draw»,
    e nasconde il sottotitolo finché la partenza non c'è.
    Nel foglio «Add to Feed» ogni voce ha a sinistra un'icona a linea
@@ -987,6 +996,11 @@ barra qui sopra, e lo swipe è quello qui sopra.
   propria reazione; da un'API di prima, dalla ricerca e dalle sfide li
   chiede come prima. Nel cerchio del nome la foto dell'autore quando c'è,
   letta col token dal suo indirizzo sull'API; senza, l'iniziale in grigio.
+  Subito dopo il nome, l'**emoji dello sport** del post (TASK-550, chiesto
+  dall'utente il 2026-12-03): quella del registro degli sport, anche per
+  la corsa; niente per uno sport che l'app non conosce, per i post di sole
+  foto e per quelli del sonno. Un tocco apre il profilo, come il nome; il
+  lettore di schermo legge il nome dello sport.
   **Senza account, e finché nessuno ha pubblicato qualcosa che si può
   vedere** (o l'API non risponde, o è di prima del feed), mostra
   **quindici disegni di esempio**
@@ -1601,6 +1615,23 @@ grande compare alla sua misura, senza crescere, qui e sul disegno aperto.
   profile.»; collegato, «Connected as Ada Lovelace» e «Disconnect Strava»,
   in rosso, che chiede prima: «Disconnect Strava? Runs already sent stay
   on Strava.», con «Keep it» e «Disconnect».
+- **«Apps and devices»** (TASK-607, ADR-0472), **accesa** dalla OTA 44
+  (2026-12-16, `APPS_DEVICES_ON` in `settings/AppsDevicesSetting.tsx`):
+  prende il posto della riga «Strava» qui sopra nel gruppo SPORT: una riga col segno del collegamento e, su iPhone, la
+  sottoriga «Connect Strava, Apple Health, your watch or a file». Apre una
+  pagina con: **Strava** (un titolo in grassetto «Strava» come gli altri,
+  scelta dell'utente «Sì, uniformalo», e sotto le righe del blocco di sopra
+  in una card, senza la piccola etichetta «STRAVA»);
+  solo su iPhone **Apple Health** («MuW can save your activities there and,
+  when you ask it to, read your workouts, heart rate and sleep.», il
+  pulsante «From Apple Health» quando la lettura c'è — `HEALTH_ROUTES_ON`,
+  TASK-598 — e «Change what MuW can read in the iPhone's Settings.») e
+  **Apple Watch** («Install MuW from the Watch app on your iPhone.»);
+  **«From a file»** con «GPX, TCX, FIT or IGC from Strava, Garmin,
+  Komoot…», dove l'app ha il selettore dei file. I due pulsanti aprono
+  «Add past activity» dentro la pagina; «Back» torna alle voci, poi chiude.
+  MuW non importa dall'API di Strava: le sue regole non lo permettono
+  (ADR-0472).
 - **«Preferences»**: **«Language»** (🌐, TASK-210, ADR-0172), con in
   fondo la lingua in cui è l'app; un tocco apre sotto la riga «Phone
   language» (con accanto la lingua del telefono) e «English», «Deutsch»,
@@ -1630,7 +1661,10 @@ grande compare alla sua misura, senza crescere, qui e sul disegno aperto.
   «Draw» e il suo risultato (sotto, «Forma e distanza» e «Il risultato»),
   i post del «Feed», i disegni pubblici, «Explore» con «Paddle», la corsa
   e la sua fine, la voce (sotto, «La navigazione»), il post di «Share»
-  («3.23 mi · 28:10 · 8:43 /mi»). Restano in km, perché sono limiti del
+  («3.23 mi · 28:10 · 8:43 /mi»), i piani di allenamento (pesi in lb e
+  distanze in mi, TASK-539; le corse in mi, il lungo e la corsa a mezzo
+  miglio, i ritmi in min/mi e il ritmo di riferimento «sui 6,2 mi» a passi
+  di 5 s/mi, TASK-560). Restano in km, perché sono limiti del
   motore detti così: «Shapes to paddle, within 1 km of the shore» e
   l'avviso di sicurezza sull'acqua. Con «Kilometres» niente cambia. Il
   GPX, l'API e il motore restano in metri.
@@ -2103,7 +2137,13 @@ l'app, come «Find friends»:
   (foto, commenti, reazioni, «Start», «Draw it near me», «Edit the
   drawing»). Se chi legge non può vederlo, o non c'è più, al posto della
   scheda c'è «This post is no longer available.», che non si tocca: vale
-  anche per chi l'ha mandato. Nella lista «🗺️ Post»; VoiceOver legge
+  anche per chi l'ha mandato. **Un piano della palestra o una routine di
+  stretching** si mandano allo stesso modo (TASK-562, scelta dell'utente
+  del 2026-12-05): la scheda dice in alto «WORKOUT PLAN» o «STRETCHING
+  ROUTINE» (su due righe se serve), poi il titolo, o il nome del piano, e
+  «by {user}», senza linea né km; un tocco apre il post. Un'app che non
+  dice `plans` / `routines` in `X-MuW-Reads` vede «This post is no longer
+  available.». I post di sole foto e della notte di sonno non si mandano. Nella lista «🗺️ Post»; VoiceOver legge
   titolo, autore e km. Il «+» della conversazione non ha i post. L'app
   dice `post` in `X-MuW-Reads` solo nelle chiamate dei messaggi
   (`api/messages.ts`).
@@ -2112,7 +2152,23 @@ l'app, come «Find friends»:
   «Send to a friend» e, sui propri, «Poster and video» (quello che «Share»
   apriva prima); «Cancel» lo chiude, e chiudere quello che una voce apre
   chiude anche il foglietto. Senza i messaggi (nessun account, o un'API di
-  prima) sui post altrui «Share» non c'è, se il post non ha un link.
+  prima) sui post altrui «Share» non c'è, se il post non ha un link né la
+  foto con la traccia.
+- **«Photo with track»** (TASK-525, ADR-0422; scelte dell'utente del
+  2026-11-29 e 2026-12-02): nel foglietto «Share» sui propri post con una
+  linea e su quelli degli altri, «Everyone» o «Followers», finché il
+  proprietario lascia acceso «Photos of my activities» (`track_photo`); per
+  le proprie attività ci sono anche i formati «Photo» e «Sticker»
+  dell'editor di «Poster and video» (TASK-529 B2, vedi «Il post da
+  condividere»). La voce del foglietto apre quell'editor su «Photo»
+  (TASK-529 B4, sì dell'utente del 2026-12-03; prima apriva
+  `TrackPhotoSheet`, tolto): sui propri post l'editor intero, su quelli
+  degli altri solo «Photo» e «Sticker», con «@nome» del proprietario e
+  senza la riga di Strava. **«Photo»** è una foto scelta o scattata con
+  sopra la linea, il nome, i numeri e il marchio MuW (9:16); **«Sticker»**
+  la sola linea con nome e numeri su fondo trasparente, da copiare e
+  incollare in una Storia di Instagram. La foto non va mai al server. L'interruttore «Photos of my
+  activities» sta in «Settings» dopo «Links to my posts».
 - **«Share link»** (TASK-455 parte E; testi dell'utente del 2026-11-12):
   nel foglietto, tra «Send to a friend» e «Poster and video», solo sui post
   che l'API dice `linkable` (per «Everyone», con la linea, di un autore che
@@ -2433,7 +2489,8 @@ telefono dell'account: con un percorso o senza.
   post quando c'è, e sotto giorno, ora, luogo e disegno; senza titolo, in
   testa giorno e ora e sotto luogo e disegno. Poi km, tempo e passo, la
   legenda («Yellow: the route. White: what you ran.») e una riga con
-  **«Share»** e **«Edit post»**. In alto a destra **«…»** («More» per il
+  **«Share»** e **«Post to Feed»** («Edit post» quando altri vedono già la
+  corsa; TASK-546, ADR-0431). In alto a destra **«…»** («More» per il
   lettore di schermo): un foglietto dal basso con «Send to a friend»,
   Strava, «Delete» e «Cancel». «←» torna all'elenco: «Back to the list»
   sulla scheda della corsa non c'è più. Niente cuore e niente «Start»: è
@@ -2448,14 +2505,18 @@ telefono dell'account: con un percorso o senza.
   again when you are online.»). Un atleta che ha tolto l'accesso da Strava
   torna a «Connect with Strava».
 - **Il modulo del disegno sulla corsa aperta** (TASK-117, ADR-0159,
-  ADR-0166; TASK-208, ADR-0170), nel foglio **«Edit post»** (TASK-456), che
+  ADR-0166; TASK-208, ADR-0170), nel foglio **«Post to Feed»** finché
+  nessun altro vede la corsa, **«Edit post»** quando la vedono (TASK-456;
+  TASK-546, ADR-0431: è la strada per pubblicarla nel Feed, e il nome ora
+  lo dice; il titolo del foglio resta quello del tocco anche se il modulo
+  cambia chi la vede), che
   sale dal basso sopra la mappa scurita e si chiude con «Done» o con un
   tocco sopra il foglio: lo stesso della fine corsa («La fine della
   corsa», più giù), come l'API lo ha: le foto, «Title», «How did it go?»,
   «Tag people», «Activity» e «Who can see it», in un riquadro che scorre
   (al più il 70 % dello schermo; con la tastiera aperta il foglio le sta
   sopra e il riquadro si accorcia). Il titolo scritto lì diventa subito la
-  testa della scheda. «Edit post» non c'è finché l'API non risponde, né da
+  testa della scheda. Il pulsante non c'è finché l'API non risponde, né da
   un'API senza disegni. Una pillola
   («Activity», «Who can see it»), un tag messo o tolto e una foto mandano
   **subito** la scelta intera (`PUT /me/activities/{key}/drawing`); il
@@ -2483,6 +2544,27 @@ telefono dell'account: con un percorso o senza.
   ogni elenco che arriva). Una corsa che aspetta sul telefono e andrà agli
   altri aggiunge, sotto «1 run is on this phone…», «Saved on the phone.
   Others see it when you are back online.».
+- **«Post to Feed» nel «…» della riga** (TASK-546 parte A, ADR-0431; testo
+  approvato dall'utente il 2026-12-03, «Pubblica nel Feed»): con un
+  account, nel foglietto di «…» di ogni scheda dell'elenco, sopra
+  «Delete». Apre lo stesso foglio del modulo senza aprire la corsa sulla
+  mappa, col disegno che l'elenco ha già. Su una corsa «Public» la voce
+  dice «Edit post». Chiuso il foglio, il foglietto va giù con lui.
+- **«Post to Feed» nell'editor di condivisione** (TASK-546 parte B,
+  ADR-0431; testi e ordine approvati dall'utente il 2026-12-03): accanto
+  a «Share», a sinistra, su «Poster» e «Photo» di una propria corsa
+  salvata, con un account (non a fine corsa prima di «Save», non sui post
+  degli altri, non su «Sticker» e «Video», non in palestra). L'immagine
+  com'è nell'anteprima diventa una foto del post (ADR-0170: tenuta sul
+  telefono, mandata all'API mentre altri vedono la corsa) e va **al primo
+  posto** del post, prima del disegno e delle altre foto. Su una corsa che
+  altri vedono, sotto l'anteprima: «Added to your post.» (senza rete la
+  riga di sempre, «Saved on the phone. Others see it when you are back
+  online.»). Su una corsa che vede solo chi l'ha corsa si apre il foglio
+  «Post to Feed» con la foto già dentro: chi la vede lo si sceglie lì, e
+  niente va all'API prima. Con 9 foto: «Your post has {count} photos
+  already. Remove one first.»; se non riesce: «Could not add it to your
+  post. Try again.». La privacy lo dice dal 3 dicembre 2026 (B0).
 - **«Delete»** non è in vista (TASK-456): sta nel foglietto di «…», in
   alto a destra di ogni scheda dell'elenco e della scheda sotto la mappa,
   in rosso sopra «Cancel». Chiede prima, nel foglietto stesso: «Delete
@@ -3814,6 +3896,13 @@ prima (`api/routes.ts` `onFirst`, `route/useRouteRequest.ts` `more`,
 `route/choices.ts` `withFirst`). Il primo percorso ha già la sua forma
 ideale sotto (TASK-442).
 
+**Il calcolo anticipato** (TASK-446, ADR-0367, scelte dell'utente): dopo
+che l'utente ha cambiato forma, distanza o partenza in Crea e per 1,5 s
+non cambia altro, il percorso si chiede già, senza mostrare niente. Al
+tocco di «Draw» è pronto, o l'attesa continua da dove era arrivata. Un
+cambio annulla il calcolo in corso; gli ultimi 3 percorsi restano finché
+si è in Crea. Al massimo 5 per visita, uno alla volta.
+
 **Dove la forma viene meglio** (TASK-234, ADR-0197, scelta dell'utente):
 quando l'API manda `better_distance_m`, sotto le tessere c'è un riquadro
 grigio come quello di un avviso, «This shape comes out better at about 8
@@ -4067,15 +4156,37 @@ cui tiene i numeri.
   («Stop», «Resume»); ripartiti torna piegata. Prima del primo fix, su
   «Compass» e su «Data» niente maniglia.
 - **«Data»**: nessuna mappa. In alto quello che dice il banner (la svolta
-  resta leggibile anche qui), poi i km in grande («2.34», «kilometres»),
-  la barra del percorso, e sei riquadri: «Pace now», «Avg pace», «Time»,
-  «Last km» (il passo dell'ultimo km intero), «Elev. gain» (i metri di
-  salita) e «Calories». Sotto, i km uno per uno («Km · Pace · Change»:
-  «2 · 5:14 · -0:06», l'ultimo in cima; prima del primo km «Your first
-  kilometre will show here.»). Poi i due interruttori della corsa,
-  «Auto-pause» e «Voice». Con un orologio, sotto i sei riquadri, la riga
-  del battito di «Map» («♥ 142 bpm» e la zona; TASK-424 parte C1, scelta
-  dell'utente del 2026-11-08: «Data» ha tutti i numeri, battito compreso).
+  resta leggibile anche qui), poi **i riquadri** (TASK-528, ADR-0424):
+  vetro scuro tinto del colore del riquadro, il numero in bianco e il nome
+  e l'unità nel colore. Piccolo = mezza riga, medio = riga intera, grande =
+  riga intera e alto. Senza modifiche ogni sport ha i numeri di prima, nello
+  stesso ordine e nel tema Aurora: «Distance» grande («2.34», «kilometres»),
+  «Route» (quanto manca e la barra, solo lungo un percorso), «Pace now»,
+  «Avg pace», «Time», «Last km», «Elev. gain» (in canoa «Avg /500 m» e
+  «Last 500 m», a nuoto «/100 m»), «Calories» (sempre rosse, TASK-424 C3) e
+  «Heart rate» con la zona («Heart rate · zone 2», solo con un orologio). Un
+  riquadro senza numero (il percorso senza percorso, il battito senza
+  orologio) non si vede, ma in modifica sì.
+  **Modifica**: tenendo premuto un riquadro (o con «Edit tiles» sotto la
+  griglia) i riquadri tremano come le icone di iOS, ognuno con un «−» per
+  toglierlo; trascinato, un riquadro prende il posto di quello dove lo si
+  lascia (lo scorrimento della pagina si ferma solo mentre si trascina).
+  In alto «Edit tiles», «Reset» (la pagina di prima), «Done», i cinque temi
+  (Aurora, Sunset, Ocean, Lime, Mono, su due righe) e, toccato un riquadro,
+  la sua dimensione («Small tile», «Medium tile», «Large tile»), 16 colori
+  e «Remove»; sotto, «Add» coi riquadri tolti. Ogni riquadro ha il colore
+  del tema per il suo tipo, non per il posto: spostato, tiene il suo. Un
+  tema scelto ricolora tutti, anche quelli col colore proprio. Ogni gesto ha
+  la sua azione di VoiceOver («Move up», «Move down», «Size», «Color»,
+  «Remove»); con «Reduce Motion» niente tremolio. La disposizione è una per
+  sport, sul telefono (`run-tiles.json`), mai sul server.
+  **La prima volta** che si apre «Data», sopra i riquadri, tre consigli
+  («1 of 3»…: «Your page, your numbers», «Move and color», «Themes») con
+  «Skip», «Next tip» e «Got it»; saltati o visti, non tornano
+  (`run-tiles-guide.json`). «How MuW works» lo dice in «Run a route».
+  Sotto i riquadri, i km uno per uno («Km · Pace · Change»: «2 · 5:14 ·
+  -0:06», l'ultimo in cima; prima del primo km «Your first kilometre will
+  show here.»), poi i due interruttori della corsa, «Auto-pause» e «Voice».
 - **La riga del gioco** (TASK-296 parte E, ADR-0255; `GIOCO.md` §9,
   «Durante la corsa»; codice in `src/game/RunGameStrip.tsx` e
   `runStripData.ts`): su una corsa a piedi, con l'account e il gioco sul
@@ -4197,6 +4308,65 @@ cui tiene i numeri.
   live» (scelta 3); mai da sola. Mentre si registra, la propria scheda
   programmata nella fila ha «Start live». La push «… is live» toccata apre
   la schermata dal vivo, col nome di chi la fa letto dalla programmata.
+- **La mappa Live** (TASK-592 parte D, ADR-0456; scelte 1, 2, 4, 6, 7 e
+  14, testi e aspetto approvati l'8-12-2026). Tutto dietro `LIVE_MAP_ON`
+  (spento): da spento non c'è né la riga, né l'impostazione, né una
+  richiesta. Prima di «Plan a live», la riga «Map ›» in una card sua, col
+  quadratino azzurro e dentro un punto nel suo anello (per VoiceOver «Live
+  map»). Apre la mappa a tutto schermo sopra l'app (`liveMap/LiveMapScreen`):
+  chi è fuori adesso nel riquadro che la mappa mostra, chiesto quando la
+  mappa si ferma (non più di una volta ogni 2,5 s) e ogni 30 s; mai con
+  l'app dietro un'altra. Chi si segue è un punto pieno col nome sotto (da
+  vicino); gli altri una zona attorno al centro della cella che manda il
+  server, con un anello in mezzo: l'app non sa niente di più fine. Punto,
+  zona e anello hanno **un colore per tipo di sport** (`liveMap.*` in
+  `tokens.ts`: a piedi arancio, ruote verde, acqua azzurro, campo verde
+  acqua, neve blu ghiaccio, aria indaco, il resto viola; mai il giallo, che
+  è del percorso; il rosa resta al tifo); chi è in pausa è più tenue; il
+  proprio punto ha il bordo del colore del testo. In alto tre vetri:
+  «✕» (Close), la capsula «{count} live now» col puntino rosso («{count}+
+  live now» se il server ne ha di più; «Nobody is out right now» se non
+  c'è nessuno; «No connection. Try again when you are online.» senza
+  rete; niente prima della prima risposta) e il pulsante col segno della
+  mappa, che apre «Who can see me on the Live map» in un pannello in
+  basso. Un tocco su una persona apre la sua **card di vetro**: foto,
+  nome, lo sport col pallino del suo colore («· Paused» in pausa),
+  «Distance» e «Time» in due riquadri coi numeri grandi; chi si segue ha
+  «Watch live» (apre la schermata dal vivo sopra la mappa), «Message» e
+  «Profile»; gli altri «Approximate position» e «Profile» soltanto; la
+  propria card non ha pulsanti. Attorno alla persona scelta un anello del
+  suo colore si allarga e svanisce, di continuo (fermo con «Riduci
+  movimento»). «Profile» e «Message» chiudono prima la mappa. Un tocco
+  fuori chiude la card. La mappa parte dove il telefono era l'ultima
+  volta, se l'app può già leggerlo: non lo chiede mai, e al server va
+  solo il riquadro.
+  In «Settings», fra le preferenze, la riga «Live map» col valore scelto;
+  aperta mostra «Who can see me on the Live map» e le tre scelte con la
+  loro spiegazione: «Nobody» («You are not on the map.»), «Followers»
+  («Followers see where you are while you are active, on the map and in
+  their Feed.»), «Everyone» («Everyone else sees an approximate dot, never
+  your start or finish.»). «Everyone» chiede la prima volta «I am 18 or
+  older» (lo tiene l'API). Con «Followers» o «Everyone», alla fine del
+  conto alla rovescia di un'attività l'app apre da sola una live senza
+  link per chi segue e la mette sulla mappa; se la mappa non la prende, la
+  chiude subito. Una live già aperta (il volo con «Share live at start»)
+  va sulla mappa così com'è, col suo link, e non viene mai chiusa da qui
+  (scelta 14). Il tifo, la campanella e «Invite» arrivano con la parte E.
+  **Il tifo da chi guarda** (parte E1; scelte 6 e 11, testi approvati il
+  2026-12-08 e, in de/fr/es, il 2026-12-20). Nella card di chiunque tranne
+  la propria, sopra i pulsanti, «Cheer»: un tocco apre i quattro tifi pronti
+  in una fila («Bravo!» · «Go!» · 👏 · 🔥), mai un testo; un tocco su uno lo
+  manda alla persona (non alla live). Poi «Cheer sent» e sotto «You can
+  cheer again in {minutes} min», coi minuti che dice il server (un tifo per
+  persona ogni 5 minuti sulla stessa attività); se il server dice che è
+  troppo presto, solo la seconda riga. Se il server non trova nessuno da
+  tifare (la persona ha finito o non si vede più) il pulsante sparisce,
+  senza parole; senza rete «No connection. Try again when you are
+  online.» e il pulsante resta. Lo stesso «Cheer» sta nella schermata dal
+  vivo aperta dalla mappa, sotto i numeri, finché la live va avanti (anche
+  in pausa). I pulsanti della card sono larghi quanto la loro parola:
+  quando non ci stanno vanno su una seconda riga, mai una parola tagliata
+  («Guarda dal vivo» in italiano).
 - **La live diventa il post** (TASK-468 parte B2b2, scelta 5; testi
   approvati il 2026-11-12). Se la registrazione è partita da una live
   programmata («Start live»), alla fine il modulo di «Save» chiede una volta
@@ -4805,7 +4975,12 @@ mostra le lettere unite da linee dritte sulla base.
   schermo: il nome dell'esercizio a ogni cambio, «Switch sides», e i
   secondi che restano ogni dieci; la figura non è un elemento. Nessuna
   dipendenza nuova; disegni, nomi e testi sono nostri, non di bEND.
-- **La home dello stretching** (TASK-520 parti D1 e D2, ADR-0415; schizzo
+  Uscendo dall'app (una telefonata, un'altra app, il telefono bloccato)
+  la schermata va in pausa e il tempo fuori è una pausa della sessione;
+  tornando aspetta «Resume» (TASK-535 C). Tick e campanella, anche quella
+  del recupero in palestra, si sentono col tasto silenzioso, mescolati
+  alla musica senza abbassarla; durante una corsa tacciono.
+- **La home dello stretching** (TASK-520 parti D1, D2 e G, ADR-0415; schizzo
   approvato dall'utente il 2026-11-27): in «Draw», con lo sport
   «Stretching», al posto delle tre routine di prima
   (`src/stretch/StretchHome.tsx`). Dall'alto:
@@ -4821,6 +4996,12 @@ mostra le lettere unite da linee dritte sulla base.
     ore («After your activity today»); «Bedtime» dalle 21 alle 4; «Morning»
     dalle 4 alle 10; «Desk break» nei giorni feriali fino alle 18;
     altrimenti «Full body». Il giallo sta solo su «Start».
+  - **Le scorciatoie ai gruppi** (parte G, 2026-12-02; posto scelto
+    dall'utente: sotto «Today»): una fila di cinque pastiglie che scorre di
+    lato, Body · Moments · Sports · Intimacy · More, ognuna col pallino del
+    colore del suo gruppo e il suo nome. Un tocco fa scorrere la pagina di
+    «Draw» fino al titolo di quel gruppo; con «Reduce Motion» ci va subito.
+    L'ultimo gruppo, «More», si ferma alla fine della pagina.
   - **I cinque gruppi**, ognuno col suo colore (`color.stretch`) nel titolo
     e in un alone dietro la figura: **Body** («12 areas») e **More**
     («Goals and gentle starts») a tre colonne; **Moments** («7 moments») in
@@ -4852,8 +5033,9 @@ mostra le lettere unite da linee dritte sulla base.
   altre, col nome della categoria.
 - **La pagina di un esercizio** (TASK-520 parte E;
   `src/stretch/ExercisePage.tsx`): si apre toccando un esercizio nella
-  lista di una categoria, a tutto schermo, con ✕ in alto a destra. Il
-  nome; la figura che ripete l'esercizio dentro un **anello di 48
+  lista di una categoria, a tutto schermo, con ✕ in alto a destra, ferma:
+  la figura già nella posa e il tempo pieno, finché non si tocca ▶
+  (TASK-535 B). Il nome; la figura che ripete l'esercizio dentro un **anello di 48
   puntini** del colore del gruppo, che si spengono coi secondi (l'ultimo
   acceso è più grande); il tempo in grande con il tasto pausa («Pause» /
   «Play» al lettore di schermo); sotto, il lato («Right side», «Left
@@ -4870,11 +5052,13 @@ mostra le lettere unite da linee dritte sulla base.
   schermo non trova i puntini.
 - **Il video di una routine** (TASK-520 parte F, ADR-0415 aggiunta F;
   `src/stretch/routineVideo.ts`, `src/stretch/RoutineVideoButton.tsx`):
-  nella pagina di una categoria la pastiglia **«Export video»** fa un
+  nella pagina di una categoria la pastiglia **«Export video»**, piccola
+  in fondo accanto a «Start», che resta il pulsante principale (TASK-535
+  B; prima era in alto accanto alla ✕), fa un
   video verticale (1080 × 1920, 16–28 secondi, senza musica) della routine
   com'è scelta in quel momento e apre il foglio di condivisione del
   telefono. Mentre lo fa la pastiglia dice «Making the video… 42%» e non
-  si può premere di nuovo; se non riesce, sotto compare la riga del video
+  si può premere di nuovo; se non riesce, sopra la riga in fondo compare la riga del video
   della corsa («The video could not be made. Try again.», «This phone
   cannot make the video.», «This phone cannot open the share sheet.»).
   Il video: in apertura la figura in piedi vista di fronte, «Stretching ·
@@ -5117,107 +5301,142 @@ Acceso, la notte pubblicata da sola è un post come gli altri, senza corsa:
   nessuna build fino alla parte C.
 - Mai l'ora in cui si è andati a letto o ci si è svegliati.
 
-## Il post da condividere (TASK-231, ADR-0194)
+## Il post da condividere (TASK-231, ADR-0194; TASK-529, ADR-0425)
 
 «Share» sta sulla scheda di fine corsa (con un percorso e senza) e sulla
-scheda di una corsa in «My activities». Apre a tutto schermo «Share your
-run», con «Close» in alto a sinistra:
+scheda di una corsa in «My activities»; dal Feed, sui propri post, è
+«Poster and video» nel foglietto «Share», e «Photo with track» apre lo
+stesso editor su «Photo» (sui post degli altri solo «Photo» e «Sticker»,
+TASK-529 B4). Apre a tutto schermo **un editor
+solo** (TASK-529, direzione approvata dall'utente il 2026-12-02), senza
+titolo:
 
-- **L'ordine della pagina** (TASK-450, scelta dell'utente del 2026-11-23):
-  il post; subito sotto «Instagram» ed «Export video», con la riga «Pick
-  Instagram in the list…» e l'eventuale errore; poi «Style» (i fondi del
-  post), «Results», «Add emoji», «Edit video», «Music» e Strava. Le due
-  azioni si raggiungono senza scorrere; dove le voci qui sotto dicono
-  «sopra» o «accanto», vale quest'ordine.
-- **Il post**, in alto: 9:16, sul giallo di Sgrava. Il cuore del logo e
-  «Sgrava», il titolo (quello della corsa, o luogo e forma; nessuno a
-  fine corsa), il disegno della corsa in nero **senza i primi e gli ultimi
-  200 m**, e in basso i risultati accesi, due per riga: «Distance»,
-  «Time», «Pace» (il passo manca sotto i 100 m). **Il punteggio non è fra i risultati**
-  (TASK-241 parte C, chiesto dall'utente): non si può accendere, non è
-  sul post e non va nel testo per Strava.
-- **Titolo e giorno sul post** (TASK-450, scelte dell'utente del
-  2026-11-23): da «My activities» il titolo è quello del **post**, scritto
-  in «Edit post», quando c'è; altrimenti quello del percorso o «luogo ·
-  forma», come prima. Dal Feed è già il titolo del post. Sotto il titolo,
-  piccolo, il giorno della corsa come lo scrive l'app («Sat 21 Nov 2026»),
-  sempre: da «My activities», dal Feed (il giorno della corsa, non quello
-  della pubblicazione) e a fine corsa, dove sta da solo perché il titolo
-  non c'è ancora. Titolo (due righe al più) e giorno finiscono sopra il disegno.
-- **«Style»**, sotto i due pulsanti (TASK-450, scelta dell'utente del
-  2026-11-23): tre tessere 9:16 col disegno della corsa, una accesa.
-  «Yellow», accesa all'apertura: il giallo del logo con tutto in nero,
-  com'era. «Night»: il fondo scuro dell'app al suo passo più scuro, la
-  linea nel giallo del percorso, le scritte chiare. «Day»: il fondo chiaro
-  dell'app al suo passo più chiaro, linea e scritte scure. Sono le palette
-  del video («Night», «Day»), qualunque tono abbia l'app; i colori vengono
-  solo dai token. Il quadrato giallo del logo resta giallo su tutti e tre.
-  La scelta vale per l'immagine di «Instagram» e non si salva col post,
-  come stile e musica del video. Le tessere di palestra e piscina restano
-  com'erano, senza «Style». Nella pagina il post ha attorno un filo
-  (`hairline`) che non entra nell'immagine: con «Night» ha lo stesso scuro
-  della pagina.
-- **«Results»**: una pastiglia per risultato, accesa all'inizio; spenta,
-  il risultato sparisce dal post e dal testo per Strava.
-- **«Add emoji»**: 🔥 ❤️ 💪 🏃 🎉 😅 🥵 😎 ⚡ 🏆 ☀️ 🌧️. Un tocco mette l'emoji
+- **In alto** la X («Close» per VoiceOver) e i formati a segmenti:
+  «Poster» · «Photo» · «Sticker» · «Video». «Photo» e «Sticker» ci sono
+  quando si può fare la foto con la traccia (TASK-525: un account e la
+  linea); senza, solo «Poster» e «Video». All'apertura «Poster».
+- **Al centro** l'anteprima grande del formato; **sotto** una riga di
+  strumenti, un'icona a linea (Lucide) col nome, come Foto di Apple: un
+  tocco apre il suo pannello piccolo sotto la riga, un altro tocco lo
+  chiude, aprirne un altro chiude il primo. Lo strumento aperto, o un
+  interruttore acceso, ha il nome chiaro su un tondo rialzato; gli altri
+  sono più tenui. Mai nel giallo, che è del percorso.
+- **In fondo** un solo pulsante giallo, «Share», per ogni formato: fa
+  l'immagine o il video e apre il foglio di iOS (Instagram, «Save Image» o
+  «Save Video», «Copy»). Mentre lavora dice «Making the picture…» o
+  «Making the video… 42%». Errori: «This phone cannot open the share
+  sheet.», «The picture could not be made. Try again.», «This phone cannot
+  make the video.», «The video could not be made. Try again.». Strava è
+  una riga sotto gli strumenti.
+- **Palestra e piscina** condividono il loro riquadro da solo, senza
+  formati né strumenti, con lo stesso «Share» (prima «Instagram»).
+
+### «Poster»
+
+- **Il post**: 9:16. Il cuore del logo su un quadrato giallo e «MuW», il
+  titolo (quello del post scritto in «Edit post», o del percorso, o «luogo
+  · forma»; dal Feed quello del post; nessuno a fine corsa) con sotto,
+  piccolo, il giorno della corsa («Sat 21 Nov 2026»), il disegno della
+  corsa **senza i primi e gli ultimi 200 m**, e in basso i numeri accesi,
+  due per riga, l'etichetta piccola sopra il numero grande. Nella pagina
+  attorno al post c'è un filo (`hairline`) che non entra nell'immagine.
+  **Il punteggio non c'è** (TASK-241 parte C).
+- **«Colour»**: due file di cerchi. «Background»: «Night», «Day» e sette
+  colori stile Apple di `shareColour` (giallo MuW, arancione, rosa, viola,
+  blu, azzurro, verde: niente bianco, perché «Day» è bianco). «Line»: gli
+  otto colori (col bianco) e il nero. All'apertura sfondo giallo e linea
+  nera, come prima. Ogni colore ha un tono vivo e uno scuro: la linea
+  prende quello che regge sul fondo. Una linea sotto 3:1 su quel fondo
+  ha il cerchio spento e non si sceglie («Not available on this
+  background» per VoiceOver); cambiando il fondo, una linea che non regge
+  più diventa nera o bianca. Le scritte sono nere o bianche, quella che
+  si legge meglio sul fondo (almeno 4,5:1); il quadrato del logo resta
+  giallo. I nomi dei cerchi per VoiceOver: «Yellow», «Orange», «Pink»,
+  «Purple», «Blue», «Light blue», «Green», «White», «Black», «Night»,
+  «Day».
+- **«Line»**: «Thin», «Medium» (all'apertura, lo spessore di prima),
+  «Thick», ognuno col suo campione.
+- **«Numbers»**: una tessera per numero, col suo valore: «Distance»,
+  «Time», «Pace» (non sotto i 100 m) e **«Climb»** (`↑ 84 m`) solo quando
+  la corsa ha il dislivello, mai per piscina e palestra. All'apertura tutti
+  accesi; spento, un numero sparisce dal post e dal testo per Strava.
+- **«Title»**: un interruttore (acceso all'apertura) che toglie o rimette
+  titolo e giorno.
+- **«Emoji»**: 🔥 ❤️ 💪 🏃 🎉 😅 🥵 😎 ⚡ 🏆 ☀️ 🌧️. Un tocco mette l'emoji
   sul post, in un posto libero attorno al disegno; si trascina dove si
   vuole e un tocco la toglie («Drag the emoji to move them. Tap one to take
   it off.»). Al più cinque: «Up to 5 emoji: tap one on the post to take it
   off.». Con VoiceOver l'emoji è un pulsante con il suo nome, e il doppio
-  tocco la toglie.
-- **«Instagram»**, giallo: fa l'immagine del post («Making the
-  picture…») e apre il foglio di condivisione di iOS. Sotto: «Pick
-  Instagram in the list: Story, Feed or Messages.». Errori: «This phone
-  cannot open the share sheet.», «The picture could not be made. Try
-  again.».
-- **«Export video»**, accanto a «Instagram» (TASK-295, ADR-0254; TASK-351,
-  ADR-0303; scelte dell'utente): fa un video di 12 s, 9:16, della corsa
-  **sulla sua mappa**. La mappa scura dell'app (il tono scuro al suo passo
-  più scuro, qualunque tono abbia l'app, con i nomi nella lingua
-  dell'app) riempie il video e entra in dissolvenza con il logo, sul suo
-  quadrato giallo, e con il titolo (`font.title`); la linea della corsa,
-  gialla come un percorso, si disegna da sola con la punta della penna
-  mentre distanza e tempo salgono (le etichette in `font.label`,
-  maiuscole; i numeri in `font.display`, su un velo scuro che sale dal
-  basso, la curva di `Scrim`); alla fine il disegno intero, i risultati
-  accesi e le emoji del post, che entrano una dopo l'altra; in fondo,
-  piccolo, «© OpenStreetMap contributors · OpenFreeMap». Le estremità
-  della corsa restano fuori (200 m), come nel post e nel Feed: la mappa
-  mostra dove si è corso, per scelta dell'utente (TASK-351). Se la mappa
-  non arriva (niente rete, MapLibre o una tegola che manca entro 15 s) il
-  video esce lo stesso, sul giallo del post com'era prima, senza avvisi.
-  Mentre lo fa il pulsante dice «Making the video… 42%» e i due pulsanti
-  non si toccano; poi si apre il foglio di condivisione con il video
-  («Save Video» lo tiene in Foto). Errori: «This phone cannot make the
-  video.», «The video could not be made. Try again.», «This phone cannot
-  open the share sheet.». Lo stile è quello scelto in «Style». Nel «3D»
-  (parte D) la mappa scura è inclinata di 55° con le colline (le altezze
-  delle Terrain Tiles, come la mappa 3D dell'app) e la linea è posata
-  sulle colline dalla pagina stessa, fotogramma per fotogramma; la camera
-  gira da −10° a +10° attorno alla corsa nei 12 s, lenta alle estremità,
-  se un fotogramma della mappa inclinata costa al telefono meno di 25 ms
-  (la pagina lo misura in un giro a vuoto prima del video); altrimenti lo
-  scatto resta fermo e si avvicina piano (1,00 → 1,06). In fondo il
-  credito dice anche «Terrain Tiles».
-- **«Style»**, sopra «Music» (TASK-351, ADR-0303; nomi scelti
-  dall'utente): una tessera per stile, alta come il video, con il disegno
-  della corsa nei colori dello stile sul fondo della sua mappa: «Night», la
-  mappa scura dell'app al suo passo più scuro, con la linea gialla e le
-  parole chiare su un velo scuro; «Day», la mappa chiara al suo passo più
-  chiaro, con la linea sul suo bordo scuro e le parole scure su un velo
-  chiaro, qualunque tono abbia l'app; «3D», la mappa scura inclinata con
-  le colline, e nella tessera il disegno è inclinato come lo sarà la
-  mappa. «Night» è accesa all'apertura; la scelta non si salva col post,
-  come la musica.
-- **«Music»**, sopra «Instagram» ed «Export video» (TASK-301,
-  ADR-0262; scelte dell'utente, al posto del «Niente musica» qui sopra):
-  «None» e dieci brani nostri, «Energy», «Chill», «Epic», «Sprint»,
-  «Rock», «Funk», «Sunny», «Trap», «Retro», «Fiesta», uno solo acceso;
-  all'apertura «None». Sotto: «Tap a track to hear it.». Un tocco su un
-  brano lo suona da capo (12 s), «None» lo ferma; si ferma anche facendo
-  il video e chiudendo la pagina. Il brano acceso va nel video, che con
-  «None» resta muto. Con l'iPhone in silenzioso il brano non si sente, ma
-  va nel video.
+  tocco la toglie. Le emoji del poster vanno anche nel video.
+
+### «Photo» e «Sticker» (TASK-525, ADR-0422; dentro l'editor da TASK-529 B2)
+
+- **«Photo»**: una foto con sopra la linea, «@nome» del proprietario, i
+  numeri scelti e il marchio MuW (9:16). Senza foto il riquadro ha
+  «Choose a photo» e «Take a photo»; scelta la foto, sotto c'è «Drag the
+  shape where you want it, then let go.». Un dito sposta la forma, due la
+  ingrandiscono o la rimpiccioliscono (dalla metà a 1,6 volte), dentro il
+  riquadro. Con VoiceOver la forma è un elemento solo, «Move the shape»,
+  che dice la sua misura («100%»): su e giù la cambiano, le azioni
+  «Bigger shape», «Smaller shape», «Move up», «Move down», «Move left»,
+  «Move right» la muovono di un passo. Strumenti: «Colour» (solo «Line»:
+  gli otto colori, giallo all'apertura), «Line» (i tre spessori), «Numbers»
+  (distanza e tempo all'apertura, poi anche passo e salita), «Change
+  photo». Errori della foto: «The camera is off for this app. Allow it in
+  Settings, or choose a picture instead.», «This picture is too large.
+  Choose a smaller one.», «Could not open the picture. Try again.».
+  «Share» si tocca quando la foto è disegnata.
+- **«Sticker»**: la sola linea con «@nome» e i numeri, su fondo
+  trasparente (nella pagina su un fondo rialzato che non entra nel PNG).
+  Sotto: «Tap Copy, then paste it on your photo in an Instagram Story.».
+  Strumenti: «Colour», «Line», «Numbers», come sulla foto, con le stesse
+  scelte.
+- La foto non va mai al server; foto e sticker non si tengono col post.
+  Passando da un formato all'altro la foto, i colori e la posizione
+  restano finché la pagina è aperta.
+
+### «Video» (TASK-295, TASK-351, TASK-408; strumenti da TASK-529 B3)
+
+- **L'anteprima** è il video che si muove, con sotto il tempo («0:03 /
+  0:12»). Mentre «Share» fa il video l'anteprima si ferma dov'è e riparte
+  quando il video è pronto o annullato (TASK-538, scelta dell'utente del
+  2026-12-04). «Share» fa un video di 12 s, 9:16, della corsa **sulla sua
+  mappa** (ADR-0254, ADR-0303): la mappa dell'app nello stile scelto (con
+  i nomi nella lingua dell'app) entra in dissolvenza col logo e il titolo;
+  la linea si disegna da sola con la punta della penna mentre distanza e
+  tempo salgono (le etichette in `font.label`, i numeri in `font.display`,
+  su un velo che sale dal basso); alla fine il disegno intero, i numeri
+  accesi e le emoji del post; in fondo, piccolo, «© OpenStreetMap
+  contributors · OpenFreeMap». Le estremità restano fuori (200 m). Se la
+  mappa non arriva entro 15 s il video esce sul giallo del post, senza
+  avvisi. Nel «3D» la mappa è inclinata di 55° con le colline (Terrain
+  Tiles, anche nel credito) e la linea posata sulle colline; la camera
+  gira attorno alla corsa se il telefono ce la fa, altrimenti lo scatto
+  si avvicina piano.
+- **Gli strumenti** sono le scelte del vecchio foglio «Edit video»
+  (TASK-408, tolto in TASK-529 B3), ognuna col suo pannello:
+  - **«Colour»**: «Line colour», i cinque colori della linea del video
+    (giallo all'apertura, azzurro, rosa, verde, bianco).
+  - **«Style»**: «Style» con le tessere «2D», «Night» (all'apertura),
+    «Day», «3D», alte come il video, col disegno nei colori dello stile;
+    «Together» quando il post ha compagni di corsa (TASK-417); «Scenes»
+    (apertura, il percorso, finale: accese, spente e spostabili, almeno una
+    resta accesa); le scelte dell'apertura e della camera nel «3D»; «Ending»
+    («Numbers», «Whole drawing», «Heart», «All three») col finale acceso.
+  - **«Character»**: «No animal» (all'apertura), «My image» (la propria
+    immagine, che resta sul telefono e parte solo nel video) e gli animali.
+  - **«Music»** (TASK-301, ADR-0262): «None» (all'apertura) e dieci brani
+    nostri, «Energy», «Chill», «Epic», «Sprint», «Rock», «Funk», «Sunny»,
+    «Trap», «Retro», «Fiesta». Sotto: «Tap a track to hear it.». Un tocco
+    su un brano lo suona da capo (12 s), «None» lo ferma; si ferma anche
+    facendo il video e chiudendo la pagina. Il brano acceso va nel video,
+    che con «None» resta muto.
+  - **«Emoji»**: «Along the way» e «At the end», una fila di emoji
+    ciascuna, nessuna all'apertura.
+  Ogni scelta vale subito nell'anteprima; nessuna si tiene col post.
+
+### Il resto della pagina
+
 - **Strava**, sotto, solo se l'API ha Strava: «Connect with Strava» se
   l'atleta non è collegato; a fine corsa, prima di «Save»: «To send this
   post to Strava, save the run, then share it from «My activities».». Su
@@ -5231,9 +5450,11 @@ run», con «Close» in alto a sinistra:
   pictures from other apps: keep this one in Photos with «Save Image» and
   add it there.» (TASK-231 B).
 - **Il post resta sul server** (TASK-258, ADR-0222; scelte dell'utente):
-  su una corsa salvata, quando il foglio di condivisione si è aperto o
+  su una corsa salvata, quando il poster o il video è stato condiviso o
   la corsa è andata a Strava, l'app manda all'API gli emoji con la loro
-  posizione, i risultati accesi e il titolo — mai l'immagine. Niente
+  posizione, i numeri accesi (anche «climb», TASK-529 A0) e il titolo —
+  mai l'immagine; foto e sticker non mandano niente. Colori, spessore,
+  titolo sì/no e le scelte del video non si tengono. Niente
   cambia sullo schermo e niente si dice se non arriva. Riaprendo «Share»
   da «My activities» il post torna com'era: stessi emoji nelle stesse
   posizioni, stessi risultati accesi (un risultato che la corsa non ha
@@ -5762,9 +5983,9 @@ TASK-305.md, «Testi di R6».
 
 ### La mappa dei decolli (TASK-493 parte C, ADR-0400)
 
-Spenta finché `TAKEOFFS_ON` è `false` (`src/takeoffs/takeoffsOn.ts`): si
-accende quando i siti sono estratti sul server e lo storico (parte B) è
-acceso.
+Accesa dal 2026-11-27; l'interruttore `TAKEOFFS_ON` è stato tolto da
+TASK-576 (D1, scelta dell'utente del 2026-12-05 «Tutti subito»): il
+bottone c'è sempre.
 
 - **Dove si apre:** il bottone «Takeoffs» sotto «Ready to fly», nella
   pagina del volo (`TakeoffsButton.tsx`, una riga in `air/FlightPage.tsx`).
@@ -5832,7 +6053,9 @@ qui esce dal telefono.
   `nutrition/NutritionWelcome.tsx`), quattro passi; prima della fine non
   si può scrivere niente, dopo non torna più da sola:
   1. cosa fa: «Your food diary: what you eat, what you use, and the
-     balance.», i due anelli con numeri finti e la scritta «Example», tre
+     balance.», i due anelli con numeri finti e la scritta «Example»
+     («Eaten 1850 kcal», «Used (est.) 2300 kcal», ognuna col puntino
+     dell'anello come nel Diario, TASK-538), tre
      righe («Write your plan», «Log what you eat», «See your balance») e
      «Next»;
   2. **l'avviso** «Before you start» — «MuW does not provide diets, meal
@@ -5846,7 +6069,7 @@ qui esce dal telefono.
      eat», «Lose weight», «Gain weight», «Follow my dietitian's plan») e
      «Skip»: la risposta resta sul telefono;
   4. il punto di partenza: «You use about {kcal} kcal a day (est.)», il
-     campo di «My daily target» sotto «Best: write your own number, or your
+     campo di «My daily target» (con «kcal» accanto, TASK-538) sotto «Best: write your own number, or your
      dietitian's.», e chiuso, in secondo piano, **«See MuW's estimate
      (demo)»**. Aperto: il numero, «A rough estimate from a public formula,
      only a demonstration. MuW is not made by health professionals: this is
@@ -5885,7 +6108,11 @@ qui esce dal telefono.
   contato fino a adesso**, e sotto i numeri c'è «Today the energy at rest
   is counted up to now.». «Balance» è mangiate meno consumate, col segno e
   sotto «Surplus» o «Deficit» («−660», «Deficit»); senza niente di
-  mangiato scritto è «—». Sotto, **«My daily target»**: un numero
+  mangiato scritto è «—». **Ogni numero di energia ha accanto una «kcal»
+  piccola e grigia** (TASK-538, scelta dell'utente del 2026-12-04), mai
+  dopo «—», e VoiceOver la dice («Eaten, 284 kcal»); anche l'obiettivo e
+  quello che resta («My daily target 2000 kcal (set by you)», «Left
+  1716 kcal»). «kcal» si scrive uguale in ogni lingua. Sotto, **«My daily target»**: un numero
   di kcal che scrive l'utente, e quante ne restano; MuW ne propone uno solo
   come stima «demo», a chi la chiede (la porta della prima volta, passo 4).
   Poi i quattro pasti, «Breakfast», «Lunch», «Dinner», «Snacks»,
@@ -5928,7 +6155,8 @@ qui esce dal telefono.
   kcal»; «250 kcal (edited)» se corrette a mano.
 - **«Calorie balance» nel proprio profilo** (`nutrition/OwnBalance.tsx`),
   sotto il sonno, con «Only you see this»: la settimana da lunedì a
-  domenica, una riga al giorno con «Eaten», «Used» e «Balance» col segno;
+  domenica, una riga al giorno con «Eaten», «Used» e «Balance» col segno,
+  e una sola «kcal» sopra le tre colonne (TASK-538);
   le frecce portano alle settimane prima («16 Nov – 22 Nov»), mai oltre
   «This week». Oggi è «Thu 26 · so far» e non entra in «Week total» finché
   il giorno non è finito («Today is not in the total until the day is
@@ -5998,8 +6226,66 @@ qui esce dal telefono.
   nell'elenco con «from Apple Health». In fondo «Stop using Apple Health».
   Mentre Salute risponde «Used (est.)» è «—». Gli allenamenti delle altre
   app non entrano in «My activities».
+- **Le ricette** (parte L, ADR-0397 precisazione 7): la terza vista,
+  «Diary | My plan | **Recipes**». Dodici piatti di casa scritti da MuW, in
+  tre gruppi («Breakfast», «Lunch and dinner», «Snacks»), a schede su due
+  colonne (la prima di un gruppo dispari è larga). Ogni scheda ha la tinta
+  del suo piatto (`dish`), la sua figura su un piattino tondo (una figura
+  come quelle dei pasti: niente foto), il nome, le **kcal a porzione in
+  grande** con sotto «Per serving (est.)», e due etichette: «2 servings» e
+  «20 min». Le schede entrano in cascata. In fondo: «Home recipes written
+  by MuW, not by a chef.», le due frasi per chef e per supermercati e
+  negozi di spesa online, e un solo tasto **«Write to MuW»**, che apre la
+  posta del telefono verso `hello@getmuw.app` con l'oggetto «Working with
+  MuW»: MuW non manda niente da sola e le frasi non promettono niente.
+- **La scheda di una ricetta**: copertina nella tinta del piatto con la
+  figura grande, il nome e i tempi in etichette («Preparation: 5 min»,
+  «Cooking: 15 min»; un piatto non cotto ha solo la prima); scorre via
+  col resto della scheda. Sotto, in un
+  riquadro, «Per serving (est.)» con le kcal che contano fino al valore e
+  **tre anelli** (carboidrati, grassi, proteine nei colori `carbs`, `fat`,
+  `protein`), ognuno con la sua percentuale dell'energia, il nome e i
+  grammi: il colore non è mai l'unico segno. Poi «Servings» con − e +
+  (da 1 a 12; dicono solo per quanti si legge l'elenco), «Ingredients»,
+  «How to make it» con un passo per scheda, la riga su sale, erbe e
+  spezie e quella sulle allergie. **«Add to diary»** chiede «Which meal?»
+  e scrive nel giorno di oggi; **«Add to my plan»** chiede anche «Which
+  day?». Tutti e due scrivono gli ingredienti di **una porzione**, uno per
+  riga, come cibi normali, e poi dicono «Added».
+- **Cambiare la ricetta**: ogni ingrediente ha − e + sui grammi (un grammo
+  sotto i 20, cinque sotto i 100, dieci sopra); toccando il nome si apre
+  il campo «Grams» con «Save» e «Remove» (l'ultimo ingrediente non si
+  toglie). «Add an ingredient» apre il foglio dei cibi del diario, col suo
+  titolo. Ogni modifica è salvata subito sul telefono: compare «Changed by
+  you» e sotto l'elenco «Back to MuW's recipe». È la versione cambiata che
+  va nel diario e nel piano. **«Cook step by step»** mostra un passo alla
+  volta a tutto schermo, «Step 1 of 4», con «Back», «Next» e alla fine
+  «Done».
+- Un tasto che non si può premere si vede spento nella scritta, non nel
+  bordo: `Tap` mette la sua opacità sopra quella del tasto.
 - I pulsanti sono quelli neutri dell'app, mai gialli; i numeri non hanno il
   separatore delle migliaia.
+
+## Cosa sentono VoiceOver e TalkBack (TASK-541)
+
+Regole fisse, dalla scansione del 2026-12-03 (O25); a vista niente cambia.
+
+- Un pulsante radio dice di essere scelto con `accessibilityState.checked`,
+  mai `selected` (TalkBack non dice niente per un radio «selected»).
+  `selected` resta per schede e bottoni. Lo controlla
+  `src/a11y/radioChecked.test.ts` su tutto `src/`.
+- Una risposta che con un tocco va avanti è un bottone, non un radio.
+- Un numero da regolare a passi («−» / «+») è, per il lettore di schermo, un
+  solo elemento `adjustable` con etichetta e valore: si sposta scorrendo su
+  e giù; i due tasti non si leggono (l'ora delle uscite di gruppo).
+- Niente abbreviazioni né segni letti come sono: il giorno intero
+  («martedì», non «Mar»), «per 100 g» e non «/ 100 g», niente «›»; il giorno
+  in parole viene da `toLocaleDateString(appLanguage(), …)`.
+- Quello che si trascina col dito si sposta anche con le azioni di
+  VoiceOver «Move up / down / left / right», a passi di un ventesimo (le
+  emoji del poster, come la foto con la traccia).
+- Il recupero della palestra dice solo la fine, «Rest over — next set»
+  (scelta dell'utente «Solo alla fine»): nessun conto alla rovescia.
 
 ## Export del GPX
 
@@ -6129,7 +6415,12 @@ c'è anche l'errore.
   una corsa aperta, e solo dopo aver collegato il suo atleta. Il telefono
   manda all'API la chiave della corsa e, se scritto, il nome; l'API manda a
   Strava la traccia con gli orari, il nome e una riga di descrizione
-  («Drawn with Sgrava», o «Recorded with Sgrava» per una corsa libera).
+  («Drawn with MuW · https://getmuw.app», o «Recorded with MuW ·
+  https://getmuw.app» per una corsa libera; l'indirizzo da TASK-547).
+  Nel menu «…» di una corsa di «My activities» che è già su Strava, sotto
+  «View on Strava», una riga dice come portarci il poster (TASK-547):
+  «Strava takes no pictures from other apps: make your poster with «Share»,
+  keep it in Photos and add it there.».
   Su Strava l'attività segue le impostazioni di privacy dell'atleta, non
   quelle di Sgrava. Il telefono non vede mai un token di Strava; il
   collegamento passa dal browser. Senza rete la corsa aspetta in
@@ -6262,8 +6553,13 @@ altri pezzi) si aggancia alle strade mentre lo disegni, tratto per tratto,
   tratto resta fantasma senza avvisi e si riprova al tratto dopo.
 - **Undo e Redo**: le risposte restano in memoria (200), quindi un Undo e
   poi un Redo ridisegnano subito l'aggancio di prima.
-- Forme, immagini, foto e pezzi non si agganciano: arrivano nelle parti D
-  ed E.
+- La **linea a tocchi** («Line», parte D) si aggancia come il disegno a
+  mano ma senza lisciatura: ogni tocco resta un angolo netto e un punto
+  di passaggio (`mapdraw/tapped.ts`). Una linea a tocchi piegata o
+  cancellata in parte torna una linea a mano.
+- Forme, immagini pronte e pezzi non si agganciano mentre li metti: si
+  ancorano con «Draw route» (parte D, sotto). Le foto arrivano nella
+  parte E.
 - **«Draw route» ancorato** (parte C3): un disegno a mano si chiede con
   `placement: "anchored"`, senza magnete (quello del motore). Il percorso
   resta dove e come l'hai disegnato: non viene girato, spostato né
@@ -6278,6 +6574,32 @@ altri pezzi) si aggancia alle strade mentre lo disegni, tratto per tratto,
   somiglianza del motore del percorso sullo schermo (stesso testo, già
   tradotto). Solo con un percorso: con più percorsi le tessere A, B, C
   dicono già ognuna la sua.
+- **Forme, immagini pronte e pezzi ancorati** (parte D, scelte
+  dell'utente del 2026-12-04): con «Draw route» una forma del catalogo
+  (per nome; girata, per contorno), un'immagine pronta di «Draw» e più
+  pezzi messi insieme restano dove e come sono sulla mappa
+  (`placement: "anchored"`), con il fantasma e il punteggio sotto il
+  percorso come il disegno a mano. Non si agganciano dal vivo: la sonda
+  parte 300 ms dopo che la figura è sulla mappa, una volta per server. Un
+  pezzo che sia una foto lascia tutti i pezzi liberi. Mai sull'acqua o
+  sulla neve, dove il motore mette la forma da sé: lì tutto resta libero,
+  anche il disegno a mano.
+- **Niente «Try N km»** sotto una figura ancorata (parte D): né come
+  distanza migliore sotto il percorso né sotto un errore. La riscalerebbe
+  sulla mappa; la sua misura la decidi con due dita, e la nota della
+  distanza dice già di quanto viene più lunga.
+- **Il magnete** (parte E1): «Magnete: Fedele / Normale / Strade» sotto la
+  mappa (`fit` 0,3 / 0,6 / 1,0, «Strade» di partenza); cambiarlo
+  riaggancia tutto il disegno.
+- **Spostare un angolo** (parte E2): con «Sposta», il dito fermo su un
+  angolo di una linea a tocchi sposta solo quell'angolo; la linea resta a
+  tocchi.
+- **«Ricalca una foto»** (parte E3): una foto della libreria
+  semitrasparente sotto il disegno, da ricalcare con «Disegna» o «Linea».
+  «Sposta la foto» (un dito la trascina, due la ridimensionano) poi
+  «Fatto»; «Leggera / Media / Forte»; «Togli la foto». Resta sul telefono:
+  «Disegna il percorso» la toglie prima di chiedere. Se la foto non si apre:
+  «Quella foto non si è potuta aprire.»
 
 ## Il kit delle pagine (TASK-523, ADR-0417)
 
@@ -6334,7 +6656,13 @@ card: chiede il suo volto a `useSettingsGroup()`
 (`settings/settingsGroup.ts`), che dentro il contesto `InSettingsGroup` dà
 `settingsRowFace` (trasparente, una linea `hairline` in alto) e fuori dà
 il gruppo di «Capsula» come prima. Una riga nuova si mette dentro la card
-del suo gruppo e non deve fare altro.
+del suo gruppo e non deve fare altro. Dalla parte C2 (2026-12-04) ogni
+gruppo è una card, anche SPORT (Sport, Gear e Strava) e NOTIFICATIONS con
+la sua nota dentro. Un componente con più righe proprie, dentro una card
+(`useContext(InSettingsGroup)`), le divide con `Hairline` da bordo a bordo,
+non rientrate; uno con un'etichetta propria («SPORT», «STRAVA») la toglie,
+perché il nome lo dà il `SectionHeader` del gruppo. Fuori da una card resta
+com'era.
 
 **I tre colori in più** (`color.hue`, parte E0): `red`, `orange`, `blue`,
 come le icone delle Impostazioni dell'iPhone (scelta dell'utente del
@@ -6356,3 +6684,182 @@ più forte e bordato del colore stesso, non solo più tinto. Il numero è nel
 suo colore dove `inkOn` lo regge come scritta. I blocchi della pagina
 entrano con `Cascade`; gli altri (badge, gruppi, disegni…) restano card a
 sé, coi loro titoli.
+
+**Il Disegno** (parte D, scelte dell'utente del 2026-12-02): in cima,
+sopra «1 START», una `HeroCard` albicocca (`draw`, `route/DrawHero.tsx`)
+dove la penna disegna ciò che è scelto, come lo disegna una corsa: una
+forma del catalogo col nome e le misure (`≈ 1.6 × 1.4 km`, letta come
+l'anteprima in scala), una parola nelle sue lettere grandi (il telefono
+non ha la geometria delle lettere), un'immagine col suo contorno e i
+dettagli; senza scelta il cuore, come all'Accesso. Si ridisegna quando
+cambia la scelta, non la distanza. Nessun percorso giallo e nessun
+punteggio prima del percorso. La scheda START è una card del kit; i
+numeri dei passi sono pieni d'albicocca (`StepTitle` con `colour`, il
+numero scuro o chiaro dove si legge meglio, ≥ 4,5:1). «WHAT YOU DRAW» è
+fatto di card due per riga (`route/DrawKinds.tsx`): il quadratino col
+velo e l'icona a linea albicocca (matita, cuore, «T», immagini), il nome
+sotto; quella scelta ha il bordo albicocca, il velo e il quadratino pieno.
+Restano bottoni col loro nome, detti scelti come le pillole di prima. La
+forma scelta della griglia ha il bordo e il velo albicocca; la distanza
+sta in una card con − e + albicocca sul velo. «Draw route» resta giallo
+(il percorso), con un riflesso che lo attraversa ogni tanto mentre è
+acceso: non quando è spento, non con «Riduci movimento»; lo stesso
+pulsante di «Draw on the map» ce l'ha uguale. Sotto il percorso di un
+disegno agganciato alle strade, «Roads follow your drawing: N%» ha
+accanto un anello albicocca (`RingStat`) che si riempie fino al numero
+del motore; si legge una volta sola.
+
+**L'Esplora** (parte F1, scelta dell'utente del 2026-12-02): il titolo e
+il sottotitolo fissi lasciano il posto a una `HeroCard` ciano (`explore`,
+`explore/ExploreHero.tsx`) in testa alla lista, che scorre via con lei:
+«Explore», la riga dei numeri del catalogo che contano da zero dentro la
+stessa frase di prima (ai lettori di schermo la frase intera, una volta),
+e in alto a destra tre figure gialle del percorso — cuore, stella, onda —
+che la penna traccia una dopo l'altra. Nel tono chiaro il giallo non
+regge 3:1 sul velo ciano e le figure stanno su una linea scura
+(`onAccent`), come una traccia su una mappa chiara. Con «Riduci movimento»
+figure intere e numeri subito; le figure sono un disegno, i lettori di
+schermo le saltano. Senza catalogo resta «Starting within…». Le etichette
+dei gruppi («NEAR YOU», «NEAR {city}», «CITY», «RECOMMENDED», «NEARBY
+TOWNS», «FARTHER AWAY», «EXAMPLES IN {city}», «WORDS», «ASK FOR A ROUTE»,
+«OR IN YOUR WORDS», «GROUPS NEAR YOU») sono `SectionHeader` del ciano. La
+città scelta (anche «Near me») è piena di ciano col segno nel colore
+scuro o chiaro che si legge meglio (`inkOnFilled`, ≥ 4,5:1 in ogni tono e
+gradino). Sulle card dei percorsi la capsula di vetro della somiglianza
+(TASK-469) ha davanti al «%» un anellino ciano che si riempie quanto la
+somiglianza, sulla linea `border` (≥ 3:1). «Ask for a route» ha un
+quadratino pieno di ciano col fumetto e la freccia nel cerchio ciano; la
+lente della ricerca è ciano. Card e righe restano neutre.
+
+**Il Feed** (parte F2, scelta dell'utente del 2026-12-02): il colore è la
+sabbia di `section.feed`. Il «+» è pieno di sabbia col segno nel colore
+della pagina. «Plan a live» è una riga in una card sua, come un gruppo
+delle Impostazioni, col quadratino sabbia e il calendario a linea, poi
+«›». «Group runs» è un `SectionHeader` sabbia; le card delle uscite stanno
+su un velo sabbia (`tintOver` sulla card) e quella a cui si va ha il bordo
+sabbia, con «You're going» in sabbia dove si legge, altrimenti nel colore
+del testo; lo stesso nelle uscite della pagina di un gruppo. I post restano
+card neutre: solo i numeri sotto il titolo (distanza, tempo, passo,
+calorie) stanno ognuno in un riquadro col velo sabbia, anche nella pagina
+del post, e le calorie restano rosse. Il cuore di «Like» è rosso pieno
+(`hue.red`) su ogni post; la propria reazione prende il suo posto con un
+battito (1 → 1,18 → 1), non quando la card arriva già con una reazione e
+mai con «Riduci movimento». «Edit & run» resta giallo. I blocchi in testa al
+Feed (gara, live, uscite) entrano uno dopo l'altro (`Cascade`). I contrasti
+(segno sulla sabbia e sabbia su pagina, card e velo 3:1, parole sul velo
+4,5:1, cuore rosso 3:1) valgono in ogni tono e gradino
+(`feed/FeedColours.test.ts`).
+
+**I Messaggi** (parte F3a, scelta 21 dell'utente del 2026-12-02): il colore è
+il verde di `section.messages`; il giallo resta del percorso e del logo.
+«New message» è pieno di verde, con la matita a linea e la scritta nel
+colore della pagina. Nella conversazione le proprie bolle sono piene di
+verde, con parole e ora nel colore della pagina; quello che una bolla porta
+(un disegno, un post, una live) resta su una piastra neutra; le bolle
+dell'altro restano neutre. «Send» è pieno dello stesso verde, spento finché
+il campo è vuoto. Il colore della pagina sul verde vale 4,5:1 e il verde
+sulla pagina 3:1, in ogni tono e gradino (`messages/BubbleColours.test.tsx`).
+Nell'elenco, come le Impostazioni dell'iPhone (parte F3b), «Message requests»
+è una riga in una card sua col volto di un gruppo delle Impostazioni: un
+quadratino pieno dell'arancione delle richieste del Profilo (`hue.orange`)
+con la busta a linea nel colore della pagina, poi il numero rosso e «›». Le
+conversazioni e le chat dei gruppi stanno in una card sola, una linea sottile
+fra due righe, anche nella pagina delle richieste; i numeri dei non letti
+restano rossi e, senza niente da mostrare, non c'è una card vuota.
+
+**La fine di una corsa** (parte G1, scelte dell'utente del 2026-12-02): in
+cima alla fine di una corsa e degli sport su strada (a piedi, in bici,
+sull'acqua) un `EndHero` albicocca (`draw`, `activities/EndHero.tsx`): il
+segno dello sport in un quadratino pieno d'albicocca col segno nel colore
+del fondo (`EndSquare`, come le righe del Profilo: il velo di `IconSquare`
+non si vedrebbe sul velo del riquadro), la distanza grande che conta da
+zero in metri e si ferma sul numero esatto («4.01 km», anche alla fine su
+un percorso, dove prima era «4.0 km · 23 min»: ora il tempo sta sotto),
+l'anello facoltativo con la sua parola per le fini che ne hanno uno (G2,
+G4). Ai lettori di schermo «Distance: 4.01 km», una volta. I riquadri dei
+numeri stanno sul velo del colore steso sul colore della pagina (`veil` di
+`Tile` e `RunGrid`); le calorie restano rosse (≥ 4,5:1 sul velo in ogni
+tono e gradino, `EndHero.test.tsx`). La striscia della fine piegata ha lo
+stesso velo. Il colore di una fine lo dice `endColourOf`: albicocca, salvo
+neve e volo, che hanno il loro. «Sleep last night» ha accanto l'anello del
+punteggio (0–100), un disegno della riga che lo dice, e «Save to Apple
+Health» il quadratino col cuore: nel colore dello sport quando chi li
+mostra lo passa (`colour`), altrimenti neutri (anello nel colore del
+testo, quadratino rialzato), come ora alla fine della corsa, della
+palestra e della vasca. Share, Keep running, Done e Save restano neutri.
+
+**La fine di una giornata sulla neve** (parte G2, scelte dell'utente del
+2026-12-02 e 2026-12-03): sci di pista, fondo, scialpinismo e ciaspole
+finiscono nell'azzurro ghiaccio (`sport.snow`, `endColourOf`). In cima
+l'`EndHero`: la distanza per sci, fondo e ciaspole, il dislivello per lo
+scialpinismo. Lo sci di pista ha l'anello «Skied» (la parte della traccia
+sciata, non sugli impianti: «Skied: 67%» ai lettori di schermo), lo
+scialpinismo l'anello «Time up» (il tempo in salita sul tempo totale;
+nessun anello senza quote); fondo e ciaspole nessun anello. I riquadri
+stanno sul velo azzurro; nelle fasi dello scialpinismo un quadratino pieno
+al posto dell'orologio, azzurro per le salite, neutro per discese, impianti
+e cambi. Nelle sezioni della giornata la scheda scelta è piena d'azzurro.
+In «How was the snow?» ogni neve ha il suo segno accanto alla parola
+(fiocco, righe del gatto, scintille, sole, palle di neve; bianchi, tinti
+come la parola), la neve scelta è piena d'azzurro col testo e il segno nel
+colore della pagina, e mentre la si sceglie il segno si muove a modo suo
+(gira, scorre, luccica, ruota, rimbalza) e attorno al bottone parte la sua
+animazione, circa un secondo: fiocchi che salgono, le righe del gatto che
+scorrono sotto, luccichii agli angoli, gocce e palle di neve che cadono.
+Nessuna animazione con «Riduci movimento»; segni e animazioni sono nascosti
+ai lettori di schermo (la parola basta). Senza `colour`, `DayChoices` resta
+com'era (la neve di un giorno, di un comprensorio).
+**La vasca** (parte G3, scelte dell'utente del 2026-12-02): la nuotata in
+vasca è turchese (`sport.pool`). Mentre si nuota, accanto a «Pool swim ·
+25 m» il segno della vasca in un quadratino pieno di turchese
+(`EndSquare`), e il cronometro, grande, con le vasche e le calorie (rosse)
+in un `HeroCard` turchese; «Paused», «Share live», «Pause» e «Stop» come
+prima. Alla fine, lo stesso quadratino sopra «How many lengths?»; − il
+numero delle vasche + nel `HeroCard`, il numero grande come quello delle
+altre fini, senza riquadro suo salvo il bordo rosso quando non è valido;
+Distance, Time, Pace /100 m e Calories in riquadri col velo del turchese,
+due per riga (le vasche non si ripetono: sono il numero in alto). La
+frequenza cardiaca sta in una card: il cuore nel quadratino turchese,
+«Time in zones» con un punto turchese, ogni zona col nome e il tempo e
+sotto una barra turchese del suo tempo, la più lunga a tutta larghezza; le
+barre crescono da sinistra, ferme con «Riduci movimento»; ai lettori di
+schermo ogni zona come prima («Zone 3 Tempo · 12:05»). Il quadratino di
+«Save to Apple Health» e l'anello del sonno sono turchesi; «Discard» come
+prima, «Save» giallo. Alla fine della palestra la frequenza resta com'era.
+
+**Il volo** (parte G4, scelte 22–26 del 2026-12-02): l'indaco dell'aria
+(`color.sport.air`). Alla fine di un volo l'`EndHero` indaco con la
+distanza; in una gara a piedi e in volo l'anello «In the air», il tempo in
+volo sul tempo a piedi più quello in volo («In the air: 71%» ai lettori di
+schermo), e Total / On foot / In the air in una card sola con una linea
+sottile fra due righe, a piedi un quadratino neutro, in volo uno indaco; i
+riquadri sul velo; la card della gara ha un bordo sottile (sta su un foglio
+del suo stesso colore); «Flight analysis» una riga col quadratino, sul fondo
+rialzato. Export, Share,
+Keep running e Done restano come prima, neutri. Nella pagina del volo
+«Ready to fly» è un `HeroCard` indaco col quadratino del parapendio e il
+punto del GPS pronto indaco (non più giallo); «Takeoffs» e ogni riga di
+«Your best flights» hanno il loro quadratino indaco con «›»; i giorni volati
+del mese sono pieni d'indaco, il numero nel colore che si legge meglio
+(`inkOnFilled`). Le icone sono le Lucide che l'app ha già (`air/flightIcons.ts`:
+montagna, cronologia, righello, vento, segnaposto, curva). La striscia della
+fine piegata di un volo ha il velo indaco. I blocchi entrano uno dopo l'altro
+(`Cascade`); un blocco senza niente da mostrare non prende posto.
+
+**La modalità sci** (parte G5, scelte dell'utente del 2026-12-02): le
+quattro pagine della modalità sci sono nel blu ghiaccio della neve
+(`sport.snow`). «Today»: la stazione del giorno col suo meteo e «Change»
+in un `HeroCard` blu ghiaccio, a sinistra il segno dello sci in un
+quadratino pieno del colore (`EndSquare`); «Record your day» resta giallo.
+«Days»: la stagione in un `HeroCard` (il quadratino, «Season 2026/27», i
+metri scesi grandi che contano da zero, fermi con «Riduci movimento», e
+sotto «Vertical this season»), poi Days, Distance, Descents, Lifts, Top
+speed e On snow in riquadri col velo del blu, tre per riga; «Your days»
+nel colore dove il tono lo legge come parola, e i giorni in una card
+sola come i gruppi delle Impostazioni, ogni riga col quadratino dello
+sci, il giorno e la stazione, km e tempo sotto, e «›». Il giorno aperto è
+come la fine dello sci: «Summary · Map · Runs» con la scheda scelta piena
+di blu, i km sciati grandi nel `HeroCard` con l'anello «Skied» (sciati sul
+totale del giorno), Descents, Vertical, Top speed, Lifts, Time e Total in
+riquadri col velo; un giorno salvato prima delle parti ha la distanza in
+alto e il tempo in un riquadro col velo.

@@ -5,6 +5,7 @@ l'OTA (Coordinatore, col sì dell'utente) e l'occhio dell'utente sulla
 batteria, sul telefono. 2026-11-26: parte C (il file intero scritto accanto
 e spostato) in `main` dalla #1603 (`2b0d64c0`)
 **Prova sul telefono**: provato dall'utente il 2026-11-26 con una corsa vera, telefono bloccato e in tasca: «ok», senza numeri della batteria.
+**OTA**: uscito. Tutto il codice del task è dentro l'OTA 28 di produzione (2026-12-01, da `601160d9`, sulla 1.2.0; visto su EAS il 2026-12-02): dove più sotto si legge che l'OTA resta da fare, vale questa riga.
 **Fase**: 5 · **Branch**: `feat/TASK-496-a-run-journal` (O1), poi
 `feat/TASK-496-b-unseen-map-clock` (O2), `feat/TASK-496-c-atomic-run-file` (C), `feat/TASK-496-d-ski-flight-pieces` (D)
 **Dipende da**: TASK-304 (ADR-0264), TASK-112 (ADR-0091), TASK-070 (tasca)

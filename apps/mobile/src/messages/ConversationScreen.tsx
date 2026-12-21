@@ -37,11 +37,11 @@ import {
   readConversation,
   sendMessage,
 } from "../api/messages";
-import { personPhotoUri } from "../api/people";
+import { type PersonPicture, personPhotoSource } from "../api/people";
 import { useFavoritesDoor } from "../favorites/favoritesDoor";
 import { useDrawingsDoor } from "../social/drawingsDoor";
 import { t } from "../i18n";
-import { Avatar } from "../profile/Avatar";
+import { PersonPhoto } from "../profile/PersonPhoto";
 import { ReportMenu } from "../social/ReportMenu";
 import {
   color,
@@ -68,12 +68,16 @@ import { favoriteOfMessage } from "./messageDrawing";
 import { MediaViewer } from "./MediaViewer";
 import { liveCardOpens } from "./LiveMessageCard";
 import { MessageMedia } from "./MessageMedia";
+import { MessageRecipe, opensRecipe } from "./MessageRecipe";
 import { MessageSheet, type SheetFor } from "./MessageSheet";
 import { dayTitle, opensDay, timeLabel } from "./messageTime";
 import { useMessagesDoor } from "./messagesDoor";
 import { type MessageFile, pickMessageFile } from "./pickMessageMedia";
 import { VideoPoster } from "./VideoPoster";
 import { LiveViewScreen } from "../liveShare/LiveViewScreen";
+import { BackButton } from "../ui/BackButton";
+import { buttonGlass } from "../ui/buttonGlass";
+import { useGlassMode } from "../ui/useGlassMode";
 
 /** How often an open conversation is asked again while the two write: a
  * reply within seconds. Slower after a while of silence (RHYTHM). */
@@ -194,6 +198,8 @@ export function ConversationScreen({
   const [viewing, setViewing] = useState<MessageAttachment | null>(null);
   // A live share opened from its card (TASK-468 part B1): whose, and which.
   const [watching, setWatching] = useState<{ id: string; name: string } | null>(null);
+  // A recipe opened from its card (TASK-564 part D): its post's id.
+  const [cooking, setCooking] = useState<string | null>(null);
   const [choosingDrawing, setChoosingDrawing] = useState(false);
   const poster = useRef<Poster | null>(null);
   // Asked to read again at once: a message refused may mean a request
@@ -529,9 +535,14 @@ export function ConversationScreen({
     return () => setWatching({ id: live.share_id, name });
   }
 
-  /** The tap of a post's bubble; none for a post who reads may not open. */
+  /** The tap of a post's bubble; none for a post who reads may not open.
+   * A recipe opens on its own page, over the conversation (TASK-564 part
+   * D): it has no place on the map. */
   function postOpener(card: MessagePostCard | null | undefined) {
-    return card ? () => openPost(card.id) : null;
+    if (!card) {
+      return null;
+    }
+    return opensRecipe(card) ? () => setCooking(card.id) : () => openPost(card.id);
   }
 
   function choose(kind: AttachKind) {
@@ -711,15 +722,12 @@ export function ConversationScreen({
   return (
     <View style={styles.screen}>
       <View style={styles.titleRow}>
-        <Pressable
-          style={styles.back}
-          onPress={onBack}
-          accessibilityRole="button"
-          accessibilityLabel={t("Back")}
-        >
-          <Text style={styles.backText}>←</Text>
-        </Pressable>
-        <Avatar name={who.username} size={PHOTO_SIDE} photo={personPhotoUri(who)} />
+        <BackButton onPress={onBack} />
+        <PersonPhoto
+          person={who}
+          size={PHOTO_SIDE}
+          source={personPhotoSource(apiUrl, token, who, apiKey)}
+        />
         <Text style={styles.title} accessibilityRole="header" numberOfLines={1}>
           {who.username}
         </Text>
@@ -746,7 +754,13 @@ export function ConversationScreen({
             // Outside the list: an inverted list shows its empty part upside down.
             <View style={styles.messages}>
               {(shown.state === "open" || shown.state === "first") &&
-                draft === null && <Starters person={who} onPick={setText} />}
+                draft === null && (
+                  <Starters
+                    person={who}
+                    source={personPhotoSource(apiUrl, token, who, apiKey)}
+                    onPick={setText}
+                  />
+                )}
             </View>
           ) : (
             <FlatList
@@ -877,6 +891,17 @@ export function ConversationScreen({
           onClose={() => setWatching(null)}
         />
       )}
+      {cooking !== null && token !== null && apiUrl !== null && (
+        <MessageRecipe
+          postId={cooking}
+          apiUrl={apiUrl}
+          token={token}
+          fetchFn={fetchFn}
+          apiKey={apiKey}
+          onClose={() => setCooking(null)}
+          onProblem={setProblem}
+        />
+      )}
       {sheet !== null && token !== null && apiUrl !== null && (
         <MessageSheet
           apiUrl={apiUrl}
@@ -973,11 +998,15 @@ function Bubble({
  */
 function Starters({
   person,
+  source,
   onPick,
 }: {
   person: Person;
+  /** Their picture at its address (TASK-556); null: none. */
+  source: PersonPicture | null;
   onPick: (text: string) => void;
 }) {
+  const plain = buttonGlass(useGlassMode(), "plain");
   const name = person.username;
   const starters = [
     t("Hi {name}!", { name }),
@@ -990,7 +1019,7 @@ function Starters({
       keyboardShouldPersistTaps="handled"
       testID="conversation-empty"
     >
-      <Avatar name={name} size={EMPTY_PHOTO_SIDE} photo={personPhotoUri(person)} />
+      <PersonPhoto person={person} size={EMPTY_PHOTO_SIDE} source={source} />
       <Text style={styles.emptyName} numberOfLines={1}>
         {name}
       </Text>
@@ -998,7 +1027,7 @@ function Starters({
       {starters.map((starter) => (
         <Pressable
           key={starter}
-          style={({ pressed }) => [styles.starter, pressed && styles.pressed]}
+          style={({ pressed }) => [styles.starter, plain, pressed && styles.pressed]}
           onPress={() => onPick(starter)}
           accessibilityRole="button"
           accessibilityHint={t("Writes it in the box. Nothing is sent yet.")}
@@ -1040,6 +1069,8 @@ function Foot({
   onDelete,
   onBlock,
 }: FootProps) {
+  // Before any answer: the hooks of every Foot are the same.
+  const primary = buttonGlass(useGlassMode(), "primary");
   if (state === "waiting") {
     return (
       <Text style={styles.hint}>
@@ -1097,6 +1128,7 @@ function Foot({
         <Pressable
           style={({ pressed }) => [
             styles.send,
+            primary,
             (pressed || sending || empty) && styles.pressed,
           ]}
           onPress={onSend}
@@ -1122,9 +1154,14 @@ function Answer({
   disabled: boolean;
   danger?: boolean;
 }) {
+  const plain = buttonGlass(useGlassMode(), "plain");
   return (
     <Pressable
-      style={({ pressed }) => [styles.answer, (pressed || disabled) && styles.pressed]}
+      style={({ pressed }) => [
+        styles.answer,
+        plain,
+        (pressed || disabled) && styles.pressed,
+      ]}
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
@@ -1145,20 +1182,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: space.md,
-  },
-  back: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    borderRadius: radius.pill,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: color.surfaceRaised,
-    borderWidth: 1,
-    borderColor: color.borderStrong,
-  },
-  backText: {
-    color: color.text,
-    fontSize: fontSize.title,
   },
   title: {
     flex: 1,
@@ -1187,7 +1210,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
     paddingBottom: space.sm,
   },
-  // Neutral, as «Send»: the yellow is one's own bubbles'.
+  // Neutral: the green is «Send»'s and one's own bubbles'.
   starter: {
     minHeight: MIN_TAP_SIZE,
     justifyContent: "center",
@@ -1215,8 +1238,9 @@ const styles = StyleSheet.create({
     fontSize: fontSize.detail,
     fontWeight: fontWeight.semibold,
   },
-  // One's own in the app's yellow, the user's choice (TASK-458): the other's
-  // stay neutral.
+  // One's own in the green of «Messages» (TASK-523 F3a, the user's choice
+  // 21; the yellow, TASK-458's, stays the route's and the logo's): the
+  // other's stay neutral.
   bubble: {
     maxWidth: "80%",
     gap: space.sm,
@@ -1226,15 +1250,15 @@ const styles = StyleSheet.create({
   },
   mine: {
     alignSelf: "flex-end",
-    backgroundColor: color.accent,
+    backgroundColor: color.section.messages,
   },
-  // On the yellow, in every tone: the words and the time.
+  // On the green, in every tone: the words and the time in the page's
+  // colour (`messages/BubbleColours.test.tsx` keeps 4.5:1).
   mineText: {
-    color: color.onAccent,
+    color: color.background,
   },
-  // What one's own message carries sits on a neutral plate, as the bubble
-  // was: a drawing's line is yellow too, and the words of a card are the
-  // tone's.
+  // What one's own message carries sits on a neutral plate: a drawing's
+  // line is yellow, and the words of a card are the tone's.
   mineMedia: {
     padding: space.sm,
     borderRadius: radius.md,
@@ -1302,18 +1326,18 @@ const styles = StyleSheet.create({
     color: color.text,
     fontSize: fontSize.input,
   },
+  // Filled with the green of «Messages», as one's own bubbles (TASK-523
+  // F3a), the word in the page's colour.
   send: {
     minHeight: MIN_TAP_SIZE,
     paddingHorizontal: space.lg,
     alignItems: "center",
     justifyContent: "center",
     borderRadius: radius.pill,
-    backgroundColor: color.surfaceRaised,
-    borderWidth: 1,
-    borderColor: color.borderStrong,
+    backgroundColor: color.section.messages,
   },
   sendText: {
-    color: color.text,
+    color: color.background,
     fontSize: fontSize.body,
     fontWeight: fontWeight.semibold,
   },

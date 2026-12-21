@@ -86,13 +86,15 @@ test("its facts are its sport and its time, with no distance nor energy", () => 
   expect(postEnergy(shown)).toBeNull();
 });
 
-test("the Feed's card shows the tile, not a map", async () => {
+test("the Feed's card shows the summary, not a map", async () => {
   await render(
     <FollowsContext.Provider value={door()}>
       <FeedPost post={shownPost(post())} width={320} onOpen={jest.fn()} />
     </FollowsContext.Provider>,
   );
-  expect(screen.getByTestId("gym-tile", { includeHiddenElements: true })).toBeTruthy();
+  expect(
+    screen.getByTestId("gym-feed-summary", { includeHiddenElements: true }),
+  ).toBeTruthy();
   expect(screen.getByText("Push day")).toBeOnTheScreen();
 });
 

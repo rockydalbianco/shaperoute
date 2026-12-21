@@ -1,6 +1,7 @@
 # TASK-410 — La pagina del post: più dati e più ordine
 
 **Stato**: Done — B, F, C, D (2026-11-10) ed E (2026-11-27) in `main` e sul server; A è TASK-355 B
+**OTA**: uscito. Tutto il codice del task è dentro l'OTA 28 di produzione (2026-12-01, da `601160d9`, sulla 1.2.0; visto su EAS il 2026-12-02): dove più sotto si legge che l'OTA resta da fare, vale questa riga.
 **Fase**: 4 · **Branch**: `docs/TASK-410-post-page` (documenti), poi una PR
 per parte · numeri dal Coordinatore il 2026-11-06 (TASK-410, ADR-0340)
 

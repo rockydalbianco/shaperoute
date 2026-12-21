@@ -17,9 +17,9 @@ import {
 
 import { fetchFollowList } from "../api/follows";
 import { fetchConversations } from "../api/messages";
-import { findPeople, personPhotoUri, searchable } from "../api/people";
+import { findPeople, personPhotoSource, searchable } from "../api/people";
 import { t } from "../i18n";
-import { Avatar } from "../profile/Avatar";
+import { PersonPhoto } from "../profile/PersonPhoto";
 import {
   color,
   fontSize,
@@ -28,6 +28,8 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { buttonGlass } from "../ui/buttonGlass";
+import { useGlassMode } from "../ui/useGlassMode";
 import { useMessagesDoor } from "./messagesDoor";
 import { peopleOf } from "./SendToFriend";
 
@@ -60,6 +62,7 @@ export function NewMessage(props: Props) {
 
 function People({ onClose, fetchFn, apiKey }: Props) {
   const insets = useSafeAreaInsets();
+  const plain = buttonGlass(useGlassMode(), "plain");
   const { apiUrl, account, openConversation } = useMessagesDoor();
   const token =
     account.state.status === "signedIn" ? account.state.session.token : null;
@@ -121,7 +124,7 @@ function People({ onClose, fetchFn, apiKey }: Props) {
           {t("New message")}
         </Text>
         <Pressable
-          style={({ pressed }) => [styles.close, pressed && styles.pressed]}
+          style={({ pressed }) => [styles.close, plain, pressed && styles.pressed]}
           onPress={onClose}
           accessibilityRole="button"
         >
@@ -159,10 +162,10 @@ function People({ onClose, fetchFn, apiKey }: Props) {
               accessibilityRole="button"
               accessibilityLabel={t("Message {name}", { name: item.username })}
             >
-              <Avatar
-                name={item.username}
+              <PersonPhoto
+                person={item}
                 size={PHOTO_SIDE}
-                photo={personPhotoUri(item)}
+                source={personPhotoSource(apiUrl, token, item, apiKey)}
               />
               <Text style={styles.name} numberOfLines={1}>
                 {item.username}

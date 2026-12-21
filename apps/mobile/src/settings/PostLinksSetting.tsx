@@ -10,6 +10,7 @@ import { t, tLater } from "../i18n";
 import { color, fontSize, radius, space } from "../theme/tokens";
 import { contactStyles } from "./ContactField";
 import { useSettingsGroup } from "./settingsGroup";
+import { RowIcon } from "../sportSigns/RowIcon";
 
 /** Approved by the user with the texts of TASK-455 (2026-11-12); the title
  * and the sport, which the link's page shows too, added with the user's yes
@@ -101,7 +102,7 @@ export function PostLinksSetting({ account, api = { baseUrl: apiUrl() } }: Props
           accessibilityState={{ checked: on, busy, disabled: busy }}
           testID="post-links-setting"
         >
-          <Text style={contactStyles.emoji}>🔗</Text>
+          <RowIcon name="postLinks" />
           <Text style={contactStyles.rowText}>{t("Links to my posts")}</Text>
           <View style={[styles.track, on && styles.trackOn]}>
             <View style={[styles.knob, on && styles.knobOn]} />

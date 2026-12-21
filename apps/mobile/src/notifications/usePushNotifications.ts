@@ -14,7 +14,7 @@ import {
   showWhileOpen,
 } from "./pushDevice";
 import { type PushDeps, sendPushToken, takeBackPushToken } from "./pushRegistration";
-import { forgetPushSent, loadPushSent, savePushSent } from "./pushSent";
+import { forgetPushSent, loadPushSent, savePushSent, sessionMark } from "./pushSent";
 
 type Options = { fetchFn?: typeof fetch; key?: string | null };
 
@@ -23,8 +23,8 @@ type Options = { fetchFn?: typeof fetch; key?: string | null };
  * which holds the account:
  *
  * - with «Push notifications» on and the phone allowing them, this phone's
- *   token goes to the API, once (again for another account, token or
- *   language); turned off, it comes back. Never asks the phone: only the
+ *   token goes to the API, once (again for another account, token,
+ *   language or session); turned off, it comes back. Never asks the phone: only the
  *   switch in «Settings» does;
  * - a notification touched opens its drawing or the profile of who acted,
  *   while somebody is signed in.
@@ -59,6 +59,7 @@ export function usePushNotifications(
       permission: pushPermission,
       deviceToken: () => devicePushToken(),
       platform: pushPlatform(),
+      session: sessionMark(token),
       keep: (request) => keepPushToken(baseUrl, token, request, { fetchFn, key }),
       forget: (pushToken) =>
         forgetPushToken(baseUrl, token, pushToken, { fetchFn, key }),

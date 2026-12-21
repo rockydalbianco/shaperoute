@@ -1,6 +1,7 @@
 import type { SkiDay, SkiDayPart, SkiSeason } from "@shaperoute/shared-types";
 
 import { type AccountOutcome, ask } from "./accounts";
+import { isFiniteNumber } from "./guards";
 
 /**
  * A skier's season and the parts of a saved day (TASK-429 part C, ADR-0357,
@@ -12,23 +13,21 @@ type Options = { fetchFn?: typeof fetch; key?: string | null };
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
-const isNumber = (value: unknown): value is number =>
-  typeof value === "number" && Number.isFinite(value);
-const isNumberOrNull = (value: unknown) => value === null || isNumber(value);
+const isNumberOrNull = (value: unknown) => value === null || isFiniteNumber(value);
 
 export function isSkiSeason(body: unknown): body is SkiSeason {
   return (
     isObject(body) &&
     typeof body.from === "string" &&
     typeof body.to === "string" &&
-    isNumber(body.days) &&
-    isNumber(body.days_with_parts) &&
-    isNumber(body.skied_m) &&
-    isNumber(body.vertical_m) &&
-    isNumber(body.descents) &&
-    isNumber(body.lifts) &&
+    isFiniteNumber(body.days) &&
+    isFiniteNumber(body.days_with_parts) &&
+    isFiniteNumber(body.skied_m) &&
+    isFiniteNumber(body.vertical_m) &&
+    isFiniteNumber(body.descents) &&
+    isFiniteNumber(body.lifts) &&
     isNumberOrNull(body.top_mps) &&
-    isNumber(body.moving_s)
+    isFiniteNumber(body.moving_s)
   );
 }
 
@@ -36,12 +35,12 @@ export function isSkiDayPart(value: unknown): value is SkiDayPart {
   return (
     isObject(value) &&
     (value.kind === "lift" || value.kind === "descent") &&
-    isNumber(value.n) &&
+    isFiniteNumber(value.n) &&
     isNumberOrNull(value.start_s) &&
     isNumberOrNull(value.end_s) &&
-    isNumber(value.moving_s) &&
-    isNumber(value.metres) &&
-    isNumber(value.height_m) &&
+    isFiniteNumber(value.moving_s) &&
+    isFiniteNumber(value.metres) &&
+    isFiniteNumber(value.height_m) &&
     isNumberOrNull(value.top_mps) &&
     isNumberOrNull(value.from_fix) &&
     isNumberOrNull(value.to_fix) &&

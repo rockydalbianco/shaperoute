@@ -93,8 +93,8 @@ test("the routes to choose from are tiles, the engine's first and chosen", async
   await drawn();
   const a = screen.getByRole("radio", { name: /^Route A, 4\.0 km, 91% like/ });
   const b = screen.getByRole("radio", { name: /^Route B, 4\.2 km, 88% like/ });
-  expect(a).toBeSelected();
-  expect(b).not.toBeSelected();
+  expect(a).toBeChecked();
+  expect(b).not.toBeChecked();
   expect(screen.getByText("4.0 km")).toBeOnTheScreen();
   // The other route, grey under the route, before the route frames the map.
   const others = scripts().findLast((s) => s.includes('"type":"showOthers"'));
@@ -108,7 +108,7 @@ test("a tile chosen is the route shown, and the one exported", async () => {
   await drawn();
   await fireEvent.press(screen.getByTestId("route-B"));
 
-  expect(screen.getByRole("radio", { name: /^Route B/ })).toBeSelected();
+  expect(screen.getByRole("radio", { name: /^Route B/ })).toBeChecked();
   expect(screen.getByText("4.2 km")).toBeOnTheScreen();
   expect(scripts().at(-1)).toContain(
     '"type":"showRoute","coordinates":[[11.1214,46.0671],[11.135,46.0675]',

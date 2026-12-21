@@ -21,8 +21,6 @@ import { forgetNutrition, seeNotice, writeDay } from "./useNutrition";
 // once. What moves is tried in CountUp.test.tsx and Ring.test.tsx.
 jest.mock("../ui/useReduceMotion", () => ({ useReduceMotion: () => true }));
 
-jest.mock("./nutritionOn", () => ({ NUTRITION_ON: true }));
-
 jest.mock(
   "react-native-safe-area-context",
   () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
@@ -165,6 +163,10 @@ test("the week has a row a day, and says only its owner sees it", async () => {
   expect(screen.getByRole("header", { name: "Calorie balance" })).toBeOnTheScreen();
   expect(screen.getByText("Only you see this")).toBeOnTheScreen();
   expect(screen.getByTestId("balance-week")).toHaveTextContent("This week");
+  // One «kcal» over the three columns (TASK-538).
+  expect(
+    screen.getByTestId("balance-unit", { includeHiddenElements: true }),
+  ).toHaveTextContent("kcal");
   // Monday: its food, its rest and its run.
   expect(
     screen.getByLabelText(

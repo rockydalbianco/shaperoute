@@ -130,6 +130,40 @@ export function hubActivitiesOn(list: readonly Activity[], day: LocalDay): Activ
 }
 
 /**
+ * The activities of the list by the day they began, each day's the earliest
+ * first, as `hubActivitiesOn` gives them (TASK-538): read once for a list,
+ * so that a page of many days does not look through the whole list for
+ * each of them.
+ */
+export function hubActivitiesByDay(
+  list: readonly Activity[],
+): ReadonlyMap<LocalDay, readonly Activity[]> {
+  const byDay = new Map<LocalDay, { activity: Activity; ms: number }[]>();
+  for (const activity of list) {
+    const started = new Date(activity.started_at);
+    const ms = started.getTime();
+    if (Number.isNaN(ms)) {
+      continue;
+    }
+    const day = localDayOf(started);
+    const those = byDay.get(day);
+    if (those === undefined) {
+      byDay.set(day, [{ activity, ms }]);
+    } else {
+      those.push({ activity, ms });
+    }
+  }
+  const sorted = new Map<LocalDay, readonly Activity[]>();
+  for (const [day, those] of byDay) {
+    sorted.set(
+      day,
+      those.sort((a, b) => a.ms - b.ms).map(({ activity }) => activity),
+    );
+  }
+  return sorted;
+}
+
+/**
  * Whether the pages of the list held so far say everything about `day`:
  * the list is the latest first, so it does once there are no more pages or
  * its oldest activity began before the day.
@@ -240,6 +274,9 @@ export type DayEnergyInput = {
   hub: HubState;
   /** The pages of the list held so far. */
   list: readonly Activity[];
+  /** The same by day (`hubActivitiesByDay`), read instead of `list` when
+   * given: the readers of many days make it once for all of them. */
+  byDay?: ReadonlyMap<LocalDay, readonly Activity[]>;
   body: BodyProfile;
   edits: EnergyEdits;
   /** Whether Apple Health is read; "none" when not said. */
@@ -258,7 +295,12 @@ export function dayEnergy(input: DayEnergyInput): DayEnergy {
   const year = Number(day.slice(0, 4));
   const fraction = dayFraction(day, now);
   const rest = restOf(edits, body, year);
-  const mine = hub === "ready" ? hubActivitiesOn(input.list, day) : [];
+  const mine: readonly Activity[] =
+    hub !== "ready"
+      ? []
+      : input.byDay !== undefined
+        ? (input.byDay.get(day) ?? [])
+        : hubActivitiesOn(input.list, day);
   const activities = mine.map((activity): EnergyActivity => {
     const estimate = hubActivityKcal(activity, body);
     return {

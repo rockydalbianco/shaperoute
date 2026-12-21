@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://getmuw.app/sitemap.xml
+Sitemap: https://getmuw.app/gallery/sitemap.xml

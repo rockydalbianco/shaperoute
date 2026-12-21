@@ -1,9 +1,15 @@
 import type { ReactNode } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Image, StyleSheet, Text, View } from "react-native";
 
 import { t } from "../i18n";
+import { inkOnFilled } from "../route/DrawKinds";
 import { color, font, fontSize, MIN_TAP_SIZE, radius, space } from "../theme/tokens";
+import { ICON_SQUARE } from "../ui/IconSquare";
 import { Tap } from "../ui/Tap";
+
+const ASK = require("../../assets/ui/icons/message-circle.png");
+/** The icon inside its square. */
+const ASK_ICON = 20;
 
 type Props = {
   open: boolean;
@@ -28,6 +34,16 @@ export function AskLine({ open, onToggle, children }: Props) {
         accessibilityLabel={t("Ask for a route")}
         testID="ask-line"
       >
+        {/* A square filled with the page's cyan (TASK-523 F1, the user's
+        choice of 2026-12-02): a picture, the line says what it is. */}
+        <View
+          style={styles.square}
+          importantForAccessibility="no-hide-descendants"
+          accessibilityElementsHidden
+          testID="ask-line-square"
+        >
+          <Image source={ASK} style={styles.icon} resizeMode="contain" />
+        </View>
         <View style={styles.words}>
           <Text style={styles.title}>{t("Ask for a route")}</Text>
           <Text style={styles.detail} numberOfLines={1}>
@@ -52,7 +68,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: space.sm,
     padding: space.md,
-    borderRadius: radius.xl,
+    borderRadius: radius.card,
     backgroundColor: color.surface,
   },
   words: {
@@ -67,18 +83,31 @@ const styles = StyleSheet.create({
     ...font.detail,
     color: color.textMuted,
   },
+  square: {
+    width: ICON_SQUARE,
+    height: ICON_SQUARE,
+    borderRadius: radius.md,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: color.section.explore,
+  },
+  icon: {
+    width: ASK_ICON,
+    height: ASK_ICON,
+    tintColor: inkOnFilled(color.section.explore),
+  },
+  // The way in, ringed with the page's cyan: a shape on the card, 3:1.
   arrow: {
     width: MIN_TAP_SIZE - space.sm,
     height: MIN_TAP_SIZE - space.sm,
     borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: color.borderStrong,
-    backgroundColor: color.surfaceRaised,
+    borderWidth: 1.5,
+    borderColor: color.section.explore,
     alignItems: "center",
     justifyContent: "center",
   },
   arrowText: {
-    color: color.text,
+    color: color.section.explore,
     fontSize: fontSize.heading,
   },
 });

@@ -21,23 +21,48 @@ import { BEND_SHARE, CORNER_SHARE } from "../mapdraw/tools";
 import { MIN_TURN_DEG } from "../mapdraw/turn";
 import { toLngLat } from "./coordinates";
 import { kindLayers, PITCH_3D, TERRAIN_SPEC, withKinds } from "./mapKindStyle";
+import { MAPLIBRE_CSS, MAPLIBRE_JS } from "../../vendor/mapLibreSource";
 import { darkMapStyle, LABEL_FONT } from "./mapStyle";
 
 /**
- * The map page shown in the WebView (ADR-0029): MapLibre GL JS from a CDN,
- * pinned with SRI hashes, and the app's own dark style over OpenFreeMap's
- * tiles (ADR-0046). No key is needed.
+ * The map page shown in the WebView (ADR-0029): MapLibre GL JS and the app's
+ * own dark style over OpenFreeMap's tiles (ADR-0046). No key is needed.
+ *
+ * The library travels with the app (TASK-557 part F, ADR-0439): its script
+ * and style go inline in every map page (`withMapLibre`), from
+ * `vendor/mapLibreSource.ts` (outside `src/`, so the tests that read the
+ * app's own code do not read the library), which
+ * `scripts/copy-maplibre.mjs` writes from the files of this version and
+ * refuses unless they match these hashes (the SRI the pages used when they
+ * loaded it from unpkg). Nothing of it comes from the network.
  *
  * 5.x is the last release shipped as a single script; 6.x is ES modules only,
  * with a separate worker file.
  */
 export const MAPLIBRE_VERSION = "5.24.0";
-export const MAPLIBRE_JS_URL = `https://unpkg.com/maplibre-gl@${MAPLIBRE_VERSION}/dist/maplibre-gl.js`;
 export const MAPLIBRE_JS_SRI =
   "sha384-5+cfbwT0iiub6VsQAdn6yz16nr6sDiQoHx6tm4O8OVYXHYOxcffFmCJBL0dgdvGp";
-export const MAPLIBRE_CSS_URL = `https://unpkg.com/maplibre-gl@${MAPLIBRE_VERSION}/dist/maplibre-gl.css`;
 export const MAPLIBRE_CSS_SRI =
   "sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK";
+
+/**
+ * Where a map page wants MapLibre GL JS's style and script. The pages are
+ * built with these two marks, small to test and to read; `withMapLibre`
+ * puts the library in their place when the page goes to its WebView.
+ */
+export const MAPLIBRE_STYLE_SLOT = "<!--maplibre-gl.css-->";
+export const MAPLIBRE_SCRIPT_SLOT = "<!--maplibre-gl.js-->";
+
+/** `page` with MapLibre GL JS inline where its marks are: the style in a
+ * `<style>`, the script in a `<script>` that defines `maplibregl` for the
+ * scripts after it. A megabyte: made when a page goes to its WebView, once
+ * per page, not when this file loads. */
+export function withMapLibre(page: string): string {
+  // Replacers, not strings: a `$` in the library is the library's.
+  return page
+    .replace(MAPLIBRE_STYLE_SLOT, () => `<style>${MAPLIBRE_CSS}</style>`)
+    .replace(MAPLIBRE_SCRIPT_SLOT, () => `<script>${MAPLIBRE_JS}</script>`);
+}
 
 /**
  * The style, written into the page: nothing to fetch, colours from the
@@ -172,6 +197,10 @@ export const FIGURE_PADDING_PX = 60;
 export const ERASER_PX = 14;
 export const REACH_PX = 24;
 export const HOLD_MS = 450;
+/** How much two fingers may shrink and grow the guide in one go
+ * (TASK-347 part E3): the app keeps it between its own bounds after. */
+export const GUIDE_SHRINK = 0.2;
+export const GUIDE_GROW = 5;
 export const ERASER_COLOR = color.text;
 export const ERASER_OPACITY = 0.35;
 export const MARK_RADIUS = 6;
@@ -189,6 +218,17 @@ export const BOX_WIDTH = 1.5;
 export const DRAWN_GHOST_WIDTH = 2;
 export const DRAWN_GHOST_OPACITY = 0.45;
 export const FAR_COLOR = color.warning;
+
+/** The ruler of «Measure» (TASK-347 part E4): a dashed line in the text's
+ * colour between its two ends, dots at the ends, and the distance written
+ * along the middle of the line, with a halo of the background so it reads
+ * over any map. */
+export const RULER_COLOR = color.text;
+export const RULER_HALO = color.background;
+export const RULER_WIDTH = 3;
+export const RULER_DASH = [2, 1.5];
+export const RULER_END_RADIUS = 6;
+export const RULER_TEXT_SIZE = 15;
 
 /** Where the route of the figure starts (TASK-426, ADR-0354): a dot in the
  * colour of a start, which a finger drags with «Move». */
@@ -270,6 +310,16 @@ export const START_PIN_SVG =
  * the mark, never closer than `START_LABEL_EDGE_PX` to the sides.
  */
 export const START_LABEL_CLASS = "start-here-label";
+/** The face at the end of a line of «Who was there» (TASK-612 part B): a
+ * disc ringed in the line's colour, the photo or the initial inside. */
+export const PERSON_FACE_CLASS = "person-face";
+export const PERSON_FACE_SIZE = 28;
+/** Ends nearer than this share a place: their faces go side by side. */
+export const PERSON_FACE_TOGETHER_M = 150;
+export const PERSON_FACE_COLORS = {
+  background: color.surfaceRaised,
+  text: color.text,
+};
 export const START_LABEL_BELOW_CLASS = "below";
 export const START_LABEL_COLORS = {
   background: color.surfaceRaised,
@@ -352,7 +402,7 @@ export function buildMapPage(language: Language = appLanguage()): string {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<link rel="stylesheet" href="${MAPLIBRE_CSS_URL}" integrity="${MAPLIBRE_CSS_SRI}" crossorigin="anonymous">
+${MAPLIBRE_STYLE_SLOT}
 <style>
   html, body, #map { margin: 0; width: 100%; height: 100%; background: ${MAP_BACKGROUND}; }
   .maplibregl-ctrl.maplibregl-ctrl-attrib {
@@ -381,6 +431,25 @@ export function buildMapPage(language: Language = appLanguage()): string {
     font: 600 14px/18px -apple-system, system-ui, sans-serif;
     white-space: nowrap;
   }
+  .${PERSON_FACE_CLASS} {
+    width: ${PERSON_FACE_SIZE}px;
+    height: ${PERSON_FACE_SIZE}px;
+    box-sizing: border-box;
+    border: 2px solid;
+    border-radius: 50%;
+    overflow: hidden;
+    background: ${PERSON_FACE_COLORS.background};
+    color: ${PERSON_FACE_COLORS.text};
+    font: 600 13px/24px -apple-system, system-ui, sans-serif;
+    text-align: center;
+    pointer-events: none;
+  }
+  .${PERSON_FACE_CLASS} img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
   .${START_LABEL_CLASS}.${START_LABEL_BELOW_CLASS} {
     bottom: auto;
     top: 100%;
@@ -400,11 +469,11 @@ export function buildMapPage(language: Language = appLanguage()): string {
     post({ type: "error", message: text });
   }
 </script>
-<script src="${MAPLIBRE_JS_URL}" integrity="${MAPLIBRE_JS_SRI}" crossorigin="anonymous"
-  onerror="fail('MapLibre GL JS did not load')"></script>
+${MAPLIBRE_SCRIPT_SLOT}
 <script>
   (function () {
     if (!window.maplibregl) {
+      fail("MapLibre GL JS did not load");
       return;
     }
     var styleLoaded = false;
@@ -415,6 +484,7 @@ export function buildMapPage(language: Language = appLanguage()): string {
     // and opens its cone. Null off that page.
     var facing = null;
     var startHere = null;
+    var faces = [];
     // The words of «Start here», placed anew as the map moves (TASK-443).
     var startLabel = null;
     // What lies over the top of the map, when the app has told (TASK-443).
@@ -445,6 +515,8 @@ export function buildMapPage(language: Language = appLanguage()): string {
     var skiLabels = noRoute;
     var stops = noRoute;
     var others = noRoute;
+    // Who was there at a group outing (TASK-612): a line each, its colour.
+    var people = noRoute;
     // The shape asked for, where the search placed it (TASK-442).
     var ghost = noRoute;
     // «Draw on the map» (TASK-281): the figure as drawn, its links dashed
@@ -462,6 +534,8 @@ export function buildMapPage(language: Language = appLanguage()): string {
     var ghostFigure = false;
     var marks = noRoute;
     var startDot = noRoute;
+    // The ruler of «Measure» (TASK-347 part E4): its ends and the line.
+    var rulerData = noRoute;
     var ink = [];
     // The bearing the map keeps (TASK-232): the one of the route shown, so
     // its drawing is upright, until the app or two fingers turn the map.
@@ -633,6 +707,20 @@ export function buildMapPage(language: Language = appLanguage()): string {
           "text-color": ${toScript(stop.label)},
           "text-halo-color": ${toScript(stop.halo)},
           "text-halo-width": 1.5,
+        },
+      });
+      // Who was there at a group outing (TASK-612 part B): each one's line
+      // in its own colour, over the planned route.
+      map.addSource("people", { type: "geojson", data: people });
+      map.addLayer({
+        id: "people",
+        type: "line",
+        source: "people",
+        layout: { "line-join": "round", "line-cap": "round" },
+        paint: {
+          "line-color": ["get", "colour"],
+          "line-width": ${TRACK_WIDTH},
+          "line-opacity": ${TRACK_OPACITY},
         },
       });
       // The run, over the route it followed.
@@ -828,6 +916,53 @@ export function buildMapPage(language: Language = appLanguage()): string {
           "circle-color": ${toScript(START_DOT_COLOR)},
           "circle-stroke-color": ${toScript(stop.outline)},
           "circle-stroke-width": 3,
+        },
+      });
+      // The ruler of «Measure» (TASK-347 part E4), over the figure.
+      map.addSource("ruler", { type: "geojson", data: rulerData });
+      map.addLayer({
+        id: "ruler-line",
+        type: "line",
+        source: "ruler",
+        filter: ["==", ["geometry-type"], "LineString"],
+        layout: { "line-cap": "round" },
+        paint: {
+          "line-color": ${toScript(RULER_COLOR)},
+          "line-width": ${RULER_WIDTH},
+          "line-dasharray": ${toScript(RULER_DASH)},
+        },
+      });
+      map.addLayer({
+        id: "ruler-ends",
+        type: "circle",
+        source: "ruler",
+        filter: ["==", ["geometry-type"], "Point"],
+        paint: {
+          "circle-radius": ${RULER_END_RADIUS},
+          "circle-color": ${toScript(RULER_COLOR)},
+          "circle-stroke-color": ${toScript(RULER_HALO)},
+          "circle-stroke-width": 2,
+        },
+      });
+      map.addLayer({
+        id: "ruler-label",
+        type: "symbol",
+        source: "ruler",
+        filter: ["==", ["geometry-type"], "LineString"],
+        layout: {
+          "symbol-placement": "line-center",
+          "text-field": ["get", "label"],
+          "text-font": ${toScript(LABEL_FONT)},
+          "text-size": ${RULER_TEXT_SIZE},
+          "text-offset": [0, -1],
+          "text-allow-overlap": true,
+          "text-ignore-placement": true,
+          "text-keep-upright": true,
+        },
+        paint: {
+          "text-color": ${toScript(RULER_COLOR)},
+          "text-halo-color": ${toScript(RULER_HALO)},
+          "text-halo-width": 2,
         },
       });
       if (canvas) {
@@ -1049,6 +1184,62 @@ export function buildMapPage(language: Language = appLanguage()): string {
       if (source) {
         source.setData(others);
       }
+    }
+    function setPeople(data) {
+      people = data;
+      var source = map.getSource("people");
+      if (source) {
+        source.setData(people);
+      }
+    }
+    // The faces at the ends of the lines of «Who was there» (TASK-612 B).
+    // Lines that end in the same place (a loop back to the meeting point)
+    // put their faces side by side there, not one over the other.
+    function setFaces(lines) {
+      faces.forEach(function (marker) {
+        marker.remove();
+      });
+      faces = [];
+      var groups = [];
+      lines.forEach(function (one) {
+        if (!one.face || one.coordinates.length === 0) {
+          return;
+        }
+        var end = one.coordinates[one.coordinates.length - 1];
+        var group = groups.find(function (other) {
+          return metresApart(other.at, end) < ${PERSON_FACE_TOGETHER_M};
+        });
+        if (!group) {
+          group = { at: end, lines: [] };
+          groups.push(group);
+        }
+        group.lines.push(one);
+      });
+      groups.forEach(function (group) {
+        group.lines.forEach(function (one, i) {
+          var element = document.createElement("div");
+          element.className = ${toScript(PERSON_FACE_CLASS)};
+          element.style.borderColor = one.colour;
+          if (one.face.photo) {
+            var picture = document.createElement("img");
+            picture.src = one.face.photo;
+            element.appendChild(picture);
+          } else {
+            element.textContent = one.face.initial;
+          }
+          var shift = (i - (group.lines.length - 1) / 2) * ${PERSON_FACE_SIZE + 2};
+          faces.push(
+            new maplibregl.Marker({ element: element, offset: [shift, 0] })
+              .setLngLat(group.at)
+              .addTo(map),
+          );
+        });
+      });
+    }
+    function metresApart(a, b) {
+      var north = (b[1] - a[1]) * 111320;
+      var east = (b[0] - a[0]) * 111320 * Math.cos((a[1] * Math.PI) / 180);
+      return Math.sqrt(north * north + east * east);
     }
     function setGhost(data) {
       ghost = data;
@@ -1500,6 +1691,9 @@ export function buildMapPage(language: Language = appLanguage()): string {
     var canvas = null;
     var canvasListening = false;
     var gesture = null;
+    // The photo to trace (TASK-347 part E3): under the figure, see-through;
+    // while \`adjusting\`, one finger drags it and two size it.
+    var guide = null;
     var inkLast = null;
     var GESTURES = ["dragPan", "touchZoomRotate", "doubleClickZoom", "dragRotate", "touchPitch"];
     var gesturesBefore = null;
@@ -1627,6 +1821,23 @@ export function buildMapPage(language: Language = appLanguage()): string {
         : noRoute;
       setSource("canvas-start", startDot);
     }
+    // The ruler of «Measure» (TASK-347 part E4): a dot at each end, and
+    // with both the dashed line with the distance the app wrote.
+    function setRuler(next) {
+      var points = next ? next.points : [];
+      var features = points.map(function (p) {
+        return { type: "Feature", properties: {}, geometry: { type: "Point", coordinates: p } };
+      });
+      if (points.length === 2) {
+        features.push({
+          type: "Feature",
+          properties: { label: next.label || "" },
+          geometry: { type: "LineString", coordinates: points },
+        });
+      }
+      rulerData = { type: "FeatureCollection", features: features };
+      setSource("ruler", rulerData);
+    }
     // Whether a finger at \`point\` is on the start dot, which may move.
     function onStart(point) {
       return Boolean(
@@ -1708,7 +1919,8 @@ export function buildMapPage(language: Language = appLanguage()): string {
     // makes it (mapdraw/tools.ts): the corner held, or a new one, goes as
     // far as the finger, and the line along ${BEND_SHARE} of the figure's
     // size either side, less and less. The outline goes round; the start of
-    // a detail stays.
+    // a detail stays. A line tapped point by point does not bend: only its
+    // corner moves (TASK-347 part E2).
     function bendOf(grab, start) {
       var points = canvas.lines[grab.index].map(function (p) {
         var q = map.project(p);
@@ -1739,6 +1951,7 @@ export function buildMapPage(language: Language = appLanguage()): string {
         points: points,
         corner: corner,
         ring: ring,
+        cornered: canvas.cornered.indexOf(grab.index) >= 0,
         along: along,
         reach: ${BEND_SHARE} * Math.max(box.right - box.left, box.bottom - box.top),
         from: lngLatAt(points[corner]),
@@ -1767,7 +1980,9 @@ export function buildMapPage(language: Language = appLanguage()): string {
       var moved = bend.points.map(function (p, k) {
         var apartAlong = Math.abs(bend.along[k] - bend.along[bend.corner]);
         var away = bend.ring ? Math.min(apartAlong, total - apartAlong) : apartAlong;
-        var part = !bend.ring && k === 0 ? 0 : bendShare(away, bend.reach);
+        var part = bend.cornered
+          ? (k === bend.corner ? 1 : 0)
+          : !bend.ring && k === 0 ? 0 : bendShare(away, bend.reach);
         return lngLatAt({ x: p.x + part * by.x, y: p.y + part * by.y });
       });
       if (bend.ring) {
@@ -1940,6 +2155,10 @@ export function buildMapPage(language: Language = appLanguage()): string {
       if (map.stop) {
         map.stop();
       }
+      if (guide && guide.adjusting) {
+        startGuideGesture(touches);
+        return;
+      }
       if (touches.length === 1) {
         var at = pointOf(touches[0]);
         if (canvas.mode === "draw" || canvas.mode === "erase") {
@@ -1950,6 +2169,9 @@ export function buildMapPage(language: Language = appLanguage()): string {
         } else if (canvas.mode === "line") {
           gesture = { kind: "tap", at: at };
           bandTo(at);
+        } else if (canvas.mode === "measure") {
+          // With «Measure» a finger moves the map; a tap is the ruler's.
+          gesture = { kind: "pan", from: at, last: at };
         } else if (onStart(at)) {
           // The start dot, dragged along the figure's line (TASK-426).
           gesture = { kind: "start", from: at, at: canvas.start };
@@ -1994,6 +2216,10 @@ export function buildMapPage(language: Language = appLanguage()): string {
       var was = gesture;
       gesture = null;
       if (!was) {
+        return;
+      }
+      if (was.kind === "guideDrag" || was.kind === "guideSize") {
+        endGuideGesture(was);
         return;
       }
       if (was.kind === "ink") {
@@ -2063,9 +2289,10 @@ export function buildMapPage(language: Language = appLanguage()): string {
       }
     }
     // A tap with «Move» among pieces: the app chooses the one there, or
-    // none (TASK-402 part B).
+    // none (TASK-402 part B). With «Measure», an end of the ruler
+    // (TASK-347 part E4).
     function tellTap(at) {
-      if (canvas.choosing && canvas.mode === "move") {
+      if (canvas.mode === "measure" || (canvas.choosing && canvas.mode === "move")) {
         post({ type: "tapped", lngLat: lngLatAt(at), metresPerPx: metresPerPx() });
       }
     }
@@ -2085,6 +2312,9 @@ export function buildMapPage(language: Language = appLanguage()): string {
       gesture = null;
     }
     function moveGesture(touches, time) {
+      if (moveGuideGesture(touches)) {
+        return;
+      }
       if (gesture.kind === "ink" && touches.length === 1) {
         var at = pointOf(touches[0]);
         if (Math.hypot(at.x - inkLast.x, at.y - inkLast.y) >= ${INK_STEP_PX}) {
@@ -2159,6 +2389,137 @@ export function buildMapPage(language: Language = appLanguage()): string {
         }
       }
     }
+    // The guide (TASK-347 part E3): an image source under the figure, made
+    // when the first photo comes, its corners and see-through changed after.
+    function drawGuide(corners) {
+      var source = map.getSource("guide");
+      if (!guide) {
+        // Only a photo shown is taken away.
+        if (source) {
+          map.removeLayer("guide");
+          map.removeSource("guide");
+        }
+        return;
+      }
+      if (!source) {
+        map.addSource("guide", { type: "image", url: guide.url, coordinates: corners });
+        map.addLayer(
+          {
+            id: "guide",
+            type: "raster",
+            source: "guide",
+            paint: { "raster-opacity": guide.opacity, "raster-fade-duration": 0 },
+          },
+          map.getLayer("canvas") ? "canvas" : undefined,
+        );
+        guide.shown = guide.url;
+        return;
+      }
+      if (guide.shown !== guide.url) {
+        source.updateImage({ url: guide.url, coordinates: corners });
+        guide.shown = guide.url;
+      } else {
+        source.setCoordinates(corners);
+      }
+      map.setPaintProperty("guide", "raster-opacity", guide.opacity);
+    }
+    function setGuide(next) {
+      var shown = guide ? guide.shown : null;
+      guide = next
+        ? {
+            url: next.url,
+            corners: next.corners,
+            opacity: next.opacity,
+            adjusting: next.adjusting === true,
+            shown: shown,
+          }
+        : null;
+      if (gesture && (gesture.kind === "guideDrag" || gesture.kind === "guideSize")) {
+        gesture = null;
+      }
+      drawGuide(guide ? guide.corners : null);
+    }
+    function guideMiddle() {
+      var c = guide.corners;
+      return [(c[0][0] + c[2][0]) / 2, (c[0][1] + c[2][1]) / 2];
+    }
+    // Whether a point of the screen is on the photo: inside its four
+    // corners as the map shows them.
+    function onGuide(point) {
+      var inside = false;
+      var corners = guide.corners.map(function (lngLat) {
+        return map.project(lngLat);
+      });
+      for (var i = 0, j = corners.length - 1; i < corners.length; j = i++) {
+        var a = corners[i];
+        var b = corners[j];
+        if ((a.y > point.y) !== (b.y > point.y) &&
+            point.x < ((b.x - a.x) * (point.y - a.y)) / (b.y - a.y) + a.x) {
+          inside = !inside;
+        }
+      }
+      return inside;
+    }
+    function guideChanged(by, factor) {
+      var middle = guideMiddle();
+      return guide.corners.map(function (p) {
+        return [
+          middle[0] + (p[0] - middle[0]) * factor + by[0],
+          middle[1] + (p[1] - middle[1]) * factor + by[1],
+        ];
+      });
+    }
+    function startGuideGesture(touches) {
+      if (touches.length === 1) {
+        var at = pointOf(touches[0]);
+        gesture = onGuide(at)
+          ? { kind: "guideDrag", from: at, by: [0, 0] }
+          : { kind: "pan", from: at, last: at };
+        return;
+      }
+      if (touches.length === 2) {
+        var a = pointOf(touches[0]);
+        var b = pointOf(touches[1]);
+        var middle = middleOf(a, b);
+        gesture = onGuide(middle)
+          ? { kind: "guideSize", from: apart(a, b), factor: 1 }
+          : {
+              kind: "zoom",
+              from: apart(a, b),
+              zoom: map.getZoom(),
+              anchor: map.unproject([middle.x, middle.y]),
+            };
+        return;
+      }
+      gesture = { kind: "wait" };
+    }
+    function moveGuideGesture(touches) {
+      if (gesture.kind === "guideDrag" && touches.length === 1) {
+        var now = pointOf(touches[0]);
+        var a = map.unproject([gesture.from.x, gesture.from.y]);
+        var b = map.unproject([now.x, now.y]);
+        gesture.by = [b.lng - a.lng, b.lat - a.lat];
+        drawGuide(guideChanged(gesture.by, 1));
+        return true;
+      }
+      if (gesture.kind === "guideSize" && touches.length === 2) {
+        var ratio = apart(pointOf(touches[0]), pointOf(touches[1])) / gesture.from;
+        gesture.factor = Math.min(${GUIDE_GROW}, Math.max(${GUIDE_SHRINK}, ratio));
+        drawGuide(guideChanged([0, 0], gesture.factor));
+        return true;
+      }
+      return gesture.kind === "guideDrag" || gesture.kind === "guideSize";
+    }
+    // Kept as the fingers left it, until the app tells it again.
+    function endGuideGesture(was) {
+      var by = was.by || [0, 0];
+      var factor = was.factor || 1;
+      if (by[0] === 0 && by[1] === 0 && factor === 1) {
+        return;
+      }
+      guide.corners = guideChanged(by, factor);
+      post({ type: "guide", by: by, factor: factor });
+    }
     function listenToCanvas() {
       var surface = map.getCanvasContainer();
       var passive = { passive: true };
@@ -2181,7 +2542,11 @@ export function buildMapPage(language: Language = appLanguage()): string {
         }
         if (event.touches.length === 0) {
           endGesture(true);
-        } else if (gesture.kind === "size" || gesture.kind === "zoom") {
+        } else if (
+          gesture.kind === "size" ||
+          gesture.kind === "zoom" ||
+          gesture.kind === "guideSize"
+        ) {
           // One of two fingers up: what they did is kept, and the one left
           // does nothing until it is lifted too.
           endGesture(true);
@@ -2243,6 +2608,7 @@ export function buildMapPage(language: Language = appLanguage()): string {
         lines: message.lines,
         links: message.links,
         bendable: message.bendable,
+        cornered: message.cornered || [],
         marks: message.marks,
         centre: message.centre,
         shrink: message.shrink,
@@ -2280,6 +2646,8 @@ export function buildMapPage(language: Language = appLanguage()): string {
       drawBox([]);
       drawMarks([]);
       drawStart(null);
+      setGuide(null);
+      setRuler(null);
       GESTURES.forEach(function (name) {
         var handler = map[name];
         if (handler && gesturesBefore && gesturesBefore[name]) {
@@ -2454,6 +2822,21 @@ export function buildMapPage(language: Language = appLanguage()): string {
             zoom: Math.max(map.getZoom(), ${PLACE_ZOOM}),
             bearing: wanted,
           });
+        } else if (message.type === "showPeople") {
+          setPeople({
+            type: "FeatureCollection",
+            features: message.lines.map(function (one) {
+              return {
+                type: "Feature",
+                properties: { colour: one.colour },
+                geometry: { type: "LineString", coordinates: one.coordinates },
+              };
+            }),
+          });
+          setFaces(message.lines);
+          if (message.frame.length > 0) {
+            frameLines(message.frame);
+          }
         } else if (message.type === "showOthers") {
           setOthers({
             type: "Feature",
@@ -2596,6 +2979,10 @@ export function buildMapPage(language: Language = appLanguage()): string {
           }
         } else if (message.type === "clearCanvas") {
           clearCanvas();
+        } else if (message.type === "setGuide") {
+          setGuide(message.guide);
+        } else if (message.type === "setRuler") {
+          setRuler(message.ruler);
         } else if (message.type === "setPick") {
           setPick(message.on);
         } else if (message.type === "showRejoin") {

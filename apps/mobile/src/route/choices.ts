@@ -41,9 +41,14 @@ export function choiceLabel(index: number): string {
   return String.fromCharCode("A".charCodeAt(0) + index);
 }
 
-/** How much a route looks like the shape, as the tiles say it: "80%". */
+/** How much a route looks like the shape, in percent: 80. */
+export function likenessPercent(result: RouteResult): number {
+  return Math.round(result.similarity * 100);
+}
+
+/** How much a route looks like the shape, as the screen reader says it: "80%". */
 export function likeness(result: RouteResult): string {
-  return `${Math.round(result.similarity * 100)}%`;
+  return `${likenessPercent(result)}%`;
 }
 
 /** The route chosen, kept with the result it belongs to: a new result

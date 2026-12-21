@@ -31,6 +31,7 @@ from route_engine.walking import (
     engine_activity,
 )
 from test_cycling import RESULT, TOWN, Network, finished, loading, two_networks
+from test_sport_registry_api import APP_ACTIVITIES
 
 from shaperoute_api.activities import RECORD_ACTIVITIES, RunActivity
 from shaperoute_api.activity_graphs import ActivityGraphs, check_supported
@@ -59,12 +60,14 @@ WALK_HEART: dict[str, Any] = {
 
 def test_walking_is_an_activity_of_the_api_with_its_distances() -> None:
     check_supported("walking")
-    # The last of the engine's, then the gravel ride (TASK-378).
-    assert API_ACTIVITIES[-2:] == ("walking", "gravel_biking")
+    # The last of the engine's, then the gravel ride (TASK-378) and the
+    # e-bike ride (TASK-605).
+    assert API_ACTIVITIES[-3:] == ("walking", "gravel_biking", "e_biking")
     assert WALK_DISTANCE_M == (1_000, 30_000)
     assert API_DISTANCE_LIMITS_M["walking"] == WALK_DISTANCE_M
     contract = json.loads((CONTRACT / "contract.json").read_text())
-    assert contract["activities"] == list(API_ACTIVITIES)
+    # But sailing, drawn by the API before the app plans it (TASK-533 G2b).
+    assert contract["activities"] == list(APP_ACTIVITIES)
     assert contract["distance_limits_m"]["walking"] == [1_000, 30_000]
     request = json.loads((CONTRACT / "route-request-walking.json").read_text())
     assert RouteRequestBody.model_validate(request).activity == "walking"
@@ -208,9 +211,10 @@ def test_a_walk_saved_has_its_type_and_goes_to_strava_as_a_walk() -> None:
     assert gpx_type("walking") == "walking" and gpx_type("running") is None
     assert SPORT_TYPES["walking"] == "Walk"
     assert set(SPORT_TYPES) == set(API_ACTIVITIES) | set(RECORD_ACTIVITIES)
-    # A workout at the gym too, saved without a track (TASK-385), and a
-    # stretching session (TASK-475).
-    saved = set(API_ACTIVITIES) | set(RECORD_ACTIVITIES) | {"gym", "stretching"}
+    # A workout at the gym too, saved without a track (TASK-385), a
+    # stretching session (TASK-475) and a yoga session (TASK-531).
+    trackless = {"gym", "stretching", "yoga"}
+    saved = set(API_ACTIVITIES) | set(RECORD_ACTIVITIES) | trackless
     assert set(get_args(RunActivity)) == saved
 
 

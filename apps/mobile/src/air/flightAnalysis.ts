@@ -202,14 +202,21 @@ export function analysisOf(fixes: readonly FlightFix[]): FlightAnalysis | null {
   if (tail !== null) {
     glides.push(tail);
   }
-  const heights = fixes.flatMap((fix) => (fix.altM === null ? [] : [fix.altM]));
+  // A loop, not Math.max(...heights): an imported IGC is kept whole, and a
+  // spread of 125 000 values or more throws RangeError (TASK-570).
+  let maxAltM: number | null = null;
+  for (const fix of fixes) {
+    if (fix.altM !== null && (maxAltM === null || fix.altM > maxAltM)) {
+      maxAltM = fix.altM;
+    }
+  }
   const inThermals = thermals.reduce((sum, t) => sum + (t.endMs - t.startMs), 0);
   const span = endMs - startMs;
   return {
     startMs,
     endMs,
     durationS: Math.round(span / 1000),
-    maxAltM: heights.length === 0 ? null : Math.max(...heights),
+    maxAltM,
     bestClimbMps:
       thermals.length === 0 ? null : Math.max(...thermals.map((t) => t.avgClimbMps)),
     thermalShare: span <= 0 ? 0 : Math.min(1, inThermals / span),

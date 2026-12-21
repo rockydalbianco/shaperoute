@@ -22,10 +22,9 @@ const ANNA = { public_id: "p-anna", username: "anna" };
 async function show(
   fetchFn: jest.Mock,
   {
-    on = true,
     author = ANNA,
     apiUrl = "http://api",
-  }: { on?: boolean; author?: typeof ANNA; apiUrl?: string | null } = {},
+  }: { author?: typeof ANNA; apiUrl?: string | null } = {},
 ) {
   const sessionEnded = jest.fn();
   await render(
@@ -39,24 +38,11 @@ async function show(
         openProfile: () => {},
       }}
     >
-      <PostGear
-        drawingId="d-1"
-        author={author}
-        fetchFn={fetchFn}
-        apiKey={null}
-        on={on}
-      />
+      <PostGear drawingId="d-1" author={author} fetchFn={fetchFn} apiKey={null} />
     </FollowsContext.Provider>,
   );
   return sessionEnded;
 }
-
-test("off, nothing is asked and nothing shown", async () => {
-  const fetchFn: jest.Mock = answers();
-  await show(fetchFn, { on: false });
-  expect(screen.queryByTestId("post-gear")).toBeNull();
-  expect(fetchFn).not.toHaveBeenCalled();
-});
 
 test("without an API nothing is asked", async () => {
   const fetchFn: jest.Mock = answers();
@@ -78,14 +64,21 @@ test("an API of before shows nothing", async () => {
   expect(screen.queryByTestId("post-gear")).toBeNull();
 });
 
-test("one line an item: its emoji, its name and its measure", async () => {
+test("one line an item: its sign, its name and its measure", async () => {
   const fetchFn: jest.Mock = answers({ status: 200, body: list });
   await show(fetchFn);
   expect(await screen.findByTestId("post-gear")).toBeOnTheScreen();
   expect(String(fetchFn.mock.calls[0][0])).toBe("http://api/drawings/d-1/gear");
-  expect(screen.getByText("👟 The red ones · 412.3 km")).toBeOnTheScreen();
+  expect(screen.getByText("The red ones · 412.3 km")).toBeOnTheScreen();
   // A helmet is worn: its hours.
-  expect(screen.getByText("⛑️ Petzl · 2 h")).toBeOnTheScreen();
+  expect(screen.getByText("Petzl · 2 h")).toBeOnTheScreen();
+  // Each with its kind's line sign (TASK-510), not read: the label says it.
+  expect(
+    screen.getByTestId("gear-icon-shoes", { includeHiddenElements: true }),
+  ).toBeTruthy();
+  expect(
+    screen.getByTestId("gear-icon-helmet", { includeHiddenElements: true }),
+  ).toBeTruthy();
   expect(screen.getByLabelText("Shoes, The red ones, 412.3 km")).toBeOnTheScreen();
 });
 

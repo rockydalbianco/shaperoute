@@ -77,7 +77,7 @@ test("«Create» sends the group with the phone's point, «Request to join» fir
   expect(screen.getByText(GROUP_SAFETY)).toBeTruthy();
   expect(screen.queryByText(ALPINISM_SAFETY)).toBeNull();
   expect(screen.getByTestId("group-access-request").props.accessibilityState).toEqual(
-    expect.objectContaining({ selected: true }),
+    expect.objectContaining({ checked: true }),
   );
   await fireEvent.changeText(screen.getByTestId("group-name"), "  Saturday Hikers ");
   await fireEvent.press(screen.getByTestId("group-sport-hiking"));
@@ -108,6 +108,38 @@ test("at most three sports; without a name nothing goes", async () => {
   expect(fourth.props.accessibilityState.disabled).toBe(true);
   await fireEvent.changeText(screen.getByTestId("group-city"), "Trento");
   expect(screen.getByTestId("group-save").props.accessibilityState.disabled).toBe(true);
+  // The line under «Create» says what is missing (TASK-537, U4).
+  expect(screen.getByTestId("group-missing")).toHaveTextContent("Still missing: Name");
+  await fireEvent.changeText(screen.getByTestId("group-name"), "Trail Trento");
+  expect(screen.queryByTestId("group-missing")).toBeNull();
+});
+
+test("a new form says all it misses, the city with its point (TASK-537, U4)", async () => {
+  const fetchFn = fetchAnswering({ status: 201, body: detail });
+  const state: AccountState = { status: "signedIn", session: session as Session };
+  await render(
+    <FollowsContext.Provider
+      value={{
+        apiUrl: "http://api",
+        account: { state, sessionEnded: () => {} },
+        openProfile: () => {},
+      }}
+    >
+      <GroupForm
+        mode={{ kind: "new" }}
+        onClose={() => {}}
+        onDone={() => {}}
+        locate={async () => null}
+        fetchFn={fetchFn as unknown as typeof fetch}
+        apiKey={null}
+      />
+    </FollowsContext.Provider>,
+  );
+  await fireEvent.changeText(screen.getByTestId("group-city"), "Trento");
+  // A city typed without its point from the list is still missing.
+  expect(await screen.findByTestId("group-missing")).toHaveTextContent(
+    "Still missing: Name, Sports, City",
+  );
 });
 
 test("with alpinism «Public» goes, and the alpinism words show", async () => {
@@ -115,14 +147,14 @@ test("with alpinism «Public» goes, and the alpinism words show", async () => {
   await shown({ kind: "new" }, fetchFn);
   await fireEvent.press(screen.getByTestId("group-access-public"));
   expect(
-    screen.getByTestId("group-access-public").props.accessibilityState.selected,
+    screen.getByTestId("group-access-public").props.accessibilityState.checked,
   ).toBe(true);
   await fireEvent.press(screen.getByTestId("group-sport-alpinism"));
   expect(screen.getByText(ALPINISM_SAFETY)).toBeTruthy();
   const pub = screen.getByTestId("group-access-public");
-  expect(pub.props.accessibilityState).toEqual({ selected: false, disabled: true });
+  expect(pub.props.accessibilityState).toEqual({ checked: false, disabled: true });
   expect(
-    screen.getByTestId("group-access-request").props.accessibilityState.selected,
+    screen.getByTestId("group-access-request").props.accessibilityState.checked,
   ).toBe(true);
 });
 

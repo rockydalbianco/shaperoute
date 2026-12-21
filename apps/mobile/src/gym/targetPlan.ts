@@ -3,11 +3,13 @@ import type {
   GymPlanOuting,
   GymPlanRun,
   GymPlanSession,
+  GymPlanShapeSet,
   GymPlanTarget,
   GymProgram,
 } from "@shaperoute/shared-types";
 
 import { isoDate } from "./program";
+import { leadsToShapedRun } from "./shapePlan";
 import {
   MAX_TARGET_WEEKS,
   type TargetSport,
@@ -61,6 +63,9 @@ export type TargetPlanAnswers = {
   startsOn: Date;
   /** A day's name, in the phone's language: the guide's words. */
   nameOf: (day: UnnamedDay) => string;
+  /** «A shape every run» (TASK-600, ADR-0466): the table of its runs'
+   * shapes, kept only toward a run of 5 km, 10 km or the half. */
+  shapes?: GymPlanShapeSet;
 };
 
 export type TargetPlan =
@@ -308,7 +313,7 @@ export function sportDays({
  * the target's sport, no day of another sport, or a day taken twice.
  */
 export function targetPlan(answers: TargetPlanAnswers): TargetPlan {
-  const { aim, level, pool, days, others, base, startsOn, nameOf } = answers;
+  const { aim, level, pool, days, others, base, startsOn, nameOf, shapes } = answers;
   const kinds = (
     isKeepFit(aim) || aim.climb_m === undefined ? DISTANCE_KINDS : CLIMB_KINDS
   )[days.length];
@@ -333,6 +338,9 @@ export function targetPlan(answers: TargetPlanAnswers): TargetPlan {
     sessions,
     custom: [],
     ...(target === undefined ? {} : { target }),
+    ...(shapes !== undefined && target !== undefined && leadsToShapedRun({ target })
+      ? { shapes }
+      : {}),
   });
   if (isKeepFit(aim)) {
     return { kind: "plan", program: program(KEEP_FIT_WEEKS) };

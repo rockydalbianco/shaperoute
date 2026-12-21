@@ -13,6 +13,7 @@ import {
   within,
 } from "@testing-library/react-native";
 
+import { mapCoveredNow } from "../navigation/mapCovered";
 import { FIXED_LINE, FlightScreen } from "./FlightScreen";
 import {
   defaultFlightPrefs,
@@ -43,6 +44,7 @@ jest.mock(
   "react-native-safe-area-context",
   () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
 );
+jest.mock("react-native-webview");
 
 jest.mock("expo-file-system", () => {
   const files = new Map<string, string>();
@@ -165,6 +167,34 @@ describe("the map and the height above the ground (part A1)", () => {
     expect(screen.getByTestId("widget-aboveGround")).toBeTruthy();
     expect(screen.getByTestId("ground-probe")).toBeTruthy();
     expect(screen.getByTestId("flight-map")).toBeTruthy();
+  });
+
+  it("draws the map only on the page in sight (TASK-534 part B)", async () => {
+    const { injectJavaScript } =
+      jest.requireMock<typeof import("../../__mocks__/react-native-webview")>(
+        "react-native-webview",
+      );
+    await showScreen();
+    await fireEvent(screen.getByTestId("flight-map").children[0] as never, "message", {
+      nativeEvent: { data: '{"type":"ready"}' },
+    });
+    const pilot = () =>
+      injectJavaScript.mock.calls.filter(([script]: [string]) =>
+        script.includes("window.flight.setPilot("),
+      );
+    // «Thermal» opens on its first page: the map, on the second, waits.
+    expect(pilot()).toHaveLength(0);
+    await fireEvent(screen.getByTestId("flight-pages-scroll"), "momentumScrollEnd", {
+      nativeEvent: { contentOffset: { x: 390, y: 0 } },
+    });
+    expect(pilot()).toHaveLength(1);
+  });
+
+  it("covers the run's map while it is open (TASK-534 part B)", async () => {
+    await showScreen();
+    expect(mapCoveredNow()).toBe(true);
+    await screen.unmount();
+    expect(mapCoveredNow()).toBe(false);
   });
 
   it("reads no ground for a profile that does not show it", async () => {

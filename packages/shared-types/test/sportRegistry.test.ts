@@ -31,7 +31,8 @@ const BEFORE_LIMITS = {
 // ride (TASK-378), a skate (TASK-380), snowshoeing (TASK-413) and a
 // wheelchair or a stroller (TASK-414), planned before the walk, in the order
 // of the route engine; a gravel ride
-// (TASK-378) after it, drawn as a ride as the walk is drawn as a run.
+// (TASK-378) after it, drawn as a ride as the walk is drawn as a run, and an
+// e-bike ride (TASK-605) after the gravel ride, drawn as a ride too.
 const SINCE_LIMITS: Readonly<Record<string, readonly [number, number]>> = {
   hiking: [1_000, 30_000],
   mountain_biking: [10_000, 30_000],
@@ -39,18 +40,29 @@ const SINCE_LIMITS: Readonly<Record<string, readonly [number, number]>> = {
   snowshoeing: [500, 3_000],
   wheelchair: [1_000, 5_000],
   gravel_biking: [10_000, 30_000],
+  e_biking: [10_000, 30_000],
 };
 const SINCE = Object.keys(SINCE_LIMITS);
 // And a day of ski touring (TASK-415), a paragliding flight (TASK-305
-// parts R) and a day of mountaineering (TASK-463), recorded without a shape
+// parts R), a day of mountaineering (TASK-463), the four water sports
+// (TASK-533) and the six field sports (TASK-552), recorded without a shape
 // after the days on the snow of before.
-const NOW_RECORD_ACTIVITIES = [
-  ...BEFORE_RECORD_ACTIVITIES,
+const SINCE_RECORD_ACTIVITIES = [
   "ski_touring",
   "paragliding",
   "alpinism",
+  "sailing",
+  "windsurfing",
+  "kitesurfing",
+  "surfing",
+  "football",
+  "futsal",
+  "basketball",
+  "golf",
+  "tennis",
+  "padel",
 ];
-const SINCE_RECORD_ACTIVITIES = ["ski_touring", "paragliding", "alpinism"];
+const NOW_RECORD_ACTIVITIES = [...BEFORE_RECORD_ACTIVITIES, ...SINCE_RECORD_ACTIVITIES];
 const NOW_ACTIVITIES = [
   ...BEFORE_ACTIVITIES.slice(0, 4),
   "hiking",
@@ -60,6 +72,7 @@ const NOW_ACTIVITIES = [
   "wheelchair",
   "walking",
   "gravel_biking",
+  "e_biking",
 ];
 
 test("the activities are those of before, in their order", () => {
@@ -70,11 +83,11 @@ test("the activities are those of before, in their order", () => {
     NOW_RECORD_ACTIVITIES.filter((a) => !SINCE_RECORD_ACTIVITIES.includes(a)),
     BEFORE_RECORD_ACTIVITIES,
   );
-  // Then a workout at the gym, saved without a track (TASK-385 B0), and a
-  // stretching session (TASK-475).
+  // Then a workout at the gym, saved without a track (TASK-385 B0), a
+  // stretching session (TASK-475) and a yoga session (TASK-531 part B).
   assert.deepEqual(
     [...RUN_ACTIVITIES],
-    [...NOW_ACTIVITIES, ...NOW_RECORD_ACTIVITIES, "gym", "stretching"],
+    [...NOW_ACTIVITIES, ...NOW_RECORD_ACTIVITIES, "gym", "stretching", "yoga"],
   );
   assert.deepEqual(
     NOW_ACTIVITIES.filter((a) => !SINCE.includes(a)),
@@ -125,6 +138,7 @@ test("the types are the literals of before", () => {
     | "wheelchair"
     | "walking"
     | "gravel_biking"
+    | "e_biking"
     ? true
     : false = true;
   assert.ok(exact);

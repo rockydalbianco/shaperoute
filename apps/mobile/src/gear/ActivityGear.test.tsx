@@ -49,7 +49,7 @@ const [SHOES, HELMET] = list.gear as Gear[];
 const BIKE: Gear = { ...SHOES, id: "bike", kind: "bike", name: "Canyon" };
 const OWNER = (session as Session).user.id;
 
-async function show(fetchFn: jest.Mock, on = true) {
+async function show(fetchFn: jest.Mock) {
   const onClosed = jest.fn();
   await render(
     <FollowsContext.Provider
@@ -66,18 +66,15 @@ async function show(fetchFn: jest.Mock, on = true) {
         activityKey={KEY}
         onClosed={onClosed}
         api={{ baseUrl: URL, fetchFn, key: null }}
-        on={on}
       />
     </FollowsContext.Provider>,
   );
   return onClosed;
 }
 
-test("off, or without items, there is no «Gear» in the «…»", async () => {
-  const off: jest.Mock = answers();
-  await show(off, false);
+test("without items there is no «Gear» in the «…»", async () => {
+  await show(answers({ status: 200, body: { gear: [] } }));
   expect(screen.queryByTestId("activity-gear")).toBeNull();
-  expect(off).not.toHaveBeenCalled();
 });
 
 test("the items on it and in use are offered, a retired one only if on it", async () => {
@@ -88,13 +85,13 @@ test("the items on it and in use are offered, a retired one only if on it", asyn
   );
   const onClosed = await show(fetchFn);
   await fireEvent.press(await screen.findByTestId("activity-gear"));
-  expect(await screen.findByText("👟 The red ones")).toBeOnTheScreen();
+  expect(await screen.findByText("The red ones")).toBeOnTheScreen();
   expect(String(fetchFn.mock.calls[1][0])).toBe(`http://api/me/activities/${KEY}/gear`);
   expect(screen.getByTestId(`gear-chip-${HELMET.id}`)).toBeSelected();
   expect(screen.getByTestId(`gear-chip-${SHOES.id}`)).not.toBeSelected();
   // One «Gear»: the sheet's heading, and the row of the «…».
   expect(screen.getAllByText("Gear")).toHaveLength(2);
-  await fireEvent.press(screen.getByText("🚲 Canyon"));
+  await fireEvent.press(screen.getByText("Canyon"));
   await fireEvent.press(screen.getByText("Done"));
   await waitFor(() => expect(onClosed).toHaveBeenCalled());
   const [url, init] = fetchFn.mock.calls[2] as [string, RequestInit];
@@ -139,7 +136,7 @@ test("a list the API will not take keeps the sheet open, and says so", async () 
   );
   const onClosed = await show(fetchFn);
   await fireEvent.press(await screen.findByTestId("activity-gear"));
-  await fireEvent.press(await screen.findByText("👟 The red ones"));
+  await fireEvent.press(await screen.findByText("The red ones"));
   await fireEvent.press(screen.getByText("Done"));
   expect(
     await screen.findByText("No connection. Try again when you are online."),

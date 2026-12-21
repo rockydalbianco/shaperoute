@@ -69,11 +69,24 @@ test("walk, run, bike, paddle, swim and the alpine ski can be chosen (TASK-190, 
     "Hike",
     "Bike",
     "Gravel",
+    "E-bike",
     "MTB",
     "Roller",
     "Wheelchair & stroller",
     "Paddle",
     "Swim",
+    // «Soon» since TASK-533 part B: the four water sports.
+    "Sailing",
+    "Windsurf",
+    "Kitesurf",
+    "Surf",
+    // «Soon» since TASK-552 part B1: the six field sports.
+    "Football@@sport",
+    "Five-a-side",
+    "Basketball",
+    "Golf",
+    "Tennis",
+    "Padel",
     "Ski",
     "Cross-country ski",
     "Ski touring",
@@ -84,6 +97,8 @@ test("walk, run, bike, paddle, swim and the alpine ski can be chosen (TASK-190, 
     "Paragliding",
     // On since TASK-475 part C.
     "Stretching",
+    // «Soon» since TASK-531 part B2, on since part B4.
+    "Yoga",
   ]);
   expect(SPORTS.filter((option) => option.ready).map((option) => option.id)).toEqual([
     "walk",
@@ -96,6 +111,11 @@ test("walk, run, bike, paddle, swim and the alpine ski can be chosen (TASK-190, 
     "wheelchair",
     "paddle",
     "swim",
+    // Under sail, on a windsurf, with a kite, surfing: on since TASK-533 B3.
+    "sail",
+    "windsurf",
+    "kitesurf",
+    "surf",
     "ski",
     "xc_ski",
     "skimo",
@@ -106,6 +126,8 @@ test("walk, run, bike, paddle, swim and the alpine ski can be chosen (TASK-190, 
     "paragliding",
     // A stretching session, on since TASK-475 part C.
     "stretch",
+    // A yoga session, on since TASK-531 part B4.
+    "yoga",
   ]);
   expect(canChoose("run")).toBe(true);
   expect(canChoose("bike")).toBe(true);
@@ -130,6 +152,7 @@ test("walk, run, bike, paddle, swim and the alpine ski can be chosen (TASK-190, 
   // And a day of mountaineering (TASK-463 part C).
   expect(canChoose("alpinism")).toBe(true);
   expect(canChoose("golf")).toBe(false);
+  expect(canChoose("football")).toBe(false);
 });
 
 test("«Snowshoes» ❄️ on the snow: shapes on the open snow, and «Record your day» (TASK-413 B, C)", () => {
@@ -158,9 +181,11 @@ test("«Snowshoes» ❄️ on the snow: shapes on the open snow, and «Record yo
 });
 
 test("«Paragliding» comes last, recorded without a shape since TASK-305 R2", () => {
-  // Before «Stretching», the last since TASK-475 part C.
-  expect(SPORTS.at(-1)?.id).toBe("stretch");
-  expect(SPORTS.at(-2)).toEqual({
+  // Before «Stretching», since TASK-475 part C, and «Yoga», the last since
+  // TASK-531 part B2.
+  expect(SPORTS.at(-1)?.id).toBe("yoga");
+  expect(SPORTS.at(-2)?.id).toBe("stretch");
+  expect(SPORTS.at(-3)).toEqual({
     id: "paragliding",
     emoji: "🪂",
     name: "Paragliding",
@@ -268,7 +293,7 @@ test("a saved sport that is not ready reads as run", () => {
 });
 
 test("a file that does not read gives run", () => {
-  for (const text of ["", "not json", "null", '"bike"', '{"sport":"golf"}', "{}"]) {
+  for (const text of ["", "not json", "null", '"bike"', '{"sport":"curling"}', "{}"]) {
     disk.files.set(SPORT_URI, text);
     expect(loadSport()).toBe("run");
   }

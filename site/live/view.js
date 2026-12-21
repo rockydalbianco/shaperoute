@@ -32,6 +32,7 @@ const MILE_REGIONS = new Set(["US", "GB", "LR", "MM"]);
 const SPEED_ACTIVITIES = new Set([
   "cycling",
   "gravel_biking",
+  "e_biking",
   "mountain_biking",
   "inline_skating",
   "skiing",

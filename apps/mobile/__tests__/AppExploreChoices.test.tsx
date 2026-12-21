@@ -117,7 +117,7 @@ test("an example of a city: A · B to choose, and Start on the one chosen", asyn
 
   // The engine's route first, as the list showed it.
   await screen.findByText("Back to the list");
-  expect(screen.getByTestId("route-A")).toBeSelected();
+  expect(screen.getByTestId("route-A")).toBeChecked();
   expect(shownRoute()).toContain(lineStart(jobDone.result.points[0]));
   expect(shownRoute()).toContain(JSON.stringify(jobDone.result.points[1].toReversed()));
   // The other route is grey under it.
@@ -125,7 +125,7 @@ test("an example of a city: A · B to choose, and Start on the one chosen", asyn
 
   // B: the card and the map are about it.
   await fireEvent.press(screen.getByTestId("route-B"));
-  expect(screen.getByTestId("route-B")).toBeSelected();
+  expect(screen.getByTestId("route-B")).toBeChecked();
   expect(screen.getByText("4.2 km")).toBeOnTheScreen();
   expect(screen.getByText(/looks 88% like it/)).toBeOnTheScreen();
   expect(shownRoute()).toContain(JSON.stringify(other.points[1].toReversed()));

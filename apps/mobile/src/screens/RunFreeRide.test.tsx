@@ -174,7 +174,7 @@ test("the end of a ride without a route: speeds, and the post's pace a ride's", 
     throw new Error("the ride was not kept");
   }
   await render(<FreeFinishCard run={run} onDone={() => {}} />);
-  expect(screen.getByText("2.30 km")).toBeOnTheScreen();
+  expect(screen.getByLabelText("Distance: 2.30 km")).toBeOnTheScreen();
   expect(screen.getByLabelText("Avg speed: 21.6 km/h")).toBeOnTheScreen();
   expect(screen.getByLabelText("Last km: 20.0 km/h")).toBeOnTheScreen();
   expect(screen.queryByText("Avg pace")).toBeNull();

@@ -3,6 +3,7 @@
 **Stato**: Done · 2026-11-23 · #1487 in `main` (82405767); esce col prossimo OTA
 («Uscita e prova»)
 **Prova sul telefono**: fatta dall'utente il 2026-11-26, prova generale sull'OTA 25: «ok».
+**OTA**: uscito. Tutto il codice del task è dentro l'OTA 28 di produzione (2026-12-01, da `601160d9`, sulla 1.2.0; visto su EAS il 2026-12-02): dove più sotto si legge che l'OTA resta da fare, vale questa riga.
 **Fase**: 5 · **Branch**: `feat/TASK-492-delete-plan-in-edit`
 **Dipende da**: TASK-433 (schede guidate)
 **ADR**: nessuno (un ingresso in più a una cosa che c'è già) · numero dal

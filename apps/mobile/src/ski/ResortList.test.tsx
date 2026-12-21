@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react-native";
 
 import { answers, apiError } from "../account/testing";
 import type { PositionState } from "../location/useCurrentPosition";
+import type { Place } from "../places/photon";
 import { SEARCH_DELAY_MS } from "../search/useDrawingSearch";
 import { nameOf, ResortList } from "./ResortList";
 
@@ -23,6 +24,7 @@ function list(
   fetchFn: jest.Mock,
   locate: () => Promise<PositionState> = async () => HERE,
   onPick = jest.fn(),
+  placesFn: (query: string) => Promise<Place[]> = async () => [],
 ) {
   return (
     <ResortList
@@ -32,6 +34,7 @@ function list(
       fetchFn={fetchFn}
       apiKey={null}
       locate={locate}
+      placesFn={placesFn}
     />
   );
 }
@@ -97,4 +100,61 @@ test("an API that fails says why", async () => {
   await settle();
   expect(screen.queryByText("Alpe Bianca")).toBeNull();
   expect(screen.getByText(/Something went wrong on our side/)).toBeOnTheScreen();
+});
+
+// TASK-549 part F1: a name that is also a place.
+
+const CANAZEI: Place = { label: "Canazei, Trentino-Alto Adige", point: [46.48, 11.77] };
+const [first, second] = resorts.resorts;
+
+test("a place: «Near …» under the names, without the resorts already there", async () => {
+  const fetchFn = answers(
+    { status: 200, body: { resorts: [first] } },
+    { status: 200, body: { resorts: [first, second] } },
+  );
+  await render(
+    list(
+      "Canazei",
+      fetchFn,
+      async () => HERE,
+      jest.fn(),
+      async () => [CANAZEI],
+    ),
+  );
+  await settle();
+  expect(screen.getByText("Near Canazei")).toBeOnTheScreen();
+  expect(screen.getByTestId(`near-place-${second!.id}`)).toBeOnTheScreen();
+  expect(screen.queryByTestId(`near-place-${first!.id}`)).toBeNull();
+});
+
+test("a place with no resort near it says so", async () => {
+  const fetchFn = answers(
+    { status: 200, body: { resorts: [] } },
+    { status: 200, body: { resorts: [] } },
+  );
+  await render(
+    list(
+      "Milano",
+      fetchFn,
+      async () => HERE,
+      jest.fn(),
+      async () => [{ label: "Milano, Lombardia", point: [45.46, 9.19] }],
+    ),
+  );
+  await settle();
+  expect(screen.getByText("No ski resort near Milano.")).toBeOnTheScreen();
+});
+
+test("every row has the icon or the sign of its resort", async () => {
+  const fetchFn = answers({ status: 200, body: resorts });
+  await render(list("", fetchFn));
+  await settle();
+  for (const resort of resorts.resorts) {
+    expect(
+      screen.queryByTestId(`resort-icon-${resort.id}`) ??
+        screen.queryByTestId(`resort-sign-${resort.id}`, {
+          includeHiddenElements: true,
+        }),
+    ).not.toBeNull();
+  }
 });

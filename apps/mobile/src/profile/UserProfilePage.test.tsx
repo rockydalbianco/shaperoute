@@ -59,6 +59,32 @@ test("another member's profile: picture, name, bio and drawings, read only", asy
   });
 });
 
+test("the picture at its address, 256 px, over the base64 (TASK-556)", async () => {
+  await show(answers({ status: 200, body: publicProfile }));
+  expect(await screen.findByTestId("profile-photo-over")).toHaveProp("source", {
+    uri: `${URL}${publicProfile.photo_url}`,
+    headers: { Authorization: `Bearer ${session.token}` },
+  });
+  expect(publicProfile.photo_url).toContain("side=256");
+  expect(screen.getByTestId("avatar-photo")).toBeOnTheScreen();
+});
+
+test("a server of today, without the address: the base64 as before", async () => {
+  const { photo_url: _, ...before } = publicProfile;
+  await show(answers({ status: 200, body: before }));
+  expect(await screen.findByTestId("avatar-photo")).toHaveProp("source", {
+    uri: `data:image/jpeg;base64,${publicProfile.photo}`,
+  });
+  expect(screen.queryByTestId("profile-photo-over")).toBeNull();
+});
+
+test("an app that says photo_urls: the address alone, over the initial", async () => {
+  await show(answers({ status: 200, body: { ...publicProfile, photo: null } }));
+  expect(await screen.findByTestId("profile-photo-over")).toBeOnTheScreen();
+  expect(screen.queryByTestId("avatar-photo")).toBeNull();
+  expect(screen.getByText("A")).toBeOnTheScreen();
+});
+
 test("never an email, even if an answer carried one", async () => {
   const fetchFn = answers({
     status: 200,

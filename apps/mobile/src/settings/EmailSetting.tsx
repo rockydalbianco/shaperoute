@@ -4,12 +4,15 @@ import { Pressable, Text, type TextInput, View } from "react-native";
 
 import type { Account } from "../account/useAccount";
 import { t } from "../i18n";
+import { buttonGlass } from "../ui/buttonGlass";
+import { useGlassMode } from "../ui/useGlassMode";
 import { Hairline } from "../ui/Hairline";
 import { Tap } from "../ui/Tap";
 import { ContactField, contactStyles as styles } from "./ContactField";
 import { checkEmailChange } from "./contactFields";
 import { EmailConfirmation } from "./EmailConfirmation";
 import { useSettingsGroup } from "./settingsGroup";
+import { RowIcon } from "../sportSigns/RowIcon";
 
 type Props = {
   user: User;
@@ -27,6 +30,7 @@ type Props = {
  */
 export function EmailSetting({ user, account }: Props) {
   const group = useSettingsGroup();
+  const plain = buttonGlass(useGlassMode(), "plain");
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -80,11 +84,11 @@ export function EmailSetting({ user, account }: Props) {
         onPress={() => (open ? close() : setOpen(true))}
         disabled={saving}
         accessibilityRole="button"
-        // One name for the row: the emoji is not read on its own.
+        // One name for the row: the sign is not read on its own.
         accessibilityLabel={t("Change email")}
         accessibilityState={{ expanded: open, disabled: saving }}
       >
-        <Text style={styles.emoji}>✉️</Text>
+        <RowIcon name="email" />
         <Text style={styles.rowText}>{t("Change email")}</Text>
       </Tap>
       {account.email !== undefined && (
@@ -122,7 +126,7 @@ export function EmailSetting({ user, account }: Props) {
               onSubmitEditing={() => void save()}
             />
             <Pressable
-              style={[styles.button, saving && styles.busy]}
+              style={[styles.button, plain, saving && styles.busy]}
               onPress={() => void save()}
               disabled={saving}
               accessibilityRole="button"

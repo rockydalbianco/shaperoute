@@ -1,9 +1,13 @@
 import {
+  dayOpen,
   earliestStart,
   firstStart,
+  lastStart,
   latestStart,
   movedDay,
   movedTime,
+  onDay,
+  sameDay,
   startAllowed,
   withOffset,
 } from "./dayTime";
@@ -64,4 +68,50 @@ test("the API gets the phone's time with its offset, the same moment", () => {
   const sent = withOffset(at);
   expect(sent).toMatch(/^2026-11-22T08:00:00[+-]\d{2}:\d{2}$/);
   expect(Date.parse(sent)).toBe(at.getTime());
+});
+
+describe("the day from the month calendar (TASK-537, U4)", () => {
+  // Tomorrow at 8:00, as the form starts.
+  const AT = new Date(2026, 10, 22, 8, 0);
+
+  test("the last start is the latest one down to its quarter", () => {
+    const last = lastStart(NOW);
+    expect(sameDay(last, new Date(2027, 0, 20))).toBe(true);
+    expect([last.getHours(), last.getMinutes()]).toEqual([18, 0]);
+    expect(startAllowed(last, NOW)).toBe(true);
+  });
+
+  test("days before today and after the last are closed", () => {
+    expect(dayOpen(new Date(2026, 10, 20), NOW)).toBe(false);
+    expect(dayOpen(new Date(2026, 10, 21), NOW)).toBe(true);
+    expect(dayOpen(new Date(2026, 11, 25), NOW)).toBe(true);
+    expect(dayOpen(new Date(2027, 0, 20), NOW)).toBe(true);
+    expect(dayOpen(new Date(2027, 0, 21), NOW)).toBe(false);
+  });
+
+  test("today is closed once its last quarter is too soon", () => {
+    const late = new Date(2026, 10, 21, 23, 40);
+    expect(dayOpen(new Date(2026, 10, 21), late)).toBe(false);
+    expect(dayOpen(new Date(2026, 10, 22), late)).toBe(true);
+  });
+
+  test("a day chosen keeps the time", () => {
+    const next = onDay(AT, new Date(2026, 11, 12), NOW);
+    expect(sameDay(next, new Date(2026, 11, 12))).toBe(true);
+    expect([next.getHours(), next.getMinutes()]).toEqual([8, 0]);
+  });
+
+  test("today at a time gone takes the earliest start", () => {
+    expect(onDay(AT, new Date(2026, 10, 21), NOW)).toEqual(earliestStart(NOW));
+  });
+
+  test("the last day past its last start takes the last start", () => {
+    const evening = new Date(2026, 10, 22, 20, 30);
+    expect(onDay(evening, new Date(2027, 0, 20), NOW)).toEqual(lastStart(NOW));
+  });
+
+  test("a day closed leaves the start as it was", () => {
+    expect(onDay(AT, new Date(2026, 10, 19), NOW)).toBe(AT);
+    expect(onDay(AT, new Date(2027, 1, 1), NOW)).toBe(AT);
+  });
 });

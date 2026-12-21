@@ -2,7 +2,8 @@
 
 import type { LatLon } from "@shaperoute/shared-types";
 
-import { MAPLIBRE_JS_SRI, MAPLIBRE_JS_URL } from "../map/mapPage";
+import { MAPLIBRE_SCRIPT_SLOT } from "../map/mapPage";
+import { MAPLIBRE_JS } from "../../vendor/mapLibreSource";
 import { mp4Of, type VideoSample } from "./mp4";
 import { POST_RESULTS } from "./postRun";
 import { bytesOfBase64, samplesOf } from "./videoFile";
@@ -16,6 +17,7 @@ import {
   VIDEO_CODECS,
   VIDEO_PAGE,
   VIDEO_PAGE_BASE,
+  videoPageHtml,
   type VideoPageMessage,
 } from "./videoPage";
 import { togetherTracks } from "./togetherClock";
@@ -413,7 +415,7 @@ describe("the video page", () => {
   it("gives itself animation frames from a timer before MapLibre loads, so a page kept out of sight still draws", async () => {
     const [frames] = scripts();
     expect(VIDEO_PAGE.indexOf(frames)).toBeLessThan(
-      VIDEO_PAGE.indexOf(MAPLIBRE_JS_URL),
+      VIDEO_PAGE.indexOf(MAPLIBRE_SCRIPT_SLOT),
     );
     const window: Record<string, unknown> = {};
     new Function("window", "performance", frames)(window, { now: () => 42 });
@@ -437,13 +439,15 @@ describe("the video page", () => {
     }
   });
 
-  it("says it is on an https page, so WebCodecs is there, and loads only MapLibre, pinned as the map page has it", () => {
+  it("says it is on an https page, so WebCodecs is there, and loads nothing, MapLibre inside as the map page has it", () => {
     expect(VIDEO_PAGE_BASE.startsWith("https://")).toBe(true);
-    expect(VIDEO_PAGE).toContain(
-      `<script src="${MAPLIBRE_JS_URL}" integrity="${MAPLIBRE_JS_SRI}" crossorigin="anonymous">`,
-    );
-    expect(VIDEO_PAGE.match(/src=/g)).toHaveLength(1);
-    expect(VIDEO_PAGE).not.toMatch(/href=|fetch\(|XMLHttpRequest/);
+    // MapLibre travels with the app (TASK-557 part F, ADR-0439).
+    expect(VIDEO_PAGE).toContain(MAPLIBRE_SCRIPT_SLOT);
+    expect(VIDEO_PAGE).not.toMatch(/src=|href=|fetch\(|XMLHttpRequest/);
+    const html = videoPageHtml();
+    expect(html).toContain(`<script>${MAPLIBRE_JS}</script>`);
+    expect(html).not.toContain(MAPLIBRE_SCRIPT_SLOT);
+    expect(videoPageHtml()).toBe(html);
   });
 
   it("calls the page with the scene, and the map, as they are", () => {
@@ -1022,16 +1026,36 @@ describe("the video page, playing the preview (TASK-408 C2c)", () => {
     // The picture of the second it stopped at, drawn once, then held.
     await pause(100);
     const held = p.context.fillRect.mock.calls.length;
+    // Held, the page rests (TASK-538): no more pictures nor seconds.
+    const toldHeld = times(p.posted).length;
     await pause(300);
-    const still = times(p.posted).slice(-2);
-    expect(still[0]).toBe(still[1]);
+    expect(times(p.posted)).toHaveLength(toldHeld);
+    const still = times(p.posted).slice(-1);
     expect(p.context.fillRect.mock.calls.length).toBe(held);
     p.resume();
     await pause(300);
     p.stop();
     expect(p.context.fillRect.mock.calls.length).toBeGreaterThan(held);
     const after = times(p.posted);
-    expect(after[after.length - 1]).toBeGreaterThan(still[1]);
+    expect(after.length).toBeGreaterThan(toldHeld);
+    expect(after[after.length - 1]).toBeGreaterThanOrEqual(still[0]);
+  });
+
+  it("draws a new scene once while held, and rests again (TASK-538)", async () => {
+    const p = started();
+    await until(p.posted, "ready");
+    p.play(SCENE);
+    await pause(100);
+    p.pause();
+    await pause(100);
+    const before = p.context.fillRect.mock.calls.length;
+    p.play(videoScene({ ...RUN, title: "Second scene" }, POST_RESULTS, [], "paper"));
+    await pause(50);
+    // The new scene's picture of the same second, drawn once.
+    const fills = p.context.fillRect.mock.calls.length;
+    expect(fills).toBeGreaterThan(before);
+    await pause(200);
+    expect(p.context.fillRect.mock.calls.length).toBe(fills);
   });
 
   it("takes a new scene in place of the old one at once", async () => {

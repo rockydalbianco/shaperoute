@@ -1,10 +1,12 @@
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Linking, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { t } from "../i18n";
 import { color, font, MIN_TAP_SIZE, space } from "../theme/tokens";
+import { CloseButton } from "../ui/CloseButton";
 import { Tap } from "../ui/Tap";
 import { NutritionSheet } from "./AddFoodSheet";
 import { OPEN_FOOD_FACTS_SITE } from "./openFoodFacts";
+import { FOOD_PHOTO_ON } from "./photo/foodPhotoOn";
 
 /** Where the amounts of MuW's estimate come from (part J): the pages read
  * on 2026-11-24, named as they name themselves. */
@@ -60,15 +62,7 @@ export function HowWeCalculate({ visible, onClose }: Props) {
         <Text style={styles.title} accessibilityRole="header">
           {t("How we calculate")}
         </Text>
-        <Pressable
-          style={styles.close}
-          onPress={onClose}
-          accessibilityRole="button"
-          accessibilityLabel={t("Close")}
-          testID="how-we-calculate-close"
-        >
-          <Text style={styles.closeMark}>✕</Text>
-        </Pressable>
+        <CloseButton onPress={onClose} testID="how-we-calculate-close" />
       </View>
       <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}>
         <Text style={styles.heading} accessibilityRole="header">
@@ -93,6 +87,14 @@ export function HowWeCalculate({ visible, onClose }: Props) {
         >
           <Text style={styles.linkText}>openfoodfacts.org</Text>
         </Tap>
+        {/* «Add from a photo» (part M): said only where it can be done. */}
+        {FOOD_PHOTO_ON && (
+          <Text style={styles.text} testID="how-food-photo">
+            {t(
+              "Foods added from a photo are suggested by an AI model on MuW's server: it proposes foods from the list and grams, and it can be wrong. The calories are worked out by the app from the food list, as for any other food.",
+            )}
+          </Text>
+        )}
         <Text style={styles.heading} accessibilityRole="header">
           {t("Energy you use")}
         </Text>
@@ -149,7 +151,9 @@ export function HowWeCalculate({ visible, onClose }: Props) {
         </Text>
         <Text style={styles.small}>
           {t(
-            "Only you see this page. What you write here stays on your phone; a barcode you look up goes to Open Food Facts.",
+            FOOD_PHOTO_ON
+              ? "Only you see this page. What you write here stays on your phone; a barcode you look up goes to Open Food Facts, and a photo you add food from goes to MuW's server, which deletes it after reading it."
+              : "Only you see this page. What you write here stays on your phone; a barcode you look up goes to Open Food Facts.",
           )}
         </Text>
       </ScrollView>
@@ -168,16 +172,6 @@ const styles = StyleSheet.create({
     ...font.heading,
     flexShrink: 1,
     color: color.text,
-  },
-  close: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  closeMark: {
-    ...font.body,
-    color: color.textMuted,
   },
   scroll: {
     flexShrink: 1,

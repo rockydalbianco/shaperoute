@@ -13,10 +13,10 @@ import {
   followProblem,
   removeFollower,
 } from "../api/follows";
-import { personPhotoUri } from "../api/people";
+import { personPhotoSource } from "../api/people";
 import { fetchProfile } from "../api/profiles";
 import { t, tLater } from "../i18n";
-import { Avatar } from "../profile/Avatar";
+import { PersonPhoto } from "../profile/PersonPhoto";
 import {
   color,
   fontSize,
@@ -25,8 +25,10 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { buttonGlass } from "../ui/buttonGlass";
 import { Tap } from "../ui/Tap";
 import { inkOn, tintOver } from "../ui/tint";
+import { useGlassMode } from "../ui/useGlassMode";
 import { useFollowsDoor } from "./followsDoor";
 
 /** What the app has of one list. */
@@ -427,10 +429,10 @@ export function FollowLists({ fetchFn, apiKey }: Props) {
                       accessibilityRole="button"
                       accessibilityLabel={person.username}
                     >
-                      <Avatar
-                        name={person.username}
+                      <PersonPhoto
+                        person={person}
                         size={PHOTO_SIDE}
-                        photo={personPhotoUri(person)}
+                        source={personPhotoSource(apiUrl, token, person, apiKey)}
                       />
                       <Text style={styles.name} numberOfLines={1}>
                         {person.username}
@@ -530,9 +532,16 @@ function Action({
   disabled?: boolean;
   onPress: () => void;
 }) {
+  // The strong one keeps its fill: only the light and shadow.
+  const face = buttonGlass(useGlassMode(), strong ? "primary" : "plain");
   return (
     <Tap
-      style={[styles.action, strong && styles.actionStrong, disabled && styles.dim]}
+      style={[
+        styles.action,
+        face,
+        strong && styles.actionStrong,
+        disabled && styles.dim,
+      ]}
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"

@@ -46,10 +46,7 @@ test("the push token goes before the session, and the phone forgets it", async (
   const asked = fetchFn.mock.calls
     .slice(1)
     .map(([url, init]) => `${init?.method} ${url}`);
-  expect(asked).toEqual([
-    `DELETE ${URL}/me/push-token/${encodeURIComponent(PHONE)}`,
-    `DELETE ${URL}/session`,
-  ]);
+  expect(asked).toEqual([`POST ${URL}/me/push-token/forget`, `DELETE ${URL}/session`]);
   expect(store.kept.has(SENT_KEY)).toBe(false);
 });
 

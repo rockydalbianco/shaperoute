@@ -9,6 +9,7 @@ import { t, tLater } from "../i18n";
 import { color, fontSize, radius, space } from "../theme/tokens";
 import { contactStyles } from "./ContactField";
 import { useSettingsGroup } from "./settingsGroup";
+import { RowIcon } from "../sportSigns/RowIcon";
 
 /** The row's name, approved by the user with the texts of TASK-459
  * (2026-11-28). */
@@ -102,7 +103,7 @@ export function ApproveFollowersSetting({
           accessibilityState={{ checked: on, busy, disabled: busy }}
           testID="approve-followers-setting"
         >
-          <Text style={contactStyles.emoji}>👥</Text>
+          <RowIcon name="followers" />
           <Text style={contactStyles.rowText}>{name}</Text>
           <View style={[styles.track, on && styles.trackOn]}>
             <View style={[styles.knob, on && styles.knobOn]} />

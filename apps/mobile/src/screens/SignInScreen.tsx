@@ -14,6 +14,7 @@ import { PASSWORD_LENGTH } from "@shaperoute/shared-types";
 import type { AccountEmail } from "../account/accountEmail";
 import type { SignInFields, SignUpFields } from "../account/fields";
 import { t, tLater } from "../i18n";
+import { keyboardTone } from "../theme/keyboardTone";
 import {
   color,
   fontSize,
@@ -374,7 +375,7 @@ function Field({ label, ref, end, ...input }: FieldProps) {
           ref={ref}
           style={[styles.input, end !== undefined && styles.inputWithEnd]}
           placeholderTextColor={color.textFaint}
-          keyboardAppearance="dark"
+          keyboardAppearance={keyboardTone}
           autoCapitalize="none"
           autoCorrect={false}
           accessibilityLabel={label.toLowerCase()}

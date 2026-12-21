@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
+import { distanceCount, EndHero } from "../activities/EndHero";
 import { t } from "../i18n";
-import { distanceLabel } from "../navigation/phrases";
 import { durationMs } from "../navigation/trackRecorder";
 import type { ScorableRun } from "../navigation/trackStore";
 import { postOfTrack } from "../share/postRun";
@@ -14,6 +14,9 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { Cascade } from "../ui/Cascade";
+import { minutesText } from "../units/duration";
+import { runDistanceLabel } from "../units/format";
 import { useUnits } from "../units/useUnits";
 
 /**
@@ -24,14 +27,7 @@ import { useUnits } from "../units/useUnits";
 
 /** "32 min", "1 h 05 min": how long the run took, pauses included. */
 export function durationLabel(ms: number): string {
-  const minutes = Math.round(ms / 60_000);
-  if (minutes < 60) {
-    return t("{minutes} min", { minutes });
-  }
-  return t("{hours} h {minutes} min", {
-    hours: Math.floor(minutes / 60),
-    minutes: String(minutes % 60).padStart(2, "0"),
-  });
+  return minutesText(ms / 1000);
 }
 
 export function FinishBanner() {
@@ -57,13 +53,29 @@ type Props = {
 };
 
 export function FinishCard({ run, onDone, onResume, redo }: Props) {
-  // How far in the app's units (TASK-182): "4.0 km" or "2.5 mi".
+  // How far in the app's units (TASK-182): "4.01 km" or "2.49 mi", as at
+  // the end of a run without a route.
   const units = useUnits();
-  const facts = `${distanceLabel(run.track.distanceM, units)} · ${durationLabel(durationMs(run.track))}`;
+  const distance = distanceCount(run.track.distanceM, units);
+  const time = durationLabel(durationMs(run.track));
+  // The road's apricot (TASK-523 part G1): the distance large, in the hero
+  // of the end, and how long under it.
   return (
     <View style={styles.card}>
-      <Text style={styles.title}>{facts}</Text>
-      <View style={styles.buttons}>
+      <Cascade index={0}>
+        <EndHero
+          colour={color.section.draw}
+          activity={run.activity}
+          count={distance.count}
+          format={distance.format}
+          unit={units}
+          label={t("Distance: {distance}", {
+            distance: runDistanceLabel(run.track.distanceM, units),
+          })}
+          under={time}
+        />
+      </Cascade>
+      <Cascade index={1} style={styles.buttons}>
         {/* The post of the run (TASK-231); it never has the score (TASK-241). */}
         <SharePostButton
           makeRun={() => postOfTrack(run.track, run.activity, run.rotation_deg)}
@@ -98,7 +110,7 @@ export function FinishCard({ run, onDone, onResume, redo }: Props) {
             <Text style={styles.buttonText}>{t("Done")}</Text>
           </Pressable>
         )}
-      </View>
+      </Cascade>
     </View>
   );
 }
@@ -120,11 +132,6 @@ const styles = StyleSheet.create({
   },
   card: {
     gap: space.md,
-  },
-  title: {
-    color: color.text,
-    fontSize: fontSize.input,
-    fontWeight: fontWeight.semibold,
   },
   message: {
     color: color.textMuted,

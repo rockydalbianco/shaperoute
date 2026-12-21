@@ -46,7 +46,15 @@ from datetime import datetime, timedelta
 from typing import Annotated, Any, Literal, get_args
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, FastAPI, Query, Request, Response
+from fastapi import (
+    APIRouter,
+    Depends,
+    FastAPI,
+    HTTPException,
+    Query,
+    Request,
+    Response,
+)
 from psycopg import Connection
 from psycopg import errors as pg_errors
 from psycopg.rows import DictRow
@@ -88,7 +96,6 @@ from shaperoute_api.follows import (
     MAX_PAGE_SIZE,
     NO_PROFILE,
     PAGE_SIZE,
-    PERSON_COLUMNS,
     SMALL_PHOTOS,
     PeoplePageBody,
     PersonBody,
@@ -98,6 +105,8 @@ from shaperoute_api.follows import (
     apart_sql,
     checked_query,
     like_itself,
+    person_columns,
+    reads_photo_urls,
 )
 from shaperoute_api.group_runs import GroupRuns, ProfileGroupRunsBody, _text
 from shaperoute_api.images import decode_image
@@ -389,6 +398,21 @@ def _photo(jpeg: Any, small: bool) -> str | None:
     return base64.b64encode(data).decode("ascii")
 
 
+# A group's small photo at an address of its own, as a member's picture
+# (avatars.py): a new photo has a new address, so a phone reads each once
+# and keeps it a day, never in a shared cache (TASK-543, ADR-0429).
+GROUP_PHOTO_CACHE = "private, max-age=86400"
+NO_GROUP_PHOTO = "This group has no photo here."
+
+
+def group_photo_url(group_id: UUID, updated_at: datetime | None) -> str | None:
+    """Where the small photo of the group is read, with its version; None
+    without one."""
+    if updated_at is None:
+        return None
+    return f"/groups/{group_id}/photo?v={(updated_at - EPOCH) // MICROSECOND}"
+
+
 def card_of(row: DictRow) -> GroupBody:
     return GroupBody(
         id=row["id"],
@@ -435,23 +459,26 @@ PusherOf = Callable[[], Pusher | None]
 
 
 def _tell(pusher_of: PusherOf, told: Sequence[_Told]) -> None:
-    """The pushes, after the write; never raises."""
+    """The pushes, after the write, outside the request
+    (Pusher.notify_all); never raises."""
     pusher = pusher_of()
     if pusher is None:
         return
-    for one in told:
-        for recipient in one.recipients:
-            pusher.notify(
-                PushEvent(
-                    one.kind,
-                    one.actor_id,
-                    recipient,
-                    text=one.name,
-                    key=str(one.group_id),
-                    # A group deleted has no page to open (GRUPPI.md §4).
-                    group_id=None if one.kind == "group_deleted" else one.group_id,
-                )
+    pusher.notify_all(
+        [
+            PushEvent(
+                one.kind,
+                one.actor_id,
+                recipient,
+                text=one.name,
+                key=str(one.group_id),
+                # A group deleted has no page to open (GRUPPI.md §4).
+                group_id=None if one.kind == "group_deleted" else one.group_id,
             )
+            for one in told
+            for recipient in one.recipients
+        ]
+    )
 
 
 def _admins(conn: Connection[DictRow], group_id: UUID) -> tuple[int, ...]:
@@ -474,6 +501,9 @@ class Groups:
     database: Database
     now: Callable[[], datetime]
     pusher_of: PusherOf = field(default=lambda: None)
+    # The app of the request says follows.READS_PHOTO_URLS: the members'
+    # pictures go as addresses only, and no JPEG is read (ADR-0440).
+    photo_urls: bool = False
 
     # --- Reading ---
 
@@ -583,7 +613,7 @@ class Groups:
             after = "(rank, at, public_id) > (%(rank)s, %(at)s, %(last)s)"
         listed = (
             f"SELECT {ROLE_RANK} AS rank, gm.role, gm.joined_at AS at,"
-            f" {PERSON_COLUMNS} FROM group_members gm"
+            f" {person_columns(self.photo_urls)} FROM group_members gm"
             " JOIN users u ON u.id = gm.user_id"
             " LEFT JOIN profile_photos p ON p.user_id = u.id"
             f" WHERE gm.group_id = %(group)s AND {counted_sql('%(viewer)s')}"
@@ -631,7 +661,8 @@ class Groups:
             values.update(at=EPOCH + int(micros) * MICROSECOND, last=UUID(last))
             after = "(at, public_id) > (%(at)s, %(last)s)"
         asked = (
-            f"SELECT gr.created_at AS at, {PERSON_COLUMNS} FROM group_requests gr"
+            f"SELECT gr.created_at AS at, {person_columns(self.photo_urls)}"
+            " FROM group_requests gr"
             " JOIN users u ON u.id = gr.user_id"
             " LEFT JOIN profile_photos p ON p.user_id = u.id"
             " WHERE gr.group_id = %(group)s"
@@ -661,7 +692,7 @@ class Groups:
         )
 
     def _runs(self) -> GroupRuns:
-        return GroupRuns(self.database, self.now, self.pusher_of)
+        return GroupRuns(self.database, self.now, self.pusher_of, self.photo_urls)
 
     def outings(
         self, viewer_id: int, group_id: UUID, reads: Reads = EVERYTHING
@@ -914,6 +945,21 @@ class Groups:
             )
             return detail_of(self._seen(conn, user_id, group_id))
 
+    def small_photo(self, viewer_id: int, group_id: UUID) -> bytes | None:
+        """The small square photo of the group as a JPEG, to who sees the
+        group (seen_sql); None without one, as for a group it does not see
+        or one that is not there."""
+        with self.database.connect() as conn:
+            row = conn.execute(
+                "SELECT ph.jpeg FROM groups g"
+                " JOIN group_photos ph ON ph.group_id = g.id"
+                f" WHERE g.id = %(id)s AND {seen_sql('%(viewer)s')}",
+                {"id": group_id, "viewer": viewer_id},
+            ).fetchone()
+        if row is None:
+            return None
+        return base64.b64decode(SMALL_PHOTOS.of(bytes(row["jpeg"])))
+
     def remove_photo(self, user_id: int, group_id: UUID) -> None:
         with self.database.connect() as conn:
             self._admin(conn, user_id, group_id)
@@ -1108,7 +1154,10 @@ class Groups:
         self, user_id: int, group_id: UUID, public_id: str, role: Role
     ) -> None:
         """The admin names a co-admin, takes the role back, or passes its
-        own: then it is a member."""
+        own: then it is a member. Who becomes a plain member has its
+        repeating outings there stopped (TASK-610)."""
+        runs = self._runs()
+        told: list[Any] = []
         with self.database.connect() as conn:
             self._admin(conn, user_id, group_id)
             other = _account(conn, public_id)
@@ -1140,6 +1189,11 @@ class Groups:
                 " WHERE group_id = %s AND user_id = %s",
                 (role, now, group_id, other),
             )
+            if role == "member":
+                told = runs.stop_series_of(conn, other, group_id)
+            elif role == "admin":
+                told = runs.stop_series_of(conn, user_id, group_id)
+        runs.tell_cancelled(told)
 
     def mute(self, user_id: int, group_id: UUID, muted: bool) -> None:
         with self.database.connect() as conn:
@@ -1203,6 +1257,7 @@ def groups_of(
         accounts.database,
         accounts.now,
         lambda: getattr(request.app.state, "pusher", None),
+        reads_photo_urls(request),
     )
 
 
@@ -1262,6 +1317,20 @@ def group_routes() -> APIRouter:
                 429, "too_many_requests", TOO_MANY_PHOTOS, math.ceil(wait)
             )
         return groups.put_photo(user.id, group_id, decode_image(body.image))
+
+    # A plain def: the first reading of a photo reduces it, in a thread.
+    @router.get(
+        "/groups/{group_id}/photo",
+        response_class=Response,
+        responses={200: {"content": {"image/jpeg": {}}}, 404: {"model": ErrorBody}},
+    )
+    def photo(group_id: UUID, groups: Them, user: User) -> Response:
+        jpeg = groups.small_photo(user.id, group_id)
+        if jpeg is None:
+            raise HTTPException(404, NO_GROUP_PHOTO)
+        return Response(
+            jpeg, media_type="image/jpeg", headers={"Cache-Control": GROUP_PHOTO_CACHE}
+        )
 
     @router.delete("/groups/{group_id}", status_code=204, responses=NOT_FOUND)
     def delete(group_id: UUID, groups: Them, user: User) -> Response:

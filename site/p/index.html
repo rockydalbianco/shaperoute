@@ -12,8 +12,8 @@
          would lose the id. -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="MuW" />
-    <meta property="og:title" content="A drawing on MuW" />
-    <meta property="og:description" content="Open the link to see the line on the map." />
+    <meta property="og:title" content="A post on MuW" />
+    <meta property="og:description" content="Open the link to see it in MuW." />
     <meta property="og:image" content="https://getmuw.app/p/link-card.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
@@ -36,6 +36,8 @@
     <script type="module" src="post.js"></script>
   </head>
   <body>
+    <a class="skip" href="#main" data-skip>Skip to the content</a>
+
     <header class="top">
       <a class="top__logo" href="../" aria-label="MuW, home">
         <img class="top__mark" src="../assets/muw-mark.svg" alt="" width="34" height="34" />
@@ -43,7 +45,7 @@
       </a>
     </header>
 
-    <main id="main" class="live post">
+    <main id="main" class="live postpage">
       <section class="live__head">
         <h1 class="live__title" data-title hidden></h1>
         <p class="post__by" data-by aria-live="polite"></p>

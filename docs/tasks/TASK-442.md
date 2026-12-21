@@ -2,6 +2,7 @@
 
 **Stato**: Done · 2026-11-11 · in `main` con #1143 (`ee0ca7ce`); esce col
 prossimo OTA di produzione, del Coordinatore, col sì dell'utente
+**OTA**: uscito. Tutto il codice del task è dentro l'OTA 28 di produzione (2026-12-01, da `601160d9`, sulla 1.2.0; visto su EAS il 2026-12-02): dove più sotto si legge che l'OTA resta da fare, vale questa riga.
 **Fase**: 5 · **Branch**: `feat/TASK-442-shape-ghost`
 **Dipende da**: TASK-347 A (`placed_outline` nel contratto), TASK-361
 (l'anteprima di Crea)

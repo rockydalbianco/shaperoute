@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Image, StyleSheet, Text, View } from "react-native";
 
 import { t } from "../i18n";
 import { color, fontSize, fontWeight, radius, space } from "../theme/tokens";
@@ -17,8 +17,6 @@ type Props = {
  * «Food», after the sports. It is not a sport: touching it opens the page
  * above the panel and the sport chosen stays the one it was. Closed, the
  * panel is there again.
- *
- * `settings/SportButton.tsx` shows it only with `NUTRITION_ON`.
  */
 export function NutritionFamily({ size }: Props) {
   const [open, setOpen] = useState(false);
@@ -34,8 +32,21 @@ export function NutritionFamily({ size }: Props) {
         accessibilityLabel={t("Nutrition")}
         testID="nutrition-tile"
       >
-        <Text style={styles.tileEmoji}>🥗</Text>
-        <Text style={styles.tileName} numberOfLines={2}>
+        <Image
+          source={FOOD_SIGN}
+          style={styles.tileSign}
+          tintColor={color.text}
+          accessibilityIgnoresInvertColors
+          testID="nutrition-tile-sign"
+        />
+        {/* One word, long in some languages («Alimentazione»): on one
+            line, a little smaller rather than broken in two. */}
+        <Text
+          style={styles.tileName}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={TILE_NAME_MIN_SCALE}
+        >
           {t("Nutrition")}
         </Text>
       </Tap>
@@ -43,6 +54,15 @@ export function NutritionFamily({ size }: Props) {
     </View>
   );
 }
+
+/** A line sign as the sports beside it (TASK-540, U7): Lucide «utensils». */
+const FOOD_SIGN = require("../../assets/ui/icons/utensils.png");
+
+/** The side of the sign, as the sports' own (settings/SportMenu.tsx). */
+const TILE_SIGN = 28;
+
+/** How small the tile's name may get before it is cut. */
+export const TILE_NAME_MIN_SCALE = 0.75;
 
 // The family and the tile look as the ones of settings/SportButton.tsx.
 const styles = StyleSheet.create({
@@ -66,12 +86,15 @@ const styles = StyleSheet.create({
     borderColor: color.border,
     backgroundColor: color.surfaceRaised,
   },
-  tileEmoji: {
-    fontSize: fontSize.title + space.sm,
+  tileSign: {
+    width: TILE_SIGN,
+    height: TILE_SIGN,
   },
+  // As the names of the sports beside it (settings/SportMenu.tsx).
   tileName: {
+    alignSelf: "stretch",
     color: color.text,
-    fontSize: fontSize.input,
+    fontSize: fontSize.small,
     fontWeight: fontWeight.medium,
     textAlign: "center",
   },

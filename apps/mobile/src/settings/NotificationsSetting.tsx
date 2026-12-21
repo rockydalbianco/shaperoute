@@ -1,11 +1,12 @@
 import type { Notifications, User } from "@shaperoute/shared-types";
-import { useRef, useState } from "react";
+import { useContext, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import type { Account } from "../account/useAccount";
 import { t, tLater } from "../i18n";
 import { askPushPermission } from "../notifications/pushDevice";
 import { OpenSettings } from "../permissions/OpenSettings";
+import { Hairline } from "../ui/Hairline";
 import {
   color,
   fontSize,
@@ -16,7 +17,9 @@ import {
 } from "../theme/tokens";
 import { contactStyles } from "./ContactField";
 import { notificationsOf, PUSH_NOT_ALLOWED } from "./notificationFields";
-import { useSettingsGroup } from "./settingsGroup";
+import { InSettingsGroup, useSettingsGroup } from "./settingsGroup";
+import { RowIcon } from "../sportSigns/RowIcon";
+import type { RowIconName } from "../sportSigns/rowIcons";
 
 type Props = {
   user: User;
@@ -26,10 +29,10 @@ type Props = {
 type Which = keyof Notifications;
 
 /** The switches, in the order of the page; the names shown with `t()`. */
-const SWITCHES: { which: Which; emoji: string; name: string }[] = [
-  { which: "email", emoji: "📧", name: tLater("Email notifications") },
-  { which: "push", emoji: "🔔", name: tLater("Push notifications") },
-  { which: "away", emoji: "👋", name: tLater("Email when I'm away") },
+const SWITCHES: { which: Which; icon: RowIconName; name: string }[] = [
+  { which: "email", icon: "emailNotifications", name: tLater("Email notifications") },
+  { which: "push", icon: "push", name: tLater("Push notifications") },
+  { which: "away", icon: "away", name: tLater("Email when I'm away") },
 ];
 
 /**
@@ -49,6 +52,9 @@ const SWITCHES: { which: Which; emoji: string; name: string }[] = [
  */
 export function NotificationsSetting({ user, account }: Props) {
   const group = useSettingsGroup();
+  // In a card of «Settings» the lines run from edge to edge, as the other
+  // rows' (TASK-523 C2); alone, set in as before.
+  const inCard = useContext(InSettingsGroup);
   const kept = notificationsOf(user);
   // The switch tapped, as it will be once the API has kept it.
   const [sending, setSending] = useState<{ which: Which; on: boolean } | null>(null);
@@ -93,9 +99,9 @@ export function NotificationsSetting({ user, account }: Props) {
   return (
     <View style={styles.setting}>
       <View style={[contactStyles.menu, group]}>
-        {SWITCHES.map(({ which, emoji, name }, at) => (
+        {SWITCHES.map(({ which, icon, name }, at) => (
           <View key={which}>
-            {at > 0 && <View style={contactStyles.divider} />}
+            {at > 0 && (inCard ? <Hairline /> : <View style={contactStyles.divider} />)}
             <Pressable
               style={({ pressed }) => [
                 contactStyles.row,
@@ -103,14 +109,14 @@ export function NotificationsSetting({ user, account }: Props) {
               ]}
               onPress={() => void turn(which, !shown[which])}
               accessibilityRole="switch"
-              // One name for the row: the emoji is not read on its own.
+              // One name for the row: the sign is not read on its own.
               accessibilityLabel={t(name)}
               accessibilityState={{
                 checked: shown[which],
                 busy: sending?.which === which,
               }}
             >
-              <Text style={contactStyles.emoji}>{emoji}</Text>
+              <RowIcon name={icon} />
               <Text style={contactStyles.rowText}>{t(name)}</Text>
               <View style={[styles.track, shown[which] && styles.trackOn]}>
                 <View style={[styles.knob, shown[which] && styles.knobOn]} />

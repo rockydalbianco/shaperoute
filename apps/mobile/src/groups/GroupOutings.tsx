@@ -35,7 +35,7 @@ import {
 import { type FormMode, GroupRunForm, outingSports } from "../groupRuns/GroupRunForm";
 import { GroupRunTile } from "../groupRuns/GroupRunsRow";
 import { openGroupRunPage } from "../groupRuns/groupRunDoor";
-import { t } from "../i18n";
+import { t, tPlural } from "../i18n";
 import { useFollowsDoor } from "../social/followsDoor";
 import {
   color,
@@ -82,13 +82,17 @@ export function keepableOfFavorite(detail: FavoriteDetail): Keepable {
   };
 }
 
-/** The outings as cards, two by two in `width`; «No outings yet.» without. */
+/** The outings as cards, two by two in `width`; «No outings yet.» without.
+ * With `attended` (TASK-612 part B, «Past outings»): «5 were there» under a
+ * card whose outing someone added an activity to; none, as before. */
 export function GroupOutingsGrid({
   runs,
   width,
+  attended,
 }: {
   runs: readonly GroupOuting[];
   width: number;
+  attended?: ReadonlyMap<string, number>;
 }) {
   if (runs.length === 0) {
     return <Text style={styles.empty}>{t("No outings yet.")}</Text>;
@@ -96,9 +100,19 @@ export function GroupOutingsGrid({
   const card = Math.floor((width - space.sm) / 2);
   return (
     <View style={styles.grid}>
-      {runs.map((run) => (
-        <GroupRunTile key={run.id} run={run} width={card} />
-      ))}
+      {runs.map((run) => {
+        const count = attended?.get(run.id) ?? 0;
+        return count > 0 ? (
+          <View key={run.id} style={[styles.withCount, { width: card }]}>
+            <GroupRunTile run={run} width={card} />
+            <Text style={styles.count} testID={`group-outing-attended-${run.id}`}>
+              {tPlural(count, "1 was there", "{count} were there")}
+            </Text>
+          </View>
+        ) : (
+          <GroupRunTile key={run.id} run={run} width={card} />
+        );
+      })}
     </View>
   );
 }
@@ -181,7 +195,7 @@ type Listed =
   | { kind: "ready"; favorites: Favorite[] };
 
 /** The Favorites to choose the route of an outing from, the newest first. */
-function FavoritePicker({
+export function FavoritePicker({
   onClose,
   onChosen,
   fetchFn,
@@ -332,6 +346,13 @@ const styles = StyleSheet.create({
   empty: {
     color: color.textMuted,
     fontSize: fontSize.body,
+  },
+  withCount: {
+    gap: space.xs,
+  },
+  count: {
+    color: color.textMuted,
+    fontSize: fontSize.small,
   },
   screen: {
     flex: 1,

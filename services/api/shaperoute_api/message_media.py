@@ -28,8 +28,10 @@ Only when no video of a message is left to take away is a new one refused
 A file is read by who uploaded it and by the other member of its
 message's conversation while that one sees the message (messages.SEEN: not
 deleted from its view, not hidden from a report's email) and no block
-stands between them. Deleting the message, the conversation or either
-account deletes the row; the hourly round (`sweep`) takes from the disk
+stands between them. A photo of a group's chat (TASK-495 part E,
+group_chat.py, `group_message_id`) is read by who uploaded it and by the
+members who see its message. Deleting the message, the conversation, the
+group or either account deletes the row; the hourly round (`sweep`) takes from the disk
 every file no row keeps.
 """
 
@@ -67,9 +69,9 @@ from shaperoute_api.follows import apart_sql
 from shaperoute_api.media_files import (
     MediaError,
     MediaFolder,
+    blank_metadata,
     cap_bytes,
     video_facts,
-    without_metadata,
 )
 from shaperoute_api.messages import (
     PHOTO_MAX_BYTES,
@@ -226,16 +228,22 @@ class MessageMedia:
             )
         return freed
 
-    def upload(self, user_id: int, media_type: str, data: bytes) -> MessageMediaBody:
-        """The file kept for `user_id`, not yet in a message."""
+    def upload(
+        self, user_id: int, media_type: str, data: bytes | bytearray
+    ) -> MessageMediaBody:
+        """The file kept for `user_id`, not yet in a message. A video's
+        metadata is blanked in `data` itself when it is a bytearray (the
+        body as `_body` reads it): one copy of the file in memory, not
+        three."""
         kind = KIND_OF.get(media_type)
         if kind is None:
             raise AccountError(422, "invalid_request", NOT_MEDIA)
         now = self.now()
         self._within_the_day(user_id, kind, now)
+        kept: bytes | bytearray
         if kind == "photo":
             try:
-                photo = fitted_jpeg(data)
+                photo = fitted_jpeg(bytes(data))
             except InvalidRequestError as exc:
                 raise AccountError(422, "invalid_request", str(exc)) from None
             kept, media_type = photo.jpeg, "image/jpeg"
@@ -243,7 +251,8 @@ class MessageMedia:
         else:
             try:
                 facts = video_facts(data)
-                kept = without_metadata(data)
+                kept = data if isinstance(data, bytearray) else bytearray(data)
+                blank_metadata(kept)
             except MediaError as exc:
                 raise AccountError(422, "invalid_request", str(exc)) from None
             if facts.duration_ms > VIDEO_MAX_S * 1000:
@@ -340,6 +349,10 @@ class MessageMedia:
         """The file, or its first picture, for one who may see it: 404 for
         anyone else, as for an id that is not there; 410 for a video
         expired."""
+        # Here, not at the top: group_chat.py reads messages.py, as this
+        # module does, and groups.py with it.
+        from shaperoute_api.group_chat import seen_media_sql
+
         wanted = _uuid(media_id)
         if wanted is None:
             raise HTTPException(404, NO_MEDIA)
@@ -349,11 +362,13 @@ class MessageMedia:
                 " mm.owner_id, m.created_at AS sent_at,"
                 " (mm.owner_id = %s OR EXISTS (SELECT 1 FROM conversation_members cm"
                 " WHERE cm.conversation_id = m.conversation_id AND cm.user_id = %s"
-                f" AND {SEEN} AND NOT {apart_sql('cm.user_id', 'cm.other_id')}))"
+                f" AND {SEEN} AND NOT {apart_sql('cm.user_id', 'cm.other_id')})"
+                f" OR (mm.group_message_id IS NOT NULL"
+                f" AND {seen_media_sql('%s', 'mm.group_message_id')}))"
                 " AS seen"
                 " FROM message_media mm LEFT JOIN messages m ON m.id = mm.message_id"
                 " WHERE mm.id = %s",
-                (viewer_id, viewer_id, wanted),
+                (viewer_id, viewer_id, viewer_id, wanted),
             ).fetchone()
         if row is None or not row["seen"]:
             raise HTTPException(404, NO_MEDIA)
@@ -383,8 +398,8 @@ class MessageMedia:
         with self.database.connect() as conn:
             row = conn.execute(
                 "SELECT id, media_type, poster_bytes FROM message_media"
-                " WHERE message_id = %s AND stored",
-                (message_id,),
+                " WHERE (message_id = %s OR group_message_id = %s) AND stored",
+                (message_id, message_id),
             ).fetchone()
         if row is None or (poster and row["poster_bytes"] is None):
             return None
@@ -405,7 +420,7 @@ class MessageMedia:
         with self.database.connect() as conn:
             conn.execute(
                 "DELETE FROM message_media WHERE message_id IS NULL"
-                " AND created_at < %s",
+                " AND group_message_id IS NULL AND created_at < %s",
                 (now - UNSENT_FOR,),
             )
             conn.execute(
@@ -450,19 +465,19 @@ class SweepRound:
 # --- The endpoints ---
 
 
-async def _body(request: Request, most: int, too_large: str) -> bytes:
-    """The bytes sent, never more than `most`: 422 past them."""
+async def _body(request: Request, most: int, too_large: str) -> bytearray:
+    """The bytes sent, never more than `most`: 422 past them. Gathered in
+    one bytearray as they come (TASK-555 part C2): no list of pieces joined
+    at the end, which held a video of 40 MB twice."""
     length = request.headers.get("content-length", "")
     if length.isdigit() and int(length) > most:
         raise AccountError(422, "invalid_request", too_large)
-    chunks: list[bytes] = []
-    size = 0
+    body = bytearray()
     async for chunk in request.stream():
-        size += len(chunk)
-        if size > most:
+        if len(body) + len(chunk) > most:
             raise AccountError(422, "invalid_request", too_large)
-        chunks.append(chunk)
-    return b"".join(chunks)
+        body += chunk
+    return body
 
 
 def _media_type(request: Request) -> str:
@@ -518,7 +533,7 @@ def message_media_routes() -> APIRouter:
         if KIND_OF.get(_media_type(request)) != "photo":
             raise AccountError(422, "invalid_request", NOT_MEDIA)
         data = await _body(request, PHOTO_MAX_BYTES, PHOTO_TOO_LARGE)
-        await run_in_threadpool(media.put_poster, user.id, media_id, data)
+        await run_in_threadpool(media.put_poster, user.id, media_id, bytes(data))
         return Response(status_code=204)
 
     @router.get(

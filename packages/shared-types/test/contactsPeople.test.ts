@@ -37,6 +37,7 @@ test("a member found from the contacts is a person and where the asker stands", 
     assert.deepEqual(Object.keys(person).sort(), [
       "follow",
       "photo",
+      "photo_url",
       "public_id",
       "username",
     ]);

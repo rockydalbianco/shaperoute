@@ -8,16 +8,28 @@ import feed from "@shaperoute/shared-types/fixtures/feed.json";
 import detail from "@shaperoute/shared-types/fixtures/group.json";
 import members from "@shaperoute/shared-types/fixtures/group-members.json";
 import outings from "@shaperoute/shared-types/fixtures/group-outings.json";
+import shape from "@shaperoute/shared-types/fixtures/group-shape.json";
+import shapes from "@shaperoute/shared-types/fixtures/group-shapes.json";
 import session from "@shaperoute/shared-types/fixtures/session.json";
 import type { GroupDetail, Session } from "@shaperoute/shared-types";
-import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, within } from "@testing-library/react-native";
 import { Alert } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import type { AccountState } from "../account/useAccount";
 import { DrawingsContext, type DrawingsDoor } from "../social/drawingsDoor";
 import { FollowsContext } from "../social/followsDoor";
+import { askedGroup, closeGroupPage } from "./groupDoor";
 import { GroupPage } from "./GroupPage";
+
+// The group shapes (TASK-602 part B) are off until their switch-on part; the
+// tests that try them turn the switch on.
+let mockShapesOn = false;
+jest.mock("../groupShapes/groupShapesOn", () => ({
+  get GROUP_SHAPES_ON() {
+    return mockShapesOn;
+  },
+}));
 
 // A card of «Feed» is tried in its own tests: here, its title.
 jest.mock("../feed/FeedPost", () => {
@@ -64,9 +76,9 @@ function api(groups: (GroupDetail | Answer)[], others: Record<string, Answer> = 
 }
 
 const INSIDE: Record<string, Answer> = {
-  [`GET /groups/${ID}/members?limit=20`]: { status: 200, body: members },
-  [`GET /groups/${ID}/activity`]: { status: 200, body: feed },
-  [`GET /groups/${ID}/requests?limit=20`]: {
+  [`GET /groups/${ID}/members?limit=5`]: { status: 200, body: members },
+  [`GET /groups/${ID}/activity?limit=3`]: { status: 200, body: feed },
+  [`GET /groups/${ID}/requests?limit=1`]: {
     status: 200,
     body: { people: [members.members[2]], next: null, total: 2 },
   },
@@ -77,7 +89,8 @@ async function shown(
   {
     onBack = jest.fn(),
     open = jest.fn(),
-  }: { onBack?: jest.Mock; open?: jest.Mock } = {},
+    shapeId,
+  }: { onBack?: jest.Mock; open?: jest.Mock; shapeId?: string } = {},
 ) {
   const state: AccountState = { status: "signedIn", session: session as Session };
   await render(
@@ -95,7 +108,13 @@ async function shown(
         }}
       >
         <DrawingsContext.Provider value={{ open } as unknown as DrawingsDoor}>
-          <GroupPage groupId={ID} onBack={onBack} fetchFn={fetchFn} apiKey={null} />
+          <GroupPage
+            groupId={ID}
+            shapeId={shapeId}
+            onBack={onBack}
+            fetchFn={fetchFn}
+            apiKey={null}
+          />
         </DrawingsContext.Provider>
       </FollowsContext.Provider>
     </SafeAreaProvider>,
@@ -109,9 +128,17 @@ test("the admin sees the group, its members with roles, the activity and its but
   expect(await screen.findByText(ADMIN.name)).toBeTruthy();
   expect(screen.getByText(ADMIN.description!)).toBeTruthy();
   expect(screen.getByText(/Trento · 3 members/)).toBeTruthy();
-  expect(screen.getByTestId("group-edit")).toBeTruthy();
+  // At the top only «Chat» and «Invite»; the rest in the «⋯» (U6).
+  expect(screen.getByTestId("group-open-chat")).toBeTruthy();
   expect(screen.getByTestId("group-open-invite")).toBeTruthy();
-  expect(await screen.findByText("Requests (2)")).toBeTruthy();
+  expect(screen.queryByTestId("group-edit")).toBeNull();
+  // The requests waiting show on the «⋯».
+  expect(await screen.findByTestId("group-menu-count")).toHaveTextContent("2");
+  await fireEvent.press(screen.getByTestId("group-menu"));
+  expect(screen.getByTestId("group-edit")).toBeTruthy();
+  expect(screen.getByText("Requests (2)")).toBeTruthy();
+  expect(screen.getByTestId("group-mute")).toBeTruthy();
+  await fireEvent.press(screen.getByTestId("group-menu-cancel"));
   expect(screen.getByText("Next outings")).toBeTruthy();
   expect(screen.getByText("Past outings")).toBeTruthy();
   expect(screen.getAllByText("No outings yet.")).toHaveLength(2);
@@ -121,6 +148,9 @@ test("the admin sees the group, its members with roles, the activity and its but
   expect(screen.getByText("All members (3)")).toBeTruthy();
   // The admin does not report their own group.
   expect(screen.queryByTestId("group-report")).toBeNull();
+  // «Leave group» and «Delete group» at the bottom.
+  expect(screen.getByTestId("group-leave")).toBeTruthy();
+  expect(screen.getByTestId("group-delete")).toBeTruthy();
   const [post] = feed.posts;
   await fireEvent.press(screen.getByTestId(`post-${post!.id}`));
   expect(onBack).toHaveBeenCalled();
@@ -136,7 +166,11 @@ test("who is not in a group one asks to join sees only the top, and «Join» ask
   expect(screen.queryByText("Members")).toBeNull();
   expect(screen.queryByText("Recent activity")).toBeNull();
   expect(screen.queryByText("Next outings")).toBeNull();
+  // «Report» is in the «⋯», alone for who is not in.
+  await fireEvent.press(screen.getByTestId("group-menu"));
   expect(screen.getByTestId("group-report")).toBeTruthy();
+  expect(screen.queryByTestId("group-mute")).toBeNull();
+  await fireEvent.press(screen.getByTestId("group-menu-cancel"));
   await fireEvent.press(await screen.findByTestId("group-requested"));
   expect(calls.map((c) => `${c.method} ${c.path}`)).toEqual([
     `GET /groups/${ID}`,
@@ -203,17 +237,22 @@ test("an invite is accepted or declined; declined by invite only, the page goes"
 
 test("a member mutes the group, and leaves it after a question", async () => {
   const member: GroupDetail = { ...ADMIN, me: "member" };
-  const { fetchFn, calls } = api([member, { ...member, muted: true }], INSIDE);
+  const { fetchFn, calls } = api([member], INSIDE);
   const alert = jest.spyOn(Alert, "alert");
   await shown(fetchFn);
   expect(await screen.findByText("Members")).toBeTruthy();
-  expect(screen.queryByTestId("group-edit")).toBeNull();
   expect(screen.queryByTestId("group-open-invite")).toBeNull();
+  await fireEvent.press(screen.getByTestId("group-menu"));
+  expect(screen.queryByTestId("group-edit")).toBeNull();
   await fireEvent.press(screen.getByTestId("group-mute"));
   expect(calls.some((c) => c.method === "PUT" && c.path === `/groups/${ID}/mute`)).toBe(
     true,
   );
+  // Only that changes: the page reads nothing again (O13).
+  await fireEvent.press(screen.getByTestId("group-menu"));
   expect(await screen.findByText("Unmute")).toBeTruthy();
+  expect(calls.filter((c) => c.path === `/groups/${ID}`)).toHaveLength(1);
+  await fireEvent.press(screen.getByTestId("group-menu-cancel"));
   await fireEvent.press(screen.getByTestId("group-leave"));
   await act(async () => {
     await alert.mock.calls[0][2]![1]!.onPress!();
@@ -224,30 +263,54 @@ test("a member mutes the group, and leaves it after a question", async () => {
   alert.mockRestore();
 });
 
-test("the admin of others is asked to pass the role first", async () => {
-  const words = "Pass the admin role to another member before you leave.";
-  const { fetchFn } = api([ADMIN], {
+test("the admin of others names a new admin first: «Choose admin» opens the members", async () => {
+  const { fetchFn, calls } = api([ADMIN], {
     ...INSIDE,
-    [`DELETE /groups/${ID}/membership`]: {
-      status: 422,
-      body: {
-        error: {
-          code: "invalid_request",
-          message: words,
-          suggested_distance_m: null,
-          reason: null,
-        },
-      },
-    },
+    [`GET /groups/${ID}/members?limit=20`]: { status: 200, body: members },
   });
   const alert = jest.spyOn(Alert, "alert");
   await shown(fetchFn);
   await fireEvent.press(await screen.findByTestId("group-leave"));
+  expect(alert.mock.calls[0][1]).toBe(
+    "Before you leave, make another member the admin.",
+  );
   await act(async () => {
     await alert.mock.calls[0][2]![1]!.onPress!();
   });
-  expect(await screen.findByText(words)).toBeTruthy();
+  expect(await screen.findByTestId("group-members")).toBeTruthy();
+  expect(calls.some((c) => c.method === "DELETE")).toBe(false);
   alert.mockRestore();
+});
+
+test("the admin alone is told leaving deletes the group; then the page goes", async () => {
+  const alone: GroupDetail = { ...ADMIN, members: 1 };
+  const { fetchFn, calls } = api([alone], INSIDE);
+  const alert = jest.spyOn(Alert, "alert");
+  const { onBack } = await shown(fetchFn);
+  await fireEvent.press(await screen.findByTestId("group-leave"));
+  expect(alert.mock.calls[0][1]).toBe(
+    `You're the only member: leaving deletes ${ADMIN.name}. This can't be undone.`,
+  );
+  expect(alert.mock.calls[0][2]![1]!.text).toBe("Leave and delete");
+  await act(async () => {
+    await alert.mock.calls[0][2]![1]!.onPress!();
+  });
+  expect(
+    calls.some((c) => c.method === "DELETE" && c.path === `/groups/${ID}/membership`),
+  ).toBe(true);
+  expect(onBack).toHaveBeenCalled();
+  alert.mockRestore();
+});
+
+test("«See all activity» opens the whole activity, page after page (O13)", async () => {
+  const { fetchFn, calls } = api([ADMIN], {
+    ...INSIDE,
+    [`GET /groups/${ID}/activity`]: { status: 200, body: { ...feed, next: null } },
+  });
+  await shown(fetchFn);
+  await fireEvent.press(await screen.findByTestId("group-all-activity"));
+  expect(await screen.findByTestId("group-activity")).toBeTruthy();
+  expect(calls.map((c) => c.path)).toContain(`/groups/${ID}/activity`);
 });
 
 test("a group nobody may see is not available", async () => {
@@ -320,4 +383,73 @@ test("an API without «Delete group» keeps the group and says so", async () => 
   expect(await screen.findByText("Something went wrong.")).toBeTruthy();
   expect(onBack).not.toHaveBeenCalled();
   alert.mockRestore();
+});
+
+test("a member's «Chat» asks for the group's chat, and «Mute» says it silences it (TASK-495 E)", async () => {
+  const { fetchFn } = api([ADMIN], INSIDE);
+  await shown(fetchFn);
+  await fireEvent.press(await screen.findByTestId("group-open-chat"));
+  expect(askedGroup()).toEqual({ id: ID, chat: "alone" });
+  closeGroupPage();
+  await fireEvent.press(screen.getByTestId("group-menu"));
+  expect(screen.getByTestId("group-mute")).toHaveProp(
+    "accessibilityHint",
+    "Mute stops the news of new outings and of the chat.",
+  );
+});
+
+test("who is outside the group has no «Chat»", async () => {
+  const { fetchFn } = api([OUTSIDE]);
+  await shown(fetchFn);
+  await screen.findByTestId("group-join");
+  expect(screen.queryByTestId("group-open-chat")).toBeNull();
+});
+
+describe("the group shapes (TASK-602 part B)", () => {
+  const SHAPES: Record<string, Answer> = {
+    ...INSIDE,
+    [`GET /groups/${ID}/shapes`]: { status: 200, body: shapes },
+    [`GET /group-shapes/${shape.id}`]: { status: 200, body: shape },
+  };
+
+  afterEach(() => {
+    mockShapesOn = false;
+  });
+
+  test("off, the page asks nothing of them and shows nothing", async () => {
+    const { fetchFn, calls } = api([ADMIN], SHAPES);
+    await shown(fetchFn);
+    await screen.findByText(ADMIN.name);
+    expect(screen.queryByText("Group shape")).toBeNull();
+    expect(calls.some((c) => c.path.includes("shapes"))).toBe(false);
+  });
+
+  test("on, a member sees the group's shape, and its card opens it over the page", async () => {
+    mockShapesOn = true;
+    const { fetchFn } = api([ADMIN], SHAPES);
+    await shown(fetchFn);
+    expect(await screen.findByText("Group shape")).toBeTruthy();
+    await fireEvent.press(
+      await screen.findByTestId(`group-shape-card-${shapes.shapes[0].id}`),
+    );
+    expect(await screen.findByTestId("group-shape-page")).toBeTruthy();
+    expect(await screen.findByText("Done by bob")).toBeTruthy();
+  });
+
+  test("on, who is not a member sees no shape", async () => {
+    mockShapesOn = true;
+    const { fetchFn, calls } = api([OUTSIDE], SHAPES);
+    await shown(fetchFn);
+    await screen.findByTestId("group-join");
+    expect(screen.queryByText("Group shape")).toBeNull();
+    expect(calls.some((c) => c.path.includes("shapes"))).toBe(false);
+  });
+
+  test("back from the map, the page opens with the shape over it", async () => {
+    mockShapesOn = true;
+    const { fetchFn } = api([ADMIN], SHAPES);
+    await shown(fetchFn, { shapeId: shape.id });
+    const page = await screen.findByTestId("group-shape-page");
+    expect(await within(page).findByText(shape.title)).toBeTruthy();
+  });
 });

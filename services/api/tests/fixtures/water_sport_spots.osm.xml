@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Made-up spots of the sports on the water for TASK-533 part E
+     (test_water_sport_spots*.py). Not real places: the tags are the ones OSM
+     uses (taginfo, 2026-12-05). Around the start of test_personal_bests.py
+     (46.0671, 11.1214), so that an outing saved there is «here». -->
+<osm version="0.6" generator="hand">
+  <!-- A windsurf and sailing spot at the start of the bests' 5.1 km, with a
+       place from addr:city. -->
+  <node id="1" lat="46.0671" lon="11.1214">
+    <tag k="sport" v="windsurfing; sailing"/>
+    <tag k="name" v="  Spiaggia   Prova  "/>
+    <tag k="addr:city" v="Lago Prova"/>
+  </node>
+  <!-- A kitesurf spot about 3.3 km south, the place from is_in. -->
+  <node id="2" lat="46.0371" lon="11.1214">
+    <tag k="sport" v="kitesurfing"/>
+    <tag k="is_in" v="Borgo Prova, Trentino, Italy"/>
+  </node>
+  <!-- A surf spot, no name, no place. -->
+  <node id="3" lat="46.3" lon="11.3">
+    <tag k="sport" v="surfing"/>
+  </node>
+  <!-- A sailing club that also names windsurfing. -->
+  <node id="4" lat="46.1" lon="11.1">
+    <tag k="club" v="sailing"/>
+    <tag k="sport" v="windsurfing"/>
+    <tag k="name" v="Circolo Prova"/>
+  </node>
+  <!-- Left out: a sport of no water. -->
+  <node id="5" lat="46.2" lon="11.2">
+    <tag k="sport" v="tennis"/>
+  </node>
+  <!-- Left out: no tags. -->
+  <node id="6" lat="46.2" lon="11.25"/>
+  <!-- A marina drawn as an area: its middle. -->
+  <node id="11" lat="46.5" lon="11.5"/>
+  <node id="12" lat="46.5" lon="11.52"/>
+  <node id="13" lat="46.52" lon="11.52"/>
+  <node id="14" lat="46.52" lon="11.5"/>
+  <way id="100">
+    <nd ref="11"/>
+    <nd ref="12"/>
+    <nd ref="13"/>
+    <nd ref="14"/>
+    <nd ref="11"/>
+    <tag k="leisure" v="marina"/>
+    <tag k="name" v="Porto Prova"/>
+  </way>
+  <!-- Left out: a way none of whose nodes is in the extract. -->
+  <way id="101">
+    <nd ref="98"/>
+    <nd ref="99"/>
+    <tag k="sport" v="surfing"/>
+  </way>
+</osm>

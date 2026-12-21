@@ -2,6 +2,7 @@ import { useCallback, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import type { BodyProfile } from "../body/bodyProfile";
 import { useBody } from "../body/useBody";
 import { t } from "../i18n";
 import { appLanguage } from "../i18n/language";
@@ -31,12 +32,14 @@ import { MuscleMap } from "./MuscleMap";
 import { musclesOf } from "./muscles";
 import { useRestAlert } from "./restAlert";
 import { RestPanel } from "./RestPanel";
-import { restOver } from "./restTimer";
+import { type Rest, restOver } from "./restTimer";
 import { SetFields, type SetTexts, textsOf, valuesOfTexts } from "./SetFields";
 import { type Entry, fieldsOf, sameEntry, type SetValues, setOf } from "./setKinds";
 import { StillTraining } from "./StillTraining";
 import { useExerciseHistory } from "./useExerciseHistory";
+import { useNow } from "./useNow";
 import { changeWorkout } from "./useWorkout";
+import { minimizeWorkout, typedBefore, workoutGoesOn } from "./useWorkoutMinimized";
 import {
   activeMs,
   chooseExercise,
@@ -79,6 +82,90 @@ export function nextLabel(workout: Workout): string | null {
 }
 
 /**
+ * The clock and the energy so far, the only lines of the head that move
+ * each second (TASK-535 part D). The energy is the user's «Stima MET
+ * sempre» (part C); a free workout stays at 0:00 until its first exercise
+ * (TASK-511). It stops ticking once the workout has ended.
+ */
+function WorkoutClock({
+  workout,
+  body,
+  fixed,
+}: {
+  workout: Workout;
+  body: BodyProfile;
+  fixed?: number;
+}) {
+  const waiting = waitingForFirst(workout);
+  const nowMs = useNow(!waiting && workout.endedMs === null, fixed);
+  const timeMs = waiting ? 0 : activeMs(workout, nowMs);
+  const kcal = waiting
+    ? null
+    : gymKcalLabel(
+        gymKcal(
+          workout.sets,
+          timeMs / 1000,
+          body,
+          new Date(workout.startedMs).getFullYear(),
+        ),
+      );
+  return (
+    <>
+      <Text style={styles.clock} accessibilityRole="timer" testID="gym-clock">
+        {clockLabel(timeMs)}
+      </Text>
+      {kcal !== null && (
+        <Text style={[gymStyles.muted, styles.energy]} testID="gym-kcal">
+          {kcal}
+        </Text>
+      )}
+    </>
+  );
+}
+
+/** «Still training?», when nothing has been logged for a while. */
+function StillAsking({ workout, fixed }: { workout: Workout; fixed?: number }) {
+  const nowMs = useNow(workout.endedMs === null, fixed);
+  if (!stillAsking(workout, nowMs)) {
+    return null;
+  }
+  return (
+    <StillTraining
+      onYes={() => changeWorkout((going, at) => stillTraining(going, at))}
+      onFinish={() => changeWorkout((going, at) => finishWorkout(going, at))}
+    />
+  );
+}
+
+/** The rest's panel, counting down on its own and gone at its end. */
+function RestBox({
+  rest,
+  next,
+  fixed,
+}: {
+  rest: Rest;
+  next: string | null;
+  fixed?: number;
+}) {
+  const nowMs = useNow(true, fixed);
+  if (restOver(rest, nowMs)) {
+    return null;
+  }
+  return (
+    <RestPanel
+      rest={rest}
+      nowMs={nowMs}
+      next={next}
+      onShift={(delta) =>
+        changeWorkout((going, at) => shiftWorkoutRest(going, delta, at))
+      }
+      onSkip={() => changeWorkout((going, at) => skipRest(going, at))}
+      onChoose={(seconds) => changeWorkout((going, at) => restNow(going, seconds, at))}
+    />
+  );
+}
+
+/**
  * A workout at the gym while it lasts (TASK-385 part B, the user's choices
  * of 2026-11-04): the time without the pauses, the exercise being done
  * with the boxes of its next set, «Log set» and «Same again», «+ Exercise»,
@@ -96,7 +183,11 @@ export function WorkoutScreen({
   historyFetchFn,
 }: {
   workout: Workout;
-  nowMs: number;
+  /** For the tests: the time held still. Without it the clock, the rest
+   * and «Still training?» follow the time on their own (`useNow`), and the
+   * rest of the screen is drawn again only when the workout changes
+   * (TASK-535 part D). */
+  nowMs?: number;
   /** For the tests: the fetch and the API key of «Share live». */
   fetchFn?: typeof fetch;
   apiKey?: string | null;
@@ -111,6 +202,9 @@ export function WorkoutScreen({
   const [guiding, setGuiding] = useState(false);
   // Its history, in place of the workout too (TASK-483 part B).
   const [historyOpen, setHistoryOpen] = useState(false);
+  // The history's time, fixed when it opens: its chart is not drawn again
+  // each second.
+  const [historyAt, setHistoryAt] = useState(() => Date.now());
   const history = useExerciseHistory(workout.current, historyFetchFn);
   const last = history.history === null ? null : lastTime(history.history);
   // What the boxes of a set hold first: the last set of the exercise, or
@@ -134,7 +228,7 @@ export function WorkoutScreen({
   }
   // What is typed; null until something is, and the boxes hold startTexts
   // (so last time fills them when the history comes after the exercise).
-  const [typed, setTyped] = useState<SetTexts | null>(null);
+  const [typed, setTyped] = useState<SetTexts | null>(() => typedBefore(workout));
   const texts =
     typed ?? (workout.current === null ? {} : startTexts(workout, workout.current));
 
@@ -159,8 +253,12 @@ export function WorkoutScreen({
     }
   }
   const paused = isPaused(workout);
+  // The rest under way: the workout's own tick (useWorkout) counts it a
+  // second after its end; its panel hides at the end itself (RestBox).
   const rest =
-    workout.rest !== null && !restOver(workout.rest, nowMs) ? workout.rest : null;
+    workout.rest !== null && (nowMs === undefined || !restOver(workout.rest, nowMs))
+      ? workout.rest
+      : null;
   const next = nextLabel(workout);
   useRestAlert(rest, next);
   useRunAwake(rest !== null);
@@ -169,7 +267,8 @@ export function WorkoutScreen({
     (atMs: number) => gymLiveStats(workout, atMs, body, entryName, null),
     [workout, body],
   );
-  useLiveShareNumbers(liveNumbers, paused);
+  // Made small or whole again (TASK-633), the link goes on.
+  useLiveShareNumbers(liveNumbers, paused, workoutGoesOn);
 
   const current = workout.current;
   const whole =
@@ -222,7 +321,7 @@ export function WorkoutScreen({
             title={entryName(current)}
             state={history}
             units={units}
-            nowMs={nowMs}
+            nowMs={nowMs ?? historyAt}
             onBack={() => setHistoryOpen(false)}
           />
         </View>
@@ -233,20 +332,7 @@ export function WorkoutScreen({
   const done = workout.sets.length > 0;
   const progress = planProgress(workout);
   const step = planStep(workout);
-  // Its energy so far (part C, the user's «Stima MET sempre»). A free
-  // workout stays at 0:00 until its first exercise (TASK-511).
   const waiting = waitingForFirst(workout);
-  const timeMs = waiting ? 0 : activeMs(workout, nowMs);
-  const kcal = waiting
-    ? null
-    : gymKcalLabel(
-        gymKcal(
-          workout.sets,
-          timeMs / 1000,
-          body,
-          new Date(workout.startedMs).getFullYear(),
-        ),
-      );
   return (
     <View style={gymStyles.screen} testID="gym-workout">
       <ScrollView
@@ -257,6 +343,18 @@ export function WorkoutScreen({
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.head}>
+          {/* The workout made small: the app under it, its bar over it
+              (TASK-633). */}
+          <Pressable
+            style={styles.minimize}
+            onPress={() => minimizeWorkout(workout, typed)}
+            hitSlop={space.sm}
+            accessibilityRole="button"
+            accessibilityLabel={t("Minimize workout")}
+            testID="gym-minimize"
+          >
+            <Text style={styles.minimizeSign}>⌄</Text>
+          </Pressable>
           <SportLine
             activity="gym"
             size={fontSize.small}
@@ -265,14 +363,7 @@ export function WorkoutScreen({
           >
             {t("Gym")}
           </SportLine>
-          <Text style={styles.clock} accessibilityRole="timer" testID="gym-clock">
-            {clockLabel(timeMs)}
-          </Text>
-          {kcal !== null && (
-            <Text style={[gymStyles.muted, styles.energy]} testID="gym-kcal">
-              {kcal}
-            </Text>
-          )}
+          <WorkoutClock workout={workout} body={body} fixed={nowMs} />
           {waiting && (
             <Text style={gymStyles.muted} testID="gym-waiting">
               {t("Starts with the first exercise")}
@@ -306,26 +397,8 @@ export function WorkoutScreen({
             apiKey={apiKey}
           />
         </View>
-        {stillAsking(workout, nowMs) && (
-          <StillTraining
-            onYes={() => changeWorkout((going, at) => stillTraining(going, at))}
-            onFinish={() => changeWorkout((going, at) => finishWorkout(going, at))}
-          />
-        )}
-        {rest !== null && (
-          <RestPanel
-            rest={rest}
-            nowMs={nowMs}
-            next={next}
-            onShift={(delta) =>
-              changeWorkout((going, at) => shiftWorkoutRest(going, delta, at))
-            }
-            onSkip={() => changeWorkout((going, at) => skipRest(going, at))}
-            onChoose={(seconds) =>
-              changeWorkout((going, at) => restNow(going, seconds, at))
-            }
-          />
-        )}
+        <StillAsking workout={workout} fixed={nowMs} />
+        {rest !== null && <RestBox rest={rest} next={next} fixed={nowMs} />}
         {current !== null && (
           <View style={styles.set} testID="gym-set">
             <View style={styles.name}>
@@ -354,7 +427,10 @@ export function WorkoutScreen({
                 history={history.history}
                 target={planTarget(workout, current)}
                 units={units}
-                onHistory={() => setHistoryOpen(true)}
+                onHistory={() => {
+                  setHistoryAt(Date.now());
+                  setHistoryOpen(true);
+                }}
               />
             )}
             {step === null ? (
@@ -528,6 +604,21 @@ const styles = StyleSheet.create({
   head: {
     alignItems: "center",
     gap: space.xs,
+  },
+  minimize: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    zIndex: 1,
+    minWidth: MIN_TAP_SIZE,
+    minHeight: MIN_TAP_SIZE,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  minimizeSign: {
+    color: color.textMuted,
+    fontSize: fontSize.title,
+    fontWeight: fontWeight.semibold,
   },
   clock: {
     color: color.text,

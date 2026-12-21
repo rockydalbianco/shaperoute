@@ -400,6 +400,69 @@ parte, numero di migrazione da lui):
 - **Privacy**: la frase qui sopra, nella stessa fila dei file della privacy.
 - **EC**: il post aperto da profilo, campanella, link e chat.
 
+### Stato di E (2026-12-05)
+
+- **EA, server**: in `main` (#1930, `cc326474`) e sul server dal passo 39
+  (migrazione `0100`, 2026-12-04). Rotte `/me/stretch-routines` e
+  `/me/routine-posts/{key}`, tipo `routines` in `X-MuW-Reads`
+  (`API.md` «Stretching routines» e «Routine posts», `DATABASE.md` 0100).
+  La colonna nuova di `drawings` senza riscrittura: 0,621 s su 500 000
+  disegni (misura in `out/TASK-466/ea/`).
+- **EB1, app**: in `main` (#1946, `32e44779`). «My routines» sotto
+  «Today» nella home dello stretching, l'editor, lo store
+  `stretch/routineStore.ts` (file `stretch-routines.json`: `myRoutines.ts`
+  si scontrava con `MyRoutines.tsx` sul disco T9, che non distingue le
+  maiuscole), «Do this routine» con `startCategorySession`.
+  **La scelta dell'utente del 2026-12-04: «65, per zona»**: l'editor offre
+  i 65 esercizi di stretching di TASK-520, raggruppati per zona del corpo
+  come le categorie e con la figura; le pose dello yoga no. Testo nuovo
+  «Some exercises are from a newer MuW: update the app.» e traduzioni di
+  EB1 approvati dall'utente il 2026-12-04 («Sì, approvo»).
+- **EB2, app**: in `main` (#1982, merge `721fcbcb`, 2026-12-05), dentro
+  `db355053`, il commit fissato per l'OTA 35. Il post nel Feed: riga «Stretching routine» nel
+  «+» (icona Lucide `list-ordered` a tre densità, tratto 1,75 come le
+  altre, sorgente in `out/TASK-466/eb2/`) e «Post» su ogni riga di «My
+  routines»; riquadro, dettaglio con «Do this routine» (su iOS parte solo
+  quando il foglio è sparito) e «Save to my routines»; l'app dice
+  `routines`. Una riga in `api/drawings.ts` (`activity: null` accettato
+  per `source: "routine"`: senza, un post routine faceva rifiutare tutta
+  la pagina del Feed). **Fino a EC** la griglia del profilo lascia fuori
+  i post routine e `DrawingCard` (campanella, link, chat) mostra già il
+  riquadro, senza numeri: la scelta del Coordinatore, perché un disegno
+  vuoto non esca con un OTA. Traduzioni di EB2 approvate dall'utente il
+  2026-12-05 («Sì, approvo»). Due test fuori lista accettati dal
+  Coordinatore: `api/accounts.test.ts` (lista di `X-MuW-Reads` scritta a
+  mano) e `services/api/tests/test_photo_posts.py` (l'«app di prima» non
+  legge nemmeno `routines`).
+- **Privacy di E**: in `main` (#1999, `6d76c180`; frase in `about/content` e `site/privacy`,
+  data 5 dicembre 2026); inglese approvato nella parte 0, traduzioni
+  approvate dall'utente il 2026-12-05 («Sì, approvo»). Esce con l'OTA 35
+  insieme a EB2; la copia del sito la fa il Coordinatore, col sì
+  dell'utente.
+- **EC, app**: in `main` (#2019, merge `2b4b8af7`, 2026-12-05). La routine pubblicata ha la sua cella nella griglia del
+  profilo (`social/RoutineGridTile.tsx`, come `PlanGridTile`): «Stretching
+  routine», il nome, le figure ferme dei primi tre esercizi; toccata si apre
+  per id sulla mappa con `DrawingCard`, che da EB2 ha il riquadro, «Do this
+  routine» e «Save to my routines». Una routine che non si legge resta fuori
+  dalla griglia, mai una linea vuota. Campanella, push, link del post e chat
+  aprivano già per id con `drawings.open` (la strada di TASK-485 C): un test
+  nuovo (`social/drawingsDoorRoutine.test.tsx`) lo fissa. Nessun testo
+  nuovo, nessun cambio all'API. Lista dei file approvata dal Coordinatore,
+  via libera dell'utente («ok vai avanti»). Nel simulatore (Expo Go, una
+  schermata di prova con la griglia, in inglese e in italiano) la prima
+  foto ha mostrato le figure fuori dal fondo della cella quando «Routine di
+  stretching» e il nome vanno entrambi su due righe: ora le figure prendono
+  l'altezza che le parole lasciano, misurata sul posto, e nessuna se non
+  c'è spazio. Foto in `out/TASK-466/ec/`; **l'utente le ha approvate il
+  2026-12-05 («Sì, approvo»)**.
+  **Vista e lasciata fuori**: nel Feed «Share › Send to a friend» compare
+  anche su un post piano o routine, ma il server risponde 404
+  (`messages.py`, `_sendable_post` unisce `runs`): uguale per i piani da
+  TASK-485, segnalato al Coordinatore come task a parte.
+- **Resta**: l'OTA di EC, col sì dell'utente; le prove sul
+  telefono (post routine dal Feed e dal profilo); la riga «Stretching ·
+  N min» nel riepilogo dopo 511 B.
+
 ## Criteri di accettazione (parte A)
 
 - [x] La figura respira durante la tenuta, si ferma in pausa e con
@@ -473,7 +536,9 @@ La prima sessione si è archiviata qui; chi riprende parte da questo file.
   `src/gym`. Prima va visto dove finisce TASK-475 (lo stretching come
   sport, ADR-0386): ogni file di `src/stretch/**` che chiede va
   concordato con questo task.
-- **E**: da proporre all'utente (server prima, privacy).
+- **E**: EA, EB1, EB2 e la privacy in `main` (OTA 35); EC in `main`
+  (#2019), aspetta l'OTA: vedi
+  «Stato di E» nella parte E.
 - La lettura della prossima sveglia su Android (nativa, in una build)
   non ha ancora una parte sua.
 

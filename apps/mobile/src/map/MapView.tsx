@@ -16,6 +16,7 @@ import { type Lifts, splitAtLifts } from "../activities/snowLifts";
 import { type AirLeg, splitAtAir } from "../air/flightLegs";
 import { t } from "../i18n";
 import { useLanguage } from "../i18n/useLanguage";
+import { useMapCovered } from "../navigation/mapCovered";
 import { usePocketOn } from "../navigation/pocketOn";
 import { cumulative } from "../navigation/progress";
 import { useRunBehind } from "../navigation/runBehind";
@@ -33,7 +34,7 @@ import { fromLngLat, type LngLat } from "./coordinates";
 import { useMapCover } from "./mapCover";
 import { type MapKind, useMapKind } from "./mapKind";
 import { grownPieces, type Pieces } from "./grownPieces";
-import { buildMapPage, isExternalUrl } from "./mapPage";
+import { buildMapPage, isExternalUrl, withMapLibre } from "./mapPage";
 import {
   type CanvasMode,
   clearCanvas,
@@ -53,6 +54,8 @@ import {
   parsePageMessage,
   setAnchored,
   setCanvas,
+  setGuide,
+  setRuler,
   setCover,
   setDoubleTap,
   setKind,
@@ -64,6 +67,7 @@ import {
   showTrackFramed,
   showGhost,
   showOthers,
+  showPeople,
   showProgress,
   showRejoinLine,
   showRoute,
@@ -71,6 +75,7 @@ import {
   showTrack,
   stopFollow,
   turn as turnMap,
+  type PersonLine,
 } from "./messages";
 import { doneMetres, splitRoute } from "./routeSplit";
 import type { Turn } from "./turnedMap";
@@ -78,6 +83,7 @@ import type { SkiLabel } from "../skimode/skiDayLabels";
 
 /** One empty list, so the map is not told again and again of no routes. */
 const NO_OTHERS: LatLon[][] = [];
+const NO_PEOPLE: readonly PersonLine[] = [];
 const NO_LABELS: readonly SkiLabel[] = [];
 /** No shape under the route. */
 const NO_GHOST: LatLon[][] = [];
@@ -113,6 +119,7 @@ export type MapCanvas = {
    * being tapped. */
   links: boolean[];
   bendable: number[];
+  cornered?: number[];
   marks: LatLon[];
   centre: LatLon | null;
   /** How much two fingers may shrink and grow the figure. */
@@ -133,6 +140,24 @@ export type MapCanvas = {
   start?: LatLon | null;
   startLine?: LatLon[];
   startEnds?: boolean;
+  /** The photo to trace under the figure (TASK-347 part E3): its corners
+   * (top left, top right, bottom right, bottom left), how much of it shows,
+   * and whether the fingers move and size it. None without one. */
+  guide?: GuideOnMap | null;
+  /** The ruler of «Measure» (TASK-347 part E4): one point, or the two ends
+   * and the distance written by the line. None without one. */
+  ruler?: RulerOnMap | null;
+};
+
+/** The ruler as the map shows it (TASK-347 part E4). */
+export type RulerOnMap = { points: LatLon[]; label: string | null };
+
+/** The guide as the map shows it (TASK-347 part E3). */
+export type GuideOnMap = {
+  url: string;
+  corners: LatLon[];
+  opacity: number;
+  adjusting: boolean;
 };
 
 /** A drawing anchored to the roads, as the map draws it (TASK-347 part C). */
@@ -144,10 +169,14 @@ export type CanvasEvent =
   | { type: "bent"; from: LatLon; to: LatLon; metresPerPx: number }
   | { type: "figure"; centre: LatLon; factor: number; done: boolean; turn?: number }
   | { type: "centre"; point: LatLon }
-  /** A tap with «Move», among pieces (TASK-402 part B). */
+  /** A tap with «Move», among pieces (TASK-402 part B), or with «Measure»
+   * (TASK-347 part E4). */
   | { type: "tapped"; point: LatLon; metresPerPx: number }
   /** The start dot left with «Move» (TASK-426): where on its line. */
-  | { type: "started"; point: LatLon; metresPerPx: number };
+  | { type: "started"; point: LatLon; metresPerPx: number }
+  /** The guide moved and sized by the fingers (TASK-347 part E3): by how
+   * many degrees of latitude and longitude, and how many times wider. */
+  | { type: "guide"; by: LatLon; factor: number };
 
 type Props = {
   /** Where the route will start; the map centres on it with a marker. */
@@ -162,6 +191,10 @@ type Props = {
   onFoot?: Stretch[] | null;
   /** The other routes to choose from, grey under the route (TASK-093). */
   others?: LatLon[][];
+  /** Who was there at a group outing (TASK-612 part B): each one's line in
+   * its colour, over the route; the map framed on them, the route and the
+   * start. None draws nothing. */
+  people?: readonly PersonLine[];
   /** The shape asked for as the search placed it, a result's
    * `placed_outline`: dotted under the route and the others, to compare
    * the route with (TASK-442). None, or no line, draws nothing. */
@@ -257,6 +290,7 @@ export function MapView({
   walks = null,
   onFoot = null,
   others = NO_OTHERS,
+  people = NO_PEOPLE,
   ghost = null,
   over,
   track = null,
@@ -288,7 +322,7 @@ export function MapView({
   // The names on the map in the app's language: a new language loads the
   // page again, as «Retry» does, and the map is told everything again.
   const language = useLanguage();
-  const page = useMemo(() => buildMapPage(language), [language]);
+  const page = useMemo(() => withMapLibre(buildMapPage(language)), [language]);
   // A run behind another app has no page (TASK-304, ADR-0264): iOS keeps
   // MuW and its GPS more readily when it asks less. Back in front the page
   // loads again and is told everything again, as after «Retry».
@@ -343,6 +377,8 @@ export function MapView({
   const canvasShown = useRef(false);
   const framed = useRef<number | null>(null);
   const anchoredShown = useRef(false);
+  const guideShown = useRef(false);
+  const rulerShown = useRef(false);
   const pickAsked = useRef(false);
   // The map's kind, chosen with its button (TASK-264), and the last one the
   // page was told.
@@ -367,7 +403,7 @@ export function MapView({
   // (TASK-224), nor the run on the map (TASK-496): the page is told nothing
   // of the track, the runner, the compass and the progress until the screen
   // is back, and then once how things are.
-  const pocket = usePocketOn();
+  const pocket = [usePocketOn(), useMapCovered()].includes(true);
 
   const fail = (reason: string) => {
     setLoading(false);
@@ -455,6 +491,21 @@ export function MapView({
       routeShown.current = false;
     }
   }, [ready, route, start, walks, onFoot, bearing]);
+
+  // After the route, so the map frames who was there with it (TASK-612).
+  // None after some: the lines go away.
+  const peopleShown = useRef(false);
+  useEffect(() => {
+    if (!ready) {
+      peopleShown.current = false;
+      return;
+    }
+    if (people.length > 0 || peopleShown.current) {
+      const framedWith = [...(route ? [route] : []), ...(start ? [[start]] : [])];
+      webView.current?.injectJavaScript(pageScript(showPeople(people, framedWith)));
+      peopleShown.current = people.length > 0;
+    }
+  }, [ready, people, route, start]);
 
   useEffect(() => {
     if (!ready) {
@@ -699,6 +750,7 @@ export function MapView({
             lines: canvas.lines,
             links: canvas.links,
             bendable: canvas.bendable,
+            cornered: canvas.cornered,
             marks: canvas.marks,
             centre: canvas.centre,
             shrink: canvas.shrink,
@@ -721,6 +773,47 @@ export function MapView({
       framed.current = null;
     }
   }, [ready, canvas]);
+
+  // The photo to trace, under the figure (TASK-347 part E3): told each
+  // change, and again when the page loads again; it goes with the figure.
+  const guide = canvas?.guide ?? null;
+  useEffect(() => {
+    if (!ready) {
+      guideShown.current = false;
+      return;
+    }
+    if (canvas && guide) {
+      webView.current?.injectJavaScript(pageScript(setGuide(guide)));
+      guideShown.current = true;
+    } else if (canvas && guideShown.current) {
+      webView.current?.injectJavaScript(pageScript(setGuide(null)));
+      guideShown.current = false;
+    } else if (!canvas) {
+      guideShown.current = false;
+    }
+    // A canvas told again keeps the photo the page drew.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, guide, canvas === null]);
+
+  // The ruler of «Measure» (TASK-347 part E4), the same way: told each
+  // change, and again when the page loads again; it goes with the figure.
+  const ruler = canvas?.ruler ?? null;
+  useEffect(() => {
+    if (!ready) {
+      rulerShown.current = false;
+      return;
+    }
+    if (canvas && ruler) {
+      webView.current?.injectJavaScript(pageScript(setRuler(ruler)));
+      rulerShown.current = true;
+    } else if (canvas && rulerShown.current) {
+      webView.current?.injectJavaScript(pageScript(setRuler(null)));
+      rulerShown.current = false;
+    } else if (!canvas) {
+      rulerShown.current = false;
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, ruler, canvas === null]);
 
   // After the figure, which it is drawn with (TASK-347 part C): told each
   // change, and again when the page loads again; cleared with the figure.
@@ -833,6 +926,12 @@ export function MapView({
               type: "started",
               point: fromLngLat(message.lngLat),
               metresPerPx: message.metresPerPx,
+            });
+          } else if (message?.type === "guide") {
+            onCanvas?.({
+              type: "guide",
+              by: fromLngLat(message.by),
+              factor: message.factor,
             });
           } else if (message?.type === "centre") {
             const point = fromLngLat(message.lngLat);

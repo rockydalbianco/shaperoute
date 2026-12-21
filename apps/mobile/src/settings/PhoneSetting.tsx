@@ -4,11 +4,14 @@ import { Pressable, Text, View } from "react-native";
 
 import type { Account } from "../account/useAccount";
 import { t } from "../i18n";
+import { buttonGlass } from "../ui/buttonGlass";
+import { useGlassMode } from "../ui/useGlassMode";
 import { Hairline } from "../ui/Hairline";
 import { Tap } from "../ui/Tap";
 import { ContactField, contactStyles as styles } from "./ContactField";
 import { checkPhone, phoneOfUser } from "./contactFields";
 import { useSettingsGroup } from "./settingsGroup";
+import { RowIcon } from "../sportSigns/RowIcon";
 
 type Props = {
   user: User;
@@ -27,6 +30,7 @@ type Busy = "save" | "remove" | null;
  */
 export function PhoneSetting({ user, account }: Props) {
   const group = useSettingsGroup();
+  const plain = buttonGlass(useGlassMode(), "plain");
   const kept = phoneOfUser(user);
   const [open, setOpen] = useState(false);
   const [phone, setPhone] = useState(kept ?? "");
@@ -76,11 +80,11 @@ export function PhoneSetting({ user, account }: Props) {
         onPress={toggle}
         disabled={busy !== null}
         accessibilityRole="button"
-        // One name for the row: the emoji is not read on its own.
+        // One name for the row: the sign is not read on its own.
         accessibilityLabel={`${t("Phone number")}, ${value}`}
         accessibilityState={{ expanded: open, disabled: busy !== null }}
       >
-        <Text style={styles.emoji}>📱</Text>
+        <RowIcon name="phone" />
         <Text style={styles.rowText}>{t("Phone number")}</Text>
         <Text style={styles.value}>{value}</Text>
       </Tap>
@@ -103,7 +107,7 @@ export function PhoneSetting({ user, account }: Props) {
               )}
             </Text>
             <Pressable
-              style={[styles.button, busy !== null && styles.busy]}
+              style={[styles.button, plain, busy !== null && styles.busy]}
               onPress={() => void send("save", phone)}
               disabled={busy !== null}
               accessibilityRole="button"

@@ -2,6 +2,7 @@
 
 **Stato**: Done · 2026-11-21 · assegnato dal Coordinatore. Nessun ADR
 servito: ADR-0388, riservato, resta libero.
+**OTA**: uscito. Tutto il codice del task è dentro l'OTA 28 di produzione (2026-12-01, da `601160d9`, sulla 1.2.0; visto su EAS il 2026-12-02): dove più sotto si legge che l'OTA resta da fare, vale questa riga.
 
 **Esito**: (a) #1316 e (b) #1319 in main. A fine attività la mappa si
 inquadra sulla traccia (anche lo sci; la gara di TASK-305 R6c con la

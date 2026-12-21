@@ -9,7 +9,7 @@ import type {
 } from "@shaperoute/shared-types";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { createRef, type Ref } from "react";
-import { StyleSheet } from "react-native";
+import { Animated, StyleSheet } from "react-native";
 
 import { CommentsContext, type CommentsDoor } from "../social/commentsDoor";
 import { FollowsContext, type FollowsDoor } from "../social/followsDoor";
@@ -17,8 +17,16 @@ import { withMine } from "../social/reactionKinds";
 import { ReactionsContext, type ReactionsDoor } from "../social/reactionsDoor";
 import { color, fontWeight, MIN_TAP_SIZE } from "../theme/tokens";
 import { shownPost } from "./feedPosts";
-import { PostActions, postOfDrawing } from "./PostActions";
+import { BEAT_SCALE, PostActions, postOfDrawing } from "./PostActions";
 import type { PostReactionsHandle } from "./PostReactions";
+import { useReduceMotion } from "../ui/useReduceMotion";
+
+jest.mock("../ui/useReduceMotion");
+const reduceMotion = jest.mocked(useReduceMotion);
+
+beforeEach(() => {
+  reduceMotion.mockReturnValue(false);
+});
 
 jest.mock(
   "react-native-safe-area-context",
@@ -173,10 +181,69 @@ test("nobody reacted: «Like» with its heart, and no number", async () => {
   await bar(false, undefined, { reactions: door });
   await waitFor(() => expect(door.of).toHaveBeenCalledWith("d1"));
   expect(screen.getByText("Like")).not.toHaveStyle({ fontWeight: fontWeight.semibold });
+  // In red on every post (TASK-523 F2, the user's choice of 2026-12-02).
   expect(
     screen.getByTestId("post-like-icon", { includeHiddenElements: true }),
-  ).toBeTruthy();
+  ).toHaveStyle({ tintColor: color.hue.red });
   expect(like().props.accessibilityValue?.text).toBeUndefined();
+});
+
+test("one's own reaction comes in place of the red heart with a beat", async () => {
+  const beats = () =>
+    timing.mock.calls.filter(([, config]) => config.toValue === BEAT_SCALE).length;
+  const timing = jest.spyOn(Animated, "timing");
+  const left = {
+    ...(result as ReactionResult),
+    reactions: withMine(NOBODYS, "fire"),
+  } as ReactionResult;
+  await bar(false, undefined, { reactions: reactionsOf(NOBODYS, left) });
+  await waitFor(() =>
+    expect(like()).toHaveProp("accessibilityState", { expanded: false }),
+  );
+  expect(beats()).toBe(0);
+  await fireEvent.press(screen.getByRole("button", { name: "Like" }));
+  await fireEvent.press(screen.getByRole("button", { name: "Fire" }));
+  await waitFor(() =>
+    expect(
+      screen.getByTestId("post-like-beat", { includeHiddenElements: true }),
+    ).toBeTruthy(),
+  );
+  expect(beats()).toBe(1);
+  timing.mockRestore();
+});
+
+test("a card that comes with one's own reaction does not beat", async () => {
+  const timing = jest.spyOn(Animated, "timing");
+  await bar(false, undefined, { reactions: reactionsOf(SUMMARY) });
+  await screen.findByText("Like · 7");
+  expect(timing.mock.calls.some(([, config]) => config.toValue === BEAT_SCALE)).toBe(
+    false,
+  );
+  timing.mockRestore();
+});
+
+test("with «Reduce Motion» one's own reaction comes still", async () => {
+  reduceMotion.mockReturnValue(true);
+  const timing = jest.spyOn(Animated, "timing");
+  const left = {
+    ...(result as ReactionResult),
+    reactions: withMine(NOBODYS, "fire"),
+  } as ReactionResult;
+  await bar(false, undefined, { reactions: reactionsOf(NOBODYS, left) });
+  await waitFor(() =>
+    expect(like()).toHaveProp("accessibilityState", { expanded: false }),
+  );
+  await fireEvent.press(screen.getByRole("button", { name: "Like" }));
+  await fireEvent.press(screen.getByRole("button", { name: "Fire" }));
+  await waitFor(() =>
+    expect(
+      screen.getByTestId("post-like-beat", { includeHiddenElements: true }),
+    ).toBeTruthy(),
+  );
+  expect(timing.mock.calls.some(([, config]) => config.toValue === BEAT_SCALE)).toBe(
+    false,
+  );
+  timing.mockRestore();
 });
 
 test("others reacted: how many, as «Comment» says it", async () => {
@@ -342,7 +409,12 @@ test("each action has a line icon, hidden from a screen reader; no emoji", async
     expect(icon).toHaveProp("accessible", false);
     expect(icon).toHaveProp("importantForAccessibility", "no");
     expect(icon).toHaveStyle({
-      tintColor: id === "post-edit-run" ? color.accent : color.text,
+      tintColor:
+        id === "post-edit-run"
+          ? color.accent
+          : id === "post-like"
+            ? color.hue.red
+            : color.text,
     });
   }
   expect(screen.queryByText(/\p{Extended_Pictographic}/u)).toBeNull();

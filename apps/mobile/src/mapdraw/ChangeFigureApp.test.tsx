@@ -6,7 +6,6 @@
  * chosen. The requests alone are in resultFigure.test.ts, the figure on the
  * map in useMapCanvasChange.test.ts.
  */
-import { SHAPES } from "@shaperoute/shared-types";
 import jobDone from "@shaperoute/shared-types/fixtures/route-job-done.json";
 import { act, fireEvent, render, screen, within } from "@testing-library/react-native";
 import * as Location from "expo-location";
@@ -15,6 +14,7 @@ import App from "../../App";
 import { forgetExamples } from "../explore/exampleRoutes";
 import { forgetWaterChoice } from "../paddle/PaddleExplore";
 import { forgetNoticeSeen } from "../paddle/safetyNotice";
+import { PROPOSED_SHAPES } from "../route/proposedShapes";
 import { SAMPLE_PICTURES } from "../route/samplePictures";
 import { loadSport } from "../settings/sport";
 
@@ -158,7 +158,7 @@ test("from «Draw» a shape of the row is drawn from the same start, as long; «
   await drawRoute();
   // The shapes and the pictures, the heart drawn marked.
   expect(row().getAllByRole("button")).toHaveLength(
-    SHAPES.length + SAMPLE_PICTURES.length,
+    PROPOSED_SHAPES.length + SAMPLE_PICTURES.length,
   );
   expect(row().getByRole("button", { name: "heart" })).toBeSelected();
   expect(row().getByRole("button", { name: "Rocket" })).toBeOnTheScreen();
@@ -220,7 +220,7 @@ test("on the water only the shapes, and a shape left somewhere stays there", asy
   apiAnswers(WATER_DONE);
   await startingAt(RICCIONE);
   await drawRoute();
-  expect(row().getAllByRole("button")).toHaveLength(SHAPES.length);
+  expect(row().getAllByRole("button")).toHaveLength(PROPOSED_SHAPES.length);
   expect(row().queryByRole("button", { name: "Rocket" })).toBeNull();
 
   // Moved with a finger (TASK-238): asked again with `near`.
@@ -250,7 +250,7 @@ test("from «Draw on the map» the new figure takes the place of the old; «Undo
   expect(row().getByRole("button", { name: "heart" })).toBeSelected();
   // The tiles of the map, without «+ photo».
   expect(row().getAllByRole("button")).toHaveLength(
-    SHAPES.length + SAMPLE_PICTURES.length,
+    PROPOSED_SHAPES.length + SAMPLE_PICTURES.length,
   );
   expect(row().queryByText("+ photo")).toBeNull();
 

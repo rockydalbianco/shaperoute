@@ -11,7 +11,7 @@ import json
 import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from email.message import Message
 from pathlib import Path
 from typing import Any
@@ -20,6 +20,7 @@ import pytest
 
 from shaperoute_api import resort_weather
 from shaperoute_api.resort_weather import (
+    DAYS,
     MAX_KEEP,
     TIMEOUT_S,
     USER_AGENT,
@@ -27,8 +28,10 @@ from shaperoute_api.resort_weather import (
     MetTransport,
     ResortWeather,
     WeatherUnavailable,
+    days_of,
     forecast_of,
     series_of,
+    utc_offset_of,
 )
 
 COMPACT = Path(__file__).parent / "fixtures" / "ski" / "met_compact.json"
@@ -98,8 +101,90 @@ def test_the_fresh_snow_is_the_precipitation_at_or_below_half_a_degree() -> None
 
 
 def test_only_the_steps_of_one_hour_are_read() -> None:
-    # The two steps of six hours at the end are left out.
+    # The two steps of six hours at the end are left out of the hours.
     assert len(series_of(compact()).hours) == 30
+
+
+def test_the_steps_of_six_hours_are_kept_for_the_days() -> None:
+    sixes = series_of(compact()).sixes
+    assert len(sixes) == 2
+    assert all(six.hours == 6 for six in sixes)
+
+
+def _step(at: datetime, temp: float, rain: float, six: bool = False) -> Any:
+    """A step of MET Norway's compact answer: an hour, or six hours with
+    their lowest and highest temperature."""
+    data: dict[str, Any] = {"instant": {"details": {"air_temperature": temp}}}
+    if six:
+        data["next_6_hours"] = {
+            "summary": {"symbol_code": "snow"},
+            "details": {
+                "precipitation_amount": rain,
+                "air_temperature_min": temp - 3,
+                "air_temperature_max": temp + 2,
+            },
+        }
+    else:
+        data["next_1_hours"] = {
+            "summary": {"symbol_code": "cloudy"},
+            "details": {"precipitation_amount": rain},
+        }
+    return {"time": at.strftime("%Y-%m-%dT%H:%M:%SZ"), "data": data}
+
+
+def _nine_days() -> Any:
+    """Two days of hours from noon, then six-hour steps to the ninth day."""
+    start = datetime(2026, 12, 3, 12, tzinfo=UTC)
+    steps = [_step(start + timedelta(hours=h), -2.0, 0.5) for h in range(48)]
+    steps += [
+        _step(start + timedelta(hours=48 + 6 * n), 1.0 if n % 2 else -4.0, 3.0, True)
+        for n in range(28)
+    ]
+    return {
+        "properties": {
+            "meta": {"updated_at": "2026-12-03T11:00:00Z"},
+            "timeseries": steps,
+        }
+    }
+
+
+def test_the_next_seven_days_from_today_hours_then_six_hours() -> None:
+    now = datetime(2026, 12, 3, 12, 20, tzinfo=UTC)
+    days = days_of(series_of(_nine_days()), now, timedelta(0))
+    assert len(days) == DAYS
+    assert [d.day for d in days] == [date(2026, 12, 3) + timedelta(n) for n in range(7)]
+    today, tomorrow, later = days[0], days[1], days[3]
+    # Today: the 12 hours from noon, 0.5 mm each at -2 °C, all snow.
+    assert (today.low_c, today.high_c) == (-2.0, -2.0)
+    assert today.precipitation_mm == 6.0
+    assert today.fresh_snow_cm == 6.0
+    assert tomorrow.precipitation_mm == 12.0
+    # The six-hour steps: their lowest and highest, and snow only from the
+    # steps at or below half a degree (two of the four).
+    assert (later.low_c, later.high_c) == (-7.0, 3.0)
+    assert later.precipitation_mm == 12.0
+    assert later.fresh_snow_cm == 6.0
+    assert later.symbol == "snow"
+
+
+def test_the_day_is_on_the_resorts_clock() -> None:
+    assert utc_offset_of(11.75) == timedelta(hours=1)
+    assert utc_offset_of(-106.8) == timedelta(hours=-7)
+    now = datetime(2026, 12, 3, 23, 20, tzinfo=UTC)
+    series = series_of(_nine_days())
+    # At 23:20 UTC it is already the 4th an hour east.
+    assert days_of(series, now, timedelta(hours=1))[0].day == date(2026, 12, 4)
+    assert days_of(series, now, timedelta(0))[0].day == date(2026, 12, 3)
+
+
+def test_the_forecast_has_its_days_and_the_hours_as_before() -> None:
+    forecast = forecast_of(series_of(compact()), 2500, NOON)
+    assert len(forecast.hours) == 24
+    assert forecast.days[0].day == date(2026, 11, 6)
+    # The sample answer goes to midnight of the 8th: three days, the last
+    # a six-hour step only.
+    assert [d.day.day for d in forecast.days] == [6, 7, 8]
+    assert forecast.days[2].symbol == "heavysnow"
 
 
 def test_an_answer_without_a_timeseries_is_unavailable() -> None:

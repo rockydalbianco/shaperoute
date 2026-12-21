@@ -25,6 +25,7 @@ import { useLanguage } from "../i18n/useLanguage";
 import { useDrawingsDoor } from "../social/drawingsDoor";
 import { useFollowsDoor } from "../social/followsDoor";
 import { color, fontSize, fontWeight, MIN_TAP_SIZE, space } from "../theme/tokens";
+import { BackButton } from "../ui/BackButton";
 import { useBackCloses } from "../ui/backLayers";
 import { useEdgeBack } from "../ui/EdgeBack";
 import { fetchPastContests, themedOf, themeText } from "./contestApi";
@@ -132,14 +133,7 @@ export function ContestPage({
 
   const head = (
     <View style={styles.titleRow}>
-      <Pressable
-        style={styles.back}
-        onPress={onBack}
-        accessibilityRole="button"
-        accessibilityLabel={t("Back")}
-      >
-        <Text style={styles.backText}>←</Text>
-      </Pressable>
+      <BackButton onPress={onBack} />
       <Text style={styles.eyebrow} accessibilityRole="header">
         {t("Monthly challenge")}
       </Text>
@@ -342,16 +336,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: space.sm,
-  },
-  back: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  backText: {
-    color: color.text,
-    fontSize: fontSize.title,
   },
   eyebrow: {
     flex: 1,

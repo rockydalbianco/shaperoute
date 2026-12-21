@@ -208,7 +208,7 @@ describe("the pen along the route", () => {
       "Parte terminada. Rema hasta la siguiente parte: el dibujo está en pausa.",
     );
     expect(first("fr")).toBe(
-      "Partie terminée. Pagayez jusqu'à la partie suivante : le dessin est en pause.",
+      "Partie terminée. Pagaie jusqu'à la partie suivante : le dessin est en pause.",
     );
   });
 

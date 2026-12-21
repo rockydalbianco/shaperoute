@@ -8,9 +8,10 @@ const at = (year: number, month: number, day: number, hour = 12, minute = 0): st
 
 const NOW = new Date(2026, 9, 30, 15, 30);
 
-test("the time under a message has two digits each", () => {
-  expect(timeLabel(at(2026, 10, 30, 8, 5))).toBe("08:05");
-  expect(timeLabel(at(2026, 10, 30, 23, 59))).toBe("23:59");
+test("the time under a message is written as the app's language does", () => {
+  expect(timeLabel(at(2026, 10, 30, 8, 5))).toBe("8:05 AM");
+  expect(timeLabel(at(2026, 10, 30, 23, 59))).toBe("11:59 PM");
+  expect(timeLabel("not a date")).toBe("");
 });
 
 test("a day's title is today, yesterday or the whole date", () => {
@@ -32,7 +33,7 @@ test("yesterday goes across the months and the years", () => {
 });
 
 test("the list says the time, yesterday, the day or the whole date", () => {
-  expect(listWhen(at(2026, 10, 30, 9, 7), NOW)).toBe("09:07");
+  expect(listWhen(at(2026, 10, 30, 9, 7), NOW)).toBe("9:07 AM");
   expect(listWhen(at(2026, 10, 29), NOW)).toBe("Yesterday");
   expect(listWhen(at(2026, 10, 2), NOW)).toBe("2 Oct");
   expect(listWhen(at(2025, 12, 25), NOW)).toBe("Thu 25 Dec 2025");

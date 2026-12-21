@@ -238,6 +238,142 @@ Per misurare un modello, con Ollama acceso e il modello scaricato, da
 ..\api\.venv\Scripts\python.exe tests\measure_phrases.py --model qwen3:4b --list holdout
 ```
 
+## Le foto del cibo: la misura dei modelli che vedono (TASK-489 M1)
+
+«Fotografa il cibo» (ADR-0397, precisazione 10) chiede a un modello che
+vede quali cibi ci sono in una foto e quanti grammi; le calorie le calcola
+l'app. Prima di scrivere il server si è misurato, sul Mac, se un modello
+aperto regge. **Esito del 2026-12-02: sul solo processore nessuno dei
+quattro candidati regge**, né sul server di oggi né sulla macchina più
+grande. Cosa fare lo sceglie l'utente (task file, parte M).
+
+**Come si è misurato**
+
+- 24 foto di Wikimedia Commons marcate CC0: 23 piatti (64 cibi scritti
+  guardandole, uno «principale» per piatto) e una scrivania senza cibo.
+  Stanno fuori dal repository, con le fonti. Nessuno ha pesato i piatti:
+  **lo scarto dei grammi non è misurato**, si leggono solo a occhio. Sono
+  foto più curate di quelle fatte a tavola: i numeri sono un po' ottimisti.
+- Foto ridotta a 1024 px, la stessa domanda e lo stesso schema JSON per
+  tutti, temperatura 0, al massimo 8 righe con grammi fra 1 e 1500.
+- **Solo processore, 4 thread** (`num_gpu` 0), come il server che non ha
+  scheda grafica; modello già caricato, quindi il tempo è quello di una
+  foto e non del caricamento. Il Mac è un M4: le 4 vCPU condivise del
+  server sono più lente, di quanto non è misurato.
+- Un cibo è «trovato» se il nome dato contiene una delle parole accettate.
+  «Righe in più» conta tutto il resto: cibi inventati, ma anche ripetizioni
+  e cose vere che la lista non aveva (erba cipollina, semi). Va letto come
+  un tetto, non come il numero dei cibi inventati.
+- Ollama 0.34.4, modelli scaricati quel giorno, tutti Apache 2.0.
+
+**I numeri**
+
+| Modello | Cibo principale giusto | Cibi trovati | Righe in più | Secondi a foto, processore | Memoria caricato |
+|---|---|---|---|---|---|
+| `qwen3-vl:2b` | 17 su 23 | 53 su 64 | 43 | 92 (massimo 96) | 2,2 GB |
+| `moondream:1.8b` | 4 su 23 | 7 su 64 | 12 | 15 (massimo 16) | 1,3 GB |
+| `granite3.2-vision:2b` | 15 su 23 | 47 su 64 | 80 | 258 (3 foto) | 3,1 GB |
+| `qwen3-vl:4b` | 21 su 23 | 62 su 64 | 41 | 367 (3 foto) | 3,9 GB |
+
+I due modelli grandi sono stati letti sulle 24 foto con la scheda grafica
+del Mac (10 s e 27 s a foto: quel tempo non vale per il server) e sul
+processore solo su tre foto, per il tempo: l'ora di Mac non bastava per 24
+foto a sei minuti l'una. Sulle tre foto lette nei due modi le risposte
+sono quasi uguali: cambia una riga o due.
+
+**Cosa dicono**
+
+- **Tempo.** La soglia proposta era 60 s a foto. Sul processore del Mac la
+  passa solo `moondream`, che non riconosce. Gli altri: un minuto e mezzo,
+  quattro minuti, sei minuti; sul server di più. La stima «fra 30 e 120 s»
+  scritta in parte 0 era ottimista.
+- **Memoria.** Sotto i 3 GB che il server di oggi può dare stanno solo
+  `qwen3-vl:2b` e `moondream`.
+- **`qwen3-vl:2b`**, l'unico che sta nel server: il cibo principale lo
+  trova in tre foto su quattro, ma i grammi sono spesso senza senso
+  (yogurt 1 g, «potato 10 g» otto volte, basilico 150 g: 36 righe su 96
+  con 10 g o meno) e a volte vede un altro piatto (risotto e pizza letti
+  come «cooked pasta, tomato sauce, cheese», le parole d'esempio della
+  domanda). Una lista così l'utente la riscrive quasi tutta.
+- **`qwen3-vl:4b`** riconosce bene (62 cibi su 64, grammi plausibili,
+  niente sulla foto senza cibo), ma è il più lento e non sta in memoria.
+- **`moondream`** non regge lo schema: 19 risposte vuote su 23 piatti.
+- **`granite3.2-vision:2b`** inventa: condimenti che non si vedono (sale,
+  pepe, aglio), e otto cibi sulla foto della scrivania.
+- Un modello che «pensa» (`qwen3-vl`) senza accorgimenti non arriva mai
+  alla lista: consuma tutta la risposta ragionando, anche con `think`
+  spento. Lo script gli fa trovare un blocco di pensiero vuoto già scritto.
+
+Non misurato: lo scarto dei grammi (servono piatti pesati), il tempo sul
+server vero, e quanto rallenta un percorso chiesto mentre una foto è in
+lettura.
+
+**Per rifare la misura**, con Ollama acceso, i modelli scaricati e le foto
+con accanto `plates.json`, da `services/ai`:
+
+```bash
+PYTHONPATH=. python tests/measure_food_photos.py --photos ~/meals --model qwen3-vl:2b
+PYTHONPATH=. python tests/measure_food_photos.py --photos ~/meals --model qwen3-vl:4b --gpu-layers -1
+```
+
+`--gpu-layers -1` lascia usare la scheda grafica: vale per vedere le
+risposte, non per i secondi. Le righe di ogni foto di questa misura stanno
+in `out/TASK-489/misura-m1/` (fuori dal repository).
+
+## Le foto del cibo: il provider (TASK-489 M2)
+
+Dopo la misura l'utente ha scelto `qwen3-vl:2b` sul server di oggi, con
+l'attesa lunga (ADR-0397, precisazione 11). Il provider è
+`shaperoute_ai/food_photo.py`, accanto a quello delle parole: stessa
+Ollama, solo libreria standard. Gli indirizzi, la fila e i freni sono
+dell'API (`API.md`, «Le foto del cibo»).
+
+- **Stessa domanda e stesso schema della misura**, parola per parola (un
+  test li confronta con lo script): cambiarli cambia ciò che è stato
+  misurato. Temperatura 0 e seme fisso, al massimo 300 token di risposta.
+- **Il blocco di pensiero vuoto.** Alla prima foto il provider chiede a
+  Ollama (`/api/show`) se il modello «pensa»; se sì manda `think` spento
+  **e** un messaggio dell'assistente già scritto con `<think></think>`
+  vuoto. Senza, `qwen3-vl` non arriva mai alla lista.
+- **Modello lasciato andare dopo 30 s**: `keep_alive` 30 (`KEEP_LOADED`).
+  Sul server, caricato, Ollama occupa 3,4 GiB e ne restano liberi 666 MB,
+  senza swap: tenerlo per sempre toglierebbe quella memoria ai percorsi.
+  Trenta secondi bastano a due foto in fila per non rileggerlo dal disco.
+- **Cosa resta della risposta**: per ogni riga un nome (minuscolo, spazi
+  singoli, al massimo 40 caratteri) e grammi interi fra 1 e 1500; al
+  massimo 8 righe. Calorie, consigli e ogni altro campo si scartano, e lo
+  schema non li prevede nemmeno.
+- **Righe doppie unite**: lo stesso nome detto più volte è una riga sola,
+  al posto della prima, coi grammi più alti fra quelli detti. Il modello
+  piccolo si ripete («potato 10 g» otto volte): sono ripetizioni, non
+  porzioni da sommare.
+- **Quando non va**: Ollama spento, modello non scaricato, tempo scaduto o
+  una risposta che non è la lista danno `ModelUnavailableError`, e la
+  lettura finisce `failed`. L'errore non ripete mai le parole del modello:
+  così non finiscono nel log.
+- **Tempo e thread** non stanno qui: li passa l'API, dai suoi freni
+  (300 s e 2 thread, dalla misura qui sotto).
+
+**La misura sul server** (passo «M2s», 2026-12-03, tre foto col modello
+acceso, direttamente a Ollama):
+
+| | 4 thread | 2 thread |
+|---|---|---|
+| Secondi di una lettura, mediana | 63 | 119 |
+| Secondi di una lettura, massimo | 70 | 128 |
+
+- Il cibo principale è giusto in 2 foto su 3: resta una stima da
+  correggere.
+- Un percorso chiesto durante una lettura a 2 thread: 20 s invece di 19.
+- Memoria: Ollama col modello caricato occupa 3,4 GiB (sul Mac erano
+  2,2 GB); al server ne restano disponibili 666 MB, e non ha swap.
+- Da qui i freni dell'API: 2 thread, 300 s al massimo (più del doppio del
+  massimo misurato), modello lasciato andare dopo 30 s, nessuna lettura
+  sotto 3,8 GB disponibili, e nel compose un tetto di memoria a Ollama.
+- **Non misurato**: un percorso durante una lettura a 4 thread, il tempo
+  del primo caricamento dal disco, e se Ollama ferma davvero il calcolo
+  quando l'API smette di aspettare allo scadere del tempo.
+
 ## Limiti
 
 Provato dall'utente sull'iPhone il 2026-09-24: le parole più semplici

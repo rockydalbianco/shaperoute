@@ -64,7 +64,8 @@ function tabs(): string[] {
     .map((tab) => String(tab.props.accessibilityLabel ?? ""));
 }
 
-const TRAINING = ["Feed", "Today", "Workouts", "Profile"];
+// «Food» is «Nutrition», on since 2026-12-02 (TASK-489).
+const TRAINING = ["Feed", "Today", "Workouts", "Food", "Profile"];
 
 test("with «Gym» the app opens on «Today», with the training mode's tabs", async () => {
   jest.mocked(loadSport).mockReturnValue("gym");
@@ -106,11 +107,11 @@ test("another sport brings the app back, «Ski» the ski mode, «Gym» this one"
   expect(screen.queryByTestId("training-workouts")).toBeNull();
 });
 
-test("«Stretching» stays a sport like the others", async () => {
+test("«Stretching» is not the training mode: its own mode since TASK-526 part B3", async () => {
   jest.mocked(loadSport).mockReturnValue("stretch");
   await render(<App />);
   expect(tabs()).not.toContain("Workouts");
-  expect(screen.queryByTestId("ski-messages")).toBeNull();
+  expect(tabs()).toContain("Routines");
 });
 
 test("leaving the ski mode on «Days» lands on «Draw», with the bar", async () => {

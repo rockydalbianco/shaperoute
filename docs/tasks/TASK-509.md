@@ -2,8 +2,8 @@
 
 **Stato**: Done · 26 novembre 2026 · esito: le tre parti sono in `main`
 (#1628 stati vuoti, #1612 icone, #1640 sagoma nelle tessere), le schermate
-approvate dall'utente; resta l'OTA del Coordinatore e uno sguardo sul
-telefono
+approvate dall'utente; uscito con l'OTA 27 e con l'OTA 28 (2026-12-01,
+sulla 1.2.0); resta uno sguardo sul telefono
 **Fase**: 5 · **Branch**: `docs/TASK-509-part-0` (questo file), poi
 `feat/TASK-509-a-empty-states`, `feat/TASK-509-b-add-icons`,
 `feat/TASK-509-c-tile-outline`

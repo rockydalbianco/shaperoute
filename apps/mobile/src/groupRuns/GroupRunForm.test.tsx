@@ -19,7 +19,7 @@ import type { AccountState } from "../account/useAccount";
 import type { Keepable } from "../favorites/favoriteRoute";
 import { FollowsContext } from "../social/followsDoor";
 import { firstStart, withOffset } from "./dayTime";
-import { GroupRunForm, SAFETY } from "./GroupRunForm";
+import { destinationHint, GroupRunForm, SAFETY } from "./GroupRunForm";
 
 jest.mock("react-native-webview");
 jest.mock("react-native-safe-area-context", () => {
@@ -105,7 +105,9 @@ test("«Publish» sends the route whole with when, where and who sees it", async
     " MUSE entrance ",
   );
   await fireEvent.press(screen.getByTestId("group-run-followers"));
-  await fireEvent.press(screen.getByTestId("group-run-time-more"));
+  await fireEvent.press(
+    screen.getByTestId("group-run-time-more", { includeHiddenElements: true }),
+  );
   await fireEvent.press(screen.getByTestId("group-run-publish"));
   const [url, init] = sent(fetchFn);
   expect(url).toBe("http://api/group-runs");
@@ -145,6 +147,81 @@ test("without a title nothing goes", async () => {
   await fireEvent.changeText(screen.getByTestId("group-run-title"), "   ");
   const publish = screen.getByTestId("group-run-publish");
   expect(publish.props.accessibilityState.disabled).toBe(true);
+  // The line under it says what is missing (TASK-537, U4).
+  expect(screen.getByTestId("group-run-missing")).toHaveTextContent(
+    "Still missing: Title",
+  );
+});
+
+test("the day is chosen on the month calendar, the time kept (TASK-537, U4)", async () => {
+  const fetchFn = fetchAnswering(201, detail);
+  await shown({ kind: "new", route: ROUTE }, fetchFn);
+  expect(screen.queryByTestId("group-run-calendar")).toBeNull();
+  await fireEvent.press(screen.getByTestId("group-run-day"));
+  // The days gone are closed.
+  expect(
+    screen.getByTestId("group-run-calendar-day-20").props.accessibilityState.disabled,
+  ).toBe(true);
+  await fireEvent.press(screen.getByTestId("group-run-calendar-day-28"));
+  expect(screen.queryByTestId("group-run-calendar")).toBeNull();
+  await fireEvent.press(screen.getByTestId("group-run-publish"));
+  const [, init] = sent(fetchFn);
+  expect(JSON.parse(String(init?.body)).starts_at).toBe(
+    withOffset(new Date(2026, 10, 28, 8, 0)),
+  );
+});
+
+test("a screen reader hears «Start time» and moves it a step up or down (TASK-541)", async () => {
+  const fetchFn = fetchAnswering(201, detail);
+  await shown({ kind: "new", route: ROUTE }, fetchFn);
+  const time = screen.getByTestId("group-run-time");
+  expect(time.props.accessibilityRole).toBe("adjustable");
+  expect(time.props.accessibilityLabel).toBe("Start time");
+  const first = time.props.accessibilityValue.text;
+  // The hour as the app's language writes it (TASK-576, choice 2).
+  expect(first).toMatch(/^\d{1,2}:\d\d [AP]M$/);
+  // «−» and «+» are not read one by one: the swipe takes their place.
+  expect(
+    screen.getByTestId("group-run-time-more", { includeHiddenElements: true }).props
+      .accessible,
+  ).toBe(false);
+  await fireEvent(time, "accessibilityAction", {
+    nativeEvent: { actionName: "increment" },
+  });
+  await fireEvent(time, "accessibilityAction", {
+    nativeEvent: { actionName: "increment" },
+  });
+  await fireEvent(time, "accessibilityAction", {
+    nativeEvent: { actionName: "decrement" },
+  });
+  expect(screen.getByTestId("group-run-time").props.accessibilityValue.text).not.toBe(
+    first,
+  );
+  await fireEvent.press(screen.getByTestId("group-run-publish"));
+  const [, init] = sent(fetchFn);
+  expect(JSON.parse(String(init?.body)).starts_at).toBe(
+    withOffset(new Date(firstStart(NOW).getTime() + 15 * 60_000)),
+  );
+});
+
+test("the group and who sees it are radios, «checked» when chosen (TASK-541)", async () => {
+  const fetchFn = fetchWithGroups(201, detail);
+  await shown({ kind: "new", route: ROUTE }, fetchFn);
+  const mine = myGroups.groups[0];
+  await fireEvent.press(await screen.findByTestId(`group-run-group-${mine.id}`));
+  expect(
+    screen.getByTestId(`group-run-group-${mine.id}`).props.accessibilityState,
+  ).toEqual({ checked: true });
+});
+
+test("the «Destination» hint goes with the sport (TASK-537, U4)", () => {
+  expect(destinationHint("alpinism")).toBe("e.g. Cima Tosa, normal route");
+  expect(destinationHint("running")).toBe("e.g. Riverside loop, 10 km");
+  expect(destinationHint("gravel_biking")).toBe("e.g. Lake loop, 60 km");
+  expect(destinationHint("paddling")).toBe("e.g. Across the lake to the beach");
+  expect(destinationHint("xc_skiing")).toBe("e.g. Ski area, slopes or trails");
+  expect(destinationHint("hiking")).toBe("e.g. A hut, a summit, a lake");
+  expect(destinationHint(null)).toBe("e.g. A hut, a summit, a lake");
 });
 
 test("changing one sends the four fields, and who sees it stays", async () => {
@@ -183,6 +260,18 @@ test("without a route: sport, meeting point on the map, «Destination»", async 
   const fetchFn = fetchAnswering(201, outing);
   const onDone = await shown({ kind: "outing", group: GROUP }, fetchFn);
   const publish = () => screen.getByTestId("group-run-publish");
+  // The sports with their line signs, not emoji (TASK-537, U4).
+  expect(
+    screen.getByTestId(`sport-icon-${GROUP.sports[0]}`, {
+      includeHiddenElements: true,
+    }),
+  ).toBeTruthy();
+  expect(screen.getByTestId("group-run-destination").props.placeholder).toBe(
+    destinationHint(GROUP.sports[0]),
+  );
+  expect(screen.getByTestId("group-run-missing")).toHaveTextContent(
+    "Still missing: Title, Destination, Meeting point",
+  );
   await fireEvent.changeText(screen.getByTestId("group-run-title"), "Cima Tosa");
   await fireEvent.changeText(
     screen.getByTestId("group-run-destination"),
@@ -198,6 +287,7 @@ test("without a route: sport, meeting point on the map, «Destination»", async 
   });
   await fireEvent.press(screen.getByTestId("meeting-point-done"));
   expect(screen.queryByTestId("meeting-point-map")).toBeNull();
+  expect(screen.queryByTestId("group-run-missing")).toBeNull();
   await fireEvent.press(publish());
   const [url, init] = sent(fetchFn);
   expect(url).toBe("http://api/group-runs");

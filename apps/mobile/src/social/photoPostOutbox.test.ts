@@ -209,6 +209,62 @@ test("a post deleted is deleted on the API, its photos gone from the phone", asy
   expect(loadPhotoPostOutbox()).toEqual([]);
 });
 
+test("a post deleted while its photos go is still deleted on the API", async () => {
+  // TASK-569: the end of the round used to take the deleted post off the
+  // phone as if it were sent, and its DELETE never went.
+  keepPhotoPost({
+    owner: 1,
+    key: KEY,
+    choice: CHOICE,
+    added: [
+      { n: 1, base64: "AAA" },
+      { n: 2, base64: "BBB" },
+    ],
+    removed: [],
+    order: null,
+  });
+  const calls: string[] = [];
+  let release: () => void = () => {};
+  let reached: () => void = () => {};
+  const photoOnItsWay = new Promise<void>((resolve) => {
+    reached = resolve;
+  });
+  let holdOne = true;
+  const fetchFn = jest.fn(async (url: string, init?: RequestInit) => {
+    const method = init?.method ?? "GET";
+    const path = url.slice(API.length);
+    calls.push(`${method} ${path}`);
+    if (method === "DELETE") {
+      return new Response(null, { status: 204 });
+    }
+    if (path.includes("/photos/") && holdOne) {
+      holdOne = false;
+      reached();
+      await new Promise<void>((resolve) => {
+        release = resolve;
+      });
+    }
+    return Response.json(myPhotoPost);
+  }) as unknown as typeof fetch;
+
+  const round = sendWaitingPhotoPosts(API, "token", 1, { fetchFn });
+  await photoOnItsWay;
+  expect(keepPhotoPostDeleted(1, KEY)).toBe(true);
+  release();
+  await round;
+  // The deletion waits, with no photo left on the phone.
+  expect(waitingPost(1, KEY)?.deleted).toBe(true);
+  expect(photoFiles()).toEqual([]);
+
+  await sendWaitingPhotoPosts(API, "token", 1, { fetchFn });
+  expect(calls).toEqual([
+    `PUT /me/photo-posts/${KEY}`,
+    `PUT /me/photo-posts/${KEY}/photos/1`,
+    `DELETE /me/photo-posts/${KEY}`,
+  ]);
+  expect(loadPhotoPostOutbox()).toEqual([]);
+});
+
 test("a post the API refuses stays, marked, and is not sent again", async () => {
   keepPhotoPost({
     owner: 1,

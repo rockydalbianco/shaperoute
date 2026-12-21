@@ -176,7 +176,65 @@
       }
     ],
     "fresh_snow_cm": 0.8,
-    "snow_estimate": true
+    "snow_estimate": true,
+    "days": [
+      {
+        "day": "2026-11-06",
+        "low_c": 0.0,
+        "high_c": 5.5,
+        "symbol": "clearsky_day",
+        "precipitation_mm": 0.0,
+        "fresh_snow_cm": 0.0
+      },
+      {
+        "day": "2026-11-07",
+        "low_c": -1.5,
+        "high_c": 3.0,
+        "symbol": "lightsnow",
+        "precipitation_mm": 4.2,
+        "fresh_snow_cm": 2.1
+      },
+      {
+        "day": "2026-11-08",
+        "low_c": -3.0,
+        "high_c": 1.5,
+        "symbol": "heavysnow",
+        "precipitation_mm": 11.8,
+        "fresh_snow_cm": 5.9
+      },
+      {
+        "day": "2026-11-09",
+        "low_c": -0.5,
+        "high_c": 4.5,
+        "symbol": "snowshowers_day",
+        "precipitation_mm": 3.0,
+        "fresh_snow_cm": 1.5
+      },
+      {
+        "day": "2026-11-10",
+        "low_c": 2.5,
+        "high_c": 8.0,
+        "symbol": "fair_day",
+        "precipitation_mm": 0.0,
+        "fresh_snow_cm": 0.0
+      },
+      {
+        "day": "2026-11-11",
+        "low_c": 3.0,
+        "high_c": 8.5,
+        "symbol": "clearsky_day",
+        "precipitation_mm": 0.0,
+        "fresh_snow_cm": 0.0
+      },
+      {
+        "day": "2026-11-12",
+        "low_c": 1.5,
+        "high_c": 7.0,
+        "symbol": "cloudy",
+        "precipitation_mm": 1.4,
+        "fresh_snow_cm": 0.4
+      }
+    ]
   },
   "top": {
     "altitude_m": 2500,
@@ -352,6 +410,64 @@
       }
     ],
     "fresh_snow_cm": 4.5,
-    "snow_estimate": true
+    "snow_estimate": true,
+    "days": [
+      {
+        "day": "2026-11-06",
+        "low_c": -6.5,
+        "high_c": -1.0,
+        "symbol": "clearsky_day",
+        "precipitation_mm": 0.0,
+        "fresh_snow_cm": 0.0
+      },
+      {
+        "day": "2026-11-07",
+        "low_c": -8.0,
+        "high_c": -3.5,
+        "symbol": "lightsnow",
+        "precipitation_mm": 4.2,
+        "fresh_snow_cm": 4.2
+      },
+      {
+        "day": "2026-11-08",
+        "low_c": -9.5,
+        "high_c": -5.0,
+        "symbol": "heavysnow",
+        "precipitation_mm": 11.8,
+        "fresh_snow_cm": 11.8
+      },
+      {
+        "day": "2026-11-09",
+        "low_c": -7.0,
+        "high_c": -2.0,
+        "symbol": "snowshowers_day",
+        "precipitation_mm": 3.0,
+        "fresh_snow_cm": 3.0
+      },
+      {
+        "day": "2026-11-10",
+        "low_c": -4.0,
+        "high_c": 1.5,
+        "symbol": "fair_day",
+        "precipitation_mm": 0.0,
+        "fresh_snow_cm": 0.0
+      },
+      {
+        "day": "2026-11-11",
+        "low_c": -3.5,
+        "high_c": 2.0,
+        "symbol": "clearsky_day",
+        "precipitation_mm": 0.0,
+        "fresh_snow_cm": 0.0
+      },
+      {
+        "day": "2026-11-12",
+        "low_c": -5.0,
+        "high_c": 0.5,
+        "symbol": "cloudy",
+        "precipitation_mm": 1.4,
+        "fresh_snow_cm": 0.8
+      }
+    ]
   }
 }

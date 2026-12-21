@@ -26,6 +26,8 @@ import math
 import subprocess
 import sys
 import tempfile
+import threading
+from collections import OrderedDict
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -172,16 +174,43 @@ def _line(row: Mapping[str, object]) -> SkiLine:
     )
 
 
+# The tiles last read, parsed (TASK-555 part B): a resort's page asks
+# /lines and /mine at once, and both read the same tiles; a day of skiing
+# saved reads them again. Kept by file, as long as its mtime and size are
+# the ones read (`write_tiles` writing a tile changes them), at most
+# MAX_TILES, the least recently read going first. SkiLine is frozen: the
+# lines are shared, each caller gets its own list.
+MAX_TILES = 8
+_tiles: OrderedDict[Path, tuple[tuple[int, int], tuple[SkiLine, ...]]] = OrderedDict()
+_tiles_lock = threading.Lock()
+
+
 def read_tile(path: Path) -> list[SkiLine]:
     """The lines of a tile file; none when there is no file (no ski area
     there, or not written yet)."""
+    try:
+        stat = path.stat()
+    except FileNotFoundError:
+        return []
+    seen = (stat.st_mtime_ns, stat.st_size)
+    with _tiles_lock:
+        kept = _tiles.get(path)
+        if kept is not None and kept[0] == seen:
+            _tiles.move_to_end(path)
+            return list(kept[1])
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError:
         return []
     if data.get("version") != FILE_VERSION:
         raise ValueError(f"{path}: not a ski file of version {FILE_VERSION}")
-    return [_line(row) for row in data["lines"]]
+    lines = tuple(_line(row) for row in data["lines"])
+    with _tiles_lock:
+        _tiles[path] = (seen, lines)
+        _tiles.move_to_end(path)
+        while len(_tiles) > MAX_TILES:
+            _tiles.popitem(last=False)
+    return list(lines)
 
 
 def read_lines(cache_dir: Path, bbox: BBox) -> list[SkiLine]:
@@ -214,6 +243,9 @@ def write_tiles(lines: Sequence[SkiLine], cache_dir: Path) -> dict[Path, int]:
         }
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(body, separators=(",", ":")), encoding="utf-8")
+        # Read again next time, even should the mtime and size not move.
+        with _tiles_lock:
+            _tiles.pop(path, None)
         written[path] = len(merged)
     return written
 

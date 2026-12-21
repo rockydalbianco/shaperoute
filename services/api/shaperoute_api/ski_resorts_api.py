@@ -7,19 +7,34 @@ The resorts are the same for everyone and carry no user data, so no account
 is needed; the API key is asked as on every path (access.py). A position
 asked for stays out of the access log, as every query string
 (access_log.hide_query_strings).
+
+Since TASK-549 part B (ADR-0433) the weather has its next 7 days too, and
+three routes of a resort read the asker's own days, with the token: `mine`
+(ski_resort_mine.py), `lines` (ski_resort_lines.py) and `board`
+(ski_resort_board.py), on the lifts and pistes of the ski tiles in
+`cache_dir` (ski_extract.py).
+
+Since TASK-549 part C (ADR-0433, migration 0099): GET /ski-resorts/{id}/icon,
+the icon of the resort's own website, fetched by hand (resort_icons.py), and
+`icon_url` on a resort that has one. Both only while SHAPEROUTE_RESORT_ICONS
+is on: off, or not set, no resort has `icon_url` and every icon is a 404.
 """
 
 from __future__ import annotations
 
-from datetime import datetime
+import os
+from collections.abc import Mapping
+from datetime import date, datetime
+from pathlib import Path as FilePath
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, FastAPI, HTTPException, Path, Query
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Path, Query, Response
 from pydantic import BaseModel, Field
 
 from shaperoute_api.accounts import ACCOUNT_ERRORS, Accounts, accounts_of
 from shaperoute_api.resort_weather import (
     ATTRIBUTION,
+    Day,
     Forecast,
     MetTransport,
     ResortWeather,
@@ -29,6 +44,7 @@ from shaperoute_api.schemas import ErrorBody
 from shaperoute_api.ski_resorts import (
     MAX_FOUND,
     Resort,
+    icon_of,
     resort_of,
     resorts_named,
     resorts_near,
@@ -37,6 +53,17 @@ from shaperoute_api.ski_resorts import (
 NO_RESORT = "No ski resort with this id."
 NAME_OR_PLACE = "Ask by name (q) or by place (lat and lon)."
 NO_WEATHER = "The weather is not available now; try again later."
+NO_ICON = "This ski resort has no icon."
+
+# On ("1", "true", "on"): the resorts' icons are shown (TASK-549 C). Off by
+# default: an icon is a mark of the resort's, shown with the user's choice.
+ICONS_VARIABLE = "SHAPEROUTE_RESORT_ICONS"
+# A week: a new icon has a new `icon_url` (its `v`).
+ICON_MAX_AGE_S = 7 * 24 * 3600
+
+
+def icons_on(environ: Mapping[str, str] = os.environ) -> bool:
+    return environ.get(ICONS_VARIABLE, "").strip().lower() in ("1", "true", "on")
 
 
 class SkiResortBody(BaseModel):
@@ -57,6 +84,12 @@ class SkiResortBody(BaseModel):
     min_elevation_m: int | None
     max_elevation_m: int | None
     website: str | None
+    icon_url: str | None = Field(
+        default=None,
+        exclude_if=lambda url: url is None,
+        description="The path of its icon, with the API key as every path; "
+        "absent without one, or while the icons are off (TASK-549 C).",
+    )
     away_m: float | None = Field(
         default=None,
         description="How far the resort's centre is, when asked by place.",
@@ -75,6 +108,17 @@ class WeatherHourBody(BaseModel):
     precipitation_mm: float | None
 
 
+class WeatherDayBody(BaseModel):
+    day: date = Field(description="On the resort's clock.")
+    low_c: float | None
+    high_c: float | None
+    symbol: str | None = Field(
+        description="MET Norway's symbol_code, the day's most frequent."
+    )
+    precipitation_mm: float = Field(ge=0)
+    fresh_snow_cm: float = Field(ge=0, description="An estimate, as fresh_snow_cm.")
+
+
 class AltitudeWeatherBody(BaseModel):
     altitude_m: int | None = Field(
         description="The altitude asked; null: MET Norway's own terrain."
@@ -87,6 +131,11 @@ class AltitudeWeatherBody(BaseModel):
     snow_estimate: bool = Field(
         default=True,
         description="Always true: fresh_snow_cm is an estimate, not a report.",
+    )
+    days: list[WeatherDayBody] = Field(
+        default_factory=list,
+        description="The next 7 days from today, on the resort's clock "
+        "(TASK-549 part B).",
     )
 
 
@@ -119,6 +168,18 @@ def _altitude_body(forecast: Forecast) -> AltitudeWeatherBody:
             for h in forecast.hours
         ],
         fresh_snow_cm=forecast.fresh_snow_cm,
+        days=[_day_body(day) for day in forecast.days],
+    )
+
+
+def _day_body(day: Day) -> WeatherDayBody:
+    return WeatherDayBody(
+        day=day.day,
+        low_c=day.low_c,
+        high_c=day.high_c,
+        symbol=day.symbol,
+        precipitation_mm=max(day.precipitation_mm, 0.0),
+        fresh_snow_cm=max(day.fresh_snow_cm, 0.0),
     )
 
 
@@ -133,7 +194,16 @@ def altitudes_of(resort: Resort) -> list[int | None]:
     return sorted(set(known))
 
 
-def _body(resort: Resort, away_m: float | None = None) -> SkiResortBody:
+def icon_url_of(resort: Resort) -> str | None:
+    if resort.icon_version is None:
+        return None
+    return f"/ski-resorts/{resort.id}/icon?v={resort.icon_version}"
+
+
+def _body(
+    resort: Resort, away_m: float | None = None, icons: bool = False
+) -> SkiResortBody:
+    """`icons`: with `icon_url`, when the switch is on."""
     return SkiResortBody(
         id=resort.id,
         name=resort.name,
@@ -150,11 +220,12 @@ def _body(resort: Resort, away_m: float | None = None) -> SkiResortBody:
         min_elevation_m=resort.min_elevation_m,
         max_elevation_m=resort.max_elevation_m,
         website=resort.website,
+        icon_url=icon_url_of(resort) if icons else None,
         away_m=None if away_m is None else round(away_m),
     )
 
 
-def ski_resorts_routes(weather: ResortWeather) -> APIRouter:
+def ski_resorts_routes(weather: ResortWeather, icons: bool = False) -> APIRouter:
     router = APIRouter(tags=["ski resorts"], responses=ACCOUNT_ERRORS)
 
     @router.get("/ski-resorts", responses={422: {"model": ErrorBody}})
@@ -171,11 +242,11 @@ def ski_resorts_routes(weather: ResortWeather) -> APIRouter:
             raise HTTPException(422, NAME_OR_PLACE)
         with accounts.database.connect() as conn:
             if q is not None and by_name:
-                found = [_body(r) for r in resorts_named(conn, q, limit)]
+                found = [_body(r, icons=icons) for r in resorts_named(conn, q, limit)]
             else:
                 assert lat is not None and lon is not None
                 found = [
-                    _body(f.resort, f.away_m)
+                    _body(f.resort, f.away_m, icons)
                     for f in resorts_near(conn, lat, lon, limit)
                 ]
         return SkiResortsBody(resorts=found)
@@ -189,7 +260,37 @@ def ski_resorts_routes(weather: ResortWeather) -> APIRouter:
             resort = resort_of(conn, resort_id)
         if resort is None:
             raise HTTPException(404, NO_RESORT)
-        return _body(resort)
+        return _body(resort, icons=icons)
+
+    @router.get(
+        "/ski-resorts/{resort_id}/icon",
+        response_class=Response,
+        responses={
+            200: {"content": {"image/png": {}, "image/jpeg": {}, "image/x-icon": {}}},
+            404: {"model": ErrorBody},
+        },
+    )
+    def ski_resort_icon(
+        resort_id: Annotated[str, Path(max_length=80)],
+        accounts: Annotated[Accounts, Depends(accounts_of)],
+    ) -> Response:
+        if not icons:
+            raise HTTPException(404, NO_ICON)
+        with accounts.database.connect() as conn:
+            icon = icon_of(conn, resort_id)
+            if icon is None and resort_of(conn, resort_id) is None:
+                raise HTTPException(404, NO_RESORT)
+        if icon is None:
+            raise HTTPException(404, NO_ICON)
+        return Response(
+            content=icon.data,
+            media_type=icon.media_type,
+            headers={
+                "Cache-Control": f"private, max-age={ICON_MAX_AGE_S}",
+                "X-Content-Type-Options": "nosniff",
+                "Content-Security-Policy": "default-src 'none'",
+            },
+        )
 
     @router.get(
         "/ski-resorts/{resort_id}/weather",
@@ -219,10 +320,28 @@ def ski_resorts_routes(weather: ResortWeather) -> APIRouter:
     return router
 
 
-def install_ski_resorts(app: FastAPI, weather: ResortWeather | None = None) -> None:
+def install_ski_resorts(
+    app: FastAPI,
+    weather: ResortWeather | None = None,
+    cache_dir: FilePath | None = None,
+    icons: bool | None = None,
+) -> None:
     """The ski resorts' routes; after install_accounts, which sets the
     database and the errors. `weather`: MET Norway's, unless a test gives
-    a fake."""
+    a fake. `cache_dir`: where the ski tiles are (TASK-549 part B); without
+    it a resort has no lines, and `mine` counts no pistes and lifts.
+    `icons`: the resorts' icons shown (TASK-549 C); None reads
+    SHAPEROUTE_RESORT_ICONS."""
+    # Here, not at the top: they read NO_RESORT and the bodies of this module.
+    from shaperoute_api.ski_resort_board import ski_resort_board_routes
+    from shaperoute_api.ski_resort_lines import ski_resort_lines_routes
+    from shaperoute_api.ski_resort_mine import ski_resort_mine_routes
+
     if weather is None:
         weather = ResortWeather(MetTransport.from_env())
-    app.include_router(ski_resorts_routes(weather))
+    if icons is None:
+        icons = icons_on()
+    app.include_router(ski_resorts_routes(weather, icons))
+    app.include_router(ski_resort_mine_routes(cache_dir))
+    app.include_router(ski_resort_lines_routes(cache_dir))
+    app.include_router(ski_resort_board_routes())

@@ -21,9 +21,9 @@ import {
 
 import { fetchFollowList } from "../api/follows";
 import { fetchConversations, messageProblem, sendMessage } from "../api/messages";
-import { findPeople, personPhotoUri, searchable } from "../api/people";
+import { findPeople, personPhotoSource, searchable } from "../api/people";
 import { t } from "../i18n";
-import { Avatar } from "../profile/Avatar";
+import { PersonPhoto } from "../profile/PersonPhoto";
 import {
   color,
   fontSize,
@@ -32,6 +32,8 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { buttonGlass } from "../ui/buttonGlass";
+import { useGlassMode } from "../ui/useGlassMode";
 import { useIsland } from "../ui/useIsland";
 import { followersNote, postAttachment, type PostToSend } from "./messagePost";
 import { useMessagesDoor } from "./messagesDoor";
@@ -89,6 +91,7 @@ export function SendToFriend(props: Props) {
 
 function Friends({ drawing, post, onClose, fetchFn, apiKey }: Props) {
   const insets = useSafeAreaInsets();
+  const plain = buttonGlass(useGlassMode(), "plain");
   const { apiUrl, account } = useMessagesDoor();
   const token =
     account.state.status === "signedIn" ? account.state.session.token : null;
@@ -190,7 +193,7 @@ function Friends({ drawing, post, onClose, fetchFn, apiKey }: Props) {
           {t("Send to…")}
         </Text>
         <Pressable
-          style={({ pressed }) => [styles.close, pressed && styles.pressed]}
+          style={({ pressed }) => [styles.close, plain, pressed && styles.pressed]}
           onPress={onClose}
           accessibilityRole="button"
         >
@@ -232,10 +235,10 @@ function Friends({ drawing, post, onClose, fetchFn, apiKey }: Props) {
               accessibilityLabel={item.username}
               accessibilityState={{ disabled: sending !== null }}
             >
-              <Avatar
-                name={item.username}
+              <PersonPhoto
+                person={item}
                 size={PHOTO_SIDE}
-                photo={personPhotoUri(item)}
+                source={personPhotoSource(apiUrl, token, item, apiKey)}
               />
               <Text style={styles.name} numberOfLines={1}>
                 {item.username}

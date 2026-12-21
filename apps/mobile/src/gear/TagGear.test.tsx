@@ -20,7 +20,7 @@ const TOKEN = "the-token";
 
 async function show(
   fetchFn: jest.Mock,
-  { on = true, owner = ANNA }: { on?: boolean; owner?: typeof ANNA | null } = {},
+  { owner = ANNA }: { owner?: typeof ANNA | null } = {},
 ) {
   const sessionEnded = jest.fn();
   await render(
@@ -32,18 +32,10 @@ async function show(
       onSessionEnded={sessionEnded}
       fetchFn={fetchFn}
       apiKey={null}
-      on={on}
     />,
   );
   return sessionEnded;
 }
-
-test("off, nothing is asked and nothing shown", async () => {
-  const fetchFn: jest.Mock = answers();
-  await show(fetchFn, { on: false });
-  expect(screen.queryByTestId("tag-gear")).toBeNull();
-  expect(fetchFn).not.toHaveBeenCalled();
-});
 
 test("an item one does not see, or an API without gear, shows nothing", async () => {
   const fetchFn: jest.Mock = answers({ status: 404, body: apiError("http_error") });
@@ -52,19 +44,22 @@ test("an item one does not see, or an API without gear, shows nothing", async ()
   expect(screen.queryByTestId("tag-gear")).toBeNull();
 });
 
-test("one line: its emoji, its name and its measure", async () => {
+test("one line: its sign, its name and its measure", async () => {
   const fetchFn: jest.Mock = answers({ status: 200, body: item });
   await show(fetchFn);
   expect(await screen.findByTestId("tag-gear")).toBeOnTheScreen();
   expect(String(fetchFn.mock.calls[0][0])).toBe(`http://api/gear/${item.id}`);
-  expect(screen.getByText("👟 The red ones · 412.3 km")).toBeOnTheScreen();
+  expect(screen.getByText("The red ones · 412.3 km")).toBeOnTheScreen();
+  expect(
+    screen.getByTestId("gear-icon-shoes", { includeHiddenElements: true }),
+  ).toBeTruthy();
   expect(screen.getByLabelText("Shoes, The red ones, 412.3 km")).toBeOnTheScreen();
 });
 
 test("a worn item tells its hours", async () => {
   const fetchFn: jest.Mock = answers({ status: 200, body: HELMET });
   await show(fetchFn);
-  expect(await screen.findByText("⛑️ Petzl · 2 h")).toBeOnTheScreen();
+  expect(await screen.findByText("Petzl · 2 h")).toBeOnTheScreen();
 });
 
 test("a touch opens the item, which the others can report", async () => {

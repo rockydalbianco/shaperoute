@@ -10,9 +10,11 @@ import { color } from "../theme/tokens";
 import { ConversationScreen } from "./ConversationScreen";
 import { MessagesContext, type MessagesDoor } from "./messagesDoor";
 
-// The small things of the chat (TASK-458): one's own bubbles in the app's
-// yellow, the user's choice, with what they carry on a neutral plate; and a
-// conversation with nothing in it yet, which offers three ways to begin.
+// The small things of the chat (TASK-458): one's own bubbles in the green
+// of «Messages» (TASK-523 F3a, the user's choice 21; they were the app's
+// yellow), with what they carry on a neutral plate, and «Send» in the same
+// green; and a conversation with nothing in it yet, which offers three ways
+// to begin.
 
 const URL = "http://api";
 const signedIn: AccountState = { status: "signedIn", session: session as Session };
@@ -62,15 +64,15 @@ function colours(bubble: ReturnType<typeof screen.getByLabelText>) {
   };
 }
 
-test("one's own bubble is yellow with dark words, the other's stays neutral", async () => {
+test("one's own bubble is green with words in the page's colour, the other's stays neutral", async () => {
   const page = { ...(messagesExample as MessagesPage), next: null };
   const [theirs, mine] = page.messages;
   await open(page);
   await screen.findByText(mine.text);
 
   const own = colours(screen.getByLabelText(/^You: Hi! Is the heart/));
-  expect(own.ground).toBe(color.accent);
-  // A full face, not glass (ADR-0403, beside ADR-0383): the yellow itself,
+  expect(own.ground).toBe(color.section.messages);
+  // A full face, not glass (ADR-0403, beside ADR-0383): the green itself,
   // opaque, with no veil, no relief and no shadow of its own, so it is the
   // same with «Reduce transparency» and «Increase contrast».
   expect(own.ground).toMatch(/^#[0-9A-F]{6}$/i);
@@ -80,19 +82,31 @@ test("one's own bubble is yellow with dark words, the other's stays neutral", as
   expect(face.opacity).toBeUndefined();
   expect(face.boxShadow).toBeUndefined();
   expect(face.borderColor).toBeUndefined();
-  // The words and the time: both read on the yellow, in every tone.
+  // The words and the time: both read on the green, in every tone
+  // (`BubbleColours.test.tsx`).
   expect(own.texts.length).toBeGreaterThanOrEqual(1);
-  expect(new Set(own.texts)).toEqual(new Set([color.onAccent]));
+  expect(new Set(own.texts)).toEqual(new Set([color.background]));
 
   const other = colours(screen.getByLabelText(/^Yes, but the bridge/));
   expect(other.ground).toBe(color.surface);
   expect(StyleSheet.flatten(screen.getByText(theirs.text).props.style).color).toBe(
     color.text,
   );
-  expect(other.texts).not.toContain(color.onAccent);
+  expect(other.texts).not.toContain(color.background);
 });
 
-test("what one's own message carries sits on a neutral plate, not on the yellow", async () => {
+test("«Send» is filled with the same green, its word in the page's colour", async () => {
+  await open({ ...(messagesExample as MessagesPage), next: null });
+  const send = await screen.findByRole("button", { name: "Send" });
+  expect(StyleSheet.flatten(send.props.style).backgroundColor).toBe(
+    color.section.messages,
+  );
+  expect(StyleSheet.flatten(within(send).getByText("Send").props.style).color).toBe(
+    color.background,
+  );
+});
+
+test("what one's own message carries sits on a neutral plate, not on the green", async () => {
   // The other's message carries a post, one's own a post gone since.
   const page = { ...postExample, next: null } as unknown as MessagesPage;
   await open(page);

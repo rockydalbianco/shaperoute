@@ -1,7 +1,7 @@
 /* The watch's texts (TASK-370), written by apps/mobile/scripts/watch-texts.sh
    from src/watch/watchTexts.ts: do not change them here. */
 
-"Get ready" = "Préparez-vous";
+"Get ready" = "Prépare-toi";
 "Pause" = "Pause";
 "Resume" = "Reprendre";
 "Paused" = "En pause";
@@ -20,15 +20,26 @@
 "Done" = "Terminé";
 "Run without a route" = "Courir sans parcours";
 "Routes" = "Parcours";
-"Send a route from MuW on your iPhone" = "Envoyez un parcours depuis MuW sur l'iPhone";
+"Send a route from MuW on your iPhone" = "Envoie un parcours depuis MuW sur l'iPhone";
 "Favorites" = "Favoris";
 "Off route" = "Hors parcours";
 "Arrived" = "Arrivée";
-"Reach the route to start" = "Rejoignez le parcours pour démarrer";
+"Reach the route to start" = "Rejoins le parcours pour démarrer";
 "To the {letter}" = "Vers le {letter}";
 "Next part" = "Partie suivante";
 "Elev. gain" = "Dénivelé";
 "Avg heart rate" = "FC moyenne";
+"Speed now" = "Vitesse";
+"Avg speed" = "Vit. moy.";
+"Top speed" = "Vitesse max";
+"Waves" = "Vagues";
+"Longest wave" = "Plus longue vague";
+"Heart rate" = "Fréquence cardiaque";
+"Zone 1 Recovery" = "Zone 1 Récupération";
+"Zone 2 Endurance" = "Zone 2 Endurance";
+"Zone 3 Tempo" = "Zone 3 Tempo";
+"Zone 4 Threshold" = "Zone 4 Seuil";
+"Zone 5 Max" = "Zone 5 Maximum";
 "Run" = "Course";
 "Bike" = "Vélo";
 "Paddle" = "Pagaie";
@@ -40,10 +51,29 @@
 "Wheelchair & stroller" = "Fauteuil et poussette";
 "Walk" = "Marche";
 "Gravel" = "Gravel";
+"E-bike" = "E-bike";
 "Ski" = "Ski";
 "Cross-country ski" = "Ski de fond";
 "Ski touring" = "Ski de randonnée";
 "Paragliding" = "Parapente";
 "Mountaineering" = "Alpinisme";
+"Sailing" = "Voile";
+"Windsurf" = "Planche à voile";
+"Kitesurf" = "Kitesurf";
+"Surf" = "Surf";
+"Football@@sport" = "Football";
+"Five-a-side" = "Foot à 5";
+"Basketball" = "Basket";
+"Golf" = "Golf";
+"Tennis" = "Tennis";
+"Padel" = "Padel";
 "Gym" = "Salle de sport";
 "Stretching" = "Étirements";
+"Yoga" = "Yoga";
+"Head out" = "Pars";
+"Turn left" = "Tourne à gauche";
+"Turn right" = "Tourne à droite";
+"Turn sharp left" = "Tourne fortement à gauche";
+"Turn sharp right" = "Tourne fortement à droite";
+"Continue straight" = "Continue tout droit";
+"Make a U-turn" = "Fais demi-tour";

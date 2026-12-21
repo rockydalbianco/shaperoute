@@ -1,0 +1,25 @@
+// The phone's side of the Wear OS link (TASK-527 part A3, ADR-0423): an Expo
+// module, Android only. Not in apps/mobile/modules/, so autolinking does not
+// see it and the Android fingerprint of 1.2.0 stays as it is: it joins the
+// build with the Wear build, through plugins/withWearApp.js.
+
+plugins {
+    id 'com.android.library'
+    id 'expo-module-gradle-plugin'
+}
+
+group = 'app.getmuw.wearlink'
+version = '0.1.0'
+
+android {
+    namespace "app.getmuw.wearlink"
+    sourceSets {
+        // The paths and capabilities, shared with the watch app.
+        main.java.srcDirs += '../protocol'
+    }
+}
+
+dependencies {
+    // Approved by the user on 2026-12-01 (TASK-527 choice 2).
+    implementation 'com.google.android.gms:play-services-wearable:19.0.0'
+}

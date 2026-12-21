@@ -2,7 +2,7 @@ import type { GymExercises } from "@shaperoute/shared-types";
 
 import { sportPaceLabel } from "../activities/activityText";
 import type { ElevationPoint, RunSplit, RunStats } from "../api/runStats";
-import { t } from "../i18n";
+import { decimal, t } from "../i18n";
 import { CLIMB_STEP_M } from "../navigation/runMetrics";
 import { findProfile } from "../sports";
 import { temperatureLabel } from "../ski/ResortWeather";
@@ -15,8 +15,11 @@ import {
   paceLabel,
   runDistanceLabel,
 } from "../units/format";
+import { clockText } from "../units/duration";
 import { speedIn, speedUnit } from "../units/runFormat";
 import { appUnits, type Units } from "../units/units";
+import { inKnots, inNauticalMiles } from "../water/waterSport";
+import { averageKnotsLabel, nauticalMilesLabel } from "../water/waterUnits";
 import type { ShownPost } from "./feedPosts";
 import { gymPostEnergy, postEnergy } from "./postEnergy";
 
@@ -87,11 +90,7 @@ export const MIN_COLUMN = 0.06;
 
 /** "28:10", "1:02:03": a time as a watch shows it. */
 export function clockLabel(seconds: number): string {
-  const whole = Math.max(0, Math.round(seconds));
-  const h = Math.floor(whole / 3600);
-  const m = Math.floor((whole % 3600) / 60);
-  const s = String(whole % 60).padStart(2, "0");
-  return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${s}` : `${m}:${s}`;
+  return clockText(seconds);
 }
 
 /** "18.4 km/h", "11.4 mph"; none for a way too short to tell. */
@@ -99,7 +98,7 @@ export function speedLabel(metres: number, ms: number, units: Units): string | n
   if (metres < MIN_PACE_M || ms <= 0) {
     return null;
   }
-  return `${speedIn(metres, ms, units).toFixed(1)} ${speedUnit(units)}`;
+  return `${decimal(speedIn(metres, ms, units))} ${speedUnit(units)}`;
 }
 
 /** "5:12 /km": the pace of `seconds` over `metres`, per unit of `units`. */
@@ -188,7 +187,10 @@ export function summaryRows(
   const ms = seconds * 1000;
   const rate =
     metrics.rate === "speed"
-      ? speedLabel(metres, ms, units)
+      ? // In knots under sail, on a windsurf, with a kite (TASK-533 part B).
+        inKnots(post.drawing.activity)
+        ? averageKnotsLabel(metres, ms)
+        : speedLabel(metres, ms, units)
       : metrics.rate === "pace"
         ? // On the water its own pace, per 500 m or 100 m; a kilometre's
           // or a mile's otherwise.
@@ -211,7 +213,13 @@ export function summaryRows(
   const split = stats?.flight_split ?? null;
   const rows: (PostRow | null)[] = [
     metrics.distance && metres > 0
-      ? { label: t("Distance"), value: runDistanceLabel(metres, units) }
+      ? {
+          label: t("Distance"),
+          // A boat's in nautical miles.
+          value: inNauticalMiles(post.drawing.activity)
+            ? nauticalMilesLabel(metres)
+            : runDistanceLabel(metres, units),
+        }
       : null,
     seconds > 0 ? { label: t("Time"), value: clockLabel(seconds) } : null,
     split === null
@@ -264,7 +272,7 @@ export function splitsSection(
     const partial = split.partial_m != null;
     const metres = split.partial_m ?? metresPer(units);
     return {
-      label: partial ? (metres / metresPer(units)).toFixed(2) : String(split.n),
+      label: partial ? decimal(metres / metresPer(units), 2) : String(split.n),
       pace: splitPace(split.seconds, metres, units),
       share: quickest / perUnitS(split, units),
       fastest: split === fastest,

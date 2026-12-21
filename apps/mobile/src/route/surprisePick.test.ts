@@ -2,6 +2,7 @@ import { type Activity, ACTIVITIES, SHAPES } from "@shaperoute/shared-types";
 
 import { profileOf } from "../sports";
 import { APP_DISTANCE_LIMITS_KM } from "./distance";
+import { HIDDEN_SHAPES, PROPOSED_SHAPES } from "./proposedShapes";
 import {
   BIKE_SHAPES,
   hasSurprise,
@@ -260,7 +261,7 @@ test("no pick is outside what «Draw» offers for the sport", () => {
   );
   for (const activity of SURPRISED) {
     const [lowest, highest] = APP_DISTANCE_LIMITS_KM[activity];
-    const shapes = profileOf(activity).shapes ?? SHAPES;
+    const shapes = profileOf(activity).shapes ?? PROPOSED_SHAPES;
     const picks = [...nearbyPicks(activity, all), ...sparePicks(activity)];
     expect(picks.length).toBeGreaterThan(0);
     for (const pick of picks) {
@@ -285,6 +286,19 @@ test("the spare shapes are shapes of the catalogue, each once", () => {
     expect(new Set(list).size).toBe(list.length);
     for (const shape of list) {
       expect(SHAPES).toContain(shape);
+    }
+  }
+});
+
+// TASK-551 (ADR-0434): a surprise never asks for a shape no longer proposed.
+test("no surprise is a shape the app no longer proposes", () => {
+  const nearby: NearbyRoute[] = HIDDEN_SHAPES.map((shape) => ({
+    shape,
+    distance_m: 5000,
+  }));
+  for (const activity of SURPRISED) {
+    for (const pick of [...nearbyPicks(activity, nearby), ...sparePicks(activity)]) {
+      expect(HIDDEN_SHAPES).not.toContain(pick.shape);
     }
   }
 });

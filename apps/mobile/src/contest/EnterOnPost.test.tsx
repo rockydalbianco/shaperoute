@@ -20,6 +20,10 @@ import { FollowsContext } from "../social/followsDoor";
 import { forgetContest, keptContest, setContest } from "./contestKept";
 import { EnterOnPost } from "./EnterOnPost";
 
+// Contests on, as before TASK-578 turned them off (contestsOn.ts): these
+// tests say what a contest shows. Off is in contest/contestsOff.test.tsx.
+jest.mock("./contestsOn", () => ({ CONTESTS_ON: true }));
+
 jest.mock("expo-file-system", () => {
   const files = new Map<string, string>();
   class File {

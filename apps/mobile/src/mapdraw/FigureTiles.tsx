@@ -1,7 +1,8 @@
-import { type Shape, SHAPES } from "@shaperoute/shared-types";
+import type { Shape } from "@shaperoute/shared-types";
 import { Image, Pressable, ScrollView, StyleSheet, Text } from "react-native";
 
 import { t } from "../i18n";
+import { proposedWith } from "../route/proposedShapes";
 import { SAMPLE_PICTURES } from "../route/samplePictures";
 import { ShapeGlyph } from "../route/ShapeGlyph";
 import { shapeName } from "../route/shapeWords";
@@ -22,7 +23,7 @@ type Props = {
   /** The ready-made pictures after the shapes; none on the water. */
   pictures?: boolean;
   /** The shapes of the sport (TASK-414: a wheelchair's four); every shape
-   * of the catalogue when not said. */
+   * the app proposes when not said (TASK-551). */
   shapes?: readonly Shape[];
   /** «+ photo» first, a picture of the phone: only on the map to draw on. */
   onPhoto?: () => void;
@@ -41,7 +42,7 @@ export function FigureTiles({
   chosen,
   onChoose,
   pictures = true,
-  shapes = SHAPES,
+  shapes: own,
   onPhoto,
   photoBusy = false,
   testID,
@@ -64,7 +65,7 @@ export function FigureTiles({
           <Text style={styles.photoText}>{t("+ photo")}</Text>
         </Pressable>
       )}
-      {shapes.map((shape) => {
+      {proposedWith(chosen.shape, own).map((shape) => {
         const selected = shape === chosen.shape;
         return (
           <Pressable

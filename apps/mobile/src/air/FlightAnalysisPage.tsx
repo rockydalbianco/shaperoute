@@ -12,7 +12,7 @@ import {
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
 import { activityKey } from "../activities/activityKey";
-import { t } from "../i18n";
+import { decimal, t } from "../i18n";
 import { Tile } from "../screens/RunPanel";
 import {
   color,
@@ -25,6 +25,7 @@ import {
   tracking,
 } from "../theme/tokens";
 import { appUnits } from "../units/units";
+import { AnalysisMap } from "./AnalysisMap";
 import { FlightCharts, varioColour } from "./FlightCharts";
 import { FlightExport } from "./FlightExport";
 import { analysisOf, type FlightAnalysis as Analysis } from "./flightAnalysis";
@@ -54,8 +55,8 @@ import { type XcScore, xcScoreOf } from "./xcScore";
  * of altitude, vario and speed with one cursor; the «XC score» with its
  * line «Calculated on your phone · not an official score»; «Thermals» and
  * «Glides»; «Same takeoff», when two other flights kept on this phone began
- * within 500 m; «Export IGC» and «Export GPX». The map of the replay comes
- * over the charts in F3c.
+ * within 500 m; «Export IGC» and «Export GPX». Over the charts, the map of
+ * the flight in 3D with its replay (F3c, `AnalysisMap`): the same cursor.
  *
  * A flight saved before this version has no copy on the phone, only its
  * points: its XC score alone, and the line that says which flights have
@@ -88,7 +89,7 @@ type Props = {
 
 /** "84.37" points, as the rules round them. */
 export function pointsText(points: number | null): string {
-  return points === null || !Number.isFinite(points) ? NO_VALUE : points.toFixed(2);
+  return points === null || !Number.isFinite(points) ? NO_VALUE : decimal(points, 2);
 }
 
 /** «FAI triangle · closed · 42.18 km». */
@@ -99,7 +100,7 @@ export function xcKindText(xc: XcScore): string {
       : xc.kind === "flat"
         ? t("Flat triangle")
         : t("FAI triangle");
-  return [kind, xc.closed ? t("closed") : null, `${xc.distanceKm.toFixed(2)} km`]
+  return [kind, xc.closed ? t("closed") : null, `${decimal(xc.distanceKm, 2)} km`]
     .filter((part): part is string => part !== null)
     .join(" · ");
 }
@@ -438,6 +439,16 @@ export function FlightAnalysisPage({
             <>
               {analysis !== null && (
                 <View style={styles.section}>
+                  {fixes !== null && (
+                    <AnalysisMap
+                      fixes={fixes}
+                      thermals={analysis.thermals}
+                      xc={shown.xc}
+                      varioUnit={units.vario}
+                      cursorMs={cursorMs}
+                      onCursor={setCursorMs}
+                    />
+                  )}
                   <FlightCharts
                     samples={analysis.samples}
                     units={units}

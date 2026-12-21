@@ -4,9 +4,19 @@
     "xc_skiing",
     "ski_touring",
     "paragliding",
-    "alpinism"
+    "alpinism",
+    "sailing",
+    "windsurfing",
+    "kitesurfing",
+    "surfing",
+    "football",
+    "futsal",
+    "basketball",
+    "golf",
+    "tennis",
+    "padel"
   ],
-  "trackless_activities": ["gym", "stretching"],
+  "trackless_activities": ["gym", "stretching", "yoga"],
   "run_activities": [
     "running",
     "cycling",
@@ -19,12 +29,24 @@
     "wheelchair",
     "walking",
     "gravel_biking",
+    "e_biking",
     "skiing",
     "xc_skiing",
     "ski_touring",
     "paragliding",
     "alpinism",
+    "sailing",
+    "windsurfing",
+    "kitesurfing",
+    "surfing",
+    "football",
+    "futsal",
+    "basketball",
+    "golf",
+    "tennis",
+    "padel",
     "gym",
-    "stretching"
+    "stretching",
+    "yoga"
   ]
 }

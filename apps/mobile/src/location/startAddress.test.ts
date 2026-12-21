@@ -1,12 +1,7 @@
 import type { LatLon } from "@shaperoute/shared-types";
 import { act, renderHook } from "@testing-library/react-native";
 
-import {
-  type Address,
-  addressLine,
-  metresBetween,
-  useStartAddress,
-} from "./startAddress";
+import { type Address, addressLine, useStartAddress } from "./startAddress";
 
 jest.mock("expo-location", () => ({ reverseGeocodeAsync: jest.fn() }));
 
@@ -38,10 +33,6 @@ test("without a street, the place's name; without a town, the district", () => {
   expect(addressLine({ ...empty, name: "12", city: "Trento" })).toBe("Trento");
   expect(addressLine({ ...empty, street: "Trento", city: "Trento" })).toBe("Trento");
   expect(addressLine(empty)).toBeNull();
-});
-
-test("metres between two close points", () => {
-  expect(metresBetween([46.0, 11.0], [46.001, 11.0])).toBeCloseTo(111, 0);
 });
 
 const levico: LatLon = [46.0122, 11.2986];

@@ -1,5 +1,6 @@
 import { Platform, TurboModuleRegistry } from "react-native";
 
+import { phoneWakesFor, WATER_ON_WATCH } from "./waterOnWatch";
 import { WATCH_SPORTS } from "./watchSports";
 
 type AppleLibrary = typeof import("@kingstinct/react-native-healthkit");
@@ -31,10 +32,14 @@ export type WakeModule = {
 export type WatchWaker = (activity: string) => Promise<boolean>;
 
 /** The configuration of `activity`; none for a sport the watch does not
- * offer (the open-water swim, a newer phone's). */
-export function wakeConfiguration(activity: string): WakeConfiguration | null {
+ * offer (the open-water swim, a newer phone's), nor for the water sports
+ * until the watch build that knows them (`WATER_ON_WATCH`, TASK-533 F2). */
+export function wakeConfiguration(
+  activity: string,
+  waterOn: boolean = WATER_ON_WATCH,
+): WakeConfiguration | null {
   const sport = WATCH_SPORTS.find((each) => each.activity === activity);
-  if (sport === undefined || !sport.onWatch) {
+  if (sport === undefined || !phoneWakesFor(sport, waterOn)) {
     return null;
   }
   return {

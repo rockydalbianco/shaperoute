@@ -1,7 +1,15 @@
 import { fireEvent, render, screen, within } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
 
-import { ALL_SPORTS, loadSport, saveSport, SPORTS, type SportOption } from "./sport";
+import { t } from "../i18n";
+import {
+  ALL_SPORTS,
+  loadSport,
+  saveSport,
+  SPORTS,
+  shownSports,
+  type SportOption,
+} from "./sport";
 import { SportButton } from "./SportButton";
 import {
   headerHang,
@@ -55,7 +63,15 @@ test("the panel has a title, a «Close», and the sports by family, in order", a
   expect(screen.getByText("Sport")).toBeOnTheScreen();
   expect(screen.getByRole("button", { name: "Close" })).toBeOnTheScreen();
   const titles = screen.getAllByRole("header").map((h) => h.props.children);
-  expect(titles).toEqual(["On foot", "On wheels", "On the water", "On snow", "Other"]);
+  // «Food» is last: «Nutrition» is not a sport (TASK-489, on since 2026-12-02).
+  expect(titles).toEqual([
+    "On foot",
+    "On wheels",
+    "On the water",
+    "On snow",
+    "Other",
+    "Food",
+  ]);
   const foot = within(screen.getByTestId("sport-family-foot"));
   expect(foot.getByRole("radio", { name: "Walk" })).toBeOnTheScreen();
   expect(foot.getByRole("radio", { name: "Run" })).toBeChecked();
@@ -134,11 +150,13 @@ test("the dark around the panel closes it and changes nothing", async () => {
   expect(saveSport).not.toHaveBeenCalled();
 });
 
-test("every sport of the app has a family other than «Other» but gym, paragliding, stretching", () => {
+test("every sport of the app has a family other than «Other» but gym, paragliding, stretching, yoga", () => {
   const groups = groupSports(SPORTS);
   const other = groups.find((g) => g.family === "other")?.sports.map((s) => s.id) ?? [];
   expect(
-    other.every((id) => id === "gym" || id === "paragliding" || id === "stretch"),
+    other.every(
+      (id) => id === "gym" || id === "paragliding" || id === "stretch" || id === "yoga",
+    ),
   ).toBe(true);
   expect(groups.flatMap((g) => g.sports)).toHaveLength(SPORTS.length);
 });
@@ -173,11 +191,12 @@ test("VoiceOver reads each tile's name and state, never the emoji alone", async 
     const tile = screen.getByTestId(`sport-tile-${option.id}`);
     if (option.ready) {
       expect(tile.props.accessibilityRole).toBe("radio");
-      expect(tile.props.accessibilityLabel).toBe(option.name);
+      expect(tile.props.accessibilityLabel).toBe(t(option.name));
       expect(tile.props.accessibilityState).toEqual({ checked: option.id === "run" });
     } else {
       expect(tile.props.accessible).toBe(true);
-      expect(tile.props.accessibilityLabel).toBe(`${option.name}, coming soon`);
+      // «Football@@sport» is read «Football» (TASK-552).
+      expect(tile.props.accessibilityLabel).toBe(`${t(option.name)}, coming soon`);
     }
   }
   // The family titles are headers, the panel a group of radios.
@@ -189,14 +208,30 @@ test("on a common phone the sports' rows fit the panel; what does not, scrolls",
   // TASK-512 (the 11-23 try-out: «Gym» two scrolls down). iPhone 13–16:
   // 390 × 844, the header's button 47 from the top, a bottom inset of 34.
   const max = panelMaxHeight(844, headerHang(47), 34);
-  const rows = groupSports(SPORTS).reduce(
-    (sum, g) => sum + Math.ceil(g.sports.length / PER_ROW),
-    0,
-  );
-  // Seven rows of three in place of nine of two.
-  expect(rows).toBe(7);
-  const tiles = rows * tileHeight(tileWidth(390));
-  expect(tiles).toBeLessThan(max);
+  const rowsOf = (sports: readonly SportOption[]) =>
+    groupSports(sports).reduce(
+      (sum, g) => sum + Math.ceil(g.sports.length / PER_ROW),
+      0,
+    );
+  const row = tileHeight(tileWidth(390));
+  // Nine rows of three in place of twelve of two: what a store build shows.
+  // Eight fitted until the four water sports came beside the paddle and the
+  // swim (TASK-533 part B3): now the last row, yoga, the fourth of «Other»
+  // where the user keeps it (TASK-531 part B4, «Sì, lì va bene»), is the one
+  // that scrolls; with the families' titles and «Food» the panel scrolled
+  // there already.
+  const store = rowsOf(shownSports(ALL_SPORTS, true));
+  expect(store).toBe(9);
+  expect((store - 1) * row).toBeLessThan(max);
+  // A try-out build shows the six field sports too, «Soon» (TASK-552 part
+  // B1): two rows of «On the field» more, which scroll as the last one did.
+  const rows = rowsOf(SPORTS);
+  expect(rows).toBe(11);
+  expect(
+    groupSports(SPORTS)
+      .at(-1)
+      ?.sports.map((option) => option.id),
+  ).toEqual(["gym", "paragliding", "stretch", "yoga"]);
   await render(<SportButton />);
   await open();
   const panel = StyleSheet.flatten(

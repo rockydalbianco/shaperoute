@@ -2,6 +2,7 @@ import type { Group } from "@shaperoute/shared-types";
 import { Image, StyleSheet, Text, View } from "react-native";
 
 import { tPlural } from "../i18n";
+import { SportIcon } from "../sportSigns/SportIcon";
 import {
   color,
   fontSize,
@@ -11,7 +12,8 @@ import {
   space,
 } from "../theme/tokens";
 import { Tap } from "../ui/Tap";
-import { groupIcon, groupPhotoUri, sportsLabel } from "./groupText";
+import { GroupSports } from "./GroupSports";
+import { groupIcon, groupPhotoUri } from "./groupText";
 
 /** The side of a group's picture on a card and on its page. */
 export const CARD_PHOTO = MIN_TAP_SIZE;
@@ -44,7 +46,11 @@ export function GroupPicture({
   }
   return (
     <View style={[styles.picture, styles.icon, side]} testID="group-icon">
-      <Text style={{ fontSize: Math.round(size * 0.5) }}>{groupIcon(group)}</Text>
+      <SportIcon
+        activity={groupIcon(group)}
+        size={Math.round(size * 0.5)}
+        tint={color.textMuted}
+      />
     </View>
   );
 }
@@ -66,9 +72,13 @@ export function GroupCard({ group, onOpen }: { group: Group; onOpen: () => void 
         <Text style={styles.name} numberOfLines={1}>
           {group.name}
         </Text>
-        <Text style={styles.facts} numberOfLines={1}>
-          {sportsLabel(group.sports)}
-        </Text>
+        <GroupSports
+          sports={group.sports}
+          textStyle={styles.facts}
+          tint={color.textMuted}
+          size={fontSize.small}
+          oneLine
+        />
         <Text style={styles.facts} numberOfLines={1}>
           {group.city} · {tPlural(group.members, "{count} member", "{count} members")}
         </Text>

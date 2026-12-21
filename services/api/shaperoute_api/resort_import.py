@@ -11,12 +11,17 @@ once a season, by hand, saying who it is:
         https://tiles.openskimap.org/geojson/ski_areas.geojson
     python -m shaperoute_api.resort_import --geojson ski_areas.geojson
 
-Kept: the areas that are operating, have downhill pistes and a name. The
-others (closed or planned, cross-country only, without a name) are left
-out and counted. The format of the file is not promised stable: a field the
-import needs that is missing, or of another kind, stops it with the field's
-name, before anything is written. The writing is one transaction: every
-resort or none.
+Kept: the areas that are operating, have downhill pistes and a name. Since
+TASK-549 part C (ADR-0433) also those without a status that have lifts and
+downhill pistes, and those without a name that have at least
+MIN_LIFTS_UNNAMED lifts, named after their town: the source's, else
+Geoapify's reverse geocoding (GEOAPIFY_API_KEY, as the runs' places), asked
+for the area's centre only, to about a kilometre. Without the key or a town
+they stay out. The others (closed or planned, cross-country only) are left
+out and counted. The import writes each name folded too, for the search.
+The format of the file is not promised stable: a field the import needs
+that is missing, or of another kind, stops it with the field's name, before
+anything is written. The writing is one transaction: every resort or none.
 """
 
 from __future__ import annotations
@@ -24,7 +29,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -35,6 +40,11 @@ from shaperoute_api.ski_resorts import Resort, delete_missing, save_resorts
 
 MAX_NAME = 120
 MAX_WEBSITE = 300
+# An area without a name is kept with at least this many lifts (TASK-549 C).
+MIN_LIFTS_UNNAMED = 3
+
+# The name of the town at (lat, lon), or None.
+PlaceOf = Callable[[tuple[float, float]], str | None]
 
 
 class FormatError(ValueError):
@@ -45,20 +55,29 @@ class FormatError(ValueError):
 class Read:
     resorts: list[Resort]
     left_out: int
+    # Of `resorts` (TASK-549 C): named after their town, kept without status.
+    by_town: int = 0
+    without_status: int = 0
 
 
-def resorts_of(features: Iterable[Mapping[str, Any]]) -> Read:
+def resorts_of(
+    features: Iterable[Mapping[str, Any]], place_of: PlaceOf | None = None
+) -> Read:
     """The resorts of the features of `ski_areas.geojson`, in their order;
-    FormatError at the first feature the import cannot read."""
+    FormatError at the first feature the import cannot read. `place_of`
+    names an area without a name whose source has no town for it."""
     kept: list[Resort] = []
-    left_out = 0
+    left_out = by_town = without_status = 0
     for n, feature in enumerate(features):
-        resort = _Reader(feature, n).resort()
+        reader = _Reader(feature, n)
+        resort = reader.resort(place_of)
         if resort is None:
             left_out += 1
-        else:
-            kept.append(resort)
-    return Read(kept, left_out)
+            continue
+        kept.append(resort)
+        by_town += reader.why == "by town"
+        without_status += reader.why == "without status"
+    return Read(kept, left_out, by_town, without_status)
 
 
 class _Reader:
@@ -68,6 +87,9 @@ class _Reader:
     def __init__(self, feature: object, n: int) -> None:
         self.feature = feature
         self.n = n
+        # Why a kept resort is one since TASK-549 C: "by town",
+        # "without status", or "" as before.
+        self.why = ""
 
     def fail(self, field: str, what: str) -> FormatError:
         ident = ""
@@ -107,18 +129,19 @@ class _Reader:
             raise self.fail(".".join(path), f"is not {_kind_name(kind)}")
         return found
 
-    def resort(self) -> Resort | None:
+    def resort(self, place_of: PlaceOf | None = None) -> Resort | None:
+        """The resort, or None for an area left out. `place_of`: the name of
+        the town at a centre, for an area without a name (TASK-549 C)."""
+        self.why = ""
         props = self.get(self.feature, ["properties"], Mapping)
         ident = self.get(props, ["id"], (str, int))
         status = self.optional(props, ["status"], str)
         activities = self.get(props, ["activities"], list)
         name = short_name(self.optional(props, ["name"], str) or "")
-        if status != "operating" or "downhill" not in activities or not name:
+        if status not in ("operating", None) or "downhill" not in activities:
             return None
-        geometry = self.get(self.feature, ["geometry"], Mapping)
-        kind = self.get(geometry, ["type"], str)
-        coordinates = self.get(geometry, ["coordinates"], list)
-        lon, lat = self._center(props, kind, coordinates)
+        if not name and status is None:
+            return None
         stats = self.get(props, ["statistics"], Mapping)
         by_type = self.get(stats, ["lifts", "byType"], Mapping)
         lifts = 0
@@ -130,10 +153,31 @@ class _Reader:
         for difficulty in downhill:
             km = self.get(downhill, [difficulty, "lengthInKm"], (int, float))
             by_difficulty[difficulty] = float(km)
+        # Without a status: kept when it has lifts and downhill pistes.
+        if status is None and (lifts == 0 or sum(by_difficulty.values()) <= 0):
+            return None
+        # Without a name: kept with MIN_LIFTS_UNNAMED lifts, as its town.
+        if not name and lifts < MIN_LIFTS_UNNAMED:
+            return None
+        geometry = self.get(self.feature, ["geometry"], Mapping)
+        kind = self.get(geometry, ["type"], str)
+        coordinates = self.get(geometry, ["coordinates"], list)
+        lon, lat = self._center(props, kind, coordinates)
         places = self.optional(props, ["places"], list) or []
         place = places[0] if places and isinstance(places[0], Mapping) else {}
         country = place.get("iso3166_1Alpha2")
         region = self.optional(place, ["localized", "en", "region"], str)
+        if not name:
+            town = self.optional(place, ["localized", "en", "locality"], str)
+            if not town and place_of is not None:
+                # Only the centre of the area goes to the service.
+                town = place_of((lat, lon))
+            name = short_name(town or "")
+            if not name:
+                return None
+            self.why = "by town"
+        elif status is None:
+            self.why = "without status"
         return Resort(
             id=str(ident),
             name=name,
@@ -269,7 +313,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         if not isinstance(body, Mapping) or not isinstance(body.get("features"), list):
             raise FormatError("features is missing")
-        read = resorts_of(body["features"])
+        # Here, not at the top: the runs' module, for its town names.
+        from shaperoute_api.activities import PlaceNames
+
+        read = resorts_of(body["features"], PlaceNames.from_env().name_of)
     except FormatError as exc:
         print(
             f"{args.geojson}: the format changed, nothing written: {exc}",
@@ -281,7 +328,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         saved = save_resorts(conn, read.resorts, datetime.now(UTC))
         kept = [r.id for r in read.resorts]
         removed = delete_missing(conn, kept) if args.clean else 0
-    print(f"Saved {saved} ski resorts, left out {read.left_out}, removed {removed}")
+    print(
+        f"Saved {saved} ski resorts, left out {read.left_out}, removed {removed}"
+        f" ({read.by_town} named after their town,"
+        f" {read.without_status} without a status)"
+    )
     return 0
 
 

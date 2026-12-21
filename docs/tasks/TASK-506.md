@@ -7,6 +7,7 @@ allenamento con «Questa settimana: 1 di 3 fatti»; un piano nuovo di sola
 palestra, la Palestra già scelta; i segni degli sport dal menu degli sport
 e un solo giallo. Resta l'OTA di produzione (Coordinatore, col sì
 dell'utente) e la prova sul telefono
+**OTA**: uscito. Tutto il codice del task è dentro l'OTA 28 di produzione (2026-12-01, da `601160d9`, sulla 1.2.0; visto su EAS il 2026-12-02): dove più sotto si legge che l'OTA resta da fare, vale questa riga.
 **Fase**: 5 · **Branch**: `feat/TASK-506-a-plan-table` (A), poi un branch
 da `main` per B e per C
 **Dipende da**: TASK-433 (schede guidate, ADR-0360), TASK-488 (la scheda si

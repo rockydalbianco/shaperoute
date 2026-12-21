@@ -49,9 +49,12 @@ function resort(
 }
 
 beforeEach(() => {
-  const file = new File(Paths.document, SKI_DAY_FILE);
-  if (file.exists) {
-    file.delete();
+  // The file and the copy it is written through (TASK-566).
+  for (const name of [SKI_DAY_FILE, `${SKI_DAY_FILE}.copy`]) {
+    const file = new File(Paths.document, name);
+    if (file.exists) {
+      file.delete();
+    }
   }
 });
 
@@ -74,6 +77,10 @@ test("a resort kept for the day is not looked for again", async () => {
   const locate = jest.fn(async () => HERE);
   await render(resort(fetchFn, locate));
   expect(screen.getByText("Passo Nevoso")).toBeOnTheScreen();
+  // The day keeps the id and the name: MuW's sign beside it (TASK-549 F1).
+  expect(
+    screen.getByTestId(`resort-sign-${PASSO.id}`, { includeHiddenElements: true }),
+  ).toBeTruthy();
   await act(async () => {});
   expect(locate).not.toHaveBeenCalled();
   expect(fetchFn.mock.calls[0][0]).toBe(`${API}/ski-resorts/${PASSO.id}/weather`);

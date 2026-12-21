@@ -8,11 +8,14 @@
 import type { Session } from "@shaperoute/shared-types";
 import session from "@shaperoute/shared-types/fixtures/session.json";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 
 import { ActivitiesContext, type ActivitiesDoor } from "../activities/activitiesDoor";
 import { answers } from "../account/testing";
 import type { HealthPhone } from "../health/healthPhone";
 import { FollowsContext, type FollowsDoor } from "../social/followsDoor";
+import { color } from "../theme/tokens";
+import { tintOver } from "../ui/tint";
 import { keepPace, loadPoolChoice } from "./poolChoice";
 import { poolToSend } from "./poolOutbox";
 import { loadPoolSwim } from "./poolStore";
@@ -251,4 +254,48 @@ test("«Discard» asks first, then forgets the swim", async () => {
   await fireEvent.press(screen.getByTestId("pool-discard-sure"));
   expect(screen.queryByTestId("pool-end")).toBeNull();
   expect(loadPoolSwim()).toBeNull();
+});
+
+// In the pool's turquoise (TASK-523 part G3, ADR-0417): the sign in a
+// square of it, the time or the lengths in its hero card, the numbers under
+// its veil; «Pause», «Stop» and «Save» as before.
+function backgroundOf(testID: string): unknown {
+  const node = screen.getByTestId(testID, { includeHiddenElements: true });
+  return StyleSheet.flatten(node.props.style).backgroundColor;
+}
+
+test("while swimming, the time, lengths and calories are in a turquoise card", async () => {
+  await show();
+  await act(async () => startPoolSwim(25));
+  await wait(10 * MIN);
+  const pool = color.sport.pool;
+  expect(backgroundOf("pool-swim-square")).toBe(pool);
+  expect(backgroundOf("pool-swim-hero")).toBe(tintOver(pool, color.surface));
+  expect(screen.getByTestId("pool-swim-hero")).toContainElement(
+    screen.getByTestId("pool-clock"),
+  );
+  expect(screen.getByTestId("pool-swim-hero")).toContainElement(
+    screen.getByTestId("pool-live-lengths"),
+  );
+  expect(screen.getByTestId("pool-pause")).toBeOnTheScreen();
+});
+
+test("at the end, the lengths in the turquoise card and the numbers under its veil", async () => {
+  await show();
+  await act(async () => startPoolSwim(25));
+  await wait(40 * MIN);
+  await stop();
+  const pool = color.sport.pool;
+  expect(backgroundOf("pool-end-square")).toBe(pool);
+  expect(backgroundOf("pool-end-hero")).toBe(tintOver(pool, color.surface));
+  const hero = screen.getByTestId("pool-end-hero");
+  expect(hero).toContainElement(screen.getByTestId("pool-lengths"));
+  expect(hero).toContainElement(screen.getByTestId("pool-fewer"));
+  // Each number on a tile under the veil, read once, whole.
+  const tile = screen.getByLabelText("Distance: 2000 m");
+  expect(StyleSheet.flatten(tile.props.style).backgroundColor).toBe(
+    tintOver(pool, color.background),
+  );
+  expect(screen.getByLabelText("Time: 40:00")).toBeOnTheScreen();
+  expect(screen.queryByText("Lengths")).toBeNull();
 });

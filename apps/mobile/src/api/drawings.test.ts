@@ -1,3 +1,4 @@
+import communityRecipes from "@shaperoute/shared-types/fixtures/community-recipes.json";
 import drawing from "@shaperoute/shared-types/fixtures/drawing.json";
 import detail from "@shaperoute/shared-types/fixtures/drawing-details.json";
 import photoRequest from "@shaperoute/shared-types/fixtures/drawing-photo-request.json";
@@ -340,6 +341,33 @@ test("a post of photos only, without a run, is read with no activity (TASK-312 C
   // Only a post of photos only: a run's drawing with no activity is not one.
   expect(isDrawing({ ...listed, activity: null, source: "photos" })).toBe(true);
   expect(isDrawing({ ...listed, activity: null, source: "file" })).toBe(false);
+});
+
+test("a member's recipe posted, without a run, is read with no activity (TASK-564)", () => {
+  // As GET /drawings/{id} answers it: no run, so no activity, and the
+  // recipe with its photos.
+  const recipe = {
+    ...structuredClone(drawingDetailsPhotos),
+    title: null,
+    description: null,
+    source: "recipe",
+    activity: null,
+    recipe: structuredClone(communityRecipes.recipes[0].recipe),
+  };
+  expect(isDrawingDetail(recipe)).toBe(true);
+  expect("activity" in recipe).toBe(false);
+  expect(recipe.recipe.name).toBe("Lemon risotto");
+  const listed = structuredClone(drawings.drawings[0]);
+  expect(isDrawing({ ...listed, activity: null, source: "recipe" })).toBe(true);
+  // A source this app does not know, with no activity, is still refused.
+  expect(isDrawing({ ...listed, activity: null, source: "poem" })).toBe(false);
+  expect(
+    isDrawingDetail({
+      ...structuredClone(drawingDetailsPhotos),
+      activity: null,
+      source: "poem",
+    }),
+  ).toBe(false);
 });
 
 test("a profile page with a day on the snow comes whole", async () => {

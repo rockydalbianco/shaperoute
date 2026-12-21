@@ -21,6 +21,7 @@ import { isFeedPage } from "../api/feed";
 import { isPeoplePage } from "../api/follows";
 import { isPerson } from "../api/people";
 import { nearParams } from "../places/photon";
+import { isRecord } from "../api/guards";
 
 /**
  * The groups of the API (TASK-495 part A, docs/API.md «Groups»), read
@@ -33,10 +34,6 @@ type Options = { fetchFn?: typeof fetch; key?: string | null };
 const ACCESSES: readonly GroupAccess[] = ["public", "request", "invite"];
 const ROLES: readonly GroupRole[] = ["admin", "coadmin", "member"];
 const MES: readonly GroupMe[] = [...ROLES, "requested", "invited", "none"];
-
-function isRecord(body: unknown): body is Record<string, unknown> {
-  return typeof body === "object" && body !== null && !Array.isArray(body);
-}
 
 function isPoint(value: unknown): boolean {
   return (
@@ -126,6 +123,10 @@ function personPath(id: string, list: string, publicId: string, tail = ""): stri
 function paged(base: string, cursor: string | null): string {
   return cursor === null ? base : `${base}&cursor=${encodeURIComponent(cursor)}`;
 }
+
+/** A page of a group's lists: 20 unless asked for fewer (TASK-537, O13:
+ * the group's page shows 5 members and only counts the requests). */
+export const GROUP_PAGE_SIZE = 20;
 
 /** POST /groups: the one who creates it is its admin. */
 export function createGroup(
@@ -260,17 +261,18 @@ export function setGroupMuted(
   );
 }
 
-/** GET /groups/{id}/members: members only, 20 a page. */
+/** GET /groups/{id}/members: members only, `limit` a page. */
 export function fetchGroupMembers(
   baseUrl: string,
   token: string,
   id: string,
   cursor: string | null = null,
   options: Options = {},
+  limit: number = GROUP_PAGE_SIZE,
 ): Promise<AccountOutcome<GroupMembersPage>> {
   return ask(
     baseUrl,
-    paged(path(id, "/members?limit=20"), cursor),
+    paged(path(id, `/members?limit=${limit}`), cursor),
     { method: "GET", token },
     isGroupMembersPage,
     options,
@@ -312,17 +314,19 @@ export function setGroupRole(
   );
 }
 
-/** GET /groups/{id}/requests: who asked to join, the first first. */
+/** GET /groups/{id}/requests: who asked to join, the first first; `total`
+ * says how many in all, whatever the `limit`. */
 export function fetchGroupRequests(
   baseUrl: string,
   token: string,
   id: string,
   cursor: string | null = null,
   options: Options = {},
+  limit: number = GROUP_PAGE_SIZE,
 ): Promise<AccountOutcome<PeoplePage>> {
   return ask(
     baseUrl,
-    paged(path(id, "/requests?limit=20"), cursor),
+    paged(path(id, `/requests?limit=${limit}`), cursor),
     { method: "GET", token },
     isPeoplePage,
     options,
@@ -414,17 +418,23 @@ export function fetchMyGroups(
 
 /**
  * GET /groups/{id}/activity: the members' posts in the group's sports, as
- * a page of «Feed». An API without it says 404: no activity shown.
+ * a page of «Feed»: the API's page, or `limit` (the group's page shows 3,
+ * TASK-537), from `cursor`. An API without it says 404: no activity shown.
  */
 export function fetchGroupActivity(
   baseUrl: string,
   token: string,
   id: string,
   options: Options = {},
+  page: { limit?: number; cursor?: string | null } = {},
 ): Promise<AccountOutcome<FeedPage>> {
+  const query = [
+    page.limit === undefined ? null : `limit=${page.limit}`,
+    page.cursor == null ? null : `cursor=${encodeURIComponent(page.cursor)}`,
+  ].filter((part) => part !== null);
   return ask(
     baseUrl,
-    path(id, "/activity"),
+    path(id, query.length === 0 ? "/activity" : `/activity?${query.join("&")}`),
     { method: "GET", token },
     isFeedPage,
     options,

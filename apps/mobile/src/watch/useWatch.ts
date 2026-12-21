@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Platform } from "react-native";
 
 import {
   pauseRun,
@@ -46,9 +47,11 @@ let watchRecorded = false;
  * Whether the watch recorded the last run: then it saves the workout in
  * Apple Health itself, and the phone does not write it again (one
  * activity, one workout, TASK-321). Until the next run's countdown.
+ * Only the Apple Watch does: a Wear OS watch (TASK-527, ADR-0423 point 6)
+ * does not write Health Connect, so on Android the phone writes it.
  */
 export function watchSavesWorkout(): boolean {
-  return watchRecorded;
+  return Platform.OS === "ios" && watchRecorded;
 }
 
 export type FollowWatch = {

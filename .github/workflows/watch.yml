@@ -28,12 +28,17 @@ concurrency:
   group: watch-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
 
+# The workflow's token only reads (TASK-577): no step writes to the
+# repository.
+permissions:
+  contents: read
+
 jobs:
   watch-core:
     runs-on: macos-15
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Swift
         run: swift --version

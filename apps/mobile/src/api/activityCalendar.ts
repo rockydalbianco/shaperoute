@@ -7,6 +7,7 @@ import type {
 } from "@shaperoute/shared-types";
 
 import { type AccountOutcome, ask } from "./accounts";
+import { isNonNegativeNumber } from "./guards";
 
 /**
  * The calendar of all one's own activities (TASK-462, ADR-0372, docs/API.md
@@ -20,10 +21,6 @@ import { type AccountOutcome, ask } from "./accounts";
 type Options = { fetchFn?: typeof fetch; key?: string | null };
 
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
-
-function isNumber(value: unknown): value is number {
-  return typeof value === "number" && Number.isFinite(value) && value >= 0;
-}
 
 function isText(value: unknown): value is string | null {
   return value === null || typeof value === "string";
@@ -39,9 +36,9 @@ export function isCalendarActivity(body: unknown): body is CalendarActivity {
     typeof one.activity === "string" &&
     typeof one.started_at === "string" &&
     !Number.isNaN(new Date(one.started_at).getTime()) &&
-    isNumber(one.distance_m) &&
-    isNumber(one.duration_s) &&
-    (one.kcal === null || isNumber(one.kcal)) &&
+    isNonNegativeNumber(one.distance_m) &&
+    isNonNegativeNumber(one.duration_s) &&
+    (one.kcal === null || isNonNegativeNumber(one.kcal)) &&
     typeof one.tracked === "boolean" &&
     isText(one.shape) &&
     isText(one.word) &&
@@ -73,9 +70,9 @@ function isCalendarMonth(body: unknown): body is CalendarMonth {
   return (
     typeof month === "string" &&
     MONTH.test(month) &&
-    isNumber(count) &&
-    isNumber(distance_m) &&
-    isNumber(duration_s)
+    isNonNegativeNumber(count) &&
+    isNonNegativeNumber(distance_m) &&
+    isNonNegativeNumber(duration_s)
   );
 }
 
@@ -90,9 +87,9 @@ export function isActivityCalendar(body: unknown): body is ActivityCalendar {
     MONTH.test(month) &&
     typeof tz === "string" &&
     (sport === null || typeof sport === "string") &&
-    isNumber(count) &&
-    isNumber(distance_m) &&
-    isNumber(duration_s) &&
+    isNonNegativeNumber(count) &&
+    isNonNegativeNumber(distance_m) &&
+    isNonNegativeNumber(duration_s) &&
     Array.isArray(days) &&
     days.every(isCalendarDay) &&
     Array.isArray(trend) &&

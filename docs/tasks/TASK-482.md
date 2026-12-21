@@ -143,6 +143,56 @@ Parte C, metà Android (#1436): `site/.well-known/assetlinks.json` (nuovo),
 Parte D (bozza #1461): `apps/mobile/app.json`,
 `apps/mobile/__tests__/postLinkConfig.test.ts` (nuovo).
 
+Parte E1 (#2335): `services/api/shaperoute_api/drawings.py`,
+`post_links.py` (commento), `tests/test_post_links_on.py` (nuovo),
+`tests/test_post_links.py`, `tests/test_drawings.py`, `tests/test_feed.py`,
+`packages/shared-types/src/index.ts`, otto esempi in `fixtures/`,
+`packages/shared-types/test/post-links-on.test.ts` (nuovo), `docs/API.md`.
+
+Parte E2: `site/p/texts.js`, `site/p/index.html`, `site/p/post.js`,
+`site/tests/post.test.mjs`,
+`docs/SITO.md`, questo file.
+
+## Parte E — «Share link» su ogni post (2026-12-17)
+
+L'utente il 2026-12-17: «quando condivido un post di un amico dalla home fa
+schifo… dev'esserci il link per entrare nell'app al post». Sul post di un
+amico «Share» aveva spesso solo «Send to a friend»: il link esisteva solo
+per i post «Everyone» con una linea. Scelta **A** («Sì, A»): «Share link» su
+ogni post che chi legge vede (anche «Followers» e senza linea: palestra,
+yoga, sonno, sci); nell'app il link apre il post a chi può vederlo; sul web
+un post non pubblico non mostra niente; «Links to my posts» spento = nessun
+link, anche per gli amici. Il Coordinatore l'ha messa qui come parte E,
+ADR-0391 con una precisazione. Non scelto ora: foto e video modificabili
+dei post altrui (rovescerebbe la scelta di TASK-355).
+
+- **E1, server**: `post_links_on` accanto a `linkable` in quello che un
+  iscritto vede di un disegno (`drawings.POST_LINKS_ON_SQL`); `GET /post` e
+  `LINKABLE_SQL` invariati; il `404` è identico, corpo e intestazioni, per
+  ogni post senza pagina e per un id che non c'è.
+- **E2, sito**: la pagina del link dice la stessa frase per un post non
+  pubblico, cancellato, inesistente o un indirizzo senza id; una sola
+  richiesta all'API, nessuna per l'indirizzo senza id. Testi approvati
+  dall'utente il 2026-12-17 («Approvo così»):
+
+  | | `gone` |
+  |---|---|
+  | en | «This post opens in the MuW app, if it's shared with you.» |
+  | it | «Questo post si apre nell'app MuW, se è condiviso con te.» |
+  | de | «Dieser Beitrag öffnet sich in der MuW-App, wenn er mit dir geteilt wurde.» |
+  | fr | «Cette publication s'ouvre dans l'app MuW, si elle est partagée avec toi.» |
+  | es | «Esta publicación se abre en la app MuW, si se ha compartido contigo.» |
+
+  Anteprima nelle chat, uguale per ogni post (solo inglese): og:title
+  «A post on MuW», og:description «Open the link to see it in MuW.».
+  Nessun pulsante nuovo: su iPhone c'è la barra di Safari, su Android il
+  link verificato apre l'app. La barra di Safari tiene il link del post
+  anche quando la pagina non lo mostra (prima `putAppBar(null)` al `404`):
+  dipende solo da un id valido, mai dalla risposta dell'API (sì del
+  Coordinatore a `site/p/post.js`).
+- **E3, app**: «Share link» quando `linkable` o `post_links_on`; un link a
+  un post che chi legge non vede mostra il «non disponibile» di oggi.
+
 ## Fuori scope
 
 - Un «Copy link» vero (vuole `expo-clipboard`, una dipendenza nativa): con

@@ -1,3 +1,4 @@
+import { walkFixes } from "./growingTrack";
 import { stepAt, type Track } from "./trackRecorder";
 
 /**
@@ -12,20 +13,36 @@ import { stepAt, type Track } from "./trackRecorder";
  * pauses left out. One that ends between two fixes ends in proportion.
  */
 export function unitTimesMs(track: Track, unitM: number): number[] {
-  const times: number[] = [];
-  let metres = 0;
-  let ms = 0;
-  for (let i = 1; i < track.fixes.length; i += 1) {
-    const step = stepAt(track, i);
-    while (step.metres > 0 && metres + step.metres >= (times.length + 1) * unitM) {
-      const share = ((times.length + 1) * unitM - metres) / step.metres;
-      times.push(ms + share * step.ms);
-    }
-    metres += step.metres;
-    ms += step.ms;
-  }
-  return times;
+  // Each fix of a run once, not once per fix (TASK-504): the walk goes on
+  // from the fix it reached.
+  const walked = walkFixes(
+    track,
+    `unitTimes:${unitM}`,
+    (): UnitWalk => ({ times: [], metres: 0, ms: 0 }),
+    (walk, i) => {
+      if (i === 0) {
+        return;
+      }
+      const step = stepAt(track, i);
+      const { times } = walk;
+      while (
+        step.metres > 0 &&
+        walk.metres + step.metres >= (times.length + 1) * unitM
+      ) {
+        const share = ((times.length + 1) * unitM - walk.metres) / step.metres;
+        times.push(walk.ms + share * step.ms);
+      }
+      walk.metres += step.metres;
+      walk.ms += step.ms;
+    },
+  );
+  // A copy: the walk's own list goes on growing with the run.
+  return walked.times.slice();
 }
+
+/** How far `unitTimesMs` got: the times so far, the metres and the time
+ * of the run up to the last fix walked. */
+type UnitWalk = { times: number[]; metres: number; ms: number };
 
 /**
  * The time of the run at the end of each whole kilometre, in milliseconds
@@ -87,23 +104,30 @@ export const CLIMB_STEP_M = 3;
  * phone gave no height.
  */
 export function climbM(track: Track): number | null {
-  let from: number | null = null;
-  let climbed = 0;
-  for (const fix of track.fixes) {
-    const height = fix.altitudeM;
-    if (height === undefined || height === null || !Number.isFinite(height)) {
-      continue;
-    }
-    if (from === null) {
-      from = height;
-    } else if (height - from >= CLIMB_STEP_M) {
-      climbed += height - from;
-      from = height;
-    } else if (from - height >= CLIMB_STEP_M) {
-      from = height;
-    }
-  }
+  // Added up fix by fix as the run goes (TASK-504), not walked again.
+  const { from, climbed } = walkFixes(
+    track,
+    "climb",
+    (): ClimbWalk => ({ from: null, climbed: 0 }),
+    (walk, i) => {
+      const height = track.fixes[i].altitudeM;
+      if (height === undefined || height === null || !Number.isFinite(height)) {
+        return;
+      }
+      if (walk.from === null) {
+        walk.from = height;
+      } else if (height - walk.from >= CLIMB_STEP_M) {
+        walk.climbed += height - walk.from;
+        walk.from = height;
+      } else if (walk.from - height >= CLIMB_STEP_M) {
+        walk.from = height;
+      }
+    },
+  );
   return from === null ? null : climbed;
 }
+
+/** How far `climbM` got: the last height that counted, the metres so far. */
+type ClimbWalk = { from: number | null; climbed: number };
 
 // The energy of an activity is in `../body/energy` (TASK-374, ADR-0318).

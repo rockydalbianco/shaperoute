@@ -13,6 +13,7 @@ aggiunte in `main` (#1328, #1332, #1336; vedi il registro). **Resta** (vedi
 dato al Coordinatore; la prova dell'utente sul telefono; la parte F, con
 una build nativa
 **Prova sul telefono**: fatta dall'utente il 2026-11-26, prova generale sull'OTA 25: «ok».
+**OTA**: uscito. Tutto il codice del task è dentro l'OTA 28 di produzione (2026-12-01, da `601160d9`, sulla 1.2.0; visto su EAS il 2026-12-02): dove più sotto si legge che l'OTA resta da fare, vale questa riga.
 **Fase**: 5 · **Branch**: una PR per parte, tutte unite; l'ultimo
 `feat/TASK-455-e-share-link`
 **Dipende da**: —

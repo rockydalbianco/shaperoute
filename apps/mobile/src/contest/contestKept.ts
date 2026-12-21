@@ -3,6 +3,7 @@ import { File, Paths } from "expo-file-system";
 import { useSyncExternalStore } from "react";
 
 import { fetchContest, isContest, noContest, themedOf } from "./contestApi";
+import { CONTESTS_ON } from "./contestsOn";
 
 /**
  * The contest on this phone (TASK-299 part B, ADR-0260; docs/CONCORSI.md
@@ -72,8 +73,11 @@ let loaded = false;
 let current: KeptContest | null = null;
 const listeners = new Set<() => void>();
 
-/** The contest as the app knows it now. */
+/** The contest as the app knows it now: none while contests are off. */
 export function keptContest(): KeptContest | null {
+  if (!CONTESTS_ON) {
+    return null;
+  }
   if (!loaded) {
     current = loadContest();
     loaded = true;
@@ -158,7 +162,7 @@ let askedWith: string | null = null;
  * (`account` is its `public_id`), and keeps what it says: a contest, or
  * none. An API that cannot be reached, or answers something else, changes
  * nothing; nor does an answer that came after a newer request. Never
- * throws.
+ * throws. While contests are off nothing is asked.
  */
 export async function refreshContest(
   baseUrl: string | null,
@@ -166,7 +170,7 @@ export async function refreshContest(
   account: string | null,
   options: Options = {},
 ): Promise<void> {
-  if (baseUrl === null) {
+  if (baseUrl === null || !CONTESTS_ON) {
     return;
   }
   const request = ++asking;

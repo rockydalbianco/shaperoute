@@ -1,7 +1,7 @@
 import type { PoolSwimRequest } from "@shaperoute/shared-types";
 
 import type { DrawingChoice } from "../api/drawings";
-import { keptList } from "../storage/keptList";
+import { waitingList, type WaitingKept } from "../storage/waitingList";
 
 /**
  * The swims in a pool saved and not on the API yet (TASK-400 part B), in a
@@ -12,7 +12,8 @@ import { keptList } from "../storage/keptList";
 
 export const POOL_OUTBOX_FILE = "pool-outbox.json";
 
-/** The swims of one account the phone holds, as for the workouts. */
+/** The swims of one account the phone holds to send, as for the workouts;
+ * those the API refused do not count (TASK-572). */
 export const MAX_POOL_WAITING = 20;
 
 export type PoolWaiting = {
@@ -47,34 +48,23 @@ function isPoolWaiting(value: unknown): value is PoolWaiting {
   );
 }
 
-const kept = keptList(POOL_OUTBOX_FILE, isPoolWaiting);
+const kept = waitingList(POOL_OUTBOX_FILE, isPoolWaiting, MAX_POOL_WAITING);
 
 export function loadPoolOutbox(): PoolWaiting[] {
   return kept.load();
 }
 
 /** What keepPoolWaiting did, as keepGymWaiting. */
-export type PoolKept = "kept" | "full" | "not_written";
+export type PoolKept = WaitingKept;
 
 /** Adds `swim` to the file, once. */
 export function keepPoolWaiting(swim: PoolWaiting): PoolKept {
-  const list = kept.load();
-  if (list.some((item) => item.key === swim.key && item.owner === swim.owner)) {
-    return "kept";
-  }
-  if (list.filter((item) => item.owner === swim.owner).length >= MAX_POOL_WAITING) {
-    return "full";
-  }
-  return kept.save([...list, swim]) ? "kept" : "not_written";
+  return kept.keep(swim);
 }
 
 /** Takes the swim `key` of `owner` out of the file. */
 export function stopPoolWaiting(owner: number, key: string): void {
-  const list = kept.load();
-  const next = list.filter((item) => !(item.key === key && item.owner === owner));
-  if (next.length !== list.length) {
-    kept.save(next);
-  }
+  kept.stop(owner, key);
 }
 
 /** Marks the swim `key` of `owner` as one the API will not take. */
@@ -83,28 +73,17 @@ export function refusePoolWaiting(
   key: string,
   refused: { code: string; message: string },
 ): void {
-  const list = kept.load();
-  kept.save(
-    list.map((item) =>
-      item.key === key && item.owner === owner ? { ...item, refused } : item,
-    ),
-  );
+  kept.refuse(owner, key, refused);
 }
 
 /** The swims of `owner` still to send, the oldest first. */
 export function poolToSend(owner: number): PoolWaiting[] {
-  return kept
-    .load()
-    .filter((item) => item.owner === owner && item.refused === undefined);
+  return kept.toSend(owner);
 }
 
 /** Takes every swim of `owner` out of the file: they are not of the
  * account signed in (account/phoneOwners.ts, TASK-507), or the account is
  * deleted. Those of the other accounts stay. */
 export function forgetPoolOf(owner: number): void {
-  const list = kept.load();
-  const next = list.filter((item) => item.owner !== owner);
-  if (next.length !== list.length) {
-    kept.save(next);
-  }
+  kept.forgetOf(owner);
 }

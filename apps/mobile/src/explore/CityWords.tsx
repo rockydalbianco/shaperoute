@@ -1,13 +1,14 @@
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 
 import { t } from "../i18n";
-import { color, fontSize, fontWeight, space } from "../theme/tokens";
+import { color, space } from "../theme/tokens";
 import { distanceLabel } from "../units/format";
 import { useUnits } from "../units/useUnits";
 import { shownWords, type WordExample } from "./exampleRoutes";
 import { cityName, type RecommendedRoute } from "./recommendedRoutes";
 import { CARD_SHARE } from "./RecommendedRow";
 import { CardMapsCredit, RouteCard } from "./RouteCard";
+import { SectionHeader } from "../ui/SectionHeader";
 
 type Props = {
   words: WordExample[];
@@ -36,7 +37,7 @@ export function CityWords({ words, width, onOpen, credit }: Props) {
   const card = Math.round(width * CARD_SHARE);
   return (
     <View style={styles.section}>
-      <Text style={styles.label}>{t("WORDS")}</Text>
+      <SectionHeader title={t("WORDS")} colour={color.section.explore} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false}>
         <View style={styles.row}>
           {shown.map((example) => {
@@ -82,13 +83,6 @@ export function CityWords({ words, width, onOpen, credit }: Props) {
 const styles = StyleSheet.create({
   section: {
     gap: space.sm,
-  },
-  // As the label of «NEARBY TOWNS».
-  label: {
-    color: color.textMuted,
-    fontSize: fontSize.label,
-    fontWeight: fontWeight.semibold,
-    letterSpacing: 1.2,
   },
   row: {
     flexDirection: "row",

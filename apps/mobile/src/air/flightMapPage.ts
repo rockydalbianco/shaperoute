@@ -1,13 +1,9 @@
 import type { Language } from "../i18n/languages";
 import { kindLayers, PITCH_3D, TERRAIN_SPEC, withKinds } from "../map/mapKindStyle";
-import {
-  MAPLIBRE_CSS_SRI,
-  MAPLIBRE_CSS_URL,
-  MAPLIBRE_JS_SRI,
-  MAPLIBRE_JS_URL,
-} from "../map/mapPage";
+import { MAPLIBRE_SCRIPT_SLOT, MAPLIBRE_STYLE_SLOT } from "../map/mapPage";
 import { LABEL_FONT, mapStyleFor } from "../map/mapStyle";
 import { type Palette, vario } from "../theme/tokens";
+import { toScript } from "../ui/toScript";
 
 /**
  * The flight map's page (TASK-479 part A1, ADR-0388): MapLibre in a
@@ -20,18 +16,24 @@ import { type Palette, vario } from "../theme/tokens";
  * - the camera on the pilot, turned the way they fly («Heading up», the
  *   course of the last 5 s, held while circling) or north up;
  * - the airspaces of the pilot's file near them (part E2): see-through
- *   volumes on the hills in 3D, outlines on the plain map.
+ *   volumes on the hills in 3D, outlines on the plain map;
+ * - «My thermals» (TASK-625): the thermals of the pilot's past flights as
+ *   dots in the colour of their climb, under the track; a dot touched is
+ *   told (`thermal`, its index) and the app writes its line.
  *
  * The map follows: it does not pan under a finger, it only zooms with two.
  * The phone calls `window.flight.*`; the page tells `ready`, `loaded`,
- * `error`, and every 5 s the frames a second the map drew (`fps`), to
- * measure what the 3D costs.
+ * `error`, and, in development only, every 5 s the frames a second the
+ * map drew (`fps`), to measure what the 3D costs (TASK-534 part B: in the
+ * app it counted every frame for no one).
  */
 
 /** Where a flight map starts: some kilometres around. */
 export const FLIGHT_ZOOM = 13;
-/** How long the camera takes to reach the pilot's new place, ms. */
-export const FOLLOW_MS = 900;
+/** How long the camera takes to reach the pilot's new place, ms: short, as
+ * the run's map (TASK-496), so the map does not draw frames the whole time
+ * between two places a second apart (TASK-534 part B; it was 900). */
+export const FOLLOW_MS = 250;
 /** The frames are counted over this long, ms. */
 export const FPS_EVERY_MS = 5_000;
 export const TRACK_WIDTH = 4;
@@ -48,6 +50,9 @@ export const PRESS_SLOP_PX = 12;
 export const WIND_BESIDE_PX: readonly [number, number] = [-64, 44];
 /** How see-through the next cylinder of the task is. */
 export const TASK_FILL_OPACITY = 0.15;
+/** A dot of «My thermals» (TASK-625): its radius, px, and how see-through. */
+export const THERMAL_DOT_PX = 7;
+export const THERMAL_DOT_OPACITY = 0.85;
 
 /** The scale of the climb: m/s and its colour, from the tokens. */
 export const VARIO_STOPS: readonly [number, string][] = [
@@ -58,11 +63,38 @@ export const VARIO_STOPS: readonly [number, string][] = [
   [3, vario.climbStrong],
 ];
 
-function toScript(value: unknown): string {
-  return JSON.stringify(value).replace(/</g, "\\u003c");
-}
+/** The frames the map drew a second, told every few seconds: what the hills
+ * in 3D cost while the camera follows. Only in a page built with `fps`. */
+const FPS_SCRIPT = `
+  // The frames the map drew a second, told every few seconds: what the
+  // hills in 3D cost while the camera follows.
+  var frames = 0;
+  var since = Date.now();
+  if (typeof map !== "undefined") {
+    map.on("render", function () {
+      frames += 1;
+    });
+  }
+  setInterval(function () {
+    var now = Date.now();
+    if (now > since) {
+      post({ type: "fps", fps: Math.round((frames * 1000) / (now - since)) });
+    }
+    frames = 0;
+    since = now;
+  }, ${FPS_EVERY_MS});
+`;
 
-export function buildFlightMapPage(palette: Palette, language: Language): string {
+export type FlightMapPageOptions = {
+  /** Count the frames and tell them (`fps`): in development only. */
+  fps?: boolean;
+};
+
+export function buildFlightMapPage(
+  palette: Palette,
+  language: Language,
+  { fps = false }: FlightMapPageOptions = {},
+): string {
   const style = withKinds(mapStyleFor(palette, language));
   const layers = kindLayers(style);
   const lineColor = ["interpolate", ["linear"], ["get", "v"], ...VARIO_STOPS.flat()];
@@ -84,7 +116,7 @@ export function buildFlightMapPage(palette: Palette, language: Language): string
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<link rel="stylesheet" href="${MAPLIBRE_CSS_URL}" integrity="${MAPLIBRE_CSS_SRI}" crossorigin="anonymous">
+${MAPLIBRE_STYLE_SLOT}
 <style>
   html, body, #map { margin: 0; width: 100%; height: 100%; background: ${palette.map.background}; }
   .maplibregl-ctrl.maplibregl-ctrl-attrib { font-size: 9px; }
@@ -93,7 +125,7 @@ export function buildFlightMapPage(palette: Palette, language: Language): string
 </head>
 <body>
 <div id="map"></div>
-<script src="${MAPLIBRE_JS_URL}" integrity="${MAPLIBRE_JS_SRI}" crossorigin="anonymous"></script>
+${MAPLIBRE_SCRIPT_SLOT}
 <script>
   var STYLE = ${toScript(style)};
   var LAYERS = ${toScript(layers)};
@@ -250,6 +282,30 @@ export function buildFlightMapPage(palette: Palette, language: Language): string
         },
         "flight-track",
       );
+      // «My thermals» (TASK-625): the past thermals, under the track and the
+      // waypoints; a touch on one tells the app which.
+      map.addSource("flight-thermals", { type: "geojson", data: NONE });
+      map.addLayer(
+        {
+          id: "flight-thermal-dot",
+          type: "circle",
+          source: "flight-thermals",
+          paint: {
+            "circle-radius": ${THERMAL_DOT_PX},
+            "circle-color": ${toScript(lineColor)},
+            "circle-opacity": ${THERMAL_DOT_OPACITY},
+            "circle-stroke-color": ${toScript(palette.background)},
+            "circle-stroke-width": 1.5,
+          },
+        },
+        "flight-track",
+      );
+      map.on("click", "flight-thermal-dot", function (event) {
+        var feature = event.features && event.features[0];
+        if (feature && typeof feature.properties.i === "number") {
+          post({ type: "thermal", index: feature.properties.i });
+        }
+      });
       // The pilot's waypoints (part D5): a turnpoint a filled dot, a
       // landing a ring, each with its name; under the track.
       map.addSource("flight-waypoints", { type: "geojson", data: NONE });
@@ -441,6 +497,13 @@ export function buildFlightMapPage(palette: Palette, language: Language): string
     }
   }
 
+  function setThermals(collection) {
+    var source = map.getSource("flight-thermals");
+    if (source) {
+      source.setData(collection);
+    }
+  }
+
   function setTask(collection) {
     var source = map.getSource("flight-task");
     if (source) {
@@ -468,26 +531,10 @@ export function buildFlightMapPage(palette: Palette, language: Language): string
     setTask: setTask,
     setWaypoints: setWaypoints,
     setWind: setWind,
+    setThermals: setThermals,
   };
 
-  // The frames the map drew a second, told every few seconds: what the
-  // hills in 3D cost while the camera follows.
-  var frames = 0;
-  var since = Date.now();
-  if (typeof map !== "undefined") {
-    map.on("render", function () {
-      frames += 1;
-    });
-  }
-  setInterval(function () {
-    var now = Date.now();
-    if (now > since) {
-      post({ type: "fps", fps: Math.round((frames * 1000) / (now - since)) });
-    }
-    frames = 0;
-    since = now;
-  }, ${FPS_EVERY_MS});
-</script>
+${fps ? FPS_SCRIPT : ""}</script>
 </body>
 </html>`;
 }
@@ -497,7 +544,8 @@ export type FlightMapMessage =
   | { type: "loaded" }
   | { type: "error" }
   | { type: "fps"; fps: number }
-  | { type: "press"; point: [number, number] };
+  | { type: "press"; point: [number, number] }
+  | { type: "thermal"; index: number };
 
 export function parseFlightMapMessage(data: string): FlightMapMessage | null {
   try {
@@ -520,6 +568,14 @@ export function parseFlightMapMessage(data: string): FlightMapMessage | null {
       Math.abs(one.lon) <= 180
     ) {
       return { type: "press", point: [one.lat, one.lon] };
+    }
+    if (
+      one.type === "thermal" &&
+      typeof one.index === "number" &&
+      Number.isInteger(one.index) &&
+      one.index >= 0
+    ) {
+      return { type: "thermal", index: one.index };
     }
     return null;
   } catch {

@@ -26,6 +26,9 @@ import {
 jest.mock("expo-file-system", () => {
   const files = new Map<string, string>();
   const state = { failing: false };
+  // A write that fails after the file was emptied: the app closed by iOS
+  // in between, or the phone full (TASK-566).
+  const failingWrites = new Set<string>();
   class File {
     uri: string;
     constructor(directory: { uri: string }, name: string) {
@@ -41,6 +44,9 @@ jest.mock("expo-file-system", () => {
       files.set(this.uri, "");
     }
     write(text: string): void {
+      if (failingWrites.has(this.uri)) {
+        throw new Error("No space left on device");
+      }
       files.set(this.uri, text);
     }
     textSync(): string {
@@ -50,17 +56,25 @@ jest.mock("expo-file-system", () => {
       files.delete(this.uri);
     }
   }
-  return { File, Paths: { document: { uri: "file:///documents/" } }, files, state };
+  return {
+    File,
+    Paths: { document: { uri: "file:///documents/" } },
+    files,
+    state,
+    failingWrites,
+  };
 });
 
 const disk = jest.requireMock<{
   files: Map<string, string>;
   state: { failing: boolean };
+  failingWrites: Set<string>;
 }>("expo-file-system");
 
 afterEach(() => {
   disk.files.clear();
   disk.state.failing = false;
+  disk.failingWrites.clear();
   setCurrentOwner(null);
   forgetWeighIns();
 });
@@ -209,4 +223,52 @@ test("«Not now» is kept with the day", () => {
   weighInNotNow("2026-11-27");
   expect(appWeighIns().notNow).toBe("2026-11-27");
   expect(loadWeighIns().notNow).toBe("2026-11-27");
+});
+
+// TASK-566: the file is written through a copy beside it.
+const OWN_URI = "file:///documents/weigh-ins.12.json";
+const OWN_COPY_URI = "file:///documents/weigh-ins.json.12.copy";
+
+test("a save cut short after the file was emptied loses no weigh-in", () => {
+  setCurrentOwner(12);
+  expect(saveWeighIns(weighIns(["2026-11-27", 80]))).toBe(true);
+  disk.failingWrites.add(OWN_URI);
+  expect(saveWeighIns(weighIns(["2026-11-27", 80], ["2026-12-04", 79]))).toBe(false);
+  expect(disk.files.get(OWN_URI)).toBe("");
+  // The next opening reads the copy.
+  forgetWeighIns();
+  expect(appWeighIns().entries).toEqual([
+    { day: "2026-11-27", kg: 80 },
+    { day: "2026-12-04", kg: 79 },
+  ]);
+});
+
+test("a copy that could not be written leaves the weigh-ins of before", () => {
+  setCurrentOwner(12);
+  expect(saveWeighIns(weighIns(["2026-11-27", 80]))).toBe(true);
+  disk.failingWrites.add(OWN_COPY_URI);
+  expect(saveWeighIns(weighIns(["2026-11-27", 80], ["2026-12-04", 79]))).toBe(false);
+  forgetWeighIns();
+  expect(appWeighIns().entries).toEqual([{ day: "2026-11-27", kg: 80 }]);
+});
+
+test("a file kept before the copy existed is read whole, and the next save adds the copy", () => {
+  const before = {
+    entries: [
+      { day: "2026-11-02", kg: 81 },
+      { day: "2026-11-16", kg: 80.2 },
+    ],
+    every: 4,
+    notNow: "2026-11-20",
+    goal: { kg: 75, fromKg: 81 },
+    milestones: [78],
+    celebrated: ["milestone-78"],
+  };
+  disk.files.set(OWN_URI, JSON.stringify(before));
+  setCurrentOwner(12);
+  expect(loadWeighIns()).toEqual(before);
+  expect(disk.files.has(OWN_COPY_URI)).toBe(false);
+  writeWeighIn("2026-11-30", 79.8);
+  expect(JSON.parse(disk.files.get(OWN_COPY_URI) ?? "").entries).toHaveLength(3);
+  expect(JSON.parse(disk.files.get(OWN_URI) ?? "").goal).toEqual(before.goal);
 });

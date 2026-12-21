@@ -19,7 +19,17 @@ export const VIDEO_FILE = "MuW-run.mp4";
 export const VIDEO_SILENCE_MS = 20_000;
 
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-const VALUES = new Map(Array.from(ALPHABET, (character, i) => [character, i]));
+/** The value of each character code below 128; NOT_BASE64 for the others.
+ * A table, not a map: the video's pieces are millions of characters
+ * (TASK-538). */
+const NOT_BASE64 = 255;
+const VALUES = (() => {
+  const values = new Uint8Array(128).fill(NOT_BASE64);
+  for (let i = 0; i < ALPHABET.length; i += 1) {
+    values[ALPHABET.charCodeAt(i)] = i;
+  }
+  return values;
+})();
 
 /** The bytes of a base64 text; throws on a character base64 has not. */
 export function bytesOfBase64(text: string): Uint8Array {
@@ -28,12 +38,13 @@ export function bytesOfBase64(text: string): Uint8Array {
   let bits = 0;
   let held = 0;
   let at = 0;
-  for (const character of clean) {
-    const value = VALUES.get(character);
-    if (value === undefined) {
+  for (let i = 0; i < clean.length; i += 1) {
+    const code = clean.charCodeAt(i);
+    const value = code < 128 ? VALUES[code] : NOT_BASE64;
+    if (value === NOT_BASE64) {
       throw new Error("not base64");
     }
-    bits = (bits << 6) | value;
+    bits = ((bits << 6) | value) & 0xffffff;
     held += 6;
     if (held >= 8) {
       held -= 8;

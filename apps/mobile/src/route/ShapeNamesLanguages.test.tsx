@@ -4,8 +4,8 @@ import { fireEvent, render, screen } from "@testing-library/react-native";
 import { saveLanguageChoice } from "../i18n/language";
 import type { Language } from "../i18n/languages";
 import { RouteChoice } from "./RoutePanel";
+import { ShapeGrid } from "./ShapeGrid";
 import { shapeList, shapeName, toShape } from "./shapeWords";
-import { ShapeTiles } from "./ShapeTiles";
 import { checkWord } from "./wordInput";
 
 // The shapes' names in «Draw» in the app's language (TASK-210, part F): on
@@ -39,7 +39,7 @@ test.each([
   [
     "it",
     "cerchio, cuore, stella, ",
-    ", sole, aereo, ancora, testa d'orso, bicicletta, ciliegie, tazzina di caffè, quadrifoglio, torre di Pisa, nota musicale, pera, barca a vela, cigno, mulino a vento, calice, pallone, campana, bastoncino di zucchero, colosseo, cornetto, delfino, cupola, uovo di Pasqua, torre Eiffel, fiore, testa di volpe, regalo, infinito, foglia, lampadina, medaglia, montagna, gufo, lucchetto, simbolo della pace, pinguino, fetta di pizza, racchetta, renna, cappello di Babbo Natale, scooter, sci, fiocco di neve, pupazzo di neve, calza di Natale, fragola, arco di trionfo, coppa, tartaruga o ombrello",
+    ", sole, aereo, ancora, testa d'orso, bicicletta, ciliegie, tazzina di caffè, quadrifoglio, torre di Pisa, nota musicale, pera, barca a vela, cigno, mulino a vento, calice, pallone, bastoncino di zucchero, colosseo, cornetto, delfino, cupola, uovo di Pasqua, torre Eiffel, fiore, regalo, infinito, foglia, lampadina, montagna, gufo, lucchetto, simbolo della pace, pinguino, fetta di pizza, racchetta, renna, cappello di Babbo Natale, scooter, sci, fiocco di neve, pupazzo di neve, calza di Natale, fragola, arco di trionfo, coppa, tartaruga o ombrello",
   ],
   ["es", "círculo, corazón, estrella, ", ", trofeo, tortuga o paraguas"],
   ["fr", "cercle, cœur, étoile, ", ", trophée, tortue ou parapluie"],
@@ -64,7 +64,8 @@ test("the placeholder's shapes are known in every language", () => {
 test("the tiles are in German, and a tap writes the German name in the field", async () => {
   saveLanguageChoice("de");
   const onPick = jest.fn();
-  await render(<ShapeTiles chosen={null} onPick={onPick} />);
+  await render(<ShapeGrid chosen={null} onPick={onPick} />);
+  await fireEvent.press(screen.getByTestId("shape-grid-more"));
   expect(screen.getByText("Herz")).toBeTruthy();
   expect(screen.getByText("Weihnachtsbaum")).toBeTruthy();
   await fireEvent.press(screen.getByLabelText("Hundekopf"));

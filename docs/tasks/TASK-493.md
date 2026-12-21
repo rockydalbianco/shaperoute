@@ -3,6 +3,7 @@
 **Stato**: Done · 2026-11-27 · parti 0, A, B, C e l'accensione in main;
 la parte D (il vento) non è fatta e passa a un task nuovo dopo TASK-479 H
 (vedi «Esito»)
+**OTA**: uscito. Tutto il codice del task è dentro l'OTA 28 di produzione (2026-12-01, da `601160d9`, sulla 1.2.0; visto su EAS il 2026-12-02): dove più sotto si legge che l'OTA resta da fare, vale questa riga.
 **Fase**: 5 · **Branch**: `docs/TASK-493-494-takeoffs-glider-checks` (parte 0),
 `feat/TASK-493-a-flying-sites`, `feat/TASK-493-b-flying-history`,
 `feat/TASK-493-c1-flying-sites-client`, `feat/TASK-493-c-takeoff-map`,

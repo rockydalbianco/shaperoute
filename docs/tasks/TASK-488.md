@@ -4,6 +4,7 @@
 (passo 19); esce col prossimo OTA di produzione, poi la prova sul telefono
 («Uscita e prova»)
 **Prova sul telefono**: fatta dall'utente il 2026-11-26, prova generale sull'OTA 25: «ok».
+**OTA**: uscito. Tutto il codice del task è dentro l'OTA 28 di produzione (2026-12-01, da `601160d9`, sulla 1.2.0; visto su EAS il 2026-12-02): dove più sotto si legge che l'OTA resta da fare, vale questa riga.
 **Fase**: 5 · **Branch**: `feat/TASK-488-a-adapt-server`, `feat/TASK-488-b-adapt-app`
 **Dipende da**: TASK-433 (schede guidate), TASK-452 (corsa su misura), TASK-461 (pianificatore)
 **ADR**: ADR-0396 · numeri dal Coordinatore il 2026-11-22

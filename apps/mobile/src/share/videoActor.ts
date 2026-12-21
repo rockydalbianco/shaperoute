@@ -1,11 +1,5 @@
-import { t } from "../i18n";
 import { MY_IMAGE, myImageForPage } from "./myImage";
-import {
-  base64OfBytes,
-  type Character,
-  characterModel,
-  characterName,
-} from "./videoCharacter";
+import { base64OfBytes, type Character, characterModel } from "./videoCharacter";
 import { prepareCharacterCall, prepareImageCall } from "./videoPage";
 
 /**
@@ -14,12 +8,19 @@ import { prepareCharacterCall, prepareImageCall } from "./videoPage";
  */
 export type Actor = Character | typeof MY_IMAGE;
 
-/** The actor's name, for «Share your run»'s line of the video's choices. */
-export function actorName(actor: Actor | null): string {
-  if (actor === null) {
-    return t("No animal");
+/** The call of each model's bytes, made once (TASK-538): the same bytes
+ * come back for an animal while the app is open, and the preview loads a
+ * page at each new style or animal. */
+const characterCalls = new WeakMap<Uint8Array, string>();
+
+function characterCallOf(model: Uint8Array): string {
+  const kept = characterCalls.get(model);
+  if (kept !== undefined) {
+    return kept;
   }
-  return actor === MY_IMAGE ? t("My image") : characterName(actor);
+  const call = prepareCharacterCall(base64OfBytes(model));
+  characterCalls.set(model, call);
+  return call;
 }
 
 /**
@@ -34,7 +35,7 @@ export async function prepareActorCall(actor: Actor): Promise<string | null> {
       const image = await myImageForPage();
       return image === null ? null : prepareImageCall(image);
     }
-    return prepareCharacterCall(base64OfBytes(await characterModel(actor)));
+    return characterCallOf(await characterModel(actor));
   } catch {
     return null;
   }

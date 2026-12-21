@@ -11,6 +11,7 @@ import { color } from "../theme/tokens";
 import { PostImage, POST_RATIO } from "./PostImage";
 import { lookColours, lookName, POST_LOOKS, type PostLook } from "./postLook";
 import type { PostRun } from "./postRun";
+import { FIRST_STYLE, type PostStyle, styleColours } from "./postStyle";
 import { DAY, NIGHT } from "./videoStyle";
 
 jest.mock("expo-file-system");
@@ -152,5 +153,56 @@ describe("the day of the run on the post", () => {
     expect(bottom).toBeLessThanOrEqual(height * 0.2);
     // And the logo ends over the title.
     expect(heading.top as number).toBeGreaterThan(WIDTH * (0.08 * 0.6 + 0.09));
+  });
+});
+
+describe("the post drawn in a style (TASK-529)", () => {
+  async function styled(postStyle: PostStyle) {
+    await render(
+      <PostImage
+        run={RUN}
+        shown={["distance", "time"]}
+        stickers={[]}
+        width={WIDTH}
+        onMoveSticker={nothing}
+        onRemoveSticker={nothing}
+        look="night"
+        postStyle={postStyle}
+      />,
+    );
+  }
+
+  it("paints the ground, the line and the words of the style, over the look", async () => {
+    const style: PostStyle = { ...FIRST_STYLE, ground: "blue", line: "black" };
+    await styled(style);
+    const colours = styleColours(style);
+    expect(styleOf(screen.getByTestId("post-image")).backgroundColor).toBe(
+      colours.ground,
+    );
+    for (const stroke of screen.getAllByTestId("post-drawing")) {
+      expect(styleOf(stroke).backgroundColor).toBe(colours.line);
+    }
+    expect(styleOf(screen.getByText("My first star")).color).toBe(colours.ink);
+  });
+
+  it("draws «Medium» as thick as the line always was", async () => {
+    await styled(FIRST_STYLE);
+    expect(styleOf(screen.getAllByTestId("post-drawing")[0]).height).toBeCloseTo(
+      WIDTH * 0.02,
+    );
+  });
+
+  it("draws «Thick» thicker", async () => {
+    await styled({ ...FIRST_STYLE, thickness: "thick" });
+    expect(
+      styleOf(screen.getAllByTestId("post-drawing")[0]).height as number,
+    ).toBeGreaterThan(WIDTH * 0.02);
+  });
+
+  it("leaves out the title and the day with «Title» off", async () => {
+    await styled({ ...FIRST_STYLE, title: false });
+    expect(screen.queryByText("My first star")).toBeNull();
+    expect(screen.queryByTestId("post-day")).toBeNull();
+    expect(screen.getByText("Distance")).toBeOnTheScreen();
   });
 });

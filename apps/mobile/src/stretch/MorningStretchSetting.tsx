@@ -20,6 +20,7 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { BackButton } from "../ui/BackButton";
 import { Tap } from "../ui/Tap";
 import {
   AFTER_ALARM_MIN,
@@ -34,6 +35,7 @@ import {
   type Weekday,
 } from "./morning";
 import { MINUTES } from "./routines";
+import { RowIcon } from "../sportSigns/RowIcon";
 
 /** How far a tap on − or + moves the minutes. */
 export const MINUTE_STEP = 5;
@@ -68,10 +70,10 @@ export function MorningStretchSetting({ ask = askPushPermission, notifier }: Pro
         style={styles.row}
         onPress={() => setOpen(true)}
         accessibilityRole="button"
-        // One name for the row: the emoji is not read on its own.
+        // One name for the row: the sign is not read on its own.
         accessibilityLabel={`${t("Morning stretch")}, ${shown}`}
       >
-        <Text style={styles.emoji}>🌅</Text>
+        <RowIcon name="morningStretch" />
         <Text style={styles.rowText}>{t("Morning stretch")}</Text>
         <Text style={styles.value}>{shown}</Text>
       </Tap>
@@ -154,9 +156,7 @@ function Page({
   return (
     <View style={[styles.page, { paddingTop: insets.top }]}>
       <View style={styles.header}>
-        <Tap style={styles.back} onPress={onClose} accessibilityRole="button">
-          <Text style={styles.backText}>{t("Back")}</Text>
-        </Tap>
+        <BackButton onPress={onClose} />
         <Text style={styles.title} accessibilityRole="header">
           {t("Morning stretch")}
         </Text>
@@ -324,9 +324,6 @@ const styles = StyleSheet.create({
   pressed: {
     opacity: 0.6,
   },
-  emoji: {
-    fontSize: fontSize.input + space.xs,
-  },
   rowText: {
     flex: 1,
     color: color.text,
@@ -347,15 +344,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: space.md,
     gap: space.md,
-  },
-  back: {
-    minHeight: MIN_TAP_SIZE,
-    justifyContent: "center",
-  },
-  backText: {
-    color: color.text,
-    fontSize: fontSize.body,
-    fontWeight: fontWeight.semibold,
   },
   title: {
     flex: 1,

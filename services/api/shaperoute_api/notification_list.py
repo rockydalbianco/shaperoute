@@ -33,13 +33,14 @@ the comment.
 from __future__ import annotations
 
 import logging
+import threading
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Annotated, Any, get_args
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, FastAPI, Query, Response
+from fastapi import APIRouter, Depends, FastAPI, Query, Request, Response
 from psycopg.rows import DictRow
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field
@@ -55,15 +56,46 @@ from shaperoute_api.accounts import (
 from shaperoute_api.away_email import language_sql
 from shaperoute_api.db import Database
 from shaperoute_api.drawings import drawing_seen_sql
-from shaperoute_api.follows import PERSON_COLUMNS, PersonBody, _person, apart_sql
+from shaperoute_api.follows import (
+    PersonBody,
+    _person,
+    apart_sql,
+    person_columns,
+    reads_photo_urls,
+)
 from shaperoute_api.push import Kind, PushEvent, data_of, text_of
 from shaperoute_api.reads import EVERYTHING, Reads, Shown
 
 log = logging.getLogger(__name__)
 
-# Every kind push.py tells but the private messages'.
-BELL_KINDS: frozenset[str] = frozenset(get_args(Kind)) - {"message", "message_request"}
+# Every kind push.py tells but the messages', private or of a group's chat
+# (TASK-495 part E), and the list of a food photo (TASK-489 part M, the
+# user's choice of 2026-12-03): the server keeps that list half an hour,
+# and a line of the bell would outlive it. So for the copy of one's data
+# (TASK-574 part A), kept 7 days against the bell's KEPT_DAYS; and for a
+# live cheer and its thanks (TASK-592 part B): who cheered is kept 7 days.
+# Nor «started» (TASK-592 part C): read later, it is no longer true.
+# And «Are you OK?» of the safety check-in (TASK-597, ADR-0463): asked of
+# who is out, now, not a line to find later. The warning, «… is OK» and
+# the request to be a contact are in the bell (part A4, the user's choice
+# of 2026-12-12): a contact who missed the push finds them there.
+BELL_KINDS: frozenset[str] = frozenset(get_args(Kind)) - {
+    "message",
+    "message_request",
+    "group_message",
+    "food_list_ready",
+    "data_copy_ready",
+    "live_cheer",
+    "live_cheer_many",
+    "live_cheer_thanks",
+    "live_started",
+    "safety_check",
+}
 KEPT_DAYS = 90
+# The rows older than KEPT_DAYS go at most this often, not with every row
+# written: a group of up to 300 tells them all at once (TASK-543,
+# ADR-0429). Every reading leaves them out already.
+CLEAN_EVERY = timedelta(minutes=10)
 # The kinds whose event is a comment's: its id is the event's key. A
 # comment and a reply are the row itself, read again for its words; a
 # reaction to a comment is left on that row (TASK-454).
@@ -103,7 +135,21 @@ def extra_of(event: PushEvent) -> dict[str, Any]:
         extra["number"] = event.number
     if event.names is not None:
         extra["names"] = dict(event.names)
-    for name in ("challenge_id", "group_run_id", "contest_id", "gear_id", "group_id"):
+    if event.live_share_id is not None:
+        extra["live_share_id"] = str(event.live_share_id)
+    if event.reason is not None:
+        extra["reason"] = event.reason
+    if event.time is not None:
+        extra["time"] = event.time
+    for name in (
+        "challenge_id",
+        "group_run_id",
+        "contest_id",
+        "gear_id",
+        "group_id",
+        "yoga_class_id",
+        "group_shape_id",
+    ):
         value = getattr(event, name)
         if value is not None:
             extra[name] = str(value)
@@ -172,12 +218,13 @@ def rules_sql(reads: Reads) -> str:
     )
 
 
-def shown_sql(reads: Reads) -> str:
-    """The events rules_sql keeps, with who acted and its picture, for a
-    reaction its kind now, for a comment its text now."""
+def shown_sql(reads: Reads, photo_urls: bool = False) -> str:
+    """The events rules_sql keeps, with who acted and its picture (only the
+    address with `photo_urls`, follows.person_columns), for a reaction its
+    kind now, for a comment its text now."""
     return (
         "SELECT n.id, n.kind, n.drawing_id, n.extra, n.at, n.read_at,"
-        f" {PERSON_COLUMNS}, re.kind AS reaction,"
+        f" {person_columns(photo_urls)}, re.kind AS reaction,"
         " COALESCE(c.text, heart.text) AS comment_text"
         f"{RULES_FROM}"
         " LEFT JOIN profile_photos p ON p.user_id = u.id"
@@ -191,9 +238,9 @@ def shown_sql(reads: Reads) -> str:
     )
 
 
-def page_sql(reads: Reads) -> str:
+def page_sql(reads: Reads, photo_urls: bool = False) -> str:
     return (
-        f"SELECT * FROM ({shown_sql(reads)}) shown"
+        f"SELECT * FROM ({shown_sql(reads, photo_urls)}) shown"
         " WHERE %(before)s::bigint IS NULL OR shown.id < %(before)s"
         " ORDER BY shown.id DESC LIMIT %(limit)s"
     )
@@ -282,6 +329,11 @@ def notification_of(row: Mapping[str, Any], language: Language) -> NotificationB
         contest_id=_uuid(extra.get("contest_id")),
         gear_id=_uuid(extra.get("gear_id")),
         group_id=_uuid(extra.get("group_id")),
+        yoga_class_id=_uuid(extra.get("yoga_class_id")),
+        group_shape_id=_uuid(extra.get("group_shape_id")),
+        live_share_id=_uuid(extra.get("live_share_id")),
+        reason=extra.get("reason"),
+        time=extra.get("time"),
     )
     actor = _person(row)  # type: ignore[arg-type]
     return NotificationBody(
@@ -304,12 +356,25 @@ class NotificationList:
 
     database: Database
     now: Callable[[], datetime]
+    # The app of the request says follows.READS_PHOTO_URLS: who acted has
+    # its picture as an address only, and no JPEG is read (ADR-0440).
+    photo_urls: bool = False
+    # When the rows too old last went, in this process.
+    _cleaned_at: datetime | None = field(default=None, init=False, repr=False)
+    _clean_lock: threading.Lock = field(
+        default_factory=threading.Lock, init=False, repr=False, compare=False
+    )
 
     def record(self, event: PushEvent) -> None:
-        """One event push.py lets through; the rows too old go with it."""
+        """One event push.py lets through; the rows too old go with it, at
+        most once every CLEAN_EVERY."""
         if event.kind not in BELL_KINDS:
             return
         at = self.now()
+        with self._clean_lock:
+            clean = self._cleaned_at is None or at - self._cleaned_at >= CLEAN_EVERY
+            if clean:
+                self._cleaned_at = at
         values = {
             "recipient": event.recipient_id,
             "actor": event.actor_id,
@@ -321,10 +386,11 @@ class NotificationList:
             "at": at,
         }
         with self.database.connect() as conn, conn.transaction():
-            conn.execute(
-                "DELETE FROM notifications WHERE at <= %s",
-                (at - timedelta(days=KEPT_DAYS),),
-            )
+            if clean:
+                conn.execute(
+                    "DELETE FROM notifications WHERE at <= %s",
+                    (at - timedelta(days=KEPT_DAYS),),
+                )
             conn.execute(
                 "DELETE FROM notifications WHERE recipient_id = %(recipient)s"
                 " AND actor_id = %(actor)s AND kind = %(kind)s AND same = %(same)s",
@@ -346,7 +412,9 @@ class NotificationList:
                 f"SELECT {language_sql('u')} AS language FROM users u WHERE u.id = %s",
                 (reader_id,),
             ).fetchone()
-            rows: list[DictRow] = conn.execute(page_sql(reads), params).fetchall()
+            rows: list[DictRow] = conn.execute(
+                page_sql(reads, self.photo_urls), params
+            ).fetchall()
             unread = conn.execute(unread_sql(reads), params).fetchone()
         said: Language = "en" if language is None else language["language"]
         shown = rows[:PAGE_SIZE]
@@ -379,10 +447,12 @@ class NotificationList:
 
 
 def notification_list_of(
+    request: Request,
     accounts: Annotated[Accounts, Depends(accounts_of)],
 ) -> NotificationList:
-    """In the database of the accounts, on the same clock."""
-    return NotificationList(accounts.database, accounts.now)
+    """In the database of the accounts, on the same clock, with what the app
+    of the request reads of the pictures."""
+    return NotificationList(accounts.database, accounts.now, reads_photo_urls(request))
 
 
 Bell = Annotated[NotificationList, Depends(notification_list_of)]

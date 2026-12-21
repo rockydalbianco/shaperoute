@@ -15,15 +15,21 @@ import { readNumber } from "../body/bodyUnits";
 import { gymStyles } from "../gym/gymStyles";
 import { t, tLater } from "../i18n";
 import type { Language } from "../i18n/languages";
+import { keyboardTone } from "../theme/keyboardTone";
 import { color, font, MIN_TAP_SIZE, radius, space } from "../theme/tokens";
 import { SheetModal } from "../ui/SheetModal";
 import { Tap } from "../ui/Tap";
 import { BarcodeStep } from "./BarcodeStep";
 import { foodNameIn, foodTableIn } from "./foodNames";
 import { type Food, kcalOf, searchFoods } from "./foods";
+import type { LocalDay } from "./localDay";
 import { kcalLabel } from "./MealCard";
 import { OwnFoodForm } from "./OwnFoodForm";
+import { FOOD_PHOTO_ON } from "./photo/foodPhotoOn";
+import { FoodPhotoStep } from "./photo/FoodPhotoStep";
+import { FoodPhotoLink } from "./photo/FoodPhotoLink";
 import { GRAMS, type Meal, type Portion, portionOf } from "./plan";
+import { RecentFoods } from "./RecentFoods";
 
 // In English; shown with t() in the app's language.
 const ADD_TO: { readonly [M in Meal]: string } = {
@@ -32,6 +38,19 @@ const ADD_TO: { readonly [M in Meal]: string } = {
   dinner: tLater("Add to dinner"),
   snacks: tLater("Add to snacks"),
 };
+
+/** «52 kcal per 100 g», for a screen reader: «/» is read as «slash»
+ * (TASK-541). */
+function per100g(food: Food): string {
+  return t("{kcal} per 100 g", { kcal: kcalLabel(food.kcalPer100g) });
+}
+
+/** A result of the search read aloud: its name, «My food» for one of the
+ * user's own, and its calories per 100 g (TASK-541). */
+export function resultLabel(food: Food, language: Language): string {
+  const own = food.source === "own" ? `, ${t("My food")}` : "";
+  return `${foodNameIn(food, language)}${own}, ${per100g(food)}`;
+}
 
 /** How many foods the search shows at most. */
 export const SEARCH_LIMIT = 30;
@@ -55,16 +74,31 @@ export function foodsFor(
 type FrameProps = {
   visible: boolean;
   onClose: () => void;
+  /** The sheet is gone from the screen: only then may another sheet open
+   * in its place (iOS shows none opened while this one closes). */
+  onGone?: () => void;
   testID: string;
   children: ReactNode;
 };
 
 /** A sheet of «Nutrition»: the card from the bottom, above the keyboard,
  * closed by a touch on what is behind it. */
-export function NutritionSheet({ visible, onClose, testID, children }: FrameProps) {
+export function NutritionSheet({
+  visible,
+  onClose,
+  onGone,
+  testID,
+  children,
+}: FrameProps) {
   const insets = useContext(SafeAreaInsetsContext);
   return (
-    <SheetModal visible={visible} onRequestClose={onClose} dim>
+    <SheetModal
+      visible={visible}
+      onRequestClose={onClose}
+      onHidden={Platform.OS === "ios" ? undefined : onGone}
+      onDismiss={Platform.OS === "ios" ? onGone : undefined}
+      dim
+    >
       <KeyboardAvoidingView
         style={styles.fill}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -90,6 +124,9 @@ export function NutritionSheet({ visible, onClose, testID, children }: FrameProp
 type Props = {
   visible: boolean;
   meal: Meal;
+  /** What the sheet is called over its search; left out, «Add to» the
+   * meal. A recipe gives its own (TASK-489 part L): «Add an ingredient». */
+  title?: string;
   /** A portion already written: the sheet opens on its grams, with «Remove». */
   portion?: Portion | null;
   ownFoods: readonly Food[];
@@ -101,6 +138,18 @@ type Props = {
   onClose: () => void;
   /** The fake fetch of the tests, for a product looked up by its barcode. */
   fetchFn?: typeof fetch;
+  /**
+   * «Add from a photo» (part M): given by the diary alone, for the meal of
+   * a day. `first` opens the sheet on that step; `onLogIn` is where the
+   * app has the account, for who has none.
+   */
+  photo?: { day: LocalDay; first?: boolean; onLogIn?: () => void };
+  /**
+   * «Recent» (TASK-614), given by the diary alone: shown over the user's
+   * own foods while nothing is typed; one touch is `onPortion` with the
+   * grams of the last time.
+   */
+  recent?: readonly Portion[];
 };
 
 /**
@@ -123,10 +172,12 @@ type Step =
   | { at: "search" }
   | { at: "grams"; food: Food }
   | { at: "own"; food: Food | null; barcode?: string }
-  | { at: "barcode" };
+  | { at: "barcode" }
+  | { at: "photo" };
 
 function Body({
   meal,
+  title,
   portion,
   ownFoods,
   language,
@@ -134,12 +185,31 @@ function Body({
   onRemove,
   onClose,
   fetchFn,
+  photo,
+  recent,
 }: Props) {
+  const withPhoto = FOOD_PHOTO_ON && photo !== undefined && !portion;
   const [query, setQuery] = useState("");
   const [step, setStep] = useState<Step>(
-    portion ? { at: "grams", food: portion.food } : { at: "search" },
+    portion
+      ? { at: "grams", food: portion.food }
+      : withPhoto && photo.first === true
+        ? { at: "photo" }
+        : { at: "search" },
   );
   const [grams, setGrams] = useState(portion ? String(portion.grams) : "");
+
+  if (step.at === "photo" && photo !== undefined) {
+    return (
+      <FoodPhotoStep
+        day={photo.day}
+        meal={meal}
+        onLogIn={photo.onLogIn}
+        onSent={onClose}
+        onSearch={() => setStep({ at: "search" })}
+      />
+    );
+  }
 
   if (step.at === "barcode") {
     return (
@@ -179,7 +249,14 @@ function Body({
         <Text style={styles.title} accessibilityRole="header">
           {foodNameIn(food, language)}
         </Text>
-        <Text style={styles.muted}>
+        <Text
+          style={styles.muted}
+          accessibilityLabel={
+            food.fromOpenFoodFacts === true
+              ? `${per100g(food)}, ${t("from Open Food Facts")}`
+              : per100g(food)
+          }
+        >
           {food.fromOpenFoodFacts === true
             ? `${kcalLabel(food.kcalPer100g)} / 100 g · ${t("from Open Food Facts")}`
             : `${kcalLabel(food.kcalPer100g)} / 100 g`}
@@ -192,7 +269,7 @@ function Body({
           keyboardType="number-pad"
           maxLength={String(GRAMS.max).length}
           placeholderTextColor={color.textFaint}
-          keyboardAppearance="dark"
+          keyboardAppearance={keyboardTone}
           returnKeyType="done"
           autoFocus
           accessibilityLabel={t("Grams")}
@@ -253,7 +330,7 @@ function Body({
     <View style={styles.step}>
       <View style={styles.head}>
         <Text style={styles.title} accessibilityRole="header">
-          {t(ADD_TO[meal])}
+          {title ?? t(ADD_TO[meal])}
         </Text>
         <Pressable
           style={styles.close}
@@ -271,23 +348,34 @@ function Body({
         onChangeText={setQuery}
         placeholder={t("Search food")}
         placeholderTextColor={color.textFaint}
-        keyboardAppearance="dark"
+        keyboardAppearance={keyboardTone}
         autoCorrect={false}
         returnKeyType="search"
         accessibilityLabel={t("Search food")}
         testID="add-food-search"
       />
+      {/* While nothing is typed: who types is looking for a food by name. */}
+      {withPhoto && query === "" && (
+        <FoodPhotoLink
+          onPress={() => setStep({ at: "photo" })}
+          testID="add-food-photo"
+        />
+      )}
       <ScrollView
         style={styles.results}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
+        {query.trim() === "" && recent !== undefined && (
+          <RecentFoods portions={recent} language={language} onPortion={onPortion} />
+        )}
         {found.map((food) => (
           <Tap
             key={food.key}
             style={styles.result}
             onPress={() => setStep({ at: "grams", food })}
             accessibilityRole="button"
+            accessibilityLabel={resultLabel(food, language)}
             testID={`add-food-result-${food.key}`}
           >
             <Text style={styles.resultName} numberOfLines={2}>

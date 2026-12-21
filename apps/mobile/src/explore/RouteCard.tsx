@@ -17,6 +17,7 @@ import { useFeedMap } from "../feed/FeedMaps";
 import { MAP_CREDIT } from "../feed/FeedPost";
 import { turnedLine } from "../feed/turnedLine";
 import { bearingOf } from "../map/turnedMap";
+import { Ring } from "../nutrition/Ring";
 import { ShapeGlyph } from "../route/ShapeGlyph";
 import { segmentTrackFace } from "../screens/Segmented";
 import {
@@ -35,6 +36,10 @@ import { Tap } from "../ui/Tap";
 import { type GlassMode, useGlassMode } from "../ui/useGlassMode";
 import { thumbSegments } from "./RouteThumb";
 import { useTapNotSwipe } from "./useTapNotSwipe";
+
+/** The ring of the «match» capsule and its line, in points. */
+export const MATCH_RING = 14;
+const MATCH_RING_STROKE = 3;
 
 /** How tall the drawing is, for how wide: room for a figure taller than wide. */
 const DRAWING_RATIO = 0.66;
@@ -363,6 +368,17 @@ export function RouteCard({
             style={[styles.match, segmentTrackFace(mode)]}
             testID="route-card-match"
           >
+            {/* How much it looks like the shape, as a ring that fills in the
+            page's cyan (TASK-523 F1, the user's choice of 2026-12-02); the
+            number beside it says it, the ring is a picture. */}
+            <Ring
+              size={MATCH_RING}
+              stroke={MATCH_RING_STROKE}
+              share={match}
+              colour={color.section.explore}
+              track={color.border}
+              testID="route-card-match-ring"
+            />
             <Text style={styles.matchText}>{`${Math.round(match * 100)}%`}</Text>
           </View>
         )}
@@ -442,7 +458,11 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: space.sm,
     right: space.sm,
-    paddingHorizontal: space.sm,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.xs,
+    paddingLeft: space.xs,
+    paddingRight: space.sm,
     paddingVertical: space.xs / 2,
     borderRadius: radius.pill,
   },

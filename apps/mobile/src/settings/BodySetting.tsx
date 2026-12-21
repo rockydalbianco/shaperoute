@@ -17,6 +17,7 @@ import { Tap } from "../ui/Tap";
 import { useUnits } from "../units/useUnits";
 import { BodyPage } from "./BodyPage";
 import { useSettingsGroup } from "./settingsGroup";
+import { RowIcon } from "../sportSigns/RowIcon";
 
 /**
  * «Body» in «Settings» (TASK-374, ADR-0318), under «Units»: the weight at
@@ -41,10 +42,10 @@ export function BodySetting() {
         style={styles.row}
         onPress={() => setOpen(true)}
         accessibilityRole="button"
-        // One name for the row: the emoji is not read on its own.
+        // One name for the row: the sign is not read on its own.
         accessibilityLabel={shown === null ? t("Body") : `${t("Body")}, ${shown}`}
       >
-        <Text style={styles.emoji}>⚖️</Text>
+        <RowIcon name="body" />
         <Text style={styles.rowText}>{t("Body")}</Text>
         {shown !== null && <Text style={styles.value}>{shown}</Text>}
       </Tap>
@@ -67,9 +68,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: space.md,
     paddingHorizontal: space.md,
-  },
-  emoji: {
-    fontSize: fontSize.input + space.xs,
   },
   rowText: {
     flex: 1,

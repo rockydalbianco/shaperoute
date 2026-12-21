@@ -3,9 +3,9 @@
 **Stato**: Done · 2026-11-26 · nel passo 2 di «Draw» la pastiglia «Surprise
 me» scrive una forma e una distanza fra i percorsi del catalogo vicini alla
 partenza; in `main` (parte 0 nella PR unica #1598, #1613 A, #1641 B), ciò che si vede
-approvato dall'utente sulle schermate. Restano l'OTA di produzione
-(Coordinatore, col sì dell'utente) e l'occhio sul telefono («Cosa resta»,
-in fondo).
+approvato dall'utente sulle schermate. Uscito: la parte A con l'OTA 27, la
+B con l'OTA 28 (2026-12-01, sulla 1.2.0). Resta l'occhio sul telefono
+(«Cosa resta», in fondo).
 **Fase**: 5 · **Branch**: `docs/TASK-448-part-0`, `feat/TASK-448-a-surprise-pick`,
 `feat/TASK-448-b-surprise-pill`, `docs/TASK-448-done`
 **Dipende da**: TASK-449 (in `main`)
@@ -241,8 +241,9 @@ turni di TASK-490.
 
 ## Cosa resta
 
-- L'OTA di produzione: del Coordinatore, col sì dell'utente.
-- L'occhio sul telefono dopo l'OTA: la pastiglia nel passo 2, un tocco, un
+- L'OTA di produzione: **fatto**. La parte A è uscita con l'OTA 27, la B
+  con l'OTA 28 di produzione (2026-12-01, da `601160d9`, sulla 1.2.0; visto su EAS il 2026-12-02).
+- L'occhio sul telefono: la pastiglia nel passo 2, un tocco, un
   secondo tocco, «Draw route».
 - Non visto nel simulatore: la pastiglia attenuata mentre chiede i
   percorsi vicini (la risposta è arrivata subito); è coperta dai test.

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { t, tLater } from "../i18n";
@@ -55,6 +56,10 @@ type Props = {
   onAdd: () => void;
   /** A portion touched: its grams can be changed, or it can be removed. */
   onPortion: (index: number) => void;
+  /** Under the portions: what «Add from a photo» leaves here (part M). */
+  children?: ReactNode;
+  /** Beside «Add food»: «Add from a photo» (part M). */
+  beside?: ReactNode;
 };
 
 /**
@@ -63,7 +68,15 @@ type Props = {
  * name, and «Add food». Calories are written as the rest of the text, not
  * in a colour of their own: no number here is good or bad.
  */
-export function MealCard({ meal, portions, language, onAdd, onPortion }: Props) {
+export function MealCard({
+  meal,
+  portions,
+  language,
+  onAdd,
+  onPortion,
+  children,
+  beside,
+}: Props) {
   const title = mealTitle(meal);
   return (
     <View style={styles.card} testID={`meal-${meal}`}>
@@ -106,16 +119,20 @@ export function MealCard({ meal, portions, language, onAdd, onPortion }: Props) 
           </Cascade>
         );
       })}
+      {children}
       <Hairline />
-      <Tap
-        style={styles.add}
-        onPress={onAdd}
-        accessibilityRole="button"
-        accessibilityLabel={`${t("Add food")}, ${title}`}
-        testID={`meal-${meal}-add`}
-      >
-        <Text style={styles.addText}>{t("Add food")}</Text>
-      </Tap>
+      <View style={styles.adds}>
+        <Tap
+          style={styles.add}
+          onPress={onAdd}
+          accessibilityRole="button"
+          accessibilityLabel={`${t("Add food")}, ${title}`}
+          testID={`meal-${meal}-add`}
+        >
+          <Text style={styles.addText}>{t("Add food")}</Text>
+        </Tap>
+        {beside}
+      </View>
     </View>
   );
 }
@@ -171,6 +188,12 @@ const styles = StyleSheet.create({
   kcal: {
     ...font.body,
     color: color.text,
+  },
+  // Side by side; in a language with long words, one under the other.
+  adds: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    columnGap: space.lg,
   },
   add: {
     minHeight: MIN_TAP_SIZE,

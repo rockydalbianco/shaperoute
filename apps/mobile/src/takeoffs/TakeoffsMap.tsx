@@ -20,6 +20,7 @@ import { WebView } from "react-native-webview";
 import { type Box, flyingSitesIn } from "../api/flyingSites";
 import { t } from "../i18n";
 import { useLanguage } from "../i18n/useLanguage";
+import { withMapLibre } from "../map/mapPage";
 import { useFollowsDoor } from "../social/followsDoor";
 import {
   color,
@@ -29,6 +30,7 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { CloseButton } from "../ui/CloseButton";
 import { TakeoffSheet } from "./TakeoffSheet";
 import {
   buildTakeoffsMapPage,
@@ -40,7 +42,8 @@ import {
 /**
  * The map of takeoffs (TASK-493 part C, ADR-0400), over the whole screen:
  * the takeoffs and landings of OpenStreetMap in the box the map shows,
- * asked again each time it stops; a tap opens the site's card
+ * asked again once it has stopped for BOX_WAIT_MS (TASK-544, ADR-0430);
+ * a tap opens the site's card
  * (TakeoffSheet). Wider than the server reads, it asks to zoom in. It
  * starts where the phone last was, when the app may already read the
  * place; it never asks for it.
@@ -48,6 +51,9 @@ import {
 
 /** The card of a site takes at most this share of the screen. */
 export const SHEET_SHARE = 0.6;
+/** How long the map stays still before its box is asked: a drag in
+ * jerks sends many boxes, and only the last one counts. */
+export const BOX_WAIT_MS = 300;
 /** Where to add a missing takeoff. */
 export const OSM_EDIT_URL = "https://www.openstreetmap.org/";
 
@@ -108,23 +114,41 @@ export function TakeoffsMap({ visible, onClose, fetchFn }: Props) {
   );
 }
 
-function TakeoffsPage({
+/** The room the map leaves at its top and bottom, in points. */
+export type MapRoom = { top: number; bottom: number };
+
+/**
+ * The map's page: in the Modal of the «Takeoffs» row, with its ✕ and the
+ * phone's safe area; as the «Takeoffs» tab of the paragliding mode
+ * (TASK-526 part C, ADR-0421), without `onClose` and so without ✕, in the
+ * `room` the tab bar leaves.
+ */
+export function TakeoffsPage({
   onClose,
   fetchFn,
+  room,
 }: {
-  onClose: () => void;
+  /** The ✕, and what the site's card closes with it; absent in a tab. */
+  onClose?: () => void;
   fetchFn?: typeof fetch;
+  /** Absent: the safe area. */
+  room?: MapRoom;
 }) {
   const insets = useSafeAreaInsets();
+  const { top, bottom } = room ?? insets;
   const { height } = useWindowDimensions();
   const language = useLanguage();
   const { apiUrl } = useFollowsDoor();
-  const page = useMemo(() => buildTakeoffsMapPage(color, language, null), [language]);
+  const page = useMemo(
+    () => withMapLibre(buildTakeoffsMapPage(color, language, null)),
+    [language],
+  );
   const view = useRef<WebView>(null);
   const [ready, setReady] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
   const [chosen, setChosen] = useState<number | null>(null);
   const asked = useRef(0);
+  const waiting = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const call = (script: string) =>
     view.current?.injectJavaScript(`if (window.takeoffs) { ${script} } true;`);
@@ -144,6 +168,16 @@ function TakeoffsPage({
       alive = false;
     };
   }, [ready]);
+
+  // No box asked after the page has closed.
+  useEffect(
+    () => () => {
+      if (waiting.current !== null) {
+        clearTimeout(waiting.current);
+      }
+    },
+    [],
+  );
 
   useEffect(() => {
     if (ready) {
@@ -192,25 +226,26 @@ function TakeoffsPage({
           if (message.type === "ready") {
             setReady(true);
           } else if (message.type === "box") {
-            void show(message);
+            // A new box while waiting replaces the one before.
+            if (waiting.current !== null) {
+              clearTimeout(waiting.current);
+            }
+            waiting.current = setTimeout(() => {
+              waiting.current = null;
+              void show(message);
+            }, BOX_WAIT_MS);
           } else if (message.type === "site") {
             setChosen(message.id);
           }
         }}
       />
       <View
-        style={[styles.top, { paddingTop: insets.top + space.sm }]}
+        style={[styles.top, { paddingTop: top + space.sm }]}
         pointerEvents="box-none"
       >
-        <Pressable
-          style={styles.close}
-          onPress={onClose}
-          accessibilityRole="button"
-          accessibilityLabel={t("Close")}
-          testID="takeoffs-close"
-        >
-          <Text style={styles.closeText}>✕</Text>
-        </Pressable>
+        {onClose !== undefined && (
+          <CloseButton onPress={onClose} testID="takeoffs-close" />
+        )}
         <Text style={styles.title} accessibilityRole="header">
           {t("Takeoffs")}
         </Text>
@@ -224,7 +259,7 @@ function TakeoffsPage({
         <View
           style={[
             styles.bottom,
-            { paddingBottom: insets.bottom, maxHeight: height * SHEET_SHARE },
+            { paddingBottom: bottom, maxHeight: height * SHEET_SHARE },
           ]}
           testID="takeoffs-card"
         >
@@ -233,7 +268,7 @@ function TakeoffsPage({
             baseUrl={apiUrl}
             onClose={() => {
               setChosen(null);
-              onClose();
+              onClose?.();
             }}
             onDismiss={() => setChosen(null)}
             fetchFn={fetchFn}
@@ -241,7 +276,7 @@ function TakeoffsPage({
         </View>
       ) : (
         <Pressable
-          style={[styles.missing, { marginBottom: insets.bottom + space.xl }]}
+          style={[styles.missing, { marginBottom: bottom + space.xl }]}
           onPress={() => void Linking.openURL(OSM_EDIT_URL)}
           accessibilityRole="link"
           testID="takeoffs-missing"
@@ -273,18 +308,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: space.sm,
     paddingHorizontal: space.md,
-  },
-  close: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    borderRadius: MIN_TAP_SIZE / 2,
-    backgroundColor: color.surface,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  closeText: {
-    color: color.text,
-    fontSize: fontSize.body,
   },
   title: {
     color: color.text,

@@ -20,12 +20,21 @@ import {
  * `src/NativeWatchConnectivity.ts` and `ios/WatchConnectivity.mm`), without
  * the package: 2.0.0 throws as it is imported in an app without its native
  * part (`TurboModuleRegistry.getEnforcing`), which is every build until the
- * watch's own, the 1.1 (A-flip). There, and in Expo Go, on Android, in a
- * test, the link is null and nothing happens.
+ * watch's own, the 1.1 (A-flip). There, and in Expo Go, in a test, the link
+ * is null and nothing happens.
+ *
+ * On Android the same link reaches a Wear OS watch (TASK-527 part A3,
+ * ADR-0423) through the Expo module «WearLink» (targets/wear/phone), which
+ * has the same methods and events on the Data Layer. It is in the Android
+ * build only from the Wear build on: before, and in Expo Go, it is not
+ * there and the link is null, as it always was on Android.
  */
 
 /** The package's native module (react-native-watch-connectivity 2.0.0). */
 export const WATCH_NATIVE_MODULE = "WatchConnectivity";
+
+/** The Wear OS module on Android (targets/wear/phone, TASK-527 A3). */
+export const WEAR_NATIVE_MODULE = "WearLink";
 
 /** The package's events, as its native module sends them. */
 export const WATCH_EVENTS = {
@@ -225,13 +234,52 @@ export function filesOn(native: WatchNative, emitter: WatchEmitter): WatchFiles 
   };
 }
 
-/** The native module, in an app built with it; null otherwise. */
-function watchNative(): WatchNative | null {
+/** An Expo module: it sends its events itself. */
+type WearNative = WatchNative & {
+  addListener(event: string, listener: (body: unknown) => void): { remove(): void };
+};
+
+/** The native module and its events, in an app built with it; null
+ * otherwise. */
+function watchNative(): { native: WatchNative; emitter: WatchEmitter } | null {
+  if (Platform.OS === "android") {
+    const wear = wearNative();
+    return wear === null
+      ? null
+      : {
+          native: wear,
+          emitter: {
+            addListener: (event, listener) => wear.addListener(event, listener),
+          },
+        };
+  }
   if (Platform.OS !== "ios") {
     return null;
   }
+  let native: WatchNative | null;
   try {
-    return TurboModuleRegistry.get(WATCH_NATIVE_MODULE) as WatchNative | null;
+    native = TurboModuleRegistry.get(WATCH_NATIVE_MODULE) as WatchNative | null;
+  } catch {
+    return null;
+  }
+  if (native === null) {
+    return null;
+  }
+  const events = new NativeEventEmitter(native as unknown as NativeModule);
+  const emitter: WatchEmitter = {
+    addListener: (event, listener): EmitterSubscription =>
+      events.addListener(event, listener),
+  };
+  return { native, emitter };
+}
+
+/** The Wear OS module on Android; null in a build without it. `expo` is
+ * loaded here, on Android only, so that the iPhone's link loads as before. */
+function wearNative(): WearNative | null {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { requireOptionalNativeModule } = require("expo") as typeof import("expo");
+    return requireOptionalNativeModule<WearNative>(WEAR_NATIVE_MODULE);
   } catch {
     return null;
   }
@@ -244,17 +292,12 @@ let files: WatchFiles | null = null;
  * the native module. */
 export function watchLink(): WatchLink | null {
   if (link === undefined) {
-    const native = watchNative();
-    if (native === null) {
+    const found = watchNative();
+    if (found === null) {
       link = null;
     } else {
-      const events = new NativeEventEmitter(native as unknown as NativeModule);
-      const emitter: WatchEmitter = {
-        addListener: (event, listener): EmitterSubscription =>
-          events.addListener(event, listener),
-      };
-      link = linkOn(native, emitter);
-      files = filesOn(native, emitter);
+      link = linkOn(found.native, found.emitter);
+      files = filesOn(found.native, found.emitter);
     }
   }
   return link;

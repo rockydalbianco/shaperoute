@@ -105,7 +105,7 @@ const API = "http://192.168.1.23:8000";
 const SESSION_KEY = "shaperoute.session";
 const [STAR] = activities.activities;
 const STAR_WHEN = startedLabel(STAR.started_at);
-const STAR_ROW = `${STAR_WHEN}, Trento · Star, 4.01 km · 19:00 · 4:45 /km`;
+const STAR_ROW = `${STAR_WHEN}, Trento · Star, 4.01 km · 19:00 · 4:45 /km · 280 kcal`;
 
 let fetchSpy: jest.SpiedFunction<typeof fetch>;
 
@@ -250,9 +250,12 @@ async function openStar(answers: Answers) {
   await screen.findByTestId("activity-card-heading");
 }
 
-/** «Edit post» on the card of the run: the sheet with its form (TASK-456). */
+/** The form of the post, from the card of the run (TASK-456): «Post to
+ * Feed» on a run nobody else sees, «Edit post» on one in the Feed (TASK-546). */
 async function editPost() {
-  await fireEvent.press(await screen.findByRole("button", { name: "Edit post" }));
+  await fireEvent.press(
+    await screen.findByRole("button", { name: /^(Post to Feed|Edit post)$/ }),
+  );
 }
 
 beforeEach(() => {
@@ -525,8 +528,10 @@ test("an API without drawings shows no «Public» on a run", async () => {
   await openStar({});
   await waitFor(() => expect(calls("GET", STAR_DRAWING)).toHaveLength(1));
   expect(screen.queryByRole("radio", { name: "Everyone" })).toBeNull();
-  // Nor a form to open (TASK-456).
-  expect(screen.queryByRole("button", { name: "Edit post" })).toBeNull();
+  // Nor a form to open (TASK-456), under either name (TASK-546).
+  expect(
+    screen.queryByRole("button", { name: /^(Post to Feed|Edit post)$/ }),
+  ).toBeNull();
 });
 
 test("a public run is marked in «My activities»", async () => {

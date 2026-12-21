@@ -2,7 +2,7 @@ import session from "@shaperoute/shared-types/fixtures/session.json";
 import type { Session } from "@shaperoute/shared-types";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import type { ComponentProps } from "react";
-import { StyleSheet } from "react-native";
+import { type StyleProp, StyleSheet, type ViewStyle } from "react-native";
 
 import { answers } from "../account/testing";
 import type { Account } from "../account/useAccount";
@@ -98,9 +98,11 @@ test("every row works: only the sports to come say «Soon»", async () => {
   // the body (TASK-374), the morning stretch (TASK-466 part D), the tone
   // (TASK-263), the line that turns the push notifications on while they
   // are off (TASK-508), the three texts of «ABOUT» (TASK-184), the row of
-  // «Sport» (TASK-512) and the ways out are buttons. «Send feedback» waits for a server that takes it
+  // «Sport» (TASK-512), «Download my data» (TASK-574 part C), «Share MuW»
+  // and «Rate MuW» (TASK-608), «Apps and devices» (TASK-607) and the ways
+  // out are buttons. «Send feedback» waits for a server that takes it
   // (TASK-308, below).
-  expect(screen.getAllByRole("button")).toHaveLength(16);
+  expect(screen.getAllByRole("button")).toHaveLength(20);
   expect(
     screen.getByRole("button", {
       name: "Push notifications are off. Tap to turn them on.",
@@ -141,7 +143,7 @@ test("on the server of today, which answers 404, there is no «FEEDBACK» to wri
   expect(fetchFn).toHaveBeenCalledTimes(1);
   expect(screen.queryByText("FEEDBACK")).toBeNull();
   expect(screen.queryByRole("button", { name: "Send feedback" })).toBeNull();
-  expect(screen.getAllByRole("button")).toHaveLength(16);
+  expect(screen.getAllByRole("button")).toHaveLength(20);
 });
 
 test("without a network nothing is shown either (TASK-308)", async () => {
@@ -161,6 +163,14 @@ test("«Help», «Terms» and «Privacy» are rows that open their page (TASK-18
   await fireEvent.press(screen.getByRole("button", { name: "Terms" }));
   await fireEvent.press(screen.getByRole("button", { name: "Privacy" }));
   expect(onAbout.mock.calls).toEqual([["help"], ["terms"], ["privacy"]]);
+});
+
+test("«Share MuW» and «Rate MuW» close «ABOUT», after «Privacy» (TASK-608)", async () => {
+  await show();
+  const about = screen.getByTestId("settings-card-about");
+  expect(about).toHaveTextContent(/Help.*Terms.*Privacy.*Share MuW.*Rate MuW/);
+  expect(screen.getByRole("button", { name: "Share MuW" })).toBeOnTheScreen();
+  expect(screen.getByRole("button", { name: "Rate MuW" })).toBeOnTheScreen();
 });
 
 test("the notifications are three switches kept in the account, email and push off at first (TASK-185, TASK-284)", async () => {
@@ -216,7 +226,9 @@ test("«Change email» and «Phone number» ask the account (TASK-183)", async (
 
 test("«Sport» has «Run» chosen, «Bike» and «Paddle» to choose", async () => {
   await show();
-  expect(screen.getByText("SPORT")).toBeOnTheScreen();
+  // The group's name, once: the row has no label of its own (TASK-523 C2).
+  expect(screen.getByRole("header", { name: "SPORT" })).toBeOnTheScreen();
+  expect(screen.getAllByText("SPORT")).toHaveLength(1);
   // One row since TASK-512 (ADR-0420): a tap opens the sport panel.
   expect(screen.queryByRole("radio", { name: "Bike" })).toBeNull();
   await fireEvent.press(screen.getByRole("button", { name: "Sport, Run" }));
@@ -285,8 +297,10 @@ test("the groups' names are headings in their sections' colours, the rest grey (
   expect(ink("FEEDBACK")).toBe(inkOn(color.section.messages, color.textMuted));
   expect(ink("PREFERENCES")).toBe(color.textMuted);
   expect(ink("ABOUT")).toBe(color.textMuted);
+  expect(ink("SPORT")).toBe(color.textMuted);
   for (const group of [
     "account",
+    "sport",
     "preferences",
     "notifications",
     "feedback",
@@ -296,9 +310,15 @@ test("the groups' names are headings in their sections' colours, the rest grey (
   }
 });
 
-test("ACCOUNT and PREFERENCES are each one card, its rows flat inside (TASK-523 C1)", async () => {
+test("every group is one card, its rows flat inside (TASK-523 C1, C2)", async () => {
   await show();
-  for (const id of ["settings-card-account", "settings-card-preferences"]) {
+  for (const id of [
+    "settings-card-account",
+    "settings-card-sport",
+    "settings-card-preferences",
+    "settings-card-notifications",
+    "settings-card-about",
+  ]) {
     const card = StyleSheet.flatten(screen.getByTestId(id).props.style);
     // The face of the groups (TASK-469), in whatever mode the phone asks for.
     expect(card).toMatchObject({
@@ -317,4 +337,61 @@ test("ACCOUNT and PREFERENCES are each one card, its rows flat inside (TASK-523 
   );
   expect(screen.getByTestId("settings-card-account")).toHaveTextContent(/Change email/);
   expect(screen.getByTestId("settings-card-preferences")).toHaveTextContent(/Language/);
+  expect(screen.getByTestId("settings-card-sport")).toHaveTextContent(/Sport/);
+  expect(screen.getByTestId("settings-card-notifications")).toHaveTextContent(
+    /Push notifications/,
+  );
+  expect(screen.getByTestId("settings-card-about")).toHaveTextContent(/Privacy/);
+});
+
+type Json = {
+  type: string;
+  props: Record<string, unknown>;
+  children: (Json | string)[] | null;
+};
+
+/** Every node of `tree` (and below) that `keep` takes. */
+function nodesOf(tree: Json | Json[] | null, keep: (node: Json) => boolean): Json[] {
+  if (tree === null) {
+    return [];
+  }
+  if (Array.isArray(tree)) {
+    return tree.flatMap((node) => nodesOf(node, keep));
+  }
+  const below = (tree.children ?? []).filter(
+    (child): child is Json => typeof child !== "string",
+  );
+  return [
+    ...(keep(tree) ? [tree] : []),
+    ...below.flatMap((node) => nodesOf(node, keep)),
+  ];
+}
+
+/** The lines between rows: one device pixel of `hairline`, and how far in. */
+function lineInsets(
+  tree: Json | Json[] | null = screen.toJSON() as unknown as Json | null,
+) {
+  return nodesOf(tree, (node) => {
+    const style = StyleSheet.flatten(node.props.style as StyleProp<ViewStyle>) ?? {};
+    return (
+      node.type === "View" &&
+      style.height === StyleSheet.hairlineWidth &&
+      style.backgroundColor === color.hairline
+    );
+  }).map(
+    (node) =>
+      StyleSheet.flatten(node.props.style as StyleProp<ViewStyle>).marginHorizontal,
+  );
+}
+
+test("in NOTIFICATIONS and ABOUT the lines run from edge to edge, as in the other cards (TASK-523 C2)", async () => {
+  await show();
+  for (const id of ["settings-card-notifications", "settings-card-about"]) {
+    const card = nodesOf(
+      screen.toJSON() as unknown as Json | null,
+      (node) => node.props.testID === id,
+    );
+    expect(card).toHaveLength(1);
+    expect(lineInsets(card)).toEqual([undefined, undefined]);
+  }
 });

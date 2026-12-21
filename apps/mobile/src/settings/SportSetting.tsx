@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { t } from "../i18n";
+import { ROW_SIGN } from "../sportSigns/RowIcon";
+import { SportIcon } from "../sportSigns/SportIcon";
 import {
   color,
   fontSize,
@@ -11,8 +13,15 @@ import {
   space,
 } from "../theme/tokens";
 import { Tap } from "../ui/Tap";
-import { useSettingsGroup } from "./settingsGroup";
-import { loadSport, saveSport, type Sport, SPORTS, type SportOption } from "./sport";
+import { InSettingsGroup, useSettingsGroup } from "./settingsGroup";
+import {
+  loadSport,
+  runActivityOf,
+  saveSport,
+  type Sport,
+  SPORTS,
+  type SportOption,
+} from "./sport";
 import { SportMenu } from "./SportMenu";
 
 type Props = {
@@ -30,6 +39,8 @@ type Props = {
  */
 export function SportSetting({ sports = SPORTS }: Props) {
   const group = useSettingsGroup();
+  // In the card of «Settings» the group's name says «SPORT» (TASK-523 C2).
+  const inCard = useContext(InSettingsGroup);
   const [chosen, setChosen] = useState<Sport>(() => loadSport(sports));
   const [open, setOpen] = useState(false);
   const current = sports.find((option) => option.id === chosen) ?? sports[0];
@@ -40,7 +51,7 @@ export function SportSetting({ sports = SPORTS }: Props) {
   };
   return (
     <View style={styles.section}>
-      <Text style={styles.label}>{t("SPORT")}</Text>
+      {!inCard && <Text style={styles.label}>{t("SPORT")}</Text>}
       <Tap
         style={[styles.row, group]}
         onPress={() => setOpen(true)}
@@ -50,7 +61,11 @@ export function SportSetting({ sports = SPORTS }: Props) {
         accessibilityState={{ expanded: open }}
         testID="sport-setting-row"
       >
-        <Text style={styles.emoji}>{current.emoji}</Text>
+        <SportIcon
+          activity={runActivityOf(current.id)}
+          size={ROW_SIGN}
+          tint={color.textMuted}
+        />
         <Text style={styles.rowText}>{t("Sport")}</Text>
         <Text style={styles.value} numberOfLines={1}>
           {t(current.name)}
@@ -70,7 +85,7 @@ export function SportSetting({ sports = SPORTS }: Props) {
 }
 
 // A row of «Settings» that opens, as «Blocked people»
-// (`../social/BlockedPeople`): an emoji, the name, the arrow.
+// (`../social/BlockedPeople`): a sign, the name, the arrow.
 const styles = StyleSheet.create({
   section: {
     gap: space.lg,
@@ -91,9 +106,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: color.border,
     backgroundColor: color.surface,
-  },
-  emoji: {
-    fontSize: fontSize.input + space.xs,
   },
   rowText: {
     flex: 1,

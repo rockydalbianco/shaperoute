@@ -9,7 +9,7 @@ import * as Location from "expo-location";
 
 import { accountProblem } from "../account/messages";
 import type { AccountOutcome } from "../api/accounts";
-import { sportEmoji, sportName } from "../activities/calendarText";
+import { sportName } from "../activities/calendarText";
 import { t, tLater } from "../i18n";
 import { negativeComment } from "../social/commentText";
 
@@ -50,14 +50,16 @@ export function mayBePublic(sports: readonly string[]): boolean {
   return !sports.includes(GROUP_NEVER_PUBLIC_SPORT);
 }
 
-/** «🥾 Hiking · 🚶 Walking»: the sports of a group in the app's language. */
+/** «Hiking · Walking»: the sports of a group in the app's language, as
+ * VoiceOver reads them; the screen draws each with its sign
+ * (`GroupSports`, TASK-510). */
 export function sportsLabel(sports: readonly string[]): string {
-  return sports.map((sport) => `${sportEmoji(sport)} ${sportName(sport)}`).join(" · ");
+  return sports.map((sport) => sportName(sport)).join(" · ");
 }
 
-/** The icon of a group without a photo: its first sport's. */
+/** The sport whose sign a group without a photo shows: its first. */
 export function groupIcon(group: Pick<Group, "sports">): string {
-  return sportEmoji(group.sports[0] ?? "");
+  return group.sports[0] ?? "";
 }
 
 /** What an `Image` shows of a group's photo; null without one. */

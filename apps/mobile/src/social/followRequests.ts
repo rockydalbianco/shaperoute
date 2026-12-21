@@ -1,12 +1,4 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppState } from "react-native";
 
 import { sessionEnded } from "../account/messages";
@@ -24,16 +16,6 @@ export type FollowRequests = {
   /** «Profile» has the list, or answered a request: its number is the newest. */
   counted: (count: number) => void;
 };
-
-/** Without «Profile» around it (a test of one screen): nobody waits. */
-export const FollowRequestsContext = createContext<FollowRequests>({
-  count: 0,
-  counted: () => {},
-});
-
-export function useFollowRequests(): FollowRequests {
-  return useContext(FollowRequestsContext);
-}
 
 /** How often the app asks while it is open: a request is seen within a minute. */
 export const REQUESTS_EVERY_MS = 60_000;

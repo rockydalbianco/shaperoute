@@ -3,6 +3,7 @@ import { readFileSync } from "fs";
 import { join } from "path";
 
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 
 import {
   ActivitiesContext,
@@ -12,6 +13,8 @@ import {
 import { startedLabel } from "../activities/activityText";
 import type { ActivitiesPage } from "../api/activities";
 import type { PickFile, Picked } from "../imports/pickActivityFile";
+import { color } from "../theme/tokens";
+import type { HealthRoutes } from "../health/workoutRoutes";
 import { AddToFeed } from "./AddToFeed";
 import { ADD_TO_FEED_ICONS } from "./addToFeedEntries";
 
@@ -48,13 +51,19 @@ async function show(
   available = true,
   onRecord?: () => void,
   picked: Awaited<ReturnType<PickFile>> = file("strava-run.gpx"),
+  routes: HealthRoutes | null = null,
 ) {
   const pickFile: PickFile = jest.fn(async () => picked);
   function WithDoor() {
     const nothing = useActivitiesDoor();
     return (
       <ActivitiesContext.Provider value={{ ...nothing, signedIn: true, ...door }}>
-        <AddToFeed available={available} pickFile={pickFile} onRecord={onRecord} />
+        <AddToFeed
+          available={available}
+          pickFile={pickFile}
+          onRecord={onRecord}
+          routes={routes}
+        />
       </ActivitiesContext.Provider>
     );
   }
@@ -71,6 +80,15 @@ async function chooseFile() {
   await fireEvent.press(screen.getByText("From a file"));
 }
 
+test("the «+» is filled with the Feed's sand, its sign in the page's colour", async () => {
+  await show(spies(), true, jest.fn());
+  const plus = screen.getByTestId("feed-add");
+  expect(StyleSheet.flatten(plus.props.style).backgroundColor).toBe(color.section.feed);
+  expect(StyleSheet.flatten(screen.getByText("+").props.style).color).toBe(
+    color.background,
+  );
+});
+
 test("the «+» opens «Add to Feed» on the list, in the user's order", async () => {
   await show(spies(), true, jest.fn());
   expect(screen.queryByText("From a file")).toBeNull();
@@ -83,9 +101,10 @@ test("the «+» opens «Add to Feed» on the list, in the user's order", async (
     "From a file",
     "Gym workout",
     "Workout plan",
+    "Stretching routine",
   ];
   const rows = titles.map((title) => screen.getByText(title));
-  expect(rows).toHaveLength(6);
+  expect(rows).toHaveLength(7);
   expect(screen.getByText("Start an activity now")).toBeTruthy();
   expect(screen.getByText("Post an activity from My activities")).toBeTruthy();
   expect(screen.getByText("Up to 10 photos, also from Instagram")).toBeTruthy();
@@ -94,8 +113,9 @@ test("the «+» opens «Add to Feed» on the list, in the user's order", async (
   ).toBeTruthy();
   expect(screen.getByText("A workout you already did, written by hand")).toBeTruthy();
   expect(screen.getByText("Share one of your gym plans")).toBeTruthy();
+  expect(screen.getByText("Share one of your routines")).toBeTruthy();
   const ids = screen
-    .getAllByTestId(/^feed-add-(record|done|photos|file|gym|plan)$/)
+    .getAllByTestId(/^feed-add-(record|done|photos|file|gym|plan|routine)$/)
     .map((row) => row.props.testID);
   expect(ids).toEqual([
     "feed-add-record",
@@ -104,9 +124,18 @@ test("the «+» opens «Add to Feed» on the list, in the user's order", async (
     "feed-add-file",
     "feed-add-gym",
     "feed-add-plan",
+    "feed-add-routine",
   ]);
   // Each with its own sign beside the words (TASK-509).
-  for (const id of ["record", "done", "photos", "file", "gym", "plan"] as const) {
+  for (const id of [
+    "record",
+    "done",
+    "photos",
+    "file",
+    "gym",
+    "plan",
+    "routine",
+  ] as const) {
     const icon = screen.getByTestId(`feed-add-icon-${id}`);
     expect(icon.props.source).toBe(ADD_TO_FEED_ICONS[id]);
   }
@@ -167,6 +196,22 @@ test("«Workout plan» opens «Choose a plan» in the sheet; «‹» goes back t
   expect(screen.queryByText("Photos only")).toBeNull();
   await fireEvent.press(screen.getByRole("button", { name: "Back" }));
   expect(screen.queryByTestId("plan-post-choose")).toBeNull();
+  expect(screen.getByText("Photos only")).toBeTruthy();
+});
+
+test("«Stretching routine» opens «Choose a routine» in the sheet; «‹» goes back to the list", async () => {
+  await show(spies());
+  await openSheet();
+  await fireEvent.press(screen.getByText("Stretching routine"));
+  expect(screen.getByRole("header", { name: "Stretching routine" })).toBeTruthy();
+  expect(screen.getByTestId("routine-post-choose")).toBeTruthy();
+  expect(screen.getByText("Choose a routine")).toBeTruthy();
+  // No routines on this phone: the way to make one.
+  expect(
+    screen.getByText("No routines yet: make one in Draw › Stretching."),
+  ).toBeTruthy();
+  await fireEvent.press(screen.getByRole("button", { name: "Back" }));
+  expect(screen.queryByTestId("routine-post-choose")).toBeNull();
   expect(screen.getByText("Photos only")).toBeTruthy();
 });
 
@@ -309,4 +354,50 @@ test("the Feed reads again when the sheet closes after an activity was opened, n
   await fireEvent.press(screen.getByRole("button", { name: "Done" }));
   expect(onActivityPosted).toHaveBeenCalledTimes(1);
   await waitFor(() => expect(screen.queryByTestId("past-activity-form")).toBeNull());
+});
+
+// «From Apple Health» (TASK-598 part A): its entry opens the list of the
+// workouts of other apps at once, and one with a route goes to the form.
+
+const HEALTH_START = Date.UTC(2026, 11, 6, 7, 0);
+
+const ROUTES: HealthRoutes = {
+  ask: async () => undefined,
+  workouts: async () => [
+    {
+      id: "suunto",
+      startMs: HEALTH_START,
+      endMs: HEALTH_START + 60_000,
+      metres: 250,
+      sourceName: "Suunto",
+      sport: "running",
+      hasRoute: true,
+    },
+  ],
+  track: async () => ({
+    points: Array.from({ length: 4 }, (_, i) => ({
+      point: [46.01 + i * 0.0005, 11.3] as [number, number],
+      timeMs: HEALTH_START + i * 10_000,
+    })),
+    sport: "running",
+  }),
+};
+
+test("without a reader of Apple Health there is no «From Apple Health»", async () => {
+  await show(spies());
+  await openSheet();
+  expect(screen.queryByText("From Apple Health")).toBeNull();
+});
+
+test("«From Apple Health» opens its list at once; a workout becomes the form, «Save» closes", async () => {
+  const door = spies();
+  const pickFile = await show(door, true, undefined, file("strava-run.gpx"), ROUTES);
+  await openSheet();
+  await fireEvent.press(screen.getByText("From Apple Health"));
+  await fireEvent.press(await screen.findByTestId("health-workout-suunto"));
+  expect(await screen.findByTestId("imported-form")).toBeTruthy();
+  expect(pickFile).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByRole("button", { name: "Save to My activities" }));
+  expect(door.recordImported).toHaveBeenCalledTimes(1);
+  expect(screen.queryByTestId("imported-form")).toBeNull();
 });

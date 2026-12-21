@@ -5,7 +5,6 @@ import { gymStyles } from "../gym/gymStyles";
 import { t } from "../i18n";
 import { color, font, radius, space } from "../theme/tokens";
 import { Tap } from "../ui/Tap";
-import { NUTRITION_ON } from "./nutritionOn";
 import { NutritionWindow } from "./NutritionWindow";
 import { Ring } from "./Ring";
 import { dismissInvite, seeInvite, useNutrition } from "./useNutrition";
@@ -32,10 +31,10 @@ type Props = {
  * calories estimated for the activity when the screen knows them.
  *
  * The invitation promises no diet: the diet is the user's own, and every
- * number an estimate. Nothing while «Nutrition» is off.
+ * number an estimate.
  */
 export function NutritionInvite({ kcal = null }: Props) {
-  return NUTRITION_ON ? <AtTheEnd kcal={kcal} /> : null;
+  return <AtTheEnd kcal={kcal} />;
 }
 
 function AtTheEnd({ kcal }: { kcal: number | null }) {

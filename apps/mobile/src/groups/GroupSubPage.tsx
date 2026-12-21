@@ -3,9 +3,9 @@ import type { ReactNode } from "react";
 import { Animated, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { personPhotoUri } from "../api/people";
+import type { PersonPicture } from "../api/people";
 import { t } from "../i18n";
-import { Avatar } from "../profile/Avatar";
+import { PersonPhoto } from "../profile/PersonPhoto";
 import {
   color,
   fontSize,
@@ -14,6 +14,7 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { BackButton } from "../ui/BackButton";
 import { useBackCloses } from "../ui/backLayers";
 import { useEdgeBack } from "../ui/EdgeBack";
 import { Tap } from "../ui/Tap";
@@ -23,22 +24,35 @@ const FACE = 32;
 
 /**
  * A page over a group's page (TASK-495 part B): the members, the requests,
- * the invites. «←» and the edge go back to the group.
+ * the invites, the activity. «←» and the edge go back to the group. With
+ * `scrolls` false the page does not scroll: `children` is a list that
+ * scrolls itself, below the title (TASK-537, a long list drawn as it is
+ * seen; its own bottom room from `listBottom`).
  */
 export function GroupSubPage({
   title,
   onBack,
   testID,
+  scrolls = true,
   children,
 }: {
   title: string;
   onBack: () => void;
   testID: string;
+  scrolls?: boolean;
   children: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
   useBackCloses(true, onBack);
   const edge = useEdgeBack(onBack, true);
+  const titleRow = (
+    <View style={styles.titleRow}>
+      <BackButton onPress={onBack} />
+      <Text style={styles.title} accessibilityRole="header">
+        {title}
+      </Text>
+    </View>
+  );
   return (
     <Animated.View
       style={[StyleSheet.absoluteFill, styles.screen, edge.style]}
@@ -46,33 +60,37 @@ export function GroupSubPage({
       testID={testID}
     >
       {edge.shade}
-      <ScrollView
-        contentContainerStyle={[
-          styles.content,
-          {
-            paddingTop: insets.top + space.lg,
-            paddingBottom: insets.bottom + space.xl,
-          },
-        ]}
-        keyboardShouldPersistTaps="handled"
-      >
-        <View style={styles.titleRow}>
-          <Tap
-            style={styles.back}
-            onPress={onBack}
-            accessibilityRole="button"
-            accessibilityLabel={t("Back")}
-          >
-            <Text style={styles.backText}>←</Text>
-          </Tap>
-          <Text style={styles.title} accessibilityRole="header">
-            {title}
-          </Text>
+      {scrolls ? (
+        <ScrollView
+          contentContainerStyle={[
+            styles.content,
+            {
+              paddingTop: insets.top + space.lg,
+              paddingBottom: insets.bottom + space.xl,
+            },
+          ]}
+          keyboardShouldPersistTaps="handled"
+        >
+          {titleRow}
+          {children}
+        </ScrollView>
+      ) : (
+        <View
+          style={[styles.content, styles.fill, { paddingTop: insets.top + space.lg }]}
+        >
+          {titleRow}
+          <View style={styles.fill}>{children}</View>
         </View>
-        {children}
-      </ScrollView>
+      )}
     </Animated.View>
   );
+}
+
+/** The room under the last line of a list of a page that does not scroll:
+ * as a page that does. */
+export function useListBottom(): { gap: number; paddingBottom: number } {
+  const insets = useSafeAreaInsets();
+  return { gap: space.md, paddingBottom: insets.bottom + space.xl };
 }
 
 /** A member in a list: the picture and the name open the profile; what is
@@ -80,10 +98,14 @@ export function GroupSubPage({
 export function PersonLine({
   person,
   note,
+  source = null,
   onOpen,
   children,
 }: {
   person: Person;
+  /** Their picture at its address (TASK-556, personPhotoSource); null or
+   * left out: the base64 or the letter, as before. */
+  source?: PersonPicture | null;
   /** A word under the name: the role. */
   note?: string | null;
   onOpen: (person: Person) => void;
@@ -97,7 +119,7 @@ export function PersonLine({
         accessibilityRole="button"
         accessibilityLabel={t("{name}'s profile", { name: person.username })}
       >
-        <Avatar name={person.username} size={FACE} photo={personPhotoUri(person)} />
+        <PersonPhoto person={person} size={FACE} source={source} />
         <View style={styles.names}>
           <Text style={styles.name} numberOfLines={1}>
             {person.username}
@@ -173,20 +195,13 @@ const styles = StyleSheet.create({
     gap: space.md,
     paddingHorizontal: space.lg,
   },
+  fill: {
+    flex: 1,
+  },
   titleRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: space.sm,
-  },
-  back: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  backText: {
-    color: color.text,
-    fontSize: fontSize.title,
   },
   title: {
     flex: 1,

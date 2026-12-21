@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The watch app's capability on the Data Layer: MuW on the phone finds
+     it by it (TASK-527 A3, WearLinkProtocol.WATCH_CAPABILITY). -->
+<resources>
+    <string-array name="android_wear_capabilities" translatable="false">
+        <item>muw_wear</item>
+    </string-array>
+</resources>

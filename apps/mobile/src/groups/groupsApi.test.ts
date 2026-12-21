@@ -130,6 +130,10 @@ test("members by pages; a member removed; a role given", async () => {
   await fetchGroupMembers(URL, TOKEN, ID, "2-1-ab", options(fetchFn));
   expect(call(fetchFn, 0)).toBe(`GET /groups/${ID}/members?limit=20`);
   expect(call(fetchFn, 1)).toBe(`GET /groups/${ID}/members?limit=20&cursor=2-1-ab`);
+  // The group's page asks for its first five only (TASK-537).
+  fetchFn = answers({ status: 200, body: members });
+  await fetchGroupMembers(URL, TOKEN, ID, null, options(fetchFn), 5);
+  expect(call(fetchFn)).toBe(`GET /groups/${ID}/members?limit=5`);
 
   fetchFn = answers({ status: 204 });
   await removeGroupMember(URL, TOKEN, ID, PERSON, options(fetchFn));
@@ -152,6 +156,10 @@ test("requests are read, accepted and refused; invites sent and withdrawn", asyn
     kind: "ok",
   });
   expect(call(fetchFn)).toBe(`GET /groups/${ID}/requests?limit=20`);
+  // Only how many: one is enough (TASK-537).
+  fetchFn = answers({ status: 200, body: people });
+  await fetchGroupRequests(URL, TOKEN, ID, null, options(fetchFn), 1);
+  expect(call(fetchFn)).toBe(`GET /groups/${ID}/requests?limit=1`);
 
   fetchFn = answers({ status: 204 }, { status: 204 });
   await answerGroupRequest(URL, TOKEN, ID, PERSON, true, options(fetchFn));
@@ -179,6 +187,11 @@ test("one's groups and invites; the activity as a page of «Feed»", async () =>
     kind: "ok",
   });
   expect(call(fetchFn)).toBe(`GET /groups/${ID}/activity`);
+  fetchFn = answers({ status: 200, body: feed }, { status: 200, body: feed });
+  await fetchGroupActivity(URL, TOKEN, ID, options(fetchFn), { limit: 3 });
+  await fetchGroupActivity(URL, TOKEN, ID, options(fetchFn), { cursor: "a b" });
+  expect(call(fetchFn, 0)).toBe(`GET /groups/${ID}/activity?limit=3`);
+  expect(call(fetchFn, 1)).toBe(`GET /groups/${ID}/activity?cursor=a%20b`);
 });
 
 test("Explore finds groups near a point or by name, of a sport", async () => {

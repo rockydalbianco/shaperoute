@@ -4,7 +4,7 @@
  * nothing a link should not. `cd site && npm test`.
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -104,6 +104,34 @@ test("a link that opens no drawing says so, whatever the reason", () => {
   assert.equal(isPost({ ...FIXTURE, track: [[95, 11], [46, 11]] }), false);
 });
 
+test("every link the page opens nothing for is the same page, asked once (TASK-482 E2)", () => {
+  // A post for followers or only its owner, deleted, of a hidden owner or of
+  // links turned off, an id not there: the API's one 404, one outcome.
+  const none = { error: { code: "http_error", message: "No drawing with this id." } };
+  assert.deepEqual(outcomeOf(404, none, null), { kind: "gone" });
+  assert.deepEqual(outcomeOf(404, undefined, null), { kind: "gone" });
+  const script = read(PAGE, "post.js");
+  // One request a link, the API's own; none for an address with no id,
+  // which shows the very words of a 404.
+  assert.equal(script.match(/\bfetch\(/g)?.length, 1);
+  assert.match(script, /if \(id === null\) \{[^}]*showNothing\(text\.gone\);\s*return;\s*\}/);
+  assert.match(script, /outcome\.kind === "gone"\) \{[^}]*showNothing\(text\.gone\);/);
+  // Nothing of a post on the page: no heading, no facts, no map.
+  const nothing = script.match(/function showNothing\(words, retry = false\) \{([\s\S]*?)\n\}/)?.[1];
+  assert.ok(nothing, "showNothing");
+  for (const cleared of [
+    "clearMap();",
+    "title.hidden = true;",
+    'title.textContent = "";',
+    'facts.textContent = "";',
+    'document.title = "MuW";',
+  ]) {
+    assert.ok(nothing.includes(cleared), cleared);
+  }
+  // The card a chat app shows is fixed in the page: nothing of the post.
+  assert.ok(!/setAttribute\(["']content|meta\[property=/.test(script));
+});
+
 test("too many requests wait as long as the API says; a failure asks again a few times", () => {
   assert.deepEqual(outcomeOf(429, undefined, "12"), { kind: "busy", waitMs: 12_000 });
   assert.deepEqual(outcomeOf(429, undefined, null), { kind: "busy", waitMs: 30_000 });
@@ -144,10 +172,19 @@ test("when the API still does not answer the page says so and offers to ask agai
 test("the words are the approved ones, in the five languages", () => {
   assert.equal(TEXTS.en.by, "{user} drew this on MuW");
   assert.equal(TEXTS.en.get, "Get MuW");
-  assert.equal(TEXTS.en.gone, "This drawing is no longer available.");
+  assert.equal(TEXTS.en.gone, "This post opens in the MuW app, if it's shared with you.");
   const task = read(REPO, "docs", "tasks", "TASK-455.md");
-  for (const words of Object.values(TEXTS.en)) {
-    assert.ok(task.includes(`«${words}»`), `«${words}» is not in the task file`);
+  for (const [key, words] of Object.entries(TEXTS.en)) {
+    if (key !== "gone") {
+      assert.ok(task.includes(`«${words}»`), `«${words}» is not in the task file`);
+    }
+  }
+  // The one text of a link that opens nothing, approved in five languages
+  // on 2026-12-17 (TASK-482 part E2).
+  const e = read(REPO, "docs", "tasks", "TASK-482.md");
+  for (const language of LANGUAGES) {
+    const words = TEXTS[language].gone;
+    assert.ok(e.includes(`«${words}»`), `«${words}» is not in TASK-482.md`);
   }
   assert.deepEqual(Object.keys(TEXTS).sort(), [...LANGUAGES].sort());
   assert.deepEqual(Object.keys(SPORTS).sort(), [...LANGUAGES].sort());
@@ -161,10 +198,14 @@ test("the words are the approved ones, in the five languages", () => {
 
 test("the sports are called as the app calls them", () => {
   const sports = join(REPO, "apps", "mobile", "src", "sports");
+  // A name may carry the app's context («Football@@sport»): the page shows
+  // it without.
+  const context = "(?:@@[a-z]+)?";
+  const escaped = (name) => name.replace(/[&]/g, "\\&");
   for (const [activity, name] of Object.entries(SPORTS.en)) {
     const profile = read(sports, `${activity}.ts`);
     assert.ok(
-      profile.includes(`name: tLater("${name}")`) || profile.includes(`name: "${name}"`),
+      new RegExp(`name: (?:tLater\\()?"${escaped(name)}${context}"`).test(profile),
       `${activity}: «${name}»`,
     );
   }
@@ -177,11 +218,22 @@ test("the sports are called as the app calls them", () => {
         continue;
       }
       assert.ok(
-        new RegExp(`"?${english.replace(/[&]/g, "\\&")}"?:\\s*"${name}"`).test(table),
+        new RegExp(`"?${escaped(english)}${context}"?:\\s*"${name}"`).test(table),
         `${language}.${activity}: «${name}»`,
       );
     }
   }
+});
+
+test("every sport of the app has its name on the page (TASK-589 A)", () => {
+  const sports = join(REPO, "apps", "mobile", "src", "sports");
+  const named = readdirSync(sports)
+    .filter((file) => /^[a-z_]+\.ts$/.test(file))
+    .map((file) => read(sports, file))
+    .filter((profile) => profile.includes("name: tLater("))
+    .map((profile) => profile.match(/activity: "([a-z_]+)"/)[1]);
+  assert.ok(named.length >= 29, `${named.length} sports found`);
+  assert.deepEqual([...named].sort(), Object.keys(SPORTS.en).sort());
 });
 
 test("the page is not for search engines, and loads only the site's own files", () => {
@@ -206,9 +258,10 @@ test("a chat app shows the same card for every link: the approved words and the 
   const html = read(PAGE, "index.html");
   const meta = (name) =>
     html.match(new RegExp(`<meta (?:property|name)="${name}" content="([^"]*)" />`))?.[1];
-  // The words the user approved on 2026-11-21.
-  assert.equal(meta("og:title"), "A drawing on MuW");
-  assert.equal(meta("og:description"), "Open the link to see the line on the map.");
+  // The words the user approved on 2026-12-17 (TASK-482 part E2): every
+  // post has a link now, one with no line too.
+  assert.equal(meta("og:title"), "A post on MuW");
+  assert.equal(meta("og:description"), "Open the link to see it in MuW.");
   assert.equal(meta("og:site_name"), "MuW");
   assert.equal(meta("twitter:card"), "summary_large_image");
   assert.ok(meta("og:image:alt"));
@@ -282,7 +335,13 @@ test("on an iPhone Safari's bar names the app and is given the link, id and all"
   assert.match(script, /appBarOf\(downloadUrl, id === null \? null : `\$\{origin\}\$\{pathname\}#\$\{id\}`\)/);
   // Kept right after a change of the `#`, and for a link that opens nothing.
   assert.match(script, /const id = idFromHash\(window\.location\.hash\);\s*\/\/[^\n]*\n\s*putAppBar\(id\);/);
-  assert.match(script, /outcome\.kind === "gone"\) \{\s*putAppBar\(null\);/);
+  // The bar hangs on the id alone, never on the API's answer (TASK-482 E2):
+  // the same for a post for followers, a deleted one, an id not there, a
+  // post shown. Only an address with no id names the app alone.
+  assert.equal(script.match(/\bputAppBar\(/g)?.length, 2);
+  const asking = script.match(/async function ask\([\s\S]*?\n\}/)?.[0];
+  assert.ok(asking, "ask");
+  assert.ok(!asking.includes("putAppBar") && !asking.includes("apple-itunes-app"));
 });
 
 test("the page asks the API once, sends nothing of who reads, and keeps nothing", () => {
@@ -306,4 +365,16 @@ test("the server's copy (DEPLOY.md F.14) takes the page and what it loads", () =
   for (const path of ["site/p", "site/live", "site/config.js", "site/styles.css"]) {
     assert.ok(copied.includes(path), `DEPLOY.md F.14 copies ${path}`);
   }
+});
+
+test("the page is its own block, and always has a heading (TASK-588 D1, D2)", () => {
+  const html = read(PAGE, "index.html");
+  // `.post` is a card of the home page: the whole page must not become one.
+  assert.match(html, /<main id="main" class="live postpage">/);
+  assert.match(html, /<a class="skip" href="#main" data-skip>Skip to the content<\/a>/);
+  const script = read(PAGE, "post.js");
+  assert.match(script, /title\.textContent = named \?\? who;/);
+  assert.doesNotMatch(script, /title\.hidden = named/);
+  assert.match(script, /\[data-skip\]"\)\.textContent = LIVE_TEXTS\[lang\]\.skip/);
+  assert.doesNotMatch(read(PAGE, "post.css"), /post__by--title/);
 });

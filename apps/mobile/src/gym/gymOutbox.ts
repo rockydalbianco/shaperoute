@@ -1,7 +1,7 @@
 import type { GymSessionRequest } from "@shaperoute/shared-types";
 
 import type { DrawingChoice } from "../api/drawings";
-import { keptList } from "../storage/keptList";
+import { waitingList, type WaitingKept } from "../storage/waitingList";
 
 /**
  * The workouts saved and not on the API yet (TASK-385 part B), in a file of
@@ -12,7 +12,8 @@ import { keptList } from "../storage/keptList";
 
 export const GYM_OUTBOX_FILE = "gym-outbox.json";
 
-/** The workouts of one account the phone holds, as for the runs. */
+/** The workouts of one account the phone holds to send, as for the runs;
+ * those the API refused do not count (TASK-572). */
 export const MAX_GYM_WAITING = 20;
 
 export type GymWaiting = {
@@ -47,34 +48,23 @@ function isGymWaiting(value: unknown): value is GymWaiting {
   );
 }
 
-const kept = keptList(GYM_OUTBOX_FILE, isGymWaiting);
+const kept = waitingList(GYM_OUTBOX_FILE, isGymWaiting, MAX_GYM_WAITING);
 
 export function loadGymOutbox(): GymWaiting[] {
   return kept.load();
 }
 
 /** What keepGymWaiting did, as keepWaiting of the runs. */
-export type GymKept = "kept" | "full" | "not_written";
+export type GymKept = WaitingKept;
 
 /** Adds `workout` to the file, once. */
 export function keepGymWaiting(workout: GymWaiting): GymKept {
-  const list = kept.load();
-  if (list.some((item) => item.key === workout.key && item.owner === workout.owner)) {
-    return "kept";
-  }
-  if (list.filter((item) => item.owner === workout.owner).length >= MAX_GYM_WAITING) {
-    return "full";
-  }
-  return kept.save([...list, workout]) ? "kept" : "not_written";
+  return kept.keep(workout);
 }
 
 /** Takes the workout `key` of `owner` out of the file. */
 export function stopGymWaiting(owner: number, key: string): void {
-  const list = kept.load();
-  const next = list.filter((item) => !(item.key === key && item.owner === owner));
-  if (next.length !== list.length) {
-    kept.save(next);
-  }
+  kept.stop(owner, key);
 }
 
 /** Marks the workout `key` of `owner` as one the API will not take. */
@@ -83,28 +73,17 @@ export function refuseGymWaiting(
   key: string,
   refused: { code: string; message: string },
 ): void {
-  const list = kept.load();
-  kept.save(
-    list.map((item) =>
-      item.key === key && item.owner === owner ? { ...item, refused } : item,
-    ),
-  );
+  kept.refuse(owner, key, refused);
 }
 
 /** The workouts of `owner` still to send, the oldest first. */
 export function gymToSend(owner: number): GymWaiting[] {
-  return kept
-    .load()
-    .filter((item) => item.owner === owner && item.refused === undefined);
+  return kept.toSend(owner);
 }
 
 /** Takes every workout of `owner` out of the file: they are not of the
  * account signed in (account/phoneOwners.ts, TASK-507), or the account is
  * deleted. Those of the other accounts stay. */
 export function forgetGymOf(owner: number): void {
-  const list = kept.load();
-  const next = list.filter((item) => item.owner !== owner);
-  if (next.length !== list.length) {
-    kept.save(next);
-  }
+  kept.forgetOf(owner);
 }

@@ -1,7 +1,7 @@
 import type { Direction } from "@shaperoute/shared-types";
 import result from "@shaperoute/shared-types/fixtures/route-result.json";
 
-import { distanceLabel, instruction, onto, roundMetres, thenText } from "./phrases";
+import { distanceLabel, instruction, onto, roundMetres } from "./phrases";
 
 const directions = result.directions as Direction[];
 
@@ -47,10 +47,6 @@ test("an API older than TASK-060, without along, reads as before", () => {
     "Turn left onto the footpath",
   );
   expect(instruction({ ...old, road_type: null })).toBe("Turn left");
-});
-
-test("the banner's second line joins what follows, street names untouched", () => {
-  expect(thenText(directions.slice(4))).toBe("Then turn sharp right onto Via Verdi");
 });
 
 test("distances as a runner hears and reads them", () => {

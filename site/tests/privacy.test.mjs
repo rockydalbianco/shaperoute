@@ -59,6 +59,16 @@ test("every page points at files that exist and loads nothing from elsewhere", (
     );
     assert.ok(targets.length > 5);
     for (const target of targets) {
+      if (target.startsWith("#")) {
+        // The skip link and the contents: a part of the same page.
+        assert.ok(html.includes(`id="${target.slice(1)}"`), `${path}: ${target} has no part`);
+        continue;
+      }
+      if (target.startsWith("https://getmuw.app/")) {
+        // The same page in another language, for search engines (TASK-588).
+        assert.ok(existsSync(join(SITE, target.slice("https://getmuw.app/".length), "index.html")), `${path}: ${target}`);
+        continue;
+      }
       assert.doesNotMatch(target, /^[a-z]+:/i, `${path}: ${target}`);
       assert.ok(existsSync(join(folder, target)), `${path}: ${target} is missing`);
     }
@@ -67,11 +77,11 @@ test("every page points at files that exist and loads nothing from elsewhere", (
 
 test("the policy is final: its day, no draft notice, nothing left to fill (TASK-237 D, TASK-267 B)", () => {
   const days = {
-    "privacy/index.html": "Last updated: 1 December 2026",
-    "privacy/it/index.html": "Ultimo aggiornamento: 1 dicembre 2026",
-    "privacy/de/index.html": "Zuletzt aktualisiert: 1. Dezember 2026",
-    "privacy/fr/index.html": "Dernière mise à jour : 1 décembre 2026",
-    "privacy/es/index.html": "Última actualización: 1 de diciembre de 2026",
+    "privacy/index.html": "Last updated: 21 December 2026",
+    "privacy/it/index.html": "Ultimo aggiornamento: 21 dicembre 2026",
+    "privacy/de/index.html": "Zuletzt aktualisiert: 21. Dezember 2026",
+    "privacy/fr/index.html": "Dernière mise à jour : 21 décembre 2026",
+    "privacy/es/index.html": "Última actualización: 21 de diciembre de 2026",
   };
   for (const [path, html] of Object.entries(pages)) {
     assert.ok(html.includes(`<p class="legal__updated">${days[path]}</p>`), path);
@@ -116,6 +126,32 @@ test("texts are escaped, places to fill marked", () => {
     markedText("Write to [contact email] <now> & then"),
     'Write to <mark class="placeholder">[contact email]</mark> &lt;now&gt; &amp; then',
   );
+});
+
+test("the pages say what a group's chat keeps and when it goes (TASK-495 E)", () => {
+  const chat = {
+    "privacy/index.html": "and for each member up to when they read it",
+    "privacy/it/index.html": "e per ogni membro fin dove ha letto",
+    "privacy/de/index.html": "und für jedes Mitglied, bis wohin es gelesen hat",
+    "privacy/fr/index.html": "et tout le chat quand le groupe est supprimé",
+    "privacy/es/index.html": "y todo el chat cuando se elimina el grupo",
+  };
+  for (const [path, html] of Object.entries(pages)) {
+    assert.ok(html.includes(chat[path]), path);
+  }
+});
+
+test("the pages say what happens to the photo of a meal and its list (TASK-489 M4)", () => {
+  const photo = {
+    "privacy/index.html": "for 30 minutes at most, and is then deleted",
+    "privacy/it/index.html": "al massimo 30 minuti, poi viene cancellata",
+    "privacy/de/index.html": "höchstens 30 Minuten, und wird dann gelöscht",
+    "privacy/fr/index.html": "30 minutes au plus, puis elle est supprimée",
+    "privacy/es/index.html": "30 minutos como máximo, y luego se borra",
+  };
+  for (const [path, html] of Object.entries(pages)) {
+    assert.ok(html.includes(photo[path]), path);
+  }
 });
 
 test("the home page links to the privacy page", () => {

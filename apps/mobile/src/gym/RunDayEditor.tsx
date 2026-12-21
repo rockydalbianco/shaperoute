@@ -16,13 +16,23 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { SectionHeader } from "../ui/SectionHeader";
+import { METRES_PER_MILE } from "../units/format";
+import { appUnits, type Units } from "../units/units";
+import { useUnits } from "../units/useUnits";
+import { steppedPlanDistance } from "./planUnits";
 import { runInWeek } from "./program";
 import { proposedRun } from "./proposal";
-import { RUN_KINDS, runAmount } from "./runDay";
-import { clock, paceOf } from "./runPace";
+import { roundRunDistance, RUN_KINDS, runAmount, runDistanceValue } from "./runDay";
+import { paceOf, paceText } from "./runPace";
 
-/** The steps of the boxes: half a km, five minutes, one rep. */
+/** The steps of the boxes: half a km (half a mile with miles, TASK-560 A),
+ * five minutes, one rep. */
 const KM_STEP_M = 500;
+/** The shortest run: half a km, or half a mile with miles. */
+function shortestM(units: Units): number {
+  return units === "mi" ? Math.round(METRES_PER_MILE / 2) : 500;
+}
 const MINUTE_STEP_S = 300;
 /** The lengths of a rep the guide offers, in metres. */
 export const REP_LENGTHS_M = [200, 400, 800, 1000] as const;
@@ -44,14 +54,20 @@ function asKind(run: GymPlanRun, kind: GymRunKind): GymPlanRun {
   return fresh;
 }
 
-/** «5 · 5.5 · 6 km, week 4: 4 km to recover»: the run over a cycle. */
-export function growthLine(run: GymPlanRun, mode: GymPlanMode, weeks: number): string {
+/** «5 · 5.5 · 6 km, week 4: 4 km to recover»: the run over a cycle, in km
+ * or mi as «Settings» says. */
+export function growthLine(
+  run: GymPlanRun,
+  mode: GymPlanMode,
+  weeks: number,
+  units: Units = appUnits(),
+): string {
   if (weeks <= 1 || mode === "same") {
     return t("The same every week.");
   }
   const lighter = weeks >= 3;
   const growing = Array.from({ length: lighter ? weeks - 1 : weeks }, (_, i) =>
-    runAmount(runInWeek(run, mode, weeks, i + 1, 0)),
+    runAmount(runInWeek(run, mode, weeks, i + 1, 0), units),
   );
   const values = growing.join(" · ");
   if (!lighter) {
@@ -60,7 +76,7 @@ export function growthLine(run: GymPlanRun, mode: GymPlanMode, weeks: number): s
   return t("{values}; week {n}: {last} to recover", {
     values,
     n: String(weeks),
-    last: runAmount(runInWeek(run, mode, weeks, weeks, 0)),
+    last: runAmount(runInWeek(run, mode, weeks, weeks, 0), units),
   });
 }
 
@@ -84,6 +100,8 @@ export function RunDayEditor({
   runner?: GymPlanRunner;
   onChange: (run: GymPlanRun) => void;
 }) {
+  // The run in km or mi, as «Settings» says (TASK-560 A).
+  const units = useUnits();
   const byTime = run.kind !== "intervals" && run.duration_s !== undefined;
 
   function step(by: number) {
@@ -97,7 +115,11 @@ export function RunDayEditor({
     } else {
       onChange({
         ...run,
-        distance_m: clamp((run.distance_m ?? 0) + by * KM_STEP_M, 500, 100_000),
+        distance_m: clamp(
+          steppedPlanDistance(run.distance_m ?? 0, KM_STEP_M, by > 0 ? 1 : -1, units),
+          shortestM(units),
+          100_000,
+        ),
       });
     }
   }
@@ -114,8 +136,15 @@ export function RunDayEditor({
         duration_s: clamp(seconds * MINUTE_STEP_S, 300, 21600),
       });
     } else {
-      const metres = Math.round((run.duration_s ?? 1800) / 0.36 / KM_STEP_M);
-      onChange({ kind: run.kind, distance_m: clamp(metres * KM_STEP_M, 500, 100_000) });
+      const metres = roundRunDistance(
+        (run.duration_s ?? 1800) / 0.36,
+        KM_STEP_M,
+        units,
+      );
+      onChange({
+        kind: run.kind,
+        distance_m: clamp(metres, shortestM(units), 100_000),
+      });
     }
   }
 
@@ -124,11 +153,11 @@ export function RunDayEditor({
       ? [String(run.reps ?? 1), `× ${run.rep_m ?? 400} m`]
       : byTime
         ? [String(Math.round((run.duration_s ?? 0) / 60)), "min"]
-        : [runAmount(run).replace(" km", ""), "km"];
+        : [runDistanceValue(run.distance_m ?? 0, units), units];
 
   return (
     <View style={styles.editor} testID="run-day-editor">
-      <Text style={styles.label}>{t("Which run").toUpperCase()}</Text>
+      <SectionHeader title={t("Which run").toUpperCase()} />
       <View style={styles.kinds}>
         {RUN_KINDS.map((one) => {
           const on = one.kind === run.kind;
@@ -138,17 +167,19 @@ export function RunDayEditor({
               style={[styles.kind, on && styles.kindOn]}
               onPress={() => onChange(asKind(run, one.kind))}
               accessibilityRole="radio"
-              accessibilityState={{ selected: on }}
+              accessibilityState={{ checked: on }}
               testID={`run-kind-${one.kind}`}
             >
               <Text style={styles.kindTitle}>{t(one.title)}</Text>
-              <Text style={styles.kindLine}>{t(one.line)}</Text>
+              <Text style={styles.kindLine}>
+                {t(units === "mi" && one.lineMi !== undefined ? one.lineMi : one.line)}
+              </Text>
             </Pressable>
           );
         })}
       </View>
       <View style={styles.card}>
-        <Text style={styles.label}>{t("How much").toUpperCase()}</Text>
+        <SectionHeader title={t("How much").toUpperCase()} />
         <View style={styles.amount}>
           <Pressable
             style={styles.round}
@@ -159,7 +190,11 @@ export function RunDayEditor({
           >
             <Text style={styles.roundText}>−</Text>
           </Pressable>
-          <View style={styles.value} accessible accessibilityLabel={runAmount(run)}>
+          <View
+            style={styles.value}
+            accessible
+            accessibilityLabel={runAmount(run, units)}
+          >
             <Text style={styles.valueText} testID="run-value">
               {value}
             </Text>
@@ -177,7 +212,7 @@ export function RunDayEditor({
         </View>
         {runner !== undefined && (
           <Text style={styles.paceLine} testID="run-pace">
-            {t("at {pace}/km", { pace: clock(paceOf(run, runner)) })}
+            {t("at {pace}", { pace: paceText(paceOf(run, runner), units) })}
           </Text>
         )}
         {run.kind === "intervals" ? (
@@ -192,7 +227,7 @@ export function RunDayEditor({
                     onChange({ kind: "intervals", reps: run.reps, rep_m: metres })
                   }
                   accessibilityRole="radio"
-                  accessibilityState={{ selected: on }}
+                  accessibilityState={{ checked: on }}
                   testID={`run-rep-${metres}`}
                 >
                   <Text style={[styles.toggleText, on && styles.toggleTextOn]}>
@@ -212,11 +247,11 @@ export function RunDayEditor({
                   style={[styles.toggleOption, on && styles.toggleOn]}
                   onPress={() => unit(minutes)}
                   accessibilityRole="radio"
-                  accessibilityState={{ selected: on }}
+                  accessibilityState={{ checked: on }}
                   testID={minutes ? "run-unit-min" : "run-unit-km"}
                 >
                   <Text style={[styles.toggleText, on && styles.toggleTextOn]}>
-                    {minutes ? t("minutes") : "km"}
+                    {minutes ? t("minutes") : units}
                   </Text>
                 </Pressable>
               );
@@ -227,7 +262,7 @@ export function RunDayEditor({
       <View style={styles.note}>
         <Text style={styles.noteTitle}>{t("With the weeks")}</Text>
         <Text style={styles.noteLine} testID="run-growth">
-          {growthLine(run, mode, weeks)}
+          {growthLine(run, mode, weeks, units)}
         </Text>
       </View>
     </View>
@@ -239,10 +274,6 @@ const ROUND = 52;
 const styles = StyleSheet.create({
   editor: {
     gap: space.md,
-  },
-  label: {
-    ...font.label,
-    color: color.textMuted,
   },
   kinds: {
     flexDirection: "row",

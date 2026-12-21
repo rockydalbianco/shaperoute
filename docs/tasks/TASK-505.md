@@ -3,6 +3,7 @@
 **Stato**: Done (2026-11-23) — parte 0 (#1526) e parte A (#1527) in
 `main`; restano l'OTA e la prova sul telefono, vedi «Cosa resta»
 **Prova sul telefono**: fatta dall'utente il 2026-11-26, prova generale sull'OTA 25: «ok».
+**OTA**: uscito. Tutto il codice del task è dentro l'OTA 28 di produzione (2026-12-01, da `601160d9`, sulla 1.2.0; visto su EAS il 2026-12-02): dove più sotto si legge che l'OTA resta da fare, vale questa riga.
 **Fase**: 5 · **Branch**: `docs/TASK-505-intro-video-assets` (parte 0), poi
 `feat/TASK-505-a-short-intro`
 **ADR**: ADR-0405 · numeri dal Coordinatore (fork 3), 2026-11-23

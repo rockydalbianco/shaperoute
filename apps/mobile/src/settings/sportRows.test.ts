@@ -17,6 +17,8 @@ it("shows the rows of before, in their order", () => {
     { id: "bike", emoji: "🚴", name: "Bike", ready: true },
     // The gravel and the MTB ride (TASK-378 part B), on since part C.
     { id: "gravel", emoji: "🚲", name: "Gravel", ready: true },
+    // The e-bike (TASK-605 part A2), «Soon» until the server has it.
+    { id: "ebike", emoji: "⚡", name: "E-bike", ready: false },
     { id: "mtb", emoji: "🚵", name: "MTB", ready: true },
     // The skate (TASK-380 part B), on since the server has part A.
     { id: "roller", emoji: "🛼", name: "Roller", ready: true },
@@ -25,6 +27,36 @@ it("shows the rows of before, in their order", () => {
     { id: "wheelchair", emoji: "♿", name: "Wheelchair & stroller", ready: true },
     { id: "paddle", emoji: "🛶", name: "Paddle", ready: true },
     { id: "swim", emoji: "🏊", name: "Swim", ready: true },
+    // The four water sports (TASK-533 part B), on together since part B3.
+    { id: "sail", emoji: "⛵", name: "Sailing", ready: true, recordOnly: true },
+    { id: "windsurf", emoji: "🌬️", name: "Windsurf", ready: true, recordOnly: true },
+    { id: "kitesurf", emoji: "🪁", name: "Kitesurf", ready: true, recordOnly: true },
+    { id: "surf", emoji: "🏄", name: "Surf", ready: true, recordOnly: true },
+    // The six field sports (TASK-552 part B1), «Soon» until turned on.
+    {
+      id: "football",
+      emoji: "⚽",
+      name: "Football@@sport",
+      ready: false,
+      recordOnly: true,
+    },
+    {
+      id: "futsal",
+      emoji: "⚽",
+      name: "Five-a-side",
+      ready: false,
+      recordOnly: true,
+    },
+    {
+      id: "basketball",
+      emoji: "🏀",
+      name: "Basketball",
+      ready: false,
+      recordOnly: true,
+    },
+    { id: "golf", emoji: "⛳", name: "Golf", ready: false, recordOnly: true },
+    { id: "tennis", emoji: "🎾", name: "Tennis", ready: false, recordOnly: true },
+    { id: "padel", emoji: "🎾", name: "Padel", ready: false, recordOnly: true },
     { id: "ski", emoji: "⛷️", name: "Ski", ready: true, recordOnly: true },
     {
       id: "xc_ski",
@@ -56,11 +88,30 @@ it("shows the rows of before, in their order", () => {
     },
     // A stretching session (TASK-475 part B), on since part C.
     { id: "stretch", emoji: "🧘", name: "Stretching", ready: true },
+    // A yoga session (TASK-531 part B2), on since part B4, the lotus its
+    // emoji (the user's choice).
+    { id: "yoga", emoji: "🪷", name: "Yoga", ready: true },
   ]);
   // Only the rows that say it carry «Record only».
   expect(
     ALL_SPORTS.filter((option) => "recordOnly" in option).map((o) => o.id),
-  ).toEqual(["ski", "xc_ski", "skimo", "alpinism", "paragliding"]);
+  ).toEqual([
+    "sail",
+    "windsurf",
+    "kitesurf",
+    "surf",
+    "football",
+    "futsal",
+    "basketball",
+    "golf",
+    "tennis",
+    "padel",
+    "ski",
+    "xc_ski",
+    "skimo",
+    "alpinism",
+    "paragliding",
+  ]);
 });
 
 it("asks and saves the activities of before", () => {
@@ -71,11 +122,24 @@ it("asks and saves the activities of before", () => {
     "hiking",
     "cycling",
     "gravel_biking",
+    "e_biking",
     "mountain_biking",
     "inline_skating",
     "wheelchair",
     "paddling",
     "swimming",
+    // The water sports ask no route (TASK-533): a run, never shown.
+    "running",
+    "running",
+    "running",
+    "running",
+    // Nor do the field sports (TASK-552).
+    "running",
+    "running",
+    "running",
+    "running",
+    "running",
+    "running",
     "running",
     "running",
     "running",
@@ -85,6 +149,8 @@ it("asks and saves the activities of before", () => {
     "running",
     // A stretching session asks no route: a run, never shown (TASK-475).
     "running",
+    // Nor does a yoga session (TASK-531).
+    "running",
   ]);
   expect(every.map(runActivityOf)).toEqual([
     "walking",
@@ -92,11 +158,22 @@ it("asks and saves the activities of before", () => {
     "hiking",
     "cycling",
     "gravel_biking",
+    "e_biking",
     "mountain_biking",
     "inline_skating",
     "wheelchair",
     "paddling",
     "swimming",
+    "sailing",
+    "windsurfing",
+    "kitesurfing",
+    "surfing",
+    "football",
+    "futsal",
+    "basketball",
+    "golf",
+    "tennis",
+    "padel",
     "skiing",
     "xc_skiing",
     "ski_touring",
@@ -106,6 +183,8 @@ it("asks and saves the activities of before", () => {
     "paragliding",
     // Saved as a stretching session, without a track (TASK-475).
     "stretching",
+    // And as a yoga session (TASK-531).
+    "yoga",
   ]);
   for (const sport of every) {
     expect(ACTIVITIES).toContain(activityOf(sport));

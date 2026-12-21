@@ -12,20 +12,21 @@ import {
 } from "react-native-safe-area-context";
 
 import { useActivitiesDoor } from "../activities/activitiesDoor";
+import { useDrawingsDoor } from "../social/drawingsDoor";
 import { fetchGymCalendar, phoneTimeZone } from "../api/gymCalendar";
 import { exerciseName } from "../gym/catalog";
 import { historyKey } from "../gym/exerciseHistory";
 import { ExerciseHistory } from "../gym/ExerciseHistoryPage";
 import { ExercisePicker } from "../gym/ExercisePicker";
 import { GymCalendarSheet } from "../gym/GymCalendar";
-import { GUIDE_STEPS, lastLine, monthLine, whenLabel } from "../gym/GymDrawGuide";
+import { GUIDE_STEPS, lastLine, whenLabel } from "../gym/GymDrawGuide";
 import { showGymIntro } from "../gym/gymIntro";
 import { GymPlansSheet, planLine } from "../gym/GymPlans";
 import { gymStyles } from "../gym/gymStyles";
 import { useGymPlans } from "../gym/plans";
 import type { Entry } from "../gym/setKinds";
 import { useExerciseHistory } from "../gym/useExerciseHistory";
-import { t } from "../i18n";
+import { t, tLater } from "../i18n";
 import { useLanguage } from "../i18n/useLanguage";
 import { clockLabel } from "../navigation/freeRun";
 import { useFollowsDoor } from "../social/followsDoor";
@@ -37,6 +38,25 @@ import { color, font, MIN_TAP_SIZE, radius, space } from "../theme/tokens";
 import { Hairline } from "../ui/Hairline";
 import { Tap } from "../ui/Tap";
 import { useUnits } from "../units/useUnits";
+
+/**
+ * «How it works» here: the gym's own steps start from its grid, which this
+ * page has not; here the first step is «Find an exercise» or a plan
+ * (TASK-539 part A, U2). The other two steps are the gym's.
+ */
+const HOW_STEPS = [
+  tLater("Find an exercise or start from a plan"),
+  ...GUIDE_STEPS.slice(1),
+];
+
+/**
+ * «3 times», under the «This month» title (TASK-535 part E, U10; the
+ * user's choice of 2026-12-04): the title says the month already, so the
+ * line does not say it again; «0 times» for a month with none.
+ */
+export function timesLine(count: number): string {
+  return count === 1 ? t("1 time") : t("{n} times", { n: String(count) });
+}
 
 /** The workouts of the month, the latest first. */
 export function workoutsOf(calendar: GymCalendar): GymCalendarWorkout[] {
@@ -106,8 +126,11 @@ export function TrainingWorkoutsPage({ onLogIn, fetchFn }: Props) {
   const token =
     account.state.status === "signedIn" ? account.state.session.token : null;
   const [calendar, setCalendar] = useState<GymCalendar | null>(null);
+  const drawings = useDrawingsDoor();
   const [plansOpen, setPlansOpen] = useState(false);
   const [newPlan, setNewPlan] = useState(false);
+  // The plan touched: «My plans» opens on its page (TASK-542).
+  const [onePlan, setOnePlan] = useState<string | undefined>(undefined);
   const [monthOpen, setMonthOpen] = useState(false);
   const [finding, setFinding] = useState(false);
   const [opened, setOpened] = useState<Entry | null>(null);
@@ -128,6 +151,12 @@ export function TrainingWorkoutsPage({ onLogIn, fetchFn }: Props) {
       live = false;
     };
   }, [apiUrl, token, total, fetchFn]);
+
+  function openPost(workout: GymCalendarWorkout) {
+    if (workout.drawing_id !== null) {
+      drawings.open({ id: workout.drawing_id });
+    }
+  }
 
   const signedIn = token !== null && owner !== null;
   const shown = token === null ? null : calendar;
@@ -170,7 +199,10 @@ export function TrainingWorkoutsPage({ onLogIn, fetchFn }: Props) {
                   {at > 0 && <Hairline style={styles.inset} />}
                   <Tap
                     style={styles.row}
-                    onPress={() => setPlansOpen(true)}
+                    onPress={() => {
+                      setOnePlan(plan.key);
+                      setPlansOpen(true);
+                    }}
                     accessibilityRole="button"
                     testID={`training-plan-${plan.key}`}
                   >
@@ -219,7 +251,7 @@ export function TrainingWorkoutsPage({ onLogIn, fetchFn }: Props) {
                   {t("Gym calendar")}
                 </SportLine>
                 {shown !== null && (
-                  <Text style={styles.small}>{monthLine(shown.count)}</Text>
+                  <Text style={styles.small}>{timesLine(shown.count)}</Text>
                 )}
                 {shown?.last != null && (
                   <Text style={styles.small}>{lastLine(shown.last)}</Text>
@@ -228,9 +260,26 @@ export function TrainingWorkoutsPage({ onLogIn, fetchFn }: Props) {
               {done.map((workout) => (
                 <View key={workout.id}>
                   <Hairline style={styles.inset} />
-                  <View style={styles.row} testID={`training-done-${workout.id}`}>
-                    <Text style={styles.name}>{workoutLine(workout)}</Text>
-                  </View>
+                  {/* With a post, it opens (as the gym calendar does); without
+                      one, words only (TASK-542). */}
+                  {workout.drawing_id !== null ? (
+                    <Tap
+                      style={styles.row}
+                      onPress={() => openPost(workout)}
+                      accessibilityRole="button"
+                      testID={`training-done-${workout.id}`}
+                    >
+                      <Text style={styles.name}>{workoutLine(workout)}</Text>
+                    </Tap>
+                  ) : (
+                    <View
+                      style={styles.row}
+                      accessibilityRole="text"
+                      testID={`training-done-${workout.id}`}
+                    >
+                      <Text style={styles.name}>{workoutLine(workout)}</Text>
+                    </View>
+                  )}
                 </View>
               ))}
             </View>
@@ -275,7 +324,7 @@ export function TrainingWorkoutsPage({ onLogIn, fetchFn }: Props) {
           {t("How it works")}
         </Text>
         <View style={[styles.card, styles.steps]} testID="training-how">
-          {GUIDE_STEPS.map((step, index) => (
+          {HOW_STEPS.map((step, index) => (
             <View key={step} style={styles.step}>
               <View style={styles.number}>
                 <Text style={styles.numberText} importantForAccessibility="no">
@@ -298,9 +347,11 @@ export function TrainingWorkoutsPage({ onLogIn, fetchFn }: Props) {
       <GymPlansSheet
         visible={plansOpen}
         startNew={newPlan}
+        startPlan={onePlan}
         onClose={() => {
           setPlansOpen(false);
           setNewPlan(false);
+          setOnePlan(undefined);
         }}
         fetchFn={fetchFn}
       />

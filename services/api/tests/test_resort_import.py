@@ -148,3 +148,56 @@ def test_a_changed_format_writes_nothing(
     no_features.write_text("{}")
     assert resort_import.main(["--geojson", str(no_features)]) == 1
     assert "features is missing" in capsys.readouterr().err
+
+
+# --- TASK-549 part C: the areas without a status or without a name ---
+
+
+def _valley(**props: Any) -> dict[str, Any]:
+    """«Test Valley» (4 lifts, in Testa) with `props` changed; None deletes."""
+    feature = copy.deepcopy(_features()[0])
+    for key, value in props.items():
+        if value is None:
+            feature["properties"].pop(key, None)
+        else:
+            feature["properties"][key] = value
+    return feature
+
+
+def test_without_a_status_kept_with_lifts_and_downhill_pistes() -> None:
+    read = resorts_of([_valley(status=None)])
+    assert [r.name for r in read.resorts] == ["Test Valley, Testtal"]
+    assert (read.without_status, read.by_town) == (1, 0)
+    bare = _valley(status=None)
+    bare["properties"]["statistics"]["runs"]["byActivity"] = {}
+    assert resorts_of([bare]).resorts == []
+    # A status other than operating: out, as before.
+    assert resorts_of([_valley(status="proposed")]).resorts == []
+
+
+def test_without_a_name_kept_with_three_lifts_named_after_its_town() -> None:
+    asked: list[tuple[float, float]] = []
+
+    def place_of(point: tuple[float, float]) -> str | None:
+        asked.append(point)
+        return "Townville"
+
+    read = resorts_of([_valley(name=None)], place_of)
+    # The source's town first: the service is not asked.
+    assert [r.name for r in read.resorts] == ["Testa"]
+    assert (read.by_town, asked) == (1, [])
+    no_town = _valley(name="")
+    no_town["properties"]["places"][0]["localized"]["en"]["locality"] = None
+    assert [r.name for r in resorts_of([no_town], place_of).resorts] == ["Townville"]
+    # Only the area's centre is asked.
+    assert asked == [(46.55, 11.75)]
+    # No service and no town: out. No status either: out.
+    assert resorts_of([no_town]).resorts == []
+    assert resorts_of([_valley(name=None, status=None)], place_of).resorts == []
+    # Fewer than MIN_LIFTS_UNNAMED lifts: out, and nothing asked.
+    few = _valley(name=None)
+    few["properties"]["statistics"]["lifts"]["byType"] = {"t-bar": {"count": 2}}
+    asked.clear()
+    assert resorts_of([few], place_of).resorts == []
+    assert asked == []
+    assert resort_import.MIN_LIFTS_UNNAMED == 3

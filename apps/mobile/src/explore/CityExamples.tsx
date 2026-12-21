@@ -18,6 +18,7 @@ import { EXAMPLE_DISTANCE_M, type Example, shownExamples } from "./exampleRoutes
 import { cityShort } from "./presets";
 import type { RecommendedRoute } from "./recommendedRoutes";
 import { CardMapsCredit, cardWidth, RouteCard } from "./RouteCard";
+import { SectionHeader } from "../ui/SectionHeader";
 
 type Props = {
   city: Place;
@@ -56,9 +57,10 @@ export function CityExamples({ city, examples, onOpen, onRetry, width }: Props) 
       : `${EXAMPLE_DISTANCE_M / 1000} km`;
   return (
     <View style={styles.section}>
-      <Text style={styles.label}>
-        {t("EXAMPLES IN {city}", { city: cityShort(city.label).toUpperCase() })}
-      </Text>
+      <SectionHeader
+        title={t("EXAMPLES IN {city}", { city: cityShort(city.label).toUpperCase() })}
+        colour={color.section.explore}
+      />
       <Text style={styles.note}>
         {t(
           "No recommended routes here yet: shapes of {distance} from the centre, drawn now.",
@@ -125,12 +127,6 @@ const styles = StyleSheet.create({
     padding: space.md,
     borderRadius: radius.lg,
     backgroundColor: color.surface,
-  },
-  label: {
-    color: color.textMuted,
-    fontSize: fontSize.label,
-    fontWeight: fontWeight.semibold,
-    letterSpacing: 1.2,
   },
   note: {
     color: color.textMuted,

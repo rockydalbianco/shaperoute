@@ -147,7 +147,6 @@ const SHEETS = [
   "messages/AttachButton.tsx",
   "messages/MessageSheet.tsx",
   "search/FilterSheet.tsx",
-  "share/EditVideoSheet.tsx",
   "ski/DayResort.tsx",
   "social/DrawingComments.tsx",
   "social/outfit/OutfitTagEditor.tsx",

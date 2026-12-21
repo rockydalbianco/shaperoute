@@ -10,6 +10,8 @@ import { color, vario } from "../theme/tokens";
 import { PITCH_3D, TERRAIN_SPEC } from "../map/mapKindStyle";
 import {
   buildFlightMapPage,
+  FOLLOW_MS,
+  type FlightMapPageOptions,
   parseFlightMapMessage,
   TRACK_WIDTH,
   VARIO_STOPS,
@@ -22,7 +24,7 @@ type Layer = {
   layout?: Record<string, unknown>;
 };
 
-function runPage() {
+function runPage(options: FlightMapPageOptions = {}) {
   const posts: Record<string, unknown>[] = [];
   const sources = new Map<
     string,
@@ -125,7 +127,7 @@ function runPage() {
   };
   context.window = context;
   vm.createContext(context);
-  for (const [, code] of buildFlightMapPage(color, "it").matchAll(
+  for (const [, code] of buildFlightMapPage(color, "it", options).matchAll(
     /<script>([\s\S]*?)<\/script>/g,
   )) {
     vm.runInContext(code, context);
@@ -226,8 +228,8 @@ it("marks the take-off", () => {
   });
 });
 
-it("tells the frames it drew", () => {
-  const page = runPage();
+it("tells the frames it drew, in development", () => {
+  const page = runPage({ fps: true });
   page.load();
   for (let i = 0; i < 10; i += 1) {
     page.render();
@@ -237,6 +239,21 @@ it("tells the frames it drew", () => {
   expect(fps).toBeDefined();
   // Ten frames in 5 s.
   expect(fps?.fps).toBe(2);
+});
+
+it("counts no frames and tells none in the app (TASK-534 part B)", () => {
+  const html = buildFlightMapPage(color, "it");
+  expect(html).not.toContain('map.on("render"');
+  expect(html).not.toContain('type: "fps"');
+  expect(buildFlightMapPage(color, "it", { fps: true })).toContain('map.on("render"');
+  // The page still runs without it.
+  const page = runPage();
+  page.load();
+  expect(page.posts.find((post) => post.type === "fps")).toBeUndefined();
+});
+
+it("follows the pilot with a short move, as the run's map (TASK-534 part B)", () => {
+  expect(FOLLOW_MS).toBeLessThanOrEqual(250);
 });
 
 it("reads only its own messages", () => {

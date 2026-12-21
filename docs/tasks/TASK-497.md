@@ -3,6 +3,7 @@
 **Stato**: Done · 2026-11-26 · A #1582 in `main` e sul server (passo 23),
 B #1587 in `main`; restano l'OTA (Coordinatore, col sì dell'utente) e
 l'occhio sul telefono
+**OTA**: uscito. Tutto il codice del task è dentro l'OTA 28 di produzione (2026-12-01, da `601160d9`, sulla 1.2.0; visto su EAS il 2026-12-02): dove più sotto si legge che l'OTA resta da fare, vale questa riga.
 **Fase**: 5 · **Branch**: `feat/TASK-497-a-comment-author-photo` (A), poi
 `feat/TASK-497-b-comment-avatars-app` (B)
 **Dipende da**: TASK-355 parte B (`avatars.py`, la foto a un indirizzo suo),

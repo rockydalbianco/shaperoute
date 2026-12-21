@@ -2,12 +2,14 @@ import type {
   ActivityFlight,
   RunActivity,
   LatLon,
+  PostFlightNumbers,
   RunSource,
   TrackFix,
   Walk,
 } from "@shaperoute/shared-types";
 
 import { type AccountOutcome, ask } from "./accounts";
+import { isFiniteNumber, isNullable, isRecord } from "./guards";
 
 /**
  * The runs an account recorded (TASK-172): GET, PUT and DELETE
@@ -54,6 +56,13 @@ export type Activity = {
    * through `isImported`.
    */
   source?: RunSource;
+  /**
+   * The metres climbed, counted by the API from the heights of the fixes
+   * (TASK-324): the post can show it (TASK-529). Null for a run whose fixes
+   * had no heights and for every run saved before; missing from an API
+   * older than TASK-324.
+   */
+  climb_m?: number | null;
   /** The planned route; null for a run without one. */
   route_preview: LatLon[] | null;
   track_preview: LatLon[];
@@ -109,9 +118,17 @@ export type PostEmoji = {
 export type RunPostRequest = {
   /** What was written over the drawing; null for a post without one. */
   title: string | null;
-  /** The results shown, in the post's order: "distance", "time", "pace". */
+  /** The results shown, in the post's order: "distance", "time", "pace",
+   * "climb" (TASK-529). */
   results: string[];
   emoji: PostEmoji[];
+  /**
+   * A flight's numbers, worked out on the phone from the flight kept whole
+   * there (TASK-479 part F4b, ADR-0388 addition F): sent only with a
+   * paragliding flight's post, and the API keeps them only on one. Absent
+   * elsewhere: the post as before.
+   */
+  flight_numbers?: PostFlightNumbers;
 };
 
 /** The post kept, with when it was last shared (fixtures/run-post.json). */
@@ -309,20 +326,34 @@ type SaveOptions = Options & {
   offsetAt?: (ms: number) => number;
 };
 
+/** The most activities a page of the list holds (`MAX_PAGE_SIZE` of the
+ * API): what a reader of days far back asks for (TASK-538). */
+export const MAX_ACTIVITIES_PAGE = 50;
+
+type PageOptions = Options & {
+  /** How many activities the page holds; the API's own page without it. */
+  limit?: number;
+};
+
 /** GET /me/activities: a page, the first without a `cursor`. */
 export function fetchActivities(
   baseUrl: string,
   token: string,
   cursor: string | null = null,
-  options: Options = {},
+  options: PageOptions = {},
 ): Promise<AccountOutcome<ActivitiesPage>> {
-  const query = cursor === null ? "" : `?cursor=${encodeURIComponent(cursor)}`;
+  const { limit, ...asked } = options;
+  const params = [
+    ...(cursor === null ? [] : [`cursor=${encodeURIComponent(cursor)}`]),
+    ...(limit === undefined ? [] : [`limit=${limit}`]),
+  ];
+  const query = params.length === 0 ? "" : `?${params.join("&")}`;
   return ask(
     baseUrl,
     `/me/activities${query}`,
     { method: "GET", token },
     isActivitiesPage,
-    options,
+    asked,
   );
 }
 
@@ -420,10 +451,6 @@ function isEmpty(body: unknown, status: number): body is null {
   return status === 204 && body === null;
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
-
 function isPoint(value: unknown): value is LatLon {
   return (
     Array.isArray(value) &&
@@ -440,9 +467,8 @@ function isText(value: unknown): value is string | null {
   return value === null || typeof value === "string";
 }
 
-function isNumber(value: unknown): value is number | null {
-  return value === null || typeof value === "number";
-}
+/** A number of the answer, or null for none. */
+const isNumberOrNull = isNullable(isFiniteNumber);
 
 function isPause(value: unknown): value is SavedPause {
   return (
@@ -487,10 +513,11 @@ function hasFields(body: Record<string, unknown>): boolean {
     isText(body.title) &&
     typeof body.distance_m === "number" &&
     typeof body.duration_s === "number" &&
-    isNumber(body.score) &&
-    isNumber(body.fidelity) &&
-    (body.rotation_deg === undefined || isNumber(body.rotation_deg)) &&
-    (body.source === undefined || typeof body.source === "string")
+    isNumberOrNull(body.score) &&
+    isNumberOrNull(body.fidelity) &&
+    (body.rotation_deg === undefined || isNumberOrNull(body.rotation_deg)) &&
+    (body.source === undefined || typeof body.source === "string") &&
+    (body.climb_m === undefined || isNumberOrNull(body.climb_m))
   );
 }
 
@@ -507,7 +534,7 @@ export function isActivityDetail(body: unknown): body is ActivityDetail {
   return (
     isRecord(body) &&
     hasFields(body) &&
-    isNumber(body.similarity) &&
+    isNumberOrNull(body.similarity) &&
     (body.points === null || isLine(body.points)) &&
     isLine(body.track) &&
     body.track.length >= 2 &&

@@ -37,6 +37,7 @@ test("every language has the same parts", () => {
     const text = DELETION[language.code];
     for (const key of [
       "title",
+      "updated",
       "intro",
       "inAppHeading",
       "inAppNote",
@@ -72,6 +73,11 @@ test("the steps name the app's buttons as the app shows them", () => {
   assert.ok(DELETION.de.inAppSteps[2].includes("«Konto löschen»"));
   assert.ok(DELETION.fr.inAppSteps[2].includes("«Supprimer le compte»"));
   assert.ok(DELETION.es.inAppSteps[2].includes("«Eliminar cuenta»"));
+  assert.ok(DELETION.en.inAppSteps[0].includes("«Profile»"));
+  assert.ok(DELETION.it.inAppSteps[0].includes("«Profilo»"));
+  assert.ok(DELETION.de.inAppSteps[0].includes("«Profil»"));
+  assert.ok(DELETION.fr.inAppSteps[0].includes("«Profil»"));
+  assert.ok(DELETION.es.inAppSteps[0].includes("«Perfil»"));
   assert.ok(DELETION.en.inAppSteps[1].includes("«Settings»"));
   assert.ok(DELETION.it.inAppSteps[1].includes("«Impostazioni»"));
   assert.ok(DELETION.de.inAppSteps[1].includes("«Einstellungen»"));
@@ -81,6 +87,28 @@ test("the steps name the app's buttons as the app shows them", () => {
 
 test("what is deleted and what stays follow the privacy policy", () => {
   const privacy = readFileSync(APP_EN, "utf8");
+  // Everything the privacy policy deletes with the account is named
+  // (TASK-589), and what stays on the phone is said.
+  const deleted = DELETION.en.deleted.join(" ");
+  for (const words of [
+    "private messages",
+    "group chats",
+    "groups, memberships, requests and invites",
+    "group runs",
+    "yoga classes and bookings",
+    "«Send feedback»",
+    "weigh-ins, goal weight and milestones",
+    "recipes",
+    "gear",
+  ]) {
+    assert.ok(deleted.includes(words), `«${words}» is not in «What is deleted»`);
+  }
+  assert.ok(DELETION.en.kept.join(" ").includes("«Nutrition» diary"));
+  assert.ok(privacy.includes("This data was never on our server"), "the diary stays on the phone");
+  assert.ok(privacy.includes("deleting your account deletes all your conversations"));
+  assert.ok(privacy.includes("We delete your groups, memberships, requests and invites"));
+  assert.ok(privacy.includes("we delete your classes and your bookings"));
+  assert.ok(privacy.includes("When you delete your account, your messages are deleted"));
   assert.ok(privacy.includes("kept for 13 days"), "the backups' 13 days");
   assert.ok(privacy.includes("out of every backup within 14 days"), "the 14 days");
   assert.ok(privacy.includes("The routes our engine drew stay"), "the routes stay");
@@ -100,6 +128,7 @@ test("each page is in its language, links to the others and to its privacy page"
     const html = pages[`${folderOf(PAGE, language.code)}/index.html`];
     assert.match(html, new RegExp(`<html lang="${language.code}">`));
     assert.ok(html.includes(`<title>${DELETION[language.code].title} — MuW</title>`));
+    assert.ok(html.includes(`<p class="legal__updated">${DELETION[language.code].updated}</p>`));
     assert.match(html, new RegExp(`aria-current="page">${language.name}</span>`));
     for (const other of LANGUAGES.filter((item) => item !== language)) {
       assert.ok(html.includes(`hreflang="${other.code}"`), `${language.code} → ${other.code}`);
@@ -115,6 +144,16 @@ test("every page points at files that exist; the only address elsewhere is the m
     for (const [, target] of html.matchAll(/\s(?:src|href)="([^"]+)"/g)) {
       if (target.startsWith("mailto:")) {
         assert.equal(target, `mailto:${CONTACT}`);
+        continue;
+      }
+      if (target.startsWith("#")) {
+        // The skip link and the contents: a part of the same page.
+        assert.ok(html.includes(`id="${target.slice(1)}"`), `${path}: ${target} has no part`);
+        continue;
+      }
+      if (target.startsWith("https://getmuw.app/")) {
+        // The same page in another language, for search engines (TASK-588).
+        assert.ok(existsSync(join(SITE, target.slice("https://getmuw.app/".length), "index.html")), `${path}: ${target}`);
         continue;
       }
       assert.doesNotMatch(target, /^[a-z]+:/i, `${path}: ${target}`);

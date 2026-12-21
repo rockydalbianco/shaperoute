@@ -61,12 +61,12 @@ test("with no choice the app is dark at its darkest (ADR-0046), warm (ADR-0293)"
     carbs: "#B892FF",
     fat: "#FF8AC4",
     dish: {
-      amber: "#5A3D0C",
-      tomato: "#5E2218",
-      leaf: "#21401F",
-      sea: "#143A4A",
-      plum: "#40214F",
-      sand: "#4A3F2C",
+      amber: "#8A5A00",
+      tomato: "#A8321F",
+      leaf: "#2E6B2A",
+      sea: "#1F5F7A",
+      plum: "#6A3585",
+      sand: "#6B5A3A",
     },
     stretch: {
       body: "#FF8A5C",
@@ -83,6 +83,17 @@ test("with no choice the app is dark at its darkest (ADR-0046), warm (ADR-0293)"
       messages: "#4FD08A",
     },
     hue: { red: "#FF6961", orange: "#FFA640", blue: "#5AA9FF" },
+    sport: { snow: "#6CB4FF", pool: "#3DD6C3", air: "#8F8CFF" },
+    readiness: {
+      train: "#30D158",
+      easy: "#FF9F0A",
+      rest: "#BF8CFF",
+      sleep: "#8E9BFF",
+      heart: "#FF6B8B",
+      load: "#5AC8FA",
+      food: "#4FE0B6",
+      feeling: "#F07AE8",
+    },
     weather: {
       sun: "#FFB547",
       cloud: "#C9C4BB",
@@ -109,6 +120,15 @@ test("with no choice the app is dark at its darkest (ADR-0046), warm (ADR-0293)"
       roadMajor: "#3F3B34",
       label: "#908980",
       labelHalo: "#100F0C",
+    },
+    liveMap: {
+      foot: "#F5A066",
+      wheels: "#4FD08A",
+      water: "#4DD2FF",
+      field: "#3DD6C3",
+      snow: "#6CB4FF",
+      air: "#8F8CFF",
+      other: "#B892FF",
     },
   });
   expect(statusBarStyle).toBe("light");

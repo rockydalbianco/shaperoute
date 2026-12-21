@@ -505,7 +505,7 @@ def test_a_route_on_the_water_exports_to_gpx(tmp_path: Path) -> None:
     gpx = client.post("/gpx", json={"request": body(COAST_START), "result": result})
     assert gpx.status_code == 200
     assert gpx.headers["content-disposition"] == (
-        'attachment; filename="sgrava-heart-2km-2026-10-03.gpx"'
+        'attachment; filename="muw-heart-2km-2026-10-03.gpx"'
     )
     ns = {"g": "http://www.topografix.com/GPX/1/1"}
     track = ET.fromstring(gpx.content).findall(".//g:trkpt", ns)

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Keyboard, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import { FlightAnalysisPage } from "../air/FlightAnalysisPage";
 import { type FlightFix, keptFlight } from "../air/flightArchive";
@@ -9,12 +9,17 @@ import { type ActivityDetail, isImported } from "../api/activities";
 import { ActivityGear } from "../gear/ActivityGear";
 import { t } from "../i18n";
 import { ImportedMark } from "../imports/ImportedMark";
+import { CourtMatchPage } from "../match/CourtMatchPage";
+import { MatchPage } from "../match/MatchPage";
+import { matchPostOfSaved } from "../match/matchShare";
+import { useActivityCourtMatch } from "../match/useActivityCourtMatch";
+import { useActivityMatch } from "../match/useActivityMatch";
 import { drawingOfRun } from "../messages/messageDrawing";
 import { SendDrawingButton } from "../messages/SendDrawingButton";
 import { postOfActivity } from "../share/postRun";
 import { SharePostButton } from "../share/SharePost";
+import { isSeen } from "../api/drawings";
 import { useDrawingsDoor } from "../social/drawingsDoor";
-import { PublicRow } from "../social/PublicRow";
 import { StravaActivityRow } from "../strava/StravaActivityRow";
 import {
   color,
@@ -28,12 +33,9 @@ import { Tap } from "../ui/Tap";
 import { useUnits } from "../units/useUnits";
 import { clockLabel } from "../navigation/freeRun";
 import { ActivityMenu, menuChoice } from "./ActivityMenu";
-import { ActivitySheet } from "./ActivitySheet";
+import { postLabel, PostSheet } from "./ActivityPost";
 import { runFacts, startedLabel, whereAndWhat } from "./activityText";
 import { isTrackless } from "./snow";
-
-/** How much of the screen the form of the post may take in its sheet. */
-export const EDIT_FORM_SHARE = 0.7;
 
 type Props = {
   activity: ActivityDetail;
@@ -51,28 +53,47 @@ type Props = {
  * was; where it was, how far and how fast; never its score (TASK-241). The
  * map shows it as the end of a run does: the route yellow, what was run
  * light. «Share» makes its post, for Instagram and Strava (TASK-231).
- * «Edit post» opens the form of its drawing in a sheet (TASK-117): to open
- * the run to the others, title it, tell it, add photos. In its «…»: «Send
+ * «Post to Feed» opens the form of its drawing in a sheet (TASK-117): to
+ * open the run to the others, title it, tell it, add photos; on a run
+ * others see already it says «Edit post» (TASK-546). In its «…»: «Send
  * to a friend», which puts it in a message (TASK-333), cut at its ends as
  * the Feed shows it; with Strava connected, «Send to Strava» or «View on
  * Strava» (TASK-187); and «Delete», which asks first. A run added from a
  * file of another app says «Imported», and has no «Send to Strava»
  * (TASK-312): it often comes from Strava itself. A paragliding flight
  * has «Flight analysis» (TASK-479 part F3b): the whole page from the copy
- * kept on this phone, or only the XC score from its points.
+ * kept on this phone, or only the XC score from its points. A match of
+ * football or five-a-side has «Match» (TASK-552 part B5e): its score, its
+ * taps and where it was played, as saved with it.
  */
 export function ActivityCard({ activity, onDelete }: Props) {
-  const { choiceOf } = useDrawingsDoor();
+  const { choiceOf, publicKeys } = useDrawingsDoor();
   // The post has a form: an account, and an API with drawings.
   const [editable, setEditable] = useState(false);
   // The title of the post, as the API has it, then as the form does.
   const [title, setTitle] = useState<string | null>(null);
-  const [editing, setEditing] = useState(false);
+  // Others see the run, as the API said when the card came; then as the
+  // account's posts say, once they change (the form's choice does it).
+  const [seen, setSeen] = useState(false);
+  const [keysThen] = useState(publicKeys);
+  const inFeed =
+    publicKeys === keysThen
+      ? seen || publicKeys.has(activity.id)
+      : publicKeys.has(activity.id);
+  // The form's sheet, headed as its button said when it was tapped.
+  const [editing, setEditing] = useState<{ inFeed: boolean } | null>(null);
   // «Send to…» closed: the «…» sheet it was opened from goes with it, a
   // new menu in its place (TASK-456 left it open; closed with TASK-455).
   const [menu, setMenu] = useState(0);
   // «Flight analysis» open, with the copy on this phone read when tapped.
   const [analysis, setAnalysis] = useState<{ fixes: FlightFix[] | null } | null>(null);
+  // «Match» (TASK-552 part B5e): there once the API gave the match.
+  const match = useActivityMatch(activity.id, activity.activity);
+  const [matchOpen, setMatchOpen] = useState(false);
+  // The same for basketball, tennis and padel (TASK-552 part D3/H3): the
+  // sport is one, so at most one of the two is there.
+  const courtMatch = useActivityCourtMatch(activity.id, activity.activity);
+  const [courtMatchOpen, setCourtMatchOpen] = useState(false);
   // The facts are written again when «Settings» changes the units (TASK-182).
   useUnits();
   useEffect(() => {
@@ -81,6 +102,7 @@ export function ActivityCard({ activity, onDelete }: Props) {
       if (live && answer !== null && answer.kind === "known") {
         setEditable(true);
         setTitle(answer.choice.title);
+        setSeen(isSeen(answer.choice.visibility));
       }
     });
     return () => {
@@ -98,12 +120,6 @@ export function ActivityCard({ activity, onDelete }: Props) {
   const when = startedLabel(activity.started_at);
   const where = whereAndWhat(activity, withRoute);
   const shown = title === null || title.trim() === "" ? null : title;
-
-  /** «Done», or a tap over the sheet: what is being typed goes first. */
-  function doneEditing() {
-    Keyboard.dismiss();
-    setEditing(false);
-  }
 
   return (
     <View style={styles.card}>
@@ -168,20 +184,48 @@ export function ActivityCard({ activity, onDelete }: Props) {
           <Text style={styles.buttonText}>{t("Flight analysis")}</Text>
         </Tap>
       )}
+      {match !== null && (
+        <Tap
+          style={styles.button}
+          onPress={() => setMatchOpen(true)}
+          accessibilityRole="button"
+          testID="activity-match"
+        >
+          <Text style={styles.buttonText}>{t("Match")}</Text>
+        </Tap>
+      )}
+      {courtMatch !== null && (
+        <Tap
+          style={styles.button}
+          onPress={() => setCourtMatchOpen(true)}
+          accessibilityRole="button"
+          testID="activity-court-match"
+        >
+          <Text style={styles.buttonText}>{t("Match")}</Text>
+        </Tap>
+      )}
       <View style={styles.buttons}>
         <View style={styles.half}>
           {/* The poster has the post's title, as the card (TASK-450). */}
-          <SharePostButton makeRun={() => postOfActivity(activity, shown)} />
+          <SharePostButton
+            makeRun={() => ({
+              ...postOfActivity(activity, shown),
+              // A match shares the card of its post (TASK-552 part G2).
+              ...(match === null
+                ? {}
+                : { match: matchPostOfSaved(match, activity.track.length < 2) }),
+            })}
+          />
         </View>
         {editable && (
           // In a half of its own, as «Share»: the two are as wide.
           <View style={styles.half}>
             <Tap
               style={styles.button}
-              onPress={() => setEditing(true)}
+              onPress={() => setEditing({ inFeed })}
               accessibilityRole="button"
             >
-              <Text style={styles.buttonText}>{t("Edit post")}</Text>
+              <Text style={styles.buttonText}>{postLabel(inFeed)}</Text>
             </Tap>
           </View>
         )}
@@ -194,29 +238,30 @@ export function ActivityCard({ activity, onDelete }: Props) {
           points={activity.track}
         />
       )}
-      <ActivitySheet visible={editing} onClose={doneEditing} testID="edit-post-sheet">
-        <View style={styles.sheetHead}>
-          <Text style={styles.sheetTitle} accessibilityRole="header">
-            {t("Edit post")}
-          </Text>
-          <Tap
-            style={styles.done}
-            onPress={doneEditing}
-            accessibilityRole="button"
-            hitSlop={space.sm}
-          >
-            <Text style={styles.buttonText}>{t("Done")}</Text>
-          </Tap>
-        </View>
-        <PublicRow
-          activityKey={activity.id}
-          imported={imported}
-          track={activity.track}
-          rotationDeg={activity.rotation_deg ?? null}
-          formShare={EDIT_FORM_SHARE}
-          onTitle={setTitle}
+      {match !== null && (
+        <MatchPage
+          visible={matchOpen}
+          onClose={() => setMatchOpen(false)}
+          match={match}
         />
-      </ActivitySheet>
+      )}
+      {courtMatch !== null && (
+        <CourtMatchPage
+          visible={courtMatchOpen}
+          onClose={() => setCourtMatchOpen(false)}
+          match={courtMatch}
+        />
+      )}
+      <PostSheet
+        visible={editing !== null}
+        onClose={() => setEditing(null)}
+        activityKey={activity.id}
+        inFeed={editing?.inFeed ?? inFeed}
+        imported={imported}
+        track={activity.track}
+        rotationDeg={activity.rotation_deg ?? null}
+        onTitle={setTitle}
+      />
     </View>
   );
 }
@@ -249,7 +294,7 @@ const styles = StyleSheet.create({
     fontSize: fontSize.input,
     fontWeight: fontWeight.semibold,
   },
-  // «Share» and «Edit post», side by side.
+  // «Share» and «Post to Feed», side by side.
   buttons: {
     flexDirection: "row",
     gap: space.sm,
@@ -273,26 +318,5 @@ const styles = StyleSheet.create({
     color: color.text,
     fontSize: fontSize.body,
     fontWeight: fontWeight.semibold,
-  },
-  sheetHead: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: space.md,
-  },
-  sheetTitle: {
-    flex: 1,
-    color: color.text,
-    fontSize: fontSize.input,
-    fontWeight: fontWeight.semibold,
-  },
-  done: {
-    minHeight: MIN_TAP_SIZE,
-    justifyContent: "center",
-    paddingHorizontal: space.lg,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: color.borderStrong,
-    backgroundColor: color.surfaceRaised,
   },
 });

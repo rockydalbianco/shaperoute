@@ -29,6 +29,7 @@ from test_personal_bests import (
     saved,
     signed_up,
 )
+from test_sport_registry_api import FIELD
 
 from shaperoute_api.activities import RECORD_ACTIVITIES, RunActivity
 from shaperoute_api.activity_graphs import check_supported
@@ -51,13 +52,19 @@ TOURING = "ski_touring"
 
 def test_ski_touring_is_recorded_without_a_shape_after_the_snow() -> None:
     # A paragliding flight comes after it (TASK-305 parts R), then a day of
-    # alpinism (TASK-463).
+    # alpinism (TASK-463), then the water sports (TASK-533).
     assert RECORD_ACTIVITIES == (
         "skiing",
         "xc_skiing",
         TOURING,
         "paragliding",
         "alpinism",
+        "sailing",
+        "windsurfing",
+        "kitesurfing",
+        "surfing",
+        # The field sports (TASK-552).
+        *FIELD,
     )
     order = list(get_args(RunActivity))
     assert order.index(TOURING) == order.index("xc_skiing") + 1
@@ -217,5 +224,21 @@ def test_the_migration_adds_ski_touring_to_runs_only_and_keeps_the_rest(
     # (0069, TASK-305 parts R), a wheelchair (0071, TASK-414), alpinism
     # (TASK-463).
     # And stretching (TASK-475).
-    later = {"snowshoeing", "paragliding", "wheelchair", "alpinism", "stretching"}
+    # And the water sports (TASK-533), and yoga (TASK-531).
+    later = {
+        "snowshoeing",
+        "paragliding",
+        "wheelchair",
+        "alpinism",
+        "stretching",
+        "sailing",
+        "windsurfing",
+        "kitesurfing",
+        "surfing",
+        "yoga",
+        # The field sports (TASK-552).
+        *FIELD,
+        # The e-bike (0120, TASK-605).
+        "e_biking",
+    }
     assert set(get_args(RunActivity)) - later <= set(after["runs_activity_check"])

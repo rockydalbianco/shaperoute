@@ -4,6 +4,12 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { clockLabel } from "../feed/postSections";
 import { t } from "../i18n";
+import { appLanguage } from "../i18n/language";
+import type { Language } from "../i18n/languages";
+import { LiveMapButton } from "../liveMap/LiveMapButton";
+import { LIVE_MAP_ON } from "../liveMap/liveMapOn";
+import { LiveMapScreen } from "../liveMap/LiveMapScreen";
+import { useMessagesDoor } from "../messages/messagesDoor";
 import { activityName } from "../social/PublicParts";
 import { useFollowsDoor } from "../social/followsDoor";
 import {
@@ -16,7 +22,12 @@ import {
 } from "../theme/tokens";
 import { Tap } from "../ui/Tap";
 import { runControl, subscribeRunControl } from "../navigation/runControl";
+import { useSettingsGroup } from "../settings/settingsGroup";
+import { LINE_ICONS } from "../sportSigns/lineIcons";
+import { SportIcon } from "../sportSigns/SportIcon";
+import { ICON_SQUARE } from "../ui/IconSquare";
 import { distanceLabel } from "../units/format";
+import { timeOfDay } from "../units/timeOfDay";
 import { startPlannedLive } from "./liveShareStore";
 import { LiveViewScreen } from "./LiveViewScreen";
 import { PlanLiveSheet } from "./PlanLiveSheet";
@@ -30,7 +41,7 @@ export function isGoing(live: LiveItem): boolean {
 /** The card's line (texts approved by the user on 2026-11-12): «LIVE ·
  * Run · 3.2 km», «Finished · 42.2 km · 3:28:10», «Live · Sat 09:00 ·
  * Milano Marathon». */
-export function liveLine(live: LiveItem, locale?: string): string {
+export function liveLine(live: LiveItem, language: Language = appLanguage()): string {
   if (live.state === "finished") {
     return t("Finished · {distance} · {time}", {
       distance: distanceLabel(live.distance_m ?? 0),
@@ -45,11 +56,8 @@ export function liveLine(live: LiveItem, locale?: string): string {
   }
   const at = live.starts_at === null ? null : new Date(live.starts_at);
   return t("Live · {day} {time} · {title}", {
-    day: at === null ? "" : at.toLocaleDateString(locale, { weekday: "short" }),
-    time:
-      at === null
-        ? ""
-        : at.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" }),
+    day: at === null ? "" : at.toLocaleDateString(language, { weekday: "short" }),
+    time: at === null ? "" : timeOfDay(at.getTime(), language),
     title: live.title ?? "",
   });
 }
@@ -62,18 +70,24 @@ export function liveLine(live: LiveItem, locale?: string): string {
  * other: a row that scrolls sideways would fight the swipe between the
  * Feed's tabs. Above them «Plan a live» (part B2b1, the user's choice 9),
  * and «Start live» on one's own planned live while a recording goes on.
+ * First of all «Map», the way to the Live map (TASK-592 part D, the user's
+ * choice 2), only while the Live map is on in the app (LIVE_MAP_ON).
  * Nothing without an account.
  */
 export function LivesRow({
   active = true,
   fetchFn,
   apiKey,
+  liveMap = LIVE_MAP_ON,
 }: {
   active?: boolean;
   fetchFn?: typeof fetch;
   apiKey?: string | null;
+  /** LIVE_MAP_ON; the tests turn it on. */
+  liveMap?: boolean;
 }) {
-  const { apiUrl, account } = useFollowsDoor();
+  const { apiUrl, account, openProfile } = useFollowsDoor();
+  const messages = useMessagesDoor();
   const session = account.state.status === "signedIn" ? account.state.session : null;
   const token = session?.token ?? null;
   const me = session?.user.public_id ?? null;
@@ -87,12 +101,14 @@ export function LivesRow({
   const { lives, remind, refresh } = useLives(api);
   const [watching, setWatching] = useState<LiveItem | null>(null);
   const [planning, setPlanning] = useState(false);
+  const [mapOpen, setMapOpen] = useState(false);
   // «Start live» on one's own planned live only while a recording goes on
   // (TASK-468 part B2b1): its share sends that recording's points.
   const recording = useSyncExternalStore(
     subscribeRunControl,
     () => runControl().phase !== "idle",
   );
+  const planFace = useSettingsGroup();
 
   if (api === null || apiUrl === null || token === null) {
     return null;
@@ -107,16 +123,36 @@ export function LivesRow({
   };
   return (
     <View style={styles.row} testID="lives-row">
-      {/* The user's choice 9: «Plan a live» in the Feed, above its lives. */}
-      <Tap
-        style={styles.plan}
-        onPress={() => setPlanning(true)}
-        accessibilityRole="button"
-        testID="lives-plan"
-      >
-        <Text style={styles.planText}>{t("Plan a live")}</Text>
-        <Text style={styles.planText}>›</Text>
-      </Tap>
+      {liveMap && <LiveMapButton onPress={() => setMapOpen(true)} />}
+      {/* The user's choice 9: «Plan a live» in the Feed, above its lives;
+          a row in a card of its own, as a group of «Settings», with the
+          Feed's sand square (TASK-523 F2, the user's choice 20). */}
+      <View style={planFace} testID="lives-plan-card">
+        <Tap
+          style={styles.plan}
+          onPress={() => setPlanning(true)}
+          accessibilityRole="button"
+          accessibilityLabel={t("Plan a live")}
+          testID="lives-plan"
+        >
+          <View
+            style={styles.square}
+            importantForAccessibility="no-hide-descendants"
+            accessibilityElementsHidden
+            testID="lives-plan-square"
+          >
+            <SportIcon
+              source={LINE_ICONS.calendar}
+              size={PLAN_ICON}
+              tint={color.background}
+            />
+          </View>
+          <Text style={styles.planText} numberOfLines={1}>
+            {t("Plan a live")}
+          </Text>
+          <Text style={styles.planArrow}>›</Text>
+        </Tap>
+      </View>
       {lives.map((live) => {
         const going = isGoing(live);
         const mine = live.owner.public_id === me;
@@ -176,6 +212,30 @@ export function LivesRow({
           onPlanned={refresh}
         />
       )}
+      {liveMap && mapOpen && (
+        <LiveMapScreen
+          apiUrl={apiUrl}
+          token={token}
+          account={account}
+          fetchFn={fetchFn}
+          apiKey={apiKey}
+          onClose={() => setMapOpen(false)}
+          // A profile and a conversation open over the app, under the map:
+          // the map closes first.
+          onProfile={(person) => {
+            setMapOpen(false);
+            openProfile(person);
+          }}
+          onMessage={
+            messages.unread === null
+              ? undefined
+              : (person) => {
+                  setMapOpen(false);
+                  messages.openConversation(person);
+                }
+          }
+        />
+      )}
       {watching !== null && watching.share_id !== null && (
         <LiveViewScreen
           shareId={watching.share_id}
@@ -192,22 +252,40 @@ export function LivesRow({
 }
 
 const DOT = 8;
+/** The calendar's side in its square. */
+const PLAN_ICON = 20;
 
 const styles = StyleSheet.create({
   row: {
     gap: space.sm,
   },
   plan: {
-    minHeight: MIN_TAP_SIZE,
+    minHeight: MIN_TAP_SIZE + space.sm,
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
+    gap: space.md,
     paddingHorizontal: space.md,
+    paddingVertical: space.sm,
+  },
+  // Filled with the Feed's sand, the sign in the page's colour: 3:1 in
+  // every tone (`feed/FeedColours.test.ts`).
+  square: {
+    width: ICON_SQUARE,
+    height: ICON_SQUARE,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radius.md,
+    backgroundColor: color.section.feed,
   },
   planText: {
+    flex: 1,
     color: color.text,
     fontSize: fontSize.body,
     fontWeight: fontWeight.semibold,
+  },
+  planArrow: {
+    color: color.textMuted,
+    fontSize: fontSize.title,
   },
   card: {
     flexDirection: "row",

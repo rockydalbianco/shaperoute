@@ -31,8 +31,9 @@ test("a flight is recorded without a shape, never planned", () => {
 });
 
 test("a flight comes after ski touring, before mountaineering", () => {
-  // A day of mountaineering (TASK-463) comes after it, then the gym.
-  assert.deepEqual(RECORDED_SPORTS.at(-2), PARAGLIDING);
+  // A day of mountaineering (TASK-463) comes after it, then the four water
+  // sports (TASK-533), then the gym.
+  assert.deepEqual(RECORDED_SPORTS[3], PARAGLIDING);
   assert.equal(
     RUN_ACTIVITIES.indexOf("paragliding"),
     RUN_ACTIVITIES.indexOf("ski_touring") + 1,

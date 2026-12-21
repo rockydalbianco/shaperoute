@@ -1,4 +1,4 @@
-import { type Shape, SHAPES } from "@shaperoute/shared-types";
+import type { Shape } from "@shaperoute/shared-types";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
@@ -14,8 +14,10 @@ import {
   space,
 } from "../theme/tokens";
 import { useTourPart } from "../tour/tourParts";
+import { tintOver } from "../ui/tint";
 import { TOUR_PART } from "../tour/tourSteps";
 import { ShapeGlyph } from "./ShapeGlyph";
+import { PROPOSED_SHAPES, proposedWith } from "./proposedShapes";
 import { shapeName } from "./shapeWords";
 
 /** Tiles in a row: four fit a phone with room for the names. */
@@ -31,7 +33,7 @@ export const SHOWN_CLOSED = PER_ROW * 2 - 1;
 export function gridShapes(
   chosen: Shape | null,
   open: boolean,
-  shapes: readonly Shape[] = SHAPES,
+  shapes: readonly Shape[] = PROPOSED_SHAPES,
 ): Shape[] {
   if (open || shapes.length <= SHOWN_CLOSED + 1) {
     return [...shapes];
@@ -49,7 +51,7 @@ type Props = {
   /** Gets the shape's name as the runner reads it, as `ShapeTiles` does. */
   onPick: (name: string) => void;
   /** The shapes of the sport (its profile's `shapes`, TASK-414); every shape
-   * of the catalogue when not said. */
+   * the app proposes when not said (TASK-551). */
   shapes?: readonly Shape[];
 };
 
@@ -59,8 +61,10 @@ type Props = {
  * hides. The last tile, «See all», opens every shape; «Show fewer» closes.
  * Each shape by its outline (`ShapeGlyph`, TASK-444), not by an emoji.
  */
-export function ShapeGrid({ chosen, onPick, shapes = SHAPES }: Props) {
+export function ShapeGrid({ chosen, onPick, shapes: own }: Props) {
   const [open, setOpen] = useState(false);
+  // A shape no longer proposed (TASK-551) stays in sight while chosen.
+  const shapes = proposedWith(chosen, own);
   // Shown by the tour of the first opening (TASK-266).
   const tourRef = useTourPart(TOUR_PART.shapes);
   const shown = gridShapes(chosen, open, shapes);
@@ -138,10 +142,12 @@ const styles = StyleSheet.create({
     backgroundColor: color.surface,
   },
   // Chosen is told by the border, not by yellow: that is the route's.
+  // The colour of «Draw» on the one chosen (TASK-523 part D), as on the
+  // card of what is drawn above it.
   selected: {
-    borderColor: color.text,
+    borderColor: color.section.draw,
     borderWidth: 2,
-    backgroundColor: color.surfaceRaised,
+    backgroundColor: tintOver(color.section.draw, color.surface),
   },
   // textMuted, not textFaint: the names are read, not hinted (WCAG AA).
   // As wide as its tile, not as its own first measure: in a row of four

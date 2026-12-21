@@ -2,6 +2,10 @@ import { render, screen } from "@testing-library/react-native";
 
 import { BadgeRow, badgeText } from "./BadgeRow";
 
+// Contests on, as before TASK-578 turned them off (contestsOn.ts): these
+// tests say what a contest shows. Off is in contest/contestsOff.test.tsx.
+jest.mock("../contest/contestsOn", () => ({ CONTESTS_ON: true }));
+
 test("another's profile shows only the badges earned, «Winner» first", async () => {
   await render(<BadgeRow winner badges={["first_drawing", "long_drawing"]} />);
   expect(screen.getByTestId("badge-row")).toHaveTextContent(

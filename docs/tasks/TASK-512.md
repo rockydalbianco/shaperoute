@@ -3,7 +3,7 @@
 **Stato**: Done · 2026-11-28 · #1729 (A) (documenti: #1730) · esito: il
 pannello degli sport ha tre caselle per riga con le famiglie e «Settings»
 una riga sola che lo apre; schermate dal simulatore approvate dall'utente.
-Restano l'OTA sulla 1.2.0 e lo sguardo sul telefono.
+Uscito con l'OTA 28 sulla 1.2.0 (2026-12-01); resta lo sguardo sul telefono.
 **Fase**: 5 · **Branch**: `docs/TASK-512-part-0` (questo file), poi
 `feat/TASK-512-sport-menu`
 **ADR**: ADR-0420 · numero di task e di ADR dal «Coordinatore (fork 3)»
@@ -79,7 +79,7 @@ Nessun testo nuovo: la riga usa «Sport, {sport}», «Changes the sport» e
 
 ## Dopo
 
-- **OTA sulla 1.2.0**: del Coordinatore, col sì dell'utente.
+- **OTA sulla 1.2.0**: **fatto**, con l'OTA 28 di produzione (2026-12-01, da `601160d9`, sulla 1.2.0; visto su EAS il 2026-12-02).
 - **Uno sguardo sul telefono**: il pannello dall'intestazione e la riga di
   «Settings».
 - Da segnalare a TASK-489: la casella «Nutrition» (spenta) prende la

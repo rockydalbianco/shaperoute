@@ -73,7 +73,8 @@ def test_stretching_is_a_sport_without_a_track_after_the_gym() -> None:
     sport = SPORTS_BY_ACTIVITY["stretching"]
     assert sport.trackless and not sport.record_only
     assert sport.zones is None and sport.bests is None
-    assert TRACKLESS_ACTIVITIES == ("gym", "stretching")
+    # A yoga session after it, on the same engine (TASK-531 part B1).
+    assert TRACKLESS_ACTIVITIES == ("gym", "stretching", "yoga")
     assert "stretching" not in RECORD_ACTIVITIES
 
 
@@ -133,6 +134,8 @@ def test_a_session_is_saved_once(
         "routine": "morning",
         "minutes": 10,
         "exercises": 10,
+        # What it was saved as: a request that does not say is stretching.
+        "activity": "stretching",
     }
     again = client.put(
         f"/me/stretch-sessions/{STRETCH_KEY}", json=session(minutes=3), headers=me

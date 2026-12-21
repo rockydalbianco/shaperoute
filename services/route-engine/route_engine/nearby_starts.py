@@ -77,9 +77,11 @@ from route_engine.optimizer import (
 from route_engine.pen_up import check_begins, drawn_m
 from route_engine.pieces import compose_shape
 from route_engine.projection import Point, start_at_phase
+from route_engine.quality import preferring
 from route_engine.retracing import extra_doubled_share
 from route_engine.shapes import get_shape
 from route_engine.validation import check_closed, measure, validate
+from route_engine.whiskers import CLEAN_DISTANCE, CLEAN_FLOOR, whisker_share
 from route_engine.words import Word, compose
 
 log = logging.getLogger(__name__)
@@ -160,6 +162,10 @@ class ShapeJob:
     word_result: bool = False
     # The network the graphs must be of (network.check_network, ADR-0153).
     activity: str = "running"
+    # What the roads should be (quality.PREFERENCES, TASK-601): it travels
+    # with the job to the worker processes, and each plan sets it for
+    # itself, so a worker plans with its own job's and nobody else's.
+    prefer: tuple[str, ...] = ()
 
     @classmethod
     def of_request(cls, request: RouteRequest) -> ShapeJob:
@@ -173,6 +179,7 @@ class ShapeJob:
                 word=word,
                 word_result=True,
                 activity=request.activity,
+                prefer=request.prefer,
             )
         assert request.shape is not None  # RouteRequest has one of the two
         if request.pen_up:  # a shape in pieces (TASK-223)
@@ -184,6 +191,7 @@ class ShapeJob:
                 max_tilt_deg=tilt_limit(request.shape),
                 word=pieces,
                 activity=request.activity,
+                prefer=request.prefer,
             )
         return cls(
             tuple(get_shape(request.shape)(SHAPE_POINTS)),
@@ -191,6 +199,7 @@ class ShapeJob:
             request.distance_m,
             max_tilt_deg=tilt_limit(request.shape),
             activity=request.activity,
+            prefer=request.prefer,
         )
 
     @property
@@ -201,6 +210,15 @@ class ShapeJob:
         return required_area(self.shape, start, self.planned_m, word=self.word)
 
     def plan(self, start: LatLon, source: GraphLoader) -> Plan:
+        with preferring(self.prefer):
+            return self._plan(start, source)
+
+    def here(self, start: LatLon, source: GraphLoader) -> Plan:
+        """`_here`, with the roads weighed as the job prefers."""
+        with preferring(self.prefer):
+            return self._here(start, source)
+
+    def _plan(self, start: LatLon, source: GraphLoader) -> Plan:
         plan = plan_shape(
             self.shape,
             self.name,
@@ -215,7 +233,7 @@ class ShapeJob:
         )
         return self._as_asked(plan)
 
-    def here(self, start: LatLon, source: GraphLoader) -> Plan:
+    def _here(self, start: LatLon, source: GraphLoader) -> Plan:
         """`plan_shape` with the start kept where it is.
 
         Only the search around `start` (`move_start` False): no rings
@@ -466,6 +484,22 @@ def score(plan: Plan, distance_m: float) -> float:
     )
 
 
+def clean_score(plan: Plan, distance_m: float) -> float | None:
+    """`score` with the whiskers as the eye sees them (whiskers.py, TASK-447)
+    in place of the edges run twice: 1% of them costs 1 point of
+    similarity. Counted on the plan's points, the way to a nearby start and
+    back included. None for a shape that does not weigh its whiskers."""
+    if not doubled_weight(plan.result.shape or ""):
+        return None
+    result = plan.result
+    ratio = drawn_m(result.points, result.distance_m, result.walks) / distance_m
+    return (
+        result.similarity
+        - W_DISTANCE / W_SHAPE * max(0.0, abs(ratio - 1) - DISTANCE_TOLERANCE)
+        - whisker_share(result.points, _placed(plan))
+    )
+
+
 def _placed(plan: Plan) -> list[LatLon] | None:
     """The shape as the search placed it, strokes and all; None without a
     search."""
@@ -581,6 +615,21 @@ def _work(pipe: Connection) -> None:
         pipe.send((False, RuntimeError(f"{type(exc).__name__}: {exc}")))
 
 
+def _start_context() -> Any:
+    """How the workers start (TASK-553 M-c, ADR-0438). On Linux, the
+    server's system, from a process that already imported this module:
+    each worker is born with the engine in memory instead of importing it,
+    tenths of a second each on the server, and more nearby starts end
+    before the deadline. Elsewhere a new interpreter, as before: on macOS a
+    process forked after NumPy's libraries started is not safe, and on
+    Windows and on the phone there is nothing to fork."""
+    if sys.platform.startswith("linux"):
+        context = multiprocessing.get_context("forkserver")
+        context.set_forkserver_preload([__name__])
+        return context
+    return multiprocessing.get_context("spawn")
+
+
 class _Workers:
     """A process for each nearby start, all planning at the same time.
 
@@ -593,7 +642,7 @@ class _Workers:
     always returns."""
 
     def __init__(self, job: Job, starts: list[LatLon], source: GraphLoader) -> None:
-        context = multiprocessing.get_context("spawn")
+        context = _start_context()
         self._processes = []
         self._pipes: list[Connection] = []
         self._failed: dict[int, Exception] = {}
@@ -779,10 +828,13 @@ def plan_nearby(
         what = t.note or f"score {t.score:.3f}, approach {t.approach_m:.0f} m"
         # Not t.start: where the user is stays out of the log (TASK-091).
         log.info("start %d: %s", i, what)
-    chosen = _choose(tried)
-    if chosen is None:
+    before = _choose(tried)
+    if before is None:
         first = tried[0]
         raise first.error or ShapeNotDrawableError(first.note)
+    chosen = _choose_clean(tried, distance_m, before)
+    if chosen is None:
+        chosen = before
     plan = tried[chosen].plan
     assert plan is not None
     # The other starts' routes, best first, to choose from (TASK-093).
@@ -790,12 +842,16 @@ def plan_nearby(
         (
             (t.score, -t.away_m, -i, t.plan)
             for i, t in enumerate(tried)
-            if i != chosen and t.plan is not None and t.score is not None
+            if i not in (chosen, before) and t.plan is not None and t.score is not None
         ),
         key=lambda other: other[:3],
         reverse=True,
     )
-    kept = alternatives(plan, [o[3] for o in others])
+    shown = [o[3] for o in others]
+    if before != chosen:
+        # The route a clean one took the place of comes next (TASK-447).
+        shown.insert(0, tried[before].plan)
+    kept = alternatives(plan, shown)
     # The better distance is the request's, not its alternatives' (TASK-234).
     kept = [replace(p, result=replace(p.result, better_distance_m=None)) for p in kept]
     plan = replace(plan, alternatives=kept)
@@ -811,6 +867,40 @@ def _choose(tried: list[Tried]) -> int | None:
     top = max(tried[i].score for i in scored)  # type: ignore[type-var]
     equal = [i for i in scored if tried[i].score >= top - TIE_MARGIN]  # type: ignore[operator]
     return min(equal, key=lambda i: (tried[i].away_m, i))
+
+
+def _choose_clean(tried: list[Tried], distance_m: float, before: int) -> int | None:
+    """For a shape that weighs its whiskers, the best of the plans at least
+    whiskers.CLEAN_FLOOR alike and within whiskers.CLEAN_DISTANCE of
+    `distance_m`, by `clean_score`, as `_choose` picks, when
+    it scores more than TIE_MARGIN above `before`, the choice of before;
+    None otherwise, and the choice is the one of before (TASK-447,
+    ADR-0368)."""
+    held_plan = tried[before].plan
+    held = None if held_plan is None else clean_score(held_plan, distance_m)
+    if held is None:
+        return None
+    scores: dict[int, float] = {}
+    for i, t in enumerate(tried):
+        if t.plan is None or t.score is None:
+            continue
+        if t.plan.result.similarity < CLEAN_FLOOR:
+            continue
+        result = t.plan.result
+        ratio = drawn_m(result.points, result.distance_m, result.walks) / distance_m
+        if abs(ratio - 1) > CLEAN_DISTANCE:
+            continue
+        value = clean_score(t.plan, distance_m)
+        if value is not None:
+            scores[i] = value
+    if not scores:
+        return None
+    top = max(scores.values())
+    equal = [i for i, v in scores.items() if v >= top - TIE_MARGIN]
+    pick = min(equal, key=lambda i: (tried[i].away_m, i))
+    if pick == before or scores[pick] <= held + TIE_MARGIN:
+        return None
+    return pick
 
 
 def _start_tried(

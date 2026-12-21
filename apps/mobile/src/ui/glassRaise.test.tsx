@@ -72,9 +72,10 @@ test("the cities of Explore stand out on glass and keep their faces", async () =
   expect(off.backgroundColor).toBe(color.surfaceRaised);
   expect(off.borderColor).toBe(color.borderStrong);
   expect(off.boxShadow).toEqual(glassRaise("glass").boxShadow);
-  // «Near me», on while no city is chosen: the text's colour, raised too.
+  // «Near me», on while no city is chosen: Explore's cyan (TASK-523 F1),
+  // raised too.
   const on = chip("Near me");
-  expect(on.backgroundColor).toBe(color.text);
+  expect(on.backgroundColor).toBe(color.section.explore);
   expect(on.boxShadow).toEqual(glassRaise("glass").boxShadow);
 });
 

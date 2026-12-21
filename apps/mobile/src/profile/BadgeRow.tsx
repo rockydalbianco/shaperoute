@@ -1,6 +1,11 @@
-import { PROFILE_BADGES, type ProfileBadge } from "@shaperoute/shared-types";
+import {
+  LONG_MATCH_M,
+  PROFILE_BADGES,
+  type ProfileBadge,
+} from "@shaperoute/shared-types";
 import { StyleSheet, Text, View } from "react-native";
 
+import { CONTESTS_ON } from "../contest/contestsOn";
 import { WinnerBadge } from "../contest/WinnerBadge";
 import { t } from "../i18n";
 import { color, fontSize, fontWeight, radius, space } from "../theme/tokens";
@@ -16,6 +21,23 @@ export const BADGE_ICONS: Record<ProfileBadge, string> = {
   first_drawing: "✏️",
   ten_drawings: "🖼️",
   long_drawing: "🛣️",
+  // The badges of a match (TASK-552 part G3).
+  first_match: "⚽",
+  ten_matches: "👟",
+  fifty_matches: "🏟️",
+  first_goal: "🥅",
+  hat_trick: "🎩",
+  ten_km_match: "🏃",
+  // The badges of basketball, tennis and padel (TASK-552 part G4).
+  twenty_points: "🏀",
+  first_three: "🎯",
+  first_set: "🎾",
+  ten_aces: "⚡",
+  // The badges of golf (TASK-552 part G5).
+  first_par: "⛳",
+  first_birdie: "🐦",
+  under_hundred: "🏌️",
+  under_ninety: "🏆",
 };
 
 /** What a badge says, in the app's language and units. */
@@ -29,6 +51,36 @@ export function badgeText(badge: ProfileBadge, units: Units): string {
       return t("{distance} drawing", {
         distance: wholeDistanceLabel(LONG_DRAWING_M, units),
       });
+    case "first_match":
+      return t("First match");
+    case "ten_matches":
+      return t("10 matches");
+    case "fifty_matches":
+      return t("50 matches");
+    case "first_goal":
+      return t("First goal");
+    case "hat_trick":
+      return t("Hat-trick");
+    case "ten_km_match":
+      return t("{distance} in a match", {
+        distance: wholeDistanceLabel(LONG_MATCH_M, units),
+      });
+    case "twenty_points":
+      return t("20 points in a match");
+    case "first_three":
+      return t("First three-pointer");
+    case "first_set":
+      return t("First set won");
+    case "ten_aces":
+      return t("10 aces");
+    case "first_par":
+      return t("First par");
+    case "first_birdie":
+      return t("First birdie");
+    case "under_hundred":
+      return t("Under 100");
+    case "under_ninety":
+      return t("Under 90");
   }
 }
 
@@ -51,12 +103,14 @@ export function BadgeRow({ winner, badges }: Props) {
   const earned = new Set(badges ?? []);
   // From an older API nothing is known of the others: «Winner» alone.
   const shown = PROFILE_BADGES.filter((badge) => earned.has(badge));
-  if (!winner && shown.length === 0) {
+  // No «Winner» while contests are off (contestsOn.ts): the others alone.
+  const won = winner && CONTESTS_ON;
+  if (!won && shown.length === 0) {
     return null;
   }
   return (
     <View style={styles.row} testID="badge-row">
-      {winner && <WinnerBadge />}
+      {won && <WinnerBadge />}
       {shown.map((badge) => (
         <Badge key={badge} badge={badge} text={badgeText(badge, units)} />
       ))}

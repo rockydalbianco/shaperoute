@@ -1,11 +1,13 @@
 import { favoriteTitle } from "../favorites/favoriteRoute";
-import { t, tLater } from "../i18n";
+import { decimal, t, tLater } from "../i18n";
 import { clockLabel } from "../navigation/freeRun";
 import { paddlePaceLabel } from "../navigation/paddle";
 import { swimPaceLabel } from "../navigation/swim";
 import { findProfile } from "../sports";
 import { MIN_PACE_M, paceLabel, runDistanceLabel } from "../units/format";
 import { speedIn, speedUnit } from "../units/runFormat";
+import { inKnots, inNauticalMiles, isWaterSport } from "../water/waterSport";
+import { averageKnotsLabel, nauticalMilesLabel } from "../water/waterUnits";
 
 /**
  * A run of «My activities» in words (TASK-172): when it began, where, what
@@ -100,7 +102,10 @@ export function runFacts(run: {
 }): string {
   const ms = run.duration_s * 1000;
   return [
-    runDistanceLabel(run.distance_m),
+    // A boat's in nautical miles (TASK-533 part B).
+    inNauticalMiles(run.activity)
+      ? nauticalMilesLabel(run.distance_m)
+      : runDistanceLabel(run.distance_m),
     clockLabel(ms),
     sportPaceLabel(run.activity, run.distance_m, ms),
   ]
@@ -108,19 +113,63 @@ export function runFacts(run: {
     .join(" · ");
 }
 
+/** The sports of a match indoors: football and five-a-side (TASK-552 part
+ * B6b), basketball, tennis and padel (part D1b-A; the API sends these only
+ * to an app that reads `indoor_court`). */
+const INDOOR_MATCH_ACTIVITIES: readonly string[] = [
+  "football",
+  "futsal",
+  "basketball",
+  "tennis",
+  "padel",
+];
+
+/** Whether `run` is a match indoors (TASK-552 parts B6b and D1b-A): one of
+ * INDOOR_MATCH_ACTIVITIES saved without a track and without a route. */
+export function isIndoorMatchRun(run: {
+  activity?: string;
+  route_preview?: unknown;
+  track_preview?: readonly unknown[];
+}): boolean {
+  return (
+    run.activity !== undefined &&
+    INDOOR_MATCH_ACTIVITIES.includes(run.activity) &&
+    (run.route_preview === null || run.route_preview === undefined) &&
+    (run.track_preview === undefined || run.track_preview.length === 0)
+  );
+}
+
+/** "4.21 km (estimate) · 1:05:00": a match indoors, its metres estimated
+ * from the steps (part 0 choice 3); with none, its time alone (the user's
+ * choice «Sì, solo il tempo»). No pace: a match has none. */
+export function indoorMatchFacts(run: {
+  distance_m: number;
+  duration_s: number;
+}): string {
+  const time = clockLabel(run.duration_s * 1000);
+  return run.distance_m > 0
+    ? `${t("{distance} (estimate)", { distance: runDistanceLabel(run.distance_m) })} · ${time}`
+    : time;
+}
+
 /** The pace of `metres` in `ms` as the sport writes it (src/sports): per
  * 500 m on the water, per 100 m swimming, per km otherwise. A flight has
  * its speed instead, "14.8 km/h", as the page of its post (ADR-0340): a
- * pace per km says nothing in the air (TASK-305). */
+ * pace per km says nothing in the air (TASK-305); a surf session too, and
+ * the three moved by the wind theirs in knots, "5.4 kn" (TASK-533 part B). */
 export function sportPaceLabel(
   activity: string | undefined,
   metres: number,
   ms: number,
 ): string | null {
-  if (activity === "paragliding") {
+  if (inKnots(activity)) {
+    // Under sail, on a windsurf, with a kite: knots (TASK-533 part B).
+    return averageKnotsLabel(metres, ms);
+  }
+  if (activity === "paragliding" || isWaterSport(activity)) {
     return metres < MIN_PACE_M || ms <= 0
       ? null
-      : `${speedIn(metres, ms).toFixed(1)} ${speedUnit()}`;
+      : `${decimal(speedIn(metres, ms))} ${speedUnit()}`;
   }
   switch (findProfile(activity)?.pace) {
     case "paddle":

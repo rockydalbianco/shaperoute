@@ -1,5 +1,6 @@
 import type { LatLon } from "@shaperoute/shared-types";
 import { act, render, screen } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 
 import {
   addFix,
@@ -13,8 +14,11 @@ import {
   RunGrid,
   RunStrip,
   TICK_MS,
+  Tile,
   useRunNumbers,
 } from "./RunPanel";
+import { color } from "../theme/tokens";
+import { tintOver } from "../ui/tint";
 
 const START: LatLon = [46.0122, 11.2986];
 const METRE = 1 / 111_195;
@@ -163,4 +167,40 @@ test("paused, the clock stands where the pause began and there is no pace now", 
     jest.advanceTimersByTime(5 * TICK_MS);
   });
   expect(screen.getAllByLabelText("Time: 5:10")).toHaveLength(2);
+});
+
+test("a tile is on the page's colour, or on a veil when given one (TASK-523 G1)", async () => {
+  await render(
+    <>
+      <Tile label="Time" value="22:53" />
+      <Tile label="Elev. gain" value="48" unit="m" veil={color.section.draw} />
+    </>,
+  );
+  expect(
+    StyleSheet.flatten(screen.getByLabelText("Time: 22:53").props.style),
+  ).toMatchObject({ backgroundColor: color.background });
+  expect(
+    StyleSheet.flatten(screen.getByLabelText("Elev. gain: 48 m").props.style),
+  ).toMatchObject({ backgroundColor: tintOver(color.section.draw, color.background) });
+});
+
+test("the grid gives its veil to every tile", async () => {
+  function Veiled({ track }: { track: Track }) {
+    const numbers = useRunNumbers(track, false);
+    return <RunGrid numbers={numbers} veil={color.section.draw} />;
+  }
+  await render(<Veiled track={north(3000, 330, NOW)} />);
+  const veil = tintOver(color.section.draw, color.background);
+  for (const label of [
+    /^Pace now/,
+    /^Avg pace/,
+    /^Time/,
+    /^Last km/,
+    /^Elev. gain/,
+    /^Calories/,
+  ]) {
+    expect(StyleSheet.flatten(screen.getByLabelText(label).props.style)).toMatchObject({
+      backgroundColor: veil,
+    });
+  }
 });

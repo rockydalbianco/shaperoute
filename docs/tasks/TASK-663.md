@@ -195,7 +195,7 @@ Le «proposte» sono previsioni: nessun codice parte da una previsione.
 | 6 | Il video registrato si può pubblicare nel Feed | sì, solo spezzoni corti, con la dichiarazione di consenso | — |
 | 7 | Consenso di chi è ripreso | avviso prima di filmare + dichiarazione prima di pubblicare | — |
 | 8 | Audio | no | **«Con audio»** (2026-12-22): il video si registra con l'audio → permesso microfono, e le voci di altri entrano nella riga di privacy e nel consenso (scelta 7) |
-| 9 | Solo tennis o anche padel / basket | tennis e padel | — |
+| 9 | Solo tennis o anche padel / basket | tennis e padel | **«Sì, tennis e padel»** (2026-12-22); la prova «palla fuori» (C) parte dal tennis |
 | 10 | Android | dopo iPhone | — |
 | 11 | Costo della diretta video: gratis, limitata o a pagamento | da decidere quando c'è il preventivo | non serve ora: nessun video trasmesso da MuW (TASK-667 / ADR-0486); torna «dopo la società» |
 
@@ -213,7 +213,7 @@ Le «proposte» sono previsioni: nessun codice parte da una previsione.
 ## Dove si riparte
 
 2026-12-22: file scritto; scelta 1 risposta («Sì, così»: A → B → C).
-Scelta 8 risposta («Con audio»). Prossime, una per volta, per la
-parte A: 9 (quali sport), 10 (Android).
+Scelta 8 risposta («Con audio»). Scelta 9 risposta («Sì, tennis e padel»).
+Prossima per la parte A: 10 (Android).
 Prima di qualsiasi codice: lista dei file al Coordinatore e verifica di
 quale libreria camera/video c'è già nell'app.

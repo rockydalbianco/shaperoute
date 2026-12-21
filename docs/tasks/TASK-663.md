@@ -348,7 +348,7 @@ Le «proposte» sono previsioni: nessun codice parte da una previsione.
 (logica, file nuovi) e l'ADR-0488. **A1 = PR #2431** (`efac1604`, ramo
 `feat/TASK-663-a1-film-state`, worktree `tmp/task-663-a1`): `filmOn`,
 `filmState`, `filmStore`, `filmSpace` + 23 test, niente importa ancora
-questi file. «Pronta» al verde. **A2/A3 non partono**: native, fuori dal
+questi file. **Unita in main il 2026-12-21 22:27Z** (CI verde). **A2/A3 non partono**: native, fuori dal
 taglio nativo in preparazione; `package.json`, `app.json`, `locales` sono
 occupati da #2378 e #2402 → aspettare «nativi tuoi» dal Coordinatore;
 `TennisLive/End/Page` dopo #2371 e #2353 in main, poi chiedere il turno.

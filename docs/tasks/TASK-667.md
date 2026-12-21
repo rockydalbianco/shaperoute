@@ -231,13 +231,13 @@ Le «proposte» sono previsioni: nessun codice parte da una previsione.
 | 0 | Video trasmesso da MuW, o link esterno mostrato nella pagina Live | link esterno | **«NO SCUSA IL LINK»** (2026-12-22; prima «Video dentro MuW», corretta subito): vale il link |
 | 1 | Chi può scrivere commenti liberi | solo chi ti segue, con «Segnala» e blocco; gli sconosciuti restano ai quattro tifi pronti | **«Sì, solo follower»** (2026-12-22): commenti liberi solo da chi ti segue, con «Segnala» e blocco; gli sconosciuti restano ai quattro tifi pronti. Scartata «Tutti possono scrivere». Da precisare con la parte C: chi ha ricevuto la live da te ma non ti segue |
 | 2 | Chi vede il video | chi può già aprire la tua live (chi ti segue, i destinatari, chi ha il link); mai gli sconosciuti della mappa | **«Sì, così»** (2026-12-22): il video lo vede chi può già aprire la tua live; mai gli sconosciuti della mappa. Scartata «Anche gli sconosciuti» |
-| 3 | I commenti arrivano a chi fa sport durante l'attività | no: vibrano solo i tifi; i commenti si leggono alla fine | — |
-| 4 | Quanto restano i commenti | 7 giorni, come i tifi | — |
-| 5 | Chi ha la live può cancellare un commento e spegnere la chat | sì | — |
+| 3 | I commenti arrivano a chi fa sport durante l'attività | no: vibrano solo i tifi; i commenti si leggono alla fine | **«Sì, tutte»** (2026-12-22, conferma delle proposte 3, 4, 5, 8 e 9 mostrate in chiaro): i commenti non vibrano, vibrano solo i tifi; si leggono alla fine |
+| 4 | Quanto restano i commenti | 7 giorni, come i tifi | **«Sì, tutte»** (2026-12-22): 7 giorni, come i tifi |
+| 5 | Chi ha la live può cancellare un commento e spegnere la chat | sì | **«Sì, tutte»** (2026-12-22): sì, tutte e due le cose |
 | 6 | Piattaforme | YouTube dentro la pagina; Twitch dentro la pagina solo se la prova passa, altrimenti pulsante che apre fuori | **«Sì, così»** (2026-12-22): YouTube dentro la pagina; Twitch dentro la pagina solo se la prova sul telefono passa, altrimenti un pulsante che lo apre fuori da MuW. Scartata «Solo YouTube» |
 | 7 | Forma della pagina | video in alto, sotto due schede «Data» e «Chat»; bozza disegnata prima del codice | — |
-| 8 | Pagina web del link (`site/live`) | video sì, chat no | — |
-| 9 | Avviso a chi trasmette («mostri dove sei, adesso; chiedi a chi riprendi») | sì, una volta, prima di incollare il primo link | — |
+| 8 | Pagina web del link (`site/live`) | video sì, chat no | **«Sì, tutte»** (2026-12-22): video sì, chat no |
+| 9 | Avviso a chi trasmette («mostri dove sei, adesso; chiedi a chi riprendi») | sì, una volta, prima di incollare il primo link | **«Sì, tutte»** (2026-12-22): sì, una volta, prima del primo link. Il testo esatto (5 lingue) resta da approvare prima del codice (scelta 12) |
 | 10 | Minori in video e in chat | domanda aperta, senza un «sì» di partenza. Punto di partenza dell'agente: per il video valgono le regole della piattaforma esterna, e la chat è solo tra chi si segue | — |
 | 11 | Ordine delle parti | A (prova) → B (video) → C (chat) → D (web) → E | **«Sì, quest'ordine»** (2026-12-22): A (prova sul telefono) → B (video) → C (chat) → D (pagina web) → E (accensione). Scartata «Prima la chat». L'ordine non è il via al codice: quello parte sulla parola dell'utente e con la lista dei file al Coordinatore |
 | 12 | Testi (5 lingue) e riga della privacy | mostrati in chiaro prima del codice che li usa | — |
@@ -290,10 +290,10 @@ Le «proposte» sono previsioni: nessun codice parte da una previsione.
 
 2026-12-22: file scritto, scelte 0 («il link»), 1 («solo follower»), 2
 («chi può già aprire la live»), 6 (YouTube dentro, Twitch solo se la
-prova passa) e 11 (ordine A → B → C → D → E) chiuse; le scelte 3, 4, 5, 8
-e 9 chieste all'utente insieme, come conferma delle proposte. Restano poi
-10 (minori) e 13 (campo filmato); 7 e 12 si chiudono con le parti (bozza
-e testi prima del codice). Dopo ogni risposta: aggiornare la tabella con la data, poi la
+prova passa), 11 (ordine A → B → C → D → E) e 3, 4, 5, 8, 9 («Sì,
+tutte») chiuse; scelta 10 (minori) chiesta all'utente. Resta poi la 13
+(campo filmato); 7 e 12 si chiudono con le parti (bozza e testi prima del
+codice). Dopo ogni risposta: aggiornare la tabella con la data, poi la
 scelta successiva, una per volta. A scelte chiuse: ADR-0486, voce in
 `STATUS.md`, riga in `INDEX.md`, ramo e commit al Coordinatore. Prima di
 qualsiasi codice: lista dei file al Coordinatore (la parte A è una prova,

@@ -1,0 +1,283 @@
+# TASK-667 — La pagina Live a due sezioni: video esterno, dati e commenti in tutti gli sport
+
+**Stato**: In corso · parte 0 (soli documenti) aperta il 2026-12-22;
+nessuna parte di codice approvata
+**Fase**: 5 · **Branch**: `docs/TASK-667-part-0` (parte 0, senza PR: lo
+unisce il Coordinatore nel lotto dei documenti)
+**ADR**: ADR-0486, dal Coordinatore (2026-12-22); si scrive alla chiusura
+delle scelte. Dice in chiaro cosa cambia di ADR-0469 (scelta 2 allargata
+alle attività singole; il link mostrato dentro la pagina) e, se l'utente
+sceglie i commenti liberi, cosa cambia di ADR-0456 («solo tifi pronti»).
+Nessuna migrazione riservata: il numero si chiede con la lista dei file
+della parte che ne ha bisogno.
+**Nativo**: da confermare con la prova della parte A. Proposta tecnica:
+nessun modulo nuovo (`react-native-webview` 13.16.1 è già nell'app), quindi
+via OTA. Se la prova chiede un modulo nativo, quella parte va in coda al
+taglio nativo.
+**Fuori dai tre filoni** fissati dall'utente il 2026-11-26: la parte 0 si
+scrive perché l'ha chiesta l'utente; quando parte il codice lo decide lui.
+
+## Da dove viene
+
+Richiesta dell'utente del 2026-12-22: «POSSIBILITà IN TUTTI GLI SPORT DI
+FARE UNA DIRETTA VIDEO ANCHE CON TUTTI I DATI DELL'ALLENAMENTO MAGARI CON
+DUE SEZIONI TIPO TWITCH TV ANCHE PUOI COMMENTARE IN DIRETTA...».
+
+La richiesta tocca tre scelte dell'8 dicembre (sotto). L'agente le ha
+mostrate all'utente coi costi del video ospitato (≈ $0,06 per
+ora‑spettatore, TASK-593) e ha chiesto: il video di YouTube/Twitch mostrato
+dentro la pagina Live di MuW, oppure il video trasmesso da MuW. L'utente ha
+toccato prima «Video dentro MuW» e l'ha corretta subito: **«NO SCUSA IL
+LINK»** (2026-12-22). Vale il link (scelta 0).
+
+Numeri 667 e ADR-0486 dal Coordinatore (2026-12-22): task nuovo, non una
+parte della 593.
+
+## Obiettivo
+
+Una pagina Live, in tutti gli sport dove oggi c'è «Share live», fatta così:
+
+- **in alto il video**, che resta su YouTube o Twitch e si guarda dentro
+  MuW col lettore ufficiale della piattaforma;
+- **sotto due sezioni**: i **dati** dell'allenamento (mappa, distanza,
+  tempo, passo: quelli che la live ha già) e la **chat** coi commenti in
+  diretta.
+
+MuW non riceve, non distribuisce e non conserva video. Fino alle risposte
+dell'utente niente è promesso e niente è visibile nell'app.
+
+## Cosa cambia rispetto alle scelte dell'8 dicembre
+
+| Scelta di allora | Cosa diceva | Cosa diventa |
+|---|---|---|
+| ADR-0469, scelta 2 | il video solo per le partite, non per le attività singole | anche le attività singole, in tutti gli sport (richiesta dell'utente del 2026-12-22) |
+| ADR-0469, scelta 3 | un pulsante «Watch live» che porta fuori da MuW | resta un link a una diretta esterna, ma il video si guarda **dentro** la pagina Live; il pulsante che apre fuori resta come riserva |
+| ADR-0469, punti 4 e 5 | MuW non riceve né conserva video; nessun video trasmesso da MuW prima della società | **invariati** |
+| ADR-0456 (592), «solo tifi pronti» | durante l'attività solo tifi a un tocco, niente testo libero | **aperta**: scelta 1 di questo task |
+
+## Cosa esiste già
+
+- **La live** (TASK-424, ADR-0352; TASK-468, ADR-0381), in produzione:
+  `LiveViewScreen` con mappa, distanza, tempo e passo, riletta ogni 10 s
+  (`LIVE_VIEW_EVERY_S`); la pagina web `site/live` per chi ha il link. Chi
+  può aprire una live lo decide `live_shares.py` (destinatari, chi ti
+  seguiva prima della partenza, chi ha il link).
+- **Mappa Live e tifo** (TASK-592, ADR-0456): in `main`, spenta
+  (`LIVE_MAP_ON = false`). Gli sconosciuti vedono una cella di 500 m, in
+  ritardo di 5 minuti, e possono mandare solo i quattro tifi pronti.
+- **Il link «Watch live» sulle partite** (TASK-593 parte A): deciso, non
+  costruito; aspetta la 579 E.
+- **Blocco e segnalazione** (`moderation.py`, TASK-121, ADR-0228): il
+  blocco separa due persone nei due sensi; `POST /reports` vale per
+  disegni, commenti, persone, uscite di gruppo, messaggi privati; ogni
+  segnalazione arriva per email a chi gestisce l'app con un link che
+  nasconde la cosa. Non c'è ancora: il commento di una live e il link
+  video di una live.
+- **Chat**: la chat di gruppo (495 E) rilegge ogni 5 s
+  (`READ_EVERY_MS`), senza connessione sempre aperta.
+- **Server**: un Hetzner CAX21. In questo task non ci passa nessun video.
+
+## I punti che decidono fattibilità e costo
+
+### (a) Mostrare il video esterno dentro l'app
+
+Regole lette il 2026-12-22 sulle pagine ufficiali (in fondo, «Fonti»).
+
+**YouTube**
+
+- Solo il lettore incorporato ufficiale, grande almeno 200×200 px
+  (consigliato 480×270 in 16:9).
+- **Niente davanti al lettore**, nemmeno in parte, e nessun tocco sul
+  lettore che faccia partire azioni nostre. Conseguenza: dati e chat
+  stanno **sotto** il video, mai sopra; nessun punteggio o numero di MuW
+  sovrimpresso al video.
+- La riproduzione automatica parte solo col lettore visibile per più di
+  metà; un solo lettore automatico per schermo.
+- Dentro un'app il lettore deve sapere chi lo incorpora (intestazione
+  Referer, che in una WebView è vuota): la pagina va caricata con un
+  indirizzo di base o col Referer impostato. La pagina ufficiale non dice
+  se basta una pagina https del nostro dominio aperta nella WebView:
+  **da provare sul telefono**.
+- `playsinline=1` e la WebView con la riproduzione in linea, altrimenti su
+  iPhone il video va a tutto schermo e le due sezioni spariscono.
+- Chi possiede il video può vietare l'incorporamento: in quel caso resta
+  il pulsante che apre YouTube (non verificato per le dirette: da provare).
+
+**Twitch**
+
+- Parametro `parent` obbligatorio col dominio che incorpora, e dominio con
+  certificato: il lettore deve stare in una pagina https nostra (per
+  esempio su `getmuw.app`) aperta nella WebView.
+- Lettore grande almeno **400×300 px**: molti iPhone in verticale sono
+  larghi meno di 400 punti. In verticale la misura minima non si rispetta
+  senza rimpicciolire la pagina: da provare, e da decidere (scelta 6).
+- Il lettore non va coperto da altri elementi.
+- Le pagine ufficiali **non dicono** se l'incorporamento dentro un'app è
+  ammesso o no: nessuna promessa su Twitch prima della prova.
+- La chat di Twitch è un incorporamento a parte: non si usa, la chat è
+  quella di MuW.
+
+**Ritardo.** Il video esterno arriva più tardi della realtà (dipende dalla
+piattaforma e da come trasmette chi filma; cifra da misurare nella prova,
+non letta oggi), mentre i dati di MuW si aggiornano ogni 10 s: video e
+numeri non sono allineati al secondo. Va detto a chi guarda.
+
+**Modulo nativo.** Non previsto: la WebView c'è già. La prova della parte A
+lo conferma o lo smentisce prima di qualsiasi promessa.
+
+### (b) Chi trasmette, in pratica
+
+- Chi trasmette avvia la diretta su YouTube o Twitch (con l'app della
+  piattaforma o una videocamera) e incolla il link in MuW quando condivide
+  la live.
+- Funziona bene col telefono fermo su un cavalletto (palestra, yoga,
+  campo, bordo vasca), con un secondo telefono o una action cam. Col
+  telefono in tasca mentre si corre non c'è niente da filmare.
+- Lo stesso telefono che registra con MuW e trasmette con un'altra app:
+  da provare (batteria, calore, dati mobili).
+- Le piattaforme mettono condizioni loro a chi trasmette dal telefono
+  (verifica dell'account, età minima, altro): **non lette oggi**, da
+  rileggere prima di scrivere le istruzioni nell'app.
+
+### (c) I commenti in diretta
+
+- Oggi: solo tifi pronti, uno a persona ogni 5 minuti, che arrivano a chi
+  fa sport come riga e vibrazione (ADR-0456).
+- Il testo libero in diretta è contenuto degli utenti: Apple (linea guida
+  1.2) chiede un filtro per il materiale offensivo, la segnalazione con
+  risposta rapida, il blocco di chi abusa e un contatto pubblicato. Per
+  post e messaggi c'è; va esteso al commento di una live: «Segnala» sul
+  commento, chi è bloccato non scrive e non legge, chi ha la live può
+  cancellare un commento e spegnere la chat. Un filtro di parole nel
+  server non l'ho trovato (cercato in `moderation.py` e per nome): da
+  verificare nella parte C e da decidere se serve.
+- **Chi scrive** è la scelta 1. Chi apre la pagina web col link non ha un
+  account: lì la chat non si scrive.
+- **Chi fa sport** non legge mentre si allena: proposta, i commenti non
+  vibrano (vibrano solo i tifi, come oggi) e si leggono alla fine.
+- **Carico sul server**: nessuna connessione sempre aperta; rilettura ogni
+  5–10 s solo con la sezione chat aperta, un limite di frequenza e di
+  lunghezza per commento. Serve una tabella nuova (migrazione, numero dal
+  Coordinatore con la parte C).
+- **Privacy**: i commenti sono dati personali: copia dei dati (574),
+  cancellazione con l'account, riga nuova nella privacy (5 lingue).
+
+### (d) Chi vede
+
+- Il video mostra **dove sei, adesso**. Agli sconosciuti la mappa Live dà
+  apposta una cella di 500 m in ritardo di 5 minuti: un video annullerebbe
+  quella protezione. Proposta: **gli sconosciuti non vedono mai né il video
+  né la chat**; restano ai tifi pronti.
+- Per gli altri il video segue chi può già aprire la live (scelta 2).
+
+### (e) Il link
+
+- Solo domini ammessi (YouTube, Twitch). Il server ricava dal link
+  l'identificativo del video o del canale; l'app costruisce da lì
+  l'indirizzo del lettore e **non apre mai un indirizzo qualsiasi** nella
+  WebView.
+- «Segnala» sul video, con lo stesso giro delle altre segnalazioni (email
+  e link che lo nasconde).
+- Quello che si vede nel video sta sotto le regole della piattaforma
+  esterna; MuW modera il link.
+
+### (f) Costi
+
+- Video: zero per MuW.
+- Chat: solo carico sul server attuale; nessun servizio a pagamento nuovo.
+- Store: risposte sui contenuti degli utenti e fascia d'età da rileggere
+  prima dell'accensione.
+
+## Proposta di parti (nessuna approvata)
+
+- **A — Prova sul telefono** (niente di visibile agli utenti): una pagina
+  di prova che mostra una diretta YouTube e una Twitch nella WebView coi
+  lettori ufficiali, su iPhone e Android. L'esito dice: YouTube sì o no,
+  Twitch sì o no (anche sugli schermi stretti), come si passa il Referer,
+  se serve un modulo nativo, quanto ritardo c'è. Come la prova di
+  TASK-627: nessuna promessa prima dell'esito.
+- **B — Il video sulla live** (server e app, dietro un interruttore
+  spento): il campo del link quando si condivide la live, il lettore in
+  alto in `LiveViewScreen`, i dati sotto, «Segnala» sul video, il pulsante
+  di riserva che apre fuori.
+- **C — La chat** (server e app, dietro un suo interruttore): tabella dei
+  commenti, regole delle scelte 1 e 3–5, segnalazione, blocco,
+  cancellazione, spegnimento; la sezione «Chat» accanto ai dati.
+- **D — La pagina web** `site/live`: il lettore anche lì (file condivisi
+  con la 597: turno dal Coordinatore).
+- **E — Accensione**: testi della privacy, risposte agli store, foto, sì
+  dell'utente.
+- **Fuori**: il video trasmesso da MuW (dopo la società, ADR-0469 punto
+  5). Le pagine delle partite (593 A) e il campo filmato (663 D) citano
+  ADR-0486 per «dove vive il video».
+
+## Scelte di prodotto (dell'utente, una per volta)
+
+Le «proposte» sono previsioni: nessun codice parte da una previsione.
+
+| # | Scelta | Proposta | Risposta |
+|---|--------|----------|----------|
+| 0 | Video trasmesso da MuW, o link esterno mostrato nella pagina Live | link esterno | **«NO SCUSA IL LINK»** (2026-12-22; prima «Video dentro MuW», corretta subito): vale il link |
+| 1 | Chi può scrivere commenti liberi | solo chi ti segue, con «Segnala» e blocco; gli sconosciuti restano ai quattro tifi pronti | chiesta il 2026-12-22, in attesa |
+| 2 | Chi vede il video | chi può già aprire la tua live (chi ti segue, i destinatari, chi ha il link); mai gli sconosciuti della mappa | — |
+| 3 | I commenti arrivano a chi fa sport durante l'attività | no: vibrano solo i tifi; i commenti si leggono alla fine | — |
+| 4 | Quanto restano i commenti | 7 giorni, come i tifi | — |
+| 5 | Chi ha la live può cancellare un commento e spegnere la chat | sì | — |
+| 6 | Piattaforme | YouTube dentro la pagina; Twitch dentro la pagina solo se la prova passa, altrimenti pulsante che apre fuori | — |
+| 7 | Forma della pagina | video in alto, sotto due schede «Data» e «Chat»; bozza disegnata prima del codice | — |
+| 8 | Pagina web del link (`site/live`) | video sì, chat no | — |
+| 9 | Avviso a chi trasmette («mostri dove sei, adesso; chiedi a chi riprendi») | sì, una volta, prima di incollare il primo link | — |
+| 10 | Minori in video e in chat | domanda aperta, senza un «sì» di partenza. Punto di partenza dell'agente: per il video valgono le regole della piattaforma esterna, e la chat è solo tra chi si segue | — |
+| 11 | Ordine delle parti | A (prova) → B (video) → C (chat) → D (web) → E | — |
+| 12 | Testi (5 lingue) e riga della privacy | mostrati in chiaro prima del codice che li usa | — |
+
+## Incroci
+
+- **TASK-593 A** (link «Watch live» sulle partite) e **TASK-663 D**
+  (diretta del campo filmato, sessione `local_4112f795`): una sola regola
+  su «dove vive il video», in ADR-0486; loro la citano.
+- **TASK-592** (mappa Live, tifo): `LiveViewScreen`, `cheers/**`; le
+  regole degli sconosciuti non si allentano.
+- **TASK-597** (check-in di sicurezza): `live_shares.py` e `site/live/**`
+  sono suoi finché è aperto: lista dei file e turno dal Coordinatore.
+- **TASK-424 / 468** (la live), **TASK-574** (copia dei dati), **TASK-594**
+  (MuW nel browser), privacy dell'app e del sito (file condivisi, turni).
+
+## File toccati (parte 0)
+
+- `docs/tasks/TASK-667.md` (nuovo)
+- alla chiusura: `docs/DECISIONS.md` (ADR-0486 e la sua riga
+  nell'indice), `docs/STATUS.md` (la voce di questo task), `docs/INDEX.md`
+  (una riga)
+
+## Criteri di accettazione (parte 0)
+
+- [ ] L'utente ha risposto alle scelte che servono per la prima parte
+      (almeno 1, 2, 6 e 11).
+- [ ] Le risposte sono scritte nella tabella, con la data.
+- [ ] ADR-0486 scritta, con cosa cambia di ADR-0469 e di ADR-0456.
+- [ ] La sessione della 663 sa che «dove vive il video» lo decide ADR-0486.
+- [ ] Ramo e commit mandati al Coordinatore.
+
+## Fonti (lette il 2026-12-22)
+
+- YouTube, Required Minimum Functionality:
+  `developers.google.com/youtube/terms/required-minimum-functionality`
+- YouTube, IFrame Player API e parametri del lettore:
+  `developers.google.com/youtube/iframe_api_reference`,
+  `developers.google.com/youtube/player_parameters`
+- Twitch, Embedding: `dev.twitch.tv/docs/embed/`,
+  `dev.twitch.tv/docs/embed/video-and-clips/`,
+  `dev.twitch.tv/docs/embed/everything/`
+- Apple, App Review Guidelines, 1.2 «User-Generated Content»:
+  `developer.apple.com/app-store/review/guidelines/`
+- Costi del video ospitato: `tasks/TASK-593.md` (letti il 2026-12-08).
+
+## Dove si riparte
+
+2026-12-22: file scritto, scelta 0 chiusa («il link»), scelta 1 chiesta
+all'utente. Dopo ogni risposta: aggiornare la tabella con la data, poi la
+scelta successiva, una per volta. A scelte chiuse: ADR-0486, voce in
+`STATUS.md`, riga in `INDEX.md`, ramo e commit al Coordinatore. Prima di
+qualsiasi codice: lista dei file al Coordinatore (la parte A è una prova,
+ma tocca l'app).

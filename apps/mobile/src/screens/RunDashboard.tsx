@@ -16,6 +16,8 @@ import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { isFlight } from "../air/flight";
 import { RunGameLine, useRunGameStrip } from "../game/RunGameStrip";
 import { t, tLater } from "../i18n";
+import { CheersLine } from "../cheers/CheersLine";
+import { useCheersDuring } from "../cheers/useCheersDuring";
 import { LiveShareButton } from "../liveShare/LiveShareButton";
 import { useLiveShareFeed } from "../liveShare/useLiveShareFeed";
 import { openMusic } from "../navigation/music";
@@ -170,8 +172,13 @@ export function RunCard({
   // the runner made one; the end of this screen ends it.
   // A flight sends the numbers of the air too (TASK-305 part R2).
   useLiveShareFeed(track, numbers.energy, bpm, paused, isFlight(sport));
+  // The cheers that reach the live, under its button (TASK-592 part E2).
+  const cheers = useCheersDuring(live && !arrived, { fetchFn, key: apiKey });
   const share = (
-    <LiveShareButton canStart={live && !arrived} fetchFn={fetchFn} apiKey={apiKey} />
+    <>
+      <LiveShareButton canStart={live && !arrived} fetchFn={fetchFn} apiKey={apiKey} />
+      <CheersLine cheers={cheers} />
+    </>
   );
   // The card of «Map» folded to a strip (TASK-472): only while running,
   // paused it is open with «Stop» and «Resume».

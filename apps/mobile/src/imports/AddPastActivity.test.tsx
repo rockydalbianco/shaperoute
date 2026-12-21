@@ -8,6 +8,8 @@ import {
   type ActivitiesDoor,
   useActivitiesDoor,
 } from "../activities/activitiesDoor";
+import { cardMapsCredit } from "../explore/RouteCard";
+import { FeedMapShooter, forgetFeedMaps } from "../feed/FeedMaps";
 import type { HealthRoutes } from "../health/workoutRoutes";
 import { AddPastActivity } from "./AddPastActivity";
 import type { PickFile, Picked } from "./pickActivityFile";
@@ -31,7 +33,10 @@ const { keepFlight } = jest.requireMock<{ keepFlight: jest.Mock }>(
   "../air/flightArchive",
 );
 
-beforeEach(() => keepFlight.mockClear());
+beforeEach(() => {
+  keepFlight.mockClear();
+  forgetFeedMaps();
+});
 
 const FOLDER = join(__dirname, "../../__tests__/fixtures/imports");
 
@@ -325,4 +330,54 @@ test("a workout of Apple Health kept already says so, and «Back to the list» g
   await fireEvent.press(screen.getByRole("button", { name: "Back to the list" }));
   expect(screen.queryByTestId("health-workouts")).toBeNull();
   expect(screen.getByText("From a file")).toBeTruthy();
+});
+
+test("the track over the form lies on the map of where it was run (TASK-668)", async () => {
+  const recordImported = jest.fn((_run: { id: string }) => true);
+  const pickFile: PickFile = jest.fn(async () => file("strava-run.gpx"));
+  function WithDoor() {
+    const nothing = useActivitiesDoor();
+    return (
+      <ActivitiesContext.Provider
+        value={{ ...nothing, signedIn: true, ...spies(), recordImported }}
+      >
+        <FeedMapShooter width={358} height={222} />
+        <AddPastActivity available pickFile={pickFile} routes={null} />
+      </ActivitiesContext.Provider>
+    );
+  }
+  await render(<WithDoor />);
+  await fromFile();
+  await screen.findByTestId("imported-form");
+  // Until the picture comes, the line on the dark, and no credit.
+  const hidden = { includeHiddenElements: true };
+  expect(screen.queryByTestId("run-drawing-map", hidden)).toBeNull();
+  expect(screen.queryByText(cardMapsCredit())).toBeNull();
+  expect(screen.getAllByTestId("run-drawing-track", hidden).length).toBeGreaterThan(0);
+
+  // The key of the picture is the run's own: «Save» tells it.
+  await fireEvent.press(screen.getByRole("button", { name: "Save to My activities" }));
+  const id = recordImported.mock.calls[0][0].id;
+  expect(screen.queryByTestId("imported-form")).toBeNull();
+
+  // The same file again: its picture comes, under the line.
+  await fromFile();
+  await screen.findByTestId("imported-form");
+  const shooter = screen.getByTestId("feed-map-page", hidden);
+  await fireEvent(shooter, "message", { nativeEvent: { data: '{"type":"ready"}' } });
+  const picture = "data:image/jpeg;base64,AAAA";
+  await fireEvent(shooter, "message", {
+    nativeEvent: {
+      data: JSON.stringify({
+        type: "shot",
+        key: `import:${id}:160x160`,
+        image: picture,
+      }),
+    },
+  });
+  const map = screen.getByTestId("run-drawing-map", hidden);
+  expect(map).toHaveProp("source", { uri: picture });
+  expect(map.parent?.children[0]).toBe(map);
+  expect(map.parent?.children.length).toBeGreaterThan(1);
+  expect(screen.getByText(cardMapsCredit())).toBeOnTheScreen();
 });

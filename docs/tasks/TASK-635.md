@@ -1,8 +1,8 @@
 # TASK-635 — Gli allenamenti nel calendario del telefono
 
-**Stato**: In corso · parte 0 aperta (scelte di forma e dipendenza chiuse;
-mancano i testi nelle 5 lingue e la riga di privacy)
-**ADR**: ADR-0482 (da scrivere alla chiusura della parte 0)
+**Stato**: In corso · parte 0 chiusa il 2026-12-21 (scelte, dipendenza,
+testi e privacy approvati) · prossimo: parte A, in bozza fino al taglio nativo
+**ADR**: ADR-0482 (Accettata, 2026-12-21)
 **Branch**: `docs/TASK-635-part-0` (solo documenti, nessuna PR: la raccoglie
 il lotto documenti del giorno)
 
@@ -76,7 +76,7 @@ dirà quindi «accesso completo». Per questo i testi 4 e 12 promettono ciò
 che MuW fa («usa solo quel calendario»), non ciò che iOS tecnicamente
 concede.
 
-### 2d. Riga di privacy proposta (2026-12-21, in attesa del sì dell'utente)
+### 2d. Riga di privacy (approvata dall'utente il 2026-12-21, «Approvo»)
 
 Sezione nuova della pagina di privacy (`site/privacy/**`), dopo «Apple
 Health and Health Connect». La modifica alla pagina va a turno
@@ -92,13 +92,8 @@ Health and Health Connect». La modifica alla pagina va a turno
 
 ### 3. Ancora aperto
 
-- **Testi nelle 5 lingue**, in chiaro in tabella: voce delle Impostazioni,
-  interruttore, pulsante dello storico e sua conferma, togliere tutto, nomi
-  degli eventi, e il **testo del permesso del calendario** (iOS).
-- **Riga di privacy**: scrivere nel calendario del telefono è un dato che
-  esce dall'app verso un'altra app del telefono (e, se l'utente sincronizza
-  i calendari, verso il suo account). Testo da approvare; la modifica alla
-  pagina di privacy va a turno (Coordinatore).
+Niente: la parte 0 è chiusa. La pagina di privacy vera (`site/privacy/**`)
+si tocca al turno dato dal Coordinatore, col testo di §2d.
 
 ### 4. Vincoli tecnici (dal Coordinatore, 2026-12-21)
 
@@ -116,13 +111,37 @@ Health and Health Connect». La modifica alla pagina va a turno
 
 ## Cosa fare
 
-1. Chiudere la parte 0: sì alla dipendenza, testi, privacy, ADR-0482.
-2. Parte A (codice, in bozza fino al taglio nativo): da definire a parte 0
-   chiusa, con lista dei file al Coordinatore.
+Parte A (codice, **bozza fino al taglio nativo**; lista dei file al
+Coordinatore prima di scrivere):
+
+1. Aggiungere `expo-calendar` e il testo di permesso (§2c, riga 12) in
+   `app.json` e nei `locales/*.json`.
+2. `src/calendar/` (file nuovi): il calendario «MuW», la lista degli eventi
+   voluti (giorni dei piani + attività fatte), il confronto con quelli
+   scritti, come da ADR-0482. Logica pura provata senza il modulo nativo.
+3. La pagina «Calendar» (interruttore, storico con conferma, togliere
+   tutto, permesso negato) e una riga in `AppsDevicesPage`.
+4. Testi di §2c nelle cinque lingue (turno i18n).
+5. Sezione di privacy di §2d (turno privacy).
+6. Compilazione sul Mac, foto dal simulatore all'utente, prova sul telefono.
 
 ## Criteri di accettazione
 
-Da scrivere alla chiusura della parte 0.
+- [ ] Con l'interruttore spento l'app non chiede il permesso e non scrive
+      niente nel calendario.
+- [ ] Acceso: esiste un solo calendario «MuW»; ogni giorno futuro di ogni
+      piano attivo ha un evento «tutto il giorno» col nome dell'allenamento.
+- [ ] Ogni attività salvata da quel momento ha un evento con inizio e
+      durata veri; il giorno di piano fatto non ha più l'evento «tutto il
+      giorno».
+- [ ] Cambiare o cancellare un piano aggiorna o toglie i suoi eventi futuri.
+- [ ] «Add past activities too» mostra il numero, chiede conferma e,
+      rifatto, non crea doppioni.
+- [ ] «Remove everything from the calendar» toglie il calendario «MuW» e
+      nessun altro evento del telefono.
+- [ ] Nessun evento è scritto fuori dal calendario «MuW» (prova sulla
+      logica: ogni scrittura porta l'id di quel calendario).
+- [ ] Nessuna chiamata nuova al server.
 
 ## File toccati
 
@@ -130,6 +149,20 @@ Parte 0:
 
 ```
 docs/tasks/TASK-635.md
+docs/DECISIONS.md   (ADR-0482)
+docs/STATUS.md      (la voce del task)
+```
+
+Parte A (previsione, da confermare col Coordinatore):
+
+```
+apps/mobile/package.json, package-lock.json
+apps/mobile/app.json                      (occupato da #2378)
+apps/mobile/locales/{en,it,de,es,fr}.json
+apps/mobile/src/calendar/**               (nuovi)
+apps/mobile/src/settings/AppsDevicesPage.tsx  (una riga; occupato da #2378)
+apps/mobile/src/i18n/{it,de,es,fr}.ts     (a turno)
+site/privacy/**                           (a turno)
 ```
 
 ## Fuori scope

@@ -86,6 +86,10 @@ condiviso da una giornata pubblicata che entra in classifica.
 Al massimo 5 righe per task: stato, «File toccati» occupati adesso (branch o
 PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 
+- **TASK-635 — Gli allenamenti nel calendario del telefono** · ADR-0482;
+  parte 0 (soli documenti) chiusa il 2026-12-21: scelte, `expo-calendar`,
+  testi e privacy approvati. Prossimo: A, in bozza fino al taglio nativo
+  (lista file al Coordinatore). File: — · `tasks/TASK-635.md`
 - **TASK-627 — I sensori di movimento degli AirPods (prova)** · nessuna
   ADR per ora; parte 0 (soli documenti) scritta il 2026-12-21: prova di
   fattibilità (orecchio, tasca, scarpone da sci), tutto nascosto. Prossimo:

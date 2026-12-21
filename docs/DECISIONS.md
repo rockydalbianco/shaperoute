@@ -735,8 +735,62 @@ lasciando le righe d'indice.
 - ADR-0397, precisazione 12 (TASK-624) — Le misure del corpo accanto al peso: vita, fianchi, petto, braccio e coscia in centimetri, una per giorno, in un file per account sul telefono (`body-measurements.json`, `ownedKept`, cancellato con l'account), mai al server, mai nel Feed né nel profilo; nessun obiettivo; grafico riusato da K1; interruttore spento · 2026-12-18 · Attiva
 - ADR-0478 — I passaggi in auto per l'uscita di gruppo (TASK-626): una riga per persona e uscita (`group_run_rides`, migrazione 0129: «drive» con 0–8 posti o «need»), solo per i membri del gruppo che vanno; nessun luogo, nessuna prenotazione, nessuna push nuova, ci si accorda nella chat del gruppo; le righe vanno con «Not going» e con l'uscita dal gruppo; spento di default · 2026-12-21 · Accettata
 - ADR-0388, precisazione (TASK-625) — «My thermals»: le termiche dei voli tenuti sul telefono calcolate una volta per volo in `my-thermals.json`, solo ≥ +0,5 m/s, unite entro 150 m (salita pesata sulla durata, quota d'uscita media, volte, ultima data), al più 300 punti entro 30 km sulla mappa del volo; bottone a spirale, spento la prima volta; niente al server, nessun consiglio, interruttore spento · 2026-12-21 · Attiva
+- ADR-0482 — Gli allenamenti nel calendario del telefono (TASK-635): `expo-calendar`, un calendario proprio «MuW» e solo quello, a senso unico da MuW al calendario; giorni dei piani «tutto il giorno» per tutta la durata, attività fatte con ora vera, storico intero a richiesta; mappa evento↔origine in un file per account sul telefono, nessun server; bozza fino al taglio nativo · 2026-12-21 · Accettata
 
 ## Voci nuove
+
+## ADR-0482 — Gli allenamenti nel calendario del telefono: un calendario «MuW», a senso unico
+
+**Stato**: Accettata · 2026-12-21 · TASK-635. Numero dal Coordinatore
+(fork 7). Scelte di prodotto dell'utente 1–3, sì alla dipendenza, testi e
+privacy del 2026-12-21 (`tasks/TASK-635.md`); il resto deciso dall'agente
+su delega dell'utente.
+
+**Contesto**: l'utente vuole vedere gli allenamenti, fatti e in piano,
+nel calendario del telefono accanto agli altri impegni. L'app non ha
+accesso al calendario; i giorni futuri esistono nei piani (TASK-433,
+ADR-0371), le attività fatte nel calendario attività (ADR-0372).
+
+**Decisione**:
+- **Dipendenza**: `expo-calendar` (nativa, sì dell'utente). Sposta il
+  fingerprint: il codice resta in bozza fino al taglio nativo.
+- **Un calendario proprio**: MuW crea un calendario «MuW» e scrive solo
+  lì; ogni scrittura porta il suo id. Gli altri calendari non si leggono
+  e non si toccano. Se l'utente lo cancella dall'app Calendario, alla
+  sincronizzazione successiva si ricrea.
+- **Senso unico**: da MuW al calendario. Un evento cambiato a mano nel
+  calendario non torna in MuW e viene riscritto.
+- **Cosa si scrive**: i giorni futuri di ogni piano attivo, per l'intera
+  durata, come eventi «tutto il giorno» col nome dell'allenamento; le
+  attività salvate, con inizio e durata veri (sport, distanza nelle note).
+  Il giorno di piano fatto perde l'evento «tutto il giorno». Lo storico
+  intero entra solo col pulsante, dopo conteggio e conferma.
+- **Come**: una funzione pura dà la lista degli eventi voluti, ognuno con
+  una chiave stabile (piano+giorno, id dell'attività); un file per account
+  sul telefono tiene chiave → id dell'evento e l'id del calendario; la
+  sincronizzazione scrive solo le differenze, quindi rifarla non crea
+  doppioni. Parte all'accensione, all'apertura dell'app, al salvataggio di
+  un'attività e al cambio di un piano.
+- **Permesso**: chiesto solo all'accensione dell'interruttore. Su iOS
+  serve l'accesso completo ai calendari (creare un calendario, aggiornare
+  e togliere eventi), da verificare in parte A; i testi promettono ciò che
+  MuW fa («usa solo quel calendario»).
+- **Spegnere**: l'interruttore ferma le scritture; «Remove everything from
+  the calendar» toglie il calendario «MuW» e il file della mappa.
+- **Privacy**: nessun dato nuovo al server. Il calendario può finire
+  sull'account dei calendari del telefono (iCloud, Google): detto nella
+  sezione di privacy approvata.
+
+**Alternative scartate**: scrivere nel calendario predefinito dell'utente
+(togliere tutto diventa rischioso, si mescolano eventi non nostri); un
+link `.ics` dal server (dati nuovi fuori dal telefono, un passo del
+server, aggiornamenti lenti); solo scrittura senza mappa (doppioni a ogni
+giro, impossibile aggiornare un piano cambiato); un orario scelto per i
+giorni di piano (scartato dall'utente).
+
+**Conseguenze**: arriva solo con un build nativo; una riga in «Apps and
+devices»; una sezione nuova nella pagina di privacy; su Android i permessi
+del calendario nel manifest.
 
 ## ADR-0388, precisazione (TASK-617) — Il libretto di volo dai numeri che l'API dà già
 

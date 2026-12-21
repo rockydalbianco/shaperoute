@@ -5570,6 +5570,9 @@ export const ES: Table = {
   "Helmet strapped": "Casco abrochado",
   "Lines clear, risers untwisted": "Líneas libres, bandas sin cruzar",
   "Radio on": "Radio encendida",
+  // Part B: src/air/PreflightSheet.tsx
+  "Add an item": "Añadir un punto",
+  "New item": "Nuevo punto",
   // end of TASK-628
   // TASK-630: «My setup», a note per gym exercise (texts approved 2026-12-21)
   "My setup": "Mis ajustes",

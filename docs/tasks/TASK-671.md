@@ -59,10 +59,12 @@ così».
    tocchi = super like, come nella pagina del post. **Deciso
    dall'utente, 2026-12-22: «Sì, così».**
 3. **«Save»** — proposta: come oggi, solo sulle pagine foto, apre il foglio
-   del telefono. *In attesa.*
+   del telefono. **Deciso dall'utente, 2026-12-22: «Sì, come oggi».**
+   (Il salvataggio diretto tra le foto chiederebbe un permesso nuovo e
+   una build nativa.)
 4. **Dal Feed, il tocco sull'attività** — proposta: apre il visore sulla
    pagina attività solo se il post ha foto; senza foto resta com'è oggi.
-   *Da chiedere.*
+   *In attesa.*
 5. **Video con audio** — fuori scope oggi (i post non hanno video); da
    decidere quando arriveranno i video.
 

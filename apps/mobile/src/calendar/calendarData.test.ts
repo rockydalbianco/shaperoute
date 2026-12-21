@@ -99,7 +99,9 @@ test("no more pages than the most", async () => {
 });
 
 test("a page that did not come gives no list at all", async () => {
-  const page = async (): Promise<AccountOutcome<ActivitiesPage>> =>
-    ({ kind: "unreachable", url: "http://api" });
+  const page = async (): Promise<AccountOutcome<ActivitiesPage>> => ({
+    kind: "unreachable",
+    url: "http://api",
+  });
   expect(await readDone({ ...ASK, sinceMs: SINCE, history: true, page })).toBeNull();
 });

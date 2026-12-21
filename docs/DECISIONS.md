@@ -737,8 +737,46 @@ lasciando le righe d'indice.
 - ADR-0388, precisazione (TASK-625) — «My thermals»: le termiche dei voli tenuti sul telefono calcolate una volta per volo in `my-thermals.json`, solo ≥ +0,5 m/s, unite entro 150 m (salita pesata sulla durata, quota d'uscita media, volte, ultima data), al più 300 punti entro 30 km sulla mappa del volo; bottone a spirale, spento la prima volta; niente al server, nessun consiglio, interruttore spento · 2026-12-21 · Attiva
 - ADR-0479 — L'allenamento in palestra ridotto a barra (TASK-633): un tasto abbassa lo schermo dell'allenamento, l'app si usa sotto, una barra in alto mostra tempo, esercizio e recupero e un tocco lo riapre; lo stato «ridotto» solo in memoria, in un file nuovo; si riapre da solo quando serve una risposta; solo palestra, solo app · 2026-12-21 · Accettata
 - ADR-0388, precisazione (TASK-628) — La lista dei controlli prima del decollo: la lista del pilota in «Ready to fly» (sei voci di partenza, modificabile fino a 12), spunte in `preflight-check.json` sul telefono, tolte alla fine del conto alla rovescia di ogni volo e a ogni giorno nuovo; mai un avviso, un blocco o un segno nel volo; MuW non controlla l'attrezzatura; niente al server, interruttore spento · 2026-12-21 · Attiva
+- ADR-0397, precisazione 13 (TASK-629) — «Quick add» nel diario: calorie (1–5000) senza cibo né grammi, proteine, carboidrati e grassi facoltativi che contano solo tutti e tre; un `Portion` con un cibo `source: "quick"` a 100 g fissi, mai cibo proprio, solo nel diario; nei recenti solo col nome; interruttore spento · 2026-12-21 · Attiva
 
 ## Voci nuove
+
+## ADR-0397, precisazione 13 (TASK-629) — «Quick add»: le calorie di un pasto senza cibo né grammi
+
+**Stato**: Attiva · 2026-12-21 · TASK-629. Nessuna ADR nuova, confermato
+dal Coordinatore (fork 7): è una parte del diario di ADR-0397. Le scelte
+di prodotto (quali numeri, dove, recenti e «Same as yesterday», i testi)
+sono **dell'utente**, in `tasks/TASK-629.md`; il resto è **deciso
+dall'agente su delega dell'utente**.
+
+**Contesto**: al ristorante o con un piatto che non si pesa, l'unica
+strada era «Add my own food», con le calorie per 100 g e poi i grammi:
+chi non le sa salta il pasto e il diario si rompe.
+
+**Decisione**:
+- Un «Quick add» è un `Portion` del diario: il suo `Food` ha
+  `source: "quick"`, `grams: 100` fissi e nei campi «per 100 g» i numeri
+  interi scritti dall'utente. Così bilancio, anelli, totale del pasto,
+  macronutrienti e «Same as yesterday» lo contano senza codice nuovo.
+- Limiti: calorie intere 1–5000 kcal; proteine, carboidrati e grassi
+  interi 0–500 g, facoltativi, contati nei macronutrienti solo tutti e tre
+  (la regola di `macrosOf`); nome facoltativo fino a 60 caratteri, senza
+  nome si mostra «Quick add».
+- `key` = `quick:` più il nome in minuscolo: stesso nome, stesso recente,
+  vale l'ultimo; senza nome non entra nei recenti.
+- Mai cibo proprio, mai nella ricerca, mai nel piano né nelle ricette; il
+  numero è dell'utente: MuW non lo stima né lo corregge.
+- Interruttore `QUICK_ADD_ON`, spento fino alla prova e al sì
+  dell'utente; prima dell'accensione nessun «Quick add» esiste, quindi
+  un'app più vecchia (che scarta `source: "quick"`) non ne incontra.
+
+**Alternative scartate**: un tipo nuovo accanto a `Portion` (stesso
+risultato, ma tocca `plan.ts`, `intake.ts`, `dayBalance.ts`, `MealCard.tsx`
+e il piano); un cibo proprio creato di nascosto (riempirebbe la lista dei
+cibi dell'utente).
+
+**Conseguenze**: nessun server, nessuna migrazione, nessuna frase della
+privacy (il diario resta sul telefono). La parte A segue #2329 (TASK-614).
 
 ## ADR-0388, precisazione (TASK-628) — La lista dei controlli prima del decollo
 

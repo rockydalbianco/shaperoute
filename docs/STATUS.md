@@ -93,6 +93,11 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   fattibilità (orecchio, tasca, scarpone da sci), tutto nascosto. Prossimo:
   A, modulo locale + schermata di prova, bozza fino al taglio nativo
   (lista file al Coordinatore). File: — · `tasks/TASK-627.md`
+- **TASK-629 — «Quick add»: calorie senza cibo nel diario** · ADR-0397,
+  precisazione 13; parte 0 chiusa il 2026-12-21: calorie + tre macro
+  facoltativi, solo nel diario, nei recenti col nome; testi approvati.
+  Prossimo: A (spenta) dopo #2329 in `main` e la lista file approvata.
+  File: — · `tasks/TASK-629.md`
 - **TASK-620 — Il post della palestra nel Feed: riepilogo stile Apple e
   foto intere** · ADR-0474; bozzetto approvato dall'utente il 2026-12-16.
   In corso su `feat/TASK-620-gym-feed-summary`. File: `feed/FeedPost.tsx`,

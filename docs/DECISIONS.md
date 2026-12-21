@@ -738,8 +738,63 @@ lasciando le righe d'indice.
 - ADR-0479 — L'allenamento in palestra ridotto a barra (TASK-633): un tasto abbassa lo schermo dell'allenamento, l'app si usa sotto, una barra in alto mostra tempo, esercizio e recupero e un tocco lo riapre; lo stato «ridotto» solo in memoria, in un file nuovo; si riapre da solo quando serve una risposta; solo palestra, solo app · 2026-12-21 · Accettata
 - ADR-0388, precisazione (TASK-628) — La lista dei controlli prima del decollo: la lista del pilota in «Ready to fly» (sei voci di partenza, modificabile fino a 12), spunte in `preflight-check.json` sul telefono, tolte alla fine del conto alla rovescia di ogni volo e a ogni giorno nuovo; mai un avviso, un blocco o un segno nel volo; MuW non controlla l'attrezzatura; niente al server, interruttore spento · 2026-12-21 · Attiva
 - ADR-0397, precisazione 13 (TASK-629) — «Quick add» nel diario: calorie (1–5000) senza cibo né grammi, proteine, carboidrati e grassi facoltativi che contano solo tutti e tre; un `Portion` con un cibo `source: "quick"` a 100 g fissi, mai cibo proprio, solo nel diario; nei recenti solo col nome; interruttore spento · 2026-12-21 · Attiva
+- ADR-0480 — «On my way» il giorno dell'uscita (TASK-632): una riga per persona e uscita (`group_run_arrivals`, migrazione 0130: «on_way», «late» con 5/10/15/30 min, «here»), da 60 min prima a 30 min dopo l'inizio, in tutte le uscite con «I'm going»; la vede solo chi va; una sola push `group_run_late` all'organizzatore per persona e uscita; mai la posizione; cancellata a fine uscita, se spostata o annullata, con «Not going» e l'uscita dal gruppo; spento di default · 2026-12-21 · Accettata
 
 ## Voci nuove
+
+## ADR-0480 — «On my way»: chi sta arrivando il giorno dell'uscita
+
+**Stato**: Accettata · 2026-12-21 · TASK-632. Numero dal Coordinatore
+(fork 7, 2026-12-21). Scelte di prodotto dell'utente D1–D6, testi e
+privacy approvati il 2026-12-21 (`tasks/TASK-632.md`); il resto deciso
+dall'agente su delega dell'utente.
+
+**Contesto**: «On my way» è il messaggio più scritto la mattina di
+un'uscita, e una corsa di gruppo senza gruppo (TASK-309) non ha una chat
+dove scriverlo. Lo studio del 2026-12-21 (item 5) lo propone; l'utente:
+«Sì, tutte».
+
+**Decisione**:
+- **Una tabella nuova**, solo additiva (`0130_group_run_arrivals.sql`):
+  `group_run_arrivals (group_run_id, user_id, state 'on_way'|'late'|'here',
+  late_min 5|10|15|30 solo per 'late', updated_at, late_told_at)`, chiave
+  `(group_run_id, user_id)`, `ON DELETE CASCADE` da uscita e account. Non
+  colonne su `group_run_going`: l'organizzatore non ha riga lì e può essere
+  in ritardo anche lui.
+- **Quali uscite** (D1): tutte quelle con «I'm going», con o senza gruppo.
+- **Quando** (D2): da 60 min prima a 30 min dopo l'inizio; fuori, `PUT`
+  422 e niente `arrivals` nel corpo.
+- **Stati** (D3): uno per volta; `PUT` e `DELETE
+  /group-runs/{id}/arrival` in un modulo nuovo (`group_run_arrivals.py`);
+  nessun testo libero.
+- **Chi vede** (D4): solo chi va (riga in `group_run_going` o
+  organizzatore), con i blocchi di `counted_sql`; agli altri il campo
+  `arrivals` manca.
+- **Push** (D5): un tipo nuovo `group_run_late`, solo all'organizzatore,
+  una volta per persona e uscita (`UPDATE` condizionato su `late_told_at`);
+  nessuna se in ritardo è l'organizzatore; «Mute» non la zittisce; non va
+  nell'email del giorno.
+- **Quando sparisce** (D6): «Not going» e `cancel_outings_of` cancellano le
+  righe; `change` le cancella; annullata o finita (`OVER_AFTER`),
+  l'orologio le cancella. Nessuna push in più.
+- **Mai la posizione**: lo stato lo scrive la persona; niente GPS, niente
+  arrivo calcolato (è la mappa Live, TASK-592), niente contatti esterni (è
+  TASK-597).
+- **Interruttore** `GROUP_ARRIVALS_ON` nell'app, spento; la frase della
+  privacy online prima dell'OTA che accende.
+
+**Alternative scartate**: colonne su `group_run_going` (l'organizzatore ne
+resterebbe fuori); l'arrivo dalla posizione del telefono (dati di dove si
+è, già della mappa Live); una push a ogni cambio o a tutti quando
+l'organizzatore è in ritardo (rumore nell'ora prima dell'uscita); tenere
+gli stati dopo l'uscita (porterebbe a statistiche dei ritardi, fuori da
+`GRUPPI.md` §13).
+
+**Conseguenze**: una migrazione e un passo del server col sì dell'utente;
+pochi ganci in `group_runs.py` dopo 610 B2, 612 B, 616 B e 626 A; un tipo
+di push in `push.py`; un OTA per l'app; un paragrafo nuovo
+dell'informativa nelle cinque lingue; una rilettura indipendente del
+Coordinatore prima di armare A.
 
 ## ADR-0397, precisazione 13 (TASK-629) — «Quick add»: le calorie di un pasto senza cibo né grammi
 

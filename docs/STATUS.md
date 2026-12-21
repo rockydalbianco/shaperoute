@@ -29,6 +29,8 @@ dell'utente, una pubblicazione alla volta, dal Coordinatore (`AGENTI.md`).
 `tasks/TASK-600.md` e dice sì al Coordinatore.
 **TASK-614** (uscito con l'OTA 47): l'utente prova «Recenti» e «Come ieri»
 sul telefono, coi passi in `tasks/TASK-614.md`.
+**TASK-622** (tramonto, chiuso): resta l'OTA col sì dell'utente, poi la
+prova in volo (`tasks/TASK-622.md`, «Esito»).
 **La prova generale sul telefono** fatta dall'utente il 2026-11-26
 sull'OTA 25: 18 controlli «ok», nessun «no»; chiusi 355, 417, 424, 431.
 Poi, lo stesso giorno, anche 466, 214 e 496 «ok». Restano da provare,
@@ -145,11 +147,6 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   totali dell'anno e di sempre, ore per vela e per decollo, CSV dal
   telefono; solo app, niente scadenze (494). Prossimo: A1, poi A2, A3, B.
   File: `air/logbook*` (A1) · `tasks/TASK-617.md`
-- **TASK-622 — Il tramonto, prima e durante il volo** · precisazione di
-  ADR-0388; parte 0 chiusa il 2026-12-18 (cinque risposte, testi
-  approvati): «Sunset · Civil dusk» in «Ready to fly», riquadro «To
-  sunset» nel catalogo, calcolo NOAA sul telefono, nessun avviso.
-  Prossimo: A (lista dei file al Coordinatore). File: — · `tasks/TASK-622.md`
 - **TASK-625 — «My thermals»: le termiche dei miei voli sulla mappa** ·
   precisazione di ADR-0388; parte 0 chiusa il 2026-12-21 (cinque risposte,
   testi approvati): bottone a spirale sulla mappa del volo, voli tenuti sul

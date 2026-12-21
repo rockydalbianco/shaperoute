@@ -155,13 +155,15 @@ Per il campo filmato vuol dire:
   resta possibile;
 - le scelte 4, 5 e 11 qui sotto rimandano alla 667.
 
-**Caso del tennis che la regola non copre** (segnalato alla sessione 667
-il 2026-12-22): con un telefono solo dietro il campo, la camera non può
-servire insieme a MuW (che registra, parte A) e all'app di YouTube/Twitch
-(che trasmette). Quindi o un secondo telefono per la diretta, o si sceglie
-tra registrare e trasmettere, o MuW manda lui il video a YouTube — che è
-«video trasmesso da MuW» verso un servizio esterno: da chiarire nella 667
-se ADR-0469 punto 5 lo esclude. Scelta dell'utente.
+**Il caso «una camera sola»** (un telefono non può registrare in MuW e
+trasmettere con l'app di YouTube/Twitch insieme) è chiuso nella 667,
+scelta 13, risposta dell'utente del 2026-12-22 «Sì, per ora così»
+(ADR-0486 scritta, ramo `docs/TASK-667-part-0` 6cf25012): secondo telefono
+o action cam per la diretta, oppure si sceglie tra registrare in MuW e
+trasmettere; MuW che manda lui il video a YouTube non adesso, una parte
+sua più avanti dopo uno studio. Sempre dalla 667: il video lo vede chi
+può già aprire la live, mai gli sconosciuti della mappa; per aggiungere
+un video serve la conferma 18+ della mappa Live.
 
 ## Proposta di parti (nessuna approvata)
 

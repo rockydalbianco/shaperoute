@@ -1902,6 +1902,15 @@ l'accensione di `GOLF_ON` **da sola, più tardi, dopo gli altri cinque
 sport** (indicazione dell'utente del 2026-12-17 via la sessione degli
 sport); il post e i badge del golf (G); i colpi dal polso (F).
 
+**C5 — il budget di Overpass per golf e campetti** (solo server, nessuna
+migrazione): `golf_courses.py` e `pitches.py` prendono dallo stesso
+`overpass_budget.py` di `courts.py` (20 celle nuove al minuto per
+processo, 300 s di pausa dopo un 429 o 504 di Overpass). Prima la cella
+su disco, poi il budget, solo per una chiamata vera; senza budget 503 e
+la cella non resta ferma. Test «una cella in cache non consuma budget».
+#2389 «pronta» 2230004b (2026-12-22): con questa la condizione qui sotto
+è soddisfatta nel codice; va sul server col passo 53 o 54.
+
 **Condizione per accendere `GOLF_ON`** (rilettura della #2319, S3): un
 tetto globale alle chiamate a Overpass per celle nuove, condiviso con i
 campetti (`pitches.py`), e una pausa globale di qualche minuto dopo un

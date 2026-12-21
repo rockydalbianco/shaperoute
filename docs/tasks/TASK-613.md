@@ -83,7 +83,10 @@ accensione dei piani a forme, aspetta la prova dell'utente); ora blocca
 ## Domande all'utente (una alla volta, con proposta)
 
 1. **Superserie e circuito**: una cosa sola o due? *Proposta*: una sola,
-   il nome viene dal numero: 2 esercizi = «Superset», 3 o più = «Circuit».
+   il nome viene dal numero. **Risposta dell'utente (2026-12-21): «No, due
+   cose»** — superserie e circuito sono due tipi distinti di gruppo
+   (nel contratto il gruppo porta il suo tipo).
+1b. **Che cosa li distingue**: *da chiedere*.
 2. **Come si fanno nella scheda**: *proposta*: nell'editor, su ogni
    esercizio «Link with next»; i legati hanno una barra a sinistra col nome
    del gruppo; le serie diventano «Rounds», uguali per tutti; «Unlink» li

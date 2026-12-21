@@ -1,12 +1,13 @@
 # TASK-647 — «On training days»: un secondo obiettivo calorico, scritto dall'utente
 
-**Stato**: In corso · parte 0 aperta il 2026-12-22 (domande all'utente,
-una per volta, qui sotto)
+**Stato**: In corso · parte 0 chiusa il 2026-12-22 (quattro scelte e i
+testi approvati dall'utente, qui sotto); prossimo: il via del
+Coordinatore alla lista file della parte A
 **Fase**: 5 · **Branch**: `docs/TASK-647-part-0` (spinto senza PR, nel
 lotto del Coordinatore); il codice in `feat/TASK-647-a-training-day-target`
-**ADR**: ADR-0397 — se serve una precisazione nuova lo decide il
-Coordinatore; per ora le scelte tecniche sono qui sotto, «Decise
-dall'agente»
+**ADR**: ADR-0397, **precisazione 14** (nessuna ADR nuova, numero dal
+Coordinatore): la regola cambia da «un obiettivo» a «due, scelti dal
+giorno», quindi la precisazione è scritta in `DECISIONS.md`
 **Dimensione**: S · **Migrazione**: nessuna · **Server, motore, nativo,
 privacy**: nessuno · **Esce con**: un OTA (A spenta), poi C accende
 
@@ -65,37 +66,113 @@ due obiettivi: giorni di allenamento e di riposo»), scelta dall'utente il
 ## Decise dall'agente su delega dell'utente (tecniche)
 
 1. Il secondo numero è un campo nuovo `trainingTarget: number | null` in
-   `NutritionSettings`, letto con lo stesso `targetOf`; un file di prima
-   lo legge `null`. Si può scrivere solo se c'è il numero di sempre;
-   «Remove target» li toglie tutti e due.
-2. La scelta del giorno è una funzione pura nuova (`trainingDay.ts`):
-   entra la lista delle attività del giorno (e le altre scelte della parte
-   0), esce `"training" | "rest"`; l'obiettivo del giorno è
-   `trainingTarget` in un giorno di allenamento, altrimenti `target`.
-3. **Interruttore** `TRAINING_TARGET_ON = false` in `trainingTargetOn.ts`
-   (come `waterOn.ts`): spento, il foglio e il diario sono quelli di oggi.
-4. Nessun file nuovo sul telefono, niente al server, nessuna dipendenza.
+   `NutritionSettings`, letto con lo stesso `targetOf` (kcal intere
+   1–20000); un file di prima lo legge `null`. Si scrive solo se c'è il
+   numero di sempre; «Remove target» li toglie tutti e due; il foglio non
+   ha la stima accanto al secondo campo, e `targetFromEstimate` riguarda
+   solo il numero di sempre.
+2. **Giorno di allenamento** (funzione pura nuova, `trainingDay.ts`): il
+   giorno ha almeno un'attività contata dal bilancio
+   (`countedActivities`: quelle di MuW, palestra compresa, e gli
+   allenamenti di Salute di altre app), tolte le camminate: lo sport
+   `"walking"` di MuW e l'`HKWorkoutActivityType` 52 di Salute. La sola
+   energia attiva di Salute, senza un allenamento, non fa giorno di
+   allenamento. Il tocco della giornata vince sempre su questa regola.
+3. **Il tocco** è tenuto in `NutritionSettings.dayKinds`
+   (`{ "2026-12-22": "training" | "rest" }`), solo per i giorni fino a
+   oggi; un tocco che riporta il giorno a quello della regola toglie la
+   voce; alla scrittura si tolgono le voci più vecchie di 400 giorni. Un
+   file di prima lo legge vuoto.
+4. **L'obiettivo del giorno**: senza `trainingTarget` è `target`, come
+   oggi (riga «My daily target …» invariata); con `trainingTarget`, nei
+   giorni di allenamento `trainingTarget`, negli altri `target`. Lo usano
+   «Left» e il segno sull'anello (`ringShares`, invariato: riceve il
+   numero del giorno).
+5. **Interruttore** `TRAINING_TARGET_ON = false` in `trainingTargetOn.ts`
+   (come `waterOn.ts`): spento, il foglio e il diario sono quelli di oggi,
+   e i campi nuovi non vengono scritti.
+6. Nessun file nuovo sul telefono, niente al server, nessuna dipendenza,
+   nessuna frase nuova nella privacy.
 
 ## Le scelte dell'utente (parte 0, una alla volta)
 
-1. **Che cosa fa «giorno di allenamento».** (domanda in corso)
+1. **Che cosa fa «giorno di allenamento».** Proposta: un giorno con
+   almeno un'attività registrata in MuW (palestra compresa) o un
+   allenamento letto da Salute, tranne le camminate; più un tocco nel
+   diario «Training day / Rest day» che lo cambia a mano per quel giorno
+   soltanto (la mattina, prima di allenarsi la sera). **Risposta:
+   «Attività + tocco»** (2026-12-22). Scartate: solo le attività (fino a
+   sera l'obiettivo del riposo); anche il piano della palestra di oggi
+   (vale solo per chi ha un piano; il tocco copre lo stesso caso).
 2. **Solo kcal o anche i macronutrienti.** Proposta: solo kcal (oggi non
-   c'è nessun obiettivo di macronutrienti).
-3. **Dove si vede.** Proposta: solo nel diario (riga dell'obiettivo e
-   anello), non nella settimana.
-4. **I testi**, in cinque colonne.
+   c'è nessun obiettivo di macronutrienti). **Risposta: «Solo kcal»**
+   (2026-12-22). Scartata: anche i macronutrienti (vorrebbe obiettivi di
+   macronutrienti per tutti i giorni: un task a sé, se mai).
+3. **Dove si vede.** Proposta: il secondo campo nel foglio «My daily
+   target», sotto il numero di sempre, senza la stima accanto, solo se il
+   numero di sempre c'è; «Remove target» li toglie tutti e due. Nel diario
+   la riga dell'obiettivo dice il giorno («Training day · 2400 kcal (set
+   by you)», «Left …») e il segno sull'anello di «Eaten» usa quel numero;
+   sulla stessa riga il tocco «Mark as rest day / Mark as training day»,
+   per quel giorno soltanto, su ogni giorno del diario fino a oggi, solo
+   con il secondo numero scritto. Non nella settimana (non mostra
+   obiettivi) né alla porta di «Nutrition». **Risposta: «Solo nel
+   diario»** (2026-12-22). Scartata: il secondo campo anche alla porta.
+4. **I testi**, in cinque colonne. **Risposta: «Sì, approvo»**
+   (2026-12-22).
+
+Le domande della parte 0 sono finite il 2026-12-22.
 
 ## Testi
 
-Da approvare dall'utente in chat, in cinque colonne.
+Approvati dall'utente il 2026-12-22 in chat, in cinque colonne («Sì,
+approvo»). Si riusano parole già nell'app: «(set by you)», «Left»,
+«Remove target», «Save», «Cancel». Il numero si scrive come oggi
+(«2400 kcal»), uguale in tutte le lingue.
+
+| en | it | de | fr | es |
+|---|---|---|---|---|
+| On training days | Nei giorni di allenamento | An Trainingstagen | Les jours d'entraînement | Los días de entrenamiento |
+| Optional. Your own number for days with a workout or another activity; walks don't count. MuW never suggests one. | Facoltativo. Il tuo numero per i giorni con un allenamento o un'altra attività; le camminate non contano. MuW non ne propone mai uno. | Optional. Deine eigene Zahl für Tage mit einem Training oder einer anderen Aktivität; Spaziergänge zählen nicht. MuW schlägt nie eine vor. | Facultatif. Ton propre chiffre pour les jours avec un entraînement ou une autre activité ; les marches ne comptent pas. MuW n'en propose jamais. | Opcional. Tu propio número para los días con un entrenamiento u otra actividad; las caminatas no cuentan. MuW nunca propone uno. |
+| Training day | Giorno di allenamento | Trainingstag | Jour d'entraînement | Día de entrenamiento |
+| Rest day | Giorno di riposo | Ruhetag | Jour de repos | Día de descanso |
+| Mark as training day | Segna come giorno di allenamento | Als Trainingstag markieren | Marquer comme jour d'entraînement | Marcar como día de entrenamiento |
+| Mark as rest day | Segna come giorno di riposo | Als Ruhetag markieren | Marquer comme jour de repos | Marcar como día de descanso |
+
+Nel diario: «Training day · 2400 kcal (set by you)», sotto «Left 600
+kcal», e il tocco «Mark as rest day»; un giorno di riposo «Rest day ·
+2000 kcal (set by you)» e «Mark as training day». Senza il secondo numero
+la riga di oggi, «My daily target 2000 kcal (set by you)».
 
 ## Le parti
 
-- **A** — il secondo numero (dato e foglio) e la funzione del giorno, una
-  PR solo app, interruttore spento. Lista file al Coordinatore dopo la
-  parte 0 (629 A sta entrando in `main`).
-- **B** — la riga del giorno nel diario e sull'anello.
-- **C** — accensione, col sì dell'utente.
+### A — il secondo numero e il giorno (una PR, solo app, interruttore spento)
+
+Lista prevista, da rileggere su `main` del giorno e da far approvare al
+Coordinatore (629 A #2401 e 658 lavorano vicino al diario):
+
+```
+apps/mobile/src/nutrition/trainingDay.ts           (nuovo: giorno e obiettivo del giorno)
+apps/mobile/src/nutrition/trainingDay.test.ts      (nuovo)
+apps/mobile/src/nutrition/trainingTargetOn.ts      (nuovo: interruttore spento)
+apps/mobile/src/nutrition/nutritionStore.ts        (trainingTarget, dayKinds)
+apps/mobile/src/nutrition/nutritionStore.test.ts
+apps/mobile/src/nutrition/useNutrition.ts          (writeTrainingTarget, writeDayKind)
+apps/mobile/src/nutrition/TargetSheet.tsx          (il secondo campo)
+apps/mobile/src/nutrition/TargetSheet.test.tsx
+apps/mobile/src/i18n/{it,de,fr,es}.ts              (i 6 testi, nel turno i18n del Coordinatore)
+```
+
+### B — la riga del giorno e il tocco nel diario (una PR, spenta)
+
+`nutrition/DiaryView.tsx` (+ test): la riga dell'obiettivo del giorno,
+«Left» e l'anello con quel numero, il tocco «Mark as …». Dopo A in
+`main`.
+
+### C — accensione
+
+`TRAINING_TARGET_ON = true`, con le foto dal simulatore e il sì
+dell'utente; poi un OTA.
 
 ## Esito
 

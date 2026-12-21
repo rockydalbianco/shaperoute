@@ -735,6 +735,7 @@ lasciando le righe d'indice.
 - ADR-0397, precisazione 12 (TASK-624) — Le misure del corpo accanto al peso: vita, fianchi, petto, braccio e coscia in centimetri, una per giorno, in un file per account sul telefono (`body-measurements.json`, `ownedKept`, cancellato con l'account), mai al server, mai nel Feed né nel profilo; nessun obiettivo; grafico riusato da K1; interruttore spento · 2026-12-18 · Attiva
 - ADR-0478 — I passaggi in auto per l'uscita di gruppo (TASK-626): una riga per persona e uscita (`group_run_rides`, migrazione 0129: «drive» con 0–8 posti o «need»), solo per i membri del gruppo che vanno; nessun luogo, nessuna prenotazione, nessuna push nuova, ci si accorda nella chat del gruppo; le righe vanno con «Not going» e con l'uscita dal gruppo; spento di default · 2026-12-21 · Accettata
 - ADR-0388, precisazione (TASK-625) — «My thermals»: le termiche dei voli tenuti sul telefono calcolate una volta per volo in `my-thermals.json`, solo ≥ +0,5 m/s, unite entro 150 m (salita pesata sulla durata, quota d'uscita media, volte, ultima data), al più 300 punti entro 30 km sulla mappa del volo; bottone a spirale, spento la prima volta; niente al server, nessun consiglio, interruttore spento · 2026-12-21 · Attiva
+- ADR-0397, precisazione 14 (TASK-647) — «On training days»: un secondo obiettivo in kcal scritto dall'utente, mai calcolato né proposto da MuW; giorno di allenamento = un'attività contata dal bilancio tolte le camminate, o il tocco della giornata che vince; solo nel diario (riga e anello), non nella settimana né alla porta; interruttore spento · 2026-12-22 · Attiva
 
 ## Voci nuove
 
@@ -14711,3 +14712,42 @@ prima della società).
 **Conseguenze**: una migrazione e un passo del server col sì dell'utente;
 pochi ganci in `group_runs.py` dopo 610 B2, 612 B e 616 B; un OTA per
 l'app; un paragrafo nuovo dell'informativa nelle cinque lingue.
+
+## ADR-0397, precisazione 14 (TASK-647) — Due obiettivi calorici: giorni di allenamento e di riposo
+
+**Stato**: Attiva · 2026-12-22 · TASK-647. Nessuna ADR nuova, numero dal
+Coordinatore (fork 7). Le scelte di prodotto (che cosa fa giorno di
+allenamento, solo kcal, dove si vede, i testi) sono **dell'utente**, in
+`tasks/TASK-647.md`; il resto è **deciso dall'agente su delega
+dell'utente**.
+
+**Contesto**: «My daily target» è un numero solo (precisazione del
+2026-11-23). Chi segue la dietista ha quasi sempre due numeri, uno per i
+giorni di allenamento e uno per quelli di riposo, e oggi cambia
+l'obiettivo a mano ogni giorno.
+
+**Decisione**:
+- Accanto al numero di sempre, un secondo numero facoltativo in kcal,
+  «On training days», **scritto solo dall'utente**: MuW non lo calcola,
+  non lo propone, non ha la stima accanto (la stima della parte J resta
+  solo sul numero di sempre). Nessun obiettivo di macronutrienti.
+- Il giorno è di allenamento se ha almeno un'attività contata dal
+  bilancio (`countedActivities`: di MuW, palestra compresa, o di Salute da
+  altre app), tolte le camminate (sport `"walking"`, Salute 52); la sola
+  energia attiva di Salute non basta. Il tocco «Mark as training / rest
+  day» del diario vale per quel giorno e vince sulla regola.
+- L'obiettivo del giorno (per «Left» e per il segno sull'anello) è il
+  secondo numero nei giorni di allenamento, il primo negli altri; senza
+  il secondo numero tutto è come prima.
+- Tutto in `NutritionSettings` sul telefono (`trainingTarget`,
+  `dayKinds`, voci oltre 400 giorni tolte): niente server, nessuna frase
+  nuova nella privacy. Interruttore `TRAINING_TARGET_ON`, spento fino al
+  sì dell'utente.
+
+**Alternative scartate**: solo le attività registrate (fino a sera
+l'obiettivo del riposo); il piano della palestra di oggi (solo per chi ha
+un piano, il tocco copre lo stesso caso); obiettivi di macronutrienti
+(un task a sé); il secondo campo anche alla porta di «Nutrition».
+
+**Conseguenze**: tre PR dell'app (A dato e foglio, B diario, C
+accensione) e un OTA; nessun passo del server.

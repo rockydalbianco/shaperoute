@@ -1,0 +1,179 @@
+# TASK-639 — «My takeoffs»: i decolli preferiti in cima alla mappa (parapendio)
+
+**Stato**: In corso · parte 0 (soli documenti) aperta il 2026-12-22:
+domande all'utente una alla volta, poi i testi in cinque lingue
+**Fase**: 5 · **Branch**: `docs/TASK-639-part-0` (parte 0, senza PR: lo
+unisce il Coordinatore nel lotto dei documenti), poi
+`feat/TASK-639-<parte>-…` per ogni parte
+**ADR**: nessuna nuova attesa · alla chiusura della parte 0 una
+precisazione di ADR-0400 (la mappa dei decolli) in `DECISIONS.md`. Se
+l'utente sceglie i preferiti anche sul server (domanda 1), servono un
+numero di ADR e di migrazione dal Coordinatore e una frase della privacy.
+**Dipende da**: TASK-493 C (la mappa e la scheda dei decolli) e TASK-609
+(il vento sulla scheda, acceso con #2337), in `main`.
+
+## Da dove viene
+
+Proposta 3 del quinto studio di prodotto (12-21 bis, voce «## 3.»,
+filone Parapendio). L'utente: «Sì, tutte e 5». Numero 639 dal Coordinatore
+(fork 7, 2026-12-22). Controllo dei doppioni (studio e qui, `main`
+dc28c4ad): «favorite» nell'app esiste solo per i percorsi (`favorites/`,
+TASK-171, sul server) e per gli spot d'acqua sul server (migrazione 0119);
+niente in `takeoffs/` né in `air/`; nessun task, ADR, PR o branch su un
+«decollo preferito» (solo come premessa dell'avviso serale «il vento
+cambia», idea in riserva dello studio del 12-18).
+
+## Obiettivo
+
+Un pilota vola quasi sempre da tre o quattro decolli. Oggi, per guardare
+il vento di domani alla Panarotta, deve trascinare la mappa, aspettare che
+carichi e toccare il punto giusto. Con 639:
+
+- sulla scheda di un decollo una **stella** «Add to my takeoffs» (piena:
+  «Remove from my takeoffs»);
+- sopra la mappa dei decolli una **fila «My takeoffs»** (Panarotta,
+  Bondone…): un tocco porta la mappa sul decollo e apre la sua scheda,
+  col vento previsto di TASK-609.
+
+Solo fatti, come tutta la mappa (ADR-0400): la stella dice «è mio», mai
+«è buono».
+
+## Cosa c'è già (letto nel codice, `main` dc28c4ad)
+
+- **La mappa** `takeoffs/TakeoffsMap.tsx` (`TakeoffsPage`): la stessa nel
+  Modal della riga «Takeoffs» e nella scheda «Takeoffs» della modalità
+  parapendio (`sportmode/TakeoffsTabPage.tsx`, TASK-526 C). In alto il ✕
+  (solo nel Modal) e il titolo; `chosen` è l'id del sito aperto; la scheda
+  si apre in basso. La pagina `takeoffs/takeoffsMapPage.ts` ha già
+  `window.takeoffs.center(lat, lon, zoom)` e `select(id)`.
+- **La scheda** `takeoffs/TakeoffSheet.tsx`: chiede `GET /flying-sites/{id}`
+  (`fetchFlyingSite`) e mostra nome, quota, orientamento, atterraggi
+  vicini, storico, e sui decolli il vento (`TakeoffWind.tsx`).
+- **I siti** (`services/api/shaperoute_api/flying_sites.py`): `id` del
+  nostro database, che resta lo stesso a ogni aggiornamento da
+  OpenStreetMap (`ON CONFLICT (osm_type, osm_id, kind)`); un sito tolto da
+  OSM sparisce col `--clean` dell'estrazione (`delete_older`) e il suo id
+  risponde 404. Per questo il preferito tiene anche nome e punto.
+- **Il salvataggio per account sul telefono**: `storage/ownedKept.ts`
+  (ADR-0446), come `air/logbookData.ts` (`logbook.json`, TASK-617); ogni
+  file così sta nella lista di `account/phoneOwners.ts` (file a turno: lo
+  si chiede al Coordinatore alla parte A).
+- **L'interruttore**: come `takeoffs/takeoffWindSwitch.ts`.
+
+## Domande all'utente (una alla volta, con la proposta)
+
+1. **Dove stanno i preferiti**: proposta **solo sul telefono**, per
+   account (come il libretto di volo): niente server, niente migrazione,
+   niente frase della privacy. Con un telefono nuovo si rimettono le
+   stelle (pochi tocchi). In alternativa sul server: segue l'account su
+   ogni telefono, ma migrazione, endpoint e una frase della privacy.
+2. **Quanti al massimo**: proposta **10**. All'undicesimo la stella dice
+   «You can keep up to 10 takeoffs.» e non aggiunge.
+3. **L'ordine della fila**: proposta **nell'ordine in cui sono stati
+   aggiunti** (il primo resta primo: il decollo di casa non si sposta). In
+   alternativa il più vicino al telefono per primo (ma senza posizione
+   l'ordine cambia o non c'è).
+4. **Cosa mostra la fila**: proposta **solo il nome** (pastiglie da
+   toccare, una riga che scorre di lato); il vento lo dà la scheda appena
+   aperta. Con il vento anche nella fila servirebbe una richiesta di
+   `GET /winds` per ogni preferito a ogni apertura della mappa.
+5. **Fila vuota**: proposta **nessuna fila** finché non c'è una stella; la
+   stella sulla scheda si spiega da sola. In alternativa una riga «Tap ☆
+   on a takeoff to keep it here.».
+6. **Un decollo tolto da OpenStreetMap**: proposta: resta nella fila col
+   suo nome; toccato, la mappa va al punto salvato e la scheda dice «This
+   takeoff is no longer on OpenStreetMap.» con la stella per toglierlo.
+7. **Anche in «Ready to fly»**: proposta **no** in 639 (solo la mappa dei
+   decolli); eventuale task a sé dopo.
+8. **I testi**: la tabella sotto, nelle cinque lingue.
+
+## Testi (da approvare dall'utente, cinque colonne)
+
+Bozza: si completa con le risposte (5 e 6 solo se scelte).
+
+| # | Dove | en | it | de | fr | es |
+|---|---|---|---|---|---|---|
+| 1 | Stella vuota (etichetta per l'accessibilità) | Add to my takeoffs | Aggiungi ai miei decolli | Zu meinen Startplätzen hinzufügen | Ajouter à mes décos | Añadir a mis despegues |
+| 2 | Stella piena (etichetta) | Remove from my takeoffs | Togli dai miei decolli | Aus meinen Startplätzen entfernen | Retirer de mes décos | Quitar de mis despegues |
+| 3 | La fila sopra la mappa | My takeoffs | I miei decolli | Meine Startplätze | Mes décos | Mis despegues |
+| 4 | Al limite | You can keep up to 10 takeoffs. | Puoi tenere al massimo 10 decolli. | Du kannst bis zu 10 Startplätze behalten. | Tu peux garder jusqu'à 10 décos. | Puedes guardar hasta 10 despegues. |
+| 5 | Fila vuota (solo se scelta) | Tap ☆ on a takeoff to keep it here. | Tocca ☆ su un decollo per tenerlo qui. | Tippe bei einem Startplatz auf ☆, um ihn hier zu behalten. | Touche ☆ sur un déco pour le garder ici. | Toca ☆ en un despegue para guardarlo aquí. |
+| 6 | Decollo tolto da OSM | This takeoff is no longer on OpenStreetMap. | Questo decollo non è più su OpenStreetMap. | Dieser Startplatz ist nicht mehr auf OpenStreetMap. | Ce déco n'est plus sur OpenStreetMap. | Este despegue ya no está en OpenStreetMap. |
+
+Già tradotti e riusati: «Unnamed takeoff», «Takeoffs». Le parole dei
+decolli di oggi nelle tabelle: «Startplatz/Startplätze» (de), «déco/décos»
+(fr, il gergo dei piloti), «despegue/despegues» (es). Francese col «tu»
+(TASK-590 B1).
+
+## Come si fa (deciso dall'agente su delega dell'utente, dopo le risposte)
+
+- File nuovo `takeoffs/myTakeoffs.ts`: la lista in `my-takeoffs.json`
+  (`ownedKept`), ogni voce `{ id, name, lat, lon }` (il nome può essere
+  `null`: «Unnamed takeoff»), al più 10; `has`, `toggle`, un hook come
+  `glidePrefs` (`useSyncExternalStore`). Una voce si riconosce dall'`id`
+  del sito.
+- La stella solo sui decolli, mai sugli atterraggi; quando la scheda
+  carica un decollo già preferito, nome e punto si aggiornano da OSM.
+- Toccando una voce della fila: `center(lat, lon, NAMES_ZOOM)` e
+  `setChosen(id)`; la scheda si apre come per un tocco sulla mappa.
+- Dietro `MY_TAKEOFFS_ON = false` in `takeoffs/myTakeoffsSwitch.ts`;
+  spento non c'è né stella né fila.
+
+## Le parti (PR piccole, una alla volta, ognuna «#NNNN pronta <sha>»)
+
+- **A** — il file dei preferiti e la stella sulla scheda (spenta).
+- **B** — la fila sopra la mappa e il salto al decollo (spenta).
+- **C** — accensione, col sì dell'utente; poi l'OTA dal Coordinatore.
+
+## File toccati
+
+Parte 0 (`docs/TASK-639-part-0`): `docs/tasks/TASK-639.md` (nuovo),
+`docs/STATUS.md` (la voce di 639); alla chiusura `docs/INDEX.md` (una
+riga) e `docs/DECISIONS.md` (la precisazione di ADR-0400 e la sua riga).
+
+Parte A (lista da mandare al Coordinatore prima del codice, provvisoria):
+
+- nuovi: `apps/mobile/src/takeoffs/myTakeoffs.ts`, `myTakeoffs.test.ts`,
+  `myTakeoffsSwitch.ts`, `MyTakeoffStar.tsx`, `MyTakeoffStar.test.tsx`;
+- modificati: `takeoffs/TakeoffSheet.tsx`, `TakeoffSheet.test.tsx`,
+  `account/phoneOwners.ts` (a turno), `i18n/it.ts`, `de.ts`, `fr.ts`,
+  `es.ts` (un blocco «TASK-639» in fondo, a turno).
+
+Parte B: nuovi `takeoffs/MyTakeoffsRow.tsx`, `MyTakeoffsRow.test.tsx`;
+modificati `takeoffs/TakeoffsMap.tsx`, `TakeoffsMap.test.tsx`.
+
+Prima della lista: `gh pr list --search TASK-639` e le PR aperte su
+`takeoffs/` e sulla mappa del volo (#2391 «My thermals» B; 617 e 628 in
+`sportmode/`).
+
+## Test
+
+Deterministici (`docs/TESTING.md`): `myTakeoffs.test.ts` (aggiungi,
+togli, al più 10, ordine, file per account, nome e punto aggiornati);
+`MyTakeoffStar.test.tsx` (vuota/piena, etichette, il limite);
+`TakeoffSheet.test.tsx` (spento: niente stella; acceso: sui decolli sì,
+sugli atterraggi no); `MyTakeoffsRow.test.tsx` e `TakeoffsMap.test.tsx`
+(fila, tocco → `center` e scheda, fila vuota, sito tolto). In locale solo i
+test toccati, `tsc` e le guardie dei testi; la suite intera in CI.
+
+## Criteri di accettazione
+
+- [ ] Sulla scheda di un decollo, acceso, la stella aggiunge e toglie;
+      sugli atterraggi non c'è.
+- [ ] La fila sopra la mappa mostra i preferiti nell'ordine scelto; un
+      tocco porta al decollo e ne apre la scheda col vento di 609.
+- [ ] Al più il numero scelto di preferiti; oltre, il testo del limite.
+- [ ] I preferiti sono dell'account (lista di `phoneOwners.ts`).
+- [ ] Interruttore spento in `main` fino alla C; testi nelle cinque lingue
+      approvati dall'utente.
+
+## Fuori scope
+
+- L'avviso serale «il vento cambia» sul decollo preferito (idea in
+  riserva).
+- Preferiti per gli atterraggi; note o soprannomi sui decolli.
+- Giudizi sulle condizioni (ADR-0400).
+
+## Risposte dell'utente
+
+(vuoto: si riempie una domanda alla volta)

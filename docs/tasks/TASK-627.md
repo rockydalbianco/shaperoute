@@ -222,6 +222,15 @@ Coordinatore) e, dopo una registrazione, la schermata elenca i numeri di
 ogni sport (`sports/report.ts`) con la scritta «provisional thresholds».
 Il punto 1 qui sotto è quindi fatto.
 
+**Compilazione Swift fatta il 2026-12-22**: `BUILD SUCCEEDED` del pod
+`HeadphoneMotion` (xcodebuild, simulatore arm64, Xcode 27) dalla bozza a
+23394909, in `/Volumes/T9/Progetti/tmp/TASK-627-compile`; l'autolinking
+prende il modulo da solo. Un avviso innocuo a
+`HeadphoneMotionModule.swift:53` (`weak self` dentro una chiusura che lo
+tiene già). Compilato il pod, non l'app intera. Il punto 2 qui sotto è
+quindi fatto; resta il sì dell'utente alla build EAS di prova, chiesto
+dal Coordinatore.
+
 Cosa manca, in ordine:
 
 1. **La frase `NSMotionUsageDescription`**: i testi dei permessi stanno in

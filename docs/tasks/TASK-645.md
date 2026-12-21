@@ -1,0 +1,158 @@
+# TASK-645 — Il libretto di volo: i voli di prima di MuW
+
+**Stato**: In corso · parte 0 (soli documenti) aperta il 2026-12-22
+**Fase**: 5 · **Branch**: `docs/TASK-645-part-0` (parte 0, senza PR: lo
+unisce il Coordinatore nel lotto dei documenti), poi
+`feat/TASK-645-<parte>-…` per ogni parte
+**ADR**: nessuna nuova (se serve, una precisazione di ADR-0388 alla
+chiusura della parte 0). Nessuna migrazione, nessun server, nessun nativo.
+**Dipende da**: TASK-617 (il libretto di volo, acceso in `main` da
+0366105f, #2404).
+
+## Da dove viene
+
+Proposta 4 del sesto giro di studio del 2026-12-22 («Parapendio — i voli
+di prima nel libretto»; sola lettura, controllo dei doppioni: nessun
+totale iniziale in `air/logbook*`, nessun campo di ore iniziali
+nell'attrezzatura, 617 «Fuori scope» non esclude i voli di prima; nessuna
+voce in DECISIONS o nell'archivio). L'utente: «Sì, tutte e 5»; il
+Coordinatore le ha dato il numero 645.
+
+## Obiettivo
+
+Il pilota scrive **una volta** quanti voli e quante ore aveva già prima di
+MuW (dal libretto di carta, da un'altra app, i biposto da allievo senza
+IGC). Il totale «di sempre» del libretto li comprende e lo dice sempre:
+«incl. 340 flights · 212 h before MuW». Il numero è dell'utente: il
+libretto lo mostra come scritto da lui, mai come volato con MuW e mai
+«certificato».
+
+## Regole (dal brief e da TASK-617)
+
+- Solo telefono: il numero sta in un file del telefono **per account**
+  (`ownedKept`, ADR-0446, come `logbook.json`); nessun dato nuovo mandato
+  al server (617, condizione c).
+- Solo ore e voli: niente scadenze, promemoria, revisioni (TASK-494,
+  fermo).
+- I file del libretto sono di 617 (chiuso il codice, B acceso): il codice
+  di 645 va **un task alla volta** sui file del libretto, nell'ordine che
+  dà il Coordinatore (dopo di lui: 655 obiettivo dell'anno, 659 nota del
+  volo, 654 mappa dei voli).
+- i18n e foto dal simulatore solo al turno del Coordinatore.
+- Tutto dietro un interruttore spento fino al sì dell'utente.
+
+## Cosa c'è già (letto nel codice, `main` 56c0855e)
+
+- **I totali** (`air/logbook.ts`): `Sums = { flights, durationS,
+  distanceM }`; `sumsOf`, `byYear`, `yearSums`; vele (`wingsOf`, dai
+  `totals` dell'attrezzatura, di sempre) e decolli (`takeoffsOf`).
+- **La vista** (`air/useLogbook.ts`): `LogbookView` con `thisYear`,
+  `total`, `years`, `takeoffs`, `wings`, `partialOf`.
+- **Le parole** (`air/LogbookSums.tsx`): `flightsText`, `hoursText`,
+  `sumsLine`, `SumsColumn` (titolo, voli, ore, distanza).
+- **La scheda e la pagina** (`air/LogbookCard.tsx`,
+  `air/LogbookPage.tsx`): «This year» e «In total»; nella pagina «By
+  year», «Wings», «Takeoffs», «Export CSV».
+- **Il CSV** (`air/logbookCsv.ts`, `air/logbookExport.ts`): un volo per
+  riga, sette colonne (Data, Ora di decollo, Durata `h:mm`, Distanza,
+  Decollo, Luogo, Vela).
+- **Il salvataggio per account** (`storage/ownedKept.ts`): un valore in un
+  file dell'account entrato, scritto attraverso una copia.
+- **Nessun numero iniziale**: né nel libretto né nell'attrezzatura (le ore
+  della vela sono i `totals` del server).
+
+## Come si fa (deciso dall'agente su delega dell'utente)
+
+- **Il dato**: `{ flights: number; durationS: number }`, interi ≥ 0
+  (voli al più 99 999, ore al più 99 999, minuti 0–59); voli e ore a zero
+  = nessun «Before MuW». Nel file `logbook-before.json` dell'account
+  (`ownedKept`); un file illeggibile vale «nessuno».
+- **La somma**: solo `total` (voli e durata); la distanza resta quella dei
+  voli di MuW (i voli di prima non ne hanno). `thisYear`, gli anni, le
+  vele, i decolli non cambiano: i voli di prima non hanno data, vela né
+  decollo.
+- **Un altro account** sullo stesso telefono non vede il numero (file
+  dell'account).
+
+## Domande all'utente (una alla volta, con la proposta)
+
+1. **Cosa si scrive.** Proposta: solo **voli e ore** (ore e minuti), un
+   solo totale per il pilota; niente distanza; niente ore per vela (le ore
+   della vela vengono dal server: aggiungerne a mano chiederebbe un dato
+   in più per ogni vela).
+2. **Dove conta.** Proposta: solo in «In totale» (scheda e pagina), con
+   sotto la riga «incl. 340 flights · 212 h before MuW»; «Quest'anno»,
+   «Per anno», vele e decolli restano i soli voli di MuW. Nel CSV una riga
+   in cima, prima dei voli: Data «Before MuW», Durata le ore, Decollo
+   «340 flights», il resto vuoto (sommando la colonna Durata esce il
+   totale vero).
+3. **Dove si scrive.** Proposta: una sezione «Before MuW» in fondo alla
+   pagina del libretto, sopra «Export CSV»: senza numero un bottone «Add
+   flights before MuW», col numero la riga «340 flights · 212 h 00 min» e
+   «Edit». Il foglio: Voli, Ore, Minuti, «Save»; «Remove» per toglierlo.
+   Sotto, la frase «Written by you. Kept on this phone only.».
+4. **I testi** nelle cinque lingue (tabella sotto, dopo le risposte 1–3).
+
+### Risposte dell'utente
+
+*(in corso)*
+
+## Testi
+
+*(dopo le risposte 1–3)*
+
+## Le parti (PR piccole, una alla volta, ognuna «#NNNN pronta <sha>»)
+
+- **A — il dato e la somma** (solo file nuovi in `air/`):
+  `logbookBefore.ts` (tipo, controllo dei numeri, file dell'account,
+  somma nel totale, la riga del CSV come dati), `logbookBeforeSwitch.ts`
+  (`BEFORE_MUW_ON = false`); test deterministici.
+- **B — il modulo, la riga e il CSV**: la sezione e il foglio nella
+  pagina, la riga «incl. …» in scheda e pagina, la riga del CSV; i file
+  del libretto di 617 modificati al turno del Coordinatore; i18n al suo
+  turno; foto dal simulatore al suo turno, poi all'utente.
+- **C — l'accensione**: `BEFORE_MUW_ON = true` col sì dell'utente; l'OTA
+  col sì dell'utente dato al Coordinatore.
+
+## File toccati
+
+Parte 0 (`docs/TASK-645-part-0`): `docs/tasks/TASK-645.md` (nuovo),
+`docs/STATUS.md` (la voce di 645), `docs/INDEX.md` (una riga); alla
+chiusura, se serve, `docs/DECISIONS.md` (una precisazione e la sua riga).
+
+Codice (lista mandata al Coordinatore prima del codice, dopo la parte 0):
+
+- nuovi (A): `apps/mobile/src/air/logbookBefore.ts`,
+  `logbookBefore.test.ts`, `logbookBeforeSwitch.ts`; (B)
+  `LogbookBeforeSheet.tsx` e il suo test;
+- modificati (B): `apps/mobile/src/air/useLogbook.ts`,
+  `LogbookSums.tsx`, `LogbookCard.tsx`, `LogbookPage.tsx`,
+  `logbookCsv.ts`, `logbookExport.ts` e i loro test
+  (`Logbook.test.tsx`, `logbookCsv.test.ts`, `logbookExport.test.ts`);
+  `apps/mobile/src/i18n/it.ts`, `de.ts`, `fr.ts`, `es.ts` (un blocco
+  «TASK-645» in fondo, al turno del Coordinatore);
+- solo letti, **non modificati**: `air/logbook.ts`, `air/logbookData.ts`,
+  `storage/ownedKept.ts`, `units/duration.ts`.
+
+## Criteri di accettazione
+
+- [ ] Con l'interruttore spento l'app è uguale a prima.
+- [ ] «In totale» comprende i voli e le ore scritti, e lo dice con la riga
+      «incl. …»; «Quest'anno», gli anni, le vele e i decolli no.
+- [ ] Il numero sta solo sul telefono, nel file dell'account; un altro
+      account non lo vede; nessuna richiesta nuova al server.
+- [ ] Numeri fuori dai limiti non si salvano; tutto a zero toglie la riga.
+- [ ] Il CSV ha la riga «Before MuW» in cima solo quando c'è un numero.
+- [ ] Test deterministici per il dato, la somma, il CSV e il foglio; testi
+      approvati dall'utente nelle cinque lingue.
+
+## Fuori scope
+
+- Ore di prima per vela; distanza di prima; voli di prima uno per uno
+  (data, decollo): per quelli c'è l'import degli IGC.
+- Copia sul server o fra telefoni.
+- Firme, timbri, «certificato», scadenze (TASK-494).
+
+## Esito
+
+*(a fine task)*

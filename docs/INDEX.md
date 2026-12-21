@@ -72,6 +72,7 @@ Le righe qui sotto che dicono «ADR-…» vogliono dire questo.
 | La mappa dei decolli: i siti di volo da OpenStreetMap, la scheda del decollo con lo storico dei voli | `tasks/TASK-493.md`, ADR-0400, ADR-0388, ADR-0375, `tasks/TASK-479.md` |
 | Il vento previsto in quota sulla scheda del decollo: ore, livelli, frecce, fonte, mai giudizi | `tasks/TASK-609.md`, ADR-0400, ADR-0388, `tasks/TASK-493.md`, `tasks/TASK-479.md` |
 | Il libretto di volo: totali dell'anno e di sempre, ore per vela e per decollo, export CSV dal telefono; nessuna scadenza | `tasks/TASK-617.md`, ADR-0388, ADR-0393, `tasks/TASK-479.md`, `tasks/TASK-486.md` |
+| I voli e le ore di prima di MuW nel libretto di volo, scritti dal pilota, solo sul telefono | `tasks/TASK-645.md`, `tasks/TASK-617.md`, ADR-0388, ADR-0446 |
 | Il tramonto e la fine del crepuscolo civile in «Ready to fly» e il riquadro «To sunset» in volo, calcolati sul telefono; mai avvisi | `tasks/TASK-622.md`, ADR-0388, `tasks/TASK-479.md` |
 | «My thermals»: le termiche dei voli passati tenuti sul telefono come punti sulla mappa del volo, il bottone, l'unione entro 150 m; mai «vai lì» | `tasks/TASK-625.md`, ADR-0388, `tasks/TASK-479.md` |
 | Le scadenze della vela: revisione, ripiegatura della riserva, controllo dell'imbrago, l'avviso | `tasks/TASK-494.md`, ADR-0401, ADR-0393, `tasks/TASK-486.md` |

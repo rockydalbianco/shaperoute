@@ -13,12 +13,19 @@ it is turned. Nothing is kept: the run is saved as any run.
   long, letters under 8 m) is 422 shape_not_drawable, with the engine's
   reason;
 - the engine answers in a few milliseconds; past PLAN_TIMEOUT_S the answer
-  is 503 engine_error, never a request left hanging.
+  is 503 engine_error, never a request left hanging;
+- any other engine failure is 503 engine_error too, with a fixed message:
+  the exception is logged, never shown (TASK-552 I2b).
+
+No limit on how many drawings run at once (as photo_limits.py has for
+pictures): a drawing is a few hundred points, kilobytes and milliseconds,
+and DRAWS_PER_MINUTE already bounds each account.
 """
 
 from __future__ import annotations
 
 import asyncio
+import logging
 import math
 from typing import Annotated, Literal
 
@@ -26,13 +33,14 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from route_engine.errors import ShapeNotDrawableError
 from route_engine.models import RouteResult
-from route_engine.numbers import HIGHEST, LOWEST
+from route_engine.numbers import HIGHEST, LOWEST, InvalidNumberError
 from route_engine.pitch_shape import (
     BIG_WORD_LETTERS,
     PITCH_SHAPES,
     PitchShapeError,
     plan_on_pitch,
 )
+from route_engine.words import InvalidWordError
 from starlette.concurrency import run_in_threadpool
 
 from shaperoute_api.access import RateLimiter
@@ -51,6 +59,13 @@ PLAN_TIMEOUT_S = 2.0
 
 TOO_MANY_DRAWS = "Too many drawings asked: wait a moment."
 ENGINE_TOO_SLOW = "The drawing took too long: try again."
+ENGINE_FAILED = "The drawing could not be made: try again later."
+
+# What the engine says a request cannot be drawn: its message is for the
+# asker. Anything else is the server's fault.
+NOT_DRAWABLE = (ShapeNotDrawableError, PitchShapeError, InvalidNumberError, InvalidWordError)
+
+log = logging.getLogger(__name__)
 
 PitchShape = Literal["heart", "star", "ball", "trophy", "medal"]
 assert set(PitchShape.__args__) == set(PITCH_SHAPES)  # type: ignore[attr-defined]
@@ -100,7 +115,7 @@ class PitchShapeBody(BaseModel):
 
 def plan(body: PitchShapeRequestBody) -> RouteResult:
     """The engine's route for `body`; AccountError 422 for what this pitch
-    cannot hold."""
+    cannot hold, 503 when the engine fails otherwise."""
     try:
         return plan_on_pitch(
             [tuple(corner) for corner in body.pitch.corners],
@@ -109,8 +124,11 @@ def plan(body: PitchShapeRequestBody) -> RouteResult:
             word=body.word,
             near=body.near,
         )
-    except (ShapeNotDrawableError, PitchShapeError, ValueError) as exc:
+    except NOT_DRAWABLE as exc:
         raise AccountError(422, "shape_not_drawable", str(exc)) from None
+    except Exception:
+        log.exception("pitch shape: the engine failed")
+        raise AccountError(503, "engine_error", ENGINE_FAILED) from None
 
 
 def answer_of(body: PitchShapeRequestBody, result: RouteResult) -> PitchShapeBody:

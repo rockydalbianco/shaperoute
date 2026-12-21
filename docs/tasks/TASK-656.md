@@ -170,6 +170,11 @@ Coordinatore) + il passo sul server col sì dell'utente → **B** app (spenta)
 3. **Chi la vede** (2026-12-22, «Sì, solo loro»): solo admin e co-admin,
    in «Requests», sotto il nome. Mai nella push `group_join_request`, mai
    ai membri né a chi è fuori, mai dopo l'ingresso.
+4. **Quando si cancella** (2026-12-22, «Sì, si cancella»): alla decisione,
+   senza copia: accettata, rifiutata, ritirata, invito di chi aveva
+   chiesto, gruppo che diventa Public, gruppo cancellato, account
+   cancellato. Se l'admin cambia o toglie la domanda, le risposte già date
+   restano fino alla decisione.
 
 ## Testi e privacy (cinque lingue, da approvare)
 

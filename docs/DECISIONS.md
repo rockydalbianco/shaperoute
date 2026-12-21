@@ -765,12 +765,14 @@ del 2026-12-22c (item 5) lo propone; l'utente: «Sì, tutte e 5».
   ritira, invito di chi aveva chiesto, gruppo che diventa Public, gruppo
   cancellato, account cancellato la portano via (scelta 4), senza copia.
   Cambiare o togliere la domanda lascia le risposte in attesa.
-- **Obbligatoria** (scelta 1): `POST /groups/{id}/join` con corpo
+- **Obbligatoria** (scelta 1): «Join» (`PUT /groups/{id}/membership`) con corpo
   `{ answer }`; con una domanda sul gruppo, corpo senza risposta → 422.
   Senza corpo (l'app di prima) la richiesta parte senza risposta e
   «Requests» mostra «No answer».
-- **`PUT /groups/{id}`**: `join_question` assente = resta; `null` o vuoto =
-  tolta. Un'app di prima che modifica il gruppo non la cancella.
+- **La domanda ha una rotta sua** (`GET` e `PUT
+  /groups/{id}/join-question`; `null` o vuoto = tolta): un'app di prima
+  che modifica il gruppo con `PUT /groups/{id}` non la può cancellare, e
+  `GroupDetail` resta com'era (precisazione della parte A, PR #2443).
 - **Chi la vede** (scelta 3): solo admin e co-admin, in `GET
   /groups/{id}/requests` (`answer` per persona); mai nella push
   `group_join_request`, mai ai membri, mai dopo l'ingresso. La domanda la

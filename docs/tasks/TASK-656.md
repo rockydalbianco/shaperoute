@@ -100,17 +100,20 @@ group_requests  + answer         text NULL   una riga, al più M caratteri
 
 ### 2. Rotte
 
-- `POST /groups/{id}/join` accetta un corpo facoltativo `{ "answer": "…" }`.
+- `PUT /groups/{id}/membership` («Join») accetta un corpo facoltativo
+  `{ "answer": "…" }`.
   Senza corpo (l'app di prima) la richiesta parte **senza risposta**, come
   oggi: un'app vecchia non resta chiusa fuori. Con il corpo e una domanda
   sul gruppo, le regole della risposta (domanda 2) valgono; il testo passa
   dal filtro (422 `comment_rejected`).
-- `PUT /groups/{id}`: il campo `join_question`. **Assente = resta com'è**
-  (un'app di prima che modifica il gruppo non cancella la domanda);
+- `PUT /groups/{id}/join-question` `{ "question": … }`, solo l'admin;
   `null` o vuoto = tolta. Passa dal filtro e dalla regola sui dati
-  personali (domanda 6).
-- `GET /groups/{id}`: `join_question` a chi vede il gruppo e può chiedere
-  (Request, non membro); ai membri admin/co-admin per «Edit».
+  personali (domanda 6). **Una rotta a sé** (scelta della parte A, al
+  posto del campo in `PUT /groups/{id}`): un'app di prima che modifica il
+  gruppo non può cancellare la domanda, e `group.json` / `GroupDetail`
+  restano com'erano.
+- `GET /groups/{id}/join-question`: la domanda a chi vede il gruppo e può
+  chiedere (Request, non membro) e ad admin e co-admin; agli altri `null`.
 - `GET /groups/{id}/requests`: ogni persona porta `answer` (o `null`).
   Solo admin e co-admin, come oggi.
 - La push `group_join_request` non cambia.

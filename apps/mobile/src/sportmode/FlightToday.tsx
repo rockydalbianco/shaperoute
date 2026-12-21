@@ -42,6 +42,10 @@ export function FlightToday({ onRecord, fetchFn, watch }: Props) {
   return (
     <ScrollView
       {...headerScroll}
+      // A touch on a button with the keyboard up (the pre-flight check's
+      // sheet, TASK-628) reaches the button instead of only closing the
+      // keyboard; a touch elsewhere still closes it.
+      keyboardShouldPersistTaps="handled"
       style={[styles.page, underHeader]}
       contentContainerStyle={[styles.content, { paddingBottom: space.xxl + barRoom }]}
       testID="flight-today"

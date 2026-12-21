@@ -1,10 +1,15 @@
-import type { LatLon } from "@shaperoute/shared-types";
+import feed from "@shaperoute/shared-types/fixtures/feed.json";
+import type { FeedPost, LatLon } from "@shaperoute/shared-types";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { Text } from "react-native";
 
+import { RUN_DRAWING_PAD } from "../activities/RunDrawing";
 import { cardMapsCredit } from "../explore/RouteCard";
+import { lineCamera } from "../feed/feedMapPage";
 import { FeedMapShooter, forgetFeedMaps } from "../feed/FeedMaps";
+import { shownPost } from "../feed/feedPosts";
 import { SAMPLE_FEED } from "../feed/sampleFeed";
+import { bearingOf } from "../map/turnedMap";
 import { DrawingResultCard, hasMapLine } from "./DrawingResultCard";
 import { isResultOnMap, type Result, ResultsGrid } from "./ResultsGrid";
 import { StartState } from "./StartState";
@@ -32,6 +37,9 @@ const LINE: LatLon[] = [
 ];
 const [EXAMPLE] = SAMPLE_FEED;
 const FOUND: Result = { kind: "example", post: EXAMPLE };
+// Another member's drawing, as GET /feed and the search list it: its track
+// already cut by the API, turned 30°.
+const MEMBER = feed.posts[0] as unknown as FeedPost;
 
 beforeEach(() => {
   forgetFeedMaps();
@@ -169,4 +177,62 @@ test("the featured drawings lie on their maps too, their makers named once", asy
   expect(screen.getAllByText(cardMapsCredit())).toHaveLength(1);
   await pagePosts({ type: "ready" });
   expect(lastShoot()).toMatchObject({ key: `${EXAMPLE.id}:150x120` });
+});
+
+test("another member's drawing lies on the map of the cut track its «Feed» card shows, and nothing is asked of the API", async () => {
+  // The drawings found are other people's: the map under one shows no more
+  // of where they ran than their card in «Feed» does already.
+  const real = globalThis.fetch;
+  const fetchFn = jest.fn();
+  globalThis.fetch = fetchFn as unknown as typeof fetch;
+  try {
+    await render(
+      <>
+        <FeedMapShooter width={358} height={222} />
+        <ResultsGrid
+          results={[{ kind: "member", post: MEMBER }]}
+          loading={false}
+          loadingMore={false}
+          onEnd={() => {}}
+          onPick={() => {}}
+          empty={<Text>Nothing</Text>}
+        />
+      </>,
+    );
+    await pagePosts({ type: "ready" });
+
+    // What «Feed» draws of this post: the track the API cut, and its turn.
+    const inFeed = shownPost(MEMBER);
+    expect(inFeed.line).toBe(MEMBER.track_preview);
+    expect(MEMBER.track_preview.length).toBeGreaterThan(1);
+
+    // The picture asked for is the one of that same line and turn, in the
+    // card's box: its camera is the line's, nothing else moves it.
+    const shoot = lastShoot();
+    expect(String(shoot.key).startsWith(`${MEMBER.id}:`)).toBe(true);
+    const camera = lineCamera(
+      [...inFeed.line],
+      shoot.width,
+      shoot.height,
+      RUN_DRAWING_PAD,
+      bearingOf(inFeed.rotation_deg),
+    );
+    expect(camera).not.toBeNull();
+    expect(shoot.center[0]).toBeCloseTo(camera?.center[0] ?? NaN, 9);
+    expect(shoot.center[1]).toBeCloseTo(camera?.center[1] ?? NaN, 9);
+    expect(shoot.zoom).toBeCloseTo(camera?.zoom ?? NaN, 9);
+    expect(shoot.bearing).toBe(camera?.bearing);
+
+    // The line drawn has no more points than that track: at most a segment
+    // between two of them, and nothing of a run beside it.
+    const drawn = screen.getAllByTestId("run-drawing-route", HIDDEN);
+    expect(drawn.length).toBeGreaterThan(0);
+    expect(drawn.length).toBeLessThanOrEqual(MEMBER.track_preview.length - 1);
+    expect(screen.queryByTestId("run-drawing-track", HIDDEN)).toBeNull();
+
+    // The card had its line from the search: no request of its own.
+    expect(fetchFn).not.toHaveBeenCalled();
+  } finally {
+    globalThis.fetch = real;
+  }
 });

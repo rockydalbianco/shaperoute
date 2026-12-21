@@ -101,6 +101,13 @@ function api(bests: unknown = BESTS) {
     if (url.includes("/me/activity-calendar")) {
       return Response.json(MONTH, { status: 200 });
     }
+    // The logbook (TASK-617): no paragliding flight read yet.
+    if (url.includes("/me/activities")) {
+      return Response.json({ activities: [], next: null, total: 0 }, { status: 200 });
+    }
+    if (url.includes("/me/gear")) {
+      return Response.json({ gear: [] }, { status: 200 });
+    }
     throw new Error(`Not asked here: ${url}`);
   });
 }
@@ -158,6 +165,8 @@ test("the month's flights, the bests and the GPS, for one signed in", async () =
   expect(urls.some((url) => url.includes("sport=paragliding"))).toBe(true);
   expect(screen.getByText("Your best flights")).toBeOnTheScreen();
   expect(screen.getByText("2341 m")).toBeOnTheScreen();
+  // The logbook (TASK-617), on since part B: its card under the flights.
+  expect(await screen.findByTestId("logbook-card")).toHaveTextContent(/No flights yet/);
   expect(screen.queryByText("Farthest flight")).toBeNull();
   await fireEvent.press(screen.getByTestId("flight-best-longest"));
   expect(openRun).toHaveBeenCalledWith({ id: "e5d0a83f19c7b246" });

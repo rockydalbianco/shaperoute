@@ -775,3 +775,66 @@ test("in Italian the new card is in Italian", async () => {
     /^Proteine, \d+ g · \d+% dell'energia$/,
   );
 });
+
+const YESTERDAY = "2026-11-22";
+
+function pastaFor(grams: number) {
+  return { food: FOOD_TABLE.find((food) => food.key === PASTA)!, grams };
+}
+
+test("«Add food» opens on «Recent»: one touch writes the grams of the last time (TASK-614)", async () => {
+  writeDay(YESTERDAY, withPortion(NO_MEALS, "dinner", pastaFor(180)));
+  await render(<DiaryView today={TODAY} />);
+  await fireEvent.press(screen.getByTestId("meal-lunch-add"));
+  expect(screen.getByRole("header", { name: "Recent" })).toBeOnTheScreen();
+
+  // Typing is the search of before.
+  await fireEvent.changeText(screen.getByTestId("add-food-search"), "pasta");
+  expect(screen.queryByTestId("add-food-recent")).toBeNull();
+  await fireEvent.changeText(screen.getByTestId("add-food-search"), "");
+
+  await fireEvent.press(screen.getByLabelText("Add Pasta, cooked, 180 g, 284 kcal"));
+  const lunch = within(screen.getByTestId("meal-lunch"));
+  expect(lunch.getByLabelText("Pasta, cooked, 180 g, 284 kcal")).toBeOnTheScreen();
+  expect(loadDiaryMonth("2026-11")[TODAY].lunch).toEqual([pastaFor(180)]);
+});
+
+test("a portion touched to change its grams has no «Recent»", async () => {
+  writeDay(TODAY, withPortion(NO_MEALS, "lunch", pastaFor(180)));
+  await render(<DiaryView today={TODAY} />);
+  await fireEvent.press(screen.getByTestId("meal-lunch-portion-0"));
+  expect(screen.getByTestId("add-food-grams")).toBeOnTheScreen();
+  expect(screen.queryByTestId("add-food-recent")).toBeNull();
+});
+
+test("an empty meal is «Same as yesterday», once, and only with yesterday's meal (TASK-614)", async () => {
+  writeDay(YESTERDAY, withPortion(NO_MEALS, "breakfast", pastaFor(90)));
+  await render(<DiaryView today={TODAY} />);
+  expect(screen.queryByTestId("meal-lunch-same")).toBeNull();
+  const same = screen.getByLabelText("Breakfast: same as yesterday");
+  expect(same).toHaveTextContent("Same as yesterday");
+
+  await fireEvent.press(same);
+  expect(loadDiaryMonth("2026-11")[TODAY].breakfast).toEqual([pastaFor(90)]);
+  expect(screen.getByTestId("meal-breakfast-kcal")).toHaveTextContent("142 kcal");
+  // Gone with the meal written: a second touch cannot add it twice.
+  expect(screen.queryByTestId("meal-breakfast-same")).toBeNull();
+});
+
+test("a meal with something in it never offers «Same as yesterday»", async () => {
+  writeDay(YESTERDAY, withPortion(NO_MEALS, "breakfast", pastaFor(90)));
+  writeDay(TODAY, withPortion(NO_MEALS, "breakfast", pastaFor(50)));
+  await render(<DiaryView today={TODAY} />);
+  expect(screen.queryByTestId("meal-breakfast-same")).toBeNull();
+});
+
+test("on a day before, it is «Same as the day before»", async () => {
+  writeDay("2026-11-21", withPortion(NO_MEALS, "dinner", pastaFor(100)));
+  await render(<DiaryView today={TODAY} />);
+  expect(screen.queryByTestId("meal-dinner-same")).toBeNull();
+  await fireEvent.press(screen.getByTestId("diary-previous"));
+  const same = screen.getByLabelText("Dinner: same as the day before");
+  expect(same).toHaveTextContent("Same as the day before");
+  await fireEvent.press(same);
+  expect(loadDiaryMonth("2026-11")[YESTERDAY].dinner).toEqual([pastaFor(100)]);
+});

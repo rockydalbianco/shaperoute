@@ -12,7 +12,7 @@ import type { AboutContent, AboutDocument } from "../documents";
 /** «Terms» redated for the recipes users publish: your own, nothing copied, not checked by MuW (TASK-564 B0). */
 const UPDATED = "5 de diciembre de 2026";
 /** «Privacy» is final since the user approved it (TASK-237 D; without ads, TASK-267 B); dated the day Apple Health and Health Connect entered (TASK-321 B); redated for the whole drawing (TASK-390). Redated for the MuW app on Apple Watch (TASK-370). Redated for the prizes of the game shown on the profile (TASK-423 E2b). Redated for the posts of photos only (TASK-312 C2). Redated for following at once with «Approve followers» off (TASK-459 C). The photo of a meal read on our server for «Add from a photo» (TASK-489 M4). A stretching routine posted in the Feed (TASK-466 E). A recipe you publish: what goes to our server, who sees it, the day of the accepted rules (TASK-564 B0). The distance of a match indoors from Apple Health (TASK-552 B6b). The workouts read with «From Apple Health» (TASK-598 A). A group shape drawn together, a piece each (TASK-602). Redated for «Ready today?», which reads workouts, sleep, the food diary and how one feels on the phone only (TASK-603). A shape stays with the group when who started it deletes the account (TASK-602). Redated for the golf courses, holes and greens asked of OpenStreetMap at the start of a round (TASK-552 C2). */
-const PRIVACY_UPDATED = "18 de diciembre de 2026";
+const PRIVACY_UPDATED = "21 de diciembre de 2026";
 
 const help: AboutDocument = {
   title: "Cómo funciona MuW",
@@ -387,6 +387,7 @@ const privacy: AboutDocument = {
         "La valoración y el après-ski que das a una jornada de esquí se quedan en este teléfono. Activa «Compartir valoración y après-ski» en esa jornada y van a nuestro servidor, para contar en la clasificación de las tardes: te ves a ti y a las personas que sigues, solo en las jornadas cuya publicación puedes ver. Quien te sigue y puede ver la publicación de esa jornada ve, con tu nombre de usuario, tus tardes de après-ski y tu valoración media, como totales, nunca jornada por jornada. Desactívalo, borra la jornada o tu cuenta, y el servidor las olvida.",
         "Cuando guardas una actividad al aire libre en las 3 horas siguientes a su final, nuestro servidor envía a MET Norway su punto de salida, redondeado a cerca de 1 km, para pedir el tiempo de esa hora; MET Norway no recibe tu nombre. El tiempo (temperatura, cielo y viento) se ve en la publicación, para quien pueda verla.",
         "Cuando empiezas una vuelta de golf, nuestro servidor pide a OpenStreetMap (Overpass) los campos de golf a un kilómetro aproximadamente de donde estás, con sus hoyos, pares y greens, para mostrarte el par y la distancia al green. A OpenStreetMap solo le llega el recuadro de la zona, nunca quién eres ni tu punto exacto; la respuesta se queda en nuestro servidor 30 días y es la misma para cualquiera que juegue allí. La distancia al green la calcula tu teléfono, no nuestro servidor. La vuelta (hoyos, golpes, putts, el nombre del campo) se guarda con la actividad en tu cuenta y se borra cuando la eliminas.",
+        "Cuando registras un partido de baloncesto o de tenis al aire libre, al final nuestro servidor pide a OpenStreetMap (Overpass) las pistas de baloncesto, tenis y pádel a un kilómetro aproximadamente de donde jugaste, para dibujar dónde estuviste en la pista. A OpenStreetMap solo le llega el recuadro de la zona, nunca quién eres ni tu punto exacto; la respuesta se queda en nuestro servidor 30 días y es la misma para cualquiera que juegue allí. Si OpenStreetMap no tiene tu pista, puedes tocar dos de sus esquinas en el mapa. La pista (sus cuatro esquinas) y el tiempo en cada zona se guardan con el partido en tu cuenta, los ve quien pueda ver la publicación, como el recorrido, y se borran cuando lo eliminas.",
       ],
     },
     {
@@ -530,7 +531,7 @@ const privacy: AboutDocument = {
     {
       heading: "¿Listo hoy?",
       blocks: [
-        "«¿Listo hoy?» lee en tu teléfono tus entrenamientos, tu sueño, lo que anotas en el diario de «Nutrición» y cómo te sientes por la mañana, para darte una sugerencia cada día. Todo se queda en el teléfono: MuW no lo envía a su servidor.",
+        "«¿Listo hoy?» lee en tu teléfono tus entrenamientos, tu sueño, lo que anotas en el diario de «Nutrición», cómo te sientes por la mañana y el FTP que escribes para la bici, para darte una sugerencia cada día. Todo se queda en el teléfono: MuW no lo envía a su servidor.",
       ],
     },
     {

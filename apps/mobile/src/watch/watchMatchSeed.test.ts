@@ -1,4 +1,5 @@
 import { setCurrentOwner } from "../account/currentOwner";
+import { loadGolfRound, saveGolfRound } from "../golf/golfStore";
 import { basketPointsOf } from "../match/basketState";
 import { loadCourtMatch, saveCourtMatch } from "../match/courtStore";
 import { countOf, newMatch, tap, whistle } from "../match/matchState";
@@ -153,5 +154,45 @@ describe("seedWatchMatch", () => {
     expect(seedWatchMatch(track, { ...ON, on: false })).toBe(false);
     expect(seedWatchMatch({ ...track, fixes: [] }, ON)).toBe(false);
     expect(loadMatch()).toBeNull();
+  });
+});
+
+describe("a round of golf of the watch alone (part F4)", () => {
+  it("has its strokes on the holes the wrist went to", () => {
+    const live = matchOfWatchTrack(
+      workout("golf", taps("stroke", "stroke", "putt", "next_hole", "stroke")),
+      true,
+      true,
+    );
+    expect(live?.kind).toBe("golf");
+    if (live?.kind !== "golf") {
+      return;
+    }
+    expect(live.match.holesCount).toBe(9);
+    expect(live.match.holes[0]).toMatchObject({ strokes: 3, putts: 1, par: null });
+    expect(live.match.holes[1]).toMatchObject({ strokes: 1 });
+    expect(live.match.current).toBe(2);
+  });
+
+  it("has 18 holes when the wrist went past the ninth", () => {
+    const moves = Array.from({ length: 9 }, () => "next_hole");
+    const live = matchOfWatchTrack(
+      workout("golf", taps(...moves, "stroke")),
+      true,
+      true,
+    );
+    expect(live?.kind === "golf" && live.match.holesCount).toBe(18);
+  });
+
+  it("is none while golf is switched off", () => {
+    expect(matchOfWatchTrack(workout("golf", taps("stroke")), true, false)).toBeNull();
+  });
+
+  it("is written once, to golf's own file", () => {
+    const track = workout("golf", taps("stroke"));
+    expect(seedWatchMatch(track, { ...ON, golfOn: true })).toBe(true);
+    expect(loadGolfRound()?.holes[0].strokes).toBe(1);
+    expect(seedWatchMatch(track, { ...ON, golfOn: true })).toBe(false);
+    saveGolfRound(null);
   });
 });

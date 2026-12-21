@@ -146,6 +146,7 @@ Kind = Literal[
     "safety_check",
     "safety_alert",
     "safety_ok",
+    "safety_request",
     "live_cheer",
     "live_cheer_many",
     "live_cheer_thanks",
@@ -892,6 +893,23 @@ TEXTS: dict[str, dict[str, str]] = {
         "es": "{name} está bien: respondió «Estoy bien» a las {time}.",
         "fr": "{name} va bien : réponse « Je vais bien » à {time}.",
     },
+    # Part A4 (the user's «Sì, approvo» of 2026-12-16, the five languages
+    # shown): «I've arrived» after a warning, and being asked to be a
+    # safety contact.
+    "safety_ok_arrived": {
+        "en": "{name} is back: they ended the activity at {time}.",
+        "de": "{name} ist zurück: Aktivität um {time} beendet.",
+        "it": "{name} è al sicuro: ha chiuso l'attività alle {time}.",
+        "es": "{name} ha vuelto: terminó la actividad a las {time}.",
+        "fr": "{name} est de retour : activité terminée à {time}.",
+    },
+    "safety_request": {
+        "en": "{name} asks you to be a safety contact",
+        "de": "{name} bittet dich, Sicherheitskontakt zu sein",
+        "it": "{name} ti chiede di fare da contatto di sicurezza",
+        "es": "{name} te pide ser su contacto de seguridad",
+        "fr": "{name} te demande d'être son contact de sécurité",
+    },
     # A live cheer (TASK-592 part B, ADR-0456; live_cheers.py): one, with
     # its word; several summed in one alert, {n} the others beside {name};
     # and the thanks at the end, to each who cheered. English and Italian
@@ -1033,6 +1051,8 @@ def text_of(event: PushEvent, name: str, language: str | None) -> str:
         which = f"{event.kind}_{event.attachment}" + ("_text" if event.text else "")
     if event.kind in ("safety_check", "safety_alert") and event.reason == "still":
         which = f"{event.kind}_still"
+    if event.kind == "safety_ok" and event.reason == "arrived":
+        which = "safety_ok_arrived"
     if event.kind == "live_cheer_many" and event.number == 1:
         which = "live_cheer_many_one"
     if event.kind == "live_started" and not event.names:
@@ -1088,6 +1108,9 @@ def data_of(event: PushEvent, actor_public_id: UUID, actor_name: str) -> dict[st
     if event.kind in ("safety_check", "safety_alert", "safety_ok"):
         # The share: its owner's recording, or a contact's live view.
         return {"kind": event.kind, "share_id": str(event.live_share_id or "")}
+    if event.kind == "safety_request":
+        # The list of requests to answer.
+        return {"kind": event.kind}
     if event.kind == "food_list_ready":
         # The list waits in the diary of the app: no person, and no id of
         # a reading the server forgets in half an hour.

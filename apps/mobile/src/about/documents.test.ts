@@ -153,7 +153,7 @@ describe("«Privacy» is final, approved by the user (TASK-237 D)", () => {
     // Redated for «Who was there» (TASK-612), the water in «Nutrition»
     // (TASK-611) and the heart rate of a match indoors (TASK-552 B6b).
     expect(content.privacy.updated).toMatch(
-      /^18 December 2026$|^18 dicembre 2026$|^18\. Dezember 2026$|^18 décembre 2026$|^18 de diciembre de 2026$/,
+      /^21 December 2026$|^21 dicembre 2026$|^21\. Dezember 2026$|^21 décembre 2026$|^21 de diciembre de 2026$/,
     );
   });
 

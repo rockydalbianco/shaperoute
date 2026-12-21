@@ -6,6 +6,16 @@ import {
   WIDGETS,
 } from "./flightLayout";
 
+// The «off» cases stay pinned to the switch off, whatever it is in the app
+// (TASK-622 C turned it on).
+const mockSwitch = { on: false };
+jest.mock("./sunsetSwitch", () => ({
+  get SUNSET_ON() {
+    // Read while the imports run, before the line above has: off.
+    return mockSwitch?.on === true;
+  },
+}));
+
 /**
  * TASK-622 part B: a profile kept with «To sunset» in it, loaded by an app
  * whose sunset switch is off (a switch-on taken back): the cell is dropped,
@@ -69,13 +79,14 @@ describe("with the switch off", () => {
 
 describe("with the switch on", () => {
   it("offers «To sunset» and keeps its cell", () => {
+    mockSwitch.on = true;
     jest.isolateModules(() => {
-      jest.doMock("./sunsetSwitch", () => ({ SUNSET_ON: true }));
       // eslint-disable-next-line @typescript-eslint/no-require-imports
       const layout = require("./flightLayout") as typeof import("./flightLayout");
       expect(layout.WIDGETS).toContain("toSunset");
       const loaded = layout.upgradeFlightPrefs(keptWithSunset()) as FlightPrefs;
       expect(loaded.profiles[0].pages[0]).toHaveLength(2);
     });
+    mockSwitch.on = false;
   });
 });

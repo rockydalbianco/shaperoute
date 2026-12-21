@@ -907,6 +907,22 @@ la sonda `GET /stroke-matches`, sotto) e non manda `placed_outline`; i tre
 sono facoltativi in `shared-types`. Esempi: `fixtures/route-request-anchored.json`,
 `fixtures/image-route-request-anchored.json`, `fixtures/route-result-anchored.json`.
 
+**`prefer`** nella richiesta (TASK-601 parte B1, ADR-0467 punto 9): una
+lista di `quiet` (via dalle strade trafficate senza marciapiede, sulle vie
+senza auto o col marciapiede) e `lit` (sulle vie illuminate). Il motore
+pesa le strade nel corridoio della forma, fra 0,8 e 1,5 volte la loro
+lunghezza: la forma resta prima. Vuota o assente, il default, è la
+richiesta di prima: stesso percorso, stesso file tenuto, stessa impronta.
+Un altro valore, una stringa o più di due voci sono `422 invalid_request`,
+col messaggio «prefer takes only: lit, quiet», mai il valore mandato.
+Sull'acqua e sulla neve è accettata e non pesa nulla; un disegno ancorato
+e una foto non la usano ancora (parte B). Un percorso con `prefer` è tenuto
+a parte da quello senza (`route_store`), e l'archivio dei percorsi non lo
+tiene né lo risponde (`drawn_routes` non sa cosa ha preferito). Pesa solo
+sulle zone scaricate coi tag `lit` e `sidewalk*` (TASK-601 A1); sulle altre
+il percorso è lo stesso. L'app non la manda ancora; un'API precedente la
+rifiuta (campo sconosciuto).
+
 La richiesta è sincrona: la risposta arriva quando il percorso è pronto
 (tempi sotto). Resta per `/docs`, `curl` e le misure; l'app usa
 `/route-jobs`.
@@ -3959,7 +3975,16 @@ con le sue serie. Token richiesto; tipi in `shared-types/src/gym.ts`
   la prima volta, poi `200`); una mandata più vecchia (`updated_at`) di
   quella tenuta non la sostituisce; eliminare è `204` anche se non c'è; al
   massimo 20 (`422`). Un esercizio: `exercise` o `name`, `kind`, `sets`
-  1–20 e i valori obiettivo del suo tipo, facoltativi. `PUT
+  1–20 e i valori obiettivo del suo tipo, facoltativi. Un esercizio può
+  avere `group` (TASK-613, ADR-0483), la superserie o il circuito di cui fa
+  parte: `n` (1–15, quale gruppo della lista), `kind` (`superset` di 2–3
+  esercizi, `circuit` di 3–10), `change_s` facoltativo 0–120 (il cambio fra
+  le stazioni, solo del circuito) e `rest_s` facoltativo 10–600 (il
+  recupero a fine giro); uguale su ogni esercizio del gruppo, che sono
+  consecutivi nella loro lista (la scheda, un giorno di `program`, un piano
+  pubblicato) e hanno lo stesso `sets`, i giri; altrimenti `422`. Senza
+  gruppo il campo manca. Un'app di prima legge la scheda e fa gli esercizi
+  in ordine. `PUT
   /me/gym-sessions/{key}` accetta `plan`, la chiave della scheda seguita.
   Esempio `fixtures/gym-plans.json`; `gym_plans.py`. Una scheda fatta con
   la guida (TASK-433, migrazione 0066) ha `program`: `goal` facoltativo
@@ -4186,8 +4211,20 @@ quando c'è e i tocchi contati (`taps`, tutti i tipi dello sport, 0 senza);
 `points` i punti propri nel basket, `null` negli altri; `totals` e
 `records` (più punti propri in una partita, più metri).
 
-Non c'è ancora: la partita al chiuso dei tre sport (`/me/indoor-matches`
-resta di calcio e calcetto), il campo e la mappa di calore.
+La partita al chiuso dei tre sport (TASK-552 parte D1b): la corsa senza
+traccia con `PUT`/`GET /me/indoor-court-matches/{key}`, lo stesso corpo di
+`/me/indoor-matches` (inizio, fine, metri stimati dai passi, battito) con lo
+sport `basketball`, `tennis` o `padel`; tipi `IndoorCourtMatchRequest` e
+`IndoorCourtMatch` in `shared-types/src/indoorMatch.ts`, esempio
+`indoor-court-match-request.json`. La partita su di essa con `PUT
+/me/court-matches/{key}`: i periodi entro i suoi secondi, senza campo. Due
+volte la stessa chiave: salvata una volta (201, poi 200); la chiave di
+un'altra corsa: 409. `/me/indoor-matches` resta di calcio e calcetto, e le
+due rotte non si vedono (404). La corsa è nelle liste solo per un'app che
+dice in X-MuW-Reads il suo sport, `trackless`, `indoor` **e**
+`indoor_court`.
+
+Non c'è ancora: il campo e la mappa di calore.
 
 ### Golf round (TASK-552 parte C1, ADR-0436)
 
@@ -4797,6 +4834,35 @@ la pagina dei contatti.
     informano lo stesso;
   - il link di stop ha una sola grafia (ricodificato dall'hash dev'essere
     lo stesso); un invio di «ti ha aggiunto» a un pool chiuso va nel log.
+- **Il contatto accetta una volta (parte A4, migrazione `0123`)**, scelta
+  dell'utente del 2026-12-12:
+  - un contatto nuovo è `state: "pending"`: non si sceglie (`422`) e non
+    è mai avvisato, nemmeno da una copia di un controllo;
+  - una persona di MuW riceve la push `safety_request` («{name} ti chiede
+    di fare da contatto di sicurezza», anche nel campanello) e risponde
+    con `GET /me/safety-requests` (`SafetyRequests`) e `POST
+    /me/safety-requests/{id}/accept` o `…/decline` (`204`; la stessa
+    risposta due volte è la stessa, l'altra dopo `404`). Chi rifiuta
+    sparisce dalla lista di chi l'ha chiesto, che non ne riceve notizia;
+    aggiungerla di nuovo non chiede più niente;
+  - un indirizzo accetta dal link «Accetto» dell'email «ti ha aggiunto»:
+    `GET`/`POST /safety-email/accept?t=&l=`, **senza chiave**
+    (`access.OPEN_PATHS`). `t` è l'id del contatto e l'ora del link con un
+    HMAC del segreto a scopo `safety-email-accept`; vale 14 giorni, ha una
+    sola grafia, non contiene l'indirizzo. La `GET` mostra «Fare da
+    contatto di sicurezza per {name}?» e non cambia niente; la `POST`
+    accetta una volta. Un contatto fermato, rifiutato o tolto non torna:
+    `404` «This link does not work.». Stesse intestazioni e limite della
+    pagina di stop;
+  - al più 3 avvisi al giorno per casella, chiunque avvisi (gli indirizzi
+    oltre restano fuori, il log ne dice il numero, mai quali); «… sta
+    bene» dopo un avviso partito non è mai trattenuto;
+  - «Sono arrivato» dopo un avviso manda il suo testo («{name} è al
+    sicuro: ha chiuso l'attività alle {time}.», `safety_ok` con `reason:
+    "arrived"`, e la lettera con l'oggetto «{name} è al sicuro»);
+  - avviso, «sta bene» e richiesta stanno nel campanello (`«Tutto ok?»` no);
+  - «sta bene» per email si riprova ogni 6 minuti (10 volte, un'ora);
+    ogni indirizzo è segnato appena Resend prende la lettera.
 - Il log non scrive posizioni, né indirizzi o loro hash. Test in
   `test_safety_checkins.py` e `test_safety_email.py`.
 
@@ -6681,6 +6747,7 @@ accounts_unavailable`. Tipi in `shared-types` (`GroupRunRequest`,
 | `PUT /group-runs/{id}/going` | «I'm going» | `204` |
 | `DELETE /group-runs/{id}/going` | «Not going» | `204` |
 | `GET /group-runs/{id}/going?limit=20&cursor=…` | chi va, l'organizzatore per primo | `200` `PeoplePage` |
+| `GET /group-runs/{id}/weather` | la previsione di MET Norway all'ora e al punto di ritrovo, nelle 48 ore prima (TASK-616, ADR-0477): `weather` (`at`, `temperature_c`, `symbol`, `wind_ms`, `precipitation_mm`, `updated_at`, `stale`) o `null` fuori finestra, iniziata, annullata, senza ora di MET o con MET muto; `source` «MET Norway». La stessa 404 di `GET /group-runs/{id}` per chi non la vede; il punto va a MET arrotondato a 2 decimali | `200` `OutingWeatherAnswer` |
 | `GET /users/{public_id}/group-runs` | quelle di un profilo: in arrivo e le ultime 20 finite | `200` `ProfileGroupRuns` |
 
 - **Il corpo di `POST`** è quello di `PUT /me/favorites/{key}` (il

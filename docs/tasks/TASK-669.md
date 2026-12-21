@@ -1,8 +1,8 @@
 # TASK-669 — La palestra condivisa come il post di MuW: immagine «Post» e «Story», video animato
 
-**Stato**: In corso · parte 0 aperta: scelte 1–4 fatte il 2026-12-22 (la
-direzione, il bozzetto, gli esercizi nascosti, la foto), restano da
-chiedere la 5 e la 7
+**Stato**: In corso · parte 0 aperta: scelte 1–5 fatte il 2026-12-22 (la
+direzione, il bozzetto, gli esercizi nascosti, la foto, i 12 secondi),
+resta da chiedere la 7, i testi
 **Fase**: 5 · **Filone**: Allenamento, chiesto direttamente dall'utente il
 2026-12-22
 **Branch**: `docs/TASK-669-part-0` (spinto senza PR, nel lotto del
@@ -110,10 +110,15 @@ vorrei metterlo su Instagram con tutte le varie animazioni».
    dell'apertura (la pagina del video non sa mostrare una foto: parte B
    più lunga, e si tocca anche il video della corsa).
 
-Ancora da chiedere, ognuna con la sua proposta:
+5. **La durata del video e la musica.** Proposta: 12 s come il video
+   della corsa, non i 10 del bozzetto, con la stessa scelta della musica
+   (i dieci brani, o nessuna): i brani sono lunghi 12 s e entrano interi;
+   i due secondi in più vanno ai numeri e alla chiusura col logo.
+   **Risposta (2026-12-22): «Sì, 12 secondi».** Scartata: 10 s, coi
+   brani accorciati o sfumati uno per uno.
 
-5. **La durata del video.** Proposta: 12 s come il video della corsa,
-   perché i dieci brani sono lunghi 12 s e vanno bene così come sono.
+Ancora da chiedere, con la sua proposta:
+
 6. **Il riquadro giallo.** Non è una domanda: l'ha detto l'utente («non
    un poster giallo e basta») e il bozzetto approvato non lo ha. Sparisce
    dalla condivisione della palestra; nel Feed resta dove c'è oggi.

@@ -3928,6 +3928,17 @@ con le sue serie. Token richiesto; tipi in `shared-types/src/gym.ts`
   cancella con l'allenamento. Tipo `GymStretch` in `shared-types/src/gym.ts`,
   esempio `fixtures/gym-session-stretch.json`, test in `test_gym_stretch.py`.
   Un server di prima risponde `422` a un'app che lo manda: prima il server.
+- **Le serie di riscaldamento** (TASK-623 B1, ADR-0484; migrazione 0132,
+  colonna `gym_sets.warmup`): una serie può portare `"warmup": true`, segnata
+  con «Warm-up» prima delle serie di un esercizio col bilanciere. Solo su una
+  serie `load` (altrimenti `422`); `false` vale come assente. Si salva e si
+  vede con l'allenamento (`GymSession`, `GymExercises`, le serie della
+  cronologia), ma non conta per record e punti della cronologia
+  (`gym_history.py`), livelli e `new_levels` (`gym_levels.py`) né per la
+  classifica (`gym_leaderboard.py`). Le risposte la portano solo quando è
+  vera: senza, sono identiche a quelle di prima. Esempio
+  `fixtures/gym-session-warmup.json`, test in `test_gym_warmup.py`. Un
+  server di prima risponde `422` a un'app che la manda: prima il server.
 - **`GET /gym/leaderboard?exercise=&month=`** (parte F, ADR-0327
   precisazione F): la classifica mensile di un esercizio del catalogo con
   una scala (`404` `unknown_exercise` per gli altri), in un mese di

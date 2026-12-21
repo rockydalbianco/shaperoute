@@ -1,0 +1,261 @@
+# TASK-666 — Il rinnovo grafico «nero e giallo»: il giallo colore dell'app, sezioni con l'alone, numeri in grassetto, pulsanti a pillola
+
+**Stato**: In corso · parte 0 aperta il 2026-12-22: la direzione è
+approvata dall'utente («Sì, vai avanti»); le domande rimaste sono sotto,
+una alla volta, ognuna quando arriva la sua parte; prossimo: il via del
+Coordinatore alla lista file della parte A
+**Fase**: 5 · **Branch**: `docs/TASK-666-part-0` (spinto senza PR, nel
+lotto del Coordinatore); il codice in `feat/TASK-666-a-…`, una PR per parte
+**ADR**: ADR-0485 (numero dal Coordinatore, fork 7): modifica esplicita
+della regola 1 di «Il tema» in `UI.md`, di ADR-0293 (titoli leggeri) e di
+ADR-0417 con la sua precisazione sulla barra delle schede
+**Dimensione**: L, in parti piccole · **Migrazione**: nessuna · **Server,
+motore, nativo, privacy**: nessuno · **Esce con**: OTA; tutto dietro un
+interruttore spento, l'accensione alla fine col sì dell'utente sulle foto
+
+## Obiettivo
+
+Dare a tutta l'app un aspetto solo, **nero e giallo**: il giallo di MuW
+non è più soltanto il percorso, è il colore dell'app. In cima alle sezioni
+un alone giallo sul nero; i numeri che contano grandi e in grassetto, con
+l'etichetta piccola sopra; schede nere piene; una sola famiglia di pulsanti
+a pillola in cui il giallo pieno dice qual è la cosa da fare («Save»,
+«Start», «Draw route»). Si rifanno il Feed e la pagina del post, la fine
+di un'attività, il Profilo e, attraverso i token, le altre sezioni.
+
+## Da dove viene
+
+Richiesta dell'utente del 2026-12-22 (sessione «Grafica app con colori nero
+e giallo»), con quattro schermate di Strava come spunto (dettaglio di
+un'attività, profilo, Progress): «migliora la grafica dell'app tenendo i ns
+colori ma prendi spunto da queste foto… aggiungi colori sezioni alla ns
+stile sempre nero e giallo, fai il Feed e tutte le altre sezioni, magari
+migliora tutti i pulsanti dell'app come salva un'attività».
+
+La proposta, cinque tavole (Feed, pagina dell'attività, Profilo, fine
+attività con «Save», i pulsanti) e le note con ciò che cambia, sta sul
+canvas privato https://claude.ai/artifact/LoMEFjjJ9CW5a1i3Q3961d. I numeri
+delle tavole sono d'esempio.
+
+## Paletti (non si discutono)
+
+- **Da Strava si prende lo spunto, non l'aspetto**: gerarchia, densità,
+  ordine delle informazioni. Niente arancione, niente icone, nomi o
+  disposizioni riconoscibili come loro (Coordinatore, 2026-12-22). Per
+  questo sulla tavola del Profilo la striscia «Progress / Activities / … /
+  More» con l'icona sopra la parola è stata tolta la sera stessa.
+- **Nessun colore scritto a mano**: tutto da `src/theme/tokens.ts`; un
+  colore nuovo è un token nuovo, con la sua prova di contrasto.
+- **Sul giallo il testo è scuro** (`onAccent`); i minimi restano: 4,5:1 le
+  scritte, 3:1 le forme, in tutti e due i toni e a ogni passo di luminosità.
+- **Restano i colori dei dati e degli sport**: calorie rosse (`energy`),
+  cibo verde (`food`), proteine, carboidrati e grassi, i colori di
+  «Readiness», del meteo e dello stretching, la neve, la vasca e il volo
+  (`sport.*`), «Start here» ciano, chi corre blu, il cuore di «Like» rosso.
+  Sono scelte dell'utente già prese; il rinnovo non le tocca.
+- **Il vetro resta**: barre, schede e fogli di «Capsula» (TASK-469,
+  ADR-0383) e il vetro dei tasti (TASK-561, ADR-0441) sono la base; qui
+  cambiano colore e gerarchia, non il materiale.
+- **Mai il solo colore**: una scelta fatta, una scheda aperta, il parziale
+  più veloce hanno anche peso, forma o parola. Con «Riduci movimento»
+  niente animazioni nuove; VoiceOver e TalkBack leggono come oggi.
+- **Nessun testo nuovo senza le cinque colonne approvate.** Le frasi delle
+  tavole («Well done.», «Four down, one to go.», «Your run, up close») sono
+  segnaposto: non entrano nell'app finché l'utente non le approva.
+- **Niente a metà in mano agli utenti**: ogni parte entra in `main` dietro
+  l'interruttore spento; con l'interruttore spento l'app è identica a oggi.
+
+## Cosa c'è oggi (letto su `origin/main` fb6b331f, 2026-12-22)
+
+- `theme/tokens.ts`: `accent` `#FFD02B`, che per regola «significa una cosa
+  sola» (il percorso e il comando che lo produce, più le eccezioni scelte
+  dall'utente); due toni, scuro e chiaro, in cinque passi (`SHADES`,
+  `paletteOf`); i colori di sezione `section.draw/profile/explore/feed/
+  messages` (albicocca, viola, ciano, sabbia, verde) e i tre in più
+  `hue.red/orange/blue`; la scala `font` con titoli grandi e **leggeri**
+  (`display` 300, `title` 400).
+- I colori di sezione sono usati da 34 file dell'app e nominati da 33 file
+  di test; `font.title` e `font.display` da 48 file; `HeroCard` da 12.
+- `src/ui/`: il kit delle pagine di TASK-523 (`HeroCard` con velo e alone
+  del colore di sezione, `SectionCard`, `SectionHeader`, `IconSquare`,
+  `Tile`, `RingStat`, `tintOver` e `inkOn` in `tint.ts`) e il vetro
+  (`Glass`, `buttonGlass.ts` con i tre volti `plain`, `round`, `primary`,
+  usato da 25 file).
+- Il Feed (`feed/FeedPost.tsx`, `SummaryBoxes.tsx`, `PostActions.tsx`,
+  `PostPage.tsx`): post su card neutre, i numeri in riquadri col velo
+  sabbia, il «+» pieno di sabbia.
+- La fine di un'attività (`activities/RunEnd.tsx`, `EndHero.tsx`): riquadro
+  albicocca con la distanza che conta da zero; «Share», «Keep running»,
+  «Done» e «Save» neutri, «Discard» in fondo.
+- Il Profilo (`screens/ProfileScreen.tsx`): `HeroCard` viola, righe con
+  quadratini pieni, contatori col velo del loro colore.
+- La barra delle schede (`tabs/TabBar.tsx`): capsula di vetro, la scheda
+  aperta su una capsula del testo al 12%, senza colore (scelta dell'utente
+  del 2026-11-27, dopo aver visto nel simulatore la capsula colorata).
+- Nessuna PR, branch, worktree o sessione «TASK-666» prima di questa
+  (controllo del 2026-12-22).
+
+## Le scelte dell'utente
+
+1. **La direzione** (2026-12-22). Domanda: «Approvi questa direzione, col
+   giallo al posto dei colori di sezione?», con i quattro punti scritti in
+   chiaro e sul canvas. **Risposta: «Sì, vai avanti».** L'altra risposta
+   offerta era «Tieni i colori sezione». I quattro punti:
+   - **a. Il giallo**: oltre al percorso è l'azione principale di ogni
+     pagina e l'alone in cima alle sezioni (cambia la regola 1 di «Il
+     tema»).
+   - **b. I colori di sezione** (sabbia, viola, ciano, albicocca, verde)
+     lasciano il posto al giallo (cambia ADR-0417); dati e sport restano.
+   - **c. Titoli e numeri in grassetto** (cambia la regola 1 di ADR-0293).
+   - **d. Nella barra in basso la scheda aperta è gialla** (cambia la
+     precisazione di ADR-0417 del 2026-11-27). Detto all'utente che allora
+     aveva scelto la barra senza colore; da rivedere nel simulatore prima
+     dell'accensione, come allora.
+
+Ancora da chiedere, una alla volta, ognuna quando arriva la sua parte:
+
+2. **Il selettore del Profilo** («Week / Activities / Drawings / Badges»
+   sulla tavola 3): è una struttura nuova, non solo un colore. Proposta:
+   prima si rifà il Profilo com'è (parte E), il selettore è una parte a sé
+   dopo, con le sue voci decise insieme.
+3. **Le frasi in cima alle sezioni** (i titoli sull'alone). Proposta: nella
+   prima uscita nessuna frase nuova, l'alone porta i titoli che le pagine
+   hanno già; le frasi nuove, se le si vuole, in cinque colonne.
+4. **L'accensione**: con le foto dal simulatore di ogni pagina, nei due
+   toni. È il sì che accende l'interruttore; poi un OTA del Coordinatore.
+
+## Decise dall'agente su delega dell'utente (tecniche)
+
+1. **Un interruttore solo**, `theme/blackYellow.ts`: `BLACK_YELLOW_ON =
+   false`. Tutto il rinnovo lo legge; spento, l'app è quella di oggi al
+   pixel.
+2. **Il cambio passa dai token, non dalle pagine.** Con l'interruttore
+   acceso `paletteOf` dà alle cinque `section.*`, a `hue.orange` e a
+   `hue.blue` il giallo dell'app: i 34 file che oggi chiedono un colore di
+   sezione diventano gialli senza essere toccati. `hue.red` resta rosso
+   (il cuore). Le pagine si toccano solo dove cambia la disposizione
+   (numeri del post, fine attività, Profilo, barra).
+3. **Il tono chiaro resta.** Sul bianco il giallo `#FFD02B` vale 1,5:1 e
+   non regge né come scritta né come forma: nel tono chiaro il colore di
+   sezione è un'ocra dello stesso giallo che tiene 3:1 come forma, e i nomi
+   restano nel colore del testo con `inkOn`, come già fa ADR-0417
+   (precisazione 2). Il pulsante pieno resta giallo col testo scuro in
+   tutti e due i toni, col bordo scuro nel chiaro come la linea del
+   percorso. I valori esatti escono dalle prove di contrasto della parte A.
+4. **Il grassetto è nella scala `font`**: con l'interruttore acceso
+   `display`, `title`, `heading` e `cardTitle` salgono di peso (700, 700,
+   700, 600); i 48 file che li spandono seguono da soli. I corpi non
+   cambiano; `noHandFontSize` resta com'è.
+5. **L'alone** è un token (`glow`: quanta parte di giallo, quanto largo) e
+   vive in `HeroCard`, che l'alone lo ha già: acceso, è più largo e giallo
+   in ogni sezione. Nessun gradiente scritto nelle pagine.
+6. **Una famiglia di quattro pulsanti**, in un file nuovo `ui/PillButton.tsx`
+   sopra `buttonGlass`: `primary` (giallo pieno, testo scuro in grassetto,
+   uno per pagina), `secondary` (contorno e testo gialli nel tono scuro),
+   `neutral` (com'è oggi il tasto grigio col bordo `borderStrong`),
+   `danger` (testo rosso, bordo neutro, mai pieno). Alti almeno
+   `MIN_TAP_SIZE`. I tasti esistenti passano alla famiglia una pagina alla
+   volta, dentro la parte della loro pagina.
+7. **I numeri**: un pezzo nuovo `ui/StatBlock.tsx` (etichetta `detail` in
+   `textMuted` sopra, numero in grassetto con `tabular-nums`), usato da
+   post, pagina del post, fine attività e Profilo.
+8. **File nuovi dove si può**, per non entrare nei file di altri task; i
+   file occupati (elenco del Coordinatore del 2026-12-22, da richiedere
+   ogni volta) si toccano solo dopo il loro task: `activities/RunEnd.tsx` e
+   `screens/RunDashboard.tsx` (592 E2), `profile/UserProfilePage.tsx` (592
+   E3), `gym/WorkoutScreen.tsx` (613 B → 623 B2 → 630 B), `gym/GymEnd.tsx`
+   (638 A, 664), `nutrition/TargetSheet.tsx` e `DiaryView` (647, 629),
+   `air/Logbook*` (645 B), `trainingmode/TrainingWorkoutsPage.tsx` (634 B),
+   `groupRuns/**` (610 B2), `about/**` (624).
+9. **Le prove**: ogni parte ha i suoi test deterministici; i contrasti del
+   giallo come colore di sezione, nei due toni e a ogni passo, in file di
+   test nuovi accanto a `sectionContrast.test.ts`. Niente simulatore, Metro
+   o jest senza il «turno tuo» del Coordinatore.
+
+## Testi
+
+Nessuno nella parte A e nella parte B. Dove una parte ha bisogno di una
+parola nuova, la tabella in cinque colonne viene qui prima del codice,
+approvata dall'utente in chat.
+
+## Le parti
+
+Una PR per parte, ognuna con la sua lista file approvata dal Coordinatore
+prima del codice, tutte spente finché Z non accende.
+
+### A — i token e l'interruttore (una PR, solo app, niente che si veda)
+
+Lista prevista, da rileggere su `main` del giorno:
+
+```
+apps/mobile/src/theme/blackYellow.ts               (nuovo: interruttore spento)
+apps/mobile/src/theme/tokens.ts                    (sezioni e hue gialli, ocra del tono chiaro, glow, pesi di font, se acceso)
+apps/mobile/src/theme/blackYellow.test.ts          (nuovo: spento = oggi, acceso = giallo)
+apps/mobile/src/theme/blackYellowContrast.test.ts  (nuovo: 4,5:1 e 3:1 nei due toni, a ogni passo)
+```
+
+Criteri: con l'interruttore spento ogni valore che esce da `tokens.ts` è
+uguale a prima (provato confrontando `paletteOf` e `font` spenti con i
+valori di oggi); acceso, sezioni e `hue.orange/blue` sono il giallo (ocra
+nel chiaro) e i contrasti tengono in ogni tono e passo; le prove di guardia
+dell'app (`noHandFontSize`, `palettes`, `sectionContrast`, `hueContrast`)
+restano verdi senza essere toccate.
+
+### B — il kit: alone, pulsanti, numeri (una PR, spenta)
+
+`ui/HeroCard.tsx` (l'alone dal token), `ui/PillButton.tsx` e
+`ui/StatBlock.tsx` nuovi coi loro test, `ui/tint.ts` se l'ocra chiede una
+riga a `inkOn`. Nessuna pagina cambiata.
+
+### C — il Feed e la pagina del post (una PR, spenta)
+
+`feed/FeedPost.tsx`, `SummaryBoxes.tsx`, `PostActions.tsx`, `PostPage.tsx`,
+`FeedTabs.tsx`, il «+» del Feed: numeri con `StatBlock`, «Edit & run»
+`secondary`, la scheda aperta con la riga gialla sotto; nella pagina del
+post la sezione con l'alone e le schede di parziali, zone del cuore,
+dislivello e meteo che l'app ha già.
+
+### D — la fine di un'attività e «Save» (una PR, spenta)
+
+`activities/EndHero.tsx` e, **dopo 592 E2**, `activities/RunEnd.tsx`:
+distanza in grassetto, riquadri con `StatBlock`, in fondo «Discard»
+`danger` e «Save» `primary`. La fine della palestra (`gym/GymEnd.tsx`)
+dopo 638 A e 664, in una parte D2.
+
+### E — il Profilo (una PR, spenta)
+
+`screens/ProfileScreen.tsx` e i contatori di `social/FollowLists.tsx`:
+alone giallo, «Edit profile» e «Share profile» `neutral`, righe con i
+quadratini gialli. Il selettore della tavola 3 non è qui (scelta 2).
+
+### F — la barra delle schede (una PR, spenta)
+
+`tabs/TabBar.tsx`: la scheda aperta gialla col segno scuro; sul vetro vero
+di iOS 26 da provare con una foto bianca e una nera dietro, come chiede
+`UI.md`.
+
+### G — il giro delle altre sezioni (più PR piccole, spente)
+
+Draw, Explore, Messages, Settings, Training, Nutrition e gli sport: per la
+gran parte seguono i token; si guardano una per una nel simulatore e si
+tocca solo ciò che stona (un tasto fuori dalla famiglia, un colore di
+sezione usato come dato).
+
+### Z — accensione
+
+Foto dal simulatore di ogni pagina nei due toni → il sì dell'utente →
+`BLACK_YELLOW_ON = true` → OTA del Coordinatore. Nella stessa parte
+`docs/UI.md` («Il tema», «Il look premium», «Il kit delle pagine», la
+barra) è riscritto sulle regole nuove.
+
+## Dopo
+
+- Le immagini dell'App Store e di Google Play mostrano l'aspetto di oggi:
+  dopo l'accensione vanno rifatte con le schermate nuove (un task a sé,
+  numero dal Coordinatore).
+- I token `section.*` e `hue.orange/blue`, una volta acceso e passato un
+  rilascio, si possono togliere (un task di pulizia a sé).
+
+## Esito
+
+—

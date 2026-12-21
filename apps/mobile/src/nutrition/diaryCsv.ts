@@ -99,7 +99,17 @@ export function diaryRows(input: DiaryCsvInput): string[][] {
     }
     const kg = weighInOn.get(day);
     if (kg !== undefined) {
-      rows.push([day, labels.weight, "", decimalIn(language, kg, 1), "kg", "", "", "", ""]);
+      rows.push([
+        day,
+        labels.weight,
+        "",
+        decimalIn(language, kg, 1),
+        "kg",
+        "",
+        "",
+        "",
+        "",
+      ]);
     }
   }
   return rows;

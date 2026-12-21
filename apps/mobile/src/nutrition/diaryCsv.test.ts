@@ -1,4 +1,10 @@
-import { type DiaryCsvInput, type DiaryLabels, diaryCsv, diaryFileName, diaryRows } from "./diaryCsv";
+import {
+  type DiaryCsvInput,
+  type DiaryLabels,
+  diaryCsv,
+  diaryFileName,
+  diaryRows,
+} from "./diaryCsv";
 import { FOOD_TABLE } from "./foodTable";
 import type { Food } from "./foods";
 import type { LocalDay } from "./localDay";
@@ -116,7 +122,10 @@ test("in Italian: the foods' names, «;» and the decimal comma", () => {
 test("a name a spreadsheet would run as a formula is kept as text", () => {
   const formula: Food = { ...OWN, key: "own-9", name: "=1+1" };
   const text = diaryCsv(
-    input({ days: ["2026-12-15"], mealsOn: () => ({ ...NO_MEALS, lunch: [{ food: formula, grams: 10 }] }) }),
+    input({
+      days: ["2026-12-15"],
+      mealsOn: () => ({ ...NO_MEALS, lunch: [{ food: formula, grams: 10 }] }),
+    }),
   );
   expect(text).toContain(",'=1+1,");
 });

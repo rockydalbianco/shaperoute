@@ -51,7 +51,10 @@ jest.mock("expo-file-system", () => {
   }
   return {
     File,
-    Paths: { document: { uri: "file:///documents/" }, cache: { uri: "file:///cache/" } },
+    Paths: {
+      document: { uri: "file:///documents/" },
+      cache: { uri: "file:///cache/" },
+    },
     files,
   };
 });
@@ -80,7 +83,10 @@ const DIARY: { [day: LocalDay]: DayMeals } = {
 
 const mealsOn = (day: LocalDay): DayMeals => DIARY[day] ?? NO_MEALS;
 
-async function open(today: LocalDay, over: Partial<Parameters<typeof DiarySendSheet>[0]> = {}) {
+async function open(
+  today: LocalDay,
+  over: Partial<Parameters<typeof DiarySendSheet>[0]> = {},
+) {
   const share = jest.fn().mockResolvedValue("shared");
   const onClose = jest.fn();
   await render(
@@ -97,12 +103,16 @@ async function open(today: LocalDay, over: Partial<Parameters<typeof DiarySendSh
   return { share, onClose };
 }
 
-test("it opens on this week, and on last week on a Monday", async () => {
+test("it opens on this week in the middle of the week", async () => {
   await open("2026-12-23");
-  expect(screen.getByRole("header", { name: "Send to my dietitian" })).toBeOnTheScreen();
+  expect(
+    screen.getByRole("header", { name: "Send to my dietitian" }),
+  ).toBeOnTheScreen();
   expect(screen.getByTestId("diary-send-this")).toBeChecked();
   expect(screen.getByTestId("diary-send-last")).not.toBeChecked();
-  screen.unmount();
+});
+
+test("on a Monday it opens on last week, the week just over", async () => {
   await open("2026-12-21");
   expect(screen.getByTestId("diary-send-last")).toBeChecked();
 });

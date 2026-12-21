@@ -6,11 +6,24 @@ import { appWeighIns, type WeighIn } from "../body/weighIns";
 import { gymStyles } from "../gym/gymStyles";
 import { t, tLater } from "../i18n";
 import { useLanguage } from "../i18n/useLanguage";
-import { color, font, fontSize, fontWeight, MIN_TAP_SIZE, radius, space } from "../theme/tokens";
+import {
+  color,
+  font,
+  fontSize,
+  fontWeight,
+  MIN_TAP_SIZE,
+  radius,
+  space,
+} from "../theme/tokens";
 import { Tap } from "../ui/Tap";
 import { NutritionSheet } from "./AddFoodSheet";
 import { type DiaryLabels, diaryCsv, diaryFileName } from "./diaryCsv";
-import { daysOfChoice, firstChoice, mondayOfChoice, type WeekChoice } from "./diaryWeek";
+import {
+  daysOfChoice,
+  firstChoice,
+  mondayOfChoice,
+  type WeekChoice,
+} from "./diaryWeek";
 import type { LocalDay } from "./localDay";
 import { mealTitle } from "./MealCard";
 import type { DayMeals } from "./plan";

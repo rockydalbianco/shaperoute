@@ -1,7 +1,8 @@
 # TASK-643 — Lo storico della palestra da Strong e Hevy (import da CSV)
 
-**Stato**: In corso · parte 0 (soli documenti) aperta il 2026-12-22: le
-domande all'utente, una alla volta; poi i testi
+**Stato**: In corso · parte 0 (soli documenti) chiusa il 2026-12-22: sei
+risposte dell'utente («Sì»), testi approvati («Approvo tutto»); prossima A
+(dopo il via del Coordinatore sulla lista dei file)
 **Fase**: 5 · **Branch**: `docs/TASK-643-part-0` (parte 0, senza PR: lo
 unisce il Coordinatore nel lotto dei documenti), poi
 `feat/TASK-643-<parte>-…` per ogni parte
@@ -166,6 +167,46 @@ l'adattamento delle schede (488) lavorano sui suoi pesi veri.
    il Coordinatore la vede al suo turno della privacy.
 7. **I testi** nelle cinque lingue (en/it/de/fr/es), scritti per intero in
    chat e approvati prima del codice.
+   **Risposta dell'utente (2026-12-22): «Approvo tutto»** — la tabella
+   sotto.
+
+## I testi (approvati dall'utente il 2026-12-22, «Approvo tutto»)
+
+Già nell'app e riusati: «{count} workout(s)», «{count} exercise(s)»,
+«Stop», «Cancel», «Imported». Le righe 13–15 sono le stesse chiavi di
+TASK-642 (righe 4–6): una traduzione per tutti e due. I plurali con
+`tPlural` (a = uno, b = più).
+
+| # | en | it | de | fr | es |
+|---|---|---|---|---|---|
+| 1 | From Strong or Hevy | Da Strong o Hevy | Aus Strong oder Hevy | Depuis Strong ou Hevy | Desde Strong o Hevy |
+| 2 | Your gym history from a CSV export. It stays in My activities, out of the Feed. | Lo storico della palestra da un CSV esportato. Resta in Le mie attività, fuori dal Feed. | Dein Trainingsverlauf aus einem CSV-Export. Er bleibt in Meine Aktivitäten, außerhalb des Feeds. | Ton historique de salle depuis un export CSV. Il reste dans Mes activités, hors du Feed. | Tu historial de gimnasio desde una exportación CSV. Se queda en Mis actividades, fuera del Feed. |
+| 3 | Import gym history | Importa lo storico della palestra | Trainingsverlauf importieren | Importer l'historique de salle | Importar historial de gimnasio |
+| 4 | In Strong or Hevy, export your workouts as CSV from Settings, then choose the file here. | In Strong o Hevy esporta gli allenamenti in CSV dalle Impostazioni, poi scegli il file qui. | Exportiere in Strong oder Hevy deine Trainings als CSV in den Einstellungen und wähle dann hier die Datei. | Dans Strong ou Hevy, exporte tes séances en CSV depuis les Réglages, puis choisis le fichier ici. | En Strong o Hevy, exporta tus entrenamientos en CSV desde Ajustes y luego elige el archivo aquí. |
+| 5 | Choose file | Scegli il file | Datei wählen | Choisir le fichier | Elegir archivo |
+| 6a | {count} found in MuW | {count} trovato in MuW | {count} in MuW gefunden | {count} trouvé dans MuW | {count} encontrado en MuW |
+| 6b | {count} found in MuW | {count} trovati in MuW | {count} in MuW gefunden | {count} trouvés dans MuW | {count} encontrados en MuW |
+| 7a | {count} with its own name | {count} col proprio nome | {count} mit eigenem Namen | {count} avec son propre nom | {count} con su propio nombre |
+| 7b | {count} with their own name | {count} col proprio nome | {count} mit eigenem Namen | {count} avec leur propre nom | {count} con su propio nombre |
+| 8a | {count} already imported | {count} già importato | {count} schon importiert | {count} déjà importée | {count} ya importado |
+| 8b | {count} already imported | {count} già importati | {count} schon importiert | {count} déjà importées | {count} ya importados |
+| 9a | {count} before 2020, left out | {count} prima del 2020, escluso | {count} vor 2020, ausgelassen | {count} avant 2020, laissée de côté | {count} anterior a 2020, no incluido |
+| 9b | {count} before 2020, left out | {count} prima del 2020, esclusi | {count} vor 2020, ausgelassen | {count} avant 2020, laissées de côté | {count} anteriores a 2020, no incluidos |
+| 10a | {count} left out: MuW keeps up to 2,000 activities | {count} escluso: MuW tiene al massimo 2000 attività | {count} ausgelassen: MuW speichert höchstens 2.000 Aktivitäten | {count} laissée de côté : MuW garde au plus 2 000 activités | {count} no incluido: MuW guarda hasta 2000 actividades |
+| 10b | {count} left out: MuW keeps up to 2,000 activities | {count} esclusi: MuW tiene al massimo 2000 attività | {count} ausgelassen: MuW speichert höchstens 2.000 Aktivitäten | {count} laissées de côté : MuW garde au plus 2 000 activités | {count} no incluidos: MuW guarda hasta 2000 actividades |
+| 11 | Weights in the file | Pesi nel file | Gewichte in der Datei | Poids dans le fichier | Pesos en el archivo |
+| 12 | Import | Importa | Importieren | Importer | Importar |
+| 13 | Importing {done} of {total}… | Importo {done} di {total}… | Importiere {done} von {total}… | Import de {done} sur {total}… | Importando {done} de {total}… |
+| 14 | Waiting for a connection… | In attesa di connessione… | Warte auf eine Verbindung… | En attente de connexion… | Esperando conexión… |
+| 15 | Import stopped | Importazione fermata | Import gestoppt | Import arrêté | Importación detenida |
+| 16a | {count} workout added | {count} allenamento aggiunto | {count} Training hinzugefügt | {count} séance ajoutée | {count} entrenamiento añadido |
+| 16b | {count} workouts added | {count} allenamenti aggiunti | {count} Trainings hinzugefügt | {count} séances ajoutées | {count} entrenamientos añadidos |
+| 17 | This file is not a Strong or Hevy export. | Questo file non è un'esportazione di Strong o Hevy. | Diese Datei ist kein Export von Strong oder Hevy. | Ce fichier n'est pas un export de Strong ou Hevy. | Este archivo no es una exportación de Strong o Hevy. |
+| 18 | Nothing new to import. | Niente di nuovo da importare. | Nichts Neues zu importieren. | Rien de nouveau à importer. | Nada nuevo que importar. |
+
+Nell'anteprima le righe stanno su una riga unita da « · » («212 workouts
+· 38 exercises · 31 found in MuW · 7 with their own name»); 8–10 solo
+sopra zero; accanto all'11 «kg · lb» (simboli, non tradotti).
 
 ## Le parti
 

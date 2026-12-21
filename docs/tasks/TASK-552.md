@@ -2043,7 +2043,8 @@ Salute per la distanza a piedi e di corsa e il battito
 (`health/distanceReader.ts`, B6b). La frase del permesso di Salute della
 1.2.2 nomina il battito ma non la distanza. Alla domanda «spegnere i km
 stimati al chiuso fino alla 1.3.0?» l'utente ha risposto, a voce:
-«continua e tienii», letto come «continua e tienili». Quindi i km stimati
+«continua e tienii», letto come «continua e tienili», poi confermato:
+«no tielini non toglieli». Quindi i km stimati
 restano e la distanza si legge da subito, come nella scelta «Accesa da
 subito». La frase di Salute che spiega la distanza arriva con il taglio
 nativo 1.3.0 (B6b). La PR che spegneva la distanza (#2442) non serve più.

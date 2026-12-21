@@ -2044,10 +2044,10 @@ Salute per la distanza a piedi e di corsa e il battito
 1.2.2 nomina il battito ma non la distanza. Alla domanda «spegnere i km
 stimati al chiuso fino alla 1.3.0?» l'utente ha risposto, a voce:
 «continua e tienii», letto come «continua e tienili», poi confermato:
-«no tielini non toglieli». Quindi i km stimati
-restano e la distanza si legge da subito, come nella scelta «Accesa da
-subito». La frase di Salute che spiega la distanza arriva con il taglio
-nativo 1.3.0 (B6b). La PR che spegneva la distanza (#2442) non serve più.
+«no tielini non toglieli»; al Coordinatore: «No, accesa subito». Quindi
+la distanza è accesa già con l'OTA 49 sulla 1.2.2: i km stimati restano,
+come nella scelta «Accesa da subito». La frase di Salute che la spiega c'è
+solo dalla 1.3.0 (B6b). La PR che la spegneva (#2442) è chiusa.
 
 ## Criteri di accettazione
 

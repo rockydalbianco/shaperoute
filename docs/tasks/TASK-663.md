@@ -234,7 +234,7 @@ Le «proposte» sono previsioni: nessun codice parte da una previsione.
 | 9 | Solo tennis o anche padel / basket | tennis e padel | **«Sì, tennis e padel»** (2026-12-22); la prova «palla fuori» (C) parte dal tennis |
 | 10 | Android | dopo iPhone | **«Insieme ad Android»** (2026-12-22): la parte A esce su iPhone e Android insieme |
 | 11 | Costo della diretta video: gratis, limitata o a pagamento | da decidere quando c'è il preventivo | non serve ora: nessun video trasmesso da MuW (TASK-667 / ADR-0486); torna «dopo la società» |
-| 12 | Parte A: dipendenze nuove per registrare e riguardare (`expo-camera`, `expo-video`) | sì | chiesta il 2026-12-22, in attesa |
+| 12 | Parte A: dipendenze nuove per registrare e riguardare (`expo-camera`, `expo-video`) | sì | **«Sì, aggiungile»** (2026-12-22): `expo-camera` e `expo-video`, versioni dell'SDK in uso |
 | 13 | Parte A su Android, dove il polso non ha la partita | Android filma e i punti si segnano dopo riguardando | — |
 | 14 | Parte A: punteggio dentro l'app o stampato nel file video | dentro l'app; file stampato dopo | — |
 | 15 | Frase nuova del permesso microfono (cinque lingue) | da proporre | — |

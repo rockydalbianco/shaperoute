@@ -186,3 +186,5 @@ test toccati, `tsc` e le guardie dei testi; la suite intera in CI.
 4. **Cosa mostra la fila** (2026-12-22): «Sì, solo il nome» — pastiglie
    col nome (o «Unnamed takeoff»), una riga che scorre di lato; nessuna
    richiesta di vento per la fila: il vento resta sulla scheda.
+5. **Fila vuota** (2026-12-22): «Sì, nessuna fila» — senza preferiti la
+   fila non c'è e la mappa resta com'è oggi; il testo 5 esce dalla tabella.

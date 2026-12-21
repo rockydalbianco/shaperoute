@@ -100,7 +100,8 @@ contesto pulito.
    del numero grande (kg, «Change» o %).
 3. **Linea sempre o con un interruttore nel grafico.** Proposta: sempre
    (quando la regola della scelta 1 vale), nessun comando in più.
-   **Risposta**: —
+   **Risposta: «Sì, sempre»** (2026-12-22). Scartato: un interruttore
+   nel grafico.
 4. **I testi**, in cinque colonne. **Risposta**: —
 
 ## Testi

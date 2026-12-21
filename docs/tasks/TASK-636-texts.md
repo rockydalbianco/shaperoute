@@ -359,7 +359,7 @@ T1 | Look at the floor to keep your neck long. | Guarda il pavimento per tenere 
 T2 | Hold for two seconds at the top. | Tieni due secondi in alto. | Halte oben zwei Sekunden. | Tenez deux secondes en haut. | Aguanta dos segundos arriba.
 E | Lift one arm and the opposite leg at a time. | Alza un braccio e la gamba opposta alla volta. | Hebe jeweils einen Arm und das gegenüberliegende Bein. | Levez un bras et la jambe opposée à la fois. | Sube un brazo y la pierna contraria cada vez.
 
-# Parte B — gambe (mostrati il 2026-12-22, in attesa del sì)
+# Parte B — gambe (approvati dall'utente il 2026-12-22, «Sì, approvo»)
 
 Order: en | it | de | fr | es. T1, T2 = tips; E = make it easier.
 
@@ -472,3 +472,122 @@ E | Do it on the floor, holding a support. | Fallo a terra, tenendoti a un appog
 T1 | Place the pad just above your knees. | Metti il cuscino appena sopra le ginocchia. | Leg das Polster knapp über die Knie. | Placez le coussin juste au-dessus des genoux. | Coloca la almohadilla justo encima de las rodillas.
 T2 | Pause for a second at the top and at the bottom. | Fermati un secondo in alto e in basso. | Halte oben und unten jeweils eine Sekunde. | Marquez une seconde en haut et en bas. | Haz una pausa de un segundo arriba y abajo.
 E | Use less weight and a smaller movement. | Usa meno peso e un movimento più piccolo. | Nimm weniger Gewicht und eine kleinere Bewegung. | Prenez moins de charge et un mouvement plus petit. | Usa menos peso y un recorrido más pequeño.
+
+# Parte B — braccia e core (mostrati il 2026-12-22, in attesa del sì)
+
+Order: en | it | de | fr | es. T1, T2 = tips; E = make it easier.
+
+## barbell_curl
+T1 | Keep your elbows by your sides all the way. | Tieni i gomiti vicini ai fianchi per tutto il movimento. | Halte die Ellbogen die ganze Zeit an den Seiten. | Gardez les coudes le long du corps tout du long. | Mantén los codos junto a los costados todo el recorrido.
+T2 | Lower the bar slowly until your arms are straight. | Abbassa il bilanciere lentamente fino a distendere le braccia. | Senke die Stange langsam, bis die Arme gestreckt sind. | Redescendez la barre lentement jusqu'à tendre les bras. | Baja la barra despacio hasta estirar los brazos.
+E | Use the EZ bar or stand with your back against a wall. | Usa il bilanciere EZ o stai con la schiena contro un muro. | Nimm die SZ-Stange oder stell dich mit dem Rücken an eine Wand. | Utilisez la barre EZ ou placez-vous dos contre un mur. | Usa la barra EZ o ponte con la espalda contra una pared.
+
+## dumbbell_curl
+T1 | Turn your palms up as you lift. | Ruota i palmi verso l'alto mentre sali. | Dreh die Handflächen beim Heben nach oben. | Tournez les paumes vers le haut en montant. | Gira las palmas hacia arriba al subir.
+T2 | Keep your shoulders still: only the forearms move. | Tieni le spalle ferme: si muovono solo gli avambracci. | Halte die Schultern ruhig: Nur die Unterarme bewegen sich. | Gardez les épaules immobiles : seuls les avant-bras bougent. | Mantén los hombros quietos: solo se mueven los antebrazos.
+E | Do it seated, one arm at a time. | Fallo da seduto, un braccio alla volta. | Mach es im Sitzen, einen Arm nach dem anderen. | Faites-le assis, un bras à la fois. | Hazlo sentado, un brazo cada vez.
+
+## hammer_curl
+T1 | Keep your thumbs up, as if holding a hammer. | Tieni i pollici in alto, come impugnando un martello. | Halte die Daumen oben, als würdest du einen Hammer halten. | Gardez les pouces vers le haut, comme pour tenir un marteau. | Mantén los pulgares arriba, como si sujetaras un martillo.
+T2 | Keep your wrists straight and firm. | Tieni i polsi dritti e fermi. | Halte die Handgelenke gerade und fest. | Gardez les poignets droits et fermes. | Mantén las muñecas rectas y firmes.
+E | Alternate your arms and use lighter dumbbells. | Alterna le braccia e usa manubri più leggeri. | Wechsle die Arme ab und nimm leichtere Hanteln. | Alternez les bras et prenez des haltères plus légers. | Alterna los brazos y usa mancuernas más ligeras.
+
+## preacher_curl
+T1 | Set the seat so your armpits rest on the top of the pad. | Regola il sedile così le ascelle poggiano sul bordo del cuscino. | Stell den Sitz so ein, dass die Achseln oben am Polster anliegen. | Réglez le siège pour poser les aisselles sur le haut du coussin. | Ajusta el asiento para que las axilas queden sobre el borde de la almohadilla.
+T2 | Don't straighten your arms completely at the bottom. | Non distendere del tutto le braccia in basso. | Streck die Arme unten nicht ganz durch. | Ne tendez pas complètement les bras en bas. | No estires del todo los brazos abajo.
+E | Use one dumbbell, one arm at a time. | Usa un manubrio, un braccio alla volta. | Nimm eine Kurzhantel, einen Arm nach dem anderen. | Utilisez un haltère, un bras à la fois. | Usa una mancuerna, un brazo cada vez.
+
+## cable_curl
+T1 | Stand one step back from the pulley. | Stai un passo indietro rispetto alla puleggia. | Steh einen Schritt vom Kabelzug entfernt. | Placez-vous à un pas de la poulie. | Colócate a un paso de la polea.
+T2 | Squeeze for a second at the top. | Stringi un secondo in alto. | Halte oben eine Sekunde. | Serrez une seconde en haut. | Aprieta un segundo arriba.
+E | Use the rope and less weight. | Usa la corda e meno peso. | Nimm das Seil und weniger Gewicht. | Utilisez la corde et moins de charge. | Usa la cuerda y menos peso.
+
+## biceps_curl_machine
+T1 | Line up your elbows with the pivot of the machine. | Allinea i gomiti con il perno della macchina. | Bring die Ellbogen auf Höhe des Drehpunkts der Maschine. | Alignez les coudes avec l'axe de la machine. | Alinea los codos con el eje de la máquina.
+T2 | Keep your upper arms flat on the pad. | Tieni le braccia ben appoggiate al cuscino. | Halte die Oberarme flach auf dem Polster. | Gardez les bras bien à plat sur le coussin. | Mantén los brazos bien apoyados en la almohadilla.
+E | Do one arm at a time with less weight. | Fai un braccio alla volta con meno peso. | Mach einen Arm nach dem anderen mit weniger Gewicht. | Faites un bras à la fois avec moins de charge. | Haz un brazo cada vez con menos peso.
+
+## triceps_pushdown
+T1 | Pin your elbows to your sides. | Tieni i gomiti incollati ai fianchi. | Halte die Ellbogen fest an den Seiten. | Collez les coudes au corps. | Pega los codos a los costados.
+T2 | Straighten your arms fully at the bottom. | Distendi del tutto le braccia in basso. | Streck die Arme unten ganz durch. | Tendez complètement les bras en bas. | Estira del todo los brazos abajo.
+E | Use the rope and less weight. | Usa la corda e meno peso. | Nimm das Seil und weniger Gewicht. | Utilisez la corde et moins de charge. | Usa la cuerda y menos peso.
+
+## skull_crusher
+T1 | Keep your elbows pointing at the ceiling. | Tieni i gomiti puntati verso il soffitto. | Halte die Ellbogen zur Decke gerichtet. | Gardez les coudes pointés vers le plafond. | Mantén los codos apuntando al techo.
+T2 | Lower the bar just behind your head, not onto your forehead. | Abbassa il bilanciere appena dietro la testa, non sulla fronte. | Senke die Stange knapp hinter den Kopf, nicht auf die Stirn. | Descendez la barre juste derrière la tête, pas sur le front. | Baja la barra justo detrás de la cabeza, no hacia la frente.
+E | Use two light dumbbells, palms facing each other. | Usa due manubri leggeri, palmi uno verso l'altro. | Nimm zwei leichte Kurzhanteln, Handflächen zueinander. | Utilisez deux haltères légers, paumes face à face. | Usa dos mancuernas ligeras, con las palmas enfrentadas.
+
+## overhead_triceps_extension
+T1 | Keep your elbows close to your head. | Tieni i gomiti vicini alla testa. | Halte die Ellbogen nah am Kopf. | Gardez les coudes près de la tête. | Mantén los codos cerca de la cabeza.
+T2 | Tighten your abs so your back doesn't arch. | Contrai gli addominali per non inarcare la schiena. | Spann den Bauch an, damit kein Hohlkreuz entsteht. | Serrez les abdominaux pour ne pas cambrer le dos. | Aprieta el abdomen para no arquear la espalda.
+E | Do it seated with back support, one arm at a time. | Fallo da seduto con lo schienale, un braccio alla volta. | Mach es im Sitzen mit Rückenlehne, einen Arm nach dem anderen. | Faites-le assis avec dossier, un bras à la fois. | Hazlo sentado con respaldo, un brazo cada vez.
+
+## close_grip_bench_press
+T1 | Hold the bar at shoulder width, not narrower. | Impugna il bilanciere alla larghezza delle spalle, non più stretto. | Greif die Stange schulterbreit, nicht enger. | Prenez la barre à largeur d'épaules, pas plus serré. | Agarra la barra al ancho de los hombros, no más cerrado.
+T2 | Keep your elbows close to your body as you lower. | Tieni i gomiti vicini al corpo mentre scendi. | Halte die Ellbogen beim Senken nah am Körper. | Gardez les coudes près du corps à la descente. | Mantén los codos cerca del cuerpo al bajar.
+E | Do push-ups with your hands close together, knees down. | Fai piegamenti con le mani vicine, ginocchia a terra. | Mach Liegestütze mit engen Händen, Knie am Boden. | Faites des pompes mains rapprochées, genoux au sol. | Haz flexiones con las manos juntas y las rodillas apoyadas.
+
+## triceps_machine
+T1 | Keep your elbows on the pad and your back against the seat. | Tieni i gomiti sul cuscino e la schiena contro lo schienale. | Halte die Ellbogen auf dem Polster und den Rücken am Sitz. | Gardez les coudes sur le coussin et le dos contre le dossier. | Mantén los codos en la almohadilla y la espalda contra el respaldo.
+T2 | Push until your arms are straight, then return slowly. | Spingi fino a distendere le braccia, poi torna lentamente. | Drück, bis die Arme gestreckt sind, dann langsam zurück. | Poussez jusqu'à tendre les bras, puis revenez lentement. | Empuja hasta estirar los brazos y vuelve despacio.
+E | Use less weight and a shorter movement. | Usa meno peso e un movimento più corto. | Nimm weniger Gewicht und eine kürzere Bewegung. | Prenez moins de charge et un mouvement plus court. | Usa menos peso y un recorrido más corto.
+
+## wrist_curl
+T1 | Rest your forearms on your thighs or a bench. | Appoggia gli avambracci sulle cosce o su una panca. | Leg die Unterarme auf die Oberschenkel oder eine Bank. | Posez les avant-bras sur les cuisses ou sur un banc. | Apoya los antebrazos en los muslos o en un banco.
+T2 | Move only your hands, slowly. | Muovi solo le mani, lentamente. | Beweg nur die Hände, langsam. | Bougez seulement les mains, lentement. | Mueve solo las manos, despacio.
+E | Use one light dumbbell, one hand at a time. | Usa un manubrio leggero, una mano alla volta. | Nimm eine leichte Kurzhantel, eine Hand nach der anderen. | Utilisez un haltère léger, une main à la fois. | Usa una mancuerna ligera, una mano cada vez.
+
+## crunch
+T1 | Keep a fist's space between chin and chest. | Tieni lo spazio di un pugno tra mento e petto. | Halte eine Faustbreite Platz zwischen Kinn und Brust. | Gardez l'espace d'un poing entre le menton et la poitrine. | Deja el espacio de un puño entre la barbilla y el pecho.
+T2 | Breathe out as you come up. | Espira mentre sali. | Atme beim Hochkommen aus. | Expirez en montant. | Suelta el aire al subir.
+E | Cross your arms on your chest and lift only your shoulders. | Incrocia le braccia sul petto e solleva solo le spalle. | Kreuz die Arme vor der Brust und heb nur die Schultern an. | Croisez les bras sur la poitrine et décollez seulement les épaules. | Cruza los brazos sobre el pecho y levanta solo los hombros.
+
+## ab_crunch_machine
+T1 | Curl your trunk: don't pull with your arms. | Arrotola il busto: non tirare con le braccia. | Roll den Oberkörper ein: Zieh nicht mit den Armen. | Enroulez le buste : ne tirez pas avec les bras. | Enrolla el tronco: no tires con los brazos.
+T2 | Come back slowly without letting the weights touch. | Torna lentamente senza far toccare i pesi. | Geh langsam zurück, ohne die Gewichte abzusetzen. | Revenez lentement sans laisser les poids se toucher. | Vuelve despacio sin dejar que las placas se toquen.
+E | Use a light weight and a short movement. | Usa un peso leggero e un movimento corto. | Nimm wenig Gewicht und eine kurze Bewegung. | Prenez une charge légère et un mouvement court. | Usa poco peso y un recorrido corto.
+
+## cable_crunch
+T1 | Keep your hips still: only your back rounds. | Tieni il bacino fermo: si arrotonda solo la schiena. | Halte die Hüfte ruhig: Nur der Rücken rundet sich. | Gardez le bassin immobile : seul le dos s'arrondit. | Mantén la cadera quieta: solo se redondea la espalda.
+T2 | Hold the rope beside your head, not in front. | Tieni la corda ai lati della testa, non davanti. | Halte das Seil neben dem Kopf, nicht davor. | Tenez la corde à côté de la tête, pas devant. | Sujeta la cuerda a los lados de la cabeza, no delante.
+E | Use less weight and bring your elbows halfway down. | Usa meno peso e porta i gomiti solo a metà discesa. | Nimm weniger Gewicht und führ die Ellbogen nur halb nach unten. | Prenez moins de charge et descendez les coudes seulement à moitié. | Usa menos peso y baja los codos solo hasta la mitad.
+
+## hanging_leg_raise
+T1 | Stop any swing before each rep. | Ferma l'oscillazione prima di ogni ripetizione. | Stopp jedes Schwingen vor jeder Wiederholung. | Arrêtez tout balancement avant chaque répétition. | Detén el balanceo antes de cada repetición.
+T2 | Lower your legs slowly. | Abbassa le gambe lentamente. | Senke die Beine langsam. | Redescendez les jambes lentement. | Baja las piernas despacio.
+E | Raise your knees instead of straight legs. | Solleva le ginocchia invece delle gambe tese. | Heb die Knie statt der gestreckten Beine. | Montez les genoux plutôt que les jambes tendues. | Sube las rodillas en lugar de las piernas estiradas.
+
+## russian_twist
+T1 | Turn your shoulders, not only your arms. | Ruota le spalle, non solo le braccia. | Dreh die Schultern, nicht nur die Arme. | Tournez les épaules, pas seulement les bras. | Gira los hombros, no solo los brazos.
+T2 | Keep your chest up and your back straight. | Tieni il petto alto e la schiena dritta. | Halte die Brust oben und den Rücken gerade. | Gardez la poitrine haute et le dos droit. | Mantén el pecho alto y la espalda recta.
+E | Keep your feet on the floor and use no weight. | Tieni i piedi a terra e non usare pesi. | Lass die Füße am Boden und nimm kein Gewicht. | Gardez les pieds au sol et n'utilisez pas de charge. | Mantén los pies en el suelo y no uses peso.
+
+## torso_rotation_machine
+T1 | Keep your hips still against the seat. | Tieni il bacino fermo contro il sedile. | Halte die Hüfte ruhig am Sitz. | Gardez le bassin immobile contre le siège. | Mantén la cadera quieta contra el asiento.
+T2 | Turn slowly, without momentum. | Ruota lentamente, senza slancio. | Dreh langsam, ohne Schwung. | Tournez lentement, sans élan. | Gira despacio, sin impulso.
+E | Use a light weight and a smaller angle. | Usa un peso leggero e un angolo più piccolo. | Nimm wenig Gewicht und einen kleineren Winkel. | Prenez une charge légère et un angle plus petit. | Usa poco peso y un ángulo más pequeño.
+
+## ab_wheel
+T1 | Tighten your abs and glutes before you roll. | Contrai addominali e glutei prima di rotolare. | Spann Bauch und Po an, bevor du rollst. | Serrez abdominaux et fessiers avant de rouler. | Aprieta el abdomen y los glúteos antes de rodar.
+T2 | Go only as far as your back stays flat. | Vai avanti solo finché la schiena resta piatta. | Roll nur so weit, wie der Rücken gerade bleibt. | Allez seulement jusqu'où le dos reste plat. | Avanza solo mientras la espalda siga recta.
+E | Roll towards a wall that stops the wheel. | Rotola verso un muro che ferma la ruota. | Roll auf eine Wand zu, die das Rad stoppt. | Roulez vers un mur qui arrête la roue. | Rueda hacia una pared que detenga la rueda.
+
+## plank
+T1 | Squeeze your glutes and push the floor away. | Stringi i glutei e spingi via il pavimento. | Spann den Po an und drück den Boden weg. | Serrez les fessiers et repoussez le sol. | Aprieta los glúteos y empuja el suelo.
+T2 | Breathe normally: don't hold your breath. | Respira normalmente: non trattenere il fiato. | Atme normal weiter: Halte die Luft nicht an. | Respirez normalement : ne bloquez pas votre souffle. | Respira con normalidad: no aguantes el aire.
+E | Rest on your knees or put your hands on a bench. | Appoggiati sulle ginocchia o metti le mani su una panca. | Stütz dich auf die Knie oder setz die Hände auf eine Bank. | Appuyez-vous sur les genoux ou posez les mains sur un banc. | Apóyate en las rodillas o pon las manos en un banco.
+
+## side_plank
+T1 | Keep your elbow right under your shoulder. | Tieni il gomito proprio sotto la spalla. | Halte den Ellbogen genau unter der Schulter. | Gardez le coude juste sous l'épaule. | Mantén el codo justo debajo del hombro.
+T2 | Push your hips up and forward. | Spingi il bacino in alto e in avanti. | Drück die Hüfte nach oben und vorn. | Poussez le bassin vers le haut et vers l'avant. | Empuja la cadera hacia arriba y hacia delante.
+E | Bend your knees and rest on the lower one. | Piega le ginocchia e appoggiati su quello sotto. | Beug die Knie und stütz dich auf das untere. | Pliez les genoux et appuyez-vous sur celui du dessous. | Flexiona las rodillas y apóyate en la de abajo.
+
+## wall_sit
+T1 | Keep your whole back against the wall. | Tieni tutta la schiena contro il muro. | Halte den ganzen Rücken an der Wand. | Gardez tout le dos contre le mur. | Mantén toda la espalda contra la pared.
+T2 | Keep your knees over your ankles. | Tieni le ginocchia sopra le caviglie. | Halte die Knie über den Knöcheln. | Gardez les genoux au-dessus des chevilles. | Mantén las rodillas sobre los tobillos.
+E | Sit higher, with your knees less bent. | Stai più in alto, con le ginocchia meno piegate. | Sitz höher, mit weniger gebeugten Knien. | Restez plus haut, genoux moins fléchis. | Quédate más arriba, con las rodillas menos flexionadas.
+
+## mountain_climber
+T1 | Keep your shoulders over your hands. | Tieni le spalle sopra le mani. | Halte die Schultern über den Händen. | Gardez les épaules au-dessus des mains. | Mantén los hombros sobre las manos.
+T2 | Keep your hips low, in line with your back. | Tieni il bacino basso, in linea con la schiena. | Halte die Hüfte tief, in Linie mit dem Rücken. | Gardez le bassin bas, aligné avec le dos. | Mantén la cadera baja, en línea con la espalda.
+E | Step your feet forward one at a time, or put your hands on a bench. | Porta avanti un piede alla volta, o metti le mani su una panca. | Setz die Füße einzeln nach vorn oder stütz die Hände auf eine Bank. | Avancez un pied à la fois, ou posez les mains sur un banc. | Adelanta un pie cada vez, o pon las manos en un banco.

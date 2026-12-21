@@ -39,6 +39,7 @@ import {
 import { loadGolfRound, saveGolfRound } from "./golfStore";
 import { fairwayText, greenDistanceText, holeText, parText } from "./golfText";
 import { rememberedPars } from "./parMemory";
+import { useWatchGolf } from "../watch/useWatchLiveMatch";
 
 /**
  * A round of golf as it goes (TASK-552 part C4, ADR-0436, part 0 choice 8),
@@ -123,6 +124,8 @@ type Props = { track: Track; now?: () => number; fetchFn?: typeof fetch };
 
 export function GolfLive({ track, now = Date.now, fetchFn }: Props) {
   const [round, update, start] = useGolfUnderWay(track, now);
+  // The buttons on the wrist (TASK-552 part F4).
+  useWatchGolf(round, update);
   const position = positionOf(track);
   const [chosen, setChosen] = useState<GolfCourse | null>(null);
   // Back in the app with a round on a course: the course again, for its

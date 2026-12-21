@@ -5606,12 +5606,23 @@ export const DE: Table = {
   "Helmet strapped": "Helm geschlossen",
   "Lines clear, risers untwisted": "Leinen frei, Tragegurte nicht verdreht",
   "Radio on": "Funk an",
+  // Part B: src/air/PreflightSheet.tsx
+  "Add an item": "Punkt hinzufügen",
+  "New item": "Neuer Punkt",
   // end of TASK-628
   // TASK-630: «My setup», a note per gym exercise (texts approved 2026-12-21)
   "My setup": "Meine Einstellungen",
   "Change my setup": "Meine Einstellungen ändern",
   "e.g. Seat 4 · narrow grip": "z. B. Sitz 4 · enger Griff",
   // end of TASK-630
+  // TASK-614: recent foods and same as yesterday in the diary
+  Recent: "Zuletzt gegessen",
+  "Same as yesterday": "Wie gestern",
+  "Same as the day before": "Wie am Vortag",
+  "Add {food}, {grams} g, {kcal}": "{food} hinzufügen, {grams} g, {kcal}",
+  "{meal}: same as yesterday": "{meal}: wie gestern",
+  "{meal}: same as the day before": "{meal}: wie am Vortag",
+  // end of TASK-614
   // TASK-625 B: «My thermals» on the flight map, src/air/FlightMap.tsx,
   // useMyThermals.ts (texts approved 2026-12-21)
   "Show my thermals": "Meine Thermik zeigen",

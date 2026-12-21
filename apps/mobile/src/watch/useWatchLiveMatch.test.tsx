@@ -1,12 +1,18 @@
 import { act, renderHook } from "@testing-library/react-native";
 import { useState } from "react";
 
+import { type GolfUnderWay, newGolfRound } from "../golf/golfState";
 import { basketPointsOf, newBasket, withBasketSetup } from "../match/basketState";
 import { countOf, type MatchUnderWay, newMatch, whistle } from "../match/matchState";
 import { newTennis, type TennisUnderWay, withTennisSetup } from "../match/tennisState";
 import type { WatchLink } from "./watchLink";
 import type { WatchMessage } from "./watchMessages";
-import { useWatchBasket, useWatchFootball, useWatchTennis } from "./useWatchLiveMatch";
+import {
+  useWatchBasket,
+  useWatchFootball,
+  useWatchGolf,
+  useWatchTennis,
+} from "./useWatchLiveMatch";
 
 // The match being recorded with the wrist's buttons (TASK-552 part F1c): a
 // fake link stands for WatchConnectivity, a state for the screen's match.
@@ -114,5 +120,44 @@ describe("useWatchBasket and useWatchTennis", () => {
     expect(view.result.current.sets[0].us).toBe(1);
     expect(link.sent[1]).toMatchObject({ games: { us: 1, them: 0 } });
     await view.unmount();
+  });
+});
+
+describe("useWatchGolf", () => {
+  it("sends nothing before the round starts, then counts a stroke", async () => {
+    const link = fakeLink();
+    const view = await renderHook(
+      ({ round }: { round: GolfUnderWay | null }) => {
+        const [match, update] = useScreen(round);
+        useWatchGolf(
+          match,
+          (change) => update((before) => (before === null ? before : change(before))),
+          {
+            ...OPTIONS,
+            link,
+          },
+        );
+        return match;
+      },
+      { initialProps: { round: null as GolfUnderWay | null } },
+    );
+    expect(link.sent).toHaveLength(0);
+    await view.unmount();
+    const started = await renderHook(() => {
+      const [match, update] = useScreen<GolfUnderWay | null>(newGolfRound(T0, 9));
+      useWatchGolf(
+        match,
+        (change) => update((before) => (before === null ? before : change(before))),
+        {
+          ...OPTIONS,
+          link,
+        },
+      );
+      return match;
+    });
+    expect(link.sent[0]).toMatchObject({ type: "match", sport: "golf", period: 1 });
+    await act(async () => link.hear(tapOf("g", "stroke", T0 + MIN)));
+    expect(started.result.current?.holes[0].strokes).toBe(1);
+    await started.unmount();
   });
 });

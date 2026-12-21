@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from "react";
 
+import type { GolfUnderWay } from "../golf/golfState";
 import type { BasketUnderWay } from "../match/basketState";
 import type { MatchUnderWay } from "../match/matchState";
 import type { TennisUnderWay } from "../match/tennisState";
@@ -66,6 +67,28 @@ export function useWatchBasket(
   options: Options = {},
 ): void {
   useWatchOf(match, update, basketOf, fromBasket, options);
+}
+
+/** A round of golf (GolfLive.tsx, part F4): none until the player starts
+ * it on the phone, and then nothing is sent. */
+export function useWatchGolf(
+  round: GolfUnderWay | null,
+  update: Update<GolfUnderWay>,
+  options: Options = {},
+): void {
+  const live = useMemo<LiveMatch | null>(
+    () => (round === null ? null : { kind: "golf", match: round }),
+    [round],
+  );
+  const onChange = useCallback(
+    (next: LiveMatch) => {
+      if (next.kind === "golf") {
+        update(() => next.match);
+      }
+    },
+    [update],
+  );
+  useWatchMatch({ live, onChange, ...options });
 }
 
 /** Tennis and padel (TennisLive.tsx). */

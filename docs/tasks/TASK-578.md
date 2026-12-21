@@ -288,3 +288,10 @@ col «Sì, chiudilo» dell'utente dato nella sua sessione: `close --dry-run`
 risponde «no contest is open». Nessun vincitore, nessuna notifica. Di
 questo task resta solo lo sguardo dell'utente agli store (evento «Animals»
 in App Store Connect, questionario dei contenuti su Google Play).
+
+**App Store Connect guardato il 2026-12-22** (sola lettura, dopo l'accesso
+dell'utente): in «In-App Events» c'è una sola voce, in **Drafts**:
+«GPS Art Contest: Animals» (Competition, 16–30 novembre), mai pubblicata;
+nessun evento approvato o in corso. È una bozza con le date passate: non
+si vede sullo store. Toglierla è una scelta dell'utente. Resta da guardare
+il questionario dei contenuti di Google Play.

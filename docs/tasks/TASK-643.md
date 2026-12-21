@@ -151,6 +151,12 @@ l'adattamento delle schede (488) lavorano sui suoi pesi veri.
    di palestra già in MuW; prima del 2020 saltati e contati; oltre le
    2000 attività entrano i più recenti, l'anteprima dice quanti restano
    fuori.
+   **Lo stesso file importato due volte**: ogni allenamento ha la stessa
+   chiave fissa, il `PUT` risponde 200 «com'era» e nulla cambia; prima
+   ancora, l'anteprima confronta le chiavi con «My activities» e la coda
+   e li conta in «Already imported», senza rimandarli. Un file
+   riesportato dopo aver cambiato un allenamento nell'altra app (stesso
+   inizio, stesso titolo) non lo aggiorna: resta quello importato prima.
 5. **Unità e cosa si butta.** Proposta: kg o lb dall'intestazione del
    file; dove non c'è (Strong vecchio) le unità di MuW, con «kg · lb»
    nell'anteprima per cambiarle; si buttano riscaldamento, note, RPE/RIR
@@ -165,6 +171,16 @@ l'adattamento delle schede (488) lavorano sui suoi pesi veri.
    mano, già nella privacy (TASK-484); da far vedere al Coordinatore.
    **Risposta dell'utente (2026-12-22): «Sì»** — nessuna frase nuova;
    il Coordinatore la vede al suo turno della privacy.
+   **Le tre condizioni** (Coordinatore, 2026-12-22): «nessuna frase» vale
+   solo se (a) il CSV si legge sul telefono e non sale mai come file;
+   (b) al server arrivano solo allenamenti a mano ordinari, coi campi di
+   484 (inizio, fine, serie: esercizio o nome, tipo, ripetizioni, kg,
+   secondi, distanza; `show_exercises`, `source: "manual"`); (c) nient'altro
+   del file si tiene, né sul telefono né sul server: note, titolo
+   dell'allenamento, RPE, peso corporeo, nome dell'account dell'altra app.
+   Il titolo serve solo per la chiave (un hash) e non si salva. Se una
+   parte futura volesse tenere note o peso corporeo, si torna dal
+   Coordinatore per la frase.
 7. **I testi** nelle cinque lingue (en/it/de/fr/es), scritti per intero in
    chat e approvati prima del codice.
    **Risposta dell'utente (2026-12-22): «Approvo tutto»** — la tabella

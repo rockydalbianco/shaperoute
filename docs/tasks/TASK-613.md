@@ -1,6 +1,6 @@
 # TASK-613 — Superserie e circuiti nelle schede della palestra
 
-**Stato**: Parte 0 chiusa il 2026-12-21 (domande e testi approvati, ADR-0483); A in corso (via del Coordinatore 2026-12-21)
+**Stato**: Parte 0 chiusa il 2026-12-21 (domande e testi approvati, ADR-0483); A = PR #2397 (via del Coordinatore 2026-12-21)
 **Fase**: contratto delle schede + app (JS, OTA) · **Branch**: documenti su
 `docs/TASK-613-part-0`; codice dopo #2251 (TASK-600 D) in `main` · ADR-0483
 (dal Coordinatore, 2026-12-21) · nessuna
@@ -234,8 +234,18 @@ Dove il telefono ha già il testo, l'orologio usa la stessa traduzione.
 
 Parte 0: `docs/tasks/TASK-613.md` (nuovo).
 
-Parti A e B: lista definitiva al Coordinatore prima del codice
-(bozza sopra, in «Parti»).
+Parte A (via del Coordinatore 2026-12-21, PR #2397):
+
+```
+packages/shared-types/src/gym.ts                  (GymPlanGroup, GymPlanItem.group)
+packages/shared-types/fixtures/gym-plans.json     (scheda 8: superserie + circuito)
+services/api/shaperoute_api/gym_plans.py          (GymPlanGroupBody, _groups_hold)
+services/api/tests/test_gym_plans.py
+docs/API.md                                       («Gym», il campo group)
+apps/mobile/src/gym/olderAppGroups.test.ts        (nuovo: l'app di oggi legge i gruppi)
+```
+
+Parte B: lista al Coordinatore prima del codice (bozza sopra, in «Parti»).
 
 ## Fuori scope
 

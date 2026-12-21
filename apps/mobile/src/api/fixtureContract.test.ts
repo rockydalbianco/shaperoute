@@ -114,6 +114,8 @@ const NOT_READ_BY_THE_APP = new Set([
   "gym-session-stretch",
   "pool-swim-heart",
   "yoga-session",
+  // No app screen draws on the pitch yet (TASK-552 part I3 reads it).
+  "pitch-shape",
   // What the server sends to Strava.
   "strava-send-description",
   "strava-send-post",

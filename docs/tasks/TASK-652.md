@@ -1,7 +1,8 @@
 # TASK-652 — Peso: la linea «Trend»
 
-**Stato**: In corso · parte 0 aperta il 2026-12-22 (domande all'utente una
-alla volta, qui sotto)
+**Stato**: In corso · parte 0 chiusa il 2026-12-22 (tre scelte e i testi
+approvati dall'utente, qui sotto); prossimo: il via del Coordinatore alla
+lista file della parte A
 **Fase**: 5 · **Branch**: `docs/TASK-652-part-0` (spinto senza PR, nel
 lotto del Coordinatore); il codice in `feat/TASK-652-a-weight-trend`
 **ADR**: nessuna nuova finora; il modo di calcolo è una scelta tecnica
@@ -102,12 +103,25 @@ contesto pulito.
    (quando la regola della scelta 1 vale), nessun comando in più.
    **Risposta: «Sì, sempre»** (2026-12-22). Scartato: un interruttore
    nel grafico.
-4. **I testi**, in cinque colonne. **Risposta**: —
+4. **I testi**, in cinque colonne. **Risposta: «Sì, approvo»**
+   (2026-12-22).
+
+Le domande della parte 0 sono finite il 2026-12-22.
 
 ## Testi
 
-Da approvare (scelta 4). Proposta dello studio: «Trend», «The trend
-smooths out day-to-day changes in water and food.».
+Approvati dall'utente il 2026-12-22 in chat, in cinque colonne («Sì,
+approvo»). Il peso si scrive come oggi (`weightLabel`, o `modeLabel` nelle
+letture «Change» e %), uguale in tutte le lingue.
+
+| en | it | de | fr | es |
+|---|---|---|---|---|
+| Trend {weight} | Tendenza {weight} | Trend {weight} | Tendance {weight} | Tendencia {weight} |
+| The trend smooths out day-to-day changes in water and food. | La tendenza attenua i saliscendi di ogni giorno dovuti ad acqua e cibo. | Der Trend glättet die täglichen Schwankungen durch Wasser und Essen. | La tendance lisse les variations d'un jour à l'autre dues à l'eau et à la nourriture. | La tendencia suaviza los cambios de un día a otro por el agua y la comida. |
+
+La prima è la riga sotto il numero grande («Trend 78.4 kg»); la seconda
+la frase piccola sotto il grafico. Tutte e due solo quando vale la regola
+della scelta 1.
 
 ## Le parti
 

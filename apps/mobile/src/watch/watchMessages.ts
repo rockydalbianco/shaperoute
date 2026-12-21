@@ -89,6 +89,7 @@ export const WATCH_MATCH_SPORTS = [
   "basketball",
   "tennis",
   "padel",
+  "golf",
 ] as const;
 export type WatchMatchSport = (typeof WATCH_MATCH_SPORTS)[number];
 
@@ -102,7 +103,9 @@ export const WATCH_MATCH_COUNT_MAX = 999;
 /** The longest id of a tap (a UUID has 36 characters). */
 export const WATCH_MATCH_ID_MAX = 64;
 
-/** What the wrist shows of the match: no text, the watch writes its own. */
+/** What the wrist shows of the match: no text, the watch writes its own.
+ * A round of golf (part F4) says its hole as `period`, its strokes as
+ * `scoreUs` and the par of the holes played with a par as `scoreThem`. */
 export type WatchMatchCard = {
   sport: WatchMatchSport;
   /** The buttons in their order, as the API names the taps (and «us» and

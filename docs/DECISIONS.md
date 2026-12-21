@@ -735,8 +735,63 @@ lasciando le righe d'indice.
 - ADR-0397, precisazione 12 (TASK-624) — Le misure del corpo accanto al peso: vita, fianchi, petto, braccio e coscia in centimetri, una per giorno, in un file per account sul telefono (`body-measurements.json`, `ownedKept`, cancellato con l'account), mai al server, mai nel Feed né nel profilo; nessun obiettivo; grafico riusato da K1; interruttore spento · 2026-12-18 · Attiva
 - ADR-0478 — I passaggi in auto per l'uscita di gruppo (TASK-626): una riga per persona e uscita (`group_run_rides`, migrazione 0129: «drive» con 0–8 posti o «need»), solo per i membri del gruppo che vanno; nessun luogo, nessuna prenotazione, nessuna push nuova, ci si accorda nella chat del gruppo; le righe vanno con «Not going» e con l'uscita dal gruppo; spento di default · 2026-12-21 · Accettata
 - ADR-0388, precisazione (TASK-625) — «My thermals»: le termiche dei voli tenuti sul telefono calcolate una volta per volo in `my-thermals.json`, solo ≥ +0,5 m/s, unite entro 150 m (salita pesata sulla durata, quota d'uscita media, volte, ultima data), al più 300 punti entro 30 km sulla mappa del volo; bottone a spirale, spento la prima volta; niente al server, nessun consiglio, interruttore spento · 2026-12-21 · Attiva
+- ADR-0480 — «On my way» il giorno dell'uscita (TASK-632): una riga per persona e uscita (`group_run_arrivals`, migrazione 0130: «on_way», «late» con 5/10/15/30 min, «here»), da 60 min prima a 30 min dopo l'inizio, in tutte le uscite con «I'm going»; la vede solo chi va; una sola push `group_run_late` all'organizzatore per persona e uscita; mai la posizione; cancellata a fine uscita, se spostata o annullata, con «Not going» e l'uscita dal gruppo; spento di default · 2026-12-21 · Accettata
 
 ## Voci nuove
+
+## ADR-0480 — «On my way»: chi sta arrivando il giorno dell'uscita
+
+**Stato**: Accettata · 2026-12-21 · TASK-632. Numero dal Coordinatore
+(fork 7, 2026-12-21). Scelte di prodotto dell'utente D1–D6, testi e
+privacy approvati il 2026-12-21 (`tasks/TASK-632.md`); il resto deciso
+dall'agente su delega dell'utente.
+
+**Contesto**: «On my way» è il messaggio più scritto la mattina di
+un'uscita, e una corsa di gruppo senza gruppo (TASK-309) non ha una chat
+dove scriverlo. Lo studio del 2026-12-21 (item 5) lo propone; l'utente:
+«Sì, tutte».
+
+**Decisione**:
+- **Una tabella nuova**, solo additiva (`0130_group_run_arrivals.sql`):
+  `group_run_arrivals (group_run_id, user_id, state 'on_way'|'late'|'here',
+  late_min 5|10|15|30 solo per 'late', updated_at, late_told_at)`, chiave
+  `(group_run_id, user_id)`, `ON DELETE CASCADE` da uscita e account. Non
+  colonne su `group_run_going`: l'organizzatore non ha riga lì e può essere
+  in ritardo anche lui.
+- **Quali uscite** (D1): tutte quelle con «I'm going», con o senza gruppo.
+- **Quando** (D2): da 60 min prima a 30 min dopo l'inizio; fuori, `PUT`
+  422 e niente `arrivals` nel corpo.
+- **Stati** (D3): uno per volta; `PUT` e `DELETE
+  /group-runs/{id}/arrival` in un modulo nuovo (`group_run_arrivals.py`);
+  nessun testo libero.
+- **Chi vede** (D4): solo chi va (riga in `group_run_going` o
+  organizzatore), con i blocchi di `counted_sql`; agli altri il campo
+  `arrivals` manca.
+- **Push** (D5): un tipo nuovo `group_run_late`, solo all'organizzatore,
+  una volta per persona e uscita (`UPDATE` condizionato su `late_told_at`);
+  nessuna se in ritardo è l'organizzatore; «Mute» non la zittisce; non va
+  nell'email del giorno.
+- **Quando sparisce** (D6): «Not going» e `cancel_outings_of` cancellano le
+  righe; `change` le cancella; annullata o finita (`OVER_AFTER`),
+  l'orologio le cancella. Nessuna push in più.
+- **Mai la posizione**: lo stato lo scrive la persona; niente GPS, niente
+  arrivo calcolato (è la mappa Live, TASK-592), niente contatti esterni (è
+  TASK-597).
+- **Interruttore** `GROUP_ARRIVALS_ON` nell'app, spento; la frase della
+  privacy online prima dell'OTA che accende.
+
+**Alternative scartate**: colonne su `group_run_going` (l'organizzatore ne
+resterebbe fuori); l'arrivo dalla posizione del telefono (dati di dove si
+è, già della mappa Live); una push a ogni cambio o a tutti quando
+l'organizzatore è in ritardo (rumore nell'ora prima dell'uscita); tenere
+gli stati dopo l'uscita (porterebbe a statistiche dei ritardi, fuori da
+`GRUPPI.md` §13).
+
+**Conseguenze**: una migrazione e un passo del server col sì dell'utente;
+pochi ganci in `group_runs.py` dopo 610 B2, 612 B, 616 B e 626 A; un tipo
+di push in `push.py`; un OTA per l'app; un paragrafo nuovo
+dell'informativa nelle cinque lingue; una rilettura indipendente del
+Coordinatore prima di armare A.
 
 ## ADR-0388, precisazione (TASK-617) — Il libretto di volo dai numeri che l'API dà già
 

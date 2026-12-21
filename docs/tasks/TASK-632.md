@@ -1,14 +1,15 @@
 # TASK-632 — «On my way»: chi sta arrivando il giorno dell'uscita
 
-**Stato**: In corso · parte 0 (solo documenti) aperta il 2026-12-21: domande
-di prodotto all'utente una per volta, poi testi e frase della privacy nelle
-cinque lingue. Il codice dopo TASK-626 (e 610 B2, 612 B, 616 B) in `main` e
-col via del Coordinatore sulla lista dei file; prima di armare A il
-Coordinatore fa una rilettura indipendente (strada nuova del server).
+**Stato**: In corso · parte 0 (solo documenti) chiusa il 2026-12-21: le sei
+scelte dell'utente, i testi e la frase della privacy approvati sono scritti
+qui; prossimo: la parte A (server, migrazione 0130) dopo TASK-610 B2,
+TASK-612 B, TASK-616 B e TASK-626 A in `main` e col via del Coordinatore
+sulla lista dei file; prima di armare A il Coordinatore fa una rilettura
+indipendente (strada nuova del server).
 **Fase**: 5 · **Branch**: `docs/TASK-632-part-0` (spinto senza PR, nel lotto
 del Coordinatore)
-**ADR**: ADR-0480 (riservata dal Coordinatore, fork 7, 2026-12-21; si scrive
-a parte 0 chiusa) · **Migrazione**: `0130_group_run_arrivals.sql` per la
+**ADR**: ADR-0480 (accettata il 2026-12-21; numero dal Coordinatore, fork 7,
+2026-12-21) · **Migrazione**: `0130_group_run_arrivals.sql` per la
 parte A, solo additiva (riservata dal Coordinatore, 2026-12-21)
 **Rimanda a**: TASK-309 (le corse di gruppo, `EVENTI.md` §6, §8), TASK-495 /
 ADR-0402 (gruppi e uscite di gruppo, `GRUPPI.md` §6, §8, §11, §13), TASK-610,
@@ -208,7 +209,7 @@ Testi e frase della privacy: nella tabella a cinque colonne dopo D1–D6.
 
 ## Testi da approvare (en / it / de / fr / es)
 
-Proposti il 2026-12-21, dopo D1–D6. Il francese col «tu» (TASK-590 B1);
+Proposti e approvati il 2026-12-21, dopo D1–D6. Il francese col «tu» (TASK-590 B1);
 «Organiser» come oggi senza genere («Organizza», «Organisiert»). Il bottone
 parla in prima persona, lo stato accanto al nome in terza.
 
@@ -319,6 +320,10 @@ corse di gruppo senza gruppo (D1): dice «group outing or group run».
   uscite del gruppo si cancellano in `cancel_outings_of`; fine uscita
   (`OVER_AFTER`) → l'orologio li cancella tutti. **Nessuna push in più** in
   nessuno di questi casi.
+- **Testi e privacy** (2026-12-21, «Sì, approvo»): la tabella «Testi da
+  approvare» (compreso il testo della push) e il paragrafo della privacy
+  nelle cinque lingue, così come sono qui. La privacy va nel turno privacy
+  del Coordinatore, online prima dell'OTA che accende (parte C).
 
 ## Fuori da questa versione
 

@@ -280,3 +280,11 @@ e `site/` non nominano più concorsi in nessuna lingua: la frase della
 privacy è già a posto. Restano solo il passo `close` sul server e lo sguardo
 dell'utente agli eventi in App Store Connect («Animals») e al questionario
 di Google Play.
+
+**Concorso chiuso sul server (2026-12-22)** — riferito dal Coordinatore,
+col «Sì, chiudilo» dell'utente dato nella sua sessione: `close --dry-run`
+(«would close 352727ce-8d13-4d9b-a166-cff714aa85bd without a winner»), poi
+`close` («closed 352727ce-… without a winner», exit 0); dopo, `standings`
+risponde «no contest is open». Nessun vincitore, nessuna notifica. Di
+questo task resta solo lo sguardo dell'utente agli store (evento «Animals»
+in App Store Connect, questionario dei contenuti su Google Play).

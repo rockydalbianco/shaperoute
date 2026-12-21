@@ -91,10 +91,10 @@ Al massimo 5 righe per task: stato, «File toccati» occupati adesso (branch o
 PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 
 - **TASK-578 — I concorsi fuori dall'app** · riaperto il 2026-12-22: il
-  concorso di novembre sul server si chiude (scelta dell'utente del 12-22,
-  passo del Coordinatore col suo sì); la privacy di app e sito non nomina
-  più i concorsi (verificato). Resta poi lo sguardo dell'utente agli eventi
-  in App Store Connect e Play. File: — · `tasks/TASK-578.md`
+  concorso di novembre è chiuso sul server (Coordinatore, 12-22, senza
+  vincitore né notifiche); la privacy non nomina più i concorsi. Resta solo
+  lo sguardo dell'utente agli eventi in App Store Connect e al questionario
+  di Google Play. File: — · `tasks/TASK-578.md`
 - **TASK-630 — «My setup»: una nota fissa per esercizio della palestra** ·
   nessuna ADR (solo sul telefono, per account); parte 0 chiusa il 2026-12-21;
   A (#2392, riga in «History») in `main` 50f22f2b, spenta. Prossimo: B

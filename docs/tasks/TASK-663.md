@@ -296,6 +296,17 @@ Microfono (`NSMicrophoneUsageDescription`):
 - fr: MuW n'enregistre le son que pendant qu'il filme ton match. Dans toutes les autres activités, il n'écoute jamais : il annonce seulement les indications.
 - es: MuW graba el sonido solo mientras filma tu partido. En las demás actividades nunca escucha: solo te dice las indicaciones.
 
+## Avviso prima di filmare (approvato il 2026-12-22, per A2)
+
+Si vede a ogni partita, prima che la camera parta; un tocco sul pulsante
+fa partire il film.
+
+- en — **Before you film** · You are about to film other people, with sound. Ask everyone on the court first, and check your club's rules. The video stays on your phone. · [They agree, start filming]
+- it — **Prima di filmare** · Stai per filmare altre persone, con l'audio. Chiedi prima a tutti quelli in campo e controlla le regole del tuo circolo. Il video resta sul tuo telefono. · [Sono d'accordo, inizia a filmare]
+- de — **Bevor du filmst** · Du filmst gleich andere Personen, mit Ton. Frag vorher alle auf dem Platz und beachte die Regeln deines Clubs. Das Video bleibt auf deinem Handy. · [Alle einverstanden, Aufnahme starten]
+- fr — **Avant de filmer** · Tu vas filmer d'autres personnes, avec le son. Demande d'abord à tous ceux qui sont sur le court et vérifie les règles de ton club. La vidéo reste sur ton téléphone. · [Ils sont d'accord, commencer à filmer]
+- es — **Antes de grabar** · Vas a grabar a otras personas, con sonido. Pregunta antes a todos los que están en la pista y revisa las normas de tu club. El vídeo se queda en tu teléfono. · [Están de acuerdo, empezar a grabar]
+
 ## Scelte di prodotto (dell'utente, una per volta)
 
 Le «proposte» sono previsioni: nessun codice parte da una previsione.
@@ -308,7 +319,7 @@ Le «proposte» sono previsioni: nessun codice parte da una previsione.
 | 4 | Diretta: video o solo punteggio all'inizio | solo punteggio | parte B = punteggio; il video segue TASK-667 / ADR-0486 (link esterno) |
 | 5 | Chi vede la diretta | chi segui e il gruppo, non tutti | per il video: TASK-667 / ADR-0486; per il punteggio (parte B): da chiedere |
 | 6 | Il video registrato si può pubblicare nel Feed | sì, solo spezzoni corti, con la dichiarazione di consenso | — |
-| 7 | Consenso di chi è ripreso | avviso prima di filmare + dichiarazione prima di pubblicare | — |
+| 7 | Consenso di chi è ripreso | avviso prima di filmare + dichiarazione prima di pubblicare | **«Sì, va bene»** (2026-12-22) all'avviso prima di filmare: a ogni partita, un tocco per partire, testi sotto («Avviso prima di filmare»). La parte sulla pubblicazione resta da chiedere con la scelta 6 |
 | 8 | Audio | no | **«Con audio»** (2026-12-22): il video si registra con l'audio → permesso microfono, e le voci di altri entrano nella riga di privacy e nel consenso (scelta 7) |
 | 9 | Solo tennis o anche padel / basket | tennis e padel | **«Sì, tennis e padel»** (2026-12-22); la prova «palla fuori» (C) parte dal tennis |
 | 10 | Android | dopo iPhone | **«Insieme ad Android»** (2026-12-22): la parte A esce su iPhone e Android insieme |

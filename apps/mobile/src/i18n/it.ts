@@ -5632,4 +5632,19 @@ export const IT: Table = {
   "Delete this measurement?": "Eliminare questa misura?",
   "{value}, {change} since the first": "{value}, {change} dalla prima",
   // end of TASK-624 B
+  // TASK-610 B2: the outings of a group that repeat
+  Repeats: "Si ripete",
+  "Every {weekday} · {time}": "Ogni {weekday} · {time}",
+  "Every other {weekday} · {time}": "Un {weekday} sì e uno no · {time}",
+  "Only this date": "Solo questa data",
+  "This and the next dates": "Questa e le prossime",
+  "Which dates?": "Quali date?",
+  "Stop repeating": "Non ripetere più",
+  "Stop repeating {title}? The next dates are cancelled and whoever is going is told.":
+    "Non ripetere più {title}? Le prossime date si annullano e chi va riceve un avviso.",
+  "You can have 3 repeating outings at most.":
+    "Puoi avere al più 3 uscite che si ripetono.",
+  "A group can have 5 repeating outings at most.":
+    "Un gruppo può avere al più 5 uscite che si ripetono.",
+  // end of TASK-610 B2
 };

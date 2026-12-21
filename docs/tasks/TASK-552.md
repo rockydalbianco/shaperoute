@@ -2740,9 +2740,12 @@ apps/mobile/src/pitchDraw/*.test.ts(x)                 (nuovi)
   `out/TASK-552-I/digits_sheet.py` (W = 0,6; GAP = 0,35).
 - Dove si riparte: da questa sezione e da `out/TASK-552-I/RISULTATI.md`;
   la sessione del banco è chiusa il 2026-12-17.
-- I1 **in main** (#2393, 64a502bc, 2026-12-21). I2: lista mandata al
-  Coordinatore il 2026-12-22, si parte al suo via (ramo
-  `feat/TASK-552-i2-pitch-shape-api` da main); poi I3; la prova sul telefono;
+- I1 **in main** (#2393, 64a502bc, 2026-12-21). I2 = **PR #2411** (testa
+  0e87ea04, 2026-12-22): POST /pitch-shape, 422 `shape_not_drawable` (non
+  `pitch_too_small`: niente schemas.py), tetto 2 s → 503; fixture anche
+  `pitch-shape-request.json`. A CI verde vale «pronta»; revisione
+  indipendente del Coordinatore prima del merge; sul server col passo 54
+  o 55. Poi I3 (lista al Coordinatore, testi in cinque lingue all'utente); la prova sul telefono;
   l'accensione col sì dell'utente.
 
 ### Il campo piccolo: basket, tennis e padel (J, 2026-12-17)

@@ -1120,6 +1120,15 @@ export interface PublicProfile {
    */
   plays_matches?: boolean | null;
   /**
+   * To its owner, for an app that says READS_COURT_BADGES: the sports of
+   * the matches it recorded, published or not, in the order of
+   * MATCH_SPORT_NAMES (TASK-552 part G4): its own «Badges» shows the badges
+   * of each. With READS_GOLF_BADGES `golf` last when it recorded a round
+   * (TASK-552 part G5). Missing for anyone else, without either read, and
+   * from an older API.
+   */
+  match_sports?: PlayedSportName[] | null;
+  /**
    * The personal bests (TASK-368, ADR-0312): on foot, then by bike, by
    * distance; only the distances it has a best of. Missing from an API
    * older than TASK-368.
@@ -1219,11 +1228,13 @@ export const WHEELCHAIR_BEST_DISTANCES = ["1k", "5k"] as const;
  */
 export interface PersonalBest {
   /** A gravel or an MTB ride's bests are their own (TASK-378, ADR-0322), a
-   * skate's (TASK-380, ADR-0324) and a wheelchair's (TASK-414, ADR-0343). */
+   * skate's (TASK-380, ADR-0324) and a wheelchair's (TASK-414, ADR-0343),
+   * an e-bike ride's too (TASK-605, ADR-0471). */
   sport:
     | "running"
     | "cycling"
     | "gravel_biking"
+    | "e_biking"
     | "mountain_biking"
     | "inline_skating"
     | "wheelchair";
@@ -1246,7 +1257,13 @@ export interface PersonalBest {
  * drawing of 30 km or more, of runs recorded by the app. Then those of a
  * match of football or five-a-side (TASK-552 part G3): the first match, ten
  * and fifty matches, the first goal, a hat-trick (3 goals in one match) and
- * 10 km in a match outdoors. An app ignores a badge it does not know.
+ * 10 km in a match outdoors. Then those of basketball, tennis and padel
+ * (TASK-552 part G4), only for an app that says READS_COURT_BADGES: 20
+ * points in a match, the first three-pointer, the first set won and ten
+ * aces. Then those of golf (TASK-552 part G5), only for an app that says
+ * READS_GOLF_BADGES: the first par and the first birdie on any hole, a
+ * round of 18 holes under 100 and under 90 strokes. An app ignores a badge
+ * it does not know.
  */
 export const PROFILE_BADGES = [
   "first_drawing",
@@ -1258,6 +1275,14 @@ export const PROFILE_BADGES = [
   "first_goal",
   "hat_trick",
   "ten_km_match",
+  "twenty_points",
+  "first_three",
+  "first_set",
+  "ten_aces",
+  "first_par",
+  "first_birdie",
+  "under_hundred",
+  "under_ninety",
 ] as const;
 
 /** The badges of a match (TASK-552 part G3): its own «Badges» shows them
@@ -1274,6 +1299,78 @@ export type MatchBadge = (typeof MATCH_BADGES)[number];
 
 /** «10 km in a match», as the API counts it (badges.py): outdoors only. */
 export const LONG_MATCH_M = 10_000;
+
+/** The badges of a match of football or five-a-side alone (TASK-552 G4). */
+export const FOOTBALL_BADGES = [
+  "first_goal",
+  "hat_trick",
+  "ten_km_match",
+] as const satisfies readonly ProfileBadge[];
+
+/** The badges of the matches of every sport (TASK-552 G4): with
+ * READS_COURT_BADGES they count the five sports, without them football and
+ * five-a-side. */
+export const ANY_MATCH_BADGES = [
+  "first_match",
+  "ten_matches",
+  "fifty_matches",
+] as const satisfies readonly ProfileBadge[];
+
+/** The badges of basketball (TASK-552 part G4). */
+export const BASKETBALL_BADGES = [
+  "twenty_points",
+  "first_three",
+] as const satisfies readonly ProfileBadge[];
+
+/** The badges of tennis and padel (TASK-552 part G4). */
+export const RACKET_BADGES = [
+  "first_set",
+  "ten_aces",
+] as const satisfies readonly ProfileBadge[];
+
+/** «20 points in a match» and «10 aces», as the API counts them
+ * (badges.py): the player's own points in one match; the aces of all the
+ * matches. */
+export const TWENTY_POINTS = 20;
+export const TEN_ACES = 10;
+
+/** The sports of a match, in the order of `match_sports`. */
+export const MATCH_SPORT_NAMES = [
+  "football",
+  "futsal",
+  "basketball",
+  "tennis",
+  "padel",
+] as const;
+export type MatchSportName = (typeof MATCH_SPORT_NAMES)[number];
+
+/** What an app says in X-MuW-Reads to receive the badges of basketball,
+ * tennis and padel and `match_sports` (TASK-552 part G4). Not a kind of
+ * run: an API of before leaves it out as every value it does not know. */
+export const READS_COURT_BADGES = "court_badges";
+
+/** The badges of golf (TASK-552 part G5). */
+export const GOLF_BADGES = [
+  "first_par",
+  "first_birdie",
+  "under_hundred",
+  "under_ninety",
+] as const satisfies readonly ProfileBadge[];
+
+/** «Under 100» and «under 90», as the API counts them (badges.py): the
+ * strokes of a round of 18 holes, all played. */
+export const ROUND_HOLES = 18;
+export const UNDER_100 = 100;
+export const UNDER_90 = 90;
+
+/** The sports `match_sports` may say: those of a match, then golf with
+ * READS_GOLF_BADGES (TASK-552 part G5). */
+export const PLAYED_SPORT_NAMES = [...MATCH_SPORT_NAMES, "golf"] as const;
+export type PlayedSportName = (typeof PLAYED_SPORT_NAMES)[number];
+
+/** What an app says in X-MuW-Reads to receive the badges of golf, a round
+ * counted as a match and `golf` in `match_sports` (TASK-552 part G5). */
+export const READS_GOLF_BADGES = "golf_badges";
 export type ProfileBadge = (typeof PROFILE_BADGES)[number];
 
 /**
@@ -1585,6 +1682,15 @@ interface DrawingFields {
    * then, on one's own post too. Missing from an API before it: no link.
    */
   linkable?: boolean;
+  /**
+   * Its owner leaves «Links to my posts» on and the drawing is not hidden
+   * (TASK-482 part E, ADR-0391): the app offers «Share link» to everyone
+   * who sees it, on a «Followers» post and on one with no line too, and the
+   * link opens the post in the app for whoever may see it there. The page
+   * of the link still goes by `linkable` alone. Missing from an API before
+   * it: only `linkable` says there is a link.
+   */
+  post_links_on?: boolean;
   /**
    * Other members who see the drawing may make a photo with its line, its
    * owner's username, the distance and the time, and share it outside the
@@ -3277,7 +3383,8 @@ export interface PostLink {
 /**
  * GET and PUT /me/post-links: «Links to my posts», on from the start. Off,
  * no link to the account's drawings works, its owner's own included, and
- * none of them is `linkable`.
+ * none of them is `linkable`, nor `post_links_on` (TASK-482 part E): no
+ * «Share link» in the app either, for anyone.
  */
 export interface PostLinksSwitch {
   post_links: boolean;
@@ -3578,6 +3685,7 @@ export * from "./poolSwim.ts";
 export * from "./match.ts";
 export * from "./indoorMatch.ts";
 export * from "./matchPost.ts";
+export * from "./courtMatchPost.ts";
 export * from "./stretchSession.ts";
 export * from "./activityCalendar.ts";
 export * from "./flightBests.ts";
@@ -3721,3 +3829,4 @@ export * from "./groupChat.ts";
 export * from "./flyingSites.ts";
 export * from "./waterSportSpots.ts";
 export * from "./yogaClasses.ts";
+export * from "./groupRunAttended.ts";

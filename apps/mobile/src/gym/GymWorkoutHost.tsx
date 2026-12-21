@@ -18,6 +18,7 @@ import {
 import { useGymOutbox } from "./useGymOutbox";
 import { useSignUpAside } from "./useSignUpAside";
 import { useWorkout } from "./useWorkout";
+import { useWorkoutMinimized } from "./useWorkoutMinimized";
 import { savable, type Workout } from "./workout";
 import { WorkoutScreen } from "./WorkoutScreen";
 
@@ -50,6 +51,8 @@ export function GymWorkoutHost({ fetchFn }: { fetchFn?: typeof fetch } = {}) {
   const { workout } = useWorkout();
   const { save } = useGymOutbox(fetchFn);
   const { aside, signIn } = useSignUpAside();
+  // Made small (TASK-633): the app shows, `WorkoutBar` stands for it.
+  const small = useWorkoutMinimized(workout);
   const key = workout?.key ?? null;
   const step = useStretchStep(key);
   // The workout as last seen: the reminder is asked as it ends here, not for
@@ -110,7 +113,7 @@ export function GymWorkoutHost({ fetchFn }: { fetchFn?: typeof fetch } = {}) {
   }
   return (
     <Modal
-      visible={!aside}
+      visible={!aside && !small}
       animationType="slide"
       statusBarTranslucent
       onRequestClose={() => {}}

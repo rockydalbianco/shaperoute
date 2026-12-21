@@ -27,6 +27,7 @@ import {
 import { Glass } from "../ui/Glass";
 import { Tap } from "../ui/Tap";
 import type { LiveMapBox } from "./liveMapApi";
+import { CheerButton } from "../cheers/CheerButton";
 import { LiveMapCard } from "./LiveMapCard";
 import {
   buildLiveMapPage,
@@ -260,6 +261,13 @@ export function LiveMapPage({
               onMessage === undefined ? undefined : () => onMessage(dot.person)
             }
             onProfile={() => onProfile(dot.person)}
+            cheer={
+              <CheerButton
+                key={dot.person.public_id}
+                api={api}
+                publicId={dot.person.public_id}
+              />
+            }
           />
         </View>
       )}
@@ -269,6 +277,7 @@ export function LiveMapPage({
           apiUrl={apiUrl}
           token={token}
           name={watching.person.username}
+          cheerTo={watching.person.public_id}
           onClose={() => setWatching(null)}
           fetchFn={fetchFn}
           apiKey={apiKey}

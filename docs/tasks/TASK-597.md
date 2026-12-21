@@ -727,4 +727,40 @@ del simulatore che hanno la `0122` di prima vanno ricreati.
 alle domande 1–3 qui sopra, e con un passo server col suo sì dato al
 Coordinatore.
 
+### Note della rilettura di #2361 (A4, 2026-12-21)
+
+Rapporto: `out/coordinatore/review-2361.md`: **non blocca**, le cinque
+condizioni del via reggono. Corretti in A4:
+
+- (a) la push «… ti chiede di fare da contatto» ha la chiave della
+  coppia proprietario+persona, non della riga: togliere e riaggiungere
+  non fa suonare di nuovo entro il giorno del pusher, e nel campanello
+  resta una riga sola;
+- (b) la mail «added you» ha una Idempotency-Key per riga: un
+  indirizzo tolto e riaggiunto riceve il link della riga nuova;
+- (4) chi è già stato avvisato riceve la push «… sta bene» anche se
+  nel frattempo è stato tolto dai contatti, come per email.
+
+**Seguito di A4** (prima di `SWITCHED_ON`, in una parte piccola):
+
+1. **Un rifiuto si deduce.** Riaggiungere una persona che ha rifiutato
+   risponde 200 `pending`, ma la lista non la mostra e `arm` dà 404
+   invece di 422 `CONTACT_PENDING`. Proposta: la riga rifiutata si
+   mostra come `pending` (senza push) e `arm` dà 422 anche per lei.
+2. **Chi ha accettato non può ritirare il consenso.** Un indirizzo ha
+   il link di stop; una persona su MuW può solo bloccare. Proposta:
+   `decline` anche dopo l'accettazione («Smetti di fare da contatto»).
+   È anche una scelta di prodotto (cosa vede chi smette): va
+   all'utente con i testi della parte C.
+3. **Un invito email non si rimanda.** Dopo 14 giorni il link scade, e
+   più di `NOTICES_PER_ADDRESS` (2) aggiunte al giorno non scrivono:
+   la riga resta in attesa senza link valido. Proposta: «rimanda
+   l'invito» nella parte C, con un suo limite.
+
+Minori, da ricordare: le righe del campanello restano 90 giorni anche
+dopo che il contatto è stato tolto; `_OVER_THE_CAP` senza indice su
+`told_at` (un indice parziale quando cresce); i contatti creati prima
+della `0123` diventano in attesa: controllarlo sui database del
+simulatore prima dell'accensione.
+
 ## Esito

@@ -1304,6 +1304,8 @@ export const ES: Table = {
   // TASK-511: the summary at the end of a workout
   "No sets logged": "Ninguna serie anotada",
   "{load} lifted": "{load} levantados",
+  // TASK-620: the gym post in the Feed
+  Lifted: "Levantados",
   // src/gym/ (TASK-385 part B), approved on 2026-11-04
   "Start workout": "Empezar entrenamiento",
   "No route in the gym: MuW times your workout.":
@@ -5426,4 +5428,197 @@ export const ES: Table = {
   "Send my landing spot": "Enviar mi punto de aterrizaje",
   "Landed at {time}, I'm here: {link}": "Aterrizaje a las {time}, estoy aquí: {link}",
   // end of TASK-615
+  // TASK-552 G4: the badges of basketball, tennis and padel
+  "20 points in a match": "20 puntos en un partido",
+  "First three-pointer": "Primer triple",
+  "First set won": "Primer set ganado",
+  "10 aces": "10 aces",
+  "Publish a basketball match with 20 points of yours.":
+    "Publica un partido de baloncesto con 20 puntos tuyos.",
+  "Publish a basketball match with a three-pointer of yours.":
+    "Publica un partido de baloncesto con un triple tuyo.",
+  "Publish a tennis or padel match with a set won.":
+    "Publica un partido de tenis o pádel con un set ganado.",
+  "Publish tennis or padel matches with 10 aces of yours in all.":
+    "Publica partidos de tenis o pádel con 10 aces tuyos en total.",
+  // end of TASK-552 G4
+  // TASK-552 C4: the golf round (Annex A and the new texts, the user's
+  // yes of 2026-12-17).
+  "18 holes": "18 hoyos",
+  "9 holes": "9 hoyos",
+  "Average to par": "Media sobre el par",
+  "Back of the green": "Detrás",
+  "Best round": "Mejor recorrido",
+  "Birdies or better": "Birdies o mejor",
+  Bogeys: "Bogeys",
+  "Double bogeys or worse": "Dobles bogeys o peor",
+  "Even par": "Al par",
+  "Fairway hit": "Calle acertada",
+  "Fairway missed": "Calle fallada",
+  Front: "Delante",
+  "Hole {number}": "Hoyo {number}",
+  "Holes played": "Hoyos jugados",
+  "Last round": "Último recorrido",
+  Middle: "Centro",
+  "Next hole": "Hoyo siguiente",
+  "No course found nearby": "No hay ningún campo cerca",
+  "Par {number}": "Par {number}",
+  Pars: "Pares",
+  "Previous hole": "Hoyo anterior",
+  Putt: "Putt",
+  Putts: "Putts",
+  Rounds: "Recorridos",
+  "Rounds played": "Recorridos jugados",
+  Scorecard: "Tarjeta",
+  "Set the par": "Fijar el par",
+  Stroke: "Golpe",
+  Strokes: "Golpes",
+  "To the green": "Al green",
+  // end of TASK-552 C4
+  // TASK-605 A2: the e-bike, «E-bike» in every language (the user's choice 2)
+  "E-bike": "E-bike",
+  // end of TASK-605 A2
+  // TASK-603-C2: the bike on the FTP in «Ready today?» (texts to approve
+  // with the screens).
+  "{reps} × {minutes} min at {low}–{high} W, {rest} min easy between":
+    "{reps} × {minutes} min a {low}–{high} W, {rest} min suave entre series",
+  "{reps} × {minutes} min hard but steady, {rest} min easy between":
+    "{reps} × {minutes} min duro pero constante, {rest} min suave entre series",
+  "{minutes} min easy at {low}–{high} W": "{minutes} min suave a {low}–{high} W",
+  "Your FTP": "Tu FTP",
+  "My FTP": "Mi FTP",
+  "20-minute average": "Media de 20 minutos",
+  "MuW takes {percent}% of it as your FTP.": "MuW toma el {percent} % como tu FTP.",
+  "Without it, the bike session goes by feel.":
+    "Sin él, la sesión en bici va por sensaciones.",
+  "Enter an FTP between {min} and {max} W.": "Escribe un FTP entre {min} y {max} W.",
+  // end of TASK-603-C2
+  // TASK-622 A: the sunset in «Ready to fly» (texts approved 2026-12-18)
+  "Sunset {time}": "Puesta de sol {time}",
+  "Civil dusk {time}": "Fin del crepúsculo {time}",
+  // end of TASK-622 A
+  // TASK-623 A: the plates per side of the barbell (texts approved 2026-12-18)
+  "Per side: {plates}": "Por lado: {plates}",
+  "Just the bar": "Solo la barra",
+  "Bar and plates": "Barra y discos",
+  Bar: "Barra",
+  "Plates you have": "Tus discos",
+  "Change bar and plates": "Cambiar barra y discos",
+  // end of TASK-623 A
+  // TASK-622 B: the «To sunset» widget of the flight screen (approved 2026-12-18)
+  "To sunset": "Hasta la puesta",
+  // end of TASK-622 B
+  // TASK-612 B: «Who was there» on a group outing (texts approved 2026-12-16)
+  "Who was there": "Quién estuvo",
+  "{count} were there": "Estuvieron {count}",
+  "1 was there": "Estuvo 1 persona",
+  "Was this the outing?": "¿Era esta la salida?",
+  "The members of {group} will see your name, your photo and this activity's sport, distance and line on the outing. Never your times or pace.":
+    "Los miembros de {group} verán tu nombre, tu foto y el deporte, la distancia y la línea de esta actividad en la salida. Nunca tus tiempos ni tu ritmo.",
+  "I was there": "Yo estuve",
+  "Choose your activity": "Elige tu actividad",
+  "None of your activities fits this outing's day and place.":
+    "Ninguna de tus actividades encaja con el día y el lugar de la salida.",
+  "This activity doesn't fit the outing's day and place.":
+    "Esta actividad no encaja con el día y el lugar de la salida.",
+  "This activity is already on another outing.":
+    "Esta actividad ya está en otra salida.",
+  "Nobody has added an activity yet.": "Nadie ha añadido aún una actividad.",
+  "Remove my activity": "Quitar mi actividad",
+  "Remove your activity from {title}? The members won't see it here any more.":
+    "¿Quitar tu actividad de {title}? Los miembros ya no la verán aquí.",
+  "Remove from the outing": "Quitar de la salida",
+  "Remove {name}'s activity from {title}?":
+    "¿Quitar la actividad de {name} de {title}?",
+  // end of TASK-612 B
+  // TASK-617: src/air/LogbookCard.tsx, LogbookSums.tsx, LogbookPage.tsx
+  Logbook: "Libro de vuelo",
+  "This year": "Este año",
+  "In total": "En total",
+  "{count} flight": "{count} vuelo",
+  "{count} flights": "{count} vuelos",
+  "No flights yet": "Aún no hay vuelos",
+  "Partial: your first {count} activities only":
+    "Parcial: solo tus primeras {count} actividades",
+  "By year": "Por año",
+  Wings: "Velas",
+  "No wing": "Sin vela",
+  "Hours of a wing count every flight it is linked to in your gear.":
+    "Las horas de una vela cuentan cada vuelo al que está vinculada en tu equipo.",
+  "Show all takeoffs": "Ver todos los despegues",
+  // The CSV's headings: src/air/logbookExport.ts
+  "Export CSV": "Exportar CSV",
+  Date: "Fecha",
+  "Takeoff time": "Hora de despegue",
+  Wing: "Vela",
+  // end of TASK-617
+  // TASK-633: src/gym/WorkoutBar.tsx, WorkoutScreen.tsx (approved 2026-12-21)
+  "Minimize workout": "Minimizar entrenamiento",
+  "Back to workout": "Volver al entrenamiento",
+  // end of TASK-633
+  // TASK-592 E1: the cheer from the Live map (texts approved 2026-12-08 and 2026-12-20)
+  Cheer: "Animar",
+  "Bravo!": "¡Bravo!",
+  "Go!": "¡Vamos!",
+  "Cheer sent": "Ánimo enviado",
+  "You can cheer again in {minutes} min": "Podrás volver a animar en {minutes} min",
+  // end of TASK-592 E1
+
+  // TASK-628: src/air/preflight.ts, PreflightRow.tsx, PreflightSheet.tsx
+  "Pre-flight check": "Revisión prevuelo",
+  "Your own list. MuW does not check your gear.":
+    "Tu propia lista. MuW no revisa tu equipo.",
+  "Leg and chest straps closed": "Perneras y ventral cerradas",
+  "Carabiners locked": "Mosquetones cerrados",
+  "Reserve handle and pin in place": "Asa y pasador del reserva en su sitio",
+  "Helmet strapped": "Casco abrochado",
+  "Lines clear, risers untwisted": "Líneas libres, bandas sin cruzar",
+  "Radio on": "Radio encendida",
+  // Part B: src/air/PreflightSheet.tsx
+  "Add an item": "Añadir un punto",
+  "New item": "Nuevo punto",
+  // end of TASK-628
+  // TASK-630: «My setup», a note per gym exercise (texts approved 2026-12-21)
+  "My setup": "Mis ajustes",
+  "Change my setup": "Cambiar mis ajustes",
+  "e.g. Seat 4 · narrow grip": "p. ej. Asiento 4 · agarre estrecho",
+  // end of TASK-630
+  // TASK-614: recent foods and same as yesterday in the diary
+  Recent: "Recientes",
+  "Same as yesterday": "Como ayer",
+  "Same as the day before": "Como el día anterior",
+  "Add {food}, {grams} g, {kcal}": "Añadir {food}, {grams} g, {kcal}",
+  "{meal}: same as yesterday": "{meal}: como ayer",
+  "{meal}: same as the day before": "{meal}: como el día anterior",
+  // end of TASK-614
+  // TASK-552 G5: the badges of golf (the user's yes of 2026-12-16)
+  "First par": "Primer par",
+  "First birdie": "Primer birdie",
+  "Under 100": "Menos de 100",
+  "Under 90": "Menos de 90",
+  "Publish a round of golf with a hole at par or better.":
+    "Publica una vuelta de golf con un hoyo al par o mejor.",
+  "Publish a round of golf with a hole under par.":
+    "Publica una vuelta de golf con un hoyo bajo par.",
+  "Publish a full round of 18 holes in fewer than 100 strokes.":
+    "Publica una vuelta completa de 18 hoyos en menos de 100 golpes.",
+  "Publish a full round of 18 holes in fewer than 90 strokes.":
+    "Publica una vuelta completa de 18 hoyos en menos de 90 golpes.",
+  // end of TASK-552 G5
+  // TASK-625 B: «My thermals» on the flight map, src/air/FlightMap.tsx,
+  // useMyThermals.ts (texts approved 2026-12-21)
+  "Show my thermals": "Mostrar mis térmicas",
+  "Hide my thermals": "Ocultar mis térmicas",
+  "up to {altitude}": "hasta {altitude}",
+  "last {date}": "última {date}",
+  // end of TASK-625 B
+  // TASK-637: the shopping list of «My plan» (texts approved 2026-12-21)
+  "Shopping list": "Lista de la compra",
+  "Whole week": "Toda la semana",
+  "From today": "Desde hoy",
+  "Nothing to buy: your plan is empty.": "Nada que comprar: tu plan está vacío.",
+  "Nothing to buy from today to Sunday.": "Nada que comprar de hoy al domingo.",
+  "Added up from your plan as you wrote it. Ticks clear on Monday.":
+    "Sumado de tu plan, tal como lo escribiste. Las marcas se borran el lunes.",
+  // end of TASK-637
 };

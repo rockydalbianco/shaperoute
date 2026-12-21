@@ -48,6 +48,7 @@ import { PlayRow } from "./src/game/PlayRow";
 import { onOpenPlay } from "./src/game/unlocks";
 import { useRecordAsked } from "./src/groupRuns/recordDoor";
 import { GymWorkoutHost } from "./src/gym/GymWorkoutHost";
+import { WorkoutBar } from "./src/gym/WorkoutBar";
 import type { DayShape } from "./src/gym/shapePlan";
 import { IndoorMatchHost } from "./src/match/IndoorMatchHost";
 import { useIndoorHandover } from "./src/match/useIndoorHandover";
@@ -262,6 +263,10 @@ import { StretchToday } from "./src/stretch/StretchToday";
 import { YogaPractice } from "./src/yoga/YogaPractice";
 import { YogaTabIcon } from "./src/yoga/YogaTabIcon";
 import { YogaToday } from "./src/yoga/YogaToday";
+import { GolfPage } from "./src/golf/GolfPage";
+import { GolfTabIcon } from "./src/golf/GolfTabIcon";
+import { GolfToday } from "./src/golf/GolfToday";
+import { isGolfRound } from "./src/golf/golfMode";
 import { BasketPage } from "./src/match/BasketPage";
 import { BasketToday } from "./src/match/BasketToday";
 import { TennisPage } from "./src/match/TennisPage";
@@ -546,6 +551,9 @@ function MuW() {
   // D2b, H2b).
   const matchesSport =
     mode === "matches" && isMatchesModeSport(barSport) ? barSport : null;
+  // Golf in the same mode while its rounds are on (part C4): «Today» and
+  // «Rounds».
+  const golfMode = mode === "matches" && isGolfRound(barSport);
   const pages: readonly Screen[] = barPagesOf(barSport);
   useEffect(() => {
     void refreshGameCatalog(API_URL);
@@ -2651,8 +2659,34 @@ function MuW() {
                     },
               // The football and five-a-side mode's own pages (TASK-552 part
               // B4b, ADR-0436): only while MATCHES_ON puts the sport in it.
-              matches:
-                matchesSport === null
+              matches: golfMode
+                ? {
+                    choose: {
+                      title: t("Today"),
+                      label: t("Today"),
+                      face: (selected) => (
+                        <GolfTabIcon name="today" selected={selected} />
+                      ),
+                      render: () => (
+                        <GolfToday
+                          onRecord={() => {
+                            Keyboard.dismiss();
+                            setScreen("run");
+                          }}
+                        />
+                      ),
+                    },
+                    matches: {
+                      title: t("Rounds"),
+                      label: t("Rounds"),
+                      face: (selected) => (
+                        <GolfTabIcon name="rounds" selected={selected} />
+                      ),
+                      lazy: true,
+                      render: () => <GolfPage />,
+                    },
+                  }
+                : matchesSport === null
                   ? undefined
                   : {
                       choose: {
@@ -2762,6 +2796,8 @@ function MuW() {
           B), over everything until saved. Out of the map's card, which has
           nothing while «Draw» shows: «Start workout» there opened nothing. */}
       <GymWorkoutHost />
+      {/* That workout made small, a bar over the app (TASK-633). */}
+      <WorkoutBar />
       {/* A stretching session of the sport «Stretching» (TASK-475 part B). */}
       <StretchSessionHost />
       <PoolSwimHost />

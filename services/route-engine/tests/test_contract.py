@@ -52,6 +52,9 @@ ROTATION = {"rotation_deg"}
 # for, and the laps and turns it answers.
 LAPS = {"laps"}
 SWIM = {"laps", "lap_m", "turns"}
+# Added by TASK-601 part B1 (ADR-0467), optional too: the roads a request
+# prefers; the fixtures written before are what an older app sends.
+PREFER = {"prefer"}
 
 
 def test_request_fixtures_are_valid_requests() -> None:
@@ -61,7 +64,7 @@ def test_request_fixtures_are_valid_requests() -> None:
         ("route-request-word.json", "CIAO"),
     ):
         data = _load(name)
-        assert set(data) == _names(RouteRequest) - LAPS - PEN_UP - NEAR
+        assert set(data) == _names(RouteRequest) - LAPS - PEN_UP - NEAR - PREFER
         request = RouteRequest(**{**data, "start": tuple(data["start"])})
         assert request.start == (46.0671, 11.1214)
         assert request.name == drawn
@@ -85,12 +88,12 @@ def test_result_fixtures_have_the_result_fields() -> None:
 
 def test_a_word_with_the_pen_up_and_its_walks_are_in_the_contract() -> None:
     data = _load("route-request-pen-up.json")
-    assert set(data) == _names(RouteRequest) - LAPS - NEAR
+    assert set(data) == _names(RouteRequest) - LAPS - NEAR - PREFER
     request = RouteRequest(**{**data, "start": tuple(data["start"])})
     assert request.pen_up and request.name == "IO"
     # A shape in pieces with the pen up too (TASK-223).
     data = _load("route-request-pen-up-shape.json")
-    assert set(data) == _names(RouteRequest) - LAPS - NEAR
+    assert set(data) == _names(RouteRequest) - LAPS - NEAR - PREFER
     request = RouteRequest(**{**data, "start": tuple(data["start"])})
     assert request.pen_up and request.shape == "smiley"
     data = _load("route-result-pen-up.json")
@@ -139,7 +142,7 @@ def test_shapes_activities_and_limits_match() -> None:
 def test_a_cycling_request_is_a_request_with_the_bike_limits() -> None:
     # TASK-190: the same fields, another activity, within its own limits.
     data = _load("route-request-cycling.json")
-    assert set(data) == _names(RouteRequest) - LAPS - PEN_UP - NEAR
+    assert set(data) == _names(RouteRequest) - LAPS - PEN_UP - NEAR - PREFER
     request = RouteRequest(**{**data, "start": tuple(data["start"])})
     assert request.activity == "cycling"
     low, high = DISTANCE_LIMITS_M["cycling"]
@@ -186,7 +189,7 @@ def test_a_moved_shape_and_its_centre_are_in_the_contract() -> None:
     # TASK-238: on the water, a request may say near where the shape is
     # wanted, and the result says where its centre is.
     data = _load("route-request-paddling-near.json")
-    assert set(data) == _names(RouteRequest) - LAPS
+    assert set(data) == _names(RouteRequest) - LAPS - PREFER
     request = RouteRequest(
         **{**data, "start": tuple(data["start"]), "near": tuple(data["near"])}
     )

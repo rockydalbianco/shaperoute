@@ -39,6 +39,7 @@ test("the limits are whole miles inside today's: 1–13, 7–18, 1–3; a swim's
     wheelchair: [1, 3],
     walking: [1, 18],
     gravel_biking: [7, 18],
+    e_biking: [7, 18],
   });
   expect(distanceLimits("running")).toEqual([1, 13]);
   expect(distanceLimits("running", "km")).toEqual(APP_DISTANCE_LIMITS_KM.running);

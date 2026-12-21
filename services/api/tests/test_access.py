@@ -158,6 +158,23 @@ def test_the_stop_link_of_the_safety_emails_needs_no_key() -> None:
     assert client.get("/safety-email/stop/other").status_code == 401
 
 
+def test_the_accept_link_of_the_safety_emails_needs_no_key() -> None:
+    # The «Accept» of the «… added you» email (TASK-597 part A4): opened
+    # from a mail reader; its signed token is its key.
+    app = FastAPI()
+
+    @app.post("/safety-email/accept")
+    def accept() -> dict[str, str]:
+        return {"page": "done"}
+
+    protect(app, Access(key=KEY), clock=Clock())
+    client = TestClient(app)
+    assert client.post("/safety-email/accept", params={"t": "x"}).json() == {
+        "page": "done"
+    }
+    assert client.post("/safety-email/accept/other").status_code == 401
+
+
 def test_the_gallery_review_link_needs_no_key_and_nothing_else_opens() -> None:
     # The link of the email is opened from a mail reader, with no key: its
     # signed token is its key (gallery_review.py, TASK-596). The key check

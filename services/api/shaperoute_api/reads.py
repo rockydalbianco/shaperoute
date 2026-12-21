@@ -4,6 +4,7 @@ An app says in X-MuW-Reads the kinds it reads besides running, cycling and
 paddling, separated by commas: `swimming`, `hiking`, `mountain_biking`,
 `inline_skating`, `snowshoeing` (TASK-413), `wheelchair` (TASK-414),
 `walking`, `gravel_biking`, `skiing`, `xc_skiing`, `ski_touring` (TASK-415),
+`e_biking` (TASK-605),
 `paragliding` (TASK-305 parts R), `alpinism` (TASK-463), `sailing`,
 `windsurfing`, `kitesurfing`, `surfing` (TASK-533), `football`, `futsal`,
 `basketball`, `golf`, `tennis`, `padel` (TASK-552), `gym`, `stretching`
@@ -18,7 +19,9 @@ padel also `indoor_court` (TASK-552 part D1b); and `photos`
 for a post of photos only, a drawing without a run (TASK-312 part C,
 photo_posts.py), which has no activity; `sleep`, `plans`, `routines` and
 `recipes` for the other posts without a run, each said below; and
-`sail_routes` for a route under sail (TASK-533 G2b), said below. A request
+`sail_routes` for a route under sail (TASK-533 G2b), said below; and
+`court_heat` for the court and the heat map of a match of basketball or
+tennis (TASK-552 part J1), read by court_matches.py alone. A request
 without it comes from a build of before, which reads those three only, each
 with its track. Every list of runs, drawings, routes or group runs leaves
 out what the request does not read; a drawing or a group run it does not
@@ -56,6 +59,8 @@ NEWER_ACTIVITIES: tuple[str, ...] = (
     "wheelchair",
     "walking",
     "gravel_biking",
+    # An e-bike ride (TASK-605), in the same order.
+    "e_biking",
     "skiing",
     "xc_skiing",
     # A day of ski touring (TASK-415), in the same order.

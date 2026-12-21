@@ -77,11 +77,11 @@ test("every page points at files that exist and loads nothing from elsewhere", (
 
 test("the policy is final: its day, no draft notice, nothing left to fill (TASK-237 D, TASK-267 B)", () => {
   const days = {
-    "privacy/index.html": "Last updated: 16 December 2026",
-    "privacy/it/index.html": "Ultimo aggiornamento: 16 dicembre 2026",
-    "privacy/de/index.html": "Zuletzt aktualisiert: 16. Dezember 2026",
-    "privacy/fr/index.html": "Dernière mise à jour : 16 décembre 2026",
-    "privacy/es/index.html": "Última actualización: 16 de diciembre de 2026",
+    "privacy/index.html": "Last updated: 21 December 2026",
+    "privacy/it/index.html": "Ultimo aggiornamento: 21 dicembre 2026",
+    "privacy/de/index.html": "Zuletzt aktualisiert: 21. Dezember 2026",
+    "privacy/fr/index.html": "Dernière mise à jour : 21 décembre 2026",
+    "privacy/es/index.html": "Última actualización: 21 de diciembre de 2026",
   };
   for (const [path, html] of Object.entries(pages)) {
     assert.ok(html.includes(`<p class="legal__updated">${days[path]}</p>`), path);

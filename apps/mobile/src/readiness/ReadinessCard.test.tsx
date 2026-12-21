@@ -10,6 +10,7 @@ import { ReadinessCard, ReadinessCardView } from "./ReadinessCard";
 import { ReadinessPage } from "./ReadinessPage";
 import type { Readiness } from "./readinessScore";
 import { reasonsLine } from "./readinessTexts";
+import type { SessionRow } from "./sessionRules";
 import type { ReadinessData } from "./useReadiness";
 
 jest.mock(
@@ -138,6 +139,24 @@ describe("ReadinessPage", () => {
     );
     expect(screen.getByText("Ready to train")).toBeTruthy();
     expect(screen.getByText("Nothing is holding you back.")).toBeTruthy();
+  });
+
+  it("shows the rider's FTP only under a session with the bike", async () => {
+    const { Text } = jest.requireActual("react-native");
+    const page = (session: SessionRow[]) => (
+      <ReadinessPage
+        readiness={EASY}
+        feeling={null}
+        onFeeling={jest.fn()}
+        onBack={jest.fn()}
+        session={session}
+        ftp={<Text>the FTP</Text>}
+      />
+    );
+    await render(page([{ kind: "run", plan: "easy", minutes: 30, paceS: null }]));
+    expect(screen.queryByText("the FTP")).toBeNull();
+    await render(page([{ kind: "ride", plan: "easy", minutes: 45, watts: null }]));
+    expect(screen.getByText("the FTP")).toBeTruthy();
   });
 });
 

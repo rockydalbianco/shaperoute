@@ -6,6 +6,7 @@ import {
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
 
+import { CheerButton } from "../cheers/CheerButton";
 import { clockLabel } from "../feed/postSections";
 import { t } from "../i18n";
 import { MapView } from "../map/MapView";
@@ -30,6 +31,9 @@ type Props = {
   token: string;
   /** Whose live it is, for the title. */
   name: string;
+  /** Who the live is of, when the opener knows: «Cheer» under the numbers
+   * (TASK-592 part E1) while it goes on. */
+  cheerTo?: string;
   onClose: () => void;
   fetchFn?: typeof fetch;
   apiKey?: string | null;
@@ -86,6 +90,7 @@ function Live({
   apiUrl,
   token,
   name,
+  cheerTo,
   onClose,
   fetchFn,
   apiKey,
@@ -158,6 +163,10 @@ function Live({
             {line}
           </Text>
         )}
+        {cheerTo !== undefined &&
+          (view.status === "live" || view.status === "paused") && (
+            <CheerButton api={api} publicId={cheerTo} now={now} />
+          )}
       </View>
     </View>
   );

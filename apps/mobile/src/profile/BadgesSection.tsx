@@ -1,8 +1,14 @@
 import {
+  ANY_MATCH_BADGES,
+  BASKETBALL_BADGES,
+  FOOTBALL_BADGES,
+  GOLF_BADGES,
   LONG_MATCH_M,
   MATCH_BADGES,
+  type PlayedSportName,
   PROFILE_BADGES,
   type ProfileBadge,
+  RACKET_BADGES,
 } from "@shaperoute/shared-types";
 import { StyleSheet, Text, View } from "react-native";
 
@@ -44,22 +50,83 @@ export function badgeHow(badge: ProfileBadge, units: Units): string {
       return t("Publish a match of {distance} or more, recorded outdoors.", {
         distance: wholeDistanceLabel(LONG_MATCH_M, units),
       });
+    case "twenty_points":
+      return t("Publish a basketball match with 20 points of yours.");
+    case "first_three":
+      return t("Publish a basketball match with a three-pointer of yours.");
+    case "first_set":
+      return t("Publish a tennis or padel match with a set won.");
+    case "ten_aces":
+      return t("Publish tennis or padel matches with 10 aces of yours in all.");
+    case "first_par":
+      return t("Publish a round of golf with a hole at par or better.");
+    case "first_birdie":
+      return t("Publish a round of golf with a hole under par.");
+    case "under_hundred":
+      return t("Publish a full round of 18 holes in fewer than 100 strokes.");
+    case "under_ninety":
+      return t("Publish a full round of 18 holes in fewer than 90 strokes.");
   }
 }
 
-const isMatchBadge = (badge: ProfileBadge): boolean =>
-  (MATCH_BADGES as readonly ProfileBadge[]).includes(badge);
+/** The badges of the drawings, first in PROFILE_BADGES: always listed. */
+const DRAWING_BADGES = 3;
+
+/** The badges of a group of sports, with those sports (TASK-552 part G4;
+ * golf, part G5). */
+type Group = {
+  badges: readonly ProfileBadge[];
+  sports: readonly PlayedSportName[];
+};
+
+const GROUPS: readonly Group[] = [
+  {
+    badges: ANY_MATCH_BADGES,
+    // A round of golf counts as a match (the user's choice of 2026-12-16):
+    // the API says `golf` only to an app that says `golf_badges`.
+    sports: ["football", "futsal", "basketball", "tennis", "padel", "golf"],
+  },
+  { badges: FOOTBALL_BADGES, sports: ["football", "futsal"] },
+  { badges: BASKETBALL_BADGES, sports: ["basketball"] },
+  { badges: RACKET_BADGES, sports: ["tennis", "padel"] },
+  { badges: GOLF_BADGES, sports: ["golf"] },
+];
 
 /** The badges «Badges» lists: those of the drawings always; those of a
  * match only after the first match recorded, or once one is earned (the
- * user's choice of 2026-12-08, TASK-552 part G3). */
+ * user's choice of 2026-12-08, TASK-552 part G3). With `matchSports` (an
+ * API that knows the badges of a court, TASK-552 part G4) each group of a
+ * sport only after a match of that sport, or once one of it is earned;
+ * without, as before: the badges of football after `playsMatches`, and
+ * those of a court only once one of them is earned. */
 export function listedBadges(
   earned: ReadonlySet<ProfileBadge>,
   playsMatches: boolean | null,
+  matchSports: readonly PlayedSportName[] | null = null,
 ): ProfileBadge[] {
-  const matches =
-    playsMatches === true || MATCH_BADGES.some((badge) => earned.has(badge));
-  return PROFILE_BADGES.filter((badge) => matches || !isMatchBadge(badge));
+  const anyEarned = (badges: readonly ProfileBadge[]): boolean =>
+    badges.some((badge) => earned.has(badge));
+  const shown = new Set<ProfileBadge>();
+  if (matchSports === null) {
+    if (playsMatches === true || anyEarned(MATCH_BADGES)) {
+      MATCH_BADGES.forEach((badge) => shown.add(badge));
+    }
+    for (const badges of [BASKETBALL_BADGES, RACKET_BADGES, GOLF_BADGES]) {
+      if (anyEarned(badges)) {
+        badges.forEach((badge) => shown.add(badge));
+      }
+    }
+  } else {
+    for (const group of GROUPS) {
+      if (
+        group.sports.some((sport) => matchSports.includes(sport)) ||
+        anyEarned(group.badges)
+      ) {
+        group.badges.forEach((badge) => shown.add(badge));
+      }
+    }
+  }
+  return PROFILE_BADGES.filter((badge, i) => i < DRAWING_BADGES || shown.has(badge));
 }
 
 type Props = {
@@ -68,6 +135,9 @@ type Props = {
   /** It recorded a match (TASK-552 part G3); null or absent from an older
    * API: the badges of a match only once one is earned. */
   playsMatches?: boolean | null;
+  /** The sports of its matches (TASK-552 part G4); null or absent from an
+   * API, or an app, without the badges of a court. */
+  matchSports?: readonly PlayedSportName[] | null;
 };
 
 /**
@@ -77,7 +147,11 @@ type Props = {
  * earned ones are left (`BadgeRow`), as the others see them. Nothing from
  * an API that does not say the badges.
  */
-export function BadgesSection({ badges, playsMatches = null }: Props) {
+export function BadgesSection({
+  badges,
+  playsMatches = null,
+  matchSports = null,
+}: Props) {
   const units = useUnits();
   if (badges === null) {
     return null;
@@ -88,7 +162,7 @@ export function BadgesSection({ badges, playsMatches = null }: Props) {
       <Text style={styles.title} accessibilityRole="header">
         {t("Badges")}
       </Text>
-      {listedBadges(earned, playsMatches).map((badge) => {
+      {listedBadges(earned, playsMatches, matchSports).map((badge) => {
         const has = earned.has(badge);
         const name = badgeText(badge, units);
         const how = badgeHow(badge, units);

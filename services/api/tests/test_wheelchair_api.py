@@ -257,6 +257,8 @@ def test_the_bests_of_a_wheelchair_are_1_and_5_km_of_its_own() -> None:
         "inline_skating",
         WHEELS,
         "gravel_biking",
+        # An e-bike ride since TASK-605.
+        "e_biking",
     )
     # In the order of the sports (shaperoute_api/sports).
     assert list(SPORTS) == [
@@ -266,6 +268,7 @@ def test_the_bests_of_a_wheelchair_are_1_and_5_km_of_its_own() -> None:
         "inline_skating",
         WHEELS,
         "gravel_biking",
+        "e_biking",
     ]
     assert [(d.name, d.metres) for d in PUSHED.distances] == [
         ("1k", 1_000),
@@ -364,5 +367,7 @@ def test_the_migration_adds_wheelchair_to_the_four_tables_and_keeps_the_rest(
         "yoga",
         # The field sports (TASK-552).
         *FIELD,
+        # The e-bike (0120, TASK-605).
+        "e_biking",
     }
     assert set(get_args(RunActivity)) - later <= set(after["runs_activity_check"])

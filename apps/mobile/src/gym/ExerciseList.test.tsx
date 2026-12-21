@@ -7,6 +7,7 @@ import type { Language } from "../i18n/languages";
 import {
   countsLabel,
   ExerciseList,
+  MOVING_FIGURES,
   restsLabel,
   rowsOf,
   setLabel,
@@ -131,4 +132,60 @@ test("the list says how many exercises and sets", async () => {
 test("a workout without sets shows no list", async () => {
   await render(<ExerciseList exercises={{ rests: 0, rest_s: 0, sets: [] }} />);
   expect(screen.queryByTestId("gym-exercises")).toBeNull();
+});
+
+// TASK-620 part B (ADR-0474): each exercise with its figure, the first
+// MOVING_FIGURES moving and the rest still, so a long list scrolls smoothly.
+test("each exercise has its figure: the catalog's move, a named one the emoji", async () => {
+  const keys = ["bench_press", "deadlift", "back_squat", "pull_up", "dips", "plank"];
+  const sets: GymSet[] = Array.from({ length: 24 }, (_, i) =>
+    i < keys.length
+      ? {
+          exercise: keys[i],
+          kind: "load",
+          reps: 8,
+          load_kg: 20,
+          at_s: i * 60,
+          live: true,
+        }
+      : {
+          name: `Move ${i + 1}`,
+          kind: "bodyweight",
+          reps: 10,
+          at_s: i * 60,
+          live: true,
+        },
+  );
+  await render(<ExerciseList exercises={{ rests: 0, rest_s: 0, sets }} />);
+  const hidden = { includeHiddenElements: true } as const;
+  expect(MOVING_FIGURES).toBe(8);
+  expect(screen.getAllByTestId("gym-figure-moving", hidden)).toHaveLength(keys.length);
+  expect(screen.getAllByTestId("gym-figure-none", hidden)).toHaveLength(
+    24 - keys.length,
+  );
+});
+
+test("a catalog exercise past the eighth stands still", async () => {
+  const sets: GymSet[] = [
+    ...Array.from({ length: 8 }, (_, i) => ({
+      name: `Move ${i + 1}`,
+      kind: "bodyweight" as const,
+      reps: 10,
+      at_s: i * 60,
+      live: true,
+    })),
+    {
+      exercise: "bench_press",
+      kind: "load",
+      reps: 5,
+      load_kg: 60,
+      at_s: 600,
+      live: true,
+    },
+  ];
+  await render(<ExerciseList exercises={{ rests: 0, rest_s: 0, sets }} />);
+  const hidden = { includeHiddenElements: true } as const;
+  expect(screen.getAllByTestId("gym-figure-none", hidden)).toHaveLength(8);
+  expect(screen.getByTestId("gym-figure-still", hidden)).toBeTruthy();
+  expect(screen.queryByTestId("gym-figure-moving", hidden)).toBeNull();
 });

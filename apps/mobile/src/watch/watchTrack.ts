@@ -47,7 +47,19 @@ export type WatchTrack = {
   movingMs: number;
   kcal: number | null;
   heartAvgBpm: number | null;
+  /** The match's taps on the wrist, in a workout of the watch alone
+   * (TASK-552 part F1b): absent when there are none. */
+  matchTaps?: WatchTrackTap[];
 };
+
+/** A tap on the wrist, as WatchCore's MatchTapRecord writes it. */
+export type WatchTrackTap = { id: string; key: string; atMs: number };
+
+/** At most this many taps: the watch's `maxMatchTaps`. */
+export const MAX_WATCH_MATCH_TAPS = 400;
+
+/** The longest tap id: the watch's `MatchTapRecord.idMax`. */
+const TAP_ID_MAX = 64;
 
 /** Why a file was not read: the watch's codes. */
 export type WatchTrackError = "notAnObject" | "unsupportedVersion" | "invalidField";
@@ -156,6 +168,38 @@ function fixesOf(values: unknown[]): WatchTrackFix[] {
   });
 }
 
+/**
+ * The taps of the file, or none: unlike the watch, which refuses such a
+ * file, the phone keeps the workout of a file whose taps are not right and
+ * leaves the taps out (the Coordinatore's condition, 2026-12-17).
+ */
+function matchTapsOf(value: unknown): WatchTrackTap[] {
+  if (!Array.isArray(value) || value.length > MAX_WATCH_MATCH_TAPS) {
+    return [];
+  }
+  const taps: WatchTrackTap[] = [];
+  for (const item of value as unknown[]) {
+    if (!isFields(item)) {
+      return [];
+    }
+    const { id, key, atMs } = item;
+    if (
+      typeof id !== "string" ||
+      id === "" ||
+      id.length > TAP_ID_MAX ||
+      typeof key !== "string" ||
+      key === "" ||
+      typeof atMs !== "number" ||
+      !Number.isSafeInteger(atMs) ||
+      atMs < 0
+    ) {
+      return [];
+    }
+    taps.push({ id, key, atMs });
+  }
+  return taps;
+}
+
 function read(fields: Fields): WatchTrack {
   const { activity, status } = fields;
   if (typeof activity !== "string" || activity === "") {
@@ -181,6 +225,7 @@ function read(fields: Fields): WatchTrack {
     return { fromMs, toMs: integer(pause.toMs, fromMs) };
   });
   const heart = fields.heartAvgBpm;
+  const matchTaps = matchTapsOf(fields.matchTaps);
   return {
     activity,
     startedAtMs,
@@ -193,6 +238,7 @@ function read(fields: Fields): WatchTrack {
     movingMs: integer(fields.movingMs),
     kcal: optionalReal(fields.kcal),
     heartAvgBpm: heart === null || heart === undefined ? null : integer(heart),
+    ...(matchTaps.length > 0 ? { matchTaps } : {}),
   };
 }
 

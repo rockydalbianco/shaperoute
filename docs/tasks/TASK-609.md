@@ -1,8 +1,7 @@
 # TASK-609 — Il vento previsto sulla scheda del decollo
 
-**Stato**: In corso · parte 0 chiusa il 2026-12-16; A = PR #2315
-(interruttore spento); poi la foto dal simulatore e l'accensione col sì
-dell'utente
+**Stato**: In corso · A in `main` (#2315); accensione #2337 armata
+(2026-12-17); restano l'OTA e la prova sul telefono
 **Fase**: 5 · **Branch**: `docs/TASK-609-part-0` (parte 0, senza PR: lo
 unisce il Coordinatore nel lotto dei documenti), poi
 `feat/TASK-609-a-takeoff-wind`
@@ -148,9 +147,12 @@ Parte 0 chiusa il 2026-12-16. Prossimo: A (`feat/TASK-609-a-takeoff-wind`).
   `TAKEOFF_WIND_ON = false`. Le ore di ECMWF (ogni 3 ore, in UTC) cadono
   alle 10, 13, 16, 19 in Italia: ogni ora scelta prende la riga del modello
   più vicina (entro 90 minuti) e ne mostra l'ora vera (deciso dall'agente).
-- **Resta**: una foto della scheda dal simulatore (turno dal Coordinatore);
-  l'accensione, una riga, solo col sì dell'utente al Coordinatore; l'OTA
-  dal Coordinatore; la prova sul telefono; la chiusura (COMPLETATI).
+- **Foto** (2026-12-17): chiaro e scuro dal simulatore con un server finto
+  («TEST DATA»), in `out/TASK-609/` sul Mac; viste dall'utente.
+- **Accensione** (2026-12-17): «Sì, accendilo» dell'utente; PR #2337
+  (`TAKEOFF_WIND_ON = true`, «pronta» `1db59478`, armata dal Coordinatore).
+- **Resta**: l'OTA (il Coordinatore chiede il sì all'utente); la prova sul
+  telefono; la chiusura (COMPLETATI).
 
 ## Criteri di accettazione
 

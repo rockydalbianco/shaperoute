@@ -274,3 +274,9 @@ si **chiude** («Sì, chiudilo»). Passo del Coordinatore, col sì dell'utente
 nella sua sessione: prima `standings` o `close --dry-run` (al 2026-12-07
 nessun vincitore, nessuna push), poi `close`. Restano dopo: la frase della
 privacy senza «contest»/«concorso» e lo sguardo agli eventi negli store.
+
+**Verificato il 2026-12-22 nel repository**: `apps/mobile/src/about/content/*.ts`
+e `site/` non nominano più concorsi in nessuna lingua: la frase della
+privacy è già a posto. Restano solo il passo `close` sul server e lo sguardo
+dell'utente agli eventi in App Store Connect («Animals») e al questionario
+di Google Play.

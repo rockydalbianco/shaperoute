@@ -5529,6 +5529,18 @@ export const IT: Table = {
   "Cheer sent": "Tifo inviato",
   "You can cheer again in {minutes} min": "Puoi rifare il tifo tra {minutes} min",
   // end of TASK-592 E1
+
+  // TASK-628: src/air/preflight.ts, PreflightRow.tsx, PreflightSheet.tsx
+  "Pre-flight check": "Controlli pre-decollo",
+  "Your own list. MuW does not check your gear.":
+    "La tua lista. MuW non controlla la tua attrezzatura.",
+  "Leg and chest straps closed": "Cosciali e pettorale chiusi",
+  "Carabiners locked": "Moschettoni chiusi",
+  "Reserve handle and pin in place": "Maniglia e spina dell'emergenza al loro posto",
+  "Helmet strapped": "Casco allacciato",
+  "Lines clear, risers untwisted": "Cordini liberi e bretelle dritte",
+  "Radio on": "Radio accesa",
+  // end of TASK-628
   // TASK-625 B: «My thermals» on the flight map, src/air/FlightMap.tsx,
   // useMyThermals.ts (texts approved 2026-12-21)
   "Show my thermals": "Mostra le mie termiche",

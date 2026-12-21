@@ -4,7 +4,8 @@
  * tile with the score, the result, the teams, the sets of tennis and padel
  * or the player's own points of basketball and the kilometres, asked once
  * of its own endpoint; a match indoors without its match yet shows the
- * sport's tile, never an empty map.
+ * sport's tile, never an empty map. Outdoors, basketball and tennis draw
+ * the half court with its heat map beside the score (part J2).
  */
 import type {
   FeedPost as ApiFeedPost,
@@ -16,7 +17,11 @@ import session from "@shaperoute/shared-types/fixtures/session.json";
 import { act, render, screen } from "@testing-library/react-native";
 
 import { answers as answering, apiError } from "../account/testing";
-import { courtMatchPostLabel, courtSetsLine } from "../match/CourtMatchPostTile";
+import {
+  courtHeatOf,
+  courtMatchPostLabel,
+  courtSetsLine,
+} from "../match/CourtMatchPostTile";
 import { forgetCourtMatchPosts } from "../match/useCourtMatchPost";
 import { forgetMatchPosts } from "../match/useMatchPost";
 import { FollowsContext, type FollowsDoor } from "../social/followsDoor";
@@ -155,6 +160,36 @@ test.each(["tennis", "padel"])(
     expect(screen.queryByTestId("feed-drawing", hidden)).toBeNull();
   },
 );
+
+test("a tennis match with its court draws its heat map beside the score", async () => {
+  fetchSpy.mockImplementation(answers({ status: 200, body: TENNIS }));
+  await inDoor(
+    <FeedPost
+      post={shownPost(post("t2", "tennis", true))}
+      width={360}
+      onOpen={jest.fn()}
+    />,
+  );
+  expect(screen.getByTestId("court-match-post-score", hidden)).toHaveTextContent(
+    "2 – 1",
+  );
+  expect(screen.getByTestId("court-match-post-court", hidden)).toBeTruthy();
+  for (let i = 0; i < 6; i += 1) {
+    expect(screen.getByTestId(`court-heat-zone-${i}`, hidden)).toBeTruthy();
+  }
+  expect(screen.queryByTestId("court-heat-zone-6", hidden)).toBeNull();
+});
+
+test("the heat map only outdoors, of basketball or tennis, with its court", () => {
+  expect(courtHeatOf(TENNIS)).toEqual(TENNIS.heat);
+  expect(courtHeatOf(PLAIN)).toBeNull();
+  expect(courtHeatOf({ ...TENNIS, indoor: true })).toBeNull();
+  expect(courtHeatOf({ ...TENNIS, activity: "padel" })).toBeNull();
+  expect(courtHeatOf({ ...TENNIS, court: undefined })).toBeNull();
+  expect(
+    courtHeatOf({ ...BASKETBALL, indoor: false, court: TENNIS.court, heat: [1, 2, 3] }),
+  ).toEqual([1, 2, 3]);
+});
 
 test("a basketball match indoors shows its points and its estimate", async () => {
   fetchSpy.mockImplementation(answers({ status: 200, body: BASKETBALL }));

@@ -145,6 +145,11 @@ l'adattamento delle schede (488) lavorano sui suoi pesi veri.
    di palestra già in MuW si salta; quelli prima del 2020 si saltano e si
    contano; se lo storico non sta nelle 2000 attività dell'account entrano
    i più recenti, e l'anteprima lo dice.
+   **Risposta dell'utente (2026-12-22): «Sì»** — chiave fissa (stesso
+   file → «Already imported»); saltato chi si sovrappone a un allenamento
+   di palestra già in MuW; prima del 2020 saltati e contati; oltre le
+   2000 attività entrano i più recenti, l'anteprima dice quanti restano
+   fuori.
 5. **Unità e cosa si butta.** Proposta: kg o lb dall'intestazione del
    file; dove non c'è (Strong vecchio) le unità di MuW, con «kg · lb»
    nell'anteprima per cambiarle; si buttano riscaldamento, note, RPE/RIR

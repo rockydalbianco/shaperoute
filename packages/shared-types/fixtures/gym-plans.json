@@ -413,6 +413,94 @@
         },
         "shapes": "v1"
       }
+    },
+    {
+      "key": "pl00000000000008",
+      "name": "Supersets and a circuit",
+      "days": [1, 5],
+      "position": 7,
+      "updated_at": "2026-12-21T09:00:00Z",
+      "items": [
+        {
+          "exercise": "bench_press",
+          "kind": "load",
+          "sets": 3,
+          "reps": 10,
+          "load_kg": 50,
+          "group": {
+            "n": 1,
+            "kind": "superset",
+            "rest_s": 90
+          }
+        },
+        {
+          "exercise": "barbell_row",
+          "kind": "load",
+          "sets": 3,
+          "reps": 10,
+          "load_kg": 40,
+          "group": {
+            "n": 1,
+            "kind": "superset",
+            "rest_s": 90
+          }
+        },
+        {
+          "exercise": "overhead_press",
+          "kind": "load",
+          "sets": 3,
+          "reps": 8,
+          "load_kg": 30
+        },
+        {
+          "exercise": "burpee",
+          "kind": "bodyweight",
+          "sets": 2,
+          "reps": 10,
+          "group": {
+            "n": 2,
+            "kind": "circuit",
+            "change_s": 15,
+            "rest_s": 120
+          }
+        },
+        {
+          "exercise": "mountain_climber",
+          "kind": "timed",
+          "sets": 2,
+          "duration_s": 40,
+          "group": {
+            "n": 2,
+            "kind": "circuit",
+            "change_s": 15,
+            "rest_s": 120
+          }
+        },
+        {
+          "exercise": "push_up",
+          "kind": "bodyweight",
+          "sets": 2,
+          "reps": 12,
+          "group": {
+            "n": 2,
+            "kind": "circuit",
+            "change_s": 15,
+            "rest_s": 120
+          }
+        },
+        {
+          "exercise": "plank",
+          "kind": "timed",
+          "sets": 2,
+          "duration_s": 45,
+          "group": {
+            "n": 2,
+            "kind": "circuit",
+            "change_s": 15,
+            "rest_s": 120
+          }
+        }
+      ]
     }
   ]
 }

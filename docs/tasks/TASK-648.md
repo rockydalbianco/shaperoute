@@ -165,6 +165,29 @@ altro uso): l'intestazione ha la sua chiave `Food@@csv`. Il nome del file
 | A CSV file with your diary, water and weight, day by day. You choose who gets it: MuW never sees it. | Un file CSV col tuo diario, l'acqua e il peso, giorno per giorno. Scegli tu a chi mandarlo: MuW non lo vede mai. | Eine CSV-Datei mit deinem Tagebuch, Wasser und Gewicht, Tag für Tag. Du wählst, wer sie bekommt: MuW sieht sie nie. | Un fichier CSV avec ton journal, l'eau et le poids, jour par jour. Tu choisis à qui l'envoyer : MuW ne le voit jamais. | Un archivo CSV con tu diario, el agua y el peso, día a día. Tú eliges a quién enviarlo: MuW nunca lo ve. |
 | Nothing to send: your diary is empty for these days. | Niente da mandare: il tuo diario è vuoto in questi giorni. | Nichts zu senden: Dein Tagebuch ist für diese Tage leer. | Rien à envoyer : ton journal est vide pour ces jours. | Nada que enviar: tu diario está vacío en estos días. |
 
+## La frase della privacy (approvata dall'utente il 2026-12-22)
+
+Il grep chiesto dal Coordinatore ha trovato nel primo paragrafo di
+«Nutrition» dell'informativa (`about/content/*.ts`, `site/privacy/**`)
+«…they do not reach our server and nobody else can see them»: col file
+mandato dall'utente la seconda metà non è più vera alla lettera. Mostrata
+all'utente in cinque lingue: **«Sì, correggi così»**. Si cambia solo
+questo pezzo; la riga di «How we calculate» resta com'è (parla della
+pagina). PR a parte `chore/TASK-648-privacy` (cinque `about/content`,
+`site/privacy`, la data dell'informativa) **solo al «privacy tuo» del
+Coordinatore**; la copia sul sito la chiede il Coordinatore all'utente.
+
+| | Oggi | Corretta |
+|---|---|---|
+| en | they do not reach our server and nobody else can see them. | they do not reach our server, and nobody else sees them unless you send them yourself with «Send to my dietitian». |
+| it | non arrivano al nostro server e nessun altro può vederli. | non arrivano al nostro server e nessun altro li vede, a meno che tu non li mandi con «Invia al mio dietista». |
+| de | Sie erreichen unseren Server nicht, und niemand sonst kann sie sehen. | Sie erreichen unseren Server nicht, und niemand sonst sieht sie, außer du schickst sie selbst mit «An meine Ernährungsfachkraft senden». |
+| fr | ils n'arrivent pas sur notre serveur et personne d'autre ne peut les voir. | ils n'arrivent pas sur notre serveur et personne d'autre ne les voit, sauf si tu les envoies toi-même avec «Envoyer à mon diététicien». |
+| es | no llegan a nuestro servidor y nadie más puede verlos. | no llegan a nuestro servidor y nadie más los ve, salvo que los envíes tú con «Enviar a mi dietista». |
+
+Ordine dell'accensione: A in `main` → foto dal simulatore → sì
+dell'utente → privacy in `main` e sul sito → interruttore.
+
 ## Le parti
 
 ### A — Il CSV, il foglio, la riga (una PR, solo app, spenta)

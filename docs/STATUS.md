@@ -100,6 +100,10 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   (scelte e testi approvati). In corso A: le due rotazioni della spalla nel
   catalogo, `feat/TASK-634-a-shoulder-rotations`. File: `gym/catalog.ts`,
   `moves.ts`, `muscles.ts`, `guides/*`, fixture, `gym_catalog.py` · `tasks/TASK-634.md`
+- **TASK-635 — Gli allenamenti nel calendario del telefono** · ADR-0482;
+  parte 0 (soli documenti) chiusa il 2026-12-21: scelte, `expo-calendar`,
+  testi e privacy approvati. Prossimo: A, in bozza fino al taglio nativo
+  (lista file al Coordinatore). File: — · `tasks/TASK-635.md`
 - **TASK-627 — I sensori di movimento degli AirPods (prova)** · nessuna
   ADR per ora; parte 0 (soli documenti) scritta il 2026-12-21: prova di
   fattibilità (orecchio, tasca, scarpone da sci), tutto nascosto. Prossimo:

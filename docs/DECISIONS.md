@@ -741,8 +741,62 @@ lasciando le righe d'indice.
 - ADR-0480 — «On my way» il giorno dell'uscita (TASK-632): una riga per persona e uscita (`group_run_arrivals`, migrazione 0130: «on_way», «late» con 5/10/15/30 min, «here»), da 60 min prima a 30 min dopo l'inizio, in tutte le uscite con «I'm going»; la vede solo chi va; una sola push `group_run_late` all'organizzatore per persona e uscita; mai la posizione; cancellata a fine uscita, se spostata o annullata, con «Not going» e l'uscita dal gruppo; spento di default · 2026-12-21 · Accettata
 - ADR-0483 — Superserie e circuiti nelle schede della palestra (TASK-613): `GymPlanItem.group` (`n`, `kind` superset 2–3 o circuit 3–10 esercizi consecutivi, stessi `sets` = giri, `change_s` solo del circuito, `rest_s` a fine giro), uguale su ogni voce del gruppo; nelle voci JSONB già esistenti, nessuna migrazione; il server lo accetta prima che l'app lo mandi; un'app di prima lo ignora e fa gli esercizi in ordine; serie inviate invariate (nessun segno nello storico); l'orologio telecomando e da solo al taglio nativo · 2026-12-21 · Accettata
 - ADR-0481 — «Prevenzione» (TASK-634): cinque routine per zona (spalla, ginocchio, schiena bassa, caviglia, anca) definite nell'app sul motore dello stretching, scheda di consigli fissa con la riga «senti un medico o un fisioterapista»; `shoulder_internal_rotation` e `shoulder_external_rotation` nel catalogo palestra (server prima dell'OTA); la routine finita è un tipo di post nuovo (migrazione 0131), «Post to Feed» acceso di partenza, senza post resta solo sul telefono; spento di default · 2026-12-21 · Accettata
+- ADR-0482 — Gli allenamenti nel calendario del telefono (TASK-635): `expo-calendar`, un calendario proprio «MuW» e solo quello, a senso unico da MuW al calendario; giorni dei piani «tutto il giorno» per tutta la durata, attività fatte con ora vera, storico intero a richiesta; mappa evento↔origine in un file per account sul telefono, nessun server; bozza fino al taglio nativo · 2026-12-21 · Accettata
 
 ## Voci nuove
+
+## ADR-0482 — Gli allenamenti nel calendario del telefono: un calendario «MuW», a senso unico
+
+**Stato**: Accettata · 2026-12-21 · TASK-635. Numero dal Coordinatore
+(fork 7). Scelte di prodotto dell'utente 1–3, sì alla dipendenza, testi e
+privacy del 2026-12-21 (`tasks/TASK-635.md`); il resto deciso dall'agente
+su delega dell'utente.
+
+**Contesto**: l'utente vuole vedere gli allenamenti, fatti e in piano,
+nel calendario del telefono accanto agli altri impegni. L'app non ha
+accesso al calendario; i giorni futuri esistono nei piani (TASK-433,
+ADR-0371), le attività fatte nel calendario attività (ADR-0372).
+
+**Decisione**:
+- **Dipendenza**: `expo-calendar` (nativa, sì dell'utente). Sposta il
+  fingerprint: il codice resta in bozza fino al taglio nativo.
+- **Un calendario proprio**: MuW crea un calendario «MuW» e scrive solo
+  lì; ogni scrittura porta il suo id. Gli altri calendari non si leggono
+  e non si toccano. Se l'utente lo cancella dall'app Calendario, alla
+  sincronizzazione successiva si ricrea.
+- **Senso unico**: da MuW al calendario. Un evento cambiato a mano nel
+  calendario non torna in MuW e viene riscritto.
+- **Cosa si scrive**: i giorni futuri di ogni piano attivo, per l'intera
+  durata, come eventi «tutto il giorno» col nome dell'allenamento; le
+  attività salvate, con inizio e durata veri (sport, distanza nelle note).
+  Il giorno di piano fatto perde l'evento «tutto il giorno». Lo storico
+  intero entra solo col pulsante, dopo conteggio e conferma.
+- **Come**: una funzione pura dà la lista degli eventi voluti, ognuno con
+  una chiave stabile (piano+giorno, id dell'attività); un file per account
+  sul telefono tiene chiave → id dell'evento e l'id del calendario; la
+  sincronizzazione scrive solo le differenze, quindi rifarla non crea
+  doppioni. Parte all'accensione, all'apertura dell'app, al salvataggio di
+  un'attività e al cambio di un piano.
+- **Permesso**: chiesto solo all'accensione dell'interruttore. Su iOS
+  serve l'accesso completo ai calendari (creare un calendario, aggiornare
+  e togliere eventi), da verificare in parte A; i testi promettono ciò che
+  MuW fa («usa solo quel calendario»).
+- **Spegnere**: l'interruttore ferma le scritture; «Remove everything from
+  the calendar» toglie il calendario «MuW» e il file della mappa.
+- **Privacy**: nessun dato nuovo al server. Il calendario può finire
+  sull'account dei calendari del telefono (iCloud, Google): detto nella
+  sezione di privacy approvata.
+
+**Alternative scartate**: scrivere nel calendario predefinito dell'utente
+(togliere tutto diventa rischioso, si mescolano eventi non nostri); un
+link `.ics` dal server (dati nuovi fuori dal telefono, un passo del
+server, aggiornamenti lenti); solo scrittura senza mappa (doppioni a ogni
+giro, impossibile aggiornare un piano cambiato); un orario scelto per i
+giorni di piano (scartato dall'utente).
+
+**Conseguenze**: arriva solo con un build nativo; una riga in «Apps and
+devices»; una sezione nuova nella pagina di privacy; su Android i permessi
+del calendario nel manifest.
 
 ## ADR-0481 — «Prevenzione»: routine per zona sul motore dello stretching, la routine finita come post
 

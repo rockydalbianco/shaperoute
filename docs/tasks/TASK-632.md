@@ -235,6 +235,12 @@ a fine uscita; mai la posizione.)
   altri valori 422), «I'm here» (`here`). Si cambia quando si vuole
   (`PUT`), «Clear» lo toglie (`DELETE`). Nessun «I'm not coming»: c'è già
   «Not going». Nessun testo libero accanto allo stato.
+- **D4 — Chi vede gli stati** (2026-12-21, «Sì, solo loro»): gli stati li
+  vede **solo chi va** (riga in `group_run_going` o organizzatore), con i
+  blocchi e gli allontanamenti di sempre (`counted_sql`: chi è separato da
+  chi guarda non c'è, né lui né il suo stato). Chi vede l'uscita ma non va
+  vede l'elenco di chi va come oggi, senza stati: il corpo non porta
+  `arrivals` (il campo manca).
 
 ## Fuori da questa versione
 

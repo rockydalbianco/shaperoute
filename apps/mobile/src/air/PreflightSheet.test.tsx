@@ -63,6 +63,12 @@ it("adds, rewrites, moves and removes lines, then restores the six", async () =>
   await render(<PreflightSheet visible onClose={() => {}} now={NOW} />);
   await act(async () => fireEvent.press(screen.getByTestId("preflight-edit")));
   expect(screen.queryByTestId("preflight-note")).toBeNull();
+  // A long line wraps in its field instead of being cut (seen in the
+  // simulator, 2026-12-21); Return ends the editing, it adds no new line.
+  expect(screen.getByTestId("preflight-text-reserve").props).toMatchObject({
+    multiline: true,
+    submitBehavior: "blurAndSubmit",
+  });
   expect(
     screen.getByTestId("preflight-up-straps").props.accessibilityState,
   ).toMatchObject({ disabled: true });

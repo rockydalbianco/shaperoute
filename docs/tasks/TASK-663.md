@@ -333,6 +333,23 @@ Le «proposte» sono previsioni: nessun codice parte da una previsione.
 
 ## Dove si riparte
 
+2026-12-22, parte A: il Coordinatore ha dato il via alla sola **A1**
+(logica, file nuovi) e l'ADR-0488. **A1 = PR #2431** (`efac1604`, ramo
+`feat/TASK-663-a1-film-state`, worktree `tmp/task-663-a1`): `filmOn`,
+`filmState`, `filmStore`, `filmSpace` + 23 test, niente importa ancora
+questi file. «Pronta» al verde. **A2/A3 non partono**: native, fuori dal
+taglio nativo in preparazione; `package.json`, `app.json`, `locales` sono
+occupati da #2378 e #2402 → aspettare «nativi tuoi» dal Coordinatore;
+`TennisLive/End/Page` dopo #2371 e #2353 in main, poi chiedere il turno.
+`expo-camera` la vuole anche 489 G2 (codici a barre): una riga sola e una
+frase camera sola per tutti — se G2 arriva prima, chiedere al
+Coordinatore prima di toccare la frase. Parte W: non si apre finché 552 F
+non è accesa sul polso e non esiste la build Wear OS di 527. Scelta 16
+(segnalibri per game o punto per punto) chiesta all'utente, in attesa:
+A1 tiene un segnalibro per game. In A2: `forgetFilmsOf` va agganciato in
+`account/phoneOwners.ts` come `forgetTennisMatchOf`.
+
+
 2026-12-22: file scritto; scelta 1 risposta («Sì, così»: A → B → C).
 Scelta 8 risposta («Con audio»). Scelta 9 risposta («Sì, tennis e padel»); scelta 10 risposta («Insieme
 ad Android»). Le scelte che servono alla parte A (1, 8, 9, 10) sono

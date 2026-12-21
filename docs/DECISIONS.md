@@ -735,8 +735,54 @@ lasciando le righe d'indice.
 - ADR-0397, precisazione 12 (TASK-624) — Le misure del corpo accanto al peso: vita, fianchi, petto, braccio e coscia in centimetri, una per giorno, in un file per account sul telefono (`body-measurements.json`, `ownedKept`, cancellato con l'account), mai al server, mai nel Feed né nel profilo; nessun obiettivo; grafico riusato da K1; interruttore spento · 2026-12-18 · Attiva
 - ADR-0478 — I passaggi in auto per l'uscita di gruppo (TASK-626): una riga per persona e uscita (`group_run_rides`, migrazione 0129: «drive» con 0–8 posti o «need»), solo per i membri del gruppo che vanno; nessun luogo, nessuna prenotazione, nessuna push nuova, ci si accorda nella chat del gruppo; le righe vanno con «Not going» e con l'uscita dal gruppo; spento di default · 2026-12-21 · Accettata
 - ADR-0388, precisazione (TASK-625) — «My thermals»: le termiche dei voli tenuti sul telefono calcolate una volta per volo in `my-thermals.json`, solo ≥ +0,5 m/s, unite entro 150 m (salita pesata sulla durata, quota d'uscita media, volte, ultima data), al più 300 punti entro 30 km sulla mappa del volo; bottone a spirale, spento la prima volta; niente al server, nessun consiglio, interruttore spento · 2026-12-21 · Attiva
+- ADR-0483 — Superserie e circuiti nelle schede della palestra (TASK-613): `GymPlanItem.group` (`n`, `kind` superset 2–3 o circuit 3–10 esercizi consecutivi, stessi `sets` = giri, `change_s` solo del circuito, `rest_s` a fine giro), uguale su ogni voce del gruppo; nelle voci JSONB già esistenti, nessuna migrazione; il server lo accetta prima che l'app lo mandi; un'app di prima lo ignora e fa gli esercizi in ordine; serie inviate invariate (nessun segno nello storico); l'orologio telecomando e da solo al taglio nativo · 2026-12-21 · Accettata
 
 ## Voci nuove
+
+## ADR-0483 — Superserie e circuiti nelle schede della palestra
+
+**Stato**: Accettata · 2026-12-21 · TASK-613. Numero dal Coordinatore
+(fork 7). Le scelte di prodotto sono dell'utente (2026-12-21, una alla
+volta, in `tasks/TASK-613.md`); il contratto è deciso dall'agente su delega
+dell'utente.
+
+**Contesto**. Una scheda è una lista ordinata di `GymPlanItem` (TASK-411 C,
+ADR-0341), anche dentro le settimane di una scheda guidata
+(`program.sessions[].items`, `custom[].sessions[].items`) e nel piano
+pubblicato (TASK-485). Le voci stanno in JSONB (`gym_plans.items`,
+`gym_plans.program`). Il server valida le voci con `extra="forbid"`: un
+campo nuovo mandato a un server di prima dà 422.
+
+**Decisione**.
+
+1. Una voce può avere `group`: `{ n, kind, change_s?, rest_s? }`.
+   `n` (1–15) distingue i gruppi di una lista; `kind` è `superset` o
+   `circuit`; `change_s` (0–120 s) è il cambio fra le stazioni, solo del
+   circuito; `rest_s` (10–600 s) è il recupero a fine giro. Il gruppo è
+   **uguale su ogni voce** che ne fa parte (non solo sulla prima): spostare
+   o cancellare una voce non perde le regole del gruppo.
+2. Regole di una lista (la scheda, o il giorno di una scheda guidata): le
+   voci di un gruppo sono **consecutive**; una superserie ha 2–3 voci, un
+   circuito 3–10; tutte con lo stesso `sets` (= i giri) e lo stesso
+   `group`; un `n` una volta sola. Altrimenti 422.
+3. **Nessuna migrazione**: il gruppo vive nelle voci JSONB. Le serie
+   inviate (`GymSet`, `gym_sets`) non cambiano: storico, post, record,
+   livelli, classifica, Coach e «This week» restano per esercizio (scelta
+   dell'utente: niente segno del gruppo per ora).
+4. **Il server prima dell'app**: la parte A (contratto + server) va con un
+   passo del server (col sì dell'utente); l'app (parte B, dietro
+   `SUPERSETS_ON`, spenta) manda `group` solo dopo quel passo e dopo #2251.
+5. **Le app di prima**: leggono una scheda con `group` come oggi (il campo
+   in più non è guardato) e fanno gli esercizi in ordine; se la salvano di
+   nuovo il gruppo può andare perso, accettato.
+6. **L'orologio** (parte D, nativa, al prossimo taglio): telecomando
+   dell'allenamento del telefono (D1) e la scheda di oggi seguita da solo
+   (D2), con le serie che passano al telefono quando è vicino.
+
+**Alternative scartate**. Un solo tipo col nome dal numero (l'utente ha
+scelto due tipi); un segno del gruppo sulle serie (vuole una migrazione e
+cambia storico e post: rimandato); le regole del gruppo solo sulla prima
+voce (fragile a spostamenti e cancellazioni).
 
 ## ADR-0388, precisazione (TASK-617) — Il libretto di volo dai numeri che l'API dà già
 

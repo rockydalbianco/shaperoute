@@ -1,9 +1,9 @@
 # TASK-613 — Superserie e circuiti nelle schede della palestra
 
-**Stato**: Parte 0 chiusa il 2026-12-21 (domande e testi approvati); ADR in attesa del numero dal Coordinatore
+**Stato**: Parte 0 chiusa il 2026-12-21 (domande e testi approvati, ADR-0483); A in corso (via del Coordinatore 2026-12-21)
 **Fase**: contratto delle schede + app (JS, OTA) · **Branch**: documenti su
-`docs/TASK-613-part-0`; codice dopo #2251 (TASK-600 D) in `main` · ADR: da
-chiedere al Coordinatore (serve: cambia il contratto delle schede) · nessuna
+`docs/TASK-613-part-0`; codice dopo #2251 (TASK-600 D) in `main` · ADR-0483
+(dal Coordinatore, 2026-12-21) · nessuna
 migrazione (le schede stanno in JSONB) · filone Training
 
 ## Obiettivo
@@ -70,11 +70,12 @@ accensione dei piani a forme, aspetta la prova dell'utente); ora blocca
 ## Proposta tecnica (decisa dall'agente su delega, da registrare nell'ADR)
 
 - `GymPlanItem.group?: { n: number; kind: "superset" | "circuit";
-  change_s?: number; rest_s?: number }` (nome definitivo in parte A): voci
+  change_s?: number; rest_s?: number }` (ADR-0483), uguale su ogni voce
+  del gruppo: voci
   **consecutive** con lo stesso `n` formano un gruppo (superserie 2–3,
   circuito 3–10 esercizi); assente = esercizio da solo. In un gruppo tutte
   le voci hanno lo stesso `sets` (= i giri) e lo stesso `kind`; `change_s`
-  (0–120 s, solo circuito) e `rest_s` (10–600 s) sul primo. Il server lo
+  (0–120 s, solo circuito) e `rest_s` (10–600 s). Il server lo
   valida e lo tiene così com'è; un'app di prima lo ignora e fa gli esercizi
   in ordine.
 - La logica del giro in un file nuovo (`gym/supersets.ts`, puro, test

@@ -3,6 +3,7 @@
  * takes its tick away; the line that says whose list it is stays under it;
  * «Done» closes.
  */
+import { StyleSheet } from "react-native";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 
 import { type PreflightState, preflightState, resetPreflight } from "./preflight";
@@ -68,6 +69,13 @@ it("adds, rewrites, moves and removes lines, then restores the six", async () =>
   expect(screen.getByTestId("preflight-text-reserve").props).toMatchObject({
     multiline: true,
     submitBehavior: "blurAndSubmit",
+  });
+  // With the keyboard up the sheet is shorter than its lines: the list
+  // shrinks and scrolls, so the «New item» field stays above the keyboard.
+  expect(
+    StyleSheet.flatten(screen.getByTestId("preflight-edit-list").props.style),
+  ).toMatchObject({
+    flexShrink: 1,
   });
   expect(
     screen.getByTestId("preflight-up-straps").props.accessibilityState,

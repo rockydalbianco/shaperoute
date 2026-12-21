@@ -134,20 +134,28 @@ accensione dei piani a forme, aspetta la prova dell'utente); ora blocca
    inviate non cambiano, nessuna migrazione; il segno «Circuit · 3 rounds»
    in storico e post è un seguito possibile, con migrazione e passo server.
 5. **L'orologio**: *proposta*: no, l'orologio non ha serie.
+   **Approvato dall'utente il 2026-12-21 («Sì, fuori»)**: l'orologio è
+   fuori da 613 (servirebbero le serie sull'orologio: nativo, build,
+   revisione Apple); seguito possibile.
 
 ## Testi (da approvare, cinque colonne)
 
-Bozza, da scrivere per intero e far approvare prima del codice:
+Riusati, già tradotti: «Next: {exercise}», «Then: {exercise}», «Skip»,
+«Set {n} of {total}». Nuovi, undici:
 
 | # | en | it | de | fr | es | Dove |
 |---|---|---|---|---|---|---|
-| T1 | Superset | Superserie | Supersatz | Superset | Superserie | etichetta del gruppo (2) |
-| T2 | Circuit | Circuito | Zirkel | Circuit | Circuito | etichetta del gruppo (3+) |
-| T3 | Link with next | Collega al successivo | Mit nächster verbinden | Lier au suivant | Unir con el siguiente | editor |
+| T1 | Superset | Superserie | Supersatz | Supersérie | Superserie | foglio, barra del gruppo, allenamento |
+| T2 | Circuit | Circuito | Zirkel | Circuit | Circuito | foglio, barra del gruppo, allenamento |
+| T3 | Link with next | Collega al successivo | Mit nächster verbinden | Lier au suivant | Unir con el siguiente | editor, tasto e titolo del foglio |
 | T4 | Unlink | Scollega | Trennen | Délier | Separar | editor |
 | T5 | Rounds | Giri | Runden | Tours | Rondas | editor, al posto di «Sets» |
 | T6 | Round {n} of {total} | Giro {n} di {total} | Runde {n} von {total} | Tour {n} sur {total} | Ronda {n} de {total} | allenamento |
-| T7 | Rest after the round | Recupero a fine giro | Pause nach der Runde | Repos après le tour | Descanso al final de la ronda | allenamento / editor |
+| T7 | Station {n} of {total} | Stazione {n} di {total} | Station {n} von {total} | Atelier {n} sur {total} | Estación {n} de {total} | allenamento, circuito |
+| T8 | Next station | Prossima stazione | Nächste Station | Atelier suivant | Siguiente estación | titolo del conto del cambio |
+| T9 | Change between stations | Cambio fra le stazioni | Wechsel zwischen Stationen | Transition entre les ateliers | Cambio entre estaciones | editor, circuito |
+| T10 | Rest between rounds | Recupero fra i giri | Pause zwischen den Runden | Repos entre les tours | Descanso entre rondas | editor |
+| T11 | Only a circuit can have more than 3 exercises. | Solo un circuito può avere più di 3 esercizi. | Nur ein Zirkel kann mehr als 3 Übungen haben. | Seul un circuit peut avoir plus de 3 exercices. | Solo un circuito puede tener más de 3 ejercicios. | foglio, sotto «Superset» spento |
 
 ## Parti
 

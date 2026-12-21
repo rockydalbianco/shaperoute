@@ -5644,4 +5644,23 @@ export const IT: Table = {
   "No alerts while you are active. At the end you see how many cheered you on.":
     "Niente avvisi mentre fai sport. A fine attività vedi quanti hanno fatto il tifo per te.",
   // end of TASK-592 E2
+  // src/calendar/CalendarEntry.tsx (TASK-635, ADR-0482: texts approved by the
+  // user on 2026-12-21)
+  "Your plans and activities in your phone's calendar":
+    "I tuoi piani e le tue attività nel calendario del telefono",
+  "Add to calendar": "Aggiungi al calendario",
+  "MuW creates a calendar called «MuW» and writes only there. It doesn't touch your other calendars.":
+    "MuW crea un calendario chiamato «MuW» e scrive solo lì. Non tocca gli altri tuoi calendari.",
+  "Add past activities too": "Aggiungi anche le attività passate",
+  "Add {count} activity to the calendar?": "Aggiungere {count} attività al calendario?",
+  "Add {count} activities to the calendar?":
+    "Aggiungere {count} attività al calendario?",
+  "{count} activity added": "{count} attività aggiunta",
+  "{count} activities added": "{count} attività aggiunte",
+  "Remove everything from the calendar": "Togli tutto dal calendario",
+  "Remove the «MuW» calendar and all its events? Your activities stay in MuW.":
+    "Togliere il calendario «MuW» e tutti i suoi eventi? Le tue attività restano in MuW.",
+  "MuW can't write to the calendar. Allow it in Settings › MuW › Calendars.":
+    "MuW non può scrivere nel calendario. Consentilo in Impostazioni › MuW › Calendari.",
+  // end of TASK-635
 };

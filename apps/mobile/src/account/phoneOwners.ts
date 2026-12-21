@@ -6,6 +6,7 @@ import { forgetAllSleepOf } from "../activities/sleepOut";
 import { BODY_FILE } from "../body/bodyProfile";
 import { HEART_FILE } from "../body/heartZones";
 import { BODY_MEASUREMENTS_FILE } from "../body/measurements";
+import { PHONE_CALENDAR_FILE } from "../calendar/calendarStore";
 import { WEIGH_INS_FILE } from "../body/weighIns";
 import { forgetMapPictures } from "../feed/mapPictureFiles";
 import { forgetSavedFeedOf } from "../feed/savedFeed";
@@ -161,6 +162,9 @@ export function forgetPhoneDataOf(owner: number): void {
     EXERCISE_SETUP_FILE,
     // The ticks of its shopping list of «My plan» (TASK-637).
     SHOPPING_TICKS_FILE,
+    // What it keeps about its calendar of the phone (TASK-635): the calendar
+    // «MuW» itself stays on the phone until «Remove everything».
+    PHONE_CALENDAR_FILE,
   ]) {
     forgetOwnedFile(name, owner);
     forgetOwnedFile(`${name}${COPY_SUFFIX}`, owner);

@@ -5552,6 +5552,10 @@ export const ES: Table = {
   "Takeoff time": "Hora de despegue",
   Wing: "Vela",
   // end of TASK-617
+  // TASK-633: src/gym/WorkoutBar.tsx, WorkoutScreen.tsx (approved 2026-12-21)
+  "Minimize workout": "Minimizar entrenamiento",
+  "Back to workout": "Volver al entrenamiento",
+  // end of TASK-633
   // TASK-592 E1: the cheer from the Live map (texts approved 2026-12-08 and 2026-12-20)
   Cheer: "Animar",
   "Bravo!": "¡Bravo!",
@@ -5601,4 +5605,11 @@ export const ES: Table = {
   "Publish a full round of 18 holes in fewer than 90 strokes.":
     "Publica una vuelta completa de 18 hoyos en menos de 90 golpes.",
   // end of TASK-552 G5
+  // TASK-625 B: «My thermals» on the flight map, src/air/FlightMap.tsx,
+  // useMyThermals.ts (texts approved 2026-12-21)
+  "Show my thermals": "Mostrar mis térmicas",
+  "Hide my thermals": "Ocultar mis térmicas",
+  "up to {altitude}": "hasta {altitude}",
+  "last {date}": "última {date}",
+  // end of TASK-625 B
 };

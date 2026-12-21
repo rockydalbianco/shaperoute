@@ -3975,7 +3975,16 @@ con le sue serie. Token richiesto; tipi in `shared-types/src/gym.ts`
   la prima volta, poi `200`); una mandata più vecchia (`updated_at`) di
   quella tenuta non la sostituisce; eliminare è `204` anche se non c'è; al
   massimo 20 (`422`). Un esercizio: `exercise` o `name`, `kind`, `sets`
-  1–20 e i valori obiettivo del suo tipo, facoltativi. `PUT
+  1–20 e i valori obiettivo del suo tipo, facoltativi. Un esercizio può
+  avere `group` (TASK-613, ADR-0483), la superserie o il circuito di cui fa
+  parte: `n` (1–15, quale gruppo della lista), `kind` (`superset` di 2–3
+  esercizi, `circuit` di 3–10), `change_s` facoltativo 0–120 (il cambio fra
+  le stazioni, solo del circuito) e `rest_s` facoltativo 10–600 (il
+  recupero a fine giro); uguale su ogni esercizio del gruppo, che sono
+  consecutivi nella loro lista (la scheda, un giorno di `program`, un piano
+  pubblicato) e hanno lo stesso `sets`, i giri; altrimenti `422`. Senza
+  gruppo il campo manca. Un'app di prima legge la scheda e fa gli esercizi
+  in ordine. `PUT
   /me/gym-sessions/{key}` accetta `plan`, la chiave della scheda seguita.
   Esempio `fixtures/gym-plans.json`; `gym_plans.py`. Una scheda fatta con
   la guida (TASK-433, migrazione 0066) ha `program`: `goal` facoltativo

@@ -117,8 +117,9 @@ codice.
 
 2026-12-22: **parte 0 chiusa sui testi**. Approvati dall'utente: nomi e
 guide dei 4 esercizi nuovi, i due titoli, «Tips» e «Make it easier» di
-tutti i gruppi. Restano da approvare solo due etichette della parte A
-(«Slow motion», «Enlarge»: chieste all'utente il 2026-12-22); «Pause»,
+tutti i gruppi, e le due etichette nuove della parte A («Sì, approvo»,
+2026-12-22): Slow motion | Rallentatore | Zeitlupe | Ralenti | Cámara
+lenta; Enlarge | Ingrandisci | Vergrößern | Agrandir | Ampliar. «Pause»,
 «Resume» e «Close» esistono già nelle tabelle i18n.
 
 Prossimo: parte A (zoom), solo app, da main; lista file mandata al

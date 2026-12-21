@@ -1,7 +1,8 @@
 # TASK-669 — La palestra condivisa come il post di MuW: immagine «Post» e «Story», video animato
 
-**Stato**: In corso · parte 0 aperta: scelte 1 e 2 fatte il 2026-12-22
-(la direzione e il bozzetto), restano da chiedere la 3, 4, 5 e 7
+**Stato**: In corso · parte 0 aperta: scelte 1, 2 e 3 fatte il 2026-12-22
+(la direzione, il bozzetto, gli esercizi nascosti), restano da chiedere
+la 4, 5 e 7
 **Fase**: 5 · **Filone**: Allenamento, chiesto direttamente dall'utente il
 2026-12-22
 **Branch**: `docs/TASK-669-part-0` (spinto senza PR, nel lotto del
@@ -91,11 +92,17 @@ vorrei metterlo su Instagram con tutte le varie animazioni».
    migliore, il cuore del logo che si disegna in apertura e in chiusura.
    **Risposta (2026-12-22): «Sì, questa».**
 
+3. **Esercizi nascosti.** Proposta: come il post. Con «Show exercises»
+   spento chi guarda il post vede solo il tempo e il battito (niente
+   muscoli, esercizi, chili né kcal: `feed/postEnergy.ts`,
+   `GymFeedSummary`); l'immagine e il video fanno lo stesso, una scheda
+   più corta col manubrio al posto del corpo. **Risposta (2026-12-22):
+   «Sì, come il post».** Scartata: mostrare tutto perché condivide il
+   proprietario (un allenamento nascosto in MuW finirebbe in chiaro su
+   Instagram).
+
 Ancora da chiedere, ognuna con la sua proposta:
 
-3. **Esercizi nascosti.** Proposta: come il post. Con «Show exercises»
-   spento, immagine e video mostrano tempo, energia, chili e battito,
-   senza muscoli né esercizi.
 4. **La foto.** Proposta: la prima foto del post in alto nella «Story»;
    il «Post» 4:5 e il video senza foto. Senza foto, la «Story» è la
    scheda da sola.

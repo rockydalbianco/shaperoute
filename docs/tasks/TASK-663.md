@@ -317,7 +317,7 @@ Le «proposte» sono previsioni: nessun codice parte da una previsione.
 | 13 | Parte A su Android, dove il polso non ha la partita | Android filma e i punti si segnano dopo riguardando | **«Entrambe»** (2026-12-22): la parte A segna i punti dopo, riguardando il video (vale per Android e per iPhone senza Apple Watch); **in più** si fanno i pulsanti partita su Wear OS, come parte a sé (W) che non blocca la A (lettura dell'agente, detta all'utente) |
 | 14 | Parte A: punteggio dentro l'app o stampato nel file video | dentro l'app; file stampato dopo | **«Sì, dentro MuW»** (2026-12-22): punteggio e segnalibri sopra il video quando si riguarda nell'app; il file resta pulito; il file col punteggio stampato è una parte dopo |
 | 15 | Frasi nuove dei permessi **camera e microfono** (cinque lingue): iOS ha una sola frase per tutta l'app, quindi deve dire sia la foto del contorno sia il video della partita | proposte all'utente il 2026-12-22 | **«Sì, vanno bene»** (2026-12-22): testi qui sotto, «Frasi dei permessi» |
-| 16 | Segnalibri: uno per game (come il tennis di oggi) o punto per punto | per game nella parte A | — |
+| 16 | Segnalibri: uno per game (come il tennis di oggi) o punto per punto | per game nella parte A | **«Sì, per game»** (2026-12-22): un segnalibro per game; il punto per punto, se mai, è un pezzo a parte |
 
 ## File toccati (parte 0)
 
@@ -345,8 +345,7 @@ occupati da #2378 e #2402 → aspettare «nativi tuoi» dal Coordinatore;
 frase camera sola per tutti — se G2 arriva prima, chiedere al
 Coordinatore prima di toccare la frase. Parte W: non si apre finché 552 F
 non è accesa sul polso e non esiste la build Wear OS di 527. Scelta 16
-(segnalibri per game o punto per punto) chiesta all'utente, in attesa:
-A1 tiene un segnalibro per game. In A2: `forgetFilmsOf` va agganciato in
+risposta («Sì, per game»): A1 tiene un segnalibro per game. In A2: `forgetFilmsOf` va agganciato in
 `account/phoneOwners.ts` come `forgetTennisMatchOf`.
 
 

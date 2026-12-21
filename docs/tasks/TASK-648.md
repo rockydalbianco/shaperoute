@@ -1,8 +1,8 @@
 # TASK-648 — «Send to my dietitian»: la settimana del diario in un CSV
 
-**Stato**: In corso · parte 0 aperta il 2026-12-22 (domande all'utente una
-alla volta, qui sotto); prossimo: le risposte, i testi in cinque lingue,
-poi la lista file della parte A al Coordinatore
+**Stato**: In corso · parte 0 chiusa il 2026-12-22 (cinque scelte e i
+testi approvati dall'utente, qui sotto); prossimo: il via del
+Coordinatore alla lista file della parte A
 **Fase**: 5 · **Branch**: `docs/TASK-648-part-0` (spinto senza PR, nel
 lotto del Coordinatore); il codice in `feat/TASK-648-a-diary-csv`
 **ADR**: ADR-0397; **precisazione da chiedere al Coordinatore** (numero):
@@ -143,7 +143,7 @@ Poi i testi nuovi nelle cinque lingue, approvati in chat prima del codice.
 
 ## Testi
 
-Proposti all'utente il 2026-12-22 in cinque colonne; **approvazione: —**.
+Approvati dall'utente il 2026-12-22 in cinque colonne («Sì, approvo»).
 Francese col «tu» (TASK-590 B1); «dietista» come nei testi di 489
 (it «dietista», de «Ernährungsfachkraft», fr «diététicien», es
 «dietista»). Già nell'app e riusati: «Send», «This week», «Date»,

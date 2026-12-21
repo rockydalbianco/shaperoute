@@ -105,10 +105,26 @@ libretto lo mostra come scritto da lui, mai come volato con MuW e mai
    «Per anno», vele e decolli solo i voli di MuW; nel CSV una riga in
    cima: Data «Before MuW», Durata le ore, Decollo «{count} flights», il
    resto vuoto.
+3. **Dove si scrivono** (2026-12-22): «Sì, così» — sezione «Before MuW»
+   in fondo alla pagina del libretto, sopra «Export CSV»: «Add flights
+   before MuW» senza numero, «340 flights · 212 h 00 min» ed «Edit» col
+   numero; foglio con Voli, Ore, Minuti, «Save», «Remove» (solo se c'è
+   già); sotto, «Written by you. Kept on this phone only.».
 
-## Testi
+## Testi (proposti il 2026-12-22, da approvare)
 
-*(dopo le risposte 1–3)*
+| # | en | it | de | fr | es |
+|---|---|---|---|---|---|
+| 1 | Before MuW | Prima di MuW | Vor MuW | Avant MuW | Antes de MuW |
+| 2 | Add flights before MuW | Aggiungi i voli prima di MuW | Flüge vor MuW hinzufügen | Ajouter les vols avant MuW | Añadir vuelos antes de MuW |
+| 3 | Flights | Voli | Flüge | Vols | Vuelos |
+| 4 | Hours | Ore | Stunden | Heures | Horas |
+| 5 | incl. {count} flight · {hours} before MuW | di cui {count} volo · {hours} prima di MuW | davon {count} Flug · {hours} vor MuW | dont {count} vol · {hours} avant MuW | incl. {count} vuelo · {hours} antes de MuW |
+| 6 | incl. {count} flights · {hours} before MuW | di cui {count} voli · {hours} prima di MuW | davon {count} Flüge · {hours} vor MuW | dont {count} vols · {hours} avant MuW | incl. {count} vuelos · {hours} antes de MuW |
+| 7 | Written by you. Kept on this phone only. | Scritto da te. Tenuto solo su questo telefono. | Von dir eingetragen. Nur auf diesem Telefon gespeichert. | Saisi par toi. Gardé uniquement sur ce téléphone. | Escrito por ti. Guardado solo en este teléfono. |
+
+Già tradotti e riusati: «Minutes», «Edit», «Save», «Remove», «Cancel»,
+«{count} flight(s)», «{hours} h {minutes} min».
 
 ## Le parti (PR piccole, una alla volta, ognuna «#NNNN pronta <sha>»)
 

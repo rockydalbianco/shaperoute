@@ -5658,6 +5658,25 @@ export const DE: Table = {
   "Added up from your plan as you wrote it. Ticks clear on Monday.":
     "Aus deinem Plan zusammengezählt, so wie du ihn geschrieben hast. Die Häkchen werden am Montag gelöscht.",
   // end of TASK-637
+  // TASK-624 B: the body measurements on the weight page (approved 2026-12-18)
+  Measurements: "Körpermaße",
+  "Waist@@measure": "Taille",
+  "Hips@@measure": "Hüfte",
+  "Chest@@measure": "Brust",
+  "Arm@@measure": "Oberarm",
+  "Thigh@@measure": "Oberschenkel",
+  "Add measurements": "Maße hinzufügen",
+  "No measurements yet": "Noch keine Maße",
+  "Write only the ones you want.": "Trag nur die ein, die du möchtest.",
+  "Write a measurement between {min} and {max}.":
+    "Gib ein Maß zwischen {min} und {max} ein.",
+  "Since your first measurement, {date}": "Seit deiner ersten Messung, {date}",
+  "One measurement so far: the line starts with the next.":
+    "Bisher nur eine Messung: Die Linie beginnt mit der nächsten.",
+  "All measurements": "Alle Messungen",
+  "Delete this measurement?": "Diese Messung löschen?",
+  "{value}, {change} since the first": "{value}, {change} seit der ersten",
+  // end of TASK-624 B
   // TASK-639 A: «My takeoffs», the star on a takeoff's card,
   // src/takeoffs/MyTakeoffStar.tsx, TakeoffSheet.tsx (texts approved 2026-12-22)
   "Add to my takeoffs": "Zu meinen Startplätzen hinzufügen",

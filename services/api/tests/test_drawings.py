@@ -116,6 +116,10 @@ SOURCE |= {"routine"}
 # (test_recipe_posts.py).
 NEW_FIELDS |= {"recipe"}
 SOURCE |= {"recipe"}
+# What was done of a «Prevention» routine posted, TASK-634 part C
+# (test_prevention_posts.py).
+NEW_FIELDS |= {"prevention"}
+SOURCE |= {"prevention"}
 # A race's flights on the post's line, TASK-305 part R6e
 # (test_drawing_flight.py).
 NEW_FIELDS |= {"flight"}

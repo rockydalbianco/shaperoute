@@ -133,6 +133,7 @@ def test_the_example_is_the_body() -> None:
         "plan",
         "routine",
         "recipe",
+        "prevention",
     }
     assert set(post["author"]) == set(AuthorBody.model_fields)
     assert post["author"] == _load("drawing-details.json")["author"]

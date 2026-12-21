@@ -111,6 +111,28 @@ totali «di sempre» sono veri dal primo giorno.
 5. **I testi** nelle cinque lingue (en/it/de/fr/es), scritti per intero in
    chat e approvati prima del codice.
 
+## I testi (proposta, da approvare)
+
+Già nell'app e riusati: «From a file», «Stop», «OK», i perché di un file
+non letto (`importFile.ts`, PROBLEMS). Nuovi (i plurali con `tPlural`):
+
+| # | en | it | de | fr | es |
+|---|---|---|---|---|---|
+| 1 | Import several flights | Importa più voli | Mehrere Flüge importieren | Importer plusieurs vols | Importar varios vuelos |
+| 2 | Up to 100 IGC files at once. They are added as Only me and stay out of the Feed. | Fino a 100 file IGC in una volta. Entrano come Solo io e restano fuori dal Feed. | Bis zu 100 IGC-Dateien auf einmal. Sie kommen als Nur ich dazu und bleiben aus dem Feed. | Jusqu'à 100 fichiers IGC à la fois. Ils sont ajoutés en Moi seulement et restent hors du Feed. | Hasta 100 archivos IGC a la vez. Se añaden como Solo yo y quedan fuera del Feed. |
+| 3 | Choose up to 100 files at once. | Scegli al massimo 100 file per volta. | Wähle höchstens 100 Dateien auf einmal. | Choisis au plus 100 fichiers à la fois. | Elige como máximo 100 archivos a la vez. |
+| 4 | Importing {done} of {total}… | Importo {done} di {total}… | Importiere {done} von {total}… | Import de {done} sur {total}… | Importando {done} de {total}… |
+| 5 | Waiting for a connection… | In attesa di connessione… | Warte auf eine Verbindung… | En attente de connexion… | Esperando conexión… |
+| 6 | Import stopped | Importazione fermata | Import gestoppt | Import arrêté | Importación detenida |
+| 7a | {count} flight added | {count} volo aggiunto | {count} Flug hinzugefügt | {count} vol ajouté | {count} vuelo añadido |
+| 7b | {count} flights added | {count} voli aggiunti | {count} Flüge hinzugefügt | {count} vols ajoutés | {count} vuelos añadidos |
+| 8 | {count} already in My activities | {count} già in Le mie attività | {count} schon in Meine Aktivitäten | {count} déjà dans Mes activités | {count} ya en Mis actividades |
+| 9a | {count} not read | {count} non letto | {count} nicht gelesen | {count} non lu | {count} no leído |
+| 9b | {count} not read (plurale) | {count} non letti | {count} nicht gelesen | {count} non lus | {count} no leídos |
+| 10 | Files not read | File non letti | Nicht gelesene Dateien | Fichiers non lus | Archivos no leídos |
+
+Le righe 7–9 stanno su una riga unita da « · ».
+
 ## Le parti
 
 - **0** — questo file, le risposte, i testi (`IMPORTAZIONI.md` §3).

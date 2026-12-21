@@ -176,4 +176,6 @@ test toccati, `tsc` e le guardie dei testi; la suite intera in CI.
 
 ## Risposte dell'utente
 
-(vuoto: si riempie una domanda alla volta)
+1. **Dove stanno** (2026-12-22): «Sì, solo telefono» — per account sul
+   telefono (`ownedKept` + `phoneOwners.ts`), come il libretto di volo:
+   niente server, migrazione, ADR nuova né frase della privacy.

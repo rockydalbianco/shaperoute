@@ -5,10 +5,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { SIGN_IN_TO_KEEP_RUNS, useActivitiesDoor } from "../activities/activitiesDoor";
 import { EndSquare } from "../activities/EndHero";
 import { gymStyles } from "../gym/gymStyles";
-import { distanceReader } from "../health/distanceModules";
 import type { DistanceReader } from "../health/distanceReader";
 import { heartReader } from "../health/heartModules";
 import type { HeartReader } from "../health/heartSamples";
+import { matchDistanceReader } from "../health/matchDistanceOn";
 import { t, tLater } from "../i18n";
 import { clockLabel } from "../navigation/freeRun";
 import { Tile } from "../screens/RunPanel";
@@ -46,7 +46,7 @@ export function IndoorMatchEnd({
   indoor,
   onSave,
   onSignIn,
-  distance = distanceReader(),
+  distance = matchDistanceReader(),
   heart = heartReader(),
 }: {
   indoor: IndoorMatch;

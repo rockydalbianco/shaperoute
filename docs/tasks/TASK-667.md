@@ -239,7 +239,7 @@ Le «proposte» sono previsioni: nessun codice parte da una previsione.
 | 8 | Pagina web del link (`site/live`) | video sì, chat no | — |
 | 9 | Avviso a chi trasmette («mostri dove sei, adesso; chiedi a chi riprendi») | sì, una volta, prima di incollare il primo link | — |
 | 10 | Minori in video e in chat | domanda aperta, senza un «sì» di partenza. Punto di partenza dell'agente: per il video valgono le regole della piattaforma esterna, e la chat è solo tra chi si segue | — |
-| 11 | Ordine delle parti | A (prova) → B (video) → C (chat) → D (web) → E | — |
+| 11 | Ordine delle parti | A (prova) → B (video) → C (chat) → D (web) → E | **«Sì, quest'ordine»** (2026-12-22): A (prova sul telefono) → B (video) → C (chat) → D (pagina web) → E (accensione). Scartata «Prima la chat». L'ordine non è il via al codice: quello parte sulla parola dell'utente e con la lista dei file al Coordinatore |
 | 12 | Testi (5 lingue) e riga della privacy | mostrati in chiaro prima del codice che li usa | — |
 | 13 | Quando MuW usa la camera (campo filmato): come si fa la diretta | secondo telefono, oppure si sceglie tra registrare e trasmettere; MuW che manda il video a YouTube dal telefono non adesso: una parte sua, più avanti, dopo uno studio | — |
 
@@ -264,8 +264,8 @@ Le «proposte» sono previsioni: nessun codice parte da una previsione.
 
 ## Criteri di accettazione (parte 0)
 
-- [ ] L'utente ha risposto alle scelte che servono per la prima parte
-      (almeno 1, 2, 6 e 11).
+- [x] L'utente ha risposto alle scelte che servono per la prima parte
+      (almeno 1, 2, 6 e 11): fatto il 2026-12-22.
 - [ ] Le risposte sono scritte nella tabella, con la data.
 - [ ] ADR-0486 scritta, con cosa cambia di ADR-0469 e di ADR-0456.
 - [x] La sessione della 663 sa che «dove vive il video» lo decide ADR-0486
@@ -289,8 +289,11 @@ Le «proposte» sono previsioni: nessun codice parte da una previsione.
 ## Dove si riparte
 
 2026-12-22: file scritto, scelte 0 («il link»), 1 («solo follower»), 2
-(«chi può già aprire la live») e 6 (YouTube dentro, Twitch solo se la
-prova passa) chiuse, scelta 11 chiesta all'utente. Dopo ogni risposta: aggiornare la tabella con la data, poi la
+(«chi può già aprire la live»), 6 (YouTube dentro, Twitch solo se la
+prova passa) e 11 (ordine A → B → C → D → E) chiuse; le scelte 3, 4, 5, 8
+e 9 chieste all'utente insieme, come conferma delle proposte. Restano poi
+10 (minori) e 13 (campo filmato); 7 e 12 si chiudono con le parti (bozza
+e testi prima del codice). Dopo ogni risposta: aggiornare la tabella con la data, poi la
 scelta successiva, una per volta. A scelte chiuse: ADR-0486, voce in
 `STATUS.md`, riga in `INDEX.md`, ramo e commit al Coordinatore. Prima di
 qualsiasi codice: lista dei file al Coordinatore (la parte A è una prova,

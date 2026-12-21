@@ -134,6 +134,35 @@ nell'app.
 - Android: stessa funzione o solo iPhone all'inizio — scelta di prodotto.
 - Tutto questo: build nuova, in coda al taglio nativo.
 
+## La diretta video: una regola sola (TASK-667, ADR-0486)
+
+«Dove vive il video in diretta» lo decide **TASK-667** (pagina Live con
+video esterno), con ADR-0486 che si scrive a scelte chiuse: la 663 non
+scrive una regola sua. Scelta dell'utente del 2026-12-22 nella sessione
+della 667: il video in diretta resta su YouTube/Twitch (link incollato da
+chi trasmette) e si guarda dentro la pagina Live di MuW; MuW non riceve,
+non distribuisce e non conserva video; il video trasmesso da MuW resta a
+dopo la società (ADR-0469 punto 5).
+
+Per il campo filmato vuol dire:
+
+- la **parte D** non è un servizio di streaming di MuW: è un link esterno
+  mostrato nella pagina Live, senza costo video per MuW. I punti di (b)
+  su costo e fornitori valgono solo per «dopo la società»;
+- nessun punteggio di MuW **sopra** il video in diretta (regola di
+  YouTube sul lettore incorporato): il punteggio in diretta sta sotto il
+  video. Sul video registrato della parte A il punteggio sovrimpresso
+  resta possibile;
+- le scelte 4, 5 e 11 qui sotto rimandano alla 667.
+
+**Caso del tennis che la regola non copre** (segnalato alla sessione 667
+il 2026-12-22): con un telefono solo dietro il campo, la camera non può
+servire insieme a MuW (che registra, parte A) e all'app di YouTube/Twitch
+(che trasmette). Quindi o un secondo telefono per la diretta, o si sceglie
+tra registrare e trasmettere, o MuW manda lui il video a YouTube — che è
+«video trasmesso da MuW» verso un servizio esterno: da chiarire nella 667
+se ADR-0469 punto 5 lo esclude. Scelta dell'utente.
+
 ## Proposta di parti (nessuna approvata)
 
 - **A — Filmare con il punteggio** *(primo passo, utile da solo)*: il
@@ -161,14 +190,14 @@ Le «proposte» sono previsioni: nessun codice parte da una previsione.
 | 1 | Ordine delle parti | A → B → C, poi D ed E se ha senso | **«Sì, così»** (2026-12-22): A → B → C |
 | 2 | Cosa si promette sulla palla fuori | «aiuto con replay», mai «arbitro» | — |
 | 3 | Palla fuori: in tempo reale o a fine partita | a fine partita | — |
-| 4 | Diretta: video o solo punteggio all'inizio | solo punteggio | — |
-| 5 | Chi vede la diretta | chi segui e il gruppo, non tutti | — |
+| 4 | Diretta: video o solo punteggio all'inizio | solo punteggio | parte B = punteggio; il video segue TASK-667 / ADR-0486 (link esterno) |
+| 5 | Chi vede la diretta | chi segui e il gruppo, non tutti | per il video: TASK-667 / ADR-0486; per il punteggio (parte B): da chiedere |
 | 6 | Il video registrato si può pubblicare nel Feed | sì, solo spezzoni corti, con la dichiarazione di consenso | — |
 | 7 | Consenso di chi è ripreso | avviso prima di filmare + dichiarazione prima di pubblicare | — |
 | 8 | Audio | no | **«Con audio»** (2026-12-22): il video si registra con l'audio → permesso microfono, e le voci di altri entrano nella riga di privacy e nel consenso (scelta 7) |
 | 9 | Solo tennis o anche padel / basket | tennis e padel | — |
 | 10 | Android | dopo iPhone | — |
-| 11 | Costo della diretta video: gratis, limitata o a pagamento | da decidere quando c'è il preventivo | — |
+| 11 | Costo della diretta video: gratis, limitata o a pagamento | da decidere quando c'è il preventivo | non serve ora: nessun video trasmesso da MuW (TASK-667 / ADR-0486); torna «dopo la società» |
 
 ## File toccati (parte 0)
 

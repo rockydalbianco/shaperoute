@@ -95,6 +95,15 @@ export const WATCH_TEXTS: readonly string[] = [
   "Error",
   "Set {number}",
   "Undo",
+  // golf from the wrist (TASK-552 part F4c): the phone's words,
+  // src/golf/GolfLive.tsx and golfText.ts
+  "Stroke",
+  "Putt",
+  "Fairway hit",
+  "Fairway missed",
+  "Previous hole",
+  "Next hole",
+  "Hole {number}",
 ];
 
 /**

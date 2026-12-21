@@ -5457,6 +5457,9 @@ export const DE: Table = {
   Error: "Fehler",
   "Set {number}": "Satz {number}",
   // end of TASK-552 H2b
+  // TASK-552 J2: the court heat map at the end of a match
+  "Both ends in one half": "Beide Hälften in einer",
+  // end of TASK-552 J2
   // TASK-615 part A: «Send my landing spot» on a flight"s end (the user"s
   // yes of 2026-12-16).
   "Send my landing spot": "Landeplatz senden",
@@ -5599,7 +5602,6 @@ export const DE: Table = {
   "Cheer sent": "Anfeuerung gesendet",
   "You can cheer again in {minutes} min": "In {minutes} Min. kannst du wieder anfeuern",
   // end of TASK-592 E1
-
   // TASK-628: src/air/preflight.ts, PreflightRow.tsx, PreflightSheet.tsx
   "Pre-flight check": "Startcheck",
   "Your own list. MuW does not check your gear.":
@@ -5677,6 +5679,19 @@ export const DE: Table = {
   "Delete this measurement?": "Diese Messung löschen?",
   "{value}, {change} since the first": "{value}, {change} seit der ersten",
   // end of TASK-624 B
+  // TASK-592 E2: the cheers for who is active (push texts approved 2026-12-08, the rest 2026-12-20)
+  "{name} cheers you on: {cheer}": "{name} feuert dich an: {cheer}",
+  "{name} and 1 other cheer you on": "{name} und 1 weitere Person feuern dich an",
+  "{name} and {n} others cheer you on": "{name} und {n} weitere feuern dich an",
+  "Mute cheers": "Anfeuern stummschalten",
+  "Unmute cheers": "Anfeuern wieder einschalten",
+  "1 person cheered you on": "1 Person hat dich angefeuert",
+  "{count} people cheered you on": "{count} Personen haben dich angefeuert",
+  "Say thanks": "Danke sagen",
+  "Thanks sent": "Dank gesendet",
+  "No alerts while you are active. At the end you see how many cheered you on.":
+    "Keine Hinweise, während du aktiv bist. Am Ende siehst du, wie viele dich angefeuert haben.",
+  // end of TASK-592 E2
   // TASK-634 B: «Prevention», src/prevention/texts.ts (texts approved 2026-12-21)
   Prevention: "Prävention",
   "Short routines to help you stay injury-free":

@@ -6,7 +6,8 @@ import WatchCore
 /// and, for about a second, the tap with its minute («Goal 23'»); «Undo»
 /// below, scrolling down. With the phone the score and the period come from
 /// it; without it the buttons count on their own and the taps go with the
-/// workout's file.
+/// workout's file. Golf (part F4c) has its hole above, a stroke and a putt
+/// counted, the fairway marked, and the two buttons from hole to hole.
 struct MatchView: View {
     @EnvironmentObject private var workouts: WorkoutManager
     /// The tap whose text shows now; nil once its second is over.
@@ -27,7 +28,7 @@ struct MatchView: View {
                         LazyVGrid(
                             columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6
                         ) {
-                            ForEach(pad.keys, id: \.self) { key in
+                            ForEach(MatchWords.shownKeys(pad), id: \.self) { key in
                                 button(key, pad: pad)
                             }
                         }
@@ -50,7 +51,13 @@ struct MatchView: View {
 
     @ViewBuilder
     private func header(_ pad: MatchPad) -> some View {
-        if let card = pad.card {
+        if pad.sport == .golf {
+            // Golf has no score of two sides: the hole, also without the
+            // phone (the wrist moves it on its own).
+            Text(MatchWords.hole(pad.hole))
+                .font(.headline)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        } else if let card = pad.card {
             HStack {
                 Text("\(card.scoreUs)–\(card.scoreThem)")
                     .font(.headline.monospacedDigit())
@@ -66,11 +73,12 @@ struct MatchView: View {
     private func button(_ key: String, pad: MatchPad) -> some View {
         let count = pad.count(of: key)
         let word = tr(MatchWords.label(key))
+        let spoken: String = MatchWords.isCounted(key) ? "\(word): \(count)" : word
         return Button {
             workouts.matchTap(key)
         } label: {
             VStack(spacing: 0) {
-                Text("\(MatchWords.sign(key)) \(count)")
+                Text(MatchWords.mark(key, count: count))
                     .font(.title3.monospacedDigit())
                 Text(word)
                     .font(.caption2)
@@ -79,7 +87,9 @@ struct MatchView: View {
             }
             .frame(maxWidth: .infinity, minHeight: 44)
         }
-        .accessibilityLabel("\(word): \(count)")
+        .disabled(MatchWords.isOff(key, pad: pad))
+        .accessibilityLabel(spoken)
+        .accessibilityAddTraits(MatchWords.isMarked(key, count: count) ? .isSelected : [])
     }
 
     /// The tap's text, for about a second (`MatchPad.flashMs`).
@@ -98,8 +108,14 @@ struct MatchView: View {
 }
 
 /// The words of the match, as the phone writes them (MatchLive.tsx,
-/// basketText.ts, tennisText.ts), in the watch's language.
+/// basketText.ts, tennisText.ts, GolfLive.tsx), in the watch's language.
 enum MatchWords {
+    /// Golf's two buttons from hole to hole, and its two of the fairway.
+    private static let golfMoves = ["previous_hole", "next_hole"]
+    private static let golfFairway = ["fairway_hit", "fairway_missed"]
+    /// The most holes of a round, as MatchPad keeps it (golfHolesMax).
+    private static let golfHolesMax = 18
+
     static func label(_ key: String) -> String {
         switch key {
         case "goal": return "Goal"
@@ -117,8 +133,63 @@ enum MatchWords {
         case "double_fault": return "Double fault"
         case "winner": return "Winning shot"
         case "error": return "Error"
+        case "stroke": return "Stroke"
+        case "putt": return "Putt"
+        case "fairway_hit": return "Fairway hit"
+        case "fairway_missed": return "Fairway missed"
+        case "previous_hole": return "Previous hole"
+        case "next_hole": return "Next hole"
         default: return key
         }
+    }
+
+    /// The buttons in the order shown: golf's «‹» on the left and «›» on
+    /// the right, as on the phone; the others as the match gives them.
+    static func shownKeys(_ pad: MatchPad) -> [String] {
+        var keys = pad.keys
+        if pad.sport == .golf, let next = keys.firstIndex(of: "next_hole"),
+            let previous = keys.firstIndex(of: "previous_hole"), next < previous
+        {
+            keys.swapAt(next, previous)
+        }
+        return keys
+    }
+
+    /// A button with a count: all but golf's moves and its fairway.
+    static func isCounted(_ key: String) -> Bool {
+        !golfMoves.contains(key) && !golfFairway.contains(key)
+    }
+
+    /// The fairway marked: hit, or missed.
+    static func isMarked(_ key: String, count: Int) -> Bool {
+        golfFairway.contains(key) && count > 0
+    }
+
+    /// No hole before the first, none after the last.
+    static func isOff(_ key: String, pad: MatchPad) -> Bool {
+        guard pad.sport == .golf else {
+            return false
+        }
+        return (key == "previous_hole" && pad.hole <= 1)
+            || (key == "next_hole" && pad.hole >= golfHolesMax)
+    }
+
+    /// What a button shows above its word: its sign and its count; the
+    /// phone's arrows from hole to hole; the fairway marked or not.
+    static func mark(_ key: String, count: Int) -> String {
+        switch key {
+        case "previous_hole": return "‹"
+        case "next_hole": return "›"
+        case "fairway_hit", "fairway_missed": return count > 0 ? "●" : "○"
+        default:
+            let symbol = sign(key)
+            return symbol.isEmpty ? String(count) : "\(symbol) \(count)"
+        }
+    }
+
+    /// «Hole 3».
+    static func hole(_ number: Int) -> String {
+        numbered("Hole {number}", max(1, number))
     }
 
     /// The phone's signs on the buttons.
@@ -155,13 +226,16 @@ enum MatchWords {
         case .tennis, .padel:
             return card.period == 0 ? "" : numbered("Set {number}", card.period)
         case .golf:
-            // Golf's words on the wrist come with part F4c.
-            return ""
+            return hole(card.period)
         }
     }
 
-    /// «Goal 23'», or the tap alone outside a period.
+    /// «Goal 23'», or the tap alone outside a period. Golf has no minute,
+    /// and a move shows the hole it went to.
     static func tapText(_ tap: MatchTapRecord, pad: MatchPad) -> String {
+        if pad.sport == .golf {
+            return golfMoves.contains(tap.key) ? hole(pad.hole) : tr(label(tap.key))
+        }
         let words = "\(sign(tap.key)) \(tr(label(tap.key)))"
         guard let minute = pad.minute(at: tap.atMs) else {
             return words

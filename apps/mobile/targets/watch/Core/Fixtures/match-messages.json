@@ -55,6 +55,31 @@
       }
     },
     {
+      "name": "a round of golf on its fourth hole",
+      "json": {
+        "v": 1,
+        "type": "match",
+        "sport": "golf",
+        "keys": [
+          "stroke",
+          "putt",
+          "fairway_hit",
+          "fairway_missed",
+          "next_hole",
+          "previous_hole"
+        ],
+        "counts": [3, 1, 1, 0, 0, 0],
+        "phase": "period",
+        "period": 4,
+        "periodFromMs": null,
+        "baseMinutes": 0,
+        "scoreUs": 17,
+        "scoreThem": 12,
+        "games": null,
+        "at": 1762359780000
+      }
+    },
+    {
       "name": "a goal tapped on the wrist",
       "json": {
         "v": 1,

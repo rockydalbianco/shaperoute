@@ -51,6 +51,11 @@ const tap = (id: string, key: string, atMs: number): WatchMessage => ({
   at: atMs,
 });
 
+/** The taps of a match with them (golf keeps strokes, not taps). */
+function eventsOf(live: LiveMatch): readonly unknown[] {
+  return live.kind === "golf" ? [] : live.match.events;
+}
+
 async function render(props: WatchMatchProps) {
   return await renderHook((next: WatchMatchProps) => useWatchMatch(next), {
     initialProps: props,
@@ -117,7 +122,7 @@ describe("useWatchMatch", () => {
     });
     expect(onChange).toHaveBeenCalledTimes(1);
     const changed = onChange.mock.calls[0][0] as LiveMatch;
-    expect(changed.match.events).toEqual([{ kind: "goal", atMs: T0 + 23 * MIN }]);
+    expect(eventsOf(changed)).toEqual([{ kind: "goal", atMs: T0 + 23 * MIN }]);
   });
 
   it("applies a second tap to the match the first one made", async () => {
@@ -135,7 +140,7 @@ describe("useWatchMatch", () => {
       link.hear(tap("b", "assist", T0 + 6 * MIN));
     });
     const last = onChange.mock.calls[1][0] as LiveMatch;
-    expect(last.match.events).toHaveLength(2);
+    expect(eventsOf(last)).toHaveLength(2);
   });
 
   it("sends the match again when the watch's workout changes phase", async () => {

@@ -15,6 +15,7 @@ import {
   space,
 } from "../theme/tokens";
 import { Tap } from "../ui/Tap";
+import { useUnits } from "../units/useUnits";
 import { AddFoodSheet, NutritionSheet } from "./AddFoodSheet";
 import { plannedIntake } from "./intake";
 import { type LocalDay, type Weekday, weekdayOf, WEEKDAYS } from "./localDay";
@@ -27,6 +28,8 @@ import {
   withoutPortion,
   withPortion,
 } from "./plan";
+import { SHOPPING_LIST_ON } from "./shoppingListOn";
+import { ShoppingSheet } from "./ShoppingSheet";
 import { copyPlanDay, useNutrition, writePlanDay } from "./useNutrition";
 
 // In English; shown with t() in the app's language. The names the
@@ -75,6 +78,8 @@ export function PlanView({ today }: Props) {
   const [open, setOpen] = useState<Open | null>(null);
   const [shown, setShown] = useState<Open>({ meal: "breakfast", index: null });
   const [copying, setCopying] = useState(false);
+  const [shopping, setShopping] = useState(false);
+  const units = useUnits();
 
   const meals = nutrition.plan[weekday];
   const planned = plannedIntake(nutrition.plan, weekday);
@@ -159,6 +164,16 @@ export function PlanView({ today }: Props) {
           <Text style={gymStyles.buttonText}>{t("Copy this day to…")}</Text>
         </Tap>
       )}
+      {SHOPPING_LIST_ON && (
+        <Tap
+          style={[gymStyles.button, styles.copy]}
+          onPress={() => setShopping(true)}
+          accessibilityRole="button"
+          testID="plan-shopping"
+        >
+          <Text style={gymStyles.buttonText}>{t("Shopping list")}</Text>
+        </Tap>
+      )}
       <Text style={styles.small}>
         {t("This is the plan you write. MuW never changes it.")}
       </Text>
@@ -173,6 +188,16 @@ export function PlanView({ today }: Props) {
         onRemove={remove}
         onClose={() => setOpen(null)}
       />
+      {SHOPPING_LIST_ON && (
+        <ShoppingSheet
+          visible={shopping}
+          plan={nutrition.plan}
+          today={today}
+          language={language}
+          units={units}
+          onClose={() => setShopping(false)}
+        />
+      )}
       <NutritionSheet
         visible={copying}
         onClose={() => setCopying(false)}

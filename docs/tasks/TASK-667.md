@@ -135,6 +135,17 @@ lo conferma o lo smentisce prima di qualsiasi promessa.
   telefono in tasca mentre si corre non c'è niente da filmare.
 - Lo stesso telefono che registra con MuW e trasmette con un'altra app:
   da provare (batteria, calore, dati mobili).
+- **Quando MuW usa la camera** (il campo filmato, TASK-663 parte A: video
+  e punteggio dal watch) lo stesso telefono non può anche trasmettere con
+  l'app di YouTube o Twitch: la camera serve a un'app sola. Segnalato
+  dalla sessione della 663 il 2026-12-22. Le strade: (1) un secondo
+  telefono per la diretta; (2) si sceglie tra registrare in MuW e
+  trasmettere; (3) MuW manda lui il video a YouTube dal telefono, senza
+  passare da un server nostro. La (3) non è un video ospitato né un
+  servizio a pagamento, ma è «video trasmesso da MuW»: ADR-0469 punto 5
+  non la nomina, quindi la decide l'utente (scelta 13). Chiede un modulo
+  nativo nuovo e l'accesso al canale YouTube di chi trasmette (condizioni
+  di Google non lette oggi).
 - Le piattaforme mettono condizioni loro a chi trasmette dal telefono
   (verifica dell'account, età minima, altro): **non lette oggi**, da
   rileggere prima di scrivere le istruzioni nell'app.
@@ -230,6 +241,7 @@ Le «proposte» sono previsioni: nessun codice parte da una previsione.
 | 10 | Minori in video e in chat | domanda aperta, senza un «sì» di partenza. Punto di partenza dell'agente: per il video valgono le regole della piattaforma esterna, e la chat è solo tra chi si segue | — |
 | 11 | Ordine delle parti | A (prova) → B (video) → C (chat) → D (web) → E | — |
 | 12 | Testi (5 lingue) e riga della privacy | mostrati in chiaro prima del codice che li usa | — |
+| 13 | Quando MuW usa la camera (campo filmato): come si fa la diretta | secondo telefono, oppure si sceglie tra registrare e trasmettere; MuW che manda il video a YouTube dal telefono non adesso: una parte sua, più avanti, dopo uno studio | — |
 
 ## Incroci
 
@@ -256,7 +268,8 @@ Le «proposte» sono previsioni: nessun codice parte da una previsione.
       (almeno 1, 2, 6 e 11).
 - [ ] Le risposte sono scritte nella tabella, con la data.
 - [ ] ADR-0486 scritta, con cosa cambia di ADR-0469 e di ADR-0456.
-- [ ] La sessione della 663 sa che «dove vive il video» lo decide ADR-0486.
+- [x] La sessione della 663 sa che «dove vive il video» lo decide ADR-0486
+      (2026-12-22: d'accordo; la 663 la cita sul suo ramo, commit d0a9664f).
 - [ ] Ramo e commit mandati al Coordinatore.
 
 ## Fonti (lette il 2026-12-22)

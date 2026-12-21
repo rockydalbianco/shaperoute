@@ -36,8 +36,10 @@ libretto lo mostra come scritto da lui, mai come volato con MuW e mai
   fermo).
 - I file del libretto sono di 617 (chiuso il codice, B acceso): il codice
   di 645 va **un task alla volta** sui file del libretto, nell'ordine che
-  dà il Coordinatore (dopo di lui: 655 obiettivo dell'anno, 659 nota del
-  volo, 654 mappa dei voli).
+  dà il Coordinatore: 645 B è **primo** sui file di 617 (Coordinatore,
+  2026-12-22), poi 659 (nota del volo), 655 (obiettivo dell'anno), 654
+  (mappa dei voli). A (solo file nuovi) parte appena chiusa la parte 0 e
+  mandata la lista.
 - i18n e foto dal simulatore solo al turno del Coordinatore.
 - Tutto dietro un interruttore spento fino al sì dell'utente.
 
@@ -131,6 +133,9 @@ Codice (lista mandata al Coordinatore prima del codice, dopo la parte 0):
   (`Logbook.test.tsx`, `logbookCsv.test.ts`, `logbookExport.test.ts`);
   `apps/mobile/src/i18n/it.ts`, `de.ts`, `fr.ts`, `es.ts` (un blocco
   «TASK-645» in fondo, al turno del Coordinatore);
+  `apps/mobile/src/account/phoneOwners.ts` (una riga: il file
+  `logbook-before.json` è dell'account, come `logbook.json`; al turno del
+  Coordinatore);
 - solo letti, **non modificati**: `air/logbook.ts`, `air/logbookData.ts`,
   `storage/ownedKept.ts`, `units/duration.ts`.
 

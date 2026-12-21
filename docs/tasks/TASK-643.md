@@ -136,6 +136,10 @@ l'adattamento delle schede (488) lavorano sui suoi pesi veri.
    `bench_press`); gli altri entrano col nome del file (40 caratteri)
    come esercizi suoi, senza muscoli; l'anteprima dice quanti trovati e
    quanti «as your own»; nessuna schermata per abbinarli a mano, per ora.
+   **Risposta dell'utente (2026-12-22): «Sì»** — tabella fissa dei nomi
+   comuni → catalogo; gli altri col nome del file (≤ 40 caratteri), senza
+   muscoli, storico per nome; conti nell'anteprima; niente abbinamento a
+   mano.
 4. **Doppioni e limiti.** Proposta: lo stesso allenamento importato due
    volte entra una volta; uno che si sovrappone nel tempo a un allenamento
    di palestra già in MuW si salta; quelli prima del 2020 si saltano e si

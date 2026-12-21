@@ -5615,4 +5615,12 @@ export const DE: Table = {
   "Change my setup": "Meine Einstellungen ändern",
   "e.g. Seat 4 · narrow grip": "z. B. Sitz 4 · enger Griff",
   // end of TASK-630
+  // TASK-614: recent foods and same as yesterday in the diary
+  Recent: "Zuletzt gegessen",
+  "Same as yesterday": "Wie gestern",
+  "Same as the day before": "Wie am Vortag",
+  "Add {food}, {grams} g, {kcal}": "{food} hinzufügen, {grams} g, {kcal}",
+  "{meal}: same as yesterday": "{meal}: wie gestern",
+  "{meal}: same as the day before": "{meal}: wie am Vortag",
+  // end of TASK-614
 };

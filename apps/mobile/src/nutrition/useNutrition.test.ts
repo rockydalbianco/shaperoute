@@ -18,10 +18,12 @@ import {
   addFood,
   addRecipeToDay,
   addRecipeToPlan,
+  canWriteMealAsDayBefore,
   changeFood,
   copyPlanDay,
   forgetNutrition,
   mealsOn,
+  recentFor,
   removeFood,
   resetRecipe,
   seeNotice,
@@ -29,6 +31,7 @@ import {
   writeActivityKcal,
   writeDay,
   writeDayAsPlanned,
+  writeMealAsDayBefore,
   writePlanDay,
   writeRecipe,
   writeRest,
@@ -309,4 +312,30 @@ test("«Add to my plan» writes one serving's ingredients into the day's meal", 
   const one = oneServing(version.ingredients, version.servings);
   expect(loadPlan().wed.dinner).toEqual(one);
   expect(loadPlan().tue).toEqual(NO_MEALS);
+});
+
+test("«Recent» reads the diary of the month before too, and keeps no file of its own", () => {
+  writeDay("2026-11-30", BREAKFAST);
+  const files = [...disk.files.keys()];
+  forgetNutrition();
+  expect(recentFor("2026-12-02", "breakfast")).toEqual([{ food: OATS, grams: 60 }]);
+  expect([...disk.files.keys()]).toEqual(files);
+});
+
+test("«Same as yesterday» copies the meal once, and is gone after", () => {
+  writeDay("2026-12-15", BREAKFAST);
+  expect(canWriteMealAsDayBefore("2026-12-16", "breakfast")).toBe(true);
+  expect(canWriteMealAsDayBefore("2026-12-16", "lunch")).toBe(false);
+  expect(writeMealAsDayBefore("2026-12-16", "breakfast")).toBe(true);
+  expect(writeMealAsDayBefore("2026-12-16", "breakfast")).toBe(true);
+  expect(mealsOn("2026-12-16")).toEqual(BREAKFAST);
+  expect(canWriteMealAsDayBefore("2026-12-16", "breakfast")).toBe(false);
+  expect(loadDiaryMonth("2026-12")["2026-12-16"]).toEqual(BREAKFAST);
+});
+
+test("«Same as yesterday» over the first day of a month reads the month before", () => {
+  writeDay("2026-11-30", BREAKFAST);
+  forgetNutrition();
+  expect(writeMealAsDayBefore("2026-12-01", "breakfast")).toBe(true);
+  expect(mealsOn("2026-12-01")).toEqual(BREAKFAST);
 });

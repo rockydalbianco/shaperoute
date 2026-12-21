@@ -2284,18 +2284,48 @@ Mac di F2b #2328 e mandata la lista F4c (`MatchView.swift`, `watchTexts.ts`,
 i cinque `Localizable.strings`; nessun testo nuovo), in attesa del via. F4c
 si apre da `main` dopo che #2328 vi è entrata.
 
-**Dove si riparte (2026-12-17)**: F1 #2322 e F2a #2325 unite in `main`
-il 2026-12-16. F2b #2328 in bozza, con `main` unito dopo la H2b (#2313)
-e i testi del tennis sul polso aggiunti; aspetta il turno di
-compilazione sul Mac del Coordinatore (coda: 603 → 294 → 620 → 618 →
-609 → 619B → 611 → 552 F), poi `main`. Restano, in una sessione nuova:
-(1) il montaggio di `useWatchMatch` dove vive la partita dal vivo
-(`MatchLive.tsx`, `BasketLive.tsx`, `TennisLive.tsx`, o
-`FreeRunScreen.tsx`) con la lista al Coordinatore; (2) il golf sul polso
-dopo la C4 in `main` (tasti «Colpo» e «Putt», `golfState.ts`); (3) la
-F1b, con la regola scritta sopra (i tocchi del file non contano se il
-telefono ha registrato la partita); (4) a fine parte: build nativa, prova
-sul polso, accensione `WATCH_MATCH_ON` coi sei sport, poi OTA; (5) F3.
+**2026-12-22, compilazione sul Mac (turno del Coordinatore)**: F2b #2328
+con `main` 69addd38 unito (testa 352fbb13): col golf entrato in
+`WatchCore` (#2395) lo `switch` dei periodi in `MatchView.swift` non era
+più completo, aggiunto il caso golf. F4c = PR #2415 (328ee78e, ramo
+`feat/TASK-552-f4c-watch-golf-words`, sopra F2b, base `main`): le parole
+dei sei tasti del golf, la buca sopra i tasti («Hole 3», anche senza
+telefono) al posto del risultato noi–loro, colpo e putt contati, il
+fairway segnato (● / ○), «‹» a sinistra e «›» a destra come sul telefono,
+nessuna buca prima della 1 o dopo la 18, la scritta del tocco senza minuto
+(uno spostamento mostra la buca nuova); sette testi già tradotti in
+`watchTexts.ts` e nei cinque `Localizable.strings`, nessuno nuovo.
+**Il target `watch` compila**: BUILD SUCCEEDED alla testa di F4c (che
+contiene F2b), una sola `xcodebuild -project ios/MuW.xcodeproj -target
+watch -sdk watchsimulator` dopo il prebuild, senza simulatore né
+`pod install`, 26 s (script `tmp/TASK-552-f-compile-watch.sh`, ricetta di
+TASK-586; log `tmp/552-f-compile.log` sul disco T9). Nessun errore; un
+avviso non di questa parte (`WorkoutManager.swift:407`). #2328 tolta dalla
+bozza e mandata «pronta» (CI verde); #2415 in bozza finché il job mobile
+non verifica i `Localizable.strings` (scritti a mano nell'ordine di
+`watchTexts.ts`), poi «pronta»; va unita dopo #2328.
+
+Deciso dall'agente su delega dell'utente (F4c): sul polso il golf non
+mostra il totale dei colpi né lo scarto dal par (la scheda non dice se i
+par delle buche giocate sono tutti noti); si vede alla prova sul polso se
+serve.
+
+Difetto visto, fuori dalla lista (segnalato al Coordinatore): un tocco del
+polso che il telefono rifiuta non riceve una scheda di ritorno
+(`useWatchMatch.ts` la manda solo se la partita cambia), quindi il polso
+resta sbagliato fino al cambiamento dopo (un terzo giallo; «buca
+successiva» all'ultima buca di un giro da 9).
+
+**Dove si riparte (2026-12-22)**: F1, F1b, F1c, F2a, F4 (telefono e
+`WatchCore`) in `main`. F2b #2328 «pronta» 352fbb13 e F4c #2415 (328ee78e)
+le unisce il Coordinatore, l'orologio dopo AirPods (627) e calendario
+(635); #2203 (586 B2, stesso `WorkoutManager.swift`) si riallinea dopo.
+Restano: (1) «#2415 pronta» quando la sua CI è verde; (2) se il
+Coordinatore dà il via, la riga che rimanda la scheda al polso anche
+quando il telefono rifiuta un tocco; (3) la build nativa (taglio chiesto
+dall'utente il 2026-12-22), la prova sul polso con un iPhone vero,
+l'accensione `WATCH_MATCH_ON` coi sei sport, poi OTA: ogni passo col sì
+dell'utente, chiesto dal Coordinatore; (4) F3 Wear OS dopo la build Wear.
 
 **Le risposte dell'utente** (2026-12-16, una domanda per volta):
 

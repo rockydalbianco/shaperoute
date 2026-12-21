@@ -27,7 +27,8 @@
 import { type Depot, type FileStore, openFileStore, type Pages } from "./fileStore";
 import { indexedDepot } from "./indexedDepot";
 import { browserKept, type Kept } from "./keptSecrets";
-import { BROWSER_CLOCK, type Clock, owedSignOut } from "./owedSignOut";
+import { memoryFiles } from "./memoryFiles";
+import { BROWSER_CLOCK, type Clock, OWED_KEY, owedSignOut } from "./owedSignOut";
 import { type SessionWatch, type StorageChange, watchSession } from "./sessionWatch";
 import { pageOpened } from "./thisPage";
 import { type WebFetch, webFetch } from "./webFetch";
@@ -51,6 +52,7 @@ export type Channel = Listens & {
 /** What of a browser's window is used; a test passes its own. */
 export type Browser = Listens & {
   localStorage?: Kept;
+  sessionStorage?: unknown;
   indexedDB?: IDBFactory | null;
   BroadcastChannel?: new (name: string) => Channel;
   fetch: typeof fetch;
@@ -140,15 +142,25 @@ export function whenShownAgain(scope: Browser, back: () => void): () => void {
   };
 }
 
+/** True when `area` is the page's `sessionStorage`, as far as one can tell. */
+function isSessionStorage(scope: Browser, area: unknown): boolean {
+  try {
+    return area !== undefined && area !== null && area === scope.sessionStorage;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * The browser's `storage` events as `sessionWatch` takes them. An event of
- * another storage than `kept` (a frame's `sessionStorage`) is not about
- * what the app keeps. One that cannot be looked at is given as «everything
- * emptied», which starts the page again: when in doubt, again.
+ * the page's `sessionStorage` is not about what the app keeps, and only
+ * that one is left out: of any other storage, or of one that cannot be
+ * told, the event counts (review of part A2b, 4). One that cannot be
+ * looked at is given as «everything emptied», which starts the page
+ * again: when in doubt, again.
  */
 function storageChanges(
   scope: Browser,
-  kept: Kept | null,
   heard: (change: StorageChange) => void,
 ): () => void {
   const on: Heard = (event) => {
@@ -157,7 +169,7 @@ function storageChanges(
       const { key, oldValue, newValue, storageArea } = event as StorageChange & {
         storageArea?: unknown;
       };
-      if (storageArea !== undefined && storageArea !== null && storageArea !== kept) {
+      if (isSessionStorage(scope, storageArea)) {
         return;
       }
       change = { key, oldValue, newValue };
@@ -171,6 +183,67 @@ function storageChanges(
 }
 
 /** The window's IndexedDB; null where even asking for it throws. */
+/**
+ * The page as it is left where the opening itself failed, which it never
+ * should: files for this visit only, and nothing of the browser's. The
+ * app is then shown as to somebody not signed in, rather than a blank
+ * page (review of part A2b, 6).
+ */
+export function openedWithNothing(): void {
+  pageOpened({ files: memoryFiles(), ownChange: () => {} });
+}
+
+/** How long the browser's store is waited for at opening. A store that
+ * neither opens nor fails would leave the page blank for good: past this
+ * the page opens without it (review of part A2b, 6). */
+export const FILES_OPEN_LIMIT_MS = 10_000;
+
+const refuse = (): Promise<never> =>
+  Promise.reject(new Error("The browser's store did not answer"));
+
+/** A store that keeps nothing: every file is the page's, for this visit. */
+const NO_DEPOT: Depot = {
+  all: refuse,
+  keys: refuse,
+  get: refuse,
+  put: refuse,
+  remove: refuse,
+};
+
+/**
+ * The files the browser kept, or, when its store does not answer in time,
+ * files for this visit only. Those are never written to the store, not
+ * even when it wakes up later: the app started without what was kept, and
+ * would write its empty start over it.
+ */
+async function openFiles(
+  depot: Depot,
+  pages: Pages | null,
+  clock: Clock,
+): Promise<FileStore & { readable: boolean }> {
+  const kept = openFileStore(depot, pages);
+  let callOff = (): void => {};
+  const late = new Promise<null>((resolve) => {
+    callOff = clock.later(FILES_OPEN_LIMIT_MS, () => resolve(null));
+  });
+  let opened: (FileStore & { readable: boolean }) | null;
+  try {
+    opened = await Promise.race([kept, late]);
+  } catch {
+    opened = null;
+  }
+  callOff();
+  if (opened !== null) {
+    return opened;
+  }
+  // Should the store answer after all, nobody uses it.
+  kept.then(
+    (store) => store.close(),
+    () => undefined,
+  );
+  return openFileStore(NO_DEPOT, null);
+}
+
 function factoryOf(scope: Browser): IDBFactory | null {
   try {
     return scope.indexedDB ?? null;
@@ -207,7 +280,7 @@ export async function openPage({
   // 1. Who the page shows, read before anything below writes.
   const watch = watchSession({
     kept,
-    listen: (heard) => storageChanges(scope, kept, heard),
+    listen: (heard) => storageChanges(scope, heard),
     shownAgain: (back) => whenShownAgain(scope, back),
     startAgain: () => scope.location.reload(),
   });
@@ -215,7 +288,9 @@ export async function openPage({
 
   // 2. The page's fetch. The mark of a sign-out owed is written from
   // here: the browser sends this page no event for it.
-  const signOut = owedSignOut(kept, clock, () => watch.ownChange());
+  const signOut = owedSignOut(kept, clock, (mark) =>
+    watch.ownChange({ key: OWED_KEY, newValue: mark }),
+  );
   const browsersFetch = scope.fetch;
   const web = webFetch({
     apiUrl,
@@ -238,11 +313,12 @@ export async function openPage({
   stops.push(() => scope.removeEventListener("online", settle));
 
   // 3. The files.
-  const store = await openFileStore(
+  const store = await openFiles(
     depot ?? indexedDepot(factoryOf(scope)),
     channelPages(scope),
+    clock,
   );
-  pageOpened({ files: store.files, ownChange: () => watch.ownChange() });
+  pageOpened({ files: store.files, ownChange: (wrote) => watch.ownChange(wrote) });
   // After the session's own look, which was set up first: a page that
   // starts again needs no files.
   stops.push(

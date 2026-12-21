@@ -136,6 +136,28 @@ export function afterHeard(change: StorageChange, shown: Shown): Shown {
  * nothing: a page that could never read is not started again for ever.
  * A mark that went meanwhile is not a difference (`mustStartAgain`).
  */
+/** What this page itself just wrote in what the browser keeps. */
+export type OwnChange = { key: string; newValue: string | null };
+
+/**
+ * What the page shows after it wrote `wrote` itself: who is signed in, or
+ * whether a sign-out is owed, as the page left it. Taken from what was
+ * written, never read again from the browser: what another tab wrote in
+ * the same moment must still come as another's (review of part A2b, 5).
+ */
+export function afterOwn(wrote: OwnChange, shown: Shown): Shown {
+  if (shown === null) {
+    return shown;
+  }
+  if (wrote.key === KEPT_PREFIX + SESSION_KEY) {
+    return { who: whoIsKept(wrote.newValue), owed: shown.owed };
+  }
+  if (wrote.key === OWED_KEY) {
+    return { who: shown.who, owed: wrote.newValue !== null };
+  }
+  return shown;
+}
+
 export function noLongerShown(shown: Shown, now: Shown): boolean {
   if (shown === null || now === null) {
     return shown !== now;
@@ -147,12 +169,13 @@ export type SessionWatch = {
   /** Stops watching. */
   stop(): void;
   /**
-   * This page itself changed what is kept (it signed in, or out): what it
-   * shows is read again, so that its own change is not taken for
-   * another's when it is shown again. The browser sends a page no event
-   * for what it wrote itself.
+   * This page itself changed what is kept (it signed in, or out), and
+   * says what it wrote: that is what it shows from now, so that its own
+   * change is not taken for another's when it is shown again. The browser
+   * sends a page no event for what it wrote itself. Told nothing, or where
+   * what is kept could not be read before, everything is read again.
    */
-  ownChange(): void;
+  ownChange(wrote?: OwnChange): void;
 };
 
 /**
@@ -239,8 +262,16 @@ export function watchSession({
 
   return {
     stop,
-    ownChange() {
-      if (!done) {
+    ownChange(wrote) {
+      if (done) {
+        return;
+      }
+      try {
+        shown =
+          wrote === undefined || shown === null
+            ? whatIsKept(kept)
+            : afterOwn(wrote, shown);
+      } catch {
         shown = whatIsKept(kept);
       }
     },

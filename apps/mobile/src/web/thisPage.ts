@@ -16,12 +16,13 @@
  */
 
 import type { MemoryFiles } from "./memoryFiles";
+import type { OwnChange } from "./sessionWatch";
 
 /** What every call to the files throws before the page is opened. */
 export const NOT_OPEN = "The page's files are not open yet";
 
 let files: MemoryFiles | null = null;
-let told: () => void = () => {};
+let told: (wrote?: OwnChange) => void = () => {};
 
 function open(): MemoryFiles {
   if (files === null) {
@@ -60,8 +61,8 @@ export const pageFiles: MemoryFiles = {
  * session's key, through the stand-in of `expo-secure-store`. Nothing
  * happens before the page is opened: nobody watches yet.
  */
-export function ownChange(): void {
-  told();
+export function ownChange(wrote?: OwnChange): void {
+  told(wrote);
 }
 
 /** True once the opening gave the page its files. */
@@ -73,7 +74,10 @@ export function isPageOpen(): boolean {
  * The opening's two things. Called once by `openPage`; called again (a
  * test, a page opened twice by mistake) the later ones take the place.
  */
-export function pageOpened(opened: { files: MemoryFiles; ownChange(): void }): void {
+export function pageOpened(opened: {
+  files: MemoryFiles;
+  ownChange(wrote?: OwnChange): void;
+}): void {
   files = opened.files;
   told = opened.ownChange;
 }

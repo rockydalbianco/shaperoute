@@ -11,10 +11,7 @@ import {
 const KEY = "00112233445566778899aabbccddeeff";
 
 type Posted = { message: Record<string, unknown>; target: string; ports: unknown[] };
-type Click = (event: {
-  target: unknown;
-  preventDefault(): void;
-}) => void;
+type Click = (event: { target: unknown; preventDefault(): void }) => void;
 
 /** A page's window, as far as the prelude uses it: a parent that records
  * what it is posted, the channels the page makes, and who listens. */
@@ -199,7 +196,9 @@ describe("pageMessage", () => {
     const { key: _key, ...keyless } = said({ data: "ready" });
     expect(pageMessage("map-1", KEY, keyless)).toBeNull();
     expect(pageMessage("map-1", KEY, said({ key: "", data: "ready" }))).toBeNull();
-    expect(pageMessage("map-1", KEY, said({ key: KEY.slice(1), data: "x" }))).toBeNull();
+    expect(
+      pageMessage("map-1", KEY, said({ key: KEY.slice(1), data: "x" })),
+    ).toBeNull();
     expect(pageMessage("map-1", KEY, said({ key: [KEY], data: "x" }))).toBeNull();
     // A page without a key has no door, not an open one.
     expect(pageMessage("map-1", "", said({ key: "", data: "ready" }))).toBeNull();

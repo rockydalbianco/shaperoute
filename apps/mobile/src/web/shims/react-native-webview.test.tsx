@@ -159,9 +159,10 @@ describe("a message heard by the window", () => {
         ports: [{}],
       }),
     ).toEqual({ message: { kind: "open" }, port: null });
-    expect(heardFromFrame("page-1", KEY, frame, from(inside, { open: true }))).toEqual(
-      { message: { kind: "open" }, port: null },
-    );
+    expect(heardFromFrame("page-1", KEY, frame, from(inside, { open: true }))).toEqual({
+      message: { kind: "open" },
+      port: null,
+    });
   });
 });
 
@@ -174,9 +175,7 @@ describe("a page in a frame", () => {
     const made = await render(element);
     const hold = async (): Promise<void> => {
       await act(async () => {
-        frames(made.container).forEach((frame) =>
-          frame.ref({ contentWindow: inside }),
-        );
+        frames(made.container).forEach((frame) => frame.ref({ contentWindow: inside }));
       });
     };
     await hold();

@@ -7,6 +7,7 @@ import { type Kept, KEPT_PREFIX, keptSecrets } from "./keptSecrets";
 import { OWED_KEY, owedSignOut } from "./owedSignOut";
 import {
   afterHeard,
+  afterOwn,
   mustStartAgain,
   noLongerShown,
   SESSION_KEY,
@@ -224,6 +225,34 @@ describe("a page shown again", () => {
   });
 });
 
+describe("what this page wrote itself (A2b review, 5)", () => {
+  it("is who it shows from now, whatever the browser keeps at that moment", () => {
+    expect(
+      afterOwn({ key: KEPT_SESSION, newValue: session(8) }, shows(7, true)),
+    ).toEqual(shows(8, true));
+    expect(afterOwn({ key: KEPT_SESSION, newValue: null }, shows(7))).toEqual(
+      shows(null),
+    );
+    expect(afterOwn({ key: KEPT_SESSION, newValue: "{" }, shows(7))).toEqual(
+      shows(null),
+    );
+  });
+
+  it("is the sign-out it owes, or owes no more", () => {
+    expect(afterOwn({ key: OWED_KEY, newValue: "1700000000000" }, shows(7))).toEqual(
+      shows(7, true),
+    );
+    expect(afterOwn({ key: OWED_KEY, newValue: null }, shows(7, true))).toEqual(
+      shows(7),
+    );
+  });
+
+  it("changes nothing for any other key, nor where nothing could be read", () => {
+    expect(afterOwn({ key: "theme", newValue: "dark" }, shows(7))).toEqual(shows(7));
+    expect(afterOwn({ key: KEPT_SESSION, newValue: session(8) }, null)).toBeNull();
+  });
+});
+
 describe("watchSession", () => {
   function page(kept: Kept | null = memory()) {
     let heard: ((change: StorageChange) => void) | null = null;
@@ -416,6 +445,52 @@ describe("watchSession", () => {
     tell(wrote(null, null, null));
     comeBack();
     expect(startAgain).not.toHaveBeenCalled();
+  });
+
+  it("takes what the page says it wrote, not what the browser keeps by then (A2b review, 5)", () => {
+    const kept = signedIn(7);
+    const { ownChange, tell, comeBack, startAgain } = page(kept);
+    // This page signs 8 in; before it says so another tab has signed 9 in.
+    kept.setItem(KEPT_SESSION, session(9));
+    ownChange({ key: KEPT_SESSION, newValue: session(8) });
+    // The other tab's change still comes as another's.
+    tell(wrote(KEPT_SESSION, session(8), session(9)));
+    expect(startAgain).toHaveBeenCalledTimes(1);
+
+    const again = page(signedIn(7));
+    again.ownChange({ key: OWED_KEY, newValue: "1700000000000" });
+    again.comeBack();
+    expect(again.startAgain).not.toHaveBeenCalled();
+    expect(comeBack).toBeDefined();
+  });
+
+  it("reads everything again when it is told nothing, or could read nothing before", () => {
+    const kept = signedIn(7);
+    const told = page(kept);
+    kept.setItem(KEPT_SESSION, session(8));
+    told.ownChange();
+    told.comeBack();
+    expect(told.startAgain).not.toHaveBeenCalled();
+
+    // Nothing could be read at opening; now it can.
+    let broken = true;
+    const store = memory();
+    const flaky: Kept = {
+      getItem: (key) => {
+        if (broken) {
+          throw new Error("SecurityError");
+        }
+        return store.getItem(key);
+      },
+      setItem: store.setItem,
+      removeItem: store.removeItem,
+    };
+    const late = page(flaky);
+    broken = false;
+    store.setItem(KEPT_SESSION, session(7));
+    late.ownChange({ key: KEPT_SESSION, newValue: session(7) });
+    late.comeBack();
+    expect(late.startAgain).not.toHaveBeenCalled();
   });
 });
 

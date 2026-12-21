@@ -5,12 +5,14 @@ import {
   type Channel,
   channelPages,
   FILES_CHANNEL,
+  FILES_OPEN_LIMIT_MS,
+  openedWithNothing,
   openPage,
   whenShownAgain,
 } from "./openPage";
 import { type Clock, OTHERS_TRY_MS, OWED_KEY } from "./owedSignOut";
 import { SESSION_KEY } from "./sessionWatch";
-import { isPageOpen, ownChange, pageClosed, pageFiles } from "./thisPage";
+import { isPageOpen, NOT_OPEN, pageClosed, pageFiles } from "./thisPage";
 import { WEB_TOKEN } from "./webFetch";
 
 const API = "https://api.example";
@@ -230,9 +232,10 @@ describe("the page's fetch", () => {
 describe("a sign-out the API has not heard", () => {
   it("is sent at opening, after the moment left to the tab that may still be sending it", async () => {
     const kept = memory();
-    kept.setItem(OWED_KEY, "1");
-    const made = browser({ kept });
     const time = clock();
+    // Another tab signed out just now: the mark says when.
+    kept.setItem(OWED_KEY, String(time.now()));
+    const made = browser({ kept });
     await open(made, { time });
     await settled();
     expect(made.calls).toHaveLength(0);
@@ -311,14 +314,39 @@ describe("who the page shows", () => {
       newValue: "light",
       storageArea: kept,
     });
-    // A frame's own storage emptied: not what the app keeps.
+    expect(made.reload).not.toHaveBeenCalled();
+  });
+
+  it("leaves out its own sessionStorage, and no other storage it cannot tell (A2b review, 4)", async () => {
+    const kept = signedIn(7);
+    const made = browser({ kept });
+    const sessionStorage = memory();
+    made.scope.sessionStorage = sessionStorage;
+    await open(made);
+    const emptied = { key: null, oldValue: null, newValue: null };
+    // The page's own sessionStorage emptied: not what the app keeps.
+    made.win.fire("storage", { ...emptied, storageArea: sessionStorage });
+    expect(made.reload).not.toHaveBeenCalled();
+    // A storage that is not that one, whatever it is: when in doubt, again.
+    made.win.fire("storage", { ...emptied, storageArea: memory() });
+    expect(made.reload).toHaveBeenCalledTimes(1);
+  });
+
+  it("counts an event whose storage cannot be told", async () => {
+    const made = browser({ kept: signedIn(7) });
+    Object.defineProperty(made.scope, "sessionStorage", {
+      get(): unknown {
+        throw new Error("SecurityError");
+      },
+    });
+    await open(made);
     made.win.fire("storage", {
-      key: null,
-      oldValue: null,
-      newValue: null,
+      key: KEPT_SESSION,
+      oldValue: session(7),
+      newValue: session(8),
       storageArea: memory(),
     });
-    expect(made.reload).not.toHaveBeenCalled();
+    expect(made.reload).toHaveBeenCalledTimes(1);
   });
 
   it("starts again when the event cannot even be looked at", async () => {
@@ -355,34 +383,99 @@ describe("who the page shows", () => {
     expect(other.reload).toHaveBeenCalledTimes(1);
   });
 
-  it("does not take its own sign-in for another's", async () => {
-    const kept = memory();
-    const made = browser({ kept });
-    await open(made);
-    // The stand-in of expo-secure-store wrote the session, and said so.
-    kept.setItem(KEPT_SESSION, session(7));
-    ownChange();
+  /**
+   * The opening and the stand-in of `expo-secure-store`, loaded together as
+   * a browser loads them, over what it keeps: what the app really calls.
+   */
+  async function withKeychain(made: ReturnType<typeof browser>, kept: Kept) {
+    const scope = globalThis as unknown as { localStorage?: Kept };
+    const before = Object.getOwnPropertyDescriptor(scope, "localStorage");
+    Object.defineProperty(scope, "localStorage", { value: kept, configurable: true });
+    let loaded!: {
+      opening: typeof import("./openPage");
+      secrets: typeof import("./shims/expo-secure-store");
+    };
+    jest.isolateModules(() => {
+      /* eslint-disable @typescript-eslint/no-require-imports */
+      loaded = {
+        opening: require("./openPage"),
+        secrets: require("./shims/expo-secure-store"),
+      };
+      /* eslint-enable @typescript-eslint/no-require-imports */
+    });
+    if (before === undefined) {
+      delete scope.localStorage;
+    } else {
+      Object.defineProperty(scope, "localStorage", before);
+    }
+    const page = await loaded.opening.openPage({
+      apiUrl: API,
+      headers: KEY,
+      scope: made.scope,
+      depot: depotOf(),
+      clock: clock(),
+    });
+    opened.push(page);
+    return loaded.secrets;
+  }
+
+  /** Away and back: when the page looks again at who it shows. */
+  function awayAndBack(made: ReturnType<typeof browser>): void {
     made.hide();
     made.show();
+  }
+
+  it("does not take its own sign-in for another's (C1)", async () => {
+    const kept = memory();
+    const made = browser({ kept });
+    const secrets = await withKeychain(made, kept);
+    // As useAccount keeps a session: through the keychain's stand-in.
+    await secrets.setItemAsync(SESSION_KEY, session(7));
+    expect(kept.all.get(KEPT_SESSION)).toBe(session(7));
+    awayAndBack(made);
     expect(made.reload).not.toHaveBeenCalled();
   });
 
-  it("does not take its own sign-out for another's", async () => {
+  it("does not take its own sign-out for another's, in the app's order (C1)", async () => {
     const kept = signedIn(7);
-    const made = browser({
-      kept,
-      answer: () => new TypeError("Failed to fetch"),
-    });
-    await open(made);
+    const made = browser({ kept });
+    const secrets = await withKeychain(made, kept);
+    // As useAccount signs out: the session is forgotten first, then the
+    // API is told.
+    await secrets.deleteItemAsync(SESSION_KEY);
+    expect(kept.all.has(KEPT_SESSION)).toBe(false);
+    awayAndBack(made);
+    await made.scope.fetch(`${API}/session`, { method: "DELETE", headers: KEY });
+    await settled();
+    expect(kept.all.has(OWED_KEY)).toBe(false);
+    awayAndBack(made);
+    expect(made.reload).not.toHaveBeenCalled();
+  });
+
+  it("does not take for another's its own sign-out the API has not heard (C1)", async () => {
+    const kept = signedIn(7);
+    const made = browser({ kept, answer: () => new TypeError("Failed to fetch") });
+    const secrets = await withKeychain(made, kept);
+    await secrets.deleteItemAsync(SESSION_KEY);
     await made.scope
       .fetch(`${API}/session`, { method: "DELETE", headers: KEY })
       .catch(() => null);
-    kept.removeItem(KEPT_SESSION);
-    ownChange();
+    await settled();
+    // Still owed: the mark is the page's own, and starts nothing again.
     expect(kept.all.has(OWED_KEY)).toBe(true);
-    made.hide();
-    made.show();
+    awayAndBack(made);
     expect(made.reload).not.toHaveBeenCalled();
+  });
+
+  it("still starts again for what another tab wrote right after its own (A2b review, 5)", async () => {
+    const kept = memory();
+    const made = browser({ kept });
+    const secrets = await withKeychain(made, kept);
+    await secrets.setItemAsync(SESSION_KEY, session(7));
+    // Another tab signs somebody else in a moment later.
+    kept.setItem(KEPT_SESSION, session(8));
+    awayAndBack(made);
+    expect(made.reload).toHaveBeenCalledTimes(1);
   });
 
   it("opens where the browser keeps nothing for the page", async () => {
@@ -453,6 +546,63 @@ describe("the files the browser kept", () => {
     await settled();
     await page.store.settled();
     expect(pageFiles.text(NOTE)).toBe("written elsewhere");
+  });
+});
+
+describe("a store that does not answer (A2b review, 6)", () => {
+  it("is waited for a while, then the page opens with files for this visit only", async () => {
+    const time = clock();
+    const put = jest.fn(() => Promise.resolve());
+    let wake: (kept: [string, Uint8Array][]) => void = () => {};
+    const asleep: Depot = {
+      ...depotOf(),
+      all: () =>
+        new Promise((resolve) => {
+          wake = resolve;
+        }),
+      put,
+    };
+    let done = false;
+    const opening = open(browser(), { depot: asleep, time }).then((page) => {
+      done = true;
+      return page;
+    });
+    await settled();
+    time.pass(FILES_OPEN_LIMIT_MS - 1);
+    await settled();
+    expect(done).toBe(false);
+    time.pass(1);
+    const page = await opening;
+    expect(page.store.readable).toBe(false);
+    expect(isPageOpen()).toBe(true);
+
+    // The app starts without what was kept, and writes its empty start.
+    pageFiles.write(NOTE, "empty start");
+    // The store wakes up: what it kept is never written over.
+    wake([[NOTE, bytes("kept")]]);
+    await settled();
+    pageFiles.write(NOTE, "again");
+    await settled();
+    expect(put).not.toHaveBeenCalled();
+    expect(pageFiles.text(NOTE)).toBe("again");
+  });
+
+  it("is not waited for longer than it takes", async () => {
+    const time = clock();
+    const page = await open(browser(), { time });
+    expect(page.store.readable).toBe(true);
+    // Nothing is left on the clock for the store.
+    time.pass(FILES_OPEN_LIMIT_MS);
+    expect(page.store.readable).toBe(true);
+  });
+});
+
+describe("an opening that failed, which it never should", () => {
+  it("leaves the app files for this visit, rather than a blank page", () => {
+    expect(() => pageFiles.text(NOTE)).toThrow(NOT_OPEN);
+    openedWithNothing();
+    pageFiles.write(NOTE, "x");
+    expect(pageFiles.text(NOTE)).toBe("x");
   });
 });
 

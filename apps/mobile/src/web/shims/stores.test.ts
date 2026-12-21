@@ -79,6 +79,18 @@ describe("expo-secure-store in the browser", () => {
     expect(seen).toEqual(['{"user":{"id":7}}', null]);
   });
 
+  it("tells the page what it wrote, so that nothing has to be read again", async () => {
+    const { secrets, thisPage } = page(memory());
+    const told = jest.fn();
+    thisPage.pageOpened({ files: memoryFiles(), ownChange: told });
+    await secrets.setItemAsync(SESSION_KEY, '{"user":{"id":7}}');
+    await secrets.deleteItemAsync(SESSION_KEY);
+    expect(told.mock.calls).toEqual([
+      [{ key: KEPT_PREFIX + SESSION_KEY, newValue: '{"user":{"id":7}}' }],
+      [{ key: KEPT_PREFIX + SESSION_KEY, newValue: null }],
+    ]);
+  });
+
   it("fails as the keychain does where the browser keeps nothing", async () => {
     const { secrets, thisPage } = page(null);
     const told = jest.fn();

@@ -88,10 +88,11 @@ describe("a sign-out the API has not heard", () => {
     expect(owedSignOut(kept, clock()).owed()).toBe(true);
   });
 
-  it("keeps in its mark nothing of the account", () => {
+  it("keeps in its mark when it was written, and nothing of the account", () => {
     const kept = memory();
-    owedSignOut(kept, clock()).owe();
-    expect([...kept.all.entries()]).toEqual([[OWED_KEY, "1"]]);
+    const time = clock();
+    owedSignOut(kept, time).owe();
+    expect([...kept.all.entries()]).toEqual([[OWED_KEY, String(time.now())]]);
   });
 });
 
@@ -270,11 +271,15 @@ describe("the pages of one browser", () => {
 
   it("owe nothing once one of them got it through: never sent over a new session", async () => {
     const kept = memory();
-    const one = owedSignOut(kept, clock());
-    const other = owedSignOut(kept, clock());
+    const time = clock();
+    const one = owedSignOut(kept, time);
+    const other = owedSignOut(kept, time);
     const sign = pending();
     one.owe();
     const first = other.settle(sign.send);
+    // The page that owes it was not answered in its moment.
+    time.pass(OTHERS_TRY_MS);
+    await Promise.resolve();
     sign.answer(true);
     await first;
     expect(one.owed()).toBe(false);
@@ -389,25 +394,75 @@ describe("a mark that was there when the page opened (C3)", () => {
     void here.settle(send);
     expect(send).toHaveBeenCalledTimes(1);
   });
+
+  it("has its moment when it comes after the page opened, too (A2b review, 2)", async () => {
+    const kept = memory();
+    const time = clock();
+    const here = owedSignOut(kept, time);
+    time.pass(60_000);
+    // Another tab signs out now; this page has not been started again yet.
+    owedSignOut(kept, time).owe();
+    const { send } = pending();
+
+    void here.settle(send);
+    time.pass(OTHERS_TRY_MS - 1);
+    expect(send).not.toHaveBeenCalled();
+    time.pass(1);
+    await Promise.resolve();
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it("holds no page back when it was left long before (A2b review, 3)", () => {
+    const kept = memory();
+    const time = clock();
+    // A sign-out made without a network, hours ago.
+    owedSignOut(kept, time).owe();
+    time.pass(3 * 3_600_000);
+    for (let opening = 0; opening < 2; opening += 1) {
+      const { send } = pending();
+      void owedSignOut(kept, time).settle(send);
+      expect(send).toHaveBeenCalledTimes(1);
+    }
+  });
+
+  it("is not waited for when it does not say when it was written", () => {
+    for (const value of ["1", "", " ", "soon", "NaN", "Infinity"]) {
+      const kept = memory();
+      kept.setItem(OWED_KEY, value);
+      const { send } = pending();
+      void owedSignOut(kept, clock()).settle(send);
+      expect(send).toHaveBeenCalledTimes(1);
+    }
+  });
 });
 
 describe("what the page wrote itself", () => {
   it("is told after the mark is written and after it is taken away", async () => {
     const kept = memory();
-    const seen: boolean[] = [];
-    const signOut = owedSignOut(kept, clock(), () => seen.push(kept.all.has(OWED_KEY)));
+    const time = clock();
+    // Told after: what the browser keeps is already what it is told.
+    const seen: [string | null, string | null][] = [];
+    const signOut = owedSignOut(kept, time, (mark) =>
+      seen.push([mark, kept.getItem(OWED_KEY)]),
+    );
     signOut.owe();
-    expect(seen).toEqual([true]);
+    const mark = String(time.now());
+    expect(seen).toEqual([[mark, mark]]);
     await signOut.during(Promise.resolve(true));
-    expect(seen).toEqual([true, false]);
+    expect(seen).toEqual([
+      [mark, mark],
+      [null, null],
+    ]);
   });
 
-  it("is told where the browser keeps nothing too", () => {
-    const written = jest.fn();
-    const signOut = owedSignOut(null, clock(), written);
-    signOut.owe();
-    signOut.paid();
-    expect(written).toHaveBeenCalledTimes(2);
+  it("is told nothing where the browser keeps nothing: nothing was written", () => {
+    for (const kept of [null, refusing()]) {
+      const written = jest.fn();
+      const signOut = owedSignOut(kept, clock(), written);
+      signOut.owe();
+      signOut.paid();
+      expect(written).not.toHaveBeenCalled();
+    }
   });
 
   it("a listener that throws stops no sign-out", () => {

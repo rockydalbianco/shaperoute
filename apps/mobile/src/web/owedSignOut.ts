@@ -13,18 +13,24 @@
  * until it gets through (`settle`), and while it is owed `webFetch.ts`
  * lets no other request leave with the cookie.
  *
- * A mark already there when a page opens is another page's sign-out, or
- * this tab's before it was loaded again, and may still be on its way: the
- * page leaves it `OTHERS_TRY_MS` before sending its own (point C3 of the
- * review of the browser's session). Without that, one sign-out in one tab
- * was sent once more by every other tab the mark started again.
+ * A mark this page did not write is another page's sign-out, or this
+ * tab's before it was loaded again, and may still be on its way: the page
+ * leaves it `OTHERS_TRY_MS`, counted from when it was written, before
+ * sending its own (point C3 of the review of the browser's session).
+ * Without that, one sign-out in one tab was sent once more by every other
+ * tab the mark started again. So the mark says when it was written, and
+ * nothing else: every page counts the same moment, a mark found late has
+ * its moment too, and one left by a sign-out made hours before, without a
+ * network, holds no page back (review of part A2b, points 2 and 3).
  *
  * The browser's entry file mounts this (`openPage.ts`).
  */
 
 import type { Kept } from "./keptSecrets";
 
-/** Where the mark is kept. Its value says nothing: that it is there does. */
+/** Where the mark is kept. That it is there says a sign-out is owed; its
+ * value is when it became so (the clock's milliseconds), and tells nobody
+ * who signed out. */
 export const OWED_KEY = "muw.sign-out-owed";
 
 /** Between one try that failed and the next: a page that asks ten things
@@ -69,9 +75,9 @@ export type OwedSignOut = {
    * a try failed less than RETRY_AFTER_MS ago. One try at a time: who asks
    * meanwhile waits for the same one. True when nothing is owed any more.
    * A try that takes more than TRY_LIMIT_MS is given up: `signal` aborts.
-   * A mark this page found at opening is first left OTHERS_TRY_MS to the
-   * page that wrote it: who asks meanwhile waits, and nothing is sent
-   * when that page was answered by then.
+   * A mark this page did not write is first left OTHERS_TRY_MS, from when
+   * it was written, to the page that wrote it: who asks meanwhile waits,
+   * and nothing is sent when that page was answered by then.
    */
   settle(send: (signal: AbortSignal) => Promise<boolean>): Promise<boolean>;
   /**
@@ -86,13 +92,14 @@ export type OwedSignOut = {
  * `kept` is the browser's `localStorage` (`browserKept()`): the mark must
  * outlive the page. Without one, or with one that refuses, it lasts as long
  * as the page does. `written` is called after each time the mark is
- * written or taken away from here: the browser tells a page nothing of
- * what it wrote itself (`sessionWatch.ts`, `ownChange`).
+ * written or taken away from here, with what the browser now keeps (null
+ * for no mark): the browser tells a page nothing of what it wrote itself
+ * (`sessionWatch.ts`, `ownChange`).
  */
 export function owedSignOut(
   kept: Kept | null,
   { now, later }: Clock = BROWSER_CLOCK,
-  written: () => void = () => {},
+  written: (mark: string | null) => void = () => {},
 ): OwedSignOut {
   // Owed by this page alone: only when the browser would not keep the
   // mark. Otherwise the kept mark is the one truth, for every page of the
@@ -113,53 +120,70 @@ export function owedSignOut(
     }
   }
 
-  // A mark that was there before this page: somebody else's try, since
-  // when this page knows of it. Null once this page owes one of its own.
-  let foundAt: number | null = owed() ? now() : null;
+  /** The mark as the browser keeps it; null for none one can read. */
+  function mark(): string | null {
+    try {
+      return kept === null ? null : kept.getItem(OWED_KEY);
+    } catch {
+      return null;
+    }
+  }
 
-  /** What is left of the time given to the page that wrote the mark. */
+  // The mark this page wrote itself: nobody else's try to wait for.
+  let mine: string | null = null;
+
+  /**
+   * What is left of the time given to the page that wrote the mark. Read
+   * from the mark each time: one that came after this page opened has its
+   * time as well. A mark that does not say when it was written, or says a
+   * time still to come (a clock set back), is not waited for: at worst the
+   * sign-out is sent twice.
+   */
   function othersTimeLeft(): number {
-    if (foundAt === null) {
+    const value = mark();
+    if (here || value === null || value === mine) {
       return 0;
     }
-    const since = now() - foundAt;
-    // A clock set back is no reason to wait longer than the whole time.
-    return since < 0 ? 0 : Math.max(0, OTHERS_TRY_MS - since);
+    const since = value.trim() === "" ? NaN : now() - Number(value);
+    return since >= 0 && since < OTHERS_TRY_MS ? OTHERS_TRY_MS - since : 0;
   }
 
   /** Whoever listens must not stop a sign-out. */
-  function tell(): void {
+  function tell(value: string | null): void {
     try {
-      written();
+      written(value);
     } catch {
       // Its own trouble.
     }
   }
 
   function owe(): void {
-    foundAt = null;
+    const value = String(now());
     try {
       if (kept !== null) {
-        kept.setItem(OWED_KEY, "1");
-        tell();
+        kept.setItem(OWED_KEY, value);
+        mine = value;
+        tell(value);
         return;
       }
     } catch {
-      // Kept by the page alone, then.
+      // Kept by the page alone, then: the browser was written nothing.
     }
     here = true;
-    tell();
   }
 
   function paid(): void {
     here = false;
     failedAt = null;
+    mine = null;
     try {
-      kept?.removeItem(OWED_KEY);
+      if (kept !== null) {
+        kept.removeItem(OWED_KEY);
+        tell(null);
+      }
     } catch {
       // A mark that cannot be removed was not written either.
     }
-    tell();
   }
 
   function during(sending: Promise<boolean>, giveUp?: () => void): Promise<boolean> {

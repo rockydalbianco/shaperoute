@@ -122,7 +122,8 @@ const shut = (key: string | null): Door => ({ key, port: null, waiting: [], load
  * never will. */
 export const WAITING_LIMIT = 200;
 
-/** How many times in a row a frame taken elsewhere is given its page back. */
+/** How many times a frame taken elsewhere is given the same page back: a
+ * browser that says «loaded» twice for one page must not load it for ever. */
 export const PUT_BACK_LIMIT = 3;
 
 const NOTHING = { nativeEvent: {} };
@@ -230,7 +231,8 @@ export const WebView = forwardRef<WebViewHandle, WebViewProps>(function WebView(
     return {
       key,
       loads,
-      text: typeof html === "string" && key !== null ? withPrelude(html, frame, key) : "",
+      text:
+        typeof html === "string" && key !== null ? withPrelude(html, frame, key) : "",
     };
   }, [html, frame, loads]);
 

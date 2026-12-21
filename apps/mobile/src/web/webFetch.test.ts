@@ -400,7 +400,7 @@ describe("signing out from the browser", () => {
     });
     await made.settle();
     expect(made.signOut.owed()).toBe(true);
-    expect(made.kept?.getItem(OWED_KEY)).toBe("1");
+    expect(made.kept?.getItem(OWED_KEY)).not.toBeNull();
 
     // Sent again from here, it is refused the same way: still owed, and
     // nothing else leaves with the cookie.
@@ -429,7 +429,7 @@ describe("signing out from the browser", () => {
       await made.fetch(`${API}/session`, signOutCall).catch(() => null);
       await made.settle();
       expect(made.signOut.owed()).toBe(true);
-      expect(made.kept?.getItem(OWED_KEY)).toBe("1");
+      expect(made.kept?.getItem(OWED_KEY)).not.toBeNull();
     }
   });
 });

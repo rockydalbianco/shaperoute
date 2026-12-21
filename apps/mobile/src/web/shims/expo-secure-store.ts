@@ -10,12 +10,13 @@
  * After the session's key is written or removed the page is told
  * (`thisPage.ts`, `ownChange`): the browser sends a page no event for what
  * it wrote itself, and it would take its own sign-in for another tab's
- * when it is shown again (point C1 of the review). Only for that key: any
+ * when it is shown again (point C1 of the review). It is told what was
+ * written, not to look again. Only for that key: any
  * other says nothing of who is signed in, and telling for it would read
  * the session again at a moment another tab may just have changed it.
  */
 
-import { browserKept, keptSecrets } from "../keptSecrets";
+import { browserKept, KEPT_PREFIX, keptSecrets } from "../keptSecrets";
 import { SESSION_KEY } from "../sessionWatch";
 import { ownChange } from "../thisPage";
 
@@ -28,13 +29,13 @@ export function getItem(key: string): string | null {
 export async function setItemAsync(key: string, value: string): Promise<void> {
   await secrets.setItemAsync(key, value);
   if (key === SESSION_KEY) {
-    ownChange();
+    ownChange({ key: KEPT_PREFIX + key, newValue: value });
   }
 }
 
 export async function deleteItemAsync(key: string): Promise<void> {
   await secrets.deleteItemAsync(key);
   if (key === SESSION_KEY) {
-    ownChange();
+    ownChange({ key: KEPT_PREFIX + key, newValue: null });
   }
 }

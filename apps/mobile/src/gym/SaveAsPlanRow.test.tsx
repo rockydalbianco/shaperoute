@@ -1,0 +1,107 @@
+import type { GymSet } from "@shaperoute/shared-types";
+import { fireEvent, render, screen } from "@testing-library/react-native";
+import { Alert } from "react-native";
+
+import { forgetPlans, keepPlan, plansOf } from "./plans";
+import { SaveAsPlanRow } from "./SaveAsPlanRow";
+
+// «Save as plan» at the end of a free workout (TASK-638, the user's D2–D5
+// of 2026-12-22): the row, «Plan name» written in, «Save plan» keeps the
+// plan at once with no days, «Added to your plans»; 20 plans already: the
+// Feed's alert.
+
+jest.mock("expo-file-system", () => {
+  const files = new Map<string, string>();
+  class File {
+    uri: string;
+    constructor(directory: { uri: string }, name: string) {
+      this.uri = `${directory.uri}${name}`;
+    }
+    get exists(): boolean {
+      return files.has(this.uri);
+    }
+    create(): void {
+      files.set(this.uri, "");
+    }
+    write(text: string): void {
+      files.set(this.uri, text);
+    }
+    textSync(): string {
+      return files.get(this.uri) ?? "";
+    }
+    delete(): void {
+      files.delete(this.uri);
+    }
+  }
+  return { File, files, Paths: { document: { uri: "file:///documents/" } } };
+});
+
+const { files } = jest.requireMock<{ files: Map<string, string> }>("expo-file-system");
+
+const OWNER = 7;
+const T0 = new Date(2026, 11, 22, 18).getTime();
+const SETS: GymSet[] = [
+  { exercise: "bench_press", kind: "load", reps: 10, load_kg: 60, at_s: 60, live: true },
+  { exercise: "bench_press", kind: "load", reps: 8, load_kg: 62.5, at_s: 240, live: true },
+  { exercise: "plank", kind: "timed", duration_s: 60, at_s: 420, live: true },
+];
+
+beforeEach(() => {
+  files.clear();
+  forgetPlans();
+});
+
+it("keeps the workout as a plan with no days, under the name written in", () => {
+  render(<SaveAsPlanRow owner={OWNER} sets={SETS} startedMs={T0} />);
+  fireEvent.press(screen.getByText("Save as plan"));
+  expect(screen.getByTestId("save-as-plan-input").props.value).toBe("Workout 22 Dec");
+  fireEvent.changeText(screen.getByTestId("save-as-plan-input"), "  Push day ");
+  fireEvent.press(screen.getByText("Save plan"));
+
+  expect(screen.getByTestId("save-as-plan-added")).toHaveTextContent("Added to your plans");
+  expect(screen.queryByText("Save as plan")).toBeNull();
+  const [plan] = plansOf(OWNER);
+  expect(plan).toMatchObject({
+    name: "Push day",
+    days: [],
+    state: "waiting",
+    items: [
+      { exercise: "bench_press", kind: "load", sets: 2, reps: 8, load_kg: 62.5 },
+      { exercise: "plank", kind: "timed", sets: 1, duration_s: 60 },
+    ],
+  });
+  expect(plan.program).toBeUndefined();
+});
+
+it("keeps nothing with an empty name", () => {
+  render(<SaveAsPlanRow owner={OWNER} sets={SETS} startedMs={T0} />);
+  fireEvent.press(screen.getByText("Save as plan"));
+  fireEvent.changeText(screen.getByTestId("save-as-plan-input"), "   ");
+  fireEvent.press(screen.getByText("Save plan"));
+  expect(plansOf(OWNER)).toEqual([]);
+  expect(screen.queryByTestId("save-as-plan-added")).toBeNull();
+});
+
+it("says so with 20 plans already, and keeps nothing", () => {
+  for (let n = 0; n < 20; n += 1) {
+    keepPlan(OWNER, `plan${n}`, { name: `Plan ${n}`, days: [], items: [] });
+  }
+  const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+  render(<SaveAsPlanRow owner={OWNER} sets={SETS} startedMs={T0} />);
+  fireEvent.press(screen.getByText("Save as plan"));
+  expect(alert).toHaveBeenCalledWith("You already have 20 plans: delete one to add this.");
+  expect(screen.queryByTestId("save-as-plan-name")).toBeNull();
+  expect(plansOf(OWNER)).toHaveLength(20);
+  alert.mockRestore();
+});
+
+it("shows no row for a workout with only warm-up sets", () => {
+  render(
+    <SaveAsPlanRow
+      owner={OWNER}
+      sets={[{ ...SETS[0], warmup: true }]}
+      startedMs={T0}
+    />,
+  );
+  expect(screen.queryByText("Save as plan")).toBeNull();
+});

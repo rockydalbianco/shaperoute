@@ -92,6 +92,8 @@ totali «di sempre» sono veri dal primo giorno.
 2. **Chi li vede e il Feed.** Proposta: tutti «Only me», mai nel Feed,
    nessuna notifica agli amici; si cambiano uno per uno dal volo, come
    oggi.
+   **Risposta dell'utente (2026-12-22): «Sì»** — tutti «Only me», mai nel
+   Feed, nessuna notifica; si cambiano uno per uno dal volo.
 3. **Cos'è un doppione.** Proposta: lo stesso primo punto (orario e
    posizione), la regola di oggi; anche lo stesso file scelto due volte
    nella stessa scelta conta una volta.

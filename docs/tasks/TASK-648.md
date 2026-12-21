@@ -86,7 +86,8 @@ mandare la settimana alla dietista»), scelta dall'utente il 2026-12-22
    fondo alla pagina «Nutrition», sopra «How we calculate», visibile solo
    nella vista «Diary» (in «My plan» e «Recipes» non avrebbe senso).
    Tocco → un foglio piccolo con la scelta della settimana e il tasto
-   «Send». **Risposta: —**
+   «Send». **Risposta: «Sì, così»** (2026-12-22). Scartata: il tasto
+   dentro il diario (`DiaryView.tsx`, dopo 629).
 2. **Quale settimana.** Proposta: due scelte, «This week» (da lunedì a
    oggi) e «Last week» (lunedì–domenica scorsi); il foglio apre su «Last
    week» il lunedì, su «This week» gli altri giorni. Con la settimana

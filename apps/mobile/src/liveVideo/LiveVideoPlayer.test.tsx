@@ -1,0 +1,170 @@
+/**
+ * The platform's player in a WebView (TASK-667 part A): it is given the
+ * page written by MuW and never an address, no way into the phone's files,
+ * and a gate that keeps the page in place and sends the player's own links
+ * outside.
+ */
+import { render, screen } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
+
+import type { LiveVideo } from "./liveVideoLink";
+import { LiveVideoPlayer } from "./LiveVideoPlayer";
+import { PLAYER_SETUP, playerPage } from "./playerHtml";
+import { color } from "../theme/tokens";
+
+const ID = "dQw4w9WgXcQ";
+const YOUTUBE: LiveVideo = { platform: "youtube", videoId: ID };
+const TWITCH: LiveVideo = { platform: "twitch", channel: "muw_live" };
+
+type Asked = { url: string; isTopFrame?: boolean };
+
+function webView() {
+  return screen.getByTestId("live-video-webview");
+}
+
+function ask(request: Asked): boolean {
+  return (webView().props.onShouldStartLoadWithRequest as (request: Asked) => boolean)(
+    request,
+  );
+}
+
+test("the WebView is given MuW's page of the player, at the app's own address", async () => {
+  await render(<LiveVideoPlayer video={YOUTUBE} width={393} os="ios" />);
+  const page = playerPage(YOUTUBE, "ios", color.background);
+  expect(webView().props.source).toEqual({
+    html: page?.html,
+    baseUrl: "https://com.lppl1316.sgrava",
+  });
+  expect(webView().props.source).not.toHaveProperty("uri");
+  expect(webView().props.accessibilityLabel).toBe("YouTube");
+});
+
+test("on Android the page's address is the app's id in Google Play", async () => {
+  await render(<LiveVideoPlayer video={YOUTUBE} width={393} os="android" />);
+  expect(webView().props.source.baseUrl).toBe("https://app.getmuw.android");
+});
+
+test("Twitch: the page sits on MuW's site, the channel's player in it", async () => {
+  await render(<LiveVideoPlayer video={TWITCH} width={393} os="ios" />);
+  expect(webView().props.source.baseUrl).toBe("https://getmuw.app");
+  expect(webView().props.source.html).toContain(
+    "https://player.twitch.tv/?channel=muw_live&amp;parent=getmuw.app",
+  );
+  expect(webView().props.accessibilityLabel).toBe("Twitch");
+});
+
+test("with nobody as identity the page has no address at all", async () => {
+  await render(
+    <LiveVideoPlayer
+      video={YOUTUBE}
+      width={393}
+      os="ios"
+      setup={{ ...PLAYER_SETUP, youtubeIdentity: "none" }}
+    />,
+  );
+  expect(webView().props.source).toEqual({
+    html: expect.stringContaining(`/embed/${ID}?playsinline=1`),
+  });
+});
+
+test("no way into the phone's files, no script of MuW, no account", async () => {
+  await render(<LiveVideoPlayer video={YOUTUBE} width={393} os="ios" />);
+  const props = webView().props;
+  for (const name of [
+    "allowFileAccess",
+    "allowFileAccessFromFileURLs",
+    "allowUniversalAccessFromFileURLs",
+    "allowingReadAccessToURL",
+    "injectedJavaScript",
+    "injectedJavaScriptBeforeContentLoaded",
+    "injectedJavaScriptObject",
+    "onMessage",
+    "sharedCookiesEnabled",
+  ]) {
+    expect(props[name]).toBeUndefined();
+  }
+  // A link that asks for a new window comes to the gate as any other.
+  expect(props.setSupportMultipleWindows).toBe(false);
+});
+
+test("the video plays in the page and starts at a touch, never by itself", async () => {
+  await render(<LiveVideoPlayer video={YOUTUBE} width={393} os="ios" />);
+  expect(webView().props.allowsInlineMediaPlayback).toBe(true);
+  // Left as the WebView has it: a touch is needed.
+  expect(webView().props.mediaPlaybackRequiresUserAction).toBeUndefined();
+  expect(webView().props.source.html).not.toContain("autoplay=1");
+});
+
+test("the gate: the page stays, the player's link to its platform opens outside", async () => {
+  const openOutside = jest.fn();
+  await render(
+    <LiveVideoPlayer video={YOUTUBE} width={393} os="ios" openOutside={openOutside} />,
+  );
+  // The page itself, and the player's frame in it.
+  expect(ask({ url: "https://com.lppl1316.sgrava/", isTopFrame: true })).toBe(true);
+  expect(
+    ask({
+      url: `https://www.youtube-nocookie.com/embed/${ID}?playsinline=1`,
+      isTopFrame: false,
+    }),
+  ).toBe(true);
+  expect(openOutside).not.toHaveBeenCalled();
+
+  // «Watch on YouTube»: not in the WebView, in the phone's browser or app.
+  const watch = `https://www.youtube.com/watch?v=${ID}`;
+  expect(ask({ url: watch, isTopFrame: true })).toBe(false);
+  expect(openOutside).toHaveBeenCalledTimes(1);
+  expect(openOutside).toHaveBeenCalledWith(watch);
+});
+
+test("the gate: any other address neither loads nor leaves MuW", async () => {
+  const openOutside = jest.fn();
+  await render(
+    <LiveVideoPlayer
+      video={TWITCH}
+      width={393}
+      os="android"
+      openOutside={openOutside}
+    />,
+  );
+  for (const url of [
+    "https://evil.example/",
+    "https://www.twitch.tv.evil.example/muw_live",
+    "http://www.twitch.tv/muw_live",
+    "intent://stream/muw_live#Intent;scheme=twitch;end",
+    "file:///data/data/app.getmuw.android/files/x",
+    "javascript:alert(1)",
+  ]) {
+    expect(ask({ url })).toBe(false);
+  }
+  expect(openOutside).not.toHaveBeenCalled();
+});
+
+test("as wide as told: 16:9 for YouTube, the 400×300 page fitted for Twitch", async () => {
+  const shown = await render(<LiveVideoPlayer video={YOUTUBE} width={393} os="ios" />);
+  expect(
+    StyleSheet.flatten(screen.getByTestId("live-video-player").props.style),
+  ).toMatchObject({
+    width: 393,
+    height: 221,
+  });
+  await shown.rerender(<LiveVideoPlayer video={TWITCH} width={393} os="ios" />);
+  expect(
+    StyleSheet.flatten(screen.getByTestId("live-video-player").props.style),
+  ).toMatchObject({
+    width: 393,
+    height: 295,
+  });
+});
+
+test("nothing is shown for an id that is not one", async () => {
+  await render(
+    <LiveVideoPlayer
+      video={{ platform: "youtube", videoId: 'x"><script>alert(1)</script>' }}
+      width={393}
+      os="ios"
+    />,
+  );
+  expect(screen.queryByTestId("live-video-webview")).toBeNull();
+  expect(screen.toJSON()).toBeNull();
+});

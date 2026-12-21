@@ -97,6 +97,9 @@ totali «di sempre» sono veri dal primo giorno.
 3. **Cos'è un doppione.** Proposta: lo stesso primo punto (orario e
    posizione), la regola di oggi; anche lo stesso file scelto due volte
    nella stessa scelta conta una volta.
+   **Risposta dell'utente (2026-12-22): «Sì»** — la regola di oggi (stesso
+   primo punto); niente controllo dei voli che si sovrappongono nel tempo
+   (lo stesso volo registrato con MuW e col vario può entrare due volte).
 4. **Il riepilogo.** Proposta: durante, «Importing 12 of 50…» e «Stop»;
    alla fine «34 flights added · 3 already in My activities · 1 not read»,
    con l'elenco dei nomi dei file non letti e il perché; nessun badge o

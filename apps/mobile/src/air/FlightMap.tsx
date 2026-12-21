@@ -7,9 +7,10 @@ import { t } from "../i18n";
 import { useLanguage } from "../i18n/useLanguage";
 import { withMapLibre } from "../map/mapPage";
 import type { Track } from "../navigation/trackRecorder";
-import { fontWeight, type Palette } from "../theme/tokens";
+import { fontSize, fontWeight, type Palette } from "../theme/tokens";
 import { courseOf, varioPieces } from "./flightMapData";
 import { buildFlightMapPage, parseFlightMapMessage } from "./flightMapPage";
+import { loadFlightPrefs } from "./flightLayout";
 import { setFlightMapPrefs, useFlightMapPrefs } from "./flightMapPrefs";
 import { addManualWaypoint, useManualWaypoints } from "./manualWaypoints";
 import { MapPointSheet } from "./MapPointSheet";
@@ -17,6 +18,8 @@ import { useSiteLandings } from "./siteLandings";
 import { LEVEL_HEIGHT_M, windSpeedText } from "./WindCard";
 import { useWinds, windOnMap } from "./windStore";
 import { useUnits } from "../units/useUnits";
+import type { ThermalDot } from "./myThermals";
+import { thermalDotLine, useMyThermals } from "./useMyThermals";
 import { waypointFeatures } from "./waypointMapData";
 import { useWaypoints } from "./waypointStore";
 
@@ -27,7 +30,9 @@ import { useWaypoints } from "./waypointStore";
  * spend itself on the map. Two buttons on it, when it is tall enough:
  * «3D»/«2D» and the way it turns, heading up or north up; the choice is
  * kept and is every map widget's. The airspaces of the pilot's file near
- * them go with the track (part E2).
+ * them go with the track (part E2). A third button, «My thermals»
+ * (TASK-625), when the phone keeps flights: the thermals of the pilot's
+ * past flights as dots; a dot touched shows its line for a few seconds.
  *
  * Nothing goes to the page while nobody sees it (TASK-534 part B): with
  * `seen` false (the app behind another, pocket mode) the pilot and the
@@ -41,6 +46,10 @@ export const TRACK_EVERY_MS = 5_000;
 /** Under this height the widget has no buttons, only the map. */
 export const BUTTONS_MIN_HEIGHT = 160;
 const BUTTON = 64;
+/** The layer off: no dots, the same list every time. */
+const NO_DOTS: ThermalDot[] = [];
+/** A touched dot's line stays this long, ms. */
+export const DOT_LINE_MS = 6_000;
 
 let lastFps: number | null = null;
 
@@ -98,6 +107,15 @@ export function FlightMap({
   const trackAt = useRef(0);
   const hidden = useRef(false);
   const last = track.fixes[track.fixes.length - 1] ?? null;
+  // «My thermals» (TASK-625): null while its switch is off.
+  const mine = useMyThermals(last?.point ?? null, prefs.myThermals === true);
+  const dots = mine === null ? null : prefs.myThermals === true ? mine.dots : NO_DOTS;
+  // The dot touched, among the dots of then, and when: other dots, no line.
+  const [picked, setPicked] = useState<{
+    index: number;
+    dots: ThermalDot[];
+    atMs: number;
+  } | null>(null);
 
   // The view, at once and again on every change.
   useEffect(() => {
@@ -214,6 +232,42 @@ export function FlightMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, windKey, units]);
   const [pressed, setPressed] = useState<LatLon | null>(null);
+  // The dots, sent when they change: none while the layer is off.
+  useEffect(() => {
+    if (!ready || dots === null) {
+      return;
+    }
+    const features = dots.map((dot, i) => ({
+      type: "Feature",
+      properties: { v: dot.climbMps, i },
+      geometry: { type: "Point", coordinates: [dot.centre[1], dot.centre[0]] },
+    }));
+    call(
+      view.current,
+      `window.flight.setThermals(${JSON.stringify({ type: "FeatureCollection", features })});`,
+    );
+  }, [ready, dots]);
+  useEffect(() => {
+    if (picked === null) {
+      return;
+    }
+    const timer = setTimeout(() => setPicked(null), DOT_LINE_MS);
+    return () => clearTimeout(timer);
+  }, [picked]);
+  const pickedDot =
+    picked === null || picked.dots !== dots ? null : (dots[picked.index] ?? null);
+  const dotLine = useMemo(
+    () =>
+      pickedDot === null
+        ? null
+        : thermalDotLine(
+            pickedDot,
+            loadFlightPrefs(units).units,
+            language,
+            picked?.atMs ?? 0,
+          ),
+    [pickedDot, picked, units, language],
+  );
   useEffect(() => {
     if (ready) {
       call(
@@ -265,6 +319,10 @@ export function FlightMap({
             lastFps = message.fps;
           } else if (message?.type === "press") {
             setPressed(message.point);
+          } else if (message?.type === "thermal") {
+            if (dots !== null) {
+              setPicked({ index: message.index, dots, atMs: Date.now() });
+            }
           }
         }}
       />
@@ -317,8 +375,47 @@ export function FlightMap({
               {prefs.headingUp ? "▲" : "N"}
             </Text>
           </Pressable>
+          {mine !== null && mine.flights > 0 ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={
+                prefs.myThermals === true
+                  ? t("Hide my thermals")
+                  : t("Show my thermals")
+              }
+              accessibilityState={{ selected: prefs.myThermals === true }}
+              onPress={() =>
+                setFlightMapPrefs({ ...prefs, myThermals: prefs.myThermals !== true })
+              }
+              style={[
+                button,
+                prefs.myThermals === true
+                  ? { backgroundColor: palette.accent, borderColor: palette.accent }
+                  : null,
+              ]}
+              testID="flight-map-thermals"
+            >
+              <Text style={styles.buttonText}>🌀</Text>
+            </Pressable>
+          ) : null}
         </View>
       ) : null}
+      {dotLine === null ? null : (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => setPicked(null)}
+          style={[
+            styles.dotLine,
+            {
+              backgroundColor: palette.surfaceRaised,
+              borderColor: palette.borderStrong,
+            },
+          ]}
+          testID="flight-map-thermal-line"
+        >
+          <Text style={[styles.dotLineText, { color: palette.text }]}>{dotLine}</Text>
+        </Pressable>
+      )}
     </View>
   );
 }
@@ -346,4 +443,15 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   buttonText: { fontSize: 18, fontWeight: fontWeight.bold },
+  dotLine: {
+    position: "absolute",
+    left: 8,
+    bottom: 8,
+    right: BUTTON + 16,
+    borderRadius: 12,
+    borderWidth: 2,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+  },
+  dotLineText: { fontSize: fontSize.body, fontWeight: fontWeight.semibold },
 });

@@ -5544,6 +5544,29 @@ export const DE: Table = {
   // TASK-622 B: the «To sunset» widget of the flight screen (approved 2026-12-18)
   "To sunset": "Bis Sonnenuntergang",
   // end of TASK-622 B
+  // TASK-612 B: «Who was there» on a group outing (texts approved 2026-12-16)
+  "Who was there": "Wer dabei war",
+  "{count} were there": "{count} waren dabei",
+  "1 was there": "1 war dabei",
+  "Was this the outing?": "War das der Ausflug?",
+  "The members of {group} will see your name, your photo and this activity's sport, distance and line on the outing. Never your times or pace.":
+    "Die Mitglieder von {group} sehen deinen Namen, dein Foto sowie Sport, Distanz und Linie dieser Aktivität beim Ausflug. Nie deine Zeiten oder dein Tempo.",
+  "I was there": "Ich war dabei",
+  "Choose your activity": "Wähle deine Aktivität",
+  "None of your activities fits this outing's day and place.":
+    "Keine deiner Aktivitäten passt zu Tag und Ort des Ausflugs.",
+  "This activity doesn't fit the outing's day and place.":
+    "Diese Aktivität passt nicht zu Tag und Ort des Ausflugs.",
+  "This activity is already on another outing.":
+    "Diese Aktivität ist schon bei einem anderen Ausflug.",
+  "Nobody has added an activity yet.": "Noch niemand hat eine Aktivität hinzugefügt.",
+  "Remove my activity": "Meine Aktivität entfernen",
+  "Remove your activity from {title}? The members won't see it here any more.":
+    "Deine Aktivität aus {title} entfernen? Die Mitglieder sehen sie hier nicht mehr.",
+  "Remove from the outing": "Aus dem Ausflug entfernen",
+  "Remove {name}'s activity from {title}?":
+    "Die Aktivität von {name} aus {title} entfernen?",
+  // end of TASK-612 B
   // TASK-617: src/air/LogbookCard.tsx, LogbookSums.tsx, LogbookPage.tsx
   Logbook: "Flugbuch",
   "This year": "Dieses Jahr",
@@ -5576,4 +5599,53 @@ export const DE: Table = {
   "Cheer sent": "Anfeuerung gesendet",
   "You can cheer again in {minutes} min": "In {minutes} Min. kannst du wieder anfeuern",
   // end of TASK-592 E1
+
+  // TASK-628: src/air/preflight.ts, PreflightRow.tsx, PreflightSheet.tsx
+  "Pre-flight check": "Startcheck",
+  "Your own list. MuW does not check your gear.":
+    "Deine eigene Liste. MuW prüft deine Ausrüstung nicht.",
+  "Leg and chest straps closed": "Bein- und Brustgurt geschlossen",
+  "Carabiners locked": "Karabiner verschlossen",
+  "Reserve handle and pin in place": "Rettergriff und Splint sitzen",
+  "Helmet strapped": "Helm geschlossen",
+  "Lines clear, risers untwisted": "Leinen frei, Tragegurte nicht verdreht",
+  "Radio on": "Funk an",
+  // Part B: src/air/PreflightSheet.tsx
+  "Add an item": "Punkt hinzufügen",
+  "New item": "Neuer Punkt",
+  // end of TASK-628
+  // TASK-630: «My setup», a note per gym exercise (texts approved 2026-12-21)
+  "My setup": "Meine Einstellungen",
+  "Change my setup": "Meine Einstellungen ändern",
+  "e.g. Seat 4 · narrow grip": "z. B. Sitz 4 · enger Griff",
+  // end of TASK-630
+  // TASK-614: recent foods and same as yesterday in the diary
+  Recent: "Zuletzt gegessen",
+  "Same as yesterday": "Wie gestern",
+  "Same as the day before": "Wie am Vortag",
+  "Add {food}, {grams} g, {kcal}": "{food} hinzufügen, {grams} g, {kcal}",
+  "{meal}: same as yesterday": "{meal}: wie gestern",
+  "{meal}: same as the day before": "{meal}: wie am Vortag",
+  // end of TASK-614
+  // TASK-552 G5: the badges of golf (the user's yes of 2026-12-16)
+  "First par": "Erstes Par",
+  "First birdie": "Erstes Birdie",
+  "Under 100": "Unter 100",
+  "Under 90": "Unter 90",
+  "Publish a round of golf with a hole at par or better.":
+    "Veröffentliche eine Golfrunde mit einem Loch auf Par oder besser.",
+  "Publish a round of golf with a hole under par.":
+    "Veröffentliche eine Golfrunde mit einem Loch unter Par.",
+  "Publish a full round of 18 holes in fewer than 100 strokes.":
+    "Veröffentliche eine ganze Runde mit 18 Löchern in weniger als 100 Schlägen.",
+  "Publish a full round of 18 holes in fewer than 90 strokes.":
+    "Veröffentliche eine ganze Runde mit 18 Löchern in weniger als 90 Schlägen.",
+  // end of TASK-552 G5
+  // TASK-625 B: «My thermals» on the flight map, src/air/FlightMap.tsx,
+  // useMyThermals.ts (texts approved 2026-12-21)
+  "Show my thermals": "Meine Thermik zeigen",
+  "Hide my thermals": "Meine Thermik ausblenden",
+  "up to {altitude}": "bis {altitude}",
+  "last {date}": "zuletzt {date}",
+  // end of TASK-625 B
 };

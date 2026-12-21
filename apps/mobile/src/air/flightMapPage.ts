@@ -16,7 +16,10 @@ import { toScript } from "../ui/toScript";
  * - the camera on the pilot, turned the way they fly («Heading up», the
  *   course of the last 5 s, held while circling) or north up;
  * - the airspaces of the pilot's file near them (part E2): see-through
- *   volumes on the hills in 3D, outlines on the plain map.
+ *   volumes on the hills in 3D, outlines on the plain map;
+ * - «My thermals» (TASK-625): the thermals of the pilot's past flights as
+ *   dots in the colour of their climb, under the track; a dot touched is
+ *   told (`thermal`, its index) and the app writes its line.
  *
  * The map follows: it does not pan under a finger, it only zooms with two.
  * The phone calls `window.flight.*`; the page tells `ready`, `loaded`,
@@ -47,6 +50,9 @@ export const PRESS_SLOP_PX = 12;
 export const WIND_BESIDE_PX: readonly [number, number] = [-64, 44];
 /** How see-through the next cylinder of the task is. */
 export const TASK_FILL_OPACITY = 0.15;
+/** A dot of «My thermals» (TASK-625): its radius, px, and how see-through. */
+export const THERMAL_DOT_PX = 7;
+export const THERMAL_DOT_OPACITY = 0.85;
 
 /** The scale of the climb: m/s and its colour, from the tokens. */
 export const VARIO_STOPS: readonly [number, string][] = [
@@ -276,6 +282,30 @@ ${MAPLIBRE_SCRIPT_SLOT}
         },
         "flight-track",
       );
+      // «My thermals» (TASK-625): the past thermals, under the track and the
+      // waypoints; a touch on one tells the app which.
+      map.addSource("flight-thermals", { type: "geojson", data: NONE });
+      map.addLayer(
+        {
+          id: "flight-thermal-dot",
+          type: "circle",
+          source: "flight-thermals",
+          paint: {
+            "circle-radius": ${THERMAL_DOT_PX},
+            "circle-color": ${toScript(lineColor)},
+            "circle-opacity": ${THERMAL_DOT_OPACITY},
+            "circle-stroke-color": ${toScript(palette.background)},
+            "circle-stroke-width": 1.5,
+          },
+        },
+        "flight-track",
+      );
+      map.on("click", "flight-thermal-dot", function (event) {
+        var feature = event.features && event.features[0];
+        if (feature && typeof feature.properties.i === "number") {
+          post({ type: "thermal", index: feature.properties.i });
+        }
+      });
       // The pilot's waypoints (part D5): a turnpoint a filled dot, a
       // landing a ring, each with its name; under the track.
       map.addSource("flight-waypoints", { type: "geojson", data: NONE });
@@ -467,6 +497,13 @@ ${MAPLIBRE_SCRIPT_SLOT}
     }
   }
 
+  function setThermals(collection) {
+    var source = map.getSource("flight-thermals");
+    if (source) {
+      source.setData(collection);
+    }
+  }
+
   function setTask(collection) {
     var source = map.getSource("flight-task");
     if (source) {
@@ -494,6 +531,7 @@ ${MAPLIBRE_SCRIPT_SLOT}
     setTask: setTask,
     setWaypoints: setWaypoints,
     setWind: setWind,
+    setThermals: setThermals,
   };
 
 ${fps ? FPS_SCRIPT : ""}</script>
@@ -506,7 +544,8 @@ export type FlightMapMessage =
   | { type: "loaded" }
   | { type: "error" }
   | { type: "fps"; fps: number }
-  | { type: "press"; point: [number, number] };
+  | { type: "press"; point: [number, number] }
+  | { type: "thermal"; index: number };
 
 export function parseFlightMapMessage(data: string): FlightMapMessage | null {
   try {
@@ -529,6 +568,14 @@ export function parseFlightMapMessage(data: string): FlightMapMessage | null {
       Math.abs(one.lon) <= 180
     ) {
       return { type: "press", point: [one.lat, one.lon] };
+    }
+    if (
+      one.type === "thermal" &&
+      typeof one.index === "number" &&
+      Number.isInteger(one.index) &&
+      one.index >= 0
+    ) {
+      return { type: "thermal", index: one.index };
     }
     return null;
   } catch {

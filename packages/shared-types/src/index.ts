@@ -1123,10 +1123,11 @@ export interface PublicProfile {
    * To its owner, for an app that says READS_COURT_BADGES: the sports of
    * the matches it recorded, published or not, in the order of
    * MATCH_SPORT_NAMES (TASK-552 part G4): its own «Badges» shows the badges
-   * of each. Missing for anyone else, without READS_COURT_BADGES, and from
-   * an older API.
+   * of each. With READS_GOLF_BADGES `golf` last when it recorded a round
+   * (TASK-552 part G5). Missing for anyone else, without either read, and
+   * from an older API.
    */
-  match_sports?: MatchSportName[] | null;
+  match_sports?: PlayedSportName[] | null;
   /**
    * The personal bests (TASK-368, ADR-0312): on foot, then by bike, by
    * distance; only the distances it has a best of. Missing from an API
@@ -1259,7 +1260,10 @@ export interface PersonalBest {
  * 10 km in a match outdoors. Then those of basketball, tennis and padel
  * (TASK-552 part G4), only for an app that says READS_COURT_BADGES: 20
  * points in a match, the first three-pointer, the first set won and ten
- * aces. An app ignores a badge it does not know.
+ * aces. Then those of golf (TASK-552 part G5), only for an app that says
+ * READS_GOLF_BADGES: the first par and the first birdie on any hole, a
+ * round of 18 holes under 100 and under 90 strokes. An app ignores a badge
+ * it does not know.
  */
 export const PROFILE_BADGES = [
   "first_drawing",
@@ -1275,6 +1279,10 @@ export const PROFILE_BADGES = [
   "first_three",
   "first_set",
   "ten_aces",
+  "first_par",
+  "first_birdie",
+  "under_hundred",
+  "under_ninety",
 ] as const;
 
 /** The badges of a match (TASK-552 part G3): its own «Badges» shows them
@@ -1340,6 +1348,29 @@ export type MatchSportName = (typeof MATCH_SPORT_NAMES)[number];
  * tennis and padel and `match_sports` (TASK-552 part G4). Not a kind of
  * run: an API of before leaves it out as every value it does not know. */
 export const READS_COURT_BADGES = "court_badges";
+
+/** The badges of golf (TASK-552 part G5). */
+export const GOLF_BADGES = [
+  "first_par",
+  "first_birdie",
+  "under_hundred",
+  "under_ninety",
+] as const satisfies readonly ProfileBadge[];
+
+/** «Under 100» and «under 90», as the API counts them (badges.py): the
+ * strokes of a round of 18 holes, all played. */
+export const ROUND_HOLES = 18;
+export const UNDER_100 = 100;
+export const UNDER_90 = 90;
+
+/** The sports `match_sports` may say: those of a match, then golf with
+ * READS_GOLF_BADGES (TASK-552 part G5). */
+export const PLAYED_SPORT_NAMES = [...MATCH_SPORT_NAMES, "golf"] as const;
+export type PlayedSportName = (typeof PLAYED_SPORT_NAMES)[number];
+
+/** What an app says in X-MuW-Reads to receive the badges of golf, a round
+ * counted as a match and `golf` in `match_sports` (TASK-552 part G5). */
+export const READS_GOLF_BADGES = "golf_badges";
 export type ProfileBadge = (typeof PROFILE_BADGES)[number];
 
 /**
@@ -3798,3 +3829,4 @@ export * from "./groupChat.ts";
 export * from "./flyingSites.ts";
 export * from "./waterSportSpots.ts";
 export * from "./yogaClasses.ts";
+export * from "./groupRunAttended.ts";

@@ -90,6 +90,11 @@ condiviso da una giornata pubblicata che entra in classifica.
 Al massimo 5 righe per task: stato, «File toccati» occupati adesso (branch o
 PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 
+- **TASK-630 — «My setup»: una nota fissa per esercizio della palestra** ·
+  nessuna ADR (solo sul telefono, per account); parte 0 chiusa il 2026-12-21;
+  A (#2392, riga in «History») in `main` 50f22f2b, spenta. Prossimo: B
+  (riga nell'allenamento) dopo 613 e 633 A in `main`; C col sì dell'utente.
+  File: — · `tasks/TASK-630.md`
 - **TASK-627 — I sensori di movimento degli AirPods (prova)** · nessuna
   ADR per ora; parte 0 (soli documenti) scritta il 2026-12-21: prova di
   fattibilità (orecchio, tasca, scarpone da sci), tutto nascosto. Prossimo:

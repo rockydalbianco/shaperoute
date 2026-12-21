@@ -5593,4 +5593,11 @@ export const IT: Table = {
   "Publish a full round of 18 holes in fewer than 90 strokes.":
     "Pubblica un giro intero di 18 buche in meno di 90 colpi.",
   // end of TASK-552 G5
+  // TASK-625 B: «My thermals» on the flight map, src/air/FlightMap.tsx,
+  // useMyThermals.ts (texts approved 2026-12-21)
+  "Show my thermals": "Mostra le mie termiche",
+  "Hide my thermals": "Nascondi le mie termiche",
+  "up to {altitude}": "fino a {altitude}",
+  "last {date}": "ultima {date}",
+  // end of TASK-625 B
 };

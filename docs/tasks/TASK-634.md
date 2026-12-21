@@ -150,6 +150,17 @@ fa» degli altri esercizi arrivano con le schermate della parte B.
 | G7 | Come back slowly. | Torna indietro piano. | Geh langsam zurück. | Reviens lentement. | Vuelve despacio. |
 | G8 | Light resistance: stop if your shoulder pinches. | Resistenza leggera: fermati se la spalla pizzica. | Leichter Widerstand: Hör auf, wenn es in der Schulter zwickt. | Résistance légère : arrête si l'épaule pince. | Resistencia ligera: para si el hombro pellizca. |
 
+### Rotazione esterna: due testi approvati (da sciogliere con l'utente)
+
+Il 2026-12-21 l'utente ha approvato anche, in TASK-636, nome e guida di
+`cable_external_rotation` («Cable external rotation» / «Extrarotazione ai
+cavi», guida alla puleggia; testo in `out/gym-guide-cables/guides.md` del
+checkout principale, «Sì, approvo»). TASK-636 ha poi lasciato l'esercizio a
+TASK-634 (Coordinatore, 2026-12-21). Qui sopra N2 e G5–G8 sono la versione
+con l'elastico, approvata in questa sessione. Quale dei due vale nel
+catalogo (o se servono tutti e due) lo sceglie l'utente: domanda dopo il
+blocco 3.
+
 ## Testi — blocco 3: il post e la privacy (proposti il 2026-12-21, in attesa)
 
 «Post to Feed» è già tradotto (TASK-546) e si riusa. {zone} è uno dei

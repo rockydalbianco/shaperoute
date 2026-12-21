@@ -122,7 +122,7 @@ struct CountdownView: View {
 }
 
 /// The workout: the numbers, the map with the GPS, the details, and a
-/// swipe to the controls.
+/// swipe to the controls; a match's buttons first (TASK-552 part F).
 struct WorkoutView: View {
     @EnvironmentObject private var workouts: WorkoutManager
     @EnvironmentObject private var guide: GuideSession
@@ -133,7 +133,18 @@ struct WorkoutView: View {
             ControlsView().tag(0)
             // Along a route the arrow comes first, then the small map, then
             // the numbers (part B3b, «Freccia prima»).
-            if guide.route != nil {
+            if workouts.matchPad != nil {
+                // A match (TASK-552 part F): its buttons first, then the
+                // numbers, as the arrow comes first along a route.
+                MatchView().tag(1)
+                MetricsView().tag(2)
+                if workouts.sport?.gps == true {
+                    LiveMapView().tag(3)
+                    DetailsView().tag(4)
+                } else {
+                    DetailsView().tag(3)
+                }
+            } else if guide.route != nil {
                 GuideView().tag(1)
                 RouteMapView().tag(2)
                 MetricsView().tag(3)

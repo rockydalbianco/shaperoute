@@ -71,6 +71,30 @@ export const WATCH_TEXTS: readonly string[] = [
   "Zone 3 Tempo",
   "Zone 4 Threshold",
   "Zone 5 Max",
+  // the match from the wrist (TASK-552 part F, the user's choices of
+  // 2026-12-16): the phone's buttons and periods, src/match/MatchLive.tsx,
+  // basketText.ts and tennisText.ts
+  "Goal",
+  "Assist",
+  "Yellow card",
+  "Red card",
+  "1st half",
+  "Half-time",
+  "2nd half",
+  "2 points",
+  "3 points",
+  "Free throw",
+  "Rebound",
+  "Foul",
+  "Q{number}",
+  "Us",
+  "Them",
+  "Ace",
+  "Double fault",
+  "Winning shot",
+  "Error",
+  "Set {number}",
+  "Undo",
 ];
 
 /**

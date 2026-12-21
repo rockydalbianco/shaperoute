@@ -2992,6 +2992,65 @@ parte dopo #2373 (603 C2) in main.
 dell'utente), la riga privacy per `/courts` (come quella della B5),
 l'OTA, la prova sul telefono su un campo vero di tennis e di basket.
 
+## Parte K — l'accensione dei cinque sport (2026-12-17)
+
+Scelta dell'utente: «Accendi senza il golf». Si accendono calcio, calcetto,
+basket, tennis e padel; il golf resta spento col suo `GOLF_ON`.
+PR #2353, in bozza: `MATCHES_ON` e `COURT_MATCHES_ON` veri, `ready` per i
+cinque sport in `settings/sport.ts`, `indoor_court` in fondo al
+`this_app` di `fixtures/reads.json`. Ordine del Coordinatore: passo 53 con
+L1 → L2 #2371 (foto al simulatore) → J2 #2351 → PR privacy della J → K
+fuori dalla bozza → OTA (sì dell'utente a parte).
+
+## Parte L — la scheda di basket, tennis e padel nel Feed (2026-12-17)
+
+Scelta dell'utente: «Sì, così». Basket: punteggio grande, Vinta/Persa/
+Pareggio, le due squadre, i propri «Points scored», km · tempo. Tennis e
+padel: set vinti grandi, il risultato, le squadre, la riga dei set «6-4
+3-6 7-6», km · tempo. Al chiuso come il calcio. Il campo con la mappa di
+calore quando c'è. Nessun testo nuovo.
+
+- **L1 (#2363)**: `GET /drawings/{id}/court-match` (`court_match_posts.py`),
+  contratto `CourtMatchPost`. Stessa 404 per non visto, inesistente e id
+  senza senso; al chiuso solo con `indoor_court`; una query a post. Con
+  `court_heat` anche `court` e `heat` (parte J1), il campo anche da solo.
+  Una partita che non è di un campo (calcio rimasto dopo un cambio di
+  sport) dà 404. Passo 53.
+- **L2 (#2371)**: la tessera nel Feed e nella pagina del post; al chiuso
+  senza partita, la tessera dello sport. Restano: la mappa di calore sulla
+  tessera dopo J2 #2351.
+- **Foto dal simulatore** (2026-12-21, turno del Coordinatore, iPhone 17,
+  dati d'esempio, interruttore acceso solo in una copia locale): le
+  tessere nel Feed (tennis; basket al chiuso e padel fermato a 6-4 2-1 =
+  1–0) e le due pagine «Match» della D3/H3 (basket, tennis), in
+  `out/task-552-l2/`. L'utente: «Sì, le foto della scheda vanno bene».
+
+## Il conteggio dei set (2026-12-21)
+
+Scelta dell'utente: «Sì, correggi il conteggio dei set». Dalle foto del
+padel al chiuso: una partita fermata a 2-1 nel secondo set si leggeva
+«2–0 · Vinta».
+
+**Regola.** Nei set vinti conta solo un set finito: 6 game con due di
+vantaggio (anche lungo, 8-6 o 70-68) oppure 7-5 e 7-6 (tie-break). Un set a
+metà si mostra com'è nella riga dei set e non conta per nessuno. Vinta,
+Persa e Pareggio vengono dai soli set finiti: 6-4 2-1 è «1–0 · Vinta»;
+6-4 3-6 2-1 è «1–1 · Pareggio»; 0-6 1-0 è «0–1 · Persa».
+
+L'app conta così (`match/setsWon.ts`, usato da `tennisScoreOf` e da
+`tennisRequest`); il server accetta questo conteggio e quello di prima
+(ogni set in vantaggio), che le app vecchie mandano ancora. Le partite già
+salvate restano come sono. Il server va col passo 53, prima di K.
+
+**Sul server** dal passo 53 (2026-12-21, ac106363), insieme alla L1. Lo
+script del passo non poteva provare il validatore, perché serve un account.
+
+**Prova dell'utente dal telefono, prima di K:**
+
+1. Salvare una partita di padel fermata a 6-4 2-1. Deve risultare
+   «1–0 · Vinta» e la partita si deve salvare senza errore.
+2. Salvarne una a 6-4 3-6 2-1. Deve risultare «1–1 · Pareggio».
+
 ## Criteri di accettazione
 
 - [x] Parte 0: le scelte 1–12 e 1 bis hanno una risposta dell'utente, scritta qui.

@@ -5621,4 +5621,12 @@ export const ES: Table = {
   "Added up from your plan as you wrote it. Ticks clear on Monday.":
     "Sumado de tu plan, tal como lo escribiste. Las marcas se borran el lunes.",
   // end of TASK-637
+  // TASK-639 A: «My takeoffs», the star on a takeoff's card,
+  // src/takeoffs/MyTakeoffStar.tsx, TakeoffSheet.tsx (texts approved 2026-12-22)
+  "Add to my takeoffs": "Añadir a mis despegues",
+  "Remove from my takeoffs": "Quitar de mis despegues",
+  "You can keep up to 10 takeoffs.": "Puedes guardar hasta 10 despegues.",
+  "This takeoff is no longer on OpenStreetMap.":
+    "Este despegue ya no está en OpenStreetMap.",
+  // end of TASK-639 A
 };

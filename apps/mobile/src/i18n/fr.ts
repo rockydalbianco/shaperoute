@@ -5646,6 +5646,91 @@ export const FR: Table = {
   "Change my setup": "Modifier mes réglages",
   "e.g. Seat 4 · narrow grip": "ex. Siège 4 · prise serrée",
   // end of TASK-630
+  // TASK-634 B: «Prevention», src/prevention/texts.ts (texts approved 2026-12-21)
+  Prevention: "Prévention",
+  "Short routines to help you stay injury-free":
+    "Des routines courtes pour aider à éviter les blessures",
+  Shoulder: "Épaule",
+  Knee: "Genou",
+  Ankle: "Cheville",
+  Hip: "Hanche",
+  "How to avoid injuries": "Comment éviter les blessures",
+  "Warm up first: 5–10 easy minutes before you load.":
+    "Échauffe-toi d'abord : 5 à 10 minutes faciles avant de charger.",
+  "Build up slowly: add no more than about 10% load or distance a week.":
+    "Augmente peu à peu : pas plus d'environ 10 % de charge ou de distance par semaine.",
+  "Technique before weight: if your form slips, take weight off.":
+    "La technique avant la charge : si le geste se dégrade, enlève du poids.",
+  "Rest: leave at least a day between two hard sessions on the same area, and sleep well.":
+    "Repose-toi : au moins un jour entre deux séances dures sur la même zone, et dors bien.",
+  "Listen to pain: tiredness is fine; sharp pain, or pain that stays, is not. Stop.":
+    "Écoute la douleur : la fatigue, oui ; une douleur vive, ou qui dure, non. Arrête-toi.",
+  "A little every week: two short routines beat one long one now and then.":
+    "Un peu chaque semaine : deux routines courtes valent mieux qu'une longue de temps en temps.",
+  "If you feel pain, see a doctor or a physiotherapist. MuW does not give medical advice.":
+    "En cas de douleur, consulte un médecin ou un kinésithérapeute. MuW ne donne pas de conseils médicaux.",
+  "about {min} min": "environ {min} min",
+  "Not done yet": "Pas encore faite",
+  "Done today": "Faite aujourd'hui",
+  "Done yesterday": "Faite hier",
+  "Done {count} day ago": "Faite il y a {count} jour",
+  "Done {count} days ago": "Faite il y a {count} jours",
+  // the eighteen exercises, src/prevention/exercisesPrevention.ts (texts
+  // approved 2026-12-21 and 2026-12-22)
+  "Shoulder internal rotation": "Rotation interne de l'épaule",
+  "Shoulder external rotation": "Rotation externe de l'épaule",
+  "Band pull-apart": "Écarté à l'élastique",
+  "Wall slide": "Glissés au mur",
+  "Prone Y-T-W": "Y-T-W sur le ventre",
+  "Wall sit": "Chaise",
+  "Single-leg step-down": "Descente de marche sur une jambe",
+  "Terminal knee extension": "Extension terminale du genou",
+  Clamshell: "Clamshell",
+  "Single-leg balance": "Équilibre sur une jambe",
+  "Bird dog": "Bird dog",
+  "Dead bug": "Dead bug",
+  "Band ankle dorsiflexion": "Flexion du pied à l'élastique",
+  "Heel and toe walk": "Marche sur talons et pointes",
+  "Lateral band walk": "Pas latéraux à l'élastique",
+  "Fire hydrant": "Fire hydrant",
+  "Single-leg glute bridge": "Pont fessier sur une jambe",
+  "Elbow at your side, bent 90°. Pull the band in across your belly, then return slowly.":
+    "Coude au flanc, plié à 90°. Tire l'élastique vers le ventre, puis reviens lentement.",
+  "Elbow at your side, bent 90°. Turn your hand outward against the band, then return slowly.":
+    "Coude au flanc, plié à 90°. Tourne la main vers l'extérieur contre l'élastique, puis reviens lentement.",
+  "Hold a band at chest height, arms straight. Pull it apart, squeezing your shoulder blades.":
+    "Tiens un élastique à hauteur de poitrine, bras tendus. Écarte-le en serrant les omoplates.",
+  "Back and arms against a wall, elbows bent. Slide your arms up and down, staying in contact.":
+    "Dos et bras contre un mur, coudes pliés. Fais glisser les bras de haut en bas sans les décoller.",
+  "Lie face down. Lift your arms into a Y, then a T, then a W, thumbs up.":
+    "Allonge-toi sur le ventre. Lève les bras en Y, puis en T, puis en W, pouces vers le haut.",
+  "Stand on a step on one leg. Lower the other heel to the floor slowly, knee over your toes.":
+    "Debout sur une marche, sur une jambe. Descends lentement l'autre talon au sol, genou au-dessus du pied.",
+  "Band behind one knee, slightly bent. Straighten the knee against the band, then release.":
+    "Élastique derrière un genou, légèrement plié. Tends le genou contre l'élastique, puis relâche.",
+  "Lie on your side, knees bent, feet together. Open the top knee without rolling back.":
+    "Sur le côté, genoux pliés, pieds joints. Ouvre le genou du dessus sans basculer en arrière.",
+  "Stand on one leg, knee soft. Keep your hips level. Hold on if you need to.":
+    "Debout sur une jambe, genou souple. Garde le bassin droit. Tiens-toi si besoin.",
+  "On all fours, reach one arm and the opposite leg out. Keep your back still, then switch.":
+    "À quatre pattes, tends un bras et la jambe opposée. Garde le dos immobile, puis change.",
+  "On your back, arms and knees up. Lower one arm and the opposite leg, lower back down.":
+    "Sur le dos, bras et genoux en l'air. Descends un bras et la jambe opposée, bas du dos au sol.",
+  "On your side, elbow under your shoulder. Lift your hips into one straight line.":
+    "Sur le côté, coude sous l'épaule. Soulève le bassin pour former une ligne droite.",
+  "Back against a wall, slide down until your knees are bent. Hold, feet flat.":
+    "Dos contre un mur, descends jusqu'à plier les genoux. Tiens, pieds à plat.",
+  "Sit with a band around your foot. Pull your toes toward you against it, then release.":
+    "Assis, un élastique autour du pied. Ramène les orteils vers toi contre l'élastique, puis relâche.",
+  "Walk a few steps on your heels, then a few on your toes. Stay tall.":
+    "Fais quelques pas sur les talons, puis quelques-uns sur les pointes. Reste droit.",
+  "Band around your legs, knees soft. Step sideways, feet apart, without leaning.":
+    "Élastique autour des jambes, genoux souples. Fais des pas de côté, pieds écartés, sans pencher.",
+  "On all fours, lift one bent knee out to the side. Keep your hips square.":
+    "À quatre pattes, lève un genou plié sur le côté. Le bassin reste droit.",
+  "On your back, one knee bent, the other leg straight. Lift your hips, then lower slowly.":
+    "Sur le dos, un genou plié, l'autre jambe tendue. Soulève le bassin, puis redescends lentement.",
+  // end of TASK-634 B
   // TASK-614: recent foods and same as yesterday in the diary
   Recent: "Récents",
   "Same as yesterday": "Comme hier",

@@ -5666,6 +5666,91 @@ export const DE: Table = {
   "Change my setup": "Meine Einstellungen ändern",
   "e.g. Seat 4 · narrow grip": "z. B. Sitz 4 · enger Griff",
   // end of TASK-630
+  // TASK-634 B: «Prevention», src/prevention/texts.ts (texts approved 2026-12-21)
+  Prevention: "Prävention",
+  "Short routines to help you stay injury-free":
+    "Kurze Routinen, die helfen, Verletzungen vorzubeugen",
+  Shoulder: "Schulter",
+  Knee: "Knie",
+  Ankle: "Sprunggelenk",
+  Hip: "Hüfte",
+  "How to avoid injuries": "Verletzungen vorbeugen",
+  "Warm up first: 5–10 easy minutes before you load.":
+    "Erst aufwärmen: 5–10 lockere Minuten vor der Belastung.",
+  "Build up slowly: add no more than about 10% load or distance a week.":
+    "Langsam steigern: höchstens etwa 10 % mehr Last oder Strecke pro Woche.",
+  "Technique before weight: if your form slips, take weight off.":
+    "Technik vor Gewicht: Wird die Ausführung unsauber, nimm Gewicht weg.",
+  "Rest: leave at least a day between two hard sessions on the same area, and sleep well.":
+    "Erhol dich: mindestens ein Tag zwischen zwei harten Einheiten für denselben Bereich, und schlaf gut.",
+  "Listen to pain: tiredness is fine; sharp pain, or pain that stays, is not. Stop.":
+    "Hör auf Schmerzen: Müdigkeit ist in Ordnung; stechender oder bleibender Schmerz nicht. Hör auf.",
+  "A little every week: two short routines beat one long one now and then.":
+    "Jede Woche ein wenig: Zwei kurze Routinen sind besser als ab und zu eine lange.",
+  "If you feel pain, see a doctor or a physiotherapist. MuW does not give medical advice.":
+    "Bei Schmerzen wende dich an eine Ärztin, einen Arzt oder die Physiotherapie. MuW gibt keine medizinischen Ratschläge.",
+  "about {min} min": "ca. {min} Min.",
+  "Not done yet": "Noch nie gemacht",
+  "Done today": "Heute gemacht",
+  "Done yesterday": "Gestern gemacht",
+  "Done {count} day ago": "Vor {count} Tag gemacht",
+  "Done {count} days ago": "Vor {count} Tagen gemacht",
+  // the eighteen exercises, src/prevention/exercisesPrevention.ts (texts
+  // approved 2026-12-21 and 2026-12-22)
+  "Shoulder internal rotation": "Schulter-Innenrotation",
+  "Shoulder external rotation": "Schulter-Außenrotation",
+  "Band pull-apart": "Band Pull-Apart",
+  "Wall slide": "Wall Slides",
+  "Prone Y-T-W": "Y-T-W in Bauchlage",
+  "Wall sit": "Wandsitzen",
+  "Single-leg step-down": "Einbeiniger Step-Down",
+  "Terminal knee extension": "Terminale Kniestreckung",
+  Clamshell: "Muschel",
+  "Single-leg balance": "Einbeinstand",
+  "Bird dog": "Bird Dog",
+  "Dead bug": "Dead Bug",
+  "Band ankle dorsiflexion": "Fußheben mit Band",
+  "Heel and toe walk": "Fersen- und Zehengang",
+  "Lateral band walk": "Seitwärtsschritte mit Band",
+  "Fire hydrant": "Fire Hydrant",
+  "Single-leg glute bridge": "Einbeinige Glute Bridge",
+  "Elbow at your side, bent 90°. Pull the band in across your belly, then return slowly.":
+    "Ellbogen am Körper, 90° gebeugt. Zieh das Band vor den Bauch, dann langsam zurück.",
+  "Elbow at your side, bent 90°. Turn your hand outward against the band, then return slowly.":
+    "Ellbogen am Körper, 90° gebeugt. Dreh die Hand gegen das Band nach außen, dann langsam zurück.",
+  "Hold a band at chest height, arms straight. Pull it apart, squeezing your shoulder blades.":
+    "Halte ein Band auf Brusthöhe, Arme gestreckt. Zieh es auseinander, Schulterblätter zusammen.",
+  "Back and arms against a wall, elbows bent. Slide your arms up and down, staying in contact.":
+    "Rücken und Arme an der Wand, Ellbogen gebeugt. Schieb die Arme hoch und runter, ohne den Kontakt zu lösen.",
+  "Lie face down. Lift your arms into a Y, then a T, then a W, thumbs up.":
+    "Leg dich auf den Bauch. Heb die Arme zum Y, dann zum T, dann zum W, Daumen nach oben.",
+  "Stand on a step on one leg. Lower the other heel to the floor slowly, knee over your toes.":
+    "Steh auf einem Bein auf einer Stufe. Senk die andere Ferse langsam zum Boden, Knie über dem Fuß.",
+  "Band behind one knee, slightly bent. Straighten the knee against the band, then release.":
+    "Band hinter einem Knie, leicht gebeugt. Streck das Knie gegen das Band, dann lösen.",
+  "Lie on your side, knees bent, feet together. Open the top knee without rolling back.":
+    "Leg dich auf die Seite, Knie gebeugt, Füße zusammen. Öffne das obere Knie, ohne nach hinten zu rollen.",
+  "Stand on one leg, knee soft. Keep your hips level. Hold on if you need to.":
+    "Steh auf einem Bein, Knie locker. Halte das Becken gerade. Halt dich fest, wenn nötig.",
+  "On all fours, reach one arm and the opposite leg out. Keep your back still, then switch.":
+    "Im Vierfüßlerstand einen Arm und das andere Bein strecken. Rücken ruhig halten, dann wechseln.",
+  "On your back, arms and knees up. Lower one arm and the opposite leg, lower back down.":
+    "Auf dem Rücken, Arme und Knie oben. Senk einen Arm und das andere Bein, unterer Rücken am Boden.",
+  "On your side, elbow under your shoulder. Lift your hips into one straight line.":
+    "Auf der Seite, Ellbogen unter der Schulter. Heb die Hüfte, bis der Körper eine Linie bildet.",
+  "Back against a wall, slide down until your knees are bent. Hold, feet flat.":
+    "Rücken an die Wand, rutsch nach unten, bis die Knie gebeugt sind. Halten, Füße flach.",
+  "Sit with a band around your foot. Pull your toes toward you against it, then release.":
+    "Im Sitzen ein Band um den Fuß. Zieh die Zehen gegen das Band zu dir, dann lösen.",
+  "Walk a few steps on your heels, then a few on your toes. Stay tall.":
+    "Geh ein paar Schritte auf den Fersen, dann ein paar auf den Zehen. Bleib aufrecht.",
+  "Band around your legs, knees soft. Step sideways, feet apart, without leaning.":
+    "Band um die Beine, Knie locker. Geh seitwärts, Füße auseinander, ohne dich zu neigen.",
+  "On all fours, lift one bent knee out to the side. Keep your hips square.":
+    "Im Vierfüßlerstand ein gebeugtes Knie zur Seite heben. Das Becken bleibt gerade.",
+  "On your back, one knee bent, the other leg straight. Lift your hips, then lower slowly.":
+    "Auf dem Rücken, ein Knie gebeugt, das andere Bein gestreckt. Heb die Hüfte, dann langsam senken.",
+  // end of TASK-634 B
   // TASK-614: recent foods and same as yesterday in the diary
   Recent: "Zuletzt gegessen",
   "Same as yesterday": "Wie gestern",

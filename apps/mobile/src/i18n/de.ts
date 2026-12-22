@@ -5701,6 +5701,10 @@ export const DE: Table = {
   "Slow motion": "Zeitlupe",
   Enlarge: "Vergrößern",
   // end of TASK-636 A
+  // TASK-636 B: the two new sections of the guide (titles approved 2026-12-21)
+  Tips: "Tipps",
+  "Make it easier": "Leichter machen",
+  // end of TASK-636 B
   // TASK-624 B: the body measurements on the weight page (approved 2026-12-18)
   Measurements: "Körpermaße",
   "Waist@@measure": "Taille",

@@ -149,6 +149,15 @@ delle tavole sono d'esempio.
    a sé?». **Risposta: «Sì, rimanda».** L'altra risposta offerta era
    «Fallo adesso». Non entra in TASK-666: è un task suo dopo l'accensione
    (vedi «Dopo»).
+7. **Il selettore sul profilo degli altri** (2026-12-23; la parte H lo
+   mette solo sul proprio profilo, quello degli altri ha una pagina
+   diversa con meno blocchi). Domanda: «Rimando il selettore sul profilo
+   degli altri a dopo l'accensione?». **Risposta: «Sì, dopo».** L'altra
+   risposta offerta era «Fallo adesso». Si decide dopo aver visto il
+   proprio acceso (vedi «Dopo»).
+8. **Le foto di A–F2** (2026-12-23). Domanda: «Ti piace così il nuovo
+   aspetto nelle sette immagini?». **Risposta: «Sì, mi piace».** Non è il
+   sì all'accensione (vedi «Il giro di foto»).
 
 Ancora da chiedere, una alla volta, ognuna quando arriva la sua parte:
 
@@ -755,6 +764,10 @@ tolgono quando si toglie l'interruttore.
   dopo l'accensione, col suo task (numero dal Coordinatore) e la sua
   parte 0: cosa si condivide (il link al profilo pubblico, una scheda
   immagine), dove sta il tasto, la parola nelle cinque lingue.
+- **Il selettore sul profilo degli altri** (scelta 7 dell'utente,
+  2026-12-23): dopo l'accensione si chiede all'utente se lo vuole e con
+  quali voci (la pagina degli altri non ha gli stessi blocchi); è una
+  parte sua, con la sua lista di file.
 
 ## Esito
 

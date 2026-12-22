@@ -14,8 +14,11 @@ gravidanza è TASK-686.
 **Numeri**: dal Coordinatore (fork 7), 2026-12-23.
 **Branch**: `docs/TASK-691-part-0` (solo documenti, senza PR: lo
 raccoglie il lotto del Coordinatore).
-**Coda**: il codice parte solo a parte 0 chiusa e al via del
-Coordinatore; tutto esce con la build nativa successiva alla 1.3.0.
+**Coda** (Coordinatore, 2026-12-23): il codice parte solo a parte 0
+chiusa e dopo i cinque sport, il taglio nativo 1.3.0 e TASK-673 A;
+l'ordine rispetto a TASK-686 lo decide l'utente. Le righe di privacy
+dopo quelle di 673. `account/phoneOwners.ts` e `startupModules.ts` a
+turno. Tutto esce con la build nativa successiva alla 1.3.0.
 
 ## Perché
 
@@ -56,6 +59,34 @@ bambini né in uno strumento medico.
 10. **Blocco con Face ID** previsto con la frase generica di TASK-673
     («the sections you chose to lock»), che vale anche qui.
 11. **Build**: tutto esce con la build nativa successiva alla 1.3.0.
+
+### Vincoli del Coordinatore per la parte 0 (2026-12-23)
+
+Oltre alle regole qui sopra, che conferma:
+
+- **C1 — Dati di un minore, non di chi usa l'app: il minimo
+  indispensabile.** Nome facoltativo o soprannome; data di nascita sì
+  (serve per l'età); sesso solo se serve alla tabella, e detto perché.
+  Mai nel Feed, nel profilo, nei messaggi, nelle ricerche o nelle
+  notifiche. Niente foto nella prima versione, salvo scelta
+  dell'utente.
+- **C2 — Tabelle dell'OMS**: licenza verificata con link e data
+  (sotto). Se non si possono usare, si parte senza curve: solo le
+  misure e la loro linea.
+- **C3 — Niente giudizi**: nessun «basso», «alto», rosso o verde,
+  nessun consiglio. Se un giorno ci sono le curve, una frase che dice
+  che cosa sono e «parlane col pediatra». **I testi di salute si
+  accendono solo dopo un parere professionale chiesto dall'utente**:
+  la richiesta si prepara qui, non si manda. Verificato dove finisce
+  un diario e dove comincia un dispositivo medico (sotto).
+- **C4 — Perdere il telefono**: solo telefono e fuori dal backup vuol
+  dire perdere tutto. È una domanda per l'utente; proposta: un file
+  da esportare a mano, scelto da chi usa l'app.
+- **C5 — Cancellare tutto in un passo**, senza domande; più di un
+  bambino; i nati prematuri (età corretta): dirlo o non trattarlo, ma
+  non sbagliarlo in silenzio.
+- **C6 — Misure in metrico e imperiale**; testi in cinque lingue in
+  chat; **bozzetto prima del codice**.
 
 ## Fatti verificati (2026-12-23)
 
@@ -152,8 +183,54 @@ scritto in fondo.
   vuol dire mandare il dato fuori dal dispositivo; quello che è
   trattato solo sul dispositivo non va dichiarato.
 
+### Diario o dispositivo medico
+
+- **Regolamento UE 2017/745, articolo 2(1) e (12)** (eur-lex.europa.eu,
+  CELEX 32017R0745): è dispositivo medico anche il software che chi lo
+  produce destina a uno scopo medico (diagnosi, prevenzione,
+  monitoraggio, previsione, prognosi, cura di una malattia…). Lo scopo
+  è quello dichiarato in etichetta, istruzioni e materiale
+  promozionale. Considerando 19: il software per stile di vita e
+  benessere non è un dispositivo medico. Peso, crescita e percentili
+  non sono nominati.
+- **Guida MDCG 2019-11 rev. 1, giugno 2025** (health.ec.europa.eu,
+  letta per intero; non è vincolante): non è software medico quello
+  che fa solo «storage, archival, communication, simple search»
+  (passo 3 della figura 1), né le app di benessere e fitness (3.1).
+  Può esserlo quello che elabora, calcola o interpreta dati di una
+  persona per uno scopo medico; i moduli che aggiungono informazioni
+  utili a diagnosi e cura, come gli allarmi, lo sono. Il rischio non
+  conta: conta lo scopo dichiarato. Per i risultati di laboratorio la
+  guida dice che metterli in grafico nel tempo e convertire le unità
+  non fa un dispositivo (allegato I, f.1). **Nessun esempio parla di
+  peso o di crescita di un bambino.**
+- **Lettura nostra, da far confermare col parere**: la prima versione
+  (numeri scritti dal genitore, il loro grafico nel tempo, la
+  conversione delle unità) sta dalla parte del diario, a patto che
+  l'app e le schede degli store non dichiarino mai uno scopo medico
+  («controlla la salute», «scopri problemi di crescita»). Il confronto
+  con le curve, il percentile calcolato per quel bambino, l'età
+  corretta dei prematuri e soprattutto un avviso («sotto la curva,
+  senti il medico») sono calcoli e interpretazioni sul singolo
+  bambino: spostano verso il dispositivo medico. È un secondo motivo,
+  oltre alla licenza, per partire senza curve.
+- **Apple** (developer.apple.com/help/app-store-connect, «Declare
+  regulated medical device status», *letta in riassunto*): le app
+  delle categorie Health & Fitness o Medical disponibili in UE, Regno
+  Unito e Stati Uniti dichiarano se sono un dispositivo medico
+  regolato; Apple non definisce quando lo sono. Per MuW la risposta
+  resta «no»: è un passo del Coordinatore.
+- **Google Play, Health Content and Services** (answer 12261419, alla
+  lettera): le app di salute che non sono dispositivi medici scrivono
+  nella descrizione che l'app è «not a medical device and does not
+  diagnose, treat, cure, or prevent any medical condition» e ricordano
+  di sentire un professionista. Le app regolate come dispositivi
+  vanno dichiarate, con la prova a richiesta.
+
 ### Non confermato
 
+- Dove passa di preciso il confine per un registro di crescita: la
+  legge e la guida non lo dicono. Lo conferma il parere (C3).
 - Se l'OMS darebbe il permesso a un'app gratuita con pubblicità futura,
   in quanto tempo e a che costo: lo sa solo l'OMS.
 - Come e ogni quanto misurare un bambino (lunghezza da sdraiato o
@@ -168,10 +245,15 @@ scritto in fondo.
 **Prima versione** (con la build nativa dopo la 1.3.0):
 - una riga nelle Impostazioni, spenta per tutti; la accende un adulto
   con un account;
-- uno o più bambini, ognuno con un nome o soprannome scelto dal
-  genitore e, se vuole, la data di nascita;
+- uno o più bambini, ognuno con la data di nascita (serve per l'età) e,
+  se il genitore vuole, un nome o un soprannome; il sesso non si
+  chiede (servirebbe solo alle curve);
 - le misure scritte dal genitore: peso, lunghezza o altezza,
-  circonferenza della testa; a scelta braccio, torace e vita;
+  circonferenza della testa; a scelta braccio, torace e vita; in
+  chili e centimetri o in libbre e pollici, come il resto dell'app;
+- l'età è quella di calendario dalla data di nascita: senza curve non
+  c'è nulla da correggere per i nati prematuri, e l'app non confronta
+  l'età con niente;
 - una nota breve per ogni misura (per esempio «visita dal pediatra»);
 - il grafico nel tempo di ogni misura, con la sola linea del bambino:
   nessuna curva, nessun percentile, nessun giudizio;
@@ -182,8 +264,10 @@ scritto in fondo.
 
 **Dopo**:
 - il confronto con le curve, solo con un permesso scritto dell'OMS (o
-  con un'altra fonte libera e adatta): allora servono sesso e data di
-  nascita;
+  con un'altra fonte libera e adatta) **e** col parere sul confine
+  col dispositivo medico: allora serve il sesso (detto perché), e per
+  i nati prematuri o si chiede la settimana di nascita o si dice
+  chiaro che il confronto per loro non vale;
 - un promemoria scelto dal genitore, se non entra già nella prima;
 - il foglio da portare al pediatra (un file leggibile);
 - le foto, le tappe (primi passi…): fuori, salvo scelta diversa.
@@ -209,8 +293,12 @@ Una domanda alla volta, con la proposta pronta. Elenco delle domande:
 10. Spegnere e cancellare, con parole delicate.
 11. Come resta chiaro che MuW non è un'app per bambini (app e store).
 12. Il nome della sezione.
+13. Il parere professionale sui testi di salute (C3): a chi chiederlo;
+    la richiesta si prepara qui e la manda l'utente.
+14. L'ordine rispetto a TASK-686 (gravidanza): lo decide l'utente.
 
-Poi i testi in cinque lingue e le righe di privacy.
+Poi il bozzetto (prima del codice, C6), i testi in cinque lingue e le
+righe di privacy.
 
 *(Le risposte si scrivono qui sotto, man mano.)*
 

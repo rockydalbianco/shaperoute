@@ -1,6 +1,6 @@
 /**
- * The switch of «Prevention» (TASK-634 part B, ADR-0481): off until the
- * user has seen the section and says yes (part E). Off, «Workouts» is as
- * it was: no row, no page.
+ * The switch of «Prevention» (TASK-634 part B, ADR-0481): on since part E,
+ * with the user's yes. Off, «Workouts» is as it was: no row, no page, and
+ * no routine done goes to the Feed.
  */
-export const PREVENTION_ON = false;
+export const PREVENTION_ON = true;

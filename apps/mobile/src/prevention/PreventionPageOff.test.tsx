@@ -9,6 +9,7 @@ import { PreventionPage } from "./PreventionPage";
 // TASK-634 part D: while the section is off the page asks the API nothing,
 // even with a post left on the phone and somebody signed in.
 
+jest.mock("./preventionOn", () => ({ PREVENTION_ON: false }));
 jest.mock("expo-secure-store", () =>
   jest
     .requireActual<typeof import("../account/testing")>("../account/testing")

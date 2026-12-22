@@ -10,8 +10,8 @@ import {
 
 // TASK-634 part B (ADR-0481): five zones, six exercises each.
 
-test("the section is off until the user says yes", () => {
-  expect(PREVENTION_ON).toBe(false);
+test("the section is on since part E, with the user's yes", () => {
+  expect(PREVENTION_ON).toBe(true);
 });
 
 test("every zone has six different exercises", () => {

@@ -5577,6 +5577,10 @@ export const FR: Table = {
   "Takeoff time": "Heure de décollage",
   Wing: "Voile",
   // end of TASK-617
+  // TASK-552 N: src/match/tennisText.ts, TennisLive.tsx
+  Advantage: "Avantage",
+  "Tie-break": "Jeu décisif",
+  // end of TASK-552 N
   // TASK-633: src/gym/WorkoutBar.tsx, WorkoutScreen.tsx (approved 2026-12-21)
   "Minimize workout": "Réduire l'entraînement",
   "Back to workout": "Revenir à l'entraînement",

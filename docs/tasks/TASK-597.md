@@ -792,8 +792,20 @@ punti più vecchi.
    documentare fin quando vale il suo link (oggi: fino a «Sto bene»,
    «Sono arrivato», alla fine della live o alle 24 ore).
 
-Da ricordare (esistente prima di #2398, segnalato al Coordinatore):
-«Sto bene» in `asking` dopo la scadenza della live riporta `back_by` a
-`expires_at`, già passata: il giro richiede subito e avvisa lo stesso.
+3. **La frase della privacy sui 15 minuti, pubblicata.** L'utente ha
+   scelto il 2026-12-23 («Sì, 15 minuti»): in quei 15 minuti nessuno
+   vede i punti, e servono solo se l'avviso parte; senza avviso si
+   cancellano. La privacy pubblicata dice che a fine link le posizioni
+   si cancellano: alla parte D una frase in più nel paragrafo del
+   controllo, con i cinque testi mostrati all'utente. **Non si accende
+   senza la frase pubblicata.**
+
+Corretto in #2398 anche (esisteva prima): «Sto bene» in `armed`/`asking`
+con la live già scaduta riportava `back_by` a `expires_at`, già
+passata, e il giro richiedeva subito e avvisava lo stesso: un falso
+allarme. Ora chiude il controllo (`ended`, `closed_at`), niente nuova
+domanda né avviso, e i punti tenuti per i 15 minuti si cancellano
+subito; un «Sto bene» che arriva mentre l'avviso parte lo ferma (stesso
+lucchetto sulla live).
 
 ## Esito

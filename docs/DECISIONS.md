@@ -737,7 +737,7 @@ lasciando le righe d'indice.
 - ADR-0388, precisazione (TASK-625) — «My thermals»: le termiche dei voli tenuti sul telefono calcolate una volta per volo in `my-thermals.json`, solo ≥ +0,5 m/s, unite entro 150 m (salita pesata sulla durata, quota d'uscita media, volte, ultima data), al più 300 punti entro 30 km sulla mappa del volo; bottone a spirale, spento la prima volta; niente al server, nessun consiglio, interruttore spento · 2026-12-21 · Attiva
 - ADR-0479 — L'allenamento in palestra ridotto a barra (TASK-633): un tasto abbassa lo schermo dell'allenamento, l'app si usa sotto, una barra in alto mostra tempo, esercizio e recupero e un tocco lo riapre; lo stato «ridotto» solo in memoria, in un file nuovo; si riapre da solo quando serve una risposta; solo palestra, solo app · 2026-12-21 · Accettata
 - ADR-0388, precisazione (TASK-628) — La lista dei controlli prima del decollo: la lista del pilota in «Ready to fly» (sei voci di partenza, modificabile fino a 12), spunte in `preflight-check.json` sul telefono, tolte alla fine del conto alla rovescia di ogni volo e a ogni giorno nuovo; mai un avviso, un blocco o un segno nel volo; MuW non controlla l'attrezzatura; niente al server, interruttore spento · 2026-12-21 · Attiva
-- ADR-0397, precisazione 13 (TASK-629) — «Quick add» nel diario: calorie (1–5000) senza cibo né grammi, proteine, carboidrati e grassi facoltativi che contano solo tutti e tre; un `Portion` con un cibo `source: "quick"` a 100 g fissi, mai cibo proprio, solo nel diario; nei recenti solo col nome; interruttore spento · 2026-12-21 · Attiva
+- ADR-0397, precisazione 13 (TASK-629) — «Quick add» nel diario: calorie (1–5000) senza cibo né grammi, proteine, carboidrati e grassi facoltativi che contano solo tutti e tre; un `Portion` con un cibo `source: "quick"` a 100 g fissi, mai cibo proprio, solo nel diario; nei recenti solo col nome; acceso dal 2026-12-23 · 2026-12-21 · Attiva
 - ADR-0480 — «On my way» il giorno dell'uscita (TASK-632): una riga per persona e uscita (`group_run_arrivals`, migrazione 0130: «on_way», «late» con 5/10/15/30 min, «here»), da 60 min prima a 30 min dopo l'inizio, in tutte le uscite con «I'm going»; la vede solo chi va; una sola push `group_run_late` all'organizzatore per persona e uscita; mai la posizione; cancellata a fine uscita, se spostata o annullata, con «Not going» e l'uscita dal gruppo; spento di default · 2026-12-21 · Accettata
 - ADR-0483 — Superserie e circuiti nelle schede della palestra (TASK-613): `GymPlanItem.group` (`n`, `kind` superset 2–3 o circuit 3–10 esercizi consecutivi, stessi `sets` = giri, `change_s` solo del circuito, `rest_s` a fine giro), uguale su ogni voce del gruppo; nelle voci JSONB già esistenti, nessuna migrazione; il server lo accetta prima che l'app lo mandi; un'app di prima lo ignora e fa gli esercizi in ordine; serie inviate invariate (nessun segno nello storico); l'orologio telecomando e da solo al taglio nativo · 2026-12-21 · Accettata
 - ADR-0481 — «Prevenzione» (TASK-634): cinque routine per zona (spalla, ginocchio, schiena bassa, caviglia, anca) definite nell'app sul motore dello stretching, scheda di consigli fissa con la riga «senti un medico o un fisioterapista»; `shoulder_internal_rotation` e `shoulder_external_rotation` nel catalogo palestra (server prima dell'OTA); la routine finita è un tipo di post nuovo (migrazione 0131), «Post to Feed» acceso di partenza, senza post resta solo sul telefono; spento di default · 2026-12-21 · Accettata
@@ -971,9 +971,10 @@ chi non le sa salta il pasto e il diario si rompe.
   vale l'ultimo; senza nome non entra nei recenti.
 - Mai cibo proprio, mai nella ricerca, mai nel piano né nelle ricette; il
   numero è dell'utente: MuW non lo stima né lo corregge.
-- Interruttore `QUICK_ADD_ON`, spento fino alla prova e al sì
-  dell'utente; prima dell'accensione nessun «Quick add» esiste, quindi
-  un'app più vecchia (che scarta `source: "quick"`) non ne incontra.
+- Interruttore `QUICK_ADD_ON`, acceso il 2026-12-23 (#2452) col sì
+  dell'utente sulle foto; prima dell'accensione nessun «Quick add»
+  esiste, quindi un'app più vecchia (che scarta `source: "quick"`) non ne
+  incontra.
 
 **Alternative scartate**: un tipo nuovo accanto a `Portion` (stesso
 risultato, ma tocca `plan.ts`, `intake.ts`, `dayBalance.ts`, `MealCard.tsx`

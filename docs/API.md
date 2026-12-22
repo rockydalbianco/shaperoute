@@ -3888,6 +3888,14 @@ con le sue serie. Token richiesto; tipi in `shared-types/src/gym.ts`
   stesso account cominciati prima (anche quelli salvati dopo); prima il
   livello più alto; `[]` senza. Con gli esercizi: nascosti loro, nascosti
   anche i livelli.
+- **Da Apple Salute, senza esercizi** (TASK-672 parte S, ADR-0489):
+  `"source": "file"` nella richiesta, per un allenamento che un'altra app o
+  un orologio ha scritto in Apple Salute (esempio
+  `fixtures/gym-session-health.json`). Nessuna serie, nessuna pausa, `rests`
+  e `rest_s` a zero, niente `plan` né `stretch` (altrimenti `422`); il
+  battito sì; la fine non oltre adesso più il margine dell'orologio. Resta
+  fuori da livelli e classifica come ogni importata, e l'app scrive
+  «Imported».
 - **Scritto a mano** (TASK-484, ADR-0395): `"source": "manual"` nella
   richiesta, per un allenamento già fatto scritto dal «+» del Feed
   (esempio `fixtures/gym-session-manual.json`). Vuole almeno una serie,
@@ -4084,6 +4092,13 @@ con la vasca e le vasche. Token richiesto; tipi in
 - Nessun punteggio di forma, nessun record di corsa, nessun luogo, niente
   Strava (una corsa senza traccia non si manda). Test in
   `test_pool_swims.py`.
+- **Da Apple Salute** (TASK-672 parte S, ADR-0489): `"source": "file"`
+  nella richiesta (esempio `fixtures/pool-swim-health.json`) per un nuoto
+  che un'altra app o un orologio ha scritto in Apple Salute; senza `source`
+  è `muw`. Nessuna pausa, fine non oltre adesso più il margine
+  dell'orologio (`422`). Vasca e vasche restano obbligatorie: la vasca è
+  quella di Salute o quella scritta nel modulo, le vasche i metri diviso la
+  vasca. Si salva come importata: `source` `file` sulla corsa.
 - **Il battito** (TASK-409 parte B1, ADR-0334 precisazione D): il `PUT` può
   portare `heart_avg_bpm` e `heart_max_bpm` (tutti e due o nessuno, da 30 a
   230, il medio non sopra il massimo, se no `422`) e `heart_shown` («Show
@@ -4317,6 +4332,18 @@ traccia**, come la palestra, con la routine fatta. Token richiesto; tipi in
   della routine sul telefono (`morning`, `afterRun`, `afterGym`, TASK-466
   B: lettere, cifre e `_`, al più 40); `minutes` da 1 a 60 (oggi 3, 5 o
   10); `exercises` da 0 a 100, quelli fatti, «Skip» esclusi. Distanza 0.
+- **Da Apple Salute** (TASK-672 parte S, ADR-0489): `"source": "file"`
+  nella richiesta (esempio `fixtures/stretch-session-health.json`) per una
+  sessione di yoga o stretching che un'altra app o un orologio ha scritto in
+  Apple Salute; senza `source` è `muw`. Allora `routine` è `appleHealth`,
+  `exercises` 0, nessuna pausa, `minutes` la durata al minuto (al più 60),
+  fine non oltre adesso più il margine dell'orologio; il resto è `422`.
+  Solo con `file` il `PUT` può portare `heart_avg_bpm` e `heart_max_bpm`
+  (tutti e due o nessuno, da 30 a 230, il medio non sopra il massimo) e
+  `heart_shown` (`true` se manca): si tengono sulla corsa (`runs.heart_*`),
+  il proprietario li riceve sempre in `StretchSession`, gli altri in `GET
+  /drawings/{id}/stretch` solo con «Show heart rate» acceso. Una sessione
+  guidata da MuW non porta battito né la routine `appleHealth` (`422`).
 - **Pubblicata come ogni corsa**, con `PUT /me/activities/{key}/drawing`:
   senza linea (`track: []`). Un'attività con traccia è `422`, come per la
   palestra.

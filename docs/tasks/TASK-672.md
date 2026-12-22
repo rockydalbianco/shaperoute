@@ -1,6 +1,6 @@
 # TASK-672 — Gli allenamenti senza percorso da «From Apple Health»
 
-**Stato**: parte 0 chiusa (2026-12-22, sei scelte dell'utente); parte A dopo il via del Coordinatore sulla lista dei file
+**Stato**: parte 0 chiusa (2026-12-22); parte A in bozza #2457 (primi pezzi, spenta); parte S = PR #2468 (2026-12-23), poi passo sul server col sì dell'utente
 **ADR**: ADR-0489 (riservato dal Coordinatore; si scrive con la parte A, quando la via dell'indoor sul server è decisa)
 **Branch**: `docs/TASK-672-part-0` (solo documenti, nessuna PR: la raccoglie
 il lotto documenti del giorno)
@@ -130,6 +130,12 @@ kcal e battito non chiede una build nuova.
    |---|---|---|---|---|
    | Already added | Già aggiunto | Schon hinzugefügt | Déjà ajouté | Ya añadido |
 
+7. **La vasca della piscina** (2026-12-23, «sì va bene così»): se Apple
+   Salute ha la lunghezza della vasca si usa quella e non si chiede niente;
+   se manca, il modulo chiede «Pool length» (25 m, 50 m o «Other»), come
+   all'inizio di un nuoto in MuW; le vasche si calcolano dai metri
+   dell'allenamento; un nuoto senza metri in Salute resta in grigio.
+
 ### 3. Scelte tecniche (dell'agente su delega, da scrivere in ADR-0489)
 
 - **Chiave**: l'UUID di Salute senza trattini, minuscolo (32 caratteri,
@@ -181,6 +187,27 @@ In più, col battito (scelta 3): `healthTrackless.ts` usa `health/heartSamples.t
 così com'è, senza modificarlo. Per «Already added» serve sapere se la
 chiave è già tra le attività: se il controllo di TASK-598 N1 non basta, è
 un pezzo della parte S. I file di S e A2 a parte, con la loro lista.
+
+## Stato delle parti (2026-12-23)
+
+- **A** — bozza #2457: `health/tracklessWorkouts.ts` (interruttore, sport,
+  chiave), `imports/TracklessFacts.tsx` (riquadro), `health/workoutRoutes.ts`
+  (tipo Apple e calorie, solo a interruttore acceso), con le prove. Mancano
+  `imports/healthTrackless.ts` e `imports/TracklessImportForm.tsx` (dopo il
+  passo sul server di S; il modulo chiede la vasca quando Salute non l'ha,
+  scelta 7) e gli agganci a turno.
+- **S** — PR #2468: i tre salvataggi senza traccia accettano `source:
+  "file"` (ADR-0489); nessuna migrazione. Condizioni del Coordinatore
+  (2026-12-23): fuori da livelli, classifiche, badge, concorso e gioco
+  (provato); vasca mai inventata; palestra senza serie solo con `file`;
+  battito solo media e massimo; stessa chiave una sola attività; revisione
+  indipendente prima di armare. Da provare sul telefono con la 1.2.2: un
+  post di palestra importato senza serie e uno di yoga con routine
+  `appleHealth` in Feed, profilo e calendario.
+- **S2** — indoor (corsa, camminata, bici senza traccia): `activities.py`,
+  la regola `runs_track_check` (migrazione 0135, di riserva), un tipo nuovo
+  in `reads.py`. Non iniziata.
+- **A2**, **B** — come al §4.
 
 ## Fuori scope
 

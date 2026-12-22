@@ -5695,6 +5695,10 @@ export const FR: Table = {
   "Slow motion": "Ralenti",
   Enlarge: "Agrandir",
   // end of TASK-636 A
+  // TASK-636 B: the two new sections of the guide (titles approved 2026-12-21)
+  Tips: "Conseils",
+  "Make it easier": "Plus facile",
+  // end of TASK-636 B
   // TASK-624 B: the body measurements on the weight page (approved 2026-12-18)
   Measurements: "Mensurations",
   "Waist@@measure": "Tour de taille",

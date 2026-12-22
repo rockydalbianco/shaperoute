@@ -1,6 +1,6 @@
 # TASK-674 — Le misure del corpo una volta al mese: promemoria, modulo unico, tabella e analisi
 
-**Stato**: Parte 0 aperta (2026-12-22) — scelte 1, 2 e 3 date, le altre in
+**Stato**: Parte 0 aperta (2026-12-22) — scelte da 1 a 4 date, le altre in
 corso, una alla volta. Nessun codice.
 **Origine**: richiesta dell'utente del 2026-12-22: «aggiungi la sezione
 misurazioni corporee nel quale l'utente deve inserire una volta al mese le
@@ -85,12 +85,15 @@ i mesi uno accanto all'altro, non un grafico per volta.
    fianchi, petto, braccio, coscia), senza aggiungerne: il bicipite è
    «Arm», la pancia è «Waist»; ognuna resta facoltativa: **«Sì, le
    cinque»**.
+4. **La scheda dentro l'app** (2026-12-23): oltre alla notifica, una
+   scheda di richiamo nel diario di «Nutrition», dove oggi sta «Time to
+   weigh in» (`nutrition/DiaryView.tsx`); la vede solo chi ha già scritto
+   almeno una misura; compare dal 1° del mese finché non si scrivono le
+   misure di quel mese; «Not now» la toglie per 7 giorni, come per il
+   peso: **«Sì, anche la scheda»**.
 
 ## Domande ancora da fare
 
-4. **La scheda dentro l'app** — proposta: oltre alla notifica, a mese
-   passato dall'ultima misura una scheda come «Time to weigh in», con
-   «Not now»; così chi non accende le notifiche ha comunque il richiamo.
 5. **La tabella** — proposta: una pagina con una riga per mese (l'ultima
    misura del mese), una colonna per il peso e una per ogni misura, e
    sotto ogni valore la differenza dal mese prima.

@@ -5603,6 +5603,16 @@ export const FR: Table = {
   "Add an item": "Ajouter un point",
   "New item": "Nouveau point",
   // end of TASK-628
+  // TASK-645: the flights before MuW in the logbook (texts approved 2026-12-22)
+  "Before MuW": "Avant MuW",
+  "Add flights before MuW": "Ajouter les vols avant MuW",
+  Flights: "Vols",
+  Hours: "Heures",
+  "incl. {count} flight · {hours} before MuW": "dont {count} vol · {hours} avant MuW",
+  "incl. {count} flights · {hours} before MuW": "dont {count} vols · {hours} avant MuW",
+  "Written by you. Kept on this phone only.":
+    "Saisi par toi. Gardé uniquement sur ce téléphone.",
+  // end of TASK-645
   // TASK-630: «My setup», a note per gym exercise (texts approved 2026-12-21)
   "My setup": "Mes réglages",
   "Change my setup": "Modifier mes réglages",

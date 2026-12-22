@@ -5,12 +5,15 @@ import { t } from "../i18n";
 import type { Language } from "../i18n/languages";
 import { color, fontSize, fontWeight, radius, space } from "../theme/tokens";
 import { BackButton } from "../ui/BackButton";
+import { Tap } from "../ui/Tap";
 import { useUnits } from "../units/useUnits";
 import type { GymExercise } from "./catalog";
 import { ExerciseFigure } from "./ExerciseFigure";
 import { ExerciseHistory } from "./ExerciseHistoryPage";
+import { FigureZoom } from "./FigureZoom";
 import { groupName } from "./groups";
 import { GuideHistoryLine } from "./GuideHistoryLine";
+import { FIGURE_ZOOM_ON } from "./guideFlags";
 import { guideOf } from "./guides";
 import { gymStyles } from "./gymStyles";
 import { moveOf } from "./moves";
@@ -30,7 +33,9 @@ export const GUIDE_BODY_HEIGHT = 132;
  * from «+ Exercise». In place of what was on the screen, not over it: the
  * picker and the workout are already in a sheet. Under «Watch out», the
  * exercise's best and «History» (TASK-483 B, the user's «Sì, anche
- * fuori»), the history opening in place of the guide.
+ * fuori»), the history opening in place of the guide. With its switch on
+ * (`guideFlags`), a touch on the figure opens it over the whole screen
+ * (TASK-636 part A); the small one waits still under it.
  */
 export function ExerciseGuide({
   exercise,
@@ -49,6 +54,8 @@ export function ExerciseGuide({
   const units = useUnits();
   const history = useExerciseHistory({ exercise: exercise.key, kind: exercise.kind });
   const [historyOpen, setHistoryOpen] = useState(false);
+  // The figure over the whole screen (TASK-636 part A).
+  const [zoomOpen, setZoomOpen] = useState(false);
   const [openedMs] = useState(() => Date.now());
   // The chip stands out of the glass (TASK-469 A7c).
   if (historyOpen) {
@@ -77,11 +84,27 @@ export function ExerciseGuide({
         {move !== null && (
           <View style={styles.stage}>
             <View style={styles.pictures}>
-              <ExerciseFigure
-                move={move}
-                size={GUIDE_FIGURE_SIZE}
-                testID="guide-figure"
-              />
+              {FIGURE_ZOOM_ON ? (
+                <Tap
+                  onPress={() => setZoomOpen(true)}
+                  accessibilityRole="button"
+                  accessibilityLabel={t("Enlarge")}
+                  testID="guide-figure-enlarge"
+                >
+                  <ExerciseFigure
+                    move={move}
+                    size={GUIDE_FIGURE_SIZE}
+                    still={zoomOpen}
+                    testID="guide-figure"
+                  />
+                </Tap>
+              ) : (
+                <ExerciseFigure
+                  move={move}
+                  size={GUIDE_FIGURE_SIZE}
+                  testID="guide-figure"
+                />
+              )}
               {worked !== null && (
                 <MuscleMap
                   worked={worked}
@@ -141,6 +164,13 @@ export function ExerciseGuide({
           </Pressable>
         )}
       </ScrollView>
+      {zoomOpen && move !== null && (
+        <FigureZoom
+          move={move}
+          title={exercise.names[language]}
+          onClose={() => setZoomOpen(false)}
+        />
+      )}
     </View>
   );
 }

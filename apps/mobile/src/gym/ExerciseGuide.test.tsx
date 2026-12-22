@@ -21,7 +21,20 @@ jest.mock(
   () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
 );
 
+// The switch of the figure enlarged (TASK-636 part A): off, as shipped,
+// unless a test turns it on.
+let mockZoomOn = false;
+jest.mock("./guideFlags", () => ({
+  get FIGURE_ZOOM_ON() {
+    return mockZoomOn;
+  },
+}));
+
 const T0 = Date.UTC(2026, 10, 7, 9);
+
+afterEach(() => {
+  mockZoomOn = false;
+});
 
 afterEach(() => jest.restoreAllMocks());
 
@@ -135,4 +148,89 @@ test("an exercise of one's own has no guide during the workout", async () => {
   await render(<WorkoutScreen workout={workout} nowMs={T0} />);
   expect(screen.getByText("Tyre flip")).toBeOnTheScreen();
   expect(screen.queryByTestId(/^guide-open-/)).toBeNull();
+});
+
+/** A round of a move with no time of its own, in milliseconds. */
+const LAP = 2400;
+
+/** The figure's clock and its rounds, as `Animated` was asked for them. */
+function watchClock() {
+  const stop = jest.fn();
+  const start = jest.fn();
+  const loop = jest
+    .spyOn(Animated, "loop")
+    .mockReturnValue({ start, stop, reset: jest.fn() });
+  const timing = jest.spyOn(Animated, "timing");
+  return {
+    loop,
+    timing,
+    stop,
+    start,
+    clock: () => timing.mock.calls[0][0] as Animated.Value,
+    durations: () => timing.mock.calls.map(([, config]) => config.duration),
+  };
+}
+
+test("a figure told nothing more runs as it always has", async () => {
+  reduceMotion(false);
+  const { loop, durations, start } = watchClock();
+  await render(<ExerciseFigure move={MOVES.squat} size={80} />);
+  await act(async () => {});
+  expect(loop).toHaveBeenCalledTimes(1);
+  expect(start).toHaveBeenCalledTimes(1);
+  // One round in the move's own time, from the first pose.
+  expect(durations()).toEqual([LAP]);
+});
+
+test("a paused figure holds, and goes on from where it was (TASK-636 A)", async () => {
+  reduceMotion(false);
+  const { loop, durations, stop, clock } = watchClock();
+  const { rerender } = await render(<ExerciseFigure move={MOVES.squat} size={80} />);
+  await act(async () => {});
+  await rerender(<ExerciseFigure move={MOVES.squat} size={80} paused />);
+  expect(stop).toHaveBeenCalledTimes(1);
+  expect(loop).toHaveBeenCalledTimes(1);
+  // Held a quarter of the way round.
+  await act(() => clock().setValue(0.25));
+  await rerender(<ExerciseFigure move={MOVES.squat} size={80} />);
+  // The three quarters left, not a round from the first pose.
+  expect(durations()).toEqual([LAP, LAP * 0.75]);
+  expect(loop).toHaveBeenCalledTimes(1);
+});
+
+test("a figure at half pace takes twice as long, from where it is", async () => {
+  reduceMotion(false);
+  const { durations, clock } = watchClock();
+  const { rerender } = await render(<ExerciseFigure move={MOVES.squat} size={80} />);
+  await act(async () => {});
+  await act(() => clock().setValue(0.5));
+  await rerender(<ExerciseFigure move={MOVES.squat} size={80} speed={0.5} />);
+  expect(durations()).toEqual([LAP, LAP * 2 * 0.5]);
+});
+
+test("with the switch off the guide's figure is not a button", async () => {
+  reduceMotion(true);
+  await render(<ExercisePicker onPick={jest.fn()} onClose={jest.fn()} />);
+  await fireEvent.changeText(screen.getByTestId("exercise-search"), "plank");
+  await fireEvent.press(screen.getByTestId("guide-open-side_plank"));
+  expect(
+    screen.getByTestId("guide-figure", { includeHiddenElements: true }),
+  ).toBeOnTheScreen();
+  expect(screen.queryByTestId("guide-figure-enlarge")).toBeNull();
+  expect(screen.queryByLabelText("Enlarge")).toBeNull();
+});
+
+test("with the switch on a touch on the figure opens it big, «Close» goes back", async () => {
+  mockZoomOn = true;
+  reduceMotion(true);
+  await render(<ExercisePicker onPick={jest.fn()} onClose={jest.fn()} />);
+  await fireEvent.changeText(screen.getByTestId("exercise-search"), "plank");
+  await fireEvent.press(screen.getByTestId("guide-open-side_plank"));
+  expect(screen.queryByTestId("figure-zoom")).toBeNull();
+  await fireEvent.press(screen.getByRole("button", { name: "Enlarge" }));
+  expect(screen.getByTestId("figure-zoom")).toBeOnTheScreen();
+  await fireEvent.press(screen.getByTestId("figure-zoom-close"));
+  expect(screen.queryByTestId("figure-zoom")).toBeNull();
+  // The guide is still there, under it.
+  expect(screen.getByText(GUIDES_EN.side_plank[0])).toBeOnTheScreen();
 });

@@ -5642,6 +5642,10 @@ export const IT: Table = {
   "Added up from your plan as you wrote it. Ticks clear on Monday.":
     "Sommato dal tuo piano, come l'hai scritto. Le spunte si azzerano il lunedì.",
   // end of TASK-637
+  // TASK-636 A: the guide's figure enlarged (texts approved 2026-12-22)
+  "Slow motion": "Rallentatore",
+  Enlarge: "Ingrandisci",
+  // end of TASK-636 A
   // TASK-624 B: the body measurements on the weight page (approved 2026-12-18)
   Measurements: "Misure",
   "Waist@@measure": "Vita",

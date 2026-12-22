@@ -1,5 +1,6 @@
 import { type ReactNode, useMemo, useRef, useState } from "react";
 import {
+  type AccessibilityActionEvent,
   type GestureResponderEvent,
   Image,
   type NativeScrollEvent,
@@ -26,7 +27,15 @@ import { isGymPlanPosted } from "../api/planPosts";
 import { isStretchRoutinePosted } from "../api/stretchRoutines";
 import { cityName } from "../explore/recommendedRoutes";
 import { RouteThumb } from "../explore/RouteThumb";
-import { GymFeedSummary, gymPageHeight, gymPhotoHeight } from "../gym/GymFeedSummary";
+import { rowsOf } from "../gym/ExerciseList";
+import {
+  GymFeedSummary,
+  gymPageHeight,
+  gymPhotoHeight,
+  moreLabel,
+  SUMMARY_EXERCISES,
+} from "../gym/GymFeedSummary";
+import { useOpenExercises } from "../gym/openExercises";
 import { useGymExercises } from "../gym/useGymExercises";
 import { isPoolLine, PoolTile } from "../pool/PoolTile";
 import { usePoolFigures } from "../pool/usePoolFigures";
@@ -96,6 +105,9 @@ const TAP_SLOP = 12;
 const DOT = 6;
 /** The side of the figure in the corner of a photo (TASK-355). */
 const THUMB = 56;
+
+/** The key of the card's action for a screen reader, never shown. */
+const EXERCISES_ACTION = "exercises";
 
 type Props = {
   post: SamplePost;
@@ -224,6 +236,8 @@ export function FeedPost({ post, width, onOpen }: Props) {
   const exercises = useGymExercises(isShown(post) ? post.drawing.id : post.id, {
     on: isShown(post) && isTrackless(post.activity),
   });
+  // Its exercises after the fifth, opened in the card (TASK-620 part D).
+  const [allExercises, toggleExercises] = useOpenExercises(post.id);
   // A swim in a pool: its lengths and pool on its tile (TASK-400 part C).
   const pool = isPoolLine(post.activity, post.line);
   const figures = usePoolFigures(isShown(post) ? post.drawing.id : post.id, {
@@ -456,6 +470,8 @@ export function FeedPost({ post, width, onOpen }: Props) {
       kcal={gymPostEnergy(post, exercises)}
       heartBpm={exercises?.heart_avg_bpm ?? null}
       language={language}
+      open={allExercises}
+      onToggle={onOpen === undefined ? undefined : toggleExercises}
     />
   ) : (
     <RouteMap
@@ -702,6 +718,32 @@ export function FeedPost({ post, width, onOpen }: Props) {
       )}
     </>
   );
+  // The card is one thing to a screen reader, so «+ N more» inside it is
+  // one of its actions, on the page where it is; opened, the card says the
+  // exercises too (TASK-620 part D).
+  const exerciseRows =
+    gym && shownPhoto === undefined ? rowsOf(exercises?.sets ?? [], language) : [];
+  const more = exerciseRows.length - SUMMARY_EXERCISES;
+  const moreAction =
+    more > 0
+      ? {
+          accessibilityActions: [
+            {
+              name: EXERCISES_ACTION,
+              label: allExercises ? t("Close") : moreLabel(more),
+            },
+          ],
+          onAccessibilityAction: ({ nativeEvent }: AccessibilityActionEvent) => {
+            if (nativeEvent.actionName === EXERCISES_ACTION) {
+              toggleExercises();
+            }
+          },
+        }
+      : {};
+  const spoken =
+    more > 0 && allExercises
+      ? `${label} ${exerciseRows.map((row) => row.name).join(", ")}.`
+      : label;
   const card =
     onOpen === undefined ? (
       <View
@@ -719,8 +761,9 @@ export function FeedPost({ post, width, onOpen }: Props) {
         onPress={onPress}
         testID="feed-post"
         accessibilityRole="button"
-        accessibilityLabel={label}
+        accessibilityLabel={spoken}
         accessibilityHint={t("Opens the route on the map")}
+        {...moreAction}
       >
         {body}
       </Tap>

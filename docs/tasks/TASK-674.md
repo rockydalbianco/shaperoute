@@ -1,6 +1,6 @@
 # TASK-674 — Le misure del corpo una volta al mese: promemoria, modulo unico, tabella e analisi
 
-**Stato**: Parte 0 aperta (2026-12-22) — scelte da 1 a 6 date, le altre in
+**Stato**: Parte 0 aperta (2026-12-22) — scelte da 1 a 7 date, le altre in
 corso, una alla volta. Nessun codice.
 **Origine**: richiesta dell'utente del 2026-12-22: «aggiungi la sezione
 misurazioni corporee nel quale l'utente deve inserire una volta al mese le
@@ -106,13 +106,44 @@ i mesi uno accanto all'altro, non un grafico per volta.
    numeri»**. Il «Trend» del peso (TASK-652) resta nella pagina del peso:
    qui il peso entra solo coi numeri del mese.
 
+7. **Gravidanza (TASK-673)** (2026-12-23): finché in «My cycle» è
+   segnata una gravidanza, la notifica del 1° del mese e la scheda nel
+   diario si fermano, e il riepilogo e le differenze nella tabella non si
+   mostrano (restano i valori); le misure già scritte restano e si può
+   continuare a scriverle; tutto riparte quando la gravidanza non è più
+   segnata: **«Sì, così»**. Il legame si costruisce quando 673 è in
+   `main`; il testo della pausa si approva allora.
+
 ## Domande ancora da fare
 
-7. **Gravidanza (673)** — proposta: con la gravidanza segnata, promemoria
-   e analisi si fermano; le misure già scritte restano.
-8. **I testi**, tutti in cinque colonne (en, it, de, fr, es), compreso
-   quello della notifica.
+8. **I testi**: i 15 della tabella qui sotto, mostrati all'utente in
+   cinque colonne il 2026-12-23, in attesa del suo sì.
 9. **Privacy**: la riga sul promemoria, se il Coordinatore la chiede.
+
+## Testi (proposti il 2026-12-23, non ancora approvati)
+
+Riusati senza cambiarli: Weight, Height, Edit, Save, Not now, Add
+measurements, Month, Summary, Change («Differenza»), All@@weight e i
+cinque nomi `@@measure` di 624. I testi 3 e 4 sono quelli della notifica:
+nella schermata di blocco nessun numero e nessuna parola sul corpo.
+
+| # | en | it | de | fr | es |
+|---|---|---|---|---|---|
+| 1 | Remind me every month | Ricordamelo ogni mese | Erinnere mich jeden Monat | Rappelle-le-moi chaque mois | Recuérdamelo cada mes |
+| 2 | A notification on the 1st of each month. | Una notifica il 1° di ogni mese. | Eine Mitteilung am 1. jedes Monats. | Une notification le 1er de chaque mois. | Una notificación el día 1 de cada mes. |
+| 3 | Your monthly check-in (titolo della notifica) | Il tuo appuntamento del mese | Dein Monatstermin | Ton rendez-vous du mois | Tu cita del mes |
+| 4 | Open MuW when you have a minute. (testo della notifica) | Apri MuW quando hai un minuto. | Öffne MuW, wenn du eine Minute hast. | Ouvre MuW quand tu as une minute. | Abre MuW cuando tengas un minuto. |
+| 5 | Time for your measurements | È ora delle misure | Zeit für deine Maße | C'est l'heure de tes mensurations | Es hora de tus medidas |
+| 6 | Last time: {date} | L'ultima volta: {date} | Letztes Mal: {date} | La dernière fois : {date} | La última vez: {date} |
+| 7 | Saved as today's weigh-in. | Si salva come pesata di oggi. | Wird als heutiges Wiegen gespeichert. | Enregistré comme pesée du jour. | Se guarda como pesada de hoy. |
+| 8 | Your height in Settings changes too. | Cambia anche la tua altezza in Impostazioni. | Ändert auch deine Größe in den Einstellungen. | Ta taille dans Réglages change aussi. | También cambia tu altura en Ajustes. |
+| 9 | Monthly table | Tabella mensile | Monatstabelle | Tableau mensuel | Tabla mensual |
+| 10 | The table starts with your first measurements. | La tabella parte con le tue prime misure. | Die Tabelle beginnt mit deinen ersten Maßen. | Le tableau commence avec tes premières mensurations. | La tabla empieza con tus primeras medidas. |
+| 11 | {name}, {month}: {value}, {change} from the month before (lettore di schermo) | {name}, {month}: {value}, {change} dal mese prima | {name}, {month}: {value}, {change} zum Vormonat | {name}, {month} : {value}, {change} par rapport au mois précédent | {name}, {month}: {value}, {change} respecto al mes anterior |
+| 12 | {count} months | {count} mesi | {count} Monate | {count} mois | {count} meses |
+| 13 | From {from} to {to} | Da {from} a {to} | Von {from} auf {to} | De {from} à {to} | De {from} a {to} |
+| 14 | Per month | Al mese | Pro Monat | Par mois | Por mes |
+| 15 | The summary starts with your second month. | Il riepilogo parte dal secondo mese. | Die Übersicht beginnt mit deinem zweiten Monat. | Le résumé commence avec ton deuxième mois. | El resumen empieza con tu segundo mes. |
 
 ## Parti (bozza, si fissa a parte 0 chiusa)
 

@@ -1,7 +1,8 @@
 # TASK-673 — Il ciclo, la gravidanza e la crescita del bambino
 
-**Stato**: Parte 0 chiusa per la parte A il 2026-12-23 (scelte 1–11, 54
-testi e righe di privacy approvati dall'utente). Nessun codice ancora:
+**Stato**: Parte 0 chiusa per la parte A il 2026-12-23 (scelte 1–12, 59
+testi e righe di privacy approvati dall'utente; lista dei file A1–A6
+approvata dal Coordinatore). Nessun codice ancora:
 parte in un contesto nuovo, al via del Coordinatore sulla lista dei
 file. B e C hanno le loro domande, da fare quando tocca a loro.
 **Origine**: richiesta diretta dell'utente, 2026-12-22: «aggiungi anche la
@@ -655,7 +656,7 @@ Regole di calcolo che ne vengono (decise dall'agente, in ADR-0491):
   sulla sua data anche se è passata: nessuna parola come «in ritardo»;
 - il promemoria parte solo quando c'è una stima.
 
-### Testi della parte A — terzo gruppo (proposta, in attesa del sì)
+### Testi della parte A — terzo gruppo (approvati dall'utente il 2026-12-23, «Sì, approvo»)
 
 Vanno nel blocco i18n di A2 (la 59 in quello di A3).
 
@@ -672,7 +673,7 @@ Vanno nel blocco i18n di A2 (la 59 in quello di A3).
 Parte 0 chiusa per A il 2026-12-23, lista approvata dal Coordinatore
 lo stesso giorno (qui sopra, con turni e condizioni). Il codice parte
 in un contesto nuovo, da questo file: prima A1. I testi approvati sono le tabelle
-1–54 e P1–P5 di questo file: si copiano da lì, senza cambiarli. Prima
+1–59 e P1–P5 di questo file: si copiano da lì, senza cambiarli. Prima
 di B e di C si fanno all'utente le loro domande, una alla volta.
 
 ## Cosa resta

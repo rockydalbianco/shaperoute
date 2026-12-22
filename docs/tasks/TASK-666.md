@@ -14,9 +14,9 @@ preparato, niente avviato: al «simulatore tuo» del Coordinatore dopo 552
 N1, **senza aspettare H** (vedi «Il giro di foto»). Parte **H** (il
 selettore del Profilo, scelte 2 e 6 dell'utente): **PR #2477 in `main`
 20006c46** il 2026-12-23, spenta, con «Week» nelle quattro lingue (sì
-dell'utente); le sue foto in un turno breve al simulatore dopo la
-risposta dell'utente alle foto di A–F2 («serve il simulatore» al
-Coordinatore). **Accensione solo col sì dell'utente a tutte le foto, H
+dell'utente); le foto di A–F2 hanno il «Sì, mi piace» dell'utente
+(2026-12-23); le foto di H in un turno breve al simulatore, chiesto al
+Coordinatore («serve il simulatore»). **Accensione solo col sì dell'utente a tutte le foto, H
 compresa.** Poi: la lista di D (fine attività e «Save») quando i suoi
 file si liberano (#2422 e TASK-672), e G
 **Fase**: 5 · **Branch**: `docs/TASK-666-part-0` (spinto senza PR, nel
@@ -545,6 +545,13 @@ Feed, l'icona di «Programma una live» e la linea sotto la scheda aperta
 sono oro scuro (come il «+» di oggi), non giallo pieno; «Edit profile» è
 una pillola neutra, non gialla. Tutto spento alla fine; in Expo Go
 restano la sessione di prova e il tono scuro.
+
+**Risposta dell'utente** (2026-12-23) alla domanda «Ti piace così il
+nuovo aspetto nelle sette immagini?», con le due cose qui sopra dette in
+chiaro: **«Sì, mi piace»** (l'altra risposta offerta era «Cambierei
+qualcosa»). Vale per Feed, pagina del post, Profilo com'è e modalità
+Palestra, in chiaro e in scuro; **non è il sì all'accensione**, che si
+chiede dopo le foto di H.
 
 ### H — il selettore del Profilo (parte 0 aperta il 2026-12-23)
 

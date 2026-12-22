@@ -131,10 +131,27 @@ Condizioni del Coordinatore sulla parte 0 (2026-12-23, con l'ok al piano):
    pilota, sul telefono; il post non cambia; sotto il campo «Only you see
    this note. Kept on this phone only.». Nessun filtro dei testi, nessuna
    riga della privacy (condizione c del Coordinatore non scatta).
+4. **La colonna del CSV** (2026-12-23): «Sì, così» — ottava colonna in
+   fondo dopo «Vela» (intestazione: il testo già tradotto «Notes», in
+   italiano «Note»); vuota senza nota e nella riga «Before MuW»; a capo →
+   spazi; sopra «Export CSV» la riga «Your flight notes are in the file.»
+   solo se c'è almeno una nota.
 
 ## Testi (da approvare, cinque lingue)
 
-*(dopo le risposte 1–4)*
+| # | en | it | de | fr | es |
+|---|---|---|---|---|---|
+| 1 | Flight note | Nota del volo | Flugnotiz | Note de vol | Nota del vuelo |
+| 2 | Add a note | Aggiungi una nota | Notiz hinzufügen | Ajouter une note | Añadir una nota |
+| 3 | Conditions, exercises, anything to remember | Condizioni, esercizi, cosa ricordare | Bedingungen, Übungen, alles zum Merken | Conditions, exercices, tout ce qui compte | Condiciones, ejercicios, lo que quieras recordar |
+| 4 | Only you see this note. Kept on this phone only. | Questa nota la vedi solo tu. Tenuta solo su questo telefono. | Nur du siehst diese Notiz. Nur auf diesem Telefon gespeichert. | Cette note n'est visible que par toi. Gardée uniquement sur ce téléphone. | Solo tú ves esta nota. Guardada solo en este teléfono. |
+| 5 | Your flight notes are in the file. | Le note dei tuoi voli sono nel file. | Deine Flugnotizen sind in der Datei. | Les notes de tes vols sont dans le fichier. | Las notas de tus vuelos están en el archivo. |
+
+Il testo 3 è il suggerimento grigio dentro il campo vuoto.
+
+Già tradotti e riusati: «Notes» (intestazione del CSV: Note, Notizen,
+Notes, Notas), «{count} of {max} characters» (il contatore), «Edit»,
+«Save», «Cancel», «Remove».
 
 ## Le parti (PR piccole, una alla volta, ognuna «#NNNN pronta <sha>»)
 

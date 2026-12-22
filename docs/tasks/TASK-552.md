@@ -3061,8 +3061,35 @@ nel post. Nell'ultima frase, dopo «nel tuo account»:
 | es | , los ve quien pueda ver la publicación, como el recorrido, |
 | fr | , ceux qui peuvent voir la publication les voient, comme le tracé, |
 
-La PR privacy (ramo `docs/TASK-552-j-privacy`, commit 987404a6 in locale)
-parte dopo #2373 (603 C2) in main.
+La PR privacy (ramo `docs/TASK-552-j-privacy`, #2381)
+è in main a cf4c1a8a.
+
+**J2, foto del simulatore** (2026-12-22, iPhone 17, dati di prova, in
+`out/TASK-552-j2-photos/shots/` del checkout principale): tennis con le 6
+zone e «Le due metà in una»; basket con le 3 fasce; basket senza campo in
+OpenStreetMap, con i due tocchi e la mappa che compare dopo il secondo; GPS
+scarso, nessuna mappa. L'utente: «Sì, vanno bene». J1 (#2338) e la privacy
+sono in main; la J2 (#2351) va «pronta» a CI verde. Restano la J3 (la mappa
+nella pagina della partita, dopo D3/H3), l'accensione dei sei sport, l'OTA e
+la prova sul telefono.
+
+**J2 in main** a 31742f85 (2026-12-22). **J3 = PR #2437** (2f7ef9fa), con i 4
+file approvati dal Coordinatore: `CourtMatchPage.tsx` mostra «Where you
+played» con la mappa salvata (basket e tennis, mai padel); `reads.ts` dice
+`court_heat` con `COURT_MATCHES_ON`, come terzo argomento di `says()` messo
+in fondo, così le liste esatte di `reads.test.ts` restano vere; due test
+nuovi. Niente testi, privacy o server nuovi. **Cosa resta**: l'accensione
+dei sei sport (`MATCHES_ON`, `COURT_MATCHES_ON`) col sì dell'utente, l'OTA,
+la prova sul telefono.
+
+**J3 in main** a 6cf073c1 (2026-12-23), dopo la K (#2353, i cinque sport
+accesi, 79a722f2): con l'interruttore acceso `court_heat` è entrato anche
+nelle liste esatte di `reads.test.ts`, `readsIndoorCourt.test.ts` e
+`accounts.test.ts` (7 file in tutto, approvati dal Coordinatore); il terzo
+argomento di `says()` vale `courtOn` se non lo si passa. **Esito della parte
+J**: J1, J2, J3 e la riga privacy sono in main e accesi. Restano l'OTA che
+porta J2 e J3 sui telefoni e la prova sul telefono (basket e tennis
+all'aperto, un campo che OpenStreetMap non ha).
 
 **Cosa resta dopo**: l'accensione dei sei sport (`MATCHES_ON`,
 `COURT_MATCHES_ON`) dopo il passo del server con la migrazione (sì

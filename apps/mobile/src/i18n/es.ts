@@ -5488,6 +5488,10 @@ export const ES: Table = {
   // TASK-605 A2: the e-bike, «E-bike» in every language (the user's choice 2)
   "E-bike": "E-bike",
   // end of TASK-605 A2
+  // TASK-666 H: the first entry of the Profile's selector (the user's yes,
+  // 2026-12-23)
+  Week: "Semana",
+  // end of TASK-666 H
   // TASK-603-C2: the bike on the FTP in «Ready today?» (texts to approve
   // with the screens).
   "{reps} × {minutes} min at {low}–{high} W, {rest} min easy between":

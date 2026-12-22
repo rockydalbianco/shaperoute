@@ -296,6 +296,53 @@ badge e totali del profilo (che partono dalle corse).
   Coordinatore; finché l'app non manda niente (parte D, spenta) le rotte
   restano inusate.
 
+## Parte D — come si costruisce (2026-12-24, deciso dall'agente su delega)
+
+L'utente: «vai avanti con la parte D» (2026-12-24). Ramo
+`feat/TASK-634-d-prevention-post-app` da main (worktree
+`/Volumes/T9/Progetti/tmp/task634/d`), PR in bozza, tutto dietro
+`PREVENTION_ON = false`. Il contratto sta in #2421: la CI della parte D
+gira solo dopo «#2421 in main» e un merge.
+
+Modello: il post della routine di stretching (`api/routinePosts.ts`,
+`feed/RoutinePostFlow.tsx`: il post si tiene sul telefono e parte quando
+c'è rete) e i ganci della ricetta nel Feed (TASK-564 C2).
+
+- **Fine routine** (`prevention/PreventionDone.tsx`, nuovo): quando la
+  routine è finita, titolo P1 «Routine done», riga zona · minuti,
+  interruttore «Post to Feed» **acceso di partenza**, P2 sotto, «Done».
+  Con l'interruttore spento non parte niente e resta «Fatta oggi» sul
+  telefono, come nella parte B.
+- **Quando si offre il post**: solo se **tutti** gli esercizi della
+  routine sono stati tenuti fino in fondo. `StretchDone` dice quanti, non
+  quali: con uno «Skip» non si sa cosa scrivere nel post, e il post
+  direbbe esercizi non fatti. Con uno «Skip» la routine conta per «Fatta N
+  giorni fa» ma non si pubblica.
+- **Dato mandato**: zona, minuti (tempo vero meno le pause, arrotondato,
+  1–60), chiavi dei sei esercizi nell'ordine. Visibilità: quella dei post
+  dell'utente; con «Solo io» non pubblica (l'interruttore non si mostra).
+- **Senza rete o senza account**: il post aspetta sul telefono e parte
+  alla prima occasione (file di proprietà dell'account →
+  `account/phoneOwners.ts`, a turno); nessun testo nuovo: gli errori usano
+  le frasi che ci sono già.
+- **Nel Feed, nel profilo, in un messaggio**: tessera
+  `feed/PreventionPost.tsx` con la riga P3 e l'elenco degli esercizi coi
+  nomi già tradotti; una chiave che l'app non conosce si salta senza
+  cadere (nota 1 della revisione di C), con la sua prova.
+- **Lettura**: `prevention` in `api/reads.ts` e in `this_app` di
+  `fixtures/reads.json`.
+- **Privacy**: P4 in `about/content/{en,it,de,fr,es}.ts` e sul sito, a
+  «privacy tuo».
+- **Testi**: solo P1, P2, P3 (approvati il 2026-12-21 nelle cinque
+  lingue); blocco i18n dopo `// end of TASK-634 B`.
+- **File esistenti da toccare (a turno, chiesti al Coordinatore)**:
+  `feed/FeedPost.tsx`, `social/DrawingCard.tsx`, `social/DrawingsGrid.tsx`,
+  `messages/messagePost.ts`, `api/reads.ts`, `fixtures/reads.json`,
+  `account/phoneOwners.ts`, `prevention/PreventionPage.tsx`, le quattro
+  tabelle i18n, le cinque pagine della privacy.
+- **Non in D**: limite di frequenza sul PUT (come routine e ricette, non
+  c'è); le figure (stile unico, TASK-677); l'accensione (parte E).
+
 ## Criteri di accettazione (parte 0)
 
 - [x] D6 e D7 hanno la risposta dell'utente scritta in tabella.

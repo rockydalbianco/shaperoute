@@ -147,3 +147,67 @@ test("a finger that moved across a page opens nothing", async () => {
   expect(screen.queryByTestId("post-viewer")).toBeNull();
   expect(onOpen).not.toHaveBeenCalled();
 });
+
+// The way to the post's page (TASK-671, the user's choice 8): among photos
+// the card's tap opens the viewer, so inside it a tap on the activity closes
+// the viewer and opens the page.
+
+async function openOnActivity(onOpen: () => void) {
+  await show(WITH_PHOTO, onOpen);
+  await tapPage(0);
+  const viewer = await screen.findByTestId("post-viewer");
+  return within(viewer).getByTestId("post-viewer-activity-tap");
+}
+
+test("in the viewer a tap on the activity closes it, then opens the post", async () => {
+  const onOpen = jest.fn();
+  const activity = await openOnActivity(onOpen);
+  expect(onOpen).not.toHaveBeenCalled();
+  await fireEvent(activity, "pressIn", at(200, 400));
+  await fireEvent.press(activity, at(203, 402));
+  expect(onOpen).toHaveBeenCalledTimes(1);
+  // Never two layers: the viewer is gone in the same pass.
+  expect(screen.queryByTestId("post-viewer")).toBeNull();
+  // Closed for good: the card is as it was, and opens the viewer again.
+  await tapPage(0);
+  expect(await screen.findByTestId("post-viewer")).toBeOnTheScreen();
+  expect(onOpen).toHaveBeenCalledTimes(1);
+});
+
+test("a swipe across the activity is not that tap", async () => {
+  const onOpen = jest.fn();
+  const activity = await openOnActivity(onOpen);
+  await fireEvent(activity, "pressIn", at(320, 400));
+  await fireEvent.press(activity, at(60, 404));
+  expect(onOpen).not.toHaveBeenCalled();
+  expect(screen.getByTestId("post-viewer")).toBeOnTheScreen();
+});
+
+test("the activity is still read piece by piece, and covers no button", async () => {
+  const activity = await openOnActivity(jest.fn());
+  expect(activity.props.accessible).toBe(false);
+  expect(activity.props.accessibilityRole).toBeUndefined();
+  expect(within(activity).getByText(shownPost(WITH_PHOTO).title)).toBeOnTheScreen();
+  expect(within(activity).queryAllByRole("button")).toEqual([]);
+});
+
+test("a tap on a photo in the viewer opens no post", async () => {
+  const onOpen = jest.fn();
+  await show(WITH_PHOTO, onOpen);
+  await tapPage(0);
+  const viewer = await screen.findByTestId("post-viewer");
+  await fireEvent(
+    within(viewer).getByTestId("post-viewer-pages"),
+    "momentumScrollEnd",
+    {
+      nativeEvent: {
+        contentOffset: { x: 390, y: 0 },
+        layoutMeasurement: { width: 390, height: 800 },
+      },
+    },
+  );
+  await fireEvent.press(within(viewer).getByTestId("post-viewer-photo-taps"));
+  await act(() => new Promise<void>((resolve) => setTimeout(resolve, 400)));
+  expect(onOpen).not.toHaveBeenCalled();
+  expect(screen.getByTestId("post-viewer")).toBeOnTheScreen();
+});

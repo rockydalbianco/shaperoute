@@ -41,6 +41,17 @@ si corregge dopo, ed esce come ottava colonna del CSV del libretto.
 - i18n e foto dal simulatore solo al turno del Coordinatore.
 - Tutto dietro un interruttore spento fino al sì dell'utente.
 
+Condizioni del Coordinatore sulla parte 0 (2026-12-23, con l'ok al piano):
+
+- **(a)** la nota è testo libero e può nominare persone o luoghi: «mai
+  nel post» e «mai al server» si **provano con un test** (nessuna
+  richiesta all'API e nessun campo del post contiene il testo della
+  nota);
+- **(b)** se la nota va nel CSV del libretto, l'utente deve sapere che
+  **chi riceve il file la legge** (domanda 4);
+- **(c)** se la nota diventa una riga della privacy, va in coda dopo 648
+  e 656.
+
 ## Cosa c'è già (letto nel codice, `main` db2e7545)
 
 - **La scheda di fine volo** (`air/FlightFinishCard.tsx`): numeri, parti
@@ -99,6 +110,10 @@ si corregge dopo, ed esce come ottava colonna del CSV del libretto.
    Kept on this phone only.» (un telefono nuovo non la porta con sé).
 4. **La colonna del CSV.** Proposta: ottava colonna **«Note»** in fondo,
    dopo «Vela»; vuota senza nota; vuota nella riga «Before MuW» (645).
+   Chi riceve il file (la scuola, il club) legge le note: lo dice una riga
+   sopra «Export CSV», «Your flight notes are in the file.», solo se c'è
+   almeno una nota (condizione b del Coordinatore). Nessuna riga nuova
+   della privacy: il file lo manda l'utente, come oggi il CSV e l'IGC.
 5. **I testi** nelle cinque lingue (tabella, dopo le risposte 1–4).
 
 ### Risposte dell'utente
@@ -151,7 +166,9 @@ Codice (lista mandata al Coordinatore prima del codice, dopo la parte 0):
       scheda del volo in «My activities» e nel CSV.
 - [ ] La nota sta solo sul telefono, nel file dell'account; un altro
       account non la vede; nessuna richiesta nuova al server; non va nel
-      post.
+      post — provato con un test (condizione a del Coordinatore).
+- [ ] Con almeno una nota, sopra «Export CSV» la riga dice che le note
+      sono nel file.
 - [ ] Oltre il limite di caratteri non si scrive; vuota = nessuna nota.
 - [ ] Il CSV ha l'ottava colonna; una nota con «;», virgolette, a capo o
       «=» in testa si apre giusta in un foglio di calcolo.

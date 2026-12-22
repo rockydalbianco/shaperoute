@@ -5667,6 +5667,10 @@ export const IT: Table = {
     "Facoltativi. Contano in proteine, carboidrati e grassi solo se li scrivi tutti e tre.",
   "Add {name}, {kcal}": "Aggiungi {name}, {kcal}",
   // end of TASK-629
+  // TASK-639 B: «My takeoffs», the row over the map of takeoffs,
+  // src/takeoffs/MyTakeoffsRow.tsx (text approved 2026-12-22)
+  "My takeoffs": "I miei decolli",
+  // end of TASK-639 B
   // TASK-639 A: «My takeoffs», the star on a takeoff's card,
   // src/takeoffs/MyTakeoffStar.tsx, TakeoffSheet.tsx (texts approved 2026-12-22)
   "Add to my takeoffs": "Aggiungi ai miei decolli",

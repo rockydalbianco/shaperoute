@@ -29,14 +29,14 @@ corsa.
    «pieno» di Prevenzione (TASK-634 B, `stretch/figureBody.tsx`, non
    ancora in `main`): corpo con volume, movimento più curato, attrezzi
    compresi.
+4. **Gli attrezzi** (2026-12-23, «Sì, tutti e quattro»): anello, palla
+   piccola, elastico e reformer. Chi usa l'app dice quali ha e vede solo
+   gli esercizi che può fare. Si costruisce prima il tappetino, poi i tre
+   attrezzi piccoli, poi il reformer; lo sport si accende quando ci sono
+   tutti.
 
 ## Domande aperte (una per volta, con la proposta)
 
-- [ ] **Quali attrezzi e in che ordine** — chiesta il 2026-12-23, in
-  attesa. Proposta: anello, palla piccola, elastico e reformer; l'utente
-  dice quali ha e vede solo gli esercizi che può fare. Si costruisce prima
-  il tappetino, poi i tre attrezzi piccoli, poi il reformer; lo sport si
-  accende quando ci sono tutti.
 - [ ] **Schizzo animato**: due o tre esercizi, uno con un attrezzo, da
   far approvare all'utente prima di disegnare gli altri (scelta 3).
 - [ ] **Il primo gruppo di esercizi**: quanti e quali (bozza sotto).

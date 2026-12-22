@@ -748,6 +748,7 @@ lasciando le righe d'indice.
 - ADR-0485 — Il rinnovo «nero e giallo» (TASK-666): il giallo è il colore dell'app (percorso, azione principale di ogni pagina, alone delle sezioni); modifica la regola 1 di «Il tema», la regola 1 di ADR-0293 (titoli e numeri in grassetto) e ADR-0417 con la sua precisazione (sezioni gialle, scheda aperta della barra gialla); restano i colori dei dati e degli sport e il vetro; passa dai token dietro `BLACK_YELLOW_ON`, spento; nel tono chiaro un'ocra a 3:1 · 2026-12-22 · Attiva
 - ADR-0397, precisazione 15 (TASK-648) — «Send to my dietitian»: la tabella resta «solo io» (scelta 6 di 489); l'unica uscita è un file CSV della settimana (cibi del diario, acqua, pesate; mai misure del corpo né bilancio) fatto sul telefono e mandato dall'utente col foglio di condivisione, cancellato alla chiusura del foglio; niente server, niente link, niente destinatario salvato, nessun invio automatico; interruttore spento · 2026-12-22 · Attiva
 - ADR-0488 — Il video della partita resta sul telefono (TASK-663): si registra con `expo-camera` (con audio) e si riguarda con `expo-video`, due dipendenze native approvate dall'utente; il punteggio non è nel file ma in segnalibri (momento + punteggio) tenuti accanto, mostrati sopra il video dentro MuW; i punti si possono segnare dopo; nessun video al server; tutto dietro `MATCH_FILM_ON` · 2026-12-22 · Attiva
+- ADR-0487 — La palestra condivisa come il post (TASK-669): al posto del riquadro giallo la scheda del Feed come immagine, «Post» 4:5 e «Story» 9:16 con la prima foto, e un video animato di 12 s sulla pagina del video della corsa con i dieci brani di MuW; sempre sulla tavolozza scura (`NIGHT`), colori e caratteri solo dai token; con gli esercizi nascosti solo tempo e battito; solo la palestra e solo il proprio allenamento, tutto sul telefono, niente al server; due interruttori spenti · 2026-12-22 · Accettata
 
 ## Voci nuove
 
@@ -15351,3 +15352,80 @@ un piano, il tocco copre lo stesso caso); obiettivi di macronutrienti
 
 **Conseguenze**: tre PR dell'app (A dato e foglio, B diario, C
 accensione) e un OTA; nessun passo del server.
+
+## ADR-0487 — La palestra condivisa come il post: scheda «Post» e «Story», video animato
+
+**Stato**: Accettata · 2026-12-22 · TASK-669. Numero dal Coordinatore
+(fork 7, 2026-12-22). Scelte di prodotto dell'utente 1–8 e testi
+approvati il 2026-12-22, la 9 il 2026-12-23 (`tasks/TASK-669.md`); il
+resto deciso
+dall'agente su delega dell'utente.
+
+**Contesto**: un allenamento in palestra condivide solo il riquadro
+giallo di TASK-385 (ADR-0327), senza formati e senza video, mentre una
+corsa ha poster, foto, sticker e video. TASK-620 (ADR-0474) ha rifatto la
+scheda del Feed e ha lasciato fuori l'immagine condivisa. L'utente:
+«dev'essere come da post di MuW, non un poster giallo e basta; vorrei
+metterlo su Instagram con tutte le varie animazioni».
+
+**Decisione**:
+- **L'immagine è la scheda del Feed**, in due formati nella pagina di
+  condivisione: «Post» 4:5 (1080 × 1350) e «Story» 9:16 (1080 × 1920).
+  Nome, giorno, titolo, corpo coi muscoli allenati, tempo, energia, chili
+  e battito, gli esercizi con la serie migliore,
+  `getmuw.app` col logo. Il riquadro giallo esce dalla condivisione della
+  palestra e resta nel Feed dov'è.
+- **La foto** solo nella «Story»: la prima del post, cambiata o aggiunta
+  dal telefono con «Change photo» / «Add photo»; resta sul telefono.
+- **Il video**: 12 s in 9:16 (apertura col cuore del logo, muscoli che si
+  accendono, numeri che salgono, esercizi in fila, chiusura), con i dieci
+  brani di TASK-301 o senza musica. Una `VideoScene` fatta in un file di
+  sole funzioni, come lo stretching (ADR-0415): la pagina nascosta e il
+  video della corsa non si toccano.
+- **Niente più del post**: con «Show exercises» spento immagine e video
+  mostrano solo tempo e battito.
+  E nessun «New level»: l'utente l'ha tolto dal post lo stesso giorno
+  (TASK-620 C, #2418) e la scheda lo segue (scelta 8).
+- **Solo la palestra e solo il proprio allenamento** (TASK-355); gli
+  altri sport senza traccia, la piscina e le partite restano come sono.
+- **Sul telefono**: niente di nuovo al server, nessuna frase nuova nella
+  privacy; esce solo dal foglio di condivisione, con «Share».
+- **Un solo stile col rinnovo grafico** (ADR-0485): la scheda è sempre
+  sulla tavolozza scura, anche col telefono in chiaro; colori da `NIGHT`
+  di `share/videoStyle.ts` (`accent`, `onAccent`, e i colori dei dati
+  `readiness.*` ed `energy`, che il rinnovo non cambia), caratteri da
+  `font` di `theme/tokens.ts` senza riscriverne il peso, alone con
+  `tintOver` e `HERO_HALO_SHARE`. Nessun colore e nessun peso scritti a
+  mano, nemmeno nelle prove.
+- **I colori dei dati sono quelli del Feed** (scelta 9 dell'utente,
+  2026-12-23, «Sì, come il Feed»): muscoli nel token `muscle`, tempo
+  `readiness.easy`, chili `readiness.train`, battito `readiness.heart`,
+  energia `energy`. Il bozzetto aveva muscoli e chili gialli e il tempo
+  bianco: la scheda segue il post, non il bozzetto.
+- **Testi**: due nuovi, i nomi dei formati con le parole di Instagram
+  (Post / Post / Beitrag / Publication / Publicación; Story / Storia /
+  Story / Story / Historia). «Post» si scrive `t("Post@@format")`, perché
+  la chiave `Post` è già il verbo.
+- **Interruttori** `GYM_SHARE_CARD_ON` e `GYM_SHARE_VIDEO_ON` in
+  `gym/gymShareOn.ts`, spenti: l'accensione dopo le foto dell'app e il sì
+  dell'utente.
+
+**Alternative scartate**: solo l'immagine, senza video; mostrare tutto
+anche con gli esercizi nascosti (un allenamento nascosto in MuW finirebbe
+in chiaro su Instagram); la foto anche nel video (la pagina del video non
+sa mostrare una foto, si toccherebbe anche il video della corsa); 10 s
+coi brani accorciati; riusare `GymFeedSummary.tsx` (è del Feed, si muove
+con le sue righe e cambia col rinnovo grafico); numeri gialli e bianchi
+(scelta di prodotto non chiesta, il bozzetto approvato li ha colorati);
+i muscoli e i chili gialli e il tempo bianco del bozzetto (l'utente ha
+scelto i colori del Feed, scelta 9);
+musica di terzi (licenze e Content ID); tenere «New level» sulla scheda
+(il post non lo mostra più).
+
+**Conseguenze**: solo app, niente server né nativo; una PR per parte (A1
+la scheda, A2 la foto, B1 la scena, B2 il video nella pagina) e un OTA per
+accensione; quattro file dei testi per due chiavi. Da verificare nella
+parte B se i blocchi girati dei muscoli e i colori dei dati si disegnano
+con le operazioni che la pagina ha già: se no, la parte lo dice prima di
+toccare la pagina. Piscina e partite potranno usare lo stesso stampo, con
+un task loro.

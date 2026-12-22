@@ -119,6 +119,9 @@ non manda promemoria, non dice mai «sei indietro».
 1. **Ore, voli o entrambi** (2026-12-23): «Sì, entrambi» — il pilota
    scrive ore, voli o tutti e due (almeno uno); una barra per ogni numero
    scritto; solo numeri interi, ore senza minuti.
+2. **I voli «Before MuW»** (2026-12-23): «Sì, fuori» — non contano
+   per l'obiettivo: la barra conta solo i voli di quest'anno registrati o
+   importati in MuW, gli stessi numeri di «This year».
 
 ## Testi (da approvare, cinque lingue)
 

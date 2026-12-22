@@ -136,11 +136,6 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   nella pagina del peso, solo sul telefono e dell'account; testi e privacy
   approvati. A in `main` (#2369); B pronta (#2374), spenta. Prossimo: C
   (privacy, foto approvate dall'utente, accensione). File: `nutrition/Measure*` (#2374) · `tasks/TASK-624.md`
-- **TASK-609 — Il vento previsto sulla scheda del decollo** · ex 493 D;
-  precisazione B di ADR-0400; parte 0 chiusa il 2026-12-16 (km/h, oggi e
-  domani 9–18 ogni 3 ore, riga di avviso, testi approvati). A in `main`
-  (#2315), accensione #2337 armata (2026-12-17). Prossimo: OTA (sì
-  dell'utente), prova sul telefono. File: `takeoffs/` (#2337) · `tasks/TASK-609.md`
 - **TASK-612 — «Who was there»: l'uscita di gruppo tiene le attività di chi
   è venuto** · ADR-0476; parte 0 (solo documenti) chiusa il 2026-12-16:
   D1–D5, testi e frase della privacy approvati. Prossimo: A (server,

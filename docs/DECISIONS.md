@@ -751,6 +751,7 @@ lasciando le righe d'indice.
 - ADR-0487 — La palestra condivisa come il post (TASK-669): al posto del riquadro giallo la scheda del Feed come immagine, «Post» 4:5 e «Story» 9:16 con la prima foto, e un video animato di 12 s sulla pagina del video della corsa con i dieci brani di MuW; sempre sulla tavolozza scura (`NIGHT`), colori e caratteri solo dai token; con gli esercizi nascosti solo tempo e battito; solo la palestra e solo il proprio allenamento, tutto sul telefono, niente al server; due interruttori spenti · 2026-12-22 · Accettata
 - ADR-0460, precisazione 1 (TASK-594) — L'apertura della pagina nel browser (A2b): prima chi mostra la pagina, poi `webFetch`, poi i file tenuti, e solo dopo l'app (prima i file lanciano un errore); un segno d'uscita che se ne va non riavvia nessuna pagina e lascia 2 s a chi l'ha scritto, contati dall'ora che porta; `ownChange` dice che cosa ha scritto; la porta di un riquadro è della sua pagina (chiave a 128 bit e `MessagePort`), i link non caricano nel riquadro; un deposito muto dopo 10 s apre la pagina con file solo per la visita; ingresso `index.web.ts` con `"main": "./index"`; nessuno script `web` né sezione `web` nel config, perché spostano l'impronta nativa
 - ADR-0490 — La domanda per chi chiede di entrare in un gruppo Request (TASK-656): `groups.join_question` (≤ 120, una riga) e `group_requests.answer` (≤ 200, una riga), migrazione 0133 additiva; risposta obbligatoria dall'app nuova, un'app di prima chiede senza; la leggono solo admin e co-admin in «Requests», mai nella push; vive sulla riga della richiesta e se ne va con ogni decisione, col gruppo e con l'account; la domanda passa dal filtro e da un controllo fisso contro telefoni, email, link e parole dei dati personali; modulo nuovo del server, aggancio a `groups.py` in un commit finale; spento di default · 2026-12-22 · Accettata
+- ADR-0397, precisazione 16 (TASK-652) — La linea «Trend» del peso: media esponenziale che tiene conto dei giorni (10 % al giorno, come «The Hacker's Diet») su tutte le pesate, calcolata ogni volta sul telefono; linea e riga «Trend {weight}» solo con almeno 3 pesate nei 14 giorni che finiscono con l'ultima; il numero grande resta la pesata di oggi; niente al server, nessun consiglio; interruttore spento · 2026-12-22 · Attiva
 
 ## Voci nuove
 
@@ -15583,3 +15584,47 @@ parte B se i blocchi girati dei muscoli e i colori dei dati si disegnano
 con le operazioni che la pagina ha già: se no, la parte lo dice prima di
 toccare la pagina. Piscina e partite potranno usare lo stesso stampo, con
 un task loro.
+
+## ADR-0397, precisazione 16 (TASK-652) — La linea «Trend» del peso
+
+**Stato**: Attiva · 2026-12-22 · TASK-652. Nessuna ADR nuova, numero dal
+Coordinatore (fork 7). Le scelte di prodotto (per chi, dove la cifra,
+linea sempre, i testi) sono **dell'utente**, in `tasks/TASK-652.md`; il
+metodo e la soglia scritta in giorni sono **decisi dall'agente su delega
+dell'utente**.
+
+**Contesto**: la pagina del peso (TASK-489 K1, precisazione 8) mostra le
+pesate scritte a mano, una al giorno. Chi si pesa spesso vede i
+saliscendi di acqua e sale da un giorno all'altro e si scoraggia, anche
+quando la settimana va bene.
+
+**Decisione**:
+- La tendenza è una media esponenziale che tiene conto dei giorni: la
+  prima pesata è la tendenza; dopo `g` giorni la pesata nuova pesa
+  `1 − 0,9^g` (ogni giorno la tendenza si avvicina del 10 % al peso, come
+  «The Hacker's Diet»). Calcolata su **tutte** le pesate, anche fuori dal
+  periodo scelto, così lo stesso giorno dà lo stesso valore in «Weeks»,
+  «Months» e «All».
+- Si mostra solo se nei 14 giorni che finiscono con l'ultima pesata
+  (ultima compresa) ci sono almeno 3 pesate: con il promemoria di base
+  (ogni 2 settimane) la tendenza starebbe sopra i punti e non direbbe
+  niente. Vale per la pagina intera, qualunque periodo sia scelto.
+- La linea è un secondo `WeightChart` sulla stessa scala dei punti
+  (minimo e massimo di pesate e tendenza insieme), più spessa, senza
+  punti, nel colore del testo (`color.text`; il giallo in MuW vuol dire
+  «percorso» e su fondo chiaro si legge poco), con le pesate più sottili
+  in `color.textFaint`; sempre visibile quando vale la regola,
+  senza interruttore nel grafico. Il numero grande resta la pesata di
+  oggi; sotto, «Trend {weight}» nella stessa lettura (kg, «Change», %).
+- Calcolata ogni volta dalle pesate già sul telefono: nessun file nuovo,
+  niente al server, nessuna frase nuova nella privacy, nessun giudizio né
+  consiglio. Interruttore `WEIGHT_TREND_ON`, spento fino al sì
+  dell'utente.
+
+**Alternative scartate**: media mobile su 7 giorni (salta con le pesate
+rade e non ha valore nei primi giorni); tendenza sempre da 3 pesate in su
+(scelta dell'utente); la tendenza come numero grande (scelta
+dell'utente); un interruttore nel grafico (scelta dell'utente).
+
+**Conseguenze**: due PR dell'app (A spenta, B accensione con le foto) e
+un OTA; nessun passo del server.

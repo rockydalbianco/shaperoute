@@ -40,6 +40,11 @@ corsa.
    lavora, scia del movimento, cerchio del respiro, sfondo pulito. La
    versione con luci, stanza e muscoli disegnati
    (`schizzo-pilates-ricco.html`) è scartata.
+6. **Lo stesso stile anche altrove** (2026-12-23, «fai quello stile anche
+   per steching palestra...»): stretching e palestra; l'agente legge i
+   puntini come «e così via», quindi anche lo yoga. È un lavoro a parte,
+   fuori da questo task: numero e ordine dal Coordinatore. Qui resta
+   l'obbligo di fare un disegno che gli altri possano riusare.
 
 ## Domande aperte (una per volta, con la proposta)
 

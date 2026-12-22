@@ -47,6 +47,7 @@ import { COPY_SUFFIX, keptList } from "../storage/keptList";
 import { forgetStravaOf } from "../strava/stravaOutbox";
 import { forgetRoutinesOf } from "../stretch/routineStore";
 import { forgetStretchOf } from "../stretchSport/stretchOutbox";
+import { MY_TAKEOFFS_FILE } from "../takeoffs/myTakeoffs";
 import { forgetWatchRunsOf } from "../watch/watchRuns";
 import { PROGRESS_FILE } from "../yoga/courseProgress";
 import { forgetOwnedFile } from "./currentOwner";
@@ -164,6 +165,8 @@ export function forgetPhoneDataOf(owner: number): void {
     EXERCISE_SETUP_FILE,
     // The ticks of its shopping list of «My plan» (TASK-637).
     SHOPPING_TICKS_FILE,
+    // Its «My takeoffs», the takeoffs kept with the star (TASK-639).
+    MY_TAKEOFFS_FILE,
   ]) {
     forgetOwnedFile(name, owner);
     forgetOwnedFile(`${name}${COPY_SUFFIX}`, owner);

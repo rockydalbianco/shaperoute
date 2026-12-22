@@ -5596,6 +5596,16 @@ export const FR: Table = {
   "Add an item": "Ajouter un point",
   "New item": "Nouveau point",
   // end of TASK-628
+  // TASK-645: the flights before MuW in the logbook (texts approved 2026-12-22)
+  "Before MuW": "Avant MuW",
+  "Add flights before MuW": "Ajouter les vols avant MuW",
+  Flights: "Vols",
+  Hours: "Heures",
+  "incl. {count} flight · {hours} before MuW": "dont {count} vol · {hours} avant MuW",
+  "incl. {count} flights · {hours} before MuW": "dont {count} vols · {hours} avant MuW",
+  "Written by you. Kept on this phone only.":
+    "Saisi par toi. Gardé uniquement sur ce téléphone.",
+  // end of TASK-645
   // TASK-630: «My setup», a note per gym exercise (texts approved 2026-12-21)
   "My setup": "Mes réglages",
   "Change my setup": "Modifier mes réglages",
@@ -5679,14 +5689,24 @@ export const FR: Table = {
   "Mark as training day": "Marquer comme jour d'entraînement",
   "Mark as rest day": "Marquer comme jour de repos",
   // end of TASK-647
-  // TASK-645: the flights before MuW in the logbook (texts approved 2026-12-22)
-  "Before MuW": "Avant MuW",
-  "Add flights before MuW": "Ajouter les vols avant MuW",
-  Flights: "Vols",
-  Hours: "Heures",
-  "incl. {count} flight · {hours} before MuW": "dont {count} vol · {hours} avant MuW",
-  "incl. {count} flights · {hours} before MuW": "dont {count} vols · {hours} avant MuW",
-  "Written by you. Kept on this phone only.":
-    "Saisi par toi. Gardé uniquement sur ce téléphone.",
-  // end of TASK-645
+  // TASK-629: «Quick add», calories without a food in the diary (texts approved 2026-12-21)
+  "Quick add": "Ajout rapide",
+  "Just the calories, no food or grams": "Juste les calories, sans aliment ni grammes",
+  "Name (optional)": "Nom (facultatif)",
+  "Calories (kcal)": "Calories (kcal)",
+  "Protein (g)": "Protéines (g)",
+  "Carbs (g)": "Glucides (g)",
+  "Fat (g)": "Lipides (g)",
+  "Optional. They count in protein, carbs and fat only if you write all three.":
+    "Facultatifs. Ils comptent dans les protéines, glucides et lipides seulement si tu remplis les trois.",
+  "Add {name}, {kcal}": "Ajouter {name}, {kcal}",
+  // end of TASK-629
+  // TASK-639 A: «My takeoffs», the star on a takeoff's card,
+  // src/takeoffs/MyTakeoffStar.tsx, TakeoffSheet.tsx (texts approved 2026-12-22)
+  "Add to my takeoffs": "Ajouter à mes décos",
+  "Remove from my takeoffs": "Retirer de mes décos",
+  "You can keep up to 10 takeoffs.": "Tu peux garder jusqu'à 10 décos.",
+  "This takeoff is no longer on OpenStreetMap.":
+    "Ce déco n'est plus sur OpenStreetMap.",
+  // end of TASK-639 A
 };

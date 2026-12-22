@@ -5616,6 +5616,16 @@ export const DE: Table = {
   "Add an item": "Punkt hinzufügen",
   "New item": "Neuer Punkt",
   // end of TASK-628
+  // TASK-645: the flights before MuW in the logbook (texts approved 2026-12-22)
+  "Before MuW": "Vor MuW",
+  "Add flights before MuW": "Flüge vor MuW hinzufügen",
+  Flights: "Flüge",
+  Hours: "Stunden",
+  "incl. {count} flight · {hours} before MuW": "davon {count} Flug · {hours} vor MuW",
+  "incl. {count} flights · {hours} before MuW": "davon {count} Flüge · {hours} vor MuW",
+  "Written by you. Kept on this phone only.":
+    "Von dir eingetragen. Nur auf diesem Telefon gespeichert.",
+  // end of TASK-645
   // TASK-630: «My setup», a note per gym exercise (texts approved 2026-12-21)
   "My setup": "Meine Einstellungen",
   "Change my setup": "Meine Einstellungen ändern",
@@ -5700,14 +5710,25 @@ export const DE: Table = {
   "Mark as training day": "Als Trainingstag markieren",
   "Mark as rest day": "Als Ruhetag markieren",
   // end of TASK-647
-  // TASK-645: the flights before MuW in the logbook (texts approved 2026-12-22)
-  "Before MuW": "Vor MuW",
-  "Add flights before MuW": "Flüge vor MuW hinzufügen",
-  Flights: "Flüge",
-  Hours: "Stunden",
-  "incl. {count} flight · {hours} before MuW": "davon {count} Flug · {hours} vor MuW",
-  "incl. {count} flights · {hours} before MuW": "davon {count} Flüge · {hours} vor MuW",
-  "Written by you. Kept on this phone only.":
-    "Von dir eingetragen. Nur auf diesem Telefon gespeichert.",
-  // end of TASK-645
+  // TASK-629: «Quick add», calories without a food in the diary (texts approved 2026-12-21)
+  "Quick add": "Schnelleintrag",
+  "Just the calories, no food or grams":
+    "Nur die Kalorien, ohne Lebensmittel und Gramm",
+  "Name (optional)": "Name (optional)",
+  "Calories (kcal)": "Kalorien (kcal)",
+  "Protein (g)": "Eiweiß (g)",
+  "Carbs (g)": "Kohlenhydrate (g)",
+  "Fat (g)": "Fett (g)",
+  "Optional. They count in protein, carbs and fat only if you write all three.":
+    "Freiwillig. Sie zählen bei Eiweiß, Kohlenhydraten und Fett nur, wenn du alle drei einträgst.",
+  "Add {name}, {kcal}": "{name} hinzufügen, {kcal}",
+  // end of TASK-629
+  // TASK-639 A: «My takeoffs», the star on a takeoff's card,
+  // src/takeoffs/MyTakeoffStar.tsx, TakeoffSheet.tsx (texts approved 2026-12-22)
+  "Add to my takeoffs": "Zu meinen Startplätzen hinzufügen",
+  "Remove from my takeoffs": "Aus meinen Startplätzen entfernen",
+  "You can keep up to 10 takeoffs.": "Du kannst bis zu 10 Startplätze behalten.",
+  "This takeoff is no longer on OpenStreetMap.":
+    "Dieser Startplatz ist nicht mehr auf OpenStreetMap.",
+  // end of TASK-639 A
 };

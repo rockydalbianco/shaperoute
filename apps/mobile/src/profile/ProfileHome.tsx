@@ -39,9 +39,11 @@ import { OwnSleep } from "./OwnSleep";
 import { OwnVo2Max } from "./OwnVo2Max";
 import { OwnBalance } from "../nutrition/OwnBalance";
 import { GymLevels } from "../gym/GymLevels";
+import { ActivitiesList } from "../activities/ActivitiesList";
 import { WeekStrip } from "../activities/WeekStrip";
 import { PersonalBests } from "./PersonalBests";
 import { ProfileStats, totalsOf, useOwnProfile } from "./ProfileStats";
+import { ProfilePane, ProfileTabsBar, useProfileTab } from "./ProfileTabsLook";
 import { bioOf } from "./profileFields";
 import { useProfilePhoto } from "./useProfilePhoto";
 
@@ -159,6 +161,8 @@ export function ProfileHome({
   const stage =
     own !== null && totals === null ? "active" : profileStage(activities, totals);
   const [photoOpen, setPhotoOpen] = useState(false);
+  // The entry of the look's selector on screen (TASK-666 part H).
+  const entry = useProfileTab(user.id);
   const busyText = photoBusyText(photo.busy);
   return (
     <View style={styles.home}>
@@ -216,105 +220,134 @@ export function ProfileHome({
             </Pressable>
           )}
         </HeroCard>
-        {/* What it did: the totals, then the week and the calendar of every
+        {BLACK_YELLOW_ON && (
+          // The look's four entries (TASK-666 part H): who follows goes up
+          // with who it is, and under the selector the page shows one entry
+          // at a time. `ProfilePane` is not there with the look off.
+          <>
+            <FollowLists key={blocks} />
+            <ProfileTabsBar account={user.id} />
+          </>
+        )}
+        <ProfilePane of="week" shown={entry} style={styles.top}>
+          {/* What it did: the totals, then the week and the calendar of every
             sport (TASK-462; nothing from an API without it). */}
-        {stage === "active" && totals !== null && <ProfileStats totals={totals} />}
-        {stage === "active" && <WeekStrip bests={own?.personal_bests} />}
-        {stage === "new" && <FirstStep onExplore={onExplore} />}
-        {/* The personal bests (TASK-368): none from an older API. */}
-        {own?.personal_bests && <PersonalBests bests={own.personal_bests} />}
-        {/* The VO₂ max (TASK-397): none from an API older than it. */}
-        {own?.vo2max !== undefined && <OwnVo2Max />}
-        {/* Last night's sleep (TASK-467 B3): nothing until part C turns it on. */}
-        <OwnSleep />
-        {/* The week's calorie balance (TASK-489 D): nothing while «Nutrition»
+          {stage === "active" && totals !== null && <ProfileStats totals={totals} />}
+          {stage === "active" && <WeekStrip bests={own?.personal_bests} />}
+          {stage === "new" && <FirstStep onExplore={onExplore} />}
+          {/* The personal bests (TASK-368): none from an older API. */}
+          {own?.personal_bests && <PersonalBests bests={own.personal_bests} />}
+          {/* The VO₂ max (TASK-397): none from an API older than it. */}
+          {own?.vo2max !== undefined && <OwnVo2Max />}
+          {/* Last night's sleep (TASK-467 B3): nothing until part C turns it on. */}
+          <OwnSleep />
+          {/* The week's calorie balance (TASK-489 D): nothing while «Nutrition»
             is off; kept on the phone, never on another's profile. */}
-        <OwnBalance />
-        {/* The levels at the gym (TASK-385 E): none from an older API. */}
-        {own?.gym_levels && <GymLevels levels={own.gym_levels} own />}
+          <OwnBalance />
+          {/* The levels at the gym (TASK-385 E): none from an older API. */}
+          {own?.gym_levels && <GymLevels levels={own.gym_levels} own />}
+        </ProfilePane>
       </Cascade>
       {/* Built again at every block and unblock: it reads its lists anew. */}
-      <Cascade index={1}>
-        <FollowLists key={blocks} />
-      </Cascade>
+      {!BLACK_YELLOW_ON && (
+        <Cascade index={1}>
+          <FollowLists key={blocks} />
+        </Cascade>
+      )}
       {/* What it keeps: one card, a row each. */}
-      <Cascade index={2}>
-        <KeptCard>
-          <KeptRow
-            icon={
-              <SportIcon
-                source={LINE_ICONS.heart}
-                size={ROW_ICON}
-                tint={color.background}
-                testID="profile-favorites-icon"
+      <ProfilePane of="week" shown={entry}>
+        <Cascade index={2}>
+          <KeptCard>
+            <KeptRow
+              icon={
+                <SportIcon
+                  source={LINE_ICONS.heart}
+                  size={ROW_ICON}
+                  tint={color.background}
+                  testID="profile-favorites-icon"
+                />
+              }
+              colour={color.hue.red}
+              section="favorites"
+              name={t("Favorites")}
+              count={favorites}
+              onPress={() => onOpen("favorites")}
+            />
+            {/* In the look the list is an entry of the page, not a row. */}
+            {!BLACK_YELLOW_ON && (
+              <KeptRow
+                icon={<OwnSportIcon />}
+                colour={color.section.profile}
+                section="activities"
+                name={t("My activities")}
+                count={activities}
+                onPress={() => onOpen("activities")}
               />
-            }
-            colour={color.hue.red}
-            section="favorites"
-            name={t("Favorites")}
-            count={favorites}
-            onPress={() => onOpen("favorites")}
-          />
-          <KeptRow
-            icon={<OwnSportIcon />}
-            colour={color.section.profile}
-            section="activities"
-            name={t("My activities")}
-            count={activities}
-            onPress={() => onOpen("activities")}
-          />
-        </KeptCard>
-      </Cascade>
+            )}
+          </KeptCard>
+        </Cascade>
+      </ProfilePane>
+      {/* «My activities» there on the page: built when its entry is first
+          opened, and kept, so it asks the API once. */}
+      <ProfilePane of="activities" shown={entry} added>
+        <ActivitiesList />
+      </ProfilePane>
       {/* The rest in one step: a block with nothing to show leaves no gap. */}
       <Cascade index={3} style={styles.rest}>
         {/* The badges of the drawings, with how each is earned (TASK-457). */}
-        <BadgesSection
-          badges={own?.badges ?? null}
-          playsMatches={own?.plays_matches ?? null}
-          matchSports={own?.match_sports ?? null}
-        />
-        {/* Its group runs, coming and past (TASK-309 part B): none, nothing. */}
-        {apiUrl !== null &&
-          account.state.status === "signedIn" &&
-          publicId !== null && (
-            <ProfileGroupRuns
+        <ProfilePane of="badges" shown={entry}>
+          <BadgesSection
+            badges={own?.badges ?? null}
+            playsMatches={own?.plays_matches ?? null}
+            matchSports={own?.match_sports ?? null}
+          />
+        </ProfilePane>
+        <ProfilePane of="week" shown={entry} style={styles.rest}>
+          {/* Its group runs, coming and past (TASK-309 part B): none, nothing. */}
+          {apiUrl !== null &&
+            account.state.status === "signedIn" &&
+            publicId !== null && (
+              <ProfileGroupRuns
+                apiUrl={apiUrl}
+                token={account.state.session.token}
+                publicId={publicId}
+                onSessionEnded={account.sessionEnded}
+              />
+            )}
+          {/* One's groups, invites and «New group» (TASK-495 part B): only here. */}
+          {apiUrl !== null && account.state.status === "signedIn" && (
+            <ProfileGroups
               apiUrl={apiUrl}
               token={account.state.session.token}
-              publicId={publicId}
               onSessionEnded={account.sessionEnded}
             />
           )}
-        {/* One's groups, invites and «New group» (TASK-495 part B): only here. */}
-        {apiUrl !== null && account.state.status === "signedIn" && (
-          <ProfileGroups
+          {/* Its gear, in use then retired (TASK-486 part D): none, nothing. */}
+          {apiUrl !== null &&
+            account.state.status === "signedIn" &&
+            publicId !== null && (
+              <ProfileGear
+                apiUrl={apiUrl}
+                token={account.state.session.token}
+                publicId={publicId}
+                owner={null}
+                onSessionEnded={account.sessionEnded}
+              />
+            )}
+        </ProfilePane>
+        {/* What it made. */}
+        <ProfilePane of="drawings" shown={entry}>
+          <ProfileGallery
+            publicId={publicId}
+            own
+            photos={totals !== null}
             apiUrl={apiUrl}
-            token={account.state.session.token}
+            token={
+              account.state.status === "signedIn" ? account.state.session.token : null
+            }
             onSessionEnded={account.sessionEnded}
           />
-        )}
-        {/* Its gear, in use then retired (TASK-486 part D): none, nothing. */}
-        {apiUrl !== null &&
-          account.state.status === "signedIn" &&
-          publicId !== null && (
-            <ProfileGear
-              apiUrl={apiUrl}
-              token={account.state.session.token}
-              publicId={publicId}
-              owner={null}
-              onSessionEnded={account.sessionEnded}
-            />
-          )}
-        {/* What it made. */}
-        <ProfileGallery
-          publicId={publicId}
-          own
-          photos={totals !== null}
-          apiUrl={apiUrl}
-          token={
-            account.state.status === "signedIn" ? account.state.session.token : null
-          }
-          onSessionEnded={account.sessionEnded}
-        />
+        </ProfilePane>
       </Cascade>
     </View>
   );

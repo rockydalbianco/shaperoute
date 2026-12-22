@@ -118,7 +118,9 @@ Condizioni del Coordinatore sulla parte 0 (2026-12-23, con l'ok al piano):
 
 ### Risposte dell'utente
 
-*(una alla volta, con la data)*
+1. **Quanto è lunga** (2026-12-23): «Sì, così» — un solo campo di testo
+   libero su più righe, al più 280 caratteri; il contatore solo negli
+   ultimi 30.
 
 ## Testi (da approvare, cinque lingue)
 

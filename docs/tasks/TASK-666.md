@@ -121,6 +121,12 @@ delle tavole sono d'esempio.
      aveva scelto la barra senza colore; da rivedere nel simulatore prima
      dell'accensione, come allora.
 
+2. **Il selettore del Profilo** (2026-12-23; «Week / Activities /
+   Drawings / Badges» sulla tavola 3: una struttura nuova della pagina,
+   non solo un colore). Domanda: «Rimando anche il selettore del Profilo
+   a una parte sua?», con la proposta di farlo dopo. **Risposta: «Fallo
+   ora».** L'altra risposta offerta era «Sì, dopo». È la parte **H**, con
+   le sue voci decise insieme, una domanda alla volta.
 5. **«Share profile»** (2026-12-23; il tasto della tavola 3, che nell'app
    non esiste: una funzione nuova con una parola nuova in cinque lingue).
    Domanda: «Rimando «Share profile» a dopo il nuovo aspetto, come lavoro
@@ -130,10 +136,6 @@ delle tavole sono d'esempio.
 
 Ancora da chiedere, una alla volta, ognuna quando arriva la sua parte:
 
-2. **Il selettore del Profilo** («Week / Activities / Drawings / Badges»
-   sulla tavola 3): è una struttura nuova, non solo un colore. Proposta:
-   prima si rifà il Profilo com'è (parte E), il selettore è una parte a sé
-   dopo, con le sue voci decise insieme.
 3. **Le frasi in cima alle sezioni** (i titoli sull'alone). Proposta: nella
    prima uscita nessuna frase nuova, l'alone porta i titoli che le pagine
    hanno già; le frasi nuove, se le si vuole, in cinque colonne.
@@ -491,6 +493,56 @@ Draw, Explore, Messages, Settings, Training, Nutrition e gli sport: per la
 gran parte seguono i token; si guardano una per una nel simulatore e si
 tocca solo ciò che stona (un tasto fuori dalla famiglia, un colore di
 sezione usato come dato).
+
+### H — il selettore del Profilo (parte 0 aperta il 2026-12-23)
+
+Scelta 2 dell'utente: «Fallo ora». Spenta come il resto, dietro lo stesso
+interruttore; si vede nel giro di foto.
+
+**La tavola 3** (`project/Profilo.dc.html` del canvas): sotto «Edit
+profile» una pista a quattro posti con la pillola gialla su quello aperto
+(«Week»), e sotto «Week» una scheda «This week» (barra dei giorni,
+allenamenti 4/5, distanza, tempo), «By sport», il conto dei badge e la
+scheda di «Favorites» e «My activities». La scheda «This week» con la
+barra, «By sport» e il conto dei badge **non esistono nell'app** (dati e
+parole nuove): non sono in questa parte.
+
+**La pagina di oggi** (`profile/ProfileHome.tsx`, `main` 69629cb7), tutta
+in colonna: la scheda in cima con «Edit profile»; i totali, la settimana
+col calendario (`WeekStrip`), i record personali, VO₂ max, sonno, bilancio
+calorie, livelli in palestra; chi segue; la scheda di «Favorites» e «My
+activities»; i badge; le uscite di gruppo, i gruppi, l'attrezzatura; la
+galleria (disegni e foto).
+
+**Fatti letti**: `activities/ActivitiesList.tsx` è un pezzo senza
+proprietà, disegnato già oggi dentro lo scorrimento del Profilo
+(`screens/ProfileScreen.tsx`): si può mostrare sotto una voce senza
+toccarlo. Le parole «Activities», «Drawings», «Badges» esistono già nelle
+cinque lingue; **«Week» da sola no** (c'è «This week», troppo lunga per
+un quarto di riga): è una parola nuova, da approvare in cinque colonne.
+
+**Proposta all'utente** (domanda 1 della parte, in attesa di risposta):
+sempre in cima la scheda con «Edit profile» e chi segue; sotto, le
+quattro voci, aperta «Week»:
+
+- **Week**: la pagina di oggi meno quello che prende una voce sua
+  (totali, settimana e calendario, record, VO₂ max, sonno, bilancio,
+  palestra, «Favorites», uscite di gruppo, gruppi, attrezzatura);
+- **Activities**: la lista di «My activities» lì sul posto, al posto
+  della riga che oggi apre la sua pagina;
+- **Drawings**: la galleria, disegni e foto;
+- **Badges**: i badge con come si guadagnano.
+
+Solo sul proprio profilo; quello degli altri resta com'è in questa
+parte. Niente sparisce dall'app: cambia solo dove sta.
+
+**Poi, una alla volta**: la parola «Week» nelle cinque lingue; se il
+profilo degli altri prende lo stesso selettore (proposta: dopo).
+
+**Tecnica** (decisa dall'agente): la pista della tavola in un file nuovo;
+in `profile/ProfileHome.tsx` un gancio per blocco (ogni blocco chiede se
+la sua voce è aperta; da spenta la risposta è sempre sì e la pagina è
+quella di oggi). La lista dei file al Coordinatore dopo le risposte.
 
 ### Z — accensione
 

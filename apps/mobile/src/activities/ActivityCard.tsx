@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { FlightAnalysisPage } from "../air/FlightAnalysisPage";
+import { FlightNoteRow, forgetNoteOf } from "../air/FlightNoteRow";
+import { FLIGHT_NOTE_ON } from "../air/flightNotesSwitch";
 import { type FlightFix, keptFlight } from "../air/flightArchive";
 import { activityFlightOf } from "../air/flightLegs";
 import { postSplitLine } from "../air/flightSplit";
@@ -120,6 +122,14 @@ export function ActivityCard({ activity, onDelete }: Props) {
   const when = startedLabel(activity.started_at);
   const where = whereAndWhat(activity, withRoute);
   const shown = title === null || title.trim() === "" ? null : title;
+  // The flight's note (TASK-659) goes with the flight: the Coordinatore's
+  // condition 1.
+  const deleteRun = () => {
+    if (flight && FLIGHT_NOTE_ON) {
+      forgetNoteOf(activity.id);
+    }
+    onDelete();
+  };
 
   return (
     <View style={styles.card}>
@@ -135,7 +145,7 @@ export function ActivityCard({ activity, onDelete }: Props) {
           </Text>
           {imported && <ImportedMark />}
         </View>
-        <ActivityMenu key={menu} name={shown ?? when} onDelete={onDelete}>
+        <ActivityMenu key={menu} name={shown ?? when} onDelete={deleteRun}>
           {!gym && (
             <SendDrawingButton
               drawing={() => drawingOfRun(activity)}
@@ -174,6 +184,9 @@ export function ActivityCard({ activity, onDelete }: Props) {
           )}
         </Text>
       )}
+      {/* The pilot's note (TASK-659, the user's answer 2): on this phone,
+          never in the post. */}
+      {flight && FLIGHT_NOTE_ON && <FlightNoteRow flightKey={activity.id} removable />}
       {flight && (
         <Tap
           style={styles.button}

@@ -5522,6 +5522,10 @@ export const DE: Table = {
   // TASK-605 A2: the e-bike, «E-bike» in every language (the user's choice 2)
   "E-bike": "E-bike",
   // end of TASK-605 A2
+  // TASK-666 H: the first entry of the Profile's selector (the user's yes,
+  // 2026-12-23)
+  Week: "Woche",
+  // end of TASK-666 H
   // TASK-603-C2: the bike on the FTP in «Ready today?» (texts to approve
   // with the screens).
   "{reps} × {minutes} min at {low}–{high} W, {rest} min easy between":
@@ -5543,6 +5547,15 @@ export const DE: Table = {
   "Sunset {time}": "Sonnenuntergang {time}",
   "Civil dusk {time}": "Dämmerungsende {time}",
   // end of TASK-622 A
+  // TASK-659 B: the flight note (texts approved 2026-12-23)
+  "Flight note": "Flugnotiz",
+  "Add a note": "Notiz hinzufügen",
+  "Conditions, exercises, anything to remember":
+    "Bedingungen, Übungen, alles zum Merken",
+  "Only you see this note. Kept on this phone only.":
+    "Nur du siehst diese Notiz. Nur auf diesem Telefon gespeichert.",
+  "Your flight notes are in the file.": "Deine Flugnotizen sind in der Datei.",
+  // end of TASK-659 B
   // TASK-623 A: the plates per side of the barbell (texts approved 2026-12-18)
   "Per side: {plates}": "Pro Seite: {plates}",
   "Just the bar": "Nur die Stange",
@@ -5577,6 +5590,31 @@ export const DE: Table = {
   "Remove {name}'s activity from {title}?":
     "Die Aktivität von {name} aus {title} entfernen?",
   // end of TASK-612 B
+  // TASK-626 B: src/groupRuns/rides/RidesSection.tsx, SeatsStepper.tsx, ridesText.ts
+  Rides: "Fahrgemeinschaft",
+  "I can drive": "Ich kann fahren",
+  "I need a ride": "Ich brauche eine Mitfahrt",
+  Drivers: "Fahrer",
+  "Looking for a ride": "Suchen eine Mitfahrt",
+  "1 seat": "1 Platz",
+  "{count} seats": "{count} Plätze",
+  Full: "Voll",
+  "Free seats": "Freie Plätze",
+  "Change seats": "Plätze ändern",
+  "1 driver": "1 Fahrer",
+  "{count} drivers": "{count} Fahrer",
+  "1 looking for a ride": "1 sucht eine Mitfahrt",
+  "{count} looking for a ride": "{count} suchen eine Mitfahrt",
+  "No rides yet.": "Noch keine Fahrgemeinschaft.",
+  "Agree on times and where to meet in the group chat.":
+    "Uhrzeit und Treffpunkt macht ihr im Gruppenchat aus.",
+  "Open group chat": "Gruppenchat öffnen",
+  "Say «I'm going» first.": "Tippe zuerst auf «Ich bin dabei».",
+  "Rides are only for the group's members.":
+    "Fahrgemeinschaften gibt es nur für Mitglieder der Gruppe.",
+  "Rides close when the outing starts.":
+    "Fahrgemeinschaften schließen, wenn der Ausflug beginnt.",
+  // end of TASK-626 B
   // TASK-617: src/air/LogbookCard.tsx, LogbookSums.tsx, LogbookPage.tsx
   Logbook: "Flugbuch",
   "This year": "Dieses Jahr",
@@ -5598,6 +5636,10 @@ export const DE: Table = {
   "Takeoff time": "Startzeit",
   Wing: "Schirm",
   // end of TASK-617
+  // TASK-552 N: src/match/tennisText.ts, TennisLive.tsx
+  Advantage: "Vorteil",
+  "Tie-break": "Tie-Break",
+  // end of TASK-552 N
   // TASK-633: src/gym/WorkoutBar.tsx, WorkoutScreen.tsx (approved 2026-12-21)
   "Minimize workout": "Training minimieren",
   "Back to workout": "Zurück zum Training",
@@ -5653,6 +5695,91 @@ export const DE: Table = {
   "Change my setup": "Meine Einstellungen ändern",
   "e.g. Seat 4 · narrow grip": "z. B. Sitz 4 · enger Griff",
   // end of TASK-630
+  // TASK-634 B: «Prevention», src/prevention/texts.ts (texts approved 2026-12-21)
+  Prevention: "Prävention",
+  "Short routines to help you stay injury-free":
+    "Kurze Routinen, die helfen, Verletzungen vorzubeugen",
+  Shoulder: "Schulter",
+  Knee: "Knie",
+  Ankle: "Sprunggelenk",
+  Hip: "Hüfte",
+  "How to avoid injuries": "Verletzungen vorbeugen",
+  "Warm up first: 5–10 easy minutes before you load.":
+    "Erst aufwärmen: 5–10 lockere Minuten vor der Belastung.",
+  "Build up slowly: add no more than about 10% load or distance a week.":
+    "Langsam steigern: höchstens etwa 10 % mehr Last oder Strecke pro Woche.",
+  "Technique before weight: if your form slips, take weight off.":
+    "Technik vor Gewicht: Wird die Ausführung unsauber, nimm Gewicht weg.",
+  "Rest: leave at least a day between two hard sessions on the same area, and sleep well.":
+    "Erhol dich: mindestens ein Tag zwischen zwei harten Einheiten für denselben Bereich, und schlaf gut.",
+  "Listen to pain: tiredness is fine; sharp pain, or pain that stays, is not. Stop.":
+    "Hör auf Schmerzen: Müdigkeit ist in Ordnung; stechender oder bleibender Schmerz nicht. Hör auf.",
+  "A little every week: two short routines beat one long one now and then.":
+    "Jede Woche ein wenig: Zwei kurze Routinen sind besser als ab und zu eine lange.",
+  "If you feel pain, see a doctor or a physiotherapist. MuW does not give medical advice.":
+    "Bei Schmerzen wende dich an eine Ärztin, einen Arzt oder die Physiotherapie. MuW gibt keine medizinischen Ratschläge.",
+  "about {min} min": "ca. {min} Min.",
+  "Not done yet": "Noch nie gemacht",
+  "Done today": "Heute gemacht",
+  "Done yesterday": "Gestern gemacht",
+  "Done {count} day ago": "Vor {count} Tag gemacht",
+  "Done {count} days ago": "Vor {count} Tagen gemacht",
+  // the eighteen exercises, src/prevention/exercisesPrevention.ts (texts
+  // approved 2026-12-21 and 2026-12-22)
+  "Shoulder internal rotation": "Schulter-Innenrotation",
+  "Shoulder external rotation": "Schulter-Außenrotation",
+  "Band pull-apart": "Band Pull-Apart",
+  "Wall slide": "Wall Slides",
+  "Prone Y-T-W": "Y-T-W in Bauchlage",
+  "Wall sit": "Wandsitzen",
+  "Single-leg step-down": "Einbeiniger Step-Down",
+  "Terminal knee extension": "Terminale Kniestreckung",
+  Clamshell: "Muschel",
+  "Single-leg balance": "Einbeinstand",
+  "Bird dog": "Bird Dog",
+  "Dead bug": "Dead Bug",
+  "Band ankle dorsiflexion": "Fußheben mit Band",
+  "Heel and toe walk": "Fersen- und Zehengang",
+  "Lateral band walk": "Seitwärtsschritte mit Band",
+  "Fire hydrant": "Fire Hydrant",
+  "Single-leg glute bridge": "Einbeinige Glute Bridge",
+  "Elbow at your side, bent 90°. Pull the band in across your belly, then return slowly.":
+    "Ellbogen am Körper, 90° gebeugt. Zieh das Band vor den Bauch, dann langsam zurück.",
+  "Elbow at your side, bent 90°. Turn your hand outward against the band, then return slowly.":
+    "Ellbogen am Körper, 90° gebeugt. Dreh die Hand gegen das Band nach außen, dann langsam zurück.",
+  "Hold a band at chest height, arms straight. Pull it apart, squeezing your shoulder blades.":
+    "Halte ein Band auf Brusthöhe, Arme gestreckt. Zieh es auseinander, Schulterblätter zusammen.",
+  "Back and arms against a wall, elbows bent. Slide your arms up and down, staying in contact.":
+    "Rücken und Arme an der Wand, Ellbogen gebeugt. Schieb die Arme hoch und runter, ohne den Kontakt zu lösen.",
+  "Lie face down. Lift your arms into a Y, then a T, then a W, thumbs up.":
+    "Leg dich auf den Bauch. Heb die Arme zum Y, dann zum T, dann zum W, Daumen nach oben.",
+  "Stand on a step on one leg. Lower the other heel to the floor slowly, knee over your toes.":
+    "Steh auf einem Bein auf einer Stufe. Senk die andere Ferse langsam zum Boden, Knie über dem Fuß.",
+  "Band behind one knee, slightly bent. Straighten the knee against the band, then release.":
+    "Band hinter einem Knie, leicht gebeugt. Streck das Knie gegen das Band, dann lösen.",
+  "Lie on your side, knees bent, feet together. Open the top knee without rolling back.":
+    "Leg dich auf die Seite, Knie gebeugt, Füße zusammen. Öffne das obere Knie, ohne nach hinten zu rollen.",
+  "Stand on one leg, knee soft. Keep your hips level. Hold on if you need to.":
+    "Steh auf einem Bein, Knie locker. Halte das Becken gerade. Halt dich fest, wenn nötig.",
+  "On all fours, reach one arm and the opposite leg out. Keep your back still, then switch.":
+    "Im Vierfüßlerstand einen Arm und das andere Bein strecken. Rücken ruhig halten, dann wechseln.",
+  "On your back, arms and knees up. Lower one arm and the opposite leg, lower back down.":
+    "Auf dem Rücken, Arme und Knie oben. Senk einen Arm und das andere Bein, unterer Rücken am Boden.",
+  "On your side, elbow under your shoulder. Lift your hips into one straight line.":
+    "Auf der Seite, Ellbogen unter der Schulter. Heb die Hüfte, bis der Körper eine Linie bildet.",
+  "Back against a wall, slide down until your knees are bent. Hold, feet flat.":
+    "Rücken an die Wand, rutsch nach unten, bis die Knie gebeugt sind. Halten, Füße flach.",
+  "Sit with a band around your foot. Pull your toes toward you against it, then release.":
+    "Im Sitzen ein Band um den Fuß. Zieh die Zehen gegen das Band zu dir, dann lösen.",
+  "Walk a few steps on your heels, then a few on your toes. Stay tall.":
+    "Geh ein paar Schritte auf den Fersen, dann ein paar auf den Zehen. Bleib aufrecht.",
+  "Band around your legs, knees soft. Step sideways, feet apart, without leaning.":
+    "Band um die Beine, Knie locker. Geh seitwärts, Füße auseinander, ohne dich zu neigen.",
+  "On all fours, lift one bent knee out to the side. Keep your hips square.":
+    "Im Vierfüßlerstand ein gebeugtes Knie zur Seite heben. Das Becken bleibt gerade.",
+  "On your back, one knee bent, the other leg straight. Lift your hips, then lower slowly.":
+    "Auf dem Rücken, ein Knie gebeugt, das andere Bein gestreckt. Heb die Hüfte, dann langsam senken.",
+  // end of TASK-634 B
   // TASK-614: recent foods and same as yesterday in the diary
   Recent: "Zuletzt gegessen",
   "Same as yesterday": "Wie gestern",
@@ -5661,6 +5788,17 @@ export const DE: Table = {
   "{meal}: same as yesterday": "{meal}: wie gestern",
   "{meal}: same as the day before": "{meal}: wie am Vortag",
   // end of TASK-614
+  // src/nutrition/DiarySendSheet.tsx (TASK-648 A)
+  "Send to my dietitian": "An meine Ernährungsfachkraft senden",
+  "Last week": "Letzte Woche",
+  Meal: "Mahlzeit",
+  "Food@@csv": "Lebensmittel",
+  Amount: "Menge",
+  "A CSV file with your diary, water and weight, day by day. You choose who gets it: MuW never sees it.":
+    "Eine CSV-Datei mit deinem Tagebuch, Wasser und Gewicht, Tag für Tag. Du wählst, wer sie bekommt: MuW sieht sie nie.",
+  "Nothing to send: your diary is empty for these days.":
+    "Nichts zu senden: Dein Tagebuch ist für diese Tage leer.",
+  // end of TASK-648 A
   // TASK-552 G5: the badges of golf (the user's yes of 2026-12-16)
   "First par": "Erstes Par",
   "First birdie": "Erstes Birdie",
@@ -5757,6 +5895,9 @@ export const DE: Table = {
   "No alerts while you are active. At the end you see how many cheered you on.":
     "Keine Hinweise, während du aktiv bist. Am Ende siehst du, wie viele dich angefeuert haben.",
   // end of TASK-592 E2
+  // TASK-592 E3: the «started» bell on a followed profile (approved 2026-12-20)
+  "Notify me when they go live": "Benachrichtige mich, wenn die Person live geht",
+  // end of TASK-592 E3
   // TASK-647
   "On training days": "An Trainingstagen",
   "Optional. Your own number for days with a workout or another activity; walks don't count. MuW never suggests one.":

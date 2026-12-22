@@ -191,6 +191,49 @@ test("the trial turns who the page says it is, and YouTube's player", async () =
   );
 });
 
+test("the trial turns the frame: sandboxed as the app has it, or open", async () => {
+  await open();
+  await paste(`https://youtu.be/${ID}`);
+  expect(screen.getByRole("radio", { name: "Sandboxed" })).toBeChecked();
+  expect(screen.getByTestId("live-video-webview").props.source.html).toContain(
+    ' sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"',
+  );
+  expect(screen.getByText("Frame: sandboxed")).toBeOnTheScreen();
+
+  await fireEvent.press(screen.getByRole("radio", { name: "Open" }));
+  expect(screen.getByRole("radio", { name: "Open" })).toBeChecked();
+  expect(screen.getByTestId("live-video-webview").props.source.html).not.toContain(
+    "sandbox",
+  );
+  expect(screen.getByText("Frame: open")).toBeOnTheScreen();
+});
+
+test("on iPhone the trial turns where the player's cookies and data go", async () => {
+  await open("ios");
+  await paste(`https://youtu.be/${ID}`);
+  expect(screen.getByRole("radio", { name: "Private" })).toBeChecked();
+  expect(screen.getByTestId("live-video-webview").props.incognito).toBe(true);
+  expect(
+    screen.getByText("Cookies and data: private, gone with the page"),
+  ).toBeOnTheScreen();
+
+  await fireEvent.press(screen.getByRole("radio", { name: "Kept" }));
+  expect(screen.getByRole("radio", { name: "Kept" })).toBeChecked();
+  expect(screen.getByTestId("live-video-webview").props.incognito).toBe(false);
+  expect(screen.getByText("Cookies and data: kept on the phone")).toBeOnTheScreen();
+});
+
+test("on Android that choice is not there, and the data are kept", async () => {
+  await open("android");
+  await paste(`https://youtu.be/${ID}`);
+  expect(screen.queryByRole("radio", { name: "Private" })).toBeNull();
+  expect(screen.queryByRole("radio", { name: "Kept" })).toBeNull();
+  expect(screen.getByTestId("live-video-webview").props.incognito).toBe(false);
+  expect(screen.getByText("Cookies and data: kept on the phone")).toBeOnTheScreen();
+  // The frame's choice is on both systems.
+  expect(screen.getByRole("radio", { name: "Sandboxed" })).toBeChecked();
+});
+
 test("the trial turns Twitch's page: 400 wide and fitted, or the screen's width", async () => {
   await open();
   await paste("https://www.twitch.tv/muw_live");

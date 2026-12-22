@@ -3,7 +3,7 @@
  * Feed's card as a picture, always on the night's palette. The whole file
  * runs with the phone in the light tone: the card must not follow it.
  */
-import { render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
 
 import { NIGHT } from "../share/videoStyle";
@@ -12,6 +12,7 @@ import { HERO_HALO_SHARE } from "../ui/HeroCard";
 import { tintOver } from "../ui/tint";
 import { GYM_SHARE_HALO, GYM_SHARE_NUMBER_COLOUR, GymShareCard } from "./GymShareCard";
 import { GYM_CARD_WIDTH, gymCardHeight, type GymShareCardModel } from "./gymShareModel";
+import { GYM_STORY_PHOTO_HEIGHT, type GymSharePhoto } from "./gymSharePhoto";
 import { MuscleMap } from "./MuscleMap";
 
 jest.mock("../theme/tone", () => {
@@ -315,5 +316,204 @@ test("a screen reader skips the picture", async () => {
   expect(screen.getByTestId("gym-share-card", HIDDEN).props).toMatchObject({
     accessibilityElementsHidden: true,
     importantForAccessibility: "no-hide-descendants",
+  });
+});
+
+// ── The photo at the top of a Story (part A2) ────────────────────────────
+
+const PHOTO: GymSharePhoto = { uri: "data:image/jpeg;base64,AAAA" };
+const OTHER: GymSharePhoto = {
+  uri: "http://api/photos/2.jpg",
+  headers: { Authorization: "Bearer token" },
+};
+
+const onPhotoLoad = jest.fn<void, [string]>();
+const onPhotoError = jest.fn<void, [string]>();
+
+function withPhoto(
+  photo: GymSharePhoto | null,
+  format: "post" | "story" = "story",
+  card: GymShareCardModel = FULL,
+) {
+  return (
+    <GymShareCard
+      format={format}
+      name="luca"
+      day="Tue 22 Dec 2026"
+      title="Push day"
+      card={card}
+      photo={photo}
+      onPhotoLoad={onPhotoLoad}
+      onPhotoError={onPhotoError}
+    />
+  );
+}
+
+/** A photo of this size has come. */
+async function load(width: number, height: number) {
+  await fireEvent(screen.getByTestId("gym-share-photo", HIDDEN), "load", {
+    nativeEvent: { source: { width, height } },
+  });
+}
+
+describe("a Story with a photo", () => {
+  beforeEach(() => {
+    onPhotoLoad.mockClear();
+    onPhotoError.mockClear();
+  });
+
+  test("the photo in a band at the top, and under it the card as a post has it", async () => {
+    await render(withPhoto(PHOTO));
+    const story = screen.getByTestId("gym-share-story", HIDDEN);
+    expect(story).toHaveStyle({
+      width: GYM_CARD_WIDTH,
+      height: gymCardHeight("story"),
+      backgroundColor: NIGHT.background,
+      overflow: "hidden",
+    });
+    const band = screen.getByTestId("gym-share-photo-band", HIDDEN);
+    expect(band).toHaveStyle({
+      width: GYM_CARD_WIDTH,
+      height: GYM_STORY_PHOTO_HEIGHT,
+      overflow: "hidden",
+      backgroundColor: NIGHT.surface,
+    });
+    const card = screen.getByTestId("gym-share-card", HIDDEN);
+    expect(card).toHaveStyle({
+      width: GYM_CARD_WIDTH,
+      height: gymCardHeight("post"),
+    });
+    // The photo first, the card under it: together the whole Story.
+    expect(story.children.map((one) => (one as typeof story).props.testID)).toEqual([
+      "gym-share-photo-band",
+      "gym-share-card",
+    ]);
+    expect(GYM_STORY_PHOTO_HEIGHT + gymCardHeight("post")).toBe(gymCardHeight("story"));
+    expect(screen.getByTestId("gym-share-photo", HIDDEN).props.source).toEqual(PHOTO);
+    // The card under it is whole: who, the title, the numbers, the site.
+    expect(screen.getByTestId("gym-share-name", HIDDEN)).toHaveTextContent("luca");
+    expect(screen.getByTestId("gym-share-title", HIDDEN)).toHaveTextContent("Push day");
+    expect(screen.getByTestId("gym-share-muscles", HIDDEN)).toBeTruthy();
+    expect(screen.getByTestId("gym-share-site", HIDDEN)).toHaveTextContent(
+      "getmuw.app",
+    );
+  });
+
+  test("a photo of the API is read with its headers", async () => {
+    await render(withPhoto(OTHER));
+    expect(screen.getByTestId("gym-share-photo", HIDDEN).props.source).toEqual(OTHER);
+  });
+
+  test("until the photo says its size it fills the band, never stretched", async () => {
+    await render(withPhoto(PHOTO));
+    const photo = screen.getByTestId("gym-share-photo", HIDDEN);
+    expect(photo).toHaveStyle({
+      position: "absolute",
+      left: 0,
+      top: 0,
+      width: GYM_CARD_WIDTH,
+      height: GYM_STORY_PHOTO_HEIGHT,
+    });
+    // Cut to its room, in its own shape: «cover», not «stretch».
+    expect(photo.props.resizeMode).toBe("cover");
+    expect(onPhotoLoad).not.toHaveBeenCalled();
+  });
+
+  test.each([
+    ["upright", 810, 1080, { left: 0, top: -72.5, width: 360, height: 480 }],
+    ["on its side", 1080, 810, { left: 0, top: -20, width: 360, height: 270 }],
+    ["very wide", 1080, 360, { left: -105, top: 0, width: 570, height: 190 }],
+  ])(
+    "a photo %s is drawn in its own shape, the band cut out of it",
+    async (_name, width, height, place) => {
+      await render(withPhoto(PHOTO));
+      await load(width, height);
+      const photo = screen.getByTestId("gym-share-photo", HIDDEN);
+      expect(photo).toHaveStyle(place);
+      // The face is not pulled wide nor tall: the photo's own shape.
+      expect(place.width / place.height).toBeCloseTo(width / height);
+      expect(photo.props.resizeMode).toBe("cover");
+      // The picture can be taken now, of this photo.
+      expect(onPhotoLoad).toHaveBeenCalledTimes(1);
+      expect(onPhotoLoad).toHaveBeenCalledWith(PHOTO.uri);
+    },
+  );
+
+  test("a photo that does not say its size stays in the band", async () => {
+    await render(withPhoto(PHOTO));
+    await fireEvent(screen.getByTestId("gym-share-photo", HIDDEN), "load", {
+      nativeEvent: {},
+    });
+    expect(screen.getByTestId("gym-share-photo", HIDDEN)).toHaveStyle({
+      left: 0,
+      top: 0,
+      width: GYM_CARD_WIDTH,
+      height: GYM_STORY_PHOTO_HEIGHT,
+    });
+    expect(onPhotoLoad).toHaveBeenCalledWith(PHOTO.uri);
+  });
+
+  test("another photo starts in the band again, and says when it is drawn", async () => {
+    const { rerender } = await render(withPhoto(PHOTO));
+    await load(810, 1080);
+    await rerender(withPhoto(OTHER));
+    const photo = screen.getByTestId("gym-share-photo", HIDDEN);
+    expect(photo.props.source).toEqual(OTHER);
+    // Not the first photo's size: its own is not known yet.
+    expect(photo).toHaveStyle({ top: 0, height: GYM_STORY_PHOTO_HEIGHT });
+    await load(1080, 810);
+    expect(photo).toHaveStyle({ top: -20, height: 270 });
+    expect(onPhotoLoad.mock.calls).toEqual([[PHOTO.uri], [OTHER.uri]]);
+  });
+
+  test("a photo that does not open says which", async () => {
+    await render(withPhoto(OTHER));
+    await fireEvent(screen.getByTestId("gym-share-photo", HIDDEN), "error");
+    expect(onPhotoError).toHaveBeenCalledWith(OTHER.uri);
+    expect(onPhotoLoad).not.toHaveBeenCalled();
+  });
+
+  test("with the exercises hidden, the photo over the short card", async () => {
+    await render(withPhoto(PHOTO, "story", SHORT));
+    expect(screen.getByTestId("gym-share-photo", HIDDEN)).toBeTruthy();
+    expect(screen.getByTestId("gym-share-short", HIDDEN)).toBeTruthy();
+    expect(screen.queryByTestId("gym-share-exercise", HIDDEN)).toBeNull();
+  });
+
+  test("every colour is still the night's", async () => {
+    await render(withPhoto(PHOTO));
+    const allowed = new Set([...everyColour(NIGHT), GYM_SHARE_HALO]);
+    const used = [...coloursOf(screen.toJSON())];
+    expect(used.length).toBeGreaterThan(4);
+    expect(used.filter((one) => !allowed.has(one))).toEqual([]);
+  });
+
+  test("a screen reader skips it, photo and all", async () => {
+    await render(withPhoto(PHOTO));
+    expect(screen.queryByText("Push day")).toBeNull();
+    expect(screen.getByTestId("gym-share-story", HIDDEN).props).toMatchObject({
+      accessibilityElementsHidden: true,
+      importantForAccessibility: "no-hide-descendants",
+    });
+  });
+});
+
+test("a Story without a photo is the card alone, as before", async () => {
+  await render(withPhoto(null));
+  expect(screen.queryByTestId("gym-share-story", HIDDEN)).toBeNull();
+  expect(screen.queryByTestId("gym-share-photo", HIDDEN)).toBeNull();
+  expect(screen.getByTestId("gym-share-card", HIDDEN)).toHaveStyle({
+    width: GYM_CARD_WIDTH,
+    height: gymCardHeight("story"),
+  });
+});
+
+test("a post has no photo, whatever it is given", async () => {
+  await render(withPhoto(PHOTO, "post"));
+  expect(screen.queryByTestId("gym-share-story", HIDDEN)).toBeNull();
+  expect(screen.queryByTestId("gym-share-photo", HIDDEN)).toBeNull();
+  expect(screen.getByTestId("gym-share-card", HIDDEN)).toHaveStyle({
+    width: GYM_CARD_WIDTH,
+    height: gymCardHeight("post"),
   });
 });

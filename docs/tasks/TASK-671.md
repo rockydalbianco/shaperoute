@@ -1,6 +1,6 @@
 # TASK-671 — Il post a tutto schermo: swipe tra foto e attività, comandi in vetro
 
-**Stato**: Parte 0 chiusa (2026-12-22); parte A approvata dal Coordinatore, da iniziare a contesto pulito
+**Stato**: A in main (#2435, 2026-12-22); B = PR #2449 (interruttore spento); parte D (swipe dalla pagina del post) chiesta dall'utente il 2026-12-23, domanda 6 aperta; C (accensione) dopo le foto
 **Fase**: app (solo JS, OTA) · **Branch**: parte A `feat/TASK-671-a-post-viewer`
 (documenti su `docs/TASK-671-part-0`) · nessun ADR per ora · numero dal
 Coordinatore (fork 7), 2026-12-22
@@ -46,9 +46,17 @@ così».
   «Photo {n}» esistono già.
 - **Parte B — l'aggancio** (dopo #2418 e #2371 in main, e chiesto al
   Coordinatore di #2356): `feed/FeedPost.tsx` apre il visore al posto di
-  `PhotoViewer` quando l'interruttore è acceso; `feed/PostPage.tsx` lo apre
-  dalle sue foto. Foto dal simulatore all'utente.
-- **Parte C — accensione**: dopo il sì dell'utente sulle foto.
+  `PhotoViewer` quando l'interruttore è acceso. `feed/PostPage.tsx` non è
+  toccato: la pagina del post oggi non mostra foto, non c'è niente da cui
+  aprire il visore (trovato scrivendo la B; vedi parte D).
+- **Parte D — lo swipe dalla pagina del post** (chiesta dall'utente il
+  2026-12-23: «aggiungi lo swipe anche dalla pagina del post»): la pagina
+  del post oggi mostra solo la mappa, il titolo e le schede, nessuna foto.
+  Il «come» è la domanda 6. Tocca `feed/PostPage.tsx`: lista dei file e
+  turno dal Coordinatore (ci passano #2356 e la Grafica, TASK-666 C3).
+  Interruttore spento come il resto.
+- **Parte C — accensione**: foto dal simulatore (Feed e pagina del post),
+  poi il sì dell'utente.
 
 ## Domande di prodotto (una per volta, all'utente)
 
@@ -67,6 +75,13 @@ così».
    **Deciso dall'utente, 2026-12-22: «Sì, solo con foto».**
 5. **Video con audio** — fuori scope oggi (i post non hanno video); da
    decidere quando arriveranno i video.
+
+6. **Lo swipe dalla pagina del post** (parte D) — la pagina non ha foto
+   oggi. Proposta: in alto, al posto della sola mappa, le stesse pagine
+   del Feed (foto e attività) con contatore e puntini, da scorrere già
+   lì; un tocco su una pagina apre il visore a tutto schermo su quella.
+   Un post senza foto resta com'è. Alternativa: solo lo swipe nella
+   pagina, senza visore. **Chiesta all'utente il 2026-12-23, in attesa.**
 
 Da mostrare all'utente con le foto del simulatore (proposta dell'agente,
 non ancora chiesta): nel visore un tocco solo sulla pagina attività apre
@@ -106,18 +121,33 @@ apps/mobile/src/feed/PostViewer.test.tsx
 apps/mobile/src/feed/postViewerOn.ts
 ```
 
-Parte B (lista da approvare dal Coordinatore al momento):
+Parte A, aggiunto dal Coordinatore per il guard degli scroll orizzontali:
+
+```
+apps/mobile/src/tabs/TabSwipeOwners.test.ts
+```
+
+Parte B (#2449; lista approvata dal Coordinatore, `PostPage.tsx` e
+`FeedPostPhotoTap.test.tsx` poi non toccati):
 
 ```
 apps/mobile/src/feed/FeedPost.tsx
+apps/mobile/src/feed/FeedPostViewer.test.tsx
+```
+
+Parte D (lista da approvare dal Coordinatore dopo la risposta alla
+domanda 6):
+
+```
 apps/mobile/src/feed/PostPage.tsx
-apps/mobile/src/feed/FeedPostPhotoTap.test.tsx
+apps/mobile/src/feed/PostPageViewer.test.tsx   (nuovo)
 ```
 
 ## Fuori scope
 
 - Video nei post.
-- La pagina del post (`PostPage`) ridisegnata: resta com'è.
+- La pagina del post (`PostPage`) ridisegnata oltre la parte D: il resto
+  resta com'è.
 - Vetro su altre schermate.
 
 ## Esito

@@ -510,6 +510,30 @@ della Salute non sono state lette sulla pagina.
    momento in cui inizia quello sport. Scartati: la riga all'avvio
    dello sport (la legge chi le sta accanto); bloccare gli sport.
    **«Sì, così»** (2026-12-23).
+6. **Allenarsi — esercizi da saltare e routine dedicate.** Tre routine
+   dedicate fatte con esercizi che l'app ha già, uguali per tutti i
+   trimestri nella prima versione: **Mobilità** (10–12 minuti, in piedi
+   e sulla sedia: collo, spalle, schiena, anche, polpacci), **Forza
+   leggera** (circa 15 minuti, a corpo libero o con elastico),
+   **Respiro e rilassamento** (da seduti e a quattro zampe). Niente
+   esercizi sulla schiena a lungo, niente salti, niente capovolte,
+   niente livello «intenso». Ognuna si apre con i segnali per cui
+   fermarsi e con «riesci a parlare ma non a cantare». Una routine
+   finita si salva come una normale sessione di stretching o yoga, con
+   un nome che non nomina la gravidanza: al server non arriva niente di
+   nuovo. **Esercizi da saltare**: dentro la sezione, una pagina che
+   elenca gli esercizi dell'app da saltare, per motivo (sulla schiena a
+   lungo, salti e impatti, capovolte); i criteri vengono dalle fonti,
+   l'elenco esercizio per esercizio lo prepara l'agente e lo controlla
+   chi dà il parere. **I minuti della settimana**: un numero semplice
+   («This week: 95 min») con la riga delle fonti sui 150 minuti; nessun
+   anello da chiudere, nessun promemoria, nessuna serie. L'elenco sta
+   **solo dentro la sezione**; detto all'utente il prezzo: nel suo
+   solito corso di yoga sull'esercizio non compare alcun segno.
+   Scartati: un segno «Not in pregnancy» sull'esercizio visibile a
+   tutti (tocca i cataloghi di palestra, yoga, stretching e prevenzione
+   e mostra un testo di salute a tutti); un segno visibile solo a lei
+   fuori dalla sezione. **«Sì, così»** (2026-12-23).
 
 ## Scelte tecniche (dell'agente, su delega; vanno in ADR-0496)
 

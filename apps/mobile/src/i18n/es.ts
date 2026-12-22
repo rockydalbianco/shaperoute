@@ -5746,6 +5746,9 @@ export const ES: Table = {
   "No alerts while you are active. At the end you see how many cheered you on.":
     "Sin avisos mientras haces deporte. Al final ves cuántas personas te han animado.",
   // end of TASK-592 E2
+  // TASK-592 E3: the «started» bell on a followed profile (approved 2026-12-20)
+  "Notify me when they go live": "Avisarme cuando empiece en directo",
+  // end of TASK-592 E3
   // TASK-647
   "On training days": "Los días de entrenamiento",
   "Optional. Your own number for days with a workout or another activity; walks don't count. MuW never suggests one.":

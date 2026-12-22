@@ -5781,6 +5781,9 @@ export const DE: Table = {
   "No alerts while you are active. At the end you see how many cheered you on.":
     "Keine Hinweise, während du aktiv bist. Am Ende siehst du, wie viele dich angefeuert haben.",
   // end of TASK-592 E2
+  // TASK-592 E3: the «started» bell on a followed profile (approved 2026-12-20)
+  "Notify me when they go live": "Benachrichtige mich, wenn die Person live geht",
+  // end of TASK-592 E3
   // TASK-647
   "On training days": "An Trainingstagen",
   "Optional. Your own number for days with a workout or another activity; walks don't count. MuW never suggests one.":

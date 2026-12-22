@@ -153,8 +153,9 @@ describe("«Privacy» is final, approved by the user (TASK-237 D)", () => {
     // Redated for «Who was there» (TASK-612), the water in «Nutrition»
     // (TASK-611) and the heart rate of a match indoors (TASK-552 B6b).
     // Redated for the body measurements kept on the phone (TASK-624).
+    // Redated for the phone's calendar (TASK-635).
     expect(content.privacy.updated).toMatch(
-      /^22 December 2026$|^22 dicembre 2026$|^22\. Dezember 2026$|^22 décembre 2026$|^22 de diciembre de 2026$/,
+      /^23 December 2026$|^23 dicembre 2026$|^23\. Dezember 2026$|^23 décembre 2026$|^23 de diciembre de 2026$/,
     );
   });
 

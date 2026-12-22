@@ -81,9 +81,15 @@ così».
    del Feed (foto e attività) con contatore e puntini, da scorrere già
    lì; un tocco su una pagina apre il visore a tutto schermo su quella.
    Un post senza foto resta com'è. Alternativa: solo lo swipe nella
-   pagina, senza visore. **Deciso dall'utente, 2026-12-23: «Sì, così».** Il tocco
-   sulla mappa tra le pagine resta quello di oggi (apre il percorso): il
-   visore si apre dalle foto, e da lì lo swipe arriva alla mappa.
+   pagina, senza visore. **Deciso dall'utente, 2026-12-23: «Sì, così».** **Il tocco sulla
+   mappa — deciso dall'utente, 2026-12-23: «anche la mappa apre il
+   visore»**: nella pagina di un post con foto il tocco sulla mappa apre
+   il visore sulla pagina della mappa, non più il percorso. Post senza
+   foto: invariato.
+7. **La strada verso il percorso** («Start», «Export GPX») dalla pagina
+   di un post con foto — proposta (già scritta così, interruttore
+   spento): nel visore un tocco sulla pagina della mappa chiude il visore
+   e apre il percorso. **Chiesta all'utente il 2026-12-23, in attesa.**
 
 Da mostrare all'utente con le foto del simulatore (proposta dell'agente,
 non ancora chiesta): nel visore un tocco solo sulla pagina attività apre

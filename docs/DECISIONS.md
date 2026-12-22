@@ -747,6 +747,7 @@ lasciando le righe d'indice.
 - ADR-0397, precisazione 14 (TASK-647) — «On training days»: un secondo obiettivo in kcal scritto dall'utente, mai calcolato né proposto da MuW; giorno di allenamento = un'attività contata dal bilancio tolte le camminate, o il tocco della giornata che vince; solo nel diario (riga e anello), non nella settimana né alla porta; interruttore spento · 2026-12-22 · Attiva
 - ADR-0485 — Il rinnovo «nero e giallo» (TASK-666): il giallo è il colore dell'app (percorso, azione principale di ogni pagina, alone delle sezioni); modifica la regola 1 di «Il tema», la regola 1 di ADR-0293 (titoli e numeri in grassetto) e ADR-0417 con la sua precisazione (sezioni gialle, scheda aperta della barra gialla); restano i colori dei dati e degli sport e il vetro; passa dai token dietro `BLACK_YELLOW_ON`, spento; nel tono chiaro un'ocra a 3:1 · 2026-12-22 · Attiva
 - ADR-0397, precisazione 15 (TASK-648) — «Send to my dietitian»: la tabella resta «solo io» (scelta 6 di 489); l'unica uscita è un file CSV della settimana (cibi del diario, acqua, pesate; mai misure del corpo né bilancio) fatto sul telefono e mandato dall'utente col foglio di condivisione, cancellato alla chiusura del foglio; niente server, niente link, niente destinatario salvato, nessun invio automatico; interruttore spento · 2026-12-22 · Attiva
+- ADR-0488 — Il video della partita resta sul telefono (TASK-663): si registra con `expo-camera` (con audio) e si riguarda con `expo-video`, due dipendenze native approvate dall'utente; il punteggio non è nel file ma in segnalibri (momento + punteggio) tenuti accanto, mostrati sopra il video dentro MuW; i punti si possono segnare dopo; nessun video al server; tutto dietro `MATCH_FILM_ON` · 2026-12-22 · Attiva
 
 ## Voci nuove
 
@@ -1253,6 +1254,50 @@ diverse per le app di oggi).
 **Conseguenze**: un passo del server col sì dell'utente (54 se arriva in
 tempo); nessun cambio di `engine.zip`; in un gruppo di TASK-613 il
 riscaldamento viene prima del giro e non conta come giro (parte B2).
+
+## ADR-0488 — Il video della partita resta sul telefono: si registra con `expo-camera`, si riguarda con `expo-video`
+
+**Stato**: Accettata · 2026-12-22 · TASK-663. Numero dal Coordinatore
+(fork 7). Scelte di prodotto dell'utente del 2026-12-22
+(`tasks/TASK-663.md`, scelte 1, 8, 9, 10, 12, 13, 14, 15); il resto deciso
+dall'agente su delega dell'utente.
+
+**Contesto**: l'utente vuole mettere il telefono dietro il campo e filmare
+la partita di tennis o padel, col punteggio toccato dal polso. L'app non
+ha nulla che registri o riproduca video (solo `expo-image-picker` per una
+foto). Il video in diretta è un'altra regola: ADR-0486 (TASK-667), link
+esterno; MuW non riceve né conserva video (ADR-0469, punti 4 e 5).
+
+**Decisione**:
+- **Il file video resta sul telefono.** Nessuna rotta dell'API lo riceve,
+  nessuna copia sul server. Al server arriva, come oggi, solo la partita
+  (`/me/court-matches`). Cancellare la partita o il video toglie il file.
+- **Due dipendenze nuove, approvate dall'utente**: `expo-camera` per
+  registrare (con audio, scelta 8) ed `expo-video` per riguardare. Sono
+  native: spostano l'impronta, entrano con un taglio nativo, e fino ad
+  allora le parti che le usano restano in bozza. `expo-camera` è una riga
+  sola condivisa con chi altro la chiede (489 G2), e la frase del permesso
+  camera è una sola per tutta l'app.
+- **Il punteggio non è nel file.** Ogni tocco (watch o telefono) diventa
+  un **segnalibro**: il momento del video e il punteggio in quel momento,
+  tenuti accanto al file. Riguardando dentro MuW il punteggio sta sopra il
+  video e si salta da un segnalibro all'altro (scelta 14). Il file col
+  punteggio stampato è una parte dopo.
+- **I punti si possono segnare dopo**, riguardando: stessa struttura dei
+  segnalibri, stesso punteggio dei tocchi dal vivo. Serve ad Android, dove
+  il polso non ha la partita, e all'iPhone senza Apple Watch (scelta 13).
+- **Logica separata dal nativo**: `apps/mobile/src/matchFilm/` ha lo stato
+  e lo store senza importare né `expo-camera` né `expo-video` (parte A1),
+  così si prova con test deterministici e si unisce prima del taglio
+  nativo. Tutto dietro `MATCH_FILM_ON`, spento.
+- **L'AI non c'entra** in questa parte: nessun riconoscimento. La prova
+  «palla fuori» (parte C) avrà la sua voce.
+
+**Conseguenze**: un'ora di video occupa gigabyte sul telefono dell'utente:
+prima di filmare l'app guarda lo spazio libero e non parte se non basta.
+La frase del microfono non può più dire «MuW never records sound»: testi
+nuovi approvati il 2026-12-22, riga di privacy e App Privacy da allineare
+prima dell'accensione (parte A4, sì dell'utente).
 
 ## ADR-0388, precisazione (TASK-617) — Il libretto di volo dai numeri che l'API dà già
 

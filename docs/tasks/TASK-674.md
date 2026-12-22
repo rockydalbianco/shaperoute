@@ -2,7 +2,8 @@
 
 **Stato**: Parte 0 chiusa il 2026-12-23 — otto scelte dell'utente, testi
 approvati; privacy senza righe nuove, confermata dal Coordinatore.
-Parte A (promemoria e scheda, spenta) in PR #2486 dal 2026-12-23.
+Parte A (promemoria e scheda, spenta) in `main` con #2486 (a66e3758,
+2026-12-23); parte B (peso e altezza nel modulo, spenta) in PR #2498.
 **Origine**: richiesta dell'utente del 2026-12-22: «aggiungi la sezione
 misurazioni corporee nel quale l'utente deve inserire una volta al mese le
 sue misurazioni: altezza, peso, circonferenza bicipite, pancia…», poi
@@ -265,6 +266,21 @@ via del Coordinatore (fork 7) su tutti i file, `notificationTap.ts` e
 - Testi 1–6 nel blocco «TASK-674 A» dopo `// end of TASK-624 B`.
 
 La riga `MEASURE_MONTH_FILE` in `account/phoneOwners.ts` è nella stessa
-PR (turno del Coordinatore dopo #2484), con la sua prova. Dopo A: B (peso
-e altezza nel modulo), C (tabella e riepilogo), D accensione col sì
-dell'utente alle foto, E gravidanza.
+PR (turno del Coordinatore dopo #2484), con la sua prova. #2486 unita il
+2026-12-23 (a66e3758).
+
+**Parte B (2026-12-23)**: PR #2498, ramo `feat/TASK-674-b-weight-height`,
+lista approvata dal Coordinatore. Nuovo `nutrition/MonthBodyBoxes.tsx`,
+agganciato in `nutrition/MeasurementsForm.tsx` solo con l'interruttore
+acceso (spento, il modulo è com'era, con prova): «Weight» scrive la pesata
+del giorno con `writeWeighIn` (una al giorno: riscritta sostituisce quella
+del giorno, mai una seconda; il peso del corpo la segue come dal diario) e
+mostra quella del giorno se c'è; «Height» è il valore unico del profilo
+(`saveBody`), senza storico. Chilogrammi e centimetri, o libbre, piedi e
+pollici con le miglia, con i lettori e i limiti di «Body»
+(`body/bodyFields.ts`). Lasciata com'era o svuotata, una casella non
+cambia niente. Testi 7–8 nel blocco «TASK-674 B» dopo `// end of TASK-674
+A`. `phoneOwners.ts` non serve: pesate e profilo sono già dell'account.
+
+Poi: C (tabella e riepilogo), D accensione col sì dell'utente alle foto,
+E gravidanza.

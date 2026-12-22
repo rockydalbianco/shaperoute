@@ -3050,6 +3050,78 @@ export interface GroupOuting extends Omit<
   group_id: string | null;
   group_name: string | null;
   destination: string | null;
+  /** A date of a repeating outing (TASK-610, ADR-0473): its series, read
+   * with GET /group-run-series/{id}; null or missing for an outing alone
+   * and from an API of before. */
+  series_id?: string | null;
+  /** Its number in the series, 0 for the first date. */
+  series_n?: number | null;
+  /** Its series' rhythm, for «Every Tuesday · 19:00» on a card. */
+  series_every_weeks?: GroupSeriesEveryWeeks | null;
+}
+
+/** How a group's outing repeats (TASK-610): every week or every 2 weeks. */
+export const GROUP_SERIES_EVERY_WEEKS = [1, 2] as const;
+export type GroupSeriesEveryWeeks = (typeof GROUP_SERIES_EVERY_WEEKS)[number];
+
+/**
+ * POST /group-run-series (201 `GroupRunSeriesCreated`), the admin and the
+ * co-admins of the outing's group only (403 otherwise): the first date as
+ * POST /group-runs takes it, and how it repeats. 422 past 3 running series
+ * per account or 5 per group.
+ */
+export interface GroupRunSeriesRequest {
+  outing: GroupRunRequest | GroupOutingRequest;
+  every_weeks: GroupSeriesEveryWeeks;
+  /** The phone's IANA time zone («Europe/Rome»): the dates keep the first
+   * one's local time there, across the clock changes. */
+  time_zone: string;
+}
+
+/**
+ * PUT /group-run-series/{id} (200 `GroupRunSeries`), its creator only:
+ * «This and the next dates» from the date `from_group_run_id`, whose new
+ * start moves the next ones by as much.
+ */
+export interface GroupRunSeriesChange {
+  from_group_run_id: string;
+  title: string;
+  starts_at: string;
+  meeting_note: string | null;
+  description: string | null;
+  /** An outing without a route only, and needed there. */
+  destination?: string | null;
+  time_zone: string;
+}
+
+/**
+ * GET, PUT /group-run-series/{id}: a repeating outing, for a member of its
+ * group; 404 otherwise, and for an admin who blocked its creator (who may
+ * still stop it). DELETE /group-run-series/{id} (204) stops it, with
+ * `?from_group_run_id=` from that date on.
+ */
+export interface GroupRunSeries {
+  id: string;
+  group_id: string;
+  every_weeks: number;
+  /** 1 for Monday to 7 for Sunday (ISO), in `time_zone`. */
+  weekday: number;
+  /** «19:00», in `time_zone`. */
+  local_time: string;
+  time_zone: string;
+  title: string;
+  stopped: boolean;
+  /** Who asks created it, and it is not stopped. */
+  may_change: boolean;
+  /** Who asks created it or is the admin or a co-admin, and it is not
+   * stopped. */
+  may_stop: boolean;
+}
+
+/** POST /group-run-series: the series and its first date. */
+export interface GroupRunSeriesCreated {
+  series: GroupRunSeries;
+  group_run: GroupOutingDetail;
 }
 
 /** GET /group-runs/{id} of an outing; `points`, `walks` and `on_foot` are
@@ -3830,3 +3902,6 @@ export * from "./flyingSites.ts";
 export * from "./waterSportSpots.ts";
 export * from "./yogaClasses.ts";
 export * from "./groupRunAttended.ts";
+export * from "./pitchShape.ts";
+export * from "./outingInvite.ts";
+export * from "./groupRunRides.ts";

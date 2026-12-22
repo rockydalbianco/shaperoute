@@ -5388,6 +5388,13 @@ export const FR: Table = {
   "Install MuW from the Watch app on your iPhone.":
     "Installe MuW depuis l'app Watch de ton iPhone.",
   // end of TASK-607 part A
+  // src/settings/AppsDevicesPage.tsx (TASK-607 closing: Strava through Apple Health; texts approved by the user on 2026-12-22, «Sì, approvo»)
+  "Bring your Strava activities to MuW": "Importe tes activités Strava dans MuW",
+  "1. In Strava, turn on Apple Health in the settings.":
+    "1. Dans Strava, active Apple Santé dans les réglages.",
+  "2. In MuW, open «Add past activity», then «From Apple Health».":
+    "2. Dans MuW, ouvre «Ajouter une activité passée», puis «Depuis Apple Santé».",
+  // end of TASK-607 closing
   // src/settings/ShareMuwRow.tsx and RateMuwRow.tsx (TASK-608: «Share MuW»
   // and «Rate MuW»; the message is the store's short description)
   "Share MuW": "Partager MuW",
@@ -5497,6 +5504,10 @@ export const FR: Table = {
   // TASK-605 A2: the e-bike, «E-bike» in every language (the user's choice 2)
   "E-bike": "E-bike",
   // end of TASK-605 A2
+  // TASK-666 H: the first entry of the Profile's selector (the user's yes,
+  // 2026-12-23)
+  Week: "Semaine",
+  // end of TASK-666 H
   // TASK-603-C2: the bike on the FTP in «Ready today?» (texts to approve
   // with the screens).
   "{reps} × {minutes} min at {low}–{high} W, {rest} min easy between":
@@ -5516,6 +5527,15 @@ export const FR: Table = {
   "Sunset {time}": "Coucher du soleil {time}",
   "Civil dusk {time}": "Fin du crépuscule {time}",
   // end of TASK-622 A
+  // TASK-659 B: the flight note (texts approved 2026-12-23)
+  "Flight note": "Note de vol",
+  "Add a note": "Ajouter une note",
+  "Conditions, exercises, anything to remember":
+    "Conditions, exercices, tout ce qui compte",
+  "Only you see this note. Kept on this phone only.":
+    "Cette note n'est visible que par toi. Gardée uniquement sur ce téléphone.",
+  "Your flight notes are in the file.": "Les notes de tes vols sont dans le fichier.",
+  // end of TASK-659 B
   // TASK-623 A: the plates per side of the barbell (texts approved 2026-12-18)
   "Per side: {plates}": "Par côté : {plates}",
   "Just the bar": "Juste la barre",
@@ -5524,6 +5544,13 @@ export const FR: Table = {
   "Plates you have": "Tes disques",
   "Change bar and plates": "Changer la barre et les disques",
   // end of TASK-623 A
+  // TASK-655 B: the pilot's goal for the year in the logbook (texts approved 2026-12-23)
+  "My goal for {year}": "Mon objectif pour {year}",
+  "Set my goal for {year}": "Fixer mon objectif pour {year}",
+  "{done} h of {goal} h": "{done} h sur {goal} h",
+  "{done} of {count} flight": "{done} sur {count} vol",
+  "{done} of {count} flights": "{done} sur {count} vols",
+  // end of TASK-655 B
   // TASK-622 B: the «To sunset» widget of the flight screen (approved 2026-12-18)
   "To sunset": "Jusqu'au coucher",
   // end of TASK-622 B
@@ -5549,6 +5576,31 @@ export const FR: Table = {
   "Remove from the outing": "Retirer de la sortie",
   "Remove {name}'s activity from {title}?": "Retirer l'activité de {name} de {title} ?",
   // end of TASK-612 B
+  // TASK-626 B: src/groupRuns/rides/RidesSection.tsx, SeatsStepper.tsx, ridesText.ts
+  Rides: "Covoiturage",
+  "I can drive": "Je peux conduire",
+  "I need a ride": "J'ai besoin d'une place",
+  Drivers: "Conducteurs",
+  "Looking for a ride": "Cherchent une place",
+  "1 seat": "1 place",
+  "{count} seats": "{count} places",
+  Full: "Complet",
+  "Free seats": "Places libres",
+  "Change seats": "Modifier les places",
+  "1 driver": "1 conducteur",
+  "{count} drivers": "{count} conducteurs",
+  "1 looking for a ride": "1 cherche une place",
+  "{count} looking for a ride": "{count} cherchent une place",
+  "No rides yet.": "Pas encore de covoiturage.",
+  "Agree on times and where to meet in the group chat.":
+    "Horaires et lieu de rendez-vous : à voir dans le chat du groupe.",
+  "Open group chat": "Ouvrir le chat du groupe",
+  "Say «I'm going» first.": "Touche d'abord « J'y vais ».",
+  "Rides are only for the group's members.":
+    "Le covoiturage est réservé aux membres du groupe.",
+  "Rides close when the outing starts.":
+    "Le covoiturage se ferme quand la sortie commence.",
+  // end of TASK-626 B
   // TASK-617: src/air/LogbookCard.tsx, LogbookSums.tsx, LogbookPage.tsx
   Logbook: "Carnet de vol",
   "This year": "Cette année",
@@ -5570,6 +5622,13 @@ export const FR: Table = {
   "Takeoff time": "Heure de décollage",
   Wing: "Voile",
   // end of TASK-617
+  // TASK-552 N: src/match/tennisText.ts, TennisLive.tsx
+  Advantage: "Avantage",
+  "Tie-break": "Jeu décisif",
+  // end of TASK-552 N
+  // TASK-552 N2: src/match/play/FootballPlay.tsx (approved 2026-12-23)
+  "My goal": "Mon but",
+  // end of TASK-552 N2
   // TASK-633: src/gym/WorkoutBar.tsx, WorkoutScreen.tsx (approved 2026-12-21)
   "Minimize workout": "Réduire l'entraînement",
   "Back to workout": "Revenir à l'entraînement",
@@ -5582,6 +5641,21 @@ export const FR: Table = {
   "You can cheer again in {minutes} min":
     "Tu pourras encourager à nouveau dans {minutes} min",
   // end of TASK-592 E1
+  // TASK-610 B2: the outings of a group that repeat
+  Repeats: "Répétition",
+  "Every {weekday} · {time}": "Chaque {weekday} · {time}",
+  "Every other {weekday} · {time}": "Un {weekday} sur deux · {time}",
+  "Only this date": "Seulement cette date",
+  "This and the next dates": "Celle-ci et les suivantes",
+  "Which dates?": "Quelles dates ?",
+  "Stop repeating": "Ne plus répéter",
+  "Stop repeating {title}? The next dates are cancelled and whoever is going is told.":
+    "Ne plus répéter {title} ? Les prochaines dates sont annulées et les participants sont prévenus.",
+  "You can have 3 repeating outings at most.":
+    "Tu peux avoir au plus 3 sorties répétées.",
+  "A group can have 5 repeating outings at most.":
+    "Un groupe peut avoir au plus 5 sorties répétées.",
+  // end of TASK-610 B2
   // TASK-628: src/air/preflight.ts, PreflightRow.tsx, PreflightSheet.tsx
   "Pre-flight check": "Vérifications prévol",
   "Your own list. MuW does not check your gear.":
@@ -5596,11 +5670,106 @@ export const FR: Table = {
   "Add an item": "Ajouter un point",
   "New item": "Nouveau point",
   // end of TASK-628
+  // TASK-645: the flights before MuW in the logbook (texts approved 2026-12-22)
+  "Before MuW": "Avant MuW",
+  "Add flights before MuW": "Ajouter les vols avant MuW",
+  Flights: "Vols",
+  Hours: "Heures",
+  "incl. {count} flight · {hours} before MuW": "dont {count} vol · {hours} avant MuW",
+  "incl. {count} flights · {hours} before MuW": "dont {count} vols · {hours} avant MuW",
+  "Written by you. Kept on this phone only.":
+    "Saisi par toi. Gardé uniquement sur ce téléphone.",
+  // end of TASK-645
   // TASK-630: «My setup», a note per gym exercise (texts approved 2026-12-21)
   "My setup": "Mes réglages",
   "Change my setup": "Modifier mes réglages",
   "e.g. Seat 4 · narrow grip": "ex. Siège 4 · prise serrée",
   // end of TASK-630
+  // TASK-634 B: «Prevention», src/prevention/texts.ts (texts approved 2026-12-21)
+  Prevention: "Prévention",
+  "Short routines to help you stay injury-free":
+    "Des routines courtes pour aider à éviter les blessures",
+  Shoulder: "Épaule",
+  Knee: "Genou",
+  Ankle: "Cheville",
+  Hip: "Hanche",
+  "How to avoid injuries": "Comment éviter les blessures",
+  "Warm up first: 5–10 easy minutes before you load.":
+    "Échauffe-toi d'abord : 5 à 10 minutes faciles avant de charger.",
+  "Build up slowly: add no more than about 10% load or distance a week.":
+    "Augmente peu à peu : pas plus d'environ 10 % de charge ou de distance par semaine.",
+  "Technique before weight: if your form slips, take weight off.":
+    "La technique avant la charge : si le geste se dégrade, enlève du poids.",
+  "Rest: leave at least a day between two hard sessions on the same area, and sleep well.":
+    "Repose-toi : au moins un jour entre deux séances dures sur la même zone, et dors bien.",
+  "Listen to pain: tiredness is fine; sharp pain, or pain that stays, is not. Stop.":
+    "Écoute la douleur : la fatigue, oui ; une douleur vive, ou qui dure, non. Arrête-toi.",
+  "A little every week: two short routines beat one long one now and then.":
+    "Un peu chaque semaine : deux routines courtes valent mieux qu'une longue de temps en temps.",
+  "If you feel pain, see a doctor or a physiotherapist. MuW does not give medical advice.":
+    "En cas de douleur, consulte un médecin ou un kinésithérapeute. MuW ne donne pas de conseils médicaux.",
+  "about {min} min": "environ {min} min",
+  "Not done yet": "Pas encore faite",
+  "Done today": "Faite aujourd'hui",
+  "Done yesterday": "Faite hier",
+  "Done {count} day ago": "Faite il y a {count} jour",
+  "Done {count} days ago": "Faite il y a {count} jours",
+  // the eighteen exercises, src/prevention/exercisesPrevention.ts (texts
+  // approved 2026-12-21 and 2026-12-22)
+  "Shoulder internal rotation": "Rotation interne de l'épaule",
+  "Shoulder external rotation": "Rotation externe de l'épaule",
+  "Band pull-apart": "Écarté à l'élastique",
+  "Wall slide": "Glissés au mur",
+  "Prone Y-T-W": "Y-T-W sur le ventre",
+  "Wall sit": "Chaise",
+  "Single-leg step-down": "Descente de marche sur une jambe",
+  "Terminal knee extension": "Extension terminale du genou",
+  Clamshell: "Clamshell",
+  "Single-leg balance": "Équilibre sur une jambe",
+  "Bird dog": "Bird dog",
+  "Dead bug": "Dead bug",
+  "Band ankle dorsiflexion": "Flexion du pied à l'élastique",
+  "Heel and toe walk": "Marche sur talons et pointes",
+  "Lateral band walk": "Pas latéraux à l'élastique",
+  "Fire hydrant": "Fire hydrant",
+  "Single-leg glute bridge": "Pont fessier sur une jambe",
+  "Elbow at your side, bent 90°. Pull the band in across your belly, then return slowly.":
+    "Coude au flanc, plié à 90°. Tire l'élastique vers le ventre, puis reviens lentement.",
+  "Elbow at your side, bent 90°. Turn your hand outward against the band, then return slowly.":
+    "Coude au flanc, plié à 90°. Tourne la main vers l'extérieur contre l'élastique, puis reviens lentement.",
+  "Hold a band at chest height, arms straight. Pull it apart, squeezing your shoulder blades.":
+    "Tiens un élastique à hauteur de poitrine, bras tendus. Écarte-le en serrant les omoplates.",
+  "Back and arms against a wall, elbows bent. Slide your arms up and down, staying in contact.":
+    "Dos et bras contre un mur, coudes pliés. Fais glisser les bras de haut en bas sans les décoller.",
+  "Lie face down. Lift your arms into a Y, then a T, then a W, thumbs up.":
+    "Allonge-toi sur le ventre. Lève les bras en Y, puis en T, puis en W, pouces vers le haut.",
+  "Stand on a step on one leg. Lower the other heel to the floor slowly, knee over your toes.":
+    "Debout sur une marche, sur une jambe. Descends lentement l'autre talon au sol, genou au-dessus du pied.",
+  "Band behind one knee, slightly bent. Straighten the knee against the band, then release.":
+    "Élastique derrière un genou, légèrement plié. Tends le genou contre l'élastique, puis relâche.",
+  "Lie on your side, knees bent, feet together. Open the top knee without rolling back.":
+    "Sur le côté, genoux pliés, pieds joints. Ouvre le genou du dessus sans basculer en arrière.",
+  "Stand on one leg, knee soft. Keep your hips level. Hold on if you need to.":
+    "Debout sur une jambe, genou souple. Garde le bassin droit. Tiens-toi si besoin.",
+  "On all fours, reach one arm and the opposite leg out. Keep your back still, then switch.":
+    "À quatre pattes, tends un bras et la jambe opposée. Garde le dos immobile, puis change.",
+  "On your back, arms and knees up. Lower one arm and the opposite leg, lower back down.":
+    "Sur le dos, bras et genoux en l'air. Descends un bras et la jambe opposée, bas du dos au sol.",
+  "On your side, elbow under your shoulder. Lift your hips into one straight line.":
+    "Sur le côté, coude sous l'épaule. Soulève le bassin pour former une ligne droite.",
+  "Back against a wall, slide down until your knees are bent. Hold, feet flat.":
+    "Dos contre un mur, descends jusqu'à plier les genoux. Tiens, pieds à plat.",
+  "Sit with a band around your foot. Pull your toes toward you against it, then release.":
+    "Assis, un élastique autour du pied. Ramène les orteils vers toi contre l'élastique, puis relâche.",
+  "Walk a few steps on your heels, then a few on your toes. Stay tall.":
+    "Fais quelques pas sur les talons, puis quelques-uns sur les pointes. Reste droit.",
+  "Band around your legs, knees soft. Step sideways, feet apart, without leaning.":
+    "Élastique autour des jambes, genoux souples. Fais des pas de côté, pieds écartés, sans pencher.",
+  "On all fours, lift one bent knee out to the side. Keep your hips square.":
+    "À quatre pattes, lève un genou plié sur le côté. Le bassin reste droit.",
+  "On your back, one knee bent, the other leg straight. Lift your hips, then lower slowly.":
+    "Sur le dos, un genou plié, l'autre jambe tendue. Soulève le bassin, puis redescends lentement.",
+  // end of TASK-634 B
   // TASK-614: recent foods and same as yesterday in the diary
   Recent: "Récents",
   "Same as yesterday": "Comme hier",
@@ -5609,6 +5778,17 @@ export const FR: Table = {
   "{meal}: same as yesterday": "{meal} : comme hier",
   "{meal}: same as the day before": "{meal} : comme la veille",
   // end of TASK-614
+  // src/nutrition/DiarySendSheet.tsx (TASK-648 A)
+  "Send to my dietitian": "Envoyer à mon diététicien",
+  "Last week": "Semaine dernière",
+  Meal: "Repas",
+  "Food@@csv": "Aliment",
+  Amount: "Quantité",
+  "A CSV file with your diary, water and weight, day by day. You choose who gets it: MuW never sees it.":
+    "Un fichier CSV avec ton journal, l'eau et le poids, jour par jour. Tu choisis à qui l'envoyer : MuW ne le voit jamais.",
+  "Nothing to send: your diary is empty for these days.":
+    "Rien à envoyer : ton journal est vide pour ces jours.",
+  // end of TASK-648 A
   // TASK-552 G5: the badges of golf (the user's yes of 2026-12-16)
   "First par": "Premier par",
   "First birdie": "Premier birdie",
@@ -5623,6 +5803,10 @@ export const FR: Table = {
   "Publish a full round of 18 holes in fewer than 90 strokes.":
     "Publie un parcours complet de 18 trous en moins de 90 coups.",
   // end of TASK-552 G5
+  // TASK-638 A: «Save as plan» at the end of a free workout (approved 2026-12-22)
+  "Save as plan": "Enregistrer comme programme",
+  "Workout {date}": "Séance du {date}",
+  // end of TASK-638 A
   // TASK-625 B: «My thermals» on the flight map, src/air/FlightMap.tsx,
   // useMyThermals.ts (texts approved 2026-12-21)
   "Show my thermals": "Afficher mes thermiques",
@@ -5630,6 +5814,22 @@ export const FR: Table = {
   "up to {altitude}": "jusqu'à {altitude}",
   "last {date}": "dernière {date}",
   // end of TASK-625 B
+  // TASK-642 A: «Import several flights»
+  "Import several flights": "Importer plusieurs vols",
+  "Up to 100 IGC files at once. They are added as Only me and stay out of the Feed.":
+    "Jusqu'à 100 fichiers IGC à la fois. Ils sont ajoutés en Moi seulement et restent hors du Feed.",
+  "Choose up to 100 files at once.": "Choisis au plus 100 fichiers à la fois.",
+  "Importing {done} of {total}…": "Import de {done} sur {total}…",
+  "Waiting for a connection…": "En attente de connexion…",
+  "Import stopped": "Import arrêté",
+  "{count} flight added": "{count} vol ajouté",
+  "{count} flights added": "{count} vols ajoutés",
+  "{count} already in My activities": "{count} déjà dans Mes activités",
+  "{count} file not read": "{count} fichier non lu",
+  "{count} files not read": "{count} fichiers non lus",
+  "Files not read": "Fichiers non lus",
+  "This is not an IGC file.": "Ce n'est pas un fichier IGC.",
+  // end of TASK-642 A
   // TASK-637: the shopping list of «My plan» (texts approved 2026-12-21)
   "Shopping list": "Liste de courses",
   "Whole week": "Toute la semaine",
@@ -5639,6 +5839,14 @@ export const FR: Table = {
   "Added up from your plan as you wrote it. Ticks clear on Monday.":
     "Additionné depuis ton plan, tel que tu l'as écrit. Les coches s'effacent le lundi.",
   // end of TASK-637
+  // TASK-636 A: the guide's figure enlarged (texts approved 2026-12-22)
+  "Slow motion": "Ralenti",
+  Enlarge: "Agrandir",
+  // end of TASK-636 A
+  // TASK-636 B: the two new sections of the guide (titles approved 2026-12-21)
+  Tips: "Conseils",
+  "Make it easier": "Plus facile",
+  // end of TASK-636 B
   // TASK-624 B: the body measurements on the weight page (approved 2026-12-18)
   Measurements: "Mensurations",
   "Waist@@measure": "Tour de taille",
@@ -5658,6 +5866,11 @@ export const FR: Table = {
   "Delete this measurement?": "Supprimer cette mesure ?",
   "{value}, {change} since the first": "{value}, {change} depuis la première",
   // end of TASK-624 B
+  // TASK-652 A: the weight «Trend» (approved 2026-12-22)
+  "Trend {weight}": "Tendance {weight}",
+  "The trend smooths out day-to-day changes in water and food.":
+    "La tendance lisse les variations d'un jour à l'autre dues à l'eau et à la nourriture.",
+  // end of TASK-652 A
   // TASK-592 E2: the cheers for who is active (push texts approved 2026-12-08, the rest 2026-12-20)
   "{name} cheers you on: {cheer}": "{name} t'encourage : {cheer}",
   "{name} and 1 other cheer you on": "{name} et 1 autre personne t'encouragent",
@@ -5671,4 +5884,43 @@ export const FR: Table = {
   "No alerts while you are active. At the end you see how many cheered you on.":
     "Aucune alerte pendant ton activité. À la fin, tu vois combien de personnes t'ont encouragé.",
   // end of TASK-592 E2
+  // TASK-592 E3: the «started» bell on a followed profile (approved 2026-12-20)
+  "Notify me when they go live": "Me prévenir quand la personne est en direct",
+  // end of TASK-592 E3
+  // TASK-647
+  "On training days": "Les jours d'entraînement",
+  "Optional. Your own number for days with a workout or another activity; walks don't count. MuW never suggests one.":
+    "Facultatif. Ton propre chiffre pour les jours avec un entraînement ou une autre activité ; les marches ne comptent pas. MuW n'en propose jamais.",
+  "Training day": "Jour d'entraînement",
+  "Mark as training day": "Marquer comme jour d'entraînement",
+  "Mark as rest day": "Marquer comme jour de repos",
+  // end of TASK-647
+  // TASK-669 A1: the formats of the gym share card (texts approved 2026-12-22)
+  "Post@@format": "Publication",
+  Story: "Story",
+  // end of TASK-669 A1
+  // TASK-629: «Quick add», calories without a food in the diary (texts approved 2026-12-21)
+  "Quick add": "Ajout rapide",
+  "Just the calories, no food or grams": "Juste les calories, sans aliment ni grammes",
+  "Name (optional)": "Nom (facultatif)",
+  "Calories (kcal)": "Calories (kcal)",
+  "Protein (g)": "Protéines (g)",
+  "Carbs (g)": "Glucides (g)",
+  "Fat (g)": "Lipides (g)",
+  "Optional. They count in protein, carbs and fat only if you write all three.":
+    "Facultatifs. Ils comptent dans les protéines, glucides et lipides seulement si tu remplis les trois.",
+  "Add {name}, {kcal}": "Ajouter {name}, {kcal}",
+  // end of TASK-629
+  // TASK-639 B: «My takeoffs», the row over the map of takeoffs,
+  // src/takeoffs/MyTakeoffsRow.tsx (text approved 2026-12-22)
+  "My takeoffs": "Mes décos",
+  // end of TASK-639 B
+  // TASK-639 A: «My takeoffs», the star on a takeoff's card,
+  // src/takeoffs/MyTakeoffStar.tsx, TakeoffSheet.tsx (texts approved 2026-12-22)
+  "Add to my takeoffs": "Ajouter à mes décos",
+  "Remove from my takeoffs": "Retirer de mes décos",
+  "You can keep up to 10 takeoffs.": "Tu peux garder jusqu'à 10 décos.",
+  "This takeoff is no longer on OpenStreetMap.":
+    "Ce déco n'est plus sur OpenStreetMap.",
+  // end of TASK-639 A
 };

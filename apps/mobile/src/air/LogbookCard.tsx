@@ -15,14 +15,25 @@ import { Tap } from "../ui/Tap";
 import type { Units } from "../units/units";
 import { useUnits } from "../units/useUnits";
 import type { ShareCsv } from "./logbookExport";
+import {
+  CardGoalBars,
+  cardProgress,
+  goalTexts,
+  goalTitle,
+  type LogbookGoal,
+  useLogbookGoal,
+} from "./LogbookGoalSection";
 import { LogbookPage } from "./LogbookPage";
-import { partialLine, SumsColumn, sumsLine } from "./LogbookSums";
+import { beforeLine, partialLine, SumsColumn, sumsLine } from "./LogbookSums";
 import { type LogbookView, useLogbook } from "./useLogbook";
 
 type CardProps = {
   view: LogbookView;
   units: Units;
   onOpen: () => void;
+  /** The pilot's goal for the year (TASK-655): a thin bar under «This
+   * year», only with a goal. Null with the switch off. */
+  goal?: LogbookGoal | null;
 };
 
 /**
@@ -30,10 +41,17 @@ type CardProps = {
  * 2026-12-17): this year and in total, flights, hours and distance; a touch
  * opens the whole logbook.
  */
-export function LogbookCard({ view, units, onOpen }: CardProps) {
+export function LogbookCard({ view, units, onOpen, goal = null }: CardProps) {
   const title = t("Logbook");
   const partial = partialLine(view);
-  const empty = view.total.flights === 0;
+  // The flights before MuW are flights too (TASK-645), hours only or not.
+  const empty = view.total.flights === 0 && view.before === null;
+  const before = view.before === null ? null : beforeLine(view.before);
+  const progress = empty ? null : cardProgress(goal, view.years);
+  const goalSaid =
+    progress === null || goal === null
+      ? ""
+      : `; ${goalTitle(goal.year)}: ${goalTexts(progress).join(", ")}`;
   return (
     <Tap
       style={styles.box}
@@ -42,7 +60,7 @@ export function LogbookCard({ view, units, onOpen }: CardProps) {
       accessibilityLabel={
         empty
           ? `${title}, ${t("No flights yet")}`
-          : `${title}, ${t("This year")}: ${sumsLine(view.thisYear, units)}; ${t("In total")}: ${sumsLine(view.total, units)}`
+          : `${title}, ${t("This year")}: ${sumsLine(view.thisYear, units)}; ${t("In total")}: ${sumsLine(view.total, units)}${before === null ? "" : `, ${before}`}${goalSaid}`
       }
       testID="logbook-card"
     >
@@ -74,6 +92,17 @@ export function LogbookCard({ view, units, onOpen }: CardProps) {
           />
         </View>
       )}
+      {progress !== null && <CardGoalBars progress={progress} />}
+      {!empty && before !== null && (
+        <Text
+          style={styles.muted}
+          importantForAccessibility="no"
+          accessibilityElementsHidden
+          testID="logbook-before-line"
+        >
+          {before}
+        </Text>
+      )}
       {partial !== null && (
         <Text style={styles.muted} testID="logbook-partial">
           {partial}
@@ -100,6 +129,7 @@ export function Logbook({
   share?: ShareCsv;
 }) {
   const logbook = useLogbook(fetchFn, undefined, share);
+  const goal = useLogbookGoal();
   const units = useUnits();
   const [open, setOpen] = useState(false);
   if (logbook.state.kind !== "ok") {
@@ -111,6 +141,7 @@ export function Logbook({
         view={logbook.state.view}
         units={units}
         onOpen={() => setOpen(true)}
+        goal={goal}
       />
       <LogbookPage
         visible={open}
@@ -118,6 +149,8 @@ export function Logbook({
         units={units}
         onShown={logbook.nameTakeoffs}
         onExport={() => logbook.exportCsv(units)}
+        onSaveBefore={logbook.saveBefore}
+        goal={goal}
         onClose={() => setOpen(false)}
       />
     </Cascade>

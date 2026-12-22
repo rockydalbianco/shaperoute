@@ -4166,6 +4166,38 @@ esempio in `fixtures/match.json`; il codice in `matches.py`.
   che non sono 96, con un valore negativo, oltre 10 800 s o non intero.
   Rimandata senza `heat`, la partita non ha più la mappa.
 
+#### Il disegno sul campo (TASK-552 parte I2)
+
+| Endpoint | Cosa | Risposta |
+|---|---|---|
+| `POST /pitch-shape` | una forma, un numero o una parola da correre sull'erba di un campo | `200` `PitchShape`; `422` `shape_not_drawable` se il campo non lo tiene; `429`; `503` `engine_error` |
+
+- Token richiesto, 10 richieste al minuto per account (`429` poi). Niente
+  si tiene: la corsa si salva come ogni corsa.
+- Il corpo (esempio `fixtures/pitch-shape-request.json`): `pitch` come
+  quello della partita (quattro angoli, `source`, gli stessi controlli di
+  `PUT /me/matches`), e **una** fra `shape` (`heart`, `star`, `ball`,
+  `trophy`, `medal`), `number` (intero 1–99) e `word` (lettere A–Z,
+  maiuscole o minuscole, al più 8); `near` `[lat, lon]` facoltativo, dove
+  sta chi chiede: numeri e parole sono diritti per lui (senza, per chi sta
+  sul lato lungo a sud).
+  **`422`** per niente o più di una cosa, valori fuori da questi.
+- Il motore (`route_engine.pitch_shape`) mette il disegno il più grande
+  possibile 2 m dentro le righe, girato col campo; il percorso è il
+  disegno. **`422` `shape_not_drawable`** con il motivo del motore per
+  quello che il campo non tiene (scelte I-1…I-3): una forma su un campo col
+  lato corto sotto 40 m, una parola oltre 4 lettere su un campo piccolo,
+  lettere o cifre sotto 8 m.
+- La risposta (esempio `fixtures/pitch-shape.json`): `points` chiusi
+  `[lat, lon]`, `distance_m`, `centre`, `rotation_deg` (antiorario dal
+  diritto, in (-180, 180]), e `shape`, `number`, `word` (in maiuscolo) di
+  quello che è disegnato.
+- Il motore risponde in pochi millisecondi (sotto 30 ms col Mac carico);
+  oltre 2 s, o per un guasto del motore, **`503` `engine_error`** con un
+  messaggio fisso (I2b). Contratto `pitchShape.ts`, il codice
+  in `pitch_shapes.py`, la rotta nel router delle partite. Test in
+  `test_pitch_shapes_api.py`.
+
 #### La partita del post (TASK-552 parte G1)
 
 Il post di una partita nel Feed mostra il risultato, le squadre, i gol col
@@ -6905,7 +6937,8 @@ Tipi in `shared-types` (`GroupOutingRequest`, `GroupOuting`,
   chi va riceve `group_run_cancelled`, e anche l'organizzatore quando
   l'ha annullata un altro. Cambiare resta dell'organizzatore.
   `destination` in `PUT /group-runs/{id}` serve per un'uscita senza
-  percorso e non è ammessa per le altre (`422`).
+  percorso e non è ammessa per le altre (`422`); senza gruppo («Invite to
+  an outing», sotto) può mancare.
 - **Chi esce dal gruppo o è rimosso**: le sue uscite in arrivo lì si
   annullano, con `group_run_cancelled` a chi va. Un gruppo cancellato
   porta via le sue uscite.
@@ -6914,6 +6947,62 @@ Tipi in `shared-types` (`GroupOutingRequest`, `GroupOuting`,
 - **Un'app di prima** (senza `outings=true`) non legge un'uscita senza
   percorso né una dei soli membri: la fila e il profilo le lasciano fuori.
   `GET /group-runs/{id}` le risponde comunque.
+
+#### Invite to an outing (TASK-592 parte E4, ADR-0456)
+
+«Invite» dalla mappa Live: un iscritto propone a un altro di uscire
+insieme, con sport, giorno, ora e ritrovo (scelte dell'utente 5 e 23–26,
+`TASK-592.md`). È una corsa di gruppo **senza percorso e senza gruppo**, e
+arriva all'altro come messaggio. Il codice in `outing_invites.py`, tipi in
+`outingInvite.ts` (`OutingInviteRequest`, `MessageOutingCard`,
+`MessageAttachmentWithOuting`, `MESSAGE_OUTING_KIND`,
+`READS_MESSAGE_OUTING`), esempi in `fixtures/outing-invite-request.json` e
+`message-outing.json`, la migrazione `0134_group_run_invites.sql`.
+
+| Endpoint | Cosa | Risposta |
+|---|---|---|
+| `POST /users/{public_id}/outing-invites` (`OutingInviteRequest`) | propone un'uscita a un iscritto | `201` `GroupOutingDetail`, o `404` / `409` / `422` / `429` |
+
+- **Tutto o niente**: l'uscita, l'invito e il messaggio si scrivono in una
+  transazione sola. Se una parte non riesce non resta niente.
+- **Solo in una conversazione `open`** per chi invita («Messages», `state`):
+  altrimenti `409 http_error`, con i testi degli allegati in una richiesta.
+  Una richiesta non porta mai un ritrovo. `404` per nessuno o attraverso un
+  blocco, `422` per se stessi.
+- **Il corpo**: `activity`, `meeting_point`, `title`, `starts_at`, e
+  facoltativi `destination`, `meeting_note`, `description`, con i limiti
+  delle uscite. Niente `visibility`: è sempre `followers`.
+- **Chi la vede** (`group_runs.seen_sql`, uguale per dettaglio, chi va,
+  meteo, fila e profilo): i follower accettati di chi invita e **la persona
+  invitata**, anche se non segue o smette di seguire, e anche se la
+  conversazione non è più `open`. La fila del Feed gliela mostra ovunque
+  sia. Un blocco la nasconde e **cancella l'invito**: sbloccare non lo
+  rimette, nemmeno uno scritto mentre il blocco partiva. I passaggi in auto restano dei membri di un gruppo (`403`).
+- **Lo stesso invito mandato due volte** (stessa persona, sport, ora,
+  ritrovo e testi, non annullato) risponde l'uscita che c'è: nessuna
+  seconda uscita, nessun secondo messaggio, nessuna seconda push.
+- **Al più** `MAX_UPCOMING` uscite in arrivo come per tutte (`422`), 20
+  inviti al giorno per account e 5 alla stessa persona: oltre, `429
+  too_many_requests` con `Retry-After`, che può essere di quasi un giorno. Annullare un'uscita non ne
+  restituisce uno.
+- **Senza meta** `destination` è `""`, mai `null`: le app già installate
+  (1.2.2, OTA 48) accettano `null` nelle liste (`isGroupRun`), ma non
+  aprirebbero il dettaglio (`isGroupRunDetail` vuole un testo).
+- **Il messaggio** ha l'allegato `outing`: `attachment.outing` è la scheda
+  (`MessageOutingCard`: `id`, `title`, `activity`, `starts_at`,
+  `i_am_going`), chiesta a ogni lettura; `null` quando l'uscita è
+  annullata, non c'è più o chi chiede non può vederla: «This outing is no
+  longer available.». Lo riceve solo un'app che dice `outing` in
+  `X-MuW-Reads`; alle altre il testo è «[Outing]» e `attachment` `null`.
+  Non si allega da `POST /conversations/{public_id}/messages`.
+- **La push** (`message`): «{name} invites you on an outing» (it «{name} ti
+  invita a un'uscita», più de, es, fr). **Mai il titolo, il luogo o l'ora**,
+  che si leggerebbero sul telefono bloccato. I follower non ricevono push.
+- **Un invito segnalato** (`POST /reports`, `message`): l'email porta id,
+  titolo, meta, «Where exactly» e note dell'uscita, e la pagina del link li
+  mostra. «Hide» nasconde **messaggio e uscita insieme**, «Undo» rimette
+  tutti e due; un'uscita nascosta da una segnalazione sua resta nascosta.
+- **Un'API di prima** risponde `404`. Test in `test_group_run_invites.py`.
 
 ### Groups (TASK-495, ADR-0402)
 

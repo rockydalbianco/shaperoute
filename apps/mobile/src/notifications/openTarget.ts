@@ -25,7 +25,7 @@ export type Opens = {
   openContest?: (id: string) => void;
   /** Shows the live `shareId` in the app (TASK-468 part B2b1): a planned
    * live that started. */
-  openLive?: (shareId: string, plannedLiveId: string) => void;
+  openLive?: (shareId: string, plannedLiveId: string | null) => void;
   /** Shows the page of the group run `id` (TASK-309 part B): it starts
    * soon, its time or place changed, it was cancelled. */
   openGroupRun?: (id: string) => void;

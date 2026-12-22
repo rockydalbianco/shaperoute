@@ -19,6 +19,13 @@ import {
   yearSums,
 } from "./logbook";
 import {
+  type BeforeMuw,
+  type BeforeShelf,
+  phoneBeforeShelf,
+  totalWithBefore,
+} from "./logbookBefore";
+import { BEFORE_MUW_ON } from "./logbookBeforeSwitch";
+import {
   type LogbookShelf,
   type LogbookStore,
   keptTakeoffName,
@@ -42,6 +49,9 @@ export type LogbookView = {
   wings: { wings: WingRow[]; noWing: Sums | null } | null;
   /** The activities read, when not all of them were. */
   partialOf: number | null;
+  /** The flights before MuW the pilot wrote (TASK-645), already in
+   * `total`; null with none, or with the switch off. */
+  before: BeforeMuw | null;
 };
 
 /** The numbers of a store, with the gear when it came. */
@@ -50,12 +60,16 @@ export function viewOf(
   gear: readonly Gear[] | null,
   nowMs: number,
   yearOf: YearOf = phoneYear,
+  before: BeforeMuw | null = null,
 ): LogbookView {
   const years = byYear(store.flights, yearOf);
+  // MuW's own flights: the wings' «No wing» is counted from these.
   const total = sumsOf(store.flights);
   return {
     thisYear: yearSums(years, yearOf(nowMs)),
-    total,
+    // Only «In total» has the flights before MuW (the user's answer 2 of
+    // 2026-12-22): they have no date, wing or takeoff.
+    total: totalWithBefore(total, before),
     years,
     takeoffs: takeoffsOf(store.flights).map((group) => ({
       key: `${group.at[0]},${group.at[1]}`,
@@ -64,6 +78,7 @@ export function viewOf(
     })),
     wings: gear === null ? null : wingsOf(gear, total),
     partialOf: store.partial ? store.read : null,
+    before,
   };
 }
 
@@ -81,6 +96,9 @@ export type Logbook = {
   nameTakeoffs: () => void;
   /** «Export CSV» in `units`, through the share sheet. */
   exportCsv: (units: Units) => Promise<ExportOutcome>;
+  /** Writes the flights before MuW, or removes them with null (TASK-645);
+   * null with the switch off. */
+  saveBefore: ((before: BeforeMuw | null) => void) | null;
 };
 
 /**
@@ -92,6 +110,8 @@ export function useLogbook(
   fetchFn?: typeof fetch,
   shelf: LogbookShelf = phoneLogbookShelf,
   share?: ShareCsv,
+  beforeShelf: BeforeShelf = phoneBeforeShelf,
+  beforeOn: boolean = BEFORE_MUW_ON,
 ): Logbook {
   const { apiUrl, account } = useFollowsDoor();
   const { total } = useActivitiesDoor();
@@ -104,6 +124,34 @@ export function useLogbook(
   const [asked, setAsked] = useState(0);
   // «This year» of when the page came: a render reads no clock.
   const [nowMs] = useState(() => Date.now());
+  // The flights before MuW: read from the account's file once per account,
+  // then what was saved for that account. Another account never sees them,
+  // not even for one render.
+  const kept = useMemo(
+    () => (beforeOn && owner !== null ? beforeShelf.load() : null),
+    [beforeOn, owner, beforeShelf],
+  );
+  const [saved, setSaved] = useState<{
+    owner: string;
+    value: BeforeMuw | null;
+  } | null>(null);
+
+  const saveBefore = useCallback(
+    (value: BeforeMuw | null) => {
+      if (owner === null) {
+        return;
+      }
+      beforeShelf.save(value);
+      setSaved({ owner, value });
+    },
+    [owner, beforeShelf],
+  );
+  const beforeNow =
+    !beforeOn || owner === null
+      ? null
+      : saved !== null && saved.owner === owner
+        ? saved.value
+        : kept;
 
   useEffect(() => {
     if (apiUrl === null || token === null || owner === null) {
@@ -158,11 +206,12 @@ export function useLogbook(
         units,
         language: appLanguage(),
         nowMs: Date.now(),
+        before: beforeNow,
         fetchFn,
         share,
       });
     },
-    [apiUrl, token, store, fetchFn, share],
+    [apiUrl, token, store, beforeNow, fetchFn, share],
   );
 
   const state = useMemo((): LogbookState => {
@@ -170,10 +219,19 @@ export function useLogbook(
       return { kind: "signedOut" };
     }
     if (store !== null && store.owner === owner) {
-      return { kind: "ok", view: viewOf(store, gear, nowMs) };
+      return {
+        kind: "ok",
+        view: viewOf(store, gear, nowMs, phoneYear, beforeNow),
+      };
     }
     return failed ? { kind: "failed" } : { kind: "loading" };
-  }, [token, apiUrl, store, owner, gear, failed, nowMs]);
+  }, [token, apiUrl, store, owner, gear, failed, nowMs, beforeNow]);
 
-  return { state, retry, nameTakeoffs, exportCsv };
+  return {
+    state,
+    retry,
+    nameTakeoffs,
+    exportCsv,
+    saveBefore: beforeOn ? saveBefore : null,
+  };
 }

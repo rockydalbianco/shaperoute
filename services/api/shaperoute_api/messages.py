@@ -50,6 +50,10 @@ the card says how it goes, asked at every reading, and is null once the
 share is gone or the reader may not see it: «Live ended». Only an app that
 says READS_LIVE in X-MuW-Reads receives it; the others read «[Live]».
 
+An outing proposed with «Invite» (TASK-592 part E4) goes in the same way: its
+id, written by outing_invites.py with the outing itself and never attached
+from here, and a card asked again at every reading. READS_OUTING, «[Outing]».
+
 An open conversation is asked again every few seconds (TASK-498): the first
 page says `latest`, the place of its newest message, and `?after=<latest>`
 answers only what came after it (MessageNewsBody), without the other's
@@ -139,7 +143,7 @@ State = Literal["open", "first", "waiting", "request"]
 Box = Literal["inbox", "requests"]
 
 # The attachments (TASK-333, ADR-0289): the user's limits of 2026-10-29.
-AttachmentKind = Literal["photo", "video", "drawing", "post", "live"]
+AttachmentKind = Literal["photo", "video", "drawing", "post", "live", "outing"]
 VIDEO_MAX_S = 60
 VIDEO_MAX_BYTES = 40_000_000
 # A photo before the API makes it smaller: as the photos of the drawings.
@@ -153,6 +157,7 @@ OLD_APP_LABELS: dict[str, str] = {
     "drawing": "[Drawing]",
     "post": "[Post]",
     "live": "[Live]",
+    "outing": "[Outing]",
 }
 WITH_ATTACHMENTS = "attachments"
 # The activity of the route a message carries (FavoriteRequestBody).
@@ -324,6 +329,19 @@ class PostCardBody(BaseModel):
     post, which has a line or nothing to show."""
 
 
+class OutingCardBody(BaseModel):
+    """An outing proposed with «Invite» as the conversation shows it to who
+    asks (TASK-592 part E4): packages/shared-types/fixtures/
+    message-outing.json. GET /group-runs/{id} shows it whole."""
+
+    id: UUID
+    title: str
+    activity: str
+    starts_at: datetime
+    i_am_going: bool
+    """Whether who asks goes; always for its organiser."""
+
+
 class LiveCardBody(BaseModel):
     """A live share as the conversation shows it to who asks (TASK-468,
     ADR-0381): packages/shared-types/fixtures/message-live.json. GET
@@ -361,6 +379,9 @@ class AttachmentBody(BaseModel):
     live: LiveCardBody | None = None
     """A live share's card (TASK-468) while who asks may see it; null once
     it is gone: «Live ended»."""
+    outing: OutingCardBody | None = None
+    """An outing's card (TASK-592 part E4) while who asks may see it; null
+    once it is cancelled or gone: «This outing is no longer available.»"""
 
 
 class MessageBody(BaseModel):
@@ -490,8 +511,8 @@ BOX_OF: dict[Box, str] = {
 # video if it has one.
 MESSAGE_COLUMNS = (
     "m.id, m.text, m.created_at, m.sender_id, m.attachment, m.drawing_card,"
-    " m.post_id, m.live_share_id, mm.id AS media_id, mm.width, mm.height,"
-    " mm.duration_ms, mm.poster_bytes, mm.stored"
+    " m.post_id, m.live_share_id, m.group_run_id, mm.id AS media_id, mm.width,"
+    " mm.height, mm.duration_ms, mm.poster_bytes, mm.stored"
 )
 WITH_MEDIA = "LEFT JOIN message_media mm ON mm.message_id = m.id"
 LAST = (
@@ -501,7 +522,8 @@ LAST = (
 )
 LAST_COLUMNS = (
     "last.id, last.text, last.created_at, last.sender_id, last.attachment,"
-    " last.drawing_card, last.post_id, last.live_share_id, last.media_id,"
+    " last.drawing_card, last.post_id, last.live_share_id, last.group_run_id,"
+    " last.media_id,"
     " last.width, last.height, last.duration_ms, last.poster_bytes, last.stored"
 )
 
@@ -637,10 +659,24 @@ def _attachment(
     now: datetime,
     posts: Mapping[UUID, PostCardBody],
     lives: Mapping[UUID, LiveCardBody] | None = None,
+    outings: Mapping[UUID, OutingCardBody] | None = None,
 ) -> AttachmentBody | None:
     kind: AttachmentKind | None = row["attachment"]
     if kind is None:
         return None
+    if kind == "outing":
+        return AttachmentBody(
+            kind=kind,
+            media_id=None,
+            width=None,
+            height=None,
+            duration_ms=None,
+            poster=False,
+            expired=False,
+            drawing=None,
+            # None once cancelled or gone, or who asks may not see it.
+            outing=(outings or {}).get(row["group_run_id"]),
+        )
     if kind == "live":
         return AttachmentBody(
             kind=kind,
@@ -699,16 +735,19 @@ def _message(
     reads: Reads = EVERYTHING,
     posts: Mapping[UUID, PostCardBody] | None = None,
     lives: Mapping[UUID, LiveCardBody] | None = None,
+    outings: Mapping[UUID, OutingCardBody] | None = None,
 ) -> MessageBody:
     """`posts`: the cards of the posts who asks may open (_post_cards); None
     for an app that does not read a post attached, which reads «[Post]».
-    `lives` the same for the live shares (_live_cards, «[Live]»)."""
+    `lives` the same for the live shares (_live_cards, «[Live]»), `outings`
+    for the outings (_outing_cards, «[Outing]»)."""
     text: str = row["text"]
     kind = row["attachment"]
     unread = (
         (kind == "drawing" and not reads.shows(row["drawing_card"]["activity"]))
         or (kind == "post" and posts is None)
         or (kind == "live" and lives is None)
+        or (kind == "outing" and outings is None)
     )
     if kind is not None and (unread or not with_attachments):
         # An app of before reads its text only.
@@ -718,7 +757,9 @@ def _message(
         text=text,
         created_at=row["created_at"],
         mine=row["sender_id"] == user_id,
-        attachment=None if unread else _attachment(row, now, posts or {}, lives),
+        attachment=(
+            None if unread else _attachment(row, now, posts or {}, lives, outings)
+        ),
     )
 
 
@@ -965,6 +1006,99 @@ def _sendable_live(
     )
 
 
+# --- An outing proposed with «Invite» (TASK-592 part E4, ADR-0456) ---
+
+# What an app says in X-MuW-Reads when it shows an outing attached, as
+# READS_LIVE.
+READS_OUTING = "outing"
+
+
+def reads_outings(request: Request) -> bool:
+    """True when the app of the request shows an outing attached."""
+    return any(
+        value.strip().lower() == READS_OUTING
+        for line in request.headers.getlist(READS_HEADER)
+        for value in line.split(",")
+    )
+
+
+def _outing_cards(
+    conn: Connection[DictRow],
+    viewer_id: int,
+    rows: Sequence[DictRow],
+    reads: Reads = EVERYTHING,
+) -> dict[UUID, OutingCardBody]:
+    """The outings the messages of `rows` point at, not cancelled, as
+    `viewer_id` may open them now (group_runs.seen_sql, of a sport `reads`
+    shows). Asked at every reading."""
+    from shaperoute_api.group_runs import seen_sql
+
+    wanted = [r["group_run_id"] for r in rows if r["group_run_id"] is not None]
+    if not wanted:
+        return {}
+    found = conn.execute(
+        "SELECT g.id, g.title, g.activity, g.starts_at,"
+        " (g.owner_id = %(viewer)s OR EXISTS (SELECT 1 FROM group_run_going mine"
+        " WHERE mine.group_run_id = g.id AND mine.user_id = %(viewer)s))"
+        " AS i_am_going FROM group_runs g WHERE g.id = ANY(%(ids)s)"
+        f" AND g.cancelled_at IS NULL AND {seen_sql('%(viewer)s')}"
+        f" AND {reads.routes_sql('g.activity', 'g.line IS NOT NULL')}",
+        {"ids": wanted, "viewer": viewer_id},
+    ).fetchall()
+    return {row["id"]: OutingCardBody(**row) for row in found}
+
+
+# --- Writing in a conversation ---
+
+
+def opened(conn: Connection[DictRow], user_id: int, other: int, now: datetime) -> UUID:
+    """The conversation of the two, made when it is not there, locked: one
+    writer at a time, so two requests sent together are still one."""
+    low, high = _pair(user_id, other)
+    conn.execute(
+        "INSERT INTO conversations (low_id, high_id, created_at)"
+        " VALUES (%s, %s, %s) ON CONFLICT (low_id, high_id) DO NOTHING",
+        (low, high, now),
+    )
+    row = conn.execute(
+        "SELECT id FROM conversations WHERE low_id = %s AND high_id = %s FOR UPDATE",
+        (low, high),
+    ).fetchone()
+    assert row is not None
+    conversation_id: UUID = row["id"]
+    conn.execute(
+        "INSERT INTO conversation_members (conversation_id, user_id, other_id)"
+        " VALUES (%s, %s, %s), (%s, %s, %s) ON CONFLICT DO NOTHING",
+        (conversation_id, user_id, other, conversation_id, other, user_id),
+    )
+    return conversation_id
+
+
+def wrote(
+    conn: Connection[DictRow],
+    conversation_id: UUID,
+    user_id: int,
+    other: int,
+    state: State,
+    now: datetime,
+) -> None:
+    """After a message of `user_id` is in: writing accepts, a reply to a
+    request or the first message; and in an `open` conversation who follows
+    the writer has it in «Messages» from now on."""
+    conn.execute(
+        "UPDATE conversation_members SET read_at = %s,"
+        " accepted_at = COALESCE(accepted_at, %s)"
+        " WHERE conversation_id = %s AND user_id = %s",
+        (now, now, conversation_id, user_id),
+    )
+    if state == "open":
+        conn.execute(
+            "UPDATE conversation_members SET accepted_at = %s"
+            " WHERE conversation_id = %s AND user_id = %s AND accepted_at IS NULL",
+            (now, conversation_id, other),
+        )
+
+
 def _forget_unseen(conn: Connection[DictRow], conversation_id: UUID) -> None:
     """Deletes the messages neither member sees any more: both cleared
     them."""
@@ -1014,6 +1148,7 @@ class Messages:
         reads: Reads = EVERYTHING,
         with_posts: bool = True,
         with_lives: bool = True,
+        with_outings: bool = True,
     ) -> ConversationsBody:
         """A page of the box's conversations, the latest message first."""
         where = _box(box)
@@ -1052,13 +1187,23 @@ class Messages:
                 else None
             )
             lives = _live_cards(conn, user_id, page, now) if with_lives else None
+            outings = (
+                _outing_cards(conn, user_id, page, reads) if with_outings else None
+            )
         assert count is not None
         return ConversationsBody(
             conversations=[
                 ConversationBody(
                     person=_person(row),
                     last=_message(
-                        row, user_id, now, with_attachments, reads, posts, lives
+                        row,
+                        user_id,
+                        now,
+                        with_attachments,
+                        reads,
+                        posts,
+                        lives,
+                        outings,
                     ),
                     unread=news[row["conversation_id"]] > 0,
                     unread_count=news[row["conversation_id"]],
@@ -1126,6 +1271,7 @@ class Messages:
         reads: Reads = EVERYTHING,
         with_posts: bool = True,
         with_lives: bool = True,
+        with_outings: bool = True,
     ) -> MessagesBody:
         """A page of the messages with `public_id`, the latest first; none
         before the first one is written."""
@@ -1163,11 +1309,16 @@ class Messages:
                 else None
             )
             lives = _live_cards(conn, user_id, page, now) if with_lives else None
+            outings = (
+                _outing_cards(conn, user_id, page, reads) if with_outings else None
+            )
         return MessagesBody(
             person=person,
             state=state,
             messages=[
-                _message(row, user_id, now, with_attachments, reads, posts, lives)
+                _message(
+                    row, user_id, now, with_attachments, reads, posts, lives, outings
+                )
                 for row in page
             ],
             next=_cursor(page[-1]["created_at"], page[-1]["id"]) if more else None,
@@ -1194,6 +1345,7 @@ class Messages:
         reads: Reads = EVERYTHING,
         with_posts: bool = True,
         with_lives: bool = True,
+        with_outings: bool = True,
     ) -> MessageNewsBody:
         """The messages with `public_id` after the place `after`, the latest
         first, as the page would show them; and the state, which is the
@@ -1231,10 +1383,15 @@ class Messages:
                 else None
             )
             lives = _live_cards(conn, user_id, page, now) if with_lives else None
+            outings = (
+                _outing_cards(conn, user_id, page, reads) if with_outings else None
+            )
         return MessageNewsBody(
             state=state,
             messages=[
-                _message(row, user_id, now, with_attachments, reads, posts, lives)
+                _message(
+                    row, user_id, now, with_attachments, reads, posts, lives, outings
+                )
                 for row in page
             ],
             more=more,
@@ -1261,27 +1418,7 @@ class Messages:
         try:
             with self.database.connect() as conn:
                 other = _other(conn, user.id, public_id)
-                low, high = _pair(user.id, other)
-                conn.execute(
-                    "INSERT INTO conversations (low_id, high_id, created_at)"
-                    " VALUES (%s, %s, %s) ON CONFLICT (low_id, high_id) DO NOTHING",
-                    (low, high, now),
-                )
-                # One writer at a time in a conversation: two requests sent
-                # together are still one.
-                row = conn.execute(
-                    "SELECT id FROM conversations WHERE low_id = %s AND high_id = %s"
-                    " FOR UPDATE",
-                    (low, high),
-                ).fetchone()
-                assert row is not None
-                conversation_id: UUID = row["id"]
-                conn.execute(
-                    "INSERT INTO conversation_members"
-                    " (conversation_id, user_id, other_id)"
-                    " VALUES (%s, %s, %s), (%s, %s, %s) ON CONFLICT DO NOTHING",
-                    (conversation_id, user.id, other, conversation_id, other, user.id),
-                )
+                conversation_id = opened(conn, user.id, other, now)
                 state = _state(conn, user.id, other)
                 if state == "waiting":
                     raise AccountError(409, "http_error", WAITING)
@@ -1358,21 +1495,7 @@ class Messages:
                 lives = (
                     _live_cards(conn, user.id, [kept_row], now) if with_lives else None
                 )
-                # Writing accepts: a reply to a request, or the first message.
-                conn.execute(
-                    "UPDATE conversation_members SET read_at = %s,"
-                    " accepted_at = COALESCE(accepted_at, %s)"
-                    " WHERE conversation_id = %s AND user_id = %s",
-                    (now, now, conversation_id, user.id),
-                )
-                if state == "open":
-                    # Who follows the writer has it in «Messages» from now on.
-                    conn.execute(
-                        "UPDATE conversation_members SET accepted_at = %s"
-                        " WHERE conversation_id = %s AND user_id = %s"
-                        " AND accepted_at IS NULL",
-                        (now, conversation_id, other),
-                    )
+                wrote(conn, conversation_id, user.id, other, state, now)
         except pg_errors.ForeignKeyViolation:
             # The account was deleted while it was writing.
             raise AccountError(401, "not_signed_in", NOT_SIGNED_IN) from None
@@ -1499,6 +1622,8 @@ With = Annotated[str | None, Query(alias="with", pattern=f"^{WITH_ATTACHMENTS}$"
 WithPosts = Annotated[bool, Depends(reads_posts)]
 # An app that shows a live share attached (TASK-468): READS_LIVE.
 WithLives = Annotated[bool, Depends(reads_lives)]
+# An app that shows an outing attached (TASK-592 part E4): READS_OUTING.
+WithOutings = Annotated[bool, Depends(reads_outings)]
 
 
 def message_routes() -> APIRouter:
@@ -1513,6 +1638,7 @@ def message_routes() -> APIRouter:
         reads: Shown,
         with_posts: WithPosts,
         with_lives: WithLives,
+        with_outings: WithOutings,
         box: Box = "inbox",
         limit: Annotated[int, Query(ge=1, le=MAX_PAGE_SIZE)] = PAGE_SIZE,
         cursor: Annotated[str | None, Query(pattern=CURSOR_PATTERN)] = None,
@@ -1527,6 +1653,7 @@ def message_routes() -> APIRouter:
             reads,
             with_posts,
             with_lives,
+            with_outings,
         )
 
     @router.get("/me/conversations/unread")
@@ -1541,6 +1668,7 @@ def message_routes() -> APIRouter:
         reads: Shown,
         with_posts: WithPosts,
         with_lives: WithLives,
+        with_outings: WithOutings,
         limit: Annotated[int, Query(ge=1, le=MAX_PAGE_SIZE)] = PAGE_SIZE,
         cursor: Annotated[str | None, Query(pattern=CURSOR_PATTERN)] = None,
         after: Annotated[str | None, Query(pattern=CURSOR_PATTERN)] = None,
@@ -1560,6 +1688,7 @@ def message_routes() -> APIRouter:
                 reads,
                 with_posts,
                 with_lives,
+                with_outings,
             )
         return messages.page(
             user.id,
@@ -1570,6 +1699,7 @@ def message_routes() -> APIRouter:
             reads,
             with_posts,
             with_lives,
+            with_outings,
         )
 
     @router.post(

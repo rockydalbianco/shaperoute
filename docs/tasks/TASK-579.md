@@ -2,7 +2,8 @@
 
 **Stato**: In corso · parte 0 (solo docs e domande all'utente) fatta il
 2026-12-07: le otto scelte hanno la risposta dell'utente; il codice non è
-partito
+partito · dal 2026-12-23 la parte A è divisa in **A1** (la formazione) e
+**A2** (il tabellino); il codice di A1 parte dopo l'OTA 49
 **Fase**: 5 · **Filone**: «Campo» (TASK-552), richiesta diretta
 dell'utente fuori dalla regola dei tre filoni del 2026-11-26: le parti 0
 sono permesse, il codice di ogni parte aspetta il sì dell'utente e un posto
@@ -192,6 +193,45 @@ scrivono qui con le parole dell'utente e la data.
    filoni. Scartate «Prima le squadre» (B prima di A) e «Parti subito»
    (la A in coda adesso).
 
+## La formazione, scelta del 2026-12-23 (parte A1)
+
+Richiesta dell'utente, a voce: «per il calcio dai la possibiltà di fare e
+scrivere la formazione fai un mini campo con le animazioni sposti. i
+giocatori fai la rosa 442 o 352 ... stessa cpa per hockey...».
+
+Ha visto una prova in una pagina (`out/formazione/prova.html` nel checkout
+principale, fuori dal repository, provata solo nel browser). Alla domanda
+«Ti va bene questo mini campo come modello per l'app?», con scritto accanto
+che il sì vale anche per il soprannome, ha risposto **«Sì, così»**:
+
+1. **Il modello della formazione è la prova**: il campo visto dall'alto, i
+   moduli pronti (4-4-2, 3-5-2, 4-3-3, 4-2-3-1, 3-4-3, 5-3-2), i giocatori
+   che scivolano ai nuovi posti quando si cambia modulo, si trascinano, e
+   si scambiano lasciandone uno sopra un altro; il cambio dalla panchina;
+   la rosa di 16 maglie; «rimetti in ordine».
+2. **Il soprannome** si può scrivere anche per chi non ha l'account,
+   **salvato solo sul telefono e mai pubblicato**. Precisa le scelte 1 e 3
+   (solo numero di maglia per chi non ha l'account), che restano per il
+   tabellino e per la rosa della squadra.
+
+L'hockey, chiesto insieme, è **TASK-692** (numero dal Coordinatore il
+2026-12-23), partendo dal ghiaccio.
+
+**Impostazione di A1** (Coordinatore, 2026-12-23):
+
+- Solo telefono, senza server. I soprannomi non entrano in post, immagini
+  condivise, messaggi, backup di MuW o «copia dei miei dati» senza dirlo
+  all'utente. Condividere la formazione come immagine sarebbe una domanda
+  nuova: lì i nomi diventano pubblici.
+- Calcetto a 5 compreso. La prova non lo mostrava: moduli da far vedere
+  all'utente con le foto.
+- Nessuna dipendenza nuova: trascinamento con `PanResponder` e movimento
+  con `Animated`, tutti e due di React Native e già usati nell'app; il
+  campo con viste semplici, come `match/PitchHeat.tsx`.
+- VoiceOver: un modo per spostare e scambiare senza trascinare. «Riduci
+  movimento»: i giocatori cambiano posto senza scivolare.
+- Spenta con un interruttore finché l'utente non ha visto le foto.
+
 ## Le parti (scelta 8, 2026-12-07)
 
 Nessuna è partita. Ognuna aspetta il sì dell'utente e un posto in coda,
@@ -202,6 +242,9 @@ dopo i tre filoni; prima del codice la lista dei file al Coordinatore.
   assist, angoli, cartellini, cambi; l'avversario e chi non è in rosa col
   solo numero di maglia; la formazione disegnata sul campo. Le mappe di
   calore dei compagni messe insieme arrivano con la B (serve la squadra).
+  Dal 2026-12-23 divisa in due (proposta della sessione, accettata dal
+  Coordinatore; l'utente la può cambiare): **A1** la formazione da sola,
+  solo sul telefono, codice dopo l'OTA 49; **A2** il tabellino, dopo.
 - **B** — la squadra come Gruppo di tipo «Team» (scelte 3–4): rosa con
   ruolo e numero, staff, segnapunti, anno di nascita, niente sotto i 14
   anni, 14–17 solo dentro la squadra, la rosa visibile ai soli membri. È
@@ -285,6 +328,13 @@ docs/DECISIONS.md
 ```
 
 Le parti A–E: la lista si manda al Coordinatore prima del codice.
+
+Documenti di A1 (2026-12-23, branch `docs/TASK-579-part-a`, senza PR):
+
+```
+docs/tasks/TASK-579.md
+docs/DECISIONS.md
+```
 
 ## Fuori scope
 

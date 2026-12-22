@@ -1911,6 +1911,18 @@ la cella non resta ferma. Test «una cella in cache non consuma budget».
 #2389 «pronta» 2230004b (2026-12-22): con questa la condizione qui sotto
 è soddisfatta nel codice; va sul server col passo 53 o 54.
 
+**C6 — etichette e scorecard del golf** (solo app, `GOLF_ON` spento). Le
+foto della C4 (2026-12-22, cinque schermate, chiaro e scuro) mostravano
+«Birdie o meglio» e «Doppi bogey o peggio» tagliati e, nella scorecard,
+due numeri per buca senza dire quali sono i colpi e quali i putt. Alla
+domanda se correggerlo in una piccola PR l'utente ha risposto «Sì,
+correggi» (2026-12-23). #2472 (3dee5811): «Colpi» e «Putt» sopra le due
+colonne; a fine giro e nella pagina «Giri» birdie, par e bogey su righe
+intere, che vanno a capo e non si tagliano. Nessun testo nuovo. File:
+`GolfEnd.tsx`, `GolfPage.tsx` e i test `GolfCards`, `GolfPages`. Resta:
+le foto delle due schermate al turno di simulatore, guardando anche i
+caratteri grandi e il tedesco.
+
 **Condizione per accendere `GOLF_ON`** (rilettura della #2319, S3): un
 tetto globale alle chiamate a Overpass per celle nuove, condiviso con i
 campetti (`pitches.py`), e una pausa globale di qualche minuto dopo un

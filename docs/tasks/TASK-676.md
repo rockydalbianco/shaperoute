@@ -37,8 +37,13 @@ corsa.
 
 ## Domande aperte (una per volta, con la proposta)
 
-- [ ] **Schizzo animato**: due o tre esercizi, uno con un attrezzo, da
-  far approvare all'utente prima di disegnare gli altri (scelta 3).
+- [ ] **Schizzo animato** — mandato il 2026-12-23, in attesa:
+  `out/TASK-676/schizzo-pilates.html` (checkout principale). Roll-up,
+  Single leg stretch e Footwork sul reformer: schiena in tre tratti che si
+  arrotola, muscolo che lavora in giallo, scia del movimento, guida del
+  respiro, carrello e molle. È SVG in una pagina, non codice dell'app: la
+  figura di oggi ha il busto rigido, quindi la parte A decide come
+  disegnarla (ADR-0147: solo viste, nessuna libreria di disegno).
 - [ ] **Il primo gruppo di esercizi**: quanti e quali (bozza sotto).
 - [ ] **Lo schermo**: cosa si vede durante l'esercizio (tempo, ripetizioni,
   respiro). Proposta da preparare con uno schizzo.

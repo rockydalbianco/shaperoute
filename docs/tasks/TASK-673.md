@@ -165,6 +165,11 @@ who.int/about/policies/publishing/copyright)
 5. Che cosa manda al server oggi il Coach (TASK-491) e «Can I train
    today?» (TASK-603): la fase del ciclo può entrarci solo se il conto
    resta sul telefono.
+6. Con l'ovulazione stimata (scelta 5): rileggere le voci della
+   dichiarazione di Google Play (basta «Period Tracking», o serve anche
+   «Reproductive and Sexual Health»?) e far confermare che, senza
+   promesse su concepimento o contraccezione nei testi dell'app e degli
+   store, l'app resta fuori dalle regole sui dispositivi medici.
 
 ## Scelte dell'utente
 
@@ -189,11 +194,22 @@ who.int/about/policies/publishing/copyright)
    facoltativo tranne il giorno d'inizio, che serve per le stime.
    L'elenco resta corto apposta: sono i sintomi che cambiano come ci si
    allena, non un diario medico. **«Sì, così»** (2026-12-23).
+5. **Le stime**: il prossimo ciclo, dalla media dei suoi ultimi cicli
+   (fino a sei; 28 giorni finché non ne ha registrati due interi), con
+   un intervallo di giorni al posto della data quando i cicli variano;
+   la fase; e **l'ovulazione stimata**. La proposta era senza ovulazione
+   né giorni fertili; l'utente: **«Voglio l'ovulazione»** (2026-12-23).
+   Ogni stima porta la parola «Estimated». Resta la regola 4: nessun
+   «giorno sicuro», nessun uso come contraccettivo.
 
 ### Da chiedere per la parte A, una alla volta, ognuna con la proposta
 
-5. **Le stime**: prossimo ciclo e fase, con la parola «Estimated».
-   Giorni fertili: non mostrati nella prima versione.
+5b. **Come si mostra l'ovulazione**: un giorno segnato, «Estimated
+   ovulation», 14 giorni prima del prossimo ciclo stimato (un intervallo
+   se i cicli variano); le fasi diventano quattro (ciclo, follicolare,
+   ovulazione, luteale); nessuna fascia di «giorni fertili»; una frase
+   fissa: è una stima dalle date, MuW non misura nulla, non va usata per
+   evitare o cercare una gravidanza.
 6. **Il legame con l'allenamento**: la fase in «Today», una riga di
    motivo in «Can I train today?», la fase accanto a ogni allenamento
    nello storico.
@@ -267,7 +283,7 @@ lo dà il Coordinatore (coda al 2026-12-22: 635 → 648 → 656).
 
 ## Cosa resta
 
-- Le scelte 5–9 della parte A, poi testi e privacy in cinque lingue.
-- I fatti da verificare 1, 2 e 5, poi ADR-0491 e la lista dei file di A
+- Le scelte 5b–9 della parte A, poi testi e privacy in cinque lingue.
+- I fatti da verificare 1, 2, 5 e 6, poi ADR-0491 e la lista dei file di A
   al Coordinatore.
 - Nessun codice prima di allora.

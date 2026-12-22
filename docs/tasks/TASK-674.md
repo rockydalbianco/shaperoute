@@ -264,8 +264,7 @@ via del Coordinatore (fork 7) su tutti i file, `notificationTap.ts` e
   (`PUSH_NOT_ALLOWED`) con `OpenSettings`, nessun testo nuovo.
 - Testi 1–6 nel blocco «TASK-674 A» dopo `// end of TASK-624 B`.
 
-**Manca ancora per A**: la riga `MEASURE_MONTH_FILE` in
-`account/phoneOwners.ts` (in fila dopo #2481 e 655 B, per il
-Coordinatore): obbligatoria prima dell'accensione. Poi B (peso e altezza
-nel modulo), C (tabella e riepilogo), D accensione col sì dell'utente alle
-foto, E gravidanza.
+La riga `MEASURE_MONTH_FILE` in `account/phoneOwners.ts` è nella stessa
+PR (turno del Coordinatore dopo #2484), con la sua prova. Dopo A: B (peso
+e altezza nel modulo), C (tabella e riepilogo), D accensione col sì
+dell'utente alle foto, E gravidanza.

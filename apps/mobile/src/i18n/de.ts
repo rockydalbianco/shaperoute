@@ -5657,6 +5657,22 @@ export const DE: Table = {
   "up to {altitude}": "bis {altitude}",
   "last {date}": "zuletzt {date}",
   // end of TASK-625 B
+  // TASK-642 A: «Import several flights»
+  "Import several flights": "Mehrere Flüge importieren",
+  "Up to 100 IGC files at once. They are added as Only me and stay out of the Feed.":
+    "Bis zu 100 IGC-Dateien auf einmal. Sie kommen als Nur ich dazu und bleiben aus dem Feed.",
+  "Choose up to 100 files at once.": "Wähle höchstens 100 Dateien auf einmal.",
+  "Importing {done} of {total}…": "Importiere {done} von {total}…",
+  "Waiting for a connection…": "Warte auf eine Verbindung…",
+  "Import stopped": "Import gestoppt",
+  "{count} flight added": "{count} Flug hinzugefügt",
+  "{count} flights added": "{count} Flüge hinzugefügt",
+  "{count} already in My activities": "{count} schon in Meine Aktivitäten",
+  "{count} file not read": "{count} Datei nicht gelesen",
+  "{count} files not read": "{count} Dateien nicht gelesen",
+  "Files not read": "Nicht gelesene Dateien",
+  "This is not an IGC file.": "Das ist keine IGC-Datei.",
+  // end of TASK-642 A
   // TASK-637: the shopping list of «My plan» (texts approved 2026-12-21)
   "Shopping list": "Einkaufsliste",
   "Whole week": "Ganze Woche",

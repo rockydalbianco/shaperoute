@@ -269,6 +269,12 @@ previsioni 6–10 di TASK-592 così come sono?». Restano da approvare i testi
     anche se non ti segue? Precisa la scelta 23: l'uscita la vedono i
     follower e in più la persona invitata. In chat arriva una scheda da
     toccare, come per una live: oggi un'uscita non ha un link.
+26. **«Invite» solo con chi ha già una chat aperta** — «Sì, solo chat
+    aperta» (2026-12-22T21:13Z), alla domanda: «Invita» compare solo con
+    chi hai già una chat aperta? È lo stato `open` di «Messages»
+    (API.md): l'altro segue chi scrive, o ha accettato, risposto o
+    scritto per primo. Con gli altri «Invite» non si vede e resta
+    «Message», dove c'è già. Le regole della chat non cambiano.
 
 ### Gli orari dei turni dell'utente (UTC)
 
@@ -1146,6 +1152,9 @@ vale per uno sport di cui il server non ha il nome.
 
 - 2026-12-22T21:10Z: **scelta 25** (vedi sopra): chi è invitato vede sempre
   l'uscita, anche se non segue chi invita.
+
+- 2026-12-22T21:13Z: **scelta 26** (vedi sopra): «Invite» solo con chi ha già
+  una chat aperta.
 
 ## Esito
 

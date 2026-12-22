@@ -8,14 +8,13 @@ nell'app non cambia niente. Parte **C1** (la scheda del Feed, PR #2440)
 in `main` b996962b, spenta. Parti **C2** (le schede «All / Following» e
 l'alone del Feed, PR #2448), **C3** (la pagina del post, PR #2453) ed
 **E** (il Profilo, PR #2454) in `main` il 2026-12-23, spente. Parte **F**
-(la barra delle schede) in due PR spente, del 2026-12-23: **F1** = PR
-#2458, in `main` 7b66d4d3; **F2** = PR #2460 (le icone delle modalità),
-«pronta» 912d2c57 dopo l'unione di `main`. Con F2 in `main` c'è il giro
-di foto al simulatore (Feed, post, Profilo, barra), al «turno tuo» del
-Coordinatore dopo 675 e 634, **senza aspettare H**. Parte **H** (il
-selettore del Profilo, scelta 2 dell'utente «Fallo ora»): parte 0 aperta,
-lista approvata dal Coordinatore, in attesa delle risposte dell'utente
-sulle voci. Poi: la lista di D (fine attività e «Save») quando i suoi
+(la barra delle schede) in `main` il 2026-12-23, spenta: **F1** = PR
+#2458 (7b66d4d3), **F2** = PR #2460 (9f4ab8a3). **Giro di foto**
+preparato, niente avviato: al «simulatore tuo» del Coordinatore dopo 675,
+**senza aspettare H** (vedi «Il giro di foto»). Parte **H** (il selettore
+del Profilo, scelte 2 e 6 dell'utente): scritta in locale, lista
+approvata dal Coordinatore, manca la parola «Week» nelle lingue (chiesta
+all'utente), poi PR. Poi: la lista di D (fine attività e «Save») quando i suoi
 file si liberano (#2422 e TASK-672), e G
 **Fase**: 5 · **Branch**: `docs/TASK-666-part-0` (spinto senza PR, nel
 lotto del Coordinatore); il codice in `feat/TASK-666-a-…`, una PR per parte
@@ -492,8 +491,8 @@ le prove di oggi (`TabBarGlass`, `TabBarMotion`, `TabBarRoom`,
 `TabBarStill`, `TabFacesBright`, `TabShell*`) non sono toccate.
 
 **F2 — PR #2460** (`feat/TASK-666-f2-tab-icons`; scritta sopra F1, poi
-`main` 7b66d4d3 unito: testa 912d2c57, undici file, «pronta» mandata il
-2026-12-23). Esistenti, +5 −6 ciascuno:
+`main` 7b66d4d3 unito: testa 912d2c57, undici file; in `main` 9f4ab8a3
+il 2026-12-23). Esistenti, +5 −6 ciascuno:
 `skimode/SkiTabIcon.tsx`, `trainingmode/TrainingTabIcon.tsx`,
 `sportmode/SportTabIcon.tsx`, `sportmode/FlightTabIcon.tsx`,
 `spots/SpotsTabIcon.tsx`, `yoga/YogaTabIcon.tsx`,
@@ -511,6 +510,23 @@ Draw, Explore, Messages, Settings, Training, Nutrition e gli sport: per la
 gran parte seguono i token; si guardano una per una nel simulatore e si
 tocca solo ciò che stona (un tasto fuori dalla famiglia, un colore di
 sezione usato come dato).
+
+### Il giro di foto (dopo F2, prima di H)
+
+Chiesto dal Coordinatore il 2026-12-23: Feed, pagina del post, Profilo
+com'è, barra in basso, una modalità sport, chiaro e scuro, 8–10 immagini,
+affiancate prima e dopo dove si può. Poi **una sola domanda** all'utente,
+«Ti piace così?», senza ancora chiedere l'accensione.
+
+Preparato senza avviare niente: la copia
+`/Volumes/T9/Progetti/tmp/TASK-666-shots` (`main` 9f4ab8a3, pacchetti
+clonati, l'interruttore a `true` solo lì) e, nella cartella `out/` del
+checkout principale, `out/TASK-666/photos/` con `README.md` (i passi e
+l'elenco delle schermate), `tools/seed.py` (due account e quattro post di
+prova su un'API usa e getta), `tools/photos666.tsx.txt` (apre l'app con
+la sessione e il tono senza tocchi) e `tools/pairs.swift` (affianca due
+schermate). Si parte solo al «simulatore tuo»; alla fine si spengono
+simulatore, Metro, API e il proprio contenitore (mai colima).
 
 ### H — il selettore del Profilo (parte 0 aperta il 2026-12-23)
 

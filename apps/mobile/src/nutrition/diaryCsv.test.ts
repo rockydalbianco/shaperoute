@@ -48,6 +48,7 @@ const LABELS: DiaryLabels = {
   meals: { breakfast: "Breakfast", lunch: "Lunch", dinner: "Dinner", snacks: "Snacks" },
   water: "Water",
   weight: "Weight",
+  quickAdd: "Quick add",
 };
 
 const DIARY: { [day: LocalDay]: DayMeals } = {
@@ -128,6 +129,35 @@ test("a name a spreadsheet would run as a formula is kept as text", () => {
     }),
   );
   expect(text).toContain(",'=1+1,");
+});
+
+test("a «Quick add» has its name or «Quick add», its calories and no grams", () => {
+  const pizza: Food = {
+    key: "quick:pizza out",
+    name: "Pizza out",
+    kcalPer100g: 850,
+    proteinPer100g: 30,
+    carbsPer100g: 100,
+    fatPer100g: 35,
+    source: "quick",
+  };
+  const nameless: Food = { ...pizza, key: "quick:", name: "", proteinPer100g: null };
+  const rows = diaryRows(
+    input({
+      days: ["2026-12-15"],
+      mealsOn: () => ({
+        ...NO_MEALS,
+        dinner: [
+          { food: pizza, grams: 100 },
+          { food: nameless, grams: 100 },
+        ],
+      }),
+    }),
+  );
+  expect(rows).toEqual([
+    ["2026-12-15", "Dinner", "Pizza out", "", "", "850", "30", "100", "35"],
+    ["2026-12-15", "Dinner", "Quick add", "", "", "850", "", "", ""],
+  ]);
 });
 
 test("a week with nothing written makes no file", () => {

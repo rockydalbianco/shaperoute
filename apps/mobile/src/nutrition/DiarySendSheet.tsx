@@ -84,6 +84,7 @@ function labels(): DiaryLabels {
     },
     water: t("Water"),
     weight: t("Weight"),
+    quickAdd: t("Quick add"),
   };
 }
 

@@ -6,6 +6,7 @@ import { foodNameIn } from "./foodNames";
 import { kcalOf } from "./foods";
 import type { LocalDay } from "./localDay";
 import { type DayMeals, type Meal, MEALS, type Portion } from "./plan";
+import { isNamelessQuick, isQuick } from "./quickAdd";
 
 /**
  * «Send to my dietitian» (TASK-648, ADR-0397 precisazione 15): the week of
@@ -19,7 +20,9 @@ import { type DayMeals, type Meal, MEALS, type Portion } from "./plan";
  * - grams always in g, water in ml, weight in kg, whatever the app's units;
  * - no lines of totals: the dietitian adds up in her own spreadsheet;
  * - after a day's meals, its water (the day's total) and its weigh-in, when
- *   the day has them; a day with nothing written is left out.
+ *   the day has them; a day with nothing written is left out;
+ * - a «Quick add» (TASK-629) with its name, or «Quick add» without one,
+ *   and no grams: its 100 g are only how it is kept, not what was eaten.
  * The file is written as the logbook's (TASK-617): UTF-8 with a BOM, «;»
  * where the language writes a decimal comma, quotes as RFC 4180.
  */
@@ -38,6 +41,8 @@ export type DiaryLabels = {
   meals: { readonly [M in Meal]: string };
   water: string;
   weight: string;
+  /** The name of a «Quick add» written without one. */
+  quickAdd: string;
 };
 
 export type DiaryCsvInput = {
@@ -82,12 +87,15 @@ export function diaryRows(input: DiaryCsvInput): string[][] {
     const meals = mealsOn(day);
     for (const meal of MEALS) {
       for (const portion of meals[meal]) {
+        const quick = isQuick(portion.food);
         rows.push([
           day,
           labels.meals[meal],
-          foodNameIn(portion.food, language),
-          String(portion.grams),
-          "g",
+          isNamelessQuick(portion.food)
+            ? labels.quickAdd
+            : foodNameIn(portion.food, language),
+          quick ? "" : String(portion.grams),
+          quick ? "" : "g",
           whole(kcalOf(portion.food, portion.grams)),
           ...macroFields(portion),
         ]);

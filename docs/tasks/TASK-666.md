@@ -131,6 +131,16 @@ delle tavole sono d'esempio.
    a una parte sua?», con la proposta di farlo dopo. **Risposta: «Fallo
    ora».** L'altra risposta offerta era «Sì, dopo». È la parte **H**, con
    le sue voci decise insieme, una domanda alla volta.
+6. **Cosa sta sotto le quattro voci** (2026-12-23, parte H). Domanda: «Va
+   bene questa divisione delle quattro voci del Profilo?», con la
+   divisione scritta in chiaro: sempre in cima la scheda con «Edit
+   profile» e chi segue; **Week** = la pagina di oggi meno ciò che prende
+   una voce sua; **Activities** = la lista di «My activities» sul posto,
+   al posto della riga che apre la sua pagina; **Drawings** = la
+   galleria; **Badges** = i badge; solo sul proprio profilo; fuori da
+   questa parte la scheda «This week» con la barra, «By sport» e il conto
+   dei badge della tavola. **Risposta: «Sì, così».** L'altra risposta
+   offerta era «La cambio io».
 5. **«Share profile»** (2026-12-23; il tasto della tavola 3, che nell'app
    non esiste: una funzione nuova con una parola nuova in cinque lingue).
    Domanda: «Rimando «Share profile» a dopo il nuovo aspetto, come lavoro
@@ -529,8 +539,7 @@ toccarlo. Le parole «Activities», «Drawings», «Badges» esistono già nelle
 cinque lingue; **«Week» da sola no** (c'è «This week», troppo lunga per
 un quarto di riga): è una parola nuova, da approvare in cinque colonne.
 
-**Proposta all'utente** (domanda 1 della parte, in attesa di risposta):
-sempre in cima la scheda con «Edit profile» e chi segue; sotto, le
+**Divisione approvata dall'utente** (scelta 6, «Sì, così»): sempre in cima la scheda con «Edit profile» e chi segue; sotto, le
 quattro voci, aperta «Week»:
 
 - **Week**: la pagina di oggi meno quello che prende una voce sua
@@ -544,8 +553,46 @@ quattro voci, aperta «Week»:
 Solo sul proprio profilo; quello degli altri resta com'è in questa
 parte. Niente sparisce dall'app: cambia solo dove sta.
 
-**Poi, una alla volta**: la parola «Week» nelle cinque lingue; se il
+**Poi, una alla volta**: la parola «Week» nelle cinque lingue (chiesta
+il 2026-12-23: Week / Settimana / Woche / Semaine / Semana); se il
 profilo degli altri prende lo stesso selettore (proposta: dopo).
+
+**Scritta in locale** il 2026-12-23, non spinta: ramo
+`feat/TASK-666-h-profile-tabs` da `main` 7eafb37d, due commit (2d28c1cf
+il file nuovo, b994d885 ganci e prove). Manca solo la riga di «Week» nei
+quattro file i18n (senza, `i18n/tables.test.ts` fallisce): si aggiunge
+col sì dell'utente sulla parola, poi PR. Cosa c'è:
+
+- `profile/ProfileTabsLook.tsx` (nuovo): la pista a quattro posti con la
+  pillola gialla (colori del tasto giallo, il bordo scuro la trova nel
+  tono chiaro); la voce aperta tenuta **fuori dalla pagina**
+  (`openProfileTab`, `useProfileTab`), così resta tornando indietro e un
+  link può aprire la voce giusta prima di mostrare il Profilo (oggi
+  nessuna notifica porta a una voce: `notifications/openTarget.ts` apre
+  il disegno stesso); `ProfilePane`, che da spenta non c'è (i blocchi
+  stanno sulla pagina come oggi) e da accesa li **nasconde senza
+  toglierli** quando un'altra voce è aperta: tornare su una voce non
+  richiede niente. La lista di «Activities» è costruita la prima volta
+  che la voce si apre e poi tenuta (`ActivitiesList` chiede all'API
+  quando è costruita). Con i caratteri grandi (oltre 1,2) le voci stanno
+  due per riga; ogni nome su una riga, si stringe fino al 70 %. Nessuno
+  scorrimento orizzontale: `TabSwipeOwners.test.ts` non è toccato.
+- `profile/ProfileHome.tsx`: +113 −82, di cui **31 righe vere** e il
+  resto solo rientrato (`git diff -w`): due import, chi segue e la pista
+  sotto la scheda in cima, i `ProfilePane` attorno ai blocchi, la riga
+  «My activities» e il `Cascade` di chi segue solo da spenta.
+- `profile/ProfileTabsLook.test.tsx` (nuovo) e, **in più della lista**,
+  `profile/ProfileHomeLook.test.tsx` (la prova della parte E): accesa, la
+  riga «My activities» non è più sulla scheda.
+
+Contrasti in ogni tono e passo (calcolati fuori da jest): i nomi sulla
+pista almeno 5,96:1, il nome sulla pillola 13,5:1, la pillola o il suo
+bordo sulla pista almeno 8,3:1.
+
+Da guardare nelle foto di H: che i blocchi nascosti non lascino spazi
+vuoti (jest non misura il layout); le quattro voci in tedesco e col
+testo più grande; il numero delle attività, che stava nella riga e ora
+non si vede più (la voce «Activities» ha la lista).
 
 **Tecnica** (decisa dall'agente): la pista della tavola in un file nuovo;
 in `profile/ProfileHome.tsx` un gancio per blocco (ogni blocco chiede se

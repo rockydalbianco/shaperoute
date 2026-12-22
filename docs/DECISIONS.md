@@ -744,6 +744,7 @@ lasciando le righe d'indice.
 - ADR-0482 — Gli allenamenti nel calendario del telefono (TASK-635): `expo-calendar`, un calendario proprio «MuW» e solo quello, a senso unico da MuW al calendario; giorni dei piani «tutto il giorno» per tutta la durata, attività fatte con ora vera, storico intero a richiesta; mappa evento↔origine in un file per account sul telefono, nessun server; bozza fino al taglio nativo · 2026-12-21 · Accettata
 - ADR-0400, precisazione C (TASK-639) — «My takeoffs»: i decolli preferiti per account sul telefono (`my-takeoffs.json`, `ownedKept`, nella lista di `phoneOwners.ts`), voci `{ id, name, lat, lon }`, al più 10 nell'ordine di aggiunta; stella solo sui decolli; fila col solo nome sopra la mappa, assente senza preferiti; un id che risponde 404 resta col nome e la riga «no longer on OpenStreetMap»; nessun server, nessun vento nella fila, interruttore spento · 2026-12-22 · Attiva
 - ADR-0484 — Le serie di riscaldamento (TASK-623 B): `warmup` vero su una serie `load` (`gym_sets.warmup`, migrazione 0132, falso di default), tenuta e mostrata con l'allenamento ma fuori da punti e record della cronologia, livelli, `new_levels` e classifica; risposte con il campo solo quando è vero, identiche a prima senza; prima il server, poi l'app spenta · 2026-12-22 · Accettata
+- ADR-0397, precisazione 14 (TASK-647) — «On training days»: un secondo obiettivo in kcal scritto dall'utente, mai calcolato né proposto da MuW; giorno di allenamento = un'attività contata dal bilancio tolte le camminate, o il tocco della giornata che vince; solo nel diario (riga e anello), non nella settimana né alla porta; interruttore spento · 2026-12-22 · Attiva
 
 ## Voci nuove
 
@@ -15155,3 +15156,42 @@ portano lì dopo, se all'utente piace nell'app.
 - lavora ciò che il movimento sposta di almeno 14° (una posa tenuta
   respira al massimo 12°): una posa tenuta non ha giallo né sagoma;
 - la sagoma d'arrivo è solo contorno, ferma, anche con «Riduci movimento».
+
+## ADR-0397, precisazione 14 (TASK-647) — Due obiettivi calorici: giorni di allenamento e di riposo
+
+**Stato**: Attiva · 2026-12-22 · TASK-647. Nessuna ADR nuova, numero dal
+Coordinatore (fork 7). Le scelte di prodotto (che cosa fa giorno di
+allenamento, solo kcal, dove si vede, i testi) sono **dell'utente**, in
+`tasks/TASK-647.md`; il resto è **deciso dall'agente su delega
+dell'utente**.
+
+**Contesto**: «My daily target» è un numero solo (precisazione del
+2026-11-23). Chi segue la dietista ha quasi sempre due numeri, uno per i
+giorni di allenamento e uno per quelli di riposo, e oggi cambia
+l'obiettivo a mano ogni giorno.
+
+**Decisione**:
+- Accanto al numero di sempre, un secondo numero facoltativo in kcal,
+  «On training days», **scritto solo dall'utente**: MuW non lo calcola,
+  non lo propone, non ha la stima accanto (la stima della parte J resta
+  solo sul numero di sempre). Nessun obiettivo di macronutrienti.
+- Il giorno è di allenamento se ha almeno un'attività contata dal
+  bilancio (`countedActivities`: di MuW, palestra compresa, o di Salute da
+  altre app), tolte le camminate (sport `"walking"`, Salute 52); la sola
+  energia attiva di Salute non basta. Il tocco «Mark as training / rest
+  day» del diario vale per quel giorno e vince sulla regola.
+- L'obiettivo del giorno (per «Left» e per il segno sull'anello) è il
+  secondo numero nei giorni di allenamento, il primo negli altri; senza
+  il secondo numero tutto è come prima.
+- Tutto in `NutritionSettings` sul telefono (`trainingTarget`,
+  `dayKinds`, voci oltre 400 giorni tolte): niente server, nessuna frase
+  nuova nella privacy. Interruttore `TRAINING_TARGET_ON`, spento fino al
+  sì dell'utente.
+
+**Alternative scartate**: solo le attività registrate (fino a sera
+l'obiettivo del riposo); il piano della palestra di oggi (solo per chi ha
+un piano, il tocco copre lo stesso caso); obiettivi di macronutrienti
+(un task a sé); il secondo campo anche alla porta di «Nutrition».
+
+**Conseguenze**: tre PR dell'app (A dato e foglio, B diario, C
+accensione) e un OTA; nessun passo del server.

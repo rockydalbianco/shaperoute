@@ -1,6 +1,6 @@
 # TASK-674 — Le misure del corpo una volta al mese: promemoria, modulo unico, tabella e analisi
 
-**Stato**: Parte 0 aperta (2026-12-22) — scelte 1 e 2 date, le altre in
+**Stato**: Parte 0 aperta (2026-12-22) — scelte 1, 2 e 3 date, le altre in
 corso, una alla volta. Nessun codice.
 **Origine**: richiesta dell'utente del 2026-12-22: «aggiungi la sezione
 misurazioni corporee nel quale l'utente deve inserire una volta al mese le
@@ -81,12 +81,13 @@ i mesi uno accanto all'altro, non un grafico per volta.
    grafico e obiettivo, una sola fonte); «Height» si vede col valore del
    profilo e si cambia lì, ma resta un valore solo, quello del profilo,
    senza storico mese per mese: **«Sì, così»**.
+3. **Quali misure** (2026-12-23): restano le cinque di 624 (vita,
+   fianchi, petto, braccio, coscia), senza aggiungerne: il bicipite è
+   «Arm», la pancia è «Waist»; ognuna resta facoltativa: **«Sì, le
+   cinque»**.
 
 ## Domande ancora da fare
 
-3. **Quali misure** — proposta: restano le cinque di 624 (il bicipite è
-   «Arm», la pancia è «Waist»); chiedere se ne vuole altre (collo,
-   polpaccio, avambraccio, spalle).
 4. **La scheda dentro l'app** — proposta: oltre alla notifica, a mese
    passato dall'ultima misura una scheda come «Time to weigh in», con
    «Not now»; così chi non accende le notifiche ha comunque il richiamo.

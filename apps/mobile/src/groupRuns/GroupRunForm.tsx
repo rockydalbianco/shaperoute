@@ -613,10 +613,7 @@ function Form({
           accessibilityState={{ disabled: !ready, busy }}
           testID="group-run-publish"
         >
-          {/* Tap lays its own opacity over the button's: the words dim too. */}
-          <Text style={[styles.buttonText, styles.primaryText, !ready && styles.off]}>
-            {t("Publish")}
-          </Text>
+          <Text style={[styles.buttonText, styles.primaryText]}>{t("Publish")}</Text>
         </Tap>
       </View>
       {missing !== null && !busy && (

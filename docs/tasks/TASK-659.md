@@ -185,7 +185,8 @@ Codice (lista mandata al Coordinatore prima del codice, dopo la parte 0):
   `FlightNote.test.tsx`, `apps/mobile/src/account/phoneOwnersFlightNotes.test.ts`;
 - modificati (B): `apps/mobile/src/air/FlightFinishCard.tsx`,
   `apps/mobile/src/activities/ActivityCard.tsx`, `air/logbookCsv.ts`,
-  `air/logbookExport.ts` e i loro test; `apps/mobile/src/account/phoneOwners.ts`
+  `air/logbookExport.ts`, `air/LogbookPage.tsx` (la riga dell'avviso) e i
+  loro test; `apps/mobile/src/account/phoneOwners.ts`
   (una riga); `apps/mobile/src/i18n/it.ts`, `de.ts`, `fr.ts`, `es.ts` (un
   blocco «TASK-659» in fondo, al turno del Coordinatore);
 - solo letti, **non modificati**: `activities/activityKey.ts`,

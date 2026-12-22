@@ -55,13 +55,15 @@ test("touched, it opens the sport panel: every sport by family, «Run» chosen",
   // the gym (TASK-385 B), the flight (TASK-305 R2), the wheelchair
   // (TASK-414 B), the snowshoes (TASK-413), mountaineering (TASK-463 C),
   // stretching (TASK-475 C), yoga (TASK-531 B4) and the four water sports,
-  // on together since TASK-533 part B3. Only the six field sports (TASK-552
-  // part B1) say «Soon», until they are turned on together, and the e-bike
-  // (TASK-605 A2), until the server has it.
-  expect(screen.getAllByRole("radio")).toHaveLength(23);
-  expect(screen.getAllByText("Soon")).toHaveLength(7);
-  expect(screen.getByLabelText("Football, coming soon")).toBeOnTheScreen();
-  expect(screen.getByLabelText("Padel, coming soon")).toBeOnTheScreen();
+  // on together since TASK-533 part B3, and five field sports since TASK-552
+  // part K (the user's «Accendi senza il golf», 2026-12-17). Only golf says
+  // «Soon», until its own switch, and the e-bike (TASK-605 A2), until the
+  // server has it.
+  expect(screen.getAllByRole("radio")).toHaveLength(28);
+  expect(screen.getAllByText("Soon")).toHaveLength(2);
+  expect(screen.getByLabelText("Golf, coming soon")).toBeOnTheScreen();
+  expect(screen.getByRole("radio", { name: "Football" })).toBeOnTheScreen();
+  expect(screen.getByRole("radio", { name: "Padel" })).toBeOnTheScreen();
   expect(screen.queryByLabelText("Yoga, coming soon")).toBeNull();
   expect(screen.getByRole("radio", { name: "Sailing" })).toBeOnTheScreen();
   expect(screen.getByRole("radio", { name: "Run" })).toBeChecked();

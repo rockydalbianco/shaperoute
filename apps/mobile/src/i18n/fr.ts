@@ -5439,6 +5439,9 @@ export const FR: Table = {
   Error: "Faute",
   "Set {number}": "Set {number}",
   // end of TASK-552 H2b
+  // TASK-552 J2: the court heat map at the end of a match
+  "Both ends in one half": "Les deux moitiés en une",
+  // end of TASK-552 J2
   // TASK-615 part A: «Send my landing spot» on a flight's end (the user's
   // yes of 2026-12-16).
   "Send my landing spot": "Envoyer mon point d'atterrissage",
@@ -5636,6 +5639,10 @@ export const FR: Table = {
   "Added up from your plan as you wrote it. Ticks clear on Monday.":
     "Additionné depuis ton plan, tel que tu l'as écrit. Les coches s'effacent le lundi.",
   // end of TASK-637
+  // TASK-636 A: the guide's figure enlarged (texts approved 2026-12-22)
+  "Slow motion": "Ralenti",
+  Enlarge: "Agrandir",
+  // end of TASK-636 A
   // TASK-624 B: the body measurements on the weight page (approved 2026-12-18)
   Measurements: "Mensurations",
   "Waist@@measure": "Tour de taille",
@@ -5668,8 +5675,32 @@ export const FR: Table = {
   "No alerts while you are active. At the end you see how many cheered you on.":
     "Aucune alerte pendant ton activité. À la fin, tu vois combien de personnes t'ont encouragé.",
   // end of TASK-592 E2
-  // TASK-636 A: the guide's figure enlarged (texts approved 2026-12-22)
-  "Slow motion": "Ralenti",
-  Enlarge: "Agrandir",
-  // end of TASK-636 A
+  // TASK-647
+  "On training days": "Les jours d'entraînement",
+  "Optional. Your own number for days with a workout or another activity; walks don't count. MuW never suggests one.":
+    "Facultatif. Ton propre chiffre pour les jours avec un entraînement ou une autre activité ; les marches ne comptent pas. MuW n'en propose jamais.",
+  "Training day": "Jour d'entraînement",
+  "Mark as training day": "Marquer comme jour d'entraînement",
+  "Mark as rest day": "Marquer comme jour de repos",
+  // end of TASK-647
+  // TASK-629: «Quick add», calories without a food in the diary (texts approved 2026-12-21)
+  "Quick add": "Ajout rapide",
+  "Just the calories, no food or grams": "Juste les calories, sans aliment ni grammes",
+  "Name (optional)": "Nom (facultatif)",
+  "Calories (kcal)": "Calories (kcal)",
+  "Protein (g)": "Protéines (g)",
+  "Carbs (g)": "Glucides (g)",
+  "Fat (g)": "Lipides (g)",
+  "Optional. They count in protein, carbs and fat only if you write all three.":
+    "Facultatifs. Ils comptent dans les protéines, glucides et lipides seulement si tu remplis les trois.",
+  "Add {name}, {kcal}": "Ajouter {name}, {kcal}",
+  // end of TASK-629
+  // TASK-639 A: «My takeoffs», the star on a takeoff's card,
+  // src/takeoffs/MyTakeoffStar.tsx, TakeoffSheet.tsx (texts approved 2026-12-22)
+  "Add to my takeoffs": "Ajouter à mes décos",
+  "Remove from my takeoffs": "Retirer de mes décos",
+  "You can keep up to 10 takeoffs.": "Tu peux garder jusqu'à 10 décos.",
+  "This takeoff is no longer on OpenStreetMap.":
+    "Ce déco n'est plus sur OpenStreetMap.",
+  // end of TASK-639 A
 };

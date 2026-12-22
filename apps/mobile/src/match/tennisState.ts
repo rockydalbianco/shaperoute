@@ -5,8 +5,10 @@ import {
   type CourtMatchRequest,
   type CourtSet,
   MATCH_EVENTS_MAX,
+  type MatchPitch,
 } from "@shaperoute/shared-types";
 
+import { courtRequestPart } from "./courtMap";
 import { BEFORE_FIRST_FIX_MS, cleanName } from "./matchState";
 import { setsWon } from "./setsWon";
 
@@ -91,6 +93,13 @@ export type TennisUnderWay = {
   /** Whether the end of the recording closed the set that was on: «Keep
    * running» opens it again. */
   closedAtEnd: boolean;
+  /** The court it was played on (part J2), found at the end: absent
+   * before it was asked, null when none was found (two taps then). Never
+   * for padel. */
+  court?: MatchPitch | null;
+  /** The seconds in each zone of its heat map (part J2, courtMap.ts),
+   * worked out at the end; absent or null without a court. */
+  heat?: number[] | null;
 };
 
 /** Where the match is: before «Done», in a set, or over after the last set
@@ -479,6 +488,9 @@ export function tennisRequest(
     })),
     events,
     sets: sets.length > 0 ? sets : null,
+    // Only with one, and never for padel: the court and its heat map go
+    // together (part J2).
+    ...courtRequestPart(match.sport, match),
   };
 }
 

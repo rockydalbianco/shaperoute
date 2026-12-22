@@ -112,8 +112,10 @@ export function keepPlan(
 /** A new plan kept first in `owner`'s order (TASK-638, the user's choice of
  * 2026-12-23): «Today» follows the first plan with a workout that day, so
  * the one just saved is the one shown on its days. The owner's others move
- * down one place, keeping their order: those whose place changes wait for
- * the API again, as any change. */
+ * down one place, keeping their order, in the same write: only those whose
+ * place changes wait for the API again, and with the time of their last
+ * change, so the copy here never wins over a newer one made on another
+ * phone (the merge and the API keep the newer); the same time goes up. */
 export function keepPlanFirst(
   owner: number,
   plan: Omit<GymPlanRequest, "updated_at" | "position">,
@@ -128,7 +130,7 @@ export function keepPlanFirst(
         one.key,
         one.position === position
           ? one
-          : { ...one, position, updated_at, state: "waiting" as const },
+          : { ...one, position, state: "waiting" as const },
       ];
     }),
   );

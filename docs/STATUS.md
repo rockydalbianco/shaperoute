@@ -168,10 +168,10 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   telefono, entro 30 km, ≥ +0,5 m/s, uniti entro 150 m. Prossimo: A dopo
   #2365 in `main` (lista file al Coordinatore). File: — · `tasks/TASK-625.md`
 - **TASK-655 — Il libretto di volo: il mio obiettivo dell'anno** ·
-  precisazione di ADR-0388; parte 0 in corso: ore e/o voli scritti dal
-  pilota, una barra «32 h of 50 h»; solo telefono, per account; mai
-  proposte, promemoria o «indietro». Codice dopo 645 B e 659 sui file del
-  libretto. File: — · `tasks/TASK-655.md`
+  precisazione di ADR-0388; parte 0 chiusa il 2026-12-23 (cinque risposte,
+  testi approvati): ore e/o voli del pilota, barra nella pagina e sulla
+  scheda; solo telefono, per account; mai promemoria. Prossimo: A (file
+  nuovi); B dopo 645 B e 659 B. File: — · `tasks/TASK-655.md`
 - **TASK-600 — I piani a forme** · ADR-0466; 0, A, B, C in `main`, A sul
   server (passo 49). D (interruttore acceso + nota alla prima apertura) in
   bozza #2251: aspetta la prova dell'utente e il suo sì al Coordinatore,

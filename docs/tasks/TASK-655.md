@@ -1,12 +1,13 @@
 # TASK-655 — Il libretto di volo: il mio obiettivo dell'anno
 
-**Stato**: In corso · parte 0 (soli documenti): domande all'utente, una
-alla volta
+**Stato**: In corso · parte 0 (soli documenti) chiusa il 2026-12-23:
+cinque risposte dell'utente, testi approvati; prossima A (lista dei file
+al Coordinatore)
 **Fase**: 5 · **Branch**: `docs/TASK-655-part-0` (parte 0, senza PR: lo
 unisce il Coordinatore nel lotto dei documenti), poi
 `feat/TASK-655-<parte>-…` per ogni parte
-**ADR**: nessuna nuova · precisazione di ADR-0388 (da scrivere alla
-chiusura della parte 0, «ADR-0388, precisazione (TASK-655)»). Nessuna
+**ADR**: nessuna nuova · precisazione di ADR-0388 (vedi `DECISIONS.md`,
+«ADR-0388, precisazione (TASK-655)»). Nessuna
 migrazione, nessun server, nessun nativo.
 **Dipende da**: TASK-617 (il libretto di volo, acceso in `main`), TASK-645
 («Before MuW», B in corso), TASK-659 (la nota del volo): sui file del
@@ -142,10 +143,25 @@ non manda promemoria, non dice mai «sei indietro».
    account, mai al server, nel post, nel profilo o nel CSV; sotto il
    foglio «Written by you. Kept on this phone only.» (testo di 645); un
    telefono nuovo non lo porta con sé.
+6. **I testi** (2026-12-23): «Sì, approvo» — i 5 testi della tabella
+   sotto, nelle cinque lingue, scritti per intero nella domanda (col
+   tedesco «Mein Ziel für {year}», non «Jahresziel»).
 
-## Testi (da approvare, cinque lingue)
+## Testi (approvati dall'utente il 2026-12-23, cinque lingue)
 
-*(dopo le risposte 1–5)*
+| # | en | it | de | fr | es |
+|---|---|---|---|---|---|
+| 1 | My goal for {year} | Il mio obiettivo per il {year} | Mein Ziel für {year} | Mon objectif pour {year} | Mi objetivo para {year} |
+| 2 | Set my goal for {year} | Imposta il mio obiettivo per il {year} | Mein Ziel für {year} festlegen | Fixer mon objectif pour {year} | Fijar mi objetivo para {year} |
+| 3 | {done} h of {goal} h | {done} h di {goal} h | {done} h von {goal} h | {done} h sur {goal} h | {done} h de {goal} h |
+| 4 | {done} of {count} flight | {done} di {count} volo | {done} von {count} Flug | {done} sur {count} vol | {done} de {count} vuelo |
+| 5 | {done} of {count} flights | {done} di {count} voli | {done} von {count} Flügen | {done} sur {count} vols | {done} de {count} vuelos |
+
+Il 4 e il 5 sono le due forme di `tPlural` sul numero dell'obiettivo
+(`{count}`). Già tradotti e riusati: «Hours», «Flights» e «Written by
+you. Kept on this phone only.» (645), «Edit», «Save», «Remove»,
+«Cancel». Il «goal» di gara in volo («Goal taken») resta un testo
+diverso.
 
 ## Le parti (PR piccole, una alla volta, ognuna «#NNNN pronta <sha>»)
 

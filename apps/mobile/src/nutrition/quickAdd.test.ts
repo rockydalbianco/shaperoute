@@ -10,8 +10,13 @@ import {
   quickPortion,
   withPortionAt,
 } from "./quickAdd";
+import { QUICK_ADD_ON } from "./quickAddOn";
 
 const EMPTY = { name: "", kcal: null, proteinG: null, carbsG: null, fatG: null };
+
+test("«Quick add» is on in the app", () => {
+  expect(QUICK_ADD_ON).toBe(true);
+});
 
 test("a «Quick add» is its calories, a portion of 100 g that holds them", () => {
   const portion = quickPortion({ ...EMPTY, name: "  Pizza   out ", kcal: 850 });

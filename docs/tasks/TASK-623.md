@@ -1,6 +1,6 @@
 # TASK-623 — Il bilanciere: dischi per lato e serie di riscaldamento
 
-**Stato**: A in main e accesa (#2367 44d9fb80, accensione #2372 297bc5b4, sì dell'utente 2026-12-21); restano OTA e prova sul telefono. B divisa in B1–B3 (sotto), B1 dopo #2397 (613 A) in `main`
+**Stato**: A in main e accesa (OTA 47); B1 = #2406 pronta 8ec0a6a6 (ADR-0484, migrazione 0132), poi passo sul server col sì dell'utente; B2 dopo 633 A e 613 C; B3 accensione
 **Fase**: 0 documenti · A app (solo JS, OTA, spenta) · B contratto + server
 **Branch**: documenti su `docs/TASK-623-part-0`; A su
 `feat/TASK-623-a-plates-per-side` · numero dal Coordinatore (fork 7),
@@ -170,3 +170,11 @@ ADR (contratto `GymSet.warmup`, chi la salta).
   in `gym.ts`). Piano della parte B scritto sopra; chiesti al Coordinatore
   numero ADR e migrazione per B1. Dove si riparte: B1 da `main` quando
   #2397 è dentro, con la lista approvata.
+- 2026-12-22 — ADR-0484 e migrazione 0132 dal Coordinatore, lista di B1
+  approvata (più `gym_leaderboard.py`). B1 = #2406 «pronta» 8ec0a6a6:
+  `warmup` su `GymSet`, colonna `gym_sets.warmup`, fuori da punti e record
+  della cronologia, livelli e classifica; risposte identiche senza.
+  OTA 47 ha portato «Per side» (parte A): resta la prova sul telefono.
+  Dove si riparte: dopo #2406 in `main`, passo sul server (54) col sì
+  dell'utente al Coordinatore; B2 nell'ordine su `WorkoutScreen.tsx` /
+  `workout.ts`: 633 A → 613 C → 623 B2 → 630 B.

@@ -1228,6 +1228,16 @@ vale per uno sport di cui il server non ha il nome.
   e due i pulsanti. Per saperlo il dettaglio porta `my_invite`
   (`waiting` / `not_going` / `null`).
 
+- 2026-12-22T23:27Z: **#2471 (E4a) in main** (1b7c20f1), passo server 54. **E4c = #2497**
+  (fdd96663), pronta e armata dal Coordinatore. **E4b**: lista dei file
+  mandata al Coordinatore; file nuovi in `apps/mobile/src/outingInvites/`.
+  Trovato leggendo l'app: «Edit» di un'uscita pretende la meta
+  (`GroupRunForm.tsx`), la meta vuota lascia una riga vuota (`GroupRunPage`,
+  `GroupRunsRow`, `ProfileGroupRuns`), e al limite di 20 inviti
+  `tooManyTries` direbbe «Wait 1380 minutes»: serve un testo suo, da
+  approvare in cinque lingue. `GET /conversations/{id}/messages` dà lo
+  `state` senza segnare i messaggi come letti.
+
 ## Esito
 
 *(a fine task)*

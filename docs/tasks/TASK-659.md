@@ -53,6 +53,21 @@ Condizioni del Coordinatore sulla parte 0 (2026-12-23, con l'ok al piano):
 - **(c)** se la nota diventa una riga della privacy, va in coda dopo 648
   e 656.
 
+Condizioni del Coordinatore sul codice (2026-12-23, con l'ok alle liste
+A e B; A subito, B dopo «#2419 in main»; `phoneOwners.ts` dopo #2407 di
+634; i18n in coda parallela, blocco «TASK-659 B» subito dopo
+`// end of TASK-622 A`):
+
+1. la nota segue l'attività: cancellata l'attività, cancellata la nota;
+   uscita dall'account, sparisce con la regola di `phoneOwners`, provata;
+2. nel CSV la nota passa dallo stesso trattamento anti-formule e a capo
+   delle altre celle di testo libero;
+3. i 280 caratteri si contano come li vede l'utente (un'emoji = uno), non
+   in unità UTF-16;
+4. la nota non parte mai verso il server: provato sul corpo della
+   richiesta di pubblicazione;
+5. sulla scheda di fine volo la tastiera non copre «Save».
+
 ## Cosa c'è già (letto nel codice, `main` db2e7545)
 
 - **La scheda di fine volo** (`air/FlightFinishCard.tsx`): numeri, parti

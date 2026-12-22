@@ -441,6 +441,18 @@ contratto della tessera dei messaggi non ha la sorgente `prevention`),
 privacy P4 (PR sua a «privacy tuo»), limite sul PUT. Poi: dopo «#2421 in
 main» un merge di main → CI → «pronta»; mai vista su un dispositivo.
 
+**Privacy (2026-12-24)**: PR #2494 (`docs/TASK-634-privacy-prevention`,
+905519f7): P4 nelle cinque lingue dopo il paragrafo delle routine di
+stretching, sito rigenerato, data al 24 dicembre. «Pronta» al verde.
+
+**E (2026-12-24)**: l'utente ha scritto «vai avanti con la parte E». PR
+#2495 in bozza (`feat/TASK-634-e-switch-on`, 98f53a99, sopra #2490):
+una riga, `PREVENTION_ON = true`, e le prove. **Ultima della catena**,
+con cinque caselle nel corpo: passo 54 + #2421 e #2403 in main; #2490 in
+main; privacy viva (#2494); foto viste dall'utente (routine intera e con
+uno «Skip», chiaro e scuro); sì dell'utente e OTA. Aperta con l'utente la
+scelta: accendere con le figure di oggi o aspettare lo stile unico (677).
+
 **D, da chiudere prima dell'accensione (Coordinatore, 2026-12-24)**:
 1. *Post di «Prevenzione» mandato in un messaggio.* Oggi: il server
    (`messages.py`) mette `source` solo per piano, routine e ricetta; per

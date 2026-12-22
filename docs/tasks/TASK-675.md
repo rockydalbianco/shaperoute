@@ -204,11 +204,14 @@ approvato (Coordinatore, 2026-12-23), ma quel file è nella bozza #2341
 Alla domanda «tengo leggibile la frase che spiega perché è spenta?» l'utente
 ha risposto **«Sì, leggibile»**. In `imports/HealthWorkoutList.tsx` si attenuano
 il titolo e i dati dell'allenamento, non la frase «No route in Apple Health».
-La fa #2341 (TASK-621 B), che riscrive già quella riga; fino ad allora la riga
-è attenuata tutta (0.5).
+La riga resta `disabled` e VoiceOver ne legge ancora tutte le parole. Fatta in
+#2482 (ramo `fix/TASK-675-health-row-reason`, solo quel file e la sua prova), su
+indicazione del Coordinatore, perché la bozza #2341 (TASK-621 B) non entra prima
+dell'OTA 49: chi la riprende unisce main e tiene questa scelta.
 
 ## Resta
 
-- La riga di Salute, in #2341.
+- Il merge di #2482 e una foto di controllo della riga di Salute al prossimo
+  turno di simulatore (non blocca).
 - I sette commenti falsi su `Tap` e quello di `PillButton.tsx`: pulizia
   senza effetto visibile, quando un task tocca quei file.

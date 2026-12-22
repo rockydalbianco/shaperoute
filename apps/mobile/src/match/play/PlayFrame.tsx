@@ -95,6 +95,7 @@ export function PlayFrame({
               style={styles.topNumber}
               maxFontSizeMultiplier={PLAY_TEXT_GROWS}
               numberOfLines={1}
+              adjustsFontSizeToFit
               accessibilityLabel={`${bpm} bpm`}
               testID="play-heart"
             >

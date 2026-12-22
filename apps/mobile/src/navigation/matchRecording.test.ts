@@ -120,7 +120,7 @@ test("taken up again after the app was closed, it still does not pause", async (
 test.each([
   ["tennis", false],
   ["padel", false],
-  ["running", true],
+  ["run", true],
   ["football", false],
   ["futsal", false],
   ["basketball", false],

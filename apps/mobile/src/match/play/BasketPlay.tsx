@@ -121,7 +121,7 @@ export function BasketPlay({
       />
       <PlayUndo
         onPress={() => update(basketPlayUndo)}
-        disabled={paused || !canUndo(match)}
+        disabled={paused || !canUndo(match, match.quarters)}
         whistle={
           whistle === null
             ? undefined

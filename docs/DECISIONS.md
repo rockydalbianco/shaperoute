@@ -755,6 +755,7 @@ lasciando le righe d'indice.
 - ADR-0486 — La pagina Live col video (TASK-667): il video in diretta vive sempre su una piattaforma esterna (YouTube, Twitch) e MuW non lo riceve, non lo distribuisce e non lo conserva; si può aggiungere alla live di ogni sport, non solo alle partite, e si guarda in alto nella pagina Live col lettore ufficiale, coi dati e la chat sotto e mai niente sopra il lettore; lo vede chi può già aprire la live, mai gli sconosciuti della mappa; lo aggiunge solo chi ha dato la conferma dei 18 anni; nella chat scrive solo chi ti segue, gli sconosciuti restano ai tifi pronti; cambia in parte ADR-0469 (scelte 2 e 3) e ADR-0456, è la regola citata da 593 A e 663 D · 2026-12-22 · Accettata
 - ADR-0388, precisazione (TASK-645) — I voli di prima di MuW nel libretto: voli e ore scritti dal pilota (un totale, niente distanza né vela) in un file per account sul telefono (`logbook-before.json`, `ownedKept`), mai al server; sommati solo in «In total» con la riga «incl. … before MuW», mai nell'anno, nelle vele o nei decolli; una riga «Before MuW» in cima al CSV; interruttore spento · 2026-12-22 · Attiva
 - ADR-0388, precisazione (TASK-655) — L'obiettivo dell'anno nel libretto: ore e/o voli (interi 1–9999) scritti dal pilota per un anno solare in un file per account sul telefono (`logbook-goal.json`, `ownedKept`), mai al server, nel post o nel CSV; la barra conta i soli voli di «This year» (mai «Before MuW»), piena oltre l'obiettivo; il nuovo anno parte senza; mai proposte, promemoria o «indietro»; interruttore spento · 2026-12-23 · Attiva
+- ADR-0388, precisazione (TASK-659) — La nota del volo: al più 280 caratteri scritti dal pilota a fine volo (anche prima di «Save») o nella scheda del volo in «My activities», agganciati alla chiave del volo in un file per account sul telefono (`flight-notes.json`, `ownedKept`), mai al server né nel post (provato da un test); ottava colonna «Notes» del CSV del libretto, con l'avviso sopra «Export CSV»; interruttore spento · 2026-12-23 · Attiva
 
 ## Voci nuove
 
@@ -15810,3 +15811,39 @@ categoria contano le ore totali.
 nessuna riga di privacy (il dato non lascia il telefono se non nel CSV
 che manda l'utente); cambiando telefono il numero si riscrive. Un OTA
 dopo l'accensione.
+
+## ADR-0388, precisazione (TASK-659) — La nota del volo, solo sul telefono
+
+**Stato**: Attiva · 2026-12-23 · TASK-659. Nessuna ADR nuova. Le scelte di
+prodotto (lunghezza, dove si scrive, mai nel post, la colonna del CSV, i
+testi) sono **dell'utente**, in `tasks/TASK-659.md`; il resto è **deciso
+dall'agente su delega dell'utente**, con le condizioni del Coordinatore.
+
+**Contesto**: il libretto di carta ha la colonna «note» (condizioni,
+esercizi, incidenti) e le scuole la chiedono; il libretto di MuW
+(precisazione TASK-617) e il suo CSV di sette colonne non hanno note.
+
+**Decisione**:
+- La nota è testo libero, al più 280 caratteri, su più righe; vuota =
+  nessuna nota. Sta in `flight-notes.json` dell'account (`ownedKept`,
+  ADR-0446; una riga in `account/phoneOwners.ts`) come `{ [key]: { text,
+  atMs } }`, al più 5000 note; un file illeggibile vale «nessuna nota».
+- La chiave è `activityKey` del primo punto, uguale prima e dopo «Save»:
+  la nota si scrive nella scheda di fine volo e si corregge nella scheda
+  del volo in «My activities» (voli importati compresi). Le note senza
+  volo più vecchie di 7 giorni si tolgono quando il libretto ha la lista
+  intera.
+- Mai al server, mai nel post: un test lo prova (il testo è libero e può
+  nominare persone o luoghi).
+- Nel CSV l'ottava colonna «Notes» in fondo; a capo → spazi; virgolette e
+  protezione dalle formule come le altre colonne; vuota nella riga «Before
+  MuW» (TASK-645). Con almeno una nota, sopra «Export CSV» la riga «Your
+  flight notes are in the file.»: chi riceve il file le legge.
+- Dietro `FLIGHT_NOTE_ON = false` in un file nuovo; l'accensione col sì
+  dell'utente.
+
+**Conseguenze**: nessun server, nessuna migrazione, nessun nativo,
+nessuna riga di privacy (la nota lascia il telefono solo nel CSV che manda
+l'utente); cambiando telefono le note non vengono con sé. Il codice sui
+file del libretto e del CSV va dopo 645 B; sulla scheda di fine volo prima
+di 665. Un OTA dopo l'accensione.

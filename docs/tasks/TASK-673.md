@@ -1,15 +1,17 @@
 # TASK-673 — Il ciclo, la gravidanza e la crescita del bambino
 
-**Stato**: Parte 0 aperta (2026-12-22) — solo documenti, domande
-all'utente una alla volta. Nessun codice, nessuna lista di file.
+**Stato**: Parte 0 chiusa per la parte A il 2026-12-23 (scelte 1–11, 54
+testi e righe di privacy approvati dall'utente). Nessun codice ancora:
+parte in un contesto nuovo, al via del Coordinatore sulla lista dei
+file. B e C hanno le loro domande, da fare quando tocca a loro.
 **Origine**: richiesta diretta dell'utente, 2026-12-22: «aggiungi anche la
 sezione track my cycle nell'app per le ragazze, dammi tu idee, e anche
 gravidanza: allenamenti appositi per gravidanza, tips, food, qualcosa di
 utile; registra anche il bambino nell'app appuntando quanto cresce (kg,
 misurazioni corporee, bicipite, altezza…)».
 **Filone**: Allenamento / Alimentazione.
-**ADR**: ADR-0491, riservata. Si scrive quando la parte 0 ha fissato dove
-stanno i dati e come si cancellano.
+**ADR**: ADR-0491, scritta il 2026-12-23 per la parte A (`DECISIONS.md`).
+Gravidanza e bambino avranno le loro precisazioni.
 **Migrazione**: nessuna. È un vincolo, non una comodità (vedi «Regole»).
 **Numero**: dal Coordinatore (fork 7), 2026-12-22.
 
@@ -458,7 +460,7 @@ blocco (46 è il motivo mostrato dal telefono, 48 se il telefono non ha
 un codice); 49 la frase nativa di Face ID; 50–53 in fondo alla pagina;
 54 in fondo alla pagina, sotto le stime.
 
-### Righe di privacy della parte A (proposta, in attesa del sì)
+### Righe di privacy della parte A (approvate dall'utente il 2026-12-23, «Sì, approvo»)
 
 Una sezione nuova «My cycle» nell'informativa
 (`apps/mobile/src/about/content/{en,it,de,fr,es}.ts`), più sei parole
@@ -532,14 +534,69 @@ dati di questo task non ci entrano).
 Privacy: righe nuove nell'informativa prima di ogni accensione; il turno
 lo dà il Coordinatore (coda al 2026-12-22: 635 → 648 → 656).
 
+## Parte A — pezzi e file toccati (proposta al Coordinatore, 2026-12-23)
+
+Tutto dietro `CYCLE_ON = false`; la fascia dei giorni fertili dietro un
+secondo interruttore, `FERTILE_DAYS_ON = false`. I file nuovi stanno
+sotto `apps/mobile/src/cycle/` salvo dove detto, e i loro nomi sono
+indicativi. I file esistenti si toccano solo al turno che dà il
+Coordinatore.
+
+- **A1 — registro e stime, senza schermo.** Nuovi:
+  `cycle/cycleSwitch.ts`, `cycle/cycleLog.ts` (giorni, flusso, sintomi,
+  nota; `ownedFile`), `cycle/cycleSettings.ts`, `cycle/estimates.ts`
+  (funzioni pure) e i loro test. Esistenti: `account/phoneOwners.ts`
+  (+ test).
+- **A2 — la pagina.** Nuovi: `cycle/CyclePage.tsx`,
+  `cycle/CycleFirstTime.tsx`, `cycle/CycleCalendar.tsx`,
+  `cycle/DayLogSheet.tsx`, `cycle/cycleTexts.ts`,
+  `settings/CycleSetting.tsx`, la rotta in `apps/mobile/app/`.
+  Esistenti: `profile/SettingsPage.tsx` (coda delle voci delle
+  impostazioni), `i18n/{it,de,fr,es}.ts` (righe 1–34 e 50–54).
+- **A3 — i legami con l'allenamento.** Esistenti:
+  `trainingmode/TrainingTodayPage.tsx` (riga «Day n · phase»);
+  `readiness/readinessScore.ts`, `readinessData.ts`, `useReadiness.ts`,
+  `readinessTexts.ts` (+ test) per i sintomi di oggi;
+  `activities/ActivityRow.tsx` (etichetta della fase; dopo #2425 di
+  TASK-670); `i18n/*` (righe 35–37).
+- **A4 — il promemoria.** Nuovo: `cycle/periodReminder.ts` (modello
+  `readiness/morningReady.ts`) + test; `i18n/*` (righe 38–40). Se il
+  tocco sulla notifica passa da un file condiviso, si chiede prima.
+- **A5 — PR «nativa» in bozza**, fino al taglio dopo la 1.3.0.
+  `apps/mobile/app.json` e `apps/mobile/locales/{en,it,de,fr,es}.json`
+  (frase di Salute, frase di Face ID); `src/health/nativeConfig.test.ts`
+  e, solo se quel test le vuole uguali, `src/watch/watchTexts.ts` e
+  `targets/watch/`; `apps/mobile/package.json` e il lockfile
+  (`expo-local-authentication`); l'esclusione dal backup (un plugin di
+  configurazione nuovo; Android: regole di backup). Nuovi in JS:
+  `cycle/healthPeriod.ts` (modello `health/appleSleep.ts`),
+  `cycle/sectionLock.ts`, `cycle/LockedSection.tsx`; `i18n/*` (righe
+  41–48).
+- **A6 — privacy e accensione.** `about/content/{en,it,de,fr,es}.ts` al
+  turno privacy (P1–P5, con la data); foto al simulatore → sì
+  dell'utente → `CYCLE_ON = true` in una PR a parte, solo sulla build
+  nativa che ha A5 e dopo la prova sul telefono che i file restano
+  fuori dal backup. `FERTILE_DAYS_ON` solo con la risposta del
+  consulente e un altro sì dell'utente.
+
+## Dove si riparte
+
+Parte 0 chiusa per A il 2026-12-23. Il codice parte in un contesto
+nuovo, da questo file, al via del Coordinatore e con la sua risposta
+sulla lista qui sopra: prima A1. I testi approvati sono le tabelle
+1–54 e P1–P5 di questo file: si copiano da lì, senza cambiarli. Prima
+di B e di C si fanno all'utente le loro domande, una alla volta.
+
 ## Cosa resta
 
-- PR «nativa» in bozza di questa sessione: la frase di Salute
-  (approvata) e `expo-local-authentication` con la frase di Face ID
-  (cinque lingue, da approvare); bozza fino al taglio dopo la 1.3.0.
-- Testi e privacy in cinque lingue, da far approvare.
-- Prima di accendere la fascia dei giorni fertili: la risposta del
-  consulente alla richiesta di parere (la manda l'utente).
-- I fatti da verificare 1, 2, 5 e 6, poi ADR-0491 e la lista dei file di A
-  al Coordinatore.
-- Nessun codice prima di allora.
+- Il via del Coordinatore sulla lista dei file di A, poi A1–A6.
+- L'utente manda la richiesta di parere
+  (`out/TASK-673/richiesta-parere-giorni-fertili.md`, cartella
+  principale, fuori da git); la risposta decide `FERTILE_DAYS_ON` e può
+  chiedere ritocchi alle righe di privacy.
+- Prima dell'accensione di A, col Coordinatore: la dichiarazione
+  «Health apps» di Google Play (voce «Period Tracking») e la riga «non
+  è un dispositivo medico» nella scheda dello store, col testo da far
+  approvare all'utente. Le etichette privacy di Apple non cambiano
+  (dati solo sul telefono).
+- B e C: le loro domande; prima di C la licenza delle tabelle dell'OMS.

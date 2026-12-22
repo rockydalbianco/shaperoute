@@ -742,6 +742,7 @@ lasciando le righe d'indice.
 - ADR-0483 — Superserie e circuiti nelle schede della palestra (TASK-613): `GymPlanItem.group` (`n`, `kind` superset 2–3 o circuit 3–10 esercizi consecutivi, stessi `sets` = giri, `change_s` solo del circuito, `rest_s` a fine giro), uguale su ogni voce del gruppo; nelle voci JSONB già esistenti, nessuna migrazione; il server lo accetta prima che l'app lo mandi; un'app di prima lo ignora e fa gli esercizi in ordine; serie inviate invariate (nessun segno nello storico); l'orologio telecomando e da solo al taglio nativo · 2026-12-21 · Accettata
 - ADR-0481 — «Prevenzione» (TASK-634): cinque routine per zona (spalla, ginocchio, schiena bassa, caviglia, anca) definite nell'app sul motore dello stretching, scheda di consigli fissa con la riga «senti un medico o un fisioterapista»; `shoulder_internal_rotation` e `shoulder_external_rotation` nel catalogo palestra (server prima dell'OTA); la routine finita è un tipo di post nuovo (migrazione 0131), «Post to Feed» acceso di partenza, senza post resta solo sul telefono; spento di default · 2026-12-21 · Accettata
 - ADR-0482 — Gli allenamenti nel calendario del telefono (TASK-635): `expo-calendar`, un calendario proprio «MuW» e solo quello, a senso unico da MuW al calendario; giorni dei piani «tutto il giorno» per tutta la durata, attività fatte con ora vera, storico intero a richiesta; mappa evento↔origine in un file per account sul telefono, nessun server; bozza fino al taglio nativo · 2026-12-21 · Accettata
+- ADR-0491 — «My cycle» (TASK-673, parte A): il ciclo solo sul telefono, per account, in file `ownedFile` esclusi dal backup con un pezzo nativo; riga nelle Impostazioni spenta per tutti, nessuna domanda sul sesso; stime da regole fisse in funzioni pure (media degli ultimi 6 cicli, ovulazione = prossimo ciclo − 14 giorni, giorni fertili = 5 giorni prima e quel giorno); `CYCLE_ON` e `FERTILE_DAYS_ON` separati, la fascia spenta fino al parere sui dispositivi medici; sintomi di oggi in «Ready today?», la fase mai nel verdetto; promemoria locale che non nomina il ciclo; Apple Salute in sola lettura e blocco con `expo-local-authentication`, con la build nativa dopo la 1.3.0; nessun server, nessuna migrazione · 2026-12-23 · Accettata
 
 ## Voci nuove
 
@@ -15048,3 +15049,91 @@ prima della società).
 **Conseguenze**: una migrazione e un passo del server col sì dell'utente;
 pochi ganci in `group_runs.py` dopo 610 B2, 612 B e 616 B; un OTA per
 l'app; un paragrafo nuovo dell'informativa nelle cinque lingue.
+
+## ADR-0491 — «My cycle»: il ciclo solo sul telefono e fuori dal backup, stime da regole fisse, giorni fertili dietro un interruttore a parte
+
+**Stato**: Accettata · 2026-12-23 · TASK-673, parte A. Numero dal
+Coordinatore (fork 7). Scelte di prodotto dell'utente 1–11, 54 testi e
+righe di privacy del 2026-12-23 (`tasks/TASK-673.md`); il resto deciso
+dall'agente su delega dell'utente. Gravidanza (B) e bambino (C) avranno
+le loro precisazioni.
+
+**Contesto**: l'utente vuole una sezione per seguire il ciclo accanto
+all'allenamento. Sono i dati più delicati che MuW abbia mai tenuto.
+L'app non chiede il sesso a nessuno, non ha un blocco di sezione e
+legge già Apple Salute per battito, sonno e allenamenti.
+
+**Decisione**:
+- **Dove stanno i dati**: solo sul telefono, per account, in file
+  `ownedFile` nuovi (il registro dei giorni e le impostazioni della
+  sezione), elencati in `account/phoneOwners.ts`. Mai al server, all'AI,
+  nel Feed, nei post, nelle immagini condivise, nelle esportazioni (648,
+  574), nei log o nella pubblicità. Nessuna migrazione, nessuna rotta.
+- **Fuori dal backup del telefono** (scelta 10): i file della sezione
+  stanno in una cartella a sé, esclusa dal backup con un pezzo nativo
+  (iOS: la cartella segnata come esclusa dal backup; Android: le regole
+  di backup dell'app). Il come si verifica nella PR nativa. La sezione
+  non si accende finché una prova sul telefono non lo conferma, perché
+  l'informativa lo promette. Pesate e misure di oggi restano come sono.
+- **La accende l'utente**: una riga nelle Impostazioni, spenta per
+  tutti, senza domanda sul sesso; serve un account, quindi 16 anni.
+  Spegnere nasconde la sezione e tiene i dati; «Delete all my cycle
+  data» li toglie, e vanno via anche con l'eliminazione dell'account.
+- **Stime da regole fisse, sul telefono, in funzioni pure**: il prossimo
+  ciclo dalla media degli ultimi cicli interi (al massimo 6; 28 giorni
+  finché non ce ne sono due); un intervallo al posto della data quando
+  fra il più corto e il più lungo ci sono più di 3 giorni; i cicli sotto
+  i 15 o sopra i 60 giorni restano fuori dalla media (probabile giorno
+  non segnato: è una guardia del calcolo, non un giudizio medico).
+  Ovulazione stimata = prossimo ciclo stimato − 14 giorni; giorni
+  fertili stimati = i cinque giorni prima e quel giorno. Fasi:
+  mestruazioni (i giorni segnati; senza la fine, la media delle sue
+  durate, 5 giorni finché non ce ne sono), follicolare, ovulazione (il
+  giorno stimato), luteale. Nessun sensore, nessuna misura, nessuna AI.
+- **Due interruttori**: `CYCLE_ON` per la sezione e `FERTILE_DAYS_ON`
+  per la sola fascia dei giorni fertili, che resta spenta finché un
+  consulente non ha risposto sulla regola dei dispositivi medici
+  (regolamento UE 2017/745) e l'utente non ha detto sì.
+- **Avviso**: una schermata alla prima accensione con «I understand»,
+  senza la quale ovulazione e giorni fertili non si mostrano; una frase
+  fissa sotto il calendario; mai parole da contraccettivo o da aiuto al
+  concepimento.
+- **Legami con l'allenamento, tutti sul telefono**: la riga «Day n ·
+  phase» in «Today»; i sintomi segnati oggi tolgono punti in «Ready
+  today?» come gli altri fattori (quanti: in A3, con i test), la fase
+  da sola no; l'etichetta della fase sugli allenamenti, visibile solo a
+  lei. «Ready today?» non manda nulla al server (verificato).
+- **Promemoria**: una notifica locale (`expo-notifications`) due giorni
+  prima della data stimata, spenta finché non la accende lei; il testo
+  non nomina il ciclo.
+- **Apple Salute, sola lettura**: i giorni di mestruazioni, chiesti a
+  parte da battito e sonno e solo quando lei accende quell'interruttore;
+  nessuna scrittura. Serve una frase in più in
+  `NSHealthShareUsageDescription`: nativo. Health Connect più avanti.
+- **Blocco**: `expo-local-authentication` (dipendenza nativa nuova, sì
+  dell'utente) con volto, impronta o codice del telefono; la frase di
+  Face ID è generica («the sections you chose to lock») e vale anche
+  per B e C.
+- **Build**: la prima versione esce con la build nativa successiva alla
+  1.3.0 (risposta del Coordinatore): lì entrano la frase di Salute, il
+  blocco e l'esclusione dal backup. Il resto si scrive prima, spento.
+
+**Alternative scartate**: tenere i dati anche sul server per non perderli
+al cambio di telefono (li espone a noi e ai backup del server; l'utente
+ha scelto il telefono); lasciarli nel backup del telefono come pesate e
+misure (finiscono in iCloud o Google, e la regola 5.1.3 di Apple vieta i
+dati di salute personali in iCloud senza distinguere il backup);
+chiedere il sesso o proporre la sezione a chi lo ha indicato (l'app non
+lo sa e non lo chiede); far pesare la fase sul verdetto di «Ready
+today?» (una stima che cambierebbe un consiglio); stime con un modello o
+con l'AI; scrivere in Apple Salute; mettere la frase di Salute nella
+1.3.0 (direbbe a tutti di una funzione che non c'è ancora); togliere la
+fascia dei giorni fertili (l'utente la vuole: resta dietro il suo
+interruttore).
+
+**Conseguenze**: chi cambia o perde il telefono perde sintomi e note (i
+giorni tornano da Salute, se sono lì); un file di esportazione fatto da
+lei è un lavoro a parte, più avanti. Una PR nativa in bozza fino al
+taglio dopo la 1.3.0; cinque paragrafi nuovi dell'informativa nelle
+cinque lingue prima dell'accensione; alla prima accensione la
+dichiarazione «Health apps» di Google Play da aggiornare.

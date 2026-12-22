@@ -15054,7 +15054,8 @@ l'app; un paragrafo nuovo dell'informativa nelle cinque lingue.
 
 **Stato**: Accettata · 2026-12-22 · TASK-669. Numero dal Coordinatore
 (fork 7, 2026-12-22). Scelte di prodotto dell'utente 1–8 e testi
-approvati il 2026-12-22 (`tasks/TASK-669.md`); il resto deciso
+approvati il 2026-12-22, la 9 il 2026-12-23 (`tasks/TASK-669.md`); il
+resto deciso
 dall'agente su delega dell'utente.
 
 **Contesto**: un allenamento in palestra condivide solo il riquadro
@@ -15093,6 +15094,11 @@ metterlo su Instagram con tutte le varie animazioni».
   `font` di `theme/tokens.ts` senza riscriverne il peso, alone con
   `tintOver` e `HERO_HALO_SHARE`. Nessun colore e nessun peso scritti a
   mano, nemmeno nelle prove.
+- **I colori dei dati sono quelli del Feed** (scelta 9 dell'utente,
+  2026-12-23, «Sì, come il Feed»): muscoli nel token `muscle`, tempo
+  `readiness.easy`, chili `readiness.train`, battito `readiness.heart`,
+  energia `energy`. Il bozzetto aveva muscoli e chili gialli e il tempo
+  bianco: la scheda segue il post, non il bozzetto.
 - **Testi**: due nuovi, i nomi dei formati con le parole di Instagram
   (Post / Post / Beitrag / Publication / Publicación; Story / Storia /
   Story / Story / Historia). «Post» si scrive `t("Post@@format")`, perché
@@ -15108,6 +15114,8 @@ sa mostrare una foto, si toccherebbe anche il video della corsa); 10 s
 coi brani accorciati; riusare `GymFeedSummary.tsx` (è del Feed, si muove
 con le sue righe e cambia col rinnovo grafico); numeri gialli e bianchi
 (scelta di prodotto non chiesta, il bozzetto approvato li ha colorati);
+i muscoli e i chili gialli e il tempo bianco del bozzetto (l'utente ha
+scelto i colori del Feed, scelta 9);
 musica di terzi (licenze e Content ID); tenere «New level» sulla scheda
 (il post non lo mostra più).
 

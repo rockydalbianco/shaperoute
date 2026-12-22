@@ -1,8 +1,9 @@
 # TASK-669 — La palestra condivisa come il post di MuW: immagine «Post» e «Story», video animato
 
 **Stato**: In corso · parte 0 chiusa il 2026-12-22 (le scelte e i testi
-approvati dall'utente, qui sotto; la 8 è arrivata dalla parte A1); A1 in
-corso, spenta
+approvati dall'utente, qui sotto; la 8 e la 9 sono arrivate dalla parte
+A1); A1 = PR #2450 «pronta» il 2026-12-23 (94f9737c, spenta, il merge è
+del Coordinatore); poi la lista di A2 e le foto di A3
 **Fase**: 5 · **Filone**: Allenamento, chiesto direttamente dall'utente il
 2026-12-22
 **Branch**: `docs/TASK-669-part-0` (spinto senza PR, nel lotto del
@@ -141,8 +142,23 @@ vorrei metterlo su Instagram con tutte le varie animazioni».
    «Sì, toglilo».** Scartata: tenerla (una richiesta in più all'API, e la
    scheda mostrerebbe una cosa che il post non mostra).
 
-Le domande della parte 0 sono finite il 2026-12-22; la 8 corregge il
-bozzetto della 2 su questo solo punto.
+9. **I colori dei dati.** Arrivata dalla parte A1 (2026-12-23): la scheda
+   costruita (#2450) prende i colori dei dati dal Feed, mentre il
+   bozzetto della scelta 2 su tre punti non lo seguiva: muscoli allenati
+   gialli (nel Feed rosa, token `muscle`), tempo bianco (nel Feed
+   arancione, `readiness.easy`), chili gialli (nel Feed verdi,
+   `readiness.train`). Energia e battito sono uguali nei due. Proposta:
+   tenere i colori del Feed, così il post e l'immagine condivisa restano
+   uguali («come da post di MuW»). **Risposta (2026-12-23): «Sì, come il
+   Feed».** Scartata: i colori del bozzetto (la scheda sarebbe diversa
+   dal post, e lo stesso cambio andrebbe valutato nel Feed con la
+   sessione di TASK-666). Il bozzetto ha ora in alto un selettore fra i
+   due aspetti, e parte da quello del Feed. Letta dall'agente: vale anche
+   per il video della parte B, che è la stessa scheda che si costruisce;
+   se la scena non può tenere questi colori, lo si dice all'utente prima.
+
+Le domande della parte 0 sono finite il 2026-12-22; la 8 e la 9 correggono
+il bozzetto della 2, ciascuna su un solo punto.
 
 ## Le parti
 
@@ -154,14 +170,19 @@ codice. I percorsi sono sotto `apps/mobile/src/`.
   condivisione, la scheda sulla tavolozza scura, la scheda corta con gli
   esercizi nascosti. Senza foto. Dietro `GYM_SHARE_CARD_ON` spento:
   spento, la condivisione è quella di oggi.
-  - nuovi: `gym/gymShareOn.ts`, `gym/gymShareCard.ts` (cosa mostra la
-    scheda, sole funzioni) e `gym/gymShareCard.test.ts`,
+  - nuovi: `gym/gymShareOn.ts`, `gym/gymShareModel.ts` (cosa mostra la
+    scheda, sole funzioni; nella lista era `gymShareCard.ts`, vedi la
+    decisione 15) e `gym/gymShareModel.test.ts`,
     `gym/GymShareCard.tsx` e `gym/GymShareCard.test.tsx`,
     `share/SharePostGym.test.tsx`;
   - esistenti: `gym/GymSharePicture.tsx`, `share/SharePost.tsx`,
     `share/editor/shareEditor.ts`, `share/editor/shareEditor.test.ts`, e
     al turno dei testi `i18n/it.ts`, `i18n/de.ts`, `i18n/fr.ts`,
     `i18n/es.ts` (due chiavi).
+  - **stato (2026-12-23)**: PR #2450, due commit (65aa8672 la scheda,
+    94f9737c i due testi nelle quattro tabelle al turno dei testi), CI
+    verde, «#2450 pronta 94f9737c» mandato al Coordinatore, che fa il
+    merge. Interruttore spento. Nessuna prova sul simulatore: è di A3.
 - **A2 — la foto nella «Story».** La prima foto del post in alto,
   «Change photo» e «Add photo» dal telefono.
   - nuovi: `gym/gymSharePhoto.ts` (da dove viene la prima foto) e
@@ -172,7 +193,11 @@ codice. I percorsi sono sotto `apps/mobile/src/`.
     `social/pickDrawingPhoto.ts`.
 - **A3 — le foto dell'app e l'accensione.** Le foto delle schermate col
   turno del simulatore dal Coordinatore, il sì dell'utente, poi
-  `gym/gymShareOn.ts` acceso e l'OTA del Coordinatore.
+  `gym/gymShareOn.ts` acceso e l'OTA del Coordinatore. Da guardare nelle
+  foto: la nitidezza dell'immagine su uno schermo a 2 pixel per punto e
+  su Android (lì la scheda è scalata dentro la foto, decisione 14) e
+  quante righe di esercizi stanno su «Post» (decisione 11). I colori no:
+  sono decisi (scelta 9).
 - **B1 — la scena del video, spenta.** Un file nuovo di sole funzioni,
   `gym/gymVideo.ts` con `gym/gymVideo.test.ts`: la `VideoScene` di 12 s
   (apertura col cuore e il titolo, i muscoli che si accendono, i numeri
@@ -291,3 +316,41 @@ Vanno qui e nell'ADR-0487.
 8. Il video è una `VideoScene` fatta in un file di sole funzioni, come
    `stretch/routineVideo.ts`, e dura `VIDEO_SECONDS` (12 s): la pagina
    nascosta e il video della corsa non si toccano.
+
+Dalla parte A1 (PR #2450, 2026-12-23), prese dalla sessione che l'ha
+scritta:
+
+9. **Mai più del post**: il battito è sulla scheda solo quando chi l'ha
+   fatto lo mostra nel post (`heart_shown`); finché l'API non ha detto
+   cosa mostra il post (caricamento, senza rete) la scheda ha il tempo
+   soltanto.
+10. **L'energia** è il numero del proprietario come glielo dà il Feed
+    (`gymPostEnergy`): dal battito quando il corpo lo permette, se no
+    dalle serie.
+11. **Una riga per esercizio** (il Feed elenca ogni serie): il numero di
+    serie e la serie migliore, segnata come nel Feed (non quando la serie
+    è una sola). Tre esercizi su «Post», cinque su «Story», poi
+    «+ n more». Il bozzetto, tolto «New level», ne mostra quattro su
+    «Post»: si guarda nelle foto di A3.
+12. **Il titolo** è quello del post; senza titolo la scheda dice «Gym».
+    Il «Run» generico che «My activities» passa a un allenamento senza
+    titolo né luogo non si mostra.
+13. **Immagine fissa**: le parole non crescono con la dimensione del
+    testo del telefono.
+14. **La misura della foto sta nel layout**: la View fotografata è stesa
+    a `1080 / PixelRatio` punti in `gym/GymSharePicture.tsx`, la scheda è
+    disegnata larga 360 pt e scalata (scala 1 con tre pixel per punto).
+    Esce 1080 × 1350 e 1080 × 1920 su ogni telefono senza toccare
+    `share/sharePicture.ts`, che il Coordinatore aveva liberato e che non
+    serve più.
+15. **Il file del modello** è `gym/gymShareModel.ts`, non
+    `gym/gymShareCard.ts`: su un disco che non distingue le maiuscole era
+    per jest lo stesso nome di `GymShareCard.tsx`. Rettifica della lista
+    approvata dal Coordinatore, come riporta la sessione di A1.
+16. **Gli otto blocchi del corpo** sono copiati in `GymShareCard.tsx`:
+    `gym/MuscleMap.tsx` non si tocca. Una prova disegna il corpo della
+    guida e quello della scheda alla stessa altezza e li tiene uguali
+    blocco per blocco. Un `export` in `MuscleMap.tsx` toglierebbe la
+    copia: un seguito, se serve.
+17. **Senza account sul telefono** non c'è un nome da scrivere: resta il
+    riquadro, come prima.

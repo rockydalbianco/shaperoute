@@ -5599,6 +5599,10 @@ export const IT: Table = {
   "Publish a full round of 18 holes in fewer than 90 strokes.":
     "Pubblica un giro intero di 18 buche in meno di 90 colpi.",
   // end of TASK-552 G5
+  // TASK-638 A: «Save as plan» at the end of a free workout (approved 2026-12-22)
+  "Save as plan": "Salva come piano",
+  "Workout {date}": "Allenamento del {date}",
+  // end of TASK-638 A
   // TASK-625 B: «My thermals» on the flight map, src/air/FlightMap.tsx,
   // useMyThermals.ts (texts approved 2026-12-21)
   "Show my thermals": "Mostra le mie termiche",
@@ -5655,8 +5659,24 @@ export const IT: Table = {
   "Mark as training day": "Segna come giorno di allenamento",
   "Mark as rest day": "Segna come giorno di riposo",
   // end of TASK-647
-  // TASK-638 A: «Save as plan» at the end of a free workout (approved 2026-12-22)
-  "Save as plan": "Salva come piano",
-  "Workout {date}": "Allenamento del {date}",
-  // end of TASK-638 A
+  // TASK-629: «Quick add», calories without a food in the diary (texts approved 2026-12-21)
+  "Quick add": "Aggiunta rapida",
+  "Just the calories, no food or grams": "Solo le calorie, senza cibo né grammi",
+  "Name (optional)": "Nome (facoltativo)",
+  "Calories (kcal)": "Calorie (kcal)",
+  "Protein (g)": "Proteine (g)",
+  "Carbs (g)": "Carboidrati (g)",
+  "Fat (g)": "Grassi (g)",
+  "Optional. They count in protein, carbs and fat only if you write all three.":
+    "Facoltativi. Contano in proteine, carboidrati e grassi solo se li scrivi tutti e tre.",
+  "Add {name}, {kcal}": "Aggiungi {name}, {kcal}",
+  // end of TASK-629
+  // TASK-639 A: «My takeoffs», the star on a takeoff's card,
+  // src/takeoffs/MyTakeoffStar.tsx, TakeoffSheet.tsx (texts approved 2026-12-22)
+  "Add to my takeoffs": "Aggiungi ai miei decolli",
+  "Remove from my takeoffs": "Togli dai miei decolli",
+  "You can keep up to 10 takeoffs.": "Puoi tenere al massimo 10 decolli.",
+  "This takeoff is no longer on OpenStreetMap.":
+    "Questo decollo non è più su OpenStreetMap.",
+  // end of TASK-639 A
 };

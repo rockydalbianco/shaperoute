@@ -21,6 +21,9 @@ import { CloseButton } from "../ui/CloseButton";
 import { nearDistanceLabel } from "../units/format";
 import type { Units } from "../units/units";
 import { useUnits } from "../units/useUnits";
+import { fullText, MyTakeoffStar } from "./MyTakeoffStar";
+import { NO_FLYING_SITE, refreshMyTakeoff, useMyTakeoff } from "./myTakeoffs";
+import { MY_TAKEOFFS_ON } from "./myTakeoffsSwitch";
 import { TakeoffWind } from "./TakeoffWind";
 import { TAKEOFF_WIND_ON } from "./takeoffWindSwitch";
 
@@ -32,7 +35,9 @@ import { TAKEOFF_WIND_ON } from "./takeoffWindSwitch";
  * it (part B): month by month, today, who is in the air now, and the
  * records of the flights posted for everyone. Only facts: nothing says
  * whether one may fly. With its switch on, a takeoff also shows the
- * forecast wind aloft (TASK-609): numbers and arrows only.
+ * forecast wind aloft (TASK-609): numbers and arrows only. With its switch
+ * on, a takeoff has the star of «My takeoffs» (TASK-639), and one of them
+ * that OpenStreetMap no longer has still shows with its name.
  */
 
 type Props = {
@@ -45,11 +50,15 @@ type Props = {
   fetchFn?: typeof fetch;
   /** The forecast wind on a takeoff (TASK-609): its switch, for the tests. */
   windOn?: boolean;
+  /** The star of «My takeoffs» (TASK-639): its switch, for the tests. */
+  starOn?: boolean;
 };
 
 type Loaded =
   | { kind: "loading" }
   | { kind: "failed" }
+  /** The server no longer has the site: taken off OpenStreetMap. */
+  | { kind: "gone" }
   | { kind: "ok"; detail: FlyingSiteDetail; history: FlyingHistory | null };
 
 /** The compass points in each language's letters: W is O(uest/ovest) in
@@ -97,6 +106,7 @@ export function TakeoffSheet({
   onDismiss,
   fetchFn,
   windOn = TAKEOFF_WIND_ON,
+  starOn = MY_TAKEOFFS_ON,
 }: Props) {
   const language = useLanguage();
   const units = useUnits();
@@ -107,14 +117,23 @@ export function TakeoffSheet({
   const [shown, setShown] = useState<{ key: string; loaded: Loaded } | null>(null);
   const key = `${siteId}-${asked}`;
   const loaded: Loaded = shown?.key === key ? shown.loaded : { kind: "loading" };
+  const saved = useMyTakeoff(siteId, starOn);
+  // The star pressed with the list full: the limit's line, for this site.
+  const [fullFor, setFullFor] = useState<number | null>(null);
 
   useEffect(() => {
     let alive = true;
     (async () => {
       const detail = await fetchFlyingSite(baseUrl, siteId, { fetchFn });
       if (detail.kind !== "ok") {
-        if (alive) setShown({ key, loaded: { kind: "failed" } });
+        const gone = detail.kind === "api_error" && detail.message === NO_FLYING_SITE;
+        if (alive) setShown({ key, loaded: { kind: gone ? "gone" : "failed" } });
         return;
+      }
+      if (starOn && detail.value.site.kind === "takeoff") {
+        // A kept takeoff takes the name and point OpenStreetMap gives now.
+        const { id, name, lat, lon } = detail.value.site;
+        refreshMyTakeoff({ id, name, lat, lon });
       }
       let history: FlyingHistory | null = null;
       if (detail.value.site.kind === "takeoff") {
@@ -127,12 +146,40 @@ export function TakeoffSheet({
     return () => {
       alive = false;
     };
-  }, [baseUrl, siteId, fetchFn, key]);
+  }, [baseUrl, siteId, fetchFn, key, starOn]);
 
   if (loaded.kind === "loading") {
     return <View style={styles.sheet} testID="takeoff-sheet-loading" />;
   }
-  if (loaded.kind === "failed") {
+  const full =
+    fullFor === siteId ? (
+      <Text style={styles.muted} testID="my-takeoffs-full">
+        {fullText()}
+      </Text>
+    ) : null;
+  const onStar = (outcome: string) => setFullFor(outcome === "full" ? siteId : null);
+
+  if (loaded.kind === "gone" && starOn && saved !== null) {
+    // One of «My takeoffs» that OpenStreetMap no longer has: its saved
+    // name, the line that says so, and the star to take it out.
+    return (
+      <View style={[styles.sheet, styles.body]} testID="takeoff-sheet-gone">
+        <View style={styles.header}>
+          <Text style={styles.title} accessibilityRole="header">
+            {saved.name ?? t("Unnamed takeoff")}
+          </Text>
+          <View style={styles.actions}>
+            <MyTakeoffStar site={saved} onPress={onStar} />
+            {onDismiss && <CloseButton onPress={onDismiss} testID="takeoff-dismiss" />}
+          </View>
+        </View>
+        <Text style={styles.muted}>
+          {t("This takeoff is no longer on OpenStreetMap.")}
+        </Text>
+      </View>
+    );
+  }
+  if (loaded.kind === "failed" || loaded.kind === "gone") {
     return (
       <View style={styles.sheet} testID="takeoff-sheet">
         <Text style={styles.muted}>{t("The takeoffs could not be loaded.")}</Text>
@@ -179,8 +226,17 @@ export function TakeoffSheet({
         <Text style={styles.title} accessibilityRole="header">
           {siteName(site)}
         </Text>
-        {onDismiss && <CloseButton onPress={onDismiss} testID="takeoff-dismiss" />}
+        <View style={styles.actions}>
+          {starOn && site.kind === "takeoff" && (
+            <MyTakeoffStar
+              site={{ id: site.id, name: site.name, lat: site.lat, lon: site.lon }}
+              onPress={onStar}
+            />
+          )}
+          {onDismiss && <CloseButton onPress={onDismiss} testID="takeoff-dismiss" />}
+        </View>
       </View>
+      {full}
       <Text style={styles.muted}>
         {[
           site.kind === "takeoff" ? t("Takeoff") : t("Landing"),
@@ -307,6 +363,11 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     gap: space.md,
   },
+  actions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.xs,
+  },
   body: {
     gap: space.sm,
     padding: space.lg,
@@ -318,6 +379,7 @@ const styles = StyleSheet.create({
     color: color.text,
     fontSize: fontSize.heading,
     fontWeight: fontWeight.bold,
+    flexShrink: 1,
   },
   heading: {
     color: color.text,

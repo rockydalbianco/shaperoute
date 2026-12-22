@@ -5643,6 +5643,10 @@ export const DE: Table = {
   "Publish a full round of 18 holes in fewer than 90 strokes.":
     "Veröffentliche eine ganze Runde mit 18 Löchern in weniger als 90 Schlägen.",
   // end of TASK-552 G5
+  // TASK-638 A: «Save as plan» at the end of a free workout (approved 2026-12-22)
+  "Save as plan": "Als Plan speichern",
+  "Workout {date}": "Training vom {date}",
+  // end of TASK-638 A
   // TASK-625 B: «My thermals» on the flight map, src/air/FlightMap.tsx,
   // useMyThermals.ts (texts approved 2026-12-21)
   "Show my thermals": "Meine Thermik zeigen",
@@ -5700,8 +5704,25 @@ export const DE: Table = {
   "Mark as training day": "Als Trainingstag markieren",
   "Mark as rest day": "Als Ruhetag markieren",
   // end of TASK-647
-  // TASK-638 A: «Save as plan» at the end of a free workout (approved 2026-12-22)
-  "Save as plan": "Als Plan speichern",
-  "Workout {date}": "Training vom {date}",
-  // end of TASK-638 A
+  // TASK-629: «Quick add», calories without a food in the diary (texts approved 2026-12-21)
+  "Quick add": "Schnelleintrag",
+  "Just the calories, no food or grams":
+    "Nur die Kalorien, ohne Lebensmittel und Gramm",
+  "Name (optional)": "Name (optional)",
+  "Calories (kcal)": "Kalorien (kcal)",
+  "Protein (g)": "Eiweiß (g)",
+  "Carbs (g)": "Kohlenhydrate (g)",
+  "Fat (g)": "Fett (g)",
+  "Optional. They count in protein, carbs and fat only if you write all three.":
+    "Freiwillig. Sie zählen bei Eiweiß, Kohlenhydraten und Fett nur, wenn du alle drei einträgst.",
+  "Add {name}, {kcal}": "{name} hinzufügen, {kcal}",
+  // end of TASK-629
+  // TASK-639 A: «My takeoffs», the star on a takeoff's card,
+  // src/takeoffs/MyTakeoffStar.tsx, TakeoffSheet.tsx (texts approved 2026-12-22)
+  "Add to my takeoffs": "Zu meinen Startplätzen hinzufügen",
+  "Remove from my takeoffs": "Aus meinen Startplätzen entfernen",
+  "You can keep up to 10 takeoffs.": "Du kannst bis zu 10 Startplätze behalten.",
+  "This takeoff is no longer on OpenStreetMap.":
+    "Dieser Startplatz ist nicht mehr auf OpenStreetMap.",
+  // end of TASK-639 A
 };

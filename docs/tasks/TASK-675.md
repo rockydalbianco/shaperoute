@@ -1,8 +1,8 @@
 # TASK-675 — Un bottone spento deve sembrare spento
 
-**Stato**: In corso · #2465 (`65265b78`) pronta il 2026-12-23: CI verde, foto
-approvate dall'utente («Sì, va bene»); aspetta il merge del Coordinatore, poi
-esce col prossimo OTA
+**Stato**: Done · #2465 in `main` (`712dc0e2`) il 2026-12-23, foto approvate
+dall'utente («Sì, va bene»); esce col prossimo OTA. Un bottone spento ora si
+vede spento in tutta l'app.
 **Branch**: `fix/TASK-675-disabled-tap-look` (una sola PR) · questo file su
 `docs/TASK-675`, senza PR (lotto del Coordinatore)
 **ADR**: nessuna (Coordinatore, 2026-12-23) · **Dimensione**: S ·
@@ -199,8 +199,16 @@ approvato (Coordinatore, 2026-12-23), ma quel file è nella bozza #2341
   spenti; nessuna doppia attenuazione nuova.
 - Foto in `out/TASK-675/foto/` del checkout principale.
 
-## Aperto
+## La riga di Salute senza percorso (scelta dell'utente, 2026-12-23)
 
-- Riga di Salute senza percorso (`imports/HealthWorkoutList.tsx`): a 0.5 la
-  frase che spiega perché è spenta si legge male. Da chiedere all'utente; se
-  va cambiata la cambia #2341 (TASK-621 B), non questa PR.
+Alla domanda «tengo leggibile la frase che spiega perché è spenta?» l'utente
+ha risposto **«Sì, leggibile»**. In `imports/HealthWorkoutList.tsx` si attenuano
+il titolo e i dati dell'allenamento, non la frase «No route in Apple Health».
+La fa #2341 (TASK-621 B), che riscrive già quella riga; fino ad allora la riga
+è attenuata tutta (0.5).
+
+## Resta
+
+- La riga di Salute, in #2341.
+- I sette commenti falsi su `Tap` e quello di `PillButton.tsx`: pulizia
+  senza effetto visibile, quando un task tocca quei file.

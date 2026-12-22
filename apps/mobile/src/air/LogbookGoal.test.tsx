@@ -20,7 +20,13 @@ import { LogbookPage } from "./LogbookPage";
 import { viewOf } from "./useLogbook";
 
 jest.mock("./logbookSwitch", () => ({ LOGBOOK_ON: true }));
-jest.mock("./logbookGoalSwitch", () => ({ LOGBOOK_GOAL_ON: true }));
+// On here, as if turned on; the last test turns it off again.
+let mockGoalOn = true;
+jest.mock("./logbookGoalSwitch", () => ({
+  get LOGBOOK_GOAL_ON() {
+    return mockGoalOn;
+  },
+}));
 jest.mock(
   "react-native-safe-area-context",
   () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
@@ -115,6 +121,7 @@ function keptFile(): string | undefined {
 }
 
 beforeEach(() => {
+  mockGoalOn = true;
   files.clear();
   forgetLogbook();
   forgetMyGear();
@@ -271,4 +278,36 @@ test("with its switch off the page has no goal", async () => {
   expect(screen.getByTestId("logbook-page")).toBeOnTheScreen();
   expect(screen.queryByText(/My goal for/)).toBeNull();
   expect(screen.queryByTestId("logbook-goal-set")).toBeNull();
+});
+
+test("switched off, the logbook is the same and the goal's file is never read", async () => {
+  mockGoalOn = false;
+  const runs = [flight(1), flight(2, {}, LAST_YEAR)];
+  // The card and the page without any goal's file…
+  await shown(runs);
+  await openPage();
+  const without = JSON.stringify(screen.toJSON());
+  const label = screen.getByTestId("logbook-card").props.accessibilityLabel as string;
+  await screen.unmount();
+  forgetLogbook();
+
+  // …and with one: the same, and the file is not even opened.
+  phoneGoalShelf.save({
+    [String(THIS_YEAR)]: { hours: 50, flights: 40 },
+    [String(LAST_YEAR)]: { hours: 20 },
+  });
+  const load = jest.spyOn(phoneGoalShelf, "load");
+  await shown(runs);
+  await openPage();
+  expect(load).not.toHaveBeenCalled();
+  load.mockRestore();
+  expect(JSON.stringify(screen.toJSON())).toBe(without);
+  expect(screen.getByTestId("logbook-card").props.accessibilityLabel).toBe(label);
+  expect(label).not.toMatch(/goal/i);
+  expect(screen.queryByText(/My goal for|Set my goal for/)).toBeNull();
+  expect(screen.queryByTestId("logbook-goal-row")).toBeNull();
+  expect(
+    screen.queryByTestId("logbook-card-goal", { includeHiddenElements: true }),
+  ).toBeNull();
+  expect(screen.getByTestId(`logbook-year-${LAST_YEAR}`)).not.toHaveTextContent(/ of /);
 });

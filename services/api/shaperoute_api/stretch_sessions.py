@@ -68,6 +68,19 @@ MAX_SESSION = timedelta(hours=4)
 MAX_MINUTES = 60
 MAX_EXERCISES = 100
 ROUTINE_PATTERN = r"^[A-Za-z0-9_]{1,40}$"
+# Where a session comes from (TASK-672, ADR-0489): guided by MuW, or one
+# another app or a watch saved in Apple Health, as an imported run (`file`).
+SessionSource = Literal["muw", "file"]
+MUW: SessionSource = "muw"
+FILE: SessionSource = "file"
+# What stands for the routine of a session of another app, which has none:
+# the column is NOT NULL (migration 0079), and no routine of the phone has
+# this key.
+HEALTH_ROUTINE = "appleHealth"
+# The beats a minute a watch can have written, as for a swim (0061).
+MIN_HEART_BPM = 30
+MAX_HEART_BPM = 230
+ENDS_LATER = "A session of another app ends before now."
 
 UNKNOWN_SESSION = "No stretching session with this key."
 NO_STRETCH = "No stretching session to show for this drawing."
@@ -108,6 +121,44 @@ class StretchSessionRequestBody(BaseModel):
     activity: SessionActivity = STRETCHING
     """What the run is saved as: missing, a stretching session; `yoga`, a
     yoga session, its practice in `routine` (TASK-531 part B)."""
+    source: SessionSource = MUW
+    """`file` for a session another app or a watch saved in Apple Health
+    (TASK-672): `routine` is then `appleHealth`, `minutes` its length to
+    the minute (60 at most), `exercises` 0. Missing from an app before it."""
+    heart_avg_bpm: int | None = Field(None, ge=MIN_HEART_BPM, le=MAX_HEART_BPM)
+    heart_max_bpm: int | None = Field(None, ge=MIN_HEART_BPM, le=MAX_HEART_BPM)
+    """Its heart rate from the watch, both or neither; only with `file`."""
+    heart_shown: bool = True
+    """«Show heart rate»: whether others see it."""
+
+    @model_validator(mode="after")
+    def one_heart_rate(self) -> StretchSessionRequestBody:
+        if (self.heart_avg_bpm is None) != (self.heart_max_bpm is None):
+            raise ValueError("the average and the maximum heart rate go together")
+        if (
+            self.heart_avg_bpm is not None
+            and self.heart_max_bpm is not None
+            and self.heart_avg_bpm > self.heart_max_bpm
+        ):
+            raise ValueError("the average heart rate is not above the maximum")
+        return self
+
+    @model_validator(mode="after")
+    def as_added_from_health(self) -> StretchSessionRequestBody:
+        """A session of another app has its times and, when its watch wrote
+        one, its heart rate: no routine of MuW's was behind it. One MuW
+        guided has no heart rate (the app reads none for it)."""
+        if self.source != FILE:
+            if self.heart_avg_bpm is not None:
+                raise ValueError("only a session of another app has a heart rate")
+            if self.routine == HEALTH_ROUTINE:
+                raise ValueError("this routine is of a session of another app")
+            return self
+        if self.routine != HEALTH_ROUTINE:
+            raise ValueError("a session of another app follows no routine")
+        if self.exercises or self.pauses:
+            raise ValueError("a session of another app has no exercises or pauses")
+        return self
 
     @model_validator(mode="after")
     def within_the_session(self) -> StretchSessionRequestBody:
@@ -146,6 +197,10 @@ class StretchSessionBody(BaseModel):
     exercises: int
     activity: SessionActivity
     """What it was saved as (TASK-531 part B)."""
+    heart_avg_bpm: int | None = None
+    heart_max_bpm: int | None = None
+    heart_shown: bool | None = None
+    """The three only for a session with its heart rate (TASK-672)."""
 
 
 class StretchFiguresBody(BaseModel):
@@ -155,6 +210,10 @@ class StretchFiguresBody(BaseModel):
     routine: str
     minutes: int
     exercises: int
+    heart_avg_bpm: int | None = None
+    heart_max_bpm: int | None = None
+    """Its heart rate (TASK-672), when its owner shows it or reads it; left
+    out otherwise."""
 
 
 def _kept_pauses(pauses: Sequence[StretchPauseBody]) -> list[dict[str, Any]]:
@@ -168,14 +227,19 @@ def _kept_pauses(pauses: Sequence[StretchPauseBody]) -> list[dict[str, Any]]:
 
 SESSION_SQL = (
     "SELECT r.key, r.started_at, r.duration_s, r.activity,"
-    " s.routine, s.minutes, s.exercises"
+    " s.routine, s.minutes, s.exercises,"
+    " r.heart_avg_bpm, r.heart_max_bpm, r.heart_shown"
     " FROM runs r JOIN stretch_sessions s ON s.run_id = r.id"
     " WHERE r.user_id = %s AND r.key = %s"
 )
 
 
 def _body(row: DictRow) -> StretchSessionBody:
+    heart = row["heart_avg_bpm"] is not None
     return StretchSessionBody(
+        heart_avg_bpm=row["heart_avg_bpm"],
+        heart_max_bpm=row["heart_max_bpm"],
+        heart_shown=row["heart_shown"] if heart else None,
         id=row["key"],
         started_at=row["started_at"],
         duration_s=row["duration_s"],
@@ -206,6 +270,8 @@ class StretchSessions:
         now = self.now()
         if not EARLIEST_RUN <= body.started_at <= now + CLOCK_AHEAD:
             raise AccountError(422, "invalid_request", BAD_CLOCK)
+        if body.source == FILE and body.ended_at > now + CLOCK_AHEAD:
+            raise AccountError(422, "invalid_request", ENDS_LATER)
         with self.database.connect() as conn:
             # One account's runs change one at a time, as activities.py
             # saves them: the count below is the count when the row goes in.
@@ -226,8 +292,10 @@ class StretchSessions:
                 raise AccountError(422, "invalid_request", ACTIVITIES_FULL)
             run = conn.execute(
                 "INSERT INTO runs (user_id, key, track, pauses, started_at,"
-                " distance_m, duration_s, created_at, activity)"
-                " VALUES (%s, %s, NULL, %s, %s, 0, %s, %s, %s) RETURNING id",
+                " distance_m, duration_s, created_at, activity, source,"
+                " heart_avg_bpm, heart_max_bpm, heart_shown)"
+                " VALUES (%s, %s, NULL, %s, %s, 0, %s, %s, %s, %s, %s, %s, %s)"
+                " RETURNING id",
                 (
                     user_id,
                     key,
@@ -236,6 +304,10 @@ class StretchSessions:
                     body.duration_s(),
                     now,
                     body.activity,
+                    body.source,
+                    body.heart_avg_bpm,
+                    body.heart_max_bpm,
+                    body.heart_shown,
                 ),
             ).fetchone()
             assert run is not None
@@ -259,17 +331,26 @@ class StretchSessions:
             return None
         with self.database.connect() as conn:
             row = conn.execute(
-                "SELECT s.routine, s.minutes, s.exercises FROM drawings d"
+                "SELECT s.routine, s.minutes, s.exercises,"
+                " CASE WHEN r.heart_shown OR r.user_id = %s"
+                " THEN r.heart_avg_bpm END AS heart_avg_bpm,"
+                " CASE WHEN r.heart_shown OR r.user_id = %s"
+                " THEN r.heart_max_bpm END AS heart_max_bpm"
+                " FROM drawings d"
                 " JOIN runs r ON r.id = d.run_id"
                 " JOIN stretch_sessions s ON s.run_id = r.id"
                 f" WHERE d.id = %s AND {drawing_seen_sql('%s')}"
                 f" AND {reads.sql('r.activity', 'r.track IS NOT NULL')}",
-                (wanted, viewer_id),
+                (viewer_id, viewer_id, wanted, viewer_id),
             ).fetchone()
         if row is None:
             return None
         return StretchFiguresBody(
-            routine=row["routine"], minutes=row["minutes"], exercises=row["exercises"]
+            routine=row["routine"],
+            minutes=row["minutes"],
+            exercises=row["exercises"],
+            heart_avg_bpm=row["heart_avg_bpm"],
+            heart_max_bpm=row["heart_max_bpm"],
         )
 
 
@@ -293,6 +374,7 @@ def stretch_session_routes() -> APIRouter:
     @router.get(
         "/me/stretch-sessions/{key}",
         responses={404: {"model": ErrorBody}},
+        response_model_exclude_none=True,
     )
     def get_stretch_session(key: Key, stretch: Stretch, user: Me) -> StretchSessionBody:
         session = stretch.get(user.id, key)
@@ -304,6 +386,7 @@ def stretch_session_routes() -> APIRouter:
     @router.put(
         "/me/stretch-sessions/{key}",
         responses={201: {"model": StretchSessionBody}},
+        response_model_exclude_none=True,
     )
     def save_stretch_session(
         key: Key,
@@ -320,6 +403,7 @@ def stretch_session_routes() -> APIRouter:
     @router.get(
         "/drawings/{drawing_id}/stretch",
         responses={404: {"model": ErrorBody}},
+        response_model_exclude_none=True,
     )
     def drawing_stretch(
         drawing_id: str, stretch: Stretch, user: Me, reads: Shown

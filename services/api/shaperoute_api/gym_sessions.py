@@ -11,6 +11,10 @@ rests are inside it. Sent twice, it is saved once, as a run is (201, then
 A workout written by hand afterwards (TASK-484, ADR-0395) comes the same way
 with `source` `manual`: sets none of them live, no pauses, rests or plan,
 ended before now; it stays out of the levels and of all that reads `muw`.
+A workout another app or a watch saved in Apple Health (TASK-672, ADR-0489)
+comes with `source` `file`: no sets, pauses, rests, plan or stretching, its
+heart rate when the watch wrote one, ended before now; out of the levels
+too, and «Imported» in the app.
 
 The heart rate a watch wrote in Apple Health while the workout lasted
 (TASK-385 part G, ADR-0327 punto 7) comes with it when the phone read it:
@@ -95,8 +99,9 @@ NOT_A_WORKOUT = "This key is of a run, not of a workout at the gym."
 # Where a workout comes from (TASK-484, ADR-0395): recorded by the app, or
 # written by hand afterwards from the «+» of the Feed. Only `muw` counts for
 # the levels, the leaderboard, the badges, the contest and the game.
-GymSource = Literal["muw", "manual"]
+GymSource = Literal["muw", "manual", "file"]
 MANUAL: GymSource = "manual"
+FILE: GymSource = "file"
 ENDS_LATER = "A workout written by hand ends before now."
 
 # What a set of each kind has, besides its time and whether it was live:
@@ -243,7 +248,9 @@ class GymSessionRequestBody(BaseModel):
     source: GymSource = MUW
     """`manual` for a workout written by hand afterwards (TASK-484,
     ADR-0395); missing from an older app, which only recorded. Like the
-    rest of the body, it counts only the first time."""
+    rest of the body, it counts only the first time. `file` for a workout
+    another app or a watch saved in Apple Health, added without its
+    exercises (TASK-672, ADR-0489)."""
     heart_avg_bpm: int | None = Field(None, ge=MIN_HEART_BPM, le=MAX_HEART_BPM)
     heart_max_bpm: int | None = Field(None, ge=MIN_HEART_BPM, le=MAX_HEART_BPM)
     """The workout's heart rate from the watch (part G), both or neither;
@@ -284,6 +291,24 @@ class GymSessionRequestBody(BaseModel):
             raise ValueError("a workout written by hand has no heart rate")
         if self.stretch is not None:
             raise ValueError("a workout written by hand has no stretching")
+        return self
+
+    @model_validator(mode="after")
+    def as_added_from_health(self) -> GymSessionRequestBody:
+        """A workout of another app has its times and, when its watch
+        wrote one, its heart rate: Apple Health keeps no sets, and MuW's
+        timer and plans were not behind it. Sets are for a workout MuW
+        recorded, or one written by hand."""
+        if self.source != FILE:
+            return self
+        if self.sets:
+            raise ValueError("a workout of another app has no sets")
+        if self.pauses or self.rests or self.rest_s:
+            raise ValueError("a workout of another app has no pauses or rests")
+        if self.plan is not None:
+            raise ValueError("a workout of another app follows no plan")
+        if self.stretch is not None:
+            raise ValueError("a workout of another app has no stretching")
         return self
 
     @model_validator(mode="after")
@@ -466,7 +491,7 @@ class GymSessions:
         now = self.now()
         if not EARLIEST_RUN <= body.started_at <= now + CLOCK_AHEAD:
             raise AccountError(422, "invalid_request", BAD_CLOCK)
-        if body.source == MANUAL and body.ended_at > now + CLOCK_AHEAD:
+        if body.source != MUW and body.ended_at > now + CLOCK_AHEAD:
             raise AccountError(422, "invalid_request", ENDS_LATER)
         with self.database.connect() as conn:
             # One account's runs change one at a time, as activities.py

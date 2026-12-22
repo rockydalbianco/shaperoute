@@ -29,7 +29,7 @@ from __future__ import annotations
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Response
@@ -60,6 +60,11 @@ from shaperoute_api.reads import EVERYTHING, Reads, Shown
 from shaperoute_api.schemas import ErrorBody
 
 SWIMMING = "swimming"
+# Where a swim comes from (TASK-672, ADR-0489): recorded with MuW, or one
+# another app or a watch saved in Apple Health, as an imported run (`file`).
+SwimSource = Literal["muw", "file"]
+MUW: SwimSource = "muw"
+FILE: SwimSource = "file"
 # A long day in the water.
 MAX_SWIM = timedelta(hours=24)
 MIN_POOL_LENGTH_M = 10
@@ -76,6 +81,7 @@ UNKNOWN_SWIM = "No swim in a pool with this key."
 NO_POOL_SWIM = "No swim in a pool to show for this drawing."
 NOT_A_POOL_SWIM = "This key is of a run, not of a swim in a pool."
 TOO_FAST = "Faster than any swimmer: check the lengths and the pool."
+ENDS_LATER = "A swim of another app ends before now."
 
 
 class PoolPauseBody(BaseModel):
@@ -114,6 +120,17 @@ class PoolSwimRequestBody(BaseModel):
     """The swim's heart rate from the watch, both or neither."""
     heart_shown: bool = True
     """«Show heart rate»: whether others see it."""
+    source: SwimSource = MUW
+    """`file` for a swim another app or a watch saved in Apple Health
+    (TASK-672, ADR-0489): no pauses, ended before now; the pool is Health's
+    or the one written in the import form, the lengths its metres over the
+    pool. Missing from an app before it."""
+
+    @model_validator(mode="after")
+    def as_added_from_health(self) -> PoolSwimRequestBody:
+        if self.source == FILE and self.pauses:
+            raise ValueError("a swim of another app has no pauses")
+        return self
 
     @model_validator(mode="after")
     def within_the_swim(self) -> PoolSwimRequestBody:
@@ -238,6 +255,8 @@ class PoolSwims:
         now = self.now()
         if not EARLIEST_RUN <= body.started_at <= now + CLOCK_AHEAD:
             raise AccountError(422, "invalid_request", BAD_CLOCK)
+        if body.source == FILE and body.ended_at > now + CLOCK_AHEAD:
+            raise AccountError(422, "invalid_request", ENDS_LATER)
         duration_s, distance_m = body.duration_s(), body.distance_m()
         if distance_m > MAX_SPEED_M_S * max(duration_s, 1):
             raise AccountError(422, "invalid_request", TOO_FAST)
@@ -261,9 +280,9 @@ class PoolSwims:
                 raise AccountError(422, "invalid_request", ACTIVITIES_FULL)
             run = conn.execute(
                 "INSERT INTO runs (user_id, key, track, pauses, started_at,"
-                " distance_m, duration_s, created_at, activity,"
+                " distance_m, duration_s, created_at, activity, source,"
                 " heart_avg_bpm, heart_max_bpm, heart_shown)"
-                " VALUES (%s, %s, NULL, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
+                " VALUES (%s, %s, NULL, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
                 " RETURNING id",
                 (
                     user_id,
@@ -274,6 +293,7 @@ class PoolSwims:
                     duration_s,
                     now,
                     SWIMMING,
+                    body.source,
                     body.heart_avg_bpm,
                     body.heart_max_bpm,
                     body.heart_shown,

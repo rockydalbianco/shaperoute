@@ -163,10 +163,13 @@ senza le animazioni»; sulla proposta (Feed e pagina del post): «Sì, fai così
   quinto esercizio, così quello che sta sopra non si muove; lo stato aperto
   resta finché l'app gira, così la lista non salta quando una scheda viene
   ricostruita; le figure dopo la quinta si muovono solo dentro lo schermo.
-- **Da approvare con le foto**: si chiude con una freccia, senza parole
+- **Approvato dall'utente sulle foto** («Sì, va bene», 2026-12-23): si chiude
+  con una freccia in una capsula (quella di «indietro», girata), senza parole
   nuove; VoiceOver la legge «Close», già tradotta.
+- **Visto nel simulatore**: la lista non salta aprendo e chiudendo; 20
+  esercizi aperti scorrono a circa 60 fotogrammi al secondo; scuro, chiaro con
+  caratteri grandi, nero e giallo, post con foto.
 - **File toccati**: `gym/GymFeedSummary.tsx`, `feed/FeedPost.tsx`,
   `feed/PostPage.tsx`; nuovi `gym/openExercises.ts`, `ui/useInWindow.ts`,
   `ui/useInWindow.test.tsx`, `gym/GymFeedMore.test.tsx`.
-- **Resta**: foto dal simulatore, sì dell'utente, merge, OTA, prova sul
-  telefono.
+- **Resta**: merge di #2487 (Coordinatore), OTA, prova sul telefono.

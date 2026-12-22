@@ -1,8 +1,8 @@
 # TASK-639 — «My takeoffs»: i decolli preferiti in cima alla mappa (parapendio)
 
-**Stato**: In corso · parte 0 (soli documenti) chiusa il 2026-12-22: otto
-risposte dell'utente, testi approvati; prossima A (dopo il via del
-Coordinatore sulla lista dei file)
+**Stato**: In corso · parte 0 chiusa il 2026-12-22; A in `main` (#2414,
+spenta); B «pronta» (#2451, spenta); resta C (foto al simulatore, sì
+dell'utente, accensione)
 **Fase**: 5 · **Branch**: `docs/TASK-639-part-0` (parte 0, senza PR: lo
 unisce il Coordinatore nel lotto dei documenti), poi
 `feat/TASK-639-<parte>-…` per ogni parte
@@ -165,6 +165,26 @@ togli, al più 10, ordine, file per account, nome e punto aggiornati);
 sugli atterraggi no); `MyTakeoffsRow.test.tsx` e `TakeoffsMap.test.tsx`
 (fila, tocco → `center` e scheda, fila vuota, sito tolto). In locale solo i
 test toccati, `tsc` e le guardie dei testi; la suite intera in CI.
+
+## Stato delle parti
+
+- **A** (2026-12-22): PR #2414 (`feat/TASK-639-a-star`), in `main`
+  (`db2e7545`). `myTakeoffs.ts`, `MyTakeoffStar.tsx`, la stella sulla
+  scheda, `my-takeoffs.json` nella lista di `phoneOwners.ts`, blocco i18n
+  «TASK-639 A». Il testo del limite ha il 10 scritto («You can keep up to
+  10 takeoffs.», come approvato): la guardia dei plurali non vuole un
+  numero variabile con `t`. Un 404 si riconosce dal messaggio del server
+  (`NO_FLYING_SITE`), solo per un decollo tenuto (deciso dall'agente).
+- **B** (2026-12-23): PR #2451 (`feat/TASK-639-b-my-takeoffs-row`),
+  «pronta» `39b63d1f`. `MyTakeoffsRow.tsx` e la fila in `TakeoffsMap.tsx`
+  in una View a sé, solo acceso e con almeno un preferito: spento la
+  pagina è identica (condizione del Coordinatore, provata da un test). Un
+  tocco prima che la mappa sia pronta la porta lì appena lo è, non
+  all'ultimo punto del telefono. Chiave «My takeoffs» dopo
+  `// end of TASK-629` (posto fisso dato dal Coordinatore).
+- **C**: foto al simulatore (stella, riga del limite, fila, decollo tolto)
+  al turno del Coordinatore, poi il sì dell'utente, la PR
+  `MY_TAKEOFFS_ON = true` e l'OTA dal Coordinatore.
 
 ## Criteri di accettazione
 

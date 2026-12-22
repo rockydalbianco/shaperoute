@@ -418,8 +418,23 @@ della Salute non sono state lette sulla pagina.
 
 ## Scelte dell'utente
 
-*(una alla volta; ognuna con la proposta, la risposta e ciò che è stato
-scartato)*
+1. **Ordine di uscita.** Prima versione: (1) la base — si accende dalle
+   Impostazioni, si scrive la data, si vede la settimana, si chiude o
+   si cancella con un tocco; (2) MuW smette di spingere — peso,
+   calorie, record, suggerimenti di sforzo; (3) le visite — elenco
+   scritto da lei, promemoria con testo neutro, calendario del telefono
+   solo con un suo gesto; (4) la figura — il corpo che cambia ogni
+   settimana, utero e bambino in nove tappe; (5) allenarsi — segnali
+   per cui fermarsi, sport che le fonti sconsigliano, esercizi dell'app
+   segnati «non adatto», tre routine dedicate fatte con esercizi già
+   nell'app; (6) mangiare — cosa evitare o limitare, senza numeri di
+   calorie. I punti 4–6 sono contenuti di salute e restano spenti fino
+   al parere professionale; 1–3 possono accendersi prima. Dopo: (7) il
+   rientro dopo il parto; (8) consigli settimana per settimana, routine
+   nuove per trimestre, sintomi del giorno, lista della borsa. Non
+   previsti: conta dei movimenti e timer delle contrazioni (più vicini
+   all'uso medico), lettura da Apple Salute. **«Sì, così»**
+   (2026-12-23).
 
 ## Scelte tecniche (dell'agente, su delega; vanno in ADR-0496)
 

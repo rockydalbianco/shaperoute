@@ -10,6 +10,7 @@ import { currentOwner } from "../account/currentOwner";
 import { isFiniteNumber } from "../api/guards";
 import { keptList } from "../storage/keptList";
 import type { MatchUnderWay } from "./matchState";
+import { isLiveScore, isRaisedOrAbsent } from "./play/liveScore";
 
 /**
  * The match under way, in a file of the app's documents (TASK-552 part B3),
@@ -85,7 +86,8 @@ export function isMatchUnderWay(value: unknown): value is MatchUnderWay {
       (event: unknown) =>
         isObject(event) &&
         (MATCH_EVENT_KINDS as readonly unknown[]).includes(event.kind) &&
-        (event.atMs === null || isFiniteNumber(event.atMs)),
+        (event.atMs === null || isFiniteNumber(event.atMs)) &&
+        isRaisedOrAbsent(event.raised),
     ) &&
     isFiniteNumber(value.scoreUs) &&
     isFiniteNumber(value.scoreThem) &&
@@ -95,7 +97,9 @@ export function isMatchUnderWay(value: unknown): value is MatchUnderWay {
     // Part B7: absent in a match kept before.
     (value.raisedUs === undefined ||
       (isFiniteNumber(value.raisedUs) && value.raisedUs >= 0)) &&
-    (value.closedAtEnd === undefined || typeof value.closedAtEnd === "boolean")
+    (value.closedAtEnd === undefined || typeof value.closedAtEnd === "boolean") &&
+    // Part N2: only on a match of the playing screen.
+    isLiveScore(value)
   );
 }
 

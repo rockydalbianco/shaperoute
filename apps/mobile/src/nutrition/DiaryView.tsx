@@ -61,6 +61,7 @@ import { WATER_ON } from "./waterOn";
 import { isQuick, withPortionAt } from "./quickAdd";
 import { QUICK_ADD_ON } from "./quickAddOn";
 import { WeekStrip } from "./WeekStrip";
+import { MeasuresDueCard } from "./MeasuresDueCard";
 import { WeighInCard } from "./WeighInCard";
 import { WeightPage } from "./WeightPage";
 import { WeightRow } from "./WeightRow";
@@ -274,6 +275,9 @@ export function DiaryView({ today, now, onLogIn }: Props) {
           }
         />
       )}
+      {/* The measurements of the month (TASK-674 part A): always here, for
+          the notification touched to open their form; the card on today. */}
+      <MeasuresDueCard shown={day === today} now={at} />
 
       <View style={styles.card}>
         <View style={styles.top}>

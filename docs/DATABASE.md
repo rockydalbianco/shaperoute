@@ -1148,8 +1148,10 @@ Migrazione `0115_safety_checkins.sql` (TASK-597 parte A1, ADR-0463,
   `quiet_from` (da quando si conta la quiete: l'inizio, poi ogni «Sto
   bene»), `still_since`, `asked_at`, `alerted_at`, `ok_at`,
   `alert_token_hash` (l'SHA-256 del link dei contatti, unico; il token
-  non si tiene), `share_expires_at` (la fine della live prima che
-  l'avviso la spostasse; chiudere il link la rimette), `alert_chat_at`,
+  non si tiene), `share_expires_at` (la fine della live al momento
+  dell'avviso, solo da leggere: dalla parte A3b l'avviso non la sposta più,
+  le 24 ore dei contatti si contano da `alerted_at` finché `closed_at` è
+  vuoto), `alert_chat_at`,
   `alert_mailed_at` e `alert_sent_at` (la chat, la lettera, l'avviso
   tutto: finché manca, il giro lo rimanda), `alert_tries` (al più 10
   invii), `closed_at` (il link dei contatti chiuso), `armed_at`,
@@ -2150,6 +2152,31 @@ numero è del Coordinatore, prima di 605 che prende la `0120`):
   è sicuro sul database in uso. Un'app che non dice `sail_routes` non
   riceve mai uno di questi preferiti (`reads.py`). Test in
   `test_sailing_routes_api.py`.
+
+Migrazione `0134_group_run_invites.sql` (TASK-592 parte E4, ADR-0456,
+`API.md` «Invite to an outing»; numero del Coordinatore):
+
+- **`group_run_invites`** (`group_run_id`, `user_id`, `created_at`; chiave
+  primaria i primi due): chi è stato invitato a un'uscita, che la vede
+  anche senza seguire chi invita. `ON DELETE CASCADE` da `group_runs` e da
+  `users`; un blocco cancella la riga (`outing_invites.on_block`). Indice
+  su (`user_id`, `created_at`).
+- **`group_runs_route_check`** rifatto: un'uscita senza percorso può stare
+  anche **senza gruppo**, e lì `destination` può essere `NULL`. Dentro un
+  gruppo resta obbligatoria. `city` è `''`.
+- **`messages.attachment`** accetta anche `outing`; `messages.group_run_id`
+  (`uuid`) **senza chiave esterna**, come `post_id` e `live_share_id`:
+  quando la riga dell'uscita va via l'id non rimanda più a niente e la
+  scheda è `null`. `messages_outing_check`: un `group_run_id` solo con
+  `attachment = 'outing'`.
+- I tre controlli sono `NOT VALID`, come dalla `0100`: ogni file è una
+  transazione sola, quindi un `VALIDATE` qui terrebbe ferma la tabella lo
+  stesso. Valgono per ogni riga scritta da adesso; quelle di prima
+  passavano controlli più stretti, e la prova che li convalida è in
+  `test_group_run_invites.py`.
+- Le copie notturne tengono la tabella (`deploy/backup.sh` non cambia); la
+  copia dei propri dati ha gli inviti ricevuti, mai i testi o il ritrovo
+  dell'uscita di un altro.
 
 ## Come si memorizza una traccia
 

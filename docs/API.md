@@ -4770,10 +4770,11 @@ la pagina dei contatti.
   «Sto bene» (`still`; un telefono che tace è fermo anche lui); push
   `safety_check` al proprietario. `asking` → `alerted` 5 minuti dopo: un
   token nuovo di 128 bit, tenuto solo come SHA-256, per il link dei
-  contatti `https://getmuw.app/live/#c.<token>`; la live resta aperta 24
-  ore dopo l'avviso; i contatti di MuW la possono aprire nell'app
+  contatti `https://getmuw.app/live/#c.<token>`; i contatti avvisati la
+  vedono 24 ore dopo l'avviso (solo loro, vedi sotto); i contatti di MuW la possono aprire nell'app
   (`live_share_recipients`), la ricevono in chat dove la conversazione è
-  aperta e hanno la push `safety_alert`; agli indirizzi email scrive la
+  aperta (non se la live è già scaduta: la chat si salta e si segna fatta)
+  e hanno la push `safety_alert`; agli indirizzi email scrive la
   parte A2. Ogni pezzo dell'avviso si segna quando è partito davvero: la
   chat (`alert_chat_at`, solo se scritta), la push di ciascuno
   (`told_at`, solo se Expo ha risposto: `Pusher.deliver`), la lettera
@@ -4784,18 +4785,49 @@ la pagina dei contatti.
   chat, e di nuovo prima della push di ciascuno e prima della lettera, il
   check-in si rilegge con la live bloccata: se nel frattempo è arrivato
   «Sto bene» o «Sono arrivato», la live si toglie di nuovo a chi l'aveva
-  avuta per l'avviso e non parte più niente; a live finita non parte più
-  niente e il giro dopo chiude il link. Il token del link viaggia solo
+  avuta per l'avviso e non parte più niente; a live fermata o finita dal
+  proprietario non parte più niente e il giro dopo chiude il link. Il token del link viaggia solo
   nella lettera: finché la lettera non è partita ogni tentativo ne fa uno
   nuovo (nessuno ha il vecchio), dopo resta lo stesso e il link della
   lettera continua a valere. Prima dell'avviso la live si rilegge bloccata: a
-  live finita nel frattempo, nessun avviso. Una live finita, fermata o
+  live finita nel frattempo, nessun avviso (una live scaduta con l'ora
+  passata avvisa comunque). Prima dell'avviso, una live finita, fermata o
   scaduta chiude il controllo. Un controllo avvisato non si riarma mai
   sulla stessa live (`409`).
+- **Le 24 ore sono solo dei contatti** (parte A3b, risposta 6 del
+  2026-12-12): l'avviso non sposta la fine della live (`expires_at`). Per
+  il link pubblico, i follower, la mappa Live e chi l'ha avuta in chat la
+  live finisce quando sarebbe finita. Il link dei contatti e i contatti
+  MuW avvisati (`told_at`, ancora contatti che hanno accettato) la vedono
+  fino a 24 ore dall'avviso, anche oltre `expires_at`, finché il link è
+  aperto. Il telefono continua a mandare punti fino ad allora (scelta
+  dell'utente del 2026-12-22): `POST …/updates` risponde `live` invece di
+  `410` e i punti nuovi li vedono solo loro; oltre il massimo dei punti
+  vanno via i più vecchi (prima della fine, come sempre, quelli nuovi: il
+  primo nasconde la partenza nella mappa Live). La scheda in chat non ha più distanza, durata
+  né `updated_at` a live fermata o scaduta. La pulizia tiene i punti
+  fino ad allora e li toglie alla fine della finestra o alla chiusura del
+  link. A live finita o fermata la finestra non vale più, anche prima del
+  giro. Il giro chiude un controllo avvisato quando la live è fermata o
+  finita dal proprietario o dopo le 24 ore, non alla sola scadenza. Una
+  nuova live dello stesso account ferma anche quella tenuta per i
+  contatti.
+- **15 minuti per l'avviso** (seconda rilettura di #2398, scelta
+  dell'utente del 2026-12-23): con il controllo ancora in attesa
+  (`armed`, `asking`) la live resta viva 15 minuti dopo `expires_at` solo
+  per il telefono (`POST …/updates` risponde `live`) e per la pulizia, che
+  tiene i punti: l'avviso che parte subito dopo la scadenza ha una
+  posizione da mostrare. Nessuno la vede, per tutti è scaduta; senza
+  avviso i punti vanno via dopo i 15 minuti. La frase della privacy si
+  aggiunge alla parte D. «Sto bene» prima dell'avviso con la live già
+  scaduta chiude il controllo (`ended`): niente nuova domanda né avviso, e
+  i punti tenuti si cancellano subito. Un'attività finita nei 15 minuti
+  chiude il controllo senza domanda. «… sta bene» va solo a chi l'avviso
+  ha raggiunto (la push o la chat).
 - **Il link dei contatti si chiude** con «Sto bene», con «Sono arrivato»
-  dopo un avviso o alla fine della live: la live torna a scadere quando
-  sarebbe scaduta senza l'avviso (`share_expires_at`), e chi l'aveva avuta
-  solo per l'avviso (`recipient_added`) la perde.
+  dopo un avviso, con la live fermata o finita, o 24 ore dopo l'avviso: la
+  finestra dei contatti finisce, e chi aveva avuto la live solo per
+  l'avviso (`recipient_added`) la perde.
 - **«Sto bene»**: dopo la domanda, `late` dà 30 minuti da adesso e `still`
   riparte a contare da adesso; prima, `extend_min` sposta l'ora; dopo
   l'avviso, `ok` e ai contatti la push `safety_ok`. «Sono arrivato» dopo
@@ -6937,7 +6969,8 @@ Tipi in `shared-types` (`GroupOutingRequest`, `GroupOuting`,
   chi va riceve `group_run_cancelled`, e anche l'organizzatore quando
   l'ha annullata un altro. Cambiare resta dell'organizzatore.
   `destination` in `PUT /group-runs/{id}` serve per un'uscita senza
-  percorso e non è ammessa per le altre (`422`).
+  percorso e non è ammessa per le altre (`422`); senza gruppo («Invite to
+  an outing», sotto) può mancare.
 - **Chi esce dal gruppo o è rimosso**: le sue uscite in arrivo lì si
   annullano, con `group_run_cancelled` a chi va. Un gruppo cancellato
   porta via le sue uscite.
@@ -6946,6 +6979,62 @@ Tipi in `shared-types` (`GroupOutingRequest`, `GroupOuting`,
 - **Un'app di prima** (senza `outings=true`) non legge un'uscita senza
   percorso né una dei soli membri: la fila e il profilo le lasciano fuori.
   `GET /group-runs/{id}` le risponde comunque.
+
+#### Invite to an outing (TASK-592 parte E4, ADR-0456)
+
+«Invite» dalla mappa Live: un iscritto propone a un altro di uscire
+insieme, con sport, giorno, ora e ritrovo (scelte dell'utente 5 e 23–26,
+`TASK-592.md`). È una corsa di gruppo **senza percorso e senza gruppo**, e
+arriva all'altro come messaggio. Il codice in `outing_invites.py`, tipi in
+`outingInvite.ts` (`OutingInviteRequest`, `MessageOutingCard`,
+`MessageAttachmentWithOuting`, `MESSAGE_OUTING_KIND`,
+`READS_MESSAGE_OUTING`), esempi in `fixtures/outing-invite-request.json` e
+`message-outing.json`, la migrazione `0134_group_run_invites.sql`.
+
+| Endpoint | Cosa | Risposta |
+|---|---|---|
+| `POST /users/{public_id}/outing-invites` (`OutingInviteRequest`) | propone un'uscita a un iscritto | `201` `GroupOutingDetail`, o `404` / `409` / `422` / `429` |
+
+- **Tutto o niente**: l'uscita, l'invito e il messaggio si scrivono in una
+  transazione sola. Se una parte non riesce non resta niente.
+- **Solo in una conversazione `open`** per chi invita («Messages», `state`):
+  altrimenti `409 http_error`, con i testi degli allegati in una richiesta.
+  Una richiesta non porta mai un ritrovo. `404` per nessuno o attraverso un
+  blocco, `422` per se stessi.
+- **Il corpo**: `activity`, `meeting_point`, `title`, `starts_at`, e
+  facoltativi `destination`, `meeting_note`, `description`, con i limiti
+  delle uscite. Niente `visibility`: è sempre `followers`.
+- **Chi la vede** (`group_runs.seen_sql`, uguale per dettaglio, chi va,
+  meteo, fila e profilo): i follower accettati di chi invita e **la persona
+  invitata**, anche se non segue o smette di seguire, e anche se la
+  conversazione non è più `open`. La fila del Feed gliela mostra ovunque
+  sia. Un blocco la nasconde e **cancella l'invito**: sbloccare non lo
+  rimette, nemmeno uno scritto mentre il blocco partiva. I passaggi in auto restano dei membri di un gruppo (`403`).
+- **Lo stesso invito mandato due volte** (stessa persona, sport, ora,
+  ritrovo e testi, non annullato) risponde l'uscita che c'è: nessuna
+  seconda uscita, nessun secondo messaggio, nessuna seconda push.
+- **Al più** `MAX_UPCOMING` uscite in arrivo come per tutte (`422`), 20
+  inviti al giorno per account e 5 alla stessa persona: oltre, `429
+  too_many_requests` con `Retry-After`, che può essere di quasi un giorno. Annullare un'uscita non ne
+  restituisce uno.
+- **Senza meta** `destination` è `""`, mai `null`: le app già installate
+  (1.2.2, OTA 48) accettano `null` nelle liste (`isGroupRun`), ma non
+  aprirebbero il dettaglio (`isGroupRunDetail` vuole un testo).
+- **Il messaggio** ha l'allegato `outing`: `attachment.outing` è la scheda
+  (`MessageOutingCard`: `id`, `title`, `activity`, `starts_at`,
+  `i_am_going`), chiesta a ogni lettura; `null` quando l'uscita è
+  annullata, non c'è più o chi chiede non può vederla: «This outing is no
+  longer available.». Lo riceve solo un'app che dice `outing` in
+  `X-MuW-Reads`; alle altre il testo è «[Outing]» e `attachment` `null`.
+  Non si allega da `POST /conversations/{public_id}/messages`.
+- **La push** (`message`): «{name} invites you on an outing» (it «{name} ti
+  invita a un'uscita», più de, es, fr). **Mai il titolo, il luogo o l'ora**,
+  che si leggerebbero sul telefono bloccato. I follower non ricevono push.
+- **Un invito segnalato** (`POST /reports`, `message`): l'email porta id,
+  titolo, meta, «Where exactly» e note dell'uscita, e la pagina del link li
+  mostra. «Hide» nasconde **messaggio e uscita insieme**, «Undo» rimette
+  tutti e due; un'uscita nascosta da una segnalazione sua resta nascosta.
+- **Un'API di prima** risponde `404`. Test in `test_group_run_invites.py`.
 
 ### Groups (TASK-495, ADR-0402)
 

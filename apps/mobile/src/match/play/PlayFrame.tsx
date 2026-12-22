@@ -95,6 +95,7 @@ export function PlayFrame({
               style={styles.topNumber}
               maxFontSizeMultiplier={PLAY_TEXT_GROWS}
               numberOfLines={1}
+              adjustsFontSizeToFit
               accessibilityLabel={`${bpm} bpm`}
               testID="play-heart"
             >
@@ -123,14 +124,23 @@ export function PlayFrame({
 export function PlayUndo({
   onPress,
   disabled,
+  whistle,
 }: {
   onPress: () => void;
   disabled: boolean;
+  whistle?: {
+    label: string;
+    /** It starts a half: yellow, the one thing to touch. */
+    starts: boolean;
+    disabled: boolean;
+    onPress: () => void;
+  };
 }) {
-  return (
+  const undo = (
     <Pressable
       style={({ pressed }) => [
         styles.undo,
+        whistle !== undefined && styles.beside,
         disabled && styles.off,
         pressed && styles.pressed,
       ]}
@@ -146,13 +156,57 @@ export function PlayUndo({
       </Text>
     </Pressable>
   );
+  if (whistle === undefined) {
+    return undo;
+  }
+  const ink = whistle.starts && { color: color.onAccent };
+  return (
+    <View style={styles.pair}>
+      {undo}
+      <Pressable
+        style={({ pressed }) => [
+          styles.undo,
+          styles.beside,
+          whistle.starts && styles.starts,
+          whistle.disabled && styles.off,
+          pressed && styles.pressed,
+        ]}
+        onPress={whistle.onPress}
+        disabled={whistle.disabled}
+        accessibilityRole="button"
+        accessibilityState={{ disabled: whistle.disabled }}
+        accessibilityLabel={whistle.label}
+      >
+        <Image
+          source={PLAY_ICONS.whistle}
+          style={[styles.icon, whistle.starts && { tintColor: color.onAccent }]}
+        />
+        <Text
+          style={[styles.undoText, styles.whistleText, ink]}
+          maxFontSizeMultiplier={PLAY_TEXT_GROWS}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+        >
+          {whistle.label}
+        </Text>
+      </Pressable>
+    </View>
+  );
 }
 
 export type PlayTap = {
   key: string;
   label: string;
-  icon: ImageSourcePropType;
+  /** What a screen reader says, where the label is short. */
+  spoken?: string;
+  /** A line sign, or without one a few characters: «+2». */
+  icon?: ImageSourcePropType;
+  sign?: string;
   count: number;
+  /** A colour of its own: the cards. */
+  tint?: string;
+  /** No more of these in a match. */
+  full?: boolean;
   onPress: () => void;
 };
 
@@ -160,35 +214,47 @@ export type PlayTap = {
 export function PlayTaps({ taps, disabled }: { taps: PlayTap[]; disabled: boolean }) {
   return (
     <View style={styles.taps}>
-      {taps.map((tap, index) => (
-        <Pressable
-          key={tap.key}
-          style={({ pressed }) => [
-            styles.tap,
-            index > 0 && styles.tapLine,
-            disabled && styles.off,
-            pressed && styles.pressed,
-          ]}
-          onPress={tap.onPress}
-          disabled={disabled}
-          accessibilityRole="button"
-          accessibilityLabel={`${tap.label}: ${tap.count}`}
-          accessibilityState={{ disabled }}
-        >
-          <Image source={tap.icon} style={styles.icon} />
-          <Text
-            style={styles.tapText}
-            maxFontSizeMultiplier={PLAY_TEXT_GROWS}
-            numberOfLines={1}
-            adjustsFontSizeToFit
+      {taps.map((tap, index) => {
+        const off = disabled || tap.full === true;
+        return (
+          <Pressable
+            key={tap.key}
+            style={({ pressed }) => [
+              styles.tap,
+              index > 0 && styles.tapLine,
+              off && styles.off,
+              pressed && styles.pressed,
+            ]}
+            onPress={tap.onPress}
+            disabled={off}
+            accessibilityRole="button"
+            accessibilityLabel={`${tap.spoken ?? tap.label}: ${tap.count}`}
+            accessibilityState={{ disabled: off }}
           >
-            {tap.label}
-          </Text>
-          <Text style={styles.tapCount} maxFontSizeMultiplier={PLAY_TEXT_GROWS}>
-            {tap.count}
-          </Text>
-        </Pressable>
-      ))}
+            {tap.icon === undefined ? (
+              <Text style={styles.tapSign} allowFontScaling={false}>
+                {tap.sign}
+              </Text>
+            ) : (
+              <Image
+                source={tap.icon}
+                style={[styles.icon, tap.tint !== undefined && { tintColor: tap.tint }]}
+              />
+            )}
+            <Text
+              style={styles.tapText}
+              maxFontSizeMultiplier={PLAY_TEXT_GROWS}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+            >
+              {tap.label}
+            </Text>
+            <Text style={styles.tapCount} maxFontSizeMultiplier={PLAY_TEXT_GROWS}>
+              {tap.count}
+            </Text>
+          </Pressable>
+        );
+      })}
     </View>
   );
 }
@@ -367,6 +433,20 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     backgroundColor: color.surfaceRaised,
   },
+  pair: {
+    flexDirection: "row",
+    gap: space.sm,
+  },
+  beside: {
+    flex: 1,
+    paddingHorizontal: space.md,
+  },
+  starts: {
+    backgroundColor: color.accent,
+  },
+  whistleText: {
+    flexShrink: 1,
+  },
   undoText: {
     color: color.text,
     fontSize: fontSize.input,
@@ -395,6 +475,13 @@ const styles = StyleSheet.create({
   tapLine: {
     borderLeftWidth: StyleSheet.hairlineWidth,
     borderLeftColor: color.border,
+  },
+  tapSign: {
+    height: fontSize.heading,
+    lineHeight: fontSize.heading,
+    color: color.text,
+    fontSize: fontSize.input,
+    fontWeight: fontWeight.bold,
   },
   tapText: {
     color: color.textMuted,

@@ -13,7 +13,11 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import {
+  initialWindowMetrics,
+  SafeAreaProvider,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
 
 import { t } from "../i18n";
 import {
@@ -92,7 +96,24 @@ type Props = {
  * a photo, «Save», which downloads it into the cache and opens the phone's
  * sheet as `PhotoViewer` does. Android's back closes it.
  */
-export function PostViewer({
+export function PostViewer(props: Props) {
+  return (
+    <Modal
+      visible
+      animationType="fade"
+      onRequestClose={props.onClose}
+      supportedOrientations={["portrait", "landscape"]}
+    >
+      {/* Its own edges, as the page of a post has them: inside a Modal the
+          app's are none, and the capsules sat under the clock. */}
+      <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+        <Pages {...props} />
+      </SafeAreaProvider>
+    </Modal>
+  );
+}
+
+function Pages({
   pages,
   start,
   drawingId,
@@ -166,12 +187,7 @@ export function PostViewer({
   }
 
   return (
-    <Modal
-      visible
-      animationType="fade"
-      onRequestClose={onClose}
-      supportedOrientations={["portrait", "landscape"]}
-    >
+    <>
       <View style={styles.screen} testID="post-viewer">
         <ScrollView
           ref={pager}
@@ -244,6 +260,7 @@ export function PostViewer({
         <View
           style={[styles.top, { top: insets.top + space.sm }]}
           pointerEvents="box-none"
+          testID="post-viewer-top"
         >
           <NativeGlass
             mode={mode}
@@ -278,6 +295,7 @@ export function PostViewer({
         <View
           style={[styles.bottom, { bottom: insets.bottom + space.lg }]}
           pointerEvents="box-none"
+          testID="post-viewer-bottom"
         >
           {problem !== null && (
             <NativeGlass mode={mode} corner={radius.lg} style={styles.problem}>
@@ -320,7 +338,7 @@ export function PostViewer({
           )}
         </View>
       </View>
-    </Modal>
+    </>
   );
 }
 

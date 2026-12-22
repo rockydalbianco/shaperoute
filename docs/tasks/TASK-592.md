@@ -275,6 +275,11 @@ previsioni 6–10 di TASK-592 così come sono?». Restano da approvare i testi
     (API.md): l'altro segue chi scrive, o ha accettato, risposto o
     scritto per primo. Con gli altri «Invite» non si vede e resta
     «Message», dove c'è già. Le regole della chat non cambiano.
+27. **«Not going» toglie l'uscita dal Feed di chi è invitato** — «Sì,
+    sparisce» (2026-12-22T22:40Z), alla domanda: chi è invitato e tocca «Not going» non
+    vede più l'uscita nel suo Feed? Detto con la domanda: l'invito resta
+    nella chat, così può ripensarci. Quindi l'uscita si apre ancora dalla
+    scheda (scelta 25) e «I'm going» la rimette nel Feed.
 
 ### Gli orari dei turni dell'utente (UTC)
 
@@ -1213,6 +1218,15 @@ vale per uno sport di cui il server non ha il nome.
   chi è invitato e tocca «Not going» continua a vedere l'uscita nel Feed;
   proposta: sparisce dal suo Feed. Oggi «Not going» toglie solo chi andava,
   quindi serve una colonna in `group_run_invites` (migrazione sua).
+
+- 2026-12-22T22:40Z: **scelta 27** (vedi sopra). Parte server **E4c**, PR sua, da main
+  dopo #2471: migrazione **0136** (numero del Coordinatore), colonna
+  `declined_at` su `group_run_invites`; la mette `DELETE /group-runs/{id}/
+  going`, la toglie `PUT`; la guarda solo la fila del Feed, mai `seen_sql`.
+  **Per E4b**: oggi `GroupRunPage.tsx` mostra «Not going» solo a chi ha
+  già detto «I'm going»; chi è invitato e non ha risposto deve avere tutti
+  e due i pulsanti. Per saperlo il dettaglio porta `my_invite`
+  (`waiting` / `not_going` / `null`).
 
 ## Esito
 

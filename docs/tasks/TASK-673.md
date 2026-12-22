@@ -171,12 +171,14 @@ who.int/about/policies/publishing/copyright)
 1. **Ordine delle parti** — proposta: ciclo, poi gravidanza, poi bambino
    (il ciclo ha il legame più forte con l'allenamento e serve a più
    persone). **«Sì, va bene»** (2026-12-22).
+2. **Dove stanno i dati del ciclo**: solo sul telefono, dell'account
+   entrato; mai al server, mai nel Feed né nel profilo; cancellati con un
+   tasto e con l'account; togliendo l'app si perdono (cosa succede al
+   cambio di telefono si scrive dopo il fatto da verificare 1).
+   **«Sì, solo telefono»** (2026-12-23).
 
 ### Da chiedere per la parte A, una alla volta, ognuna con la proposta
 
-2. **Dove stanno i dati**: solo sul telefono, dell'account entrato; mai
-   nel Feed né nel profilo; cancellati con un tasto e con l'account; se
-   si toglie l'app si perdono (cambio di telefono: dopo il fatto 1).
 3. **Chi la vede**: una voce nelle impostazioni, «My cycle», spenta per
    tutti; chi la accende trova la sezione in Allenamento. Nessuna
    domanda sul sesso.
@@ -232,7 +234,7 @@ lo dà il Coordinatore (coda al 2026-12-22: 635 → 648 → 656).
 
 ## Cosa resta
 
-- Le scelte 2–9 della parte A, poi testi e privacy in cinque lingue.
+- Le scelte 3–9 della parte A, poi testi e privacy in cinque lingue.
 - I fatti da verificare 1, 2 e 5, poi ADR-0491 e la lista dei file di A
   al Coordinatore.
 - Nessun codice prima di allora.

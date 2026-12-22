@@ -161,12 +161,6 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 - **TASK-605 — Sport nuovi adatti alla forma** · ADR-0471; e-bike A1, A1b,
   A2, A2b in `main` (spenta). Prossimo: passi 52 (0120) e 53, poi la PR di
   accensione col sito e il sì dell'utente. File: — · `tasks/TASK-605.md`
-- **TASK-617 — Il libretto di volo del parapendio** · precisazione di
-  ADR-0388; parte 0 chiusa il 2026-12-17 (sei risposte, testi approvati):
-  totali dell'anno e di sempre, ore per vela e per decollo, CSV dal
-  telefono; solo app, niente scadenze (494). A1 (#2345) e A2+A3 (#2365) in
-  `main`, spente. Prossimo: B (l'accensione) col sì dell'utente, poi l'OTA.
-  File: — · `tasks/TASK-617.md`
 - **TASK-639 — «My takeoffs»: i decolli preferiti in cima alla mappa** ·
   precisazione C di ADR-0400; parte 0 chiusa il 2026-12-22 (otto risposte,
   testi approvati): stella sulla scheda, fila sopra la mappa, solo sul

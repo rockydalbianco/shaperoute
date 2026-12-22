@@ -5611,6 +5611,9 @@ export const DE: Table = {
   Advantage: "Vorteil",
   "Tie-break": "Tie-Break",
   // end of TASK-552 N
+  // TASK-552 N2: src/match/play/FootballPlay.tsx (approved 2026-12-23)
+  "My goal": "Mein Tor",
+  // end of TASK-552 N2
   // TASK-633: src/gym/WorkoutBar.tsx, WorkoutScreen.tsx (approved 2026-12-21)
   "Minimize workout": "Training minimieren",
   "Back to workout": "Zurück zum Training",

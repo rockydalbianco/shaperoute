@@ -5528,6 +5528,13 @@ export const ES: Table = {
   "Plates you have": "Tus discos",
   "Change bar and plates": "Cambiar barra y discos",
   // end of TASK-623 A
+  // TASK-655 B: the pilot's goal for the year in the logbook (texts approved 2026-12-23)
+  "My goal for {year}": "Mi objetivo para {year}",
+  "Set my goal for {year}": "Fijar mi objetivo para {year}",
+  "{done} h of {goal} h": "{done} h de {goal} h",
+  "{done} of {count} flight": "{done} de {count} vuelo",
+  "{done} of {count} flights": "{done} de {count} vuelos",
+  // end of TASK-655 B
   // TASK-622 B: the «To sunset» widget of the flight screen (approved 2026-12-18)
   "To sunset": "Hasta la puesta",
   // end of TASK-622 B

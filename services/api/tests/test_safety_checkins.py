@@ -25,10 +25,10 @@ from test_drawings import (
 )
 from test_push import FakeExpo, push_on, put_token
 
-from shaperoute_api import safety_checkins
+from shaperoute_api import live_shares, safety_checkins
 from shaperoute_api.db import Database
 from shaperoute_api.expo_push import Expo
-from shaperoute_api.live_shares import LIVE_PAGE, LiveShares
+from shaperoute_api.live_shares import CHECKIN_GRACE, LIVE_PAGE, LiveShares
 from shaperoute_api.notification_list import NotificationList
 from shaperoute_api.push import Pusher
 from shaperoute_api.safety_checkins import (
@@ -2307,10 +2307,91 @@ def test_an_expired_share_without_an_open_warning_takes_no_point(
     database: Database,  # noqa: F811
     wall: WallClock,  # noqa: F811
 ) -> None:
-    # Armed, never warned: expired is expired.
-    ada, _, live = out(app, wall)
-    wall.t = expire_soon(database, live, wall) + MINUTE
+    # Armed, never warned: CHECKIN_GRACE past the end for the phone and the
+    # sweep only (second review of #2398, 1), then expired is expired.
+    ada, bob, live = out(app, wall)
+    end = expire_soon(database, live, wall)
+    wall.t = end + MINUTE
+    answer = sent_after_the_end(app, ada, live, wall)
+    assert answer.status_code == 200 and answer.json()["status"] == "live"
+    sweep(database, wall)
+    assert points_kept(database, live) > 0
+    assert not sees_points(app, bob, live)
+    assert not sees_points(app, ada, live)
+    wall.t = end + CHECKIN_GRACE
     assert sent_after_the_end(app, ada, live, wall).status_code == 410
+    sweep(database, wall)
+    assert points_kept(database, live) == 0
+
+
+def test_the_warning_right_after_the_share_s_end_has_a_position(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    # Second review of #2398 (1): «I'm OK» and «+30 min» stop at the share's
+    # end, the round asks there and warns ANSWER_WITHIN later.
+    ada, bob, live = out(app, wall)
+    cleo, _, public = for_followers_and_sent(app, database, wall, ada, live)
+    walking(app, ada, live, wall, BACK_BY - MINUTE)
+    with database.connect() as conn:
+        conn.execute(
+            "UPDATE live_shares SET expires_at = %s WHERE id = %s", (BACK_BY, live)
+        )
+    wall.t = BACK_BY
+    turn(app, database, wall)
+    assert checkin(app, ada, live)["state"] == "asking"
+    # Past the end: the phone goes on, the sweep keeps, nobody sees.
+    wall.t += MINUTE
+    answer = sent_after_the_end(app, ada, live, wall)
+    assert answer.status_code == 200 and answer.json()["status"] == "live"
+    sweep(database, wall)
+    for who in (bob, cleo):
+        assert not sees_points(app, who, live)
+    page = app.get("/live", params={"t": public}).json()
+    assert page["status"] == "expired" and page["points"] == []
+    wall.t = BACK_BY + ANSWER_WITHIN
+    turn(app, database, wall)
+    assert checkin(app, ada, live)["state"] == "alerted"
+    sweep(database, wall)
+    seen = app.get(f"/live-shares/{live}", headers=bob).json()
+    assert seen["points"][-1][:2] == [HOME[0] + 0.05, HOME[1]]
+    assert not sees_points(app, cleo, live)
+
+
+def test_a_new_recording_ends_the_share_the_contacts_keep(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    # Second review of #2398 (3): not a still point for a day.
+    ada, bob, live = warned(app, database, wall)
+    wall.t = expire_soon(database, live, wall) + MINUTE
+    assert sees_points(app, bob, live)
+    share(app, ada)
+    assert not sees_points(app, bob, live)
+    assert sent_after_the_end(app, ada, live, wall).status_code == 410
+    turn(app, database, wall)
+    assert checkin(app, ada, live)["state"] == "ended"
+    assert points_kept(database, live) == 0
+
+
+def test_past_the_most_points_the_oldest_go(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Second review of #2398 (7): the contacts see where the person is now.
+    ada, bob, live = warned(app, database, wall)
+    most = points_kept(database, live)
+    monkeypatch.setattr(live_shares, "MAX_POINTS", most)
+    wall.t = expire_soon(database, live, wall) + MINUTE
+    assert sent_after_the_end(app, ada, live, wall).status_code == 200
+    assert points_kept(database, live) == most
+    seen = app.get(f"/live-shares/{live}", headers=bob).json()
+    assert seen["points"][-1][:2] == [HOME[0] + 0.05, HOME[1]]
+    assert seen["points"][0][:2] != list(HOME)
 
 
 def test_a_contact_the_warning_did_not_reach_or_who_left_sees_nothing(
@@ -2358,6 +2439,8 @@ def test_finished_or_stopped_in_the_window_closes_it(
     ada, bob, live = warned(app, database, wall)
     wall.t = expire_soon(database, live, wall) + MINUTE
     at(app, ada, live, wall, HOME, state="finished")
+    # Unseen at once, before the round closes the window (second review, 6).
+    assert not sees_points(app, bob, live)
     assert turn(app, database, wall) == 1
     assert checkin(app, ada, live)["state"] == "ended"
     assert not sees_points(app, bob, live)

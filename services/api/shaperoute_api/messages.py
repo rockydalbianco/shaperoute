@@ -336,6 +336,7 @@ class LiveCardBody(BaseModel):
     duration_s: int | None
     """The last numbers the phone sent; null after the end."""
     updated_at: datetime | None
+    """When the phone last sent; null once stopped or expired."""
 
 
 class AttachmentBody(BaseModel):
@@ -939,7 +940,7 @@ def _live_cards(
             status=status,
             distance_m=stats.get("distance_m"),
             duration_s=stats.get("duration_s"),
-            updated_at=row["updated_at"],
+            updated_at=None if ended else row["updated_at"],
         )
     return cards
 

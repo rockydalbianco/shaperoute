@@ -30,7 +30,10 @@ A safety check-in's warning (TASK-597 part A3b, the user's answer 6 of
 warned, and only they, keep it CONTACTS_WINDOW after the warning while the
 check-in's link is open (contacts_until_sql). The link of the contacts is
 safety_checkins.py's; here, the people on MuW it warned (GET
-/live-shares/{id}) and the sweep, which keeps the points until then.
+/live-shares/{id}) and the sweep, which keeps the points until then. A
+check-in that has not warned yet keeps the share CHECKIN_GRACE past its end
+for the phone and the sweep only (grace_until_sql): the warning that comes
+right after the end has a position to show; everyone else sees it expired.
 
 In the app too (TASK-468 part A1a, ADR-0381): one share of a recording, seen
 in more ways. The link is one of them, now optional (`link`, and POST
@@ -94,9 +97,16 @@ KEEP_ROW = timedelta(hours=24)
 # warning (safety_checkins.ALERT_LINK_LIFE), while its link is open.
 CONTACTS_WINDOW = timedelta(hours=24)
 _WINDOW_SQL = f"interval '{int(CONTACTS_WINDOW.total_seconds())} seconds'"
+# How long a share whose safety check-in is still waiting (armed, asking)
+# goes on taking and keeping points past its end, seen by nobody: the
+# warning comes at least safety_checkins.ANSWER_WITHIN after the end.
+CHECKIN_GRACE = timedelta(minutes=15)
+_GRACE_SQL = f"interval '{int(CHECKIN_GRACE.total_seconds())} seconds'"
 MAX_SHARES_PER_DAY = 20
 MAX_POINTS_PER_UPDATE = 200
-# A day at one point every 5 s is 17 280.
+# A day at one point every 5 s is 17 280. Past it the oldest go, not the
+# newest: the contacts a safety check-in warned keep the share another day
+# (CONTACTS_WINDOW) and must see where the person is now.
 MAX_POINTS = 20_000
 POINTS_PER_PAGE = 2_000
 # A page asks every 10 s: a family of viewers stays far below.
@@ -332,12 +342,35 @@ def contacts_until_sql(share: str) -> str:
     """The end of the contacts' window of the share `share` (an SQL
     expression, NULL without one): CONTACTS_WINDOW after a safety check-in's
     warning, while its link is open (not closed by «I'm OK», «I've
-    arrived», the owner's end of the share, or the window's end)."""
+    arrived», the owner's end of the share, or the window's end) and the
+    share neither finished nor stopped (before the round closes it)."""
     return (
         f"(SELECT c.alerted_at + {_WINDOW_SQL} FROM safety_checkins c"
+        " JOIN live_shares x ON x.id = c.share_id"
         f" WHERE c.share_id = {share} AND c.alerted_at IS NOT NULL"
-        " AND c.closed_at IS NULL)"
+        " AND c.closed_at IS NULL"
+        " AND x.finished_at IS NULL AND x.stopped_at IS NULL)"
     )
+
+
+def grace_until_sql(share: str) -> str:
+    """CHECKIN_GRACE past the end of the share `share` while its safety
+    check-in has not warned yet (armed, asking) and the share is neither
+    finished nor stopped (an SQL expression, NULL otherwise): for the phone
+    and the sweep only, never for a viewer."""
+    return (
+        f"(SELECT x.expires_at + {_GRACE_SQL} FROM safety_checkins c"
+        " JOIN live_shares x ON x.id = c.share_id"
+        f" WHERE c.share_id = {share} AND c.state IN ('armed', 'asking')"
+        " AND x.finished_at IS NULL AND x.stopped_at IS NULL)"
+    )
+
+
+def phone_until_sql(share: str) -> str:
+    """Until when the phone of the share `share` goes on sending and the
+    sweep keeps its points (an SQL expression, NULL for its expires_at):
+    the contacts' window, or the grace of a check-in still waiting."""
+    return f"greatest({contacts_until_sql(share)}, {grace_until_sql(share)})"
 
 
 def viewer_until_sql(viewer: str, share: str, owner: str) -> str:
@@ -346,8 +379,10 @@ def viewer_until_sql(viewer: str, share: str, owner: str) -> str:
     yes. Anybody else, NULL: the share ends at its expires_at."""
     return (
         f"(SELECT c.alerted_at + {_WINDOW_SQL} FROM safety_checkins c"
+        " JOIN live_shares x ON x.id = c.share_id"
         f" WHERE c.share_id = {share} AND c.alerted_at IS NOT NULL"
         " AND c.closed_at IS NULL"
+        " AND x.finished_at IS NULL AND x.stopped_at IS NULL"
         " AND EXISTS (SELECT 1 FROM safety_checkin_contacts cc"
         f" WHERE cc.share_id = c.share_id AND cc.contact_user_id = {viewer}"
         " AND cc.told_at IS NOT NULL)"
@@ -379,13 +414,15 @@ def insert_share(
     assert made is not None
     if made["n"] >= MAX_SHARES_PER_DAY:
         raise AccountError(429, "too_many_requests", TOO_MANY_SHARES)
-    # The links of earlier activities never finished: one at a time.
+    # The links of earlier activities never finished: one at a time. Also
+    # one past its end that a safety check-in keeps (phone_until_sql): a new
+    # recording would leave its contacts a position that no longer moves.
     open_ids = [
         r["id"]
         for r in conn.execute(
-            "SELECT id FROM live_shares WHERE user_id = %s"
-            " AND stopped_at IS NULL AND finished_at IS NULL"
-            " AND expires_at > %s",
+            "SELECT s.id FROM live_shares s WHERE s.user_id = %s"
+            " AND s.stopped_at IS NULL AND s.finished_at IS NULL"
+            f" AND greatest(s.expires_at, {phone_until_sql('s.id')}) > %s",
             (user_id, now),
         ).fetchall()
     ]
@@ -531,12 +568,14 @@ class LiveShares:
         share expired while a warning of its safety check-in is open goes on
         taking points until the contacts' window ends (part A3b, the user's
         choice of 2026-12-22): only they see them, and the answer says
-        `live` so the phone keeps sending."""
+        `live` so the phone keeps sending. One whose check-in has not warned
+        yet, CHECKIN_GRACE past its end, seen by nobody (phone_until_sql).
+        Past MAX_POINTS the oldest points go."""
         now = self.now()
         with self.database.connect() as conn:
             row = self._owned(conn, user_id, share_id)
             window = conn.execute(
-                f"SELECT {contacts_until_sql('%s')} AS until", (row["id"],)
+                f"SELECT {phone_until_sql('%(id)s')} AS until", {"id": row["id"]}
             ).fetchone()
             until = None if window is None else window["until"]
             if _status(row, now, until) in ("stopped", "expired", "finished"):
@@ -549,11 +588,10 @@ class LiveShares:
                 (row["id"],),
             ).fetchone()
             assert kept is not None
-            room = max(0, MAX_POINTS - kept["n"])
             ahead = now + LIVE_CLOCK_AHEAD
             points = [
                 p if p.at <= ahead else p.model_copy(update={"at": now})
-                for p in body.points[:room]
+                for p in body.points
             ]
             if points:
                 with conn.cursor() as cur:
@@ -562,6 +600,14 @@ class LiveShares:
                         " (share_id, lat, lon, at, received_at)"
                         " VALUES (%s, %s, %s, %s, %s)",
                         [(row["id"], p.lat, p.lon, p.at, now) for p in points],
+                    )
+                over = kept["n"] + len(points) - MAX_POINTS
+                if over > 0:
+                    conn.execute(
+                        "DELETE FROM live_share_points WHERE id IN (SELECT id"
+                        " FROM live_share_points WHERE share_id = %s"
+                        " ORDER BY id LIMIT %s)",
+                        (row["id"], over),
                     )
             finished = body.state == "finished"
             expires_at = (
@@ -634,9 +680,11 @@ class LiveShares:
         """The points and numbers of the links that ended, then the empty
         rows a day later: how many points went. Those of a share whose
         warned contacts still see it (contacts_until_sql) go at the end of
-        their window or when the check-in's link closes."""
+        their window or when the check-in's link closes; those of a share
+        whose check-in has not warned yet, CHECKIN_GRACE after its end or
+        when the check-in ends (grace_until_sql)."""
         now = self.now()
-        end = f"coalesce({contacts_until_sql('s.id')}, s.expires_at)"
+        end = f"greatest(s.expires_at, {phone_until_sql('s.id')})"
         with self.database.connect() as conn:
             conn.execute(
                 "UPDATE live_shares s SET stats = NULL"

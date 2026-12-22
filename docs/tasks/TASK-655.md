@@ -77,7 +77,9 @@ non manda promemoria, non dice mai «sei indietro».
 
 - **Il dato**: `{ [year: string]: { hours?: number; flights?: number } }`
   nel file `logbook-goal.json` dell'account (`ownedKept`); interi da 1 a
-  9999; almeno uno dei due; un file illeggibile vale «nessun obiettivo».
+  9999 (il foglio ha il tastierino numerico, al più 4 cifre: nessun
+  messaggio d'errore; «Save» spento con i due campi vuoti o a zero);
+  almeno uno dei due; un file illeggibile vale «nessun obiettivo».
   L'obiettivo è **di un anno**: la chiave è l'anno solare in cui il pilota
   l'ha scritto (lo stesso anno di «This year»).
 - **L'avanzamento**: ore = `thisYear.durationS` / (ore × 3600); voli =
@@ -136,6 +138,10 @@ non manda promemoria, non dice mai «sei indietro».
    «This year», solo se l'obiettivo c'è, nessun bottone; raggiunto
    l'obiettivo la barra resta piena e i numeri crescono, nessuna festa né
    messaggio.
+5. **Solo sul telefono** (2026-12-23): «Sì, solo telefono» — per
+   account, mai al server, nel post, nel profilo o nel CSV; sotto il
+   foglio «Written by you. Kept on this phone only.» (testo di 645); un
+   telefono nuovo non lo porta con sé.
 
 ## Testi (da approvare, cinque lingue)
 

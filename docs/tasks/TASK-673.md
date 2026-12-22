@@ -165,11 +165,17 @@ who.int/about/policies/publishing/copyright)
 5. Che cosa manda al server oggi il Coach (TASK-491) e «Can I train
    today?» (TASK-603): la fase del ciclo può entrarci solo se il conto
    resta sul telefono.
-6. Con l'ovulazione stimata (scelta 5): rileggere le voci della
-   dichiarazione di Google Play (basta «Period Tracking», o serve anche
-   «Reproductive and Sexual Health»?) e far confermare che, senza
-   promesse su concepimento o contraccezione nei testi dell'app e degli
-   store, l'app resta fuori dalle regole sui dispositivi medici.
+6. **Condizione dell'accensione di A**, con ovulazione e giorni fertili
+   mostrati (scelte 5 e 5b). Nell'Unione Europea il software destinato a
+   sostenere o controllare il concepimento rientra tra i dispositivi
+   medici (regolamento 2017/745, articolo 2: da rileggere alla lettera).
+   Conta la destinazione d'uso dichiarata: i testi dell'app e delle
+   schede degli store non devono presentare la funzione come aiuto per
+   concepire o per non concepire. Va fatto confermare da una persona
+   competente prima dell'accensione; se la conferma non arriva, la
+   fascia dei giorni fertili resta spenta. Da rileggere anche le voci
+   della dichiarazione di Google Play (basta «Period Tracking», o serve
+   «Reproductive and Sexual Health»?).
 
 ## Scelte dell'utente
 
@@ -201,15 +207,22 @@ who.int/about/policies/publishing/copyright)
    né giorni fertili; l'utente: **«Voglio l'ovulazione»** (2026-12-23).
    Ogni stima porta la parola «Estimated». Resta la regola 4: nessun
    «giorno sicuro», nessun uso come contraccettivo.
+5b. **Come si mostrano ovulazione e giorni fertili**: un giorno segnato,
+   «Estimated ovulation», 14 giorni prima del prossimo ciclo stimato (un
+   intervallo se i cicli variano); le fasi sono quattro (ciclo,
+   follicolare, ovulazione, luteale); **e la fascia dei giorni fertili**,
+   «Estimated fertile days»: i cinque giorni prima dell'ovulazione
+   stimata e quel giorno. La proposta era senza fascia; l'utente:
+   **«Anche giorni fertili»** (2026-12-23). Sotto, sempre, una frase
+   fissa: è una stima dalle date, MuW non misura nulla, non va usata per
+   evitare o cercare una gravidanza. Conseguenza: il fatto da verificare
+   6 diventa una condizione dell'accensione di A.
 
 ### Da chiedere per la parte A, una alla volta, ognuna con la proposta
 
-5b. **Come si mostra l'ovulazione**: un giorno segnato, «Estimated
-   ovulation», 14 giorni prima del prossimo ciclo stimato (un intervallo
-   se i cicli variano); le fasi diventano quattro (ciclo, follicolare,
-   ovulazione, luteale); nessuna fascia di «giorni fertili»; una frase
-   fissa: è una stima dalle date, MuW non misura nulla, non va usata per
-   evitare o cercare una gravidanza.
+5c. **L'avviso alla prima accensione**: una schermata, una volta sola,
+   con la stessa frase e il tasto «I understand»; senza quel tocco
+   ovulazione e giorni fertili non si mostrano.
 6. **Il legame con l'allenamento**: la fase in «Today», una riga di
    motivo in «Can I train today?», la fase accanto a ogni allenamento
    nello storico.
@@ -283,7 +296,9 @@ lo dà il Coordinatore (coda al 2026-12-22: 635 → 648 → 656).
 
 ## Cosa resta
 
-- Le scelte 5b–9 della parte A, poi testi e privacy in cinque lingue.
+- Le scelte 5c–9 della parte A, poi testi e privacy in cinque lingue.
+- Prima dell'accensione di A: il fatto 6 confermato da una persona
+  competente (chi: domanda all'utente).
 - I fatti da verificare 1, 2, 5 e 6, poi ADR-0491 e la lista dei file di A
   al Coordinatore.
 - Nessun codice prima di allora.

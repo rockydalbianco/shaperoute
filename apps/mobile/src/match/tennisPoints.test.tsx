@@ -4,9 +4,10 @@
  * 15, 30, 40 and the game, the advantage, the tie-break at 6-6, «Undo» back
  * to the points before, and none of it to the API.
  */
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { act, fireEvent, render, screen } from "@testing-library/react-native";
 
-import { TennisBoard } from "./TennisLive";
+import { emptyTrack } from "../navigation/trackRecorder";
+import { TennisBoard, TennisLive } from "./TennisLive";
 import {
   endTennis,
   isTieBreak,
@@ -25,7 +26,7 @@ import {
   tennisUndoLast,
   withTennisSetup,
 } from "./tennisState";
-import { isTennisUnderWay } from "./tennisStore";
+import { isTennisUnderWay, loadTennisMatch } from "./tennisStore";
 
 jest.mock("expo-file-system", () => jest.requireActual("./memoryFiles.testing"));
 
@@ -107,6 +108,18 @@ test("«Undo» takes back each point, over games, sets and taps", () => {
   expect(tennisUndoLast(states[0])).toBe(states[0]);
 });
 
+test("a set closed at 7-5 opens again with «Undo», at the points before", () => {
+  const before = points(games(started(), "utututututu"), "uuut");
+  expect(setOf(before)).toEqual([6, 5]);
+  const won = points(before, "u");
+  expect(setOf(won)).toEqual([7, 5]);
+  expect(tennisPhaseOf(won)).toEqual({ kind: "set", number: 2 });
+  const back = tennisUndoLast(won);
+  expect(back).toEqual(before);
+  expect(tennisPhaseOf(back)).toEqual({ kind: "set", number: 1 });
+  expect(said(back)).toEqual([40, 15]);
+});
+
 test("nothing before «Done» nor after the last set", () => {
   const fresh = newTennis("tennis", T0);
   expect(tennisPoint(fresh, "us", T0)).toBe(fresh);
@@ -178,4 +191,26 @@ test("one touch gives one point", async () => {
   await fireEvent.press(screen.getByTestId("tennis-point-us"));
   expect(update).toHaveBeenCalledTimes(1);
   expect(said(update.mock.calls[0][0](match))).toEqual([15, 0]);
+});
+
+test("fifty quick touches: none is lost, and «Undo» takes back all fifty", async () => {
+  await render(<TennisLive sport="tennis" track={emptyTrack()} now={() => T0} />);
+  await fireEvent.press(screen.getByRole("button", { name: "Done" }));
+  const us = screen.getByTestId("tennis-point-us");
+  // All in one go, before the screen draws again.
+  await act(async () => {
+    for (let i = 0; i < 50; i += 1) {
+      us.props.onClick({ stopPropagation: () => {} });
+    }
+  });
+  // 50 points to love: 12 games (6-0 6-0) and 30-0 in the third set.
+  expect(screen.getByTestId("tennis-sets")).toHaveTextContent("6-0 6-0 0-0");
+  expect(screen.getByLabelText("Us: 30")).toBeOnTheScreen();
+  expect(loadTennisMatch()?.steps).toHaveLength(50);
+  for (let i = 0; i < 50; i += 1) {
+    await fireEvent.press(screen.getByRole("button", { name: "Undo" }));
+  }
+  expect(screen.getByLabelText("Us: 0")).toBeOnTheScreen();
+  expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
+  expect(loadTennisMatch()?.sets).toHaveLength(1);
 });

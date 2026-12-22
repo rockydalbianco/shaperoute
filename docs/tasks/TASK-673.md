@@ -358,6 +358,65 @@ il 2026-12-23, nelle cinque lingue («Sì, approvo»)**:
 Le scelte della parte A sono chiuse. Restano i testi (cinque lingue, in
 chiaro: quelli dell'app e la frase di Face ID) e le righe di privacy.
 
+### Testi della parte A — primo gruppo (proposta, in attesa del sì)
+
+Nome, avviso, registro, stime, «Today» e «Can I train today?». Il
+secondo gruppo (promemoria, Apple Health, blocco, cancellazione, frase
+di Face ID, righe di privacy) segue.
+
+Riusati senza cambiarli: I understand, Today, Save, Delete, Cancel,
+Edit, Note. Le chiavi con `@@` hanno un contesto perché la parola
+esiste già con un altro senso («Light» è il tema chiaro, «Tired» è
+«Stanco», «Estimated» è «Stimato»). In italiano «ciclo» è il ciclo
+intero e «mestruazioni» sono i giorni; i sintomi sono nomi, così non
+hanno genere.
+
+| # | en | it | de | fr | es |
+|---|---|---|---|---|---|
+| 1 | My cycle | Il mio ciclo | Mein Zyklus | Mon cycle | Mi ciclo |
+| 2 | Log your period and see it next to your training. | Segna le mestruazioni e vedile accanto ai tuoi allenamenti. | Trag deine Periode ein und sieh sie neben deinem Training. | Note tes règles et vois-les à côté de tes entraînements. | Anota tu regla y mírala junto a tus entrenamientos. |
+| 3 | Before you start | Prima di iniziare | Bevor du beginnst | Avant de commencer | Antes de empezar |
+| 4 | MuW works out its estimates from the dates you log. It measures nothing, so they can be several days off. Do not use them to avoid or to plan a pregnancy. | MuW ricava le stime dalle date che segni. Non misura nulla, quindi possono sbagliare di parecchi giorni. Non usarle per evitare o cercare una gravidanza. | MuW berechnet die Schätzungen aus den Daten, die du einträgst. Es misst nichts, deshalb können sie um mehrere Tage danebenliegen. Verwende sie nicht, um eine Schwangerschaft zu verhüten oder zu planen. | MuW calcule ses estimations à partir des dates que tu notes. L'app ne mesure rien : elles peuvent se tromper de plusieurs jours. Ne les utilise pas pour éviter ou pour prévoir une grossesse. | MuW calcula sus estimaciones a partir de las fechas que anotas. No mide nada, así que pueden fallar por varios días. No las uses para evitar ni para buscar un embarazo. |
+| 5 | Your cycle data stays on this phone: MuW never sends it to its servers and it is not in your phone's backup. Change phone or delete the app and it is gone. | I dati del tuo ciclo restano su questo telefono: MuW non li manda mai ai suoi server e non sono nel backup del telefono. Se cambi telefono o elimini l'app, li perdi. | Deine Zyklusdaten bleiben auf diesem Telefon: MuW sendet sie nie an seine Server, und sie sind nicht im Backup deines Telefons. Wechselst du das Telefon oder löschst die App, sind sie weg. | Les données de ton cycle restent sur ce téléphone : MuW ne les envoie jamais à ses serveurs et elles ne sont pas dans la sauvegarde du téléphone. Si tu changes de téléphone ou supprimes l'app, elles sont perdues. | Los datos de tu ciclo se quedan en este teléfono: MuW nunca los envía a sus servidores y no están en la copia de seguridad del teléfono. Si cambias de teléfono o eliminas la app, se pierden. |
+| 6 | Period started | Inizio mestruazioni | Periode beginnt | Début des règles | Inicio de la regla |
+| 7 | Period ended | Fine mestruazioni | Periode endet | Fin des règles | Fin de la regla |
+| 8 | Flow | Flusso | Stärke | Flux | Flujo |
+| 9 | Light@@flow | Leggero | Leicht | Léger | Ligero |
+| 10 | Medium@@flow | Medio | Mittel | Moyen | Medio |
+| 11 | Heavy@@flow | Abbondante | Stark | Abondant | Abundante |
+| 12 | Symptoms | Sintomi | Symptome | Symptômes | Síntomas |
+| 13 | Cramps | Crampi | Krämpfe | Crampes | Cólicos |
+| 14 | Headache | Mal di testa | Kopfschmerzen | Mal de tête | Dolor de cabeza |
+| 15 | Tired@@cycle | Stanchezza | Müdigkeit | Fatigue | Cansancio |
+| 16 | Bloating | Gonfiore | Blähbauch | Ballonnements | Hinchazón |
+| 17 | Back pain | Mal di schiena | Rückenschmerzen | Mal de dos | Dolor de espalda |
+| 18 | Sore breasts | Seno dolente | Empfindliche Brüste | Seins sensibles | Pechos sensibles |
+| 19 | Low mood | Umore giù | Gedrückte Stimmung | Moral en baisse | Ánimo bajo |
+| 20 | Poor sleep | Sonno disturbato | Schlechter Schlaf | Mauvais sommeil | Dormir mal |
+| 21 | Add a note | Aggiungi una nota | Notiz hinzufügen | Ajouter une note | Añadir una nota |
+| 22 | Next period | Prossime mestruazioni | Nächste Periode | Prochaines règles | Próxima regla |
+| 23 | Estimated@@cycle | Stima | Geschätzt | Estimation | Estimación |
+| 24 | Around {date} | Intorno al {date} | Um den {date} | Vers le {date} | Hacia el {date} |
+| 25 | Between {from} and {to} | Tra il {from} e il {to} | Zwischen {from} und {to} | Entre le {from} et le {to} | Entre el {from} y el {to} |
+| 26 | Period@@phase | Mestruazioni | Periode | Règles | Regla |
+| 27 | Follicular phase | Fase follicolare | Follikelphase | Phase folliculaire | Fase folicular |
+| 28 | Ovulation | Ovulazione | Eisprung | Ovulation | Ovulación |
+| 29 | Luteal phase | Fase luteale | Lutealphase | Phase lutéale | Fase lútea |
+| 30 | Estimated ovulation | Ovulazione stimata | Geschätzter Eisprung | Ovulation estimée | Ovulación estimada |
+| 31 | Estimated fertile days | Giorni fertili stimati | Geschätzte fruchtbare Tage | Jours fertiles estimés | Días fértiles estimados |
+| 32 | Estimates from your dates. MuW measures nothing: do not use them to avoid or to plan a pregnancy. | Stime ricavate dalle tue date. MuW non misura nulla: non usarle per evitare o cercare una gravidanza. | Schätzungen aus deinen Daten. MuW misst nichts: Verwende sie nicht, um eine Schwangerschaft zu verhüten oder zu planen. | Estimations à partir de tes dates. MuW ne mesure rien : ne les utilise pas pour éviter ou pour prévoir une grossesse. | Estimaciones a partir de tus fechas. MuW no mide nada: no las uses para evitar ni para buscar un embarazo. |
+| 33 | Log the first day of your period to start. | Segna il primo giorno delle mestruazioni per iniziare. | Trag den ersten Tag deiner Periode ein, um zu beginnen. | Note le premier jour de tes règles pour commencer. | Anota el primer día de tu regla para empezar. |
+| 34 | MuW counts 28 days until you have logged two full cycles. | MuW conta 28 giorni finché non hai segnato due cicli interi. | MuW rechnet mit 28 Tagen, bis du zwei ganze Zyklen eingetragen hast. | MuW compte 28 jours tant que tu n'as pas noté deux cycles complets. | MuW cuenta 28 días hasta que hayas anotado dos ciclos completos. |
+| 35 | Day {n} · {phase} | Giorno {n} · {phase} | Tag {n} · {phase} | Jour {n} · {phase} | Día {n} · {phase} |
+| 36 | {phase} (estimated) | {phase} (stima) | {phase} (geschätzt) | {phase} (estimation) | {phase} (estimación) |
+| 37 | You logged these symptoms today: {list}. | Oggi hai segnato questi sintomi: {list}. | Heute hast du diese Symptome eingetragen: {list}. | Tu as noté ces symptômes aujourd'hui : {list}. | Hoy has anotado estos síntomas: {list}. |
+
+Dove vanno: 1–2 riga nelle impostazioni e titolo della pagina; 3–5 la
+schermata della prima accensione (con «I understand»); 6–21 il
+registro; 22–34 il calendario e le stime (32 è la frase fissa sotto);
+35–36 la riga in «Today» e l'etichetta nello storico; 37 il motivo in
+«Can I train today?».
+
 ### Richiesta dell'utente per la parte B (2026-12-23)
 
 Parole dell'utente: «fai anche delle animazioni della donna incinta in

@@ -150,14 +150,42 @@ docs/tasks/TASK-687.md, docs/UI.md
 
 ## Fuori scope
 
-- **Le sei idee per l'acqua** presentate con la proposta: foto sulla mappa,
-  vento in canoa, «Torna a riva», «I miei laghi», giro del lago, mappa e
-  replay a tema. Restano da parte: l'utente non le ha ancora scelte.
+- **Le sei idee per l'acqua**: TASK-688, qui sotto.
 - Gli altri sport, d'acqua e di terra; l'Apple Watch.
 - Condivisione dei segnaposti, server, copia fra telefoni.
 - Avvisi quando ci si avvicina a un «pericolo»: il segno è un promemoria
   dell'utente, MuW non promette sicurezza.
 - I segnaposti del parapendio, che restano come sono.
+
+## Dopo questo: le sei idee per l'acqua (TASK-688, ADR-0498)
+
+Presentate con la proposta dei segnaposti; l'utente, il 2026-12-23:
+«bellissime idee». Gli piacciono tutte e sei; ordine e dettagli **non** li
+ha ancora scelti. Un task solo a parti, in coda dopo questo: la parte 0 si
+apre in una sessione nuova quando è chiusa quella di 687.
+
+1. **Foto sulla mappa**: scatti durante l'uscita, la foto nel punto giusto,
+   anche nel riepilogo finale.
+2. **Vento sull'acqua** anche in canoa, con una freccia che dice se al
+   ritorno sarà contro.
+3. **«Torna a riva»**: distanza e direzione dalla partenza, sempre visibili.
+4. **I miei laghi**: laghi e spiagge dove si è pagaiato, uscite e km.
+5. **Giro del lago**: la riva costeggiata colorata, la percentuale, un
+   badge al 100%.
+6. **Mappa e replay a tema acqua**: la scia e i colori del lago.
+
+Ordine proposto dal Coordinatore, da chiedere all'utente con una domanda:
+
+- **A** = 3: stessa distanza e direzione dei segnaposti.
+- **B** = 1: guardare prima cosa c'è (foto nel post, mappa del riepilogo);
+  la posizione di una foto non esce nel post senza volerlo.
+- **C** = 4 e 5 insieme, stessi dati per lago: come si riconoscono lago e
+  riva senza rete e senza toccare il motore; il badge solo se la
+  percentuale è onesta (GPS largo, rive private, canneti). Modello: «My
+  takeoffs» (TASK-639).
+- **D** = 2: riusa il vento degli sport d'acqua; mai «puoi uscire» o «è
+  sicuro».
+- **E** = 6: dopo la grafica nuova (TASK-666).
 
 ## Esito
 

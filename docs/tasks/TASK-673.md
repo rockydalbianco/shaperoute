@@ -288,8 +288,8 @@ who.int/about/policies/publishing/copyright)
   Connect (solo nel target Wear): lì la lettura è un lavoro nativo a
   parte, più avanti (scelta 9).
 
-Frase da aggiungere in coda a quella di oggi — **proposta, in attesa
-del sì dell'utente**:
+Frase da aggiungere in coda a quella di oggi — **approvata dall'utente
+il 2026-12-23, nelle cinque lingue («Sì, approvo»)**:
 
 | en | it | de | fr | es |
 |---|---|---|---|---|
@@ -363,8 +363,8 @@ lo dà il Coordinatore (coda al 2026-12-22: 635 → 648 → 656).
 
 ## Cosa resta
 
-- La frase dei permessi di Salute: il sì dell'utente sulle cinque
-  lingue, poi al Coordinatore per la build nativa.
+- La frase dei permessi di Salute (approvata): in quale build nativa
+  entra e chi tocca i file lo dice il Coordinatore.
 - Le scelte 10 e 11, poi testi e privacy in cinque lingue.
 - Prima dell'accensione di A: il fatto 6 confermato da una persona
   competente (chi: domanda all'utente).

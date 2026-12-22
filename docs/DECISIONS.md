@@ -797,9 +797,11 @@ fonti da tenere pari); l'altezza con lo storico e gli indici di salute
 (l'utente ha scelto di no).
 
 **Conseguenze**: il codice parte dopo 624 C; `nutrition/WeightPage.tsx` è
-di TASK-652 e si tocca a turno. Privacy: nessuna riga nuova proposta (dati
-solo sul telefono, promemoria locale come quello di ADR-0371), da
-confermare dal Coordinatore prima dell'accensione.
+di TASK-652 e si tocca a turno. Privacy: nessuna riga nuova, confermato
+dal Coordinatore il 2026-12-23 (dati solo sul telefono, promemoria locale
+come quello di ADR-0371), a tre condizioni: nessun token push né server;
+nessun numero né misura nella schermata di blocco; stato del promemoria
+dell'account, e notifica annullata uscendo dall'account.
 
 ## ADR-0482 — Gli allenamenti nel calendario del telefono: un calendario «MuW», a senso unico
 

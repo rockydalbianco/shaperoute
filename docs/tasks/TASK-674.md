@@ -1,7 +1,7 @@
 # TASK-674 — Le misure del corpo una volta al mese: promemoria, modulo unico, tabella e analisi
 
 **Stato**: Parte 0 chiusa il 2026-12-23 — otto scelte dell'utente, testi
-approvati; privacy senza righe nuove, da confermare dal Coordinatore.
+approvati; privacy senza righe nuove, confermata dal Coordinatore.
 Nessun codice: A parte dopo 624 C.
 **Origine**: richiesta dell'utente del 2026-12-22: «aggiungi la sezione
 misurazioni corporee nel quale l'utente deve inserire una volta al mese le
@@ -141,15 +141,23 @@ nella schermata di blocco nessun numero e nessuna parola sul corpo.
 | 14 | Per month | Al mese | Pro Monat | Par mois | Por mes |
 | 15 | The summary starts with your second month. | Il riepilogo parte dal secondo mese. | Die Übersicht beginnt mit deinem zweiten Monat. | Le résumé commence avec ton deuxième mois. | El resumen empieza con tu segundo mes. |
 
-## Privacy (valutata il 2026-12-23, da confermare dal Coordinatore)
+## Privacy (confermata dal Coordinatore, fork 7, il 2026-12-23)
 
 **Nessuna riga nuova.** Le misure, le pesate e l'altezza restano dove
-sono, solo sul telefono: valgono le frasi di #2413. Il promemoria è una
-notifica locale del telefono, programmata dall'app: niente va al server,
-nessun token in più. I promemoria locali che l'app ha già («Remind me at
-8», ADR-0371) non hanno una riga nell'informativa, che parla solo di
-email e push. Se il Coordinatore vuole comunque una riga, è un testo in
-cinque colonne da far approvare all'utente, nel turno privacy.
+sono, solo sul telefono: valgono le frasi di #2413 («your weigh-ins, your
+body measurements … are kept on your phone only», cancellate con
+l'account). I promemoria locali che l'app ha già («Remind me at 8»,
+ADR-0371) non hanno una riga nell'informativa, che parla solo di email e
+push.
+
+Perché la frase resti vera, tre vincoli sul codice:
+
+- il promemoria è **solo locale**: nessun token push, niente al server;
+- il testo della notifica **non mostra numeri né misure** nella schermata
+  di blocco (testi 3 e 4);
+- acceso o spento e la data dell'ultimo promemoria **seguono l'account**
+  (una riga in `account/phoneOwners.ts`), e **uscendo dall'account la
+  notifica programmata si annulla**.
 
 ## Il come (deciso dall'agente su delega dell'utente)
 

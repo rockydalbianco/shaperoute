@@ -435,6 +435,21 @@ della Salute non sono state lette sulla pagina.
    previsti: conta dei movimenti e timer delle contrazioni (più vicini
    all'uso medico), lettura da Apple Salute. **«Sì, così»**
    (2026-12-23).
+2. **Accensione, data e settimana.** Una riga «My pregnancy» nelle
+   Impostazioni, spenta per tutti, senza inviti; serve un account. Alla
+   prima accensione si scrive una data sola, in uno di due modi:
+   «Estimated due date» (la data presunta del parto data da chi segue
+   la gravidanza: il modo consigliato, perché l'ecografia del primo
+   trimestre è più affidabile del conto) oppure «First day of last
+   period» (MuW conta 280 giorni e lo dichiara come stima). La data si
+   corregge quando si vuole; MuW non la ricalcola mai da solo. Si vede
+   «14 weeks + 3 days», come lo scrivono medici e ostetriche; sotto, il
+   trimestre e «Estimated due date: 12 June». **Nessun conto alla
+   rovescia dei giorni**: il termine va da 37 a 42 settimane e solo una
+   persona su venti partorisce nel giorno previsto. Dopo le 40
+   settimane il conto va avanti (41 + 2) e non compare mai «in
+   ritardo». Scartati: chiedere la durata del ciclo o la data del
+   concepimento; il conto alla rovescia. **«Sì, così»** (2026-12-23).
 
 ## Scelte tecniche (dell'agente, su delega; vanno in ADR-0496)
 

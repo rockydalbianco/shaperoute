@@ -221,12 +221,19 @@ who.int/about/policies/publishing/copyright)
    con la stessa frase e il tasto «I understand»; senza quel tocco
    ovulazione e giorni fertili non si mostrano. La frase fissa sotto il
    calendario resta comunque. **«Sì, con l'avviso»** (2026-12-23).
+6. **Il legame con l'allenamento**: in «Today» una riga con giorno e
+   fase («Day 3 · Period», «Day 16 · Luteal phase (estimated)»); in «Can
+   I train today?» (TASK-603) i sintomi segnati oggi contano verso «Go
+   easy», come il «come ti senti», mentre **la fase da sola non cambia
+   il verdetto**; nello storico, accanto a ogni allenamento, la fase di
+   quel giorno. Niente di questo nel Feed, nei post o nelle immagini
+   condivise. Motivo: le prove che una fase faccia rendere meglio o
+   peggio sono deboli e cambiano da persona a persona; MuW mostra i
+   suoi dati, non dice come dovrebbe sentirsi. **«Sì, così»**
+   (2026-12-23).
 
 ### Da chiedere per la parte A, una alla volta, ognuna con la proposta
 
-6. **Il legame con l'allenamento**: la fase in «Today», una riga di
-   motivo in «Can I train today?», la fase accanto a ogni allenamento
-   nello storico.
 7. **Promemoria**: notifica locale, spenta finché non la si accende,
    con un testo che non nomina il ciclo.
 8. **Blocco con Face ID o codice**: non nella prima versione (nativo);
@@ -297,7 +304,7 @@ lo dà il Coordinatore (coda al 2026-12-22: 635 → 648 → 656).
 
 ## Cosa resta
 
-- Le scelte 6–9 della parte A, poi testi e privacy in cinque lingue.
+- Le scelte 7–9 della parte A, poi testi e privacy in cinque lingue.
 - Prima dell'accensione di A: il fatto 6 confermato da una persona
   competente (chi: domanda all'utente).
 - I fatti da verificare 1, 2, 5 e 6, poi ADR-0491 e la lista dei file di A

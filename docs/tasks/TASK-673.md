@@ -148,23 +148,42 @@ who.int/about/policies/publishing/copyright)
 - `expo-local-authentication` non c'è: il blocco con Face ID è una
   dipendenza nativa nuova (da chiedere, e arriva con una build).
 
+### Verifiche del 2026-12-23
+
+- **Backup del telefono.** I file solo-telefono stanno in
+  `Paths.document` (`account/currentOwner.ts`, `storage/keptValue.ts`):
+  la cartella Documenti dell'app, che il backup del telefono porta con
+  sé (iCloud; su Android da confermare sul manifest generato). Nel
+  progetto non c'è alcuna esclusione. Vale già oggi per pesate e
+  misure. Quindi «solo sul telefono» oggi vuol dire: mai ai server di
+  MuW, ma dentro il backup del telefono se l'utente ne ha uno.
+- **Apple 5.1.3 (ii), alla lettera**: le app non possono tenere dati di
+  salute personali in iCloud. La pagina non distingue tra un'app che
+  scrive in iCloud e il backup del telefono fatto dall'utente.
+- **Apple 5.1.4, alla lettera**: i doveri sui dati dei minori valgono
+  per le app che raccolgono, trasmettono o possono condividere dati
+  personali di un minore. Con il registro solo sul telefono MuW non ne
+  raccoglie; la regola 8 resta.
+- **Coach e «Can I train today?»**: `coach/coachData.ts`,
+  `coach/useCoach.ts`, `coach/useNextTime.ts` e
+  `readiness/readinessData.ts` leggono dal server e non vi scrivono: il
+  conto si fa sul telefono, quindi sintomi e fase possono entrarci
+  senza uscire.
+
 ## Fatti ancora da verificare (prima di ogni lista di file)
 
-1. **Backup del telefono.** Non ho trovato nel progetto un'esclusione dal
-   backup di iCloud / Google: i file dell'app potrebbero finire nel
-   backup *del telefono* dell'utente e tornare sul telefono nuovo. Da
-   qui dipendono la frase «cosa succede se cambi telefono» e la lettura
-   della regola di Apple su iCloud (5.1.3). Decisione tecnica per
-   ADR-0491: escluderli (si perdono al cambio, e va detto) o lasciarli.
-2. 5.1.3 e 5.1.4 di Apple alla lettera.
+1. **Backup del telefono** — verificato (sopra). Resta la decisione:
+   escludere i file dal backup (nativo; al cambio di telefono si
+   perdono, e va detto) o lasciarli. È la scelta 10 dell'utente, poi
+   ADR-0491.
+2. 5.1.3 e 5.1.4 di Apple alla lettera — fatto (sopra).
 3. OMS: licenza delle tabelle, modulo del permesso, tempi. Alternativa da
    valutare: il grafico con la sola linea del bambino, senza curve.
 4. Fonti per i testi di B: quali (OMS, Ministero della Salute, Istituto
    Superiore di Sanità, linee guida dei ginecologi) e con quali diritti
    di citazione.
 5. Che cosa manda al server oggi il Coach (TASK-491) e «Can I train
-   today?» (TASK-603): la fase del ciclo può entrarci solo se il conto
-   resta sul telefono.
+   today?» (TASK-603) — verificato (sopra): leggono soltanto.
 6. **Condizione dell'accensione di A**, con ovulazione e giorni fertili
    mostrati (scelte 5 e 5b). Nell'Unione Europea il software destinato a
    sostenere o controllare il concepimento rientra tra i dispositivi
@@ -243,13 +262,45 @@ who.int/about/policies/publishing/copyright)
    `expo-local-authentication`: **approvata dall'utente** con questa
    scelta. Detto all'utente: fino ad allora chi ha il telefono sbloccato
    può aprire la sezione. **«Sì, alla prossima build»** (2026-12-23).
+9. **Apple Health**: in sola lettura, **nella prima versione**: MuW
+   importa i giorni di ciclo già presenti in Salute; quello che legge
+   segue le regole del resto (mai al server); non scrive in Salute;
+   Health Connect su Android più avanti. L'utente aveva detto «Sì, più
+   avanti», poi ha corretto: **«no, ora»**, **«falla ora»**
+   (2026-12-23). Cosa comporta: vedi sotto.
 
-### Da chiedere per la parte A, una alla volta, ognuna con la proposta
+### Apple Health nella prima versione: cosa comporta (2026-12-23)
 
-9. **Apple Health**: più avanti, prima in sola lettura.
+- L'app legge già Salute con `@kingstinct/react-native-healthkit`
+  (battito, sonno, allenamenti). I tipi da leggere si chiedono dal
+  codice; `health/appleSleep.ts` è il modello: lettura chiesta a parte,
+  solo al tocco dell'utente. Aggiungere il ciclo è codice JS.
+- La frase dei permessi (`NSHealthShareUsageDescription`: `app.json` e
+  `locales/{en,it,de,fr,es}.json`, ripetuta in
+  `health/nativeConfig.test.ts`, `watch/watchTexts.ts` e
+  `targets/watch/`) oggi nomina battito, sonno e allenamenti «nei tuoi
+  post». Non copre il ciclo: serve una frase in più, e quella entra
+  solo con una build nativa.
+- Quindi nella build nativa deve entrare **solo la frase**; il codice
+  di lettura può arrivare dopo, con un aggiornamento su quella build.
+  Chiesto al Coordinatore se la frase entra nel taglio 1.3.0.
+- Android: nel manifest dell'app non c'è oggi alcun permesso di Health
+  Connect (solo nel target Wear): lì la lettura è un lavoro nativo a
+  parte, più avanti (scelta 9).
 
-I testi (cinque lingue, in chiaro) e le righe di privacy si approvano
-dopo queste scelte.
+Frase da aggiungere in coda a quella di oggi — **proposta, in attesa
+del sì dell'utente**:
+
+| en | it | de | fr | es |
+|---|---|---|---|---|
+| If you choose to track your cycle in MuW, it also reads your period days from Apple Health: only you see them, MuW never sends them to its servers and they never appear in a post. | Se scegli di seguire il tuo ciclo in MuW, l'app legge da Apple Salute anche i giorni del ciclo: li vedi solo tu, MuW non li manda mai ai suoi server e non compaiono mai in un post. | Wenn du deinen Zyklus in MuW verfolgst, liest die App auch deine Periodentage aus Apple Health: Nur du siehst sie, MuW sendet sie nie an seine Server und sie erscheinen nie in einem Beitrag. | Si tu choisis de suivre ton cycle dans MuW, l'app lit aussi tes jours de règles dans Apple Santé : ils ne sont visibles que par toi, MuW ne les envoie jamais à ses serveurs et ils n'apparaissent jamais dans une publication. | Si eliges seguir tu ciclo en MuW, la app también lee de Apple Salud tus días de regla: solo los ves tú, MuW nunca los envía a sus servidores y nunca aparecen en una publicación. |
+
+### Ancora da chiedere per la parte A, una alla volta
+
+10. **Cambio di telefono e backup** (vedi «Verifiche del 2026-12-23»).
+11. **Chi conferma la condizione sui giorni fertili** (fatto 6).
+
+Poi i testi (cinque lingue, in chiaro) e le righe di privacy.
 
 ### Richiesta dell'utente per la parte B (2026-12-23)
 
@@ -312,7 +363,9 @@ lo dà il Coordinatore (coda al 2026-12-22: 635 → 648 → 656).
 
 ## Cosa resta
 
-- La scelta 9 della parte A, poi testi e privacy in cinque lingue.
+- La frase dei permessi di Salute: il sì dell'utente sulle cinque
+  lingue, poi al Coordinatore per la build nativa.
+- Le scelte 10 e 11, poi testi e privacy in cinque lingue.
 - Prima dell'accensione di A: il fatto 6 confermato da una persona
   competente (chi: domanda all'utente).
 - I fatti da verificare 1, 2, 5 e 6, poi ADR-0491 e la lista dei file di A

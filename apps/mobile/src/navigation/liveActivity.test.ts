@@ -8,6 +8,7 @@ import {
   liveColorsOf,
   type LiveState,
   liveStateOf,
+  endLeftLiveActivity,
   startFreeLiveActivity,
   startLiveActivity,
   UPDATE_EVERY_MS,
@@ -329,6 +330,19 @@ test("without a route: the tiles alone, at most one update a second, gone at the
   });
   run.end();
   expect(calls.at(-1)).toMatchObject({ kind: "end", extra: 0 });
+});
+
+test("where a run starts none, the one a run before left is closed at once", () => {
+  publishLiveTiles([TILE]);
+  const { module, calls } = native(true, true);
+  endLeftLiveActivity(module);
+  expect(calls).toHaveLength(1);
+  expect(calls[0]).toMatchObject({ kind: "end", extra: 0, state: { tiles: [] } });
+  // Live Activities off, or no module: nothing to close, nothing asked.
+  const off = native(false, true);
+  endLeftLiveActivity(off.module);
+  endLeftLiveActivity(null);
+  expect(off.calls).toHaveLength(0);
 });
 
 test("Live Activities off: no activity without a route either", () => {

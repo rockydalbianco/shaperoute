@@ -259,6 +259,21 @@ export function startLiveActivity(
   };
 }
 
+/**
+ * Closes the activity a run before left on the lock screen, where this run
+ * starts none of its own: a swim, and a match played on its own screen
+ * (TASK-552 part N), where no run's card gives the tiles. Starting one
+ * closes the left one by itself.
+ */
+export function endLeftLiveActivity(
+  native: NativeLiveActivity | null = nativeLiveActivity(),
+): void {
+  if (native === null || !native.isAvailable()) {
+    return;
+  }
+  void native.end(JSON.stringify(freeLiveState([])), 0).catch(() => {});
+}
+
 export type FreeLiveActivity = {
   /** The run is over: the activity goes at once. */
   end: () => void;

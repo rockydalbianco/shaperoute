@@ -19,7 +19,11 @@ import { type RunAway, watchAway } from "./runAway";
 import { controlRun, type RunSession } from "./runControl";
 import { type RunWatch, watchRunPosition } from "./runPosition";
 import { isSwim, SWIM_AUTO_PAUSE_AFTER_MS } from "./swim";
-import { type FreeLiveActivity, startFreeLiveActivity } from "./liveActivity";
+import {
+  endLeftLiveActivity,
+  type FreeLiveActivity,
+  startFreeLiveActivity,
+} from "./liveActivity";
 import { emptyTrack, type Track } from "./trackRecorder";
 import { startRun } from "./trackStore";
 import { FIX_EVERY_M, play } from "./useNavigation";
@@ -113,8 +117,15 @@ export function useFreeRun(active: boolean): FreeRunState {
         });
         run = session;
         setState({ status: "running", track: recorder.track(), position });
-        // Not in a swim: the phone stays in the bag (as along a route).
-        live = swim ? null : startFreeLiveActivity();
+        // Not in a swim: the phone stays in the bag (as along a route). Nor
+        // in a match on its own screen, where no run's card gives the tiles
+        // (TASK-552 part N). There, what a run before left on the lock
+        // screen is closed: starting one would have closed it.
+        if (silent) {
+          endLeftLiveActivity();
+        } else {
+          live = startFreeLiveActivity();
+        }
         // With the phone locked too, where the app can (TASK-261).
         subscription = await watchRunPosition(
           {

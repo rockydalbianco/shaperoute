@@ -92,9 +92,20 @@ così».
    e apre il percorso. **Deciso dall'utente, 2026-12-23:
    «Sì, così»**; niente bottone nella pagina del post.
 
-Da mostrare all'utente con le foto del simulatore (proposta dell'agente,
-non ancora chiesta): nel visore un tocco solo sulla pagina attività apre
-ciò che oggi apre il tocco nel Feed (pagina del post o percorso).
+8. **Dal visore aperto nel Feed, la strada verso la pagina del post** —
+   visto nel simulatore (2026-12-23): con il visore acceso, in un post con
+   foto sia la foto sia l'attività aprono il visore, e alla pagina del
+   post si arrivava solo dalla striscia accanto ai puntini. Proposta: nel
+   visore aperto dal Feed un tocco sulla pagina attività chiude il visore
+   e apre la pagina del post. **Deciso dall'utente, 2026-12-23: «Sì, con
+   quel tocco».**
+
+Primo turno al simulatore (2026-12-23, tono scuro, foto in
+`out/TASK-671/photos/shots/` del checkout principale): tutto funziona;
+trovato un difetto, la barra in alto del visore sotto l'orologio (margini
+sicuri a zero dentro il Modal) → PR #2488. Secondo turno prima
+dell'accensione: tono chiaro, zoom, «Save», super like dal visore, e il
+visore col look «nero e giallo» (TASK-666) acceso.
 
 ## Per chi riparte (parte A)
 

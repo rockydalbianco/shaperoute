@@ -1,6 +1,6 @@
 # TASK-671 — Il post a tutto schermo: swipe tra foto e attività, comandi in vetro
 
-**Stato**: A in main (#2435, 2026-12-22); B in main (#2449); parte D (swipe dalla pagina del post, domanda 6 decisa il 2026-12-23) in lavorazione; C (accensione) dopo le foto
+**Stato**: A in main (#2435, 2026-12-22); B in main (#2449); parte D (swipe dalla pagina del post, scelte 6 e 7 del 2026-12-23) = PR #2462, interruttore spento; C (accensione) dopo le foto
 **Fase**: app (solo JS, OTA) · **Branch**: parte A `feat/TASK-671-a-post-viewer`
 (documenti su `docs/TASK-671-part-0`) · nessun ADR per ora · numero dal
 Coordinatore (fork 7), 2026-12-22
@@ -89,7 +89,8 @@ così».
 7. **La strada verso il percorso** («Start», «Export GPX») dalla pagina
    di un post con foto — proposta (già scritta così, interruttore
    spento): nel visore un tocco sulla pagina della mappa chiude il visore
-   e apre il percorso. **Chiesta all'utente il 2026-12-23, in attesa.**
+   e apre il percorso. **Deciso dall'utente, 2026-12-23:
+   «Sì, così»**; niente bottone nella pagina del post.
 
 Da mostrare all'utente con le foto del simulatore (proposta dell'agente,
 non ancora chiesta): nel visore un tocco solo sulla pagina attività apre

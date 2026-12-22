@@ -328,12 +328,27 @@ il 2026-12-23, nelle cinque lingue («Sì, approvo»)**:
 |---|---|---|---|---|
 | If you choose to track your cycle in MuW, it also reads your period days from Apple Health: only you see them, MuW never sends them to its servers and they never appear in a post. | Se scegli di seguire il tuo ciclo in MuW, l'app legge da Apple Salute anche i giorni del ciclo: li vedi solo tu, MuW non li manda mai ai suoi server e non compaiono mai in un post. | Wenn du deinen Zyklus in MuW verfolgst, liest die App auch deine Periodentage aus Apple Health: Nur du siehst sie, MuW sendet sie nie an seine Server und sie erscheinen nie in einem Beitrag. | Si tu choisis de suivre ton cycle dans MuW, l'app lit aussi tes jours de règles dans Apple Santé : ils ne sont visibles que par toi, MuW ne les envoie jamais à ses serveurs et ils n'apparaissent jamais dans une publication. | Si eliges seguir tu ciclo en MuW, la app también lee de Apple Salud tus días de regla: solo los ves tú, MuW nunca los envía a sus servidores y nunca aparecen en una publicación. |
 
+### Scelta 10 — cambio di telefono e backup
+
+10. **Fuori dal backup del telefono**: i file del ciclo (e poi di
+    gravidanza e bambino) sono esclusi dal backup di iCloud e di Google
+    e restano solo su quel telefono. Al cambio di telefono si perdono,
+    e la pagina lo dice chiaro; i giorni di ciclo tornano da Apple
+    Health se sono lì, sintomi e note no. Più avanti, un file di
+    esportazione fatto da lei, da ricaricare sul telefono nuovo (regola
+    11). Detto all'utente il prezzo: chi perde o rompe il telefono
+    perde lo storico di sintomi e note. **«Sì, fuori dal backup»**
+    (2026-12-23). L'esclusione è, con ogni probabilità, un pezzo nativo
+    (iOS: file segnati come esclusi dal backup; Android: regole di
+    backup dell'app): entra nella PR «nativa» in bozza, e come farla si
+    verifica lì. Pesate e misure di oggi non cambiano con questo task.
+
 ### Ancora da chiedere per la parte A, una alla volta
 
-10. **Cambio di telefono e backup** (vedi «Verifiche del 2026-12-23»).
 11. **Chi conferma la condizione sui giorni fertili** (fatto 6).
 
-Poi i testi (cinque lingue, in chiaro) e le righe di privacy.
+Poi i testi (cinque lingue, in chiaro: quelli dell'app e la frase di
+Face ID) e le righe di privacy.
 
 ### Richiesta dell'utente per la parte B (2026-12-23)
 
@@ -399,7 +414,7 @@ lo dà il Coordinatore (coda al 2026-12-22: 635 → 648 → 656).
 - PR «nativa» in bozza di questa sessione: la frase di Salute
   (approvata) e `expo-local-authentication` con la frase di Face ID
   (cinque lingue, da approvare); bozza fino al taglio dopo la 1.3.0.
-- Le scelte 10 e 11, poi testi e privacy in cinque lingue.
+- La scelta 11, poi testi e privacy in cinque lingue.
 - Prima dell'accensione di A: il fatto 6 confermato da una persona
   competente (chi: domanda all'utente).
 - I fatti da verificare 1, 2, 5 e 6, poi ADR-0491 e la lista dei file di A

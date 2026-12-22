@@ -76,9 +76,6 @@ trascinata a scatti carica i siti appena si ferma.
 **TASK-577** (chiuso): l'utente crea il segreto `MIRROR_TOKEN` in
 LPPL1316/MUW, spinge una volta il `main` di MUW in avanti e attiva le
 istantanee dello Storage Box (`tasks/TASK-577.md`, «Esito»).
-**TASK-578** (chiuso): i concorsi sono spenti in `main`; aspettano il sì
-dell'utente l'OTA e la chiusura del concorso di novembre ancora aperto sul
-server, poi la prova sul telefono (`tasks/TASK-578.md`, «Che cosa resta»).
 **TASK-560** (chiuso): dopo l'OTA 37, sul telefono con le miglia, i piani
 di corsa in mi e min/mi (passi in `tasks/TASK-560.md`, «Esito»).
 **TASK-549** (chiuso): dopo l'OTA 35, sul telefono, in modalità sci:

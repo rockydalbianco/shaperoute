@@ -5,9 +5,16 @@
  * PNG of each format's own pixels. With the switch off, as the app ships
  * it, the share is the one of before: the yellow tile alone. The Story has
  * the first photo of the workout's post at its top (part A2), or one chosen
- * from the phone, which stays in the page.
+ * from the phone, which stays in the page; the photo as the mock-up has it,
+ * and from the Feed the key of one's own post found for the card (part A2b).
  */
-import type { DrawingPhoto, GymSession, Session } from "@shaperoute/shared-types";
+import type {
+  DrawingPhoto,
+  GymSession,
+  MyDrawing,
+  Session,
+} from "@shaperoute/shared-types";
+import myDrawing from "@shaperoute/shared-types/fixtures/my-drawing.json";
 import session from "@shaperoute/shared-types/fixtures/session.json";
 import {
   act,
@@ -26,7 +33,13 @@ import { captureRef } from "react-native-view-shot";
 import type { AccountState } from "../account/useAccount";
 import { answers as answering } from "../account/testing";
 import { ActivitiesContext, useActivitiesDoor } from "../activities/activitiesDoor";
-import { GYM_CARD_WIDTH, GYM_SHARE_PIXELS, gymCardHeight } from "../gym/gymShareModel";
+import {
+  GYM_CARD_WIDTH,
+  GYM_SHARE_PHOTO_ROWS,
+  GYM_SHARE_PIXELS,
+  GYM_SHARE_ROWS,
+  gymCardHeight,
+} from "../gym/gymShareModel";
 import { GYM_PHOTO_WAIT_MS, GYM_STORY_PHOTO_HEIGHT } from "../gym/gymSharePhoto";
 import { MessagesContext, type MessagesDoor } from "../messages/messagesDoor";
 import {
@@ -572,24 +585,34 @@ describe("the Story's photo", () => {
 
     await openStory();
     expect(storyPhoto()?.props.source).toEqual(ON_PHONE);
-    expect(screen.getByTestId("gym-share-photo-band", HIDDEN)).toHaveStyle({
+    // As the mock-up: the top 290 of the Story's 640 points, not a band.
+    expect(screen.getByTestId("gym-share-photo-room", HIDDEN)).toHaveStyle({
       width: GYM_CARD_WIDTH,
       height: GYM_STORY_PHOTO_HEIGHT,
     });
-    // In the View the picture is taken of, at the Story's own pixels.
+    expect(GYM_STORY_PHOTO_HEIGHT).toBe(290);
+    // In the View the picture is taken of, at the Story's own pixels, with
+    // its fades: they are in the picture that is shared.
     const picture = screen.getByTestId("gym-share-picture");
     expect(picture).toHaveStyle(pointsOf(GYM_SHARE_PIXELS.story));
     expect(within(picture).getByTestId("gym-share-photo", HIDDEN)).toBeTruthy();
+    expect(within(picture).getByTestId("gym-share-fade", HIDDEN)).toBeTruthy();
+    expect(within(picture).getByTestId("gym-share-fade-top", HIDDEN)).toBeTruthy();
     expect(within(picture).getByTestId("gym-share-story", HIDDEN)).toHaveStyle({
       width: GYM_CARD_WIDTH,
       height: gymCardHeight("story"),
     });
-    // Under the photo the card is the «Post»: three exercises, not five.
+    // The card is laid over the photo, the Story's own size, without the
+    // halo; under the title four exercises, not a Story's five.
     expect(screen.getByTestId("gym-share-card", HIDDEN)).toHaveStyle({
-      height: gymCardHeight("post"),
+      height: gymCardHeight("story"),
     });
-    expect(screen.getAllByTestId("gym-share-exercise", HIDDEN)).toHaveLength(3);
-    expect(screen.getByTestId("gym-share-more", HIDDEN)).toHaveTextContent("+ 3 more");
+    expect(screen.queryByTestId("gym-share-halo", HIDDEN)).toBeNull();
+    expect(screen.getAllByTestId("gym-share-exercise", HIDDEN)).toHaveLength(
+      GYM_SHARE_PHOTO_ROWS,
+    );
+    expect(GYM_SHARE_PHOTO_ROWS).toBe(4);
+    expect(screen.getByTestId("gym-share-more", HIDDEN)).toHaveTextContent("+ 2 more");
     // Asked by the workout's own key, once.
     expect(choiceOf).toHaveBeenCalledTimes(1);
     expect(choiceOf).toHaveBeenCalledWith("key12345");
@@ -598,7 +621,11 @@ describe("the Story's photo", () => {
     // Back on «Post» the photo is gone, and the post is not asked again.
     await fireEvent.press(screen.getByTestId("share-format-post"));
     expect(storyPhoto()).toBeNull();
-    expect(screen.getAllByTestId("gym-share-exercise", HIDDEN)).toHaveLength(3);
+    expect(screen.getByTestId("gym-share-halo", HIDDEN)).toBeTruthy();
+    expect(screen.getAllByTestId("gym-share-exercise", HIDDEN)).toHaveLength(
+      GYM_SHARE_ROWS.post,
+    );
+    expect(GYM_SHARE_ROWS).toEqual({ post: 3, story: 5 });
     await openStory();
     expect(storyPhoto()?.props.source).toEqual(ON_PHONE);
     expect(choiceOf).toHaveBeenCalledTimes(1);
@@ -634,6 +661,32 @@ describe("the Story's photo", () => {
     // Read from the API, never written: one request to it, the workout's.
     expect(fetchSpy).toHaveBeenCalledTimes(1);
     expect(keepPhotoOf).not.toHaveBeenCalled();
+  });
+
+  test("with «Show exercises» off the Story with a photo has the time and the heart rate alone", async () => {
+    answer({ ...SESSION, show_exercises: false });
+    photosOf.mockReturnValue([{ n: 1, source: ON_PHONE, onPhone: true }]);
+    await show();
+    await openStory();
+    expect(storyPhoto()?.props.source).toEqual(ON_PHONE);
+    // Never more than the post shows, with a photo as without.
+    const under = screen.getByTestId("gym-share-under", HIDDEN);
+    expect(within(under).getByTestId("gym-share-short", HIDDEN)).toBeTruthy();
+    expect(within(under).getByTestId("gym-share-time", HIDDEN)).toHaveTextContent(
+      "Time58 min",
+    );
+    expect(within(under).getByTestId("gym-share-heart", HIDDEN)).toHaveTextContent(
+      "Avg heart rate128 bpm",
+    );
+    for (const gone of [
+      "gym-share-energy",
+      "gym-share-lifted",
+      "gym-share-muscles",
+      "gym-share-exercise",
+    ]) {
+      expect(screen.queryByTestId(gone, HIDDEN)).toBeNull();
+    }
+    expect(screen.queryByText(/Bench press|kcal|kg/, HIDDEN)).toBeNull();
   });
 
   test("without a network the Story has this phone's photo, or none", async () => {
@@ -788,6 +841,188 @@ describe("the Story's photo", () => {
     expect(photosOf).not.toHaveBeenCalled();
     expect(storyPhoto()).toBeNull();
     expect(screen.getByRole("button", { name: "Add photo" })).toBeTruthy();
+  });
+});
+
+// ── From «Share» on one's own post in the Feed (part A2b) ───────────────
+
+/** The workout as the Feed hands it to the page: its post's id, no key. */
+const POST_ID = "9b1e2c3d-4f5a-4b6c-8d7e-0f1a2b3c4d5e";
+const FROM_FEED: PostRun = { ...WORKOUT, key: null, drawingId: POST_ID };
+
+/** The workout's post among the account's own, and another post of it. */
+const MY_POST: MyDrawing = {
+  ...(myDrawing as MyDrawing),
+  key: "key12345",
+  id: POST_ID,
+};
+const OTHER_POST = myDrawing as MyDrawing;
+
+/** The API as the page asks it: the account's posts, and the workout. */
+function answerFeed(posts: MyDrawing[] | Error | Promise<Response>) {
+  fetchSpy.mockImplementation(async (address) => {
+    if (!String(address).endsWith("/me/drawings")) {
+      return Response.json(SESSION);
+    }
+    if (posts instanceof Error) {
+      throw posts;
+    }
+    return Array.isArray(posts) ? Response.json({ drawings: posts }) : posts;
+  });
+}
+
+/** The addresses asked of the API, in order. */
+function asked(): string[] {
+  return fetchSpy.mock.calls.map(([address]) => String(address));
+}
+
+describe("from «Share» on one's own post in the Feed", () => {
+  test("the key of the post is found among the account's, and the card comes whole", async () => {
+    answerFeed([OTHER_POST, MY_POST]);
+    await show(FROM_FEED);
+    // The account's own posts, then the workout by the key found there.
+    expect(asked()).toEqual([
+      "http://api/me/drawings",
+      "http://api/me/gym-sessions/key12345",
+    ]);
+    expect(screen.getByTestId("gym-share-energy", HIDDEN)).toHaveTextContent(/kcal/);
+    expect(screen.getByTestId("gym-share-lifted", HIDDEN)).toHaveTextContent(
+      "Lifted2600 kg",
+    );
+    expect(screen.getByTestId("gym-share-muscles", HIDDEN)).toBeTruthy();
+    expect(screen.getAllByTestId("gym-share-exercise", HIDDEN)).toHaveLength(3);
+    expect(screen.queryByTestId("gym-share-short", HIDDEN)).toBeNull();
+  });
+
+  test("the Story has the photo of the post, asked by the key found", async () => {
+    answerFeed([MY_POST]);
+    photosOf.mockImplementation((key) =>
+      key === "key12345" ? [{ n: 1, source: ON_PHONE, onPhone: true }] : [],
+    );
+    await show(FROM_FEED);
+    expect(choiceOf).not.toHaveBeenCalled();
+    await openStory();
+    expect(storyPhoto()?.props.source).toEqual(ON_PHONE);
+    expect(choiceOf).toHaveBeenCalledTimes(1);
+    expect(choiceOf).toHaveBeenCalledWith("key12345");
+    expect(photosOf).toHaveBeenCalledWith("key12345", []);
+    expect(screen.getAllByTestId("gym-share-exercise", HIDDEN)).toHaveLength(
+      GYM_SHARE_PHOTO_ROWS,
+    );
+  });
+
+  test("«Share» does not wait for the key: the card as it was until it comes", async () => {
+    let answerPosts: (response: Response) => void = () => {};
+    answerFeed(
+      new Promise<Response>((resolve) => {
+        answerPosts = resolve;
+      }),
+    );
+    await show(FROM_FEED);
+    // No key yet: the time alone, as the Feed's page always was.
+    expect(asked()).toEqual(["http://api/me/drawings"]);
+    expect(screen.getByTestId("gym-share-short", HIDDEN)).toBeTruthy();
+    expect(screen.getByTestId("gym-share-time", HIDDEN)).toBeTruthy();
+    expect(shareButton()).toBeEnabled();
+    await fireEvent.press(shareButton());
+    await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
+    expect(capture).toHaveBeenCalledTimes(1);
+
+    // The key comes: the card is whole from then on.
+    await act(async () => {
+      answerPosts(Response.json({ drawings: [MY_POST] }));
+    });
+    await act(async () => {});
+    expect(asked()).toEqual([
+      "http://api/me/drawings",
+      "http://api/me/gym-sessions/key12345",
+    ]);
+    expect(screen.getAllByTestId("gym-share-exercise", HIDDEN)).toHaveLength(3);
+  });
+
+  test("the account's posts are asked once, however many times the format changes", async () => {
+    answerFeed([MY_POST]);
+    await show(FROM_FEED);
+    for (let again = 0; again < 3; again += 1) {
+      await openStory();
+      await fireEvent.press(screen.getByTestId("share-format-post"));
+      await act(async () => {});
+    }
+    expect(asked()).toEqual([
+      "http://api/me/drawings",
+      "http://api/me/gym-sessions/key12345",
+    ]);
+    expect(choiceOf).toHaveBeenCalledTimes(1);
+  });
+
+  test.each([
+    ["a post that is not among the account's", [OTHER_POST]],
+    ["no network", new Error("offline")],
+    ["an error of the API", Promise.resolve(Response.json({}, { status: 500 }))],
+  ])("%s: the page is as it was, with the time alone", async (_name, posts) => {
+    answerFeed(posts);
+    photosOf.mockReturnValue([{ n: 1, source: ON_PHONE, onPhone: true }]);
+    await show(FROM_FEED);
+    // Asked once, and nothing else: no key, no workout to read.
+    expect(asked()).toEqual(["http://api/me/drawings"]);
+    expect(screen.getByTestId("gym-share-short", HIDDEN)).toBeTruthy();
+    expect(screen.getByTestId("gym-share-time", HIDDEN)).toHaveTextContent(
+      "Time58 min",
+    );
+    expect(screen.queryByTestId("gym-share-exercise", HIDDEN)).toBeNull();
+    // The Story has no photo of the post, and one can be added.
+    await openStory();
+    expect(storyPhoto()).toBeNull();
+    expect(choiceOf).not.toHaveBeenCalled();
+    expect(photosOf).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Add photo" })).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+    await fireEvent.press(shareButton());
+    await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
+    expect(asked()).toEqual(["http://api/me/drawings"]);
+  });
+
+  test("a page that has its key asks nothing of the account's posts", async () => {
+    answerFeed([MY_POST]);
+    // From «My activities», or as the workout ends: the key, and the id too.
+    await show({ ...WORKOUT, drawingId: POST_ID });
+    await openStory();
+    expect(asked()).toEqual(["http://api/me/gym-sessions/key12345"]);
+  });
+
+  test("another member's post is never asked for its key", async () => {
+    answerFeed([MY_POST]);
+    await show(FROM_FEED, { owner: "Anna" });
+    expect(screen.queryByTestId("gym-share-card", HIDDEN)).toBeNull();
+    expect(screen.getByTestId("gym-tile", HIDDEN)).toBeTruthy();
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(choiceOf).not.toHaveBeenCalled();
+  });
+
+  test("with nobody signed in nothing is asked", async () => {
+    answerFeed([MY_POST]);
+    await show(FROM_FEED, { state: SIGNED_OUT });
+    expect(screen.getByTestId("gym-tile", HIDDEN)).toBeTruthy();
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  test("another sport's post is not looked for", async () => {
+    answerFeed([MY_POST]);
+    await show({ ...FROM_FEED, activity: "yoga" });
+    expect(screen.getByTestId("gym-tile", HIDDEN)).toBeTruthy();
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  test("with the switch off nothing is asked: the tile, as the Feed's page was", async () => {
+    mockOn = false;
+    answerFeed([MY_POST]);
+    await show(FROM_FEED);
+    expect(screen.getByTestId("gym-tile", HIDDEN)).toBeTruthy();
+    expect(screen.queryByTestId("gym-share-card", HIDDEN)).toBeNull();
+    expect(screen.queryByTestId("share-formats")).toBeNull();
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(choiceOf).not.toHaveBeenCalled();
+    expect(photosOf).not.toHaveBeenCalled();
   });
 });
 

@@ -46,15 +46,14 @@ corsa.
 6. **Lo stesso stile anche altrove** (2026-12-23, «fai quello stile anche
    per steching palestra...»): stretching e palestra; l'agente legge i
    puntini come «e così via», quindi anche lo yoga. È un lavoro a parte,
-   fuori da questo task: numero e ordine dal Coordinatore. Qui resta
+   fuori da questo task: **TASK-677, ADR-0493** (sotto, «Ordine»). Qui resta
    l'obbligo di fare un disegno che gli altri possano riusare.
 
 ## Domande aperte (una per volta, con la proposta)
 
-- [ ] **Come si porta nell'app** (tecnica, prima della parte A): la schiena
-  che si arrotola e i contorni morbidi vanno provati su un telefono con le
-  sole viste (ADR-0147). Se non bastano, una libreria di disegno è una
-  dipendenza nuova: sì dell'utente e del Coordinatore.
+- [ ] **Stile unico anche per Prevenzione** (TASK-634 B) e conferma dello
+  yoga — chiesta il 2026-12-23, in attesa. Proposta: sì, al posto dello
+  stile «pieno», così l'app ha un disegno solo.
 - [ ] **Gli esercizi** — elenco chiesto il 2026-12-23, in attesa (bozza
   sotto).
 - [ ] **Lo schermo**: cosa si vede durante l'esercizio (tempo, ripetizioni,
@@ -62,6 +61,23 @@ corsa.
 - [ ] **Sessioni**: obiettivi, livelli e durate; i corsi a giorni dopo.
 - [ ] **Testi** in cinque lingue. Nessuna promessa su dolore, postura o
   cura.
+
+## Ordine e vincoli (Coordinatore, 2026-12-23)
+
+1. **Prova tecnica** (676): la schiena curva con le sole viste (ADR-0147),
+   fluida anche su un Android lento.
+2. **Un disegno comune** in un pezzo solo, usato dal pilates.
+3. **TASK-677**, in una sessione sua, quando la prova è riuscita e
+   l'utente ha visto due o tre figure vere animate: stretching, yoga,
+   palestra, una PR per volta, spente dietro un interruttore solo, con foto
+   prima e dopo.
+
+Vincoli: nessuna dipendenza nativa nuova (la 1.3.0 è chiusa); il giallo
+leggibile anche con la grafica nero e giallo (ADR-0485) e in scuro;
+movimento corretto prima che bello; figure disegnate da noi, nessuna
+copiata; stessa misura del riquadro e stesso modo di passare la figura,
+così lo zoom di TASK-636 funziona da solo. Nessun codice prima della lista
+approvata.
 
 ## Verificato sul codice di `main` (1c00064f, 2026-12-23)
 

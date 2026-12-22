@@ -4,9 +4,10 @@
 approvata dall'utente («Sì, vai avanti»); le domande rimaste sono sotto,
 una alla volta, ognuna quando arriva la sua parte. Parti **A** (PR #2423)
 e **B** (PR #2432) in `main` il 2026-12-22, con l'interruttore spento:
-nell'app non cambia niente. Parte **C1** (la scheda del Feed) = PR #2440,
-spenta, «pronta» al verde. Prossimo: C2, le schede «All / Following» e
-l'alone del Feed (lista file al Coordinatore)
+nell'app non cambia niente. Parte **C1** (la scheda del Feed, PR #2440)
+in `main` b996962b, spenta. Parte **C2** (le schede «All / Following» e
+l'alone del Feed) = PR #2448, spenta, «pronta» al verde. Prossimo: C3, la
+pagina del post, quando il Coordinatore scrive che TASK-671 B è fatta
 **Fase**: 5 · **Branch**: `docs/TASK-666-part-0` (spinto senza PR, nel
 lotto del Coordinatore); il codice in `feat/TASK-666-a-…`, una PR per parte
 **ADR**: ADR-0485 (numero dal Coordinatore, fork 7): modifica esplicita
@@ -239,6 +240,23 @@ Ancora da chiedere, una alla volta, ognuna quando arriva la sua parte:
     «Like» e «Comment». Così le quattro chiamate restano dove sono e la
     condizione che decide se «Share» c'è resta una sola, che è ciò che
     #2347 cambia. Spenta, `count` non arriva a nessun elemento.
+17. **Le schede a riga** (C2, `feed/FeedTabsLine.tsx`): i nomi sulla
+    pagina a 15 punti, quello aperto in grassetto nel colore del testo con
+    una riga di 3 punti del colore del Feed sotto, larga quanto il nome;
+    gli altri in `textMuted`, come nella tavola (in un `Segmented` il
+    grigio sembrava «spento», TASK-361: qui a dire dove si è c'è la riga).
+    Ai lettori di schermo dicono ciò che dice il `Segmented` di oggi:
+    ogni scheda un **button** con lo stato **selected** (non tab/tablist),
+    così le prove di oggi valgono anche accese. Nessuna animazione della
+    riga in questa prima uscita. I colori da `paletteIn(tone, true)`, come
+    i tasti (decisione 13). Contrasti provati in ogni tono e passo, sulla
+    pagina e sull'alone al suo massimo: nomi almeno 4,5:1, riga almeno
+    3:1. **La riga sottile sotto tutta la fila, che la tavola aveva, non
+    c'è**: nella barra vera in fondo c'è il «+» e si fermerebbe a metà; si
+    mostra nelle foto (parte Z). L'alone del Feed è il primo figlio della
+    pagina, fuori dal flusso e senza tocchi; c'è anche senza account.
+    `FeedScreenLook.test.tsx` accende e spegne l'interruttore nello stesso
+    file con un mock a lettura viva (`turnLook`).
 
 ## Testi
 
@@ -315,8 +333,18 @@ Divisa in tre (decisione 14), ognuna con la sua lista al Coordinatore:
   o cambiate più `SummaryBoxes`, `PostActions`, `PostActionsFeedCounts`,
   `energyRed` non toccate), eslint e prettier puliti; `tsc` e le guardie
   alla CI. Chi entra secondo fra questa e #2347 unisce `main`.
+  **Fatta**: in `main` b996962b (2026-12-22, CI verde al primo giro).
 - **C2 — le schede «All / Following» e l'alone del Feed.**
   `feed/FeedTabs.tsx` e `screens/FeedScreen.tsx`.
+
+  **Scritta**: PR #2448 (ramo `feat/TASK-666-c2-feed-tabs`, 986a6f61), il
+  2026-12-23, cinque file: `feed/FeedTabsLine.tsx` col suo test e
+  `screens/FeedScreenLook.test.tsx` nuovi; +6 righe in `feed/FeedTabs.tsx`
+  e +4 in `screens/FeedScreen.tsx` (due import e un ramo ciascuno, nel
+  commit per ultimo). Decisione 17. Prove locali prima di riportare il
+  ramo su `main`: 5 file, 48 prove verdi (le due nuove più `FeedTabs`,
+  `FeedScreenTabs`, `FeedScreen` non toccate); eslint, `tsc` e le guardie
+  alla CI.
 - **C3 — la pagina del post.** `feed/PostPage.tsx`, dopo aver chiarito col
   Coordinatore l'incastro con TASK-671 (il visore dei post).
 
@@ -365,7 +393,11 @@ che ha approvato o cose che le tavole non dicevano:
 - la riga delle azioni senza parole (icona e numero) con «Edit & run» a
   pillola in fondo, su un post proprio e su uno altrui, con e senza
   «Edit & run»;
-- il tasto giallo pieno nel tono chiaro, col suo bordo scuro (decisione 3).
+- il tasto giallo pieno nel tono chiaro, col suo bordo scuro (decisione 3);
+- la cima del Feed: l'alone giallo dietro la barra e le prime schede, e le
+  schede «All / Following» a riga **senza** la riga sottile sotto tutta la
+  fila che la tavola aveva (decisione 17), con due e con tre schede
+  («Style»), nei due toni.
 
 Da fare nella stessa PR dell'accensione, perché oggi passano solo a
 interruttore spento: riscrivere in `theme/sectionContrast.test.ts` «no

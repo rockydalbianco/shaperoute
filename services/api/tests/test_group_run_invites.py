@@ -8,7 +8,9 @@ The bodies are the examples of packages/shared-types/fixtures."""
 
 from __future__ import annotations
 
+import contextlib
 import io
+import shutil
 import threading
 import zipfile
 from datetime import timedelta
@@ -43,12 +45,13 @@ from test_group_runs import (
 )
 from test_push import FAST_HASHER, FakeExpo
 
+from shaperoute_api import outing_invites
 from shaperoute_api.access import LIMIT_VARIABLE
 from shaperoute_api.accounts import Accounts
 from shaperoute_api.activities import PlaceNames
 from shaperoute_api.app import create_app
 from shaperoute_api.data_copy import DataCopies, DataCopyRound, install_data_copy
-from shaperoute_api.db import Database
+from shaperoute_api.db import Database, migrations
 from shaperoute_api.group_runs import (
     DESTINATION_WRONG,
     MAX_UPCOMING,
@@ -59,13 +62,13 @@ from shaperoute_api.group_runs import (
 from shaperoute_api.messages import (
     ATTACHMENT_IN_REQUEST,
     READS_OUTING,
-    TOO_MANY_MESSAGES,
     WAITING,
     MessagesBody,
 )
 from shaperoute_api.outing_invites import (
     MAX_INVITES_A_DAY,
     MAX_INVITES_TO_ONE,
+    TOO_MANY_INVITES,
     OutingInviteRequestBody,
     OutingInvites,
 )
@@ -75,6 +78,7 @@ from shaperoute_api.push import TEXTS
 SHARED = Path(__file__).parents[3] / "packages/shared-types/src/outingInvite.ts"
 SPORTS = "hiking, walking"
 WITH = {"with": "attachments"}
+MIGRATION = "0134_group_run_invites.sql"
 
 
 @pytest.fixture
@@ -206,6 +210,10 @@ def sees(client: TestClient, who: Headers, owner: Headers, outing_id: str) -> bo
         # The rides are the members' of a group: 403 to who sees the outing.
         "rides": client.get(f"/group-runs/{outing_id}/rides", headers=who).status_code
         == 403,
+        "ride": client.put(
+            f"/group-runs/{outing_id}/ride", json={"kind": "need"}, headers=who
+        ).status_code
+        == 403,
         "I'm going": client.put(
             f"/group-runs/{outing_id}/going", headers=who
         ).is_success,
@@ -217,14 +225,6 @@ def sees(client: TestClient, who: Headers, owner: Headers, outing_id: str) -> bo
     assert len(set(said.values())) == 1, said
     if not said["detail"]:
         assert whole.status_code == 404
-        for method, path in (("GET", "attended"), ("PUT", "ride")):
-            answer = client.request(
-                method,
-                f"/group-runs/{outing_id}/{path}",
-                json=None if method == "GET" else {"kind": "needs"},
-                headers=who,
-            )
-            assert not answer.is_success, path
         # Near the meeting point neither: nearness shows nothing by itself.
         near = _load("outing-invite-request.json")["meeting_point"]
         assert outing_id not in feed(client, who, near)
@@ -350,6 +350,30 @@ def test_a_block_either_way_hides_it_for_good(
     # Unblocking brings nothing back.
     undone = client.delete(f"/users/{public_id(client, whom)}/block", headers=who)
     assert undone.is_success, undone.text
+    assert not sees(client, bob, ada, outing["id"])
+
+
+def test_an_unblock_takes_away_an_invitation_written_meanwhile(
+    client: TestClient, database: Database
+) -> None:
+    """An invitation that did not see the block yet, written after the block
+    took the others away: here by hand."""
+    ada, bob = user(client, "ada"), user(client, "bob")
+    in_touch(client, bob, ada)
+    outing = invited(client, ada, bob)
+    path = f"/users/{public_id(client, ada)}/block"
+    # Nobody was blocked: undoing nothing takes no invitation away.
+    assert client.delete(path, headers=bob).is_success
+    assert sees(client, bob, ada, outing["id"])
+    block(client, bob, ada)
+    with database.connect() as conn:
+        conn.execute(
+            "INSERT INTO group_run_invites (group_run_id, user_id, created_at)"
+            " SELECT %s, id, %s FROM users WHERE username = 'bob'",
+            (outing["id"], NOW),
+        )
+    assert not sees(client, bob, ada, outing["id"])
+    assert client.delete(path, headers=bob).is_success
     assert not sees(client, bob, ada, outing["id"])
 
 
@@ -522,6 +546,40 @@ def test_two_requests_together_are_one_invitation(
     assert len(expo.sent) == 1
 
 
+def test_two_requests_to_two_members_keep_the_most_in_a_day(
+    client: TestClient, database: Database, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The last one of the day, asked for two members at once: two different
+    conversations, so only the lock on who invites counts them one by one.
+    Each waits, its count done, for the other to count too: without the lock
+    both would find room, and both would go."""
+    monkeypatch.setattr(outing_invites, "MAX_INVITES_A_DAY", 1)
+    ada, bob, eve = (user(client, n) for n in ("ada", "bob", "eve"))
+    follows(client, bob, ada)
+    follows(client, eve, ada)
+    counted = threading.Barrier(2)
+    count = OutingInvites._check_counts
+
+    def count_then_wait(*args: Any) -> None:
+        count(*args)
+        with contextlib.suppress(threading.BrokenBarrierError):
+            counted.wait(timeout=2)
+
+    monkeypatch.setattr(OutingInvites, "_check_counts", staticmethod(count_then_wait))
+    answers: list[Any] = []
+    threads = [
+        threading.Thread(target=lambda whom=whom: answers.append(whom()))
+        for whom in (lambda: invite(client, ada, bob), lambda: invite(client, ada, eve))
+    ]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert sorted(answer.status_code for answer in answers) == [201, 429]
+    for table in ("group_runs", "group_run_invites", "messages"):
+        assert len(rows(database, f"SELECT 1 FROM {table}")) == 1, table
+
+
 def test_an_invitation_and_a_message_together_both_go(
     client: TestClient, database: Database
 ) -> None:
@@ -559,7 +617,7 @@ def test_the_most_to_one_member_in_a_day(
         assert client.delete(f"/group-runs/{outing['id']}", headers=ada).is_success
         wall.t += HOUR
     refused = invite(client, ada, bob, title="One more")
-    assert error(refused, 429, "too_many_requests") == TOO_MANY_MESSAGES
+    assert error(refused, 429, "too_many_requests") == TOO_MANY_INVITES
     left = DAY - MAX_INVITES_TO_ONE * HOUR
     assert refused.headers["Retry-After"] == str(int(left.total_seconds()))
     assert invite(client, ada, eve, title="One more").status_code == 201
@@ -587,7 +645,7 @@ def test_the_most_in_a_day_and_upcoming(client: TestClient, database: Database) 
         outing = invited(client, ada, friend)
         assert client.delete(f"/group-runs/{outing['id']}", headers=ada).is_success
     refused = invite(client, ada, friends[-1])
-    assert error(refused, 429, "too_many_requests") == TOO_MANY_MESSAGES
+    assert error(refused, 429, "too_many_requests") == TOO_MANY_INVITES
 
 
 # --- The push and the card ---
@@ -682,9 +740,9 @@ def test_an_app_of_before_reads_a_text_in_the_chat(client: TestClient) -> None:
 def test_an_app_of_before_reads_the_outing_without_a_destination(
     client: TestClient,
 ) -> None:
-    """1.2.2 and OTA 48 (isGroupRun, isGroupRunDetail of groupRunsApi.ts)
-    take an outing without a route only with a text for its «Destination»,
-    and throw the whole list away for one they do not take."""
+    """1.2.2 and OTA 48 (groupRunsApi.ts) take a null «Destination» in a
+    list (isGroupRun), and then do not open the outing: isGroupRunDetail
+    wants a text for one without a route."""
     ada, bob = user(client, "ada"), user(client, "bob")
     follows(client, bob, ada)
     outing = invited(client, ada, bob, destination=None)
@@ -729,20 +787,63 @@ def test_the_organiser_changes_it_with_or_without_a_destination(
 
 
 def test_the_rows_already_there_pass_the_new_checks(
-    client: TestClient, database: Database
+    database_url: str, tmp_path: Path
 ) -> None:
-    """0134 adds its checks NOT VALID: they hold for the rows of before
-    too, a route, a message and an outing among them."""
-    ada, bob = user(client, "ada"), user(client, "bob")
-    follows(client, bob, ada)
-    assert write(client, ada, bob).status_code == 201
-    route = {
-        **_load("group-run-request.json"),
-        "starts_at": (NOW + DAY).isoformat(),
-    }
-    assert client.post("/group-runs", json=route, headers=ada).status_code == 201
-    invited(client, ada, bob)
-    with database.connect() as conn:
+    """0134 adds its checks NOT VALID. Rows written before it, a route, an
+    outing of a group, a message of text and one with a live, are still
+    there after it, and pass the new checks."""
+    for path in migrations():
+        if path.name < MIGRATION:
+            shutil.copy(path, tmp_path)
+    before = Database(database_url)
+    before.migrate(tmp_path)
+    with before.connect() as conn:
+        for name in ("ada", "bob"):
+            conn.execute(
+                "INSERT INTO users (email, password_hash, username, confirmed_16_at,"
+                " created_at) VALUES (%s, 'x', %s, %s, %s)",
+                (f"{name}@example.com", name, NOW, NOW),
+            )
+        conn.execute(
+            "INSERT INTO groups (name, sports, city, area, access, created_at,"
+            " updated_at) VALUES ('Lake', '{hiking}', 'Levico Terme',"
+            " 'POINT(11.3 46)', 'public', %s, %s)",
+            (NOW, NOW),
+        )
+        conn.execute(
+            "INSERT INTO group_runs (owner_id, title, starts_at, visibility,"
+            " activity, city, distance_m, route_m, similarity, line, start,"
+            " created_at, updated_at) SELECT id, 'Star', %s, 'everyone', 'running',"
+            " 'Trento', 5000, 5120, 0.9,"
+            " ST_GeomFromText('LINESTRING(11.12 46.06,11.13 46.07)', 4326),"
+            " 'POINT(11.12 46.06)', %s, %s FROM users WHERE username = 'ada'",
+            (NOW, NOW, NOW),
+        )
+        conn.execute(
+            "INSERT INTO group_runs (owner_id, group_id, title, starts_at,"
+            " visibility, activity, city, destination, start, created_at,"
+            " updated_at) SELECT u.id, g.id, 'Hut', %s, 'group', 'hiking',"
+            " 'Levico Terme', 'The hut', 'POINT(11.3 46)', %s, %s"
+            " FROM users u, groups g WHERE u.username = 'ada'",
+            (NOW, NOW, NOW),
+        )
+        conn.execute(
+            "INSERT INTO conversations (low_id, high_id, created_at)"
+            " SELECT min(id), max(id), %s FROM users",
+            (NOW,),
+        )
+        for text, attachment, live in (("Hello", None, None), ("", "live", uuid4())):
+            conn.execute(
+                "INSERT INTO messages (conversation_id, sender_id, text, created_at,"
+                " attachment, live_share_id) SELECT id, low_id, %s, %s, %s, %s"
+                " FROM conversations",
+                (text, NOW, attachment, live),
+            )
+    applied = before.migrate()
+    assert applied[0] == MIGRATION.removesuffix(".sql")
+    assert len(rows(before, "SELECT 1 FROM group_runs")) == 2
+    assert len(rows(before, "SELECT 1 FROM messages WHERE group_run_id IS NULL")) == 2
+    with before.connect() as conn:
         for table, check in (
             ("group_runs", "group_runs_route_check"),
             ("messages", "messages_attachment_check"),

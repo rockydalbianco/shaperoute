@@ -706,8 +706,8 @@ class GroupRuns:
             "created_at": row["created_at"],
             "group_id": row["group_id"],
             "group_name": row["group_name"],
-            # Never null without a route: an app of before would refuse the
-            # whole list (isGroupRunDetail, withoutRoute).
+            # Never null without a route: an app of before takes null in a
+            # list, and then does not open the outing (isGroupRunDetail).
             "destination": (
                 row["destination"]
                 if row["line"] is not None

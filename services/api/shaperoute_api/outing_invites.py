@@ -68,7 +68,6 @@ from shaperoute_api.group_runs import (
 )
 from shaperoute_api.messages import (
     ATTACHMENT_IN_REQUEST,
-    TOO_MANY_MESSAGES,
     WAITING,
     _other,
     _state,
@@ -82,6 +81,7 @@ A_DAY = timedelta(days=1)
 # Invitations sent in a day by one account, and to one member.
 MAX_INVITES_A_DAY = 20
 MAX_INVITES_TO_ONE = 5
+TOO_MANY_INVITES = "Too many invitations in a day: try again later."
 # Two meeting points nearer than this are the same one.
 SAME_POINT_M = 1.0
 
@@ -253,7 +253,7 @@ class OutingInvites:
             raise AccountError(
                 429,
                 "too_many_requests",
-                TOO_MANY_MESSAGES,
+                TOO_MANY_INVITES,
                 math.ceil(max(waits).total_seconds()),
             )
 
@@ -313,7 +313,8 @@ class OutingInvites:
 
 def on_block(conn: Connection[DictRow], blocker: int, blocked: int) -> None:
     """A block takes the invitations between the two away, in its own
-    transaction, as it deletes their conversation (messages.on_block)."""
+    transaction, as it deletes their conversation (messages.on_block). An
+    unblock does it again (moderation.py), for one written meanwhile."""
     conn.execute(
         "DELETE FROM group_run_invites i USING group_runs g"
         " WHERE g.id = i.group_run_id"

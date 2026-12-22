@@ -6975,17 +6975,17 @@ arriva all'altro come messaggio. Il codice in `outing_invites.py`, tipi in
   invitata**, anche se non segue o smette di seguire, e anche se la
   conversazione non è più `open`. La fila del Feed gliela mostra ovunque
   sia. Un blocco la nasconde e **cancella l'invito**: sbloccare non lo
-  rimette. I passaggi in auto restano dei membri di un gruppo (`403`).
+  rimette, nemmeno uno scritto mentre il blocco partiva. I passaggi in auto restano dei membri di un gruppo (`403`).
 - **Lo stesso invito mandato due volte** (stessa persona, sport, ora,
   ritrovo e testi, non annullato) risponde l'uscita che c'è: nessuna
   seconda uscita, nessun secondo messaggio, nessuna seconda push.
 - **Al più** `MAX_UPCOMING` uscite in arrivo come per tutte (`422`), 20
   inviti al giorno per account e 5 alla stessa persona: oltre, `429
-  too_many_requests` con `Retry-After`. Annullare un'uscita non ne
+  too_many_requests` con `Retry-After`, che può essere di quasi un giorno. Annullare un'uscita non ne
   restituisce uno.
 - **Senza meta** `destination` è `""`, mai `null`: le app già installate
-  (1.2.2, OTA 48) accettano un'uscita senza percorso solo con un testo lì,
-  e butterebbero via la lista intera.
+  (1.2.2, OTA 48) accettano `null` nelle liste (`isGroupRun`), ma non
+  aprirebbero il dettaglio (`isGroupRunDetail` vuole un testo).
 - **Il messaggio** ha l'allegato `outing`: `attachment.outing` è la scheda
   (`MessageOutingCard`: `id`, `title`, `activity`, `starts_at`,
   `i_am_going`), chiesta a ogni lettura; `null` quando l'uscita è
@@ -6996,6 +6996,10 @@ arriva all'altro come messaggio. Il codice in `outing_invites.py`, tipi in
 - **La push** (`message`): «{name} invites you on an outing» (it «{name} ti
   invita a un'uscita», più de, es, fr). **Mai il titolo, il luogo o l'ora**,
   che si leggerebbero sul telefono bloccato. I follower non ricevono push.
+- **Un invito segnalato** (`POST /reports`, `message`): l'email porta id,
+  titolo, meta, «Where exactly» e note dell'uscita, e la pagina del link li
+  mostra. «Hide» nasconde **messaggio e uscita insieme**, «Undo» rimette
+  tutti e due; un'uscita nascosta da una segnalazione sua resta nascosta.
 - **Un'API di prima** risponde `404`. Test in `test_group_run_invites.py`.
 
 ### Groups (TASK-495, ADR-0402)

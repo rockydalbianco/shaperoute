@@ -245,7 +245,31 @@ docs/API.md                                       («Gym», il campo group)
 apps/mobile/src/gym/olderAppGroups.test.ts        (nuovo: l'app di oggi legge i gruppi)
 ```
 
-Parte B: lista al Coordinatore prima del codice (bozza sopra, in «Parti»).
+Parte B (lista approvata dal Coordinatore il 2026-12-22; codice dopo #2251
+in `main`):
+
+```
+apps/mobile/src/gym/supersets.ts                  (nuovo, puro: giro, stazione, cambio, legare)
+apps/mobile/src/gym/supersets.test.ts             (nuovo)
+apps/mobile/src/gym/supersetsOn.ts                (nuovo: SUPERSETS_ON = false)
+apps/mobile/src/gym/workout.ts                    (ordine coi gruppi, recupero a fine giro)
+apps/mobile/src/gym/workout.test.ts
+apps/mobile/src/gym/restTimer.ts                  (Rest.change?: true, opzionale)
+apps/mobile/src/gym/restAlert.ts                  (cambio: una vibrazione, niente suono né notifica)
+apps/mobile/src/gym/restAlert.test.tsx
+apps/mobile/src/gym/RestPanel.tsx                 («Next station» per il cambio)
+apps/mobile/src/gym/SessionEditor.tsx             («Link with next», foglio, «Unlink», «Rounds»)
+apps/mobile/src/gym/SessionEditor.test.ts
+apps/mobile/src/gym/WorkoutScreen.tsx             (riga del giro; file a turno, commit a parte)
+apps/mobile/src/i18n/{it,de,fr,es}.ts             (T1–T11, al turno i18n, ultimo commit)
+```
+
+Condizioni del Coordinatore: prima del codice chiedere «WorkoutScreen?»
+(file a turno con 623 B2 e 669); con l'interruttore spento i test di oggi
+di `workout`, `restAlert` e `SessionEditor` restano verdi senza toccarne
+le attese; il telefono non manda `group` a un server senza la parte A:
+accensione (C) dopo il passo 54, scritto nella PR; bozza fino a «i18n
+tuo», poi «pronta <sha>» al verde.
 
 ## Fuori scope
 
@@ -269,6 +293,8 @@ nativo.
 - 2026-12-22: A = #2397 in `main` (dc28c4ad); va sul server col passo 54
   (sì dell'utente chiesto dal Coordinatore); C solo dopo. B dopo #2251 in
   `main`, con la lista dei file al Coordinatore.
+- 2026-12-22: lista dei file di B approvata dal Coordinatore (con le sue
+  condizioni, in «File toccati»); #2251 ancora bozza.
 
 ## Esito
 

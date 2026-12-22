@@ -20,6 +20,7 @@ import {
   type LiveScore,
   markScore,
   undoScore,
+  undoWhistle,
   withOwnPoints,
 } from "./play/liveScore";
 
@@ -352,8 +353,12 @@ export function playTap(
   return withOwnPoints(match, tap(match, kind, nowMs), value, MATCH_SCORE_MAX);
 }
 
-/** On the playing screen: the last goal of a team or tap taken back. */
+/** On the playing screen: the last goal, tap or whistle taken back. */
 export function playUndo(match: MatchUnderWay): MatchUnderWay {
+  const back = undoWhistle(match, match.halves);
+  if (back !== null) {
+    return { ...match, halves: back.periods, marks: back.marks };
+  }
   return undoScore(match, leastScore, undoLast);
 }
 

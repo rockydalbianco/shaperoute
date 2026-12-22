@@ -82,7 +82,27 @@ test("a goal of mine is one for «Us» once, also when the team had scored", () 
   expect(score(m)).toEqual([1, 0]);
   m = playUndo(m);
   expect(score(m)).toEqual([0, 0]);
+  // Then the whistle itself, and nothing is left.
+  m = playUndo(m);
+  expect(m.halves).toEqual([]);
   expect(playUndo(m)).toBe(m);
+});
+
+test("«Undo» takes back a whistle by mistake: the half goes on as it was", () => {
+  const first = playTeamGoal(playWhistle(match(), at(1)), "us");
+  const closed = playWhistle(first, at(20));
+  expect(playUndo(closed).halves).toEqual(first.halves);
+  expect(score(playUndo(closed))).toEqual([1, 0]);
+  // The second half just begun goes back to half-time, then to the first.
+  const second = playWhistle(closed, at(30));
+  const back = playUndo(second);
+  expect(back.halves).toEqual(closed.halves);
+  expect(back.marks).toEqual([]);
+  expect(playUndo(back).halves).toEqual(first.halves);
+  // A goal in it comes back before its whistle does.
+  const scored = playUndo(playTeamGoal(second, "them"));
+  expect(score(scored)).toEqual([1, 0]);
+  expect(scored.halves).toEqual(second.halves);
 });
 
 test("cards and assists as before: an assist to a goal counted adds none", () => {
@@ -158,7 +178,7 @@ test("the file keeps the goals; one that is broken is not opened", () => {
   m = playWhistle(playWhistle(m, at(20)), at(30));
   saveMatch(m);
   expect(loadMatch()).toEqual(m);
-  expect(m.marks).toEqual([{ us: 1, them: 1 }]);
+  expect(m.marks).toEqual([{ us: 1, them: 1, taps: 2 }]);
   saveMatch({ ...m, teamPoints: [{ side: "us", value: -1, after: 0 }] });
   expect(loadMatch()).toBeNull();
 });
@@ -244,4 +264,30 @@ test("the card's own tap and undo are as they were", () => {
   m = tap(tap(m, "goal", at(2)), "assist", at(3));
   expect(score(m)).toEqual([2, 0]);
   expect(score(undoLast(m))).toEqual([1, 0]);
+});
+
+test("a card of the break is given as the half begins, or at the end by hand", async () => {
+  jest.useFakeTimers({ now: at(1) });
+  saveMatch(playWhistle(playWhistle(match(), at(0)), at(0.5)));
+  const view = await render(card());
+  expect(screen.getByLabelText("Yellow card: 0")).toBeDisabled();
+  await fireEvent.press(screen.getByLabelText("2nd half"));
+  await fireEvent.press(screen.getByLabelText("Yellow card: 0"));
+  expect(screen.getByLabelText("Yellow card: 1")).toBeOnTheScreen();
+  await view.unmount();
+  jest.useRealTimers();
+  // Never marked while it was played: the end takes it all the same.
+  saveMatch(playWhistle(match(), at(0)));
+  await render(
+    <MatchEnd
+      run={{ id: 1, track, route: null, status: "stopped" } as never}
+      activity="football"
+      onDone={jest.fn()}
+      now={() => at(2)}
+    />,
+  );
+  await fireEvent.press(screen.getByRole("button", { name: "Red card +" }));
+  await fireEvent.press(screen.getByRole("button", { name: "Goal +" }));
+  expect(loadMatch()).toMatchObject({ scoreUs: 1 });
+  expect(loadMatch()?.events.map((event) => event.kind)).toEqual(["red", "goal"]);
 });

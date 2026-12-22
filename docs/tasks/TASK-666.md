@@ -5,11 +5,14 @@ approvata dall'utente («Sì, vai avanti»); le domande rimaste sono sotto,
 una alla volta, ognuna quando arriva la sua parte. Parti **A** (PR #2423)
 e **B** (PR #2432) in `main` il 2026-12-22, con l'interruttore spento:
 nell'app non cambia niente. Parte **C1** (la scheda del Feed, PR #2440)
-in `main` b996962b, spenta. Parte **C2** (le schede «All / Following» e
-l'alone del Feed) = PR #2448 e parte **C3** (la pagina del post) = PR
-#2453, spente; parte **E** (il Profilo) = PR #2454, spenta. «#2448 pronta»
-mandato il 2026-12-23, le altre due al verde. Prossimo: la lista di D
-(fine attività e «Save») quando i suoi file si liberano, poi F e G
+in `main` b996962b, spenta. Parti **C2** (le schede «All / Following» e
+l'alone del Feed, PR #2448), **C3** (la pagina del post, PR #2453) ed
+**E** (il Profilo, PR #2454) in `main` il 2026-12-23, spente. Parte **F**
+(la barra delle schede) in due PR spente, aperte il 2026-12-23: **F1** =
+PR #2458 (capsula gialla e segno scuro), **F2** = bozza #2460 sopra F1
+(le icone delle modalità). Con F1 e F2 in `main` c'è il giro unico di
+foto al simulatore. Prossimo: la lista di D (fine attività e «Save»)
+quando i suoi file si liberano (#2422 e TASK-672), poi G
 **Fase**: 5 · **Branch**: `docs/TASK-666-part-0` (spinto senza PR, nel
 lotto del Coordinatore); il codice in `feat/TASK-666-a-…`, una PR per parte
 **ADR**: ADR-0485 (numero dal Coordinatore, fork 7): modifica esplicita
@@ -277,6 +280,39 @@ Ancora da chiedere, una alla volta, ognuna quando arriva la sua parte:
     bordo scende a 2,2:1 (come la pillola di oggi): si guarda nelle foto.
     La cima del Profilo **resta la scheda di oggi**, non l'intestazione
     aperta della tavola 3.
+20. **La capsula della scheda aperta ha i colori del tasto giallo** (F1,
+    `tabs/tabLook.tsx`, da `pillColours("primary")`): fondo giallo, bordo
+    di 1 punto, segno scuro (13,5:1 sul giallo). Nel tono scuro il giallo
+    si trova da solo (almeno 6,1:1 su ogni fondo); nel tono chiaro no
+    (1,1–1,5:1) e la trova il bordo scuro, come per i tasti (decisione 3).
+    Il colore del testo sul giallo nel tono scuro vale 1,3:1: per questo
+    **ogni** segno aperto diventa scuro. Posto, misure, aree di tocco,
+    ruoli e gesti della barra non cambiano. Il numero rosso dei messaggi
+    non si tocca: il rosso sul giallo vale 3,1:1 in ogni tono e passo, il
+    numero sul rosso 4,6:1 (prova in `TabBarLook.test.tsx`).
+21. **Il segno segue la capsula, non la pagina** (F1, condizione del
+    Coordinatore): quanto un segno è scuro dipende da quanta capsula ha
+    sotto (`useTabCovers`): tutta finché il segno è dentro la capsula,
+    niente quando il bordo l'ha lasciato, in proporzione in mezzo, e di
+    nuovo a un giro di barra. Vale per lo scatto e per il dito che
+    trascina le pagine: mai un segno scuro sulla barra scura né uno
+    chiaro sul giallo. Con «Riduci movimento» niente scorre: la capsula
+    appare in dissolvenza dove va e il segno si scurisce con quella
+    stessa dissolvenza.
+22. **Le facce proprie di una scheda sono disegnate due volte** (F1,
+    `LookFace`): spenta e accesa una sull'altra, mostrate dalla stessa
+    copertura, come già le icone della barra. Alla faccia accesa il
+    colore lo dice la barra con un contesto che di suo vale il colore del
+    testo: fuori dalla barra accesa (interruttore spento, la barra del
+    browser di TASK-594, una prova) ogni faccia resta com'era. Lo leggono
+    la foto del profilo (`useTabSignLit`, l'anello) e le icone delle
+    modalità (`useTabSign`, F2).
+23. **Le icone delle modalità prendono il colore dalla barra** (F2): i
+    nove `*TabIcon.tsx` avevano la stessa riga e hanno lo stesso cambio
+    (`useTabSign(selected, useTabIconBright())`). Una prova di guardia
+    (`tabs/tabIconsUseSign.test.ts`) trova da sola ogni `*TabIcon.tsx`
+    dell'app e fallisce se uno non usa `useTabSign`: l'icona della
+    prossima modalità non resta chiara sul giallo.
 
 ## Testi
 
@@ -410,11 +446,36 @@ rientrate). Decisioni 18 e 19. Da spenta le prove di oggi
 (`ProfileHome*.test.tsx`, `ProfileStats.test.tsx`) non sono toccate.
 Prima prova alla CI (carico alto e un simulatore acceso sul Mac).
 
-### F — la barra delle schede (una PR, spenta)
+### F — la barra delle schede (due PR, spente)
 
-`tabs/TabBar.tsx`: la scheda aperta gialla col segno scuro; sul vetro vero
-di iOS 26 da provare con una foto bianca e una nera dietro, come chiede
-`UI.md`.
+La scheda aperta gialla col segno scuro (scelta (d) dell'utente); sul
+vetro vero di iOS 26 da provare con una foto bianca e una nera dietro,
+come chiede `UI.md`. Liste approvate dal Coordinatore il 2026-12-23, senza
+l'alternativa del solo bordo.
+
+**F1 — PR #2458** (`feat/TASK-666-f1-tab-bar`, da `main` ec84d4e4). Nuovi:
+`tabs/tabLook.tsx` (approvato come `tabLook.ts`: contiene il piccolo
+componente che sovrappone i due disegni di una faccia),
+`tabs/TabBarLook.test.tsx`, `screens/ProfileFaceLook.test.tsx` (una prova
+in più della lista). Esistenti, nell'ultimo commit: `tabs/TabBar.tsx`
+(+49 −6, nessun blocco rientrato) e `screens/ProfileLayer.tsx` (+10 −1,
+solo `ProfileFace`). Decisioni 20, 21, 22. La barra usa `Tap` ma non
+passa mai `disabled`: TASK-675 (`ui/Tap.tsx`) non la incontra. Da spenta
+le prove di oggi (`TabBarGlass`, `TabBarMotion`, `TabBarRoom`,
+`TabBarStill`, `TabFacesBright`, `TabShell*`) non sono toccate.
+
+**F2 — bozza #2460** (`feat/TASK-666-f2-tab-icons`, sopra F1: da
+ripuntare su `main` quando #2458 è entrata). Esistenti, +5 −6 ciascuno:
+`skimode/SkiTabIcon.tsx`, `trainingmode/TrainingTabIcon.tsx`,
+`sportmode/SportTabIcon.tsx`, `sportmode/FlightTabIcon.tsx`,
+`spots/SpotsTabIcon.tsx`, `yoga/YogaTabIcon.tsx`,
+`stretch/StretchTabIcon.tsx`, `golf/GolfTabIcon.tsx`,
+`match/MatchesTabIcon.tsx`. Nuovi: `tabs/TabFacesLook.test.tsx` e la
+guardia `tabs/tabIconsUseSign.test.ts`. Decisione 23.
+
+Prima prova di tutte e due alla CI (carico alto e un simulatore acceso
+sul Mac). Dopo, il giro unico di foto del Coordinatore: barra normale e
+una modalità, chiaro e scuro.
 
 ### G — il giro delle altre sezioni (più PR piccole, spente)
 
@@ -429,6 +490,17 @@ Foto dal simulatore di ogni pagina nei due toni → il sì dell'utente →
 `BLACK_YELLOW_ON = true` → OTA del Coordinatore. Nella stessa parte
 `docs/UI.md` («Il tema», «Il look premium», «Il kit delle pagine», la
 barra) è riscritto sulle regole nuove.
+
+Vincoli prima di accendere:
+
+- **F2 in `main` prima dell'accensione** (condizione del Coordinatore):
+  con la sola F1 le icone delle modalità (sci, allenamento, sport, volo,
+  spot, yoga, stretching, golf, partite) resterebbero chiare sulla
+  capsula gialla;
+- **la barra del browser** (`tabs/TabBar.web.tsx`, TASK-594, bozza #2433)
+  non prende l'aspetto con F: tiene la sua capsula e i suoi segni
+  (decisione 22). Va portata sul giallo in una parte sua, d'accordo con
+  TASK-594, prima che la versione web si accenda col nuovo aspetto.
 
 Da mostrare all'utente nelle foto, perché sono differenze dalle tavole
 che ha approvato o cose che le tavole non dicevano:
@@ -450,7 +522,14 @@ che ha approvato o cose che le tavole non dicevano:
   foto prova che non si tagliano); «Edit profile» grigio sulla scheda
   gialla, anche in una scheda bassa dove l'alone gli passa sotto
   (decisione 19); la cima che resta una scheda, senza «Share profile» e
-  senza il selettore della tavola 3.
+  senza il selettore della tavola 3;
+- la barra delle schede: la capsula gialla **opaca** sul vetro vero di
+  iOS 26, con una foto bianca e una nera dietro; nel tono chiaro la
+  capsula col suo bordo scuro; il numero rosso dei messaggi sopra la
+  capsula gialla (con «Messages» aperta); la foto del profilo con
+  l'anello scuro; una modalità (le sue icone scure sulla capsula); lo
+  scatto fra due schede lontane, che il segno non resti mai scuro sul
+  nero.
 
 Da fare nella stessa PR dell'accensione, perché oggi passano solo a
 interruttore spento: riscrivere in `theme/sectionContrast.test.ts` «no

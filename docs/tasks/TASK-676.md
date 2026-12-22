@@ -84,6 +84,9 @@ corsa.
    test, corpo con volume in sole viste, bordo, sagoma d'arrivo, «Riduci
    movimento», parte che lavora ricavata da un movimento di 14° o più.
    Manca la schiena in più tratti: si prova per prima, anche su Android.
+   È anche su origin, `feat/TASK-634-figure-full`, senza PR. Parte da un
+   `main` vecchio (87cab203) e non è mai stata vista su un dispositivo: si
+   copiano i pezzi, il ramo non si unisce.
 2. **Un disegno comune** in un pezzo solo, usato dal pilates.
 3. **TASK-677**, in una sessione sua, quando la prova è riuscita e
    l'utente ha visto due o tre figure vere animate: stretching, yoga,

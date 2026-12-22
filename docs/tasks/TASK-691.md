@@ -271,12 +271,15 @@ scritto in fondo.
 - spegnere tiene i dati; un tasto li cancella;
 - il blocco con Face ID, insieme a quello del ciclo.
 
+**Le curve** (scelte 1 e 1b: volute dall'utente, fanno parte del
+task): si costruiscono dietro un interruttore loro e si accendono
+quando ci sono un permesso scritto dell'OMS (o un'altra fonte libera e
+adatta) **e** il parere sul confine col dispositivo medico. Allora
+serve il sesso (detto perché), e per i nati prematuri o si chiede la
+settimana di nascita o si dice chiaro che il confronto per loro non
+vale. Il registro esce prima, senza aspettarle.
+
 **Dopo**:
-- il confronto con le curve, solo con un permesso scritto dell'OMS (o
-  con un'altra fonte libera e adatta) **e** col parere sul confine
-  col dispositivo medico: allora serve il sesso (detto perché), e per
-  i nati prematuri o si chiede la settimana di nascita o si dice
-  chiaro che il confronto per loro non vale;
 - un promemoria scelto dal genitore, se non entra già nella prima;
 - il foglio da portare al pediatra (un file leggibile);
 - le foto, le tappe (primi passi…): fuori, salvo scelta diversa.
@@ -332,6 +335,15 @@ righe di privacy.
    quale fonte (OMS col permesso; i CDC sono liberi ma americani);
    **1d** come si mostrano; il sesso e i prematuri entrano nella
    domanda 5.
+   **1b — Aspettare o uscire** — proposta: il registro esce intanto
+   col solo grafico del bambino, e le curve si accendono quando
+   arrivano il permesso e il parere. L'utente: **«Sì, esce intanto»**
+   (2026-12-23). Quindi: le curve stanno dietro un interruttore loro,
+   spento; il resto del registro non le aspetta.
+   **1c — La fonte**: si chiede l'OMS. I CDC restano una riserva da
+   portare all'utente solo se l'OMS dice no o non risponde: non è una
+   domanda di adesso.
+   **1d — Come si mostrano**: entra nella domanda 7.
    **Richiesta di permesso all'OMS**: bozza in inglese in
    `out/TASK-691/richiesta-permesso-oms.md` (cartella fuori da git,
    nel checkout principale, come la richiesta di parere di TASK-673).
@@ -355,7 +367,8 @@ righe di privacy.
 ## Dove si riparte
 
 Parte 0 aperta. Risposta 1 avuta il 2026-12-23: l'utente vuole le
-curve. Bozza della richiesta all'OMS pronta (la manda lui). Prossima
-domanda, **1b**: il registro esce intanto senza curve, che si accendono
-quando arrivano il permesso dell'OMS e il parere, oppure tutto aspetta
-le curve? Poi 1c, 1d e le domande da 2 a 14.
+curve; 1b: il registro esce intanto senza, e le curve si accendono
+quando arrivano il permesso dell'OMS e il parere. Bozza della
+richiesta all'OMS pronta (la manda lui, dopo le scelte 5 e 6).
+Prossima domanda, **2**: l'ordine (prima versione e dopo). Poi le
+domande da 3 a 14.

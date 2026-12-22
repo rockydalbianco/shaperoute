@@ -745,8 +745,70 @@ lasciando le righe d'indice.
 - ADR-0400, precisazione C (TASK-639) — «My takeoffs»: i decolli preferiti per account sul telefono (`my-takeoffs.json`, `ownedKept`, nella lista di `phoneOwners.ts`), voci `{ id, name, lat, lon }`, al più 10 nell'ordine di aggiunta; stella solo sui decolli; fila col solo nome sopra la mappa, assente senza preferiti; un id che risponde 404 resta col nome e la riga «no longer on OpenStreetMap»; nessun server, nessun vento nella fila, interruttore spento · 2026-12-22 · Attiva
 - ADR-0484 — Le serie di riscaldamento (TASK-623 B): `warmup` vero su una serie `load` (`gym_sets.warmup`, migrazione 0132, falso di default), tenuta e mostrata con l'allenamento ma fuori da punti e record della cronologia, livelli, `new_levels` e classifica; risposte con il campo solo quando è vero, identiche a prima senza; prima il server, poi l'app spenta · 2026-12-22 · Accettata
 - ADR-0397, precisazione 14 (TASK-647) — «On training days»: un secondo obiettivo in kcal scritto dall'utente, mai calcolato né proposto da MuW; giorno di allenamento = un'attività contata dal bilancio tolte le camminate, o il tocco della giornata che vince; solo nel diario (riga e anello), non nella settimana né alla porta; interruttore spento · 2026-12-22 · Attiva
+- ADR-0485 — Il rinnovo «nero e giallo» (TASK-666): il giallo è il colore dell'app (percorso, azione principale di ogni pagina, alone delle sezioni); modifica la regola 1 di «Il tema», la regola 1 di ADR-0293 (titoli e numeri in grassetto) e ADR-0417 con la sua precisazione (sezioni gialle, scheda aperta della barra gialla); restano i colori dei dati e degli sport e il vetro; passa dai token dietro `BLACK_YELLOW_ON`, spento; nel tono chiaro un'ocra a 3:1 · 2026-12-22 · Attiva
 
 ## Voci nuove
+
+## ADR-0485 — Il rinnovo «nero e giallo»: il giallo è il colore dell'app, non solo del percorso
+
+**Stato**: Attiva · 2026-12-22 · TASK-666. Numero dal Coordinatore
+(fork 7). La direzione è **dell'utente** («Sì, vai avanti», 2026-12-22,
+sulla proposta del canvas
+https://claude.ai/artifact/LoMEFjjJ9CW5a1i3Q3961d e sui quattro punti
+scritti in chiaro, `tasks/TASK-666.md`); il come è **deciso dall'agente su
+delega dell'utente**. Tutto il codice sta dietro `BLACK_YELLOW_ON`,
+spento fino al sì dell'utente sulle foto.
+
+**Contesto**: l'app ha tre strati di aspetto, tutti scelti dall'utente: il
+look premium (ADR-0293: titoli grandi e leggeri, un solo giallo), il vetro
+«Capsula» (ADR-0383, ADR-0441) e il kit delle pagine con un colore per
+sezione (ADR-0417: albicocca, viola, ciano, sabbia, verde). Il giallo per
+regola «significa una cosa sola», il percorso (`UI.md`, «Il tema», regola
+1). Il 2026-12-22 l'utente ha chiesto un rinnovo di tutta l'app «sempre
+nero e giallo», con le schermate di un'altra app come spunto: sezioni col
+loro alone, numeri grandi, pulsanti più chiari, a partire da «Save».
+
+**Decisione**:
+- **Modifica esplicita della regola 1 di «Il tema».** Il giallo è il
+  colore dell'app: il percorso, **l'azione principale di ogni pagina**
+  (una sola, piena) e **l'alone in cima alle sezioni**. Non diventa un
+  avviso: ciò che chiede attenzione resta `warning`, gli errori `error`.
+- **Modifica esplicita di ADR-0417.** I colori di sezione (`section.*`) e
+  `hue.orange`, `hue.blue` lasciano il posto al giallo; il kit delle
+  pagine, il velo e `inkOn` restano. **Modifica della sua precisazione del
+  2026-11-27**: la scheda aperta della barra è gialla; va rivista nel
+  simulatore prima dell'accensione, com'era stata vista allora.
+- **Modifica della regola 1 di ADR-0293.** Titoli e numeri in grassetto;
+  il resto di ADR-0293 (grigi caldi, immagini protagoniste, movimento,
+  divisioni a filo, pagine vuote) resta.
+- **Restano** i colori dei dati e degli sport (calorie, cibo, macro,
+  «Readiness», meteo, stretching, neve, vasca, volo, «Start here», chi
+  corre, il cuore rosso), il vetro di ADR-0383 e i tasti di ADR-0441, che
+  diventano una famiglia di quattro: principale, secondario, neutro, da
+  pensarci due volte.
+- **Il cambio passa dai token**: con l'interruttore acceso `paletteOf` dà
+  il giallo alle sezioni e la scala `font` i pesi nuovi; le pagine si
+  toccano solo dove cambia la disposizione. Nel tono chiaro, dove il
+  giallo vale 1,5:1 sul bianco, il colore di sezione è un'ocra dello
+  stesso giallo che tiene 3:1 come forma, e le scritte restano nel colore
+  del testo.
+- **Dalle schermate dell'altra app si prende lo spunto** (gerarchia,
+  densità, ordine delle informazioni), **non l'aspetto**: niente dei suoi
+  colori, icone, nomi o disposizioni riconoscibili.
+
+**Alternative scartate**: tenere i colori di sezione e aggiungere solo
+alone, grassetto e pulsanti (offerta all'utente come «Tieni i colori
+sezione»: ha scelto il giallo); riscrivere pagina per pagina senza passare
+dai token (34 file coi colori di sezione, 48 con i titoli: mesi di
+conflitti con i task aperti); togliere il tono chiaro (è una scelta di
+prodotto che nessuno ha chiesto); accendere una sezione alla volta (un'app
+metà colorata e metà gialla in mano agli utenti).
+
+**Conseguenze**: le prove di contrasto si estendono al giallo come colore
+di sezione, nei due toni e a ogni passo; `docs/UI.md` si riscrive
+all'accensione (parte Z); le immagini dell'App Store e di Google Play
+vanno rifatte dopo; i token `section.*` si potranno togliere in un task di
+pulizia, non prima di un rilascio col rinnovo acceso.
 
 ## ADR-0482 — Gli allenamenti nel calendario del telefono: un calendario «MuW», a senso unico
 

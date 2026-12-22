@@ -34,9 +34,11 @@ import { useFollowsDoor } from "../social/followsDoor";
 import { activityName } from "../social/PublicParts";
 import { OverAppSlot, useModalPage, useOverAppShown } from "../screens/overAppContext";
 import { ReportMenu, taggedIn } from "../social/ReportMenu";
+import { BLACK_YELLOW_ON } from "../theme/blackYellow";
 import { color, font, fontWeight, radius, space } from "../theme/tokens";
 import { BackButton } from "../ui/BackButton";
 import { closeTopLayer } from "../ui/backLayers";
+import { Glow } from "../ui/Glow";
 import { Tap } from "../ui/Tap";
 import { useUnits } from "../units/useUnits";
 import { useEditRunDoor } from "./editRunDoor";
@@ -161,6 +163,8 @@ function Page({ post, onClose, onMap }: Props) {
   );
   return (
     <View style={[styles.page, { paddingTop: insets.top }]}>
+      {/* The yellow at the top of the black-and-yellow look (TASK-666 C3). */}
+      {BLACK_YELLOW_ON && <Glow colour={color.section.feed} testID="post-glow" />}
       <View style={styles.top}>
         <BackButton onPress={onClose} testID="post-back" />
         {mine && GALLERY_ON && apiUrl !== null && state.status === "signedIn" && (

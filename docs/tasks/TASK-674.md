@@ -2,7 +2,7 @@
 
 **Stato**: Parte 0 chiusa il 2026-12-23 — otto scelte dell'utente, testi
 approvati; privacy senza righe nuove, confermata dal Coordinatore.
-Nessun codice: A parte dopo 624 C.
+Parte A (promemoria e scheda, spenta) in PR #2486 dal 2026-12-23.
 **Origine**: richiesta dell'utente del 2026-12-22: «aggiungi la sezione
 misurazioni corporee nel quale l'utente deve inserire una volta al mese le
 sue misurazioni: altezza, peso, circonferenza bicipite, pancia…», poi
@@ -222,3 +222,35 @@ ramo e commit al Coordinatore. Il codice parte **dopo 624 C**
 (`MEASUREMENTS_ON` acceso), in un contesto nuovo: chi riprende chiede al
 Coordinatore il via e la lista dei file di A, poi B e C; ogni parte
 spenta, D solo col sì dell'utente alle foto.
+
+**Parte A (2026-12-23)**: PR #2486, ramo `feat/TASK-674-a-monthly-reminder`,
+via del Coordinatore (fork 7) su tutti i file, `notificationTap.ts` e
+`openTarget.ts` compresi. Fatto, spento (`MEASURE_MONTH_ON = false` in
+`body/measureMonthOn.ts`):
+
+- `body/measureReminder.ts`: impostazione per account in
+  `measure-month.json` (`ownedKept`: acceso o no, giorno dell'ultimo «Not
+  now»); una notifica `muw-measure-month`, tipo MONTHLY giorno 1 ore 9
+  nell'ora del telefono (fuso e ora legale seguono il telefono), dati
+  `{ kind: "measure_month", owner }`; si risincronizza a ogni entrata e
+  uscita dall'account (uscendo, o con la parte spenta, si annulla) e a
+  ogni cambio di lingua. **Scelta (condizione 4 del Coordinatore)**: la
+  notifica arriva ogni 1° anche se le misure del mese sono già state
+  scritte quella mattina (una notifica ripetuta non salta un mese; il
+  task dice «il 1° di ogni mese»); la scheda invece non compare.
+- `body/measuresDoor.ts`: la porta del modulo, come `nutritionDoor`.
+- `nutrition/MeasuresDueCard.tsx`: la scheda nel diario, col giorno vero
+  del telefono (non il `day` del diario, difetto TASK-678 lasciato com'è);
+  «Add measurements» apre il modulo di 624 in un suo foglio, quindi
+  `WeightPage.tsx` (di 652) non si tocca.
+- `nutrition/MeasureReminderSwitch.tsx`: «Remind me every month», nasce
+  spento, il permesso si chiede solo accendendolo.
+- Il tocco sulla notifica apre «Nutrition» e il modulo solo per l'account
+  per cui era programmata; con un altro account niente.
+- Testi 1–6 nel blocco «TASK-674 A» dopo `// end of TASK-624 B`.
+
+**Manca ancora per A**: la riga `MEASURE_MONTH_FILE` in
+`account/phoneOwners.ts` (in fila dopo #2481 e 655 B, per il
+Coordinatore): obbligatoria prima dell'accensione. Poi B (peso e altezza
+nel modulo), C (tabella e riepilogo), D accensione col sì dell'utente alle
+foto, E gravidanza.

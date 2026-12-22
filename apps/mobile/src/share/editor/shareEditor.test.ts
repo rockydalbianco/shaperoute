@@ -1,4 +1,4 @@
-import { formatName, formatsOf, isSwitch, toolsOf } from "./shareEditor";
+import { formatName, formatsOf, isSwitch, toolName, toolsOf } from "./shareEditor";
 
 describe("the share editor's formats and tools (TASK-529)", () => {
   it("offers the four formats when the photo with the track can be made", () => {
@@ -54,7 +54,10 @@ describe("the share editor's formats and tools (TASK-529)", () => {
       [],
     );
     expect(toolsOf("post")).toEqual([]);
-    expect(toolsOf("story")).toEqual([]);
+    // The Story has a photo at its top, and its one tool changes it (part A2).
+    expect(toolsOf("story")).toEqual(["photo"]);
+    expect(toolName("photo")).toBe("Change photo");
+    expect(isSwitch("photo")).toBe(false);
     // «Post» alone is the verb: the format has a text of its own.
     expect(formatName("post")).toBe("Post");
     expect(formatName("story")).toBe("Story");

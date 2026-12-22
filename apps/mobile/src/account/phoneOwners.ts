@@ -34,6 +34,7 @@ import { SHOPPING_TICKS_FILE } from "../nutrition/shoppingTicks";
 import { forgetRecipesOf } from "../nutrition/userRecipes/forgetRecipesOf";
 import { forgetPoolOf } from "../pool/poolOutbox";
 import { forgetPoolSwimOf } from "../pool/poolStore";
+import { PREVENTION_DONE_FILE } from "../prevention/lastDone";
 import { DAY_NOTES_FILE } from "../ski/dayNotesStore";
 import { SKI_DAY_FILE } from "../ski/skiDayStore";
 import { forgetDrawingsOf } from "../social/drawingOutbox";
@@ -167,6 +168,8 @@ export function forgetPhoneDataOf(owner: number): void {
     SHOPPING_TICKS_FILE,
     // Its «My takeoffs», the takeoffs kept with the star (TASK-639).
     MY_TAKEOFFS_FILE,
+    // When each «Prevention» zone was last done (TASK-634).
+    PREVENTION_DONE_FILE,
   ]) {
     forgetOwnedFile(name, owner);
     forgetOwnedFile(`${name}${COPY_SUFFIX}`, owner);

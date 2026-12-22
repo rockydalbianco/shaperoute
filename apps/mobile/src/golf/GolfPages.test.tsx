@@ -133,6 +133,9 @@ describe("«Rounds»", () => {
     expect(screen.getByRole("header", { name: "Season 2026" })).toBeOnTheScreen();
     expect(screen.getByLabelText("Rounds played: 2")).toBeOnTheScreen();
     expect(screen.getByLabelText("Holes played: 9")).toBeOnTheScreen();
+    // The counts on lines of their own, their names never cut.
+    expect(screen.getByLabelText(/^Birdies or better: \d+$/)).toBeOnTheScreen();
+    expect(screen.getByText("Birdies or better").props.numberOfLines).toBeUndefined();
     expect(screen.getByTestId("golf-bests")).toHaveTextContent(/Best round · 9 holes/);
     expect(screen.getByTestId("golf-average")).toHaveTextContent(/\+6\.0/);
     await fireEvent.press(screen.getByTestId("golf-best"));

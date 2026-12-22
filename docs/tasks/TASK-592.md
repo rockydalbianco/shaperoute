@@ -1194,6 +1194,14 @@ vale per uno sport di cui il server non ha il nome.
     parte **mai** dalla posizione dell'altra persona. Tutto dietro
     `LIVE_MAP_ON`; la scheda in chat si legge sempre.
 
+- 2026-12-22T21:56Z: **E4a = bozza #2471** (a4e3f2f3), in revisione indipendente.
+  Decisi dall'agente su delega dell'utente: un **blocco cancella l'invito
+  e sbloccare non lo rimette**, come per i follow e la conversazione; lo
+  stesso invito mandato due volte è uno; al più 20 inviti al giorno, 5
+  alla stessa persona (detto all'utente); la rotta è `POST
+  /users/{public_id}/outing-invites`; i controlli della 0134 sono `NOT
+  VALID` senza `VALIDATE`. **E3 = #2430** (327068e7), fuori dalla bozza.
+
 ## Esito
 
 *(a fine task)*

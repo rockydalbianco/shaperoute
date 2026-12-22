@@ -202,6 +202,7 @@ test("the court matches off: the end is as before", async () => {
         run={finished(track)}
         now={() => lastMsOf(track) + 1000}
         fetchFn={fetchFn}
+        courtsOn={false}
       />
     </Doors>,
   );

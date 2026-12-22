@@ -217,12 +217,13 @@ who.int/about/policies/publishing/copyright)
    fissa: è una stima dalle date, MuW non misura nulla, non va usata per
    evitare o cercare una gravidanza. Conseguenza: il fatto da verificare
    6 diventa una condizione dell'accensione di A.
+5c. **L'avviso alla prima accensione**: una schermata, una volta sola,
+   con la stessa frase e il tasto «I understand»; senza quel tocco
+   ovulazione e giorni fertili non si mostrano. La frase fissa sotto il
+   calendario resta comunque. **«Sì, con l'avviso»** (2026-12-23).
 
 ### Da chiedere per la parte A, una alla volta, ognuna con la proposta
 
-5c. **L'avviso alla prima accensione**: una schermata, una volta sola,
-   con la stessa frase e il tasto «I understand»; senza quel tocco
-   ovulazione e giorni fertili non si mostrano.
 6. **Il legame con l'allenamento**: la fase in «Today», una riga di
    motivo in «Can I train today?», la fase accanto a ogni allenamento
    nello storico.
@@ -296,7 +297,7 @@ lo dà il Coordinatore (coda al 2026-12-22: 635 → 648 → 656).
 
 ## Cosa resta
 
-- Le scelte 5c–9 della parte A, poi testi e privacy in cinque lingue.
+- Le scelte 6–9 della parte A, poi testi e privacy in cinque lingue.
 - Prima dell'accensione di A: il fatto 6 confermato da una persona
   competente (chi: domanda all'utente).
 - I fatti da verificare 1, 2, 5 e 6, poi ADR-0491 e la lista dei file di A

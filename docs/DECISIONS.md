@@ -15055,9 +15055,10 @@ l'app; un paragrafo nuovo dell'informativa nelle cinque lingue.
 **Stato**: Accettata · 2026-12-23 · TASK-673, parte A. Numero dal
 Coordinatore (fork 7). Scelte di prodotto dell'utente 1–12, 59 testi e
 righe di privacy del 2026-12-23 (`tasks/TASK-673.md`); il resto deciso
-dall'agente su delega dell'utente. La gravidanza (ex parte B) è uscita
-da questo task il 2026-12-23: TASK-686, ADR-0496. Il bambino (C) resta
-qui e avrà la sua precisazione.
+dall'agente su delega dell'utente. Gravidanza e bambino sono usciti da
+questo task il 2026-12-23: la gravidanza (ex parte B) è TASK-686,
+ADR-0496; il bambino (ex parte C) è TASK-691, ADR-0500. TASK-673 resta
+solo «My cycle».
 
 **Contesto**: l'utente vuole una sezione per seguire il ciclo accanto
 all'allenamento. Sono i dati più delicati che MuW abbia mai tenuto.

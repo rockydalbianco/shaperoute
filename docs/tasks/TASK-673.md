@@ -4,8 +4,9 @@
 testi e righe di privacy approvati dall'utente; lista dei file A1–A6
 approvata dal Coordinatore). A1 è partita il 2026-12-23 in una sessione
 sua. **La gravidanza (ex parte B) è uscita da questo task il
-2026-12-23: è TASK-686 / ADR-0496.** Qui restano A (ciclo) e C
-(bambino); C ha le sue domande, da fare quando tocca a lei.
+2026-12-23: è TASK-686 / ADR-0496.** **Anche il bambino (ex
+parte C) è uscito lo stesso giorno: è TASK-691 / ADR-0500.** Questo
+task resta solo «My cycle» (parte A).
 **Origine**: richiesta diretta dell'utente, 2026-12-22: «aggiungi anche la
 sezione track my cycle nell'app per le ragazze, dammi tu idee, e anche
 gravidanza: allenamenti appositi per gravidanza, tips, food, qualcosa di
@@ -13,8 +14,7 @@ utile; registra anche il bambino nell'app appuntando quanto cresce (kg,
 misurazioni corporee, bicipite, altezza…)».
 **Filone**: Allenamento / Alimentazione.
 **ADR**: ADR-0491, scritta il 2026-12-23 per la parte A (`DECISIONS.md`).
-Il bambino (C) avrà la sua precisazione; la gravidanza ha ADR-0496
-(TASK-686).
+La gravidanza ha ADR-0496 (TASK-686), il bambino ADR-0500 (TASK-691).
 **Migrazione**: nessuna. È un vincolo, non una comodità (vedi «Regole»).
 **Numero**: dal Coordinatore (fork 7), 2026-12-22.
 
@@ -39,7 +39,14 @@ accensione (col sì dell'utente, dopo le righe di privacy online):
   Le regole 6 e 7 e le sezioni su B qui sotto restano come punto di
   partenza per 686: da qui in poi valgono i documenti di 686, e queste
   non si aggiornano più.
-- **C — Bambino**: il registro di crescita, compilato da un genitore.
+- **C — Bambino**: il registro di crescita, compilato da un genitore:
+  **uscito da questo task il 2026-12-23**, su richiesta dell'utente
+  («apri una task a parte anche per il bambino»). È TASK-691 / ADR-0500,
+  numeri del Coordinatore. La regola 8 e la sezione «Da chiedere quando
+  tocca alla parte C» restano come punto di partenza per 691 e non si
+  aggiornano più qui.
+
+Dal 2026-12-23 questo task è la sola parte A.
 
 ## Regole (fissate prima delle scelte, senza domanda)
 
@@ -528,6 +535,9 @@ il parto.
 
 ### Da chiedere quando tocca alla parte C
 
+> Passata a TASK-691 il 2026-12-23. Questa sezione resta qui come
+> origine e non si aggiorna più.
+
 Chi compila (un adulto) e cosa si scrive del bambino (nome o
 soprannome, data di nascita, sesso solo se servono le curve; più figli)
 · le misure: peso, lunghezza/altezza, circonferenza della testa; braccio
@@ -546,6 +556,11 @@ dati di questo task non ci entrano).
 **TASK-686 (gravidanza)**: nata da questo task il 2026-12-23. Parte
 dalle regole di qui (dati solo sul telefono e fuori dal backup, nessuna
 AI, blocco con la frase generica di Face ID, fonti dichiarate).
+
+**TASK-691 (bambino)**: nato da questo task il 2026-12-23, con le
+stesse regole di partenza; in più la regola 8 (lo compila un adulto,
+l'app non è «per bambini») e la licenza delle tabelle dell'OMS, ancora
+da confermare.
 
 **TASK-674 (misure una volta al mese)**: la sua scelta 7 ferma richiami
 e analisi finché è segnata una gravidanza, con una sola funzione
@@ -695,9 +710,9 @@ Vanno nel blocco i18n di A2 (la 59 in quello di A3).
 Parte 0 chiusa per A il 2026-12-23, lista approvata dal Coordinatore
 lo stesso giorno (qui sopra, con turni e condizioni). Il codice parte
 in un contesto nuovo, da questo file: prima A1. I testi approvati sono le tabelle
-1–59 e P1–P5 di questo file: si copiano da lì, senza cambiarli. Prima
-di C si fanno all'utente le sue domande, una alla volta. La gravidanza
-è TASK-686.
+1–59 e P1–P5 di questo file: si copiano da lì, senza cambiarli. La
+gravidanza è TASK-686, il bambino TASK-691: qui non c'è altro da
+chiedere per loro.
 
 ## Cosa resta
 
@@ -711,5 +726,4 @@ di C si fanno all'utente le sue domande, una alla volta. La gravidanza
   è un dispositivo medico» nella scheda dello store, col testo da far
   approvare all'utente. Le etichette privacy di Apple non cambiano
   (dati solo sul telefono).
-- C (bambino): le sue domande; prima, la licenza delle tabelle
-  dell'OMS. La gravidanza è TASK-686.
+- Gravidanza e bambino non sono più qui: TASK-686 e TASK-691.

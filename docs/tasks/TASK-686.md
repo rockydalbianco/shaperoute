@@ -551,6 +551,26 @@ della Salute non sono state lette sulla pagina.
    la pagina dichiara su quali fonti si basa. Scartato: un elenco unico
    con l'indicazione sempre più severa (diventerebbe una regola di MuW
    e non più quella di una fonte). **«Sì, così»** (2026-12-23).
+8. **Le figure per settimana** (bozzetto della pagina mostrato in chat
+   il 2026-12-23: due figure affiancate e un cursore della settimana).
+   **Il corpo**: l'omino dell'app di profilo, con la pancia che cresce
+   ogni settimana in modo continuo e si anima quando la settimana
+   cambia; è un'illustrazione, e sotto c'è scritto che ogni corpo
+   cambia a modo suo. **Utero e bambino**: un disegno schematico, non
+   realistico, in **nove tappe** — i blocchi in cui l'ACOG descrive lo
+   sviluppo (1–8, 9–12, 13–16, 17–20, 21–24, 25–28, 29–32, 33–36,
+   37–40) — con tre o quattro righe «In queste settimane, di solito…»,
+   fonte e data. Le disegna l'agente nel codice, da zero, nello stile
+   delle figure dell'app; ogni tappa passa da chi dà il parere prima
+   dell'accensione. Mai «il tuo bambino è così». Limiti detti
+   all'utente: nessun punto di riferimento anatomico (ombelico,
+   centimetri) nel disegno dell'utero finché chi dà il parere non
+   indica una fonte; niente centimetri e grammi del bambino e niente
+   paragoni con la frutta (le pagine che li riportano hanno i diritti
+   riservati); una tappa per settimana viene dopo, con i consigli
+   settimana per settimana. La pagina si apre sul corpo, e il disegno
+   di utero e bambino si può nascondere con un interruttore. **«Sì,
+   così»** (2026-12-23).
 
 ## Scelte tecniche (dell'agente, su delega; vanno in ADR-0496)
 

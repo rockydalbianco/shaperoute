@@ -558,26 +558,36 @@ il 2026-12-23: Week / Settimana / Woche / Semaine / Semana); se il
 profilo degli altri prende lo stesso selettore (proposta: dopo).
 
 **Scritta in locale** il 2026-12-23, non spinta: ramo
-`feat/TASK-666-h-profile-tabs` da `main` 7eafb37d, due commit (2d28c1cf
-il file nuovo, b994d885 ganci e prove). Manca solo la riga di «Week» nei
+`feat/TASK-666-h-profile-tabs` da `main` 7eafb37d, tre commit (2d28c1cf
+il file nuovo, b994d885 ganci e prove, d0098412 le tre condizioni
+aggiunte dal Coordinatore). Manca solo la riga di «Week» nei
 quattro file i18n (senza, `i18n/tables.test.ts` fallisce): si aggiunge
 col sì dell'utente sulla parola, poi PR. Cosa c'è:
 
 - `profile/ProfileTabsLook.tsx` (nuovo): la pista a quattro posti con la
   pillola gialla (colori del tasto giallo, il bordo scuro la trova nel
-  tono chiaro); la voce aperta tenuta **fuori dalla pagina**
-  (`openProfileTab`, `useProfileTab`), così resta tornando indietro e un
-  link può aprire la voce giusta prima di mostrare il Profilo (oggi
-  nessuna notifica porta a una voce: `notifications/openTarget.ts` apre
-  il disegno stesso); `ProfilePane`, che da spenta non c'è (i blocchi
-  stanno sulla pagina come oggi) e da accesa li **nasconde senza
-  toglierli** quando un'altra voce è aperta: tornare su una voce non
-  richiede niente. La lista di «Activities» è costruita la prima volta
-  che la voce si apre e poi tenuta (`ActivitiesList` chiede all'API
-  quando è costruita). Con i caratteri grandi (oltre 1,2) le voci stanno
+  tono chiaro); la voce aperta tenuta **fuori dalla pagina e per
+  account** (`openProfileTab(voce, account)`, `useProfileTab(account)`,
+  con `User.id`), così resta tornando indietro, un altro account trova
+  la prima voce (e anche il primo quando rientra), e un link può aprire
+  la voce giusta prima di mostrare il Profilo (oggi nessuna notifica
+  porta a una voce: `notifications/openTarget.ts` apre il disegno
+  stesso); `ProfilePane`, che da spenta non c'è (i blocchi stanno sulla
+  pagina come oggi) e da accesa **costruisce i blocchi la prima volta
+  che la loro voce si apre** (una voce mai guardata non chiede niente
+  all'API: all'apertura del Profilo partono meno richieste di oggi) e
+  poi li **nasconde senza toglierli**: tornare su una voce non richiede
+  niente (`ActivitiesList` chiede all'API quando è costruita). Nascosti
+  non occupano spazio, non prendono tocchi e non sono letti da VoiceOver
+  (`display: none`, `pointerEvents: none`, `accessibilityElementsHidden`,
+  `importantForAccessibility`). Nei blocchi sotto le voci non ci sono
+  timer, animazioni continue né richieste a intervalli (cercati
+  `setInterval`, `Animated.loop`, `withRepeat`, `AppState`): un blocco
+  nascosto già aperto rilegge solo se cambiano i suoi dati, come oggi la
+  pagina intera. Con i caratteri grandi (oltre 1,2) le voci stanno
   due per riga; ogni nome su una riga, si stringe fino al 70 %. Nessuno
   scorrimento orizzontale: `TabSwipeOwners.test.ts` non è toccato.
-- `profile/ProfileHome.tsx`: +113 −82, di cui **31 righe vere** e il
+- `profile/ProfileHome.tsx`: +115 −82, di cui **33 righe vere** e il
   resto solo rientrato (`git diff -w`): due import, chi segue e la pista
   sotto la scheda in cima, i `ProfilePane` attorno ai blocchi, la riga
   «My activities» e il `Cascade` di chi segue solo da spenta.
@@ -614,6 +624,12 @@ lavora). Prima le risposte dell'utente, poi il codice. Condizioni:
 - la lista di «Activities» non ricarica tutto a ogni cambio di voce;
 - i quattro posti leggibili con i caratteri grandi e nel tedesco;
 - `TabSwipeOwners.test.ts` se si aggiunge uno scorrimento orizzontale.
+
+Aggiunte dal Coordinatore con l'approvazione della lista aggiornata (il
+file in più, `profile/ProfileHomeLook.test.tsx`, va bene), da controllare
+prima di «pronta»: le voci nascoste non sono lette da VoiceOver né
+prendono tocchi; una voce nascosta non fa richieste e non tiene
+animazioni in corso; al cambio di account la voce torna alla prima.
 
 ### Z — accensione
 

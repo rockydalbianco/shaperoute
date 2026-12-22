@@ -756,6 +756,7 @@ lasciando le righe d'indice.
 - ADR-0388, precisazione (TASK-645) — I voli di prima di MuW nel libretto: voli e ore scritti dal pilota (un totale, niente distanza né vela) in un file per account sul telefono (`logbook-before.json`, `ownedKept`), mai al server; sommati solo in «In total» con la riga «incl. … before MuW», mai nell'anno, nelle vele o nei decolli; una riga «Before MuW» in cima al CSV; interruttore spento · 2026-12-22 · Attiva
 - ADR-0388, precisazione (TASK-655) — L'obiettivo dell'anno nel libretto: ore e/o voli (interi 1–9999) scritti dal pilota per un anno solare in un file per account sul telefono (`logbook-goal.json`, `ownedKept`), mai al server, nel post o nel CSV; la barra conta i soli voli di «This year» (mai «Before MuW»), piena oltre l'obiettivo; il nuovo anno parte senza; mai proposte, promemoria o «indietro»; interruttore spento · 2026-12-23 · Attiva
 - ADR-0388, precisazione (TASK-659) — La nota del volo: al più 280 caratteri scritti dal pilota a fine volo (anche prima di «Save») o nella scheda del volo in «My activities», agganciati alla chiave del volo in un file per account sul telefono (`flight-notes.json`, `ownedKept`), mai al server né nel post (provato da un test); ottava colonna «Notes» del CSV del libretto, con l'avviso sopra «Export CSV»; interruttore spento · 2026-12-23 · Attiva
+- ADR-0397, precisazione 17 (TASK-674) — Le misure del corpo una volta al mese: notifica locale il 1° del mese alle 9 (spenta finché l'utente non la accende, testo senza numeri né parole sul corpo) e scheda nel diario; nel modulo il peso scrive la pesata del giorno e l'altezza è quella del profilo (una sola fonte); tabella per mese e riepilogo per periodo calcolati sul telefono, solo numeri, nessun indice; in gravidanza (TASK-673) richiami e analisi fermi; cambia la scelta 2 della precisazione 12; interruttore spento · 2026-12-23 · Attiva
 
 ## Voci nuove
 
@@ -1159,6 +1160,63 @@ all'anno; il libretto (precisazione TASK-617) conta già i voli dell'anno.
 nessuna riga di privacy (il dato non lascia il telefono); cambiando
 telefono l'obiettivo si riscrive. Il blocco nella pagina e nella scheda
 del libretto va dopo 645 B e 659 B. Un OTA dopo l'accensione.
+
+## ADR-0397, precisazione 17 (TASK-674) — Le misure del corpo una volta al mese: promemoria, modulo unico, tabella e riepilogo
+
+**Stato**: Attiva · 2026-12-23 · TASK-674. Numero dal Coordinatore (fork
+7), nessuna ADR nuova: allarga la precisazione 12 (TASK-624) e ne **cambia
+la scelta 2** («nessun promemoria»). Le scelte di prodotto (promemoria,
+peso e altezza nel modulo, quali misure, scheda, tabella, riepilogo,
+gravidanza, i 15 testi) sono **dell'utente**, in `tasks/TASK-674.md`; il
+resto è **deciso dall'agente su delega dell'utente**.
+
+**Contesto**: le misure di 624 si scrivono «quando si vuole» e si leggono
+un grafico per volta. L'utente chiede un appuntamento mensile con peso,
+altezza e circonferenze insieme, e i mesi uno accanto all'altro. Il peso
+ha già le sue pesate (`weigh-ins.json`) e la scheda «Time to weigh in»;
+l'altezza è un valore solo nel profilo del corpo.
+
+**Decisione**:
+- **Promemoria**: una notifica locale del telefono il 1° di ogni mese alle
+  9, che apre il modulo delle misure; spenta finché l'utente non la
+  accende con un interruttore nella sezione. `expo-notifications` già nel
+  binario, tipo MONTHLY, identificatore e `kind` propri come
+  `gym/planReminder.ts`; mai dal server. Nella schermata di blocco nessun
+  numero e nessuna parola sul corpo.
+- **Scheda** nel diario di «Nutrition», accanto a «Time to weigh in»: solo
+  per chi ha già scritto almeno una misura, dal 1° del mese finché non si
+  scrive una delle cinque in quel mese; «Not now» la toglie per 7 giorni.
+- **Stato del promemoria** in un file a parte dell'account (`ownedKept`),
+  cancellato con l'account; cambiando account la notifica si toglie.
+- **Una sola fonte**: nel modulo «Weight» scrive la pesata del giorno in
+  `weigh-ins.json` (`withWeighIn`), «Height» legge e scrive il profilo del
+  corpo, senza storico. Le misure restano le cinque di 624.
+- **Tabella**: una riga per mese, il più recente in alto, con l'ultimo
+  valore del mese; colonne solo per il peso e le misure in uso; sotto ogni
+  valore la differenza dal mese precedente che ha quel valore.
+- **Riepilogo** sopra la tabella, per 3, 6, 12 mesi o tutto: da quanto a
+  quanto, differenza, passo medio al mese. Solo numeri: nessun giudizio,
+  nessun verde o rosso, nessun indice (BMI, vita/fianchi, vita/altezza).
+- **Gravidanza** (TASK-673): finché è segnata, notifica e scheda ferme,
+  riepilogo e differenze non mostrati; le misure restano e si possono
+  scrivere. Si aggancia quando 673 è in `main`.
+- Tutto calcolato sul telefono: niente API, niente migrazione, niente
+  dipendenze, niente nativo. Interruttore `MEASURE_MONTH_ON`, spento, che
+  vale solo con `MEASUREMENTS_ON` acceso.
+
+**Alternative scartate**: una notifica push dal server (il server
+saprebbe che le misure esistono e quando); lo stato del promemoria dentro
+`body-measurements.json` (un'app più vecchia lo perderebbe riscrivendo il
+file); una seconda copia di peso e altezza nel file delle misure (due
+fonti da tenere pari); l'altezza con lo storico e gli indici di salute
+(l'utente ha scelto di no).
+
+**Conseguenze**: il codice parte dopo 624 C; `nutrition/WeightPage.tsx` è
+di TASK-652 e si tocca a turno. Privacy: nessuna riga nuova, confermato
+dal Coordinatore il 2026-12-23 (dati solo sul telefono, promemoria locale
+come quello di ADR-0371), a tre condizioni: nessun token push né server;
+nessun numero né misura nella schermata di blocco; stato del promemoria
+dell'account, e notifica annullata uscendo dall'account.
 
 ## ADR-0482 — Gli allenamenti nel calendario del telefono: un calendario «MuW», a senso unico
 

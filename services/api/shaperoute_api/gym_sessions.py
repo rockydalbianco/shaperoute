@@ -72,6 +72,7 @@ from shaperoute_api.db import Database
 from shaperoute_api.drawings import drawing_seen_sql
 from shaperoute_api.gym_catalog import EXERCISES_BY_KEY, CardioField, SetKind
 from shaperoute_api.gym_levels import GymLevelBody, new_levels
+from shaperoute_api.health_imports import ends_later
 from shaperoute_api.pool_swims import MAX_HEART_BPM, MIN_HEART_BPM
 from shaperoute_api.reads import EVERYTHING, Reads, Shown
 from shaperoute_api.schemas import ErrorBody
@@ -103,6 +104,7 @@ GymSource = Literal["muw", "manual", "file"]
 MANUAL: GymSource = "manual"
 FILE: GymSource = "file"
 ENDS_LATER = "A workout written by hand ends before now."
+FILE_ENDS_LATER = "A workout of another app ends before now."
 
 # What a set of each kind has, besides its time and whether it was live:
 # the fields it needs, and those it may have.
@@ -491,8 +493,10 @@ class GymSessions:
         now = self.now()
         if not EARLIEST_RUN <= body.started_at <= now + CLOCK_AHEAD:
             raise AccountError(422, "invalid_request", BAD_CLOCK)
-        if body.source != MUW and body.ended_at > now + CLOCK_AHEAD:
+        if body.source == MANUAL and body.ended_at > now + CLOCK_AHEAD:
             raise AccountError(422, "invalid_request", ENDS_LATER)
+        if body.source == FILE and ends_later(body.ended_at, now):
+            raise AccountError(422, "invalid_request", FILE_ENDS_LATER)
         with self.database.connect() as conn:
             # One account's runs change one at a time, as activities.py
             # saves them: the count below is the count when the row goes in.

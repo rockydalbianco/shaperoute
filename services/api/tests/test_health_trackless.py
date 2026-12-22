@@ -28,9 +28,9 @@ from test_gym import FIXTURES, GYM_KEY, by_hand, workout
 from test_pool_swims import POOL_KEY, THIS_APP
 from test_stretching_api import STRETCH_KEY
 
-from shaperoute_api.activities import CLOCK_AHEAD
 from shaperoute_api.db import Database
 from shaperoute_api.gym_sessions import GymSessionRequestBody
+from shaperoute_api.health_imports import HEALTH_AHEAD
 from shaperoute_api.pool_swims import PoolSwimRequestBody
 from shaperoute_api.reads import READS_HEADER
 from shaperoute_api.stretch_sessions import (
@@ -246,12 +246,25 @@ def test_one_of_another_app_ends_before_now(
     body: Any,
 ) -> None:
     me = signed_up(client)
-    # The clock of the phone may be a day ahead, as for any run
-    # (CLOCK_AHEAD): begun within it, the example ends after it.
-    started = datetime.fromisoformat(body()["started_at"])
-    wall.t = started - CLOCK_AHEAD + timedelta(minutes=10)
+    ended = datetime.fromisoformat(body()["ended_at"])
+    # What Apple Health holds is over: not the day a recording may be
+    # ahead (CLOCK_AHEAD), only the minutes two clocks differ by.
+    wall.t = ended - HEALTH_AHEAD - timedelta(seconds=1)
     answer = client.put(f"/me/{path}/{key}", json=body(), headers=me)
     assert answer.status_code == 422, answer.text
+    assert "of another app ends before now" in answer.json()["error"]["message"]
+    wall.t = ended - HEALTH_AHEAD
+    assert client.put(f"/me/{path}/{key}", json=body(), headers=me).status_code == 201
+
+
+def test_one_recorded_with_muw_may_still_be_a_day_ahead(
+    client: TestClient,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    me = signed_up(client)
+    wall.t = datetime.fromisoformat(workout()["started_at"]) - timedelta(hours=23)
+    answer = client.put(f"/me/gym-sessions/{GYM_KEY}", json=workout(), headers=me)
+    assert answer.status_code == 201, answer.text
 
 
 # --- Published: «Imported», and out of the levels and the badges ---

@@ -56,6 +56,7 @@ from shaperoute_api.activities import (
 )
 from shaperoute_api.db import Database
 from shaperoute_api.drawings import drawing_seen_sql
+from shaperoute_api.health_imports import ends_later
 from shaperoute_api.reads import EVERYTHING, Reads, Shown
 from shaperoute_api.schemas import ErrorBody
 
@@ -255,7 +256,7 @@ class PoolSwims:
         now = self.now()
         if not EARLIEST_RUN <= body.started_at <= now + CLOCK_AHEAD:
             raise AccountError(422, "invalid_request", BAD_CLOCK)
-        if body.source == FILE and body.ended_at > now + CLOCK_AHEAD:
+        if body.source == FILE and ends_later(body.ended_at, now):
             raise AccountError(422, "invalid_request", ENDS_LATER)
         duration_s, distance_m = body.duration_s(), body.distance_m()
         if distance_m > MAX_SPEED_M_S * max(duration_s, 1):

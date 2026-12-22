@@ -800,6 +800,31 @@ punti più vecchi.
    controllo, con i cinque testi mostrati all'utente. **Non si accende
    senza la frase pubblicata.**
 
+4. **(B) Una nuova live non svela il controllo.** Una nuova live durante
+   i 15 minuti ferma la vecchia, che da «scaduta» diventa «fermata»: da
+   fuori si capisce che c'era un controllo. Deve restare «scaduta».
+5. **(C) Una nuova live chiude in silenzio un controllo aperto**, anche
+   da un altro telefono dello stesso account. **Scelta dell'utente del
+   2026-12-23** («Sì, prima chiede»): una nuova live non spegne mai da
+   sola un controllo aperto; prima l'app chiede «Stai bene?» e il
+   controllo si chiude solo con il sì. Senza risposta il controllo resta
+   e l'avviso parte come sempre. Testi della domanda in 5 lingue con la
+   parte C.
+6. **(D) «+30 min» dopo la fine della live chiude il controllo**: l'app
+   lo deve dire chiaro (testi della parte C).
+7. **(E) Server giù a cavallo della fine**: l'avviso parte senza
+   posizione (la grazia di 15 minuti conta dalla fine, non dal ritorno
+   del server). Da decidere se si accetta o si allunga.
+
+Rilettura del delta di #2398 (2026-12-23), corretti lì: un'attività
+finita durante i 15 minuti chiudeva il controllo solo dopo «Tutto ok?» e
+un avviso (`_late_and_expired` senza `finished_at IS NULL`); «sta bene»
+partiva anche per un avviso mai arrivato (ora solo a chi l'avviso ha
+raggiunto, con la push o la chat); `insert_share` prende il lucchetto
+della live prima di cancellarne i punti; oltre `MAX_POINTS` i più
+vecchi vanno via solo dopo la fine (prima resta il primo punto, che
+nasconde la partenza nella mappa Live).
+
 Corretto in #2398 anche (esisteva prima): «Sto bene» in `armed`/`asking`
 con la live già scaduta riportava `back_by` a `expires_at`, già
 passata, e il giro richiedeva subito e avvisava lo stesso: un falso

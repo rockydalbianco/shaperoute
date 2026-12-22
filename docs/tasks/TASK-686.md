@@ -490,6 +490,26 @@ della Salute non sono state lette sulla pagina.
    obiettivi con obiettivi «da gravidanza» (peso da prendere, calorie
    in più): le fonti danno numeri diversi e l'ISS non li usa come
    obiettivo. **«Sì, così»** (2026-12-23).
+5. **Allenarsi — avvisi e sport sconsigliati.** Alla prima accensione
+   una schermata, una volta sola, che dice di parlare con chi segue la
+   gravidanza prima di iniziare o continuare ad allenarsi, con «I
+   understand». I segnali per cui fermarsi (i nove dell'ACOG) in cima
+   alla pagina e all'inizio di ogni routine dedicata, con fonte e data
+   di lettura. Intensità: «riesci a parlare ma non a cantare»; nessun
+   battito massimo. Sport sconsigliati: **MuW avvisa, non blocca**, con
+   un elenco che riporta che cosa dice ogni fonte — calcio, calcetto,
+   pallacanestro, sci di discesa, surf, mountain bike (nominati
+   dall'ACOG); kitesurf, windsurf, parapendio, pattini, sci alpinismo,
+   gravel (non nominati: «attività con rischio di caduta»); tennis e
+   padel (fonti in disaccordo, e l'elenco lo dice); alpinismo ed
+   escursioni (la quota: 1.800 m per l'ACOG, 2.500 m per l'NHS). Mai la
+   parola «sicuro». **Avvisi ed elenco stanno solo dentro «My
+   pregnancy»** (che si può bloccare): fuori dalla sezione non compare
+   niente che nomini la gravidanza, nemmeno all'avvio di uno sport
+   sconsigliato. Detto all'utente il prezzo: l'avviso non arriva nel
+   momento in cui inizia quello sport. Scartati: la riga all'avvio
+   dello sport (la legge chi le sta accanto); bloccare gli sport.
+   **«Sì, così»** (2026-12-23).
 
 ## Scelte tecniche (dell'agente, su delega; vanno in ADR-0496)
 

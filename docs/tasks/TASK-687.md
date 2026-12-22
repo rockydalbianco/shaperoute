@@ -52,6 +52,33 @@ l'utente non lo chiede.
 - **I file sul telefono**: `storage/keptList.ts` per la lista,
   `storage/ownedKept.ts` e `account/phoneOwners*` per i file di un account.
 
+- **Le «Offline maps»** (ADR-0177) sono le strade per il motore, non lo
+  sfondo: senza rete lo sfondo può mancare, e una mappa aperta già senza
+  rete può non comparire (`MapView.tsx`, ricarica al ritorno della rete).
+- **Vibrazione**: `haptics/haptics.ts` (`expo-haptics`) c'è già. **Tasca**:
+  `usePocketMode` ha lo schermo nero che ignora i tocchi.
+- **Precisione**: ogni punto del GPS ha `accuracyM`; oltre 40 m la
+  navigazione lo dice scarso (`POOR_FIX_M`).
+
+## Punti del Coordinatore (2026-12-23), decisi dall'agente su delega
+
+- **Un tocco**: salva l'ultima posizione al momento del tocco, vibra, il
+  tipo si sceglie dopo. In «tasca» il bottone non si può premere; fuori,
+  «annulla» toglie il segno messo per sbaglio.
+- **Precisione**: si salva con il punto. Oltre 40 m il segno è disegnato e
+  scritto come approssimativo. Senza nessuna posizione non salva e lo dice.
+- **Senza rete**: salvare, cambiare, eliminare e leggere distanza e
+  direzione non dipendono dalla mappa. La parte A prova in modalità aereo
+  anche l'uscita aperta già senza rete; se la mappa non compare, i segni
+  si leggono da una lista.
+- **Il motore non si tocca**: i segni non cambiano il percorso.
+- **Per account**: una riga in `account/phoneOwners.ts`, al turno.
+- **Cambio telefono**: il file sta nei documenti dell'app, che nessuna
+  impostazione di MuW esclude dalla copia del telefono: ripristinando da
+  quella copia dovrebbe tornare (da provare); senza, i segni si perdono.
+- **Ritrovarli**: sulla mappa delle uscite dopo. Modifica ed eliminazione
+  dal foglio del segno.
+
 ## Cosa fare
 
 **Parte 0** (documenti): bozzetto delle schermate (bottone nell'uscita,
@@ -59,12 +86,11 @@ foglio del segnaposto, segnaposti sulla mappa) → sì dell'utente; poi i
 testi nelle cinque lingue, scritti in chiaro in chat → sì dell'utente.
 
 **A — segnare e rivedere** (spenta, `WATER_MARKS_ON = false`)
-1. `watermarks/marks.ts`: tipo `Mark` (id, punto `(lat, lon)`, tipo, nota,
-   istante), aggiungi / cambia / togli, funzioni pure.
+1. `watermarks/marks.ts`: tipo `Mark` (id, punto `(lat, lon)`, precisione
+   in metri, tipo, nota, istante), aggiungi / cambia / togli, funzioni pure.
 2. `watermarks/marksStore.ts`: la lista sul telefono, per account.
 3. `watermarks/MarkButton.tsx`: il bottone, solo con `paddling` e uscita in
-   corso. Senza una posizione buona non salva e lo dice. Dopo il tocco,
-   una conferma breve con «annulla».
+   corso: grande, un tocco, vibrazione, conferma breve con «annulla».
 4. Messaggio `showMarks` in `map/messages.ts`, livello in `map/mapPage.ts`,
    proprietà `marks` in `MapView`, passata da `LiveRunMap`.
 
@@ -82,13 +108,18 @@ accensione.
 | # | Domanda | Proposta | Risposta |
 |---|---|---|---|
 | Q1 | Il bozzetto | Bottone sopra la scheda dei numeri, a destra; foglio dal basso | — |
-| Q2 | I testi nelle cinque lingue | Dopo il bozzetto | — |
+| Q2 | Quanti al massimo | 200; al limite si dice di eliminarne uno, senza togliere il più vecchio di nascosto | — |
+| Q3 | La frase breve: MuW non è uno strumento di navigazione né di sicurezza, un segno di pericolo non garantisce niente | Una volta, prima del primo segno, e piccola nel foglio di «pericolo» | — |
+| Q4 | I testi nelle cinque lingue, frase compresa | Dopo il bozzetto | — |
 
 ## Criteri di accettazione
 
 - [ ] Con `paddling`, un tocco salva un segnaposto alla posizione attuale,
       sia con una forma sia in un'uscita libera.
-- [ ] Tutto funziona in modalità aereo, salvo le tessere della mappa.
+- [ ] In modalità aereo si salva, si cambia, si elimina e si leggono
+      distanza e direzione, anche se lo sfondo della mappa manca.
+- [ ] Un segno preso con precisione oltre 40 m si vede come approssimativo.
+- [ ] I segni non cambiano il percorso: nessun file del motore nel diff.
 - [ ] Chiusa e riaperta l'app, i segnaposti ci sono ancora.
 - [ ] Il tocco lungo salva nel punto premuto; spostare o ingrandire la
       mappa non ne crea.

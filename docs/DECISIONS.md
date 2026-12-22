@@ -15932,5 +15932,9 @@ dell'uscita.
   prometterebbe una sicurezza che il GPS e i dati non danno.
 - Dietro `WATER_MARKS_ON`, spento fino al sì dell'utente sulle foto.
 
-**Conseguenze**: cambiando telefono si perdono; la condivisione, se
+- **La precisione del GPS si salva col punto**: oltre 40 m il segno si
+  mostra come approssimativo.
+
+**Conseguenze**: al cambio di telefono tornano solo se si ripristina la
+copia del telefono (da provare), altrimenti si perdono. La condivisione, se
 l'utente la vorrà, chiede una decisione nuova e la privacy.

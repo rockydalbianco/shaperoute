@@ -1,6 +1,6 @@
 # TASK-687 — Segnaposti in canoa e paddle
 
-**Stato**: Parte 0 aperta (2026-12-23): proposta e bozzetto approvati, mancano numero massimo, frase e testi
+**Stato**: Parte 0 aperta (2026-12-23): proposta e bozzetto approvati, mancano frase e testi
 **Fase**: 0 documenti · A segnaposti nell'uscita (solo JS, spenta) · B tocco lungo, tipo e nota · C foto, sì dell'utente, accensione
 **Branch**: documenti su `docs/TASK-687-part-0` · ADR-0497 · numeri dal
 Coordinatore (fork 7) · il codice parte quando lo dice il Coordinatore
@@ -108,8 +108,8 @@ accensione.
 | # | Domanda | Proposta | Risposta |
 |---|---|---|---|
 | Q1 | Il bozzetto | Sei schermate: https://claude.ai/artifact/FYR3JqKVWDQhU7aKhxWi3B (sorgenti in `out/TASK-687/canvas/` del checkout principale). Bottone giallo sopra la scheda dei numeri, a destra; foglio dal basso; lista quando la mappa manca | **Sì** (utente, 2026-12-23: «Sì, va bene») |
-| Q2 | Quanti al massimo | 200; al limite si dice di eliminarne uno, senza togliere il più vecchio di nascosto | — |
-| Q3 | La frase breve: MuW non è uno strumento di navigazione né di sicurezza, un segno di pericolo non garantisce niente | Una volta, prima del primo segno, e piccola nel foglio di «pericolo» | — |
+| Q2 | Quanti al massimo | 200; al limite si dice di eliminarne uno, senza togliere il più vecchio di nascosto | **Sì, 200** (utente, 2026-12-23) |
+| Q3 | La frase breve: MuW non è uno strumento di navigazione né di sicurezza, un segno di pericolo non garantisce niente | «I segnaposti sono tuoi promemoria. MuW non è uno strumento di navigazione né di sicurezza: controlla sempre con i tuoi occhi.» Una volta, **dopo** il primo segno già salvato (il tocco resta uno solo), e piccola nel foglio di «pericolo» | — |
 | Q4 | I testi nelle cinque lingue, frase compresa | Dopo il bozzetto | — |
 
 I testi nel bozzetto sono provvisori: si approvano con Q3 e Q4.
@@ -125,6 +125,8 @@ I testi nel bozzetto sono provvisori: si approvano con Q3 e Q4.
 - [ ] Chiusa e riaperta l'app, i segnaposti ci sono ancora.
 - [ ] Il tocco lungo salva nel punto premuto; spostare o ingrandire la
       mappa non ne crea.
+- [ ] Con 200 segni, al successivo l'app chiede di eliminarne uno; nessuno sparisce
+      da solo.
 - [ ] Tipo e nota si cambiano durante e dopo l'uscita; si può eliminare.
 - [ ] Il foglio dice distanza (km o miglia) e direzione in linea d'aria.
 - [ ] Nessun segnaposto nelle richieste al server, nel post, nel GPX.

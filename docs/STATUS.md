@@ -31,6 +31,9 @@ dell'utente, una pubblicazione alla volta, dal Coordinatore (`AGENTI.md`).
 sul telefono, coi passi in `tasks/TASK-614.md`.
 **TASK-622** (tramonto, chiuso): resta l'OTA col sì dell'utente, poi la
 prova in volo (`tasks/TASK-622.md`, «Esito»).
+**TASK-625** («My thermals», chiuso, accesa in `main` 2b73f96a): resta
+l'OTA 49 col sì dell'utente, poi la prova in volo (`tasks/TASK-625.md`,
+«Esito»).
 **La prova generale sul telefono** fatta dall'utente il 2026-11-26
 sull'OTA 25: 18 controlli «ok», nessun «no»; chiusi 355, 417, 424, 431.
 Poi, lo stesso giorno, anche 466, 214 e 496 «ok». Restano da provare,
@@ -162,11 +165,6 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   telefono; solo app, niente scadenze (494). A1 (#2345) e A2+A3 (#2365) in
   `main`, spente. Prossimo: B (l'accensione) col sì dell'utente, poi l'OTA.
   File: — · `tasks/TASK-617.md`
-- **TASK-625 — «My thermals»: le termiche dei miei voli sulla mappa** ·
-  precisazione di ADR-0388; parte 0 chiusa il 2026-12-21 (cinque risposte,
-  testi approvati): bottone a spirale sulla mappa del volo, voli tenuti sul
-  telefono, entro 30 km, ≥ +0,5 m/s, uniti entro 150 m. Prossimo: A dopo
-  #2365 in `main` (lista file al Coordinatore). File: — · `tasks/TASK-625.md`
 - **TASK-600 — I piani a forme** · ADR-0466; 0, A, B, C in `main`, A sul
   server (passo 49). D (interruttore acceso + nota alla prima apertura) in
   bozza #2251: aspetta la prova dell'utente e il suo sì al Coordinatore,

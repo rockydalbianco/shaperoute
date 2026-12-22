@@ -675,7 +675,7 @@ con le righe 8–11.
 | 28 | Turn back on | Riaccendi | Wieder einschalten | Réactiver | Reactivar |
 | 29 | Unlock «My pregnancy» | Sblocca «La mia gravidanza» | «Meine Schwangerschaft» entsperren | Déverrouiller «Ma grossesse» | Desbloquear «Mi embarazo» |
 
-### Secondo gruppo — visite, promemoria, calendario (in attesa di approvazione)
+### Secondo gruppo — visite, promemoria, calendario (approvato dall'utente il 2026-12-23, «Sì, approvo»)
 
 Elenco e scheda della visita (30–38, 47), promemoria (39–40),
 calendario del telefono (41–46). Riusati: «Add» e il testo del permesso
@@ -701,6 +701,36 @@ negato di TASK-635 (righe 7 e 11), «Add a note» di TASK-673.
 | 45 | In your phone's calendar | Nel calendario del telefono | Im Kalender deines Telefons | Dans le calendrier de ton téléphone | En el calendario de tu teléfono |
 | 46 | Remove from the calendar | Togli dal calendario | Aus dem Kalender entfernen | Retirer du calendrier | Quitar del calendario |
 | 47 | Delete this visit | Elimina questa visita | Diesen Termin löschen | Supprimer ce rendez-vous | Eliminar esta cita |
+
+### Terzo gruppo — allenarsi: avviso, segnali, intensità (in attesa di approvazione)
+
+Contenuto di salute: resta spento fino al parere (scelta 10), e ogni
+cambio chiesto da chi dà il parere torna all'utente. L'avviso della
+prima volta (48–49, col titolo «Before you start» di TASK-673), i
+segnali per cui fermarsi (50–59, più «Headache» di TASK-673, riga 14),
+la riga della fonte (60), l'intensità (61–63), i minuti (64–65). Fonte
+dei segnali: ACOG, «Exercise During Pregnancy», letta il 2026-12-23.
+
+| # | en | it | de | fr | es |
+|---|---|---|---|---|---|
+| 48 | Talk to your midwife or doctor before you start or keep training. What you find here is general information from the sources named on each page: it does not replace them. | Parla con l'ostetrica o il medico che ti segue prima di iniziare o continuare ad allenarti. Quello che trovi qui sono informazioni generali prese dalle fonti indicate in ogni pagina: non li sostituiscono. | Sprich mit deiner Hebamme, deiner Ärztin oder deinem Arzt, bevor du mit dem Training beginnst oder weitermachst. Was du hier findest, sind allgemeine Informationen aus den Quellen, die auf jeder Seite genannt sind: Sie ersetzen sie nicht. | Parle à ta sage-femme ou à ton médecin avant de commencer ou de continuer à t'entraîner. Ce que tu trouves ici, ce sont des informations générales tirées des sources indiquées sur chaque page : elles ne les remplacent pas. | Habla con tu matrona o tu médico antes de empezar o de seguir entrenando. Lo que encuentras aquí es información general tomada de las fuentes indicadas en cada página: no los sustituye. |
+| 49 | I understand | Ho capito | Verstanden | J'ai compris | Entendido |
+| 50 | When to stop | Quando fermarti | Wann du aufhören solltest | Quand t'arrêter | Cuándo parar |
+| 51 | Stop and contact your midwife or doctor if you notice any of these while you exercise: | Fermati e contatta l'ostetrica o il medico che ti segue se durante l'esercizio noti uno di questi segnali: | Hör auf und wende dich an deine Hebamme, deine Ärztin oder deinen Arzt, wenn du beim Training eines dieser Zeichen bemerkst: | Arrête-toi et contacte ta sage-femme ou ton médecin si tu remarques l'un de ces signes pendant l'effort : | Para y contacta con tu matrona o tu médico si notas alguna de estas señales mientras haces ejercicio: |
+| 52 | Bleeding from the vagina | Perdite di sangue dalla vagina | Blutungen aus der Scheide | Saignements vaginaux | Sangrado vaginal |
+| 53 | Feeling dizzy or faint | Giramenti di testa o senso di svenimento | Schwindel oder das Gefühl, ohnmächtig zu werden | Vertiges ou sensation de malaise | Mareo o sensación de desmayo |
+| 54 | Shortness of breath before you start | Fiato corto prima ancora di cominciare | Atemnot schon vor dem Training | Essoufflement avant même de commencer | Falta de aire antes de empezar |
+| 55 | Chest pain | Dolore al petto | Schmerzen in der Brust | Douleur dans la poitrine | Dolor en el pecho |
+| 56 | Muscle weakness | Debolezza muscolare | Muskelschwäche | Faiblesse musculaire | Debilidad muscular |
+| 57 | Calf pain or swelling | Dolore o gonfiore al polpaccio | Schmerzen oder Schwellung in der Wade | Douleur ou gonflement du mollet | Dolor o hinchazón en la pantorrilla |
+| 58 | Regular, painful contractions | Contrazioni regolari e dolorose | Regelmäßige, schmerzhafte Wehen | Contractions régulières et douloureuses | Contracciones regulares y dolorosas |
+| 59 | Fluid leaking or gushing from the vagina | Perdita di liquido dalla vagina | Flüssigkeit, die aus der Scheide austritt | Perte de liquide par le vagin | Pérdida de líquido por la vagina |
+| 60 | Source: {source} · read {date} | Fonte: {source} · letta il {date} | Quelle: {source} · gelesen am {date} | Source : {source} · lue le {date} | Fuente: {source} · leída el {date} |
+| 61 | How hard | Quanto forte | Wie intensiv | Quelle intensité | Con qué intensidad |
+| 62 | The sources describe moderate effort like this: you can talk, but you could not sing. | Le fonti descrivono così lo sforzo moderato: riesci a parlare, ma non riusciresti a cantare. | Die Quellen beschreiben moderate Anstrengung so: Du kannst sprechen, aber nicht singen. | Les sources décrivent ainsi l'effort modéré : tu peux parler, mais tu ne pourrais pas chanter. | Las fuentes describen así el esfuerzo moderado: puedes hablar, pero no podrías cantar. |
+| 63 | MuW shows no maximum heart rate here: none of the sources it read gives one. | Qui MuW non mostra un battito massimo: nessuna delle fonti lette ne indica uno. | MuW zeigt hier keine maximale Herzfrequenz: Keine der gelesenen Quellen nennt eine. | MuW n'affiche ici aucune fréquence cardiaque maximale : aucune des sources lues n'en donne. | MuW no muestra aquí una frecuencia cardíaca máxima: ninguna de las fuentes leídas da una. |
+| 64 | This week: {n} min | Questa settimana: {n} min | Diese Woche: {n} Min. | Cette semaine : {n} min | Esta semana: {n} min |
+| 65 | ACOG, the NHS, the UK Chief Medical Officers and the WHO suggest at least 150 minutes of moderate activity a week in a pregnancy without complications. Ask your midwife or doctor what fits you. | ACOG, NHS, i Chief Medical Officers del Regno Unito e l'OMS indicano almeno 150 minuti la settimana di attività moderata in una gravidanza senza complicazioni. Chiedi all'ostetrica o al medico che ti segue che cosa va bene per te. | ACOG, NHS, die Chief Medical Officers des Vereinigten Königreichs und die WHO nennen mindestens 150 Minuten moderate Bewegung pro Woche bei einer Schwangerschaft ohne Komplikationen. Frag deine Hebamme, deine Ärztin oder deinen Arzt, was für dich passt. | L'ACOG, le NHS, les Chief Medical Officers du Royaume-Uni et l'OMS indiquent au moins 150 minutes d'activité modérée par semaine pour une grossesse sans complications. Demande à ta sage-femme ou à ton médecin ce qui te convient. | El ACOG, el NHS, los Chief Medical Officers del Reino Unido y la OMS indican al menos 150 minutos semanales de actividad moderada en un embarazo sin complicaciones. Pregunta a tu matrona o a tu médico qué te conviene. |
 
 ## Scelte tecniche (dell'agente, su delega; vanno in ADR-0496)
 

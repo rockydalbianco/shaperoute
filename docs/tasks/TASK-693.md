@@ -1,7 +1,7 @@
 # TASK-693 — Pesca sportiva: l'uscita, le catture e i posti segreti
 
 **Stato**: Parte 0 aperta (2026-12-23): prima versione approvata, mancano
-le scelte Q1–Q6, il bozzetto e i testi
+le scelte Q2–Q4, il bozzetto e i testi
 **Fase**: 0 documenti · A sport e catture (spento) · B foto e «I miei posti»
 · C post nel Feed · D foto delle schermate, sì dell'utente, accensione
 **Branch**: documenti su `docs/TASK-693-part-0` · ADR-0501 · il codice
@@ -58,8 +58,8 @@ caccia». Proposta fatta in chat; risposta: «Sì, preparalo».
 
 ## Punti del Coordinatore (2026-12-23)
 
-**1. Dove stanno i posti.** Proposta: solo sul telefono, traccia compresa
-(Q1). File per account (`ownedFile`), quindi:
+**1. Dove stanno i posti.** Solo sul telefono, traccia compresa
+(Q1, deciso dall'utente). File per account (`ownedFile`), quindi:
 - *esci dall'account*: restano sul telefono, nascosti; tornano rientrando
   con lo stesso account;
 - *cancelli l'account*: si cancellano, foto comprese (`forgetPhoneDataOf`
@@ -75,8 +75,8 @@ caccia». Proposta fatta in chat; risposta: «Sì, preparalo».
 | Export GPX e Strava | Non offerti per la pesca |
 | Copia dei dati (`/me/data-copy`) | La fa il server: contiene solo i post pubblicati. L'app dice che posti e catture stanno sul telefono |
 
-Da decidere con Q1: il check-in di sicurezza (TASK-597) oggi vuole un link
-dal vivo con la mappa, quindi con questa tabella in pesca non c'è.
+Il check-in di sicurezza (TASK-597) oggi vuole un link dal vivo con la
+mappa: in pesca non c'è (Q1).
 
 **3. Un solo modulo di segnaposti** con TASK-687, senza doppioni. Proposta,
 da concordare con la sua sessione (local_80ba2a77): 687 scrive il punto
@@ -97,8 +97,8 @@ tinta della famiglia «acqua», da confermare col bozzetto.
 
 | # | Domanda | Proposta | Risposta |
 |---|---|---|---|
-| Q1 | La traccia dell'uscita: dove finisce | Resta sul telefono e al server non va: così il posto non può uscire per errore. Il post è di foto e pesce, senza mappa. In cambio, reinstallando l'app le uscite di pesca non tornano | — |
-| Q2 | Le specie | Una lista breve dei pesci dei nostri laghi, nelle cinque lingue, più «altro» a mano; niente riconoscimento dalla foto | — |
+| Q1 | La traccia dell'uscita: dove finisce | Resta sul telefono e al server non va: così il posto non può uscire per errore. Il post è di foto e pesce, senza mappa. In cambio, reinstallando l'app le uscite di pesca non tornano | **«Sì, solo telefono»** (2026-12-23), sapendo che in pesca non ci sono link dal vivo né check-in di sicurezza |
+| Q2 | Le specie | Quindici più «altro» a mano: trota fario, iridea, marmorata, lacustre; salmerino, coregone, luccio, persico reale, persico trota, carpa, tinca, cavedano, scardola, anguilla, siluro. Le ultime usate in cima; niente riconoscimento dalla foto | — |
 | Q3 | Quante foto per pesce | Fino a 3 | — |
 | Q4 | Nel post si legge il nome del lago? | No; chi vuole lo scrive nel testo | — |
 | Q5 | Il bozzetto: uscita con «Catch», scheda, «I miei posti», post | Da fare dopo Q1–Q4 | — |
@@ -107,8 +107,8 @@ tinta della famiglia «acqua», da confermare col bozzetto.
 ## Cosa fare (da fissare dopo Q1–Q6)
 
 - **A**: lo sport nei registri, spento; `fishing/catches.ts` (funzioni
-  pure) e `fishing/catchStore.ts`; il bottone «Catch». Se Q1 è «sì», si
-  controlla se servono comunque contratto, API e migrazione; il numero
+  pure) e `fishing/catchStore.ts`; il bottone «Catch». Si
+  controlla se servono contratto, API e migrazione; il numero
   della migrazione si chiede solo allora.
 - **B**: la scheda del pesce con le foto; «I miei posti» sulla mappa e in
   una lista.
@@ -154,10 +154,10 @@ apps/mobile/src/account/phoneOwners.ts
 apps/mobile/src/i18n/{de,es,fr,it}.ts
 ```
 
-Da decidere con Q1: `services/api/shaperoute_api/` (`sports/`,
-`activities.py`, `reads.py`) e una migrazione. Uno sport nel contratto oggi
-esiste anche nell'API; se la traccia resta sul telefono, la parte A trova
-la via più piccola.
+Da verificare all'inizio della parte A: `services/api/shaperoute_api/`
+(`sports/`, `activities.py`, `reads.py`) e una migrazione. La traccia non va
+al server (Q1), ma uno sport nel contratto oggi esiste anche nell'API: si
+cerca la via più piccola.
 
 ## Fuori scope
 

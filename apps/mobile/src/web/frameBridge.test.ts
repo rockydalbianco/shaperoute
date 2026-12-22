@@ -23,11 +23,16 @@ function fakePage(frame: string, key: string = KEY) {
     port2: object;
   }[] = [];
   const parent = {
-    postMessage: (message: Record<string, unknown>, target: string, ports: unknown[]) =>
-      posted.push({ message, target, ports }),
+    postMessage: (
+      message: Record<string, unknown>,
+      target: string,
+      ports: unknown[] = [],
+    ) => posted.push({ message, target, ports }),
   };
+  const removed = jest.fn();
   const window: Record<string, unknown> = {
     parent,
+    document: { currentScript: { remove: removed } },
     MessageChannel: function MessageChannel() {
       const pipe = { port1: {}, port2: { of: pipes.length } };
       pipes.push(pipe);
@@ -43,23 +48,42 @@ function fakePage(frame: string, key: string = KEY) {
   /** What the app writes to the page's port. */
   const written = (data: unknown) => pipes[0].port1.onmessage?.({ data });
   /** A touch on `link`, or on nothing. */
-  const touch = (link: object | null) => {
+  const touch = (link: object | null, how: string = "click") => {
     const prevented = jest.fn();
     listening
-      .filter(({ type }) => type === "click")
+      .filter(({ type }) => type === how)
       .forEach(({ listener }) =>
         listener({ target: { closest: () => link }, preventDefault: prevented }),
       );
     return prevented;
   };
-  return { window, parent, posted, pipes, listening, bridge, written, touch };
+  /** The page has loaded. */
+  const load = () =>
+    listening
+      .filter(({ type }) => type === "load")
+      .forEach(({ listener }) => listener({} as never));
+  return {
+    window,
+    parent,
+    posted,
+    pipes,
+    listening,
+    bridge,
+    written,
+    touch,
+    load,
+    removed,
+  };
 }
 
-const linkTo = (href: string, written: string = href) => {
+const linkTo = (
+  href: unknown,
+  written: Record<string, string> = { href: String(href) },
+) => {
   const set: Record<string, string> = {};
   return {
     href,
-    getAttribute: () => written,
+    getAttribute: (name: string) => written[name] ?? null,
     setAttribute: (name: string, value: string) => void (set[name] = value),
     set,
   };
@@ -130,7 +154,82 @@ describe("framePrelude", () => {
 
   it("hears nothing posted to its window: the port is the only way in", () => {
     const page = fakePage("map-1");
-    expect(page.listening.map(({ type }) => type)).toEqual(["click"]);
+    expect(page.listening.map(({ type }) => type)).toEqual([
+      "load",
+      "click",
+      "auxclick",
+    ]);
+  });
+
+  it("says itself when it has loaded: the frame's «load» comes for any page", () => {
+    const page = fakePage("map-1");
+    expect(page.posted).toHaveLength(1);
+    page.load();
+    expect(page.posted[1]).toEqual({
+      message: { channel: FRAME_CHANNEL, frame: "map-1", key: KEY, loaded: true },
+      target: "*",
+      ports: [],
+    });
+    expect(pageMessage("map-1", KEY, page.posted[1].message)).toEqual({
+      kind: "loaded",
+    });
+  });
+
+  describe("keeps its key from the page's own scripts (N1)", () => {
+    it("takes its lines out of the page as they start", () => {
+      expect(fakePage("map-1").removed).toHaveBeenCalledTimes(1);
+      // And runs where there is no document to be taken out of.
+      const bare = { parent: { postMessage: jest.fn() }, addEventListener: jest.fn() };
+      const pipe = { port1: {}, port2: {} };
+      expect(() =>
+        new Function("window", framePrelude("map-1", KEY))({
+          ...bare,
+          MessageChannel: function MessageChannel() {
+            return pipe;
+          },
+        }),
+      ).not.toThrow();
+    });
+
+    it("writes its messages so that no setter of the page sees them", () => {
+      const seen: unknown[] = [];
+      const names = ["key", "channel", "frame", "data", "link", "open", "loaded"];
+      // What a script of the page could do, done here to see it gets nothing.
+      names.forEach((name) =>
+        // eslint-disable-next-line no-extend-native -- taken away again below
+        Object.defineProperty(Object.prototype, name, {
+          configurable: true,
+          set(value: unknown) {
+            seen.push(value);
+          },
+        }),
+      );
+      try {
+        const page = fakePage("map-1");
+        page.bridge.postMessage("ready");
+        page.load();
+        page.touch(linkTo("https://example.org"));
+        expect(page.posted).toHaveLength(4);
+        expect(page.posted[1].message.key).toBe(KEY);
+      } finally {
+        names.forEach(
+          (name) => delete (Object.prototype as Record<string, unknown>)[name],
+        );
+      }
+      expect(seen).toEqual([]);
+    });
+
+    it("leaves a bridge the page cannot change, nor put another in its place", () => {
+      const page = fakePage("map-1");
+      const posted = page.bridge.postMessage;
+      expect(Object.isFrozen(page.bridge)).toBe(true);
+      expect(() => {
+        "use strict";
+        (page.window as { ReactNativeWebView: unknown }).ReactNativeWebView = {};
+      }).toThrow(TypeError);
+      expect(page.window.ReactNativeWebView).toBe(page.bridge);
+      expect(page.bridge.postMessage).toBe(posted);
+    });
   });
 
   it("tells the app a link that was touched, and does not follow it", () => {
@@ -142,12 +241,43 @@ describe("framePrelude", () => {
       url: "https://www.openstreetmap.org/copyright",
     });
     // Before the page's own listeners, which could not stop it after.
-    expect(page.listening[0].capture).toBe(true);
+    expect(
+      page.listening
+        .filter(({ type }) => type !== "load")
+        .map(({ capture }) => capture),
+    ).toEqual([true, true]);
+  });
+
+  it("does the same for the middle button (N4)", () => {
+    const page = fakePage("map-1");
+    const prevented = page.touch(linkTo("https://example.org/a"), "auxclick");
+    expect(prevented).toHaveBeenCalledTimes(1);
+    expect(pageMessage("map-1", KEY, page.posted[1].message)).toEqual({
+      kind: "link",
+      url: "https://example.org/a",
+    });
+  });
+
+  it("reads a link drawn in SVG as it is written (N4)", () => {
+    const page = fakePage("map-1");
+    // An SVG link's `href` is an object, and old ones are written `xlink:href`.
+    const drawn = linkTo({ baseVal: "x" }, { "xlink:href": "https://example.org/svg" });
+    expect(page.touch(drawn)).toHaveBeenCalledTimes(1);
+    expect(pageMessage("map-1", KEY, page.posted[1].message)).toEqual({
+      kind: "link",
+      url: "https://example.org/svg",
+    });
+  });
+
+  it("leaves an anchor that goes nowhere", () => {
+    const page = fakePage("map-1");
+    expect(page.touch(linkTo("", {}))).not.toHaveBeenCalled();
+    expect(page.posted).toHaveLength(1);
   });
 
   it("leaves a link to a place in the same page, and keeps it in the frame", () => {
     const page = fakePage("map-1");
-    const link = linkTo("about:srcdoc#legend", "#legend");
+    const link = linkTo("about:srcdoc#legend", { href: "#legend" });
     expect(page.touch(link)).not.toHaveBeenCalled();
     expect(link.set).toEqual({ target: "_self" });
     expect(page.posted).toHaveLength(1);
@@ -190,6 +320,9 @@ describe("pageMessage", () => {
       url: "https://example.org",
     });
     expect(pageMessage("map-1", KEY, said({ open: true }))).toEqual({ kind: "open" });
+    expect(pageMessage("map-1", KEY, said({ loaded: true }))).toEqual({
+      kind: "loaded",
+    });
   });
 
   it("refuses a message without the page's key, whoever sent it", () => {

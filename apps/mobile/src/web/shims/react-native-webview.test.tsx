@@ -5,7 +5,10 @@ import { createRef } from "react";
 import { FRAME_CHANNEL, FRAME_SANDBOX, framePrelude } from "../frameBridge";
 
 import {
+  frameClock,
   heardFromFrame,
+  LOADED_WORD_MS,
+  PAGE_TAKEN,
   PUT_BACK_LIMIT,
   WAITING_LIMIT,
   WebView,
@@ -164,11 +167,26 @@ describe("a message heard by the window", () => {
       port: null,
     });
   });
+
+  it("is the page's word that it has loaded, with its key and with no other", () => {
+    expect(
+      heardFromFrame("page-1", KEY, frame, from(inside, { loaded: true })),
+    ).toEqual({ message: { kind: "loaded" }, port: null });
+    expect(
+      heardFromFrame("page-1", KEY, frame, {
+        source: inside,
+        data: { channel: FRAME_CHANNEL, frame: "page-1", key: "guess", loaded: true },
+      }),
+    ).toBeNull();
+  });
 });
 
 describe("a page in a frame", () => {
   let window: ReturnType<typeof hearing>;
   const inside = { postMessage: jest.fn() };
+  /** What the frame waits for, in the place of the clock. */
+  let waits: { ms: number; run: () => void; off: boolean }[];
+  const later = frameClock.later;
 
   /** Draws it, and gives the frame the window a browser would. */
   async function draw(element: ReactElement) {
@@ -196,8 +214,20 @@ describe("a page in a frame", () => {
       await says({ open: true }, [given]);
       return given;
     };
-    const loaded = async (): Promise<void> => {
+    /** The frame says something loaded in it: the app's page, or not. */
+    const frameLoads = async (): Promise<void> => {
       await act(async () => frame().onLoad());
+      await hold();
+    };
+    /** The time the frame waits for has passed. */
+    const late = async (): Promise<void> => {
+      await act(async () =>
+        waits.splice(0).forEach((one) => {
+          if (!one.off) {
+            one.run();
+          }
+        }),
+      );
       await hold();
     };
     return {
@@ -206,7 +236,8 @@ describe("a page in a frame", () => {
       frame,
       says,
       opens,
-      loaded,
+      frameLoads,
+      late,
       name: () => nameIn(frame()),
       key: () => keyIn(frame()),
     };
@@ -215,8 +246,19 @@ describe("a page in a frame", () => {
   beforeEach(() => {
     window = hearing();
     inside.postMessage.mockClear();
+    waits = [];
+    frameClock.later = (ms, run) => {
+      const one = { ms, run, off: false };
+      waits.push(one);
+      return () => {
+        one.off = true;
+      };
+    };
   });
-  afterEach(() => window.restore());
+  afterEach(() => {
+    window.restore();
+    frameClock.later = later;
+  });
 
   it("is drawn sandboxed, as text, with the bridge's lines first", async () => {
     const { frame, name, key } = await draw(
@@ -338,7 +380,7 @@ describe("a page in a frame", () => {
     const onLoadStart = jest.fn();
     const onLoad = jest.fn();
     const onLoadEnd = jest.fn();
-    const { loaded } = await draw(
+    const { says, frameLoads, late, key } = await draw(
       <WebView
         source={{ html: PAGE }}
         onLoadStart={onLoadStart}
@@ -346,11 +388,71 @@ describe("a page in a frame", () => {
         onLoadEnd={onLoadEnd}
       />,
     );
+    const keyed = key();
     expect(onLoadStart).toHaveBeenCalledTimes(1);
     expect(onLoad).not.toHaveBeenCalled();
-    await loaded();
+    // The page's own word says it: the frame says «loaded» of any page.
+    await says({ loaded: true });
     expect(onLoad).toHaveBeenCalledTimes(1);
     expect(onLoadEnd).toHaveBeenCalledTimes(1);
+    await frameLoads();
+    await says({ loaded: true });
+    expect(onLoad).toHaveBeenCalledTimes(1);
+    expect(onLoadEnd).toHaveBeenCalledTimes(1);
+    // Nothing was waited for, and the page stays.
+    expect(waits).toEqual([]);
+    await late();
+    expect(key()).toBe(keyed);
+  });
+
+  it("waits a moment for the page's word when the frame says it first", async () => {
+    const onLoad = jest.fn();
+    const { says, frameLoads, late, key } = await draw(
+      <WebView source={{ html: PAGE }} onLoad={onLoad} />,
+    );
+    const keyed = key();
+    await frameLoads();
+    expect(onLoad).not.toHaveBeenCalled();
+    expect(waits.map(({ ms }) => ms)).toEqual([LOADED_WORD_MS]);
+    await says({ loaded: true });
+    expect(onLoad).toHaveBeenCalledTimes(1);
+    // The wait is called off: the page stays as it is.
+    expect(waits[0].off).toBe(true);
+    await late();
+    expect(key()).toBe(keyed);
+    expect(onLoad).toHaveBeenCalledTimes(1);
+  });
+
+  it("takes a frame that loads without its page's word as taken elsewhere (N3)", async () => {
+    const onLoad = jest.fn();
+    const onError = jest.fn();
+    const { says, frameLoads, late, key, name } = await draw(
+      <WebView source={{ html: PAGE }} onLoad={onLoad} onError={onError} />,
+    );
+    const keyed = key();
+    const old = await (async () => {
+      const given = port();
+      await says({ open: true }, [given]);
+      return given;
+    })();
+    // A page that left before it had loaded: what loaded is another's,
+    // and it cannot say the word, which wants the key.
+    await frameLoads();
+    await act(async () =>
+      window.post({
+        source: inside,
+        data: { channel: FRAME_CHANNEL, frame: name(), loaded: true },
+      }),
+    );
+    expect(onLoad).not.toHaveBeenCalled();
+    expect(key()).toBe(keyed);
+    await late();
+    // The app's page is put back, with a new key and a new door.
+    expect(key()).toMatch(/^[0-9a-f]{32}$/);
+    expect(key()).not.toBe(keyed);
+    expect(old.close).toHaveBeenCalledTimes(1);
+    expect(onLoad).not.toHaveBeenCalled();
+    expect(onError).not.toHaveBeenCalled();
   });
 
   it("loads the page again from the start on reload: its name, a new key, a new door", async () => {
@@ -389,40 +491,135 @@ describe("a page in a frame", () => {
     expect(onLoadStart).toHaveBeenCalledTimes(2);
   });
 
-  it("gives a frame that loads a second time its page back, a few times at most", async () => {
-    const ref = createRef<WebViewHandle>();
+  it("gives a frame that loads a second time its page back, a few times", async () => {
     const onLoad = jest.fn();
-    const { key, opens, loaded } = await draw(
-      <WebView ref={ref} source={{ html: PAGE }} onLoad={onLoad} />,
+    const onError = jest.fn();
+    const { key, opens, says, frameLoads } = await draw(
+      <WebView source={{ html: PAGE }} onLoad={onLoad} onError={onError} />,
     );
     const keyed = key();
     const old = await opens();
-    await loaded();
+    await says({ loaded: true });
+    await frameLoads();
     expect(onLoad).toHaveBeenCalledTimes(1);
 
     // Loaded again, and not by the app: a link took the frame elsewhere.
-    await loaded();
+    await frameLoads();
     expect(key()).not.toBe(keyed);
     expect(old.close).toHaveBeenCalledTimes(1);
     // What loaded there was not the app's page: the app is not told.
     expect(onLoad).toHaveBeenCalledTimes(1);
 
-    // A browser that says «loaded» twice for one page must not spin.
-    let last = key();
-    let putBack = 1;
-    for (let round = 0; round < PUT_BACK_LIMIT + 2; round += 1) {
-      await loaded();
-      await loaded();
-      if (key() !== last) {
-        putBack += 1;
-        last = key();
-      }
+    // Taken again each time it is put back: so many times, and no more.
+    const keys = new Set([keyed, key()]);
+    for (let round = 1; round < PUT_BACK_LIMIT; round += 1) {
+      await frameLoads();
+      await frameLoads();
+      keys.add(key());
     }
-    expect(putBack).toBe(PUT_BACK_LIMIT);
-    // And the page still there keeps its door.
-    const still = await opens();
-    ref.current?.injectJavaScript("window.show(1)");
-    expect(still.postMessage).toHaveBeenCalledTimes(1);
+    expect(keys.size).toBe(PUT_BACK_LIMIT + 1);
+    expect(key()).toMatch(/^[0-9a-f]{32}$/);
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  /** A frame taken elsewhere each time its page is put back. */
+  async function emptied(element: ReactElement) {
+    const drawn = await draw(element);
+    const last = { name: "", key: "", port: port() };
+    for (let round = 0; round <= PUT_BACK_LIMIT; round += 1) {
+      last.name = drawn.name();
+      last.key = drawn.key();
+      last.port = await drawn.opens();
+      await drawn.frameLoads();
+      await drawn.frameLoads();
+    }
+    return { ...drawn, last };
+  }
+
+  describe("a frame taken elsewhere too often (N2)", () => {
+    it("is emptied, and the app told: nobody else's page stays inside the app", async () => {
+      const ref = createRef<WebViewHandle>();
+      const onLoad = jest.fn();
+      const onError = jest.fn();
+      const onMessage = jest.fn();
+      const { frame, frameLoads, late, last } = await emptied(
+        <WebView
+          ref={ref}
+          source={{ html: PAGE }}
+          onLoad={onLoad}
+          onError={onError}
+          onMessage={onMessage}
+        />,
+      );
+      expect(frame().srcDoc).toBe("");
+      expect(frame().sandbox).toBe("allow-scripts");
+      expect(onError).toHaveBeenCalledTimes(1);
+      expect(onError).toHaveBeenCalledWith({
+        nativeEvent: { description: PAGE_TAKEN },
+      });
+
+      // No door is left: not the last page's port, nor its key.
+      expect(last.port.close).toHaveBeenCalledTimes(1);
+      ref.current?.injectJavaScript("window.show({ lat: 46.01, lon: 11.3 })");
+      expect(last.port.postMessage).not.toHaveBeenCalled();
+      expect(inside.postMessage).not.toHaveBeenCalled();
+      await act(async () =>
+        window.post({
+          source: inside,
+          data: {
+            channel: FRAME_CHANNEL,
+            frame: last.name,
+            key: last.key,
+            data: '{"type":"ready"}',
+          },
+        }),
+      );
+      expect(onMessage).not.toHaveBeenCalled();
+
+      // The empty frame loads, and loads: no page, no word, nothing more.
+      await frameLoads();
+      await frameLoads();
+      await late();
+      expect(frame().srcDoc).toBe("");
+      expect(onLoad).not.toHaveBeenCalled();
+      expect(onError).toHaveBeenCalledTimes(1);
+    });
+
+    it("shows the page again when the app loads it again", async () => {
+      const ref = createRef<WebViewHandle>();
+      const onLoad = jest.fn();
+      const { frame, key, hold, opens, says, last } = await emptied(
+        <WebView ref={ref} source={{ html: PAGE }} onLoad={onLoad} />,
+      );
+      await act(async () => ref.current?.reload());
+      await hold();
+      expect(frame().srcDoc).toContain("map");
+      expect(key()).toMatch(/^[0-9a-f]{32}$/);
+      expect(key()).not.toBe(last.key);
+      const fresh = await opens();
+      ref.current?.injectJavaScript("window.show(1)");
+      expect(fresh.postMessage).toHaveBeenCalledTimes(1);
+      await says({ loaded: true });
+      expect(onLoad).toHaveBeenCalledTimes(1);
+    });
+
+    it("shows another page the app gives, with all its turns", async () => {
+      const onError = jest.fn();
+      const { rerender, frame, key, hold, frameLoads } = await emptied(
+        <WebView source={{ html: PAGE }} onError={onError} />,
+      );
+      await rerender(<WebView source={{ html: "<p>other</p>" }} onError={onError} />);
+      await hold();
+      expect(frame().srcDoc).toContain("<p>other</p>");
+      const keys = new Set([key()]);
+      for (let round = 0; round < PUT_BACK_LIMIT; round += 1) {
+        await frameLoads();
+        await frameLoads();
+        keys.add(key());
+      }
+      expect(keys.size).toBe(PUT_BACK_LIMIT + 1);
+      expect(onError).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe("a link touched in the page", () => {
@@ -474,14 +671,28 @@ describe("a page in a frame", () => {
 
   it("stays empty for a page given by address: the phone's own files", async () => {
     const ref = createRef<WebViewHandle>();
-    const { frame } = await draw(
-      <WebView ref={ref} source={{ uri: "file:///engine/index.html" }} />,
+    const onLoad = jest.fn();
+    const onError = jest.fn();
+    const { frame, frameLoads, late } = await draw(
+      <WebView
+        ref={ref}
+        source={{ uri: "file:///engine/index.html" }}
+        onLoad={onLoad}
+        onError={onError}
+      />,
     );
     expect(frame().srcDoc).toBe("");
     expect(frame().sandbox).toBe("allow-scripts");
     // Nothing to talk to: a script goes nowhere, and waits for nobody.
     ref.current?.injectJavaScript("window.show(1)");
     expect(inside.postMessage).not.toHaveBeenCalled();
+    // And no page's word to wait for: what little it is has loaded.
+    await frameLoads();
+    await frameLoads();
+    await late();
+    expect(onLoad).toHaveBeenCalledTimes(1);
+    expect(waits).toEqual([]);
+    expect(onError).not.toHaveBeenCalled();
   });
 
   it("stops hearing the window when it goes, and closes its page's port", async () => {

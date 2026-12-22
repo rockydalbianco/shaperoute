@@ -16,9 +16,13 @@
  * The door is the page's, not the frame's (`frameBridge.ts`): each page
  * loaded has its own key, and the app writes to it only through the port
  * that page gave with its key. Scripts injected before the port is there
- * wait for it. A frame that loads a second time was taken elsewhere: its
- * page is put back, a few times at most, and what took its place never
- * had the key nor the port. A link touched in the page is asked to
+ * wait for it. The page says itself when it has loaded, and only then is
+ * the app told: the frame's own «load» comes for any page. A frame that
+ * loads a second time, or loads without its page's word, was taken
+ * elsewhere: its page is put back, a few times, and then the frame is
+ * emptied and the app told (`onError`), so that nobody else's page stays
+ * inside the app. What took its place never had the key nor the port. A
+ * link touched in the page is asked to
  * `onShouldStartLoadWithRequest`, as on the phone, and never loads in the
  * frame: allowed, it opens in a new tab.
  *
@@ -26,8 +30,8 @@
  * takes is the phone's, and is not looked at. A page given by address
  * (`source={{ uri }}`) is the route engine on the phone's own files, which
  * the browser does not have (`hiddenOnWeb.ts`): the frame stays empty. A
- * frame tells nothing of a page that died, so the handlers for that are
- * never called. A phone never loads this file.
+ * frame tells nothing of a page that died, so `onError` is only for a
+ * page taken away. A phone never loads this file.
  */
 
 import {
@@ -84,6 +88,8 @@ export type WebViewProps = {
   onLoadEnd?: (event: { nativeEvent: Record<string, never> }) => void;
   /** False keeps a link touched in the page from opening anywhere. */
   onShouldStartLoadWithRequest?: (request: WebViewRequest) => boolean;
+  /** The page is gone for good: the frame was taken elsewhere too often. */
+  onError?: (event: { nativeEvent: { description: string } }) => void;
   style?: StyleProp<ViewStyle>;
   containerStyle?: StyleProp<ViewStyle>;
   pointerEvents?: ViewStyle["pointerEvents"];
@@ -112,11 +118,37 @@ type Door = {
   port: Port | null;
   /** Scripts injected before the port was there. */
   waiting: string[];
-  /** How many times the frame said it loaded. */
+  /** How many times the frame said something loaded in it. */
   loads: number;
+  /** True once the page itself said it has loaded. */
+  loaded: boolean;
+  /** Stops waiting for the page's word, while it is waited for. */
+  callOff: (() => void) | null;
 };
 
-const shut = (key: string | null): Door => ({ key, port: null, waiting: [], loads: 0 });
+const shut = (key: string | null): Door => ({
+  key,
+  port: null,
+  waiting: [],
+  loads: 0,
+  loaded: false,
+  callOff: null,
+});
+
+/** How long after the frame's «load» the page's own word is waited for.
+ * The page says it first, so this is only the browser's delay. */
+export const LOADED_WORD_MS = 1_000;
+
+/** What `onError` is told when the frame is emptied. */
+export const PAGE_TAKEN = "The page was replaced by another one";
+
+/** Something to run later; a test puts its own in its place. */
+export const frameClock = {
+  later(ms: number, run: () => void): () => void {
+    const timer = setTimeout(run, ms);
+    return () => clearTimeout(timer);
+  },
+};
 
 /** Scripts kept for a page that has not opened yet: more are a page that
  * never will. */
@@ -208,6 +240,7 @@ export const WebView = forwardRef<WebViewHandle, WebViewProps>(function WebView(
     onLoad,
     onLoadEnd,
     onShouldStartLoadWithRequest,
+    onError,
     style,
     containerStyle,
     pointerEvents,
@@ -224,7 +257,12 @@ export const WebView = forwardRef<WebViewHandle, WebViewProps>(function WebView(
     element.current = made as Frame | null;
   }, []);
 
-  const html = source !== undefined && "html" in source ? source.html : null;
+  const given = source !== undefined && "html" in source ? source.html : null;
+  // The page the frame was emptied of: no longer shown, until the app
+  // gives another or loads this one again.
+  const [lostFor, setLostFor] = useState<string | null>(null);
+  const lost = lostFor !== null && lostFor === given;
+  const html = lost ? null : given;
   // Each page loaded has its own key: a new page, and the same one again.
   const page = useMemo(() => {
     const key = typeof html === "string" ? frameKey() : null;
@@ -243,6 +281,7 @@ export const WebView = forwardRef<WebViewHandle, WebViewProps>(function WebView(
     onLoad,
     onLoadEnd,
     onShouldStartLoadWithRequest,
+    onError,
   });
   useEffect(() => {
     handlers.current = {
@@ -251,6 +290,7 @@ export const WebView = forwardRef<WebViewHandle, WebViewProps>(function WebView(
       onLoad,
       onLoadEnd,
       onShouldStartLoadWithRequest,
+      onError,
     };
   });
 
@@ -260,16 +300,34 @@ export const WebView = forwardRef<WebViewHandle, WebViewProps>(function WebView(
   useLayoutEffect(() => {
     door.current = shut(page.key);
     return () => {
+      door.current.callOff?.();
       door.current.port?.close();
       door.current = shut(null);
     };
   }, [page]);
 
-  // How many times in a row the frame was given its page back.
+  // How many times the frame was given this page back.
   const putBack = useRef(0);
   useEffect(() => {
     putBack.current = 0;
-  }, [html]);
+  }, [given]);
+
+  /**
+   * The frame holds a page that is not the app's: it was taken elsewhere.
+   * Whatever is there has no key and no port. The app's page is put back;
+   * when that keeps happening the frame is emptied and the app told, so
+   * that no page of somebody else's stays inside the app, where it could
+   * ask for a password in the app's name (second review of point 1, N2).
+   */
+  const taken = (): void => {
+    if (putBack.current < PUT_BACK_LIMIT) {
+      putBack.current += 1;
+      setLoads((count) => count + 1);
+      return;
+    }
+    setLostFor(given);
+    handlers.current.onError?.({ nativeEvent: { description: PAGE_TAKEN } });
+  };
 
   useImperativeHandle(
     ref,
@@ -287,6 +345,7 @@ export const WebView = forwardRef<WebViewHandle, WebViewProps>(function WebView(
       },
       reload() {
         putBack.current = 0;
+        setLostFor(null);
         setLoads((count) => count + 1);
       },
     }),
@@ -310,6 +369,15 @@ export const WebView = forwardRef<WebViewHandle, WebViewProps>(function WebView(
       const { message, port } = got;
       if (message.kind === "data") {
         handlers.current.onMessage?.({ nativeEvent: { data: message.data } });
+      } else if (message.kind === "loaded") {
+        // The page's own word: only this says the app's page has loaded.
+        if (!now.loaded) {
+          now.loaded = true;
+          now.callOff?.();
+          now.callOff = null;
+          handlers.current.onLoad?.(NOTHING);
+          handlers.current.onLoadEnd?.(NOTHING);
+        }
       } else if (message.kind === "open") {
         // One port a page: the first it gives, with its key.
         if (now.port === null && port !== null) {
@@ -374,17 +442,30 @@ export const WebView = forwardRef<WebViewHandle, WebViewProps>(function WebView(
           onLoad: () => {
             const now = door.current;
             now.loads += 1;
-            if (now.loads === 1) {
-              handlers.current.onLoad?.(NOTHING);
-              handlers.current.onLoadEnd?.(NOTHING);
+            if (now.key === null) {
+              // No page of the app's to hear from: a page given by
+              // address has loaded what little it is; an emptied frame
+              // has loaded nothing.
+              if (!lost && now.loads === 1) {
+                handlers.current.onLoad?.(NOTHING);
+                handlers.current.onLoadEnd?.(NOTHING);
+              }
               return;
             }
-            // Loaded again, and not by the app: the frame was taken to
-            // another page. Whatever is there has no key and no port; the
-            // app's page is put back, unless that keeps happening.
-            if (putBack.current < PUT_BACK_LIMIT) {
-              putBack.current += 1;
-              setLoads((count) => count + 1);
+            if (now.loads > 1) {
+              // Loaded again, and not by the app.
+              taken();
+              return;
+            }
+            if (!now.loaded) {
+              // Something loaded, and the page has not said it was itself:
+              // a page taken elsewhere before it had loaded never will.
+              now.callOff = frameClock.later(LOADED_WORD_MS, () => {
+                now.callOff = null;
+                if (door.current === now && !now.loaded) {
+                  taken();
+                }
+              });
             }
           },
         })}

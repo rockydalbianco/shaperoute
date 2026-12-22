@@ -29,7 +29,14 @@
  *   nobody, and no other document can ever hold it;
  * - the lines keep the frame where it is: a link touched is told to the
  *   app and not followed, and anything else that would load a page opens
- *   «a new window», which the sandbox refuses.
+ *   «a new window», which the sandbox refuses;
+ * - the key is the lines' alone, as far as a page can keep anything from
+ *   its own scripts: the lines take themselves out of the page as they
+ *   start, their messages are written as literals, and the bridge they
+ *   leave cannot be changed (second review of point 1, N1). A script of
+ *   the page already reads what the page shows; it does not get the door;
+ * - the page says itself when it has loaded: the frame's «load» is told
+ *   of any page that loads in it, the app's or not (N3).
  */
 
 /** Marks a message as one of these, among all a window may receive. */
@@ -47,6 +54,8 @@ export type RunMessage = { channel: typeof FRAME_CHANNEL; run: string };
 export type PageMessage =
   /** The page is there: it comes with the port the app is to write to. */
   | { kind: "open" }
+  /** The page has loaded: the frame's own «load» does not say whose page. */
+  | { kind: "loaded" }
   /** What `ReactNativeWebView.postMessage` was given. */
   | { kind: "data"; data: string }
   /** A link touched in the page, which the page did not follow. */
@@ -76,6 +85,7 @@ export function pageMessage(
     data,
     link,
     open,
+    loaded,
   } = message as Record<string, unknown>;
   if (channel !== FRAME_CHANNEL || from !== frame) {
     return null;
@@ -88,6 +98,9 @@ export function pageMessage(
   }
   if (typeof link === "string") {
     return { kind: "link", url: link };
+  }
+  if (loaded === true) {
+    return { kind: "loaded" };
   }
   return open === true ? { kind: "open" } : null;
 }
@@ -122,29 +135,38 @@ function written(text: string): string {
 
 /**
  * The lines put at the top of a page: the `ReactNativeWebView` it expects,
- * the port the app writes to, and the links kept from loading in the
- * frame. They name `window` only, and run the same in a real page.
+ * the port the app writes to, the word that it has loaded, and the links
+ * kept from loading in the frame. They name `window` only, and run the
+ * same in a real page.
  *
  * The page answers its parent, whoever frames the app: a frame's parent is
  * the app's page for as long as the frame lives, so «*» reaches nobody
  * else, and a sandboxed page knows no origin to name.
  */
 export function framePrelude(frame: string, key: string): string {
+  // What every message of the page starts with. Written out each time as
+  // one literal: a literal's own fields pass through no setter a script of
+  // the page may have put on `Object.prototype`.
+  const mine = "channel: channel, frame: frame, key: key";
   return [
     "(function () {",
     `  var frame = ${written(frame)};`,
     `  var key = ${written(key)};`,
     `  var channel = ${written(FRAME_CHANNEL)};`,
     "  var app = window.parent;",
-    "  function tell(what, ports) {",
-    "    what.channel = channel;",
-    "    what.frame = frame;",
-    "    what.key = key;",
-    '    app.postMessage(what, "*", ports || []);',
+    "  var here = window.document;",
+    "  // These lines leave the page as they start: the key stays theirs.",
+    "  if (here && here.currentScript && here.currentScript.remove) {",
+    "    here.currentScript.remove();",
     "  }",
-    "  window.ReactNativeWebView = {",
-    "    postMessage: function (data) { tell({ data: String(data) }); }",
-    "  };",
+    "  var bridge = Object.freeze({",
+    "    postMessage: function (data) {",
+    `      app.postMessage({ ${mine}, data: String(data) }, "*");`,
+    "    }",
+    "  });",
+    '  Object.defineProperty(window, "ReactNativeWebView", {',
+    "    value: bridge, enumerable: true",
+    "  });",
     "  var pipe = new window.MessageChannel();",
     "  pipe.port1.onmessage = function (event) {",
     "    var message = event.data;",
@@ -152,19 +174,29 @@ export function framePrelude(frame: string, key: string): string {
     '    if (typeof message.run !== "string") { return; }',
     "    (0, eval)(message.run);",
     "  };",
-    "  tell({ open: true }, [pipe.port2]);",
-    '  window.addEventListener("click", function (event) {',
+    `  app.postMessage({ ${mine}, open: true }, "*", [pipe.port2]);`,
+    '  window.addEventListener("load", function () {',
+    `    app.postMessage({ ${mine}, loaded: true }, "*");`,
+    "  });",
+    "  function touched(event) {",
     "    var at = event.target;",
-    '    var link = at && at.closest ? at.closest("a[href], area[href]") : null;',
+    '    var link = at && at.closest ? at.closest("a, area") : null;',
     "    if (!link) { return; }",
-    '    if (String(link.getAttribute("href") || "").charAt(0) === "#") {',
+    '    var to = link.getAttribute("href") || link.getAttribute("xlink:href");',
+    "    if (!to) { return; }",
+    '    if (String(to).charAt(0) === "#") {',
     "      // A place in this same page: the one link that stays here.",
     '      link.setAttribute("target", "_self");',
     "      return;",
     "    }",
     "    event.preventDefault();",
-    "    tell({ link: String(link.href) });",
-    "  }, true);",
+    "    // A link drawn in SVG has no address of its own: as it is written.",
+    '    var url = typeof link.href === "string" ? link.href : String(to);',
+    `    app.postMessage({ ${mine}, link: String(url) }, "*");`,
+    "  }",
+    "  // The middle button too: what it opens, the app opens.",
+    '  window.addEventListener("click", touched, true);',
+    '  window.addEventListener("auxclick", touched, true);',
     "})();",
   ].join("\n");
 }

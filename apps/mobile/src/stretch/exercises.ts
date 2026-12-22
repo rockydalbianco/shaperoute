@@ -75,12 +75,7 @@ export type Exercise = {
    */
   front?: FrontPose;
   /** How the front pose goes deeper, or how far it moves. */
-  frontBreath?: FrontBreath; /**
-   * The body with some volume, the part that works in yellow and where the
-   * movement ends as an outline (TASK-634 part B, `figureBody.tsx`): the
-   * «Prevention» exercises. None, the thin figure.
-   */
-  look?: "full";
+  frontBreath?: FrontBreath;
 };
 
 /** How long a side is held, in the user's proposal of 2026-10-13. */

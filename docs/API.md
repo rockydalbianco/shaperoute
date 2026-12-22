@@ -7012,6 +7012,11 @@ del gruppo arrivano con la parte C.
   gruppo o account cancellato. In `GET …/requests` ogni persona porta
   `answer` (o `null`), solo per admin e co-admin; mai nella push
   `group_join_request`, che resta com'è.
+  Nessuna richiesta resta senza chi la decide: un gruppo che passa a
+  `invite`, o a `public` quando è pieno, cancella quelle rimaste; il ritiro
+  (`DELETE …/membership`) cancella la propria richiesta anche da un gruppo
+  che non si vede più (un blocco, un gruppo nascosto), con `204`. La mail
+  di una segnalazione di gruppo riporta la domanda («Join question: …»).
 - **Uscire** (`DELETE …/membership`): un membro o un co-admin esce; una
   richiesta si ritira; un invito si rifiuta. L'admin esce solo da ultimo
   membro, e il gruppo se ne va; altrimenti `422` «Pass the admin role to

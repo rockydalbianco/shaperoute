@@ -11,14 +11,16 @@ import json
 import logging
 from pathlib import Path
 from typing import Any
+from uuid import UUID
 
 import pytest
 from fastapi.testclient import TestClient
 from route_engine.network import FileSource
 from test_group_runs import error, public_id, pushes, rows, signed_up
-from test_groups import Ticking, asked, joined, made, ok, on, page
+from test_groups import NOW, Ticking, asked, joined, made, ok, on, page
 from test_push import FAST_HASHER, FakeExpo
 
+from shaperoute_api import groups
 from shaperoute_api.accounts import AccountError, Accounts
 from shaperoute_api.activities import PlaceNames
 from shaperoute_api.app import create_app
@@ -41,6 +43,7 @@ from shaperoute_api.group_join_question import (
 from shaperoute_api.groups import ONLY_ADMIN
 from shaperoute_api.notification_list import NotificationList
 from shaperoute_api.push import Pusher
+from shaperoute_api.report_email import Links, apply, reported
 
 REPO = Path(__file__).resolve().parents[3]
 FIXTURES = REPO / "packages" / "shared-types" / "fixtures"
@@ -155,6 +158,11 @@ def test_the_app_knows_the_same_limits_and_words() -> None:
         "Write me at ada@example.com",
         "See https://example.com first",
         "Read www.example.org first",
+        "What are your emails?",
+        "What are your addresses?",
+        "Quali sono i vostri indirizzi?",
+        "Quel est ton numéro de portable ?",
+        "Il tuo numero?",
         "Call +39 333 123 4567",
         "Call 0461.123456",
         "What's your address?",
@@ -191,11 +199,34 @@ def test_a_question_asking_for_personal_details_is_refused(text: str) -> None:
         "À quelle allure cours-tu d'habitude ?",
         "¿A qué ritmo sueles correr?",
         "Are you handy with a bike pump?",
+        "Did you ski in the 2025-2026 season?",
+        "Can you come on 12-10-2026?",
+        "Paces 10-15-20-25 km?",
+        "¿En qué dirección sueles correr?",
     ],
 )
 def test_a_question_about_the_sport_passes(text: str) -> None:
     assert not personal(text)
     assert checked_question(f"  {text} ") == text
+
+
+def test_only_what_shows_counts_and_the_text_reads_one_way() -> None:
+    # Marks that draw nothing are no answer; a composed emoji is one.
+    for unseen in ("\u200b", " \u200b\u2060 ", "\ufeff"):
+        with pytest.raises(AccountError) as refused:
+            checked_answer(unseen, QUESTION)
+        assert refused.value.message == ANSWER_NEEDED
+        assert checked_question(unseen) is None
+    family = "\U0001f468\u200d\U0001f469\u200d\U0001f467 \u2764\ufe0f"
+    assert checked_answer(family, QUESTION) == family
+    assert checked_question(f"{QUESTION} \U0001f3c3\u200d\u2640\ufe0f")
+    # A line or paragraph separator, and the marks that turn the text round.
+    for wrong in ("5:30\u2028 12 km", "5:30\u2029", "\u202eunk 21", "a\u2066b"):
+        with pytest.raises(AccountError) as refused:
+            checked_answer(wrong, QUESTION)
+        assert refused.value.message == ANSWER_WRONG
+        with pytest.raises(AccountError):
+            checked_question(wrong)
 
 
 def test_a_question_is_one_line_within_its_limit() -> None:
@@ -394,3 +425,83 @@ def test_the_answer_is_gone_with_the_account(
     ok(client.delete("/me", headers=bob))
     assert kept_answers(database) == []
     assert answers(client, ada, group_id) == {}
+
+
+# --- A request that nobody decides (the review of part A) ---
+
+
+def test_a_group_made_invite_only_takes_the_requests_away(
+    client: TestClient, database: Database
+) -> None:
+    ada, bob = signed_up(client, "ada"), signed_up(client, "bob")
+    group_id = asking_group(client, ada)
+    assert ask(client, bob, group_id, answer=ANSWER).status_code == 200
+    changed = client.put(
+        f"/groups/{group_id}", json=asked(access="invite"), headers=ada
+    )
+    assert changed.status_code == 200, changed.text
+    assert kept_answers(database) == []
+
+
+def test_a_group_made_public_and_full_takes_the_rest_away(
+    client: TestClient, database: Database, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ada, bob, cleo = (signed_up(client, n) for n in ("ada", "bob", "cleo"))
+    group_id = asking_group(client, ada)
+    for who in (bob, cleo):
+        assert ask(client, who, group_id, answer=ANSWER).status_code == 200
+    monkeypatch.setattr(groups, "MAX_MEMBERS", 2)
+    made_public(client, ada, group_id)
+    assert page(client, bob, group_id)["me"] == "member"
+    assert page(client, cleo, group_id)["me"] == "none"
+    assert kept_answers(database) == []
+
+
+def test_a_request_is_withdrawn_across_a_block(
+    client: TestClient, database: Database
+) -> None:
+    ada, bob = signed_up(client, "ada"), signed_up(client, "bob")
+    group_id = asking_group(client, ada)
+    assert ask(client, bob, group_id, answer=ANSWER).status_code == 200
+    ok(client.put(f"/users/{public_id(client, bob)}/block", headers=ada))
+    assert client.get(f"/groups/{group_id}", headers=bob).status_code == 404
+    ok(client.delete(f"/groups/{group_id}/membership", headers=bob))
+    assert kept_answers(database) == []
+    # Nothing to withdraw any more: the group is not there for bob.
+    again = client.delete(f"/groups/{group_id}/membership", headers=bob)
+    assert again.status_code == 404
+
+
+def test_a_request_is_withdrawn_from_a_hidden_group(
+    client: TestClient, database: Database
+) -> None:
+    ada, bob, cleo = (signed_up(client, n) for n in ("ada", "bob", "cleo"))
+    group_id = asking_group(client, ada)
+    assert ask(client, bob, group_id, answer=ANSWER).status_code == 200
+    body = {"kind": "group", "id": group_id, "reason": "offensive"}
+    ok(client.post("/reports", json=body, headers=cleo))
+    (report,) = rows(database, "SELECT id FROM reports")
+    with database.connect() as conn:
+        told = reported(conn, report["id"])
+        assert told is not None
+        # «Report» is what catches a question that asks too much.
+        assert f"Join question: {QUESTION}" in told.lines
+        link = Links(b"s" * 32, "https://api.example").new(
+            "hide", "group", UUID(group_id), NOW
+        )
+        assert apply(conn, link, NOW) == "done"
+    assert client.get(f"/groups/{group_id}", headers=bob).status_code == 404
+    ok(client.delete(f"/groups/{group_id}/membership", headers=bob))
+    assert kept_answers(database) == []
+
+
+def test_an_app_of_before_changing_the_group_keeps_the_question(
+    client: TestClient,
+) -> None:
+    ada = signed_up(client, "ada")
+    group_id = asking_group(client, ada)
+    changed = client.put(
+        f"/groups/{group_id}", json=asked(name="Lake Walkers"), headers=ada
+    )
+    assert changed.status_code == 200, changed.text
+    assert question(client, ada, group_id) == QUESTION

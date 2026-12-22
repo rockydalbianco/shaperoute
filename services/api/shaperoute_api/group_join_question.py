@@ -15,11 +15,14 @@ without an answer, even when the group has a question, and the admins see
 none. An app of now sends the answer; with a question on the group, a body
 without one is refused.
 
-Both texts pass the filter of TASK-213. The question alone passes a fixed
-check too, with no AI and no network, so that the same question always
-gets the same answer: no phone number, no email, no link, none of a short
-list of words that ask for contact or personal details, in the five
-languages of the app (`personal`). The app says so under the field first.
+Both texts pass the filter of TASK-213, and are one line that shows
+something: only invisible marks count as nothing, and line separators or
+marks that turn the text around are refused (`_line`). The question alone
+passes a fixed check too, with no AI and no network, so that the same
+question always gets the same answer: no phone number, no email, no link,
+none of a short list of words that ask for contact or personal details,
+in the five languages of the app (`personal`). The app says so under the
+field first.
 
 Without groups.py: this module holds the limits, the checks, the bodies and
 the reading and writing of the two columns; groups.py calls them where it
@@ -41,7 +44,6 @@ from shaperoute_api.accounts import AccountError
 from shaperoute_api.comment_filter import check_comment
 from shaperoute_api.comments import CommentRejected
 from shaperoute_api.follows import PersonBody, _person
-from shaperoute_api.group_runs import _text
 
 MAX_QUESTION = 120
 MAX_ANSWER = 200
@@ -51,84 +53,110 @@ ANSWER_WRONG = f"An answer is 1 to {MAX_ANSWER} characters, on one line."
 ANSWER_NEEDED = "This group asks a question: answer it to ask to join."
 PERSONAL_QUESTION = "Questions can't ask for contact or personal details."
 
-# The words a question may not hold, without accents, in lower case: one
-# word, or a few in a row. English, Italian, German, French, Spanish.
-PERSONAL_WORDS: tuple[str, ...] = (
-    # English
+# What a question may not ask for, in the five languages of the app, as
+# words without accents in lower case. A stem stands for every word that
+# starts with it («indirizz»: indirizzo, indirizzi); a word only for itself;
+# a phrase for its words in a row, for the words that alone say something
+# else («dirección» is also a direction, «numero» a count).
+PERSONAL_STEMS: tuple[str, ...] = (
     "phone",
-    "telephone",
-    "cellphone",
-    "mobile number",
-    "whatsapp",
-    "address",
-    "email",
-    "e mail",
-    "birthday",
-    "date of birth",
-    "birth date",
-    "health",
-    "medical",
-    "illness",
-    "disease",
-    "medication",
-    "medications",
-    # Italian
-    "telefono",
-    "cellulare",
-    "indirizzo",
-    "mail",
-    "data di nascita",
-    "compleanno",
-    "salute",
-    "malattia",
-    "malattie",
-    "farmaci",
-    # German
+    "telephon",
     "telefon",
-    "telefonnummer",
-    "handynummer",
-    "adresse",
-    "anschrift",
-    "geburtsdatum",
-    "geburtstag",
-    "gesundheit",
-    "krankheit",
-    "krankheiten",
-    "medikamente",
-    # French
-    "numero de telephone",
+    "cellphone",
+    "cellular",
+    "whatsapp",
+    "email",
+    "mail",
     "courriel",
-    "date de naissance",
+    "address",
+    "indirizz",
+    "adress",
+    "anschrift",
+    "domicil",
+    "birth",
+    "geburt",
+    "compleann",
+    "cumplean",
     "anniversaire",
-    "sante",
-    "maladie",
-    "maladies",
-    "medicaments",
-    # Spanish
-    "telefono movil",
-    "movil",
-    "celular",
-    "direccion",
-    "correo",
-    "fecha de nacimiento",
-    "cumpleanos",
-    "salud",
+    "nascita",
+    "naissance",
+    "nacimiento",
+    "medica",
+    "medicin",
+    "farmac",
+    "illness",
+    "diseas",
+    "malatti",
+    "maladi",
+    "krank",
     "enfermedad",
-    "enfermedades",
-    "medicamentos",
+    "gesundheit",
+)
+PERSONAL_WORDS: tuple[str, ...] = ("health", "salute", "sante", "salud", "movil")
+PERSONAL_PHRASES: tuple[str, ...] = (
+    # «Your number», «il tuo numero», «ton numéro», «tu número», «deine Nummer».
+    *(
+        f"{mine} {number}"
+        for mine in (
+            "your",
+            "tuo",
+            "tua",
+            "vostro",
+            "suo",
+            "ton",
+            "ta",
+            "votre",
+            "tu",
+            "su",
+            "deine",
+            "ihre",
+        )
+        for number in ("number", "numbers", "numero", "numeri", "nummer")
+    ),
+    "mobile number",
+    "your mobile",
+    "cell number",
+    "your cell",
+    "numero de portable",
+    "ton portable",
+    "votre portable",
+    "tu direccion",
+    "su direccion",
+    "tus direcciones",
+    "sus direcciones",
+    "direccion de casa",
+    "direccion postal",
 )
 _PHRASES: tuple[tuple[str, ...], ...] = tuple(
-    tuple(words.split()) for words in PERSONAL_WORDS
+    tuple(words.split()) for words in PERSONAL_PHRASES
 )
 _EMAIL = re.compile(r"[^\s@]+@[^\s@]+\.[^\s@]+")
 _LINK = re.compile(
     r"(https?://|www\.|\b[a-z0-9-]+\.(com|net|org|app|io|info)\b)",
     re.IGNORECASE,
 )
-# Eight digits or more, with spaces, dots, dashes, brackets or a plus
-# between them: a phone number, never «10-15 km», «5:30» or «2026».
-_PHONE = re.compile(r"\+?\d[\d\s().-]{5,}\d")
-_PHONE_DIGITS = 8
+# Digits with spaces, dots, dashes, brackets or a plus between them.
+_NUMBERS = re.compile(r"\+?\d[\d\s().-]*\d")
+
+
+def _year(group: str) -> bool:
+    return len(group) == 4 and group[:2] in ("19", "20")
+
+
+def _phone(found: str) -> bool:
+    """Whether a run of digits is a phone number, never a season
+    («2025-2026»), a day («12-10-2026») or paces («10-15-20-25 km»): a plus
+    in front and 8 digits; 6 digits in a row; or 9 digits with two groups of
+    3 or more that are not years; or 10 with one."""
+    groups = re.findall(r"\d+", found)
+    digits = sum(len(one) for one in groups)
+    long = [one for one in groups if len(one) >= 3 and not _year(one)]
+    return (
+        (found.startswith("+") and digits >= 8)
+        or any(len(one) >= 6 for one in groups)
+        or (digits >= 9 and len(long) >= 2)
+        or (digits >= 10 and len(long) >= 1)
+    )
 
 
 def _plain(text: str) -> list[str]:
@@ -140,13 +168,15 @@ def _plain(text: str) -> list[str]:
 
 def personal(text: str) -> bool:
     """Whether a question asks for contact or personal details: a phone
-    number, an email, a link, or one of PERSONAL_WORDS."""
+    number, an email, a link, a word of PERSONAL_STEMS or PERSONAL_WORDS, a
+    phrase of PERSONAL_PHRASES."""
     if _EMAIL.search(text) or _LINK.search(text):
         return True
-    for found in _PHONE.finditer(text):
-        if sum(c.isdigit() for c in found.group()) >= _PHONE_DIGITS:
-            return True
+    if any(_phone(found.group()) for found in _NUMBERS.finditer(text)):
+        return True
     words = _plain(text)
+    if any(word in PERSONAL_WORDS or word.startswith(PERSONAL_STEMS) for word in words):
+        return True
     for phrase in _PHRASES:
         size = len(phrase)
         if any(
@@ -154,6 +184,37 @@ def personal(text: str) -> bool:
         ):
             return True
     return False
+
+
+# Never in a line: line and paragraph separators, and the marks that turn
+# the direction of the text around (an answer read backwards).
+_REFUSED = frozenset(
+    "\u2028\u2029\u200e\u200f\u061c\u202a\u202b\u202c\u202d\u202e"
+    "\u2066\u2067\u2068\u2069"
+)
+
+
+def _line(value: str | None, most: int, wrong: str) -> str | None:
+    """A line as kept: without spaces at either end; None when nothing
+    shows (only spaces, or marks that draw nothing such as U+200B); 422
+    with `wrong` when longer than `most`, on more lines, or holding a
+    control, a separator or a mark that turns the text around. The joiner
+    of composed emoji (U+200D) and their variation marks stay."""
+    raw = value or ""
+    # Before the ends are cut: a separator is a space to strip().
+    if any(c in _REFUSED or unicodedata.category(c) in ("Zl", "Zp") for c in raw):
+        raise AccountError(422, "invalid_request", wrong)
+    text = raw.strip()
+    seen = [
+        c
+        for c in text
+        if not c.isspace() and unicodedata.category(c) not in ("Cf", "Mn", "Me")
+    ]
+    if not seen:
+        return None
+    if len(text) > most or any(unicodedata.category(c) == "Cc" for c in text):
+        raise AccountError(422, "invalid_request", wrong)
+    return text
 
 
 def _filtered(text: str) -> None:
@@ -166,7 +227,7 @@ def checked_question(value: str | None) -> str | None:
     """The question as kept, None when taken away; 422 when too long, on
     more lines or asking for personal details; comment_rejected when the
     filter refuses it."""
-    question = _text(value, MAX_QUESTION, QUESTION_WRONG, needed=False)
+    question = _line(value, MAX_QUESTION, QUESTION_WRONG)
     if question is None:
         return None
     _filtered(question)
@@ -178,11 +239,12 @@ def checked_question(value: str | None) -> str | None:
 def checked_answer(value: str | None, question: str | None) -> str | None:
     """The answer kept with a request to the group whose question is
     `question`: None without a question (nothing to keep); 422 when the
-    group asks and there is none, when too long or on more lines;
-    comment_rejected when the filter refuses it."""
+    group asks and there is none (only invisible marks count as none),
+    when too long or on more lines; comment_rejected when the filter
+    refuses it."""
     if question is None:
         return None
-    answer = _text(value, MAX_ANSWER, ANSWER_WRONG, needed=False)
+    answer = _line(value, MAX_ANSWER, ANSWER_WRONG)
     if answer is None:
         raise AccountError(422, "invalid_request", ANSWER_NEEDED)
     _filtered(answer)
@@ -234,7 +296,7 @@ class AskingBody(PersonBody):
 
 class AskingPageBody(BaseModel):
     """GET /groups/{id}/requests: who asked, the first first, with the
-    answers: packages/shared-types/fixtures/group-requests-answered.json."""
+    answers: packages/shared-types/fixtures/group-askers.json."""
 
     people: list[AskingBody]
     next: str | None

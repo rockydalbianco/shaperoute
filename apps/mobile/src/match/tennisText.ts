@@ -7,6 +7,8 @@ import {
   setsLine,
   type TennisKind,
   tennisMinuteOf,
+  tennisPointOf,
+  type TennisSide,
   type TennisUnderWay,
 } from "./tennisState";
 
@@ -45,6 +47,13 @@ export const SIDE_TEXT: Record<PadelSide, string> = {
 /** «Set 2». */
 export function setText(number: number): string {
   return t("Set {number}", { number });
+}
+
+/** The points of a side in the game on: «30», «Advantage», or the count of
+ * the tie-break. */
+export function pointText(match: TennisUnderWay, side: TennisSide): string {
+  const point = tennisPointOf(match, side);
+  return point === "advantage" ? t("Advantage") : String(point);
 }
 
 /** «🎯 Ace Set 1 3'» for a tap with its time; without one, the tap alone. */

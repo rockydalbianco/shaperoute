@@ -87,7 +87,7 @@ test("off: the cards of the recording as before", async () => {
   expect(screen.getByTestId("run-card")).toBeOnTheScreen();
 });
 
-test.each(["running", "road_cycling", "hiking", "football", "basketball"] as Sport[])(
+test.each(["running", "road_cycling", "hiking", "basketball"] as Sport[])(
   "on, %s keeps its card",
   async (sport) => {
     mockSport = sport;

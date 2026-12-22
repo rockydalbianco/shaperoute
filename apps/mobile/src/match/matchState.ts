@@ -15,6 +15,13 @@ import {
 
 import type { TrackFix } from "../navigation/trackRecorder";
 import { frameOf, heatOf } from "./pitchMap";
+import {
+  addTeamPoint,
+  type LiveScore,
+  markScore,
+  undoScore,
+  withOwnPoints,
+} from "./play/liveScore";
 
 /**
  * A football or five-a-side match as it goes (TASK-552 part B3, ADR-0436):
@@ -40,7 +47,13 @@ export type MatchSetup = {
 export type LiveHalf = { fromMs: number; toMs: number | null };
 
 /** A tap: when, or null for one added at the end with + / −. */
-export type LiveEvent = { kind: MatchEventKind; atMs: number | null };
+export type LiveEvent = {
+  kind: MatchEventKind;
+  atMs: number | null;
+  /** What it raised «Us» by on the playing screen (part N2, liveScore.ts);
+   * absent from anywhere else. */
+  raised?: number;
+};
 
 export type MatchUnderWay = {
   sport: MatchSport;
@@ -69,6 +82,10 @@ export type MatchUnderWay = {
   /** Whether the end of the recording closed the half that was on (part
    * B7): «Keep running» opens it again. Absent in a match kept before. */
   closedAtEnd?: boolean;
+  /** The goals of the two teams touched on the playing screen (part N2),
+   * and the score at half-time: absent without it. */
+  teamPoints?: LiveScore["teamPoints"];
+  marks?: LiveScore["marks"];
 };
 
 export type MatchPhase = "before" | "first" | "break" | "second" | "over";
@@ -317,6 +334,33 @@ function lowerScore(match: MatchUnderWay, kind: MatchEventKind): MatchUnderWay {
     return match;
   }
   return { ...match, scoreUs: match.scoreUs - 1, raisedUs: raised - 1 };
+}
+
+/** On the playing screen (part N2): a goal of a team, not the player's. */
+export function playTeamGoal(match: MatchUnderWay, side: "us" | "them"): MatchUnderWay {
+  return addTeamPoint(match, side, 1, MATCH_SCORE_MAX);
+}
+
+/** On the playing screen: a tap of the player's, whose goal is one more for
+ * «Us», whatever the team had. An assist raises it as in `tap`. */
+export function playTap(
+  match: MatchUnderWay,
+  kind: MatchEventKind,
+  nowMs: number,
+): MatchUnderWay {
+  const value = kind === "goal" ? 1 : 0;
+  return withOwnPoints(match, tap(match, kind, nowMs), value, MATCH_SCORE_MAX);
+}
+
+/** On the playing screen: the last goal of a team or tap taken back. */
+export function playUndo(match: MatchUnderWay): MatchUnderWay {
+  return undoScore(match, leastScore, undoLast);
+}
+
+/** On the playing screen: the whistle, the score of half-time kept. */
+export function playWhistle(match: MatchUnderWay, nowMs: number): MatchUnderWay {
+  const next = whistle(match, nowMs);
+  return phaseOf(match) === "break" ? markScore(next) : next;
 }
 
 /** The least the team scored: one goal per goal or assist of the player. */

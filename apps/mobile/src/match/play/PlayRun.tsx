@@ -1,4 +1,5 @@
-import { useContext, useEffect, useState } from "react";
+import type { MatchSport } from "@shaperoute/shared-types";
+import { type ReactNode, useContext, useEffect, useState } from "react";
 import { Modal, StyleSheet, View } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
@@ -21,16 +22,20 @@ import { confirmPocketMode, PocketScreen } from "../../screens/PocketScreen";
 import { useRunNumbers } from "../../screens/RunPanel";
 import { space } from "../../theme/tokens";
 import { useWatch } from "../../watch/useWatch";
-import { useWatchTennis } from "../../watch/useWatchLiveMatch";
+import { useWatchFootball, useWatchTennis } from "../../watch/useWatchLiveMatch";
+import { MatchBoard, matchDone, useMatchUnderWay } from "../MatchLive";
+import { MatchStart } from "../MatchStart";
 import { TennisBoard, tennisDone, useTennisUnderWay } from "../TennisLive";
 import { TennisStart } from "../TennisStart";
-import type { TennisSport } from "../tennisState";
+import { isTennisSport, type TennisSport } from "../tennisState";
+import { FootballPlay } from "./FootballPlay";
 import { PlayFoot, PlayFrame } from "./PlayFrame";
+import type { PlaySport } from "./playSports";
 import { TennisPlay } from "./TennisPlay";
 
 /**
- * A match of tennis or padel recorded, on its own screen (TASK-552 part
- * N1): the same recording as every sport (the watch and its heart rate,
+ * A match recorded, on its own screen (TASK-552 part N; tennis and padel
+ * N1, football and five-a-side N2): the same recording as every sport (the watch and its heart rate,
  * the live link, the screen kept on, pocket mode, the countdown), without
  * the run's numbers and pages. The sheet before the match stays over the
  * map, as before; at «Done» the match takes the whole screen, and keeps it
@@ -68,19 +73,82 @@ function useClockWithoutGps(gone: boolean, track: Track): string | null {
 
 const NO_INSETS = { top: 0, right: 0, bottom: 0, left: 0 };
 
-export function PlayRun({
-  sport,
-  track: recorded,
-  live,
-  onStop,
-  now = Date.now,
-}: {
-  sport: TennisSport;
+type RunProps<S extends PlaySport> = {
+  sport: S;
   track: Track;
   /** The GPS is on. */
   live: boolean;
   onStop: () => void;
   now?: () => number;
+};
+
+/** The sport's own match, on the screen they share. */
+export function PlayRun({ sport, ...props }: RunProps<PlaySport>) {
+  return isTennisSport(sport) ? (
+    <TennisRun sport={sport} {...props} />
+  ) : (
+    <FootballRun sport={sport} {...props} />
+  );
+}
+
+function TennisRun(props: RunProps<TennisSport>) {
+  const { sport, track, now = Date.now } = props;
+  const [match, update] = useTennisUnderWay(sport, track, now);
+  useWatchTennis(match, update);
+  return (
+    <MatchRun
+      {...props}
+      set={match.set}
+      before={
+        match.set ? (
+          <TennisBoard match={match} update={update} now={now} />
+        ) : (
+          <TennisStart sport={sport} onDone={tennisDone(match, update, now)} />
+        )
+      }
+      middle={(paused) => (
+        <TennisPlay match={match} update={update} now={now} paused={paused} />
+      )}
+    />
+  );
+}
+
+function FootballRun(props: RunProps<MatchSport>) {
+  const { sport, track, now = Date.now } = props;
+  const [match, update] = useMatchUnderWay(sport, track, now);
+  useWatchFootball(match, update);
+  return (
+    <MatchRun
+      {...props}
+      set={match.set}
+      before={
+        match.set ? (
+          <MatchBoard match={match} update={update} now={now} />
+        ) : (
+          <MatchStart sport={sport} onDone={matchDone(match, update, now)} />
+        )
+      }
+      middle={(paused) => (
+        <FootballPlay match={match} update={update} now={now} paused={paused} />
+      )}
+    />
+  );
+}
+
+function MatchRun({
+  sport,
+  track: recorded,
+  live,
+  onStop,
+  set,
+  before,
+  middle,
+}: RunProps<PlaySport> & {
+  /** «Done» was touched on the sheet. */
+  set: boolean;
+  /** Over the map, before the recording and «Done» are both there. */
+  before: ReactNode;
+  middle: (paused: boolean) => ReactNode;
 }) {
   const insets = useContext(SafeAreaInsetsContext) ?? NO_INSETS;
   // The GPS gone, the track comes empty: the last one stays, for the time.
@@ -88,8 +156,6 @@ export function PlayRun({
   if (live && recorded !== track) {
     setTrack(recorded);
   }
-  const [match, update] = useTennisUnderWay(sport, track, now);
-  useWatchTennis(match, update);
   const numbers = useRunNumbers(track, live, undefined, freeRunActivity(sport), sport);
   const pocket = usePocketMode(live);
   const bpm = useWatch(sport, onStop);
@@ -103,8 +169,8 @@ export function PlayRun({
   }
   const clock = useClockWithoutGps(begun && !live, track);
   // The match goes on without the GPS: the screen with it.
-  useRunAwake(live || (begun && match.set));
-  const playing = match.set && begun;
+  useRunAwake(live || (begun && set));
+  const playing = set && begun;
   const foot = (
     <PlayFoot
       paused={paused}
@@ -126,11 +192,7 @@ export function PlayRun({
   if (!playing) {
     return (
       <View style={styles.before} testID="play-before">
-        {match.set ? (
-          <TennisBoard match={match} update={update} now={now} />
-        ) : (
-          <TennisStart sport={sport} onDone={tennisDone(match, update, now)} />
-        )}
+        {before}
         {foot}
         {over}
       </View>
@@ -147,7 +209,7 @@ export function PlayRun({
         foot={foot}
       >
         {!live && <LocationOff use="record" />}
-        <TennisPlay match={match} update={update} now={now} paused={paused && live} />
+        {middle(paused && live)}
         <CheersLine cheers={cheers} />
         {paused && <LiveShareButton canStart={live} />}
       </PlayFrame>

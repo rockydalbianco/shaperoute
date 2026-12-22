@@ -5706,6 +5706,11 @@ export const DE: Table = {
   "Delete this measurement?": "Diese Messung löschen?",
   "{value}, {change} since the first": "{value}, {change} seit der ersten",
   // end of TASK-624 B
+  // TASK-652 A: the weight «Trend» (approved 2026-12-22)
+  "Trend {weight}": "Trend {weight}",
+  "The trend smooths out day-to-day changes in water and food.":
+    "Der Trend glättet die täglichen Schwankungen durch Wasser und Essen.",
+  // end of TASK-652 A
   // TASK-592 E2: the cheers for who is active (push texts approved 2026-12-08, the rest 2026-12-20)
   "{name} cheers you on: {cheer}": "{name} feuert dich an: {cheer}",
   "{name} and 1 other cheer you on": "{name} und 1 weitere Person feuern dich an",

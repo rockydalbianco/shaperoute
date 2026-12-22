@@ -6,8 +6,9 @@ una alla volta, ognuna quando arriva la sua parte. Parti **A** (PR #2423)
 e **B** (PR #2432) in `main` il 2026-12-22, con l'interruttore spento:
 nell'app non cambia niente. Parte **C1** (la scheda del Feed, PR #2440)
 in `main` b996962b, spenta. Parte **C2** (le schede «All / Following» e
-l'alone del Feed) = PR #2448, spenta, «pronta» al verde. Prossimo: C3, la
-pagina del post, quando il Coordinatore scrive che TASK-671 B è fatta
+l'alone del Feed) = PR #2448 e parte **C3** (la pagina del post) = PR
+#2453, spente, «pronta» al verde. Prossimo: E, il Profilo (lista approvata
+dal Coordinatore il 2026-12-23)
 **Fase**: 5 · **Branch**: `docs/TASK-666-part-0` (spinto senza PR, nel
 lotto del Coordinatore); il codice in `feat/TASK-666-a-…`, una PR per parte
 **ADR**: ADR-0485 (numero dal Coordinatore, fork 7): modifica esplicita
@@ -347,6 +348,16 @@ Divisa in tre (decisione 14), ognuna con la sua lista al Coordinatore:
   alla CI.
 - **C3 — la pagina del post.** `feed/PostPage.tsx`, dopo aver chiarito col
   Coordinatore l'incastro con TASK-671 (il visore dei post).
+
+  **Scritta**: PR #2453 (ramo `feat/TASK-666-c3-post-page`, 186c4116), il
+  2026-12-23; il Coordinatore l'ha liberata perché 671 B (#2449) non tocca
+  il file. Due file: +4 righe in `feed/PostPage.tsx` (due import e l'alone
+  come primo figlio della pagina; il file è anche della bozza #2356,
+  TASK-621 A: chi entra secondo unisce `main`) e
+  `feed/PostPageLook.test.tsx` nuovo. Alla pagina serviva solo l'alone:
+  titolo e numeri delle schede sono `font.heading`, già in grassetto coi
+  token, coi numeri già sotto il loro nome; le azioni in fondo sono quelle
+  di C1. Prima prova alla CI (sul Mac c'era un simulatore acceso).
 
 La testata della tavola 1 (titolo «Feed», cerca, notifiche) era un
 bozzetto: la testata vera resta quella di oggi, schede più «+».

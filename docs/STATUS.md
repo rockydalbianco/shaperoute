@@ -27,8 +27,6 @@ dell'utente, una pubblicazione alla volta, dal Coordinatore (`AGENTI.md`).
 
 **TASK-600 D** (piani a forme): l'utente prova la bozza #2251 coi passi in
 `tasks/TASK-600.md` e dice sì al Coordinatore.
-**TASK-614** (uscito con l'OTA 47): l'utente prova «Recenti» e «Come ieri»
-sul telefono, coi passi in `tasks/TASK-614.md`.
 **TASK-622** (tramonto, chiuso): resta l'OTA col sì dell'utente, poi la
 prova in volo (`tasks/TASK-622.md`, «Esito»).
 **La prova generale sul telefono** fatta dall'utente il 2026-11-26
@@ -58,8 +56,6 @@ per 14 giorni, poi la produzione), coi sì dell'utente nella Play Console.
 fare quando capita; i task con solo quella prova sono chiusi.
 **TASK-501** (chiuso): dopo l'OTA con la parte C, la prova sul telefono
 di Coach e di un post aperto con la sua mappa.
-**TASK-500** (chiuso): dopo l'OTA, sull'iPhone, una corsa vera col telefono
-bloccato e l'apertura: nessun blocco di ~1,7 s dopo l'animazione intera.
 **TASK-459** (chiuso): dopo l'OTA, sul telefono, con «Approve followers»
 spento un altro account segue subito e arriva «… ha iniziato a seguirti.»;
 acceso, la richiesta come prima.

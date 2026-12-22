@@ -742,6 +742,7 @@ lasciando le righe d'indice.
 - ADR-0483 — Superserie e circuiti nelle schede della palestra (TASK-613): `GymPlanItem.group` (`n`, `kind` superset 2–3 o circuit 3–10 esercizi consecutivi, stessi `sets` = giri, `change_s` solo del circuito, `rest_s` a fine giro), uguale su ogni voce del gruppo; nelle voci JSONB già esistenti, nessuna migrazione; il server lo accetta prima che l'app lo mandi; un'app di prima lo ignora e fa gli esercizi in ordine; serie inviate invariate (nessun segno nello storico); l'orologio telecomando e da solo al taglio nativo · 2026-12-21 · Accettata
 - ADR-0481 — «Prevenzione» (TASK-634): cinque routine per zona (spalla, ginocchio, schiena bassa, caviglia, anca) definite nell'app sul motore dello stretching, scheda di consigli fissa con la riga «senti un medico o un fisioterapista»; `shoulder_internal_rotation` e `shoulder_external_rotation` nel catalogo palestra (server prima dell'OTA); la routine finita è un tipo di post nuovo (migrazione 0131), «Post to Feed» acceso di partenza, senza post resta solo sul telefono; spento di default · 2026-12-21 · Accettata
 - ADR-0482 — Gli allenamenti nel calendario del telefono (TASK-635): `expo-calendar`, un calendario proprio «MuW» e solo quello, a senso unico da MuW al calendario; giorni dei piani «tutto il giorno» per tutta la durata, attività fatte con ora vera, storico intero a richiesta; mappa evento↔origine in un file per account sul telefono, nessun server; bozza fino al taglio nativo · 2026-12-21 · Accettata
+- ADR-0400, precisazione C (TASK-639) — «My takeoffs»: i decolli preferiti per account sul telefono (`my-takeoffs.json`, `ownedKept`, nella lista di `phoneOwners.ts`), voci `{ id, name, lat, lon }`, al più 10 nell'ordine di aggiunta; stella solo sui decolli; fila col solo nome sopra la mappa, assente senza preferiti; un id che risponde 404 resta col nome e la riga «no longer on OpenStreetMap»; nessun server, nessun vento nella fila, interruttore spento · 2026-12-22 · Attiva
 
 ## Voci nuove
 
@@ -1070,6 +1071,41 @@ basso (la regola delle 4 schede, ADR-0398); salvare lo stato «ridotto»
 
 **Conseguenze**: solo app, esce con un OTA; due testi nuovi approvati
 dall'utente il 2026-12-21; gli sport con GPS restano come sono.
+
+## ADR-0400, precisazione C (TASK-639) — «My takeoffs», i decolli preferiti sul telefono
+
+**Stato**: Attiva · 2026-12-22 · TASK-639. Nessuna ADR nuova (Coordinatore
+fork 7). Precisa ADR-0400 (la mappa dei decolli, TASK-493 C) e la
+precisazione B (il vento sulla scheda, TASK-609). Le scelte di prodotto
+(dove stanno, quanti, ordine, cosa mostra la fila, fila vuota, decollo
+tolto da OSM, solo la mappa, testi) sono **dell'utente**, in
+`tasks/TASK-639.md`; il resto è **deciso dall'agente su delega
+dell'utente**.
+
+**Contesto**: un pilota vola da pochi decolli; per vedere il vento di
+domani su uno di questi deve trascinare la mappa e trovare il punto.
+
+**Decisione**:
+- I preferiti stanno in `my-takeoffs.json` dell'account sul telefono
+  (`ownedKept`, ADR-0446), nella lista di `account/phoneOwners.ts`; mai
+  al server.
+- Ogni voce tiene `id` del sito, nome e punto: l'id resta lo stesso agli
+  aggiornamenti da OSM, ma un sito tolto risponde 404, e la fila deve
+  ancora poterlo mostrare. Nome e punto si aggiornano quando la scheda
+  carica il decollo.
+- Al più 10, nell'ordine di aggiunta; la stella solo sui decolli.
+- La fila (solo i nomi) è nella `TakeoffsPage`, quindi nel Modal e nella
+  scheda «Takeoffs» della modalità parapendio; senza preferiti non c'è. Un
+  tocco centra la mappa sul punto salvato e apre la scheda, col vento di
+  TASK-609; nessuna richiesta di vento per la fila.
+- 404 sulla scheda di un preferito: nome salvato, «This takeoff is no
+  longer on OpenStreetMap.» e la stella per toglierlo; un errore di rete
+  resta «Not available».
+- Dietro `MY_TAKEOFFS_ON = false` in un file nuovo; l'accensione col sì
+  dell'utente.
+
+**Conseguenze**: nessun server, migrazione, nativo né frase della privacy;
+un OTA dopo l'accensione. Un telefono nuovo riparte senza preferiti.
 
 ## ADR-0388, precisazione (TASK-617) — Il libretto di volo dai numeri che l'API dà già
 

@@ -167,6 +167,11 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   testi approvati): bottone a spirale sulla mappa del volo, voli tenuti sul
   telefono, entro 30 km, ≥ +0,5 m/s, uniti entro 150 m. Prossimo: A dopo
   #2365 in `main` (lista file al Coordinatore). File: — · `tasks/TASK-625.md`
+- **TASK-639 — «My takeoffs»: i decolli preferiti in cima alla mappa** ·
+  precisazione C di ADR-0400; parte 0 chiusa il 2026-12-22 (otto risposte,
+  testi approvati): stella sulla scheda, fila sopra la mappa, solo sul
+  telefono, al più 10. Prossimo: A dopo il via del Coordinatore sulla lista
+  dei file. File: — · `tasks/TASK-639.md`
 - **TASK-600 — I piani a forme** · ADR-0466; 0, A, B, C in `main`, A sul
   server (passo 49). D (interruttore acceso + nota alla prima apertura) in
   bozza #2251: aspetta la prova dell'utente e il suo sì al Coordinatore,

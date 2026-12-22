@@ -628,6 +628,53 @@ peso in «Ready today?» · la lista della borsa · centimetri e grammi del
 bambino, con una fonte riusabile (da verificare: le curve di crescita
 fetale dell'OMS).
 
+## Testi (cinque lingue; approvati dall'utente in chat, gruppo per gruppo)
+
+Riusati da TASK-673, già approvati, senza cambiarli: «Before you start»
+(riga 3), «Add a note» (21), «A note for you» (40), «Lock this section»
+(44), la riga 45, «Unlock» (47), la riga 48 e la frase di Face ID (49).
+Dove serve una persona a cui rivolgersi, i testi dicono «your midwife or
+doctor».
+
+### Primo gruppo — la base (in attesa di approvazione)
+
+Riga delle Impostazioni (1–2), prima accensione (3–7), la settimana
+(8–17), in fondo alla pagina (18–22), dopo il tocco (23–24), le pause
+(25–28), il blocco (29). Il conto si compone come «{weeks} + {days}»
+con le righe 8–11.
+
+| # | en | it | de | fr | es |
+|---|---|---|---|---|---|
+| 1 | My pregnancy | La mia gravidanza | Meine Schwangerschaft | Ma grossesse | Mi embarazo |
+| 2 | Your week, your visits and a quieter MuW. On this phone only. | La tua settimana, le tue visite e un MuW più tranquillo. Solo su questo telefono. | Deine Woche, deine Termine und ein ruhigeres MuW. Nur auf diesem Telefon. | Ta semaine, tes rendez-vous et un MuW plus calme. Uniquement sur ce téléphone. | Tu semana, tus citas y un MuW más tranquilo. Solo en este teléfono. |
+| 3 | Which date do you have? | Quale data hai? | Welches Datum hast du? | Quelle date as-tu ? | ¿Qué fecha tienes? |
+| 4 | Estimated due date | Data presunta del parto | Errechneter Geburtstermin | Date prévue d'accouchement | Fecha probable de parto |
+| 5 | The date you were given at a visit or after a scan. Use this one if you have it. | La data che ti hanno dato a una visita o dopo un'ecografia. Usa questa, se ce l'hai. | Das Datum, das du bei einem Termin oder nach einem Ultraschall bekommen hast. Nimm dieses, wenn du es hast. | La date qu'on t'a donnée lors d'une consultation ou après une échographie. Utilise celle-ci si tu l'as. | La fecha que te dieron en una consulta o tras una ecografía. Usa esta si la tienes. |
+| 6 | First day of your last period | Primo giorno dell'ultima mestruazione | Erster Tag deiner letzten Periode | Premier jour de tes dernières règles | Primer día de tu última regla |
+| 7 | MuW counts 280 days from that day. It is an estimate, until you are given a date. | MuW conta 280 giorni da quel giorno. È una stima, finché non ti danno una data. | MuW zählt 280 Tage ab diesem Tag. Das ist eine Schätzung, bis dir ein Geburtstermin genannt wird. | MuW compte 280 jours à partir de ce jour. C'est une estimation, en attendant qu'on te donne une date. | MuW cuenta 280 días desde ese día. Es una estimación, hasta que te den una fecha. |
+| 8 | {n} weeks | {n} settimane | {n} Wochen | {n} semaines | {n} semanas |
+| 9 | 1 week | 1 settimana | 1 Woche | 1 semaine | 1 semana |
+| 10 | {n} days | {n} giorni | {n} Tage | {n} jours | {n} días |
+| 11 | 1 day | 1 giorno | 1 Tag | 1 jour | 1 día |
+| 12 | First trimester | Primo trimestre | Erstes Trimester | Premier trimestre | Primer trimestre |
+| 13 | Second trimester | Secondo trimestre | Zweites Trimester | Deuxième trimestre | Segundo trimestre |
+| 14 | Third trimester | Terzo trimestre | Drittes Trimester | Troisième trimestre | Tercer trimestre |
+| 15 | Estimated due date: {date} | Data presunta del parto: {date} | Errechneter Geburtstermin: {date} | Date prévue d'accouchement : {date} | Fecha probable de parto: {date} |
+| 16 | A count from the date you entered, not a prediction: most births come before or after that day. | È un conto dalla data che hai scritto, non una previsione: la maggior parte dei parti arriva prima o dopo quel giorno. | Eine Zählung ab dem Datum, das du eingetragen hast, keine Vorhersage: Die meisten Geburten kommen vor oder nach diesem Tag. | C'est un calcul à partir de la date que tu as saisie, pas une prévision : la plupart des naissances arrivent avant ou après ce jour. | Es una cuenta a partir de la fecha que escribiste, no una predicción: la mayoría de los partos llegan antes o después de ese día. |
+| 17 | Change the date | Cambia la data | Datum ändern | Modifier la date | Cambiar la fecha |
+| 18 | General information, not medical advice. For anything about your pregnancy, talk to your midwife or doctor. | Informazioni generali, non un parere medico. Per ogni dubbio sulla tua gravidanza, parla con l'ostetrica o il medico che ti segue. | Allgemeine Informationen, kein medizinischer Rat. Bei allen Fragen zu deiner Schwangerschaft sprich mit deiner Hebamme, deiner Ärztin oder deinem Arzt. | Informations générales, pas un avis médical. Pour toute question sur ta grossesse, parles-en à ta sage-femme ou à ton médecin. | Información general, no un consejo médico. Para cualquier duda sobre tu embarazo, habla con tu matrona o tu médico. |
+| 19 | Everything here stays on this phone: MuW never sends it to its servers and it is not in your phone's backup. Change phone or delete the app and it is gone. | Tutto quello che c'è qui resta su questo telefono: MuW non lo manda mai ai suoi server e non è nel backup del telefono. Se cambi telefono o elimini l'app, lo perdi. | Alles hier bleibt auf diesem Telefon: MuW sendet es nie an seine Server und es ist nicht im Backup deines Telefons. Wenn du das Telefon wechselst oder die App löschst, ist es weg. | Tout ce qui est ici reste sur ce téléphone : MuW ne l'envoie jamais à ses serveurs et ce n'est pas dans la sauvegarde de ton téléphone. Si tu changes de téléphone ou supprimes l'app, c'est perdu. | Todo lo que hay aquí se queda en este teléfono: MuW nunca lo envía a sus servidores y no está en la copia de seguridad de tu teléfono. Si cambias de teléfono o eliminas la app, se pierde. |
+| 20 | Close this section | Chiudi questa sezione | Diesen Bereich schließen | Fermer cette section | Cerrar esta sección |
+| 21 | Close it and delete everything | Chiudila e cancella tutto | Schließen und alles löschen | La fermer et tout supprimer | Cerrarla y eliminar todo |
+| 22 | One tap, no questions. After that MuW won't bring it up again. | Un tocco, nessuna domanda. Dopo, MuW non ne parla più. | Ein Tippen, keine Fragen. Danach spricht MuW es nicht mehr an. | Un seul geste, aucune question. Ensuite, MuW n'en parle plus. | Un toque, sin preguntas. Después, MuW no vuelve a mencionarlo. |
+| 23 | Done | Fatto | Erledigt | C'est fait | Hecho |
+| 24 | Undo | Annulla | Rückgängig | Annuler | Deshacer |
+| 25 | Goals are paused | Obiettivi in pausa | Ziele sind pausiert | Objectifs en pause | Objetivos en pausa |
+| 26 | Goals and records | Obiettivi e record | Ziele und Rekorde | Objectifs et records | Objetivos y récords |
+| 27 | Paused. They come back when you turn them on. | In pausa. Tornano quando li riaccendi. | Pausiert. Sie kommen zurück, wenn du sie wieder einschaltest. | En pause. Ils reviennent quand tu les réactives. | En pausa. Vuelven cuando los reactives. |
+| 28 | Turn back on | Riaccendi | Wieder einschalten | Réactiver | Reactivar |
+| 29 | Unlock «My pregnancy» | Sblocca «La mia gravidanza» | «Meine Schwangerschaft» entsperren | Déverrouiller «Ma grossesse» | Desbloquear «Mi embarazo» |
+
 ## Scelte tecniche (dell'agente, su delega; vanno in ADR-0496)
 
 *(in scrittura)*

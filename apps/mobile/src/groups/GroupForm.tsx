@@ -585,8 +585,6 @@ const styles = StyleSheet.create({
     borderColor: color.text,
     backgroundColor: color.text,
   },
-  // On the words as well as on the control: Tap lays its own opacity over
-  // the control's style.
   off: {
     opacity: 0.5,
   },

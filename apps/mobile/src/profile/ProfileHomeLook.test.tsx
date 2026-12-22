@@ -95,16 +95,15 @@ test("«Edit profile» is the look's quiet pill on that card, and opens its page
   expect(onEdit).toHaveBeenCalledTimes(1);
 });
 
-test("what it did has the yellow square, the heart its red", async () => {
+test("the heart keeps its red; «My activities» is an entry of the page, not a row", async () => {
   await show();
   const card = within(screen.getByTestId("profile-kept-card"));
-  expect(card.getByTestId("profile-square-activities", HIDDEN)).toHaveStyle({
-    backgroundColor: color.section.feed,
-  });
   // A datum's colour, not a section's: it stays.
   expect(card.getByTestId("profile-square-favorites", HIDDEN)).toHaveStyle({
     backgroundColor: color.hue.red,
   });
+  // Since part H the list is under the selector (`ProfileTabsLook.test.tsx`).
+  expect(card.queryByTestId("profile-square-activities", HIDDEN)).toBeNull();
 });
 
 test.each(EVERY)(

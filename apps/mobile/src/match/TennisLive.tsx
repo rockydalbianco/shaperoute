@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { t, tLater } from "../i18n";
+import { t } from "../i18n";
 import type { Track } from "../navigation/trackRecorder";
 import {
   color,
@@ -25,10 +25,10 @@ import {
   tennisCountOf,
   tennisPhaseOf,
   tennisPoint,
-  type TennisSide,
   type TennisSport,
   tennisTap,
   type TennisUnderWay,
+  type TennisSetup,
   tennisUndoLast,
   withTennisSetup,
 } from "./tennisState";
@@ -38,6 +38,7 @@ import { useWatchTennis } from "../watch/useWatchLiveMatch";
 import {
   pointText,
   setText,
+  SIDE_LABELS,
   TENNIS_LABELS,
   TENNIS_SIGNS,
   tennisTapText,
@@ -101,6 +102,28 @@ export function useTennisUnderWay(
   return [match, update];
 }
 
+/** «Done» on the sheet before the match: its names and choices are kept for
+ * the next one, and the match begins, or goes on indoors. */
+export function tennisDone(
+  match: TennisUnderWay,
+  update: Update,
+  now: () => number,
+): (setup: TennisSetup, indoors: boolean) => void {
+  return (setup, indoors) => {
+    rememberNames(setup.team, setup.opponent);
+    rememberTennisChoices({ format: setup.format, side: setup.side });
+    if (indoors) {
+      // Indoors (part D1b-A): the match goes on without the GPS, over
+      // the app (IndoorMatchHost); the recording just started is let
+      // go (App.tsx, useIndoorHandover) and so is this file's match.
+      saveTennisMatch(null);
+      startCourtIndoor(withTennisSetup(match, setup, now()), now());
+      return;
+    }
+    update((before) => withTennisSetup(before, setup, now()));
+  };
+}
+
 type Props = { sport: TennisSport; track: Track; now?: () => number };
 
 export function TennisLive({ sport, track, now = Date.now }: Props) {
@@ -108,32 +131,10 @@ export function TennisLive({ sport, track, now = Date.now }: Props) {
   // The buttons on the wrist (TASK-552 part F1c).
   useWatchTennis(match, update);
   if (!match.set) {
-    return (
-      <TennisStart
-        sport={sport}
-        onDone={(setup, indoors) => {
-          rememberNames(setup.team, setup.opponent);
-          rememberTennisChoices({ format: setup.format, side: setup.side });
-          if (indoors) {
-            // Indoors (part D1b-A): the match goes on without the GPS, over
-            // the app (IndoorMatchHost); the recording just started is let
-            // go (App.tsx, useIndoorHandover) and so is this file's match.
-            saveTennisMatch(null);
-            startCourtIndoor(withTennisSetup(match, setup, now()), now());
-            return;
-          }
-          update((before) => withTennisSetup(before, setup, now()));
-        }}
-      />
-    );
+    return <TennisStart sport={sport} onDone={tennisDone(match, update, now)} />;
   }
   return <TennisBoard match={match} update={update} now={now} />;
 }
-
-const SIDE_LABELS: Record<TennisSide, string> = {
-  us: tLater("Us"),
-  them: tLater("Them"),
-};
 
 /** The set and its games, the two point buttons and the four taps of a match set. */
 export function TennisBoard({

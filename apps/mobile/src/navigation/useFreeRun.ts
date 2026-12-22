@@ -6,6 +6,7 @@ import { Platform } from "react-native";
 
 import { isFlight } from "../air/flight";
 import { seaLevelAltitudeM } from "../air/geoid";
+import { playsOnItsScreen } from "../match/play/playSports";
 import { loadSport, runActivityOf } from "../settings/sport";
 import { appUnits } from "../units/units";
 import { endRunAudio, startRunAudio } from "../voice/runAudio";
@@ -84,6 +85,10 @@ export function useFreeRun(active: boolean): FreeRunState {
         // A swim says nothing: with the head in the water nobody hears it
         // (TASK-323 D); standing still waits longer before the pause.
         const swim = isSwim(activity);
+        // A match on its own screen says nothing either, and does not pause
+        // by itself (TASK-552 part N).
+        const match = playsOnItsScreen(runActivityOf(loadSport()));
+        const silent = swim || match;
         // In the air no auto-pause unless the pilot wants it (TASK-305), and
         // the altitude above the sea on Android too (TASK-479 E2b).
         const air = isFlight(runActivityOf(loadSport()));
@@ -95,12 +100,13 @@ export function useFreeRun(active: boolean): FreeRunState {
             }
           },
           say: (text) => {
-            if (!swim) {
+            if (!silent) {
               play([{ say: text, vibrate: false }]);
             }
           },
           ...(swim ? { stillMs: SWIM_AUTO_PAUSE_AFTER_MS } : {}),
           air,
+          match,
         });
         run = session;
         setState({ status: "running", track: recorder.track(), position });
@@ -137,7 +143,7 @@ export function useFreeRun(active: boolean): FreeRunState {
               saidKm = wholeUnits(track, units);
             }
             const km = wholeUnits(track, units);
-            if (km > saidKm && !swim) {
+            if (km > saidKm && !silent) {
               saidKm = km;
               const { language } = speaking();
               const said = isPaddle(activity)

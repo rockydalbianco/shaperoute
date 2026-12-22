@@ -749,6 +749,7 @@ lasciando le righe d'indice.
 - ADR-0397, precisazione 15 (TASK-648) — «Send to my dietitian»: la tabella resta «solo io» (scelta 6 di 489); l'unica uscita è un file CSV della settimana (cibi del diario, acqua, pesate; mai misure del corpo né bilancio) fatto sul telefono e mandato dall'utente col foglio di condivisione, cancellato alla chiusura del foglio; niente server, niente link, niente destinatario salvato, nessun invio automatico; interruttore spento · 2026-12-22 · Attiva
 - ADR-0488 — Il video della partita resta sul telefono (TASK-663): si registra con `expo-camera` (con audio) e si riguarda con `expo-video`, due dipendenze native approvate dall'utente; il punteggio non è nel file ma in segnalibri (momento + punteggio) tenuti accanto, mostrati sopra il video dentro MuW; i punti si possono segnare dopo; nessun video al server; tutto dietro `MATCH_FILM_ON` · 2026-12-22 · Attiva
 - ADR-0487 — La palestra condivisa come il post (TASK-669): al posto del riquadro giallo la scheda del Feed come immagine, «Post» 4:5 e «Story» 9:16 con la prima foto, e un video animato di 12 s sulla pagina del video della corsa con i dieci brani di MuW; sempre sulla tavolozza scura (`NIGHT`), colori e caratteri solo dai token; con gli esercizi nascosti solo tempo e battito; solo la palestra e solo il proprio allenamento, tutto sul telefono, niente al server; due interruttori spenti · 2026-12-22 · Accettata
+- ADR-0460, precisazione 1 (TASK-594) — L'apertura della pagina nel browser (A2b): prima chi mostra la pagina, poi `webFetch`, poi i file tenuti, e solo dopo l'app (prima i file lanciano un errore); un segno d'uscita che se ne va non riavvia nessuna pagina e lascia 2 s a chi l'ha scritto, contati dall'ora che porta; `ownChange` dice che cosa ha scritto; la porta di un riquadro è della sua pagina (chiave a 128 bit e `MessagePort`), i link non caricano nel riquadro; un deposito muto dopo 10 s apre la pagina con file solo per la visita; ingresso `index.web.ts` con `"main": "./index"`; nessuno script `web` né sezione `web` nel config, perché spostano l'impronta nativa
 
 ## Voci nuove
 
@@ -853,6 +854,96 @@ server, contro la precisazione 3); un testo nel messaggio invece del file
 nuova, nessuna frase della privacy (scelta 5 dell'utente: il file lo fa
 il telefono e lo manda l'utente). Il peso entra nel file: il Coordinatore
 lo guarda prima del codice della parte A.
+
+## ADR-0460, precisazione 1 (TASK-594) — L'apertura della pagina nel browser: uscita dovuta, sostituti, ingresso e impronta
+
+**Stato**: Attiva · 2026-12-22 · TASK-594, parte A2b (bozza #2433). Nessuna
+ADR nuova (registro del Coordinatore, 2026-12-22). Tutto **deciso
+dall'agente su delega dell'utente**; nessuna scelta di prodotto.
+
+**Contesto**: A2b monta nel browser i moduli di `apps/mobile/src/web/` già
+in `main` (sessione a cookie, file in IndexedDB, riquadri al posto della
+WebView). La revisione del web aveva lasciato tre punti (C1, C3, C4), e il
+Coordinatore ha chiesto se le dipendenze del web spostano l'impronta
+nativa.
+
+**Decisione**:
+- *L'ordine dell'apertura* (`openPage.ts`, chiamato da `index.web.ts`):
+  prima si guarda chi mostra la pagina (`watchSession`), poi il `fetch` del
+  browser diventa `webFetch` e l'uscita dovuta si salda, poi i file tenuti
+  entrano in memoria; l'app si carica solo dopo. Prima dell'apertura i file
+  **lanciano un errore**, non rispondono «vuoto»: un'app che leggesse
+  «niente tenuto» scriverebbe il suo inizio vuoto sopra quel che il browser
+  conserva.
+- *C3, il segno d'uscita porta la sua ora*: un segno che **se ne va** non
+  riavvia nessuna pagina, uno che **arriva** sì; un segno che la pagina non
+  ha scritto lascia 2 secondi (`OTHERS_TRY_MS`) alla pagina che l'ha
+  scritto, contati dall'ora che il segno porta (`String(Date.now())`,
+  nessuna identità). Così tutte le schede contano lo stesso momento, un
+  segno scoperto dopo l'apertura ha il suo, e uno lasciato ore prima senza
+  rete non trattiene nessuna pagina; un segno senza un'ora leggibile, o con
+  un'ora futura, non si aspetta (al peggio l'uscita parte due volte).
+- *C1*: la pagina dice a `sessionWatch` **che cosa** ha scritto da sé
+  (`ownChange({ key, newValue })`) e il browser non viene riletto: quel che
+  un'altra scheda scrive nello stesso momento arriva ancora come altrui.
+  Nel sostituto del portachiavi solo per la chiave della sessione.
+- *La porta di un riquadro è della sua pagina, non del riquadro* (revisione
+  indipendente di A2b, punto 1): un riquadro `sandbox="allow-scripts"` può
+  ancora navigare e la sua finestra resta la stessa. Ogni pagina caricata
+  ha una chiave a 128 bit scritta solo nelle sue righe; un messaggio senza
+  chiave non è di nessuno; gli script dell'app passano solo da una
+  `MessagePort` che la pagina stessa crea e consegna con la chiave (una
+  porta finisce con la sua pagina), mai dalla finestra del riquadro. Un
+  link toccato è detto all'app (`onShouldStartLoadWithRequest`, come sul
+  telefono) e non carica mai nel riquadro; `<base target="_blank">` manda
+  il resto a una finestra nuova, che il sandbox rifiuta. Un riquadro che
+  carica una seconda volta, o che carica senza che la sua pagina lo dica
+  da sé (la parola «caricata», con la chiave, attesa 1 secondo dopo il
+  «load» del riquadro, più un giro breve di 250 ms per una parola già in
+  coda quando l'app era troppo occupata per sentirla: un telefono lento
+  all'avvio), riceve di nuovo la sua pagina, al più 3 volte per
+  pagina; poi viene **svuotato** e l'app avvisata (`onError`, lo stato
+  d'errore della mappa): nessuna pagina altrui resta dentro l'app, dove
+  potrebbe chiedere una password a nome suo. L'app sa che la pagina è
+  caricata solo dalla parola della pagina, mai dal «load» del riquadro,
+  che arriva per qualunque pagina. La chiave resta delle sole righe del
+  ponte: si tolgono dalla pagina appena partono, scrivono i messaggi come
+  letterali (nessun setter messo su `Object.prototype` li vede) e lasciano
+  un `ReactNativeWebView` congelato e non sostituibile; anche il clic
+  centrale e i link SVG sono detti all'app (rilettura del punto 1 del 23
+  dicembre: 0 bloccanti, 4 non bloccanti, tutte accolte).
+- *Un deposito che non risponde* entro 10 secondi (`FILES_OPEN_LIMIT_MS`)
+  non lascia la pagina bianca: si apre con file solo per questa visita, mai
+  scritti nel deposito nemmeno se si sveglia dopo. Se l'apertura stessa
+  fallisse, `index.web.ts` carica l'app con nulla del browser.
+- *Eventi `storage`*: si scarta solo quello del `sessionStorage` della
+  pagina; ogni altro, o uno che non si sa di chi sia, conta.
+- *I sostituti* stanno in una mappa sola (`standIns.js`) che
+  `metro.config.js` passa a `webResolver.js`; ogni percorso interno di un
+  pacchetto sostituito ha la sua riga (C4), e una prova tiene fuori dal
+  telefono tutto `src/web`, i file `*.web.*` e `index.web.ts`.
+- *L'ingresso del browser* è `index.web.ts`, scelto con `"main": "./index"`:
+  con `"main": "index.ts"` Expo trova il file esatto e non sceglie mai
+  quello del browser. Al turno dei file condivisi, con la prova (bundle di
+  export delle due piattaforme) che iOS e Android risolvono ancora
+  `index.ts`.
+- *La barra delle schede nel browser* (`TabBar.web.tsx`) esporta per nome
+  tutto quel che esporta quella del telefono, e una prova segnala un nome
+  dimenticato; sotto 900 px è la barra del telefono.
+- *Niente che sposti l'impronta*: nessuno script `web` nel `package.json`
+  (la sezione `scripts` è una fonte dell'impronta, e `fingerprint.config.js`
+  esclude solo `android`/`ios`) e nessuna sezione `web` in `app.config.ts`
+  (tutto il config è una fonte). `react-native-web` e `react-dom` non hanno
+  codice nativo. Nome e icona per il browser passano alla parte E, con una
+  voce «web» in `fingerprint.config.js`.
+
+**Conseguenze**: sulla carta A2b non chiede una build nativa; la prova sono
+le due impronte (iOS e Android) prima e dopo, sulla copia pulita del
+Coordinatore, e fino a quel numero #2433 resta bozza. Il delta di
+`owedSignOut.ts` e `sessionWatch.ts` è codice già rivisto: la revisione
+indipendente del 22 dicembre (0 bloccanti, 7 non bloccanti) è accolta
+tutta, e il file del riquadro torna al revisore prima di «pronta». Nessun server, nessuna migrazione,
+nessuna riga di privacy nuova (quella su Photon resta della parte E).
 
 ## ADR-0482 — Gli allenamenti nel calendario del telefono: un calendario «MuW», a senso unico
 

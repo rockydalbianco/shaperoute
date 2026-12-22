@@ -350,14 +350,26 @@ la riga in «Workouts» e il fondo della pagina con la riga del medico.
 La chiave «Start» del blocco 1 non è usata (esisteva già con un altro
 testo; il riquadro è il pulsante).
 
-**B, stile «pieno» (2026-12-23)**: all'utente lo schizzo delle tre figure
-non è bastato («più belle, non così semplici»); ha scelto lo stile pieno
-(precisazione ad ADR-0485 in `DECISIONS.md`). In locale nel worktree di B,
-non spinto: `stretch/figureBody.tsx` (nuovo) + prova, `Figure.tsx`,
-`FigureFront.tsx`, `StretchScreen.tsx`, `exercises.ts` (`look`), e
-`look: "full"` sui 18 esercizi. Condizioni del Coordinatore: identico senza
-il campo (stretching, yoga, riscaldamento), bordo sul giallo, foto delle
-figure in chiaro e in scuro all'utente prima della «pronta».
+**B, figure — deciso 2026-12-23**: l'utente ha prima scelto qui uno stile
+«pieno» (schizzo 08), poi nella sessione Pilates ha scelto uno **stile
+unico** per palestra, stretching, yoga e «Prevenzione» («Sì, stile unico»,
+riferito dal Coordinatore): TASK-677 / ADR-0493 prende il posto di
+`look: "full"`. Quindi:
+- #2407 entra **com'è, spenta**, con le figure a bastoncino (testa
+  bce822e4: main unito dopo #2419, blocco i18n dopo `// end of TASK-630`,
+  le tre pose a terra ridisegnate). Niente in `stretch/`.
+- Lo stile «pieno» è fuori dalla PR; resta solo nel ramo locale
+  `keep/TASK-634-full-look` (97a77fab), come riferimento per 677.
+- **Movimenti e disegno sono separati**: pose e movimenti stanno in
+  `prevention/posesPrevention.ts` (angoli) ed `exercisesPrevention.ts`;
+  `figureBody.tsx` conteneva solo il disegno (spessori, giallo, sagoma,
+  tappetino) più una regola derivata dai movimenti: «lavora» ciò che il
+  movimento sposta di almeno 14°. Niente da districare.
+- Dopo che 676/677 hanno provato il disegno comune: una PR piccola che
+  cambia solo il disegno delle figure di «Prevenzione»; poi foto
+  all'utente (chiaro e scuro) e accensione col suo sì.
+- La precisazione «ADR-0485 (TASK-634)» in `DECISIONS.md` sul giallo
+  vale solo se lo stile unico la riprende: lo decide ADR-0493.
 
 **C**: PR #2421 in bozza (`feat/TASK-634-c-prevention-posts`, worktree
 `/Volumes/T9/Progetti/tmp/task634/c`, testa bf8c565a con main unito dopo

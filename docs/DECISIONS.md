@@ -14764,6 +14764,10 @@ l'app; un paragrafo nuovo dell'informativa nelle cinque lingue.
 
 ## ADR-0485, precisazione (TASK-634) — il giallo anche sulla parte che lavora, nelle figure di «Prevenzione»
 
+> **Superata lo stesso giorno**: l'utente ha scelto lo stile unico delle
+> figure (TASK-677, ADR-0493), che prende il posto di `look: "full"`. Il
+> codice descritto qui non è entrato in main; resta come nota per 677.
+
 **Data**: 2026-12-23 · scelta di prodotto dell'utente («Sì, questo stile»,
 sullo schizzo `out/TASK-634/shots/08-figure-piu-ricche-proposta.png`,
 dopo «migliorale, più belle, non così semplici»); il resto deciso

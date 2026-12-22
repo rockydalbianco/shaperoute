@@ -116,7 +116,9 @@ non manda promemoria, non dice mai «sei indietro».
 
 ### Risposte dell'utente
 
-*(una alla volta, con la data)*
+1. **Ore, voli o entrambi** (2026-12-23): «Sì, entrambi» — il pilota
+   scrive ore, voli o tutti e due (almeno uno); una barra per ogni numero
+   scritto; solo numeri interi, ore senza minuti.
 
 ## Testi (da approvare, cinque lingue)
 

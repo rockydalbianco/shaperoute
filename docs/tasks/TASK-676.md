@@ -66,14 +66,16 @@ corsa.
 10. **Le dieci sessioni** (2026-12-23, «Sì, approvo»): la tabella qui
     sotto, mostrate secondo gli attrezzi che si hanno. Fuori dalla prima
     versione: corsi a giorni e sessioni composte da sé.
+11. **Testi, blocco 1** (2026-12-23, «Sì, approvo»): i 26 qui sotto,
+    nelle cinque lingue.
 
 ## Domande aperte (una per volta, con la proposta)
 
-- [ ] **Testi, blocco 1** (schermo, attrezzi, sessioni, posizioni) —
-  chiesto il 2026-12-23, in attesa. Nessuna promessa su dolore, postura o
-  cura.
-- [ ] **Testi, blocco 2**: nomi e «come si fa» dei 27 esercizi, con le righe
-  del respiro.
+- [ ] **Testi, blocco 2**: i nomi dei 27 esercizi — chiesto il
+  2026-12-23, in attesa. Nome grande tradotto; sotto, in piccolo, il nome
+  inglese classico (come il sanscrito nello yoga), mai tradotto.
+- [ ] **Testi, blocco 3**: due righe per esercizio, una mentre si inspira e
+  una mentre si espira. Nessuna promessa su dolore, postura o cura.
 
 ## Ordine e vincoli (Coordinatore, 2026-12-23)
 
@@ -164,7 +166,7 @@ calcolare nel codice. Ogni esercizio sta in almeno una sessione.
 | Reformer basics | Reformer | Gentle | 15 | Footwork · Leg circles in straps · Elephant · Running |
 | Reformer full | Reformer | Moderate | 20 | Footwork · Leg circles in straps · Elephant · Knee stretch · Long stretch · Running |
 
-## Testi, blocco 1 (non approvato)
+## Testi, blocco 1 (approvato il 2026-12-23)
 
 | EN | IT | DE | FR | ES |
 |---|---|---|---|---|
@@ -202,6 +204,42 @@ posto di Inhale ed Exhale dello schizzo, col cerchio di
 Level, Gentle, Moderate, Intense, Legs, Glutes, Full body, Exercises, Reps,
 Time, Avg heart rate, Save, Discard, What do you have?, {done} of {total},
 {minutes} min, How to.
+
+## Testi, blocco 2: i nomi (non approvato)
+
+| EN | IT | DE | FR | ES |
+|---|---|---|---|---|
+| Hundred | Cento | Hundert | Les cent | Cien |
+| Roll-up | Arrotolamento | Aufrollen | Enroulement | Enrollamiento |
+| Single leg circles | Cerchi con una gamba | Beinkreise | Cercles d'une jambe | Círculos con una pierna |
+| Rolling like a ball | Rotolare come una palla | Rollen wie ein Ball | Rouler comme une balle | Rodar como una pelota |
+| Single leg stretch | Allungamento di una gamba | Beinstreckung einzeln | Étirement d'une jambe | Estiramiento de una pierna |
+| Double leg stretch | Allungamento di due gambe | Beinstreckung beidseitig | Étirement des deux jambes | Estiramiento de dos piernas |
+| Spine stretch forward | Allungamento della schiena in avanti | Rückenstreckung nach vorn | Étirement du dos vers l'avant | Estiramiento de espalda adelante |
+| Shoulder bridge | Ponte sulle spalle | Schulterbrücke | Pont sur les épaules | Puente sobre hombros |
+| Side kick | Calcio laterale | Seitlicher Beinschwung | Battement latéral | Patada lateral |
+| Swimmer | Nuotatore | Schwimmer | Le nageur | Nadador |
+| Teaser | Teaser | Teaser | Teaser | Teaser |
+| Side plank | Plank laterale | Seitliches Brett | Planche latérale | Plancha lateral |
+| Bridge with ring | Ponte con anello | Brücke mit Ring | Pont avec anneau | Puente con aro |
+| Hundred with ring | Cento con anello | Hundert mit Ring | Les cent avec anneau | Cien con aro |
+| Side-lying ring press | Pressa dell'anello sul fianco | Ringpresse in Seitenlage | Presse de l'anneau sur le côté | Presión del aro de lado |
+| Supported curl | Mezzo sollevamento sulla palla | Gestütztes Aufrollen | Enroulement soutenu | Elevación con apoyo |
+| Bridge with ball | Ponte con palla | Brücke mit Ball | Pont avec ballon | Puente con pelota |
+| Leg lowers on the ball | Discesa delle gambe sulla palla | Beinsenken auf dem Ball | Descente des jambes sur le ballon | Bajada de piernas sobre la pelota |
+| Roll-down with band | Discesa con elastico | Abrollen mit Band | Déroulement avec élastique | Descenso con banda |
+| Seated row | Rematore da seduti | Rudern im Sitzen | Tirage assis | Remo sentado |
+| Leg press with band | Pressa gambe con elastico | Beinpresse mit Band | Presse jambes avec élastique | Prensa de piernas con banda |
+| Footwork | Lavoro dei piedi | Fußarbeit | Travail des pieds | Trabajo de pies |
+| Leg circles in straps | Cerchi delle gambe nelle cinghie | Beinkreise in Schlaufen | Cercles des jambes en sangles | Círculos con correas |
+| Elephant | Elefante | Elefant | Éléphant | Elefante |
+| Knee stretch | Spinta in ginocchio | Kniestreckung | Poussée à genoux | Empuje de rodillas |
+| Long stretch | Plank sul carrello | Stütz auf dem Schlitten | Planche sur le chariot | Plancha en el carro |
+| Running in place | Corsa sul posto | Laufen auf der Stelle | Course sur place | Correr en el sitio |
+
+«Elephant» e «Side plank» ci sono già, con queste traduzioni. «Swimming» e
+«Running» nell'app sono gli sport («Nuoto», «Corsa»): qui i testi sono
+«Swimmer» e «Running in place», e la riga piccola porta il nome classico.
 
 ## File toccati
 

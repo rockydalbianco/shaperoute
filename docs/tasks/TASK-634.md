@@ -350,6 +350,15 @@ la riga in «Workouts» e il fondo della pagina con la riga del medico.
 La chiave «Start» del blocco 1 non è usata (esisteva già con un altro
 testo; il riquadro è il pulsante).
 
+**B, stile «pieno» (2026-12-23)**: all'utente lo schizzo delle tre figure
+non è bastato («più belle, non così semplici»); ha scelto lo stile pieno
+(precisazione ad ADR-0485 in `DECISIONS.md`). In locale nel worktree di B,
+non spinto: `stretch/figureBody.tsx` (nuovo) + prova, `Figure.tsx`,
+`FigureFront.tsx`, `StretchScreen.tsx`, `exercises.ts` (`look`), e
+`look: "full"` sui 18 esercizi. Condizioni del Coordinatore: identico senza
+il campo (stretching, yoga, riscaldamento), bordo sul giallo, foto delle
+figure in chiaro e in scuro all'utente prima della «pronta».
+
 **C**: PR #2421 in bozza (`feat/TASK-634-c-prevention-posts`, worktree
 `/Volumes/T9/Progetti/tmp/task634/c`, testa bf8c565a con main unito dopo
 #2353). Revisione indipendente: 0 bloccanti; fatti il docstring sul totale

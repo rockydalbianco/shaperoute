@@ -92,11 +92,10 @@ def test_the_app_of_today_reads_everything() -> None:
     # (TASK-533 part G2b) only from part G3 on, as the recipes. A match
     # indoors of basketball, tennis or padel (TASK-552 part D1b) since
     # part K, which switches the court matches on and says `indoor_court`.
-    # A «Prevention» routine posted (TASK-634 part C) only from part D on,
-    # as the recipes.
-    assert reads == replace(
-        EVERYTHING, recipes=False, sail_routes=False, prevention=False
-    )
+    # A «Prevention» routine posted (TASK-634 part C) since part D, which
+    # draws it and says `prevention`.
+    assert reads == replace(EVERYTHING, recipes=False, sail_routes=False)
+    assert reads.prevention
     assert reads.indoor_court
     assert reads.indoor
     assert reads.routines

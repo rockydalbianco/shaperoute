@@ -296,9 +296,9 @@ badge e totali del profilo (che partono dalle corse).
   Coordinatore; finché l'app non manda niente (parte D, spenta) le rotte
   restano inusate.
 
-## Parte D — come si costruisce (2026-12-24, deciso dall'agente su delega)
+## Parte D — come si costruisce (2026-12-23, deciso dall'agente su delega)
 
-L'utente: «vai avanti con la parte D» (2026-12-24). Ramo
+L'utente: «vai avanti con la parte D» (2026-12-23). Ramo
 `feat/TASK-634-d-prevention-post-app` da main (worktree
 `/Volumes/T9/Progetti/tmp/task634/d`), PR in bozza, tutto dietro
 `PREVENTION_ON = false`. Il contratto sta in #2421: la CI della parte D
@@ -428,7 +428,7 @@ pronta <sha>» al verde → il Coordinatore la unisce con #2403 prima del
 passo 54 → docs (`API.md`, `DATABASE.md`, precisazione ad ADR-0481) →
 passo sul server col sì dell'utente.
 
-**D (2026-12-24)**: PR #2490 in bozza
+**D (2026-12-23)**: PR #2490 in bozza
 (`feat/TASK-634-d-prevention-post-app`, worktree
 `/Volumes/T9/Progetti/tmp/task634/d`, testa 207d98a7), costruita sopra la
 punta di #2421 + main: finché #2421 non è in main il diff mostra anche i
@@ -441,11 +441,11 @@ contratto della tessera dei messaggi non ha la sorgente `prevention`),
 privacy P4 (PR sua a «privacy tuo»), limite sul PUT. Poi: dopo «#2421 in
 main» un merge di main → CI → «pronta»; mai vista su un dispositivo.
 
-**Privacy (2026-12-24)**: PR #2494 (`docs/TASK-634-privacy-prevention`,
+**Privacy (2026-12-23)**: PR #2494 (`docs/TASK-634-privacy-prevention`,
 905519f7): P4 nelle cinque lingue dopo il paragrafo delle routine di
-stretching, sito rigenerato, data al 24 dicembre. «Pronta» al verde.
+stretching, sito rigenerato, data invariata, 23 dicembre. «Pronta» al verde.
 
-**E (2026-12-24)**: l'utente ha scritto «vai avanti con la parte E». PR
+**E (2026-12-23)**: l'utente ha scritto «vai avanti con la parte E». PR
 #2495 in bozza (`feat/TASK-634-e-switch-on`, 98f53a99, sopra #2490):
 una riga, `PREVENTION_ON = true`, e le prove. **Ultima della catena**,
 con cinque caselle nel corpo: passo 54 + #2421 e #2403 in main; #2490 in
@@ -453,7 +453,7 @@ main; privacy viva (#2494); foto viste dall'utente (routine intera e con
 uno «Skip», chiaro e scuro); sì dell'utente e OTA. Aperta con l'utente la
 scelta: accendere con le figure di oggi o aspettare lo stile unico (677).
 
-**D, da chiudere prima dell'accensione (Coordinatore, 2026-12-24)**:
+**D, da chiudere prima dell'accensione (Coordinatore, 2026-12-23)**:
 1. *Post di «Prevenzione» mandato in un messaggio.* Oggi: il server
    (`messages.py`) mette `source` solo per piano, routine e ricetta; per
    questo post la tessera arriva senza sorgente, senza nome, senza linea:

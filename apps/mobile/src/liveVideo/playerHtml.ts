@@ -38,19 +38,55 @@ export type PlayerOs = keyof typeof APP_ID;
  *   leaves no cookie before the video is played;
  * - `twitchLayout`: Twitch asks 400×300 at least. `min400` lays the page
  *   out 400 wide and lets the phone fit it to the screen; `screen` gives
- *   the player the screen's own width, less than 400 on most phones.
+ *   the player the screen's own width, less than 400 on most phones;
+ * - `frame`: `sandboxed` holds the player's frame to `FRAME_SANDBOX`;
+ *   `open` leaves it as any frame is;
+ * - `storage`: `private` lets nothing of what the player stores (cookies,
+ *   its own data) stay on the phone once the page closes, on iPhone only
+ *   (`privateStore`); `kept` leaves it in the app's WebView store.
  */
 export type PlayerSetup = {
   youtubeIdentity: "app" | "site" | "none";
   youtubeNoCookie: boolean;
   twitchLayout: "min400" | "screen";
+  frame: "sandboxed" | "open";
+  storage: "private" | "kept";
 };
 
 export const PLAYER_SETUP: PlayerSetup = {
   youtubeIdentity: "app",
   youtubeNoCookie: true,
   twitchLayout: "min400",
+  frame: "sandboxed",
+  storage: "private",
 };
+
+/**
+ * What the player's frame may do when it is sandboxed: run its scripts as
+ * its own site, cast to another screen, and ask for a new window, which is
+ * how «Watch on YouTube» comes to the gate (`loadChoice`) and leaves MuW.
+ *
+ * Never `allow-top-navigation`, nor its «by user activation» form: the
+ * player cannot move the page it sits in, even where the gate is not asked
+ * in time (Android lets an address load when the app has not answered
+ * within 250 ms). Never `allow-popups-to-escape-sandbox`: a window the
+ * player asks for is held as the player is.
+ */
+export const FRAME_SANDBOX = [
+  "allow-scripts",
+  "allow-same-origin",
+  "allow-presentation",
+  "allow-popups",
+] as const;
+
+/**
+ * Whether the player's cookies and data go as its page closes. On iPhone
+ * only: on Android the WebView's own «incognito» clears the cookies of
+ * every WebView of the app, so it is never asked for there.
+ */
+export function privateStore(os: PlayerOs, setup: PlayerSetup = PLAYER_SETUP): boolean {
+  return os === "ios" && setup.storage === "private";
+}
 
 export type PlayerPage = {
   html: string;
@@ -131,6 +167,8 @@ export function playerPage(
       viewport = `width=${PLAYER_MIN.twitch.width}`;
     }
   }
+  const sandbox =
+    setup.frame === "sandboxed" ? ` sandbox="${quoted(FRAME_SANDBOX.join(" "))}"` : "";
   const html = [
     "<!DOCTYPE html>",
     '<html><head><meta charset="utf-8">',
@@ -141,6 +179,7 @@ export function playerPage(
     "iframe{display:block;width:100%;height:100%;border:0}</style>",
     "</head><body>",
     `<iframe src="${quoted(playerUrl)}" title="${quoted(PLATFORM_NAME[video.platform])}"`,
+    sandbox,
     ' referrerpolicy="strict-origin-when-cross-origin"',
     ' allow="autoplay; encrypted-media; fullscreen; picture-in-picture"',
     " allowfullscreen></iframe>",

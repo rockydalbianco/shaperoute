@@ -280,13 +280,17 @@ tuo», poi «pronta <sha>» al verde.
 
 ## Dove si riparte
 
-Parte 0 chiusa il 2026-12-21: domande 1–5b e testi T1–T11, W1–W14
-approvati. Restano: il numero ADR dal Coordinatore (chiesto il
-2026-12-21) e la voce in `DECISIONS.md` (contratto `group`, tipi
-`superset`/`circuit`, server prima dell'app, nessuna migrazione,
-orologio D1/D2), nel lotto dei documenti. Poi A (contratto + server) con
-la lista dei file al Coordinatore; B dopo #2251 in `main`; D al taglio
-nativo.
+Parte 0 chiusa (domande 1–5b, testi T1–T11 e W1–W14, ADR-0483); A in `main`
+(#2397). Il prossimo passo è **B**, in una sessione nuova (quella della
+parte 0 e di A è archiviata dal 2026-12-23):
+
+1. controllare che #2251 (TASK-600 D) sia in `main`: il 2026-12-23 è ancora
+   una bozza, e prima B non parte;
+2. scrivere al Coordinatore «WorkoutScreen?» e aspettare la conferma;
+3. seguire la lista dei file approvata e le condizioni in «File toccati».
+
+C dopo il passo 54 sul server, la prova dell'utente e il suo sì; D al
+taglio nativo.
 
 ## Cronologia
 

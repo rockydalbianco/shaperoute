@@ -1382,6 +1382,13 @@ rallenterebbero lo scorrimento sui telefoni vecchi. Scartato: tutti in
 movimento (scatti nelle liste lunghe); animazione solo al tocco (l'utente
 vuole vederli subito).
 
+**Aggiornamento 2026-12-22 (TASK-620 parte C, scelta dell'utente)**: i
+livelli nuovi non stanno più sul post, né nel riepilogo del Feed né nella
+scheda (restano sul profilo); la pagina di una foto è alta quanto la foto
+(al massimo 4:5, almeno 3:4 della larghezza) e le pagine seguono l'altezza
+di quella mostrata. Il modo (altezza che segue la pagina) è deciso
+dall'agente su delega dell'utente.
+
 ## ADR-0473 — Le uscite di gruppo che si ripetono: una regola e le date vere, nel fuso di chi crea
 
 **Stato**: Accettata · 2026-12-16 · TASK-610 (proposta il 2026-12-12). Numero dal Coordinatore

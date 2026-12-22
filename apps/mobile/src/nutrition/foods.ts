@@ -9,8 +9,14 @@
  * kept when known and not shown yet.
  */
 
-/** Where a food's numbers come from: the table inside the app, or the user. */
-export type FoodSource = "table" | "own";
+/**
+ * Where a food's numbers come from: the table inside the app, or the user.
+ * «quick» is a «Quick add» (TASK-629): the numbers the user wrote for a
+ * whole plate, kept in the «100 g» fields with a portion of 100 g, so the
+ * portion holds just what was written. It is never one of the user's own
+ * foods and the search never finds it.
+ */
+export type FoodSource = "table" | "own" | "quick";
 
 export type Food = {
   /** Its name among the foods: the table's own, or «own-12» for the user's. */
@@ -37,6 +43,13 @@ export type Food = {
 export const KCAL_PER_100G = { min: 0, max: 900 } as const;
 export const GRAMS_PER_100G = { min: 0, max: 100 } as const;
 export const FOOD_NAME_MAX = 60;
+
+/** A «Quick add» (TASK-629): the whole plate, in whole numbers. */
+export const QUICK_KCAL = { min: 1, max: 5000 } as const;
+export const QUICK_GRAMS = { min: 0, max: 500 } as const;
+
+/** The start of a «Quick add»'s key; the name follows, in lower case. */
+export const QUICK_KEY = "quick:";
 
 function within(value: unknown, range: { min: number; max: number }): number | null {
   return typeof value === "number" &&
@@ -76,6 +89,37 @@ function isSource(value: unknown): value is FoodSource {
   return value === "table" || value === "own";
 }
 
+function wholeWithin(
+  value: unknown,
+  range: { min: number; max: number },
+): number | null {
+  const kept = within(value, range);
+  return kept !== null && Number.isInteger(kept) ? kept : null;
+}
+
+/** A «Quick add» as it was kept: its name may be empty (none written). */
+function quickFoodFrom(raw: Record<string, unknown>): Food | null {
+  const name = raw.name === "" ? "" : foodName(raw.name);
+  const kcal = wholeWithin(raw.kcalPer100g, QUICK_KCAL);
+  if (
+    typeof raw.key !== "string" ||
+    !raw.key.startsWith(QUICK_KEY) ||
+    name === null ||
+    kcal === null
+  ) {
+    return null;
+  }
+  return {
+    key: raw.key,
+    name,
+    kcalPer100g: kcal,
+    proteinPer100g: wholeWithin(raw.proteinPer100g, QUICK_GRAMS),
+    carbsPer100g: wholeWithin(raw.carbsPer100g, QUICK_GRAMS),
+    fatPer100g: wholeWithin(raw.fatPer100g, QUICK_GRAMS),
+    source: "quick",
+  };
+}
+
 /** What of `data` is a food; null without a key, a name, its calories or
  * where it comes from. A nutrient that does not read is left unknown. */
 export function foodFrom(data: unknown): Food | null {
@@ -83,6 +127,9 @@ export function foodFrom(data: unknown): Food | null {
     return null;
   }
   const raw = data as Record<string, unknown>;
+  if (raw.source === "quick") {
+    return quickFoodFrom(raw);
+  }
   const name = foodName(raw.name);
   const kcal = within(raw.kcalPer100g, KCAL_PER_100G);
   if (

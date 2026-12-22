@@ -5663,4 +5663,24 @@ export const ES: Table = {
   "Mark as training day": "Marcar como día de entrenamiento",
   "Mark as rest day": "Marcar como día de descanso",
   // end of TASK-647
+  // TASK-629: «Quick add», calories without a food in the diary (texts approved 2026-12-21)
+  "Quick add": "Adición rápida",
+  "Just the calories, no food or grams": "Solo las calorías, sin alimento ni gramos",
+  "Name (optional)": "Nombre (opcional)",
+  "Calories (kcal)": "Calorías (kcal)",
+  "Protein (g)": "Proteínas (g)",
+  "Carbs (g)": "Carbohidratos (g)",
+  "Fat (g)": "Grasas (g)",
+  "Optional. They count in protein, carbs and fat only if you write all three.":
+    "Opcionales. Cuentan en proteínas, carbohidratos y grasas solo si escribes los tres.",
+  "Add {name}, {kcal}": "Añadir {name}, {kcal}",
+  // end of TASK-629
+  // TASK-639 A: «My takeoffs», the star on a takeoff's card,
+  // src/takeoffs/MyTakeoffStar.tsx, TakeoffSheet.tsx (texts approved 2026-12-22)
+  "Add to my takeoffs": "Añadir a mis despegues",
+  "Remove from my takeoffs": "Quitar de mis despegues",
+  "You can keep up to 10 takeoffs.": "Puedes guardar hasta 10 despegues.",
+  "This takeoff is no longer on OpenStreetMap.":
+    "Este despegue ya no está en OpenStreetMap.",
+  // end of TASK-639 A
 };

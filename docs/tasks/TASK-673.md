@@ -695,13 +695,29 @@ Regole di calcolo che ne vengono (decise dall'agente, in ADR-0491):
 
 ### Parte A1 — dove siamo (2026-12-23)
 
-**PR #2492, in bozza** (`feat/TASK-673-a1-cycle-log`): solo file nuovi
-in `apps/mobile/src/cycle/`, nessuno schermo, tutto spento; nulla fuori
-dalla cartella li importa. Manca **la riga in
-`account/phoneOwners.ts`**, al turno (dopo 655, #2484):
-`forgetCycleOf(owner)` dentro `forgetPhoneDataOf`, con un test nuovo
-`account/phoneOwnersCycle.test.ts`. Poi «pronta». `CYCLE_ON` non si
-accende senza.
+**PR #2492** (`feat/TASK-673-a1-cycle-log`), completa dal commit
+`3285f43b`: file nuovi in `apps/mobile/src/cycle/`, nessuno schermo,
+tutto spento, più **la riga in `account/phoneOwners.ts`** scritta al
+turno del Coordinatore (dopo 674 A, #2486, con un solo merge di `main`):
+`forgetCycleOf(owner)` dentro `forgetPhoneDataOf`. «Pronta» al verde; il
+merge lo fa il Coordinatore.
+
+**L'account** (la riga P2 della privacy approvata): uscendo
+dall'account **non si cancella niente**, i dati restano sul telefono
+legati a quell'account e un altro account non li vede; si cancellano
+solo con «Delete all my cycle data» o cancellando l'account. Prove in
+`account/phoneOwnersCycle.test.ts`: esco → niente mostrato, niente
+cancellato; entra un altro account → sezione spenta e vuota; rientro →
+i giorni ci sono; account cancellato (entrato o no) → i quattro file
+(registro, impostazioni, le due copie) via dal disco; un numero che
+torna come un'altra persona (`claimPhoneData`) → non trova niente.
+
+**Nessuna riga in `startupModules.ts` per A1** (d'accordo il
+Coordinatore): registro e impostazioni ascoltano il cambio di account
+solo per buttare ciò che loro stessi hanno letto; non impostano
+promemoria e non cancellano niente all'uscita. Prova in
+`cycle/cycleLateLoad.test.ts`: moduli caricati solo dopo il cambio di
+account, come con gli «inline requires» di Metro.
 
 **Cosa c'è** (i nomi veri):
 - `cycleSwitch.ts` — `CYCLE_ON`, `FERTILE_DAYS_ON`, spenti.
@@ -757,7 +773,15 @@ non si è lasciato leggere (la pagina dell'editore ferma i programmi).
 - `deleteAllCycleData()` toglie anche le impostazioni: la sezione torna
   spenta e l'avviso da rivedere. Torna `false` se il telefono rifiuta:
   per quel caso non c'è un testo approvato (domanda all'utente in A2).
-- A4: il promemoria due giorni prima di `next.day` (o `next.from`).
+- A4: il promemoria due giorni prima di `next.day` (o `next.from`). Il
+  suo modulo programma notifiche e segue account e lingua: va importato
+  in `src/startupModules.ts`, **chiedendo il turno al Coordinatore**, con
+  una prova come `__tests__/startupMeasures.test.ts` di 674 A (uscire
+  senza aver mai aperto la pagina toglie il promemoria).
+- Misure mensili (TASK-674): la domanda «le misure si fermano?» è
+  `measuresPaused()` in `body/measureMonthOn.ts`, scritta da 674 A.
+  Chi segna una gravidanza (TASK-686) risponde lì: non se ne scrive una
+  seconda.
 - A5: escludere `phone-only/` (iOS: la cartella segnata come esclusa
   dal backup; Android: `domain="file"`, `path="phone-only/"`). La
   cartella nasce alla prima scrittura. I giorni letti da Salute entrano

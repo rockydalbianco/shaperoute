@@ -153,9 +153,17 @@ export function BasketPlay({
   );
 }
 
-/** The three keys one over the other; on a card too low, side by side. */
-const KEYS_TALL = MIN_TAP_SIZE * 3 + space.sm * 2;
-const PADDING = space.md * 2 + space.sm;
+/** How the card fits: the three keys one over the other; with less room
+ * side by side, the score still large; with little, the score small too. */
+type Fit = "tall" | "row" | "low";
+
+const TALL = heightWith(POINT_BOX) + MIN_TAP_SIZE * 3 + space.md * 2 + space.sm * 3;
+const ROW = heightWith(POINT_BOX) + MIN_TAP_SIZE + space.sm * 3;
+const LOW = heightWith(LOW_POINT_BOX) + MIN_TAP_SIZE + space.sm * 3;
+
+function fitOf(height: number): Fit {
+  return height >= TALL ? "tall" : height >= ROW ? "row" : "low";
+}
 
 function PointsCard({
   scoreOf,
@@ -166,36 +174,32 @@ function PointsCard({
   closed: boolean;
   onPoints: (side: Side, value: number) => void;
 }) {
-  const [low, setLow] = useState(false);
+  const [fit, setFit] = useState<Fit>("tall");
   return (
     <View
       style={[styles.card, closed && styles.off]}
-      onLayout={(event) =>
-        setLow(
-          event.nativeEvent.layout.height < heightWith(POINT_BOX) + KEYS_TALL + PADDING,
-        )
-      }
+      onLayout={(event) => setFit(fitOf(event.nativeEvent.layout.height))}
       testID="play-card"
     >
       {SIDES.map((side) => {
         const us = side === "us";
         return (
           <View key={side} style={[styles.half, us ? styles.us : styles.them]}>
-            <View style={styles.halfIn}>
+            <View style={[styles.halfIn, fit !== "tall" && styles.rowIn]}>
               <View
                 style={styles.points}
                 accessible
                 accessibilityLabel={`${t(SIDE_LABELS[side])}: ${scoreOf(side)}`}
               >
-                <SidePoints side={side} points={scoreOf(side)} low={low} />
+                <SidePoints side={side} points={scoreOf(side)} low={fit === "low"} />
               </View>
-              <View style={[styles.keys, low && styles.lowKeys]}>
+              <View style={[styles.keys, fit !== "tall" && styles.rowKeys]}>
                 {WORTH.map((value) => (
                   <Pressable
                     key={value}
                     style={({ pressed }) => [
                       styles.key,
-                      us ? styles.usKey : styles.themKey,
+                      !us && styles.themKey,
                       pressed && styles.pressed,
                     ]}
                     disabled={closed}
@@ -204,6 +208,7 @@ function PointsCard({
                     accessibilityLabel={`${t(SIDE_LABELS[side])} +${value}`}
                     accessibilityState={{ disabled: closed }}
                   >
+                    {us && <View style={styles.shade} />}
                     <Text
                       style={[styles.keyText, us && styles.usText]}
                       maxFontSizeMultiplier={PLAY_TEXT_GROWS}
@@ -224,7 +229,7 @@ function PointsCard({
 const styles = StyleSheet.create({
   card: {
     flexGrow: 1,
-    minHeight: heightWith(LOW_POINT_BOX) + MIN_TAP_SIZE + PADDING,
+    minHeight: LOW,
     flexDirection: "row",
     overflow: "hidden",
     borderRadius: radius.card,
@@ -237,6 +242,9 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFill,
     gap: space.sm,
     padding: space.md,
+  },
+  rowIn: {
+    padding: space.sm,
   },
   us: {
     backgroundColor: color.accent,
@@ -251,7 +259,7 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: space.sm,
   },
-  lowKeys: {
+  rowKeys: {
     flexDirection: "row",
     gap: space.xs,
   },
@@ -262,10 +270,12 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderRadius: radius.lg,
   },
-  // A line around, not a darker yellow: the score stays the one shape.
-  usKey: {
-    borderWidth: 1.5,
-    borderColor: color.onAccent,
+  // The yellow a little darker, as in the sketch the user approved.
+  shade: {
+    ...StyleSheet.absoluteFill,
+    borderRadius: radius.lg,
+    backgroundColor: color.onAccent,
+    opacity: 0.09,
   },
   themKey: {
     backgroundColor: color.background,

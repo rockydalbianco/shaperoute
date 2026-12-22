@@ -6,6 +6,7 @@
  * kept before opens with all it had.
  */
 import { fireEvent, render, screen } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 
 import { setCurrentOwner } from "../../account/currentOwner";
 import type { Track } from "../../navigation/trackRecorder";
@@ -223,4 +224,21 @@ test("indoors the same screen; with the switch off, the cards of before", async 
   await render(card());
   expect(screen.getByTestId("run-card")).toBeOnTheScreen();
   expect(screen.getByTestId("basket-live")).toBeOnTheScreen();
+});
+
+test("with less room the score stays large first, then all fits smaller", async () => {
+  saveCourtMatch(basketTeamPoints(basketPlayWhistle(match(), at(0)), "us", 2));
+  await render(card());
+  const size = () =>
+    StyleSheet.flatten(screen.getAllByText("2")[0].props.style).fontSize as number;
+  const wide = size();
+  const layout = (height: number) =>
+    fireEvent(screen.getByTestId("play-card"), "layout", {
+      nativeEvent: { layout: { x: 0, y: 0, width: 320, height } },
+    });
+  await layout(248);
+  expect(size()).toBe(wide);
+  await layout(150);
+  expect(size()).toBeLessThan(wide);
+  expect(screen.getByLabelText("Us +3")).toBeEnabled();
 });

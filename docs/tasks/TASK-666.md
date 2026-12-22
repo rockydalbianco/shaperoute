@@ -121,6 +121,13 @@ delle tavole sono d'esempio.
      aveva scelto la barra senza colore; da rivedere nel simulatore prima
      dell'accensione, come allora.
 
+5. **«Share profile»** (2026-12-23; il tasto della tavola 3, che nell'app
+   non esiste: una funzione nuova con una parola nuova in cinque lingue).
+   Domanda: «Rimando «Share profile» a dopo il nuovo aspetto, come lavoro
+   a sé?». **Risposta: «Sì, rimanda».** L'altra risposta offerta era
+   «Fallo adesso». Non entra in TASK-666: è un task suo dopo l'accensione
+   (vedi «Dopo»).
+
 Ancora da chiedere, una alla volta, ognuna quando arriva la sua parte:
 
 2. **Il selettore del Profilo** («Week / Activities / Drawings / Badges»
@@ -433,8 +440,9 @@ activities» e i tre contatori di `social/FollowLists.tsx` (non toccato)
 sono gialli; il cuore di «Favorites» resta rosso. Restavano due cose: i
 **totali** (l'unico numero sottile rimasto nell'app) e **«Edit
 profile»**. «Share profile» **non esiste nell'app**: è una funzione nuova
-con una parola nuova in cinque lingue, quindi una scelta dell'utente
-(scelta 2, insieme al selettore della tavola 3), non in questa parte.
+con una parola nuova in cinque lingue, quindi una scelta dell'utente,
+non in questa parte: l'utente l'ha rimandata a dopo il nuovo aspetto
+(scelta 5, 2026-12-23).
 
 **Scritta**: PR #2454 (ramo `feat/TASK-666-e-profile`, 68535b24), il
 2026-12-23, lista approvata dal Coordinatore. Cinque file: nuovi
@@ -557,6 +565,10 @@ tolgono quando si toglie l'interruttore.
   numero dal Coordinatore).
 - I token `section.*` e `hue.orange/blue`, una volta acceso e passato un
   rilascio, si possono togliere (un task di pulizia a sé).
+- **«Share profile»** (scelta 5 dell'utente, 2026-12-23): un lavoro a sé
+  dopo l'accensione, col suo task (numero dal Coordinatore) e la sua
+  parte 0: cosa si condivide (il link al profilo pubblico, una scheda
+  immagine), dove sta il tasto, la parola nelle cinque lingue.
 
 ## Esito
 

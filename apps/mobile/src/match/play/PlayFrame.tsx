@@ -196,7 +196,11 @@ export function PlayUndo({
 export type PlayTap = {
   key: string;
   label: string;
-  icon: ImageSourcePropType;
+  /** What a screen reader says, where the label is short. */
+  spoken?: string;
+  /** A line sign, or without one a few characters: «+2». */
+  icon?: ImageSourcePropType;
+  sign?: string;
   count: number;
   /** A colour of its own: the cards. */
   tint?: string;
@@ -223,13 +227,19 @@ export function PlayTaps({ taps, disabled }: { taps: PlayTap[]; disabled: boolea
             onPress={tap.onPress}
             disabled={off}
             accessibilityRole="button"
-            accessibilityLabel={`${tap.label}: ${tap.count}`}
+            accessibilityLabel={`${tap.spoken ?? tap.label}: ${tap.count}`}
             accessibilityState={{ disabled: off }}
           >
-            <Image
-              source={tap.icon}
-              style={[styles.icon, tap.tint !== undefined && { tintColor: tap.tint }]}
-            />
+            {tap.icon === undefined ? (
+              <Text style={styles.tapSign} allowFontScaling={false}>
+                {tap.sign}
+              </Text>
+            ) : (
+              <Image
+                source={tap.icon}
+                style={[styles.icon, tap.tint !== undefined && { tintColor: tap.tint }]}
+              />
+            )}
             <Text
               style={styles.tapText}
               maxFontSizeMultiplier={PLAY_TEXT_GROWS}
@@ -464,6 +474,13 @@ const styles = StyleSheet.create({
   tapLine: {
     borderLeftWidth: StyleSheet.hairlineWidth,
     borderLeftColor: color.border,
+  },
+  tapSign: {
+    height: fontSize.heading,
+    lineHeight: fontSize.heading,
+    color: color.text,
+    fontSize: fontSize.input,
+    fontWeight: fontWeight.bold,
   },
   tapText: {
     color: color.textMuted,

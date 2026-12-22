@@ -80,7 +80,7 @@ async function outing() {
   return hook;
 }
 
-test.each(["tennis", "padel", "football", "futsal"] as Sport[])(
+test.each(["tennis", "padel", "football", "futsal", "basketball"] as Sport[])(
   "%s: no pause by standing still, no kilometre said",
   async (sport) => {
     mockSport = sport;
@@ -123,7 +123,7 @@ test.each([
   ["running", true],
   ["football", false],
   ["futsal", false],
-  ["basketball", true],
+  ["basketball", false],
 ] as [Sport, boolean][])(
   "%s with the switch %s: the pause and the voice as before",
   async (sport, on) => {

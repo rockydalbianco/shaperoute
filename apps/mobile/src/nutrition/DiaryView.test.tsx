@@ -27,7 +27,8 @@ import { stripHeights } from "./WeekStrip";
 // once. What moves is tried in CountUp.test.tsx and Ring.test.tsx.
 jest.mock("../ui/useReduceMotion", () => ({ useReduceMotion: () => true }));
 
-// «Quick add» (TASK-629) is off in the app: the tests that say so turn it on.
+// «Quick add» (TASK-629) starts off here: the tests that say so turn it on, so
+// the diary is tried both with and without it.
 let mockQuickAddOn = false;
 jest.mock("./quickAddOn", () => ({
   get QUICK_ADD_ON() {

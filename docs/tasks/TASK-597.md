@@ -763,4 +763,37 @@ dopo che il contatto è stato tolto; `_OVER_THE_CAP` senza indice su
 della `0123` diventano in attesa: controllarlo sui database del
 simulatore prima dell'accensione.
 
+### Note della seconda rilettura di #2398 (A3b, 2026-12-23)
+
+Rilettura indipendente a `055b1f88`: nessuna posizione arriva a chi non
+deve vederla dopo la scadenza; un bloccante, corretto in #2398: un
+avviso che parte subito dopo la scadenza della live (il caso normale:
+«Sto bene» e «+30 min» si fermano a `expires_at`, il giro chiede lì e
+avvisa `ANSWER_WITHIN` dopo) non aveva posizione. Ora una live con
+controllo ancora in attesa (`armed`, `asking`) resta viva
+`CHECKIN_GRACE` (15 minuti) dopo la fine, solo per il telefono e la
+pulizia; chi guarda la vede scaduta. In #2398 anche: una nuova
+registrazione chiude la live tenuta per i contatti; la tessera in chat
+senza `updated_at` a live fermata o scaduta; la finestra dei contatti
+esclusa in SQL a live finita o fermata; oltre `MAX_POINTS` vanno via i
+punti più vecchi.
+
+**Condizioni dell'accensione** (PR a parte, prima di `SWITCHED_ON`):
+
+1. **«Mandato» solo se mandato.** `deliver()` risponde «mandato» anche
+   quando non c'era nessuno a cui mandare (push spente, nessun token):
+   se è l'unico contatto, l'avviso risulta partito e non è arrivato a
+   nessuno. È la più grave: **non si accende senza**. Va contato come
+   non arrivato (`told_at` vuoto, nuovo tentativo, e il proprietario lo
+   sa), come già fa `_ask_left` per «Tutto ok?».
+2. **Togliere un contatto toglie la live.** Chi è tolto dai contatti
+   dopo l'avviso non deve più vedere la posizione (per chi è su MuW
+   oggi la perde solo se rifiuta o blocca). Per il contatto via email,
+   documentare fin quando vale il suo link (oggi: fino a «Sto bene»,
+   «Sono arrivato», alla fine della live o alle 24 ore).
+
+Da ricordare (esistente prima di #2398, segnalato al Coordinatore):
+«Sto bene» in `asking` dopo la scadenza della live riporta `back_by` a
+`expires_at`, già passata: il giro richiede subito e avvisa lo stesso.
+
 ## Esito

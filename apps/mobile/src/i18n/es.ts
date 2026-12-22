@@ -5507,6 +5507,15 @@ export const ES: Table = {
   "Sunset {time}": "Puesta de sol {time}",
   "Civil dusk {time}": "Fin del crepúsculo {time}",
   // end of TASK-622 A
+  // TASK-659 B: the flight note (texts approved 2026-12-23)
+  "Flight note": "Nota del vuelo",
+  "Add a note": "Añadir una nota",
+  "Conditions, exercises, anything to remember":
+    "Condiciones, ejercicios, lo que quieras recordar",
+  "Only you see this note. Kept on this phone only.":
+    "Solo tú ves esta nota. Guardada solo en este teléfono.",
+  "Your flight notes are in the file.": "Las notas de tus vuelos están en el archivo.",
+  // end of TASK-659 B
   // TASK-623 A: the plates per side of the barbell (texts approved 2026-12-18)
   "Per side: {plates}": "Por lado: {plates}",
   "Just the bar": "Solo la barra",
@@ -5577,6 +5586,21 @@ export const ES: Table = {
   "Cheer sent": "Ánimo enviado",
   "You can cheer again in {minutes} min": "Podrás volver a animar en {minutes} min",
   // end of TASK-592 E1
+  // TASK-610 B2: the outings of a group that repeat
+  Repeats: "Se repite",
+  "Every {weekday} · {time}": "Cada {weekday} · {time}",
+  "Every other {weekday} · {time}": "Un {weekday} sí y otro no · {time}",
+  "Only this date": "Solo esta fecha",
+  "This and the next dates": "Esta y las siguientes",
+  "Which dates?": "¿Qué fechas?",
+  "Stop repeating": "Dejar de repetir",
+  "Stop repeating {title}? The next dates are cancelled and whoever is going is told.":
+    "¿Dejar de repetir {title}? Las próximas fechas se cancelan y se avisa a quien va.",
+  "You can have 3 repeating outings at most.":
+    "Puedes tener como máximo 3 salidas que se repiten.",
+  "A group can have 5 repeating outings at most.":
+    "Un grupo puede tener como máximo 5 salidas que se repiten.",
+  // end of TASK-610 B2
   // TASK-628: src/air/preflight.ts, PreflightRow.tsx, PreflightSheet.tsx
   "Pre-flight check": "Revisión prevuelo",
   "Your own list. MuW does not check your gear.":
@@ -5616,6 +5640,17 @@ export const ES: Table = {
   "{meal}: same as yesterday": "{meal}: como ayer",
   "{meal}: same as the day before": "{meal}: como el día anterior",
   // end of TASK-614
+  // src/nutrition/DiarySendSheet.tsx (TASK-648 A)
+  "Send to my dietitian": "Enviar a mi dietista",
+  "Last week": "Semana pasada",
+  Meal: "Comida",
+  "Food@@csv": "Alimento",
+  Amount: "Cantidad",
+  "A CSV file with your diary, water and weight, day by day. You choose who gets it: MuW never sees it.":
+    "Un archivo CSV con tu diario, el agua y el peso, día a día. Tú eliges a quién enviarlo: MuW nunca lo ve.",
+  "Nothing to send: your diary is empty for these days.":
+    "Nada que enviar: tu diario está vacío en estos días.",
+  // end of TASK-648 A
   // TASK-552 G5: the badges of golf (the user's yes of 2026-12-16)
   "First par": "Primer par",
   "First birdie": "Primer birdie",
@@ -5670,6 +5705,10 @@ export const ES: Table = {
   "Slow motion": "Cámara lenta",
   Enlarge: "Ampliar",
   // end of TASK-636 A
+  // TASK-636 B: the two new sections of the guide (titles approved 2026-12-21)
+  Tips: "Consejos",
+  "Make it easier": "Más fácil",
+  // end of TASK-636 B
   // TASK-624 B: the body measurements on the weight page (approved 2026-12-18)
   Measurements: "Medidas",
   "Waist@@measure": "Cintura",
@@ -5707,6 +5746,9 @@ export const ES: Table = {
   "No alerts while you are active. At the end you see how many cheered you on.":
     "Sin avisos mientras haces deporte. Al final ves cuántas personas te han animado.",
   // end of TASK-592 E2
+  // TASK-592 E3: the «started» bell on a followed profile (approved 2026-12-20)
+  "Notify me when they go live": "Avisarme cuando empiece en directo",
+  // end of TASK-592 E3
   // TASK-647
   "On training days": "Los días de entrenamiento",
   "Optional. Your own number for days with a workout or another activity; walks don't count. MuW never suggests one.":
@@ -5731,6 +5773,10 @@ export const ES: Table = {
     "Opcionales. Cuentan en proteínas, carbohidratos y grasas solo si escribes los tres.",
   "Add {name}, {kcal}": "Añadir {name}, {kcal}",
   // end of TASK-629
+  // TASK-639 B: «My takeoffs», the row over the map of takeoffs,
+  // src/takeoffs/MyTakeoffsRow.tsx (text approved 2026-12-22)
+  "My takeoffs": "Mis despegues",
+  // end of TASK-639 B
   // TASK-639 A: «My takeoffs», the star on a takeoff's card,
   // src/takeoffs/MyTakeoffStar.tsx, TakeoffSheet.tsx (texts approved 2026-12-22)
   "Add to my takeoffs": "Añadir a mis despegues",

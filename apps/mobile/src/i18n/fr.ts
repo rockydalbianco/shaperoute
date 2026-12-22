@@ -5523,6 +5523,15 @@ export const FR: Table = {
   "Sunset {time}": "Coucher du soleil {time}",
   "Civil dusk {time}": "Fin du crépuscule {time}",
   // end of TASK-622 A
+  // TASK-659 B: the flight note (texts approved 2026-12-23)
+  "Flight note": "Note de vol",
+  "Add a note": "Ajouter une note",
+  "Conditions, exercises, anything to remember":
+    "Conditions, exercices, tout ce qui compte",
+  "Only you see this note. Kept on this phone only.":
+    "Cette note n'est visible que par toi. Gardée uniquement sur ce téléphone.",
+  "Your flight notes are in the file.": "Les notes de tes vols sont dans le fichier.",
+  // end of TASK-659 B
   // TASK-623 A: the plates per side of the barbell (texts approved 2026-12-18)
   "Per side: {plates}": "Par côté : {plates}",
   "Just the bar": "Juste la barre",
@@ -5593,6 +5602,21 @@ export const FR: Table = {
   "You can cheer again in {minutes} min":
     "Tu pourras encourager à nouveau dans {minutes} min",
   // end of TASK-592 E1
+  // TASK-610 B2: the outings of a group that repeat
+  Repeats: "Répétition",
+  "Every {weekday} · {time}": "Chaque {weekday} · {time}",
+  "Every other {weekday} · {time}": "Un {weekday} sur deux · {time}",
+  "Only this date": "Seulement cette date",
+  "This and the next dates": "Celle-ci et les suivantes",
+  "Which dates?": "Quelles dates ?",
+  "Stop repeating": "Ne plus répéter",
+  "Stop repeating {title}? The next dates are cancelled and whoever is going is told.":
+    "Ne plus répéter {title} ? Les prochaines dates sont annulées et les participants sont prévenus.",
+  "You can have 3 repeating outings at most.":
+    "Tu peux avoir au plus 3 sorties répétées.",
+  "A group can have 5 repeating outings at most.":
+    "Un groupe peut avoir au plus 5 sorties répétées.",
+  // end of TASK-610 B2
   // TASK-628: src/air/preflight.ts, PreflightRow.tsx, PreflightSheet.tsx
   "Pre-flight check": "Vérifications prévol",
   "Your own list. MuW does not check your gear.":
@@ -5630,6 +5654,17 @@ export const FR: Table = {
   "{meal}: same as yesterday": "{meal} : comme hier",
   "{meal}: same as the day before": "{meal} : comme la veille",
   // end of TASK-614
+  // src/nutrition/DiarySendSheet.tsx (TASK-648 A)
+  "Send to my dietitian": "Envoyer à mon diététicien",
+  "Last week": "Semaine dernière",
+  Meal: "Repas",
+  "Food@@csv": "Aliment",
+  Amount: "Quantité",
+  "A CSV file with your diary, water and weight, day by day. You choose who gets it: MuW never sees it.":
+    "Un fichier CSV avec ton journal, l'eau et le poids, jour par jour. Tu choisis à qui l'envoyer : MuW ne le voit jamais.",
+  "Nothing to send: your diary is empty for these days.":
+    "Rien à envoyer : ton journal est vide pour ces jours.",
+  // end of TASK-648 A
   // TASK-552 G5: the badges of golf (the user's yes of 2026-12-16)
   "First par": "Premier par",
   "First birdie": "Premier birdie",
@@ -5684,6 +5719,10 @@ export const FR: Table = {
   "Slow motion": "Ralenti",
   Enlarge: "Agrandir",
   // end of TASK-636 A
+  // TASK-636 B: the two new sections of the guide (titles approved 2026-12-21)
+  Tips: "Conseils",
+  "Make it easier": "Plus facile",
+  // end of TASK-636 B
   // TASK-624 B: the body measurements on the weight page (approved 2026-12-18)
   Measurements: "Mensurations",
   "Waist@@measure": "Tour de taille",
@@ -5721,6 +5760,9 @@ export const FR: Table = {
   "No alerts while you are active. At the end you see how many cheered you on.":
     "Aucune alerte pendant ton activité. À la fin, tu vois combien de personnes t'ont encouragé.",
   // end of TASK-592 E2
+  // TASK-592 E3: the «started» bell on a followed profile (approved 2026-12-20)
+  "Notify me when they go live": "Me prévenir quand la personne est en direct",
+  // end of TASK-592 E3
   // TASK-647
   "On training days": "Les jours d'entraînement",
   "Optional. Your own number for days with a workout or another activity; walks don't count. MuW never suggests one.":
@@ -5745,6 +5787,10 @@ export const FR: Table = {
     "Facultatifs. Ils comptent dans les protéines, glucides et lipides seulement si tu remplis les trois.",
   "Add {name}, {kcal}": "Ajouter {name}, {kcal}",
   // end of TASK-629
+  // TASK-639 B: «My takeoffs», the row over the map of takeoffs,
+  // src/takeoffs/MyTakeoffsRow.tsx (text approved 2026-12-22)
+  "My takeoffs": "Mes décos",
+  // end of TASK-639 B
   // TASK-639 A: «My takeoffs», the star on a takeoff's card,
   // src/takeoffs/MyTakeoffStar.tsx, TakeoffSheet.tsx (texts approved 2026-12-22)
   "Add to my takeoffs": "Ajouter à mes décos",

@@ -279,7 +279,11 @@ test("without a route: sport, meeting point on the map, «Destination»", async 
   );
   // No meeting point yet: nothing goes, and the words say so.
   expect(publish().props.accessibilityState.disabled).toBe(true);
-  expect(StyleSheet.flatten(screen.getByText("Publish").props.style).opacity).toBe(0.5);
+  // The button dims, the words with it and not once more (TASK-675).
+  expect(StyleSheet.flatten(publish().props.style).opacity).toBeCloseTo(0.5, 5);
+  expect(
+    StyleSheet.flatten(screen.getByText("Publish").props.style).opacity,
+  ).toBeUndefined();
   await fireEvent.press(screen.getByTestId("group-run-meeting-point"));
   expect(screen.getByTestId("meeting-point-map")).toBeTruthy();
   await fireEvent(screen.getByTestId("map"), "message", {

@@ -1,9 +1,7 @@
 # TASK-614 — «Recenti» e «Come ieri» nel diario di «Nutrition»
 
-**Stato**: In corso · parte 0 chiusa il 2026-12-16 (tre scelte e i testi
-approvati dall'utente, qui sotto); A in bozza #2329 senza le chiavi i18n;
-prossimo: il turno i18n (dopo H2b → G4 → 615), le foto dal simulatore a
-turno, poi «pronta»
+**Stato**: Done · 2026-12-21 · #2329 in `main` (27e7a88f), uscito con
+l'OTA 47; resta solo la prova dell'utente sul telefono (qui sotto, «Esito»)
 **Fase**: 5 · **Branch**: `docs/TASK-614-part-0` (spinto senza PR, nel
 lotto del Coordinatore); il codice in `feat/TASK-614-a-recent-foods`
 **ADR**: nessuno nuovo: è una parte del diario di ADR-0397 e ne segue le
@@ -175,10 +173,34 @@ apps/mobile/src/i18n/it.ts, de.ts, fr.ts, es.ts   (al turno della coda)
   «Come ieri» senza doppioni e senza acqua né foto (rispettata: solo su un
   pasto vuoto, solo le porzioni); recenti per account (segnalato al
   Coordinatore: il diario è del telefono per ADR-0397 precisazione 3, i
-  recenti non mostrano niente più del diario); guardie dei testi verdi.
+  recenti non mostrano niente più del diario; il Coordinatore l'ha
+  ritirata lo stesso giorno); guardie dei testi verdi.
 - 2026-12-16: bozza #2329 (c74d16b1). Test toccati, guardie, tsc, eslint
   e prettier verdi in locale; `tables.test.ts` aspetta le chiavi.
+- 2026-12-17…21: chiavi i18n al turno (681fd332); `main` unito più volte
+  per i blocchi i18n degli altri task (tenuti tutti, 614 per ultimo).
+- 2026-12-21: foto dal simulatore (iPhone 17, turno del Coordinatore) in
+  `out/TASK-614/foto/`: «Recenti» it/en, «Come ieri» it/en, colazione dopo
+  il tocco. Approvate dall'utente («Sì, approvo»). Bozza tolta: #2329
+  pronta a 26d6a789. Restano il merge, l'OTA col sì dell'utente e la prova
+  sul telefono (un pasto vuoto il giorno dopo uno scritto: «Come ieri»;
+  «Aggiungi cibo» senza scrivere: «Recenti»).
+- 2026-12-21: #2329 in `main` (27e7a88f); l'OTA 47 del Coordinatore parte
+  da quel commit (col sì dell'utente).
 
 ## Esito
 
-*(a fine task)*
+Fatto: «Recenti» in «Add food» e «Come ieri» sul pasto vuoto, solo app,
+#2329, uscito con l'OTA 47. Resta la prova dell'utente sul telefono:
+
+1. Un giorno con almeno un pasto scritto; il giorno dopo apri «Nutrition»:
+   sul pasto vuoto c'è «Come ieri»; un tocco copia i cibi con i loro grammi
+   e il bottone sparisce.
+2. «Aggiungi cibo» senza scrivere niente: sotto la ricerca c'è «Recenti»,
+   prima i cibi dello stesso pasto; un tocco aggiunge la porzione.
+3. Su un giorno passato il bottone dice «Come il giorno prima».
+
+**Prova sul telefono (2026-12-22)** — l'utente, sull'iPhone con l'OTA 47:
+«Add food» senza scrivere mostra i recenti con l'ultima porzione, un tocco
+li aggiunge, «Same as yesterday» copia il pasto di ieri. Esito: «Sì,
+funzionano». Nessun lavoro rimasto.

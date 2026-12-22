@@ -92,6 +92,41 @@ Questo file, la riga in `STATUS.md`, la riga in `INDEX.md`.
    (orecchio, tasca, scarpone), col rilevamento dell'orecchio acceso e
    spento, a schermo acceso e spento. I CSV vanno in `out/TASK-627/`.
 
+### Parte B — i calcoli per sport (spenti)
+
+Richiesta dell'utente del 2026-12-21: «procedi con lo sviluppo intanto per
+tutti gli sport menzionati». **PR #2382**
+(`feat/TASK-627-b-sport-metrics`, 52b0640b), da `main`, separata dalla
+bozza nativa: solo file nuovi in `apps/mobile/src/headphoneMotion/sports/`,
+TypeScript puro, nessuno li importa.
+
+- `signal.ts` strumenti comuni; `sample.ts` il tipo del campione (uguale a
+  quello del modulo della parte A).
+- `ski.ts` curve, inclinazione, simmetria, forza, salti; `run.ts` passi,
+  cadenza, oscillazione verticale (stima), simmetria; `bike.ts` testa
+  bassa, in piedi sui pedali, inclinazione in curva; `gym.ts` ripetizioni,
+  tempo, velocità di picco, calo di velocità; `yoga.ts` stabilità;
+  `paddle.ts` pagaiate; `paraglide.ts` virate, cerchi, forza, inclinazione.
+- **Soglie provvisorie** (`SKI`, `RUN`, `BIKE`, `GYM`, `YOGA`, `PADDLE`,
+  `PARAGLIDE`): i test girano su dati inventati. Cosa conta come curva,
+  passo, ripetizione o pagaiata, e quale segno è «sinistra», si tara sulle
+  registrazioni dell'utente (parte C, dopo la build di prova). Nessun
+  numero si mostra a qualcuno prima.
+
+### Parte C — tarare le soglie sulle registrazioni
+
+- **C1, gli strumenti: PR #2388 in `main`** (374a3128, 2026-12-21), solo file nuovi in `sports/`, spenti:
+  `csvSamples.ts` rilegge il CSV della schermata di prova, `report.ts` dà
+  per una registrazione il flusso e i numeri dei sette sport,
+  `recordings.test.ts` stampa il rapporto di ogni CSV in
+  `sports/__recordings__/` e nella cartella indicata da
+  `MUW_RECORDINGS_DIR` (senza file non fa nulla).
+- **C2, la taratura**: dopo la build di prova, con i CSV dell'utente.
+  Regola del Coordinatore: i CSV veri entrano nel repo solo con l'ok
+  dell'utente (detto nella sessione del task e inoltrato), piccoli, senza
+  posizione né orari assoluti; quelli grossi restano in `out/TASK-627/` e
+  si leggono con `MUW_RECORDINGS_DIR=out/TASK-627`.
+
 ### Dopo la prova
 
 Una pagina di esito in questo file («Cosa dice la prova») e **una domanda
@@ -174,12 +209,58 @@ Da non toccare senza il turno del Coordinatore: `app.config.ts`,
 - Apple Watch, Android, sensori esterni dedicati.
 - I sensori dell'iPhone stesso (possibile confronto, ma è un altro task).
 
+## La prova dell'utente (build di prova EAS 7e59e8d8, da 372d12e2)
+
+Build lanciata dal Coordinatore il 2026-12-22 col sì dell'utente (profilo
+preview, iOS). Passi dati all'utente:
+
+1. Installare la build; collegare gli AirPods (Pro, 3, 4 o Max) all'iPhone.
+2. MuW → Impostazioni → «Apps and devices» → in fondo «AirPods motion
+   (trial)». Se la riga non c'è: dirlo (il modulo non risulta disponibile).
+3. Al primo Start iOS chiede «Movimento e fitness»: consentire.
+4. Tre registrazioni di 2–3 minuti, ognuna: scegliere il posto, Start,
+   guardare che i «samples» salgano, Stop, «Share CSV» verso il Mac.
+   - **ear**: camminare, inclinare la testa 10 volte a destra e a
+     sinistra, 10 squat;
+   - **pocket**: un AirPod in tasca (l'altro nella custodia), camminare;
+   - **boot**: un AirPod nello scarpone (o in una scarpa), 10 inclinazioni
+     del piede a destra e a sinistra, qualche passo.
+5. Due prove in più, per pocket e boot: con «Rilevamento automatico
+   dell'orecchio» spento (Impostazioni → Bluetooth → AirPods), e a schermo
+   bloccato per un minuto durante la registrazione.
+6. Per ogni registrazione annotare: «samples a second» (attesi circa 25),
+   «Holes», e se in alto dice «Headphones: connected».
+
+I CSV vanno in `out/TASK-627/` sul Mac (non nel repo senza l'ok
+dell'utente). Poi parte C2.
+
+Finché dura la prova il Coordinatore pubblica gli aggiornamenti «preview»
+dal ramo della bozza unito a `main`: tenere il ramo allineato quando lo
+chiede. Taglio nativo chiesto dall'utente il 2026-12-22: #2378 sarà la
+prima PR nativa in `main` (dopo OTA 48 e passo 54); resta bozza finché il
+Coordinatore non lo scrive.
+
 ## Dove si riparte
 
 Parte 0 scritta il 2026-12-21. **Parte A = PR in bozza #2378**
 (`feat/TASK-627-a-airpods-motion-trial`, a432a490, 2026-12-21): modulo
 locale, riassunto, CSV, schermata di prova, riga in «Apps and devices»
 solo con `isPreview()` e modulo presente. Test dei file toccati verdi.
+
+**Stato della bozza #2378 (23394909, 2026-12-21)**: dentro c'è ora anche
+il testo del permesso (`app.json` + `locales/*.json`, al turno del
+Coordinatore) e, dopo una registrazione, la schermata elenca i numeri di
+ogni sport (`sports/report.ts`) con la scritta «provisional thresholds».
+Il punto 1 qui sotto è quindi fatto.
+
+**Compilazione Swift fatta il 2026-12-22**: `BUILD SUCCEEDED` del pod
+`HeadphoneMotion` (xcodebuild, simulatore arm64, Xcode 27) dalla bozza a
+23394909, in `/Volumes/T9/Progetti/tmp/TASK-627-compile`; l'autolinking
+prende il modulo da solo. Un avviso innocuo a
+`HeadphoneMotionModule.swift:53` (`weak self` dentro una chiusura che lo
+tiene già). Compilato il pod, non l'app intera. Il punto 2 qui sotto è
+quindi fatto; resta il sì dell'utente alla build EAS di prova, chiesto
+dal Coordinatore.
 
 Cosa manca, in ordine:
 
@@ -194,6 +275,10 @@ Cosa manca, in ordine:
 3. Build di prova sul telefono, poi le tre registrazioni dell'utente
    (orecchio, tasca, scarpone); CSV in `out/TASK-627/`.
 4. «Cosa dice la prova» qui sotto e la domanda all'utente.
+
+Parte B: PR #2382 in `main` (5e48838c, 2026-12-21), codice spento. Poi **parte C**:
+tarare le soglie sui CSV dell'utente (`out/TASK-627/`), e solo dopo la
+domanda su cosa mostrare.
 
 File in più rispetto alla lista: `src/headphoneMotion/testSamples.ts`
 (nuovo, il finto modulo dei test).

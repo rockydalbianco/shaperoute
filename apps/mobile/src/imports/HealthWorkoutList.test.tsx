@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 
 import type { HealthRoutes, RouteWorkout } from "../health/workoutRoutes";
 import type { FileTrack } from "./fileTrack";
@@ -67,6 +68,27 @@ test("it asks to read, then lists the workouts; the ones without a route in grey
       "Missing a workout? In the Health app, allow MuW to read workouts and workout routes.",
     ),
   ).toBeTruthy();
+});
+
+test("without a route the workout's words dim, the reason stays readable (TASK-675)", async () => {
+  await render(
+    <HealthWorkoutList routes={fake([COROS_RUN, GARMIN_RIDE])} onPick={jest.fn()} />,
+  );
+  await screen.findByText("Bike · Garmin Connect");
+  const light = (props: { style?: unknown }) =>
+    (StyleSheet.flatten(props.style as object) as { opacity?: number }).opacity ?? 1;
+  expect(light(screen.getByText("Bike · Garmin Connect").props)).toBe(0.5);
+  expect(light(screen.getByText(/30\.\d+ km$/).props)).toBe(0.5);
+  expect(light(screen.getByText("No route in Apple Health").props)).toBe(1);
+  // The row itself is whole: dimmed, it would take the reason with it.
+  const row = screen.getByTestId("health-workout-garmin");
+  expect(light(row.props)).toBe(1);
+  // For VoiceOver: still off, and named by all its words, the reason too.
+  expect(row.props.accessibilityState.disabled).toBe(true);
+  expect(row.props.accessibilityLabel).toBeUndefined();
+  expect(row).toHaveTextContent(/No route in Apple Health$/);
+  // One with a route keeps its full light.
+  expect(light(screen.getByText("Run · COROS").props)).toBe(1);
 });
 
 test("a workout with a route, tapped, gives its track", async () => {

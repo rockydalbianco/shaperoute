@@ -8,6 +8,7 @@ import { foodNameIn } from "./foodNames";
 import { kcalOf } from "./foods";
 import { kcalLabel } from "./MealCard";
 import type { Portion } from "./plan";
+import { isQuick } from "./quickAdd";
 
 type Props = {
   portions: readonly Portion[];
@@ -35,22 +36,28 @@ export function RecentFoods({ portions, language, onPortion }: Props) {
       {portions.map((portion) => {
         const name = foodNameIn(portion.food, language);
         const kcal = kcalLabel(kcalOf(portion.food, portion.grams));
+        // A «Quick add» (TASK-629) has no grams to show.
+        const quick = isQuick(portion.food);
         return (
           <Tap
             key={portion.food.key}
             style={styles.row}
             onPress={() => onPortion(portion)}
             accessibilityRole="button"
-            accessibilityLabel={t("Add {food}, {grams} g, {kcal}", {
-              food: name,
-              grams: String(portion.grams),
-              kcal,
-            })}
+            accessibilityLabel={
+              quick
+                ? t("Add {name}, {kcal}", { name, kcal })
+                : t("Add {food}, {grams} g, {kcal}", {
+                    food: name,
+                    grams: String(portion.grams),
+                    kcal,
+                  })
+            }
             testID={`add-food-recent-${portion.food.key}`}
           >
             <Text style={styles.name} numberOfLines={2}>
               {name}
-              <Text style={styles.muted}>{` · ${portion.grams} g`}</Text>
+              {!quick && <Text style={styles.muted}>{` · ${portion.grams} g`}</Text>}
             </Text>
             <Text style={styles.muted}>{kcal}</Text>
           </Tap>

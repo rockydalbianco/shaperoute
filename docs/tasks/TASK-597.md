@@ -727,4 +727,73 @@ del simulatore che hanno la `0122` di prima vanno ricreati.
 alle domande 1–3 qui sopra, e con un passo server col suo sì dato al
 Coordinatore.
 
+### Note della rilettura di #2361 (A4, 2026-12-21)
+
+Rapporto: `out/coordinatore/review-2361.md`: **non blocca**, le cinque
+condizioni del via reggono. Corretti in A4:
+
+- (a) la push «… ti chiede di fare da contatto» ha la chiave della
+  coppia proprietario+persona, non della riga: togliere e riaggiungere
+  non fa suonare di nuovo entro il giorno del pusher, e nel campanello
+  resta una riga sola;
+- (b) la mail «added you» ha una Idempotency-Key per riga: un
+  indirizzo tolto e riaggiunto riceve il link della riga nuova;
+- (4) chi è già stato avvisato riceve la push «… sta bene» anche se
+  nel frattempo è stato tolto dai contatti, come per email.
+
+**Seguito di A4** (prima di `SWITCHED_ON`, in una parte piccola):
+
+1. **Un rifiuto si deduce.** Riaggiungere una persona che ha rifiutato
+   risponde 200 `pending`, ma la lista non la mostra e `arm` dà 404
+   invece di 422 `CONTACT_PENDING`. Proposta: la riga rifiutata si
+   mostra come `pending` (senza push) e `arm` dà 422 anche per lei.
+2. **Chi ha accettato non può ritirare il consenso.** Un indirizzo ha
+   il link di stop; una persona su MuW può solo bloccare. Proposta:
+   `decline` anche dopo l'accettazione («Smetti di fare da contatto»).
+   È anche una scelta di prodotto (cosa vede chi smette): va
+   all'utente con i testi della parte C.
+3. **Un invito email non si rimanda.** Dopo 14 giorni il link scade, e
+   più di `NOTICES_PER_ADDRESS` (2) aggiunte al giorno non scrivono:
+   la riga resta in attesa senza link valido. Proposta: «rimanda
+   l'invito» nella parte C, con un suo limite.
+
+Minori, da ricordare: le righe del campanello restano 90 giorni anche
+dopo che il contatto è stato tolto; `_OVER_THE_CAP` senza indice su
+`told_at` (un indice parziale quando cresce); i contatti creati prima
+della `0123` diventano in attesa: controllarlo sui database del
+simulatore prima dell'accensione.
+
+### Note della seconda rilettura di #2398 (A3b, 2026-12-23)
+
+Rilettura indipendente a `055b1f88`: nessuna posizione arriva a chi non
+deve vederla dopo la scadenza; un bloccante, corretto in #2398: un
+avviso che parte subito dopo la scadenza della live (il caso normale:
+«Sto bene» e «+30 min» si fermano a `expires_at`, il giro chiede lì e
+avvisa `ANSWER_WITHIN` dopo) non aveva posizione. Ora una live con
+controllo ancora in attesa (`armed`, `asking`) resta viva
+`CHECKIN_GRACE` (15 minuti) dopo la fine, solo per il telefono e la
+pulizia; chi guarda la vede scaduta. In #2398 anche: una nuova
+registrazione chiude la live tenuta per i contatti; la tessera in chat
+senza `updated_at` a live fermata o scaduta; la finestra dei contatti
+esclusa in SQL a live finita o fermata; oltre `MAX_POINTS` vanno via i
+punti più vecchi.
+
+**Condizioni dell'accensione** (PR a parte, prima di `SWITCHED_ON`):
+
+1. **«Mandato» solo se mandato.** `deliver()` risponde «mandato» anche
+   quando non c'era nessuno a cui mandare (push spente, nessun token):
+   se è l'unico contatto, l'avviso risulta partito e non è arrivato a
+   nessuno. È la più grave: **non si accende senza**. Va contato come
+   non arrivato (`told_at` vuoto, nuovo tentativo, e il proprietario lo
+   sa), come già fa `_ask_left` per «Tutto ok?».
+2. **Togliere un contatto toglie la live.** Chi è tolto dai contatti
+   dopo l'avviso non deve più vedere la posizione (per chi è su MuW
+   oggi la perde solo se rifiuta o blocca). Per il contatto via email,
+   documentare fin quando vale il suo link (oggi: fino a «Sto bene»,
+   «Sono arrivato», alla fine della live o alle 24 ore).
+
+Da ricordare (esistente prima di #2398, segnalato al Coordinatore):
+«Sto bene» in `asking` dopo la scadenza della live riporta `back_by` a
+`expires_at`, già passata: il giro richiede subito e avvisa lo stesso.
+
 ## Esito

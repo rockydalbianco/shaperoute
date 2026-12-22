@@ -735,8 +735,936 @@ lasciando le righe d'indice.
 - ADR-0397, precisazione 12 (TASK-624) — Le misure del corpo accanto al peso: vita, fianchi, petto, braccio e coscia in centimetri, una per giorno, in un file per account sul telefono (`body-measurements.json`, `ownedKept`, cancellato con l'account), mai al server, mai nel Feed né nel profilo; nessun obiettivo; grafico riusato da K1; interruttore spento · 2026-12-18 · Attiva
 - ADR-0478 — I passaggi in auto per l'uscita di gruppo (TASK-626): una riga per persona e uscita (`group_run_rides`, migrazione 0129: «drive» con 0–8 posti o «need»), solo per i membri del gruppo che vanno; nessun luogo, nessuna prenotazione, nessuna push nuova, ci si accorda nella chat del gruppo; le righe vanno con «Not going» e con l'uscita dal gruppo; spento di default · 2026-12-21 · Accettata
 - ADR-0388, precisazione (TASK-625) — «My thermals»: le termiche dei voli tenuti sul telefono calcolate una volta per volo in `my-thermals.json`, solo ≥ +0,5 m/s, unite entro 150 m (salita pesata sulla durata, quota d'uscita media, volte, ultima data), al più 300 punti entro 30 km sulla mappa del volo; bottone a spirale, spento la prima volta; niente al server, nessun consiglio, interruttore spento · 2026-12-21 · Attiva
+- ADR-0479 — L'allenamento in palestra ridotto a barra (TASK-633): un tasto abbassa lo schermo dell'allenamento, l'app si usa sotto, una barra in alto mostra tempo, esercizio e recupero e un tocco lo riapre; lo stato «ridotto» solo in memoria, in un file nuovo; si riapre da solo quando serve una risposta; solo palestra, solo app · 2026-12-21 · Accettata
+- ADR-0388, precisazione (TASK-628) — La lista dei controlli prima del decollo: la lista del pilota in «Ready to fly» (sei voci di partenza, modificabile fino a 12), spunte in `preflight-check.json` sul telefono, tolte alla fine del conto alla rovescia di ogni volo e a ogni giorno nuovo; mai un avviso, un blocco o un segno nel volo; MuW non controlla l'attrezzatura; niente al server, interruttore spento · 2026-12-21 · Attiva
+- ADR-0397, precisazione 13 (TASK-629) — «Quick add» nel diario: calorie (1–5000) senza cibo né grammi, proteine, carboidrati e grassi facoltativi che contano solo tutti e tre; un `Portion` con un cibo `source: "quick"` a 100 g fissi, mai cibo proprio, solo nel diario; nei recenti solo col nome; acceso dal 2026-12-23 · 2026-12-21 · Attiva
+- ADR-0480 — «On my way» il giorno dell'uscita (TASK-632): una riga per persona e uscita (`group_run_arrivals`, migrazione 0130: «on_way», «late» con 5/10/15/30 min, «here»), da 60 min prima a 30 min dopo l'inizio, in tutte le uscite con «I'm going»; la vede solo chi va; una sola push `group_run_late` all'organizzatore per persona e uscita; mai la posizione; cancellata a fine uscita, se spostata o annullata, con «Not going» e l'uscita dal gruppo; spento di default · 2026-12-21 · Accettata
+- ADR-0483 — Superserie e circuiti nelle schede della palestra (TASK-613): `GymPlanItem.group` (`n`, `kind` superset 2–3 o circuit 3–10 esercizi consecutivi, stessi `sets` = giri, `change_s` solo del circuito, `rest_s` a fine giro), uguale su ogni voce del gruppo; nelle voci JSONB già esistenti, nessuna migrazione; il server lo accetta prima che l'app lo mandi; un'app di prima lo ignora e fa gli esercizi in ordine; serie inviate invariate (nessun segno nello storico); l'orologio telecomando e da solo al taglio nativo · 2026-12-21 · Accettata
+- ADR-0481 — «Prevenzione» (TASK-634): cinque routine per zona (spalla, ginocchio, schiena bassa, caviglia, anca) definite nell'app sul motore dello stretching, scheda di consigli fissa con la riga «senti un medico o un fisioterapista»; `shoulder_internal_rotation` e `shoulder_external_rotation` nel catalogo palestra (server prima dell'OTA); la routine finita è un tipo di post nuovo (migrazione 0131), «Post to Feed» acceso di partenza, senza post resta solo sul telefono; spento di default · 2026-12-21 · Accettata
+- ADR-0482 — Gli allenamenti nel calendario del telefono (TASK-635): `expo-calendar`, un calendario proprio «MuW» e solo quello, a senso unico da MuW al calendario; giorni dei piani «tutto il giorno» per tutta la durata, attività fatte con ora vera, storico intero a richiesta; mappa evento↔origine in un file per account sul telefono, nessun server; bozza fino al taglio nativo · 2026-12-21 · Accettata
+- ADR-0400, precisazione C (TASK-639) — «My takeoffs»: i decolli preferiti per account sul telefono (`my-takeoffs.json`, `ownedKept`, nella lista di `phoneOwners.ts`), voci `{ id, name, lat, lon }`, al più 10 nell'ordine di aggiunta; stella solo sui decolli; fila col solo nome sopra la mappa, assente senza preferiti; un id che risponde 404 resta col nome e la riga «no longer on OpenStreetMap»; nessun server, nessun vento nella fila, interruttore spento · 2026-12-22 · Attiva
+- ADR-0484 — Le serie di riscaldamento (TASK-623 B): `warmup` vero su una serie `load` (`gym_sets.warmup`, migrazione 0132, falso di default), tenuta e mostrata con l'allenamento ma fuori da punti e record della cronologia, livelli, `new_levels` e classifica; risposte con il campo solo quando è vero, identiche a prima senza; prima il server, poi l'app spenta · 2026-12-22 · Accettata
+- ADR-0397, precisazione 14 (TASK-647) — «On training days»: un secondo obiettivo in kcal scritto dall'utente, mai calcolato né proposto da MuW; giorno di allenamento = un'attività contata dal bilancio tolte le camminate, o il tocco della giornata che vince; solo nel diario (riga e anello), non nella settimana né alla porta; interruttore spento · 2026-12-22 · Attiva
+- ADR-0485 — Il rinnovo «nero e giallo» (TASK-666): il giallo è il colore dell'app (percorso, azione principale di ogni pagina, alone delle sezioni); modifica la regola 1 di «Il tema», la regola 1 di ADR-0293 (titoli e numeri in grassetto) e ADR-0417 con la sua precisazione (sezioni gialle, scheda aperta della barra gialla); restano i colori dei dati e degli sport e il vetro; passa dai token dietro `BLACK_YELLOW_ON`, spento; nel tono chiaro un'ocra a 3:1 · 2026-12-22 · Attiva
+- ADR-0485, precisazione (TASK-634) — Il giallo anche sulla parte che lavora, nelle figure di «Prevenzione»: stile «pieno» (`Exercise.look: "full"`, `stretch/figureBody.tsx`) solo per i 18 esercizi di «Prevenzione», giallo sempre col bordo nel colore del testo, sagoma d'arrivo tratteggiata; nessun token nuovo · 2026-12-23 · Attiva
+- ADR-0397, precisazione 15 (TASK-648) — «Send to my dietitian»: la tabella resta «solo io» (scelta 6 di 489); l'unica uscita è un file CSV della settimana (cibi del diario, acqua, pesate; mai misure del corpo né bilancio) fatto sul telefono e mandato dall'utente col foglio di condivisione, cancellato alla chiusura del foglio; niente server, niente link, niente destinatario salvato, nessun invio automatico; interruttore spento · 2026-12-22 · Attiva
+- ADR-0488 — Il video della partita resta sul telefono (TASK-663): si registra con `expo-camera` (con audio) e si riguarda con `expo-video`, due dipendenze native approvate dall'utente; il punteggio non è nel file ma in segnalibri (momento + punteggio) tenuti accanto, mostrati sopra il video dentro MuW; i punti si possono segnare dopo; nessun video al server; tutto dietro `MATCH_FILM_ON` · 2026-12-22 · Attiva
+- ADR-0487 — La palestra condivisa come il post (TASK-669): al posto del riquadro giallo la scheda del Feed come immagine, «Post» 4:5 e «Story» 9:16 con la prima foto, e un video animato di 12 s sulla pagina del video della corsa con i dieci brani di MuW; sempre sulla tavolozza scura (`NIGHT`), colori e caratteri solo dai token; con gli esercizi nascosti solo tempo e battito; solo la palestra e solo il proprio allenamento, tutto sul telefono, niente al server; due interruttori spenti · 2026-12-22 · Accettata
+- ADR-0460, precisazione 1 (TASK-594) — L'apertura della pagina nel browser (A2b): prima chi mostra la pagina, poi `webFetch`, poi i file tenuti, e solo dopo l'app (prima i file lanciano un errore); un segno d'uscita che se ne va non riavvia nessuna pagina e lascia 2 s a chi l'ha scritto, contati dall'ora che porta; `ownChange` dice che cosa ha scritto; la porta di un riquadro è della sua pagina (chiave a 128 bit e `MessagePort`), i link non caricano nel riquadro; un deposito muto dopo 10 s apre la pagina con file solo per la visita; ingresso `index.web.ts` con `"main": "./index"`; nessuno script `web` né sezione `web` nel config, perché spostano l'impronta nativa
+- ADR-0490 — La domanda per chi chiede di entrare in un gruppo Request (TASK-656): `groups.join_question` (≤ 120, una riga) e `group_requests.answer` (≤ 200, una riga), migrazione 0133 additiva; risposta obbligatoria dall'app nuova, un'app di prima chiede senza; la leggono solo admin e co-admin in «Requests», mai nella push; vive sulla riga della richiesta e se ne va con ogni decisione, col gruppo e con l'account; la domanda passa dal filtro e da un controllo fisso contro telefoni, email, link e parole dei dati personali; modulo nuovo del server, aggancio a `groups.py` in un commit finale; spento di default · 2026-12-22 · Accettata
+- ADR-0397, precisazione 16 (TASK-652) — La linea «Trend» del peso: media esponenziale che tiene conto dei giorni (10 % al giorno, come «The Hacker's Diet») su tutte le pesate, calcolata ogni volta sul telefono; linea e riga «Trend {weight}» solo con almeno 3 pesate nei 14 giorni che finiscono con l'ultima; il numero grande resta la pesata di oggi; niente al server, nessun consiglio; interruttore spento · 2026-12-22 · Attiva
+- ADR-0486 — La pagina Live col video (TASK-667): il video in diretta vive sempre su una piattaforma esterna (YouTube, Twitch) e MuW non lo riceve, non lo distribuisce e non lo conserva; si può aggiungere alla live di ogni sport, non solo alle partite, e si guarda in alto nella pagina Live col lettore ufficiale, coi dati e la chat sotto e mai niente sopra il lettore; lo vede chi può già aprire la live, mai gli sconosciuti della mappa; lo aggiunge solo chi ha dato la conferma dei 18 anni; nella chat scrive solo chi ti segue, gli sconosciuti restano ai tifi pronti; cambia in parte ADR-0469 (scelte 2 e 3) e ADR-0456, è la regola citata da 593 A e 663 D · 2026-12-22 · Accettata
+- ADR-0388, precisazione (TASK-645) — I voli di prima di MuW nel libretto: voli e ore scritti dal pilota (un totale, niente distanza né vela) in un file per account sul telefono (`logbook-before.json`, `ownedKept`), mai al server; sommati solo in «In total» con la riga «incl. … before MuW», mai nell'anno, nelle vele o nei decolli; una riga «Before MuW» in cima al CSV; interruttore spento · 2026-12-22 · Attiva
+- ADR-0388, precisazione (TASK-655) — L'obiettivo dell'anno nel libretto: ore e/o voli (interi 1–9999) scritti dal pilota per un anno solare in un file per account sul telefono (`logbook-goal.json`, `ownedKept`), mai al server, nel post o nel CSV; la barra conta i soli voli di «This year» (mai «Before MuW»), piena oltre l'obiettivo; il nuovo anno parte senza; mai proposte, promemoria o «indietro»; interruttore spento · 2026-12-23 · Attiva
+- ADR-0388, precisazione (TASK-659) — La nota del volo: al più 280 caratteri scritti dal pilota a fine volo (anche prima di «Save») o nella scheda del volo in «My activities», agganciati alla chiave del volo in un file per account sul telefono (`flight-notes.json`, `ownedKept`), mai al server né nel post (provato da un test); ottava colonna «Notes» del CSV del libretto, con l'avviso sopra «Export CSV»; interruttore spento · 2026-12-23 · Attiva
+- ADR-0397, precisazione 17 (TASK-674) — Le misure del corpo una volta al mese: notifica locale il 1° del mese alle 9 (spenta finché l'utente non la accende, testo senza numeri né parole sul corpo) e scheda nel diario; nel modulo il peso scrive la pesata del giorno e l'altezza è quella del profilo (una sola fonte); tabella per mese e riepilogo per periodo calcolati sul telefono, solo numeri, nessun indice; in gravidanza (TASK-673) richiami e analisi fermi; cambia la scelta 2 della precisazione 12; interruttore spento · 2026-12-23 · Attiva
 
 ## Voci nuove
+
+## ADR-0485 — Il rinnovo «nero e giallo»: il giallo è il colore dell'app, non solo del percorso
+
+**Stato**: Attiva · 2026-12-22 · TASK-666. Numero dal Coordinatore
+(fork 7). La direzione è **dell'utente** («Sì, vai avanti», 2026-12-22,
+sulla proposta del canvas
+https://claude.ai/artifact/LoMEFjjJ9CW5a1i3Q3961d e sui quattro punti
+scritti in chiaro, `tasks/TASK-666.md`); il come è **deciso dall'agente su
+delega dell'utente**. Tutto il codice sta dietro `BLACK_YELLOW_ON`,
+spento fino al sì dell'utente sulle foto.
+
+**Contesto**: l'app ha tre strati di aspetto, tutti scelti dall'utente: il
+look premium (ADR-0293: titoli grandi e leggeri, un solo giallo), il vetro
+«Capsula» (ADR-0383, ADR-0441) e il kit delle pagine con un colore per
+sezione (ADR-0417: albicocca, viola, ciano, sabbia, verde). Il giallo per
+regola «significa una cosa sola», il percorso (`UI.md`, «Il tema», regola
+1). Il 2026-12-22 l'utente ha chiesto un rinnovo di tutta l'app «sempre
+nero e giallo», con le schermate di un'altra app come spunto: sezioni col
+loro alone, numeri grandi, pulsanti più chiari, a partire da «Save».
+
+**Decisione**:
+- **Modifica esplicita della regola 1 di «Il tema».** Il giallo è il
+  colore dell'app: il percorso, **l'azione principale di ogni pagina**
+  (una sola, piena) e **l'alone in cima alle sezioni**. Non diventa un
+  avviso: ciò che chiede attenzione resta `warning`, gli errori `error`.
+- **Modifica esplicita di ADR-0417.** I colori di sezione (`section.*`) e
+  `hue.orange`, `hue.blue` lasciano il posto al giallo; il kit delle
+  pagine, il velo e `inkOn` restano. **Modifica della sua precisazione del
+  2026-11-27**: la scheda aperta della barra è gialla; va rivista nel
+  simulatore prima dell'accensione, com'era stata vista allora.
+- **Modifica della regola 1 di ADR-0293.** Titoli e numeri in grassetto;
+  il resto di ADR-0293 (grigi caldi, immagini protagoniste, movimento,
+  divisioni a filo, pagine vuote) resta.
+- **Restano** i colori dei dati e degli sport (calorie, cibo, macro,
+  «Readiness», meteo, stretching, neve, vasca, volo, «Start here», chi
+  corre, il cuore rosso), il vetro di ADR-0383 e i tasti di ADR-0441, che
+  diventano una famiglia di quattro: principale, secondario, neutro, da
+  pensarci due volte.
+- **Il cambio passa dai token**: con l'interruttore acceso `paletteOf` dà
+  il giallo alle sezioni e la scala `font` i pesi nuovi; le pagine si
+  toccano solo dove cambia la disposizione. Nel tono chiaro, dove il
+  giallo vale 1,5:1 sul bianco, il colore di sezione è un'ocra dello
+  stesso giallo che tiene 3:1 come forma, e le scritte restano nel colore
+  del testo.
+- **Dalle schermate dell'altra app si prende lo spunto** (gerarchia,
+  densità, ordine delle informazioni), **non l'aspetto**: niente dei suoi
+  colori, icone, nomi o disposizioni riconoscibili.
+
+**Alternative scartate**: tenere i colori di sezione e aggiungere solo
+alone, grassetto e pulsanti (offerta all'utente come «Tieni i colori
+sezione»: ha scelto il giallo); riscrivere pagina per pagina senza passare
+dai token (34 file coi colori di sezione, 48 con i titoli: mesi di
+conflitti con i task aperti); togliere il tono chiaro (è una scelta di
+prodotto che nessuno ha chiesto); accendere una sezione alla volta (un'app
+metà colorata e metà gialla in mano agli utenti).
+
+**Conseguenze**: le prove di contrasto si estendono al giallo come colore
+di sezione, nei due toni e a ogni passo; `docs/UI.md` si riscrive
+all'accensione (parte Z); le immagini dell'App Store e di Google Play
+vanno rifatte dopo; i token `section.*` si potranno togliere in un task di
+pulizia, non prima di un rilascio col rinnovo acceso.
+
+## ADR-0397, precisazione 15 (TASK-648) — «Send to my dietitian»: la settimana del diario come file mandato dall'utente
+
+**Stato**: Attiva · 2026-12-22 · TASK-648. Numero dal Coordinatore
+(fork 7). Le scelte di prodotto (dove, quale settimana, colonne, acqua e
+pesate, nome del file, privacy, testi) sono **dell'utente**, in
+`tasks/TASK-648.md`; il resto è **deciso dall'agente su delega
+dell'utente**.
+
+**Contesto**: la scelta 6 di TASK-489 («Chi vede la tabella: solo io,
+sempre», scartato «un tasto Share a mano») chiudeva ogni uscita dei dati
+dell'alimentazione. Chi segue una dietista le manda ogni settimana il
+diario a mano o in foto; lo studio del 2026-12-22b, scelto dall'utente,
+riapre la scelta per questo solo caso.
+
+**Decisione**:
+- La tabella resta «solo io»: mai sul profilo, nel Feed, in un post,
+  per la pubblicità. La scelta 6 vale per tutto il resto.
+- L'**unica uscita** è un file CSV che l'utente crea toccando «Send to my
+  dietitian» (in fondo a «Nutrition», vista «Diary») e manda lui col
+  foglio di condivisione del telefono (`expo-sharing`, come il libretto di
+  TASK-617). Il file si scrive nella cache e si cancella appena il foglio
+  si chiude, mandato o no.
+- **Niente server, niente link, niente destinatario salvato**, nessun
+  account della dietista, nessun invio automatico o a scadenza: MuW non sa
+  se il file è partito né a chi.
+- Il contenuto: la settimana scelta («This week» o «Last week»), una riga
+  per cibo del diario (data, pasto, cibo, quantità, unità, kcal, macro),
+  l'acqua del giorno e le pesate. **Mai** le misure del corpo
+  (precisazione 12), il bilancio con le attività, l'obiettivo, il piano.
+- Interruttore `DIARY_CSV_ON`, spento fino alle foto e al sì dell'utente.
+
+**Alternative scartate**: un account o un link per la dietista (dati al
+server, contro la precisazione 3); un testo nel messaggio invece del file
+(non si apre in un foglio di calcolo); il tasto dentro il diario
+(`DiaryView.tsx`, dopo 629).
+
+**Conseguenze**: nessun server, nessuna migrazione, nessuna dipendenza
+nuova, nessuna frase della privacy (scelta 5 dell'utente: il file lo fa
+il telefono e lo manda l'utente). Il peso entra nel file: il Coordinatore
+lo guarda prima del codice della parte A.
+
+## ADR-0460, precisazione 1 (TASK-594) — L'apertura della pagina nel browser: uscita dovuta, sostituti, ingresso e impronta
+
+**Stato**: Attiva · 2026-12-22 · TASK-594, parte A2b (bozza #2433). Nessuna
+ADR nuova (registro del Coordinatore, 2026-12-22). Tutto **deciso
+dall'agente su delega dell'utente**; nessuna scelta di prodotto.
+
+**Contesto**: A2b monta nel browser i moduli di `apps/mobile/src/web/` già
+in `main` (sessione a cookie, file in IndexedDB, riquadri al posto della
+WebView). La revisione del web aveva lasciato tre punti (C1, C3, C4), e il
+Coordinatore ha chiesto se le dipendenze del web spostano l'impronta
+nativa.
+
+**Decisione**:
+- *L'ordine dell'apertura* (`openPage.ts`, chiamato da `index.web.ts`):
+  prima si guarda chi mostra la pagina (`watchSession`), poi il `fetch` del
+  browser diventa `webFetch` e l'uscita dovuta si salda, poi i file tenuti
+  entrano in memoria; l'app si carica solo dopo. Prima dell'apertura i file
+  **lanciano un errore**, non rispondono «vuoto»: un'app che leggesse
+  «niente tenuto» scriverebbe il suo inizio vuoto sopra quel che il browser
+  conserva.
+- *C3, il segno d'uscita porta la sua ora*: un segno che **se ne va** non
+  riavvia nessuna pagina, uno che **arriva** sì; un segno che la pagina non
+  ha scritto lascia 2 secondi (`OTHERS_TRY_MS`) alla pagina che l'ha
+  scritto, contati dall'ora che il segno porta (`String(Date.now())`,
+  nessuna identità). Così tutte le schede contano lo stesso momento, un
+  segno scoperto dopo l'apertura ha il suo, e uno lasciato ore prima senza
+  rete non trattiene nessuna pagina; un segno senza un'ora leggibile, o con
+  un'ora futura, non si aspetta (al peggio l'uscita parte due volte).
+- *C1*: la pagina dice a `sessionWatch` **che cosa** ha scritto da sé
+  (`ownChange({ key, newValue })`) e il browser non viene riletto: quel che
+  un'altra scheda scrive nello stesso momento arriva ancora come altrui.
+  Nel sostituto del portachiavi solo per la chiave della sessione.
+- *La porta di un riquadro è della sua pagina, non del riquadro* (revisione
+  indipendente di A2b, punto 1): un riquadro `sandbox="allow-scripts"` può
+  ancora navigare e la sua finestra resta la stessa. Ogni pagina caricata
+  ha una chiave a 128 bit scritta solo nelle sue righe; un messaggio senza
+  chiave non è di nessuno; gli script dell'app passano solo da una
+  `MessagePort` che la pagina stessa crea e consegna con la chiave (una
+  porta finisce con la sua pagina), mai dalla finestra del riquadro. Un
+  link toccato è detto all'app (`onShouldStartLoadWithRequest`, come sul
+  telefono) e non carica mai nel riquadro; `<base target="_blank">` manda
+  il resto a una finestra nuova, che il sandbox rifiuta. Un riquadro che
+  carica una seconda volta, o che carica senza che la sua pagina lo dica
+  da sé (la parola «caricata», con la chiave, attesa 1 secondo dopo il
+  «load» del riquadro, più un giro breve di 250 ms per una parola già in
+  coda quando l'app era troppo occupata per sentirla: un telefono lento
+  all'avvio), riceve di nuovo la sua pagina, al più 3 volte per
+  pagina; poi viene **svuotato** e l'app avvisata (`onError`, lo stato
+  d'errore della mappa): nessuna pagina altrui resta dentro l'app, dove
+  potrebbe chiedere una password a nome suo. L'app sa che la pagina è
+  caricata solo dalla parola della pagina, mai dal «load» del riquadro,
+  che arriva per qualunque pagina. La chiave resta delle sole righe del
+  ponte: si tolgono dalla pagina appena partono, scrivono i messaggi come
+  letterali (nessun setter messo su `Object.prototype` li vede) e lasciano
+  un `ReactNativeWebView` congelato e non sostituibile; anche il clic
+  centrale e i link SVG sono detti all'app (rilettura del punto 1 del 23
+  dicembre: 0 bloccanti, 4 non bloccanti, tutte accolte).
+- *Un deposito che non risponde* entro 10 secondi (`FILES_OPEN_LIMIT_MS`)
+  non lascia la pagina bianca: si apre con file solo per questa visita, mai
+  scritti nel deposito nemmeno se si sveglia dopo. Se l'apertura stessa
+  fallisse, `index.web.ts` carica l'app con nulla del browser.
+- *Eventi `storage`*: si scarta solo quello del `sessionStorage` della
+  pagina; ogni altro, o uno che non si sa di chi sia, conta.
+- *I sostituti* stanno in una mappa sola (`standIns.js`) che
+  `metro.config.js` passa a `webResolver.js`; ogni percorso interno di un
+  pacchetto sostituito ha la sua riga (C4), e una prova tiene fuori dal
+  telefono tutto `src/web`, i file `*.web.*` e `index.web.ts`.
+- *L'ingresso del browser* è `index.web.ts`, scelto con `"main": "./index"`:
+  con `"main": "index.ts"` Expo trova il file esatto e non sceglie mai
+  quello del browser. Al turno dei file condivisi, con la prova (bundle di
+  export delle due piattaforme) che iOS e Android risolvono ancora
+  `index.ts`.
+- *La barra delle schede nel browser* (`TabBar.web.tsx`) esporta per nome
+  tutto quel che esporta quella del telefono, e una prova segnala un nome
+  dimenticato; sotto 900 px è la barra del telefono.
+- *Niente che sposti l'impronta*: nessuno script `web` nel `package.json`
+  (la sezione `scripts` è una fonte dell'impronta, e `fingerprint.config.js`
+  esclude solo `android`/`ios`) e nessuna sezione `web` in `app.config.ts`
+  (tutto il config è una fonte). `react-native-web` e `react-dom` non hanno
+  codice nativo. Nome e icona per il browser passano alla parte E, con una
+  voce «web» in `fingerprint.config.js`.
+
+**Conseguenze**: sulla carta A2b non chiede una build nativa; la prova sono
+le due impronte (iOS e Android) prima e dopo, sulla copia pulita del
+Coordinatore, e fino a quel numero #2433 resta bozza. Il delta di
+`owedSignOut.ts` e `sessionWatch.ts` è codice già rivisto: la revisione
+indipendente del 22 dicembre (0 bloccanti, 7 non bloccanti) è accolta
+tutta, e il file del riquadro torna al revisore prima di «pronta». Nessun server, nessuna migrazione,
+nessuna riga di privacy nuova (quella su Photon resta della parte E).
+
+## ADR-0490 — La domanda per chi chiede di entrare in un gruppo Request
+
+**Stato**: Accettata · 2026-12-22 · TASK-656. Numero dal Coordinatore
+(fork 7, 2026-12-22). Scelte di prodotto dell'utente 1–6, testi e privacy
+approvati il 2026-12-22 (`tasks/TASK-656.md`); il resto deciso dall'agente
+su delega dell'utente.
+
+**Contesto**: in un gruppo Request l'admin vede solo un nome e deve
+scrivere in privato a ognuno per capire se è del livello giusto. Lo studio
+del 2026-12-22c (item 5) lo propone; l'utente: «Sì, tutte e 5».
+
+**Decisione**:
+- **Dati** (migrazione 0133, solo additiva): `groups.join_question text
+  NULL` (al più 120 caratteri, una riga) e `group_requests.answer text
+  NULL` (al più 200, una riga). Le richieste di prima restano `NULL`.
+- **La risposta vive sulla riga della richiesta**: accetta, rifiuta,
+  ritira, invito di chi aveva chiesto, gruppo che diventa Public, gruppo
+  cancellato, account cancellato la portano via (scelta 4), senza copia.
+  Cambiare o togliere la domanda lascia le risposte in attesa.
+- **Obbligatoria** (scelta 1): «Join» (`PUT /groups/{id}/membership`) con corpo
+  `{ answer }`; con una domanda sul gruppo, corpo senza risposta → 422.
+  Senza corpo (l'app di prima) la richiesta parte senza risposta e
+  «Requests» mostra «No answer».
+- **La domanda ha una rotta sua** (`GET` e `PUT
+  /groups/{id}/join-question`; `null` o vuoto = tolta): un'app di prima
+  che modifica il gruppo con `PUT /groups/{id}` non la può cancellare, e
+  `GroupDetail` resta com'era (precisazione della parte A, PR #2443).
+- **Nessuna richiesta senza qualcuno che la decida** (revisione della parte
+  A): un gruppo che passa a Invite only, o a Public quando è pieno, cancella
+  le richieste rimaste con la loro risposta; chi ha chiesto ritira la
+  richiesta anche da un gruppo che non vede più (un blocco, un gruppo
+  nascosto da una segnalazione). La mail di «Report» su un gruppo riporta
+  la domanda.
+- **La domanda nella copia dei dati** dei membri va bene così: la può
+  leggere chiunque possa chiedere di entrare (accettato dal Coordinatore,
+  revisione della parte A).
+- **Chi la vede** (scelta 3): solo admin e co-admin, in `GET
+  /groups/{id}/requests` (`answer` per persona); mai nella push
+  `group_join_request`, mai ai membri, mai dopo l'ingresso. La domanda la
+  riceve chi può chiedere (Request, non membro) e l'admin per «Edit».
+- **Guardia** (scelta 6): domanda e risposta passano dal filtro dei testi
+  (TASK-213); la sola domanda anche da un controllo fisso, senza AI: 422 se
+  contiene un numero di telefono, un'email, un link o una parola di una
+  lista corta nelle cinque lingue; la riga sotto il campo lo dice prima.
+- **Forma del codice** (indicazione del Coordinatore): un modulo nuovo del
+  server per domanda e risposta, l'aggancio a `groups.py` in un commit
+  finale piccolo, al via del Coordinatore.
+- **App**: «Join» apre un foglio con la domanda (scelta 5); interruttore
+  nell'app, spento; la frase della privacy online prima dell'accensione.
+
+**Alternative scartate**: una tabella a parte per le risposte (andrebbe
+cancellata a mano a ogni decisione; sulla riga della richiesta lo fa già
+il codice di oggi); tenere la risposta dopo l'ingresso (un dato in più
+senza scopo); la risposta nella push (si legge sulla schermata bloccata e
+passa da Apple e Google); più domande o risposte a scelta (lo studio ne
+chiede una); un controllo con l'AI sulle domande (non deterministico).
+
+**Conseguenze**: una migrazione e un passo del server col sì dell'utente;
+un modulo nuovo e pochi ganci in `groups.py` dopo #2420, 626 B, 632 e 641;
+TASK-657 e TASK-660 vengono dopo sugli stessi file; un OTA per l'app; una
+frase nuova nel paragrafo «Groups» dell'informativa nelle cinque lingue.
+
+## ADR-0486 — La pagina Live col video: un link esterno mostrato dentro MuW, i dati e la chat sotto
+
+**Stato**: Accettata · 2026-12-22 · TASK-667. Numero dal Coordinatore
+(fork 7). Scelte di prodotto dell'utente 0–6, 8–11 e 13 del 2026-12-22
+(`tasks/TASK-667.md`); il resto deciso dall'agente su delega dell'utente.
+Cambia in parte ADR-0469 (scelte 2 e 3) e ADR-0456 («solo tifi pronti»).
+È la regola unica su «dove vive il video in diretta»: la citano TASK-593 A
+e TASK-663 D.
+
+**Contesto**: il 2026-12-22 l'utente chiede la diretta video in tutti gli
+sport, coi dati dell'allenamento, due sezioni come su Twitch e i commenti
+in diretta. ADR-0469 (2026-12-08) aveva deciso il video solo per le
+partite, con un pulsante che porta a una diretta esterna, e nessun video
+ospitato da MuW prima della società; ADR-0456 solo tifi pronti durante
+l'attività. Un video ospitato costa ≈ $0,06 per ora‑spettatore
+(`tasks/TASK-593.md`). Viste le tre scelte e i costi, l'utente ha scelto
+il link. Le regole delle piattaforme lette il 2026-12-22: YouTube ammette
+il lettore incorporato in un'app che si identifica e vieta qualsiasi cosa
+davanti al lettore; Twitch chiede il dominio `parent`, https e un lettore
+di almeno 400×300 px, e non dice se dentro un'app è ammesso. Apple (linea
+guida 1.2) chiede filtro, segnalazione, blocco e un contatto per i
+contenuti degli utenti.
+
+**Decisione**:
+
+1. **Dove vive il video**: sempre su una piattaforma esterna (YouTube,
+   Twitch). MuW non riceve, non distribuisce e non conserva video: i punti
+   4 e 5 di ADR-0469 restano. Vale per le attività, per le partite
+   (593 A) e per il campo filmato (663 D).
+2. **In tutti gli sport**: il video si può aggiungere a ogni live, dove
+   oggi c'è «Share live», non solo alle partite. Sostituisce la scelta 2
+   di ADR-0469.
+3. **Dentro la pagina Live**: il video sta in alto, col lettore ufficiale
+   della piattaforma; sotto, i dati e la chat. Niente sopra il lettore:
+   nessun numero di MuW sovrimpresso al video. YouTube dentro la pagina;
+   Twitch dentro la pagina solo se la prova sul telefono passa, altrimenti
+   un pulsante che lo apre fuori. Il pulsante che apre fuori (scelta 3 di
+   ADR-0469) resta sempre come riserva.
+4. **Chi vede il video**: chi può già aprire la live (chi ti segue, i
+   destinatari, chi ha il link). Gli sconosciuti della mappa Live non
+   vedono né il video né la chat: la cella di 500 m e il ritardo di 5
+   minuti di ADR-0456 non si allentano.
+5. **Chi aggiunge un video**: solo chi ha dato la conferma «I am 18 or
+   older», la stessa di ADR-0456 per «Everyone». Un avviso, una volta,
+   prima del primo link. È una dichiarazione: MuW non verifica l'età.
+6. **La chat**: commenti liberi solo da chi ti segue, con «Segnala» e
+   blocco; gli sconosciuti restano ai quattro tifi pronti (ADR-0456 cambia
+   solo per chi ti segue). I commenti non vibrano durante l'attività,
+   restano 7 giorni, e chi ha la live può cancellarne uno e spegnere la
+   chat. Nella pagina web del link: video sì, chat no.
+7. **Il link** (deciso dall'agente): solo domini ammessi; il server ne
+   ricava l'identificativo e l'app costruisce da lì l'indirizzo del
+   lettore, mai un indirizzo qualsiasi nella WebView. «Segnala» sul video
+   col giro delle segnalazioni di ADR-0228.
+8. **La tecnica** (decisa dall'agente): nessun modulo nativo nuovo
+   previsto, perché `react-native-webview` è già nell'app; la chat rilegge
+   a intervalli come la chat di gruppo, senza connessione sempre aperta;
+   prima di ogni promessa una prova sul telefono (parte A).
+9. **Quando MuW usa la camera** (663 A): un secondo telefono, oppure si
+   sceglie tra registrare in MuW e trasmettere. MuW che manda lui il video
+   a YouTube dal telefono non adesso: una parte sua, dopo uno studio.
+
+**Conseguenze**: nessun costo video per MuW. La chat è carico sul server
+attuale e una tabella nuova (migrazione con la parte C). Segnalazione e
+blocco vanno estesi al commento di una live e al link video. Privacy nelle
+cinque lingue e risposte agli store prima dell'accensione. Video e dati
+non sono allineati al secondo. Twitch dentro l'app non è promesso. Chi
+trasmette e chi guarda sottostanno anche alle regole della piattaforma
+esterna. Ordine delle parti: A (prova) → B (video) → C (chat) → D (pagina
+web) → E (accensione); il codice parte sulla parola dell'utente.
+
+**Alternative scartate**: il video trasmesso e ospitato da MuW (scelto
+per primo dall'utente e corretto subito: costo che cresce con chi guarda,
+moderazione in diretta e minori a carico di una persona fisica; resta a
+dopo la società); la chat aperta a chiunque veda la diretta; il video
+anche agli sconosciuti della mappa; solo YouTube; la chat prima del
+video; il video senza la conferma dei 18 anni; MuW che manda il video a
+YouTube già adesso.
+
+**Precisazione (2026-12-23, parte A in `main`, #2439; deciso dall'agente su
+delega dell'utente)** — come si mostra il lettore, punti 7 e 8:
+
+- **La pagina la scriviamo noi.** La WebView riceve solo HTML costruito
+  dall'app (`liveVideo/playerHtml.ts`) con un solo riquadro, l'indirizzo
+  del lettore ufficiale ricavato dall'id; l'id passa da un'espressione
+  stretta prima di entrare nell'HTML. Nessuno script nostro nella pagina,
+  nessun dato dell'utente, nessun accesso ai file.
+- **L'identità.** YouTube chiede il Referer `https://<id dell'app>`: lo
+  diamo come indirizzo di base dell'HTML (`com.lppl1316.sgrava` su iPhone,
+  `app.getmuw.android` su Android). Twitch chiede che la pagina che lo
+  contiene abbia l'indirizzo del parametro `parent`: indirizzo di base
+  `https://getmuw.app`. Provato: senza identità YouTube dà l'errore 153.
+- **Il lettore senza cookie** (`youtube-nocookie.com`) è il predefinito:
+  va come quello standard e non lascia cookie.
+- **Il filtro degli indirizzi.** `originWhitelist` della WebView resta
+  `["*"]` e chi decide è una funzione pura e testata, `loadChoice`:
+  dentro la WebView passano solo la nostra pagina (una volta) e i
+  riquadri https dei lettori; un indirizzo di YouTube o Twitch chiesto
+  dalla pagina intera si apre **fuori** da MuW; tutto il resto non si
+  apre. Motivo: con una lista stretta la libreria apre da sola nel
+  browser ogni indirizzo fuori lista, riquadri interni compresi, e
+  confronta per prefisso. Il Coordinatore aveva chiesto la lista stretta;
+  la sua revisione indipendente ha confermato questa strada sul sorgente
+  della libreria.
+- **Twitch**: il minimo di 400 × 300 non si rispetta in punti veri sugli
+  iPhone più stretti di 400 punti (`tasks/TASK-667.md`, «Esito della
+  parte A»): è il caso previsto dalla scelta 6 dell'utente, Twitch è il
+  pulsante che apre fuori. La prova sul telefono può solo confermarlo;
+  cambiarlo è una scelta dell'utente.
+- **Esito provvisorio**: provato via rete e su WebKit del Mac; iPhone e
+  Android restano da provare, e fino ad allora questa precisazione non
+  promette altro.
+
+## ADR-0388, precisazione (TASK-655) — L'obiettivo dell'anno nel libretto di volo
+
+**Stato**: Attiva · 2026-12-23 · TASK-655. Nessuna ADR nuova. Le scelte di
+prodotto (ore e/o voli, «Before MuW» fuori, il 1° gennaio, dove sta la
+barra, solo telefono, i testi) sono **dell'utente**, in
+`tasks/TASK-655.md`; il resto è **deciso dall'agente su delega
+dell'utente**.
+
+**Contesto**: per il passaggio di categoria, la qualifica di biposto o
+per tenersi in forma i piloti si danno un numero di ore o di voli
+all'anno; il libretto (precisazione TASK-617) conta già i voli dell'anno.
+
+**Decisione**:
+- Il dato è `{ [anno]: { hours?, flights? } }`, interi 1–9999, almeno uno,
+  scritto **solo dal pilota** (foglio con tastierino numerico, al più 4
+  cifre). Sta nel file `logbook-goal.json` dell'account (`ownedKept`,
+  ADR-0446; una riga in `account/phoneOwners.ts`), mai al server, nel
+  post, nel profilo o nel CSV; un file illeggibile vale «nessuno».
+- L'obiettivo è dell'anno solare in cui è scritto (fuso del telefono, come
+  «This year»). La barra conta `thisYear` (durata e voli) del libretto,
+  mai i voli «Before MuW» (645); le ore fatte intere per difetto; oltre
+  l'obiettivo la barra resta piena e i numeri crescono.
+- Il 1° gennaio il nuovo anno parte senza obiettivo («Set my goal for
+  {year}»); quello passato resta nella riga del suo anno in «By year».
+- Mai obiettivi proposti da MuW, promemoria, notifiche, «indietro»,
+  «mancato» o feste.
+- Dietro `LOGBOOK_GOAL_ON = false` in un file nuovo; l'accensione col sì
+  dell'utente.
+
+**Conseguenze**: nessun server, nessuna migrazione, nessun nativo,
+nessuna riga di privacy (il dato non lascia il telefono); cambiando
+telefono l'obiettivo si riscrive. Il blocco nella pagina e nella scheda
+del libretto va dopo 645 B e 659 B. Un OTA dopo l'accensione.
+
+## ADR-0397, precisazione 17 (TASK-674) — Le misure del corpo una volta al mese: promemoria, modulo unico, tabella e riepilogo
+
+**Stato**: Attiva · 2026-12-23 · TASK-674. Numero dal Coordinatore (fork
+7), nessuna ADR nuova: allarga la precisazione 12 (TASK-624) e ne **cambia
+la scelta 2** («nessun promemoria»). Le scelte di prodotto (promemoria,
+peso e altezza nel modulo, quali misure, scheda, tabella, riepilogo,
+gravidanza, i 15 testi) sono **dell'utente**, in `tasks/TASK-674.md`; il
+resto è **deciso dall'agente su delega dell'utente**.
+
+**Contesto**: le misure di 624 si scrivono «quando si vuole» e si leggono
+un grafico per volta. L'utente chiede un appuntamento mensile con peso,
+altezza e circonferenze insieme, e i mesi uno accanto all'altro. Il peso
+ha già le sue pesate (`weigh-ins.json`) e la scheda «Time to weigh in»;
+l'altezza è un valore solo nel profilo del corpo.
+
+**Decisione**:
+- **Promemoria**: una notifica locale del telefono il 1° di ogni mese alle
+  9, che apre il modulo delle misure; spenta finché l'utente non la
+  accende con un interruttore nella sezione. `expo-notifications` già nel
+  binario, tipo MONTHLY, identificatore e `kind` propri come
+  `gym/planReminder.ts`; mai dal server. Nella schermata di blocco nessun
+  numero e nessuna parola sul corpo.
+- **Scheda** nel diario di «Nutrition», accanto a «Time to weigh in»: solo
+  per chi ha già scritto almeno una misura, dal 1° del mese finché non si
+  scrive una delle cinque in quel mese; «Not now» la toglie per 7 giorni.
+- **Stato del promemoria** in un file a parte dell'account (`ownedKept`),
+  cancellato con l'account; cambiando account la notifica si toglie.
+- **Una sola fonte**: nel modulo «Weight» scrive la pesata del giorno in
+  `weigh-ins.json` (`withWeighIn`), «Height» legge e scrive il profilo del
+  corpo, senza storico. Le misure restano le cinque di 624.
+- **Tabella**: una riga per mese, il più recente in alto, con l'ultimo
+  valore del mese; colonne solo per il peso e le misure in uso; sotto ogni
+  valore la differenza dal mese precedente che ha quel valore.
+- **Riepilogo** sopra la tabella, per 3, 6, 12 mesi o tutto: da quanto a
+  quanto, differenza, passo medio al mese. Solo numeri: nessun giudizio,
+  nessun verde o rosso, nessun indice (BMI, vita/fianchi, vita/altezza).
+- **Gravidanza** (TASK-673): finché è segnata, notifica e scheda ferme,
+  riepilogo e differenze non mostrati; le misure restano e si possono
+  scrivere. Si aggancia quando 673 è in `main`.
+- Tutto calcolato sul telefono: niente API, niente migrazione, niente
+  dipendenze, niente nativo. Interruttore `MEASURE_MONTH_ON`, spento, che
+  vale solo con `MEASUREMENTS_ON` acceso.
+
+**Alternative scartate**: una notifica push dal server (il server
+saprebbe che le misure esistono e quando); lo stato del promemoria dentro
+`body-measurements.json` (un'app più vecchia lo perderebbe riscrivendo il
+file); una seconda copia di peso e altezza nel file delle misure (due
+fonti da tenere pari); l'altezza con lo storico e gli indici di salute
+(l'utente ha scelto di no).
+
+**Conseguenze**: il codice parte dopo 624 C; `nutrition/WeightPage.tsx` è
+di TASK-652 e si tocca a turno. Privacy: nessuna riga nuova, confermato
+dal Coordinatore il 2026-12-23 (dati solo sul telefono, promemoria locale
+come quello di ADR-0371), a tre condizioni: nessun token push né server;
+nessun numero né misura nella schermata di blocco; stato del promemoria
+dell'account, e notifica annullata uscendo dall'account.
+
+## ADR-0482 — Gli allenamenti nel calendario del telefono: un calendario «MuW», a senso unico
+
+**Stato**: Accettata · 2026-12-21 · TASK-635. Numero dal Coordinatore
+(fork 7). Scelte di prodotto dell'utente 1–3, sì alla dipendenza, testi e
+privacy del 2026-12-21 (`tasks/TASK-635.md`); il resto deciso dall'agente
+su delega dell'utente.
+
+**Contesto**: l'utente vuole vedere gli allenamenti, fatti e in piano,
+nel calendario del telefono accanto agli altri impegni. L'app non ha
+accesso al calendario; i giorni futuri esistono nei piani (TASK-433,
+ADR-0371), le attività fatte nel calendario attività (ADR-0372).
+
+**Decisione**:
+- **Dipendenza**: `expo-calendar` (nativa, sì dell'utente). Sposta il
+  fingerprint: il codice resta in bozza fino al taglio nativo.
+- **Un calendario proprio**: MuW crea un calendario «MuW» e scrive solo
+  lì; ogni scrittura porta il suo id. Gli altri calendari non si leggono
+  e non si toccano. Se l'utente lo cancella dall'app Calendario, alla
+  sincronizzazione successiva si ricrea.
+- **Senso unico**: da MuW al calendario. Un evento cambiato a mano nel
+  calendario non torna in MuW e viene riscritto.
+- **Cosa si scrive**: i giorni futuri di ogni piano attivo, per l'intera
+  durata, come eventi «tutto il giorno» col nome dell'allenamento; le
+  attività salvate, con inizio e durata veri (sport, distanza nelle note).
+  Il giorno di piano fatto perde l'evento «tutto il giorno». Lo storico
+  intero entra solo col pulsante, dopo conteggio e conferma.
+- **Come**: una funzione pura dà la lista degli eventi voluti, ognuno con
+  una chiave stabile (piano+giorno, id dell'attività); un file per account
+  sul telefono tiene chiave → id dell'evento e l'id del calendario; la
+  sincronizzazione scrive solo le differenze, quindi rifarla non crea
+  doppioni. Parte all'accensione, all'apertura dell'app, al salvataggio di
+  un'attività e al cambio di un piano.
+- **Permesso**: chiesto solo all'accensione dell'interruttore. Su iOS
+  serve l'accesso completo ai calendari (creare un calendario, aggiornare
+  e togliere eventi), da verificare in parte A; i testi promettono ciò che
+  MuW fa («usa solo quel calendario»).
+- **Spegnere**: l'interruttore ferma le scritture; «Remove everything from
+  the calendar» toglie il calendario «MuW» e il file della mappa.
+- **Privacy**: nessun dato nuovo al server. Il calendario può finire
+  sull'account dei calendari del telefono (iCloud, Google): detto nella
+  sezione di privacy approvata.
+
+**Alternative scartate**: scrivere nel calendario predefinito dell'utente
+(togliere tutto diventa rischioso, si mescolano eventi non nostri); un
+link `.ics` dal server (dati nuovi fuori dal telefono, un passo del
+server, aggiornamenti lenti); solo scrittura senza mappa (doppioni a ogni
+giro, impossibile aggiornare un piano cambiato); un orario scelto per i
+giorni di piano (scartato dall'utente).
+
+**Conseguenze**: arriva solo con un build nativo; una riga in «Apps and
+devices»; una sezione nuova nella pagina di privacy; su Android i permessi
+del calendario nel manifest.
+
+## ADR-0481 — «Prevenzione»: routine per zona sul motore dello stretching, la routine finita come post
+
+**Stato**: Accettata · 2026-12-21 · TASK-634. Numeri dal Coordinatore
+(fork 7, 2026-12-21): ADR-0481, migrazione 0131. Scelte di prodotto
+dell'utente D0–D8 e testi nelle cinque lingue approvati il 2026-12-21
+(`tasks/TASK-634.md`); il resto deciso dall'agente su delega dell'utente.
+
+**Contesto**: l'utente chiede la rotazione interna della spalla come
+esercizio e una sezione con esercizi e consigli per evitare infortuni. Il
+catalogo della palestra non ha le rotazioni della spalla; nessuna sezione
+di prevenzione esiste. Lo stretching (ADR-0378) ha già routine guidate con
+figura, secondi o ripetizioni e «Skip».
+
+**Decisione**:
+- **Il nome è «Prevenzione»**, mai «riabilitazione»: nessuna diagnosi,
+  nessuna domanda sul dolore, nessun programma dopo un infortunio. La riga
+  «Se hai dolore, senti un medico o un fisioterapista. MuW non dà consigli
+  medici.» chiude la scheda dei consigli e ogni routine.
+- **Le routine sono dati dell'app**: cinque zone, sei esercizi l'una,
+  elenco fisso nel codice dell'app, eseguite dal motore dello stretching
+  (`apps/mobile/src/stretch/`) invece di un secondo lettore. Gli esercizi
+  che esistono già (palestra o stretching) si riusano con la loro chiave,
+  figura e nome.
+- **Due esercizi nuovi nel catalogo della palestra**:
+  `shoulder_internal_rotation` e `shoulder_external_rotation`, gruppo
+  spalle, con carico; un solo esercizio per rotazione, la guida dice
+  «elastico o cavo» (D8: l'utente ha scelto uno solo, non la voce «ai
+  cavi» di TASK-636). `gym_catalog.py` va sul server prima dell'OTA che li
+  porta (regola di TASK-618 B).
+- **La routine finita è un tipo di post nuovo**, additivo (migrazione
+  0131): zona, durata, chiavi degli esercizi fatti. «Post to Feed» è
+  acceso di partenza (scelta dell'utente); spento, al server non arriva
+  niente e sul telefono resta solo la data dell'ultima volta per zona. Il
+  server non ricava nulla sulla salute dalle zone: le legge solo per
+  mostrare il post a chi può vederlo. La forma esatta della tabella e del
+  contratto si scrive nella parte C, qui come precisazione.
+- **Spento di default** (`PREVENTION_ON = false`); l'accensione è una PR a
+  parte col sì dell'utente.
+
+**Alternative scartate**: solo sul telefono senza post (proposta
+dell'agente, l'utente ha scelto il Feed); «Post to Feed» spento di
+partenza (idem); due esercizi distinti elastico e cavi (elenco delle
+spalle più lungo con voci quasi uguali); routine modificabili dall'utente
+nella prima versione (fuori scope).
+
+**Conseguenze**: privacy nuova (testo P4 approvato), a turno; file
+condivisi del catalogo a «turno catalogo» con TASK-636; `shared-types` e i
+file del Feed a turno nella parte C e D; molte figure nuove nella parte B.
+
+## ADR-0483 — Superserie e circuiti nelle schede della palestra
+
+**Stato**: Accettata · 2026-12-21 · TASK-613. Numero dal Coordinatore
+(fork 7). Le scelte di prodotto sono dell'utente (2026-12-21, una alla
+volta, in `tasks/TASK-613.md`); il contratto è deciso dall'agente su delega
+dell'utente.
+
+**Contesto**. Una scheda è una lista ordinata di `GymPlanItem` (TASK-411 C,
+ADR-0341), anche dentro le settimane di una scheda guidata
+(`program.sessions[].items`, `custom[].sessions[].items`) e nel piano
+pubblicato (TASK-485). Le voci stanno in JSONB (`gym_plans.items`,
+`gym_plans.program`). Il server valida le voci con `extra="forbid"`: un
+campo nuovo mandato a un server di prima dà 422.
+
+**Decisione**.
+
+1. Una voce può avere `group`: `{ n, kind, change_s?, rest_s? }`.
+   `n` (1–15) distingue i gruppi di una lista; `kind` è `superset` o
+   `circuit`; `change_s` (0–120 s) è il cambio fra le stazioni, solo del
+   circuito; `rest_s` (10–600 s) è il recupero a fine giro. Il gruppo è
+   **uguale su ogni voce** che ne fa parte (non solo sulla prima): spostare
+   o cancellare una voce non perde le regole del gruppo.
+2. Regole di una lista (la scheda, o il giorno di una scheda guidata): le
+   voci di un gruppo sono **consecutive**; una superserie ha 2–3 voci, un
+   circuito 3–10; tutte con lo stesso `sets` (= i giri) e lo stesso
+   `group`; un `n` una volta sola. Altrimenti 422.
+3. **Nessuna migrazione**: il gruppo vive nelle voci JSONB. Le serie
+   inviate (`GymSet`, `gym_sets`) non cambiano: storico, post, record,
+   livelli, classifica, Coach e «This week» restano per esercizio (scelta
+   dell'utente: niente segno del gruppo per ora).
+4. **Il server prima dell'app**: la parte A (contratto + server) va con un
+   passo del server (col sì dell'utente); l'app (parte B, dietro
+   `SUPERSETS_ON`, spenta) manda `group` solo dopo quel passo e dopo #2251.
+5. **Le app di prima**: leggono una scheda con `group` come oggi (il campo
+   in più non è guardato) e fanno gli esercizi in ordine; se la salvano di
+   nuovo il gruppo può andare perso, accettato.
+6. **L'orologio** (parte D, nativa, al prossimo taglio): telecomando
+   dell'allenamento del telefono (D1) e la scheda di oggi seguita da solo
+   (D2), con le serie che passano al telefono quando è vicino.
+
+**Alternative scartate**. Un solo tipo col nome dal numero (l'utente ha
+scelto due tipi); un segno del gruppo sulle serie (vuole una migrazione e
+cambia storico e post: rimandato); le regole del gruppo solo sulla prima
+voce (fragile a spostamenti e cancellazioni).
+
+## ADR-0480 — «On my way»: chi sta arrivando il giorno dell'uscita
+
+**Stato**: Accettata · 2026-12-21 · TASK-632. Numero dal Coordinatore
+(fork 7, 2026-12-21). Scelte di prodotto dell'utente D1–D6, testi e
+privacy approvati il 2026-12-21 (`tasks/TASK-632.md`); il resto deciso
+dall'agente su delega dell'utente.
+
+**Contesto**: «On my way» è il messaggio più scritto la mattina di
+un'uscita, e una corsa di gruppo senza gruppo (TASK-309) non ha una chat
+dove scriverlo. Lo studio del 2026-12-21 (item 5) lo propone; l'utente:
+«Sì, tutte».
+
+**Decisione**:
+- **Una tabella nuova**, solo additiva (`0130_group_run_arrivals.sql`):
+  `group_run_arrivals (group_run_id, user_id, state 'on_way'|'late'|'here',
+  late_min 5|10|15|30 solo per 'late', updated_at, late_told_at)`, chiave
+  `(group_run_id, user_id)`, `ON DELETE CASCADE` da uscita e account. Non
+  colonne su `group_run_going`: l'organizzatore non ha riga lì e può essere
+  in ritardo anche lui.
+- **Quali uscite** (D1): tutte quelle con «I'm going», con o senza gruppo.
+- **Quando** (D2): da 60 min prima a 30 min dopo l'inizio; fuori, `PUT`
+  422 e niente `arrivals` nel corpo.
+- **Stati** (D3): uno per volta; `PUT` e `DELETE
+  /group-runs/{id}/arrival` in un modulo nuovo (`group_run_arrivals.py`);
+  nessun testo libero.
+- **Chi vede** (D4): solo chi va (riga in `group_run_going` o
+  organizzatore), con i blocchi di `counted_sql`; agli altri il campo
+  `arrivals` manca.
+- **Push** (D5): un tipo nuovo `group_run_late`, solo all'organizzatore,
+  una volta per persona e uscita (`UPDATE` condizionato su `late_told_at`);
+  nessuna se in ritardo è l'organizzatore; «Mute» non la zittisce; non va
+  nell'email del giorno.
+- **Quando sparisce** (D6): «Not going» e `cancel_outings_of` cancellano le
+  righe; `change` le cancella; annullata o finita (`OVER_AFTER`),
+  l'orologio le cancella. Nessuna push in più.
+- **Mai la posizione**: lo stato lo scrive la persona; niente GPS, niente
+  arrivo calcolato (è la mappa Live, TASK-592), niente contatti esterni (è
+  TASK-597).
+- **Interruttore** `GROUP_ARRIVALS_ON` nell'app, spento; la frase della
+  privacy online prima dell'OTA che accende.
+
+**Alternative scartate**: colonne su `group_run_going` (l'organizzatore ne
+resterebbe fuori); l'arrivo dalla posizione del telefono (dati di dove si
+è, già della mappa Live); una push a ogni cambio o a tutti quando
+l'organizzatore è in ritardo (rumore nell'ora prima dell'uscita); tenere
+gli stati dopo l'uscita (porterebbe a statistiche dei ritardi, fuori da
+`GRUPPI.md` §13).
+
+**Conseguenze**: una migrazione e un passo del server col sì dell'utente;
+pochi ganci in `group_runs.py` dopo 610 B2, 612 B, 616 B e 626 A; un tipo
+di push in `push.py`; un OTA per l'app; un paragrafo nuovo
+dell'informativa nelle cinque lingue; una rilettura indipendente del
+Coordinatore prima di armare A.
+
+## ADR-0397, precisazione 13 (TASK-629) — «Quick add»: le calorie di un pasto senza cibo né grammi
+
+**Stato**: Attiva · 2026-12-21 · TASK-629. Nessuna ADR nuova, confermato
+dal Coordinatore (fork 7): è una parte del diario di ADR-0397. Le scelte
+di prodotto (quali numeri, dove, recenti e «Same as yesterday», i testi)
+sono **dell'utente**, in `tasks/TASK-629.md`; il resto è **deciso
+dall'agente su delega dell'utente**.
+
+**Contesto**: al ristorante o con un piatto che non si pesa, l'unica
+strada era «Add my own food», con le calorie per 100 g e poi i grammi:
+chi non le sa salta il pasto e il diario si rompe.
+
+**Decisione**:
+- Un «Quick add» è un `Portion` del diario: il suo `Food` ha
+  `source: "quick"`, `grams: 100` fissi e nei campi «per 100 g» i numeri
+  interi scritti dall'utente. Così bilancio, anelli, totale del pasto,
+  macronutrienti e «Same as yesterday» lo contano senza codice nuovo.
+- Limiti: calorie intere 1–5000 kcal; proteine, carboidrati e grassi
+  interi 0–500 g, facoltativi, contati nei macronutrienti solo tutti e tre
+  (la regola di `macrosOf`); nome facoltativo fino a 60 caratteri, senza
+  nome si mostra «Quick add».
+- `key` = `quick:` più il nome in minuscolo: stesso nome, stesso recente,
+  vale l'ultimo; senza nome non entra nei recenti.
+- Mai cibo proprio, mai nella ricerca, mai nel piano né nelle ricette; il
+  numero è dell'utente: MuW non lo stima né lo corregge.
+- Interruttore `QUICK_ADD_ON`, acceso il 2026-12-23 (#2452) col sì
+  dell'utente sulle foto; prima dell'accensione nessun «Quick add»
+  esiste, quindi un'app più vecchia (che scarta `source: "quick"`) non ne
+  incontra.
+
+**Alternative scartate**: un tipo nuovo accanto a `Portion` (stesso
+risultato, ma tocca `plan.ts`, `intake.ts`, `dayBalance.ts`, `MealCard.tsx`
+e il piano); un cibo proprio creato di nascosto (riempirebbe la lista dei
+cibi dell'utente).
+
+**Conseguenze**: nessun server, nessuna migrazione, nessuna frase della
+privacy (il diario resta sul telefono). La parte A segue #2329 (TASK-614).
+
+## ADR-0388, precisazione (TASK-628) — La lista dei controlli prima del decollo
+
+**Stato**: Attiva · 2026-12-21 · TASK-628. Nessuna ADR nuova (registro
+del Coordinatore, 2026-12-21). Le scelte di prodotto (voci di partenza,
+modifica, azzeramento, nessun blocco, posto in «Ready to fly», testi) sono
+**dell'utente**, in `tasks/TASK-628.md`; il resto è **deciso dall'agente
+su delega dell'utente**.
+
+**Contesto**: il controllo prima del decollo (il «5 punti» delle scuole)
+il pilota lo fa a memoria col telefono già in mano su «Ready to fly».
+ADR-0388 vuole numeri, mai giudizi: una lista da spuntare è uno strumento
+del pilota, non un parere di MuW.
+
+**Decisione**:
+- In «Ready to fly» una riga «Pre-flight check · 2/6» in fondo alla scheda
+  apre un foglio con la lista; sei voci di partenza tradotte, che il pilota
+  può cambiare (al più 12, «Restore defaults»).
+- Voci e spunte in `preflight-check.json` sul telefono (`storage/keptList`);
+  le spunte si tolgono alla fine del conto alla rovescia di ogni volo
+  (in `useStartLiveAtStart`) e a ogni giorno nuovo; un file rotto vale la
+  lista di partenza.
+- Nessun avviso, blocco o suono se non è tutto spuntato; nessun segno nel
+  volo, nel libretto o nel post; sotto la lista «Your own list. MuW does
+  not check your gear.».
+- Con l'interruttore acceso «Ready to fly» c'è anche senza GPS e senza
+  account. Dietro `PREFLIGHT_ON = false` in un file nuovo.
+
+**Conseguenze**: nessun server, nessuna migrazione, nessun nativo, nessuna
+riga di privacy; un OTA dopo l'accensione.
+
+## ADR-0479 — L'allenamento in palestra ridotto a barra
+
+**Stato**: Accettata · 2026-12-21 · TASK-633. Numero dal Coordinatore
+(fork 7). Aggiunge a ADR-0327 (TASK-385 parte B, l'allenamento sopra tutta
+l'app). Il cosa è una scelta dell'utente; il come deciso dall'agente su
+delega dell'utente.
+
+**Contesto**: l'utente il 2026-12-21: durante una registrazione in palestra
+vuole poter uscire e guardare l'app, magari il Feed, con l'allenamento che
+resta in alto. Oggi `GymWorkoutHost` tiene l'allenamento in un `Modal` a
+tutto schermo fino a «Save» o «Discard».
+
+**Decisione dell'utente** («Sì, apri il task»; testi «Sì, approvo»):
+1. Un tasto «riduci» abbassa l'allenamento; sotto c'è l'app normale.
+2. Una barra in alto: l'esercizio in corso e la serie, il tempo; nel
+   recupero «Rest» e il conto alla rovescia; in pausa «Paused». Dopo le
+   prime foto al simulatore (2026-12-22, «Sì, correggi»): corta, a
+   sinistra, senza la scritta «Gym» (resta l'icona), così «Messages» e lo
+   sport in alto a destra restano liberi.
+3. Un tocco sulla barra riapre l'allenamento dov'era.
+4. Solo palestra, per ora.
+5. Due testi nuovi, per il lettore di schermo: «Minimize workout», «Back
+   to workout», nelle cinque lingue.
+
+**Decisione dell'agente**:
+1. Lo stato «ridotto» sta in un file nuovo (`gym/useWorkoutMinimized.ts`),
+   solo in memoria: non entra in `workout.ts`, non si salva, non va al
+   server. L'app riaperta con un allenamento in corso lo mostra intero.
+2. Il `Modal` si nasconde come già fa per la pagina di accesso
+   (`useSignUpAside`, TASK-453). Nascosto, il suo contenuto si smonta
+   (React Native non disegna un `Modal` non visibile): dati e timer vivono
+   in `useWorkout` e continuano; quello che faceva lo schermo lo fa la
+   barra finché c'è (avviso del recupero, schermo acceso nel recupero,
+   numeri del link dal vivo).
+2b. Il link «Share live» non si chiude quando lo schermo si smonta:
+   `useLiveShareNumbers` ha un terzo parametro facoltativo `goesOn`, chiesto
+   all'uscita dello schermo; la palestra risponde che l'allenamento è
+   ancora in corso (`workoutGoesOn`). Senza il parametro (la piscina) il
+   comportamento è quello di prima.
+2c. I numeri scritti nelle caselle di una serie e non registrati si tengono
+   in memoria quando l'allenamento si riduce (`typedBefore`) e tornano
+   nelle caselle quando si riapre.
+3. La barra è un file nuovo (`gym/WorkoutBar.tsx`) montato una volta in
+   `App.tsx`, sotto l'area sicura; legge `useWorkout`, non tiene dati suoi.
+4. Quando serve una risposta (fine del recupero, «Still training?», fine
+   dell'allenamento) lo schermo si riapre da solo: nessuna domanda dentro
+   la barra.
+5. In `WorkoutScreen.tsx` solo il tasto: il file è conteso (TASK-623 B,
+   TASK-613).
+
+**Alternative scartate**: una Live Activity per la palestra (nativa, serve
+fuori dall'app e non dentro); l'allenamento come scheda della barra in
+basso (la regola delle 4 schede, ADR-0398); salvare lo stato «ridotto»
+(riaprendo l'app non si vedrebbe subito l'allenamento in corso).
+
+**Conseguenze**: solo app, esce con un OTA; due testi nuovi approvati
+dall'utente il 2026-12-21; gli sport con GPS restano come sono.
+
+## ADR-0400, precisazione C (TASK-639) — «My takeoffs», i decolli preferiti sul telefono
+
+**Stato**: Attiva · 2026-12-22 · TASK-639. Nessuna ADR nuova (Coordinatore
+fork 7). Precisa ADR-0400 (la mappa dei decolli, TASK-493 C) e la
+precisazione B (il vento sulla scheda, TASK-609). Le scelte di prodotto
+(dove stanno, quanti, ordine, cosa mostra la fila, fila vuota, decollo
+tolto da OSM, solo la mappa, testi) sono **dell'utente**, in
+`tasks/TASK-639.md`; il resto è **deciso dall'agente su delega
+dell'utente**.
+
+**Contesto**: un pilota vola da pochi decolli; per vedere il vento di
+domani su uno di questi deve trascinare la mappa e trovare il punto.
+
+**Decisione**:
+- I preferiti stanno in `my-takeoffs.json` dell'account sul telefono
+  (`ownedKept`, ADR-0446), nella lista di `account/phoneOwners.ts`; mai
+  al server.
+- Ogni voce tiene `id` del sito, nome e punto: l'id resta lo stesso agli
+  aggiornamenti da OSM, ma un sito tolto risponde 404, e la fila deve
+  ancora poterlo mostrare. Nome e punto si aggiornano quando la scheda
+  carica il decollo.
+- Al più 10, nell'ordine di aggiunta; la stella solo sui decolli.
+- La fila (solo i nomi) è nella `TakeoffsPage`, quindi nel Modal e nella
+  scheda «Takeoffs» della modalità parapendio; senza preferiti non c'è. Un
+  tocco centra la mappa sul punto salvato e apre la scheda, col vento di
+  TASK-609; nessuna richiesta di vento per la fila.
+- 404 sulla scheda di un preferito: nome salvato, «This takeoff is no
+  longer on OpenStreetMap.» e la stella per toglierlo; un errore di rete
+  resta «Not available».
+- Dietro `MY_TAKEOFFS_ON = false` in un file nuovo; l'accensione col sì
+  dell'utente.
+
+**Conseguenze**: nessun server, migrazione, nativo né frase della privacy;
+un OTA dopo l'accensione. Un telefono nuovo riparte senza preferiti.
+
+## ADR-0484 — Le serie di riscaldamento: un segno sulla serie, fuori da record, livelli e classifica
+
+**Stato**: Accettata · 2026-12-22 · TASK-623 parte B. Numero e migrazione
+dal Coordinatore (fork 7). Scelta di prodotto dell'utente D5 del 2026-12-18
+(`tasks/TASK-623.md`: 50 % × 8, 70 % × 5, 85 % × 2, solo esercizi col
+bilanciere, segnate «W», fuori da record, volume, Coach e post); il resto
+deciso dall'agente su delega dell'utente.
+
+**Contesto**: chi si scalda col bilanciere oggi segna le serie leggere come
+serie vere: abbassano la media, gonfiano il volume e non dicono niente sui
+progressi. Le serie stanno nella tabella `gym_sets` (migrazione 0047), una
+riga per serie, lette da cronologia, livelli e classifica.
+
+**Decisione**:
+- **Contratto**: `GymSet.warmup?: true` (`shared-types/src/gym.ts`),
+  `GymSetBody.warmup` (`gym_sessions.py`). Solo su una serie `load`
+  (altrimenti `422`); `false` vale come assente. Esempio nuovo
+  `fixtures/gym-session-warmup.json`; `gym-session.json` non cambia.
+- **Database**: colonna `gym_sets.warmup boolean NOT NULL DEFAULT false`
+  (migrazione 0132): solo aggiunta, nessuna riga riscritta.
+- **Risposte**: il campo c'è solo quando è vero (`NULLIF(warmup, false)`):
+  un'app di oggi riceve risposte identiche a prima.
+- **Chi la salta**: punti e record della cronologia (`gym_history.py`; la
+  serie resta nell'elenco dell'allenamento), livelli e `new_levels`
+  (`gym_levels.py`), classifica del mese (`gym_leaderboard.py`). Volume,
+  Coach e riepilogo del post si contano sul telefono: li fa saltare la
+  parte B2.
+- **Ordine**: prima il server (un server di prima risponde `422` a un'app
+  che manda il campo), poi l'app con l'interruttore spento (B2), poi
+  l'accensione col sì dell'utente (B3).
+
+**Alternative scartate**: un tipo di serie nuovo `warmup` accanto a `load`
+(cambiava `GYM_SET_KINDS` e ogni `switch` sul tipo, app di prima comprese);
+tenere il riscaldamento solo sul telefono (record e livelli del server lo
+avrebbero contato); rispondere `warmup: false` su ogni serie (risposte
+diverse per le app di oggi).
+
+**Conseguenze**: un passo del server col sì dell'utente (54 se arriva in
+tempo); nessun cambio di `engine.zip`; in un gruppo di TASK-613 il
+riscaldamento viene prima del giro e non conta come giro (parte B2).
+
+## ADR-0488 — Il video della partita resta sul telefono: si registra con `expo-camera`, si riguarda con `expo-video`
+
+**Stato**: Accettata · 2026-12-22 · TASK-663. Numero dal Coordinatore
+(fork 7). Scelte di prodotto dell'utente del 2026-12-22
+(`tasks/TASK-663.md`, scelte 1, 8, 9, 10, 12, 13, 14, 15); il resto deciso
+dall'agente su delega dell'utente.
+
+**Contesto**: l'utente vuole mettere il telefono dietro il campo e filmare
+la partita di tennis o padel, col punteggio toccato dal polso. L'app non
+ha nulla che registri o riproduca video (solo `expo-image-picker` per una
+foto). Il video in diretta è un'altra regola: ADR-0486 (TASK-667), link
+esterno; MuW non riceve né conserva video (ADR-0469, punti 4 e 5).
+
+**Decisione**:
+- **Il file video resta sul telefono.** Nessuna rotta dell'API lo riceve,
+  nessuna copia sul server. Al server arriva, come oggi, solo la partita
+  (`/me/court-matches`). Cancellare la partita o il video toglie il file.
+- **Due dipendenze nuove, approvate dall'utente**: `expo-camera` per
+  registrare (con audio, scelta 8) ed `expo-video` per riguardare. Sono
+  native: spostano l'impronta, entrano con un taglio nativo, e fino ad
+  allora le parti che le usano restano in bozza. `expo-camera` è una riga
+  sola condivisa con chi altro la chiede (489 G2), e la frase del permesso
+  camera è una sola per tutta l'app.
+- **Il punteggio non è nel file.** Ogni tocco (watch o telefono) diventa
+  un **segnalibro**: il momento del video e il punteggio in quel momento,
+  tenuti accanto al file. Riguardando dentro MuW il punteggio sta sopra il
+  video e si salta da un segnalibro all'altro (scelta 14). Il file col
+  punteggio stampato è una parte dopo.
+- **I punti si possono segnare dopo**, riguardando: stessa struttura dei
+  segnalibri, stesso punteggio dei tocchi dal vivo. Serve ad Android, dove
+  il polso non ha la partita, e all'iPhone senza Apple Watch (scelta 13).
+- **Logica separata dal nativo**: `apps/mobile/src/matchFilm/` ha lo stato
+  e lo store senza importare né `expo-camera` né `expo-video` (parte A1),
+  così si prova con test deterministici e si unisce prima del taglio
+  nativo. Tutto dietro `MATCH_FILM_ON`, spento.
+- **L'AI non c'entra** in questa parte: nessun riconoscimento. La prova
+  «palla fuori» (parte C) avrà la sua voce.
+
+**Conseguenze**: un'ora di video occupa gigabyte sul telefono dell'utente:
+prima di filmare l'app guarda lo spazio libero e non parte se non basta.
+La frase del microfono non può più dire «MuW never records sound»: testi
+nuovi approvati il 2026-12-22, riga di privacy e App Privacy da allineare
+prima dell'accensione (parte A4, sì dell'utente).
 
 ## ADR-0388, precisazione (TASK-617) — Il libretto di volo dai numeri che l'API dà già
 
@@ -969,6 +1897,13 @@ muovono i primi 8, gli altri restano fermi: venti animazioni insieme
 rallenterebbero lo scorrimento sui telefoni vecchi. Scartato: tutti in
 movimento (scatti nelle liste lunghe); animazione solo al tocco (l'utente
 vuole vederli subito).
+
+**Aggiornamento 2026-12-22 (TASK-620 parte C, scelta dell'utente)**: i
+livelli nuovi non stanno più sul post, né nel riepilogo del Feed né nella
+scheda (restano sul profilo); la pagina di una foto è alta quanto la foto
+(al massimo 4:5, almeno 3:4 della larghezza) e le pagine seguono l'altezza
+di quella mostrata. Il modo (altezza che segue la pagina) è deciso
+dall'agente su delega dell'utente.
 
 ## ADR-0473 — Le uscite di gruppo che si ripetono: una regola e le date vere, nel fuso di chi crea
 
@@ -14695,9 +15630,13 @@ l'utente: «Sì, tutte e 5».
   transazione; uscita dal gruppo o rimozione la cancella in
   `cancel_outings_of`; annullata o cominciata, la sezione non si mostra;
   uscita spostata, le righe restano. **Nessuna push nuova** (D4, D5).
-- **Rotte**: `PUT` e `DELETE /group-runs/{id}/ride` in un modulo nuovo
-  (`group_run_rides.py`); `rides` nel corpo dell'uscita solo per chi può
-  vederli, campo assente per gli altri.
+- **Rotte**: `GET /group-runs/{id}/rides`, `PUT` e `DELETE
+  /group-runs/{id}/ride` in un modulo nuovo (`group_run_rides.py`).
+  *Precisazione del 2026-12-21 (parte A, deciso dall'agente su delega
+  dell'utente)*: i passaggi si leggono dalla loro rotta e non dal corpo di
+  `GET /group-runs/{id}`, come il meteo di ADR-0477: `group_runs.py` cambia
+  solo di due `DELETE` («Not going», `cancel_outings_of`) e la pagina
+  dell'uscita non aspetta i passaggi.
 - **Interruttore** `GROUP_RIDES_ON` nell'app, spento; la frase della
   privacy online prima dell'OTA che accende.
 
@@ -14711,3 +15650,260 @@ prima della società).
 **Conseguenze**: una migrazione e un passo del server col sì dell'utente;
 pochi ganci in `group_runs.py` dopo 610 B2, 612 B e 616 B; un OTA per
 l'app; un paragrafo nuovo dell'informativa nelle cinque lingue.
+
+## ADR-0485, precisazione (TASK-634) — il giallo anche sulla parte che lavora, nelle figure di «Prevenzione»
+
+**Data**: 2026-12-23 · scelta di prodotto dell'utente («Sì, questo stile»,
+sullo schizzo `out/TASK-634/shots/08-figure-piu-ricche-proposta.png`,
+dopo «migliorale, più belle, non così semplici»); il resto deciso
+dall'agente su delega dell'utente, file approvati dal Coordinatore.
+
+**Regola del giallo**: giallo = percorso, **e nelle figure di
+«Prevenzione» la parte che lavora**. Nessun token nuovo: `color.accent`.
+
+**Lo stile «pieno»** (`apps/mobile/src/stretch/figureBody.tsx`): corpo con
+un po' di volume (busto largo, cosce più spesse dei polpacci), la parte
+che il movimento sposta in giallo, il punto d'arrivo del movimento come
+sagoma tratteggiata dietro, tappetino sotto gli esercizi a terra. Lo
+chiede l'esercizio (`Exercise.look: "full"`): oggi solo i 18 di
+«Prevenzione». Stretching, yoga e riscaldamento restano com'erano; si
+portano lì dopo, se all'utente piace nell'app.
+
+**Vincoli**:
+- sempre View girate, nessuna libreria di disegno (ADR-0147);
+- il giallo non sta mai da solo: ha un bordo nel colore del testo, perché
+  #FFD02B su fondo chiaro è 1,4:1; la forma la dà il bordo, in chiaro e in
+  scuro;
+- il colore non è l'unico segnale: la parte che lavora è già detta nel
+  «come si fa» di ogni esercizio;
+- lavora ciò che il movimento sposta di almeno 14° (una posa tenuta
+  respira al massimo 12°): una posa tenuta non ha giallo né sagoma;
+- la sagoma d'arrivo è solo contorno, ferma, anche con «Riduci movimento».
+
+## ADR-0397, precisazione 14 (TASK-647) — Due obiettivi calorici: giorni di allenamento e di riposo
+
+**Stato**: Attiva · 2026-12-22 · TASK-647. Nessuna ADR nuova, numero dal
+Coordinatore (fork 7). Le scelte di prodotto (che cosa fa giorno di
+allenamento, solo kcal, dove si vede, i testi) sono **dell'utente**, in
+`tasks/TASK-647.md`; il resto è **deciso dall'agente su delega
+dell'utente**.
+
+**Contesto**: «My daily target» è un numero solo (precisazione del
+2026-11-23). Chi segue la dietista ha quasi sempre due numeri, uno per i
+giorni di allenamento e uno per quelli di riposo, e oggi cambia
+l'obiettivo a mano ogni giorno.
+
+**Decisione**:
+- Accanto al numero di sempre, un secondo numero facoltativo in kcal,
+  «On training days», **scritto solo dall'utente**: MuW non lo calcola,
+  non lo propone, non ha la stima accanto (la stima della parte J resta
+  solo sul numero di sempre). Nessun obiettivo di macronutrienti.
+- Il giorno è di allenamento se ha almeno un'attività contata dal
+  bilancio (`countedActivities`: di MuW, palestra compresa, o di Salute da
+  altre app), tolte le camminate (sport `"walking"`, Salute 52); la sola
+  energia attiva di Salute non basta. Il tocco «Mark as training / rest
+  day» del diario vale per quel giorno e vince sulla regola.
+- L'obiettivo del giorno (per «Left» e per il segno sull'anello) è il
+  secondo numero nei giorni di allenamento, il primo negli altri; senza
+  il secondo numero tutto è come prima.
+- Tutto in `NutritionSettings` sul telefono (`trainingTarget`,
+  `dayKinds`, voci oltre 400 giorni tolte): niente server, nessuna frase
+  nuova nella privacy. Interruttore `TRAINING_TARGET_ON`, spento fino al
+  sì dell'utente.
+
+**Alternative scartate**: solo le attività registrate (fino a sera
+l'obiettivo del riposo); il piano della palestra di oggi (solo per chi ha
+un piano, il tocco copre lo stesso caso); obiettivi di macronutrienti
+(un task a sé); il secondo campo anche alla porta di «Nutrition».
+
+**Conseguenze**: tre PR dell'app (A dato e foglio, B diario, C
+accensione) e un OTA; nessun passo del server.
+
+## ADR-0487 — La palestra condivisa come il post: scheda «Post» e «Story», video animato
+
+**Stato**: Accettata · 2026-12-22 · TASK-669. Numero dal Coordinatore
+(fork 7, 2026-12-22). Scelte di prodotto dell'utente 1–8 e testi
+approvati il 2026-12-22, la 9 il 2026-12-23 (`tasks/TASK-669.md`); il
+resto deciso
+dall'agente su delega dell'utente.
+
+**Contesto**: un allenamento in palestra condivide solo il riquadro
+giallo di TASK-385 (ADR-0327), senza formati e senza video, mentre una
+corsa ha poster, foto, sticker e video. TASK-620 (ADR-0474) ha rifatto la
+scheda del Feed e ha lasciato fuori l'immagine condivisa. L'utente:
+«dev'essere come da post di MuW, non un poster giallo e basta; vorrei
+metterlo su Instagram con tutte le varie animazioni».
+
+**Decisione**:
+- **L'immagine è la scheda del Feed**, in due formati nella pagina di
+  condivisione: «Post» 4:5 (1080 × 1350) e «Story» 9:16 (1080 × 1920).
+  Nome, giorno, titolo, corpo coi muscoli allenati, tempo, energia, chili
+  e battito, gli esercizi con la serie migliore,
+  `getmuw.app` col logo. Il riquadro giallo esce dalla condivisione della
+  palestra e resta nel Feed dov'è.
+- **La foto** solo nella «Story»: la prima del post, cambiata o aggiunta
+  dal telefono con «Change photo» / «Add photo»; resta sul telefono.
+- **Il video**: 12 s in 9:16 (apertura col cuore del logo, muscoli che si
+  accendono, numeri che salgono, esercizi in fila, chiusura), con i dieci
+  brani di TASK-301 o senza musica. Una `VideoScene` fatta in un file di
+  sole funzioni, come lo stretching (ADR-0415): la pagina nascosta e il
+  video della corsa non si toccano.
+- **Niente più del post**: con «Show exercises» spento immagine e video
+  mostrano solo tempo e battito.
+  E nessun «New level»: l'utente l'ha tolto dal post lo stesso giorno
+  (TASK-620 C, #2418) e la scheda lo segue (scelta 8).
+- **Solo la palestra e solo il proprio allenamento** (TASK-355); gli
+  altri sport senza traccia, la piscina e le partite restano come sono.
+- **Sul telefono**: niente di nuovo al server, nessuna frase nuova nella
+  privacy; esce solo dal foglio di condivisione, con «Share».
+- **Un solo stile col rinnovo grafico** (ADR-0485): la scheda è sempre
+  sulla tavolozza scura, anche col telefono in chiaro; colori da `NIGHT`
+  di `share/videoStyle.ts` (`accent`, `onAccent`, e i colori dei dati
+  `readiness.*` ed `energy`, che il rinnovo non cambia), caratteri da
+  `font` di `theme/tokens.ts` senza riscriverne il peso, alone con
+  `tintOver` e `HERO_HALO_SHARE`. Nessun colore e nessun peso scritti a
+  mano, nemmeno nelle prove.
+- **I colori dei dati sono quelli del Feed** (scelta 9 dell'utente,
+  2026-12-23, «Sì, come il Feed»): muscoli nel token `muscle`, tempo
+  `readiness.easy`, chili `readiness.train`, battito `readiness.heart`,
+  energia `energy`. Il bozzetto aveva muscoli e chili gialli e il tempo
+  bianco: la scheda segue il post, non il bozzetto.
+- **Testi**: due nuovi, i nomi dei formati con le parole di Instagram
+  (Post / Post / Beitrag / Publication / Publicación; Story / Storia /
+  Story / Story / Historia). «Post» si scrive `t("Post@@format")`, perché
+  la chiave `Post` è già il verbo.
+- **Interruttori** `GYM_SHARE_CARD_ON` e `GYM_SHARE_VIDEO_ON` in
+  `gym/gymShareOn.ts`, spenti: l'accensione dopo le foto dell'app e il sì
+  dell'utente.
+
+**Alternative scartate**: solo l'immagine, senza video; mostrare tutto
+anche con gli esercizi nascosti (un allenamento nascosto in MuW finirebbe
+in chiaro su Instagram); la foto anche nel video (la pagina del video non
+sa mostrare una foto, si toccherebbe anche il video della corsa); 10 s
+coi brani accorciati; riusare `GymFeedSummary.tsx` (è del Feed, si muove
+con le sue righe e cambia col rinnovo grafico); numeri gialli e bianchi
+(scelta di prodotto non chiesta, il bozzetto approvato li ha colorati);
+i muscoli e i chili gialli e il tempo bianco del bozzetto (l'utente ha
+scelto i colori del Feed, scelta 9);
+musica di terzi (licenze e Content ID); tenere «New level» sulla scheda
+(il post non lo mostra più).
+
+**Conseguenze**: solo app, niente server né nativo; una PR per parte (A1
+la scheda, A2 la foto, B1 la scena, B2 il video nella pagina) e un OTA per
+accensione; quattro file dei testi per due chiavi. Da verificare nella
+parte B se i blocchi girati dei muscoli e i colori dei dati si disegnano
+con le operazioni che la pagina ha già: se no, la parte lo dice prima di
+toccare la pagina. Piscina e partite potranno usare lo stesso stampo, con
+un task loro.
+
+## ADR-0397, precisazione 16 (TASK-652) — La linea «Trend» del peso
+
+**Stato**: Attiva · 2026-12-22 · TASK-652. Nessuna ADR nuova, numero dal
+Coordinatore (fork 7). Le scelte di prodotto (per chi, dove la cifra,
+linea sempre, i testi) sono **dell'utente**, in `tasks/TASK-652.md`; il
+metodo e la soglia scritta in giorni sono **decisi dall'agente su delega
+dell'utente**.
+
+**Contesto**: la pagina del peso (TASK-489 K1, precisazione 8) mostra le
+pesate scritte a mano, una al giorno. Chi si pesa spesso vede i
+saliscendi di acqua e sale da un giorno all'altro e si scoraggia, anche
+quando la settimana va bene.
+
+**Decisione**:
+- La tendenza è una media esponenziale che tiene conto dei giorni: la
+  prima pesata è la tendenza; dopo `g` giorni la pesata nuova pesa
+  `1 − 0,9^g` (ogni giorno la tendenza si avvicina del 10 % al peso, come
+  «The Hacker's Diet»). Calcolata su **tutte** le pesate, anche fuori dal
+  periodo scelto, così lo stesso giorno dà lo stesso valore in «Weeks»,
+  «Months» e «All».
+- Si mostra solo se nei 14 giorni che finiscono con l'ultima pesata
+  (ultima compresa) ci sono almeno 3 pesate: con il promemoria di base
+  (ogni 2 settimane) la tendenza starebbe sopra i punti e non direbbe
+  niente. Vale per la pagina intera, qualunque periodo sia scelto.
+- La linea è un secondo `WeightChart` sulla stessa scala dei punti
+  (minimo e massimo di pesate e tendenza insieme), più spessa, senza
+  punti, nel colore del testo (`color.text`; il giallo in MuW vuol dire
+  «percorso» e su fondo chiaro si legge poco), con le pesate più sottili
+  in `color.textFaint`; sempre visibile quando vale la regola,
+  senza interruttore nel grafico. Il numero grande resta la pesata di
+  oggi; sotto, «Trend {weight}» nella stessa lettura (kg, «Change», %).
+- Calcolata ogni volta dalle pesate già sul telefono: nessun file nuovo,
+  niente al server, nessuna frase nuova nella privacy, nessun giudizio né
+  consiglio. Interruttore `WEIGHT_TREND_ON`, spento fino al sì
+  dell'utente.
+
+**Alternative scartate**: media mobile su 7 giorni (salta con le pesate
+rade e non ha valore nei primi giorni); tendenza sempre da 3 pesate in su
+(scelta dell'utente); la tendenza come numero grande (scelta
+dell'utente); un interruttore nel grafico (scelta dell'utente).
+
+**Conseguenze**: due PR dell'app (A spenta, B accensione con le foto) e
+un OTA; nessun passo del server.
+
+## ADR-0388, precisazione (TASK-645) — I voli di prima di MuW nel libretto
+
+**Stato**: Attiva · 2026-12-22 · TASK-645. Nessuna ADR nuova. Le scelte di
+prodotto (cosa si scrive, dove conta, dove si scrive, i testi) sono
+**dell'utente**, in `tasks/TASK-645.md`; il resto è **deciso dall'agente
+su delega dell'utente**.
+
+**Contesto**: il libretto (precisazione TASK-617) somma solo i voli
+registrati o importati in MuW; chi ha voli su carta o senza IGC vede un
+totale di sempre più basso del vero, e per scuola e passaggio di
+categoria contano le ore totali.
+
+**Decisione**:
+- Il dato è `{ flights, durationS }`, interi ≥ 0 (voli e ore al più
+  99 999, minuti 0–59), scritto dal pilota; voli e durata a zero = nessun
+  dato. Sta nel file `logbook-before.json` dell'account (`ownedKept`,
+  ADR-0446; una riga in `account/phoneOwners.ts`), mai al server; un file
+  illeggibile vale «nessuno».
+- Si somma solo nel totale di sempre (voli e durata), sempre con la riga
+  «incl. … before MuW»; la distanza, l'anno, gli anni, le vele e i decolli
+  restano i soli voli di MuW.
+- Il CSV ha, solo col dato, una riga in cima: Data «Before MuW», Durata le
+  ore, Decollo «{count} flights», il resto vuoto.
+- Il numero è sempre detto «scritto da te», mai «certificato».
+- Dietro `BEFORE_MUW_ON = false` in un file nuovo; l'accensione col sì
+  dell'utente.
+
+**Conseguenze**: nessun server, nessuna migrazione, nessun nativo,
+nessuna riga di privacy (il dato non lascia il telefono se non nel CSV
+che manda l'utente); cambiando telefono il numero si riscrive. Un OTA
+dopo l'accensione.
+
+## ADR-0388, precisazione (TASK-659) — La nota del volo, solo sul telefono
+
+**Stato**: Attiva · 2026-12-23 · TASK-659. Nessuna ADR nuova. Le scelte di
+prodotto (lunghezza, dove si scrive, mai nel post, la colonna del CSV, i
+testi) sono **dell'utente**, in `tasks/TASK-659.md`; il resto è **deciso
+dall'agente su delega dell'utente**, con le condizioni del Coordinatore.
+
+**Contesto**: il libretto di carta ha la colonna «note» (condizioni,
+esercizi, incidenti) e le scuole la chiedono; il libretto di MuW
+(precisazione TASK-617) e il suo CSV di sette colonne non hanno note.
+
+**Decisione**:
+- La nota è testo libero, al più 280 caratteri, su più righe; vuota =
+  nessuna nota. Sta in `flight-notes.json` dell'account (`ownedKept`,
+  ADR-0446; una riga in `account/phoneOwners.ts`) come `{ [key]: { text,
+  atMs } }`, al più 5000 note; un file illeggibile vale «nessuna nota».
+- La chiave è `activityKey` del primo punto, uguale prima e dopo «Save»:
+  la nota si scrive nella scheda di fine volo e si corregge nella scheda
+  del volo in «My activities» (voli importati compresi). Le note senza
+  volo più vecchie di 7 giorni si tolgono quando il libretto ha la lista
+  intera.
+- Mai al server, mai nel post: un test lo prova (il testo è libero e può
+  nominare persone o luoghi).
+- Nel CSV l'ottava colonna «Notes» in fondo; a capo → spazi; virgolette e
+  protezione dalle formule come le altre colonne; vuota nella riga «Before
+  MuW» (TASK-645). Con almeno una nota, sopra «Export CSV» la riga «Your
+  flight notes are in the file.»: chi riceve il file le legge.
+- Dietro `FLIGHT_NOTE_ON = false` in un file nuovo; l'accensione col sì
+  dell'utente.
+
+**Conseguenze**: nessun server, nessuna migrazione, nessun nativo,
+nessuna riga di privacy (la nota lascia il telefono solo nel CSV che manda
+l'utente); cambiando telefono le note non vengono con sé. Il codice sui
+file del libretto e del CSV va dopo 645 B; sulla scheda di fine volo prima
+di 665. Un OTA dopo l'accensione.

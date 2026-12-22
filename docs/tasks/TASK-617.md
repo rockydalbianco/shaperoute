@@ -1,7 +1,7 @@
 # TASK-617 — Il libretto di volo del parapendio
 
-**Stato**: In corso · parte 0 (soli documenti) chiusa il 2026-12-17: sei
-risposte dell'utente, testi approvati; prossima A1 (via del Coordinatore)
+**Stato**: Done · 2026-12-22: A1 (#2345), A2+A3 (#2365) e B (#2404) in
+`main`, acceso, uscito con l'OTA 48; resta la prova dell'utente sul telefono
 **Fase**: 5 · **Branch**: `docs/TASK-617-part-0` (parte 0, senza PR: lo
 unisce il Coordinatore nel lotto dei documenti), poi
 `feat/TASK-617-<parte>-…` per ogni parte
@@ -192,9 +192,13 @@ available», «Try again».
   i18n al turno del Coordinatore; foto dal simulatore al turno del
   Coordinatore, poi all'utente.
 - **A3 — l'export**: «Esporta CSV» nella pagina, la vela di ogni volo, il
-  foglio di condivisione (`shareIgc` riusato in sola lettura).
+  foglio di condivisione (fatto in `logbookExport.ts` come `shareIgc`, senza
+  toccarlo). A2 e A3 sono uscite in una sola PR (#2365), col sì del
+  Coordinatore.
 - **B — l'accensione**: `LOGBOOK_ON = true` col sì dell'utente; l'OTA col
-  sì dell'utente dato al Coordinatore.
+  sì dell'utente dato al Coordinatore. Fatta: #2404 (sì dell'utente del
+  2026-12-22), `logbookSwitch.ts`, `logbook.test.ts`, `FlightPage.test.tsx`
+  (il finto server risponde anche per il libretto; la scheda c'è).
 
 ## File toccati
 
@@ -215,22 +219,35 @@ Codice (lista mandata al Coordinatore prima del codice):
   `api/flyingSites.ts`, `gear/gearStore.ts`, `air/sameTakeoff.ts`,
   `air/FlightExport.tsx`, `units/duration.ts`, `storage/keptList.ts`.
 
+Aggiunti in A2+A3 (#2365), col sì del Coordinatore:
+
+- nuovi: `apps/mobile/src/air/LogbookSums.tsx` (le righe dei totali),
+  `Logbook.test.tsx`, `logbookExport.test.ts`,
+  `apps/mobile/src/account/phoneOwnersLogbook.test.ts`;
+- modificati: `apps/mobile/src/account/phoneOwners.ts` (una riga:
+  `logbook.json` si dimentica con l'account, condizione del Coordinatore);
+  `air/logbook.ts` e `air/logbookData.ts` (A1: ogni decollo porta le
+  chiavi dei suoi voli, per dare il nome al decollo nel CSV) e i loro test.
+
 ## Criteri di accettazione
 
-- [ ] Con l'interruttore spento l'app è uguale a prima.
-- [ ] «Quest'anno» e «In totale» contano solo i voli di parapendio,
+- [x] Con l'interruttore spento l'app è uguale a prima.
+- [x] «Quest'anno» e «In totale» contano solo i voli di parapendio,
       importati compresi, coi numeri dell'API.
-- [ ] Le ore per vela sono quelle dell'attrezzatura; nessuna scadenza,
+- [x] Le ore per vela sono quelle dell'attrezzatura; nessuna scadenza,
       nessun promemoria, nessuna revisione.
-- [ ] I decolli uniscono i voli entro 500 m; un decollo senza nome OSM
+- [x] I decolli uniscono i voli entro 500 m; un decollo senza nome OSM
       mostra il paese.
-- [ ] I totali non si riscaricano a ogni apertura; oltre 100 pagine la
+- [x] I totali non si riscaricano a ogni apertura; oltre 100 pagine la
       pagina dice «parziale».
-- [ ] Dopo la condivisione nessun file del CSV resta sul telefono.
-- [ ] Il CSV si apre in Numbers, Google Sheets ed Excel in italiano con le
+- [x] Dopo la condivisione nessun file del CSV resta sul telefono.
+- [x] Il CSV si apre in Numbers, Google Sheets ed Excel in italiano con le
       colonne giuste; nessuna richiesta nuova al server oltre a quelle
-      elencate.
-- [ ] Test deterministici per i conti, il CSV e la pagina; testi approvati
+      elencate. *(Le richieste sono verificate nei test; il CSV di prova,
+      `out/TASK-617/shots/05-esempio-MuW-logbook.csv`, ha intestazioni
+      italiane, «;» e la virgola decimale, ma non è ancora stato aperto in
+      Numbers, Sheets o Excel: si prova sul telefono dopo B.)*
+- [x] Test deterministici per i conti, il CSV e la pagina; testi approvati
       dall'utente nelle cinque lingue.
 
 ## Fuori scope
@@ -242,4 +259,26 @@ Codice (lista mandata al Coordinatore prima del codice):
 
 ## Esito
 
-*(a fine task)*
+Done il 2026-12-22. A1 = #2345 (`main` 8943688e), A2+A3 = #2365 (`main`
+d3347741), B = #2404 (`main` 0366105f), uscito con l'OTA 48 (Coordinatore,
+col sì dell'utente). Foto dal simulatore approvate il 2026-12-21
+(`out/TASK-617/shots/`); nel simulatore il file del CSV sparisce dalla
+cache dopo il foglio di condivisione.
+
+La prova dell'utente sul telefono (fatta il 2026-12-22, vedi in fondo), coi passi:
+
+1. Parapendio › «Registra il volo»: sotto «I tuoi voli» c'è la scheda
+   «Libretto di volo» con «Quest'anno» e «In totale».
+2. Un tocco apre la pagina: «Per anno», «Vele» (le ore della vela
+   dall'attrezzatura), «Decolli» coi nomi dei decolli.
+3. «Esporta CSV» apre il foglio di condivisione; salvato in File e aperto in
+   Numbers, le colonne sono Data, Ora di decollo, Durata, Distanza,
+   Decollo, Luogo, Vela (l'ultimo criterio di accettazione).
+
+**Prova sul telefono (2026-12-22)** — l'utente, sull'iPhone con l'OTA 48,
+ha fatto i tre passi qui sopra: la scheda «Libretto di volo», la pagina con
+«Per anno», «Vele» e «Decolli», «Esporta CSV» salvato in File e aperto in
+Numbers con le colonne attese. Risposta: «Sì, tutto ok». Il criterio del
+CSV è spuntato per **Numbers**; Google Sheets ed Excel non sono stati
+aperti (le intestazioni e il formato sono coperti dai test). Nessun lavoro
+rimasto.

@@ -3,6 +3,8 @@ import { ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { WEIGHT_KG } from "../body/bodyProfile";
 import { readNumber, weightKgOf, weightLabel, weightUnit } from "../body/bodyUnits";
+import type { Measure } from "../body/measurements";
+import { MEASUREMENTS_ON } from "../body/measurementsOn";
 import { removeWeighIn, useWeighIns, writeWeighIn } from "../body/useWeighIns";
 import {
   daysBetween,
@@ -16,19 +18,24 @@ import {
   weightStats,
   weeksIn,
 } from "../body/weighIns";
+import { shownTrend } from "../body/weightTrend";
+import { WEIGHT_TREND_ON } from "../body/weightTrendOn";
 import { gymStyles } from "../gym/gymStyles";
 import { t } from "../i18n";
-import { appLanguage } from "../i18n/language";
 import { keyboardTone } from "../theme/keyboardTone";
-import { color, font, fontWeight, MIN_TAP_SIZE, radius, space } from "../theme/tokens";
+import { color } from "../theme/tokens";
 import { BackButton } from "../ui/BackButton";
 import { Tap } from "../ui/Tap";
 import { useUnits } from "../units/useUnits";
 import { signedKcal } from "./activityEnergy";
 import { NutritionSheet } from "./AddFoodSheet";
-import { type LocalDay, startOf } from "./localDay";
+import { type LocalDay } from "./localDay";
+import { MeasurementPage } from "./MeasurementPage";
+import { AddMeasurementsForm, MeasureEntryView } from "./MeasurementsForm";
+import { MeasurementsSection } from "./MeasurementsSection";
 import { chartPoints, WeightChart } from "./WeightChart";
 import { WeightGoalView } from "./WeightGoalSheet";
+import { Choices, weightStyles as styles, wordDay } from "./weightParts";
 import { useWeightPeriod } from "./weightPeriod";
 import { modeLabel, shortDay, signedPercent, signedWeight } from "./weightText";
 
@@ -39,12 +46,23 @@ type Props = {
   onClose: () => void;
 };
 
-type View_ = { at: "page" } | { at: "goal" } | { at: "edit"; day: LocalDay | null };
+type View_ =
+  | { at: "page" }
+  | { at: "goal" }
+  | { at: "edit"; day: LocalDay | null }
+  // The body measurements (TASK-624 part B): the five at once, a
+  // measurement's page, and one of its entries to change.
+  | { at: "measures-add" }
+  | { at: "measure"; measure: Measure; day: LocalDay | null };
 
 /** The weigh-ins «All weigh-ins» shows at first, the latest, and how many
  * more each «Show more» adds (TASK-538, the user's choice 2): a year of
  * daily weigh-ins is not 365 rows at once. */
 export const WEIGH_INS_SHOWN = 30;
+
+/** The day in words for a screen reader, now shared with the measurements
+ * (TASK-624). */
+export { wordDay };
 
 /**
  * The weight page (TASK-489 part K1, ADR-0397 precisazione 8): the weight
@@ -94,8 +112,38 @@ function Body({ today, now }: { today: LocalDay; now: Date }) {
     );
   }
 
+  if (view.at === "measures-add") {
+    return (
+      <Frame onBack={() => setView({ at: "page" })}>
+        <AddMeasurementsForm today={today} onDone={() => setView({ at: "page" })} />
+      </Frame>
+    );
+  }
+  if (view.at === "measure") {
+    const { measure, day } = view;
+    const toPage = () => setView({ at: "measure", measure, day: null });
+    return (
+      <Frame onBack={() => (day === null ? setView({ at: "page" }) : toPage())}>
+        {day === null ? (
+          <MeasurementPage
+            measure={measure}
+            today={today}
+            onEdit={(edited) => setView({ at: "measure", measure, day: edited })}
+          />
+        ) : (
+          <MeasureEntryView measure={measure} day={day} today={today} onDone={toPage} />
+        )}
+      </Frame>
+    );
+  }
+
   const from = rangeStart(range, today);
   const shown = weighIns.entries.filter((entry) => from === null || entry.day >= from);
+  // The «Trend» (TASK-652): over all the weigh-ins, drawn over the range.
+  const trend = WEIGHT_TREND_ON ? shownTrend(weighIns.entries) : [];
+  const latestTrend = trend[trend.length - 1] ?? null;
+  const trendInRange = trend.filter((point) => from === null || point.day >= from);
+  const trendDrawn = trendInRange.length >= 2 && shown.length >= 2;
   const weeks = stats === null ? 0 : weeksIn(stats.days);
   const since =
     stats === null
@@ -126,6 +174,13 @@ function Body({ today, now }: { today: LocalDay; now: Date }) {
           <Text style={styles.big} testID="weight-big">
             {modeLabel(mode, stats.latest.kg, stats.start.kg, units)}
           </Text>
+          {latestTrend !== null ? (
+            <Text style={styles.text} testID="weight-trend">
+              {t("Trend {weight}", {
+                weight: modeLabel(mode, latestTrend.kg, stats.start.kg, units),
+              })}
+            </Text>
+          ) : null}
           <Text style={styles.muted} testID="weight-sub">
             {mode === "change"
               ? since
@@ -143,15 +198,31 @@ function Body({ today, now }: { today: LocalDay; now: Date }) {
           {shown.length >= 2 ? (
             // Room under the words: the line's highest dot would touch them.
             <View style={styles.chart}>
+              {trendDrawn ? (
+                // Under the weigh-ins, on the same scale.
+                <View style={trendStyles.under} pointerEvents="none">
+                  <WeightChart
+                    key={`trend-${mode}-${range}`}
+                    points={chartPoints(
+                      chartValues(trendInRange, mode, stats.start),
+                      chartValues(shown, mode, stats.start),
+                    )}
+                    height={CHART_HEIGHT}
+                    stroke={4}
+                    colour={color.text}
+                    testID="weight-trend-chart"
+                  />
+                </View>
+              ) : null}
               <WeightChart
                 key={`${mode}-${range}`}
                 points={chartPoints(
-                  shown.map((entry) => ({
-                    at: daysBetween(stats.start.day, entry.day),
-                    value: valueIn(mode, entry.kg, stats.start.kg),
-                  })),
+                  chartValues(shown, mode, stats.start),
+                  trendDrawn ? chartValues(trendInRange, mode, stats.start) : [],
                 )}
-                height={120}
+                height={CHART_HEIGHT}
+                stroke={trendDrawn ? 2 : 3}
+                colour={trendDrawn ? color.textFaint : color.text}
                 dots
                 testID="weight-chart"
               />
@@ -161,6 +232,11 @@ function Body({ today, now }: { today: LocalDay; now: Date }) {
               {t("One weigh-in so far: the line starts with the next.")}
             </Text>
           )}
+          {trendDrawn ? (
+            <Text style={styles.muted} testID="weight-trend-note">
+              {t("The trend smooths out day-to-day changes in water and food.")}
+            </Text>
+          ) : null}
         </View>
       )}
 
@@ -247,6 +323,13 @@ function Body({ today, now }: { today: LocalDay; now: Date }) {
         </Text>
       </Tap>
 
+      {MEASUREMENTS_ON && (
+        <MeasurementsSection
+          onAdd={() => setView({ at: "measures-add" })}
+          onOpen={(measure) => setView({ at: "measure", measure, day: null })}
+        />
+      )}
+
       {weighIns.entries.length > 0 && (
         <>
           <Text style={styles.section} accessibilityRole="header">
@@ -282,25 +365,6 @@ function Body({ today, now }: { today: LocalDay; now: Date }) {
       )}
     </ScrollView>
   );
-}
-
-/** The day of a weigh-in in words, for a screen reader (TASK-541):
- * «Wednesday 4 September», with its year when it is of another year; the
- * row itself shows «4 Sep». */
-export function wordDay(day: LocalDay, today: LocalDay): string {
-  const date = startOf(day);
-  if (date === null) {
-    return "";
-  }
-  const words: Intl.DateTimeFormatOptions = {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  };
-  if (day.slice(0, 4) !== today.slice(0, 4)) {
-    words.year = "numeric";
-  }
-  return date.toLocaleDateString(appLanguage(), words);
 }
 
 /** A view inside the page, with a way back to it. */
@@ -439,38 +503,6 @@ function WeighInForm({
   );
 }
 
-function Choices({
-  options,
-  on,
-  onChoose,
-  testID,
-}: {
-  options: readonly { key: string; label: string }[];
-  on: string;
-  onChoose: (key: string) => void;
-  testID: string;
-}) {
-  return (
-    <View style={styles.choices} accessibilityRole="radiogroup">
-      {options.map((option) => {
-        const chosen = option.key === on;
-        return (
-          <Tap
-            key={option.key}
-            style={[styles.choice, chosen && styles.choiceOn]}
-            onPress={() => onChoose(option.key)}
-            accessibilityRole="radio"
-            accessibilityState={{ checked: chosen }}
-            testID={`${testID}-${option.key}`}
-          >
-            <Text style={chosen ? styles.text : styles.muted}>{option.label}</Text>
-          </Tap>
-        );
-      })}
-    </View>
-  );
-}
-
 function Tile({ label, value }: { label: string; value: string }) {
   return (
     <View style={styles.tile} accessible accessibilityLabel={`${label}, ${value}`}>
@@ -480,123 +512,27 @@ function Tile({ label, value }: { label: string; value: string }) {
   );
 }
 
-const styles = StyleSheet.create({
-  scroll: {
-    flexShrink: 1,
-  },
-  body: {
-    gap: space.sm,
-    paddingBottom: space.md,
-  },
-  title: {
-    ...font.heading,
-    color: color.text,
-  },
-  section: {
-    ...font.cardTitle,
-    color: color.text,
-    marginTop: space.md,
-  },
-  chart: {
-    marginTop: space.md,
-  },
-  hero: {
-    gap: space.xs,
-    padding: space.lg,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: color.border,
-    backgroundColor: color.surface,
-  },
-  big: {
-    ...font.title,
-    color: color.text,
-  },
-  text: {
-    ...font.body,
-    color: color.text,
-  },
-  muted: {
-    ...font.small,
-    color: color.textMuted,
-  },
-  more: {
-    minHeight: MIN_TAP_SIZE,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  moreText: {
-    ...font.body,
-    fontWeight: fontWeight.semibold,
-    color: color.text,
-  },
-  problem: {
-    ...font.small,
-    color: color.error,
-  },
-  choices: {
-    flexDirection: "row",
-    padding: 2,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: color.border,
-    backgroundColor: color.surface,
-  },
-  choice: {
-    flex: 1,
-    minHeight: MIN_TAP_SIZE - space.sm,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: radius.sm,
-  },
-  choiceOn: {
-    backgroundColor: color.surfaceRaised,
-  },
-  tiles: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: space.sm,
-  },
-  tile: {
-    flexBasis: "47%",
-    flexGrow: 1,
-    gap: space.xs / 2,
-    padding: space.md,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: color.border,
-    backgroundColor: color.surface,
-  },
-  card: {
-    gap: space.xs,
-    padding: space.md,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: color.border,
-    backgroundColor: color.surface,
-  },
-  wide: {
-    flex: 0,
-  },
-  row: {
-    minHeight: MIN_TAP_SIZE,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    borderTopWidth: 1,
-    borderTopColor: color.border,
-  },
-  back: {
-    alignSelf: "flex-start",
-    minHeight: MIN_TAP_SIZE,
-    justifyContent: "center",
-  },
-  field: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: space.sm,
-  },
-  input: {
-    width: 120,
+/** The height of the weight's line, and of the trend's under it. */
+const CHART_HEIGHT = 120;
+
+/** Weigh-ins (or the trend on their days) as the chart takes them, in
+ * `mode`, counted from the first weigh-in. */
+function chartValues(
+  entries: readonly WeighIn[],
+  mode: WeightMode,
+  start: WeighIn,
+): { at: number; value: number }[] {
+  return entries.map((entry) => ({
+    at: daysBetween(start.day, entry.day),
+    value: valueIn(mode, entry.kg, start.kg),
+  }));
+}
+
+const trendStyles = StyleSheet.create({
+  under: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    top: 0,
   },
 });

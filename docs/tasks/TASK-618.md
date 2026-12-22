@@ -1,6 +1,6 @@
 # TASK-618 — Palestra: i macchinari disegnati negli esercizi
 
-**Stato**: In corso
+**Stato**: Done · 2026-12-22 · A (#2316) e B (#2350) in `main`, sul server (passo 53) e sui telefoni (OTA 48); provato dall'utente sull'iPhone
 **Fase**: parte 0 + A · **Branch**: `feat/TASK-618-gym-machines`
 
 ## Obiettivo
@@ -107,4 +107,8 @@ docs/tasks/TASK-618.md
 
 ## Esito
 
-*(a fine task)*
+Fatto il 2026-12-22. Prova dell'utente sull'iPhone, in modalità palestra:
+le figure di «Petto» e «Schiena» mostrano le macchine, la guida della
+pectoral machine si muove con la macchina e il pacco pesi, una delle
+macchine nuove si aggiunge a un allenamento e l'allenamento si salva.
+Risposta: «Sì, tutto ok». Nessun lavoro rimasto.

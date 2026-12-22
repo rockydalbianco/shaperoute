@@ -3928,6 +3928,17 @@ con le sue serie. Token richiesto; tipi in `shared-types/src/gym.ts`
   cancella con l'allenamento. Tipo `GymStretch` in `shared-types/src/gym.ts`,
   esempio `fixtures/gym-session-stretch.json`, test in `test_gym_stretch.py`.
   Un server di prima risponde `422` a un'app che lo manda: prima il server.
+- **Le serie di riscaldamento** (TASK-623 B1, ADR-0484; migrazione 0132,
+  colonna `gym_sets.warmup`): una serie può portare `"warmup": true`, segnata
+  con «Warm-up» prima delle serie di un esercizio col bilanciere. Solo su una
+  serie `load` (altrimenti `422`); `false` vale come assente. Si salva e si
+  vede con l'allenamento (`GymSession`, `GymExercises`, le serie della
+  cronologia), ma non conta per record e punti della cronologia
+  (`gym_history.py`), livelli e `new_levels` (`gym_levels.py`) né per la
+  classifica (`gym_leaderboard.py`). Le risposte la portano solo quando è
+  vera: senza, sono identiche a quelle di prima. Esempio
+  `fixtures/gym-session-warmup.json`, test in `test_gym_warmup.py`. Un
+  server di prima risponde `422` a un'app che la manda: prima il server.
 - **`GET /gym/leaderboard?exercise=&month=`** (parte F, ADR-0327
   precisazione F): la classifica mensile di un esercizio del catalogo con
   una scala (`404` `unknown_exercise` per gli altri), in un mese di
@@ -4154,6 +4165,38 @@ esempio in `fixtures/match.json`; il codice in `matches.py`.
   la traccia senza orari, la ridisegna. **`422`** senza `pitch`, con zone
   che non sono 96, con un valore negativo, oltre 10 800 s o non intero.
   Rimandata senza `heat`, la partita non ha più la mappa.
+
+#### Il disegno sul campo (TASK-552 parte I2)
+
+| Endpoint | Cosa | Risposta |
+|---|---|---|
+| `POST /pitch-shape` | una forma, un numero o una parola da correre sull'erba di un campo | `200` `PitchShape`; `422` `shape_not_drawable` se il campo non lo tiene; `429`; `503` `engine_error` |
+
+- Token richiesto, 10 richieste al minuto per account (`429` poi). Niente
+  si tiene: la corsa si salva come ogni corsa.
+- Il corpo (esempio `fixtures/pitch-shape-request.json`): `pitch` come
+  quello della partita (quattro angoli, `source`, gli stessi controlli di
+  `PUT /me/matches`), e **una** fra `shape` (`heart`, `star`, `ball`,
+  `trophy`, `medal`), `number` (intero 1–99) e `word` (lettere A–Z,
+  maiuscole o minuscole, al più 8); `near` `[lat, lon]` facoltativo, dove
+  sta chi chiede: numeri e parole sono diritti per lui (senza, per chi sta
+  sul lato lungo a sud).
+  **`422`** per niente o più di una cosa, valori fuori da questi.
+- Il motore (`route_engine.pitch_shape`) mette il disegno il più grande
+  possibile 2 m dentro le righe, girato col campo; il percorso è il
+  disegno. **`422` `shape_not_drawable`** con il motivo del motore per
+  quello che il campo non tiene (scelte I-1…I-3): una forma su un campo col
+  lato corto sotto 40 m, una parola oltre 4 lettere su un campo piccolo,
+  lettere o cifre sotto 8 m.
+- La risposta (esempio `fixtures/pitch-shape.json`): `points` chiusi
+  `[lat, lon]`, `distance_m`, `centre`, `rotation_deg` (antiorario dal
+  diritto, in (-180, 180]), e `shape`, `number`, `word` (in maiuscolo) di
+  quello che è disegnato.
+- Il motore risponde in pochi millisecondi (sotto 30 ms col Mac carico);
+  oltre 2 s, o per un guasto del motore, **`503` `engine_error`** con un
+  messaggio fisso (I2b). Contratto `pitchShape.ts`, il codice
+  in `pitch_shapes.py`, la rotta nel router delle partite. Test in
+  `test_pitch_shapes_api.py`.
 
 #### La partita del post (TASK-552 parte G1)
 

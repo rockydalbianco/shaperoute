@@ -27,6 +27,8 @@ dell'utente, una pubblicazione alla volta, dal Coordinatore (`AGENTI.md`).
 
 **TASK-600 D** (piani a forme): l'utente prova la bozza #2251 coi passi in
 `tasks/TASK-600.md` e dice sì al Coordinatore.
+**TASK-622** (tramonto, chiuso): resta l'OTA col sì dell'utente, poi la
+prova in volo (`tasks/TASK-622.md`, «Esito»).
 **La prova generale sul telefono** fatta dall'utente il 2026-11-26
 sull'OTA 25: 18 controlli «ok», nessun «no»; chiusi 355, 417, 424, 431.
 Poi, lo stesso giorno, anche 466, 214 e 496 «ok». Restano da provare,
@@ -54,8 +56,6 @@ per 14 giorni, poi la produzione), coi sì dell'utente nella Play Console.
 fare quando capita; i task con solo quella prova sono chiusi.
 **TASK-501** (chiuso): dopo l'OTA con la parte C, la prova sul telefono
 di Coach e di un post aperto con la sua mappa.
-**TASK-500** (chiuso): dopo l'OTA, sull'iPhone, una corsa vera col telefono
-bloccato e l'apertura: nessun blocco di ~1,7 s dopo l'animazione intera.
 **TASK-459** (chiuso): dopo l'OTA, sul telefono, con «Approve followers»
 spento un altro account segue subito e arriva «… ha iniziato a seguirti.»;
 acceso, la richiesta come prima.
@@ -72,9 +72,6 @@ trascinata a scatti carica i siti appena si ferma.
 **TASK-577** (chiuso): l'utente crea il segreto `MIRROR_TOKEN` in
 LPPL1316/MUW, spinge una volta il `main` di MUW in avanti e attiva le
 istantanee dello Storage Box (`tasks/TASK-577.md`, «Esito»).
-**TASK-578** (chiuso): i concorsi sono spenti in `main`; aspettano il sì
-dell'utente l'OTA e la chiusura del concorso di novembre ancora aperto sul
-server, poi la prova sul telefono (`tasks/TASK-578.md`, «Che cosa resta»).
 **TASK-560** (chiuso): dopo l'OTA 37, sul telefono con le miglia, i piani
 di corsa in mi e min/mi (passi in `tasks/TASK-560.md`, «Esito»).
 **TASK-549** (chiuso): dopo l'OTA 35, sul telefono, in modalità sci:
@@ -86,6 +83,30 @@ condiviso da una giornata pubblicata che entra in classifica.
 Al massimo 5 righe per task: stato, «File toccati» occupati adesso (branch o
 PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 
+- **TASK-656 — La domanda per chi chiede di entrare in un gruppo** ·
+  ADR-0490; parte 0 (soli documenti) chiusa il 2026-12-22: sei scelte,
+  testi e privacy approvati. Prossimo: A (server, migrazione 0133, modulo
+  nuovo + aggancio a `groups.py`) al via del Coordinatore, dopo #2420, 626
+  B, 632 e 641. File: — · `tasks/TASK-656.md`
+- **TASK-667 — La pagina Live col video esterno, i dati e la chat** ·
+  ADR-0486; parte 0 chiusa il 2026-12-22 (video su YouTube/Twitch dentro la
+  pagina Live, chat solo da chi ti segue, video solo con la conferma 18+).
+  Parte A (prova del lettore) in `main` (#2439), esito provvisorio del 12-23:
+  YouTube sì, Twitch pulsante; restano iPhone e Android. File: — · `tasks/TASK-667.md`
+- **TASK-630 — «My setup»: una nota fissa per esercizio della palestra** ·
+  nessuna ADR (solo sul telefono, per account); parte 0 chiusa il 2026-12-21;
+  A (#2392, riga in «History») in `main` 50f22f2b, spenta. Prossimo: B
+  (riga nell'allenamento) dopo 613 e 633 A in `main`; C col sì dell'utente.
+  File: — · `tasks/TASK-630.md`
+- **TASK-634 — «Prevenzione»: routine per zona e consigli per evitare
+  infortuni** · ADR-0481, migrazione 0131; parte 0 chiusa il 2026-12-21
+  (scelte e testi approvati). In corso A: le due rotazioni della spalla nel
+  catalogo, `feat/TASK-634-a-shoulder-rotations`. File: `gym/catalog.ts`,
+  `moves.ts`, `muscles.ts`, `guides/*`, fixture, `gym_catalog.py` · `tasks/TASK-634.md`
+- **TASK-635 — Gli allenamenti nel calendario del telefono** · ADR-0482;
+  parte 0 (soli documenti) chiusa il 2026-12-21: scelte, `expo-calendar`,
+  testi e privacy approvati. Prossimo: A, in bozza fino al taglio nativo
+  (lista file al Coordinatore). File: — · `tasks/TASK-635.md`
 - **TASK-627 — I sensori di movimento degli AirPods (prova)** · nessuna
   ADR per ora; parte 0 (soli documenti) scritta il 2026-12-21: prova di
   fattibilità (orecchio, tasca, scarpone da sci), tutto nascosto. Prossimo:
@@ -96,10 +117,10 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   In corso su `feat/TASK-620-gym-feed-summary`. File: `feed/FeedPost.tsx`,
   `gym/GymFeedSummary.tsx` (nuovo), `gym/GymFeedTile.test.tsx`, i18n
   («Lifted») · `tasks/TASK-620.md`
-- **TASK-610 — Le uscite di gruppo che si ripetono** · ADR-0473; parte 0
-  (solo documenti) chiusa il 2026-12-16, sei scelte e testi approvati.
-  Prossimo: A (server, migrazione 0126) al via del Coordinatore, dopo #2302
-  in `main`; poi B (app, spenta), C (accensione). File: — ·
+- **TASK-610 — Le uscite di gruppo che si ripetono** · ADR-0473; A e B1
+  sul server (0126), B2 (app, `GROUP_SERIES_ON` spento) in `main` con #2420
+  (`2f83e516`, 2026-12-22). Prossimo: OTA, prova sul telefono, poi C
+  (accensione), ognuna col sì dell'utente. File: — ·
   `tasks/TASK-610.md`
 - **TASK-616 — Il meteo dell'uscita di gruppo** · ADR-0477; parte 0
   (solo documenti) chiusa il 2026-12-17: D1–D6, testi e privacy approvati.
@@ -109,13 +130,13 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 - **TASK-624 — Le misure del corpo accanto al peso** · ADR-0397,
   precisazione 12; parte 0 chiusa il 2026-12-18: cinque misure, cm o in,
   nella pagina del peso, solo sul telefono e dell'account; testi e privacy
-  approvati. Prossimo: A (dati, spenta) al turno di `phoneOwners.ts`.
-  File: — · `tasks/TASK-624.md`
-- **TASK-609 — Il vento previsto sulla scheda del decollo** · ex 493 D;
-  precisazione B di ADR-0400; parte 0 chiusa il 2026-12-16 (km/h, oggi e
-  domani 9–18 ogni 3 ore, riga di avviso, testi approvati). A in `main`
-  (#2315), accensione #2337 armata (2026-12-17). Prossimo: OTA (sì
-  dell'utente), prova sul telefono. File: `takeoffs/` (#2337) · `tasks/TASK-609.md`
+  approvati. A in `main` (#2369); B pronta (#2374), spenta. Prossimo: C
+  (privacy, foto approvate dall'utente, accensione). File: `nutrition/Measure*` (#2374) · `tasks/TASK-624.md`
+- **TASK-674 — Le misure del corpo una volta al mese** · ADR-0397,
+  precisazione 17; allarga 624; parte 0 chiusa il 2026-12-23: notifica il
+  1° del mese e scheda nel diario, peso e altezza nel modulo, tabella per
+  mese, riepilogo solo numeri; testi approvati. Prossimo: A (promemoria,
+  spenta) dopo 624 C. File: — · `tasks/TASK-674.md`
 - **TASK-612 — «Who was there»: l'uscita di gruppo tiene le attività di chi
   è venuto** · ADR-0476; parte 0 (solo documenti) chiusa il 2026-12-16:
   D1–D5, testi e frase della privacy approvati. Prossimo: A (server,
@@ -125,29 +146,29 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   precisazione di ADR-0388; parte 0 chiusa il 2026-12-16; A in `main`
   (#2327, 029938f7, spenta). Resta l'accensione col sì dell'utente, poi l'OTA.
   File: — · `tasks/TASK-615.md`
-- **TASK-614 — «Recenti» e «Come ieri» nel diario di «Nutrition»** ·
-  parte di ADR-0397, nessuna ADR nuova; parte 0 (solo documenti) chiusa il
-  2026-12-16: tre scelte e testi approvati dall'utente. Prossimo: A (solo
-  app) in bozza #2329, aspetta il turno i18n e le foto, poi OTA.
-  File: — · `tasks/TASK-614.md`
 - **TASK-605 — Sport nuovi adatti alla forma** · ADR-0471; e-bike A1, A1b,
   A2, A2b in `main` (spenta). Prossimo: passi 52 (0120) e 53, poi la PR di
   accensione col sito e il sì dell'utente. File: — · `tasks/TASK-605.md`
-- **TASK-617 — Il libretto di volo del parapendio** · precisazione di
-  ADR-0388; parte 0 chiusa il 2026-12-17 (sei risposte, testi approvati):
-  totali dell'anno e di sempre, ore per vela e per decollo, CSV dal
-  telefono; solo app, niente scadenze (494). Prossimo: A1, poi A2, A3, B.
-  File: `air/logbook*` (A1) · `tasks/TASK-617.md`
-- **TASK-622 — Il tramonto, prima e durante il volo** · precisazione di
-  ADR-0388; parte 0 chiusa il 2026-12-18 (cinque risposte, testi
-  approvati): «Sunset · Civil dusk» in «Ready to fly», riquadro «To
-  sunset» nel catalogo, calcolo NOAA sul telefono, nessun avviso.
-  Prossimo: A (lista dei file al Coordinatore). File: — · `tasks/TASK-622.md`
-- **TASK-625 — «My thermals»: le termiche dei miei voli sulla mappa** ·
-  precisazione di ADR-0388; parte 0 chiusa il 2026-12-21 (cinque risposte,
-  testi approvati): bottone a spirale sulla mappa del volo, voli tenuti sul
-  telefono, entro 30 km, ≥ +0,5 m/s, uniti entro 150 m. Prossimo: A dopo
-  #2365 in `main` (lista file al Coordinatore). File: — · `tasks/TASK-625.md`
+- **TASK-639 — «My takeoffs»: i decolli preferiti in cima alla mappa** ·
+  precisazione C di ADR-0400; parte 0 chiusa il 2026-12-22 (otto risposte,
+  testi approvati): stella sulla scheda, fila sopra la mappa, solo sul
+  telefono, al più 10. Prossimo: A dopo il via del Coordinatore sulla lista
+  dei file. File: — · `tasks/TASK-639.md`
+- **TASK-645 — Il libretto di volo: i voli di prima di MuW** · precisazione
+  di ADR-0388; voli e ore di prima solo in «In totale» con «incl. … before
+  MuW», riga in cima al CSV; solo telefono. A, B in `main` (spenta).
+  Prossimo: foto al turno del simulatore, poi C col sì dell'utente.
+  File: — · `tasks/TASK-645.md`
+- **TASK-655 — Il libretto di volo: il mio obiettivo dell'anno** ·
+  precisazione di ADR-0388; parte 0 chiusa il 2026-12-23 (cinque risposte,
+  testi approvati): ore e/o voli del pilota, barra nella pagina e sulla
+  scheda; solo telefono, per account; mai promemoria. Prossimo: A (file
+  nuovi); B dopo 645 B e 659 B. File: — · `tasks/TASK-655.md`
+- **TASK-659 — La nota del volo** · precisazione di ADR-0388; parte 0
+  chiusa il 2026-12-23 (quattro risposte, testi approvati): 280 caratteri
+  a fine volo e in «My activities», ottava colonna del CSV; solo telefono,
+  per account, mai nel post. Prossimo: A; B dopo 645 B.
+  File: — · `tasks/TASK-659.md`
 - **TASK-600 — I piani a forme** · ADR-0466; 0, A, B, C in `main`, A sul
   server (passo 49). D (interruttore acceso + nota alla prima apertura) in
   bozza #2251: aspetta la prova dell'utente e il suo sì al Coordinatore,
@@ -308,6 +329,11 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   chiusa lo stesso giorno (sette scelte, testi dell'invito approvati),
   nessun codice. Parti A (server), B, B0 (privacy), C1, C2, D (chat, dopo
   562 B2), E: aspettano il via del Coordinatore. File: — · `tasks/TASK-564.md`
+- **TASK-670 — La mappa sotto le miniature di «My activities» e della
+  ricerca** · nessuna ADR; due sì dell'utente del 2026-12-22. Bozza #2425
+  (solo app, senza interruttore); resta la foto al simulatore per l'utente,
+  poi «pronta». File: `ActivityRow.tsx`, `ActivitiesList.tsx`,
+  `feed/PastActivityPost.tsx`, `search/` (card, griglia, inizio) · `tasks/TASK-670.md`
 
 In attesa (Fermo — in attesa nel task file, nessun file occupato; si
 riprendono col sì dell'utente). Aspettano la società o servizi esterni:

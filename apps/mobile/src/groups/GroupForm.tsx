@@ -358,7 +358,6 @@ function Form({
                   size={fontSize.body}
                   tint={chosen ? color.background : color.text}
                   textStyle={[styles.chipText, chosen && styles.chosenText]}
-                  style={off && styles.off}
                 >
                   {t(choice.name)}
                 </SportLine>
@@ -406,11 +405,7 @@ function Form({
                 testID={`group-access-${one}`}
               >
                 <Text
-                  style={[
-                    styles.choiceText,
-                    access === one && styles.chosenText,
-                    off && styles.off,
-                  ]}
+                  style={[styles.choiceText, access === one && styles.chosenText]}
                   numberOfLines={1}
                 >
                   {t(ACCESS_TEXTS[one])}
@@ -439,7 +434,7 @@ function Form({
           accessibilityState={{ disabled: !ready, busy }}
           testID="group-save"
         >
-          <Text style={[styles.buttonText, styles.primaryText, !ready && styles.off]}>
+          <Text style={[styles.buttonText, styles.primaryText]}>
             {mode.kind === "new" ? t("Create") : t("Save")}
           </Text>
         </Tap>
@@ -590,8 +585,6 @@ const styles = StyleSheet.create({
     borderColor: color.text,
     backgroundColor: color.text,
   },
-  // On the words as well as on the control: Tap lays its own opacity over
-  // the control's style.
   off: {
     opacity: 0.5,
   },

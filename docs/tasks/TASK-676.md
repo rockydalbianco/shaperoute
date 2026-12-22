@@ -1,0 +1,80 @@
+# TASK-676 — Pilates
+
+**Stato**: parte 0 aperta (2026-12-23), nessun codice
+**Filone**: Allenamento
+**Branch**: `docs/TASK-676-part-0` (solo documenti, senza PR); poi una PR
+per parte
+**ADR**: ADR-0492 (riservato, da scrivere alla fine della parte 0) ·
+numeri dal Coordinatore il 2026-12-23
+**Dipende da**: TASK-531 (yoga, ADR-0426), TASK-475 (stretching come
+sport, ADR-0386), TASK-376 (registro degli sport, ADR-0320)
+**In coda dopo**: TASK-552 N, taglio nativo 1.3.0, passo server 54
+
+## Obiettivo
+
+Il pilates come sport completo di MuW: si avvia, si segue e si registra
+nell'app, con uno schermo **su misura per il pilates** e non quello della
+corsa.
+
+## Le scelte dell'utente
+
+1. **Sport completo** (2026-12-23, «No, sport completo»), non la sola
+   importazione da Apple Salute. TASK-672 non cambia: lì il pilates resta
+   in grigio.
+
+## Domande aperte (una per volta, con la proposta)
+
+- [ ] **Voce a sé e tappetino** — chiesta il 2026-12-23, in attesa.
+  Proposta: voce a sé nel menu sport accanto a Yoga e Stretching, solo a
+  corpo libero sul tappetino; reformer, anello e palla fuori dalla prima
+  versione.
+- [ ] **Stile delle figure**: lo stile «pieno» scelto dall'utente per
+  Prevenzione (TASK-634 B) anche qui? Proposta: sì, da subito.
+- [ ] **Il primo gruppo di esercizi**: quanti e quali (bozza sotto).
+- [ ] **Lo schermo**: cosa si vede durante l'esercizio (tempo, ripetizioni,
+  respiro). Proposta da preparare con uno schizzo.
+- [ ] **Sessioni**: obiettivi, livelli e durate; i corsi a giorni dopo.
+- [ ] **Testi** in cinque lingue. Nessuna promessa su dolore, postura o
+  cura.
+
+## Verificato sul codice di `main` (1c00064f, 2026-12-23)
+
+- **Server**: nessuna tabella e nessun endpoint nuovi. `stretch_sessions.py`
+  accetta `activity` «stretching» o «yoga»: basta un valore in più, con
+  `sports/pilates.py`, `activities.py` e `reads.py`. **Una migrazione
+  serve**: `runs_activity_check` e `runs_track_check` elencano le attività
+  (modello: `0096_yoga.sql`). Il numero si chiede con la lista dei file.
+- **Ordine**: un server senza il passo rifiuta l'attività nuova, quindi il
+  pilates si accende solo dopo il passo sul server.
+- **App già installate**: non ricevono le sessioni di pilates. Il server le
+  manda solo a chi dichiara l'attività e `trackless` in `X-MuW-Reads`.
+- **Motore**: `Exercise` ha già `kind: "move"` con `tempoMs`, il movimento
+  avanti e indietro a ritmo; lo usano 18 esercizi di
+  `stretch/exercisesMore.ts`. Va a tempo: ripetizioni contate non ce ne
+  sono.
+- **Figura**: di profilo o di fronte, senza attrezzi: il reformer
+  chiederebbe di disegnarli.
+- **Apple Salute e Health Connect**: per lo yoga è bastato il numero del
+  tipo nel profilo dello sport, senza codice nativo. Per il pilates i
+  numeri e i MET vanno verificati sulle fonti prima del codice.
+- **Orologio**: yoga e stretching sono fuori (`NOT_ON_WATCH`). Il pilates
+  parte uguale; `sports.json` e i testi dell'orologio li rigenerano gli
+  script.
+
+Da verificare ancora: voce, ricordi, calendario e la scheda «Oggi».
+
+## Bozza del primo gruppo (non approvata)
+
+12 esercizi. Tre sono vicini a figure che ci sono già (`bridge`,
+`sidePlank`, `boat` per Teaser), ma vanno riguardati uno per uno; gli altri
+nove chiedono una figura nuova.
+
+Hundred · Roll-up · Single leg circles · Rolling like a ball · Single leg
+stretch · Double leg stretch · Spine stretch forward · Shoulder bridge ·
+Side kick · Swimming · Teaser · Side plank
+
+## File toccati
+
+Parte 0: `docs/tasks/TASK-676.md`; alla fine `docs/DECISIONS.md`
+(ADR-0492) e `docs/INDEX.md`. Le liste delle parti di codice vanno al
+Coordinatore prima di scriverlo.

@@ -61,6 +61,13 @@
 "Error" = "Fehler";
 "Set {number}" = "Satz {number}";
 "Undo" = "Rückgängig";
+"Stroke" = "Schlag";
+"Putt" = "Putt";
+"Fairway hit" = "Fairway getroffen";
+"Fairway missed" = "Fairway verfehlt";
+"Previous hole" = "Vorheriges Loch";
+"Next hole" = "Nächstes Loch";
+"Hole {number}" = "Loch {number}";
 "Run" = "Lauf";
 "Bike" = "Rad";
 "Paddle" = "Paddeln";

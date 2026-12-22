@@ -5365,6 +5365,13 @@ export const IT: Table = {
   "Install MuW from the Watch app on your iPhone.":
     "Installa MuW dall'app Watch del tuo iPhone.",
   // end of TASK-607 part A
+  // src/settings/AppsDevicesPage.tsx (TASK-607 closing: Strava through Apple Health; texts approved by the user on 2026-12-22, «Sì, approvo»)
+  "Bring your Strava activities to MuW": "Porta in MuW le tue attività di Strava",
+  "1. In Strava, turn on Apple Health in the settings.":
+    "1. In Strava, attiva Apple Salute nelle impostazioni.",
+  "2. In MuW, open «Add past activity», then «From Apple Health».":
+    "2. In MuW, apri «Aggiungi un'attività passata», poi «Da Apple Salute».",
+  // end of TASK-607 closing
   // src/settings/ShareMuwRow.tsx and RateMuwRow.tsx (TASK-608: «Share MuW»
   // and «Rate MuW»; the message is the store's short description)
   "Share MuW": "Condividi MuW",
@@ -5415,6 +5422,9 @@ export const IT: Table = {
   Error: "Errore",
   "Set {number}": "Set {number}",
   // end of TASK-552 H2b
+  // TASK-552 J2: the court heat map at the end of a match
+  "Both ends in one half": "Le due metà in una",
+  // end of TASK-552 J2
   // TASK-615 part A: «Send my landing spot» on a flight"s end (the user"s
   // yes of 2026-12-16).
   "Send my landing spot": "Manda il punto di atterraggio",
@@ -5555,6 +5565,21 @@ export const IT: Table = {
   "Cheer sent": "Tifo inviato",
   "You can cheer again in {minutes} min": "Puoi rifare il tifo tra {minutes} min",
   // end of TASK-592 E1
+  // TASK-610 B2: the outings of a group that repeat
+  Repeats: "Si ripete",
+  "Every {weekday} · {time}": "Ogni {weekday} · {time}",
+  "Every other {weekday} · {time}": "Un {weekday} sì e uno no · {time}",
+  "Only this date": "Solo questa data",
+  "This and the next dates": "Questa e le prossime",
+  "Which dates?": "Quali date?",
+  "Stop repeating": "Non ripetere più",
+  "Stop repeating {title}? The next dates are cancelled and whoever is going is told.":
+    "Non ripetere più {title}? Le prossime date si annullano e chi va riceve un avviso.",
+  "You can have 3 repeating outings at most.":
+    "Puoi avere al più 3 uscite che si ripetono.",
+  "A group can have 5 repeating outings at most.":
+    "Un gruppo può avere al più 5 uscite che si ripetono.",
+  // end of TASK-610 B2
   // TASK-628: src/air/preflight.ts, PreflightRow.tsx, PreflightSheet.tsx
   "Pre-flight check": "Controlli pre-decollo",
   "Your own list. MuW does not check your gear.":
@@ -5569,6 +5594,18 @@ export const IT: Table = {
   "Add an item": "Aggiungi una voce",
   "New item": "Nuova voce",
   // end of TASK-628
+  // TASK-645: the flights before MuW in the logbook (texts approved 2026-12-22)
+  "Before MuW": "Prima di MuW",
+  "Add flights before MuW": "Aggiungi i voli prima di MuW",
+  Flights: "Voli",
+  Hours: "Ore",
+  "incl. {count} flight · {hours} before MuW":
+    "di cui {count} volo · {hours} prima di MuW",
+  "incl. {count} flights · {hours} before MuW":
+    "di cui {count} voli · {hours} prima di MuW",
+  "Written by you. Kept on this phone only.":
+    "Scritto da te. Tenuto solo su questo telefono.",
+  // end of TASK-645
   // TASK-630: «My setup», a note per gym exercise (texts approved 2026-12-21)
   "My setup": "Le mie regolazioni",
   "Change my setup": "Cambia le mie regolazioni",
@@ -5596,6 +5633,10 @@ export const IT: Table = {
   "Publish a full round of 18 holes in fewer than 90 strokes.":
     "Pubblica un giro intero di 18 buche in meno di 90 colpi.",
   // end of TASK-552 G5
+  // TASK-638 A: «Save as plan» at the end of a free workout (approved 2026-12-22)
+  "Save as plan": "Salva come piano",
+  "Workout {date}": "Allenamento del {date}",
+  // end of TASK-638 A
   // TASK-625 B: «My thermals» on the flight map, src/air/FlightMap.tsx,
   // useMyThermals.ts (texts approved 2026-12-21)
   "Show my thermals": "Mostra le mie termiche",
@@ -5603,6 +5644,22 @@ export const IT: Table = {
   "up to {altitude}": "fino a {altitude}",
   "last {date}": "ultima {date}",
   // end of TASK-625 B
+  // TASK-642 A: «Import several flights»
+  "Import several flights": "Importa più voli",
+  "Up to 100 IGC files at once. They are added as Only me and stay out of the Feed.":
+    "Fino a 100 file IGC in una volta. Entrano come Solo io e restano fuori dal Feed.",
+  "Choose up to 100 files at once.": "Scegli al massimo 100 file per volta.",
+  "Importing {done} of {total}…": "Importo {done} di {total}…",
+  "Waiting for a connection…": "In attesa di connessione…",
+  "Import stopped": "Importazione fermata",
+  "{count} flight added": "{count} volo aggiunto",
+  "{count} flights added": "{count} voli aggiunti",
+  "{count} already in My activities": "{count} già in Le mie attività",
+  "{count} file not read": "{count} file non letto",
+  "{count} files not read": "{count} file non letti",
+  "Files not read": "File non letti",
+  "This is not an IGC file.": "Questo non è un file IGC.",
+  // end of TASK-642 A
   // TASK-637: the shopping list of «My plan» (texts approved 2026-12-21)
   "Shopping list": "Lista della spesa",
   "Whole week": "Tutta la settimana",
@@ -5612,6 +5669,14 @@ export const IT: Table = {
   "Added up from your plan as you wrote it. Ticks clear on Monday.":
     "Sommato dal tuo piano, come l'hai scritto. Le spunte si azzerano il lunedì.",
   // end of TASK-637
+  // TASK-636 A: the guide's figure enlarged (texts approved 2026-12-22)
+  "Slow motion": "Rallentatore",
+  Enlarge: "Ingrandisci",
+  // end of TASK-636 A
+  // TASK-636 B: the two new sections of the guide (titles approved 2026-12-21)
+  Tips: "Consigli",
+  "Make it easier": "Più facile",
+  // end of TASK-636 B
   // TASK-624 B: the body measurements on the weight page (approved 2026-12-18)
   Measurements: "Misure",
   "Waist@@measure": "Vita",
@@ -5631,6 +5696,11 @@ export const IT: Table = {
   "Delete this measurement?": "Eliminare questa misura?",
   "{value}, {change} since the first": "{value}, {change} dalla prima",
   // end of TASK-624 B
+  // TASK-652 A: the weight «Trend» (approved 2026-12-22)
+  "Trend {weight}": "Tendenza {weight}",
+  "The trend smooths out day-to-day changes in water and food.":
+    "La tendenza attenua i saliscendi di ogni giorno dovuti ad acqua e cibo.",
+  // end of TASK-652 A
   // TASK-592 E2: the cheers for who is active (push texts approved 2026-12-08, the rest 2026-12-20)
   "{name} cheers you on: {cheer}": "{name} fa il tifo per te: {cheer}",
   "{name} and 1 other cheer you on": "{name} e un'altra persona fanno il tifo per te",
@@ -5647,4 +5717,40 @@ export const IT: Table = {
   // TASK-592 E3: the «started» bell on a followed profile (approved 2026-12-20)
   "Notify me when they go live": "Avvisami quando parte",
   // end of TASK-592 E3
+  // TASK-647
+  "On training days": "Nei giorni di allenamento",
+  "Optional. Your own number for days with a workout or another activity; walks don't count. MuW never suggests one.":
+    "Facoltativo. Il tuo numero per i giorni con un allenamento o un'altra attività; le camminate non contano. MuW non ne propone mai uno.",
+  "Training day": "Giorno di allenamento",
+  "Mark as training day": "Segna come giorno di allenamento",
+  "Mark as rest day": "Segna come giorno di riposo",
+  // end of TASK-647
+  // TASK-669 A1: the formats of the gym share card (texts approved 2026-12-22)
+  "Post@@format": "Post",
+  Story: "Storia",
+  // end of TASK-669 A1
+  // TASK-629: «Quick add», calories without a food in the diary (texts approved 2026-12-21)
+  "Quick add": "Aggiunta rapida",
+  "Just the calories, no food or grams": "Solo le calorie, senza cibo né grammi",
+  "Name (optional)": "Nome (facoltativo)",
+  "Calories (kcal)": "Calorie (kcal)",
+  "Protein (g)": "Proteine (g)",
+  "Carbs (g)": "Carboidrati (g)",
+  "Fat (g)": "Grassi (g)",
+  "Optional. They count in protein, carbs and fat only if you write all three.":
+    "Facoltativi. Contano in proteine, carboidrati e grassi solo se li scrivi tutti e tre.",
+  "Add {name}, {kcal}": "Aggiungi {name}, {kcal}",
+  // end of TASK-629
+  // TASK-639 B: «My takeoffs», the row over the map of takeoffs,
+  // src/takeoffs/MyTakeoffsRow.tsx (text approved 2026-12-22)
+  "My takeoffs": "I miei decolli",
+  // end of TASK-639 B
+  // TASK-639 A: «My takeoffs», the star on a takeoff's card,
+  // src/takeoffs/MyTakeoffStar.tsx, TakeoffSheet.tsx (texts approved 2026-12-22)
+  "Add to my takeoffs": "Aggiungi ai miei decolli",
+  "Remove from my takeoffs": "Togli dai miei decolli",
+  "You can keep up to 10 takeoffs.": "Puoi tenere al massimo 10 decolli.",
+  "This takeoff is no longer on OpenStreetMap.":
+    "Questo decollo non è più su OpenStreetMap.",
+  // end of TASK-639 A
 };

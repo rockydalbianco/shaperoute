@@ -21,6 +21,8 @@ import { useActivitiesDoor } from "../activities/activitiesDoor";
 import { postLabel, PostSheet } from "../activities/ActivityPost";
 import { useMessagesDoor } from "../messages/messagesDoor";
 import { isTrackless } from "../activities/snow";
+import { GYM_CARD_WIDTH, gymCardHeight } from "../gym/gymShareModel";
+import { GYM_SHARE_CARD_ON } from "../gym/gymShareOn";
 import { GymSharePicture } from "../gym/GymSharePicture";
 import { PoolSharePicture } from "../pool/PoolSharePicture";
 import { MatchSharePicture } from "../match/MatchSharePicture";
@@ -30,6 +32,7 @@ import { isPoolLine } from "../pool/PoolTile";
 import { t } from "../i18n";
 import type { ImageSource } from "../route/pickImage";
 import { useDrawingsDoor } from "../social/drawingsDoor";
+import { GYM } from "../sports/gym";
 import { pickDrawingPhoto } from "../social/pickDrawingPhoto";
 import { waitingText } from "../social/PublicParts";
 import {
@@ -140,7 +143,10 @@ function useOwnName(): string | null {
  * picture a photo of the run's post, the first (postToFeed.ts). Once a poster or a video is shared, it goes to the API with its saved run
  * (TASK-258), and opens as it was the next time: its numbers and emoji,
  * not its colours. A workout at the gym and a swim in a pool share their
- * tile alone (TASK-385 part D, TASK-400 part C): no formats nor tools.
+ * tile alone (TASK-385 part D, TASK-400 part C): no formats nor tools. With
+ * `GYM_SHARE_CARD_ON`, one's own workout at the gym shares the Feed's card
+ * instead (TASK-669, ADR-0487): «Post», a PNG of 1080 × 1350, and «Story»,
+ * 1080 × 1920 (GymSharePicture lays it out at those pixels), with no tools.
  * «Photo with track» in the Feed opens it too since part B4: on «Photo»,
  * and on another member's post with only the photo and the sticker.
  */
@@ -200,14 +206,24 @@ function SharePage({ run, onClose, owner, first }: Props) {
   // The name on the photo: the owner's on another member's post.
   const signedName = useOwnName();
   const ownName = owner ?? signedName;
+  // The card of one's own workout at the gym (TASK-669 part A1): the gym
+  // alone, never another member's workout, and with the name it writes.
+  const gymCard =
+    GYM_SHARE_CARD_ON &&
+    run.activity === GYM.activity &&
+    owner === undefined &&
+    signedName !== null;
   const formats = formatsOf({
     tileOnly: gym,
     trackPhoto: canMakeTrackPhoto(run, ownName),
     trackOnly: owner !== undefined,
+    gymCard,
   });
   const [format, setFormat] = useState<ShareFormat>(() =>
     first !== undefined && formats.includes(first) ? first : (formats[0] ?? "poster"),
   );
+  // Which of the workout's card it is, when it is one.
+  const cardFormat = format === "story" ? "story" : "post";
   const [panel, setPanel] = useState<ShareTool | null>(null);
   const [sharing, setSharing] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -416,6 +432,11 @@ function SharePage({ run, onClose, owner, first }: Props) {
     window.width - 2 * space.lg,
     (window.height * POST_HEIGHT_SHARE) / TRACK_PHOTO_RATIO,
   );
+  // The card of a workout: 4:5 for «Post», 9:16 for «Story».
+  const cardWidth = Math.min(
+    window.width - 2 * space.lg,
+    (window.height * POST_HEIGHT_SHARE * GYM_CARD_WIDTH) / gymCardHeight(cardFormat),
+  );
   // The sticker is a layer, not a page: a little smaller, on a ground.
   const stickerWidth = Math.min(
     window.width - 4 * space.lg,
@@ -487,6 +508,20 @@ function SharePage({ run, onClose, owner, first }: Props) {
               metres={Math.round(run.distanceM)}
               width={postWidth}
               height={postWidth * POST_RATIO}
+            />
+          ) : gymCard ? (
+            <GymSharePicture
+              ref={post}
+              gymKey={run.key}
+              durationS={Math.round(run.durationMs / 1000)}
+              width={cardWidth}
+              height={(cardWidth * gymCardHeight(cardFormat)) / GYM_CARD_WIDTH}
+              card={{
+                format: cardFormat,
+                name: signedName,
+                title: run.title,
+                ...(run.startedAt === undefined ? {} : { startedAt: run.startedAt }),
+              }}
             />
           ) : gym ? (
             <GymSharePicture

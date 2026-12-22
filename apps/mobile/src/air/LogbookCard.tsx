@@ -16,7 +16,7 @@ import type { Units } from "../units/units";
 import { useUnits } from "../units/useUnits";
 import type { ShareCsv } from "./logbookExport";
 import { LogbookPage } from "./LogbookPage";
-import { partialLine, SumsColumn, sumsLine } from "./LogbookSums";
+import { beforeLine, partialLine, SumsColumn, sumsLine } from "./LogbookSums";
 import { type LogbookView, useLogbook } from "./useLogbook";
 
 type CardProps = {
@@ -33,7 +33,9 @@ type CardProps = {
 export function LogbookCard({ view, units, onOpen }: CardProps) {
   const title = t("Logbook");
   const partial = partialLine(view);
-  const empty = view.total.flights === 0;
+  // The flights before MuW are flights too (TASK-645), hours only or not.
+  const empty = view.total.flights === 0 && view.before === null;
+  const before = view.before === null ? null : beforeLine(view.before);
   return (
     <Tap
       style={styles.box}
@@ -42,7 +44,7 @@ export function LogbookCard({ view, units, onOpen }: CardProps) {
       accessibilityLabel={
         empty
           ? `${title}, ${t("No flights yet")}`
-          : `${title}, ${t("This year")}: ${sumsLine(view.thisYear, units)}; ${t("In total")}: ${sumsLine(view.total, units)}`
+          : `${title}, ${t("This year")}: ${sumsLine(view.thisYear, units)}; ${t("In total")}: ${sumsLine(view.total, units)}${before === null ? "" : `, ${before}`}`
       }
       testID="logbook-card"
     >
@@ -73,6 +75,16 @@ export function LogbookCard({ view, units, onOpen }: CardProps) {
             testID="logbook-total"
           />
         </View>
+      )}
+      {!empty && before !== null && (
+        <Text
+          style={styles.muted}
+          importantForAccessibility="no"
+          accessibilityElementsHidden
+          testID="logbook-before-line"
+        >
+          {before}
+        </Text>
       )}
       {partial !== null && (
         <Text style={styles.muted} testID="logbook-partial">
@@ -118,6 +130,7 @@ export function Logbook({
         units={units}
         onShown={logbook.nameTakeoffs}
         onExport={() => logbook.exportCsv(units)}
+        onSaveBefore={logbook.saveBefore}
         onClose={() => setOpen(false)}
       />
     </Cascade>

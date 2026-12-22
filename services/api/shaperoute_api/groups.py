@@ -913,7 +913,9 @@ class Groups:
         self, user_id: int, group_id: UUID, body: GroupRequestBody
     ) -> GroupDetailBody:
         """All of it, by the admin. Who asked to join a group now public is
-        let in; nobody is told."""
+        let in, as long as there is room; nobody is told. A request left
+        waiting, in a group now public and full or now by invite only, is
+        gone with its answer (TASK-656): nobody would decide it any more."""
         written = checked(body)
         with self.database.connect() as conn:
             self._admin(conn, user_id, group_id)
@@ -943,6 +945,10 @@ class Groups:
                     if self._member_count(conn, group_id) >= MAX_MEMBERS:
                         break
                     self._add(conn, group_id, int(one["user_id"]))
+            if written.access != "request":
+                conn.execute(
+                    "DELETE FROM group_requests WHERE group_id = %s", (group_id,)
+                )
             return detail_of(self._seen(conn, user_id, group_id))
 
     def join_question(self, viewer_id: int, group_id: UUID) -> JoinQuestionBody:
@@ -1006,7 +1012,9 @@ class Groups:
         told: list[_Told] = []
         try:
             with self.database.connect() as conn:
-                row = self._seen(conn, user_id, group_id, lock=True)
+                self._seen(conn, user_id, group_id, lock=True)
+                # Read again under the lock: the way in as it is now.
+                row = self._seen(conn, user_id, group_id)
                 me = me_of(row)
                 if me in ("admin", "coadmin", "member"):
                     return JoinBody(me=me)
@@ -1066,7 +1074,20 @@ class Groups:
     def leave(self, user_id: int, group_id: UUID) -> None:
         """Out of the group, its upcoming outings there cancelled (GRUPPI.md
         §6); a request withdrawn, an invite refused. The admin, only as the
-        last member: then the group is gone, with its outings."""
+        last member: then the group is gone, with its outings.
+
+        A request is withdrawn first, on its own, even from a group one no
+        longer sees (a block, a group hidden by a report): its answer must
+        never outlive it (TASK-656)."""
+        with self.database.connect() as conn:
+            conn.execute("SELECT 1 FROM groups WHERE id = %s FOR UPDATE", (group_id,))
+            withdrawn = conn.execute(
+                "DELETE FROM group_requests WHERE group_id = %s AND user_id = %s"
+                " RETURNING user_id",
+                (group_id, user_id),
+            ).fetchone()
+        if withdrawn is not None:
+            return
         runs = self._runs()
         with self.database.connect() as conn:
             row = self._seen(conn, user_id, group_id, lock=True)

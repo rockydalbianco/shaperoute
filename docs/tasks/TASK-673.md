@@ -181,12 +181,17 @@ who.int/about/policies/publishing/copyright)
    il sesso a nessuno. Scartato l'invito mostrato una volta a tutti
    («Vuoi seguire il tuo ciclo?»): arriverebbe anche a chi non interessa.
    **«Sì, dalle impostazioni»** (2026-12-23).
+4. **Cosa si registra**: inizio e fine del ciclo, con un tocco ciascuno;
+   il flusso in tre livelli (leggero, medio, forte), giorno per giorno;
+   i sintomi da un elenco di otto, anche più di uno al giorno — crampi,
+   mal di testa, stanchezza, gonfiore, mal di schiena, seno dolente,
+   umore giù, sonno cattivo; una nota libera al giorno. Tutto
+   facoltativo tranne il giorno d'inizio, che serve per le stime.
+   L'elenco resta corto apposta: sono i sintomi che cambiano come ci si
+   allena, non un diario medico. **«Sì, così»** (2026-12-23).
 
 ### Da chiedere per la parte A, una alla volta, ognuna con la proposta
 
-4. **Cosa si registra**: inizio e fine del ciclo, flusso (tre livelli),
-   sintomi da un elenco corto, una nota. Quali sintomi: elenco da
-   approvare.
 5. **Le stime**: prossimo ciclo e fase, con la parola «Estimated».
    Giorni fertili: non mostrati nella prima versione.
 6. **Il legame con l'allenamento**: la fase in «Today», una riga di
@@ -236,7 +241,7 @@ lo dà il Coordinatore (coda al 2026-12-22: 635 → 648 → 656).
 
 ## Cosa resta
 
-- Le scelte 4–9 della parte A, poi testi e privacy in cinque lingue.
+- Le scelte 5–9 della parte A, poi testi e privacy in cinque lingue.
 - I fatti da verificare 1, 2 e 5, poi ADR-0491 e la lista dei file di A
   al Coordinatore.
 - Nessun codice prima di allora.

@@ -206,6 +206,32 @@ who.int/about/policies/publishing/copyright)
 I testi (cinque lingue, in chiaro) e le righe di privacy si approvano
 dopo queste scelte.
 
+### Richiesta dell'utente per la parte B (2026-12-23)
+
+Parole dell'utente: «fai anche delle animazioni della donna incinta in
+base alla settimana, fai tracking, consigli, appunta in calendario le
+varie visite, e poi fai delle animazioni mostrando alla donna a che punto
+è l'utero, il bambino, in base alla settimana».
+
+Entra nella parte B; diventa scelte, una alla volta, quando tocca a lei:
+
+- **La figura della donna** che cambia con la settimana, animata, nello
+  stile degli omini dell'app.
+- **La figura dell'utero e del bambino** alla settimana in corso. È un
+  contenuto di salute (regola 7): fonte medica dichiarata per ogni
+  tappa, rilettura di una persona del mestiere, e parole che non
+  promettono («a questa settimana di solito…», mai «il tuo bambino è
+  così»). I disegni si fanno da zero: nessuna immagine presa da altri.
+- **Quante figure**: quaranta settimane sono tante. Proposta da portare
+  all'utente: partire per tappe (per esempio una ogni quattro
+  settimane) e infittire dopo.
+- **Consigli e cose da seguire**, settimana per settimana.
+- **Le visite appuntate**: un elenco dentro l'app. Scriverle anche nel
+  calendario dell'iPhone passa da TASK-635 (nativo) e fa uscire il dato
+  dall'app: il calendario può essere sincronizzato o condiviso fuori dal
+  telefono. Va deciso con l'utente se MuW ci scrive, e con quale titolo
+  (proposta: solo su suo gesto, titolo scelto da lei).
+
 ### Da chiedere quando tocca alla parte B
 
 Come si accende (data presunta del parto o ultimo ciclo) e come si

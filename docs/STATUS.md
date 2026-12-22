@@ -31,9 +31,6 @@ dell'utente, una pubblicazione alla volta, dal Coordinatore (`AGENTI.md`).
 sul telefono, coi passi in `tasks/TASK-614.md`.
 **TASK-622** (tramonto, chiuso): resta l'OTA col sì dell'utente, poi la
 prova in volo (`tasks/TASK-622.md`, «Esito»).
-**TASK-617** (libretto di volo, chiuso, uscito con l'OTA 48): l'utente
-apre il libretto ed esporta il CSV, poi lo apre in Numbers
-(`tasks/TASK-617.md`, «Esito»).
 **La prova generale sul telefono** fatta dall'utente il 2026-11-26
 sull'OTA 25: 18 controlli «ok», nessun «no»; chiusi 355, 417, 424, 431.
 Poi, lo stesso giorno, anche 466, 214 e 496 «ok». Restano da provare,

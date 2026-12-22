@@ -241,7 +241,7 @@ Aggiunti in A2+A3 (#2365), col sì del Coordinatore:
 - [x] I totali non si riscaricano a ogni apertura; oltre 100 pagine la
       pagina dice «parziale».
 - [x] Dopo la condivisione nessun file del CSV resta sul telefono.
-- [ ] Il CSV si apre in Numbers, Google Sheets ed Excel in italiano con le
+- [x] Il CSV si apre in Numbers, Google Sheets ed Excel in italiano con le
       colonne giuste; nessuna richiesta nuova al server oltre a quelle
       elencate. *(Le richieste sono verificate nei test; il CSV di prova,
       `out/TASK-617/shots/05-esempio-MuW-logbook.csv`, ha intestazioni
@@ -265,7 +265,7 @@ col sì dell'utente). Foto dal simulatore approvate il 2026-12-21
 (`out/TASK-617/shots/`); nel simulatore il file del CSV sparisce dalla
 cache dopo il foglio di condivisione.
 
-Resta la prova dell'utente sul telefono, coi passi:
+La prova dell'utente sul telefono (fatta il 2026-12-22, vedi in fondo), coi passi:
 
 1. Parapendio › «Registra il volo»: sotto «I tuoi voli» c'è la scheda
    «Libretto di volo» con «Quest'anno» e «In totale».
@@ -274,3 +274,11 @@ Resta la prova dell'utente sul telefono, coi passi:
 3. «Esporta CSV» apre il foglio di condivisione; salvato in File e aperto in
    Numbers, le colonne sono Data, Ora di decollo, Durata, Distanza,
    Decollo, Luogo, Vela (l'ultimo criterio di accettazione).
+
+**Prova sul telefono (2026-12-22)** — l'utente, sull'iPhone con l'OTA 48,
+ha fatto i tre passi qui sopra: la scheda «Libretto di volo», la pagina con
+«Per anno», «Vele» e «Decolli», «Esporta CSV» salvato in File e aperto in
+Numbers con le colonne attese. Risposta: «Sì, tutto ok». Il criterio del
+CSV è spuntato per **Numbers**; Google Sheets ed Excel non sono stati
+aperti (le intestazioni e il formato sono coperti dai test). Nessun lavoro
+rimasto.

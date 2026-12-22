@@ -217,7 +217,7 @@ un pezzo della parte S. I file di S e A2 a parte, con la loro lista.
   niente passo sotto i 100 m. Righe grigie col motivo per yoga e stretching
   oltre le 4 ore e per gli inizi prima del 2020; `heart_shown` sempre
   mandato secondo la scelta; gli allenamenti scritti da MuW saltati.
-- **A2**, **B** — come al §4.
+- **B** — come al §4.
 
 ## Fuori scope
 

@@ -1,4 +1,5 @@
-import { StyleSheet, Text, type TextProps, View } from "react-native";
+import { useState } from "react";
+import { Image, StyleSheet, Text, type TextProps, View } from "react-native";
 
 import { t } from "../i18n";
 import { HeartBadge } from "../intro/HeartBadge";
@@ -18,6 +19,12 @@ import {
   type GymShareRow,
   moreLabel,
 } from "./gymShareModel";
+import {
+  GYM_STORY_PHOTO_HEIGHT,
+  gymCardFace,
+  type GymSharePhoto,
+  photoPlace,
+} from "./gymSharePhoto";
 import { FRAMES, type Move, MOVE_BOX, moveOf } from "./moves";
 import { BODY_BOX, MUSCLE_ZONES, placeShape, type Shape } from "./MuscleMap";
 import { type BodySide, type Muscle, MUSCLE_SIDE, type Worked } from "./muscles";
@@ -262,7 +269,7 @@ function Row({ row }: { row: GymShareRow }) {
   );
 }
 
-type Props = {
+type FaceProps = {
   format: GymShareFormat;
   /** Whose workout it is: the account's name. */
   name: string;
@@ -272,6 +279,104 @@ type Props = {
   title: string | null;
   card: GymShareCardModel;
 };
+
+type Props = FaceProps & {
+  /** The photo at the top of a Story (part A2): the first of the post, or
+   * one chosen from the phone. Null or absent, and on a post, none. */
+  photo?: GymSharePhoto | null;
+  /** The photo at this address is drawn: the picture can be taken. */
+  onPhotoLoad?: (uri: string) => void;
+  /** The photo at this address did not open. */
+  onPhotoError?: (uri: string) => void;
+};
+
+/**
+ * The photo in its band at the top of a Story: as wide as the card, cut to
+ * the band and never stretched (`photoPlace`), on the night's ground until
+ * it comes. A photo of the phone or of the API is a JPEG already turned
+ * upright and without EXIF (`shrinkPhoto`, and the API does the same).
+ */
+function Photo({
+  photo,
+  onLoad,
+  onError,
+}: {
+  photo: GymSharePhoto;
+  onLoad: ((uri: string) => void) | undefined;
+  onError: ((uri: string) => void) | undefined;
+}) {
+  // The size the photo said it has, with the photo it is of: another photo
+  // starts in the band again.
+  const [size, setSize] = useState<{
+    uri: string;
+    width: number;
+    height: number;
+  } | null>(null);
+  return (
+    <View
+      style={[
+        styles.photoBand,
+        { width: GYM_CARD_WIDTH, height: GYM_STORY_PHOTO_HEIGHT },
+      ]}
+      testID="gym-share-photo-band"
+    >
+      <Image
+        source={photo}
+        style={[
+          styles.photo,
+          photoPlace(size !== null && size.uri === photo.uri ? size : null),
+        ]}
+        resizeMode="cover"
+        onLoad={(event) => {
+          // A platform that does not say the size leaves the photo in the
+          // band, cut at its middle.
+          const said = event.nativeEvent.source as
+            { width?: unknown; height?: unknown } | undefined;
+          if (typeof said?.width === "number" && typeof said.height === "number") {
+            setSize({ uri: photo.uri, width: said.width, height: said.height });
+          }
+          onLoad?.(photo.uri);
+        }}
+        onError={() => onError?.(photo.uri)}
+        accessibilityIgnoresInvertColors
+        testID="gym-share-photo"
+      />
+    </View>
+  );
+}
+
+/**
+ * The card shared of a workout at the gym, with its photo on a Story that
+ * has one (TASK-669 part A2, the user's «Sì, così», 2026-12-22): the photo
+ * in a band at the top, and under it the card as a post has it, which is
+ * what a Story has room for then. Without a photo, and on a post, the card
+ * alone, as part A1 made it.
+ */
+export function GymShareCard({
+  photo = null,
+  onPhotoLoad,
+  onPhotoError,
+  ...face
+}: Props) {
+  const shown = face.format === "story" ? photo : null;
+  if (shown === null) {
+    return <Face {...face} />;
+  }
+  return (
+    <View
+      style={[
+        styles.story,
+        { width: GYM_CARD_WIDTH, height: gymCardHeight(face.format) },
+      ]}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      testID="gym-share-story"
+    >
+      <Photo photo={shown} onLoad={onPhotoLoad} onError={onPhotoError} />
+      <Face {...face} format={gymCardFace(face.format, true)} />
+    </View>
+  );
+}
 
 /**
  * The card shared of a workout at the gym (TASK-669 part A1, ADR-0487, the
@@ -285,7 +390,7 @@ type Props = {
  * out `GYM_CARD_WIDTH` wide on every phone; the page shows it smaller.
  * Only a picture: a screen reader hears the page's words, not these.
  */
-export function GymShareCard({ format, name, day, title, card }: Props) {
+function Face({ format, name, day, title, card }: FaceProps) {
   const layout = LAYOUT[format];
   const kind = t(GYM.name);
   const more = moreLabel(card.more);
@@ -383,6 +488,19 @@ const styles = StyleSheet.create({
   card: {
     overflow: "hidden",
     backgroundColor: NIGHT.background,
+  },
+  story: {
+    overflow: "hidden",
+    backgroundColor: NIGHT.background,
+  },
+  // The photo's room, whatever the photo's own shape: what is outside it is
+  // cut. The ground shows only until the photo comes.
+  photoBand: {
+    overflow: "hidden",
+    backgroundColor: NIGHT.surface,
+  },
+  photo: {
+    position: "absolute",
   },
   // Round and half out of the top corner, as `HeroCard`'s; flat, the app
   // has no gradient.

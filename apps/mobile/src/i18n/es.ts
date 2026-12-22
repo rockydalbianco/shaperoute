@@ -5488,6 +5488,10 @@ export const ES: Table = {
   // TASK-605 A2: the e-bike, «E-bike» in every language (the user's choice 2)
   "E-bike": "E-bike",
   // end of TASK-605 A2
+  // TASK-666 H: the first entry of the Profile's selector (the user's yes,
+  // 2026-12-23)
+  Week: "Semana",
+  // end of TASK-666 H
   // TASK-603-C2: the bike on the FTP in «Ready today?» (texts to approve
   // with the screens).
   "{reps} × {minutes} min at {low}–{high} W, {rest} min easy between":
@@ -5557,6 +5561,31 @@ export const ES: Table = {
   "Remove {name}'s activity from {title}?":
     "¿Quitar la actividad de {name} de {title}?",
   // end of TASK-612 B
+  // TASK-626 B: src/groupRuns/rides/RidesSection.tsx, SeatsStepper.tsx, ridesText.ts
+  Rides: "Compartir coche",
+  "I can drive": "Puedo llevar coche",
+  "I need a ride": "Necesito que me lleven",
+  Drivers: "Conductores",
+  "Looking for a ride": "Buscan plaza",
+  "1 seat": "1 plaza",
+  "{count} seats": "{count} plazas",
+  Full: "Completo",
+  "Free seats": "Plazas libres",
+  "Change seats": "Cambiar plazas",
+  "1 driver": "1 conductor",
+  "{count} drivers": "{count} conductores",
+  "1 looking for a ride": "1 busca plaza",
+  "{count} looking for a ride": "{count} buscan plaza",
+  "No rides yet.": "Todavía nadie comparte coche.",
+  "Agree on times and where to meet in the group chat.":
+    "La hora y el punto de encuentro se acuerdan en el chat del grupo.",
+  "Open group chat": "Abrir el chat del grupo",
+  "Say «I'm going» first.": "Primero toca «Voy».",
+  "Rides are only for the group's members.":
+    "Compartir coche es solo para los miembros del grupo.",
+  "Rides close when the outing starts.":
+    "Compartir coche se cierra cuando empieza la salida.",
+  // end of TASK-626 B
   // TASK-617: src/air/LogbookCard.tsx, LogbookSums.tsx, LogbookPage.tsx
   Logbook: "Libro de vuelo",
   "This year": "Este año",

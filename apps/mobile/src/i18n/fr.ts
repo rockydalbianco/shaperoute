@@ -5504,6 +5504,10 @@ export const FR: Table = {
   // TASK-605 A2: the e-bike, «E-bike» in every language (the user's choice 2)
   "E-bike": "E-bike",
   // end of TASK-605 A2
+  // TASK-666 H: the first entry of the Profile's selector (the user's yes,
+  // 2026-12-23)
+  Week: "Semaine",
+  // end of TASK-666 H
   // TASK-603-C2: the bike on the FTP in «Ready today?» (texts to approve
   // with the screens).
   "{reps} × {minutes} min at {low}–{high} W, {rest} min easy between":
@@ -5572,6 +5576,31 @@ export const FR: Table = {
   "Remove from the outing": "Retirer de la sortie",
   "Remove {name}'s activity from {title}?": "Retirer l'activité de {name} de {title} ?",
   // end of TASK-612 B
+  // TASK-626 B: src/groupRuns/rides/RidesSection.tsx, SeatsStepper.tsx, ridesText.ts
+  Rides: "Covoiturage",
+  "I can drive": "Je peux conduire",
+  "I need a ride": "J'ai besoin d'une place",
+  Drivers: "Conducteurs",
+  "Looking for a ride": "Cherchent une place",
+  "1 seat": "1 place",
+  "{count} seats": "{count} places",
+  Full: "Complet",
+  "Free seats": "Places libres",
+  "Change seats": "Modifier les places",
+  "1 driver": "1 conducteur",
+  "{count} drivers": "{count} conducteurs",
+  "1 looking for a ride": "1 cherche une place",
+  "{count} looking for a ride": "{count} cherchent une place",
+  "No rides yet.": "Pas encore de covoiturage.",
+  "Agree on times and where to meet in the group chat.":
+    "Horaires et lieu de rendez-vous : à voir dans le chat du groupe.",
+  "Open group chat": "Ouvrir le chat du groupe",
+  "Say «I'm going» first.": "Touche d'abord « J'y vais ».",
+  "Rides are only for the group's members.":
+    "Le covoiturage est réservé aux membres du groupe.",
+  "Rides close when the outing starts.":
+    "Le covoiturage se ferme quand la sortie commence.",
+  // end of TASK-626 B
   // TASK-617: src/air/LogbookCard.tsx, LogbookSums.tsx, LogbookPage.tsx
   Logbook: "Carnet de vol",
   "This year": "Cette année",

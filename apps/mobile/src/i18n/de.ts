@@ -5522,6 +5522,10 @@ export const DE: Table = {
   // TASK-605 A2: the e-bike, «E-bike» in every language (the user's choice 2)
   "E-bike": "E-bike",
   // end of TASK-605 A2
+  // TASK-666 H: the first entry of the Profile's selector (the user's yes,
+  // 2026-12-23)
+  Week: "Woche",
+  // end of TASK-666 H
   // TASK-603-C2: the bike on the FTP in «Ready today?» (texts to approve
   // with the screens).
   "{reps} × {minutes} min at {low}–{high} W, {rest} min easy between":
@@ -5593,6 +5597,31 @@ export const DE: Table = {
   "Remove {name}'s activity from {title}?":
     "Die Aktivität von {name} aus {title} entfernen?",
   // end of TASK-612 B
+  // TASK-626 B: src/groupRuns/rides/RidesSection.tsx, SeatsStepper.tsx, ridesText.ts
+  Rides: "Fahrgemeinschaft",
+  "I can drive": "Ich kann fahren",
+  "I need a ride": "Ich brauche eine Mitfahrt",
+  Drivers: "Fahrer",
+  "Looking for a ride": "Suchen eine Mitfahrt",
+  "1 seat": "1 Platz",
+  "{count} seats": "{count} Plätze",
+  Full: "Voll",
+  "Free seats": "Freie Plätze",
+  "Change seats": "Plätze ändern",
+  "1 driver": "1 Fahrer",
+  "{count} drivers": "{count} Fahrer",
+  "1 looking for a ride": "1 sucht eine Mitfahrt",
+  "{count} looking for a ride": "{count} suchen eine Mitfahrt",
+  "No rides yet.": "Noch keine Fahrgemeinschaft.",
+  "Agree on times and where to meet in the group chat.":
+    "Uhrzeit und Treffpunkt macht ihr im Gruppenchat aus.",
+  "Open group chat": "Gruppenchat öffnen",
+  "Say «I'm going» first.": "Tippe zuerst auf «Ich bin dabei».",
+  "Rides are only for the group's members.":
+    "Fahrgemeinschaften gibt es nur für Mitglieder der Gruppe.",
+  "Rides close when the outing starts.":
+    "Fahrgemeinschaften schließen, wenn der Ausflug beginnt.",
+  // end of TASK-626 B
   // TASK-617: src/air/LogbookCard.tsx, LogbookSums.tsx, LogbookPage.tsx
   Logbook: "Flugbuch",
   "This year": "Dieses Jahr",

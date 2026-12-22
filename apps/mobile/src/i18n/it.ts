@@ -5415,6 +5415,9 @@ export const IT: Table = {
   Error: "Errore",
   "Set {number}": "Set {number}",
   // end of TASK-552 H2b
+  // TASK-552 J2: the court heat map at the end of a match
+  "Both ends in one half": "Le due metà in una",
+  // end of TASK-552 J2
   // TASK-615 part A: «Send my landing spot» on a flight"s end (the user"s
   // yes of 2026-12-16).
   "Send my landing spot": "Manda il punto di atterraggio",
@@ -5555,7 +5558,6 @@ export const IT: Table = {
   "Cheer sent": "Tifo inviato",
   "You can cheer again in {minutes} min": "Puoi rifare il tifo tra {minutes} min",
   // end of TASK-592 E1
-
   // TASK-628: src/air/preflight.ts, PreflightRow.tsx, PreflightSheet.tsx
   "Pre-flight check": "Controlli pre-decollo",
   "Your own list. MuW does not check your gear.":
@@ -5604,6 +5606,22 @@ export const IT: Table = {
   "up to {altitude}": "fino a {altitude}",
   "last {date}": "ultima {date}",
   // end of TASK-625 B
+  // TASK-642 A: «Import several flights»
+  "Import several flights": "Importa più voli",
+  "Up to 100 IGC files at once. They are added as Only me and stay out of the Feed.":
+    "Fino a 100 file IGC in una volta. Entrano come Solo io e restano fuori dal Feed.",
+  "Choose up to 100 files at once.": "Scegli al massimo 100 file per volta.",
+  "Importing {done} of {total}…": "Importo {done} di {total}…",
+  "Waiting for a connection…": "In attesa di connessione…",
+  "Import stopped": "Importazione fermata",
+  "{count} flight added": "{count} volo aggiunto",
+  "{count} flights added": "{count} voli aggiunti",
+  "{count} already in My activities": "{count} già in Le mie attività",
+  "{count} file not read": "{count} file non letto",
+  "{count} files not read": "{count} file non letti",
+  "Files not read": "File non letti",
+  "This is not an IGC file.": "Questo non è un file IGC.",
+  // end of TASK-642 A
   // TASK-637: the shopping list of «My plan» (texts approved 2026-12-21)
   "Shopping list": "Lista della spesa",
   "Whole week": "Tutta la settimana",
@@ -5632,20 +5650,45 @@ export const IT: Table = {
   "Delete this measurement?": "Eliminare questa misura?",
   "{value}, {change} since the first": "{value}, {change} dalla prima",
   // end of TASK-624 B
-  // TASK-642 A: «Import several flights»
-  "Import several flights": "Importa più voli",
-  "Up to 100 IGC files at once. They are added as Only me and stay out of the Feed.":
-    "Fino a 100 file IGC in una volta. Entrano come Solo io e restano fuori dal Feed.",
-  "Choose up to 100 files at once.": "Scegli al massimo 100 file per volta.",
-  "Importing {done} of {total}…": "Importo {done} di {total}…",
-  "Waiting for a connection…": "In attesa di connessione…",
-  "Import stopped": "Importazione fermata",
-  "{count} flight added": "{count} volo aggiunto",
-  "{count} flights added": "{count} voli aggiunti",
-  "{count} already in My activities": "{count} già in Le mie attività",
-  "{count} file not read": "{count} file non letto",
-  "{count} files not read": "{count} file non letti",
-  "Files not read": "File non letti",
-  "This is not an IGC file.": "Questo non è un file IGC.",
-  // end of TASK-642 A
+  // TASK-592 E2: the cheers for who is active (push texts approved 2026-12-08, the rest 2026-12-20)
+  "{name} cheers you on: {cheer}": "{name} fa il tifo per te: {cheer}",
+  "{name} and 1 other cheer you on": "{name} e un'altra persona fanno il tifo per te",
+  "{name} and {n} others cheer you on": "{name} e altri {n} fanno il tifo per te",
+  "Mute cheers": "Silenzia il tifo",
+  "Unmute cheers": "Riattiva il tifo",
+  "1 person cheered you on": "Una persona ha fatto il tifo per te",
+  "{count} people cheered you on": "{count} persone hanno fatto il tifo per te",
+  "Say thanks": "Ringrazia",
+  "Thanks sent": "Ringraziamento inviato",
+  "No alerts while you are active. At the end you see how many cheered you on.":
+    "Niente avvisi mentre fai sport. A fine attività vedi quanti hanno fatto il tifo per te.",
+  // end of TASK-592 E2
+  // TASK-647
+  "On training days": "Nei giorni di allenamento",
+  "Optional. Your own number for days with a workout or another activity; walks don't count. MuW never suggests one.":
+    "Facoltativo. Il tuo numero per i giorni con un allenamento o un'altra attività; le camminate non contano. MuW non ne propone mai uno.",
+  "Training day": "Giorno di allenamento",
+  "Mark as training day": "Segna come giorno di allenamento",
+  "Mark as rest day": "Segna come giorno di riposo",
+  // end of TASK-647
+  // TASK-629: «Quick add», calories without a food in the diary (texts approved 2026-12-21)
+  "Quick add": "Aggiunta rapida",
+  "Just the calories, no food or grams": "Solo le calorie, senza cibo né grammi",
+  "Name (optional)": "Nome (facoltativo)",
+  "Calories (kcal)": "Calorie (kcal)",
+  "Protein (g)": "Proteine (g)",
+  "Carbs (g)": "Carboidrati (g)",
+  "Fat (g)": "Grassi (g)",
+  "Optional. They count in protein, carbs and fat only if you write all three.":
+    "Facoltativi. Contano in proteine, carboidrati e grassi solo se li scrivi tutti e tre.",
+  "Add {name}, {kcal}": "Aggiungi {name}, {kcal}",
+  // end of TASK-629
+  // TASK-639 A: «My takeoffs», the star on a takeoff's card,
+  // src/takeoffs/MyTakeoffStar.tsx, TakeoffSheet.tsx (texts approved 2026-12-22)
+  "Add to my takeoffs": "Aggiungi ai miei decolli",
+  "Remove from my takeoffs": "Togli dai miei decolli",
+  "You can keep up to 10 takeoffs.": "Puoi tenere al massimo 10 decolli.",
+  "This takeoff is no longer on OpenStreetMap.":
+    "Questo decollo non è più su OpenStreetMap.",
+  // end of TASK-639 A
 };

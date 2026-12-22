@@ -5423,6 +5423,9 @@ export const ES: Table = {
   Error: "Error",
   "Set {number}": "Set {number}",
   // end of TASK-552 H2b
+  // TASK-552 J2: the court heat map at the end of a match
+  "Both ends in one half": "Las dos mitades en una",
+  // end of TASK-552 J2
   // TASK-615 part A: «Send my landing spot» on a flight"s end (the user"s
   // yes of 2026-12-16).
   "Send my landing spot": "Enviar mi punto de aterrizaje",
@@ -5563,7 +5566,6 @@ export const ES: Table = {
   "Cheer sent": "Ánimo enviado",
   "You can cheer again in {minutes} min": "Podrás volver a animar en {minutes} min",
   // end of TASK-592 E1
-
   // TASK-628: src/air/preflight.ts, PreflightRow.tsx, PreflightSheet.tsx
   "Pre-flight check": "Revisión prevuelo",
   "Your own list. MuW does not check your gear.":
@@ -5612,6 +5614,22 @@ export const ES: Table = {
   "up to {altitude}": "hasta {altitude}",
   "last {date}": "última {date}",
   // end of TASK-625 B
+  // TASK-642 A: «Import several flights»
+  "Import several flights": "Importar varios vuelos",
+  "Up to 100 IGC files at once. They are added as Only me and stay out of the Feed.":
+    "Hasta 100 archivos IGC a la vez. Se añaden como Solo yo y quedan fuera del Feed.",
+  "Choose up to 100 files at once.": "Elige como máximo 100 archivos a la vez.",
+  "Importing {done} of {total}…": "Importando {done} de {total}…",
+  "Waiting for a connection…": "Esperando conexión…",
+  "Import stopped": "Importación detenida",
+  "{count} flight added": "{count} vuelo añadido",
+  "{count} flights added": "{count} vuelos añadidos",
+  "{count} already in My activities": "{count} ya en Mis actividades",
+  "{count} file not read": "{count} archivo no leído",
+  "{count} files not read": "{count} archivos no leídos",
+  "Files not read": "Archivos no leídos",
+  "This is not an IGC file.": "Este no es un archivo IGC.",
+  // end of TASK-642 A
   // TASK-637: the shopping list of «My plan» (texts approved 2026-12-21)
   "Shopping list": "Lista de la compra",
   "Whole week": "Toda la semana",
@@ -5640,20 +5658,45 @@ export const ES: Table = {
   "Delete this measurement?": "¿Eliminar esta medida?",
   "{value}, {change} since the first": "{value}, {change} desde la primera",
   // end of TASK-624 B
-  // TASK-642 A: «Import several flights»
-  "Import several flights": "Importar varios vuelos",
-  "Up to 100 IGC files at once. They are added as Only me and stay out of the Feed.":
-    "Hasta 100 archivos IGC a la vez. Se añaden como Solo yo y quedan fuera del Feed.",
-  "Choose up to 100 files at once.": "Elige como máximo 100 archivos a la vez.",
-  "Importing {done} of {total}…": "Importando {done} de {total}…",
-  "Waiting for a connection…": "Esperando conexión…",
-  "Import stopped": "Importación detenida",
-  "{count} flight added": "{count} vuelo añadido",
-  "{count} flights added": "{count} vuelos añadidos",
-  "{count} already in My activities": "{count} ya en Mis actividades",
-  "{count} file not read": "{count} archivo no leído",
-  "{count} files not read": "{count} archivos no leídos",
-  "Files not read": "Archivos no leídos",
-  "This is not an IGC file.": "Este no es un archivo IGC.",
-  // end of TASK-642 A
+  // TASK-592 E2: the cheers for who is active (push texts approved 2026-12-08, the rest 2026-12-20)
+  "{name} cheers you on: {cheer}": "{name} te anima: {cheer}",
+  "{name} and 1 other cheer you on": "{name} y 1 persona más te animan",
+  "{name} and {n} others cheer you on": "{name} y {n} más te animan",
+  "Mute cheers": "Silenciar ánimos",
+  "Unmute cheers": "Reactivar ánimos",
+  "1 person cheered you on": "1 persona te ha animado",
+  "{count} people cheered you on": "{count} personas te han animado",
+  "Say thanks": "Dar las gracias",
+  "Thanks sent": "Agradecimiento enviado",
+  "No alerts while you are active. At the end you see how many cheered you on.":
+    "Sin avisos mientras haces deporte. Al final ves cuántas personas te han animado.",
+  // end of TASK-592 E2
+  // TASK-647
+  "On training days": "Los días de entrenamiento",
+  "Optional. Your own number for days with a workout or another activity; walks don't count. MuW never suggests one.":
+    "Opcional. Tu propio número para los días con un entrenamiento u otra actividad; las caminatas no cuentan. MuW nunca propone uno.",
+  "Training day": "Día de entrenamiento",
+  "Mark as training day": "Marcar como día de entrenamiento",
+  "Mark as rest day": "Marcar como día de descanso",
+  // end of TASK-647
+  // TASK-629: «Quick add», calories without a food in the diary (texts approved 2026-12-21)
+  "Quick add": "Adición rápida",
+  "Just the calories, no food or grams": "Solo las calorías, sin alimento ni gramos",
+  "Name (optional)": "Nombre (opcional)",
+  "Calories (kcal)": "Calorías (kcal)",
+  "Protein (g)": "Proteínas (g)",
+  "Carbs (g)": "Carbohidratos (g)",
+  "Fat (g)": "Grasas (g)",
+  "Optional. They count in protein, carbs and fat only if you write all three.":
+    "Opcionales. Cuentan en proteínas, carbohidratos y grasas solo si escribes los tres.",
+  "Add {name}, {kcal}": "Añadir {name}, {kcal}",
+  // end of TASK-629
+  // TASK-639 A: «My takeoffs», the star on a takeoff's card,
+  // src/takeoffs/MyTakeoffStar.tsx, TakeoffSheet.tsx (texts approved 2026-12-22)
+  "Add to my takeoffs": "Añadir a mis despegues",
+  "Remove from my takeoffs": "Quitar de mis despegues",
+  "You can keep up to 10 takeoffs.": "Puedes guardar hasta 10 despegues.",
+  "This takeoff is no longer on OpenStreetMap.":
+    "Este despegue ya no está en OpenStreetMap.",
+  // end of TASK-639 A
 };

@@ -46,6 +46,6 @@ test("an app reads one with `indoor_court`, right after `indoor`", () => {
     reads.kinds.indexOf(INDOOR_COURT_READ),
     reads.kinds.indexOf(INDOOR_READ) + 1,
   );
-  // This app does not say it yet: it shows none (part D1b-A).
-  assert.ok(!reads.this_app.split(",").includes(INDOOR_COURT_READ));
+  // This app says it since part K, last of its kinds.
+  assert.equal(reads.this_app.split(",").at(-1), INDOOR_COURT_READ);
 });

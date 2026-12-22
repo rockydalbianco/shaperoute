@@ -10,6 +10,7 @@ import { Tap } from "../ui/Tap";
 import { NutritionSheet } from "./AddFoodSheet";
 import { EstimateBox } from "./EstimateBox";
 import { TARGET_KCAL, targetOf } from "./ownTarget";
+import { TRAINING_TARGET_ON } from "./trainingTargetOn";
 import { useNutrition } from "./useNutrition";
 import { useUsualUse } from "./useUsualUse";
 
@@ -21,9 +22,18 @@ type Props = {
   visible: boolean;
   /** The target as it is now; null with none. */
   target: number | null;
+  /** «On training days» as it is now (TASK-647); null or not given with
+   * none. */
+  trainingTarget?: number | null;
   /** The number the user saved, or null for «Remove target»;
-   * `fromEstimate` when it is MuW's estimate as «Use this number» put it. */
-  onTarget: (kcal: number | null, fromEstimate: boolean) => void;
+   * `fromEstimate` when it is MuW's estimate as «Use this number» put it.
+   * `training`, given only while TRAINING_TARGET_ON, is the number «On
+   * training days», or null with none: never an estimate of MuW's. */
+  onTarget: (
+    kcal: number | null,
+    fromEstimate: boolean,
+    training?: number | null,
+  ) => void;
   onClose: () => void;
 };
 
@@ -36,16 +46,32 @@ type Props = {
  * Since part K1 the sheet tells whether the number saved is that estimate,
  * untouched: then a new weigh-in offers to work it out again.
  */
-export function TargetSheet({ visible, target, onTarget, onClose }: Props) {
+export function TargetSheet({
+  visible,
+  target,
+  trainingTarget = null,
+  onTarget,
+  onClose,
+}: Props) {
   return (
     <NutritionSheet visible={visible} onClose={onClose} testID="target-sheet">
-      <Body target={target} onTarget={onTarget} onClose={onClose} />
+      <Body
+        target={target}
+        trainingTarget={trainingTarget}
+        onTarget={onTarget}
+        onClose={onClose}
+      />
     </NutritionSheet>
   );
 }
 
-function Body({ target, onTarget, onClose }: Omit<Props, "visible">) {
+function Body({ target, trainingTarget, onTarget, onClose }: Omit<Props, "visible">) {
   const [text, setText] = useState(target === null ? "" : String(target));
+  const [trainingText, setTrainingText] = useState(
+    trainingTarget === null || trainingTarget === undefined
+      ? ""
+      : String(trainingTarget),
+  );
   // The estimate «Use this number» wrote in the field; null with none.
   const [taken, setTaken] = useState<number | null>(null);
   const { purpose } = useNutrition().settings;
@@ -55,6 +81,23 @@ function Body({ target, onTarget, onClose }: Omit<Props, "visible">) {
   const typed = readNumber(text);
   const kcal = typed === null ? null : targetOf(typed);
   const fromEstimate = kcal !== null && kcal === taken;
+  // «On training days» (TASK-647): written only beside a target; an empty
+  // field is none, a number that is no target keeps «Save» off.
+  const trainingTyped = readNumber(trainingText);
+  const training = trainingTyped === null ? null : targetOf(trainingTyped);
+  const trainingWrong =
+    TRAINING_TARGET_ON && trainingText.trim() !== "" && training === null;
+  const canSave = kcal !== null && !trainingWrong;
+  const save = () => {
+    if (kcal === null || !canSave) {
+      return;
+    }
+    if (TRAINING_TARGET_ON) {
+      onTarget(kcal, fromEstimate, training);
+    } else {
+      onTarget(kcal, fromEstimate);
+    }
+  };
   return (
     <View style={styles.body}>
       <Text style={styles.title} accessibilityRole="header">
@@ -96,16 +139,49 @@ function Body({ target, onTarget, onClose }: Omit<Props, "visible">) {
           setTaken(estimate);
         }}
       />
+      {TRAINING_TARGET_ON && (
+        <>
+          <Text style={styles.label}>{t("On training days")}</Text>
+          <View style={[styles.unitLine, kcal === null && gymStyles.disabled]}>
+            <TextInput
+              style={[gymStyles.input, styles.unitField]}
+              value={trainingText}
+              onChangeText={setTrainingText}
+              editable={kcal !== null}
+              keyboardType="number-pad"
+              maxLength={String(TARGET_KCAL.max).length}
+              placeholderTextColor={color.textFaint}
+              keyboardAppearance={keyboardTone}
+              returnKeyType="done"
+              accessibilityLabel={t("On training days")}
+              accessibilityState={{ disabled: kcal === null }}
+              testID="training-target-input"
+            />
+            <Text
+              style={styles.unit}
+              importantForAccessibility="no"
+              accessibilityElementsHidden
+            >
+              {KCAL}
+            </Text>
+          </View>
+          <Text style={styles.hint} testID="training-target-hint">
+            {t(
+              "Optional. Your own number for days with a workout or another activity; walks don't count. MuW never suggests one.",
+            )}
+          </Text>
+        </>
+      )}
       <View style={gymStyles.row}>
         <Tap style={gymStyles.button} onPress={onClose} accessibilityRole="button">
           <Text style={gymStyles.buttonText}>{t("Cancel")}</Text>
         </Tap>
         <Tap
-          style={[gymStyles.button, kcal === null && gymStyles.disabled]}
-          onPress={() => kcal !== null && onTarget(kcal, fromEstimate)}
-          disabled={kcal === null}
+          style={[gymStyles.button, !canSave && gymStyles.disabled]}
+          onPress={save}
+          disabled={!canSave}
           accessibilityRole="button"
-          accessibilityState={{ disabled: kcal === null }}
+          accessibilityState={{ disabled: !canSave }}
           testID="target-save"
         >
           <Text style={gymStyles.buttonText}>{t("Save")}</Text>

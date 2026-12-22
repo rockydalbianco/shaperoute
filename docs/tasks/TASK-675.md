@@ -127,9 +127,24 @@ Figli di un `Tap` con un'opacità loro, cercati in tutti i 609:
 - **restano, il `Tap` non è attenuato** e si attenua solo la parola o il
   segno: `nutrition/CookSteps`, `RecipeIngredient` (2), `RecipeSheet`,
   `WeekStrip`, `userRecipes/RecipeWizard`, `userRecipes/UserRecipeSheet`,
-  `water/WaterTodayEditor`, `route/SurprisePill`, `mapdraw/HistorySheet`. In
-  sette file il commento «Tap lays its own opacity over the button's» non è più
-  vero: pulizia a parte, fuori dalla lista di questo task.
+  `water/WaterTodayEditor`, `route/SurprisePill`, `mapdraw/HistorySheet`.
+
+### Commenti diventati falsi (fuori dalla lista, da pulire a parte)
+
+Dicono che `Tap` copre l'opacità del bottone; non è più vero. L'aspetto non
+cambia, perché lì si attenua ancora solo la parola o il segno. Righe di main
+2b73f96a, sotto `apps/mobile/src/`:
+- `nutrition/CookSteps.tsx:82`
+- `nutrition/RecipeIngredient.tsx:182`
+- `nutrition/RecipeSheet.tsx:425`
+- `nutrition/userRecipes/RecipeWizard.tsx:357`
+- `nutrition/userRecipes/UserRecipeSheet.tsx:535`
+- `route/SurprisePill.tsx:63`
+- `water/WaterTodayEditor.tsx:197`
+
+Un ottavo, `ui/PillButton.tsx:142`, dà lo stesso motivo per la cornice che
+attenua la pillola: la cornice serve ancora, il motivo è cambiato. Quelli di
+`GroupForm.tsx` e `GroupRunForm.tsx` li toglie questo task.
 
 ## Contrasto dei bottoni spenti (calcolato, testo sul suo fondo)
 
@@ -145,7 +160,9 @@ Figli di un `Tap` con un'opacità loro, cercati in tutti i 609:
 
 Le WCAG escludono i controlli spenti dalla soglia. Il più debole è il
 dettaglio della riga di Salute, che spiega perché la riga è spenta: si decide
-con le foto.
+con le foto. Se l'utente vuole alzarlo, `imports/HealthWorkoutList.tsx` è
+approvato (Coordinatore, 2026-12-23), ma quel file è nella bozza #2341
+(TASK-621 B) e TASK-672 lavora sulla stessa lista: prima ci si accorda con loro.
 
 ## Prove
 
@@ -157,7 +174,8 @@ con le foto.
   sua pressione (le frecce di `RoutineEditor` e `DayCalendar`), perché lì il
   nodo nativo cambia mentre la molla torna e jest non può vederlo.
 - `DayCalendar`, frecce a opacità 0: sono `disabled`, quindi già oggi non
-  rispondono al tocco. Se VoiceOver oggi le legga si guarda al simulatore.
+  rispondono al tocco. Se VoiceOver oggi le legga si guarda al simulatore; se
+  le legge, si correggono in questa PR (Coordinatore, 2026-12-23).
 
 ## Criteri di accettazione
 

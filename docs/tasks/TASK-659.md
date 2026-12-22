@@ -1,8 +1,7 @@
 # TASK-659 — La nota del volo
 
-**Stato**: In corso · parte 0 (soli documenti) chiusa il 2026-12-23:
-quattro risposte dell'utente, testi approvati; prossima A (lista dei file
-al Coordinatore)
+**Stato**: In corso · parte 0 chiusa il 2026-12-23; A (#2455) e B (#2466)
+in `main`, spente; restano la riga di `phoneOwners.ts`, le foto e C
 **Fase**: 5 · **Branch**: `docs/TASK-659-part-0` (parte 0, senza PR: lo
 unisce il Coordinatore nel lotto dei documenti), poi
 `feat/TASK-659-<parte>-…` per ogni parte
@@ -229,6 +228,19 @@ Codice (lista mandata al Coordinatore prima del codice, dopo la parte 0):
 - Note per sport diversi dal parapendio.
 - Una lista dei singoli voli nella pagina del libretto.
 - La nota scritta dall'Apple Watch.
+
+## Dove si riparte (2026-12-23)
+
+- A = #2455 in `main` (c7227106); B = #2466 in `main` (303ad5d2), spente
+  (`FLIGHT_NOTE_ON = false`). B ha messo anche la riga dell'avviso in
+  `LogbookPage.tsx` e il blocco i18n «TASK-659 B».
+- Pronta in locale, non spinta: `feat/TASK-659-b2-phone-owners` (05888571),
+  la riga di `flight-notes.json` in `account/phoneOwners.ts` e il suo test
+  `phoneOwnersFlightNotes.test.ts`. Si spinge (merge di `main`, prove) al
+  «#2407 in main» del Coordinatore, prima dell'accensione.
+- Poi le foto dal simulatore al turno del Coordinatore (dopo i cinque sport
+  e la grafica), all'utente; poi C, `FLIGHT_NOTE_ON = true` col sì
+  dell'utente, e l'OTA col suo sì dato al Coordinatore.
 
 ## Esito
 

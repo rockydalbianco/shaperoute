@@ -204,6 +204,12 @@ site/privacy/**                           (a turno)
   a mano anche `NSRemindersUsageDescription` e
   `NSRemindersFullAccessUsageDescription`, col testo approvato dall'utente.
   MuW non chiede mai quell'accesso: la frase non compare.
+  Testo approvato dall'utente il 2026-12-23 («Approvo»), uguale per le due
+  chiavi, in `app.json` (en) e `locales/{it,de,es,fr}.json`:
+
+  | en | it | de | es | fr |
+  | --- | --- | --- | --- | --- |
+  | MuW can add your planned workouts to your reminders if you turn that on. | MuW può aggiungere ai tuoi promemoria gli allenamenti in programma, se lo attivi. | MuW kann deine geplanten Trainings zu deinen Erinnerungen hinzufügen, wenn du das einschaltest. | MuW puede añadir tus entrenamientos previstos a tus recordatorios si lo activas. | MuW peut ajouter tes entraînements prévus à tes rappels si tu l'actives. |
 
 ### Prova sul telefono (TestFlight) — per l'utente
 

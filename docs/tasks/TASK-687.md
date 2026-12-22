@@ -79,6 +79,24 @@ l'utente non lo chiede.
 - **Ritrovarli**: sulla mappa delle uscite dopo. Modifica ed eliminazione
   dal foglio del segno.
 
+## Un modulo solo con la pesca (TASK-693), deciso dall'agente su delega
+
+Chiesto dal Coordinatore, concordato fra le due sessioni il 2026-12-23. Per
+canoa e paddle non cambia niente di ciò che l'utente ha approvato.
+
+- **`watermarks/` tiene il segno di base**: id, sport, punto, precisione,
+  istante; la lista per account; il livello `showMarks`; il bottone. Tipo e
+  nota sono di canoa e paddle, i dati del pesce stanno in `fishing/`,
+  legati dall'id.
+- **Lo sport è un parametro**, mai `paddling` scritto nel modulo: bottone,
+  mappa e lista ricevono sport, testo e icona. Ogni sport vede solo i suoi.
+- **Il limite è per sport** e lo passa chi usa il modulo: 200 per canoa e
+  paddle. Quello della pesca si decide in TASK-693.
+- **Toccare un segno** dice l'id a chi usa il modulo, che apre il suo
+  foglio. Eliminare un segno toglie anche i dati legati: li toglie lo sport
+  che li ha.
+- **Una cattura senza posizione** non è un segno: resta in `fishing/`.
+
 ## Cosa fare
 
 **Parte 0** (documenti): bozzetto delle schermate (bottone nell'uscita,
@@ -86,8 +104,8 @@ foglio del segnaposto, segnaposti sulla mappa) → sì dell'utente; poi i
 testi nelle cinque lingue, scritti in chiaro in chat → sì dell'utente.
 
 **A — segnare e rivedere** (spenta, `WATER_MARKS_ON = false`)
-1. `watermarks/marks.ts`: tipo `Mark` (id, punto `(lat, lon)`, precisione
-   in metri, tipo, nota, istante), aggiungi / cambia / togli, funzioni pure.
+1. `watermarks/marks.ts`: tipo `Mark` (id, sport, punto `(lat, lon)`,
+   precisione in metri, istante; per la canoa anche tipo e nota), aggiungi / cambia / togli, funzioni pure.
 2. `watermarks/marksStore.ts`: la lista sul telefono, per account.
 3. `watermarks/MarkButton.tsx`: il bottone, solo con `paddling` e uscita in
    corso: grande, un tocco, vibrazione, conferma breve con «annulla».
@@ -157,6 +175,7 @@ Già nell'app, riusati: «Undo», «Cancel», «Done», «Delete», «Note», «
       mappa non ne crea.
 - [ ] Con 200 segni, al successivo l'app chiede di eliminarne uno; nessuno sparisce
       da solo.
+- [ ] Un segno di un altro sport non si vede in canoa e non conta nei 200.
 - [ ] Tipo e nota si cambiano durante e dopo l'uscita; si può eliminare.
 - [ ] Il foglio dice distanza (km o miglia) e direzione in linea d'aria.
 - [ ] Nessun segnaposto nelle richieste al server, nel post, nel GPX.

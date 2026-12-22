@@ -15932,6 +15932,8 @@ dell'uscita.
   prometterebbe una sicurezza che il GPS e i dati non danno.
 - **Al più 200** (scelta dell'utente): al successivo si chiede di
   eliminarne uno, nessuno sparisce da solo.
+- **Un modulo solo con la pesca** (TASK-693): il segno di base ha lo sport,
+  il limite e la vista sono per sport, i dati propri stanno nello sport.
 - Dietro `WATER_MARKS_ON`, spento fino al sì dell'utente sulle foto.
 
 - **La precisione del GPS si salva col punto**: oltre 40 m il segno si

@@ -344,6 +344,18 @@ Le «proposte» sono previsioni: nessun codice parte da una previsione.
 
 ## Dove si riparte
 
+**2026-12-23, sessione chiusa su richiesta dell'utente («se hai finito
+archiviati»).** Stato: A1 in main (#2431). #2371 (L2) e #2353 (K,
+accensione dei cinque sport) sono **in main**: per
+`TennisLive/End/Page` resta solo da chiedere il turno al Coordinatore.
+#2378 e #2402 sono ancora bozze aperte: `package.json`, `app.json` e
+`locales` restano occupati, quindi **A2/A3 non possono partire** finché
+il Coordinatore non scrive «nativi tuoi». Chi riparte: sessione nuova,
+da questo file; prima cosa chiedere al Coordinatore turni e stato di
+`expo-camera` rispetto a 489 G2. Scelte dell'utente ancora aperte: 2 e 3
+(palla fuori, parte C), 6 e la metà «pubblicare» della 7 (Feed).
+
+
 2026-12-22, parte A: il Coordinatore ha dato il via alla sola **A1**
 (logica, file nuovi) e l'ADR-0488. **A1 = PR #2431** (`efac1604`, ramo
 `feat/TASK-663-a1-film-state`, worktree `tmp/task-663-a1`): `filmOn`,

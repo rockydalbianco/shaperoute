@@ -26,8 +26,7 @@ corsa.
    solo a corpo libero.
 3. **Animazioni più elaborate** (2026-12-23, «animazioni piu elaborate»)
    della figura semplice di yoga e stretching. Si parte dallo stile
-   «pieno» di Prevenzione (TASK-634 B, `stretch/figureBody.tsx`, non
-   ancora in `main`): corpo con volume, movimento più curato, attrezzi
+   «pieno» di Prevenzione (TASK-634 B, `stretch/figureBody.tsx`): corpo con volume, movimento più curato, attrezzi
    compresi.
 4. **Gli attrezzi** (2026-12-23, «Sì, tutti e quattro»): anello, palla
    piccola, elastico e reformer. Chi usa l'app dice quali ha e vede solo
@@ -80,6 +79,11 @@ corsa.
 
 1. **Prova tecnica** (676): la schiena curva con le sole viste (ADR-0147),
    fluida anche su un Android lento.
+   Base: ramo locale `keep/TASK-634-full-look` (97a77fab), da leggere con
+   `git show` e copiare, mai da modificare: `stretch/figureBody.tsx` e
+   test, corpo con volume in sole viste, bordo, sagoma d'arrivo, «Riduci
+   movimento», parte che lavora ricavata da un movimento di 14° o più.
+   Manca la schiena in più tratti: si prova per prima, anche su Android.
 2. **Un disegno comune** in un pezzo solo, usato dal pilates.
 3. **TASK-677**, in una sessione sua, quando la prova è riuscita e
    l'utente ha visto due o tre figure vere animate: stretching, yoga,

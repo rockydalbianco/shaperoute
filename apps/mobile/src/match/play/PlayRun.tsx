@@ -22,12 +22,19 @@ import { confirmPocketMode, PocketScreen } from "../../screens/PocketScreen";
 import { useRunNumbers } from "../../screens/RunPanel";
 import { space } from "../../theme/tokens";
 import { useWatch } from "../../watch/useWatch";
-import { useWatchFootball, useWatchTennis } from "../../watch/useWatchLiveMatch";
+import {
+  useWatchBasket,
+  useWatchFootball,
+  useWatchTennis,
+} from "../../watch/useWatchLiveMatch";
+import { BasketBoard, basketDone, useBasketUnderWay } from "../BasketLive";
+import { BasketStart } from "../BasketStart";
 import { MatchBoard, matchDone, useMatchUnderWay } from "../MatchLive";
 import { MatchStart } from "../MatchStart";
 import { TennisBoard, tennisDone, useTennisUnderWay } from "../TennisLive";
 import { TennisStart } from "../TennisStart";
 import { isTennisSport, type TennisSport } from "../tennisState";
+import { BasketPlay } from "./BasketPlay";
 import { FootballPlay } from "./FootballPlay";
 import { PlayFoot, PlayFrame } from "./PlayFrame";
 import type { PlaySport } from "./playSports";
@@ -35,7 +42,7 @@ import { TennisPlay } from "./TennisPlay";
 
 /**
  * A match recorded, on its own screen (TASK-552 part N; tennis and padel
- * N1, football and five-a-side N2): the same recording as every sport (the watch and its heart rate,
+ * N1, football and five-a-side N2, basketball N3): the same recording as every sport (the watch and its heart rate,
  * the live link, the screen kept on, pocket mode, the countdown), without
  * the run's numbers and pages. The sheet before the match stays over the
  * map, as before; at «Done» the match takes the whole screen, and keeps it
@@ -84,8 +91,11 @@ type RunProps<S extends PlaySport> = {
 
 /** The sport's own match, on the screen they share. */
 export function PlayRun({ sport, ...props }: RunProps<PlaySport>) {
-  return isTennisSport(sport) ? (
-    <TennisRun sport={sport} {...props} />
+  if (isTennisSport(sport)) {
+    return <TennisRun sport={sport} {...props} />;
+  }
+  return sport === "basketball" ? (
+    <BasketRun sport={sport} {...props} />
   ) : (
     <FootballRun sport={sport} {...props} />
   );
@@ -130,6 +140,28 @@ function FootballRun(props: RunProps<MatchSport>) {
       }
       middle={(paused) => (
         <FootballPlay match={match} update={update} now={now} paused={paused} />
+      )}
+    />
+  );
+}
+
+function BasketRun(props: RunProps<"basketball">) {
+  const { track, now = Date.now } = props;
+  const [match, update] = useBasketUnderWay(track, now);
+  useWatchBasket(match, update);
+  return (
+    <MatchRun
+      {...props}
+      set={match.set}
+      before={
+        match.set ? (
+          <BasketBoard match={match} update={update} now={now} />
+        ) : (
+          <BasketStart onDone={basketDone(match, update, now)} />
+        )
+      }
+      middle={(paused) => (
+        <BasketPlay match={match} update={update} now={now} paused={paused} />
       )}
     />
   );

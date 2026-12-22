@@ -5629,6 +5629,10 @@ export const FR: Table = {
   // TASK-552 N2: src/match/play/FootballPlay.tsx (approved 2026-12-23)
   "My goal": "Mon but",
   // end of TASK-552 N2
+  // TASK-552 N3: src/match/play/BasketPlay.tsx (approved 2026-12-23)
+  Mine: "À moi",
+  "End quarter": "Fin du quart-temps",
+  // end of TASK-552 N3
   // TASK-633: src/gym/WorkoutBar.tsx, WorkoutScreen.tsx (approved 2026-12-21)
   "Minimize workout": "Réduire l'entraînement",
   "Back to workout": "Revenir à l'entraînement",
@@ -5866,6 +5870,15 @@ export const FR: Table = {
   "Delete this measurement?": "Supprimer cette mesure ?",
   "{value}, {change} since the first": "{value}, {change} depuis la première",
   // end of TASK-624 B
+  // TASK-674 A: the monthly reminder of the body measurements and its card
+  // in the diary (texts approved 2026-12-23)
+  "Remind me every month": "Rappelle-le-moi chaque mois",
+  "A notification on the 1st of each month.": "Une notification le 1er de chaque mois.",
+  "Your monthly check-in": "Ton rendez-vous du mois",
+  "Open MuW when you have a minute.": "Ouvre MuW quand tu as une minute.",
+  "Time for your measurements": "C'est l'heure de tes mensurations",
+  "Last time: {date}": "La dernière fois : {date}",
+  // end of TASK-674 A
   // TASK-652 A: the weight «Trend» (approved 2026-12-22)
   "Trend {weight}": "Tendance {weight}",
   "The trend smooths out day-to-day changes in water and food.":

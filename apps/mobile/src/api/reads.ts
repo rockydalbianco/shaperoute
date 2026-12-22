@@ -113,7 +113,7 @@ export const SAYS: readonly string[] = [READS_PHOTO_URLS];
 export function says(
   courtOn: boolean = COURT_MATCHES_ON,
   golfOn: boolean = GOLF_ON,
-  courtHeatOn: boolean = COURT_MATCHES_ON,
+  courtHeatOn: boolean = courtOn,
 ): readonly string[] {
   return [
     ...SAYS,

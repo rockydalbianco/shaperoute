@@ -1202,6 +1202,18 @@ vale per uno sport di cui il server non ha il nome.
   /users/{public_id}/outing-invites`; i controlli della 0134 sono `NOT
   VALID` senza `VALIDATE`. **E3 = #2430** (327068e7), fuori dalla bozza.
 
+- 2026-12-22T22:15Z: **E3 in main** (#2430, fade82b3). **Revisione di #2471**: niente di
+  bloccante, correzioni fatte. Deciso dall'agente su delega dell'utente:
+  nascondere da una segnalazione un messaggio con un invito **nasconde
+  anche l'uscita**, e «Undo» rimette tutti e due. Se si torna al codice di
+  prima: `out/TASK-592/rollback-0134.sql` nel checkout principale (provato).
+  **Per E4b**: la riga «Meet in a public place…» (EVENTI.md §10) nel foglio
+  d'invito; il `429` degli inviti può chiedere di aspettare quasi un giorno,
+  quindi il suo testo non è quello dei messaggi. Domanda aperta (scelta 27):
+  chi è invitato e tocca «Not going» continua a vedere l'uscita nel Feed;
+  proposta: sparisce dal suo Feed. Oggi «Not going» toglie solo chi andava,
+  quindi serve una colonna in `group_run_invites` (migrazione sua).
+
 ## Esito
 
 *(a fine task)*

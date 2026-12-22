@@ -3,6 +3,7 @@ import { Animated, Easing, StyleSheet, View } from "react-native";
 
 import { color } from "../theme/tokens";
 import { useReduceMotion } from "../ui/useReduceMotion";
+import { FULL_WIDTH, FullBone, MAT_SHARE, partOf, workingOf } from "./figureBody";
 import {
   type Breath,
   deepen,
@@ -59,6 +60,10 @@ const HEAD_SHARE = 1.05;
  * point `JOINT` in from its corner, and what is drawn in it starts there.
  */
 const JOINT = 1;
+/** The mat under a figure on the floor: how wide, and how far below the
+ * floor line (a full limb is thicker than a bar), in shares of the height. */
+const MAT_WIDTH = 1.15;
+const MAT_DROP = 0.07;
 
 type Props = {
   pose: Pose;
@@ -78,6 +83,14 @@ type Props = {
   /** Already in its pose, without coming in standing: the many small
    * figures of a list (TASK-535 part A). */
   still?: boolean;
+  /**
+   * A body with some volume, the part that works in yellow and where the
+   * movement ends as an outline (TASK-634 part B, `figureBody.tsx`). None,
+   * the thin figure as it always was.
+   */
+  look?: "full";
+  /** A mat under the figure: what is done on the floor. */
+  mat?: boolean;
   testID?: string;
 };
 
@@ -147,7 +160,14 @@ type Frame = {
   breath: Breath;
   height: number;
   line: number;
+  /** The full look: the segments that work; none, the thin figure. */
+  working?: ReadonlySet<string>;
+  /** The outline of where the movement ends: only what works is drawn. */
+  ghost?: boolean;
 };
+
+/** Always at the far end of the breath: what the outline is drawn at. */
+const DEEPEST = new Animated.Value(1);
 
 /** A segment's turn at the bottom of a breath, in its parent's frame. */
 function breathTurn(segment: Segment, breath: Breath): number {
@@ -167,7 +187,8 @@ function Limb({
   far?: boolean;
   children?: ReactNode;
 }) {
-  const { t, b, move, breath, height, line } = frame;
+  const { t, b, move, breath, height, line, working, ghost = false } = frame;
+  const part = partOf(segment);
   // Made again only with a new move or breath: a node made each render
   // would be detached and attached again on the native side (TASK-535 A).
   const rotate = useMemo(() => {
@@ -191,7 +212,17 @@ function Limb({
     <Animated.View
       style={[styles.joint, { transform: [{ rotate }, { rotate: deeper }] }]}
     >
-      {segment === "head" ? (
+      {working !== undefined && part !== null ? (
+        <FullBone
+          joint={JOINT}
+          height={height}
+          length={length}
+          width={FULL_WIDTH[part]}
+          working={working.has(segment)}
+          ghost={ghost}
+          opacity={far && !ghost ? FAR_OPACITY : 1}
+        />
+      ) : ghost ? null : segment === "head" ? (
         <View
           style={[
             styles.part,
@@ -253,6 +284,8 @@ function FigureView({
   breathing = false,
   breathMs = BREATH_MS,
   still = false,
+  look,
+  mat = false,
   testID,
 }: Props) {
   const reduced = useReduceMotion();
@@ -323,12 +356,25 @@ function FigureView({
   }, [breathing, breathMs, reduced, b]);
 
   const line = LINE_SHARE * height;
+  const working = useMemo(
+    () => (look === "full" ? workingOf(breath) : undefined),
+    [look, breath],
+  );
   const frame: Frame = useMemo(
-    () => ({ t, b, move, breath, height, line }),
-    [t, b, move, breath, height, line],
+    () => ({ t, b, move, breath, height, line, working }),
+    [t, b, move, breath, height, line, working],
+  );
+  // Where the movement ends, behind the figure: the same limbs at the far
+  // end of the breath, only the ones that work, as an outline.
+  const ghost: Frame | null = useMemo(
+    () =>
+      working !== undefined && working.size > 0
+        ? { t, b: DEEPEST, move, breath, height, line, working, ghost: true }
+        : null,
+    [t, move, breath, height, line, working],
   );
 
-  const { lift, slide, scaleX } = useMemo(() => {
+  const { lift, slide, scaleX, rest } = useMemo(() => {
     const last = move.poses[move.poses.length - 1];
     // The hip rises and falls with the pose: a kneeling figure sits lower.
     const ground = keyframes(move.poses.map((p) => -grounding(p) * height));
@@ -336,6 +382,8 @@ function FigureView({
     // Turning round: narrow to the edge while standing, open the other way.
     const middle = (move.poses.length - 1) / 2;
     return {
+      // The outline is drawn where the hip will be at the far end.
+      rest: b.interpolate({ inputRange: [0, 1], outputRange: [sink, 0] }),
       lift: Animated.add(
         t.interpolate(ground),
         b.interpolate({ inputRange: [0, 1], outputRange: [0, sink] }),
@@ -362,37 +410,68 @@ function FigureView({
       importantForAccessibility="no-hide-descendants"
       accessibilityElementsHidden
     >
+      {mat && (
+        <View
+          testID="figure-mat"
+          style={[
+            styles.mat,
+            {
+              width: height * MAT_WIDTH,
+              height: height * MAT_SHARE,
+              borderRadius: (height * MAT_SHARE) / 2,
+              bottom: -height * MAT_DROP,
+            },
+          ]}
+        />
+      )}
       <Animated.View
         style={[
           styles.hip,
           { transform: [{ translateX: slide }, { translateY: lift }] },
         ]}
       >
-        <Limb segment="thighFar" frame={frame} far>
-          <Limb segment="shinFar" frame={frame} far>
-            <Limb segment="footFar" frame={frame} far />
-          </Limb>
-        </Limb>
-        <Limb segment="torso" frame={frame}>
-          <View style={[styles.joint, { top: shoulders }]}>
-            <Limb segment="upperArmFar" frame={frame} far>
-              <Limb segment="forearmFar" frame={frame} far />
-            </Limb>
-          </View>
-          <Limb segment="head" frame={frame} />
-          <View style={[styles.joint, { top: shoulders }]}>
-            <Limb segment="upperArmNear" frame={frame}>
-              <Limb segment="forearmNear" frame={frame} />
-            </Limb>
-          </View>
-        </Limb>
-        <Limb segment="thighNear" frame={frame}>
-          <Limb segment="shinNear" frame={frame}>
-            <Limb segment="footNear" frame={frame} />
-          </Limb>
-        </Limb>
+        {ghost !== null && (
+          <Animated.View
+            testID="figure-ghost"
+            style={[styles.joint, { transform: [{ translateY: rest }] }]}
+          >
+            <Body frame={ghost} shoulders={shoulders} />
+          </Animated.View>
+        )}
+        <Body frame={frame} shoulders={shoulders} />
       </Animated.View>
     </Animated.View>
+  );
+}
+
+/** Every limb of the figure, hanging from the hip. */
+function Body({ frame, shoulders }: { frame: Frame; shoulders: number }) {
+  return (
+    <>
+      <Limb segment="thighFar" frame={frame} far>
+        <Limb segment="shinFar" frame={frame} far>
+          <Limb segment="footFar" frame={frame} far />
+        </Limb>
+      </Limb>
+      <Limb segment="torso" frame={frame}>
+        <View style={[styles.joint, { top: shoulders }]}>
+          <Limb segment="upperArmFar" frame={frame} far>
+            <Limb segment="forearmFar" frame={frame} far />
+          </Limb>
+        </View>
+        <Limb segment="head" frame={frame} />
+        <View style={[styles.joint, { top: shoulders }]}>
+          <Limb segment="upperArmNear" frame={frame}>
+            <Limb segment="forearmNear" frame={frame} />
+          </Limb>
+        </View>
+      </Limb>
+      <Limb segment="thighNear" frame={frame}>
+        <Limb segment="shinNear" frame={frame}>
+          <Limb segment="footNear" frame={frame} />
+        </Limb>
+      </Limb>
+    </>
   );
 }
 
@@ -426,5 +505,11 @@ const styles = StyleSheet.create({
   part: {
     position: "absolute",
     backgroundColor: color.text,
+  },
+  mat: {
+    position: "absolute",
+    alignSelf: "center",
+    maxWidth: "100%",
+    backgroundColor: color.surfaceRaised,
   },
 });

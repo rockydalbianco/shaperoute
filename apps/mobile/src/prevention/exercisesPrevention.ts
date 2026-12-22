@@ -55,6 +55,7 @@ import {
 export const PREVENTION_EXERCISES: readonly Exercise[] = [
   {
     key: "prevShoulderOut",
+    look: "full",
     name: tLater("Shoulder external rotation"),
     howTo: tLater(
       "Elbow at your side, bent 90°. Turn your hand outward against the band, then return slowly.",
@@ -70,6 +71,7 @@ export const PREVENTION_EXERCISES: readonly Exercise[] = [
   },
   {
     key: "prevShoulderIn",
+    look: "full",
     name: tLater("Shoulder internal rotation"),
     howTo: tLater(
       "Elbow at your side, bent 90°. Pull the band in across your belly, then return slowly.",
@@ -85,6 +87,7 @@ export const PREVENTION_EXERCISES: readonly Exercise[] = [
   },
   {
     key: "prevPullApart",
+    look: "full",
     name: tLater("Band pull-apart"),
     howTo: tLater(
       "Hold a band at chest height, arms straight. Pull it apart, squeezing your shoulder blades.",
@@ -100,6 +103,7 @@ export const PREVENTION_EXERCISES: readonly Exercise[] = [
   },
   {
     key: "prevWallSlide",
+    look: "full",
     name: tLater("Wall slide"),
     howTo: tLater(
       "Back and arms against a wall, elbows bent. Slide your arms up and down, staying in contact.",
@@ -115,6 +119,7 @@ export const PREVENTION_EXERCISES: readonly Exercise[] = [
   },
   {
     key: "prevYtw",
+    look: "full",
     name: tLater("Prone Y-T-W"),
     howTo: tLater(
       "Lie face down. Lift your arms into a Y, then a T, then a W, thumbs up.",
@@ -131,6 +136,7 @@ export const PREVENTION_EXERCISES: readonly Exercise[] = [
   },
   {
     key: "prevWallSit",
+    look: "full",
     name: tLater("Wall sit"),
     howTo: tLater(
       "Back against a wall, slide down until your knees are bent. Hold, feet flat.",
@@ -144,6 +150,7 @@ export const PREVENTION_EXERCISES: readonly Exercise[] = [
   },
   {
     key: "prevStepDown",
+    look: "full",
     name: tLater("Single-leg step-down"),
     howTo: tLater(
       "Stand on a step on one leg. Lower the other heel to the floor slowly, knee over your toes.",
@@ -158,6 +165,7 @@ export const PREVENTION_EXERCISES: readonly Exercise[] = [
   },
   {
     key: "prevKneeExtension",
+    look: "full",
     name: tLater("Terminal knee extension"),
     howTo: tLater(
       "Band behind one knee, slightly bent. Straighten the knee against the band, then release.",
@@ -172,6 +180,7 @@ export const PREVENTION_EXERCISES: readonly Exercise[] = [
   },
   {
     key: "prevClamshell",
+    look: "full",
     name: tLater("Clamshell"),
     howTo: tLater(
       "Lie on your side, knees bent, feet together. Open the top knee without rolling back.",
@@ -188,6 +197,7 @@ export const PREVENTION_EXERCISES: readonly Exercise[] = [
   },
   {
     key: "prevBalance",
+    look: "full",
     name: tLater("Single-leg balance"),
     howTo: tLater(
       "Stand on one leg, knee soft. Keep your hips level. Hold on if you need to.",
@@ -201,6 +211,7 @@ export const PREVENTION_EXERCISES: readonly Exercise[] = [
   },
   {
     key: "prevBirdDog",
+    look: "full",
     name: tLater("Bird dog"),
     howTo: tLater(
       "On all fours, reach one arm and the opposite leg out. Keep your back still, then switch.",
@@ -215,6 +226,7 @@ export const PREVENTION_EXERCISES: readonly Exercise[] = [
   },
   {
     key: "prevDeadBug",
+    look: "full",
     name: tLater("Dead bug"),
     howTo: tLater(
       "On your back, arms and knees up. Lower one arm and the opposite leg, lower back down.",
@@ -229,6 +241,7 @@ export const PREVENTION_EXERCISES: readonly Exercise[] = [
   },
   {
     key: "prevSidePlank",
+    look: "full",
     name: tLater("Side plank"),
     howTo: tLater(
       "On your side, elbow under your shoulder. Lift your hips into one straight line.",
@@ -242,6 +255,7 @@ export const PREVENTION_EXERCISES: readonly Exercise[] = [
   },
   {
     key: "prevDorsiflexion",
+    look: "full",
     name: tLater("Band ankle dorsiflexion"),
     howTo: tLater(
       "Sit with a band around your foot. Pull your toes toward you against it, then release.",
@@ -256,6 +270,7 @@ export const PREVENTION_EXERCISES: readonly Exercise[] = [
   },
   {
     key: "prevHeelToeWalk",
+    look: "full",
     name: tLater("Heel and toe walk"),
     howTo: tLater(
       "Walk a few steps on your heels, then a few on your toes. Stay tall.",
@@ -270,6 +285,7 @@ export const PREVENTION_EXERCISES: readonly Exercise[] = [
   },
   {
     key: "prevBandWalk",
+    look: "full",
     name: tLater("Lateral band walk"),
     howTo: tLater(
       "Band around your legs, knees soft. Step sideways, feet apart, without leaning.",
@@ -285,6 +301,7 @@ export const PREVENTION_EXERCISES: readonly Exercise[] = [
   },
   {
     key: "prevFireHydrant",
+    look: "full",
     name: tLater("Fire hydrant"),
     howTo: tLater(
       "On all fours, lift one bent knee out to the side. Keep your hips square.",
@@ -299,6 +316,7 @@ export const PREVENTION_EXERCISES: readonly Exercise[] = [
   },
   {
     key: "prevSingleBridge",
+    look: "full",
     name: tLater("Single-leg glute bridge"),
     howTo: tLater(
       "On your back, one knee bent, the other leg straight. Lift your hips, then lower slowly.",

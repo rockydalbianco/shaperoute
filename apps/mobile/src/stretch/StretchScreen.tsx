@@ -447,6 +447,8 @@ function StretchRun({
       {exercise.front !== undefined ? (
         <FigureFront
           pose={exercise.front}
+          look={exercise.look}
+          mat={exercise.look === "full" && exercise.position === "floor"}
           breath={exercise.frontBreath}
           breathing={holding && !paused}
           breathMs={exercise.tempoMs}
@@ -457,6 +459,8 @@ function StretchRun({
       ) : (
         <Figure
           pose={exercise.pose}
+          look={exercise.look}
+          mat={exercise.look === "full" && exercise.position === "floor"}
           breath={exercise.breath}
           breathing={holding && !paused}
           breathMs={exercise.tempoMs}

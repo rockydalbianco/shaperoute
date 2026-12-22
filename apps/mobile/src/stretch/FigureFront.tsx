@@ -5,12 +5,22 @@ import { color } from "../theme/tokens";
 import { useReduceMotion } from "../ui/useReduceMotion";
 import { BREATH_MS, nearest, POSE_MS } from "./Figure";
 import {
+  FULL_TRUNK,
+  FULL_WIDTH,
+  FullBone,
+  MAT_MARGIN,
+  MAT_SHARE,
+  partOf,
+  workingOf,
+} from "./figureBody";
+import {
   deepenFront,
   FRONT_LENGTH,
   FRONT_PARENT,
   FRONT_SHOULDER_SHARE,
   FRONT_STAND,
   type FrontBreath,
+  frontBox,
   frontDrift,
   frontGrounding,
   type FrontPose,
@@ -61,6 +71,11 @@ type Props = {
   breathMs?: number;
   /** Already in its pose, without coming in standing (TASK-535 part A). */
   still?: boolean;
+  /** The body with some volume and the part that works in yellow
+   * (TASK-634 part B, `figureBody.tsx`). None, the thin figure. */
+  look?: "full";
+  /** A mat under the figure: what is done on the floor. */
+  mat?: boolean;
   testID?: string;
 };
 
@@ -131,7 +146,14 @@ type Frame = {
   breath: FrontBreath;
   height: number;
   line: number;
+  /** The full look: the segments that work; none, the thin figure. */
+  working?: ReadonlySet<string>;
+  /** The outline of where the movement ends: only what works is drawn. */
+  ghost?: boolean;
 };
+
+/** Always at the far end of the breath: what the outline is drawn at. */
+const DEEPEST = new Animated.Value(1);
 
 /** A segment's turn at the far end of a breath, in its parent's frame. */
 function breathTurn(segment: FrontSegment, breath: FrontBreath): number {
@@ -149,7 +171,8 @@ function Limb({
   frame: Frame;
   children?: ReactNode;
 }) {
-  const { t, b, poses, breath, height, line } = frame;
+  const { t, b, poses, breath, height, line, working, ghost = false } = frame;
+  const part = partOf(segment);
   // Made again only with new poses or breath (TASK-535 A).
   const rotate = useMemo(() => {
     const { inputRange, outputRange } = keyframes(frontTurns(segment, poses));
@@ -172,7 +195,17 @@ function Limb({
     <Animated.View
       style={[styles.joint, { transform: [{ rotate }, { rotate: deeper }] }]}
     >
-      {segment === "head" ? (
+      {working !== undefined && part !== null ? (
+        <FullBone
+          joint={JOINT}
+          height={height}
+          length={length}
+          width={part === "torso" ? FULL_TRUNK : FULL_WIDTH[part]}
+          working={working.has(segment)}
+          ghost={ghost}
+          flat={part === "torso"}
+        />
+      ) : ghost ? null : segment === "head" ? (
         <View
           style={[
             styles.part,
@@ -245,6 +278,8 @@ function FigureFrontView({
   breathing = false,
   breathMs = BREATH_MS,
   still = false,
+  look,
+  mat = false,
   testID,
 }: Props) {
   const reduced = useReduceMotion();
@@ -332,12 +367,54 @@ function FigureFrontView({
   }, [breathing, breathMs, reduced, b]);
 
   const line = LINE_SHARE * height;
-  const frame: Frame = useMemo(
-    () => ({ t, b, poses, breath: swing, height, line }),
-    [t, b, poses, swing, height, line],
+  const working = useMemo(
+    () => (look === "full" ? workingOf(swing) : undefined),
+    [look, swing],
   );
+  const frame: Frame = useMemo(
+    () => ({ t, b, poses, breath: swing, height, line, working }),
+    [t, b, poses, swing, height, line, working],
+  );
+  // Where the movement ends, behind the figure (see `Figure`).
+  const ghost: Frame | null = useMemo(
+    () =>
+      working !== undefined && working.size > 0
+        ? { t, b: DEEPEST, poses, breath: swing, height, line, working, ghost: true }
+        : null,
+    [t, poses, swing, height, line, working],
+  );
+  // The mat: a line on the floor, or the whole mat under a figure seen
+  // from above, round the room the pose and its movement take.
+  const under = useMemo(() => {
+    if (!mat) {
+      return null;
+    }
+    if (target.above !== true) {
+      const thick = height * MAT_SHARE;
+      return {
+        width: height * 0.9,
+        height: thick,
+        borderRadius: thick / 2,
+        bottom: -height * 0.07,
+        transform: [{ translateX: 0 }],
+      };
+    }
+    const still = frontBox(target);
+    const deep = frontBox(deepenFront(target, swing));
+    const left = Math.min(still.left, deep.left) - MAT_MARGIN;
+    const right = Math.max(still.right, deep.right) + MAT_MARGIN;
+    const top = Math.min(still.top, deep.top) - MAT_MARGIN;
+    const bottom = Math.max(still.bottom, deep.bottom) + MAT_MARGIN;
+    return {
+      width: (right - left) * height,
+      height: (bottom - top) * height,
+      borderRadius: height * 0.04,
+      bottom: (frontGrounding(target) - bottom) * height,
+      transform: [{ translateX: (frontDrift(target) + (left + right) / 2) * height }],
+    };
+  }, [mat, target, swing, height]);
 
-  const { lift, slide } = useMemo(() => {
+  const { lift, slide, rest, back } = useMemo(() => {
     const last = poses[poses.length - 1];
     // The hip rises and falls with the pose: a sitting figure is lower.
     const ground = keyframes(poses.map((p) => -frontGrounding(p) * height));
@@ -347,6 +424,9 @@ function FigureFrontView({
     // one planted on its feet takes the hip across over them as it moves.
     const sway = frontSway(last, deepenFront(last, swing)) * height;
     return {
+      // The outline is drawn where the hip will be at the far end.
+      rest: b.interpolate({ inputRange: [0, 1], outputRange: [sink, 0] }),
+      back: b.interpolate({ inputRange: [0, 1], outputRange: [sway, 0] }),
       lift: Animated.add(
         t.interpolate(ground),
         b.interpolate({ inputRange: [0, 1], outputRange: [0, sink] }),
@@ -357,6 +437,43 @@ function FigureFrontView({
       ),
     };
   }, [t, b, poses, swing, height]);
+
+  return (
+    <View
+      style={[styles.stage, { height }]}
+      testID={testID}
+      accessible={false}
+      importantForAccessibility="no-hide-descendants"
+      accessibilityElementsHidden
+    >
+      {under !== null && <View testID="figure-mat" style={[styles.mat, under]} />}
+      <Animated.View
+        style={[
+          styles.hip,
+          { opacity: shown, transform: [{ translateX: slide }, { translateY: lift }] },
+        ]}
+      >
+        {ghost !== null && (
+          <Animated.View
+            testID="figure-ghost"
+            style={[
+              styles.joint,
+              { transform: [{ translateX: back }, { translateY: rest }] },
+            ]}
+          >
+            <Body frame={ghost} />
+          </Animated.View>
+        )}
+        <Body frame={frame} />
+      </Animated.View>
+    </View>
+  );
+}
+
+/** Every limb of the figure, hanging from the hip. */
+function Body({ frame }: { frame: Frame }) {
+  const { height, line, working, ghost = false } = frame;
+  const full = working !== undefined;
   const torso = FRONT_LENGTH.torso * height;
   const shoulders = torso * FRONT_SHOULDER_SHARE;
   const arm = (segment: "upperArmLeft" | "upperArmRight") => ({
@@ -368,60 +485,49 @@ function FigureFrontView({
   const leg = (segment: "thighLeft" | "thighRight") => ({
     left: sideOf(segment) * HIP_HALF * height,
   });
-
+  // The full trunk is closed by bars as thick as the limbs that hang there.
+  const hipLine = full ? FULL_WIDTH.thigh[0] * height : line;
+  const shoulderLine = full ? FULL_WIDTH.upperArm[0] * height : line;
   return (
-    <View
-      style={[styles.stage, { height }]}
-      testID={testID}
-      accessible={false}
-      importantForAccessibility="no-hide-descendants"
-      accessibilityElementsHidden
-    >
-      <Animated.View
-        style={[
-          styles.hip,
-          { opacity: shown, transform: [{ translateX: slide }, { translateY: lift }] },
-        ]}
-      >
-        <Bar half={HIP_HALF * height} top={0} line={line} />
-        <View style={[styles.joint, leg("thighLeft")]}>
-          <Limb segment="thighLeft" frame={frame}>
-            <View style={[styles.joint, { top: FRONT_LENGTH.thighLeft * height }]}>
-              <Limb segment="shinLeft" frame={frame} />
-            </View>
-          </Limb>
-        </View>
-        <View style={[styles.joint, leg("thighRight")]}>
-          <Limb segment="thighRight" frame={frame}>
-            <View style={[styles.joint, { top: FRONT_LENGTH.thighRight * height }]}>
-              <Limb segment="shinRight" frame={frame} />
-            </View>
-          </Limb>
-        </View>
-        <Limb segment="torso" frame={frame}>
-          <Bar half={SHOULDER_HALF * height} top={shoulders} line={line} />
-          <View style={[styles.joint, arm("upperArmLeft")]}>
-            <Limb segment="upperArmLeft" frame={frame}>
-              <View style={[styles.joint, { top: FRONT_LENGTH.upperArmLeft * height }]}>
-                <Limb segment="forearmLeft" frame={frame} />
-              </View>
-            </Limb>
-          </View>
-          <View style={[styles.joint, arm("upperArmRight")]}>
-            <Limb segment="upperArmRight" frame={frame}>
-              <View
-                style={[styles.joint, { top: FRONT_LENGTH.upperArmRight * height }]}
-              >
-                <Limb segment="forearmRight" frame={frame} />
-              </View>
-            </Limb>
-          </View>
-          <View style={[styles.joint, { top: torso }]}>
-            <Limb segment="head" frame={frame} />
+    <>
+      {!ghost && <Bar half={HIP_HALF * height} top={0} line={hipLine} />}
+      <View style={[styles.joint, leg("thighLeft")]}>
+        <Limb segment="thighLeft" frame={frame}>
+          <View style={[styles.joint, { top: FRONT_LENGTH.thighLeft * height }]}>
+            <Limb segment="shinLeft" frame={frame} />
           </View>
         </Limb>
-      </Animated.View>
-    </View>
+      </View>
+      <View style={[styles.joint, leg("thighRight")]}>
+        <Limb segment="thighRight" frame={frame}>
+          <View style={[styles.joint, { top: FRONT_LENGTH.thighRight * height }]}>
+            <Limb segment="shinRight" frame={frame} />
+          </View>
+        </Limb>
+      </View>
+      <Limb segment="torso" frame={frame}>
+        {!ghost && (
+          <Bar half={SHOULDER_HALF * height} top={shoulders} line={shoulderLine} />
+        )}
+        <View style={[styles.joint, arm("upperArmLeft")]}>
+          <Limb segment="upperArmLeft" frame={frame}>
+            <View style={[styles.joint, { top: FRONT_LENGTH.upperArmLeft * height }]}>
+              <Limb segment="forearmLeft" frame={frame} />
+            </View>
+          </Limb>
+        </View>
+        <View style={[styles.joint, arm("upperArmRight")]}>
+          <Limb segment="upperArmRight" frame={frame}>
+            <View style={[styles.joint, { top: FRONT_LENGTH.upperArmRight * height }]}>
+              <Limb segment="forearmRight" frame={frame} />
+            </View>
+          </Limb>
+        </View>
+        <View style={[styles.joint, { top: torso }]}>
+          <Limb segment="head" frame={frame} />
+        </View>
+      </Limb>
+    </>
   );
 }
 
@@ -453,5 +559,11 @@ const styles = StyleSheet.create({
   part: {
     position: "absolute",
     backgroundColor: color.text,
+  },
+  mat: {
+    position: "absolute",
+    alignSelf: "center",
+    maxWidth: "100%",
+    backgroundColor: color.surfaceRaised,
   },
 });

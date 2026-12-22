@@ -223,14 +223,29 @@ L'hockey, chiesto insieme, è **TASK-692** (numero dal Coordinatore il
   condivise, messaggi, backup di MuW o «copia dei miei dati» senza dirlo
   all'utente. Condividere la formazione come immagine sarebbe una domanda
   nuova: lì i nomi diventano pubblici.
-- Calcetto a 5 compreso. La prova non lo mostrava: moduli da far vedere
-  all'utente con le foto.
+- Calcetto a 5 compreso, coi moduli **1-2-1** (il primo che si apre),
+  **2-2**, **3-1** e **2-1-1**: aggiunti alla prova e approvati
+  dall'utente, «Sì, questi» (2026-12-23).
 - Nessuna dipendenza nuova: trascinamento con `PanResponder` e movimento
   con `Animated`, tutti e due di React Native e già usati nell'app; il
   campo con viste semplici, come `match/PitchHeat.tsx`.
 - VoiceOver: un modo per spostare e scambiare senza trascinare. «Riduci
   movimento»: i giocatori cambiano posto senza scivolare.
-- Spenta con un interruttore finché l'utente non ha visto le foto.
+- Spenta con un interruttore finché l'utente non ha visto le foto; accesa
+  nell'anteprima solo dopo averlo detto al Coordinatore.
+- Il trascinamento non litiga con lo scorrimento della pagina né con lo
+  swipe fra schede: riga in `TabSwipeOwners.test.ts`, approvata.
+- Oltre al trascinare, un tocco per scegliere e uno per posare.
+- Animazioni col driver nativo.
+- Riga in `account/phoneOwners.ts` e, se il modulo ascolta il cambio di
+  account all'avvio, in `startupModules.ts`.
+- Soprannomi con una lunghezza massima, mai tagliati a 320 punti né coi
+  caratteri grandi.
+- La pagina dice in una riga che la formazione resta su questo telefono.
+- Il codice parte al messaggio del Coordinatore «OTA 49 uscita, tocca a
+  te»; la lista dei file è approvata: file nuovi in `match/lineup/`,
+  `match/MatchesPage.tsx`, `account/phoneOwners.ts`, `i18n/` (quattro
+  lingue).
 
 ## Le parti (scelta 8, 2026-12-07)
 

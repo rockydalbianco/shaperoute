@@ -343,12 +343,20 @@ il 2026-12-23, nelle cinque lingue («Sì, approvo»)**:
     backup dell'app): entra nella PR «nativa» in bozza, e come farla si
     verifica lì. Pesate e misure di oggi non cambiano con questo task.
 
-### Ancora da chiedere per la parte A, una alla volta
+### Scelta 11 — chi conferma la condizione sui giorni fertili
 
-11. **Chi conferma la condizione sui giorni fertili** (fatto 6).
+11. Questa sessione prepara una **richiesta di parere** scritta (una
+    pagina: cosa fa la funzione, come è presentata, i dati, sei
+    domande); la manda **l'utente** a un consulente scelto da lui;
+    nessun messaggio parte da qui. Fino alla risposta la fascia dei
+    giorni fertili resta spenta dietro un suo interruttore, e il resto
+    del ciclo esce lo stesso. Scartato: togliere la fascia dal
+    progetto. **«Sì, preparala»** (2026-12-23). La bozza è in
+    `out/TASK-673/richiesta-parere-giorni-fertili.md` (cartella
+    principale, fuori da git).
 
-Poi i testi (cinque lingue, in chiaro: quelli dell'app e la frase di
-Face ID) e le righe di privacy.
+Le scelte della parte A sono chiuse. Restano i testi (cinque lingue, in
+chiaro: quelli dell'app e la frase di Face ID) e le righe di privacy.
 
 ### Richiesta dell'utente per la parte B (2026-12-23)
 
@@ -414,9 +422,9 @@ lo dà il Coordinatore (coda al 2026-12-22: 635 → 648 → 656).
 - PR «nativa» in bozza di questa sessione: la frase di Salute
   (approvata) e `expo-local-authentication` con la frase di Face ID
   (cinque lingue, da approvare); bozza fino al taglio dopo la 1.3.0.
-- La scelta 11, poi testi e privacy in cinque lingue.
-- Prima dell'accensione di A: il fatto 6 confermato da una persona
-  competente (chi: domanda all'utente).
+- Testi e privacy in cinque lingue, da far approvare.
+- Prima di accendere la fascia dei giorni fertili: la risposta del
+  consulente alla richiesta di parere (la manda l'utente).
 - I fatti da verificare 1, 2, 5 e 6, poi ADR-0491 e la lista dei file di A
   al Coordinatore.
 - Nessun codice prima di allora.

@@ -3843,3 +3843,4 @@ export * from "./flyingSites.ts";
 export * from "./waterSportSpots.ts";
 export * from "./yogaClasses.ts";
 export * from "./groupRunAttended.ts";
+export * from "./pitchShape.ts";

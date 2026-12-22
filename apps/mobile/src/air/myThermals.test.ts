@@ -113,8 +113,8 @@ function thermal(
 }
 
 describe("myThermals", () => {
-  it("is off until the user's yes", () => {
-    expect(MY_THERMALS_ON).toBe(false);
+  it("is on since the user's yes (part C)", () => {
+    expect(MY_THERMALS_ON).toBe(true);
   });
 
   it("keeps a flight's thermals of MIN_CLIMB_MPS or more", () => {

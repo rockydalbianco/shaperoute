@@ -90,16 +90,14 @@ def test_the_app_of_today_reads_everything() -> None:
     # server goes out first, and the app says `recipes` when it shows one.
     # A match indoors (TASK-552 part B6a) since part B6b. A route under sail
     # (TASK-533 part G2b) only from part G3 on, as the recipes. A match
-    # indoors of basketball, tennis or padel (TASK-552 part D1b) only from
-    # part D1b-A on, which says `indoor_court`. A «Prevention» routine posted
-    # (TASK-634 part C) only from part D on, as the recipes.
+    # indoors of basketball, tennis or padel (TASK-552 part D1b) since
+    # part K, which switches the court matches on and says `indoor_court`.
+    # A «Prevention» routine posted (TASK-634 part C) only from part D on,
+    # as the recipes.
     assert reads == replace(
-        EVERYTHING,
-        recipes=False,
-        sail_routes=False,
-        indoor_court=False,
-        prevention=False,
+        EVERYTHING, recipes=False, sail_routes=False, prevention=False
     )
+    assert reads.indoor_court
     assert reads.indoor
     assert reads.routines
     assert not reads.recipes and reads_from(["recipes"]).recipes

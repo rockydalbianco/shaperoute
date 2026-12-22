@@ -205,16 +205,16 @@ export const ALL_SPORTS: readonly SportOption[] = [
   // On the field: a football match (11 or 7 a side), a five-a-side match, a
   // basketball game, a round of golf, a tennis and a padel match, saved as
   // themselves and recorded without a shape (TASK-552 part B1, ADR-0436).
-  // The server has had part A and its migration 0101 since #1933. «Soon»,
-  // the six together (the user's «Tutti e quattro insieme», tennis and padel
-  // with them), until parts B, C, D and H are in and the user says yes on
-  // the screens.
-  fromProfile("football", false),
-  fromProfile("futsal", false),
-  fromProfile("basketball", false),
+  // Football, five-a-side, basketball, tennis and padel are on since part
+  // K, with MATCHES_ON and COURT_MATCHES_ON: the user's «Accendi senza il
+  // golf» (2026-12-17) changed «the six together». Golf stays «Soon» until
+  // its screens (parts C3, C4) are in and GOLF_ON is switched on.
+  fromProfile("football", true),
+  fromProfile("futsal", true),
+  fromProfile("basketball", true),
   fromProfile("golf", false),
-  fromProfile("tennis", false),
-  fromProfile("padel", false),
+  fromProfile("tennis", true),
+  fromProfile("padel", true),
   // On the snow, saved as "skiing" and "xc_skiing" (runActivityOf). The
   // alpine ski is on since TASK-375 D4: the server has parts A-D
   // (migrations 0044 and 0048) and the day its numbers, lifts and pistes.

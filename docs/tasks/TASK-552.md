@@ -2053,6 +2053,26 @@ la distanza è accesa già con l'OTA 49 sulla 1.2.2: i km stimati restano,
 come nella scelta «Accesa da subito». La frase di Salute che la spiega c'è
 solo dalla 1.3.0 (B6b). La PR che la spegneva (#2442) è chiusa.
 
+## Parte N — la schermata di gioco (2026-12-23)
+
+Parole dell'utente dopo la prova: «tennis da rivedere i punti si segnano a 15
+30 45...», poi «la registrazione è più per la corsa bisogna farla per il
+tennis paddle», e per calcio, calcetto e basket «No, anche quelli».
+
+- **Punti (tennis e padel)**: un tocco un punto, 15, 30, 40, game; sul 40 pari
+  i vantaggi, uguali per i due sport (scelta «Vantaggi»); tie-break a 7 con due
+  di scarto; «Undo» punto per punto. I punti restano sul telefono, al server
+  vanno set e game; il game a metà non conta. Testi «Advantage» e «Tie-break»
+  approvati in cinque lingue.
+- **Schermata**: una famiglia sola per i cinque sport, senza passo, km e mappa
+  mentre si gioca. Un bozzetto e una domanda per sport, poi N1 (impalcatura,
+  tennis e padel), N2 (calcio e calcetto), N3 (basket). L'OTA 49 aspetta.
+- Bozzetto di tennis e padel: l'utente «bello si fallo più elegante»; la
+  seconda versione è da approvare.
+- **Orologio**: il suo tasto dà ancora un game intero. Prima di accendere
+  `WATCH_MATCH_ON` va deciso se al polso si segna punto per punto; la 1.3.0
+  esce con quello spento.
+
 ## Criteri di accettazione
 
 - [x] Parte 0: le scelte 1–12 e 1 bis hanno una risposta dell'utente, scritta qui.

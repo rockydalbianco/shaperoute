@@ -467,6 +467,29 @@ della Salute non sono state lette sulla pagina.
    «Chiudi». Scartati: chiedere com'è andata per scegliere cosa
    mostrare dopo; la finestra di conferma prima di cancellare. **«Sì,
    così»** (2026-12-23).
+4. **Cosa cambia nel resto dell'app mentre la sezione è accesa.** Una
+   regola: tutto viene **nascosto, non cancellato**, e torna com'era
+   quando lei lo riaccende.
+
+   | Dove | Cosa si ferma | Cosa resta |
+   |---|---|---|
+   | Peso | obiettivo, «ti mancano X kg», linea «Trend», complimenti | le pesate e il grafico, senza giudizi |
+   | Alimentazione | obiettivo di calorie, quello dei giorni di allenamento, la stima di MuW, «sopra / sotto» | il diario con i totali |
+   | Record | l'annuncio «New best» in corsa, palestra e volo | i record si salvano come sempre |
+   | Coach e palestra | «la prossima volta aumenta», i piani che alzano il carico da soli | i piani, usati come li ha scritti |
+   | «Ready today?» | punteggio, verdetto e seduta del giorno | niente al suo posto, finché non c'è il parere |
+   | Serie di giorni | la scheda della serie e gli avvisi per non perderla | le sfide con gli altri, se vuole |
+   | Misure | richiamo del mese e analisi (TASK-674, scelta 7) | scriverle, se vuole |
+   | Ciclo | stime e promemoria di «My cycle» | lo storico |
+
+   Dove serve una riga di spiegazione, dice solo «Goals are paused»:
+   non nomina la gravidanza. Tutto succede solo sul telefono: al server
+   non va e non viene tolto niente, e gli altri vedono il suo profilo
+   come sempre. «Ready today?» si ferma del tutto perché usa battito e
+   sonno, che in gravidanza cambiano. Scartato: sostituire gli
+   obiettivi con obiettivi «da gravidanza» (peso da prendere, calorie
+   in più): le fonti danno numeri diversi e l'ISS non li usa come
+   obiettivo. **«Sì, così»** (2026-12-23).
 
 ## Scelte tecniche (dell'agente, su delega; vanno in ADR-0496)
 

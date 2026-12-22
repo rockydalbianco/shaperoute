@@ -1,6 +1,6 @@
 import type { GymExercises, GymSet } from "@shaperoute/shared-types";
 import { useRef } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Image, StyleSheet, Text, View } from "react-native";
 
 import { weightLabel } from "../body/bodyUnits";
 import { t } from "../i18n";
@@ -27,6 +27,11 @@ import { workedBy } from "./NextWorkout";
 
 /** How many exercises the summary shows before «+ N more». */
 export const SUMMARY_EXERCISES = 5;
+
+/** Lucide's chevron (ISC), the back button's, turned down or up. */
+const ARROW = require("../../assets/ui/icons/chevron-left.png");
+/** The side of the arrow of «+ N more». */
+const ARROW_SIDE = 20;
 
 /** The height of the body with the muscles worked. */
 const BODY_HEIGHT = 120;
@@ -293,7 +298,12 @@ export function GymFeedSummary({
                 {moreLabel(more)}
               </Text>
             )}
-            <Text style={styles.more}>{open ? "▴" : "▾"}</Text>
+            <Image
+              source={ARROW}
+              style={[styles.arrow, open && styles.arrowUp]}
+              accessible={false}
+              testID="gym-feed-more-arrow"
+            />
           </Tap>
         ))}
       {open && more > 0 && (
@@ -394,10 +404,23 @@ const styles = StyleSheet.create({
   moreButton: {
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "center",
     alignSelf: "flex-start",
     gap: space.xs,
     minWidth: MIN_TAP_SIZE,
     minHeight: MIN_TAP_SIZE,
+    paddingHorizontal: space.md,
+    borderRadius: radius.pill,
+    backgroundColor: color.surfaceRaised,
+  },
+  arrow: {
+    width: ARROW_SIDE,
+    height: ARROW_SIDE,
+    tintColor: color.readiness.easy,
+    transform: [{ rotate: "-90deg" }],
+  },
+  arrowUp: {
+    transform: [{ rotate: "90deg" }],
   },
   more: {
     ...font.small,

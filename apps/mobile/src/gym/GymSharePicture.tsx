@@ -19,6 +19,7 @@ import {
   type GymShareFormat,
   gymShareTitle,
 } from "./gymShareModel";
+import { gymCardFace, type GymSharePhoto } from "./gymSharePhoto";
 import { GymTile } from "./GymTile";
 import { mainExercises } from "./mainExercises";
 
@@ -31,6 +32,9 @@ export type GymShareCardOf = {
   title: string | null;
   /** When it began, when the page knows; else the API's. */
   startedAt?: string;
+  /** The photo at the top of a Story (part A2): the page's choice. Null or
+   * absent, the card alone. */
+  photo?: GymSharePhoto | null;
 };
 
 type Props = {
@@ -42,6 +46,9 @@ type Props = {
   /** The card in place of the tile (TASK-669 part A1), `width` wide: its
    * height is its format's. Absent, the tile as before. */
   card?: GymShareCardOf;
+  /** The card's photo at this address is drawn, or did not open. */
+  onPhotoLoad?: (uri: string) => void;
+  onPhotoError?: (uri: string) => void;
   /** For the tests: the API asked with this instead of `fetch`. */
   fetchFn?: typeof fetch;
 };
@@ -69,9 +76,11 @@ function fromCorner(width: number, height: number, scale: number) {
  * out at its format's own pixels (`GYM_SHARE_PIXELS`), whatever size the
  * page shows it at: a picture is taken at the phone's pixels a point, so
  * the PNG is 1080 wide on every phone, with nothing asked of `sharePicture`.
+ * A Story takes the photo the page gives it at its top (part A2), inside
+ * the View the picture is taken of.
  */
 export const GymSharePicture = forwardRef<View, Props>(function GymSharePicture(
-  { gymKey, durationS, width, height, card, fetchFn },
+  { gymKey, durationS, width, height, card, onPhotoLoad, onPhotoError, fetchFn },
   ref,
 ) {
   const { apiUrl, account } = useFollowsDoor();
@@ -98,6 +107,7 @@ export const GymSharePicture = forwardRef<View, Props>(function GymSharePicture(
   const year = new Date().getFullYear();
   if (card !== undefined) {
     const cardHeight = gymCardHeight(card.format);
+    const photo = card.photo ?? null;
     // The picture's size in points: its format's pixels on this phone.
     const pixels = GYM_SHARE_PIXELS[card.format];
     const own = {
@@ -148,12 +158,16 @@ export const GymSharePicture = forwardRef<View, Props>(function GymSharePicture(
                 card={gymShareCard({
                   session,
                   durationS,
-                  format: card.format,
+                  // Under its photo a Story has a post's room.
+                  format: gymCardFace(card.format, photo !== null),
                   body,
                   year,
                   units,
                   language,
                 })}
+                photo={photo}
+                {...(onPhotoLoad === undefined ? {} : { onPhotoLoad })}
+                {...(onPhotoError === undefined ? {} : { onPhotoError })}
               />
             </View>
           </View>

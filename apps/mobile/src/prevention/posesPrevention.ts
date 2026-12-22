@@ -85,6 +85,31 @@ export const YTW_MOVE: Breath = {
   forearmNear: 22,
 };
 
+/**
+ * The same, seen from above (the photos of 2026-12-22: from the side the
+ * arms were one flat line): the arms in a Y past the head.
+ */
+export const YTW_ABOVE: FrontPose = {
+  torso: 180,
+  head: 180,
+  upperArmLeft: 140,
+  forearmLeft: 140,
+  upperArmRight: -140,
+  forearmRight: -140,
+  thighLeft: 5,
+  shinLeft: 3,
+  thighRight: -5,
+  shinRight: -3,
+  above: true,
+};
+/** The elbows come down and bend: through the T into the W. */
+export const YTW_ABOVE_MOVE: FrontBreath = {
+  upperArmLeft: -42,
+  forearmLeft: 22,
+  upperArmRight: 42,
+  forearmRight: -22,
+};
+
 /** On the far leg, the near heel forward and down, off the step. */
 export const STEP_DOWN: Pose = {
   ...STAND,
@@ -121,6 +146,27 @@ export const CLAMSHELL: Pose = {
 };
 /** The top knee opens; the feet stay together. */
 export const CLAMSHELL_MOVE: Breath = { thighNear: 28, shinNear: -12 };
+
+/**
+ * The same, seen from above (the photos of 2026-12-22: from the side it was
+ * a line on the floor): on a side across the screen, the head on the lower
+ * arm, the knees bent in front, one leg on the other.
+ */
+export const CLAMSHELL_ABOVE: FrontPose = {
+  torso: 92,
+  head: 96,
+  upperArmLeft: 92,
+  forearmLeft: 96,
+  upperArmRight: -24,
+  forearmRight: 62,
+  thighLeft: -45,
+  shinLeft: -135,
+  thighRight: -45,
+  shinRight: -135,
+  above: true,
+};
+/** The top knee lifts away from the other; the feet stay close. */
+export const CLAMSHELL_ABOVE_MOVE: FrontBreath = { thighRight: -24, shinRight: 9 };
 
 /** On the far leg, the near knee lifted. */
 export const BALANCE: Pose = {
@@ -168,16 +214,18 @@ export const FIRE_HYDRANT_MOVE: Breath = { thighNear: 34 };
 export const DEAD_BUG: Pose = {
   torso: -90,
   head: -90,
-  upperArmFar: 180,
-  forearmFar: 180,
+  // The limbs that stay lean a little off the ones that move, so that the
+  // figure shows two arms and two legs (the photos of 2026-12-22).
+  upperArmFar: 166,
+  forearmFar: 166,
   upperArmNear: 180,
   forearmNear: 180,
   thighFar: 180,
   shinFar: 90,
   footFar: 180,
-  thighNear: 180,
-  shinNear: 90,
-  footNear: 180,
+  thighNear: 190,
+  shinNear: 96,
+  footNear: 186,
 };
 /** The near arm goes down past the head, the far leg long over the floor. */
 export const DEAD_BUG_MOVE: Breath = {

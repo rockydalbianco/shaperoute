@@ -1,11 +1,11 @@
 # TASK-626 — I passaggi in auto per l'uscita di gruppo
 
 **Stato**: In corso · parte 0 chiusa il 2026-12-21; parte A (server,
-migrazione 0129) in `main` il 2026-12-22 (#2387, f2be9671), dopo una
-revisione indipendente; A2 (i tre rilievi non bloccanti) = PR #2408;
-il passo del server (0129 e rotte) va col passo 54, col sì dell'utente al
-Coordinatore; prossimo: la parte B (app) dopo TASK-610 B2 e TASK-616 B in
-`main` (612 B c'è).
+migrazione 0129) in `main` il 2026-12-22 (#2387 f2be9671, A2 #2408
+88cb9fa3, ordine dei passaggi #2429 d2e5c549); parte B (app, **spenta**) in
+`main` il 2026-12-23 (#2475, 949edcb6). Resta: il passo del server 54 (0129
+e rotte) col sì dell'utente al Coordinatore; poi le foto dal simulatore, la
+frase della privacy online e la parte C (accensione) col sì dell'utente.
 **Fase**: 5 · **Branch**: `docs/TASK-626-part-0` (nel lotto del 2026-12-21),
 poi `docs/TASK-626-a` (spinto senza PR, nel lotto del Coordinatore)
 **ADR**: ADR-0478 (accettata il 2026-12-21; numero dal Coordinatore, fork 7, 2026-12-19) ·
@@ -128,6 +128,7 @@ identica a oggi. Le rotte del server sono nuove e innocue per l'app di prima.
   deterministici. Poi un passo del server (sì di Luca al Coordinatore).
 - **B — app** (spenta): tipi in `shared-types`, `groupRuns/RidesSection.tsx`
   (nuovo), un gancio in `GroupRunPage.tsx`, `groupRunsApi.ts`, traduzioni.
+  Fatta il 2026-12-23 (#2475): vedi «Esito della parte B» qui sotto.
 - **C — accensione**: `GROUP_RIDES_ON = true` dopo la prova sul telefono;
   la frase della privacy online **prima** dell'OTA che accende.
 
@@ -154,6 +155,32 @@ B — app:
 
 Privacy — nel turno del Coordinatore: `apps/mobile/src/about/content/*.ts`
 e `site/privacy/index.html`.
+
+### Esito della parte B (2026-12-23, #2475 in `main` 949edcb6, spenta)
+
+Lista approvata dal Coordinatore (fork 7) il 2026-12-23; la B è passata
+davanti a 616 B, che unirà `main` dopo. Rispetto al piano, file nuovi in una
+cartella propria come «Who was there» (`groupRuns/attended/`), invece di
+toccare `groupRunsApi.ts`:
+
+- `apps/mobile/src/groupRuns/rides/`: `ridesOn.ts` (`GROUP_RIDES_ON =
+  false`), `ridesApi.ts` (GET `/rides`, PUT e DELETE `/ride`, letti senza
+  fidarsi), `ridesText.ts` (posti, riga riassunto, testi del server),
+  `SeatsStepper.tsx` (−/+ propri, 44 pt, un solo elemento «adjustable» per
+  VoiceOver: lo `Stepper` di `GroupRunForm.tsx` è locale e il file è di
+  TASK-675), `RidesSection.tsx`, ognuno col suo test;
+- `GroupRunPage.tsx`: la sezione sotto «I'm going»; «Open group chat» apre
+  la chat del gruppo al posto dell'uscita, come «Open group» apre il gruppo;
+- `shared-types`: `groupRunRides.ts`, i fixture `group-run-rides.json`
+  (uguale al corpo del server) e `group-run-ride-request.json`;
+- i18n it/de/fr/es: 20 chiavi della tabella approvata («Remove», «Save» e
+  «Cancel» c'erano già).
+
+Le condizioni del Coordinatore, tutte con un test: spenta = pagina identica
+e nessuna richiesta a `/rides`; 403/404 nascondono la sezione senza errore,
+anche dopo una modifica; due tocchi = una richiesta; una modifica rifiutata
+lascia lo stato di prima e dice il perché; mai un luogo, un indirizzo o un
+numero.
 
 ## Domande di prodotto per Luca (una per volta)
 

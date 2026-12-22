@@ -167,6 +167,11 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   testi approvati): stella sulla scheda, fila sopra la mappa, solo sul
   telefono, al più 10. Prossimo: A dopo il via del Coordinatore sulla lista
   dei file. File: — · `tasks/TASK-639.md`
+- **TASK-645 — Il libretto di volo: i voli di prima di MuW** · precisazione
+  di ADR-0388; voli e ore di prima solo in «In totale» con «incl. … before
+  MuW», riga in cima al CSV; solo telefono. A, B in `main` (spenta).
+  Prossimo: foto al turno del simulatore, poi C col sì dell'utente.
+  File: — · `tasks/TASK-645.md`
 - **TASK-600 — I piani a forme** · ADR-0466; 0, A, B, C in `main`, A sul
   server (passo 49). D (interruttore acceso + nota alla prima apertura) in
   bozza #2251: aspetta la prova dell'utente e il suo sì al Coordinatore,

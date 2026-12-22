@@ -753,6 +753,7 @@ lasciando le righe d'indice.
 - ADR-0490 — La domanda per chi chiede di entrare in un gruppo Request (TASK-656): `groups.join_question` (≤ 120, una riga) e `group_requests.answer` (≤ 200, una riga), migrazione 0133 additiva; risposta obbligatoria dall'app nuova, un'app di prima chiede senza; la leggono solo admin e co-admin in «Requests», mai nella push; vive sulla riga della richiesta e se ne va con ogni decisione, col gruppo e con l'account; la domanda passa dal filtro e da un controllo fisso contro telefoni, email, link e parole dei dati personali; modulo nuovo del server, aggancio a `groups.py` in un commit finale; spento di default · 2026-12-22 · Accettata
 - ADR-0397, precisazione 16 (TASK-652) — La linea «Trend» del peso: media esponenziale che tiene conto dei giorni (10 % al giorno, come «The Hacker's Diet») su tutte le pesate, calcolata ogni volta sul telefono; linea e riga «Trend {weight}» solo con almeno 3 pesate nei 14 giorni che finiscono con l'ultima; il numero grande resta la pesata di oggi; niente al server, nessun consiglio; interruttore spento · 2026-12-22 · Attiva
 - ADR-0486 — La pagina Live col video (TASK-667): il video in diretta vive sempre su una piattaforma esterna (YouTube, Twitch) e MuW non lo riceve, non lo distribuisce e non lo conserva; si può aggiungere alla live di ogni sport, non solo alle partite, e si guarda in alto nella pagina Live col lettore ufficiale, coi dati e la chat sotto e mai niente sopra il lettore; lo vede chi può già aprire la live, mai gli sconosciuti della mappa; lo aggiunge solo chi ha dato la conferma dei 18 anni; nella chat scrive solo chi ti segue, gli sconosciuti restano ai tifi pronti; cambia in parte ADR-0469 (scelte 2 e 3) e ADR-0456, è la regola citata da 593 A e 663 D · 2026-12-22 · Accettata
+- ADR-0388, precisazione (TASK-645) — I voli di prima di MuW nel libretto: voli e ore scritti dal pilota (un totale, niente distanza né vela) in un file per account sul telefono (`logbook-before.json`, `ownedKept`), mai al server; sommati solo in «In total» con la riga «incl. … before MuW», mai nell'anno, nelle vele o nei decolli; una riga «Before MuW» in cima al CSV; interruttore spento · 2026-12-22 · Attiva
 
 ## Voci nuove
 
@@ -15742,3 +15743,35 @@ dell'utente); un interruttore nel grafico (scelta dell'utente).
 
 **Conseguenze**: due PR dell'app (A spenta, B accensione con le foto) e
 un OTA; nessun passo del server.
+
+## ADR-0388, precisazione (TASK-645) — I voli di prima di MuW nel libretto
+
+**Stato**: Attiva · 2026-12-22 · TASK-645. Nessuna ADR nuova. Le scelte di
+prodotto (cosa si scrive, dove conta, dove si scrive, i testi) sono
+**dell'utente**, in `tasks/TASK-645.md`; il resto è **deciso dall'agente
+su delega dell'utente**.
+
+**Contesto**: il libretto (precisazione TASK-617) somma solo i voli
+registrati o importati in MuW; chi ha voli su carta o senza IGC vede un
+totale di sempre più basso del vero, e per scuola e passaggio di
+categoria contano le ore totali.
+
+**Decisione**:
+- Il dato è `{ flights, durationS }`, interi ≥ 0 (voli e ore al più
+  99 999, minuti 0–59), scritto dal pilota; voli e durata a zero = nessun
+  dato. Sta nel file `logbook-before.json` dell'account (`ownedKept`,
+  ADR-0446; una riga in `account/phoneOwners.ts`), mai al server; un file
+  illeggibile vale «nessuno».
+- Si somma solo nel totale di sempre (voli e durata), sempre con la riga
+  «incl. … before MuW»; la distanza, l'anno, gli anni, le vele e i decolli
+  restano i soli voli di MuW.
+- Il CSV ha, solo col dato, una riga in cima: Data «Before MuW», Durata le
+  ore, Decollo «{count} flights», il resto vuoto.
+- Il numero è sempre detto «scritto da te», mai «certificato».
+- Dietro `BEFORE_MUW_ON = false` in un file nuovo; l'accensione col sì
+  dell'utente.
+
+**Conseguenze**: nessun server, nessuna migrazione, nessun nativo,
+nessuna riga di privacy (il dato non lascia il telefono se non nel CSV
+che manda l'utente); cambiando telefono il numero si riscrive. Un OTA
+dopo l'accensione.

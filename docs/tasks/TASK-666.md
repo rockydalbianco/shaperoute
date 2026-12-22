@@ -15,10 +15,14 @@ N1, **senza aspettare H** (vedi «Il giro di foto»). Parte **H** (il
 selettore del Profilo, scelte 2 e 6 dell'utente): **PR #2477 in `main`
 20006c46** il 2026-12-23, spenta, con «Week» nelle quattro lingue (sì
 dell'utente); le foto di A–F2 hanno il «Sì, mi piace» dell'utente
-(2026-12-23); le foto di H in un turno breve al simulatore, chiesto al
-Coordinatore («serve il simulatore»). **Accensione solo col sì dell'utente a tutte le foto, H
-compresa.** Poi: la lista di D (fine attività e «Save») quando i suoi
-file si liberano (#2422 e TASK-672), e G
+(2026-12-23); **le foto di H e il giro di G fatti** al simulatore il
+2026-12-23 (10:14–10:27), mandati all'utente in quattro tavole. **G1**
+(il campo e le zone di gioco tengono l'arancione) = **PR #2499**, bozza
+finché la CI non è verde. Dal giro sono uscite tre cose che stonano
+(vedi G): per questo **la domanda sull'accensione non è stata fatta**;
+prima la scelta 9 dell'utente, G2 e la parte D (fine attività e «Save»,
+quando #2422 e TASK-672 liberano i file). **Accensione solo col sì
+dell'utente a tutte le foto, H compresa.**
 **Fase**: 5 · **Branch**: `docs/TASK-666-part-0` (spinto senza PR, nel
 lotto del Coordinatore); il codice in `feat/TASK-666-a-…`, una PR per parte
 **ADR**: ADR-0485 (numero dal Coordinatore, fork 7): modifica esplicita
@@ -158,6 +162,19 @@ delle tavole sono d'esempio.
 8. **Le foto di A–F2** (2026-12-23). Domanda: «Ti piace così il nuovo
    aspetto nelle sette immagini?». **Risposta: «Sì, mi piace».** Non è il
    sì all'accensione (vedi «Il giro di foto»).
+
+9. **La voce aperta dei selettori e della barra della registrazione**
+   (2026-12-23, dal giro di G). Oggi con l'aspetto acceso: Profilo = voce
+   aperta gialla (H), Feed = riga gialla, Esplora = chip scelto giallo;
+   Cibo («Diary / My plan / Recipes») e le scelte dentro i moduli (la
+   partenza in Draw, «Who can see it») hanno la voce aperta grigia; la
+   barra «Compass / Map / Data» della registrazione ha la voce aperta
+   **blu** (`color.you`, TASK-431 / ADR-0359: è una scelta dell'utente di
+   allora). Domanda: «Porto al giallo la voce aperta in Cibo e nella barra
+   della registrazione, lasciando grigie le scelte dentro i moduli?».
+   Proposta: sì — giallo dove si cambia pagina, grigio dove si compila
+   una scelta, così il giallo resta navigazione e azione principale.
+   **Risposta: in attesa.**
 
 Ancora da chiedere, una alla volta, ognuna quando arriva la sua parte:
 
@@ -535,22 +552,72 @@ simulatore; elenchi in `out/TASK-666/g/` del checkout principale):
 - i colori di sezione: 66 righe in 37 file, un colore solo per file
   (`profile/SettingsPage.tsx` ne usa tre, per i quadratini): decorazione.
 
-**G1 — il campo e le zone tengono l'arancione** (proposta mandata al
-Coordinatore il 2026-12-23, lista da approvare; **va in `main` prima
+**G1 — il campo e le zone tengono l'arancione** (lista approvata dal
+Coordinatore il 2026-12-23; **PR #2499**, ramo
+`feat/TASK-666-g1-heat-keeps-orange`; **va in `main` prima
 dell'accensione**): acceso, nel tono scuro `hue.orange` è proprio
 `color.accent`, quindi il campo uscirebbe nel giallo del percorso e
 `match/pitchCornersMapPage.test.ts` («never the route's yellow»)
-fallirebbe. File: `theme/tokens.ts` (un colore `heat` = l'arancione del
-tono, che l'aspetto non cambia), una riga in `match/CourtHeat.tsx` e
-`match/PitchHeat.tsx`, due in `match/pitchCornersMapPage.ts`, una nel
-suo test, nuovo `theme/heatKeepsOrange.test.ts`. Spenta = oggi valore per
-valore. I file `match/*` sono di TASK-552. Visto misurando, non toccato:
-il numero % sulla zona più piena di `CourtHeat` ha già oggi 2,59:1 nel
-tono scuro (col giallo sarebbe 2,00): è di 552.
+fallirebbe. Sei file: nuovo `theme/matchHeat.ts` (`matchHeatOf(choice)`
+= l'arancione del tono ad aspetto spento, e `matchHeat` nel tono
+dell'app), nuovo `theme/matchHeat.test.ts`, una riga più l'import in
+`match/CourtHeat.tsx` e `match/PitchHeat.tsx`, due in
+`match/pitchCornersMapPage.ts`, una nel suo test. **`theme/tokens.ts`
+non si tocca** (la lista proposta lo aveva): `blackYellow.test.ts`
+inchioda ogni export e ogni foglia della tavolozza a com'erano, un
+colore nuovo lì avrebbe voluto cambiare anche quella prova; un file
+nuovo dà lo stesso risultato. Spenta = oggi valore per valore
+(`matchHeat === color.hue.orange`). La prova nuova tiene anche fermo che
+nessun file di `match/` prenda `hue.orange` o `hue.blue`.
 
-**Il giro al simulatore** (una foto per sezione con l'aspetto acceso:
-Draw, Explore, Messaggi, Impostazioni, Cibo, uno sport) è chiesto al
-Coordinatore nello stesso turno delle foto di H.
+Chiesto dal Coordinatore e controllato su `main` a5498675: l'aspetto
+cambia sette foglie della tavolozza e nient'altro (`section.*` cinque,
+`hue.orange`, `hue.blue`); fuori da `theme/` le usano solo explore,
+route, screens, feed, profile, messages, ui, tabs, social, liveShare,
+imports, groups, groupRuns, activities (decorazione). **Nessun uso** in
+air (vento, termiche), health, readiness (sonno), nutrition (macro), gym,
+body, ski, snow, pool, swim, paddle, water, golf e, dopo G1, match:
+battito, sonno, macro, vento, termiche e i colori degli sport restano
+quelli di oggi. Da correggere all'accensione (difetto piccolo, già di
+oggi): il numero % sulla zona più piena di `CourtHeat` ha 2,59:1 nel tono
+scuro; basta un colore di testo diverso sulla zona piena.
+
+**Il giro al simulatore** (2026-12-23, 10:14–10:27, aspetto acceso, tono
+scuro, italiano; copia a `main` a5498675 senza G1; 24 foto in
+`out/TASK-666/photos/shots/` `g-*` e `h-*`, tavole `pairs/8`–`11`):
+Allenamenti, Cibo, Messaggi, Impostazioni, scelta dello sport, Draw,
+Esplora, la mappa di un'attività col percorso, una partita di calcio,
+la palestra (scelta dell'esercizio, allenamento, stretching, fine
+attività, «Discard»).
+
+Bene: sulla mappa il giallo del percorso resta riconoscibile (la pagina
+non ha altro giallo); il rosso di «Discard» e dei cartellini resta
+rosso; i colori dei dati nel Cibo e la figura dei muscoli restano quelli
+di oggi; in Impostazioni sono gialli solo i titoli dei gruppi che hanno
+una sezione (ADR-0417), gli altri grigi: è il disegno di prima, ora con
+un colore solo.
+
+Stona, da correggere prima dell'accensione:
+
+1. **la barra «Compass / Map / Data» della registrazione**
+   (`screens/RunDashboard.tsx`, `PageTabs`): la voce aperta è blu
+   (`color.you`), l'unico blu di navigazione rimasto → scelta 9;
+2. **la fine di un'attività**: «Save» è una pillola neutra mentre
+   «+ Exercise» è giallo pieno. È la parte D (e D2 per la palestra): il
+   pulsante che l'utente ha nominato nella richiesta;
+3. **i selettori**: gialli in Profilo, Feed ed Esplora, grigi in Cibo e
+   nelle scelte dentro i moduli → scelta 9;
+4. minore: «Remember to stretch» ha due pillole neutre e nessuna azione
+   gialla.
+
+**G2** (dopo la scelta 9, lista al Coordinatore): la voce aperta gialla
+nella barra della registrazione e nel selettore del Cibo.
+
+Non visto, per il prossimo turno al simulatore: la **schermata di gioco
+nuova** di TASK-552 N (#2476, #2480) è dietro `COURT_PLAY_ON = false` in
+`match/play/courtPlayOn.ts` (accesa solo nell'anteprima dei tester):
+nella copia va messa a `true`; il **campo sulla mappa e le zone** con G1
+nella copia; un avviso rosso d'errore; le sezioni nel tono chiaro.
 
 ### Il giro di foto (dopo F2, prima di H)
 
@@ -715,6 +782,18 @@ file in più, `profile/ProfileHomeLook.test.tsx`, va bene), da controllare
 prima di «pronta»: le voci nascoste non sono lette da VoiceOver né
 prendono tocchi; una voce nascosta non fa richieste e non tiene
 animazioni in corso; al cambio di account la voce torna alla prima.
+
+**Le foto di H** (2026-12-23, nel turno del giro di G): le quattro voci
+aperte una per una nel tono scuro (`h-dark-week|activities|drawings|
+badges.png`), il tedesco nel tono chiaro su una riga
+(`h-light-de-week.png`), il testo più grande del telefono
+(`accessibility-extra-extra-extra-large`, app riaperta con la misura già
+messa): selettore su due righe, le quattro voci leggibili, il cambio di
+voce funziona, nessun vuoto dai pannelli nascosti
+(`h-light-de-xxxl-*.png`). La voce aperta resta tornando da «Settings».
+Cambiare la misura del testo ad app aperta lascia le caselle della
+misura vecchia finché non la si riapre: è così in tutta l'app, non è di
+H. Mandate all'utente nelle tavole `pairs/8` e `9`.
 
 ### Z — accensione
 

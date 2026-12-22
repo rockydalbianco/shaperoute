@@ -22,8 +22,11 @@ import { cityName } from "../explore/recommendedRoutes";
 import { PostGear } from "../gear/PostGear";
 import { SleepCard } from "../health/SleepCard";
 import { t } from "../i18n";
+import { CourtMatchPostTile } from "../match/CourtMatchPostTile";
 import { MatchPostTile } from "../match/MatchPostTile";
 import { isMatchSport } from "../match/matchSport";
+import { isCourtMatchSport } from "../match/useActivityCourtMatch";
+import { useCourtMatchPost } from "../match/useCourtMatchPost";
 import { useMatchPost } from "../match/useMatchPost";
 import { isPoolLine } from "../pool/PoolTile";
 import { Avatar } from "../profile/Avatar";
@@ -141,6 +144,10 @@ function Page({ post, onClose, onMap }: Props) {
   const match = useMatchPost(drawing.id, {
     on: isMatchSport(drawing.activity ?? ""),
   });
+  // Of basketball, tennis or padel, its own (TASK-552 part L).
+  const courtMatch = useCourtMatchPost(drawing.id, {
+    on: isCourtMatchSport(drawing.activity),
+  });
   const sections = postSections(post, units, undefined, stats);
   const map = (
     <RouteMap
@@ -219,6 +226,16 @@ function Page({ post, onClose, onMap }: Props) {
             width={width}
             height={drawingHeight(width)}
             match={match}
+            durationS={drawing.duration_s}
+            metres={post.route_m}
+            units={units}
+          />
+        )}
+        {courtMatch !== null && (
+          <CourtMatchPostTile
+            width={width}
+            height={drawingHeight(width)}
+            match={courtMatch}
             durationS={drawing.duration_s}
             metres={post.route_m}
             units={units}

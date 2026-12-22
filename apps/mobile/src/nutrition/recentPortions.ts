@@ -1,6 +1,7 @@
 import type { Food } from "./foods";
 import { addDays, type LocalDay } from "./localDay";
 import { type DayMeals, type Meal, MEALS, type Portion } from "./plan";
+import { isNamelessQuick } from "./quickAdd";
 
 /** How far back «Recent» looks: the open day and the 29 before it. */
 export const RECENT_DAYS = 30;
@@ -16,7 +17,9 @@ export const RECENT_LIMIT = 10;
  *
  * MuW proposes nothing here: no portion, no order but «the last time».
  * One of the user's own foods comes with its numbers as they are now, and
- * not at all once the user removed it.
+ * not at all once the user removed it. A «Quick add» (TASK-629) is there
+ * with its numbers of the last time, but only with a name: without one
+ * they would all look the same.
  */
 export function recentPortions(
   mealsOn: (day: LocalDay) => DayMeals,
@@ -41,6 +44,9 @@ export function recentPortions(
         return;
       }
       const portion = portions[index];
+      if (isNamelessQuick(portion.food)) {
+        continue;
+      }
       const key = portion.food.key;
       if (seen.has(key)) {
         continue;

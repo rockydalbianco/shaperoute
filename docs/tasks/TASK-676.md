@@ -68,12 +68,11 @@ corsa.
     versione: corsi a giorni e sessioni composte da sé.
 11. **Testi, blocco 1** (2026-12-23, «Sì, approvo»): i 26 qui sotto,
     nelle cinque lingue.
+12. **Testi, blocco 2** (2026-12-23, «Sì, approvo»): i nomi dei 27
+    esercizi, tradotti, col nome inglese classico in piccolo sotto.
 
 ## Domande aperte (una per volta, con la proposta)
 
-- [ ] **Testi, blocco 2**: i nomi dei 27 esercizi — chiesto il
-  2026-12-23, in attesa. Nome grande tradotto; sotto, in piccolo, il nome
-  inglese classico (come il sanscrito nello yoga), mai tradotto.
 - [ ] **Testi, blocco 3**: due righe per esercizio, una mentre si inspira e
   una mentre si espira. Nessuna promessa su dolore, postura o cura.
 
@@ -205,7 +204,7 @@ Level, Gentle, Moderate, Intense, Legs, Glutes, Full body, Exercises, Reps,
 Time, Avg heart rate, Save, Discard, What do you have?, {done} of {total},
 {minutes} min, How to.
 
-## Testi, blocco 2: i nomi (non approvato)
+## Testi, blocco 2: i nomi (approvato il 2026-12-23)
 
 | EN | IT | DE | FR | ES |
 |---|---|---|---|---|
@@ -240,6 +239,65 @@ Time, Avg heart rate, Save, Discard, What do you have?, {done} of {total},
 «Elephant» e «Side plank» ci sono già, con queste traduzioni. «Swimming» e
 «Running» nell'app sono gli sport («Nuoto», «Corsa»): qui i testi sono
 «Swimmer» e «Running in place», e la riga piccola porta il nome classico.
+
+## Testi, blocco 3: le righe di guida (non approvato)
+
+| Esercizio | Respiro | EN | IT | DE | FR | ES |
+|---|---|---|---|---|---|---|
+| Hundred | Breathe in | Pump your arms, five small beats | Muovi le braccia, cinque piccoli colpi | Pumpe mit den Armen, fünf kleine Schläge | Agite les bras, cinq petits battements | Mueve los brazos, cinco golpes cortos |
+| Hundred | Breathe out | Five more beats, belly in | Altri cinque colpi, pancia in dentro | Noch fünf Schläge, Bauch nach innen | Encore cinq battements, ventre rentré | Otros cinco golpes, abdomen adentro |
+| Roll-up | Breathe in | Reach long through your arms | Allunga bene le braccia | Mach die Arme lang | Allonge bien les bras | Alarga bien los brazos |
+| Roll-up | Breathe out | Roll slowly, one vertebra at a time | Arrotola piano, una vertebra alla volta | Rolle langsam, Wirbel für Wirbel | Enroule lentement, vertèbre par vertèbre | Rueda despacio, vértebra a vértebra |
+| Single leg circles | Breathe in | Start the circle across your body | Inizia il cerchio verso l'altra gamba | Beginne den Kreis über die Körpermitte | Commence le cercle vers l'autre jambe | Empieza el círculo hacia la otra pierna |
+| Single leg circles | Breathe out | Close the circle, hips still | Chiudi il cerchio, bacino fermo | Schließe den Kreis, Becken ruhig | Ferme le cercle, bassin immobile | Cierra el círculo, cadera quieta |
+| Rolling like a ball | Breathe in | Roll back to your shoulders | Rotola indietro fino alle spalle | Rolle zurück bis zu den Schultern | Roule en arrière jusqu'aux épaules | Rueda atrás hasta los hombros |
+| Rolling like a ball | Breathe out | Roll up and balance | Torna su e resta in equilibrio | Rolle hoch und halte die Balance | Remonte et garde l'équilibre | Sube y mantén el equilibrio |
+| Single leg stretch | Breathe in | Switch legs | Cambia gamba | Wechsle das Bein | Change de jambe | Cambia de pierna |
+| Single leg stretch | Breathe out | Switch again, shoulders lifted | Cambia ancora, spalle sollevate | Wechsle wieder, Schultern angehoben | Change encore, épaules décollées | Cambia otra vez, hombros elevados |
+| Double leg stretch | Breathe in | Reach arms and legs away | Allunga braccia e gambe | Strecke Arme und Beine weg | Allonge bras et jambes | Estira brazos y piernas |
+| Double leg stretch | Breathe out | Circle your arms, hug your knees | Apri le braccia in cerchio, abbraccia le ginocchia | Führe die Arme im Kreis, umarme die Knie | Fais un cercle des bras, serre les genoux | Haz un círculo con los brazos, abraza las rodillas |
+| Spine stretch forward | Breathe in | Sit tall | Siediti con la schiena lunga | Sitz aufrecht | Grandis-toi | Siéntate con la espalda larga |
+| Spine stretch forward | Breathe out | Round forward, one vertebra at a time | Curva la schiena in avanti, una vertebra alla volta | Runde dich nach vorn, Wirbel für Wirbel | Arrondis le dos vers l'avant, vertèbre par vertèbre | Curva la espalda adelante, vértebra a vértebra |
+| Shoulder bridge | Breathe in | Stay where you are | Resta dove sei | Bleib, wo du bist | Reste où tu es | Quédate donde estás |
+| Shoulder bridge | Breathe out | Lift, then lower, one vertebra at a time | Sali, poi scendi, una vertebra alla volta | Hebe, dann senke, Wirbel für Wirbel | Monte, puis descends, vertèbre par vertèbre | Sube y luego baja, vértebra a vértebra |
+| Side kick | Breathe in | Swing the leg forward | Porta la gamba in avanti | Schwinge das Bein nach vorn | Balance la jambe vers l'avant | Lleva la pierna adelante |
+| Side kick | Breathe out | Swing it back, trunk still | Portala indietro, busto fermo | Schwinge es zurück, Rumpf ruhig | Ramène-la en arrière, buste immobile | Llévala atrás, tronco quieto |
+| Swimmer | Breathe in | Small kicks, arms and legs | Piccoli colpi, braccia e gambe | Kleine Schläge, Arme und Beine | Petits battements, bras et jambes | Golpes cortos, brazos y piernas |
+| Swimmer | Breathe out | Keep kicking, eyes on the mat | Continua, sguardo sul tappetino | Mach weiter, Blick auf die Matte | Continue, regard vers le tapis | Sigue, mirada en la esterilla |
+| Teaser | Breathe in | Reach long through your arms | Allunga bene le braccia | Mach die Arme lang | Allonge bien les bras | Alarga bien los brazos |
+| Teaser | Breathe out | Roll up into a V, then down slowly | Sali fino a formare una V, poi scendi piano | Rolle hoch in ein V, dann langsam ab | Monte en V, puis redescends lentement | Sube hasta formar una V y baja despacio |
+| Side plank | Breathe in | Breathe wide into your ribs | Allarga le costole con il respiro | Atme weit in die Rippen | Ouvre les côtes en respirant | Abre las costillas al respirar |
+| Side plank | Breathe out | Press the mat away, hips high | Spingi il tappetino, bacino alto | Drück die Matte weg, Becken hoch | Repousse le tapis, bassin haut | Empuja la esterilla, cadera alta |
+| Bridge with ring | Breathe in | Hips high, let the ring open | Bacino alto, lascia aprire l'anello | Becken hoch, lass den Ring aufgehen | Bassin haut, laisse l'anneau s'ouvrir | Cadera alta, deja que el aro se abra |
+| Bridge with ring | Breathe out | Squeeze the ring with your knees | Stringi l'anello con le ginocchia | Drück den Ring mit den Knien | Serre l'anneau avec les genoux | Aprieta el aro con las rodillas |
+| Hundred with ring | Breathe in | Pump your arms, five small beats | Muovi le braccia, cinque piccoli colpi | Pumpe mit den Armen, fünf kleine Schläge | Agite les bras, cinq petits battements | Mueve los brazos, cinco golpes cortos |
+| Hundred with ring | Breathe out | Five more beats, squeeze the ring | Altri cinque colpi, stringi l'anello | Noch fünf Schläge, drück den Ring | Encore cinq battements, serre l'anneau | Otros cinco golpes, aprieta el aro |
+| Side-lying ring press | Breathe in | Release the ring slowly | Lascia andare l'anello piano | Gib den Ring langsam frei | Relâche l'anneau lentement | Suelta el aro despacio |
+| Side-lying ring press | Breathe out | Press down with the top leg | Spingi giù con la gamba di sopra | Drück mit dem oberen Bein nach unten | Appuie avec la jambe du dessus | Empuja hacia abajo con la pierna de arriba |
+| Supported curl | Breathe in | Lean back over the ball | Appoggiati indietro sulla palla | Lehn dich über den Ball zurück | Penche-toi en arrière sur le ballon | Inclínate atrás sobre la pelota |
+| Supported curl | Breathe out | Curl up, ribs down | Sali, costole basse | Roll dich hoch, Rippen tief | Remonte, côtes basses | Sube, costillas abajo |
+| Bridge with ball | Breathe in | Hips high, let the ball open | Bacino alto, lascia respirare la palla | Becken hoch, lass den Ball locker | Bassin haut, relâche le ballon | Cadera alta, afloja la pelota |
+| Bridge with ball | Breathe out | Squeeze the ball with your knees | Stringi la palla con le ginocchia | Drück den Ball mit den Knien | Serre le ballon avec les genoux | Aprieta la pelota con las rodillas |
+| Leg lowers on the ball | Breathe in | Lower your legs, back still | Abbassa le gambe, schiena ferma | Senke die Beine, Rücken ruhig | Descends les jambes, dos immobile | Baja las piernas, espalda quieta |
+| Leg lowers on the ball | Breathe out | Bring your legs back up | Riporta su le gambe | Hol die Beine wieder hoch | Remonte les jambes | Vuelve a subir las piernas |
+| Roll-down with band | Breathe in | Sit tall, keep the band firm | Schiena lunga, elastico teso | Sitz aufrecht, Band gespannt | Grandis-toi, élastique tendu | Espalda larga, banda tensa |
+| Roll-down with band | Breathe out | Roll down, then up, with the band's help | Scendi, poi risali, aiutandoti con l'elastico | Rolle ab, dann hoch, mit Hilfe des Bands | Descends, puis remonte, avec l'aide de l'élastique | Baja y luego sube con la ayuda de la banda |
+| Seated row | Breathe in | Let your arms go forward | Lascia andare le braccia in avanti | Lass die Arme nach vorn gehen | Laisse les bras partir vers l'avant | Deja ir los brazos adelante |
+| Seated row | Breathe out | Pull your elbows back | Tira indietro i gomiti | Zieh die Ellbogen zurück | Tire les coudes en arrière | Lleva los codos atrás |
+| Leg press with band | Breathe in | Bend your knees | Piega le ginocchia | Beuge die Knie | Plie les genoux | Dobla las rodillas |
+| Leg press with band | Breathe out | Press your feet away | Spingi lontano i piedi | Drück die Füße weg | Pousse les pieds loin de toi | Empuja los pies lejos |
+| Footwork | Breathe in | Come back with control | Torna indietro con controllo | Komm kontrolliert zurück | Reviens en contrôlant | Vuelve con control |
+| Footwork | Breathe out | Push the carriage away | Spingi via il carrello | Drück den Schlitten weg | Repousse le chariot | Empuja el carro |
+| Leg circles in straps | Breathe in | Open your legs, start the circle | Apri le gambe, inizia il cerchio | Öffne die Beine, beginne den Kreis | Ouvre les jambes, commence le cercle | Abre las piernas, empieza el círculo |
+| Leg circles in straps | Breathe out | Close the circle, hips still | Chiudi il cerchio, bacino fermo | Schließe den Kreis, Becken ruhig | Ferme le cercle, bassin immobile | Cierra el círculo, cadera quieta |
+| Elephant | Breathe in | Push the carriage back with your legs | Spingi indietro il carrello con le gambe | Schieb den Schlitten mit den Beinen zurück | Pousse le chariot en arrière avec les jambes | Empuja el carro atrás con las piernas |
+| Elephant | Breathe out | Pull it in, belly working | Riportalo sotto con la pancia | Zieh ihn mit dem Bauch heran | Ramène-le avec le ventre | Tráelo con el abdomen |
+| Knee stretch | Breathe in | Push your knees back | Spingi indietro le ginocchia | Schieb die Knie zurück | Pousse les genoux en arrière | Empuja las rodillas atrás |
+| Knee stretch | Breathe out | Pull your knees in, back still | Riporta sotto le ginocchia, schiena ferma | Zieh die Knie heran, Rücken ruhig | Ramène les genoux, dos immobile | Trae las rodillas, espalda quieta |
+| Long stretch | Breathe in | Let the carriage slide back | Lascia scorrere indietro il carrello | Lass den Schlitten zurückgleiten | Laisse le chariot glisser en arrière | Deja que el carro se deslice atrás |
+| Long stretch | Breathe out | Come forward, body in one line | Torna avanti, corpo in linea | Komm nach vorn, Körper in einer Linie | Reviens vers l'avant, corps aligné | Vuelve adelante, cuerpo en línea |
+| Running in place | Breathe in | Press one heel down | Abbassa un tallone | Senke eine Ferse | Abaisse un talon | Baja un talón |
+| Running in place | Breathe out | Switch heels, hips still | Cambia tallone, bacino fermo | Wechsle die Ferse, Becken ruhig | Change de talon, bassin immobile | Cambia de talón, cadera quieta |
 
 ## File toccati
 

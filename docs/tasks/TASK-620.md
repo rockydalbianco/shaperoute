@@ -122,3 +122,27 @@ In sola lettura: `gym/moves.ts`, `gym/ExerciseFigure.tsx` (TASK-618),
 - Parte B: #2354 pronta 1f4303b5 (2026-12-21), foto approvate dall'utente.
 - Resta: l'OTA (la chiede il Coordinatore all'utente), poi la prova sul
   telefono. Nessun interruttore: il cambiamento è visibile da subito.
+
+## Parte C — foto alta quanto la foto, niente «New level» sul post (2026-12-22)
+
+Parole dell'utente, dal telefono (OTA 47): «la foto nel feed della palestra
+ora è troppo grande, sistema» e «non mi piace vedere i nuovi livelli come ad
+esempio Bear · Hammer curl 15 kg, toglili dal post».
+
+- **Causa**: la pagina della foto prendeva l'altezza della pagina più alta
+  accanto, il riepilogo con gli esercizi: sotto una foto orizzontale restava
+  un grande vuoto scuro.
+- **Fatto** (PR #2418, `fix/TASK-620-c-gym-photo-size`, 636efd3f): in
+  palestra le pagine sono alte quanto quella mostrata; la pagina di una foto
+  è alta quanto la foto sulla larghezza della pagina (`gymPhotoHeight`: al
+  massimo 4:5, almeno 3:4 della larghezza; 4:5 se la foto non ha misure), e
+  la foto resta intera. I «New level» escono dal riepilogo del Feed
+  (`GymFeedSummary`) e dalla scheda (`GymDetail`); i livelli sul profilo
+  (`GymLevels`) restano. `NewLevels.tsx` e il suo testo restano nel codice,
+  non usati, per non toccare i file i18n.
+- **File toccati**: `feed/FeedPost.tsx`, `gym/GymFeedSummary.tsx`,
+  `gym/GymDetail.tsx`, `gym/GymFeedTile.test.tsx`,
+  `gym/GymNewLevelsPost.test.tsx`.
+- **Resta**: merge (Coordinatore), OTA, prova sul telefono. Non visto nel
+  simulatore.
+

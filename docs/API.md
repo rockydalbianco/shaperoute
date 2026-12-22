@@ -4177,9 +4177,10 @@ esempio in `fixtures/match.json`; il codice in `matches.py`.
 - Il corpo (esempio `fixtures/pitch-shape-request.json`): `pitch` come
   quello della partita (quattro angoli, `source`, gli stessi controlli di
   `PUT /me/matches`), e **una** fra `shape` (`heart`, `star`, `ball`,
-  `trophy`, `medal`), `number` (intero 1–99) e `word` (lettere A–Z, al
-  più 8); `near` `[lat, lon]` facoltativo, dove sta chi chiede: numeri e
-  parole sono diritti per lui (senza, per chi sta sul lato lungo a sud).
+  `trophy`, `medal`), `number` (intero 1–99) e `word` (lettere A–Z,
+  maiuscole o minuscole, al più 8); `near` `[lat, lon]` facoltativo, dove
+  sta chi chiede: numeri e parole sono diritti per lui (senza, per chi sta
+  sul lato lungo a sud).
   **`422`** per niente o più di una cosa, valori fuori da questi.
 - Il motore (`route_engine.pitch_shape`) mette il disegno il più grande
   possibile 2 m dentro le righe, girato col campo; il percorso è il
@@ -4192,7 +4193,8 @@ esempio in `fixtures/match.json`; il codice in `matches.py`.
   diritto, in (-180, 180]), e `shape`, `number`, `word` (in maiuscolo) di
   quello che è disegnato.
 - Il motore risponde in pochi millisecondi (sotto 30 ms col Mac carico);
-  oltre 2 s **`503` `engine_error`**. Contratto `pitchShape.ts`, il codice
+  oltre 2 s, o per un guasto del motore, **`503` `engine_error`** con un
+  messaggio fisso (I2b). Contratto `pitchShape.ts`, il codice
   in `pitch_shapes.py`, la rotta nel router delle partite. Test in
   `test_pitch_shapes_api.py`.
 

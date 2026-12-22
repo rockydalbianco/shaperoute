@@ -185,6 +185,7 @@ const styles = StyleSheet.create({
   macro: {
     flex: 1,
     justifyContent: "flex-end",
+    gap: space.sm,
   },
   hint: {
     ...font.small,

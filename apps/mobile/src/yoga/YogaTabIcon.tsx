@@ -2,7 +2,7 @@ import { Image, type ImageSourcePropType, StyleSheet } from "react-native";
 
 import { sportIconOf } from "../sportSigns/sportIcons";
 import { TAB_ICON_SIZE, useTabIconBright } from "../tabs/TabBar";
-import { color } from "../theme/tokens";
+import { useTabSign } from "../tabs/tabLook";
 import { YOGA } from "./useYogaWeek";
 
 /**
@@ -42,15 +42,14 @@ export function YogaTabIcon({
   name: YogaTabIconName;
   selected: boolean;
 }) {
-  const bright = useTabIconBright();
+  // Its colour on screen is its bar's to say: the dark that reads on the
+  // yellow capsule of the black-and-yellow look (TASK-666 part F2).
+  const sign = useTabSign(selected, useTabIconBright());
   return (
     <Image
       testID={`yoga-tab-${name}-${selected ? "on" : "off"}`}
       source={yogaTabIconOf(name, selected)}
-      style={[
-        styles.icon,
-        { tintColor: selected || bright ? color.text : color.textFaint },
-      ]}
+      style={[styles.icon, { tintColor: sign }]}
     />
   );
 }

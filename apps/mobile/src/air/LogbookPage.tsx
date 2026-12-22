@@ -26,7 +26,17 @@ import {
 import { Hairline } from "../ui/Hairline";
 import type { Units } from "../units/units";
 import { TOP_TAKEOFFS } from "./logbook";
-import { partialLine, SumsColumn, sumsLine } from "./LogbookSums";
+import type { BeforeMuw } from "./logbookBefore";
+import { LogbookBeforeSheet } from "./LogbookBeforeSheet";
+import { type NotesShelf, phoneNotesShelf } from "./flightNotes";
+import { FLIGHT_NOTE_ON } from "./flightNotesSwitch";
+import {
+  beforeLine,
+  beforeSumsLine,
+  partialLine,
+  SumsColumn,
+  sumsLine,
+} from "./LogbookSums";
 import type { ExportOutcome } from "./logbookExport";
 import type { LogbookView } from "./useLogbook";
 
@@ -38,6 +48,12 @@ type Props = {
   onShown: () => void;
   /** «Export CSV»: how it went. */
   onExport: () => Promise<ExportOutcome>;
+  /** Writes or removes the flights before MuW (TASK-645); null hides
+   * «Before MuW» (its switch off). */
+  onSaveBefore?: ((before: BeforeMuw | null) => void) | null;
+  /** The flight notes' file (TASK-659): with a note in it, a line over
+   * «Export CSV» says the notes are in the file. Null with the switch off. */
+  notesShelf?: NotesShelf | null;
   onClose: () => void;
 };
 
@@ -53,6 +69,8 @@ export function LogbookPage({
   units,
   onShown,
   onExport,
+  onSaveBefore = null,
+  notesShelf = FLIGHT_NOTE_ON ? phoneNotesShelf : null,
   onClose,
 }: Props) {
   return (
@@ -69,6 +87,8 @@ export function LogbookPage({
             units={units}
             onShown={onShown}
             onExport={onExport}
+            onSaveBefore={onSaveBefore}
+            notesShelf={notesShelf}
             onClose={onClose}
           />
         )}
@@ -110,12 +130,26 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function Page({ view, units, onShown, onExport, onClose }: Omit<Props, "visible">) {
+function Page({
+  view,
+  units,
+  onShown,
+  onExport,
+  onSaveBefore,
+  notesShelf = null,
+  onClose,
+}: Omit<Props, "visible">) {
   const insets = useSafeAreaInsets();
   const [allTakeoffs, setAllTakeoffs] = useState(false);
+  const [editingBefore, setEditingBefore] = useState(false);
   // «Export CSV» under way, and what came of the last one.
   const [exporting, setExporting] = useState(false);
   const [exported, setExported] = useState<ExportOutcome | null>(null);
+  // Whoever gets the file reads the notes (TASK-659, the Coordinatore's
+  // condition b): said when there is one. Read as the page opens.
+  const [withNotes] = useState(
+    () => notesShelf !== null && Object.keys(notesShelf.load()).length > 0,
+  );
 
   async function exportCsv() {
     setExporting(true);
@@ -131,7 +165,8 @@ function Page({ view, units, onShown, onExport, onClose }: Omit<Props, "visible"
   }, []);
   const partial = partialLine(view);
   const takeoffs = allTakeoffs ? view.takeoffs : view.takeoffs.slice(0, TOP_TAKEOFFS);
-  const empty = view.total.flights === 0;
+  // The flights before MuW are flights too (TASK-645), hours only or not.
+  const empty = view.total.flights === 0 && view.before === null;
   return (
     <View
       style={[
@@ -163,18 +198,25 @@ function Page({ view, units, onShown, onExport, onClose }: Omit<Props, "visible"
                 testID="logbook-page-total"
               />
             </View>
-            <Section title={t("By year")}>
-              {view.years.map((year, at) => (
-                <View key={year.year}>
-                  {at > 0 && <Hairline />}
-                  <Row
-                    label={String(year.year)}
-                    value={sumsLine(year.sums, units)}
-                    testID={`logbook-year-${year.year}`}
-                  />
-                </View>
-              ))}
-            </Section>
+            {view.before !== null && (
+              <Text style={styles.muted} testID="logbook-page-before-line">
+                {beforeLine(view.before)}
+              </Text>
+            )}
+            {view.years.length > 0 && (
+              <Section title={t("By year")}>
+                {view.years.map((year, at) => (
+                  <View key={year.year}>
+                    {at > 0 && <Hairline />}
+                    <Row
+                      label={String(year.year)}
+                      value={sumsLine(year.sums, units)}
+                      testID={`logbook-year-${year.year}`}
+                    />
+                  </View>
+                ))}
+              </Section>
+            )}
             {view.wings !== null &&
               (view.wings.wings.length > 0 || view.wings.noWing !== null) && (
                 <Section title={t("Wings")}>
@@ -232,10 +274,55 @@ function Page({ view, units, onShown, onExport, onClose }: Omit<Props, "visible"
             )}
           </>
         )}
+        {onSaveBefore !== null && onSaveBefore !== undefined && (
+          <Section title={t("Before MuW")}>
+            {view.before === null ? (
+              <Pressable
+                style={({ pressed }) => [styles.more, pressed && styles.pressed]}
+                onPress={() => setEditingBefore(true)}
+                accessibilityRole="button"
+                testID="logbook-before-add"
+              >
+                <Text style={styles.moreText}>{t("Add flights before MuW")}</Text>
+              </Pressable>
+            ) : (
+              <View style={styles.row} testID="logbook-before-row">
+                <Text style={[styles.label, styles.rowText]}>
+                  {beforeSumsLine(view.before)}
+                </Text>
+                <Pressable
+                  style={({ pressed }) => [styles.edit, pressed && styles.pressed]}
+                  onPress={() => setEditingBefore(true)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${t("Edit")}: ${t("Before MuW")}`}
+                  testID="logbook-before-edit"
+                >
+                  <Text style={styles.moreText}>{t("Edit")}</Text>
+                </Pressable>
+              </View>
+            )}
+            <Text style={[styles.muted, styles.note]}>
+              {t("Written by you. Kept on this phone only.")}
+            </Text>
+          </Section>
+        )}
       </ScrollView>
+      {onSaveBefore !== null && onSaveBefore !== undefined && (
+        <LogbookBeforeSheet
+          visible={editingBefore}
+          before={view.before}
+          onSave={onSaveBefore}
+          onClose={() => setEditingBefore(false)}
+        />
+      )}
       {exported !== null && exported !== "shared" && (
         <Text style={[styles.muted, styles.center]} testID="logbook-export-failed">
           {t("Not available")}
+        </Text>
+      )}
+      {!empty && withNotes && (
+        <Text style={[styles.muted, styles.center]} testID="logbook-export-notes">
+          {t("Your flight notes are in the file.")}
         </Text>
       )}
       {!empty && (
@@ -330,6 +417,11 @@ const styles = StyleSheet.create({
   },
   center: {
     textAlign: "center",
+  },
+  edit: {
+    minHeight: MIN_TAP_SIZE,
+    justifyContent: "center",
+    paddingHorizontal: space.sm,
   },
   more: {
     minHeight: MIN_TAP_SIZE,

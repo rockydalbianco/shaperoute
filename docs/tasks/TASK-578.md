@@ -1,6 +1,6 @@
 # TASK-578 — I concorsi fuori dall'app
 
-**Stato**: Done · app in `main` il 2026-12-07 (#2180, `63d3b8cb`) · restano l'OTA e la chiusura del vecchio concorso sul server (Coordinatore, col sì dell'utente), la prova sul telefono e i testi della privacy (sotto, «Che cosa resta»)
+**Stato**: Done (richiuso il 2026-12-22: concorso chiuso sul server, bozza dell'evento eliminata, store guardati; vedi in fondo) · prima: Done · app in `main` il 2026-12-07 (#2180, `63d3b8cb`) · restano l'OTA e la chiusura del vecchio concorso sul server (Coordinatore, col sì dell'utente), la prova sul telefono e i testi della privacy (sotto, «Che cosa resta»)
 **Fase**: 5 · **Branch**: `feat/TASK-578-contests-off` (codice), `docs/TASK-578-part-0` (documenti)
 **Dipende da**: TASK-299 (il primo concorso), TASK-343 (le sfide del mese)
 **ADR**: ADR-0453 (rovescia, per l'app, ADR-0260 e ADR-0296)
@@ -264,3 +264,48 @@ quel concorso (Coordinatore, ognuno col sì dell'utente; l'OTA dopo il passo
 46 del server); la prova sul telefono dopo l'OTA; la frase della campanella
 nell'informativa sulla privacy (proposta, non pubblicata); la cancellazione
 vera del codice e degli endpoint, in task a parte.
+
+## Riaperto il 2026-12-22
+
+Riaperto su scelta dell'utente («riapri le task chiuse ma non finite»). Lavoro rimasto, da «Che cosa resta»: (1) il concorso `352727ce…` scaduto il 2026-11-29 e mai chiuso: scelta dell'utente fra chiuderlo e lasciarlo, poi passo del Coordinatore (rileggere `standings` prima); (2) la frase della campanella nell'informativa (sito EN/IT e copia nell'app) senza «contest»/«concorso», testi da approvare; (3) lo sguardo in App Store Connect e Play sugli eventi dei concorsi. Prima di partire: il Coordinatore conferma cosa è già stato fatto dopo il 2026-12-07.
+
+**Scelta dell'utente (2026-12-22)**: il concorso di novembre `352727ce…`
+si **chiude** («Sì, chiudilo»). Passo del Coordinatore, col sì dell'utente
+nella sua sessione: prima `standings` o `close --dry-run` (al 2026-12-07
+nessun vincitore, nessuna push), poi `close`. Restano dopo: la frase della
+privacy senza «contest»/«concorso» e lo sguardo agli eventi negli store.
+
+**Verificato il 2026-12-22 nel repository**: `apps/mobile/src/about/content/*.ts`
+e `site/` non nominano più concorsi in nessuna lingua: la frase della
+privacy è già a posto. Restano solo il passo `close` sul server e lo sguardo
+dell'utente agli eventi in App Store Connect («Animals») e al questionario
+di Google Play.
+
+**Concorso chiuso sul server (2026-12-22)** — riferito dal Coordinatore,
+col «Sì, chiudilo» dell'utente dato nella sua sessione: `close --dry-run`
+(«would close 352727ce-8d13-4d9b-a166-cff714aa85bd without a winner»), poi
+`close` («closed 352727ce-… without a winner», exit 0); dopo, `standings`
+risponde «no contest is open». Nessun vincitore, nessuna notifica. Di
+questo task resta solo lo sguardo dell'utente agli store (evento «Animals»
+in App Store Connect, questionario dei contenuti su Google Play).
+
+**App Store Connect guardato il 2026-12-22** (sola lettura, dopo l'accesso
+dell'utente): in «In-App Events» c'è una sola voce, in **Drafts**:
+«GPS Art Contest: Animals» (Competition, 16–30 novembre), mai pubblicata;
+nessun evento approvato o in corso. È una bozza con le date passate: non
+si vede sullo store. Toglierla è una scelta dell'utente. Resta da guardare
+il questionario dei contenuti di Google Play.
+
+**Bozza dell'evento eliminata (2026-12-22)** — col sì dell'utente («Sì,
+eliminala»): «GPS Art Contest: Animals» tolta da App Store Connect; la
+pagina «In-App Events» riletta dopo è vuota (solo «Create In-App Event»).
+Di questo task resta solo il questionario dei contenuti di Google Play.
+
+**Google Play guardato e task richiuso (2026-12-22)** — sola lettura nella
+Play Console: il questionario dei contenuti in vigore è del 16 dicembre
+2026 (dopo lo spegnimento dei concorsi) e dichiara solo condivisione di
+contenuti degli utenti, chat moderata, contenuto online e posizione
+condivisa; niente concorsi, premi o gioco d'azzardo. Classificazione «Per
+tutti» / PEGI 3. Nessuna risposta da cambiare. **Nessun lavoro rimasto.**
+Resta valido per il futuro quanto scritto in «Che cosa resta», punti 3–5
+(non lanciare più `contests open`; endpoint e tabelle in un task a parte).

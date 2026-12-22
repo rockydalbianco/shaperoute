@@ -1,12 +1,13 @@
 # TASK-659 — La nota del volo
 
-**Stato**: In corso · parte 0 (soli documenti): domande all'utente, una
-alla volta
+**Stato**: In corso · parte 0 (soli documenti) chiusa il 2026-12-23:
+quattro risposte dell'utente, testi approvati; prossima A (lista dei file
+al Coordinatore)
 **Fase**: 5 · **Branch**: `docs/TASK-659-part-0` (parte 0, senza PR: lo
 unisce il Coordinatore nel lotto dei documenti), poi
 `feat/TASK-659-<parte>-…` per ogni parte
-**ADR**: nessuna nuova · precisazione di ADR-0388 (da scrivere alla
-chiusura della parte 0, «ADR-0388, precisazione (TASK-659)»). Nessuna
+**ADR**: nessuna nuova · precisazione di ADR-0388 (vedi `DECISIONS.md`,
+«ADR-0388, precisazione (TASK-659)»). Nessuna
 migrazione, nessun server, nessun nativo.
 **Dipende da**: TASK-617 (il libretto di volo, acceso in `main`), TASK-645
 («Before MuW», B in corso: 645 B è prima sui file del libretto).
@@ -136,8 +137,10 @@ Condizioni del Coordinatore sulla parte 0 (2026-12-23, con l'ok al piano):
    italiano «Note»); vuota senza nota e nella riga «Before MuW»; a capo →
    spazi; sopra «Export CSV» la riga «Your flight notes are in the file.»
    solo se c'è almeno una nota.
+5. **I testi** (2026-12-23): «Sì, approvo» — i 5 testi della tabella
+   sotto, nelle cinque lingue, scritti per intero nella domanda.
 
-## Testi (da approvare, cinque lingue)
+## Testi (approvati dall'utente il 2026-12-23, cinque lingue)
 
 | # | en | it | de | fr | es |
 |---|---|---|---|---|---|

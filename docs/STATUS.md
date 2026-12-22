@@ -162,10 +162,10 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   telefono; solo app, niente scadenze (494). A1 (#2345) e A2+A3 (#2365) in
   `main`, spente. Prossimo: B (l'accensione) col sì dell'utente, poi l'OTA.
   File: — · `tasks/TASK-617.md`
-- **TASK-659 — La nota del volo** · precisazione di ADR-0388; parte 0 in
-  corso: una nota breve del pilota a fine volo, nella scheda del volo e
-  ottava colonna del CSV del libretto; solo telefono, per account, mai nel
-  post (proposta). Codice dopo 645 B sui file del libretto.
+- **TASK-659 — La nota del volo** · precisazione di ADR-0388; parte 0
+  chiusa il 2026-12-23 (quattro risposte, testi approvati): 280 caratteri
+  a fine volo e in «My activities», ottava colonna del CSV; solo telefono,
+  per account, mai nel post. Prossimo: A; B dopo 645 B.
   File: — · `tasks/TASK-659.md`
 - **TASK-625 — «My thermals»: le termiche dei miei voli sulla mappa** ·
   precisazione di ADR-0388; parte 0 chiusa il 2026-12-21 (cinque risposte,

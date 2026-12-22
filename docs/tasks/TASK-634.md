@@ -428,6 +428,19 @@ pronta <sha>» al verde → il Coordinatore la unisce con #2403 prima del
 passo 54 → docs (`API.md`, `DATABASE.md`, precisazione ad ADR-0481) →
 passo sul server col sì dell'utente.
 
+**D (2026-12-24)**: PR #2490 in bozza
+(`feat/TASK-634-d-prevention-post-app`, worktree
+`/Volumes/T9/Progetti/tmp/task634/d`, testa 207d98a7), costruita sopra la
+punta di #2421 + main: finché #2421 non è in main il diff mostra anche i
+suoi file. Fatto: client e coda sul telefono, «Routine done» con
+l'interruttore acceso di partenza, tessera in Feed / post / griglia del
+profilo, `prevention` in `reads.ts` e `this_app`, tre chiavi i18n.
+`phoneOwners.ts` NON serve (la coda porta il proprietario in ogni voce,
+come quelle di routine e piani). Lasciato fuori: riga nel messaggio (il
+contratto della tessera dei messaggi non ha la sorgente `prevention`),
+privacy P4 (PR sua a «privacy tuo»), limite sul PUT. Poi: dopo «#2421 in
+main» un merge di main → CI → «pronta»; mai vista su un dispositivo.
+
 **D — note dalla revisione di C, da fare lì**: (1) una chiave di esercizio
 che l'app non conosce si disegna senza cadere (nome di riserva), con una
 prova; (2) il PUT non ha limite di frequenza: valutare se serve; (3) prove

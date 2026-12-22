@@ -57,6 +57,7 @@ INDOOR_RUN_SPORTS: tuple[str, ...] = get_args(IndoorRunSport)
 HEALTH_AHEAD = timedelta(minutes=5)
 # A day on a treadmill or a trainer, as the longest workout at the gym.
 MAX_INDOOR_RUN = timedelta(hours=24)
+MIN_INDOOR_RUN = timedelta(seconds=1)
 # Farther than any day indoors: a trainer left counting.
 MAX_DISTANCE_M = 1_000_000
 # Faster on average than anyone on each: the metres were not this workout's.
@@ -89,8 +90,10 @@ class IndoorRunRequestBody(BaseModel):
 
     @model_validator(mode="after")
     def within_the_workout(self) -> IndoorRunRequestBody:
-        if not timedelta(0) < self.ended_at - self.started_at <= MAX_INDOOR_RUN:
-            raise ValueError("a workout ends after it begins, within a day")
+        # At least a second: its seconds are counted whole, and none would
+        # be a workout of no time.
+        if not MIN_INDOOR_RUN <= self.ended_at - self.started_at <= MAX_INDOOR_RUN:
+            raise ValueError("a workout lasts from a second to a day")
         return self
 
     @model_validator(mode="after")

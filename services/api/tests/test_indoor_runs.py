@@ -361,6 +361,92 @@ def test_deleting_the_account_deletes_it(
         assert row["n"] == 0
 
 
+def test_the_same_key_on_another_account_is_another_run(
+    client: TestClient,  # noqa: F811
+) -> None:
+    me, reader = signed_up(client), other(client)
+    mine = kept(client, me)
+    theirs = kept(client, reader, activity="cycling", distance_m=20_000)
+    assert theirs["activity"] == "cycling"
+    path = f"/me/indoor-runs/{INDOOR_KEY}"
+    assert client.get(path, headers=me).json() == mine
+    assert client.get(path, headers=reader).json() == theirs
+
+
+def test_less_than_a_second_is_no_workout() -> None:
+    with pytest.raises(ValidationError):
+        IndoorRunRequestBody.model_validate(
+            indoor(ended_at="2026-11-05T17:00:00.900Z", distance_m=0)
+        )
+    IndoorRunRequestBody.model_validate(
+        indoor(ended_at="2026-11-05T17:00:01Z", distance_m=0)
+    )
+
+
+def test_its_figures_are_kept_without_any_split(
+    client: TestClient,  # noqa: F811
+) -> None:
+    # The calories of Apple Health go where every run's go.
+    me = signed_up(client)
+    kept(client, me)
+    answer = client.put(
+        f"/me/activities/{INDOOR_KEY}/stats", json={"kcal": 355}, headers=me
+    )
+    assert answer.status_code == 200, answer.text
+    stats = answer.json()
+    assert stats["kcal"] == 355
+    assert stats["heart"] == {"avg_bpm": 151, "max_bpm": 176}
+    assert not stats.get("splits_km") and not stats.get("splits_mile")
+
+
+def test_with_show_heart_rate_off_only_its_owner_sees_heart_and_calories(
+    client: TestClient,  # noqa: F811
+) -> None:
+    me, reader = signed_up(client), other(client)
+    kept(client, me, heart_shown=False)
+    kcal = client.put(
+        f"/me/activities/{INDOOR_KEY}/stats", json={"kcal": 355}, headers=me
+    )
+    assert kcal.status_code == 200, kcal.text
+    drawing_id = drawn(client, me, INDOOR_KEY, title="Treadmill")["id"]
+    path = f"/drawings/{drawing_id}"
+    own = client.get(path, headers=reading(me)).json()["stats"]
+    assert (own["heart"], own["kcal"]) == ({"avg_bpm": 151, "max_bpm": 176}, 355)
+    seen = client.get(path, headers=reading(reader))
+    assert seen.status_code == 200, seen.text
+    stats = seen.json().get("stats") or {}
+    assert stats.get("heart") is None and stats.get("kcal") is None
+
+
+def test_the_search_and_the_calendar_follow_the_header(
+    client: TestClient,  # noqa: F811
+) -> None:
+    me, reader = signed_up(client), other(client)
+    kept(client, me)
+    drawing_id = drawn(client, me, INDOOR_KEY, title="Treadmill")["id"]
+
+    def found(headers: Headers) -> list[str]:
+        answer = client.get("/search/drawings", headers=headers)
+        assert answer.status_code == 200, answer.text
+        return [post["id"] for post in answer.json()["posts"]]
+
+    def days(headers: Headers) -> list[Any]:
+        answer = client.get(
+            "/me/activity-calendar",
+            params={"tz": "Europe/Rome", "month": "2026-11"},
+            headers=headers,
+        )
+        assert answer.status_code == 200, answer.text
+        return list(answer.json()["days"])
+
+    for kinds in (None, TODAY_APP):
+        assert found(reader if kinds is None else reading(reader, kinds)) == []
+        assert days(me if kinds is None else reading(me, kinds)) == []
+    assert found(reading(reader)) == [drawing_id]
+    (day,) = days(reading(me))
+    assert [one["activity"] for one in day["activities"]] == ["running"]
+
+
 # --- The migration ---
 
 
@@ -415,6 +501,13 @@ def test_the_migration_widens_the_track_check_and_keeps_what_was_there(
     # What went without a track before, in its order, then the three.
     assert _track_check(migrated) == [*before, *INDOOR_RUN_ACTIVITIES]
     with migrated.connect() as conn:
+        # Added without reading the table: a plain ADD would say validated.
+        added = conn.execute(
+            "SELECT convalidated FROM pg_constraint"
+            " WHERE conname = 'runs_track_check'"
+        ).fetchone()
+        assert added is not None
+        assert added["convalidated"] is False
         rows = conn.execute("SELECT activity FROM runs ORDER BY id").fetchall()
         assert [row["activity"] for row in rows] == before
         for activity in INDOOR_RUN_ACTIVITIES:

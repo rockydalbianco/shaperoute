@@ -1309,7 +1309,15 @@ class SafetyCheckins:
         # `alert_chat_at` stays empty: it says a chat was written (_tell_ok).
         if people and row["alert_chat_at"] is None and not self._expired(share_id, now):
             # In the chat too, where the conversation is open: skipped
-            # where not, as «Send in MuW» skips.
+            # where not, as «Send in MuW» skips. Marked before it is
+            # written, so an «I'm OK» that lands meanwhile tells them too
+            # (_tell_ok); taken back if it fails.
+            with self.database.connect() as conn:
+                conn.execute(
+                    "UPDATE safety_checkins SET alert_chat_at = %s"
+                    " WHERE share_id = %s",
+                    (now, share_id),
+                )
             try:
                 LiveShares(self.database, self.now).send(
                     user,
@@ -1319,12 +1327,11 @@ class SafetyCheckins:
             except Exception:
                 log.exception("safety check-ins: the chat was not written")
                 sent = False
-            else:
                 with self.database.connect() as conn:
                     conn.execute(
-                        "UPDATE safety_checkins SET alert_chat_at = %s"
+                        "UPDATE safety_checkins SET alert_chat_at = NULL"
                         " WHERE share_id = %s",
-                        (now, share_id),
+                        (share_id,),
                     )
         if not self._still_warned(share_id, now):
             return True

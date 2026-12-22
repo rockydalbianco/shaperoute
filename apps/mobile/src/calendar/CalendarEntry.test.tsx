@@ -1,7 +1,7 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { Alert } from "react-native";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 
-import { CalendarEntry } from "./CalendarEntry";
+import { CalendarEntry, refusedText } from "./CalendarEntry";
 import type { DoneItem, WantedEvent } from "./calendarEvents";
 import { type CalendarKeeper, type CalendarStore, EMPTY_STORE } from "./calendarStore";
 import type { CalendarAccess, PhoneCalendar } from "./phoneCalendar";
@@ -172,4 +172,13 @@ test("«Remove everything» asks, then the calendar is gone and the switch off",
   );
   expect(made.kept()).toEqual({ ...EMPTY_STORE, events: {} });
   expect(made.events.size).toBe(0);
+});
+
+test("on Android the way out names Android's own settings", () => {
+  expect(refusedText("android")).toBe(
+    "MuW can't write to the calendar. Allow it in Settings › Apps › MuW › Permissions › Calendar.",
+  );
+  expect(refusedText("ios")).toBe(
+    "MuW can't write to the calendar. Allow it in Settings › MuW › Calendars.",
+  );
 });

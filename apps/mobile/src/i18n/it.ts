@@ -5662,5 +5662,8 @@ export const IT: Table = {
     "Togliere il calendario «MuW» e tutti i suoi eventi? Le tue attività restano in MuW.",
   "MuW can't write to the calendar. Allow it in Settings › MuW › Calendars.":
     "MuW non può scrivere nel calendario. Consentilo in Impostazioni › MuW › Calendari.",
+  // The same on Android, where the way to the permission is another.
+  "MuW can't write to the calendar. Allow it in Settings › Apps › MuW › Permissions › Calendar.":
+    "MuW non può scrivere nel calendario. Consentilo in Impostazioni › App › MuW › Autorizzazioni › Calendario.",
   // end of TASK-635
 };

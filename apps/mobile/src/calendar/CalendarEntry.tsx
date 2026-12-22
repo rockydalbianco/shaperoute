@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Alert, StyleSheet, Switch, Text, View } from "react-native";
+import { Alert, Platform, StyleSheet, Switch, Text, View } from "react-native";
 
 import { useKeptPlans } from "../gym/plans";
 import { t, tPlural } from "../i18n";
@@ -236,13 +236,7 @@ export function CalendarEntry({
           {tPlural(added, "{count} activity added", "{count} activities added")}
         </Text>
       )}
-      {refused && (
-        <Text style={styles.note}>
-          {t(
-            "MuW can't write to the calendar. Allow it in Settings › MuW › Calendars.",
-          )}
-        </Text>
-      )}
+      {refused && <Text style={styles.note}>{refusedText(Platform.OS)}</Text>}
       <Text style={styles.note}>
         {t(
           "MuW creates a calendar called «MuW» and writes only there. It doesn't touch your other calendars.",
@@ -253,6 +247,18 @@ export function CalendarEntry({
 }
 
 // As the entries of `settings/AppsDevicesPage.tsx`, where this one goes.
+/**
+ * Where to let MuW into the calendar after a «no»: each phone has its own
+ * way through the settings.
+ */
+export function refusedText(os: string): string {
+  return os === "android"
+    ? t(
+        "MuW can't write to the calendar. Allow it in Settings › Apps › MuW › Permissions › Calendar.",
+      )
+    : t("MuW can't write to the calendar. Allow it in Settings › MuW › Calendars.");
+}
+
 const styles = StyleSheet.create({
   entry: {
     gap: space.sm,

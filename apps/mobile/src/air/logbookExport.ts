@@ -10,7 +10,9 @@ import type { Language } from "../i18n/languages";
 import type { Units } from "../units/units";
 import { type LogbookFlight, takeoffsOf } from "./logbook";
 import { type CsvFlight, logbookCsv, logbookFileName } from "./logbookCsv";
+import { type BeforeMuw, beforeCsvFields } from "./logbookBefore";
 import { type LogbookStore, keptTakeoffName } from "./logbookData";
+import { flightsText } from "./LogbookSums";
 
 /**
  * «Export CSV» of the logbook (TASK-617 part A3, the user's answer 5 of
@@ -84,8 +86,16 @@ export function logbookText(
   flights: readonly CsvFlight[],
   units: Units,
   language: Language,
+  before: BeforeMuw | null = null,
 ): string {
   return logbookCsv(flights, {
+    leadRow:
+      before === null
+        ? undefined
+        : beforeCsvFields(before, {
+            beforeMuw: t("Before MuW"),
+            flights: flightsText(before.flights),
+          }),
     headings: {
       date: t("Date"),
       takeoffTime: t("Takeoff time"),
@@ -142,6 +152,8 @@ export type ExportAsk = {
   units: Units;
   language: Language;
   nowMs: number;
+  /** The flights before MuW, a line before the flights (TASK-645). */
+  before?: BeforeMuw | null;
   fetchFn?: typeof fetch;
   share?: ShareCsv;
 };
@@ -155,6 +167,7 @@ export async function exportLogbook(ask: ExportAsk): Promise<ExportOutcome> {
     units,
     language,
     nowMs,
+    before = null,
     fetchFn,
     share = shareCsv,
   } = ask;
@@ -164,6 +177,6 @@ export async function exportLogbook(ask: ExportAsk): Promise<ExportOutcome> {
   if (wings === null) {
     return "failed";
   }
-  const text = logbookText(csvFlightsOf(store, wings), units, language);
+  const text = logbookText(csvFlightsOf(store, wings), units, language, before);
   return share(text, logbookFileName(nowMs));
 }

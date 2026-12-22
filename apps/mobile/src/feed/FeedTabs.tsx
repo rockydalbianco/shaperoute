@@ -5,7 +5,9 @@ import { t } from "../i18n";
 import { appLanguage } from "../i18n/language";
 import type { Language } from "../i18n/languages";
 import { Segmented } from "../screens/Segmented";
+import { BLACK_YELLOW_ON } from "../theme/blackYellow";
 import { color } from "../theme/tokens";
+import { FeedTabsLine } from "./FeedTabsLine";
 import { styleWords } from "./styleWords";
 
 /** The name of the tab. Not through `t`: its table is by the English text,
@@ -53,6 +55,10 @@ export function FeedTabs({ tab, onChoose, following = true, style = false }: Pro
     tabs.push("style");
   }
   const options = tabs.map((value) => ({ value, label: feedTabName(value) }));
+  // The black-and-yellow look has its own (TASK-666 part C2, ADR-0485).
+  if (BLACK_YELLOW_ON) {
+    return <FeedTabsLine options={options} value={tab} onChange={onChoose} />;
+  }
   return (
     <Segmented options={options} value={tab} onChange={onChoose} style={styles.track} />
   );

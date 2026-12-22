@@ -5374,6 +5374,13 @@ export const ES: Table = {
   "Install MuW from the Watch app on your iPhone.":
     "Instala MuW desde la app Watch de tu iPhone.",
   // end of TASK-607 part A
+  // src/settings/AppsDevicesPage.tsx (TASK-607 closing: Strava through Apple Health; texts approved by the user on 2026-12-22, «Sì, approvo»)
+  "Bring your Strava activities to MuW": "Trae a MuW tus actividades de Strava",
+  "1. In Strava, turn on Apple Health in the settings.":
+    "1. En Strava, activa Apple Salud en los ajustes.",
+  "2. In MuW, open «Add past activity», then «From Apple Health».":
+    "2. En MuW, abre «Añadir una actividad pasada» y luego «De Apple Salud».",
+  // end of TASK-607 closing
   // src/settings/ShareMuwRow.tsx and RateMuwRow.tsx (TASK-608: «Share MuW»
   // and «Rate MuW»; the message is the store's short description)
   "Share MuW": "Compartir MuW",
@@ -5580,6 +5587,18 @@ export const ES: Table = {
   "Add an item": "Añadir un punto",
   "New item": "Nuevo punto",
   // end of TASK-628
+  // TASK-645: the flights before MuW in the logbook (texts approved 2026-12-22)
+  "Before MuW": "Antes de MuW",
+  "Add flights before MuW": "Añadir vuelos antes de MuW",
+  Flights: "Vuelos",
+  Hours: "Horas",
+  "incl. {count} flight · {hours} before MuW":
+    "incl. {count} vuelo · {hours} antes de MuW",
+  "incl. {count} flights · {hours} before MuW":
+    "incl. {count} vuelos · {hours} antes de MuW",
+  "Written by you. Kept on this phone only.":
+    "Escrito por ti. Guardado solo en este teléfono.",
+  // end of TASK-645
   // TASK-630: «My setup», a note per gym exercise (texts approved 2026-12-21)
   "My setup": "Mis ajustes",
   "Change my setup": "Cambiar mis ajustes",
@@ -5607,6 +5626,10 @@ export const ES: Table = {
   "Publish a full round of 18 holes in fewer than 90 strokes.":
     "Publica una vuelta completa de 18 hoyos en menos de 90 golpes.",
   // end of TASK-552 G5
+  // TASK-638 A: «Save as plan» at the end of a free workout (approved 2026-12-22)
+  "Save as plan": "Guardar como plan",
+  "Workout {date}": "Entrenamiento del {date}",
+  // end of TASK-638 A
   // TASK-625 B: «My thermals» on the flight map, src/air/FlightMap.tsx,
   // useMyThermals.ts (texts approved 2026-12-21)
   "Show my thermals": "Mostrar mis térmicas",
@@ -5614,6 +5637,22 @@ export const ES: Table = {
   "up to {altitude}": "hasta {altitude}",
   "last {date}": "última {date}",
   // end of TASK-625 B
+  // TASK-642 A: «Import several flights»
+  "Import several flights": "Importar varios vuelos",
+  "Up to 100 IGC files at once. They are added as Only me and stay out of the Feed.":
+    "Hasta 100 archivos IGC a la vez. Se añaden como Solo yo y quedan fuera del Feed.",
+  "Choose up to 100 files at once.": "Elige como máximo 100 archivos a la vez.",
+  "Importing {done} of {total}…": "Importando {done} de {total}…",
+  "Waiting for a connection…": "Esperando conexión…",
+  "Import stopped": "Importación detenida",
+  "{count} flight added": "{count} vuelo añadido",
+  "{count} flights added": "{count} vuelos añadidos",
+  "{count} already in My activities": "{count} ya en Mis actividades",
+  "{count} file not read": "{count} archivo no leído",
+  "{count} files not read": "{count} archivos no leídos",
+  "Files not read": "Archivos no leídos",
+  "This is not an IGC file.": "Este no es un archivo IGC.",
+  // end of TASK-642 A
   // TASK-637: the shopping list of «My plan» (texts approved 2026-12-21)
   "Shopping list": "Lista de la compra",
   "Whole week": "Toda la semana",
@@ -5623,6 +5662,10 @@ export const ES: Table = {
   "Added up from your plan as you wrote it. Ticks clear on Monday.":
     "Sumado de tu plan, tal como lo escribiste. Las marcas se borran el lunes.",
   // end of TASK-637
+  // TASK-636 A: the guide's figure enlarged (texts approved 2026-12-22)
+  "Slow motion": "Cámara lenta",
+  Enlarge: "Ampliar",
+  // end of TASK-636 A
   // TASK-624 B: the body measurements on the weight page (approved 2026-12-18)
   Measurements: "Medidas",
   "Waist@@measure": "Cintura",
@@ -5642,6 +5685,11 @@ export const ES: Table = {
   "Delete this measurement?": "¿Eliminar esta medida?",
   "{value}, {change} since the first": "{value}, {change} desde la primera",
   // end of TASK-624 B
+  // TASK-652 A: the weight «Trend» (approved 2026-12-22)
+  "Trend {weight}": "Tendencia {weight}",
+  "The trend smooths out day-to-day changes in water and food.":
+    "La tendencia suaviza los cambios de un día a otro por el agua y la comida.",
+  // end of TASK-652 A
   // TASK-592 E2: the cheers for who is active (push texts approved 2026-12-08, the rest 2026-12-20)
   "{name} cheers you on: {cheer}": "{name} te anima: {cheer}",
   "{name} and 1 other cheer you on": "{name} y 1 persona más te animan",
@@ -5655,4 +5703,36 @@ export const ES: Table = {
   "No alerts while you are active. At the end you see how many cheered you on.":
     "Sin avisos mientras haces deporte. Al final ves cuántas personas te han animado.",
   // end of TASK-592 E2
+  // TASK-647
+  "On training days": "Los días de entrenamiento",
+  "Optional. Your own number for days with a workout or another activity; walks don't count. MuW never suggests one.":
+    "Opcional. Tu propio número para los días con un entrenamiento u otra actividad; las caminatas no cuentan. MuW nunca propone uno.",
+  "Training day": "Día de entrenamiento",
+  "Mark as training day": "Marcar como día de entrenamiento",
+  "Mark as rest day": "Marcar como día de descanso",
+  // end of TASK-647
+  // TASK-669 A1: the formats of the gym share card (texts approved 2026-12-22)
+  "Post@@format": "Publicación",
+  Story: "Historia",
+  // end of TASK-669 A1
+  // TASK-629: «Quick add», calories without a food in the diary (texts approved 2026-12-21)
+  "Quick add": "Adición rápida",
+  "Just the calories, no food or grams": "Solo las calorías, sin alimento ni gramos",
+  "Name (optional)": "Nombre (opcional)",
+  "Calories (kcal)": "Calorías (kcal)",
+  "Protein (g)": "Proteínas (g)",
+  "Carbs (g)": "Carbohidratos (g)",
+  "Fat (g)": "Grasas (g)",
+  "Optional. They count in protein, carbs and fat only if you write all three.":
+    "Opcionales. Cuentan en proteínas, carbohidratos y grasas solo si escribes los tres.",
+  "Add {name}, {kcal}": "Añadir {name}, {kcal}",
+  // end of TASK-629
+  // TASK-639 A: «My takeoffs», the star on a takeoff's card,
+  // src/takeoffs/MyTakeoffStar.tsx, TakeoffSheet.tsx (texts approved 2026-12-22)
+  "Add to my takeoffs": "Añadir a mis despegues",
+  "Remove from my takeoffs": "Quitar de mis despegues",
+  "You can keep up to 10 takeoffs.": "Puedes guardar hasta 10 despegues.",
+  "This takeoff is no longer on OpenStreetMap.":
+    "Este despegue ya no está en OpenStreetMap.",
+  // end of TASK-639 A
 };

@@ -14,17 +14,24 @@ import { COUNT_MS } from "./CountUp";
 /** A point of the line: 0 to 1 across, 0 to 1 up. */
 export type ChartPoint = { x: number; y: number };
 
+type Valued = { at: number; value: number };
+
 /** The points of `values` taken at `at` (days, or any growing number):
  * spread across the width by when, and up by how much, with the lowest at
- * the bottom and the highest at the top. One value sits in the middle. */
+ * the bottom and the highest at the top. One value sits in the middle.
+ * With `scaleWith`, the lowest, highest, first and last are taken from
+ * both, so two lines drawn one over the other share the scale (the weight
+ * «Trend» of TASK-652 over the weigh-ins). */
 export function chartPoints(
-  values: readonly { at: number; value: number }[],
+  values: readonly Valued[],
+  scaleWith: readonly Valued[] = [],
 ): ChartPoint[] {
   if (values.length === 0) {
     return [];
   }
-  const ats = values.map((item) => item.at);
-  const vs = values.map((item) => item.value);
+  const all = [...values, ...scaleWith];
+  const ats = all.map((item) => item.at);
+  const vs = all.map((item) => item.value);
   const first = Math.min(...ats);
   const span = Math.max(...ats) - first;
   const low = Math.min(...vs);

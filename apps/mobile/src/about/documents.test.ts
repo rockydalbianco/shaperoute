@@ -153,8 +153,9 @@ describe("«Privacy» is final, approved by the user (TASK-237 D)", () => {
     // Redated for «Who was there» (TASK-612), the water in «Nutrition»
     // (TASK-611) and the heart rate of a match indoors (TASK-552 B6b).
     // Redated for the body measurements kept on the phone (TASK-624).
+    // Redated for the phone's calendar (TASK-635).
     expect(content.privacy.updated).toMatch(
-      /^22 December 2026$|^22 dicembre 2026$|^22\. Dezember 2026$|^22 décembre 2026$|^22 de diciembre de 2026$/,
+      /^23 December 2026$|^23 dicembre 2026$|^23\. Dezember 2026$|^23 décembre 2026$|^23 de diciembre de 2026$/,
     );
   });
 
@@ -736,5 +737,38 @@ test("«Privacy» says what the website sees of who opens it, in all five langua
     expect(text).toMatch(/^getmuw\.app /);
     expect(text).toContain("(IP)");
     expect(text).toContain("OpenFreeMap");
+  }
+});
+
+test("«Privacy» says the phone's calendar is MuW's own, written on the phone only (TASK-635)", () => {
+  const calendar: Record<Language, [RegExp, RegExp]> = {
+    en: [
+      /MuW uses only that calendar: it does not read or change your other events/,
+      /Nothing new goes to our server/,
+    ],
+    it: [
+      /MuW usa solo quel calendario: non legge e non cambia gli altri tuoi eventi/,
+      /Al nostro server non va niente di nuovo/,
+    ],
+    de: [
+      /MuW nutzt nur diesen Kalender: Deine anderen Termine liest und ändert es nicht/,
+      /An unseren Server geht nichts Neues/,
+    ],
+    fr: [
+      /MuW n'utilise que ce calendrier : il ne lit pas et ne modifie pas tes autres événements/,
+      /Rien de nouveau ne part vers notre serveur/,
+    ],
+    es: [
+      /MuW solo usa ese calendario: no lee ni cambia tus otros eventos/,
+      /A nuestro servidor no va nada nuevo/,
+    ],
+  };
+  for (const [language, content] of CONTENTS) {
+    const text = all(content.privacy);
+    for (const line of calendar[language]) {
+      expect(text).toMatch(line);
+    }
+    // The other account the calendar may follow is said.
+    expect(text).toMatch(/iCloud, Google/);
   }
 });

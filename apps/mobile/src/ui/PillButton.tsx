@@ -13,7 +13,7 @@ import {
 } from "../theme/tokens";
 import { buttonGlass } from "./buttonGlass";
 import { Tap } from "./Tap";
-import { inkOn } from "./tint";
+import { contrastOf, inkOn } from "./tint";
 import { useGlassMode } from "./useGlassMode";
 
 /**
@@ -24,6 +24,9 @@ export type PillKind = "primary" | "secondary" | "neutral" | "danger";
 
 /** What a button that cannot be pressed keeps of its light. */
 export const PILL_OFF_OPACITY = 0.4;
+
+/** What a shape needs to be found on its ground: 3:1. */
+export const PILL_EDGE_CONTRAST = 3;
 
 type PillColours = {
   /** Its ground; null where the page or the card shows through. */
@@ -38,8 +41,10 @@ type PillColours = {
  * The colours of a button in `palette`, the look's:
  *
  * - `primary`: the brand yellow, full, with the dark words that read on it.
- *   No edge of another colour: the yellow command stays as «Draw route»
- *   always was, in both tones;
+ *   Where the yellow stands out of the page by itself, the dark tone, its
+ *   edge is the yellow too. Where it does not, the light tone (1.5:1 on
+ *   white), the dark of its words edges it, as the route's line has its
+ *   dark casing there (`routeCasingOf`);
  * - `secondary`: the look's yellow as an outline, and as the words where the
  *   tone lets a section's colour be read as words (`inkOn`); the text's
  *   colour where it does not, the light tone at its brighter steps;
@@ -50,8 +55,16 @@ type PillColours = {
  */
 export function pillColours(kind: PillKind, palette: Palette): PillColours {
   switch (kind) {
-    case "primary":
-      return { fill: palette.accent, edge: palette.accent, ink: palette.onAccent };
+    case "primary": {
+      const found = [palette.background, palette.surface].every(
+        (under) => contrastOf(palette.accent, under) >= PILL_EDGE_CONTRAST,
+      );
+      return {
+        fill: palette.accent,
+        edge: found ? palette.accent : palette.onAccent,
+        ink: palette.onAccent,
+      };
+    }
     case "secondary": {
       const yellow = palette.section.feed;
       return { fill: null, edge: yellow, ink: inkOn(yellow, palette.text, palette) };

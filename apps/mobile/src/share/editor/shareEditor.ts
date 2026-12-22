@@ -5,9 +5,11 @@ import type { PostGround, PostLineColour, PostThickness } from "../postStyle";
  * The share page as one editor (TASK-529, ADR-0425, the direction the user
  * approved on 2026-12-02): the formats at the top, the tools under the
  * picture. «Photo» and «Sticker» are TASK-525's, drawn in the editor since
- * part B2.
+ * part B2. «Post» and «Story» are the card of a workout at the gym
+ * (TASK-669, ADR-0487): the 4:5 of a post of Instagram and the 9:16 of a
+ * Story.
  */
-export type ShareFormat = "poster" | "photo" | "sticker" | "video";
+export type ShareFormat = "poster" | "photo" | "sticker" | "video" | "post" | "story";
 
 /** What a tool under the picture changes. */
 export type ShareTool =
@@ -29,6 +31,9 @@ type Can = {
   /** Another member's post: only the photo and the sticker (part B4,
    * TASK-355: no poster nor video of another's drawing). */
   trackOnly?: boolean;
+  /** One's own workout at the gym with its card (TASK-669): «Post» and
+   * «Story», in place of the tile alone. */
+  gymCard?: boolean;
 };
 
 /** The formats the page offers, in the segments' order; none for a tile. */
@@ -36,7 +41,11 @@ export function formatsOf({
   tileOnly,
   trackPhoto,
   trackOnly = false,
+  gymCard = false,
 }: Can): ShareFormat[] {
+  if (gymCard) {
+    return ["post", "story"];
+  }
   if (tileOnly) {
     return [];
   }
@@ -58,6 +67,10 @@ export function toolsOf(format: ShareFormat): ShareTool[] {
     case "video":
       // The choices of «Edit video» as panels since part B3.
       return ["colour", "style", "character", "music", "emoji"];
+    case "post":
+    case "story":
+      // The card is the post's, as it is: nothing to change on it.
+      return [];
   }
 }
 
@@ -76,6 +89,11 @@ export function formatName(format: ShareFormat): string {
       return t("Sticker");
     case "video":
       return t("Video");
+    case "post":
+      // «Post» alone is the verb, «Pubblica» (the user's texts, 2026-12-22).
+      return t("Post@@format");
+    case "story":
+      return t("Story");
   }
 }
 

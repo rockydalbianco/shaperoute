@@ -15743,6 +15743,13 @@ metterlo su Instagram con tutte le varie animazioni».
   palestra e resta nel Feed dov'è.
 - **La foto** solo nella «Story»: la prima del post, cambiata o aggiunta
   dal telefono con «Change photo» / «Add photo»; resta sul telefono.
+  La prima foto viene dalla porta dei post che la pagina ha già
+  (`useDrawingsDoor`), nell'ordine del post; «Share» la aspetta al
+  massimo 6 s (parte A2, #2478).
+- **Dal Feed** la pagina non ha la chiave dell'allenamento: la trova fra
+  i propri post con il GET `/me/drawings`, come `feed/PostSettings.tsx`,
+  con una richiesta sola che «Share» non aspetta, e solo per i propri
+  post (parte A2b).
 - **Il video**: 12 s in 9:16 (apertura col cuore del logo, muscoli che si
   accendono, numeri che salgono, esercizi in fila, chiusura), con i dieci
   brani di TASK-301 o senza musica. Una `VideoScene` fatta in un file di

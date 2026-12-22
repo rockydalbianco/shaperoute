@@ -2,9 +2,10 @@
 
 **Stato**: Parte 0 chiusa per la parte A il 2026-12-23 (scelte 1–12, 59
 testi e righe di privacy approvati dall'utente; lista dei file A1–A6
-approvata dal Coordinatore). Nessun codice ancora:
-parte in un contesto nuovo, al via del Coordinatore sulla lista dei
-file. B e C hanno le loro domande, da fare quando tocca a loro.
+approvata dal Coordinatore). A1 è partita il 2026-12-23 in una sessione
+sua. **La gravidanza (ex parte B) è uscita da questo task il
+2026-12-23: è TASK-686 / ADR-0496.** Qui restano A (ciclo) e C
+(bambino); C ha le sue domande, da fare quando tocca a lei.
 **Origine**: richiesta diretta dell'utente, 2026-12-22: «aggiungi anche la
 sezione track my cycle nell'app per le ragazze, dammi tu idee, e anche
 gravidanza: allenamenti appositi per gravidanza, tips, food, qualcosa di
@@ -12,7 +13,8 @@ utile; registra anche il bambino nell'app appuntando quanto cresce (kg,
 misurazioni corporee, bicipite, altezza…)».
 **Filone**: Allenamento / Alimentazione.
 **ADR**: ADR-0491, scritta il 2026-12-23 per la parte A (`DECISIONS.md`).
-Gravidanza e bambino avranno le loro precisazioni.
+Il bambino (C) avrà la sua precisazione; la gravidanza ha ADR-0496
+(TASK-686).
 **Migrazione**: nessuna. È un vincolo, non una comodità (vedi «Regole»).
 **Numero**: dal Coordinatore (fork 7), 2026-12-22.
 
@@ -31,7 +33,12 @@ Un task, tre parti, ognuna col suo interruttore spento e la sua
 accensione (col sì dell'utente, dopo le righe di privacy online):
 
 - **A — Ciclo** («My cycle»).
-- **B — Gravidanza** e rientro dopo il parto.
+- **B — Gravidanza** e rientro dopo il parto: **uscita da questo task
+  il 2026-12-23**, su richiesta dell'utente («apri una task per la
+  gravidanza a parte»). È TASK-686 / ADR-0496, numeri del Coordinatore.
+  Le regole 6 e 7 e le sezioni su B qui sotto restano come punto di
+  partenza per 686: da qui in poi valgono i documenti di 686, e queste
+  non si aggiornano più.
 - **C — Bambino**: il registro di crescita, compilato da un genitore.
 
 ## Regole (fissate prima delle scelte, senza domanda)
@@ -478,6 +485,10 @@ tuo» del Coordinatore, con la data dell'informativa.
 
 ### Richiesta dell'utente per la parte B (2026-12-23)
 
+> Passata a TASK-686 il 2026-12-23. Questa sezione e «Da chiedere
+> quando tocca alla parte B» restano qui come origine e non si
+> aggiornano più.
+
 Parole dell'utente: «fai anche delle animazioni della donna incinta in
 base alla settimana, fai tracking, consigli, appunta in calendario le
 varie visite, e poi fai delle animazioni mostrando alla donna a che punto
@@ -531,6 +542,17 @@ TASK-489 (alimentazione, pesate), 624 (misure), 652 (trend del peso),
 647 (obiettivo nei giorni di allenamento), 634 (prevenzione), 603 («Can
 I train today?»), 584 (avvisi dello yoga), 648 e 574 (esportazioni: i
 dati di questo task non ci entrano).
+
+**TASK-686 (gravidanza)**: nata da questo task il 2026-12-23. Parte
+dalle regole di qui (dati solo sul telefono e fuori dal backup, nessuna
+AI, blocco con la frase generica di Face ID, fonti dichiarate).
+
+**TASK-674 (misure una volta al mese)**: la sua scelta 7 ferma richiami
+e analisi finché è segnata una gravidanza, con una sola funzione
+(`measuresPaused`) che lo chiede a questo task. Con la gravidanza in
+686, la risposta «è segnata una gravidanza» la dà 686: quel gancio
+resta uno solo, usabile da 673 e da 686 (indicazione del Coordinatore,
+2026-12-23). Per A1 non cambia nulla.
 
 Privacy: righe nuove nell'informativa prima di ogni accensione; il turno
 lo dà il Coordinatore (coda al 2026-12-22: 635 → 648 → 656).
@@ -674,7 +696,8 @@ Parte 0 chiusa per A il 2026-12-23, lista approvata dal Coordinatore
 lo stesso giorno (qui sopra, con turni e condizioni). Il codice parte
 in un contesto nuovo, da questo file: prima A1. I testi approvati sono le tabelle
 1–59 e P1–P5 di questo file: si copiano da lì, senza cambiarli. Prima
-di B e di C si fanno all'utente le loro domande, una alla volta.
+di C si fanno all'utente le sue domande, una alla volta. La gravidanza
+è TASK-686.
 
 ## Cosa resta
 
@@ -688,4 +711,5 @@ di B e di C si fanno all'utente le loro domande, una alla volta.
   è un dispositivo medico» nella scheda dello store, col testo da far
   approvare all'utente. Le etichette privacy di Apple non cambiano
   (dati solo sul telefono).
-- B e C: le loro domande; prima di C la licenza delle tabelle dell'OMS.
+- C (bambino): le sue domande; prima, la licenza delle tabelle
+  dell'OMS. La gravidanza è TASK-686.

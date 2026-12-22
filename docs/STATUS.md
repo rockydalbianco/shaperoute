@@ -327,10 +327,10 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   chiusa lo stesso giorno (sette scelte, testi dell'invito approvati),
   nessun codice. Parti A (server), B, B0 (privacy), C1, C2, D (chat, dopo
   562 B2), E: aspettano il via del Coordinatore. File: — · `tasks/TASK-564.md`
-- **TASK-673 — «My cycle», gravidanza e crescita del bambino** · ADR-0491,
-  nessuna migrazione; parte 0 chiusa per A (ciclo) il 2026-12-23: dati solo
-  sul telefono e fuori dal backup, 59 testi e privacy approvati, lista A1–A6
-  approvata. Prossimo: A1 (registro e stime, spenta) in un contesto nuovo;
+- **TASK-673 — «My cycle» e crescita del bambino** (la gravidanza è
+  TASK-686) · ADR-0491, nessuna migrazione; parte 0 chiusa per A (ciclo) il
+  2026-12-23: dati solo sul telefono e fuori dal backup, 59 testi e privacy
+  approvati, lista A1–A6 approvata. In corso A1 (registro e stime, spenta);
   esce con la build nativa dopo la 1.3.0. File: — · `tasks/TASK-673.md`
 
 In attesa (Fermo — in attesa nel task file, nessun file occupato; si

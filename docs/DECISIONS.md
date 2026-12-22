@@ -15053,10 +15053,11 @@ l'app; un paragrafo nuovo dell'informativa nelle cinque lingue.
 ## ADR-0491 — «My cycle»: il ciclo solo sul telefono e fuori dal backup, stime da regole fisse, giorni fertili dietro un interruttore a parte
 
 **Stato**: Accettata · 2026-12-23 · TASK-673, parte A. Numero dal
-Coordinatore (fork 7). Scelte di prodotto dell'utente 1–11, 54 testi e
+Coordinatore (fork 7). Scelte di prodotto dell'utente 1–12, 59 testi e
 righe di privacy del 2026-12-23 (`tasks/TASK-673.md`); il resto deciso
-dall'agente su delega dell'utente. Gravidanza (B) e bambino (C) avranno
-le loro precisazioni.
+dall'agente su delega dell'utente. La gravidanza (ex parte B) è uscita
+da questo task il 2026-12-23: TASK-686, ADR-0496. Il bambino (C) resta
+qui e avrà la sua precisazione.
 
 **Contesto**: l'utente vuole una sezione per seguire il ciclo accanto
 all'allenamento. Sono i dati più delicati che MuW abbia mai tenuto.

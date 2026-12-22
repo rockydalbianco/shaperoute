@@ -121,6 +121,15 @@ scritto in fondo.
   per la vendita né insieme a scopi commerciali o promozionali; chi
   vuole farne un prodotto derivato deve scrivere al Dipartimento di
   Nutrizione dell'OMS.
+- **Dati dell'OMS** (…/publishing/data-policy/terms-and-conditions,
+  riletto il 2026-12-23 dopo la scelta 1): anche le condizioni per i
+  dati dicono che non si usano «for or in conjunction with the
+  promotion of a commercial enterprise» e che il diritto d'autore
+  resta all'OMS; non nominano le tabelle di crescita. Le pagine degli
+  standard e delle singole tabelle non portano nessuna licenza, solo
+  «© WHO». Il modulo dei permessi dà un numero di pratica per email;
+  i suoi campi non si leggono senza browser; nessun indirizzo a parte
+  per le tabelle di crescita.
 - **Nome e logo** (…/publishing/copyright): il logo non si usa senza
   autorizzazione scritta; vietato far pensare che l'OMS sostenga un
   prodotto.
@@ -300,7 +309,35 @@ Una domanda alla volta, con la proposta pronta. Elenco delle domande:
 Poi il bozzetto (prima del codice, C6), i testi in cinque lingue e le
 righe di privacy.
 
-*(Le risposte si scrivono qui sotto, man mano.)*
+### Risposte
+
+1. **Le curve** — proposta: prima versione senza curve, col solo
+   grafico del bambino. L'utente: **«Voglio le curve»** (2026-12-23).
+   Il confronto con le curve fa quindi parte del task, non è un «dopo»
+   facoltativo. Che cosa ne viene, da portare all'utente una domanda
+   alla volta:
+   - le curve hanno due condizioni che non dipendono da noi: un
+     diritto d'uso (il permesso scritto dell'OMS, o un'altra fonte
+     libera e adatta) e il parere sul confine col dispositivo medico
+     («Fatti verificati»). Finché mancano, le curve non si mostrano a
+     nessuno: stanno dietro un interruttore loro, come la fascia dei
+     giorni fertili di TASK-673;
+   - servono il sesso del bambino (C1: solo perché lo chiede la
+     tabella, e detto) e una regola per i nati prematuri (C5);
+   - come si mostrano senza giudizio (C3) è una scelta a parte:
+     proposta da portare, solo le linee di riferimento dietro la linea
+     del bambino, nessun percentile calcolato per lui, nessun avviso.
+   Domande che ne nascono: **1b** l'interruttore a parte e le due
+   richieste (OMS, parere) preparate qui e mandate dall'utente; **1c**
+   quale fonte (OMS col permesso; i CDC sono liberi ma americani);
+   **1d** come si mostrano; il sesso e i prematuri entrano nella
+   domanda 5.
+   **Richiesta di permesso all'OMS**: bozza in inglese in
+   `out/TASK-691/richiesta-permesso-oms.md` (cartella fuori da git,
+   nel checkout principale, come la richiesta di parere di TASK-673).
+   La manda l'utente col modulo dell'OMS; da qui non parte niente. Le
+   parti tra parentesi quadre (tabelle 5–19 anni, niente pubblicità
+   nelle schermate del registro) si chiudono con le scelte 5, 6 e 1b.
 
 ## Legami
 
@@ -317,4 +354,8 @@ righe di privacy.
 
 ## Dove si riparte
 
-Parte 0 aperta. Prima domanda all'utente: le curve dell'OMS.
+Parte 0 aperta. Risposta 1 avuta il 2026-12-23: l'utente vuole le
+curve. Bozza della richiesta all'OMS pronta (la manda lui). Prossima
+domanda, **1b**: il registro esce intanto senza curve, che si accendono
+quando arrivano il permesso dell'OMS e il parere, oppure tutto aspetta
+le curve? Poi 1c, 1d e le domande da 2 a 14.

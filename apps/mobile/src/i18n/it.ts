@@ -5541,6 +5541,31 @@ export const IT: Table = {
   "Remove from the outing": "Togli dall'uscita",
   "Remove {name}'s activity from {title}?": "Togliere l'attività di {name} da {title}?",
   // end of TASK-612 B
+  // TASK-626 B: src/groupRuns/rides/RidesSection.tsx, SeatsStepper.tsx, ridesText.ts
+  Rides: "Passaggi",
+  "I can drive": "Posso guidare io",
+  "I need a ride": "Mi serve un passaggio",
+  Drivers: "Chi guida",
+  "Looking for a ride": "Cercano un passaggio",
+  "1 seat": "1 posto",
+  "{count} seats": "{count} posti",
+  Full: "Al completo",
+  "Free seats": "Posti liberi",
+  "Change seats": "Cambia i posti",
+  "1 driver": "1 autista",
+  "{count} drivers": "{count} autisti",
+  "1 looking for a ride": "1 cerca un passaggio",
+  "{count} looking for a ride": "{count} cercano un passaggio",
+  "No rides yet.": "Ancora nessun passaggio.",
+  "Agree on times and where to meet in the group chat.":
+    "Orari e ritrovo si decidono nella chat del gruppo.",
+  "Open group chat": "Apri la chat del gruppo",
+  "Say «I'm going» first.": "Prima tocca «Ci vado».",
+  "Rides are only for the group's members.":
+    "I passaggi sono solo per i membri del gruppo.",
+  "Rides close when the outing starts.":
+    "I passaggi si chiudono quando l'uscita comincia.",
+  // end of TASK-626 B
   // TASK-617: src/air/LogbookCard.tsx, LogbookSums.tsx, LogbookPage.tsx
   Logbook: "Libretto di volo",
   "This year": "Quest'anno",

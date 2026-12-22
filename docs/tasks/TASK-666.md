@@ -7,8 +7,9 @@ e **B** (PR #2432) in `main` il 2026-12-22, con l'interruttore spento:
 nell'app non cambia niente. Parte **C1** (la scheda del Feed, PR #2440)
 in `main` b996962b, spenta. Parte **C2** (le schede «All / Following» e
 l'alone del Feed) = PR #2448 e parte **C3** (la pagina del post) = PR
-#2453, spente, «pronta» al verde. Prossimo: E, il Profilo (lista approvata
-dal Coordinatore il 2026-12-23)
+#2453, spente; parte **E** (il Profilo) = PR #2454, spenta. «#2448 pronta»
+mandato il 2026-12-23, le altre due al verde. Prossimo: la lista di D
+(fine attività e «Save») quando i suoi file si liberano, poi F e G
 **Fase**: 5 · **Branch**: `docs/TASK-666-part-0` (spinto senza PR, nel
 lotto del Coordinatore); il codice in `feat/TASK-666-a-…`, una PR per parte
 **ADR**: ADR-0485 (numero dal Coordinatore, fork 7): modifica esplicita
@@ -258,6 +259,24 @@ Ancora da chiedere, una alla volta, ognuna quando arriva la sua parte:
     pagina, fuori dal flusso e senza tocchi; c'è anche senza account.
     `FeedScreenLook.test.tsx` accende e spegne l'interruttore nello stesso
     file con un mock a lettura viva (`turnLook`).
+18. **I totali del Profilo non sono uno `StatBlock`** (E,
+    `profile/ProfileTotalsLook.tsx`): lo `StatBlock` si stringe fino a
+    0,75 e poi taglia, giusto in una riga di una scheda; un totale sta in
+    un terzo di pagina e «12345 km» con i caratteri grandi non ci
+    starebbe. Nome e numero sono una riga che si stringe quanto serve
+    (come i totali di oggi), senza altezza di riga né altezza fissa: è la
+    condizione del Coordinatore («non si tagliano, con una prova»). Il
+    numero in grassetto **sotto** il nome, l'unità piccola e grigia dopo
+    come oggi, i tre riquadri di oggi, la stessa frase ai lettori di
+    schermo («Distance, 42.3 km»).
+19. **«Edit profile» resta sulla scheda in cima** (E): accesa è il tasto
+    `neutral` del kit al posto della pillola colorata della scheda. Il
+    suo bordo sul velo giallo della scheda tiene 3:1 in ogni tono e passo
+    (minimo 3,05), le parole 8,2:1; sull'alone nell'angolo, dove può
+    passare sotto l'estremità destra del tasto in una scheda bassa, il
+    bordo scende a 2,2:1 (come la pillola di oggi): si guarda nelle foto.
+    La cima del Profilo **resta la scheda di oggi**, non l'intestazione
+    aperta della tavola 3.
 
 ## Testi
 
@@ -371,9 +390,25 @@ dopo 638 A e 664, in una parte D2.
 
 ### E — il Profilo (una PR, spenta)
 
-`screens/ProfileScreen.tsx` e i contatori di `social/FollowLists.tsx`:
-alone giallo, «Edit profile» e «Share profile» `neutral`, righe con i
-quadratini gialli. Il selettore della tavola 3 non è qui (scelta 2).
+La pagina è `profile/ProfileHome.tsx` (non `screens/ProfileScreen.tsx`,
+che è solo il guscio). Accesa, quasi tutto segue da solo dai token della
+parte A: la scheda in cima col suo alone, il quadratino di «My
+activities» e i tre contatori di `social/FollowLists.tsx` (non toccato)
+sono gialli; il cuore di «Favorites» resta rosso. Restavano due cose: i
+**totali** (l'unico numero sottile rimasto nell'app) e **«Edit
+profile»**. «Share profile» **non esiste nell'app**: è una funzione nuova
+con una parola nuova in cinque lingue, quindi una scelta dell'utente
+(scelta 2, insieme al selettore della tavola 3), non in questa parte.
+
+**Scritta**: PR #2454 (ramo `feat/TASK-666-e-profile`, 68535b24), il
+2026-12-23, lista approvata dal Coordinatore. Cinque file: nuovi
+`profile/ProfileTotalsLook.tsx`, `profile/ProfileTotalsLook.test.tsx`,
+`profile/ProfileHomeLook.test.tsx`; esistenti, due import e un ramo
+ciascuno nell'ultimo commit, `profile/ProfileStats.tsx` (+8 −1) e
+`profile/ProfileHome.tsx` (+15 −7, le righe del tasto di oggi solo
+rientrate). Decisioni 18 e 19. Da spenta le prove di oggi
+(`ProfileHome*.test.tsx`, `ProfileStats.test.tsx`) non sono toccate.
+Prima prova alla CI (carico alto e un simulatore acceso sul Mac).
 
 ### F — la barra delle schede (una PR, spenta)
 
@@ -408,7 +443,14 @@ che ha approvato o cose che le tavole non dicevano:
 - la cima del Feed: l'alone giallo dietro la barra e le prime schede, e le
   schede «All / Following» a riga **senza** la riga sottile sotto tutta la
   fila che la tavola aveva (decisione 17), con due e con tre schede
-  («Style»), nei due toni.
+  («Style»), nei due toni;
+- la pagina del post con l'alone giallo in cima (C3);
+- il Profilo: i totali in grassetto sotto il nome, **anche col testo più
+  grande del telefono e con numeri lunghi** (jest prova il meccanismo, la
+  foto prova che non si tagliano); «Edit profile» grigio sulla scheda
+  gialla, anche in una scheda bassa dove l'alone gli passa sotto
+  (decisione 19); la cima che resta una scheda, senza «Share profile» e
+  senza il selettore della tavola 3.
 
 Da fare nella stessa PR dell'accensione, perché oggi passano solo a
 interruttore spento: riscrivere in `theme/sectionContrast.test.ts` «no

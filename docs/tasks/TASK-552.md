@@ -2067,8 +2067,28 @@ tennis paddle», e per calcio, calcetto e basket «No, anche quelli».
 - **Schermata**: una famiglia sola per i cinque sport, senza passo, km e mappa
   mentre si gioca. Un bozzetto e una domanda per sport, poi N1 (impalcatura,
   tennis e padel), N2 (calcio e calcetto), N3 (basket). L'OTA 49 aspetta.
-- Bozzetto di tennis e padel: l'utente «bello si fallo più elegante»; la
-  seconda versione è da approvare.
+- **Approvazioni dell'utente (2026-12-23)**: i bozzetti dei cinque sport
+  (tennis e padel alla seconda versione, dopo «bello si fallo più elegante»);
+  i testi «My goal», «Mine» e «End quarter» in cinque lingue; le foto dal
+  simulatore di tennis e padel e poi di calcio, calcetto e basket («Sì, vanno
+  bene»). Non è ancora il sì all'accensione.
+- **PR**: punti #2469 e N1 #2476 in main; N2 #2480; N3 #2483, sopra N2;
+  accensione (`COURT_PLAY_ON`) #2485, bozza fino alla prova sul telefono e al
+  sì dell'utente. I passi della prova: `out/task-552-n/prova-telefono.md`.
+- **Punteggio dal vivo** (`match/play/liveScore.ts`): i punti toccati restano
+  sul telefono e riempiono il risultato alla fine, che si può correggere. Il
+  mio gol o canestro alza «Noi» una volta sola. Al server va quello di prima.
+- **«Undo»** torna indietro un passo alla volta, fischi compresi: un tempo o un
+  quarto chiuso per sbaglio riparte, col tempo passato contato dentro.
+- **Prima del fischio e negli intervalli** gol, punti, falli e cartellini sono
+  spenti e il tasto per ripartire è l'unico giallo pieno. Quello che manca si
+  aggiunge alla ripresa o nella pagina finale.
+- Il basket ha quattro quarti, senza supplementari: «End quarter» non porta il
+  numero, così la frase regge in tutte le lingue.
+- Schermi bassi: nel basket +1, +2 e +3 vanno in fila e il punteggio resta
+  grande finché c'è posto. A 320 punti coi caratteri molto grandi la fila in
+  basso va fatta scorrere.
+- **Resta**: prova su un telefono vero, sì all'accensione, OTA 49.
 - **Orologio**: il suo tasto dà ancora un game intero. Prima di accendere
   `WATCH_MATCH_ON` va deciso se al polso si segna punto per punto; la 1.3.0
   esce con quello spento.

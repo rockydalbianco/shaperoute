@@ -2151,6 +2151,31 @@ numero è del Coordinatore, prima di 605 che prende la `0120`):
   riceve mai uno di questi preferiti (`reads.py`). Test in
   `test_sailing_routes_api.py`.
 
+Migrazione `0134_group_run_invites.sql` (TASK-592 parte E4, ADR-0456,
+`API.md` «Invite to an outing»; numero del Coordinatore):
+
+- **`group_run_invites`** (`group_run_id`, `user_id`, `created_at`; chiave
+  primaria i primi due): chi è stato invitato a un'uscita, che la vede
+  anche senza seguire chi invita. `ON DELETE CASCADE` da `group_runs` e da
+  `users`; un blocco cancella la riga (`outing_invites.on_block`). Indice
+  su (`user_id`, `created_at`).
+- **`group_runs_route_check`** rifatto: un'uscita senza percorso può stare
+  anche **senza gruppo**, e lì `destination` può essere `NULL`. Dentro un
+  gruppo resta obbligatoria. `city` è `''`.
+- **`messages.attachment`** accetta anche `outing`; `messages.group_run_id`
+  (`uuid`) **senza chiave esterna**, come `post_id` e `live_share_id`:
+  quando la riga dell'uscita va via l'id non rimanda più a niente e la
+  scheda è `null`. `messages_outing_check`: un `group_run_id` solo con
+  `attachment = 'outing'`.
+- I tre controlli sono `NOT VALID`, come dalla `0100`: ogni file è una
+  transazione sola, quindi un `VALIDATE` qui terrebbe ferma la tabella lo
+  stesso. Valgono per ogni riga scritta da adesso; quelle di prima
+  passavano controlli più stretti, e la prova che li convalida è in
+  `test_group_run_invites.py`.
+- Le copie notturne tengono la tabella (`deploy/backup.sh` non cambia); la
+  copia dei propri dati ha gli inviti ricevuti, mai i testi o il ritrovo
+  dell'uscita di un altro.
+
 ## Come si memorizza una traccia
 
 In PostGIS, non come GPX su un disco: le domande «vicino a me» si fanno

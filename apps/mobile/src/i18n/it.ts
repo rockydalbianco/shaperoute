@@ -5365,6 +5365,13 @@ export const IT: Table = {
   "Install MuW from the Watch app on your iPhone.":
     "Installa MuW dall'app Watch del tuo iPhone.",
   // end of TASK-607 part A
+  // src/settings/AppsDevicesPage.tsx (TASK-607 closing: Strava through Apple Health; texts approved by the user on 2026-12-22, «Sì, approvo»)
+  "Bring your Strava activities to MuW": "Porta in MuW le tue attività di Strava",
+  "1. In Strava, turn on Apple Health in the settings.":
+    "1. In Strava, attiva Apple Salute nelle impostazioni.",
+  "2. In MuW, open «Add past activity», then «From Apple Health».":
+    "2. In MuW, apri «Aggiungi un'attività passata», poi «Da Apple Salute».",
+  // end of TASK-607 closing
   // src/settings/ShareMuwRow.tsx and RateMuwRow.tsx (TASK-608: «Share MuW»
   // and «Rate MuW»; the message is the store's short description)
   "Share MuW": "Condividi MuW",

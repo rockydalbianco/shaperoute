@@ -121,6 +121,12 @@ Condizioni del Coordinatore sulla parte 0 (2026-12-23, con l'ok al piano):
 1. **Quanto è lunga** (2026-12-23): «Sì, così» — un solo campo di testo
    libero su più righe, al più 280 caratteri; il contatore solo negli
    ultimi 30.
+2. **Dove si scrive e dove si corregge** (2026-12-23): «Sì, così» — riga
+   «Add a note» nella scheda di fine volo sopra «Flight analysis» (anche
+   prima di «Save»), foglio con «Save» e «Cancel»; scritta, la riga mostra
+   il testo ed «Edit». Dopo, la stessa riga nella scheda del volo in «My
+   activities» (anche voli da IGC), con «Remove» nel foglio. Nel libretto
+   la nota arriva solo nel CSV.
 
 ## Testi (da approvare, cinque lingue)
 

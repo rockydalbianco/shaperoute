@@ -1156,6 +1156,21 @@ vale per uno sport di cui il server non ha il nome.
 - 2026-12-22T21:13Z: **scelta 26** (vedi sopra): «Invite» solo con chi ha già
   una chat aperta.
 
+- 2026-12-22T21:22Z: **testi della parte E4 («Invite») approvati** in cinque
+  lingue («Sì, approvo»):
+
+  | Dove | en | it | de | fr | es |
+  |---|---|---|---|---|---|
+  | push a chi è invitato | {name} invites you on an outing | {name} ti invita a un'uscita | {name} lädt dich zu einem Ausflug ein | {name} t'invite à une sortie | {name} te invita a una salida |
+  | lista delle chat | 📍 Outing | 📍 Uscita | 📍 Ausflug | 📍 Sortie | 📍 Salida |
+  | modulo | Your followers and {name} will see this outing. | I tuoi follower e {name} vedranno questa uscita. | Deine Follower und {name} sehen diesen Ausflug. | Tes abonnés et {name} verront cette sortie. | Tus seguidores y {name} verán esta salida. |
+  | pulsante del modulo | Send invite | Invia l'invito | Einladung senden | Envoyer l'invitation | Enviar la invitación |
+  | scheda, uscita sparita | This outing is no longer available. | Questa uscita non è più disponibile. | Dieser Ausflug ist nicht mehr verfügbar. | Cette sortie n'est plus disponible. | Esta salida ya no está disponible. |
+
+  Un'app di prima legge «[Outing]», come «[Live]». Gli altri testi ci
+  sono già («Invite», «New outing», «Meeting point», «I'm going»,
+  «Cancelled»).
+
 ## Esito
 
 *(a fine task)*

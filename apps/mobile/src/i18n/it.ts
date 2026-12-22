@@ -5605,6 +5605,10 @@ export const IT: Table = {
   // TASK-552 N2: src/match/play/FootballPlay.tsx (approved 2026-12-23)
   "My goal": "Mio gol",
   // end of TASK-552 N2
+  // TASK-552 N3: src/match/play/BasketPlay.tsx (approved 2026-12-23)
+  Mine: "Mio",
+  "End quarter": "Fine quarto",
+  // end of TASK-552 N3
   // TASK-633: src/gym/WorkoutBar.tsx, WorkoutScreen.tsx (approved 2026-12-21)
   "Minimize workout": "Riduci allenamento",
   "Back to workout": "Torna all'allenamento",

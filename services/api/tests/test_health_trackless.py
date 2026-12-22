@@ -28,6 +28,7 @@ from test_gym import FIXTURES, GYM_KEY, by_hand, workout
 from test_pool_swims import POOL_KEY, THIS_APP
 from test_stretching_api import STRETCH_KEY
 
+from shaperoute_api.activities import CLOCK_AHEAD
 from shaperoute_api.db import Database
 from shaperoute_api.gym_sessions import GymSessionRequestBody
 from shaperoute_api.pool_swims import PoolSwimRequestBody
@@ -245,8 +246,10 @@ def test_one_of_another_app_ends_before_now(
     body: Any,
 ) -> None:
     me = signed_up(client)
-    # In the middle of it: begun, not ended.
-    wall.t = datetime.fromisoformat(body()["started_at"]) + timedelta(minutes=10)
+    # The clock of the phone may be a day ahead, as for any run
+    # (CLOCK_AHEAD): begun within it, the example ends after it.
+    started = datetime.fromisoformat(body()["started_at"])
+    wall.t = started - CLOCK_AHEAD + timedelta(minutes=10)
     answer = client.put(f"/me/{path}/{key}", json=body(), headers=me)
     assert answer.status_code == 422, answer.text
 

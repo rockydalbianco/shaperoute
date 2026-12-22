@@ -55,9 +55,43 @@ caccia». Proposta fatta in chat; risposta: «Sì, preparalo».
 - Tutti i campi della scheda sono facoltativi.
 - Lunghezza e peso si tengono in metri e chilogrammi; si mostrano in cm e
   kg, o in pollici e libbre.
-- D5 vale per ogni uscita dei dati: post, GPX, Strava, link dal vivo, mappa
-  Live, replay, «Photos of my activities». La parte A li elenca uno per uno
-  con un test.
+
+## Punti del Coordinatore (2026-12-23)
+
+**1. Dove stanno i posti.** Proposta: solo sul telefono, traccia compresa
+(Q1). File per account (`ownedFile`), quindi:
+- *esci dall'account*: restano sul telefono, nascosti; tornano rientrando
+  con lo stesso account;
+- *cancelli l'account*: si cancellano, foto comprese (`forgetPhoneDataOf`
+  in `account/phoneOwners.ts`: una riga per file, più le foto).
+
+**2. D5 vale ovunque**, con un test per riga:
+
+| Uscita dei dati | Cosa succede |
+|---|---|
+| Mappa del percorso condiviso (post, replay, video, immagine) | Non c'è: il post di pesca non ha mappa né traccia |
+| Foto | Senza EXIF, quindi senza il luogo dello scatto (`shrinkPhoto`); mai offerte in «Photos of my activities» |
+| Mappa Live, link dal vivo e tifo | Non offerti durante la pesca |
+| Export GPX e Strava | Non offerti per la pesca |
+| Copia dei dati (`/me/data-copy`) | La fa il server: contiene solo i post pubblicati. L'app dice che posti e catture stanno sul telefono |
+
+Da decidere con Q1: il check-in di sicurezza (TASK-597) oggi vuole un link
+dal vivo con la mappa, quindi con questa tabella in pesca non c'è.
+
+**3. Un solo modulo di segnaposti** con TASK-687, senza doppioni. Proposta,
+da concordare con la sua sessione (local_80ba2a77): 687 scrive il punto
+salvato (posizione, precisione, istante), la lista per account, il livello
+sulla mappa e il bottone; la pesca aggiunge in `fishing/` solo i dati del
+pesce, legati al segno dal suo id. Se la lista ha un limite (200 in 687),
+le catture non lo consumano.
+
+**4. Niente consigli legali**: né misure, né periodi, né licenze, al lago o
+al mare. L'app è un registro (D6). Il promemoria di licenza, fra le idee
+per dopo, sarebbe solo una data scritta dall'utente.
+
+**5. Registro degli sport** (TASK-376, `COME-AGGIUNGERE.md`): file
+condivisi in «File toccati». Icona a linea nuova nello stile delle altre;
+tinta della famiglia «acqua», da confermare col bozzetto.
 
 ## Da chiedere all'utente (una alla volta, con una proposta)
 
@@ -96,8 +130,34 @@ caccia». Proposta fatta in chat; risposta: «Sì, preparalo».
 
 ## File toccati
 
-Parte 0: `docs/tasks/TASK-693.md`. La lista del codice va al Coordinatore
-dopo Q1–Q6: `apps/mobile/src/fishing/` (nuova) e le righe nei registri.
+Parte 0: `docs/tasks/TASK-693.md`. Per il codice, previsti e da ricontrollare
+su `main` prima di partire; la lista definitiva va al Coordinatore.
+
+```
+apps/mobile/src/fishing/                     (nuova, coi suoi test)
+apps/mobile/src/sports/fishing.ts            (nuovo)
+packages/shared-types/src/sports/fishing.ts  (nuovo)
+apps/mobile/assets/ui/sports/                (icona nuova)
+```
+
+Condivisi, una riga o poco più ciascuno:
+
+```
+packages/shared-types/src/sports/index.ts
+packages/shared-types/fixtures/{run-activities,reads}.json
+apps/mobile/src/sports/index.ts
+apps/mobile/src/settings/sport.ts            (e la famiglia dello sport)
+apps/mobile/src/sportmode/sportMode.ts
+apps/mobile/src/sportSigns/sportIcons.ts
+apps/mobile/src/social/PublicParts.tsx
+apps/mobile/src/account/phoneOwners.ts
+apps/mobile/src/i18n/{de,es,fr,it}.ts
+```
+
+Da decidere con Q1: `services/api/shaperoute_api/` (`sports/`,
+`activities.py`, `reads.py`) e una migrazione. Uno sport nel contratto oggi
+esiste anche nell'API; se la traccia resta sul telefono, la parte A trova
+la via più piccola.
 
 ## Fuori scope
 

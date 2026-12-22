@@ -571,6 +571,27 @@ della Salute non sono state lette sulla pagina.
    settimana per settimana. La pagina si apre sul corpo, e il disegno
    di utero e bambino si può nascondere con un interruttore. **«Sì,
    così»** (2026-12-23).
+9. **Visite, promemoria, calendario.** **L'elenco** lo scrive lei: data,
+   ora se vuole, un titolo libero, una nota. Nessun elenco già pronto
+   (il calendario delle visite cambia fra i Paesi). Dopo la visita
+   resta in elenco con la sua nota; nessun «com'è andata?».
+   **Promemoria**: spento di partenza, lo accende lei visita per visita
+   («Avvisami il giorno prima»); parte dal telefono; sulla schermata
+   bloccata il testo è «A note for you», lo stesso di TASK-673 (riga
+   40). Nessun'altra notifica: niente «sei alla settimana 15», niente
+   conti. **Calendario del telefono**: solo con un suo gesto, visita
+   per visita («Aggiungi al calendario del telefono»); prima di
+   scrivere MuW chiede quale titolo mettere, con una parola neutra già
+   pronta («Appointment») che lei può cambiare; nel calendario vanno
+   solo titolo, data e ora, la nota mai; la prima volta MuW dice che il
+   calendario del telefono può essere sincronizzato con iCloud o
+   Google, o condiviso con altri, e che lì MuW non controlla più nulla;
+   se la visita cambia o è cancellata in MuW l'evento la segue; alla
+   chiusura le visite future vengono tolte (scelta 3). È l'unico punto
+   in cui un dato esce dalla sezione, e la riga di privacy lo dice.
+   Dipende da TASK-635: finché non è uscito, il tasto non compare.
+   Scartato: le visite solo dentro MuW, senza calendario. **«Sì,
+   così»** (2026-12-23).
 
 ## Scelte tecniche (dell'agente, su delega; vanno in ADR-0496)
 

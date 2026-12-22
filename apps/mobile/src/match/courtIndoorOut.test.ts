@@ -85,12 +85,17 @@ beforeEach(() => {
 });
 
 test("the switch is off: nothing is kept, nothing is sent", async () => {
-  expect(COURT_MATCHES_ON).toBe(false);
-  expect(keepCourtIndoorWaiting({ key: "k1", run: RUN, match: MATCH })).toBe("off");
+  // On since part K (2026-12-17); off is still asked for here.
+  expect(COURT_MATCHES_ON).toBe(true);
+  expect(
+    keepCourtIndoorWaiting({ key: "k1", run: RUN, match: MATCH }, Date.now(), false),
+  ).toBe("off");
   expect(loadCourtIndoorOutbox()).toEqual([]);
   keep("k1");
   const { calls, fetchFn } = api({});
-  expect(await sendCourtIndoorWaiting(API, "token", { fetchFn })).toBe("nothing");
+  expect(
+    await sendCourtIndoorWaiting(API, "token", { fetchFn }, Date.now(), false),
+  ).toBe("nothing");
   expect(calls).toEqual([]);
   expect(loadCourtIndoorOutbox()).toHaveLength(1);
 });

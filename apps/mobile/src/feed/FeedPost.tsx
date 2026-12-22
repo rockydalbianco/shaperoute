@@ -30,9 +30,12 @@ import { useGymExercises } from "../gym/useGymExercises";
 import { isPoolLine, PoolTile } from "../pool/PoolTile";
 import { usePoolFigures } from "../pool/usePoolFigures";
 import { SleepLine } from "../health/SleepLine";
+import { CourtMatchPostTile } from "../match/CourtMatchPostTile";
 import { IndoorTile } from "../match/IndoorTile";
 import { MatchPostTile } from "../match/MatchPostTile";
 import { isMatchSport } from "../match/matchSport";
+import { isCourtMatchSport } from "../match/useActivityCourtMatch";
+import { useCourtMatchPost } from "../match/useCourtMatchPost";
 import { useMatchPost } from "../match/useMatchPost";
 import { t } from "../i18n";
 import { shapeName } from "../i18n/shapeNames";
@@ -68,6 +71,8 @@ import { feedFlightNumbers, flightRows, xcNote } from "../air/postFlightNumbers"
 import { isImportedPost, isShown } from "./feedPosts";
 import { OwnPostMenu } from "./OwnPostMenu";
 import { PhotoViewer } from "./PhotoViewer";
+import { PostViewer, type PostViewerPage } from "./PostViewer";
+import { POST_VIEWER_ON } from "./postViewerOn";
 import { PlanPost } from "./PlanPostTile";
 import { PostActions } from "./PostActions";
 import { RecipePost, recipeOfPost } from "./RecipePost";
@@ -204,6 +209,8 @@ export function FeedPost({ post, width, onOpen }: Props) {
   const [reached, setReached] = useState(0);
   // The photo shown on the whole screen, by its place; null when none.
   const [viewing, setViewing] = useState<number | null>(null);
+  // The post on the whole screen, opened on its activity (TASK-671).
+  const [viewingActivity, setViewingActivity] = useState(false);
   const author = isShown(post) ? post.drawing.author : null;
   const blocked = useBlockedNow(author === null ? null : author.public_id);
   const bearing = bearingOf(post.rotation_deg);
@@ -224,9 +231,14 @@ export function FeedPost({ post, width, onOpen }: Props) {
   // A match of football or five-a-side: its score, teams and goals on its
   // tile, in place of the line (TASK-552 part G1); one indoors has no line.
   const matchSport = isMatchSport(post.activity ?? "");
-  const indoorMatch = matchSport && post.line.length < 2;
+  // Of basketball, tennis or padel, its own (TASK-552 part L).
+  const courtSport = isCourtMatchSport(post.activity);
+  const indoorMatch = (matchSport || courtSport) && post.line.length < 2;
   const match = useMatchPost(isShown(post) ? post.drawing.id : post.id, {
     on: isShown(post) && matchSport,
+  });
+  const courtMatch = useCourtMatchPost(isShown(post) ? post.drawing.id : post.id, {
+    on: isShown(post) && courtSport,
   });
   // Where the finger came down. «Feed» is the first page: a swipe towards
   // it moves nothing, so nothing takes the touch away, and it would end as
@@ -259,6 +271,11 @@ export function FeedPost({ post, width, onOpen }: Props) {
       : undefined,
   );
   const onPress = tapped(() => tap(() => onOpen?.()));
+  // Among the photos the activity opens the post on the whole screen, on
+  // its own page (TASK-671): only a post with photos has pages.
+  const onActivityPress = POST_VIEWER_ON
+    ? tapped(() => tap(() => setViewingActivity(true)))
+    : onPress;
   if (blocked) {
     return null;
   }
@@ -341,7 +358,7 @@ export function FeedPost({ post, width, onOpen }: Props) {
         key={key}
         style={{ width }}
         onPressIn={onPressIn}
-        onPress={isPhoto ? onPhotoPress : onPress}
+        onPress={isPhoto ? onPhotoPress : onActivityPress}
         accessible={false}
         testID="feed-page-tap"
       >
@@ -413,6 +430,15 @@ export function FeedPost({ post, width, onOpen }: Props) {
       width={width}
       height={drawingHeight(width)}
       match={match}
+      durationS={isShown(post) ? post.drawing.duration_s : post.minutes * 60}
+      metres={post.route_m}
+      units={units}
+    />
+  ) : courtSport && courtMatch !== null ? (
+    <CourtMatchPostTile
+      width={width}
+      height={drawingHeight(width)}
+      match={courtMatch}
       durationS={isShown(post) ? post.drawing.duration_s : post.minutes * 60}
       metres={post.route_m}
       units={units}
@@ -699,15 +725,57 @@ export function FeedPost({ post, width, onOpen }: Props) {
       </Tap>
     );
   const whole = photos.find((photo) => photo.n === viewing);
-  const viewer =
-    whole === undefined || !isShown(post) ? null : (
-      <PhotoViewer
-        source={whole.source}
-        drawingId={post.drawing.id}
-        n={whole.n}
-        onClose={() => setViewing(null)}
-      />
-    );
+  // The post's pages in a row on the whole screen (TASK-671), from the post
+  // this card already shows: opened on the page that was tapped.
+  const viewerPages: PostViewerPage[] =
+    POST_VIEWER_ON && (whole !== undefined || viewingActivity)
+      ? pages.flatMap((item): PostViewerPage[] => {
+          if (item.kind === "drawing") {
+            return [
+              {
+                kind: "activity",
+                node: (
+                  <View style={{ width, alignSelf: "center" }}>
+                    {drawing}
+                    {words}
+                  </View>
+                ),
+              },
+            ];
+          }
+          const one = photos.find((photo) => photo.n === item.n);
+          return one === undefined
+            ? []
+            : [{ kind: "photo", n: one.n, source: one.source }];
+        })
+      : [];
+  const viewer = !isShown(post) ? null : viewerPages.length > 0 ? (
+    <PostViewer
+      pages={viewerPages}
+      start={Math.max(
+        0,
+        viewerPages.findIndex((item) =>
+          whole === undefined
+            ? item.kind === "activity"
+            : item.kind === "photo" && item.n === whole.n,
+        ),
+      )}
+      drawingId={post.drawing.id}
+      title={post.title}
+      onClose={() => {
+        setViewing(null);
+        setViewingActivity(false);
+      }}
+      onSuperLike={() => reactions.current?.superLike()}
+    />
+  ) : whole === undefined ? null : (
+    <PhotoViewer
+      source={whole.source}
+      drawingId={post.drawing.id}
+      n={whole.n}
+      onClose={() => setViewing(null)}
+    />
+  );
   if (!isShown(post)) {
     return card;
   }

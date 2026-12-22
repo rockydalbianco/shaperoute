@@ -66,9 +66,11 @@ import { LivesRow } from "../liveShare/LivesRow";
 import { useDrawingsDoor } from "../social/drawingsDoor";
 import { usePeopleDoor } from "../social/peopleDoor";
 import { onPhotoPostsSent, usePhotoPostOutbox } from "../social/usePhotoPostOutbox";
+import { BLACK_YELLOW_ON } from "../theme/blackYellow";
 import { color, font, fontSize, MIN_TAP_SIZE, radius, space } from "../theme/tokens";
 import { Cascade } from "../ui/Cascade";
 import { EmptyState } from "../ui/EmptyState";
+import { Glow } from "../ui/Glow";
 import { HEART } from "../ui/outlines";
 import { Tap } from "../ui/Tap";
 import { useHeaderScroll } from "../tabs/headerScroll";
@@ -255,6 +257,8 @@ export function FeedScreen({
     <View style={StyleSheet.absoluteFill}>
       <FeedMapShooter width={cardWidth} height={drawingHeight(cardWidth)} />
       <View style={[StyleSheet.absoluteFill, styles.screen]}>
+        {/* The yellow at the top of the black-and-yellow look (TASK-666 C2). */}
+        {BLACK_YELLOW_ON && <Glow colour={color.section.feed} testID="feed-glow" />}
         {/* The tabs, with an account (TASK-362). */}
         {(withTabs || withAdd) && (
           <View style={[styles.bar, { paddingTop: insets.top + space.lg }]}>

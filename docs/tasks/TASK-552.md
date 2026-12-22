@@ -2293,18 +2293,57 @@ Mac di F2b #2328 e mandata la lista F4c (`MatchView.swift`, `watchTexts.ts`,
 i cinque `Localizable.strings`; nessun testo nuovo), in attesa del via. F4c
 si apre da `main` dopo che #2328 vi è entrata.
 
-**Dove si riparte (2026-12-17)**: F1 #2322 e F2a #2325 unite in `main`
-il 2026-12-16. F2b #2328 in bozza, con `main` unito dopo la H2b (#2313)
-e i testi del tennis sul polso aggiunti; aspetta il turno di
-compilazione sul Mac del Coordinatore (coda: 603 → 294 → 620 → 618 →
-609 → 619B → 611 → 552 F), poi `main`. Restano, in una sessione nuova:
-(1) il montaggio di `useWatchMatch` dove vive la partita dal vivo
-(`MatchLive.tsx`, `BasketLive.tsx`, `TennisLive.tsx`, o
-`FreeRunScreen.tsx`) con la lista al Coordinatore; (2) il golf sul polso
-dopo la C4 in `main` (tasti «Colpo» e «Putt», `golfState.ts`); (3) la
-F1b, con la regola scritta sopra (i tocchi del file non contano se il
-telefono ha registrato la partita); (4) a fine parte: build nativa, prova
-sul polso, accensione `WATCH_MATCH_ON` coi sei sport, poi OTA; (5) F3.
+**2026-12-22, compilazione sul Mac (turno del Coordinatore)**: F2b #2328
+con `main` 69addd38 unito (testa 352fbb13): col golf entrato in
+`WatchCore` (#2395) lo `switch` dei periodi in `MatchView.swift` non era
+più completo, aggiunto il caso golf. F4c = PR #2415 (328ee78e, ramo
+`feat/TASK-552-f4c-watch-golf-words`, sopra F2b, base `main`): le parole
+dei sei tasti del golf, la buca sopra i tasti («Hole 3», anche senza
+telefono) al posto del risultato noi–loro, colpo e putt contati, il
+fairway segnato (● / ○), «‹» a sinistra e «›» a destra come sul telefono,
+nessuna buca prima della 1 o dopo la 18, la scritta del tocco senza minuto
+(uno spostamento mostra la buca nuova); sette testi già tradotti in
+`watchTexts.ts` e nei cinque `Localizable.strings`, nessuno nuovo.
+**Il target `watch` compila**: BUILD SUCCEEDED alla testa di F4c (che
+contiene F2b), una sola `xcodebuild -project ios/MuW.xcodeproj -target
+watch -sdk watchsimulator` dopo il prebuild, senza simulatore né
+`pod install`, 26 s (script `tmp/TASK-552-f-compile-watch.sh`, ricetta di
+TASK-586; log `tmp/552-f-compile.log` sul disco T9). Nessun errore; un
+avviso non di questa parte (`WorkoutManager.swift:407`). #2328 e #2415 unite
+in `main` dal Coordinatore il 2026-12-22 (i `Localizable.strings` della
+F4c, scritti a mano nell'ordine di `watchTexts.ts`, verificati dal job
+mobile).
+
+Deciso dall'agente su delega dell'utente (F4c): sul polso il golf non
+mostra il totale dei colpi né lo scarto dal par (la scheda non dice se i
+par delle buche giocate sono tutti noti); si vede alla prova sul polso se
+serve.
+
+Difetto visto e corretto (via del Coordinatore, 2026-12-22): un messaggio
+del polso che non cambia la partita non riceveva una scheda di ritorno
+(`useWatchMatch.ts` la mandava solo se la partita cambia), quindi il polso
+restava sbagliato fino al cambiamento dopo: un terzo giallo, un tocco già
+contato, un «Undo» del polso arrivato dopo un tocco del telefono. PR
+**#2424** (2a6602c8, ramo `fix/TASK-552-f5-watch-card-after-refused-tap`,
+solo `useWatchMatch.ts` e il suo test): in quei casi il telefono rimanda
+la scheda com'è. Rettifica: «buca successiva» all'ultima buca di un giro
+da 9, segnalata come secondo caso, andava già bene (`goToHole` dà sempre
+un giro nuovo, lo schermo lo salva e la scheda riparte con la buca 9); un
+test lo fissa. #2424 in `main` (c0b77e26), test verdi in CI.
+
+**Dove si riparte (2026-12-22, sera)**: tutta la parte F dell'Apple Watch
+è in `main`, spenta (`WATCH_MATCH_ON = false`): F1, F1b, F1c, F2a, F4
+(telefono e `WatchCore`), F2b #2328 (4370f988), F4c #2415 (664c5634), la
+scheda di ritorno #2424 (c0b77e26). Il target `watch` compila (F2b + F4c,
+2026-12-22); i `Localizable.strings` della F4c e i test della #2424 sono
+passati in CI. Niente è stato provato su un orologio vero. Restano, ognuno
+col sì dell'utente chiesto dal Coordinatore: (1) la build nativa con
+l'orologio (taglio chiesto dall'utente il 2026-12-22); (2) la prova sul
+polso con un iPhone vero, i sei sport — da guardare nel golf: solo «Hole
+N» sopra i tasti, il fairway ● / ○, «‹» e «›»; (3) l'accensione
+`WATCH_MATCH_ON` coi sei sport, poi OTA; (4) F3 Wear OS dopo la build
+Wear (TASK-527). #2203 (586 B2) tocca lo stesso `WorkoutManager.swift` e
+si riallinea su `main`.
 
 **Le risposte dell'utente** (2026-12-16, una domanda per volta):
 
@@ -3022,8 +3061,35 @@ nel post. Nell'ultima frase, dopo «nel tuo account»:
 | es | , los ve quien pueda ver la publicación, como el recorrido, |
 | fr | , ceux qui peuvent voir la publication les voient, comme le tracé, |
 
-La PR privacy (ramo `docs/TASK-552-j-privacy`, commit 987404a6 in locale)
-parte dopo #2373 (603 C2) in main.
+La PR privacy (ramo `docs/TASK-552-j-privacy`, #2381)
+è in main a cf4c1a8a.
+
+**J2, foto del simulatore** (2026-12-22, iPhone 17, dati di prova, in
+`out/TASK-552-j2-photos/shots/` del checkout principale): tennis con le 6
+zone e «Le due metà in una»; basket con le 3 fasce; basket senza campo in
+OpenStreetMap, con i due tocchi e la mappa che compare dopo il secondo; GPS
+scarso, nessuna mappa. L'utente: «Sì, vanno bene». J1 (#2338) e la privacy
+sono in main; la J2 (#2351) va «pronta» a CI verde. Restano la J3 (la mappa
+nella pagina della partita, dopo D3/H3), l'accensione dei sei sport, l'OTA e
+la prova sul telefono.
+
+**J2 in main** a 31742f85 (2026-12-22). **J3 = PR #2437** (2f7ef9fa), con i 4
+file approvati dal Coordinatore: `CourtMatchPage.tsx` mostra «Where you
+played» con la mappa salvata (basket e tennis, mai padel); `reads.ts` dice
+`court_heat` con `COURT_MATCHES_ON`, come terzo argomento di `says()` messo
+in fondo, così le liste esatte di `reads.test.ts` restano vere; due test
+nuovi. Niente testi, privacy o server nuovi. **Cosa resta**: l'accensione
+dei sei sport (`MATCHES_ON`, `COURT_MATCHES_ON`) col sì dell'utente, l'OTA,
+la prova sul telefono.
+
+**J3 in main** a 6cf073c1 (2026-12-23), dopo la K (#2353, i cinque sport
+accesi, 79a722f2): con l'interruttore acceso `court_heat` è entrato anche
+nelle liste esatte di `reads.test.ts`, `readsIndoorCourt.test.ts` e
+`accounts.test.ts` (7 file in tutto, approvati dal Coordinatore); il terzo
+argomento di `says()` vale `courtOn` se non lo si passa. **Esito della parte
+J**: J1, J2, J3 e la riga privacy sono in main e accesi. Restano l'OTA che
+porta J2 e J3 sui telefoni e la prova sul telefono (basket e tennis
+all'aperto, un campo che OpenStreetMap non ha).
 
 **Cosa resta dopo**: l'accensione dei sei sport (`MATCHES_ON`,
 `COURT_MATCHES_ON`) dopo il passo del server con la migrazione (sì
@@ -3034,11 +3100,15 @@ l'OTA, la prova sul telefono su un campo vero di tennis e di basket.
 
 Scelta dell'utente: «Accendi senza il golf». Si accendono calcio, calcetto,
 basket, tennis e padel; il golf resta spento col suo `GOLF_ON`.
-PR #2353, in bozza: `MATCHES_ON` e `COURT_MATCHES_ON` veri, `ready` per i
+PR #2353, in main il 2026-12-22 (79a722f2) dopo il sì dell'utente al
+Coordinatore («Sì, accendili»): `MATCHES_ON` e `COURT_MATCHES_ON` veri, `ready` per i
 cinque sport in `settings/sport.ts`, `indoor_court` in fondo al
-`this_app` di `fixtures/reads.json`. Ordine del Coordinatore: passo 53 con
-L1 → L2 #2371 (foto al simulatore) → J2 #2351 → PR privacy della J → K
-fuori dalla bozza → OTA (sì dell'utente a parte).
+`this_app` di `fixtures/reads.json`. Prima di lei: passo 53 con L1 e M, J2
+#2351, L2 #2371.
+
+Resta: l'OTA 49 (sì dell'utente a parte, la fa il Coordinatore), poi la
+prova dei set dal telefono scritta in «Il conteggio dei set». Spenti: il
+golf (`GOLF_ON`) e la partita sull'orologio (`WATCH_MATCH_ON`).
 
 ## Parte L — la scheda di basket, tennis e padel nel Feed (2026-12-17)
 
@@ -3055,13 +3125,17 @@ calore quando c'è. Nessun testo nuovo.
   Una partita che non è di un campo (calcio rimasto dopo un cambio di
   sport) dà 404. Passo 53.
 - **L2 (#2371)**: la tessera nel Feed e nella pagina del post; al chiuso
-  senza partita, la tessera dello sport. Restano: la mappa di calore sulla
-  tessera dopo J2 #2351.
+  senza partita, la tessera dello sport. In main (2c01bede).
 - **Foto dal simulatore** (2026-12-21, turno del Coordinatore, iPhone 17,
   dati d'esempio, interruttore acceso solo in una copia locale): le
   tessere nel Feed (tennis; basket al chiuso e padel fermato a 6-4 2-1 =
   1–0) e le due pagine «Match» della D3/H3 (basket, tennis), in
   `out/task-552-l2/`. L'utente: «Sì, le foto della scheda vanno bene».
+- **Mappa di calore sulla tessera** (#2371 a5408732): basket e tennis
+  all'aperto mostrano il mezzo campo a destra del punteggio, come il calcio;
+  padel e partite al chiuso mai. `court_heat` lo dice solo la chiamata della
+  scheda. Foto dal simulatore il 2026-12-22 (`l2-feed-tennis-court.png`,
+  `l2-feed-basket-court.png`). L'utente: «Sì, va bene».
 
 ## Il conteggio dei set (2026-12-21)
 
@@ -3083,11 +3157,25 @@ salvate restano come sono. Il server va col passo 53, prima di K.
 **Sul server** dal passo 53 (2026-12-21, ac106363), insieme alla L1. Lo
 script del passo non poteva provare il validatore, perché serve un account.
 
-**Prova dell'utente dal telefono, prima di K:**
+**Prova dell'utente dal telefono, subito dopo l'OTA 49** (con gli sport
+spenti il padel non si registra):
 
 1. Salvare una partita di padel fermata a 6-4 2-1. Deve risultare
    «1–0 · Vinta» e la partita si deve salvare senza errore.
 2. Salvarne una a 6-4 3-6 2-1. Deve risultare «1–1 · Pareggio».
+
+## La distanza da Salute al chiuso sulla 1.2.2 (2026-12-22)
+
+Con l'accensione (K), la prima partita al chiuso apre il foglio di Apple
+Salute per la distanza a piedi e di corsa e il battito
+(`health/distanceReader.ts`, B6b). La frase del permesso di Salute della
+1.2.2 nomina il battito ma non la distanza. Alla domanda «spegnere i km
+stimati al chiuso fino alla 1.3.0?» l'utente ha risposto, a voce:
+«continua e tienii», letto come «continua e tienili», poi confermato:
+«no tielini non toglieli»; al Coordinatore: «No, accesa subito». Quindi
+la distanza è accesa già con l'OTA 49 sulla 1.2.2: i km stimati restano,
+come nella scelta «Accesa da subito». La frase di Salute che la spiega c'è
+solo dalla 1.3.0 (B6b). La PR che la spegneva (#2442) è chiusa.
 
 ## Criteri di accettazione
 

@@ -1,0 +1,224 @@
+# TASK-674 — Le misure del corpo una volta al mese: promemoria, modulo unico, tabella e analisi
+
+**Stato**: Parte 0 chiusa il 2026-12-23 — otto scelte dell'utente, testi
+approvati; privacy senza righe nuove, confermata dal Coordinatore.
+Nessun codice: A parte dopo 624 C.
+**Origine**: richiesta dell'utente del 2026-12-22: «aggiungi la sezione
+misurazioni corporee nel quale l'utente deve inserire una volta al mese le
+sue misurazioni: altezza, peso, circonferenza bicipite, pancia…», poi
+«tabelle, analisi».
+**Allarga**: TASK-624 («Le misure del corpo accanto al peso»). Il task file
+di 624 non si tocca: è della sua sessione.
+**Filone**: Allenamento / Alimentazione.
+**ADR**: ADR-0397, precisazione 17 (numero dal Coordinatore, fork 7,
+2026-12-22): cambia la scelta 2 di 624 («nessun promemoria»).
+**Numero**: dal Coordinatore (fork 7), 2026-12-22.
+
+## Perché
+
+Le misure di 624 si scrivono «quando si vuole»: senza un appuntamento ci si
+dimentica, e con poche misure sparse il progresso non si legge. L'utente
+vuole un rito mensile (peso, altezza e circonferenze insieme) e poi vedere
+i mesi uno accanto all'altro, non un grafico per volta.
+
+## Cosa c'è già (verificato su `main` 5a9f2f3c, 2026-12-22)
+
+- **Le misure (624 A e B, spente, `MEASUREMENTS_ON = false`)**: cinque
+  circonferenze (`waist`, `hips`, `chest`, `arm`, `thigh`) in
+  `body-measurements.json`, solo sul telefono, per account; nella pagina
+  del peso la sezione «Measurements», il modulo «Add measurements» con le
+  cinque caselle, la pagina di una misura con grafico ed elenco. Manca la
+  parte C di 624: foto dal simulatore → sì dell'utente → accensione.
+- **Il peso**: le pesate in `weigh-ins.json` (`body/weighIns.ts`), una per
+  giorno; la scheda «Time to weigh in» **dentro l'app** ogni 1, 2 o 4
+  settimane oppure mai (`weighInDue`, `nutrition/WeighInCard.tsx`), con
+  «Not now» che la toglie per 7 giorni. Non è una notifica.
+- **L'altezza**: un valore solo nel profilo del corpo
+  (`body/bodyProfile.ts`, `heightCm`), scritto in «Settings»
+  (`settings/BodyPage.tsx`) e usato dalla stima del consumo
+  (`body/energy.ts`, `nutrition/targetEstimate.ts`). Nessuno storico.
+- **Le notifiche del telefono**: `expo-notifications` 57.0.20, già nel
+  binario; l'app usa già notifiche locali (`gym/planReminder.ts`, DAILY,
+  WEEKLY, DATE). Il tipo `SchedulableTriggerInputTypes.MONTHLY` (giorno,
+  ora, minuto) esiste in questa versione: **nessun nativo nuovo**. Da
+  provare su Android nella parte del promemoria; se non regge, date
+  singole riprogrammate come fa `planReminder`.
+
+## Paletti (dal Coordinatore, fork 7, 2026-12-22)
+
+- **Ordine**: prima 624 C (accensione delle misure); il codice di 674
+  parte dopo, sui file di `body/` che oggi sono di 624.
+- **Una sola fonte**: il peso scritto nel modulo delle misure è la stessa
+  pesata di `weigh-ins.json`, non una seconda; l'altezza è quella del
+  profilo del corpo.
+- **Incastro col peso**: TASK-652 «Trend» lavora su
+  `nutrition/WeightPage.tsx`, `nutrition/WeightChart.tsx`,
+  `body/weightTrend*.ts`: i suoi file non si toccano senza turno.
+- **Promemoria**: notifica locale del telefono, mai dal server (il server
+  non deve sapere né che le misure esistono né quando); il testo nella
+  schermata di blocco senza numeri e senza parole sul corpo.
+- **Tabelle e analisi**: tutto calcolato sul telefono; nessun giudizio
+  («troppo», «ideale»); nessun rapporto (vita/fianchi, vita/altezza, BMI)
+  mostrato come indicatore di salute, a meno che l'utente lo scelga.
+- **TASK-673 (ciclo, gravidanza, bambino)**: in gravidanza le analisi
+  delle misure si fermano. Il legame va scritto qui e nella precisazione.
+- **Privacy**: se tutto resta sul telefono regge la frase di oggi («kept
+  on your phone only», #2413); il promemoria è una riga da valutare: il
+  turno privacy lo dà il Coordinatore.
+- i18n a turno; interruttore proprio, spento; accensione col sì
+  dell'utente dopo le foto dal simulatore.
+
+## Scelte dell'utente (una alla volta, ognuna con la proposta)
+
+1. **Il promemoria mensile** (2026-12-22): una notifica del telefono il 1°
+   di ogni mese alle 9, che apre il modulo delle misure; spenta finché
+   l'utente non la accende con un interruttore nella sezione; vive solo
+   sul telefono, come «Ricordamelo alle 8» dei piani: **«una notifica
+   grazie»**.
+2. **Peso e altezza nel modulo** (2026-12-23): in cima al modulo delle
+   misure la casella «Weight», facoltativa come le altre: scriverla salva
+   la pesata del giorno, la stessa della pagina del peso (la vedono
+   grafico e obiettivo, una sola fonte); «Height» si vede col valore del
+   profilo e si cambia lì, ma resta un valore solo, quello del profilo,
+   senza storico mese per mese: **«Sì, così»**.
+3. **Quali misure** (2026-12-23): restano le cinque di 624 (vita,
+   fianchi, petto, braccio, coscia), senza aggiungerne: il bicipite è
+   «Arm», la pancia è «Waist»; ognuna resta facoltativa: **«Sì, le
+   cinque»**.
+4. **La scheda dentro l'app** (2026-12-23): oltre alla notifica, una
+   scheda di richiamo nel diario di «Nutrition», dove oggi sta «Time to
+   weigh in» (`nutrition/DiaryView.tsx`); la vede solo chi ha già scritto
+   almeno una misura; compare dal 1° del mese finché non si scrivono le
+   misure di quel mese; «Not now» la toglie per 7 giorni, come per il
+   peso: **«Sì, anche la scheda»**.
+5. **La tabella** (2026-12-23): una pagina che si apre dalla sezione
+   delle misure; una riga per mese, il più recente in alto, con l'ultima
+   misura scritta in quel mese (i mesi senza misure non compaiono); una
+   colonna per il peso e una per ogni misura in uso (quelle mai scritte
+   non compaiono); sotto ogni valore, in piccolo, la differenza dal mese
+   prima: **«Sì, così»**.
+6. **L'analisi** (2026-12-23): un riepilogo sopra la tabella, col periodo
+   a scelta (3 mesi, 6 mesi, 12 mesi, tutto); per il peso e per ogni
+   misura: da quanto a quanto nel periodo, la differenza e il passo medio
+   al mese («Vita: da 92 a 88,5 cm · −3,5 cm · −0,6 cm al mese»). Solo
+   numeri: nessun giudizio («troppo», «ideale»), nessun verde o rosso,
+   nessun indice calcolato (BMI, vita/fianchi, vita/altezza): **«Sì, solo
+   numeri»**. Il «Trend» del peso (TASK-652) resta nella pagina del peso:
+   qui il peso entra solo coi numeri del mese.
+
+7. **Gravidanza (TASK-673)** (2026-12-23): finché in «My cycle» è
+   segnata una gravidanza, la notifica del 1° del mese e la scheda nel
+   diario si fermano, e il riepilogo e le differenze nella tabella non si
+   mostrano (restano i valori); le misure già scritte restano e si può
+   continuare a scriverle; tutto riparte quando la gravidanza non è più
+   segnata: **«Sì, così»**. Il legame si costruisce quando 673 è in
+   `main`; il testo della pausa si approva allora.
+8. **I testi** (2026-12-23): i 15 della tabella qui sotto, mostrati in
+   cinque colonne: **«Sì, approvo»**.
+
+## Testi (approvati dall'utente il 2026-12-23, «Sì, approvo»)
+
+Riusati senza cambiarli: Weight, Height, Edit, Save, Not now, Add
+measurements, Month, Summary, Change («Differenza»), All@@weight e i
+cinque nomi `@@measure` di 624. I testi 3 e 4 sono quelli della notifica:
+nella schermata di blocco nessun numero e nessuna parola sul corpo.
+
+| # | en | it | de | fr | es |
+|---|---|---|---|---|---|
+| 1 | Remind me every month | Ricordamelo ogni mese | Erinnere mich jeden Monat | Rappelle-le-moi chaque mois | Recuérdamelo cada mes |
+| 2 | A notification on the 1st of each month. | Una notifica il 1° di ogni mese. | Eine Mitteilung am 1. jedes Monats. | Une notification le 1er de chaque mois. | Una notificación el día 1 de cada mes. |
+| 3 | Your monthly check-in (titolo della notifica) | Il tuo appuntamento del mese | Dein Monatstermin | Ton rendez-vous du mois | Tu cita del mes |
+| 4 | Open MuW when you have a minute. (testo della notifica) | Apri MuW quando hai un minuto. | Öffne MuW, wenn du eine Minute hast. | Ouvre MuW quand tu as une minute. | Abre MuW cuando tengas un minuto. |
+| 5 | Time for your measurements | È ora delle misure | Zeit für deine Maße | C'est l'heure de tes mensurations | Es hora de tus medidas |
+| 6 | Last time: {date} | L'ultima volta: {date} | Letztes Mal: {date} | La dernière fois : {date} | La última vez: {date} |
+| 7 | Saved as today's weigh-in. | Si salva come pesata di oggi. | Wird als heutiges Wiegen gespeichert. | Enregistré comme pesée du jour. | Se guarda como pesada de hoy. |
+| 8 | Your height in Settings changes too. | Cambia anche la tua altezza in Impostazioni. | Ändert auch deine Größe in den Einstellungen. | Ta taille dans Réglages change aussi. | También cambia tu altura en Ajustes. |
+| 9 | Monthly table | Tabella mensile | Monatstabelle | Tableau mensuel | Tabla mensual |
+| 10 | The table starts with your first measurements. | La tabella parte con le tue prime misure. | Die Tabelle beginnt mit deinen ersten Maßen. | Le tableau commence avec tes premières mensurations. | La tabla empieza con tus primeras medidas. |
+| 11 | {name}, {month}: {value}, {change} from the month before (lettore di schermo) | {name}, {month}: {value}, {change} dal mese prima | {name}, {month}: {value}, {change} zum Vormonat | {name}, {month} : {value}, {change} par rapport au mois précédent | {name}, {month}: {value}, {change} respecto al mes anterior |
+| 12 | {count} months | {count} mesi | {count} Monate | {count} mois | {count} meses |
+| 13 | From {from} to {to} | Da {from} a {to} | Von {from} auf {to} | De {from} à {to} | De {from} a {to} |
+| 14 | Per month | Al mese | Pro Monat | Par mois | Por mes |
+| 15 | The summary starts with your second month. | Il riepilogo parte dal secondo mese. | Die Übersicht beginnt mit deinem zweiten Monat. | Le résumé commence avec ton deuxième mois. | El resumen empieza con tu segundo mes. |
+
+## Privacy (confermata dal Coordinatore, fork 7, il 2026-12-23)
+
+**Nessuna riga nuova.** Le misure, le pesate e l'altezza restano dove
+sono, solo sul telefono: valgono le frasi di #2413 («your weigh-ins, your
+body measurements … are kept on your phone only», cancellate con
+l'account). I promemoria locali che l'app ha già («Remind me at 8»,
+ADR-0371) non hanno una riga nell'informativa, che parla solo di email e
+push.
+
+Perché la frase resti vera, tre vincoli sul codice:
+
+- il promemoria è **solo locale**: nessun token push, niente al server;
+- il testo della notifica **non mostra numeri né misure** nella schermata
+  di blocco (testi 3 e 4);
+- acceso o spento e la data dell'ultimo promemoria **seguono l'account**
+  (una riga in `account/phoneOwners.ts`), e **uscendo dall'account la
+  notifica programmata si annulla**.
+
+## Il come (deciso dall'agente su delega dell'utente)
+
+- **Interruttore** `MEASURE_MONTH_ON = false` in un file nuovo; vale solo
+  con `MEASUREMENTS_ON` acceso.
+- **Notifica**: `expo-notifications`, tipo MONTHLY (giorno 1, ore 9),
+  identificatore e `kind` propri come `gym/planReminder.ts`, così non
+  tocca le altre notifiche locali; il permesso si chiede quando si accende
+  l'interruttore; toccarla apre il modulo. Se MONTHLY non regge su
+  Android: date singole, riprogrammate all'apertura dell'app.
+- **Stato del promemoria** (acceso o no, giorno dell'ultimo «Not now»): un
+  file a parte dell'account (`ownedKept`), cancellato con l'account; non
+  dentro `body-measurements.json`, che un'app più vecchia riscriverebbe
+  perdendolo. Cambiando account la notifica si toglie.
+- **Scheda**: nel diario accanto a «Time to weigh in»; dovuta quando c'è
+  almeno una misura scritta e nessuna delle cinque nel mese in corso.
+- **Modulo**: «Weight» scrive con `withWeighIn` in `weigh-ins.json`;
+  «Height» legge e scrive il profilo del corpo. Nessun dato doppio.
+- **Tabella**: calcolata sul telefono da `body-measurements.json` e
+  `weigh-ins.json`; per ogni mese l'ultimo valore; la differenza è dal
+  mese precedente che ha quel valore.
+- **Riepilogo**: primo e ultimo valore mensile del periodo, differenza,
+  passo = differenza diviso i mesi tra i due, al decimo; serve un secondo
+  mese, altrimenti il testo 15. Colori neutri dai token.
+- **Gravidanza**: una sola funzione che chiede a 673 se fermare richiami
+  e analisi; finché 673 non è in `main` risponde sempre no.
+- Niente server, niente migrazione, niente dipendenze, niente nativo.
+
+## Parti
+
+- **A — promemoria e scheda (spente)**: testi 1–6.
+- **B — peso e altezza nel modulo (spenti)**: testi 7–8.
+- **C — tabella e riepilogo (spenti)**: testi 9–15.
+- **D — accensione**: foto dal simulatore (sezione con l'interruttore,
+  scheda, modulo, tabella, riepilogo; anche in italiano e con le miglia)
+  → sì dell'utente → interruttore → OTA del Coordinatore → prova della
+  notifica sul telefono, iPhone e Android.
+- **E — gravidanza**: quando TASK-673 è in `main`.
+
+## File toccati
+
+- Parte 0: `docs/tasks/TASK-674.md`, `docs/DECISIONS.md` (precisazione
+  17), `docs/STATUS.md` (la voce di 674).
+- A: nuovi `body/measureReminder.ts`, `body/measureMonthOn.ts`,
+  `nutrition/MeasuresDueCard.tsx` e i loro test; a turno
+  `nutrition/MeasurementsSection.tsx` (l'interruttore),
+  `nutrition/DiaryView.tsx` (la scheda), `account/phoneOwners.ts` (una
+  riga), `i18n/{it,de,fr,es}.ts`.
+- B: `nutrition/MeasurementsForm.tsx` e il suo test; `i18n` a turno.
+- C: nuovi `body/measureMonths.ts`, `nutrition/MeasureTablePage.tsx` e i
+  loro test; a turno l'aggancio in `nutrition/MeasurementsSection.tsx` e
+  in `nutrition/WeightPage.tsx` (oggi di TASK-652); `i18n` a turno.
+
+`MeasurementsSection.tsx` e `MeasurementsForm.tsx` sono di 624 fino alla
+sua parte C. La lista di ogni parte la approva il Coordinatore prima del
+codice.
+
+## Dove si riparte
+
+Parte 0 chiusa il 2026-12-23 sul ramo `docs/TASK-674-part-0`, senza PR:
+ramo e commit al Coordinatore. Il codice parte **dopo 624 C**
+(`MEASUREMENTS_ON` acceso), in un contesto nuovo: chi riprende chiede al
+Coordinatore il via e la lista dei file di A, poi B e C; ogni parte
+spenta, D solo col sì dell'utente alle foto.

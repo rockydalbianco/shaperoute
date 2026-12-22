@@ -1,6 +1,7 @@
 import type { User } from "@shaperoute/shared-types";
 
 import { forgetOutboxOf } from "../activities/outbox";
+import { LOGBOOK_BEFORE_FILE } from "../air/logbookBefore";
 import { LOGBOOK_FILE } from "../air/logbookData";
 import { forgetAllSleepOf } from "../activities/sleepOut";
 import { BODY_FILE } from "../body/bodyProfile";
@@ -47,6 +48,7 @@ import { COPY_SUFFIX, keptList } from "../storage/keptList";
 import { forgetStravaOf } from "../strava/stravaOutbox";
 import { forgetRoutinesOf } from "../stretch/routineStore";
 import { forgetStretchOf } from "../stretchSport/stretchOutbox";
+import { MY_TAKEOFFS_FILE } from "../takeoffs/myTakeoffs";
 import { forgetWatchRunsOf } from "../watch/watchRuns";
 import { PROGRESS_FILE } from "../yoga/courseProgress";
 import { forgetOwnedFile } from "./currentOwner";
@@ -158,10 +160,14 @@ export function forgetPhoneDataOf(owner: number): void {
     FTP_FILE,
     // Its flight logbook, the flights' numbers read from the API (TASK-617).
     LOGBOOK_FILE,
+    // The flights before MuW it wrote in its logbook (TASK-645).
+    LOGBOOK_BEFORE_FILE,
     // Its «My setup» notes of the gym's exercises (TASK-630).
     EXERCISE_SETUP_FILE,
     // The ticks of its shopping list of «My plan» (TASK-637).
     SHOPPING_TICKS_FILE,
+    // Its «My takeoffs», the takeoffs kept with the star (TASK-639).
+    MY_TAKEOFFS_FILE,
     // When each «Prevention» zone was last done (TASK-634).
     PREVENTION_DONE_FILE,
   ]) {

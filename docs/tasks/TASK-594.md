@@ -941,6 +941,37 @@ se l'apertura fallisse; (7) le prove di C1 passano dal sostituto del
 portachiavi nell'ordine di `useAccount`. Il Coordinatore fa rileggere il
 solo file del riquadro.
 
+**Rilettura del punto 1, 23 dicembre (su `85a3cb68`): 0 bloccanti, 4 non
+bloccanti, tutte accolte. Il buco è chiuso.** N1: la chiave non si legge
+più dal DOM (le righe del ponte si tolgono dalla pagina appena partono, i
+messaggi sono letterali, `ReactNativeWebView` è congelato e non
+sostituibile). N2: al limite dei 3 ritorni il riquadro viene svuotato e
+l'app avvisata con `onError` (la mappa mostra il suo stato d'errore, con
+«riprova»): nessuna pagina altrui resta dentro l'app. N3: l'app sa che la
+pagina è caricata solo dalla parola «caricata» che la pagina manda con la
+sua chiave; un «load» del riquadro senza quella parola entro 1 secondo
+(`LOADED_WORD_MS`) è una pagina portata via prima di caricare, e vale come
+un secondo caricamento. N4: anche il clic centrale (`auxclick`) e i link
+SVG (`href` letto com'è scritto, anche `xlink:href`) sono detti all'app.
+
+**Chi riceve i messaggi delle pagine** (i 14 componenti dell'app con un
+`WebView` e `onMessage`, letti uno per uno il 23 dicembre: `MapView`,
+`FeedMaps`, `LiveMapScreen`, `TakeoffsMap`, `SpotsMap`, `SeasonMap`,
+`FlightMap`, `AnalysisMap`, `GroundProbe`, `PitchCorners`, `VideoPoster`,
+`VideoPreview`, `RunVideo`, `PhoneEngineView`). Nessuno usa il testo
+ricevuto come HTML e nessuno lo esegue: ogni script mandato a una pagina
+passa da `JSON.stringify` o è un intero controllato. Come indirizzo il
+testo non è mai usato per aprire una pagina o un link; due usi vicini, da
+sapere: (a) decolli, spot e mappa Live mettono nei percorsi dell'API i
+numeri ricevuti, tutti controllati come numeri finiti (gli identificativi
+come interi); (b) `FeedMaps` mostra come immagine una stringa che deve
+cominciare per `data:image/` (accetta ogni sottotipo, anche SVG: in un
+`<img>` non esegue nulla e non carica dalla rete). Tre lettori prendono i
+campi senza controllarne il tipo (`pageMessageOf` dei video e
+`phoneEngine`): finiscono in numeri mostrati, in file dal nome scelto
+dall'app o in controlli fatti dopo (`isRouteJob` e simili); la pagina del
+motore è data per indirizzo, quindi nel browser oggi non parla affatto.
+
 **L'impronta nativa, letta sulla carta** (`@expo/fingerprint` 0.20.13 e
 `fingerprint.config.js`; la domanda del Coordinatore):
 
@@ -971,11 +1002,17 @@ solo file del riquadro.
 3. da guardare in quella prova: che `./TabBar.tsx` scritto con l'estensione
    dia il file del telefono; la mappa in un riquadro senza origine (tessere con
    `Origin: null`, i worker di MapLibre da `blob:`); il riquadro nei browser
-   veri (un solo «caricato» per pagina `srcdoc`, la porta consegnata da un
-   riquadro in sandbox, un link della mappa che si apre in una scheda nuova
-   dal gestore dell'app); le due domande a Photon dal vivo; il
+   veri (un solo «caricato» per pagina `srcdoc`, e uno o due se la pagina
+   naviga mentre viene letta; la parola «caricata» entro 1 secondo dal
+   «load» del riquadro; la porta consegnata da un riquadro in sandbox, e
+   che una porta di un documento navigato perda davvero i messaggi, anche
+   in bfcache; un link della mappa che si apre in una scheda nuova dal
+   gestore dell'app, cioè che `window.open` dal gestore del messaggio
+   conti come gesto dell'utente; CSP e COOP dell'app ospitata sui riquadri
+   `srcdoc`); le due domande a Photon dal vivo; il
    bundle iOS prima e dopo `metro.config.js`; le due impronte;
-4. la rilettura del file del riquadro da parte del revisore del web;
+4. (fatta il 23 dicembre) la rilettura del file del riquadro; il diff delle
+   sue 4 note lo guarda il Coordinatore;
 5. poi «pronta». Limiti noti: un deposito che risponde dopo 10 secondi non è
    usato in quella visita; la colonna delle schede sta sopra il lato sinistro delle
    pagine finché ogni pagina non riceve la sua forma (fette B–D); i moduli di

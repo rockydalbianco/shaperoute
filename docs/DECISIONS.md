@@ -787,8 +787,20 @@ nativa.
   porta finisce con la sua pagina), mai dalla finestra del riquadro. Un
   link toccato è detto all'app (`onShouldStartLoadWithRequest`, come sul
   telefono) e non carica mai nel riquadro; `<base target="_blank">` manda
-  il resto a una finestra nuova, che il sandbox rifiuta; un riquadro che
-  carica una seconda volta riceve di nuovo la sua pagina, al più 3 volte.
+  il resto a una finestra nuova, che il sandbox rifiuta. Un riquadro che
+  carica una seconda volta, o che carica senza che la sua pagina lo dica
+  da sé (la parola «caricata», con la chiave, attesa 1 secondo dopo il
+  «load» del riquadro), riceve di nuovo la sua pagina, al più 3 volte per
+  pagina; poi viene **svuotato** e l'app avvisata (`onError`, lo stato
+  d'errore della mappa): nessuna pagina altrui resta dentro l'app, dove
+  potrebbe chiedere una password a nome suo. L'app sa che la pagina è
+  caricata solo dalla parola della pagina, mai dal «load» del riquadro,
+  che arriva per qualunque pagina. La chiave resta delle sole righe del
+  ponte: si tolgono dalla pagina appena partono, scrivono i messaggi come
+  letterali (nessun setter messo su `Object.prototype` li vede) e lasciano
+  un `ReactNativeWebView` congelato e non sostituibile; anche il clic
+  centrale e i link SVG sono detti all'app (rilettura del punto 1 del 23
+  dicembre: 0 bloccanti, 4 non bloccanti, tutte accolte).
 - *Un deposito che non risponde* entro 10 secondi (`FILES_OPEN_LIMIT_MS`)
   non lascia la pagina bianca: si apre con file solo per questa visita, mai
   scritti nel deposito nemmeno se si sveglia dopo. Se l'apertura stessa

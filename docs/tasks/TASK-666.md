@@ -12,9 +12,12 @@ l'alone del Feed, PR #2448), **C3** (la pagina del post, PR #2453) ed
 #2458 (7b66d4d3), **F2** = PR #2460 (9f4ab8a3). **Giro di foto**
 preparato, niente avviato: al «simulatore tuo» del Coordinatore dopo 552
 N1, **senza aspettare H** (vedi «Il giro di foto»). Parte **H** (il
-selettore del Profilo, scelte 2 e 6 dell'utente): **PR #2477**, bozza
-spenta, testa c34414f6, con «Week» nelle quattro lingue (sì dell'utente
-del 2026-12-23); «pronta» al verde della CI, poi le sue foto. Poi: la lista di D (fine attività e «Save») quando i suoi
+selettore del Profilo, scelte 2 e 6 dell'utente): **PR #2477 in `main`
+20006c46** il 2026-12-23, spenta, con «Week» nelle quattro lingue (sì
+dell'utente); le sue foto in un turno breve al simulatore dopo la
+risposta dell'utente alle foto di A–F2 («serve il simulatore» al
+Coordinatore). **Accensione solo col sì dell'utente a tutte le foto, H
+compresa.** Poi: la lista di D (fine attività e «Save») quando i suoi
 file si liberano (#2422 e TASK-672), e G
 **Fase**: 5 · **Branch**: `docs/TASK-666-part-0` (spinto senza PR, nel
 lotto del Coordinatore); il codice in `feat/TASK-666-a-…`, una PR per parte
@@ -588,7 +591,8 @@ parte. Niente sparisce dall'app: cambia solo dove sta.
 il 2026-12-23: Week / Settimana / Woche / Semaine / Semana); se il
 profilo degli altri prende lo stesso selettore (proposta: dopo).
 
-**PR #2477** (bozza, spenta) del 2026-12-23: ramo
+**In `main` 20006c46** (PR #2477, spenta, 2026-12-23; CI verde alla
+prima prova, 13 controlli): ramo
 `feat/TASK-666-h-profile-tabs` da `main` 7eafb37d, con `main` 519f6aa9
 unito; commit 2d28c1cf (il file nuovo), b994d885 (ganci e prove),
 d0098412 (le tre condizioni aggiunte dal Coordinatore) e la riga di
@@ -596,8 +600,9 @@ d0098412 (le tre condizioni aggiunte dal Coordinatore) e la riga di
 TASK-605 A2`; testa c34414f6, otto file. **Testo approvato dall'utente**
 («Sì, approvo», 2026-12-23): `Week` = Settimana / Woche / Semaine /
 Semana; le altre tre voci c'erano già. Mai provata in locale (carico
-oltre 30 e simulatore acceso): la CI è la prima prova; al verde si toglie
-la bozza e si manda «pronta». Cosa c'è:
+oltre 30 e simulatore acceso): la CI è stata la prima prova. Foto
+preparate (copia accesa a `main` a4a592f9, passi in
+`out/TASK-666/photos/README.md`). Cosa c'è:
 
 - `profile/ProfileTabsLook.tsx` (nuovo): la pista a quattro posti con la
   pillola gialla (colori del tasto giallo, il bordo scuro la trova nel

@@ -1171,6 +1171,29 @@ vale per uno sport di cui il server non ha il nome.
   sono già («Invite», «New outing», «Meeting point», «I'm going»,
   «Cancelled»).
 
+- 2026-12-22T21:24Z: **disegno della parte E4**, in due PR (deciso dall'agente
+  su delega dell'utente; niente codice prima del via del Coordinatore):
+  - **E4a, il server**. Una migrazione (numero dal Coordinatore):
+    `group_runs_route_check` di 0090 accetta un'uscita senza percorso
+    anche **senza gruppo**, e lì la meta può mancare; tabella
+    `group_run_invites` (uscita, invitato, quando); `messages` prende il
+    tipo `outing` e l'id dell'uscita, senza chiave esterna come la live
+    (0077). `POST /group-runs` con l'invitato crea in **una sola
+    transazione** l'uscita «Followers», l'invito e il messaggio: mai
+    un'uscita pubblicata con l'invito perso. Chat non `open`: `409`, e non
+    si crea niente. `seen_sql` lascia vedere l'uscita anche all'invitato;
+    blocchi e iscritti nascosti restano come oggi.
+  - **Le app già installate**: `isGroupRunDetail` vuole una meta scritta
+    in un'uscita senza percorso, e una lista con un `null` fallirebbe
+    intera. Senza meta l'API risponde quindi `""`. Un'app che non dice di
+    leggere le uscite in chat riceve «[Outing]».
+  - **E4b, l'app**, dopo E3 e dopo il passo server: «Invite» sulla scheda
+    della mappa quando la chat è `open` (lo `state` che
+    `GET /conversations/{public_id}/messages` dà già), il modulo uscita
+    senza percorso, la scheda in chat che apre l'uscita. Il ritrovo non
+    parte **mai** dalla posizione dell'altra persona. Tutto dietro
+    `LIVE_MAP_ON`; la scheda in chat si legge sempre.
+
 ## Esito
 
 *(a fine task)*

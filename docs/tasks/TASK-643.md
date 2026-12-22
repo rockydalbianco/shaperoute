@@ -1,8 +1,10 @@
 # TASK-643 — Lo storico della palestra da Strong e Hevy (import da CSV)
 
-**Stato**: In corso · parte 0 (soli documenti) chiusa il 2026-12-22: sei
-risposte dell'utente («Sì»), testi approvati («Approvo tutto»); prossima A
-(dopo il via del Coordinatore sulla lista dei file)
+**Stato**: In corso · parte 0 chiusa il 2026-12-22 (sei «Sì», testi
+approvati); **A in `main`** con #2428 (b2269816, 2026-12-23): i dieci file
+nuovi in `imports/`, nessuna schermata; privacy «nessuna frase» confermata
+dal Coordinatore. Prossima B, dopo #2378 e #2402 (taglio nativo), quando il
+Coordinatore dà il turno
 **Fase**: 5 · **Branch**: `docs/TASK-643-part-0` (parte 0, senza PR: lo
 unisce il Coordinatore nel lotto dei documenti), poi
 `feat/TASK-643-<parte>-…` per ogni parte
@@ -234,6 +236,14 @@ sopra zero; accanto all'11 «kg · lb» (simboli, non tradotti).
 - **B** — la riga in «Apps and devices», l'anteprima, la coda e il
   riepilogo, dietro l'interruttore spento; dopo #2378 e #2402, col turno
   del Coordinatore.
+  Da A, pronti in `imports/importedWorkouts.ts`: `readGymCsv(bytes)`,
+  `importPlan(file, unit, now)` (conti dell'anteprima: `found`, `own`,
+  `before2020`, `unread`), `importChoice(workouts, already, room)`
+  (`already` + `overlapping` = riga 8, `overCap` = riga 10); B dà
+  `already` (chiavi di «My activities» e della coda, spans delle
+  palestre) e `room` (2000 meno le attività dell'account), e manda
+  `request` con `useGymOutbox().saveRequest(key, request)` senza post,
+  al più 20 in coda.
 - **C** — accensione, dopo la prova sul telefono col sì dell'utente.
 
 ## Criteri di accettazione (parte A)

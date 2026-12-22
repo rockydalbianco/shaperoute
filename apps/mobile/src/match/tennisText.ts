@@ -44,6 +44,11 @@ export const SIDE_TEXT: Record<PadelSide, string> = {
   right_side: tLater("Right side"),
 };
 
+export const SIDE_LABELS: Record<TennisSide, string> = {
+  us: tLater("Us"),
+  them: tLater("Them"),
+};
+
 /** «Set 2». */
 export function setText(number: number): string {
   return t("Set {number}", { number });

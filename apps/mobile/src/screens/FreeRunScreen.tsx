@@ -22,6 +22,8 @@ import { isGolfRound } from "../golf/golfMode";
 import { BasketEnd } from "../match/BasketEnd";
 import { BasketLive } from "../match/BasketLive";
 import { isBasketMatch, isTennisMatch } from "../match/courtSport";
+import { courtPlayOn } from "../match/play/courtPlayOn";
+import { PlayRun } from "../match/play/PlayRun";
 import { TennisEnd } from "../match/TennisEnd";
 import { TennisLive } from "../match/TennisLive";
 import { MatchEnd } from "../match/MatchEnd";
@@ -177,6 +179,11 @@ export function FreeRunCard({
   // Before the first outing under sail or on a board, one for the four
   // (TASK-533 part B).
   useOutNotice(isWaterSport(sport));
+  // A match of tennis or padel on a screen of its own (TASK-552 part N1),
+  // while its switch is on: no run's card under it.
+  if (isTennisMatch(sport) && courtPlayOn()) {
+    return <PlayRun sport={sport} track={track} live={running} onStop={onStop} />;
+  }
   const card = (
     <RunCard
       track={track}

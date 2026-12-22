@@ -231,11 +231,14 @@ who.int/about/policies/publishing/copyright)
    peggio sono deboli e cambiano da persona a persona; MuW mostra i
    suoi dati, non dice come dovrebbe sentirsi. **«Sì, così»**
    (2026-12-23).
+7. **Promemoria**: una notifica sola, due giorni prima del ciclo
+   stimato; spenta per tutti, la accende lei dalla pagina «My cycle»;
+   parte dal telefono, non dal server; sullo schermo bloccato il testo
+   non nomina il ciclo (per esempio «MuW · A note for you»), il
+   contenuto si vede aprendo l'app. **«Sì, così»** (2026-12-23).
 
 ### Da chiedere per la parte A, una alla volta, ognuna con la proposta
 
-7. **Promemoria**: notifica locale, spenta finché non la si accende,
-   con un testo che non nomina il ciclo.
 8. **Blocco con Face ID o codice**: non nella prima versione (nativo);
    proposta per la prossima build.
 9. **Apple Health**: più avanti, prima in sola lettura.
@@ -304,7 +307,7 @@ lo dà il Coordinatore (coda al 2026-12-22: 635 → 648 → 656).
 
 ## Cosa resta
 
-- Le scelte 7–9 della parte A, poi testi e privacy in cinque lingue.
+- Le scelte 8 e 9 della parte A, poi testi e privacy in cinque lingue.
 - Prima dell'accensione di A: il fatto 6 confermato da una persona
   competente (chi: domanda all'utente).
 - I fatti da verificare 1, 2, 5 e 6, poi ADR-0491 e la lista dei file di A

@@ -1,6 +1,6 @@
 # TASK-674 — Le misure del corpo una volta al mese: promemoria, modulo unico, tabella e analisi
 
-**Stato**: Parte 0 aperta (2026-12-22) — scelte da 1 a 5 date, le altre in
+**Stato**: Parte 0 aperta (2026-12-22) — scelte da 1 a 6 date, le altre in
 corso, una alla volta. Nessun codice.
 **Origine**: richiesta dell'utente del 2026-12-22: «aggiungi la sezione
 misurazioni corporee nel quale l'utente deve inserire una volta al mese le
@@ -97,12 +97,17 @@ i mesi uno accanto all'altro, non un grafico per volta.
    colonna per il peso e una per ogni misura in uso (quelle mai scritte
    non compaiono); sotto ogni valore, in piccolo, la differenza dal mese
    prima: **«Sì, così»**.
+6. **L'analisi** (2026-12-23): un riepilogo sopra la tabella, col periodo
+   a scelta (3 mesi, 6 mesi, 12 mesi, tutto); per il peso e per ogni
+   misura: da quanto a quanto nel periodo, la differenza e il passo medio
+   al mese («Vita: da 92 a 88,5 cm · −3,5 cm · −0,6 cm al mese»). Solo
+   numeri: nessun giudizio («troppo», «ideale»), nessun verde o rosso,
+   nessun indice calcolato (BMI, vita/fianchi, vita/altezza): **«Sì, solo
+   numeri»**. Il «Trend» del peso (TASK-652) resta nella pagina del peso:
+   qui il peso entra solo coi numeri del mese.
 
 ## Domande ancora da fare
 
-6. **L'analisi** — proposta: per ogni misura la differenza dalla prima,
-   negli ultimi 3, 6 e 12 mesi, e il passo medio al mese; nessun
-   giudizio, nessun rapporto di salute.
 7. **Gravidanza (673)** — proposta: con la gravidanza segnata, promemoria
    e analisi si fermano; le misure già scritte restano.
 8. **I testi**, tutti in cinque colonne (en, it, de, fr, es), compreso

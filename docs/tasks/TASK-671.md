@@ -1,6 +1,6 @@
 # TASK-671 — Il post a tutto schermo: swipe tra foto e attività, comandi in vetro
 
-**Stato**: A in main (#2435, 2026-12-22); B = PR #2449 (interruttore spento); parte D (swipe dalla pagina del post) chiesta dall'utente il 2026-12-23, domanda 6 aperta; C (accensione) dopo le foto
+**Stato**: A in main (#2435, 2026-12-22); B in main (#2449); parte D (swipe dalla pagina del post, domanda 6 decisa il 2026-12-23) in lavorazione; C (accensione) dopo le foto
 **Fase**: app (solo JS, OTA) · **Branch**: parte A `feat/TASK-671-a-post-viewer`
 (documenti su `docs/TASK-671-part-0`) · nessun ADR per ora · numero dal
 Coordinatore (fork 7), 2026-12-22
@@ -81,7 +81,9 @@ così».
    del Feed (foto e attività) con contatore e puntini, da scorrere già
    lì; un tocco su una pagina apre il visore a tutto schermo su quella.
    Un post senza foto resta com'è. Alternativa: solo lo swipe nella
-   pagina, senza visore. **Chiesta all'utente il 2026-12-23, in attesa.**
+   pagina, senza visore. **Deciso dall'utente, 2026-12-23: «Sì, così».** Il tocco
+   sulla mappa tra le pagine resta quello di oggi (apre il percorso): il
+   visore si apre dalle foto, e da lì lo swipe arriva alla mappa.
 
 Da mostrare all'utente con le foto del simulatore (proposta dell'agente,
 non ancora chiesta): nel visore un tocco solo sulla pagina attività apre
@@ -135,12 +137,13 @@ apps/mobile/src/feed/FeedPost.tsx
 apps/mobile/src/feed/FeedPostViewer.test.tsx
 ```
 
-Parte D (lista da approvare dal Coordinatore dopo la risposta alla
-domanda 6):
+Parte D (lista approvata dal Coordinatore il 2026-12-23):
 
 ```
 apps/mobile/src/feed/PostPage.tsx
+apps/mobile/src/feed/PostPagePages.tsx         (nuovo: le pagine in cima)
 apps/mobile/src/feed/PostPageViewer.test.tsx   (nuovo)
+apps/mobile/src/tabs/TabSwipeOwners.test.ts    (una riga: lo scroll nuovo)
 ```
 
 ## Fuori scope

@@ -64,14 +64,17 @@ corsa.
    battito medio se c'è). Le ripetizioni seguono il ritmo della figura:
    l'app non vede i movimenti, detto all'utente. I testi inglesi si
    approvano a parte.
+10. **Le dieci sessioni** (2026-12-23, «Sì, approvo»): la tabella qui
+    sotto, mostrate secondo gli attrezzi che si hanno. Fuori dalla prima
+    versione: corsi a giorni e sessioni composte da sé.
 
 ## Domande aperte (una per volta, con la proposta)
 
-- [ ] **Le sessioni** — chiesta il 2026-12-23, in attesa (bozza sotto):
-  dieci sessioni pronte, mostrate secondo gli attrezzi che si hanno; i
-  corsi a giorni e le sessioni composte da sé dopo la prima versione.
-- [ ] **Testi** in cinque lingue. Nessuna promessa su dolore, postura o
+- [ ] **Testi, blocco 1** (schermo, attrezzi, sessioni, posizioni) —
+  chiesto il 2026-12-23, in attesa. Nessuna promessa su dolore, postura o
   cura.
+- [ ] **Testi, blocco 2**: nomi e «come si fa» dei 27 esercizi, con le righe
+  del respiro.
 
 ## Ordine e vincoli (Coordinatore, 2026-12-23)
 
@@ -136,7 +139,7 @@ Da verificare ancora: voce, ricordi, calendario e la scheda «Oggi».
 Da far guardare a un insegnante di pilates prima dell'accensione
 (proposta dell'agente).
 
-## Bozza delle sessioni (non approvata)
+## Le sessioni (approvate il 2026-12-23)
 
 I minuti sono un obiettivo: si arriva con le ripetizioni e i giri, da
 calcolare nel codice. Ogni esercizio sta in almeno una sessione.
@@ -153,6 +156,45 @@ calcolare nel codice. Ogni esercizio sta in almeno una sessione.
 | Band | Band | Gentle | 15 | Roll-down with band · Seated row · Leg press with band · Single leg circles · Shoulder bridge · Spine stretch forward |
 | Reformer basics | Reformer | Gentle | 15 | Footwork · Leg circles in straps · Elephant · Running |
 | Reformer full | Reformer | Moderate | 20 | Footwork · Leg circles in straps · Elephant · Knee stretch · Long stretch · Running |
+
+## Testi, blocco 1 (non approvato)
+
+| EN | IT | DE | FR | ES |
+|---|---|---|---|---|
+| Pilates | Pilates | Pilates | Pilates | Pilates |
+| Mat | Tappetino | Matte | Tapis | Esterilla |
+| Ring | Anello | Ring | Anneau | Aro |
+| Small ball | Palla piccola | Kleiner Ball | Petit ballon | Pelota pequeña |
+| Band | Elastico | Band | Élastique | Banda elástica |
+| Reformer | Reformer | Reformer | Reformer | Reformer |
+| You need | Ti serve | Du brauchst | Il te faut | Necesitas |
+| How many | Quante | Wie viele | Combien | Cuántas |
+| {count} slow reps | {count} ripetizioni lente | {count} langsame Wiederholungen | {count} répétitions lentes | {count} repeticiones lentas |
+| Start when ready | Inizia quando vuoi | Starte, wenn du bereit bist | Commence quand tu veux | Empieza cuando quieras |
+| Skip this exercise | Salta questo esercizio | Diese Übung überspringen | Passer cet exercice | Omitir este ejercicio |
+| Previous | Precedente | Vorherige | Précédent | Anterior |
+| Session done | Sessione finita | Einheit geschafft | Séance terminée | Sesión terminada |
+| Reps follow the figure. Pause if you need more time. | Le ripetizioni seguono la figura. Metti in pausa se ti serve più tempo. | Die Wiederholungen folgen der Figur. Mach Pause, wenn du mehr Zeit brauchst. | Les répétitions suivent la figure. Mets en pause s'il te faut plus de temps. | Las repeticiones siguen a la figura. Pausa si necesitas más tiempo. |
+| First steps | Primi passi | Erste Schritte | Premiers pas | Primeros pasos |
+| Core | Core | Rumpf | Abdos | Core |
+| Strong core | Core intenso | Starker Rumpf | Abdos intenses | Core intenso |
+| Legs and glutes | Gambe e glutei | Beine und Gesäß | Jambes et fessiers | Piernas y glúteos |
+| Reformer basics | Reformer, le basi | Reformer: Grundlagen | Reformer : les bases | Reformer: lo básico |
+| Full reformer | Reformer completo | Reformer komplett | Reformer complet | Reformer completo |
+| On your back | Sulla schiena | In Rückenlage | Sur le dos | Boca arriba |
+| On your side | Sul fianco | In Seitenlage | Sur le côté | De lado |
+| On your front | A pancia in giù | In Bauchlage | Sur le ventre | Boca abajo |
+| Sitting | Da seduti | Im Sitzen | En position assise | En posición sentada |
+| Kneeling | In ginocchio | Im Knien | À genoux | De rodillas |
+| In a plank | In plank | Im Stütz | En planche | En plancha |
+
+Nelle sessioni, «Ball» usa il testo «Small ball» e «Reformer full» diventa
+«Full reformer». Riusati, già tradotti nell'app: Breathe in, Breathe out (al
+posto di Inhale ed Exhale dello schizzo, col cerchio di
+`stretch/BreathCircle.tsx`), Next, Pause, Resume, Close, Position, Standing,
+Level, Gentle, Moderate, Intense, Legs, Glutes, Full body, Exercises, Reps,
+Time, Avg heart rate, Save, Discard, What do you have?, {done} of {total},
+{minutes} min, How to.
 
 ## File toccati
 

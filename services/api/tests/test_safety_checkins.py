@@ -23,6 +23,7 @@ from test_drawings import (
     signed_up,
     wall,  # noqa: F401
 )
+from test_message_lives import card
 from test_push import FakeExpo, push_on, put_token
 
 from shaperoute_api import live_shares, safety_checkins
@@ -2226,7 +2227,8 @@ def warning_sent(database: Database, live: str) -> bool:  # noqa: F811
             (live,),
         ).fetchone()
     assert row is not None
-    return row["alert_chat_at"] is not None and row["alert_sent_at"] is not None
+    # All sent; an expired share goes in no chat, so none written.
+    return row["alert_chat_at"] is None and row["alert_sent_at"] is not None
 
 
 def sent_after_the_end(
@@ -2530,7 +2532,9 @@ def test_i_m_ok_while_the_warning_leaves_after_the_end(
     real = safety_checkins.SafetyCheckins._alert
 
     def alert(self: Any, row: Any, now: datetime) -> bool:
-        # «I'm OK» lands after the round read the check-in as asked.
+        # «I'm OK» lands after the round read the check-in as asked. In
+        # turn, not at once: the order is proven, not the share's lock that
+        # keeps two processes apart (both take it FOR UPDATE).
         answer = app.post(f"/me/live-shares/{live}/checkin/ok", json={}, headers=ada)
         assert answer.status_code == 200, answer.text
         return bool(real(self, row, now))
@@ -2541,3 +2545,118 @@ def test_i_m_ok_while_the_warning_leaves_after_the_end(
     assert checkin(app, ada, live)["state"] == "ended"
     assert told(expo, "bob") == []
     assert points_kept(database, live) == 0
+
+
+def kinds(expo: FakeExpo, name: str) -> list[str]:
+    return [m["data"]["kind"] for m in told(expo, name)]
+
+
+def test_finished_in_the_grace_ends_the_check_in(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+) -> None:
+    # Review of #2398's delta (A): who arrived is not asked, nor warned.
+    ada, bob, live = out(app, wall)
+    walking(app, ada, live, wall, BACK_BY - MINUTE)
+    with database.connect() as conn:
+        conn.execute(
+            "UPDATE live_shares SET expires_at = %s WHERE id = %s", (BACK_BY, live)
+        )
+    asked = kinds(expo, "ada").count("safety_check")
+    wall.t = BACK_BY + 3 * MINUTE
+    at(app, ada, live, wall, HOME, state="finished")
+    for _ in range(3):
+        turn(app, database, wall)
+        wall.t += ANSWER_WITHIN
+    assert checkin(app, ada, live)["state"] == "ended"
+    assert kinds(expo, "ada").count("safety_check") == asked
+    assert app.delete(f"/me/live-shares/{live}/checkin", headers=ada).status_code == 204
+    assert told(expo, "bob") == []
+    sweep(database, wall)
+    assert points_kept(database, live) == 0
+
+
+def test_finished_after_the_question_in_the_grace_warns_nobody(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+) -> None:
+    ada, bob, live = asked_after_the_end(app, database, wall)
+    at(app, ada, live, wall, HOME, state="finished")
+    for _ in range(3):
+        wall.t += ANSWER_WITHIN
+        turn(app, database, wall)
+    assert checkin(app, ada, live)["state"] == "ended"
+    ok = app.post(f"/me/live-shares/{live}/checkin/ok", json={}, headers=ada)
+    assert ok.status_code == 200, ok.text
+    assert told(expo, "bob") == []
+    sweep(database, wall)
+    assert points_kept(database, live) == 0
+
+
+def test_i_ve_arrived_in_the_grace(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+) -> None:
+    ada, bob, live = asked_after_the_end(app, database, wall)
+    assert app.delete(f"/me/live-shares/{live}/checkin", headers=ada).status_code == 204
+    assert checkin(app, ada, live)["state"] == "ended"
+    assert sent_after_the_end(app, ada, live, wall).status_code == 410
+    wall.t += ANSWER_WITHIN
+    turn(app, database, wall)
+    assert told(expo, "bob") == []
+    sweep(database, wall)
+    assert points_kept(database, live) == 0
+
+
+def test_in_the_grace_the_card_the_lives_and_the_map_say_it_ended(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    ada, bob, live = out(app, wall)
+    cleo, dan, _ = for_followers_and_sent(app, database, wall, ada, live)
+    chose = app.put("/me/live-map", json={"audience": "followers"}, headers=ada)
+    assert chose.status_code == 200, chose.text
+    assert app.put(f"/me/live-shares/{live}/map", headers=ada).status_code == 204
+    wall.t = expire_soon(database, live, wall) + MINUTE
+    answer = sent_after_the_end(app, ada, live, wall)
+    assert answer.status_code == 200 and answer.json()["status"] == "live"
+    shown = card(app, dan, ada)
+    assert shown["status"] == "expired"
+    assert shown["distance_m"] is None and shown["updated_at"] is None
+    row = app.get("/lives", headers=cleo)
+    assert row.status_code == 200, row.text
+    going = [i for i in row.json()["lives"] if i["share_id"] == live]
+    assert all(i["state"] != "live" and i["distance_m"] is None for i in going)
+    world = {"south": -80, "west": -170, "north": 80, "east": 170}
+    dots = app.get("/live-map", params=world, headers=cleo)
+    assert dots.status_code == 200, dots.text
+    assert dots.json()["dots"] == []
+
+
+def test_a_share_without_a_check_in_keeps_its_first_points(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Review of #2398's delta (G): before the end, as on main: the first
+    # point hides the start on the Live map, the new ones go.
+    ada = person(app, "ada")
+    live = share(app, ada)
+    at(app, ada, live, wall, HOME)
+    wall.t += MINUTE
+    at(app, ada, live, wall, (HOME[0] + STEP, HOME[1]))
+    monkeypatch.setattr(live_shares, "MAX_POINTS", 2)
+    wall.t += MINUTE
+    assert sent_after_the_end(app, ada, live, wall).status_code == 200
+    assert points_kept(database, live) == 2
+    seen = app.get(f"/live-shares/{live}", headers=ada).json()
+    assert seen["points"][0][:2] == list(HOME)
+    assert seen["points"][-1][:2] == [HOME[0] + STEP, HOME[1]]

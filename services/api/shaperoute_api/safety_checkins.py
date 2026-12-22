@@ -1304,16 +1304,10 @@ class SafetyCheckins:
         user = UserBody.model_validate(owner)
         time = _reason_time(row)
         sent = True
-        if people and row["alert_chat_at"] is None and self._expired(share_id, now):
-            # Part A3b: an expired share goes in no chat (it would read
-            # «expired» there); the push and the letter carry the warning.
-            with self.database.connect() as conn:
-                conn.execute(
-                    "UPDATE safety_checkins SET alert_chat_at = %s"
-                    " WHERE share_id = %s",
-                    (now, share_id),
-                )
-        elif people and row["alert_chat_at"] is None:
+        # Part A3b: an expired share goes in no chat (it would read
+        # «expired» there); the push and the letter carry the warning, and
+        # `alert_chat_at` stays empty: it says a chat was written (_tell_ok).
+        if people and row["alert_chat_at"] is None and not self._expired(share_id, now):
             # In the chat too, where the conversation is open: skipped
             # where not, as «Send in MuW» skips.
             try:
@@ -1470,16 +1464,24 @@ class SafetyCheckins:
         return False
 
     def _tell_ok(self, row: DictRow, now: datetime) -> None:
-        """The contacts of a check-in that warned them: the owner is OK."""
+        """The contacts of a check-in that warned them: the owner is OK. Only
+        those the warning reached, by its push or its chat: no «… is OK» for
+        a warning that never left (review of #2398's delta, A)."""
         with self.database.connect() as conn:
             share = conn.execute(
-                "SELECT user_id, activity FROM live_shares WHERE id = %s",
+                "SELECT s.user_id, s.activity, c.alert_chat_at FROM live_shares s"
+                " JOIN safety_checkins c ON c.share_id = s.id WHERE s.id = %s",
                 (row["share_id"],),
             ).fetchone()
             if share is None:
                 return
             full = {**row, "user_id": share["user_id"]}
-            people = _people_to_tell(conn, full)
+            chat = share["alert_chat_at"] is not None
+            people = [
+                p
+                for p in _people_to_tell(conn, full)
+                if chat or p["told_at"] is not None
+            ]
         # The letter is the round's (_mail_ok): kept in the database, not in
         # memory, so a restart does not lose it.
         time = clock_text(now, row["utc_offset_min"])
@@ -1601,8 +1603,14 @@ def _warning_over(share: Any, alerted_at: datetime, now: datetime) -> bool:
 
 def _late_and_expired(row: Any, now: datetime) -> bool:
     """A share that expired (neither stopped nor finished by its owner)
-    with the back-by time passed: as late as any, not an end."""
-    return _status(row, now) == "expired" and now >= row["back_by"]
+    with the back-by time passed: as late as any, not an end. One finished
+    after its end (_status says «expired» first) is an end: who arrived is
+    not asked «Are you OK?» (review of #2398's delta, A)."""
+    return (
+        _status(row, now) == "expired"
+        and row["finished_at"] is None
+        and now >= row["back_by"]
+    )
 
 
 def _late_all_clear(row: DictRow, now: datetime) -> bool:

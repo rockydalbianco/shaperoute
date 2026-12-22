@@ -104,9 +104,10 @@ CHECKIN_GRACE = timedelta(minutes=15)
 _GRACE_SQL = f"interval '{int(CHECKIN_GRACE.total_seconds())} seconds'"
 MAX_SHARES_PER_DAY = 20
 MAX_POINTS_PER_UPDATE = 200
-# A day at one point every 5 s is 17 280. Past it the oldest go, not the
-# newest: the contacts a safety check-in warned keep the share another day
-# (CONTACTS_WINDOW) and must see where the person is now.
+# A day at one point every 5 s is 17 280. Past it the new points go before
+# the share's end (the first one hides the start on the Live map), the
+# oldest after it: the contacts a safety check-in warned keep the share
+# another day (CONTACTS_WINDOW) and must see where the person is now.
 MAX_POINTS = 20_000
 POINTS_PER_PAGE = 2_000
 # A page asks every 10 s: a family of viewers stays far below.
@@ -422,7 +423,10 @@ def insert_share(
         for r in conn.execute(
             "SELECT s.id FROM live_shares s WHERE s.user_id = %s"
             " AND s.stopped_at IS NULL AND s.finished_at IS NULL"
-            f" AND greatest(s.expires_at, {phone_until_sql('s.id')}) > %s",
+            f" AND greatest(s.expires_at, {phone_until_sql('s.id')}) > %s"
+            # The share first, then its points, as update() takes them: never
+            # each waiting for the other.
+            " ORDER BY s.id FOR UPDATE OF s",
             (user_id, now),
         ).fetchall()
     ]
@@ -570,7 +574,8 @@ class LiveShares:
         choice of 2026-12-22): only they see them, and the answer says
         `live` so the phone keeps sending. One whose check-in has not warned
         yet, CHECKIN_GRACE past its end, seen by nobody (phone_until_sql).
-        Past MAX_POINTS the oldest points go."""
+        Past MAX_POINTS the new points go, after the share's end the
+        oldest."""
         now = self.now()
         with self.database.connect() as conn:
             row = self._owned(conn, user_id, share_id)
@@ -589,9 +594,14 @@ class LiveShares:
             ).fetchone()
             assert kept is not None
             ahead = now + LIVE_CLOCK_AHEAD
+            # Before the share's end, past MAX_POINTS the new points go: the
+            # first stays, the Live map hides the start with it. After it
+            # (a safety check-in keeps the share), the oldest go instead.
+            past_end = now >= row["expires_at"]
+            room = len(body.points) if past_end else max(0, MAX_POINTS - kept["n"])
             points = [
                 p if p.at <= ahead else p.model_copy(update={"at": now})
-                for p in body.points
+                for p in body.points[:room]
             ]
             if points:
                 with conn.cursor() as cur:
@@ -602,7 +612,7 @@ class LiveShares:
                         [(row["id"], p.lat, p.lon, p.at, now) for p in points],
                     )
                 over = kept["n"] + len(points) - MAX_POINTS
-                if over > 0:
+                if past_end and over > 0:
                     conn.execute(
                         "DELETE FROM live_share_points WHERE id IN (SELECT id"
                         " FROM live_share_points WHERE share_id = %s"

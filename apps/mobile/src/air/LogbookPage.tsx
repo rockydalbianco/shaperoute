@@ -28,6 +28,8 @@ import type { Units } from "../units/units";
 import { TOP_TAKEOFFS } from "./logbook";
 import type { BeforeMuw } from "./logbookBefore";
 import { LogbookBeforeSheet } from "./LogbookBeforeSheet";
+import { type NotesShelf, phoneNotesShelf } from "./flightNotes";
+import { FLIGHT_NOTE_ON } from "./flightNotesSwitch";
 import {
   beforeLine,
   beforeSumsLine,
@@ -49,6 +51,9 @@ type Props = {
   /** Writes or removes the flights before MuW (TASK-645); null hides
    * «Before MuW» (its switch off). */
   onSaveBefore?: ((before: BeforeMuw | null) => void) | null;
+  /** The flight notes' file (TASK-659): with a note in it, a line over
+   * «Export CSV» says the notes are in the file. Null with the switch off. */
+  notesShelf?: NotesShelf | null;
   onClose: () => void;
 };
 
@@ -65,6 +70,7 @@ export function LogbookPage({
   onShown,
   onExport,
   onSaveBefore = null,
+  notesShelf = FLIGHT_NOTE_ON ? phoneNotesShelf : null,
   onClose,
 }: Props) {
   return (
@@ -82,6 +88,7 @@ export function LogbookPage({
             onShown={onShown}
             onExport={onExport}
             onSaveBefore={onSaveBefore}
+            notesShelf={notesShelf}
             onClose={onClose}
           />
         )}
@@ -129,6 +136,7 @@ function Page({
   onShown,
   onExport,
   onSaveBefore,
+  notesShelf = null,
   onClose,
 }: Omit<Props, "visible">) {
   const insets = useSafeAreaInsets();
@@ -137,6 +145,11 @@ function Page({
   // «Export CSV» under way, and what came of the last one.
   const [exporting, setExporting] = useState(false);
   const [exported, setExported] = useState<ExportOutcome | null>(null);
+  // Whoever gets the file reads the notes (TASK-659, the Coordinatore's
+  // condition b): said when there is one. Read as the page opens.
+  const [withNotes] = useState(
+    () => notesShelf !== null && Object.keys(notesShelf.load()).length > 0,
+  );
 
   async function exportCsv() {
     setExporting(true);
@@ -305,6 +318,11 @@ function Page({
       {exported !== null && exported !== "shared" && (
         <Text style={[styles.muted, styles.center]} testID="logbook-export-failed">
           {t("Not available")}
+        </Text>
+      )}
+      {!empty && withNotes && (
+        <Text style={[styles.muted, styles.center]} testID="logbook-export-notes">
+          {t("Your flight notes are in the file.")}
         </Text>
       )}
       {!empty && (

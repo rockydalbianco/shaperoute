@@ -52,13 +52,16 @@ corsa.
    lo stile della scelta 5 prende il posto di quello «pieno» di TASK-634 B.
    Lo yoga è compreso: detto all'utente nella stessa domanda, nessuna
    obiezione.
+8. **I 27 esercizi** (2026-12-23, «Sì, approvo»): l'elenco qui sotto, 12
+   sul tappetino e 15 con gli attrezzi.
 
 ## Domande aperte (una per volta, con la proposta)
 
-- [ ] **Gli esercizi** — elenco chiesto il 2026-12-23, in attesa (bozza
-  sotto).
-- [ ] **Lo schermo**: cosa si vede durante l'esercizio (tempo, ripetizioni,
-  respiro). Proposta da preparare con uno schizzo.
+- [ ] **Lo schermo** — schizzo del 2026-12-23, in attesa:
+  `out/TASK-676/schizzo-schermo.html` (checkout principale). Prepararsi
+  (attrezzo, posizione, quante), durante (figura, ripetizioni grandi che
+  seguono la figura, respiro, prossimo esercizio), alla fine (tempo,
+  esercizi, ripetizioni, battito se c'è). I testi inglesi sono una bozza.
 - [ ] **Sessioni**: obiettivi, livelli e durate; i corsi a giorni dopo.
 - [ ] **Testi** in cinque lingue. Nessuna promessa su dolore, postura o
   cura.
@@ -108,7 +111,7 @@ approvata.
 
 Da verificare ancora: voce, ricordi, calendario e la scheda «Oggi».
 
-## Bozza degli esercizi (non approvata)
+## Gli esercizi (approvati il 2026-12-23)
 
 27 in tutto, nomi in inglese; ognuno va disegnato nello stile scelto.
 

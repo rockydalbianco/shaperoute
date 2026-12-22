@@ -441,6 +441,25 @@ contratto della tessera dei messaggi non ha la sorgente `prevention`),
 privacy P4 (PR sua a «privacy tuo»), limite sul PUT. Poi: dopo «#2421 in
 main» un merge di main → CI → «pronta»; mai vista su un dispositivo.
 
+**D, da chiudere prima dell'accensione (Coordinatore, 2026-12-24)**:
+1. *Post di «Prevenzione» mandato in un messaggio.* Oggi: il server
+   (`messages.py`) mette `source` solo per piano, routine e ricetta; per
+   questo post la tessera arriva senza sorgente, senza nome, senza linea:
+   chi lo riceve — app nuova o vecchia — vede una tessera quasi vuota,
+   solo «by {user}», come una corsa senza titolo e senza disegno; aprendola
+   l'app nuova mostra il post giusto, la vecchia no (non lo legge). E in
+   `feed/PostActions.tsx` «Share» oggi si mostra anche su questo post.
+   **Proposta**: in #2490, prima dell'accensione, «Share» non si mostra sul
+   post di «Prevenzione» (una condizione in `PostActions.tsx`, come per i
+   post di sole foto e le notti di sonno; file da chiedere a turno), con la
+   sua prova. Aggiungere la sorgente al contratto dei messaggi è un lavoro
+   di server a parte, solo se l'utente vuole poterlo mandare.
+2. *Chi salta un esercizio.* Oggi con uno «Skip» non compare nessuna
+   schermata «Routine done»: si torna alla pagina, la zona dice «Fatta
+   oggi», niente spiega che manca il post. Va tenuto così (positivo,
+   nessun «non puoi pubblicare»), e mostrato all'utente nelle foto prima
+   dell'accensione: una routine intera e una con uno «Skip».
+
 **D — note dalla revisione di C, da fare lì**: (1) una chiave di esercizio
 che l'app non conosce si disegna senza cadere (nome di riserva), con una
 prova; (2) il PUT non ha limite di frequenza: valutare se serve; (3) prove

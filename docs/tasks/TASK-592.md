@@ -264,6 +264,11 @@ previsioni 6–10 di TASK-592 così come sono?». Restano da approvare i testi
     gruppo che c'è già (TASK-309), da un percorso disegnato. Oggi il
     server accetta un'uscita senza percorso solo dentro un gruppo
     (`GroupOutingRequest.group_id`): E4 ha quindi una parte sul server.
+25. **Chi è invitato vede sempre l'uscita** — «Sì, la vede sempre»
+    (2026-12-22T21:10Z), alla domanda: chi inviti vede sempre l'uscita,
+    anche se non ti segue? Precisa la scelta 23: l'uscita la vedono i
+    follower e in più la persona invitata. In chat arriva una scheda da
+    toccare, come per una live: oggi un'uscita non ha un link.
 
 ### Gli orari dei turni dell'utente (UTC)
 
@@ -1138,6 +1143,9 @@ vale per uno sport di cui il server non ha il nome.
 
 - 2026-12-22T20:47Z: **scelta 24** (vedi sopra): l'uscita di «Invite» è senza
   percorso.
+
+- 2026-12-22T21:10Z: **scelta 25** (vedi sopra): chi è invitato vede sempre
+  l'uscita, anche se non segue chi invita.
 
 ## Esito
 

@@ -247,6 +247,29 @@ L'hockey, chiesto insieme, è **TASK-692** (numero dal Coordinatore il
   `match/MatchesPage.tsx`, `account/phoneOwners.ts`, `i18n/` (quattro
   lingue).
 
+**Testi di A1**, approvati dall'utente nelle cinque lingue: «Sì, approvo»
+(2026-12-23). «Goalkeeper», «Football@@sport», «Five-a-side» e «Move up /
+down / left / right» ci sono già e si riusano. Le ultime tre righe le legge
+VoiceOver.
+
+| en | it | de | fr | es |
+|---|---|---|---|---|
+| Lineup | Formazione | Aufstellung | Composition | Alineación |
+| Formation | Modulo | Formation | Système | Sistema |
+| Squad | Rosa | Kader | Effectif | Plantilla |
+| On the pitch | In campo | Auf dem Platz | Sur le terrain | En el campo |
+| Bench | Panchina | Bank | Banc | Banquillo |
+| Nickname | Soprannome | Spitzname | Surnom | Apodo |
+| No. {number} | N. {number} | Nr. {number} | N° {number} | N.º {number} |
+| Bring on | Entra | Einwechseln | Faire entrer | Entra |
+| Reset positions | Rimetti in ordine | Positionen zurücksetzen | Replacer les joueurs | Recolocar |
+| Drag a player, or tap one and then tap a spot. | Trascina un giocatore, o toccalo e poi tocca dove metterlo. | Zieh einen Spieler, oder tippe ihn an und dann auf eine Stelle. | Fais glisser un joueur, ou touche-le puis touche un endroit. | Arrastra a un jugador, o tócalo y luego toca un punto. |
+| First tap who goes off. | Prima tocca chi esce. | Tippe zuerst an, wer rausgeht. | Touche d'abord celui qui sort. | Toca primero a quien sale. |
+| Your lineup stays on this phone. | La formazione resta su questo telefono. | Deine Aufstellung bleibt auf diesem Handy. | Ta composition reste sur ce téléphone. | Tu alineación se queda en este teléfono. |
+| Swap with {name} | Scambia con {name} | Mit {name} tauschen | Échanger avec {name} | Intercambiar con {name} |
+| {a} and {b} swapped | Scambiati {a} e {b} | {a} und {b} getauscht | {a} et {b} échangés | {a} y {b} intercambiados |
+| {a} on, {b} off | Entra {a}, esce {b} | {a} rein, {b} raus | {a} entre, {b} sort | Entra {a}, sale {b} |
+
 ## Le parti (scelta 8, 2026-12-07)
 
 Nessuna è partita. Ognuna aspetta il sì dell'utente e un posto in coda,

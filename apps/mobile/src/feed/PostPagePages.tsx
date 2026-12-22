@@ -50,9 +50,11 @@ type Props = {
  * user's «aggiungi lo swipe anche dalla pagina del post», 2026-12-23): the
  * pages «Feed» shows in its card, the photos and the map, in the same
  * order, a whole width each, to swipe sideways there; over them which of
- * how many, under them a dot each. A tap on a photo opens the post on the
- * whole screen (`PostViewer`) on that photo; a tap on the map opens it on
- * the map as before. Two taps are the super like on either.
+ * how many, under them a dot each. A tap on a page, a photo or the map,
+ * opens the post on the whole screen (`PostViewer`) on that page (the
+ * user's «anche la mappa apre il visore», 2026-12-23); there a tap on the
+ * map opens it on the map, with «Start» and «Export GPX». Two taps are the
+ * super like on either.
  *
  * The photos are the ones of the post the page was opened with, read with
  * the member's token as in «Feed»: nothing is asked again, and nobody sees
@@ -101,7 +103,28 @@ export function PostPagePages({ post, width, title, map, onMap, onSuperLike }: P
       ? []
       : pages.flatMap((item): PostViewerPage[] => {
           if (item.kind === "drawing") {
-            return [{ kind: "activity", node: map }];
+            return [
+              {
+                kind: "activity",
+                node: (
+                  <ViewerMap
+                    map={map}
+                    title={title}
+                    onSuperLike={onSuperLike}
+                    // The way to the route, «Start» and «Export GPX»: the
+                    // viewer goes first, as the page does (TASK-410).
+                    onMap={
+                      onMap === undefined
+                        ? undefined
+                        : () => {
+                            setViewing(null);
+                            onMap();
+                          }
+                    }
+                  />
+                ),
+              },
+            ];
           }
           const one = photos.find((photo) => photo.n === item.n);
           return one === undefined
@@ -123,7 +146,12 @@ export function PostPagePages({ post, width, title, map, onMap, onSuperLike }: P
           {pages.map((item, i) => {
             if (item.kind === "drawing") {
               return (
-                <ActivityPage key="drawing" {...{ map, onMap, title, tap, width }} />
+                <ActivityPage
+                  key="drawing"
+                  {...{ map, title, tap, width }}
+                  onMap={() => setViewing(i)}
+                  opensViewer
+                />
               );
             }
             const photo = photos.find((one) => one.n === item.n);
@@ -197,12 +225,34 @@ type ActivityProps = {
   onMap?: () => void;
   title: string;
   tap: (alone: () => void) => void;
-  width: number;
+  width?: number;
+  /** Among the pages a tap opens the post on the whole screen, not the
+   * route: no hint says otherwise. */
+  opensViewer?: boolean;
 };
+
+/** The map as a page of the viewer: a tap opens it on the map, with
+ * «Start» and «Export GPX»; two are the super like. */
+function ViewerMap({
+  map,
+  onMap,
+  title,
+  onSuperLike,
+}: Pick<ActivityProps, "map" | "onMap" | "title"> & { onSuperLike: () => void }) {
+  const tap = useDoubleTap(onSuperLike);
+  return <ActivityPage {...{ map, onMap, title, tap }} />;
+}
 
 /** The map among the pages, as the page of a post draws it alone: a tap
  * opens it on the map, two are the super like. */
-function ActivityPage({ map, onMap, title, tap, width }: ActivityProps) {
+function ActivityPage({
+  map,
+  onMap,
+  title,
+  tap,
+  width,
+  opensViewer = false,
+}: ActivityProps) {
   if (onMap === undefined) {
     // Not a button: nothing opens. Two taps are still the super like.
     return (
@@ -222,7 +272,7 @@ function ActivityPage({ map, onMap, title, tap, width }: ActivityProps) {
       onPress={() => tap(onMap)}
       accessibilityRole="button"
       accessibilityLabel={title}
-      accessibilityHint={t("Opens the route on the map")}
+      accessibilityHint={opensViewer ? undefined : t("Opens the route on the map")}
       testID="post-map"
     >
       {map}

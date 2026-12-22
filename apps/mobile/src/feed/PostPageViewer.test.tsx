@@ -40,7 +40,8 @@ jest.mock("./postViewerOn", () => ({
 
 // The page of a post with photos (TASK-671 part D): at its top the pages
 // «Feed» shows, to swipe there; a tap on a photo opens the post on the
-// whole screen on that photo; the map still opens on the map.
+// whole screen on that photo, a tap on the map on the map's page; from
+// there a tap on the map opens the route.
 
 const signedIn: AccountState = { status: "signedIn", session: session as Session };
 const signedOut: AccountState = { status: "signedOut" } as AccountState;
@@ -146,13 +147,38 @@ test("a tap on a photo opens the post on the whole screen, on that photo", async
   expect(screen.queryByTestId("post-viewer")).toBeNull();
 });
 
-test("a tap on the map still opens it on the map", async () => {
+test("a tap on the map opens the post on the whole screen, on the map", async () => {
   const onMap = jest.fn();
   await show(WITH_PHOTO, onMap);
   await fireEvent.press(screen.getByTestId("post-map"));
-  await afterTheWait();
-  expect(onMap).toHaveBeenCalledTimes(1);
+  const viewer = await screen.findByTestId("post-viewer");
+  expect(within(viewer).getByText("1/2")).toBeOnTheScreen();
+  expect(within(viewer).getByTestId("post-viewer-activity")).toBeOnTheScreen();
+  expect(within(viewer).queryByTestId("post-viewer-save")).toBeNull();
+  // Not the route: that is one tap further.
+  expect(onMap).not.toHaveBeenCalled();
+});
+
+test("in the viewer a tap on the map closes it and opens the route", async () => {
+  const onMap = jest.fn();
+  await show(WITH_PHOTO, onMap);
+  await fireEvent.press(screen.getByTestId("post-map"));
+  const viewer = await screen.findByTestId("post-viewer");
+  const map = within(viewer).getByRole("button", {
+    name: shownPost(WITH_PHOTO).title,
+  });
+  expect(map.props.accessibilityHint).toBe("Opens the route on the map");
+  await fireEvent.press(map);
+  await waitFor(() => expect(onMap).toHaveBeenCalledTimes(1));
   expect(screen.queryByTestId("post-viewer")).toBeNull();
+});
+
+test("where the map opens no route, the viewer's map is not a button", async () => {
+  await show(WITH_PHOTO);
+  await fireEvent.press(screen.getByTestId("post-map"));
+  const viewer = await screen.findByTestId("post-viewer");
+  expect(within(viewer).queryByTestId("post-map")).toBeNull();
+  expect(within(viewer).getByTestId("post-map-taps", hidden)).toBeTruthy();
 });
 
 test("two taps on a photo are the super like, and open nothing", async () => {

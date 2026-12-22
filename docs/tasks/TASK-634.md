@@ -452,6 +452,10 @@ con cinque caselle nel corpo: passo 54 + #2421 e #2403 in main; #2490 in
 main; privacy viva (#2494); foto viste dall'utente (routine intera e con
 uno «Skip», chiaro e scuro); sì dell'utente e OTA. Aperta con l'utente la
 scelta: accendere con le figure di oggi o aspettare lo stile unico (677).
+**Scelta dell'utente (2026-12-23): «Sì, figure di oggi»** — si accende con
+le figure a bastoncino di oggi, senza aspettare 677; il disegno cambia
+quando lo stile unico arriva. Vale per le figure, non è il sì
+all'accensione né all'OTA.
 
 **D, da chiudere prima dell'accensione (Coordinatore, 2026-12-23)**:
 1. *Post di «Prevenzione» mandato in un messaggio.* Oggi: il server

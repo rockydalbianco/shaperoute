@@ -750,6 +750,7 @@ lasciando le righe d'indice.
 - ADR-0488 — Il video della partita resta sul telefono (TASK-663): si registra con `expo-camera` (con audio) e si riguarda con `expo-video`, due dipendenze native approvate dall'utente; il punteggio non è nel file ma in segnalibri (momento + punteggio) tenuti accanto, mostrati sopra il video dentro MuW; i punti si possono segnare dopo; nessun video al server; tutto dietro `MATCH_FILM_ON` · 2026-12-22 · Attiva
 - ADR-0487 — La palestra condivisa come il post (TASK-669): al posto del riquadro giallo la scheda del Feed come immagine, «Post» 4:5 e «Story» 9:16 con la prima foto, e un video animato di 12 s sulla pagina del video della corsa con i dieci brani di MuW; sempre sulla tavolozza scura (`NIGHT`), colori e caratteri solo dai token; con gli esercizi nascosti solo tempo e battito; solo la palestra e solo il proprio allenamento, tutto sul telefono, niente al server; due interruttori spenti · 2026-12-22 · Accettata
 - ADR-0460, precisazione 1 (TASK-594) — L'apertura della pagina nel browser (A2b): prima chi mostra la pagina, poi `webFetch`, poi i file tenuti, e solo dopo l'app (prima i file lanciano un errore); un segno d'uscita che se ne va non riavvia nessuna pagina e lascia 2 s a chi l'ha scritto, contati dall'ora che porta; `ownChange` dice che cosa ha scritto; la porta di un riquadro è della sua pagina (chiave a 128 bit e `MessagePort`), i link non caricano nel riquadro; un deposito muto dopo 10 s apre la pagina con file solo per la visita; ingresso `index.web.ts` con `"main": "./index"`; nessuno script `web` né sezione `web` nel config, perché spostano l'impronta nativa
+- ADR-0490 — La domanda per chi chiede di entrare in un gruppo Request (TASK-656): `groups.join_question` (≤ 120, una riga) e `group_requests.answer` (≤ 200, una riga), migrazione 0133 additiva; risposta obbligatoria dall'app nuova, un'app di prima chiede senza; la leggono solo admin e co-admin in «Requests», mai nella push; vive sulla riga della richiesta e se ne va con ogni decisione, col gruppo e con l'account; la domanda passa dal filtro e da un controllo fisso contro telefoni, email, link e parole dei dati personali; modulo nuovo del server, aggancio a `groups.py` in un commit finale; spento di default · 2026-12-22 · Accettata
 
 ## Voci nuove
 
@@ -944,6 +945,68 @@ Coordinatore, e fino a quel numero #2433 resta bozza. Il delta di
 indipendente del 22 dicembre (0 bloccanti, 7 non bloccanti) è accolta
 tutta, e il file del riquadro torna al revisore prima di «pronta». Nessun server, nessuna migrazione,
 nessuna riga di privacy nuova (quella su Photon resta della parte E).
+
+## ADR-0490 — La domanda per chi chiede di entrare in un gruppo Request
+
+**Stato**: Accettata · 2026-12-22 · TASK-656. Numero dal Coordinatore
+(fork 7, 2026-12-22). Scelte di prodotto dell'utente 1–6, testi e privacy
+approvati il 2026-12-22 (`tasks/TASK-656.md`); il resto deciso dall'agente
+su delega dell'utente.
+
+**Contesto**: in un gruppo Request l'admin vede solo un nome e deve
+scrivere in privato a ognuno per capire se è del livello giusto. Lo studio
+del 2026-12-22c (item 5) lo propone; l'utente: «Sì, tutte e 5».
+
+**Decisione**:
+- **Dati** (migrazione 0133, solo additiva): `groups.join_question text
+  NULL` (al più 120 caratteri, una riga) e `group_requests.answer text
+  NULL` (al più 200, una riga). Le richieste di prima restano `NULL`.
+- **La risposta vive sulla riga della richiesta**: accetta, rifiuta,
+  ritira, invito di chi aveva chiesto, gruppo che diventa Public, gruppo
+  cancellato, account cancellato la portano via (scelta 4), senza copia.
+  Cambiare o togliere la domanda lascia le risposte in attesa.
+- **Obbligatoria** (scelta 1): «Join» (`PUT /groups/{id}/membership`) con corpo
+  `{ answer }`; con una domanda sul gruppo, corpo senza risposta → 422.
+  Senza corpo (l'app di prima) la richiesta parte senza risposta e
+  «Requests» mostra «No answer».
+- **La domanda ha una rotta sua** (`GET` e `PUT
+  /groups/{id}/join-question`; `null` o vuoto = tolta): un'app di prima
+  che modifica il gruppo con `PUT /groups/{id}` non la può cancellare, e
+  `GroupDetail` resta com'era (precisazione della parte A, PR #2443).
+- **Nessuna richiesta senza qualcuno che la decida** (revisione della parte
+  A): un gruppo che passa a Invite only, o a Public quando è pieno, cancella
+  le richieste rimaste con la loro risposta; chi ha chiesto ritira la
+  richiesta anche da un gruppo che non vede più (un blocco, un gruppo
+  nascosto da una segnalazione). La mail di «Report» su un gruppo riporta
+  la domanda.
+- **La domanda nella copia dei dati** dei membri va bene così: la può
+  leggere chiunque possa chiedere di entrare (accettato dal Coordinatore,
+  revisione della parte A).
+- **Chi la vede** (scelta 3): solo admin e co-admin, in `GET
+  /groups/{id}/requests` (`answer` per persona); mai nella push
+  `group_join_request`, mai ai membri, mai dopo l'ingresso. La domanda la
+  riceve chi può chiedere (Request, non membro) e l'admin per «Edit».
+- **Guardia** (scelta 6): domanda e risposta passano dal filtro dei testi
+  (TASK-213); la sola domanda anche da un controllo fisso, senza AI: 422 se
+  contiene un numero di telefono, un'email, un link o una parola di una
+  lista corta nelle cinque lingue; la riga sotto il campo lo dice prima.
+- **Forma del codice** (indicazione del Coordinatore): un modulo nuovo del
+  server per domanda e risposta, l'aggancio a `groups.py` in un commit
+  finale piccolo, al via del Coordinatore.
+- **App**: «Join» apre un foglio con la domanda (scelta 5); interruttore
+  nell'app, spento; la frase della privacy online prima dell'accensione.
+
+**Alternative scartate**: una tabella a parte per le risposte (andrebbe
+cancellata a mano a ogni decisione; sulla riga della richiesta lo fa già
+il codice di oggi); tenere la risposta dopo l'ingresso (un dato in più
+senza scopo); la risposta nella push (si legge sulla schermata bloccata e
+passa da Apple e Google); più domande o risposte a scelta (lo studio ne
+chiede una); un controllo con l'AI sulle domande (non deterministico).
+
+**Conseguenze**: una migrazione e un passo del server col sì dell'utente;
+un modulo nuovo e pochi ganci in `groups.py` dopo #2420, 626 B, 632 e 641;
+TASK-657 e TASK-660 vengono dopo sugli stessi file; un OTA per l'app; una
+frase nuova nel paragrafo «Groups» dell'informativa nelle cinque lingue.
 
 ## ADR-0482 — Gli allenamenti nel calendario del telefono: un calendario «MuW», a senso unico
 

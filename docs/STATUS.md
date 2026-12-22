@@ -87,6 +87,11 @@ condiviso da una giornata pubblicata che entra in classifica.
 Al massimo 5 righe per task: stato, «File toccati» occupati adesso (branch o
 PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 
+- **TASK-656 — La domanda per chi chiede di entrare in un gruppo** ·
+  ADR-0490; parte 0 (soli documenti) chiusa il 2026-12-22: sei scelte,
+  testi e privacy approvati. Prossimo: A (server, migrazione 0133, modulo
+  nuovo + aggancio a `groups.py`) al via del Coordinatore, dopo #2420, 626
+  B, 632 e 641. File: — · `tasks/TASK-656.md`
 - **TASK-630 — «My setup»: una nota fissa per esercizio della palestra** ·
   nessuna ADR (solo sul telefono, per account); parte 0 chiusa il 2026-12-21;
   A (#2392, riga in «History») in `main` 50f22f2b, spenta. Prossimo: B

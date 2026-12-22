@@ -1,10 +1,11 @@
 # TASK-629 — «Quick add»: calorie senza cibo nel diario di «Nutrition»
 
-**Stato**: In corso · parte 0 chiusa il 2026-12-21 (tre scelte e i testi
-approvati dall'utente, qui sotto); prossimo: #2329 (TASK-614) in `main`,
-poi il via del Coordinatore alla lista file della parte A
-**Fase**: 5 · **Branch**: `docs/TASK-629-part-0` (spinto senza PR, nel
-lotto del Coordinatore); il codice in `feat/TASK-629-a-quick-add`
+**Stato**: Done · 2026-12-23 · #2401 (A, `6b0655e7`) e #2452 (B,
+`a3216331`) in `main`, «Quick add» acceso; restano l'OTA (Coordinatore,
+col sì dell'utente) e la prova sul telefono (qui sotto, «Esito»)
+**Fase**: 5 · **Branch**: `docs/TASK-629-close` (spinto senza PR, nel
+lotto del Coordinatore); il codice in `feat/TASK-629-a-quick-add` e
+`feat/TASK-629-b-quick-add-on`
 **ADR**: ADR-0397, precisazione 13 (nessuna ADR nuova, confermato dal
 Coordinatore): è una parte del diario e ne segue le
 regole; le scelte tecniche sono qui sotto, «Decise dall'agente»
@@ -17,6 +18,33 @@ Nel diario di «Nutrition», dentro «Add food»: «Quick add», per scrivere
 un pasto col solo numero delle calorie (e, se si sa, i macronutrienti),
 senza cercare un cibo, senza grammi e senza creare un cibo proprio. Per
 il ristorante, la cena dagli amici, il piatto che non si pesa.
+
+## Esito
+
+- **A** (#2401, 2026-12-22): tutto il «Quick add», spento.
+- **B** (#2452, 2026-12-23): acceso col sì dell'utente («Sì, accendi») su
+  quattro foto del simulatore (`out/TASK-629/foto/` del checkout
+  principale), **non** dopo una prova sul telefono come diceva il piano:
+  quella viene dopo l'OTA. Dalle foto, corretto lo spazio tra le
+  etichette di proteine, carboidrati e grassi e i loro campi.
+- Trovato con le foto, in tutta l'app: un bottone spento non sembra
+  spento, perché `Tap` copre l'opacità dello stile. Lo fa TASK-675.
+
+**Resta**
+1. L'OTA, dal Coordinatore, col sì dell'utente.
+2. La prova sul telefono, dopo l'OTA (in italiano):
+   - «Alimentazione», un pasto di oggi, «Aggiungi cibo» → «Aggiunta
+     rapida» sotto la ricerca; nome «Pizza al ristorante», 850 kcal,
+     «Aggiungi»: la riga è il nome con 850 kcal, senza grammi, e il
+     totale del pasto sale di 850;
+   - tocca la riga: il modulo si riapre coi numeri; scrivi anche
+     proteine, carboidrati e grassi, «Salva»: ora contano nelle barre;
+   - un altro senza nome, con le sole calorie: la riga dice «Aggiunta
+     rapida»; toccala e «Togli»: sparisce;
+   - di nuovo «Aggiungi cibo»: nei «Recenti» c'è «Pizza al ristorante»
+     coi suoi numeri, e non quello senza nome;
+   - il giorno dopo, sullo stesso pasto vuoto, «Come ieri»: copia anche
+     la pizza.
 
 ## Da dove viene
 
@@ -75,8 +103,8 @@ Solo calorie: aggiungere un numero senza cibo»), scelta dall'utente il
 2. Limiti di un «Quick add» (diversi da quelli per 100 g di un cibo):
    calorie intere da 1 a 5000 kcal; proteine, carboidrati e grassi interi
    da 0 a 500 g; nome facoltativo fino a 60 caratteri (`FOOD_NAME_MAX`).
-   Senza nome si tiene `null` e si mostra «Quick add» nella lingua
-   dell'app. La lettura sta in `quickAdd.ts`, chiamata da `foodFrom` per
+   Senza nome si tiene `""` (nel codice non è `null`: `Food.name` è una
+   stringa) e si mostra «Quick add» nella lingua dell'app. La lettura sta in `quickAdd.ts`, chiamata da `foodFrom` per
    `source: "quick"`.
 3. La `key` è `quick:` più il nome in minuscolo con gli spazi ridotti
    (`quick:pizza al ristorante`): due «Quick add» con lo stesso nome sono
@@ -154,38 +182,43 @@ apps/mobile/src/nutrition/QuickAddForm.test.tsx  (nuovo)
 apps/mobile/src/nutrition/foods.ts               (source "quick")
 apps/mobile/src/nutrition/foods.test.ts
 apps/mobile/src/nutrition/AddFoodSheet.tsx       (la voce, solo dal diario)
-apps/mobile/src/nutrition/AddFoodSheet.test.tsx
 apps/mobile/src/nutrition/MealCard.tsx           (la riga senza grammi)
 apps/mobile/src/nutrition/DiaryView.tsx          (apre il modulo, tocco sulla riga)
 apps/mobile/src/nutrition/DiaryView.test.tsx
 apps/mobile/src/nutrition/recentPortions.ts      (614: salta i senza nome)
 apps/mobile/src/nutrition/recentPortions.test.ts
+apps/mobile/src/nutrition/foodNames.ts           (il nome di uno senza nome)
+apps/mobile/src/nutrition/foodNames.test.ts
+apps/mobile/src/nutrition/RecentFoods.tsx        (il recente senza grammi)
+apps/mobile/src/nutrition/RecentFoods.test.tsx
 apps/mobile/src/i18n/it.ts, de.ts, fr.ts, es.ts  (al turno i18n del Coordinatore)
 ```
 
 ### B — Accensione
 
-Dopo la prova dell'utente sul telefono e il suo sì.
+Era prevista dopo la prova sul telefono; l'utente ha detto sì sulle foto
+del simulatore. File: `quickAddOn.ts` (`true`), `quickAdd.test.ts`,
+`QuickAddForm.tsx` (lo spazio), `DiaryView.test.tsx` (un commento).
 
 ## Criteri di accettazione
 
-- [ ] Con l'interruttore acceso, «Add food» del diario ha «Quick add»
+- [x] Con l'interruttore acceso, «Add food» del diario ha «Quick add»
       (con «Just the calories, no food or grams»); nel piano e nelle
       ricette no. Spento, tutto è come oggi.
-- [ ] Il modulo chiede nome facoltativo, calorie (1–5000) e proteine,
+- [x] Il modulo chiede nome facoltativo, calorie (1–5000) e proteine,
       carboidrati, grassi facoltativi (0–500 g); «Add» si tocca solo con
       le calorie scritte.
-- [ ] La riga nel pasto è il nome (o «Quick add») e le kcal, senza
+- [x] La riga nel pasto è il nome (o «Quick add») e le kcal, senza
       grammi; conta nel totale del pasto, negli anelli e nel bilancio.
-- [ ] Nei macronutrienti conta solo con tutti e tre; altrimenti è
+- [x] Nei macronutrienti conta solo con tutti e tre; altrimenti è
       lasciato fuori e la pagina lo dice, come per un cibo.
-- [ ] Un tocco sulla riga riapre il modulo coi suoi numeri: «Save» li
+- [x] Un tocco sulla riga riapre il modulo coi suoi numeri: «Save» li
       cambia, «Remove» toglie la riga.
-- [ ] «Same as yesterday» lo copia; nei «Recent» c'è solo col nome, coi
+- [x] «Same as yesterday» lo copia; nei «Recent» c'è solo col nome, coi
       numeri dell'ultima volta.
-- [ ] Non diventa un cibo proprio; niente va al server; nessun file nuovo
+- [x] Non diventa un cibo proprio; niente va al server; nessun file nuovo
       sul telefono.
-- [ ] Test deterministici per `quickAdd.ts`, il modulo e i tocchi nel
+- [x] Test deterministici per `quickAdd.ts`, il modulo e i tocchi nel
       diario; `tsc` e i test dei guardiani dei testi verdi.
 
 ## Fuori scope

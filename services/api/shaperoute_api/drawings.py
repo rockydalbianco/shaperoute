@@ -79,7 +79,13 @@ from shaperoute_api.flight_takeoffs import refresh_takeoff
 from shaperoute_api.follows import apart_sql, follows_sql
 from shaperoute_api.outfit_tags import OutfitTagBody, tags_on_photos
 from shaperoute_api.push import notify_tagged, tagged_before
-from shaperoute_api.reads import EVERYTHING, INDOOR_ACTIVITIES, Reads, Shown
+from shaperoute_api.reads import (
+    EVERYTHING,
+    INDOOR_ACTIVITIES,
+    INDOOR_RUN_ACTIVITIES,
+    Reads,
+    Shown,
+)
 from shaperoute_api.recommended import preview
 from shaperoute_api.run_stats import (
     FlightSplitBody,
@@ -939,7 +945,10 @@ class Drawings:
                 # indoors (TASK-552 part B6a) its own sport; no other run
                 # without a track becomes an activity with one: an app that
                 # reads only `trackless` could not show it.
-                indoor = trackless and run["activity"] in INDOOR_ACTIVITIES
+                indoor = trackless and run["activity"] in (
+                    *INDOOR_ACTIVITIES,
+                    *INDOOR_RUN_ACTIVITIES,
+                )
                 if body.activity is not None and (
                     body.activity != "swimming"
                     if run["pool"]

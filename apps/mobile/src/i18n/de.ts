@@ -5891,6 +5891,15 @@ export const DE: Table = {
   "Delete this measurement?": "Diese Messung löschen?",
   "{value}, {change} since the first": "{value}, {change} seit der ersten",
   // end of TASK-624 B
+  // TASK-674 A: the monthly reminder of the body measurements and its card
+  // in the diary (texts approved 2026-12-23)
+  "Remind me every month": "Erinnere mich jeden Monat",
+  "A notification on the 1st of each month.": "Eine Mitteilung am 1. jedes Monats.",
+  "Your monthly check-in": "Dein Monatstermin",
+  "Open MuW when you have a minute.": "Öffne MuW, wenn du eine Minute hast.",
+  "Time for your measurements": "Zeit für deine Maße",
+  "Last time: {date}": "Letztes Mal: {date}",
+  // end of TASK-674 A
   // TASK-652 A: the weight «Trend» (approved 2026-12-22)
   "Trend {weight}": "Trend {weight}",
   "The trend smooths out day-to-day changes in water and food.":

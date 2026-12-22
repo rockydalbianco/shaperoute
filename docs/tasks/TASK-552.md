@@ -2234,6 +2234,15 @@ nuovi. Niente testi, privacy o server nuovi. **Cosa resta**: l'accensione
 dei sei sport (`MATCHES_ON`, `COURT_MATCHES_ON`) col sì dell'utente, l'OTA,
 la prova sul telefono.
 
+**J3 in main** a 6cf073c1 (2026-12-23), dopo la K (#2353, i cinque sport
+accesi, 79a722f2): con l'interruttore acceso `court_heat` è entrato anche
+nelle liste esatte di `reads.test.ts`, `readsIndoorCourt.test.ts` e
+`accounts.test.ts` (7 file in tutto, approvati dal Coordinatore); il terzo
+argomento di `says()` vale `courtOn` se non lo si passa. **Esito della parte
+J**: J1, J2, J3 e la riga privacy sono in main e accesi. Restano l'OTA che
+porta J2 e J3 sui telefoni e la prova sul telefono (basket e tennis
+all'aperto, un campo che OpenStreetMap non ha).
+
 **Cosa resta dopo**: l'accensione dei sei sport (`MATCHES_ON`,
 `COURT_MATCHES_ON`) dopo il passo del server con la migrazione (sì
 dell'utente), la riga privacy per `/courts` (come quella della B5),

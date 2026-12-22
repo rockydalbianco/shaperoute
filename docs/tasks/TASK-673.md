@@ -236,11 +236,16 @@ who.int/about/policies/publishing/copyright)
    parte dal telefono, non dal server; sullo schermo bloccato il testo
    non nomina il ciclo (per esempio «MuW · A note for you»), il
    contenuto si vede aprendo l'app. **«Sì, così»** (2026-12-23).
+8. **Blocco con Face ID o codice**: la prima versione esce senza; il
+   blocco arriva alla prossima build nativa (parte A2): chi lo accende
+   passa da Face ID o dal codice del telefono per aprire «My cycle», e
+   poi gravidanza e bambino. Serve una dipendenza nativa nuova,
+   `expo-local-authentication`: **approvata dall'utente** con questa
+   scelta. Detto all'utente: fino ad allora chi ha il telefono sbloccato
+   può aprire la sezione. **«Sì, alla prossima build»** (2026-12-23).
 
 ### Da chiedere per la parte A, una alla volta, ognuna con la proposta
 
-8. **Blocco con Face ID o codice**: non nella prima versione (nativo);
-   proposta per la prossima build.
 9. **Apple Health**: più avanti, prima in sola lettura.
 
 I testi (cinque lingue, in chiaro) e le righe di privacy si approvano
@@ -307,7 +312,7 @@ lo dà il Coordinatore (coda al 2026-12-22: 635 → 648 → 656).
 
 ## Cosa resta
 
-- Le scelte 8 e 9 della parte A, poi testi e privacy in cinque lingue.
+- La scelta 9 della parte A, poi testi e privacy in cinque lingue.
 - Prima dell'accensione di A: il fatto 6 confermato da una persona
   competente (chi: domanda all'utente).
 - I fatti da verificare 1, 2, 5 e 6, poi ADR-0491 e la lista dei file di A

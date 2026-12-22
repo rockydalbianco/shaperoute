@@ -37,13 +37,18 @@ corsa.
 
 ## Domande aperte (una per volta, con la proposta)
 
-- [ ] **Schizzo animato** — mandato il 2026-12-23, in attesa:
-  `out/TASK-676/schizzo-pilates.html` (checkout principale). Roll-up,
-  Single leg stretch e Footwork sul reformer: schiena in tre tratti che si
-  arrotola, muscolo che lavora in giallo, scia del movimento, guida del
-  respiro, carrello e molle. È SVG in una pagina, non codice dell'app: la
-  figura di oggi ha il busto rigido, quindi la parte A decide come
-  disegnarla (ADR-0147: solo viste, nessuna libreria di disegno).
+- [ ] **Schizzo animato** — il primo (`out/TASK-676/schizzo-pilates.html`)
+  non è bastato: «Ancora più ricco» (2026-12-23). Il secondo,
+  `out/TASK-676/schizzo-pilates-ricco.html` (checkout principale), mandato
+  lo stesso giorno, in attesa: stessi tre esercizi, con volumi, luci e
+  ombre, viso, mani e piedi, muscoli che si accendono, ambiente e reformer
+  completo.
+- [ ] **Come si porta nell'app** (tecnica, prima della parte A): il
+  secondo schizzo è SVG con sfumature e ritagli, che le sole viste di
+  ADR-0147 non sanno fare. Da misurare su un telefono: una libreria di
+  disegno (dipendenza nativa) oppure filmati brevi già pronti (peso
+  dell'app). Una dipendenza nuova chiede il sì dell'utente e del
+  Coordinatore.
 - [ ] **Il primo gruppo di esercizi**: quanti e quali (bozza sotto).
 - [ ] **Lo schermo**: cosa si vede durante l'esercizio (tempo, ripetizioni,
   respiro). Proposta da preparare con uno schizzo.

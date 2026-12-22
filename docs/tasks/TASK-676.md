@@ -57,15 +57,19 @@ corsa.
    obiezione.
 8. **I 27 esercizi** (2026-12-23, «Sì, approvo»): l'elenco qui sotto, 12
    sul tappetino e 15 con gli attrezzi.
+9. **Lo schermo** (2026-12-23, «Sì, va bene»):
+   `out/TASK-676/schizzo-schermo.html`. Prepararsi (attrezzo, posizione,
+   quante; si parte con un tocco), durante (figura, ripetizioni grandi,
+   respiro, prossimo esercizio), alla fine (tempo, esercizi, ripetizioni,
+   battito medio se c'è). Le ripetizioni seguono il ritmo della figura:
+   l'app non vede i movimenti, detto all'utente. I testi inglesi si
+   approvano a parte.
 
 ## Domande aperte (una per volta, con la proposta)
 
-- [ ] **Lo schermo** — schizzo del 2026-12-23, in attesa:
-  `out/TASK-676/schizzo-schermo.html` (checkout principale). Prepararsi
-  (attrezzo, posizione, quante), durante (figura, ripetizioni grandi che
-  seguono la figura, respiro, prossimo esercizio), alla fine (tempo,
-  esercizi, ripetizioni, battito se c'è). I testi inglesi sono una bozza.
-- [ ] **Sessioni**: obiettivi, livelli e durate; i corsi a giorni dopo.
+- [ ] **Le sessioni** — chiesta il 2026-12-23, in attesa (bozza sotto):
+  dieci sessioni pronte, mostrate secondo gli attrezzi che si hanno; i
+  corsi a giorni e le sessioni composte da sé dopo la prima versione.
 - [ ] **Testi** in cinque lingue. Nessuna promessa su dolore, postura o
   cura.
 
@@ -131,6 +135,24 @@ Da verificare ancora: voce, ricordi, calendario e la scheda «Oggi».
 
 Da far guardare a un insegnante di pilates prima dell'accensione
 (proposta dell'agente).
+
+## Bozza delle sessioni (non approvata)
+
+I minuti sono un obiettivo: si arriva con le ripetizioni e i giri, da
+calcolare nel codice. Ogni esercizio sta in almeno una sessione.
+
+| Sessione | Cosa serve | Livello | Minuti | Esercizi |
+|---|---|---|---|---|
+| First steps | Mat | Gentle | 10 | Shoulder bridge · Single leg circles · Spine stretch forward · Single leg stretch · Side kick · Swimming |
+| Core | Mat | Moderate | 10 | Hundred · Roll-up · Single leg stretch · Double leg stretch · Rolling like a ball · Spine stretch forward |
+| Strong core | Mat | Intense | 15 | Hundred · Roll-up · Double leg stretch · Teaser · Side plank · Swimming · Rolling like a ball |
+| Legs and glutes | Mat | Moderate | 10 | Shoulder bridge · Single leg circles · Side kick · Swimming · Spine stretch forward |
+| Full body | Mat | Moderate | 20 | Hundred · Roll-up · Single leg circles · Rolling like a ball · Single leg stretch · Double leg stretch · Spine stretch forward · Shoulder bridge · Side kick · Swimming · Side plank |
+| Ring | Ring | Moderate | 15 | Hundred with ring · Roll-up · Bridge with ring · Side-lying ring press · Swimming · Spine stretch forward |
+| Ball | Ball | Gentle | 15 | Supported curl · Bridge with ball · Leg lowers on the ball · Side kick · Swimming · Spine stretch forward |
+| Band | Band | Gentle | 15 | Roll-down with band · Seated row · Leg press with band · Single leg circles · Shoulder bridge · Spine stretch forward |
+| Reformer basics | Reformer | Gentle | 15 | Footwork · Leg circles in straps · Elephant · Running |
+| Reformer full | Reformer | Moderate | 20 | Footwork · Leg circles in straps · Elephant · Knee stretch · Long stretch · Running |
 
 ## File toccati
 

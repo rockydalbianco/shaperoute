@@ -1,6 +1,6 @@
 # TASK-687 — Segnaposti in canoa e paddle
 
-**Stato**: Parte 0 aperta (2026-12-23): proposta e bozzetto approvati, mancano frase e testi
+**Stato**: Parte 0 aperta (2026-12-23): proposta e bozzetto approvati, mancano i testi
 **Fase**: 0 documenti · A segnaposti nell'uscita (solo JS, spenta) · B tocco lungo, tipo e nota · C foto, sì dell'utente, accensione
 **Branch**: documenti su `docs/TASK-687-part-0` · ADR-0497 · numeri dal
 Coordinatore (fork 7) · il codice parte quando lo dice il Coordinatore
@@ -109,10 +109,40 @@ accensione.
 |---|---|---|---|
 | Q1 | Il bozzetto | Sei schermate: https://claude.ai/artifact/FYR3JqKVWDQhU7aKhxWi3B (sorgenti in `out/TASK-687/canvas/` del checkout principale). Bottone giallo sopra la scheda dei numeri, a destra; foglio dal basso; lista quando la mappa manca | **Sì** (utente, 2026-12-23: «Sì, va bene») |
 | Q2 | Quanti al massimo | 200; al limite si dice di eliminarne uno, senza togliere il più vecchio di nascosto | **Sì, 200** (utente, 2026-12-23) |
-| Q3 | La frase breve: MuW non è uno strumento di navigazione né di sicurezza, un segno di pericolo non garantisce niente | «I segnaposti sono tuoi promemoria. MuW non è uno strumento di navigazione né di sicurezza: controlla sempre con i tuoi occhi.» Una volta, **dopo** il primo segno già salvato (il tocco resta uno solo), e piccola nel foglio di «pericolo» | — |
-| Q4 | I testi nelle cinque lingue, frase compresa | Dopo il bozzetto | — |
+| Q3 | La frase breve: MuW non è uno strumento di navigazione né di sicurezza, un segno di pericolo non garantisce niente | «I segnaposti sono tuoi promemoria. MuW non è uno strumento di navigazione né di sicurezza: controlla sempre con i tuoi occhi.» Una volta, **dopo** il primo segno già salvato (il tocco resta uno solo), e piccola nel foglio di «pericolo» | **Sì** (utente, 2026-12-23: «Sì, va bene») |
+| Q4 | I testi nelle cinque lingue, frase compresa | I venti qui sotto | — |
 
-I testi nel bozzetto sono provvisori: si approvano con Q3 e Q4.
+I testi nel bozzetto sono provvisori: valgono quelli qui sotto.
+
+## Testi (da approvare)
+
+| # | en | it | de | fr | es |
+|---|---|---|---|---|---|
+| T1 | Mark | Segna | Markieren | Marquer | Marcar |
+| T2 | Marked here | Segnato qui | Hier markiert | Marqué ici | Marcado aquí |
+| T3 | Choose the type now or back on shore | Scegli il tipo adesso o a riva | Wähle die Art jetzt oder am Ufer | Choisis le type maintenant ou à terre | Elige el tipo ahora o en la orilla |
+| T4 | Small beach | Spiaggetta | Kleiner Strand | Petite plage | Playita |
+| T5 | Nice spot | Bel posto | Schöner Ort | Bel endroit | Lugar bonito |
+| T6 | Swim spot | Bagno | Badestelle | Baignade | Baño |
+| T7 | Rest stop | Sosta | Pause | Pause | Parada |
+| T8 | Danger | Pericolo | Gefahr | Danger | Peligro |
+| T9 | Something else | Altro | Sonstiges | Autre | Otro |
+| T10 | Change type | Cambia tipo | Art ändern | Changer le type | Cambiar tipo |
+| T11 | In a straight line | In linea d'aria | Luftlinie | À vol d'oiseau | En línea recta |
+| T12 | Marked on {date} | Segnato il {date} | Markiert am {date} | Marqué le {date} | Marcado el {date} |
+| T13 | about {distance} | circa {distance} | etwa {distance} | environ {distance} | unos {distance} |
+| T14 | Approximate position, ±{distance} | Posizione approssimativa, ±{distance} | Ungefähre Position, ±{distance} | Position approximative, ±{distance} | Posición aproximada, ±{distance} |
+| T15 | Your marks | I tuoi segnaposti | Deine Markierungen | Tes repères | Tus marcas |
+| T16 | The map does not load without a connection. | La mappa non si carica senza rete. | Ohne Netz lädt die Karte nicht. | La carte ne se charge pas sans réseau. | El mapa no se carga sin conexión. |
+| T17 | No position yet: nothing was marked. | Posizione non ancora trovata: non ho segnato niente. | Noch keine Position: Es wurde nichts markiert. | Pas encore de position : rien n'a été marqué. | Aún no hay posición: no se ha marcado nada. |
+| T18 | You already have 200 marks: delete one to add this. | Hai già 200 segnaposti: eliminane uno per aggiungere questo. | Du hast schon 200 Markierungen: Lösche eine, um diese hinzuzufügen. | Tu as déjà 200 repères : supprimes-en un pour ajouter celui-ci. | Ya tienes 200 marcas: elimina una para añadir esta. |
+| T19 | Delete this mark? | Eliminare questo segnaposto? | Diese Markierung löschen? | Supprimer ce repère ? | ¿Eliminar esta marca? |
+| T20 | Your marks are your own reminders. MuW is not a navigation or safety device: always check with your own eyes. | I segnaposti sono tuoi promemoria. MuW non è uno strumento di navigazione né di sicurezza: controlla sempre con i tuoi occhi. | Deine Markierungen sind deine eigenen Erinnerungen. MuW ist kein Navigations- oder Sicherheitsgerät: Schau immer selbst genau hin. | Tes repères sont tes propres aide-mémoire. MuW n'est pas un instrument de navigation ni de sécurité : vérifie toujours de tes propres yeux. | Tus marcas son tus propios recordatorios. MuW no es un instrumento de navegación ni de seguridad: comprueba siempre con tus propios ojos. |
+
+Già nell'app, riusati: «Undo», «Cancel», «Done», «Delete», «Note», «Got it»,
+«Mark this place», le otto direzioni. Distanza e direzione si scrivono
+«620 m · sud-ovest»: nessuna preposizione da accordare nelle lingue.
+«Something else» e non «Other»: in spagnolo «Other» è già «Otra».
 
 ## Criteri di accettazione
 

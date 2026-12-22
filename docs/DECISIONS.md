@@ -825,6 +825,40 @@ anche agli sconosciuti della mappa; solo YouTube; la chat prima del
 video; il video senza la conferma dei 18 anni; MuW che manda il video a
 YouTube già adesso.
 
+**Precisazione (2026-12-23, parte A in `main`, #2439; deciso dall'agente su
+delega dell'utente)** — come si mostra il lettore, punti 7 e 8:
+
+- **La pagina la scriviamo noi.** La WebView riceve solo HTML costruito
+  dall'app (`liveVideo/playerHtml.ts`) con un solo riquadro, l'indirizzo
+  del lettore ufficiale ricavato dall'id; l'id passa da un'espressione
+  stretta prima di entrare nell'HTML. Nessuno script nostro nella pagina,
+  nessun dato dell'utente, nessun accesso ai file.
+- **L'identità.** YouTube chiede il Referer `https://<id dell'app>`: lo
+  diamo come indirizzo di base dell'HTML (`com.lppl1316.sgrava` su iPhone,
+  `app.getmuw.android` su Android). Twitch chiede che la pagina che lo
+  contiene abbia l'indirizzo del parametro `parent`: indirizzo di base
+  `https://getmuw.app`. Provato: senza identità YouTube dà l'errore 153.
+- **Il lettore senza cookie** (`youtube-nocookie.com`) è il predefinito:
+  va come quello standard e non lascia cookie.
+- **Il filtro degli indirizzi.** `originWhitelist` della WebView resta
+  `["*"]` e chi decide è una funzione pura e testata, `loadChoice`:
+  dentro la WebView passano solo la nostra pagina (una volta) e i
+  riquadri https dei lettori; un indirizzo di YouTube o Twitch chiesto
+  dalla pagina intera si apre **fuori** da MuW; tutto il resto non si
+  apre. Motivo: con una lista stretta la libreria apre da sola nel
+  browser ogni indirizzo fuori lista, riquadri interni compresi, e
+  confronta per prefisso. Il Coordinatore aveva chiesto la lista stretta;
+  la sua revisione indipendente ha confermato questa strada sul sorgente
+  della libreria.
+- **Twitch**: il minimo di 400 × 300 non si rispetta in punti veri sugli
+  iPhone più stretti di 400 punti (`tasks/TASK-667.md`, «Esito della
+  parte A»): è il caso previsto dalla scelta 6 dell'utente, Twitch è il
+  pulsante che apre fuori. La prova sul telefono può solo confermarlo;
+  cambiarlo è una scelta dell'utente.
+- **Esito provvisorio**: provato via rete e su WebKit del Mac; iPhone e
+  Android restano da provare, e fino ad allora questa precisazione non
+  promette altro.
+
 ## ADR-0482 — Gli allenamenti nel calendario del telefono: un calendario «MuW», a senso unico
 
 **Stato**: Accettata · 2026-12-21 · TASK-635. Numero dal Coordinatore

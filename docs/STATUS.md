@@ -91,10 +91,10 @@ Al massimo 5 righe per task: stato, «File toccati» occupati adesso (branch o
 PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 
 - **TASK-667 — La pagina Live col video esterno, i dati e la chat** ·
-  ADR-0486; parte 0 (solo documenti) chiusa il 2026-12-22: il video resta
-  su YouTube/Twitch e si guarda dentro la pagina Live, chat solo da chi ti
-  segue, video solo con la conferma 18+. Prossimo: A (prova sul telefono)
-  sulla parola dell'utente, lista file al Coordinatore. File: — · `tasks/TASK-667.md`
+  ADR-0486; parte 0 chiusa il 2026-12-22 (video su YouTube/Twitch dentro la
+  pagina Live, chat solo da chi ti segue, video solo con la conferma 18+).
+  Parte A (prova del lettore) in `main` (#2439), esito provvisorio del 12-23:
+  YouTube sì, Twitch pulsante; restano iPhone e Android. File: — · `tasks/TASK-667.md`
 - **TASK-630 — «My setup»: una nota fissa per esercizio della palestra** ·
   nessuna ADR (solo sul telefono, per account); parte 0 chiusa il 2026-12-21;
   A (#2392, riga in «History») in `main` 50f22f2b, spenta. Prossimo: B

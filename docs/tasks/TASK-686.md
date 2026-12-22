@@ -534,6 +534,23 @@ della Salute non sono state lette sulla pagina.
    tutti (tocca i cataloghi di palestra, yoga, stretching e prevenzione
    e mostra un testo di salute a tutti); un segno visibile solo a lei
    fuori dalla sezione. **«Sì, così»** (2026-12-23).
+7. **La pagina del cibo.** Una pagina «Food» dentro la sezione, in tre
+   parti. (1) **Dove le fonti concordano**: carne cruda o poco cotta,
+   fegato, latte crudo, pesce e frutti di mare crudi, pesce spada e
+   squalo, frutta e verdura da lavare; alcol: nessuna quantità è
+   indicata come sicura. (2) **Dove non concordano**: una tabella con
+   il nome di ogni fonte e la data di lettura — salumi, uova poco
+   cotte, formaggi, pesce affumicato, tonno, caffeina — e la riga
+   «segui le indicazioni del tuo Paese e di chi ti segue». (3) **Poche
+   righe fisse**: non serve mangiare per due; non è il momento di una
+   dieta; l'acido folico, l'unico integratore su cui NHS, ISS e OMS
+   concordano; il resto «si decide con chi ti segue». Nessun numero di
+   calorie e nessun obiettivo di peso. Il diario alimentare non avvisa
+   mai quando lei segna un cibo della lista. Per Germania, Francia e
+   Spagna si legge una fonte nazionale ciascuna prima dell'accensione;
+   la pagina dichiara su quali fonti si basa. Scartato: un elenco unico
+   con l'indicazione sempre più severa (diventerebbe una regola di MuW
+   e non più quella di una fonte). **«Sì, così»** (2026-12-23).
 
 ## Scelte tecniche (dell'agente, su delega; vanno in ADR-0496)
 

@@ -417,7 +417,7 @@ registro; 22–34 il calendario e le stime (32 è la frase fissa sotto);
 35–36 la riga in «Today» e l'etichetta nello storico; 37 il motivo in
 «Can I train today?».
 
-### Testi della parte A — secondo gruppo (proposta, in attesa del sì)
+### Testi della parte A — secondo gruppo (approvati dall'utente il 2026-12-23, «Sì, approvo»)
 
 Promemoria, Apple Health, blocco, spegnere e cancellare, medico, e la
 frase nativa di Face ID (riga 49, `NSFaceIDUsageDescription`).

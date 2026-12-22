@@ -5654,6 +5654,17 @@ export const FR: Table = {
   "{meal}: same as yesterday": "{meal} : comme hier",
   "{meal}: same as the day before": "{meal} : comme la veille",
   // end of TASK-614
+  // src/nutrition/DiarySendSheet.tsx (TASK-648 A)
+  "Send to my dietitian": "Envoyer à mon diététicien",
+  "Last week": "Semaine dernière",
+  Meal: "Repas",
+  "Food@@csv": "Aliment",
+  Amount: "Quantité",
+  "A CSV file with your diary, water and weight, day by day. You choose who gets it: MuW never sees it.":
+    "Un fichier CSV avec ton journal, l'eau et le poids, jour par jour. Tu choisis à qui l'envoyer : MuW ne le voit jamais.",
+  "Nothing to send: your diary is empty for these days.":
+    "Rien à envoyer : ton journal est vide pour ces jours.",
+  // end of TASK-648 A
   // TASK-552 G5: the badges of golf (the user's yes of 2026-12-16)
   "First par": "Premier par",
   "First birdie": "Premier birdie",

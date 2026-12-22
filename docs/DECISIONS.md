@@ -744,7 +744,6 @@ lasciando le righe d'indice.
 - ADR-0482 — Gli allenamenti nel calendario del telefono (TASK-635): `expo-calendar`, un calendario proprio «MuW» e solo quello, a senso unico da MuW al calendario; giorni dei piani «tutto il giorno» per tutta la durata, attività fatte con ora vera, storico intero a richiesta; mappa evento↔origine in un file per account sul telefono, nessun server; bozza fino al taglio nativo · 2026-12-21 · Accettata
 - ADR-0388, precisazione (TASK-659) — La nota del volo: al più 280 caratteri scritti dal pilota a fine volo (anche prima di «Save») o nella scheda del volo in «My activities», agganciati alla chiave del volo in un file per account sul telefono (`flight-notes.json`, `ownedKept`), mai al server né nel post (provato da un test); ottava colonna «Notes» del CSV del libretto, con l'avviso sopra «Export CSV»; interruttore spento · 2026-12-23 · Attiva
 
-
 ## Voci nuove
 
 ## ADR-0482 — Gli allenamenti nel calendario del telefono: un calendario «MuW», a senso unico

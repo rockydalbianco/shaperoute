@@ -27,6 +27,14 @@ import { stripHeights } from "./WeekStrip";
 // once. What moves is tried in CountUp.test.tsx and Ring.test.tsx.
 jest.mock("../ui/useReduceMotion", () => ({ useReduceMotion: () => true }));
 
+// «Quick add» (TASK-629) is off in the app: the tests that say so turn it on.
+let mockQuickAddOn = false;
+jest.mock("./quickAddOn", () => ({
+  get QUICK_ADD_ON() {
+    return mockQuickAddOn;
+  },
+}));
+
 jest.mock(
   "react-native-safe-area-context",
   () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
@@ -66,6 +74,7 @@ const TODAY = "2026-11-23";
 const PASTA = "usda-169737";
 
 afterEach(async () => {
+  mockQuickAddOn = false;
   await act(async () => {
     saveLanguageChoice("phone");
     forgetNutrition();
@@ -837,4 +846,125 @@ test("on a day before, it is «Same as the day before»", async () => {
   expect(same).toHaveTextContent("Same as the day before");
   await fireEvent.press(same);
   expect(loadDiaryMonth("2026-11")[YESTERDAY].dinner).toEqual([pastaFor(100)]);
+});
+
+/** A «Quick add» as the diary keeps it (TASK-629). */
+function quick(name: string, kcal: number): { food: Food; grams: number } {
+  return {
+    food: {
+      key: `quick:${name.toLowerCase()}`,
+      name,
+      kcalPer100g: kcal,
+      proteinPer100g: null,
+      carbsPer100g: null,
+      fatPer100g: null,
+      source: "quick",
+    },
+    grams: 100,
+  };
+}
+
+test("«Quick add» is not in «Add food» while it is off (TASK-629)", async () => {
+  await render(<DiaryView today={TODAY} />);
+  await fireEvent.press(screen.getByTestId("meal-lunch-add"));
+  expect(screen.getByTestId("add-food-search")).toBeOnTheScreen();
+  expect(screen.queryByTestId("add-food-quick")).toBeNull();
+});
+
+test("«Quick add» writes a plate as its calories, with no food or grams (TASK-629)", async () => {
+  mockQuickAddOn = true;
+  await render(<DiaryView today={TODAY} />);
+  await fireEvent.press(screen.getByTestId("meal-dinner-add"));
+  expect(screen.getByTestId("add-food-quick")).toHaveTextContent(
+    "Quick addJust the calories, no food or grams",
+  );
+  await fireEvent.press(screen.getByTestId("add-food-quick"));
+  expect(screen.getByRole("header", { name: "Quick add" })).toBeOnTheScreen();
+  // Nothing to add before the calories are written.
+  expect(screen.getByTestId("quick-add-confirm")).toBeDisabled();
+  await fireEvent.changeText(screen.getByTestId("quick-add-name"), "Pizza out");
+  await fireEvent.changeText(screen.getByTestId("quick-add-kcal"), "850");
+  await fireEvent.press(screen.getByTestId("quick-add-confirm"));
+
+  const dinner = within(screen.getByTestId("meal-dinner"));
+  expect(dinner.getByLabelText("Pizza out, 850 kcal")).toBeOnTheScreen();
+  expect(screen.getByTestId("meal-dinner-portion-0")).toHaveTextContent(
+    "Pizza out850 kcal",
+  );
+  expect(screen.getByLabelText("Eaten, 850 kcal")).toBeOnTheScreen();
+  expect(loadDiaryMonth("2026-11")[TODAY].dinner).toEqual([quick("Pizza out", 850)]);
+  // Not one of the user's own foods.
+  expect(loadOwnFoods().foods).toEqual([]);
+});
+
+test("a «Quick add» touched opens on its numbers: changed, counted in the macros, removed", async () => {
+  mockQuickAddOn = true;
+  await act(async () => {
+    writeDay(TODAY, withPortion(NO_MEALS, "lunch", quick("", 500)));
+  });
+  await render(<DiaryView today={TODAY} />);
+  // With no name it is «Quick add».
+  expect(screen.getByLabelText("Quick add, 500 kcal")).toBeOnTheScreen();
+  expect(screen.getByTestId("diary-macros-none")).toBeOnTheScreen();
+
+  await fireEvent.press(screen.getByTestId("meal-lunch-portion-0"));
+  expect(screen.getByTestId("quick-add-kcal")).toHaveDisplayValue("500");
+  await fireEvent.changeText(screen.getByTestId("quick-add-kcal"), "600");
+  await fireEvent.changeText(screen.getByTestId("quick-add-protein"), "30");
+  await fireEvent.changeText(screen.getByTestId("quick-add-carbs"), "70");
+  await fireEvent.changeText(screen.getByTestId("quick-add-fat"), "20");
+  await fireEvent.press(screen.getByTestId("quick-add-confirm"));
+  expect(screen.getByLabelText("Eaten, 600 kcal")).toBeOnTheScreen();
+  expect(screen.getByTestId("diary-macro-protein").props.accessibilityLabel).toMatch(
+    /^Protein, 30 g · /,
+  );
+  expect(loadDiaryMonth("2026-11")[TODAY].lunch).toHaveLength(1);
+
+  await fireEvent.press(screen.getByTestId("meal-lunch-portion-0"));
+  await fireEvent.press(screen.getByTestId("quick-add-remove"));
+  expect(screen.getByLabelText("Eaten, —")).toBeOnTheScreen();
+  expect(loadDiaryMonth("2026-11")).toEqual({});
+});
+
+test("«Quick add» after a search that found nothing starts from what was typed", async () => {
+  mockQuickAddOn = true;
+  await render(<DiaryView today={TODAY} />);
+  await fireEvent.press(screen.getByTestId("meal-lunch-add"));
+  await fireEvent.changeText(
+    screen.getByTestId("add-food-search"),
+    "Grandma's lasagne",
+  );
+  expect(screen.getByText("No food found.")).toBeOnTheScreen();
+  await fireEvent.press(screen.getByTestId("add-food-quick"));
+  expect(screen.getByTestId("quick-add-name")).toHaveDisplayValue("Grandma's lasagne");
+  // «Cancel» goes back to the search.
+  await fireEvent.press(screen.getByText("Cancel"));
+  expect(screen.getByTestId("add-food-search")).toBeOnTheScreen();
+});
+
+test("a «Quick add» with a name is among «Recent», and «Same as yesterday» copies it", async () => {
+  mockQuickAddOn = true;
+  await act(async () => {
+    writeDay(
+      YESTERDAY,
+      withPortion(
+        withPortion(NO_MEALS, "dinner", quick("Pizza out", 850)),
+        "dinner",
+        quick("", 300),
+      ),
+    );
+  });
+  await render(<DiaryView today={TODAY} />);
+  await fireEvent.press(screen.getByTestId("meal-lunch-add"));
+  expect(screen.getByLabelText("Add Pizza out, 850 kcal")).toBeOnTheScreen();
+  // One with no name is not: they would all look the same.
+  expect(screen.queryByTestId("add-food-recent-quick:")).toBeNull();
+  await fireEvent.press(screen.getByLabelText("Add Pizza out, 850 kcal"));
+  expect(loadDiaryMonth("2026-11")[TODAY].lunch).toEqual([quick("Pizza out", 850)]);
+
+  await fireEvent.press(screen.getByLabelText("Dinner: same as yesterday"));
+  expect(loadDiaryMonth("2026-11")[TODAY].dinner).toEqual([
+    quick("Pizza out", 850),
+    quick("", 300),
+  ]);
 });

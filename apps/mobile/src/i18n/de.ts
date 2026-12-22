@@ -5602,6 +5602,21 @@ export const DE: Table = {
   "Cheer sent": "Anfeuerung gesendet",
   "You can cheer again in {minutes} min": "In {minutes} Min. kannst du wieder anfeuern",
   // end of TASK-592 E1
+  // TASK-610 B2: the outings of a group that repeat
+  Repeats: "Wiederholung",
+  "Every {weekday} · {time}": "Jeden {weekday} · {time}",
+  "Every other {weekday} · {time}": "Jeden zweiten {weekday} · {time}",
+  "Only this date": "Nur dieser Termin",
+  "This and the next dates": "Dieser und alle folgenden",
+  "Which dates?": "Welche Termine?",
+  "Stop repeating": "Nicht mehr wiederholen",
+  "Stop repeating {title}? The next dates are cancelled and whoever is going is told.":
+    "{title} nicht mehr wiederholen? Die nächsten Termine werden abgesagt, und wer kommt, wird benachrichtigt.",
+  "You can have 3 repeating outings at most.":
+    "Du kannst höchstens 3 wiederkehrende Ausflüge haben.",
+  "A group can have 5 repeating outings at most.":
+    "Eine Gruppe kann höchstens 5 wiederkehrende Ausflüge haben.",
+  // end of TASK-610 B2
   // TASK-628: src/air/preflight.ts, PreflightRow.tsx, PreflightSheet.tsx
   "Pre-flight check": "Startcheck",
   "Your own list. MuW does not check your gear.":
@@ -5692,19 +5707,33 @@ export const DE: Table = {
   "No alerts while you are active. At the end you see how many cheered you on.":
     "Keine Hinweise, während du aktiv bist. Am Ende siehst du, wie viele dich angefeuert haben.",
   // end of TASK-592 E2
-  // TASK-610 B2: the outings of a group that repeat
-  Repeats: "Wiederholung",
-  "Every {weekday} · {time}": "Jeden {weekday} · {time}",
-  "Every other {weekday} · {time}": "Jeden zweiten {weekday} · {time}",
-  "Only this date": "Nur dieser Termin",
-  "This and the next dates": "Dieser und alle folgenden",
-  "Which dates?": "Welche Termine?",
-  "Stop repeating": "Nicht mehr wiederholen",
-  "Stop repeating {title}? The next dates are cancelled and whoever is going is told.":
-    "{title} nicht mehr wiederholen? Die nächsten Termine werden abgesagt, und wer kommt, wird benachrichtigt.",
-  "You can have 3 repeating outings at most.":
-    "Du kannst höchstens 3 wiederkehrende Ausflüge haben.",
-  "A group can have 5 repeating outings at most.":
-    "Eine Gruppe kann höchstens 5 wiederkehrende Ausflüge haben.",
-  // end of TASK-610 B2
+  // TASK-647
+  "On training days": "An Trainingstagen",
+  "Optional. Your own number for days with a workout or another activity; walks don't count. MuW never suggests one.":
+    "Optional. Deine eigene Zahl für Tage mit einem Training oder einer anderen Aktivität; Spaziergänge zählen nicht. MuW schlägt nie eine vor.",
+  "Training day": "Trainingstag",
+  "Mark as training day": "Als Trainingstag markieren",
+  "Mark as rest day": "Als Ruhetag markieren",
+  // end of TASK-647
+  // TASK-629: «Quick add», calories without a food in the diary (texts approved 2026-12-21)
+  "Quick add": "Schnelleintrag",
+  "Just the calories, no food or grams":
+    "Nur die Kalorien, ohne Lebensmittel und Gramm",
+  "Name (optional)": "Name (optional)",
+  "Calories (kcal)": "Kalorien (kcal)",
+  "Protein (g)": "Eiweiß (g)",
+  "Carbs (g)": "Kohlenhydrate (g)",
+  "Fat (g)": "Fett (g)",
+  "Optional. They count in protein, carbs and fat only if you write all three.":
+    "Freiwillig. Sie zählen bei Eiweiß, Kohlenhydraten und Fett nur, wenn du alle drei einträgst.",
+  "Add {name}, {kcal}": "{name} hinzufügen, {kcal}",
+  // end of TASK-629
+  // TASK-639 A: «My takeoffs», the star on a takeoff's card,
+  // src/takeoffs/MyTakeoffStar.tsx, TakeoffSheet.tsx (texts approved 2026-12-22)
+  "Add to my takeoffs": "Zu meinen Startplätzen hinzufügen",
+  "Remove from my takeoffs": "Aus meinen Startplätzen entfernen",
+  "You can keep up to 10 takeoffs.": "Du kannst bis zu 10 Startplätze behalten.",
+  "This takeoff is no longer on OpenStreetMap.":
+    "Dieser Startplatz ist nicht mehr auf OpenStreetMap.",
+  // end of TASK-639 A
 };

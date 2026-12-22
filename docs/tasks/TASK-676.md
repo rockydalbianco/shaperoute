@@ -40,6 +40,9 @@ corsa.
    lavora, scia del movimento, cerchio del respiro, sfondo pulito. La
    versione con luci, stanza e muscoli disegnati
    (`schizzo-pilates-ricco.html`) è scartata.
+   Sul reformer niente davanti al collo («sembra che sia legata al
+   collo», 2026-12-23): poggiaspalle basso e dietro il corpo, nessuna
+   corda vicino al collo.
 6. **Lo stesso stile anche altrove** (2026-12-23, «fai quello stile anche
    per steching palestra...»): stretching e palestra; l'agente legge i
    puntini come «e così via», quindi anche lo yoga. È un lavoro a parte,

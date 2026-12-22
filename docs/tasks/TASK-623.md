@@ -1,6 +1,6 @@
 # TASK-623 — Il bilanciere: dischi per lato e serie di riscaldamento
 
-**Stato**: A in main e accesa (OTA 47); B1 = #2406 pronta 8ec0a6a6 (ADR-0484, migrazione 0132), poi passo sul server col sì dell'utente; B2 dopo 633 A e 613 C; B3 accensione
+**Stato**: A in main, accesa e pubblicata (OTA 47), resta la prova sul telefono; B1 in main (#2406 d1c75b53, ADR-0484, migrazione 0132), aspetta il passo 54 del server; B2 (app) dopo TASK-613 C; poi B3 accensione
 **Fase**: 0 documenti · A app (solo JS, OTA, spenta) · B contratto + server
 **Branch**: documenti su `docs/TASK-623-part-0`; A su
 `feat/TASK-623-a-plates-per-side` · numero dal Coordinatore (fork 7),
@@ -178,3 +178,20 @@ ADR (contratto `GymSet.warmup`, chi la salta).
   Dove si riparte: dopo #2406 in `main`, passo sul server (54) col sì
   dell'utente al Coordinatore; B2 nell'ordine su `WorkoutScreen.tsx` /
   `workout.ts`: 633 A → 613 C → 623 B2 → 630 B.
+- 2026-12-23 — B1 = #2406 in `main` (d1c75b53). Sessione chiusa col sì
+  dell'utente: di TASK-613 è in `main` solo la parte A (#2397), quindi B2
+  non può partire.
+
+## Dove si riparte
+
+1. **Passo 54 del server** (migrazione 0132): lo fa il Coordinatore col sì
+   dell'utente. B2 non si accende prima: un server di prima risponde `422`
+   a un'app che manda `warmup`.
+2. **B2, app spenta**, in una sessione nuova da `origin/main`, quando
+   TASK-613 C è in `main` e il Coordinatore dà il turno su
+   `WorkoutScreen.tsx` / `workout.ts` (ordine: 613 C → 623 B2 → 630 B).
+   Lista dei file al Coordinatore prima del codice: bozza in «Piano della
+   parte B». Testi T7–T9 già approvati, i18n al turno. Volume, Coach e
+   riepilogo del post si contano sul telefono: tocca a B2 farli saltare.
+3. **B3, accensione**: foto o prova dell'utente, il suo sì, poi OTA.
+4. **Prova sul telefono di «Per side»** (parte A): la fa l'utente.

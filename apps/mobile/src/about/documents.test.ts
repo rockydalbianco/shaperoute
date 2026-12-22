@@ -152,8 +152,10 @@ describe("«Privacy» is final, approved by the user (TASK-237 D)", () => {
     // at the start of a round (TASK-552 part C2).
     // Redated for «Who was there» (TASK-612), the water in «Nutrition»
     // (TASK-611) and the heart rate of a match indoors (TASK-552 B6b).
+    // Redated for the body measurements kept on the phone (TASK-624).
+    // Redated for the phone's calendar (TASK-635).
     expect(content.privacy.updated).toMatch(
-      /^21 December 2026$|^21 dicembre 2026$|^21\. Dezember 2026$|^21 décembre 2026$|^21 de diciembre de 2026$/,
+      /^23 December 2026$|^23 dicembre 2026$|^23\. Dezember 2026$|^23 décembre 2026$|^23 de diciembre de 2026$/,
     );
   });
 
@@ -517,26 +519,26 @@ test("«Privacy» says a saved flight counts, without a name, in the history of 
   }
 });
 
-test("«Privacy» says the weigh-ins stay on the phone, with the account signed in, and go when it is deleted (TASK-489 K1)", () => {
+test("«Privacy» says the weigh-ins and the body measurements stay on the phone, with the account signed in, and go when it is deleted (TASK-489 K1, TASK-624)", () => {
   const weighIns: Record<Language, [RegExp, RegExp]> = {
     en: [
-      /your weigh-ins, your goal weight and your milestones are kept on your phone only/,
+      /your weigh-ins, your body measurements, your goal weight and your milestones are kept on your phone only/,
       /deleted from this phone when you delete the account/,
     ],
     it: [
-      /le tue pesate, il tuo peso obiettivo e le tue tappe restano solo sul tuo telefono/,
+      /le tue pesate, le tue misure del corpo, il tuo peso obiettivo e le tue tappe restano solo sul tuo telefono/,
       /si cancellano da questo telefono quando elimini l'account/,
     ],
     de: [
-      /deine Wiegungen, dein Zielgewicht und deine Etappen bleiben nur auf deinem Handy/,
+      /deine Wiegungen, deine Körpermaße, dein Zielgewicht und deine Etappen bleiben nur auf deinem Handy/,
       /von diesem Handy gelöscht, wenn du das Konto in der App löschst/,
     ],
     fr: [
-      /tes pesées, ton poids objectif et tes étapes restent uniquement sur ton téléphone/,
+      /tes pesées, tes mensurations, ton poids objectif et tes étapes restent uniquement sur ton téléphone/,
       /effacés de ce téléphone quand tu supprimes le compte/,
     ],
     es: [
-      /tus pesadas, tu peso objetivo y tus etapas se guardan solo en tu teléfono/,
+      /tus pesadas, tus medidas corporales, tu peso objetivo y tus etapas se guardan solo en tu teléfono/,
       /se borran de este teléfono cuando eliminas la cuenta/,
     ],
   };
@@ -735,5 +737,38 @@ test("«Privacy» says what the website sees of who opens it, in all five langua
     expect(text).toMatch(/^getmuw\.app /);
     expect(text).toContain("(IP)");
     expect(text).toContain("OpenFreeMap");
+  }
+});
+
+test("«Privacy» says the phone's calendar is MuW's own, written on the phone only (TASK-635)", () => {
+  const calendar: Record<Language, [RegExp, RegExp]> = {
+    en: [
+      /MuW uses only that calendar: it does not read or change your other events/,
+      /Nothing new goes to our server/,
+    ],
+    it: [
+      /MuW usa solo quel calendario: non legge e non cambia gli altri tuoi eventi/,
+      /Al nostro server non va niente di nuovo/,
+    ],
+    de: [
+      /MuW nutzt nur diesen Kalender: Deine anderen Termine liest und ändert es nicht/,
+      /An unseren Server geht nichts Neues/,
+    ],
+    fr: [
+      /MuW n'utilise que ce calendrier : il ne lit pas et ne modifie pas tes autres événements/,
+      /Rien de nouveau ne part vers notre serveur/,
+    ],
+    es: [
+      /MuW solo usa ese calendario: no lee ni cambia tus otros eventos/,
+      /A nuestro servidor no va nada nuevo/,
+    ],
+  };
+  for (const [language, content] of CONTENTS) {
+    const text = all(content.privacy);
+    for (const line of calendar[language]) {
+      expect(text).toMatch(line);
+    }
+    // The other account the calendar may follow is said.
+    expect(text).toMatch(/iCloud, Google/);
   }
 });

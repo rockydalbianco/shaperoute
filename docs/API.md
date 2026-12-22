@@ -3928,6 +3928,17 @@ con le sue serie. Token richiesto; tipi in `shared-types/src/gym.ts`
   cancella con l'allenamento. Tipo `GymStretch` in `shared-types/src/gym.ts`,
   esempio `fixtures/gym-session-stretch.json`, test in `test_gym_stretch.py`.
   Un server di prima risponde `422` a un'app che lo manda: prima il server.
+- **Le serie di riscaldamento** (TASK-623 B1, ADR-0484; migrazione 0132,
+  colonna `gym_sets.warmup`): una serie può portare `"warmup": true`, segnata
+  con «Warm-up» prima delle serie di un esercizio col bilanciere. Solo su una
+  serie `load` (altrimenti `422`); `false` vale come assente. Si salva e si
+  vede con l'allenamento (`GymSession`, `GymExercises`, le serie della
+  cronologia), ma non conta per record e punti della cronologia
+  (`gym_history.py`), livelli e `new_levels` (`gym_levels.py`) né per la
+  classifica (`gym_leaderboard.py`). Le risposte la portano solo quando è
+  vera: senza, sono identiche a quelle di prima. Esempio
+  `fixtures/gym-session-warmup.json`, test in `test_gym_warmup.py`. Un
+  server di prima risponde `422` a un'app che la manda: prima il server.
 - **`GET /gym/leaderboard?exercise=&month=`** (parte F, ADR-0327
   precisazione F): la classifica mensile di un esercizio del catalogo con
   una scala (`404` `unknown_exercise` per gli altri), in un mese di
@@ -3975,7 +3986,16 @@ con le sue serie. Token richiesto; tipi in `shared-types/src/gym.ts`
   la prima volta, poi `200`); una mandata più vecchia (`updated_at`) di
   quella tenuta non la sostituisce; eliminare è `204` anche se non c'è; al
   massimo 20 (`422`). Un esercizio: `exercise` o `name`, `kind`, `sets`
-  1–20 e i valori obiettivo del suo tipo, facoltativi. `PUT
+  1–20 e i valori obiettivo del suo tipo, facoltativi. Un esercizio può
+  avere `group` (TASK-613, ADR-0483), la superserie o il circuito di cui fa
+  parte: `n` (1–15, quale gruppo della lista), `kind` (`superset` di 2–3
+  esercizi, `circuit` di 3–10), `change_s` facoltativo 0–120 (il cambio fra
+  le stazioni, solo del circuito) e `rest_s` facoltativo 10–600 (il
+  recupero a fine giro); uguale su ogni esercizio del gruppo, che sono
+  consecutivi nella loro lista (la scheda, un giorno di `program`, un piano
+  pubblicato) e hanno lo stesso `sets`, i giri; altrimenti `422`. Senza
+  gruppo il campo manca. Un'app di prima legge la scheda e fa gli esercizi
+  in ordine. `PUT
   /me/gym-sessions/{key}` accetta `plan`, la chiave della scheda seguita.
   Esempio `fixtures/gym-plans.json`; `gym_plans.py`. Una scheda fatta con
   la guida (TASK-433, migrazione 0066) ha `program`: `goal` facoltativo
@@ -4145,6 +4165,36 @@ esempio in `fixtures/match.json`; il codice in `matches.py`.
   la traccia senza orari, la ridisegna. **`422`** senza `pitch`, con zone
   che non sono 96, con un valore negativo, oltre 10 800 s o non intero.
   Rimandata senza `heat`, la partita non ha più la mappa.
+
+#### Il disegno sul campo (TASK-552 parte I2)
+
+| Endpoint | Cosa | Risposta |
+|---|---|---|
+| `POST /pitch-shape` | una forma, un numero o una parola da correre sull'erba di un campo | `200` `PitchShape`; `422` `shape_not_drawable` se il campo non lo tiene; `429`; `503` `engine_error` |
+
+- Token richiesto, 10 richieste al minuto per account (`429` poi). Niente
+  si tiene: la corsa si salva come ogni corsa.
+- Il corpo (esempio `fixtures/pitch-shape-request.json`): `pitch` come
+  quello della partita (quattro angoli, `source`, gli stessi controlli di
+  `PUT /me/matches`), e **una** fra `shape` (`heart`, `star`, `ball`,
+  `trophy`, `medal`), `number` (intero 1–99) e `word` (lettere A–Z, al
+  più 8); `near` `[lat, lon]` facoltativo, dove sta chi chiede: numeri e
+  parole sono diritti per lui (senza, per chi sta sul lato lungo a sud).
+  **`422`** per niente o più di una cosa, valori fuori da questi.
+- Il motore (`route_engine.pitch_shape`) mette il disegno il più grande
+  possibile 2 m dentro le righe, girato col campo; il percorso è il
+  disegno. **`422` `shape_not_drawable`** con il motivo del motore per
+  quello che il campo non tiene (scelte I-1…I-3): una forma su un campo col
+  lato corto sotto 40 m, una parola oltre 4 lettere su un campo piccolo,
+  lettere o cifre sotto 8 m.
+- La risposta (esempio `fixtures/pitch-shape.json`): `points` chiusi
+  `[lat, lon]`, `distance_m`, `centre`, `rotation_deg` (antiorario dal
+  diritto, in (-180, 180]), e `shape`, `number`, `word` (in maiuscolo) di
+  quello che è disegnato.
+- Il motore risponde in pochi millisecondi (sotto 30 ms col Mac carico);
+  oltre 2 s **`503` `engine_error`**. Contratto `pitchShape.ts`, il codice
+  in `pitch_shapes.py`, la rotta nel router delle partite. Test in
+  `test_pitch_shapes_api.py`.
 
 #### La partita del post (TASK-552 parte G1)
 

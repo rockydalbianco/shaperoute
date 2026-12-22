@@ -5,8 +5,10 @@ import {
   COURT_SCORE_MAX,
   type CourtMatchRequest,
   MATCH_EVENTS_MAX,
+  type MatchPitch,
 } from "@shaperoute/shared-types";
 
+import { courtRequestPart } from "./courtMap";
 import { BEFORE_FIRST_FIX_MS, cleanName } from "./matchState";
 
 /**
@@ -66,6 +68,12 @@ export type BasketUnderWay = {
   /** Whether the end of the recording closed the quarter that was on:
    * «Keep running» opens it again. */
   closedAtEnd: boolean;
+  /** The court it was played on (part J2), found at the end: absent
+   * before it was asked, null when none was found (two taps then). */
+  court?: MatchPitch | null;
+  /** The seconds in each zone of its heat map (part J2, courtMap.ts),
+   * worked out at the end; absent or null without a court. */
+  heat?: number[] | null;
 };
 
 /** Where the match is: before the first whistle, in a quarter, in the pause
@@ -411,6 +419,8 @@ export function basketRequest(
       to_s: round3((quarter.toMs - runStartMs) / 1000),
     })),
     events,
+    // Only with one: the court and its heat map go together (part J2).
+    ...courtRequestPart("basketball", match),
   };
 }
 

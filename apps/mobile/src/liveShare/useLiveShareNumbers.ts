@@ -1,5 +1,5 @@
 import type { LiveStats } from "@shaperoute/shared-types";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 import { finishLiveShare, observeLiveNumbers } from "./liveShareStore";
 
@@ -11,14 +11,30 @@ import { finishLiveShare, observeLiveNumbers } from "./liveShareStore";
  * once. When the screen goes (the activity ended, saved or not), the
  * activity is over. As useLiveShareFeed for the track; nothing is sent
  * without a link, and the link starts only from its button.
+ *
+ * `goesOn`, asked as the screen goes, says the activity is still under way
+ * (TASK-633: a workout at the gym made small, its bar in place of its
+ * screen): then the link is left as it is.
  */
 export function useLiveShareNumbers(
   numbers: (atMs: number) => LiveStats,
   paused: boolean,
+  goesOn?: () => boolean,
 ): void {
   useEffect(() => {
     observeLiveNumbers(numbers, paused);
   }, [numbers, paused]);
   // The screen of the recording goes when the activity ends.
-  useEffect(() => () => finishLiveShare(), []);
+  const asked = useRef(goesOn);
+  useEffect(() => {
+    asked.current = goesOn;
+  }, [goesOn]);
+  useEffect(
+    () => () => {
+      if (asked.current?.() !== true) {
+        finishLiveShare();
+      }
+    },
+    [],
+  );
 }

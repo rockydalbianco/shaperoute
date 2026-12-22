@@ -5408,6 +5408,13 @@ export const DE: Table = {
   "Install MuW from the Watch app on your iPhone.":
     "Installiere MuW über die Watch-App auf deinem iPhone.",
   // end of TASK-607 part A
+  // src/settings/AppsDevicesPage.tsx (TASK-607 closing: Strava through Apple Health; texts approved by the user on 2026-12-22, «Sì, approvo»)
+  "Bring your Strava activities to MuW": "Deine Strava-Aktivitäten in MuW holen",
+  "1. In Strava, turn on Apple Health in the settings.":
+    "1. Aktiviere in Strava Apple Health in den Einstellungen.",
+  "2. In MuW, open «Add past activity», then «From Apple Health».":
+    "2. Öffne in MuW «Frühere Aktivität hinzufügen», dann «Aus Apple Health».",
+  // end of TASK-607 closing
   // src/settings/ShareMuwRow.tsx and RateMuwRow.tsx (TASK-608: «Share MuW»
   // and «Rate MuW»; the message is the store's short description)
   "Share MuW": "MuW teilen",
@@ -5457,6 +5464,9 @@ export const DE: Table = {
   Error: "Fehler",
   "Set {number}": "Satz {number}",
   // end of TASK-552 H2b
+  // TASK-552 J2: the court heat map at the end of a match
+  "Both ends in one half": "Beide Hälften in einer",
+  // end of TASK-552 J2
   // TASK-615 part A: «Send my landing spot» on a flight"s end (the user"s
   // yes of 2026-12-16).
   "Send my landing spot": "Landeplatz senden",
@@ -5588,6 +5598,10 @@ export const DE: Table = {
   "Takeoff time": "Startzeit",
   Wing: "Schirm",
   // end of TASK-617
+  // TASK-633: src/gym/WorkoutBar.tsx, WorkoutScreen.tsx (approved 2026-12-21)
+  "Minimize workout": "Training minimieren",
+  "Back to workout": "Zurück zum Training",
+  // end of TASK-633
   // TASK-592 E1: the cheer from the Live map (texts approved 2026-12-08 and 2026-12-20)
   Cheer: "Anfeuern",
   "Bravo!": "Bravo!",
@@ -5595,7 +5609,21 @@ export const DE: Table = {
   "Cheer sent": "Anfeuerung gesendet",
   "You can cheer again in {minutes} min": "In {minutes} Min. kannst du wieder anfeuern",
   // end of TASK-592 E1
-
+  // TASK-610 B2: the outings of a group that repeat
+  Repeats: "Wiederholung",
+  "Every {weekday} · {time}": "Jeden {weekday} · {time}",
+  "Every other {weekday} · {time}": "Jeden zweiten {weekday} · {time}",
+  "Only this date": "Nur dieser Termin",
+  "This and the next dates": "Dieser und alle folgenden",
+  "Which dates?": "Welche Termine?",
+  "Stop repeating": "Nicht mehr wiederholen",
+  "Stop repeating {title}? The next dates are cancelled and whoever is going is told.":
+    "{title} nicht mehr wiederholen? Die nächsten Termine werden abgesagt, und wer kommt, wird benachrichtigt.",
+  "You can have 3 repeating outings at most.":
+    "Du kannst höchstens 3 wiederkehrende Ausflüge haben.",
+  "A group can have 5 repeating outings at most.":
+    "Eine Gruppe kann höchstens 5 wiederkehrende Ausflüge haben.",
+  // end of TASK-610 B2
   // TASK-628: src/air/preflight.ts, PreflightRow.tsx, PreflightSheet.tsx
   "Pre-flight check": "Startcheck",
   "Your own list. MuW does not check your gear.":
@@ -5610,6 +5638,16 @@ export const DE: Table = {
   "Add an item": "Punkt hinzufügen",
   "New item": "Neuer Punkt",
   // end of TASK-628
+  // TASK-645: the flights before MuW in the logbook (texts approved 2026-12-22)
+  "Before MuW": "Vor MuW",
+  "Add flights before MuW": "Flüge vor MuW hinzufügen",
+  Flights: "Flüge",
+  Hours: "Stunden",
+  "incl. {count} flight · {hours} before MuW": "davon {count} Flug · {hours} vor MuW",
+  "incl. {count} flights · {hours} before MuW": "davon {count} Flüge · {hours} vor MuW",
+  "Written by you. Kept on this phone only.":
+    "Von dir eingetragen. Nur auf diesem Telefon gespeichert.",
+  // end of TASK-645
   // TASK-630: «My setup», a note per gym exercise (texts approved 2026-12-21)
   "My setup": "Meine Einstellungen",
   "Change my setup": "Meine Einstellungen ändern",
@@ -5637,4 +5675,119 @@ export const DE: Table = {
   "Publish a full round of 18 holes in fewer than 90 strokes.":
     "Veröffentliche eine ganze Runde mit 18 Löchern in weniger als 90 Schlägen.",
   // end of TASK-552 G5
+  // TASK-638 A: «Save as plan» at the end of a free workout (approved 2026-12-22)
+  "Save as plan": "Als Plan speichern",
+  "Workout {date}": "Training vom {date}",
+  // end of TASK-638 A
+  // TASK-625 B: «My thermals» on the flight map, src/air/FlightMap.tsx,
+  // useMyThermals.ts (texts approved 2026-12-21)
+  "Show my thermals": "Meine Thermik zeigen",
+  "Hide my thermals": "Meine Thermik ausblenden",
+  "up to {altitude}": "bis {altitude}",
+  "last {date}": "zuletzt {date}",
+  // end of TASK-625 B
+  // TASK-642 A: «Import several flights»
+  "Import several flights": "Mehrere Flüge importieren",
+  "Up to 100 IGC files at once. They are added as Only me and stay out of the Feed.":
+    "Bis zu 100 IGC-Dateien auf einmal. Sie kommen als Nur ich dazu und bleiben aus dem Feed.",
+  "Choose up to 100 files at once.": "Wähle höchstens 100 Dateien auf einmal.",
+  "Importing {done} of {total}…": "Importiere {done} von {total}…",
+  "Waiting for a connection…": "Warte auf eine Verbindung…",
+  "Import stopped": "Import gestoppt",
+  "{count} flight added": "{count} Flug hinzugefügt",
+  "{count} flights added": "{count} Flüge hinzugefügt",
+  "{count} already in My activities": "{count} schon in Meine Aktivitäten",
+  "{count} file not read": "{count} Datei nicht gelesen",
+  "{count} files not read": "{count} Dateien nicht gelesen",
+  "Files not read": "Nicht gelesene Dateien",
+  "This is not an IGC file.": "Das ist keine IGC-Datei.",
+  // end of TASK-642 A
+  // TASK-637: the shopping list of «My plan» (texts approved 2026-12-21)
+  "Shopping list": "Einkaufsliste",
+  "Whole week": "Ganze Woche",
+  "From today": "Ab heute",
+  "Nothing to buy: your plan is empty.": "Nichts zu kaufen: Dein Plan ist leer.",
+  "Nothing to buy from today to Sunday.":
+    "Von heute bis Sonntag gibt es nichts zu kaufen.",
+  "Added up from your plan as you wrote it. Ticks clear on Monday.":
+    "Aus deinem Plan zusammengezählt, so wie du ihn geschrieben hast. Die Häkchen werden am Montag gelöscht.",
+  // end of TASK-637
+  // TASK-636 A: the guide's figure enlarged (texts approved 2026-12-22)
+  "Slow motion": "Zeitlupe",
+  Enlarge: "Vergrößern",
+  // end of TASK-636 A
+  // TASK-624 B: the body measurements on the weight page (approved 2026-12-18)
+  Measurements: "Körpermaße",
+  "Waist@@measure": "Taille",
+  "Hips@@measure": "Hüfte",
+  "Chest@@measure": "Brust",
+  "Arm@@measure": "Oberarm",
+  "Thigh@@measure": "Oberschenkel",
+  "Add measurements": "Maße hinzufügen",
+  "No measurements yet": "Noch keine Maße",
+  "Write only the ones you want.": "Trag nur die ein, die du möchtest.",
+  "Write a measurement between {min} and {max}.":
+    "Gib ein Maß zwischen {min} und {max} ein.",
+  "Since your first measurement, {date}": "Seit deiner ersten Messung, {date}",
+  "One measurement so far: the line starts with the next.":
+    "Bisher nur eine Messung: Die Linie beginnt mit der nächsten.",
+  "All measurements": "Alle Messungen",
+  "Delete this measurement?": "Diese Messung löschen?",
+  "{value}, {change} since the first": "{value}, {change} seit der ersten",
+  // end of TASK-624 B
+  // TASK-652 A: the weight «Trend» (approved 2026-12-22)
+  "Trend {weight}": "Trend {weight}",
+  "The trend smooths out day-to-day changes in water and food.":
+    "Der Trend glättet die täglichen Schwankungen durch Wasser und Essen.",
+  // end of TASK-652 A
+  // TASK-592 E2: the cheers for who is active (push texts approved 2026-12-08, the rest 2026-12-20)
+  "{name} cheers you on: {cheer}": "{name} feuert dich an: {cheer}",
+  "{name} and 1 other cheer you on": "{name} und 1 weitere Person feuern dich an",
+  "{name} and {n} others cheer you on": "{name} und {n} weitere feuern dich an",
+  "Mute cheers": "Anfeuern stummschalten",
+  "Unmute cheers": "Anfeuern wieder einschalten",
+  "1 person cheered you on": "1 Person hat dich angefeuert",
+  "{count} people cheered you on": "{count} Personen haben dich angefeuert",
+  "Say thanks": "Danke sagen",
+  "Thanks sent": "Dank gesendet",
+  "No alerts while you are active. At the end you see how many cheered you on.":
+    "Keine Hinweise, während du aktiv bist. Am Ende siehst du, wie viele dich angefeuert haben.",
+  // end of TASK-592 E2
+  // TASK-647
+  "On training days": "An Trainingstagen",
+  "Optional. Your own number for days with a workout or another activity; walks don't count. MuW never suggests one.":
+    "Optional. Deine eigene Zahl für Tage mit einem Training oder einer anderen Aktivität; Spaziergänge zählen nicht. MuW schlägt nie eine vor.",
+  "Training day": "Trainingstag",
+  "Mark as training day": "Als Trainingstag markieren",
+  "Mark as rest day": "Als Ruhetag markieren",
+  // end of TASK-647
+  // TASK-669 A1: the formats of the gym share card (texts approved 2026-12-22)
+  "Post@@format": "Beitrag",
+  Story: "Story",
+  // end of TASK-669 A1
+  // TASK-629: «Quick add», calories without a food in the diary (texts approved 2026-12-21)
+  "Quick add": "Schnelleintrag",
+  "Just the calories, no food or grams":
+    "Nur die Kalorien, ohne Lebensmittel und Gramm",
+  "Name (optional)": "Name (optional)",
+  "Calories (kcal)": "Kalorien (kcal)",
+  "Protein (g)": "Eiweiß (g)",
+  "Carbs (g)": "Kohlenhydrate (g)",
+  "Fat (g)": "Fett (g)",
+  "Optional. They count in protein, carbs and fat only if you write all three.":
+    "Freiwillig. Sie zählen bei Eiweiß, Kohlenhydraten und Fett nur, wenn du alle drei einträgst.",
+  "Add {name}, {kcal}": "{name} hinzufügen, {kcal}",
+  // end of TASK-629
+  // TASK-639 B: «My takeoffs», the row over the map of takeoffs,
+  // src/takeoffs/MyTakeoffsRow.tsx (text approved 2026-12-22)
+  "My takeoffs": "Meine Startplätze",
+  // end of TASK-639 B
+  // TASK-639 A: «My takeoffs», the star on a takeoff's card,
+  // src/takeoffs/MyTakeoffStar.tsx, TakeoffSheet.tsx (texts approved 2026-12-22)
+  "Add to my takeoffs": "Zu meinen Startplätzen hinzufügen",
+  "Remove from my takeoffs": "Aus meinen Startplätzen entfernen",
+  "You can keep up to 10 takeoffs.": "Du kannst bis zu 10 Startplätze behalten.",
+  "This takeoff is no longer on OpenStreetMap.":
+    "Dieser Startplatz ist nicht mehr auf OpenStreetMap.",
+  // end of TASK-639 A
 };

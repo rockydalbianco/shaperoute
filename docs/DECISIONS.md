@@ -790,7 +790,9 @@ nativa.
   il resto a una finestra nuova, che il sandbox rifiuta. Un riquadro che
   carica una seconda volta, o che carica senza che la sua pagina lo dica
   da sé (la parola «caricata», con la chiave, attesa 1 secondo dopo il
-  «load» del riquadro), riceve di nuovo la sua pagina, al più 3 volte per
+  «load» del riquadro, più un giro breve di 250 ms per una parola già in
+  coda quando l'app era troppo occupata per sentirla: un telefono lento
+  all'avvio), riceve di nuovo la sua pagina, al più 3 volte per
   pagina; poi viene **svuotato** e l'app avvisata (`onError`, lo stato
   d'errore della mappa): nessuna pagina altrui resta dentro l'app, dove
   potrebbe chiedere una password a nome suo. L'app sa che la pagina è

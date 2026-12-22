@@ -951,7 +951,12 @@ l'app avvisata con `onError` (la mappa mostra il suo stato d'errore, con
 pagina è caricata solo dalla parola «caricata» che la pagina manda con la
 sua chiave; un «load» del riquadro senza quella parola entro 1 secondo
 (`LOADED_WORD_MS`) è una pagina portata via prima di caricare, e vale come
-un secondo caricamento. N4: anche il clic centrale (`auxclick`) e i link
+un secondo caricamento. Scaduto il secondo si aspetta ancora un giro breve
+(`LOADED_WORD_GRACE_MS`, 250 ms): se l'app resta bloccata più di un
+secondo (avvio su un telefono lento) il browser può far scattare il timer
+prima di consegnare la parola già in coda, e la mappa si ricaricherebbe
+per niente fino a svuotarsi (ritocco chiesto dal Coordinatore
+all'approvazione del punto 1, 23 dicembre). N4: anche il clic centrale (`auxclick`) e i link
 SVG (`href` letto com'è scritto, anche `xlink:href`) sono detti all'app.
 
 **Chi riceve i messaggi delle pagine** (i 14 componenti dell'app con un
@@ -1004,15 +1009,15 @@ motore è data per indirizzo, quindi nel browser oggi non parla affatto.
    `Origin: null`, i worker di MapLibre da `blob:`); il riquadro nei browser
    veri (un solo «caricato» per pagina `srcdoc`, e uno o due se la pagina
    naviga mentre viene letta; la parola «caricata» entro 1 secondo dal
-   «load» del riquadro; la porta consegnata da un riquadro in sandbox, e
+   «load» del riquadro, anche su un telefono lento all'avvio; la porta consegnata da un riquadro in sandbox, e
    che una porta di un documento navigato perda davvero i messaggi, anche
    in bfcache; un link della mappa che si apre in una scheda nuova dal
    gestore dell'app, cioè che `window.open` dal gestore del messaggio
    conti come gesto dell'utente; CSP e COOP dell'app ospitata sui riquadri
    `srcdoc`); le due domande a Photon dal vivo; il
    bundle iOS prima e dopo `metro.config.js`; le due impronte;
-4. (fatta il 23 dicembre) la rilettura del file del riquadro; il diff delle
-   sue 4 note lo guarda il Coordinatore;
+4. (fatta il 23 dicembre) la rilettura del file del riquadro: N1–N4 chiuse
+   e punto 1 approvato dal Coordinatore;
 5. poi «pronta». Limiti noti: un deposito che risponde dopo 10 secondi non è
    usato in quella visita; la colonna delle schede sta sopra il lato sinistro delle
    pagine finché ogni pagina non riceve la sua forma (fette B–D); i moduli di

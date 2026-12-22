@@ -127,6 +127,10 @@ Condizioni del Coordinatore sulla parte 0 (2026-12-23, con l'ok al piano):
    il testo ed «Edit». Dopo, la stessa riga nella scheda del volo in «My
    activities» (anche voli da IGC), con «Remove» nel foglio. Nel libretto
    la nota arriva solo nel CSV.
+3. **Va nel post?** (2026-12-23): «Sì, mai nel post» — la nota è solo del
+   pilota, sul telefono; il post non cambia; sotto il campo «Only you see
+   this note. Kept on this phone only.». Nessun filtro dei testi, nessuna
+   riga della privacy (condizione c del Coordinatore non scatta).
 
 ## Testi (da approvare, cinque lingue)
 

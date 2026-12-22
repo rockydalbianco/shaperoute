@@ -143,6 +143,7 @@ CURSOR_PATTERN = r"^[01]-\d{1,17}-[0-9a-f]{32}$"
 Visibility = Literal["everyone", "followers", "group"]
 OutingVisibility = Literal["group", "everyone"]
 Status = Literal["upcoming", "started", "over", "cancelled"]
+MyInvite = Literal["waiting", "not_going"]
 LatLon = tuple[float, float]
 
 NO_GROUP_RUN = "No group run with this id."
@@ -212,6 +213,16 @@ def invited_sql(viewer: str) -> str:
     return (
         "EXISTS (SELECT 1 FROM group_run_invites gi_run"
         f" WHERE gi_run.group_run_id = g.id AND gi_run.user_id = {viewer})"
+    )
+
+
+def declined_sql(viewer: str) -> str:
+    """An SQL condition: `viewer` was invited to the group run `g` and said
+    «Not going» (0136). For the Feed's row alone: `viewer` still sees it."""
+    return (
+        "EXISTS (SELECT 1 FROM group_run_invites gi_no"
+        f" WHERE gi_no.group_run_id = g.id AND gi_no.user_id = {viewer}"
+        " AND gi_no.declined_at IS NOT NULL)"
     )
 
 
@@ -446,6 +457,11 @@ class GroupRunDetailBody(GroupRunBody):
     """Who asks may cancel it now: its organiser, or the admin or a co-admin
     of the group of an outing, before the start, not cancelled already
     (TASK-543, ADR-0429). Absent from an API of before."""
+    my_invite: MyInvite | None = None
+    """Of who was invited with «Invite» and asks: `waiting` until it answers,
+    `not_going` once it said so; null when it goes, and for everyone else,
+    who is not told of an invitation (TASK-592 part E4c). Absent from an API
+    of before."""
 
 
 class GroupRunsBody(BaseModel):
@@ -810,7 +826,23 @@ class GroupRuns:
             people=[_person(person) for person in page],
             next=_cursor(page[-1]) if more else None,
             may_cancel=bool(row["cancels"]) and fields["status"] == "upcoming",
+            my_invite=self._my_invite(conn, viewer_id, row),
         )
+
+    @staticmethod
+    def _my_invite(
+        conn: Connection[DictRow], viewer_id: int, row: DictRow
+    ) -> MyInvite | None:
+        if row["i_am_going"]:
+            return None
+        invite = conn.execute(
+            "SELECT declined_at FROM group_run_invites"
+            " WHERE group_run_id = %s AND user_id = %s",
+            (row["id"], viewer_id),
+        ).fetchone()
+        if invite is None:
+            return None
+        return "waiting" if invite["declined_at"] is None else "not_going"
 
     def get(
         self, viewer_id: int, group_run_id: UUID, reads: Reads = EVERYTHING
@@ -851,7 +883,8 @@ class GroupRuns:
         an activity `reads` shows; one's own, of who one follows, those one
         goes to and the outings of one's groups (GRUPPI.md §7) anywhere, the
         others' within NEAR_M of `point` (all of them without one), and those
-        one was invited to (TASK-592 part E4) anywhere. Without
+        one was invited to (TASK-592 part E4) anywhere, until one says «Not
+        going» to the invitation (part E4c, the user's choice 27). Without
         `outings`, only what an app of before TASK-495 C2 reads."""
         values: dict[str, Any] = {
             "viewer": viewer_id,
@@ -881,6 +914,7 @@ class GroupRuns:
                 f" AND {group_member_sql('%(viewer)s')})"
                 f" OR {invited_sql('%(viewer)s')}"
                 f" OR {near})"
+                f" AND NOT {declined_sql('%(viewer)s')}"
                 # Of a repeating outing, only its next date (TASK-610, the
                 # user's choice D4); its page and the group's show them all.
                 " AND (g.series_id IS NULL OR NOT EXISTS (SELECT 1"
@@ -1375,12 +1409,14 @@ class GroupRuns:
         return row
 
     def go(self, user_id: int, group_run_id: UUID) -> None:
-        """«I'm going»: twice is once. Nobody is told (EVENTI.md §6.4)."""
+        """«I'm going»: twice is once. Nobody is told (EVENTI.md §6.4). An
+        invitation declined is no longer."""
         try:
             with self.database.connect() as conn:
                 row = self._open_to_answer(conn, user_id, group_run_id)
                 if row["owner_id"] == user_id:
                     return
+                self._answer_invite(conn, user_id, group_run_id, None)
                 conn.execute(
                     "INSERT INTO group_run_going (group_run_id, user_id, created_at)"
                     " VALUES (%s, %s, %s)"
@@ -1393,11 +1429,14 @@ class GroupRuns:
 
     def not_go(self, user_id: int, group_run_id: UUID) -> None:
         """«Not going»: not going already is done already. Its car ride on
-        the outing goes too, in the same transaction (TASK-626, D4)."""
+        the outing goes too, in the same transaction (TASK-626, D4). Of who
+        was invited it declines the invitation: the outing leaves its Feed,
+        and nobody is told (TASK-592 part E4c)."""
         with self.database.connect() as conn:
             row = self._open_to_answer(conn, user_id, group_run_id)
             if row["owner_id"] == user_id:
                 raise AccountError(422, "invalid_request", ORGANISER_GOES)
+            self._answer_invite(conn, user_id, group_run_id, self.now())
             conn.execute(
                 "DELETE FROM group_run_going WHERE group_run_id = %s AND user_id = %s",
                 (group_run_id, user_id),
@@ -1406,6 +1445,23 @@ class GroupRuns:
                 "DELETE FROM group_run_rides WHERE group_run_id = %s AND user_id = %s",
                 (group_run_id, user_id),
             )
+
+    @staticmethod
+    def _answer_invite(
+        conn: Connection[DictRow],
+        user_id: int,
+        group_run_id: UUID,
+        declined_at: datetime | None,
+    ) -> None:
+        """The member's own invitation, if any: declined, or no longer. First
+        of what an answer writes: its row is held to the end of the
+        transaction, so of two answers at once the last leaves both this and
+        group_run_going as it says."""
+        conn.execute(
+            "UPDATE group_run_invites SET declined_at = %s"
+            " WHERE group_run_id = %s AND user_id = %s",
+            (declined_at, group_run_id, user_id),
+        )
 
     def before_account_delete(self, user_id: int) -> None:
         """Who goes to a group run of the account not started yet is told it

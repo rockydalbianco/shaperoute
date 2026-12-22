@@ -1,6 +1,6 @@
 # TASK-687 — Segnaposti in canoa e paddle
 
-**Stato**: Parte 0 aperta (2026-12-23): proposta approvata, mancano bozzetto e testi
+**Stato**: Parte 0 aperta (2026-12-23): proposta e bozzetto approvati, mancano numero massimo, frase e testi
 **Fase**: 0 documenti · A segnaposti nell'uscita (solo JS, spenta) · B tocco lungo, tipo e nota · C foto, sì dell'utente, accensione
 **Branch**: documenti su `docs/TASK-687-part-0` · ADR-0497 · numeri dal
 Coordinatore (fork 7) · il codice parte quando lo dice il Coordinatore
@@ -107,7 +107,7 @@ accensione.
 
 | # | Domanda | Proposta | Risposta |
 |---|---|---|---|
-| Q1 | Il bozzetto | Sei schermate: https://claude.ai/artifact/FYR3JqKVWDQhU7aKhxWi3B (sorgenti in `out/TASK-687/canvas/` del checkout principale). Bottone giallo sopra la scheda dei numeri, a destra; foglio dal basso; lista quando la mappa manca | In attesa (2026-12-23) |
+| Q1 | Il bozzetto | Sei schermate: https://claude.ai/artifact/FYR3JqKVWDQhU7aKhxWi3B (sorgenti in `out/TASK-687/canvas/` del checkout principale). Bottone giallo sopra la scheda dei numeri, a destra; foglio dal basso; lista quando la mappa manca | **Sì** (utente, 2026-12-23: «Sì, va bene») |
 | Q2 | Quanti al massimo | 200; al limite si dice di eliminarne uno, senza togliere il più vecchio di nascosto | — |
 | Q3 | La frase breve: MuW non è uno strumento di navigazione né di sicurezza, un segno di pericolo non garantisce niente | Una volta, prima del primo segno, e piccola nel foglio di «pericolo» | — |
 | Q4 | I testi nelle cinque lingue, frase compresa | Dopo il bozzetto | — |

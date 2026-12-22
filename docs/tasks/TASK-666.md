@@ -8,11 +8,15 @@ nell'app non cambia niente. Parte **C1** (la scheda del Feed, PR #2440)
 in `main` b996962b, spenta. Parti **C2** (le schede «All / Following» e
 l'alone del Feed, PR #2448), **C3** (la pagina del post, PR #2453) ed
 **E** (il Profilo, PR #2454) in `main` il 2026-12-23, spente. Parte **F**
-(la barra delle schede) in due PR spente, aperte il 2026-12-23: **F1** =
-PR #2458 (capsula gialla e segno scuro), **F2** = bozza #2460 sopra F1
-(le icone delle modalità). Con F1 e F2 in `main` c'è il giro unico di
-foto al simulatore. Prossimo: la lista di D (fine attività e «Save»)
-quando i suoi file si liberano (#2422 e TASK-672), poi G
+(la barra delle schede) in due PR spente, del 2026-12-23: **F1** = PR
+#2458, in `main` 7b66d4d3; **F2** = PR #2460 (le icone delle modalità),
+«pronta» 912d2c57 dopo l'unione di `main`. Con F2 in `main` c'è il giro
+di foto al simulatore (Feed, post, Profilo, barra), al «turno tuo» del
+Coordinatore dopo 675 e 634, **senza aspettare H**. Parte **H** (il
+selettore del Profilo, scelta 2 dell'utente «Fallo ora»): parte 0 aperta,
+lista approvata dal Coordinatore, in attesa delle risposte dell'utente
+sulle voci. Poi: la lista di D (fine attività e «Save») quando i suoi
+file si liberano (#2422 e TASK-672), e G
 **Fase**: 5 · **Branch**: `docs/TASK-666-part-0` (spinto senza PR, nel
 lotto del Coordinatore); il codice in `feat/TASK-666-a-…`, una PR per parte
 **ADR**: ADR-0485 (numero dal Coordinatore, fork 7): modifica esplicita
@@ -463,7 +467,10 @@ vetro vero di iOS 26 da provare con una foto bianca e una nera dietro,
 come chiede `UI.md`. Liste approvate dal Coordinatore il 2026-12-23, senza
 l'alternativa del solo bordo.
 
-**F1 — PR #2458** (`feat/TASK-666-f1-tab-bar`, da `main` ec84d4e4). Nuovi:
+**F1 — PR #2458** (`feat/TASK-666-f1-tab-bar`, da `main` ec84d4e4; in
+`main` 7b66d4d3 il 2026-12-23). `tabs/TabBar.tsx` non esporta nomi nuovi:
+una prova di #2433 (TASK-594) vuole che `TabBar.web.tsx` riesporti gli
+stessi nomi. Nuovi:
 `tabs/tabLook.tsx` (approvato come `tabLook.ts`: contiene il piccolo
 componente che sovrappone i due disegni di una faccia),
 `tabs/TabBarLook.test.tsx`, `screens/ProfileFaceLook.test.tsx` (una prova
@@ -474,8 +481,9 @@ passa mai `disabled`: TASK-675 (`ui/Tap.tsx`) non la incontra. Da spenta
 le prove di oggi (`TabBarGlass`, `TabBarMotion`, `TabBarRoom`,
 `TabBarStill`, `TabFacesBright`, `TabShell*`) non sono toccate.
 
-**F2 — bozza #2460** (`feat/TASK-666-f2-tab-icons`, sopra F1: da
-ripuntare su `main` quando #2458 è entrata). Esistenti, +5 −6 ciascuno:
+**F2 — PR #2460** (`feat/TASK-666-f2-tab-icons`; scritta sopra F1, poi
+`main` 7b66d4d3 unito: testa 912d2c57, undici file, «pronta» mandata il
+2026-12-23). Esistenti, +5 −6 ciascuno:
 `skimode/SkiTabIcon.tsx`, `trainingmode/TrainingTabIcon.tsx`,
 `sportmode/SportTabIcon.tsx`, `sportmode/FlightTabIcon.tsx`,
 `spots/SpotsTabIcon.tsx`, `yoga/YogaTabIcon.tsx`,
@@ -484,8 +492,8 @@ ripuntare su `main` quando #2458 è entrata). Esistenti, +5 −6 ciascuno:
 guardia `tabs/tabIconsUseSign.test.ts`. Decisione 23.
 
 Prima prova di tutte e due alla CI (carico alto e un simulatore acceso
-sul Mac). Dopo, il giro unico di foto del Coordinatore: barra normale e
-una modalità, chiaro e scuro.
+sul Mac). Dopo F2, il giro di foto del Coordinatore: Feed, post, Profilo
+e barra (normale e una modalità), chiaro e scuro; H ha poi le sue foto.
 
 ### G — il giro delle altre sezioni (più PR piccole, spente)
 
@@ -542,7 +550,23 @@ profilo degli altri prende lo stesso selettore (proposta: dopo).
 **Tecnica** (decisa dall'agente): la pista della tavola in un file nuovo;
 in `profile/ProfileHome.tsx` un gancio per blocco (ogni blocco chiede se
 la sua voce è aperta; da spenta la risposta è sempre sì e la pagina è
-quella di oggi). La lista dei file al Coordinatore dopo le risposte.
+quella di oggi).
+
+**Lista approvata dal Coordinatore** (2026-12-23, spenta; se le risposte
+dell'utente la cambiano va rimandata): nuovi `profile/ProfileTabsLook.tsx`
+e la sua prova; esistenti `profile/ProfileHome.tsx` (libero: nessuna PR
+aperta lo tocca) e, per «Week», una riga nei quattro file i18n in un
+blocco «TASK-666 H» subito dopo `// end of TASK-605 A2` (it/de/fr/es).
+`activities/ActivitiesList.tsx` non si tocca (#2425 di TASK-670 ci
+lavora). Prima le risposte dell'utente, poi il codice. Condizioni:
+
+- spenta, identica a oggi;
+- chi apre un link o una notifica verso i badge o un disegno arriva
+  sulla voce giusta;
+- la voce scelta resta tornando indietro;
+- la lista di «Activities» non ricarica tutto a ogni cambio di voce;
+- i quattro posti leggibili con i caratteri grandi e nel tedesco;
+- `TabSwipeOwners.test.ts` se si aggiunge uno scorrimento orizzontale.
 
 ### Z — accensione
 

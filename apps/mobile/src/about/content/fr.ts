@@ -12,7 +12,7 @@ import type { AboutContent, AboutDocument } from "../documents";
 /** «Terms» redated for the recipes users publish: your own, nothing copied, not checked by MuW (TASK-564 B0). */
 const UPDATED = "5 décembre 2026";
 /** «Privacy» is final since the user approved it (TASK-237 D; without ads, TASK-267 B); dated the day Apple Health and Health Connect entered (TASK-321 B); redated for the whole drawing (TASK-390). Redated for the MuW app on Apple Watch (TASK-370). Redated for the prizes of the game shown on the profile (TASK-423 E2b). Redated for the posts of photos only (TASK-312 C2). Redated for following at once with «Approve followers» off (TASK-459 C). The photo of a meal read on our server for «Add from a photo» (TASK-489 M4). A stretching routine posted in the Feed (TASK-466 E). A recipe you publish: what goes to our server, who sees it, the day of the accepted rules (TASK-564 B0). The distance of a match indoors from Apple Health (TASK-552 B6b). The workouts read with «From Apple Health» (TASK-598 A). A group shape drawn together, a piece each (TASK-602). Redated for «Ready today?», which reads workouts, sleep, the food diary and how one feels on the phone only (TASK-603). A shape stays with the group when who started it deletes the account (TASK-602). Redated for the golf courses, holes and greens asked of OpenStreetMap at the start of a round (TASK-552 C2). */
-const PRIVACY_UPDATED = "22 décembre 2026";
+const PRIVACY_UPDATED = "23 décembre 2026";
 
 const help: AboutDocument = {
   title: "Comment fonctionne MuW",
@@ -526,6 +526,12 @@ const privacy: AboutDocument = {
         "Dès que tu touches «Afficher mon sommeil depuis Apple Santé», MuW lit ton sommeil dans Apple Santé (le temps de sommeil et les phases de sommeil) sur ton téléphone et y calcule un score de sommeil. Rien de tout cela n'atteint notre serveur tant que tu ne le publies pas : avec «Partager» sur ton profil, avec «Publier» comme publication à part, ou avec «Sommeil de la nuit dernière» dans la publication d'une activité. Le score, les heures de sommeil, les phases et le jour sont alors conservés sur notre serveur et visibles par toute personne qui peut voir ton profil ou cette publication, jusqu'à ce que tu arrêtes le partage, retires la publication ou supprimes ton compte. Jamais l'heure à laquelle tu t'es couché ou réveillé.",
         "Si tu ajoutes une activité passée «Depuis Apple Santé», MuW lit sur ton téléphone les entraînements que d'autres apps y ont enregistrés, avec leurs parcours. Seul l'entraînement que tu choisis arrive sur notre serveur : quand tu le touches, un code tiré de son heure et de son lieu de départ, pour savoir s'il est déjà parmi tes activités ; quand tu l'enregistres, son parcours et ses heures, que nous gardons comme pour une course enregistrée avec MuW. Rien de tout cela n'atteint une publicité.",
         "Quand tu ouvres le Feed, MuW cherche aussi sur ton téléphone les nouveaux entraînements avec un parcours que d'autres apps ont enregistrés dans Apple Santé, pour te les proposer. Rien ne quitte ton téléphone tant que tu n'en ajoutes pas un.",
+      ],
+    },
+    {
+      heading: "Le calendrier de ton téléphone",
+      blocks: [
+        "Quand tu actives «Ajouter au calendrier», MuW crée sur ton téléphone un calendrier appelé «MuW» et y écrit les jours de tes plans et les activités que tu as enregistrées : le sport, le nom de l'entraînement, le début et la fin, et la distance. Rien de nouveau ne part vers notre serveur. MuW n'utilise que ce calendrier : il ne lit pas et ne modifie pas tes autres événements. Si ton téléphone garde ses calendriers dans iCloud, Google ou un autre compte, le calendrier «MuW» y va aussi et suit les règles de ce compte. «Tout retirer du calendrier» supprime le calendrier et tous ses événements.",
       ],
     },
     {

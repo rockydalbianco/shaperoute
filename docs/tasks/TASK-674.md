@@ -195,6 +195,11 @@ Perché la frase resti vera, tre vincoli sul codice:
   scheda, modulo, tabella, riepilogo; anche in italiano e con le miglia)
   → sì dell'utente → interruttore → OTA del Coordinatore → prova della
   notifica sul telefono, iPhone e Android.
+  Nella prova (dal Coordinatore, 2026-12-23): su Android il tipo MONTHLY
+  di expo-notifications 57.0.20 si riarma dopo ogni scatto e al riavvio
+  del telefono (letto nel codice, mai provato su un telefono); uscendo
+  dall'account nessuna notifica resta programmata, entrando con un altro
+  solo se lui l'ha accesa; cambiando lingua la notifica è nella nuova.
 - **E — gravidanza**: quando TASK-673 è in `main`.
 
 ## File toccati
@@ -247,6 +252,13 @@ via del Coordinatore (fork 7) su tutti i file, `notificationTap.ts` e
   spento, il permesso si chiede solo accendendolo.
 - Il tocco sulla notifica apre «Nutrition» e il modulo solo per l'account
   per cui era programmata; con un altro account niente.
+- `body/MeasureMonthLayer.tsx`, montato in `App.tsx` accanto a
+  `MorningReadyLayer` (riga approvata dal Coordinatore): il modulo del
+  promemoria parte con l'app anche se «Nutrition» non si apre mai, così
+  uscita, entrata e cambio di lingua rifanno la notifica; spenta, quella
+  rimasta da prima si annulla all'apertura.
+- Permesso negato: la riga già in app di «Morning reminder»
+  (`PUSH_NOT_ALLOWED`) con `OpenSettings`, nessun testo nuovo.
 - Testi 1–6 nel blocco «TASK-674 A» dopo `// end of TASK-624 B`.
 
 **Manca ancora per A**: la riga `MEASURE_MONTH_FILE` in

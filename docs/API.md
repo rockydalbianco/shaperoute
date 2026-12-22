@@ -4333,7 +4333,7 @@ sua traccia, e questa non ne ha.
   `heart_max_bpm` (tutti e due o nessuno, da 30 a 230, il medio non sopra
   il massimo), `heart_shown` (`true` se manca). Nessun `source`: è sempre
   `file`.
-- **Limiti** (`422`): al più un giorno e 1000 km; velocità media al più 8
+- **Limiti** (`422`): da un secondo a un giorno, al più 1000 km; velocità media al più 8
   m/s la corsa, 5 la camminata, 22 la bici («Faster than anyone indoors:
   check the distance.»); inizio dal 2020; fine non oltre adesso più 5
   minuti («A workout of another app ends before now.»).

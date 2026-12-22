@@ -2476,3 +2476,68 @@ def test_i_ve_arrived_after_the_share_s_end_closes_the_window(
     assert sent_after_the_end(app, ada, live, wall).status_code == 410
     sweep(database, wall)
     assert points_kept(database, live) == 0
+
+
+def asked_after_the_end(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> tuple[Headers, Headers, str]:
+    """out(), the share ending at BACK_BY, asked there, a point after."""
+    ada, bob, live = out(app, wall)
+    walking(app, ada, live, wall, BACK_BY - MINUTE)
+    with database.connect() as conn:
+        conn.execute(
+            "UPDATE live_shares SET expires_at = %s WHERE id = %s", (BACK_BY, live)
+        )
+    wall.t = BACK_BY
+    turn(app, database, wall)
+    assert checkin(app, ada, live)["state"] == "asking"
+    wall.t += MINUTE
+    assert sent_after_the_end(app, ada, live, wall).status_code == 200
+    return ada, bob, live
+
+
+def test_i_m_ok_after_the_share_s_end_ends_the_check_in(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+) -> None:
+    # Second review of #2398: «I'm OK» is no false alarm to the contacts.
+    ada, bob, live = asked_after_the_end(app, database, wall)
+    ok = app.post(f"/me/live-shares/{live}/checkin/ok", json={}, headers=ada)
+    assert ok.status_code == 200, ok.text
+    assert ok.json()["state"] == "ended"
+    assert points_kept(database, live) == 0
+    assert sent_after_the_end(app, ada, live, wall).status_code == 410
+    for _ in range(2):
+        wall.t += ANSWER_WITHIN
+        turn(app, database, wall)
+    assert checkin(app, ada, live)["state"] == "ended"
+    assert told(expo, "bob") == []
+    assert points_kept(database, live) == 0
+
+
+def test_i_m_ok_while_the_warning_leaves_after_the_end(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    ada, bob, live = asked_after_the_end(app, database, wall)
+    real = safety_checkins.SafetyCheckins._alert
+
+    def alert(self: Any, row: Any, now: datetime) -> bool:
+        # «I'm OK» lands after the round read the check-in as asked.
+        answer = app.post(f"/me/live-shares/{live}/checkin/ok", json={}, headers=ada)
+        assert answer.status_code == 200, answer.text
+        return bool(real(self, row, now))
+
+    monkeypatch.setattr(safety_checkins.SafetyCheckins, "_alert", alert)
+    wall.t = BACK_BY + ANSWER_WITHIN
+    assert turn(app, database, wall) == 0
+    assert checkin(app, ada, live)["state"] == "ended"
+    assert told(expo, "bob") == []
+    assert points_kept(database, live) == 0

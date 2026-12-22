@@ -4786,7 +4786,9 @@ la pagina dei contatti.
   tiene i punti: l'avviso che parte subito dopo la scadenza ha una
   posizione da mostrare. Nessuno la vede, per tutti è scaduta; senza
   avviso i punti vanno via dopo i 15 minuti. La frase della privacy si
-  aggiunge alla parte D.
+  aggiunge alla parte D. «Sto bene» prima dell'avviso con la live già
+  scaduta chiude il controllo (`ended`): niente nuova domanda né avviso, e
+  i punti tenuti si cancellano subito.
 - **Il link dei contatti si chiude** con «Sto bene», con «Sono arrivato»
   dopo un avviso, con la live fermata o finita, o 24 ore dopo l'avviso: la
   finestra dei contatti finisce, e chi aveva avuto la live solo per

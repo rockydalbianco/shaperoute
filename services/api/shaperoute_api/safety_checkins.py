@@ -866,14 +866,33 @@ class SafetyCheckins:
     ) -> SafetyCheckinBody:
         """«I'm OK». Asked and late: SNOOZE more; asked and still: the
         stillness counted from now; armed: `extend_min` more; after a
-        warning: the contacts are told."""
+        warning: the contacts are told. Before a warning with the share
+        already expired: the check-in ends."""
         now = self.now()
         told: DictRow | None = None
         with self.database.connect() as conn:
             share = _owned(conn, owner_id, share_id)
             row = _checkin_row(conn, share["id"], lock=True)
             state: CheckinState = row["state"]
-            if state == "asking":
+            if state in ("armed", "asking") and _status(share, now) == "expired":
+                # Past the share's end there is nothing left to extend: the
+                # check-in ends, no question again, no warning, and the
+                # points kept for one (live_shares.CHECKIN_GRACE) go now
+                # (second review of #2398).
+                conn.execute(
+                    "UPDATE safety_checkins SET state = 'ended', closed_at = %s,"
+                    " updated_at = %s WHERE share_id = %s",
+                    (now, now, share["id"]),
+                )
+                conn.execute(
+                    "DELETE FROM live_share_points WHERE share_id = %s",
+                    (share["id"],),
+                )
+                conn.execute(
+                    "UPDATE live_shares SET stats = NULL WHERE id = %s",
+                    (share["id"],),
+                )
+            elif state == "asking":
                 back_by = row["back_by"]
                 if row["reason"] == "late":
                     back_by = min(max(back_by, now) + SNOOZE, share["expires_at"])

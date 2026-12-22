@@ -154,6 +154,7 @@ describe("«Privacy» is final, approved by the user (TASK-237 D)", () => {
     // (TASK-611) and the heart rate of a match indoors (TASK-552 B6b).
     // Redated for the body measurements kept on the phone (TASK-624).
     // Redated for the phone's calendar (TASK-635).
+    // And for the diary a user sends with «Send to my dietitian» (TASK-648).
     expect(content.privacy.updated).toMatch(
       /^23 December 2026$|^23 dicembre 2026$|^23\. Dezember 2026$|^23 décembre 2026$|^23 de diciembre de 2026$/,
     );
@@ -681,6 +682,24 @@ test("«Privacy» says what is kept of one's stretching routines and what their 
   };
   for (const [language, content] of CONTENTS) {
     expect(all(content.privacy)).toMatch(routines[language]);
+  }
+});
+
+test("«Privacy» says nobody else sees the diary unless the user sends it (TASK-648)", () => {
+  // The diary stays on the phone (ADR-0397); «Send to my dietitian» makes a
+  // file the user sends through the phone's share sheet (precisazione 15).
+  const sent: Record<Language, string> = {
+    en: "they do not reach our server, and nobody else sees them unless you send them yourself with «Send to my dietitian».",
+    it: "non arrivano al nostro server e nessun altro li vede, a meno che tu non li mandi con «Invia al mio dietista».",
+    de: "Sie erreichen unseren Server nicht, und niemand sonst sieht sie, außer du schickst sie selbst mit «An meine Ernährungsfachkraft senden».",
+    fr: "ils n'arrivent pas sur notre serveur et personne d'autre ne les voit, sauf si tu les envoies toi-même avec «Envoyer à mon diététicien».",
+    es: "no llegan a nuestro servidor y nadie más los ve, salvo que los envíes tú con «Enviar a mi dietista».",
+  };
+  for (const [language, content] of CONTENTS) {
+    expect(all(content.privacy)).toContain(sent[language]);
+    expect(all(content.privacy)).not.toMatch(
+      /nobody else can see them|nessun altro può vederli|niemand sonst kann sie sehen|personne d'autre ne peut les voir|nadie más puede verlos/,
+    );
   }
 });
 

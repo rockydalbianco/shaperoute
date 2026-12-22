@@ -11,6 +11,10 @@ import type { LogbookFlight } from "./logbook";
  * headings in the app's language. UTF-8 with a BOM, so Excel reads the
  * accents; where numbers are written with a decimal comma the fields are
  * parted by «;», as Excel there expects, else by «,». Quotes as RFC 4180.
+ *
+ * With the flight note on (TASK-659, the user's answer 4 of 2026-12-23), an
+ * eighth column at the end, the pilot's note on one line; it goes through
+ * the same quotes and formula guard as every other cell.
  */
 
 /** A flight of the file, with the names found for it. */
@@ -20,6 +24,8 @@ export type CsvFlight = {
   takeoff: string | null;
   /** Its wing's name; null when no wing is linked to it. */
   wing: string | null;
+  /** The pilot's note on one line (TASK-659); empty or absent without. */
+  note?: string;
 };
 
 /** The seven headings, already in the app's language. */
@@ -31,6 +37,8 @@ export type CsvHeadings = {
   takeoff: string;
   place: string;
   wing: string;
+  /** The eighth column's heading (TASK-659): absent, no such column. */
+  note?: string;
 };
 
 export type CsvOptions = {
@@ -101,6 +109,8 @@ export function logbookCsv(flights: readonly CsvFlight[], options: CsvOptions): 
   const separator = separatorOf(language);
   const line = (fields: string[]) =>
     fields.map((field) => csvField(field, separator)).join(separator);
+  // The notes' column (TASK-659): only with its heading.
+  const notes = headings.note !== undefined;
   const head = line([
     headings.date,
     headings.takeoffTime,
@@ -109,10 +119,11 @@ export function logbookCsv(flights: readonly CsvFlight[], options: CsvOptions): 
     headings.takeoff,
     headings.place,
     headings.wing,
+    ...(headings.note === undefined ? [] : [headings.note]),
   ]);
   const rows = [...flights]
     .sort((a, b) => a.flight.startMs - b.flight.startMs)
-    .map(({ flight, takeoff, wing }) =>
+    .map(({ flight, takeoff, wing, note }) =>
       line([
         clock.date(flight.startMs),
         clock.time(flight.startMs),
@@ -121,9 +132,12 @@ export function logbookCsv(flights: readonly CsvFlight[], options: CsvOptions): 
         takeoff ?? "",
         flight.place ?? "",
         wing ?? "",
+        ...(notes ? [note ?? ""] : []),
       ]),
     );
-  const lead = leadRow === undefined ? [] : [line([...leadRow])];
+  // The line before the flights has seven fields: its note is empty.
+  const lead =
+    leadRow === undefined ? [] : [line([...leadRow, ...(notes ? [""] : [])])];
   return `${BOM}${[head, ...lead, ...rows].join(LINE)}${LINE}`;
 }
 

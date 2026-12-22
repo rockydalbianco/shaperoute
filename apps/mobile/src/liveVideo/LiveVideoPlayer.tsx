@@ -12,6 +12,7 @@ import {
   type PlayerOs,
   type PlayerSetup,
   playerSize,
+  privateStore,
 } from "./playerHtml";
 
 /**
@@ -48,7 +49,9 @@ type Props = {
  * address is fixed and is the only one shown; a link of the player to its
  * platform opens outside MuW, every other one goes nowhere (`loadChoice`).
  * No file of the phone can be read, no script of MuW runs in it, and
- * nothing of the account is written in the page.
+ * nothing of the account is written in the page. The player's frame is
+ * sandboxed (`FRAME_SANDBOX`), and on iPhone what the player stores goes as
+ * the page closes (`privateStore`).
  *
  * Nothing is drawn over it, as both platforms ask: what a caller shows
  * goes under. The video starts at a touch on the player, never by itself.
@@ -82,7 +85,12 @@ export function LiveVideoPlayer({
     return null;
   }
   const size = playerSize(video.platform, width ?? screen.width, setup);
-  const pageKey = `${page.baseUrl ?? ""} ${page.playerUrl}`;
+  const forgets = privateStore(os, setup);
+  // The whole page and where its data goes: a WebView takes both as it is
+  // made, and a page given to the same WebView again would be refused.
+  const pageKey = [forgets ? "private" : "kept", page.baseUrl ?? "", page.html].join(
+    "\n",
+  );
   return (
     <View style={[styles.box, size]} testID="live-video-player">
       <WebView
@@ -108,6 +116,9 @@ export function LiveVideoPlayer({
         }}
         // A link that asks for a new window comes to the gate too (Android).
         setSupportMultipleWindows={false}
+        // The player's cookies and data in a store that goes with the page
+        // (iPhone). Never on Android: there it clears every WebView's cookies.
+        incognito={forgets}
         javaScriptEnabled
         domStorageEnabled
         // In the page, with what the caller shows under it (iPhone).

@@ -235,6 +235,11 @@ test("the end: the scorecard with + / −, the total against the par, the counts
   expect(screen.getAllByRole("button", { name: "Putts −" })[2]).toBeDisabled();
   await fireEvent.press(screen.getAllByRole("button", { name: "Putts −" })[0]);
   expect(loadGolfRound()?.holes[0].putts).toBe(0);
+  // Each column says what it counts, and no name of a count is cut.
+  expect(screen.getByTestId("golf-columns")).toHaveTextContent("StrokesPutts");
+  expect(
+    screen.getByText("Double bogeys or worse").props.numberOfLines,
+  ).toBeUndefined();
   // The round ended at the last fix.
   expect(loadGolfRound()?.endedMs).toBe(START_MS + 120 * MIN);
 });

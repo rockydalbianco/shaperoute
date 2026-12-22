@@ -29,6 +29,8 @@ import { useExerciseHistory } from "../gym/useExerciseHistory";
 import { t, tLater } from "../i18n";
 import { useLanguage } from "../i18n/useLanguage";
 import { clockLabel } from "../navigation/freeRun";
+import { PREVENTION_ON } from "../prevention/preventionOn";
+import { PreventionRow } from "../prevention/PreventionRow";
 import { useFollowsDoor } from "../social/followsDoor";
 import { useHeaderScroll, useUnderHeader } from "../tabs/headerScroll";
 import { useTabBarRoom } from "../tabs/tabBarRoom";
@@ -231,6 +233,9 @@ export function TrainingWorkoutsPage({ onLogIn, fetchFn }: Props) {
                 </SportLine>
               </Tap>
             </View>
+
+            {/* «Prevention» (TASK-634 part B): off until the user's yes. */}
+            {PREVENTION_ON && <PreventionRow />}
 
             <Text style={styles.label} accessibilityRole="header">
               {t("This month")}

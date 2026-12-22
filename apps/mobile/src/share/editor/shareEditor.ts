@@ -7,7 +7,7 @@ import type { PostGround, PostLineColour, PostThickness } from "../postStyle";
  * picture. «Photo» and «Sticker» are TASK-525's, drawn in the editor since
  * part B2. «Post» and «Story» are the card of a workout at the gym
  * (TASK-669, ADR-0487): the 4:5 of a post of Instagram and the 9:16 of a
- * Story.
+ * Story, which has a photo at its top (part A2).
  */
 export type ShareFormat = "poster" | "photo" | "sticker" | "video" | "post" | "story";
 
@@ -68,9 +68,12 @@ export function toolsOf(format: ShareFormat): ShareTool[] {
       // The choices of «Edit video» as panels since part B3.
       return ["colour", "style", "character", "music", "emoji"];
     case "post":
-    case "story":
       // The card is the post's, as it is: nothing to change on it.
       return [];
+    case "story":
+      // The photo at its top alone (TASK-669 part A2): the page names the
+      // tool «Add photo» while the Story has none.
+      return ["photo"];
   }
 }
 

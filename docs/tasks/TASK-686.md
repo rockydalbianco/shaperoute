@@ -592,6 +592,41 @@ della Salute non sono state lette sulla pagina.
    Dipende da TASK-635: finché non è uscito, il tasto non compare.
    Scartato: le visite solo dentro MuW, senza calendario. **«Sì,
    così»** (2026-12-23).
+10. **Due pareri, chiesti dall'utente; le condizioni di accensione.**
+    Questa sessione prepara le richieste scritte e non manda nulla.
+    **Parere di salute**: un'ostetrica o un ginecologo scelti
+    dall'utente leggono tutto il contenuto di salute (i testi delle
+    nove tappe e le due figure, i segnali per cui fermarsi, l'elenco
+    degli sport, gli esercizi da saltare, le tre routine, la pagina del
+    cibo) e rispondono su quello che non è stato confermato (la fonte
+    per la posizione dell'utero, da quale settimana evitare la schiena,
+    i carichi pesanti, le condizioni per cui non allenarsi senza il via
+    di un medico). Finché non risponde, figure, allenamento e cibo
+    restano spenti dietro un loro interruttore. L'app non scrive
+    «controllato da un professionista». **Parere sulle regole**: una
+    pagina in più nella richiesta che l'utente manda già al consulente
+    per i giorni fertili (TASK-673, scelta 11), con una domanda: contare
+    la settimana da una data scritta a mano e mostrare informazioni
+    generali fa rientrare l'app fra i dispositivi medici? Finché non
+    risponde resta spenta anche la base (settimana, pause, visite).
+    **Le altre condizioni**, come per il ciclo: righe di privacy
+    online; prova sul telefono che i dati restano fuori dal backup;
+    dichiarazione «Health apps» di Google Play fatta dall'utente; riga
+    «non è un dispositivo medico» nella scheda dello store. Ogni
+    accensione col sì dell'utente. Scartato: accendere la base senza
+    aspettare il consulente. **«Sì, preparale»** (2026-12-23).
+
+### Da chiedere quando tocca ai pezzi 7 e 8 (dopo la prima versione)
+
+Il rientro dopo il parto: come si accende la sua riga (mai proposta da
+MuW, scelta 3), che cosa mostra (ritorno graduale, pavimento pelvico,
+il controllo delle 6–8 settimane prima di corsa e impatti: i fatti sono
+in «Dopo il parto»), quando ripartono obiettivi e record · consigli
+settimana per settimana e una tappa per settimana nel disegno · routine
+nuove per trimestre ed esercizi nuovi · i sintomi del giorno e il loro
+peso in «Ready today?» · la lista della borsa · centimetri e grammi del
+bambino, con una fonte riusabile (da verificare: le curve di crescita
+fetale dell'OMS).
 
 ## Scelte tecniche (dell'agente, su delega; vanno in ADR-0496)
 

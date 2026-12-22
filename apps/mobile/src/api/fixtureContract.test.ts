@@ -121,8 +121,6 @@ const NOT_READ_BY_THE_APP = new Set([
   "strava-send-post",
   // No app screen asks for the sign-in providers yet.
   "sign-in-providers",
-  // Nor has the «started» bell (TASK-592 part E reads it).
-  "live-bell",
   // The safety check-in has no app screen yet (TASK-597 part C reads them).
   "safety-checkin",
   "safety-contacts",

@@ -579,11 +579,67 @@ Coordinatore.
   fuori dal backup. `FERTILE_DAYS_ON` solo con la risposta del
   consulente e un altro sì dell'utente.
 
+### Risposta del Coordinatore (2026-12-23): lista approvata, A1–A6
+
+Tutto spento. Ramo da `main`, una PR per pezzo. A1 può partire subito,
+in un contesto nuovo aperto dall'utente.
+
+**Turni dei file esistenti**
+- `account/phoneOwners.ts`: 634 (#2407) → 659 → 655 → questo task. Se A1
+  è pronta prima, la bozza si apre senza quella riga e la riga si
+  aggiunge al messaggio del Coordinatore: `CYCLE_ON` non si accende
+  senza.
+- `profile/SettingsPage.tsx`: il turno si chiede con A2.
+- `i18n/{it,de,fr,es}.ts`: blocchi «TASK-673 A2», «A3», «A4» subito
+  dopo `// end of TASK-622 B`, uno sotto l'altro.
+- `activities/ActivityRow.tsx`: dopo «#2425 in main».
+- `trainingmode/TrainingTodayPage.tsx` e `readiness/*`: liberi al
+  2026-12-23; si richiede prima di A3.
+- Privacy: con l'accensione, non prima; il sito si copia col sì
+  dell'utente.
+- A5: bozza fino alla build nativa dopo la 1.3.0, che è chiusa.
+
+**Condizioni**
+1. `estimates.ts`: con cicli irregolari, un solo ciclo, mesi mancanti,
+   cambio di fuso o di ora legale, l'app dice che non ci sono
+   abbastanza dati invece di dare una data inventata; con le prove.
+   Risposta tecnica: i giorni si salvano come date di calendario
+   (`YYYY-MM-DD`), mai come istanti, così fuso e ora legale non
+   spostano un giorno. Cosa si mostra con pochi dati tocca una scelta
+   già approvata (scelta 5, riga 34): **domanda aperta all'utente, più
+   sotto**.
+2. File: scritture sicure (un file rotto non cancella la storia),
+   cambio di account sullo stesso telefono, cancellazione completa
+   provata sul disco.
+3. L'etichetta della fase in `ActivityRow` solo sulle attività proprie:
+   mai nel post, nelle immagini condivise, nei video, nel Feed e nella
+   vista di un altro; con una prova apposta.
+4. Il punteggio di «Ready today?», se esce dal telefono, non deve far
+   capire i sintomi. Verificato su `main` 7277a394: lo usano solo
+   `readiness/` e `trainingmode/TrainingTodayPage.tsx`, e in
+   `readiness/` non c'è alcuna chiamata di rete, all'orologio, a un
+   widget o a una condivisione. Si ricontrolla in A3, con una prova, e
+   comprende il testo della notifica del mattino.
+5. Il ciclo non è nominato in log, errori, titoli delle notifiche e
+   nomi di file esportabili.
+6. Prima dell'accensione: una revisione indipendente su dove finiscono
+   i dati, la prova del backup su iPhone e su Android, la dichiarazione
+   «Health apps» di Google Play fatta dall'utente, la risposta del
+   consulente per `FERTILE_DAYS_ON`.
+
+**Domanda aperta all'utente (condizione 1 contro scelta 5)**: con meno
+di due cicli interi l'utente ha approvato «28 giorni» (riga 34); il
+Coordinatore chiede di non dare date senza dati. Proposta fatta
+all'utente il 2026-12-23: le prossime mestruazioni restano contate a 28
+giorni, dichiarati; ovulazione e giorni fertili stimati compaiono solo
+da due cicli interi; con cicli molto diversi o mesi senza dati, nessuna
+stima e una frase che lo dice. `estimates.ts` aspetta la risposta.
+
 ## Dove si riparte
 
-Parte 0 chiusa per A il 2026-12-23. Il codice parte in un contesto
-nuovo, da questo file, al via del Coordinatore e con la sua risposta
-sulla lista qui sopra: prima A1. I testi approvati sono le tabelle
+Parte 0 chiusa per A il 2026-12-23, lista approvata dal Coordinatore
+lo stesso giorno (qui sopra, con turni e condizioni). Il codice parte
+in un contesto nuovo, da questo file: prima A1. I testi approvati sono le tabelle
 1–54 e P1–P5 di questo file: si copiano da lì, senza cambiarli. Prima
 di B e di C si fanno all'utente le loro domande, una alla volta.
 

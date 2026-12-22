@@ -1,8 +1,8 @@
 # TASK-675 — Un bottone spento deve sembrare spento
 
-**Stato**: In corso · codice scritto e provato in locale il 2026-12-23,
-non ancora spinto: aspetta #2420 in `main` per `GroupRunForm.tsx`, poi le
-foto e il sì dell'utente
+**Stato**: In corso · #2465 (`65265b78`) pronta il 2026-12-23: CI verde, foto
+approvate dall'utente («Sì, va bene»); aspetta il merge del Coordinatore, poi
+esce col prossimo OTA
 **Branch**: `fix/TASK-675-disabled-tap-look` (una sola PR) · questo file su
 `docs/TASK-675`, senza PR (lotto del Coordinatore)
 **ADR**: nessuna (Coordinatore, 2026-12-23) · **Dimensione**: S ·
@@ -181,7 +181,26 @@ approvato (Coordinatore, 2026-12-23), ma quel file è nella bozza #2341
 
 - [x] `Tap` tiene l'opacità del chiamante, a riposo e premuto
 - [x] Prove deterministiche verdi in locale
-- [ ] Niente doppie attenuazioni (manca `GroupRunForm.tsx`, dopo #2420)
-- [ ] Pressione nativa e frecce provate al simulatore
-- [ ] Foto prima/dopo approvate dall'utente
-- [ ] CI verde
+- [x] Niente doppie attenuazioni (`GroupRunForm.tsx` sistemato dopo #2420)
+- [x] Pressione nativa e frecce provate al simulatore
+- [x] Foto prima/dopo approvate dall'utente
+- [x] CI verde
+
+## Esito al simulatore (2026-12-23, iPhone 17, Expo Go)
+
+- Un bottone che si spegne col suo stesso tocco resta attenuato e si riaccende
+  pieno; la «›» di `DayCalendar` sparisce all'ultimo mese e la «‹» torna.
+- Un'opacità animata continua a muoversi dopo la pressione, senza errori.
+- La freccia nascosta di `DayCalendar` non era nell'albero di accessibilità
+  neanche prima: niente da correggere per VoiceOver.
+- «Riduci movimento» provato solo in jest.
+- Censimento rifatto su main 9f4ab8a3: due `Tap` attenuati in più
+  (`air/LogbookBeforeSheet`, `imports/AddPastActivity`), entrambi solo da
+  spenti; nessuna doppia attenuazione nuova.
+- Foto in `out/TASK-675/foto/` del checkout principale.
+
+## Aperto
+
+- Riga di Salute senza percorso (`imports/HealthWorkoutList.tsx`): a 0.5 la
+  frase che spiega perché è spenta si legge male. Da chiedere all'utente; se
+  va cambiata la cambia #2341 (TASK-621 B), non questa PR.

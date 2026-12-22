@@ -1,4 +1,4 @@
-import { type ReactNode, useState, useSyncExternalStore } from "react";
+import { type ReactNode, useEffect, useState, useSyncExternalStore } from "react";
 import {
   type StyleProp,
   StyleSheet,
@@ -70,10 +70,14 @@ export function profileTabName(tab: ProfileTab): string {
   }
 }
 
+/** The entry chosen, and the account that chose it (`User.id`). */
+type Chosen = { account: number | null; tab: ProfileTab };
+
 // The entry on screen is kept out of the page: «Profile» builds its first
 // page again when one comes back from a page under it or from another
-// tab, and the entry chosen has to be the one found.
-let shown: ProfileTab = PROFILE_TAB_FIRST;
+// tab, and the entry chosen has to be the one found. It is one account's:
+// another account finds the first entry.
+let chosen: Chosen = { account: null, tab: PROFILE_TAB_FIRST };
 const watching = new Set<() => void>();
 
 function watch(told: () => void): () => void {
@@ -83,28 +87,37 @@ function watch(told: () => void): () => void {
   };
 }
 
-function shownNow(): ProfileTab {
-  return shown;
+function chosenNow(): Chosen {
+  return chosen;
 }
 
-/**
- * Puts an entry of «Profile» on screen. The selector calls it; a link or a
- * notification that opens «Profile» for its badges or a drawing calls it
- * first, so that one lands on the right entry (none does today).
- */
-export function openProfileTab(tab: ProfileTab): void {
-  if (tab === shown) {
+function choose(next: Chosen): void {
+  if (next.account === chosen.account && next.tab === chosen.tab) {
     return;
   }
-  shown = tab;
+  chosen = next;
   for (const told of [...watching]) {
     told();
   }
 }
 
-/** The entry of «Profile» on screen. */
-export function useProfileTab(): ProfileTab {
-  return useSyncExternalStore(watch, shownNow, shownNow);
+/**
+ * Puts an entry of `account`'s «Profile» on screen. The selector calls it;
+ * a link or a notification that opens «Profile» for its badges or a
+ * drawing calls it first, so that one lands on the right entry (none does
+ * today).
+ */
+export function openProfileTab(tab: ProfileTab, account: number): void {
+  choose({ account, tab });
+}
+
+/**
+ * The entry of `account`'s «Profile» on screen: the one it chose, the
+ * first if the last to choose was another account.
+ */
+export function useProfileTab(account: number): ProfileTab {
+  const now = useSyncExternalStore(watch, chosenNow, chosenNow);
+  return now.account === account ? now.tab : PROFILE_TAB_FIRST;
 }
 
 /**
@@ -136,10 +149,17 @@ const LOOK = profileTabColours(paletteIn(tone, true));
  * line, a little smaller where a language needs it. It scrolls nowhere:
  * the swipe between the app's tabs is not met.
  */
-export function ProfileTabsBar() {
-  const tab = useProfileTab();
+export function ProfileTabsBar({ account }: { account: number }) {
+  const tab = useProfileTab(account);
   const { fontScale } = useWindowDimensions();
   const two = profileTabRows(fontScale) === 2;
+  // Another account's choice is let go for good, not only passed over: the
+  // one that left finds the first entry too when it comes back.
+  useEffect(() => {
+    if (chosenNow().account !== account) {
+      choose({ account, tab: PROFILE_TAB_FIRST });
+    }
+  }, [account]);
   return (
     <View style={[styles.track, two && styles.trackTwo]} testID="profile-tabs">
       {PROFILE_TABS.map((value) => {
@@ -152,7 +172,7 @@ export function ProfileTabsBar() {
               two ? styles.placeHalf : styles.placeQuarter,
               selected && styles.placeOpen,
             ]}
-            onPress={() => openProfileTab(value)}
+            onPress={() => openProfileTab(value, account)}
             accessibilityRole="button"
             accessibilityState={{ selected }}
             testID={`profile-tab-${value}`}
@@ -175,11 +195,10 @@ export function ProfileTabsBar() {
 type PaneProps = {
   /** The entry these blocks are under. */
   of: ProfileTab;
-  /**
-   * Not on the page as it was: built the first time its entry is opened,
-   * and nothing at all with the look off.
-   */
-  late?: boolean;
+  /** The entry on screen (`useProfileTab`). */
+  shown: ProfileTab;
+  /** Not on the page as it was: nothing at all with the look off. */
+  added?: boolean;
   /** The room between its blocks, as their place on the page gives it. */
   style?: StyleProp<ViewStyle>;
   children: ReactNode;
@@ -187,21 +206,25 @@ type PaneProps = {
 
 /**
  * Blocks of «Profile» under one entry. With the look off it is not there:
- * its blocks stand on the page as they did. With the look on they are
- * shown while their entry is, and hidden, not taken away, while another
- * is: coming back to an entry asks nothing again and finds it as it was
- * left (the list of «My activities» reads the API when it is built).
+ * its blocks stand on the page as they did. With the look on:
+ *
+ * - they are built the first time their entry is opened, so an entry not
+ *   looked at asks the API nothing;
+ * - then they are hidden, not taken away, while another entry is on
+ *   screen: coming back asks nothing again and finds them as they were
+ *   left (the list of «My activities» reads the API when it is built);
+ * - hidden, they take no room, no touch and no reader of the screen.
  */
-export function ProfilePane({ of, late = false, style, children }: PaneProps) {
-  const open = useProfileTab() === of;
+export function ProfilePane({ of, shown, added = false, style, children }: PaneProps) {
+  const open = shown === of;
   const [built, setBuilt] = useState(open);
   if (open && !built) {
     setBuilt(true);
   }
   if (!BLACK_YELLOW_ON) {
-    return late ? null : <>{children}</>;
+    return added ? null : <>{children}</>;
   }
-  if (late && !built && !open) {
+  if (!built && !open) {
     return null;
   }
   return (
@@ -261,5 +284,6 @@ const styles = StyleSheet.create({
   },
   away: {
     display: "none",
+    pointerEvents: "none",
   },
 });

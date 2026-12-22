@@ -43,7 +43,7 @@ import { ActivitiesList } from "../activities/ActivitiesList";
 import { WeekStrip } from "../activities/WeekStrip";
 import { PersonalBests } from "./PersonalBests";
 import { ProfileStats, totalsOf, useOwnProfile } from "./ProfileStats";
-import { ProfilePane, ProfileTabsBar } from "./ProfileTabsLook";
+import { ProfilePane, ProfileTabsBar, useProfileTab } from "./ProfileTabsLook";
 import { bioOf } from "./profileFields";
 import { useProfilePhoto } from "./useProfilePhoto";
 
@@ -161,6 +161,8 @@ export function ProfileHome({
   const stage =
     own !== null && totals === null ? "active" : profileStage(activities, totals);
   const [photoOpen, setPhotoOpen] = useState(false);
+  // The entry of the look's selector on screen (TASK-666 part H).
+  const entry = useProfileTab(user.id);
   const busyText = photoBusyText(photo.busy);
   return (
     <View style={styles.home}>
@@ -224,10 +226,10 @@ export function ProfileHome({
           // at a time. `ProfilePane` is not there with the look off.
           <>
             <FollowLists key={blocks} />
-            <ProfileTabsBar />
+            <ProfileTabsBar account={user.id} />
           </>
         )}
-        <ProfilePane of="week" style={styles.top}>
+        <ProfilePane of="week" shown={entry} style={styles.top}>
           {/* What it did: the totals, then the week and the calendar of every
             sport (TASK-462; nothing from an API without it). */}
           {stage === "active" && totals !== null && <ProfileStats totals={totals} />}
@@ -253,7 +255,7 @@ export function ProfileHome({
         </Cascade>
       )}
       {/* What it keeps: one card, a row each. */}
-      <ProfilePane of="week">
+      <ProfilePane of="week" shown={entry}>
         <Cascade index={2}>
           <KeptCard>
             <KeptRow
@@ -287,20 +289,20 @@ export function ProfileHome({
       </ProfilePane>
       {/* «My activities» there on the page: built when its entry is first
           opened, and kept, so it asks the API once. */}
-      <ProfilePane of="activities" late>
+      <ProfilePane of="activities" shown={entry} added>
         <ActivitiesList />
       </ProfilePane>
       {/* The rest in one step: a block with nothing to show leaves no gap. */}
       <Cascade index={3} style={styles.rest}>
         {/* The badges of the drawings, with how each is earned (TASK-457). */}
-        <ProfilePane of="badges">
+        <ProfilePane of="badges" shown={entry}>
           <BadgesSection
             badges={own?.badges ?? null}
             playsMatches={own?.plays_matches ?? null}
             matchSports={own?.match_sports ?? null}
           />
         </ProfilePane>
-        <ProfilePane of="week" style={styles.rest}>
+        <ProfilePane of="week" shown={entry} style={styles.rest}>
           {/* Its group runs, coming and past (TASK-309 part B): none, nothing. */}
           {apiUrl !== null &&
             account.state.status === "signedIn" &&
@@ -334,7 +336,7 @@ export function ProfileHome({
             )}
         </ProfilePane>
         {/* What it made. */}
-        <ProfilePane of="drawings">
+        <ProfilePane of="drawings" shown={entry}>
           <ProfileGallery
             publicId={publicId}
             own

@@ -28,6 +28,7 @@ import {
   profileTabName,
   profileTabRows,
   ProfileTabsBar,
+  useProfileTab,
 } from "./ProfileTabsLook";
 
 // The look on when the file is read, so the tokens are the look's; a test
@@ -76,9 +77,11 @@ const { built } = jest.requireMock<{ built: { times: number } }>(
 );
 
 const user = session.user as User;
+/** Another account on the same phone. */
+const OTHER = user.id + 1;
 const HIDDEN = { includeHiddenElements: true };
 const LOOK = profileTabColours(paletteIn(tone, true));
-/** What words need on their ground, and what a shape needs to be found. */
+/** What words need on their ground. */
 const WORDS = 4.5;
 const STEPS = Array.from({ length: BRIGHTNESS_STEPS }, (_, step) => step);
 /** The look's colours in every tone, at every step of its brightness. */
@@ -96,10 +99,10 @@ const EVERY = TONES.flatMap((shown) =>
 const face = (testID: string): ViewStyle =>
   StyleSheet.flatten(screen.getByTestId(testID, HIDDEN).props.style) ?? {};
 
-function page() {
+function page(of: User = user) {
   return (
     <ProfileHome
-      user={user}
+      user={of}
       favorites={2}
       activities={5}
       onOpen={jest.fn()}
@@ -112,10 +115,50 @@ async function touch(tab: ProfileTab) {
   await fireEvent.press(screen.getByTestId(`profile-tab-${tab}`));
 }
 
+async function open(tab: ProfileTab, account = user.id) {
+  await act(() => openProfileTab(tab, account));
+}
+
 /** The entries whose blocks are on screen. */
 function onScreen(): ProfileTab[] {
   return PROFILE_TABS.filter(
     (tab) => screen.queryAllByTestId(`profile-pane-${tab}`).length > 0,
+  );
+}
+
+/** The entries whose blocks are built, on screen or hidden. */
+function builtNow(): ProfileTab[] {
+  return PROFILE_TABS.filter(
+    (tab) => screen.queryAllByTestId(`profile-pane-${tab}`, HIDDEN).length > 0,
+  );
+}
+
+/** How many times each block was built. */
+const builds = new Map<string, number>();
+
+/** A block that says when it is built. */
+function Block({ name }: { name: string }) {
+  useEffect(() => {
+    builds.set(name, (builds.get(name) ?? 0) + 1);
+  }, [name]);
+  return <Text>{name}</Text>;
+}
+
+/** Two entries of a page, as «Profile» draws them. */
+function Panes() {
+  const shown = useProfileTab(user.id);
+  return (
+    <>
+      <ProfilePane of="week" shown={shown} style={{ gap: 12 }}>
+        <Block name="the week" />
+      </ProfilePane>
+      <ProfilePane of="badges" shown={shown}>
+        <Block name="the badges" />
+      </ProfilePane>
+      <ProfilePane of="activities" shown={shown} added>
+        <Block name="the list" />
+      </ProfilePane>
+    </>
   );
 }
 
@@ -124,7 +167,7 @@ beforeEach(async () => {
   mockWindow.fontScale = 1;
   built.times = 0;
   builds.clear();
-  await act(() => openProfileTab(PROFILE_TAB_FIRST));
+  await open(PROFILE_TAB_FIRST);
 });
 
 test("the four entries, in the board's order, «Week» first", () => {
@@ -139,7 +182,7 @@ test("the four entries, in the board's order, «Week» first", () => {
 });
 
 test("the selector: four buttons, the one on screen selected and a yellow pill", async () => {
-  await render(<ProfileTabsBar />);
+  await render(<ProfileTabsBar account={user.id} />);
   const tabs = within(screen.getByTestId("profile-tabs")).getAllByRole("button");
   expect(tabs).toHaveLength(4);
   expect(tabs.map((tab) => tab.props.testID)).toEqual(
@@ -162,7 +205,7 @@ test("the selector: four buttons, the one on screen selected and a yellow pill",
 });
 
 test("a touch puts its entry on screen", async () => {
-  await render(<ProfileTabsBar />);
+  await render(<ProfileTabsBar account={user.id} />);
   await touch("drawings");
   expect(
     screen.getByRole("button", { name: "Drawings", selected: true }),
@@ -175,7 +218,7 @@ test("a touch puts its entry on screen", async () => {
 });
 
 test("each place is a finger high, its name on one line that gives way to fit", async () => {
-  await render(<ProfileTabsBar />);
+  await render(<ProfileTabsBar account={user.id} />);
   for (const tab of PROFILE_TABS) {
     expect(face(`profile-tab-${tab}`).minHeight).toBe(MIN_TAP_SIZE);
     const name = screen.getByText(profileTabName(tab));
@@ -191,7 +234,7 @@ test("four in a row with the phone's text as it comes, two by two with a large o
   expect(profileTabRows(PROFILE_TABS_LARGE_TEXT + 0.01)).toBe(2);
   expect(profileTabRows(3.1)).toBe(2);
 
-  const { rerender } = await render(<ProfileTabsBar />);
+  const { rerender } = await render(<ProfileTabsBar account={user.id} />);
   expect(face("profile-tabs").flexDirection).toBe("row");
   expect(face("profile-tabs").flexWrap).toBeUndefined();
   for (const tab of PROFILE_TABS) {
@@ -199,7 +242,7 @@ test("four in a row with the phone's text as it comes, two by two with a large o
   }
 
   mockWindow.fontScale = 2;
-  await rerender(<ProfileTabsBar />);
+  await rerender(<ProfileTabsBar account={user.id} />);
   expect(face("profile-tabs").flexWrap).toBe("wrap");
   for (const tab of PROFILE_TABS) {
     // Half the track each: twice the room for a name twice as large.
@@ -224,94 +267,66 @@ test.each(EVERY)(
   },
 );
 
-/** How many times each block was built. */
-const builds = new Map<string, number>();
-
-/** A block that says when it is built. */
-function Block({ name }: { name: string }) {
-  useEffect(() => {
-    builds.set(name, (builds.get(name) ?? 0) + 1);
-  }, [name]);
-  return <Text>{name}</Text>;
-}
-
-test("blocks are shown while their entry is, and hidden, not taken away, while another is", async () => {
-  await render(
-    <>
-      <ProfilePane of="week">
-        <Block name="the week" />
-      </ProfilePane>
-      <ProfilePane of="badges">
-        <Block name="the badges" />
-      </ProfilePane>
-    </>,
-  );
+test("an entry not looked at is not built: it asks nothing", async () => {
+  await render(<Panes />);
   expect(screen.getByText("the week")).toBeOnTheScreen();
-  // There, and not shown: nor to a screen reader.
-  expect(screen.queryByText("the badges")).toBeNull();
-  expect(screen.getByText("the badges", HIDDEN)).toBeOnTheScreen();
-  expect(face("profile-pane-badges").display).toBe("none");
-  expect(screen.getByTestId("profile-pane-badges", HIDDEN).props).toMatchObject({
+  expect(screen.queryByText("the badges", HIDDEN)).toBeNull();
+  expect(screen.queryByText("the list", HIDDEN)).toBeNull();
+  expect([...builds.keys()]).toEqual(["the week"]);
+});
+
+test("an entry left is hidden, not taken away: no room, no touch, no screen reader", async () => {
+  await render(<Panes />);
+  await open("badges");
+  expect(screen.getByText("the badges")).toBeOnTheScreen();
+  expect(face("profile-pane-badges").display).toBeUndefined();
+
+  // The week is there, and not shown.
+  expect(screen.queryByText("the week")).toBeNull();
+  expect(screen.getByText("the week", HIDDEN)).toBeOnTheScreen();
+  expect(face("profile-pane-week")).toMatchObject({
+    display: "none",
+    pointerEvents: "none",
+  });
+  expect(screen.getByTestId("profile-pane-week", HIDDEN).props).toMatchObject({
     accessibilityElementsHidden: true,
     importantForAccessibility: "no-hide-descendants",
   });
-
-  await act(() => openProfileTab("badges"));
-  expect(screen.getByText("the badges")).toBeOnTheScreen();
-  expect(screen.queryByText("the week")).toBeNull();
-  expect(face("profile-pane-badges").display).toBeUndefined();
-
-  await act(() => openProfileTab("week"));
-  expect(screen.getByText("the week")).toBeOnTheScreen();
-  // Coming back built nothing again.
-  expect(builds.get("the week")).toBe(1);
-  expect(builds.get("the badges")).toBe(1);
+  expect(screen.getByTestId("profile-pane-badges").props).toMatchObject({
+    accessibilityElementsHidden: false,
+    importantForAccessibility: "auto",
+  });
 });
 
-test("a late block is built when its entry is first opened, then kept", async () => {
-  await render(
-    <ProfilePane of="activities" late>
-      <Block name="the list" />
-    </ProfilePane>,
-  );
-  expect(screen.queryByText("the list", HIDDEN)).toBeNull();
-  expect(builds.has("the list")).toBe(false);
-
-  await act(() => openProfileTab("activities"));
+test("coming back to an entry builds nothing again", async () => {
+  await render(<Panes />);
+  await open("activities");
   expect(screen.getByText("the list")).toBeOnTheScreen();
-  await act(() => openProfileTab("week"));
-  expect(screen.queryByText("the list")).toBeNull();
-  expect(screen.getByText("the list", HIDDEN)).toBeOnTheScreen();
-  await act(() => openProfileTab("activities"));
-  expect(screen.getByText("the list")).toBeOnTheScreen();
-  expect(builds.get("the list")).toBe(1);
+  await open("badges");
+  await open("week");
+  await open("activities");
+  await open("week");
+  expect(screen.getByText("the week")).toBeOnTheScreen();
+  expect(Object.fromEntries(builds)).toEqual({
+    "the week": 1,
+    "the list": 1,
+    "the badges": 1,
+  });
 });
 
 test("the room between its blocks is the one its place gives", async () => {
-  await render(
-    <ProfilePane of="week" style={{ gap: 12 }}>
-      <Text>the week</Text>
-    </ProfilePane>,
-  );
+  await render(<Panes />);
   expect(face("profile-pane-week").gap).toBe(12);
 });
 
 test("with the look off a pane is not there: its blocks stand as they did", async () => {
   turnLook(false);
-  await act(() => openProfileTab("badges"));
-  await render(
-    <>
-      <ProfilePane of="week">
-        <Text>the week</Text>
-      </ProfilePane>
-      <ProfilePane of="activities" late>
-        <Text>the list</Text>
-      </ProfilePane>
-    </>,
-  );
+  await open("badges");
+  await render(<Panes />);
   // Whatever the entry: the page is whole.
   expect(screen.getByText("the week")).toBeOnTheScreen();
-  expect(screen.queryByTestId("profile-pane-week", HIDDEN)).toBeNull();
+  expect(screen.getByText("the badges")).toBeOnTheScreen();
+  expect(builtNow()).toEqual([]);
   // What the page did not have, it does not have.
   expect(screen.queryByText("the list", HIDDEN)).toBeNull();
 });
@@ -326,10 +341,8 @@ test("«Profile» opens on «Week»: the page as it was, less what has its own e
   const kept = within(screen.getByTestId("profile-kept-card"));
   expect(kept.getByText("Favorites")).toBeOnTheScreen();
   expect(kept.queryByText("My activities")).toBeNull();
-  // The badges and the gallery are there, under their entries.
-  expect(screen.getByTestId("profile-pane-badges", HIDDEN)).toBeOnTheScreen();
-  expect(screen.getByTestId("profile-pane-drawings", HIDDEN)).toBeOnTheScreen();
-  // The list is not built until its entry is opened.
+  // The other entries are not built until they are opened.
+  expect(builtNow()).toEqual(["week"]);
   expect(screen.queryByText("the list of activities", HIDDEN)).toBeNull();
   expect(built.times).toBe(0);
 });
@@ -369,6 +382,7 @@ test("the entry chosen is the one found coming back to «Profile»", async () =>
   await first.unmount();
   await render(page());
   expect(onScreen()).toEqual(["drawings"]);
+  expect(builtNow()).toEqual(["drawings"]);
   expect(
     screen.getByRole("button", { name: "Drawings", selected: true }),
   ).toBeOnTheScreen();
@@ -376,7 +390,7 @@ test("the entry chosen is the one found coming back to «Profile»", async () =>
 
 test("who opens «Profile» for its badges lands on them", async () => {
   // What a link or a notification does before it shows the page.
-  await act(() => openProfileTab("badges"));
+  await open("badges");
   await render(page());
   expect(onScreen()).toEqual(["badges"]);
   expect(
@@ -384,15 +398,33 @@ test("who opens «Profile» for its badges lands on them", async () => {
   ).toBeOnTheScreen();
 });
 
+test("another account finds the first entry, and so does the first one coming back", async () => {
+  const mine = await render(page());
+  await touch("badges");
+  expect(onScreen()).toEqual(["badges"]);
+  await mine.unmount();
+
+  // Signed out, and another account in: not the entry the one before chose.
+  const theirs = await render(page({ ...user, id: OTHER }));
+  expect(onScreen()).toEqual(["week"]);
+  expect(builtNow()).toEqual(["week"]);
+  expect(
+    screen.getByRole("button", { name: "Week", selected: true }),
+  ).toBeOnTheScreen();
+  await theirs.unmount();
+
+  // And back: the choice of before the change is let go.
+  await render(page());
+  expect(onScreen()).toEqual(["week"]);
+});
+
 test("with the look off the page is as it was: no selector, no entries, the row of «My activities»", async () => {
   turnLook(false);
   // Whatever was chosen while it was on.
-  await act(() => openProfileTab("badges"));
+  await open("badges");
   await render(page());
   expect(screen.queryByTestId("profile-tabs")).toBeNull();
-  for (const tab of PROFILE_TABS) {
-    expect(screen.queryByTestId(`profile-pane-${tab}`, HIDDEN)).toBeNull();
-  }
+  expect(builtNow()).toEqual([]);
   const kept = within(screen.getByTestId("profile-kept-card"));
   expect(kept.getByText("Favorites")).toBeOnTheScreen();
   expect(kept.getByText("My activities")).toBeOnTheScreen();

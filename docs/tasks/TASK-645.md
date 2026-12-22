@@ -1,8 +1,8 @@
 # TASK-645 — Il libretto di volo: i voli di prima di MuW
 
-**Stato**: In corso · parte 0 (soli documenti) chiusa il 2026-12-22: tre
-risposte dell'utente, testi approvati; prossima A (lista dei file al
-Coordinatore)
+**Stato**: In corso · parte 0 chiusa il 2026-12-22 (tre risposte, testi
+approvati); A e B in `main`, spente (2026-12-23); prossima C: foto dal
+simulatore al turno del Coordinatore, poi il sì dell'utente
 **Fase**: 5 · **Branch**: `docs/TASK-645-part-0` (parte 0, senza PR: lo
 unisce il Coordinatore nel lotto dei documenti), poi
 `feat/TASK-645-<parte>-…` per ogni parte
@@ -143,6 +143,20 @@ Già tradotti e riusati: «Minutes», «Edit», «Save», «Remove», «Cancel»
 - **C — l'accensione**: `BEFORE_MUW_ON = true` col sì dell'utente; l'OTA
   col sì dell'utente dato al Coordinatore.
 
+### Dove siamo (2026-12-23)
+
+- **A** in `main`: PR #2416, merge fb6b331f (2026-12-22).
+- **B** in `main`: PR #2419, merge 1a63e22b (2026-12-23), interruttore
+  spento. Il blocco i18n sta subito dopo `// end of TASK-628` (posto fisso
+  dato dal Coordinatore il 2026-12-23); la riga di `phoneOwners.ts` subito
+  dopo `LOGBOOK_FILE`.
+- **Foto per C** (in coda al simulatore dopo 637, 624, 675, 634, 636,
+  638): la scena di prova è pronta in `out/TASK-645/shots/` del checkout
+  principale (`Harness645.tsx`, mai committato; `PIANO.md` con le foto e
+  i passi). Foto: la scheda con «incl. …», la pagina con «Before MuW»
+  vuota e piena, il foglio nuovo e in modifica, il caso dei soli voli di
+  prima, il CSV con la riga in cima. Poi all'utente, poi la PR di C.
+
 ## File toccati
 
 Parte 0 (`docs/TASK-645-part-0`): `docs/tasks/TASK-645.md` (nuovo),
@@ -153,13 +167,15 @@ Codice (lista mandata al Coordinatore prima del codice, dopo la parte 0):
 
 - nuovi (A): `apps/mobile/src/air/logbookBefore.ts`,
   `logbookBefore.test.ts`, `logbookBeforeSwitch.ts`; (B)
-  `LogbookBeforeSheet.tsx` e il suo test;
+  `LogbookBeforeSheet.tsx`, `LogbookBefore.test.tsx`,
+  `account/phoneOwnersLogbookBefore.test.ts`;
 - modificati (B): `apps/mobile/src/air/useLogbook.ts`,
   `LogbookSums.tsx`, `LogbookCard.tsx`, `LogbookPage.tsx`,
   `logbookCsv.ts`, `logbookExport.ts` e i loro test
-  (`Logbook.test.tsx`, `logbookCsv.test.ts`, `logbookExport.test.ts`);
+  (`Logbook.test.tsx`, `logbookCsv.test.ts`, `logbookExport.test.ts`:
+  passati senza modifiche, i casi nuovi stanno in `LogbookBefore.test.tsx`);
   `apps/mobile/src/i18n/it.ts`, `de.ts`, `fr.ts`, `es.ts` (un blocco
-  «TASK-645» in fondo, al turno del Coordinatore);
+  «TASK-645» dopo quello di TASK-628, al turno del Coordinatore);
   `apps/mobile/src/account/phoneOwners.ts` (una riga: il file
   `logbook-before.json` è dell'account, come `logbook.json`; al turno del
   Coordinatore);
@@ -168,14 +184,14 @@ Codice (lista mandata al Coordinatore prima del codice, dopo la parte 0):
 
 ## Criteri di accettazione
 
-- [ ] Con l'interruttore spento l'app è uguale a prima.
+- [x] Con l'interruttore spento l'app è uguale a prima.
 - [ ] «In totale» comprende i voli e le ore scritti, e lo dice con la riga
       «incl. …»; «Quest'anno», gli anni, le vele e i decolli no.
 - [ ] Il numero sta solo sul telefono, nel file dell'account; un altro
       account non lo vede; nessuna richiesta nuova al server.
-- [ ] Numeri fuori dai limiti non si salvano; tutto a zero toglie la riga.
-- [ ] Il CSV ha la riga «Before MuW» in cima solo quando c'è un numero.
-- [ ] Test deterministici per il dato, la somma, il CSV e il foglio; testi
+- [x] Numeri fuori dai limiti non si salvano; tutto a zero toglie la riga.
+- [x] Il CSV ha la riga «Before MuW» in cima solo quando c'è un numero.
+- [x] Test deterministici per il dato, la somma, il CSV e il foglio; testi
       approvati dall'utente nelle cinque lingue.
 
 ## Fuori scope

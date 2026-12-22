@@ -4770,12 +4770,23 @@ la pagina dei contatti.
   fino a 24 ore dall'avviso, anche oltre `expires_at`, finché il link è
   aperto. Il telefono continua a mandare punti fino ad allora (scelta
   dell'utente del 2026-12-22): `POST …/updates` risponde `live` invece di
-  `410` e i punti nuovi li vedono solo loro. La scheda in chat non ha più
-  distanza e durata a live fermata o scaduta. La pulizia tiene i punti
+  `410` e i punti nuovi li vedono solo loro; oltre il massimo dei punti
+  vanno via i più vecchi. La scheda in chat non ha più distanza, durata
+  né `updated_at` a live fermata o scaduta. La pulizia tiene i punti
   fino ad allora e li toglie alla fine della finestra o alla chiusura del
-  link. Il giro chiude un controllo
-  avvisato quando la live è fermata o finita dal proprietario o dopo le
-  24 ore, non alla sola scadenza.
+  link. A live finita o fermata la finestra non vale più, anche prima del
+  giro. Il giro chiude un controllo avvisato quando la live è fermata o
+  finita dal proprietario o dopo le 24 ore, non alla sola scadenza. Una
+  nuova live dello stesso account ferma anche quella tenuta per i
+  contatti.
+- **15 minuti per l'avviso** (seconda rilettura di #2398, scelta
+  dell'utente del 2026-12-23): con il controllo ancora in attesa
+  (`armed`, `asking`) la live resta viva 15 minuti dopo `expires_at` solo
+  per il telefono (`POST …/updates` risponde `live`) e per la pulizia, che
+  tiene i punti: l'avviso che parte subito dopo la scadenza ha una
+  posizione da mostrare. Nessuno la vede, per tutti è scaduta; senza
+  avviso i punti vanno via dopo i 15 minuti. La frase della privacy si
+  aggiunge alla parte D.
 - **Il link dei contatti si chiude** con «Sto bene», con «Sono arrivato»
   dopo un avviso, con la live fermata o finita, o 24 ore dopo l'avviso: la
   finestra dei contatti finisce, e chi aveva avuto la live solo per

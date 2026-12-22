@@ -14,6 +14,7 @@ import {
 import { BRIGHTNESS_STEPS, DEFAULT_TONE, type Tone, TONES } from "../theme/tone";
 import { buttonGlass } from "./buttonGlass";
 import {
+  PILL_EDGE_CONTRAST,
   PILL_OFF_OPACITY,
   PillButton,
   pillColours,
@@ -47,6 +48,7 @@ const EVERY = TONES.flatMap((shown) =>
   STEPS.map((step) => [shown, step, at(shown, step)] as const),
 );
 const DARK = EVERY.filter(([shown]) => shown === "dark");
+const LIGHT = EVERY.filter(([shown]) => shown === "light");
 
 const face = (testID: string) =>
   StyleSheet.flatten(screen.getByTestId(testID).props.style);
@@ -114,10 +116,8 @@ test.each(EVERY)(
       for (const under of grounds) {
         expect(contrastOf(ink, under)).toBeGreaterThanOrEqual(4.5);
       }
-      if (kind !== "primary") {
-        for (const under of [c.background, c.surface]) {
-          expect(contrastOf(edge, under)).toBeGreaterThanOrEqual(3);
-        }
+      for (const under of [c.background, c.surface]) {
+        expect(contrastOf(edge, under)).toBeGreaterThanOrEqual(PILL_EDGE_CONTRAST);
       }
     }
   },
@@ -126,11 +126,26 @@ test.each(EVERY)(
 test.each(DARK)(
   "%s at step %i: the yellow button stands out of the page by its fill",
   (_shown, _step, c) => {
+    const { fill, edge } = pillColours("primary", c);
+    expect(fill).toBe(c.accent);
+    // No edge of another colour: the yellow is found by itself.
+    expect(edge).toBe(c.accent);
     for (const under of [c.background, c.surface]) {
-      expect(contrastOf(pillColours("primary", c).edge, under)).toBeGreaterThanOrEqual(
-        3,
-      );
+      expect(contrastOf(c.accent, under)).toBeGreaterThanOrEqual(PILL_EDGE_CONTRAST);
     }
+  },
+);
+
+test.each(LIGHT)(
+  "%s at step %i: the dark of its words edges the yellow button",
+  (_shown, _step, c) => {
+    // On a light page the brand yellow is no shape: 1.5:1 on white.
+    expect(contrastOf(c.accent, c.background)).toBeLessThan(PILL_EDGE_CONTRAST);
+    const { fill, edge, ink } = pillColours("primary", c);
+    // It is still the brand yellow with its dark words, as in the dark tone.
+    expect(fill).toBe(c.accent);
+    expect(ink).toBe(c.onAccent);
+    expect(edge).toBe(c.onAccent);
   },
 );
 

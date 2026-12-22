@@ -1,0 +1,11 @@
+{
+  "started_at": "2026-11-05T06:30:00Z",
+  "ended_at": "2026-11-05T07:15:00Z",
+  "routine": "appleHealth",
+  "minutes": 45,
+  "exercises": 0,
+  "activity": "yoga",
+  "source": "file",
+  "heart_avg_bpm": 96,
+  "heart_max_bpm": 131
+}

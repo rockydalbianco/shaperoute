@@ -636,7 +636,7 @@ Riusati da TASK-673, già approvati, senza cambiarli: «Before you start»
 Dove serve una persona a cui rivolgersi, i testi dicono «your midwife or
 doctor».
 
-### Primo gruppo — la base (in attesa di approvazione)
+### Primo gruppo — la base (approvato dall'utente il 2026-12-23, «Sì, approvo»)
 
 Riga delle Impostazioni (1–2), prima accensione (3–7), la settimana
 (8–17), in fondo alla pagina (18–22), dopo il tocco (23–24), le pause
@@ -674,6 +674,33 @@ con le righe 8–11.
 | 27 | Paused. They come back when you turn them on. | In pausa. Tornano quando li riaccendi. | Pausiert. Sie kommen zurück, wenn du sie wieder einschaltest. | En pause. Ils reviennent quand tu les réactives. | En pausa. Vuelven cuando los reactives. |
 | 28 | Turn back on | Riaccendi | Wieder einschalten | Réactiver | Reactivar |
 | 29 | Unlock «My pregnancy» | Sblocca «La mia gravidanza» | «Meine Schwangerschaft» entsperren | Déverrouiller «Ma grossesse» | Desbloquear «Mi embarazo» |
+
+### Secondo gruppo — visite, promemoria, calendario (in attesa di approvazione)
+
+Elenco e scheda della visita (30–38, 47), promemoria (39–40),
+calendario del telefono (41–46). Riusati: «Add» e il testo del permesso
+negato di TASK-635 (righe 7 e 11), «Add a note» di TASK-673.
+
+| # | en | it | de | fr | es |
+|---|---|---|---|---|---|
+| 30 | Visits | Visite | Termine | Rendez-vous | Citas |
+| 31 | Add a visit | Aggiungi una visita | Termin hinzufügen | Ajouter un rendez-vous | Añadir una cita |
+| 32 | Title | Titolo | Titel | Titre | Título |
+| 33 | Date | Data | Datum | Date | Fecha |
+| 34 | Time (optional) | Ora (facoltativa) | Uhrzeit (optional) | Heure (facultative) | Hora (opcional) |
+| 35 | Questions to ask, what you were told… | Le domande da fare, cosa ti hanno detto… | Fragen, die du stellen möchtest, was dir gesagt wurde … | Les questions à poser, ce qu'on t'a dit… | Las preguntas que quieres hacer, lo que te dijeron… |
+| 36 | Add the visits you have been given. MuW has no ready-made list: visits and tests change from country to country. | Aggiungi le visite che ti hanno dato. MuW non ha un elenco già pronto: visite ed esami cambiano da Paese a Paese. | Trag die Termine ein, die du bekommen hast. MuW hat keine fertige Liste: Termine und Untersuchungen sind von Land zu Land verschieden. | Ajoute les rendez-vous qu'on t'a donnés. MuW n'a pas de liste toute faite : les rendez-vous et les examens changent d'un pays à l'autre. | Añade las citas que te hayan dado. MuW no tiene una lista hecha: las citas y las pruebas cambian de un país a otro. |
+| 37 | Upcoming | In arrivo | Anstehend | À venir | Próximas |
+| 38 | Past | Passate | Vergangen | Passés | Pasadas |
+| 39 | Remind me the day before | Avvisami il giorno prima | Am Vortag erinnern | Me prévenir la veille | Avísame el día antes |
+| 40 | The notification says only «A note for you». | La notifica dice solo «Una nota per te». | Die Mitteilung sagt nur «Eine Notiz für dich». | La notification dit seulement «Une note pour toi». | La notificación solo dice «Una nota para ti». |
+| 41 | Add to my phone's calendar | Aggiungi al calendario del telefono | Zum Kalender meines Telefons hinzufügen | Ajouter au calendrier de mon téléphone | Añadir al calendario de mi teléfono |
+| 42 | Title in the calendar | Titolo nel calendario | Titel im Kalender | Titre dans le calendrier | Título en el calendario |
+| 43 | Appointment | Appuntamento | Termin | Rendez-vous | Cita |
+| 44 | Your phone's calendar may be synced with iCloud or Google, or shared with other people. Once the visit is there, MuW no longer controls who sees it. Only the title, the date and the time are written: never your note. | Il calendario del telefono può essere sincronizzato con iCloud o Google, o condiviso con altre persone. Una volta lì, MuW non controlla più chi vede la visita. Vengono scritti solo il titolo, la data e l'ora: mai la tua nota. | Der Kalender deines Telefons kann mit iCloud oder Google synchronisiert oder mit anderen geteilt sein. Sobald der Termin dort steht, hat MuW keinen Einfluss mehr darauf, wer ihn sieht. Eingetragen werden nur Titel, Datum und Uhrzeit: nie deine Notiz. | Le calendrier de ton téléphone peut être synchronisé avec iCloud ou Google, ou partagé avec d'autres personnes. Une fois le rendez-vous inscrit, MuW ne contrôle plus qui le voit. Seuls le titre, la date et l'heure sont inscrits : jamais ta note. | El calendario de tu teléfono puede estar sincronizado con iCloud o Google, o compartido con otras personas. Una vez allí, MuW ya no controla quién ve la cita. Solo se escriben el título, la fecha y la hora: nunca tu nota. |
+| 45 | In your phone's calendar | Nel calendario del telefono | Im Kalender deines Telefons | Dans le calendrier de ton téléphone | En el calendario de tu teléfono |
+| 46 | Remove from the calendar | Togli dal calendario | Aus dem Kalender entfernen | Retirer du calendrier | Quitar del calendario |
+| 47 | Delete this visit | Elimina questa visita | Diesen Termin löschen | Supprimer ce rendez-vous | Eliminar esta cita |
 
 ## Scelte tecniche (dell'agente, su delega; vanno in ADR-0496)
 

@@ -5713,4 +5713,12 @@ export const DE: Table = {
     "Freiwillig. Sie zählen bei Eiweiß, Kohlenhydraten und Fett nur, wenn du alle drei einträgst.",
   "Add {name}, {kcal}": "{name} hinzufügen, {kcal}",
   // end of TASK-629
+  // TASK-639 A: «My takeoffs», the star on a takeoff's card,
+  // src/takeoffs/MyTakeoffStar.tsx, TakeoffSheet.tsx (texts approved 2026-12-22)
+  "Add to my takeoffs": "Zu meinen Startplätzen hinzufügen",
+  "Remove from my takeoffs": "Aus meinen Startplätzen entfernen",
+  "You can keep up to 10 takeoffs.": "Du kannst bis zu 10 Startplätze behalten.",
+  "This takeoff is no longer on OpenStreetMap.":
+    "Dieser Startplatz ist nicht mehr auf OpenStreetMap.",
+  // end of TASK-639 A
 };

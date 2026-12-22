@@ -155,9 +155,9 @@ describe("«Privacy» is final, approved by the user (TASK-237 D)", () => {
     // Redated for the body measurements kept on the phone (TASK-624).
     // Redated for the phone's calendar (TASK-635).
     // And for the diary a user sends with «Send to my dietitian» (TASK-648).
-    // Redated for the post of a «Prevention» routine done (TASK-634).
+    // And for the post of a «Prevention» routine done (TASK-634).
     expect(content.privacy.updated).toMatch(
-      /^24 December 2026$|^24 dicembre 2026$|^24\. Dezember 2026$|^24 décembre 2026$|^24 de diciembre de 2026$/,
+      /^23 December 2026$|^23 dicembre 2026$|^23\. Dezember 2026$|^23 décembre 2026$|^23 de diciembre de 2026$/,
     );
   });
 

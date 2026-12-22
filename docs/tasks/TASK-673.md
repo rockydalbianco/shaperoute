@@ -64,11 +64,29 @@ accensione (col sì dell'utente, dopo le righe di privacy online):
 8. **Il bambino lo registra un adulto.** L'app non è «per bambini» e non
    lo diventa: niente parole o immagini, nell'app e nelle schede degli
    store, che facciano pensare a un pubblico di bambini.
-9. **Apple Health fuori dalla prima versione.** Leggere o scrivere il
-   ciclo da Salute chiede permessi e frasi nuove nel plist: è nativo, e il
-   taglio 1.3.0 è in corso.
-10. **Cancellazione con un tasto**, per ogni parte, oltre a quella che
-    arriva con l'eliminazione dell'account (`account/phoneOwners.ts`).
+9. **Apple Health: sola lettura, nella prima versione.** Così ha scelto
+   l'utente (scelta 9), cambiando la regola di partenza, che lo teneva
+   fuori. Leggere il ciclo da Salute chiede una frase nuova nel plist:
+   è nativo, e per questo la prima versione esce con la build nativa
+   dopo la 1.3.0. MuW non scrive in Salute.
+10. **Cancellazione con un tasto**, completa, per ogni parte, oltre a
+    quella che arriva con l'eliminazione dell'account
+    (`account/phoneOwners.ts`).
+
+Condizioni aggiunte dal Coordinatore il 2026-12-23:
+
+11. **Nessuna copia senza un gesto esplicito.** I dati non entrano in
+    alcuna copia o esportazione se non è l'utente a farla, di sua mano.
+12. **Niente di leggibile sulla schermata bloccata**: nessuna notifica
+    mostra lì il ciclo, la gravidanza o il bambino (scelta 7).
+13. **Niente ciclo sotto i 16 anni** finché l'informativa non lo
+    prevede. Verificato: gli account di MuW sono già solo per chi ha
+    almeno 16 anni (`account/fields.ts`, termini e privacy), e i dati
+    sono dell'account entrato: la sezione chiede quindi di essere
+    entrati, e senza account non si apre.
+14. **La fascia dei giorni fertili resta spenta** finché non è chiarita
+    la questione dei dispositivi medici (fatto da verificare 6), e non è
+    mai presentata come contraccettivo.
 
 ## Fatti verificati (2026-12-22)
 
@@ -284,6 +302,21 @@ who.int/about/policies/publishing/copyright)
 - Quindi nella build nativa deve entrare **solo la frase**; il codice
   di lettura può arrivare dopo, con un aggiornamento su quella build.
   Chiesto al Coordinatore se la frase entra nel taglio 1.3.0.
+- **Risposta del Coordinatore (2026-12-23): non nella 1.3.0**, né la
+  frase né il blocco. La frase direbbe a tutti che MuW legge il ciclo
+  quando nell'app non c'è ancora nulla del genere, e il taglio ha
+  testi, privacy e impronte già chiusi. Frase e blocco con Face ID
+  entrano insieme nella **build nativa successiva alla 1.3.0**: la
+  prima versione del ciclo esce lì, completa (lettura da Salute e
+  blocco), con una sola frase e una sola dipendenza nuova. Si scrive
+  tutto prima, spento, e si accende con quella build. La «parte A2»
+  delle scelte 8 e 9 coincide quindi con la prima versione.
+- **Chi tocca i file**: questa sessione, con una PR «nativa» in bozza
+  (la frase nei file elencati sopra e `expo-local-authentication` con
+  `NSFaceIDUsageDescription` in cinque lingue, da far approvare), che
+  resta bozza fino a quel taglio.
+- Il permesso del ciclo si chiede **a parte** da battito e sonno, e
+  solo quando l'utente apre la sezione.
 - Android: nel manifest dell'app non c'è oggi alcun permesso di Health
   Connect (solo nel target Wear): lì la lettura è un lavoro nativo a
   parte, più avanti (scelta 9).
@@ -363,8 +396,9 @@ lo dà il Coordinatore (coda al 2026-12-22: 635 → 648 → 656).
 
 ## Cosa resta
 
-- La frase dei permessi di Salute (approvata): in quale build nativa
-  entra e chi tocca i file lo dice il Coordinatore.
+- PR «nativa» in bozza di questa sessione: la frase di Salute
+  (approvata) e `expo-local-authentication` con la frase di Face ID
+  (cinque lingue, da approvare); bozza fino al taglio dopo la 1.3.0.
 - Le scelte 10 e 11, poi testi e privacy in cinque lingue.
 - Prima dell'accensione di A: il fatto 6 confermato da una persona
   competente (chi: domanda all'utente).

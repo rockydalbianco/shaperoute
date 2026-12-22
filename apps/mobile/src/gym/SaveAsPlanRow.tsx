@@ -6,16 +6,21 @@ import { t } from "../i18n";
 import { color, space } from "../theme/tokens";
 import { MAX_NAME } from "./ExercisePicker";
 import { gymStyles } from "./gymStyles";
-import { keepPlan, plansOf } from "./plans";
+import { WEEK_DAYS } from "./planLimits";
+import { isoDay, keepPlanFirst, plansOf } from "./plans";
 import { planNameOf, workoutToPlan } from "./workoutToPlan";
 
 /**
  * «Save as plan» at the end of a free workout (TASK-638, the user's D2–D5
  * of 2026-12-22): over «Discard / Save», a row; a touch opens «Plan name»,
  * written in as «Workout 22 Dec», and «Save plan» keeps the plan at once,
- * whatever is done with the workout after, with no days: it is in «My
- * plans», sent with the plans' next sync. Then the row says «Added to your
- * plans». With 20 plans already, the touch says so, as from the Feed.
+ * whatever is done with the workout after; it is in «My plans», sent with
+ * the plans' next sync. Then the row says «Added to your plans». With 20
+ * plans already, the touch says so, as from the Feed.
+ * Its days (the user's choice of 2026-12-23): Mon–Sun under the name, the
+ * day the workout began on already chosen (after midnight too); with no
+ * day, no «Save plan», since a plan with no day never comes as «Today».
+ * Kept first in «My plans», so on its days it is the one «Today» shows.
  */
 export function SaveAsPlanRow({
   owner,
@@ -28,6 +33,7 @@ export function SaveAsPlanRow({
 }) {
   const [step, setStep] = useState<"row" | "name" | "added">("row");
   const [name, setName] = useState(() => planNameOf(startedMs).slice(0, MAX_NAME));
+  const [days, setDays] = useState<number[]>(() => [isoDay(new Date(startedMs))]);
   const items = workoutToPlan(sets);
   if (items.length === 0) {
     return null;
@@ -47,6 +53,7 @@ export function SaveAsPlanRow({
 
   if (step === "name") {
     const trimmed = name.trim();
+    const ready = trimmed !== "" && days.length > 0;
     return (
       <View style={styles.name} testID="save-as-plan-name">
         <TextInput
@@ -59,11 +66,39 @@ export function SaveAsPlanRow({
           accessibilityLabel={t("Plan name")}
           testID="save-as-plan-input"
         />
+        <Text style={gymStyles.muted}>{t("Days")}</Text>
+        <View style={styles.days}>
+          {WEEK_DAYS.map((day, i) => {
+            const number = i + 1;
+            const on = days.includes(number);
+            return (
+              <Pressable
+                key={day}
+                style={[gymStyles.chip, on && gymStyles.chipOn]}
+                onPress={() =>
+                  setDays((was) =>
+                    on
+                      ? was.filter((one) => one !== number)
+                      : [...was, number].sort((a, b) => a - b),
+                  )
+                }
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: on }}
+                accessibilityLabel={t(day)}
+                testID={`save-as-plan-day-${number}`}
+              >
+                <Text style={[gymStyles.chipText, on && gymStyles.chipTextOn]}>
+                  {t(day)}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
         <Pressable
-          style={[gymStyles.button, trimmed === "" && gymStyles.disabled]}
-          disabled={trimmed === ""}
+          style={[gymStyles.button, !ready && gymStyles.disabled]}
+          disabled={!ready}
           onPress={() => {
-            keepPlan(owner, null, { name: trimmed, days: [], items });
+            keepPlanFirst(owner, { name: trimmed, days, items });
             setStep("added");
           }}
           accessibilityRole="button"
@@ -96,5 +131,11 @@ export function SaveAsPlanRow({
 const styles = StyleSheet.create({
   name: {
     gap: space.sm,
+  },
+  // Seven days in a row, onto a second one with large text.
+  days: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: space.xs,
   },
 });

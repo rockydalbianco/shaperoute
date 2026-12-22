@@ -5609,6 +5609,21 @@ export const DE: Table = {
   "Cheer sent": "Anfeuerung gesendet",
   "You can cheer again in {minutes} min": "In {minutes} Min. kannst du wieder anfeuern",
   // end of TASK-592 E1
+  // TASK-610 B2: the outings of a group that repeat
+  Repeats: "Wiederholung",
+  "Every {weekday} · {time}": "Jeden {weekday} · {time}",
+  "Every other {weekday} · {time}": "Jeden zweiten {weekday} · {time}",
+  "Only this date": "Nur dieser Termin",
+  "This and the next dates": "Dieser und alle folgenden",
+  "Which dates?": "Welche Termine?",
+  "Stop repeating": "Nicht mehr wiederholen",
+  "Stop repeating {title}? The next dates are cancelled and whoever is going is told.":
+    "{title} nicht mehr wiederholen? Die nächsten Termine werden abgesagt, und wer kommt, wird benachrichtigt.",
+  "You can have 3 repeating outings at most.":
+    "Du kannst höchstens 3 wiederkehrende Ausflüge haben.",
+  "A group can have 5 repeating outings at most.":
+    "Eine Gruppe kann höchstens 5 wiederkehrende Ausflüge haben.",
+  // end of TASK-610 B2
   // TASK-628: src/air/preflight.ts, PreflightRow.tsx, PreflightSheet.tsx
   "Pre-flight check": "Startcheck",
   "Your own list. MuW does not check your gear.":
@@ -5701,6 +5716,10 @@ export const DE: Table = {
   "Slow motion": "Zeitlupe",
   Enlarge: "Vergrößern",
   // end of TASK-636 A
+  // TASK-636 B: the two new sections of the guide (titles approved 2026-12-21)
+  Tips: "Tipps",
+  "Make it easier": "Leichter machen",
+  // end of TASK-636 B
   // TASK-624 B: the body measurements on the weight page (approved 2026-12-18)
   Measurements: "Körpermaße",
   "Waist@@measure": "Taille",
@@ -5763,6 +5782,10 @@ export const DE: Table = {
     "Freiwillig. Sie zählen bei Eiweiß, Kohlenhydraten und Fett nur, wenn du alle drei einträgst.",
   "Add {name}, {kcal}": "{name} hinzufügen, {kcal}",
   // end of TASK-629
+  // TASK-639 B: «My takeoffs», the row over the map of takeoffs,
+  // src/takeoffs/MyTakeoffsRow.tsx (text approved 2026-12-22)
+  "My takeoffs": "Meine Startplätze",
+  // end of TASK-639 B
   // TASK-639 A: «My takeoffs», the star on a takeoff's card,
   // src/takeoffs/MyTakeoffStar.tsx, TakeoffSheet.tsx (texts approved 2026-12-22)
   "Add to my takeoffs": "Zu meinen Startplätzen hinzufügen",

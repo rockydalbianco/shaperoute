@@ -8,11 +8,15 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react-native";
 import { AccessibilityInfo, Animated } from "react-native";
 
+import { GYM_EXERCISES } from "./catalog";
 import { exercisesOf } from "./ExerciseGrid";
 import { ExerciseFigure } from "./ExerciseFigure";
+import { ExerciseGuide } from "./ExerciseGuide";
 import { ExercisePicker } from "./ExercisePicker";
 import { GUIDES_EN } from "./guides/en";
 import { MOVES } from "./moves";
+import { TIPS_EN } from "./tips/en";
+import { TIPS_IT } from "./tips/it";
 import { chooseExercise, newWorkout } from "./workout";
 import { WorkoutScreen } from "./WorkoutScreen";
 
@@ -24,16 +28,24 @@ jest.mock(
 // The switch of the figure enlarged (TASK-636 part A): off, as shipped,
 // unless a test turns it on.
 let mockZoomOn = false;
+// The switch of «Tips» and «Make it easier» (TASK-636 part B): the same.
+let mockTipsOn = false;
 jest.mock("./guideFlags", () => ({
   get FIGURE_ZOOM_ON() {
     return mockZoomOn;
+  },
+  get GUIDE_TIPS_ON() {
+    return mockTipsOn;
   },
 }));
 
 const T0 = Date.UTC(2026, 10, 7, 9);
 
+const PLANK = GYM_EXERCISES.find((exercise) => exercise.key === "plank")!;
+
 afterEach(() => {
   mockZoomOn = false;
+  mockTipsOn = false;
 });
 
 afterEach(() => jest.restoreAllMocks());
@@ -233,4 +245,63 @@ test("with the switch on a touch on the figure opens it big, «Close» goes back
   expect(screen.queryByTestId("figure-zoom")).toBeNull();
   // The guide is still there, under it.
   expect(screen.getByText(GUIDES_EN.side_plank[0])).toBeOnTheScreen();
+});
+
+async function openGuide(key: string) {
+  reduceMotion(true);
+  await render(<ExercisePicker onPick={jest.fn()} onClose={jest.fn()} />);
+  await fireEvent.changeText(screen.getByTestId("exercise-search"), "plank");
+  await fireEvent.press(screen.getByTestId(`guide-open-${key}`));
+}
+
+test("with the switch off the guide has no tips (TASK-636 B)", async () => {
+  await openGuide("side_plank");
+  expect(screen.getByTestId("guide-watch-out")).toBeOnTheScreen();
+  expect(screen.queryByTestId("guide-tips")).toBeNull();
+  expect(screen.queryByTestId("guide-easier")).toBeNull();
+  expect(screen.queryByText(TIPS_EN.side_plank[0])).toBeNull();
+});
+
+test("with the switch on «Tips» and «Make it easier» come under «Watch out»", async () => {
+  mockTipsOn = true;
+  await openGuide("side_plank");
+  const tips = screen.getByTestId("guide-tips");
+  expect(within(tips).getByRole("header", { name: "Tips" })).toBeOnTheScreen();
+  expect(within(tips).getByText(TIPS_EN.side_plank[0])).toBeOnTheScreen();
+  expect(within(tips).getByText(TIPS_EN.side_plank[1])).toBeOnTheScreen();
+  expect(within(tips).queryByText(TIPS_EN.side_plank[2])).toBeNull();
+  const easier = screen.getByTestId("guide-easier");
+  expect(
+    within(easier).getByRole("header", { name: "Make it easier" }),
+  ).toBeOnTheScreen();
+  expect(within(easier).getByText(TIPS_EN.side_plank[2])).toBeOnTheScreen();
+  // In the order of the page: the warning, the tips, the easier way.
+  const order = screen
+    .getAllByTestId(/^guide-(watch-out|tips|easier)$/)
+    .map((node) => node.props.testID);
+  expect(order).toEqual(["guide-watch-out", "guide-tips", "guide-easier"]);
+});
+
+test("the tips are in the language of the guide", async () => {
+  mockTipsOn = true;
+  reduceMotion(true);
+  await render(<ExerciseGuide exercise={PLANK} language="it" onBack={jest.fn()} />);
+  expect(screen.getByText(TIPS_IT.plank[0])).toBeOnTheScreen();
+  expect(screen.getByText(TIPS_IT.plank[2])).toBeOnTheScreen();
+  expect(screen.queryByText(TIPS_EN.plank[0])).toBeNull();
+});
+
+test("an exercise without tips shows neither section, switch on", async () => {
+  mockTipsOn = true;
+  reduceMotion(true);
+  await render(
+    <ExerciseGuide
+      exercise={{ ...PLANK, key: "not_written_yet" }}
+      language="en"
+      onBack={jest.fn()}
+    />,
+  );
+  expect(screen.getByTestId("guide-not_written_yet")).toBeOnTheScreen();
+  expect(screen.queryByTestId("guide-tips")).toBeNull();
+  expect(screen.queryByTestId("guide-easier")).toBeNull();
 });

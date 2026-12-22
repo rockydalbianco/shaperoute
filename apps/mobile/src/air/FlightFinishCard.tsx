@@ -2,6 +2,7 @@ import type { RecordActivity } from "@shaperoute/shared-types";
 import { useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
+import { activityKey } from "../activities/activityKey";
 import { distanceCount, EndHero, EndSquare, endColourOf } from "../activities/EndHero";
 import { appBody } from "../body/bodyProfile";
 import { t } from "../i18n";
@@ -28,6 +29,8 @@ import { FlightExport } from "./FlightExport";
 import { LandingSpotButton } from "./LandingSpotButton";
 import { flightNow, topSpeedMps } from "./flight";
 import { flightFixesOf } from "./flightArchive";
+import { FlightNoteRow } from "./FlightNoteRow";
+import { FLIGHT_NOTE_ON } from "./flightNotesSwitch";
 import { FLIGHT_ICONS } from "./flightIcons";
 import { flightParts, flightSplit, type FlightSide } from "./flightParts";
 import { airTopSpeedMps, flightKcal } from "./flightSplit";
@@ -50,6 +53,10 @@ import { phaseMarksOf } from "./phaseMarks";
  *
  * Over it, «Send my landing spot» (TASK-615, behind LANDING_SPOT_ON): the
  * track's last point to whom the pilot chooses, for the retrieve.
+ *
+ * Over «Flight analysis», the flight note (TASK-659, behind FLIGHT_NOTE_ON):
+ * «Add a note», written even before «Save» under the flight's key; on this
+ * phone only, never in the post.
  *
  * In the indigo of the air (TASK-523 part G4, ADR-0417, the sketch the
  * user approved on 2026-12-02): the distance at the top in its hero card
@@ -237,6 +244,14 @@ export function FlightFinishCard({ run, activity, onResume, onDone }: Props) {
       </Cascade>
       <AirspaceLogCard track={track} windows={airWindows} units={numbers.units} />
       {LANDING_SPOT_ON && <LandingSpotButton track={track} colour={colour} />}
+      {FLIGHT_NOTE_ON && (
+        <FlightNoteRow
+          flightKey={
+            track.fixes[0] === undefined ? undefined : activityKey(track.fixes[0])
+          }
+          removable={false}
+        />
+      )}
       {fixes.length >= 2 && (
         <Pressable
           style={({ pressed }) => [styles.row, pressed && styles.pressed]}

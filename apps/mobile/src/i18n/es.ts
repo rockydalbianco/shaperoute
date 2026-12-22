@@ -5507,6 +5507,15 @@ export const ES: Table = {
   "Sunset {time}": "Puesta de sol {time}",
   "Civil dusk {time}": "Fin del crepúsculo {time}",
   // end of TASK-622 A
+  // TASK-659 B: the flight note (texts approved 2026-12-23)
+  "Flight note": "Nota del vuelo",
+  "Add a note": "Añadir una nota",
+  "Conditions, exercises, anything to remember":
+    "Condiciones, ejercicios, lo que quieras recordar",
+  "Only you see this note. Kept on this phone only.":
+    "Solo tú ves esta nota. Guardada solo en este teléfono.",
+  "Your flight notes are in the file.": "Las notas de tus vuelos están en el archivo.",
+  // end of TASK-659 B
   // TASK-623 A: the plates per side of the barbell (texts approved 2026-12-18)
   "Per side: {plates}": "Por lado: {plates}",
   "Just the bar": "Solo la barra",

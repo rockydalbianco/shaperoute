@@ -5523,6 +5523,15 @@ export const FR: Table = {
   "Sunset {time}": "Coucher du soleil {time}",
   "Civil dusk {time}": "Fin du crépuscule {time}",
   // end of TASK-622 A
+  // TASK-659 B: the flight note (texts approved 2026-12-23)
+  "Flight note": "Note de vol",
+  "Add a note": "Ajouter une note",
+  "Conditions, exercises, anything to remember":
+    "Conditions, exercices, tout ce qui compte",
+  "Only you see this note. Kept on this phone only.":
+    "Cette note n'est visible que par toi. Gardée uniquement sur ce téléphone.",
+  "Your flight notes are in the file.": "Les notes de tes vols sont dans le fichier.",
+  // end of TASK-659 B
   // TASK-623 A: the plates per side of the barbell (texts approved 2026-12-18)
   "Per side: {plates}": "Par côté : {plates}",
   "Just the bar": "Juste la barre",

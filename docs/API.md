@@ -4801,7 +4801,8 @@ la pagina dei contatti.
   aperto. Il telefono continua a mandare punti fino ad allora (scelta
   dell'utente del 2026-12-22): `POST …/updates` risponde `live` invece di
   `410` e i punti nuovi li vedono solo loro; oltre il massimo dei punti
-  vanno via i più vecchi. La scheda in chat non ha più distanza, durata
+  vanno via i più vecchi (prima della fine, come sempre, quelli nuovi: il
+  primo nasconde la partenza nella mappa Live). La scheda in chat non ha più distanza, durata
   né `updated_at` a live fermata o scaduta. La pulizia tiene i punti
   fino ad allora e li toglie alla fine della finestra o alla chiusura del
   link. A live finita o fermata la finestra non vale più, anche prima del
@@ -4818,7 +4819,9 @@ la pagina dei contatti.
   avviso i punti vanno via dopo i 15 minuti. La frase della privacy si
   aggiunge alla parte D. «Sto bene» prima dell'avviso con la live già
   scaduta chiude il controllo (`ended`): niente nuova domanda né avviso, e
-  i punti tenuti si cancellano subito.
+  i punti tenuti si cancellano subito. Un'attività finita nei 15 minuti
+  chiude il controllo senza domanda. «… sta bene» va solo a chi l'avviso
+  ha raggiunto (la push o la chat).
 - **Il link dei contatti si chiude** con «Sto bene», con «Sono arrivato»
   dopo un avviso, con la live fermata o finita, o 24 ore dopo l'avviso: la
   finestra dei contatti finisce, e chi aveva avuto la live solo per

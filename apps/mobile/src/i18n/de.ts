@@ -5700,6 +5700,10 @@ export const DE: Table = {
   "Mark as training day": "Als Trainingstag markieren",
   "Mark as rest day": "Als Ruhetag markieren",
   // end of TASK-647
+  // TASK-669 A1: the formats of the gym share card (texts approved 2026-12-22)
+  "Post@@format": "Beitrag",
+  Story: "Story",
+  // end of TASK-669 A1
   // TASK-629: «Quick add», calories without a food in the diary (texts approved 2026-12-21)
   "Quick add": "Schnelleintrag",
   "Just the calories, no food or grams":

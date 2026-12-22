@@ -176,12 +176,14 @@ who.int/about/policies/publishing/copyright)
    tasto e con l'account; togliendo l'app si perdono (cosa succede al
    cambio di telefono si scrive dopo il fatto da verificare 1).
    **«Sì, solo telefono»** (2026-12-23).
+3. **Chi la vede**: una voce «My cycle» nelle impostazioni, spenta per
+   tutti; chi la accende trova la sezione in Allenamento; MuW non chiede
+   il sesso a nessuno. Scartato l'invito mostrato una volta a tutti
+   («Vuoi seguire il tuo ciclo?»): arriverebbe anche a chi non interessa.
+   **«Sì, dalle impostazioni»** (2026-12-23).
 
 ### Da chiedere per la parte A, una alla volta, ognuna con la proposta
 
-3. **Chi la vede**: una voce nelle impostazioni, «My cycle», spenta per
-   tutti; chi la accende trova la sezione in Allenamento. Nessuna
-   domanda sul sesso.
 4. **Cosa si registra**: inizio e fine del ciclo, flusso (tre livelli),
    sintomi da un elenco corto, una nota. Quali sintomi: elenco da
    approvare.
@@ -234,7 +236,7 @@ lo dà il Coordinatore (coda al 2026-12-22: 635 → 648 → 656).
 
 ## Cosa resta
 
-- Le scelte 3–9 della parte A, poi testi e privacy in cinque lingue.
+- Le scelte 4–9 della parte A, poi testi e privacy in cinque lingue.
 - I fatti da verificare 1, 2 e 5, poi ADR-0491 e la lista dei file di A
   al Coordinatore.
 - Nessun codice prima di allora.

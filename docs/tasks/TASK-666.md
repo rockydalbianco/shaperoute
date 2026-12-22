@@ -523,6 +523,35 @@ gran parte seguono i token; si guardano una per una nel simulatore e si
 tocca solo ciò che stona (un tasto fuori dalla famiglia, un colore di
 sezione usato come dato).
 
+**Cercato nel codice** su `main` 5eb559e8 il 2026-12-23 (senza
+simulatore; elenchi in `out/TASK-666/g/` del checkout principale):
+
+- `hue.orange` / `hue.blue` fuori dai token: `social/FollowLists.tsx`
+  (richieste, follower) e `messages/ConversationList.tsx` (il quadratino
+  delle richieste) sono decorazione, gialli come deciso;
+  **`match/pitchCornersMapPage.ts`** (riempimento e bordo del campo sulla
+  mappa), **`match/CourtHeat.tsx`** e **`match/PitchHeat.tsx`** (le zone
+  di «dove hai giocato») lo usano come **dato**;
+- i colori di sezione: 66 righe in 37 file, un colore solo per file
+  (`profile/SettingsPage.tsx` ne usa tre, per i quadratini): decorazione.
+
+**G1 — il campo e le zone tengono l'arancione** (proposta mandata al
+Coordinatore il 2026-12-23, lista da approvare; **va in `main` prima
+dell'accensione**): acceso, nel tono scuro `hue.orange` è proprio
+`color.accent`, quindi il campo uscirebbe nel giallo del percorso e
+`match/pitchCornersMapPage.test.ts` («never the route's yellow»)
+fallirebbe. File: `theme/tokens.ts` (un colore `heat` = l'arancione del
+tono, che l'aspetto non cambia), una riga in `match/CourtHeat.tsx` e
+`match/PitchHeat.tsx`, due in `match/pitchCornersMapPage.ts`, una nel
+suo test, nuovo `theme/heatKeepsOrange.test.ts`. Spenta = oggi valore per
+valore. I file `match/*` sono di TASK-552. Visto misurando, non toccato:
+il numero % sulla zona più piena di `CourtHeat` ha già oggi 2,59:1 nel
+tono scuro (col giallo sarebbe 2,00): è di 552.
+
+**Il giro al simulatore** (una foto per sezione con l'aspetto acceso:
+Draw, Explore, Messaggi, Impostazioni, Cibo, uno sport) è chiesto al
+Coordinatore nello stesso turno delle foto di H.
+
 ### Il giro di foto (dopo F2, prima di H)
 
 Chiesto dal Coordinatore il 2026-12-23: Feed, pagina del post, Profilo
@@ -696,6 +725,8 @@ barra) è riscritto sulle regole nuove.
 
 Vincoli prima di accendere:
 
+- **G1 in `main` prima dell'accensione**: senza, il campo sulla mappa
+  prende il giallo del percorso e un test di 552 fallisce (vedi G);
 - **F2 in `main` prima dell'accensione** (condizione del Coordinatore):
   con la sola F1 le icone delle modalità (sci, allenamento, sport, volo,
   spot, yoga, stretching, golf, partite) resterebbero chiare sulla

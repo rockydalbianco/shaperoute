@@ -5520,6 +5520,13 @@ export const IT: Table = {
   "Plates you have": "I dischi che hai",
   "Change bar and plates": "Cambia bilanciere e dischi",
   // end of TASK-623 A
+  // TASK-655 B: the pilot's goal for the year in the logbook (texts approved 2026-12-23)
+  "My goal for {year}": "Il mio obiettivo per il {year}",
+  "Set my goal for {year}": "Imposta il mio obiettivo per il {year}",
+  "{done} h of {goal} h": "{done} h di {goal} h",
+  "{done} of {count} flight": "{done} di {count} volo",
+  "{done} of {count} flights": "{done} di {count} voli",
+  // end of TASK-655 B
   // TASK-622 B: the «To sunset» widget of the flight screen (approved 2026-12-18)
   "To sunset": "Al tramonto",
   // end of TASK-622 B
@@ -5595,6 +5602,13 @@ export const IT: Table = {
   Advantage: "Vantaggio",
   "Tie-break": "Tie-break",
   // end of TASK-552 N
+  // TASK-552 N2: src/match/play/FootballPlay.tsx (approved 2026-12-23)
+  "My goal": "Mio gol",
+  // end of TASK-552 N2
+  // TASK-552 N3: src/match/play/BasketPlay.tsx (approved 2026-12-23)
+  Mine: "Mio",
+  "End quarter": "Fine quarto",
+  // end of TASK-552 N3
   // TASK-633: src/gym/WorkoutBar.tsx, WorkoutScreen.tsx (approved 2026-12-21)
   "Minimize workout": "Riduci allenamento",
   "Back to workout": "Torna all'allenamento",
@@ -5833,6 +5847,15 @@ export const IT: Table = {
   "Delete this measurement?": "Eliminare questa misura?",
   "{value}, {change} since the first": "{value}, {change} dalla prima",
   // end of TASK-624 B
+  // TASK-674 A: the monthly reminder of the body measurements and its card
+  // in the diary (texts approved 2026-12-23)
+  "Remind me every month": "Ricordamelo ogni mese",
+  "A notification on the 1st of each month.": "Una notifica il 1° di ogni mese.",
+  "Your monthly check-in": "Il tuo appuntamento del mese",
+  "Open MuW when you have a minute.": "Apri MuW quando hai un minuto.",
+  "Time for your measurements": "È ora delle misure",
+  "Last time: {date}": "L'ultima volta: {date}",
+  // end of TASK-674 A
   // TASK-652 A: the weight «Trend» (approved 2026-12-22)
   "Trend {weight}": "Tendenza {weight}",
   "The trend smooths out day-to-day changes in water and food.":

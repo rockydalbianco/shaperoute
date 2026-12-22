@@ -1,15 +1,31 @@
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import { Dimensions, Text } from "react-native";
+import { Dimensions, StyleSheet, Text } from "react-native";
+
+import { space } from "../theme/tokens";
 
 import { pageAt, PostViewer, type PostViewerPage } from "./PostViewer";
 import { POST_VIEWER_ON } from "./postViewerOn";
 import { DOUBLE_TAP_MS } from "./useDoubleTap";
 
 jest.mock("expo-file-system");
-jest.mock(
-  "react-native-safe-area-context",
-  () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
-);
+// A phone with a clock at the top and a home bar at the foot, as a Modal
+// has them: the edges are there only under a provider of the Modal's own
+// (the app's do not reach inside it), and are none outside one.
+jest.mock("react-native-safe-area-context", () => {
+  const { createContext, createElement, useContext } = jest.requireActual("react");
+  const Inside = createContext(false);
+  const edges = { top: 59, bottom: 34, left: 0, right: 0 };
+  const none = { top: 0, bottom: 0, left: 0, right: 0 };
+  return {
+    initialWindowMetrics: {
+      insets: edges,
+      frame: { x: 0, y: 0, width: 390, height: 844 },
+    },
+    SafeAreaProvider: ({ children }: { children: unknown }) =>
+      createElement(Inside.Provider, { value: true }, children),
+    useSafeAreaInsets: () => (useContext(Inside) ? edges : none),
+  };
+});
 
 // A post on the whole screen (TASK-671 part A): its pages in a row, opened
 // on the one asked for; a swipe moves the counter and the dots; «Save» on a
@@ -201,4 +217,25 @@ test("the page a swipe ended on stays among the pages", () => {
   expect(pageAt(-40, 390, 4)).toBe(0);
   expect(pageAt(5000, 390, 4)).toBe(3);
   expect(pageAt(100, 0, 4)).toBe(0);
+});
+
+test("the capsules stay clear of the clock and of the home bar", async () => {
+  // Rendered with no provider around it, as under the app's Modal: the
+  // viewer brings its own edges.
+  await show(0);
+  expect(
+    StyleSheet.flatten(screen.getByTestId("post-viewer-top").props.style).top,
+  ).toBe(59 + space.sm);
+  expect(
+    StyleSheet.flatten(screen.getByTestId("post-viewer-bottom").props.style).bottom,
+  ).toBe(34 + space.lg);
+});
+
+test("the activity's page keeps the same edges", async () => {
+  await show(1);
+  const page = StyleSheet.flatten(
+    screen.getByTestId("post-viewer-activity").props.style,
+  );
+  expect(page.paddingTop).toBe(59);
+  expect(page.paddingBottom).toBe(34);
 });

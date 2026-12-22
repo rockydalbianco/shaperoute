@@ -11,6 +11,8 @@ import {
   type YogaClassPushData,
 } from "@shaperoute/shared-types";
 
+import { MEASURE_NOTICE_KIND } from "../body/measuresDoor";
+
 /**
  * What a touched notification opens (TASK-262): the `data` the API put in
  * it (`PushData`, docs/API.md, «Push notifications»), read without trusting
@@ -59,7 +61,11 @@ export type TapTarget =
   /** A booked yoga class was cancelled (TASK-574 part C2): the yoga
    * classes, read again: the API lists no cancelled class, so it is no
    * longer there, and the others to book are. */
-  | { kind: "yoga_classes" };
+  | { kind: "yoga_classes" }
+  /** The monthly reminder of the body measurements (TASK-674 part A), a
+   * notification of the phone itself: the form of the measurements over
+   * «Nutrition», only for the account `owner` it was set for. */
+  | { kind: "measures"; owner: number };
 
 /** The kind of the push of a food photo's list (docs/API.md). */
 export const FOOD_LIST_READY_KIND = "food_list_ready";
@@ -180,6 +186,12 @@ export function tapTarget(data: unknown): TapTarget | null {
   }
   if (kind === FOOD_LIST_READY_KIND) {
     return { kind: "nutrition" };
+  }
+  if (kind === MEASURE_NOTICE_KIND) {
+    const owner = (data as Record<string, unknown>).owner;
+    return typeof owner === "number" && Number.isInteger(owner)
+      ? { kind: "measures", owner }
+      : null;
   }
   if (kind === DATA_COPY_READY_KIND) {
     return { kind: "settings" };

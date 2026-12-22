@@ -129,10 +129,10 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   In corso su `feat/TASK-620-gym-feed-summary`. File: `feed/FeedPost.tsx`,
   `gym/GymFeedSummary.tsx` (nuovo), `gym/GymFeedTile.test.tsx`, i18n
   («Lifted») · `tasks/TASK-620.md`
-- **TASK-610 — Le uscite di gruppo che si ripetono** · ADR-0473; parte 0
-  (solo documenti) chiusa il 2026-12-16, sei scelte e testi approvati.
-  Prossimo: A (server, migrazione 0126) al via del Coordinatore, dopo #2302
-  in `main`; poi B (app, spenta), C (accensione). File: — ·
+- **TASK-610 — Le uscite di gruppo che si ripetono** · ADR-0473; A e B1
+  sul server (0126), B2 (app, `GROUP_SERIES_ON` spento) in `main` con #2420
+  (`2f83e516`, 2026-12-22). Prossimo: OTA, prova sul telefono, poi C
+  (accensione), ognuna col sì dell'utente. File: — ·
   `tasks/TASK-610.md`
 - **TASK-616 — Il meteo dell'uscita di gruppo** · ADR-0477; parte 0
   (solo documenti) chiusa il 2026-12-17: D1–D6, testi e privacy approvati.

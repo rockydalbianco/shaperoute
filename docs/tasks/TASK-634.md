@@ -329,32 +329,43 @@ stessi file; le due rotazioni della spalla restano di TASK-634.
 
 ## Dove si riparte
 
-**A**: PR #2403 (`feat/TASK-634-a-shoulder-rotations`), «pronta» al verde;
-il Coordinatore la unisce subito prima del passo 54. Figura da fotografare
-nel simulatore (turno in coda).
+*(2026-12-23)*
+
+**A**: PR #2403 (`feat/TASK-634-a-shoulder-rotations`), verde a 81a7ee72,
+«pronta» mandata; il Coordinatore la unisce subito prima del passo 54. Le
+due rotazioni in Palestra sono state fotografate (12-22): si leggono bene.
 
 **B**: PR #2407 in bozza (`feat/TASK-634-b-prevention-section`, worktree
-`/Volumes/T9/Progetti/tmp/task634/b`). Fatto: `prevention/preventionOn.ts`,
-`zones.ts`, `texts.ts` (+ 22 chiavi i18n spinte), e in locale
-`posesPrevention.ts`, `exercisesPrevention.ts` (18 esercizi), `routines.ts`
-con i test. Manca, in ordine: (1) turno i18n → 35 chiavi (nomi + «come si
-fa», blocchi 2 e 4) e spinta; (2) `lastDone.ts` sul modello di
-`gym/exerciseSetup.ts` + riga in `account/phoneOwners.ts` (a turno);
-(3) `PreventionPage.tsx` (cinque riquadri, consigli, `StretchScreen` con
-`exercises={routineOf(zone)}`, riga del medico a fine routine) e la riga in
-`trainingmode/TrainingWorkoutsPage.tsx` dietro `PREVENTION_ON`; (4) foto
-dal simulatore all'utente; (5) «pronta». Le pose sono state viste solo in
-uno schizzo: vanno guardate sulla figura vera.
+`/Volumes/T9/Progetti/tmp/task634/b`). Tutto il codice c'è, interruttore
+spento. Spinto: 87cab203 (in conflitto con main sulle code i18n: aspetta
+«tocca a te» del Coordinatore, un solo merge di main). **In locale, non
+spinto: e3dd5888** — le tre figure a terra ridisegnate dopo le foto del
+12-22 e il «migliora un po' l'animazione» dell'utente: Y-T-W e conchiglia
+viste dall'alto (`YTW_ABOVE`, `CLAMSHELL_ABOVE` come `front`), dead bug con
+due braccia e due gambe distinte. Viste solo in uno schizzo
+(`out/TASK-634/shots/07-…`): servono foto nuove dal simulatore (turno dal
+Coordinatore; `Harness634.tsx` nella stessa cartella, da rimettere in un
+worktree usa e getta), poi il sì dell'utente → «pronta». Non fotografate:
+la riga in «Workouts» e il fondo della pagina con la riga del medico.
+La chiave «Start» del blocco 1 non è usata (esisteva già con un altro
+testo; il riquadro è il pulsante).
 
 **C**: PR #2421 in bozza (`feat/TASK-634-c-prevention-posts`, worktree
-`/Volumes/T9/Progetti/tmp/task634/c`, testa 1551f31f): migrazione 0131,
-`prevention_posts.py`, contratto e prove. `test_prevention_posts.py` non è
-girato in locale: la CI è il primo giro. Poi: «pronta» al verde → revisione
-indipendente del Coordinatore → riunire main dopo «#2353 in main»
-(`test_reads.py`, `reads.json`) → docs (`API.md`, `DATABASE.md`,
-precisazione ad ADR-0481) → passo sul server col sì dell'utente.
-**#2403**: rosso solo `test_group_run_rides` (di 626, ordine non
-garantito); rilanciare il job quando il run finisce.
+`/Volumes/T9/Progetti/tmp/task634/c`, testa bf8c565a con main unito dopo
+#2353). Revisione indipendente: 0 bloccanti; fatti il docstring sul totale
+del profilo (lo conta qualunque cosa l'app dica di leggere, come per le
+ricette) con la sua prova, `lock_timeout` nella 0131, prove su moderazione,
+schede del feed, profilo, niente link pubblico (53 prove). Poi: «#2421
+pronta <sha>» al verde → il Coordinatore la unisce con #2403 prima del
+passo 54 → docs (`API.md`, `DATABASE.md`, precisazione ad ADR-0481) →
+passo sul server col sì dell'utente.
+
+**D — note dalla revisione di C, da fare lì**: (1) una chiave di esercizio
+che l'app non conosce si disegna senza cadere (nome di riserva), con una
+prova; (2) il PUT non ha limite di frequenza: valutare se serve; (3) prove
+lasciate: notifica di reazione verso un'app che non dice `prevention`, e
+invio del post in un messaggio; (4) `prevention` in `this_app` di
+`reads.json` e riga privacy P4 (a turno).
 
 ## Esito
 

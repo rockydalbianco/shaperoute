@@ -1,0 +1,238 @@
+# TASK-673 — Il ciclo, la gravidanza e la crescita del bambino
+
+**Stato**: Parte 0 aperta (2026-12-22) — solo documenti, domande
+all'utente una alla volta. Nessun codice, nessuna lista di file.
+**Origine**: richiesta diretta dell'utente, 2026-12-22: «aggiungi anche la
+sezione track my cycle nell'app per le ragazze, dammi tu idee, e anche
+gravidanza: allenamenti appositi per gravidanza, tips, food, qualcosa di
+utile; registra anche il bambino nell'app appuntando quanto cresce (kg,
+misurazioni corporee, bicipite, altezza…)».
+**Filone**: Allenamento / Alimentazione.
+**ADR**: ADR-0491, riservata. Si scrive quando la parte 0 ha fissato dove
+stanno i dati e come si cancellano.
+**Migrazione**: nessuna. È un vincolo, non una comodità (vedi «Regole»).
+**Numero**: dal Coordinatore (fork 7), 2026-12-22.
+
+## Perché
+
+Chi ha il ciclo si allena con un corpo che cambia di settimana in
+settimana, e oggi MuW non lo sa: il Coach e «Can I train today?» ragionano
+come se ogni giorno fosse uguale. In gravidanza e dopo il parto serve
+l'opposto di quello che l'app spinge di solito (record, deficit, peso che
+scende). Il registro del bambino è la richiesta più lontana dallo sport:
+resta piccolo e arriva per ultimo.
+
+## Forma
+
+Un task, tre parti, ognuna col suo interruttore spento e la sua
+accensione (col sì dell'utente, dopo le righe di privacy online):
+
+- **A — Ciclo** («My cycle»).
+- **B — Gravidanza** e rientro dopo il parto.
+- **C — Bambino**: il registro di crescita, compilato da un genitore.
+
+## Regole (fissate prima delle scelte, senza domanda)
+
+1. **Solo sul telefono.** I dati di A e B sono dati sulla salute
+   (categoria particolare), quelli di C sono dati di un minore. Stanno in
+   file dell'account entrato, come le pesate (TASK-489 K1) e le misure
+   (TASK-624). Nessuna tabella, nessuna migrazione, nessun endpoint.
+2. **Non escono mai**: non al server, non in una richiesta all'AI, non nel
+   Feed, nei post, nelle immagini e nei video condivisi, non nelle
+   notifiche mandate dal server, non nei log, non in alcuna analisi, non
+   nella pubblicità (anche quando la pubblicità arriverà). Non entrano in
+   «Send to my dietitian» (TASK-648) né nella copia dei dati dell'account
+   (TASK-574), che contiene solo quello che sta sul server.
+3. **Nessuna AI.** Le stime (prossimo ciclo, fase, settimana di
+   gravidanza) sono conti con regole fisse, fatti sul telefono.
+4. **Sono stime e si chiamano stime.** Niente «giorni sicuri», niente uso
+   come contraccettivo, niente diagnosi, niente previsioni mediche. Come
+   chiamare ogni stima è una scelta dell'utente.
+5. **L'ingresso non dipende dal sesso.** MuW non lo chiede (nei file di
+   profilo e alimentazione non c'è un campo «sesso»): la sezione la
+   accende chi vuole.
+6. **In gravidanza MuW smette di spingere.** Con la parte B accesa:
+   obiettivo di peso, traguardi e complimenti per il peso che scende
+   (489 K), linea «Trend» (TASK-652), obiettivi di calorie e secondo
+   obiettivo dei giorni di allenamento (489, TASK-647), record e «New
+   best» vanno fermati o cambiati. *Come* (nascosti, o sostituiti) è una
+   domanda della parte B; che non restino com'erano è già deciso.
+7. **Indicazioni di salute con fonte.** Allenamenti, consigli e cibo in
+   gravidanza: fonti dichiarate nella pagina, avviso «chiedi al medico o
+   all'ostetrica», nessuna promessa. Nessuna accensione di B senza la
+   lettura di una persona del mestiere (chi: domanda all'utente).
+8. **Il bambino lo registra un adulto.** L'app non è «per bambini» e non
+   lo diventa: niente parole o immagini, nell'app e nelle schede degli
+   store, che facciano pensare a un pubblico di bambini.
+9. **Apple Health fuori dalla prima versione.** Leggere o scrivere il
+   ciclo da Salute chiede permessi e frasi nuove nel plist: è nativo, e il
+   taglio 1.3.0 è in corso.
+10. **Cancellazione con un tasto**, per ogni parte, oltre a quella che
+    arriva con l'eliminazione dell'account (`account/phoneOwners.ts`).
+
+## Fatti verificati (2026-12-22)
+
+Sulle pagine ufficiali, riassunti con parole nostre. Dove la lettura non
+è stata alla lettera è scritto.
+
+**App Store — etichette di privacy**
+(developer.apple.com/app-store/app-privacy-details)
+- «Raccogliere» vuol dire mandare il dato fuori dal dispositivo: quello
+  che è trattato solo sul dispositivo non va dichiarato.
+- Se un giorno uscissero: il ciclo è «Health»; la gravidanza è anche
+  «Sensitive Info» (che nomina gravidanza e parto); per peso e altezza di
+  un bambino non c'è un tipo apposta.
+
+**App Store — linee guida** (developer.apple.com/app-store/review/guidelines)
+- 1.4.1: le app con informazioni mediche possono essere esaminate con più
+  attenzione; l'app deve ricordare di sentire un medico prima di decidere.
+- **Non** c'è una regola che obblighi a citare le fonti (sezioni 1 e 2
+  lette alla lettera; il resto in riassunto). Le fonti restano una regola
+  nostra (regola 7).
+- 5.1.3, *letta in riassunto, da rileggere alla lettera in parte A*: i
+  dati di salute non si usano per pubblicità; niente dati di salute
+  personali in iCloud; niente dati falsi in HealthKit.
+- 1.3 e 5.1.4: la categoria Kids è una scelta di chi pubblica. Chi ne sta
+  fuori non deve far pensare, con nome, icona, immagini o descrizione,
+  che il pubblico siano i bambini (5.1.4 in riassunto).
+
+**Google Play — Sicurezza dei dati** (support.google.com, answer 10787469)
+- Stessa definizione: dato trattato solo sul dispositivo, non dichiarato.
+  Il modulo resta da tenere aggiornato per tutto il resto.
+
+**Google Play — dichiarazione delle app di salute**
+(answer 14738291 e 13996367)
+- La compila ogni sviluppatore. Tra le voci c'è «Period Tracking»; ci
+  sono anche «Nutrition and Weight Management» e «Activity and Fitness».
+  Gravidanza e bambino non hanno una voce loro («Reproductive and Sexual
+  Health» è tra le voci mediche e non nomina la gravidanza).
+- Conseguenza: all'accensione di A la dichiarazione va rivista
+  (passo del Coordinatore, col sì dell'utente).
+
+**Google Play — norme sui contenuti di salute** (answer 16679511)
+- La descrizione dell'app deve dire, con la frase che Google indica, che
+  non è un dispositivo medico; l'app deve ricordare di rivolgersi a un
+  professionista. La frase si copia dalla pagina quando si scrive la
+  scheda: è un testo di store, quindi col sì dell'utente.
+
+**Google Play — Famiglie** (answer 9893335)
+- Conta il pubblico dichiarato, non di chi sono i dati. Immagini e parole
+  «da bambini» possono far cambiare a Google la sua valutazione: da qui
+  la regola 8.
+
+**Curve di crescita dell'OMS** (who.int/tools/child-growth-standards,
+who.int/about/policies/publishing/copyright)
+- **Non è confermato che siano libere per MuW.** Le pubblicazioni
+  dell'OMS hanno di norma una licenza che permette l'uso non commerciale;
+  per l'uso commerciale serve un permesso scritto, da chiedere con un
+  modulo. Vietati il logo e ogni frase che faccia pensare a un sostegno
+  dell'OMS.
+- Le pagine non dicono se le tabelle delle curve rientrano in quella
+  licenza, né se un'app gratuita (con pubblicità in futuro) è «uso
+  commerciale». Lettura fatta attraverso un riassunto: da rifare alla
+  lettera prima della parte C.
+- Misure con uno standard: peso, lunghezza/altezza, circonferenza della
+  testa, indice di massa corporea; la circonferenza del braccio solo da
+  3 mesi a 5 anni.
+
+**Nel codice** (`main` 5a9f2f3c)
+- Dati solo sul telefono, per account: `storage/ownedKept`, come
+  `body/weighIns.ts` e `body/measurements.ts`; i file da dimenticare
+  stanno in `account/phoneOwners.ts`.
+- In `apps/mobile/package.json` non c'è alcuna libreria di analisi o di
+  segnalazione degli errori. C'è `react-native-google-mobile-ads`
+  (pubblicità spenta): vale la regola 2.
+- Promemoria locali già in uso (`expo-notifications`:
+  `gym/planReminder.ts`, `readiness/morningReady.ts`): un promemoria del
+  ciclo non passa dal server.
+- `expo-local-authentication` non c'è: il blocco con Face ID è una
+  dipendenza nativa nuova (da chiedere, e arriva con una build).
+
+## Fatti ancora da verificare (prima di ogni lista di file)
+
+1. **Backup del telefono.** Non ho trovato nel progetto un'esclusione dal
+   backup di iCloud / Google: i file dell'app potrebbero finire nel
+   backup *del telefono* dell'utente e tornare sul telefono nuovo. Da
+   qui dipendono la frase «cosa succede se cambi telefono» e la lettura
+   della regola di Apple su iCloud (5.1.3). Decisione tecnica per
+   ADR-0491: escluderli (si perdono al cambio, e va detto) o lasciarli.
+2. 5.1.3 e 5.1.4 di Apple alla lettera.
+3. OMS: licenza delle tabelle, modulo del permesso, tempi. Alternativa da
+   valutare: il grafico con la sola linea del bambino, senza curve.
+4. Fonti per i testi di B: quali (OMS, Ministero della Salute, Istituto
+   Superiore di Sanità, linee guida dei ginecologi) e con quali diritti
+   di citazione.
+5. Che cosa manda al server oggi il Coach (TASK-491) e «Can I train
+   today?» (TASK-603): la fase del ciclo può entrarci solo se il conto
+   resta sul telefono.
+
+## Scelte dell'utente
+
+1. **Ordine delle parti** — proposta: ciclo, poi gravidanza, poi bambino
+   (il ciclo ha il legame più forte con l'allenamento e serve a più
+   persone). **«Sì, va bene»** (2026-12-22).
+
+### Da chiedere per la parte A, una alla volta, ognuna con la proposta
+
+2. **Dove stanno i dati**: solo sul telefono, dell'account entrato; mai
+   nel Feed né nel profilo; cancellati con un tasto e con l'account; se
+   si toglie l'app si perdono (cambio di telefono: dopo il fatto 1).
+3. **Chi la vede**: una voce nelle impostazioni, «My cycle», spenta per
+   tutti; chi la accende trova la sezione in Allenamento. Nessuna
+   domanda sul sesso.
+4. **Cosa si registra**: inizio e fine del ciclo, flusso (tre livelli),
+   sintomi da un elenco corto, una nota. Quali sintomi: elenco da
+   approvare.
+5. **Le stime**: prossimo ciclo e fase, con la parola «Estimated».
+   Giorni fertili: non mostrati nella prima versione.
+6. **Il legame con l'allenamento**: la fase in «Today», una riga di
+   motivo in «Can I train today?», la fase accanto a ogni allenamento
+   nello storico.
+7. **Promemoria**: notifica locale, spenta finché non la si accende,
+   con un testo che non nomina il ciclo.
+8. **Blocco con Face ID o codice**: non nella prima versione (nativo);
+   proposta per la prossima build.
+9. **Apple Health**: più avanti, prima in sola lettura.
+
+I testi (cinque lingue, in chiaro) e le righe di privacy si approvano
+dopo queste scelte.
+
+### Da chiedere quando tocca alla parte B
+
+Come si accende (data presunta del parto o ultimo ciclo) e come si
+chiama quella data · cosa si ferma e cosa cambia (regola 6) · quali
+sezioni hanno allenamenti per trimestre (Palestra, Yoga, Stretching,
+Prevenzione TASK-634) e come si segnano gli esercizi non adatti (lo yoga
+ha già gli avvisi, TASK-584) · chi scrive e chi rilegge i testi · il
+cibo: elenco di cosa evitare o limitare e nutrienti, dentro
+Alimentazione, senza obiettivi di calorie · gli extra (note delle
+visite, lista della borsa; conta-calci e timer delle contrazioni sono
+più vicini all'uso medico: proposta, dopo) · il rientro allo sport dopo
+il parto.
+
+### Da chiedere quando tocca alla parte C
+
+Chi compila (un adulto) e cosa si scrive del bambino (nome o
+soprannome, data di nascita, sesso solo se servono le curve; più figli)
+· le misure: peso, lunghezza/altezza, circonferenza della testa; braccio
+facoltativo · curve dell'OMS o sola linea del bambino (fatto 3) · tappe
+e note delle visite · il foglio per il pediatra: un file fatto sul
+telefono e condiviso dal genitore, unica uscita dei dati e solo per sua
+mano · «con passeggino» su camminate e corse (forse un task a parte).
+
+## Legami
+
+TASK-489 (alimentazione, pesate), 624 (misure), 652 (trend del peso),
+647 (obiettivo nei giorni di allenamento), 634 (prevenzione), 603 («Can
+I train today?»), 584 (avvisi dello yoga), 648 e 574 (esportazioni: i
+dati di questo task non ci entrano).
+
+Privacy: righe nuove nell'informativa prima di ogni accensione; il turno
+lo dà il Coordinatore (coda al 2026-12-22: 635 → 648 → 656).
+
+## Cosa resta
+
+- Le scelte 2–9 della parte A, poi testi e privacy in cinque lingue.
+- I fatti da verificare 1, 2 e 5, poi ADR-0491 e la lista dei file di A
+  al Coordinatore.
+- Nessun codice prima di allora.

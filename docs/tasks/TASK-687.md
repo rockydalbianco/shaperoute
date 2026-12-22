@@ -1,6 +1,6 @@
 # TASK-687 — Segnaposti in canoa e paddle
 
-**Stato**: Parte 0 aperta (2026-12-23): proposta e bozzetto approvati, mancano i testi
+**Stato**: Parte 0 chiusa il 2026-12-23 (bozzetto, limite, frase e testi approvati); A aspetta il turno del Coordinatore
 **Fase**: 0 documenti · A segnaposti nell'uscita (solo JS, spenta) · B tocco lungo, tipo e nota · C foto, sì dell'utente, accensione
 **Branch**: documenti su `docs/TASK-687-part-0` · ADR-0497 · numeri dal
 Coordinatore (fork 7) · il codice parte quando lo dice il Coordinatore
@@ -97,24 +97,24 @@ testi nelle cinque lingue, scritti in chiaro in chat → sì dell'utente.
 **B — tipo, nota, tocco lungo**
 1. Tocco lungo nella pagina della mappa (un dito, annullato da movimento o
    secondo dito), acceso solo con `paddling`.
-2. `watermarks/MarkSheet.tsx`: tipo, nota, distanza e direzione, elimina.
+2. `watermarks/MarkSheet.tsx`: tipo, nota, distanza e direzione, elimina con conferma.
    A uscita finita lo stesso foglio si apre dalla mappa della fine.
 
 **C** — foto nel simulatore (turno del Coordinatore) → sì dell'utente →
 accensione.
 
-## Da chiedere all'utente (una alla volta, con una proposta)
+## Le scelte della parte 0 (una alla volta, con una proposta)
 
 | # | Domanda | Proposta | Risposta |
 |---|---|---|---|
 | Q1 | Il bozzetto | Sei schermate: https://claude.ai/artifact/FYR3JqKVWDQhU7aKhxWi3B (sorgenti in `out/TASK-687/canvas/` del checkout principale). Bottone giallo sopra la scheda dei numeri, a destra; foglio dal basso; lista quando la mappa manca | **Sì** (utente, 2026-12-23: «Sì, va bene») |
 | Q2 | Quanti al massimo | 200; al limite si dice di eliminarne uno, senza togliere il più vecchio di nascosto | **Sì, 200** (utente, 2026-12-23) |
 | Q3 | La frase breve: MuW non è uno strumento di navigazione né di sicurezza, un segno di pericolo non garantisce niente | «I segnaposti sono tuoi promemoria. MuW non è uno strumento di navigazione né di sicurezza: controlla sempre con i tuoi occhi.» Una volta, **dopo** il primo segno già salvato (il tocco resta uno solo), e piccola nel foglio di «pericolo» | **Sì** (utente, 2026-12-23: «Sì, va bene») |
-| Q4 | I testi nelle cinque lingue, frase compresa | I venti qui sotto | — |
+| Q4 | I testi nelle cinque lingue, frase compresa | I venti qui sotto | **Sì** (utente, 2026-12-23: «Sì, approvo») |
 
 I testi nel bozzetto sono provvisori: valgono quelli qui sotto.
 
-## Testi (da approvare)
+## Testi (approvati dall'utente il 2026-12-23: «Sì, approvo»)
 
 | # | en | it | de | fr | es |
 |---|---|---|---|---|---|

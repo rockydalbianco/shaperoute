@@ -758,7 +758,7 @@ lasciando le righe d'indice.
 - ADR-0388, precisazione (TASK-655) — L'obiettivo dell'anno nel libretto: ore e/o voli (interi 1–9999) scritti dal pilota per un anno solare in un file per account sul telefono (`logbook-goal.json`, `ownedKept`), mai al server, nel post o nel CSV; la barra conta i soli voli di «This year» (mai «Before MuW»), piena oltre l'obiettivo; il nuovo anno parte senza; mai proposte, promemoria o «indietro»; interruttore spento · 2026-12-23 · Attiva
 - ADR-0388, precisazione (TASK-659) — La nota del volo: al più 280 caratteri scritti dal pilota a fine volo (anche prima di «Save») o nella scheda del volo in «My activities», agganciati alla chiave del volo in un file per account sul telefono (`flight-notes.json`, `ownedKept`), mai al server né nel post (provato da un test); ottava colonna «Notes» del CSV del libretto, con l'avviso sopra «Export CSV»; interruttore spento · 2026-12-23 · Attiva
 - ADR-0397, precisazione 17 (TASK-674) — Le misure del corpo una volta al mese: notifica locale il 1° del mese alle 9 (spenta finché l'utente non la accende, testo senza numeri né parole sul corpo) e scheda nel diario; nel modulo il peso scrive la pesata del giorno e l'altezza è quella del profilo (una sola fonte); tabella per mese e riepilogo per periodo calcolati sul telefono, solo numeri, nessun indice; in gravidanza (TASK-673) richiami e analisi fermi; cambia la scelta 2 della precisazione 12; interruttore spento · 2026-12-23 · Attiva
-- ADR-0497 — I segnaposti in canoa e paddle (TASK-687): solo sul telefono, per account, mai nel server, nel post o nel GPX; un livello e un tocco lungo nella mappa comune, accesi solo con `paddling`; niente avvisi di pericolo · 2026-12-23 · Proposta
+- ADR-0497 — I segnaposti in canoa e paddle (TASK-687): solo sul telefono, per account, mai nel server, nel post o nel GPX; un livello e un tocco lungo nella mappa comune, accesi solo con `paddling`; niente avvisi di pericolo · 2026-12-23 · Attiva
 
 ## Voci nuove
 
@@ -15911,7 +15911,7 @@ di 665. Un OTA dopo l'accensione.
 
 ## ADR-0497 — I segnaposti in canoa e paddle
 
-**Stato**: Proposta · 2026-12-23 · TASK-687. Numero dal Coordinatore
+**Stato**: Attiva · 2026-12-23 · TASK-687. Numero dal Coordinatore
 (fork 7). Cosa fanno è **dell'utente** («Sì, preparalo», 2026-12-23, sulla
 proposta in chat); il come è **deciso dall'agente su delega dell'utente**.
 
@@ -15930,6 +15930,8 @@ dell'uscita.
   bagnata e un momento.
 - **«Pericolo» è un promemoria**, senza avvisi di vicinanza: un avviso
   prometterebbe una sicurezza che il GPS e i dati non danno.
+- **Al più 200** (scelta dell'utente): al successivo si chiede di
+  eliminarne uno, nessuno sparisce da solo.
 - Dietro `WATER_MARKS_ON`, spento fino al sì dell'utente sulle foto.
 
 - **La precisione del GPS si salva col punto**: oltre 40 m il segno si

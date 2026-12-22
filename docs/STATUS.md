@@ -347,8 +347,8 @@ profilo, 345 calorie e battito nel Feed, 348 B–D il compositore del post,
 384 «MuW Style», 427. Fino
 all'inverno: 415 B2, C, D lo scialpinismo (la prova sulla neve è in
 `docs/PROVE-SUL-CAMPO.md`).
-- **TASK-687 — Segnaposti in canoa e paddle** · ADR-0497; parte 0 aperta
-  il 2026-12-23: proposta e bozzetto approvati, mancano i testi. Codice dopo
+- **TASK-687 — Segnaposti in canoa e paddle** · ADR-0497; parte 0 chiusa
+  il 2026-12-23: bozzetto e testi approvati dall'utente. Codice dopo
   i cinque sport e la build 1.3.0, al via del Coordinatore. File: — ·
   `tasks/TASK-687.md`
 

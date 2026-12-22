@@ -21,13 +21,17 @@ corsa.
 1. **Sport completo** (2026-12-23, «No, sport completo»), non la sola
    importazione da Apple Salute. TASK-672 non cambia: lì il pilates resta
    in grigio.
+2. **Voce a sé, tappetino e attrezzi** (2026-12-23, «Anche con
+   attrezzi»): voce a sé nel menu sport accanto a Yoga e Stretching; non
+   solo a corpo libero.
 
 ## Domande aperte (una per volta, con la proposta)
 
-- [ ] **Voce a sé e tappetino** — chiesta il 2026-12-23, in attesa.
-  Proposta: voce a sé nel menu sport accanto a Yoga e Stretching, solo a
-  corpo libero sul tappetino; reformer, anello e palla fuori dalla prima
-  versione.
+- [ ] **Quali attrezzi e in che ordine** — chiesta il 2026-12-23, in
+  attesa. Proposta: anello, palla piccola, elastico e reformer; l'utente
+  dice quali ha e vede solo gli esercizi che può fare. Si costruisce prima
+  il tappetino, poi i tre attrezzi piccoli, poi il reformer; lo sport si
+  accende quando ci sono tutti.
 - [ ] **Stile delle figure**: lo stile «pieno» scelto dall'utente per
   Prevenzione (TASK-634 B) anche qui? Proposta: sì, da subito.
 - [ ] **Il primo gruppo di esercizi**: quanti e quali (bozza sotto).
@@ -53,7 +57,9 @@ corsa.
   `stretch/exercisesMore.ts`. Va a tempo: ripetizioni contate non ce ne
   sono.
 - **Figura**: di profilo o di fronte, senza attrezzi: il reformer
-  chiederebbe di disegnarli.
+  chiederebbe di disegnarli. Con la scelta 2 è lavoro da fare: anello,
+  palla ed elastico sono un segno vicino a mani o piedi; il reformer ha un
+  carrello che si muove col corpo.
 - **Apple Salute e Health Connect**: per lo yoga è bastato il numero del
   tipo nel profilo dello sport, senza codice nativo. Per il pilates i
   numeri e i MET vanno verificati sulle fonti prima del codice.
@@ -63,7 +69,7 @@ corsa.
 
 Da verificare ancora: voce, ricordi, calendario e la scheda «Oggi».
 
-## Bozza del primo gruppo (non approvata)
+## Bozza del primo gruppo, tappetino (non approvata)
 
 12 esercizi. Tre sono vicini a figure che ci sono già (`bridge`,
 `sidePlank`, `boat` per Teaser), ma vanno riguardati uno per uno; gli altri

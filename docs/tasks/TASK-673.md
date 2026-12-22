@@ -693,6 +693,86 @@ Regole di calcolo che ne vengono (decise dall'agente, in ADR-0491):
   sulla sua data anche se è passata: nessuna parola come «in ritardo»;
 - il promemoria parte solo quando c'è una stima.
 
+### Parte A1 — dove siamo (2026-12-23)
+
+**PR #2492, in bozza** (`feat/TASK-673-a1-cycle-log`): solo file nuovi
+in `apps/mobile/src/cycle/`, nessuno schermo, tutto spento; nulla fuori
+dalla cartella li importa. Manca **la riga in
+`account/phoneOwners.ts`**, al turno (dopo 655, #2484):
+`forgetCycleOf(owner)` dentro `forgetPhoneDataOf`, con un test nuovo
+`account/phoneOwnersCycle.test.ts`. Poi «pronta». `CYCLE_ON` non si
+accende senza.
+
+**Cosa c'è** (i nomi veri):
+- `cycleSwitch.ts` — `CYCLE_ON`, `FERTILE_DAYS_ON`, spenti.
+- `calendarDay.ts` — i giorni `YYYY-MM-DD` contati sul solo calendario:
+  nessuna funzione chiede al telefono fuso o ora.
+- `cycleLog.ts` — il registro come valore, senza file: per giorno
+  inizio, fine, flusso (`light`, `medium`, `heavy`), sintomi (otto),
+  nota (500 caratteri); `withPeriodStart`, `withPeriodEnd`, `withFlow`,
+  `withSymptom`, `withNote`; `markedPeriods`, `isMarkedPeriodDay`.
+- `phoneOnlyFile.ts` — la cartella **`phone-only/`** dentro Documenti:
+  è quella che A5 esclude dal backup. File per account, scritti
+  attraverso una copia.
+- `cycleStore.ts` (`days.json`), `cycleSettings.ts`
+  (`days-settings.json`: `on`, `understood`, `reminder`, `healthRead`,
+  `locked`) — letti e scritti solo con un account entrato;
+  `cycleShown()` è l'unica domanda da fare prima di mostrare qualcosa.
+- `cycleData.ts` — `deleteAllCycleData()` e `forgetCycleOf(owner)`.
+- `estimates.ts` — `cycleEstimates(log, today, shown)`,
+  `dayOfCycle(log, day, today, shown)`, `periodDays(log)`.
+
+**La soglia dei 9 giorni, con la fonte** (riletta sulla pagina il
+2026-12-23): è la differenza più larga fra il ciclo più corto e il più
+lungo che FIGO chiama regolare (fino a 9 giorni a 18–25 e 42–45 anni,
+fino a 7 a 26–41). Jain V, Munro MG, Critchley HOD, «Contemporary
+evaluation of women and girls with abnormal uterine bleeding: FIGO
+Systems 1 and 2», Int J Gynaecol Obstet 2023;162(Suppl 2):29–42,
+doi:10.1002/ijgo.14946, letto su
+pmc.ncbi.nlm.nih.gov/articles/PMC10952771. MuW non chiede l'età: prende
+la più larga delle tre. L'articolo del 2018 (doi:10.1002/ijgo.12666)
+non si è lasciato leggere (la pagina dell'editore ferma i programmi).
+
+**Le prove delle condizioni del Coordinatore**
+- 1 (pochi dati, fusi, ora legale): `estimates.test.ts` e
+  `estimatesZones.test.ts`. La seconda legge lo stesso registro in
+  sette fusi, ognuno in un Node avviato in quel fuso.
+- 2 (file): `cycleFiles.test.ts` — scrittura interrotta sul file o
+  sulla copia, file rotto, cartella rifiutata; due account sullo stesso
+  telefono; nessuno entrato; cancellazione guardata sul disco, e una
+  cancellazione rifiutata non detta come fatta.
+- 5 (il ciclo non è nominato): `cycleQuiet.test.ts` — nomi di cartella
+  e file, nessun log né errore da un telefono che rifiuta, nessuna
+  chiamata di rete e nessun import di API, Feed, post, pubblicità.
+
+**Per chi scrive A2–A5**
+- «Oggi» lo dà chi chiama: `localDayOf(new Date())`.
+- `cycleEstimates(...).next`: `none`/`noStart` → riga 33;
+  `none`/`quiet` → 55 e 58; `none`/`irregular` → 55 e 57; `date` con
+  `counted` → 24 con la 34 (e la 56); `date` → 24; `range` → 25.
+- `dayOfCycle`: `n` → riga 59 o 35; `phase` nullo → solo «Day n»;
+  `estimated` → riga 36.
+- Il registro accetta ogni giorno: è la pagina che offre «Period
+  started» solo fino a oggi e «Period ended» solo con un ciclo aperto.
+- `deleteAllCycleData()` toglie anche le impostazioni: la sezione torna
+  spenta e l'avviso da rivedere. Torna `false` se il telefono rifiuta:
+  per quel caso non c'è un testo approvato (domanda all'utente in A2).
+- A4: il promemoria due giorni prima di `next.day` (o `next.from`).
+- A5: escludere `phone-only/` (iOS: la cartella segnata come esclusa
+  dal backup; Android: `domain="file"`, `path="phone-only/"`). La
+  cartella nasce alla prima scrittura. I giorni letti da Salute entrano
+  con `withPeriodStart`, `withPeriodEnd`, `withFlow`.
+
+**Casi da sapere** (seguono le regole alla lettera; cambiarli è una
+scelta dell'utente):
+- cicli tutti sopra i 60 giorni: restano fuori dalla media, quindi si
+  torna ai «28 giorni contati», come all'inizio;
+- senza «I understand»: niente ovulazione, niente giorni fertili e
+  nemmeno le fasi stimate, che direbbero dov'è l'ovulazione;
+- con meno di due cicli interi e nessuna fine segnata: «Period» solo
+  sul giorno d'inizio e sui giorni con un flusso; gli altri mostrano
+  solo «Day n».
+
 ### Testi della parte A — terzo gruppo (approvati dall'utente il 2026-12-23, «Sì, approvo»)
 
 Vanno nel blocco i18n di A2 (la 59 in quello di A3).

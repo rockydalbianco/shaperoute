@@ -743,6 +743,7 @@ lasciando le righe d'indice.
 - ADR-0481 — «Prevenzione» (TASK-634): cinque routine per zona (spalla, ginocchio, schiena bassa, caviglia, anca) definite nell'app sul motore dello stretching, scheda di consigli fissa con la riga «senti un medico o un fisioterapista»; `shoulder_internal_rotation` e `shoulder_external_rotation` nel catalogo palestra (server prima dell'OTA); la routine finita è un tipo di post nuovo (migrazione 0131), «Post to Feed» acceso di partenza, senza post resta solo sul telefono; spento di default · 2026-12-21 · Accettata
 - ADR-0482 — Gli allenamenti nel calendario del telefono (TASK-635): `expo-calendar`, un calendario proprio «MuW» e solo quello, a senso unico da MuW al calendario; giorni dei piani «tutto il giorno» per tutta la durata, attività fatte con ora vera, storico intero a richiesta; mappa evento↔origine in un file per account sul telefono, nessun server; bozza fino al taglio nativo · 2026-12-21 · Accettata
 - ADR-0491 — «My cycle» (TASK-673, parte A): il ciclo solo sul telefono, per account, in file `ownedFile` esclusi dal backup con un pezzo nativo; riga nelle Impostazioni spenta per tutti, nessuna domanda sul sesso; stime da regole fisse in funzioni pure (media degli ultimi 6 cicli, ovulazione = prossimo ciclo − 14 giorni, giorni fertili = 5 giorni prima e quel giorno); `CYCLE_ON` e `FERTILE_DAYS_ON` separati, la fascia spenta fino al parere sui dispositivi medici; sintomi di oggi in «Ready today?», la fase mai nel verdetto; promemoria locale che non nomina il ciclo; Apple Salute in sola lettura e blocco con `expo-local-authentication`, con la build nativa dopo la 1.3.0; nessun server, nessuna migrazione · 2026-12-23 · Accettata
+- ADR-0491, precisazione A1 — Il registro del ciclo e le stime (TASK-673 A1): cartella `phone-only/` con nomi che non dicono cosa contengono, niente letto o scritto senza account, giorni contati sul solo calendario, soglia dei 9 giorni da FIGO, fasi stimate solo con un'ovulazione stimata, cancellazione guardata sul disco · 2026-12-23 · Attiva
 
 ## Voci nuove
 
@@ -15147,3 +15148,70 @@ lei è un lavoro a parte, più avanti. Una PR nativa in bozza fino al
 taglio dopo la 1.3.0; cinque paragrafi nuovi dell'informativa nelle
 cinque lingue prima dell'accensione; alla prima accensione la
 dichiarazione «Health apps» di Google Play da aggiornare.
+
+## ADR-0491, precisazione A1 — Il registro del ciclo e le stime: la cartella `phone-only/`, i giorni contati sul calendario, la soglia dei 9 giorni da FIGO
+
+**Stato**: Attiva · 2026-12-23 · TASK-673, parte A1 (PR #2492). Deciso
+dall'agente su delega dell'utente, dentro le scelte 1–12 e le
+condizioni del Coordinatore del 2026-12-23.
+
+**Contesto**: ADR-0491 fissa dove stanno i dati e le regole di calcolo;
+scrivendo il codice restavano da decidere i nomi dei file, cosa succede
+senza account, come si contano i giorni e che cosa dice ogni giorno del
+ciclo.
+
+**Decisione**:
+- **Cartella e nomi**: i file stanno in `phone-only/` dentro Documenti,
+  `days.json` e `days-settings.json`, col nome dell'account come gli
+  altri file per account (`days.12.json`) e una copia accanto
+  (`keptValue`). Cartella e file non dicono cosa contengono: un errore
+  del telefono che nomina un percorso non nomina la sezione (condizione
+  5). La stessa cartella servirà a quello che altri task vorranno
+  tenere fuori dal backup.
+- **Niente senza account**: a differenza di `ownedFile`, con nessuno
+  entrato non si legge e non si scrive, e un file senza account nel
+  nome non passa al primo account che entra. Per questo il modulo usa
+  `keptValue` e `ownerFile` e non `ownedKept`.
+- **Giorni**: `YYYY-MM-DD` contati in UTC sul solo calendario
+  (`cycle/calendarDay.ts`), senza `nutrition/localDay.ts`, che passa
+  dall'ora del telefono. Un inizio segnato su un giorno che il telefono
+  non ha ancora raggiunto (volo verso ovest) conta come gli altri.
+- **Media**: gli ultimi 6 cicli interi in ordine di tempo, poi fuori
+  quelli sotto i 15 o sopra i 60 giorni (non «gli ultimi 6 validi»: non
+  si va a prendere dati più vecchi). Media arrotondata al giorno.
+  L'intervallo va dal più corto al più lungo dei cicli usati.
+- **9 giorni**: la differenza più larga che FIGO chiama regolare (9
+  giorni a 18–25 e 42–45 anni, 7 a 26–41); MuW non chiede l'età e
+  prende la più larga. Fonte nel task file e in `estimates.ts`.
+- **Il giorno del ciclo**: «Period» sui giorni segnati (inizio, da un
+  inizio alla sua fine, un giorno con un flusso) è un fatto. Le altre
+  fasi esistono solo con un'ovulazione stimata, quindi mai con meno di
+  due cicli usati, con cicli irregolari, dopo 60 giorni di silenzio o
+  senza «I understand». Un ciclo senza fine segnata conta la durata
+  media delle sue mestruazioni (5 giorni finché non ne ha segnata una),
+  come stima. Un ciclo finito si legge dall'inizio che è arrivato
+  (ovulazione = quell'inizio − 14), se è lungo fra 15 e 60 giorni. Dal
+  primo giorno in cui sono stimate le prossime mestruazioni resta solo
+  il numero del giorno; oltre 60 giorni da un inizio, nemmeno quello.
+- **Giorni fertili**: mai prima del primo giorno del ciclo a cui
+  appartengono (cicli corti).
+- **Cancellare**: prima la copia poi il file, e si guarda di nuovo sul
+  disco prima di dire «fatto»; il registro va via prima delle
+  impostazioni, che restano se il telefono rifiuta. «Delete all my
+  cycle data» toglie anche le impostazioni.
+- **Le prove dei fusi** girano in processi Node avviati in ciascun
+  fuso: in jest `process.env.TZ` non sposta l'orologio.
+
+**Alternative scartate**: nomi di file che dicono «cycle» (più chiari
+nel codice, ma leggibili in un errore o in un elenco di file);
+`ownedKept` com'è (darebbe al primo account che entra un file lasciato
+senza nome); contare i giorni con l'ora del telefono come pesate e
+misure (un giorno che in quel fuso non esiste, o un cambio di fuso,
+può spostare un conto); «gli ultimi 6 cicli validi» (userebbe cicli
+vecchi di anni dopo una lunga pausa); mostrare le fasi di un ciclo
+passato anche quando oggi non c'è una stima (due regole da spiegare).
+
+**Conseguenze**: A5 esclude dal backup `phone-only/`; A2 decide cosa
+resta acceso dopo «Delete all my cycle data» e cosa dire se il telefono
+rifiuta la cancellazione (testo da far approvare); la riga in
+`account/phoneOwners.ts` chiama `forgetCycleOf`.

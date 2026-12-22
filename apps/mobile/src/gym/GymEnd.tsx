@@ -41,6 +41,8 @@ import { SetFields, type SetTexts, textsOf, valuesOfTexts } from "./SetFields";
 import type { PickPhoto } from "../social/PublicParts";
 import { entryOf, type Entry, setOf, valuesOf } from "./setKinds";
 import { keepPlan, useKeptPlans } from "./plans";
+import { SAVE_AS_PLAN_ON } from "./saveAsPlanOn";
+import { SaveAsPlanRow } from "./SaveAsPlanRow";
 import type { GymSaved } from "./useGymOutbox";
 import { useGymHeart } from "./useGymHeart";
 import { changeWorkout, endGymWorkout } from "./useWorkout";
@@ -346,6 +348,15 @@ export function GymEnd({
             )}
             <SleepRunEnd night={night} shown={sleepShown} onShown={setSleepShown} />
             <NutritionInvite kcal={energy} />
+            {/* «Save as plan» over «Discard / Save», a free workout only
+                (TASK-638). */}
+            {SAVE_AS_PLAN_ON && signedIn && owner !== null && workout.plan == null && (
+              <SaveAsPlanRow
+                owner={owner}
+                sets={workout.sets}
+                startedMs={workout.startedMs}
+              />
+            )}
           </>
         )}
         {problem && (

@@ -1,4 +1,4 @@
-import { BAR, BED, CARRIAGE, FOOTWORK, REST_TOP } from "./footwork";
+import { BAR, BED, CARRIAGE, FOOTWORK, GRIP, REST_TOP } from "./footwork";
 import { between, direction, distance, type Point, step, toSegment } from "./geometry";
 import {
   type Arm,
@@ -162,7 +162,12 @@ describe("Footwork", () => {
     for (const { legNear } of bodies) {
       expect(distance(legNear.ankle, bodies[0].legNear.ankle)).toBeLessThan(1e-6);
       const toe = step(legNear.ankle, legNear.foot, LENGTH.foot);
-      expect(toSegment(BAR, legNear.ankle, toe)).toBeLessThan(0.055);
+      // The sole touches the grip: neither above it nor inside it.
+      const sole = toSegment(BAR, legNear.ankle, toe) - GRIP;
+      expect(sole).toBeGreaterThan(0.011);
+      expect(sole).toBeLessThan(0.016);
+      // With the front of the foot.
+      expect(distance(BAR, toe)).toBeLessThan(distance(BAR, legNear.ankle));
     }
     const places = bodies.map((b) => b.carriage ?? NaN);
     expect(Math.max(...places)).toBeCloseTo(CARRIAGE.near);

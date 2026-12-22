@@ -1,8 +1,8 @@
 import { Animated, View } from "react-native";
 
 import { figureColour } from "../theme/figureColours";
-import { type Place, played } from "./BodyParts";
-import { BAR, BED, CARRIAGE, REST_TOP } from "./footwork";
+import { type Place, played, turned } from "./BodyParts";
+import { BAR, BED, GRIP, REST_TOP } from "./footwork";
 
 /**
  * The reformer behind the body (TASK-676 part P): the frame and the bar stay,
@@ -14,7 +14,9 @@ import { BAR, BED, CARRIAGE, REST_TOP } from "./footwork";
 /** Where the springs hang from the frame, and from the carriage's end. */
 const SPRING_END = 0.52;
 const SPRING_FROM = 0.09;
-const COILS = 13;
+/** The strokes of each spring's zigzag, and its height. */
+const STROKES = 16;
+const ZIGZAG = 0.02;
 /** The springs' two heights. */
 const SPRINGS = [0.186, 0.164] as const;
 
@@ -47,8 +49,21 @@ export function Reformer({
   const barLong = Math.hypot(BAR.x - barFoot.x, BAR.y - barFoot.y);
   const barTurn = (Math.atan2(BAR.x - barFoot.x, BAR.y - barFoot.y) * 180) / Math.PI;
   const middle = { x: (BAR.x + barFoot.x) / 2, y: (BAR.y + barFoot.y) / 2 };
-  const longest = SPRING_END - (CARRIAGE.far + SPRING_FROM);
-  const openings = carriage.map((x) => SPRING_END - (x + SPRING_FROM));
+  // Each stroke leans more as the spring opens, and grows as it leans.
+  const pitches = carriage.map((x) => (SPRING_END - x - SPRING_FROM) / STROKES);
+  const longest = Math.hypot(Math.max(...pitches), ZIGZAG);
+  const grows = played(
+    clock,
+    pitches.map((p) => Math.hypot(p, ZIGZAG) / longest),
+  );
+  const leans = pitches.map((p) => (Math.atan2(ZIGZAG, p) * 180) / Math.PI);
+  const strokes = Array.from({ length: STROKES }, (_, i) => ({
+    x: played(
+      clock,
+      pitches.map((p) => -p * (i + 0.5) * unit),
+    ),
+    turn: turned(clock, i % 2 === 0 ? leans : leans.map((d) => -d)),
+  }));
   return (
     <>
       {[-0.66, 0.52].map((x) =>
@@ -63,58 +78,23 @@ export function Reformer({
         { left: -0.7, right: 0.6, top: 0.145, high: 0.05, round: 0.016 },
         rail,
       )}
-      {SPRINGS.map((height) => (
-        <View key={height}>
-          {/* The wire: it only grows along its length, from its fixed end. */}
+      {SPRINGS.map((height) =>
+        strokes.map(({ x, turn }, i) => (
           <Animated.View
+            key={`${height}-${i}`}
             style={{
               position: "absolute",
-              left: (SPRING_END - longest - left) * unit,
+              left: (SPRING_END - left - longest / 2) * unit,
               top: (top - height) * unit - 0.75,
               width: longest * unit,
               height: 1.5,
-              backgroundColor: metal,
-              transform: [
-                {
-                  translateX: played(
-                    clock,
-                    openings.map((o) => ((longest - o) / 2) * unit),
-                  ),
-                },
-                {
-                  scaleX: played(
-                    clock,
-                    openings.map((o) => o / longest),
-                  ),
-                },
-              ],
+              borderRadius: 0.75,
+              backgroundColor: grip,
+              transform: [{ translateX: x }, { rotate: turn }, { scaleX: grows }],
             }}
           />
-          {Array.from({ length: COILS }, (_, i) => (
-            <Animated.View
-              key={i}
-              style={{
-                position: "absolute",
-                left: (SPRING_END - left) * unit - 1,
-                top: (top - height - 0.01) * unit,
-                width: 2,
-                height: 0.02 * unit,
-                borderRadius: 1,
-                backgroundColor: grip,
-                transform: [
-                  {
-                    translateX: played(
-                      clock,
-                      openings.map((o) => (-o * unit * (i + 0.5)) / COILS),
-                    ),
-                  },
-                  { rotate: "18deg" },
-                ],
-              }}
-            />
-          ))}
-        </View>
-      ))}
+        )),
+      )}
       <View
         style={{
           position: "absolute",
@@ -130,11 +110,11 @@ export function Reformer({
       {block(
         "bar",
         {
-          left: BAR.x - 0.025,
-          right: BAR.x + 0.025,
-          top: BAR.y + 0.025,
-          high: 0.05,
-          round: 0.025,
+          left: BAR.x - GRIP,
+          right: BAR.x + GRIP,
+          top: BAR.y + GRIP,
+          high: 2 * GRIP,
+          round: GRIP,
         },
         grip,
       )}

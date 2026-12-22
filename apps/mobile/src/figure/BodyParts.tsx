@@ -45,7 +45,8 @@ export function played(clock: Animated.Value, values: readonly number[]): Node {
     : clock.interpolate({ inputRange: [...MOMENTS], outputRange: [...values] });
 }
 
-function turned(clock: Animated.Value, degrees: readonly number[]) {
+/** Degrees along the cycle, counted as in `geometry.ts`. */
+export function turned(clock: Animated.Value, degrees: readonly number[]) {
   // The screen's y goes down, so its turns go the other way.
   return clock.interpolate({
     inputRange: [...MOMENTS],
@@ -135,7 +136,7 @@ function Limb({
   from,
   to,
   fill,
-  full = 1.09,
+  full = 1.05,
 }: {
   length: number;
   /** Half widths at the joint and at the end, in pixels. */
@@ -372,10 +373,11 @@ export function HeadPart({
         half={HALF.neck * unit}
         fill={figureColour.neck}
       />
+      {/* The hair behind and above; the face comes out of it in front. */}
       {oval(0.062, -0.026, 0.024 * unit, 0.024 * unit, figureColour.hair)}
-      {oval(0.004, -0.004, wide, tall, figureColour.hair)}
-      {oval(-0.012, 0.012, wide * 0.8, tall * 0.8, figureColour.skin)}
-      {oval(-0.012, 0.057, 0.008 * unit, 0.012 * unit, figureColour.skin)}
+      {oval(0.012, -0.011, wide * 0.9, tall * 0.9, figureColour.hair)}
+      {oval(-0.007, 0.011, wide * 0.87, tall * 0.9, figureColour.skin)}
+      {oval(-0.012, 0.058, 0.008 * unit, 0.012 * unit, figureColour.skin)}
     </Joint>
   );
 }

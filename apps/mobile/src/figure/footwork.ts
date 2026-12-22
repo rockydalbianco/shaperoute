@@ -16,8 +16,11 @@ export const BED = 0.21;
 export const REST_TOP = 0.232;
 /** The hip above the floor: the bed and half the trunk. */
 const HIP_HEIGHT = 0.262;
-const ANKLE = { x: BAR.x - 0.074, y: BAR.y - 0.012 };
+/** The ball of the foot on the bar, not its arch. */
+const ANKLE = { x: BAR.x - 0.0675, y: BAR.y - 0.0175 };
 const FOOT = 50;
+/** Half the grip's thickness. */
+export const GRIP = 0.025;
 
 /** How far the carriage is pushed, 0 to 1. */
 export function push(t: number): number {

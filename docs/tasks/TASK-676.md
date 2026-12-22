@@ -43,6 +43,9 @@ corsa.
    Sul reformer niente davanti al collo («sembra che sia legata al
    collo», 2026-12-23): poggiaspalle basso e dietro il corpo, nessuna
    corda vicino al collo.
+   Testa e spalla sempre ben staccate («la spalla sembra assieme alla
+   testa», 2026-12-23): collo lungo e visibile, manica corta che separa la
+   spalla dal collo. Vale per ogni figura.
 6. **Lo stesso stile anche altrove** (2026-12-23, «fai quello stile anche
    per steching palestra...»): stretching e palestra; l'agente legge i
    puntini come «e così via», quindi anche lo yoga. È un lavoro a parte,

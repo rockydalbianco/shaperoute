@@ -1,7 +1,8 @@
 # TASK-674 — Le misure del corpo una volta al mese: promemoria, modulo unico, tabella e analisi
 
-**Stato**: Parte 0 aperta (2026-12-22) — scelte da 1 a 7 date, le altre in
-corso, una alla volta. Nessun codice.
+**Stato**: Parte 0 chiusa il 2026-12-23 — otto scelte dell'utente, testi
+approvati; privacy senza righe nuove, da confermare dal Coordinatore.
+Nessun codice: A parte dopo 624 C.
 **Origine**: richiesta dell'utente del 2026-12-22: «aggiungi la sezione
 misurazioni corporee nel quale l'utente deve inserire una volta al mese le
 sue misurazioni: altezza, peso, circonferenza bicipite, pancia…», poi
@@ -9,9 +10,8 @@ sue misurazioni: altezza, peso, circonferenza bicipite, pancia…», poi
 **Allarga**: TASK-624 («Le misure del corpo accanto al peso»). Il task file
 di 624 non si tocca: è della sua sessione.
 **Filone**: Allenamento / Alimentazione.
-**ADR**: ADR-0397, precisazione 17 (riservata dal Coordinatore, fork 7, il
-2026-12-22). Si scrive a parte 0 chiusa: cambia la scelta 2 di 624
-(«nessun promemoria»).
+**ADR**: ADR-0397, precisazione 17 (numero dal Coordinatore, fork 7,
+2026-12-22): cambia la scelta 2 di 624 («nessun promemoria»).
 **Numero**: dal Coordinatore (fork 7), 2026-12-22.
 
 ## Perché
@@ -113,14 +113,10 @@ i mesi uno accanto all'altro, non un grafico per volta.
    continuare a scriverle; tutto riparte quando la gravidanza non è più
    segnata: **«Sì, così»**. Il legame si costruisce quando 673 è in
    `main`; il testo della pausa si approva allora.
+8. **I testi** (2026-12-23): i 15 della tabella qui sotto, mostrati in
+   cinque colonne: **«Sì, approvo»**.
 
-## Domande ancora da fare
-
-8. **I testi**: i 15 della tabella qui sotto, mostrati all'utente in
-   cinque colonne il 2026-12-23, in attesa del suo sì.
-9. **Privacy**: la riga sul promemoria, se il Coordinatore la chiede.
-
-## Testi (proposti il 2026-12-23, non ancora approvati)
+## Testi (approvati dall'utente il 2026-12-23, «Sì, approvo»)
 
 Riusati senza cambiarli: Weight, Height, Edit, Save, Not now, Add
 measurements, Month, Summary, Change («Differenza»), All@@weight e i
@@ -145,25 +141,76 @@ nella schermata di blocco nessun numero e nessuna parola sul corpo.
 | 14 | Per month | Al mese | Pro Monat | Par mois | Por mes |
 | 15 | The summary starts with your second month. | Il riepilogo parte dal secondo mese. | Die Übersicht beginnt mit deinem zweiten Monat. | Le résumé commence avec ton deuxième mois. | El resumen empieza con tu segundo mes. |
 
-## Parti (bozza, si fissa a parte 0 chiusa)
+## Privacy (valutata il 2026-12-23, da confermare dal Coordinatore)
 
-- **A — il promemoria (spento)**: file nuovi in `body/` per la notifica
-  mensile e il suo interruttore.
-- **B — il modulo unico (spento)**: peso e altezza nel modulo di 624.
-- **C — tabella e analisi (spente)**: calcolo in `body/`, pagina in
-  `nutrition/`.
-- **D — accensione**: foto dal simulatore → sì dell'utente → interruttore
-  → OTA del Coordinatore.
+**Nessuna riga nuova.** Le misure, le pesate e l'altezza restano dove
+sono, solo sul telefono: valgono le frasi di #2413. Il promemoria è una
+notifica locale del telefono, programmata dall'app: niente va al server,
+nessun token in più. I promemoria locali che l'app ha già («Remind me at
+8», ADR-0371) non hanno una riga nell'informativa, che parla solo di
+email e push. Se il Coordinatore vuole comunque una riga, è un testo in
+cinque colonne da far approvare all'utente, nel turno privacy.
+
+## Il come (deciso dall'agente su delega dell'utente)
+
+- **Interruttore** `MEASURE_MONTH_ON = false` in un file nuovo; vale solo
+  con `MEASUREMENTS_ON` acceso.
+- **Notifica**: `expo-notifications`, tipo MONTHLY (giorno 1, ore 9),
+  identificatore e `kind` propri come `gym/planReminder.ts`, così non
+  tocca le altre notifiche locali; il permesso si chiede quando si accende
+  l'interruttore; toccarla apre il modulo. Se MONTHLY non regge su
+  Android: date singole, riprogrammate all'apertura dell'app.
+- **Stato del promemoria** (acceso o no, giorno dell'ultimo «Not now»): un
+  file a parte dell'account (`ownedKept`), cancellato con l'account; non
+  dentro `body-measurements.json`, che un'app più vecchia riscriverebbe
+  perdendolo. Cambiando account la notifica si toglie.
+- **Scheda**: nel diario accanto a «Time to weigh in»; dovuta quando c'è
+  almeno una misura scritta e nessuna delle cinque nel mese in corso.
+- **Modulo**: «Weight» scrive con `withWeighIn` in `weigh-ins.json`;
+  «Height» legge e scrive il profilo del corpo. Nessun dato doppio.
+- **Tabella**: calcolata sul telefono da `body-measurements.json` e
+  `weigh-ins.json`; per ogni mese l'ultimo valore; la differenza è dal
+  mese precedente che ha quel valore.
+- **Riepilogo**: primo e ultimo valore mensile del periodo, differenza,
+  passo = differenza diviso i mesi tra i due, al decimo; serve un secondo
+  mese, altrimenti il testo 15. Colori neutri dai token.
+- **Gravidanza**: una sola funzione che chiede a 673 se fermare richiami
+  e analisi; finché 673 non è in `main` risponde sempre no.
+- Niente server, niente migrazione, niente dipendenze, niente nativo.
+
+## Parti
+
+- **A — promemoria e scheda (spente)**: testi 1–6.
+- **B — peso e altezza nel modulo (spenti)**: testi 7–8.
+- **C — tabella e riepilogo (spenti)**: testi 9–15.
+- **D — accensione**: foto dal simulatore (sezione con l'interruttore,
+  scheda, modulo, tabella, riepilogo; anche in italiano e con le miglia)
+  → sì dell'utente → interruttore → OTA del Coordinatore → prova della
+  notifica sul telefono, iPhone e Android.
+- **E — gravidanza**: quando TASK-673 è in `main`.
 
 ## File toccati
 
-Parte 0: `docs/tasks/TASK-674.md`; a chiusura `docs/DECISIONS.md`
-(precisazione 17) e la voce in `docs/STATUS.md`. I file del codice si
-elencano a parte 0 chiusa, con la lista approvata dal Coordinatore.
+- Parte 0: `docs/tasks/TASK-674.md`, `docs/DECISIONS.md` (precisazione
+  17), `docs/STATUS.md` (la voce di 674).
+- A: nuovi `body/measureReminder.ts`, `body/measureMonthOn.ts`,
+  `nutrition/MeasuresDueCard.tsx` e i loro test; a turno
+  `nutrition/MeasurementsSection.tsx` (l'interruttore),
+  `nutrition/DiaryView.tsx` (la scheda), `account/phoneOwners.ts` (una
+  riga), `i18n/{it,de,fr,es}.ts`.
+- B: `nutrition/MeasurementsForm.tsx` e il suo test; `i18n` a turno.
+- C: nuovi `body/measureMonths.ts`, `nutrition/MeasureTablePage.tsx` e i
+  loro test; a turno l'aggancio in `nutrition/MeasurementsSection.tsx` e
+  in `nutrition/WeightPage.tsx` (oggi di TASK-652); `i18n` a turno.
+
+`MeasurementsSection.tsx` e `MeasurementsForm.tsx` sono di 624 fino alla
+sua parte C. La lista di ogni parte la approva il Coordinatore prima del
+codice.
 
 ## Dove si riparte
 
-Ramo `docs/TASK-674-part-0`, senza PR: a parte 0 chiusa ramo e commit
-vanno al Coordinatore. Chi riprende fa la domanda 2 e avanti, una alla
-volta, e sposta ogni risposta in «Scelte dell'utente» con le parole
-dell'utente.
+Parte 0 chiusa il 2026-12-23 sul ramo `docs/TASK-674-part-0`, senza PR:
+ramo e commit al Coordinatore. Il codice parte **dopo 624 C**
+(`MEASUREMENTS_ON` acceso), in un contesto nuovo: chi riprende chiede al
+Coordinatore il via e la lista dei file di A, poi B e C; ogni parte
+spenta, D solo col sì dell'utente alle foto.

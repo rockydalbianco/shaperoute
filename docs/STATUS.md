@@ -139,6 +139,11 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   nella pagina del peso, solo sul telefono e dell'account; testi e privacy
   approvati. A in `main` (#2369); B pronta (#2374), spenta. Prossimo: C
   (privacy, foto approvate dall'utente, accensione). File: `nutrition/Measure*` (#2374) · `tasks/TASK-624.md`
+- **TASK-674 — Le misure del corpo una volta al mese** · ADR-0397,
+  precisazione 17; allarga 624; parte 0 chiusa il 2026-12-23: notifica il
+  1° del mese e scheda nel diario, peso e altezza nel modulo, tabella per
+  mese, riepilogo solo numeri; testi approvati. Prossimo: A (promemoria,
+  spenta) dopo 624 C. File: — · `tasks/TASK-674.md`
 - **TASK-609 — Il vento previsto sulla scheda del decollo** · ex 493 D;
   precisazione B di ADR-0400; parte 0 chiusa il 2026-12-16 (km/h, oggi e
   domani 9–18 ogni 3 ore, riga di avviso, testi approvati). A in `main`

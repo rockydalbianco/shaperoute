@@ -3,8 +3,8 @@
  * sports whose player's own taps are apart from the team's: football,
  * five-a-side and basketball. «Us» and «Them» go up with a touch; a goal of
  * the player's is one for «Us» too, once; «Undo» takes back the last thing
- * done, whichever it was, and with a goal of the player's the one it gave
- * to «Us».
+ * done, whichever it was, with a goal of the player's the one it gave to
+ * «Us», and the whistles too.
  *
  * Kept on the phone only: the API gets the final score and the player's
  * taps, as before. Everything here may be absent, as in a match kept by an
@@ -23,13 +23,20 @@ export type TeamPoint = {
   after: number;
 };
 
+export type Mark = {
+  us: number;
+  them: number;
+  /** How many taps and team's points there were: the order of «Undo». */
+  taps: number;
+};
+
 export type LiveScore = {
   scoreUs: number;
   scoreThem: number;
   raisedUs?: number;
   teamPoints?: TeamPoint[];
   /** The score at the start of each half or quarter after the first. */
-  marks?: { us: number; them: number }[];
+  marks?: Mark[];
 };
 
 /** A tap of the player's: what it raised «Us» by, on the playing screen. */
@@ -83,9 +90,41 @@ export function withOwnPoints<E extends Raising, M extends Scored<E>>(
   };
 }
 
-/** Whether there is something «Undo» takes back. */
-export function canUndo(match: Scored<Raising>): boolean {
-  return match.events.length > 0 || (match.teamPoints ?? []).length > 0;
+function tapsOf(match: Scored<Raising>): number {
+  return match.events.length + (match.teamPoints ?? []).length;
+}
+
+type Period = { fromMs: number; toMs: number | null };
+
+/** Whether there is something «Undo» takes back: a touch or a whistle. */
+export function canUndo(match: Scored<Raising>, periods: readonly Period[]): boolean {
+  return tapsOf(match) > 0 || periods.length > 0;
+}
+
+/**
+ * The whistle taken back, when it was the last thing done: a half or a
+ * quarter closed goes on, the time since counted in it; one just begun, with
+ * nothing touched in it, never began. Null when a touch came after.
+ */
+export function undoWhistle<P extends Period>(
+  match: Scored<Raising>,
+  periods: readonly P[],
+): { periods: P[]; marks: Mark[] } | null {
+  const marks = match.marks ?? [];
+  const last = periods[periods.length - 1];
+  if (last === undefined) {
+    return null;
+  }
+  const before = periods.slice(0, -1);
+  if (last.toMs !== null) {
+    return { periods: [...before, { ...last, toMs: null }], marks };
+  }
+  // A match kept before does not say what came before its later halves.
+  const known = marks.length === before.length;
+  const taps = before.length === 0 ? 0 : (marks[before.length - 1]?.taps ?? 0);
+  return known && tapsOf(match) <= taps
+    ? { periods: before, marks: marks.slice(0, -1) }
+    : null;
 }
 
 /**
@@ -102,18 +141,16 @@ export function undoScore<E extends Raising, M extends Scored<E>>(
   const point = points[points.length - 1];
   if (point !== undefined && point.after >= match.events.length) {
     const rest = { ...match, teamPoints: points.slice(0, -1) };
-    return withMarks(
-      point.side === "us"
-        ? { ...rest, scoreUs: Math.max(match.scoreUs - point.value, leastOf(match)) }
-        : { ...rest, scoreThem: Math.max(match.scoreThem - point.value, 0) },
-    );
+    return point.side === "us"
+      ? { ...rest, scoreUs: Math.max(match.scoreUs - point.value, leastOf(match)) }
+      : { ...rest, scoreThem: Math.max(match.scoreThem - point.value, 0) };
   }
   const last = match.events[match.events.length - 1];
   if (last === undefined) {
     return match;
   }
   if (last.raised === undefined) {
-    return withMarks(undoTap(match));
+    return undoTap(match);
   }
   const rest = { ...match, events: match.events.slice(0, -1) };
   // A score written by hand at the end is no tap's to take back.
@@ -121,31 +158,21 @@ export function undoScore<E extends Raising, M extends Scored<E>>(
     0,
     Math.min(last.raised, match.raisedUs ?? 0, match.scoreUs - leastOf(rest)),
   );
-  return withMarks({
+  return {
     ...rest,
     scoreUs: match.scoreUs - down,
     raisedUs: (match.raisedUs ?? 0) - down,
-  });
-}
-
-/** No half began with more than there is now. */
-function withMarks<M extends LiveScore>(match: M): M {
-  return match.marks === undefined
-    ? match
-    : {
-        ...match,
-        marks: match.marks.map(({ us, them }) => ({
-          us: Math.min(us, match.scoreUs),
-          them: Math.min(them, match.scoreThem),
-        })),
-      };
+  };
 }
 
 /** The score where a half or a quarter after the first begins. */
-export function markScore<M extends LiveScore>(match: M): M {
+export function markScore<M extends Scored<Raising>>(match: M): M {
   return {
     ...match,
-    marks: [...(match.marks ?? []), { us: match.scoreUs, them: match.scoreThem }],
+    marks: [
+      ...(match.marks ?? []),
+      { us: match.scoreUs, them: match.scoreThem, taps: tapsOf(match) },
+    ],
   };
 }
 
@@ -182,8 +209,8 @@ export function isLiveScore(value: { teamPoints?: unknown; marks?: unknown }): b
     ) &&
     isListOrAbsent(
       value.marks,
-      (mark: { us: unknown; them: unknown } | null) =>
-        isCount(mark?.us) && isCount(mark?.them),
+      (mark: { [K in keyof Mark]: unknown } | null) =>
+        isCount(mark?.us) && isCount(mark?.them) && isCount(mark?.taps),
     )
   );
 }

@@ -15,6 +15,7 @@ import {
   type LiveScore,
   markScore,
   undoScore,
+  undoWhistle,
   withOwnPoints,
 } from "./play/liveScore";
 
@@ -352,8 +353,12 @@ export function basketPlayTap(
   );
 }
 
-/** On the playing screen: the last points of a team or tap taken back. */
+/** On the playing screen: the last points, tap or whistle taken back. */
 export function basketPlayUndo(match: BasketUnderWay): BasketUnderWay {
+  const back = undoWhistle(match, match.quarters);
+  if (back !== null) {
+    return { ...match, quarters: back.periods, marks: back.marks };
+  }
   return undoScore(match, basketPointsOf, basketUndoLast);
 }
 

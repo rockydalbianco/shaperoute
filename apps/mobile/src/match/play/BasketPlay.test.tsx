@@ -75,7 +75,26 @@ test("my basket is all for «Us», also when the team had scored; «Undo» takes
   expect(score(m)).toEqual([3, 0]);
   m = basketPlayUndo(m);
   expect(score(m)).toEqual([0, 0]);
+  m = basketPlayUndo(m);
+  expect(m.quarters).toEqual([]);
   expect(basketPlayUndo(m)).toBe(m);
+});
+
+test("«Undo» takes back «End quarter» by mistake: the quarter goes on", async () => {
+  jest.useFakeTimers({ now: at(1) });
+  saveCourtMatch(basketTeamPoints(basketPlayWhistle(match(), at(0)), "us", 2));
+  await render(card());
+  await fireEvent.press(screen.getByLabelText("End quarter"));
+  expect(screen.getByLabelText("Us +1")).toBeDisabled();
+  jest.setSystemTime(at(3));
+  await fireEvent.press(screen.getByLabelText("Undo"));
+  expect(screen.getByLabelText("Us +1")).toBeEnabled();
+  expect(screen.getByTestId("play-games")).toHaveTextContent("4'");
+  expect(loadCourtMatch()).toMatchObject({
+    scoreUs: 2,
+    quarters: [{ fromMs: at(0), toMs: null }],
+  });
+  jest.useRealTimers();
 });
 
 test("my points are never more than «Us», whatever is taken back", () => {
@@ -169,7 +188,7 @@ test("the file that is broken is not opened", () => {
   const m = basketTeamPoints(basketPlayWhistle(match(), at(1)), "us", 2);
   saveCourtMatch(m);
   expect(loadCourtMatch()).toEqual(m);
-  saveCourtMatch({ ...m, marks: [{ us: -1, them: 0 }] });
+  saveCourtMatch({ ...m, marks: [{ us: -1, them: 0, taps: 0 }] });
   expect(loadCourtMatch()).toBeNull();
 });
 

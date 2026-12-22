@@ -127,6 +127,15 @@ non manda promemoria, non dice mai «sei indietro».
    for {year}», nessun avviso né domanda; l'obiettivo dell'anno passato
    resta nella riga del suo anno in «By year» («48 h of 50 h»), mai
    «mancato» o «non raggiunto».
+4. **Dove sta la barra e dove si scrive** (2026-12-23, risposta data
+   nella chat di Pompo e girata qui con le sue parole): «si così» — nella
+   pagina del libretto la sezione «My goal for {year}» sotto le due
+   colonne: senza obiettivo «Set my goal for {year}», con l'obiettivo le
+   barre ed «Edit»; il foglio con Ore, Voli, «Save», «Remove» (solo se
+   c'è già); sulla scheda in «Today» e in «Draw» una barra sottile sotto
+   «This year», solo se l'obiettivo c'è, nessun bottone; raggiunto
+   l'obiettivo la barra resta piena e i numeri crescono, nessuna festa né
+   messaggio.
 
 ## Testi (da approvare, cinque lingue)
 

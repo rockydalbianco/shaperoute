@@ -6,8 +6,10 @@ import {
   type Group,
   type GroupDetail,
   type GroupOutingDetail,
+  type GroupOutingRequest,
   type GroupOutingVisibility,
   type GroupRunRequest,
+  type GroupRunSeries,
   type GroupRunVisibility,
   type LatLon,
 } from "@shaperoute/shared-types";
@@ -54,7 +56,16 @@ import { timeOfDay } from "../units/timeOfDay";
 import { firstStart, movedTime, onDay, withOffset } from "./dayTime";
 import { DayCalendar } from "./DayCalendar";
 import { changeGroupRun, createGroupOuting, createGroupRun } from "./groupRunsApi";
+import {
+  changeGroupRunSeries,
+  createGroupRunSeries,
+  mayRepeat,
+  phoneTimeZone,
+  type Repeat,
+  seriesLimit,
+} from "./groupSeries";
 import { MeetingPointMap } from "./MeetingPointMap";
+import { RepeatChoice } from "./RepeatChoice";
 import { sportOfActivity } from "./recordDoor";
 
 /** The safety words under the form (approved with the proposal, 2026-10-26). */
@@ -62,8 +73,10 @@ export const SAFETY = tLater(
   "Meet in a public place, never at your home. MuW doesn't organise or check group runs. Everyone on MuW is 16 or older.",
 );
 
-/** The group an outing is of, as the form needs it. */
-export type OutingGroup = Pick<Group, "id" | "name" | "access" | "sports">;
+/** The group an outing is of, as the form needs it; with `me`, whether
+ * who writes may repeat the outing (TASK-610: its admin and co-admins). */
+export type OutingGroup = Pick<Group, "id" | "name" | "access" | "sports"> &
+  Partial<Pick<Group, "me">>;
 
 export type FormMode =
   /** A route on the map; with `group`, an outing of it (TASK-495 part C2):
@@ -72,7 +85,9 @@ export type FormMode =
   /** An outing of `group` without a route: its sport, the meeting point on
    * the map from the group's area, the «Destination». */
   | { kind: "outing"; group: GroupDetail }
-  | { kind: "change"; run: GroupOutingDetail };
+  /** With `series` (TASK-610), «This and the next dates» of the series
+   * the date belongs to; without, the date alone, as before. */
+  | { kind: "change"; run: GroupOutingDetail; series?: Pick<GroupRunSeries, "id"> };
 
 type Visibility = GroupRunVisibility | GroupOutingVisibility;
 
@@ -160,7 +175,7 @@ export function groupRunProblem(outcome: AccountOutcome<unknown>): string | null
   if (outcome.kind === "api_error") {
     // The API's own words: a title too long, a time too soon, ten upcoming.
     if (outcome.code === "invalid_request") {
-      return outcome.message;
+      return seriesLimit(outcome.message) ?? outcome.message;
     }
     if (outcome.code === "comment_rejected") {
       return negativeComment();
@@ -249,6 +264,11 @@ function Form({
   const [point, setPoint] = useState<LatLon | null>(null);
   const [picking, setPicking] = useState(false);
   const [calendar, setCalendar] = useState(false);
+  // «Repeats» (TASK-610), for the admin and the co-admins of the group
+  // chosen: «Never» for everybody else and with the switch off.
+  const [repeat, setRepeat] = useState<Repeat>(0);
+  const repeats = mode.kind !== "change" && mayRepeat(group);
+  const every: Repeat = repeats ? repeat : 0;
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const outing = mode.kind === "outing" || (was !== null && was.destination !== null);
@@ -287,6 +307,22 @@ function Form({
     setVisibility(visibilities(next)[0]);
   }
 
+  /** The first date and its rhythm (TASK-610): the answer's first date. */
+  async function createSeries(
+    url: string,
+    session: string,
+    body: GroupRunRequest | GroupOutingRequest,
+    weeks: Exclude<Repeat, 0>,
+  ): Promise<AccountOutcome<GroupOutingDetail>> {
+    const made = await createGroupRunSeries(
+      url,
+      session,
+      { outing: body, every_weeks: weeks, time_zone: phoneTimeZone() },
+      { fetchFn, key: apiKey },
+    );
+    return made.kind === "ok" ? { kind: "ok", value: made.value.group_run } : made;
+  }
+
   async function publish() {
     if (apiUrl === null || token === null) {
       return;
@@ -308,25 +344,44 @@ function Form({
         visibility,
         ...(group === null ? {} : { group_id: group.id }),
       };
-      outcome = await createGroupRun(apiUrl, token, body, options);
+      outcome =
+        every === 0
+          ? await createGroupRun(apiUrl, token, body, options)
+          : await createSeries(apiUrl, token, body, every);
     } else if (mode.kind === "outing") {
       if (sport === null || point === null) {
         setBusy(false);
         return;
       }
-      outcome = await createGroupOuting(
+      const body: GroupOutingRequest = {
+        ...texts,
+        group_id: mode.group.id,
+        activity: sport,
+        meeting_point: point,
+        destination: destination.trim(),
+        visibility: visibility === "everyone" ? "everyone" : "group",
+      };
+      outcome =
+        every === 0
+          ? await createGroupOuting(apiUrl, token, body, options)
+          : await createSeries(apiUrl, token, body, every);
+    } else if (mode.series !== undefined) {
+      // «This and the next dates»: the series answers, the date is as sent.
+      const changed = outing ? { ...texts, destination: destination.trim() } : texts;
+      const series = await changeGroupRunSeries(
         apiUrl,
         token,
-        {
-          ...texts,
-          group_id: mode.group.id,
-          activity: sport,
-          meeting_point: point,
-          destination: destination.trim(),
-          visibility: visibility === "everyone" ? "everyone" : "group",
-        },
+        mode.series.id,
+        { ...changed, from_group_run_id: mode.run.id, time_zone: phoneTimeZone() },
         options,
       );
+      outcome =
+        series.kind === "ok"
+          ? {
+              kind: "ok",
+              value: { ...mode.run, ...changed, starts_at: at.toISOString() },
+            }
+          : series;
     } else {
       outcome = await changeGroupRun(
         apiUrl,
@@ -479,6 +534,7 @@ function Form({
           onMore={() => setAt((then) => movedTime(then, 1, now()))}
           testID="group-run-time"
         />
+        {repeats && <RepeatChoice value={repeat} onChange={setRepeat} />}
         {mode.kind === "outing" && (
           <>
             <Text style={styles.label}>{t("Meeting point")}</Text>

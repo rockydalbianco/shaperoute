@@ -40,6 +40,9 @@ export type CsvOptions = {
   language: Language;
   /** The day and the time of a moment on the phone's clock. */
   clock?: Clock;
+  /** A line before the flights, its seven fields: the flights before MuW
+   * (TASK-645, the user's answer 2 of 2026-12-22). */
+  leadRow?: readonly string[];
 };
 
 export type Clock = { date: (ms: number) => string; time: (ms: number) => string };
@@ -94,7 +97,7 @@ export function distanceField(
 
 /** The whole file, BOM and all, ending with a line break. */
 export function logbookCsv(flights: readonly CsvFlight[], options: CsvOptions): string {
-  const { headings, units, language, clock = phoneClock } = options;
+  const { headings, units, language, clock = phoneClock, leadRow } = options;
   const separator = separatorOf(language);
   const line = (fields: string[]) =>
     fields.map((field) => csvField(field, separator)).join(separator);
@@ -120,7 +123,8 @@ export function logbookCsv(flights: readonly CsvFlight[], options: CsvOptions): 
         wing ?? "",
       ]),
     );
-  return `${BOM}${[head, ...rows].join(LINE)}${LINE}`;
+  const lead = leadRow === undefined ? [] : [line([...leadRow])];
+  return `${BOM}${[head, ...lead, ...rows].join(LINE)}${LINE}`;
 }
 
 /** «MuW-logbook-2026-12-17.csv», the day on the phone's clock (the user's

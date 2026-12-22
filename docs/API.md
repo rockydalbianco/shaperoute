@@ -3893,7 +3893,8 @@ con le sue serie. Token richiesto; tipi in `shared-types/src/gym.ts`
   un orologio ha scritto in Apple Salute (esempio
   `fixtures/gym-session-health.json`). Nessuna serie, nessuna pausa, `rests`
   e `rest_s` a zero, niente `plan` né `stretch` (altrimenti `422`); il
-  battito sì; la fine non oltre adesso più il margine dell'orologio. Resta
+  battito sì; la fine non oltre adesso più 5 minuti (`422` «A workout of
+  another app ends before now.»): è già finito quando si aggiunge. Resta
   fuori da livelli e classifica come ogni importata, e l'app scrive
   «Imported».
 - **Scritto a mano** (TASK-484, ADR-0395): `"source": "manual"` nella
@@ -4095,8 +4096,8 @@ con la vasca e le vasche. Token richiesto; tipi in
 - **Da Apple Salute** (TASK-672 parte S, ADR-0489): `"source": "file"`
   nella richiesta (esempio `fixtures/pool-swim-health.json`) per un nuoto
   che un'altra app o un orologio ha scritto in Apple Salute; senza `source`
-  è `muw`. Nessuna pausa, fine non oltre adesso più il margine
-  dell'orologio (`422`). Vasca e vasche restano obbligatorie: la vasca è
+  è `muw`. Nessuna pausa, fine non oltre adesso più 5 minuti (`422`).
+  Vasca e vasche restano obbligatorie: la vasca è
   quella di Salute o quella scritta nel modulo, le vasche i metri diviso la
   vasca. Si salva come importata: `source` `file` sulla corsa.
 - **Il battito** (TASK-409 parte B1, ADR-0334 precisazione D): il `PUT` può
@@ -4337,7 +4338,7 @@ traccia**, come la palestra, con la routine fatta. Token richiesto; tipi in
   sessione di yoga o stretching che un'altra app o un orologio ha scritto in
   Apple Salute; senza `source` è `muw`. Allora `routine` è `appleHealth`,
   `exercises` 0, nessuna pausa, `minutes` la durata al minuto (al più 60),
-  fine non oltre adesso più il margine dell'orologio; il resto è `422`.
+  fine non oltre adesso più 5 minuti; il resto è `422`.
   Solo con `file` il `PUT` può portare `heart_avg_bpm` e `heart_max_bpm`
   (tutti e due o nessuno, da 30 a 230, il medio non sopra il massimo) e
   `heart_shown` (`true` se manca): si tengono sulla corsa (`runs.heart_*`),

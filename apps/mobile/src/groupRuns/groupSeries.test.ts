@@ -160,6 +160,13 @@ test("no line for an outing alone, an unknown rhythm or a date that is none", ()
   expect(repeatLine({ ...DATE, starts_at: "never" })).toBeNull();
 });
 
+test("a date over or cancelled says nothing about the next ones", () => {
+  expect(repeatLine({ ...DATE, status: "upcoming" })).not.toBeNull();
+  expect(repeatLine({ ...DATE, status: "started" })).not.toBeNull();
+  expect(repeatLine({ ...DATE, status: "over" })).toBeNull();
+  expect(repeatLine({ ...DATE, status: "cancelled" })).toBeNull();
+});
+
 test("with the switch off nothing repeats and nobody may repeat", () => {
   mockOn.value = false;
   expect(rhythmOf(DATE)).toBeNull();

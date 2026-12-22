@@ -158,11 +158,15 @@ export function mayRepeat(
   );
 }
 
-type Dated = Pick<GroupOuting, "starts_at" | "series_id" | "series_every_weeks">;
+type Dated = Pick<GroupOuting, "starts_at" | "series_id" | "series_every_weeks"> &
+  Partial<Pick<GroupOuting, "status">>;
 
-/** The date's rhythm, when it is one of a series the app shows. */
+/** The date's rhythm, when it is one of a series the app shows: not of a
+ * date over or cancelled, which says nothing about the next ones. */
 export function rhythmOf(run: Dated): GroupSeriesEveryWeeks | null {
   return GROUP_SERIES_ON &&
+    run.status !== "over" &&
+    run.status !== "cancelled" &&
     typeof run.series_id === "string" &&
     isEveryWeeks(run.series_every_weeks)
     ? run.series_every_weeks

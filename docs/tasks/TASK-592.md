@@ -257,6 +257,13 @@ previsioni 6–10 di TASK-592 così come sono?». Restano da approvare i testi
     normale con visibilità «Followers»** (quella che MuW ha già,
     TASK-309), che arriva in chat alla persona invitata; niente
     visibilità nuova «solo gli invitati». Precisa la scelta 5.
+24. **L'uscita di «Invite» è senza percorso** — «si va bene»
+    (2026-12-22T20:47Z), alla proposta: come le uscite dei gruppi, con
+    sport, giorno e ora, punto di ritrovo sulla mappa e una meta
+    facoltativa a parole. Chi vuole un percorso preciso usa la corsa di
+    gruppo che c'è già (TASK-309), da un percorso disegnato. Oggi il
+    server accetta un'uscita senza percorso solo dentro un gruppo
+    (`GroupOutingRequest.group_id`): E4 ha quindi una parte sul server.
 
 ### Gli orari dei turni dell'utente (UTC)
 
@@ -1128,6 +1135,9 @@ vale per uno sport di cui il server non ha il nome.
 - 2026-12-21T23:05Z: **scelta 23** (vedi sopra): l'uscita di «Invite»
   è un'uscita «Followers» normale, col link in chat. E2 #2396 in main
   (ae7349e0); E3 = bozza #2430 (i18n fatto), nel treno dopo #2427.
+
+- 2026-12-22T20:47Z: **scelta 24** (vedi sopra): l'uscita di «Invite» è senza
+  percorso.
 
 ## Esito
 

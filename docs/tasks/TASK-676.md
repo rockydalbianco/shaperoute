@@ -24,6 +24,11 @@ corsa.
 2. **Voce a sé, tappetino e attrezzi** (2026-12-23, «Anche con
    attrezzi»): voce a sé nel menu sport accanto a Yoga e Stretching; non
    solo a corpo libero.
+3. **Animazioni più elaborate** (2026-12-23, «animazioni piu elaborate»)
+   della figura semplice di yoga e stretching. Si parte dallo stile
+   «pieno» di Prevenzione (TASK-634 B, `stretch/figureBody.tsx`, non
+   ancora in `main`): corpo con volume, movimento più curato, attrezzi
+   compresi.
 
 ## Domande aperte (una per volta, con la proposta)
 
@@ -32,8 +37,8 @@ corsa.
   dice quali ha e vede solo gli esercizi che può fare. Si costruisce prima
   il tappetino, poi i tre attrezzi piccoli, poi il reformer; lo sport si
   accende quando ci sono tutti.
-- [ ] **Stile delle figure**: lo stile «pieno» scelto dall'utente per
-  Prevenzione (TASK-634 B) anche qui? Proposta: sì, da subito.
+- [ ] **Schizzo animato**: due o tre esercizi, uno con un attrezzo, da
+  far approvare all'utente prima di disegnare gli altri (scelta 3).
 - [ ] **Il primo gruppo di esercizi**: quanti e quali (bozza sotto).
 - [ ] **Lo schermo**: cosa si vede durante l'esercizio (tempo, ripetizioni,
   respiro). Proposta da preparare con uno schizzo.

@@ -122,6 +122,11 @@ non manda promemoria, non dice mai «sei indietro».
 2. **I voli «Before MuW»** (2026-12-23): «Sì, fuori» — non contano
    per l'obiettivo: la barra conta solo i voli di quest'anno registrati o
    importati in MuW, gli stessi numeri di «This year».
+3. **Il 1° gennaio** (2026-12-23): «Sì, così» — l'obiettivo è di
+   quell'anno: il nuovo anno parte senza, nella pagina torna «Set my goal
+   for {year}», nessun avviso né domanda; l'obiettivo dell'anno passato
+   resta nella riga del suo anno in «By year» («48 h of 50 h»), mai
+   «mancato» o «non raggiunto».
 
 ## Testi (da approvare, cinque lingue)
 

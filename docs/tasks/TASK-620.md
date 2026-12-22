@@ -146,3 +146,27 @@ esempio Bear · Hammer curl 15 kg, toglili dal post».
 - **Resta**: merge (Coordinatore), OTA, prova sul telefono. Non visto nel
   simulatore.
 
+
+## Parte D — «+ N more» apre tutti gli esercizi (2026-12-23)
+
+Parole dell'utente: «quando clicco su + 2 more negli esercizi fatti sul feed
+non me li fa vedere, mi entra nell'allenamento e mi dà poche informazioni
+senza le animazioni»; sulla proposta (Feed e pagina del post): «Sì, fai così».
+
+- **Causa**: «+ N more» era solo un testo, e il tocco apriva `PostPage`, che
+  non aveva la lista degli esercizi (la parte B la metteva solo in
+  `DrawingCard`).
+- **Fatto** (`feat/TASK-620-d-all-exercises`): nel Feed «+ N more» è un
+  bottone che apre gli altri esercizi sotto di sé e li richiude; in
+  `PostPage` una scheda con la lista intera (`GymDetail`).
+- **Deciso dall'agente su delega dell'utente**: il bottone resta sotto il
+  quinto esercizio, così quello che sta sopra non si muove; lo stato aperto
+  resta finché l'app gira, così la lista non salta quando una scheda viene
+  ricostruita; le figure dopo la quinta si muovono solo dentro lo schermo.
+- **Da approvare con le foto**: si chiude con una freccia, senza parole
+  nuove; VoiceOver la legge «Close», già tradotta.
+- **File toccati**: `gym/GymFeedSummary.tsx`, `feed/FeedPost.tsx`,
+  `feed/PostPage.tsx`; nuovi `gym/openExercises.ts`, `ui/useInWindow.ts`,
+  `ui/useInWindow.test.tsx`, `gym/GymFeedMore.test.tsx`.
+- **Resta**: foto dal simulatore, sì dell'utente, merge, OTA, prova sul
+  telefono.

@@ -450,6 +450,23 @@ della Salute non sono state lette sulla pagina.
    settimane il conto va avanti (41 + 2) e non compare mai «in
    ritardo». Scartati: chiedere la durata del ciclo o la data del
    concepimento; il conto alla rovescia. **«Sì, così»** (2026-12-23).
+3. **Chiudere e cancellare** (regola 9). Due tasti in fondo alla
+   pagina, sempre visibili, con lo stesso peso: «Chiudi» (ferma il
+   conto, la figura, i consigli e i promemoria; visite e note restano
+   sul telefono) e «Chiudi e cancella tutto» (lo stesso, e toglie tutto
+   dal telefono). Un tocco solo: nessuna domanda sul motivo, nessuna
+   finestra di conferma; per dieci secondi resta una riga «Annulla».
+   Dopo, MuW non ne parla più: nessuna notifica, nessun messaggio,
+   niente nel giorno della data presunta, nessun «congratulazioni» e
+   nessun «ci dispiace». Le visite future scritte nel calendario del
+   telefono vengono tolte. Obiettivi e record non ripartono da soli:
+   restano fermi finché non li riaccende lei, con un interruttore dal
+   nome neutro che non nomina la gravidanza. Il rientro dopo il parto
+   MuW non lo propone mai da solo: è una riga a parte, che accende lei
+   se e quando vuole. Spegnere la riga nelle Impostazioni equivale a
+   «Chiudi». Scartati: chiedere com'è andata per scegliere cosa
+   mostrare dopo; la finestra di conferma prima di cancellare. **«Sì,
+   così»** (2026-12-23).
 
 ## Scelte tecniche (dell'agente, su delega; vanno in ADR-0496)
 

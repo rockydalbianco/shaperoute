@@ -4,6 +4,7 @@ import {
   Image,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -734,12 +735,33 @@ export function FeedPost({ post, width, onOpen }: Props) {
             return [
               {
                 kind: "activity",
-                node: (
-                  <View style={{ width, alignSelf: "center" }}>
-                    {drawing}
-                    {words}
-                  </View>
-                ),
+                node:
+                  onOpen === undefined ? (
+                    <View style={{ width, alignSelf: "center" }}>
+                      {drawing}
+                      {words}
+                    </View>
+                  ) : (
+                    // A tap on it is the way to the post's page, which the
+                    // card's own tap no longer is among photos: the viewer
+                    // goes first, then the page opens. Not one thing to a
+                    // screen reader: its pieces are read one by one, and a
+                    // button inside keeps its own tap.
+                    <Pressable
+                      style={{ width, alignSelf: "center" }}
+                      onPressIn={onPressIn}
+                      onPress={tapped(() => {
+                        setViewing(null);
+                        setViewingActivity(false);
+                        onOpen();
+                      })}
+                      accessible={false}
+                      testID="post-viewer-activity-tap"
+                    >
+                      {drawing}
+                      {words}
+                    </Pressable>
+                  ),
               },
             ];
           }

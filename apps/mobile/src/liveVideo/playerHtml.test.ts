@@ -11,6 +11,7 @@ import { join } from "path";
 import type { LiveVideo } from "./liveVideoLink";
 import {
   APP_ID,
+  FRAME_SANDBOX,
   isOwnAddress,
   largeEnough,
   loadChoice,
@@ -19,6 +20,7 @@ import {
   type PlayerPage,
   type PlayerSetup,
   playerSize,
+  privateStore,
   SITE_DOMAIN,
 } from "./playerHtml";
 
@@ -44,6 +46,12 @@ function frames(html: string): string[] {
   return [...html.matchAll(/<iframe src="([^"]*)"/g)].map((found) =>
     found[1].replace(/&amp;/g, "&"),
   );
+}
+
+/** What the page's frame is allowed, one word each; null with no sandbox. */
+function allowed(html: string): string[] | null {
+  const found = /<iframe [^>]*\ssandbox="([^"]*)"/.exec(html);
+  return found === null ? null : found[1].split(" ");
 }
 
 test("the app's ids are the stores' own, as app.json has them", () => {
@@ -112,6 +120,51 @@ test("Twitch: a page 400 wide that the phone fits, or the screen's own width", (
   expect(page(YOUTUBE).html).toContain(
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
   );
+});
+
+test("the player's frame is sandboxed: these four words and no other", () => {
+  for (const made of [page(YOUTUBE), page(TWITCH), page(YOUTUBE, {}, "android")]) {
+    expect(allowed(made.html)).toEqual([
+      "allow-scripts",
+      "allow-same-origin",
+      "allow-presentation",
+      "allow-popups",
+    ]);
+    // Written once, on the one frame.
+    expect(made.html.match(/sandbox=/g)).toHaveLength(1);
+  }
+  expect([...FRAME_SANDBOX]).toEqual(allowed(page(YOUTUBE).html));
+});
+
+test("the sandbox never lets the player move the page, nor a window out of it", () => {
+  for (const made of [page(YOUTUBE), page(TWITCH)]) {
+    const words = allowed(made.html) ?? [];
+    expect(words).not.toContain("allow-top-navigation");
+    expect(words).not.toContain("allow-top-navigation-by-user-activation");
+    expect(words).not.toContain("allow-top-navigation-to-custom-protocols");
+    expect(words).not.toContain("allow-popups-to-escape-sandbox");
+    // Not by another spelling either.
+    expect(made.html).not.toMatch(/top-navigation|escape-sandbox/i);
+  }
+});
+
+test("the trial can leave the frame open: no sandbox at all then", () => {
+  const open = page(YOUTUBE, { frame: "open" });
+  expect(allowed(open.html)).toBeNull();
+  expect(open.html).not.toContain("sandbox");
+  // The same frame otherwise.
+  expect(frames(open.html)).toEqual(frames(page(YOUTUBE).html));
+});
+
+test("the player's data go with the page on iPhone, and are never asked to on Android", () => {
+  expect(PLAYER_SETUP.frame).toBe("sandboxed");
+  expect(PLAYER_SETUP.storage).toBe("private");
+  expect(privateStore("ios")).toBe(true);
+  expect(privateStore("ios", { ...PLAYER_SETUP, storage: "kept" })).toBe(false);
+  // Android's «incognito» clears the cookies of every WebView of the app.
+  expect(privateStore("android")).toBe(false);
+  expect(privateStore("android", { ...PLAYER_SETUP, storage: "private" })).toBe(false);
+  expect(privateStore("android", { ...PLAYER_SETUP, storage: "kept" })).toBe(false);
 });
 
 test("the page has no script and nothing but the frame", () => {

@@ -41,6 +41,14 @@ stesso giorno: sono le regole qui sotto.
 - **Public**: «Join» e si è dentro.
 - **Request**: «Join» manda una richiesta; admin e co-admin la accettano o
   la rifiutano. Chi chiede vede «Requested» e può ritirarla.
+- **La domanda per entrare** (TASK-656, ADR-0490): in un gruppo Request
+  l'admin può scrivere una domanda (al più 120 caratteri, una riga); «Join»
+  apre un foglio con la domanda e la risposta, obbligatoria (al più 200,
+  una riga). La risposta la leggono solo admin e co-admin, in «Requests»;
+  mai nella push, mai ai membri. Si cancella con la decisione (accettata,
+  rifiutata, ritirata, invito, gruppo Public), col gruppo e con l'account.
+  La domanda passa dal filtro dei testi e non può chiedere contatti o dati
+  personali.
 - **Invite only**: il gruppo non compare in Explore né nella ricerca; si
   entra solo su invito di admin o co-admin (cercando il nome della persona,
   o mandando il gruppo in chat come lo «Share» di un post, TASK-455).
@@ -240,6 +248,17 @@ membri, da quando sono entrati; si cancellano con l'account e con il
 gruppo. Serve una frase nuova nelle cinque lingue, approvata dall'utente e
 online **prima dell'OTA** della chat, in una PR a parte.
 
+La **domanda per entrare** (TASK-656) aggiunge la risposta di chi chiede,
+letta solo da admin e co-admin e cancellata alla decisione. La frase,
+approvata dall'utente il 2026-12-22 nelle cinque lingue
+(`tasks/TASK-656.md`), è online prima dell'accensione:
+
+> If a group asks a question of people who ask to join, your answer is
+> kept on our server with your request. Only the group's admin and
+> co-admins see it: never other members, never in a notification. We
+> delete it as soon as your request is accepted, refused or withdrawn, or
+> the group is deleted, and when you delete your account.
+
 ## 12. I dati
 
 Le tabelle dei gruppi sono della migrazione `0087_groups.sql` (parte A,
@@ -267,6 +286,9 @@ group_members
   primaria (group_id, user_id)
 
 group_requests   (group_id, user_id, created_at)              — chi chiede
+
+groups, in più (TASK-656, migrazione 0133): join_question  text, al più 120, facoltativo
+group_requests, in più (0133):              answer         text, al più 200, facoltativo
 group_invites    (group_id, user_id, invited_by, created_at)  — chi è invitato
 
 group_runs (TASK-309), in più:

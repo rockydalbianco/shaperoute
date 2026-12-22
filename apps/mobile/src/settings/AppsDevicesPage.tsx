@@ -167,6 +167,25 @@ function Page({
                     </View>
                   </View>
                 </View>
+                {/* How a Strava activity gets into MuW (TASK-607, B7): through
+                    Apple Health, so on an iPhone that has «From Apple Health».
+                    Texts approved by the user on 2026-12-22, after the trial
+                    on the phone (the activity arrives with its route). */}
+                {ios && routes !== null && (
+                  <View style={styles.steps} testID="apps-devices-strava-health">
+                    <Text style={styles.words}>
+                      {t("Bring your Strava activities to MuW")}
+                    </Text>
+                    <Text style={styles.note}>
+                      {t("1. In Strava, turn on Apple Health in the settings.")}
+                    </Text>
+                    <Text style={styles.note}>
+                      {t(
+                        "2. In MuW, open «Add past activity», then «From Apple Health».",
+                      )}
+                    </Text>
+                  </View>
+                )}
               </View>
             )}
             {ios && (
@@ -278,6 +297,9 @@ const styles = StyleSheet.create({
   note: {
     color: color.textMuted,
     fontSize: fontSize.body,
+  },
+  steps: {
+    gap: space.xs,
   },
   cardRows: {
     borderRadius: radius.group,

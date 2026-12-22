@@ -76,14 +76,20 @@ export function useRunControl(): RunControl {
  * its kind (TASK-305): on over the ground, off in the air, where standing
  * still over the ground is flying into the wind and the live link would say
  * «Paused» with the pilot up there. The runner's switch changes the one of
- * the outing under way.
+ * the outing under way. In a match on its own screen (TASK-552 part N)
+ * always off, and no choice of a run's: between two points the players
+ * stand still, and the match goes on.
  */
-const autoPauseOf = { ground: true, air: false };
-/** The outing under the controls is a flight. */
-let inAir = false;
+const autoPauseOf = { ground: true, air: false, match: false };
+type OutingKind = keyof typeof autoPauseOf;
+/** The kind of the outing under the controls. */
+let kind: OutingKind = "ground";
 
 export function setAutoPause(on: boolean): void {
-  autoPauseOf[inAir ? "air" : "ground"] = on;
+  if (kind === "match") {
+    return;
+  }
+  autoPauseOf[kind] = on;
   set({ autoPause: on });
 }
 
@@ -247,6 +253,7 @@ export function controlRun(
     say,
     stillMs = AUTO_PAUSE_AFTER_MS,
     air = false,
+    match = false,
   }: {
     onChange: () => void;
     say: (text: string) => void;
@@ -255,6 +262,8 @@ export function controlRun(
     /** A flight (TASK-305): its auto-pause is off unless the pilot turned
      * it on in a flight before. */
     air?: boolean;
+    /** A match on its own screen (TASK-552 part N): no auto-pause. */
+    match?: boolean;
   },
 ): RunSession {
   // One run at a time: a run still under the controls leaves them.
@@ -278,9 +287,9 @@ export function controlRun(
     stillMs,
   };
   session = mine;
-  inAir = air;
+  kind = match ? "match" : air ? "air" : "ground";
   set({
-    autoPause: autoPauseOf[air ? "air" : "ground"],
+    autoPause: autoPauseOf[kind],
     phase: fresh ? "countdown" : held !== null ? "paused" : "running",
     startsAtMs: fresh ? Date.now() + COUNTDOWN_MS : null,
     auto: held?.auto === true,
@@ -335,7 +344,7 @@ export function controlRun(
       clearInterval(mine.watch);
       if (session === mine) {
         session = null;
-        inAir = false;
+        kind = "ground";
         set({
           phase: "idle",
           startsAtMs: null,

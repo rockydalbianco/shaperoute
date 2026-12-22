@@ -172,6 +172,11 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   MuW», riga in cima al CSV; solo telefono. A, B in `main` (spenta).
   Prossimo: foto al turno del simulatore, poi C col sì dell'utente.
   File: — · `tasks/TASK-645.md`
+- **TASK-655 — Il libretto di volo: il mio obiettivo dell'anno** ·
+  precisazione di ADR-0388; parte 0 chiusa il 2026-12-23 (cinque risposte,
+  testi approvati): ore e/o voli del pilota, barra nella pagina e sulla
+  scheda; solo telefono, per account; mai promemoria. Prossimo: A (file
+  nuovi); B dopo 645 B e 659 B. File: — · `tasks/TASK-655.md`
 - **TASK-600 — I piani a forme** · ADR-0466; 0, A, B, C in `main`, A sul
   server (passo 49). D (interruttore acceso + nota alla prima apertura) in
   bozza #2251: aspetta la prova dell'utente e il suo sì al Coordinatore,

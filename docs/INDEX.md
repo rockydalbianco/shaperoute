@@ -73,6 +73,7 @@ Le righe qui sotto che dicono «ADR-…» vogliono dire questo.
 | Il vento previsto in quota sulla scheda del decollo: ore, livelli, frecce, fonte, mai giudizi | `tasks/TASK-609.md`, ADR-0400, ADR-0388, `tasks/TASK-493.md`, `tasks/TASK-479.md` |
 | Il libretto di volo: totali dell'anno e di sempre, ore per vela e per decollo, export CSV dal telefono; nessuna scadenza | `tasks/TASK-617.md`, ADR-0388, ADR-0393, `tasks/TASK-479.md`, `tasks/TASK-486.md` |
 | I voli e le ore di prima di MuW nel libretto di volo, scritti dal pilota, solo sul telefono | `tasks/TASK-645.md`, `tasks/TASK-617.md`, ADR-0388, ADR-0446 |
+| L'obiettivo dell'anno nel libretto di volo: ore e/o voli scritti dal pilota, la barra, solo sul telefono; mai promemoria | `tasks/TASK-655.md`, `tasks/TASK-617.md`, ADR-0388, ADR-0446 |
 | Il tramonto e la fine del crepuscolo civile in «Ready to fly» e il riquadro «To sunset» in volo, calcolati sul telefono; mai avvisi | `tasks/TASK-622.md`, ADR-0388, `tasks/TASK-479.md` |
 | «My thermals»: le termiche dei voli passati tenuti sul telefono come punti sulla mappa del volo, il bottone, l'unione entro 150 m; mai «vai lì» | `tasks/TASK-625.md`, ADR-0388, `tasks/TASK-479.md` |
 | La lista dei controlli prima del decollo in «Ready to fly»: la lista del pilota, le spunte, l'azzeramento; MuW non controlla e non blocca | `tasks/TASK-628.md`, ADR-0388, `tasks/TASK-479.md` |

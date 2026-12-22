@@ -754,6 +754,7 @@ lasciando le righe d'indice.
 - ADR-0397, precisazione 16 (TASK-652) — La linea «Trend» del peso: media esponenziale che tiene conto dei giorni (10 % al giorno, come «The Hacker's Diet») su tutte le pesate, calcolata ogni volta sul telefono; linea e riga «Trend {weight}» solo con almeno 3 pesate nei 14 giorni che finiscono con l'ultima; il numero grande resta la pesata di oggi; niente al server, nessun consiglio; interruttore spento · 2026-12-22 · Attiva
 - ADR-0486 — La pagina Live col video (TASK-667): il video in diretta vive sempre su una piattaforma esterna (YouTube, Twitch) e MuW non lo riceve, non lo distribuisce e non lo conserva; si può aggiungere alla live di ogni sport, non solo alle partite, e si guarda in alto nella pagina Live col lettore ufficiale, coi dati e la chat sotto e mai niente sopra il lettore; lo vede chi può già aprire la live, mai gli sconosciuti della mappa; lo aggiunge solo chi ha dato la conferma dei 18 anni; nella chat scrive solo chi ti segue, gli sconosciuti restano ai tifi pronti; cambia in parte ADR-0469 (scelte 2 e 3) e ADR-0456, è la regola citata da 593 A e 663 D · 2026-12-22 · Accettata
 - ADR-0388, precisazione (TASK-645) — I voli di prima di MuW nel libretto: voli e ore scritti dal pilota (un totale, niente distanza né vela) in un file per account sul telefono (`logbook-before.json`, `ownedKept`), mai al server; sommati solo in «In total» con la riga «incl. … before MuW», mai nell'anno, nelle vele o nei decolli; una riga «Before MuW» in cima al CSV; interruttore spento · 2026-12-22 · Attiva
+- ADR-0388, precisazione (TASK-655) — L'obiettivo dell'anno nel libretto: ore e/o voli (interi 1–9999) scritti dal pilota per un anno solare in un file per account sul telefono (`logbook-goal.json`, `ownedKept`), mai al server, nel post o nel CSV; la barra conta i soli voli di «This year» (mai «Before MuW»), piena oltre l'obiettivo; il nuovo anno parte senza; mai proposte, promemoria o «indietro»; interruttore spento · 2026-12-23 · Attiva
 
 ## Voci nuove
 
@@ -1123,6 +1124,40 @@ delega dell'utente)** — come si mostra il lettore, punti 7 e 8:
 - **Esito provvisorio**: provato via rete e su WebKit del Mac; iPhone e
   Android restano da provare, e fino ad allora questa precisazione non
   promette altro.
+
+## ADR-0388, precisazione (TASK-655) — L'obiettivo dell'anno nel libretto di volo
+
+**Stato**: Attiva · 2026-12-23 · TASK-655. Nessuna ADR nuova. Le scelte di
+prodotto (ore e/o voli, «Before MuW» fuori, il 1° gennaio, dove sta la
+barra, solo telefono, i testi) sono **dell'utente**, in
+`tasks/TASK-655.md`; il resto è **deciso dall'agente su delega
+dell'utente**.
+
+**Contesto**: per il passaggio di categoria, la qualifica di biposto o
+per tenersi in forma i piloti si danno un numero di ore o di voli
+all'anno; il libretto (precisazione TASK-617) conta già i voli dell'anno.
+
+**Decisione**:
+- Il dato è `{ [anno]: { hours?, flights? } }`, interi 1–9999, almeno uno,
+  scritto **solo dal pilota** (foglio con tastierino numerico, al più 4
+  cifre). Sta nel file `logbook-goal.json` dell'account (`ownedKept`,
+  ADR-0446; una riga in `account/phoneOwners.ts`), mai al server, nel
+  post, nel profilo o nel CSV; un file illeggibile vale «nessuno».
+- L'obiettivo è dell'anno solare in cui è scritto (fuso del telefono, come
+  «This year»). La barra conta `thisYear` (durata e voli) del libretto,
+  mai i voli «Before MuW» (645); le ore fatte intere per difetto; oltre
+  l'obiettivo la barra resta piena e i numeri crescono.
+- Il 1° gennaio il nuovo anno parte senza obiettivo («Set my goal for
+  {year}»); quello passato resta nella riga del suo anno in «By year».
+- Mai obiettivi proposti da MuW, promemoria, notifiche, «indietro»,
+  «mancato» o feste.
+- Dietro `LOGBOOK_GOAL_ON = false` in un file nuovo; l'accensione col sì
+  dell'utente.
+
+**Conseguenze**: nessun server, nessuna migrazione, nessun nativo,
+nessuna riga di privacy (il dato non lascia il telefono); cambiando
+telefono l'obiettivo si riscrive. Il blocco nella pagina e nella scheda
+del libretto va dopo 645 B e 659 B. Un OTA dopo l'accensione.
 
 ## ADR-0482 — Gli allenamenti nel calendario del telefono: un calendario «MuW», a senso unico
 

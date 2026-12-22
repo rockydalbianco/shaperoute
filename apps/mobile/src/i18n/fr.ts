@@ -5589,6 +5589,21 @@ export const FR: Table = {
   "You can cheer again in {minutes} min":
     "Tu pourras encourager à nouveau dans {minutes} min",
   // end of TASK-592 E1
+  // TASK-610 B2: the outings of a group that repeat
+  Repeats: "Répétition",
+  "Every {weekday} · {time}": "Chaque {weekday} · {time}",
+  "Every other {weekday} · {time}": "Un {weekday} sur deux · {time}",
+  "Only this date": "Seulement cette date",
+  "This and the next dates": "Celle-ci et les suivantes",
+  "Which dates?": "Quelles dates ?",
+  "Stop repeating": "Ne plus répéter",
+  "Stop repeating {title}? The next dates are cancelled and whoever is going is told.":
+    "Ne plus répéter {title} ? Les prochaines dates sont annulées et les participants sont prévenus.",
+  "You can have 3 repeating outings at most.":
+    "Tu peux avoir au plus 3 sorties répétées.",
+  "A group can have 5 repeating outings at most.":
+    "Un groupe peut avoir au plus 5 sorties répétées.",
+  // end of TASK-610 B2
   // TASK-628: src/air/preflight.ts, PreflightRow.tsx, PreflightSheet.tsx
   "Pre-flight check": "Vérifications prévol",
   "Your own list. MuW does not check your gear.":
@@ -5680,6 +5695,10 @@ export const FR: Table = {
   "Slow motion": "Ralenti",
   Enlarge: "Agrandir",
   // end of TASK-636 A
+  // TASK-636 B: the two new sections of the guide (titles approved 2026-12-21)
+  Tips: "Conseils",
+  "Make it easier": "Plus facile",
+  // end of TASK-636 B
   // TASK-624 B: the body measurements on the weight page (approved 2026-12-18)
   Measurements: "Mensurations",
   "Waist@@measure": "Tour de taille",
@@ -5741,6 +5760,10 @@ export const FR: Table = {
     "Facultatifs. Ils comptent dans les protéines, glucides et lipides seulement si tu remplis les trois.",
   "Add {name}, {kcal}": "Ajouter {name}, {kcal}",
   // end of TASK-629
+  // TASK-639 B: «My takeoffs», the row over the map of takeoffs,
+  // src/takeoffs/MyTakeoffsRow.tsx (text approved 2026-12-22)
+  "My takeoffs": "Mes décos",
+  // end of TASK-639 B
   // TASK-639 A: «My takeoffs», the star on a takeoff's card,
   // src/takeoffs/MyTakeoffStar.tsx, TakeoffSheet.tsx (texts approved 2026-12-22)
   "Add to my takeoffs": "Ajouter à mes décos",

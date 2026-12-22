@@ -76,6 +76,9 @@ const ROWS = [
   // The page of a post, over the whole screen in its own Modal: its pages
   // at the top, the photos and the map (TASK-671 part D).
   "feed/PostPagePages.tsx",
+  // On the map of takeoffs, also the «Takeoffs» page of the paragliding
+  // mode: the row of «My takeoffs» under its title (TASK-639 part B).
+  "takeoffs/MyTakeoffsRow.tsx",
 ];
 
 /** The one that hands the finger on: the drawing, then the photo, of a card

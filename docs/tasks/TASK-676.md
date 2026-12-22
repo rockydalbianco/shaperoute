@@ -34,22 +34,21 @@ corsa.
    gli esercizi che può fare. Si costruisce prima il tappetino, poi i tre
    attrezzi piccoli, poi il reformer; lo sport si accende quando ci sono
    tutti.
+5. **Lo stile è quello del primo schizzo** (2026-12-23, «meglio quello di
+   prima»): `out/TASK-676/schizzo-pilates.html` nel checkout principale.
+   Tinte piatte, corpo con volume, schiena che si arrotola, giallo dove
+   lavora, scia del movimento, cerchio del respiro, sfondo pulito. La
+   versione con luci, stanza e muscoli disegnati
+   (`schizzo-pilates-ricco.html`) è scartata.
 
 ## Domande aperte (una per volta, con la proposta)
 
-- [ ] **Schizzo animato** — il primo (`out/TASK-676/schizzo-pilates.html`)
-  non è bastato: «Ancora più ricco» (2026-12-23). Il secondo,
-  `out/TASK-676/schizzo-pilates-ricco.html` (checkout principale), mandato
-  lo stesso giorno, in attesa: stessi tre esercizi, con volumi, luci e
-  ombre, viso, mani e piedi, muscoli che si accendono, ambiente e reformer
-  completo.
-- [ ] **Come si porta nell'app** (tecnica, prima della parte A): il
-  secondo schizzo è SVG con sfumature e ritagli, che le sole viste di
-  ADR-0147 non sanno fare. Da misurare su un telefono: una libreria di
-  disegno (dipendenza nativa) oppure filmati brevi già pronti (peso
-  dell'app). Una dipendenza nuova chiede il sì dell'utente e del
-  Coordinatore.
-- [ ] **Il primo gruppo di esercizi**: quanti e quali (bozza sotto).
+- [ ] **Come si porta nell'app** (tecnica, prima della parte A): la schiena
+  che si arrotola e i contorni morbidi vanno provati su un telefono con le
+  sole viste (ADR-0147). Se non bastano, una libreria di disegno è una
+  dipendenza nuova: sì dell'utente e del Coordinatore.
+- [ ] **Gli esercizi** — elenco chiesto il 2026-12-23, in attesa (bozza
+  sotto).
 - [ ] **Lo schermo**: cosa si vede durante l'esercizio (tempo, ripetizioni,
   respiro). Proposta da preparare con uno schizzo.
 - [ ] **Sessioni**: obiettivi, livelli e durate; i corsi a giorni dopo.
@@ -84,15 +83,23 @@ corsa.
 
 Da verificare ancora: voce, ricordi, calendario e la scheda «Oggi».
 
-## Bozza del primo gruppo, tappetino (non approvata)
+## Bozza degli esercizi (non approvata)
 
-12 esercizi. Tre sono vicini a figure che ci sono già (`bridge`,
-`sidePlank`, `boat` per Teaser), ma vanno riguardati uno per uno; gli altri
-nove chiedono una figura nuova.
+27 in tutto, nomi in inglese; ognuno va disegnato nello stile scelto.
 
-Hundred · Roll-up · Single leg circles · Rolling like a ball · Single leg
-stretch · Double leg stretch · Spine stretch forward · Shoulder bridge ·
-Side kick · Swimming · Teaser · Side plank
+- **Tappetino (12)**: Hundred · Roll-up · Single leg circles · Rolling like
+  a ball · Single leg stretch · Double leg stretch · Spine stretch forward ·
+  Shoulder bridge · Side kick · Swimming · Teaser · Side plank
+- **Anello (3)**: Bridge with ring · Hundred with ring · Side-lying ring
+  press
+- **Palla piccola (3)**: Supported curl · Bridge with ball · Leg lowers on
+  the ball
+- **Elastico (3)**: Roll-down with band · Seated row · Leg press with band
+- **Reformer (6)**: Footwork · Leg circles in straps · Elephant · Knee
+  stretch · Long stretch · Running
+
+Da far guardare a un insegnante di pilates prima dell'accensione
+(proposta dell'agente).
 
 ## File toccati
 

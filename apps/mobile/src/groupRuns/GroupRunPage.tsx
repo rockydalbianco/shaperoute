@@ -19,7 +19,7 @@ import { sessionEnded } from "../account/messages";
 import { startedLabel } from "../activities/activityText";
 import type { FavoriteDetail } from "../api/favorites";
 import { useFavoritesDoor } from "../favorites/favoritesDoor";
-import { closeGroupPage, openGroupPage } from "../groups/groupDoor";
+import { closeGroupPage, openGroupChat, openGroupPage } from "../groups/groupDoor";
 import { fetchGroup } from "../groups/groupsApi";
 import { t, tPlural } from "../i18n";
 import { ReportMenu } from "../social/ReportMenu";
@@ -46,6 +46,7 @@ import { fetchGroupRunSeries, repeatLine, stopGroupRunSeries } from "./groupSeri
 import { GROUP_SERIES_ON } from "./groupSeriesOn";
 import { askStopRepeating, askWhichDates } from "./RepeatChoice";
 import { askRecord } from "./recordDoor";
+import { RidesSection } from "./rides/RidesSection";
 
 /** The group run as the map shows it, as a favorite: «Start» runs it. */
 export function favoriteOfGroupRun(run: GroupOutingDetail): FavoriteDetail {
@@ -286,6 +287,11 @@ export function GroupRunPage({ groupRunId, onBack, fetchFn, apiKey }: Props) {
     closeGroupRunPage();
   }
 
+  function openChat(groupId: string) {
+    openGroupChat(groupId);
+    closeGroupRunPage();
+  }
+
   const paddingTop = insets.top + space.lg;
   const paddingBottom = insets.bottom + space.xl;
   const run = loaded.kind === "ready" ? loaded.run : null;
@@ -458,6 +464,22 @@ export function GroupRunPage({ groupRunId, onBack, fetchFn, apiKey }: Props) {
             {!mine && run.i_am_going && open(run) && (
               <Text style={styles.going}>{t("You're going")}</Text>
             )}
+            {/* Car rides (TASK-626 part B, ADR-0478): off, nothing. */}
+            <RidesSection
+              run={run}
+              goes={mine || run.i_am_going}
+              apiUrl={apiUrl}
+              token={token}
+              onSessionEnded={() => {
+                if (token !== null) {
+                  account.sessionEnded(token);
+                }
+              }}
+              onOpenProfile={openProfile}
+              onOpenChat={openChat}
+              fetchFn={fetchFn}
+              apiKey={apiKey}
+            />
             {(mine || leads) && run.status === "upcoming" && (
               <View style={styles.buttons}>
                 {mine && (

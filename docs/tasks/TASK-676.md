@@ -48,12 +48,13 @@ corsa.
    puntini come «e così via», quindi anche lo yoga. È un lavoro a parte,
    fuori da questo task: **TASK-677, ADR-0493** (sotto, «Ordine»). Qui resta
    l'obbligo di fare un disegno che gli altri possano riusare.
+7. **Stile unico anche per Prevenzione** (2026-12-23, «Sì, stile unico»):
+   lo stile della scelta 5 prende il posto di quello «pieno» di TASK-634 B.
+   Lo yoga è compreso: detto all'utente nella stessa domanda, nessuna
+   obiezione.
 
 ## Domande aperte (una per volta, con la proposta)
 
-- [ ] **Stile unico anche per Prevenzione** (TASK-634 B) e conferma dello
-  yoga — chiesta il 2026-12-23, in attesa. Proposta: sì, al posto dello
-  stile «pieno», così l'app ha un disegno solo.
 - [ ] **Gli esercizi** — elenco chiesto il 2026-12-23, in attesa (bozza
   sotto).
 - [ ] **Lo schermo**: cosa si vede durante l'esercizio (tempo, ripetizioni,

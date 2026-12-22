@@ -98,7 +98,7 @@ export function FootballPlay({
       />
       <PlayUndo
         onPress={() => update(playUndo)}
-        disabled={paused || !canUndo(match)}
+        disabled={paused || !canUndo(match, match.halves)}
         whistle={
           action === undefined
             ? undefined

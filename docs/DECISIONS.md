@@ -773,6 +773,15 @@ del 2026-12-22c (item 5) lo propone; l'utente: «Sì, tutte e 5».
   /groups/{id}/join-question`; `null` o vuoto = tolta): un'app di prima
   che modifica il gruppo con `PUT /groups/{id}` non la può cancellare, e
   `GroupDetail` resta com'era (precisazione della parte A, PR #2443).
+- **Nessuna richiesta senza qualcuno che la decida** (revisione della parte
+  A): un gruppo che passa a Invite only, o a Public quando è pieno, cancella
+  le richieste rimaste con la loro risposta; chi ha chiesto ritira la
+  richiesta anche da un gruppo che non vede più (un blocco, un gruppo
+  nascosto da una segnalazione). La mail di «Report» su un gruppo riporta
+  la domanda.
+- **La domanda nella copia dei dati** dei membri va bene così: la può
+  leggere chiunque possa chiedere di entrare (accettato dal Coordinatore,
+  revisione della parte A).
 - **Chi la vede** (scelta 3): solo admin e co-admin, in `GET
   /groups/{id}/requests` (`answer` per persona); mai nella push
   `group_join_request`, mai ai membri, mai dopo l'ingresso. La domanda la

@@ -742,8 +742,51 @@ lasciando le righe d'indice.
 - ADR-0483 — Superserie e circuiti nelle schede della palestra (TASK-613): `GymPlanItem.group` (`n`, `kind` superset 2–3 o circuit 3–10 esercizi consecutivi, stessi `sets` = giri, `change_s` solo del circuito, `rest_s` a fine giro), uguale su ogni voce del gruppo; nelle voci JSONB già esistenti, nessuna migrazione; il server lo accetta prima che l'app lo mandi; un'app di prima lo ignora e fa gli esercizi in ordine; serie inviate invariate (nessun segno nello storico); l'orologio telecomando e da solo al taglio nativo · 2026-12-21 · Accettata
 - ADR-0481 — «Prevenzione» (TASK-634): cinque routine per zona (spalla, ginocchio, schiena bassa, caviglia, anca) definite nell'app sul motore dello stretching, scheda di consigli fissa con la riga «senti un medico o un fisioterapista»; `shoulder_internal_rotation` e `shoulder_external_rotation` nel catalogo palestra (server prima dell'OTA); la routine finita è un tipo di post nuovo (migrazione 0131), «Post to Feed» acceso di partenza, senza post resta solo sul telefono; spento di default · 2026-12-21 · Accettata
 - ADR-0482 — Gli allenamenti nel calendario del telefono (TASK-635): `expo-calendar`, un calendario proprio «MuW» e solo quello, a senso unico da MuW al calendario; giorni dei piani «tutto il giorno» per tutta la durata, attività fatte con ora vera, storico intero a richiesta; mappa evento↔origine in un file per account sul telefono, nessun server; bozza fino al taglio nativo · 2026-12-21 · Accettata
+- ADR-0492 — Pilates come sport a sé (TASK-676): tappetino, anello, palla, elastico e reformer; 27 esercizi e 10 sessioni definiti nell'app; una sessione è una sessione di stretching con attività `pilates` (stessa tabella ed endpoint, solo i vincoli da allargare); ripetizioni al ritmo della figura; figure a tinte piatte con la schiena in più tratti, in sole viste, da provare per prima · 2026-12-23 · Accettata
 
 ## Voci nuove
+
+## ADR-0492 — Pilates come sport a sé, con attrezzi, sulla strada delle sessioni di stretching
+
+**Stato**: Accettata · 2026-12-23 · TASK-676. Numero dal Coordinatore
+(fork 7). Scelte di prodotto dell'utente 1–13 e testi nelle cinque lingue
+approvati il 2026-12-23 (`tasks/TASK-676.md`); il resto deciso dall'agente
+su delega dell'utente.
+
+**Contesto**: l'utente vuole il pilates come sport completo, non solo
+importato da Apple Salute. Lo yoga (ADR-0426) è già uno sport a sé sopra il
+motore dello stretching, salvato nella stessa tabella. Il pilates però è
+fatto di movimenti ripetuti e di una schiena che si arrotola, e la figura
+di oggi ha il busto rigido.
+
+**Decisione**:
+- **Voce a sé nel menu sport**, con tappetino, anello, palla piccola,
+  elastico e reformer. Chi usa l'app dice quali attrezzi ha e vede solo le
+  sessioni che può fare.
+- **Esercizi e sessioni sono dati dell'app**: 27 esercizi, 10 sessioni.
+- **Il salvataggio riusa quello dello stretching**: attività `pilates` in
+  `PUT /me/stretch-sessions/{key}`, nessuna tabella e nessun endpoint
+  nuovi; una migrazione allarga i vincoli delle attività. Le app che non
+  dichiarano `pilates` in `X-MuW-Reads` non la ricevono.
+- **Lo schermo è suo**: ripetizioni e respiro al centro, partenza con un
+  tocco. Le ripetizioni seguono il ritmo della figura: l'app non vede i
+  movimenti e lo dice.
+- **La figura**: tinte piatte, corpo con volume, schiena in più tratti,
+  giallo dove lavora, con le sole viste (ADR-0147) e nessuna dipendenza
+  nuova. Si prova per prima su iPhone e su un Android lento; se non basta
+  si torna dal Coordinatore. Lo stesso disegno passa poi a stretching,
+  yoga, palestra e Prevenzione con TASK-677 (ADR-0493).
+- **Spento di default**; si accende col sì dell'utente, dopo il controllo di
+  un insegnante di pilates. Nessuna promessa su dolore, postura o cura.
+
+**Alternative scartate**: solo l'importazione da Apple Salute; solo il
+tappetino; figure con luci, ambiente e muscoli disegnati (provate in uno
+schizzo, l'utente ha preferito quelle semplici); tabella propria per le
+sessioni; corsi a giorni e sessioni composte da sé nella prima versione.
+
+**Conseguenze**: un passo sul server prima dell'accensione; 27 figure da
+disegnare, di cui 6 sul reformer; l'orologio non offre il pilates
+all'inizio, come yoga e stretching.
 
 ## ADR-0482 — Gli allenamenti nel calendario del telefono: un calendario «MuW», a senso unico
 

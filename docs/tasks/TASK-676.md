@@ -1,10 +1,11 @@
 # TASK-676 — Pilates
 
-**Stato**: parte 0 aperta (2026-12-23), nessun codice
+**Stato**: parte 0 chiusa il 2026-12-23, nessun codice; aspetta il via
+del Coordinatore alla parte P
 **Filone**: Allenamento
 **Branch**: `docs/TASK-676-part-0` (solo documenti, senza PR); poi una PR
 per parte
-**ADR**: ADR-0492 (riservato, da scrivere alla fine della parte 0) ·
+**ADR**: ADR-0492 ·
 numeri dal Coordinatore il 2026-12-23
 **Dipende da**: TASK-531 (yoga, ADR-0426), TASK-475 (stretching come
 sport, ADR-0386), TASK-376 (registro degli sport, ADR-0320)
@@ -71,10 +72,9 @@ corsa.
 12. **Testi, blocco 2** (2026-12-23, «Sì, approvo»): i nomi dei 27
     esercizi, tradotti, col nome inglese classico in piccolo sotto.
 
-## Domande aperte (una per volta, con la proposta)
-
-- [ ] **Testi, blocco 3**: due righe per esercizio, una mentre si inspira e
-  una mentre si espira. Nessuna promessa su dolore, postura o cura.
+13. **Testi, blocco 3** (2026-12-23, «Sì, approvo»): le righe di guida, una
+    mentre si inspira e una mentre si espira. Movimenti, respiro e
+    traduzioni sono dell'agente, detto all'utente.
 
 ## Ordine e vincoli (Coordinatore, 2026-12-23)
 
@@ -240,7 +240,7 @@ Time, Avg heart rate, Save, Discard, What do you have?, {done} of {total},
 «Running» nell'app sono gli sport («Nuoto», «Corsa»): qui i testi sono
 «Swimmer» e «Running in place», e la riga piccola porta il nome classico.
 
-## Testi, blocco 3: le righe di guida (non approvato)
+## Testi, blocco 3: le righe di guida (approvato il 2026-12-23)
 
 | Esercizio | Respiro | EN | IT | DE | FR | ES |
 |---|---|---|---|---|---|---|
@@ -299,8 +299,78 @@ Time, Avg heart rate, Save, Discard, What do you have?, {done} of {total},
 | Running in place | Breathe in | Press one heel down | Abbassa un tallone | Senke eine Ferse | Abaisse un talon | Baja un talón |
 | Running in place | Breathe out | Switch heels, hips still | Cambia tallone, bacino fermo | Wechsle die Ferse, Becken ruhig | Change de talon, bassin immobile | Cambia de talón, cadera quieta |
 
+## Le parti
+
+Una PR per parte, tutto spento (`PILATES_ON = false`) fino alla E. Le liste
+sono una **proposta**: le approva il Coordinatore prima del codice, parte
+per parte, coi turni sui file condivisi.
+
+- **P — la prova del disegno**: la schiena in più tratti con le sole viste,
+  Roll-up, Single leg stretch e Footwork. File nuovi in
+  `apps/mobile/src/figure/` (corpo, schiena, attrezzi, posa e movimento,
+  coi test). Nessuna schermata dell'app li apre. Riesce se è fluida su un
+  iPhone e su un Android lento e se l'utente approva le figure vere. Se le
+  viste non bastano ci si ferma e si torna dal Coordinatore.
+- **A — il server**: `services/api/migrations/NNNN_pilates.sql` (numero da
+  chiedere), `sports/pilates.py`, `tests/test_pilates_api.py` (nuovi);
+  `sports/__init__.py`, `activities.py`, `reads.py`, `sport_words.py`,
+  `stretch_sessions.py` e i test che tengono le liste degli sport. Se
+  l'impronta lo chiede, `engine.zip` per ultimo. Passo sul server col sì
+  dell'utente.
+- **B — contratto e registro dell'app**: `packages/shared-types`
+  (`src/sports/pilates.ts`, `src/sports/index.ts`, `src/stretchSession.ts`,
+  fixture e test); `apps/mobile/src/sports/pilates.ts` e `index.ts`,
+  `settings/sport.ts`, `settings/sportFamilies.ts`, `sportSigns/`,
+  `watch/watchSports.ts` con `sports.json` e i testi dell'orologio (dagli
+  script), `groupRuns/recordDoor.ts`, `readiness/` (`intensity.ts`,
+  `sessionRules.ts`); i18n.
+- **C — esercizi, sessioni e testi**: file nuovi in
+  `apps/mobile/src/pilates/` (esercizi, sessioni, attrezzi che si hanno,
+  testi, coi test); `account/phoneOwners.ts` per il file degli attrezzi;
+  i18n. Le altre 24 figure.
+- **D — lo schermo e la modalità**: `pilates/` (oggi, sessioni, schermo
+  dell'allenamento), `trainingmode/trainingMode.ts`, `App.tsx`,
+  `stretchSport/` (`stretchOutbox.ts`, `useStretchOutbox.ts`: l'attività
+  della sessione).
+- **E — l'accensione**: l'interruttore e `settings/sport.ts`, dopo il passo
+  sul server, le foto e il sì dell'utente.
+
+Ordine: P per prima; A e B possono andare intanto; C dopo P; D dopo B e C.
+
+## Criteri di accettazione
+
+- [ ] La schiena si piega in modo continuo, senza scatti, su un iPhone e
+  su un Android lento; con «Riduci movimento» la figura sta ferma.
+- [ ] Testa, collo e spalla sempre separati; sul reformer niente davanti al
+  collo; il giallo sul lato giusto del corpo (un test per esercizio).
+- [ ] 27 esercizi, 10 sessioni e tutti i testi come approvati, in cinque
+  lingue (test parola per parola).
+- [ ] Si vedono solo le sessioni degli attrezzi scelti; quelle sul
+  tappetino sempre.
+- [ ] Le ripetizioni seguono la figura; pausa, avanti e indietro tengono il
+  conto; l'app spiega che non vede i movimenti.
+- [ ] Una sessione si salva, anche senza rete, e nel Feed è «Pilates»; le
+  app già installate non la ricevono.
+- [ ] Con l'interruttore spento l'app è identica a oggi.
+- [ ] Prima dell'accensione: un insegnante di pilates ha visto movimenti,
+  respiro e testi.
+
+## Da decidere prima dell'accensione
+
+- **Chi è l'insegnante** che controlla: lo trova l'utente.
+- I numeri del tipo «pilates» in Apple Salute e Health Connect e i MET:
+  da verificare sulle fonti nella parte B.
+- Voce, ricordi, calendario e scheda «Oggi»: cosa si riusa dallo
+  stretching si verifica all'inizio della parte D.
+
+## Dove si riparte
+
+Parte P, al via del Coordinatore: base in «Ordine e vincoli», movimenti in
+`out/TASK-676/schizzo-pilates.html` (checkout principale: le pose chiave
+sono in `RK`, `single` e `reformer`), schermo in
+`out/TASK-676/schizzo-schermo.html`.
+
 ## File toccati
 
-Parte 0: `docs/tasks/TASK-676.md`; alla fine `docs/DECISIONS.md`
-(ADR-0492) e `docs/INDEX.md`. Le liste delle parti di codice vanno al
-Coordinatore prima di scriverlo.
+Parte 0: `docs/tasks/TASK-676.md`, `docs/DECISIONS.md` (ADR-0492),
+`docs/INDEX.md`. Le parti di codice: «Le parti», dopo l'approvazione.

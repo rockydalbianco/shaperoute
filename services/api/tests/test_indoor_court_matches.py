@@ -54,11 +54,15 @@ COURT_KEY = "5e4d3c2b1a0f9e8d"
 FOOTBALL_KEY = "4d3c2b1a0f9e8d7c"
 KEYS_FREE = "6f5e4d3c2b1a0f9e"
 SEASON = {"from": "2026-08-01", "to": "2027-07-31"}
-# The app of today (fixtures/reads.json): its sports, `trackless` and
-# `indoor`, without `indoor_court`.
-TODAY = json.loads((FIXTURES / "reads.json").read_text(encoding="utf-8"))["this_app"]
-# An app that shows a match indoors of the three sports.
-LATER = f"{TODAY},{INDOOR_COURT}"
+# The app (fixtures/reads.json) says `indoor_court` since TASK-552 part K.
+_THIS_APP = json.loads((FIXTURES / "reads.json").read_text(encoding="utf-8"))[
+    "this_app"
+]
+# An app of before part K: its sports, `trackless` and `indoor`, without
+# `indoor_court`.
+TODAY = ",".join(k for k in _THIS_APP.split(",") if k != INDOOR_COURT)
+# An app that shows a match indoors of the three sports: this app.
+LATER = _THIS_APP
 Headers = dict[str, str]
 
 

@@ -20,6 +20,7 @@ import { ReactionMark } from "../social/DrawingReactions";
 import { reactionName } from "../social/reactionKinds";
 import { useDrawingComments } from "../social/useDrawingComments";
 import { useDrawingReactions } from "../social/useDrawingReactions";
+import { BLACK_YELLOW_ON } from "../theme/blackYellow";
 import {
   color,
   font,
@@ -31,6 +32,7 @@ import {
 import { Tap } from "../ui/Tap";
 import { useReduceMotion } from "../ui/useReduceMotion";
 import type { ShownPost } from "./feedPosts";
+import { LookAction } from "./PostActionsLook";
 import { PostReactions, type PostReactionsHandle, type RowBox } from "./PostReactions";
 import { usePostLink } from "./postLink";
 import { PostShareSheet, usePostReader, usePostSendable } from "./PostShareSheet";
@@ -208,12 +210,14 @@ export function PostActions({ post, mine, onEditRun, reactionsHandle }: Props) {
           onPress={onLike}
           expanded={reacting}
           bold={reaction !== null}
+          count={reactionCount}
           testID="post-like"
         />
         {comments.status !== "off" && (
           <Action
             icon={ICONS.comment}
             label={`${t("Comment")}${commentCount}`}
+            count={commentTotal}
             onPress={() => {
               setCommented(true);
               setCommenting(true);
@@ -356,10 +360,17 @@ type ActionProps = {
   strong?: boolean;
   /** The word in bold, in its own colour: something of one's own is there. */
   bold?: boolean;
+  /** How many there are: the black-and-yellow look writes it by the icon. */
+  count?: number;
   testID: string;
 };
 
-function Action({
+function Action(props: ActionProps) {
+  // The black-and-yellow look has its own (TASK-666 part C1, ADR-0485).
+  return BLACK_YELLOW_ON ? <LookAction {...props} /> : <PlainAction {...props} />;
+}
+
+function PlainAction({
   icon,
   iconColour,
   mark,

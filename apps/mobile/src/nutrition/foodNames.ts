@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import type { Language } from "../i18n/languages";
 import { DE } from "./foodNames/de";
 import { ES } from "./foodNames/es";
@@ -30,9 +31,13 @@ export const FOOD_NAMES: { readonly [L in Exclude<Language, "en">]: FoodNames } 
 /**
  * The name of `food` in `language`. A food of the user's keeps the name
  * they wrote, and so does a food the table no longer has (a day of the
- * diary carries its foods as they were).
+ * diary carries its foods as they were). A «Quick add» written with no
+ * name is «Quick add» (TASK-629).
  */
 export function foodNameIn(food: Food, language: Language): string {
+  if (food.source === "quick" && food.name === "") {
+    return t("Quick add");
+  }
   if (food.source !== "table" || language === "en") {
     return food.name;
   }

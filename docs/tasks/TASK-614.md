@@ -199,3 +199,8 @@ Fatto: «Recenti» in «Add food» e «Come ieri» sul pasto vuoto, solo app,
 2. «Aggiungi cibo» senza scrivere niente: sotto la ricerca c'è «Recenti»,
    prima i cibi dello stesso pasto; un tocco aggiunge la porzione.
 3. Su un giorno passato il bottone dice «Come il giorno prima».
+
+**Prova sul telefono (2026-12-22)** — l'utente, sull'iPhone con l'OTA 47:
+«Add food» senza scrivere mostra i recenti con l'ultima porzione, un tocco
+li aggiunge, «Same as yesterday» copia il pasto di ieri. Esito: «Sì,
+funzionano». Nessun lavoro rimasto.

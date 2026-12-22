@@ -1,13 +1,13 @@
 /**
- * The levels a workout at the gym reached first, on its post (TASK-385
- * part E): under its tile in the Feed and over its exercises in the card,
- * from the same answer of the API; none when its owner hides them.
+ * The levels a workout at the gym reached first are not on its post, in
+ * the Feed or in the card (TASK-620 part C, the user's choice of
+ * 2026-12-22; TASK-385 part E showed them): the API may still send them.
  */
 import type { FeedPost as ApiFeedPost, Session } from "@shaperoute/shared-types";
 import session from "@shaperoute/shared-types/fixtures/session.json";
 import { act, render, screen } from "@testing-library/react-native";
 
-import { answers as answering, apiError } from "../account/testing";
+import { answers as answering } from "../account/testing";
 import { FeedPost } from "../feed/FeedPost";
 import { shownPost } from "../feed/feedPosts";
 import { FollowsContext, type FollowsDoor } from "../social/followsDoor";
@@ -41,6 +41,7 @@ const EXERCISES = {
   new_levels: [{ exercise: "bench_press", level: 5, value: 100, measure: "load_kg" }],
 };
 const LINE = "New level: 🐻 Bear · Bench press 100 kg";
+const HIDDEN = { includeHiddenElements: true };
 
 function post(id: string): ApiFeedPost {
   return {
@@ -90,31 +91,17 @@ afterAll(() => {
   fetchSpy.mockRestore();
 });
 
-test("the Feed names the new level in its summary", async () => {
+test("the Feed's summary does not name the new level", async () => {
   fetchSpy.mockImplementation(answers({ status: 200, body: EXERCISES }));
   await show(<FeedPost post={shownPost(post("g1"))} width={320} onOpen={jest.fn()} />);
-  expect(screen.getByText(LINE, { includeHiddenElements: true })).toBeTruthy();
+  expect(screen.getAllByTestId("gym-feed-exercise", HIDDEN)).toHaveLength(1);
+  expect(screen.queryByText(LINE, HIDDEN)).toBeNull();
+  expect(screen.queryByText(/New level/, HIDDEN)).toBeNull();
 });
 
-test("the card names it over the exercises", async () => {
+test("the card has its exercises without the new level", async () => {
   fetchSpy.mockImplementation(answers({ status: 200, body: EXERCISES }));
   await show(<GymDetail drawingId="g2" />);
-  expect(screen.getByText(LINE)).toBeOnTheScreen();
   expect(screen.getByTestId("gym-exercises")).toBeOnTheScreen();
-});
-
-test("hidden by its owner, no level shows", async () => {
-  fetchSpy.mockImplementation(answers({ status: 404, body: apiError("not_found") }));
-  await show(<FeedPost post={shownPost(post("g3"))} width={320} onOpen={jest.fn()} />);
-  expect(
-    screen.queryByTestId("gym-feed-levels", { includeHiddenElements: true }),
-  ).toBeNull();
-});
-
-test("an API older than part E gives the tile without a level", async () => {
-  const { new_levels: _, ...older } = EXERCISES;
-  fetchSpy.mockImplementation(answers({ status: 200, body: older }));
-  await show(<GymDetail drawingId="g4" />);
-  expect(screen.getByTestId("gym-exercises")).toBeOnTheScreen();
-  expect(screen.queryByTestId("gym-new-levels")).toBeNull();
+  expect(screen.queryByText(/New level/)).toBeNull();
 });

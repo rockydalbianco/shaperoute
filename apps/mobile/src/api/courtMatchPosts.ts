@@ -8,10 +8,12 @@ import {
   type CourtMatchPost,
   type CourtSet,
   PITCH_SOURCES,
+  READS_COURT_HEAT,
 } from "@shaperoute/shared-types";
 
 import { type AccountOutcome, ask } from "./accounts";
 import { isArrayOf, isFiniteNumber, isNullable, isRecord, isString } from "./guards";
+import { READS_HEADER } from "./reads";
 
 /**
  * The match of a basketball, tennis or padel post on the API (TASK-552
@@ -109,6 +111,23 @@ export function fetchCourtMatchPost(
     `/drawings/${encodeURIComponent(drawingId)}/court-match`,
     { method: "GET", token },
     isCourtMatchPost,
-    options,
+    { fetchFn: sayingCourtHeat(options.fetchFn ?? fetch) },
   );
+}
+
+/**
+ * The fetch of this one call, with READS_COURT_HEAT added to what the app
+ * reads: the tile draws the court and its heat map (part L2), and no other
+ * call of the app receives them.
+ */
+export function sayingCourtHeat(fetchFn: typeof fetch): typeof fetch {
+  return ((input: RequestInfo | URL, init?: RequestInit) => {
+    const headers = { ...((init?.headers ?? {}) as Record<string, string>) };
+    const said = headers[READS_HEADER];
+    headers[READS_HEADER] =
+      said === undefined || said === ""
+        ? READS_COURT_HEAT
+        : `${said},${READS_COURT_HEAT}`;
+    return fetchFn(input, { ...init, headers });
+  }) as typeof fetch;
 }

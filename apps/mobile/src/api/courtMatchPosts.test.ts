@@ -1,7 +1,12 @@
 import post from "@shaperoute/shared-types/fixtures/court-match-post.json";
 
 import { answers } from "../account/testing";
-import { fetchCourtMatchPost, isCourtMatchPost } from "./courtMatchPosts";
+import {
+  fetchCourtMatchPost,
+  isCourtMatchPost,
+  sayingCourtHeat,
+} from "./courtMatchPosts";
+import { READS_HEADER, readsHeaders } from "./reads";
 
 // TASK-552 part L: the match of a basketball, tennis or padel post,
 // GET /drawings/{id}/court-match.
@@ -71,6 +76,21 @@ test("it is asked by the post's drawing, with the account's token", async () => 
   expect((init?.headers as Record<string, string>).Authorization).toBe(
     `Bearer ${TOKEN}`,
   );
+});
+
+test("it says court_heat, after what the app reads", async () => {
+  const fetchFn = answers({ status: 200, body: post });
+  await fetchCourtMatchPost(URL, TOKEN, "d1", options(fetchFn));
+  const said = (fetchFn.mock.calls[0][1]?.headers as Record<string, string>)[
+    READS_HEADER
+  ];
+  expect(said).toBe(`${readsHeaders()[READS_HEADER]},court_heat`);
+});
+
+test("court_heat alone when nothing else is said", async () => {
+  const fetchFn = jest.fn().mockResolvedValue(new Response("{}"));
+  await sayingCourtHeat(fetchFn)("http://api/x", { method: "GET" });
+  expect(fetchFn.mock.calls[0][1].headers).toEqual({ [READS_HEADER]: "court_heat" });
 });
 
 test("a post without its match answers 404", async () => {

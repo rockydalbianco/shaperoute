@@ -3,6 +3,7 @@ import {
   PHOTOS_SOURCE,
   PLANS_READ,
   READS_COURT_BADGES,
+  READS_COURT_HEAT,
   READS_GOLF_BADGES,
   READS_PHOTO_URLS,
   RECIPES_READ,
@@ -104,16 +105,21 @@ export const SAYS: readonly string[] = [READS_PHOTO_URLS];
  * owner the sports of its matches. Off, the app says what it said before
  * and the profile answers as before. And, while golf is on (`GOLF_ON`,
  * TASK-552 part G5), `golf_badges`: the badges of golf, a round counted as
- * a match and `golf` among the owner's sports.
+ * a match and `golf` among the owner's sports. And with the court
+ * matches on, last and as its own argument, `court_heat` (part J3): the
+ * court and heat map kept with a match of basketball or tennis come
+ * back, for its «Match» page.
  */
 export function says(
   courtOn: boolean = COURT_MATCHES_ON,
   golfOn: boolean = GOLF_ON,
+  courtHeatOn: boolean = courtOn,
 ): readonly string[] {
   return [
     ...SAYS,
     ...(courtOn ? [READS_COURT_BADGES] : []),
     ...(golfOn ? [READS_GOLF_BADGES] : []),
+    ...(courtHeatOn ? [READS_COURT_HEAT] : []),
   ];
 }
 

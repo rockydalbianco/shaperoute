@@ -21,6 +21,7 @@ import {
   countOf,
   EVENT_KINDS,
   type MatchPhase,
+  type MatchSetup,
   type MatchUnderWay,
   minuteOf,
   newMatch,
@@ -64,7 +65,7 @@ export const HALF_LABELS = {
 
 /** What the whistle button does in each phase; none in the second half:
  * the recording's stop ends it. */
-const WHISTLE: Partial<Record<MatchPhase, string>> = {
+export const WHISTLE: Partial<Record<MatchPhase, string>> = {
   before: HALF_LABELS.first,
   first: HALF_LABELS.break,
   break: HALF_LABELS.second,
@@ -114,6 +115,27 @@ export function useMatchUnderWay(
   return [match, update];
 }
 
+/** «Done» on the sheet before the whistle: the match begins, here or
+ * indoors. */
+export function matchDone(
+  match: MatchUnderWay,
+  update: (change: (match: MatchUnderWay) => MatchUnderWay) => void,
+  now: () => number,
+): (setup: MatchSetup, indoors: boolean) => void {
+  return (setup, indoors) => {
+    rememberNames(setup.team, setup.opponent);
+    if (indoors) {
+      // Indoors (part B6b): the match goes on without the GPS, over the app
+      // (IndoorMatchHost); the recording just started is let go (App.tsx,
+      // useIndoorHandover) and so is this file's match.
+      saveMatch(null);
+      startIndoorMatch(match.sport, setup, match.startedMs, now());
+      return;
+    }
+    update((before) => withSetup(before, setup));
+  };
+}
+
 type Props = {
   sport: MatchSport;
   track: Track;
@@ -125,23 +147,7 @@ export function MatchLive({ sport, track, now = Date.now }: Props) {
   // The buttons on the wrist (TASK-552 part F1c).
   useWatchFootball(match, update);
   if (!match.set) {
-    return (
-      <MatchStart
-        sport={sport}
-        onDone={(setup, indoors) => {
-          rememberNames(setup.team, setup.opponent);
-          if (indoors) {
-            // Indoors (part B6b): the match goes on without the GPS, over
-            // the app (IndoorMatchHost); the recording just started is let
-            // go (App.tsx, useIndoorHandover) and so is this file's match.
-            saveMatch(null);
-            startIndoorMatch(sport, setup, match.startedMs, now());
-            return;
-          }
-          update((before) => withSetup(before, setup));
-        }}
-      />
-    );
+    return <MatchStart sport={sport} onDone={matchDone(match, update, now)} />;
   }
   return <MatchBoard match={match} update={update} now={now} />;
 }

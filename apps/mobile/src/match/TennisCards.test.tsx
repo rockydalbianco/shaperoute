@@ -107,26 +107,34 @@ test("padel: the side, offered as chosen the last time", async () => {
   expect(loadTennisMatch()?.sport).toBe("padel");
 });
 
-test("games with «Us» and «Them»: the set closes on its own; «Undo»", async () => {
+/** The four points of a game to love. */
+async function game(side: "us" | "them") {
+  for (let i = 0; i < 4; i += 1) {
+    await fireEvent.press(screen.getByTestId(`tennis-point-${side}`));
+  }
+}
+
+test("points with «Us» and «Them»: the game and the set close on their own; «Undo»", async () => {
   const time = clock(START_MS);
   await render(<TennisLive sport="tennis" track={NO_TRACK} now={time.now} />);
   await fireEvent.press(screen.getByRole("button", { name: "Done" }));
   expect(screen.getByTestId("tennis-status")).toHaveTextContent("Set 1 · 1'");
   for (let i = 0; i < 5; i += 1) {
     time.to(START_MS + (i + 1) * MIN);
-    await fireEvent.press(screen.getByTestId("tennis-game-us"));
+    await game("us");
   }
   time.to(START_MS + 6 * MIN);
-  await fireEvent.press(screen.getByTestId("tennis-game-them"));
-  expect(screen.getByLabelText("Us: 5")).toBeOnTheScreen();
-  expect(screen.getByLabelText("Them: 1")).toBeOnTheScreen();
+  await game("them");
+  expect(screen.getByTestId("tennis-sets")).toHaveTextContent("5-1");
+  expect(screen.getByLabelText("Us: 0")).toBeOnTheScreen();
   expect(screen.getByTestId("tennis-last")).toHaveTextContent("Them");
-  await fireEvent.press(screen.getByTestId("tennis-game-us"));
+  await game("us");
   // 6-1: set 2 begins.
   expect(screen.getByTestId("tennis-status")).toHaveTextContent("Set 2 · 1'");
-  expect(screen.getByTestId("tennis-sets")).toHaveTextContent("6-1");
+  expect(screen.getByTestId("tennis-sets")).toHaveTextContent("6-1 0-0");
   expect(screen.getByLabelText("Us: 0")).toBeOnTheScreen();
-  // A tap, then «Undo» takes back the tap, then the closing game.
+  // A tap, then «Undo» takes back the tap, then the point that
+  // closed the game and the set.
   time.to(START_MS + 9 * MIN);
   await fireEvent.press(screen.getByRole("button", { name: "Ace: 0" }));
   expect(screen.getByTestId("tennis-last")).toHaveTextContent("🎯 Ace Set 2 4'");
@@ -134,7 +142,8 @@ test("games with «Us» and «Them»: the set closes on its own; «Undo»", asyn
   expect(screen.getByRole("button", { name: "Ace: 0" })).toBeOnTheScreen();
   await fireEvent.press(screen.getByRole("button", { name: "Undo" }));
   expect(screen.getByTestId("tennis-status")).toHaveTextContent("Set 1 · 10'");
-  expect(screen.getByLabelText("Us: 5")).toBeOnTheScreen();
+  expect(screen.getByTestId("tennis-sets")).toHaveTextContent("5-1");
+  expect(screen.getByLabelText("Us: 40")).toBeOnTheScreen();
   expect(loadTennisMatch()?.sets).toHaveLength(1);
 });
 
@@ -144,12 +153,14 @@ test("an app closed in the middle opens on its match; the next day a new one", a
     <TennisLive sport="padel" track={NO_TRACK} now={time.now} />,
   );
   await fireEvent.press(screen.getByRole("button", { name: "Done" }));
-  await fireEvent.press(screen.getByTestId("tennis-game-them"));
+  await game("them");
+  await fireEvent.press(screen.getByTestId("tennis-point-them"));
   await first.unmount();
   const again = await render(
     <TennisLive sport="padel" track={NO_TRACK} now={time.now} />,
   );
-  expect(screen.getByLabelText("Them: 1")).toBeOnTheScreen();
+  expect(screen.getByTestId("tennis-sets")).toHaveTextContent("0-1");
+  expect(screen.getByLabelText("Them: 15")).toBeOnTheScreen();
   await again.unmount();
   // Another sport's sheet, not this match.
   const tennis = await render(

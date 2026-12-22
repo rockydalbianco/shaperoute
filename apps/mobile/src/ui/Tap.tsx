@@ -6,6 +6,7 @@ import {
   Pressable,
   type PressableProps,
   type StyleProp,
+  StyleSheet,
   type View,
   type ViewStyle,
 } from "react-native";
@@ -17,7 +18,11 @@ import { useReduceMotion } from "./useReduceMotion";
 type Props = Omit<PressableProps, "style"> & {
   /** The Pressable itself, for a caller that measures or scrolls to it. */
   ref?: Ref<View>;
-  /** The control's own look; the press lays its scale and opacity over it. */
+  /**
+   * The control's own look. Its opacity is kept, and the press dims from
+   * there (TASK-675); a `transform` is not, the press's scale takes its place.
+   * An opacity that moves must run on the native driver, as the press does.
+   */
   style?: StyleProp<ViewStyle>;
   /** How small it gets under the finger: `motion.pressScale` unless told. */
   pressScale?: number;
@@ -49,17 +54,25 @@ export function Tap({
 }: Props) {
   const [pressed] = useState(() => new Animated.Value(0));
   const still = useReduceMotion();
+  // The light the caller gives it at rest: a control that is off is dim.
+  // Laid under the press's own it was lost, and off looked on (TASK-675).
+  const own = StyleSheet.flatten(style)?.opacity ?? 1;
 
   // The spring passes 0 by a hair: the size a hair past whole, the light
-  // never past full. Made once: a new node each render would be detached
-  // and attached again on the native side.
-  const pressedLook = useMemo(
-    () => ({
-      opacity: pressed.interpolate({
-        inputRange: [0, 1],
-        outputRange: [1, motion.pressOpacity],
-        extrapolate: "clamp",
-      }),
+  // never past the caller's. Made again only when that light changes: a new
+  // node each render would be detached and attached again on the native side.
+  const pressedLook = useMemo(() => {
+    const full = typeof own === "number" ? own : 1;
+    const light = pressed.interpolate({
+      inputRange: [0, 1],
+      outputRange: [full, full * motion.pressOpacity],
+      extrapolate: "clamp",
+    });
+    return {
+      opacity:
+        typeof own === "number"
+          ? light
+          : Animated.multiply(own as Animated.Value, light),
       transform: [
         {
           scale: pressed.interpolate({
@@ -68,9 +81,8 @@ export function Tap({
           }),
         },
       ],
-    }),
-    [pressed, pressScale],
-  );
+    };
+  }, [own, pressed, pressScale]);
 
   // Each starts from where the last left it: a press half way back is smooth.
   function press() {

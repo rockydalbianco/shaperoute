@@ -10,7 +10,17 @@ import type { Language } from "../i18n/languages";
 import type { Units } from "../units/units";
 import { type LogbookFlight, takeoffsOf } from "./logbook";
 import { type CsvFlight, logbookCsv, logbookFileName } from "./logbookCsv";
+import { type BeforeMuw, beforeCsvFields } from "./logbookBefore";
 import { type LogbookStore, keptTakeoffName } from "./logbookData";
+import { flightsText } from "./LogbookSums";
+import {
+  type FlightNotes,
+  type NotesShelf,
+  noteCsvText,
+  phoneNotesShelf,
+  withoutOrphans,
+} from "./flightNotes";
+import { FLIGHT_NOTE_ON } from "./flightNotesSwitch";
 
 /**
  * «Export CSV» of the logbook (TASK-617 part A3, the user's answer 5 of
@@ -19,6 +29,11 @@ import { type LogbookStore, keptTakeoffName } from "./logbookData";
  * as the sheet closes: nothing is left on the phone. The wing of each
  * flight is asked only now (GET /me/activities/{key}/gear), a few at a
  * time; nothing new goes to the server.
+ *
+ * With the flight note on (TASK-659), the pilot's notes are read from this
+ * phone and written in an eighth column; the notes of flights the account
+ * no longer has, older than 7 days, go then, when the logbook has every
+ * flight.
  */
 
 /** Flights whose gear is asked at the same time. */
@@ -64,6 +79,7 @@ export async function wingsOfFlights(
 export function csvFlightsOf(
   store: LogbookStore,
   wings: ReadonlyMap<string, string | null>,
+  notes: FlightNotes | null = null,
 ): CsvFlight[] {
   const takeoffOf = new Map<string, string | null>();
   for (const group of takeoffsOf(store.flights)) {
@@ -76,6 +92,7 @@ export function csvFlightsOf(
     flight,
     takeoff: takeoffOf.get(flight.key) ?? null,
     wing: wings.get(flight.key) ?? null,
+    ...(notes === null ? {} : { note: noteCsvText(notes[flight.key]) }),
   }));
 }
 
@@ -84,8 +101,17 @@ export function logbookText(
   flights: readonly CsvFlight[],
   units: Units,
   language: Language,
+  before: BeforeMuw | null = null,
+  withNotes = false,
 ): string {
   return logbookCsv(flights, {
+    leadRow:
+      before === null
+        ? undefined
+        : beforeCsvFields(before, {
+            beforeMuw: t("Before MuW"),
+            flights: flightsText(before.flights),
+          }),
     headings: {
       date: t("Date"),
       takeoffTime: t("Takeoff time"),
@@ -94,6 +120,7 @@ export function logbookText(
       takeoff: t("Takeoff"),
       place: t("Place"),
       wing: t("Wing"),
+      ...(withNotes ? { note: t("Notes") } : {}),
     },
     units,
     language,
@@ -142,6 +169,12 @@ export type ExportAsk = {
   units: Units;
   language: Language;
   nowMs: number;
+  /** The flights before MuW, a line before the flights (TASK-645). */
+  before?: BeforeMuw | null;
+  /** The notes' file (TASK-659); read only with FLIGHT_NOTE_ON. */
+  notesShelf?: NotesShelf;
+  /** Whether the notes' column is there: FLIGHT_NOTE_ON, or a test's. */
+  withNotes?: boolean;
   fetchFn?: typeof fetch;
   share?: ShareCsv;
 };
@@ -155,6 +188,9 @@ export async function exportLogbook(ask: ExportAsk): Promise<ExportOutcome> {
     units,
     language,
     nowMs,
+    before = null,
+    notesShelf = phoneNotesShelf,
+    withNotes = FLIGHT_NOTE_ON,
     fetchFn,
     share = shareCsv,
   } = ask;
@@ -164,6 +200,35 @@ export async function exportLogbook(ask: ExportAsk): Promise<ExportOutcome> {
   if (wings === null) {
     return "failed";
   }
-  const text = logbookText(csvFlightsOf(store, wings), units, language);
+  const notes = withNotes ? notesOfStore(store, notesShelf, nowMs) : null;
+  const text = logbookText(
+    csvFlightsOf(store, wings, notes),
+    units,
+    language,
+    before,
+    withNotes,
+  );
   return share(text, logbookFileName(nowMs));
+}
+
+/** The notes for the file; with every flight of the account read, the
+ * notes of flights it no longer has, older than 7 days, go (TASK-659). */
+function notesOfStore(
+  store: LogbookStore,
+  shelf: NotesShelf,
+  nowMs: number,
+): FlightNotes {
+  const notes = shelf.load();
+  if (store.partial) {
+    return notes;
+  }
+  const kept = withoutOrphans(
+    notes,
+    new Set(store.flights.map((flight) => flight.key)),
+    nowMs,
+  );
+  if (kept !== notes) {
+    shelf.save(kept);
+  }
+  return kept;
 }

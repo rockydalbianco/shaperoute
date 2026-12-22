@@ -13,6 +13,11 @@ import { BasketBoard } from "./BasketLive";
 import type { BasketUnderWay } from "./basketState";
 import type { CourtIndoor } from "./courtIndoor";
 import { INDOORS } from "./MatchStart";
+import { useRunAwake } from "../navigation/useRunAwake";
+import { BasketPlay } from "./play/BasketPlay";
+import { courtPlayOn } from "./play/courtPlayOn";
+import { PlayFrame } from "./play/PlayFrame";
+import { TennisPlay } from "./play/TennisPlay";
 import { TennisBoard } from "./TennisLive";
 import type { TennisUnderWay } from "./tennisState";
 import { changeCourtIndoor, stopCourtIndoor } from "./useCourtIndoor";
@@ -42,6 +47,46 @@ export function CourtIndoorScreen({
   const { match } = indoor;
   const fromMs = firstWhistleOf(match);
   const colour = color.accent;
+  // On the playing screen (part N), the phone awake.
+  const play = courtPlayOn();
+  useRunAwake(play);
+  if (play) {
+    return (
+      <PlayFrame
+        sport={match.sport}
+        time={clockLabel(fromMs === null ? 0 : Math.max(0, nowMs - fromMs))}
+        note={t(INDOORS)}
+        insets={insets}
+        foot={
+          <View style={styles.stop}>
+            <HoldButton onHeld={() => stopCourtIndoor()} />
+          </View>
+        }
+      >
+        {match.sport === "basketball" ? (
+          <BasketPlay
+            match={match}
+            update={(change) =>
+              changeCourtIndoor((before) =>
+                before.sport === "basketball" ? change(before) : before,
+              )
+            }
+          />
+        ) : (
+          <TennisPlay
+            match={match}
+            update={(change) =>
+              changeCourtIndoor((before) =>
+                before.sport === "basketball"
+                  ? before
+                  : change(before as TennisUnderWay),
+              )
+            }
+          />
+        )}
+      </PlayFrame>
+    );
+  }
   return (
     <View style={gymStyles.screen} testID="court-indoor">
       <ScrollView
@@ -120,6 +165,9 @@ const styles = StyleSheet.create({
     fontWeight: fontWeight.bold,
     letterSpacing: font.display.letterSpacing,
     fontVariant: ["tabular-nums"],
+  },
+  stop: {
+    alignItems: "center",
   },
   foot: {
     flexDirection: "row",

@@ -140,3 +140,19 @@ test("an own food comes with its numbers of now, and not at all once removed", (
   ]);
   expect(recent).toEqual([{ food: now, grams: 50 }]);
 });
+
+test("a «Quick add» is recent only with a name, the last one of that name (TASK-629)", () => {
+  const quick = (name: string, kcal: number): Portion => ({
+    food: { ...food(`quick:${name.toLowerCase()}`, kcal, "quick"), name },
+    grams: 100,
+  });
+  const days = diary({
+    [YESTERDAY]: withPortion(
+      withPortion(NO_MEALS, "lunch", quick("Pizza", 800)),
+      "lunch",
+      quick("", 300),
+    ),
+    [TODAY]: withPortion(NO_MEALS, "lunch", quick("pizza", 900)),
+  });
+  expect(recentPortions(days, TODAY, "lunch", [])).toEqual([quick("pizza", 900)]);
+});

@@ -3,13 +3,14 @@ docs/sports/gym.md «La classifica»): for an exercise of the catalog and a
 calendar month of Rome, each person's best set, the best first.
 
 A set counts when it was logged live (during the workout, not after
-«Stop»), under the cap of its scale, in a workout begun and published in
-the month, for everyone, with its exercises shown, not hidden by the
-moderation nor of a hidden account. One row a person, its value read as the
-milestones read it (gym_levels.py: the kg of a load, absolute). A tie goes
-to the set logged first. Never across a block (follows.apart_sql): a row
-kept apart from who asks is not there, and the others keep their rank. A
-row is reported by reporting its post: hidden, it no longer counts.
+«Stop»), not a warm-up (TASK-623 part B, ADR-0484), under the cap of its
+scale, in a workout begun and published in the month, for everyone, with
+its exercises shown, not hidden by the moderation nor of a hidden account.
+One row a person, its value read as the milestones read it (gym_levels.py:
+the kg of a load, absolute). A tie goes to the set logged first. Never
+across a block (follows.apart_sql): a row kept apart from who asks is not
+there, and the others keep their rank. A row is reported by reporting its
+post: hidden, it no longer counts.
 
 «Winner» (the user's choice of 2026-11-06): the first of an exercise in a
 month that has ended, when at least three people are on its leaderboard;
@@ -98,7 +99,7 @@ def _month_of(column: str) -> str:
 # The sets that count, on `s` (the set), `r` (its run), `d` (its post), `u`
 # (its owner), `c` (its exercise in the catalog), `v` (its value).
 _COUNTS = (
-    "s.live AND v.value > 0 AND v.value <= c.cap"
+    "s.live AND NOT s.warmup AND v.value > 0 AND v.value <= c.cap"
     # The index of the feed holds the posts not «only me».
     " AND d.visibility <> 'only_me' AND d.visibility = 'everyone'"
     " AND d.hidden_at IS NULL AND u.hidden_at IS NULL AND g.show_exercises"

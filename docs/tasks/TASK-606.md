@@ -1,6 +1,6 @@
 # TASK-606 — Le prove dell'API dentro il limite
 
-**Stato**: Done · 2026-12-16 · A, B e C in `main`
+**Stato**: Done · 2026-12-22 · A, B e C in `main`; il limite resta 35 (misura del 2026-12-22, in fondo) · 2026-12-16 · A, B e C in `main`
 **Fase**: 5 · **Filone**: piccola corsia (CI)
 **Branch**: una PR per parte, ognuna da `main`; documenti su
 `docs/TASK-606-b` (senza PR, li raccoglie il Coordinatore)
@@ -132,3 +132,19 @@ la previsione è 9,5 minuti a parte, i giri veri vanno da 7,7 a 15,6 a
 seconda della velocità del runner (prima 20–27 su un runner lento).
 Resta, in una PR sua dopo una settimana di giri misurati di `main`: il
 `timeout-minutes` da 35 a 25, se la parte peggiore resta sotto ~16 minuti.
+
+## Riaperto il 2026-12-22
+
+Riaperto su scelta dell'utente («riapri le task chiuse ma non finite»). Lavoro rimasto: `timeout-minutes` da 35 a 25 in una PR sua, dopo una settimana di giri misurati di `main` (B è in `main` dal 2026-12-16), se la parte peggiore resta sotto ~16 minuti; i tempi si leggono dai giri di `main`, non si stimano.
+
+**Misura e chiusura (2026-12-22)** — deciso dall'agente su delega
+dell'utente, col criterio già scritto qui sopra. Giri di `main` (push) dal
+2026-12-16: 96, di cui 86 annullati da una spinta successiva e 8 finiti
+verdi; nelle 48 parti di `api-tests` di quegli 8 giri la durata media è
+13,7 minuti, la peggiore 21,0 (giro `50699592332`, parte 1, 2026-12-21) e
+10 parti su 48 superano i 16 minuti. La condizione «la parte peggiore resta
+sotto ~16 minuti» non vale: **`timeout-minutes` resta 35**, nessuna PR. A
+25 il margine sulla parte peggiore sarebbe di 4 minuti, troppo poco su un
+runner lento. Se si vuole riprovare: prima rigenerare
+`tools/ci_api_times.json` (la divisione è sui tempi del 12-16 e la suite è
+cresciuta), poi una settimana di giri; è un task nuovo, non questo.

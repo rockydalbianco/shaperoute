@@ -14,6 +14,7 @@ import { Hairline } from "../ui/Hairline";
 import { runDistanceLabel } from "../units/format";
 import type { Units } from "../units/units";
 import { useUnits } from "../units/useUnits";
+import { CountLine } from "./GolfEnd";
 import { averageToParText, HOLE_COUNT_LABELS, toParText } from "./golfText";
 import { golfYearOf, useGolfRounds } from "./useGolfRounds";
 
@@ -81,11 +82,9 @@ export function GolfYear({
         <Tile label={t("Rounds played")} value={String(totals.rounds)} />
         <Tile label={t("Holes played")} value={String(totals.holes_played)} />
       </View>
-      <View style={styles.tiles}>
-        <Tile label={t("Birdies or better")} value={String(totals.birdies_or_better)} />
-        <Tile label={t("Pars")} value={String(totals.pars)} />
-        <Tile label={t("Bogeys")} value={String(totals.bogeys)} />
-      </View>
+      <CountLine label={t("Birdies or better")} count={totals.birdies_or_better} />
+      <CountLine label={t("Pars")} count={totals.pars} />
+      <CountLine label={t("Bogeys")} count={totals.bogeys} />
       <Tile label={t("Distance")} value={runDistanceLabel(totals.distance_m, units)} />
     </View>
   );

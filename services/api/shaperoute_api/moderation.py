@@ -62,6 +62,7 @@ from shaperoute_api.follows import (
     person_columns,
     reads_photo_urls,
 )
+from shaperoute_api.outing_invites import on_block as invites_taken_away
 from shaperoute_api.report_email import notify_report
 from shaperoute_api.schemas import ErrorBody
 
@@ -212,10 +213,15 @@ class Moderation:
         stays."""
         with self.database.connect() as conn:
             other = _account(conn, public_id)
-            conn.execute(
+            ended = conn.execute(
                 "DELETE FROM blocks WHERE blocker_id = %s AND blocked_id = %s",
                 (user_id, other),
             )
+            if ended.rowcount:
+                # An invitation written while the block was: it must not come
+                # back now. Only when there was a block, or this would take
+                # away the invitations of two who never blocked each other.
+                invites_taken_away(conn, user_id, other)
 
     def blocked(
         self, user_id: int, limit: int = PAGE_SIZE, cursor: str | None = None

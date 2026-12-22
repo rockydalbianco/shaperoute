@@ -6,6 +6,7 @@ import { gymStyles } from "../gym/gymStyles";
 import { t } from "../i18n";
 import { Tap } from "../ui/Tap";
 import { useUnits } from "../units/useUnits";
+import { MeasureReminderSwitch } from "./MeasureReminderSwitch";
 import { measureName, measureRowLabel, measureRowValue } from "./measureText";
 import { weightStyles as styles } from "./weightParts";
 
@@ -59,6 +60,8 @@ export function MeasurementsSection({ onAdd, onOpen }: Props) {
       >
         <Text style={gymStyles.buttonText}>{t("Add measurements")}</Text>
       </Tap>
+      {/* «Remind me every month» (TASK-674 part A); nothing while off. */}
+      <MeasureReminderSwitch />
     </View>
   );
 }

@@ -4,6 +4,7 @@ import { currentOwner } from "../account/currentOwner";
 import { isFiniteNumber } from "../api/guards";
 import { keptList } from "../storage/keptList";
 import type { BasketUnderWay } from "./basketState";
+import { isLiveScore, isRaisedOrAbsent } from "./play/liveScore";
 
 /**
  * The court match under way, in a file of the app's documents (TASK-552
@@ -57,13 +58,16 @@ export function isBasketUnderWay(value: unknown): value is BasketUnderWay {
       (event: unknown) =>
         isObject(event) &&
         (kinds as readonly unknown[]).includes(event.kind) &&
-        (event.atMs === null || isFiniteNumber(event.atMs)),
+        (event.atMs === null || isFiniteNumber(event.atMs)) &&
+        isRaisedOrAbsent(event.raised),
     ) &&
     isCount(value.scoreUs) &&
     isCount(value.scoreThem) &&
     (value.endedMs === null || isFiniteNumber(value.endedMs)) &&
     isCount(value.raisedUs) &&
-    typeof value.closedAtEnd === "boolean"
+    typeof value.closedAtEnd === "boolean" &&
+    // Part N3: only on a match of the playing screen.
+    isLiveScore(value)
   );
 }
 

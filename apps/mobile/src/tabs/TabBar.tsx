@@ -35,6 +35,13 @@ import { NativeGlass, nativeGlassAvailable } from "../ui/NativeGlass";
 import { Tap } from "../ui/Tap";
 import { useGlassMode } from "../ui/useGlassMode";
 import { useReduceMotion } from "../ui/useReduceMotion";
+import {
+  LookFace,
+  TAB_CAPSULE_LOOK,
+  TAB_LOOK,
+  type TabCover,
+  useTabCovers,
+} from "./tabLook";
 
 /** The icons of the bar, from Lucide (ISC, assets/ui/tabs/LICENSE-lucide.txt):
  * white, coloured by `tintColor`; the tab on screen has the bolder line. */
@@ -186,6 +193,17 @@ export function TabBar({ tabs, page, onTab, drag }: Props) {
   // The capsule's tab, as a number: 2.5 is half way from the third to the fourth.
   const [at] = useState(() => new Animated.Value(page));
   const [shown] = useState(() => new Animated.Value(1));
+  // In the black-and-yellow look (TASK-666 part F) the capsule is yellow
+  // and each sign as dark as the capsule is under it; null with it off.
+  const covers = useTabCovers({
+    at,
+    drag,
+    shown,
+    count,
+    slot,
+    capsuleWidth: TAB_CAPSULE_WIDTH,
+    signWidth: TAB_ICON_SIZE,
+  });
   // Each icon's light, 1 lit: made the first time it is asked for.
   const [lights] = useState(() => new Map<number, Animated.Value>());
   function lightOf(index: number): Animated.Value {
@@ -325,7 +343,11 @@ export function TabBar({ tabs, page, onTab, drag }: Props) {
               testID={round === 1 ? "tab-capsule" : `tab-capsule-${round}`}
               style={[
                 styles.capsule,
-                mode === "glass" ? styles.capsuleOnGlass : null,
+                covers
+                  ? TAB_CAPSULE_LOOK
+                  : mode === "glass"
+                    ? styles.capsuleOnGlass
+                    : null,
                 { opacity: shown, transform: [{ translateX }] },
               ]}
             />
@@ -362,6 +384,7 @@ export function TabBar({ tabs, page, onTab, drag }: Props) {
                     on={lightOf(index)}
                     still={still}
                     bright={bright}
+                    cover={covers?.[index]}
                   />
                   {(tab.count ?? 0) > 0 && (
                     <View style={styles.count}>
@@ -388,6 +411,9 @@ type GlyphProps = {
    * colour too, since the secondary text does not keep 4.5:1 there. Its tab
    * is then told by the capsule and by the bolder line alone. */
   bright: boolean;
+  /** In the black-and-yellow look: how much of the yellow capsule is under
+   * the tab, which shows its dark sign that much. */
+  cover?: TabCover;
 };
 
 /**
@@ -395,7 +421,7 @@ type GlyphProps = {
  * gives way to the bolder line in a cross fade; with «Reduce Motion» only
  * the fade.
  */
-function Glyph({ tab, selected, on, still, bright }: GlyphProps) {
+function Glyph({ tab, selected, on, still, bright, cover }: GlyphProps) {
   const rise = on.interpolate({
     inputRange: [0, 1],
     outputRange: [0, still ? 0 : -TAB_ICON_RISE],
@@ -403,7 +429,11 @@ function Glyph({ tab, selected, on, still, bright }: GlyphProps) {
   if (tab.face) {
     return (
       <Animated.View style={{ transform: [{ translateY: rise }] }}>
-        {tab.face(selected)}
+        {cover ? (
+          <LookFace face={tab.face} cover={cover} testID={`tab-face-${tab.title}`} />
+        ) : (
+          tab.face(selected)
+        )}
       </Animated.View>
     );
   }
@@ -427,13 +457,22 @@ function Glyph({ tab, selected, on, still, bright }: GlyphProps) {
         source={TAB_ICONS[tab.icon].off}
         style={[
           styles.layer,
-          { tintColor: bright ? color.text : color.textMuted, opacity: unlit },
+          {
+            tintColor: bright ? color.text : color.textMuted,
+            opacity: cover?.unlit ?? unlit,
+          },
         ]}
       />
       <Animated.Image
         testID={`tab-icon-on-${tab.title}`}
         source={TAB_ICONS[tab.icon].on}
-        style={[styles.layer, { tintColor: color.text, opacity: lit }]}
+        style={[
+          styles.layer,
+          {
+            tintColor: cover ? TAB_LOOK.sign : color.text,
+            opacity: cover?.lit ?? lit,
+          },
+        ]}
       />
     </Animated.View>
   );

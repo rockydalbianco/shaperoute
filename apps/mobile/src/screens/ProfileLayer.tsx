@@ -36,6 +36,7 @@ import { GearFromBellHost } from "../gear/GearFromBell";
 import { t, tPlural } from "../i18n";
 import { LOG_IN_TO_SEE, useIncomingPostLink } from "../links/useIncomingPostLink";
 import { MessagesContext, useMessagesOf } from "../messages/messagesDoor";
+import { useTabSignLit } from "../tabs/tabLook";
 import { useTabReselect } from "../tabs/tabReselect";
 import { MessagesOverlay } from "../messages/MessagesOverlay";
 import type { Opens } from "../notifications/openTarget";
@@ -711,8 +712,16 @@ const FACE_SIZE = 28;
  */
 export function ProfileFace({ selected }: { selected: boolean }) {
   const { attention, initial, photo } = useContext(DoorContext);
+  // The ring's colour is its bar's: dark on the yellow capsule (TASK-666 F).
+  const ring = useTabSignLit();
   return (
-    <View style={[styles.face, selected && styles.faceSelected]}>
+    <View
+      style={[
+        styles.face,
+        selected && styles.faceSelected,
+        selected && { borderColor: ring },
+      ]}
+    >
       {initial !== null && photo !== null ? (
         <Image
           source={{ uri: photo }}

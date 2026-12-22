@@ -1,4 +1,8 @@
-import type { GroupOutingDetail, Person } from "@shaperoute/shared-types";
+import type {
+  GroupOutingDetail,
+  GroupRunSeries,
+  Person,
+} from "@shaperoute/shared-types";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -15,7 +19,7 @@ import { sessionEnded } from "../account/messages";
 import { startedLabel } from "../activities/activityText";
 import type { FavoriteDetail } from "../api/favorites";
 import { useFavoritesDoor } from "../favorites/favoritesDoor";
-import { closeGroupPage, openGroupPage } from "../groups/groupDoor";
+import { closeGroupPage, openGroupChat, openGroupPage } from "../groups/groupDoor";
 import { fetchGroup } from "../groups/groupsApi";
 import { t, tPlural } from "../i18n";
 import { ReportMenu } from "../social/ReportMenu";
@@ -38,7 +42,11 @@ import { AttendedCard, useWhoWasThere, WhoWasThere } from "./attended/WhoWasTher
 import { GroupRunForm, groupRunProblem } from "./GroupRunForm";
 import { closeGroupRunPage, openGroupRunPage, useAskedGroupRun } from "./groupRunDoor";
 import { cancelGroupRun, fetchGroupRun, setGoing, withoutRoute } from "./groupRunsApi";
+import { fetchGroupRunSeries, repeatLine, stopGroupRunSeries } from "./groupSeries";
+import { GROUP_SERIES_ON } from "./groupSeriesOn";
+import { askStopRepeating, askWhichDates } from "./RepeatChoice";
 import { askRecord } from "./recordDoor";
+import { RidesSection } from "./rides/RidesSection";
 
 /** The group run as the map shows it, as a favorite: «Start» runs it. */
 export function favoriteOfGroupRun(run: GroupOutingDetail): FavoriteDetail {
@@ -116,7 +124,13 @@ export function GroupRunPage({ groupRunId, onBack, fetchFn, apiKey }: Props) {
   const [asked, setAsked] = useState(0);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const [changing, setChanging] = useState(false);
+  // Changing the date alone, or «This and the next dates» of its series.
+  const [changing, setChanging] = useState<"only" | "next" | null>(null);
+  // The series of a date of a repeating outing (TASK-610), which says who
+  // may change and stop it; null for an outing alone, with the switch off,
+  // and for who may not read it (404: an admin who blocked its creator):
+  // the page is then as before.
+  const [read, setRead] = useState<{ id: string; series: GroupRunSeries } | null>(null);
   // Of an outing of a group: whether who looks may cancel it, as the API
   // says (`may_cancel`), or, from an API of before, leads the group.
   const [leads, setLeads] = useState(false);
@@ -169,6 +183,29 @@ export function GroupRunPage({ groupRunId, onBack, fetchFn, apiKey }: Props) {
     };
   }, [account, apiKey, apiUrl, asked, fetchFn, groupRunId, token]);
 
+  const seriesId =
+    GROUP_SERIES_ON && loaded.kind === "ready" ? (loaded.run.series_id ?? null) : null;
+  useEffect(() => {
+    if (apiUrl === null || token === null || seriesId === null) {
+      return;
+    }
+    let live = true;
+    void fetchGroupRunSeries(apiUrl, token, seriesId, { fetchFn, key: apiKey }).then(
+      (outcome) => {
+        if (live) {
+          setRead(
+            outcome.kind === "ok" ? { id: seriesId, series: outcome.value } : null,
+          );
+        }
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [apiKey, apiUrl, asked, fetchFn, seriesId, token]);
+  // Of this date's series only: another date's answer is not this one's.
+  const series = read !== null && read.id === seriesId ? read.series : null;
+
   async function going(next: boolean) {
     if (apiUrl === null || token === null) {
       return;
@@ -213,6 +250,24 @@ export function GroupRunPage({ groupRunId, onBack, fetchFn, apiKey }: Props) {
     );
   }
 
+  /** «This and the next dates» cancelled: the series stops from this date. */
+  function stopFrom(run: GroupOutingDetail, stopped: GroupRunSeries) {
+    askStopRepeating(run.title, () => {
+      if (apiUrl === null || token === null) {
+        return;
+      }
+      void stopGroupRunSeries(apiUrl, token, stopped.id, run.id, options).then(
+        (outcome) => {
+          if (outcome.kind === "ok") {
+            setAsked((n) => n + 1);
+          } else {
+            setProblem(groupRunProblem(outcome));
+          }
+        },
+      );
+    });
+  }
+
   function start(run: GroupOutingDetail) {
     if (withoutRoute(run)) {
       // Its sport's recording, without a route; never over a run going on.
@@ -232,11 +287,17 @@ export function GroupRunPage({ groupRunId, onBack, fetchFn, apiKey }: Props) {
     closeGroupRunPage();
   }
 
+  function openChat(groupId: string) {
+    openGroupChat(groupId);
+    closeGroupRunPage();
+  }
+
   const paddingTop = insets.top + space.lg;
   const paddingBottom = insets.bottom + space.xl;
   const run = loaded.kind === "ready" ? loaded.run : null;
   const mine = run !== null && me !== null && run.organiser.public_id === me;
   const free = run !== null && withoutRoute(run);
+  const every = run === null || series?.stopped ? null : repeatLine(run, series);
   // «Who was there» (TASK-612 part B, ADR-0476): off, null, and the page
   // is as before.
   const who = useWhoWasThere({
@@ -310,6 +371,11 @@ export function GroupRunPage({ groupRunId, onBack, fetchFn, apiKey }: Props) {
             )}
             {run.status === "over" && <Text style={styles.status}>{t("Over")}</Text>}
             <Text style={styles.facts}>{startedLabel(run.starts_at)}</Text>
+            {every !== null && (
+              <Text style={styles.facts} testID="group-run-repeat">
+                {every}
+              </Text>
+            )}
             {typeof run.group_id === "string" && typeof run.group_name === "string" && (
               <Tap
                 style={styles.person}
@@ -398,12 +464,35 @@ export function GroupRunPage({ groupRunId, onBack, fetchFn, apiKey }: Props) {
             {!mine && run.i_am_going && open(run) && (
               <Text style={styles.going}>{t("You're going")}</Text>
             )}
+            {/* Car rides (TASK-626 part B, ADR-0478): off, nothing. */}
+            <RidesSection
+              run={run}
+              goes={mine || run.i_am_going}
+              apiUrl={apiUrl}
+              token={token}
+              onSessionEnded={() => {
+                if (token !== null) {
+                  account.sessionEnded(token);
+                }
+              }}
+              onOpenProfile={openProfile}
+              onOpenChat={openChat}
+              fetchFn={fetchFn}
+              apiKey={apiKey}
+            />
             {(mine || leads) && run.status === "upcoming" && (
               <View style={styles.buttons}>
                 {mine && (
                   <Tap
                     style={styles.button}
-                    onPress={() => setChanging(true)}
+                    onPress={() =>
+                      series?.may_change
+                        ? askWhichDates(
+                            () => setChanging("only"),
+                            () => setChanging("next"),
+                          )
+                        : setChanging("only")
+                    }
                     accessibilityRole="button"
                     testID="group-run-edit"
                   >
@@ -412,7 +501,11 @@ export function GroupRunPage({ groupRunId, onBack, fetchFn, apiKey }: Props) {
                 )}
                 <Tap
                   style={styles.button}
-                  onPress={cancel}
+                  onPress={() =>
+                    series?.may_stop
+                      ? askWhichDates(cancel, () => stopFrom(run, series))
+                      : cancel()
+                  }
                   accessibilityRole="button"
                   testID="group-run-cancel"
                 >
@@ -422,13 +515,22 @@ export function GroupRunPage({ groupRunId, onBack, fetchFn, apiKey }: Props) {
                 </Tap>
               </View>
             )}
-            {changing && (
+            {changing !== null && (
               <GroupRunForm
-                mode={{ kind: "change", run }}
-                onClose={() => setChanging(false)}
+                mode={
+                  changing === "next" && series !== null
+                    ? { kind: "change", run, series }
+                    : { kind: "change", run }
+                }
+                onClose={() => setChanging(null)}
                 onDone={(changed) => {
-                  setChanging(false);
+                  const next = changing === "next";
+                  setChanging(null);
                   setLoaded({ kind: "ready", run: changed });
+                  if (next) {
+                    // The series moved its dates: the page reads them again.
+                    setAsked((n) => n + 1);
+                  }
                 }}
                 fetchFn={fetchFn}
                 apiKey={apiKey}

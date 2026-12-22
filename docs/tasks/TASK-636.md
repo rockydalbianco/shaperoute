@@ -1,8 +1,8 @@
 # TASK-636 — Scheda esercizio più ricca: omino zoomabile, consigli, spalle ai cavi
 
-**Stato**: In corso · parte 0 (soli documenti) aperta il 2026-12-21, testi
-tutti approvati il 2026-12-22; prossime A (zoom), B (testi), C (4 esercizi
-nuovi)
+**Stato**: In corso · parte 0 chiusa il 2026-12-22 (testi tutti
+approvati); **A (zoom) in main dal 2026-12-23, spenta** (#2412); prossime B
+(testi), C (4 esercizi nuovi)
 **Fase**: 5 · **Branch**: `docs/TASK-636-part-0` (parte 0, senza PR: lo
 unisce il Coordinatore nel lotto dei documenti), poi un branch `feat/` per
 parte
@@ -99,8 +99,9 @@ Task file, nomi, guide, testi a lotti. Nessun codice.
 
 ## Criteri di accettazione
 
-- [ ] A: dalla guida l'omino si apre grande, si ingrandisce con due dita,
+- [x] A: dalla guida l'omino si apre grande, si ingrandisce con due dita,
       si mette in pausa e va al rallentatore; test deterministici.
+      (#2412, in main 0700ffa7, interruttore spento.)
 - [ ] B: ogni esercizio dei gruppi approvati mostra due consigli e una
       variante, nelle cinque lingue; test di completezza verde.
 - [ ] C: i quattro esercizi si scelgono, si registrano e hanno omino sulla
@@ -110,7 +111,10 @@ Task file, nomi, guide, testi a lotti. Nessun codice.
 ## File toccati
 
 Parte 0: `docs/tasks/TASK-636.md`, `docs/tasks/TASK-636-texts.md`.
-Parti A–C: elenco sopra; la lista definitiva va al Coordinatore prima del
+Parte A (#2412): nuovi `apps/mobile/src/gym/FigureZoom.tsx` (+ test) e
+`gym/guideFlags.ts`; `gym/ExerciseGuide.tsx` (+ test),
+`gym/ExerciseFigure.tsx`, `i18n/{it,de,fr,es}.ts`.
+Parti B–C: elenco sopra; la lista definitiva va al Coordinatore prima del
 codice.
 
 ## Dove si riparte
@@ -128,3 +132,29 @@ Coordinatore il 2026-12-22, si aspetta il suo ok e il turno i18n. Poi B
 sopra. Le due rotazioni di TASK-634 non hanno ancora «Tips»: li scrive
 la parte B di 636, dopo #2403 in main, con i testi approvati in chiaro
 dall'utente (deciso dal Coordinatore, 2026-12-22).
+
+2026-12-23: **parte A in main, spenta** (#2412, merge 0700ffa7).
+Interruttore `FIGURE_ZOOM_ON` in `gym/guideFlags.ts` (la parte B può
+aggiungere lì il suo). Com'è fatta, deciso dall'agente su delega
+dell'utente:
+
+- nessuna dipendenza nuova: nell'app non ci sono `react-native-gesture-handler`
+  né `react-native-reanimated`, lo zoom è `PanResponder` + `Animated`
+  (`ZoomGesture` in `FigureZoom.tsx`): due dita fino a 4× attorno al punto
+  tra le dita, un dito sposta l'omino ingrandito, doppio tocco 2× o torna;
+- `ExerciseFigure` ha due prop facoltative, `paused` e `speed` (file in più
+  rispetto alla lista, approvato dal Coordinatore): senza, gira come prima,
+  e un test lo blocca; «Slow motion» è metà velocità;
+- con «Reduce Motion» l'omino è fermo come ovunque: restano zoom e
+  «Close», niente «Pause» né «Slow motion»;
+- le due chiavi i18n stanno nel blocco «TASK-636 A», subito dopo
+  `// end of TASK-637`.
+
+Resta per A: foto dal simulatore con lo zoom acceso (tema scuro; in coda
+dal Coordinatore, si aspetta «turno tuo»; l'interruttore si accende solo in
+locale, senza commit), poi il sì dell'utente, la PR di accensione e l'OTA
+(sì dell'utente per ciascuno, via Coordinatore). Lo zoom non è ancora stato
+visto in esecuzione, né nel simulatore né sul telefono.
+
+Prossimo: parte B, lista dei file al Coordinatore prima del codice (ok a
+partire dato il 2026-12-23). C resta dopo #2403.

@@ -1,5 +1,5 @@
 import { type ReactNode, useState } from "react";
-import { ScrollView, Text, TextInput, View } from "react-native";
+import { ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { WEIGHT_KG } from "../body/bodyProfile";
 import { readNumber, weightKgOf, weightLabel, weightUnit } from "../body/bodyUnits";
@@ -18,9 +18,12 @@ import {
   weightStats,
   weeksIn,
 } from "../body/weighIns";
+import { shownTrend } from "../body/weightTrend";
+import { WEIGHT_TREND_ON } from "../body/weightTrendOn";
 import { gymStyles } from "../gym/gymStyles";
 import { t } from "../i18n";
 import { keyboardTone } from "../theme/keyboardTone";
+import { color } from "../theme/tokens";
 import { BackButton } from "../ui/BackButton";
 import { Tap } from "../ui/Tap";
 import { useUnits } from "../units/useUnits";
@@ -136,6 +139,11 @@ function Body({ today, now }: { today: LocalDay; now: Date }) {
 
   const from = rangeStart(range, today);
   const shown = weighIns.entries.filter((entry) => from === null || entry.day >= from);
+  // The «Trend» (TASK-652): over all the weigh-ins, drawn over the range.
+  const trend = WEIGHT_TREND_ON ? shownTrend(weighIns.entries) : [];
+  const latestTrend = trend[trend.length - 1] ?? null;
+  const trendInRange = trend.filter((point) => from === null || point.day >= from);
+  const trendDrawn = trendInRange.length >= 2 && shown.length >= 2;
   const weeks = stats === null ? 0 : weeksIn(stats.days);
   const since =
     stats === null
@@ -166,6 +174,13 @@ function Body({ today, now }: { today: LocalDay; now: Date }) {
           <Text style={styles.big} testID="weight-big">
             {modeLabel(mode, stats.latest.kg, stats.start.kg, units)}
           </Text>
+          {latestTrend !== null ? (
+            <Text style={styles.text} testID="weight-trend">
+              {t("Trend {weight}", {
+                weight: modeLabel(mode, latestTrend.kg, stats.start.kg, units),
+              })}
+            </Text>
+          ) : null}
           <Text style={styles.muted} testID="weight-sub">
             {mode === "change"
               ? since
@@ -183,15 +198,31 @@ function Body({ today, now }: { today: LocalDay; now: Date }) {
           {shown.length >= 2 ? (
             // Room under the words: the line's highest dot would touch them.
             <View style={styles.chart}>
+              {trendDrawn ? (
+                // Under the weigh-ins, on the same scale.
+                <View style={trendStyles.under} pointerEvents="none">
+                  <WeightChart
+                    key={`trend-${mode}-${range}`}
+                    points={chartPoints(
+                      chartValues(trendInRange, mode, stats.start),
+                      chartValues(shown, mode, stats.start),
+                    )}
+                    height={CHART_HEIGHT}
+                    stroke={4}
+                    colour={color.text}
+                    testID="weight-trend-chart"
+                  />
+                </View>
+              ) : null}
               <WeightChart
                 key={`${mode}-${range}`}
                 points={chartPoints(
-                  shown.map((entry) => ({
-                    at: daysBetween(stats.start.day, entry.day),
-                    value: valueIn(mode, entry.kg, stats.start.kg),
-                  })),
+                  chartValues(shown, mode, stats.start),
+                  trendDrawn ? chartValues(trendInRange, mode, stats.start) : [],
                 )}
-                height={120}
+                height={CHART_HEIGHT}
+                stroke={trendDrawn ? 2 : 3}
+                colour={trendDrawn ? color.textFaint : color.text}
                 dots
                 testID="weight-chart"
               />
@@ -201,6 +232,11 @@ function Body({ today, now }: { today: LocalDay; now: Date }) {
               {t("One weigh-in so far: the line starts with the next.")}
             </Text>
           )}
+          {trendDrawn ? (
+            <Text style={styles.muted} testID="weight-trend-note">
+              {t("The trend smooths out day-to-day changes in water and food.")}
+            </Text>
+          ) : null}
         </View>
       )}
 
@@ -475,3 +511,28 @@ function Tile({ label, value }: { label: string; value: string }) {
     </View>
   );
 }
+
+/** The height of the weight's line, and of the trend's under it. */
+const CHART_HEIGHT = 120;
+
+/** Weigh-ins (or the trend on their days) as the chart takes them, in
+ * `mode`, counted from the first weigh-in. */
+function chartValues(
+  entries: readonly WeighIn[],
+  mode: WeightMode,
+  start: WeighIn,
+): { at: number; value: number }[] {
+  return entries.map((entry) => ({
+    at: daysBetween(start.day, entry.day),
+    value: valueIn(mode, entry.kg, start.kg),
+  }));
+}
+
+const trendStyles = StyleSheet.create({
+  under: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    top: 0,
+  },
+});

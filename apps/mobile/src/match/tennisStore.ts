@@ -32,13 +32,29 @@ function isTimeOrNull(value: unknown): boolean {
   return value === null || isFiniteNumber(value);
 }
 
-function isStep(value: unknown): boolean {
+/** The points of a game (part N): absent at 0-0, and in every match kept by
+ * an app that counted games alone. */
+function isPointsOrAbsent(value: unknown): boolean {
   return (
-    isObject(value) &&
-    (value.kind === "tap" ||
-      (value.kind === "game" &&
-        (value.side === "us" || value.side === "them") &&
-        typeof value.closed === "boolean"))
+    value === undefined || (isObject(value) && isCount(value.us) && isCount(value.them))
+  );
+}
+
+function isStep(value: unknown): boolean {
+  if (!isObject(value)) {
+    return false;
+  }
+  if (value.kind === "tap") {
+    return true;
+  }
+  if (value.side !== "us" && value.side !== "them") {
+    return false;
+  }
+  return (
+    value.kind === "point" ||
+    (value.kind === "game" &&
+      typeof value.closed === "boolean" &&
+      isPointsOrAbsent(value.points))
   );
 }
 
@@ -74,6 +90,7 @@ export function isTennisUnderWay(value: unknown): value is TennisUnderWay {
     ) &&
     Array.isArray(steps) &&
     steps.every(isStep) &&
+    isPointsOrAbsent(value.points) &&
     isTimeOrNull(value.endedMs) &&
     typeof value.closedAtEnd === "boolean"
   );

@@ -10,6 +10,7 @@ import { fetchProfile, profilePhotoUri } from "../api/profiles";
 import { t, tLater, tPlural } from "../i18n";
 import { MessageButton } from "../messages/MessageButton";
 import { FollowButton } from "../social/FollowButton";
+import { LiveBellSwitch } from "../cheers/LiveBellSwitch";
 import { ReportMenu } from "../social/ReportMenu";
 import { color, fontSize, space } from "../theme/tokens";
 import { ProfileGallery } from "./ProfileGallery";
@@ -189,6 +190,18 @@ export function UserProfilePage({ apiUrl, account, publicId, fetchFn, apiKey }: 
             username={profile.username}
             follow={follow}
             onFollow={(next) => setChanged({ asked, follow: next })}
+            onSessionEnded={onSessionEnded}
+            fetchFn={fetchFn}
+            apiKey={apiKey}
+          />
+        )}
+        {/* «Notify me when they go live», only on somebody followed (TASK-592 E3). */}
+        {follow === "following" && !own && (
+          <LiveBellSwitch
+            key={asked}
+            apiUrl={apiUrl}
+            token={token}
+            publicId={profile.public_id}
             onSessionEnded={onSessionEnded}
             fetchFn={fetchFn}
             apiKey={apiKey}

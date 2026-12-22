@@ -24,6 +24,24 @@ test("the points spread by when across and by how much up", () => {
   expect(chartPoints([])).toEqual([]);
 });
 
+test("two lines can share the scale (TASK-652)", () => {
+  const trend = [
+    { at: 0, value: 82 },
+    { at: 28, value: 80 },
+  ];
+  const weighIns = [
+    { at: 0, value: 82 },
+    { at: 14, value: 78 },
+    { at: 28, value: 80 },
+  ];
+  expect(chartPoints(trend, weighIns)).toEqual([
+    { x: 0, y: 1 },
+    { x: 1, y: 0.5 },
+  ]);
+  expect(chartPoints(weighIns, trend)).toEqual(chartPoints(weighIns));
+  expect(chartPoints([], weighIns)).toEqual([]);
+});
+
 test("a piece of the line is a bar between two points, turned", () => {
   const flat = segmentOf({ x: 0, y: 0.5 }, { x: 1, y: 0.5 }, 200, 100, 4);
   expect(flat).toEqual({ left: 0, top: 48, length: 200, angle: 0 });

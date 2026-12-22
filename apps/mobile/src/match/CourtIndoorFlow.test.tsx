@@ -24,6 +24,7 @@ import { loadCourtIndoor } from "./courtIndoorStore";
 import { loadCourtMatch } from "./courtStore";
 import { IndoorMatchHost } from "./IndoorMatchHost";
 import { TennisLive } from "./TennisLive";
+import { newTennis, withTennisSetup } from "./tennisState";
 import { loadTennisMatch } from "./tennisStore";
 import { forgetHeldCourtIndoor, startCourtIndoor } from "./useCourtIndoor";
 
@@ -40,6 +41,9 @@ jest.mock("./courtOn", () => ({
     return mockSwitch.on;
   },
 }));
+
+let mockPlayOn = false;
+jest.mock("./play/courtPlayOn", () => ({ courtPlayOn: () => mockPlayOn }));
 
 const { files } = jest.requireMock<{ files: Map<string, string> }>("expo-file-system");
 const signedIn = session as Session;
@@ -271,4 +275,28 @@ test("«Keep running» goes back to the match, «Discard» lets it go", async ()
   expect(loadCourtIndoor()).toBeNull();
   expect(screen.queryByTestId("court-indoor-end")).toBeNull();
   expect(calls).toEqual([]);
+});
+
+test("padel indoors on the playing screen: points, «Stop» held, its end", async () => {
+  mockPlayOn = true;
+  startCourtIndoor(
+    withTennisSetup(
+      newTennis("padel", T0),
+      { format: null, side: null, team: null, opponent: null },
+      T0,
+    ),
+    T0,
+  );
+  await render(doors(<IndoorMatchHost distance={distance} heart={heart} />));
+  expect(screen.getByTestId("play-screen")).toBeTruthy();
+  expect(screen.queryByTestId("court-indoor")).toBeNull();
+  await wait(10 * MIN);
+  expect(screen.getByTestId("play-time")).toHaveTextContent("10:00");
+  await fireEvent.press(screen.getByTestId("play-point-us"));
+  expect(screen.getByLabelText("Us: 15")).toBeTruthy();
+  await fireEvent.press(screen.getByLabelText("Stop"));
+  expect(loadCourtIndoor()?.match.endedMs).toBeNull();
+  await fireEvent(screen.getByLabelText("Stop"), "longPress");
+  await waitFor(() => expect(screen.getByTestId("court-indoor-end")).toBeTruthy());
+  mockPlayOn = false;
 });

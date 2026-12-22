@@ -58,8 +58,8 @@ beforeEach(() => {
   forgetMeasurements();
 });
 
-test("the switch is off until the privacy page names them and the user says yes", () => {
-  expect(MEASUREMENTS_ON).toBe(false);
+test("the body measurements are on in the app (TASK-624 part C)", () => {
+  expect(MEASUREMENTS_ON).toBe(true);
 });
 
 test("five measurements, in the order of the form", () => {

@@ -27,9 +27,16 @@ test("the example of the API is what the app reads", () => {
   expect(
     isGymHistory({
       ...history,
-      workouts: [{ ...history.workouts[0], source: "file" }],
+      workouts: [{ ...history.workouts[0], source: "other" }],
     }),
   ).toBe(false);
+  // One added from Apple Health (TASK-672 part S) is a workout of the gym.
+  expect(
+    isGymHistory({
+      ...history,
+      workouts: [{ ...history.workouts[0], source: "file" }],
+    }),
+  ).toBe(true);
 });
 
 test("it asks for an exercise or a name, and the page after one", async () => {

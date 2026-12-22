@@ -1,4 +1,4 @@
-import { formatsOf, isSwitch, toolsOf } from "./shareEditor";
+import { formatName, formatsOf, isSwitch, toolName, toolsOf } from "./shareEditor";
 
 describe("the share editor's formats and tools (TASK-529)", () => {
   it("offers the four formats when the photo with the track can be made", () => {
@@ -42,6 +42,25 @@ describe("the share editor's formats and tools (TASK-529)", () => {
     // own, and the photo can be changed.
     expect(toolsOf("photo")).toEqual(["colour", "line", "numbers", "photo"]);
     expect(toolsOf("sticker")).toEqual(["colour", "line", "numbers"]);
+  });
+
+  it("offers «Post» and «Story» for the card of a workout at the gym (TASK-669)", () => {
+    // A workout is a tile for everything else: no tools, no Strava.
+    expect(formatsOf({ tileOnly: true, trackPhoto: false, gymCard: true })).toEqual([
+      "post",
+      "story",
+    ]);
+    expect(formatsOf({ tileOnly: true, trackPhoto: false, gymCard: false })).toEqual(
+      [],
+    );
+    expect(toolsOf("post")).toEqual([]);
+    // The Story has a photo at its top, and its one tool changes it (part A2).
+    expect(toolsOf("story")).toEqual(["photo"]);
+    expect(toolName("photo")).toBe("Change photo");
+    expect(isSwitch("photo")).toBe(false);
+    // «Post» alone is the verb: the format has a text of its own.
+    expect(formatName("post")).toBe("Post");
+    expect(formatName("story")).toBe("Story");
   });
 
   it("has «Title» as the only switch", () => {

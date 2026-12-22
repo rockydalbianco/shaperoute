@@ -165,6 +165,83 @@ apps/mobile/src/i18n/{it,de,es,fr}.ts     (a turno)
 site/privacy/**                           (a turno)
 ```
 
+## Parte A — stato e scelte del 2026-12-22
+
+- **Aspetto approvato** dall'utente sulle 5 foto del simulatore («Approvo»).
+- **Forme al singolare approvate** («Approvo»): «Add 1 activity to the
+  calendar?» / «1 activity added» nelle cinque lingue, via `tPlural`.
+- **Acceso già nella 1.3.0**: parole dell'utente nella sessione del taglio
+  nativo, riferite dal Coordinatore («No, acceso subito»). `PHONE_CALENDAR_ON`
+  resta `false` in #2402; l'accensione è una PR a parte, di una riga, dopo
+  «#2402 in main» e prima della PR di versione: un difetto trovato su
+  TestFlight si toglie con un revert senza toccare il nativo.
+- **Privacy**: PR #2438 (sezione di §2d, cinque lingue, app + sito). Deve
+  essere online prima dell'invio ad Apple.
+- Scelte dell'agente su delega: i piani senza fine si scrivono 182 giorni
+  avanti, a scorrere; un giorno con un'attività fatta perde l'evento «tutto
+  il giorno» del piano; togliere i dati dell'account dal telefono cancella
+  quello che MuW ricorda del calendario, non il calendario «MuW», che resta
+  finché l'utente usa «Remove everything from the calendar»; il calendario
+  si riallinea da solo all'apertura dell'app, al cambio dei piani e delle
+  attività (`CalendarInStep`, montato in `App.tsx`), senza mai chiedere il
+  permesso.
+- **Binario senza il modulo nativo** (1.2.2 o precedente): `calendarAvailable()`
+  usa `requireOptionalNativeModule("CalendarNext")`; se manca, la voce non si
+  vede e `CalendarInStep` non fa niente. Coperto dalle prove.
+- **Plugin di expo-calendar**: non si usa. Aggiunge sempre le chiavi dei
+  Promemoria su iOS e `READ_CALENDAR` / `WRITE_CALENDAR` su Android. Le chiavi
+  del calendario vanno scritte a mano in `app.json` (`ios.infoPlist`).
+
+- **Anche Android** (scelta dell'utente, 2026-12-22, «Anche Android», alla
+  proposta «solo iPhone nella 1.3.0»): la funzione vale su tutte e due le
+  piattaforme. Nel manifest Android entrano `READ_CALENDAR` e
+  `WRITE_CALENDAR`, scritti a mano in `app.json` (`android.permissions`).
+  Su Android il calendario «MuW» è un calendario locale del telefono. Non è
+  mai stato provato su un telefono vero: la prova qui sotto va fatta prima
+  che la build Android arrivi al pubblico.
+- **Promemoria su iOS**: il binario di expo-calendar contiene comunque le
+  API dei Promemoria; per non rischiare ITMS-90683 al caricamento si mettono
+  a mano anche `NSRemindersUsageDescription` e
+  `NSRemindersFullAccessUsageDescription`, col testo approvato dall'utente.
+  MuW non chiede mai quell'accesso: la frase non compare.
+  Testo approvato dall'utente il 2026-12-23 («Approvo»), uguale per le due
+  chiavi, in `app.json` (en) e `locales/{it,de,es,fr}.json`:
+
+  | en | it | de | es | fr |
+  | --- | --- | --- | --- | --- |
+  | MuW can add your planned workouts to your reminders if you turn that on. | MuW può aggiungere ai tuoi promemoria gli allenamenti in programma, se lo attivi. | MuW kann deine geplanten Trainings zu deinen Erinnerungen hinzufügen, wenn du das einschaltest. | MuW puede añadir tus entrenamientos previstos a tus recordatorios si lo activas. | MuW peut ajouter tes entraînements prévus à tes rappels si tu l'actives. |
+
+### Prova sul telefono (TestFlight) — per l'utente
+
+1. Impostazioni › «Apps and devices»: c'è la voce «Calendar», spenta.
+2. Accendi «Add to calendar»: l'iPhone chiede l'accesso ai calendari col
+   testo approvato. Tocca «Consenti accesso completo».
+3. App Calendario dell'iPhone › «Calendari»: c'è un calendario «MuW».
+4. Con un piano attivo: i giorni di allenamento dei prossimi mesi compaiono
+   come eventi «tutto il giorno», col nome dell'allenamento.
+5. Salva un'attività (anche breve): torna nel Calendario, c'è l'evento con
+   l'ora vera di inizio e fine; se quel giorno aveva l'evento del piano,
+   quello è sparito.
+6. Tocca «Add past activities too»: l'app dice quante sono e chiede
+   conferma; dopo «Add» compaiono nel Calendario nei giorni giusti.
+7. Tocca di nuovo «Add past activities too»: nessun doppione.
+8. Cancella un'attività in MuW, riapri l'app: l'evento sparisce.
+9. Spegni «Add to calendar» e riaccendi: nessun doppione.
+10. «Remove everything from the calendar» › «Remove»: il calendario «MuW»
+    e tutti i suoi eventi spariscono; gli altri tuoi calendari sono intatti.
+11. Permesso negato: Impostazioni dell'iPhone › MuW › Calendari › «Nessuno»,
+    poi accendi l'interruttore in MuW: compare la frase che manda alle
+    Impostazioni e l'interruttore resta spento. L'app non cade.
+12. Chiudi e riapri l'app più volte: gli eventi non si moltiplicano.
+
+### Prova su un telefono Android
+
+1. Accendi «Add to calendar»: Android chiede il permesso del calendario.
+2. Google Calendar (o l'app calendario del telefono) › elenco dei
+   calendari: c'è «MuW»; se è nascosto, si può mostrare.
+3. Passi 4–12 della prova iPhone, uguali.
+4. Permesso negato due volte: compare la frase che manda alle Impostazioni.
+
 ## Fuori scope
 
 - Leggere gli altri calendari dell'utente (per esempio per proporre l'ora

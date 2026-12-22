@@ -5,6 +5,8 @@ one point a workout for the chart, and the records.
 Only the account's own sets, never another's: the leaderboard and the
 milestones stay as they are. Every set counts, those added after «Stop»
 and those of a workout written by hand too: the history is of who trains.
+A warm-up set (TASK-623 part B, ADR-0484) is shown with its workout but
+makes no point and no record.
 
 The same exercise is one of the catalog by its key, or one the runner named
 by its name without the spaces at its ends, with the inner runs of spaces
@@ -73,7 +75,8 @@ _SPACES = re.compile(r"\s+")
 _SET_COLUMNS = (
     "s.exercise, s.name, s.kind, s.reps, s.load_kg::float8 AS load_kg,"
     " s.duration_s, s.distance_m, s.speed_kmh::float8 AS speed_kmh,"
-    " s.incline_pct::float8 AS incline_pct, s.level, s.floors, s.at_s, s.live"
+    " s.incline_pct::float8 AS incline_pct, s.level, s.floors, s.at_s, s.live,"
+    " NULLIF(s.warmup, false) AS warmup"
 )
 
 
@@ -232,6 +235,11 @@ class _Best:
         )
 
 
+def _counted(sets: Sequence[GymSetBody]) -> list[GymSetBody]:
+    """The sets that make a point or a record: all but the warm-up ones."""
+    return [item for item in sets if not item.warmup]
+
+
 def _records(
     workouts: Sequence[_Workout], kind: SetKind, measure: HistoryMeasure
 ) -> list[GymHistoryRecordBody]:
@@ -247,7 +255,7 @@ def _records(
     }[kind]
     bests = {record: _Best(record) for record in wanted}
     for workout in workouts:
-        sets = [item for item in workout.sets if item.kind == kind]
+        sets = [item for item in _counted(workout.sets) if item.kind == kind]
         for item in sets:
             if "best_estimate_kg" in bests and item.load_kg and item.reps:
                 if item.reps <= MAX_ESTIMATED_REPS:
@@ -332,7 +340,9 @@ class GymHistories:
         for workout in workouts:
             if kind is None or measure is None:
                 break
-            best = _best_of([s for s in workout.sets if s.kind == kind], measure)
+            best = _best_of(
+                [s for s in _counted(workout.sets) if s.kind == kind], measure
+            )
             if best is None:
                 continue
             value, estimated = round(best[0], 2), best[1]

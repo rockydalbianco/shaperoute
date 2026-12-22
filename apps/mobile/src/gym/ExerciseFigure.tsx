@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Animated, Easing, StyleSheet, View } from "react-native";
 
 import { useReduceMotion } from "../ui/useReduceMotion";
@@ -145,16 +145,24 @@ function drawPart(
  * one, the load in yellow, in a square of `size`. Still with «Reduce
  * Motion», or with `still`. Only a picture: the screen reader skips it,
  * the name beside it says it all.
+ *
+ * `paused` holds it where it is and lets it go on from there; `speed` is
+ * its pace, 1 unless told (TASK-636 part A, the figure enlarged). A change
+ * of pace half way takes it on from where it is, too.
  */
 export function ExerciseFigure({
   move,
   size,
   still = false,
+  paused = false,
+  speed = 1,
   testID,
 }: {
   move: Move;
   size: number;
   still?: boolean;
+  paused?: boolean;
+  speed?: number;
   testID?: string;
 }) {
   const reduced = useReduceMotion();
@@ -162,22 +170,62 @@ export function ExerciseFigure({
   const [clock] = useState(() => new Animated.Value(0));
   const seconds = move.seconds ?? 2.4;
 
+  // Whether the clock has run: until then it starts from the first pose,
+  // as ever; after, from where it was held.
+  const begun = useRef(false);
+
   useEffect(() => {
     if (!moving) {
+      begun.current = false;
       return;
     }
-    clock.setValue(0);
-    const loop = Animated.loop(
-      Animated.timing(clock, {
-        toValue: 1,
-        duration: seconds * 1000,
-        easing: Easing.linear,
-        useNativeDriver: true,
-      }),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [clock, moving, seconds]);
+    if (paused) {
+      return;
+    }
+    const lap = (seconds * 1000) / speed;
+    const round = () =>
+      Animated.loop(
+        Animated.timing(clock, {
+          toValue: 1,
+          duration: lap,
+          easing: Easing.linear,
+          useNativeDriver: true,
+        }),
+      );
+    let live = true;
+    let running: Animated.CompositeAnimation | null = null;
+    if (!begun.current) {
+      begun.current = true;
+      clock.setValue(0);
+      running = round();
+      running.start();
+    } else {
+      // Asked where it stands: on the native driver only the phone knows.
+      clock.stopAnimation((at) => {
+        if (!live) {
+          return;
+        }
+        // The rest of this round, then round and round again.
+        running = Animated.timing(clock, {
+          toValue: 1,
+          duration: lap * (1 - at),
+          easing: Easing.linear,
+          useNativeDriver: true,
+        });
+        running.start(({ finished }) => {
+          if (finished && live) {
+            clock.setValue(0);
+            running = round();
+            running.start();
+          }
+        });
+      });
+    }
+    return () => {
+      live = false;
+      running?.stop();
+    };
+  }, [clock, moving, paused, seconds, speed]);
 
   const parts = useMemo(() => partsOf(move), [move]);
   const scale = size / MOVE_BOX;

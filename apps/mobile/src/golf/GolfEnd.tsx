@@ -102,18 +102,44 @@ export function Scorecard({ round, update }: { round: GolfUnderWay; update: Upda
           </Text>
         )}
       </View>
+      <View style={styles.line} testID="golf-columns">
+        <View style={styles.beforeColumns} />
+        <ColumnTitle text={t("Strokes")} />
+        <ColumnTitle text={t("Putts")} />
+      </View>
       {round.holes.map((hole) => (
         <HoleLine key={hole.number} hole={hole} update={update} />
       ))}
-      <View style={styles.tiles} testID="golf-counts">
-        <Tile label={t("Birdies or better")} value={String(score.birdies_or_better)} />
-        <Tile label={t("Pars")} value={String(score.pars)} />
-        <Tile label={t("Bogeys")} value={String(score.bogeys)} />
-        <Tile
+      <View style={styles.counts} testID="golf-counts">
+        <CountLine label={t("Birdies or better")} count={score.birdies_or_better} />
+        <CountLine label={t("Pars")} count={score.pars} />
+        <CountLine label={t("Bogeys")} count={score.bogeys} />
+        <CountLine
           label={t("Double bogeys or worse")}
-          value={String(score.double_bogeys_or_worse)}
+          count={score.double_bogeys_or_worse}
         />
       </View>
+    </View>
+  );
+}
+
+/** What a column of the scorecard counts, over its + / −: the word shrinks
+ * to its column with large text, never cut. */
+function ColumnTitle({ text }: { text: string }) {
+  return (
+    <Text style={styles.columnTitle} numberOfLines={1} adjustsFontSizeToFit>
+      {text}
+    </Text>
+  );
+}
+
+/** «Double bogeys or worse … 2» on a line of its own: a name too long for
+ * a tile goes on a second line rather than being cut. */
+export function CountLine({ label, count }: { label: string; count: number }) {
+  return (
+    <View style={styles.countLine} accessible accessibilityLabel={`${label}: ${count}`}>
+      <Text style={styles.countLabel}>{label}</Text>
+      <Text style={styles.count}>{count}</Text>
     </View>
   );
 }
@@ -128,39 +154,46 @@ function HoleLine({ hole, update }: { hole: GolfHoleUnderWay; update: Update }) 
       <Text style={styles.par}>
         {hole.par === null ? "–" : t("Par {number}", { number: hole.par })}
       </Text>
-      <Step
-        sign="−"
-        label={`${t("Strokes")} −`}
-        enabled={hole.strokes > 0}
-        onPress={() => change("strokes", -1)}
-      />
-      <Text style={styles.value} testID={`golf-strokes-${number}`}>
-        {hole.strokes}
-      </Text>
-      <Step
-        sign="+"
-        label={`${t("Strokes")} +`}
-        enabled
-        onPress={() => change("strokes", 1)}
-      />
-      <Step
-        sign="−"
-        label={`${t("Putts")} −`}
-        enabled={hole.putts > 0}
-        onPress={() => change("putts", -1)}
-      />
-      <Text style={styles.value} testID={`golf-putts-${number}`}>
-        {hole.putts}
-      </Text>
-      <Step
-        sign="+"
-        label={`${t("Putts")} +`}
-        enabled={hole.putts < hole.strokes}
-        onPress={() => change("putts", 1)}
-      />
+      <View style={styles.column}>
+        <Step
+          sign="−"
+          label={`${t("Strokes")} −`}
+          enabled={hole.strokes > 0}
+          onPress={() => change("strokes", -1)}
+        />
+        <Text style={styles.value} testID={`golf-strokes-${number}`}>
+          {hole.strokes}
+        </Text>
+        <Step
+          sign="+"
+          label={`${t("Strokes")} +`}
+          enabled
+          onPress={() => change("strokes", 1)}
+        />
+      </View>
+      <View style={styles.column}>
+        <Step
+          sign="−"
+          label={`${t("Putts")} −`}
+          enabled={hole.putts > 0}
+          onPress={() => change("putts", -1)}
+        />
+        <Text style={styles.value} testID={`golf-putts-${number}`}>
+          {hole.putts}
+        </Text>
+        <Step
+          sign="+"
+          label={`${t("Putts")} +`}
+          enabled={hole.putts < hole.strokes}
+          onPress={() => change("putts", 1)}
+        />
+      </View>
     </View>
   );
 }
+
+/** − , the number and + side by side: the width of a column. */
+const COLUMN_WIDTH = MIN_TAP_SIZE * 2.5 + space.xs * 2;
 
 const styles = StyleSheet.create({
   finish: {
@@ -208,6 +241,42 @@ const styles = StyleSheet.create({
   value: {
     minWidth: MIN_TAP_SIZE * 0.5,
     textAlign: "center",
+    color: color.text,
+    fontSize: fontSize.body,
+    fontWeight: fontWeight.semibold,
+  },
+  beforeColumns: {
+    flex: 1,
+  },
+  column: {
+    minWidth: COLUMN_WIDTH,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: space.xs,
+  },
+  columnTitle: {
+    width: COLUMN_WIDTH,
+    textAlign: "center",
+    color: color.textMuted,
+    fontSize: fontSize.small,
+    fontWeight: fontWeight.semibold,
+  },
+  counts: {
+    gap: space.sm,
+    marginTop: space.sm,
+  },
+  countLine: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.md,
+  },
+  countLabel: {
+    flex: 1,
+    color: color.text,
+    fontSize: fontSize.body,
+  },
+  count: {
     color: color.text,
     fontSize: fontSize.body,
     fontWeight: fontWeight.semibold,

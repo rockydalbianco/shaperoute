@@ -13,6 +13,7 @@ import { GearPicker, useGearChoice } from "../gear/GearPicker";
 import { loadHealthOn } from "../health/healthChoice";
 import { healthPhone } from "../health/healthModules";
 import type { HealthPhone } from "../health/healthPhone";
+import { CheersRunEnd } from "../cheers/CheersRunEnd";
 import { HealthRunEnd } from "../health/HealthRunEnd";
 import { sleepReader } from "../health/sleepModules";
 import { SleepRunEnd } from "../health/SleepRunEnd";
@@ -461,6 +462,7 @@ export function RunEnd({
           {health !== null && (
             <HealthRunEnd store={health.store} health={healthState} />
           )}
+          <CheersRunEnd fetchFn={fetchFn} />
           <SleepRunEnd night={night} shown={sleepShown} onShown={setSleepShown} />
           <NutritionInvite />
         </View>

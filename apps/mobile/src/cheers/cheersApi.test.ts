@@ -1,8 +1,21 @@
+import pref from "@shaperoute/shared-types/fixtures/live-cheer-pref.json";
 import request from "@shaperoute/shared-types/fixtures/live-cheer-request.json";
 import sent from "@shaperoute/shared-types/fixtures/live-cheer-sent.json";
+import cheers from "@shaperoute/shared-types/fixtures/live-cheers.json";
 
 import { answers, apiError } from "../account/testing";
-import { type CheersApi, isLiveCheerSent, sendCheer } from "./cheersApi";
+import {
+  type CheersApi,
+  isLiveCheerPref,
+  isLiveCheers,
+  isLiveCheerSent,
+  muteCheers,
+  readCheerPref,
+  readCheers,
+  saveCheerPref,
+  sayThanks,
+  sendCheer,
+} from "./cheersApi";
 
 // A cheer from who watches (TASK-592 part E1, ADR-0456): what the app sends
 // and what it reads of the answer.
@@ -58,4 +71,79 @@ test("too soon says when, nobody to cheer and no network say so", async () => {
     code: "http_error",
   });
   expect((await sendCheer(api(fetchFn), PERSON, "fire")).kind).toBe("unreachable");
+});
+
+// Who is active (part E2): the cheers of the live, «Mute cheers», «Say
+// thanks» and the switch of «Settings».
+
+const SHARE = "3f2b1c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d";
+
+test("the examples of the cheers and of the switch are what the app reads", () => {
+  expect(isLiveCheers(cheers)).toBe(true);
+  expect(isLiveCheers({ ...cheers, people: -1 })).toBe(false);
+  expect(isLiveCheers({ ...cheers, people: 1.5 })).toBe(false);
+  expect(
+    isLiveCheers({ ...cheers, cheers: [{ ...cheers.cheers[0], cheer: "boo" }] }),
+  ).toBe(false);
+  expect(isLiveCheers({ cheers: [], people: 0, muted: false })).toBe(false);
+  expect(isLiveCheerPref(pref)).toBe(true);
+  expect(isLiveCheerPref({ muted: "no" })).toBe(false);
+});
+
+test("the cheers are read after the last one, with the token", async () => {
+  const fetchFn = answers({ status: 200, body: cheers }, { status: 200, body: cheers });
+  expect(await readCheers(api(fetchFn), SHARE, null)).toEqual({
+    kind: "ok",
+    value: cheers,
+  });
+  await readCheers(api(fetchFn), SHARE, "a/b");
+  expect(fetchFn.mock.calls.map(([url]) => url)).toEqual([
+    `http://api/me/live-shares/${SHARE}/cheers`,
+    `http://api/me/live-shares/${SHARE}/cheers?after=a%2Fb`,
+  ]);
+  expect(fetchFn.mock.calls[0][1]).toMatchObject({
+    method: "GET",
+    headers: { Authorization: `Bearer ${TOKEN}` },
+  });
+});
+
+test("mute, unmute and thanks are empty answers", async () => {
+  const fetchFn = answers(
+    { status: 204 },
+    { status: 204 },
+    { status: 204 },
+    { status: 404, body: apiError("http_error") },
+  );
+  expect(await muteCheers(api(fetchFn), SHARE, true)).toEqual({
+    kind: "ok",
+    value: null,
+  });
+  expect(await muteCheers(api(fetchFn), SHARE, false)).toEqual({
+    kind: "ok",
+    value: null,
+  });
+  expect(await sayThanks(api(fetchFn), SHARE)).toEqual({ kind: "ok", value: null });
+  expect((await sayThanks(api(fetchFn), SHARE)).kind).toBe("api_error");
+  expect(fetchFn.mock.calls.map(([url, init]) => `${init?.method} ${url}`)).toEqual([
+    `PUT http://api/me/live-shares/${SHARE}/cheers/mute`,
+    `DELETE http://api/me/live-shares/${SHARE}/cheers/mute`,
+    `POST http://api/me/live-shares/${SHARE}/cheers/thanks`,
+    `POST http://api/me/live-shares/${SHARE}/cheers/thanks`,
+  ]);
+});
+
+test("the switch of «Settings» is read and saved", async () => {
+  const fetchFn = answers(
+    { status: 200, body: pref },
+    { status: 200, body: { muted: true } },
+  );
+  expect(await readCheerPref(api(fetchFn))).toEqual({ kind: "ok", value: pref });
+  expect(await saveCheerPref(api(fetchFn), true)).toEqual({
+    kind: "ok",
+    value: { muted: true },
+  });
+  const [url, init] = fetchFn.mock.calls[1];
+  expect(url).toBe("http://api/me/live-cheers");
+  expect(init?.method).toBe("PUT");
+  expect(JSON.parse(String(init?.body))).toEqual({ muted: true });
 });

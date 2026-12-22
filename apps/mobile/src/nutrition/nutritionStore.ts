@@ -6,6 +6,7 @@ import { targetOf } from "./ownTarget";
 import { isEmptyPlan, planFrom, type WeekPlan } from "./plan";
 import { keptDocument } from "../storage/keptValue";
 import { type Purpose, purposeOf } from "./targetEstimate";
+import { type DayKinds, dayKindsFrom, NO_DAY_KINDS } from "./trainingDay";
 
 /**
  * Where «Nutrition» is kept (TASK-489, ADR-0397): only on this phone (the
@@ -41,6 +42,12 @@ export type NutritionSettings = {
    * number», not a number they wrote (part K1): only then a new weigh-in
    * offers to work it out again. False in a file from before K1. */
   targetFromEstimate: boolean;
+  /** «On training days» (TASK-647), the user's second number; null with
+   * none, and always with no `target`. MuW never works it out. */
+  trainingTarget: number | null;
+  /** The days the user marked as training or rest days by hand
+   * (trainingDay.ts); none in a file from before TASK-647. */
+  dayKinds: DayKinds;
   /** The energy the user corrected by hand (energyEdits.ts). */
   edits: EnergyEdits;
   /** The invitation at the end of an activity (part I). */
@@ -73,6 +80,8 @@ export const NO_SETTINGS: NutritionSettings = {
   noticeSeen: false,
   target: null,
   targetFromEstimate: false,
+  trainingTarget: null,
+  dayKinds: NO_DAY_KINDS,
   edits: NO_EDITS,
   invite: NO_INVITE,
   purpose: null,
@@ -89,6 +98,8 @@ export function settingsFrom(data: unknown): NutritionSettings {
     noticeSeen: raw.noticeSeen === true,
     target,
     targetFromEstimate: target !== null && raw.targetFromEstimate === true,
+    trainingTarget: target === null ? null : targetOf(raw.trainingTarget),
+    dayKinds: dayKindsFrom(raw.dayKinds),
     edits: energyEditsFrom(raw.edits),
     invite: inviteFrom(raw.invite),
     purpose: purposeOf(raw.purpose),

@@ -68,3 +68,19 @@ test("a food is found by its name in the language of the app", () => {
   expect(searchFoods(foodTableIn("fr"), "pates cuites")[0].name).toBe("Pâtes, cuites");
   expect(searchFoods(foodTableIn("es"), "platano")[0].name).toBe("Plátano");
 });
+
+test("a «Quick add» keeps the name written, and with none is «Quick add» (TASK-629)", () => {
+  const quick: Food = {
+    key: "quick:",
+    name: "",
+    kcalPer100g: 500,
+    proteinPer100g: null,
+    carbsPer100g: null,
+    fatPer100g: null,
+    source: "quick",
+  };
+  expect(foodNameIn(quick, "en")).toBe("Quick add");
+  expect(foodNameIn({ ...quick, key: "quick:pizza", name: "Pizza" }, "it")).toBe(
+    "Pizza",
+  );
+});

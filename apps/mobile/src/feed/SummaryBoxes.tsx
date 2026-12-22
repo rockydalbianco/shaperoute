@@ -1,8 +1,10 @@
 import { StyleSheet, Text, View } from "react-native";
 
+import { BLACK_YELLOW_ON } from "../theme/blackYellow";
 import { color, font, fontSize, fontWeight, radius, space } from "../theme/tokens";
 import { tintOver } from "../ui/tint";
 import type { PostRow } from "./postSections";
+import { SummaryStats } from "./SummaryStats";
 
 /**
  * The summary of a post in the card of «Feed» (TASK-410 part F), in a row:
@@ -12,6 +14,10 @@ import type { PostRow } from "./postSections";
  * post's page; the rest of the post stays a neutral card.
  */
 export function SummaryBoxes({ rows }: { rows: readonly PostRow[] }) {
+  // The black-and-yellow look has its own (TASK-666 part C1, ADR-0485).
+  if (BLACK_YELLOW_ON) {
+    return <SummaryStats rows={rows} />;
+  }
   if (rows.length === 0) {
     return null;
   }

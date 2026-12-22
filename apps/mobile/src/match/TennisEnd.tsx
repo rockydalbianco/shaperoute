@@ -14,6 +14,7 @@ import {
 } from "../theme/tokens";
 import { runDistanceLabel } from "../units/format";
 import { RESULT_LABELS, Step } from "./MatchEnd";
+import { CourtWhere } from "./CourtHeat";
 import { useTennisUnderWay } from "./TennisLive";
 import {
   endTennis,
@@ -53,6 +54,10 @@ type Props = {
   onResume?: () => void;
   onDone?: () => void;
   now?: () => number;
+  /** The API's answers, in the tests. */
+  fetchFn?: typeof fetch;
+  /** The court matches on (courtOn.ts); the tests give it. */
+  courtsOn?: boolean;
 };
 
 /** The rows of sets at the end: those there are, and one empty after a set
@@ -64,7 +69,15 @@ export function setRowsOf(match: TennisUnderWay): number {
   return Math.min(sets.length + more, maxSetsOf(match.sport));
 }
 
-export function TennisEnd({ sport, run, onResume, onDone, now = Date.now }: Props) {
+export function TennisEnd({
+  sport,
+  run,
+  onResume,
+  onDone,
+  now = Date.now,
+  fetchFn,
+  courtsOn,
+}: Props) {
   const { track } = run;
   const numbers = useRunNumbers(track, false, undefined, undefined, sport);
   const [match, update] = useTennisUnderWay(sport, track, now);
@@ -81,6 +94,15 @@ export function TennisEnd({ sport, run, onResume, onDone, now = Date.now }: Prop
   return (
     <View style={styles.finish} testID="tennis-end">
       <TennisFinal match={match} update={update} />
+      <CourtWhere
+        sport={sport}
+        match={match}
+        update={update}
+        fixes={track.fixes}
+        periods={match.sets}
+        fetchFn={fetchFn}
+        on={courtsOn}
+      />
       <View style={styles.tiles}>
         <Tile
           label={t("Distance")}

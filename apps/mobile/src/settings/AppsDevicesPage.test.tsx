@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react-native";
 
 import type { HealthRoutes } from "../health/workoutRoutes";
 import type { PickFile } from "../imports/pickActivityFile";
@@ -122,4 +128,63 @@ test("with Strava on the API: a title as the others', and its rows in a card", a
   // In a card StravaSetting has no label of its own.
   expect(screen.queryByText("STRAVA")).toBeNull();
   expect(screen.getByTestId("apps-devices-strava")).toBeOnTheScreen();
+});
+
+// The two steps «Strava → Apple Health» (TASK-607, texts of 2026-12-22).
+const STEPS_TITLE = "Bring your Strava activities to MuW";
+const STEP_1 = "1. In Strava, turn on Apple Health in the settings.";
+const STEP_2 = "2. In MuW, open «Add past activity», then «From Apple Health».";
+
+function withStrava(props: Partial<AppsDevicesPageProps>) {
+  const strava: StravaState = {
+    status: { available: true, connected: false, athlete: null },
+    busy: null,
+    problem: null,
+    ensure: () => {},
+    connect: () => {},
+    disconnect: () => {},
+    activityOf: async () => null,
+    send: async () => null,
+  };
+  return render(
+    <StravaContext.Provider value={strava}>
+      <AppsDevicesPage
+        visible
+        onClose={() => {}}
+        ios
+        available
+        routes={null}
+        {...props}
+      />
+    </StravaContext.Provider>,
+  );
+}
+
+test("on an iPhone with «From Apple Health»: the two steps under Strava's rows, nowhere else", async () => {
+  await withStrava({ routes: reader() });
+  const strava = within(screen.getByTestId("apps-devices-strava"));
+  expect(strava.getByText(STEPS_TITLE)).toBeOnTheScreen();
+  expect(strava.getByText(STEP_1)).toBeOnTheScreen();
+  expect(strava.getByText(STEP_2)).toBeOnTheScreen();
+  for (const id of ["apps-devices-health", "apps-devices-watch", "apps-devices-file"]) {
+    expect(within(screen.getByTestId(id)).queryByText(STEPS_TITLE)).toBeNull();
+  }
+  expect(screen.getAllByText(STEPS_TITLE)).toHaveLength(1);
+});
+
+test("on Android: Strava's rows without the two steps", async () => {
+  await withStrava({ ios: false, routes: reader() });
+  expect(screen.getByTestId("apps-devices-strava")).toBeOnTheScreen();
+  expect(screen.queryByTestId("apps-devices-strava-health")).toBeNull();
+  expect(screen.queryByText(STEP_1)).toBeNull();
+});
+
+test("without «From Apple Health» the two steps are not there: step 2 would name a missing button", async () => {
+  await withStrava({ routes: null });
+  expect(screen.queryByTestId("apps-devices-strava-health")).toBeNull();
+});
+
+test("without Strava on the API: no steps", async () => {
+  await show({ routes: reader() });
+  expect(screen.queryByText(STEPS_TITLE)).toBeNull();
 });

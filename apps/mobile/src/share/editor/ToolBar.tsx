@@ -40,6 +40,9 @@ type Props = {
   /** What the switches are: the title on or off. */
   on: Partial<Record<ShareTool, boolean>>;
   onPress: (tool: ShareTool) => void;
+  /** A tool's name where it is not its usual one, written and read out:
+   * «Add photo» on a Story without a photo (TASK-669 part A2). */
+  names?: Partial<Record<ShareTool, string>>;
 };
 
 /**
@@ -48,18 +51,19 @@ type Props = {
  * in the text's colour on a raised round, the others dimmer. Not in the
  * yellow, which is the route's (tokens: `accent`).
  */
-export function ToolBar({ tools, open, on, onPress }: Props) {
+export function ToolBar({ tools, open, on, onPress, names }: Props) {
   return (
     <View style={styles.row} testID="share-tools">
       {tools.map((tool) => {
         const lit = isSwitch(tool) ? on[tool] === true : open === tool;
+        const name = names?.[tool] ?? toolName(tool);
         return (
           <Pressable
             key={tool}
             style={styles.tool}
             onPress={() => onPress(tool)}
             accessibilityRole={isSwitch(tool) ? "switch" : "button"}
-            accessibilityLabel={toolName(tool)}
+            accessibilityLabel={name}
             accessibilityState={
               isSwitch(tool) ? { checked: lit } : { expanded: open === tool }
             }
@@ -73,7 +77,7 @@ export function ToolBar({ tools, open, on, onPress }: Props) {
               />
             </View>
             <Text style={[styles.name, lit && styles.nameOn]} numberOfLines={1}>
-              {toolName(tool)}
+              {name}
             </Text>
           </Pressable>
         );

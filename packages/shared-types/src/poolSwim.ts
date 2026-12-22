@@ -37,7 +37,19 @@ export interface PoolSwimRequest {
   heart_max_bpm?: number;
   /** «Show heart rate»: whether others see it; true when left out. */
   heart_shown?: boolean;
+  /** "file" for a swim another app or a watch saved in Apple Health
+   * (TASK-672, ADR-0489, fixtures/pool-swim-health.json): no pauses, ended
+   * before now; the pool is Health's or the one written in the import
+   * form, the lengths its metres over the pool. Absent for one recorded
+   * with MuW. Only to an API with TASK-672 part S: an older one answers
+   * 422. */
+  source?: PoolSwimSource;
 }
+
+/** Where a swim in a pool comes from (TASK-672): recorded with MuW, or one
+ * of another app added from Apple Health. */
+export const POOL_SWIM_SOURCES = ["muw", "file"] as const;
+export type PoolSwimSource = (typeof POOL_SWIM_SOURCES)[number];
 
 /** The swim as saved: 201 the first time, then 200 with it unchanged.
  * `duration_s` is the API's, from start to end without the pauses;

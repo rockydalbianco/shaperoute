@@ -63,25 +63,24 @@ function send(fetchFn: jest.Mock, nowMs: number = NOW, on: boolean = ON) {
   return sendWaitingCourtMatches(API, "token", OWNER, { fetchFn }, nowMs, on);
 }
 
-test("the switch is off", () => {
-  expect(COURT_MATCHES_ON).toBe(false);
+test("the switch is on since part K (2026-12-17)", () => {
+  expect(COURT_MATCHES_ON).toBe(true);
 });
 
 test("off, nothing is kept at «Save» and nothing is sent", async () => {
   const under = basketWhistle(newBasket(NOW), NOW + MIN);
   saveCourtMatch(under);
   const track = [{ time_ms: NOW }, { time_ms: NOW + 40 * MIN }];
-  // As activitiesDoor.ts calls them: without the last argument.
-  expect(keepCourtMatchOfRun(OWNER, "a", "basketball", track, NOW + 41 * MIN)).toBe(
-    false,
-  );
+  expect(
+    keepCourtMatchOfRun(OWNER, "a", "basketball", track, NOW + 41 * MIN, false),
+  ).toBe(false);
   expect(loadCourtOutbox()).toEqual([]);
   expect(loadCourtMatch()).toEqual(under);
   keepCourtMatchFor(OWNER, "a", body, NOW);
   const fetchFn = answers();
-  expect(await sendWaitingCourtMatches(API, "token", OWNER, { fetchFn }, NOW)).toBe(
-    "done",
-  );
+  expect(
+    await sendWaitingCourtMatches(API, "token", OWNER, { fetchFn }, NOW, false),
+  ).toBe("done");
   expect(fetchFn).not.toHaveBeenCalled();
   expect(keys()).toEqual(["7:a"]);
 });

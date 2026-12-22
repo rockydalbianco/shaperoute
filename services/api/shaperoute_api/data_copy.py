@@ -132,6 +132,7 @@ USER_COLUMNS: Mapping[tuple[str, str], Own] = {
     ("group_run_attended_asked", "user_id"): "own",
     ("group_run_attended_no", "user_id"): "own",
     ("group_run_going", "user_id"): "own",
+    ("group_run_invites", "user_id"): "own",
     ("group_run_rides", "user_id"): "own",
     ("group_run_series", "owner_id"): "own",
     ("group_runs", "owner_id"): "own",

@@ -46,3 +46,24 @@ test("one touch gives the portion with the grams of the last time", async () => 
   await fireEvent.press(screen.getByTestId("add-food-recent-usda-2"));
   expect(onPortion).toHaveBeenCalledWith({ food: BANANA, grams: 120 });
 });
+
+test("a «Quick add» shows its name and calories, no grams (TASK-629)", async () => {
+  const pizza: Food = {
+    ...BANANA,
+    key: "quick:pizza",
+    name: "Pizza",
+    kcalPer100g: 850,
+    source: "quick",
+  };
+  await render(
+    <RecentFoods
+      portions={[{ food: pizza, grams: 100 }]}
+      language="en"
+      onPortion={jest.fn()}
+    />,
+  );
+  expect(screen.getByTestId("add-food-recent-quick:pizza")).toHaveTextContent(
+    "Pizza850 kcal",
+  );
+  expect(screen.getByLabelText("Add Pizza, 850 kcal")).toBeOnTheScreen();
+});

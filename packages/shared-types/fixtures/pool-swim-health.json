@@ -1,0 +1,9 @@
+{
+  "started_at": "2026-11-05T07:00:00Z",
+  "ended_at": "2026-11-05T07:42:00Z",
+  "pool_length_m": 25,
+  "lengths": 60,
+  "source": "file",
+  "heart_avg_bpm": 142,
+  "heart_max_bpm": 171
+}

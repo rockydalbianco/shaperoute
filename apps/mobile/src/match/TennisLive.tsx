@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { t, tLater } from "../i18n";
+import { t } from "../i18n";
 import type { Track } from "../navigation/trackRecorder";
 import {
   color,
@@ -14,6 +14,7 @@ import {
 import { rememberNames } from "./matchNames";
 import { rememberTennisChoices } from "./tennisChoices";
 import {
+  isTieBreak,
   newTennis,
   playedSets,
   resumeTennis,
@@ -22,19 +23,26 @@ import {
   tennisBelongsToRun,
   tennisCanAdd,
   tennisCountOf,
-  tennisGame,
   tennisPhaseOf,
-  type TennisSide,
+  tennisPoint,
   type TennisSport,
   tennisTap,
   type TennisUnderWay,
+  type TennisSetup,
   tennisUndoLast,
   withTennisSetup,
 } from "./tennisState";
 import { TennisStart } from "./TennisStart";
 import { loadTennisMatch, saveTennisMatch } from "./tennisStore";
 import { useWatchTennis } from "../watch/useWatchLiveMatch";
-import { setText, TENNIS_LABELS, TENNIS_SIGNS, tennisTapText } from "./tennisText";
+import {
+  pointText,
+  setText,
+  SIDE_LABELS,
+  TENNIS_LABELS,
+  TENNIS_SIGNS,
+  tennisTapText,
+} from "./tennisText";
 import { startCourtIndoor } from "./useCourtIndoor";
 
 /**
@@ -42,8 +50,9 @@ import { startCourtIndoor } from "./useCourtIndoor";
  * 0 choice 1 bis, the user's choice of 2026-12-12), over the numbers of the
  * recording, as basketball's (BasketLive): first the sheet before the
  * match, then the set with its games, two big buttons «Us» and «Them» (one
- * game each touch; the set closes on its own at 6 with two ahead or at 7),
- * the four taps, and «Undo» for the last game or tap. Kept in a file at
+ * point each touch, 15, 30, 40 and the game, part N; game and set close on
+ * their own, with the tie-break at 6-6), the four taps, and «Undo» for the
+ * last point or tap. Kept in a file at
  * each change (tennisStore.ts): an app closed in the middle finds it again.
  */
 
@@ -93,6 +102,28 @@ export function useTennisUnderWay(
   return [match, update];
 }
 
+/** «Done» on the sheet before the match: its names and choices are kept for
+ * the next one, and the match begins, or goes on indoors. */
+export function tennisDone(
+  match: TennisUnderWay,
+  update: Update,
+  now: () => number,
+): (setup: TennisSetup, indoors: boolean) => void {
+  return (setup, indoors) => {
+    rememberNames(setup.team, setup.opponent);
+    rememberTennisChoices({ format: setup.format, side: setup.side });
+    if (indoors) {
+      // Indoors (part D1b-A): the match goes on without the GPS, over
+      // the app (IndoorMatchHost); the recording just started is let
+      // go (App.tsx, useIndoorHandover) and so is this file's match.
+      saveTennisMatch(null);
+      startCourtIndoor(withTennisSetup(match, setup, now()), now());
+      return;
+    }
+    update((before) => withTennisSetup(before, setup, now()));
+  };
+}
+
 type Props = { sport: TennisSport; track: Track; now?: () => number };
 
 export function TennisLive({ sport, track, now = Date.now }: Props) {
@@ -100,34 +131,12 @@ export function TennisLive({ sport, track, now = Date.now }: Props) {
   // The buttons on the wrist (TASK-552 part F1c).
   useWatchTennis(match, update);
   if (!match.set) {
-    return (
-      <TennisStart
-        sport={sport}
-        onDone={(setup, indoors) => {
-          rememberNames(setup.team, setup.opponent);
-          rememberTennisChoices({ format: setup.format, side: setup.side });
-          if (indoors) {
-            // Indoors (part D1b-A): the match goes on without the GPS, over
-            // the app (IndoorMatchHost); the recording just started is let
-            // go (App.tsx, useIndoorHandover) and so is this file's match.
-            saveTennisMatch(null);
-            startCourtIndoor(withTennisSetup(match, setup, now()), now());
-            return;
-          }
-          update((before) => withTennisSetup(before, setup, now()));
-        }}
-      />
-    );
+    return <TennisStart sport={sport} onDone={tennisDone(match, update, now)} />;
   }
   return <TennisBoard match={match} update={update} now={now} />;
 }
 
-const SIDE_LABELS: Record<TennisSide, string> = {
-  us: tLater("Us"),
-  them: tLater("Them"),
-};
-
-/** The set, the two game buttons and the four taps of a match set. */
+/** The set and its games, the two point buttons and the four taps of a match set. */
 export function TennisBoard({
   match,
   update,
@@ -144,10 +153,18 @@ export function TennisBoard({
     current === null || current.fromMs === null
       ? null
       : Math.floor(Math.max(0, now() - current.fromMs) / 60_000) + 1;
-  const before = playedSets(match).filter((one) => one !== current);
+  // The sets played and the games of the one on, «6-4 3-2».
+  const games =
+    current === null
+      ? []
+      : [...playedSets(match).filter((one) => one !== current), current];
   const status =
     phase.kind === "set"
-      ? `${setText(phase.number)}${minute === null ? "" : ` · ${minute}'`}`
+      ? [
+          setText(phase.number),
+          ...(isTieBreak(match) ? [t("Tie-break")] : []),
+          ...(minute === null ? [] : [`${minute}'`]),
+        ].join(" · ")
       : setsLine(playedSets(match));
   const step = match.steps[match.steps.length - 1];
   const lastTap = [...match.events].reverse().find((event) => event.atMs !== null);
@@ -164,28 +181,30 @@ export function TennisBoard({
       <Text style={styles.status} testID="tennis-status">
         {status}
       </Text>
-      {phase.kind === "set" && before.length > 0 && (
+      {games.length > 0 && (
         <Text style={styles.sets} testID="tennis-sets">
-          {setsLine(before)}
+          {setsLine(games)}
         </Text>
       )}
-      <View style={styles.games}>
+      <View style={styles.sides}>
         {(["us", "them"] as const).map((side) => {
           const label = t(SIDE_LABELS[side]);
-          const games = current === null ? null : current[side];
+          const points = current === null ? null : pointText(match, side);
           return (
             <Pressable
               key={side}
-              style={[styles.game, current === null && styles.off]}
+              style={[styles.side, current === null && styles.off]}
               disabled={current === null}
               accessibilityRole="button"
-              accessibilityLabel={games === null ? label : `${label}: ${games}`}
+              accessibilityLabel={points === null ? label : `${label}: ${points}`}
               accessibilityState={{ disabled: current === null }}
-              onPress={() => update((was) => tennisGame(was, side, now()))}
-              testID={`tennis-game-${side}`}
+              onPress={() => update((was) => tennisPoint(was, side, now()))}
+              testID={`tennis-point-${side}`}
             >
-              <Text style={styles.gameText}>{label}</Text>
-              <Text style={styles.gameCount}>{games ?? "–"}</Text>
+              <Text style={styles.sideText}>{label}</Text>
+              <Text style={styles.points} numberOfLines={1} adjustsFontSizeToFit>
+                {points ?? "–"}
+              </Text>
             </Pressable>
           );
         })}
@@ -253,32 +272,36 @@ const styles = StyleSheet.create({
     fontWeight: fontWeight.semibold,
   },
   sets: {
-    color: color.textMuted,
-    fontSize: fontSize.small,
+    color: color.text,
+    fontSize: fontSize.heading,
+    fontWeight: fontWeight.bold,
+    fontVariant: ["tabular-nums"],
   },
-  // The two game buttons, the biggest: one touch a game.
-  games: {
+  // The two point buttons, the biggest: one touch a point.
+  sides: {
     flexDirection: "row",
     gap: space.sm,
   },
-  game: {
+  side: {
     flex: 1,
     minHeight: MIN_TAP_SIZE * 2,
     alignItems: "center",
     justifyContent: "center",
     gap: space.xs,
+    paddingHorizontal: space.sm,
     borderRadius: radius.md,
     backgroundColor: color.accent,
   },
-  gameText: {
+  sideText: {
     color: color.onAccent,
     fontSize: fontSize.body,
     fontWeight: fontWeight.semibold,
   },
-  gameCount: {
+  points: {
     color: color.onAccent,
     fontSize: fontSize.display,
     fontWeight: fontWeight.bold,
+    fontVariant: ["tabular-nums"],
   },
   // Two rows of two, big enough for a hand that plays.
   taps: {

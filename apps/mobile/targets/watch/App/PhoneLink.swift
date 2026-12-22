@@ -59,6 +59,28 @@ final class PhoneLink: NSObject, WCSessionDelegate {
         }
     }
 
+    /// A tap of the match or its «Undo» (TASK-552 part F): now when the
+    /// phone is near, else with transferUserInfo, which WatchConnectivity
+    /// hands over in order as soon as it can (the user's choice of
+    /// 2026-12-16: the taps wait for the phone, with their minute).
+    func sendMatch(_ message: WatchMessage) {
+        guard WCSession.isSupported() else {
+            return
+        }
+        let session = WCSession.default
+        guard session.activationState == .activated else {
+            return
+        }
+        let fields = message.encoded()
+        if session.isReachable {
+            session.sendMessage(fields, replyHandler: nil) { _ in
+                session.transferUserInfo(fields)
+            }
+        } else {
+            session.transferUserInfo(fields)
+        }
+    }
+
     /// A finished workout, as a file (part B3c): WatchConnectivity keeps it
     /// until the phone takes it, also when it is away now. The file is
     /// named by its start; the metadata says what it is. It waits in the

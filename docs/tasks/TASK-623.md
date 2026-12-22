@@ -1,6 +1,6 @@
 # TASK-623 — Il bilanciere: dischi per lato e serie di riscaldamento
 
-**Stato**: A in main e accesa (#2367 44d9fb80, accensione #2372 297bc5b4, sì dell'utente 2026-12-21); restano OTA e prova sul telefono. B divisa in B1–B3 (sotto), B1 dopo #2397 (613 A) in `main`
+**Stato**: A in main, accesa e pubblicata (OTA 47), resta la prova sul telefono; B1 in main (#2406 d1c75b53, ADR-0484, migrazione 0132), aspetta il passo 54 del server; B2 (app) dopo TASK-613 C; poi B3 accensione
 **Fase**: 0 documenti · A app (solo JS, OTA, spenta) · B contratto + server
 **Branch**: documenti su `docs/TASK-623-part-0`; A su
 `feat/TASK-623-a-plates-per-side` · numero dal Coordinatore (fork 7),
@@ -170,3 +170,28 @@ ADR (contratto `GymSet.warmup`, chi la salta).
   in `gym.ts`). Piano della parte B scritto sopra; chiesti al Coordinatore
   numero ADR e migrazione per B1. Dove si riparte: B1 da `main` quando
   #2397 è dentro, con la lista approvata.
+- 2026-12-22 — ADR-0484 e migrazione 0132 dal Coordinatore, lista di B1
+  approvata (più `gym_leaderboard.py`). B1 = #2406 «pronta» 8ec0a6a6:
+  `warmup` su `GymSet`, colonna `gym_sets.warmup`, fuori da punti e record
+  della cronologia, livelli e classifica; risposte identiche senza.
+  OTA 47 ha portato «Per side» (parte A): resta la prova sul telefono.
+  Dove si riparte: dopo #2406 in `main`, passo sul server (54) col sì
+  dell'utente al Coordinatore; B2 nell'ordine su `WorkoutScreen.tsx` /
+  `workout.ts`: 633 A → 613 C → 623 B2 → 630 B.
+- 2026-12-23 — B1 = #2406 in `main` (d1c75b53). Sessione chiusa col sì
+  dell'utente: di TASK-613 è in `main` solo la parte A (#2397), quindi B2
+  non può partire.
+
+## Dove si riparte
+
+1. **Passo 54 del server** (migrazione 0132): lo fa il Coordinatore col sì
+   dell'utente. B2 non si accende prima: un server di prima risponde `422`
+   a un'app che manda `warmup`.
+2. **B2, app spenta**, in una sessione nuova da `origin/main`, quando
+   TASK-613 C è in `main` e il Coordinatore dà il turno su
+   `WorkoutScreen.tsx` / `workout.ts` (ordine: 613 C → 623 B2 → 630 B).
+   Lista dei file al Coordinatore prima del codice: bozza in «Piano della
+   parte B». Testi T7–T9 già approvati, i18n al turno. Volume, Coach e
+   riepilogo del post si contano sul telefono: tocca a B2 farli saltare.
+3. **B3, accensione**: foto o prova dell'utente, il suo sì, poi OTA.
+4. **Prova sul telefono di «Per side»** (parte A): la fa l'utente.

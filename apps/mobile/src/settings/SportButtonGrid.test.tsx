@@ -220,11 +220,12 @@ test("on a common phone the sports' rows fit the panel; what does not, scrolls",
   // where the user keeps it (TASK-531 part B4, «Sì, lì va bene»), is the one
   // that scrolls; with the families' titles and «Food» the panel scrolled
   // there already.
+  // Since TASK-552 part K a store build has five field sports too (golf
+  // stays «Soon» in a try-out build only): two rows of «On the field» more,
+  // which scroll as the last one did.
   const store = rowsOf(shownSports(ALL_SPORTS, true));
-  expect(store).toBe(9);
-  expect((store - 1) * row).toBeLessThan(max);
-  // A try-out build shows the six field sports too, «Soon» (TASK-552 part
-  // B1): two rows of «On the field» more, which scroll as the last one did.
+  expect(store).toBe(11);
+  expect(8 * row).toBeLessThan(max);
   const rows = rowsOf(SPORTS);
   expect(rows).toBe(11);
   expect(

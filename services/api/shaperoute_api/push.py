@@ -311,8 +311,8 @@ class PushEvent:
     # cheer, `number` the others summed with it, `key` its id.
     live_share_id: UUID | None = None
     # What a private message carries (TASK-333): "photo", "video",
-    # "drawing", "post" (TASK-455) or "live" (TASK-468); its text, if any,
-    # is `text`.
+    # "drawing", "post" (TASK-455), "live" (TASK-468) or "outing" (TASK-592
+    # part E4); its text, if any, is `text`.
     attachment: str | None = None
     # An item of gear past its limit (TASK-486 part G): the app opens it;
     # its name is `text`, `key` its id and its limit.
@@ -696,6 +696,16 @@ TEXTS: dict[str, dict[str, str]] = {
         "it": "{name} ti condivide un'attività dal vivo",
         "es": "{name} comparte contigo una actividad en directo",
         "fr": "{name} partage une activité en direct avec toi",
+    },
+    # «Invite» (TASK-592 part E4, ADR-0456; the five texts approved by the
+    # user on 2026-12-22): who invites, never the place, the day or the
+    # title, which a locked phone would show.
+    "message_outing": {
+        "en": "{name} invites you on an outing",
+        "de": "{name} lädt dich zu einem Ausflug ein",
+        "it": "{name} ti invita a un'uscita",
+        "es": "{name} te invita a una salida",
+        "fr": "{name} t'invite à une sortie",
     },
     # An item of gear past the limit its owner set (TASK-486 part G): to the
     # owner only, in the bell. No number: the limit is in the owner's units.

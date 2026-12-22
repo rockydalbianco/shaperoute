@@ -1,11 +1,12 @@
 import type { LiveMapAudience, LiveMapPref } from "@shaperoute/shared-types";
 import { LIVE_MAP_AUDIENCES } from "@shaperoute/shared-types";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Alert, StyleSheet, Text, View } from "react-native";
 
 import { accountProblem, sessionEnded } from "../account/messages";
 import type { Account } from "../account/useAccount";
 import { apiUrl } from "../api/apiUrl";
+import { CheersMuteSetting } from "../cheers/CheersMuteSetting";
 import { t, tLater } from "../i18n";
 import { fetchLiveMapPref, saveLiveMapPref } from "../liveMap/liveMapApi";
 import { LIVE_MAP_ON } from "../liveMap/liveMapOn";
@@ -49,6 +50,9 @@ type Props = {
   api?: { baseUrl: string | null; fetchFn?: typeof fetch; key?: string | null };
   /** The choices in sight from the start: on the map's own panel. */
   opened?: boolean;
+  /** «Mute cheers» under the choices (TASK-592 part E2): LIVE_MAP_ON; the
+   * tests turn it on. */
+  cheers?: boolean;
 };
 
 /**
@@ -65,6 +69,7 @@ export function LiveMapSetting({
   enabled = LIVE_MAP_ON,
   api = { baseUrl: apiUrl() },
   opened = false,
+  cheers = LIVE_MAP_ON,
 }: Props) {
   const group = useSettingsGroup();
   const { baseUrl, fetchFn, key } = api;
@@ -77,6 +82,11 @@ export function LiveMapSetting({
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const asked = token ?? "";
+  const cheersApi = useMemo(
+    () =>
+      token === null || baseUrl === null ? null : { baseUrl, token, fetchFn, key },
+    [baseUrl, fetchFn, key, token],
+  );
 
   useEffect(() => {
     if (!enabled || token === null || baseUrl === null) {
@@ -190,6 +200,13 @@ export function LiveMapSetting({
               );
             })}
           </View>
+        )}
+        {/* Out of the radio group: a switch of its own. */}
+        {open && cheers && cheersApi !== null && (
+          <>
+            <Hairline style={styles.inset} />
+            <CheersMuteSetting api={cheersApi} onSessionEnded={onSessionEnded} />
+          </>
         )}
       </View>
       {problem !== null && <Text style={styles.problem}>{problem}</Text>}

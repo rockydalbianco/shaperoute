@@ -1,7 +1,7 @@
 import { Image, type ImageSourcePropType, StyleSheet } from "react-native";
 
 import { TAB_ICON_SIZE, useTabIconBright } from "../tabs/TabBar";
-import { color } from "../theme/tokens";
+import { useTabSign } from "../tabs/tabLook";
 
 /**
  * The icons of the training mode's tabs (TASK-490 part A, ADR-0398), at the
@@ -38,15 +38,14 @@ export function TrainingTabIcon({
   selected: boolean;
 }) {
   const icon = TRAINING_TAB_ICONS[name];
-  const bright = useTabIconBright();
+  // Its colour on screen is its bar's to say: the dark that reads on the
+  // yellow capsule of the black-and-yellow look (TASK-666 part F2).
+  const sign = useTabSign(selected, useTabIconBright());
   return (
     <Image
       testID={`training-tab-${name}-${selected ? "on" : "off"}`}
       source={selected ? icon.on : icon.off}
-      style={[
-        styles.icon,
-        { tintColor: selected || bright ? color.text : color.textFaint },
-      ]}
+      style={[styles.icon, { tintColor: sign }]}
     />
   );
 }

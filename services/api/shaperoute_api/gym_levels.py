@@ -76,7 +76,8 @@ def _measured_sql(where: str) -> str:
         " AND r.source = 'muw'"
         f" JOIN {_CATALOG_SQL} ON c.exercise = s.exercise AND c.kind = s.kind"
         f" CROSS JOIN LATERAL (SELECT {_VALUE_SQL} AS value) v"
-        f" WHERE v.value > 0 AND v.value <= c.cap AND {where}"
+        # A warm-up set (TASK-623 part B, ADR-0484) reaches no level.
+        f" WHERE v.value > 0 AND v.value <= c.cap AND NOT s.warmup AND {where}"
     )
 
 

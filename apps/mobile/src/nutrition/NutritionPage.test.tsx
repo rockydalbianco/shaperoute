@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 
 import { saveLanguageChoice } from "../i18n/language";
+import { DIARY_CSV_ON } from "./diaryCsvOn";
 import { FOOD_TABLE_SOURCE } from "./foodTable";
 import { NutritionPage } from "./NutritionPage";
 import { loadSettings } from "./nutritionStore";
@@ -157,6 +158,16 @@ test("the page has three views, the diary first", async () => {
   expect(
     screen.getByText("Estimates only. MuW does not provide diets or medical advice."),
   ).toBeOnTheScreen();
+});
+
+test("with its switch off, the page has no «Send to my dietitian»", async () => {
+  // TASK-648 part A: off until the user's yes (DiarySendSheet.test.tsx
+  // tries the sheet itself).
+  expect(DIARY_CSV_ON).toBe(false);
+  await render(<NutritionPage today="2026-11-23" />);
+  await enter();
+  expect(screen.queryByTestId("nutrition-send-dietitian")).toBeNull();
+  expect(screen.queryByTestId("diary-send-sheet")).toBeNull();
 });
 
 test("«How we calculate» says where the numbers come from", async () => {

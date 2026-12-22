@@ -6,6 +6,7 @@ import { minutesText } from "../units/duration";
 import { distanceLabel } from "../units/format";
 import type { Units } from "../units/units";
 import type { Sums } from "./logbook";
+import type { BeforeMuw } from "./logbookBefore";
 import type { LogbookView } from "./useLogbook";
 
 /** The words and the column of the logbook's sums (TASK-617), shared by the
@@ -42,6 +43,24 @@ export function partialLine(view: Pick<LogbookView, "partialOf">): string | null
         "Partial: your first {count} activities only",
         "Partial: your first {count} activities only",
       );
+}
+
+/** «incl. 340 flights · 212 h 00 min before MuW» under «In total»
+ * (TASK-645, the user's answer 2 of 2026-12-22): what the pilot wrote is
+ * always said, never mixed in silently. */
+export function beforeLine(before: BeforeMuw): string {
+  return tPlural(
+    before.flights,
+    "incl. {count} flight · {hours} before MuW",
+    "incl. {count} flights · {hours} before MuW",
+    { hours: hoursText(before.durationS) },
+  );
+}
+
+/** «340 flights · 212 h 00 min»: what the pilot wrote, in the page's
+ * «Before MuW». */
+export function beforeSumsLine(before: BeforeMuw): string {
+  return `${flightsText(before.flights)} · ${hoursText(before.durationS)}`;
 }
 
 /** One of the two columns: «This year», «In total». */

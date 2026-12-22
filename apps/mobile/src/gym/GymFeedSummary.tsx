@@ -1,7 +1,6 @@
 import type { GymExercises, GymSet } from "@shaperoute/shared-types";
 import { StyleSheet, Text, View } from "react-native";
 
-import { gymLevelsOf } from "../api/gym";
 import { weightLabel } from "../body/bodyUnits";
 import { t } from "../i18n";
 import type { Language } from "../i18n/languages";
@@ -9,11 +8,8 @@ import { durationLabel } from "../screens/FinishScreen";
 import { GYM } from "../sports/gym";
 import { color, font, fontSize, fontWeight, radius, space } from "../theme/tokens";
 import { useUnits } from "../units/useUnits";
-import { exerciseName } from "./catalog";
 import { ExerciseFigureBox } from "./ExerciseFigureBox";
 import { rowsOf, setLabel } from "./ExerciseList";
-import { figureLabel } from "./figures";
-import { levelValue } from "./levelValue";
 import { MuscleMap } from "./MuscleMap";
 import { workedBy } from "./NextWorkout";
 
@@ -27,6 +23,22 @@ const BODY_HEIGHT = 120;
  * photo standing up shows whole (TASK-620). */
 export function gymPageHeight(width: number): number {
   return Math.round(width * 1.25);
+}
+
+/** The height of a photo's page of a workout's post: the photo's own on
+ * the page's width, whole, at most 4:5 and at least a square's three
+ * quarters; 4:5 for a photo with no size (TASK-620 part C). */
+export function gymPhotoHeight(
+  width: number,
+  photoWidth: number,
+  photoHeight: number,
+): number {
+  const tallest = gymPageHeight(width);
+  if (!(photoWidth > 0) || !(photoHeight > 0)) {
+    return tallest;
+  }
+  const own = Math.round((width * photoHeight) / photoWidth);
+  return Math.min(tallest, Math.max(Math.round(width * 0.75), own));
 }
 
 /** The kilograms moved: the weight of each set with a load by its reps
@@ -88,12 +100,12 @@ type Props = {
  * A workout at the gym in the Feed (TASK-620, ADR-0474, the user's «stile
  * Apple, deve attirare l'attenzione», 2026-12-16): the muscles it worked
  * beside its time, energy, kilograms lifted and heart rate in large
- * coloured numbers,
- * the levels it reached first on the yellow, and each exercise with its
+ * coloured numbers, and each exercise with its
  * moving figure and its sets, the best one marked; five, then «+ N more».
  * It grows with its rows: a long name goes to a new line, never cut.
  * Without its exercises (hidden, an older post, an example) its numbers
- * alone. A screen reader hears the card's words, not these.
+ * alone. The levels it reached first are not on the post (the user's
+ * choice, 2026-12-22). A screen reader hears the card's words, not these.
  */
 export function GymFeedSummary({
   width,
@@ -121,7 +133,6 @@ export function GymFeedSummary({
           })),
         );
   const lifted = liftedOf(sets);
-  const levels = gymLevelsOf(exercises?.new_levels);
   const numbers = [
     {
       key: "time",
@@ -182,19 +193,6 @@ export function GymFeedSummary({
           ))}
         </View>
       </View>
-      {levels.length > 0 && (
-        <View style={styles.levels} testID="gym-feed-levels">
-          {levels.map((level) => (
-            <Text key={level.exercise} style={styles.level}>
-              {t("New level: {figure} · {exercise} {value}", {
-                figure: figureLabel(level.level),
-                exercise: exerciseName({ exercise: level.exercise }, language),
-                value: levelValue(level, units),
-              })}
-            </Text>
-          ))}
-        </View>
-      )}
       {shown.map((row, i) => {
         const best = bestSetIndex(row.sets);
         return (
@@ -273,18 +271,6 @@ const styles = StyleSheet.create({
   },
   heart: {
     color: color.readiness.heart,
-  },
-  levels: {
-    gap: space.xs,
-    paddingHorizontal: space.md,
-    paddingVertical: space.sm,
-    borderRadius: radius.md,
-    backgroundColor: color.accent,
-  },
-  level: {
-    ...font.small,
-    fontWeight: fontWeight.semibold,
-    color: color.onAccent,
   },
   row: {
     flexDirection: "row",

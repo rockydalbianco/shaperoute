@@ -53,8 +53,8 @@ test("`sleep` is a source of a drawing and a kind an app may read, after `photos
   assert.equal(source, "sleep");
   assert.equal(reads.kinds.indexOf(SLEEP_SOURCE), reads.kinds.indexOf("photos") + 1);
   // The app says it since the sleep is on (part C), after everything of
-  // before.
-  assert.equal(reads.this_app.split(",").at(-1), SLEEP_SOURCE);
+  // before; `indoor_court` came after it (TASK-552 part K).
+  assert.deepEqual(reads.this_app.split(",").slice(-2), [SLEEP_SOURCE, "indoor_court"]);
 });
 
 test("in the Feed it is a drawing without a run that carries its night", () => {

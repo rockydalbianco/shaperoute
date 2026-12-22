@@ -15,7 +15,8 @@ import { WATCH_MATCH_ON } from "./watchMatchOn";
  * each change, and again when the watch's workout changes phase (its app
  * just opened, or its workout began); each tap and «Undo» from the wrist goes through
  * watchMatch.ts and back to the screen with `onChange`, which keeps the
- * match as the phone's buttons do. Off (`WATCH_MATCH_ON`), without a watch
+ * match as the phone's buttons do; one that changes nothing is answered
+ * with the match as it is, since the wrist has counted it already. Off (`WATCH_MATCH_ON`), without a watch
  * or without a match, nothing is sent and nothing taken.
  *
  * The taps already counted are remembered for the match on screen only:
@@ -94,7 +95,13 @@ export function useWatchMatch({
       if (result.live !== current) {
         liveRef.current = result.live;
         onChangeRef.current(result.live);
+        return;
       }
+      // Nothing changed: a tap the match does not take (a third yellow
+      // card), one already counted, an «Undo» that came after a tap of the
+      // phone. The wrist counted it at once on its own, and no change of
+      // the match will send the card: it goes back now, to put it right.
+      link.send({ type: "match", ...watchMatchCard(current), at: nowRef.current() });
     });
   }, [on, link]);
 }

@@ -22,8 +22,11 @@ import { cityName } from "../explore/recommendedRoutes";
 import { PostGear } from "../gear/PostGear";
 import { SleepCard } from "../health/SleepCard";
 import { t } from "../i18n";
+import { CourtMatchPostTile } from "../match/CourtMatchPostTile";
 import { MatchPostTile } from "../match/MatchPostTile";
 import { isMatchSport } from "../match/matchSport";
+import { isCourtMatchSport } from "../match/useActivityCourtMatch";
+import { useCourtMatchPost } from "../match/useCourtMatchPost";
 import { useMatchPost } from "../match/useMatchPost";
 import { isPoolLine } from "../pool/PoolTile";
 import { Avatar } from "../profile/Avatar";
@@ -31,20 +34,24 @@ import { useFollowsDoor } from "../social/followsDoor";
 import { activityName } from "../social/PublicParts";
 import { OverAppSlot, useModalPage, useOverAppShown } from "../screens/overAppContext";
 import { ReportMenu, taggedIn } from "../social/ReportMenu";
+import { BLACK_YELLOW_ON } from "../theme/blackYellow";
 import { color, font, fontWeight, radius, space } from "../theme/tokens";
 import { BackButton } from "../ui/BackButton";
 import { closeTopLayer } from "../ui/backLayers";
+import { Glow } from "../ui/Glow";
 import { Tap } from "../ui/Tap";
 import { useUnits } from "../units/useUnits";
 import { useEditRunDoor } from "./editRunDoor";
 import type { ShownPost } from "./feedPosts";
 import { OwnPostMenu } from "./OwnPostMenu";
 import { PostElevation } from "./PostElevation";
+import { hasPostPages, PostPagePages } from "./PostPagePages";
 import type { PostReactionsHandle } from "./PostReactions";
 import { type PostSection, postSections } from "./postSections";
 import { PostSettings } from "./PostSettings";
 import { PostSheet } from "./PostSheet";
 import { PostSplits } from "./PostSplits";
+import { POST_VIEWER_ON } from "./postViewerOn";
 import { PostWeather } from "./PostWeather";
 import { drawingHeight, RouteMap } from "./RouteMap";
 import { useDoubleTap } from "./useDoubleTap";
@@ -141,7 +148,12 @@ function Page({ post, onClose, onMap }: Props) {
   const match = useMatchPost(drawing.id, {
     on: isMatchSport(drawing.activity ?? ""),
   });
+  // Of basketball, tennis or padel, its own (TASK-552 part L).
+  const courtMatch = useCourtMatchPost(drawing.id, {
+    on: isCourtMatchSport(drawing.activity),
+  });
   const sections = postSections(post, units, undefined, stats);
+  const paged = POST_VIEWER_ON && hasPostPages(post);
   const map = (
     <RouteMap
       id={post.id}
@@ -154,6 +166,8 @@ function Page({ post, onClose, onMap }: Props) {
   );
   return (
     <View style={[styles.page, { paddingTop: insets.top }]}>
+      {/* The yellow at the top of the black-and-yellow look (TASK-666 C3). */}
+      {BLACK_YELLOW_ON && <Glow colour={color.section.feed} testID="post-glow" />}
       <View style={styles.top}>
         <BackButton onPress={onClose} testID="post-back" />
         {mine && GALLERY_ON && apiUrl !== null && state.status === "signedIn" && (
@@ -191,7 +205,20 @@ function Page({ post, onClose, onMap }: Props) {
             </Text>
           </View>
         </View>
+        {/* A post with photos: its pages to swipe, the photos and the map
+            (TASK-671 part D); the map alone otherwise, as before. */}
+        {paged && (
+          <PostPagePages
+            post={post}
+            width={width}
+            title={title}
+            map={lined ? map : null}
+            onMap={onMap}
+            onSuperLike={() => reactions.current?.superLike()}
+          />
+        )}
         {lined &&
+          !paged &&
           (onMap === undefined ? (
             // Not a button: nothing opens. Two taps are still the super like.
             <Pressable
@@ -219,6 +246,16 @@ function Page({ post, onClose, onMap }: Props) {
             width={width}
             height={drawingHeight(width)}
             match={match}
+            durationS={drawing.duration_s}
+            metres={post.route_m}
+            units={units}
+          />
+        )}
+        {courtMatch !== null && (
+          <CourtMatchPostTile
+            width={width}
+            height={drawingHeight(width)}
+            match={courtMatch}
             durationS={drawing.duration_s}
             metres={post.route_m}
             units={units}

@@ -1,8 +1,8 @@
 # TASK-610 — Le uscite di gruppo che si ripetono
 
-**Stato**: In corso · parte 0 (solo documenti) chiusa il 2026-12-16: le sei
-scelte dell'utente e i testi approvati sono scritti qui. Parte A (server) =
-#2318, armata il 2026-12-17; prossimo: la parte B (vedi «Dove si riparte»)
+**Stato**: In corso · A e B1 (server) e **B2 (app, spenta) in `main`**
+(#2420, `2f83e516`, 2026-12-22); prossimo: l'OTA, la prova sul telefono e la
+parte C (accensione), ognuna col sì dell'utente (vedi «Dove si riparte»)
 **Fase**: 5 · **Branch**: `docs/TASK-610-part-0` (spinto senza PR, nel lotto
 del Coordinatore)
 **ADR**: ADR-0473 (accettata il 2026-12-16) · numeri dal Coordinatore (fork 6, 2026-12-12)
@@ -373,6 +373,44 @@ dei giorni vengono da `Intl` nella lingua dell'app.
   it/de/fr/es con i soli testi approvati. **Ordine**: dopo 612 B su
   `GroupRunPage.tsx` e i18n: partire da main quando 612 B è entrata. Nessun
   testo nuovo senza dirlo al Coordinatore.
+
+- **B2 app in main** (#2420, `2f83e516`, 2026-12-22), `GROUP_SERIES_ON`
+  **spento** (`groupRuns/groupSeriesOn.ts`): spenta, modulo, pagina e schede
+  sono come prima e l'app non chiama `/group-run-series`. Che cosa c'è:
+  - `groupSeries.ts`: le quattro rotte lette senza fidarsi della risposta,
+    `repeatLine` («Every Tuesday · 19:00» nell'ora del telefono),
+    `mayRepeat` (admin e co-admin), i due limiti del server detti nella
+    lingua dell'app (`seriesLimit`, per confronto col messaggio inglese);
+  - `RepeatChoice.tsx`: «Repeats» e le domande «Which dates?» e «Stop
+    repeating» (un `Alert`, come «New outing»);
+  - `GroupRunForm`: «Repeats» solo a chi guida il gruppo (`me` del gruppo);
+    `mode.series` = «This and the next dates» (`PUT` alla serie);
+  - `GroupRunPage`: la riga del ritmo; «Edit» chiede «Which dates?» solo
+    con `may_change`, «Cancel» solo con `may_stop`; «This and the next
+    dates» annullato = conferma «Stop repeating» e `DELETE` con
+    `from_group_run_id`; serie non leggibile (404) = pagina com'è oggi;
+  - `GroupRunsRow`: la riga del ritmo sulla scheda (la sola prossima data
+    nel Feed la dà già il server).
+  Scelte dell'agente su delega: `groups/GroupOutings.tsx` **non toccato**
+  (il ruolo arriva già col gruppo passato al modulo); i test nuovi stanno
+  in file nuovi (`*Series.test.tsx`) con l'interruttore acceso da un mock;
+  la riga del ritmo usa giorno e ora della regola solo se il fuso del
+  telefono è quello della serie, altrimenti quelli della data; una data
+  finita o annullata non mostra la riga; «Never» c'era già fra le
+  traduzioni (9 chiavi nuove, blocco «TASK-610 B2» dopo `TASK-592 E1`).
+- **Che cosa resta** (non di questa sessione):
+  1. l'OTA con la B2 (sì dell'utente al Coordinatore): spenta, non cambia
+     niente di visibile;
+  2. la prova sul telefono con l'interruttore acceso in una build di prova,
+     da admin di un gruppo: creare «Every week», vedere le 2 date nel gruppo
+     e 1 nel Feed, «Edit» → «This and the next dates» (cambia l'ora),
+     «Cancel» → «Only this date», poi «Cancel» → «This and the next dates»
+     → «Stop repeating»; da membro: nessun «Repeats», «I'm going» per data;
+     guardare che su iPhone e Android la seconda domanda si apra dopo la
+     prima (due `Alert` di fila);
+  3. **C — accensione**: `GROUP_SERIES_ON = true` (+ il suo test), col sì
+     dell'utente; poi `GRUPPI.md` §13 e `API.md` nel lotto docs.
+  Sbloccati da B2 in `main`: 626 B, 632 A, 616 B (lavorano su `groupRuns/`).
 
 ## Fuori da questa versione
 

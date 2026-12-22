@@ -1,6 +1,6 @@
 import { DRAWING_MAX_PHOTOS } from "@shaperoute/shared-types";
 import * as Sharing from "expo-sharing";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Image,
   Modal,
@@ -21,6 +21,17 @@ import { useActivitiesDoor } from "../activities/activitiesDoor";
 import { postLabel, PostSheet } from "../activities/ActivityPost";
 import { useMessagesDoor } from "../messages/messagesDoor";
 import { isTrackless } from "../activities/snow";
+import { GYM_CARD_WIDTH, gymCardHeight } from "../gym/gymShareModel";
+import { GYM_SHARE_CARD_ON } from "../gym/gymShareOn";
+import {
+  firstPostPhoto,
+  GYM_PHOTO_WAIT_MS,
+  type GymSharePhoto,
+  photoDrawn,
+  photoLeft,
+  photoToolName,
+  storyPhotoOf,
+} from "../gym/gymSharePhoto";
 import { GymSharePicture } from "../gym/GymSharePicture";
 import { PoolSharePicture } from "../pool/PoolSharePicture";
 import { MatchSharePicture } from "../match/MatchSharePicture";
@@ -29,7 +40,9 @@ import { useMatchPost } from "../match/useMatchPost";
 import { isPoolLine } from "../pool/PoolTile";
 import { t } from "../i18n";
 import type { ImageSource } from "../route/pickImage";
+import { phonePhotoUri } from "../social/drawingPhotos";
 import { useDrawingsDoor } from "../social/drawingsDoor";
+import { GYM } from "../sports/gym";
 import { pickDrawingPhoto } from "../social/pickDrawingPhoto";
 import { waitingText } from "../social/PublicParts";
 import {
@@ -140,7 +153,14 @@ function useOwnName(): string | null {
  * picture a photo of the run's post, the first (postToFeed.ts). Once a poster or a video is shared, it goes to the API with its saved run
  * (TASK-258), and opens as it was the next time: its numbers and emoji,
  * not its colours. A workout at the gym and a swim in a pool share their
- * tile alone (TASK-385 part D, TASK-400 part C): no formats nor tools.
+ * tile alone (TASK-385 part D, TASK-400 part C): no formats nor tools. With
+ * `GYM_SHARE_CARD_ON`, one's own workout at the gym shares the Feed's card
+ * instead (TASK-669, ADR-0487): «Post», a PNG of 1080 × 1350, and «Story»,
+ * 1080 × 1920 (GymSharePicture lays it out at those pixels). The Story has
+ * the first photo of the workout's post at its top (part A2, the user's
+ * «Sì, così», 2026-12-22), and one tool, «Change photo», or «Add photo» when
+ * it has none: a photo from the phone as «Photo»'s, which stays in this
+ * page, is never a photo of the post and never goes to the server.
  * «Photo with track» in the Feed opens it too since part B4: on «Photo»,
  * and on another member's post with only the photo and the sticker.
  */
@@ -200,14 +220,24 @@ function SharePage({ run, onClose, owner, first }: Props) {
   // The name on the photo: the owner's on another member's post.
   const signedName = useOwnName();
   const ownName = owner ?? signedName;
+  // The card of one's own workout at the gym (TASK-669 part A1): the gym
+  // alone, never another member's workout, and with the name it writes.
+  const gymCard =
+    GYM_SHARE_CARD_ON &&
+    run.activity === GYM.activity &&
+    owner === undefined &&
+    signedName !== null;
   const formats = formatsOf({
     tileOnly: gym,
     trackPhoto: canMakeTrackPhoto(run, ownName),
     trackOnly: owner !== undefined,
+    gymCard,
   });
   const [format, setFormat] = useState<ShareFormat>(() =>
     first !== undefined && formats.includes(first) ? first : (formats[0] ?? "poster"),
   );
+  // Which of the workout's card it is, when it is one.
+  const cardFormat = format === "story" ? "story" : "post";
   const [panel, setPanel] = useState<ShareTool | null>(null);
   const [sharing, setSharing] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -222,6 +252,86 @@ function SharePage({ run, onClose, owner, first }: Props) {
   // runner's photo, once drawn, and the line as the tools set it.
   const [photo, setPhoto] = useState<string | null>(null);
   const [photoReady, setPhotoReady] = useState(false);
+  // Which choice of a photo is which: one begun earlier never takes the
+  // place of one begun after it, however late its picture comes.
+  const choices = useRef({ begun: 0, taken: 0 });
+  // The Story of one's own workout at the gym (TASK-669 part A2): at its top
+  // the first photo of its post, or the one chosen here, which is `photo`
+  // above. The post's photos are asked once the Story is opened and by the
+  // workout's key, so only for one's own saved workout: this phone's at
+  // once, the API's when it answers.
+  const [storyOpened, setStoryOpened] = useState(gymCard && format === "story");
+  if (gymCard && format === "story" && !storyOpened) {
+    setStoryOpened(true);
+  }
+  const storyKey = gymCard && storyOpened ? run.key : null;
+  const { choiceOf, photosOf, orderOf } = drawings;
+  const onPhone = useMemo(
+    () =>
+      storyKey === null
+        ? null
+        : firstPostPhoto(photosOf(storyKey, []), orderOf(storyKey, null)),
+    [storyKey, photosOf, orderOf],
+  );
+  const [fromApi, setFromApi] = useState<GymSharePhoto | null>(null);
+  useEffect(() => {
+    if (storyKey === null) {
+      return;
+    }
+    let live = true;
+    void choiceOf(storyKey).then(
+      (choice) => {
+        if (live && choice?.kind === "known") {
+          setFromApi(
+            firstPostPhoto(
+              photosOf(storyKey, choice.photos),
+              orderOf(storyKey, choice.order ?? null),
+            ),
+          );
+        }
+      },
+      // No answer: the photos of this phone alone.
+      () => {},
+    );
+    return () => {
+      live = false;
+    };
+  }, [storyKey, choiceOf, photosOf, orderOf]);
+  // The post's photos given up: one that did not open or come in time.
+  const [gone, setGone] = useState<string[]>([]);
+  const chosen = useMemo(
+    () => (photo === null ? null : { uri: phonePhotoUri(photo) }),
+    [photo],
+  );
+  const storyPhoto = gymCard
+    ? storyPhotoOf(cardFormat, chosen, photoLeft([fromApi, onPhone], gone))
+    : null;
+  // The address of the photo the card last drew, and the one «Share» still
+  // waits for: a picture taken before it would have an empty band.
+  const [drawn, setDrawn] = useState<string | null>(null);
+  const awaited = photoDrawn(storyPhoto, drawn) ? null : (storyPhoto?.uri ?? null);
+  /** The Story's photo at `uri` did not open, or did not come in time: one
+   * chosen here says so; the post's leaves quietly, and the Story is the one
+   * without it. */
+  const giveUp = useCallback(
+    (uri: string) => {
+      if (chosen !== null && chosen.uri === uri) {
+        setPhoto(null);
+        setProblem(t("Could not open the picture. Try again."));
+      } else {
+        setGone((now) => (now.includes(uri) ? now : [...now, uri]));
+      }
+    },
+    [chosen],
+  );
+  // «Share» never stays held by a photo that does not come.
+  useEffect(() => {
+    if (awaited === null) {
+      return;
+    }
+    const timer = setTimeout(() => giveUp(awaited), GYM_PHOTO_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, [awaited, giveUp]);
   const [trackLine, setTrackLine] = useState<ShareColour>("yellow");
   const [trackThickness, setTrackThickness] = useState<PostThickness>("medium");
   const [place, setPlace] = useState<TrackPlace>(FIRST_PLACE);
@@ -286,13 +396,21 @@ function SharePage({ run, onClose, owner, first }: Props) {
     setNote(null);
     setFormat(next);
     setPanel(null);
+    // The Story's photo is drawn again when the Story comes back.
+    setDrawn(null);
   }
 
   /** A photo from the library or the camera, for «Photo» (TASK-525). */
   async function choosePhoto(source: ImageSource) {
     setProblem(null);
+    choices.current.begun += 1;
+    const mine = choices.current.begun;
     const picked = await pickDrawingPhoto(source);
     if (picked.kind === "picked") {
+      if (mine < choices.current.taken) {
+        return;
+      }
+      choices.current.taken = mine;
       setPhotoReady(false);
       setPhoto(picked.base64);
       setPanel(null);
@@ -411,10 +529,16 @@ function SharePage({ run, onClose, owner, first }: Props) {
   const busy =
     sharing ||
     video !== null ||
-    (format === "photo" && (photo === null || !photoReady));
+    (format === "photo" && (photo === null || !photoReady)) ||
+    awaited !== null;
   const photoWidth = Math.min(
     window.width - 2 * space.lg,
     (window.height * POST_HEIGHT_SHARE) / TRACK_PHOTO_RATIO,
+  );
+  // The card of a workout: 4:5 for «Post», 9:16 for «Story».
+  const cardWidth = Math.min(
+    window.width - 2 * space.lg,
+    (window.height * POST_HEIGHT_SHARE * GYM_CARD_WIDTH) / gymCardHeight(cardFormat),
   );
   // The sticker is a layer, not a page: a little smaller, on a ground.
   const stickerWidth = Math.min(
@@ -426,6 +550,8 @@ function SharePage({ run, onClose, owner, first }: Props) {
     (next: VideoEdit) => videoScene(run, shown, stickers, next.style, optionsOf(next)),
     [optionsOf, run, shown, stickers],
   );
+  // A workout's card has tools on its Story alone: the photo (part A2).
+  const tools = toolsOf(format);
   const shareText = sharing
     ? t("Making the picture…")
     : video !== null
@@ -487,6 +613,23 @@ function SharePage({ run, onClose, owner, first }: Props) {
               metres={Math.round(run.distanceM)}
               width={postWidth}
               height={postWidth * POST_RATIO}
+            />
+          ) : gymCard ? (
+            <GymSharePicture
+              ref={post}
+              gymKey={run.key}
+              durationS={Math.round(run.durationMs / 1000)}
+              width={cardWidth}
+              height={(cardWidth * gymCardHeight(cardFormat)) / GYM_CARD_WIDTH}
+              card={{
+                format: cardFormat,
+                name: signedName,
+                title: run.title,
+                ...(run.startedAt === undefined ? {} : { startedAt: run.startedAt }),
+                photo: storyPhoto,
+              }}
+              onPhotoLoad={setDrawn}
+              onPhotoError={giveUp}
             />
           ) : gym ? (
             <GymSharePicture
@@ -578,15 +721,16 @@ function SharePage({ run, onClose, owner, first }: Props) {
           </Text>
         )}
 
-        {!gym && (
+        {(!gym || gymCard) && tools.length > 0 && (
           <ToolBar
-            tools={toolsOf(format)}
+            tools={tools}
             open={panel}
             on={{ title: postStyle.title }}
             onPress={pressTool}
+            names={gymCard ? { photo: photoToolName(storyPhoto !== null) } : {}}
           />
         )}
-        {!gym && panel !== null && (
+        {(!gym || gymCard) && panel !== null && (
           <View style={styles.panel}>
             {onVideo &&
               (panel === "colour" ||

@@ -118,3 +118,28 @@ test("an empty query finds nothing, and the limit holds", () => {
   expect(searchFoods(TABLE, "rice", 2).map((found) => found.key)).toEqual(["1", "4"]);
   expect(searchFoods(TABLE, "rice", 0)).toEqual([]);
 });
+
+test("a «Quick add» reads with its whole numbers, an empty name allowed (TASK-629)", () => {
+  const quick = {
+    key: "quick:pizza out",
+    name: "Pizza out",
+    kcalPer100g: 850,
+    proteinPer100g: 30,
+    carbsPer100g: null,
+    fatPer100g: 20,
+    source: "quick",
+  };
+  expect(foodFrom(quick)).toEqual(quick);
+  expect(foodFrom({ ...quick, name: "", key: "quick:" })).toEqual({
+    ...quick,
+    name: "",
+    key: "quick:",
+  });
+  // More than 900 kcal: a plate, not 100 g of a food.
+  expect(foodFrom({ ...quick, kcalPer100g: 5000 })?.kcalPer100g).toBe(5000);
+  expect(foodFrom({ ...quick, kcalPer100g: 5001 })).toBeNull();
+  expect(foodFrom({ ...quick, kcalPer100g: 0 })).toBeNull();
+  expect(foodFrom({ ...quick, kcalPer100g: 850.5 })).toBeNull();
+  expect(foodFrom({ ...quick, key: "own-1" })).toBeNull();
+  expect(foodFrom({ ...quick, proteinPer100g: 501 })?.proteinPer100g).toBeNull();
+});

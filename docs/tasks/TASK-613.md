@@ -245,7 +245,31 @@ docs/API.md                                       («Gym», il campo group)
 apps/mobile/src/gym/olderAppGroups.test.ts        (nuovo: l'app di oggi legge i gruppi)
 ```
 
-Parte B: lista al Coordinatore prima del codice (bozza sopra, in «Parti»).
+Parte B (lista approvata dal Coordinatore il 2026-12-22; codice dopo #2251
+in `main`):
+
+```
+apps/mobile/src/gym/supersets.ts                  (nuovo, puro: giro, stazione, cambio, legare)
+apps/mobile/src/gym/supersets.test.ts             (nuovo)
+apps/mobile/src/gym/supersetsOn.ts                (nuovo: SUPERSETS_ON = false)
+apps/mobile/src/gym/workout.ts                    (ordine coi gruppi, recupero a fine giro)
+apps/mobile/src/gym/workout.test.ts
+apps/mobile/src/gym/restTimer.ts                  (Rest.change?: true, opzionale)
+apps/mobile/src/gym/restAlert.ts                  (cambio: una vibrazione, niente suono né notifica)
+apps/mobile/src/gym/restAlert.test.tsx
+apps/mobile/src/gym/RestPanel.tsx                 («Next station» per il cambio)
+apps/mobile/src/gym/SessionEditor.tsx             («Link with next», foglio, «Unlink», «Rounds»)
+apps/mobile/src/gym/SessionEditor.test.ts
+apps/mobile/src/gym/WorkoutScreen.tsx             (riga del giro; file a turno, commit a parte)
+apps/mobile/src/i18n/{it,de,fr,es}.ts             (T1–T11, al turno i18n, ultimo commit)
+```
+
+Condizioni del Coordinatore: prima del codice chiedere «WorkoutScreen?»
+(file a turno con 623 B2 e 669); con l'interruttore spento i test di oggi
+di `workout`, `restAlert` e `SessionEditor` restano verdi senza toccarne
+le attese; il telefono non manda `group` a un server senza la parte A:
+accensione (C) dopo il passo 54, scritto nella PR; bozza fino a «i18n
+tuo», poi «pronta <sha>» al verde.
 
 ## Fuori scope
 
@@ -256,19 +280,25 @@ Parte B: lista al Coordinatore prima del codice (bozza sopra, in «Parti»).
 
 ## Dove si riparte
 
-Parte 0 chiusa il 2026-12-21: domande 1–5b e testi T1–T11, W1–W14
-approvati. Restano: il numero ADR dal Coordinatore (chiesto il
-2026-12-21) e la voce in `DECISIONS.md` (contratto `group`, tipi
-`superset`/`circuit`, server prima dell'app, nessuna migrazione,
-orologio D1/D2), nel lotto dei documenti. Poi A (contratto + server) con
-la lista dei file al Coordinatore; B dopo #2251 in `main`; D al taglio
-nativo.
+Parte 0 chiusa (domande 1–5b, testi T1–T11 e W1–W14, ADR-0483); A in `main`
+(#2397). Il prossimo passo è **B**, in una sessione nuova (quella della
+parte 0 e di A è archiviata dal 2026-12-23):
+
+1. controllare che #2251 (TASK-600 D) sia in `main`: il 2026-12-23 è ancora
+   una bozza, e prima B non parte;
+2. scrivere al Coordinatore «WorkoutScreen?» e aspettare la conferma;
+3. seguire la lista dei file approvata e le condizioni in «File toccati».
+
+C dopo il passo 54 sul server, la prova dell'utente e il suo sì; D al
+taglio nativo.
 
 ## Cronologia
 
 - 2026-12-22: A = #2397 in `main` (dc28c4ad); va sul server col passo 54
   (sì dell'utente chiesto dal Coordinatore); C solo dopo. B dopo #2251 in
   `main`, con la lista dei file al Coordinatore.
+- 2026-12-22: lista dei file di B approvata dal Coordinatore (con le sue
+  condizioni, in «File toccati»); #2251 ancora bozza.
 
 ## Esito
 

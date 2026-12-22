@@ -47,11 +47,11 @@ const track = [{ time_ms: NOW + 30_000 }, { time_ms: NOW + 40 * MIN }];
 const at = NOW + 41 * MIN;
 
 test("the switch is off: nothing is kept at «Save»", () => {
-  expect(COURT_MATCHES_ON).toBe(false);
+  // On since part K (2026-12-17); off is still asked for here.
+  expect(COURT_MATCHES_ON).toBe(true);
   const under = padel();
   saveTennisMatch(under);
-  // As activitiesDoor.ts calls it: without the last argument.
-  expect(keepTennisMatchOfRun(OWNER, "a", "padel", track, at)).toBe(false);
+  expect(keepTennisMatchOfRun(OWNER, "a", "padel", track, at, false)).toBe(false);
   expect(loadCourtOutbox()).toEqual([]);
   expect(loadTennisMatch()).toEqual(under);
 });

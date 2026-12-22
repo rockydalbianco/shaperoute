@@ -7,6 +7,8 @@ import { useHeaderScroll, useUnderHeader } from "../tabs/headerScroll";
 import { useTabBarRoom } from "../tabs/tabBarRoom";
 import { color, font, MIN_TAP_SIZE, space } from "../theme/tokens";
 import { Tap } from "../ui/Tap";
+import { DIARY_CSV_ON } from "./diaryCsvOn";
+import { DiarySendSheet } from "./DiarySendSheet";
 import { DiaryView } from "./DiaryView";
 import { HowWeCalculate } from "./HowWeCalculate";
 import { type LocalDay, localDayOf } from "./localDay";
@@ -31,11 +33,14 @@ type Props = {
  * was eaten on a day, «My plan», the week the user wrote, and «Recipes»,
  * the dishes MuW wrote (RecipesView.tsx, part L). One line
  * stays at the bottom: every number is an estimate, and MuW gives no diets;
- * «How we calculate» says where the numbers come from.
+ * «How we calculate» says where the numbers come from. Under «Diary»,
+ * «Send to my dietitian» (TASK-648) makes the week a file the user sends
+ * through the phone's share sheet.
  *
  * It takes no props it needs: the sport panel opens it in a page of its
  * own (NutritionTile.tsx) and the «Food» tab of the training mode mounts
- * it as it is (TASK-490 D). Nothing it shows leaves the phone.
+ * it as it is (TASK-490 D). Nothing it shows leaves the phone, but for
+ * the file the user sends (ADR-0397 precisazione 15).
  */
 export function NutritionPage({ today, onLogIn }: Props) {
   const headerScroll = useHeaderScroll();
@@ -45,6 +50,7 @@ export function NutritionPage({ today, onLogIn }: Props) {
   const { settings } = useNutrition();
   const [view, setView] = useState<"diary" | "plan" | "recipes">("diary");
   const [how, setHow] = useState(false);
+  const [send, setSend] = useState(false);
   // The door (part J): the first time, and again from «How it works». It
   // stays until its last step, though the rules are read on the way.
   const [door, setDoor] = useState(!settings.noticeSeen);
@@ -81,6 +87,16 @@ export function NutritionPage({ today, onLogIn }: Props) {
             <Text style={styles.small}>
               {t("Estimates only. MuW does not provide diets or medical advice.")}
             </Text>
+            {DIARY_CSV_ON && view === "diary" && (
+              <Tap
+                style={styles.link}
+                onPress={() => setSend(true)}
+                accessibilityRole="button"
+                testID="nutrition-send-dietitian"
+              >
+                <Text style={styles.linkText}>{t("Send to my dietitian")}</Text>
+              </Tap>
+            )}
             <Tap
               style={styles.link}
               onPress={() => setHow(true)}
@@ -99,6 +115,9 @@ export function NutritionPage({ today, onLogIn }: Props) {
             </Tap>
           </View>
           <HowWeCalculate visible={how} onClose={() => setHow(false)} />
+          {DIARY_CSV_ON && (
+            <DiarySendSheet visible={send} today={day} onClose={() => setSend(false)} />
+          )}
         </>
       )}
     </ScrollView>

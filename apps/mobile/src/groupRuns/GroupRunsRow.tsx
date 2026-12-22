@@ -18,6 +18,7 @@ import { GROUP_RUN_GLYPH } from "./CreateGroupRunButton";
 import { distanceLabel } from "../units/format";
 import { openGroupRunPage } from "./groupRunDoor";
 import { fetchGroupRuns, withoutRoute } from "./groupRunsApi";
+import { repeatLine } from "./groupSeries";
 
 /** The width of a card of the row: two and a bit on a phone's screen. */
 export const GROUP_RUN_CARD_WIDTH = 168;
@@ -162,6 +163,8 @@ export function GroupRunTile({
   const km = free || run.distance_m === null ? "" : distanceLabel(run.distance_m);
   const where = free ? (run.destination ?? "") : km;
   const going = goingLine(run);
+  // A date of a repeating outing (TASK-610): «Every Tuesday · 19:00».
+  const every = repeatLine(run);
   const inner = width - 2 * space.md;
   // The faces at their addresses (TASK-556): the API and the session of the
   // Feed's row and of a group's outings, which read the same door.
@@ -173,7 +176,13 @@ export function GroupRunTile({
       style={[styles.card, { width }, run.i_am_going && styles.mine]}
       onPress={() => openGroupRunPage(run.id)}
       accessibilityRole="button"
-      accessibilityLabel={`${run.title}, ${when}, ${where}, ${going}`}
+      accessibilityLabel={[
+        run.title,
+        when,
+        ...(every === null ? [] : [every]),
+        where,
+        going,
+      ].join(", ")}
       testID={`group-runs-card-${run.id}`}
     >
       {run.preview.length >= 2 ? (
@@ -196,6 +205,15 @@ export function GroupRunTile({
       <Text style={styles.facts} numberOfLines={1}>
         {when}
       </Text>
+      {every !== null && (
+        <Text
+          style={styles.facts}
+          numberOfLines={1}
+          testID={`group-runs-repeat-${run.id}`}
+        >
+          {every}
+        </Text>
+      )}
       {!free && km !== "" && (
         <Text style={styles.facts} numberOfLines={1}>
           {km}

@@ -1,5 +1,7 @@
 import type { Person } from "@shaperoute/shared-types";
 
+import { currentOwner } from "../account/currentOwner";
+import { openMeasuresForm } from "../body/measuresDoor";
 import { openGroupChat, openGroupShape } from "../groups/groupDoor";
 import { GROUP_SHAPES_ON } from "../groupShapes/groupShapesOn";
 import { openNutrition } from "../nutrition/nutritionDoor";
@@ -25,7 +27,7 @@ export type Opens = {
   openContest?: (id: string) => void;
   /** Shows the live `shareId` in the app (TASK-468 part B2b1): a planned
    * live that started. */
-  openLive?: (shareId: string, plannedLiveId: string) => void;
+  openLive?: (shareId: string, plannedLiveId: string | null) => void;
   /** Shows the page of the group run `id` (TASK-309 part B): it starts
    * soon, its time or place changed, it was cancelled. */
   openGroupRun?: (id: string) => void;
@@ -74,6 +76,14 @@ export function openTarget(target: TapTarget, opens: Opens): void {
     // The list of a food photo (TASK-489 part M): the page is `App`'s to
     // show, asked through its door as the chat above.
     openNutrition();
+  } else if (target.kind === "measures") {
+    // The monthly reminder of the measurements (TASK-674 part A): the form
+    // over «Nutrition», asked through the doors as above. Set for another
+    // account than the one signed in now: nothing.
+    if (target.owner === currentOwner()) {
+      openNutrition();
+      openMeasuresForm();
+    }
   } else if (target.kind === "settings") {
     opens.openSettings?.();
   } else if (target.kind === "yoga_classes") {

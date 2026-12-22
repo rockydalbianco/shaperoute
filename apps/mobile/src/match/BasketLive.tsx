@@ -19,6 +19,7 @@ import {
   basketCountOf,
   basketMinuteOf,
   basketPhaseOf,
+  type BasketSetup,
   basketTap,
   type BasketUnderWay,
   basketUndoLast,
@@ -84,6 +85,27 @@ export function useBasketUnderWay(
   return [match, update];
 }
 
+/** «Done» on the sheet before the whistle: the match begins, here or
+ * indoors. */
+export function basketDone(
+  match: BasketUnderWay,
+  update: Update,
+  now: () => number,
+): (setup: BasketSetup, indoors: boolean) => void {
+  return (setup, indoors) => {
+    rememberNames(setup.team, setup.opponent);
+    if (indoors) {
+      // Indoors (part D1b-A): the match goes on without the GPS, over the
+      // app (IndoorMatchHost); the recording just started is let go
+      // (App.tsx, useIndoorHandover) and so is this file's match.
+      saveCourtMatch(null);
+      startCourtIndoor(withBasketSetup(match, setup), now());
+      return;
+    }
+    update((before) => withBasketSetup(before, setup));
+  };
+}
+
 type Props = { track: Track; now?: () => number };
 
 export function BasketLive({ track, now = Date.now }: Props) {
@@ -91,22 +113,7 @@ export function BasketLive({ track, now = Date.now }: Props) {
   // The buttons on the wrist (TASK-552 part F1c).
   useWatchBasket(match, update);
   if (!match.set) {
-    return (
-      <BasketStart
-        onDone={(setup, indoors) => {
-          rememberNames(setup.team, setup.opponent);
-          if (indoors) {
-            // Indoors (part D1b-A): the match goes on without the GPS, over
-            // the app (IndoorMatchHost); the recording just started is let
-            // go (App.tsx, useIndoorHandover) and so is this file's match.
-            saveCourtMatch(null);
-            startCourtIndoor(withBasketSetup(match, setup), now());
-            return;
-          }
-          update((before) => withBasketSetup(before, setup));
-        }}
-      />
-    );
+    return <BasketStart onDone={basketDone(match, update, now)} />;
   }
   return <BasketBoard match={match} update={update} now={now} />;
 }

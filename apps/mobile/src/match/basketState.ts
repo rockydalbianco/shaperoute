@@ -5,9 +5,19 @@ import {
   COURT_SCORE_MAX,
   type CourtMatchRequest,
   MATCH_EVENTS_MAX,
+  type MatchPitch,
 } from "@shaperoute/shared-types";
 
+import { courtRequestPart } from "./courtMap";
 import { BEFORE_FIRST_FIX_MS, cleanName } from "./matchState";
+import {
+  addTeamPoint,
+  type LiveScore,
+  markScore,
+  undoScore,
+  undoWhistle,
+  withOwnPoints,
+} from "./play/liveScore";
 
 /**
  * A basketball match as it goes (TASK-552 part D2a, ADR-0436, part 0
@@ -45,7 +55,13 @@ export type BasketSetup = {
 export type LiveQuarter = { fromMs: number; toMs: number | null };
 
 /** A tap: when, or null for one added at the end with + / −. */
-export type BasketEvent = { kind: BasketKind; atMs: number | null };
+export type BasketEvent = {
+  kind: BasketKind;
+  atMs: number | null;
+  /** What it raised «Us» by on the playing screen (part N3, liveScore.ts);
+   * absent from anywhere else. */
+  raised?: number;
+};
 
 export type BasketUnderWay = {
   sport: "basketball";
@@ -66,6 +82,16 @@ export type BasketUnderWay = {
   /** Whether the end of the recording closed the quarter that was on:
    * «Keep running» opens it again. */
   closedAtEnd: boolean;
+  /** The court it was played on (part J2), found at the end: absent
+   * before it was asked, null when none was found (two taps then). */
+  court?: MatchPitch | null;
+  /** The seconds in each zone of its heat map (part J2, courtMap.ts),
+   * worked out at the end; absent or null without a court. */
+  heat?: number[] | null;
+  /** The points of the two teams touched on the playing screen (part N3),
+   * and the score at the start of each quarter: absent without it. */
+  teamPoints?: LiveScore["teamPoints"];
+  marks?: LiveScore["marks"];
 };
 
 /** Where the match is: before the first whistle, in a quarter, in the pause
@@ -303,6 +329,48 @@ function lowerScore(match: BasketUnderWay, kind: BasketKind): BasketUnderWay {
     : { ...match, scoreUs: match.scoreUs - down, raisedUs: match.raisedUs - down };
 }
 
+/** On the playing screen (part N3): points of a team, not the player's. */
+export function basketTeamPoints(
+  match: BasketUnderWay,
+  side: "us" | "them",
+  value: number,
+): BasketUnderWay {
+  return addTeamPoint(match, side, value, COURT_SCORE_MAX);
+}
+
+/** On the playing screen: a tap of the player's, whose points are all for
+ * «Us», whatever the team had. */
+export function basketPlayTap(
+  match: BasketUnderWay,
+  kind: BasketKind,
+  nowMs: number,
+): BasketUnderWay {
+  return withOwnPoints(
+    match,
+    basketTap(match, kind, nowMs),
+    pointsOfKind(kind),
+    COURT_SCORE_MAX,
+  );
+}
+
+/** On the playing screen: the last points, tap or whistle taken back. */
+export function basketPlayUndo(match: BasketUnderWay): BasketUnderWay {
+  const back = undoWhistle(match, match.quarters);
+  if (back !== null) {
+    return { ...match, quarters: back.periods, marks: back.marks };
+  }
+  return undoScore(match, basketPointsOf, basketUndoLast);
+}
+
+/** On the playing screen: the whistle, the score of each quarter kept. */
+export function basketPlayWhistle(
+  match: BasketUnderWay,
+  nowMs: number,
+): BasketUnderWay {
+  const next = basketWhistle(match, nowMs);
+  return basketPhaseOf(match).kind === "pause" ? markScore(next) : next;
+}
+
 /** The score written at the end, a whole number: «Us» from the player's
  * points to the most a team scores, «Them» from 0. Written by hand, no tap
  * takes it back any more. */
@@ -411,6 +479,8 @@ export function basketRequest(
       to_s: round3((quarter.toMs - runStartMs) / 1000),
     })),
     events,
+    // Only with one: the court and its heat map go together (part J2).
+    ...courtRequestPart("basketball", match),
   };
 }
 

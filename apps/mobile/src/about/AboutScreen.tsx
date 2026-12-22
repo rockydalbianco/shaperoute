@@ -2,6 +2,7 @@ import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { t } from "../i18n";
+import { LiveVideoTrialEntry } from "../liveVideo/LiveVideoTrialEntry";
 import { color, fontSize, fontWeight, space } from "../theme/tokens";
 import { WatchTourButton } from "../tour/GuideRow";
 import { BackButton } from "../ui/BackButton";
@@ -46,6 +47,8 @@ export function AboutScreen({ id, onBack, name, onTour }: Props) {
       </View>
       {onTour && <WatchTourButton onWatch={onTour} />}
       <AboutPage id={id} />
+      {/* The trial of a live video (TASK-667 A): the testers' build only. */}
+      {id === "help" && <LiveVideoTrialEntry />}
     </ScrollView>
   );
 }

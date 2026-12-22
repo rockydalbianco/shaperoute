@@ -55,6 +55,11 @@ function isTextOrMissing(value: unknown): boolean {
   return value === undefined || isText(value);
 }
 
+/** A number, null, or missing from an API of before TASK-610. */
+function isNumberOrMissing(value: unknown): boolean {
+  return value === undefined || isNumberOrNull(value);
+}
+
 export function isGroupRun(body: unknown): body is GroupOuting {
   return (
     isRecord(body) &&
@@ -76,7 +81,11 @@ export function isGroupRun(body: unknown): body is GroupOuting {
     body.preview.every(isPoint) &&
     isTextOrMissing(body.group_id) &&
     isTextOrMissing(body.group_name) &&
-    isTextOrMissing(body.destination)
+    isTextOrMissing(body.destination) &&
+    // A date of a repeating outing (TASK-610); missing from an API of before.
+    isTextOrMissing(body.series_id) &&
+    isNumberOrMissing(body.series_n) &&
+    isNumberOrMissing(body.series_every_weeks)
   );
 }
 

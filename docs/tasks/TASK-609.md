@@ -1,7 +1,7 @@
 # TASK-609 — Il vento previsto sulla scheda del decollo
 
-**Stato**: In corso · A in `main` (#2315); accensione #2337 armata
-(2026-12-17); restano l'OTA e la prova sul telefono
+**Stato**: Done · 2026-12-22 · A (#2315) e accensione (#2337) in `main`,
+sui telefoni; provato dall'utente sull'iPhone
 **Fase**: 5 · **Branch**: `docs/TASK-609-part-0` (parte 0, senza PR: lo
 unisce il Coordinatore nel lotto dei documenti), poi
 `feat/TASK-609-a-takeoff-wind`
@@ -173,3 +173,10 @@ Parte 0 chiusa il 2026-12-16. Prossimo: A (`feat/TASK-609-a-takeoff-wind`).
 - Il vento sulla mappa dei decolli (frecce su ogni sito), le raffiche, la
   termica, il vento a 10 m.
 - Modifiche al server o a `GET /winds`.
+
+## Esito (2026-12-22)
+
+Prova dell'utente sull'iPhone, in modalità parapendio: la scheda di un
+decollo mostra «Forecast wind aloft» per oggi e domani alle 9, 12, 15 e 18
+in km/h, con la riga di avviso. Risposta: «Sì, si vede». I numeri non sono
+stati confrontati con un'altra previsione. Nessun lavoro rimasto.

@@ -1,0 +1,52 @@
+{
+  "status": "upcoming",
+  "may_ride": true,
+  "drivers": [
+    {
+      "person": {
+        "public_id": "5f0c2a8e-7c1d-4b0e-9a51-2f3c4d5e6f70",
+        "username": "anna",
+        "photo": null,
+        "photo_url": null
+      },
+      "kind": "drive",
+      "seats": 3,
+      "mine": false
+    },
+    {
+      "person": {
+        "public_id": "8a1b2c3d-4e5f-4a6b-9c7d-8e9f0a1b2c3d",
+        "username": "luca",
+        "photo": null,
+        "photo_url": null
+      },
+      "kind": "drive",
+      "seats": 0,
+      "mine": true
+    }
+  ],
+  "looking": [
+    {
+      "person": {
+        "public_id": "3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f",
+        "username": "marta",
+        "photo": null,
+        "photo_url": null
+      },
+      "kind": "need",
+      "seats": null,
+      "mine": false
+    }
+  ],
+  "mine": {
+    "person": {
+      "public_id": "8a1b2c3d-4e5f-4a6b-9c7d-8e9f0a1b2c3d",
+      "username": "luca",
+      "photo": null,
+      "photo_url": null
+    },
+    "kind": "drive",
+    "seats": 0,
+    "mine": true
+  }
+}

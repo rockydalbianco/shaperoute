@@ -1,4 +1,5 @@
 import type { GymExercises, GymSet } from "@shaperoute/shared-types";
+import { useRef } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { weightLabel } from "../body/bodyUnits";
@@ -6,10 +7,21 @@ import { t } from "../i18n";
 import type { Language } from "../i18n/languages";
 import { durationLabel } from "../screens/FinishScreen";
 import { GYM } from "../sports/gym";
-import { color, font, fontSize, fontWeight, radius, space } from "../theme/tokens";
+import {
+  color,
+  font,
+  fontSize,
+  fontWeight,
+  MIN_TAP_SIZE,
+  radius,
+  space,
+} from "../theme/tokens";
+import { Tap } from "../ui/Tap";
+import { useInWindow } from "../ui/useInWindow";
+import type { Units } from "../units/units";
 import { useUnits } from "../units/useUnits";
 import { ExerciseFigureBox } from "./ExerciseFigureBox";
-import { rowsOf, setLabel } from "./ExerciseList";
+import { type ExerciseRow, rowsOf, setLabel } from "./ExerciseList";
 import { MuscleMap } from "./MuscleMap";
 import { workedBy } from "./NextWorkout";
 
@@ -79,6 +91,11 @@ export function bestSetIndex(sets: readonly GymSet[]): number | null {
   return best;
 }
 
+/** «+ 1 more», «+ {n} more». */
+export function moreLabel(more: number): string {
+  return more === 1 ? t("+ 1 more") : t("+ {n} more", { n: String(more) });
+}
+
 type Props = {
   width: number;
   /** At least this tall: the page of a post with photos is 4:5. */
@@ -94,7 +111,61 @@ type Props = {
   /** Its average heart rate (TASK-385 G); null when it is not shown. */
   heartBpm: number | null;
   language: Language;
+  /** All the exercises are shown, not the first five alone (part D). */
+  open?: boolean;
+  /** «+ N more» touched; none, it is only words. */
+  onToggle?: () => void;
 };
+
+/** A screen reader hears the card's words, not these. */
+const UNHEARD = {
+  accessibilityElementsHidden: true,
+  importantForAccessibility: "no-hide-descendants",
+} as const;
+
+/** An exercise with its figure and its sets, the best one marked. */
+function SummaryRow({
+  row,
+  units,
+  still = false,
+}: {
+  row: ExerciseRow;
+  units: Units;
+  still?: boolean;
+}) {
+  const best = bestSetIndex(row.sets);
+  return (
+    <View style={styles.row} testID="gym-feed-exercise">
+      <ExerciseFigureBox exercise={row.sets[0]?.exercise} still={still} />
+      <View style={styles.rowText}>
+        <Text style={styles.name}>{row.name}</Text>
+        <View style={styles.sets}>
+          {row.sets.map((set, n) => (
+            <Text
+              key={n}
+              style={[styles.set, n === best && styles.bestSet]}
+              testID={n === best ? "gym-feed-best-set" : undefined}
+            >
+              {setLabel(set, units)}
+            </Text>
+          ))}
+        </View>
+      </View>
+    </View>
+  );
+}
+
+/** One of the exercises after the fifth: its figure moves only while it is
+ * on the screen, however many there are. */
+function OtherRow({ row, units }: { row: ExerciseRow; units: Units }) {
+  const place = useRef<View>(null);
+  const seen = useInWindow(place);
+  return (
+    <View ref={place} collapsable={false}>
+      <SummaryRow row={row} units={units} still={!seen} />
+    </View>
+  );
+}
 
 /**
  * A workout at the gym in the Feed (TASK-620, ADR-0474, the user's «stile
@@ -102,6 +173,10 @@ type Props = {
  * beside its time, energy, kilograms lifted and heart rate in large
  * coloured numbers, and each exercise with its
  * moving figure and its sets, the best one marked; five, then «+ N more».
+ * «+ N more» is a button of its own (part D, the user's «non me li fa
+ * vedere», 2026-12-23): the others open under it, and a tap on it again
+ * closes them. It stays where it is, under the fifth, so nothing above the
+ * finger moves; closed, none of the others is built.
  * It grows with its rows: a long name goes to a new line, never cut.
  * Without its exercises (hidden, an older post, an example) its numbers
  * alone. The levels it reached first are not on the post (the user's
@@ -116,12 +191,15 @@ export function GymFeedSummary({
   kcal,
   heartBpm,
   language,
+  open = false,
+  onToggle,
 }: Props) {
   const units = useUnits();
   const sets = exercises?.sets ?? [];
   const rows = rowsOf(sets, language);
   const shown = rows.slice(0, SUMMARY_EXERCISES);
-  const more = rows.length - shown.length;
+  const others = rows.slice(SUMMARY_EXERCISES);
+  const more = others.length;
   const worked =
     sets.length === 0
       ? null
@@ -167,58 +245,63 @@ export function GymFeedSummary({
   return (
     <View
       style={[styles.card, paged && styles.paged, { width, minHeight }]}
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
       testID="gym-feed-summary"
     >
-      <Text style={styles.kind}>{`${GYM.emoji} ${t(GYM.name)}`}</Text>
-      <View style={styles.top}>
-        {worked === null ? (
-          <Text style={styles.emoji}>{GYM.emoji}</Text>
+      <View style={styles.part} {...UNHEARD}>
+        <Text style={styles.kind}>{`${GYM.emoji} ${t(GYM.name)}`}</Text>
+        <View style={styles.top}>
+          {worked === null ? (
+            <Text style={styles.emoji}>{GYM.emoji}</Text>
+          ) : (
+            <MuscleMap
+              worked={worked}
+              height={BODY_HEIGHT}
+              language={language}
+              labelled={false}
+              testID="gym-feed-muscles"
+            />
+          )}
+          <View style={styles.numbers}>
+            {numbers.map((number) => (
+              <View key={number.key} testID={`gym-feed-${number.key}`}>
+                <Text style={styles.label}>{number.label}</Text>
+                <Text style={[styles.value, number.style]}>{number.value}</Text>
+              </View>
+            ))}
+          </View>
+        </View>
+        {shown.map((row, i) => (
+          <SummaryRow key={`${row.name}-${i}`} row={row} units={units} />
+        ))}
+      </View>
+      {more > 0 &&
+        (onToggle === undefined ? (
+          <Text style={styles.more} testID="gym-feed-more" {...UNHEARD}>
+            {moreLabel(more)}
+          </Text>
         ) : (
-          <MuscleMap
-            worked={worked}
-            height={BODY_HEIGHT}
-            language={language}
-            labelled={false}
-            testID="gym-feed-muscles"
-          />
-        )}
-        <View style={styles.numbers}>
-          {numbers.map((number) => (
-            <View key={number.key} testID={`gym-feed-${number.key}`}>
-              <Text style={styles.label}>{number.label}</Text>
-              <Text style={[styles.value, number.style]}>{number.value}</Text>
-            </View>
+          <Tap
+            style={styles.moreButton}
+            onPress={onToggle}
+            accessibilityRole="button"
+            accessibilityLabel={open ? t("Close") : moreLabel(more)}
+            accessibilityState={{ expanded: open }}
+            testID="gym-feed-more-button"
+          >
+            {!open && (
+              <Text style={styles.more} testID="gym-feed-more">
+                {moreLabel(more)}
+              </Text>
+            )}
+            <Text style={styles.more}>{open ? "▴" : "▾"}</Text>
+          </Tap>
+        ))}
+      {open && more > 0 && (
+        <View style={styles.part} {...UNHEARD}>
+          {others.map((row, i) => (
+            <OtherRow key={`${row.name}-${i}`} row={row} units={units} />
           ))}
         </View>
-      </View>
-      {shown.map((row, i) => {
-        const best = bestSetIndex(row.sets);
-        return (
-          <View key={`${row.name}-${i}`} style={styles.row} testID="gym-feed-exercise">
-            <ExerciseFigureBox exercise={row.sets[0]?.exercise} />
-            <View style={styles.rowText}>
-              <Text style={styles.name}>{row.name}</Text>
-              <View style={styles.sets}>
-                {row.sets.map((set, n) => (
-                  <Text
-                    key={n}
-                    style={[styles.set, n === best && styles.bestSet]}
-                    testID={n === best ? "gym-feed-best-set" : undefined}
-                  >
-                    {setLabel(set, units)}
-                  </Text>
-                ))}
-              </View>
-            </View>
-          </View>
-        );
-      })}
-      {more > 0 && (
-        <Text style={styles.more} testID="gym-feed-more">
-          {more === 1 ? t("+ 1 more") : t("+ {n} more", { n: String(more) })}
-        </Text>
       )}
     </View>
   );
@@ -230,6 +313,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.lg,
     paddingVertical: space.lg,
     backgroundColor: color.surface,
+  },
+  part: {
+    gap: space.md,
   },
   // Under the counter of the pages (FeedPost's, 12 pt from the top).
   paged: {
@@ -304,6 +390,14 @@ const styles = StyleSheet.create({
     color: color.onAccent,
     backgroundColor: color.accent,
     fontWeight: fontWeight.semibold,
+  },
+  moreButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
+    gap: space.xs,
+    minWidth: MIN_TAP_SIZE,
+    minHeight: MIN_TAP_SIZE,
   },
   more: {
     ...font.small,

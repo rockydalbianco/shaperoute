@@ -528,6 +528,21 @@ la sessione e il tono senza tocchi) e `tools/pairs.swift` (affianca due
 schermate). Si parte solo al «simulatore tuo»; alla fine si spengono
 simulatore, Metro, API e il proprio contenitore (mai colima).
 
+**Fatto il 2026-12-23** (turno al simulatore di dieci minuti, iPhone 17,
+Expo Go): 14 schermate in `out/TASK-666/photos/shots/` (`on-`/`off-`,
+`dark`/`light`: Feed, pagina del post, Profilo, modalità Palestra) e
+sette coppie «Oggi / Nuovo» in `out/TASK-666/photos/pairs/`, mandate
+all'utente con la domanda «Ti piace così?». Come: due copie su
+`T9/tmp` (`TASK-666-shots` accesa, `TASK-666-shots-off` spenta), un
+Metro per copia (8166, 8167), un'API usa e getta sulla 8066 col suo
+postgis, e una prima pagina che sceglie il tono (`DevSettings.reload()`
+in Expo Go perde i moduli nativi: dopo il tocco si chiude e si riapre
+l'app). Viste nelle foto, da dire all'utente: nel tono chiaro il «+» del
+Feed, l'icona di «Programma una live» e la linea sotto la scheda aperta
+sono oro scuro (come il «+» di oggi), non giallo pieno; «Edit profile» è
+una pillola neutra, non gialla. Tutto spento alla fine; in Expo Go
+restano la sessione di prova e il tono scuro.
+
 ### H — il selettore del Profilo (parte 0 aperta il 2026-12-23)
 
 Scelta 2 dell'utente: «Fallo ora». Spenta come il resto, dietro lo stesso

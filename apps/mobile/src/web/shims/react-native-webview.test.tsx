@@ -7,6 +7,7 @@ import { FRAME_CHANNEL, FRAME_SANDBOX, framePrelude } from "../frameBridge";
 import {
   frameClock,
   heardFromFrame,
+  LOADED_WORD_GRACE_MS,
   LOADED_WORD_MS,
   PAGE_TAKEN,
   PUT_BACK_LIMIT,
@@ -423,6 +424,29 @@ describe("a page in a frame", () => {
     expect(onLoad).toHaveBeenCalledTimes(1);
   });
 
+  it("hears a word that comes right after the time is up: no page is loaded again", async () => {
+    const onLoad = jest.fn();
+    const onLoadStart = jest.fn();
+    const { says, frameLoads, late, key } = await draw(
+      <WebView source={{ html: PAGE }} onLoad={onLoad} onLoadStart={onLoadStart} />,
+    );
+    const keyed = key();
+    await frameLoads();
+    // The app was too busy to hear anything, and is given the timer first.
+    await late();
+    expect(key()).toBe(keyed);
+    expect(waits.map(({ ms }) => ms)).toEqual([LOADED_WORD_GRACE_MS]);
+    // The word that was waiting behind it.
+    await says({ loaded: true });
+    expect(onLoad).toHaveBeenCalledTimes(1);
+    expect(waits[0].off).toBe(true);
+    await late();
+    await late();
+    expect(key()).toBe(keyed);
+    expect(onLoadStart).toHaveBeenCalledTimes(1);
+    expect(onLoad).toHaveBeenCalledTimes(1);
+  });
+
   it("takes a frame that loads without its page's word as taken elsewhere (N3)", async () => {
     const onLoad = jest.fn();
     const onError = jest.fn();
@@ -446,6 +470,10 @@ describe("a page in a frame", () => {
     );
     expect(onLoad).not.toHaveBeenCalled();
     expect(key()).toBe(keyed);
+    // The time is up, and the short turn after it: still no word.
+    await late();
+    expect(key()).toBe(keyed);
+    expect(old.close).not.toHaveBeenCalled();
     await late();
     // The app's page is put back, with a new key and a new door.
     expect(key()).toMatch(/^[0-9a-f]{32}$/);

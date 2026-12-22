@@ -18,7 +18,8 @@
  * that page gave with its key. Scripts injected before the port is there
  * wait for it. The page says itself when it has loaded, and only then is
  * the app told: the frame's own «load» comes for any page. A frame that
- * loads a second time, or loads without its page's word, was taken
+ * loads a second time, or loads without its page's word (waited for a
+ * moment, and a little more for a word already on its way), was taken
  * elsewhere: its page is put back, a few times, and then the frame is
  * emptied and the app told (`onError`), so that nobody else's page stays
  * inside the app. What took its place never had the key nor the port. A
@@ -138,6 +139,12 @@ const shut = (key: string | null): Door => ({
 /** How long after the frame's «load» the page's own word is waited for.
  * The page says it first, so this is only the browser's delay. */
 export const LOADED_WORD_MS = 1_000;
+
+/** One more short turn once that time is up. An app too busy to hear
+ * anything for a while (a slow phone starting) may be given the timer
+ * before the word that was already waiting behind it: the map would load
+ * again for nothing, and be emptied after a few times. */
+export const LOADED_WORD_GRACE_MS = 250;
 
 /** What `onError` is told when the frame is emptied. */
 export const PAGE_TAKEN = "The page was replaced by another one";
@@ -461,10 +468,13 @@ export const WebView = forwardRef<WebViewHandle, WebViewProps>(function WebView(
               // Something loaded, and the page has not said it was itself:
               // a page taken elsewhere before it had loaded never will.
               now.callOff = frameClock.later(LOADED_WORD_MS, () => {
-                now.callOff = null;
-                if (door.current === now && !now.loaded) {
-                  taken();
-                }
+                // Time is up: a word already on its way is heard first.
+                now.callOff = frameClock.later(LOADED_WORD_GRACE_MS, () => {
+                  now.callOff = null;
+                  if (door.current === now && !now.loaded) {
+                    taken();
+                  }
+                });
               });
             }
           },

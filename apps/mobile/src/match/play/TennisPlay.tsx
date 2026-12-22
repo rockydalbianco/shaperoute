@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { t } from "../../i18n";
@@ -35,6 +35,15 @@ const KIND_ICONS: Record<TennisKind, (typeof PLAY_ICONS)[keyof typeof PLAY_ICONS
   winner: PLAY_ICONS.zap,
   error: PLAY_ICONS.cross,
 };
+
+/** The height of a point's line, as tall for a number as for «Advantage»,
+ * so nothing jumps; and the one of a card too low for it (a small phone). */
+const POINT_BOX = fontSize.hero + space.xxl + space.lg;
+const LOW_POINT_BOX = fontSize.display + space.sm;
+
+/** A side's name over its points, at the largest the name grows. */
+const heightWith = (box: number) =>
+  box + Math.ceil(fontSize.heading * PLAY_TEXT_GROWS * 1.3) + space.xs;
 
 const SIDES = ["us", "them"] as const;
 
@@ -74,6 +83,7 @@ export function TennisPlay({
     }
   }, [spoken]);
   const closed = paused || current === null;
+  const [low, setLow] = useState(false);
   return (
     <>
       <View style={styles.score} testID="play-score">
@@ -103,7 +113,13 @@ export function TennisPlay({
           </Text>
         )}
       </View>
-      <View style={[styles.card, closed && styles.off]}>
+      <View
+        style={[styles.card, closed && styles.off]}
+        onLayout={(event) =>
+          setLow(event.nativeEvent.layout.height < heightWith(POINT_BOX))
+        }
+        testID="play-card"
+      >
         {SIDES.map((side) => {
           const label = t(SIDE_LABELS[side]);
           const points = current === null ? "–" : pointText(match, side);
@@ -122,25 +138,28 @@ export function TennisPlay({
               onPress={() => update((was) => tennisPoint(was, side, now()))}
               testID={`play-point-${side}`}
             >
-              <Text
-                style={[styles.sideText, side === "us" ? styles.onUs : styles.onThem]}
-                maxFontSizeMultiplier={PLAY_TEXT_GROWS}
-              >
-                {label}
-              </Text>
-              <View style={styles.pointBox}>
+              <View style={styles.halfIn}>
                 <Text
-                  style={[
-                    // «Advantage» is a word: smaller than the numbers.
-                    points.length > 2 ? styles.word : styles.points,
-                    side === "us" ? styles.onUs : styles.onThem,
-                  ]}
-                  allowFontScaling={false}
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
+                  style={[styles.sideText, side === "us" ? styles.onUs : styles.onThem]}
+                  maxFontSizeMultiplier={PLAY_TEXT_GROWS}
                 >
-                  {points}
+                  {label}
                 </Text>
+                <View style={[styles.pointBox, low && styles.lowBox]}>
+                  <Text
+                    style={[
+                      // «Advantage» is a word: smaller than the numbers.
+                      points.length > 2 ? styles.word : styles.points,
+                      low && points.length <= 2 && styles.lowPoints,
+                      side === "us" ? styles.onUs : styles.onThem,
+                    ]}
+                    allowFontScaling={false}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                  >
+                    {points}
+                  </Text>
+                </View>
               </View>
             </Pressable>
           );
@@ -186,13 +205,18 @@ const styles = StyleSheet.create({
   },
   // One card in two halves: as tall as the phone leaves.
   card: {
-    flex: 1,
+    flexGrow: 1,
+    minHeight: heightWith(LOW_POINT_BOX),
     flexDirection: "row",
     overflow: "hidden",
     borderRadius: radius.card,
   },
   half: {
     flex: 1,
+  },
+  // Out of the flow: what is written never decides the card's height.
+  halfIn: {
+    ...StyleSheet.absoluteFill,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: space.sm,
@@ -213,20 +237,27 @@ const styles = StyleSheet.create({
     fontSize: fontSize.heading,
     fontWeight: fontWeight.medium,
   },
-  // The same height for a number and for «Advantage»: nothing jumps.
   pointBox: {
     alignSelf: "stretch",
-    height: fontSize.hero + space.xxl + space.lg,
+    height: POINT_BOX,
     alignItems: "center",
     justifyContent: "center",
   },
   points: {
+    textAlign: "center",
     fontSize: fontSize.hero + space.xxl,
     fontWeight: fontWeight.semibold,
     letterSpacing: font.display.letterSpacing * space.xs,
     fontVariant: ["tabular-nums"],
   },
+  lowBox: {
+    height: LOW_POINT_BOX,
+  },
+  lowPoints: {
+    fontSize: fontSize.display + space.xs,
+  },
   word: {
+    textAlign: "center",
     fontSize: fontSize.display - space.xs,
     fontWeight: fontWeight.semibold,
   },

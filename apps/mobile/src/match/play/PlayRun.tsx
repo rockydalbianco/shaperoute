@@ -1,4 +1,4 @@
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { Modal, StyleSheet, View } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
@@ -9,10 +9,11 @@ import { t } from "../../i18n";
 import { LiveShareButton } from "../../liveShare/LiveShareButton";
 import { useLiveShareFeed } from "../../liveShare/useLiveShareFeed";
 import { LocationOff } from "../../location/LocationOff";
+import { clockLabel } from "../../navigation/freeRun";
 import { freeRunActivity } from "../../navigation/freeSport";
 import { openMusic } from "../../navigation/music";
 import { pauseRun, resumeRun } from "../../navigation/runControl";
-import { openPause, type Track } from "../../navigation/trackRecorder";
+import { activeMs, openPause, type Track } from "../../navigation/trackRecorder";
 import { usePocketMode } from "../../navigation/usePocketMode";
 import { useRunAwake } from "../../navigation/useRunAwake";
 import { Countdown } from "../../screens/Countdown";
@@ -33,10 +34,37 @@ import { TennisPlay } from "./TennisPlay";
  * the live link, the screen kept on, pocket mode, the countdown), without
  * the run's numbers and pages. The sheet before the match stays over the
  * map, as before; at «Done» the match takes the whole screen, and keeps it
- * if the GPS goes: the score goes on, the time stays, «Stop» is there. An app opened
+ * if the GPS goes: the score and the time go on, «Stop» is there. An app opened
  * again in the middle opens on it, with the score of the file and the time
  * of the track.
  */
+
+/** How often the clock without the GPS is read. */
+const TICK_MS = 1000;
+
+/**
+ * The time of a match whose GPS has gone: the phone's clock carries on from
+ * what the track had, as the players do. A pause open when it went ends
+ * there, with nothing left to resume. Null while the GPS is on.
+ */
+function useClockWithoutGps(gone: boolean, track: Track): string | null {
+  const [clock, setClock] = useState<{ fromMs: number; nowMs: number } | null>(null);
+  useEffect(() => {
+    if (!gone) {
+      return;
+    }
+    const fromMs = Date.now();
+    const tick = () => setClock({ fromMs, nowMs: Date.now() });
+    tick();
+    const timer = setInterval(tick, TICK_MS);
+    return () => clearInterval(timer);
+  }, [gone]);
+  if (!gone || clock === null) {
+    return null;
+  }
+  const { fromMs, nowMs } = clock;
+  return clockLabel(activeMs(track, fromMs) + nowMs - fromMs);
+}
 
 const NO_INSETS = { top: 0, right: 0, bottom: 0, left: 0 };
 
@@ -55,8 +83,7 @@ export function PlayRun({
   now?: () => number;
 }) {
   const insets = useContext(SafeAreaInsetsContext) ?? NO_INSETS;
-  // The GPS gone, the track comes empty: the last one stays on the screen,
-  // with its time.
+  // The GPS gone, the track comes empty: the last one stays, for the time.
   const [track, setTrack] = useState(recorded);
   if (live && recorded !== track) {
     setTrack(recorded);
@@ -74,6 +101,7 @@ export function PlayRun({
   if (live && !begun) {
     setBegun(true);
   }
+  const clock = useClockWithoutGps(begun && !live, track);
   // The match goes on without the GPS: the screen with it.
   useRunAwake(live || (begun && match.set));
   const playing = match.set && begun;
@@ -112,7 +140,7 @@ export function PlayRun({
     <Modal visible animationType="fade" statusBarTranslucent onRequestClose={() => {}}>
       <PlayFrame
         sport={sport}
-        time={numbers.time}
+        time={clock ?? numbers.time}
         bpm={bpm}
         note={paused ? t("Paused") : sportName(sport)}
         insets={insets}

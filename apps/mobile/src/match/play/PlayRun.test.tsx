@@ -5,15 +5,21 @@
  * match kept, stops only when held, and tells a screen reader the score.
  * The other sports keep the card they had.
  */
-import { fireEvent, render, screen } from "@testing-library/react-native";
-import { AccessibilityInfo } from "react-native";
+import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { AccessibilityInfo, Alert, StyleSheet } from "react-native";
 
 import { setCurrentOwner } from "../../account/currentOwner";
 import type { Track } from "../../navigation/trackRecorder";
 import { FreeRunCard } from "../../screens/FreeRunScreen";
 import type { Sport } from "../../settings/sport";
 import { START_MS, trackOf } from "../../water/fakeTrack";
-import { newTennis, tennisPoint, withTennisSetup } from "../tennisState";
+import {
+  newTennis,
+  tennisGame,
+  tennisPoint,
+  tennisRequest,
+  withTennisSetup,
+} from "../tennisState";
 import { loadTennisMatch, saveTennisMatch } from "../tennisStore";
 import { COURT_PLAY_ON } from "./courtPlayOn";
 
@@ -128,15 +134,22 @@ test("opened again in the middle: the score of the file, the time of the track",
   expect(screen.getByTestId("play-time")).not.toHaveTextContent("0:00");
 });
 
-test("the GPS gone: the screen stays awake, the time stays, the score goes on", async () => {
+test("the GPS gone: the screen stays awake, the time and the score go on", async () => {
   kept(1);
   const pause = { fromMs: START_MS + 60_000, toMs: null };
   const still = { ...track, pauses: [pause] } as Track;
   const view = await render(card({ track: still }));
   expect(screen.getByTestId("play-time")).toHaveTextContent("1:00");
+  jest.useFakeTimers({ now: START_MS + 90_000 });
   await view.rerender(card({ running: false, track: NO_TRACK }));
   expect(screen.getByTestId("play-screen")).toBeOnTheScreen();
+  // The pause is over with the GPS: the phone's clock goes on from there.
   expect(screen.getByTestId("play-time")).toHaveTextContent("1:00");
+  await act(async () => {
+    jest.advanceTimersByTime(5 * 60_000);
+  });
+  expect(screen.getByTestId("play-time")).toHaveTextContent("6:00");
+  jest.useRealTimers();
   expect(screen.getByText("Location is off")).toBeOnTheScreen();
   await fireEvent.press(screen.getByTestId("play-point-us"));
   expect(screen.getByLabelText("Us: 30")).toBeOnTheScreen();
@@ -177,4 +190,53 @@ test("a screen reader hears the score after each point", async () => {
   await fireEvent.press(screen.getByTestId("play-point-us"));
   expect(say).toHaveBeenLastCalledWith("Us: 0, Them: 0. Set 1: 1–0");
   say.mockRestore();
+});
+
+test("sets played after the GPS went are saved, without a heat map", () => {
+  let match = withTennisSetup(newTennis("tennis", START_MS), SETUP, START_MS);
+  // The track ends after a minute; twelve games, two a minute, follow.
+  for (let i = 0; i < 12; i += 1) {
+    match = tennisGame(match, "us", START_MS + 90_000 + i * 30_000);
+  }
+  const request = tennisRequest(match, START_MS, START_MS + 60_000);
+  expect(request.sets).toEqual([
+    { us: 6, them: 0 },
+    { us: 6, them: 0 },
+  ]);
+  expect(request.score_us).toBe(2);
+  expect(request).not.toHaveProperty("heat");
+});
+
+test("in pocket mode the black screen covers the match: a touch scores nothing", async () => {
+  jest.spyOn(Alert, "alert").mockImplementation((_title, _text, buttons) => {
+    buttons?.[1]?.onPress?.();
+  });
+  kept(1);
+  await render(card());
+  await fireEvent.press(screen.getByLabelText("Pocket mode"));
+  const dark = screen.getByLabelText("Pocket mode. Hold for 2 seconds to leave.");
+  // It fills a screen of its own over the match's.
+  expect(StyleSheet.flatten(dark.props.style)).toMatchObject({ flex: 1 });
+  await fireEvent.press(dark);
+  await fireEvent.press(dark);
+  expect(loadTennisMatch()?.steps).toHaveLength(1);
+  await fireEvent(dark, "longPress");
+  expect(screen.queryByLabelText(/Hold for 2 seconds/)).toBeNull();
+  expect(screen.getByLabelText("Us: 15")).toBeOnTheScreen();
+});
+
+test("on a card too low the points get smaller instead of being cut", async () => {
+  kept(1);
+  await render(card());
+  const size = () =>
+    StyleSheet.flatten(screen.getByText("15").props.style).fontSize as number;
+  const wide = size();
+  const layout = (height: number) =>
+    fireEvent(screen.getByTestId("play-card"), "layout", {
+      nativeEvent: { layout: { x: 0, y: 0, width: 288, height } },
+    });
+  await layout(110);
+  expect(size()).toBeLessThan(wide);
+  await layout(300);
+  expect(size()).toBe(wide);
 });

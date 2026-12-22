@@ -4,6 +4,7 @@ import {
   Image,
   type ImageSourcePropType,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -67,6 +68,7 @@ export function PlayFrame({
           style={[styles.topNumber, styles.side]}
           maxFontSizeMultiplier={PLAY_TEXT_GROWS}
           numberOfLines={1}
+          adjustsFontSizeToFit
           accessibilityRole="timer"
           testID="play-time"
         >
@@ -102,7 +104,16 @@ export function PlayFrame({
           )}
         </View>
       </View>
-      {children}
+      {/* It moves only where the text is so large that it does not fit: the
+          foot stays under the thumb either way. */}
+      <ScrollView
+        style={styles.middle}
+        contentContainerStyle={styles.middleIn}
+        alwaysBounceVertical={false}
+        showsVerticalScrollIndicator={false}
+      >
+        {children}
+      </ScrollView>
       {foot}
     </View>
   );
@@ -305,6 +316,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.lg,
     backgroundColor: color.background,
   },
+  middle: {
+    flex: 1,
+  },
+  middleIn: {
+    flexGrow: 1,
+    gap: space.md,
+  },
   top: {
     flexDirection: "row",
     alignItems: "center",
@@ -341,7 +359,6 @@ const styles = StyleSheet.create({
     fontWeight: fontWeight.medium,
   },
   undo: {
-    flexGrow: 1,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",

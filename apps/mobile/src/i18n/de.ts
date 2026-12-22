@@ -5623,6 +5623,16 @@ export const DE: Table = {
   "Add an item": "Punkt hinzufügen",
   "New item": "Neuer Punkt",
   // end of TASK-628
+  // TASK-645: the flights before MuW in the logbook (texts approved 2026-12-22)
+  "Before MuW": "Vor MuW",
+  "Add flights before MuW": "Flüge vor MuW hinzufügen",
+  Flights: "Flüge",
+  Hours: "Stunden",
+  "incl. {count} flight · {hours} before MuW": "davon {count} Flug · {hours} vor MuW",
+  "incl. {count} flights · {hours} before MuW": "davon {count} Flüge · {hours} vor MuW",
+  "Written by you. Kept on this phone only.":
+    "Von dir eingetragen. Nur auf diesem Telefon gespeichert.",
+  // end of TASK-645
   // TASK-630: «My setup», a note per gym exercise (texts approved 2026-12-21)
   "My setup": "Meine Einstellungen",
   "Change my setup": "Meine Einstellungen ändern",
@@ -5687,6 +5697,10 @@ export const DE: Table = {
   "Added up from your plan as you wrote it. Ticks clear on Monday.":
     "Aus deinem Plan zusammengezählt, so wie du ihn geschrieben hast. Die Häkchen werden am Montag gelöscht.",
   // end of TASK-637
+  // TASK-636 A: the guide's figure enlarged (texts approved 2026-12-22)
+  "Slow motion": "Zeitlupe",
+  Enlarge: "Vergrößern",
+  // end of TASK-636 A
   // TASK-624 B: the body measurements on the weight page (approved 2026-12-18)
   Measurements: "Körpermaße",
   "Waist@@measure": "Taille",
@@ -5732,6 +5746,10 @@ export const DE: Table = {
   "Mark as training day": "Als Trainingstag markieren",
   "Mark as rest day": "Als Ruhetag markieren",
   // end of TASK-647
+  // TASK-669 A1: the formats of the gym share card (texts approved 2026-12-22)
+  "Post@@format": "Beitrag",
+  Story: "Story",
+  // end of TASK-669 A1
   // TASK-629: «Quick add», calories without a food in the diary (texts approved 2026-12-21)
   "Quick add": "Schnelleintrag",
   "Just the calories, no food or grams":

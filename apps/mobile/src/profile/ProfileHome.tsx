@@ -16,12 +16,14 @@ import { useSport } from "../settings/useSport";
 import { useBlocksVersion } from "../social/blockedNow";
 import { FollowLists } from "../social/FollowLists";
 import { useFollowsDoor } from "../social/followsDoor";
+import { BLACK_YELLOW_ON } from "../theme/blackYellow";
 import { LINE_ICONS } from "../sportSigns/lineIcons";
 import { SportIcon } from "../sportSigns/SportIcon";
 import { TAB_ICON_SIZE } from "../tabs/TabBar";
 import { Cascade } from "../ui/Cascade";
 import { HERO_HALO_SHARE, HeroCard } from "../ui/HeroCard";
 import { ICON_SQUARE } from "../ui/IconSquare";
+import { PillButton } from "../ui/PillButton";
 import { tintOver } from "../ui/tint";
 import { Tap } from "../ui/Tap";
 import { settingsRowFace, useSettingsGroup } from "../settings/settingsGroup";
@@ -200,13 +202,19 @@ export function ProfileHome({
           {photo.problem !== null && (
             <Text style={styles.problem}>{photo.problem}</Text>
           )}
-          <Pressable
-            style={({ pressed }) => [styles.edit, pressed && styles.pressed]}
-            onPress={onEdit}
-            accessibilityRole="button"
-          >
-            <Text style={styles.editText}>{t("Edit profile")}</Text>
-          </Pressable>
+          {BLACK_YELLOW_ON ? (
+            // The look's quiet pill (TASK-666 part E): the yellow one is for
+            // the one thing to do on a page, and this is not it.
+            <PillButton kind="neutral" label={t("Edit profile")} onPress={onEdit} />
+          ) : (
+            <Pressable
+              style={({ pressed }) => [styles.edit, pressed && styles.pressed]}
+              onPress={onEdit}
+              accessibilityRole="button"
+            >
+              <Text style={styles.editText}>{t("Edit profile")}</Text>
+            </Pressable>
+          )}
         </HeroCard>
         {/* What it did: the totals, then the week and the calendar of every
             sport (TASK-462; nothing from an API without it). */}

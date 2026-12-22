@@ -10,15 +10,14 @@ import type { KeptValue } from "../storage/keptValue";
 import { NO_MEASUREMENTS, withMeasures } from "./measurements";
 import {
   FIRST_MEASURE_MONTH,
-  lastMeasureDay,
   MEASURE_NOTICE_ID,
   type MeasurePhone,
   measureMonthOf,
   measureMonthStore,
-  measuresDue,
   syncMeasureNotice,
   turnMeasureMonth,
 } from "./measureReminder";
+import { lastMeasureDay, measuresDue } from "./measuresDue";
 import { MEASURE_MONTH_ON, measuresPaused } from "./measureMonthOn";
 
 function memory(start: unknown = null): KeptValue & { value: unknown } {

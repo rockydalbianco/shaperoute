@@ -2,12 +2,11 @@ import { useState, useSyncExternalStore } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 import {
-  lastMeasureDay,
-  measuresDue,
   measuresNotNow,
   measureMonthSwitchedOn,
   useMeasureMonth,
 } from "../body/measureReminder";
+import { lastMeasureDay, measuresDue } from "../body/measuresDue";
 import {
   measuresFormAsked,
   measuresFormShown,

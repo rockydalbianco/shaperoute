@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 import { currentOwner, onOwnerChange } from "../account/currentOwner";
 import { t } from "../i18n";
 import { subscribeLanguage } from "../i18n/language";
-import { addDays, isLocalDay, type LocalDay, monthOf } from "../nutrition/localDay";
+import { isLocalDay, type LocalDay } from "../nutrition/localDay";
 import {
   askPushPermission,
   type PushPermission,
@@ -12,7 +12,6 @@ import {
 } from "../notifications/pushDevice";
 import type { KeptValue } from "../storage/keptValue";
 import { ownedKept } from "../storage/ownedKept";
-import { MEASURES, type Measurements } from "./measurements";
 import { MEASUREMENTS_ON } from "./measurementsOn";
 import { MEASURE_NOTICE_KIND } from "./measuresDoor";
 import { MEASURE_MONTH_ON, measuresPaused } from "./measureMonthOn";
@@ -44,7 +43,8 @@ import { MEASURE_MONTH_ON, measuresPaused } from "./measureMonthOn";
  * notifica il 1° di ogni mese alle 9»); the card then does not show.
  *
  * Switched off (`MEASURE_MONTH_ON`): nothing is scheduled, nothing is
- * asked, and one scheduled before is taken back at the next sign-in.
+ * asked, no file is read, and one scheduled before is taken back at the
+ * next sign-in.
  */
 
 export const MEASURE_MONTH_FILE = "measure-month.json";
@@ -57,9 +57,6 @@ export { MEASURE_NOTICE_KIND };
 /** The user's choice 1: the 1st of each month, at 9. */
 export const MEASURE_NOTICE_DAY = 1;
 export const MEASURE_NOTICE_HOUR = 9;
-
-/** «Not now» takes the card away for a week, as for the weight. */
-export const MEASURE_NOT_NOW_DAYS = 7;
 
 export type MeasureMonth = {
   /** «Remind me every month». */
@@ -85,43 +82,6 @@ export function measureMonthOf(data: unknown): MeasureMonth {
     on: raw.on === true,
     notNow: isLocalDay(raw.notNow) ? raw.notNow : null,
   };
-}
-
-/** The latest day any measurement was written; null with none. */
-export function lastMeasureDay(measurements: Measurements): LocalDay | null {
-  let last: LocalDay | null = null;
-  for (const measure of MEASURES) {
-    const day = measurements[measure][measurements[measure].length - 1]?.day;
-    if (day !== undefined && (last === null || day > last)) {
-      last = day;
-    }
-  }
-  return last;
-}
-
-/**
- * Whether the diary shows «Time for your measurements» on `today` (the
- * user's choice 4): only to who wrote a measurement already, from the 1st
- * of the month until one of the month is written, and not in the week
- * after a «Not now». Never while the measurements are paused (TASK-673).
- */
-export function measuresDue(
-  measurements: Measurements,
-  setting: MeasureMonth,
-  today: LocalDay,
-  switchedOn: boolean = measureMonthSwitchedOn(),
-  paused: boolean = measuresPaused(),
-): boolean {
-  if (!switchedOn || paused || !isLocalDay(today)) {
-    return false;
-  }
-  const last = lastMeasureDay(measurements);
-  if (last === null || monthOf(last) === monthOf(today)) {
-    return false;
-  }
-  return (
-    setting.notNow === null || today >= addDays(setting.notNow, MEASURE_NOT_NOW_DAYS)
-  );
 }
 
 export type MeasureMonthStore = {
@@ -310,13 +270,20 @@ export function forgetMeasureMonth(): void {
   tell();
 }
 
-// Another account signed in, or none (TASK-507): its own setting, and the
-// notification as it says; signing out takes it back, and so does a sign-in
-// with the part switched off.
+// Loaded with the app (src/startupModules.ts): with Metro's inline requires
+// these would otherwise listen only once «Nutrition» used the module, and a
+// sign-out before that would leave the notification of the 1st scheduled.
+// Loading reads no file and asks nothing.
+
+// Another account signed in, or none (TASK-507): its own setting, read when
+// first wanted, and the notification as it says; signing out takes it back,
+// and so does a sign-in with the part switched off, without reading a file.
 onOwnerChange(() => {
-  current = phoneMeasureMonth.load();
+  current = null;
   tell();
-  void syncMeasureNotice(current);
+  void syncMeasureNotice(
+    measureMonthSwitchedOn() ? appMeasureMonth() : FIRST_MEASURE_MONTH,
+  );
 });
 
 // Its words are written when it is scheduled: again in the new language.

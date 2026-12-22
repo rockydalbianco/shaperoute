@@ -1976,11 +1976,15 @@ apps/mobile/src/pitchDraw/*.test.ts(x)                 (nuovi)
 
 Scelta dell'utente: «Accendi senza il golf». Si accendono calcio, calcetto,
 basket, tennis e padel; il golf resta spento col suo `GOLF_ON`.
-PR #2353, in bozza: `MATCHES_ON` e `COURT_MATCHES_ON` veri, `ready` per i
+PR #2353, in main il 2026-12-22 (79a722f2) dopo il sì dell'utente al
+Coordinatore («Sì, accendili»): `MATCHES_ON` e `COURT_MATCHES_ON` veri, `ready` per i
 cinque sport in `settings/sport.ts`, `indoor_court` in fondo al
-`this_app` di `fixtures/reads.json`. Ordine del Coordinatore: passo 53 con
-L1 → L2 #2371 (foto al simulatore) → J2 #2351 → PR privacy della J → K
-fuori dalla bozza → OTA (sì dell'utente a parte).
+`this_app` di `fixtures/reads.json`. Prima di lei: passo 53 con L1 e M, J2
+#2351, L2 #2371.
+
+Resta: l'OTA 49 (sì dell'utente a parte, la fa il Coordinatore), poi la
+prova dei set dal telefono scritta in «Il conteggio dei set». Spenti: il
+golf (`GOLF_ON`) e la partita sull'orologio (`WATCH_MATCH_ON`).
 
 ## Parte L — la scheda di basket, tennis e padel nel Feed (2026-12-17)
 
@@ -1997,8 +2001,7 @@ calore quando c'è. Nessun testo nuovo.
   Una partita che non è di un campo (calcio rimasto dopo un cambio di
   sport) dà 404. Passo 53.
 - **L2 (#2371)**: la tessera nel Feed e nella pagina del post; al chiuso
-  senza partita, la tessera dello sport. Restano: la mappa di calore sulla
-  tessera dopo J2 #2351.
+  senza partita, la tessera dello sport. In main (2c01bede).
 - **Foto dal simulatore** (2026-12-21, turno del Coordinatore, iPhone 17,
   dati d'esempio, interruttore acceso solo in una copia locale): le
   tessere nel Feed (tennis; basket al chiuso e padel fermato a 6-4 2-1 =
@@ -2030,7 +2033,8 @@ salvate restano come sono. Il server va col passo 53, prima di K.
 **Sul server** dal passo 53 (2026-12-21, ac106363), insieme alla L1. Lo
 script del passo non poteva provare il validatore, perché serve un account.
 
-**Prova dell'utente dal telefono, prima di K:**
+**Prova dell'utente dal telefono, subito dopo l'OTA 49** (con gli sport
+spenti il padel non si registra):
 
 1. Salvare una partita di padel fermata a 6-4 2-1. Deve risultare
    «1–0 · Vinta» e la partita si deve salvare senza errore.

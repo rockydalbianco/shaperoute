@@ -29,13 +29,8 @@ dell'utente, una pubblicazione alla volta, dal Coordinatore (`AGENTI.md`).
 `tasks/TASK-600.md` e dice sì al Coordinatore.
 **TASK-614** (uscito con l'OTA 47): l'utente prova «Recenti» e «Come ieri»
 sul telefono, coi passi in `tasks/TASK-614.md`.
-**TASK-629** («Quick add», chiuso): resta l'OTA col sì dell'utente, poi la
-prova sul telefono (`tasks/TASK-629.md`, «Esito»).
 **TASK-622** (tramonto, chiuso): resta l'OTA col sì dell'utente, poi la
 prova in volo (`tasks/TASK-622.md`, «Esito»).
-**TASK-625** («My thermals», chiuso, accesa in `main` 2b73f96a): resta
-l'OTA 49 col sì dell'utente, poi la prova in volo (`tasks/TASK-625.md`,
-«Esito»).
 **La prova generale sul telefono** fatta dall'utente il 2026-11-26
 sull'OTA 25: 18 controlli «ok», nessun «no»; chiusi 355, 417, 424, 431.
 Poi, lo stesso giorno, anche 466, 214 e 496 «ok». Restano da provare,

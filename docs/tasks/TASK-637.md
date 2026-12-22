@@ -1,8 +1,9 @@
 # TASK-637 — La lista della spesa da «My plan»
 
 **Stato**: In corso · parte 0 chiusa il 2026-12-21; A in `main`
-(#2400, 7bf225bf, 2026-12-22), spenta; prossimo: B (foto dal simulatore
-al turno del Coordinatore, «sì» dell'utente, OTA)
+(#2400, 7bf225bf, 2026-12-22); B: foto fatte e «sì» dell'utente il
+2026-12-23, accensione in #2463; prossimo: merge di #2463, OTA del
+Coordinatore
 **Fase**: 5 · **Branch**: `docs/TASK-637-part-0` (spinto senza PR, nel
 lotto del Coordinatore); il codice in `feat/TASK-637-a-shopping-list`
 **ADR**: nessuno nuovo: è una parte di «My plan» di ADR-0397 e ne segue le
@@ -158,6 +159,15 @@ TASK-625 B.
 
 Foto dal simulatore al turno del Coordinatore, «sì» dell'utente,
 `SHOPPING_LIST_ON = true`, OTA del Coordinatore.
+
+Esito B (2026-12-23): foto al turno del Coordinatore (iPhone 17, Expo Go,
+`main` a6c1fa5d con l'interruttore acceso solo in locale; dati di prova
+miei, file di Expo Go rimessi come prima): tasto in «My plan», settimana
+intera, spuntati in fondo, «From today», foglio di condivisione di iOS (il
+testo lascia fuori gli spuntati), tono scuro. Foto in `out/TASK-637/shots/`
+(fuori dal repo). L'utente: «Sì, accendila». Accensione: PR #2463 (solo
+`shoppingListOn.ts`). Resta: merge, OTA (sì dell'utente al Coordinatore),
+poi la riga in `COMPLETATI.md` e lo stato `Done`.
 
 ## Esito
 

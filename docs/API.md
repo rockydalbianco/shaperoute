@@ -4314,6 +4314,43 @@ corsa di golf (col giro o `null`), i totali e `bests`: miglior giro e
 media sul par dei soli giri finiti, da 18 buche se ce n'è uno, altrimenti
 da 9. `404` per una corsa che non c'è, di un altro o di un altro sport.
 
+### Indoor run (TASK-672 parte S2, ADR-0489)
+
+Una corsa, una camminata o un giro in bici **al chiuso** (tapis roulant,
+rulli) che un'altra app o un orologio ha scritto in Apple Salute senza
+percorso: una corsa del suo sport **senza traccia**, sempre importata
+(`source` `file`). `PUT /me/activities/{key}` non cambia: fa una corsa dalla
+sua traccia, e questa non ne ha.
+
+| Rotta | Cosa fa | Risposte |
+|---|---|---|
+| `PUT /me/indoor-runs/{key}` | salva l'allenamento: sport, inizio, fine, metri, battito | `201` `IndoorRun` la prima volta, poi `200` com'era; `409` se la chiave è di un'altra corsa |
+| `GET /me/indoor-runs/{key}` | l'allenamento del suo proprietario | `200` `IndoorRun`, o `404` |
+
+- **Il corpo** (`fixtures/indoor-run.json`): `activity` (`running`,
+  `walking`, `cycling`), `started_at`, `ended_at`, `distance_m` facoltativa
+  (0 se Salute non ha metri: l'app mostra solo il tempo), `heart_avg_bpm` e
+  `heart_max_bpm` (tutti e due o nessuno, da 30 a 230, il medio non sopra
+  il massimo), `heart_shown` (`true` se manca). Nessun `source`: è sempre
+  `file`.
+- **Limiti** (`422`): al più un giorno e 1000 km; velocità media al più 8
+  m/s la corsa, 5 la camminata, 22 la bici («Faster than anyone indoors:
+  check the distance.»); inizio dal 2020; fine non oltre adesso più 5
+  minuti («A workout of another app ends before now.»).
+- **La chiave** è l'UUID dell'allenamento in Salute, senza trattini: lo
+  stesso allenamento è una sola attività. La chiave di una corsa già
+  tenuta (registrata con MuW o importata da file) risponde `409` e quella
+  corsa resta com'era.
+- **Solo a chi la sa leggere**: `X-MuW-Reads` deve dire lo sport,
+  `trackless` **e** `indoor_run`. Le app di prima, che dicono `trackless`,
+  non la ricevono: niente in «My activities», nel Feed, nei profili, `404`
+  sul disegno.
+- **Pubblicata come ogni corsa**, senza linea, e resta del suo sport:
+  un'altra `activity` nel disegno è `422`.
+- Fuori da gioco, record, badge, concorsi e forme di gruppo come ogni
+  importata; nessun meteo, nessun luogo, niente Strava. Conta in
+  calendario, totali del profilo, attrezzatura e giorni del piano.
+
 ### Stretching (TASK-475, ADR-0386)
 
 Una sessione di stretching: una corsa dell'attività `stretching` **senza

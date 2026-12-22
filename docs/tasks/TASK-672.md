@@ -204,9 +204,19 @@ un pezzo della parte S. I file di S e A2 a parte, con la loro lista.
   indipendente prima di armare. Da provare sul telefono con la 1.2.2: un
   post di palestra importato senza serie e uno di yoga con routine
   `appleHealth` in Feed, profilo e calendario.
-- **S2** — indoor (corsa, camminata, bici senza traccia): `activities.py`,
-  la regola `runs_track_check` (migrazione 0135, di riserva), un tipo nuovo
-  in `reads.py`. Non iniziata.
+- **S2** — bozza #2479: `PUT`/`GET /me/indoor-runs/{key}` in
+  `indoor_runs.py` (sempre `source: file`), migrazione `0135_indoor_runs.sql`
+  (la regola `runs_track_check` allargata a corsa, camminata, bici), tipo
+  nuovo `indoor_run` in `reads.py` (le app già installate non la ricevono),
+  la regola dei post in `drawings.py`, la guardia in
+  `personal_bests_backfill.py`. Bozza fino a «#2421 in main», poi revisione
+  indipendente e lo stesso passo 55.
+- **A2** — da fare nell'app dopo il passo: dire `indoor_run` in
+  `api/reads.ts`; riquadro senza linea in righe e post (come le partite
+  indoor); il dettaglio che si apre senza traccia; zero metri mai scritti,
+  niente passo sotto i 100 m. Righe grigie col motivo per yoga e stretching
+  oltre le 4 ore e per gli inizi prima del 2020; `heart_shown` sempre
+  mandato secondo la scelta; gli allenamenti scritti da MuW saltati.
 - **A2**, **B** — come al §4.
 
 ## Fuori scope

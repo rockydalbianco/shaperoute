@@ -1,7 +1,7 @@
 # TASK-693 — Pesca sportiva: l'uscita, le catture e i posti segreti
 
 **Stato**: Parte 0 aperta (2026-12-23): prima versione approvata, mancano
-le scelte Q2–Q4, il bozzetto e i testi
+le scelte Q2–Q4 e Q7, il bozzetto e i testi
 **Fase**: 0 documenti · A sport e catture (spento) · B foto e «I miei posti»
 · C post nel Feed · D foto delle schermate, sì dell'utente, accensione
 **Branch**: documenti su `docs/TASK-693-part-0` · ADR-0501 · il codice
@@ -78,12 +78,18 @@ caccia». Proposta fatta in chat; risposta: «Sì, preparalo».
 Il check-in di sicurezza (TASK-597) oggi vuole un link dal vivo con la
 mappa: in pesca non c'è (Q1).
 
-**3. Un solo modulo di segnaposti** con TASK-687, senza doppioni. Proposta,
-da concordare con la sua sessione (local_80ba2a77): 687 scrive il punto
-salvato (posizione, precisione, istante), la lista per account, il livello
-sulla mappa e il bottone; la pesca aggiunge in `fishing/` solo i dati del
-pesce, legati al segno dal suo id. Se la lista ha un limite (200 in 687),
-le catture non lo consumano.
+**3. Un solo modulo di segnaposti** con TASK-687, concordato con la sua
+sessione il 2026-12-23 (`TASK-687.md`, «Un modulo solo con la pesca», branch
+`docs/TASK-687-part-0`, 87137e6d):
+- `watermarks/` (687) ha il segno di base: id, sport, punto, precisione,
+  istante. Bottone, mappa e lista ricevono sport, testo e icona da chi li
+  usa; limite e vista sono per sport.
+- `fishing/` (693) ha i dati del pesce, legati all'id del segno. Una
+  cattura senza posizione sta solo qui, senza id di segno.
+- Toccando un segno il modulo dà l'id e la pesca apre la sua scheda. Se il
+  segno si elimina, foto e dati del pesce li toglie la pesca.
+- Ogni sport vede solo i suoi segni. Mostrare in pesca quelli della canoa,
+  o il contrario, sarebbe una scelta dell'utente.
 
 **4. Niente consigli legali**: né misure, né periodi, né licenze, al lago o
 al mare. L'app è un registro (D6). Il promemoria di licenza, fra le idee
@@ -101,6 +107,7 @@ tinta della famiglia «acqua», da confermare col bozzetto.
 | Q2 | Le specie | Quindici più «altro» a mano: trota fario, iridea, marmorata, lacustre; salmerino, coregone, luccio, persico reale, persico trota, carpa, tinca, cavedano, scardola, anguilla, siluro. Le ultime usate in cima; niente riconoscimento dalla foto | — |
 | Q3 | Quante foto per pesce | Fino a 3 | — |
 | Q4 | Nel post si legge il nome del lago? | No; chi vuole lo scrive nel testo | — |
+| Q7 | Quante catture al massimo (si chiede prima del bozzetto) | 1000, contate a parte dai 200 segni della canoa; al limite l'app lo dice e non toglie niente da sola | — |
 | Q5 | Il bozzetto: uscita con «Catch», scheda, «I miei posti», post | Da fare dopo Q1–Q4 | — |
 | Q6 | I testi nelle cinque lingue, compresa la frase sul libretto | In chiaro in chat, dopo il bozzetto | — |
 

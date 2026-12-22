@@ -3034,11 +3034,15 @@ l'OTA, la prova sul telefono su un campo vero di tennis e di basket.
 
 Scelta dell'utente: «Accendi senza il golf». Si accendono calcio, calcetto,
 basket, tennis e padel; il golf resta spento col suo `GOLF_ON`.
-PR #2353, in bozza: `MATCHES_ON` e `COURT_MATCHES_ON` veri, `ready` per i
+PR #2353, in main il 2026-12-22 (79a722f2) dopo il sì dell'utente al
+Coordinatore («Sì, accendili»): `MATCHES_ON` e `COURT_MATCHES_ON` veri, `ready` per i
 cinque sport in `settings/sport.ts`, `indoor_court` in fondo al
-`this_app` di `fixtures/reads.json`. Ordine del Coordinatore: passo 53 con
-L1 → L2 #2371 (foto al simulatore) → J2 #2351 → PR privacy della J → K
-fuori dalla bozza → OTA (sì dell'utente a parte).
+`this_app` di `fixtures/reads.json`. Prima di lei: passo 53 con L1 e M, J2
+#2351, L2 #2371.
+
+Resta: l'OTA 49 (sì dell'utente a parte, la fa il Coordinatore), poi la
+prova dei set dal telefono scritta in «Il conteggio dei set». Spenti: il
+golf (`GOLF_ON`) e la partita sull'orologio (`WATCH_MATCH_ON`).
 
 ## Parte L — la scheda di basket, tennis e padel nel Feed (2026-12-17)
 
@@ -3055,13 +3059,17 @@ calore quando c'è. Nessun testo nuovo.
   Una partita che non è di un campo (calcio rimasto dopo un cambio di
   sport) dà 404. Passo 53.
 - **L2 (#2371)**: la tessera nel Feed e nella pagina del post; al chiuso
-  senza partita, la tessera dello sport. Restano: la mappa di calore sulla
-  tessera dopo J2 #2351.
+  senza partita, la tessera dello sport. In main (2c01bede).
 - **Foto dal simulatore** (2026-12-21, turno del Coordinatore, iPhone 17,
   dati d'esempio, interruttore acceso solo in una copia locale): le
   tessere nel Feed (tennis; basket al chiuso e padel fermato a 6-4 2-1 =
   1–0) e le due pagine «Match» della D3/H3 (basket, tennis), in
   `out/task-552-l2/`. L'utente: «Sì, le foto della scheda vanno bene».
+- **Mappa di calore sulla tessera** (#2371 a5408732): basket e tennis
+  all'aperto mostrano il mezzo campo a destra del punteggio, come il calcio;
+  padel e partite al chiuso mai. `court_heat` lo dice solo la chiamata della
+  scheda. Foto dal simulatore il 2026-12-22 (`l2-feed-tennis-court.png`,
+  `l2-feed-basket-court.png`). L'utente: «Sì, va bene».
 
 ## Il conteggio dei set (2026-12-21)
 
@@ -3083,11 +3091,25 @@ salvate restano come sono. Il server va col passo 53, prima di K.
 **Sul server** dal passo 53 (2026-12-21, ac106363), insieme alla L1. Lo
 script del passo non poteva provare il validatore, perché serve un account.
 
-**Prova dell'utente dal telefono, prima di K:**
+**Prova dell'utente dal telefono, subito dopo l'OTA 49** (con gli sport
+spenti il padel non si registra):
 
 1. Salvare una partita di padel fermata a 6-4 2-1. Deve risultare
    «1–0 · Vinta» e la partita si deve salvare senza errore.
 2. Salvarne una a 6-4 3-6 2-1. Deve risultare «1–1 · Pareggio».
+
+## La distanza da Salute al chiuso sulla 1.2.2 (2026-12-22)
+
+Con l'accensione (K), la prima partita al chiuso apre il foglio di Apple
+Salute per la distanza a piedi e di corsa e il battito
+(`health/distanceReader.ts`, B6b). La frase del permesso di Salute della
+1.2.2 nomina il battito ma non la distanza. Alla domanda «spegnere i km
+stimati al chiuso fino alla 1.3.0?» l'utente ha risposto, a voce:
+«continua e tienii», letto come «continua e tienili», poi confermato:
+«no tielini non toglieli»; al Coordinatore: «No, accesa subito». Quindi
+la distanza è accesa già con l'OTA 49 sulla 1.2.2: i km stimati restano,
+come nella scelta «Accesa da subito». La frase di Salute che la spiega c'è
+solo dalla 1.3.0 (B6b). La PR che la spegneva (#2442) è chiusa.
 
 ## Criteri di accettazione
 

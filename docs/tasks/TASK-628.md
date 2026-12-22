@@ -234,5 +234,12 @@ aperta in «Flight today») e #2405 (la lista in modifica scorre e il campo
 «New item» resta sopra la tastiera); C #2409 `PREFLIGHT_ON = true` col sì
 dell'utente («Sì, preparala»). Uscito con l'OTA 48 in produzione (commit
 4b9d1bf3, iOS 12c26f7c, Android c6074f15, 2026-12-21 22:06Z), col sì
-dell'utente dato al Coordinatore. Resta solo lo sguardo dell'utente sul
-telefono.
+dell'utente dato al Coordinatore.
+
+**Prova sul telefono (2026-12-22)** — l'utente, sull'iPhone con l'OTA 48:
+la riga «Pre-flight check» in fondo a «Ready to fly», la lista con le sei
+voci, le spunte e il conto sulla riga, la modifica (aggiungi, sposta,
+rinomina, togli, col campo sopra la tastiera) e «Restore defaults».
+Risposta: «Sì, tutto ok». Non provato da fermo: le spunte che si azzerano
+alla fine del conto alla rovescia di un volo vero e al giorno nuovo
+(coperte dai test). Nessun lavoro rimasto.

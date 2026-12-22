@@ -15086,7 +15086,15 @@ legge già Apple Salute per battito, sonno e allenamenti.
   i 15 o sopra i 60 giorni restano fuori dalla media (probabile giorno
   non segnato: è una guardia del calcolo, non un giudizio medico).
   Ovulazione stimata = prossimo ciclo stimato − 14 giorni; giorni
-  fertili stimati = i cinque giorni prima e quel giorno. Fasi:
+  fertili stimati = i cinque giorni prima e quel giorno. **Pochi dati**
+  (scelta 12 dell'utente, condizione del Coordinatore): con meno di due
+  cicli interi restano solo le prossime mestruazioni a 28 giorni,
+  dichiarati, senza ovulazione, giorni fertili e fasi stimate; nessuna
+  stima quando fra il più corto e il più lungo dei cicli usati ci sono
+  più di 9 giorni, o quando dall'ultimo inizio segnato ne sono passati
+  più di 60; una stima passata resta sulla sua data, senza parole come
+  «in ritardo». I giorni sono date di calendario, mai istanti: fuso e
+  ora legale non li spostano. Fasi:
   mestruazioni (i giorni segnati; senza la fine, la media delle sue
   durate, 5 giorni finché non ce ne sono), follicolare, ovulazione (il
   giorno stimato), luteale. Nessun sensore, nessuna misura, nessuna AI.

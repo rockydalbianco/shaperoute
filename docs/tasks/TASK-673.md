@@ -605,9 +605,9 @@ in un contesto nuovo aperto dall'utente.
    abbastanza dati invece di dare una data inventata; con le prove.
    Risposta tecnica: i giorni si salvano come date di calendario
    (`YYYY-MM-DD`), mai come istanti, così fuso e ora legale non
-   spostano un giorno. Cosa si mostra con pochi dati tocca una scelta
-   già approvata (scelta 5, riga 34): **domanda aperta all'utente, più
-   sotto**.
+   spostano un giorno. Cosa si mostra con pochi dati toccava una scelta
+   già approvata (scelta 5, riga 34): l'ha decisa l'utente, **scelta
+   12** più sotto.
 2. File: scritture sicure (un file rotto non cancella la storia),
    cambio di account sullo stesso telefono, cancellazione completa
    provata sul disco.
@@ -627,13 +627,45 @@ in un contesto nuovo aperto dall'utente.
    «Health apps» di Google Play fatta dall'utente, la risposta del
    consulente per `FERTILE_DAYS_ON`.
 
-**Domanda aperta all'utente (condizione 1 contro scelta 5)**: con meno
-di due cicli interi l'utente ha approvato «28 giorni» (riga 34); il
-Coordinatore chiede di non dare date senza dati. Proposta fatta
-all'utente il 2026-12-23: le prossime mestruazioni restano contate a 28
-giorni, dichiarati; ovulazione e giorni fertili stimati compaiono solo
-da due cicli interi; con cicli molto diversi o mesi senza dati, nessuna
-stima e una frase che lo dice. `estimates.ts` aspetta la risposta.
+### Scelta 12 — cosa si mostra con pochi dati (condizione 1 contro scelta 5)
+
+12. Con meno di due cicli interi l'utente aveva approvato «28 giorni»
+    (riga 34); il Coordinatore chiede di non dare date senza dati. Via
+    di mezzo proposta e scelta: le prossime mestruazioni restano
+    contate a 28 giorni, dichiarati; **ovulazione e giorni fertili
+    stimati compaiono solo da due cicli interi**; con cicli molto
+    diversi o mesi senza dati, **nessuna stima** e una frase che lo
+    dice. Scartata la versione stretta (nessuna stima di alcun tipo
+    fino a due cicli interi: due mesi senza date e senza promemoria per
+    chi parte da zero). **«Sì, così»** (2026-12-23).
+
+Regole di calcolo che ne vengono (decise dall'agente, in ADR-0491):
+- meno di due cicli interi: prossime mestruazioni a 28 giorni dalla
+  data d'inizio segnata (riga 34); niente ovulazione, niente giorni
+  fertili, niente fasi stimate: in «Today» solo il giorno del ciclo
+  (riga 59), e «Period» nei giorni segnati, che è un fatto e non una
+  stima;
+- «cicli molto diversi»: fra il più corto e il più lungo dei cicli
+  usati ci sono più di 9 giorni → nessuna stima (riga 57). Fino a 3
+  giorni la data, da 4 a 9 l'intervallo. La soglia di 9 giorni va
+  appoggiata in A1 a una fonte dichiarata, riletta sulla pagina
+  ufficiale prima di scrivere il codice;
+- «mesi senza dati»: dall'ultimo inizio segnato sono passati più di 60
+  giorni → nessuna stima (riga 58). Prima di allora la stima resta
+  sulla sua data anche se è passata: nessuna parola come «in ritardo»;
+- il promemoria parte solo quando c'è una stima.
+
+### Testi della parte A — terzo gruppo (proposta, in attesa del sì)
+
+Vanno nel blocco i18n di A2 (la 59 in quello di A3).
+
+| # | en | it | de | fr | es |
+|---|---|---|---|---|---|
+| 55 | Not enough data yet | Non ci sono ancora abbastanza dati | Noch nicht genug Daten | Pas encore assez de données | Aún no hay suficientes datos |
+| 56 | Estimated ovulation and fertile days appear once you have logged two full cycles. | L'ovulazione e i giorni fertili stimati compaiono quando hai segnato due cicli interi. | Der geschätzte Eisprung und die fruchtbaren Tage erscheinen, sobald du zwei ganze Zyklen eingetragen hast. | L'ovulation et les jours fertiles estimés apparaissent dès que tu as noté deux cycles complets. | La ovulación y los días fértiles estimados aparecen cuando hayas anotado dos ciclos completos. |
+| 57 | Your recent cycles are too different in length for MuW to estimate a date. | I tuoi ultimi cicli hanno durate troppo diverse perché MuW possa stimare una data. | Deine letzten Zyklen sind zu unterschiedlich lang, als dass MuW ein Datum schätzen könnte. | Tes derniers cycles ont des durées trop différentes pour que MuW estime une date. | Tus últimos ciclos tienen duraciones demasiado distintas para que MuW estime una fecha. |
+| 58 | Log your latest period to see the estimates again. | Segna le ultime mestruazioni per rivedere le stime. | Trag deine letzte Periode ein, um die Schätzungen wieder zu sehen. | Note tes dernières règles pour revoir les estimations. | Anota tu última regla para volver a ver las estimaciones. |
+| 59 | Day {n} | Giorno {n} | Tag {n} | Jour {n} | Día {n} |
 
 ## Dove si riparte
 

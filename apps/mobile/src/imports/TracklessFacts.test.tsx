@@ -40,12 +40,12 @@ test("a distance or calories of zero are not written", () => {
   expect(tracklessFigures({ ...GYM, metres: 0, kcal: 0 })).toBe("45 min");
 });
 
-test("a workout that ends before it begins lasts nothing", () => {
-  expect(tracklessFigures({ ...GYM, endMs: START - 1000, kcal: null })).toBe("0 min");
+test("a workout that ends before it begins is written as the shortest time", () => {
+  expect(tracklessFigures({ ...GYM, endMs: START - 1000, kcal: null })).toBe("1 min");
 });
 
-test("the tile shows the three lines and the sport's sign", () => {
-  render(<TracklessFacts workout={GYM} />);
+test("the tile shows the three lines and the sport's sign", async () => {
+  await render(<TracklessFacts workout={GYM} />);
   expect(screen.getByTestId("trackless-facts")).toBeTruthy();
   expect(screen.getByText("Gym · Apple Watch")).toBeTruthy();
   expect(screen.getByText(startedLabel(new Date(START).toISOString()))).toBeTruthy();

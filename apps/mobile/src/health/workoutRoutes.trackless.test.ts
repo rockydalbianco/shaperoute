@@ -34,7 +34,9 @@ function readerWith(on: boolean): typeof import("./workoutRoutes") {
   let fresh: typeof import("./workoutRoutes") | undefined;
   jest.isolateModules(() => {
     jest.doMock("./tracklessWorkouts", () => ({
-      ...jest.requireActual<typeof import("./tracklessWorkouts")>("./tracklessWorkouts"),
+      ...jest.requireActual<typeof import("./tracklessWorkouts")>(
+        "./tracklessWorkouts",
+      ),
       HEALTH_TRACKLESS_ON: on,
     }));
     // eslint-disable-next-line @typescript-eslint/no-require-imports

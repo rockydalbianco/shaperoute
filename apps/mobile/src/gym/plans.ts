@@ -109,6 +109,46 @@ export function keepPlan(
   return next;
 }
 
+/** A new plan kept first in `owner`'s order (TASK-638, the user's choice of
+ * 2026-12-23): «Today» follows the first plan with a workout that day, so
+ * the one just saved is the one shown on its days. The owner's others move
+ * down one place, keeping their order: those whose place changes wait for
+ * the API again, as any change. */
+export function keepPlanFirst(
+  owner: number,
+  plan: Omit<GymPlanRequest, "updated_at" | "position">,
+  nowMs: number = Date.now(),
+): KeptPlan {
+  const updated_at = new Date(nowMs).toISOString();
+  const below = plansOf(owner);
+  const moved = new Map(
+    below.map((one, index) => {
+      const position = Math.min(100, index + 1);
+      return [
+        one.key,
+        one.position === position
+          ? one
+          : { ...one, position, updated_at, state: "waiting" as const },
+      ];
+    }),
+  );
+  const next: KeptPlan = {
+    ...plan,
+    key: gymKey(nowMs),
+    position: 0,
+    updated_at,
+    owner,
+    state: "waiting",
+  };
+  put([
+    ...everything().map((one) =>
+      one.owner === owner ? (moved.get(one.key) ?? one) : one,
+    ),
+    next,
+  ]);
+  return next;
+}
+
 /** A plan dropped here: gone from the list, waiting to tell the API. Its
  * time is the drop's, so a copy of the API changed before it does not bring
  * it back (TASK-569); one changed after it still does. */

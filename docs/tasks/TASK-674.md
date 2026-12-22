@@ -1,6 +1,6 @@
 # TASK-674 — Le misure del corpo una volta al mese: promemoria, modulo unico, tabella e analisi
 
-**Stato**: Parte 0 aperta (2026-12-22) — scelte da 1 a 4 date, le altre in
+**Stato**: Parte 0 aperta (2026-12-22) — scelte da 1 a 5 date, le altre in
 corso, una alla volta. Nessun codice.
 **Origine**: richiesta dell'utente del 2026-12-22: «aggiungi la sezione
 misurazioni corporee nel quale l'utente deve inserire una volta al mese le
@@ -91,12 +91,15 @@ i mesi uno accanto all'altro, non un grafico per volta.
    almeno una misura; compare dal 1° del mese finché non si scrivono le
    misure di quel mese; «Not now» la toglie per 7 giorni, come per il
    peso: **«Sì, anche la scheda»**.
+5. **La tabella** (2026-12-23): una pagina che si apre dalla sezione
+   delle misure; una riga per mese, il più recente in alto, con l'ultima
+   misura scritta in quel mese (i mesi senza misure non compaiono); una
+   colonna per il peso e una per ogni misura in uso (quelle mai scritte
+   non compaiono); sotto ogni valore, in piccolo, la differenza dal mese
+   prima: **«Sì, così»**.
 
 ## Domande ancora da fare
 
-5. **La tabella** — proposta: una pagina con una riga per mese (l'ultima
-   misura del mese), una colonna per il peso e una per ogni misura, e
-   sotto ogni valore la differenza dal mese prima.
 6. **L'analisi** — proposta: per ogni misura la differenza dalla prima,
    negli ultimi 3, 6 e 12 mesi, e il passo medio al mese; nessun
    giudizio, nessun rapporto di salute.

@@ -15126,3 +15126,32 @@ prima della società).
 **Conseguenze**: una migrazione e un passo del server col sì dell'utente;
 pochi ganci in `group_runs.py` dopo 610 B2, 612 B e 616 B; un OTA per
 l'app; un paragrafo nuovo dell'informativa nelle cinque lingue.
+
+## ADR-0485, precisazione (TASK-634) — il giallo anche sulla parte che lavora, nelle figure di «Prevenzione»
+
+**Data**: 2026-12-23 · scelta di prodotto dell'utente («Sì, questo stile»,
+sullo schizzo `out/TASK-634/shots/08-figure-piu-ricche-proposta.png`,
+dopo «migliorale, più belle, non così semplici»); il resto deciso
+dall'agente su delega dell'utente, file approvati dal Coordinatore.
+
+**Regola del giallo**: giallo = percorso, **e nelle figure di
+«Prevenzione» la parte che lavora**. Nessun token nuovo: `color.accent`.
+
+**Lo stile «pieno»** (`apps/mobile/src/stretch/figureBody.tsx`): corpo con
+un po' di volume (busto largo, cosce più spesse dei polpacci), la parte
+che il movimento sposta in giallo, il punto d'arrivo del movimento come
+sagoma tratteggiata dietro, tappetino sotto gli esercizi a terra. Lo
+chiede l'esercizio (`Exercise.look: "full"`): oggi solo i 18 di
+«Prevenzione». Stretching, yoga e riscaldamento restano com'erano; si
+portano lì dopo, se all'utente piace nell'app.
+
+**Vincoli**:
+- sempre View girate, nessuna libreria di disegno (ADR-0147);
+- il giallo non sta mai da solo: ha un bordo nel colore del testo, perché
+  #FFD02B su fondo chiaro è 1,4:1; la forma la dà il bordo, in chiaro e in
+  scuro;
+- il colore non è l'unico segnale: la parte che lavora è già detta nel
+  «come si fa» di ogni esercizio;
+- lavora ciò che il movimento sposta di almeno 14° (una posa tenuta
+  respira al massimo 12°): una posa tenuta non ha giallo né sagoma;
+- la sagoma d'arrivo è solo contorno, ferma, anche con «Riduci movimento».

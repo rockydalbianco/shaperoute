@@ -5573,6 +5573,21 @@ export const ES: Table = {
   "Cheer sent": "Ánimo enviado",
   "You can cheer again in {minutes} min": "Podrás volver a animar en {minutes} min",
   // end of TASK-592 E1
+  // TASK-610 B2: the outings of a group that repeat
+  Repeats: "Se repite",
+  "Every {weekday} · {time}": "Cada {weekday} · {time}",
+  "Every other {weekday} · {time}": "Un {weekday} sí y otro no · {time}",
+  "Only this date": "Solo esta fecha",
+  "This and the next dates": "Esta y las siguientes",
+  "Which dates?": "¿Qué fechas?",
+  "Stop repeating": "Dejar de repetir",
+  "Stop repeating {title}? The next dates are cancelled and whoever is going is told.":
+    "¿Dejar de repetir {title}? Las próximas fechas se cancelan y se avisa a quien va.",
+  "You can have 3 repeating outings at most.":
+    "Puedes tener como máximo 3 salidas que se repiten.",
+  "A group can have 5 repeating outings at most.":
+    "Un grupo puede tener como máximo 5 salidas que se repiten.",
+  // end of TASK-610 B2
   // TASK-628: src/air/preflight.ts, PreflightRow.tsx, PreflightSheet.tsx
   "Pre-flight check": "Revisión prevuelo",
   "Your own list. MuW does not check your gear.":

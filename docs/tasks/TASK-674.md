@@ -1,7 +1,7 @@
 # TASK-674 — Le misure del corpo una volta al mese: promemoria, modulo unico, tabella e analisi
 
-**Stato**: Parte 0 aperta (2026-12-22) — scelta 1 data, le altre in corso,
-una alla volta. Nessun codice.
+**Stato**: Parte 0 aperta (2026-12-22) — scelte 1 e 2 date, le altre in
+corso, una alla volta. Nessun codice.
 **Origine**: richiesta dell'utente del 2026-12-22: «aggiungi la sezione
 misurazioni corporee nel quale l'utente deve inserire una volta al mese le
 sue misurazioni: altezza, peso, circonferenza bicipite, pancia…», poi
@@ -75,13 +75,15 @@ i mesi uno accanto all'altro, non un grafico per volta.
    l'utente non la accende con un interruttore nella sezione; vive solo
    sul telefono, come «Ricordamelo alle 8» dei piani: **«una notifica
    grazie»**.
+2. **Peso e altezza nel modulo** (2026-12-23): in cima al modulo delle
+   misure la casella «Weight», facoltativa come le altre: scriverla salva
+   la pesata del giorno, la stessa della pagina del peso (la vedono
+   grafico e obiettivo, una sola fonte); «Height» si vede col valore del
+   profilo e si cambia lì, ma resta un valore solo, quello del profilo,
+   senza storico mese per mese: **«Sì, così»**.
 
 ## Domande ancora da fare
 
-2. **Peso e altezza nel modulo** — proposta: in cima al modulo «Weight»,
-   che salva la pesata del giorno (la stessa della pagina del peso: la
-   vedono grafico e obiettivo); «Height» mostrata col valore del profilo e
-   cambiabile lì, un valore solo, senza storico.
 3. **Quali misure** — proposta: restano le cinque di 624 (il bicipite è
    «Arm», la pancia è «Waist»); chiedere se ne vuole altre (collo,
    polpaccio, avambraccio, spalle).

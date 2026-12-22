@@ -5589,6 +5589,21 @@ export const FR: Table = {
   "You can cheer again in {minutes} min":
     "Tu pourras encourager à nouveau dans {minutes} min",
   // end of TASK-592 E1
+  // TASK-610 B2: the outings of a group that repeat
+  Repeats: "Répétition",
+  "Every {weekday} · {time}": "Chaque {weekday} · {time}",
+  "Every other {weekday} · {time}": "Un {weekday} sur deux · {time}",
+  "Only this date": "Seulement cette date",
+  "This and the next dates": "Celle-ci et les suivantes",
+  "Which dates?": "Quelles dates ?",
+  "Stop repeating": "Ne plus répéter",
+  "Stop repeating {title}? The next dates are cancelled and whoever is going is told.":
+    "Ne plus répéter {title} ? Les prochaines dates sont annulées et les participants sont prévenus.",
+  "You can have 3 repeating outings at most.":
+    "Tu peux avoir au plus 3 sorties répétées.",
+  "A group can have 5 repeating outings at most.":
+    "Un groupe peut avoir au plus 5 sorties répétées.",
+  // end of TASK-610 B2
   // TASK-628: src/air/preflight.ts, PreflightRow.tsx, PreflightSheet.tsx
   "Pre-flight check": "Vérifications prévol",
   "Your own list. MuW does not check your gear.":
@@ -5603,6 +5618,16 @@ export const FR: Table = {
   "Add an item": "Ajouter un point",
   "New item": "Nouveau point",
   // end of TASK-628
+  // TASK-645: the flights before MuW in the logbook (texts approved 2026-12-22)
+  "Before MuW": "Avant MuW",
+  "Add flights before MuW": "Ajouter les vols avant MuW",
+  Flights: "Vols",
+  Hours: "Heures",
+  "incl. {count} flight · {hours} before MuW": "dont {count} vol · {hours} avant MuW",
+  "incl. {count} flights · {hours} before MuW": "dont {count} vols · {hours} avant MuW",
+  "Written by you. Kept on this phone only.":
+    "Saisi par toi. Gardé uniquement sur ce téléphone.",
+  // end of TASK-645
   // TASK-630: «My setup», a note per gym exercise (texts approved 2026-12-21)
   "My setup": "Mes réglages",
   "Change my setup": "Modifier mes réglages",
@@ -5715,6 +5740,10 @@ export const FR: Table = {
   "Mark as training day": "Marquer comme jour d'entraînement",
   "Mark as rest day": "Marquer comme jour de repos",
   // end of TASK-647
+  // TASK-669 A1: the formats of the gym share card (texts approved 2026-12-22)
+  "Post@@format": "Publication",
+  Story: "Story",
+  // end of TASK-669 A1
   // TASK-629: «Quick add», calories without a food in the diary (texts approved 2026-12-21)
   "Quick add": "Ajout rapide",
   "Just the calories, no food or grams": "Juste les calories, sans aliment ni grammes",
@@ -5727,6 +5756,10 @@ export const FR: Table = {
     "Facultatifs. Ils comptent dans les protéines, glucides et lipides seulement si tu remplis les trois.",
   "Add {name}, {kcal}": "Ajouter {name}, {kcal}",
   // end of TASK-629
+  // TASK-639 B: «My takeoffs», the row over the map of takeoffs,
+  // src/takeoffs/MyTakeoffsRow.tsx (text approved 2026-12-22)
+  "My takeoffs": "Mes décos",
+  // end of TASK-639 B
   // TASK-639 A: «My takeoffs», the star on a takeoff's card,
   // src/takeoffs/MyTakeoffStar.tsx, TakeoffSheet.tsx (texts approved 2026-12-22)
   "Add to my takeoffs": "Ajouter à mes décos",

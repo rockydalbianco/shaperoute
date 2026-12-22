@@ -1,5 +1,5 @@
 /**
- * «Quick add» in the diary (TASK-629): off. It goes on only after the user
- * has tried it and said yes (part B); until then «Add food» is as before.
+ * «Quick add» in the diary (TASK-629): on since 2026-12-23, when the user saw
+ * its photos and said yes (part B). Off, «Add food» is as it was before.
  */
-export const QUICK_ADD_ON: boolean = false;
+export const QUICK_ADD_ON: boolean = true;

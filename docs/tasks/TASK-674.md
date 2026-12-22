@@ -252,11 +252,14 @@ via del Coordinatore (fork 7) su tutti i file, `notificationTap.ts` e
   spento, il permesso si chiede solo accendendolo.
 - Il tocco sulla notifica apre «Nutrition» e il modulo solo per l'account
   per cui era programmata; con un altro account niente.
-- `body/MeasureMonthLayer.tsx`, montato in `App.tsx` accanto a
-  `MorningReadyLayer` (riga approvata dal Coordinatore): il modulo del
-  promemoria parte con l'app anche se «Nutrition» non si apre mai, così
-  uscita, entrata e cambio di lingua rifanno la notifica; spenta, quella
-  rimasta da prima si annulla all'apertura.
+- `src/startupModules.ts` carica `body/measureReminder.ts` con l'app
+  (rimedio del Coordinatore): con gli `inlineRequires` di Metro (TASK-500)
+  gli ascolti di entrata, uscita e lingua partirebbero solo dopo aver
+  aperto «Nutrition», e uscendo prima la notifica del 1° resterebbe
+  programmata. I test del modulo lo importano da soli e non lo vedevano:
+  la prova è `__tests__/startupMeasures.test.ts`. Spenta, il caricamento
+  non legge file e non chiede niente; `measuresDue()` sta a parte
+  (`body/measuresDue.ts`) perché il modulo di avvio resti leggero.
 - Permesso negato: la riga già in app di «Morning reminder»
   (`PUSH_NOT_ALLOWED`) con `OpenSettings`, nessun testo nuovo.
 - Testi 1–6 nel blocco «TASK-674 A» dopo `// end of TASK-624 B`.

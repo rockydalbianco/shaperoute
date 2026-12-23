@@ -3,7 +3,8 @@
 **Stato**: Parte 0 chiusa il 2026-12-23 — otto scelte dell'utente, testi
 approvati; privacy senza righe nuove, confermata dal Coordinatore.
 Parte A (promemoria e scheda, spenta) in `main` con #2486 (a66e3758,
-2026-12-23); parte B (peso e altezza nel modulo, spenta) in PR #2498.
+2026-12-23); parte B (peso e altezza nel modulo, spenta) in `main` con
+#2498 (8a0e439c); parte C (tabella e riepilogo, spenta) in PR #2504.
 **Origine**: richiesta dell'utente del 2026-12-22: «aggiungi la sezione
 misurazioni corporee nel quale l'utente deve inserire una volta al mese le
 sue misurazioni: altezza, peso, circonferenza bicipite, pancia…», poi
@@ -281,6 +282,34 @@ pollici con le miglia, con i lettori e i limiti di «Body»
 (`body/bodyFields.ts`). Lasciata com'era o svuotata, una casella non
 cambia niente. Testi 7–8 nel blocco «TASK-674 B» dopo `// end of TASK-674
 A`. `phoneOwners.ts` non serve: pesate e profilo sono già dell'account.
+#2498 unita il 2026-12-23 (8a0e439c).
 
-Poi: C (tabella e riepilogo), D accensione col sì dell'utente alle foto,
+**Parte C (2026-12-23)**: PR #2504, ramo `feat/TASK-674-c-month-table`,
+lista approvata dal Coordinatore (`WeightPage.tsx` passato a 674 dopo 652
+A). Spenta: il link «Monthly table» manca e la sezione è identica a prima
+(prova). Le sei condizioni del Coordinatore:
+
+1. spenta come sopra;
+2. il mese è quello del giorno scritto, il calendario del telefono:
+   `body/measureMonthsZones.test.ts` gira in un Node figlio a Roma, New
+   York, Auckland e UTC (sotto jest `TZ` non sposta niente), con fine mese
+   e ora legale;
+3. il passo al mese c'è solo con almeno un mese intero fra i due valori
+   (15 nov → 15 dic sì, 30 nov → 1 dic no, 31 gen → 28 feb sì): sotto,
+   «—»; con un solo mese niente riepilogo (testo 15);
+4. kg/lb e cm/in come il resto: differenze sui valori salvati, arrotondate
+   solo alla fine;
+5. la colonna del mese resta ferma e le altre scorrono di lato (riga in
+   `TabSwipeOwners.test.ts`); righe e colonne crescono col testo del
+   telefono, nessun `numberOfLines`;
+6. su e giù nello stesso grigio dei token, niente verde o rosso.
+
+Calcolo in `body/measureMonths.ts`, pagina in
+`nutrition/MeasureTablePage.tsx`; in pausa (TASK-673) niente riepilogo né
+differenze, i valori restano. «{count} months» passa da `tPlural` con lo
+stesso testo per i due casi (i periodi sono 3, 6, 12, mai 1). Testi 9–15
+nel blocco «TASK-674 C» dopo `// end of TASK-674 B`.
+
+Poi: foto di B e C insieme in un turno solo al simulatore (le chiede il
+Coordinatore quando C è verde), D accensione col sì dell'utente alle foto,
 E gravidanza.

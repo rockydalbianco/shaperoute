@@ -7,9 +7,9 @@ import type {
 
 import { favoriteTitle } from "../favorites/favoriteRoute";
 import { t } from "../i18n";
+import { outingCardLabel } from "../outingInvites/OutingMessageCard";
 import { clockText } from "../units/duration";
 import { distanceLabel } from "../units/format";
-import { outingCardLabel } from "../outingInvites/OutingMessageCard";
 import { liveCardLine } from "./LiveMessageCard";
 import { POST_GONE, postByline, postTitle } from "./messagePost";
 

@@ -9,10 +9,10 @@ import { mediaImage } from "../api/messageMedia";
 import { RouteThumb } from "../explore/RouteThumb";
 import { favoriteTitle } from "../favorites/favoriteRoute";
 import { t } from "../i18n";
+import { OutingMessageCard } from "../outingInvites/OutingMessageCard";
 import { color, fontSize, fontWeight, radius, space } from "../theme/tokens";
 import { distanceLabel } from "../units/format";
 import { attachmentLine, duration } from "./attachmentText";
-import { OutingMessageCard } from "../outingInvites/OutingMessageCard";
 import { LiveMessageCard } from "./LiveMessageCard";
 import { PostCard } from "./PostCard";
 

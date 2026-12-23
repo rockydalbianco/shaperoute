@@ -4400,6 +4400,27 @@ cui tiene i numeri.
   volta al giorno, solo mentre quella persona si fa vedere da chi la segue.
   Il tocco sulla notifica «{name} started: {sport}» apre la sua schermata
   dal vivo, come quella di una live programmata.
+  **«Invite»** (parte E4; scelte 5 e 23–27). Nella card di chi si segue,
+  su una riga sua sopra «Cheer», solo se con quella persona la
+  conversazione è già aperta: chiesto una volta, all'apertura della card;
+  senza risposta entro 2 secondi, o con un errore, il pulsante non c'è e
+  nessuno lo dice. Apre a tutto schermo «New outing»: «Your followers and
+  {name} will see this outing.», lo sport (parte da quello che sta facendo),
+  «Title», giorno e ora, «Meeting point» sulla mappa, «Where exactly»,
+  «Destination» (si può lasciare vuota) e «Notes»; «Meet in a public
+  place…» resta fissa sopra i pulsanti. La mappa parte da dove era questo
+  telefono l'ultima volta o, se non si sa, da una città cercata: mai da dove
+  è l'altra persona. «Send invite» chiude la mappa e apre la chat, dove c'è
+  l'invito.
+  In chat l'invito è una scheda: «📍» e titolo, sport, giorno e ora,
+  «You're going» se si va; un tocco apre la pagina dell'uscita. Annullata o
+  non più visibile: «This outing is no longer available.», senza tocco.
+  Nell'elenco delle chat «📍 Outing». Sulla pagina, chi è invitato e non ha
+  ancora risposto ha «Can't go» e «I'm going»; dopo un no resta «I'm
+  going». Un'uscita senza «Destination» non ha la sua riga vuota, e chi la
+  organizza può cambiarla lasciandola vuota; in un gruppo resta
+  obbligatoria. La scheda in chat, i due pulsanti e le righe vuote non
+  stanno dietro `LIVE_MAP_ON`.
 - **La live diventa il post** (TASK-468 parte B2b2, scelta 5; testi
   approvati il 2026-11-12). Se la registrazione è partita da una live
   programmata («Start live»), alla fine il modulo di «Save» chiede una volta

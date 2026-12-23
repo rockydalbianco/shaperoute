@@ -14,10 +14,6 @@ import { SAFETY } from "../groupRuns/GroupRunForm";
 import { InviteOutingPage, inviteSports } from "./InviteOutingForm";
 
 jest.mock("react-native-webview");
-const { injectJavaScript } =
-  jest.requireMock<typeof import("../../__mocks__/react-native-webview")>(
-    "react-native-webview",
-  );
 
 const NOW = new Date(2026, 11, 23, 18, 7);
 const HERE: LatLon = [46.01, 11.3];
@@ -103,13 +99,16 @@ test("«Send invite» sends sport, title, time and point; the rest may be left o
   });
 });
 
-test("the map opens where this phone is", async () => {
-  injectJavaScript.mockClear();
-  await show();
+test("the map opens where this phone is: «Done» at once keeps that place", async () => {
+  const fetchFn = answers({ status: 201, body: outing });
+  const taps = await show(fetchFn);
+  await fireEvent.changeText(screen.getByTestId("invite-title"), "By the lake");
   await fireEvent.press(await screen.findByTestId("invite-meeting-point"));
   await fireEvent.press(screen.getByTestId("meeting-point-done"));
-  // «Done» without moving: the phone's own place, there is no other here.
-  expect(screen.getByText("Move the pin")).toBeOnTheScreen();
+  await fireEvent.press(screen.getByTestId("invite-send"));
+  await waitFor(() => expect(taps.sent).toHaveBeenCalledTimes(1));
+  const [, init] = fetchFn.mock.calls[0]!;
+  expect(JSON.parse(String(init?.body)).meeting_point).toEqual(HERE);
 });
 
 test("a phone that does not say where it is: a city first, never a place of its own", async () => {
@@ -124,7 +123,7 @@ test("a sport without an outing is not chosen; another is", async () => {
   expect(inviteSports()).not.toContain("gym");
   expect(screen.getByTestId("invite-missing")).toHaveTextContent(/Sport, Title/);
   await fireEvent.press(screen.getByTestId("invite-sport"));
-  await fireEvent.press(screen.getByTestId("invite-sport-run"));
+  await fireEvent.press(screen.getByTestId("invite-sport-running"));
   expect(screen.getByTestId("invite-missing")).not.toHaveTextContent(/Sport/);
 });
 

@@ -275,7 +275,8 @@ export function LiveMapPage({
               // The message goes in the chat: nothing without messages.
               onMessage === undefined || !dot.exact ? undefined : (
                 <InviteButton
-                  key={dot.person.public_id}
+                  // Not the key of «Cheer», its neighbour in the card.
+                  key={`invite-${dot.person.public_id}`}
                   api={api}
                   publicId={dot.person.public_id}
                   onPress={() => setInviting(dot)}

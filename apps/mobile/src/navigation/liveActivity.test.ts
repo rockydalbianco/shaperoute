@@ -1,6 +1,9 @@
 import type { Direction, LatLon } from "@shaperoute/shared-types";
 
-import { type NativeLiveActivity, nativeLiveActivity } from "../../modules/live-activity";
+import {
+  type NativeLiveActivity,
+  nativeLiveActivity,
+} from "../../modules/live-activity";
 import { type LiveTile, publishLiveTiles } from "../runTiles/liveTiles";
 import { paletteOf } from "../theme/tokens";
 import {

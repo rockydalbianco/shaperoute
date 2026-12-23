@@ -7010,6 +7010,16 @@ arriva all'altro come messaggio. Il codice in `outing_invites.py`, tipi in
   conversazione non è più `open`. La fila del Feed gliela mostra ovunque
   sia. Un blocco la nasconde e **cancella l'invito**: sbloccare non lo
   rimette, nemmeno uno scritto mentre il blocco partiva. I passaggi in auto restano dei membri di un gruppo (`403`).
+- **«Not going»** (`DELETE /group-runs/{id}/going`) di chi è invitato
+  toglie l'uscita **dalla sua fila del Feed** (scelta 27), anche se segue
+  chi invita. Continua a vederla: scheda in chat, dettaglio e profilo non
+  cambiano, e «I'm going» (`PUT`) la rimette. Il dettaglio dice a lui solo
+  `my_invite`: `waiting` finché non risponde, `not_going` dopo il no,
+  `null` se va e per chiunque altro (tipo `GroupOutingDetailWithInvite`).
+  Chi organizza non è avvisato, e la stessa richiesta di chi non è
+  invitato fa quello che faceva. Lo stesso invito rimandato resta
+  declinato; un'uscita nuova si vede. Test in
+  `test_group_run_invite_declined.py`.
 - **Lo stesso invito mandato due volte** (stessa persona, sport, ora,
   ritrovo e testi, non annullato) risponde l'uscita che c'è: nessuna
   seconda uscita, nessun secondo messaggio, nessuna seconda push.

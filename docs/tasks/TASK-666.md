@@ -678,9 +678,18 @@ non bloccano l'accensione, restano a dopo.
 **Accordi per G2 (Coordinatore, 2026-12-23)**: la barra della
 registrazione dopo #1798 in `main` e prima di 690 B, lo scrive il
 Coordinatore; `screens/Segmented.tsx` è di questo task dopo il sì
-dell'utente alla scelta 9; la riga in `nutrition/NutritionPage.tsx` si
-concorda con TASK-694 (sessione «Sezione nutrizione»), dopo la PR di
-678: messaggio mandato, risposta attesa.
+dell'utente alla scelta 9; la riga in `nutrition/NutritionPage.tsx`
+**la mette TASK-694** (sessione «Sezione nutrizione») rifacendo la
+pagina: questo task quel file non lo tocca. Accordo del 2026-12-23,
+scritto anche in `docs/tasks/TASK-694.md` (`docs/TASK-694-part-0`): nel
+ridisegno il selettore «Diary / My plan / Recipes» resta dov'è, sempre
+`Segmented` con `oneLine`; la riga va nella sua A1 se per allora c'è il
+sì dell'utente e la prop è in `main`, altrimenti nella PR dopo. **Da
+fare qui**: dopo il sì dell'utente, la prop in `screens/Segmented.tsx`
+(nome previsto `pageTabs`), poi un messaggio a 694 con la risposta
+dell'utente e il nome definitivo della prop quando è in `main`. La
+bozza di 694 che l'utente ha visto ha la voce aperta grigia, ma del
+colore non si è parlato: **non vale come risposta alla scelta 9**.
 
 **Prossimo turno al simulatore** (in coda quando D è in `main` e la
 copia è pronta): schermata di gioco nuova (`COURT_PLAY_ON` vero nella

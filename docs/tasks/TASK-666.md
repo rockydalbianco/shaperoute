@@ -17,11 +17,12 @@ selettore del Profilo, scelte 2 e 6 dell'utente): **PR #2477 in `main`
 dell'utente); le foto di A–F2 hanno il «Sì, mi piace» dell'utente
 (2026-12-23); **le foto di H e il giro di G fatti** al simulatore il
 2026-12-23 (10:14–10:27), mandati all'utente in quattro tavole. **G1**
-(il campo e le zone di gioco tengono l'arancione) = **PR #2499**, CI
-verde, «pronta 76201bf0» mandata al Coordinatore il 2026-12-23. Parte
-**D** («Save» giallo e «Discard» rosso alla fine di una corsa) = **PR
-#2503**, bozza, spenta: aspetta la CI e il sì del Coordinatore su
-`ui/PillButton.tsx` (fuori dalla lista di D). Dal giro sono uscite cose
+(il campo e le zone di gioco tengono l'arancione) = **PR #2499 in
+`main`** il 2026-12-23, spenta. Parte **D** («Save» giallo e «Discard»
+rosso alla fine di una corsa) = **PR #2503**, spenta: il Coordinatore ha
+detto sì a `ui/PillButton.tsx` e l'ha armata a 820243ae, entra al verde.
+**G3** (il bordo scuro del giallo di `gymStyles.primary` nel tono
+chiaro) = **PR #2508**, bozza, spenta. Dal giro sono uscite cose
 che stonano (vedi G): per questo **la domanda sull'accensione non è
 stata fatta**; prima la scelta 9 dell'utente e G2. **Accensione solo col
 sì dell'utente a tutte le foto, H compresa.**
@@ -660,6 +661,33 @@ Coordinatore) e nel selettore del Cibo (`screens/Segmented.tsx` con una
 prop per «voce di pagina», spenta = identico, più
 `nutrition/NutritionPage.tsx`; `Segmented` è usato in dodici pagine, le
 altre restano com'erano).
+
+**G3 — il bordo del giallo nel tono chiaro (2026-12-23, PR #2508,
+bozza, spenta)**: il pulsante giallo che 24 pagine condividono
+(`gymStyles.primary`: palestra, cibo, Feed, partita, coach, piscina) ha
+riempimento e bordo gialli; nel tono chiaro il giallo sulla pagina sta a
+1,05–1,47:1 e la forma si perde. Con l'aspetto acceso prende il bordo
+della pillola gialla del kit (`pillColours("primary", …).edge`): scuro
+nel tono chiaro (10,9:1 o più), giallo nel tono scuro come oggi. Due
+file, approvati dal Coordinatore: `gym/gymStyles.ts` e
+`gym/gymStylesLook.test.ts`. Prove in locale verdi (40/40). **Lasciati
+fuori**: `gymStyles.chipOn` (da guardare nelle foto in tono chiaro) e
+gli altri gialli pieni scritti a mano (107 file): sono così già oggi,
+non bloccano l'accensione, restano a dopo.
+
+**Accordi per G2 (Coordinatore, 2026-12-23)**: la barra della
+registrazione dopo #1798 in `main` e prima di 690 B, lo scrive il
+Coordinatore; `screens/Segmented.tsx` è di questo task dopo il sì
+dell'utente alla scelta 9; la riga in `nutrition/NutritionPage.tsx` si
+concorda con TASK-694 (sessione «Sezione nutrizione»), dopo la PR di
+678: messaggio mandato, risposta attesa.
+
+**Prossimo turno al simulatore** (in coda quando D è in `main` e la
+copia è pronta): schermata di gioco nuova (`COURT_PLAY_ON` vero nella
+copia), campo sulla mappa e zone arancioni, un avviso rosso, sezioni in
+tono chiaro (con `chipOn` e i gialli di G3), fine corsa con «Save»
+giallo, fine palestra con una serie, **visore dei post in tono scuro**
+(chiesto dal Coordinatore per TASK-671).
 
 I titoli dei gruppi in Impostazioni (alcuni gialli, altri grigi) **non
 sono un difetto**: prendono il colore della sezione a cui appartengono

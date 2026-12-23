@@ -1238,6 +1238,17 @@ vale per uno sport di cui il server non ha il nome.
   approvare in cinque lingue. `GET /conversations/{id}/messages` dà lo
   `state` senza segnare i messaggi come letti.
 
+- 2026-12-23T13:00Z: **#2497 (E4c) in main** (bfd7b810). **E4b = bozza #2501**
+  (12a461db), ramo `feat/TASK-592-e4b-invite-app`. «Invite» chiede la chat
+  una volta sola, all'apertura della card, e dopo 2 secondi rinuncia. Una
+  prova ha trovato che «Cheer» e «Invite» avevano la stessa chiave nella
+  card e la richiesta partiva due volte: corretto. **Due testi da approvare
+  in cinque lingue**: il limite degli inviti e «Can't go» («Non posso»), per
+  chi è invitato e non ha ancora risposto, perché «Not going» in italiano è
+  «Non vado più». Mancano: simulatore (foto di scheda, due pulsanti, modulo;
+  chiusura insieme di modulo e mappa), prova col server vero (passo 54), il
+  sì dell'utente sulle foto.
+
 ## Esito
 
 *(a fine task)*

@@ -140,8 +140,13 @@ Tutto il resto riusa parole già approvate e già tradotte.
 - A in due PR con lo stesso interruttore. **Spento, la pagina è identica a
   oggi, con una prova.**
 - Pagina nuova in file nuovi; nei file di oggi solo la scelta fra le due.
-- Solo token del tema: il «nero e giallo» (666) è spento ma arriva. Il
-  selettore «Diario / Il mio piano / Ricette» lo decide l'utente in 666.
+- Solo token del tema: il «nero e giallo» (666) è spento ma arriva.
+- Il selettore «Diario / Il mio piano / Ricette» resta dov'è e com'è. Se la
+  voce aperta diventa gialla lo decide l'utente in 666. Con il suo sì, 666
+  porta la prop facoltativa (`pageTabs`, nome previsto) in
+  `screens/Segmented.tsx` e **la riga in `NutritionPage.tsx` la mette questo
+  task** rifacendo la pagina: in A1, o nella PR dopo se la prop arriva più
+  tardi (accordo del 2026-12-23 con 666 e col Coordinatore).
 - Dalle foto si prende lo spunto, non l'aspetto: niente testi, icone o
   disposizione copiati. Le icone sono di Lucide, come nel resto dell'app.
 - `MeasurementsForm.tsx` e `MonthBodyBoxes` sono di 674 B (#2498).

@@ -130,16 +130,20 @@ fun CountdownScreen(texts: Texts, ui: WorkoutUi) {
 @Composable
 fun WorkoutScreen(texts: Texts, ui: WorkoutUi) {
     val guided = GuideSession.active
-    val pager = rememberPagerState(initialPage = 1) { if (guided) 5 else 3 }
-    HorizontalPager(state = pager) { page ->
-        when {
-            page == 0 -> ControlsPage(texts, ui)
-            guided && page == 1 -> GuidePage(texts, ui.units)
-            guided && page == 2 -> RouteMapPage()
-            guided && page == 3 || !guided && page == 1 -> MetricsPage(texts, ui)
-            else -> DetailsPage(texts, ui)
+    // A match (TASK-552 part F3): its buttons first, after the controls.
+    val match = WorkoutController.matchPad != null
+    val pages = buildList<@Composable () -> Unit> {
+        add { ControlsPage(texts, ui) }
+        if (match) add { MatchPage(texts, ui) }
+        if (guided) {
+            add { GuidePage(texts, ui.units) }
+            add { RouteMapPage() }
         }
+        add { MetricsPage(texts, ui) }
+        add { DetailsPage(texts, ui) }
     }
+    val pager = rememberPagerState(initialPage = 1) { pages.size }
+    HorizontalPager(state = pager) { page -> pages[page]() }
 }
 
 /** The moving time, read again every second. */

@@ -7072,14 +7072,16 @@ del gruppo arrivano con la parte C.
 | `PUT /groups/{id}/photo` | l'admin mette la foto (`{ "image": "…" }`, come `PUT /me/photo`) | `200` `GroupDetail` |
 | `DELETE /groups/{id}/photo` | l'admin la toglie | `204` |
 | `GET /groups/{id}/photo?v=…` | la foto quadrata piccola in JPEG, a chi vede il gruppo (TASK-543) | `200` `image/jpeg`, `404` |
-| `PUT /groups/{id}/membership` | «Join» | `200` `GroupJoin` |
+| `PUT /groups/{id}/membership` | «Join»; il corpo facoltativo `GroupJoinRequest` porta la risposta alla domanda (TASK-656) | `200` `GroupJoin` |
+| `GET /groups/{id}/join-question` | la domanda per chi chiede di entrare (TASK-656) | `200` `GroupJoinQuestion` |
+| `PUT /groups/{id}/join-question` | l'admin la scrive o la toglie (`{ "question": null }`) | `200` `GroupJoinQuestion` |
 | `DELETE /groups/{id}/membership` | esce; ritira la richiesta; rifiuta l'invito | `204` |
 | `PUT /groups/{id}/mute`, `DELETE …/mute` | «Mute» del membro, e il contrario | `204` |
 | `GET /groups/{id}/members?limit=20&cursor=…` | i membri, solo per i membri | `200` `GroupMembersPage` |
 | `GET /groups/{id}/activity?limit=20&cursor=…` | «Recent activity», solo per i membri | `200` `FeedPage` |
 | `DELETE /groups/{id}/members/{public_id}` | admin o co-admin tolgono un membro | `204` |
 | `PUT /groups/{id}/members/{public_id}/role` | l'admin dà o toglie il co-admin, o passa il suo ruolo | `204` |
-| `GET /groups/{id}/requests?limit=20&cursor=…` | chi ha chiesto di entrare, il primo per primo | `200` `PeoplePage` |
+| `GET /groups/{id}/requests?limit=20&cursor=…` | chi ha chiesto di entrare, il primo per primo, con la risposta | `200` `GroupAskersPage` |
 | `PUT /groups/{id}/requests/{public_id}` | accetta la richiesta | `204` |
 | `DELETE /groups/{id}/requests/{public_id}` | la rifiuta, senza avvisare | `204` |
 | `PUT /groups/{id}/invites/{public_id}` | invita | `204` |
@@ -7122,6 +7124,30 @@ del gruppo arrivano con la parte C.
   richiesta (`me: requested`) e admin e co-admin ricevono
   `group_join_request`, una volta. Due volte è una. **Al più 300 membri**
   («A group has 300 members at most.»).
+- **La domanda per entrare** (TASK-656, ADR-0490, `group_join_question.py`):
+  l'admin la scrive con `PUT …/join-question` (`403` per gli altri), 1–120
+  caratteri su una riga («A join question is 1 to 120 characters, on one
+  line.»), dal filtro dei commenti negativi e da un controllo fisso senza
+  AI: niente numeri di telefono, email, link né parole che chiedono
+  contatti o dati personali nelle cinque lingue (`422` «Questions can't ask
+  for contact or personal details.»); `null` o vuota la toglie, e le
+  risposte già date restano. `GET …/join-question` la dà a chi può
+  chiedere di entrare (gruppo `request`, non membro) e ad admin e co-admin;
+  agli altri `null`. **La risposta** viaggia con «Join» in
+  `{ "answer": "…" }`: 1–200 caratteri su una riga, dal filtro; con una
+  domanda sul gruppo un corpo senza risposta è `422` «This group asks a
+  question: answer it to ask to join.». **Senza corpo** (le app di prima)
+  la richiesta parte senza risposta, anche con la domanda; senza domanda
+  la risposta non si tiene. Sta sulla riga di `group_requests` e se ne va
+  con lei: accettata, rifiutata, ritirata, invito, gruppo reso `public`,
+  gruppo o account cancellato. In `GET …/requests` ogni persona porta
+  `answer` (o `null`), solo per admin e co-admin; mai nella push
+  `group_join_request`, che resta com'è.
+  Nessuna richiesta resta senza chi la decide: un gruppo che passa a
+  `invite`, o a `public` quando è pieno, cancella quelle rimaste; il ritiro
+  (`DELETE …/membership`) cancella la propria richiesta anche da un gruppo
+  che non si vede più (un blocco, un gruppo nascosto), con `204`. La mail
+  di una segnalazione di gruppo riporta la domanda («Join question: …»).
 - **Uscire** (`DELETE …/membership`): un membro o un co-admin esce; una
   richiesta si ritira; un invito si rifiuta. L'admin esce solo da ultimo
   membro, e il gruppo se ne va; altrimenti `422` «Pass the admin role to

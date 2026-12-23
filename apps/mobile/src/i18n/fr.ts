@@ -5883,6 +5883,18 @@ export const FR: Table = {
   "Saved as today's weigh-in.": "Enregistré comme pesée du jour.",
   "Your height in Settings changes too.": "Ta taille dans Réglages change aussi.",
   // end of TASK-674 B
+  // TASK-674 C: the «Monthly table» and its summary (texts approved 2026-12-23)
+  "Monthly table": "Tableau mensuel",
+  "The table starts with your first measurements.":
+    "Le tableau commence avec tes premières mensurations.",
+  "{name}, {month}: {value}, {change} from the month before":
+    "{name}, {month} : {value}, {change} par rapport au mois précédent",
+  "{count} months": "{count} mois",
+  "From {from} to {to}": "De {from} à {to}",
+  "Per month": "Par mois",
+  "The summary starts with your second month.":
+    "Le résumé commence avec ton deuxième mois.",
+  // end of TASK-674 C
   // TASK-652 A: the weight «Trend» (approved 2026-12-22)
   "Trend {weight}": "Tendance {weight}",
   "The trend smooths out day-to-day changes in water and food.":

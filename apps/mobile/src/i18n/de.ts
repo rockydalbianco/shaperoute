@@ -5905,6 +5905,18 @@ export const DE: Table = {
   "Your height in Settings changes too.":
     "Ändert auch deine Größe in den Einstellungen.",
   // end of TASK-674 B
+  // TASK-674 C: the «Monthly table» and its summary (texts approved 2026-12-23)
+  "Monthly table": "Monatstabelle",
+  "The table starts with your first measurements.":
+    "Die Tabelle beginnt mit deinen ersten Maßen.",
+  "{name}, {month}: {value}, {change} from the month before":
+    "{name}, {month}: {value}, {change} zum Vormonat",
+  "{count} months": "{count} Monate",
+  "From {from} to {to}": "Von {from} auf {to}",
+  "Per month": "Pro Monat",
+  "The summary starts with your second month.":
+    "Die Übersicht beginnt mit deinem zweiten Monat.",
+  // end of TASK-674 C
   // TASK-652 A: the weight «Trend» (approved 2026-12-22)
   "Trend {weight}": "Trend {weight}",
   "The trend smooths out day-to-day changes in water and food.":

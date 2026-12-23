@@ -17,12 +17,14 @@ selettore del Profilo, scelte 2 e 6 dell'utente): **PR #2477 in `main`
 dell'utente); le foto di A–F2 hanno il «Sì, mi piace» dell'utente
 (2026-12-23); **le foto di H e il giro di G fatti** al simulatore il
 2026-12-23 (10:14–10:27), mandati all'utente in quattro tavole. **G1**
-(il campo e le zone di gioco tengono l'arancione) = **PR #2499**, bozza
-finché la CI non è verde. Dal giro sono uscite tre cose che stonano
-(vedi G): per questo **la domanda sull'accensione non è stata fatta**;
-prima la scelta 9 dell'utente, G2 e la parte D (fine attività e «Save»,
-quando #2422 e TASK-672 liberano i file). **Accensione solo col sì
-dell'utente a tutte le foto, H compresa.**
+(il campo e le zone di gioco tengono l'arancione) = **PR #2499**, CI
+verde, «pronta 76201bf0» mandata al Coordinatore il 2026-12-23. Parte
+**D** («Save» giallo e «Discard» rosso alla fine di una corsa) = **PR
+#2503**, bozza, spenta: aspetta la CI e il sì del Coordinatore su
+`ui/PillButton.tsx` (fuori dalla lista di D). Dal giro sono uscite cose
+che stonano (vedi G): per questo **la domanda sull'accensione non è
+stata fatta**; prima la scelta 9 dell'utente e G2. **Accensione solo col
+sì dell'utente a tutte le foto, H compresa.**
 **Fase**: 5 · **Branch**: `docs/TASK-666-part-0` (spinto senza PR, nel
 lotto del Coordinatore); il codice in `feat/TASK-666-a-…`, una PR per parte
 **ADR**: ADR-0485 (numero dal Coordinatore, fork 7): modifica esplicita
@@ -475,6 +477,44 @@ distanza in grassetto, riquadri con `StatBlock`, in fondo «Discard»
 `danger` e «Save» `primary`. La fine della palestra (`gym/GymEnd.tsx`)
 dopo 638 A e 664, in una parte D2.
 
+**Com'è stata fatta (2026-12-23, PR #2503, bozza, spenta)** — il
+Coordinatore ha dato il via senza aspettare #2422, con la lista «i tre
+file di fine attività e le loro prove». Letto il codice su `main`
+bb58a26a, il lavoro vero è uno solo:
+
+- `activities/RunEnd.tsx`: alla fine di una corsa i due pulsanti erano
+  entrambi neutri («il giallo è del percorso», la vecchia regola 1 di
+  «Il tema»). Con l'aspetto acceso «Save» è la pillola `primary` del
+  kit, «Discard» la `danger`; nella domanda di conferma «Keep it» è
+  `neutral` e «Discard run» `danger`. Spento, le due righe di prima
+  restano intatte nel loro ramo;
+- `ui/PillButton.tsx`: una prop facoltativa `accessibilityLabel`, perché
+  «Save» resti «Save to My activities» per i lettori di schermo (quindici
+  prove lo cercano con quel nome). **Fuori dalla lista di D**: detto al
+  Coordinatore, «pronta» solo col suo sì;
+- prove: `activities/RunEndLook.test.tsx` (nuova) e una prova in
+  `ui/PillButton.test.tsx`.
+
+**Non toccati, e perché:**
+
+- `gym/GymEnd.tsx` (D2): con almeno una serie «Save» è già giallo; con
+  **zero serie** il giallo è su «+ Exercise» e «Save» è grigio **per
+  scelta dell'utente del 2026-11-26** (TASK-511, aggiunta ad ADR-0327,
+  «Giallo su "+ Exercise"»). Un solo giallo per pagina c'è già. Far
+  «scendere di grado» «+ Exercise» ribalterebbe quella scelta: è una
+  domanda all'utente, non una decisione tecnica. **D2 chiusa senza
+  codice**;
+- `match/IndoorMatchEnd.tsx`, `match/CourtIndoorEnd.tsx`,
+  `pool/PoolSwimEnd.tsx`, `gym/GymByHand.tsx`: «Save» già giallo
+  (`gymStyles.primary`). Resta per G: quel giallo non ha il bordo scuro
+  che la pillola del kit ha nel tono chiaro;
+- `activities/EndHero.tsx`: il numero è già in grassetto e la scheda
+  prende il colore della sezione (il giallo, con l'aspetto);
+- `activities/EndFoldedStrip.tsx` (592 E2): nessuna pagina lo mostra
+  ancora; il suo «Save» segue quando verrà collegato;
+- `imports/AddPastActivity.tsx` (mostra `RunEnd`): prende le pillole da
+  solo; il resto del modulo dopo #2422.
+
 ### E — il Profilo (una PR, spenta)
 
 La pagina è `profile/ProfileHome.tsx` (non `screens/ProfileScreen.tsx`,
@@ -602,16 +642,29 @@ Stona, da correggere prima dell'accensione:
 1. **la barra «Compass / Map / Data» della registrazione**
    (`screens/RunDashboard.tsx`, `PageTabs`): la voce aperta è blu
    (`color.you`), l'unico blu di navigazione rimasto → scelta 9;
-2. **la fine di un'attività**: «Save» è una pillola neutra mentre
-   «+ Exercise» è giallo pieno. È la parte D (e D2 per la palestra): il
-   pulsante che l'utente ha nominato nella richiesta;
+2. **la fine di una corsa**: «Save» è una pillola neutra. È la parte D
+   (PR #2503): il pulsante che l'utente ha nominato nella richiesta.
+   *Corretto il 2026-12-23*: la foto della palestra mostrava «Save»
+   grigio e «+ Exercise» giallo, ma era il caso **zero serie**, voluto
+   dall'utente il 2026-11-26 (TASK-511); in palestra non c'è niente da
+   correggere;
 3. **i selettori**: gialli in Profilo, Feed ed Esplora, grigi in Cibo e
    nelle scelte dentro i moduli → scelta 9;
 4. minore: «Remember to stretch» ha due pillole neutre e nessuna azione
    gialla.
 
 **G2** (dopo la scelta 9, lista al Coordinatore): la voce aperta gialla
-nella barra della registrazione e nel selettore del Cibo.
+nella barra della registrazione (`screens/RunDashboard.tsx`, `PageTabs`,
+con la sua prova; **occupato** dalla PR aperta #1798: quando lo dice il
+Coordinatore) e nel selettore del Cibo (`screens/Segmented.tsx` con una
+prop per «voce di pagina», spenta = identico, più
+`nutrition/NutritionPage.tsx`; `Segmented` è usato in dodici pagine, le
+altre restano com'erano).
+
+I titoli dei gruppi in Impostazioni (alcuni gialli, altri grigi) **non
+sono un difetto**: prendono il colore della sezione a cui appartengono
+(ADR-0417), quelli senza sezione sono grigi; con l'aspetto è lo stesso
+disegno con un colore solo.
 
 Non visto, per il prossimo turno al simulatore: la **schermata di gioco
 nuova** di TASK-552 N (#2476, #2480) è dietro `COURT_PLAY_ON = false` in

@@ -39,7 +39,7 @@ accensione, OTA e build si chiedono uno per uno.
 
 | Parte | Cosa | Quando |
 |---|---|---|
-| 678 | Il diario resta fermo a ieri dopo mezzanotte: PR a sé | prima di A |
+| 678 | Il diario resta fermo a ieri dopo mezzanotte: PR a sé, #2507 | prima di A |
 | A1 | Il Diario nuovo, spento | dopo i testi e 678 |
 | A2 | «Aggiungi cibo» nuovo, stesso interruttore, spento | dopo A1 |
 | A3 | Foto dal simulatore → sì dell'utente → accensione → OTA | dopo A2 |
@@ -135,7 +135,8 @@ Tutto il resto riusa parole già approvate e già tradotte.
 ## Paletti (Coordinatore, 2026-12-23)
 
 - 678 prima di A, da questa sessione, in una PR piccola con la prova del
-  cambio di giorno a pagina aperta.
+  cambio di giorno a pagina aperta (`tasks/TASK-678.md`). La pagina nuova
+  prende il giorno da `useToday` e `useShownDay`, che nascono lì.
 - A in due PR con lo stesso interruttore. **Spento, la pagina è identica a
   oggi, con una prova.**
 - Pagina nuova in file nuovi; nei file di oggi solo la scelta fra le due.
@@ -145,7 +146,8 @@ Tutto il resto riusa parole già approvate e già tradotte.
   disposizione copiati. Le icone sono di Lucide, come nel resto dell'app.
 - `MeasurementsForm.tsx` e `MonthBodyBoxes` sono di 674 B (#2498).
 - i18n: il blocco va dopo «// end of TASK-674 A».
-- `npm ci` e simulatore solo al turno.
+- `npm ci` e simulatore solo al turno. Le icone nuove cambiano gli asset:
+  con le prove girano anche `androidFingerprint` e `iosOnlyFingerprint`.
 - C confrontata con 689, 652 e 648; obiettivi scritti dall'utente, nessun
   consiglio dell'app, e le regole sui limiti già decise in 489.
 
@@ -161,7 +163,7 @@ Tutto il resto riusa parole già approvate e già tradotte.
 - **A2**, nuovi, coi loro test: `nutrition/add/{AddFoodPage,FoodRow,GramsStep}.tsx`,
   `nutrition/add/{foodLists,lastPortions,addedNow}.ts`, le icone. A turno:
   `i18n/{it,de,fr,es}.ts`.
-- **Non si toccano**: `DiaryView.tsx` (solo 678), `AddFoodSheet.tsx`,
+- **Non si toccano**: `DiaryView.tsx` (l'ha cambiato 678), `AddFoodSheet.tsx`,
   `MealCard.tsx`, `EnergyRings.tsx`, `PlanView.tsx`, `RecipeSheet.tsx`.
 
 L'elenco esatto di ogni PR va al Coordinatore prima del codice.

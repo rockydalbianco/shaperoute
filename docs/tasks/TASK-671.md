@@ -107,6 +107,29 @@ sicuri a zero dentro il Modal) → PR #2488. Secondo turno prima
 dell'accensione: tono chiaro, zoom, «Save», super like dal visore, e il
 visore col look «nero e giallo» (TASK-666) acceso.
 
+Secondo turno al simulatore (2026-12-23, tono chiaro, foto 10–21 nella
+stessa cartella), con #2488 (margini) e #2489 (scelta 8) in main: funzionano
+tono chiaro, zoom a due dita, «Save» col foglio del telefono, il tocco
+sull'attività nel visore → pagina del post (anche su iOS, senza `onDismiss`),
+il visore col look «nero e giallo» in tono chiaro. Trovato: in tono chiaro
+l'orologio restava scuro sulle pagine foto → PR #2506, insieme al bottone
+«apri il post» per chi usa VoiceOver (nome e suggerimento della scheda,
+nessun testo nuovo). Il look nuovo in tono scuro lo guarda TASK-666 nel suo
+giro.
+
+### Prova sul telefono prima dell'accensione (utente, app di prova)
+
+Il simulatore non sa fare due tocchi entro 300 ms, e #2506 è arrivata dopo
+il giro: queste tre cose si vedono solo sul telefono.
+
+1. Apri un post con foto dal Feed, scorri fino a una foto, **due tocchi
+   veloci**: deve partire il super like (il cuore sul post), senza chiudere
+   il visore.
+2. In tono chiaro, su una pagina foto del visore: orologio e icone in alto
+   **chiari** sul nero; sulla pagina attività e dopo «Close» tornano scuri.
+3. (Se usi VoiceOver) sulla pagina attività del visore il titolo è un
+   bottone: due tocchi aprono la pagina del post.
+
 ## Per chi riparte (parte A)
 
 - File nuovi soltanto: `feed/PostViewer.tsx`, `feed/PostViewer.test.tsx`,

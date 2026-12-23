@@ -120,6 +120,19 @@ export function monthsBetween(from: Month, to: Month): number {
   return (toYear - fromYear) * 12 + (toMonth - fromMonth);
 }
 
+/** The days of an average month, 365.25 / 12. */
+export const DAYS_A_MONTH = 30.4375;
+
+/** The days from `from` to `to` on the calendar, the same in every time
+ * zone and across summer time: «2026-11-30» to «2027-01-01» is 32. */
+export function daysApart(from: LocalDay, to: LocalDay): number {
+  const utc = (day: LocalDay) => {
+    const [year, month, date] = day.split("-").map(Number);
+    return Date.UTC(year, month - 1, date);
+  };
+  return Math.round((utc(to) - utc(from)) / 86_400_000);
+}
+
 /** The month `count` months before `month`. */
 export function monthsBefore(month: Month, count: number): Month {
   const [year, number] = month.split("-").map(Number);
@@ -134,9 +147,11 @@ export type SeriesSummary = {
   to: { month: Month; day: LocalDay; value: number };
   /** to − from, of the values as kept; the screen rounds it at the end. */
   change: number;
-  /** The change divided by the months between the two; null when the two
-   * values are less than a whole month apart (two measurements a few days
-   * apart would give a step out of all proportion). */
+  /** The change divided by the time between the two days, in average
+   * months (days ÷ 30.4375: 30 November to 1 January is 1.05 months, not
+   * the two of the calendar's names); null when the two values are less
+   * than a whole month apart (two measurements a few days apart would give
+   * a step out of all proportion). */
   perMonth: number | null;
 };
 
@@ -198,7 +213,7 @@ export function monthSummary(
       to: end,
       change,
       perMonth: wholeMonthApart(start.day, end.day)
-        ? change / monthsBetween(start.month, end.month)
+        ? change / (daysApart(start.day, end.day) / DAYS_A_MONTH)
         : null,
     });
   }

@@ -335,6 +335,28 @@ per parte, coi turni sui file condivisi.
 - **E — l'accensione**: l'interruttore e `settings/sport.ts`, dopo il passo
   sul server, le foto e il sì dell'utente.
 
+### Esito della parte P e condizioni per le parti dopo
+
+La PR è #2493, in bozza: tre figure (Roll-up, Side kick, Footwork),
+nessuna schermata le apre. Prove del 2026-12-23:
+
+- **iPhone 17 simulato**: nessun fotogramma perso, in chiaro e in scuro
+  (registrando lo schermo: 1 nel Roll-up, 6 con tutte e tre insieme).
+- **Android simulato** (muw35, un core, grafica disegnata dal processore):
+  aspetto uguale all'iPhone, anche col testo al 200%. Fotogrammi persi col
+  testo normale: una figura alla volta fra 0,6% e 7%, tutte e tre insieme
+  16–24%, la figura di yoga di oggi 0,2–12%. Nell'ultimo giro, col testo al
+  200%: 21–31% una alla volta contro 6,5% dello yoga. I giri peggioravano
+  uno dopo l'altro anche a schermo vuoto; la causa non è stata cercata.
+
+Condizioni del Coordinatore (2026-12-23), per le parti C, D ed E:
+
+1. **Una sola figura in movimento per schermata**; le altre ferme.
+2. Con «Riduci movimento» la figura è ferma.
+3. Prima dell'accensione, misura su un **Android vero** con la figura di
+   yoga come confronto. Se quella nuova perde molto più dello yoga, si
+   semplifica il disegno su Android.
+
 Ordine: P per prima; A e B possono andare intanto; C dopo P; D dopo B e C.
 
 ## Criteri di accettazione
@@ -354,6 +376,9 @@ Ordine: P per prima; A e B possono andare intanto; C dopo P; D dopo B e C.
 - [ ] Con l'interruttore spento l'app è identica a oggi.
 - [ ] Prima dell'accensione: un insegnante di pilates ha visto movimenti,
   respiro e testi.
+- [ ] In ogni schermata si muove una sola figura.
+- [ ] Prima dell'accensione: fluidità misurata su un Android vero, con la
+  figura di yoga come confronto.
 
 ## Da decidere prima dell'accensione
 

@@ -1,6 +1,7 @@
 import type {
   MessageAttachment,
   MessageAttachmentWithLive,
+  MessageAttachmentWithOuting,
 } from "@shaperoute/shared-types";
 import { Image, StyleSheet, Text, View } from "react-native";
 
@@ -11,6 +12,7 @@ import { t } from "../i18n";
 import { color, fontSize, fontWeight, radius, space } from "../theme/tokens";
 import { distanceLabel } from "../units/format";
 import { attachmentLine, duration } from "./attachmentText";
+import { OutingMessageCard } from "../outingInvites/OutingMessageCard";
 import { LiveMessageCard } from "./LiveMessageCard";
 import { PostCard } from "./PostCard";
 
@@ -53,6 +55,11 @@ export function MessageMedia({ attachment, apiUrl, token, apiKey }: Props) {
   const withLive = attachment as MessageAttachmentWithLive;
   if (withLive.kind === "live") {
     return <LiveMessageCard card={withLive.live ?? null} />;
+  }
+  // An outing proposed with «Invite» (TASK-592 part E4b), received so too.
+  const withOuting = attachment as MessageAttachmentWithOuting;
+  if (withOuting.kind === "outing") {
+    return <OutingMessageCard card={withOuting.outing ?? null} />;
   }
   if (attachment.kind === "post") {
     return (

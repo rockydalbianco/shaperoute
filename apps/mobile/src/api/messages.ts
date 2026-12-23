@@ -2,6 +2,7 @@ import {
   CONVERSATION_STATES,
   MESSAGE_MAX_LENGTH,
   READS_MESSAGE_LIVE,
+  READS_MESSAGE_OUTING,
   READS_MESSAGE_POST,
   WITH_ATTACHMENTS,
   type Conversation,
@@ -43,7 +44,8 @@ type Options = { fetchFn?: typeof fetch; key?: string | null };
  * The pages of the messages and a message sent say that this app shows a
  * post attached (TASK-455, ADR-0382): `post` in X-MuW-Reads, after the kinds
  * every call says. Without it the API sends «[Post]» before the text and no
- * card. Said here and not by every call: only the messages carry one.
+ * card. So for a live (TASK-468) and an outing (TASK-592 part E4b). Said
+ * here and not by every call: only the messages carry one.
  */
 function readingPosts(options: Options): Options {
   const fetchFn = options.fetchFn ?? fetch;
@@ -54,7 +56,11 @@ function readingPosts(options: Options): Options {
         ...init,
         headers: {
           ...(init?.headers as Record<string, string> | undefined),
-          ...readsHeadersWith(READS_MESSAGE_POST, READS_MESSAGE_LIVE),
+          ...readsHeadersWith(
+            READS_MESSAGE_POST,
+            READS_MESSAGE_LIVE,
+            READS_MESSAGE_OUTING,
+          ),
         },
       }),
   };

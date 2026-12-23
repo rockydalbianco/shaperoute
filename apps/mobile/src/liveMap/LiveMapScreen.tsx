@@ -28,6 +28,8 @@ import { Glass } from "../ui/Glass";
 import { Tap } from "../ui/Tap";
 import type { LiveMapBox } from "./liveMapApi";
 import { CheerButton } from "../cheers/CheerButton";
+import { InviteButton } from "../outingInvites/InviteButton";
+import { InviteOutingForm } from "../outingInvites/InviteOutingForm";
 import { LiveMapCard } from "./LiveMapCard";
 import {
   buildLiveMapPage,
@@ -116,6 +118,7 @@ export function LiveMapPage({
   const [box, setBox] = useState<LiveMapBox | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
   const [watching, setWatching] = useState<LiveMapDot | null>(null);
+  const [inviting, setInviting] = useState<LiveMapDot | null>(null);
   const [choosing, setChoosing] = useState(false);
   // Always on here: the way in is not drawn while the Live map is off.
   const { dots, more, stale, answered } = useLiveMap(api, box, true);
@@ -268,8 +271,32 @@ export function LiveMapPage({
                 publicId={dot.person.public_id}
               />
             }
+            invite={
+              // The message goes in the chat: nothing without messages.
+              onMessage === undefined || !dot.exact ? undefined : (
+                <InviteButton
+                  key={dot.person.public_id}
+                  api={api}
+                  publicId={dot.person.public_id}
+                  onPress={() => setInviting(dot)}
+                />
+              )
+            }
           />
         </View>
+      )}
+      {inviting !== null && onMessage !== undefined && (
+        <InviteOutingForm
+          api={api}
+          person={inviting.person}
+          activity={inviting.activity}
+          onClose={() => setInviting(null)}
+          // Sent: the conversation, where the invitation is.
+          onSent={() => {
+            setInviting(null);
+            onMessage(inviting.person);
+          }}
+        />
       )}
       {watching !== null && watching.share_id !== null && (
         <LiveViewScreen

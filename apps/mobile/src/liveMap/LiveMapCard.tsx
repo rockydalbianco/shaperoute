@@ -27,7 +27,8 @@ import { sportColour } from "./sportColour";
  * time in two tiles with large numbers. Somebody one follows has «Watch
  * live» (when the live may be opened), «Message» and «Profile»; anybody
  * else «Approximate position» and «Profile»; one's own card has no
- * buttons. «Cheer» (part E1) over the buttons, for anybody but oneself.
+ * buttons. «Cheer» (part E1) over the buttons, for anybody but oneself;
+ * «Invite» (part E4b) over it, for somebody one follows and writes to.
  * A button is as wide as its word: a row that has no room for all of them
  * goes on a second line, never a word cut short («Guarda dal vivo»).
  */
@@ -42,6 +43,8 @@ type Props = {
   onProfile: () => void;
   /** «Cheer» (part E1), when there is somebody to cheer. */
   cheer?: ReactNode;
+  /** «Invite» (part E4b): nothing until it is known to be possible. */
+  invite?: ReactNode;
 };
 
 const PHOTO = 44;
@@ -53,6 +56,7 @@ export function LiveMapCard({
   onMessage,
   onProfile,
   cheer,
+  invite,
 }: Props) {
   const colour = sportColour(color.liveMap, dot.activity);
   const sport = activityName(dot.activity);
@@ -90,6 +94,7 @@ export function LiveMapCard({
           {time !== null && <Tile label={t("Time")} value={time} />}
         </View>
       )}
+      {!dot.mine && dot.exact && invite}
       {!dot.mine && cheer}
       {!dot.mine && (
         <View style={styles.buttons}>

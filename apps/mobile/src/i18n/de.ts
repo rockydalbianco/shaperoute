@@ -5921,6 +5921,16 @@ export const DE: Table = {
   // TASK-592 E3: the «started» bell on a followed profile (approved 2026-12-20)
   "Notify me when they go live": "Benachrichtige mich, wenn die Person live geht",
   // end of TASK-592 E3
+  // TASK-592 E4b: «Invite» to an outing (the first four approved 2026-12-22)
+  "📍 Outing": "📍 Ausflug",
+  "Your followers and {name} will see this outing.":
+    "Deine Follower und {name} sehen diesen Ausflug.",
+  "Send invite": "Einladung senden",
+  "This outing is no longer available.": "Dieser Ausflug ist nicht mehr verfügbar.",
+  "You've sent too many invites in a day. Try again later.":
+    "Du hast an einem Tag zu viele Einladungen gesendet. Versuche es später erneut.",
+  "Can't go": "Ich kann nicht",
+  // end of TASK-592 E4b
   // TASK-647
   "On training days": "An Trainingstagen",
   "Optional. Your own number for days with a workout or another activity; walks don't count. MuW never suggests one.":

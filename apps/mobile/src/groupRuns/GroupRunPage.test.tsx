@@ -283,3 +283,38 @@ test("may_cancel false hides «Cancel» even for a co-admin of the group", async
   expect(screen.queryByTestId("group-run-cancel")).toBeNull();
   expect(no.mock.calls.some(([url]) => String(url).includes("/groups/"))).toBe(false);
 });
+
+test("invited and still to answer: both answers; «Can't go» says no (TASK-592 E4b)", async () => {
+  const { fetchFn, calls } = api(
+    { ...OTHERS, my_invite: "waiting" } as GroupRunDetail,
+    { ...OTHERS, my_invite: "not_going" } as GroupRunDetail,
+  );
+  await shown(fetchFn);
+  expect(await screen.findByRole("button", { name: "I'm going" })).toBeTruthy();
+  await fireEvent.press(screen.getByRole("button", { name: "Can't go" }));
+  expect(calls.map((c) => c.method)).toContain("DELETE");
+  // Said no: «I'm going» alone, for who changes their mind.
+  expect(await screen.findByTestId("group-run-going")).toBeTruthy();
+  expect(screen.queryByTestId("group-run-not-going")).toBeNull();
+});
+
+test("an API that does not say my_invite: the one button, as before (TASK-592 E4b)", async () => {
+  const { my_invite: _said, ...before } = OTHERS as GroupRunDetail & {
+    my_invite?: unknown;
+  };
+  await shown(api(before as GroupRunDetail).fetchFn);
+  expect(await screen.findByTestId("group-run-going")).toBeTruthy();
+  expect(screen.queryByTestId("group-run-not-going")).toBeNull();
+});
+
+test("an outing without a «Destination» has no empty line for it (TASK-592 E4b)", async () => {
+  const run = {
+    ...(outing as unknown as GroupRunDetail),
+    group_id: null,
+    group_name: null,
+    destination: "",
+  };
+  await shown(outingApi(run as GroupRunDetail, "none"));
+  expect(await screen.findByText(run.title)).toBeTruthy();
+  expect(screen.queryByText("Destination")).toBeNull();
+});

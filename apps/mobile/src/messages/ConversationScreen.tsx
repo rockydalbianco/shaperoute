@@ -5,6 +5,7 @@ import {
   type Message,
   type MessageAttachment,
   type MessageAttachmentWithLive,
+  type MessageAttachmentWithOuting,
   type MessageDrawing,
   type MessagePostCard,
   type MessagesPage,
@@ -39,6 +40,7 @@ import {
 } from "../api/messages";
 import { type PersonPicture, personPhotoSource } from "../api/people";
 import { useFavoritesDoor } from "../favorites/favoritesDoor";
+import { openGroupRunPage } from "../groupRuns/groupRunDoor";
 import { useDrawingsDoor } from "../social/drawingsDoor";
 import { t } from "../i18n";
 import { PersonPhoto } from "../profile/PersonPhoto";
@@ -523,6 +525,19 @@ export function ConversationScreen({
     close();
   }
 
+  /** The tap of an outing proposed (TASK-592 part E4b): its page, over the
+   * app as a post's; none once it is no longer there to see. */
+  function outingOpener(message: Message) {
+    const outing = (message.attachment as MessageAttachmentWithOuting | null)?.outing;
+    if (!outing) {
+      return null;
+    }
+    return () => {
+      openGroupRunPage(outing.id);
+      close();
+    };
+  }
+
   /** The tap of a live share's bubble (TASK-468 part B1): the live in the
    * app while it can be seen; none once it has ended. */
   function liveOpener(message: Message) {
@@ -794,13 +809,15 @@ export function ConversationScreen({
                   onOpen={
                     (item.attachment?.kind as string | undefined) === "live"
                       ? liveOpener(item)
-                      : item.attachment?.kind === "drawing"
-                        ? () => openDrawing(item)
-                        : item.attachment?.kind === "post"
-                          ? postOpener(item.attachment.post)
-                          : item.attachment && item.attachment.media_id !== null
-                            ? () => setViewing(item.attachment ?? null)
-                            : null
+                      : (item.attachment?.kind as string | undefined) === "outing"
+                        ? outingOpener(item)
+                        : item.attachment?.kind === "drawing"
+                          ? () => openDrawing(item)
+                          : item.attachment?.kind === "post"
+                            ? postOpener(item.attachment.post)
+                            : item.attachment && item.attachment.media_id !== null
+                              ? () => setViewing(item.attachment ?? null)
+                              : null
                   }
                   onLongPress={() => setSheet({ kind: "message", message: item })}
                 />

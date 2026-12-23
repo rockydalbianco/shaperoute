@@ -319,3 +319,23 @@ test("a day of mountaineering has its notice; changing it keeps «Destination»"
     destination: outing.destination,
   });
 });
+
+test("the outing of an invitation may have no «Destination»; a group's may not (TASK-592 E4b)", async () => {
+  const fetchFn = fetchAnswering(200, outing);
+  const run = outing as unknown as GroupOutingDetail;
+  const invite = { ...run, group_id: null, group_name: null, destination: "" };
+  await shown({ kind: "change", run: invite as GroupOutingDetail }, fetchFn);
+  expect(screen.queryByTestId("group-run-missing")).toBeNull();
+  expect(screen.getByText(SAFETY)).toBeTruthy();
+  await fireEvent.press(screen.getByTestId("group-run-publish"));
+  expect(JSON.parse(String(sent(fetchFn)[1]?.body)).destination).toBeNull();
+  await screen.unmount();
+  await shown({ kind: "change", run }, fetchFn);
+  await fireEvent.changeText(screen.getByTestId("group-run-destination"), " ");
+  expect(screen.getByTestId("group-run-missing")).toHaveTextContent(
+    "Still missing: Destination",
+  );
+  expect(
+    screen.getByTestId("group-run-publish").props.accessibilityState.disabled,
+  ).toBe(true);
+});

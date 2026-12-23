@@ -3,8 +3,10 @@
  * the API and its people sent to the map; the capsule with how many, or
  * that nobody is out; a tap on somebody opens their card and marks them on
  * the map, a tap elsewhere closes it; «Watch live» opens the live over the
- * map; the button at the top right opens the choice of who sees one.
+ * map; the button at the top right opens the choice of who sees one;
+ * «Invite» (part E4b) opens its form, whose map never starts at the other.
  */
+import messages from "@shaperoute/shared-types/fixtures/message-outing.json";
 import liveMap from "@shaperoute/shared-types/fixtures/live-map.json";
 import session from "@shaperoute/shared-types/fixtures/session.json";
 import type { LiveMapView, Session } from "@shaperoute/shared-types";
@@ -193,7 +195,8 @@ test("somebody whose live ended leaves the map and their card closes", async () 
     { status: 200, body: VIEW },
     { status: 200, body: { dots: [GRACE], more: false } },
   );
-  await show(fetchFn);
+  // Without messages: the only requests are the map's.
+  await show(fetchFn, false);
   await tellMap({ type: "ready" });
   await tellMap({ type: "box", ...BOX });
   await tellMap({ type: "dot", id: ADA.person.public_id });
@@ -246,6 +249,66 @@ test("the button at the top right opens «Who can see me on the Live map»", asy
   // A tap on the map closes it.
   await tellMap({ type: "away" });
   expect(screen.queryByRole("radio")).toBeNull();
+});
+
+/** The map, and the conversation with whoever is asked for, open. */
+function mapAndChat() {
+  return jest.fn(async (url: string, _init?: RequestInit) =>
+    Response.json(url.includes("/conversations/") ? messages : VIEW),
+  );
+}
+
+function chatsAsked(fetchFn: jest.Mock): number {
+  return fetchFn.mock.calls.filter(([url]) => url.includes("/conversations/")).length;
+}
+
+test("«Invite» is asked once as the card opens, not as the map refreshes", async () => {
+  const fetchFn = mapAndChat();
+  await show(fetchFn);
+  await tellMap({ type: "ready" });
+  await tellMap({ type: "box", ...BOX });
+  expect(chatsAsked(fetchFn)).toBe(0);
+  await tellMap({ type: "dot", id: ADA.person.public_id });
+  expect(screen.getByRole("button", { name: "Invite" })).toBeOnTheScreen();
+  await act(async () => {
+    await jest.advanceTimersByTimeAsync(3 * VIEW_EVERY_MS);
+  });
+  expect(fetchFn.mock.calls.length).toBeGreaterThan(3);
+  expect(chatsAsked(fetchFn)).toBe(1);
+});
+
+test("a stranger, seen approximately, is never asked for nor invited", async () => {
+  const fetchFn = mapAndChat();
+  await show(fetchFn);
+  await tellMap({ type: "ready" });
+  await tellMap({ type: "box", ...BOX });
+  await tellMap({ type: "dot", id: GRACE.person.public_id });
+  expect(screen.queryByRole("button", { name: "Invite" })).toBeNull();
+  expect(chatsAsked(fetchFn)).toBe(0);
+});
+
+test("the form's map starts at this phone, not at who is invited", async () => {
+  await show(mapAndChat());
+  await tellMap({ type: "ready" });
+  await tellMap({ type: "box", ...BOX });
+  await tellMap({ type: "dot", id: ADA.person.public_id });
+  await fireEvent.press(screen.getByRole("button", { name: "Invite" }));
+  await act(async () => {
+    await jest.advanceTimersByTimeAsync(0);
+  });
+  await fireEvent.press(screen.getByTestId("invite-meeting-point"));
+  injectJavaScript.mockClear();
+  await fireEvent(screen.getByTestId("map"), "message", {
+    nativeEvent: { data: '{"type":"ready"}' },
+  });
+  const told = injectJavaScript.mock.calls
+    .map(([script]: [string]) => script)
+    .filter((script: string) => !script.includes("window.liveMap."))
+    .join("\n");
+  expect(told).toContain("46.07");
+  expect(told).toContain("11.12");
+  expect(told).not.toContain(String(ADA.lat));
+  expect(told).not.toContain(String(ADA.lon));
 });
 
 test("«Close» closes the map", async () => {

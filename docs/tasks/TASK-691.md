@@ -344,6 +344,19 @@ righe di privacy.
    portare all'utente solo se l'OMS dice no o non risponde: non è una
    domanda di adesso.
    **1d — Come si mostrano**: entra nella domanda 7.
+2. **L'ordine** — proposta: la «Proposta di ordine» qui sopra (prima
+   versione: riga nelle Impostazioni spenta per tutti, uno o più
+   bambini con data di nascita e nome facoltativo, misure a mano con
+   nota, grafico con la sola linea del bambino, copia a mano, spegnere
+   tiene i dati e un tasto li cancella, blocco con Face ID; dopo: le
+   curve appena si possono mostrare, il promemoria, il foglio per il
+   pediatra; fuori: foto e tappe). L'utente: **«Sì, va bene»**
+   (2026-12-23). Con questo sono decise anche la domanda 4 (uno o più
+   bambini: sì) e, nella sostanza, la 9 (la copia a mano c'è) e la 8
+   (il promemoria viene dopo). Restano i dettagli: 3, 5, 6, 7, 10, 11,
+   12, 13, 14.
+
+   *(Nota alla scelta 1.)*
    **Richiesta di permesso all'OMS**: bozza in inglese in
    `out/TASK-691/richiesta-permesso-oms.md` (cartella fuori da git,
    nel checkout principale, come la richiesta di parere di TASK-673).
@@ -370,5 +383,13 @@ Parte 0 aperta. Risposta 1 avuta il 2026-12-23: l'utente vuole le
 curve; 1b: il registro esce intanto senza, e le curve si accendono
 quando arrivano il permesso dell'OMS e il parere. Bozza della
 richiesta all'OMS pronta (la manda lui, dopo le scelte 5 e 6).
-Prossima domanda, **2**: l'ordine (prima versione e dopo). Poi le
-domande da 3 a 14.
+Scelta 2 (2026-12-23): l'ordine proposto va bene. Prossima domanda,
+**3**: come si accende e da dove si apre. Proposta pronta: riga nelle
+Impostazioni; alla prima accensione una schermata sola, una volta,
+«Before you start» (è un diario, MuW non confronta e non giudica, per
+le domande c'è il pediatra; i dati restano sul telefono, fuori dal
+backup) con «I understand», come TASK-673 scelta 5c; poi la pagina si
+apre da una riga nella pagina del peso, sotto «Measurements» (dove
+l'adulto scrive le proprie, TASK-624), e da nessun'altra parte.
+Alternativa: in Allenamento, accanto a «My cycle». Poi 5, 6, 7, 10,
+11, 12, 13, 14.

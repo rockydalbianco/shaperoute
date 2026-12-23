@@ -10,6 +10,8 @@ import { READS, reads as said, readsHeaders, readsHeadersWith } from "./reads";
 // The court matches are on since TASK-552 part K; this file tells the
 // switch of the sleep alone, with them off.
 jest.mock("../match/courtOn", () => ({ COURT_MATCHES_ON: false }));
+// Golf too, on since part C8.
+jest.mock("../golf/golfOn", () => ({ GOLF_ON: false }));
 
 /** This app's kinds with the court matches off (they are mocked off here). */
 const WITHOUT_COURT = reads.this_app.replace(/,indoor_court$/, "");

@@ -32,9 +32,13 @@ test("the contract's example passes the guard, odd ones do not", () => {
 
 test("off, the API is never asked", async () => {
   const fetchFn = answers();
-  const got = await fetchGolfCourses(API, "token", [46.0671234, 11.1214567], {
-    fetchFn,
-  });
+  const got = await fetchGolfCourses(
+    API,
+    "token",
+    [46.0671234, 11.1214567],
+    { fetchFn },
+    false,
+  );
   expect(got).toEqual({ kind: "off" });
   expect(fetchFn).not.toHaveBeenCalled();
   expect(coursesFound(got)).toEqual([]);

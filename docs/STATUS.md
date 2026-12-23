@@ -137,6 +137,10 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   1° del mese e scheda nel diario, peso e altezza nel modulo, tabella per
   mese, riepilogo solo numeri; testi approvati. Prossimo: A (promemoria,
   spenta) dopo 624 C. File: — · `tasks/TASK-674.md`
+- **TASK-694 — «Alimentazione» rifatta attorno al giorno** · ADR-0502; parte 0
+  aperta il 2026-12-23: direzione approvata dall'utente sulla bozza, testi della
+  parte A da approvare. Prossimo: TASK-678 (il diario fermo a ieri), poi A1 e
+  A2, spente. File: — · `tasks/TASK-694.md`
 - **TASK-612 — «Who was there»: l'uscita di gruppo tiene le attività di chi
   è venuto** · ADR-0476; parte 0 (solo documenti) chiusa il 2026-12-16:
   D1–D5, testi e frase della privacy approvati. Prossimo: A (server,

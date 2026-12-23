@@ -1,0 +1,201 @@
+# TASK-694 — «Alimentazione» rifatta attorno al giorno: diario, «Aggiungi cibo», porzioni, obiettivi
+
+**Stato**: Parte 0 aperta il 2026-12-23. La direzione è approvata
+dall'utente; i sette testi della parte A aspettano il suo sì. Nessun codice.
+**Origine**: l'utente, 2026-12-23, con 11 foto di un'altra app: «prendi
+spunto da queste foto e migliora la ns sezione nutrizione e aggiungi in
+caso...». Vista la bozza, alla domanda «Ti va questa direzione, partendo da
+Diario e «Aggiungi cibo»?»: **«Sì, parti così»**.
+**Fase**: 5 · **Filone**: Allenamento / Alimentazione
+**Branch**: `docs/TASK-694-part-0`, poi una PR per parte
+**ADR**: ADR-0502. Numeri dal Coordinatore (fork 7), 2026-12-23; nessuna
+migrazione.
+
+## Obiettivo
+
+Oggi ogni cibo chiude il foglio e va riaperto per il successivo, e «quanto
+mi resta» sta in piccolo in fondo alla card. Alla fine: il giorno si legge
+in uno sguardo e un pasto intero si scrive senza chiudere la pagina.
+
+## Contesto da leggere
+
+- `docs/tasks/TASK-489.md`, le parti B, H, K1; ADR-0397 e le precisazioni
+  1–17; ADR-0502
+- `docs/tasks/TASK-666.md` per i colori; il task file del pezzo che si
+  tocca (611, 614, 624, 629, 647, 648, 674)
+
+## La bozza approvata
+
+Cinque schermate (Diario, Aggiungi cibo, Quantità, I miei pasti,
+Andamento), disegnate per MuW:
+
+- tela dell'utente: https://claude.ai/artifact/HvdnH1ZUHwBaJ3XNPKamAu
+- copia: `out/nutrizione-bozza/bozza-alimentazione.png` (fuori dal repo)
+
+Il sì vale per la direzione e per l'ordine delle parti. Testi, foto,
+accensione, OTA e build si chiedono uno per uno.
+
+## Le parti
+
+| Parte | Cosa | Quando |
+|---|---|---|
+| 678 | Il diario resta fermo a ieri dopo mezzanotte: PR a sé | prima di A |
+| A1 | Il Diario nuovo, spento | dopo i testi e 678 |
+| A2 | «Aggiungi cibo» nuovo, stesso interruttore, spento | dopo A1 |
+| A3 | Foto dal simulatore → sì dell'utente → accensione → OTA | dopo A2 |
+| B | Porzioni di casa (uovo, fetta, cucchiaio) e «I miei pasti» | parte 0 sua |
+| C | Obiettivi di proteine, carboidrati e grassi; pagina «Andamento» | per ultima, parte 0 sua |
+
+Che cosa della bozza **non** c'è ancora in A: «45 / 120 g» (C: in A i
+grammi senza obiettivo), «1 cucchiaio» (B: in A «14 g»), la scheda «I miei
+pasti» (B), la card «Andamento» (C: resta «Questa settimana»), il tasto
+dell'acqua (quando l'utente accende TASK-611).
+
+## Come funziona la parte A
+
+Il Diario (A1):
+
+1. In alto il giorno («‹ Oggi, venerdì 18 dicembre ›») e la settimana da
+   lunedì a domenica. Ogni giorno è un anello verde: quanto si è mangiato
+   del proprio obiettivo; senza obiettivo, di quanto si è consumato
+   (stima). Mai rosso, mai un voto. I giorni dopo oggi non si toccano.
+2. Al centro degli anelli grandi **«Restano»**; senza un obiettivo scritto
+   dall'utente, «Mangiate». Accanto Mangiate, Consumate (stima), Bilancio.
+3. Sotto, proteine, carboidrati e grassi in grammi con la barra di oggi, e
+   la riga dell'obiettivo (con «Training day» quando TASK-647 è acceso).
+4. «Oggi l'energia a riposo è contata finora.» esce dalla card: resta nel
+   foglio «Consumate (stima)», che la dice già (`EnergySheet.tsx`).
+5. Il peso in un tasto col «+» per una pesata; accanto, l'acqua quando è
+   accesa.
+6. I quattro pasti in una card sola, con icone disegnate al posto degli
+   emoji. Sotto il nome la riga dei cibi; un tocco apre l'elenco con
+   grammi e kcal. «+» apre «Aggiungi cibo» su quel pasto; «Come ieri» solo
+   su un pasto vuoto.
+7. Un solo tasto giallo, «Aggiungi cibo»: apre sul pasto dell'ora (prima
+   delle 11 colazione, delle 15 pranzo, delle 18 spuntini, poi cena); in un
+   giorno passato, sul primo pasto vuoto.
+
+«Aggiungi cibo» (A2):
+
+8. Il titolo «Aggiungi a cena ⌄» si tocca per cambiare pasto. È la frase
+   intera già approvata, una per pasto: spezzata non reggerebbe in tedesco.
+   In un giorno passato, sotto c'è il nome del giorno.
+9. Tre tasti: Aggiunta rapida, Codice a barre, Cibo mio. La foto è il
+   quarto quando `FOOD_PHOTO_ON` è acceso.
+10. Tre schede: Recenti, I miei cibi, Ricette.
+11. **«+» scrive subito il cibo coi grammi dell'ultima volta** (gli ultimi
+    30 giorni, come «Recenti» oggi). Un cibo mai scritto non ha «+»: si
+    apre e si scrivono i grammi. MuW non propone porzioni (ADR-0397).
+12. La riga dice «✓ Aggiunto»; toccando di nuovo il segno il cibo si
+    toglie, toccando il nome si cambiano i grammi.
+13. La pagina resta aperta. In basso «Cena · 2 cibi», le kcal e «Fatto».
+    Quello che si aggiunge è già scritto: chiudere con ✕ non perde niente.
+14. Nelle ricette «+» aggiunge una porzione (i suoi ingredienti, come oggi
+    «Aggiungi al diario»); il nome apre la ricetta.
+
+I punti 2 (senza obiettivo), 7, 11 e 12 non erano disegnati nella bozza:
+sono la proposta che si approva insieme ai testi.
+
+## Dove finisce quello che c'è già
+
+| Oggi | Con A acceso |
+|---|---|
+| «Quick add» (629) | primo dei tre tasti di «Aggiungi cibo» |
+| Lista della spesa (637) | in «Il mio piano», non toccata |
+| Foto del cibo (489 M, spenta) | quarto tasto di «Aggiungi cibo»; la lettura in corso e «Check the list» nella riga del pasto |
+| Codice a barre (489 G1), cibi propri (489 B) | secondo e terzo tasto; i cibi propri anche nella scheda «I miei cibi» |
+| «Come ieri», «Recenti» (614) | nel pasto vuoto; prima scheda di «Aggiungi cibo» |
+| «Eaten as planned» (489 B) | sopra i pasti, finché il giorno è vuoto |
+| Pesata, congratulazioni (489 K1), scheda del mese (674) | in cima, solo oggi, come adesso |
+| Pagina del peso con le misure (624, 674) | si apre dal tasto del peso |
+| Due obiettivi (647, spento), acqua (611, spenta) | nella riga dell'obiettivo; nel tasto accanto al peso |
+| Energia da Salute (489 C2a, spenta) | dentro «Consumate (stima)», non toccata |
+| «Questa settimana» (489 H) | in fondo, come adesso, fino alla parte C |
+| «Send to my dietitian» (648, spento), «How we calculate», «How it works» | in fondo alla pagina, come adesso |
+| Il foglio «Add food» di «Il mio piano» e delle ricette | resta quello di oggi |
+
+## Testi della parte A (aspettano il sì dell'utente)
+
+Tutto il resto riusa parole già approvate e già tradotte.
+
+| # | en | it | de | fr | es |
+|---|---|---|---|---|---|
+| 1 | Added (di un cibo) | Aggiunto | Hinzugefügt | Ajouté | Añadido |
+| 2 | My foods | I miei cibi | Meine Lebensmittel | Mes aliments | Mis alimentos |
+| 3 | 1 food | 1 cibo | 1 Lebensmittel | 1 aliment | 1 alimento |
+| 4 | {count} foods | {count} cibi | {count} Lebensmittel | {count} aliments | {count} alimentos |
+| 5 | Foods you add to your diary show up here. | Qui trovi i cibi che aggiungi al diario. | Hier findest du die Lebensmittel aus deinem Tagebuch. | Tu retrouves ici les aliments de ton journal. | Aquí encuentras los alimentos de tu diario. |
+| 6 | No foods of yours yet. Add the first one. | Ancora nessun cibo tuo. Aggiungi il primo. | Noch kein eigenes Lebensmittel. Trag das erste ein. | Pas encore d'aliment à toi. Ajoute le premier. | Todavía no tienes alimentos tuyos. Añade el primero. |
+| 7 | Remove {name} (lettore di schermo, di un cibo) | Togli {name} | {name} entfernen | Retirer {name} | Quitar {name} |
+
+1 e 7 hanno una chiave propria (`Added@@food`, `Remove {name}@@food`):
+«Added» oggi è «Aggiunta», di una ricetta, e in spagnolo «Remove {name}» è
+«Quitar a {name}», di una persona.
+
+## Paletti (Coordinatore, 2026-12-23)
+
+- 678 prima di A, da questa sessione, in una PR piccola con la prova del
+  cambio di giorno a pagina aperta.
+- A in due PR con lo stesso interruttore. **Spento, la pagina è identica a
+  oggi, con una prova.**
+- Pagina nuova in file nuovi; nei file di oggi solo la scelta fra le due.
+- Solo token del tema: il «nero e giallo» (666) è spento ma arriva. Il
+  selettore «Diario / Il mio piano / Ricette» lo decide l'utente in 666.
+- Dalle foto si prende lo spunto, non l'aspetto: niente testi, icone o
+  disposizione copiati. Le icone sono di Lucide, come nel resto dell'app.
+- `MeasurementsForm.tsx` e `MonthBodyBoxes` sono di 674 B (#2498).
+- i18n: il blocco va dopo «// end of TASK-674 A».
+- `npm ci` e simulatore solo al turno.
+- C confrontata con 689, 652 e 648; obiettivi scritti dall'utente, nessun
+  consiglio dell'app, e le regole sui limiti già decise in 489.
+
+## File
+
+- **Parte 0**: questo file, `docs/DECISIONS.md` (ADR-0502), `docs/INDEX.md`,
+  `docs/STATUS.md`.
+- **A1**, nuovi, coi loro test: `nutrition/nutritionLookOn.ts`,
+  `nutrition/day/{DayPage,DayHero,WeekDays,DayTiles,MealsCard}.tsx`,
+  `nutrition/day/{mealAt,mealIcons}.ts`, le icone in `assets/ui/icons/`,
+  `nutrition/nutritionLookOff.test.tsx`. A turno: `nutrition/NutritionPage.tsx`
+  (la scelta fra le due pagine), `i18n/{it,de,fr,es}.ts`.
+- **A2**, nuovi, coi loro test: `nutrition/add/{AddFoodPage,FoodRow,GramsStep}.tsx`,
+  `nutrition/add/{foodLists,lastPortions,addedNow}.ts`, le icone. A turno:
+  `i18n/{it,de,fr,es}.ts`.
+- **Non si toccano**: `DiaryView.tsx` (solo 678), `AddFoodSheet.tsx`,
+  `MealCard.tsx`, `EnergyRings.tsx`, `PlanView.tsx`, `RecipeSheet.tsx`.
+
+L'elenco esatto di ogni PR va al Coordinatore prima del codice.
+
+## Criteri di accettazione della parte A
+
+- [ ] Interruttore spento: `NutritionPage` mostra la pagina di oggi (prova).
+- [ ] Ogni riga di «Dove finisce quello che c'è già» ha una prova.
+- [ ] Tre cibi aggiunti di fila senza chiudere la pagina: sono nel pasto
+      giusto, e toglierne uno lascia gli altri due com'erano.
+- [ ] Un cibo mai scritto non ha «+» e apre i grammi.
+- [ ] I numeri della pagina sono quelli di oggi: stesse funzioni
+      (`intakeOf`, `macrosOf`, `balanceOf`, `leftKcal`), nessun conto nuovo.
+- [ ] Senza obiettivo, sopra l'obiettivo, giorno vuoto, giorno passato e due
+      obiettivi: una prova ciascuno.
+- [ ] Ogni tasto ha un nome per il lettore di schermo e almeno 44 punti; con
+      i caratteri grandi niente si taglia. Nessun colore scritto a mano.
+- [ ] Foto in italiano e tedesco, chiaro e scuro, caratteri grandi.
+
+## Fuori scope
+
+- Il lettore di codici a barre con la fotocamera (489 G2) e la scrittura dei
+  cibi in Salute: build nativa, un sì a parte.
+- Le parti di quell'app che MuW non vuole: abbonamento, giorni di fila,
+  «perderai X kg entro il…», domande sul perché.
+- La modalità «Nutrition» con la sua barra (TASK-514), ferma.
+- Togliere la pagina di oggi: PR a sé, dopo l'accensione e la prova.
+
+## Dove si riparte
+
+Parte 0 aperta sul ramo `docs/TASK-694-part-0`, senza PR. Manca il sì
+dell'utente ai sette testi e ai punti 2, 7, 11 e 12. Poi 678, poi A1 in un
+contesto nuovo.
+
+## Esito
+
+*(a fine task)*

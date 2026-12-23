@@ -66,6 +66,7 @@ Le righe qui sotto che dicono «ADR-…» vogliono dire questo.
 | Le misure del corpo accanto al peso: vita, fianchi, petto, braccio, coscia, solo sul telefono, nessun obiettivo | `tasks/TASK-624.md`, ADR-0397, `tasks/TASK-489.md`, `tasks/TASK-507.md` |
 | «Longevity»: le storie animate nella «Explore» di «Nutrition» | `tasks/TASK-513.md`, ADR-0407, ADR-0397 (precisazione 5) |
 | La modalità «Nutrition»: la barra Today · Plan · Explore · Feed · Profile | `tasks/TASK-514.md`, ADR-0408, ADR-0357, ADR-0398 |
+| «Alimentazione» rifatta attorno al giorno: diario, «Aggiungi cibo», porzioni di casa, obiettivi dei macronutrienti | `tasks/TASK-694.md`, ADR-0502, ADR-0397, `tasks/TASK-489.md` |
 | Le email del server in produzione: quali partono, Resend, «Forgot password?» | `tasks/TASK-515.md`, ADR-0410, ADR-0261, ADR-0244, `DEPLOY.md` «Email di ritorno» |
 | La modalità Allenamento: scelta la palestra, l'app diventa un'app per allenarsi (Today, Workouts, Food) | `tasks/TASK-490.md`, ADR-0398, ADR-0357, ADR-0341, ADR-0392 |
 | Il Coach MuW: consigli dagli allenamenti fatti, regole e studi, la scheda che cambia con «Apply» | `tasks/TASK-491.md`, ADR-0399, ADR-0396, ADR-0398, ADR-0392 |

@@ -758,6 +758,7 @@ lasciando le righe d'indice.
 - ADR-0388, precisazione (TASK-655) — L'obiettivo dell'anno nel libretto: ore e/o voli (interi 1–9999) scritti dal pilota per un anno solare in un file per account sul telefono (`logbook-goal.json`, `ownedKept`), mai al server, nel post o nel CSV; la barra conta i soli voli di «This year» (mai «Before MuW»), piena oltre l'obiettivo; il nuovo anno parte senza; mai proposte, promemoria o «indietro»; interruttore spento · 2026-12-23 · Attiva
 - ADR-0388, precisazione (TASK-659) — La nota del volo: al più 280 caratteri scritti dal pilota a fine volo (anche prima di «Save») o nella scheda del volo in «My activities», agganciati alla chiave del volo in un file per account sul telefono (`flight-notes.json`, `ownedKept`), mai al server né nel post (provato da un test); ottava colonna «Notes» del CSV del libretto, con l'avviso sopra «Export CSV»; interruttore spento · 2026-12-23 · Attiva
 - ADR-0397, precisazione 17 (TASK-674) — Le misure del corpo una volta al mese: notifica locale il 1° del mese alle 9 (spenta finché l'utente non la accende, testo senza numeri né parole sul corpo) e scheda nel diario; nel modulo il peso scrive la pesata del giorno e l'altezza è quella del profilo (una sola fonte); tabella per mese e riepilogo per periodo calcolati sul telefono, solo numeri, nessun indice; in gravidanza (TASK-673) richiami e analisi fermi; cambia la scelta 2 della precisazione 12; interruttore spento · 2026-12-23 · Attiva
+- ADR-0502 — «Alimentazione» rifatta attorno al giorno (TASK-694): pagina nuova in file nuovi dietro un interruttore; «+» ripete solo una porzione che l'utente ha già scritto, un cibo nuovo chiede i grammi; ogni tocco scrive subito e lo stesso tocco toglie; al centro degli anelli «Left» solo con l'obiettivo dell'utente; nessun numero nuovo nella parte A · 2026-12-23 · Attiva
 
 ## Voci nuove
 
@@ -15907,3 +15908,46 @@ nessuna riga di privacy (la nota lascia il telefono solo nel CSV che manda
 l'utente); cambiando telefono le note non vengono con sé. Il codice sui
 file del libretto e del CSV va dopo 645 B; sulla scheda di fine volo prima
 di 665. Un OTA dopo l'accensione.
+
+## ADR-0502 — «Alimentazione» rifatta attorno al giorno
+
+**Stato**: Attiva · 2026-12-23 · TASK-694. Numero dal Coordinatore
+(fork 7). La direzione è **dell'utente** («Sì, parti così», 2026-12-23,
+sulla bozza di cinque schermate); il come è **deciso dall'agente su delega
+dell'utente**. ADR-0397 e le sue precisazioni restano valide.
+
+**Contesto**: il diario di oggi mostra tutto, ma «quanto mi resta» è in
+piccolo in fondo a una card, e ogni cibo aggiunto chiude il foglio. In un
+mese la pagina ha preso sette pezzi nuovi (acqua, peso, misure, «Quick
+add», foto, allenamento, export), ognuno in coda agli altri.
+
+**Decisione**:
+- **Pagina nuova in file nuovi** (`nutrition/day/`, `nutrition/add/`),
+  dietro `NUTRITION_LOOK_ON`; spento, la pagina è quella di oggi. Così i
+  task aperti su `DiaryView.tsx` non si fermano. La pagina vecchia si
+  toglie in una PR a sé, dopo l'accensione.
+- **Gli stessi conti**: le funzioni di oggi, nessun numero nuovo, nessun
+  file nuovo sul telefono, niente al server nella parte A.
+- **«+» ripete, non propone**: scrive un cibo coi grammi dell'ultima volta
+  dell'utente (30 giorni). Un cibo mai scritto chiede i grammi. Vale la
+  regola di ADR-0397: MuW non suggerisce quanto mangiare.
+- **Ogni tocco scrive subito**, senza un carrello da confermare: chiudere
+  la pagina non perde niente. Lo stesso segno, toccato di nuovo, toglie
+  quel cibo e lascia gli altri.
+- **«Restano» al centro** solo con un obiettivo scritto dall'utente;
+  altrimenti «Mangiate». Gli anelli della settimana sono verdi a ogni
+  valore: nessun rosso, nessun voto, nessuna serie di giorni.
+- **Il foglio di oggi resta** per «Il mio piano» e per gli ingredienti
+  delle ricette, dove si sceglie un cibo e si chiude.
+
+**Alternative scartate**: cambiare `DiaryView.tsx` a pezzi (conflitti con
+678, 611, 647 e 674, e nessun modo di tornare indietro in un colpo);
+100 g come porzione di partenza per ogni cibo (è un consiglio, e quasi
+sempre sbagliato); aggiungere tutto insieme con «Fatto» (chi chiude prima
+perde il pasto).
+
+**Conseguenze**: finché l'interruttore è spento esistono due diari: una
+correzione a quello di oggi va portata anche nel nuovo. Le porzioni di
+casa e «I miei pasti» (B) aprono un dato nuovo sul telefono, gli obiettivi
+dei macronutrienti (C) tre numeri dell'utente: ognuno con la sua parte 0 e
+il controllo della privacy.

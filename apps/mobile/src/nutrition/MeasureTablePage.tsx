@@ -17,7 +17,7 @@ import {
 } from "../body/measureMonths";
 import { useMeasurements } from "../body/useMeasurements";
 import { useWeighIns } from "../body/useWeighIns";
-import { decimal, t } from "../i18n";
+import { decimal, t, tPlural } from "../i18n";
 import { color, font, space } from "../theme/tokens";
 import type { Units } from "../units/units";
 import { useUnits } from "../units/useUnits";
@@ -120,8 +120,9 @@ export function MeasureTable({ today }: { today: LocalDay }) {
   const columns = seriesInUse(rows);
   const summary = monthSummary(rows, period, monthOf(today), paused);
 
+  // The periods are 3, 6 and 12 months, never one: the same text for both.
   const periodLabel = (key: Period): string =>
-    key === "all" ? t("All@@weight") : t("{count} months", { count: key });
+    key === "all" ? t("All@@weight") : tPlural(key, "{count} months", "{count} months");
 
   return (
     <View style={styles.page} testID="measure-table">

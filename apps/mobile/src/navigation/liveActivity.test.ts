@@ -1,6 +1,6 @@
 import type { Direction, LatLon } from "@shaperoute/shared-types";
 
-import type { NativeLiveActivity } from "../../modules/live-activity";
+import { type NativeLiveActivity, nativeLiveActivity } from "../../modules/live-activity";
 import { type LiveTile, publishLiveTiles } from "../runTiles/liveTiles";
 import { paletteOf } from "../theme/tokens";
 import {
@@ -343,6 +343,26 @@ test("where a run starts none, the one a run before left is closed at once", () 
   endLeftLiveActivity(off.module);
   endLeftLiveActivity(null);
   expect(off.calls).toHaveLength(0);
+});
+
+test("closing a left activity throws nothing: no module on this build, or a phone that refuses", async () => {
+  // Android, Expo Go, an older build: no module at all, as in these tests.
+  expect(nativeLiveActivity()).toBeNull();
+  expect(() => endLeftLiveActivity()).not.toThrow();
+  // A phone that refuses the end: the refusal stops here, the run goes on.
+  const end = jest.fn(async () => {
+    throw new Error("refused");
+  });
+  const refusing: NativeLiveActivity = {
+    isAvailable: () => true,
+    supportsTiles: () => true,
+    start: async () => true,
+    update: async () => {},
+    end,
+  };
+  expect(() => endLeftLiveActivity(refusing)).not.toThrow();
+  await Promise.resolve();
+  expect(end).toHaveBeenCalledTimes(1);
 });
 
 test("Live Activities off: no activity without a route either", () => {

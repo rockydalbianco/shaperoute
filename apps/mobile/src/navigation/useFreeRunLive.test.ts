@@ -1,10 +1,13 @@
-import { renderHook } from "@testing-library/react-native";
+import type { LatLon } from "@shaperoute/shared-types";
+import { act, renderHook } from "@testing-library/react-native";
 import * as Location from "expo-location";
 
 import { courtPlayOn } from "../match/play/courtPlayOn";
 import { saveSport, type Sport } from "../settings/sport";
+import { FREE_ROUTE } from "./freeRun";
 import { endLeftLiveActivity, startFreeLiveActivity } from "./liveActivity";
-import { clearRun } from "./trackStore";
+import { pauseRun, resumeRun, skipCountdown } from "./runControl";
+import { clearRun, saveRun } from "./trackStore";
 import { useFreeRun } from "./useFreeRun";
 
 jest.mock("expo-speech", () => ({ speak: jest.fn(), stop: jest.fn() }));
@@ -108,6 +111,37 @@ test("a swim starts none either, and closes what a run before left", async () =>
   await outing("swim");
   expect(startFreeLiveActivity).not.toHaveBeenCalled();
   expect(endLeftLiveActivity).toHaveBeenCalledTimes(1);
+});
+
+test("a run taken up again has its tiles again: its activity is not closed as a left one", async () => {
+  const now = Date.now();
+  const fixAt = (northM: number, ago: number) => ({
+    point: [46.0122 + northM / 111_195, 11.2986] as LatLon,
+    timeMs: now - ago,
+    accuracyM: 5,
+  });
+  saveRun({
+    version: 1,
+    route: FREE_ROUTE,
+    track: { fixes: [fixAt(0, 600_000), fixAt(1500, 60_000)], distanceM: 1500 },
+    status: "stopped",
+  });
+  await outing("running");
+  expect(startFreeLiveActivity).toHaveBeenCalledTimes(1);
+  expect(endLeftLiveActivity).not.toHaveBeenCalled();
+});
+
+test("Pause and Resume leave the run's activity as it is", async () => {
+  saveSport("running");
+  const { unmount } = await renderHook(() => useFreeRun(true));
+  await act(async () => skipCountdown());
+  await act(async () => pauseRun());
+  await act(async () => resumeRun());
+  expect(startFreeLiveActivity).toHaveBeenCalledTimes(1);
+  expect(endLeftLiveActivity).not.toHaveBeenCalled();
+  expect(end).not.toHaveBeenCalled();
+  await unmount();
+  expect(end).toHaveBeenCalledTimes(1);
 });
 
 test("a run on a build without the tiles goes on with no activity", async () => {

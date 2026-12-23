@@ -11,6 +11,7 @@ import { HEART_FILE } from "../body/heartZones";
 import { BODY_MEASUREMENTS_FILE } from "../body/measurements";
 import { MEASURE_MONTH_FILE } from "../body/measureReminder";
 import { WEIGH_INS_FILE } from "../body/weighIns";
+import { forgetCycleOf } from "../cycle/cycleData";
 import { forgetMapPictures } from "../feed/mapPictureFiles";
 import { forgetSavedFeedOf } from "../feed/savedFeed";
 import { EXERCISE_SETUP_FILE } from "../gym/exerciseSetup";
@@ -184,6 +185,9 @@ export function forgetPhoneDataOf(owner: number): void {
     forgetOwnedFile(name, owner);
     forgetOwnedFile(`${name}${COPY_SUFFIX}`, owner);
   }
+  // What «My cycle» kept for it (TASK-673 part A1): files in a folder of
+  // their own, deleted by their own module, which looks again on the disk.
+  forgetCycleOf(owner);
   // What it left under way (part B): its runs, its workout, its swim and
   // the workouts of its watch, set aside or not.
   forgetRunsOf(owner);

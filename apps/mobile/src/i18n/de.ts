@@ -5900,6 +5900,11 @@ export const DE: Table = {
   "Time for your measurements": "Zeit für deine Maße",
   "Last time: {date}": "Letztes Mal: {date}",
   // end of TASK-674 A
+  // TASK-674 B: weight and height in «Add measurements» (texts approved 2026-12-23)
+  "Saved as today's weigh-in.": "Wird als heutiges Wiegen gespeichert.",
+  "Your height in Settings changes too.":
+    "Ändert auch deine Größe in den Einstellungen.",
+  // end of TASK-674 B
   // TASK-652 A: the weight «Trend» (approved 2026-12-22)
   "Trend {weight}": "Trend {weight}",
   "The trend smooths out day-to-day changes in water and food.":

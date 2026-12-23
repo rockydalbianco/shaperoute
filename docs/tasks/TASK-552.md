@@ -2356,6 +2356,20 @@ F3 Wear OS si può fare senza la build Wear (`wear.yml` prova WearCore e
 compila l'app di debug; il telefono raggiunge il Wear con lo stesso
 `watchLink`): lista al Coordinatore, in attesa del via.
 
+**Rettifica (2026-12-23, dopo il via del Coordinatore)**: il buco non
+c'era. `PlayRun.tsx` chiama già `useWatchFootball`/`useWatchBasket`/
+`useWatchTennis` in `FootballRun`, `BasketRun`, `TennisRun` dal primo
+commit della parte N (05bd3d75); l'avevo letto su una copia vecchia. La F1d
+è quindi solo un test: PR **#2500** (`PlayRunWatch.test.tsx`), con la
+schermata nuova accesa e spenta, per calcio, calcetto, basket, tennis e
+padel il gancio dell'orologio è montato una volta sola, mai due.
+F3 Wear OS = PR **#2505** in bozza (solo `targets/wear/**`, spenta con
+`WEAR_MATCH_ON = false`): messaggi della partita in WearCore sul file
+condiviso `match-messages.json` (non cambiato), `MatchPad.kt`,
+`MatchWords.kt`, i tocchi nel file dell'allenamento, `MatchPage.kt` dopo i
+comandi; nessun testo nuovo (le parole sono quelle già tradotte dell'Apple
+Watch). Compila `wear.yml`, niente Gradle sul Mac.
+
 **Prova al polso** (per l'utente, con la build nativa, la F1d in `main` e
 `WATCH_MATCH_ON` acceso solo nell'app di prova):
 

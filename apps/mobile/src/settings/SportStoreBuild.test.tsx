@@ -73,10 +73,11 @@ test("a store build leaves out the sports not ready, and keeps the order", () =>
     "windsurf",
     "kitesurf",
     "surf",
-    // The field sports but golf, on since TASK-552 part K.
+    // The field sports, on since TASK-552 parts K and C8 (golf).
     "football",
     "futsal",
     "basketball",
+    "golf",
     "tennis",
     "padel",
     "ski",
@@ -118,10 +119,11 @@ test("in a store build `SPORTS` has «Paragliding» since TASK-305 R2", () => {
       "windsurf",
       "kitesurf",
       "surf",
-      // The field sports but golf, on since TASK-552 part K.
+      // The field sports, on since TASK-552 parts K and C8 (golf).
       "football",
       "futsal",
       "basketball",
+      "golf",
       "tennis",
       "padel",
       "ski",
@@ -151,7 +153,7 @@ test("«Settings» of a store build has no «Soon» row", async () => {
   // (TASK-414 B), the snowshoes (TASK-413), mountaineering (TASK-463 C)
   // stretching (TASK-475 C), yoga (TASK-531 B4) and the four water sports
   // (TASK-533 B3).
-  expect(screen.getAllByRole("radio")).toHaveLength(28);
+  expect(screen.getAllByRole("radio")).toHaveLength(29);
   expect(
     screen.getByRole("radio", { name: "Wheelchair & stroller" }),
   ).toBeOnTheScreen();
@@ -178,7 +180,7 @@ test("the sport menu of «Draw» in a store build has no «Soon» row", async ()
   await render(<SportButton sports={STORE} />);
   await fireEvent.press(screen.getByRole("button", { name: "Sport, Run" }));
   // The twenty-eight of «Settings»: five field sports since TASK-552 part K.
-  expect(screen.getAllByRole("radio")).toHaveLength(28);
+  expect(screen.getAllByRole("radio")).toHaveLength(29);
   expect(screen.queryByText("Soon")).toBeNull();
   expect(screen.queryByLabelText("Paragliding, coming soon")).toBeNull();
 });

@@ -116,10 +116,11 @@ test("walk, run, bike, paddle, swim and the alpine ski can be chosen (TASK-190, 
     "windsurf",
     "kitesurf",
     "surf",
-    // The field sports but golf, on since TASK-552 part K.
+    // The field sports, on since TASK-552 parts K and C8 (golf).
     "football",
     "futsal",
     "basketball",
+    "golf",
     "tennis",
     "padel",
     "ski",
@@ -157,34 +158,13 @@ test("walk, run, bike, paddle, swim and the alpine ski can be chosen (TASK-190, 
   expect(canChoose("snowshoe")).toBe(true);
   // And a day of mountaineering (TASK-463 part C).
   expect(canChoose("alpinism")).toBe(true);
-  // The field sports since part K of TASK-552 (the user's «Accendi senza
-  // il golf», 2026-12-17): golf stays «Soon» until GOLF_ON.
+  // The field sports since part K of TASK-552, golf since part C8.
   expect(canChoose("football")).toBe(true);
   expect(canChoose("futsal")).toBe(true);
   expect(canChoose("basketball")).toBe(true);
   expect(canChoose("tennis")).toBe(true);
   expect(canChoose("padel")).toBe(true);
-  expect(canChoose("golf")).toBe(false);
-});
-
-test.each([
-  ["preview", true],
-  ["production", false],
-  [null, false],
-])("on the channel %s golf is on: %s (TASK-552 part C7)", (channel, on) => {
-  jest.isolateModules(() => {
-    jest.doMock("expo-updates", () => ({ channel }));
-    const { GOLF_ON } =
-      jest.requireActual<typeof import("../golf/golfOn")>("../golf/golfOn");
-    const sport = jest.requireActual<typeof import("./sport")>("./sport");
-    expect(GOLF_ON).toBe(on);
-    expect(sport.canChoose("golf")).toBe(on);
-    // The stores' build shows golf only when it is on, never as «Soon».
-    const store = sport.shownSports(sport.ALL_SPORTS, true);
-    expect(store.some((option) => option.id === "golf")).toBe(on);
-    expect(sport.canChoose("tennis")).toBe(true);
-  });
-  jest.dontMock("expo-updates");
+  expect(canChoose("golf")).toBe(true);
 });
 
 test("«Snowshoes» ❄️ on the snow: shapes on the open snow, and «Record your day» (TASK-413 B, C)", () => {

@@ -111,35 +111,30 @@ const FIELD: readonly {
   },
 ];
 
-test("the six come after the surf, recorded without a shape; golf «Soon»", () => {
+test("the six come after the surf, recorded without a shape", () => {
   const surf = ALL_SPORTS.findIndex((option) => option.id === "surf");
   expect(ALL_SPORTS.slice(surf + 1, surf + 7)).toEqual(
     FIELD.map(({ id, emoji, name }) => ({
       id,
       emoji,
       name,
-      // On since part K (the user's «Accendi senza il golf», 2026-12-17).
-      ready: id !== "golf",
+      // On since part K, golf since part C8.
+      ready: true,
       recordOnly: true,
     })),
   );
   for (const { id } of FIELD) {
-    expect(canChoose(id, ALL_SPORTS)).toBe(id !== "golf");
+    expect(canChoose(id, ALL_SPORTS)).toBe(true);
     expect(isRecordOnly(id)).toBe(true);
   }
 });
 
-test("a store build has five of them since part K; golf waits, «Soon» in a try-out", () => {
+test("a store build has the six of them, as a try-out", () => {
   const store = shownSports(ALL_SPORTS, true).map((option) => option.id);
   const tried = shownSports(ALL_SPORTS, false);
   for (const { id } of FIELD) {
-    if (id === "golf") {
-      expect(store).not.toContain(id);
-      expect(tried.find((option) => option.id === id)?.ready).toBe(false);
-    } else {
-      expect(store).toContain(id);
-      expect(tried.find((option) => option.id === id)?.ready).toBe(true);
-    }
+    expect(store).toContain(id);
+    expect(tried.find((option) => option.id === id)?.ready).toBe(true);
   }
 });
 

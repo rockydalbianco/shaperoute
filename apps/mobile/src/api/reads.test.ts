@@ -29,7 +29,7 @@ test("this app says every activity it can save, and only values the API knows", 
   // With the court matches on (TASK-552 part K): `this_app` ends with
   // `indoor_court`, `court_badges` comes after `photo_urls`.
   expect(readsHeaders()).toEqual({
-    "X-MuW-Reads": `${fixture.this_app},photo_urls,court_badges,court_heat`,
+    "X-MuW-Reads": `${fixture.this_app},photo_urls,court_badges,golf_badges,court_heat`,
   });
   expect([...OLD_APP_ACTIVITIES, ...READS]).toEqual([
     ...RUN_ACTIVITIES,
@@ -86,18 +86,18 @@ test("the pictures of people as addresses are said, now that every screen reads 
 test("the badges of a court are said only while their sports are on (TASK-552 G4)", () => {
   // On since part K (2026-12-17).
   expect(readsHeaders()["X-MuW-Reads"].split(",")).toContain("court_badges");
-  expect(says()).toEqual([...SAYS, "court_badges", "court_heat"]);
-  expect(says(false)).toEqual(["photo_urls"]);
-  expect(says(true)).toEqual(["photo_urls", "court_badges", "court_heat"]);
+  expect(says()).toEqual([...SAYS, "court_badges", "golf_badges", "court_heat"]);
+  expect(says(false, false)).toEqual(["photo_urls"]);
+  expect(says(true, false)).toEqual(["photo_urls", "court_badges", "court_heat"]);
   // Not a kind of post: the API's list of kinds does not have it.
   expect(READS).not.toContain("court_badges");
   expect(fixture.kinds).not.toContain("court_badges");
 });
 
-test("the badges of golf are said only while golf is on (TASK-552 G5)", () => {
-  // Off, as in every build until golf is switched on: not said.
-  expect(GOLF_ON).toBe(false);
-  expect(readsHeaders()["X-MuW-Reads"].split(",")).not.toContain("golf_badges");
+test("the badges of golf are said while golf is on (TASK-552 G5, C8)", () => {
+  // On since part C8: said; off, not said.
+  expect(GOLF_ON).toBe(true);
+  expect(readsHeaders()["X-MuW-Reads"].split(",")).toContain("golf_badges");
   expect(says(false, false)).toEqual(["photo_urls"]);
   expect(says(false, true)).toEqual(["photo_urls", "golf_badges"]);
   expect(says(true, true)).toEqual([

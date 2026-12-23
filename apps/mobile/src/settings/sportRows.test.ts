@@ -54,7 +54,7 @@ it("shows the rows of before, in their order", () => {
       ready: true,
       recordOnly: true,
     },
-    { id: "golf", emoji: "⛳", name: "Golf", ready: false, recordOnly: true },
+    { id: "golf", emoji: "⛳", name: "Golf", ready: true, recordOnly: true },
     { id: "tennis", emoji: "🎾", name: "Tennis", ready: true, recordOnly: true },
     { id: "padel", emoji: "🎾", name: "Padel", ready: true, recordOnly: true },
     { id: "ski", emoji: "⛷️", name: "Ski", ready: true, recordOnly: true },

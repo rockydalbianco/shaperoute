@@ -10,6 +10,9 @@ import {
   within,
 } from "@testing-library/react-native";
 
+import { GYM_EXERCISES } from "../gym/catalog";
+import { forgetOpenExercises } from "../gym/openExercises";
+import { forgetGymExercises } from "../gym/useGymExercises";
 import { forgetBlocked } from "../social/blockedNow";
 import { FollowsContext } from "../social/followsDoor";
 import { FeedPost } from "./FeedPost";
@@ -23,6 +26,8 @@ jest.mock(
 // The switch on, as it will be once the user has seen the viewer: off,
 // «Feed» is as before (`FeedPostPhotoTap.test.tsx`).
 jest.mock("./postViewerOn", () => ({ POST_VIEWER_ON: true }));
+// A card asks for its exercises once it is in the window.
+jest.mock("../ui/useInWindow", () => ({ useInWindow: jest.fn(() => true) }));
 
 // With the switch on (TASK-671 part B) a tap on a photo or on the activity
 // of a post with photos opens the post on the whole screen, its pages in a
@@ -183,12 +188,93 @@ test("a swipe across the activity is not that tap", async () => {
   expect(screen.getByTestId("post-viewer")).toBeOnTheScreen();
 });
 
-test("the activity is still read piece by piece, and covers no button", async () => {
+test("the activity is still read piece by piece", async () => {
   const activity = await openOnActivity(jest.fn());
   expect(activity.props.accessible).toBe(false);
   expect(activity.props.accessibilityRole).toBeUndefined();
   expect(within(activity).getByText(shownPost(WITH_PHOTO).title)).toBeOnTheScreen();
-  expect(within(activity).queryAllByRole("button")).toEqual([]);
+  // Its one button is the words, the way to the page for a screen reader.
+  expect(within(activity).getAllByRole("button")).toEqual([
+    within(activity).getByTestId("post-viewer-open-post"),
+  ]);
+});
+
+test("a screen reader opens the post from the words, by the card's own name", async () => {
+  const onOpen = jest.fn();
+  const activity = await openOnActivity(onOpen);
+  const words = within(activity).getByTestId("post-viewer-open-post");
+  const card = screen.getByTestId("feed-post");
+  expect(words.props.accessibilityLabel).toBe(card.props.accessibilityLabel);
+  expect(words.props.accessibilityHint).toBe(card.props.accessibilityHint);
+  expect(words.props.accessibilityActions).toEqual([{ name: "activate" }]);
+  await fireEvent(words, "accessibilityAction", {
+    nativeEvent: { actionName: "activate" },
+  });
+  expect(onOpen).toHaveBeenCalledTimes(1);
+  expect(screen.queryByTestId("post-viewer")).toBeNull();
+});
+
+test("a workout's «+ N more» stays the card's action beside it", async () => {
+  // Seven exercises, two past the card's five (TASK-620 part D), and a photo.
+  const sets = GYM_EXERCISES.slice(0, 7).map(({ key }, i) => ({
+    exercise: key,
+    kind: "load",
+    reps: 5,
+    load_kg: 60,
+    at_s: i * 60,
+    live: true,
+  }));
+  const fetchSpy = jest
+    .spyOn(globalThis, "fetch")
+    .mockImplementation(async (url) =>
+      String(url).endsWith("/exercises")
+        ? Response.json({ rests: 0, rest_s: 0, sets }, { status: 200 })
+        : Response.json({ detail: "not_found" }, { status: 404 }),
+    );
+  forgetGymExercises();
+  forgetOpenExercises();
+  const gym = {
+    ...WITH_PHOTO,
+    id: "gym-with-photo",
+    title: "Push day",
+    activity: "gym",
+    distance_m: 0,
+    track_preview: [],
+  } as Post;
+  const onOpen = jest.fn();
+  await show(gym, onOpen);
+  await act(async () => {});
+  const card = () => screen.getByTestId("feed-post");
+  const more = [{ name: "exercises", label: "+ 2 more" }];
+  // A workout's photo comes first: the action is on the page of the exercises.
+  expect(card().props.accessibilityActions).toBeUndefined();
+  await act(() =>
+    fireEvent(screen.getByTestId("feed-pages"), "momentumScrollEnd", {
+      nativeEvent: { contentOffset: { x: WIDTH, y: 0 } },
+    }),
+  );
+  expect(card().props.accessibilityActions).toEqual(more);
+
+  await tapPage(1);
+  const viewer = await screen.findByTestId("post-viewer");
+  // The card keeps its action while the viewer is over it.
+  expect(card().props.accessibilityActions).toEqual(more);
+  const words = within(viewer).getByTestId("post-viewer-open-post");
+  expect(words.props.accessibilityActions).toEqual([{ name: "activate" }]);
+  await fireEvent(words, "accessibilityAction", {
+    nativeEvent: { actionName: "activate" },
+  });
+  expect(onOpen).toHaveBeenCalledTimes(1);
+  expect(screen.queryByTestId("post-viewer")).toBeNull();
+
+  // And the card's still opens the others.
+  await fireEvent(card(), "accessibilityAction", {
+    nativeEvent: { actionName: "exercises" },
+  });
+  expect(card().props.accessibilityActions).toEqual([
+    { name: "exercises", label: "Close" },
+  ]);
+  fetchSpy.mockRestore();
 });
 
 test("a tap on a photo in the viewer opens no post", async () => {

@@ -108,6 +108,8 @@ const THUMB = 56;
 
 /** The key of the card's action for a screen reader, never shown. */
 const EXERCISES_ACTION = "exercises";
+/** A screen reader's own two taps on what it has found. */
+const ACTIVATE_ACTION = "activate";
 
 type Props = {
   post: SamplePost;
@@ -769,6 +771,12 @@ export function FeedPost({ post, width, onOpen }: Props) {
       </Tap>
     );
   const whole = photos.find((photo) => photo.n === viewing);
+  // From the viewer to the post's page: the viewer goes first.
+  const toPost = () => {
+    setViewing(null);
+    setViewingActivity(false);
+    onOpen?.();
+  };
   // The post's pages in a row on the whole screen (TASK-671), from the post
   // this card already shows: opened on the page that was tapped.
   const viewerPages: PostViewerPage[] =
@@ -793,16 +801,29 @@ export function FeedPost({ post, width, onOpen }: Props) {
                     <Pressable
                       style={{ width, alignSelf: "center" }}
                       onPressIn={onPressIn}
-                      onPress={tapped(() => {
-                        setViewing(null);
-                        setViewingActivity(false);
-                        onOpen();
-                      })}
+                      onPress={tapped(toPost)}
                       accessible={false}
                       testID="post-viewer-activity-tap"
                     >
                       {drawing}
-                      {words}
+                      {/* For a screen reader the way to the page is the
+                          words, a button by the card's own name: the tap
+                          above is not one it can find. */}
+                      <View
+                        accessible
+                        accessibilityRole="button"
+                        accessibilityLabel={label}
+                        accessibilityHint={t("Opens the route on the map")}
+                        accessibilityActions={[{ name: ACTIVATE_ACTION }]}
+                        onAccessibilityAction={({ nativeEvent }) => {
+                          if (nativeEvent.actionName === ACTIVATE_ACTION) {
+                            toPost();
+                          }
+                        }}
+                        testID="post-viewer-open-post"
+                      >
+                        {words}
+                      </View>
                     </Pressable>
                   ),
               },

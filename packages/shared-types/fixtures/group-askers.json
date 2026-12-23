@@ -1,0 +1,20 @@
+{
+  "people": [
+    {
+      "public_id": "4e5f6071-8293-4a41-b2d3-e4f506172834",
+      "username": "dan",
+      "photo": null,
+      "photo_url": null,
+      "answer": "About 5:30 per km, 10 to 15 km on Saturdays."
+    },
+    {
+      "public_id": "5f607182-93a4-4b52-83e4-f50617283945",
+      "username": "eve",
+      "photo": null,
+      "photo_url": null,
+      "answer": null
+    }
+  ],
+  "next": null,
+  "total": 2
+}

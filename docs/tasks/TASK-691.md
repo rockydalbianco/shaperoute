@@ -404,6 +404,18 @@ righe di privacy.
    come trattare la differenza tra le due (le tabelle dell'OMS usano
    la lunghezza fino a 2 anni e l'altezza dopo).
 
+7. **Il grafico e il «nessun giudizio»** (con la 1d) — proposta: un
+   grafico per ogni misura, con la sola linea del bambino e l'età in
+   basso; toccando un punto si leggono valore, data, età e nota; la
+   differenza dalla misura prima come numero col segno («+350 g»), in
+   grigio, senza frecce, senza colori e senza parole come «cresciuto»
+   o «calato». Quando si accendono le curve: solo le linee di
+   riferimento, grigie, dietro la linea del bambino, ognuna col suo
+   numero; nessun percentile calcolato per lui, nessuna fascia
+   colorata, nessun avviso; sotto, una frase fissa che dice che cosa
+   sono e «parlane col pediatra» (C3). Scartato: togliere anche la
+   differenza. L'utente: **«Sì, così»** (2026-12-25).
+
    *(Nota alla scelta 1.)*
    **Richiesta di permesso all'OMS**: bozza in inglese in
    `out/TASK-691/richiesta-permesso-oms.md` (cartella fuori da git,
@@ -437,13 +449,17 @@ start» una volta, si apre dalla pagina del peso. Scelta 5 (2026-12-25): del
 bambino solo data di nascita e nome facoltativo; sesso e «nato
 prematuro» solo con le curve. Scelta 6 (2026-12-25): le misure
 proposte vanno bene (tre sempre, cinque a scelta, data anche passata,
-nota, nessuna frequenza, nessun limite di età). Prossima domanda,
-**7**: il grafico e il «nessun giudizio». Proposta pronta: un grafico
-per misura con la sola linea del bambino e l'età in basso; toccando
-un punto si leggono valore, data, età e nota; la differenza dalla
-misura prima come numero col segno, in grigio, senza frecce, colori
-o parole; le curve, quando si accendono, solo linee di riferimento
-grigie dietro la linea del bambino, col loro numero, senza percentile
-calcolato per lui, senza fasce colorate e senza avvisi, con una frase
-fissa sotto (che cosa sono, «parlane col pediatra»). Poi 10, 11, 12,
-13, 14.
+nota, nessuna frequenza, nessun limite di età). Scelta 7 (2026-12-25): grafico
+con la sola linea del bambino, differenza come numero grigio, curve
+(quando ci sono) solo linee grigie senza percentile né avvisi.
+Prossima domanda, **9 e 10 insieme**: che cosa succede ai dati.
+Proposta pronta — la copia: «Save a copy» fa un file solo con tutti i
+registri, il genitore sceglie dove metterlo, «Restore from a copy» lo
+rilegge sul telefono nuovo; il file non ha password (una password
+dimenticata vuol dire perdere tutto) e la pagina dice che chi ha il
+file può leggerlo. Spegnere: la riga sparisce dalla pagina del peso,
+i dati restano sul telefono e tornano riaccendendo; nessuna domanda.
+Cancellare: il registro di un bambino solo, oppure tutto; un tocco e
+una conferma sola che dice che cosa viene tolto e che non si può
+annullare; nessun «perché», nessuna frase in più; anche con
+l'eliminazione dell'account. Poi 11, 12, 13, 14.

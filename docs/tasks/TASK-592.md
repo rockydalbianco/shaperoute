@@ -1249,6 +1249,17 @@ vale per uno sport di cui il server non ha il nome.
   chiusura insieme di modulo e mappa), prova col server vero (passo 54), il
   sì dell'utente sulle foto.
 
+- 2026-12-25T03:45Z: **due testi di E4b approvati dall'utente** («Sì, approvo»):
+
+  | en | it | de | fr | es |
+  |---|---|---|---|---|
+  | Can't go | Non posso | Ich kann nicht | Je ne peux pas | No puedo |
+  | You've sent too many invites in a day. Try again later. | Hai mandato troppi inviti in un giorno. Riprova più tardi. | Du hast an einem Tag zu viele Einladungen gesendet. Versuche es später erneut. | Tu as envoyé trop d'invitations en une journée. Réessaie plus tard. | Has enviado demasiadas invitaciones en un día. Inténtalo más tarde. |
+
+  #2501 (2f9adfd3): CI verde, ancora bozza. Restano il giro del simulatore
+  (pronto, `out/TASK-592/demo-e4/`), il sì dell'utente sulle foto e il
+  passo server 54.
+
 ## Esito
 
 *(a fine task)*

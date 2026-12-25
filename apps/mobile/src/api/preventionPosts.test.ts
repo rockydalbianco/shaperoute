@@ -108,6 +108,58 @@ test("a post the API refuses is not sent again, and the next still goes", async 
   expect(again).not.toHaveBeenCalled();
 });
 
+test("an API without the route yet keeps every post waiting, then they go", async () => {
+  keepPreventionPost(OWNER, "first", REQUEST, 1000);
+  keepPreventionPost(OWNER, "second", REQUEST, 2000);
+  // An app newer than the API: what it says of a path it does not know.
+  const older = answers({ status: 404, body: apiError("http_error", "Not Found") });
+  expect(await sendWaitingPreventionPosts(URL, TOKEN, OWNER, via(older))).toEqual({
+    sent: false,
+    stopped: true,
+  });
+  // One question is enough: the next post would fare no better.
+  expect(older).toHaveBeenCalledTimes(1);
+  expect(loadPreventionPosts().map((one) => one.refused)).toEqual([
+    undefined,
+    undefined,
+  ]);
+
+  const updated = answers({ status: 200, body: POST }, { status: 200, body: POST });
+  expect(await sendWaitingPreventionPosts(URL, TOKEN, OWNER, via(updated))).toEqual({
+    sent: true,
+    stopped: false,
+  });
+  expect(loadPreventionPosts()).toEqual([]);
+});
+
+test("the same code with other words is a refusal: a key already taken", async () => {
+  keepPreventionPost(OWNER, KEY, REQUEST, 1000);
+  const taken = answers({
+    status: 409,
+    body: apiError("http_error", "Another post of yours has this key."),
+  });
+  expect(await sendWaitingPreventionPosts(URL, TOKEN, OWNER, via(taken))).toEqual({
+    sent: false,
+    stopped: false,
+  });
+  expect(loadPreventionPosts()).toMatchObject([{ key: KEY, refused: "http_error" }]);
+});
+
+test.each([
+  ["a proxy's 404", 404],
+  ["the page of a public Wi-Fi", 200],
+])("%s is not the API's word: the post waits, the next goes", async (_, status) => {
+  keepPreventionPost(OWNER, "first", REQUEST, 1000);
+  keepPreventionPost(OWNER, "second", REQUEST, 2000);
+  const page = answers({ status, body: "a page" }, { status: 200, body: POST });
+  expect(await sendWaitingPreventionPosts(URL, TOKEN, OWNER, via(page))).toEqual({
+    sent: true,
+    stopped: false,
+  });
+  expect(loadPreventionPosts()).toMatchObject([{ key: "first" }]);
+  expect(loadPreventionPosts()[0].refused).toBeUndefined();
+});
+
 test("a session that ended keeps the post waiting", async () => {
   keepPreventionPost(OWNER, KEY, REQUEST, 1000);
   const ended = answers({ status: 401, body: apiError("session_expired") });

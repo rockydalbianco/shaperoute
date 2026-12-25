@@ -2567,8 +2567,25 @@ N sul telefono si va a punti. Le due scelte dell'utente del 2026-12-25:
 
 **2026-12-25, compilazione sul Mac (turno del Coordinatore)**: il target
 `watch` compila con la F6a da sola (4c69cfc5) e con la F6a e la F6c unite
-(4c69cfc5 + c0b36dcf), `BUILD SUCCEEDED`. La pagina al polso non è ancora stata
-vista in un simulatore né su un orologio vero.
+(4c69cfc5 + c0b36dcf), `BUILD SUCCEEDED`.
+
+**2026-12-25, simulatore (turno del Coordinatore, «Sì, usalo» dell'utente)**:
+Apple Watch SE 3 da 40 mm, watchOS 27.
+
+- *App vera* (F6a e F6c): la lista mostra i cinque sport, il golf no.
+  L'allenamento però si chiude appena parte: la compilazione di prova è senza
+  firma e le manca il permesso di Apple Salute. Non è un difetto dell'app.
+  Firmarla dopo non basta, il simulatore non la apre: serve una compilazione
+  con la firma locale (`CODE_SIGN_IDENTITY=-`).
+- *Pagina di tennis e padel* (i file veri di `App/`, dentro un'app di prova
+  senza allenamento): le scritte entrano in italiano, tedesco, spagnolo e
+  francese; in inglese guardato solo il 40–30. Con tocchi veri: da 40–30 «Us»
+  chiude il game, «Undo» lo riapre, 40–40, vantaggio e ritorno al pari; «Ace»
+  mostra la sua scritta per un secondo e non dà il punto.
+- *Testo molto grande* (accessibilità): in tedesco «Doppelfehler» e
+  «Gewinnschlag» si tagliano, in `MatchView.swift`. Non blocca la prova.
+- *Non ancora visti*: le pagine di calcio, calcetto, basket e golf, il giro
+  completo nell'app vera, un orologio vero.
 
 File della F6a: `src/watch/` (`watchMatch.ts`, `watchMessages.ts`,
 `watchTrack.ts`, `watchTexts.ts`, i loro test, `useWatchLiveMatch.test.tsx` e

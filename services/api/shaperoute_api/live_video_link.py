@@ -27,8 +27,11 @@ PLATFORM_NAME: dict[LiveVideoPlatform, str] = {
 }
 
 # A video of YouTube: eleven letters, digits, «-» or «_». Read with
-# `fullmatch`: `$` alone would take a line break after it.
-YOUTUBE_VIDEO_ID = re.compile(r"[A-Za-z0-9_-]{11}")
+# `fullmatch`: `$` alone would take a line break after it. Not the two
+# names of YouTube's own player that are as long as an id and sit where one
+# does: «/embed/live_stream» (the live of a channel) and
+# «/embed/videoseries» (a playlist) are not a video.
+YOUTUBE_VIDEO_ID = re.compile(r"(?!live_stream$|videoseries$)[A-Za-z0-9_-]{11}")
 # A channel of Twitch, in small letters: 4 to 25 letters, digits or «_»,
 # not «_» first.
 TWITCH_CHANNEL = re.compile(r"[a-z0-9][a-z0-9_]{3,24}")

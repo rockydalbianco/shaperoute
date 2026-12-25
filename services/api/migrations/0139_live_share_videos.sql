@@ -12,8 +12,9 @@ SET LOCAL lock_timeout = '5s';
 -- id of YouTube (eleven letters, digits, «-» or «_») or the name of a
 -- channel of Twitch, so nothing else can be written here.
 -- `hidden_at`: hidden by the link of a report email (report_email.py), from
--- everyone but the owner. A hidden video its owner removes leaves the row
--- with no video in it: adding one again does not show it.
+-- everyone but the owner. A video its owner removes leaves the row, with
+-- no video in it: hidden before or after that, adding one again does not
+-- show it.
 CREATE TABLE live_share_videos (
     share_id uuid PRIMARY KEY REFERENCES live_shares (id) ON DELETE CASCADE,
     platform text,

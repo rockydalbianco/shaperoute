@@ -264,7 +264,9 @@ class Moderation:
     def report(self, user_id: int, body: ReportRequestBody) -> UUID | None:
         """The report kept, one for each reporter and thing; its id when it
         is new, None when the reporter had reported this thing already. 404
-        for nothing with this id, 422 for oneself or one's own."""
+        for nothing with this id, 422 for oneself or one's own. The video of
+        a live share is another thing once it has changed: a report of
+        before the video now on does not make this one an old one."""
         try:
             with self.database.connect() as conn:
                 asked: tuple[Any, ...] | dict[str, Any]
@@ -279,6 +281,14 @@ class Moderation:
                     raise AccountError(404, "http_error", NOTHING_TO_REPORT)
                 if row["owner"] == user_id:
                     raise AccountError(422, "invalid_request", NOT_YOURSELF_REPORT)
+                # The video of a share changes under the same id.
+                earlier = None
+                if body.kind == "live_video":
+                    earlier = conn.execute(
+                        "SELECT created_at FROM reports WHERE reporter_id = %s"
+                        " AND kind = %s AND target_id = %s",
+                        (user_id, body.kind, body.id),
+                    ).fetchone()
                 kept = conn.execute(
                     "INSERT INTO reports (reporter_id, kind, target_id, reason,"
                     " created_at) VALUES (%s, %s, %s, %s, %s)"
@@ -294,7 +304,8 @@ class Moderation:
             raise AccountError(401, "not_signed_in", NOT_SIGNED_IN) from None
         assert kept is not None
         report_id: UUID = kept["id"]
-        return report_id if kept["new"] else None
+        of_another = earlier is not None and earlier["created_at"] < row["since"]
+        return report_id if kept["new"] or of_another else None
 
 
 def moderation_of(

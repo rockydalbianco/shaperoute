@@ -333,9 +333,16 @@ def test_the_owner_takes_the_video_off(
         "video": None,
         "adult_confirmed": True,
     }
-    assert rows(database, "SELECT 1 FROM live_share_videos") == []
+    # The row stays, empty: the «Hide» of a report pressed later finds it.
+    (row,) = rows(database, "SELECT * FROM live_share_videos")
+    assert row["platform"] is None and row["video_id"] is None
+    assert row["hidden_at"] is None
     # Taken off twice, taken off once.
     assert client.delete(path_of(share), headers=ada).status_code == 204
+    assert len(rows(database, "SELECT 1 FROM live_share_videos")) == 1
+    # Never hidden, the next one shows.
+    assert added(client, ada, share, url=TWITCH_LINK).status_code == 200
+    assert video_of(client, bob, share) == {**TWITCH, "mine": False}
 
 
 def test_only_the_owner_of_a_share_that_goes_on_adds_a_video(
@@ -577,6 +584,77 @@ def test_a_reported_video_is_emailed_and_hidden_for_the_others_only(
     # Only «Undo» shows it.
     assert "Shown again" in press(client, undo_url(page))
     assert video_of(client, bob, share) == {**YOUTUBE, "mine": False}
+
+
+def test_hidden_after_it_was_taken_off_it_is_hidden_when_added_again(
+    client: TestClient,  # noqa: F811
+    emails: ReportEmails,  # noqa: F811
+    resend: FakeResend,  # noqa: F811
+    database: Database,  # noqa: F811
+) -> None:
+    """Reported, taken off by its owner before whoever runs MuW reads the
+    email, hidden then: the same video put back is not seen again."""
+    ada, bob = person(client, "ada"), person(client, "bob")
+    follow(client, bob, ada)
+    share = app_share(client, ada, audience_feed="followers")
+    assert added(client, ada, share).status_code == 200
+    assert reported(client, bob, share).status_code == 204
+    url = hide_url(resend)
+    assert client.delete(path_of(share), headers=ada).status_code == 204
+    page = press(client, url)
+    assert "Hidden" in page
+    (row,) = rows(database, "SELECT * FROM live_share_videos")
+    assert row["video_id"] is None and row["hidden_at"] is not None
+    assert added(client, ada, share).status_code == 200
+    assert video_of(client, bob, share) is None
+    assert video_of(client, ada, share) == {**YOUTUBE, "mine": True}
+    # Only «Undo» shows it.
+    assert "Shown again" in press(client, undo_url(page))
+    assert video_of(client, bob, share) == {**YOUTUBE, "mine": False}
+
+
+def test_a_report_after_the_video_changed_is_a_new_one(
+    client: TestClient,  # noqa: F811
+    emails: ReportEmails,  # noqa: F811
+    resend: FakeResend,  # noqa: F811
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    """The share's id stays and its video changes: who reported the one of
+    before reports another thing now, and it is emailed."""
+    ada, bob = person(client, "ada"), person(client, "bob")
+    follow(client, bob, ada)
+    share = app_share(client, ada, audience_feed="followers")
+    assert added(client, ada, share).status_code == 200
+    assert reported(client, bob, share).status_code == 204
+    # The same video, another reason: the same report, no second email.
+    wall.t = START + 30 * SECOND
+    assert reported(client, bob, share, reason="spam").status_code == 204
+    assert len(resend.emails()) == 1
+    wall.t = START + 60 * SECOND
+    assert added(client, ada, share, url=TWITCH_LINK).status_code == 200
+    wall.t = START + 90 * SECOND
+    assert reported(client, bob, share, reason="offensive").status_code == 204
+    assert len(resend.emails()) == 2
+    email = resend.emails()[-1]
+    assert email["subject"] == "MuW report: live video, offensive"
+    assert "Video: https://www.twitch.tv/muw_live" in email["text"]
+    assert "Reports on this live video: 1" in email["text"]
+    # Once for this one too.
+    wall.t = START + 120 * SECOND
+    assert reported(client, bob, share).status_code == 204
+    assert len(resend.emails()) == 2
+    # Taken off and put back, it is on from then: a report is new again.
+    assert client.delete(path_of(share), headers=ada).status_code == 204
+    wall.t = START + 150 * SECOND
+    assert added(client, ada, share, url=TWITCH_LINK).status_code == 200
+    wall.t = START + 180 * SECOND
+    assert reported(client, bob, share).status_code == 204
+    assert len(resend.emails()) == 3
+    # One row for the reporter and the share all along.
+    (row,) = rows(database, "SELECT reason, created_at FROM reports")
+    assert row["reason"] == "sexual"
+    assert row["created_at"] == START + 180 * SECOND
 
 
 def test_a_video_taken_off_since_its_report_says_so(

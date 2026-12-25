@@ -5183,7 +5183,9 @@ Nell'app tutto è dietro `LIVE_VIDEO_ON`, spento.
   il nome del canale di Twitch in minuscolo. L'indirizzo da aprire si
   ricostruisce sempre dall'id, così nessuno viene mai mandato a un
   indirizzo scelto da un altro. Tutto il resto è `422` «Use a YouTube or
-  Twitch link.». I casi di `live-video-links.json` li leggono le prove
+  Twitch link.», compresi `/embed/live_stream` (la diretta di un canale) e
+  `/embed/videoseries` (una playlist) di YouTube, che hanno la lunghezza di
+  un id ma non sono un video. I casi di `live-video-links.json` li leggono le prove
   del server e quelle dell'app: i due lettori danno la stessa risposta su
   ognuno.
 - **«I am 18 or older»** (scelta 10 dell'utente): senza, `422` «To add a
@@ -5207,7 +5209,11 @@ Nell'app tutto è dietro `LIVE_VIDEO_ON`, spento.
   «Hide» dell'email lo nasconde a tutti tranne a chi ha la live
   (`live_share_videos.hidden_at`); la live resta. Quello che è nascosto
   resta nascosto se chi ha la live cambia il video, e anche se lo toglie e
-  ne aggiunge un altro (la riga resta, vuota): lo rimostra solo «Undo».
+  ne aggiunge un altro: togliere il video svuota la riga e la lascia lì,
+  così vale anche un «Hide» premuto dopo che il video è stato tolto. Lo
+  rimostra solo «Undo». Il video cambia sotto lo stesso id: chi aveva
+  segnalato quello di prima e segnala di nuovo fa una segnalazione
+  **nuova**, con la sua email (la riga in `reports` resta una).
 - **Quanto resta**: la riga va via con la live (un giorno dopo la fine) e
   con l'account. Nella copia dei propri dati c'è il video delle proprie
   live, non quello delle live degli altri. Il log non scrive il link né

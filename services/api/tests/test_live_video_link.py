@@ -81,6 +81,22 @@ def test_a_line_break_after_an_id_is_not_part_of_it() -> None:
     assert not is_live_video("vimeo", ID)
 
 
+def test_the_player_of_a_channel_or_of_a_playlist_is_not_a_video() -> None:
+    """«/embed/live_stream?channel=…» and «/embed/videoseries?list=…» are
+    YouTube's own, and their names are as long as an id."""
+    for name in ("live_stream", "videoseries"):
+        assert len(name) == 11
+        assert not is_live_video("youtube", name)
+        assert live_video_of(f"https://www.youtube.com/embed/{name}") is None
+        assert live_video_of(f"https://www.youtube.com/live/{name}") is None
+        assert live_video_of(f"https://youtu.be/{name}") is None
+        assert live_video_of(f"https://www.youtube.com/watch?v={name}") is None
+        assert live_video_url(LiveVideo("youtube", name)) is None
+    # One letter away, it is an id as any other.
+    assert is_live_video("youtube", "live_strean")
+    assert is_live_video("youtube", "Live_stream")
+
+
 def test_the_page_outside_is_built_from_the_id() -> None:
     assert (
         live_video_url(LiveVideo("youtube", ID))

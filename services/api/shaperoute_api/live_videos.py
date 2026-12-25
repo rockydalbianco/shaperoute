@@ -25,7 +25,8 @@ A video is reported as `live_video`, by the share's id, only by who may
 open the share (moderation.py); the link «Hide» of the report email hides
 it from everyone but its owner (report_email.py). What was hidden stays
 hidden when the owner changes the video, and when it takes it off and adds
-one again: only «Undo» shows it.
+one again: only «Undo» shows it. Taking a video off empties its row and
+leaves it there, so that a «Hide» pressed after it finds the row too.
 
 The row goes with its share (KEEP_ROW after the end), and so with the
 account. The log never writes a link or an id.
@@ -76,9 +77,10 @@ TOO_MANY_CHANGES = "Too many changes of the video in a minute: wait a moment."
 
 # Whose video a report of `live_video` is about, by the share's id
 # (moderation.OWNER_OF): only for who may open the share, and only while
-# the share has a video.
+# the share has a video. `since`: from when the video now on is there, so
+# that a report of before it counts as one of another video.
 REPORTED_OWNER_SQL = (
-    "SELECT s.user_id AS owner FROM live_share_videos v"
+    "SELECT s.user_id AS owner, v.added_at AS since FROM live_share_videos v"
     " JOIN live_shares s ON s.id = v.share_id"
     " WHERE v.share_id = %(share)s AND v.video_id IS NOT NULL"
     f" AND {MAY_SEE_SQL}"
@@ -171,10 +173,14 @@ class LiveVideos:
             raise AccountError(422, "invalid_request", BAD_LINK)
         now = self.now()
         with self.database.connect() as conn:
-            # The lock of the Live map's choice (live_map.choose), taken
-            # before the share's as a new share takes them: a choice made at
-            # the same moment waits, and does not write over the word.
-            conn.execute("SELECT 1 FROM users WHERE id = %s FOR UPDATE", (user_id,))
+            # Against the Live map's choice (live_map.choose, which takes
+            # this row FOR UPDATE): one made at the same moment waits, and
+            # does not write over the word. NO KEY: a share the account
+            # sends in a chat meanwhile only refers to its row, and must
+            # not wait here while this waits for the share.
+            conn.execute(
+                "SELECT 1 FROM users WHERE id = %s FOR NO KEY UPDATE", (user_id,)
+            )
             share = _owned(conn, user_id, share_id, lock=True)
             if (
                 share["stopped_at"] is not None
@@ -201,15 +207,12 @@ class LiveVideos:
         )
 
     def remove(self, user_id: int, share_id: str) -> None:
-        """Taken off twice, taken off once; an ended share too. A video that
-        a report hid leaves its row, empty: one added later stays hidden."""
+        """Taken off twice, taken off once; an ended share too. The row
+        stays, empty: the «Hide» of a report pressed after the video was
+        taken off still finds it, and one pressed before stays on it, so
+        the video added again is hidden either way."""
         with self.database.connect() as conn:
             share = _owned(conn, user_id, share_id, lock=True)
-            conn.execute(
-                "DELETE FROM live_share_videos"
-                " WHERE share_id = %s AND hidden_at IS NULL",
-                (share["id"],),
-            )
             conn.execute(
                 "UPDATE live_share_videos SET platform = NULL, video_id = NULL"
                 " WHERE share_id = %s",

@@ -765,6 +765,7 @@ lasciando le righe d'indice.
 - ADR-0492 — Pilates come sport a sé (TASK-676): tappetino, anello, palla, elastico e reformer; 27 esercizi e 10 sessioni definiti nell'app; una sessione è una sessione di stretching con attività `pilates` (stessa tabella ed endpoint, solo i vincoli da allargare); ripetizioni al ritmo della figura; figure a tinte piatte con la schiena in più tratti, in sole viste, da provare per prima · 2026-12-23 · Accettata
 - ADR-0497 — I segnaposti in canoa e paddle (TASK-687): solo sul telefono, per account, mai nel server, nel post o nel GPX; un livello e un tocco lungo nella mappa comune, accesi solo con `paddling`; niente avvisi di pericolo · 2026-12-23 · Attiva
 - ADR-0498 — Uscite in canoa e paddle più belle (TASK-688): cinque parti in ordine scelto dall'utente; A mostra la partenza anche seguendo una forma, una targhetta con freccia e distanza in linea d'aria, solo con `paddling`; «partenza» e non «riva», nessuna linea sulla mappa, nessuna promessa di sicurezza · 2026-12-25 · Attiva
+- ADR-0508 — Stili pronti per le immagini da Instagram · 2026-12-25 · Attiva
 
 ## Voci nuove
 
@@ -16284,3 +16285,31 @@ nell'uscita libera (`StartPointer`), non quando si segue una forma.
 
 **Conseguenze**: A è solo JS, senza server, migrazione, nativo né privacy.
 C chiede i contorni dei laghi, che l'app non ha: `lakes.json` ha solo punti.
+
+## ADR-0508 — Stili pronti per le immagini da Instagram
+
+**Stato**: Attiva · 2026-12-25 · TASK-699. Gli stili pronti in Storia e in
+Post 4:5 sono una **scelta dell'utente**; il come è **deciso dall'agente su
+delega dell'utente**.
+
+**Contesto**: il poster da condividere è una linea su un colore piatto, solo
+9:16, col logo e i numeri dove Instagram mette le sue scritte.
+
+**Decisione**:
+- **Tre stili accanto al giallo**: «Night map», «Photo», «Print», ognuno con
+  colori suoi, uguali in ogni tono dell'app.
+- **Fasce libere nella Storia**: 250 pixel in alto e 340 in basso su 1920,
+  senza parole né linea. Sono misure prudenti nostre, non lette da
+  Instagram.
+- **La mappa è un'immagine ferma** presa da una pagina nascosta propria:
+  quella del Feed usa il tono dell'app e inquadra la linea a tutto riquadro.
+  Nessun host nuovo.
+- **Dopo 15 s senza mappa** (o con un pezzo mancante) lo stile esce sul
+  fondo piatto, senza credito e senza avvisi, come il video.
+- **Un velo del colore del fondo** sotto le parole, su mappa e foto: 4,5:1
+  anche nel caso peggiore, tenuto da un test.
+- **La traccia intera**, partenza e arrivo compresi (ADR-0330).
+
+**Conseguenze**: solo JS, spento (`SHARE_LOOKS_ON`) fino al sì dell'utente.
+Un carosello e l'apertura diretta di Instagram chiedono moduli nativi e una
+decisione nuova.

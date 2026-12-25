@@ -331,6 +331,18 @@ def test_a_safety_contact_s_no_does_not_change_the_order_of_the_copy(
             " WHERE contact_user_id = (SELECT id FROM users WHERE email = %s)",
             (wall.t + timedelta(minutes=5), OTHER_EMAIL),
         )
+        # Known to be small, the table is read as it lies, not by its index:
+        # without the copy's own order, eve comes first.
+        conn.execute("ANALYZE safety_contacts")
+        plain = conn.execute(
+            "SELECT u.username FROM safety_contacts sc"
+            " JOIN users u ON u.id = sc.contact_user_id ORDER BY sc.ctid"
+        ).fetchall()
+        plan = conn.execute(
+            "EXPLAIN SELECT * FROM safety_contacts WHERE owner_id = 1"
+        ).fetchall()
+    assert [row["username"] for row in plain] == ["eve", "other_runner"]
+    assert "Seq Scan" in str(plan)
     assert client.post("/me/data-copy", headers=me).status_code == 202
     made(copies)
     rows = table(zipped(client, me), "safety_contacts")

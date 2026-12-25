@@ -3150,6 +3150,53 @@ def test_a_phone_the_receipt_calls_gone_was_not_reached(
     assert len(mailer.letters) == 1
 
 
+def test_a_receipt_with_any_error_was_not_reached(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+) -> None:
+    seconds = Clock()
+    app.app.state.pusher.clock = seconds  # type: ignore[attr-defined]
+    expo.dead_later = {"ExponentPushToken[bob]"}
+    expo.receipt_error = "MessageRateExceeded"
+    ada, _, live = warned(app, database, wall)
+    # The phone is there: it stays, and it is tried again.
+    assert receipts_read(app, seconds) == []
+    assert told_flags(app, ada, live) == [False, True]
+    wall.t += RESEND_AFTER
+    assert turn(app, database, wall) == 1
+    assert kinds(expo, "bob") == ["safety_alert", "safety_alert"]
+    assert told_flags(app, ada, live) == [True, True]
+
+
+def test_a_receipt_read_during_a_try_keeps_the_tries_going(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+    mailer: Mailer,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    seconds = Clock()
+    app.app.state.pusher.clock = seconds  # type: ignore[attr-defined]
+    expo.dead_later = {"ExponentPushToken[bob]"}
+    expo.receipt_error = "MessageRateExceeded"
+    real = mailer.warn
+
+    def warn(letter: SafetyLetter, on_taken: Any = None) -> tuple[str, ...]:
+        # While anna's letter leaves, bob's receipt says it did not arrive.
+        receipts_read(app, seconds)
+        return real(letter, on_taken)
+
+    monkeypatch.setattr(mailer, "warn", warn)
+    ada, _, live = warned(app, database, wall)
+    assert told_flags(app, ada, live) == [False, True]
+    wall.t += RESEND_AFTER
+    assert turn(app, database, wall) == 1
+    assert kinds(expo, "bob") == ["safety_alert", "safety_alert"]
+
+
 def test_one_phone_gone_of_two_was_reached(
     app: TestClient,
     database: Database,  # noqa: F811
@@ -3294,6 +3341,99 @@ def test_a_contact_without_a_phone_keeps_the_window_and_one_line_in_the_bell(
     assert len(bell(app, bob, "safety_ok")) == 1
     assert not sees_points(app, bob, live)
     assert told(expo, "bob") == []
+
+
+def test_the_all_clear_is_in_the_bell_even_if_the_server_stops_at_once(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The delta's review: the line waited in memory with the push, and a
+    contact without a phone never read it."""
+    ada, bob, live = warned(app, database, wall)
+    pusher = app.app.state.pusher  # type: ignore[attr-defined]
+    # A deploy right after the answer: what waits for the thread is lost.
+    monkeypatch.setattr(pusher, "run", lambda task: None)
+    app.post(f"/me/live-shares/{live}/checkin/ok", json={}, headers=ada)
+    assert len(bell(app, bob, "safety_ok")) == 1
+
+
+def test_a_bell_that_fails_stops_neither_the_warning_nor_i_m_ok(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    real = safety_checkins.record_line
+    down = [True]
+
+    def flaky(conn: Any, event: Any, at: datetime) -> None:
+        if down:
+            conn.execute("SELECT 1 / 0")
+        real(conn, event, at)
+
+    monkeypatch.setattr(safety_checkins, "record_line", flaky)
+    ada, bob, live = warned(app, database, wall)
+    assert kinds(expo, "bob") == ["safety_alert"]
+    assert told_flags(app, ada, live) == [True, True]
+    assert bell(app, bob, "safety_alert") == []
+    # The next try writes the line, and rings no phone again.
+    down.clear()
+    wall.t += RESEND_AFTER
+    assert turn(app, database, wall) == 1
+    assert len(bell(app, bob, "safety_alert")) == 1
+    assert kinds(expo, "bob") == ["safety_alert"]
+    down.append(True)
+    answer = app.post(f"/me/live-shares/{live}/checkin/ok", json={}, headers=ada)
+    assert answer.json()["state"] == "ok"
+    assert kinds(expo, "bob") == ["safety_alert", "safety_ok"]
+
+
+def test_i_m_ok_before_the_first_push_tells_who_has_the_line(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # The share has expired: no chat. «I'm OK» comes once the warning has
+    # begun and before bob's push.
+    ada, bob, live = asked_after_the_end(app, database, wall)
+    real = safety_checkins.SafetyCheckins._still_warned
+
+    def still(self: Any, share_id: Any, now: datetime) -> bool:
+        app.post(f"/me/live-shares/{live}/checkin/ok", json={}, headers=ada)
+        return bool(real(self, share_id, now))
+
+    monkeypatch.setattr(safety_checkins.SafetyCheckins, "_still_warned", still)
+    wall.t = BACK_BY + ANSWER_WITHIN
+    turn(app, database, wall)
+    assert "safety_alert" not in kinds(expo, "bob")
+    lines = [line["kind"] for line in bell(app, bob, "safety_alert", "safety_ok")]
+    # The newest first: the last word is «ada is OK».
+    assert lines == ["safety_ok", "safety_alert"]
+
+
+def test_a_late_thread_does_not_push_the_all_clear_twice(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    ada, _, live = warned(app, database, wall)
+    later: list[Any] = []
+    pusher = app.app.state.pusher  # type: ignore[attr-defined]
+    monkeypatch.setattr(pusher, "run", later.append)
+    app.post(f"/me/live-shares/{live}/checkin/ok", json={}, headers=ada)
+    wall.t += RESEND_AFTER
+    assert turn(app, database, wall) == 1
+    assert kinds(expo, "bob") == ["safety_alert", "safety_ok"]
+    for task in later:
+        task()
+    assert kinds(expo, "bob") == ["safety_alert", "safety_ok"]
 
 
 def test_only_the_question_and_the_warning_wake_a_phone(

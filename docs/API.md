@@ -4852,7 +4852,10 @@ la pagina dei contatti.
   fermato le email, o le email di sicurezza sono state spente) l'avviso
   non è partito: i tentativi vanno avanti allo stesso modo. Chi torna
   contatto fra due tentativi riceve la live insieme alla push. La riga
-  nel campanello è una sola (`bell_at`), non una per tentativo. Dopo la
+  nel campanello è una sola (`bell_at`), non una per tentativo: si scrive
+  prima della chat e delle push, con la live bloccata, così «Sto bene» o
+  arriva prima e ferma tutto, o trova a chi dirlo. Una riga non scritta
+  si riprova al giro dopo e non ferma l'avviso. Dopo la
   chat, e di nuovo prima della push di ciascuno e prima della lettera, il
   check-in si rilegge con la live bloccata: se nel frattempo è arrivato
   «Sto bene» o «Sono arrivato», la live si toglie di nuovo a chi l'aveva
@@ -4909,7 +4912,7 @@ la pagina dei contatti.
   scaduta chiude il controllo (`ended`): niente nuova domanda né avviso, e
   i punti tenuti si cancellano subito. Un'attività finita nei 15 minuti
   chiude il controllo senza domanda. «… sta bene» va solo a chi l'avviso
-  ha raggiunto (la push, la chat o la riga nel campanello).
+  ha raggiunto (la push o la riga nel campanello).
 - **Il link dei contatti si chiude** con «Sto bene», con «Sono arrivato»
   dopo un avviso, con la live fermata o finita, o 24 ore dopo l'avviso: la
   finestra dei contatti finisce, e chi aveva avuto la live solo per
@@ -4923,7 +4926,9 @@ la pagina dei contatti.
   oltre la fine della live): chi ha appena risposto non riceve subito
   un'altra domanda. Dopo l'avviso, `ok` e ai contatti la push
   `safety_ok`. «Sono arrivato» dopo un avviso dice prima ai contatti che
-  va tutto bene. La push parte subito; se non parte per chi aveva
+  va tutto bene. La riga nel campanello si scrive insieme alla risposta,
+  mai in memoria: un riavvio non la perde, e la legge anche chi non ha le
+  push. La push parte subito; se non parte per chi aveva
   ricevuto quella dell'avviso, la riprova il giro, come la lettera
   (`ok_told_at` per ciascuno: riparte solo per chi manca).
 - **Partito vuol dire arrivato a un telefono** (parte A5):
@@ -4932,10 +4937,10 @@ la pagina dei contatti.
   avvisare: si riprova come ogni pezzo non partito, e il proprietario lo
   legge in `contacts[].told` del controllo (`false` finché non è partita
   la sua push o la sua lettera). Un contatto che non lo è più ha lì
-  `state: "left"`. Se la ricevuta di Expo (dopo 15 minuti) dice che
-  tutti i telefoni a cui era partita non ci sono più
-  (`DeviceNotRegistered`), `told` torna `false` e i tentativi rimasti
-  vanno avanti. Le ricevute si aspettano in memoria: un riavvio del
+  `state: "left"`. Se la ricevuta di Expo (dopo 15 minuti) dà un
+  errore, qualunque sia, per tutti i telefoni a cui era partita, `told`
+  torna `false` e i tentativi rimasti vanno avanti (il telefono si
+  cancella solo con `DeviceNotRegistered`). Le ricevute si aspettano in memoria: un riavvio del
   server in quei minuti le perde.
 - **Le push** (`safety_check`, `safety_alert`, `safety_ok`) aprono la live
   (`data.share_id`). `safety_check` porta anche `categoryId:

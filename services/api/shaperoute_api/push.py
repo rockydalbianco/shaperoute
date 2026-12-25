@@ -1192,7 +1192,7 @@ def _later(delay_s: float, task: Callable[[], None]) -> object:
 @dataclass(eq=False)
 class _Delivery:
     """A push of `deliver`: the tickets of the phones it left for, and
-    what to do when the receipts call every one of them dead."""
+    what to do when the receipts give every one of them an error."""
 
     tickets: set[str]
     lost: Callable[[], None]
@@ -1258,9 +1258,10 @@ class Pusher:
         as sent. For what must not be lost (the safety check-in): its caller
         sends it again when this is False, with `tell` False: the listeners
         (the bell) heard of it already. `lost` is called once, later, if
-        the receipts then say that every phone it left for is gone: it
-        reached nobody after all. The receipts are waited for in memory: a
-        restart in those minutes loses it."""
+        the receipts then give an error for every phone it left for (gone,
+        too many notifications, the app's key refused): it reached nobody
+        after all. The receipts are waited for in memory: a restart in those
+        minutes loses it."""
         try:
             if tell:
                 self._tell(event)
@@ -1429,8 +1430,9 @@ class Pusher:
                 log.warning("push: receipt %s for %s", error, short(p.token))
         forget_dead(self.database, dead)
         for p in due:
-            if said.get(p.ticket_id) == DEVICE_NOT_REGISTERED:
-                self._dead_ticket(p)
+            # Whatever the error, the push did not arrive (TASK-597).
+            if said.get(p.ticket_id) is not None:
+                self._lost_ticket(p)
         done = {
             p.ticket_id
             for p in due
@@ -1441,7 +1443,7 @@ class Pusher:
         return dead
 
     @staticmethod
-    def _dead_ticket(pending: _Pending) -> None:
+    def _lost_ticket(pending: _Pending) -> None:
         """One phone less for the push it was of: with none left, it is lost."""
         delivery = pending.delivery
         if delivery is None or pending.ticket_id not in delivery.tickets:

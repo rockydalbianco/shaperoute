@@ -45,7 +45,6 @@ export function AddedBar({ meal, portions, onDone }: Props) {
         kind="primary"
         label={t("Done")}
         onPress={onDone}
-        style={styles.done}
         testID="add-food-done"
       />
     </View>
@@ -79,8 +78,5 @@ const styles = StyleSheet.create({
   foods: {
     ...font.small,
     color: color.textMuted,
-  },
-  done: {
-    paddingHorizontal: space.xl,
   },
 });

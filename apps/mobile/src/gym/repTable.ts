@@ -49,11 +49,12 @@ export function repTable(maxKg: number, units: Units, barbell: boolean): RepRow[
   return TABLE_REPS.map((reps) => {
     // How many times the weight of these reps goes into the max.
     const times = estimated1rm(1, reps);
-    const nearest = Math.round(maxKg / times / step) * step;
-    const rounded = nearest > maxKg ? nearest - step : nearest;
+    // In whole steps, so two rows of the same weight are the same number.
+    const nearest = Math.round(maxKg / times / step);
+    const steps = nearest * step > maxKg ? nearest - 1 : nearest;
     return {
       reps,
-      kg: reps === 1 ? maxKg : rounded,
+      kg: reps === 1 ? maxKg : steps * step,
       percent: Math.round(100 / times),
     };
   });

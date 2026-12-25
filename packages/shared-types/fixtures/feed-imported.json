@@ -40,6 +40,7 @@
       "plan": null,
       "routine": null,
       "recipe": null,
+      "prevention": null,
       "sleep": null,
       "linkable": true,
       "post_links_on": true,

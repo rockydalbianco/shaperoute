@@ -62,7 +62,7 @@ test("the drawing and each photo take a tap themselves", async () => {
   expect(within(pages()[1]).getByTestId("feed-photo")).toBeOnTheScreen();
 });
 
-test("a tap on a photo opens it on the whole screen, not the route", async () => {
+test("a tap on a photo opens the post on the whole screen, on that photo", async () => {
   const onOpen = jest.fn();
   await show(onOpen);
   await act(() =>
@@ -70,26 +70,32 @@ test("a tap on a photo opens it on the whole screen, not the route", async () =>
       nativeEvent: { contentOffset: { x: WIDTH, y: 0 } },
     }),
   );
-  expect(screen.queryByTestId("feed-photo-viewer")).toBeNull();
+  expect(screen.queryByTestId("post-viewer")).toBeNull();
   await fireEvent(pages()[1], "pressIn", at(200, 300));
   await fireEvent.press(pages()[1], at(204, 302));
-  // The tap waits to know it is alone (TASK-454 part B).
-  expect(await screen.findByTestId("feed-photo-viewer")).toBeOnTheScreen();
+  // The tap waits to know it is alone (TASK-454 part B); then the viewer
+  // of the post (TASK-671), on the photo that was tapped.
+  const viewer = await screen.findByTestId("post-viewer");
   expect(onOpen).not.toHaveBeenCalled();
-  expect(screen.getByTestId("feed-photo-whole").props.source).toEqual(
+  expect(within(viewer).getByTestId("post-viewer-photo").props.source).toEqual(
     screen.getByTestId("feed-photo").props.source,
   );
-  await fireEvent.press(screen.getByTestId("feed-photo-close"));
-  expect(screen.queryByTestId("feed-photo-viewer")).toBeNull();
+  await fireEvent.press(within(viewer).getByTestId("post-viewer-close"));
+  expect(screen.queryByTestId("post-viewer")).toBeNull();
 });
 
-test("a tap on the drawing still opens its route", async () => {
+test("a tap on the drawing opens the post on the whole screen; a tap there, its page", async () => {
   const onOpen = jest.fn();
   await show(onOpen);
   await fireEvent(pages()[0], "pressIn", at(200, 300));
   await fireEvent.press(pages()[0], at(204, 302));
+  const viewer = await screen.findByTestId("post-viewer");
+  expect(onOpen).not.toHaveBeenCalled();
+  const activity = within(viewer).getByTestId("post-viewer-activity-tap");
+  await fireEvent(activity, "pressIn", at(200, 400));
+  await fireEvent.press(activity, at(203, 402));
   await waitFor(() => expect(onOpen).toHaveBeenCalledTimes(1));
-  expect(screen.queryByTestId("feed-photo-viewer")).toBeNull();
+  expect(screen.queryByTestId("post-viewer")).toBeNull();
 });
 
 test("a finger that moved across a photo opens nothing", async () => {

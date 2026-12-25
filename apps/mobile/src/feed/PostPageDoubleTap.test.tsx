@@ -98,13 +98,16 @@ test("two taps on the drawing ask for the super like, and open no map", async ()
   expect(onMap).not.toHaveBeenCalled();
 });
 
-test("one tap waits to know it is alone, then opens the drawing on the map", async () => {
+// The post has a photo: its map is one of its pages, and a tap opens the
+// post on the whole screen (TASK-671 part D); the route is a tap away there.
+test("one tap waits to know it is alone, then opens the post on the whole screen", async () => {
   const onMap = jest.fn();
   await show(OTHERS, door(withMine(SUMMARY, null)), onMap);
   await fireEvent.press(screen.getByTestId("post-map"));
-  expect(onMap).not.toHaveBeenCalled();
+  expect(screen.queryByTestId("post-viewer")).toBeNull();
   await afterTheWait();
-  expect(onMap).toHaveBeenCalledTimes(1);
+  expect(screen.getByTestId("post-viewer")).toBeOnTheScreen();
+  expect(onMap).not.toHaveBeenCalled();
   expect(sheet()).toBeNull();
 });
 
@@ -117,10 +120,8 @@ test("the drawing is still a button with its name, for a screen reader", async (
 
 test("where the drawing opens nothing, two taps are the super like all the same", async () => {
   await show(OTHERS, door(withMine(SUMMARY, null)));
-  expect(screen.queryByTestId("post-map")).toBeNull();
-  const drawing = screen.getByTestId("post-map-taps");
-  // Not a button: one tap does nothing, and a screen reader finds none.
-  expect(drawing.props.accessible).toBe(false);
+  // Its page among the photos still opens the post on the whole screen.
+  const drawing = screen.getByTestId("post-map");
   await fireEvent.press(drawing);
   await fireEvent.press(drawing);
   expect(await screen.findByRole("header", { name: "Super like" })).toBeOnTheScreen();

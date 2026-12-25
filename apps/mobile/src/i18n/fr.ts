@@ -1248,8 +1248,8 @@ export const FR: Table = {
     "Autorise-la pour MuW dans Réglages pour enregistrer ta trace.",
   // src/activities/RunEnd.tsx, src/social/PublicParts.tsx, PublicRow.tsx,
   // DrawingCard.tsx (TASK-208)
-  "This run could not be kept on the phone. Try again.":
-    "Cette course n'a pas pu être gardée sur le téléphone. Réessaie.",
+  "This activity could not be kept on the phone. Try again.":
+    "Cette activité n'a pas pu être gardée sur le téléphone. Réessaie.",
   "Save to My activities": "Enregistrer dans Mes activités",
   Tagged: "Identifiés",
   "{name}'s profile": "Profil de {name}",
@@ -5684,6 +5684,13 @@ export const FR: Table = {
   "Written by you. Kept on this phone only.":
     "Saisi par toi. Gardé uniquement sur ce téléphone.",
   // end of TASK-645
+  // TASK-665: the records a flight just beat, src/air/FlightRecordLines.tsx
+  // (texts to be confirmed by the user, 2026-12-25)
+  "Your highest flight": "Ton vol le plus haut",
+  "Your longest flight": "Ton vol le plus long",
+  "Your farthest flight": "Ton vol le plus lointain",
+  "Your fastest flight": "Ton vol le plus rapide",
+  // end of TASK-665
   // TASK-630: «My setup», a note per gym exercise (texts approved 2026-12-21)
   "My setup": "Mes réglages",
   "Change my setup": "Modifier mes réglages",
@@ -5851,6 +5858,10 @@ export const FR: Table = {
   Tips: "Conseils",
   "Make it easier": "Plus facile",
   // end of TASK-636 B
+  // TASK-653: the exercises done lately, on top of «+ Exercise» (texts to be
+  // confirmed by the user, 2026-12-25)
+  "Recent@@exercises": "Récents",
+  // end of TASK-653
   // TASK-624 B: the body measurements on the weight page (approved 2026-12-18)
   Measurements: "Mensurations",
   "Waist@@measure": "Tour de taille",
@@ -5895,6 +5906,115 @@ export const FR: Table = {
   "The summary starts with your second month.":
     "Le résumé commence avec ton deuxième mois.",
   // end of TASK-674 C
+  // src/pilates/texts.ts (TASK-676 C1, approved 2026-12-23)
+  Pilates: "Pilates",
+  Mat: "Tapis",
+  Ring: "Anneau",
+  "Small ball": "Petit ballon",
+  Band: "Élastique",
+  Reformer: "Reformer",
+  "You need": "Il te faut",
+  "How many": "Combien",
+  "{count} slow reps": "{count} répétitions lentes",
+  "Start when ready": "Commence quand tu veux",
+  "Skip this exercise": "Passer cet exercice",
+  Previous: "Précédent",
+  "Session done": "Séance terminée",
+  "Reps follow the figure. Pause if you need more time.":
+    "Les répétitions suivent la figure. Mets en pause s'il te faut plus de temps.",
+  "First steps": "Premiers pas",
+  Core: "Abdos",
+  "Strong core": "Abdos intenses",
+  "Legs and glutes": "Jambes et fessiers",
+  "Reformer basics": "Reformer : les bases",
+  "Full reformer": "Reformer complet",
+  "On your back": "Sur le dos",
+  "On your side": "Sur le côté",
+  "On your front": "Sur le ventre",
+  Sitting: "En position assise",
+  Kneeling: "À genoux",
+  "In a plank": "En planche",
+  Hundred: "Les cent",
+  "Roll-up": "Enroulement",
+  "Single leg circles": "Cercles d'une jambe",
+  "Rolling like a ball": "Rouler comme une balle",
+  "Single leg stretch": "Étirement d'une jambe",
+  "Double leg stretch": "Étirement des deux jambes",
+  "Spine stretch forward": "Étirement du dos vers l'avant",
+  "Shoulder bridge": "Pont sur les épaules",
+  "Side kick": "Battement latéral",
+  Swimmer: "Le nageur",
+  Teaser: "Teaser",
+  "Bridge with ring": "Pont avec anneau",
+  "Hundred with ring": "Les cent avec anneau",
+  "Side-lying ring press": "Presse de l'anneau sur le côté",
+  "Supported curl": "Enroulement soutenu",
+  "Bridge with ball": "Pont avec ballon",
+  "Leg lowers on the ball": "Descente des jambes sur le ballon",
+  "Roll-down with band": "Déroulement avec élastique",
+  "Seated row": "Tirage assis",
+  "Leg press with band": "Presse jambes avec élastique",
+  Footwork: "Travail des pieds",
+  "Leg circles in straps": "Cercles des jambes en sangles",
+  "Knee stretch": "Poussée à genoux",
+  "Long stretch": "Planche sur le chariot",
+  "Running in place": "Course sur place",
+  "Pump your arms, five small beats": "Agite les bras, cinq petits battements",
+  "Five more beats, belly in": "Encore cinq battements, ventre rentré",
+  "Reach long through your arms": "Allonge bien les bras",
+  "Roll slowly, one vertebra at a time": "Enroule lentement, vertèbre par vertèbre",
+  "Start the circle across your body": "Commence le cercle vers l'autre jambe",
+  "Close the circle, hips still": "Ferme le cercle, bassin immobile",
+  "Roll back to your shoulders": "Roule en arrière jusqu'aux épaules",
+  "Roll up and balance": "Remonte et garde l'équilibre",
+  "Switch legs": "Change de jambe",
+  "Switch again, shoulders lifted": "Change encore, épaules décollées",
+  "Reach arms and legs away": "Allonge bras et jambes",
+  "Circle your arms, hug your knees": "Fais un cercle des bras, serre les genoux",
+  "Sit tall": "Grandis-toi",
+  "Round forward, one vertebra at a time":
+    "Arrondis le dos vers l'avant, vertèbre par vertèbre",
+  "Stay where you are": "Reste où tu es",
+  "Lift, then lower, one vertebra at a time":
+    "Monte, puis descends, vertèbre par vertèbre",
+  "Swing the leg forward": "Balance la jambe vers l'avant",
+  "Swing it back, trunk still": "Ramène-la en arrière, buste immobile",
+  "Small kicks, arms and legs": "Petits battements, bras et jambes",
+  "Keep kicking, eyes on the mat": "Continue, regard vers le tapis",
+  "Roll up into a V, then down slowly": "Monte en V, puis redescends lentement",
+  "Breathe wide into your ribs": "Ouvre les côtes en respirant",
+  "Press the mat away, hips high": "Repousse le tapis, bassin haut",
+  "Hips high, let the ring open": "Bassin haut, laisse l'anneau s'ouvrir",
+  "Squeeze the ring with your knees": "Serre l'anneau avec les genoux",
+  "Five more beats, squeeze the ring": "Encore cinq battements, serre l'anneau",
+  "Release the ring slowly": "Relâche l'anneau lentement",
+  "Press down with the top leg": "Appuie avec la jambe du dessus",
+  "Lean back over the ball": "Penche-toi en arrière sur le ballon",
+  "Curl up, ribs down": "Remonte, côtes basses",
+  "Hips high, let the ball open": "Bassin haut, relâche le ballon",
+  "Squeeze the ball with your knees": "Serre le ballon avec les genoux",
+  "Lower your legs, back still": "Descends les jambes, dos immobile",
+  "Bring your legs back up": "Remonte les jambes",
+  "Sit tall, keep the band firm": "Grandis-toi, élastique tendu",
+  "Roll down, then up, with the band's help":
+    "Descends, puis remonte, avec l'aide de l'élastique",
+  "Let your arms go forward": "Laisse les bras partir vers l'avant",
+  "Pull your elbows back": "Tire les coudes en arrière",
+  "Bend your knees": "Plie les genoux",
+  "Press your feet away": "Pousse les pieds loin de toi",
+  "Come back with control": "Reviens en contrôlant",
+  "Push the carriage away": "Repousse le chariot",
+  "Open your legs, start the circle": "Ouvre les jambes, commence le cercle",
+  "Push the carriage back with your legs":
+    "Pousse le chariot en arrière avec les jambes",
+  "Pull it in, belly working": "Ramène-le avec le ventre",
+  "Push your knees back": "Pousse les genoux en arrière",
+  "Pull your knees in, back still": "Ramène les genoux, dos immobile",
+  "Let the carriage slide back": "Laisse le chariot glisser en arrière",
+  "Come forward, body in one line": "Reviens vers l'avant, corps aligné",
+  "Press one heel down": "Abaisse un talon",
+  "Switch heels, hips still": "Change de talon, bassin immobile",
+  // end of TASK-676 C1
   // TASK-652 A: the weight «Trend» (approved 2026-12-22)
   "Trend {weight}": "Tendance {weight}",
   "The trend smooths out day-to-day changes in water and food.":
@@ -5924,6 +6044,12 @@ export const FR: Table = {
   "Mark as training day": "Marquer comme jour d'entraînement",
   "Mark as rest day": "Marquer comme jour de repos",
   // end of TASK-647
+  // TASK-640: «For reps» in the history of an exercise, src/gym/RepTableCard.tsx
+  // (texts to be confirmed by the user, 2026-12-25)
+  "For reps": "Par nombre de répétitions",
+  "Estimated from your sets. Not a test.":
+    "Estimé à partir de tes séries. Ce n'est pas un test.",
+  // end of TASK-640
   // TASK-669 A1: the formats of the gym share card (texts approved 2026-12-22)
   "Post@@format": "Publication",
   Story: "Story",

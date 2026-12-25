@@ -5,6 +5,7 @@ import {
   isFlightMode,
   isMatchesMode,
   isOutingsMode,
+  isPilatesMode,
   isStretchMode,
   MATCHES_PAGES,
   isTrainingMode,
@@ -13,6 +14,7 @@ import {
   modeOf,
   pageAfterModeChange,
   pagesOfMode,
+  PILATES_PAGES,
   shellPagesOf,
   STRETCH_PAGES,
   TRAINING_PAGES,
@@ -327,6 +329,40 @@ describe("the Yoga mode (TASK-531 part B3)", () => {
     expect(pageAfterModeChange("yogaPractice", "yoga", "app")).toBe("choose");
     expect(pageAfterModeChange("explore", "yoga", "app")).toBeNull();
     expect(pageAfterModeChange("yogaPractice", "yoga", "training")).toBe("choose");
+  });
+});
+
+describe("the Pilates mode (TASK-676 part D2)", () => {
+  const app = ["Feed", "Draw", "Messages", "Explore", "Profile"];
+  const own = {
+    ski: { choose: "Today ski", skiDays: "Days", skiResorts: "Resorts" },
+    training: { choose: "Today gym", trainingWorkouts: "Workouts" },
+    pilates: { choose: "Today pilates", pilatesSessions: "Sessions" },
+  };
+
+  it("is off until part E, and takes pilates only", () => {
+    expect(isPilatesMode("pilates")).toBe(false);
+    expect(modeOf("pilates")).toBe("app");
+    expect(modeOf("pilates", true, true, true)).toBe("pilates");
+    expect(modeOf("yoga", true, true, true)).toBe("yoga");
+  });
+
+  it("has Feed, Today, Sessions, Explore, Profile", () => {
+    expect(pagesOfMode("pilates")).toBe(PILATES_PAGES);
+    expect(shellPagesOf("pilates", app, own, true, true, true)).toEqual([
+      "Feed",
+      "Today pilates",
+      "Sessions",
+      "Explore",
+      "Profile",
+    ]);
+    expect(shellPagesOf("pilates", app, own)).toBe(app);
+  });
+
+  it("opens «Today» coming on, sends «Sessions» to «Draw» going off", () => {
+    expect(pageAfterModeChange("explore", "app", "pilates")).toBe("choose");
+    expect(pageAfterModeChange("pilatesSessions", "pilates", "app")).toBe("choose");
+    expect(pageAfterModeChange("explore", "pilates", "app")).toBeNull();
   });
 });
 

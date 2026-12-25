@@ -39,6 +39,7 @@ export const ADDRESSES = {
   yogaPractice: "/yoga/practice",
   matches: "/matches",
   stretchRoutines: "/stretching/routines",
+  pilatesSessions: "/pilates/sessions",
 } as const;
 
 export type AddressedScreen = keyof typeof ADDRESSES;

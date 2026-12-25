@@ -707,6 +707,7 @@ lasciando le righe d'indice.
 - ADR-0457 (precisazione di ADR-0314, TASK-586) — L'orologio non perde e non mescola gli allenamenti: un record per allenamento con la sua traccia, data una volta sola; la traccia fotografata a «Finish», ripiego a 30 s senza Salute; tracce in un'uscita in Application Support (14 giorni, 50 file) rimandate finché arrivano; comandi del telefono più vecchi dell'inizio − 5 s ignorati; distanza dal GPS dopo 60 s senza Salute; un diario per il recupero dopo un crash · 2026-12-08 · Attiva
 - ADR-0458 — L'Apple Watch parla al telefono solo quando il telefono lo segue (TASK-587): un allenamento partito dal polso non manda niente al telefono finché il telefono non lo segue (niente iPhone svegliato per niente); via `startMirroringToCompanionDevice`, che il telefono non riceve; la decisione in `WatchCore/PhoneUpdates.swift`, testata · 2026-12-08 · Attiva
 - ADR-0459 — Calcio e calcetto, le squadre e i dati di tutta la partita (TASK-579): il tabellino di entrambe le squadre, chi non ha l'account col solo numero di maglia; la formazione disegnata e le mappe di calore condivise dai compagni; la squadra è un Gruppo di tipo «Team» con in rosa solo chi ha l'account; sotto i 14 anni fuori dalle rose, 14–17 mai visibili fuori dalla squadra; club e campionati professionistici da Wikidata, nessun giocatore caricato, niente dati a pagamento; la pagina del club coi bilanci dei professionisti dopo una verifica; diretta testuale, il video studiato in TASK-593 · 2026-12-07 · Attiva
+- ADR-0459, precisazione A — La formazione col soprannome anche per chi non ha l'account, solo sul telefono e mai pubblicato (TASK-579 A1) · 2026-12-23 · Attiva
 - ADR-0460 — MuW nel browser (TASK-594): la stessa app compilata anche per il web con `react-native-web`, sostituti `.web` per i file del telefono e per la WebView, il motore solo dal server, i moduli solo-telefono nascosti, a tutto schermo con le schede in una barra a sinistra, gli annunci spenti senza caricare SDK; la PR delle dipendenze entra solo a un taglio nativo o con le impronte provate uguali · 2026-12-08 · Proposta
 - ADR-0461 — Le forme di stagione in «Explore» (TASK-595): un calendario nell'app, il giorno del telefono, una stagione alla volta, le forme già nel seme chieste con `shape` e una carta per disegnarla vicino; niente vincitori né premi; motore, API e catalogo non cambiano · 2026-12-08 · Attiva
 - ADR-0462 — La galleria pubblica di GPS art (TASK-596): `getmuw.app/gallery/`, pagine statiche per forma scritte ogni 5 minuti dal server fuori dalla cartella del sito; solo chi accende «Public gallery» dichiarando 18 anni, post «Everyone» a forma, vecchi e nuovi; la linea senza mappa né coordinate, 300 m tagliati agli estremi, senza titolo né paese; parole, foto e disegni a mano dopo un sì di chi gestisce MuW; indicizzata con `noarchive` · 2026-12-08 · Accettata
@@ -4456,6 +4457,36 @@ mappe di calore condivise). Le parti B e C vogliono migrazioni (numeri
 dal Coordinatore con la lista dei file). I task gemelli 580–583
 (pallavolo, basket, golf, tennis) usano `tasks/TASK-579.md` come stampo e
 rifanno le stesse domande per il loro sport.
+
+## ADR-0459, precisazione A (TASK-579) — La formazione col soprannome, solo sul telefono
+
+**Stato**: Attiva · 2026-12-23 · TASK-579 parte A1 (soli documenti: il
+codice parte dopo l'OTA 49). Il modello della formazione e il soprannome
+sono **scelte dell'utente** («Sì, così», 23 dicembre 2026, davanti a una
+prova). La divisione in A1 e A2 e il come sono decisi dall'agente su delega
+dell'utente, col Coordinatore.
+
+**Contesto**: ADR-0459 fa comparire chi non ha l'account col solo numero di
+maglia. L'utente ha chiesto di «fare e scrivere la formazione» adesso, prima
+che esistano le squadre con gli account (parte B).
+
+**Decisione**:
+- Nella formazione si può scrivere un **soprannome** anche per chi non ha
+  l'account. Resta **solo sul telefono** di chi lo scrive, legato al suo
+  account, e non è mai pubblicato: niente post, immagini condivise,
+  messaggi, backup di MuW o «copia dei miei dati» senza dirlo all'utente.
+- Per il tabellino (A2) e la rosa della squadra (B) la regola di ADR-0459
+  non cambia: solo numero di maglia per chi non ha l'account.
+- La parte A si divide: **A1** la formazione, senza server; **A2** il
+  tabellino, dopo.
+- Nessuna dipendenza nuova: `PanResponder` e `Animated` di React Native.
+
+**Motivo**: un nome che non lascia il telefono non crea schede di persone
+senza account sul server, che è ciò che ADR-0436 e ADR-0459 evitano.
+
+**Conseguenze**: condividere la formazione come immagine è una domanda nuova
+per l'utente, perché lì i nomi diventano pubblici. Il file sul telefono ha
+la sua riga in `account/phoneOwners.ts`.
 
 ## ADR-0460 — MuW nel browser: la stessa app compilata per il web, non un secondo sito
 

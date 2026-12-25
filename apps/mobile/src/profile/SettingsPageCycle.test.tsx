@@ -4,12 +4,13 @@ import { render, screen } from "@testing-library/react-native";
 
 import { setCurrentOwner } from "../account/currentOwner";
 import type { Account } from "../account/useAccount";
-import { CYCLE_ON } from "../cycle/cycleSwitch";
+import { CYCLE_ON } from "../cycle/cycleOn";
 import { SettingsPage } from "./SettingsPage";
 
-// «My cycle» in «Settings» as the app ships it (TASK-673 part A2): with
-// CYCLE_ON off the row is not there, for an account signed in too, and
-// nothing of the section is read from the phone.
+// «My cycle» in «Settings» as the stores' app has it (TASK-673 part A2):
+// with CYCLE_ON off, as it is everywhere but the testers' preview, the row
+// is not there, for an account signed in too, and nothing of the section is
+// read from the phone.
 
 jest.mock("expo-notifications");
 jest.mock("expo-file-system", () => jest.requireActual("../cycle/memoryDisk.testing"));

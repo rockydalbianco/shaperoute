@@ -12,7 +12,7 @@ import { SettingsPage } from "./SettingsPage";
 
 jest.mock("expo-notifications");
 jest.mock("expo-file-system", () => jest.requireActual("../cycle/memoryDisk.testing"));
-jest.mock("../cycle/cycleSwitch", () => ({ CYCLE_ON: true, FERTILE_DAYS_ON: false }));
+jest.mock("../cycle/cycleOn", () => ({ CYCLE_ON: true }));
 
 const signedIn = session as Session;
 

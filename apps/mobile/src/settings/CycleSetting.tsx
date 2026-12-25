@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { useCurrentOwner } from "../account/currentOwner";
 import { CyclePage } from "../cycle/CyclePage";
-import { CYCLE_ON } from "../cycle/cycleSwitch";
+import { CYCLE_ON } from "../cycle/cycleOn";
 import { CYCLE_INTRO, CYCLE_TITLE } from "../cycle/cycleTexts";
 import { t } from "../i18n";
 import { RowIcon } from "../sportSigns/RowIcon";
@@ -23,9 +23,10 @@ type Props = {
  * presses «I understand» there. Nobody is asked their sex, and nobody is
  * invited: the row is here for who wants it.
  *
- * With CYCLE_ON off there is no row at all, and nothing of the section is
- * read from the phone. With nobody signed in there is none either: the data
- * belongs to an account, and an account is for people of at least 16.
+ * With CYCLE_ON off (everywhere but the testers' preview, for now) there is
+ * no row at all, and nothing of the section is read from the phone. With
+ * nobody signed in there is none either: the data belongs to an account, and
+ * an account is for people of at least 16.
  */
 export function CycleSetting({ enabled = CYCLE_ON }: Props) {
   return enabled ? <Row /> : null;

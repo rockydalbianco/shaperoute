@@ -276,25 +276,19 @@ def test_a_run_day_moved_is_done_by_a_run_of_its_new_day(
     wall: WallClock,  # noqa: F811
 ) -> None:
     me = signed_up(client)
-    program = LIFT_AND_RUN["program"]
-    run_day = next(one["day"] for one in program["sessions"] if "run" in one)
-    taken = {one["day"] for one in program["sessions"]}
-    free = next(day for day in range(1, 8) if day not in taken)
-    # The second week of the plan, whole in November.
-    start = date.fromisoformat(program["starts_on"])
-    monday = start - timedelta(days=start.weekday()) + timedelta(weeks=1)
-    new_day = monday + timedelta(days=free - 1)
-    wall.t = datetime(start.year, start.month, start.day, 5, tzinfo=UTC)
-    moved = [change(monday.isoformat(), run_day, free)]
-    put(client, me, LIFT_AND_RUN["key"], request(LIFT_AND_RUN, week_changes=moved))
-    wall.t = datetime(new_day.year, new_day.month, new_day.day, tzinfo=UTC)
-    wall.t += timedelta(days=8)
-    month = new_day.strftime("%Y-%m")
-    before = skipped(client, me, month)
-    assert new_day.day in before
-    began = datetime(new_day.year, new_day.month, new_day.day, 9, tzinfo=UTC)
-    saved(client, me, started_at=began.isoformat())
-    assert skipped(client, me, month) == [day for day in before if day != new_day.day]
+    # Monday 21 September 2026, the day of the example run: the gym that day,
+    # runs on Tuesday, Thursday and Saturday. Tuesday's moves to Wednesday.
+    wall.t = datetime(2026, 9, 21, 8, tzinfo=UTC)
+    program = {**LIFT_AND_RUN["program"], "starts_on": "2026-09-21"}
+    moved = [change("2026-09-21", 2, 3)]
+    body = request(LIFT_AND_RUN, program=program, week_changes=moved)
+    made = put(client, me, LIFT_AND_RUN["key"], body)
+    assert made.status_code == 201, made.text
+    wall.t = datetime(2026, 9, 27, 12, tzinfo=UTC)
+    assert skipped(client, me, "2026-09") == [21, 23, 24, 26]
+    # A run on Wednesday the 23rd (the example, two days on).
+    saved(client, me, days_later=2)
+    assert skipped(client, me, "2026-09") == [21, 24, 26]
 
 
 def test_the_copy_of_one_s_data_has_them(

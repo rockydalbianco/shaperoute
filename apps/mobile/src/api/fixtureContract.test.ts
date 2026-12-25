@@ -128,12 +128,10 @@ const NOT_READ_BY_THE_APP = new Set([
   "strava-send-post",
   // No app screen asks for the sign-in providers yet.
   "sign-in-providers",
-  // The safety check-in has no app screen yet (TASK-597 part C reads them).
+  // The check-in itself has no app screen yet (TASK-597 part C2 reads them).
   "safety-checkin",
   "safety-checkin-open",
-  "safety-contacts",
   "safety-live-view",
-  "safety-requests",
   // Nor does any app plan sailing yet (TASK-533 part G3 reads it).
   "api-error-sea-distance",
   // No app screen shows the answers to a group's question yet (TASK-656

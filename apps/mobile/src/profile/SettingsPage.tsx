@@ -22,6 +22,7 @@ import { NotificationsSetting } from "../settings/NotificationsSetting";
 import { PhoneSetting } from "../settings/PhoneSetting";
 import { PostLinksSetting } from "../settings/PostLinksSetting";
 import { RateMuwRow } from "../settings/RateMuwRow";
+import { SafetyContactsSetting } from "../settings/SafetyContactsSetting";
 import { ShareMuwRow } from "../settings/ShareMuwRow";
 import { SportSetting } from "../settings/SportSetting";
 import { StyleSetting } from "../settings/StyleSetting";
@@ -155,6 +156,9 @@ export function SettingsPage({
             {/* Whom the account blocked, to unblock (TASK-121); here and not on
                 the profile since TASK-457. */}
             <BlockedPeople />
+            {/* Who MuW warns if one isn't back in time, shown with
+                SAFETY_CHECKIN_ON (TASK-597). */}
+            <SafetyContactsSetting />
             {/* A copy of everything the account holds, asked here and
                 downloaded once ready (TASK-574 part C). */}
             <DataCopySetting account={account} />

@@ -74,8 +74,8 @@ import { color, font, fontSize, MIN_TAP_SIZE, radius, space } from "../theme/tok
 import { Cascade } from "../ui/Cascade";
 import { EmptyState } from "../ui/EmptyState";
 import { Glow } from "../ui/Glow";
+import { onNothingOpenOver, somethingOpenOver } from "../ui/openOver";
 import { HEART } from "../ui/outlines";
-import { onSheetsGone, sheetOnScreen } from "../ui/SheetModal";
 import { Tap } from "../ui/Tap";
 import { isScrolled, useHeaderScroll } from "../tabs/headerScroll";
 import { useTabBarRoom } from "../tabs/tabBarRoom";
@@ -113,6 +113,11 @@ const MORE_AT_SCREENS = 1;
  * gone (TASK-679): what goes together, as when the network is back, is one
  * read and not one each. */
 const REREAD_AFTER_MS = 300;
+
+/** How long, in milliseconds, what was open over a list is given to leave
+ * before the list is read again under it (TASK-679): on iOS a routine, or a
+ * super like, starts from its card only once what asked for it is down. */
+const LEAVING_MS = 1000;
 
 /** The rows of a tab: only the members' real drawings. The made-up examples
  * of ADR-0127 are gone (the user's choice, 2026-11-22): without an account,
@@ -468,17 +473,23 @@ function useReread(...tabs: (() => void)[]): () => void {
 
 /**
  * Calls `onBack` once each time the app comes back from the background, not
- * only from behind a panel of the system; while not `shown`, or under a sheet
- * still open, as soon as it is seen. And once at the start: the app may have
- * come back while a run or a drawing had the screen, and the Feed was not
- * built (TASK-679).
+ * only from behind a panel of the system; while not `shown`, as soon as it
+ * is; under something a card has open, once that has left. And once at the
+ * start: the app may have come back while a run or a drawing had the screen,
+ * and the Feed was not built (TASK-679).
  */
 function useBackFromBackground(shown: boolean, onBack: () => void): void {
   const behind = useRef(AppState.currentState === "background");
   const back = useRef(true);
   const latest = useRef({ shown, onBack });
+  const leaving = useRef<ReturnType<typeof setTimeout> | null>(null);
   const tell = useCallback(() => {
-    if (back.current && latest.current.shown && !sheetOnScreen()) {
+    if (
+      back.current &&
+      latest.current.shown &&
+      leaving.current === null &&
+      !somethingOpenOver()
+    ) {
       back.current = false;
       latest.current.onBack();
     }
@@ -487,7 +498,25 @@ function useBackFromBackground(shown: boolean, onBack: () => void): void {
     latest.current = { shown, onBack };
     tell();
   });
-  useEffect(() => onSheetsGone(tell), [tell]);
+  useEffect(() => {
+    const stopWaiting = () => {
+      if (leaving.current !== null) {
+        clearTimeout(leaving.current);
+        leaving.current = null;
+      }
+    };
+    const stop = onNothingOpenOver(() => {
+      stopWaiting();
+      leaving.current = setTimeout(() => {
+        leaving.current = null;
+        tell();
+      }, LEAVING_MS);
+    });
+    return () => {
+      stop();
+      stopWaiting();
+    };
+  }, [tell]);
   useEffect(() => {
     const subscription = AppState.addEventListener("change", (next) => {
       if (next === "background") {
@@ -600,8 +629,8 @@ function FeedList({
   // The header turns to glass as the list scrolls (TASK-469 A5c-2).
   const { onScroll: tellHeader, scrollEventThrottle } = useHeaderScroll(visible);
   // An old list is read again when the app is back from the background, at
-  // its top only and with no sheet of a card open: further down somebody is
-  // reading, in the sheet somebody may be writing (TASK-679).
+  // its top only and with nothing of a card open: further down somebody is
+  // reading, in a sheet somebody may be writing (TASK-679).
   const scrolled = useRef(false);
   const onScroll = useCallback(
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -611,7 +640,7 @@ function FeedList({
     [tellHeader],
   );
   const onBack = useCallback(
-    () => refreshIfOld(() => !scrolled.current && !sheetOnScreen()),
+    () => refreshIfOld(() => !scrolled.current && !somethingOpenOver()),
     [refreshIfOld],
   );
   useBackFromBackground(active && visible, onBack);

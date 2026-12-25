@@ -4,12 +4,8 @@ import { Animated, StyleSheet, Text, TextInput } from "react-native";
 
 import { motion } from "../theme/tokens";
 import { runAnimationsOnJs } from "./animationsOnJs.testing";
-import {
-  onSheetsGone,
-  SHEET_DIM_OPACITY,
-  SheetModal,
-  sheetOnScreen,
-} from "./SheetModal";
+import { onNothingOpenOver, somethingOpenOver } from "./openOver";
+import { SHEET_DIM_OPACITY, SheetModal } from "./SheetModal";
 import { useReduceMotion } from "./useReduceMotion";
 
 // The sheets from the bottom (TASK-388 C), watched frame by frame on fake
@@ -121,26 +117,26 @@ test("closed, it goes down first, then the Modal goes and `onHidden` follows", a
   expect(onHidden).toHaveBeenCalledTimes(1);
 });
 
-test("it says it is on the screen from its opening until it is down, or its page goes (TASK-679)", async () => {
+test("it is open over the page from its opening until it is down, or its page goes (TASK-679)", async () => {
   const gone = jest.fn();
-  const stop = onSheetsGone(gone);
+  const stop = onNothingOpenOver(gone);
   const { rerender, unmount } = await render(<Sheet visible={false} />);
-  expect(sheetOnScreen()).toBe(false);
+  expect(somethingOpenOver()).toBe(false);
   await rerender(<Sheet visible />);
   await frames(80);
-  expect(sheetOnScreen()).toBe(true);
+  expect(somethingOpenOver()).toBe(true);
   await rerender(<Sheet visible={false} />);
   await frames(4);
-  expect(sheetOnScreen()).toBe(true);
+  expect(somethingOpenOver()).toBe(true);
   expect(gone).not.toHaveBeenCalled();
   await frames(120);
-  expect(sheetOnScreen()).toBe(false);
+  expect(somethingOpenOver()).toBe(false);
   expect(gone).toHaveBeenCalledTimes(1);
   await rerender(<Sheet visible />);
-  expect(sheetOnScreen()).toBe(true);
+  expect(somethingOpenOver()).toBe(true);
   stop();
   await unmount();
-  expect(sheetOnScreen()).toBe(false);
+  expect(somethingOpenOver()).toBe(false);
   // Nobody waits any more.
   expect(gone).toHaveBeenCalledTimes(1);
 });

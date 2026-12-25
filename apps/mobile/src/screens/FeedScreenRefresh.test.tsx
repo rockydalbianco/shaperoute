@@ -4,14 +4,28 @@
  * reads it again, with nobody's reading moved.
  */
 import page from "@shaperoute/shared-types/fixtures/feed.json";
+import planPost from "@shaperoute/shared-types/fixtures/my-plan-post.json";
+import routinePost from "@shaperoute/shared-types/fixtures/my-routine-post.json";
 import session from "@shaperoute/shared-types/fixtures/session.json";
-import type { FeedPost, Session } from "@shaperoute/shared-types";
+import type {
+  FeedPost,
+  GymPlanPosted,
+  Session,
+  StretchRoutinePosted,
+} from "@shaperoute/shared-types";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import type { ReactNode } from "react";
 import { AppState, type AppStateStatus, Text } from "react-native";
 
+import { PhotoViewer } from "../feed/PhotoViewer";
+import { PlanPostDetail } from "../feed/PlanPostDetail";
+import { PostReactions } from "../feed/PostReactions";
+import { PostViewer } from "../feed/PostViewer";
+import { RoutinePostDetail } from "../feed/RoutinePostDetail";
 import { FEED_OLD_MS, forgetFeed } from "../feed/useFeed";
 import { tellDrawingsPublished } from "../social/drawingOutbox";
 import { FollowsContext } from "../social/followsDoor";
+import { useDrawingReactions } from "../social/useDrawingReactions";
 import { SheetModal } from "../ui/SheetModal";
 import { FeedScreen } from "./FeedScreen";
 
@@ -89,8 +103,87 @@ function asked(): string[] {
     .filter((path) => path === ALL || path === FOLLOWING);
 }
 
-/** «Feed», with a sheet of a card open over it when `sheet`. */
-function Feed({ sheet = false }: { sheet?: boolean }) {
+const nothing = () => {};
+
+/** The bar of the six reactions, up over a post while `open`. */
+function ReactionsBar({ open }: { open: boolean }) {
+  const reactions = useDrawingReactions(FIRST.id);
+  return (
+    <PostReactions
+      reactions={reactions}
+      open={open}
+      row={null}
+      onClose={nothing}
+      onSuperLiked={nothing}
+    />
+  );
+}
+
+/** What a card opens over the Feed, open and closed, as its card draws it. */
+const OPEN_OVER: [string, (open: boolean) => ReactNode][] = [
+  [
+    "a sheet",
+    (open) =>
+      open && (
+        <SheetModal visible onRequestClose={nothing}>
+          <Text>A comment half written</Text>
+        </SheetModal>
+      ),
+  ],
+  [
+    "a post on the whole screen",
+    (open) =>
+      open && (
+        <PostViewer
+          pages={[{ kind: "activity", node: <Text>Its streets</Text> }]}
+          start={0}
+          drawingId={FIRST.id}
+          onClose={nothing}
+        />
+      ),
+  ],
+  [
+    "a photo on the whole screen",
+    (open) =>
+      open && (
+        <PhotoViewer
+          source={{ uri: `${API}/photo`, headers: {} }}
+          drawingId={FIRST.id}
+          n={1}
+          onClose={nothing}
+        />
+      ),
+  ],
+  [
+    "a plan",
+    (open) => (
+      <PlanPostDetail
+        page={open ? "plan" : null}
+        plan={planPost.plan as GymPlanPosted}
+        mine={false}
+        drawingId={FIRST.id}
+        onCopied={nothing}
+        onClose={nothing}
+      />
+    ),
+  ],
+  [
+    "a routine",
+    (open) => (
+      <RoutinePostDetail
+        open={open}
+        routine={routinePost.routine as StretchRoutinePosted}
+        mine={false}
+        drawingId={FIRST.id}
+        onClose={nothing}
+      />
+    ),
+  ],
+  ["the reactions", (open) => <ReactionsBar open={open} />],
+];
+
+/** «Feed», with `over` drawn as a card draws what it opens. */
+function Feed({ over = null }: { over?: ReactNode }) {
   return (
     <FollowsContext.Provider
       value={{
@@ -103,11 +196,7 @@ function Feed({ sheet = false }: { sheet?: boolean }) {
       }}
     >
       <FeedScreen onOpen={() => {}} now={now} />
-      {sheet && (
-        <SheetModal visible onRequestClose={() => {}}>
-          <Text>A comment half written</Text>
-        </SheetModal>
-      )}
+      {over}
     </FollowsContext.Provider>
   );
 }
@@ -140,6 +229,13 @@ async function away(ms: number) {
   await goes("inactive", "active");
 }
 
+/** `ms` go by, on the fake timers. */
+async function passes(ms: number) {
+  await act(async () => {
+    jest.advanceTimersByTime(ms);
+  });
+}
+
 async function scrollTo(y: number) {
   await fireEvent.scroll(screen.getByTestId("feed-list"), {
     nativeEvent: { contentOffset: { x: 0, y } },
@@ -153,9 +249,7 @@ test("a run published comes without a pull; two told together are read once", as
     tellDrawingsPublished();
     tellDrawingsPublished();
   });
-  await act(async () => {
-    jest.advanceTimersByTime(1000);
-  });
+  await passes(1000);
   expect(asked()).toEqual([ALL, FOLLOWING]);
   jest.useRealTimers();
   expect(await screen.findByText("Evening star")).toBeOnTheScreen();
@@ -198,15 +292,40 @@ test("further down somebody is reading: nothing moves until the app is back at t
   expect(asked()).toEqual([ALL]);
 });
 
-test("under a sheet of a card the Feed waits for it to go, then is read again", async () => {
+test.each(OPEN_OVER)(
+  "under %s the Feed waits for it to leave, then is read again",
+  async (_what, over) => {
+    const { rerender } = await openFeed();
+    await rerender(<Feed over={over(true)} />);
+    await away(FEED_OLD_MS);
+    // Its card could go, and take it away from who is looking at it.
+    expect(asked()).toEqual([]);
+    jest.useFakeTimers();
+    await rerender(<Feed over={over(false)} />);
+    await passes(999);
+    expect(asked()).toEqual([]);
+    await passes(1);
+    expect(asked()).toEqual([ALL]);
+    jest.useRealTimers();
+    expect(await screen.findByText("Evening star")).toBeOnTheScreen();
+  },
+);
+
+test("what a closing starts from its card comes first: the sheet after the heart", async () => {
+  const [[, sheet]] = OPEN_OVER;
   const { rerender } = await openFeed();
-  await rerender(<Feed sheet />);
+  await rerender(<Feed over={<ReactionsBar open />} />);
   await away(FEED_OLD_MS);
-  // The card could go, and take away the words half written.
+  jest.useFakeTimers();
+  // On iOS the sheet of the super like comes up once the bar is down.
+  await rerender(<Feed over={<ReactionsBar open={false} />} />);
+  await passes(500);
+  await rerender(<Feed over={sheet(true)} />);
+  await passes(5000);
   expect(asked()).toEqual([]);
-  await rerender(<Feed />);
+  await rerender(<Feed over={sheet(false)} />);
+  await passes(1000);
   expect(asked()).toEqual([ALL]);
-  expect(await screen.findByText("Evening star")).toBeOnTheScreen();
 });
 
 test("the tab not on the screen waits until it is, and is read once", async () => {

@@ -106,6 +106,7 @@ import {
 import {
   clearRun,
   endRun,
+  goOnNextStart,
   interruptedRun,
   loadRun,
   pendingRun,
@@ -1975,6 +1976,8 @@ function MuW() {
             onResume={
               freeFinished.resumable
                 ? () => {
+                    // However long it was stopped (TASK-700).
+                    goOnNextStart();
                     setFreeFinished(null);
                     setScreen("run");
                   }
@@ -2051,6 +2054,8 @@ function MuW() {
             onResume={
               finished.resumable && (exploreRun !== null || view.status === "done")
                 ? () => {
+                    // However long it was stopped (TASK-700).
+                    goOnNextStart();
                     setFinished(null);
                     setScreen("navigate");
                   }

@@ -1495,8 +1495,19 @@ vale per uno sport di cui il server non ha il nome.
     Un server senza #2517 lo ignora.
   - **Due blocchi**: `FOR UPDATE` → `FOR NO KEY UPDATE` sulla riga
     dell'account in `live_shares.insert_share` e nel tifo. Una live nuova
-    mentre la vecchia parte in chat, o il tifo di un contatto mentre parte il
-    suo avviso, potevano finire in un 500 o rimandare l'avviso di un giro.
+    mentre la vecchia parte in chat, o il tifo di chi in quell'istante riceve
+    la live in chat, potevano finire in un 500.
+  - **Un rosso della CI su 6c5efdc5, corretto in 15d7ba43**: la prova «il
+    tifo di un contatto mentre parte il suo avviso» aspettava che il tifo si
+    fermasse sulla live tenuta dall'avviso. Il tifo la live non la tocca mai:
+    `live_cheers.share_id` non ha chiave esterna, apposta (0117: la riga
+    della live va via dopo un giorno, il tifo resta 7). Finiva subito, e la
+    prova aspettava per 10 secondi un blocco che non arriva. Sbagliata la
+    prova e la ragione scritta nel codice, non il blocco: quello serve per la
+    live mandata in chat a chi sta tifando. Il messaggio scrive prima chi
+    riceve e poi chi manda, il tifo prende i due account nell'ordine dei
+    numeri; con `FOR UPDATE` si aspettavano a vicenda. Ora la prova è questa.
+    Nessuna riga che gira è cambiata. Le altre prove del file erano verdi.
   - **File in più, chiesti dal Coordinatore**: `live_shares.py` (del 597: una
     riga e il suo commento); `packages/shared-types` (`liveMap.ts`, la sua
     prova, `fixtures/live-map-share-request.json`); in #2501 `liveMapApi.ts`
@@ -1622,6 +1633,10 @@ vale per uno sport di cui il server non ha il nome.
   - **Non è una certezza**: nessuna delle due pagine parla di dati mostrati
     agli altri iscritti della stessa app. È la lettura già usata per «Share
     live» (TASK-424, scelta 10). Decide l'utente, con la parte G.
+
+- 2026-12-25: **il passo server 54 è fatto** (1973852f, detto dal
+  Coordinatore): `0134` e `0136` applicate, `POST /users/{id}/outing-invites`
+  risponde. A #2501 manca il passo 55, con #2517 dentro.
 
 ## Esito
 

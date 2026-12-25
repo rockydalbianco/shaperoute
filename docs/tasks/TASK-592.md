@@ -1425,8 +1425,8 @@ vale per uno sport di cui il server non ha il nome.
   `live_bells.py` e la prova G1-8 dell'account nascosto nel tifo. Si
   unisce dopo il passo 54, va nel 55. In locale girate solo in parte: il
   Mac era a carico oltre 300 e il database non rispondeva; le prove intere
-  sono della CI. Mancano i due punti della campanella in `docs/API.md`
-  («Al più 500», «Remind me»), in attesa dell'ok sul file.
+  sono della CI. Con l'ok del Coordinatore ci sono anche i due punti della
+  campanella in `docs/API.md`.
 
 - 2026-12-25: **G1-6, riletto: la svista c'è** (`live_cheers.py`, `send` e
   `sum_up`). Il primo tifo suona subito; quelli dei 30 secondi dopo

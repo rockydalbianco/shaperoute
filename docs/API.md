@@ -5090,10 +5090,18 @@ vogliono l'account.
   più ogni 10 minuti).
 - **Al più una al giorno per persona** (`told_at`): la riga si prende in
   una sola istruzione (`UPDATE … RETURNING` su righe prese con `FOR UPDATE
-  SKIP LOCKED`), così due processi non avvisano due volte. Al più 500
-  avvisi per giro; un giro senza niente da dire non scrive nel log.
+  SKIP LOCKED`), così due processi non avvisano due volte. Il giorno è
+  speso prima che la notifica parta: se in quel momento il server si
+  riavvia, o Expo non risponde, quella si perde. Al più 50 campanelle per
+  giro, perché tutte le notifiche dell'API partono da un solo thread, una
+  dopo l'altra, e un messaggio o un follow aspetterebbe dietro a queste;
+  le altre passano al giro dopo, circa 1000 nei 10 minuti. Oltre, si
+  perdono. Un giro pieno scrive nel log quante ne ha lasciate indietro;
+  uno che non è pieno non scrive niente.
 - **Chi ha chiesto «Remind me»** di una live programmata è avvisato da
-  quella (`planned_live_started`), non una seconda volta da qui.
+  quella (`planned_live_started`), non una seconda volta da qui, e il suo
+  giorno è speso: un'altra live della stessa persona nelle 24 ore dopo non
+  fa suonare la sua campanella.
 - **Solo notifica push**: `live_started` non entra nella campanella
   dell'app né nell'email del giorno, dove «è partito» si leggerebbe quando
   non è più vero. Testo «{name} started: {sport}», con lo sport come lo

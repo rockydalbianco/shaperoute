@@ -1498,14 +1498,15 @@ vale per uno sport di cui il server non ha il nome.
 - 2026-12-25: **la mappa accesa solo nell'app di prova** (deciso col
   Coordinatore): `LIVE_MAP_ON = isPreview()` sta **dentro #2501** (40658a3e,
   bozza), con la sua riga in `updates/previewOnly.test.ts`, come le
-  quattordici funzioni di #2525. Esce col giro di prova dopo il passo server
-  54: una prova sola, con «Invite» dentro. Il sì all'app di prova lo chiede
-  il Coordinatore. Nell'app dello store resta spenta.
+  quattordici funzioni di #2525. Esce **dopo il passo server 55**, così
+  «Nessuno» a metà attività toglie davvero anche dal Feed: una prova sola,
+  con «Invite» dentro; fino a lì #2501 resta bozza. Il sì all'app di prova
+  lo chiede il Coordinatore. Nell'app dello store resta spenta.
 
   **Da leggere a Luca prima che provi** (riletto sul codice di main e
   dell'app pubblica, OTA 49):
-  1. **Chi ti vede.** «Follower»: chi ti seguiva già prima della partenza ti
-     vede nel suo Feed, **anche con l'app dello store**: il posto esatto, la
+  1. **Chi ti vede.** «Chi mi segue»: chi ti seguiva già prima della
+     partenza ti vede nel suo Feed, **anche con l'app dello store**: il posto esatto, la
      strada fatta dalla partenza, distanza e tempo, fino a circa un'ora dopo
      la fine. «Tutti»: in più, chi non ti segue vede sulla mappa una zona di
      500 m di dove eri 5 minuti prima. La mappa però ce l'ha solo l'app di
@@ -1519,25 +1520,28 @@ vale per uno sport di cui il server non ha il nome.
      riceve subito il messaggio, e l'uscita va nel Feed di tutti quelli che
      ti seguono.
 
-  **Per smettere** durante un'attività: «Condivisione attiva» → «Smetti».
-  Finché non c'è il passo 55 (#2517), «Nessuno» a metà attività toglie dalla
-  mappa ma non dal Feed di chi segue.
+  **Per smettere** durante un'attività: «Nessuno» sulla mappa (col passo 55
+  toglie anche dal Feed di chi segue), o «Condivisione attiva» → «Smetti».
 
   **Cosa provare sul telefono.** L'app di prova sta solo sull'iPhone di Luca
   (un telefono registrato; prende il posto dell'app dello store). Il secondo
   account va su un altro telefono, con l'app dello store, e segue il primo
   da prima della partenza. I punti 7 e 8 vogliono la mappa anche dall'altra
-  parte: il simulatore del Mac, o un secondo telefono registrato.
+  parte: il simulatore del Mac con l'app di prova vera (profilo EAS
+  `preview-simulator`: una build, col sì dell'utente; in Expo Go la mappa
+  resta spenta, perché lì il canale è vuoto). Col simulatore che pedala su
+  un percorso del catalogo, i punti 7 e 8 si provano restando in casa.
   1. Feed → «Mappa»: si apre la mappa; con nessuno fuori lo dice in alto.
-  2. L'occhio in alto a destra → «Follower».
+  2. Il tondo azzurro in alto a destra → «Chi mi segue».
   3. Parti con una corsa o una camminata: compare «Condivisione attiva» e il
      tuo punto sulla mappa, dove sei davvero.
   4. Dal secondo account: nel Feed c'è la tua live, e si apre.
   5. A telefono bloccato per qualche minuto il punto continua a muoversi.
   6. Alla fine il punto sparisce subito dalla mappa.
   7. Con «Tutti» (chiede i 18 anni), sulla mappa di un account che non ti
-     segue: nessun punto nei primi minuti, poi una zona, mai la partenza; da
-     fermo sparisce.
+     segue: prima niente, poi una zona, mai la partenza; da fermo sparisce.
+     Calcolato con la regola del server: a 10 km/h dal minuto 10, a 20 km/h
+     dal minuto 7–8, **a piedi mai** (prezzo già detto nella scelta 17).
   8. Dalla mappa dell'altro: «Tifa» sulla scheda, chi corre sente un avviso
      e a fine attività ha «Ringrazia»; «Invita», e la scheda arriva in chat.
   9. Solo dopo il passo server 55: «Nessuno» a metà attività toglie il punto

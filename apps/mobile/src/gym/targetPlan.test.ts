@@ -471,3 +471,34 @@ test("a nearer target keeps the shapes only toward a distance that has them", ()
   });
   expect(towardMetres(program, 8000).shapes).toBeUndefined();
 });
+
+test("the last week by hand has the race in it: it stays the last, longer or shorter", () => {
+  const ready = programOf(targetPlan(answers({})));
+  const byHand = {
+    ...ready,
+    custom: [3, 7, 8].map((week) => ({
+      week,
+      sessions: [{ ...GYM, name: `${week}` }],
+    })),
+  };
+  const weeksOf = (metres: number) => {
+    const { program } = recounted(withLong(byHand, metres), TODAY);
+    return {
+      weeks: program.weeks,
+      custom: program.custom.map((one) => [one.week, one.sessions[0].name]),
+    };
+  };
+  const longer = weeksOf(4000);
+  expect(longer.weeks).toBeGreaterThan(8);
+  expect(longer.custom).toEqual([
+    [3, "3"],
+    [7, "7"],
+    [longer.weeks, "8"],
+  ]);
+  const shorter = weeksOf(8000);
+  expect(shorter.weeks).toBeLessThan(7);
+  expect(shorter.custom).toEqual([
+    [3, "3"],
+    [shorter.weeks, "8"],
+  ]);
+});

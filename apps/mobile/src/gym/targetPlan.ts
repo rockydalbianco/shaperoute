@@ -206,8 +206,9 @@ function reachIn(start: number, weeks: number, target: GymPlanTarget): number {
  * shorter than the one the weeks were counted from, the last week would jump
  * to the target (19.5 km, then 42). Without a date, or with one gone by on
  * `today`, the weeks are those needed, 24 at most; toward a date they are
- * those up to it. `short` says when they are not enough. The program as it
- * is without a target.
+ * those up to it. `short` says when they are not enough. The weeks by hand
+ * past them go, but the last, with the target in it, stays the last. The
+ * program as it is without a target.
  */
 export function recounted(
   program: GymProgram,
@@ -234,7 +235,17 @@ export function recounted(
         : {
             ...program,
             weeks,
-            custom: program.custom.filter((one) => one.week <= weeks),
+            // The last week by hand has the race in it: it stays the last.
+            custom: program.custom
+              .map((one) =>
+                one.week === program.weeks ? { ...one, week: weeks } : one,
+              )
+              .filter(
+                (one, i, all) =>
+                  one.week <= weeks &&
+                  one.week >= 2 &&
+                  !all.some((other, j) => j > i && other.week === one.week),
+              ),
           },
     short:
       needed !== null && needed <= weeks

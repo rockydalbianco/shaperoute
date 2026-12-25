@@ -1953,7 +1953,28 @@ profilo finché non lo si elimina.
 I badge del golf non si vedono ancora: arrivano col passo 54.
 
 **C8 — l'accensione per tutti**: PR in bozza dopo la C7. Si unisce solo
-dopo il passo 54, le foto, la prova qui sopra e il sì dell'utente.
+dopo il passo 54, le foto, la prova qui sopra e il sì dell'utente. È la
+#2510 (b9b3d880), in bozza.
+
+**C6b — «Giri giocati» e «Buche giocate» su righe intere** (#2509,
+aaa0a3c7, in `main` dal 2026-12-23): in «Giri» e in «Oggi», come le altre
+righe della C6. Il 2026-12-25 l'utente le ha viste intere sul telefono,
+nell'app di prova («Ora è intera»).
+
+**C9 — i colori dei risultati** (#2535, 1e438c8a). L'utente il 2026-12-25:
+«aggiungi un po di colori», poi «Sì, così» sul bozzetto e «Sì, vanno bene»
+sulle foto. Verde birdie o meglio, blu par, arancione bogey, rosso doppio
+bogey o peggio: sotto i colpi di ogni buca nella scorecard, nella barra e
+nei conteggi; il «Miglior giro» sul giallo del marchio. In «Giri» le buche
+peggiori del bogey sono il pezzo grigio della barra. Nessun testo nuovo.
+File: `GolfColors.tsx` e il suo test, `GolfEnd.tsx`, `GolfPage.tsx`, i test
+`GolfCards` e `GolfPages`.
+Deciso dall'agente su delega dell'utente: i colori sono `food`, `protein`,
+`weather.sun` ed `error`, non `hue.blue` e `hue.orange`, perché il «nero e
+giallo» (TASK-666) ne fa lo stesso giallo; un test tiene i quattro colori
+distinti e a 4,5:1 in ogni tono. Coi caratteri grandi + e − non crescono,
+perché il cerchio è fisso. Non visti: i conteggi in fondo alla scorecard
+coi caratteri grandi e lo schermo da 320 punti.
 
 **Condizione per accendere `GOLF_ON`** (rilettura della #2319, S3): un
 tetto globale alle chiamate a Overpass per celle nuove, condiviso con i

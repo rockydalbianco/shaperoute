@@ -1,8 +1,9 @@
 # TASK-624 — Le misure del corpo accanto al peso
 
 **Stato**: Done (2026-12-23) — A (#2369), B (#2374), privacy (#2413, sito
-online il 2026-12-22) e C (#2474, 034c0069) in `main`, misure accese. Esce
-con l'OTA 49; resta la prova dell'utente sul telefono («Esito»).
+online il 2026-12-22) e C (#2474, 034c0069) in `main`, misure accese. Uscito
+con l'OTA 49 (2026-12-25, d62ca915); resta la prova dell'utente sul
+telefono («Esito»).
 **Origine**: studio del 2026-12-18 (Pompo, `scan-2026-12-18/PROPOSTE.md`,
 voce 4), «Sì, tutte e 5» dell'utente.
 **Filone**: Allenamento / Alimentazione.
@@ -139,8 +140,10 @@ la sola aggiunta in grassetto.)
   dieci foto in `out/TASK-624/shots` (vuoto, sezione, aggiunta, grafico
   della vita; chiaro, scuro e in pollici), viste dall'utente: «Sì, accendi».
 - **C** — `MEASUREMENTS_ON = true`: #2474, in `main` 034c0069 (2026-12-23).
+- **OTA 49** — pubblicato dal Coordinatore il 2026-12-25 (d62ca915): misure
+  accese per tutti.
 
-Resta, dopo l'OTA 49, **la prova dell'utente sul telefono**:
+Resta **la prova dell'utente sul telefono** (OTA 49 uscito):
 1. «Nutrition» → la pagina del peso: sotto le pesate c'è «Misure» con
    «Ancora nessuna misura» e «Aggiungi misure».
 2. «Aggiungi misure»: scrivere solo la vita (per esempio 85) e «Salva»; la

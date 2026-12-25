@@ -7,6 +7,7 @@ import app.getmuw.wear.core.WatchMessageException
 import app.getmuw.wear.core.WatchSide
 import app.getmuw.wear.core.WatchTrack
 import app.getmuw.wear.core.WorkoutPhase
+import java.util.UUID
 import app.getmuw.wearlink.WearLinkProtocol
 import com.google.android.gms.wearable.Asset
 import com.google.android.gms.wearable.CapabilityClient
@@ -90,8 +91,12 @@ object PhoneLink {
             is WatchMessage.Settings -> WorkoutController.setUnits(message.units)
             // «Send to watch» and the favorites (part B3).
             is WatchMessage.Route, is WatchMessage.Routes -> RouteStore.receive(context, message)
-            // The phone's own state and a heart rate are not for the watch.
-            is WatchMessage.State, is WatchMessage.HeartRate -> Unit
+            // The match on the phone (TASK-552 part F3).
+            is WatchMessage.Match -> WorkoutController.matchCard(message.card)
+            // The phone's own state, a heart rate and the wrist's own taps
+            // are not for the watch.
+            is WatchMessage.State, is WatchMessage.HeartRate,
+            is WatchMessage.MatchTap, is WatchMessage.MatchUndo -> Unit
         }
     }
 
@@ -112,6 +117,37 @@ object PhoneLink {
         }.asPutDataRequest().setUrgent()
         Wearable.getDataClient(context).putDataItem(request)
         android.util.Log.i("MuW", "Track $id to the phone: ${track.fixes.size} fixes, ${track.pauses.size} pauses, ${track.status.raw}")
+    }
+
+    /**
+     * A tap of the match or its «Undo» (TASK-552 part F3), as the Apple
+     * Watch's sendMatch: now when the phone is near, else as a user info the
+     * Data Layer keeps until it is (the user's choice of 2026-12-16: the
+     * taps wait for the phone, with their minute). The phone counts a tap
+     * once by its id, so one sent both ways is not counted twice.
+     */
+    fun sendMatch(context: Context, message: WatchMessage) {
+        val bytes = message.toJson()
+        val later = { keepUserInfo(context, message) }
+        Wearable.getCapabilityClient(context)
+            .getCapability(WearLinkProtocol.PHONE_CAPABILITY, CapabilityClient.FILTER_REACHABLE)
+            .addOnSuccessListener { info ->
+                if (info.nodes.isEmpty()) later()
+                for (node in info.nodes) {
+                    Wearable.getMessageClient(context).sendMessage(node.id, WearLinkProtocol.MESSAGE, bytes)
+                        .addOnFailureListener { later() }
+                }
+            }
+            .addOnFailureListener { later() }
+    }
+
+    /** Kept and delivered later, as the phone's transferUserInfo. */
+    private fun keepUserInfo(context: Context, message: WatchMessage) {
+        val request = PutDataMapRequest.create(WearLinkProtocol.USER_INFO + UUID.randomUUID()).apply {
+            dataMap.putString(WearLinkProtocol.JSON_KEY, Json.write(message.encoded()))
+            dataMap.putLong(WearLinkProtocol.TIME_KEY, System.currentTimeMillis())
+        }.asPutDataRequest().setUrgent()
+        Wearable.getDataClient(context).putDataItem(request)
     }
 
     /** Now, to the phone if it is near and MuW is open there. */

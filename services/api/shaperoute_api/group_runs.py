@@ -143,6 +143,7 @@ CURSOR_PATTERN = r"^[01]-\d{1,17}-[0-9a-f]{32}$"
 Visibility = Literal["everyone", "followers", "group"]
 OutingVisibility = Literal["group", "everyone"]
 Status = Literal["upcoming", "started", "over", "cancelled"]
+MyInvite = Literal["waiting", "not_going"]
 LatLon = tuple[float, float]
 
 NO_GROUP_RUN = "No group run with this id."
@@ -206,11 +207,31 @@ def _group_admin_sql(group: str = "g.group_id") -> str:
     )
 
 
+def invited_sql(viewer: str) -> str:
+    """An SQL condition: `viewer` was invited to the group run `g`
+    (outing_invites.py, TASK-592 part E4)."""
+    return (
+        "EXISTS (SELECT 1 FROM group_run_invites gi_run"
+        f" WHERE gi_run.group_run_id = g.id AND gi_run.user_id = {viewer})"
+    )
+
+
+def declined_sql(viewer: str) -> str:
+    """An SQL condition: `viewer` was invited to the group run `g` and said
+    «Not going» (0136). For the Feed's row alone: `viewer` still sees it."""
+    return (
+        "EXISTS (SELECT 1 FROM group_run_invites gi_no"
+        f" WHERE gi_no.group_run_id = g.id AND gi_no.user_id = {viewer}"
+        " AND gi_no.declined_at IS NOT NULL)"
+    )
+
+
 def seen_sql(viewer: str) -> str:
     """An SQL condition: the account `viewer` sees the group run `g`.
     `viewer` is a column or a placeholder holding a users.id. A group run
-    without a group as in EVENTI.md; an outing of a group as GRUPPI.md §6:
-    its members, or everyone in a public group not hidden, and nobody kept
+    without a group as in EVENTI.md, and for who was invited to it with
+    «Invite», follower or not (TASK-592 part E4); an outing of a group as
+    GRUPPI.md §6: its members, or everyone in a public group not hidden, and nobody kept
     apart from the group's admin."""
     public_group = (
         "EXISTS (SELECT 1 FROM groups gr_run WHERE gr_run.id = g.group_id"
@@ -220,7 +241,7 @@ def seen_sql(viewer: str) -> str:
         f"(g.owner_id = {viewer}::bigint OR (g.hidden_at IS NULL"
         f" AND NOT {apart_sql(viewer, 'g.owner_id')}"
         " AND ((g.group_id IS NULL AND (g.visibility = 'everyone'"
-        f" OR {follows_sql(viewer, 'g.owner_id')}))"
+        f" OR {follows_sql(viewer, 'g.owner_id')} OR {invited_sql(viewer)}))"
         " OR (g.group_id IS NOT NULL"
         f" AND NOT {apart_sql(viewer, _group_admin_sql())}"
         f" AND ({group_member_sql(viewer)}"
@@ -357,7 +378,8 @@ class GroupRunChangeBody(BaseModel):
     description: str | None = None
     destination: str | None = Field(
         default=None,
-        description="An outing without a route only, and needed there.",
+        description="An outing without a route only, and needed there when it"
+        " is of a group.",
     )
 
 
@@ -403,7 +425,9 @@ class GroupRunBody(BaseModel):
     """The group of an outing (TASK-495 part C); null for a group run."""
     group_name: str | None = None
     destination: str | None = None
-    """«Destination», for an outing without a route only."""
+    """«Destination», for an outing without a route only; "" for one of
+    «Invite» (TASK-592 part E4) that says none, which the apps of before
+    could not read as null."""
     series_id: UUID | None = None
     """The repeating outing this is a date of (TASK-610,
     GET /group-run-series/{id}); null for an outing alone."""
@@ -433,6 +457,11 @@ class GroupRunDetailBody(GroupRunBody):
     """Who asks may cancel it now: its organiser, or the admin or a co-admin
     of the group of an outing, before the start, not cancelled already
     (TASK-543, ADR-0429). Absent from an API of before."""
+    my_invite: MyInvite | None = None
+    """Of who was invited with «Invite» and asks: `waiting` until it answers,
+    `not_going` once it said so; null when it goes, and for everyone else,
+    who is not told of an invitation (TASK-592 part E4c). Absent from an API
+    of before."""
 
 
 class GroupRunsBody(BaseModel):
@@ -500,10 +529,12 @@ def checked_texts(
     return texts
 
 
-def checked_destination(destination: str | None) -> str:
+def checked_destination(destination: str | None, needed: bool = True) -> str | None:
     """«Destination» as kept: one line within MAX_DESTINATION, passed by the
-    filter of the negative comments."""
-    text = _text(destination, MAX_DESTINATION, DESTINATION_WRONG, needed=True) or ""
+    filter of the negative comments; None for none, when not `needed`."""
+    text = _text(destination, MAX_DESTINATION, DESTINATION_WRONG, needed=needed)
+    if text is None:
+        return None
     reason = check_comment(text)
     if reason is not None:
         raise CommentRejected(reason)
@@ -691,7 +722,13 @@ class GroupRuns:
             "created_at": row["created_at"],
             "group_id": row["group_id"],
             "group_name": row["group_name"],
-            "destination": row["destination"],
+            # Never null without a route: an app of before takes null in a
+            # list, and then does not open the outing (isGroupRunDetail).
+            "destination": (
+                row["destination"]
+                if row["line"] is not None
+                else row["destination"] or ""
+            ),
             "series_id": row["series_id"],
             "series_n": row["series_n"],
             "series_every_weeks": row["series_every_weeks"],
@@ -789,7 +826,23 @@ class GroupRuns:
             people=[_person(person) for person in page],
             next=_cursor(page[-1]) if more else None,
             may_cancel=bool(row["cancels"]) and fields["status"] == "upcoming",
+            my_invite=self._my_invite(conn, viewer_id, row),
         )
+
+    @staticmethod
+    def _my_invite(
+        conn: Connection[DictRow], viewer_id: int, row: DictRow
+    ) -> MyInvite | None:
+        if row["i_am_going"]:
+            return None
+        invite = conn.execute(
+            "SELECT declined_at FROM group_run_invites"
+            " WHERE group_run_id = %s AND user_id = %s",
+            (row["id"], viewer_id),
+        ).fetchone()
+        if invite is None:
+            return None
+        return "waiting" if invite["declined_at"] is None else "not_going"
 
     def get(
         self, viewer_id: int, group_run_id: UUID, reads: Reads = EVERYTHING
@@ -798,6 +851,14 @@ class GroupRuns:
             return self._detail(
                 conn, viewer_id, self._seen_row(conn, viewer_id, group_run_id, reads)
             )
+
+    def detail_in(
+        self, conn: Connection[DictRow], viewer_id: int, group_run_id: UUID
+    ) -> GroupRunDetailBody:
+        """As get, in the caller's transaction (outing_invites.py)."""
+        return self._detail(
+            conn, viewer_id, self._seen_row(conn, viewer_id, group_run_id)
+        )
 
     def going(
         self,
@@ -821,7 +882,9 @@ class GroupRuns:
         """The Feed's row (EVENTI.md §5): not over, not cancelled, seen, of
         an activity `reads` shows; one's own, of who one follows, those one
         goes to and the outings of one's groups (GRUPPI.md §7) anywhere, the
-        others' within NEAR_M of `point` (all of them without one). Without
+        others' within NEAR_M of `point` (all of them without one), and those
+        one was invited to (TASK-592 part E4) anywhere, until one says «Not
+        going» to the invitation (part E4c, the user's choice 27). Without
         `outings`, only what an app of before TASK-495 C2 reads."""
         values: dict[str, Any] = {
             "viewer": viewer_id,
@@ -849,7 +912,9 @@ class GroupRuns:
                 " WHERE mine.group_run_id = g.id AND mine.user_id = %(viewer)s)"
                 " OR (g.group_id IS NOT NULL"
                 f" AND {group_member_sql('%(viewer)s')})"
+                f" OR {invited_sql('%(viewer)s')}"
                 f" OR {near})"
+                f" AND NOT {declined_sql('%(viewer)s')}"
                 # Of a repeating outing, only its next date (TASK-610, the
                 # user's choice D4); its page and the group's show them all.
                 " AND (g.series_id IS NULL OR NOT EXISTS (SELECT 1"
@@ -1151,7 +1216,8 @@ class GroupRuns:
         )
         row = conn.execute(
             "SELECT g.id, g.owner_id, g.title, g.starts_at, g.meeting_note,"
-            " g.destination, g.line IS NULL AS without_route, g.cancelled_at"
+            " g.destination, g.line IS NULL AS without_route, g.cancelled_at,"
+            " g.group_id"
             " FROM group_runs g WHERE g.id = %(id)s"
             f" AND (g.owner_id = %(user)s{admins}) FOR UPDATE OF g",
             {"id": group_run_id, "user": user_id},
@@ -1176,9 +1242,12 @@ class GroupRuns:
             if before is None:
                 raise AccountError(422, "invalid_request", CANCELLED)
             # «Destination» belongs to an outing without a route, and only
-            # there (TASK-495 part C).
+            # there (TASK-495 part C); without a group it may be left out
+            # (TASK-592 part E4).
             if before["without_route"]:
-                destination = checked_destination(body.destination)
+                destination = checked_destination(
+                    body.destination, needed=before["group_id"] is not None
+                )
             elif body.destination is not None:
                 raise AccountError(422, "invalid_request", DESTINATION_WRONG)
             else:
@@ -1340,12 +1409,14 @@ class GroupRuns:
         return row
 
     def go(self, user_id: int, group_run_id: UUID) -> None:
-        """«I'm going»: twice is once. Nobody is told (EVENTI.md §6.4)."""
+        """«I'm going»: twice is once. Nobody is told (EVENTI.md §6.4). An
+        invitation declined is no longer."""
         try:
             with self.database.connect() as conn:
                 row = self._open_to_answer(conn, user_id, group_run_id)
                 if row["owner_id"] == user_id:
                     return
+                self._answer_invite(conn, user_id, group_run_id, None)
                 conn.execute(
                     "INSERT INTO group_run_going (group_run_id, user_id, created_at)"
                     " VALUES (%s, %s, %s)"
@@ -1358,11 +1429,14 @@ class GroupRuns:
 
     def not_go(self, user_id: int, group_run_id: UUID) -> None:
         """«Not going»: not going already is done already. Its car ride on
-        the outing goes too, in the same transaction (TASK-626, D4)."""
+        the outing goes too, in the same transaction (TASK-626, D4). Of who
+        was invited it declines the invitation: the outing leaves its Feed,
+        and nobody is told (TASK-592 part E4c)."""
         with self.database.connect() as conn:
             row = self._open_to_answer(conn, user_id, group_run_id)
             if row["owner_id"] == user_id:
                 raise AccountError(422, "invalid_request", ORGANISER_GOES)
+            self._answer_invite(conn, user_id, group_run_id, self.now())
             conn.execute(
                 "DELETE FROM group_run_going WHERE group_run_id = %s AND user_id = %s",
                 (group_run_id, user_id),
@@ -1371,6 +1445,23 @@ class GroupRuns:
                 "DELETE FROM group_run_rides WHERE group_run_id = %s AND user_id = %s",
                 (group_run_id, user_id),
             )
+
+    @staticmethod
+    def _answer_invite(
+        conn: Connection[DictRow],
+        user_id: int,
+        group_run_id: UUID,
+        declined_at: datetime | None,
+    ) -> None:
+        """The member's own invitation, if any: declined, or no longer. First
+        of what an answer writes: its row is held to the end of the
+        transaction, so of two answers at once the last leaves both this and
+        group_run_going as it says."""
+        conn.execute(
+            "UPDATE group_run_invites SET declined_at = %s"
+            " WHERE group_run_id = %s AND user_id = %s",
+            (declined_at, group_run_id, user_id),
+        )
 
     def before_account_delete(self, user_id: int) -> None:
         """Who goes to a group run of the account not started yet is told it
@@ -1632,6 +1723,10 @@ def install_group_runs(app: FastAPI) -> None:
         app.state.before_account_delete.append(runs.before_account_delete)
         _around_lifespan(app, clock)
     app.include_router(group_run_routes())
+    # Here, not at the top: outing_invites.py reads this module.
+    from shaperoute_api.outing_invites import install_outing_invites
+
+    install_outing_invites(app)
 
 
 def _around_lifespan(app: FastAPI, clock: GroupRunClock) -> None:

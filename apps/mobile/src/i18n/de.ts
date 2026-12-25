@@ -5564,6 +5564,13 @@ export const DE: Table = {
   "Plates you have": "Deine Scheiben",
   "Change bar and plates": "Stange und Scheiben ändern",
   // end of TASK-623 A
+  // TASK-655 B: the pilot's goal for the year in the logbook (texts approved 2026-12-23)
+  "My goal for {year}": "Mein Ziel für {year}",
+  "Set my goal for {year}": "Mein Ziel für {year} festlegen",
+  "{done} h of {goal} h": "{done} h von {goal} h",
+  "{done} of {count} flight": "{done} von {count} Flug",
+  "{done} of {count} flights": "{done} von {count} Flügen",
+  // end of TASK-655 B
   // TASK-622 B: the «To sunset» widget of the flight screen (approved 2026-12-18)
   "To sunset": "Bis Sonnenuntergang",
   // end of TASK-622 B
@@ -5640,6 +5647,13 @@ export const DE: Table = {
   Advantage: "Vorteil",
   "Tie-break": "Tie-Break",
   // end of TASK-552 N
+  // TASK-552 N2: src/match/play/FootballPlay.tsx (approved 2026-12-23)
+  "My goal": "Mein Tor",
+  // end of TASK-552 N2
+  // TASK-552 N3: src/match/play/BasketPlay.tsx (approved 2026-12-23)
+  Mine: "Meine",
+  "End quarter": "Viertel beenden",
+  // end of TASK-552 N3
   // TASK-633: src/gym/WorkoutBar.tsx, WorkoutScreen.tsx (approved 2026-12-21)
   "Minimize workout": "Training minimieren",
   "Back to workout": "Zurück zum Training",
@@ -5877,6 +5891,32 @@ export const DE: Table = {
   "Delete this measurement?": "Diese Messung löschen?",
   "{value}, {change} since the first": "{value}, {change} seit der ersten",
   // end of TASK-624 B
+  // TASK-674 A: the monthly reminder of the body measurements and its card
+  // in the diary (texts approved 2026-12-23)
+  "Remind me every month": "Erinnere mich jeden Monat",
+  "A notification on the 1st of each month.": "Eine Mitteilung am 1. jedes Monats.",
+  "Your monthly check-in": "Dein Monatstermin",
+  "Open MuW when you have a minute.": "Öffne MuW, wenn du eine Minute hast.",
+  "Time for your measurements": "Zeit für deine Maße",
+  "Last time: {date}": "Letztes Mal: {date}",
+  // end of TASK-674 A
+  // TASK-674 B: weight and height in «Add measurements» (texts approved 2026-12-23)
+  "Saved as today's weigh-in.": "Wird als heutiges Wiegen gespeichert.",
+  "Your height in Settings changes too.":
+    "Ändert auch deine Größe in den Einstellungen.",
+  // end of TASK-674 B
+  // TASK-674 C: the «Monthly table» and its summary (texts approved 2026-12-23)
+  "Monthly table": "Monatstabelle",
+  "The table starts with your first measurements.":
+    "Die Tabelle beginnt mit deinen ersten Maßen.",
+  "{name}, {month}: {value}, {change} from the month before":
+    "{name}, {month}: {value}, {change} zum Vormonat",
+  "{count} months": "{count} Monate",
+  "From {from} to {to}": "Von {from} auf {to}",
+  "Per month": "Pro Monat",
+  "The summary starts with your second month.":
+    "Die Übersicht beginnt mit deinem zweiten Monat.",
+  // end of TASK-674 C
   // TASK-652 A: the weight «Trend» (approved 2026-12-22)
   "Trend {weight}": "Trend {weight}",
   "The trend smooths out day-to-day changes in water and food.":
@@ -5935,4 +5975,22 @@ export const DE: Table = {
   "This takeoff is no longer on OpenStreetMap.":
     "Dieser Startplatz ist nicht mehr auf OpenStreetMap.",
   // end of TASK-639 A
+  // src/match/lineup/ (TASK-579 part A1), approved by the user on 2026-12-23: «Sì, approvo»
+  Lineup: "Aufstellung",
+  Formation: "Formation",
+  Squad: "Kader",
+  "On the pitch": "Auf dem Platz",
+  Bench: "Bank",
+  Nickname: "Spitzname",
+  "No. {number}": "Nr. {number}",
+  "Bring on": "Einwechseln",
+  "Reset positions": "Positionen zurücksetzen",
+  "Drag a player, or tap one and then tap a spot.":
+    "Zieh einen Spieler, oder tippe ihn an und dann auf eine Stelle.",
+  "First tap who goes off.": "Tippe zuerst an, wer rausgeht.",
+  "Your lineup stays on this phone.": "Deine Aufstellung bleibt auf diesem Handy.",
+  "Swap with {name}": "Mit {name} tauschen",
+  "{a} and {b} swapped": "{a} und {b} getauscht",
+  "{a} on, {b} off": "{a} rein, {b} raus",
+  // end of TASK-579 A1
 };

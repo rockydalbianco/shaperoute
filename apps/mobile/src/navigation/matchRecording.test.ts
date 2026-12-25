@@ -2,7 +2,7 @@
  * The recording under a match on its own screen (TASK-552 part N1): it
  * never pauses by itself and says no kilometres, taken up again after the
  * app was closed too; the auto-pause chosen for a run is left as it was;
- * with the screen's switch off, tennis and padel are recorded as before.
+ * with the screen's switch off, they are recorded as before.
  */
 import type { LatLon } from "@shaperoute/shared-types";
 import { act, renderHook } from "@testing-library/react-native";
@@ -26,6 +26,7 @@ jest.mock("../settings/sport", () => ({
 }));
 let mockPlayOn = true;
 jest.mock("../match/play/courtPlayOn", () => ({ courtPlayOn: () => mockPlayOn }));
+jest.mock("../golf/golfOn", () => ({ GOLF_ON: true }));
 jest.mock("expo-speech", () => ({ speak: jest.fn(), stop: jest.fn() }));
 jest.mock("expo-location", () => ({
   Accuracy: { BestForNavigation: 6 },
@@ -80,7 +81,7 @@ async function outing() {
   return hook;
 }
 
-test.each(["tennis", "padel"] as Sport[])(
+test.each(["tennis", "padel", "football", "futsal", "basketball", "golf"] as Sport[])(
   "%s: no pause by standing still, no kilometre said",
   async (sport) => {
     mockSport = sport;
@@ -120,8 +121,11 @@ test("taken up again after the app was closed, it still does not pause", async (
 test.each([
   ["tennis", false],
   ["padel", false],
-  ["running", true],
-  ["football", true],
+  ["run", true],
+  ["football", false],
+  ["futsal", false],
+  ["basketball", false],
+  ["golf", false],
 ] as [Sport, boolean][])(
   "%s with the switch %s: the pause and the voice as before",
   async (sport, on) => {

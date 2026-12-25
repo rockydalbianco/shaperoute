@@ -31,9 +31,13 @@ import {
   space,
 } from "../theme/tokens";
 import { CloseButton } from "../ui/CloseButton";
+import { MyTakeoffsRow } from "./MyTakeoffsRow";
+import { type MyTakeoff, useMyTakeoffs } from "./myTakeoffs";
+import { MY_TAKEOFFS_ON } from "./myTakeoffsSwitch";
 import { TakeoffSheet } from "./TakeoffSheet";
 import {
   buildTakeoffsMapPage,
+  NAMES_ZOOM,
   PLACE_ZOOM,
   parseTakeoffsMapMessage,
   sitesCollection,
@@ -46,7 +50,8 @@ import {
  * a tap opens the site's card
  * (TakeoffSheet). Wider than the server reads, it asks to zoom in. It
  * starts where the phone last was, when the app may already read the
- * place; it never asks for it.
+ * place; it never asks for it. With its switch on, «My takeoffs» (TASK-639)
+ * sit in a row under the title: a tap takes the map there and opens the card.
  */
 
 /** The card of a site takes at most this share of the screen. */
@@ -127,12 +132,15 @@ export function TakeoffsPage({
   onClose,
   fetchFn,
   room,
+  starOn = MY_TAKEOFFS_ON,
 }: {
   /** The ✕, and what the site's card closes with it; absent in a tab. */
   onClose?: () => void;
   fetchFn?: typeof fetch;
   /** Absent: the safe area. */
   room?: MapRoom;
+  /** «My takeoffs» (TASK-639): its switch, for the tests. */
+  starOn?: boolean;
 }) {
   const insets = useSafeAreaInsets();
   const { top, bottom } = room ?? insets;
@@ -148,19 +156,30 @@ export function TakeoffsPage({
   const [notice, setNotice] = useState<Notice>(null);
   const [chosen, setChosen] = useState<number | null>(null);
   const asked = useRef(0);
+  const mine = useMyTakeoffs(starOn);
+  // The takeoff of the row picked last: the map goes there, not to the
+  // phone's last place, even when picked before the map was ready.
+  const picked = useRef<MyTakeoff | null>(null);
   const waiting = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const call = (script: string) =>
     view.current?.injectJavaScript(`if (window.takeoffs) { ${script} } true;`);
+  const centerOn = (takeoff: MyTakeoff) =>
+    call(`window.takeoffs.center(${takeoff.lat}, ${takeoff.lon}, ${NAMES_ZOOM});`);
 
   // Where the phone last was, once the map can move.
   useEffect(() => {
     if (!ready) {
       return;
     }
+    const first = picked.current;
+    if (first !== null) {
+      call(`window.takeoffs.center(${first.lat}, ${first.lon}, ${NAMES_ZOOM});`);
+      return;
+    }
     let alive = true;
     void lastPlace().then((place) => {
-      if (alive && place !== null) {
+      if (alive && place !== null && picked.current === null) {
         call(`window.takeoffs.center(${place[0]}, ${place[1]}, ${PLACE_ZOOM});`);
       }
     });
@@ -210,6 +229,14 @@ export function TakeoffsPage({
     call(`window.takeoffs.setSites(${JSON.stringify(sitesCollection(sites))});`);
   }
 
+  function pick(takeoff: MyTakeoff) {
+    picked.current = takeoff;
+    if (ready) {
+      centerOn(takeoff);
+    }
+    setChosen(takeoff.id);
+  }
+
   const text = noticeText(notice);
   return (
     <View style={styles.screen} testID="takeoffs-map">
@@ -250,6 +277,16 @@ export function TakeoffsPage({
           {t("Takeoffs")}
         </Text>
       </View>
+      {starOn && mine.length > 0 && (
+        // Under the title's line (as tall as the ✕), only with kept
+        // takeoffs: with the switch off the page is as it was.
+        <View
+          style={[styles.mine, { top: top + space.sm + MIN_TAP_SIZE + space.sm }]}
+          pointerEvents="box-none"
+        >
+          <MyTakeoffsRow list={mine} chosen={chosen} onPick={pick} />
+        </View>
+      )}
       {text !== null && (
         <View style={styles.notice} pointerEvents="none" testID="takeoffs-notice">
           <Text style={styles.noticeText}>{text}</Text>
@@ -272,6 +309,7 @@ export function TakeoffsPage({
             }}
             onDismiss={() => setChosen(null)}
             fetchFn={fetchFn}
+            starOn={starOn}
           />
         </View>
       ) : (
@@ -308,6 +346,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: space.sm,
     paddingHorizontal: space.md,
+  },
+  mine: {
+    position: "absolute",
+    left: 0,
+    right: 0,
   },
   title: {
     color: color.text,

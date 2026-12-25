@@ -12,7 +12,10 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
-from route_engine.pitch_shape import PITCH_SHAPES
+from route_engine.errors import ShapeNotDrawableError
+from route_engine.numbers import InvalidNumberError
+from route_engine.pitch_shape import PITCH_SHAPES, PitchShapeError
+from route_engine.words import InvalidWordError
 from test_personal_bests import (
     client,  # noqa: F401  (the fixtures of the bests' tests)
     database,  # noqa: F401
@@ -206,3 +209,117 @@ def test_the_contract_has_the_api_s_numbers() -> None:
         assert f"export const {name} = {value};" in contract, name
     shapes = ", ".join(f'"{shape}"' for shape in PITCH_SHAPES)
     assert f"export const PITCH_SHAPES = [{shapes}] as const;" in contract
+
+
+# --- TASK-552 I2b: what the engine may raise, and the edges of the body ---
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"number": True},
+        {"number": 23.0},
+        {"number": None, "word": "CAFÉ"},
+        {"number": None, "word": "ΓΟΛ"},
+        {"number": None, "word": "GOAL\n"},
+    ],
+)
+def test_a_number_or_word_of_another_kind_is_422(
+    client: TestClient, database: Database, changes: dict[str, Any]  # noqa: F811
+) -> None:
+    me = signed_up(client, 1)
+    with pytest.raises(ValidationError):
+        PitchShapeRequestBody.model_validate(request(**changes))
+    answer = client.post("/pitch-shape", json=request(**changes), headers=me)
+    assert answer.status_code == 422, answer.text
+
+
+def test_near_turns_the_number_upright_for_whoever_stands_there() -> None:
+    corners = _load("pitch-shape-request.json")["pitch"]["corners"]
+    # Two opposite corners stand on opposite long sides.
+    one = answer_of(*_planned(request(near=corners[0])))
+    other = answer_of(*_planned(request(near=corners[2])))
+    assert one.centre == other.centre
+    turn = (one.rotation_deg - other.rotation_deg) % 360
+    assert turn == pytest.approx(180, abs=0.2)
+    lat0, lon0 = one.centre
+    for (lat1, lon1), (lat2, lon2) in zip(one.points, other.points, strict=True):
+        assert lat1 - lat0 == pytest.approx(lat0 - lat2, abs=2e-7)
+        assert lon1 - lon0 == pytest.approx(lon0 - lon2, abs=2e-7)
+
+
+def _planned(body: dict[str, Any]) -> tuple[PitchShapeRequestBody, Any]:
+    request_body = PitchShapeRequestBody.model_validate(body)
+    return request_body, plan(request_body)
+
+
+def test_too_many_draws_say_when_to_try_again(
+    client: TestClient, database: Database  # noqa: F811
+) -> None:
+    me = signed_up(client, 1)
+    for _ in range(DRAWS_PER_MINUTE):
+        client.post("/pitch-shape", json=request(), headers=me)
+    answer = client.post("/pitch-shape", json=request(), headers=me)
+    assert answer.status_code == 429
+    assert 1 <= int(answer.headers["Retry-After"]) <= 60
+
+
+@pytest.mark.parametrize(
+    "body",
+    [{"colour": "red"}, {"number": 23}, request(number=100)],
+)
+def test_the_signed_out_get_401_before_the_body_is_checked(
+    client: TestClient, database: Database, body: dict[str, Any]  # noqa: F811
+) -> None:
+    answer = client.post("/pitch-shape", json=body)
+    assert answer.status_code == 401, answer.text
+    answer = client.post(
+        "/pitch-shape", json=body, headers={"Authorization": "Bearer not-a-token"}
+    )
+    assert answer.status_code == 401, answer.text
+
+
+@pytest.mark.parametrize(
+    "error",
+    [ValueError, RuntimeError, ZeroDivisionError, AssertionError, KeyError],
+)
+def test_an_engine_failure_is_503_without_its_words(
+    client: TestClient,  # noqa: F811
+    database: Database,  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
+    error: type[Exception],
+) -> None:
+    def broken(*args: Any, **kwargs: Any) -> Any:
+        raise error("/srv/engine/letters_block.json is secret")
+
+    monkeypatch.setattr(pitch_shapes, "plan_on_pitch", broken)
+    me = signed_up(client, 1)
+    answer = client.post("/pitch-shape", json=request(), headers=me)
+    assert answer.status_code == 503
+    assert answer.json()["error"]["code"] == "engine_error"
+    assert answer.json()["error"]["message"] == pitch_shapes.ENGINE_FAILED
+    assert "secret" not in answer.text
+
+
+@pytest.mark.parametrize(
+    "error",
+    [ShapeNotDrawableError, PitchShapeError, InvalidNumberError, InvalidWordError],
+)
+def test_what_the_engine_cannot_draw_is_422_with_its_reason(
+    client: TestClient,  # noqa: F811
+    database: Database,  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
+    error: type[Exception],
+) -> None:
+    def refused(*args: Any, **kwargs: Any) -> Any:
+        raise error("no room for it here")
+
+    monkeypatch.setattr(pitch_shapes, "plan_on_pitch", refused)
+    me = signed_up(client, 1)
+    answer = client.post("/pitch-shape", json=request(), headers=me)
+    assert answer.status_code == 422
+    assert answer.json()["error"] == {
+        **answer.json()["error"],
+        "code": "shape_not_drawable",
+        "message": "no room for it here",
+    }

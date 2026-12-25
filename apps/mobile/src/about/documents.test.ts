@@ -153,8 +153,11 @@ describe("«Privacy» is final, approved by the user (TASK-237 D)", () => {
     // Redated for «Who was there» (TASK-612), the water in «Nutrition»
     // (TASK-611) and the heart rate of a match indoors (TASK-552 B6b).
     // Redated for the body measurements kept on the phone (TASK-624).
+    // Redated for the phone's calendar (TASK-635).
+    // And for the diary a user sends with «Send to my dietitian» (TASK-648).
+    // And for the post of a «Prevention» routine done (TASK-634).
     expect(content.privacy.updated).toMatch(
-      /^22 December 2026$|^22 dicembre 2026$|^22\. Dezember 2026$|^22 décembre 2026$|^22 de diciembre de 2026$/,
+      /^23 December 2026$|^23 dicembre 2026$|^23\. Dezember 2026$|^23 décembre 2026$|^23 de diciembre de 2026$/,
     );
   });
 
@@ -683,6 +686,24 @@ test("«Privacy» says what is kept of one's stretching routines and what their 
   }
 });
 
+test("«Privacy» says nobody else sees the diary unless the user sends it (TASK-648)", () => {
+  // The diary stays on the phone (ADR-0397); «Send to my dietitian» makes a
+  // file the user sends through the phone's share sheet (precisazione 15).
+  const sent: Record<Language, string> = {
+    en: "they do not reach our server, and nobody else sees them unless you send them yourself with «Send to my dietitian».",
+    it: "non arrivano al nostro server e nessun altro li vede, a meno che tu non li mandi con «Invia al mio dietista».",
+    de: "Sie erreichen unseren Server nicht, und niemand sonst sieht sie, außer du schickst sie selbst mit «An meine Ernährungsfachkraft senden».",
+    fr: "ils n'arrivent pas sur notre serveur et personne d'autre ne les voit, sauf si tu les envoies toi-même avec «Envoyer à mon diététicien».",
+    es: "no llegan a nuestro servidor y nadie más los ve, salvo que los envíes tú con «Enviar a mi dietista».",
+  };
+  for (const [language, content] of CONTENTS) {
+    expect(all(content.privacy)).toContain(sent[language]);
+    expect(all(content.privacy)).not.toMatch(
+      /nobody else can see them|nessun altro può vederli|niemand sonst kann sie sehen|personne d'autre ne peut les voir|nadie más puede verlos/,
+    );
+  }
+});
+
 test("«Privacy» and «Terms» say what a published recipe sends, who sees it and whose it must be (TASK-564 B0)", () => {
   // Until now «Nutrition» sent nothing off the phone (ADR-0397): a recipe
   // the user publishes is the first thing that does (ADR-0442).
@@ -736,5 +757,53 @@ test("«Privacy» says what the website sees of who opens it, in all five langua
     expect(text).toMatch(/^getmuw\.app /);
     expect(text).toContain("(IP)");
     expect(text).toContain("OpenFreeMap");
+  }
+});
+
+test("«Privacy» says the phone's calendar is MuW's own, written on the phone only (TASK-635)", () => {
+  const calendar: Record<Language, [RegExp, RegExp]> = {
+    en: [
+      /MuW uses only that calendar: it does not read or change your other events/,
+      /Nothing new goes to our server/,
+    ],
+    it: [
+      /MuW usa solo quel calendario: non legge e non cambia gli altri tuoi eventi/,
+      /Al nostro server non va niente di nuovo/,
+    ],
+    de: [
+      /MuW nutzt nur diesen Kalender: Deine anderen Termine liest und ändert es nicht/,
+      /An unseren Server geht nichts Neues/,
+    ],
+    fr: [
+      /MuW n'utilise que ce calendrier : il ne lit pas et ne modifie pas tes autres événements/,
+      /Rien de nouveau ne part vers notre serveur/,
+    ],
+    es: [
+      /MuW solo usa ese calendario: no lee ni cambia tus otros eventos/,
+      /A nuestro servidor no va nada nuevo/,
+    ],
+  };
+  for (const [language, content] of CONTENTS) {
+    const text = all(content.privacy);
+    for (const line of calendar[language]) {
+      expect(text).toMatch(line);
+    }
+    // The other account the calendar may follow is said.
+    expect(text).toMatch(/iCloud, Google/);
+  }
+});
+
+test("«Privacy» says a «Prevention» routine done is posted unless the switch is off (TASK-634)", () => {
+  // The user's text of 2026-12-21 (tasks/TASK-634.md, P4): what the post
+  // shows and to whom, and that with the switch off it stays on the phone.
+  const posted: Record<Language, string> = {
+    en: "A Prevention routine is posted to the Feed when you finish it, unless you turn «Post to Feed» off. The post shows the body area, the exercises and how long it took to the people who can see your posts. With the switch off, the routine stays on your phone only.",
+    it: "Una routine di Prevenzione viene pubblicata nel Feed quando la finisci, a meno che tu non spenga «Pubblica nel Feed». Il post mostra la zona del corpo, gli esercizi e la durata a chi può vedere i tuoi post. Con l'interruttore spento, la routine resta solo sul tuo telefono.",
+    de: "Eine Präventions-Routine wird im Feed gepostet, wenn du sie beendest, außer du schaltest «Im Feed posten» aus. Der Beitrag zeigt den Körperbereich, die Übungen und die Dauer allen, die deine Beiträge sehen können. Ist der Schalter aus, bleibt die Routine nur auf deinem Handy.",
+    fr: "Une routine de Prévention est publiée dans le Feed quand tu la termines, sauf si tu désactives «Publier dans le Feed». Le post montre la zone du corps, les exercices et la durée aux personnes qui peuvent voir tes posts. Si l'interrupteur est désactivé, la routine reste uniquement sur ton téléphone.",
+    es: "Una rutina de Prevención se publica en el Feed cuando la terminas, salvo que apagues «Publicar en el Feed». La publicación muestra la zona del cuerpo, los ejercicios y la duración a quienes pueden ver tus publicaciones. Con el interruptor apagado, la rutina se queda solo en tu teléfono.",
+  };
+  for (const [language, content] of CONTENTS) {
+    expect(all(content.privacy)).toContain(posted[language]);
   }
 });

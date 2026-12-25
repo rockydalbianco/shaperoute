@@ -249,6 +249,37 @@ previsioni 6–10 di TASK-592 così come sono?». Restano da approvare i testi
     un minuto prima o di un minuto dopo quello di 5 minuti fa è entro
     100 m da esso (`earlier` resta). È S1b della revisione di #2291: PR
     piccola da main dopo #2291. Condizione di `LIVE_MAP_ON`, con N1.
+    (Le scelte 21 e 22 sono scritte in «Avanzamento».)
+23. **Chi vede l'uscita di «Invite»** — «no tutti i followers»
+    (2026-12-21T23:05Z), alla domanda: l'uscita proposta da «Invite»
+    (parte E4) la vedono solo tu e gli invitati, oppure è un'uscita
+    normale per i follower col suo link in chat? Scelta: **un'uscita
+    normale con visibilità «Followers»** (quella che MuW ha già,
+    TASK-309), che arriva in chat alla persona invitata; niente
+    visibilità nuova «solo gli invitati». Precisa la scelta 5.
+24. **L'uscita di «Invite» è senza percorso** — «si va bene»
+    (2026-12-22T20:47Z), alla proposta: come le uscite dei gruppi, con
+    sport, giorno e ora, punto di ritrovo sulla mappa e una meta
+    facoltativa a parole. Chi vuole un percorso preciso usa la corsa di
+    gruppo che c'è già (TASK-309), da un percorso disegnato. Oggi il
+    server accetta un'uscita senza percorso solo dentro un gruppo
+    (`GroupOutingRequest.group_id`): E4 ha quindi una parte sul server.
+25. **Chi è invitato vede sempre l'uscita** — «Sì, la vede sempre»
+    (2026-12-22T21:10Z), alla domanda: chi inviti vede sempre l'uscita,
+    anche se non ti segue? Precisa la scelta 23: l'uscita la vedono i
+    follower e in più la persona invitata. In chat arriva una scheda da
+    toccare, come per una live: oggi un'uscita non ha un link.
+26. **«Invite» solo con chi ha già una chat aperta** — «Sì, solo chat
+    aperta» (2026-12-22T21:13Z), alla domanda: «Invita» compare solo con
+    chi hai già una chat aperta? È lo stato `open` di «Messages»
+    (API.md): l'altro segue chi scrive, o ha accettato, risposto o
+    scritto per primo. Con gli altri «Invite» non si vede e resta
+    «Message», dove c'è già. Le regole della chat non cambiano.
+27. **«Not going» toglie l'uscita dal Feed di chi è invitato** — «Sì,
+    sparisce» (2026-12-22T22:40Z), alla domanda: chi è invitato e tocca «Not going» non
+    vede più l'uscita nel suo Feed? Detto con la domanda: l'invito resta
+    nella chat, così può ripensarci. Quindi l'uscita si apre ancora dalla
+    scheda (scelta 25) e «I'm going» la rimette nel Feed.
 
 ### Gli orari dei turni dell'utente (UTC)
 
@@ -1116,6 +1147,118 @@ vale per uno sport di cui il server non ha il nome.
   dell'accensione le condizioni S2, N1, N2, N4, N7 qui sopra; l'accensione
   di `LIVE_MAP_ON` = PR di una riga dopo G e i passi sul server (0118 col
   passo 51), col sì dell'utente al Coordinatore.
+
+- 2026-12-21T23:05Z: **scelta 23** (vedi sopra): l'uscita di «Invite»
+  è un'uscita «Followers» normale, col link in chat. E2 #2396 in main
+  (ae7349e0); E3 = bozza #2430 (i18n fatto), nel treno dopo #2427.
+
+- 2026-12-22T20:47Z: **scelta 24** (vedi sopra): l'uscita di «Invite» è senza
+  percorso.
+
+- 2026-12-22T21:10Z: **scelta 25** (vedi sopra): chi è invitato vede sempre
+  l'uscita, anche se non segue chi invita.
+
+- 2026-12-22T21:13Z: **scelta 26** (vedi sopra): «Invite» solo con chi ha già
+  una chat aperta.
+
+- 2026-12-22T21:22Z: **testi della parte E4 («Invite») approvati** in cinque
+  lingue («Sì, approvo»):
+
+  | Dove | en | it | de | fr | es |
+  |---|---|---|---|---|---|
+  | push a chi è invitato | {name} invites you on an outing | {name} ti invita a un'uscita | {name} lädt dich zu einem Ausflug ein | {name} t'invite à une sortie | {name} te invita a una salida |
+  | lista delle chat | 📍 Outing | 📍 Uscita | 📍 Ausflug | 📍 Sortie | 📍 Salida |
+  | modulo | Your followers and {name} will see this outing. | I tuoi follower e {name} vedranno questa uscita. | Deine Follower und {name} sehen diesen Ausflug. | Tes abonnés et {name} verront cette sortie. | Tus seguidores y {name} verán esta salida. |
+  | pulsante del modulo | Send invite | Invia l'invito | Einladung senden | Envoyer l'invitation | Enviar la invitación |
+  | scheda, uscita sparita | This outing is no longer available. | Questa uscita non è più disponibile. | Dieser Ausflug ist nicht mehr verfügbar. | Cette sortie n'est plus disponible. | Esta salida ya no está disponible. |
+
+  Un'app di prima legge «[Outing]», come «[Live]». Gli altri testi ci
+  sono già («Invite», «New outing», «Meeting point», «I'm going»,
+  «Cancelled»).
+
+- 2026-12-22T21:24Z: **disegno della parte E4**, in due PR (deciso dall'agente
+  su delega dell'utente; niente codice prima del via del Coordinatore):
+  - **E4a, il server**. Una migrazione (numero dal Coordinatore):
+    `group_runs_route_check` di 0090 accetta un'uscita senza percorso
+    anche **senza gruppo**, e lì la meta può mancare; tabella
+    `group_run_invites` (uscita, invitato, quando); `messages` prende il
+    tipo `outing` e l'id dell'uscita, senza chiave esterna come la live
+    (0077). `POST /group-runs` con l'invitato crea in **una sola
+    transazione** l'uscita «Followers», l'invito e il messaggio: mai
+    un'uscita pubblicata con l'invito perso. Chat non `open`: `409`, e non
+    si crea niente. `seen_sql` lascia vedere l'uscita anche all'invitato;
+    blocchi e iscritti nascosti restano come oggi.
+  - **Le app già installate**: `isGroupRunDetail` vuole una meta scritta
+    in un'uscita senza percorso, e una lista con un `null` fallirebbe
+    intera. Senza meta l'API risponde quindi `""`. Un'app che non dice di
+    leggere le uscite in chat riceve «[Outing]».
+  - **E4b, l'app**, dopo E3 e dopo il passo server: «Invite» sulla scheda
+    della mappa quando la chat è `open` (lo `state` che
+    `GET /conversations/{public_id}/messages` dà già), il modulo uscita
+    senza percorso, la scheda in chat che apre l'uscita. Il ritrovo non
+    parte **mai** dalla posizione dell'altra persona. Tutto dietro
+    `LIVE_MAP_ON`; la scheda in chat si legge sempre.
+
+- 2026-12-22T21:56Z: **E4a = bozza #2471** (a4e3f2f3), in revisione indipendente.
+  Decisi dall'agente su delega dell'utente: un **blocco cancella l'invito
+  e sbloccare non lo rimette**, come per i follow e la conversazione; lo
+  stesso invito mandato due volte è uno; al più 20 inviti al giorno, 5
+  alla stessa persona (detto all'utente); la rotta è `POST
+  /users/{public_id}/outing-invites`; i controlli della 0134 sono `NOT
+  VALID` senza `VALIDATE`. **E3 = #2430** (327068e7), fuori dalla bozza.
+
+- 2026-12-22T22:15Z: **E3 in main** (#2430, fade82b3). **Revisione di #2471**: niente di
+  bloccante, correzioni fatte. Deciso dall'agente su delega dell'utente:
+  nascondere da una segnalazione un messaggio con un invito **nasconde
+  anche l'uscita**, e «Undo» rimette tutti e due. Se si torna al codice di
+  prima: `out/TASK-592/rollback-0134.sql` nel checkout principale (provato).
+  **Per E4b**: la riga «Meet in a public place…» (EVENTI.md §10) nel foglio
+  d'invito; il `429` degli inviti può chiedere di aspettare quasi un giorno,
+  quindi il suo testo non è quello dei messaggi. Domanda aperta (scelta 27):
+  chi è invitato e tocca «Not going» continua a vedere l'uscita nel Feed;
+  proposta: sparisce dal suo Feed. Oggi «Not going» toglie solo chi andava,
+  quindi serve una colonna in `group_run_invites` (migrazione sua).
+
+- 2026-12-22T22:40Z: **scelta 27** (vedi sopra). Parte server **E4c**, PR sua, da main
+  dopo #2471: migrazione **0136** (numero del Coordinatore), colonna
+  `declined_at` su `group_run_invites`; la mette `DELETE /group-runs/{id}/
+  going`, la toglie `PUT`; la guarda solo la fila del Feed, mai `seen_sql`.
+  **Per E4b**: oggi `GroupRunPage.tsx` mostra «Not going» solo a chi ha
+  già detto «I'm going»; chi è invitato e non ha risposto deve avere tutti
+  e due i pulsanti. Per saperlo il dettaglio porta `my_invite`
+  (`waiting` / `not_going` / `null`).
+
+- 2026-12-22T23:27Z: **#2471 (E4a) in main** (1b7c20f1), passo server 54. **E4c = #2497**
+  (fdd96663), pronta e armata dal Coordinatore. **E4b**: lista dei file
+  mandata al Coordinatore; file nuovi in `apps/mobile/src/outingInvites/`.
+  Trovato leggendo l'app: «Edit» di un'uscita pretende la meta
+  (`GroupRunForm.tsx`), la meta vuota lascia una riga vuota (`GroupRunPage`,
+  `GroupRunsRow`, `ProfileGroupRuns`), e al limite di 20 inviti
+  `tooManyTries` direbbe «Wait 1380 minutes»: serve un testo suo, da
+  approvare in cinque lingue. `GET /conversations/{id}/messages` dà lo
+  `state` senza segnare i messaggi come letti.
+
+- 2026-12-23T13:00Z: **#2497 (E4c) in main** (bfd7b810). **E4b = bozza #2501**
+  (12a461db), ramo `feat/TASK-592-e4b-invite-app`. «Invite» chiede la chat
+  una volta sola, all'apertura della card, e dopo 2 secondi rinuncia. Una
+  prova ha trovato che «Cheer» e «Invite» avevano la stessa chiave nella
+  card e la richiesta partiva due volte: corretto. **Due testi da approvare
+  in cinque lingue**: il limite degli inviti e «Can't go» («Non posso»), per
+  chi è invitato e non ha ancora risposto, perché «Not going» in italiano è
+  «Non vado più». Mancano: simulatore (foto di scheda, due pulsanti, modulo;
+  chiusura insieme di modulo e mappa), prova col server vero (passo 54), il
+  sì dell'utente sulle foto.
+
+- 2026-12-25T03:45Z: **due testi di E4b approvati dall'utente** («Sì, approvo»):
+
+  | en | it | de | fr | es |
+  |---|---|---|---|---|
+  | Can't go | Non posso | Ich kann nicht | Je ne peux pas | No puedo |
+  | You've sent too many invites in a day. Try again later. | Hai mandato troppi inviti in un giorno. Riprova più tardi. | Du hast an einem Tag zu viele Einladungen gesendet. Versuche es später erneut. | Tu as envoyé trop d'invitations en une journée. Réessaie plus tard. | Has enviado demasiadas invitaciones en un día. Inténtalo más tarde. |
+
+  #2501 (2f9adfd3): CI verde, ancora bozza. Restano il giro del simulatore
+  (pronto, `out/TASK-592/demo-e4/`), il sì dell'utente sulle foto e il
+  passo server 54.
 
 ## Esito
 

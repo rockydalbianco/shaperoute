@@ -10,8 +10,12 @@ import { SPORT_ICONS } from "../sportSigns/sportIcons";
 import { color, font, fontSize, fontWeight, space } from "../theme/tokens";
 import { HeroCard } from "../ui/HeroCard";
 import type { IndoorMatch } from "./indoorMatch";
+import { useRunAwake } from "../navigation/useRunAwake";
 import { MatchBoard } from "./MatchLive";
 import { INDOORS } from "./MatchStart";
+import { FootballPlay } from "./play/FootballPlay";
+import { PlayFrame } from "./play/PlayFrame";
+import { playsOnItsScreen } from "./play/playSports";
 import { changeIndoorMatch, stopIndoorMatch } from "./useIndoorMatch";
 
 /**
@@ -31,6 +35,29 @@ export function IndoorMatchScreen({
   const { match } = indoor;
   const fromMs = match.halves[0]?.fromMs ?? null;
   const colour = color.accent;
+  // On the playing screen (part N2), the phone awake.
+  const play = playsOnItsScreen(match.sport);
+  useRunAwake(play);
+  if (play) {
+    return (
+      <PlayFrame
+        sport={match.sport}
+        time={clockLabel(fromMs === null ? 0 : Math.max(0, nowMs - fromMs))}
+        note={t(INDOORS)}
+        insets={insets}
+        foot={
+          <View style={styles.stop}>
+            <HoldButton onHeld={() => stopIndoorMatch()} />
+          </View>
+        }
+      >
+        <FootballPlay
+          match={match}
+          update={(change) => changeIndoorMatch((before) => change(before))}
+        />
+      </PlayFrame>
+    );
+  }
   return (
     <View style={gymStyles.screen} testID="indoor-match">
       <ScrollView
@@ -89,6 +116,9 @@ const styles = StyleSheet.create({
     fontWeight: fontWeight.bold,
     letterSpacing: font.display.letterSpacing,
     fontVariant: ["tabular-nums"],
+  },
+  stop: {
+    alignItems: "center",
   },
   foot: {
     flexDirection: "row",

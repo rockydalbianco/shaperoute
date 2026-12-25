@@ -6,6 +6,7 @@ import { sessionEnded } from "../account/messages";
 import { fetchProfile } from "../api/profiles";
 import { decimal, t } from "../i18n";
 import { useFollowsDoor } from "../social/followsDoor";
+import { BLACK_YELLOW_ON } from "../theme/blackYellow";
 import {
   color,
   font,
@@ -18,6 +19,7 @@ import {
 import { inUnits } from "../units/format";
 import type { Units } from "../units/units";
 import { useUnits } from "../units/useUnits";
+import { LookTotal, type LookTotalProps } from "./ProfileTotalsLook";
 
 /** The totals of a profile (TASK-324), as GET /users/{public_id} answers. */
 export type ProfileTotals = Required<
@@ -68,7 +70,12 @@ export function ProfileStats({ totals }: Props) {
   );
 }
 
-function Stat({ label, value, unit }: { label: string; value: string; unit?: string }) {
+/** In the black-and-yellow look, bold and under its name (TASK-666 part E). */
+function Stat(props: LookTotalProps) {
+  return BLACK_YELLOW_ON ? <LookTotal {...props} /> : <PlainStat {...props} />;
+}
+
+function PlainStat({ label, value, unit }: LookTotalProps) {
   const said = unit === undefined ? value : `${value} ${unit}`;
   return (
     <View style={styles.stat} accessible accessibilityLabel={`${label}, ${said}`}>

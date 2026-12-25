@@ -20,6 +20,8 @@ import type { DrawingChoice } from "../api/drawings";
 import { GALLERY_ON } from "../api/gallery";
 import { cityName } from "../explore/recommendedRoutes";
 import { PostGear } from "../gear/PostGear";
+import { GymDetail } from "../gym/GymDetail";
+import { useGymExercises } from "../gym/useGymExercises";
 import { SleepCard } from "../health/SleepCard";
 import { t } from "../i18n";
 import { CourtMatchPostTile } from "../match/CourtMatchPostTile";
@@ -34,20 +36,24 @@ import { useFollowsDoor } from "../social/followsDoor";
 import { activityName } from "../social/PublicParts";
 import { OverAppSlot, useModalPage, useOverAppShown } from "../screens/overAppContext";
 import { ReportMenu, taggedIn } from "../social/ReportMenu";
+import { BLACK_YELLOW_ON } from "../theme/blackYellow";
 import { color, font, fontWeight, radius, space } from "../theme/tokens";
 import { BackButton } from "../ui/BackButton";
 import { closeTopLayer } from "../ui/backLayers";
+import { Glow } from "../ui/Glow";
 import { Tap } from "../ui/Tap";
 import { useUnits } from "../units/useUnits";
 import { useEditRunDoor } from "./editRunDoor";
 import type { ShownPost } from "./feedPosts";
 import { OwnPostMenu } from "./OwnPostMenu";
 import { PostElevation } from "./PostElevation";
+import { hasPostPages, PostPagePages } from "./PostPagePages";
 import type { PostReactionsHandle } from "./PostReactions";
 import { type PostSection, postSections } from "./postSections";
 import { PostSettings } from "./PostSettings";
 import { PostSheet } from "./PostSheet";
 import { PostSplits } from "./PostSplits";
+import { postViewerOn } from "./postViewerOn";
 import { PostWeather } from "./PostWeather";
 import { drawingHeight, RouteMap } from "./RouteMap";
 import { useDoubleTap } from "./useDoubleTap";
@@ -148,7 +154,11 @@ function Page({ post, onClose, onMap }: Props) {
   const courtMatch = useCourtMatchPost(drawing.id, {
     on: isCourtMatchSport(drawing.activity),
   });
+  // Every exercise of a workout at the gym with its moving figure (TASK-620
+  // part D); no card while they come, hidden by their owner, or none.
+  const exercises = useGymExercises(drawing.id, { on: isTrackless(drawing.activity) });
   const sections = postSections(post, units, undefined, stats);
+  const paged = postViewerOn() && hasPostPages(post);
   const map = (
     <RouteMap
       id={post.id}
@@ -161,6 +171,8 @@ function Page({ post, onClose, onMap }: Props) {
   );
   return (
     <View style={[styles.page, { paddingTop: insets.top }]}>
+      {/* The yellow at the top of the black-and-yellow look (TASK-666 C3). */}
+      {BLACK_YELLOW_ON && <Glow colour={color.section.feed} testID="post-glow" />}
       <View style={styles.top}>
         <BackButton onPress={onClose} testID="post-back" />
         {mine && GALLERY_ON && apiUrl !== null && state.status === "signedIn" && (
@@ -198,7 +210,20 @@ function Page({ post, onClose, onMap }: Props) {
             </Text>
           </View>
         </View>
+        {/* A post with photos: its pages to swipe, the photos and the map
+            (TASK-671 part D); the map alone otherwise, as before. */}
+        {paged && (
+          <PostPagePages
+            post={post}
+            width={width}
+            title={title}
+            map={lined ? map : null}
+            onMap={onMap}
+            onSuperLike={() => reactions.current?.superLike()}
+          />
+        )}
         {lined &&
+          !paged &&
           (onMap === undefined ? (
             // Not a button: nothing opens. Two taps are still the super like.
             <Pressable
@@ -251,6 +276,11 @@ function Page({ post, onClose, onMap }: Props) {
           {/* The gear of its activity, a small line (TASK-486 part E). */}
           <PostGear drawingId={drawing.id} author={drawing.author} />
         </View>
+        {exercises !== null && exercises.sets.length > 0 && (
+          <View style={styles.card} testID="post-exercises">
+            <GymDetail drawingId={drawing.id} />
+          </View>
+        )}
         {sections.map((section) => (
           <View key={section.kind} style={styles.card} testID={`post-${section.kind}`}>
             <Text style={styles.cardTitle} accessibilityRole="header">

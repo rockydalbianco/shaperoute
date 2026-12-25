@@ -1,12 +1,17 @@
 import type { User } from "@shaperoute/shared-types";
 
 import { forgetOutboxOf } from "../activities/outbox";
+import { LOGBOOK_BEFORE_FILE } from "../air/logbookBefore";
+import { FLIGHT_NOTES_FILE } from "../air/flightNotes";
 import { LOGBOOK_FILE } from "../air/logbookData";
+import { LOGBOOK_GOAL_FILE } from "../air/logbookGoal";
 import { forgetAllSleepOf } from "../activities/sleepOut";
 import { BODY_FILE } from "../body/bodyProfile";
 import { HEART_FILE } from "../body/heartZones";
 import { BODY_MEASUREMENTS_FILE } from "../body/measurements";
+import { MEASURE_MONTH_FILE } from "../body/measureReminder";
 import { WEIGH_INS_FILE } from "../body/weighIns";
+import { forgetCycleOf } from "../cycle/cycleData";
 import { forgetMapPictures } from "../feed/mapPictureFiles";
 import { forgetSavedFeedOf } from "../feed/savedFeed";
 import { EXERCISE_SETUP_FILE } from "../gym/exerciseSetup";
@@ -33,6 +38,7 @@ import { SHOPPING_TICKS_FILE } from "../nutrition/shoppingTicks";
 import { forgetRecipesOf } from "../nutrition/userRecipes/forgetRecipesOf";
 import { forgetPoolOf } from "../pool/poolOutbox";
 import { forgetPoolSwimOf } from "../pool/poolStore";
+import { PREVENTION_DONE_FILE } from "../prevention/lastDone";
 import { DAY_NOTES_FILE } from "../ski/dayNotesStore";
 import { SKI_DAY_FILE } from "../ski/skiDayStore";
 import { forgetDrawingsOf } from "../social/drawingOutbox";
@@ -158,16 +164,30 @@ export function forgetPhoneDataOf(owner: number): void {
     FTP_FILE,
     // Its flight logbook, the flights' numbers read from the API (TASK-617).
     LOGBOOK_FILE,
+    // The flights before MuW it wrote in its logbook (TASK-645).
+    LOGBOOK_BEFORE_FILE,
+    // The notes it wrote on its flights (TASK-659).
+    FLIGHT_NOTES_FILE,
     // Its «My setup» notes of the gym's exercises (TASK-630).
     EXERCISE_SETUP_FILE,
     // The ticks of its shopping list of «My plan» (TASK-637).
     SHOPPING_TICKS_FILE,
     // Its «My takeoffs», the takeoffs kept with the star (TASK-639).
     MY_TAKEOFFS_FILE,
+    // When each «Prevention» zone was last done (TASK-634).
+    PREVENTION_DONE_FILE,
+    // The goal for the year it wrote in its logbook (TASK-655).
+    LOGBOOK_GOAL_FILE,
+    // Its monthly reminder of the measurements, on or off, and its last
+    // «Not now» (TASK-674).
+    MEASURE_MONTH_FILE,
   ]) {
     forgetOwnedFile(name, owner);
     forgetOwnedFile(`${name}${COPY_SUFFIX}`, owner);
   }
+  // What «My cycle» kept for it (TASK-673 part A1): files in a folder of
+  // their own, deleted by their own module, which looks again on the disk.
+  forgetCycleOf(owner);
   // What it left under way (part B): its runs, its workout, its swim and
   // the workouts of its watch, set aside or not.
   forgetRunsOf(owner);

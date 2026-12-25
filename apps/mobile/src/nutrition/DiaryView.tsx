@@ -17,6 +17,7 @@ import {
 import { selectionFeel } from "../haptics/haptics";
 import { Hairline } from "../ui/Hairline";
 import { Tap } from "../ui/Tap";
+import { useOnScreen } from "../ui/useOnScreen";
 import { balanceOf, signedKcal } from "./activityEnergy";
 import { AddFoodSheet } from "./AddFoodSheet";
 import { CountUp } from "./CountUp";
@@ -55,12 +56,14 @@ import {
   writeDayKind,
   writeTarget,
 } from "./useNutrition";
+import { useShownDay } from "./useToday";
 import { Celebration } from "./Celebration";
 import { WaterCard } from "./WaterCard";
 import { WATER_ON } from "./waterOn";
 import { isQuick, withPortionAt } from "./quickAdd";
 import { QUICK_ADD_ON } from "./quickAddOn";
 import { WeekStrip } from "./WeekStrip";
+import { MeasuresDueCard } from "./MeasuresDueCard";
 import { WeighInCard } from "./WeighInCard";
 import { WeightPage } from "./WeightPage";
 import { WeightRow } from "./WeightRow";
@@ -161,13 +164,23 @@ type Open = { meal: Meal; index: number | null; photo?: boolean };
 export function DiaryView({ today, now, onLogIn }: Props) {
   const language = useLanguage();
   const nutrition = useNutrition();
-  const [day, setDay] = useState<LocalDay>(today);
   const [open, setOpen] = useState<Open | null>(null);
   const [shown, setShown] = useState<Open>({ meal: "breakfast", index: null });
   const [targetOpen, setTargetOpen] = useState(false);
   const [energyOpen, setEnergyOpen] = useState(false);
   const [weightOpen, setWeightOpen] = useState(false);
   const [listOpen, setListOpen] = useState(false);
+  // At midnight the page goes on to the new day (TASK-678), but not under who
+  // is writing: with a sheet open, or after a food written in this visit, it
+  // stays on its day, now «Yesterday», until it is seen anew.
+  const seen = useOnScreen();
+  const [wrote, setWrote] = useState(false);
+  if (wrote && !seen) {
+    setWrote(false);
+  }
+  const writing =
+    wrote || open !== null || targetOpen || energyOpen || weightOpen || listOpen;
+  const [day, setDay] = useShownDay(today, writing);
   const at = now ?? new Date();
   // The week under the diary asks for the pages: its days reach further back.
   const energy = useDayEnergy(day, at, false);
@@ -213,6 +226,7 @@ export function DiaryView({ today, now, onLogIn }: Props) {
           ? withPortionAt(meals, open.meal, open.index, portion)
           : withGrams(meals, open.meal, open.index, portion.grams),
     );
+    setWrote(true);
     if (open.index === null) {
       // A food on the plate: a light touch of the phone.
       selectionFeel();
@@ -223,6 +237,7 @@ export function DiaryView({ today, now, onLogIn }: Props) {
   /** «Same as yesterday»: an empty meal takes the day before's. */
   function copyDayBefore(meal: Meal) {
     if (writeMealAsDayBefore(day, meal)) {
+      setWrote(true);
       selectionFeel();
     }
   }
@@ -230,6 +245,7 @@ export function DiaryView({ today, now, onLogIn }: Props) {
   function remove() {
     if (open !== null && open.index !== null) {
       writeDay(day, withoutPortion(meals, open.meal, open.index));
+      setWrote(true);
     }
     setOpen(null);
   }
@@ -274,6 +290,9 @@ export function DiaryView({ today, now, onLogIn }: Props) {
           }
         />
       )}
+      {/* The measurements of the month (TASK-674 part A): always here, for
+          the notification touched to open their form; the card on today. */}
+      <MeasuresDueCard shown={day === today} now={at} />
 
       <View style={styles.card}>
         <View style={styles.top}>
@@ -376,7 +395,10 @@ export function DiaryView({ today, now, onLogIn }: Props) {
       {asPlanned && (
         <Tap
           style={[gymStyles.button, styles.planned]}
-          onPress={() => writeDayAsPlanned(day)}
+          onPress={() => {
+            writeDayAsPlanned(day);
+            setWrote(true);
+          }}
           accessibilityRole="button"
           testID="diary-as-planned"
         >

@@ -4,6 +4,7 @@ import { type DimensionValue, StyleSheet, Text, View } from "react-native";
 
 import { t } from "../i18n";
 import type { TrackFix } from "../navigation/trackRecorder";
+import { matchHeat } from "../theme/matchHeat";
 import { color, fontSize, fontWeight, radius, space } from "../theme/tokens";
 import type { LiveHalf } from "./matchState";
 import { frameOf, HEAT_COLUMNS, HEAT_ROWS, heatOf } from "./pitchMap";
@@ -146,7 +147,7 @@ const styles = StyleSheet.create({
   },
   zone: {
     position: "absolute",
-    backgroundColor: color.hue.orange,
+    backgroundColor: matchHeat,
   },
   halfway: {
     position: "absolute",

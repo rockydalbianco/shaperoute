@@ -2,11 +2,12 @@
 # Photos of the app's first page in Expo Go, on a GitHub Mac (trial).
 #   simulator_photos.sh boot     install Expo Go on a device and prepare it
 #   simulator_photos.sh fetch    download Expo Go (kept in the cache)
-#   simulator_photos.sh photos   start Metro, open the app, take the photos
+#   simulator_photos.sh bundle   make the app's code, with the simulator off
+#   simulator_photos.sh photos   serve it, open the app, take the photos
 set -euo pipefail
 
 DEVICE="iPhone 17"
-RUNTIME="iOS-27-0"
+RUNTIME="${SIMULATOR_RUNTIME:-iOS-27-0}"
 SDK="57.0.0"
 GO="host.exp.Exponent"
 PORT=8081
@@ -15,7 +16,13 @@ STATE="${RUNNER_TEMP:?only on a GitHub runner}/simulator-photos"
 GO_ARCHIVE="$PWD/.expo-go/expo-go.tar.gz"
 mkdir -p "$OUT" "$STATE"
 
-say() { echo "[$(date +%H:%M:%S)] $*" | tee -a "$OUT/times.txt"; }
+say() {
+  echo "[$(date +%H:%M:%S)] $* | load $(sysctl -n vm.loadavg) swap $(sysctl -n vm.swapusage | cut -d' ' -f4-7)" |
+    tee -a "$OUT/times.txt"
+}
+
+# A command that may hang gets a limit in seconds.
+cap() { perl -e 'alarm shift; exec @ARGV or die "$!"' "$@"; }
 
 fetch() {
   [ -f "$GO_ARCHIVE" ] && return
@@ -32,7 +39,7 @@ fetch() {
 boot() {
   xcrun simctl list devices available -j > "$STATE/devices.json"
   udid=$(jq -r --arg r "$RUNTIME" --arg d "$DEVICE" \
-    '[.devices | to_entries[] | select(.key | endswith($r)) | .value[] | select(.name == $d)][0].udid // empty' \
+    '[.devices | to_entries[] | select(.key | contains($r)) | .value[] | select(.name == $d)][0].udid // empty' \
     "$STATE/devices.json")
   [ -n "$udid" ] || { echo "No $DEVICE with $RUNTIME"; xcrun simctl list devices available; exit 1; }
   echo "$udid" > "$STATE/udid"
@@ -69,48 +76,43 @@ boot() {
 }
 
 shot() {
-  xcrun simctl io "$udid" screenshot "$OUT/$1.png"
-  say "photo $1, load $(sysctl -n vm.loadavg)"
+  if cap 60 xcrun simctl io "$udid" screenshot "$OUT/$1.png"; then
+    say "photo $1"
+  else
+    say "photo $1 FAILED"
+  fi
 }
 
 reopen() {
-  xcrun simctl terminate "$udid" "$GO" || true
-  xcrun simctl openurl "$udid" "exp://127.0.0.1:$PORT"
+  cap 30 xcrun simctl terminate "$udid" "$GO" || true
+  cap 90 xcrun simctl openurl "$udid" "exp://127.0.0.1:$PORT"
   for n in 1 2; do
     sleep 20
     shot "$1-$n"
   done
 }
 
-photos() {
-  udid=$(cat "$STATE/udid")
+bundle() {
   export CI=1 EXPO_NO_TELEMETRY=1 EXPO_OFFLINE=1
   export EXPO_PUBLIC_API_URL=http://127.0.0.1:9
-  say "Metro starts"
-  # Without --localhost: that one listened on ::1 only, not on 127.0.0.1.
-  (cd apps/mobile && exec npx expo start --port "$PORT") \
-    > "$OUT/metro.log" 2>&1 < /dev/null &
-  metro=$!
-  trap 'kill "$metro" 2>/dev/null || true' EXIT
-  up=""
-  for _ in $(seq 60); do
-    curl -fs -m 5 "http://127.0.0.1:$PORT/status" > /dev/null && { up=1; break; }
-    kill -0 "$metro" || { cat "$OUT/metro.log"; exit 1; }
-    sleep 2
-  done
-  if [ -z "$up" ]; then
-    lsof -nP -iTCP -sTCP:LISTEN | grep -i node || true
-    cat "$OUT/metro.log"
-    exit 1
-  fi
-  say "Metro answers"
-  # The first bundle is the slow part: made here, before the app asks for it.
-  bundle=$(curl -fsS -H 'expo-platform: ios' -H 'accept: application/expo+json,application/json' \
-    "http://127.0.0.1:$PORT/" | jq -r '.launchAsset.url')
-  curl -fsS --max-time 600 -o "$STATE/bundle.js" "$bundle"
-  say "bundle ready: $(wc -c < "$STATE/bundle.js") bytes"
+  say "bundle starts, memory $(sysctl -n hw.memsize), cores $(sysctl -n hw.ncpu)"
+  cd apps/mobile
+  npx expo export --platform ios --output-dir "$STATE/dist"
+  npx expo config --json --type public > "$STATE/config.json"
+  cd ../..
+  say "bundle ready"
+}
 
-  xcrun simctl openurl "$udid" "exp://127.0.0.1:$PORT"
+photos() {
+  udid=$(cat "$STATE/udid")
+  node tools/simulator_serve.mjs "$STATE/dist" "$STATE/config.json" "$PORT" \
+    > "$OUT/server.log" 2>&1 < /dev/null &
+  server=$!
+  trap 'kill "$server" 2>/dev/null || true' EXIT
+  curl -fsS --retry 10 --retry-connrefused -o /dev/null "http://127.0.0.1:$PORT/" ||
+    { cat "$OUT/server.log"; exit 1; }
+
+  cap 120 xcrun simctl openurl "$udid" "exp://127.0.0.1:$PORT"
   say "app opened"
   for n in 1 2 3 4 5 6; do
     sleep 15
@@ -134,12 +136,13 @@ photos() {
   rm "$docs/language.json"
   xcrun simctl ui "$udid" content_size accessibility-extra-large
   reopen large-text
-  tail -30 "$OUT/metro.log"
+  tail -30 "$OUT/server.log"
 }
 
 case "${1:-}" in
   fetch) fetch ;;
   boot) boot ;;
+  bundle) bundle ;;
   photos) photos ;;
-  *) echo "usage: $0 fetch|boot|photos" >&2; exit 2 ;;
+  *) echo "usage: $0 fetch|bundle|boot|photos" >&2; exit 2 ;;
 esac

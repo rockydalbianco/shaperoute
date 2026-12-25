@@ -19,8 +19,16 @@ permissions:
 
 jobs:
   photos:
-    runs-on: xcode-27
-    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: xcode-27, runtime: iOS-27-0 }
+          - { runner: macos-26, runtime: iOS-26- }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
+    env:
+      SIMULATOR_RUNTIME: ${{ matrix.runtime }}
     steps:
       - uses: actions/checkout@v7
 
@@ -66,15 +74,29 @@ jobs:
           path: .expo-go
           key: ${{ steps.expo-go.outputs.cache-primary-key }}
 
+      - name: Bundle
+        timeout-minutes: 10
+        run: bash tools/simulator_photos.sh bundle
+
       - name: Boot
+        timeout-minutes: 14
         run: bash tools/simulator_photos.sh boot
 
+      # Sent before the photos too: if the machine is lost, this stays.
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: before-${{ matrix.runner }}
+          path: out/simulator-photos
+          retention-days: 1
+
       - name: Photos
+        timeout-minutes: 9
         run: bash tools/simulator_photos.sh photos
 
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: simulator-photos
+          name: photos-${{ matrix.runner }}
           path: out/simulator-photos
           retention-days: 1

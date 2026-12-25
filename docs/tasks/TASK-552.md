@@ -2092,9 +2092,10 @@ tennis paddle», e per calcio, calcetto e basket «No, anche quelli».
   un supplementare conta nel 4° quarto; il pareggio si può tenere.
 - **OTA 49** pubblicato il 2026-12-25 (03:45Z, da d62ca915): le schermate dei
   cinque sport sono accese per tutti.
-- **Resta**: il controllo dei set sul telefono dell'utente (padel fermato sul
-  6-4 2-1 → «1–0 · Vinta»; 6-4 3-6 2-1 → «1–1 · Pareggio», salvati senza
-  errori).
+- Controllo dei set sul telefono dell'utente superato («Sì, giusti»): padel
+  fermato sul 6-4 2-1 → «1–0 · Vinta»; 6-4 3-6 2-1 → «1–1 · Pareggio».
+- **Parte N chiusa.** Fuori da qui: il tasto dell'orologio, prima di
+  `WATCH_MATCH_ON`.
 - **Orologio**: il suo tasto dà ancora un game intero. Prima di accendere
   `WATCH_MATCH_ON` va deciso se al polso si segna punto per punto; la 1.3.0
   esce con quello spento.

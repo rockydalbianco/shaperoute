@@ -416,6 +416,25 @@ righe di privacy.
    sono e «parlane col pediatra» (C3). Scartato: togliere anche la
    differenza. L'utente: **«Sì, così»** (2026-12-25).
 
+9. e 10. **Che cosa succede ai dati: copia, spegnere, cancellare** —
+   proposta. *La copia a mano*: «Save a copy» crea un solo file con i
+   registri di tutti i bambini, e il genitore decide dove metterlo;
+   «Restore from a copy» lo rilegge sul telefono nuovo, o su quello
+   dell'altro genitore; il file non ha password (una password
+   dimenticata vorrebbe dire perdere tutto) e la pagina dice chiaro
+   che chi ha il file può leggerlo. *Spegnere*: la riga sparisce
+   dalla pagina del peso, i dati restano sul telefono e tornano
+   riaccendendo; nessuna domanda. *Cancellare*: il registro di un
+   solo bambino, oppure tutto; un tocco e una sola conferma, che dice
+   che cosa viene tolto e che non si può annullare; nessun «perché»,
+   nessuna frase in più (chi cancella può avere un motivo doloroso);
+   i dati spariscono anche con l'eliminazione dell'account.
+   L'utente: **«Sì, così»** (2026-12-25).
+   La copia è l'unica uscita dei dati, e solo per mano del genitore
+   (regola 3; TASK-673 regola 11). Scelte tecniche, da registrare
+   nell'ADR: il formato del file e che cosa fa il ripristino quando
+   sul telefono ci sono già dei registri (unire senza doppioni).
+
    *(Nota alla scelta 1.)*
    **Richiesta di permesso all'OMS**: bozza in inglese in
    `out/TASK-691/richiesta-permesso-oms.md` (cartella fuori da git,
@@ -452,14 +471,14 @@ proposte vanno bene (tre sempre, cinque a scelta, data anche passata,
 nota, nessuna frequenza, nessun limite di età). Scelta 7 (2026-12-25): grafico
 con la sola linea del bambino, differenza come numero grigio, curve
 (quando ci sono) solo linee grigie senza percentile né avvisi.
-Prossima domanda, **9 e 10 insieme**: che cosa succede ai dati.
-Proposta pronta — la copia: «Save a copy» fa un file solo con tutti i
-registri, il genitore sceglie dove metterlo, «Restore from a copy» lo
-rilegge sul telefono nuovo; il file non ha password (una password
-dimenticata vuol dire perdere tutto) e la pagina dice che chi ha il
-file può leggerlo. Spegnere: la riga sparisce dalla pagina del peso,
-i dati restano sul telefono e tornano riaccendendo; nessuna domanda.
-Cancellare: il registro di un bambino solo, oppure tutto; un tocco e
-una conferma sola che dice che cosa viene tolto e che non si può
-annullare; nessun «perché», nessuna frase in più; anche con
-l'eliminazione dell'account. Poi 11, 12, 13, 14.
+Scelte 9 e 10 (2026-12-25): copia a mano senza password, spegnere
+tiene i dati, cancellare un bambino o tutto con una conferma sola.
+Prossima domanda, **11**: come resta chiaro che MuW non è un'app per
+bambini. Proposta pronta — nell'app: la sezione parla al genitore,
+mai al bambino; stesso aspetto del resto di MuW, nessun disegno,
+mascotte, gioco, adesivo, badge o suono. Negli store: al più una
+riga che la presenta come uno strumento per i genitori; nessuna
+immagine di bambini o giocattoli; pubblico, età e categoria restano
+quelli di oggi. E nessuna pubblicità nelle schermate del registro,
+mai, anche quando MuW avrà la pubblicità: va nelle righe di privacy e
+chiude l'ultima parentesi della richiesta all'OMS. Poi 12, 13, 14.

@@ -8,9 +8,9 @@ import { NutritionPage } from "./NutritionPage";
 import type { MemoryDisk } from "./photo/memoryDisk";
 import { forgetNutrition, seeNotice } from "./useNutrition";
 
-// The new «Nutrition» (TASK-694) is in the app but switched off: until the
-// user has seen its photos, the page is the one of before, with nothing
-// around it and nothing at its foot.
+// The new «Nutrition» (TASK-694) is on only in the testers' preview: for
+// everybody else, until the user's yes, the page is the one of before, with
+// nothing around it and nothing at its foot.
 
 jest.mock("../ui/useReduceMotion", () => ({ useReduceMotion: () => true }));
 jest.mock(
@@ -28,7 +28,7 @@ afterEach(async () => {
   disk.files.clear();
 });
 
-test("the switch is off", () => {
+test("the switch is off outside the testers' preview", () => {
   expect(NUTRITION_LOOK_ON).toBe(false);
 });
 

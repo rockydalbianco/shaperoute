@@ -1297,7 +1297,8 @@ vale per uno sport di cui il server non ha il nome.
     l'accensione.
   - E la prova su un telefono vero, il passo 54, l'OTA.
 
-- 2026-12-25: **condizione d'accensione nuova = scelta 28, da scrivere**: chi
+- 2026-12-25: **condizione d'accensione nuova = scelta 28** (scritta in
+  #2517, in fondo): chi
   sceglie «Nobody» **durante** un'attività esce dalla mappa
   (`live_map.py`, `choose`), ma la live che la mappa ha creato da sola
   (`useLiveMapAtStart`, senza link, per chi segue) va avanti: chi segue la
@@ -1441,6 +1442,39 @@ vale per uno sport di cui il server non ha il nome.
   e prima del timer → una notifica sola, con tutti. File:
   `live_cheers.py`, `tests/test_live_cheers.py`. **G1-4** resta da
   misurare, quando il Mac è libero.
+
+- 2026-12-25: **#2517 ora tiene anche la scelta 28 e G1-6** (29cae35a, sempre
+  BOZZA; liste approvate dal Coordinatore, migrazione 0138). Una PR sola per
+  il passo server 55.
+  - **La regola**: «Nobody» riprende solo quello che la mappa ha dato da
+    sola. La live fatta dall'app per la mappa esce dal Feed di chi segue e
+    si ferma. Continua, ma fuori da quel Feed, se intanto qualcosa conta su
+    di lei: un link, qualcuno a cui è stata mandata, un **controllo di
+    sicurezza ancora aperto** (597: `armed`, `asking`, `alerted`). Se la
+    persona l'ha aperta a tutti nel Feed, lì resta.
+  - **597 non copriva il caso** (chiesto dal Coordinatore): in
+    `safety_checkins.py`, `_step`, una live fermata chiude il controllo
+    senza dirlo. Nessun allarme falso, ma chi è fuori crede di essere
+    seguito e i contatti già avvisati perdono il posto.
+  - `live_map_shares.made_for_map` si scrive al primo `PUT …/map`, da com'è
+    la live in quel momento: senza link, per chi segue, mandata a nessuno,
+    non programmata.
+  - **I blocchi**: `choose` e `put` prendono la riga dell'account con
+    `FOR NO KEY UPDATE`, poi le live. Con `FOR UPDATE` «Nobody» e una live
+    mandata in chat nello stesso istante si aspettavano a vicenda. La prova
+    lancia le due cose insieme, nei due ordini.
+  - **Limiti noti**: una live fatta a mano uguale a quella dell'app (Feed per
+    chi segue, senza link, mandata a nessuno) e messa sulla mappa alla
+    partenza conta come della mappa: si è visti di meno, mai di più. Chiuso
+    il controllo di sicurezza, la live tenuta solo per lui va avanti senza
+    che la veda nessuno, fino a fine attività. Una live tolta dalla mappa
+    con `DELETE` (l'app non lo fa) è della persona: «Nobody» non la tocca.
+  - **G1-6**: un tifo che trova altri in attesa si unisce a loro; un
+    riassunto a meno di 30 secondi dall'ultimo avviso aspetta ancora; e
+    prende la riga del proprietario come `send`.
+  - La CI di 4299ee0c aveva una prova rossa («ricordamelo» di una live
+    programmata): l'orologio della prova tornava indietro, prima che chi
+    segue avesse cominciato a seguire. Corretta la prova.
 
 ## Esito
 

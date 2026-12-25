@@ -1260,6 +1260,38 @@ vale per uno sport di cui il server non ha il nome.
   (pronto, `out/TASK-592/demo-e4/`), il sì dell'utente sulle foto e il
   passo server 54.
 
+- 2026-12-25: **cosa manca per accendere `LIVE_MAP_ON`**, riletto sul codice
+  di main (5819058d). Sostituisce gli elenchi sparsi qui sopra.
+  - **Chiuse**: scelte 15–21 (ritardo, soste, numeri tolti agli
+    sconosciuti, chi segue da prima), N1 e indice (0121), GPS che tremola
+    (#2333), G1-3 e `Retry-After` (#2274), G1-5 (la copia dei dati non dà
+    più `share_id` né `alerted_at`).
+  - **Aperte, server, senza domande** (proposta: una PR piccola,
+    `live_bells.py` e le sue prove): **S2** `MAX_TOLD` è ancora 500 e
+    `notify_all` passa dall'unico thread delle push, un evento per volta →
+    50 per giro; **N4** chi ha «Remind me» non spende il giorno della
+    campanella; **N2** il commento sull'«al più una volta»; **N7** nessuna
+    riga di log quando un giro è pieno. Con lei la prova che manca di
+    **G1-8**: l'account nascosto nel tifo.
+  - **Aperte, server, da misurare**: **G1-4** (costo di una lettura della
+    mappa), **G1-6** (un tifo che arriva mentre parte il riassunto).
+  - **Aperta, app, con bozza e sì dell'utente**: **G1-7b**, un elenco di
+    chi è sulla mappa per VoiceOver e TalkBack: oggi la mappa è un solo
+    elemento e i punti non si raggiungono.
+  - **Aperta, sito**: **G1-7c**, la pagina per i link `#c.<token>` dei
+    contatti (TASK-597): `site/live/view.js` accetta solo i 22 caratteri
+    della live. Di chi è, lo dice il Coordinatore.
+  - **Parte G**: nelle pagine della privacy non c'è ancora il paragrafo
+    «Live map», e **quello approvato l'8-12 non è più vero**: dice che gli
+    sconosciuti vedono distanza e tempo (tolti con la scelta 18) e non
+    dice che vedono il punto di circa 5 minuti prima (scelta 15), né che
+    vede il punto esatto solo chi seguiva da prima della partenza (scelta
+    16). Va riscritto e riapprovato in cinque lingue. Poi le etichette
+    degli store.
+  - **Parte F** (orologio): nativa, al prossimo taglio; non blocca
+    l'accensione.
+  - E la prova su un telefono vero, il passo 54, l'OTA.
+
 ## Esito
 
 *(a fine task)*

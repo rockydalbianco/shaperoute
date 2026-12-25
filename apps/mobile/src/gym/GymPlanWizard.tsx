@@ -4,6 +4,7 @@ import {
   type GymPlanMode,
   type GymPlanRunner,
   type GymPlanSession,
+  type GymPlanTarget,
   type GymProgram,
   MAX_GYM_PROGRAM_ITEMS as MAX_PROGRAM_ITEMS,
 } from "@shaperoute/shared-types";
@@ -1385,9 +1386,36 @@ export function GymPlanWizard({
     );
   }
 
+  /** The heading of the weeks of a plan toward a target: where they lead. */
+  function targetHeading(target: GymPlanTarget, weeks: number) {
+    const climb = target.climb_m !== undefined;
+    const n = String(weeks);
+    return heading(
+      t("Toward {target}", {
+        target: aimText({
+          kind: climb ? "climb" : "distance",
+          metres: target.climb_m ?? target.distance_m ?? 0,
+        }),
+      }),
+      climb
+        ? t(
+            "{n} weeks. The climb grows by a tenth, every 4th lighter, the last day is the trip.",
+            { n },
+          )
+        : t(
+            "{n} weeks. The long one grows by a tenth, every 4th lighter, the last day is the race.",
+            { n },
+          ),
+    );
+  }
+
   function weeksPage(current: GymProgram) {
     const length = current.weeks;
-    const counted = current.mode === "load" || current.mode === "reps";
+    // Toward a target the weeks climb to it: neither how they change nor how
+    // many is a choice (the user's «sì, nascondili» of 2026-12-25, TASK-704).
+    const target = current.target;
+    const counted =
+      target === undefined && (current.mode === "load" || current.mode === "reps");
     // Without the gym: no kg, the reps and seconds grow (TASK-461 A2).
     const gym = hasGym(current);
     const lighterLast =
@@ -1407,7 +1435,9 @@ export function GymPlanWizard({
               });
     return (
       <>
-        {heading(t("How do the weeks change?"), lead)}
+        {target === undefined
+          ? heading(t("How do the weeks change?"), lead)
+          : targetHeading(target, length)}
         <View style={styles.card}>
           <View style={styles.bars}>
             {Array.from({ length }, (_, i) => i + 1).map((number) => (
@@ -1452,7 +1482,7 @@ export function GymPlanWizard({
               : t("Touch a week to change it.")}
           </Text>
         </View>
-        {(gym ? MODES : BODY_MODES).map((one) => {
+        {(target !== undefined ? [] : gym ? MODES : BODY_MODES).map((one) => {
           const on = one.mode === current.mode;
           return (
             <Pressable

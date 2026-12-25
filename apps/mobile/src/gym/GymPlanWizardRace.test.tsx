@@ -147,3 +147,43 @@ test("the race gone by: only the first day it has", async () => {
   expect(offered).toEqual(["2026-12-28"]);
   expect(program).toEqual(KEPT.program);
 });
+
+test("«Weeks» of a race: neither the mode nor how many; a week by hand still", async () => {
+  onDay(2026, 12, 25);
+  const onSave = jest.fn();
+  await render(
+    <GymPlanWizard plan={KEPT} startAt="weeks" onSave={onSave} onClose={() => {}} />,
+  );
+  expect(screen.getByText(/^Toward 21[.,]1 km$/)).toBeOnTheScreen();
+  expect(
+    screen.getByText(/^14 weeks\. .* the last day is the race\.$/),
+  ).toBeOnTheScreen();
+  expect(screen.queryByText("How do the weeks change?")).toBeNull();
+  expect(screen.queryAllByTestId(/^wizard-mode-/)).toHaveLength(0);
+  expect(screen.queryAllByTestId(/^wizard-weeks-/)).toHaveLength(0);
+
+  // The third week's long run, a step more by hand.
+  await press("wizard-week-3");
+  await press("wizard-tab-2");
+  await press("run-more");
+  await press("wizard-next");
+  await press("wizard-next");
+  await press("wizard-next");
+  const { program } = onSave.mock.calls[0][0] as WizardDraft;
+  expect(program).toMatchObject({ weeks: 14, target: KEPT.program?.target });
+  expect(program.custom.map((one) => one.week)).toEqual([3]);
+  expect(program.sessions).toEqual(KEPT.program?.sessions);
+});
+
+test("«Weeks» of a plan without a target: the mode and how many, as before", async () => {
+  onDay(2026, 12, 25);
+  const { target: _target, ...cycle } = KEPT.program as GymProgram;
+  const plan = { ...KEPT, program: { ...cycle, weeks: 8 } };
+  await render(
+    <GymPlanWizard plan={plan} startAt="weeks" onSave={() => {}} onClose={() => {}} />,
+  );
+  expect(screen.getByText("How do the weeks change?")).toBeOnTheScreen();
+  expect(screen.getAllByTestId(/^wizard-mode-/)).toHaveLength(4);
+  await press("wizard-weeks-4");
+  expect(screen.getByTestId("wizard-weeks-4")).toBeChecked();
+});

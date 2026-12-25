@@ -25,6 +25,8 @@ dell'utente, una pubblicazione alla volta, dal Coordinatore (`AGENTI.md`).
 
 ## Prossimo passo
 
+**TASK-624** (misure del corpo, chiuso): uscito con l'OTA 49 (2026-12-25);
+resta la prova dell'utente sul telefono coi passi in `tasks/TASK-624.md`, «Esito».
 **TASK-600 D** (piani a forme): l'utente prova la bozza #2251 coi passi in
 `tasks/TASK-600.md` e dice sì al Coordinatore.
 **TASK-622** (tramonto, chiuso): resta l'OTA col sì dell'utente, poi la
@@ -127,11 +129,6 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   Prossimo: A (server, `outing_weather.py`, senza migrazione), poi B (app,
   spenta) dopo 610 B2 e 612 B, P al turno privacy. File: — ·
   `tasks/TASK-616.md`
-- **TASK-624 — Le misure del corpo accanto al peso** · ADR-0397,
-  precisazione 12; parte 0 chiusa il 2026-12-18: cinque misure, cm o in,
-  nella pagina del peso, solo sul telefono e dell'account; testi e privacy
-  approvati. A in `main` (#2369); B pronta (#2374), spenta. Prossimo: C
-  (privacy, foto approvate dall'utente, accensione). File: `nutrition/Measure*` (#2374) · `tasks/TASK-624.md`
 - **TASK-674 — Le misure del corpo una volta al mese** · ADR-0397,
   precisazione 17; allarga 624; parte 0 chiusa il 2026-12-23: notifica il
   1° del mese e scheda nel diario, peso e altezza nel modulo, tabella per

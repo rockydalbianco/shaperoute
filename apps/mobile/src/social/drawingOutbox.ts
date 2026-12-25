@@ -187,7 +187,8 @@ type Options = { fetchFn?: typeof fetch; key?: string | null };
  * drawing stays published. A run too short to publish keeps the rest of its
  * choice, for its owner only (ADR-0159, point 4). "session_ended" when the
  * token opens no session any more. A round in which the API took a drawing
- * others see is told once, at its end (`onDrawingsPublished`).
+ * others see is told once, at its end (`onDrawingsPublished`); one left in the
+ * file for its photos is not told again until they have gone.
  */
 export async function sendWaitingDrawings(
   baseUrl: string,
@@ -204,6 +205,11 @@ export async function sendWaitingDrawings(
   }
   return round;
 }
+
+/** The choice the API took and a round could not finish: its photos, their
+ * order or its entry wait (TASK-679). Each return to the app sends it again,
+ * and that alone changes nothing others see. */
+let unfinished: DrawingWaiting | null = null;
 
 /** The round; `onSeen` for each drawing others see that the API took. */
 async function sendRound(
@@ -222,7 +228,12 @@ async function sendRound(
       break;
     }
     if (outcome.kind === "ok") {
-      if (isSeen(choice.visibility)) {
+      const again =
+        unfinished !== null &&
+        sameRun(unfinished, owner, choice.key) &&
+        sameChoice(unfinished, choice);
+      unfinished = choice;
+      if (isSeen(choice.visibility) && !again) {
         onSeen();
       }
       // A planned live that was to become this post (TASK-468 part B2b2).
@@ -266,6 +277,11 @@ async function sendRound(
       }
       if (entry.kind === "waits") {
         break;
+      }
+      unfinished = null;
+      if (again) {
+        // What it waited for is there too now.
+        onSeen();
       }
     } else if (
       outcome.kind === "api_error" &&

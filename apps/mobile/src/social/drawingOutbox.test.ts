@@ -342,6 +342,28 @@ describe("«Feed» is told of what others see now (TASK-679)", () => {
     expect(publishedSince(nextTurn())).toBe(false);
   });
 
+  test("of one whose photo does not go, once; then when it has gone", async () => {
+    keepForDrawing({ ...HEART, key: "c" });
+    keepPhoto(1, "c", 1, "AAAA");
+    // Each return to the app sends the choice again, before its photo.
+    for (let round = 0; round < 3; round += 1) {
+      const stuck = answers(
+        { status: 200, body: myDrawing },
+        new TypeError("Network request failed"),
+      );
+      await sendWaitingDrawings(URL, TOKEN, 1, options(stuck));
+      expect(stuck).toHaveBeenCalledTimes(2);
+      expect(told).toHaveBeenCalledTimes(1);
+    }
+    const through = answers(
+      { status: 200, body: myDrawing },
+      { status: 200, body: myDrawing },
+    );
+    await sendWaitingDrawings(URL, TOKEN, 1, options(through));
+    expect(loadDrawingOutbox()).toEqual([]);
+    expect(told).toHaveBeenCalledTimes(2);
+  });
+
   test("not of one its owner keeps, or the API does not take", async () => {
     const before = nextTurn();
     keepForDrawing({ ...HEART, visibility: "only_me" });

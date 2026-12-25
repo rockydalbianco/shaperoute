@@ -29,7 +29,10 @@ Of a private message (TASK-319) the email holds that message only, never
 the rest of its conversation. A message with a photo, a video or a drawing (TASK-333)
 says so, and the page of the link shows it: the file comes from the same
 address, `?t=…&part=media`, so whoever runs MuW needs no account; «Hide»
-hides the attachment with its message.
+hides the attachment with its message. Of an invitation (TASK-592 part E4)
+the email holds the outing's own words, and «Hide» hides the outing with its
+message: hidden alone, the message would leave it in the Feed of who was
+invited.
 Of a member's recipe posted (TASK-564, recipe_posts.py), which has no title
 and no description, the email holds what its author wrote: the name, the
 ingredients and the steps (recipe_lines).
@@ -292,8 +295,12 @@ def _comment(conn: Connection[DictRow], target: UUID) -> DictRow | None:
 def _message(conn: Connection[DictRow], target: UUID) -> DictRow | None:
     return conn.execute(
         "SELECT m.text, m.hidden_at, m.attachment, m.drawing_card, m.post_id,"
+        " m.live_share_id, m.group_run_id, g.title AS outing_title,"
+        " g.destination AS outing_destination, g.meeting_note AS outing_note,"
+        " g.description AS outing_description,"
         " mm.duration_ms, mm.stored, u.username, u.public_id FROM messages m"
         " JOIN users u ON u.id = m.sender_id"
+        " LEFT JOIN group_runs g ON g.id = m.group_run_id"
         " LEFT JOIN message_media mm ON mm.message_id = m.id WHERE m.id = %s",
         (target,),
     ).fetchone()
@@ -392,7 +399,30 @@ def attachment_lines(row: DictRow) -> tuple[str, ...]:
         post_id = row["post_id"]
         which = "deleted since" if post_id is None else f"drawing {post_id}"
         return (f"With a post attached ({which}): the message holds nothing of it.",)
+    if kind == "live":
+        # A pointer too (TASK-592): a live ends, and is not kept here.
+        return (
+            f"With a live attached ({row['live_share_id']}): the message holds"
+            " nothing of it.",
+        )
+    if kind == "outing":
+        return outing_lines(row)
     return ()
+
+
+def outing_lines(row: DictRow) -> tuple[str, ...]:
+    """The outing of an invitation (TASK-592 part E4): every word of it that
+    who invites wrote, as for a group run reported on its own."""
+    if row["outing_title"] is None:
+        return (f"With an outing attached ({row['group_run_id']}), deleted since.",)
+    return (
+        f"With an invitation to the outing {row['group_run_id']}",
+        f"Title: {row['outing_title']}",
+        f"Destination: {row['outing_destination'] or '(none)'}",
+        f"Where exactly: {row['outing_note'] or '(none)'}",
+        f"Notes: {row['outing_description'] or '(none)'}",
+        "Hiding hides the outing too, from everyone but its organiser.",
+    )
 
 
 def _user(conn: Connection[DictRow], target: UUID) -> DictRow | None:
@@ -416,6 +446,7 @@ def _group(conn: Connection[DictRow], target: UUID) -> DictRow | None:
     """A group (TASK-495) and its admin, who it is reported of."""
     return conn.execute(
         "SELECT g.name, g.description, g.city, g.access, g.hidden_at,"
+        " g.join_question,"
         " ph.group_id IS NOT NULL AS has_photo, u.username, u.public_id"
         " FROM groups g JOIN group_members gm ON gm.group_id = g.id"
         " AND gm.role = 'admin' JOIN users u ON u.id = gm.user_id"
@@ -472,6 +503,9 @@ def reported(conn: Connection[DictRow], report_id: UUID) -> Reported | None:
                 f"Description: {row['description'] or '(none)'}",
                 f"City: {row['city']}",
                 f"Way in: {row['access']}",
+                # The question for who asks to join (TASK-656): «Report» is
+                # what catches one that asks for personal details.
+                f"Join question: {row['join_question'] or '(none)'}",
                 f"Photo: {'yes' if row['has_photo'] else 'none'}",
                 "The admin is who it is reported of.",
             )
@@ -562,7 +596,8 @@ Outcome = Literal["done", "used", "gone"]
 
 def apply(conn: Connection[DictRow], link: Link, now: datetime) -> Outcome:
     """The link's action, once: "used" when its nonce was, "gone" when the
-    thing is no longer there. In the caller's transaction."""
+    thing is no longer there. In the caller's transaction. A message with an
+    invitation takes its outing along."""
     used = conn.execute(
         "INSERT INTO report_links_used (nonce, used_at) VALUES (%s, %s)"
         " ON CONFLICT (nonce) DO NOTHING RETURNING nonce",
@@ -572,6 +607,15 @@ def apply(conn: Connection[DictRow], link: Link, now: datetime) -> Outcome:
         return "used"
     table, column = TABLE_OF[link.kind]
     hidden_at = now if link.action == "hide" else None
+    if link.kind == "message":
+        # Before the message, whose own hour says whether it was this link's
+        # pair that hid the outing: one hidden by a report of its own stays so.
+        conn.execute(
+            "UPDATE group_runs g SET hidden_at = %s FROM messages m"
+            " WHERE m.id = %s AND g.id = m.group_run_id"
+            " AND g.hidden_at IS NOT DISTINCT FROM m.hidden_at",
+            (hidden_at, link.target),
+        )
     row = conn.execute(
         f"UPDATE {table} SET hidden_at = %s WHERE {column} = %s RETURNING 1",
         (hidden_at, link.target),
@@ -701,7 +745,8 @@ def drawing_svg(points: list[list[float]]) -> str:
 
 def shown_html(row: DictRow | None, token: str) -> str:
     """The attachment of a reported message on the page of its link: the
-    photo, the video, or the drawing's line; empty without one."""
+    photo, the video, the drawing's line, or the outing's words; empty
+    without one, and for what is only a pointer."""
     if row is None or row["attachment"] is None:
         return ""
     source = escape(f"{LINK_PATH}?t={token}&part=media")
@@ -717,10 +762,13 @@ def shown_html(row: DictRow | None, token: str) -> str:
             f'<p><video src="{source}" controls playsinline preload="metadata"'
             ' style="max-width:100%"></video></p>'
         )
-    if row["attachment"] == "post":
-        # Nothing of the post is in the message (TASK-455): nothing to show.
-        return ""
+    if row["attachment"] == "outing":
+        return "".join(f"<p>{escape(line)}</p>" for line in outing_lines(row))
     card = row["drawing_card"]
+    if card is None:
+        # Nothing of a post (TASK-455) or of a live (TASK-592) is in the
+        # message: nothing to show.
+        return ""
     return (
         f"<p>{escape(_drawing_name(card))},"
         f" {card['distance_m'] / 1000:.1f} km</p>"

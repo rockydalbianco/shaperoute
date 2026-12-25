@@ -14,6 +14,7 @@ import type { BasketUnderWay } from "./basketState";
 import type { CourtIndoor } from "./courtIndoor";
 import { INDOORS } from "./MatchStart";
 import { useRunAwake } from "../navigation/useRunAwake";
+import { BasketPlay } from "./play/BasketPlay";
 import { courtPlayOn } from "./play/courtPlayOn";
 import { PlayFrame } from "./play/PlayFrame";
 import { TennisPlay } from "./play/TennisPlay";
@@ -46,8 +47,8 @@ export function CourtIndoorScreen({
   const { match } = indoor;
   const fromMs = firstWhistleOf(match);
   const colour = color.accent;
-  // Tennis and padel on the playing screen (part N1), the phone awake.
-  const play = courtPlayOn() && match.sport !== "basketball";
+  // On the playing screen (part N), the phone awake.
+  const play = courtPlayOn();
   useRunAwake(play);
   if (play) {
     return (
@@ -62,14 +63,27 @@ export function CourtIndoorScreen({
           </View>
         }
       >
-        <TennisPlay
-          match={match}
-          update={(change) =>
-            changeCourtIndoor((before) =>
-              before.sport === "basketball" ? before : change(before as TennisUnderWay),
-            )
-          }
-        />
+        {match.sport === "basketball" ? (
+          <BasketPlay
+            match={match}
+            update={(change) =>
+              changeCourtIndoor((before) =>
+                before.sport === "basketball" ? change(before) : before,
+              )
+            }
+          />
+        ) : (
+          <TennisPlay
+            match={match}
+            update={(change) =>
+              changeCourtIndoor((before) =>
+                before.sport === "basketball"
+                  ? before
+                  : change(before as TennisUnderWay),
+              )
+            }
+          />
+        )}
       </PlayFrame>
     );
   }

@@ -180,6 +180,42 @@ test("the statistics and the balance of the same weeks", async () => {
   expect(screen.getByTestId("weight-balance")).toHaveTextContent(/· Weight −2\.8 kg$/);
 });
 
+describe("the day over the latest weight (TASK-682)", () => {
+  test.each([
+    ["today's", "2026-11-27", "Today"],
+    ["yesterday's", "2026-11-26", "26 Nov"],
+    ["of ten days ago", "2026-11-17", "17 Nov"],
+  ])("a weigh-in %s", async (_when, day, said) => {
+    saveWeighIns({
+      ...NO_WEIGH_INS,
+      entries: [
+        { day: "2026-09-04", kg: 82.4 },
+        { day, kg: 79.6 },
+      ],
+    });
+    await page();
+    expect(screen.getByTestId("weight-day")).toHaveTextContent(said);
+    expect(screen.getByTestId("weight-big")).toHaveTextContent("79.6 kg");
+    expect(screen.getByLabelText(`${said}, 79.6 kg`)).toBeOnTheScreen();
+  });
+
+  test("midnight goes by with the page open: it was yesterday's", async () => {
+    saveWeighIns({ ...NO_WEIGH_INS, entries: TWELVE_WEEKS });
+    const view = await page();
+    expect(screen.getByTestId("weight-day")).toHaveTextContent("Today");
+    await view.rerender(
+      <WeightPage
+        visible
+        today="2026-11-28"
+        now={new Date(2026, 10, 28, 0, 1)}
+        onClose={() => {}}
+      />,
+    );
+    expect(screen.getByTestId("weight-day")).toHaveTextContent("27 Nov");
+    expect(screen.queryByLabelText("Today, 79.6 kg")).toBeNull();
+  });
+});
+
 test("a weigh-in can be changed, and taken away without changing the body", async () => {
   saveBody(ADULT);
   saveWeighIns({ ...NO_WEIGH_INS, entries: TWELVE_WEEKS });

@@ -4,14 +4,15 @@
 > ultimo da aggiornare. Deve restare corto: lo storico è in `docs/archive/`
 > (si cerca con grep, non si legge intero).
 
-**Ultimo aggiornamento**: 2026-12-08 (lotto dei documenti dal 2026-12-05: voci dei task chiusi fuori, righe in `archive/COMPLETATI.md`) · **Fase corrente**: 5 — Sport e piattaforme
+**Ultimo aggiornamento**: 2026-12-25 (lotto dei documenti dal 2026-12-23: voci dei task chiusi fuori, righe in `archive/COMPLETATI.md`) · **Fase corrente**: 5 — Sport e piattaforme
 
 ---
 
 ## In una riga
 
 MuW è sull'App Store (la 1.2.2 con l'app per Apple Watch, dal 2026-12-06;
-OTA di produzione fino al 39, server al passo 47) e in preparazione su
+OTA di produzione fino al 49, del 2026-12-25 da `d62ca915`: i cinque sport
+di campo accesi per tutti; server al passo 53) e in preparazione su
 Google Play (TASK-294).
 L'API gira sul server Hetzner (`api.getmuw.app`) con PostgreSQL; il sito è
 `getmuw.app`. L'app disegna forme, parole, foto e disegni a mano come
@@ -88,6 +89,11 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   testi e privacy approvati. Prossimo: A (server, migrazione 0133, modulo
   nuovo + aggancio a `groups.py`) al via del Coordinatore, dopo #2420, 626
   B, 632 e 641. File: — · `tasks/TASK-656.md`
+- **TASK-690 — «I miei piani» più intuitivo e tasti di vetro in
+  registrazione** · ADR-0441 per l'aspetto; A (palestra) nella bozza #2491,
+  spenta: restano foto e sì dell'utente. B (corsa) dopo #1798; C (piani)
+  parte 0 da aprire. File: `gym/WorkoutScreen.tsx`, `RestPanel.tsx`,
+  `SetFields.tsx`, `screens/HoldButton.tsx` (#2491) · `tasks/TASK-690.md`
 - **TASK-667 — La pagina Live col video esterno, i dati e la chat** ·
   ADR-0486; parte 0 chiusa il 2026-12-22 (video su YouTube/Twitch dentro la
   pagina Live, chat solo da chi ti segue, video solo con la conferma 18+).
@@ -127,11 +133,6 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   Prossimo: A (server, `outing_weather.py`, senza migrazione), poi B (app,
   spenta) dopo 610 B2 e 612 B, P al turno privacy. File: — ·
   `tasks/TASK-616.md`
-- **TASK-624 — Le misure del corpo accanto al peso** · ADR-0397,
-  precisazione 12; parte 0 chiusa il 2026-12-18: cinque misure, cm o in,
-  nella pagina del peso, solo sul telefono e dell'account; testi e privacy
-  approvati. A in `main` (#2369); B pronta (#2374), spenta. Prossimo: C
-  (privacy, foto approvate dall'utente, accensione). File: `nutrition/Measure*` (#2374) · `tasks/TASK-624.md`
 - **TASK-674 — Le misure del corpo una volta al mese** · ADR-0397,
   precisazione 17; allarga 624; parte 0 chiusa il 2026-12-23: notifica il
   1° del mese e scheda nel diario, peso e altezza nel modulo, tabella per
@@ -160,14 +161,15 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   Prossimo: foto al turno del simulatore, poi C col sì dell'utente.
   File: — · `tasks/TASK-645.md`
 - **TASK-655 — Il libretto di volo: il mio obiettivo dell'anno** ·
-  precisazione di ADR-0388; parte 0 chiusa il 2026-12-23 (cinque risposte,
-  testi approvati): ore e/o voli del pilota, barra nella pagina e sulla
-  scheda; solo telefono, per account; mai promemoria. Prossimo: A (file
-  nuovi); B dopo 645 B e 659 B. File: — · `tasks/TASK-655.md`
+  precisazione di ADR-0388; ore e/o voli del pilota, barra nella pagina e
+  sulla scheda, solo telefono. A (#2459) e B (#2484) in `main`, spente.
+  Prossimo: foto (turno con 659), poi C (accensione) col sì dell'utente e
+  l'OTA. File: — · `tasks/TASK-655.md`
 - **TASK-659 — La nota del volo** · precisazione di ADR-0388; parte 0
   chiusa il 2026-12-23 (quattro risposte, testi approvati): 280 caratteri
   a fine volo e in «My activities», ottava colonna del CSV; solo telefono,
-  per account, mai nel post. Prossimo: A; B dopo 645 B.
+  per account, mai nel post. A, B e la riga di `phoneOwners` in `main`
+  (#2455, #2466, #2481), spente. Prossimo: foto col 655 B, poi C.
   File: — · `tasks/TASK-659.md`
 - **TASK-600 — I piani a forme** · ADR-0466; 0, A, B, C in `main`, A sul
   server (passo 49). D (interruttore acceso + nota alla prima apertura) in
@@ -334,6 +336,16 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   (solo app, senza interruttore); resta la foto al simulatore per l'utente,
   poi «pronta». File: `ActivityRow.tsx`, `ActivitiesList.tsx`,
   `feed/PastActivityPost.tsx`, `search/` (card, griglia, inizio) · `tasks/TASK-670.md`
+- **TASK-673 — «My cycle»** (gravidanza = TASK-686, bambino = TASK-691) ·
+  ADR-0491, nessuna migrazione; parte 0 chiusa il 2026-12-23: dati solo sul
+  telefono e fuori dal backup, 59 testi e privacy approvati, lista A1–A6
+  approvata. In corso A1 (registro e stime, spenta); esce con la build
+  nativa dopo la 1.3.0. File: — · `tasks/TASK-673.md`
+- **TASK-676 — Pilates come sport a sé** · ADR-0492; parte 0 chiusa il
+  2026-12-23: tappetino e quattro attrezzi, 27 esercizi, 10 sessioni. P (la
+  prova del disegno, tre figure) in `main` (#2493), nessuna schermata la apre.
+  Poi A–E; prima dell'accensione la prova su un Android vero e il sì
+  dell'utente. File: — · `tasks/TASK-676.md`
 
 In attesa (Fermo — in attesa nel task file, nessun file occupato; si
 riprendono col sì dell'utente). Aspettano la società o servizi esterni:
@@ -347,6 +359,14 @@ profilo, 345 calorie e battito nel Feed, 348 B–D il compositore del post,
 384 «MuW Style», 427. Fino
 all'inverno: 415 B2, C, D lo scialpinismo (la prova sulla neve è in
 `docs/PROVE-SUL-CAMPO.md`).
+- **TASK-687 — Segnaposti in canoa e paddle** · ADR-0497; parte 0 chiusa
+  il 2026-12-23: bozzetto e testi approvati dall'utente. Codice dopo
+  i cinque sport e la build 1.3.0, al via del Coordinatore. File: — ·
+  `tasks/TASK-687.md`
+- **TASK-688 — Uscite in canoa e paddle più belle** · ADR-0498; parte 0
+  chiusa il 2026-12-25: ordine A–E, bozzetto e testi di A («Torna a riva»)
+  approvati. Prossimo: A, solo JS e spenta, dopo TASK-687, al via del
+  Coordinatore. File: — · `tasks/TASK-688.md`
 
 ## Bloccato
 

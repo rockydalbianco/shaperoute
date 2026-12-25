@@ -1,8 +1,9 @@
 # TASK-647 — «On training days»: un secondo obiettivo calorico, scritto dall'utente
 
-**Stato**: In corso · parte 0 chiusa il 2026-12-22; A in `main`
-(#2417, c7e0f2f5); B = #2441 (spenta); prossimo: foto dal simulatore
-(turno del Coordinatore) e il sì dell'utente per C
+**Stato**: In corso · parte 0 chiusa il 2026-12-22; A (#2417, c7e0f2f5)
+e B (#2441, e8675b3b) in `main`, spente; prossimo: C in una sessione
+nuova da questo file, al «tocca a te» del Coordinatore (foto dal
+simulatore, poi il sì dell'utente)
 **Fase**: 5 · **Branch**: `docs/TASK-647-part-0` (spinto senza PR, nel
 lotto del Coordinatore); il codice in `feat/TASK-647-a-training-day-target` e
 `feat/TASK-647-b-diary-day`
@@ -171,7 +172,7 @@ apps/mobile/src/i18n/{it,de,fr,es}.ts              (i 6 testi, nel turno i18n de
 
 ### B — la riga del giorno e il tocco nel diario (una PR, spenta)
 
-**PR #2441** (2026-12-22, «pronta» al Coordinatore): solo
+**Fatta**: #2441, in `main` il 2026-12-22 (e8675b3b): solo
 `nutrition/DiaryView.tsx` e il test nuovo `DiaryView.trainingDay.test.tsx`
 (`DiaryView.test.tsx` non toccato). La riga dell'obiettivo del giorno,
 «Left» e l'anello con quel numero, il tocco «Mark as …»; il foglio salva

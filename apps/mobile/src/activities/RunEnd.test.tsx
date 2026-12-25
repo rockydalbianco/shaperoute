@@ -49,6 +49,6 @@ test("a full phone of runs waiting for a connection says they go first", async (
 test("a phone that is not full could not write the file", async () => {
   const alert = await save({ full: false, waiting: 3 });
   expect(alert).toHaveTextContent(
-    "This run could not be kept on the phone. Try again.",
+    "This activity could not be kept on the phone. Try again.",
   );
 });

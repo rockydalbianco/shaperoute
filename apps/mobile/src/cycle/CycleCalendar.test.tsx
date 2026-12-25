@@ -113,7 +113,7 @@ test("the fertile days show only where their switch is on, and the ovulation kee
   ).toBeOnTheScreen();
 });
 
-test.each([
+test.each<[string, CycleLog, string]>([
   [
     "cycles too different",
     starts("2026-01-01", "2026-01-25", "2026-03-01"),

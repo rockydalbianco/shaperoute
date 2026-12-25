@@ -296,6 +296,53 @@ badge e totali del profilo (che partono dalle corse).
   Coordinatore; finché l'app non manda niente (parte D, spenta) le rotte
   restano inusate.
 
+## Parte D — come si costruisce (2026-12-23, deciso dall'agente su delega)
+
+L'utente: «vai avanti con la parte D» (2026-12-23). Ramo
+`feat/TASK-634-d-prevention-post-app` da main (worktree
+`/Volumes/T9/Progetti/tmp/task634/d`), PR in bozza, tutto dietro
+`PREVENTION_ON = false`. Il contratto sta in #2421: la CI della parte D
+gira solo dopo «#2421 in main» e un merge.
+
+Modello: il post della routine di stretching (`api/routinePosts.ts`,
+`feed/RoutinePostFlow.tsx`: il post si tiene sul telefono e parte quando
+c'è rete) e i ganci della ricetta nel Feed (TASK-564 C2).
+
+- **Fine routine** (`prevention/PreventionDone.tsx`, nuovo): quando la
+  routine è finita, titolo P1 «Routine done», riga zona · minuti,
+  interruttore «Post to Feed» **acceso di partenza**, P2 sotto, «Done».
+  Con l'interruttore spento non parte niente e resta «Fatta oggi» sul
+  telefono, come nella parte B.
+- **Quando si offre il post**: solo se **tutti** gli esercizi della
+  routine sono stati tenuti fino in fondo. `StretchDone` dice quanti, non
+  quali: con uno «Skip» non si sa cosa scrivere nel post, e il post
+  direbbe esercizi non fatti. Con uno «Skip» la routine conta per «Fatta N
+  giorni fa» ma non si pubblica.
+- **Dato mandato**: zona, minuti (tempo vero meno le pause, arrotondato,
+  1–60), chiavi dei sei esercizi nell'ordine. Visibilità: quella dei post
+  dell'utente; con «Solo io» non pubblica (l'interruttore non si mostra).
+- **Senza rete o senza account**: il post aspetta sul telefono e parte
+  alla prima occasione (file di proprietà dell'account →
+  `account/phoneOwners.ts`, a turno); nessun testo nuovo: gli errori usano
+  le frasi che ci sono già.
+- **Nel Feed, nel profilo, in un messaggio**: tessera
+  `feed/PreventionPost.tsx` con la riga P3 e l'elenco degli esercizi coi
+  nomi già tradotti; una chiave che l'app non conosce si salta senza
+  cadere (nota 1 della revisione di C), con la sua prova.
+- **Lettura**: `prevention` in `api/reads.ts` e in `this_app` di
+  `fixtures/reads.json`.
+- **Privacy**: P4 in `about/content/{en,it,de,fr,es}.ts` e sul sito, a
+  «privacy tuo».
+- **Testi**: solo P1, P2, P3 (approvati il 2026-12-21 nelle cinque
+  lingue); blocco i18n dopo `// end of TASK-634 B`.
+- **File esistenti da toccare (a turno, chiesti al Coordinatore)**:
+  `feed/FeedPost.tsx`, `social/DrawingCard.tsx`, `social/DrawingsGrid.tsx`,
+  `messages/messagePost.ts`, `api/reads.ts`, `fixtures/reads.json`,
+  `account/phoneOwners.ts`, `prevention/PreventionPage.tsx`, le quattro
+  tabelle i18n, le cinque pagine della privacy.
+- **Non in D**: limite di frequenza sul PUT (come routine e ricette, non
+  c'è); le figure (stile unico, TASK-677); l'accensione (parte E).
+
 ## Criteri di accettazione (parte 0)
 
 - [x] D6 e D7 hanno la risposta dell'utente scritta in tabella.
@@ -329,6 +376,48 @@ stessi file; le due rotazioni della spalla restano di TASK-634.
 
 ## Dove si riparte
 
+**Stato al 2026-12-25 (sessione archiviata; si riparte da qui in una
+sessione nuova, quando il Coordinatore scrive il turno).** Tutto spento.
+
+| Pezzo | PR / ramo | Testa | Stato |
+|---|---|---|---|
+| A palestra (rotazioni) | #2403 | 81a7ee72 | CI verde, «pronta»; entra subito prima del passo 54 |
+| B sezione | #2407 | in main | spenta |
+| C server | #2421 (bozza) | bf8c565a | CI verde; in conflitto con main: **non unire main fino a «tocca a te»** |
+| D post nell'app | #2490 (bozza) | 39d8edd0 | CI verde; sopra #2421 |
+| Privacy P4 | #2494 | in main | sul sito alla prossima copia del Coordinatore |
+| E accensione | #2495 (bozza) | 4017cbfc | CI verde; ultima della catena, cinque caselle nel corpo |
+| Copia per le foto | `local/TASK-634-shots` (solo locale, mai spinta) | 6a75c5d5 | worktree `/Volumes/T9/Progetti/tmp/task634/shots` = #2495 + #2403 |
+
+Passi che restano, nell'ordine:
+1. **«tocca a te» per #2421 e #2403** (subito prima del passo 54): un merge
+   di main in #2421 — conflitto atteso in
+   `apps/mobile/src/api/fixtureContract.test.ts` («my-prevention-post»
+   resta nell'elenco in #2421; #2468 ha aggiunto tre nomi allo stesso
+   elenco) e forse `tests/test_reads.py` — prove toccate, «#2421 pronta
+   <sha>». Passo 54 sul server (migrazione 0131) = sì dell'utente nella
+   sessione del Coordinatore. Poi i documenti di C (`API.md`,
+   `DATABASE.md`, precisazione ad ADR-0481).
+2. **#2490 dopo «#2421 in main»**: un merge di main; in quel merge
+   nascondere «Share» sul post di «Prevenzione» in
+   `feed/PostActions.tsx`, **in base alla sorgente del post**, con la sua
+   prova (file approvato dal Coordinatore; la bozza #2347 tocca lo stesso
+   file e unirà lei dopo). In #2421 `my-prevention-post` è in
+   `NOT_READ_BY_THE_APP`, in #2490 ne esce. Poi «#2490 pronta <sha>».
+3. **«simulatore tuo»** (in coda dopo 676 P, golf e 690 A): foto sulla
+   copia locale, con l'API propria sulla propria porta — routine intera
+   («Routine done» con l'interruttore), routine con uno «Skip» (nessuna
+   schermata finale, zona «Fatta oggi»), il post nel Feed, una con testo
+   grande; chiaro e scuro. Foto all'utente.
+4. **Sì dell'utente all'accensione** → un merge di main in #2495, caselle
+   spuntate, «#2495 pronta <sha>»; OTA col suo sì nella sessione del
+   Coordinatore; prova sul telefono.
+5. Dopo: figure nello stile unico (TASK-677) con una PR di solo disegno;
+   il ramo `feat/TASK-634-figure-full` (97a77fab) resta come materiale.
+   Idea non decisa: sorgente `prevention` nel contratto dei messaggi.
+6. Chiusura: riga in `docs/archive/COMPLETATI.md`, voce fuori da
+   `STATUS.md`, task file a `Done`.
+
 *(2026-12-23)*
 
 **A**: PR #2403 (`feat/TASK-634-a-shoulder-rotations`), verde a 81a7ee72,
@@ -350,14 +439,26 @@ la riga in «Workouts» e il fondo della pagina con la riga del medico.
 La chiave «Start» del blocco 1 non è usata (esisteva già con un altro
 testo; il riquadro è il pulsante).
 
-**B, stile «pieno» (2026-12-23)**: all'utente lo schizzo delle tre figure
-non è bastato («più belle, non così semplici»); ha scelto lo stile pieno
-(precisazione ad ADR-0485 in `DECISIONS.md`). In locale nel worktree di B,
-non spinto: `stretch/figureBody.tsx` (nuovo) + prova, `Figure.tsx`,
-`FigureFront.tsx`, `StretchScreen.tsx`, `exercises.ts` (`look`), e
-`look: "full"` sui 18 esercizi. Condizioni del Coordinatore: identico senza
-il campo (stretching, yoga, riscaldamento), bordo sul giallo, foto delle
-figure in chiaro e in scuro all'utente prima della «pronta».
+**B, figure — deciso 2026-12-23**: l'utente ha prima scelto qui uno stile
+«pieno» (schizzo 08), poi nella sessione Pilates ha scelto uno **stile
+unico** per palestra, stretching, yoga e «Prevenzione» («Sì, stile unico»,
+riferito dal Coordinatore): TASK-677 / ADR-0493 prende il posto di
+`look: "full"`. Quindi:
+- #2407 entra **com'è, spenta**, con le figure a bastoncino (testa
+  bce822e4: main unito dopo #2419, blocco i18n dopo `// end of TASK-630`,
+  le tre pose a terra ridisegnate). Niente in `stretch/`.
+- Lo stile «pieno» è fuori dalla PR; resta solo nel ramo locale
+  `keep/TASK-634-full-look` (97a77fab), come riferimento per 677.
+- **Movimenti e disegno sono separati**: pose e movimenti stanno in
+  `prevention/posesPrevention.ts` (angoli) ed `exercisesPrevention.ts`;
+  `figureBody.tsx` conteneva solo il disegno (spessori, giallo, sagoma,
+  tappetino) più una regola derivata dai movimenti: «lavora» ciò che il
+  movimento sposta di almeno 14°. Niente da districare.
+- Dopo che 676/677 hanno provato il disegno comune: una PR piccola che
+  cambia solo il disegno delle figure di «Prevenzione»; poi foto
+  all'utente (chiaro e scuro) e accensione col suo sì.
+- La precisazione «ADR-0485 (TASK-634)» in `DECISIONS.md` sul giallo
+  vale solo se lo stile unico la riprende: lo decide ADR-0493.
 
 **C**: PR #2421 in bozza (`feat/TASK-634-c-prevention-posts`, worktree
 `/Volumes/T9/Progetti/tmp/task634/c`, testa bf8c565a con main unito dopo
@@ -368,6 +469,54 @@ schede del feed, profilo, niente link pubblico (53 prove). Poi: «#2421
 pronta <sha>» al verde → il Coordinatore la unisce con #2403 prima del
 passo 54 → docs (`API.md`, `DATABASE.md`, precisazione ad ADR-0481) →
 passo sul server col sì dell'utente.
+
+**D (2026-12-23)**: PR #2490 in bozza
+(`feat/TASK-634-d-prevention-post-app`, worktree
+`/Volumes/T9/Progetti/tmp/task634/d`, testa 207d98a7), costruita sopra la
+punta di #2421 + main: finché #2421 non è in main il diff mostra anche i
+suoi file. Fatto: client e coda sul telefono, «Routine done» con
+l'interruttore acceso di partenza, tessera in Feed / post / griglia del
+profilo, `prevention` in `reads.ts` e `this_app`, tre chiavi i18n.
+`phoneOwners.ts` NON serve (la coda porta il proprietario in ogni voce,
+come quelle di routine e piani). Lasciato fuori: riga nel messaggio (il
+contratto della tessera dei messaggi non ha la sorgente `prevention`),
+privacy P4 (PR sua a «privacy tuo»), limite sul PUT. Poi: dopo «#2421 in
+main» un merge di main → CI → «pronta»; mai vista su un dispositivo.
+
+**Privacy (2026-12-23)**: PR #2494 (`docs/TASK-634-privacy-prevention`,
+905519f7): P4 nelle cinque lingue dopo il paragrafo delle routine di
+stretching, sito rigenerato, data invariata, 23 dicembre. «Pronta» al verde.
+
+**E (2026-12-23)**: l'utente ha scritto «vai avanti con la parte E». PR
+#2495 in bozza (`feat/TASK-634-e-switch-on`, 98f53a99, sopra #2490):
+una riga, `PREVENTION_ON = true`, e le prove. **Ultima della catena**,
+con cinque caselle nel corpo: passo 54 + #2421 e #2403 in main; #2490 in
+main; privacy viva (#2494); foto viste dall'utente (routine intera e con
+uno «Skip», chiaro e scuro); sì dell'utente e OTA. Aperta con l'utente la
+scelta: accendere con le figure di oggi o aspettare lo stile unico (677).
+**Scelta dell'utente (2026-12-23): «Sì, figure di oggi»** — si accende con
+le figure a bastoncino di oggi, senza aspettare 677; il disegno cambia
+quando lo stile unico arriva. Vale per le figure, non è il sì
+all'accensione né all'OTA.
+
+**D, da chiudere prima dell'accensione (Coordinatore, 2026-12-23)**:
+1. *Post di «Prevenzione» mandato in un messaggio.* Oggi: il server
+   (`messages.py`) mette `source` solo per piano, routine e ricetta; per
+   questo post la tessera arriva senza sorgente, senza nome, senza linea:
+   chi lo riceve — app nuova o vecchia — vede una tessera quasi vuota,
+   solo «by {user}», come una corsa senza titolo e senza disegno; aprendola
+   l'app nuova mostra il post giusto, la vecchia no (non lo legge). E in
+   `feed/PostActions.tsx` «Share» oggi si mostra anche su questo post.
+   **Proposta**: in #2490, prima dell'accensione, «Share» non si mostra sul
+   post di «Prevenzione» (una condizione in `PostActions.tsx`, come per i
+   post di sole foto e le notti di sonno; file da chiedere a turno), con la
+   sua prova. Aggiungere la sorgente al contratto dei messaggi è un lavoro
+   di server a parte, solo se l'utente vuole poterlo mandare.
+2. *Chi salta un esercizio.* Oggi con uno «Skip» non compare nessuna
+   schermata «Routine done»: si torna alla pagina, la zona dice «Fatta
+   oggi», niente spiega che manca il post. Va tenuto così (positivo,
+   nessun «non puoi pubblicare»), e mostrato all'utente nelle foto prima
+   dell'accensione: una routine intera e una con uno «Skip».
 
 **D — note dalla revisione di C, da fare lì**: (1) una chiave di esercizio
 che l'app non conosce si disegna senza cadere (nome di riserva), con una

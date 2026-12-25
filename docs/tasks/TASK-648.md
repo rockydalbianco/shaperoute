@@ -215,10 +215,45 @@ Criteri di accettazione:
 - [ ] Interruttore spento: nessuna riga nella pagina.
 - [ ] Test deterministici; guardie di `i18n/` verdi.
 
+**Esito di A** (2026-12-23): #2427 in `main` a 8ed07843, spenta; la
+frase della privacy è #2473 (armata dal Coordinatore). Nel CSV anche il
+«Quick add» di 629: col suo nome, o «Quick add» senza nome, senza grammi.
+
 ### B — Accensione
 
-Foto dal simulatore al turno del Coordinatore, un CSV di prova aperto in
-Numbers, «sì» dell'utente, `DIARY_CSV_ON = true`, OTA del Coordinatore.
+Ordine (Coordinatore, 2026-12-23): foto al simulatore al suo turno (in
+coda dopo i cinque sport e la grafica) → «sì» dell'utente → copia del
+sito col sì dell'utente (la chiede il Coordinatore) → PR di una riga
+`DIARY_CSV_ON = true` → OTA del Coordinatore. **Niente si avvia prima del
+turno.**
+
+**I passi delle foto** (al turno, un solo simulatore, spento dopo):
+
+1. Copia di lavoro da `origin/main` (con #2427 e #2473); solo lì, senza
+   commit, `DIARY_CSV_ON = true` e, per vedere le righe dell'acqua,
+   `WATER_ON = true` (spento in `main`, TASK-611).
+2. Dati di prova scritti dall'app: questa settimana due giorni (avena
+   60 g a colazione, petto di pollo 150 g a cena, un cibo proprio senza
+   macro, un «Quick add» «Pizza out» 850 kcal), tre bicchieri d'acqua,
+   una pesata; la settimana scorsa un giorno.
+3. Le foto, in inglese e poi in italiano:
+   a. «Nutrition», vista «Diary», in fondo: la riga «Send to my
+      dietitian» sopra «How we calculate»;
+   b. vista «My plan»: la riga non c'è;
+   c. il foglio su «This week» (un mercoledì) — e, se si può spostare
+      la data, su «Last week» il lunedì;
+   d. una settimana vuota: la frase e «Send» spento;
+   e. «Send»: il foglio di condivisione di iOS col file
+      `MuW-food-diary-AAAA-MM-GG.csv`;
+   f. il file salvato in «File» e aperto (anteprima o Numbers): colonne,
+      `;` e virgola dei decimali in italiano, acqua, peso, «Quick add».
+4. Controllo: chiuso il foglio, nessun `MuW-food-diary-*.csv` resta nella
+   cache dell'app (`xcrun simctl get_app_container … data`, `Library/Caches`).
+5. Tolte le due modifiche locali, simulatore spento.
+
+All'utente con le foto: la domanda dell'accensione («Accendo «Send to my
+dietitian»?») e il CSV di prova. La frase della privacy è già decisa
+(«Sì, correggi così», #2473).
 
 ## Fuori scope
 

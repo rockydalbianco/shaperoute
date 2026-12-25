@@ -1,8 +1,8 @@
 # TASK-659 — La nota del volo
 
-**Stato**: In corso · parte 0 (soli documenti) chiusa il 2026-12-23:
-quattro risposte dell'utente, testi approvati; prossima A (lista dei file
-al Coordinatore)
+**Stato**: In corso · parte 0 chiusa il 2026-12-23; codice tutto in `main`,
+spento: A (#2455), B (#2466), la riga di `phoneOwners.ts` (#2481); restano
+le foto dal simulatore e C (l'accensione col sì dell'utente)
 **Fase**: 5 · **Branch**: `docs/TASK-659-part-0` (parte 0, senza PR: lo
 unisce il Coordinatore nel lotto dei documenti), poi
 `feat/TASK-659-<parte>-…` per ogni parte
@@ -209,18 +209,20 @@ Codice (lista mandata al Coordinatore prima del codice, dopo la parte 0):
 
 ## Criteri di accettazione
 
-- [ ] Con l'interruttore spento l'app è uguale a prima.
-- [ ] La nota scritta a fine volo, prima di «Save», si ritrova nella
+- [x] Con l'interruttore spento l'app è uguale a prima.
+- [x] La nota scritta a fine volo, prima di «Save», si ritrova nella
       scheda del volo in «My activities» e nel CSV.
-- [ ] La nota sta solo sul telefono, nel file dell'account; un altro
+- [x] La nota sta solo sul telefono, nel file dell'account; un altro
       account non la vede; nessuna richiesta nuova al server; non va nel
       post — provato con un test (condizione a del Coordinatore).
-- [ ] Con almeno una nota, sopra «Export CSV» la riga dice che le note
+- [x] Con almeno una nota, sopra «Export CSV» la riga dice che le note
       sono nel file.
-- [ ] Oltre il limite di caratteri non si scrive; vuota = nessuna nota.
+- [x] Oltre il limite di caratteri non si scrive; vuota = nessuna nota.
 - [ ] Il CSV ha l'ottava colonna; una nota con «;», virgolette, a capo o
-      «=» in testa si apre giusta in un foglio di calcolo.
-- [ ] Test deterministici per il dato, il foglio e il CSV; testi
+      «=» in testa si apre giusta in un foglio di calcolo. *(Le celle sono
+      verificate nei test, `FlightNote.test.tsx`; il file non è ancora
+      stato aperto in Numbers, Sheets o Excel: si prova dopo C.)*
+- [x] Test deterministici per il dato, il foglio e il CSV; testi
       approvati dall'utente nelle cinque lingue.
 
 ## Fuori scope
@@ -229,6 +231,26 @@ Codice (lista mandata al Coordinatore prima del codice, dopo la parte 0):
 - Note per sport diversi dal parapendio.
 - Una lista dei singoli voli nella pagina del libretto.
 - La nota scritta dall'Apple Watch.
+
+## Dove si riparte (2026-12-23)
+
+- Codice in `main`, spento (`FLIGHT_NOTE_ON = false`): A = #2455
+  (c7227106), B = #2466 (303ad5d2), la riga di `flight-notes.json` in
+  `account/phoneOwners.ts` = #2481 (41c3bc97).
+- File in più rispetto alla lista, nuovi: `air/FlightNote.test.tsx` (le
+  prove di B e delle condizioni 1, 2, 4, 5 del Coordinatore). Le funzioni
+  del telefono (`noteTextOf`, `saveNoteOf`, `forgetNoteOf`) stanno in
+  `air/FlightNoteRow.tsx`; il blocco i18n «TASK-659 B» sta subito dopo
+  `// end of TASK-622 A`, come chiesto dal Coordinatore.
+- Prossimo: le foto dal simulatore in **un turno solo con 655 B** (stessa
+  pagina del libretto), dopo i cinque sport e la grafica, al «simulatore
+  tuo» del Coordinatore, con i due interruttori accesi solo nella copia.
+  Foto di 659: la riga vuota e con la nota a fine volo, il foglio col
+  contatore, la scheda in «My activities» con la nota, la pagina del
+  libretto con «Your flight notes are in the file.», il CSV aperto.
+- Poi le foto all'utente; C = `FLIGHT_NOTE_ON = true` col sì dell'utente;
+  l'OTA col suo sì dato al Coordinatore; la prova sul telefono (aprire il
+  CSV in Numbers).
 
 ## Esito
 

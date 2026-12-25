@@ -1122,7 +1122,8 @@ Migrazione `0139_live_share_videos.sql` (TASK-667 parte B1, ADR-0486,
   ha la live). **Mai il link incollato, mai video**: un `CHECK` accetta
   solo un id della forma giusta per la piattaforma. `platform` e
   `video_id` vuoti insieme sono la riga che resta quando chi ha la live
-  toglie un video nascosto: così uno aggiunto dopo resta nascosto.
+  toglie il video: così «Hide» di una segnalazione, premuto prima o dopo,
+  vale anche per il video aggiunto di nuovo.
   Nessuna posizione, nessuna colonna su `users`.
 - **`reports_kind_check`** prende `live_video` (`NOT VALID`, come dalla
   0100 in poi): `target_id` è l'id della live.
@@ -1133,7 +1134,9 @@ Migrazione `0139_live_share_videos.sql` (TASK-667 parte B1, ADR-0486,
   `test_live_videos.py`).
 - **Le copie notturne**: i dati restano fuori (`deploy/backup.sh`,
   `--exclude-table-data`), come quelli di `live_shares` a cui puntano; un
-  test legge la riga dello script.
+  test legge la riga dello script. Sul server lo script è montato e il suo
+  giro resta in memoria: dopo il pull serve `docker compose restart
+  backup`.
 
 Migrazione `0123_safety_consents.sql` (TASK-597 parte A4, ADR-0463; il
 numero è del Coordinatore): solo aggiunte. `safety_contacts.accepted_at`

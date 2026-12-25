@@ -1209,10 +1209,22 @@ delega dell'utente)** — come il server tiene il video di una live:
   riga va via con la live.
 - **Segnalazione per id della live** (`live_video`), solo da chi può
   aprirla. **Nascosto resta nascosto**: cambiare il video non lo
-  rimostra, e nemmeno toglierlo e rimetterlo (la riga resta, vuota). Senza
-  questo chi ha la live rimetterebbe in vista da solo un video nascosto,
-  e la seconda segnalazione della stessa persona non manda un'altra email.
-  Lo rimostra solo «Undo».
+  rimostra, e nemmeno toglierlo e rimetterlo. Togliere il video svuota la
+  riga e la lascia lì, sempre: così vale anche un «Hide» premuto dopo che
+  il video è stato tolto (revisione indipendente, punto 1). Senza questo
+  chi ha la live rimetterebbe in vista da solo un video nascosto. Lo
+  rimostra solo «Undo».
+- **Il video cambia sotto lo stesso id**: una segnalazione della stessa
+  persona fatta dopo che il video è cambiato (più nuova di `added_at`)
+  conta come nuova e manda la sua email; la riga in `reports` resta una
+  (revisione, punto 2).
+- **Il blocco sulla riga dell'account** è `FOR NO KEY UPDATE`: aspetta la
+  scelta della mappa Live, non chi nello stesso istante scrive una riga
+  che punta all'account (revisione, punto 3).
+- **`live_stream` e `videoseries`** non sono id di video: sono i nomi del
+  lettore di YouTube per la diretta di un canale e per una playlist,
+  lunghi quanto un id. Li rifiuta l'espressione stessa dell'id, uguale nei
+  due lettori (revisione, punto 4).
 - **La conferma dei 18 anni è una sola**, quella della mappa Live
   (`live_map_prefs.adult_confirmed_at`): scritta dal modulo del video
   senza toccare la scelta della mappa (riga nuova `nobody`, riga

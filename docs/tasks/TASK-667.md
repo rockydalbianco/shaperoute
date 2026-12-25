@@ -576,8 +576,11 @@ Cosa c'è (`API.md`, «Il video di una live»; `DATABASE.md`, migrazione
   ancora (parte D), la mappa Live mai;
 - «Report video»: tipo `live_video`, per id della live, solo da chi può
   aprirla; «Hide» dell'email lo nasconde a tutti tranne a chi ha la live,
-  e resta nascosto anche se il video viene cambiato o tolto e rimesso;
-- gli stessi 84 casi di link (`fixtures/live-video-links.json`) letti
+  e resta nascosto anche se il video viene cambiato o tolto e rimesso
+  (togliere il video svuota la riga e la lascia: vale anche un «Hide»
+  premuto dopo); chi segnala di nuovo dopo che il video è cambiato fa una
+  segnalazione nuova, con la sua email;
+- gli stessi 88 casi di link (`fixtures/live-video-links.json`) letti
   dalle prove del server e da quelle dell'app: i due lettori danno la
   stessa risposta su tutti.
 
@@ -607,7 +610,23 @@ il video c'è ancora; `GET /live` senza video fino alla parte D.
 - **Android**: come nella parte A, mai provato.
 
 Passo sul server (del Coordinatore, col sì dell'utente): migrazione 0139,
-API e `deploy/backup.sh` dello stesso commit.
+API e `deploy/backup.sh` dello stesso commit. **Dopo il pull serve `docker
+compose restart backup`**: `backup.sh` è montato nel contenitore ma il suo
+giro resta in memoria, e senza riavvio le copie notturne continuerebbero
+con l'elenco vecchio, cioè con le righe di `live_share_videos` dentro (una
+copia così non si ripristina). Lo mette il Coordinatore nello script del
+passo.
+
+Revisione indipendente (del Coordinatore, 2026-12-25, su `6873eb47`):
+niente di bloccante, cinque punti, chiusi in un solo push: (1) togliere il
+video non cancella più la riga, la svuota, così «Hide» premuto dopo trova
+la riga e il video rimesso resta nascosto; (2) una segnalazione della
+stessa persona dopo che il video è cambiato conta come nuova; (3) il
+blocco sulla riga dell'account è `FOR NO KEY UPDATE` (con `FOR UPDATE`,
+una live mandata in chat nello stesso istante poteva dare un errore 500);
+(4) `/embed/live_stream` e `/embed/videoseries` di YouTube non sono più
+presi per id di video, in tutti e due i lettori; (5) il riavvio di
+`backup` qui sopra.
 
 ### B2 — app (dopo B1 in `main`)
 

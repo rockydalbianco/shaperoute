@@ -73,8 +73,9 @@ def test_stretching_is_a_sport_without_a_track_after_the_gym() -> None:
     sport = SPORTS_BY_ACTIVITY["stretching"]
     assert sport.trackless and not sport.record_only
     assert sport.zones is None and sport.bests is None
-    # A yoga session after it, on the same engine (TASK-531 part B1).
-    assert TRACKLESS_ACTIVITIES == ("gym", "stretching", "yoga")
+    # A yoga session after it, on the same engine (TASK-531 part B1), and a
+    # pilates session after that (TASK-676 part A).
+    assert TRACKLESS_ACTIVITIES == ("gym", "stretching", "yoga", "pilates")
     assert "stretching" not in RECORD_ACTIVITIES
 
 

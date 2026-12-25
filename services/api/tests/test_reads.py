@@ -12,6 +12,7 @@ from typing import Any, get_args
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from test_sport_registry_api import in_the_contract
 
 from shaperoute_api.activities import RunActivity
 from shaperoute_api.reads import (
@@ -45,7 +46,7 @@ def test_the_header_and_its_values_are_those_of_shared_types() -> None:
     fixture = _fixture()
     assert fixture["header"] == READS_HEADER
     assert list(OLD_APP_ACTIVITIES) == fixture["old_app_activities"]
-    assert list(KINDS) == fixture["kinds"]
+    assert in_the_contract(KINDS) == fixture["kinds"]
 
 
 def test_every_activity_a_run_says_is_read_by_someone() -> None:
@@ -92,10 +93,14 @@ def test_the_app_of_today_reads_everything() -> None:
     # (TASK-533 part G2b) only from part G3 on, as the recipes. A match
     # indoors of basketball, tennis or padel (TASK-552 part D1b) since
     # part K, which switches the court matches on and says `indoor_court`.
+    # A pilates session (TASK-676) since part B, with the contract.
     # A «Prevention» routine posted (TASK-634 part C) only from part D on,
     # as the recipes.
     assert reads == replace(
-        EVERYTHING, recipes=False, sail_routes=False, prevention=False
+        EVERYTHING,
+        recipes=False,
+        sail_routes=False,
+        prevention=False,
     )
     assert reads.indoor_court
     assert reads.indoor

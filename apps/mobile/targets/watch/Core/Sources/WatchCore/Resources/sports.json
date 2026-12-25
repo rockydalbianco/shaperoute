@@ -420,6 +420,20 @@
       "speed": null,
       "nauticalMiles": false,
       "waves": false
+    },
+    {
+      "activity": "pilates",
+      "name": "Pilates",
+      "emoji": "🤸",
+      "appleWorkout": 66,
+      "pace": "km",
+      "onWater": false,
+      "guided": false,
+      "gps": false,
+      "onWatch": false,
+      "speed": null,
+      "nauticalMiles": false,
+      "waves": false
     }
   ]
 }

@@ -119,6 +119,7 @@ const NOT_READ_BY_THE_APP = new Set([
   "gym-session-stretch",
   "pool-swim-heart",
   "yoga-session",
+  "pilates-session",
   // No app screen draws on the pitch yet (TASK-552 part I3 reads it).
   "pitch-shape",
   // Nor does a chat show an outing yet (TASK-592 part E4b reads it).

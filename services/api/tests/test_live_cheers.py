@@ -318,6 +318,48 @@ def test_never_across_a_block_either_way(
     assert cheer(client, bob, ada).status_code == 404
 
 
+def hidden(database: Database, wanted: str, when: Any) -> None:  # noqa: F811
+    with database.connect() as conn:
+        conn.execute(
+            "UPDATE users SET hidden_at = %s WHERE public_id = %s", (when, wanted)
+        )
+
+
+def test_a_hidden_account_is_not_cheered(
+    client: TestClient,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    database: Database,  # noqa: F811
+    expo: FakeExpo,
+) -> None:
+    ada, bob, eve = signed_up(client), other(client), third(client)
+    follows(client, bob, ada)
+    out(client, wall, ada, "everyone")
+    phone(client, ada, PHONE)
+    expo.sent.clear()
+    hidden(database, public_id(client, ada), wall.t)
+    # Neither who follows nor a stranger, and no phone rings.
+    assert cheer(client, bob, ada).status_code == 404
+    assert cheer(client, eve, ada).status_code == 404
+    assert rows(database) == 0
+    assert expo.sent == []
+
+
+def test_the_cheer_of_an_account_hidden_after_is_no_longer_read(
+    client: TestClient,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    database: Database,  # noqa: F811
+) -> None:
+    ada, bob, eve = signed_up(client), other(client), third(client)
+    share = out(client, wall, ada, "everyone")
+    assert cheer(client, bob, ada).status_code == 201
+    assert cheer(client, eve, ada).status_code == 201
+    assert read(client, ada, share)["people"] == 2
+    hidden(database, public_id(client, bob), wall.t)
+    body = read(client, ada, share)
+    assert body["people"] == 1
+    assert public_id(client, bob) not in str(body["cheers"])
+
+
 # --- How often ---
 
 

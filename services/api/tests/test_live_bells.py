@@ -39,6 +39,8 @@ from shaperoute_api.db import Database
 from shaperoute_api.expo_push import Expo
 from shaperoute_api.live_bells import (
     BELL_EVERY,
+    MAX_TOLD,
+    ROUND_EVERY_S,
     STARTED_WITHIN,
     LiveBellBody,
     LiveBells,
@@ -530,7 +532,8 @@ def test_who_asked_remind_me_of_a_planned_live_is_told_once(
     expo.sent.clear()
 
     wall.t = datetime(2026, 11, 15, 8, 0, tzinfo=UTC)
-    assert started(client, ada, live).status_code == 201
+    begun = started(client, ada, live)
+    assert begun.status_code == 201
 
     # Bob asked «Remind me»: that told him. Cleo has the bell only.
     assert bells(client).tell_due() == 1
@@ -539,3 +542,58 @@ def test_who_asked_remind_me_of_a_planned_live_is_told_once(
         (BOB_PHONE, "planned_live_started"),
         (EVE_PHONE, "live_started"),
     ]
+
+    # «At most one a day» counts the reminder: out again in the afternoon,
+    # nobody is told twice. The day after the bell rings for both.
+    first = begun.json()["id"]
+    assert client.delete(f"/me/live-shares/{first}", headers=ada).status_code == 204
+    expo.sent.clear()
+    wall.t += timedelta(hours=8)
+    second = made(client, ada)
+    assert bells(client).tell_due() == 0
+    assert expo.sent == []
+    assert client.delete(f"/me/live-shares/{second}", headers=ada).status_code == 204
+    wall.t += BELL_EVERY
+    made(client, ada)
+    assert bells(client).tell_due() == 2
+    assert sorted(m["to"] for m in expo.sent) == [BOB_PHONE, EVE_PHONE]
+
+
+def said(caplog: pytest.LogCaptureFixture) -> list[str]:
+    """What the bells wrote in the log, and nobody else's lines."""
+    return [
+        r.getMessage() for r in caplog.records if r.name == "shaperoute_api.live_bells"
+    ]
+
+
+def test_a_full_round_leaves_the_rest_to_the_next_and_says_how_many(
+    client: TestClient,  # noqa: F811
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    ada, _ = listening(client, expo)
+    cleo = third(client)
+    follows(client, cleo, ada)
+    on(client, cleo, ada)
+    made(client, ada)
+    with caplog.at_level(logging.WARNING, logger="shaperoute_api.live_bells"):
+        with database.connect() as conn:
+            first = take_due(conn, wall.t, limit=1)
+        assert said(caplog) == ["live bells: a full round of 1, 1 left behind"]
+        caplog.clear()
+        # The next has room: the other bell, once, and nothing to say.
+        with database.connect() as conn:
+            second = take_due(conn, wall.t)
+            assert take_due(conn, wall.t) == []
+        assert said(caplog) == []
+    assert len(first) == len(second) == 1
+    assert first[0].user_id != second[0].user_id
+
+
+def test_a_round_is_small_enough_not_to_hold_the_other_notifications() -> None:
+    # One thread sends every notification: at most 50 of these in a row,
+    # and still a thousand while a live counts as started.
+    assert MAX_TOLD <= 50
+    assert MAX_TOLD * (STARTED_WITHIN.total_seconds() / ROUND_EVERY_S) >= 1000

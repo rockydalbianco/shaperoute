@@ -1,9 +1,8 @@
 # TASK-648 — «Send to my dietitian»: la settimana del diario in un CSV
 
-**Stato**: In corso · parte 0 chiusa il 2026-12-22 (cinque scelte e i
-testi approvati dall'utente, qui sotto); prossimo: il via del
-Coordinatore (lista della parte A approvata in linea di massima il
-2026-12-22; il peso nel file da guardare prima del codice)
+**Stato**: In corso · parte A in `main` (#2427 8ed07843, spenta) e frase
+della privacy in `main` (#2473 a4a592f9); resta l'accensione (parte B:
+prima l'app di prova dei tester, poi il pubblico col sì dell'utente)
 **Fase**: 5 · **Branch**: `docs/TASK-648-part-0` (spinto senza PR, nel
 lotto del Coordinatore); il codice in `feat/TASK-648-a-diary-csv`
 **ADR**: ADR-0397, **precisazione 15** (numero dal Coordinatore): la
@@ -221,13 +220,25 @@ frase della privacy è #2473 (armata dal Coordinatore). Nel CSV anche il
 
 ### B — Accensione
 
-Ordine (Coordinatore, 2026-12-23): foto al simulatore al suo turno (in
-coda dopo i cinque sport e la grafica) → «sì» dell'utente → copia del
-sito col sì dell'utente (la chiede il Coordinatore) → PR di una riga
-`DIARY_CSV_ON = true` → OTA del Coordinatore. **Niente si avvia prima del
-turno.**
+**Ordine nuovo (Coordinatore, 2026-12-25)**: niente turno al simulatore.
+1. Accensione **solo nell'app di prova dei tester**, con una PR della
+   sessione «Chiudere task»; l'utente la giudica sul telefono.
+2. Accensione **pubblica** solo col «sì» dell'utente e con la pagina
+   della privacy già online (copia del sito, la chiede il Coordinatore
+   insieme a quella del calendario) → PR di una riga
+   `DIARY_CSV_ON = true` → OTA del Coordinatore.
 
-**I passi delle foto** (al turno, un solo simulatore, spento dopo):
+Sulla prova al telefono, da guardare: dopo «Send» e la chiusura del
+foglio non resta nessun `MuW-food-diary-*.csv` nell'app (il file si
+cancella nel `finally` di `shareCsv`, coperto dai test ma mai visto su
+un telefono vero); il file aperto in «File» o Numbers ha colonne, `;` e
+virgola dei decimali in italiano, acqua, peso e «Quick add».
+
+L'ordine di prima (2026-12-23: foto al simulatore → sì → sito → PR →
+OTA) è superato; i passi qui sotto restano solo come traccia, se
+servisse guardare un dubbio al simulatore.
+
+**I passi delle foto** (superati il 2026-12-25; solo se serve un dubbio):
 
 1. Copia di lavoro da `origin/main` (con #2427 e #2473); solo lì, senza
    commit, `DIARY_CSV_ON = true` e, per vedere le righe dell'acqua,

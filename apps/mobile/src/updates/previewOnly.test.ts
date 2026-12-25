@@ -109,6 +109,12 @@ const SWITCHES: readonly [string, () => boolean][] = [
         .GYM_SHARE_CARD_ON,
   ],
   [
+    "the page of «My cycle», without the fertile days (TASK-673)",
+    () =>
+      jest.requireActual<typeof import("../cycle/cycleOn")>("../cycle/cycleOn")
+        .CYCLE_ON,
+  ],
+  [
     "the measurements once a month (TASK-674)",
     () =>
       jest.requireActual<typeof import("../body/measureMonthOn")>(

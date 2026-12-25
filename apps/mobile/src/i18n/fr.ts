@@ -5554,6 +5554,67 @@ export const FR: Table = {
   // TASK-622 B: the «To sunset» widget of the flight screen (approved 2026-12-18)
   "To sunset": "Jusqu'au coucher",
   // end of TASK-622 B
+  // TASK-673 A2: the page of «My cycle» (rows 1–34 and 50–58, approved 2026-12-23)
+  "My cycle": "Mon cycle",
+  "Log your period and see it next to your training.":
+    "Note tes règles et vois-les à côté de tes entraînements.",
+  "Before you start@@cycle": "Avant de commencer",
+  "MuW works out its estimates from the dates you log. It measures nothing, so they can be several days off. Do not use them to avoid or to plan a pregnancy.":
+    "MuW calcule ses estimations à partir des dates que tu notes. L'app ne mesure rien : elles peuvent se tromper de plusieurs jours. Ne les utilise pas pour éviter ou pour prévoir une grossesse.",
+  "Your cycle data stays on this phone: MuW never sends it to its servers and it is not in your phone's backup. Change phone or delete the app and it is gone.":
+    "Les données de ton cycle restent sur ce téléphone : MuW ne les envoie jamais à ses serveurs et elles ne sont pas dans la sauvegarde du téléphone. Si tu changes de téléphone ou supprimes l'app, elles sont perdues.",
+  "Period started": "Début des règles",
+  "Period ended": "Fin des règles",
+  Flow: "Flux",
+  "Light@@flow": "Léger",
+  "Medium@@flow": "Moyen",
+  "Heavy@@flow": "Abondant",
+  Symptoms: "Symptômes",
+  Cramps: "Crampes",
+  Headache: "Mal de tête",
+  "Tired@@cycle": "Fatigue",
+  Bloating: "Ballonnements",
+  "Back pain": "Mal de dos",
+  "Sore breasts": "Seins sensibles",
+  "Low mood": "Moral en baisse",
+  "Poor sleep": "Mauvais sommeil",
+  "Next period": "Prochaines règles",
+  "Estimated@@cycle": "Estimation",
+  "Around {date}": "Vers le {date}",
+  "Between {from} and {to}": "Entre le {from} et le {to}",
+  "Period@@phase": "Règles",
+  "Follicular phase": "Phase folliculaire",
+  Ovulation: "Ovulation",
+  "Luteal phase": "Phase lutéale",
+  "Estimated ovulation": "Ovulation estimée",
+  "Estimated fertile days": "Jours fertiles estimés",
+  "Estimates from your dates. MuW measures nothing: do not use them to avoid or to plan a pregnancy.":
+    "Estimations à partir de tes dates. MuW ne mesure rien : ne les utilise pas pour éviter ou pour prévoir une grossesse.",
+  "Log the first day of your period to start.":
+    "Note le premier jour de tes règles pour commencer.",
+  "MuW counts 28 days until you have logged two full cycles.":
+    "MuW compte 28 jours tant que tu n'as pas noté deux cycles complets.",
+  "Turn off «My cycle»": "Désactiver «Mon cycle»",
+  "It disappears from «Today» and from your workouts. Your data stays on this phone until you delete it.":
+    "Elle disparaît de «Aujourd’hui» et de tes entraînements. Tes données restent sur ce téléphone jusqu'à ce que tu les supprimes.",
+  "Delete all my cycle data": "Supprimer toutes les données de mon cycle",
+  "Delete all your cycle data? Days, symptoms and notes are removed from this phone. It cannot be undone.":
+    "Supprimer toutes les données de ton cycle ? Les jours, les symptômes et les notes sont retirés de ce téléphone. C'est irréversible.",
+  "General information, not medical advice. If your period is very painful, very irregular or stops, talk to your doctor.":
+    "Informations générales, pas un avis médical. Si tes règles sont très douloureuses, très irrégulières ou s'arrêtent, parles-en à ton médecin.",
+  "Not enough data yet": "Pas encore assez de données",
+  "Estimated ovulation and fertile days appear once you have logged two full cycles.":
+    "L'ovulation et les jours fertiles estimés apparaissent dès que tu as noté deux cycles complets.",
+  "Your recent cycles are too different in length for MuW to estimate a date.":
+    "Tes derniers cycles ont des durées trop différentes pour que MuW estime une date.",
+  "Log your latest period to see the estimates again.":
+    "Note tes dernières règles pour revoir les estimations.",
+  // the phone refuses a change or the deletion (approved 2026-12-25)
+  "This could not be kept on the phone. Try again.":
+    "Cela n'a pas pu être gardé sur le téléphone. Réessaie.",
+  "Your cycle data could not be deleted from this phone. Try again.":
+    "Les données de ton cycle n'ont pas pu être supprimées de ce téléphone. Réessaie.",
+  // end of TASK-673 A2
   // TASK-612 B: «Who was there» on a group outing (texts approved 2026-12-16)
   "Who was there": "Qui était là",
   "{count} were there": "{count} étaient là",

@@ -281,14 +281,23 @@ Riga dei crediti («Services of others»), allargata:
   `OUTING_WEATHER_ON = false` del piano): acceso solo nell'app di prova, per
   le foto e la prova sul telefono; spento altrove, la pagina è come prima e
   non chiede niente.
-- **Seguito server** (N1–N5): branch `fix/TASK-616-n-met-pause`, PR in bozza
+- **Seguito server** (N1–N5) = #2556, bozza, branch `fix/TASK-616-n-met-pause`,
   per il passo 55, senza migrazioni (lista approvata dal Coordinatore il
-  2026-12-25): `resort_weather.py` (pausa per luogo 60 s, `Retry-After` di
-  429/503 in secondi o data HTTP, tetto 10 min; docstring di `series()`),
-  `outing_weather.py` (N5: oltre 6 ore → `null`), `test_outing_weather.py`
-  (N2, N3, N5), nuovo `test_resort_weather_pause.py` (N1 e le stesse chiamate
-  di prima senza errori). Revisione indipendente fatta partire dal
-  Coordinatore.
+  2026-12-25; revisione `out/coordinatore/review-2556.md`, corretta in
+  c79e645b): la pausa dopo un errore di MET (60 s, o il `Retry-After` di
+  429/503 in secondi o data HTTP, tetto 10 min, contata dalla fine della
+  chiamata, vince la più lunga) la rispetta **solo** `series()` (le uscite);
+  `forecasts()` (stazioni e meteo dei post) chiede sempre, come prima;
+  `pause_of` non dà mai errore; N5 oltre 6 ore → `null`. File:
+  `resort_weather.py`, `outing_weather.py`, `test_outing_weather.py` (N2,
+  N3, N5), nuovi `test_resort_weather_pause.py`, `test_run_weather_pause.py`,
+  `test_ski_resorts_pause.py`.
+- **Da guardare prima di C** (Coordinatore, 2026-12-25): N5 conta da
+  `updated_at`, come scelto da Luca. Prima di accendere la scheda per tutti,
+  guardare `updated_at` in **una risposta vera di MET per Trento**: se anche
+  da fresca ha spesso più di 6 ore, la domanda torna a Luca (contare invece
+  dall'ultima conferma di MET). Vale per il server (`outing_weather.py`
+  `MAX_STALE`) e per l'app (`outingWeatherApi.ts` `MAX_STALE_MS`, #2551).
 - **P — privacy**: frase e riga dei crediti approvate (D5), al turno privacy
   del Coordinatore.
 - **C — accensione**: dopo le foto dal simulatore e la prova sul telefono,

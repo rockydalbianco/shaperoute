@@ -496,6 +496,16 @@ e un canale Twitch acceso:
    differenza a vista)
 7. Su un telefono Android: le stesse cose.
 
+**Fatti dall'utente il 2026-12-25** (su iPhone 17 Pro): il punto 1 (sì,
+dentro la pagina, con l'audio) e il punto 3 per la parte «parte?» (sì;
+rimpicciolito non si è visto, il suo schermo è largo 402). In più, fuori
+da questa lista: video normale con tutto schermo e ritorno, il pulsante
+«Open in …», Twitch con «Screen width». **Non fatti**: 2, 4, 5, 6 e 7.
+Il 6 con ogni probabilità è coperto per la sua metà che conta (coi
+predefiniti «Sandboxed» e «Private» tutto è partito). Il 4 è provato
+solo su WebKit del Mac e dalle prove di `loadChoice`: va rifatto sul
+telefono dentro la parte B, quando il lettore sta nella pagina Live.
+
 ### Per la parte B (note tecniche, niente di approvato)
 
 - Se la WebView perde il suo processo (`onContentProcessDidTerminate`) va
@@ -512,13 +522,16 @@ e un canale Twitch acceso:
       rispettata, «pronta» al Coordinatore: #2439, in `main`.
 - [x] Esito scritto per quanto si può provare senza telefono (rete e
       WebKit sul Mac) e detto all'utente, con quello che manca.
-- [ ] #2467 (`sandbox` e deposito privato, con le due scelte nella pagina
-      di prova) in `main`: «pronta» mandata il 2026-12-23, si unisce a CI
-      verde.
-- [ ] Simulatore iPhone (turno dal Coordinatore): video in linea, pagina
-      di Twitch rimpicciolita.
-- [ ] Prova dell'utente sul telefono vero, dopo l'OTA di preview.
-- [ ] Android su un telefono vero (N4 compreso).
+- [x] #2467 (`sandbox` e deposito privato, con le due scelte nella pagina
+      di prova) in `main`: `f70c0fe7`, 2026-12-23.
+- [x] Prova dell'utente sul telefono vero (iPhone 17 Pro), 2026-12-25:
+      «Sì, tutti e cinque».
+- [ ] Simulatore iPhone: **non fatto**. Il video in linea l'ha detto il
+      telefono vero. Resta una sola cosa che solo lì si vede senza un
+      altro telefono: la pagina di Twitch rimpicciolita sotto i 400
+      punti. Serve soltanto se Twitch va dentro la pagina.
+- [ ] Android su un telefono vero (N4 compreso): **non verificato**.
+      Prima di accendere il video su Android serve questa prova.
 
 ## Incroci
 

@@ -212,10 +212,7 @@ describe("the card with the points", () => {
       games: null,
       points: { us: 0, them: 0 },
     });
-    const wrist = play(
-      { live: started("padel"), ledger: NO_LEDGER, taps: [] },
-      "them",
-    );
+    const wrist = play({ live: started("padel"), ledger: NO_LEDGER, taps: [] }, "them");
     const over = { ...tennisOf(wrist.live), endedMs: END };
     expect(watchMatchCard({ kind: "tennis", match: over })).toMatchObject({
       phase: "over",

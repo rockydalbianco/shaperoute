@@ -356,6 +356,24 @@ righe di privacy.
    (il promemoria viene dopo). Restano i dettagli: 3, 5, 6, 7, 10, 11,
    12, 13, 14.
 
+3. **Come si accende e da dove si apre** — proposta: una riga nelle
+   Impostazioni, spenta per tutti, visibile solo a chi è entrato con
+   un account; alla prima accensione una schermata sola, una volta,
+   «Before you start» con «I understand» (come TASK-673, scelta 5c),
+   che dice due cose: è un diario — le misure le scrive il genitore,
+   MuW non le confronta e non le giudica, per le domande sulla crescita
+   c'è il pediatra — e i dati restano su questo telefono, fuori dal
+   backup; poi la pagina si apre da una riga nella pagina del peso,
+   sotto «Measurements» (TASK-624), e da nessun'altra parte: non in
+   «Today», non nel Feed, non nel profilo. Lo compila solo chi ha quel
+   telefono: l'altro genitore non lo vede, a meno che riceva la copia
+   salvata a mano. Scartato: aprirlo da Allenamento accanto a «My
+   cycle» (il bambino non c'entra con l'allenamento). L'utente:
+   **«Sì, così»** (2026-12-25).
+   Nota tecnica: la pagina del peso è `nutrition/WeightPage.tsx`, file
+   di TASK-489 toccato anche da 624 e 674: l'aggancio si chiede a
+   turno al Coordinatore, con la lista dei file.
+
    *(Nota alla scelta 1.)*
    **Richiesta di permesso all'OMS**: bozza in inglese in
    `out/TASK-691/richiesta-permesso-oms.md` (cartella fuori da git,
@@ -383,13 +401,16 @@ Parte 0 aperta. Risposta 1 avuta il 2026-12-23: l'utente vuole le
 curve; 1b: il registro esce intanto senza, e le curve si accendono
 quando arrivano il permesso dell'OMS e il parere. Bozza della
 richiesta all'OMS pronta (la manda lui, dopo le scelte 5 e 6).
-Scelta 2 (2026-12-23): l'ordine proposto va bene. Prossima domanda,
-**3**: come si accende e da dove si apre. Proposta pronta: riga nelle
-Impostazioni; alla prima accensione una schermata sola, una volta,
-«Before you start» (è un diario, MuW non confronta e non giudica, per
-le domande c'è il pediatra; i dati restano sul telefono, fuori dal
-backup) con «I understand», come TASK-673 scelta 5c; poi la pagina si
-apre da una riga nella pagina del peso, sotto «Measurements» (dove
-l'adulto scrive le proprie, TASK-624), e da nessun'altra parte.
-Alternativa: in Allenamento, accanto a «My cycle». Poi 5, 6, 7, 10,
-11, 12, 13, 14.
+Scelta 2 (2026-12-23): l'ordine proposto va bene. Scelta 3
+(2026-12-25): si accende dalle Impostazioni, schermata «Before you
+start» una volta, si apre dalla pagina del peso. Prossima domanda,
+**5**: che cosa si scrive del bambino. Proposta pronta: data di
+nascita (obbligatoria, serve per l'età) e nome o soprannome
+facoltativo; nient'altro — niente cognome, foto, luogo di nascita,
+dati di salute. Il sesso si chiede solo quando si accendono le curve,
+facoltativo e con la frase del perché; allora, per i nati prematuri,
+una domanda sì/no e, se sì, niente curve per quel bambino e una frase
+che lo spiega (nessuna età corretta calcolata dall'app). Da
+verificare su una pagina ufficiale prima dei testi delle curve: su
+quali bambini sono costruiti gli standard dell'OMS (nati a termine)
+e la soglia di «prematuro». Poi 6, 7, 10, 11, 12, 13, 14.

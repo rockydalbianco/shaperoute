@@ -1,11 +1,13 @@
 # TASK-626 — I passaggi in auto per l'uscita di gruppo
 
 **Stato**: In corso · parte 0 chiusa il 2026-12-21; parte A (server,
-migrazione 0129) = PR #2387 in bozza (2026-12-21), «pronta» al Coordinatore
-quando la CI è verde, poi un passo del server col sì dell'utente; prossimo:
-la parte B (app) dopo TASK-610 B2, TASK-612 B e TASK-616 B in `main`.
-**Fase**: 5 · **Branch**: `docs/TASK-626-part-0` (spinto senza PR, nel lotto
-del Coordinatore)
+migrazione 0129) in `main` il 2026-12-22 (#2387 f2be9671, A2 #2408
+88cb9fa3, ordine dei passaggi #2429 d2e5c549); parte B (app, **spenta**) in
+`main` il 2026-12-23 (#2475, 949edcb6). Resta: il passo del server 54 (0129
+e rotte) col sì dell'utente al Coordinatore; poi le foto dal simulatore, la
+frase della privacy online e la parte C (accensione) col sì dell'utente.
+**Fase**: 5 · **Branch**: `docs/TASK-626-part-0` (nel lotto del 2026-12-21),
+poi `docs/TASK-626-a` (spinto senza PR, nel lotto del Coordinatore)
 **ADR**: ADR-0478 (accettata il 2026-12-21; numero dal Coordinatore, fork 7, 2026-12-19) ·
 **Migrazione**: `0129_group_run_rides.sql` per la parte A, solo additiva
 (riservata dal Coordinatore, 2026-12-19; si libera se non serve)
@@ -83,8 +85,13 @@ group_run_rides                                   (migrazione 0129)
 ### 2. Rotte
 
 - `PUT /group-runs/{id}/ride` `{ kind, seats? }`: crea o cambia la propria;
-  422 se non va, se annullata, cominciata o finita; 403 se non membro (D1).
-- `DELETE /group-runs/{id}/ride`: due volte è una.
+  422 se non va, se cominciata o finita, e per `drive` con 0 posti alla
+  prima offerta; **409** se annullata (come «I'm going»); 403 fuori dal
+  gruppo (D1); 404 per un'uscita non vista, anche se sparisce fra il
+  controllo e la scrittura.
+- `DELETE /group-runs/{id}/ride`: la propria, sempre, anche dopo l'inizio;
+  due volte è una; **404** fuori dal gruppo, come per un'uscita che non c'è
+  (più prudente di un 403: non dice che l'uscita esiste).
 - `GET /group-runs/{id}/rides`, una rotta a parte (precisazione del
   2026-12-21, parte A): `{ status, may_ride, drivers, looking, mine }`, ogni
   riga `{ person, kind, seats, mine }`; a un membro che non va elenchi vuoti
@@ -121,6 +128,7 @@ identica a oggi. Le rotte del server sono nuove e innocue per l'app di prima.
   deterministici. Poi un passo del server (sì di Luca al Coordinatore).
 - **B — app** (spenta): tipi in `shared-types`, `groupRuns/RidesSection.tsx`
   (nuovo), un gancio in `GroupRunPage.tsx`, `groupRunsApi.ts`, traduzioni.
+  Fatta il 2026-12-23 (#2475): vedi «Esito della parte B» qui sotto.
 - **C — accensione**: `GROUP_RIDES_ON = true` dopo la prova sul telefono;
   la frase della privacy online **prima** dell'OTA che accende.
 
@@ -147,6 +155,32 @@ B — app:
 
 Privacy — nel turno del Coordinatore: `apps/mobile/src/about/content/*.ts`
 e `site/privacy/index.html`.
+
+### Esito della parte B (2026-12-23, #2475 in `main` 949edcb6, spenta)
+
+Lista approvata dal Coordinatore (fork 7) il 2026-12-23; la B è passata
+davanti a 616 B, che unirà `main` dopo. Rispetto al piano, file nuovi in una
+cartella propria come «Who was there» (`groupRuns/attended/`), invece di
+toccare `groupRunsApi.ts`:
+
+- `apps/mobile/src/groupRuns/rides/`: `ridesOn.ts` (`GROUP_RIDES_ON =
+  false`), `ridesApi.ts` (GET `/rides`, PUT e DELETE `/ride`, letti senza
+  fidarsi), `ridesText.ts` (posti, riga riassunto, testi del server),
+  `SeatsStepper.tsx` (−/+ propri, 44 pt, un solo elemento «adjustable» per
+  VoiceOver: lo `Stepper` di `GroupRunForm.tsx` è locale e il file è di
+  TASK-675), `RidesSection.tsx`, ognuno col suo test;
+- `GroupRunPage.tsx`: la sezione sotto «I'm going»; «Open group chat» apre
+  la chat del gruppo al posto dell'uscita, come «Open group» apre il gruppo;
+- `shared-types`: `groupRunRides.ts`, i fixture `group-run-rides.json`
+  (uguale al corpo del server) e `group-run-ride-request.json`;
+- i18n it/de/fr/es: 20 chiavi della tabella approvata («Remove», «Save» e
+  «Cancel» c'erano già).
+
+Le condizioni del Coordinatore, tutte con un test: spenta = pagina identica
+e nessuna richiesta a `/rides`; 403/404 nascondono la sezione senza errore,
+anche dopo una modifica; due tocchi = una richiesta; una modifica rifiutata
+lascia lo stato di prima e dice il perché; mai un luogo, un indirizzo o un
+numero.
 
 ## Domande di prodotto per Luca (una per volta)
 
@@ -237,15 +271,17 @@ was there»), nelle cinque lingue, online **prima** dell'OTA che accende
   sezione «Rides» la vedono e la usano solo i **membri del gruppo che vanno
   all'uscita**, organizzatore compreso. Chi è fuori dal gruppo, anche se va
   a un'uscita «Everyone», non la vede e non può offrire né chiedere: il
-  server non manda `rides` e risponde 403 a `PUT`/`DELETE`
-  (`group_member_sql` nel `WHERE`); un membro che non va riceve 422.
+  server risponde 403 a `GET` e `PUT`, 404 a `DELETE`
+  (`group_member_sql` nel `WHERE`); un membro che non va riceve elenchi
+  vuoti da `GET` e 422 da `PUT`.
 - **D2 — I posti** (2026-12-19, «Sì, così»): chi guida sceglie i posti
   liberi con −/+ da **1 a 8** (partenza 3) e li cambia a mano man mano che
   la macchina si riempie («Change seats»); a **0** la sua riga dice «Full»
   e resta in elenco. **Nessuna prenotazione** dentro l'app: niente «Ride
   with …», niente posti presi da altri; ci si accorda nella chat del
-  gruppo. `seats` 0–8 solo per `drive` (il primo `PUT` vuole 1–8; 0 solo
-  cambiando).
+  gruppo. `seats` 0–8 solo per `drive`: il primo «I can drive» (anche da
+  «I need a ride») vuole 1–8, altrimenti 422; 0 solo cambiando i posti di
+  chi guida già (A2, #2408).
 - **D3 — Da dove parte la macchina** (2026-12-19, «Sì, solo chat»):
   nell'app **nessun punto, indirizzo o nota di partenza**; ci si accorda
   nella chat del gruppo. La tabella non ha colonne di luogo né di testo

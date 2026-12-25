@@ -881,14 +881,16 @@ dal revisore indipendente (F1, F2, N1b, N2, N3, poi G1, N4).
 non dichiara la dimensione è letto fino al tetto del suo percorso, non
 rifiutato), H3; H2 resta a dieci.
 
-### A2b — stato al 22 dicembre 2026 (bozza #2433, ramo `feat/TASK-594-a2b-web-build`)
+### A2b — stato al 23 dicembre 2026 (bozza #2433, ramo `feat/TASK-594-a2b-web-build`)
 
 L'utente ha detto «Sì, riparti» il 22 dicembre. Il Coordinatore (12-21): via ai
 file nuovi in bozza; i file condivisi in un ultimo commit, a turno, dopo #2378
 e #2402; A2b **non** sale sul taglio nativo del 22 dicembre.
 
-**Scritto e provato in locale** (tre commit, fino a `8604afc7`; 521 prove verdi
-fra `src/web`, `src/tabs` e le guardie; tipi, lint e formato puliti):
+**Scritto e provato in locale** (sette commit, testa `a82c98c6`; CI della
+bozza verde su quella testa il 23 dicembre, 13 controlli passati e nessuno
+fallito; in locale 414 prove verdi fra `src/web`, la barra web e le guardie,
+tipi, lint e formato puliti):
 
 - `index.web.ts` → `openPage.ts`: prima si guarda chi mostra la pagina
   (`watchSession`), poi il `fetch` del browser diventa `webFetch` e l'uscita
@@ -1023,7 +1025,33 @@ motore è data per indirizzo, quindi nel browser oggi non parla affatto.
    pagine finché ogni pagina non riceve la sua forma (fette B–D); i moduli di
    avvio del telefono non sono caricati nel browser.
 
-**Dove si riparte.** Da #2433 (bozza) e da «Resta» qui sopra. Il lato server
+**Dove si riparte.** Da #2433 (bozza, testa `a82c98c6`, CI verde) e da
+«Resta» qui sopra. La sessione che ha scritto A2b è stata archiviata il 23
+dicembre su parola dell'utente: non aveva altro da fare fino ai turni del
+Coordinatore. Il suo worktree non c'è più; il ramo è su origin, questi
+documenti su `docs/TASK-594-a2b`, la descrizione della PR in
+`out/TASK-594/pr-a2b-body.md` del checkout principale. Alla parola
+«condivisi tuoi» (dopo #2378 e #2402) riparte una sessione da questo file,
+nuova o quella archiviata riaperta, con i due turni dati insieme
+(Coordinatore, 23 dicembre):
+
+1. unire `main` nel ramo (mai rebase). Se `tabs/TabBar.tsx` esporta nomi
+   nuovi (TASK-666 F1: il context `TabSignLit`), aggiungerli a
+   `TabBar.web.tsx`: `TabBarWeb.test.tsx` pretende gli stessi nomi. L'aspetto
+   della capsula nella barra larga è un passo a parte;
+2. i file condivisi in un ultimo commit: `npx expo install react-native-web
+   react-dom` a Mac libero, `metro.config.js` con `webResolver(standIns)`,
+   `"main": "./index"` con la prova scritta (i bundle di export delle due
+   piattaforme) che iOS e Android prendono ancora `index.ts`. Nessuno script
+   `web` in `package.json` e nessuna sezione `web` in `app.config.ts`:
+   muoverebbero l'impronta;
+3. chiedere al Coordinatore il Mac per `npx expo export --platform web`, e
+   lì il punto 3 di «Resta»;
+4. le due impronte (iOS e Android, prima e dopo) sulla copia pulita del
+   Coordinatore; poi «pronta». Il job `web` in `ci.yml` è un sì dell'utente
+   che chiede il Coordinatore.
+
+Il lato server
 del web è tutto in `main` e spento finché `SHAPEROUTE_WEB_API_KEY` è vuota.
 Prima dell'accensione: le condizioni scritte in questo file (W4, X1, N1, G1,
 H1 da provare con Chrome e Safari, la privacy di Photon, i testi nuovi).

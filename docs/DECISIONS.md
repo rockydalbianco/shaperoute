@@ -707,6 +707,7 @@ lasciando le righe d'indice.
 - ADR-0457 (precisazione di ADR-0314, TASK-586) — L'orologio non perde e non mescola gli allenamenti: un record per allenamento con la sua traccia, data una volta sola; la traccia fotografata a «Finish», ripiego a 30 s senza Salute; tracce in un'uscita in Application Support (14 giorni, 50 file) rimandate finché arrivano; comandi del telefono più vecchi dell'inizio − 5 s ignorati; distanza dal GPS dopo 60 s senza Salute; un diario per il recupero dopo un crash · 2026-12-08 · Attiva
 - ADR-0458 — L'Apple Watch parla al telefono solo quando il telefono lo segue (TASK-587): un allenamento partito dal polso non manda niente al telefono finché il telefono non lo segue (niente iPhone svegliato per niente); via `startMirroringToCompanionDevice`, che il telefono non riceve; la decisione in `WatchCore/PhoneUpdates.swift`, testata · 2026-12-08 · Attiva
 - ADR-0459 — Calcio e calcetto, le squadre e i dati di tutta la partita (TASK-579): il tabellino di entrambe le squadre, chi non ha l'account col solo numero di maglia; la formazione disegnata e le mappe di calore condivise dai compagni; la squadra è un Gruppo di tipo «Team» con in rosa solo chi ha l'account; sotto i 14 anni fuori dalle rose, 14–17 mai visibili fuori dalla squadra; club e campionati professionistici da Wikidata, nessun giocatore caricato, niente dati a pagamento; la pagina del club coi bilanci dei professionisti dopo una verifica; diretta testuale, il video studiato in TASK-593 · 2026-12-07 · Attiva
+- ADR-0459, precisazione A — La formazione col soprannome anche per chi non ha l'account, solo sul telefono e mai pubblicato (TASK-579 A1) · 2026-12-23 · Attiva
 - ADR-0460 — MuW nel browser (TASK-594): la stessa app compilata anche per il web con `react-native-web`, sostituti `.web` per i file del telefono e per la WebView, il motore solo dal server, i moduli solo-telefono nascosti, a tutto schermo con le schede in una barra a sinistra, gli annunci spenti senza caricare SDK; la PR delle dipendenze entra solo a un taglio nativo o con le impronte provate uguali · 2026-12-08 · Proposta
 - ADR-0461 — Le forme di stagione in «Explore» (TASK-595): un calendario nell'app, il giorno del telefono, una stagione alla volta, le forme già nel seme chieste con `shape` e una carta per disegnarla vicino; niente vincitori né premi; motore, API e catalogo non cambiano · 2026-12-08 · Attiva
 - ADR-0462 — La galleria pubblica di GPS art (TASK-596): `getmuw.app/gallery/`, pagine statiche per forma scritte ogni 5 minuti dal server fuori dalla cartella del sito; solo chi accende «Public gallery» dichiarando 18 anni, post «Everyone» a forma, vecchi e nuovi; la linea senza mappa né coordinate, 300 m tagliati agli estremi, senza titolo né paese; parole, foto e disegni a mano dopo un sì di chi gestisce MuW; indicizzata con `noarchive` · 2026-12-08 · Accettata
@@ -751,6 +752,7 @@ lasciando le righe d'indice.
 - ADR-0488 — Il video della partita resta sul telefono (TASK-663): si registra con `expo-camera` (con audio) e si riguarda con `expo-video`, due dipendenze native approvate dall'utente; il punteggio non è nel file ma in segnalibri (momento + punteggio) tenuti accanto, mostrati sopra il video dentro MuW; i punti si possono segnare dopo; nessun video al server; tutto dietro `MATCH_FILM_ON` · 2026-12-22 · Attiva
 - ADR-0487 — La palestra condivisa come il post (TASK-669): al posto del riquadro giallo la scheda del Feed come immagine, «Post» 4:5 e «Story» 9:16 con la prima foto, e un video animato di 12 s sulla pagina del video della corsa con i dieci brani di MuW; sempre sulla tavolozza scura (`NIGHT`), colori e caratteri solo dai token; con gli esercizi nascosti solo tempo e battito; solo la palestra e solo il proprio allenamento, tutto sul telefono, niente al server; due interruttori spenti · 2026-12-22 · Accettata
 - ADR-0460, precisazione 1 (TASK-594) — L'apertura della pagina nel browser (A2b): prima chi mostra la pagina, poi `webFetch`, poi i file tenuti, e solo dopo l'app (prima i file lanciano un errore); un segno d'uscita che se ne va non riavvia nessuna pagina e lascia 2 s a chi l'ha scritto, contati dall'ora che porta; `ownChange` dice che cosa ha scritto; la porta di un riquadro è della sua pagina (chiave a 128 bit e `MessagePort`), i link non caricano nel riquadro; un deposito muto dopo 10 s apre la pagina con file solo per la visita; ingresso `index.web.ts` con `"main": "./index"`; nessuno script `web` né sezione `web` nel config, perché spostano l'impronta nativa
+- ADR-0489 — Gli allenamenti di Apple Salute senza percorso (TASK-672): palestra, yoga, stretching e nuoto in piscina si aggiungono senza traccia con `source: file` sui tre salvataggi già esistenti, nessuna migrazione; chiave dall'UUID di Salute; palestra senza serie, sessione con routine `appleHealth`, vasca mai inventata; battito medio e massimo con «Show heart rate»; fuori da livelli, badge, concorso e gioco; indoor in una parte a sé; spento di default · 2026-12-23 · Accettata
 - ADR-0490 — La domanda per chi chiede di entrare in un gruppo Request (TASK-656): `groups.join_question` (≤ 120, una riga) e `group_requests.answer` (≤ 200, una riga), migrazione 0133 additiva; risposta obbligatoria dall'app nuova, un'app di prima chiede senza; la leggono solo admin e co-admin in «Requests», mai nella push; vive sulla riga della richiesta e se ne va con ogni decisione, col gruppo e con l'account; la domanda passa dal filtro e da un controllo fisso contro telefoni, email, link e parole dei dati personali; modulo nuovo del server, aggancio a `groups.py` in un commit finale; spento di default · 2026-12-22 · Accettata
 - ADR-0397, precisazione 16 (TASK-652) — La linea «Trend» del peso: media esponenziale che tiene conto dei giorni (10 % al giorno, come «The Hacker's Diet») su tutte le pesate, calcolata ogni volta sul telefono; linea e riga «Trend {weight}» solo con almeno 3 pesate nei 14 giorni che finiscono con l'ultima; il numero grande resta la pesata di oggi; niente al server, nessun consiglio; interruttore spento · 2026-12-22 · Attiva
 - ADR-0486 — La pagina Live col video (TASK-667): il video in diretta vive sempre su una piattaforma esterna (YouTube, Twitch) e MuW non lo riceve, non lo distribuisce e non lo conserva; si può aggiungere alla live di ogni sport, non solo alle partite, e si guarda in alto nella pagina Live col lettore ufficiale, coi dati e la chat sotto e mai niente sopra il lettore; lo vede chi può già aprire la live, mai gli sconosciuti della mappa; lo aggiunge solo chi ha dato la conferma dei 18 anni; nella chat scrive solo chi ti segue, gli sconosciuti restano ai tifi pronti; cambia in parte ADR-0469 (scelte 2 e 3) e ADR-0456, è la regola citata da 593 A e 663 D · 2026-12-22 · Accettata
@@ -758,8 +760,55 @@ lasciando le righe d'indice.
 - ADR-0388, precisazione (TASK-655) — L'obiettivo dell'anno nel libretto: ore e/o voli (interi 1–9999) scritti dal pilota per un anno solare in un file per account sul telefono (`logbook-goal.json`, `ownedKept`), mai al server, nel post o nel CSV; la barra conta i soli voli di «This year» (mai «Before MuW»), piena oltre l'obiettivo; il nuovo anno parte senza; mai proposte, promemoria o «indietro»; interruttore spento · 2026-12-23 · Attiva
 - ADR-0388, precisazione (TASK-659) — La nota del volo: al più 280 caratteri scritti dal pilota a fine volo (anche prima di «Save») o nella scheda del volo in «My activities», agganciati alla chiave del volo in un file per account sul telefono (`flight-notes.json`, `ownedKept`), mai al server né nel post (provato da un test); ottava colonna «Notes» del CSV del libretto, con l'avviso sopra «Export CSV»; interruttore spento · 2026-12-23 · Attiva
 - ADR-0397, precisazione 17 (TASK-674) — Le misure del corpo una volta al mese: notifica locale il 1° del mese alle 9 (spenta finché l'utente non la accende, testo senza numeri né parole sul corpo) e scheda nel diario; nel modulo il peso scrive la pesata del giorno e l'altezza è quella del profilo (una sola fonte); tabella per mese e riepilogo per periodo calcolati sul telefono, solo numeri, nessun indice; in gravidanza (TASK-673) richiami e analisi fermi; cambia la scelta 2 della precisazione 12; interruttore spento · 2026-12-23 · Attiva
+- ADR-0491 — «My cycle» (TASK-673, parte A): il ciclo solo sul telefono, per account, in file `ownedFile` esclusi dal backup con un pezzo nativo; riga nelle Impostazioni spenta per tutti, nessuna domanda sul sesso; stime da regole fisse in funzioni pure (media degli ultimi 6 cicli, ovulazione = prossimo ciclo − 14 giorni, giorni fertili = 5 giorni prima e quel giorno); `CYCLE_ON` e `FERTILE_DAYS_ON` separati, la fascia spenta fino al parere sui dispositivi medici; sintomi di oggi in «Ready today?», la fase mai nel verdetto; promemoria locale che non nomina il ciclo; Apple Salute in sola lettura e blocco con `expo-local-authentication`, con la build nativa dopo la 1.3.0; nessun server, nessuna migrazione · 2026-12-23 · Accettata
+- ADR-0491, precisazione A1 — Il registro del ciclo e le stime (TASK-673 A1): cartella `phone-only/` con nomi che non dicono cosa contengono, niente letto o scritto senza account, giorni contati sul solo calendario, soglia dei 9 giorni da FIGO, fasi stimate solo con un'ovulazione stimata, cancellazione guardata sul disco · 2026-12-23 · Attiva
+- ADR-0492 — Pilates come sport a sé (TASK-676): tappetino, anello, palla, elastico e reformer; 27 esercizi e 10 sessioni definiti nell'app; una sessione è una sessione di stretching con attività `pilates` (stessa tabella ed endpoint, solo i vincoli da allargare); ripetizioni al ritmo della figura; figure a tinte piatte con la schiena in più tratti, in sole viste, da provare per prima · 2026-12-23 · Accettata
+- ADR-0497 — I segnaposti in canoa e paddle (TASK-687): solo sul telefono, per account, mai nel server, nel post o nel GPX; un livello e un tocco lungo nella mappa comune, accesi solo con `paddling`; niente avvisi di pericolo · 2026-12-23 · Attiva
+- ADR-0498 — Uscite in canoa e paddle più belle (TASK-688): cinque parti in ordine scelto dall'utente; A mostra la partenza anche seguendo una forma, una targhetta con freccia e distanza in linea d'aria, solo con `paddling`; «partenza» e non «riva», nessuna linea sulla mappa, nessuna promessa di sicurezza · 2026-12-25 · Attiva
 
 ## Voci nuove
+
+## ADR-0492 — Pilates come sport a sé, con attrezzi, sulla strada delle sessioni di stretching
+
+**Stato**: Accettata · 2026-12-23 · TASK-676. Numero dal Coordinatore
+(fork 7). Scelte di prodotto dell'utente 1–13 e testi nelle cinque lingue
+approvati il 2026-12-23 (`tasks/TASK-676.md`); il resto deciso dall'agente
+su delega dell'utente.
+
+**Contesto**: l'utente vuole il pilates come sport completo, non solo
+importato da Apple Salute. Lo yoga (ADR-0426) è già uno sport a sé sopra il
+motore dello stretching, salvato nella stessa tabella. Il pilates però è
+fatto di movimenti ripetuti e di una schiena che si arrotola, e la figura
+di oggi ha il busto rigido.
+
+**Decisione**:
+- **Voce a sé nel menu sport**, con tappetino, anello, palla piccola,
+  elastico e reformer. Chi usa l'app dice quali attrezzi ha e vede solo le
+  sessioni che può fare.
+- **Esercizi e sessioni sono dati dell'app**: 27 esercizi, 10 sessioni.
+- **Il salvataggio riusa quello dello stretching**: attività `pilates` in
+  `PUT /me/stretch-sessions/{key}`, nessuna tabella e nessun endpoint
+  nuovi; una migrazione allarga i vincoli delle attività. Le app che non
+  dichiarano `pilates` in `X-MuW-Reads` non la ricevono.
+- **Lo schermo è suo**: ripetizioni e respiro al centro, partenza con un
+  tocco. Le ripetizioni seguono il ritmo della figura: l'app non vede i
+  movimenti e lo dice.
+- **La figura**: tinte piatte, corpo con volume, schiena in più tratti,
+  giallo dove lavora, con le sole viste (ADR-0147) e nessuna dipendenza
+  nuova. Si prova per prima su iPhone e su un Android lento; se non basta
+  si torna dal Coordinatore. Lo stesso disegno passa poi a stretching,
+  yoga, palestra e Prevenzione con TASK-677 (ADR-0493).
+- **Spento di default**; si accende col sì dell'utente, dopo il controllo di
+  un insegnante di pilates. Nessuna promessa su dolore, postura o cura.
+
+**Alternative scartate**: solo l'importazione da Apple Salute; solo il
+tappetino; figure con luci, ambiente e muscoli disegnati (provate in uno
+schizzo, l'utente ha preferito quelle semplici); tabella propria per le
+sessioni; corsi a giorni e sessioni composte da sé nella prima versione.
+
+**Conseguenze**: un passo sul server prima dell'accensione; 27 figure da
+disegnare, di cui 6 sul reformer; l'orologio non offre il pilates
+all'inizio, come yoga e stretching.
 
 ## ADR-0485 — Il rinnovo «nero e giallo»: il giallo è il colore dell'app, non solo del percorso
 
@@ -4410,6 +4459,36 @@ mappe di calore condivise). Le parti B e C vogliono migrazioni (numeri
 dal Coordinatore con la lista dei file). I task gemelli 580–583
 (pallavolo, basket, golf, tennis) usano `tasks/TASK-579.md` come stampo e
 rifanno le stesse domande per il loro sport.
+
+## ADR-0459, precisazione A (TASK-579) — La formazione col soprannome, solo sul telefono
+
+**Stato**: Attiva · 2026-12-23 · TASK-579 parte A1 (soli documenti: il
+codice parte dopo l'OTA 49). Il modello della formazione e il soprannome
+sono **scelte dell'utente** («Sì, così», 23 dicembre 2026, davanti a una
+prova). La divisione in A1 e A2 e il come sono decisi dall'agente su delega
+dell'utente, col Coordinatore.
+
+**Contesto**: ADR-0459 fa comparire chi non ha l'account col solo numero di
+maglia. L'utente ha chiesto di «fare e scrivere la formazione» adesso, prima
+che esistano le squadre con gli account (parte B).
+
+**Decisione**:
+- Nella formazione si può scrivere un **soprannome** anche per chi non ha
+  l'account. Resta **solo sul telefono** di chi lo scrive, legato al suo
+  account, e non è mai pubblicato: niente post, immagini condivise,
+  messaggi, backup di MuW o «copia dei miei dati» senza dirlo all'utente.
+- Per il tabellino (A2) e la rosa della squadra (B) la regola di ADR-0459
+  non cambia: solo numero di maglia per chi non ha l'account.
+- La parte A si divide: **A1** la formazione, senza server; **A2** il
+  tabellino, dopo.
+- Nessuna dipendenza nuova: `PanResponder` e `Animated` di React Native.
+
+**Motivo**: un nome che non lascia il telefono non crea schede di persone
+senza account sul server, che è ciò che ADR-0436 e ADR-0459 evitano.
+
+**Conseguenze**: condividere la formazione come immagine è una domanda nuova
+per l'utente, perché lì i nomi diventano pubblici. Il file sul telefono ha
+la sua riga in `account/phoneOwners.ts`.
 
 ## ADR-0460 — MuW nel browser: la stessa app compilata per il web, non un secondo sito
 
@@ -15621,7 +15700,9 @@ l'utente: «Sì, tutte e 5».
   uscita e account.
 - **Chi** (D1): solo i membri del gruppo che vanno all'uscita,
   organizzatore compreso; `group_member_sql` e chi va nel `WHERE`. Chi è
-  fuori dal gruppo non riceve `rides` e ha 403; un membro che non va 422.
+  fuori dal gruppo ha 403 su `GET` e `PUT`, 404 su `DELETE` (come per
+  un'uscita che non c'è); un membro che non va elenchi vuoti e 422 su `PUT`;
+  un'uscita annullata 409, come «I'm going».
   Fra chi guarda e chi guida valgono i blocchi di `counted_sql`.
 - **Posti** (D2): 1–8 alla prima offerta, poi 0–8 a mano; 0 = «Full».
   Nessuna prenotazione dentro l'app.
@@ -15652,6 +15733,10 @@ pochi ganci in `group_runs.py` dopo 610 B2, 612 B e 616 B; un OTA per
 l'app; un paragrafo nuovo dell'informativa nelle cinque lingue.
 
 ## ADR-0485, precisazione (TASK-634) — il giallo anche sulla parte che lavora, nelle figure di «Prevenzione»
+
+> **Superata lo stesso giorno**: l'utente ha scelto lo stile unico delle
+> figure (TASK-677, ADR-0493), che prende il posto di `look: "full"`. Il
+> codice descritto qui non è entrato in main; resta come nota per 677.
 
 **Data**: 2026-12-23 · scelta di prodotto dell'utente («Sì, questo stile»,
 sullo schizzo `out/TASK-634/shots/08-figure-piu-ricche-proposta.png`,
@@ -15743,6 +15828,13 @@ metterlo su Instagram con tutte le varie animazioni».
   palestra e resta nel Feed dov'è.
 - **La foto** solo nella «Story»: la prima del post, cambiata o aggiunta
   dal telefono con «Change photo» / «Add photo»; resta sul telefono.
+  La prima foto viene dalla porta dei post che la pagina ha già
+  (`useDrawingsDoor`), nell'ordine del post; «Share» la aspetta al
+  massimo 6 s (parte A2, #2478).
+- **Dal Feed** la pagina non ha la chiave dell'allenamento: la trova fra
+  i propri post con il GET `/me/drawings`, come `feed/PostSettings.tsx`,
+  con una richiesta sola che «Share» non aspetta, e solo per i propri
+  post (parte A2b).
 - **Il video**: 12 s in 9:16 (apertura col cuore del logo, muscoli che si
   accendono, numeri che salgono, esercizi in fila, chiusura), con i dieci
   brani di TASK-301 o senza musica. Una `VideoScene` fatta in un file di
@@ -15907,3 +15999,288 @@ nessuna riga di privacy (la nota lascia il telefono solo nel CSV che manda
 l'utente); cambiando telefono le note non vengono con sé. Il codice sui
 file del libretto e del CSV va dopo 645 B; sulla scheda di fine volo prima
 di 665. Un OTA dopo l'accensione.
+
+## ADR-0489 — Gli allenamenti di Apple Salute senza percorso
+
+**Stato**: Accettata · 2026-12-23 · TASK-672. Numero dal Coordinatore
+(fork 7, 2026-12-22). Scelte di prodotto dell'utente 1–6 del 2026-12-22 e
+7 del 2026-12-23 (`tasks/TASK-672.md`); il resto deciso dall'agente su
+delega dell'utente, con le condizioni del Coordinatore del 2026-12-23.
+
+**Contesto**: «From Apple Health» (ADR-0464) lascia in grigio gli
+allenamenti senza percorso: palestra, yoga, piscina, corsa al chiuso.
+L'utente li vuole aggiungere senza mappa. Il server di prima non li sapeva
+salvare come importati: la palestra scritta a mano vuole le serie e rifiuta
+il battito, la sessione di stretching non ha battito né provenienza, il
+nuoto in piscina non ha provenienza.
+
+**Decisione**:
+
+- **Stessa provenienza delle corse importate**: `source: "file"` su `PUT
+  /me/gym-sessions/{key}`, `/me/stretch-sessions/{key}` e
+  `/me/pool-swims/{key}`. `runs_source_check` la ammette già: nessuna
+  migrazione. Stretching e piscina, che prima non scrivevano la provenienza
+  (valeva `muw`), ora la scrivono.
+- **Chiave**: l'UUID di Salute senza trattini, minuscolo: lo stesso
+  allenamento è sempre la stessa attività (`200`, resta com'era), anche
+  sopra una già registrata con MuW.
+- **Palestra**: con `file` nessuna serie, pausa, recupero, scheda o
+  stretching; il battito sì. A mano (`manual`) le serie restano
+  obbligatorie. Zero serie con `muw` restano ammesse come prima: le app già
+  installate le mandano.
+- **Yoga e stretching**: le colonne `routine`, `minutes`, `exercises` sono
+  obbligatorie (migrazione 0079), quindi con `file` la routine è la chiave
+  fissa `appleHealth` (nessuna routine del telefono la usa, non comincia per
+  `course_`), `exercises` 0, `minutes` la durata al minuto fino a 60. Il
+  battito solo con `file`, sulle colonne `runs.heart_*` (0061), mostrato
+  con la regola del nuoto.
+- **Piscina**: vasca e vasche restano obbligatorie e non si inventano
+  (scelta 7): vasca di Salute o scritta nel modulo, vasche dai metri.
+- **Fuori dal gioco**: livelli e classifica della palestra, badge, concorso
+  e forme di gruppo leggono `source = 'muw'`; gioco e record nascono solo
+  dalle corse con traccia. Calendario, totali del profilo e attrezzatura le
+  contano, come ogni importata.
+- **Indoor** (corsa, camminata, bici senza traccia): parte a sé, con la
+  regola `runs_track_check` da allargare e un tipo nuovo in `reads.py`.
+- **Interruttore** `HEALTH_TRACKLESS_ON` nell'app, spento; la frase della
+  privacy online prima dell'accensione.
+
+**Alternative scartate**: una provenienza nuova `health` (una migrazione
+del vincolo e ogni filtro `<> 'muw'` da rivedere, senza niente in più per
+chi guarda); la palestra come `manual` senza serie (allenta una regola
+delle scritte a mano e resta senza battito); colonne facoltative per
+routine e vasca (migrazione, e le app installate leggono quei campi come
+obbligatori).
+
+**Conseguenze**: un passo del server col sì dell'utente prima che l'app
+mandi `file`; un server di prima risponde `422` ai campi nuovi; le app
+installate ricevono palestre senza serie e sessioni con routine
+`appleHealth`, da provare sulla 1.2.2 prima dell'accensione.
+
+## ADR-0491 — «My cycle»: il ciclo solo sul telefono e fuori dal backup, stime da regole fisse, giorni fertili dietro un interruttore a parte
+
+**Stato**: Accettata · 2026-12-23 · TASK-673, parte A. Numero dal
+Coordinatore (fork 7). Scelte di prodotto dell'utente 1–12, 59 testi e
+righe di privacy del 2026-12-23 (`tasks/TASK-673.md`); il resto deciso
+dall'agente su delega dell'utente. Gravidanza e bambino sono usciti da
+questo task il 2026-12-23: la gravidanza (ex parte B) è TASK-686,
+ADR-0496; il bambino (ex parte C) è TASK-691, ADR-0500. TASK-673 resta
+solo «My cycle».
+
+**Contesto**: l'utente vuole una sezione per seguire il ciclo accanto
+all'allenamento. Sono i dati più delicati che MuW abbia mai tenuto.
+L'app non chiede il sesso a nessuno, non ha un blocco di sezione e
+legge già Apple Salute per battito, sonno e allenamenti.
+
+**Decisione**:
+- **Dove stanno i dati**: solo sul telefono, per account, in file
+  `ownedFile` nuovi (il registro dei giorni e le impostazioni della
+  sezione), elencati in `account/phoneOwners.ts`. Mai al server, all'AI,
+  nel Feed, nei post, nelle immagini condivise, nelle esportazioni (648,
+  574), nei log o nella pubblicità. Nessuna migrazione, nessuna rotta.
+- **Fuori dal backup del telefono** (scelta 10): i file della sezione
+  stanno in una cartella a sé, esclusa dal backup con un pezzo nativo
+  (iOS: la cartella segnata come esclusa dal backup; Android: le regole
+  di backup dell'app). Il come si verifica nella PR nativa. La sezione
+  non si accende finché una prova sul telefono non lo conferma, perché
+  l'informativa lo promette. Pesate e misure di oggi restano come sono.
+- **La accende l'utente**: una riga nelle Impostazioni, spenta per
+  tutti, senza domanda sul sesso; serve un account, quindi 16 anni.
+  Spegnere nasconde la sezione e tiene i dati; «Delete all my cycle
+  data» li toglie, e vanno via anche con l'eliminazione dell'account.
+- **Stime da regole fisse, sul telefono, in funzioni pure**: il prossimo
+  ciclo dalla media degli ultimi cicli interi (al massimo 6; 28 giorni
+  finché non ce ne sono due); un intervallo al posto della data quando
+  fra il più corto e il più lungo ci sono più di 3 giorni; i cicli sotto
+  i 15 o sopra i 60 giorni restano fuori dalla media (probabile giorno
+  non segnato: è una guardia del calcolo, non un giudizio medico).
+  Ovulazione stimata = prossimo ciclo stimato − 14 giorni; giorni
+  fertili stimati = i cinque giorni prima e quel giorno. **Pochi dati**
+  (scelta 12 dell'utente, condizione del Coordinatore): con meno di due
+  cicli interi restano solo le prossime mestruazioni a 28 giorni,
+  dichiarati, senza ovulazione, giorni fertili e fasi stimate; nessuna
+  stima quando fra il più corto e il più lungo dei cicli usati ci sono
+  più di 9 giorni, o quando dall'ultimo inizio segnato ne sono passati
+  più di 60; una stima passata resta sulla sua data, senza parole come
+  «in ritardo». I giorni sono date di calendario, mai istanti: fuso e
+  ora legale non li spostano. Fasi:
+  mestruazioni (i giorni segnati; senza la fine, la media delle sue
+  durate, 5 giorni finché non ce ne sono), follicolare, ovulazione (il
+  giorno stimato), luteale. Nessun sensore, nessuna misura, nessuna AI.
+- **Due interruttori**: `CYCLE_ON` per la sezione e `FERTILE_DAYS_ON`
+  per la sola fascia dei giorni fertili, che resta spenta finché un
+  consulente non ha risposto sulla regola dei dispositivi medici
+  (regolamento UE 2017/745) e l'utente non ha detto sì.
+- **Avviso**: una schermata alla prima accensione con «I understand»,
+  senza la quale ovulazione e giorni fertili non si mostrano; una frase
+  fissa sotto il calendario; mai parole da contraccettivo o da aiuto al
+  concepimento.
+- **Legami con l'allenamento, tutti sul telefono**: la riga «Day n ·
+  phase» in «Today»; i sintomi segnati oggi tolgono punti in «Ready
+  today?» come gli altri fattori (quanti: in A3, con i test), la fase
+  da sola no; l'etichetta della fase sugli allenamenti, visibile solo a
+  lei. «Ready today?» non manda nulla al server (verificato).
+- **Promemoria**: una notifica locale (`expo-notifications`) due giorni
+  prima della data stimata, spenta finché non la accende lei; il testo
+  non nomina il ciclo.
+- **Apple Salute, sola lettura**: i giorni di mestruazioni, chiesti a
+  parte da battito e sonno e solo quando lei accende quell'interruttore;
+  nessuna scrittura. Serve una frase in più in
+  `NSHealthShareUsageDescription`: nativo. Health Connect più avanti.
+- **Blocco**: `expo-local-authentication` (dipendenza nativa nuova, sì
+  dell'utente) con volto, impronta o codice del telefono; la frase di
+  Face ID è generica («the sections you chose to lock») e vale anche
+  per B e C.
+- **Build**: la prima versione esce con la build nativa successiva alla
+  1.3.0 (risposta del Coordinatore): lì entrano la frase di Salute, il
+  blocco e l'esclusione dal backup. Il resto si scrive prima, spento.
+
+**Alternative scartate**: tenere i dati anche sul server per non perderli
+al cambio di telefono (li espone a noi e ai backup del server; l'utente
+ha scelto il telefono); lasciarli nel backup del telefono come pesate e
+misure (finiscono in iCloud o Google, e la regola 5.1.3 di Apple vieta i
+dati di salute personali in iCloud senza distinguere il backup);
+chiedere il sesso o proporre la sezione a chi lo ha indicato (l'app non
+lo sa e non lo chiede); far pesare la fase sul verdetto di «Ready
+today?» (una stima che cambierebbe un consiglio); stime con un modello o
+con l'AI; scrivere in Apple Salute; mettere la frase di Salute nella
+1.3.0 (direbbe a tutti di una funzione che non c'è ancora); togliere la
+fascia dei giorni fertili (l'utente la vuole: resta dietro il suo
+interruttore).
+
+**Conseguenze**: chi cambia o perde il telefono perde sintomi e note (i
+giorni tornano da Salute, se sono lì); un file di esportazione fatto da
+lei è un lavoro a parte, più avanti. Una PR nativa in bozza fino al
+taglio dopo la 1.3.0; cinque paragrafi nuovi dell'informativa nelle
+cinque lingue prima dell'accensione; alla prima accensione la
+dichiarazione «Health apps» di Google Play da aggiornare.
+
+## ADR-0491, precisazione A1 — Il registro del ciclo e le stime: la cartella `phone-only/`, i giorni contati sul calendario, la soglia dei 9 giorni da FIGO
+
+**Stato**: Attiva · 2026-12-23 · TASK-673, parte A1 (PR #2492). Deciso
+dall'agente su delega dell'utente, dentro le scelte 1–12 e le
+condizioni del Coordinatore del 2026-12-23.
+
+**Contesto**: ADR-0491 fissa dove stanno i dati e le regole di calcolo;
+scrivendo il codice restavano da decidere i nomi dei file, cosa succede
+senza account, come si contano i giorni e che cosa dice ogni giorno del
+ciclo.
+
+**Decisione**:
+- **Cartella e nomi**: i file stanno in `phone-only/` dentro Documenti,
+  `days.json` e `days-settings.json`, col nome dell'account come gli
+  altri file per account (`days.12.json`) e una copia accanto
+  (`keptValue`). Cartella e file non dicono cosa contengono: un errore
+  del telefono che nomina un percorso non nomina la sezione (condizione
+  5). La stessa cartella servirà a quello che altri task vorranno
+  tenere fuori dal backup.
+- **Niente senza account**: a differenza di `ownedFile`, con nessuno
+  entrato non si legge e non si scrive, e un file senza account nel
+  nome non passa al primo account che entra. Per questo il modulo usa
+  `keptValue` e `ownerFile` e non `ownedKept`.
+- **Giorni**: `YYYY-MM-DD` contati in UTC sul solo calendario
+  (`cycle/calendarDay.ts`), senza `nutrition/localDay.ts`, che passa
+  dall'ora del telefono. Un inizio segnato su un giorno che il telefono
+  non ha ancora raggiunto (volo verso ovest) conta come gli altri.
+- **Media**: gli ultimi 6 cicli interi in ordine di tempo, poi fuori
+  quelli sotto i 15 o sopra i 60 giorni (non «gli ultimi 6 validi»: non
+  si va a prendere dati più vecchi). Media arrotondata al giorno.
+  L'intervallo va dal più corto al più lungo dei cicli usati.
+- **9 giorni**: la differenza più larga che FIGO chiama regolare (9
+  giorni a 18–25 e 42–45 anni, 7 a 26–41); MuW non chiede l'età e
+  prende la più larga. Fonte nel task file e in `estimates.ts`.
+- **Il giorno del ciclo**: «Period» sui giorni segnati (inizio, da un
+  inizio alla sua fine, un giorno con un flusso) è un fatto. Le altre
+  fasi esistono solo con un'ovulazione stimata, quindi mai con meno di
+  due cicli usati, con cicli irregolari, dopo 60 giorni di silenzio o
+  senza «I understand». Un ciclo senza fine segnata conta la durata
+  media delle sue mestruazioni (5 giorni finché non ne ha segnata una),
+  come stima. Un ciclo finito si legge dall'inizio che è arrivato
+  (ovulazione = quell'inizio − 14), se è lungo fra 15 e 60 giorni. Dal
+  primo giorno in cui sono stimate le prossime mestruazioni resta solo
+  il numero del giorno; oltre 60 giorni da un inizio, nemmeno quello.
+- **Giorni fertili**: mai prima del primo giorno del ciclo a cui
+  appartengono (cicli corti).
+- **Cancellare**: prima la copia poi il file, e si guarda di nuovo sul
+  disco prima di dire «fatto»; il registro va via prima delle
+  impostazioni, che restano se il telefono rifiuta. «Delete all my
+  cycle data» toglie anche le impostazioni.
+- **Le prove dei fusi** girano in processi Node avviati in ciascun
+  fuso: in jest `process.env.TZ` non sposta l'orologio.
+
+**Alternative scartate**: nomi di file che dicono «cycle» (più chiari
+nel codice, ma leggibili in un errore o in un elenco di file);
+`ownedKept` com'è (darebbe al primo account che entra un file lasciato
+senza nome); contare i giorni con l'ora del telefono come pesate e
+misure (un giorno che in quel fuso non esiste, o un cambio di fuso,
+può spostare un conto); «gli ultimi 6 cicli validi» (userebbe cicli
+vecchi di anni dopo una lunga pausa); mostrare le fasi di un ciclo
+passato anche quando oggi non c'è una stima (due regole da spiegare).
+
+**Conseguenze**: A5 esclude dal backup `phone-only/`; A2 decide cosa
+resta acceso dopo «Delete all my cycle data» e cosa dire se il telefono
+rifiuta la cancellazione (testo da far approvare); la riga in
+`account/phoneOwners.ts` chiama `forgetCycleOf`.
+
+## ADR-0497 — I segnaposti in canoa e paddle
+
+**Stato**: Attiva · 2026-12-23 · TASK-687. Numero dal Coordinatore
+(fork 7). Cosa fanno è **dell'utente** («Sì, preparalo», 2026-12-23, sulla
+proposta in chat); il come è **deciso dall'agente su delega dell'utente**.
+
+**Contesto**: l'utente vuole lasciare segnaposti mentre pagaia. Li ha solo
+il parapendio (ADR-0388), su una mappa sua; la canoa usa la mappa comune
+dell'uscita.
+
+**Decisione**:
+- **Solo sul telefono**, in un file per account: mai al server, nel post o
+  nel GPX. Funzionano senza rete.
+- **File nuovi** (`watermarks/`), non quelli del parapendio: là un punto è
+  una boa o un atterraggio con regole di volo, qui ha tipo e nota.
+- **Nella mappa comune** un livello e un tocco lungo, accesi solo con
+  `paddling`: per gli altri sport la mappa resta com'è.
+- **Il tocco salva subito**, tipo e nota dopo: in acqua si ha una mano
+  bagnata e un momento.
+- **«Pericolo» è un promemoria**, senza avvisi di vicinanza: un avviso
+  prometterebbe una sicurezza che il GPS e i dati non danno.
+- **Al più 200** (scelta dell'utente): al successivo si chiede di
+  eliminarne uno, nessuno sparisce da solo.
+- **Un modulo solo con la pesca** (TASK-693): il segno di base ha lo sport,
+  il limite e la vista sono per sport, i dati propri stanno nello sport.
+- Dietro `WATER_MARKS_ON`, spento fino al sì dell'utente sulle foto.
+
+- **La precisione del GPS si salva col punto**: oltre 40 m il segno si
+  mostra come approssimativo.
+
+**Conseguenze**: al cambio di telefono tornano solo se si ripristina la
+copia del telefono (da provare), altrimenti si perdono. La condivisione, se
+l'utente la vorrà, chiede una decisione nuova e la privacy.
+
+## ADR-0498 — Uscite in canoa e paddle più belle
+
+**Stato**: Attiva · 2026-12-25 · TASK-688. Ordine, posto, parola, bozzetto
+e testi sono **dell'utente**; il come è **deciso dall'agente su delega
+dell'utente**.
+
+**Contesto**: sei idee per l'acqua. La prima, «Torna a riva», esiste già
+nell'uscita libera (`StartPointer`), non quando si segue una forma.
+
+**Decisione**:
+- **Cinque parti, nell'ordine**: A partenza, B foto sulla mappa, C «I miei
+  laghi» e giro del lago, D vento, E mappa e replay (dopo TASK-666). Le
+  scelte di B–E si chiudono al loro turno.
+- **A è una targhetta** sotto la svolta, che resta la cosa grande; un tocco
+  apre il riquadro già usato nell'uscita libera, con lo stesso codice.
+- **«Partenza», non «riva»**: il primo punto della traccia è un fatto; la
+  riva, o se ci si può sbarcare, il telefono non la sa.
+- **Nessuna linea verso la partenza**: in linea d'aria può passare sopra la
+  terra e sembrerebbe una rotta.
+- **«Off the route» ha la precedenza** sul riquadro della partenza.
+- Solo con `paddling`, dietro `PADDLE_START_ON`, spento fino al sì
+  dell'utente sulle foto.
+- **Per tutte le parti**: funzionano senza rete, il motore non si tocca,
+  mai «è sicuro» o «puoi uscire»; il punto di una foto non esce nel post
+  senza volerlo; il badge del lago solo con una percentuale onesta.
+
+**Conseguenze**: A è solo JS, senza server, migrazione, nativo né privacy.
+C chiede i contorni dei laghi, che l'app non ha: `lakes.json` ha solo punti.

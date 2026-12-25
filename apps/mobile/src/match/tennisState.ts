@@ -272,10 +272,9 @@ function withPoints(match: TennisUnderWay, points?: TennisPoints): TennisUnderWa
     : { ...rest, points };
 }
 
-/** A game to `side` in the set on (its last point, or the whole game from
- * the watch's button): the points begin again, and the set closes on its own when it is
- * over, and the next begins, up to the sets the sport has. Nothing outside
- * a set. */
+/** A game to `side` in the set on, with its last point (`tennisPoint`): the
+ * points begin again, and the set closes on its own when it is over, and
+ * the next begins, up to the sets the sport has. Nothing outside a set. */
 export function tennisGame(
   match: TennisUnderWay,
   side: TennisSide,

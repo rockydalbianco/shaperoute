@@ -6,19 +6,21 @@
  */
 import { fill, pickLanguage, TEXTS } from "./texts.js";
 import {
+  alertLinesOf,
   apiBase,
+  applyCheckin,
   applyView,
   boundsOf,
   busyDelayMs,
   emptyState,
   kindOf,
+  linkFromHash,
   MAP_COLOURS,
   mapStyle,
   nextDelayMs,
   numbersOf,
   statusOf,
   timeOfDay,
-  tokenFromHash,
   trackOf,
   unitsOf,
   VIEW_EVERY_MS,
@@ -32,12 +34,16 @@ const api = apiBase(window.location);
 
 const badge = document.querySelector("[data-badge]");
 const status = document.querySelector("[data-status]");
+const alertBox = document.querySelector("[data-alert]");
+const footer = document.querySelector('[data-text="footer"]');
 const mapBox = document.querySelector("[data-map-box]");
 const mapElement = document.querySelector("[data-map]");
 const numbers = document.querySelector("[data-numbers]");
 
 let state = emptyState();
 let token = null;
+/** The link of a safety check-in's warning (TASK-597). */
+let warning = false;
 let timer = null;
 /** A new token (the `#` changed) leaves the answers of the old one unread. */
 let round = 0;
@@ -77,6 +83,28 @@ function showStatus() {
   status.classList.toggle(
     "live__status--ended",
     state.status === "stopped" || state.status === "expired" || state.status === "finished",
+  );
+}
+
+/** Why the contacts were warned, or that the person is OK. Written only when
+ * it changes, so a screen reader says it once. */
+function showAlert() {
+  const lines = alertLinesOf(state).map((line) =>
+    fill(text[line.key], {
+      name: line.name,
+      time: line.time === null ? "" : timeOfDay(line.time, lang),
+    }),
+  );
+  alertBox.hidden = lines.length === 0;
+  if ([...alertBox.children].map((p) => p.textContent).join("\n") === lines.join("\n")) {
+    return;
+  }
+  alertBox.replaceChildren(
+    ...lines.map((line) => {
+      const p = document.createElement("p");
+      p.textContent = line;
+      return p;
+    }),
   );
 }
 
@@ -200,6 +228,7 @@ function showTrack() {
 }
 
 function show() {
+  showAlert();
   showStatus();
   showNumbers();
   showTrack();
@@ -212,7 +241,7 @@ async function ask(mine) {
   asking = true;
   let delay = VIEW_EVERY_MS;
   try {
-    const answer = await fetch(viewUrl(api, token, state.lastSeq), {
+    const answer = await fetch(viewUrl(api, token, state.lastSeq, warning), {
       cache: "no-store",
       credentials: "omit",
       referrerPolicy: "no-referrer",
@@ -222,8 +251,8 @@ async function ask(mine) {
     } else if (answer.ok) {
       const view = await answer.json();
       if (mine === round) {
-        state = applyView(state, view, Date.now());
-        delay = nextDelayMs(view);
+        state = (warning ? applyCheckin : applyView)(state, view, Date.now());
+        delay = nextDelayMs(warning ? view?.live : view);
         show();
       }
     }
@@ -248,7 +277,11 @@ function start() {
   clearTimeout(timer);
   state = emptyState();
   framed = false;
-  token = tokenFromHash(window.location.hash);
+  const link = linkFromHash(window.location.hash);
+  token = link?.token ?? null;
+  warning = link?.alert ?? false;
+  // «… one hour after the activity ends» is not true of a warning's link.
+  footer.hidden = warning;
   if (token === null) {
     // No token, or not one the server ever made: as the API answers it.
     state = applyView(state, { status: "expired" }, Date.now());

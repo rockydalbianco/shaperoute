@@ -8,7 +8,9 @@
  * `skip` the link that jumps to the content (TASK-588, approved by the user
  * on 2026-12-08), also used by the site's pages in five languages.
  * `altitude`, `vario` and `maxAltitude` are the numbers of a flight
- * (TASK-305 R3, docs/tasks/TASK-305.md «Testi di R3»).
+ * (TASK-305 R3, docs/tasks/TASK-305.md «Testi di R3»). The `alert…` ones are
+ * the words of the safety check-in's email (safety_email.py, TASK-597), which
+ * the user approved in the five languages, without the sport.
  */
 
 export const LANGUAGES = ["en", "it", "de", "fr", "es"];
@@ -38,6 +40,12 @@ export const TEXTS = {
     footer: "Shared from MuW. The link stops working one hour after the activity ends.",
     privacy: "Privacy policy",
     skip: "Skip to the content",
+    alertLate: "{name} planned to be back by {time} and hasn't ended their activity yet.",
+    alertStill:
+      "{name}'s phone hasn't moved, or sent a signal, since {time}, and {name} didn't answer «Are you OK?».",
+    alertTodo: "Try calling {name}. If you think they're in danger, call the emergency number.",
+    alertOk: "{name} is OK: they answered «I'm OK» at {time}.",
+    alertArrived: "{name} is back: they ended the activity at {time}.",
   },
   it: {
     title: "Attività dal vivo",
@@ -64,6 +72,12 @@ export const TEXTS = {
       "Condiviso da MuW. Il link smette di funzionare un'ora dopo la fine dell'attività.",
     privacy: "Informativa sulla privacy",
     skip: "Vai al contenuto",
+    alertLate: "{name} doveva rientrare entro le {time} e non ha ancora chiuso l'attività.",
+    alertStill:
+      "Il telefono di {name} è fermo, o non manda segnale, dalle {time}, e {name} non ha risposto a «Tutto ok?».",
+    alertTodo: "Prova a chiamare {name}. Se pensi che sia in pericolo, chiama il 112.",
+    alertOk: "{name} sta bene: ha risposto «Sto bene» alle {time}.",
+    alertArrived: "{name} è al sicuro: ha chiuso l'attività alle {time}.",
   },
   de: {
     title: "Live-Aktivität",
@@ -90,6 +104,13 @@ export const TEXTS = {
       "Geteilt über MuW. Der Link funktioniert eine Stunde nach dem Ende der Aktivität nicht mehr.",
     privacy: "Datenschutzerklärung",
     skip: "Zum Inhalt springen",
+    alertLate: "{name} wollte bis {time} zurück sein und hat die Aktivität noch nicht beendet.",
+    alertStill:
+      "Das Handy von {name} bewegt sich seit {time} nicht oder sendet kein Signal, und {name} hat auf «Alles okay?» nicht geantwortet.",
+    alertTodo:
+      "Versuche, {name} anzurufen. Wenn du glaubst, dass {name} in Gefahr ist, ruf den Notruf an.",
+    alertOk: "{name} geht es gut: Antwort «Mir geht's gut» um {time}.",
+    alertArrived: "{name} ist zurück: Aktivität um {time} beendet.",
   },
   fr: {
     title: "Activité en direct",
@@ -116,6 +137,13 @@ export const TEXTS = {
       "Partagé depuis MuW. Le lien cesse de fonctionner une heure après la fin de l'activité.",
     privacy: "Politique de confidentialité",
     skip: "Aller au contenu",
+    alertLate: "{name} devait être de retour à {time} et n'a pas encore terminé son activité.",
+    alertStill:
+      "Le téléphone de {name} ne bouge plus, ou n'envoie plus de signal, depuis {time}, et {name} n'a pas répondu à « Tout va bien ? ».",
+    alertTodo:
+      "Essaie d'appeler {name}. Si tu penses que {name} est en danger, appelle le numéro d'urgence.",
+    alertOk: "{name} va bien : réponse « Je vais bien » à {time}.",
+    alertArrived: "{name} est de retour : activité terminée à {time}.",
   },
   es: {
     title: "Actividad en directo",
@@ -142,6 +170,13 @@ export const TEXTS = {
       "Compartido desde MuW. El enlace deja de funcionar una hora después de que termine la actividad.",
     privacy: "Política de privacidad",
     skip: "Ir al contenido",
+    alertLate: "{name} tenía que volver antes de las {time} y aún no ha terminado la actividad.",
+    alertStill:
+      "El teléfono de {name} no se mueve, o no envía señal, desde las {time}, y {name} no ha respondido a «¿Todo bien?».",
+    alertTodo:
+      "Intenta llamar a {name}. Si crees que está en peligro, llama al número de emergencias.",
+    alertOk: "{name} está bien: respondió «Estoy bien» a las {time}.",
+    alertArrived: "{name} ha vuelto: terminó la actividad a las {time}.",
   },
 };
 

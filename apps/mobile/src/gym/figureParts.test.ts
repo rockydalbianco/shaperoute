@@ -48,6 +48,8 @@ const ON_A_MACHINE = [
   "cable_glute_kickback",
   "lateral_raise_machine",
   "cable_lateral_raise",
+  "shoulder_internal_rotation",
+  "shoulder_external_rotation",
   "torso_rotation_machine",
 ];
 

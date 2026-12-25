@@ -9,9 +9,6 @@ import { exerciseNames, PreventionPost, preventionOfPost } from "./PreventionPos
 // the section is on or not, so the tile of somebody else's post is drawn
 // with the section off too.
 
-// Off here, as on a phone whose section is not switched on.
-jest.mock("../prevention/preventionOn", () => ({ PREVENTION_ON: false }));
-
 const DONE = myPost.prevention as Parameters<typeof exerciseNames>[0];
 
 test("a post is one by its source and its shape, nothing else", () => {

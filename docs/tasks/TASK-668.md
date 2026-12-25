@@ -1,7 +1,7 @@
 # TASK-668 — La mappa sotto la traccia nel modulo di «Add past activity»
 
 **Stato**: In lavorazione
-**Fase**: app · **Branch**: `feat/TASK-668-import-form-map` · **ADR**: nessuno · **PR**: da aprire
+**Fase**: app · **Branch**: `feat/TASK-668-import-form-map` · **ADR**: nessuno · **PR**: #2422
 
 ## Obiettivo
 
@@ -38,14 +38,17 @@ del Feed, invece che da sola sul fondo scuro.
 - [x] Con la foto, la mappa sta sotto la linea e il credito è sotto il
       disegno.
 - [x] Nessun testo nuovo, nessun colore scritto a mano.
-- [ ] Test del file toccato verdi in locale e CI verde.
-- [ ] Foto al simulatore vista dall'utente.
+- [x] Test del file toccato verdi in locale (12-22) e CI verde (12-25).
+- [ ] Prova di Luca sul telefono con l'app di prova (al posto della foto al
+      simulatore), poi il suo sì per accenderla a tutti.
 
 ## File toccati
 
 ```
 apps/mobile/src/imports/AddPastActivity.tsx
 apps/mobile/src/imports/AddPastActivity.test.tsx
+apps/mobile/src/imports/importFormMapOn.ts        (nuovo)
+apps/mobile/src/updates/previewOnly.test.ts
 ```
 
 ## Fuori scope
@@ -67,6 +70,12 @@ apps/mobile/src/imports/AddPastActivity.test.tsx
 
 ## Dove si riparte
 
-2026-12-22: codice e test sul ramo (296ce572). Mancano: test locale del
-file toccato (Mac sotto carico), PR in bozza, turno al simulatore per la
-foto, poi «pronta <sha>» al Coordinatore.
+2026-12-25: niente foto al simulatore (scelta del Coordinatore dopo il
+riavvio del Mac). La mappa sta dietro `IMPORT_FORM_MAP_ON`
+(`imports/importFormMapOn.ts`, nuovo; in lista in
+`updates/previewOnly.test.ts`): accesa solo nell'app di prova. PR #2422 a
+1b1e13f4, main unito, CI dell'app verde, «pronta» mandata al Coordinatore.
+Mancano: merge, app di prova, la prova di Luca sul telefono (passi in
+`out/coordinatore/prova-app-prossima.md`), poi il suo sì e l'accensione
+per tutti (una riga: l'interruttore a `true`, fuori dalla lista
+`previewOnly`).

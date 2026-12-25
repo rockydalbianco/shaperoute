@@ -1,17 +1,21 @@
 import { Text, View } from "react-native";
 
+import { measureMonthSwitchedOn } from "../body/measureReminder";
 import { MEASURES, type Measure, measureStats } from "../body/measurements";
 import { useMeasurements } from "../body/useMeasurements";
 import { gymStyles } from "../gym/gymStyles";
 import { t } from "../i18n";
 import { Tap } from "../ui/Tap";
 import { useUnits } from "../units/useUnits";
+import { MeasureReminderSwitch } from "./MeasureReminderSwitch";
 import { measureName, measureRowLabel, measureRowValue } from "./measureText";
 import { weightStyles as styles } from "./weightParts";
 
 type Props = {
   onAdd: () => void;
   onOpen: (measure: Measure) => void;
+  /** «Monthly table» (TASK-674 part C); the link shows only when on. */
+  onTable?: () => void;
 };
 
 /**
@@ -20,7 +24,7 @@ type Props = {
  * the first, that opens its page; and «Add measurements» for the five at
  * once. No goal, no «ideal».
  */
-export function MeasurementsSection({ onAdd, onOpen }: Props) {
+export function MeasurementsSection({ onAdd, onOpen, onTable }: Props) {
   const measurements = useMeasurements();
   const units = useUnits();
   const rows = MEASURES.flatMap((measure) => {
@@ -59,6 +63,19 @@ export function MeasurementsSection({ onAdd, onOpen }: Props) {
       >
         <Text style={gymStyles.buttonText}>{t("Add measurements")}</Text>
       </Tap>
+      {onTable !== undefined && measureMonthSwitchedOn() && (
+        <Tap
+          style={styles.row}
+          onPress={onTable}
+          accessibilityRole="button"
+          testID="measurements-table"
+        >
+          <Text style={styles.text}>{t("Monthly table")}</Text>
+          <Text style={styles.muted}>›</Text>
+        </Tap>
+      )}
+      {/* «Remind me every month» (TASK-674 part A); nothing while off. */}
+      <MeasureReminderSwitch />
     </View>
   );
 }

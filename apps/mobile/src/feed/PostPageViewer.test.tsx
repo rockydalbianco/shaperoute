@@ -33,9 +33,7 @@ jest.mock(
 // The switch, on unless a test turns it off: off, the page is as before.
 let mockOn = true;
 jest.mock("./postViewerOn", () => ({
-  get POST_VIEWER_ON() {
-    return mockOn;
-  },
+  postViewerOn: () => mockOn,
 }));
 
 // The page of a post with photos (TASK-671 part D): at its top the pages

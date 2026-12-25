@@ -74,8 +74,8 @@ function card(props: Partial<Parameters<typeof FreeRunCard>[0]> = {}) {
   return <FreeRunCard running track={track} onStop={jest.fn()} {...props} />;
 }
 
-test("the switch is off until the user has tried it", () => {
-  expect(COURT_PLAY_ON).toBe(false);
+test("the switch is on for everybody", () => {
+  expect(COURT_PLAY_ON).toBe(true);
 });
 
 test("off: the cards of the recording as before", async () => {
@@ -87,7 +87,7 @@ test("off: the cards of the recording as before", async () => {
   expect(screen.getByTestId("run-card")).toBeOnTheScreen();
 });
 
-test.each(["running", "road_cycling", "hiking", "football", "basketball"] as Sport[])(
+test.each<Sport>(["run", "bike", "hike", "walk"])(
   "on, %s keeps its card",
   async (sport) => {
     mockSport = sport;

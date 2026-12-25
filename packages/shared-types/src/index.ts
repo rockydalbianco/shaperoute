@@ -3916,4 +3916,5 @@ export * from "./waterSportSpots.ts";
 export * from "./yogaClasses.ts";
 export * from "./groupRunAttended.ts";
 export * from "./pitchShape.ts";
+export * from "./outingInvite.ts";
 export * from "./groupRunRides.ts";

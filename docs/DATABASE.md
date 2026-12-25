@@ -1148,8 +1148,10 @@ Migrazione `0115_safety_checkins.sql` (TASK-597 parte A1, ADR-0463,
   `quiet_from` (da quando si conta la quiete: l'inizio, poi ogni «Sto
   bene»), `still_since`, `asked_at`, `alerted_at`, `ok_at`,
   `alert_token_hash` (l'SHA-256 del link dei contatti, unico; il token
-  non si tiene), `share_expires_at` (la fine della live prima che
-  l'avviso la spostasse; chiudere il link la rimette), `alert_chat_at`,
+  non si tiene), `share_expires_at` (la fine della live al momento
+  dell'avviso, solo da leggere: dalla parte A3b l'avviso non la sposta più,
+  le 24 ore dei contatti si contano da `alerted_at` finché `closed_at` è
+  vuoto), `alert_chat_at`,
   `alert_mailed_at` e `alert_sent_at` (la chat, la lettera, l'avviso
   tutto: finché manca, il giro lo rimanda), `alert_tries` (al più 10
   invii), `closed_at` (il link dei contatti chiuso), `armed_at`,
@@ -2151,6 +2153,41 @@ numero è del Coordinatore, prima di 605 che prende la `0120`):
   riceve mai uno di questi preferiti (`reads.py`). Test in
   `test_sailing_routes_api.py`.
 
+Migrazione `0134_group_run_invites.sql` (TASK-592 parte E4, ADR-0456,
+`API.md` «Invite to an outing»; numero del Coordinatore):
+
+- **`group_run_invites`** (`group_run_id`, `user_id`, `created_at`; chiave
+  primaria i primi due): chi è stato invitato a un'uscita, che la vede
+  anche senza seguire chi invita. `ON DELETE CASCADE` da `group_runs` e da
+  `users`; un blocco cancella la riga (`outing_invites.on_block`). Indice
+  su (`user_id`, `created_at`).
+- **`group_runs_route_check`** rifatto: un'uscita senza percorso può stare
+  anche **senza gruppo**, e lì `destination` può essere `NULL`. Dentro un
+  gruppo resta obbligatoria. `city` è `''`.
+- **`messages.attachment`** accetta anche `outing`; `messages.group_run_id`
+  (`uuid`) **senza chiave esterna**, come `post_id` e `live_share_id`:
+  quando la riga dell'uscita va via l'id non rimanda più a niente e la
+  scheda è `null`. `messages_outing_check`: un `group_run_id` solo con
+  `attachment = 'outing'`.
+- I tre controlli sono `NOT VALID`, come dalla `0100`: ogni file è una
+  transazione sola, quindi un `VALIDATE` qui terrebbe ferma la tabella lo
+  stesso. Valgono per ogni riga scritta da adesso; quelle di prima
+  passavano controlli più stretti, e la prova che li convalida è in
+  `test_group_run_invites.py`.
+- Le copie notturne tengono la tabella (`deploy/backup.sh` non cambia); la
+  copia dei propri dati ha gli inviti ricevuti, mai i testi o il ritrovo
+  dell'uscita di un altro.
+
+Migrazione `0136_group_run_invite_declined.sql` (TASK-592 parte E4c,
+ADR-0456, `API.md` «Invite to an outing»; numero del Coordinatore):
+
+- **`group_run_invites.declined_at`** (`timestamptz`, `NULL`): quando chi è
+  invitato ha toccato «Not going»; «I'm going» la riporta a `NULL`. La
+  legge solo la fila del Feed (`group_runs.declined_sql`), mai `seen_sql`.
+- `SET LOCAL lock_timeout = '5s'`: se la tabella è occupata la migrazione
+  si ferma invece di aspettare, e l'API non parte; si riavvia e riprova.
+- L'API di prima ignora la colonna: tornare indietro non chiede pulizia.
+
 ## Come si memorizza una traccia
 
 In PostGIS, non come GPX su un disco: le domande «vicino a me» si fanno
@@ -2209,3 +2246,19 @@ dati» (`API.md` «Account»):
 - Una tabella nuova e vuota: nessuna riga esistente toccata. Test in
   `test_data_copy.py`, che fallisce anche se una tabella nuova con una
   colonna verso `users` non è classificata in `data_copy.USER_COLUMNS`.
+
+Migrazione `0135_indoor_runs.sql` (TASK-672 parte S2, ADR-0489, `API.md`
+«Indoor run»; numero del Coordinatore):
+
+- **`runs`**: `runs_track_check` ammette una traccia nulla anche per
+  `running`, `walking` e `cycling` (una corsa al chiuso aggiunta da Apple
+  Salute). L'elenco non è riscritto: si legge quello che c'è nel database e
+  si aggiungono i tre sport in coda, come la `0110`; rieseguita non cambia
+  niente.
+- Il vincolo è aggiunto `NOT VALID` con `lock_timeout` di 5 secondi: il
+  blocco su `runs` dura il tempo di togliere e rimettere il vincolo, senza
+  leggere la tabella. Non è validato nella migrazione (un file è una sola
+  transazione): allarga soltanto, quindi ogni riga già tenuta lo rispetta, e
+  le righe nuove sono controllate comunque.
+- Nessuna tabella e nessuna colonna nuova: metri, secondi e battito sono
+  quelli della corsa; `source` è sempre `file`.

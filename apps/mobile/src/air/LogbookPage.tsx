@@ -28,6 +28,14 @@ import type { Units } from "../units/units";
 import { TOP_TAKEOFFS } from "./logbook";
 import type { BeforeMuw } from "./logbookBefore";
 import { LogbookBeforeSheet } from "./LogbookBeforeSheet";
+import {
+  GoalBody,
+  goalTitle,
+  type LogbookGoal,
+  pastGoalLine,
+} from "./LogbookGoalSection";
+import { goalOf } from "./logbookGoal";
+import { LogbookGoalSheet } from "./LogbookGoalSheet";
 import { type NotesShelf, phoneNotesShelf } from "./flightNotes";
 import { FLIGHT_NOTE_ON } from "./flightNotesSwitch";
 import {
@@ -54,6 +62,9 @@ type Props = {
   /** The flight notes' file (TASK-659): with a note in it, a line over
    * «Export CSV» says the notes are in the file. Null with the switch off. */
   notesShelf?: NotesShelf | null;
+  /** The pilot's goal for the year (TASK-655): its section under the two
+   * columns. Null with the switch off, or signed out. */
+  goal?: LogbookGoal | null;
   onClose: () => void;
 };
 
@@ -71,6 +82,7 @@ export function LogbookPage({
   onExport,
   onSaveBefore = null,
   notesShelf = FLIGHT_NOTE_ON ? phoneNotesShelf : null,
+  goal = null,
   onClose,
 }: Props) {
   return (
@@ -89,6 +101,7 @@ export function LogbookPage({
             onExport={onExport}
             onSaveBefore={onSaveBefore}
             notesShelf={notesShelf}
+            goal={goal}
             onClose={onClose}
           />
         )}
@@ -137,11 +150,13 @@ function Page({
   onExport,
   onSaveBefore,
   notesShelf = null,
+  goal = null,
   onClose,
 }: Omit<Props, "visible">) {
   const insets = useSafeAreaInsets();
   const [allTakeoffs, setAllTakeoffs] = useState(false);
   const [editingBefore, setEditingBefore] = useState(false);
+  const [editingGoal, setEditingGoal] = useState(false);
   // «Export CSV» under way, and what came of the last one.
   const [exporting, setExporting] = useState(false);
   const [exported, setExported] = useState<ExportOutcome | null>(null);
@@ -167,6 +182,14 @@ function Page({
   const takeoffs = allTakeoffs ? view.takeoffs : view.takeoffs.slice(0, TOP_TAKEOFFS);
   // The flights before MuW are flights too (TASK-645), hours only or not.
   const empty = view.total.flights === 0 && view.before === null;
+  // «My goal for {year}» under the two columns (TASK-655, the user's answer
+  // 4): a goal can be set before the year's first flight too.
+  const goalSection =
+    goal === null ? null : (
+      <Section title={goalTitle(goal.year)}>
+        <GoalBody goal={goal} years={view.years} onEdit={() => setEditingGoal(true)} />
+      </Section>
+    );
   return (
     <View
       style={[
@@ -181,7 +204,10 @@ function Page({
       <ScrollView contentContainerStyle={styles.body}>
         {partial !== null && <Text style={styles.muted}>{partial}</Text>}
         {empty ? (
-          <Text style={styles.label}>{t("No flights yet")}</Text>
+          <>
+            <Text style={styles.label}>{t("No flights yet")}</Text>
+            {goalSection}
+          </>
         ) : (
           <>
             <View style={[styles.box, styles.columns]}>
@@ -203,6 +229,7 @@ function Page({
                 {beforeLine(view.before)}
               </Text>
             )}
+            {goalSection}
             {view.years.length > 0 && (
               <Section title={t("By year")}>
                 {view.years.map((year, at) => (
@@ -210,6 +237,7 @@ function Page({
                     {at > 0 && <Hairline />}
                     <Row
                       label={String(year.year)}
+                      detail={pastGoalLine(goal, view.years, year.year) ?? undefined}
                       value={sumsLine(year.sums, units)}
                       testID={`logbook-year-${year.year}`}
                     />
@@ -313,6 +341,15 @@ function Page({
           before={view.before}
           onSave={onSaveBefore}
           onClose={() => setEditingBefore(false)}
+        />
+      )}
+      {goal !== null && (
+        <LogbookGoalSheet
+          visible={editingGoal}
+          year={goal.year}
+          goal={goalOf(goal.goals, goal.year)}
+          onSave={goal.save}
+          onClose={() => setEditingGoal(false)}
         />
       )}
       {exported !== null && exported !== "shared" && (

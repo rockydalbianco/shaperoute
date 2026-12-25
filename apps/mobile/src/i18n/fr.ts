@@ -1248,8 +1248,8 @@ export const FR: Table = {
     "Autorise-la pour MuW dans Réglages pour enregistrer ta trace.",
   // src/activities/RunEnd.tsx, src/social/PublicParts.tsx, PublicRow.tsx,
   // DrawingCard.tsx (TASK-208)
-  "This run could not be kept on the phone. Try again.":
-    "Cette course n'a pas pu être gardée sur le téléphone. Réessaie.",
+  "This activity could not be kept on the phone. Try again.":
+    "Cette activité n'a pas pu être gardée sur le téléphone. Réessaie.",
   "Save to My activities": "Enregistrer dans Mes activités",
   Tagged: "Identifiés",
   "{name}'s profile": "Profil de {name}",
@@ -5544,6 +5544,13 @@ export const FR: Table = {
   "Plates you have": "Tes disques",
   "Change bar and plates": "Changer la barre et les disques",
   // end of TASK-623 A
+  // TASK-655 B: the pilot's goal for the year in the logbook (texts approved 2026-12-23)
+  "My goal for {year}": "Mon objectif pour {year}",
+  "Set my goal for {year}": "Fixer mon objectif pour {year}",
+  "{done} h of {goal} h": "{done} h sur {goal} h",
+  "{done} of {count} flight": "{done} sur {count} vol",
+  "{done} of {count} flights": "{done} sur {count} vols",
+  // end of TASK-655 B
   // TASK-622 B: the «To sunset» widget of the flight screen (approved 2026-12-18)
   "To sunset": "Jusqu'au coucher",
   // end of TASK-622 B
@@ -5619,6 +5626,13 @@ export const FR: Table = {
   Advantage: "Avantage",
   "Tie-break": "Jeu décisif",
   // end of TASK-552 N
+  // TASK-552 N2: src/match/play/FootballPlay.tsx (approved 2026-12-23)
+  "My goal": "Mon but",
+  // end of TASK-552 N2
+  // TASK-552 N3: src/match/play/BasketPlay.tsx (approved 2026-12-23)
+  Mine: "À moi",
+  "End quarter": "Fin du quart-temps",
+  // end of TASK-552 N3
   // TASK-633: src/gym/WorkoutBar.tsx, WorkoutScreen.tsx (approved 2026-12-21)
   "Minimize workout": "Réduire l'entraînement",
   "Back to workout": "Revenir à l'entraînement",
@@ -5862,6 +5876,31 @@ export const FR: Table = {
   "Delete this measurement?": "Supprimer cette mesure ?",
   "{value}, {change} since the first": "{value}, {change} depuis la première",
   // end of TASK-624 B
+  // TASK-674 A: the monthly reminder of the body measurements and its card
+  // in the diary (texts approved 2026-12-23)
+  "Remind me every month": "Rappelle-le-moi chaque mois",
+  "A notification on the 1st of each month.": "Une notification le 1er de chaque mois.",
+  "Your monthly check-in": "Ton rendez-vous du mois",
+  "Open MuW when you have a minute.": "Ouvre MuW quand tu as une minute.",
+  "Time for your measurements": "C'est l'heure de tes mensurations",
+  "Last time: {date}": "La dernière fois : {date}",
+  // end of TASK-674 A
+  // TASK-674 B: weight and height in «Add measurements» (texts approved 2026-12-23)
+  "Saved as today's weigh-in.": "Enregistré comme pesée du jour.",
+  "Your height in Settings changes too.": "Ta taille dans Réglages change aussi.",
+  // end of TASK-674 B
+  // TASK-674 C: the «Monthly table» and its summary (texts approved 2026-12-23)
+  "Monthly table": "Tableau mensuel",
+  "The table starts with your first measurements.":
+    "Le tableau commence avec tes premières mensurations.",
+  "{name}, {month}: {value}, {change} from the month before":
+    "{name}, {month} : {value}, {change} par rapport au mois précédent",
+  "{count} months": "{count} mois",
+  "From {from} to {to}": "De {from} à {to}",
+  "Per month": "Par mois",
+  "The summary starts with your second month.":
+    "Le résumé commence avec ton deuxième mois.",
+  // end of TASK-674 C
   // TASK-652 A: the weight «Trend» (approved 2026-12-22)
   "Trend {weight}": "Tendance {weight}",
   "The trend smooths out day-to-day changes in water and food.":
@@ -5919,4 +5958,22 @@ export const FR: Table = {
   "This takeoff is no longer on OpenStreetMap.":
     "Ce déco n'est plus sur OpenStreetMap.",
   // end of TASK-639 A
+  // src/match/lineup/ (TASK-579 part A1), approved by the user on 2026-12-23: «Sì, approvo»
+  Lineup: "Composition",
+  Formation: "Système",
+  Squad: "Effectif",
+  "On the pitch": "Sur le terrain",
+  Bench: "Banc",
+  Nickname: "Surnom",
+  "No. {number}": "N° {number}",
+  "Bring on": "Faire entrer",
+  "Reset positions": "Replacer les joueurs",
+  "Drag a player, or tap one and then tap a spot.":
+    "Fais glisser un joueur, ou touche-le puis touche un endroit.",
+  "First tap who goes off.": "Touche d'abord celui qui sort.",
+  "Your lineup stays on this phone.": "Ta composition reste sur ce téléphone.",
+  "Swap with {name}": "Échanger avec {name}",
+  "{a} and {b} swapped": "{a} et {b} échangés",
+  "{a} on, {b} off": "{a} entre, {b} sort",
+  // end of TASK-579 A1
 };

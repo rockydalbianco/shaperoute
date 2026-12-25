@@ -103,6 +103,9 @@ type Props = {
   disabled?: boolean;
   /** What pressing it does, where the words alone do not say it. */
   accessibilityHint?: string;
+  /** What screen readers are told in place of the words, where the page
+   * names the button more fully than its face («Save to My activities»). */
+  accessibilityLabel?: string;
   /** Its place in a row: as wide as its words unless told. */
   style?: StyleProp<ViewStyle>;
   testID?: string;
@@ -127,6 +130,7 @@ export function PillButton({
   icon,
   disabled = false,
   accessibilityHint,
+  accessibilityLabel,
   style,
   testID,
 }: Props) {
@@ -155,8 +159,9 @@ export function PillButton({
         onPress={onPress}
         disabled={disabled}
         accessibilityRole="button"
-        // The words say it: an icon beside them is not read.
-        accessibilityLabel={label}
+        // The words say it, or the fuller name the page gives: an icon
+        // beside them is not read.
+        accessibilityLabel={accessibilityLabel ?? label}
         accessibilityState={{ disabled }}
         accessibilityHint={accessibilityHint}
         testID={testID}

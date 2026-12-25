@@ -1,7 +1,7 @@
 # TASK-642 — «Import several flights»: tanti file IGC in una volta (parapendio)
 
-**Stato**: In corso · parte 0 chiusa il 2026-12-22; parte A = PR #2426
-(interruttore spento); poi B, accensione col sì dell'utente
+**Stato**: Done (2026-12-25) · parte 0 (2026-12-22), A #2426, B #2464:
+acceso per tutti dopo la prova dell'utente sul telefono
 **Fase**: 5 · **Branch**: `docs/TASK-642-part-0` (parte 0, senza PR: lo
 unisce il Coordinatore nel lotto dei documenti), poi
 `feat/TASK-642-<parte>-…` per ogni parte
@@ -156,18 +156,18 @@ Le righe 7–9 stanno su una riga unita da « · ».
 
 ## Criteri di accettazione (parte A)
 
-- [ ] Con l'interruttore spento nulla cambia in «Add past activity» né nel
+- [x] Con l'interruttore spento nulla cambia in «Add past activity» né nel
       «+» del Feed.
-- [ ] Acceso: scelti N file IGC, ognuno è letto una volta, i doppioni
+- [x] Acceso: scelti N file IGC, ognuno è letto una volta, i doppioni
       (già salvati o ripetuti nella scelta) sono saltati e contati, i non
       letti contati col perché; il riepilogo somma a N.
-- [ ] Mai più di 20 attività nella coda d'invio per colpa della coda;
+- [x] Mai più di 20 attività nella coda d'invio per colpa della coda;
       «Stop» ferma dopo il volo in corso, gli aggiunti restano.
-- [ ] Ogni volo aggiunto ha sport `paragliding`, visibilità `only_me` e
+- [x] Ogni volo aggiunto ha sport `paragliding`, visibilità `only_me` e
       `source: "file"`; nessuno va nel Feed, nessuna notifica.
-- [ ] Oltre il tetto per volta, la scelta è rifiutata con il testo
+- [x] Oltre il tetto per volta, la scelta è rifiutata con il testo
       approvato.
-- [ ] Testi nelle cinque lingue; test verdi (solo i file toccati).
+- [x] Testi nelle cinque lingue; test verdi (solo i file toccati).
 
 ## File toccati (previsti, parte A)
 
@@ -194,4 +194,10 @@ docs/IMPORTAZIONI.md                                (§3, nel lotto dei document
 
 ## Esito
 
-*(a fine task)*
+Fatto il 2026-12-25. «Import several flights» sotto «From a file»: fino a
+100 IGC in una volta, ognuno «Only me» senza disegno e con `activity:
+"paragliding"`, i doppioni saltati, «Stop», il riepilogo coi file non
+letti (A #2426, `main` a4fe0588). Prima acceso solo nell'app di prova dei
+tester (#2525); l'utente l'ha provato sul telefono e ha detto «Sì, per
+tutti» (B #2464). Il limite del server (30 POST al minuto per client) non
+tocca un import, che è un GET e dei PUT. Esce con il prossimo OTA.

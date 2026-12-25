@@ -99,8 +99,8 @@ IGC, la copia del volo sul telefono).
 
 ### 3 bis. Più voli in una volta (TASK-642)
 
-Scelte dell'utente del 2026-12-22 (parte 0 di TASK-642; dietro un
-interruttore spento fino alla parte B):
+Scelte dell'utente del 2026-12-22 (parte 0 di TASK-642); acceso per tutti
+il 2026-12-25 dopo la prova sul telefono (parte B, #2464):
 
 1. **Dove**: «Import several flights» sotto «From a file», in «Add past
    activity» e nel «+» del Feed. Solo file IGC, al più **100** per volta

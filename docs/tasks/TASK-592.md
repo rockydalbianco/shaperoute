@@ -280,6 +280,11 @@ previsioni 6–10 di TASK-592 così come sono?». Restano da approvare i testi
     vede più l'uscita nel suo Feed? Detto con la domanda: l'invito resta
     nella chat, così può ripensarci. Quindi l'uscita si apre ancora dalla
     scheda (scelta 25) e «I'm going» la rimette nel Feed.
+28. **«Nobody» durante un'attività toglie anche dal Feed** — «Sì, anche
+    dal Feed» (2026-12-25T04:26Z circa), alla domanda: scegliendo
+    «Nobody» durante un'attività vuoi sparire anche dal Feed o solo dalla
+    mappa? Detto con la domanda: si ferma la live che la mappa ha avviato
+    da sola; una avviata a mano con «Share live» resta com'è.
 
 ### Gli orari dei turni dell'utente (UTC)
 
@@ -1292,13 +1297,20 @@ vale per uno sport di cui il server non ha il nome.
     l'accensione.
   - E la prova su un telefono vero, il passo 54, l'OTA.
 
-- 2026-12-25: **condizione d'accensione nuova, scelta dell'utente**: chi
+- 2026-12-25: **condizione d'accensione nuova = scelta 28, da scrivere**: chi
   sceglie «Nobody» **durante** un'attività esce dalla mappa
   (`live_map.py`, `choose`), ma la live che la mappa ha creato da sola
   (`useLiveMapAtStart`, senza link, per chi segue) va avanti: chi segue la
-  vede ancora nel Feed, fino a «Stop sharing» o alla fine. Proposta:
-  «Nobody» ferma anche quella; una live avviata a mano con «Share live»
-  resta com'è.
+  vede ancora nel Feed, fino a «Stop sharing» o alla fine.
+  Disegno, sul server, così vale da ogni telefono e dal web: una colonna
+  nuova di `live_map_shares` (migrazione, numero dal Coordinatore) dice se
+  la live è nata per la mappa; la calcola `put` quando la live entra
+  (senza link, per chi segue, non programmata), senza cambiare il
+  contratto. In `choose`, con `nobody`, quelle si fermano (`_stop`, i
+  punti si cancellano), anche se finite da meno di un'ora; se intanto la
+  persona ne ha fatto un link o l'ha mandata in chat, la live resta per
+  quelli e lascia solo il Feed (`audience_feed` a `none`). Il telefono che
+  registra riceve 410 e smette da solo: nell'app non cambia niente.
 
 - 2026-12-25: **Privacy «Live map», bozza nuova, NON approvata.**
   Sostituisce il testo approvato l'8-12, non più vero. Si chiede

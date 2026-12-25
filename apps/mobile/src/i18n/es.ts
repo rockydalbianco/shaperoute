@@ -5865,6 +5865,22 @@ export const ES: Table = {
   "Time for your measurements": "Es hora de tus medidas",
   "Last time: {date}": "La última vez: {date}",
   // end of TASK-674 A
+  // TASK-674 B: weight and height in «Add measurements» (texts approved 2026-12-23)
+  "Saved as today's weigh-in.": "Se guarda como pesada de hoy.",
+  "Your height in Settings changes too.": "También cambia tu altura en Ajustes.",
+  // end of TASK-674 B
+  // TASK-674 C: the «Monthly table» and its summary (texts approved 2026-12-23)
+  "Monthly table": "Tabla mensual",
+  "The table starts with your first measurements.":
+    "La tabla empieza con tus primeras medidas.",
+  "{name}, {month}: {value}, {change} from the month before":
+    "{name}, {month}: {value}, {change} respecto al mes anterior",
+  "{count} months": "{count} meses",
+  "From {from} to {to}": "De {from} a {to}",
+  "Per month": "Por mes",
+  "The summary starts with your second month.":
+    "El resumen empieza con tu segundo mes.",
+  // end of TASK-674 C
   // TASK-652 A: the weight «Trend» (approved 2026-12-22)
   "Trend {weight}": "Tendencia {weight}",
   "The trend smooths out day-to-day changes in water and food.":

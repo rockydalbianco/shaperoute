@@ -167,6 +167,26 @@ test("walk, run, bike, paddle, swim and the alpine ski can be chosen (TASK-190, 
   expect(canChoose("golf")).toBe(false);
 });
 
+test.each([
+  ["preview", true],
+  ["production", false],
+  [null, false],
+])("on the channel %s golf is on: %s (TASK-552 part C7)", (channel, on) => {
+  jest.isolateModules(() => {
+    jest.doMock("expo-updates", () => ({ channel }));
+    const { GOLF_ON } =
+      jest.requireActual<typeof import("../golf/golfOn")>("../golf/golfOn");
+    const sport = jest.requireActual<typeof import("./sport")>("./sport");
+    expect(GOLF_ON).toBe(on);
+    expect(sport.canChoose("golf")).toBe(on);
+    // The stores' build shows golf only when it is on, never as «Soon».
+    const store = sport.shownSports(sport.ALL_SPORTS, true);
+    expect(store.some((option) => option.id === "golf")).toBe(on);
+    expect(sport.canChoose("tennis")).toBe(true);
+  });
+  jest.dontMock("expo-updates");
+});
+
 test("«Snowshoes» ❄️ on the snow: shapes on the open snow, and «Record your day» (TASK-413 B, C)", () => {
   const index = SPORTS.findIndex((option) => option.id === "snowshoe");
   expect(SPORTS[index - 1]?.id).toBe("skimo");

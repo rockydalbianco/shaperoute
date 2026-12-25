@@ -73,7 +73,7 @@ test("the match of the run goes on with it, decided the same way", () => {
   morning();
   expect(runSpan(emptyTrack(), LATE)).toEqual([null, null]);
   goOnNextStart();
-  expect(runSpan(emptyTrack(), LATE)).toEqual([T0 + MIN, T0 + 40 * MIN]);
+  expect(runSpan(emptyTrack(), LATE)).toEqual([T0 + MIN, LATE]);
 });
 
 test("«Keep running» counts for one start only", () => {

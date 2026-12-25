@@ -14,13 +14,16 @@ import { loadRun, wouldResume } from "../navigation/trackStore";
  * A match always records without a route.
  */
 export function runSpan(track: Track, nowMs: number): [number | null, number | null] {
-  const fixes =
-    track.fixes.length > 0
-      ? track.fixes
-      : (wouldResume(loadRun(), FREE_ROUTE, nowMs)?.fixes ?? []);
+  if (track.fixes.length > 0) {
+    return [track.fixes[0].timeMs, track.fixes[track.fixes.length - 1].timeMs];
+  }
+  const fixes = wouldResume(loadRun(), FREE_ROUTE, nowMs)?.fixes ?? [];
+  // From the file, the recording goes on until now: a round begun after
+  // its last fix kept (on the tee, a fix close to the last is dropped) is
+  // still this recording's.
   return fixes.length === 0
     ? [null, null]
-    : [fixes[0].timeMs, fixes[fixes.length - 1].timeMs];
+    : [fixes[0].timeMs, Math.max(fixes[fixes.length - 1].timeMs, nowMs)];
 }
 
 /**

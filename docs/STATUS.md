@@ -347,6 +347,10 @@ profilo, 345 calorie e battito nel Feed, 348 B–D il compositore del post,
 384 «MuW Style», 427. Fino
 all'inverno: 415 B2, C, D lo scialpinismo (la prova sulla neve è in
 `docs/PROVE-SUL-CAMPO.md`).
+- **TASK-688 — Uscite in canoa e paddle più belle** · ADR-0498; parte 0
+  chiusa il 2026-12-25: ordine A–E, bozzetto e testi di A («Torna a riva»)
+  approvati. Prossimo: A, solo JS e spenta, dopo TASK-687, al via del
+  Coordinatore. File: — · `tasks/TASK-688.md`
 
 ## Bloccato
 

@@ -758,6 +758,7 @@ lasciando le righe d'indice.
 - ADR-0388, precisazione (TASK-655) — L'obiettivo dell'anno nel libretto: ore e/o voli (interi 1–9999) scritti dal pilota per un anno solare in un file per account sul telefono (`logbook-goal.json`, `ownedKept`), mai al server, nel post o nel CSV; la barra conta i soli voli di «This year» (mai «Before MuW»), piena oltre l'obiettivo; il nuovo anno parte senza; mai proposte, promemoria o «indietro»; interruttore spento · 2026-12-23 · Attiva
 - ADR-0388, precisazione (TASK-659) — La nota del volo: al più 280 caratteri scritti dal pilota a fine volo (anche prima di «Save») o nella scheda del volo in «My activities», agganciati alla chiave del volo in un file per account sul telefono (`flight-notes.json`, `ownedKept`), mai al server né nel post (provato da un test); ottava colonna «Notes» del CSV del libretto, con l'avviso sopra «Export CSV»; interruttore spento · 2026-12-23 · Attiva
 - ADR-0397, precisazione 17 (TASK-674) — Le misure del corpo una volta al mese: notifica locale il 1° del mese alle 9 (spenta finché l'utente non la accende, testo senza numeri né parole sul corpo) e scheda nel diario; nel modulo il peso scrive la pesata del giorno e l'altezza è quella del profilo (una sola fonte); tabella per mese e riepilogo per periodo calcolati sul telefono, solo numeri, nessun indice; in gravidanza (TASK-673) richiami e analisi fermi; cambia la scelta 2 della precisazione 12; interruttore spento · 2026-12-23 · Attiva
+- ADR-0498 — Uscite in canoa e paddle più belle (TASK-688): cinque parti in ordine scelto dall'utente; A mostra la partenza anche seguendo una forma, una targhetta con freccia e distanza in linea d'aria, solo con `paddling`; «partenza» e non «riva», nessuna linea sulla mappa, nessuna promessa di sicurezza · 2026-12-25 · Attiva
 
 ## Voci nuove
 
@@ -15907,3 +15908,32 @@ nessuna riga di privacy (la nota lascia il telefono solo nel CSV che manda
 l'utente); cambiando telefono le note non vengono con sé. Il codice sui
 file del libretto e del CSV va dopo 645 B; sulla scheda di fine volo prima
 di 665. Un OTA dopo l'accensione.
+
+## ADR-0498 — Uscite in canoa e paddle più belle
+
+**Stato**: Attiva · 2026-12-25 · TASK-688. Ordine, posto, parola, bozzetto
+e testi sono **dell'utente**; il come è **deciso dall'agente su delega
+dell'utente**.
+
+**Contesto**: sei idee per l'acqua. La prima, «Torna a riva», esiste già
+nell'uscita libera (`StartPointer`), non quando si segue una forma.
+
+**Decisione**:
+- **Cinque parti, nell'ordine**: A partenza, B foto sulla mappa, C «I miei
+  laghi» e giro del lago, D vento, E mappa e replay (dopo TASK-666). Le
+  scelte di B–E si chiudono al loro turno.
+- **A è una targhetta** sotto la svolta, che resta la cosa grande; un tocco
+  apre il riquadro già usato nell'uscita libera, con lo stesso codice.
+- **«Partenza», non «riva»**: il primo punto della traccia è un fatto; la
+  riva, o se ci si può sbarcare, il telefono non la sa.
+- **Nessuna linea verso la partenza**: in linea d'aria può passare sopra la
+  terra e sembrerebbe una rotta.
+- **«Off the route» ha la precedenza** sul riquadro della partenza.
+- Solo con `paddling`, dietro `PADDLE_START_ON`, spento fino al sì
+  dell'utente sulle foto.
+- **Per tutte le parti**: funzionano senza rete, il motore non si tocca,
+  mai «è sicuro» o «puoi uscire»; il punto di una foto non esce nel post
+  senza volerlo; il badge del lago solo con una percentuale onesta.
+
+**Conseguenze**: A è solo JS, senza server, migrazione, nativo né privacy.
+C chiede i contorni dei laghi, che l'app non ha: `lakes.json` ha solo punti.

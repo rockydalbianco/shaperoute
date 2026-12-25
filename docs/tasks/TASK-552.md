@@ -3198,6 +3198,10 @@ J**: J1, J2, J3 e la riga privacy sono in main e accesi. Restano l'OTA che
 porta J2 e J3 sui telefoni e la prova sul telefono (basket e tennis
 all'aperto, un campo che OpenStreetMap non ha).
 
+**OTA 49 pubblicato** (2026-12-25, da d62ca915): J2 e J3 sono sui telefoni,
+le mappe di calore dei campi piccoli accese per tutti. **Resta solo la prova
+di Luca sul telefono.**
+
 **Cosa resta dopo**: l'accensione dei sei sport (`MATCHES_ON`,
 `COURT_MATCHES_ON`) dopo il passo del server con la migrazione (sì
 dell'utente), la riga privacy per `/courts` (come quella della B5),

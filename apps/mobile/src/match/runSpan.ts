@@ -27,22 +27,28 @@ export function runSpan(track: Track, nowMs: number): [number | null, number | n
  * Keeps on the match the time of its recording's first fix, once it comes
  * (TASK-700): with a GPS that takes more than five minutes after the sheet
  * (a sports hall), the end of the match still knows it as this recording's.
- * Only on a match not ended and without one: a match kept before has none,
- * and goes on as it did.
+ * Only on a match not ended; a match kept before has none until then, and
+ * goes on as it did.
  */
 export function useFirstFixKept<
   M extends { endedMs: number | null; firstFixMs?: number },
 >(track: Track, match: M | null, update: (change: (match: M) => M) => void): void {
   const firstMs = track.fixes[0]?.timeMs;
-  const missing =
-    match !== null && match.endedMs === null && match.firstFixMs === undefined;
+  // Kept again whenever it differs: the match goes on in a second
+  // recording (one fix, then «Stop» or the app closed, then «Start»), and
+  // the match in the hook is always that of the track in the hook.
+  const stale =
+    firstMs !== undefined &&
+    match !== null &&
+    match.endedMs === null &&
+    match.firstFixMs !== firstMs;
   useEffect(() => {
-    if (firstMs !== undefined && missing) {
+    if (firstMs !== undefined && stale) {
       update((before) =>
-        before.endedMs === null && before.firstFixMs === undefined
+        before.endedMs === null && before.firstFixMs !== firstMs
           ? { ...before, firstFixMs: firstMs }
           : before,
       );
     }
-  }, [firstMs, missing, update]);
+  }, [firstMs, stale, update]);
 }

@@ -1,0 +1,78 @@
+{
+  "from": "2026-10-01",
+  "to": "2027-04-30",
+  "matches": [
+    {
+      "id": "3c4d5e6f7a8b9c0d",
+      "started_at": "2026-12-20T19:00:00Z",
+      "duration_s": 7800,
+      "team": "Levico Bears",
+      "opponent": "Pergine Wolves",
+      "position": "winger",
+      "score": {
+        "us": 4,
+        "them": 3
+      },
+      "overtime": true,
+      "shootout": true,
+      "skater": {
+        "goals": 1,
+        "assists": 1,
+        "shots": 5,
+        "penalty_minutes": 2
+      },
+      "goalie": null
+    },
+    {
+      "id": "4d5e6f7a8b9c0d1e",
+      "started_at": "2026-12-13T19:00:00Z",
+      "duration_s": 6900,
+      "team": "Levico Bears",
+      "opponent": null,
+      "position": "goalie",
+      "score": {
+        "us": 0,
+        "them": 2
+      },
+      "overtime": false,
+      "shootout": false,
+      "skater": null,
+      "goalie": {
+        "saves": 21,
+        "goals_against": 2
+      }
+    },
+    {
+      "id": "5e6f7a8b9c0d1e2f",
+      "started_at": "2026-12-06T19:00:00Z",
+      "duration_s": 6600,
+      "team": null,
+      "opponent": null,
+      "position": null,
+      "score": {
+        "us": 2,
+        "them": 2
+      },
+      "overtime": false,
+      "shootout": false,
+      "skater": null,
+      "goalie": null
+    }
+  ],
+  "totals": {
+    "played": 3,
+    "wins": 1,
+    "draws": 1,
+    "losses": 1,
+    "skater": {
+      "goals": 1,
+      "assists": 1,
+      "shots": 5,
+      "penalty_minutes": 2
+    },
+    "goalie": {
+      "saves": 21,
+      "goals_against": 2
+    }
+  }
+}

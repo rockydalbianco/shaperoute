@@ -1,0 +1,118 @@
+{
+  "id": "3c4d5e6f7a8b9c0d",
+  "started_at": "2026-12-20T19:00:00Z",
+  "duration_s": 7800,
+  "heart_avg_bpm": 142,
+  "heart_max_bpm": 186,
+  "heart_shown": true,
+  "team": "Levico Bears",
+  "opponent": "Pergine Wolves",
+  "position": "winger",
+  "score": {
+    "us": 4,
+    "them": 3
+  },
+  "periods": [
+    {
+      "kind": "period",
+      "from_s": 0,
+      "to_s": 2100,
+      "score": {
+        "us": 1,
+        "them": 0
+      },
+      "effective_s": 1200
+    },
+    {
+      "kind": "period",
+      "from_s": 3000,
+      "to_s": 5040,
+      "score": {
+        "us": 1,
+        "them": 2
+      },
+      "effective_s": 1200
+    },
+    {
+      "kind": "period",
+      "from_s": 5100,
+      "to_s": 7080,
+      "score": {
+        "us": 1,
+        "them": 1
+      },
+      "effective_s": null
+    },
+    {
+      "kind": "overtime",
+      "from_s": 7140,
+      "to_s": 7500,
+      "score": {
+        "us": 0,
+        "them": 0
+      },
+      "effective_s": 300
+    }
+  ],
+  "shootout": {
+    "us": 2,
+    "them": 1
+  },
+  "skater": {
+    "goals": 1,
+    "assists": 1,
+    "shots": 5,
+    "penalty_minutes": 2
+  },
+  "goalie": null,
+  "penalties": [
+    {
+      "side": "us",
+      "minutes": 2,
+      "shirt": 17,
+      "mine": true,
+      "period": 1,
+      "second": 640.5,
+      "ended_early": false
+    },
+    {
+      "side": "them",
+      "minutes": 2,
+      "shirt": 8,
+      "mine": false,
+      "period": 2,
+      "second": 900,
+      "ended_early": true
+    },
+    {
+      "side": "them",
+      "minutes": 10,
+      "shirt": null,
+      "mine": false,
+      "period": null,
+      "second": null,
+      "ended_early": false
+    }
+  ],
+  "lines": [
+    {
+      "kind": "forward",
+      "number": 1,
+      "shifts": 24,
+      "seconds": 1130
+    },
+    {
+      "kind": "forward",
+      "number": 2,
+      "shifts": 22,
+      "seconds": 1015
+    },
+    {
+      "kind": "defence",
+      "number": 1,
+      "shifts": 28,
+      "seconds": 1460
+    }
+  ],
+  "updated_at": "2026-12-20T21:12:00Z"
+}

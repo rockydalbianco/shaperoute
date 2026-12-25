@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import re
 import shutil
+import uuid
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, get_args
@@ -252,7 +253,7 @@ CHECKS = (
     "run_bests_sport_check",
     "runs_track_check",
 )
-LINE = "ST_GeogFromText('LINESTRING M (11 46 0, 11.001 46.001 60)')"
+LINE = "ST_GeomFromEWKT('SRID=4326;LINESTRINGM(11 46 0, 11.001 46.001 60)')"
 
 
 def _checks(db: Database) -> dict[str, list[str]]:
@@ -290,7 +291,7 @@ def _run(conn: Any, user: Any, activity: str, *, tracked: bool) -> None:
         "INSERT INTO runs (user_id, key, track, started_at, distance_m,"
         " duration_s, created_at, activity) VALUES"
         f" (%s, %s, {LINE if tracked else 'NULL'}, now(), 0, 60, now(), %s)",
-        (user, f"{activity}-{tracked}", activity),
+        (user, uuid.uuid4().hex, activity),
     )
 
 
@@ -336,10 +337,14 @@ def test_the_migration_keeps_every_sport_and_lets_pilates_in(
         for sport in [*lineless, PILATES]:
             _run(conn, user, sport, tracked=False)
     # A sport nobody knows stays out, and a run still needs its track.
-    for sport, tracked in (("curling", True), ("curling", False), ("running", False)):
-        with pytest.raises(psycopg.errors.CheckViolation), db.connect() as conn:
-            conn.execute("DELETE FROM runs")
-            _run(conn, user, sport, tracked=tracked)
+    for sport, tracked, refused_by in (
+        ("curling", True, "runs_activity_check"),
+        ("running", False, "runs_track_check"),
+    ):
+        with pytest.raises(psycopg.errors.CheckViolation) as refused:
+            with db.connect() as conn:
+                _run(conn, user, sport, tracked=tracked)
+        assert refused.value.diag.constraint_name == refused_by
 
 
 def test_the_migration_does_not_wait_behind_a_busy_table(

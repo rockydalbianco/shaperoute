@@ -3177,6 +3177,52 @@ la distanza è accesa già con l'OTA 49 sulla 1.2.2: i km stimati restano,
 come nella scelta «Accesa da subito». La frase di Salute che la spiega c'è
 solo dalla 1.3.0 (B6b). La PR che la spegneva (#2442) è chiusa.
 
+## Parte N — la schermata di gioco (2026-12-23)
+
+Parole dell'utente dopo la prova: «tennis da rivedere i punti si segnano a 15
+30 45...», poi «la registrazione è più per la corsa bisogna farla per il
+tennis paddle», e per calcio, calcetto e basket «No, anche quelli».
+
+- **Punti (tennis e padel)**: un tocco un punto, 15, 30, 40, game; sul 40 pari
+  i vantaggi, uguali per i due sport (scelta «Vantaggi»); tie-break a 7 con due
+  di scarto; «Undo» punto per punto. I punti restano sul telefono, al server
+  vanno set e game; il game a metà non conta. Testi «Advantage» e «Tie-break»
+  approvati in cinque lingue.
+- **Schermata**: una famiglia sola per i cinque sport, senza passo, km e mappa
+  mentre si gioca. Un bozzetto e una domanda per sport, poi N1 (impalcatura,
+  tennis e padel), N2 (calcio e calcetto), N3 (basket). L'OTA 49 aspetta.
+- **Approvazioni dell'utente (2026-12-23)**: i bozzetti dei cinque sport
+  (tennis e padel alla seconda versione, dopo «bello si fallo più elegante»);
+  i testi «My goal», «Mine» e «End quarter» in cinque lingue; le foto dal
+  simulatore di tennis e padel e poi di calcio, calcetto e basket («Sì, vanno
+  bene»). Prova sul telefono superata, con l'app di prova da 1641344b:
+  «Provati, accendi», detto nella sessione del Coordinatore.
+- **PR**: punti #2469 e N1 #2476 in main; N2 #2480 e N3 #2483 in main;
+  accensione (`COURT_PLAY_ON`) #2485 in main dopo quel sì. I passi della prova: `out/task-552-n/prova-telefono.md`.
+- **Punteggio dal vivo** (`match/play/liveScore.ts`): i punti toccati restano
+  sul telefono e riempiono il risultato alla fine, che si può correggere. Il
+  mio gol o canestro alza «Noi» una volta sola. Al server va quello di prima.
+- **«Undo»** torna indietro un passo alla volta, fischi compresi: un tempo o un
+  quarto chiuso per sbaglio riparte, col tempo passato contato dentro.
+- **Prima del fischio e negli intervalli** gol, punti, falli e cartellini sono
+  spenti e il tasto per ripartire è l'unico giallo pieno. Quello che manca si
+  aggiunge alla ripresa o nella pagina finale.
+- Il basket ha quattro quarti, senza supplementari: «End quarter» non porta il
+  numero, così la frase regge in tutte le lingue.
+- Schermi bassi: nel basket +1, +2 e +3 vanno in fila e il punteggio resta
+  grande finché c'è posto. A 320 punti coi caratteri molto grandi la fila in
+  basso va fatta scorrere.
+- Basket in parità dopo il 4° quarto: i punti restano aperti fino a Stop, e
+  un supplementare conta nel 4° quarto; il pareggio si può tenere.
+- **OTA 49** pubblicato il 2026-12-25 (03:45Z, da d62ca915): le schermate dei
+  cinque sport sono accese per tutti.
+- **Resta**: il controllo dei set sul telefono dell'utente (padel fermato sul
+  6-4 2-1 → «1–0 · Vinta»; 6-4 3-6 2-1 → «1–1 · Pareggio», salvati senza
+  errori).
+- **Orologio**: il suo tasto dà ancora un game intero. Prima di accendere
+  `WATCH_MATCH_ON` va deciso se al polso si segna punto per punto; la 1.3.0
+  esce con quello spento.
+
 ## Criteri di accettazione
 
 - [x] Parte 0: le scelte 1–12 e 1 bis hanno una risposta dell'utente, scritta qui.

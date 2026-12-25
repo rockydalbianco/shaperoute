@@ -101,6 +101,12 @@ const SWITCHES: readonly [string, () => boolean][] = [
         "../body/measureMonthOn",
       ).MEASURE_MONTH_ON,
   ],
+  [
+    "the black-and-yellow look (TASK-666)",
+    () =>
+      jest.requireActual<typeof import("../theme/blackYellow")>("../theme/blackYellow")
+        .BLACK_YELLOW_ON,
+  ],
 ];
 
 describe.each<[string | null, boolean]>([

@@ -763,6 +763,7 @@ lasciando le righe d'indice.
 - ADR-0491 — «My cycle» (TASK-673, parte A): il ciclo solo sul telefono, per account, in file `ownedFile` esclusi dal backup con un pezzo nativo; riga nelle Impostazioni spenta per tutti, nessuna domanda sul sesso; stime da regole fisse in funzioni pure (media degli ultimi 6 cicli, ovulazione = prossimo ciclo − 14 giorni, giorni fertili = 5 giorni prima e quel giorno); `CYCLE_ON` e `FERTILE_DAYS_ON` separati, la fascia spenta fino al parere sui dispositivi medici; sintomi di oggi in «Ready today?», la fase mai nel verdetto; promemoria locale che non nomina il ciclo; Apple Salute in sola lettura e blocco con `expo-local-authentication`, con la build nativa dopo la 1.3.0; nessun server, nessuna migrazione · 2026-12-23 · Accettata
 - ADR-0491, precisazione A1 — Il registro del ciclo e le stime (TASK-673 A1): cartella `phone-only/` con nomi che non dicono cosa contengono, niente letto o scritto senza account, giorni contati sul solo calendario, soglia dei 9 giorni da FIGO, fasi stimate solo con un'ovulazione stimata, cancellazione guardata sul disco · 2026-12-23 · Attiva
 - ADR-0492 — Pilates come sport a sé (TASK-676): tappetino, anello, palla, elastico e reformer; 27 esercizi e 10 sessioni definiti nell'app; una sessione è una sessione di stretching con attività `pilates` (stessa tabella ed endpoint, solo i vincoli da allargare); ripetizioni al ritmo della figura; figure a tinte piatte con la schiena in più tratti, in sole viste, da provare per prima · 2026-12-23 · Accettata
+- ADR-0497 — I segnaposti in canoa e paddle (TASK-687): solo sul telefono, per account, mai nel server, nel post o nel GPX; un livello e un tocco lungo nella mappa comune, accesi solo con `paddling`; niente avvisi di pericolo · 2026-12-23 · Attiva
 
 ## Voci nuove
 
@@ -16219,3 +16220,37 @@ passato anche quando oggi non c'è una stima (due regole da spiegare).
 resta acceso dopo «Delete all my cycle data» e cosa dire se il telefono
 rifiuta la cancellazione (testo da far approvare); la riga in
 `account/phoneOwners.ts` chiama `forgetCycleOf`.
+
+## ADR-0497 — I segnaposti in canoa e paddle
+
+**Stato**: Attiva · 2026-12-23 · TASK-687. Numero dal Coordinatore
+(fork 7). Cosa fanno è **dell'utente** («Sì, preparalo», 2026-12-23, sulla
+proposta in chat); il come è **deciso dall'agente su delega dell'utente**.
+
+**Contesto**: l'utente vuole lasciare segnaposti mentre pagaia. Li ha solo
+il parapendio (ADR-0388), su una mappa sua; la canoa usa la mappa comune
+dell'uscita.
+
+**Decisione**:
+- **Solo sul telefono**, in un file per account: mai al server, nel post o
+  nel GPX. Funzionano senza rete.
+- **File nuovi** (`watermarks/`), non quelli del parapendio: là un punto è
+  una boa o un atterraggio con regole di volo, qui ha tipo e nota.
+- **Nella mappa comune** un livello e un tocco lungo, accesi solo con
+  `paddling`: per gli altri sport la mappa resta com'è.
+- **Il tocco salva subito**, tipo e nota dopo: in acqua si ha una mano
+  bagnata e un momento.
+- **«Pericolo» è un promemoria**, senza avvisi di vicinanza: un avviso
+  prometterebbe una sicurezza che il GPS e i dati non danno.
+- **Al più 200** (scelta dell'utente): al successivo si chiede di
+  eliminarne uno, nessuno sparisce da solo.
+- **Un modulo solo con la pesca** (TASK-693): il segno di base ha lo sport,
+  il limite e la vista sono per sport, i dati propri stanno nello sport.
+- Dietro `WATER_MARKS_ON`, spento fino al sì dell'utente sulle foto.
+
+- **La precisione del GPS si salva col punto**: oltre 40 m il segno si
+  mostra come approssimativo.
+
+**Conseguenze**: al cambio di telefono tornano solo se si ripristina la
+copia del telefono (da provare), altrimenti si perdono. La condivisione, se
+l'utente la vorrà, chiede una decisione nuova e la privacy.

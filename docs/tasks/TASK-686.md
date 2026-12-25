@@ -732,7 +732,7 @@ dei segnali: ACOG, «Exercise During Pregnancy», letta il 2026-12-23.
 | 64 | This week: {n} min | Questa settimana: {n} min | Diese Woche: {n} Min. | Cette semaine : {n} min | Esta semana: {n} min |
 | 65 | ACOG, the NHS, the UK Chief Medical Officers and the WHO suggest at least 150 minutes of moderate activity a week in a pregnancy without complications. Ask your midwife or doctor what fits you. | ACOG, NHS, i Chief Medical Officers del Regno Unito e l'OMS indicano almeno 150 minuti la settimana di attività moderata in una gravidanza senza complicazioni. Chiedi all'ostetrica o al medico che ti segue che cosa va bene per te. | ACOG, NHS, die Chief Medical Officers des Vereinigten Königreichs und die WHO nennen mindestens 150 Minuten moderate Bewegung pro Woche bei einer Schwangerschaft ohne Komplikationen. Frag deine Hebamme, deine Ärztin oder deinen Arzt, was für dich passt. | L'ACOG, le NHS, les Chief Medical Officers du Royaume-Uni et l'OMS indiquent au moins 150 minutes d'activité modérée par semaine pour une grossesse sans complications. Demande à ta sage-femme ou à ton médecin ce qui te convient. | El ACOG, el NHS, los Chief Medical Officers del Reino Unido y la OMS indican al menos 150 minutos semanales de actividad moderada en un embarazo sin complicaciones. Pregunta a tu matrona o a tu médico qué te conviene. |
 
-### Quarto gruppo — sport, esercizi da evitare, routine (in attesa di approvazione)
+### Quarto gruppo — sport, esercizi da evitare, routine (approvato dall'utente il 2026-12-25, «Sì, approvo»)
 
 Contenuto di salute: spento fino al parere (scelta 10). La pagina degli
 sport (66–79), gli esercizi da evitare (80–87), le tre routine (88–96).
@@ -780,6 +780,69 @@ identificativo della routine (condizione tecnica della scelta 6).
 | 94 | Breathe and relax | Respiro e rilassamento | Atmen und entspannen | Respirer et se détendre | Respirar y relajarse |
 | 95 | Seated and on all fours. | Da seduti e a quattro zampe. | Im Sitzen und im Vierfüßlerstand. | En position assise et à quatre pattes. | En posición sentada y a cuatro patas. |
 | 96 | When you finish, it is saved like any other stretching or yoga session: nothing in it mentions your pregnancy. | Quando finisci, viene salvata come una qualsiasi sessione di stretching o di yoga: niente, lì, nomina la gravidanza. | Wenn du fertig bist, wird sie wie jede andere Dehn- oder Yoga-Einheit gespeichert: Nichts darin erwähnt deine Schwangerschaft. | Quand tu as terminé, elle est enregistrée comme n'importe quelle séance d'étirements ou de yoga : rien n'y mentionne ta grossesse. | Cuando terminas, se guarda como cualquier otra sesión de estiramientos o de yoga: nada en ella menciona tu embarazo. |
+
+### Quinto gruppo — la pagina del cibo (in attesa di approvazione)
+
+Contenuto di salute: spento fino al parere (scelta 10). Apertura
+(97–99), dove le fonti concordano (100–109), dove non concordano
+(110–129: 112–113 le due colonne, poi per ogni cibo il nome e che cosa
+dice ciascuna fonte; «To avoid», riga 116, vale per l'ISS su salumi e
+pesce affumicato), pochi punti fermi (130–134), fonti e licenze
+(135–137). Dette all'utente: gli integratori di vitamina A (107)
+sono aggiunti all'elenco perché NHS e ISS concordano; dell'acido folico
+(132) la riga dà solo la dose su cui le tre fonti concordano e non la
+durata, che non è la stessa; la riga 99 dice da quali Paesi vengono le
+fonti, finché per Germania, Francia e Spagna non se ne legge una
+nazionale (scelta 7); la riga 136 è la formula della licenza aperta
+dell'NHS e resta in inglese in tutte le lingue; la riga dei formaggi
+(121–122) riporta due frasi che parlano di formaggi diversi, e la
+tabella va riletta sulle due pagine prima dell'accensione. I PDF delle
+linee guida dell'ISS portano «© ISS»: i fatti sono ridetti con parole
+nostre citando la fonte; la riga 137 vale solo per EpiCentro.
+
+| # | en | it | de | fr | es |
+|---|---|---|---|---|---|
+| 97 | Food | Cibo | Essen | Alimentation | Alimentación |
+| 98 | What some official sources say about food in pregnancy. They do not agree on everything, and guidance changes from country to country: follow your country's and what your midwife or doctor tells you. | Che cosa dicono alcune fonti ufficiali sul cibo in gravidanza. Non concordano su tutto, e le indicazioni cambiano da Paese a Paese: segui quelle del tuo Paese e quello che ti dice l'ostetrica o il medico che ti segue. | Was einige offizielle Quellen über Essen in der Schwangerschaft sagen. Sie sind sich nicht in allem einig, und die Empfehlungen sind von Land zu Land verschieden: Halte dich an die deines Landes und an das, was dir deine Hebamme, deine Ärztin oder dein Arzt sagt. | Ce que disent quelques sources officielles sur l'alimentation pendant la grossesse. Elles ne sont pas d'accord sur tout, et les recommandations changent d'un pays à l'autre : suis celles de ton pays et ce que te dit ta sage-femme ou ton médecin. | Lo que dicen algunas fuentes oficiales sobre la alimentación en el embarazo. No coinciden en todo, y las recomendaciones cambian de un país a otro: sigue las de tu país y lo que te diga tu matrona o tu médico. |
+| 99 | This page reports sources from the United Kingdom and Italy, plus EFSA and the WHO. | Questa pagina riporta fonti del Regno Unito e dell'Italia, più l'EFSA e l'OMS. | Diese Seite gibt Quellen aus dem Vereinigten Königreich und aus Italien wieder, dazu die EFSA und die WHO. | Cette page reprend des sources du Royaume-Uni et d'Italie, ainsi que l'EFSA et l'OMS. | Esta página recoge fuentes del Reino Unido y de Italia, además de la EFSA y la OMS. |
+| 100 | Where the sources agree | Dove le fonti concordano | Worin sich die Quellen einig sind | Là où les sources sont d'accord | En qué coinciden las fuentes |
+| 101 | The NHS and the ISS both say to avoid: | NHS e ISS dicono entrambi di evitare: | NHS und ISS sagen beide, Folgendes zu meiden: | Le NHS et l'ISS disent tous deux d'éviter : | El NHS y el ISS dicen ambos que conviene evitar: |
+| 102 | Raw or undercooked meat | Carne cruda o poco cotta | Rohes oder nicht durchgegartes Fleisch | La viande crue ou peu cuite | Carne cruda o poco hecha |
+| 103 | Liver | Fegato | Leber | Le foie | Hígado |
+| 104 | Raw milk | Latte crudo | Rohmilch | Le lait cru | Leche cruda |
+| 105 | Raw fish and raw shellfish | Pesce e frutti di mare crudi | Roher Fisch und rohe Meeresfrüchte | Le poisson et les fruits de mer crus | Pescado y marisco crudos |
+| 106 | Swordfish and shark | Pesce spada e squalo | Schwertfisch und Hai | L'espadon et le requin | Pez espada y tiburón |
+| 107 | Vitamin A supplements | Integratori di vitamina A | Präparate mit Vitamin A | Les compléments de vitamine A | Suplementos de vitamina A |
+| 108 | They also say to wash fruit and vegetables well. | Dicono anche di lavare bene frutta e verdura. | Sie sagen auch, Obst und Gemüse gründlich zu waschen. | Ils disent aussi de bien laver les fruits et les légumes. | También dicen que hay que lavar bien la fruta y la verdura. |
+| 109 | Alcohol: the NHS and the ISS say no amount is known to be safe, and that the safest choice is not to drink. | Alcol: per NHS e ISS non c'è una quantità che si possa dire sicura, e la scelta più sicura è non bere. | Alkohol: Laut NHS und ISS ist keine Menge als sicher bekannt, und am sichersten ist es, nicht zu trinken. | Alcool : pour le NHS et l'ISS, aucune quantité n'est connue comme sûre, et le choix le plus sûr est de ne pas boire. | Alcohol: según el NHS y el ISS, no se conoce ninguna cantidad segura, y lo más seguro es no beber. |
+| 110 | Where they differ | Dove non concordano | Worin sie sich unterscheiden | Là où elles diffèrent | En qué no coinciden |
+| 111 | Each line reports what each source says. MuW does not pick one. | Ogni riga riporta che cosa dice ciascuna fonte. MuW non ne sceglie una. | Jede Zeile gibt wieder, was die jeweilige Quelle sagt. MuW wählt keine aus. | Chaque ligne reprend ce que dit chaque source. MuW n'en choisit aucune. | Cada línea recoge lo que dice cada fuente. MuW no elige ninguna. |
+| 112 | NHS (United Kingdom) | NHS (Regno Unito) | NHS (Vereinigtes Königreich) | NHS (Royaume-Uni) | NHS (Reino Unido) |
+| 113 | ISS (Italy) | ISS (Italia) | ISS (Italien) | ISS (Italie) | ISS (Italia) |
+| 114 | Cured meats | Salumi | Rohwurst und Rohschinken | Charcuterie | Embutidos curados |
+| 115 | Only if cooked thoroughly | Solo se ben cotti | Nur gut durchgegart | Seulement bien cuite | Solo si están bien cocinados |
+| 116 | To avoid | Da evitare | Meiden | À éviter | Evitar |
+| 117 | Eggs | Uova | Eier | Œufs | Huevos |
+| 118 | Runny too, if they carry the British Lion mark | Anche poco cotte, se hanno il marchio britannico «British Lion» | Auch weich gekocht, wenn sie das britische «British Lion»-Zeichen tragen | Même peu cuits, s'ils portent la marque britannique «British Lion» | También poco hechos, si llevan la marca británica «British Lion» |
+| 119 | Avoid or cut down on raw eggs | Evitare o ridurre quelle crude | Rohe Eier meiden oder einschränken | Éviter ou limiter les œufs crus | Evitar o reducir los crudos |
+| 120 | Cheese | Formaggi | Käse | Fromages | Quesos |
+| 121 | Hard cheeses are fine, also from raw milk | Sì a quelli duri, anche a latte crudo | Hartkäse ja, auch aus Rohmilch | Oui aux fromages à pâte dure, même au lait cru | Sí a los quesos duros, también de leche cruda |
+| 122 | Soft cheeses only if you are sure they are pasteurised | Quelli molli solo se di sicuro pastorizzati | Weichkäse nur, wenn er sicher pasteurisiert ist | Les fromages à pâte molle seulement s'ils sont à coup sûr pasteurisés | Los blandos solo si es seguro que están pasteurizados |
+| 123 | Smoked fish | Pesce affumicato | Räucherfisch | Poisson fumé | Pescado ahumado |
+| 124 | Only if cooked until steaming hot | Solo se cotto fino a essere bollente | Nur, wenn er dampfend heiß durchgegart ist | Seulement s'il est cuit jusqu'à être brûlant | Solo si se cocina hasta que esté muy caliente |
+| 125 | Tuna | Tonno | Thunfisch | Thon | Atún |
+| 126 | No more than 4 medium cans or 2 steaks a week | Non più di 4 scatolette medie o 2 tranci la settimana | Höchstens 4 mittelgroße Dosen oder 2 Steaks pro Woche | Pas plus de 4 boîtes moyennes ou 2 steaks par semaine | No más de 4 latas medianas o 2 filetes a la semana |
+| 127 | No more than 2 medium cans or 1 steak a week | Non più di 2 scatolette medie o 1 trancio la settimana | Höchstens 2 mittelgroße Dosen oder 1 Steak pro Woche | Pas plus de 2 boîtes moyennes ou 1 steak par semaine | No más de 2 latas medianas o 1 filete a la semana |
+| 128 | Caffeine | Caffeina | Koffein | Caféine | Cafeína |
+| 129 | The NHS and EFSA say no more than 200 mg a day. The ISS (2011) says no more than 300 mg. The WHO says to cut down if you have more than 300 mg a day. | NHS ed EFSA dicono non più di 200 mg al giorno. L'ISS (2011) dice non più di 300 mg. L'OMS dice di ridurre a chi supera i 300 mg al giorno. | NHS und EFSA nennen höchstens 200 mg am Tag. Das ISS (2011) nennt höchstens 300 mg. Die WHO sagt, man solle reduzieren, wenn man mehr als 300 mg am Tag zu sich nimmt. | Le NHS et l'EFSA disent pas plus de 200 mg par jour. L'ISS (2011) dit pas plus de 300 mg. L'OMS dit de réduire au-delà de 300 mg par jour. | El NHS y la EFSA dicen no más de 200 mg al día. El ISS (2011) dice no más de 300 mg. La OMS dice que hay que reducir si se superan los 300 mg al día. |
+| 130 | A few fixed points | Pochi punti fermi | Ein paar feste Punkte | Quelques repères | Unos pocos puntos claros |
+| 131 | You do not need to eat for two, and pregnancy is not the time for a diet or for losing weight (NHS). | Non serve mangiare per due, e la gravidanza non è il momento di una dieta né di perdere peso (NHS). | Du musst nicht für zwei essen, und die Schwangerschaft ist nicht die Zeit für eine Diät oder zum Abnehmen (NHS). | Pas besoin de manger pour deux, et la grossesse n'est pas le moment de faire un régime ni de perdre du poids (NHS). | No hace falta comer por dos, y el embarazo no es el momento de hacer dieta ni de perder peso (NHS). |
+| 132 | Folic acid: the NHS, the ISS and the WHO all indicate 400 micrograms a day. Ask your midwife or doctor from when and until when. Every other supplement is decided with them. | Acido folico: NHS, ISS e OMS indicano tutti 400 microgrammi al giorno. Chiedi all'ostetrica o al medico che ti segue da quando e fino a quando. Ogni altro integratore si decide con loro. | Folsäure: NHS, ISS und WHO nennen alle 400 Mikrogramm am Tag. Frag deine Hebamme, deine Ärztin oder deinen Arzt, ab wann und bis wann. Jedes andere Präparat entscheidest du mit ihnen. | Acide folique : le NHS, l'ISS et l'OMS indiquent tous 400 microgrammes par jour. Demande à ta sage-femme ou à ton médecin à partir de quand et jusqu'à quand. Tout autre complément se décide avec eux. | Ácido fólico: el NHS, el ISS y la OMS indican todos 400 microgramos al día. Pregunta a tu matrona o a tu médico desde cuándo y hasta cuándo. Cualquier otro suplemento se decide con ellos. |
+| 133 | MuW shows no calorie numbers and no weight targets here: the sources do not agree on them. | Qui MuW non mostra numeri di calorie né obiettivi di peso: le fonti non concordano. | MuW zeigt hier keine Kalorienzahlen und keine Gewichtsziele: Die Quellen sind sich darüber nicht einig. | MuW n'affiche ici ni chiffres de calories ni objectifs de poids : les sources ne sont pas d'accord. | MuW no muestra aquí cifras de calorías ni objetivos de peso: las fuentes no coinciden. |
+| 134 | Your food diary does not warn you about these foods: this page is the only place where MuW talks about them. | Il diario alimentare non ti avvisa su questi cibi: questa pagina è l'unico posto in cui MuW ne parla. | Dein Ernährungstagebuch warnt dich nicht vor diesen Lebensmitteln: Diese Seite ist der einzige Ort, an dem MuW darüber spricht. | Ton journal alimentaire ne t'avertit pas pour ces aliments : cette page est le seul endroit où MuW en parle. | Tu diario de comidas no te avisa sobre estos alimentos: esta página es el único lugar donde MuW habla de ellos. |
+| 135 | Sources: {sources} · read {date} | Fonti: {sources} · lette il {date} | Quellen: {sources} · gelesen am {date} | Sources : {sources} · lues le {date} | Fuentes: {sources} · leídas el {date} |
+| 136 | Contains public sector information licensed under the Open Government Licence v3.0. | Contains public sector information licensed under the Open Government Licence v3.0. | Contains public sector information licensed under the Open Government Licence v3.0. | Contains public sector information licensed under the Open Government Licence v3.0. | Contains public sector information licensed under the Open Government Licence v3.0. |
+| 137 | Includes information from EpiCentro (ISS), licensed under CC BY 4.0. | Contiene informazioni di EpiCentro (ISS), con licenza CC BY 4.0. | Enthält Informationen von EpiCentro (ISS), lizenziert unter CC BY 4.0. | Contient des informations d'EpiCentro (ISS), sous licence CC BY 4.0. | Contiene información de EpiCentro (ISS), con licencia CC BY 4.0. |
 
 ## Scelte tecniche (dell'agente, su delega; vanno in ADR-0496)
 

@@ -91,6 +91,16 @@ test("a nickname has a longest", () => {
   expect(long.names[0]).toHaveLength(MAX_NICKNAME);
 });
 
+test.each([
+  ["an emoji", "Portierone 1🧤", "Portierone 1"],
+  ["an emoji that fits", "Portierone🧤x", "Portierone🧤"],
+  ["a family", "Rocky 123👨‍👩‍👧", "Rocky 123"],
+  ["a flag", "Rocky 12345🇮🇹", "Rocky 12345"],
+  ["a skin tone", "Rocky 1234👍🏽", "Rocky 1234"],
+])("the longest nickname never cuts %s in two", (_, written, kept) => {
+  expect(withName(firstLineup("futsal"), 0, written).names[0]).toBe(kept);
+});
+
 test("the nearest place within reach, never the player's own", () => {
   const lineup = firstLineup("football");
   const two = lineup.spots[2];

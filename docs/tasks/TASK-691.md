@@ -374,6 +374,20 @@ righe di privacy.
    di TASK-489 toccato anche da 624 e 674: l'aggancio si chiede a
    turno al Coordinatore, con la lista dei file.
 
+5. **Che cosa si scrive del bambino** — proposta: la data di nascita,
+   obbligatoria (serve per l'età accanto a ogni misura), e un nome o
+   un soprannome, facoltativo; nient'altro: niente cognome, foto,
+   luogo di nascita, dati di salute. Solo quando si accendono le
+   curve: il sesso, facoltativo, con una frase che dice perché (le
+   tabelle sono diverse per bambine e bambini; senza, quel bambino
+   non ha le curve), e una domanda sì/no «nato prematuro»: se sì, per
+   quel bambino niente curve e una frase che lo spiega; l'app non
+   calcola nessuna «età corretta» (C5: non sbagliare in silenzio).
+   L'utente: **«Sì, solo questo»** (2026-12-25).
+   Da verificare su una pagina ufficiale prima dei testi delle curve:
+   su quali bambini sono costruiti gli standard dell'OMS e la soglia
+   di «prematuro». Detto all'utente.
+
    *(Nota alla scelta 1.)*
    **Richiesta di permesso all'OMS**: bozza in inglese in
    `out/TASK-691/richiesta-permesso-oms.md` (cartella fuori da git,
@@ -403,14 +417,13 @@ quando arrivano il permesso dell'OMS e il parere. Bozza della
 richiesta all'OMS pronta (la manda lui, dopo le scelte 5 e 6).
 Scelta 2 (2026-12-23): l'ordine proposto va bene. Scelta 3
 (2026-12-25): si accende dalle Impostazioni, schermata «Before you
-start» una volta, si apre dalla pagina del peso. Prossima domanda,
-**5**: che cosa si scrive del bambino. Proposta pronta: data di
-nascita (obbligatoria, serve per l'età) e nome o soprannome
-facoltativo; nient'altro — niente cognome, foto, luogo di nascita,
-dati di salute. Il sesso si chiede solo quando si accendono le curve,
-facoltativo e con la frase del perché; allora, per i nati prematuri,
-una domanda sì/no e, se sì, niente curve per quel bambino e una frase
-che lo spiega (nessuna età corretta calcolata dall'app). Da
-verificare su una pagina ufficiale prima dei testi delle curve: su
-quali bambini sono costruiti gli standard dell'OMS (nati a termine)
-e la soglia di «prematuro». Poi 6, 7, 10, 11, 12, 13, 14.
+start» una volta, si apre dalla pagina del peso. Scelta 5 (2026-12-25): del
+bambino solo data di nascita e nome facoltativo; sesso e «nato
+prematuro» solo con le curve. Prossima domanda, **6**: le misure.
+Proposta pronta: peso, lunghezza o altezza e circonferenza della
+testa sempre in vista; a scelta le cinque dell'adulto (vita, fianchi,
+torace, braccio, coscia — l'utente ha nominato il bicipite); ogni
+volta una data (anche passata, per ricopiare il libretto), una o più
+misure e una nota breve; unità dell'app (chili e centimetri, o
+libbre con once e pollici); nessuna frequenza consigliata e nessun
+«è ora di misurare»; nessun limite di età. Poi 7, 10, 11, 12, 13, 14.

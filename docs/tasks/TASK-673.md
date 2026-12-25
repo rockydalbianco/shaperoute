@@ -3,8 +3,10 @@
 **Stato**: Parte 0 chiusa per la parte A il 2026-12-23 (scelte 1–12, 59
 testi e righe di privacy approvati dall'utente; lista dei file A1–A6
 approvata dal Coordinatore). **A1 è fatta: in `main` dal 2026-12-23
-(PR #2492, merge `9272aecf`), tutto spento.** La prossima è A2, in una
-sessione nuova che parte da «Parte A1 — dove siamo». **La gravidanza
+(PR #2492, merge `9272aecf`), tutto spento.** **A2 (la pagina) è una
+bozza dal 2026-12-25: PR #2526, spenta; aspetta il sì dell'utente a due
+testi, le foto al simulatore e il suo sì alla pagina** (vedi «Parte A2 —
+dove siamo»). **La gravidanza
 (ex parte B) è uscita da questo task il 2026-12-23: è TASK-686 /
 ADR-0496.** **Anche il bambino (ex
 parte C) è uscito lo stesso giorno: è TASK-691 / ADR-0500.** Questo
@@ -593,6 +595,9 @@ Coordinatore.
   `settings/CycleSetting.tsx`, la rotta in `apps/mobile/app/`.
   Esistenti: `profile/SettingsPage.tsx` (coda delle voci delle
   impostazioni), `i18n/{it,de,fr,es}.ts` (righe 1–34 e 50–54).
+  *Com'è andata (2026-12-25): le righe sono 1–34 e 50–58, e una rotta
+  in `app/` non esiste in questa app; i nomi veri sono in «Parte A2 —
+  dove siamo».*
 - **A3 — i legami con l'allenamento.** Esistenti:
   `trainingmode/TrainingTodayPage.tsx` (riga «Day n · phase»);
   `readiness/readinessScore.ts`, `readinessData.ts`, `useReadiness.ts`,
@@ -813,7 +818,149 @@ Vanno nel blocco i18n di A2 (la 59 in quello di A3).
 | 58 | Log your latest period to see the estimates again. | Segna le ultime mestruazioni per rivedere le stime. | Trag deine letzte Periode ein, um die Schätzungen wieder zu sehen. | Note tes dernières règles pour revoir les estimations. | Anota tu última regla para volver a ver las estimaciones. |
 | 59 | Day {n} | Giorno {n} | Tag {n} | Jour {n} | Día {n} |
 
+### Parte A2 — dove siamo (2026-12-25)
+
+**PR #2526** (`feat/TASK-673-a2-cycle-page`, **in bozza**), al commit
+`ea0f248c`: la pagina, tutta dietro `CYCLE_ON = false`. Sessione
+`local_daa719d2`. Il ramo parte da `main` e tocca solo i file elencati
+qui sotto (22 file).
+
+**Cosa manca prima di «#2526 pronta»**
+1. Il sì dell'utente ai **due testi proposti** qui sotto (chiesti in
+   chat il 2026-12-25, nelle cinque lingue).
+2. Le **foto al simulatore** con `CYCLE_ON = true` solo in locale (mai
+   nel commit), al turno «simulatore tuo» del Coordinatore: prima
+   volta, pagina con pochi dati, pagina con due cicli, calendario,
+   scheda del giorno, pulsanti in fondo, riga nelle Impostazioni. Si
+   mostrano all'utente; col suo sì e la CI verde si scrive «pronta».
+3. Il controllo dei tipi (`tsc`) non è girato in locale: il Mac era
+   sotto carico e si è riavviato alle 16:01. Lo fa la CI.
+
+**File** (i nomi veri)
+- Nuovi in `cycle/`: `CyclePage.tsx`, `CycleFirstTime.tsx`,
+  `CycleCalendar.tsx`, `DayLogSheet.tsx`, `cycleMonth.ts` (il mese a
+  righe da lunedì, i segni di un giorno, `canEndOn`), `cycleTexts.ts`
+  (i testi approvati e le frasi delle stime), `useCycle.ts` (registro e
+  impostazioni come hook) e i test `cycleMonth`, `cycleTexts`,
+  `CycleCalendar`, `DayLogSheet`, `CyclePage`, `cycleDoor`.
+- Nuovi fuori: `settings/CycleSetting.tsx` (+ test),
+  `profile/SettingsPageCycle.test.tsx`,
+  `profile/SettingsPageCycleOn.test.tsx`.
+- Esistenti: `profile/SettingsPage.tsx` (tre righe: l'import e
+  `<CycleSetting />` dopo `<BodySetting />`); `i18n/{it,de,fr,es}.ts`
+  (blocco «TASK-673 A2» subito dopo `// end of TASK-622 B`).
+- **Nessuna rotta**: `apps/mobile` non ha una cartella `app/` né un
+  router. Le pagine sono finestre a tutto schermo aperte dalla loro
+  riga nelle Impostazioni (modello `settings/BodyPage.tsx` con
+  `BodySetting.tsx`). «La rotta non esiste a interruttore spento» si
+  prova così: la pagina la importa solo `settings/CycleSetting.tsx`, e
+  quella riga non rende niente a interruttore spento.
+
+**Com'è fatta la pagina** (scelte dell'agente su delega, dentro le
+scelte 1–12; l'utente le vede con le foto e può cambiarle)
+- **Prima volta**: la frase della riga 2, la scheda «Before you start»
+  con le righe 4 e 5 e il pulsante «I understand». Un solo tocco
+  accende la sezione e registra l'avviso (`on` e `understood` insieme).
+- **Oggi**: la fase del giorno (righe 26–29, con «· Estimated» quando è
+  una stima), «Period started» e «Period ended» a un tocco (un secondo
+  tocco lo toglie; «Period ended» c'è solo con un ciclo aperto), quello
+  che è segnato oggi e «Edit», che apre la scheda del giorno.
+- **Stime**: «Next period» con la data o l'intervallo e l'etichetta
+  «Estimated»; sotto, le note delle righe 34, 55–58; ovulazione e
+  giorni fertili solo quando A1 li dà (i giorni fertili solo con
+  `FERTILE_DAYS_ON`).
+- **Calendario**: un mese per volta con `‹ ›`, fino a due mesi avanti.
+  I segni stanno sotto il numero e si distinguono per **forma**, non
+  solo per colore: punto pieno = mestruazioni segnate, punto vuoto =
+  prossime stimate, rombo = ovulazione stimata, lineetta = giorni
+  fertili. Sotto c'è la legenda, e ogni giorno ha la sua etichetta per
+  VoiceOver. Colori da `color.hue.red` e `color.hue.blue`, già nei
+  token. Un giorno fino a oggi si tocca e apre la sua scheda; i giorni
+  futuri non si toccano.
+- **Scheda del giorno**: una bozza con «Save» e «Cancel», più «Delete»
+  quando il giorno ha già qualcosa. Dentro: inizio e fine, flusso (uno
+  solo; ritoccarlo lo toglie), gli otto sintomi, la nota (500
+  caratteri).
+- **In fondo**: la frase fissa della riga 32, la riga 54 sul medico,
+  «Turn off «My cycle»» con la riga 51 (spegne, chiude la pagina e
+  **tiene i dati**), «Delete all my cycle data», che chiede conferma
+  nella pagina stessa (riga 53, «Cancel» / «Delete») e poi cancella
+  tutto.
+- **Riaccendere**: non c'è un testo approvato «Turn on». Chi ha spento
+  e riapre la pagina rivede «Before you start» e tocca di nuovo «I
+  understand»; i suoi giorni sono ancora lì.
+- **Riga nelle Impostazioni**: titolo «My cycle» con la riga 2 sotto,
+  nella scheda delle preferenze dopo il corpo. Il segno è il cuore già
+  esistente (`rate`): un segno suo vorrebbe una riga in
+  `sportSigns/rowIcons.ts`, file di altri. Con nessuno entrato la riga
+  non c'è.
+
+**Testi**
+- Blocco i18n: righe 1–34 e 50–58, copiate con uno script dalle
+  tabelle di questo file (42 righe).
+- Riga 3 «Before you start»: la chiave è `Before you start@@cycle`. La
+  chiave semplice esiste già nelle tabelle con un altro tedesco («Bevor
+  du anfängst»); quello approvato qui è «Bevor du beginnst».
+- Riga 21 «Add a note»: non riscritta, c'era già con le stesse quattro
+  traduzioni.
+- Righe 35–37 e 59: non sono nel blocco, le mostra A3
+  (`i18n/tables.test.ts` rifiuta una riga che nessuno usa).
+
+**Due testi proposti, non ancora approvati** (nelle tabelle sono
+segnati `PROPOSED`; senza il sì dell'utente la PR resta una bozza)
+
+| quando | en | it | de | fr | es |
+|---|---|---|---|---|---|
+| il telefono rifiuta di tenere una modifica | This could not be kept on the phone. Try again. | Non si è potuto tenere sul telefono. Riprova. | Das konnte nicht auf dem Telefon behalten werden. Versuch es noch einmal. | Cela n'a pas pu être gardé sur le téléphone. Réessaie. | No se ha podido guardar en el teléfono. Inténtalo de nuevo. |
+| il telefono rifiuta la cancellazione | Your cycle data could not be deleted from this phone. Try again. | Non si sono potuti eliminare da questo telefono i dati del tuo ciclo. Riprova. | Deine Zyklusdaten konnten nicht von diesem Telefon gelöscht werden. Versuch es noch einmal. | Les données de ton cycle n'ont pas pu être supprimées de ce téléphone. Réessaie. | No se han podido eliminar de este teléfono los datos de tu ciclo. Inténtalo de nuevo. |
+
+**Le prove**
+- Interruttore spento, com'è in `main`: nessuna riga nelle
+  Impostazioni e nessun file della sezione cercato sul telefono
+  (`profile/SettingsPageCycle.test.tsx`,
+  `settings/CycleSetting.test.tsx`). Interruttore acceso solo nel
+  test: la riga è nella scheda delle preferenze
+  (`SettingsPageCycleOn.test.tsx`).
+- `cycle/cycleDoor.test.ts`, leggendo i sorgenti: la pagina la importa
+  solo `settings/CycleSetting.tsx`; la riga la importa solo
+  `profile/SettingsPage.tsx`; fuori da `cycle/` importano dalla sezione
+  solo `account/phoneOwners.ts` e `settings/CycleSetting.tsx`.
+- Niente rete e niente log: `CyclePage.test.tsx` fa una visita intera
+  con `fetch` e `console` sorvegliati; `cycleQuiet.test.ts` di A1
+  legge anche i file nuovi.
+- «Pochi dati», «cicli troppo diversi», «mesi senza segnare»: le righe
+  55–58 e nessuna data inventata (`cycleTexts.test.ts`,
+  `CyclePage.test.tsx`).
+- Spegnere tiene ogni giorno sul telefono; «Delete» toglie ogni file e
+  la sezione torna spenta; un telefono che rifiuta di scrivere o di
+  cancellare viene detto nella pagina e niente sembra fatto.
+- In locale: 19 suite, 159 test verdi (file toccati e test di guardia
+  dell'app), ESLint e Prettier puliti.
+
+**Punti aperti, da decidere con l'utente prima dell'accensione (A6)**
+- La riga 56 dice «Estimated ovulation and fertile days appear once…»
+  anche mentre `FERTILE_DAYS_ON` è spento: promette i giorni fertili a
+  chi non li vedrà. Se la sezione si accende prima del parere, serve
+  una riga senza «fertile days», da far approvare.
+- Il segno della riga nelle Impostazioni (oggi il cuore).
+
+**Per chi scrive A3–A5**
+- `cycle/cycleDoor.test.ts` elenca chi può importare da `cycle/`: A3
+  aggiunge lì i suoi file e la prova che a interruttore spento non
+  leggono niente.
+- Il blocco «TASK-673 A3» va subito sotto `// end of TASK-673 A2`, con
+  le righe 35–37 e 59.
+- `cycleTexts.ts` ha già `PHASE_NAMES`, `dayLine`, `estimatesWords`;
+  `useCycle.ts` ha `useCycleLog` e `useCycleSettings`.
+- A5: il blocco con Face ID avvolge il contenuto di `CyclePage` (la
+  parte dopo «I understand»); i giorni letti da Salute entrano dal
+  registro e la pagina li mostra senza altro.
+
 ## Dove si riparte
+
+**Aggiornato il 2026-12-25**: A1 è in `main`; A2 è la bozza #2526 e
+riparte da «Parte A2 — dove siamo» (cosa manca: due testi, le foto, il
+sì). A3–A5 dopo, nell'ordine del Coordinatore.
 
 Parte 0 chiusa per A il 2026-12-23, lista approvata dal Coordinatore
 lo stesso giorno (qui sopra, con turni e condizioni). Il codice parte
@@ -824,7 +971,8 @@ chiedere per loro.
 
 ## Cosa resta
 
-- Il via del Coordinatore sulla lista dei file di A, poi A1–A6.
+- A1 fatta; A2 in bozza (#2526: due testi, foto, sì dell'utente); poi
+  A3–A6.
 - L'utente manda la richiesta di parere
   (`out/TASK-673/richiesta-parere-giorni-fertili.md`, cartella
   principale, fuori da git); la risposta decide `FERTILE_DAYS_ON` e può

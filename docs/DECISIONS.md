@@ -765,6 +765,7 @@ lasciando le righe d'indice.
 - ADR-0492 — Pilates come sport a sé (TASK-676): tappetino, anello, palla, elastico e reformer; 27 esercizi e 10 sessioni definiti nell'app; una sessione è una sessione di stretching con attività `pilates` (stessa tabella ed endpoint, solo i vincoli da allargare); ripetizioni al ritmo della figura; figure a tinte piatte con la schiena in più tratti, in sole viste, da provare per prima · 2026-12-23 · Accettata
 - ADR-0497 — I segnaposti in canoa e paddle (TASK-687): solo sul telefono, per account, mai nel server, nel post o nel GPX; un livello e un tocco lungo nella mappa comune, accesi solo con `paddling`; niente avvisi di pericolo · 2026-12-23 · Attiva
 - ADR-0498 — Uscite in canoa e paddle più belle (TASK-688): cinque parti in ordine scelto dall'utente; A mostra la partenza anche seguendo una forma, una targhetta con freccia e distanza in linea d'aria, solo con `paddling`; «partenza» e non «riva», nessuna linea sulla mappa, nessuna promessa di sicurezza · 2026-12-25 · Attiva
+- ADR-0491, precisazione A2 — La pagina di «My cycle» (TASK-673 A2): una finestra a tutto schermo aperta dalla sua riga nelle Impostazioni (l'app non ha un router), riga assente a interruttore spento e pagina importata solo da quella riga; «I understand» accende la sezione e registra l'avviso insieme; spegnere tiene i dati; scheda del giorno come bozza con «Save»; segni del calendario distinti per forma, coi colori già nei token; nessun testo nuovo oltre a due righe proposte per il telefono che rifiuta · 2026-12-25 · Attiva
 
 ## Voci nuove
 
@@ -16284,3 +16285,69 @@ nell'uscita libera (`StartPointer`), non quando si segue una forma.
 
 **Conseguenze**: A è solo JS, senza server, migrazione, nativo né privacy.
 C chiede i contorni dei laghi, che l'app non ha: `lakes.json` ha solo punti.
+
+## ADR-0491, precisazione A2 — La pagina di «My cycle»: una finestra aperta dalla sua riga, bozza con «Save», segni per forma
+
+**Stato**: Attiva · 2026-12-25 · TASK-673, parte A2 (PR #2526, in
+bozza). Deciso dall'agente su delega dell'utente, dentro le scelte 1–12
+e i testi approvati il 2026-12-23. Come la pagina si presenta lo vede
+l'utente con le foto al simulatore, e può cambiarlo.
+
+**Contesto**: ADR-0491 e la precisazione A1 fissano dati, stime e
+testi; scrivendo la pagina restavano da decidere come si apre, come si
+accende e si spegne, come si scrive un giorno e come il calendario
+distingue i suoi segni.
+
+**Decisione**:
+- **Niente rotta**: `apps/mobile` non ha un router. La pagina è una
+  finestra a tutto schermo (`cycle/CyclePage.tsx`) aperta dalla riga
+  `settings/CycleSetting.tsx`, come `BodyPage` con `BodySetting`. La
+  riga non rende niente con `CYCLE_ON` spento, e prima di ogni hook:
+  a interruttore spento nessun file della sezione viene cercato.
+- **Una sola porta**, provata leggendo i sorgenti
+  (`cycle/cycleDoor.test.ts`): la pagina la importa solo la riga, la
+  riga solo `profile/SettingsPage.tsx`, e fuori da `cycle/` importano
+  dalla sezione solo `account/phoneOwners.ts` e la riga. Chi aggiunge
+  un legame (A3) allunga quella lista nello stesso test.
+- **Accendere**: la sezione spenta mostra «Before you start»; «I
+  understand» scrive `on` e `understood` insieme. Non c'è un secondo
+  interruttore da toccare.
+- **Spegnere e riaccendere**: «Turn off» scrive solo `on: false` e
+  tiene registro e `understood`. Non esiste un testo approvato «Turn
+  on»: chi riapre la pagina rivede «Before you start» e tocca di nuovo
+  «I understand».
+- **Cancellare**: la conferma è dentro la pagina (riga 53 con «Cancel»
+  e «Delete»), non in un avviso di sistema: i testi restano quelli
+  approvati in tutte le lingue.
+- **Scrivere un giorno**: la scheda del giorno tiene una bozza e scrive
+  solo con «Save»; «Period started» e «Period ended» nella scheda di
+  oggi scrivono a un tocco. Si scrive solo fino a oggi; «Period ended»
+  si offre solo con un ciclo aperto (`canEndOn`).
+- **Il telefono che rifiuta**: una scrittura o una cancellazione
+  rifiutata viene detta nella pagina e niente sembra fatto. Per questo
+  servono due righe che non erano fra le approvate: sono nelle tabelle
+  segnate `PROPOSED` e aspettano il sì dell'utente.
+- **Il calendario**: mesi da lunedì, fino a due mesi avanti. I segni
+  si distinguono per forma (punto pieno, punto vuoto, rombo, lineetta),
+  con una legenda e un'etichetta per giorno; i colori sono
+  `color.hue.red` e `color.hue.blue`, già nei token.
+- **I testi**: stanno in `cycle/cycleTexts.ts`; mesi e giorni della
+  settimana sono liste proprie della sezione. La riga 3 ha la chiave
+  `Before you start@@cycle`, perché la chiave semplice esiste già con
+  un altro tedesco.
+- **Il segno della riga**: il cuore già esistente (`rate`), per non
+  toccare `sportSigns/rowIcons.ts`.
+
+**Alternative scartate**: un interruttore «My cycle» nella riga delle
+Impostazioni (vorrebbe un testo in più e dividerebbe in due passi
+quello che l'avviso fa in uno); un avviso di sistema per la
+cancellazione (i pulsanti li scriverebbe il sistema); scrivere a ogni
+tocco nella scheda del giorno (un tocco sbagliato su «Period started»
+sposterebbe le stime prima di poterlo togliere); segni distinti solo
+dal colore (illeggibili per chi non distingue rosso e blu); una tinta
+nuova nei token.
+
+**Conseguenze**: la pagina resta spenta finché non ci sono A5, la
+privacy online, il parere sui giorni fertili e il sì dell'utente. La
+riga 56 nomina i giorni fertili anche con `FERTILE_DAYS_ON` spento: è
+da decidere con l'utente prima dell'accensione (nel task file).

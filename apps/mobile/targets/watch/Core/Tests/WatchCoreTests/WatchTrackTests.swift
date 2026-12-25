@@ -113,6 +113,18 @@ final class WatchTrackMatchTapsTests: XCTestCase {
         XCTAssertNil(track([]).encoded()["matchTaps"])
     }
 
+    /// A long match of tennis, each point a tap (part F6).
+    func testAsManyTapsAsTheFileTakesComeBack() throws {
+        let taps = (0..<WatchTrack.maxMatchTaps).map { index in
+            MatchTapRecord(
+                id: UUID().uuidString, key: index % 2 == 0 ? "us" : "them",
+                atMs: Int64(1_000 + index * 20))
+        }
+        let data = try track(taps).data()
+        let read = try WatchTrack.decode(JSONSerialization.jsonObject(with: data))
+        XCTAssertEqual(read.matchTaps, taps)
+    }
+
     func testABadTapIsRefused() {
         var fields = track([]).encoded()
         fields["matchTaps"] = [["id": "", "key": "goal", "atMs": 5]]

@@ -520,12 +520,14 @@ def test_who_asked_remind_me_of_a_planned_live_is_told_once(
     wall: WallClock,  # noqa: F811
     expo: FakeExpo,
 ) -> None:
+    # The day before the example race: the clock never goes back, and who
+    # follows did so before each live began (the user's choice 16).
+    wall.t = datetime(2026, 11, 14, 8, 0, tzinfo=UTC)
     ada, bob = listening(client, expo)
     cleo = third(client)
     follows(client, cleo, ada)
     on(client, cleo, ada)
     phone(client, cleo, EVE_PHONE)
-    wall.t = datetime(2026, 11, 14, 8, 0, tzinfo=UTC)
     live = planned(client, ada)
     path = f"/planned-lives/{live['id']}/reminder"
     assert client.put(path, headers=bob).is_success

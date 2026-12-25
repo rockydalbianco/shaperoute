@@ -332,10 +332,10 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   nessun codice. Parti A (server), B, B0 (privacy), C1, C2, D (chat, dopo
   562 B2), E: aspettano il via del Coordinatore. File: — · `tasks/TASK-564.md`
 - **TASK-670 — La mappa sotto le miniature di «My activities» e della
-  ricerca** · nessuna ADR; due sì dell'utente del 2026-12-22. Bozza #2425
-  (solo app, senza interruttore); resta la foto al simulatore per l'utente,
-  poi «pronta». File: `ActivityRow.tsx`, `ActivitiesList.tsx`,
-  `feed/PastActivityPost.tsx`, `search/` (card, griglia, inizio) · `tasks/TASK-670.md`
+  ricerca** · nessuna ADR; due sì dell'utente del 2026-12-22. PR #2425
+  (solo app, accesa solo nell'app di prova: `DRAWING_MAPS_ON`); resta la
+  prova dell'utente sul telefono, poi il suo sì e l'accensione per tutti.
+  File: `activities/`, `feed/PastActivityPost.tsx`, `search/` · `tasks/TASK-670.md`
 - **TASK-673 — «My cycle»** (gravidanza = TASK-686, bambino = TASK-691) ·
   ADR-0491, nessuna migrazione; parte 0 chiusa il 2026-12-23: dati solo sul
   telefono e fuori dal backup, 59 testi e privacy approvati, lista A1–A6

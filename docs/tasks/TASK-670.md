@@ -73,8 +73,14 @@ le miniature dei risultati di ricerca?»: «Sì, anche lì».
   (`lineCamera`), nel riquadro della card con 8 pt di margine; il riquadro
   ha un'altra forma rispetto al Feed, quindi la striscia di mappa attorno
   non è identica al pixel. Nessuna richiesta della card al server.
-- **Nessun interruttore**: il cambio è solo estetico e ricade da solo sul
-  fondo scuro se la foto non arriva.
+- **Interruttore `DRAWING_MAPS_ON`, acceso solo nell'app di prova**
+  (richiesta del Coordinatore, 2026-12-25, al posto della foto al
+  simulatore: il Mac si era riavviato per i troppi lavori).
+  `activities/drawingMapsOn.ts` vale `isPreview()` (`updates/channel`) ed è
+  nella lista di `updates/previewOnly.test.ts`. Spento, i tre posti sono
+  come prima del task: il `RunDrawing` semplice (nessun contenitore in più,
+  nessun posto osservato), nessuna foto chiesta, nessun credito. Accenderlo
+  per tutti è una riga, dopo il sì dell'utente sul telefono.
 
 ## Criteri di accettazione
 
@@ -96,9 +102,15 @@ le miniature dei risultati di ricerca?»: «Sì, anche lì».
       `shownPost()`, la foto chiesta ha la camera di `lineCamera` di quella
       linea, nessun segmento in più, `fetch` mai chiamato (test scritto,
       primo giro in CI).
-- [ ] Foto al simulatore mostrata all'utente (turno dal Coordinatore): le
-      tre superfici, più uno sguardo allo scorrimento dei risultati.
-- [ ] Scorrimento di «My activities» misurato al simulatore: non peggiora.
+- [x] Con l'interruttore spento i tre posti sono come prima: nessuna foto
+      chiesta, nessun credito, il disegno di prima (un test per file).
+- [x] `DRAWING_MAPS_ON` è nella lista di `updates/previewOnly.test.ts`:
+      acceso sul canale `preview`, spento su `production` e senza canale.
+- [ ] Prova dell'utente sul telefono con l'app di prova: i tre posti e
+      «scorri veloce una lista lunga: deve restare liscia» (al posto della
+      foto e della misura al simulatore, decisione del Coordinatore del
+      2026-12-25).
+- [ ] Sì dell'utente → interruttore acceso per tutti (una riga) → OTA.
 - [ ] CI verde.
 
 ## File toccati
@@ -106,6 +118,7 @@ le miniature dei risultati di ricerca?»: «Sì, anche lì».
 ```
 apps/mobile/src/activities/ActivityDrawing.tsx          (nuovo)
 apps/mobile/src/activities/ActivityDrawing.test.tsx     (nuovo)
+apps/mobile/src/activities/drawingMapsOn.ts             (nuovo)
 apps/mobile/src/activities/ActivityRow.tsx
 apps/mobile/src/activities/ActivityRow.test.tsx
 apps/mobile/src/activities/ActivitiesList.tsx
@@ -116,6 +129,7 @@ apps/mobile/src/search/DrawingResultCard.tsx
 apps/mobile/src/search/DrawingResultCardMap.test.tsx    (nuovo)
 apps/mobile/src/search/ResultsGrid.tsx
 apps/mobile/src/search/StartState.tsx
+apps/mobile/src/updates/previewOnly.test.ts             (una voce)
 docs/tasks/TASK-670.md                                  (ramo docs/TASK-670)
 ```
 
@@ -129,41 +143,41 @@ docs/tasks/TASK-670.md                                  (ramo docs/TASK-670)
   posto della mappa, scelta 11 di TASK-552): resta com'è.
 - `RunDrawing.tsx`, `FeedMaps.tsx`, `scrollSight.tsx`: usati, non toccati.
 
-## Stato (2026-12-22)
+## Stato (2026-12-25)
 
-Codice e test sul ramo: `b05243da` (liste), `4e84500f` (ricerca) e
-`bb193f75` (test della geometria per i disegni di altri, non girato in
-locale: niente jest durante la compilazione nativa), PR in bozza #2425. In locale: 63 file di test verdi (352 test: i toccati, quelli
-che usano le liste e la card, le guardie), Prettier ed ESLint puliti, `tsc`
-senza errori nei file del task; la suite intera è della CI. Resta: turno al simulatore
-(foto per l'utente e misura dello scorrimento), poi «pronta» al
-Coordinatore; arriva sui telefoni con la OTA successiva.
+PR #2425, con `main` unito: liste (`b05243da`), ricerca (`4e84500f`), test
+della geometria per i disegni di altri (`bb193f75`, CI verde il 12-22) e
+interruttore dell'app di prova (`a377642d`, 2026-12-25). L'ultimo commit
+non è girato in locale (niente jest né tsc sul Mac dopo il riavvio):
+Prettier pulito, la prova è la CI. Niente turno al simulatore: non si è
+mai fatto.
 
-## Passi per il turno al simulatore (da fare a «turno tuo»)
+Resta: «pronta» al Coordinatore a CI verde → unione → app di prova →
+prova dell'utente → il suo sì → interruttore acceso per tutti → OTA.
 
-1. Un solo simulatore su tutto il Mac: `simctl list devices | grep Booted`
-   prima di accendere; iPhone 17 è quello di MuW. Carico sotto 20.
-2. Metro dal worktree `.claude/worktrees/task-670` con `--clear` (sul disco
-   T9 non vede le modifiche): prima di guardare, cercare `ActivityDrawing`
-   nel bundle servito.
-3. Con un account che ha attività con traccia, una di palestra e una in
-   piscina, tre foto:
-   - Profilo → «My activities»: righe con la mappa sotto la linea, riquadri
-     di palestra e piscina invariati, il credito una volta in fondo;
-   - Feed → «+» → «Already recorded»: lo stesso nel riquadro piccolo. È un
-     `Modal` trasparente: se le foto della mappa non arrivano, il
-     `FeedMapShooter` del `TabShell` sotto non sta lavorando → dirlo al
-     Coordinatore prima di «pronta»;
-   - Ricerca: «Featured drawings» e una ricerca con risultati (stessa
-     verifica del `Modal`).
-4. Scorrimento: in «My activities» con più pagine caricate («Show more») e
-   nei risultati di ricerca, scorrere in fretta su e giù col monitor delle
-   prestazioni acceso, sul ramo e su `main`; scrivere nella PR i fotogrammi
-   al secondo dei due e quante foto vengono chieste (solo le righe a
-   schermo).
-5. Spegnere simulatore e Metro, togliere il `metro.config.js` non
-   tracciato, mostrare le foto all'utente, poi «#2425 pronta <sha>» al
-   Coordinatore a CI verde.
+## Prova sul telefono (app di prova)
+
+I passi per l'utente sono in `out/coordinatore/prova-app-prossima.md`
+(fuori da git), voce «Mappa sotto «My activities», «Already recorded» e la
+ricerca»:
+
+1. Profilo → «My activities»: il disegno sulla mappa del posto, palestra
+   piscina e al chiuso col loro riquadro, il credito una volta in fondo.
+2. Feed → «+» → «Already recorded»: lo stesso nel riquadro piccolo.
+3. Ricerca: «Featured drawings» e i risultati, col credito una volta.
+4. Scorrere veloce una lista lunga: deve restare liscia.
+5. Tono chiaro e scuro: la linea si legge sopra la mappa?
+
+**Mai verificato da nessuno**: che le foto arrivino sotto le due finestre
+a comparsa («Already recorded» e ricerca sono `Modal` trasparenti, la
+pagina che fa le foto sta nel `TabShell` sotto). Se sul telefono lì le
+mappe non arrivano, serve un `FeedMapShooter` dentro la finestra: è un
+seguito di questo task, prima di accendere per tutti.
+
+Per chi dovesse comunque provare al simulatore: `out/TASK-670/
+seed_account.py` nel checkout principale (fuori da git, mai eseguito) crea
+su un'API locale usa e getta un account con 36 attività disegnate,
+palestra, piscina e un secondo account con 6 disegni pubblici.
 
 ## Esito
 

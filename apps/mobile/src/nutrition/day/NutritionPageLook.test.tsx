@@ -109,7 +109,7 @@ test("touched, it opens «Add food» on the meal of the hour", async () => {
   });
   await render(<NutritionPage today={EVE} />);
   await fireEvent.press(screen.getByTestId("nutrition-add-food"));
-  await fireEvent.press(screen.getByTestId(`add-food-recent-${PASTA}`));
+  await fireEvent.press(screen.getByTestId(`add-food-row-${PASTA}-sign`));
   // Ten to midnight: dinner.
   expect(mealsOn(EVE).dinner).toHaveLength(1);
 });
@@ -141,11 +141,26 @@ test("not under who is writing: the food goes in the day it was opened on", asyn
   await render(<NutritionPage />);
   await fireEvent.press(screen.getByTestId("meal-snacks-add"));
   await wait(11);
-  await fireEvent.press(screen.getByTestId(`add-food-recent-${PASTA}`));
+  // «Add food» says at once that the day it writes on is not today any more.
+  expect(screen.getByTestId("add-food-day")).toHaveTextContent(/^Yesterday, /);
+  await fireEvent.press(screen.getByTestId(`add-food-row-${PASTA}-sign`));
+  await fireEvent.press(screen.getByTestId("add-food-done"));
   expect(mealsOn(EVE).snacks).toHaveLength(1);
   expect(mealsOn(NEXT).snacks).toHaveLength(0);
   // Its name is the right one at once, though the page stays on it.
   expect(screen.getByTestId("diary-day")).toHaveTextContent(/^Yesterday, /);
+});
+
+test("«Add food» closed with nothing written lets the page go on", async () => {
+  await pastTheDoor();
+  await act(async () => {
+    writeDay(EVE, DINNER);
+  });
+  await render(<NutritionPage />);
+  await fireEvent.press(screen.getByTestId("meal-snacks-add"));
+  await wait(11);
+  await fireEvent.press(screen.getByTestId("add-food-close"));
+  expect(screen.getByTestId("diary-day")).toHaveTextContent(/^Today, /);
 });
 
 test("a weigh-in being written keeps the day too", async () => {

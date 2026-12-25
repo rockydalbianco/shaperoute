@@ -8,6 +8,7 @@
 import courses from "@shaperoute/shared-types/fixtures/golf-courses.json";
 import type { GolfCourses } from "@shaperoute/shared-types/src/golf";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 
 import { setCurrentOwner } from "../account/currentOwner";
 import type { FreeRun } from "../navigation/freeRun";
@@ -20,6 +21,7 @@ import {
 import type { Sport } from "../settings/sport";
 import { Doors } from "../sportmode/testing";
 import { START_MS, trackOf } from "../water/fakeTrack";
+import { golfColours } from "./GolfColors";
 import { GolfEnd } from "./GolfEnd";
 import { GolfBoard, GolfLive } from "./GolfLive";
 import { isGolfRound } from "./golfMode";
@@ -231,6 +233,13 @@ test("the end: the scorecard with + / −, the total against the par, the counts
   expect(screen.getByTestId("golf-strokes-2")).toHaveTextContent("3");
   expect(screen.getByTestId("golf-to-par")).toHaveTextContent("−1");
   expect(screen.getByLabelText("Pars: 1")).toBeOnTheScreen();
+  // The strokes on the colour of the result, a hole not played on none (C9).
+  const ground = (hole: number) =>
+    StyleSheet.flatten(screen.getByTestId(`golf-strokes-${hole}`).props.style)
+      .backgroundColor;
+  expect(ground(1)).toBe(golfColours.birdie);
+  expect(ground(2)).toBe(golfColours.par);
+  expect(ground(3)).toBeUndefined();
   // The putts stay within the strokes.
   expect(screen.getAllByRole("button", { name: "Putts −" })[2]).toBeDisabled();
   await fireEvent.press(screen.getAllByRole("button", { name: "Putts −" })[0]);

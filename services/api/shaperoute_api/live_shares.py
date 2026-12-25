@@ -44,6 +44,11 @@ Feed (`audience_feed`: the followers or everyone), changed with PATCH
 with the account's token: 404 to whoever may not, as for a share that is not
 there, and never across a block or a hidden account. The heart rate reaches
 those viewers only when `heart_visible` is on; the link shows it as before.
+
+A share may carry a live video on YouTube or Twitch (TASK-667 part B1,
+ADR-0486, live_videos.py): where it is, never the video. GET
+/live-shares/{id} gives it to who may open the share (`video`); GET /live
+does not, until the page shows it (part D).
 """
 
 from __future__ import annotations
@@ -264,6 +269,18 @@ class LiveShareBody(BaseModel):
     heart_visible: bool = False
 
 
+class LiveVideoBody(BaseModel):
+    """The live video of a share (TASK-667, live_videos.py): where it is on
+    its platform, never a link. The app builds the player's address from the
+    two."""
+
+    platform: Literal["youtube", "twitch"]
+    id: str
+    """The video's id on YouTube, the channel's name on Twitch."""
+    mine: bool = False
+    """The viewer is the share's owner: nothing to report."""
+
+
 class LiveViewBody(BaseModel):
     """GET /live: what the page shows. For a link stopped, expired or never
     made, only `status`. `points` are [lat, lon, epoch seconds]."""
@@ -281,6 +298,8 @@ class LiveViewBody(BaseModel):
     """The `after` of the next request."""
     more: bool = False
     """More points than one answer holds: ask again at once."""
+    video: LiveVideoBody | None = None
+    """TASK-667: the share's live video, only from GET /live-shares/{id}."""
 
 
 def _status(row: DictRow, now: datetime, until: datetime | None = None) -> LiveStatus:
@@ -682,8 +701,17 @@ class LiveShares:
             if row is None:
                 raise HTTPException(404, UNKNOWN_SHARE)
             heart = row["user_id"] == viewer_id or row["heart_visible"]
+            # Here, as this module is what live_videos.py imports.
+            from shaperoute_api.live_videos import video_seen
+
             return _view(
-                conn, row, now, after, heart=heart, until=row["contacts_until"]
+                conn,
+                row,
+                now,
+                after,
+                heart=heart,
+                until=row["contacts_until"],
+                video=video_seen(conn, row["id"], mine=row["user_id"] == viewer_id),
             )
 
     def sweep(self) -> int:
@@ -724,10 +752,12 @@ def _view(
     *,
     heart: bool,
     until: datetime | None = None,
+    video: LiveVideoBody | None = None,
 ) -> LiveViewBody:
     """The view of a share, with the points after `after`; for a share
     stopped or expired only its status. Without `heart`, no heart rate.
-    With `until`, as a warned contact sees it (_status)."""
+    With `until`, as a warned contact sees it (_status). `video` only where
+    the caller gives it: the page of the link and the contacts' do not."""
     status = _status(row, now, until)
     if status in ("stopped", "expired"):
         return LiveViewBody(status=status)
@@ -754,6 +784,7 @@ def _view(
         points=[(p["lat"], p["lon"], p["t"]) for p in points],
         last_seq=points[-1]["id"] if points else after,
         more=more,
+        video=video,
     )
 
 
@@ -976,6 +1007,10 @@ def install_live_shares(app: FastAPI) -> None:
     from shaperoute_api.planned_lives import planned_live_routes
 
     app.include_router(planned_live_routes())
+    # The video of a share (TASK-667 part B1), as the planned lives.
+    from shaperoute_api.live_videos import install_live_videos
+
+    install_live_videos(app)
 
 
 def _around_lifespan(app: FastAPI, sweep: LiveShareSweep) -> None:

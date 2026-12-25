@@ -156,6 +156,7 @@ function LeaderboardPage({
             }
           }}
           onClose={() => setPicking(false)}
+          recentFits={(entry) => "exercise" in entry && hasLeaderboard(entry.exercise)}
         />
       </View>
     );

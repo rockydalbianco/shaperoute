@@ -14,8 +14,9 @@ function set(range: (rep: number) => number) {
     }
     const rep = Math.floor((t - 3) / 3);
     // Height (range / 2)(1 − cos): its acceleration is (range / 2) ω² cos.
+    // iOS gives it the other way round (see `verticalG`).
     return {
-      accZ: ((range(rep) / 2) * turn * turn * Math.cos(turn * (t - 3))) / G_MPS2,
+      accZ: (-(range(rep) / 2) * turn * turn * Math.cos(turn * (t - 3))) / G_MPS2,
     };
   });
 }

@@ -57,7 +57,12 @@ export function turned(clock: Animated.Value, degrees: readonly number[]) {
 /** Where a bone is and how it is turned: made once, shared by its layers. */
 export type Placed = {
   transform: Animated.WithAnimatedValue<
-    ({ translateX: number } | { translateY: number } | { rotate: string })[]
+    (
+      | { translateX: number }
+      | { translateY: number }
+      | { rotate: string }
+      | { scaleX: number }
+    )[]
   >;
   /** In pixels. */
   length: number;
@@ -80,6 +85,7 @@ export function placed(track: Track, place: Place): Placed {
         ),
       },
       { rotate: turned(clock, track.turn) },
+      ...(track.long === undefined ? [] : [{ scaleX: played(clock, track.long) }]),
     ],
     length: track.length * unit,
   };
@@ -280,16 +286,19 @@ export function LegPart({
 
 /**
  * The back in many short pieces with round ends, one over the other: it
- * bends as one curve. The belly's yellow follows it on the side it is.
+ * bends as one curve. The belly's yellow follows it on the side it is, the
+ * back's on the other.
  */
 export function BackPart({
   back,
   belly,
+  spine = null,
   facing,
   place,
 }: {
   back: readonly Track[];
   belly: readonly number[];
+  spine?: readonly number[] | null;
   facing: 1 | -1;
   place: Place;
 }) {
@@ -298,14 +307,14 @@ export function BackPart({
   const half = (i: number) => backHalf((i + 0.5) / pieces.length) * unit;
   const front = pieces.slice(BELLY.first, BELLY.last + 1);
   // The back goes up from the hip: its front is to the right of the way.
-  const band = (thick: number, fill: string) =>
+  const band = (thick: number, fill: string, side: number = bellySide(facing)) =>
     front.map((piece, i) => (
       <Joint key={i} bone={piece}>
         <Bar
           from={0}
           to={piece.length}
           half={thick}
-          off={bellySide(facing) * half(i + BELLY.first) * BELLY_OUT}
+          off={side * half(i + BELLY.first) * BELLY_OUT}
           fill={fill}
         />
       </Joint>
@@ -321,6 +330,12 @@ export function BackPart({
         <Glow testID="figure-work-belly" shows={played(clock, belly)}>
           {band(0.02 * unit, figureColour.workEdge)}
           {band(0.015 * unit, figureColour.work)}
+        </Glow>
+      )}
+      {spine !== null && (
+        <Glow testID="figure-work-back" shows={played(clock, spine)}>
+          {band(0.02 * unit, figureColour.workEdge, -bellySide(facing))}
+          {band(0.015 * unit, figureColour.work, -bellySide(facing))}
         </Glow>
       )}
     </>
@@ -341,22 +356,25 @@ const COLLAR = 0.026;
 export function HeadPart({
   neck,
   facing,
+  front = false,
   place,
 }: {
   neck: Track;
   facing: 1 | -1;
+  /** The face towards who looks. */
+  front?: boolean;
   place: Place;
 }) {
   const { unit } = place;
   const bone = placed(neck, place);
   const wide = HALF.headWide * unit;
   const tall = HALF.headTall * unit;
-  const oval = (up: number, front: number, w: number, h: number, fill: string) => (
+  const oval = (up: number, ahead: number, w: number, h: number, fill: string) => (
     <View
       style={{
         position: "absolute",
         left: JOINT + bone.length + up * unit - w,
-        top: JOINT + facing * front * unit - w,
+        top: JOINT + facing * ahead * unit - w,
         width: 2 * w,
         height: 2 * w,
         borderRadius: w,
@@ -374,10 +392,10 @@ export function HeadPart({
         fill={figureColour.neck}
       />
       {/* The hair behind and above; the face comes out of it in front. */}
-      {oval(0.062, -0.026, 0.024 * unit, 0.024 * unit, figureColour.hair)}
-      {oval(0.012, -0.011, wide * 0.9, tall * 0.9, figureColour.hair)}
-      {oval(-0.007, 0.011, wide * 0.87, tall * 0.9, figureColour.skin)}
-      {oval(-0.012, 0.058, 0.008 * unit, 0.012 * unit, figureColour.skin)}
+      {oval(0.062, front ? 0 : -0.026, 0.024 * unit, 0.024 * unit, figureColour.hair)}
+      {oval(0.012, front ? 0 : -0.011, wide * 0.9, tall * 0.9, figureColour.hair)}
+      {oval(-0.007, front ? 0 : 0.011, wide * 0.87, tall * 0.9, figureColour.skin)}
+      {!front && oval(-0.012, 0.058, 0.008 * unit, 0.012 * unit, figureColour.skin)}
     </Joint>
   );
 }

@@ -263,11 +263,7 @@ export function LooksPage({ run, onClose, onEdit }: Props) {
             />
           </PostButtonRow>
         )}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.looks}
-        >
+        <View style={styles.looks}>
           {SHARE_LOOKS.map((each) => (
             <LookThumb
               key={each}
@@ -279,7 +275,7 @@ export function LooksPage({ run, onClose, onEdit }: Props) {
               onPress={() => chooseLook(each)}
             />
           ))}
-        </ScrollView>
+        </View>
       </ScrollView>
       <View style={[styles.bottom, { paddingBottom: insets.bottom + space.md }]}>
         <PostButton
@@ -450,7 +446,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.sm,
   },
   looks: {
-    flexGrow: 1,
+    flexDirection: "row",
+    flexWrap: "wrap",
     justifyContent: "center",
     gap: space.sm,
     paddingHorizontal: space.lg,

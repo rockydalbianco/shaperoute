@@ -2424,8 +2424,11 @@ Watch). Compila `wear.yml`, niente Gradle sul Mac.
    su tutti e due. Intervallo dal telefono: l'orologio lo mostra.
 2. *Basket*: in un quarto «2 points» e «3 points» dal polso; il telefono
    sale di 5.
-3. *Tennis o padel*: dal polso «Us», «Them», «Ace»; game uguali sui due.
-   Chiudi un set 6-x: il set dopo comincia su tutti e due.
+3. *Tennis o padel* (a punti, parte F6): dal polso quattro volte «Us»: 15,
+   30, 40, poi 1–0 nei game sopra i punti, uguale sul telefono. «Undo»:
+   torna 40–0. Tre «Them» e un «Us»: 40–40 e vantaggio. «Ace»: la scritta
+   per un secondo, i punti non cambiano. Chiudi un set: il set dopo comincia
+   su tutti e due.
 4. *Golf* (solo con `GOLF_ON` nell'app di prova): giro avviato sul
    telefono; dal polso «Stroke» due volte, «Putt», «›»: il telefono è alla
    buca 2 con 3 colpi alla 1; sopra i tasti «Hole 2»; fairway ● / ○.
@@ -2433,7 +2436,8 @@ Watch). Compila `wear.yml`, niente Gradle sul Mac.
    torna vicino: arrivano col loro minuto, una volta sola.
 6. *Solo orologio*: «Calcio» avviato solo dall'orologio, due «Goal», fine;
    sul telefono la fine partita ha 2 gol, squadre vuote, risultato da
-   scrivere.
+   scrivere. Poi «Padel» solo dall'orologio, un game e due punti, fine: sul
+   telefono gli stessi game.
 
 Esito da scrivere qui; poi l'accensione col sì dell'utente via
 Coordinatore.
@@ -2498,6 +2502,79 @@ chiavi già tradotte dell'app che il polso usa, col suo test) e i
 l'orologio (Coordinatore, sì dell'utente); la prova sul polso con un
 iPhone vero; l'accensione `WATCH_MATCH_ON` insieme ai sei sport, poi OTA;
 F3 dopo la build Wear.
+
+### I punti dal polso per tennis e padel (F6, 2026-12-25)
+
+Fino a qui «Us» e «Them» al polso davano un game intero, mentre dalla parte
+N sul telefono si va a punti. Le due scelte dell'utente del 2026-12-25:
+
+1. **Si va a punti anche al polso** («Sì, a punti - si punti», nella sessione
+   del Coordinatore).
+2. **La pagina** («Game in alto», sul bozzetto): grandi i game del set, sotto
+   il set e i set vinti, poi le due metà «Us» e «Them» coi punti, «Undo», e
+   scorrendo Ace, Doppio fallo, Vincente ed Errore. Scartato il bozzetto coi
+   punti in alto. Nessun testo nuovo: «Advantage» e «Tie-break» sono già
+   dell'app, aggiunti alle cinque lingue dell'orologio.
+
+**Come funziona**
+
+- Un tocco è un punto; game e set si chiudono da soli con le regole di
+  `tennisState.ts` (15, 30, 40, vantaggio, tie-break a 7 sul 6-6, set a 6 con
+  due di scarto oppure a 7; cinque set nel tennis, tre nel padel). Ace, doppio
+  fallo, vincente ed errore contano il colpo e non danno il punto, come sul
+  telefono.
+- Col telefono che registra, il padrone resta il telefono: il tocco passa da
+  `tennisPoint` e la scheda riporta il punteggio giusto. Senza telefono conta
+  l'orologio, e il telefono rigioca i tocchi dal file dell'allenamento.
+- «Undo» toglie l'ultimo punto, anche se aveva chiuso un game, un set o la
+  partita: un passo solo, come negli altri sport.
+
+**Scelte tecniche** (deciso dall'agente su delega dell'utente)
+
+- La scheda ha un campo in più, facoltativo: `points`, i punti contati uno a
+  uno (0, 1, 2, 3 sono 0, 15, 30, 40). `games` e `counts` restano i game.
+- **Versioni miste**: scheda senza `points` (telefono vecchio) → il polso
+  mostra i game e un tocco è un game, come prima; orologio vecchio → il campo
+  nuovo lo salta. Una prova per parte. I tocchi di un file scritto da un
+  orologio di prima della F6 si leggono, ma ognuno vale un punto: nel file
+  niente li distingue, e nessun orologio in pubblico ne ha scritti.
+- Prima del via dal telefono il polso conta lo stesso (la scheda può essere
+  andata persa): se il telefono rifiuta il tocco, la sua scheda lo toglie.
+- Un punto non ha la scritta di un secondo: si vede già nel punteggio.
+- Il file dell'allenamento tiene fino a 2000 tocchi (erano 400): una partita
+  lunga a punti ne perdeva l'inizio e tornava con un altro punteggio. Alla
+  misura massima i tocchi pesano 158 kB (cinque ore di posizioni 943 kB) e si
+  rigiocano in 16 ms, misurati sul Mac anche senza JIT, non su un iPhone.
+- Le sequenze di tocchi stanno in un file condiviso nuovo,
+  `Core/Fixtures/match-points.json`, letto da jest, XCTest e dai test Wear:
+  parità, vantaggio, tie-break, set chiusi, «Undo» che riapre un game, un set
+  e un tie-break. A parte perché il test Wear riscrive ogni esempio di
+  `match-messages.json`.
+
+**Le PR** (spente: `WATCH_MATCH_ON` e `WEAR_MATCH_ON` restano `false`)
+
+- **F6a** #2527: telefono e Apple Watch. Entra nel taglio 1.3.0 dopo la B6b e
+  prima della #2434; resta in bozza finché il target `watch` non è compilato
+  sul Mac.
+- **F6b** #2530: Wear OS, sopra la F6a, da unire dopo.
+
+File della F6a: `src/watch/` (`watchMatch.ts`, `watchMessages.ts`,
+`watchTrack.ts`, `watchTexts.ts`, i loro test, `useWatchLiveMatch.test.tsx` e
+il nuovo `watchMatchPoints.test.ts`), `src/match/tennisState.ts` (un commento)
+e `tennisPoints.test.tsx` (un titolo); in `targets/watch/`: `WatchCore`
+(`MatchPad.swift`, `WatchMessage.swift`, `WatchTrack.swift`, nuovo
+`TennisScore.swift`, i test), `App/MatchView.swift`, nuovo
+`App/TennisMatchView.swift`, i cinque `Localizable.strings`, nuovo
+`match-points.json`. File della F6b: `targets/wear/` (`MatchPad.kt`,
+`MatchWords.kt`, `WatchMessage.kt`, `WatchTrack.kt`, nuovo `TennisScore.kt`,
+i test, `MatchPage.kt`).
+
+**Da decidere prima che la 1.3.0 sia pubblica**: sull'Apple Watch la pagina
+della partita non ha un interruttore (`WATCH_MATCH_ON` sta solo sul telefono;
+Wear OS invece ha `WEAR_MATCH_ON`). Con quello spento, al polso i tasti si
+vedono e contano, ma il telefono non prende i tocchi, né in diretta né dal
+file. Proposta: accenderlo con un OTA prima della pubblicazione, dopo la prova
+al polso e il sì dell'utente.
 
 ### Difetti trovati dalla scansione del 2026-12-05 (B7, B8)
 
@@ -3330,9 +3407,9 @@ tennis paddle», e per calcio, calcetto e basket «No, anche quelli».
 - **Resta**: il controllo dei set sul telefono dell'utente (padel fermato sul
   6-4 2-1 → «1–0 · Vinta»; 6-4 3-6 2-1 → «1–1 · Pareggio», salvati senza
   errori).
-- **Orologio**: il suo tasto dà ancora un game intero. Prima di accendere
-  `WATCH_MATCH_ON` va deciso se al polso si segna punto per punto; la 1.3.0
-  esce con quello spento.
+- **Orologio**: deciso il 2026-12-25, anche al polso si segna punto per
+  punto (parte F6). La 1.3.0 esce con `WATCH_MATCH_ON` spento: cosa si vede
+  intanto al polso è in fondo alla parte F6.
 
 ## Criteri di accettazione
 

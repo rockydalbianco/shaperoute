@@ -1292,6 +1292,122 @@ vale per uno sport di cui il server non ha il nome.
     l'accensione.
   - E la prova su un telefono vero, il passo 54, l'OTA.
 
+- 2026-12-25: **condizione d'accensione nuova, scelta dell'utente**: chi
+  sceglie «Nobody» **durante** un'attività esce dalla mappa
+  (`live_map.py`, `choose`), ma la live che la mappa ha creato da sola
+  (`useLiveMapAtStart`, senza link, per chi segue) va avanti: chi segue la
+  vede ancora nel Feed, fino a «Stop sharing» o alla fine. Proposta:
+  «Nobody» ferma anche quella; una live avviata a mano con «Share live»
+  resta com'è.
+
+- 2026-12-25: **Privacy «Live map», bozza nuova, NON approvata.**
+  Sostituisce il testo approvato l'8-12, non più vero. Si chiede
+  all'utente al via del Coordinatore (turno: 597, 656, poi questo).
+  Riletta su `live_map.py`, `live_shares.py`, `live_cheers.py`,
+  `live_bells.py` di main. Cambia: chi segue conta da prima della partenza
+  (scelta 16) e vede anche il percorso fatto; gli altri vedono dov'eri
+  circa 5 minuti prima (15), non da fermo né piano (17, 19, 20), senza
+  distanza né tempo (18); le posizioni non si cancellano «a fine
+  attività» ma circa un'ora dopo (`AFTER_FINISH`). «You can turn it off at
+  any time» è vera del tutto solo con la condizione qui sopra.
+
+  > **EN — Live map.** It is off until you turn it on in «Who can see me on
+  > the Live map». With «Followers», the people who already followed you
+  > when you started see, on the map and in their Feed, where you are while
+  > you record an activity, the way you have come and its numbers, such as
+  > distance and time. With «Everyone», other people signed in to MuW see
+  > your username, your photo, your sport and an approximate dot (within
+  > about 500 m) of where you were about 5 minutes earlier: never your start
+  > or finish, never your distance or time, and no dot while you stand still
+  > or move slowly. Whoever you blocked, or who blocked you, sees nothing.
+  > To choose «Everyone» you confirm that you are 18 or older: MuW keeps the
+  > day you confirmed and does not check your age. You can turn it off at
+  > any time. The dot leaves the map when the activity ends; the positions
+  > are deleted about one hour later, at most 24 hours after the start, or
+  > as soon as you stop sharing. People who see you can send you a cheer:
+  > MuW keeps who cheered you for 7 days, so you can thank them, then
+  > deletes it. A follower who turned on the bell on your profile gets a
+  > notification with your sport when you start, at most once a day.
+
+  > **IT — Mappa Live.** È spenta finché non la accendi in «Chi può vedermi
+  > sulla mappa Live». Con «Chi mi segue», chi ti seguiva già quando sei
+  > partito vede, sulla mappa e nel suo Feed, dove sei mentre registri
+  > un'attività, la strada che hai fatto e i suoi numeri, come distanza e
+  > tempo. Con «Tutti», le altre persone con un account MuW vedono il tuo
+  > nome utente, la tua foto, il tuo sport e un punto approssimato (entro
+  > circa 500 m) di dove eri circa 5 minuti prima: mai la partenza né
+  > l'arrivo, mai la distanza né il tempo, e nessun punto mentre stai fermo
+  > o vai piano. Chi hai bloccato, o ti ha bloccato, non vede niente. Per
+  > scegliere «Tutti» confermi di avere almeno 18 anni: MuW tiene il giorno
+  > della conferma e non verifica la tua età. Puoi spegnerla quando vuoi. Il
+  > punto lascia la mappa quando l'attività finisce; le posizioni si
+  > cancellano circa un'ora dopo, al massimo 24 ore dopo la partenza, o
+  > appena smetti di condividere. Chi ti vede può mandarti un tifo: MuW
+  > tiene chi ha tifato per te per 7 giorni, così puoi ringraziare, poi lo
+  > cancella. Chi ti segue e ha acceso la campanella sul tuo profilo riceve
+  > una notifica con il tuo sport quando parti, al massimo una al giorno.
+
+  > **DE — Live-Karte.** Sie ist aus, bis du sie unter «Wer mich auf der
+  > Live-Karte sehen kann» einschaltest. Mit «Follower» sehen alle, die dir
+  > beim Start schon gefolgt sind, auf der Karte und in ihrem Feed, wo du
+  > bist, während du eine Aktivität aufzeichnest, deinen bisherigen Weg und
+  > die Werte der Aktivität, zum Beispiel Distanz und Zeit. Mit «Alle» sehen
+  > andere bei MuW angemeldete Personen deinen Benutzernamen, dein Foto,
+  > deine Sportart und einen ungefähren Punkt (auf etwa 500 m genau), wo du
+  > vor etwa 5 Minuten warst: nie deinen Start oder dein Ziel, nie deine
+  > Distanz oder Zeit, und keinen Punkt, während du stehst oder langsam
+  > unterwegs bist. Wen du blockiert hast oder wer dich blockiert hat, sieht
+  > nichts. Für «Alle» bestätigst du, dass du 18 oder älter bist: MuW
+  > speichert den Tag der Bestätigung und prüft dein Alter nicht. Du kannst
+  > sie jederzeit ausschalten. Der Punkt verschwindet von der Karte, wenn
+  > die Aktivität endet; die Positionen werden etwa eine Stunde später
+  > gelöscht, spätestens 24 Stunden nach dem Start, oder sobald du das
+  > Teilen beendest. Wer dich sieht, kann dich anfeuern: MuW speichert 7
+  > Tage lang, wer dich angefeuert hat, damit du dich bedanken kannst, und
+  > löscht es dann. Wer dir folgt und die Glocke auf deinem Profil
+  > eingeschaltet hat, bekommt beim Start eine Mitteilung mit deiner
+  > Sportart, höchstens einmal am Tag.
+
+  > **FR — Carte en direct.** Elle est désactivée tant que tu ne l'actives
+  > pas dans «Qui peut me voir sur la carte en direct». Avec «Abonnés», les
+  > personnes qui te suivaient déjà à ton départ voient, sur la carte et
+  > dans leur Feed, où tu es pendant que tu enregistres une activité, le
+  > chemin parcouru et ses chiffres, comme la distance et le temps. Avec
+  > «Tout le monde», les autres personnes connectées à MuW voient ton nom
+  > d'utilisateur, ta photo, ton sport et un point approximatif (à environ
+  > 500 m près) de l'endroit où tu étais environ 5 minutes plus tôt : jamais
+  > ton départ ni ton arrivée, jamais ta distance ni ton temps, et aucun
+  > point quand tu es à l'arrêt ou que tu avances lentement. Les personnes
+  > que tu as bloquées, ou qui t'ont bloqué, ne voient rien. Pour choisir
+  > «Tout le monde», tu confirmes avoir 18 ans ou plus : MuW garde le jour
+  > de la confirmation et ne vérifie pas ton âge. Tu peux la désactiver à
+  > tout moment. Le point quitte la carte à la fin de l'activité ; les
+  > positions sont supprimées environ une heure après, au plus tard 24
+  > heures après le départ, ou dès que tu arrêtes le partage. Les personnes
+  > qui te voient peuvent t'encourager : MuW garde pendant 7 jours qui t'a
+  > encouragé, pour que tu puisses dire merci, puis le supprime. Un abonné
+  > qui a activé la cloche sur ton profil reçoit une notification avec ton
+  > sport quand tu pars, au plus une fois par jour.
+
+  > **ES — Mapa en directo.** Está desactivado hasta que lo activas en
+  > «Quién puede verme en el mapa en directo». Con «Seguidores», quienes ya
+  > te seguían cuando empezaste ven, en el mapa y en su Feed, dónde estás
+  > mientras grabas una actividad, el camino que has hecho y sus datos, como
+  > la distancia y el tiempo. Con «Todos», otras personas con sesión
+  > iniciada en MuW ven tu nombre de usuario, tu foto, tu deporte y un punto
+  > aproximado (a unos 500 m) de dónde estabas unos 5 minutos antes: nunca
+  > tu salida ni tu llegada, nunca tu distancia ni tu tiempo, y ningún punto
+  > mientras estás parado o vas despacio. Quien has bloqueado, o te ha
+  > bloqueado, no ve nada. Para elegir «Todos» confirmas que tienes 18 años
+  > o más: MuW guarda el día de la confirmación y no comprueba tu edad.
+  > Puedes desactivarlo cuando quieras. El punto sale del mapa cuando
+  > termina la actividad; las posiciones se borran alrededor de una hora
+  > después, como mucho 24 horas después de la salida, o en cuanto dejas de
+  > compartir. Quien te ve puede enviarte un ánimo: MuW guarda durante 7
+  > días quién te animó, para que puedas dar las gracias, y luego lo borra.
+  > Un seguidor que activó la campana en tu perfil recibe una notificación
+  > con tu deporte cuando sales, como mucho una vez al día.
+
 ## Esito
 
 *(a fine task)*

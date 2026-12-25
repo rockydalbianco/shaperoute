@@ -115,10 +115,11 @@ final class WatchTrackMatchTapsTests: XCTestCase {
 
     /// A long match of tennis, each point a tap (part F6).
     func testAsManyTapsAsTheFileTakesComeBack() throws {
-        let taps = (0..<WatchTrack.maxMatchTaps).map { index in
-            MatchTapRecord(
-                id: UUID().uuidString, key: index % 2 == 0 ? "us" : "them",
-                atMs: Int64(1_000 + index * 20))
+        var taps: [MatchTapRecord] = []
+        for index in 0..<WatchTrack.maxMatchTaps {
+            let key = index.isMultiple(of: 2) ? "us" : "them"
+            let atMs = Int64(1_000 + index * 20)
+            taps.append(MatchTapRecord(id: UUID().uuidString, key: key, atMs: atMs))
         }
         let data = try track(taps).data()
         let read = try WatchTrack.decode(JSONSerialization.jsonObject(with: data))

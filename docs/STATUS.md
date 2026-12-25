@@ -11,7 +11,8 @@
 ## In una riga
 
 MuW è sull'App Store (la 1.2.2 con l'app per Apple Watch, dal 2026-12-06;
-OTA di produzione fino al 39, server al passo 47) e in preparazione su
+OTA di produzione fino al 49, del 2026-12-25 da `d62ca915`: i cinque sport
+di campo accesi per tutti; server al passo 47) e in preparazione su
 Google Play (TASK-294).
 L'API gira sul server Hetzner (`api.getmuw.app`) con PostgreSQL; il sito è
 `getmuw.app`. L'app disegna forme, parole, foto e disegni a mano come
@@ -342,6 +343,11 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   telefono e fuori dal backup, 59 testi e privacy approvati, lista A1–A6
   approvata. In corso A1 (registro e stime, spenta); esce con la build
   nativa dopo la 1.3.0. File: — · `tasks/TASK-673.md`
+- **TASK-676 — Pilates come sport a sé** · ADR-0492; parte 0 chiusa il
+  2026-12-23: tappetino e quattro attrezzi, 27 esercizi, 10 sessioni. P (la
+  prova del disegno, tre figure) in `main` (#2493), nessuna schermata la apre.
+  Poi A–E; prima dell'accensione la prova su un Android vero e il sì
+  dell'utente. File: — · `tasks/TASK-676.md`
 
 In attesa (Fermo — in attesa nel task file, nessun file occupato; si
 riprendono col sì dell'utente). Aspettano la società o servizi esterni:

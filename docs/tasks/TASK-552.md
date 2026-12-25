@@ -1911,6 +1911,50 @@ la cella non resta ferma. Test «una cella in cache non consuma budget».
 #2389 «pronta» 2230004b (2026-12-22): con questa la condizione qui sotto
 è soddisfatta nel codice; va sul server col passo 53 o 54.
 
+**C6 — etichette e scorecard del golf** (solo app, `GOLF_ON` spento). Le
+foto della C4 (2026-12-22, cinque schermate, chiaro e scuro) mostravano
+«Birdie o meglio» e «Doppi bogey o peggio» tagliati e, nella scorecard,
+due numeri per buca senza dire quali sono i colpi e quali i putt. Alla
+domanda se correggerlo in una piccola PR l'utente ha risposto «Sì,
+correggi» (2026-12-23). #2472 (3dee5811): «Colpi» e «Putt» sopra le due
+colonne; a fine giro e nella pagina «Giri» birdie, par e bogey su righe
+intere, che vanno a capo e non si tagliano. Nessun testo nuovo. File:
+`GolfEnd.tsx`, `GolfPage.tsx` e i test `GolfCards`, `GolfPages`. Resta:
+le foto delle due schermate al turno di simulatore, guardando anche i
+caratteri grandi e il tedesco. In `main` dal 2026-12-23 (79be0d5a).
+
+**C7 — il golf acceso solo nell'app di prova** (#2502, 1712f0af; ok del
+Coordinatore il 2026-12-23, dopo «vai avanti anche con il golf»
+dell'utente). `GOLF_ON = isPreview()`: sul canale `preview` il golf si
+sceglie, nelle build degli store non compare. File: `golfOn.ts`,
+`sport.ts`, `sport.test.ts`. Letto nel codice del server (ac106363, senza
+chiamarlo): `PUT/GET /me/golf-rounds`, `GET /golf-courses` e la migrazione
+0125 ci sono; una parola ignota dell'intestazione (`golf_badges`) è
+ignorata senza errori. Mancano i badge (G5) e il budget di Overpass (C5):
+passo 54. Se il server non risponde il giro resta sul telefono e riparte
+da solo (`golfOut.ts`; il 404 si ritenta dopo un'ora, fino a 30 giorni).
+
+**Prova del golf sul telefono** (app di prova, dopo l'aggiornamento che
+porta la C7). Il giro salvato è **vero**: resta fra le attività e sul
+profilo finché non lo si elimina.
+
+1. Scegli lo sport **Golf** e tocca «Registra il giro».
+2. Scegli 9 o 18 buche. Se sei vicino a un campo, compare il suo nome;
+   altrimenti c'è «Nessun campo trovato qui vicino» e si gioca lo stesso.
+3. Cammina qualche minuto. Segna colpi e putt su due o tre buche, cambia
+   buca e prova «Annulla».
+4. Ferma. Nella scorecard guarda i titoli «Colpi» e «Putt», correggi un
+   numero con + e −, poi salva.
+5. Apri «Oggi» e «Giri»: il giro c'è, coi colpi giusti.
+6. Se vuoi, ripeti senza rete: il giro parte quando la rete torna.
+7. Per cancellarlo: apri l'attività, tocca «…» e poi «Elimina corsa». Con
+   lei si cancella anche il giro di golf, e non si torna indietro.
+
+I badge del golf non si vedono ancora: arrivano col passo 54.
+
+**C8 — l'accensione per tutti**: PR in bozza dopo la C7. Si unisce solo
+dopo il passo 54, le foto, la prova qui sopra e il sì dell'utente.
+
 **Condizione per accendere `GOLF_ON`** (rilettura della #2319, S3): un
 tetto globale alle chiamate a Overpass per celle nuove, condiviso con i
 campetti (`pitches.py`), e una pausa globale di qualche minuto dopo un

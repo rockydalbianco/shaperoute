@@ -111,6 +111,18 @@ def test_a_workout_changes_once_a_week() -> None:
         GymPlanRequestBody.model_validate(request(PUSH, week_changes=twice))
 
 
+def test_two_workouts_do_not_move_to_the_same_day() -> None:
+    def sent(*changes: dict[str, Any]) -> None:
+        GymPlanRequestBody.model_validate(request(PUSH, week_changes=list(changes)))
+
+    with pytest.raises(ValidationError):
+        sent(change("2026-12-21", 1, 3), change("2026-12-21", 4, 3))
+    # Two that change places, two skipped, the same day of two weeks: yes.
+    sent(change("2026-12-21", 1, 4), change("2026-12-21", 4, 1))
+    sent(change("2026-12-21", 1, None), change("2026-12-21", 4, None))
+    sent(change("2026-12-21", 1, 3), change("2026-12-28", 1, 3))
+
+
 def test_past_200_the_oldest_weeks_go_whole() -> None:
     first = date(2020, 1, 6)
     sent = [

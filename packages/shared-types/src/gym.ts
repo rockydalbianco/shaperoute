@@ -312,7 +312,8 @@ export interface GymPlanRequest {
   program?: GymProgram | null;
   /** The workouts moved or skipped in single weeks (TASK-690 part C2), each
    * once a week; null or empty takes them all back; absent from a plan
-   * without. An API older than migration 0143 refuses a plan that has it.
+   * without. Send it only to an API that knows it: one older than migration
+   * 0143 refuses the whole plan (422). In a week no two have the same `to`.
    * Past MAX_GYM_PLAN_WEEK_CHANGES the API drops the oldest weeks. */
   week_changes?: GymPlanWeekChange[] | null;
 }

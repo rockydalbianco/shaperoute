@@ -954,6 +954,15 @@ Migrazione `0066_gym_plan_weeks.sql` (TASK-433, le schede guidate):
   null per una scheda di un allenamento sui suoi giorni, come prima. Con un
   `program`, `days` tiene i giorni dei suoi allenamenti e `items` è vuoto.
 
+Migrazione `0143_gym_plan_week_changes.sql` (TASK-690 C2):
+
+- **`gym_plans.week_changes`**: JSONB nullable, un elenco di `{week, day,
+  to}`, gli allenamenti spostati, scambiati o saltati in una settimana sola
+  (il lunedì come data; `to` null se saltato). Li controlla `gym_plans.py`,
+  che ne tiene al massimo 200 togliendo intere le settimane più vecchie;
+  null senza cambi. Va nella copia dei dati, mai nel piano pubblicato. Test
+  in `test_gym_week_changes.py`.
+
 Migrazione `0048_run_ski_names.sql` (TASK-375 parte D2, ADR-0319, `API.md`
 «Ski names»; il numero è del Coordinatore. La `0047` è della palestra, e
 questa non ne ha bisogno):

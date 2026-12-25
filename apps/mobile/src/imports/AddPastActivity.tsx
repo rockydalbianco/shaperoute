@@ -23,6 +23,7 @@ import { Tap } from "../ui/Tap";
 import type { FileTrack } from "./fileTrack";
 import { HealthWorkoutList } from "./HealthWorkoutList";
 import { ImportSeveralFlights } from "./ImportSeveralFlights";
+import { IMPORT_FORM_MAP_ON } from "./importFormMapOn";
 import {
   type ImportedRun,
   importedRun,
@@ -41,6 +42,9 @@ import { SEVERAL_FLIGHTS_ON } from "./severalFlightsSwitch";
 
 /** The side of the drawing of the file's track over the form. */
 const DRAWING = 160;
+
+/** No line: no picture of the map is asked for. */
+const NO_LINE: ImportedRun["line"] = [];
 
 type Stage =
   | { kind: "closed" }
@@ -345,12 +349,13 @@ export function AddPastActivity({
  * The track of the file or of the workout over the form, on a picture of
  * the map of where it was run, as a drawing of «Feed» (TASK-668; TASK-332,
  * ADR-0131): until the picture comes, and without one, the line on the
- * dark. With the map, its credit under it.
+ * dark. With the map, its credit under it. Off (`IMPORT_FORM_MAP_ON`), no
+ * picture is asked for.
  */
 function ImportedDrawing({ imported }: { imported: ImportedRun }) {
   const map = useFeedMap(
     `import:${imported.id}`,
-    imported.line,
+    IMPORT_FORM_MAP_ON ? imported.line : NO_LINE,
     DRAWING,
     DRAWING,
     RUN_DRAWING_PAD,

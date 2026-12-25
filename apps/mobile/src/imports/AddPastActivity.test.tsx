@@ -24,6 +24,14 @@ jest.mock(
   () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
 );
 jest.mock("../settings/useSport", () => ({ useSport: () => "run" }));
+// The map under the form's track (TASK-668): off as on the stores' build,
+// on for the tests that say so.
+let mockFormMapOn = false;
+jest.mock("./importFormMapOn", () => ({
+  get IMPORT_FORM_MAP_ON() {
+    return mockFormMapOn;
+  },
+}));
 jest.mock("../air/flightArchive", () => ({
   ...jest.requireActual("../air/flightArchive"),
   keepFlight: jest.fn(() => true),
@@ -36,6 +44,7 @@ const { keepFlight } = jest.requireMock<{ keepFlight: jest.Mock }>(
 beforeEach(() => {
   keepFlight.mockClear();
   forgetFeedMaps();
+  mockFormMapOn = false;
 });
 
 const FOLDER = join(__dirname, "../../__tests__/fixtures/imports");
@@ -333,6 +342,7 @@ test("a workout of Apple Health kept already says so, and «Back to the list» g
 });
 
 test("the track over the form lies on the map of where it was run (TASK-668)", async () => {
+  mockFormMapOn = true;
   const recordImported = jest.fn((_run: { id: string }) => true);
   const pickFile: PickFile = jest.fn(async () => file("strava-run.gpx"));
   function WithDoor() {
@@ -380,4 +390,26 @@ test("the track over the form lies on the map of where it was run (TASK-668)", a
   expect(map.parent?.children[0]).toBe(map);
   expect(map.parent?.children.length).toBeGreaterThan(1);
   expect(screen.getByText(cardMapsCredit())).toBeOnTheScreen();
+});
+
+test("with the switch off no picture of the map is asked for (TASK-668)", async () => {
+  const pickFile: PickFile = jest.fn(async () => file("strava-run.gpx"));
+  function WithDoor() {
+    const nothing = useActivitiesDoor();
+    return (
+      <ActivitiesContext.Provider value={{ ...nothing, signedIn: true, ...spies() }}>
+        <FeedMapShooter width={358} height={222} />
+        <AddPastActivity available pickFile={pickFile} routes={null} />
+      </ActivitiesContext.Provider>
+    );
+  }
+  await render(<WithDoor />);
+  await fromFile();
+  await screen.findByTestId("imported-form");
+  const hidden = { includeHiddenElements: true };
+  // The line on the dark, as ever, and the page that takes pictures not there.
+  expect(screen.getAllByTestId("run-drawing-track", hidden).length).toBeGreaterThan(0);
+  expect(screen.queryByTestId("feed-map-page", hidden)).toBeNull();
+  expect(screen.queryByTestId("run-drawing-map", hidden)).toBeNull();
+  expect(screen.queryByText(cardMapsCredit())).toBeNull();
 });

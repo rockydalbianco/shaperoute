@@ -47,6 +47,13 @@ const SWITCHES: readonly [string, () => boolean][] = [
       ).SEVERAL_FLIGHTS_ON,
   ],
   [
+    "the map under the import form's track (TASK-668)",
+    () =>
+      jest.requireActual<typeof import("../imports/importFormMapOn")>(
+        "../imports/importFormMapOn",
+      ).IMPORT_FORM_MAP_ON,
+  ],
+  [
     "the flights before MuW (TASK-645)",
     () =>
       jest.requireActual<typeof import("../air/logbookBeforeSwitch")>(

@@ -1,9 +1,11 @@
 import { type ReactNode, useMemo, useRef, useState } from "react";
 import {
+  type AccessibilityActionEvent,
   type GestureResponderEvent,
   Image,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -25,14 +27,25 @@ import { isGymPlanPosted } from "../api/planPosts";
 import { isStretchRoutinePosted } from "../api/stretchRoutines";
 import { cityName } from "../explore/recommendedRoutes";
 import { RouteThumb } from "../explore/RouteThumb";
-import { GymFeedSummary, gymPageHeight } from "../gym/GymFeedSummary";
+import { rowsOf } from "../gym/ExerciseList";
+import {
+  GymFeedSummary,
+  gymPageHeight,
+  gymPhotoHeight,
+  moreLabel,
+  SUMMARY_EXERCISES,
+} from "../gym/GymFeedSummary";
+import { useOpenExercises } from "../gym/openExercises";
 import { useGymExercises } from "../gym/useGymExercises";
 import { isPoolLine, PoolTile } from "../pool/PoolTile";
 import { usePoolFigures } from "../pool/usePoolFigures";
 import { SleepLine } from "../health/SleepLine";
+import { CourtMatchPostTile } from "../match/CourtMatchPostTile";
 import { IndoorTile } from "../match/IndoorTile";
 import { MatchPostTile } from "../match/MatchPostTile";
 import { isMatchSport } from "../match/matchSport";
+import { isCourtMatchSport } from "../match/useActivityCourtMatch";
+import { useCourtMatchPost } from "../match/useCourtMatchPost";
 import { useMatchPost } from "../match/useMatchPost";
 import { t } from "../i18n";
 import { shapeName } from "../i18n/shapeNames";
@@ -68,6 +81,8 @@ import { feedFlightNumbers, flightRows, xcNote } from "../air/postFlightNumbers"
 import { isImportedPost, isShown } from "./feedPosts";
 import { OwnPostMenu } from "./OwnPostMenu";
 import { PhotoViewer } from "./PhotoViewer";
+import { PostViewer, type PostViewerPage } from "./PostViewer";
+import { postViewerOn } from "./postViewerOn";
 import { PlanPost } from "./PlanPostTile";
 import { PostActions } from "./PostActions";
 import { RecipePost, recipeOfPost } from "./RecipePost";
@@ -90,6 +105,11 @@ const TAP_SLOP = 12;
 const DOT = 6;
 /** The side of the figure in the corner of a photo (TASK-355). */
 const THUMB = 56;
+
+/** The key of the card's action for a screen reader, never shown. */
+const EXERCISES_ACTION = "exercises";
+/** A screen reader's own two taps on what it has found. */
+const ACTIVATE_ACTION = "activate";
 
 type Props = {
   post: SamplePost;
@@ -204,6 +224,8 @@ export function FeedPost({ post, width, onOpen }: Props) {
   const [reached, setReached] = useState(0);
   // The photo shown on the whole screen, by its place; null when none.
   const [viewing, setViewing] = useState<number | null>(null);
+  // The post on the whole screen, opened on its activity (TASK-671).
+  const [viewingActivity, setViewingActivity] = useState(false);
   const author = isShown(post) ? post.drawing.author : null;
   const blocked = useBlockedNow(author === null ? null : author.public_id);
   const bearing = bearingOf(post.rotation_deg);
@@ -216,6 +238,8 @@ export function FeedPost({ post, width, onOpen }: Props) {
   const exercises = useGymExercises(isShown(post) ? post.drawing.id : post.id, {
     on: isShown(post) && isTrackless(post.activity),
   });
+  // Its exercises after the fifth, opened in the card (TASK-620 part D).
+  const [allExercises, toggleExercises] = useOpenExercises(post.id);
   // A swim in a pool: its lengths and pool on its tile (TASK-400 part C).
   const pool = isPoolLine(post.activity, post.line);
   const figures = usePoolFigures(isShown(post) ? post.drawing.id : post.id, {
@@ -224,9 +248,14 @@ export function FeedPost({ post, width, onOpen }: Props) {
   // A match of football or five-a-side: its score, teams and goals on its
   // tile, in place of the line (TASK-552 part G1); one indoors has no line.
   const matchSport = isMatchSport(post.activity ?? "");
-  const indoorMatch = matchSport && post.line.length < 2;
+  // Of basketball, tennis or padel, its own (TASK-552 part L).
+  const courtSport = isCourtMatchSport(post.activity);
+  const indoorMatch = (matchSport || courtSport) && post.line.length < 2;
   const match = useMatchPost(isShown(post) ? post.drawing.id : post.id, {
     on: isShown(post) && matchSport,
+  });
+  const courtMatch = useCourtMatchPost(isShown(post) ? post.drawing.id : post.id, {
+    on: isShown(post) && courtSport,
   });
   // Where the finger came down. «Feed» is the first page: a swipe towards
   // it moves nothing, so nothing takes the touch away, and it would end as
@@ -259,6 +288,12 @@ export function FeedPost({ post, width, onOpen }: Props) {
       : undefined,
   );
   const onPress = tapped(() => tap(() => onOpen?.()));
+  // Among the photos the activity opens the post on the whole screen, on
+  // its own page (TASK-671): only a post with photos has pages.
+  const viewerOn = postViewerOn();
+  const onActivityPress = viewerOn
+    ? tapped(() => tap(() => setViewingActivity(true)))
+    : onPress;
   if (blocked) {
     return null;
   }
@@ -341,7 +376,7 @@ export function FeedPost({ post, width, onOpen }: Props) {
         key={key}
         style={{ width }}
         onPressIn={onPressIn}
-        onPress={isPhoto ? onPhotoPress : onPress}
+        onPress={isPhoto ? onPhotoPress : onActivityPress}
         accessible={false}
         testID="feed-page-tap"
       >
@@ -349,6 +384,18 @@ export function FeedPost({ post, width, onOpen }: Props) {
       </Tap>
     );
   }
+  // At the gym the pages are as tall as the one shown (TASK-620 part C, the
+  // user's «la foto è troppo grande», 2026-12-22): a photo's page as tall
+  // as its photo, at most 4:5, never as tall as the list of exercises.
+  const shownPage = pages[page];
+  const shownPhoto =
+    gym && shownPage !== undefined && shownPage.kind !== "drawing"
+      ? photos.find((one) => one.n === shownPage.n)
+      : undefined;
+  const pagesHeight =
+    shownPhoto === undefined
+      ? undefined
+      : gymPhotoHeight(width, shownPhoto.drawn.width, shownPhoto.drawn.height);
   function onPaged({ nativeEvent }: NativeSyntheticEvent<NativeScrollEvent>) {
     const shown = Math.round(nativeEvent.contentOffset.x / width);
     setPage(shown);
@@ -405,6 +452,15 @@ export function FeedPost({ post, width, onOpen }: Props) {
       metres={post.route_m}
       units={units}
     />
+  ) : courtSport && courtMatch !== null ? (
+    <CourtMatchPostTile
+      width={width}
+      height={drawingHeight(width)}
+      match={courtMatch}
+      durationS={isShown(post) ? post.drawing.duration_s : post.minutes * 60}
+      metres={post.route_m}
+      units={units}
+    />
   ) : indoorMatch ? (
     <IndoorTile activity={post.activity} width={width} height={drawingHeight(width)} />
   ) : gym ? (
@@ -417,6 +473,8 @@ export function FeedPost({ post, width, onOpen }: Props) {
       kcal={gymPostEnergy(post, exercises)}
       heartBpm={exercises?.heart_avg_bpm ?? null}
       language={language}
+      open={allExercises}
+      onToggle={onOpen === undefined ? undefined : toggleExercises}
     />
   ) : (
     <RouteMap
@@ -580,7 +638,7 @@ export function FeedPost({ post, width, onOpen }: Props) {
               photo stays here and never turns the app's page. */}
           <View>
             <ScrollView
-              style={{ width }}
+              style={{ width, height: pagesHeight }}
               horizontal
               pagingEnabled
               showsHorizontalScrollIndicator={false}
@@ -663,6 +721,32 @@ export function FeedPost({ post, width, onOpen }: Props) {
       )}
     </>
   );
+  // The card is one thing to a screen reader, so «+ N more» inside it is
+  // one of its actions, on the page where it is; opened, the card says the
+  // exercises too (TASK-620 part D).
+  const exerciseRows =
+    gym && shownPhoto === undefined ? rowsOf(exercises?.sets ?? [], language) : [];
+  const more = exerciseRows.length - SUMMARY_EXERCISES;
+  const moreAction =
+    more > 0
+      ? {
+          accessibilityActions: [
+            {
+              name: EXERCISES_ACTION,
+              label: allExercises ? t("Close") : moreLabel(more),
+            },
+          ],
+          onAccessibilityAction: ({ nativeEvent }: AccessibilityActionEvent) => {
+            if (nativeEvent.actionName === EXERCISES_ACTION) {
+              toggleExercises();
+            }
+          },
+        }
+      : {};
+  const spoken =
+    more > 0 && allExercises
+      ? `${label} ${exerciseRows.map((row) => row.name).join(", ")}.`
+      : label;
   const card =
     onOpen === undefined ? (
       <View
@@ -680,22 +764,105 @@ export function FeedPost({ post, width, onOpen }: Props) {
         onPress={onPress}
         testID="feed-post"
         accessibilityRole="button"
-        accessibilityLabel={label}
+        accessibilityLabel={spoken}
         accessibilityHint={t("Opens the route on the map")}
+        {...moreAction}
       >
         {body}
       </Tap>
     );
   const whole = photos.find((photo) => photo.n === viewing);
-  const viewer =
-    whole === undefined || !isShown(post) ? null : (
-      <PhotoViewer
-        source={whole.source}
-        drawingId={post.drawing.id}
-        n={whole.n}
-        onClose={() => setViewing(null)}
-      />
-    );
+  // From the viewer to the post's page: the viewer goes first.
+  const toPost = () => {
+    setViewing(null);
+    setViewingActivity(false);
+    onOpen?.();
+  };
+  // The post's pages in a row on the whole screen (TASK-671), from the post
+  // this card already shows: opened on the page that was tapped.
+  const viewerPages: PostViewerPage[] =
+    viewerOn && (whole !== undefined || viewingActivity)
+      ? pages.flatMap((item): PostViewerPage[] => {
+          if (item.kind === "drawing") {
+            return [
+              {
+                kind: "activity",
+                node:
+                  onOpen === undefined ? (
+                    <View style={{ width, alignSelf: "center" }}>
+                      {drawing}
+                      {words}
+                    </View>
+                  ) : (
+                    // A tap on it is the way to the post's page, which the
+                    // card's own tap no longer is among photos: the viewer
+                    // goes first, then the page opens. Not one thing to a
+                    // screen reader: its pieces are read one by one, and a
+                    // button inside keeps its own tap.
+                    <Pressable
+                      style={{ width, alignSelf: "center" }}
+                      onPressIn={onPressIn}
+                      onPress={tapped(toPost)}
+                      accessible={false}
+                      testID="post-viewer-activity-tap"
+                    >
+                      {drawing}
+                      {/* For a screen reader the way to the page is the
+                          words, a button by the card's own name: the tap
+                          above is not one it can find. */}
+                      <View
+                        accessible
+                        accessibilityRole="button"
+                        accessibilityLabel={label}
+                        accessibilityHint={t("Opens the route on the map")}
+                        accessibilityActions={[{ name: ACTIVATE_ACTION }]}
+                        onAccessibilityAction={({ nativeEvent }) => {
+                          if (nativeEvent.actionName === ACTIVATE_ACTION) {
+                            toPost();
+                          }
+                        }}
+                        testID="post-viewer-open-post"
+                      >
+                        {words}
+                      </View>
+                    </Pressable>
+                  ),
+              },
+            ];
+          }
+          const one = photos.find((photo) => photo.n === item.n);
+          return one === undefined
+            ? []
+            : [{ kind: "photo", n: one.n, source: one.source }];
+        })
+      : [];
+  const viewer = !isShown(post) ? null : viewerPages.length > 0 ? (
+    <PostViewer
+      pages={viewerPages}
+      start={Math.max(
+        0,
+        viewerPages.findIndex((item) =>
+          whole === undefined
+            ? item.kind === "activity"
+            : item.kind === "photo" && item.n === whole.n,
+        ),
+      )}
+      drawingId={post.drawing.id}
+      title={post.title}
+      onClose={() => {
+        setViewing(null);
+        setViewingActivity(false);
+      }}
+      onSuperLike={() => reactions.current?.superLike()}
+    />
+  ) : whole === undefined ? null : (
+    <PhotoViewer
+      source={whole.source}
+      drawingId={post.drawing.id}
+      n={whole.n}
+      onClose={() => setViewing(null)}
+    />
+  );
   if (!isShown(post)) {
     return card;
   }

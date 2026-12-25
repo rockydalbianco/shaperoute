@@ -29,6 +29,8 @@ import { FOOD_PHOTO_ON } from "./photo/foodPhotoOn";
 import { FoodPhotoStep } from "./photo/FoodPhotoStep";
 import { FoodPhotoLink } from "./photo/FoodPhotoLink";
 import { GRAMS, type Meal, type Portion, portionOf } from "./plan";
+import { isQuick } from "./quickAdd";
+import { QuickAddForm } from "./QuickAddForm";
 import { RecentFoods } from "./RecentFoods";
 
 // In English; shown with t() in the app's language.
@@ -150,6 +152,10 @@ type Props = {
    * grams of the last time.
    */
   recent?: readonly Portion[];
+  /** «Quick add» (TASK-629), given by the diary alone: calories without a
+   * food or grams. A «Quick add» already written opens on its form
+   * whether or not this is given. */
+  quickAdd?: boolean;
 };
 
 /**
@@ -173,7 +179,8 @@ type Step =
   | { at: "grams"; food: Food }
   | { at: "own"; food: Food | null; barcode?: string }
   | { at: "barcode" }
-  | { at: "photo" };
+  | { at: "photo" }
+  | { at: "quick" };
 
 function Body({
   meal,
@@ -187,15 +194,18 @@ function Body({
   fetchFn,
   photo,
   recent,
+  quickAdd,
 }: Props) {
   const withPhoto = FOOD_PHOTO_ON && photo !== undefined && !portion;
   const [query, setQuery] = useState("");
   const [step, setStep] = useState<Step>(
-    portion
-      ? { at: "grams", food: portion.food }
-      : withPhoto && photo.first === true
-        ? { at: "photo" }
-        : { at: "search" },
+    portion && isQuick(portion.food)
+      ? { at: "quick" }
+      : portion
+        ? { at: "grams", food: portion.food }
+        : withPhoto && photo.first === true
+          ? { at: "photo" }
+          : { at: "search" },
   );
   const [grams, setGrams] = useState(portion ? String(portion.grams) : "");
 
@@ -207,6 +217,18 @@ function Body({
         onLogIn={photo.onLogIn}
         onSent={onClose}
         onSearch={() => setStep({ at: "search" })}
+      />
+    );
+  }
+
+  if (step.at === "quick") {
+    return (
+      <QuickAddForm
+        portion={portion && isQuick(portion.food) ? portion : null}
+        startName={query.trim()}
+        onPortion={onPortion}
+        onRemove={onRemove}
+        onCancel={() => (portion ? onClose() : setStep({ at: "search" }))}
       />
     );
   }
@@ -366,6 +388,20 @@ function Body({
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
+        {/* «Quick add» (TASK-629): also after a search that found nothing,
+            with what was typed as its name. */}
+        {quickAdd === true && (
+          <Tap
+            style={styles.quick}
+            onPress={() => setStep({ at: "quick" })}
+            accessibilityRole="button"
+            accessibilityLabel={`${t("Quick add")}, ${t("Just the calories, no food or grams")}`}
+            testID="add-food-quick"
+          >
+            <Text style={styles.linkText}>{t("Quick add")}</Text>
+            <Text style={styles.muted}>{t("Just the calories, no food or grams")}</Text>
+          </Tap>
+        )}
         {query.trim() === "" && recent !== undefined && (
           <RecentFoods portions={recent} language={language} onPortion={onPortion} />
         )}
@@ -430,6 +466,11 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
     borderColor: color.hairline,
     backgroundColor: color.surface,
+  },
+  quick: {
+    minHeight: MIN_TAP_SIZE,
+    justifyContent: "center",
+    paddingVertical: space.xs,
   },
   step: {
     flexShrink: 1,

@@ -13,6 +13,7 @@ import { GearPicker, useGearChoice } from "../gear/GearPicker";
 import { loadHealthOn } from "../health/healthChoice";
 import { healthPhone } from "../health/healthModules";
 import type { HealthPhone } from "../health/healthPhone";
+import { CheersRunEnd } from "../cheers/CheersRunEnd";
 import { HealthRunEnd } from "../health/HealthRunEnd";
 import { sleepReader } from "../health/sleepModules";
 import { SleepRunEnd } from "../health/SleepRunEnd";
@@ -56,6 +57,8 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { BLACK_YELLOW_ON } from "../theme/blackYellow";
+import { PillButton } from "../ui/PillButton";
 import { SIGN_IN_TO_KEEP_RUNS, useActivitiesDoor } from "./activitiesDoor";
 
 type Props = {
@@ -346,24 +349,45 @@ export function RunEnd({
         <Text style={styles.question}>
           {t("Discard this run? It will not be saved.")}
         </Text>
-        <View style={styles.buttons}>
-          <Pressable
-            style={styles.button}
-            onPress={() => setConfirming(false)}
-            accessibilityRole="button"
-          >
-            <Text style={styles.buttonText}>{t("Keep it")}</Text>
-          </Pressable>
-          <Pressable
-            style={[styles.button, styles.danger]}
-            onPress={onDiscard}
-            accessibilityRole="button"
-          >
-            <Text style={[styles.buttonText, styles.dangerText]}>
-              {t("Discard run")}
-            </Text>
-          </Pressable>
-        </View>
+        {BLACK_YELLOW_ON ? (
+          // The look's pills (TASK-666 part D): keeping it is the quiet
+          // one, throwing it away the red one.
+          <View style={styles.buttons}>
+            <PillButton
+              kind="neutral"
+              label={t("Keep it")}
+              onPress={() => setConfirming(false)}
+              style={styles.pill}
+              testID="run-end-keep"
+            />
+            <PillButton
+              kind="danger"
+              label={t("Discard run")}
+              onPress={onDiscard}
+              style={styles.pill}
+              testID="run-end-discard-sure"
+            />
+          </View>
+        ) : (
+          <View style={styles.buttons}>
+            <Pressable
+              style={styles.button}
+              onPress={() => setConfirming(false)}
+              accessibilityRole="button"
+            >
+              <Text style={styles.buttonText}>{t("Keep it")}</Text>
+            </Pressable>
+            <Pressable
+              style={[styles.button, styles.danger]}
+              onPress={onDiscard}
+              accessibilityRole="button"
+            >
+              <Text style={[styles.buttonText, styles.dangerText]}>
+                {t("Discard run")}
+              </Text>
+            </Pressable>
+          </View>
+        )}
       </View>
     );
   }
@@ -461,6 +485,7 @@ export function RunEnd({
           {health !== null && (
             <HealthRunEnd store={health.store} health={healthState} />
           )}
+          <CheersRunEnd fetchFn={fetchFn} />
           <SleepRunEnd night={night} shown={sleepShown} onShown={setSleepShown} />
           <NutritionInvite />
         </View>
@@ -471,7 +496,7 @@ export function RunEnd({
       {failed && (
         <Text style={styles.problem} accessibilityRole="alert">
           {!full
-            ? t("This run could not be kept on the phone. Try again.")
+            ? t("This activity could not be kept on the phone. Try again.")
             : // Nothing is let go to make room (TASK-257): only a run the
               // API refused can be discarded, in «My activities».
               t(
@@ -482,23 +507,46 @@ export function RunEnd({
               )}
         </Text>
       )}
-      <View style={styles.buttons}>
-        <Pressable
-          style={styles.button}
-          onPress={() => setConfirming(true)}
-          accessibilityRole="button"
-        >
-          <Text style={[styles.buttonText, styles.dangerText]}>{t("Discard")}</Text>
-        </Pressable>
-        <Pressable
-          style={styles.button}
-          onPress={save}
-          accessibilityRole="button"
-          accessibilityLabel={t("Save to My activities")}
-        >
-          <Text style={styles.buttonText}>{t("Save")}</Text>
-        </Pressable>
-      </View>
+      {BLACK_YELLOW_ON ? (
+        // The look's pills (TASK-666 part D, ADR-0485): «Save» is the one
+        // thing to do at the end of a run, so it is the yellow one; the
+        // route is drawn above, on the map, and keeps its own yellow.
+        <View style={styles.buttons}>
+          <PillButton
+            kind="danger"
+            label={t("Discard")}
+            onPress={() => setConfirming(true)}
+            style={styles.pill}
+            testID="run-end-discard"
+          />
+          <PillButton
+            kind="primary"
+            label={t("Save")}
+            accessibilityLabel={t("Save to My activities")}
+            onPress={save}
+            style={styles.pill}
+            testID="run-end-save"
+          />
+        </View>
+      ) : (
+        <View style={styles.buttons}>
+          <Pressable
+            style={styles.button}
+            onPress={() => setConfirming(true)}
+            accessibilityRole="button"
+          >
+            <Text style={[styles.buttonText, styles.dangerText]}>{t("Discard")}</Text>
+          </Pressable>
+          <Pressable
+            style={styles.button}
+            onPress={save}
+            accessibilityRole="button"
+            accessibilityLabel={t("Save to My activities")}
+          >
+            <Text style={styles.buttonText}>{t("Save")}</Text>
+          </Pressable>
+        </View>
+      )}
     </View>
   );
 }
@@ -523,8 +571,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: space.sm,
   },
+  // Two pills of the look share the row, as wide each (TASK-666 part D).
+  pill: {
+    flex: 1,
+  },
   // Neutral, as every button of the end of a run: the yellow is the
-  // route's (docs/UI.md, «Il tema»).
+  // route's (docs/UI.md, «Il tema»). In the black-and-yellow look «Save»
+  // is the yellow one (`PillButton`, above).
   button: {
     flex: 1,
     minHeight: MIN_TAP_SIZE,

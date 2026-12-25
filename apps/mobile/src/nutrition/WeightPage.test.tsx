@@ -8,9 +8,18 @@ import {
   saveWeighIns,
 } from "../body/weighIns";
 import { saveLanguageChoice } from "../i18n/language";
+import { saveUnitsChoice } from "../units/units";
 import { WEIGH_INS_SHOWN, WeightPage, wordDay } from "./WeightPage";
 
 jest.mock("../ui/useReduceMotion", () => ({ useReduceMotion: () => true }));
+
+// The «Trend» switch (TASK-652): off as shipped, on in its own tests.
+let mockTrendOn = false;
+jest.mock("../body/weightTrendOn", () => ({
+  get WEIGHT_TREND_ON() {
+    return mockTrendOn;
+  },
+}));
 
 jest.mock(
   "react-native-safe-area-context",
@@ -81,8 +90,10 @@ const TWELVE_WEEKS = [
 afterEach(async () => {
   await act(async () => {
     saveLanguageChoice("phone");
+    saveUnitsChoice("phone");
     forgetWeighIns();
   });
+  mockTrendOn = false;
   disk.files.clear();
 });
 
@@ -167,6 +178,42 @@ test("the statistics and the balance of the same weeks", async () => {
   expect(screen.getByLabelText("Weigh-ins, 7 since 4 Sep")).toBeOnTheScreen();
   expect(screen.getByTestId("weight-balance")).toHaveTextContent(/^Same 12 weeks/);
   expect(screen.getByTestId("weight-balance")).toHaveTextContent(/· Weight −2\.8 kg$/);
+});
+
+describe("the day over the latest weight (TASK-682)", () => {
+  test.each([
+    ["today's", "2026-11-27", "Today"],
+    ["yesterday's", "2026-11-26", "26 Nov"],
+    ["of ten days ago", "2026-11-17", "17 Nov"],
+  ])("a weigh-in %s", async (_when, day, said) => {
+    saveWeighIns({
+      ...NO_WEIGH_INS,
+      entries: [
+        { day: "2026-09-04", kg: 82.4 },
+        { day, kg: 79.6 },
+      ],
+    });
+    await page();
+    expect(screen.getByTestId("weight-day")).toHaveTextContent(said);
+    expect(screen.getByTestId("weight-big")).toHaveTextContent("79.6 kg");
+    expect(screen.getByLabelText(`${said}, 79.6 kg`)).toBeOnTheScreen();
+  });
+
+  test("midnight goes by with the page open: it was yesterday's", async () => {
+    saveWeighIns({ ...NO_WEIGH_INS, entries: TWELVE_WEEKS });
+    const view = await page();
+    expect(screen.getByTestId("weight-day")).toHaveTextContent("Today");
+    await view.rerender(
+      <WeightPage
+        visible
+        today="2026-11-28"
+        now={new Date(2026, 10, 28, 0, 1)}
+        onClose={() => {}}
+      />,
+    );
+    expect(screen.getByTestId("weight-day")).toHaveTextContent("27 Nov");
+    expect(screen.queryByLabelText("Today, 79.6 kg")).toBeNull();
+  });
 });
 
 test("a weigh-in can be changed, and taken away without changing the body", async () => {
@@ -262,4 +309,66 @@ test("a weigh-in is read with the whole day and the weight, no «›» (TASK-541
   expect(screen.getByTestId("weight-open-goal").props.accessibilityLabel).toBe(
     "My goal weight",
   );
+});
+
+/** Four weigh-ins in the last 8 days: often enough for the «Trend». */
+const OFTEN = [
+  { day: "2026-11-20", kg: 80 },
+  { day: "2026-11-23", kg: 80.8 },
+  { day: "2026-11-25", kg: 79.6 },
+  { day: "2026-11-27", kg: 80.2 },
+];
+
+test("with the switch off, no trend even for who weighs in often (TASK-652)", async () => {
+  saveWeighIns({ ...NO_WEIGH_INS, entries: OFTEN });
+  await page();
+  await measureChart();
+  expect(screen.queryByTestId("weight-trend")).toBeNull();
+  expect(screen.queryByTestId("weight-trend-note")).toBeNull();
+  expect(screen.queryByTestId("weight-trend-chart", HIDDEN)).toBeNull();
+});
+
+test("the trend under today's weight, and its line under the weigh-ins (TASK-652)", async () => {
+  mockTrendOn = true;
+  saveWeighIns({ ...NO_WEIGH_INS, entries: OFTEN });
+  await page();
+  expect(screen.getByTestId("weight-big")).toHaveTextContent("80.2 kg");
+  // 80 → 80.217 → 80.100 → 80.119: a tenth of the way each day.
+  expect(screen.getByTestId("weight-trend")).toHaveTextContent("Trend 80.1 kg");
+  expect(screen.getByTestId("weight-trend-note")).toHaveTextContent(
+    "The trend smooths out day-to-day changes in water and food.",
+  );
+  await fireEvent(screen.getByTestId("weight-trend-chart", HIDDEN), "layout", {
+    nativeEvent: { layout: { x: 0, y: 0, width: 300, height: 120 } },
+  });
+  expect(screen.getAllByTestId("weight-trend-chart-piece", HIDDEN)).toHaveLength(3);
+  expect(screen.queryAllByTestId("weight-trend-chart-dot", HIDDEN)).toHaveLength(0);
+  await measureChart();
+  expect(screen.getAllByTestId("weight-chart-dot", HIDDEN)).toHaveLength(4);
+  await fireEvent.press(screen.getByTestId("weight-mode-change"));
+  expect(screen.getByTestId("weight-trend")).toHaveTextContent("Trend +0.1 kg");
+});
+
+test("the trend in pounds (TASK-652)", async () => {
+  mockTrendOn = true;
+  saveUnitsChoice("mi");
+  saveWeighIns({ ...NO_WEIGH_INS, entries: OFTEN });
+  await page();
+  expect(screen.getByTestId("weight-trend")).toHaveTextContent("Trend 176.6 lb");
+});
+
+test("no trend with a weigh-in every two weeks, nor with one alone (TASK-652)", async () => {
+  mockTrendOn = true;
+  saveWeighIns({ ...NO_WEIGH_INS, entries: TWELVE_WEEKS });
+  await page();
+  await measureChart();
+  expect(screen.queryByTestId("weight-trend")).toBeNull();
+  expect(screen.queryByTestId("weight-trend-chart", HIDDEN)).toBeNull();
+  // The line of the weigh-ins as before.
+  expect(screen.getAllByTestId("weight-chart-piece", HIDDEN)).toHaveLength(6);
+  await act(async () => {
+    saveWeighIns({ ...NO_WEIGH_INS, entries: [{ day: TODAY, kg: 80 }] });
+  });
+  expect(screen.queryByTestId("weight-trend")).toBeNull();
+  expect(screen.getByTestId("weight-one")).toBeOnTheScreen();
 });

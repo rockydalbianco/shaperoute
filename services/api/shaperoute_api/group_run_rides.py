@@ -199,7 +199,8 @@ class GroupRunRides:
     ) -> list[RideBody]:
         """The rides of the outing that count for `viewer_id`: who still goes
         and is in the group, as counted_sql keeps who goes. Aliased `gg`,
-        the alias counted_sql reads."""
+        the alias counted_sql reads. In the order they were said; two said
+        at the same instant by the older account first, never at random."""
         rows = conn.execute(
             "SELECT gg.user_id, gg.kind, gg.seats,"
             f" {person_columns(self.photo_urls)}"
@@ -210,7 +211,7 @@ class GroupRunRides:
             f" AND {goes_sql('gg.user_id')}"
             f" AND {group_member_sql('gg.user_id')}"
             f" AND {counted_sql('%(viewer)s')}"
-            " ORDER BY gg.created_at, u.public_id LIMIT %(most)s",
+            " ORDER BY gg.created_at, gg.user_id LIMIT %(most)s",
             {"id": outing_id, "viewer": viewer_id, "most": MAX_RIDES},
         ).fetchall()
         return [_ride(row, viewer_id) for row in rows]

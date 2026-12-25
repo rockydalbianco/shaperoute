@@ -33,6 +33,10 @@ export interface GymSet {
   at_s: number;
   /** Logged during the workout; false for one added after it ended. */
   live: boolean;
+  /** A warm-up set of a load (TASK-623 part B, ADR-0484): kept and shown,
+   * but no record, volume, level or leaderboard counts it. Sent and
+   * answered only when true; absent on every set of before. */
+  warmup?: true;
 }
 
 /** A pause («Pause»), in seconds since the workout began: out of its time.
@@ -73,7 +77,12 @@ export interface GymSessionRequest {
   /** "manual" for a workout written by hand afterwards (TASK-484,
    * ADR-0395, fixtures/gym-session-manual.json): its sets none of them
    * live, no pauses, rests or plan, ended before now; out of the levels and
-   * the leaderboard. Absent for one recorded ("muw"). */
+   * the leaderboard. Absent for one recorded ("muw"). "file" for a
+   * workout another app or a watch saved in Apple Health (TASK-672,
+   * ADR-0489, fixtures/gym-session-health.json): no sets, pauses, rests,
+   * plan or stretching, its heart rate when the watch wrote one, ended
+   * before now. Only to an API with TASK-672 part S: an older one answers
+   * 422. */
   source?: GymSource;
   /** The heart rate a watch wrote in Apple Health during the workout
    * (TASK-385 part G, fixtures/gym-session-heart.json), both or neither,
@@ -90,8 +99,9 @@ export interface GymSessionRequest {
   stretch?: GymStretch;
 }
 
-/** Where a workout comes from (TASK-484): recorded, or written by hand. */
-export const GYM_SOURCES = ["muw", "manual"] as const;
+/** Where a workout comes from (TASK-484): recorded, written by hand, or
+ * one of another app added from Apple Health (TASK-672). */
+export const GYM_SOURCES = ["muw", "manual", "file"] as const;
 export type GymSource = (typeof GYM_SOURCES)[number];
 
 /** The workout as saved: 201 the first time, then 200 with it unchanged.

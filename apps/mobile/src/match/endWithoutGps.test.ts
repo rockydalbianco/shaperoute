@@ -83,6 +83,19 @@ test("a recording with a line has its own end: nothing moves", () => {
   expect(loadMatch()?.startedMs).toBe(T0);
 });
 
+test("a match begun over an older unsaved run, with no fix of its own, goes to its end indoors", () => {
+  // The recorder went on with a run of 50 to 10 minutes before the sheet.
+  football();
+  const older: Track = {
+    ...emptyTrack(),
+    fixes: [fix(T0 - 50 * MIN), fix(T0 - 10 * MIN, 400)],
+  };
+  expect(stopMatchWithoutLine(STOP, older, "football")).toBe("moved");
+  const indoor = loadIndoorMatch();
+  expect(indoor !== null && countOf(indoor.match, "goal")).toBe(2);
+  expect(loadMatch()).toBeNull();
+});
+
 test("a match never begun on the sheet has nothing to keep", () => {
   saveMatch(newMatch("football", T0));
   expect(stopMatchWithoutLine(STOP, emptyTrack(), "football")).toBe("none");

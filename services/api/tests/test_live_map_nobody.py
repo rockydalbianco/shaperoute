@@ -44,9 +44,13 @@ from test_live_map import (
 from test_planned_lives import planned, started
 from test_push import FakeExpo
 from test_safety_checkins import (
+    ANNA,
     ANSWER_WITHIN,
     BACK_BY,
+    MINUTE,
+    Mailer,
     added,
+    alert_token,
     app,  # noqa: F401  (the API with the safety check-in on)
     armed,
     checkin,
@@ -79,6 +83,13 @@ def feed(api: TestClient, viewer: Headers) -> list[str]:
     answer = api.get("/lives", headers=viewer)
     assert answer.status_code == 200, answer.text
     return [live["share_id"] for live in answer.json()["lives"]]
+
+
+def on_profile(api: TestClient, viewer: Headers, owner: Headers) -> list[str]:
+    """The lives of the owner's profile, as the viewer gets them."""
+    answer = api.get(f"/users/{public_id(api, owner)}/lives", headers=viewer)
+    assert answer.status_code == 200, answer.text
+    return [live["share_id"] for live in answer.json()]
 
 
 def opens(api: TestClient, viewer: Headers, share: str) -> int:
@@ -345,46 +356,162 @@ def test_a_safety_check_in_keeps_the_live_while_it_is_open(
     assert row is not None and row["state"] == state
 
 
-def test_after_nobody_the_contacts_are_warned_as_before_and_find_the_place(
+def watched(
+    api: TestClient, wall: WallClock  # noqa: F811
+) -> tuple[Headers, Headers, Headers, str]:
+    """Ada, out alone in the afternoon on the live the app made for the map,
+    with a check-in back by BACK_BY. Its contacts: Bob, on MuW, who follows
+    her and whom she wrote to, and Anna, by email. Eve only follows her."""
+    wall.t = AFTERNOON
+    ada, bob, eve = (person(api, name) for name in ("ada", "bob", "eve"))
+    follow(api, ada, bob)
+    follow(api, bob, ada)
+    follow(api, eve, ada)
+    phone(api, ada, "ada")
+    phone(api, bob, "bob")
+    chat = f"/conversations/{public_id(api, bob)}/messages"
+    assert api.post(chat, json={"text": "I'm off"}, headers=ada).status_code == 201
+    contacts = [
+        added(api, ada, public_id=public_id(api, bob)).json()["id"],
+        added(api, ada, email=ANNA).json()["id"],
+    ]
+    assert chosen(api, ada, "followers").status_code == 200
+    share = made(api, ada)
+    assert put(api, ada, share).status_code == 204
+    at(api, ada, share, wall, HOME)
+    assert armed(api, ada, share, contacts).status_code == 200
+    assert feed(api, bob) == feed(api, eve) == [share]
+    return ada, bob, eve, share
+
+
+def not_back(
+    api: TestClient,
+    wall: WallClock,  # noqa: F811
+    database: Database,  # noqa: F811
+    who: Headers,
+    share: str,
+) -> None:
+    """Late, and no answer to «Are you OK?»: the contacts are warned."""
+    wall.t = BACK_BY
+    at(api, who, share, wall, FAR)
+    assert turn(api, database, wall) == 1
+    wall.t += ANSWER_WITHIN
+    assert turn(api, database, wall) == 1
+    assert checkin(api, who, share)["state"] == "alerted"
+
+
+def safety_pushes(expo: FakeExpo, name: str) -> list[str]:  # noqa: F811
+    kinds = [push["data"]["kind"] for push in told(expo, name)]
+    return [kind for kind in kinds if kind.startswith("safety_")]
+
+
+def from_the_letter(api: TestClient, mailer: Mailer) -> dict[str, Any]:  # noqa: F811
+    """The live as the link of the contacts' letter shows it."""
+    token = alert_token(mailer.letters)
+    answer = api.get("/live/checkin", params={"t": token})
+    assert answer.status_code == 200, answer.text
+    live: dict[str, Any] = answer.json()["live"]
+    return live
+
+
+@pytest.mark.parametrize(
+    "warned", [False, True], ids=["before the warning", "after the warning"]
+)
+def test_the_contacts_find_the_place_of_a_live_nobody_else_sees(
     app: TestClient,  # noqa: F811
     wall: WallClock,  # noqa: F811
     database: Database,  # noqa: F811
     expo: FakeExpo,  # noqa: F811
+    mailer: Mailer,  # noqa: F811
+    warned: bool,
 ) -> None:
     """Were the live to stop, the check-in would end with it without a word:
-    Ada would go on believing that somebody watches."""
-    wall.t = AFTERNOON
-    ada, bob = person(app, "ada"), person(app, "bob")
-    follow(app, ada, bob)
-    follow(app, bob, ada)
-    phone(app, ada, "ada")
-    phone(app, bob, "bob")
-    contact = added(app, ada, public_id=public_id(app, bob)).json()["id"]
-    assert chosen(app, ada, "followers").status_code == 200
-    share = made(app, ada)
-    assert put(app, ada, share).status_code == 204
-    at(app, ada, share, wall, HOME)
-    assert armed(app, ada, share, [contact]).status_code == 200
-    assert feed(app, bob) == [share]
+    Ada would go on believing that somebody watches, and the contacts already
+    warned would lose the place."""
+    ada, bob, eve, share = watched(app, wall)
+    if warned:
+        not_back(app, wall, database, ada, share)
 
     nobody(app, ada)
 
-    # Nobody sees her; the check-in is on, and nobody is warned for nothing.
-    assert feed(app, bob) == [] and opens(app, bob, share) == 404
-    assert turn(app, database, wall) == 0
-    assert checkin(app, ada, share)["state"] == "armed"
-    assert told(expo, "ada") == [] and told(expo, "bob") == []
-    # Not back in time: it asks her, then warns Bob, who finds where she is.
-    wall.t = BACK_BY
-    at(app, ada, share, wall, FAR)
-    assert turn(app, database, wall) == 1
-    assert [m["data"]["kind"] for m in told(expo, "ada")] == ["safety_check"]
-    wall.t += ANSWER_WITHIN
-    assert turn(app, database, wall) == 1
-    assert [m["data"]["kind"] for m in told(expo, "bob")] == ["safety_alert"]
-    seen = app.get(f"/live-shares/{share}", headers=bob).json()
-    assert seen["status"] == "live"
-    assert tuple(seen["points"][-1][:2]) == FAR
+    if not warned:
+        # The check-in is on, and nobody is warned for nothing: until then a
+        # contact sees no more than anybody else.
+        assert opens(app, bob, share) == 404
+        assert turn(app, database, wall) == 0
+        assert checkin(app, ada, share)["state"] == "armed"
+        assert safety_pushes(expo, "ada") == safety_pushes(expo, "bob") == []
+        assert mailer.letters == []
+        not_back(app, wall, database, ada, share)
+    assert safety_pushes(expo, "ada") == ["safety_check"]
+    assert safety_pushes(expo, "bob") == ["safety_alert"]
+    # She goes on. Bob in the app, and Anna from the link of her letter, find
+    # where she is now.
+    wall.t += MINUTE
+    at(app, ada, share, wall, ON)
+    in_the_app = app.get(f"/live-shares/{share}", headers=bob).json()
+    for live in (in_the_app, from_the_letter(app, mailer)):
+        assert live["status"] == "live"
+        assert tuple(live["points"][-1][:2]) == ON
+    # Eve does not, and it is in nobody's Feed, on no map and on no profile.
+    assert opens(app, eve, share) == 404
+    for who in (ada, bob, eve):
+        assert feed(app, who) == [] and dots(app, who) == []
+        assert on_profile(app, who, ada) == []
+
+
+@pytest.mark.parametrize(
+    ("warned", "closing"),
+    [(True, "ok"), (True, "arrived"), (False, "arrived")],
+    ids=["warned, I'm OK", "warned, I've arrived", "not warned, I've arrived"],
+)
+def test_once_the_check_in_closes_nobody_can_open_the_live(
+    app: TestClient,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    database: Database,  # noqa: F811
+    mailer: Mailer,  # noqa: F811
+    warned: bool,
+    closing: str,
+) -> None:
+    """The check-in alone kept it. From its end to the end of the activity,
+    and in the hour after, the live goes on for nobody: what the warning gave
+    the contacts goes with the check-in."""
+    ada, bob, eve, share = watched(app, wall)
+    if warned:
+        not_back(app, wall, database, ada, share)
+    nobody(app, ada)
+    assert opens(app, bob, share) == (200 if warned else 404)
+
+    path = f"/me/live-shares/{share}/checkin"
+    if closing == "ok":
+        closed = app.post(f"{path}/ok", json={}, headers=ada)
+    else:
+        closed = app.delete(path, headers=ada)
+    assert closed.is_success, closed.text
+
+    for state in ("live", "finished"):
+        wall.t += MINUTE
+        at(app, ada, share, wall, ON, state=state)
+        for who in (bob, eve):
+            assert opens(app, who, share) == 404
+            assert feed(app, who) == [] and dots(app, who) == []
+            assert on_profile(app, who, ada) == []
+        if warned:
+            # Anna's link still says why she was written to, and no place.
+            live = from_the_letter(app, mailer)
+            assert live["status"] == "stopped"
+            assert live["points"] == [] and live["stats"] is None
+        else:
+            assert mailer.letters == []
+    # And no other way in: the live never had a link of its own, and is given
+    # to nobody any more.
+    with database.connect() as conn:
+        row = conn.execute(
+            "SELECT s.token_hash, (SELECT count(*) FROM live_share_recipients r"
+            " WHERE r.share_id = s.id) AS given FROM live_shares s WHERE s.id = %s",
+            (UUID(share),),
+        ).fetchone()
+    assert row == {"token_hash": None, "given": 0}
 
 
 # --- Two requests at once ---

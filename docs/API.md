@@ -4805,7 +4805,11 @@ vogliono l'account.
   **Continua**, ma fuori dal Feed di chi segue, se intanto qualcosa conta su
   di lei: un link, qualcuno a cui è stata mandata in chat, o un controllo di
   sicurezza ancora aperto (`armed`, `asking`, `alerted`: fermandola finirebbe
-  anche quello, senza dirlo a nessuno). Continua com'è se la persona l'ha
+  anche quello, senza dirlo a nessuno). I contatti avvisati la vedono come
+  sempre, nell'app o dal link della loro lettera (`GET /live/checkin`), col
+  posto di adesso; chi non è stato avvisato no. Chiuso il controllo non la
+  apre più nessuno, quel link compreso, anche se il telefono la manda fino
+  alla fine dell'attività. Continua com'è se la persona l'ha
   aperta a tutti nel Feed. Una live che la persona ha avviato da sé, o che ha
   tolto dalla mappa con `DELETE`, esce dalla mappa e basta. Test in
   `test_live_map_nobody.py`.

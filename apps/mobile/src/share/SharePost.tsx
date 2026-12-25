@@ -210,8 +210,8 @@ export function SharePost(props: Props) {
 }
 
 /** Whether «Share» opens on the ready looks: one's own activity, with a line
- * to draw. Not a pool nor a football match, which share their own card, and not a page
- * asked to open on one format («Photo with track» in the Feed). */
+ * to draw. Not a pool nor a football match, which share their own card, and
+ * not a page asked to open on one format («Photo with track» in the Feed). */
 function opensOnLooks({ run, owner, first }: Props): boolean {
   return (
     SHARE_LOOKS_ON &&

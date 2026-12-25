@@ -47,6 +47,8 @@ jest.mock("expo-file-system", () => {
 
 const BENCH = { exercise: "bench_press", kind: "load" } as const;
 const NOW = 1_800_000_000_000;
+/** The light from above, which only the lit glass has. */
+const LIGHT = expect.objectContaining({ inset: true, color: glass.rimTop });
 
 beforeEach(() => {
   mockSwitch.on = true;
@@ -111,12 +113,14 @@ test("a paused workout has «Resume», in the yellow of what comes next", async 
 test("the buttons of a set are glass, «Log set» keeps its yellow", async () => {
   await show();
   for (const id of ["gym-pause", "gym-minimize", "same-again", "add-exercise"]) {
-    expect(face(id).backgroundColor).toBe(glass.fill);
+    expect(face(id).backgroundColor).toBe(color.surfaceRaised);
+    expect(face(id).boxShadow).toContainEqual(LIGHT);
   }
   expect(face("log-set").backgroundColor).toBe(color.accent);
-  expect(face("log-set").boxShadow).toBeDefined();
+  expect(face("log-set").boxShadow).toContainEqual(LIGHT);
+  expect(face("set-reps-less").boxShadow).toContainEqual(LIGHT);
   expect(face("set-reps-less")).toMatchObject({
-    backgroundColor: glass.fill,
+    backgroundColor: color.surfaceRaised,
     borderRadius: radius.pill,
   });
 });
@@ -142,6 +146,7 @@ test("without the glass the buttons stand on their full ground", async () => {
         backgroundColor: color.surfaceRaised,
         borderColor: color.borderStrong,
       });
+      expect(face(id).boxShadow).toBeUndefined();
     }
     await screen.unmount();
   }
@@ -161,7 +166,8 @@ test("in a rest «Skip» stands between the two steps, all of glass", async () =
     .map((one) => one.props.testID)
     .slice(0, 3);
   expect(order).toEqual(["rest-less", "rest-skip", "rest-more"]);
-  expect(face("rest-less").backgroundColor).toBe(glass.fill);
+  expect(face("rest-less").backgroundColor).toBe(color.surfaceRaised);
+  expect(face("rest-less").boxShadow).toContainEqual(LIGHT);
   expect(face("rest-skip").backgroundColor).toBe(color.accent);
 });
 

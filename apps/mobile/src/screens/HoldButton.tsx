@@ -4,6 +4,7 @@ import { Animated, Easing, Pressable, StyleSheet, Text, View } from "react-nativ
 import { t } from "../i18n";
 import { color, fontSize, fontWeight, radius, space } from "../theme/tokens";
 import { buttonGlass } from "../ui/buttonGlass";
+import { litGlass } from "../ui/litGlass";
 import { useGlassMode } from "../ui/useGlassMode";
 import { useReduceMotion } from "../ui/useReduceMotion";
 
@@ -40,7 +41,8 @@ export function HoldButton({
   onHeld: () => void;
   docked?: boolean;
 }) {
-  const face = buttonGlass(useGlassMode(), "round");
+  const mode = useGlassMode();
+  const face = docked ? litGlass(mode, "round") : buttonGlass(mode, "round");
   const [fill] = useState(() => new Animated.Value(0));
   const [tapped, setTapped] = useState(false);
   const still = useReduceMotion() && docked;

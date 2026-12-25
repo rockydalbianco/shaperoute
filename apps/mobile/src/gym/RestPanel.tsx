@@ -10,9 +10,9 @@ import {
 
 import { t } from "../i18n";
 import { color, fontSize, fontWeight, radius, space } from "../theme/tokens";
-import { buttonGlass } from "../ui/buttonGlass";
 import { GLASS_DOCK_ON } from "../ui/glassDockOn";
 import { glassRaise } from "../ui/glassRaise";
+import { litGlass } from "../ui/litGlass";
 import { useGlassMode } from "../ui/useGlassMode";
 import { gymStyles } from "./gymStyles";
 import { readDuration } from "./setKinds";
@@ -73,8 +73,8 @@ export function RestPanel({
   const chipRaise = glassRaise(useGlassMode());
   // The buttons too, with «Skip» between the two steps (TASK-690).
   const mode = useGlassMode();
-  const plain = GLASS_DOCK_ON && buttonGlass(mode, "plain");
-  const primary = GLASS_DOCK_ON && buttonGlass(mode, "primary");
+  const plain = GLASS_DOCK_ON && litGlass(mode, "plain");
+  const primary = GLASS_DOCK_ON && litGlass(mode, "primary");
   const left = restLeftMs(rest, nowMs);
   const customS = custom === null ? null : readDuration(custom, "timed");
   useRestOverSaid(rest);

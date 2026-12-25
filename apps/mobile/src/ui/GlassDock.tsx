@@ -43,6 +43,8 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
     justifyContent: "space-evenly",
     paddingHorizontal: space.md,
-    paddingVertical: space.md,
+    // «Stop» keeps two lines for its words: the second is the air below.
+    paddingTop: space.md,
+    paddingBottom: space.xs,
   },
 });

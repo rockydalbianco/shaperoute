@@ -20,9 +20,9 @@ import {
   radius,
   space,
 } from "../theme/tokens";
-import { buttonGlass } from "../ui/buttonGlass";
 import { GlassDock } from "../ui/GlassDock";
 import { GLASS_DOCK_ON } from "../ui/glassDockOn";
+import { litGlass } from "../ui/litGlass";
 import { useGlassMode } from "../ui/useGlassMode";
 import { useUnits } from "../units/useUnits";
 import { exerciseName, gymExercise } from "./catalog";
@@ -208,9 +208,9 @@ export function WorkoutScreen({
   const insets = useSafeAreaInsets();
   // The buttons in glass (TASK-690); as they were with the switch off.
   const glassMode = useGlassMode();
-  const plain = GLASS_DOCK_ON && buttonGlass(glassMode, "plain");
-  const round = GLASS_DOCK_ON && buttonGlass(glassMode, "round");
-  const primary = GLASS_DOCK_ON && buttonGlass(glassMode, "primary");
+  const plain = GLASS_DOCK_ON && litGlass(glassMode, "plain");
+  const round = GLASS_DOCK_ON && litGlass(glassMode, "round");
+  const primary = GLASS_DOCK_ON && litGlass(glassMode, "primary");
   const units = useUnits();
   const body = useBody();
   const [picking, setPicking] = useState(workout.current === null);
@@ -412,11 +412,11 @@ export function WorkoutScreen({
             accessibilityLabel={t("Minimize workout")}
             testID="gym-minimize"
           >
-            <Text
-              style={[styles.minimizeSign, GLASS_DOCK_ON && styles.minimizeOnGlass]}
-            >
-              ⌄
-            </Text>
+            {GLASS_DOCK_ON ? (
+              <View style={styles.minimizeChevron} />
+            ) : (
+              <Text style={styles.minimizeSign}>⌄</Text>
+            )}
           </Pressable>
           <SportLine
             activity="gym"
@@ -714,8 +714,15 @@ const styles = StyleSheet.create({
     borderColor: color.borderStrong,
     backgroundColor: color.surfaceRaised,
   },
-  minimizeOnGlass: {
-    color: color.text,
+  // A chevron pointing down, drawn: the letter's own sits low in a circle.
+  minimizeChevron: {
+    width: space.md,
+    height: space.md,
+    marginTop: -space.xs,
+    borderRightWidth: 2,
+    borderBottomWidth: 2,
+    borderColor: color.text,
+    transform: [{ rotate: "45deg" }],
   },
   // Two buttons on a line, or one under the other when the words are long.
   pair: {
@@ -778,6 +785,7 @@ const styles = StyleSheet.create({
   dockLabel: {
     color: color.text,
     fontSize: fontSize.small,
+    lineHeight: Math.round(fontSize.small * 1.3),
     fontWeight: fontWeight.semibold,
   },
   foot: {

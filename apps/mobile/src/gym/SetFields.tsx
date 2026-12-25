@@ -12,8 +12,8 @@ import {
   radius,
   space,
 } from "../theme/tokens";
-import { buttonGlass } from "../ui/buttonGlass";
 import { GLASS_DOCK_ON } from "../ui/glassDockOn";
+import { litGlass } from "../ui/litGlass";
 import { useGlassMode } from "../ui/useGlassMode";
 import type { Units } from "../units/units";
 import { isBarbell } from "./barbellExercises";
@@ -220,7 +220,7 @@ function StepButton({
   testID: string;
 }) {
   // A circle of glass (TASK-690).
-  const face = buttonGlass(useGlassMode(), "round");
+  const face = litGlass(useGlassMode(), "round");
   return (
     <Pressable
       style={({ pressed }) => [

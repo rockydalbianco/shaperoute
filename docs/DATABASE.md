@@ -1112,7 +1112,7 @@ mappa Live»; il numero è del Coordinatore):
   si ripristinerebbe. `live_map_prefs` resta nelle copie.
 
 Migrazione `0140_safety_contact_removed.sql` (TASK-597 parte A5, ADR-0463):
-una colonna, `safety_contacts.removed_at`. Chi ha detto no compare a chi
+solo colonne nuove. `safety_contacts.removed_at`: chi ha detto no compare a chi
 l'ha chiesto come «in attesa», così il rifiuto non si deduce; se il
 proprietario lo toglie, la riga resta ma non si vede più (né nella lista,
 né nella copia dei dati, `data_copy.UNSEEN`), e riaggiungerlo non chiede
@@ -1120,6 +1120,12 @@ di nuovo: torna con un `id` nuovo, come chiunque altro. Un `CHECK` la
 ammette solo con `declined_at`: il codice di prima nasconde già chi ha
 rifiutato, quindi tornando indietro nessun tolto ricompare. Ogni altro contatto tolto si cancella. `accepted_at` e
 `declined_at` insieme: ha accettato e poi ha smesso (`state: "left"`).
+`safety_checkin_contacts.bell_at`: l'avviso è cominciato per questa
+persona, con la sua riga nel campanello (una sola, qualunque sia il
+numero dei tentativi); `ok_told_at`: «… sta bene» è partito per questo
+contatto (push o lettera), e il giro riprova solo per gli altri. Nessuna
+delle due va nella copia dei dati (`data_copy.SECRET_COLUMNS`): restano
+vuote per chi ha bloccato, e a chi è uscito non lo si dice.
 
 Migrazione `0123_safety_consents.sql` (TASK-597 parte A4, ADR-0463; il
 numero è del Coordinatore): solo aggiunte. `safety_contacts.accepted_at`
@@ -1173,7 +1179,8 @@ Migrazione `0115_safety_checkins.sql` (TASK-597 parte A1, ADR-0463,
   `email`): un contatto tolto dopo è avvisato lo stesso per l'attività in
   corso. `recipient_added`: l'avviso gli ha dato la live
   (`live_share_recipients`), e chiudere il link gliela toglie; `told_at`:
-  la push dell'avviso è partita per lui. Va via col
+  la push dell'avviso è partita per lui (torna vuota se la ricevuta di
+  Expo dice che i suoi telefoni non ci sono più). Va via col
   controllo.
 - **`email_stops`**: gli indirizzi che non vogliono più queste email,
   come SHA-256 dell'indirizzo in minuscolo (`email_hash`, chiave;

@@ -377,9 +377,11 @@ def phone_until_sql(share: str) -> str:
 
 
 def viewer_until_sql(viewer: str, share: str, owner: str) -> str:
-    """As contacts_until_sql, for the signed-in viewer `viewer` only: one
-    the warning reached (told_at), still a contact of the owner who said
-    yes. Anybody else, NULL: the share ends at its expires_at."""
+    """As contacts_until_sql, for the signed-in viewer `viewer` only: a
+    contact of this check-in, still one of the owner's who said yes,
+    whether a push reached a phone of theirs or not (without one, the chat
+    and the bell told them). Anybody else, NULL: the share ends at its
+    expires_at."""
     return (
         f"(SELECT c.alerted_at + {_WINDOW_SQL} FROM safety_checkins c"
         " JOIN live_shares x ON x.id = c.share_id"
@@ -387,8 +389,7 @@ def viewer_until_sql(viewer: str, share: str, owner: str) -> str:
         " AND c.closed_at IS NULL"
         " AND x.finished_at IS NULL AND x.stopped_at IS NULL"
         " AND EXISTS (SELECT 1 FROM safety_checkin_contacts cc"
-        f" WHERE cc.share_id = c.share_id AND cc.contact_user_id = {viewer}"
-        " AND cc.told_at IS NOT NULL)"
+        f" WHERE cc.share_id = c.share_id AND cc.contact_user_id = {viewer})"
         " AND EXISTS (SELECT 1 FROM safety_contacts sc"
         f" WHERE sc.owner_id = {owner} AND sc.contact_user_id = {viewer}"
         " AND sc.accepted_at IS NOT NULL AND sc.declined_at IS NULL))"
@@ -445,8 +446,10 @@ def insert_share(
     planned live (TASK-468 part A2a) starts its share here too."""
     token = secrets.token_urlsafe(TOKEN_BYTES) if body.link else None
     pool = body.pool_length_m if body.activity == "swimming" else None
-    # One account's links change one at a time: the count is right.
-    conn.execute("SELECT 1 FROM users WHERE id = %s FOR UPDATE", (user_id,))
+    # One account's links change one at a time: the count is right. Not
+    # FOR UPDATE: a message of theirs with a live checks its sender's row
+    # while it holds the share, and the two would wait for each other.
+    conn.execute("SELECT 1 FROM users WHERE id = %s FOR NO KEY UPDATE", (user_id,))
     made = conn.execute(
         "SELECT count(*) AS n FROM live_shares"
         " WHERE user_id = %s AND created_at > %s",

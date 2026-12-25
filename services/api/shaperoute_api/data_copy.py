@@ -194,6 +194,9 @@ SECRET_COLUMNS: Mapping[str, frozenset[str]] = {
     # That a contact said no: to its owner it reads as not answered yet
     # (safety_checkins.py), in the app and here (UNSEEN too).
     "safety_contacts": frozenset({"declined_at", "removed_at"}),
+    # The server's own marks of the sending: empty for who is kept apart,
+    # which nobody is told.
+    "safety_checkin_contacts": frozenset({"bell_at", "ok_told_at"}),
     "strava_accounts": frozenset({"access_token", "refresh_token"}),
     "user_identities": frozenset({"subject", "apple_refresh_token"}),
 }
@@ -223,6 +226,11 @@ EXTRA: Mapping[str, str] = {
 # contact who said no and whom its owner took out of the list, kept only so
 # that nobody asks them again (TASK-597 part A5).
 UNSEEN: Mapping[str, str] = {"safety_contacts": "removed_at IS NULL"}
+
+# The tables copied in an order of their own, as the app lists them: a
+# «no» rewrites its row, and PostgreSQL may then give it after the later
+# ones, which would tell it from no answer (TASK-597 part A5).
+ORDERED: Mapping[str, str] = {"safety_contacts": "created_at, id"}
 
 # The account's own row: never through a column, the table has none.
 USERS = "users"
@@ -479,6 +487,9 @@ def write_table(
     query = sql.SQL("SELECT {} FROM {} WHERE {}").format(
         _select(table, columns), sql.Identifier(table), where
     )
+    if table in ORDERED:
+        order = sql.SQL(ORDERED[table])  # type: ignore[arg-type]
+        query = sql.SQL("{} ORDER BY {}").format(query, order)
     count = 0
     with archive.member(f"data/{table}.json") as out:
         out.write(b"[")

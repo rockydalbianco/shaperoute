@@ -214,6 +214,7 @@ def test_the_contacts_of_one_s_safety_check_ins_are_in_the_copy(
     made(copies)
     rows = table(zipped(client, me), "safety_checkin_contacts")
     assert [row["email"] for row in rows] == ["anna@example.com"]
+    assert not {"bell_at", "ok_told_at"} & rows[0].keys()
 
 
 def test_the_gallery_consents_are_in_the_copy(
@@ -303,6 +304,37 @@ def test_a_safety_contact_s_no_is_not_in_the_copy(
         conn.execute("UPDATE safety_contacts SET removed_at = %s", (wall.t,))
     wall.t += timedelta(days=1, seconds=1)
     assert copied() == []
+
+
+def test_a_safety_contact_s_no_does_not_change_the_order_of_the_copy(
+    client: TestClient,
+    copies: DataCopies,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    """A no rewrites its row, which PostgreSQL then gives after the later
+    ones: the copy lists them as they were added, as the app does."""
+    me, _ = signed_up(client), other(client)
+    signed_up(client, email="eve@example.com", username="eve")
+    people = (OTHER_EMAIL, "eve@example.com")
+    with database.connect() as conn:
+        for n, email in enumerate(people):
+            conn.execute(
+                "INSERT INTO safety_contacts"
+                " (owner_id, contact_user_id, created_at)"
+                " SELECT o.id, c.id, %s FROM users o, users c"
+                " WHERE o.email = %s AND c.email = %s",
+                (wall.t + timedelta(minutes=n), OWNER_EMAIL, email),
+            )
+        conn.execute(
+            "UPDATE safety_contacts SET declined_at = %s"
+            " WHERE contact_user_id = (SELECT id FROM users WHERE email = %s)",
+            (wall.t + timedelta(minutes=5), OTHER_EMAIL),
+        )
+    assert client.post("/me/data-copy", headers=me).status_code == 202
+    made(copies)
+    rows = table(zipped(client, me), "safety_contacts")
+    assert [row["contact_user_id"] for row in rows] == ["other_runner", "eve"]
 
 
 def test_one_copy_a_day(client: TestClient, wall: WallClock) -> None:  # noqa: F811

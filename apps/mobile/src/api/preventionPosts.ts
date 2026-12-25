@@ -174,14 +174,29 @@ function change(
   );
 }
 
+/** The words of an API without the route asked (FastAPI's own 404). Its
+ * code, `http_error`, is also that of a key already taken: the words tell
+ * them apart, and services/api/tests/test_routes.py holds them. */
+const NO_ROUTE = "Not Found";
+
+/** The app is newer than the API, which has no such route yet: a post
+ * marked refused for that would be lost, and nobody told. */
+function routeMissing(outcome: AccountOutcome<unknown>): boolean {
+  return (
+    outcome.kind === "api_error" &&
+    outcome.code === "http_error" &&
+    outcome.message === NO_ROUTE
+  );
+}
+
 /** What a round of sending did: something reached the API, and whether it
  * stopped for want of a network. */
 export type PreventionPostsSent = { sent: boolean; stopped: boolean };
 
 /**
  * Sends the posts of `owner` still waiting, the oldest first. A round stops
- * at the first call that may work later (no network, the API busy, a
- * session ended): the rest waits for the next.
+ * at the first call that may work later (no network, the API busy or
+ * without the route yet, a session ended): the rest waits for the next.
  */
 export async function sendWaitingPreventionPosts(
   url: string,
@@ -203,14 +218,19 @@ export async function sendWaitingPreventionPosts(
     }
     if (
       worthAgain(post) ||
+      routeMissing(post) ||
       (post.kind === "api_error" &&
         (post.code === "session_expired" || post.code === "not_signed_in"))
     ) {
       return { sent, stopped: true };
     }
-    // Refused: it stays here, marked, and is not sent again.
-    const refused = post.kind === "api_error" ? post.code : post.kind;
-    change(owner, one.key, (now) => ({ ...now, refused }));
+    if (post.kind === "api_error") {
+      // Refused: it stays here, marked, and is not sent again. Any other
+      // answer is not the API's word (a proxy, the page of a public
+      // Wi-Fi): the post waits, and does not hold those after it.
+      const refused = post.code;
+      change(owner, one.key, (now) => ({ ...now, refused }));
+    }
   }
   return { sent, stopped: false };
 }

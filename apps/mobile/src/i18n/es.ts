@@ -5538,6 +5538,67 @@ export const ES: Table = {
   // TASK-622 B: the «To sunset» widget of the flight screen (approved 2026-12-18)
   "To sunset": "Hasta la puesta",
   // end of TASK-622 B
+  // TASK-673 A2: the page of «My cycle» (rows 1–34 and 50–58, approved 2026-12-23)
+  "My cycle": "Mi ciclo",
+  "Log your period and see it next to your training.":
+    "Anota tu regla y mírala junto a tus entrenamientos.",
+  "Before you start@@cycle": "Antes de empezar",
+  "MuW works out its estimates from the dates you log. It measures nothing, so they can be several days off. Do not use them to avoid or to plan a pregnancy.":
+    "MuW calcula sus estimaciones a partir de las fechas que anotas. No mide nada, así que pueden fallar por varios días. No las uses para evitar ni para buscar un embarazo.",
+  "Your cycle data stays on this phone: MuW never sends it to its servers and it is not in your phone's backup. Change phone or delete the app and it is gone.":
+    "Los datos de tu ciclo se quedan en este teléfono: MuW nunca los envía a sus servidores y no están en la copia de seguridad del teléfono. Si cambias de teléfono o eliminas la app, se pierden.",
+  "Period started": "Inicio de la regla",
+  "Period ended": "Fin de la regla",
+  Flow: "Flujo",
+  "Light@@flow": "Ligero",
+  "Medium@@flow": "Medio",
+  "Heavy@@flow": "Abundante",
+  Symptoms: "Síntomas",
+  Cramps: "Cólicos",
+  Headache: "Dolor de cabeza",
+  "Tired@@cycle": "Cansancio",
+  Bloating: "Hinchazón",
+  "Back pain": "Dolor de espalda",
+  "Sore breasts": "Pechos sensibles",
+  "Low mood": "Ánimo bajo",
+  "Poor sleep": "Dormir mal",
+  "Next period": "Próxima regla",
+  "Estimated@@cycle": "Estimación",
+  "Around {date}": "Hacia el {date}",
+  "Between {from} and {to}": "Entre el {from} y el {to}",
+  "Period@@phase": "Regla",
+  "Follicular phase": "Fase folicular",
+  Ovulation: "Ovulación",
+  "Luteal phase": "Fase lútea",
+  "Estimated ovulation": "Ovulación estimada",
+  "Estimated fertile days": "Días fértiles estimados",
+  "Estimates from your dates. MuW measures nothing: do not use them to avoid or to plan a pregnancy.":
+    "Estimaciones a partir de tus fechas. MuW no mide nada: no las uses para evitar ni para buscar un embarazo.",
+  "Log the first day of your period to start.":
+    "Anota el primer día de tu regla para empezar.",
+  "MuW counts 28 days until you have logged two full cycles.":
+    "MuW cuenta 28 días hasta que hayas anotado dos ciclos completos.",
+  "Turn off «My cycle»": "Desactivar «Mi ciclo»",
+  "It disappears from «Today» and from your workouts. Your data stays on this phone until you delete it.":
+    "Desaparece de «Hoy» y de tus entrenamientos. Tus datos se quedan en este teléfono hasta que los elimines.",
+  "Delete all my cycle data": "Eliminar todos los datos de mi ciclo",
+  "Delete all your cycle data? Days, symptoms and notes are removed from this phone. It cannot be undone.":
+    "¿Eliminar todos los datos de tu ciclo? Los días, los síntomas y las notas se quitan de este teléfono. No se puede deshacer.",
+  "General information, not medical advice. If your period is very painful, very irregular or stops, talk to your doctor.":
+    "Información general, no un consejo médico. Si tu regla es muy dolorosa, muy irregular o se interrumpe, habla con tu médico.",
+  "Not enough data yet": "Aún no hay suficientes datos",
+  "Estimated ovulation and fertile days appear once you have logged two full cycles.":
+    "La ovulación y los días fértiles estimados aparecen cuando hayas anotado dos ciclos completos.",
+  "Your recent cycles are too different in length for MuW to estimate a date.":
+    "Tus últimos ciclos tienen duraciones demasiado distintas para que MuW estime una fecha.",
+  "Log your latest period to see the estimates again.":
+    "Anota tu última regla para volver a ver las estimaciones.",
+  // PROPOSED, waiting for the user's yes (asked 2026-12-25): the phone refuses
+  "This could not be kept on the phone. Try again.":
+    "No se ha podido guardar en el teléfono. Inténtalo de nuevo.",
+  "Your cycle data could not be deleted from this phone. Try again.":
+    "No se han podido eliminar de este teléfono los datos de tu ciclo. Inténtalo de nuevo.",
+  // end of TASK-673 A2
   // TASK-612 B: «Who was there» on a group outing (texts approved 2026-12-16)
   "Who was there": "Quién estuvo",
   "{count} were there": "Estuvieron {count}",

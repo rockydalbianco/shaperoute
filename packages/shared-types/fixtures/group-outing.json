@@ -52,5 +52,6 @@
     }
   ],
   "next": null,
-  "may_cancel": false
+  "may_cancel": false,
+  "my_invite": null
 }

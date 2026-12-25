@@ -221,6 +221,22 @@ test("an icon goes before the words, and the hint reaches screen readers", async
   expect(button.props.accessibilityHint).toBe("Deletes this activity.");
 });
 
+test("a fuller name, where the page gives one, is what screen readers hear", async () => {
+  const onPress = jest.fn();
+  await render(
+    <PillButton
+      kind="primary"
+      label="Save"
+      accessibilityLabel="Save to My activities"
+      onPress={onPress}
+    />,
+  );
+  expect(screen.getByText("Save")).toBeOnTheScreen();
+  expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
+  await fireEvent.press(screen.getByRole("button", { name: "Save to My activities" }));
+  expect(onPress).toHaveBeenCalledTimes(1);
+});
+
 test("its place in a row is the caller's: two can share it as wide each", async () => {
   await render(
     <PillButton

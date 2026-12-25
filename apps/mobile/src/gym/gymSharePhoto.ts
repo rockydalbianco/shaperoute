@@ -65,7 +65,7 @@ export function storyPhotoOf(
 }
 
 /** Whether the picture can be taken: it has no photo, or the one it has is
- * the one last drawn. A photo still on its way would be an empty band. */
+ * the one last drawn. A photo still on its way would be an empty room. */
 export function photoDrawn(photo: GymSharePhoto | null, drawn: string | null): boolean {
   return photo === null || photo.uri === drawn;
 }
@@ -81,17 +81,55 @@ export function photoToolName(has: boolean): string {
   return has ? t("Change photo") : t("Add photo");
 }
 
-/** The height the photo takes at the top of a Story, in the card's points:
- * what a Story has more than a post (640 − 450, held by a test), so that
- * under it the card is the «Post» itself. 1080 × 570 pixels of the picture.
- * Written, not worked out from `gymCardHeight` here: `gymShareModel` reaches
- * this file while it is still loading (through `FinishScreen` and
+/** The height of the photo's room at the top of a Story, in the card's
+ * points: 290 of its 640, as in the mock-up the user approved (choice 2,
+ * part A2b); 1080 × 870 pixels of the picture. The photo fades into the card
+ * (`GYM_PHOTO_FADE_FROM`), which is laid over it, not under it as part A2 had
+ * it. Written, not worked out from `gymCardHeight` here: `gymShareModel`
+ * reaches this file while it is still loading (through `FinishScreen` and
  * `SharePost`), and nothing of it can be read before a function is called. */
-export const GYM_STORY_PHOTO_HEIGHT = 190;
+export const GYM_STORY_PHOTO_HEIGHT = 290;
 
-/** The format the card is drawn in: under a photo a Story has a post's room. */
-export function gymCardFace(format: GymShareFormat, photo: boolean): GymShareFormat {
-  return format === "story" && photo ? "post" : format;
+/** Where the photo begins to fade into the card's ground, as a share of its
+ * height: clear above it, then evenly more of the ground, down to the ground
+ * alone at the photo's last line (the mock-up's own, 45 % to 100 %). */
+export const GYM_PHOTO_FADE_FROM = 0.45;
+
+/**
+ * The light fade at the photo's top (part A2b, confirmed by the
+ * Coordinatore on 2026-12-23): who, when and «MuW» are written on the photo
+ * in the night's light text, which a pale photo would hide. `share` of the
+ * ground at the very top, evenly less down to none `height` points under
+ * it: with 0.85 the name and «MuW» keep 3:1 on a white photo, the least
+ * a sign is read at (held by a test); the day under the name, in the muted
+ * text, does not on a photo that pale. Only a Story with a photo has it.
+ */
+export const GYM_PHOTO_TOP_FADE = { height: 96, share: 0.85 } as const;
+
+/** How far from the card's top the head (who, when, «MuW») stands over the
+ * photo: the mock-up's 22 points. */
+export const GYM_STORY_HEAD_TOP = 22;
+
+/** Where the title begins on a Story with a photo, from the card's top: on
+ * the part of the photo that is half gone already. The title, the body
+ * beside the numbers, four exercises, «+ N more» and the site take 424 of
+ * the 428 points under it (`gymPhotoFaceHeight`, held by a test): nothing
+ * is taken away from the card to make room for the photo. */
+export const GYM_STORY_TITLE_TOP = 212;
+
+/**
+ * How much of the card's ground is over the photo `y` points from its top,
+ * from 0, the photo alone, to 1, the ground alone: the two fades as
+ * `GymShareCard` draws them.
+ */
+export function photoGroundAt(y: number): number {
+  const from = GYM_STORY_PHOTO_HEIGHT * GYM_PHOTO_FADE_FROM;
+  const foot = Math.min(1, Math.max(0, (y - from) / (GYM_STORY_PHOTO_HEIGHT - from)));
+  const top =
+    GYM_PHOTO_TOP_FADE.share *
+    Math.min(1, Math.max(0, 1 - y / GYM_PHOTO_TOP_FADE.height));
+  // One veil over the other: each takes its share of what the other leaves.
+  return 1 - (1 - foot) * (1 - top);
 }
 
 /** Where the window on a taller photo stands, as a share of what is cut:
@@ -99,10 +137,10 @@ export function gymCardFace(format: GymShareFormat, photo: boolean): GymShareFor
 export const GYM_PHOTO_TOP_SHARE = 0.25;
 
 /**
- * Where a photo of `size` is drawn in its band at the top of the Story: as
- * large as it takes to cover the band, never stretched. One wider than the
- * band loses its sides evenly; one taller loses less above than below
- * (`GYM_PHOTO_TOP_SHARE`). Before the photo says its size, the band itself.
+ * Where a photo of `size` is drawn in its room at the top of the Story: as
+ * large as it takes to cover the room, never stretched. One wider than the
+ * room loses its sides evenly; one taller loses less above than below
+ * (`GYM_PHOTO_TOP_SHARE`). Before the photo says its size, the room itself.
  */
 export function photoPlace(size: { width: number; height: number } | null): {
   left: number;
@@ -110,17 +148,17 @@ export function photoPlace(size: { width: number; height: number } | null): {
   width: number;
   height: number;
 } {
-  const band = { width: GYM_CARD_WIDTH, height: GYM_STORY_PHOTO_HEIGHT };
+  const room = { width: GYM_CARD_WIDTH, height: GYM_STORY_PHOTO_HEIGHT };
   if (size === null || !(size.width > 0) || !(size.height > 0)) {
-    return { left: 0, top: 0, ...band };
+    return { left: 0, top: 0, ...room };
   }
-  // The side that fills the band is the band's own, to the point.
-  const wider = size.width * band.height > size.height * band.width;
-  const width = wider ? (size.width * band.height) / size.height : band.width;
-  const height = wider ? band.height : (size.height * band.width) / size.width;
+  // The side that fills the room is the room's own, to the point.
+  const wider = size.width * room.height > size.height * room.width;
+  const width = wider ? (size.width * room.height) / size.height : room.width;
+  const height = wider ? room.height : (size.height * room.width) / size.width;
   return {
-    left: (band.width - width) / 2,
-    top: (band.height - height) * GYM_PHOTO_TOP_SHARE,
+    left: (room.width - width) / 2,
+    top: (room.height - height) * GYM_PHOTO_TOP_SHARE,
     width,
     height,
   };

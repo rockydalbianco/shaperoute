@@ -96,6 +96,17 @@ sealed class WatchMessage {
     /** The keys of all the favorites: the others are let go of. */
     data class Routes(val favorites: List<String>, val at: Long) : WatchMessage()
 
+    /** The match on the phone (TASK-552 part F3), for the wrist's buttons:
+     * the phone sends it at each change. A type an older watch leaves out. */
+    data class Match(val card: WatchMatchCard, val at: Long) : WatchMessage()
+
+    /** A button pressed on the wrist: `id` names it once, `atMs` is when. */
+    data class MatchTap(val id: String, val key: String, val atMs: Long, val at: Long) :
+        WatchMessage()
+
+    /** «Undo» on the wrist: the tap `id`, if it is still the last. */
+    data class MatchUndo(val id: String, val at: Long) : WatchMessage()
+
     /** The message as an object of JSON values, for [Json.write]. */
     fun encoded(): Map<String, Any?> {
         val fields = LinkedHashMap<String, Any?>()
@@ -145,6 +156,34 @@ sealed class WatchMessage {
             is Routes -> {
                 fields["type"] = "routes"
                 fields["favorites"] = favorites
+                fields["at"] = at
+            }
+            is Match -> {
+                fields["type"] = "match"
+                fields["sport"] = card.sport.raw
+                fields["keys"] = card.keys
+                fields["counts"] = card.counts.map { it.toLong() }
+                fields["phase"] = card.phase.raw
+                fields["period"] = card.period.toLong()
+                fields["periodFromMs"] = card.periodFromMs
+                fields["baseMinutes"] = card.baseMinutes.toLong()
+                fields["scoreUs"] = card.scoreUs.toLong()
+                fields["scoreThem"] = card.scoreThem.toLong()
+                fields["games"] = card.games?.let {
+                    linkedMapOf("us" to it.us.toLong(), "them" to it.them.toLong())
+                }
+                fields["at"] = at
+            }
+            is MatchTap -> {
+                fields["type"] = "matchTap"
+                fields["id"] = id
+                fields["key"] = key
+                fields["atMs"] = atMs
+                fields["at"] = at
+            }
+            is MatchUndo -> {
+                fields["type"] = "matchUndo"
+                fields["id"] = id
                 fields["at"] = at
             }
         }
@@ -212,6 +251,13 @@ sealed class WatchMessage {
                     }
                     Routes(favorites, time(fields["at"]))
                 }
+                "match" -> Match(matchCard(fields), time(fields["at"]))
+                "matchTap" -> {
+                    val key = (fields["key"] as? String)?.takeIf { it.isNotEmpty() }
+                        ?: fail(WatchMessageError.INVALID_FIELD)
+                    MatchTap(tapId(fields["id"]), key, time(fields["atMs"]), time(fields["at"]))
+                }
+                "matchUndo" -> MatchUndo(tapId(fields["id"]), time(fields["at"]))
                 else -> fail(WatchMessageError.UNKNOWN_TYPE)
             }
         }
@@ -237,6 +283,50 @@ sealed class WatchMessage {
 
         private fun activity(value: Any?): String =
             (value as? String)?.takeIf { it.isNotEmpty() } ?: fail(WatchMessageError.INVALID_FIELD)
+
+        /** A count of the match: whole, from 0 to `most`. */
+        private fun count(value: Any?, most: Int = WatchMatchCard.COUNT_MAX): Int {
+            val count = integer(value)
+            if (count == null || count < 0 || count > most) fail(WatchMessageError.INVALID_FIELD)
+            return count.toInt()
+        }
+
+        internal fun tapId(value: Any?): String =
+            (value as? String)?.takeIf { it.isNotEmpty() && it.length <= MatchTapRecord.ID_MAX }
+                ?: fail(WatchMessageError.INVALID_FIELD)
+
+        /** The card of a match message, with the phone's rules: one count for
+         * each button, no button twice, the games there (null outside
+         * tennis). */
+        private fun matchCard(fields: Map<*, *>): WatchMatchCard {
+            val sport = WatchMatchSport.of(fields["sport"])
+            val phase = WatchMatchPhase.of(fields["phase"])
+            val keyList = fields["keys"] as? List<*>
+            val countList = fields["counts"] as? List<*>
+            if (sport == null || phase == null || keyList == null || keyList.isEmpty() ||
+                keyList.size > WatchMatchCard.KEYS_MAX || countList == null ||
+                countList.size != keyList.size || !fields.containsKey("periodFromMs") ||
+                !fields.containsKey("games")
+            ) {
+                fail(WatchMessageError.INVALID_FIELD)
+            }
+            val keys = keyList.map { key ->
+                (key as? String)?.takeIf { it.isNotEmpty() } ?: fail(WatchMessageError.INVALID_FIELD)
+            }
+            if (keys.toSet().size != keys.size) fail(WatchMessageError.INVALID_FIELD)
+            val periodFromMs = fields["periodFromMs"]?.let { time(it) }
+            val games = when (val pair = fields["games"]) {
+                null -> null
+                is Map<*, *> -> MatchGames(count(pair["us"]), count(pair["them"]))
+                else -> fail(WatchMessageError.INVALID_FIELD)
+            }
+            return WatchMatchCard(
+                sport, keys, countList.map { count(it) }, phase,
+                count(fields["period"], most = 99), periodFromMs,
+                count(fields["baseMinutes"]), count(fields["scoreUs"]), count(fields["scoreThem"]),
+                games,
+            )
+        }
 
         /** The zones of a settings message: none when the field is not there,
          * and six whole limits in order when it is. */

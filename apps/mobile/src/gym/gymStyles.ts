@@ -1,5 +1,6 @@
 import { StyleSheet } from "react-native";
 
+import { BLACK_YELLOW_ON } from "../theme/blackYellow";
 import {
   color,
   font,
@@ -9,6 +10,18 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { pillColours } from "../ui/PillButton";
+
+/**
+ * The edge of the yellow button. In the black-and-yellow look it is the one
+ * of the kit's yellow pill (TASK-666 part G3, ADR-0485): in the light tone
+ * the yellow does not stand out from the page, so a dark edge draws the
+ * button; in the dark tone the yellow is its own edge. With the look off,
+ * the yellow's own, as it was.
+ */
+const PRIMARY_EDGE = BLACK_YELLOW_ON
+  ? pillColours("primary", color).edge
+  : color.accent;
 
 /** The look the screens of a workout at the gym share (TASK-385 part B):
  * the pills of the run's screens, the yellow one for what comes next. */
@@ -54,7 +67,7 @@ export const gymStyles = StyleSheet.create({
     fontWeight: fontWeight.semibold,
   },
   primary: {
-    borderColor: color.accent,
+    borderColor: PRIMARY_EDGE,
     backgroundColor: color.accent,
   },
   primaryText: {

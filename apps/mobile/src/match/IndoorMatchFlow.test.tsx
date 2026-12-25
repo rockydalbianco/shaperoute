@@ -206,11 +206,11 @@ test("the match over the app: whistle, taps, «Stop» held, its end with the est
       />,
     ),
   );
-  expect(screen.getByTestId("indoor-match")).toBeTruthy();
+  expect(screen.getByTestId("play-screen")).toBeTruthy();
   await fireEvent.press(screen.getByText("1st half"));
   await wait(10 * MIN);
-  expect(screen.getByTestId("indoor-clock").props.children).toBe("10:00");
-  await fireEvent.press(screen.getByLabelText("Goal: 0"));
+  expect(screen.getByTestId("play-time")).toHaveTextContent("10:00");
+  await fireEvent.press(screen.getByLabelText("My goal: 0"));
   await wait(10 * MIN);
   await fireEvent(screen.getByLabelText("Stop"), "longPress");
   await waitFor(() => expect(screen.getByTestId("indoor-end")).toBeTruthy());
@@ -288,7 +288,7 @@ test("«Keep running» goes back to the match, «Discard» lets it go", async ()
   await wait(5 * MIN);
   await fireEvent(screen.getByLabelText("Stop"), "longPress");
   await fireEvent.press(screen.getByTestId("indoor-resume"));
-  expect(screen.getByTestId("indoor-match")).toBeTruthy();
+  expect(screen.getByTestId("play-screen")).toBeTruthy();
   expect(loadIndoorMatch()?.match.halves[0].toMs).toBeNull();
   await fireEvent(screen.getByLabelText("Stop"), "longPress");
   await fireEvent.press(screen.getByTestId("indoor-discard"));

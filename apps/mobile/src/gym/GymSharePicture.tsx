@@ -19,7 +19,7 @@ import {
   type GymShareFormat,
   gymShareTitle,
 } from "./gymShareModel";
-import { gymCardFace, type GymSharePhoto } from "./gymSharePhoto";
+import type { GymSharePhoto } from "./gymSharePhoto";
 import { GymTile } from "./GymTile";
 import { mainExercises } from "./mainExercises";
 
@@ -77,7 +77,8 @@ function fromCorner(width: number, height: number, scale: number) {
  * page shows it at: a picture is taken at the phone's pixels a point, so
  * the PNG is 1080 wide on every phone, with nothing asked of `sharePicture`.
  * A Story takes the photo the page gives it at its top (part A2), inside
- * the View the picture is taken of.
+ * the View the picture is taken of, and has fewer exercises under it (part
+ * A2b).
  */
 export const GymSharePicture = forwardRef<View, Props>(function GymSharePicture(
   { gymKey, durationS, width, height, card, onPhotoLoad, onPhotoError, fetchFn },
@@ -158,8 +159,9 @@ export const GymSharePicture = forwardRef<View, Props>(function GymSharePicture(
                 card={gymShareCard({
                   session,
                   durationS,
-                  // Under its photo a Story has a post's room.
-                  format: gymCardFace(card.format, photo !== null),
+                  format: card.format,
+                  // Under its photo a Story has room for fewer exercises.
+                  photo: photo !== null,
                   body,
                   year,
                   units,

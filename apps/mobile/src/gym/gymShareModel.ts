@@ -52,6 +52,16 @@ export const GYM_SHARE_ROWS: Readonly<Record<GymShareFormat, number>> = {
   story: 5,
 };
 
+/** How many exercises a Story has room for under its photo (part A2b): the
+ * four of the mock-up the user approved. */
+export const GYM_SHARE_PHOTO_ROWS = 4;
+
+/** The exercises a card has room for: its format's, and on a Story with a
+ * photo at its top those that fit under it. A post has no photo. */
+export function gymShareRows(format: GymShareFormat, photo: boolean): number {
+  return format === "story" && photo ? GYM_SHARE_PHOTO_ROWS : GYM_SHARE_ROWS[format];
+}
+
 /** One of the card's large numbers, in the Feed's order. */
 export type GymShareNumber = {
   key: "time" | "energy" | "lifted" | "heart";
@@ -91,6 +101,9 @@ type Asked = {
   /** The workout's seconds, as the page has them. */
   durationS: number;
   format: GymShareFormat;
+  /** Whether the Story has a photo at its top (part A2b): it has room for
+   * fewer exercises then. Absent, none. */
+  photo?: boolean;
   /** The body on this phone, for the energy: the card is its owner's. */
   body: BodyProfile;
   year: number;
@@ -111,6 +124,7 @@ export function gymShareCard({
   session,
   durationS,
   format,
+  photo = false,
   body,
   year,
   units,
@@ -144,7 +158,7 @@ export function gymShareCard({
   }
   const { sets } = session;
   const all = rowsOf(sets, language);
-  const shown = all.slice(0, GYM_SHARE_ROWS[format]);
+  const shown = all.slice(0, gymShareRows(format, photo));
   const avg = session.heart_avg_bpm;
   const kcal = gymKcalLabel(
     (avg === undefined ? null : heartKcal(avg, durationS, body, year)) ??

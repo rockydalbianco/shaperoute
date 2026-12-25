@@ -10,6 +10,7 @@ import {
   type Measure,
   measureCmOf,
 } from "../body/measurements";
+import { measureMonthSwitchedOn } from "../body/measureReminder";
 import { removeMeasure, useMeasurements, writeMeasures } from "../body/useMeasurements";
 import { gymStyles } from "../gym/gymStyles";
 import { t } from "../i18n";
@@ -19,6 +20,7 @@ import type { Units } from "../units/units";
 import { useUnits } from "../units/useUnits";
 import type { LocalDay } from "./localDay";
 import { measureName } from "./measureText";
+import { keepMonthBody, MonthBodyBoxes, useMonthBody } from "./MonthBodyBoxes";
 import { weightStyles as styles } from "./weightParts";
 import { shortDay } from "./weightText";
 
@@ -91,7 +93,9 @@ function Field({
 /**
  * «Add measurements» (TASK-624 part B, the user's choice 3): the five boxes
  * at once for today, each left empty is not written. Save waits until at
- * least one is written and none is a mistake.
+ * least one is written and none is a mistake. With the measurements once a
+ * month on (TASK-674 part B), «Weight» and «Height» come first
+ * (MonthBodyBoxes.tsx): the day's weigh-in and the body's height.
  */
 export function AddMeasurementsForm({
   today,
@@ -102,6 +106,10 @@ export function AddMeasurementsForm({
 }) {
   const units = useUnits();
   const [texts, setTexts] = useState<Partial<Record<Measure, string>>>({});
+  const monthly = measureMonthSwitchedOn();
+  const body = useMonthBody(today);
+  const bodyChanged = monthly && (body.kg !== null || body.heightCm !== null);
+  const bodyWrong = monthly && body.wrong;
   const typed = MEASURES.map((measure) => ({
     measure,
     ...typedMeasure(measure, texts[measure] ?? "", units),
@@ -112,12 +120,18 @@ export function AddMeasurementsForm({
       values[measure] = cm;
     }
   }
+  const anyMeasure = typed.some(({ cm }) => cm !== null);
   const ready =
-    typed.some(({ cm }) => cm !== null) && !typed.some(({ wrong }) => wrong);
+    (anyMeasure || bodyChanged) && !typed.some(({ wrong }) => wrong) && !bodyWrong;
 
   function save() {
     if (ready) {
-      writeMeasures(today, values);
+      if (anyMeasure) {
+        writeMeasures(today, values);
+      }
+      if (monthly) {
+        keepMonthBody(today, body);
+      }
       onDone();
     }
   }
@@ -128,6 +142,7 @@ export function AddMeasurementsForm({
         {t("Add measurements")}
       </Text>
       <Text style={styles.muted}>{t("Write only the ones you want.")}</Text>
+      {monthly && <MonthBodyBoxes boxes={body} units={units} onSubmit={save} />}
       {typed.map(({ measure, wrong }, index) => (
         <Field
           key={measure}
@@ -135,7 +150,7 @@ export function AddMeasurementsForm({
           text={texts[measure] ?? ""}
           onChange={(text) => setTexts({ ...texts, [measure]: text })}
           wrong={wrong}
-          autoFocus={index === 0}
+          autoFocus={index === 0 && !monthly}
           onSubmit={save}
         />
       ))}

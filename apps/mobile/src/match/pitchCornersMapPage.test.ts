@@ -7,6 +7,7 @@
 import type { LatLon, MatchPitch } from "@shaperoute/shared-types";
 import vm from "node:vm";
 
+import { matchHeat } from "../theme/matchHeat";
 import { color } from "../theme/tokens";
 import {
   ATTRIBUTION,
@@ -146,7 +147,7 @@ test("never the route's yellow", () => {
   page.handlers.get("load")?.();
   const paints = JSON.stringify(page.layers.map((layer) => layer.paint));
   expect(paints).not.toContain(color.accent);
-  expect(paints).toContain(color.hue.orange);
+  expect(paints).toContain(matchHeat);
 });
 
 test("without MapLibre or without a track, the page says so", () => {

@@ -4,6 +4,7 @@ import { isFiniteNumber } from "../api/guards";
 import type { Language } from "../i18n/languages";
 import { MAPLIBRE_SCRIPT_SLOT, MAPLIBRE_STYLE_SLOT } from "../map/mapPage";
 import { mapStyleFor } from "../map/mapStyle";
+import { matchHeat } from "../theme/matchHeat";
 import type { Palette } from "../theme/tokens";
 
 /**
@@ -154,13 +155,13 @@ ${MAPLIBRE_SCRIPT_SLOT}
         id: "pitch-fill",
         type: "fill",
         source: "pitch",
-        paint: { "fill-color": ${toScript(palette.hue.orange)}, "fill-opacity": 0.2 },
+        paint: { "fill-color": ${toScript(matchHeat)}, "fill-opacity": 0.2 },
       });
       map.addLayer({
         id: "pitch-line",
         type: "line",
         source: "pitch",
-        paint: { "line-color": ${toScript(palette.hue.orange)}, "line-width": 2.5 },
+        paint: { "line-color": ${toScript(matchHeat)}, "line-width": 2.5 },
       });
       map.addLayer({
         id: "taps",

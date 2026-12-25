@@ -446,6 +446,7 @@ def _group(conn: Connection[DictRow], target: UUID) -> DictRow | None:
     """A group (TASK-495) and its admin, who it is reported of."""
     return conn.execute(
         "SELECT g.name, g.description, g.city, g.access, g.hidden_at,"
+        " g.join_question,"
         " ph.group_id IS NOT NULL AS has_photo, u.username, u.public_id"
         " FROM groups g JOIN group_members gm ON gm.group_id = g.id"
         " AND gm.role = 'admin' JOIN users u ON u.id = gm.user_id"
@@ -502,6 +503,9 @@ def reported(conn: Connection[DictRow], report_id: UUID) -> Reported | None:
                 f"Description: {row['description'] or '(none)'}",
                 f"City: {row['city']}",
                 f"Way in: {row['access']}",
+                # The question for who asks to join (TASK-656): «Report» is
+                # what catches one that asks for personal details.
+                f"Join question: {row['join_question'] or '(none)'}",
                 f"Photo: {'yes' if row['has_photo'] else 'none'}",
                 "The admin is who it is reported of.",
             )

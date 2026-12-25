@@ -7,13 +7,16 @@ import type { GymSession, GymSet } from "@shaperoute/shared-types";
 
 import { type BodyProfile, NO_BODY } from "../body/bodyProfile";
 import { heartKcal } from "../body/heartKcal";
+import { gymExercise } from "./catalog";
 import {
   GYM_CARD_WIDTH,
   GYM_SHARE_FORMATS,
+  GYM_SHARE_PHOTO_ROWS,
   GYM_SHARE_PIXELS,
   GYM_SHARE_ROWS,
   gymCardHeight,
   gymShareCard,
+  gymShareRows,
   gymShareTitle,
   moreLabel,
 } from "./gymShareModel";
@@ -131,6 +134,105 @@ test("a post has three exercises and a Story five, then «+ N more»", () => {
   expect(story.more).toBe(2);
   expect(moreLabel(1)).toBe("+ 1 more");
   expect(moreLabel(0)).toBeNull();
+});
+
+/** The card of a Story, with a photo at its top or without. */
+function story(from: GymSession, photo: boolean, language: "en" | "de" = "en") {
+  return gymShareCard({
+    session: from,
+    durationS: 3_480,
+    format: "story",
+    photo,
+    body: BODY,
+    year: YEAR,
+    units: "km",
+    language,
+  });
+}
+
+test("under its photo a Story has four exercises; a post and a Story without one, as before", () => {
+  expect(GYM_SHARE_PHOTO_ROWS).toBe(4);
+  expect(GYM_SHARE_ROWS).toEqual({ post: 3, story: 5 });
+  expect(gymShareRows("story", true)).toBe(4);
+  expect(gymShareRows("story", false)).toBe(5);
+  // A post has no photo: whatever is said, its three.
+  expect(gymShareRows("post", true)).toBe(3);
+  expect(gymShareRows("post", false)).toBe(3);
+
+  const withPhoto = story(session(), true);
+  expect(withPhoto.rows.map((row) => row.name)).toEqual([
+    "Bench press",
+    "Incline bench press",
+    "Plank",
+    "Lat pulldown",
+  ]);
+  expect(withPhoto.more).toBe(3);
+  expect(moreLabel(withPhoto.more)).toBe("+ 3 more");
+  // The photo takes rows away, nothing else: the same numbers and muscles.
+  const without = story(session(), false);
+  expect(without.rows).toHaveLength(5);
+  expect(without.rows.slice(0, 4)).toEqual(withPhoto.rows);
+  expect(withPhoto.numbers).toEqual(without.numbers);
+  expect(withPhoto.worked).toEqual(without.worked);
+  // Said or not, a Story without a photo and a post are the cards of before.
+  expect(card(session(), "story")).toEqual(without);
+  expect(
+    gymShareCard({
+      session: session(),
+      durationS: 3_480,
+      format: "post",
+      photo: true,
+      body: BODY,
+      year: YEAR,
+      units: "km",
+      language: "en",
+    }),
+  ).toEqual(card(session()));
+});
+
+test("a workout of one exercise has its one row under a photo, and nothing more", () => {
+  const one = story(session({ sets: SETS.slice(0, 4) }), true);
+  expect(one.rows).toEqual([
+    {
+      exercise: "bench_press",
+      name: "Bench press",
+      count: "4 sets",
+      best: "80 kg × 6",
+      marked: true,
+    },
+  ]);
+  expect(one.more).toBe(0);
+  expect(moreLabel(one.more)).toBeNull();
+});
+
+test("under a photo the exercises have the names of the language asked, German too", () => {
+  const german = story(session(), true, "de");
+  expect(german.rows).toHaveLength(GYM_SHARE_PHOTO_ROWS);
+  expect(german.rows.map((row) => row.name)).toEqual(
+    ["bench_press", "incline_bench_press", "plank", "lat_pulldown"].map(
+      (key) => gymExercise(key)?.names.de,
+    ),
+  );
+  expect(german.rows[0]?.name).not.toBe("Bench press");
+});
+
+test("with «Show exercises» off a photo changes nothing: the time and the heart rate alone", () => {
+  const hidden = session({
+    show_exercises: false,
+    heart_avg_bpm: 128,
+    heart_shown: true,
+  });
+  expect(story(hidden, true)).toEqual(story(hidden, false));
+  expect(story(hidden, true)).toEqual({
+    exercises: false,
+    numbers: [
+      { key: "time", label: "Time", value: "58 min" },
+      { key: "heart", label: "Avg heart rate", value: "128 bpm" },
+    ],
+    worked: null,
+    rows: [],
+    more: 0,
+  });
 });
 
 test("each exercise has its best set marked, and how many sets it had", () => {

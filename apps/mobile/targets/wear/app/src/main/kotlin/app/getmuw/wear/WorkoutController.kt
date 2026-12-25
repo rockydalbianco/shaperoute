@@ -19,6 +19,10 @@ import androidx.health.services.client.pauseExercise
 import androidx.health.services.client.resumeExercise
 import androidx.health.services.client.startExercise
 import app.getmuw.wear.core.LatLon
+import app.getmuw.wear.core.MatchPad
+import app.getmuw.wear.core.WatchMatchCard
+import app.getmuw.wear.core.WatchMatchSport
+import app.getmuw.wear.core.guide.GuideHaptic
 import app.getmuw.wear.core.TrackFixPoint
 import app.getmuw.wear.core.TrackLog
 import app.getmuw.wear.core.WatchTrack
@@ -77,6 +81,12 @@ object WorkoutController {
     /** When the clock first ran, milliseconds since 1970. */
     private var startedAtMs = 0L
 
+    /** The match's buttons (TASK-552 part F3), for a sport with a match and
+     * behind [WEAR_MATCH_ON]; null otherwise. Changed only on the main
+     * thread; each change bumps the ui's tick. */
+    var matchPad: MatchPad? = null
+        private set
+
     /** Milliseconds since 1970 now. */
     private fun epochMs(): Long = System.currentTimeMillis()
 
@@ -104,6 +114,7 @@ object WorkoutController {
         workout = next
         paces.clear()
         log = TrackLog()
+        matchPad = if (WEAR_MATCH_ON) WatchMatchSport.of(sport.activity)?.let { MatchPad(it, epochMs()) } else null
         state.value = WorkoutUi(
             phase = next.phase, sport = sport, countdown = COUNTDOWN_S, units = state.value.units,
         )
@@ -202,6 +213,44 @@ object WorkoutController {
         state.value = state.value.copy(phase = current.phase, tick = state.value.tick + 1)
     }
 
+    /** The phone's card of the match: the wrist's counts put right. */
+    fun matchCard(card: WatchMatchCard) {
+        // A card heard with the app closed comes on the listener's thread.
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            val pad = matchPad ?: return@post
+            pad.apply(card)
+            bump()
+        }
+    }
+
+    /** A button of the match: counted on the wrist at once, sent to the
+     * phone (now, or as soon as it is near), with a short tap on the wrist. */
+    fun matchTap(key: String) {
+        if (workout == null) return
+        val pad = matchPad ?: return
+        val message = pad.tap(key, java.util.UUID.randomUUID().toString(), epochMs()) ?: return
+        matchSent(message)
+    }
+
+    /** «Undo»: the wrist's last tap taken back. */
+    fun matchUndo() {
+        val message = matchPad?.undo(epochMs()) ?: return
+        matchSent(message)
+    }
+
+    private fun matchSent(message: app.getmuw.wear.core.WatchMessage) {
+        appContext?.let { context ->
+            PhoneLink.sendMatch(context, message)
+            // The guide's one tick: the tap was taken.
+            Haptics.play(context, listOf(GuideHaptic.PEN))
+        }
+        bump()
+    }
+
+    private fun bump() {
+        state.value = state.value.copy(tick = state.value.tick + 1)
+    }
+
     /** The units the runner chose on the phone (part A3): kept for the
      * next workouts too. */
     fun setUnits(units: WatchUnits) {
@@ -237,7 +286,7 @@ object WorkoutController {
             movingMs = current.movingMs(now()),
             kcal = ui.kcal.takeIf { it > 0 },
             heartAvgBpm = ui.heartAvgBpm,
-        )
+        ).copy(matchTaps = matchPad?.taps?.takeLast(WatchTrack.MAX_MATCH_TAPS) ?: emptyList())
         PhoneLink.sendTrack(context, track)
     }
 
@@ -247,6 +296,7 @@ object WorkoutController {
         if (current.apply(WorkoutEvent.RESET, now())) {
             workout = null
             route = null
+            matchPad = null
             GuideSession.stop()
             state.value = WorkoutUi(units = state.value.units)
         }

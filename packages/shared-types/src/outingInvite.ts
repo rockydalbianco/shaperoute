@@ -5,7 +5,7 @@
  * services/api/shaperoute_api/outing_invites.py and messages.py.
  */
 
-import type { LatLon, MessageAttachment } from "./index.ts";
+import type { GroupOutingDetail, LatLon, MessageAttachment } from "./index.ts";
 
 /**
  * POST /users/{public_id}/outing-invites: an outing without a route and
@@ -25,6 +25,20 @@ export interface OutingInviteRequest {
   destination?: string | null;
   meeting_note?: string | null;
   description?: string | null;
+}
+
+/** What who was invited answered: nothing yet, or «Not going». */
+export type MyOutingInvite = "waiting" | "not_going";
+
+/**
+ * GET /group-runs/{id} for who was invited. «Not going» (DELETE
+ * /group-runs/{id}/going) takes the outing off its Feed, and the invitation
+ * stays in the chat; «I'm going» (PUT) brings it back.
+ */
+export interface GroupOutingDetailWithInvite extends GroupOutingDetail {
+  /** Null when who asks goes, and for who was not invited: nobody else is
+   * told of an invitation or of its answer. Absent from an API of before. */
+  my_invite?: MyOutingInvite | null;
 }
 
 /** Invitations sent in a day by one account, and to the same member. */

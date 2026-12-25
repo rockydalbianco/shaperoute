@@ -33,6 +33,7 @@ import {
   storyPhotoOf,
 } from "../gym/gymSharePhoto";
 import { GymSharePicture } from "../gym/GymSharePicture";
+import { useGymShareKey } from "../gym/useGymShareKey";
 import { PoolSharePicture } from "../pool/PoolSharePicture";
 import { MatchSharePicture } from "../match/MatchSharePicture";
 import { isMatchSport } from "../match/matchSport";
@@ -160,7 +161,11 @@ function useOwnName(): string | null {
  * the first photo of the workout's post at its top (part A2, the user's
  * «Sì, così», 2026-12-22), and one tool, «Change photo», or «Add photo» when
  * it has none: a photo from the phone as «Photo»'s, which stays in this
- * page, is never a photo of the post and never goes to the server.
+ * page, is never a photo of the post and never goes to the server. Opened
+ * with «Share» on one's own post in the Feed, the page has no key of the
+ * workout: it is found among the account's own posts (part A2b,
+ * `useGymShareKey`), and the card and its photo come when it does; «Share»
+ * does not wait for it.
  * «Photo with track» in the Feed opens it too since part B4: on «Photo»,
  * and on another member's post with only the photo and the sticker.
  */
@@ -227,6 +232,9 @@ function SharePage({ run, onClose, owner, first }: Props) {
     run.activity === GYM.activity &&
     owner === undefined &&
     signedName !== null;
+  // The workout's key for its card: the page's own, or from the Feed the
+  // one found among the account's posts (part A2b); null until it is.
+  const gymKey = useGymShareKey(run, gymCard);
   const formats = formatsOf({
     tileOnly: gym,
     trackPhoto: canMakeTrackPhoto(run, ownName),
@@ -264,7 +272,7 @@ function SharePage({ run, onClose, owner, first }: Props) {
   if (gymCard && format === "story" && !storyOpened) {
     setStoryOpened(true);
   }
-  const storyKey = gymCard && storyOpened ? run.key : null;
+  const storyKey = gymCard && storyOpened ? gymKey : null;
   const { choiceOf, photosOf, orderOf } = drawings;
   const onPhone = useMemo(
     () =>
@@ -617,7 +625,7 @@ function SharePage({ run, onClose, owner, first }: Props) {
           ) : gymCard ? (
             <GymSharePicture
               ref={post}
-              gymKey={run.key}
+              gymKey={gymKey}
               durationS={Math.round(run.durationMs / 1000)}
               width={cardWidth}
               height={(cardWidth * gymCardHeight(cardFormat)) / GYM_CARD_WIDTH}

@@ -49,6 +49,9 @@ data class WatchTrack(
     val movingMs: Long,
     val kcal: Double?,
     val heartAvgBpm: Int?,
+    /** The match's taps on the wrist (TASK-552 part F3): the phone counts
+     * them at the match's end when it did not record the match itself. */
+    val matchTaps: List<MatchTapRecord> = emptyList(),
 ) {
     enum class Status(val raw: String) {
         /** The runner ended it. */
@@ -81,7 +84,11 @@ data class WatchTrack(
         "movingMs" to movingMs,
         "kcal" to kcal,
         "heartAvgBpm" to heartAvgBpm?.toLong(),
-    )
+    ).apply {
+        if (matchTaps.isNotEmpty()) {
+            put("matchTaps", matchTaps.map { linkedMapOf("id" to it.id, "key" to it.key, "atMs" to it.atMs) })
+        }
+    }
 
     /** The file as JSON bytes. */
     fun toJson(): ByteArray = Json.write(encoded()).toByteArray(Charsets.UTF_8)
@@ -119,7 +126,26 @@ data class WatchTrack(
                 distanceM, movingMs,
                 optionalReal(fields, "kcal"),
                 optionalWhole(fields["heartAvgBpm"])?.toInt(),
+                matchTapsOf(fields["matchTaps"]),
             )
+        }
+
+        /** At most this many taps: the API's taps in a match
+         * (MATCH_EVENTS_MAX) and the games of a long tennis match. */
+        const val MAX_MATCH_TAPS = 400
+
+        /** The taps of the file: none when the field is not there. */
+        internal fun matchTapsOf(value: Any?): List<MatchTapRecord> {
+            if (value == null) return emptyList()
+            val list = value as? List<*>
+            if (list == null || list.size > MAX_MATCH_TAPS) fail(WatchMessageError.INVALID_FIELD)
+            return list.map { item ->
+                val tap = item as? Map<*, *> ?: fail(WatchMessageError.INVALID_FIELD)
+                val key = (tap["key"] as? String)?.takeIf { it.isNotEmpty() }
+                val atMs = integer(tap["atMs"])?.takeIf { it >= 0 }
+                if (key == null || atMs == null) fail(WatchMessageError.INVALID_FIELD)
+                MatchTapRecord(WatchMessage.tapId(tap["id"]), key, atMs)
+            }
         }
 
         fun fromJson(bytes: ByteArray): WatchTrack = decode(

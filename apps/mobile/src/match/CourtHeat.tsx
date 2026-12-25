@@ -3,6 +3,7 @@ import { type DimensionValue, StyleSheet, Text, View } from "react-native";
 
 import { t } from "../i18n";
 import type { TrackFix } from "../navigation/trackRecorder";
+import { matchHeat } from "../theme/matchHeat";
 import { color, fontSize, fontWeight, radius, space } from "../theme/tokens";
 import { CourtCorners } from "./CourtCorners";
 import {
@@ -233,7 +234,7 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     left: 0,
-    backgroundColor: color.hue.orange,
+    backgroundColor: matchHeat,
   },
   share: {
     color: color.text,

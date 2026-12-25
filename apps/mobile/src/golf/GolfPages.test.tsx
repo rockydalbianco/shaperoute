@@ -94,6 +94,11 @@ describe("«Today»", () => {
     expect(screen.getByTestId("golf-last")).toHaveTextContent(/Lakeside Golf Club/);
     expect(screen.getByLabelText("Strokes: 42")).toBeOnTheScreen();
     expect(screen.getByLabelText("Par 36: +6")).toBeOnTheScreen();
+    // Long names on lines of their own, never cut.
+    expect(screen.getByLabelText("Holes played: 9")).toBeOnTheScreen();
+    for (const name of ["Rounds played", "Holes played"]) {
+      expect(screen.getByText(name).props.numberOfLines).toBeUndefined();
+    }
   });
 
   test("this week from Monday: how many rounds and how far", async () => {
@@ -135,7 +140,9 @@ describe("«Rounds»", () => {
     expect(screen.getByLabelText("Holes played: 9")).toBeOnTheScreen();
     // The counts on lines of their own, their names never cut.
     expect(screen.getByLabelText(/^Birdies or better: \d+$/)).toBeOnTheScreen();
-    expect(screen.getByText("Birdies or better").props.numberOfLines).toBeUndefined();
+    for (const name of ["Rounds played", "Holes played", "Birdies or better"]) {
+      expect(screen.getByText(name).props.numberOfLines).toBeUndefined();
+    }
     expect(screen.getByTestId("golf-bests")).toHaveTextContent(/Best round · 9 holes/);
     expect(screen.getByTestId("golf-average")).toHaveTextContent(/\+6\.0/);
     await fireEvent.press(screen.getByTestId("golf-best"));

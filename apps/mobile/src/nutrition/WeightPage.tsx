@@ -33,6 +33,7 @@ import { type LocalDay } from "./localDay";
 import { MeasurementPage } from "./MeasurementPage";
 import { AddMeasurementsForm, MeasureEntryView } from "./MeasurementsForm";
 import { MeasurementsSection } from "./MeasurementsSection";
+import { MeasureTable } from "./MeasureTablePage";
 import { chartPoints, WeightChart } from "./WeightChart";
 import { WeightGoalView } from "./WeightGoalSheet";
 import { Choices, weightStyles as styles, wordDay } from "./weightParts";
@@ -53,7 +54,9 @@ type View_ =
   // The body measurements (TASK-624 part B): the five at once, a
   // measurement's page, and one of its entries to change.
   | { at: "measures-add" }
-  | { at: "measure"; measure: Measure; day: LocalDay | null };
+  | { at: "measure"; measure: Measure; day: LocalDay | null }
+  // The months in a table, with the summary (TASK-674 part C).
+  | { at: "measure-table" };
 
 /** The weigh-ins «All weigh-ins» shows at first, the latest, and how many
  * more each «Show more» adds (TASK-538, the user's choice 2): a year of
@@ -116,6 +119,13 @@ function Body({ today, now }: { today: LocalDay; now: Date }) {
     return (
       <Frame onBack={() => setView({ at: "page" })}>
         <AddMeasurementsForm today={today} onDone={() => setView({ at: "page" })} />
+      </Frame>
+    );
+  }
+  if (view.at === "measure-table") {
+    return (
+      <Frame onBack={() => setView({ at: "page" })}>
+        <MeasureTable today={today} />
       </Frame>
     );
   }
@@ -327,6 +337,7 @@ function Body({ today, now }: { today: LocalDay; now: Date }) {
         <MeasurementsSection
           onAdd={() => setView({ at: "measures-add" })}
           onOpen={(measure) => setView({ at: "measure", measure, day: null })}
+          onTable={() => setView({ at: "measure-table" })}
         />
       )}
 

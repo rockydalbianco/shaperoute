@@ -11,11 +11,12 @@ import { DIARY_CSV_ON } from "./diaryCsvOn";
 import { DiarySendSheet } from "./DiarySendSheet";
 import { DiaryView } from "./DiaryView";
 import { HowWeCalculate } from "./HowWeCalculate";
-import { type LocalDay, localDayOf } from "./localDay";
+import type { LocalDay } from "./localDay";
 import { NutritionWelcome } from "./NutritionWelcome";
 import { PlanView } from "./PlanView";
 import { RecipesView } from "./RecipesView";
 import { useNutrition } from "./useNutrition";
+import { useToday } from "./useToday";
 
 type Props = {
   /** The phone's day, now; a test gives its own. */
@@ -54,7 +55,7 @@ export function NutritionPage({ today, onLogIn }: Props) {
   // The door (part J): the first time, and again from «How it works». It
   // stays until its last step, though the rules are read on the way.
   const [door, setDoor] = useState(!settings.noticeSeen);
-  const day = today ?? localDayOf(new Date());
+  const day = useToday(today);
   return (
     <ScrollView
       {...headerScroll}

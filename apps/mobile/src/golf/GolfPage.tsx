@@ -78,10 +78,8 @@ export function GolfYear({
       <Text style={styles.label} accessibilityRole="header">
         {t("Season {years}", { years })}
       </Text>
-      <View style={styles.tiles}>
-        <Tile label={t("Rounds played")} value={String(totals.rounds)} />
-        <Tile label={t("Holes played")} value={String(totals.holes_played)} />
-      </View>
+      <CountLine label={t("Rounds played")} count={totals.rounds} />
+      <CountLine label={t("Holes played")} count={totals.holes_played} />
       <CountLine label={t("Birdies or better")} count={totals.birdies_or_better} />
       <CountLine label={t("Pars")} count={totals.pars} />
       <CountLine label={t("Bogeys")} count={totals.bogeys} />

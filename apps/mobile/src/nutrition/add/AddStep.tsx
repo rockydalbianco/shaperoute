@@ -30,7 +30,12 @@ export type Step =
   | { at: "photo" };
 
 /** «My food» with nothing written yet. */
-export const NEW_OWN: Step = { at: "own", food: null, written: null, typed: "" };
+export const NEW_OWN: Extract<Step, { at: "own" }> = {
+  at: "own",
+  food: null,
+  written: null,
+  typed: "",
+};
 
 /** What the name of `food` opens: its grams, from the ones it has in the
  * meal or had the last time, or the numbers of a «Quick add». */

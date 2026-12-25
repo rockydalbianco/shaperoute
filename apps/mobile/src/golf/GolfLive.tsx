@@ -12,6 +12,7 @@ import { currentOwner } from "../account/currentOwner";
 import { t } from "../i18n";
 import { Chip } from "../match/MatchStart";
 import type { Track } from "../navigation/trackRecorder";
+import { runSpan } from "../match/runSpan";
 import { Tile } from "../screens/RunPanel";
 import {
   color,
@@ -51,13 +52,6 @@ import { useWatchGolf } from "../watch/useWatchLiveMatch";
  * closed in the middle finds it again.
  */
 
-function firstAndLast(track: Track): [number | null, number | null] {
-  const { fixes } = track;
-  return fixes.length === 0
-    ? [null, null]
-    : [fixes[0].timeMs, fixes[fixes.length - 1].timeMs];
-}
-
 /** Where the player is now: the recording's last fix. */
 export function positionOf(track: Track): LatLon | null {
   return track.fixes[track.fixes.length - 1]?.point ?? null;
@@ -74,7 +68,7 @@ export function useGolfUnderWay(
 ): [GolfUnderWay | null, Update, (round: GolfUnderWay) => void] {
   const [round, setRound] = useState<GolfUnderWay | null>(() => {
     const kept = loadGolfRound();
-    const [first, last] = firstAndLast(track);
+    const [first, last] = runSpan(track, now());
     if (kept !== null && golfBelongsToRun(kept, first, last, now())) {
       const resumed = kept.endedMs === null ? kept : { ...kept, endedMs: null };
       saveGolfRound(resumed);

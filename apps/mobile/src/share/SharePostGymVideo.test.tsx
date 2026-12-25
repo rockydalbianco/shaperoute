@@ -28,12 +28,8 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import type { AccountState } from "../account/useAccount";
 import { ActivitiesContext, useActivitiesDoor } from "../activities/activitiesDoor";
 import { dayLabel } from "../activities/activityText";
-import {
-  GYM_VIDEO_COLORS,
-  GYM_VIDEO_FILE,
-  type GymVideo,
-  gymVideoScene,
-} from "../gym/gymVideo";
+import * as gymVideoPictures from "../gym/gymVideo";
+import { GYM_VIDEO_COLORS, GYM_VIDEO_FILE, type GymVideo } from "../gym/gymVideo";
 import { MessagesContext, type MessagesDoor } from "../messages/messagesDoor";
 import { FollowsContext, type FollowsDoor } from "../social/followsDoor";
 import { audioTrackOf } from "./m4a";
@@ -68,10 +64,6 @@ jest.mock("expo-audio", () => ({ createAudioPlayer: jest.fn(() => mockPlayer) })
 jest.mock("./useTogether", () => ({
   useTogether: jest.fn(() => ({ state: { kind: "none" }, page: null })),
 }));
-jest.mock("../gym/gymVideo", () => ({
-  ...jest.requireActual<typeof import("../gym/gymVideo")>("../gym/gymVideo"),
-  gymVideoScene: jest.fn(),
-}));
 // The switches: the card on, the video as each test says.
 let mockVideoOn = true;
 jest.mock("../gym/gymShareOn", () => ({
@@ -89,12 +81,11 @@ const { injectJavaScript: inject } =
   jest.requireMock<typeof import("../../__mocks__/react-native-webview")>(
     "react-native-webview",
   );
-const realScene =
-  jest.requireActual<typeof import("../gym/gymVideo")>("../gym/gymVideo").gymVideoScene;
+const realScene = gymVideoPictures.gymVideoScene;
 const share = jest.mocked(Sharing.shareAsync);
 const available = jest.mocked(Sharing.isAvailableAsync);
 const track = jest.mocked(musicTrack);
-const make = jest.mocked(gymVideoScene);
+const make = jest.spyOn(gymVideoPictures, "gymVideoScene");
 const together = jest.mocked(useTogether);
 const fetchSpy = jest.spyOn(globalThis, "fetch");
 /** The app's «Energy», as the phone reads it. */

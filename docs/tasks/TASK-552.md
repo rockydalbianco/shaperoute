@@ -2581,7 +2581,8 @@ Apple Watch SE 3 da 40 mm, watchOS 27.
   senza allenamento): le scritte entrano in italiano, tedesco, spagnolo e
   francese; in inglese guardato solo il 40–30. Con tocchi veri: da 40–30 «Us»
   chiude il game, «Undo» lo riapre, 40–40, vantaggio e ritorno al pari; «Ace»
-  mostra la sua scritta per un secondo e non dà il punto.
+  mostra la sua scritta per un secondo e non dà il punto. L'utente ha visto le
+  foto e l'ha approvata: «Sì, va bene» (2026-12-25).
 - *Testo molto grande* (accessibilità): in tedesco «Doppelfehler» e
   «Gewinnschlag» si tagliano, in `MatchView.swift`. Non blocca la prova.
 - *Non ancora visti*: le pagine di calcio, calcetto, basket e golf, il giro

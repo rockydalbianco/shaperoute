@@ -5999,4 +5999,22 @@ export const ES: Table = {
   "This takeoff is no longer on OpenStreetMap.":
     "Este despegue ya no está en OpenStreetMap.",
   // end of TASK-639 A
+  // src/match/lineup/ (TASK-579 part A1), approved by the user on 2026-12-23: «Sì, approvo»
+  Lineup: "Alineación",
+  Formation: "Sistema",
+  Squad: "Plantilla",
+  "On the pitch": "En el campo",
+  Bench: "Banquillo",
+  Nickname: "Apodo",
+  "No. {number}": "N.º {number}",
+  "Bring on": "Entra",
+  "Reset positions": "Recolocar",
+  "Drag a player, or tap one and then tap a spot.":
+    "Arrastra a un jugador, o tócalo y luego toca un punto.",
+  "First tap who goes off.": "Toca primero a quien sale.",
+  "Your lineup stays on this phone.": "Tu alineación se queda en este teléfono.",
+  "Swap with {name}": "Intercambiar con {name}",
+  "{a} and {b} swapped": "{a} y {b} intercambiados",
+  "{a} on, {b} off": "Entra {a}, sale {b}",
+  // end of TASK-579 A1
 };

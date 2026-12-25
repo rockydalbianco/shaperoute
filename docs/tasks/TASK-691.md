@@ -435,13 +435,25 @@ righe di privacy.
    nell'ADR: il formato del file e che cosa fa il ripristino quando
    sul telefono ci sono già dei registri (unire senza doppioni).
 
+11. **Non è un'app per bambini** — proposta. *Nell'app*: la sezione
+   parla al genitore, mai al bambino; stesso aspetto del resto di
+   MuW, nessun disegno, mascotte, gioco, adesivo, badge o suono.
+   *Negli store*: al massimo una riga che la presenta come uno
+   strumento per i genitori; nessuna immagine di bambini o
+   giocattoli; pubblico, età e categoria restano quelli di oggi.
+   *Pubblicità*: nessuna pubblicità nelle schermate del registro,
+   mai, anche quando MuW avrà la pubblicità — promessa nuova, che va
+   nelle righe di privacy. L'utente: **«Sì, così»** (2026-12-25).
+   Conseguenza: la bozza della richiesta all'OMS non ha più parti tra
+   parentesi quadre (restano solo nome ed email dell'utente).
+
    *(Nota alla scelta 1.)*
    **Richiesta di permesso all'OMS**: bozza in inglese in
    `out/TASK-691/richiesta-permesso-oms.md` (cartella fuori da git,
    nel checkout principale, come la richiesta di parere di TASK-673).
    La manda l'utente col modulo dell'OMS; da qui non parte niente. Le
-   parte tra parentesi quadre che resta (niente pubblicità nelle
-   schermate del registro) si chiude con la scelta 11.
+   bozza è completa dalla scelta 11 (2026-12-25): restano da
+   scrivere solo nome ed email dell'utente.
 
 ## Legami
 
@@ -461,7 +473,7 @@ righe di privacy.
 Parte 0 aperta. Risposta 1 avuta il 2026-12-23: l'utente vuole le
 curve; 1b: il registro esce intanto senza, e le curve si accendono
 quando arrivano il permesso dell'OMS e il parere. Bozza della
-richiesta all'OMS pronta (la manda lui, dopo la scelta 11).
+richiesta all'OMS pronta e completa dal 2026-12-25 (la manda lui).
 Scelta 2 (2026-12-23): l'ordine proposto va bene. Scelta 3
 (2026-12-25): si accende dalle Impostazioni, schermata «Before you
 start» una volta, si apre dalla pagina del peso. Scelta 5 (2026-12-25): del
@@ -473,12 +485,13 @@ con la sola linea del bambino, differenza come numero grigio, curve
 (quando ci sono) solo linee grigie senza percentile né avvisi.
 Scelte 9 e 10 (2026-12-25): copia a mano senza password, spegnere
 tiene i dati, cancellare un bambino o tutto con una conferma sola.
-Prossima domanda, **11**: come resta chiaro che MuW non è un'app per
-bambini. Proposta pronta — nell'app: la sezione parla al genitore,
-mai al bambino; stesso aspetto del resto di MuW, nessun disegno,
-mascotte, gioco, adesivo, badge o suono. Negli store: al più una
-riga che la presenta come uno strumento per i genitori; nessuna
-immagine di bambini o giocattoli; pubblico, età e categoria restano
-quelli di oggi. E nessuna pubblicità nelle schermate del registro,
-mai, anche quando MuW avrà la pubblicità: va nelle righe di privacy e
-chiude l'ultima parentesi della richiesta all'OMS. Poi 12, 13, 14.
+Scelta 11 (2026-12-25): parla al genitore, stesso aspetto di MuW,
+negli store una riga sola e nessuna immagine di bambini, nessuna
+pubblicità nelle schermate del registro. Prossima domanda, **12**: il
+nome. Proposta pronta: «My children's growth» · «La crescita dei miei
+figli» · «Das Wachstum meiner Kinder» · «La croissance de mes
+enfants» · «El crecimiento de mis hijos» (come «My cycle» e «My
+pregnancy»; al plurale perché vale per uno o più figli e in italiano
+non sceglie tra figlio e figlia). Alternativa più corta: «Growth
+log», scartata nella proposta perché in un'app di sport si legge
+come crescita dei muscoli. Poi 13, 14.

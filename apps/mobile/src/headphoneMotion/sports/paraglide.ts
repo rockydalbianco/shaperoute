@@ -1,5 +1,6 @@
+import { turnRateDps } from "./mount";
 import type { MotionSample } from "./sample";
-import { movingMean, totalG, unwrapDeg } from "./signal";
+import { integrated, largest, movingMean, totalG } from "./signal";
 
 /** Provisional (TASK-627): to be set on the user's recordings. */
 export const PARAGLIDE = {
@@ -10,6 +11,12 @@ export const PARAGLIDE = {
   reverseDeg: 20,
   /** …and counts from this many degrees. */
   minTurnDeg: 90,
+  /** Turning slower than this many degrees a second is the heading
+   * drifting (there is no compass in a headphone), not the wing. */
+  minRateDps: 2,
+  /** A circle counts this many degrees short of the whole 360: the
+   * heading added up loses a little at the two ends of a turn. */
+  circleSlackDeg: 15,
 } as const;
 
 export type ParaglideMetrics = {
@@ -26,17 +33,19 @@ export type ParaglideMetrics = {
 };
 
 /**
- * A flight from a headphone in the ear: the turns from the heading (a
- * positive yaw is a turn to the left), the load from the accelerations.
- * In a steady turn the load is 1 / cos(bank), wherever the headphone
- * points.
+ * A flight from a headphone in the ear: the turns from the turning around
+ * the vertical added up (so left is left however the headphone sits), the
+ * load from the accelerations. In a steady turn the load is
+ * 1 / cos(bank), wherever the headphone points.
  */
 export function paraglideMetrics(samples: readonly MotionSample[]): ParaglideMetrics {
   const times = samples.map((sample) => sample.t);
-  const heading = movingMean(
-    unwrapDeg(samples.map((sample) => sample.yawDeg)),
+  // To the left positive, as the turns below count it.
+  const heading = integrated(
+    movingMean(samples.map(turnRateDps), times, PARAGLIDE.smoothS).map((rate) =>
+      Math.abs(rate) < PARAGLIDE.minRateDps ? 0 : -rate,
+    ),
     times,
-    PARAGLIDE.smoothS,
   );
   let turnedLeftDeg = 0;
   let turnedRightDeg = 0;
@@ -49,10 +58,10 @@ export function paraglideMetrics(samples: readonly MotionSample[]): ParaglideMet
     }
     if (degrees > 0) {
       turnedLeftDeg += size;
-      circlesLeft += Math.floor(size / 360);
+      circlesLeft += Math.floor((size + PARAGLIDE.circleSlackDeg) / 360);
     } else {
       turnedRightDeg += size;
-      circlesRight += Math.floor(size / 360);
+      circlesRight += Math.floor((size + PARAGLIDE.circleSlackDeg) / 360);
     }
   };
   // A turn runs from one end of the heading to the other: it ends where
@@ -80,10 +89,7 @@ export function paraglideMetrics(samples: readonly MotionSample[]): ParaglideMet
   if (way !== 0) {
     close(furthest - from);
   }
-  const peakG = Math.max(
-    0,
-    ...movingMean(samples.map(totalG), times, PARAGLIDE.smoothS),
-  );
+  const peakG = largest(movingMean(samples.map(totalG), times, PARAGLIDE.smoothS));
   return {
     turnedLeftDeg,
     turnedRightDeg,

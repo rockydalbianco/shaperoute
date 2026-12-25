@@ -751,6 +751,7 @@ lasciando le righe d'indice.
 - ADR-0488 — Il video della partita resta sul telefono (TASK-663): si registra con `expo-camera` (con audio) e si riguarda con `expo-video`, due dipendenze native approvate dall'utente; il punteggio non è nel file ma in segnalibri (momento + punteggio) tenuti accanto, mostrati sopra il video dentro MuW; i punti si possono segnare dopo; nessun video al server; tutto dietro `MATCH_FILM_ON` · 2026-12-22 · Attiva
 - ADR-0487 — La palestra condivisa come il post (TASK-669): al posto del riquadro giallo la scheda del Feed come immagine, «Post» 4:5 e «Story» 9:16 con la prima foto, e un video animato di 12 s sulla pagina del video della corsa con i dieci brani di MuW; sempre sulla tavolozza scura (`NIGHT`), colori e caratteri solo dai token; con gli esercizi nascosti solo tempo e battito; solo la palestra e solo il proprio allenamento, tutto sul telefono, niente al server; due interruttori spenti · 2026-12-22 · Accettata
 - ADR-0460, precisazione 1 (TASK-594) — L'apertura della pagina nel browser (A2b): prima chi mostra la pagina, poi `webFetch`, poi i file tenuti, e solo dopo l'app (prima i file lanciano un errore); un segno d'uscita che se ne va non riavvia nessuna pagina e lascia 2 s a chi l'ha scritto, contati dall'ora che porta; `ownChange` dice che cosa ha scritto; la porta di un riquadro è della sua pagina (chiave a 128 bit e `MessagePort`), i link non caricano nel riquadro; un deposito muto dopo 10 s apre la pagina con file solo per la visita; ingresso `index.web.ts` con `"main": "./index"`; nessuno script `web` né sezione `web` nel config, perché spostano l'impronta nativa
+- ADR-0489 — Gli allenamenti di Apple Salute senza percorso (TASK-672): palestra, yoga, stretching e nuoto in piscina si aggiungono senza traccia con `source: file` sui tre salvataggi già esistenti, nessuna migrazione; chiave dall'UUID di Salute; palestra senza serie, sessione con routine `appleHealth`, vasca mai inventata; battito medio e massimo con «Show heart rate»; fuori da livelli, badge, concorso e gioco; indoor in una parte a sé; spento di default · 2026-12-23 · Accettata
 - ADR-0490 — La domanda per chi chiede di entrare in un gruppo Request (TASK-656): `groups.join_question` (≤ 120, una riga) e `group_requests.answer` (≤ 200, una riga), migrazione 0133 additiva; risposta obbligatoria dall'app nuova, un'app di prima chiede senza; la leggono solo admin e co-admin in «Requests», mai nella push; vive sulla riga della richiesta e se ne va con ogni decisione, col gruppo e con l'account; la domanda passa dal filtro e da un controllo fisso contro telefoni, email, link e parole dei dati personali; modulo nuovo del server, aggancio a `groups.py` in un commit finale; spento di default · 2026-12-22 · Accettata
 - ADR-0397, precisazione 16 (TASK-652) — La linea «Trend» del peso: media esponenziale che tiene conto dei giorni (10 % al giorno, come «The Hacker's Diet») su tutte le pesate, calcolata ogni volta sul telefono; linea e riga «Trend {weight}» solo con almeno 3 pesate nei 14 giorni che finiscono con l'ultima; il numero grande resta la pesata di oggi; niente al server, nessun consiglio; interruttore spento · 2026-12-22 · Attiva
 - ADR-0486 — La pagina Live col video (TASK-667): il video in diretta vive sempre su una piattaforma esterna (YouTube, Twitch) e MuW non lo riceve, non lo distribuisce e non lo conserva; si può aggiungere alla live di ogni sport, non solo alle partite, e si guarda in alto nella pagina Live col lettore ufficiale, coi dati e la chat sotto e mai niente sopra il lettore; lo vede chi può già aprire la live, mai gli sconosciuti della mappa; lo aggiunge solo chi ha dato la conferma dei 18 anni; nella chat scrive solo chi ti segue, gli sconosciuti restano ai tifi pronti; cambia in parte ADR-0469 (scelte 2 e 3) e ADR-0456, è la regola citata da 593 A e 663 D · 2026-12-22 · Accettata
@@ -15907,3 +15908,60 @@ nessuna riga di privacy (la nota lascia il telefono solo nel CSV che manda
 l'utente); cambiando telefono le note non vengono con sé. Il codice sui
 file del libretto e del CSV va dopo 645 B; sulla scheda di fine volo prima
 di 665. Un OTA dopo l'accensione.
+
+## ADR-0489 — Gli allenamenti di Apple Salute senza percorso
+
+**Stato**: Accettata · 2026-12-23 · TASK-672. Numero dal Coordinatore
+(fork 7, 2026-12-22). Scelte di prodotto dell'utente 1–6 del 2026-12-22 e
+7 del 2026-12-23 (`tasks/TASK-672.md`); il resto deciso dall'agente su
+delega dell'utente, con le condizioni del Coordinatore del 2026-12-23.
+
+**Contesto**: «From Apple Health» (ADR-0464) lascia in grigio gli
+allenamenti senza percorso: palestra, yoga, piscina, corsa al chiuso.
+L'utente li vuole aggiungere senza mappa. Il server di prima non li sapeva
+salvare come importati: la palestra scritta a mano vuole le serie e rifiuta
+il battito, la sessione di stretching non ha battito né provenienza, il
+nuoto in piscina non ha provenienza.
+
+**Decisione**:
+
+- **Stessa provenienza delle corse importate**: `source: "file"` su `PUT
+  /me/gym-sessions/{key}`, `/me/stretch-sessions/{key}` e
+  `/me/pool-swims/{key}`. `runs_source_check` la ammette già: nessuna
+  migrazione. Stretching e piscina, che prima non scrivevano la provenienza
+  (valeva `muw`), ora la scrivono.
+- **Chiave**: l'UUID di Salute senza trattini, minuscolo: lo stesso
+  allenamento è sempre la stessa attività (`200`, resta com'era), anche
+  sopra una già registrata con MuW.
+- **Palestra**: con `file` nessuna serie, pausa, recupero, scheda o
+  stretching; il battito sì. A mano (`manual`) le serie restano
+  obbligatorie. Zero serie con `muw` restano ammesse come prima: le app già
+  installate le mandano.
+- **Yoga e stretching**: le colonne `routine`, `minutes`, `exercises` sono
+  obbligatorie (migrazione 0079), quindi con `file` la routine è la chiave
+  fissa `appleHealth` (nessuna routine del telefono la usa, non comincia per
+  `course_`), `exercises` 0, `minutes` la durata al minuto fino a 60. Il
+  battito solo con `file`, sulle colonne `runs.heart_*` (0061), mostrato
+  con la regola del nuoto.
+- **Piscina**: vasca e vasche restano obbligatorie e non si inventano
+  (scelta 7): vasca di Salute o scritta nel modulo, vasche dai metri.
+- **Fuori dal gioco**: livelli e classifica della palestra, badge, concorso
+  e forme di gruppo leggono `source = 'muw'`; gioco e record nascono solo
+  dalle corse con traccia. Calendario, totali del profilo e attrezzatura le
+  contano, come ogni importata.
+- **Indoor** (corsa, camminata, bici senza traccia): parte a sé, con la
+  regola `runs_track_check` da allargare e un tipo nuovo in `reads.py`.
+- **Interruttore** `HEALTH_TRACKLESS_ON` nell'app, spento; la frase della
+  privacy online prima dell'accensione.
+
+**Alternative scartate**: una provenienza nuova `health` (una migrazione
+del vincolo e ogni filtro `<> 'muw'` da rivedere, senza niente in più per
+chi guarda); la palestra come `manual` senza serie (allenta una regola
+delle scritte a mano e resta senza battito); colonne facoltative per
+routine e vasca (migrazione, e le app installate leggono quei campi come
+obbligatori).
+
+**Conseguenze**: un passo del server col sì dell'utente prima che l'app
+mandi `file`; un server di prima risponde `422` ai campi nuovi; le app
+installate ricevono palestre senza serie e sessioni con routine
+`appleHealth`, da provare sulla 1.2.2 prima dell'accensione.

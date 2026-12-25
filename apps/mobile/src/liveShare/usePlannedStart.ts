@@ -4,9 +4,10 @@ import { Alert } from "react-native";
 
 import { t } from "../i18n";
 import { runControl, subscribeRunControl } from "../navigation/runControl";
+import { startPlannedAsking } from "../safetyCheckin/openCheckinAsk";
 import { useFollowsDoor } from "../social/followsDoor";
 import { fetchMyPlannedLives, type LiveApiOptions } from "./liveShareApi";
-import { liveShareStatus, startPlannedLive } from "./liveShareStore";
+import { liveShareStatus } from "./liveShareStore";
 
 /** The planned live a recording starting now could be: one's own, within
  * its hours (`can_start`), the soonest first. */
@@ -34,6 +35,7 @@ export function askToStart(live: LiveItem, onStart: () => void): void {
  * an account and nothing shared yet, one's own planned live within its
  * hours is offered (`askToStart`). A yes starts its share, with its
  * audience and heart rate. No network or none to start: nothing is said.
+ * With a safety check-in still open it asks first (TASK-597).
  */
 export function usePlannedStart(fetchFn?: typeof fetch, apiKey?: string | null): void {
   const { apiUrl, account } = useFollowsDoor();
@@ -59,7 +61,7 @@ export function usePlannedStart(fetchFn?: typeof fetch, apiKey?: string | null):
         askToStart(
           live,
           () =>
-            void startPlannedLive(api, id, null, {
+            void startPlannedAsking(api, id, null, {
               title: live.title ?? "",
               audience: live.audience_feed,
             }),

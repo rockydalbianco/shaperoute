@@ -4,11 +4,12 @@ import { useEffect, useRef, useSyncExternalStore } from "react";
 import {
   type LiveShareStatus,
   liveShareStatus,
-  startLiveShare,
+  type startLiveShare,
   stopLiveShare,
   subscribeLiveShare,
 } from "../liveShare/liveShareStore";
 import { runControl, subscribeRunControl } from "../navigation/runControl";
+import { startLiveAsking } from "../safetyCheckin/openCheckinAsk";
 import { runActivityOf } from "../settings/sport";
 import { useSport } from "../settings/useSport";
 import { useFollowsDoor } from "../social/followsDoor";
@@ -76,7 +77,7 @@ function settledShare(): Promise<LiveShareStatus> {
 const REAL: AtStartDeps = {
   on: LIVE_MAP_ON,
   readPref: fetchLiveMapPref,
-  start: startLiveShare,
+  start: startLiveAsking,
   settled: settledShare,
   shared: liveShareStatus,
   putOnMap: putLiveOnMap,
@@ -95,7 +96,8 @@ export type AtStartOutcome =
   /** The person's own live, already on, could not go on the map: left as
    * it is. */
   | "left_as_it_is"
-  /** The live could not be made: nothing is shared. */
+  /** The live could not be made, or a safety check-in is still open and the
+   * person did not say «I'm OK» (TASK-597): nothing is shared. */
   | "failed"
   | "on_map"
   /** Made, not put on the map, and stopped. */

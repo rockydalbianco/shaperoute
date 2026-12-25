@@ -47,13 +47,16 @@ test("each notification touched is told once", async () => {
   const opening = phone.response({ drawing_id: "a" });
   phone.phone.last = opening;
   const stop = onNotificationTapped(told);
-  expect(told).toHaveBeenCalledWith({ drawing_id: "a" });
+  expect(told).toHaveBeenCalledWith({ drawing_id: "a" }, null);
   // The same one handed again by the listener: not again.
   phone.addNotificationResponseReceivedListener.mock.calls[0][0](opening);
   expect(told).toHaveBeenCalledTimes(1);
   phone.tap({ drawing_id: "b" });
-  expect(told).toHaveBeenLastCalledWith({ drawing_id: "b" });
+  expect(told).toHaveBeenLastCalledWith({ drawing_id: "b" }, null);
+  // Its button touched, which one is told too (TASK-597).
+  phone.tap({ kind: "safety_check" }, "safety_ok");
+  expect(told).toHaveBeenLastCalledWith({ kind: "safety_check" }, "safety_ok");
   stop();
   phone.tap({ drawing_id: "c" });
-  expect(told).toHaveBeenCalledTimes(2);
+  expect(told).toHaveBeenCalledTimes(3);
 });

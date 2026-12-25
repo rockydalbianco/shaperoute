@@ -5857,6 +5857,37 @@ export const DE: Table = {
   "You won't be warned if {name} isn't back in time. {name} will see you're no longer a contact.":
     "Du wirst nicht gewarnt, wenn {name} nicht rechtzeitig zurück ist. {name} sieht, dass du kein Kontakt mehr bist.",
   // end of TASK-597 C1
+  // TASK-597 C2: the safety check-in during an activity, src/safetyCheckin/
+  // (texts approved 2026-12-25)
+  "Safety check-in": "Sicherheits-Check-in",
+  "If you're not back in time, or you don't move for 20 minutes, we'll warn your contacts.":
+    "Wenn du nicht rechtzeitig zurück bist oder dich 20 Minuten nicht bewegst, warnen wir deine Kontakte.",
+  "Back by": "Zurück bis",
+  "Up to 3 contacts": "Bis zu 3 Kontakte",
+  "MuW is not an emergency service. If you're in danger, call your local emergency number.":
+    "MuW ist kein Notrufdienst. Wenn du in Gefahr bist, ruf den Notruf an.",
+  "Check-in on · back by {time}": "Check-in aktiv · zurück bis {time}",
+  "I'm OK": "Mir geht's gut",
+  "I've arrived": "Ich bin da",
+  "+30 min": "+30 Min.",
+  "Your contacts have been warned. Tap «I'm OK» to tell them you're fine.":
+    "Deine Kontakte wurden gewarnt. Tippe auf «Mir geht's gut», um ihnen zu sagen, dass alles in Ordnung ist.",
+  "Turn on notifications: we ask «Are you OK?» before we warn your contacts.":
+    "Schalte die Mitteilungen ein: Wir fragen «Alles okay?», bevor wir deine Kontakte warnen.",
+  "Turn on notifications": "Mitteilungen einschalten",
+  "You can choose a contact once they say yes.":
+    "Du kannst einen Kontakt wählen, sobald er zugesagt hat.",
+  "Warning sent": "Warnung gesendet",
+  "Warning not sent yet: we keep trying":
+    "Warnung noch nicht gesendet: Wir versuchen es weiter",
+  "A safety check-in is still open. If you're OK, we close it and share your new activity.":
+    "Ein Sicherheits-Check-in ist noch offen. Wenn es dir gut geht, schließen wir ihn und teilen deine neue Aktivität.",
+  "Your live link has ended, so the check-in is closed too. Your contacts won't be warned.":
+    "Dein Live-Link ist beendet, deshalb endet auch der Check-in. Deine Kontakte werden nicht gewarnt.",
+  "Tell your contacts you're OK?": "Deinen Kontakten sagen, dass es dir gut geht?",
+  "Couldn't turn on the check-in. Try again.":
+    "Der Check-in konnte nicht eingeschaltet werden. Versuche es erneut.",
+  // end of TASK-597 C2
   // TASK-642 A: «Import several flights»
   "Import several flights": "Mehrere Flüge importieren",
   "Up to 100 IGC files at once. They are added as Only me and stay out of the Feed.":

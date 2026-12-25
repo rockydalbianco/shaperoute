@@ -1,7 +1,6 @@
 import {
   SAFETY_SAVED_CONTACTS_MAX,
   type SafetyContact,
-  type SafetyContactState,
   type SafetyRequest,
 } from "@shaperoute/shared-types";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -22,6 +21,7 @@ import { color, fontSize, fontWeight, MIN_TAP_SIZE, space } from "../theme/token
 import { BackButton } from "../ui/BackButton";
 import { Tap } from "../ui/Tap";
 import { AddSafetyContact } from "./AddSafetyContact";
+import { STATE_NOTES } from "./contactNotes";
 import {
   addSafetyContact,
   answerSafetyRequest,
@@ -39,14 +39,6 @@ import { SafetyContactFor, SafetyRequests } from "./SafetyRequests";
 /** Approved by the user on 2026-12-25 with the page's other texts
  * (tasks/TASK-597.md). In English; shown with t(). */
 export const SAFETY_CONTACTS_TITLE = tLater("Safety contacts");
-
-/** Under a contact one cannot count on now. */
-const STATE_NOTES: Readonly<Record<SafetyContactState, string | null>> = {
-  ok: null,
-  pending: tLater("Waiting for a yes"),
-  stopped: tLater("No longer gets MuW emails"),
-  left: tLater("No longer your contact"),
-};
 
 type Props = {
   visible: boolean;

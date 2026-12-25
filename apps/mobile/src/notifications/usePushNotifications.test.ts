@@ -50,16 +50,16 @@ function state(token: string | null, push: boolean): AccountState {
   return { status: "signedIn", session: signedIn };
 }
 
-type Props = { token: string | null; push: boolean };
+type Props = { token: string | null; push: boolean; safetyOn?: boolean };
 
 async function hook(fetchFn: jest.Mock, initialProps: Props) {
   const rendered = await renderHook(
-    ({ token, push }: Props) =>
+    ({ token, push, safetyOn }: Props) =>
       usePushNotifications(
         URL,
         { state: state(token, push), sessionEnded: ended },
         { openDrawing, openProfile, openPlay, openChallenge, openContest },
-        { fetchFn, key: null },
+        { fetchFn, key: null, safetyOn },
       ),
     { initialProps },
   );
@@ -207,4 +207,42 @@ test("signed out, a touched notification opens nothing", async () => {
   await hook(answers(), { token: null, push: false });
   await act(async () => phone.tap(examples[0]));
   expect(openDrawing).not.toHaveBeenCalled();
+});
+
+// --- «Are you OK?» of a safety check-in (TASK-597 part C2) ---
+
+const check = {
+  kind: "safety_check",
+  share_id: "3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f",
+};
+const ARRIVED = `DELETE http://api/me/live-shares/${check.share_id}/checkin`;
+
+test("«I've arrived» on the notification goes to the API", async () => {
+  const fetchFn = answers({ status: 204 });
+  await hook(fetchFn, { token: "one", push: false, safetyOn: true });
+  expect(phone.setNotificationCategoryAsync).toHaveBeenCalledTimes(1);
+  await act(async () => phone.tap(check, "safety_arrived"));
+  await waitFor(() => expect(calls(fetchFn)).toEqual([ARRIVED]));
+  expect(openPlay).not.toHaveBeenCalled();
+});
+
+test("the answer that opened the app waits for the account to be read", async () => {
+  const fetchFn = answers({ status: 204 });
+  phone.phone.last = phone.response(check, "safety_arrived");
+  const { rerender } = await hook(fetchFn, {
+    token: null,
+    push: false,
+    safetyOn: true,
+  });
+  expect(fetchFn).not.toHaveBeenCalled();
+  await rerender({ token: "one", push: false, safetyOn: true });
+  await waitFor(() => expect(calls(fetchFn)).toEqual([ARRIVED]));
+});
+
+test("switched off, no buttons and no answer", async () => {
+  const fetchFn = answers();
+  await hook(fetchFn, { token: "one", push: false });
+  await act(async () => phone.tap(check, "safety_arrived"));
+  expect(phone.setNotificationCategoryAsync).not.toHaveBeenCalled();
+  expect(fetchFn).not.toHaveBeenCalled();
 });

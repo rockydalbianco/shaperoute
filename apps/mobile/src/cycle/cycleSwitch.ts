@@ -1,14 +1,11 @@
 /**
- * «My cycle» (TASK-673 part A, ADR-0491): off for everyone. It goes on only
- * on the native build that keeps the section's files out of the phone's
- * backup, with the privacy lines online and the user's yes.
- */
-export const CYCLE_ON: boolean = false;
-
-/**
- * The band of the estimated fertile days, apart from the rest of the
- * section: off until an adviser has answered on the rule of medical devices
- * (EU regulation 2017/745) and the user has said yes. With it off
+ * The band of the estimated fertile days of «My cycle» (TASK-673 part A,
+ * ADR-0491), apart from the rest of the section: off for everyone, the
+ * testers' preview too, until an adviser has answered on the rule of medical
+ * devices (EU regulation 2017/745) and the user has said yes. With it off
  * `estimates.ts` gives those days to nobody.
+ *
+ * The section's own switch, `CYCLE_ON`, is in `cycleOn.ts`: it reads the
+ * app's update channel, and this file must need nothing of the app.
  */
 export const FERTILE_DAYS_ON: boolean = false;

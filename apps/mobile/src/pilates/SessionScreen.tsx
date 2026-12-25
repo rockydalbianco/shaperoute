@@ -60,8 +60,8 @@ function faceOf(run: SessionRun, steps: readonly SessionStep[], now: number): st
  *
  * Leaving the app pauses it, as the stretching (TASK-535 part C): an
  * exercise waits, paused, for «Resume». The ✕ and Android's back button end
- * it: with something begun they show the numbers, so that nothing done is
- * lost by a touch; with nothing begun they leave.
+ * it: with an exercise done to its end they show the numbers, so that it is
+ * not lost by a touch; with none there is nothing to keep, and they leave.
  */
 export function SessionScreen({
   session,
@@ -148,139 +148,6 @@ export function SessionScreen({
     return () => listening.remove();
   }, [go]);
 
-  /** A touch: what it does to the session, now. */
-  const act = (
-    change: (run: SessionRun, steps: readonly SessionStep[], now: number) => SessionRun,
-  ) => {
-    const at = Date.now();
-    go(change(current.current, steps, at), at);
-  };
-
-  const close = () => {
-    if (current.current.startedAt === null) {
-      leave(null);
-    } else {
-      act(finish);
-    }
-  };
-
-  const step = steps[run.index];
-  return run.phase === "move" && step !== undefined
-    ? `${second} ${repNow(run, step.exercise, step.reps, now).breath.key}`
-    : String(second);
-}
-
-/**
- * A pilates session over the app (TASK-676 part D1, ADR-0492): exercise
- * after exercise, each one started by a touch; then its numbers and «Save»
- * or «Discard». What counts and what comes next is `sessionRun.ts`; here is
- * the time, the sounds and the screen.
- *
- * Leaving the app pauses it, as the stretching (TASK-535 part C): an
- * exercise waits, paused, for «Resume». The ✕ and Android's back button end
- * it: with something begun they show the numbers, so that nothing done is
- * lost by a touch; with nothing begun they leave.
- */
-export function SessionScreen({
-  session,
-  onSave,
-  onLeave,
-}: {
-  session: PilatesSession;
-  /** «Save»: told just before `onLeave`. */
-  onSave: (done: StretchDone) => void;
-  onLeave: () => void;
-}) {
-  const steps = useMemo(() => stepsOf(planOf(session)), [session]);
-  const [run, setRun] = useState(() => newRun(steps));
-  const [now, setNow] = useState(() => Date.now());
-  // Where it is, for the timer and the touches: two may come before React
-  // has drawn the first.
-  const current = useRef(run);
-  const face = useRef("");
-  const over = useRef(false);
-
-  /** On to `after`, whatever brought it, with its sound and its words. */
-  const go = useCallback(
-    (after: SessionRun, at: number) => {
-      const before = current.current;
-      if (after === before) {
-        return;
-      }
-      current.current = after;
-      setRun(after);
-      setNow(at);
-      if (after.phase === "prepare" && after.index !== before.index) {
-        const name = exerciseName(steps[after.index].exercise.key);
-        AccessibilityInfo.announceForAccessibility(name ?? "");
-      } else if (after.phase === "turn" && before.phase !== "turn") {
-        AccessibilityInfo.announceForAccessibility(t("Switch sides"));
-      } else if (after.phase === "done") {
-        AccessibilityInfo.announceForAccessibility(t(SCREEN.done));
-      }
-    },
-    [steps],
-  );
-
-  useRunAwake(run.phase !== "done");
-
-  const ticking = run.phase !== "done" && run.pausedAt === null;
-  useEffect(() => {
-    if (!ticking) {
-      return;
-    }
-    const timer = setInterval(() => {
-      const at = Date.now();
-      const before = current.current;
-      const after = advance(before, steps, at);
-      if (after !== before) {
-        // A bell when a side or an exercise ends, a tick as one goes on.
-        if (after.phase === "move") {
-          tick();
-        } else {
-          chime();
-        }
-        go(after, at);
-        return;
-      }
-      const seen = faceOf(before, steps, at);
-      if (seen !== face.current) {
-        face.current = seen;
-        setNow(at);
-      }
-    }, LOOK_MS);
-    return () => clearInterval(timer);
-  }, [ticking, steps, go]);
-
-  useEffect(() => {
-    const listening = AppState.addEventListener("change", (state) => {
-      const at = Date.now();
-      const { phase } = current.current;
-      if (state !== "active") {
-        go(pause(current.current, at), at);
-      } else if (phase === "prepare") {
-        // Nothing moves here and there is no «Resume» to touch.
-        go(resume(current.current, at), at);
-      }
-    });
-    return () => listening.remove();
-  }, [go]);
-
-  /** A touch: what it does to the session, now. */
-  const act = (
-    change: (run: SessionRun, steps: readonly SessionStep[], now: number) => SessionRun,
-  ) => {
-    const at = Date.now();
-    go(change(current.current, steps, at), at);
-  };
-
-  const close = () => {
-    if (current.current.startedAt === null) {
-      leave(null);
-    } else {
-      act(finish);
-    }
-  };
   /** Out of the screen, once, with what is to be kept. */
   const leave = (kept: StretchDone | null) => {
     if (over.current) {
@@ -292,6 +159,22 @@ export function SessionScreen({
     }
     onLeave();
   };
+
+  /** A touch: what it does to the session, now. */
+  const act = (
+    change: (run: SessionRun, steps: readonly SessionStep[], now: number) => SessionRun,
+  ) => {
+    const at = Date.now();
+    const after = change(current.current, steps, at);
+    if (after.phase === "done" && totalsOf(after).exercises === 0) {
+      // No exercise done to its end: nothing to keep, as in the stretching.
+      leave(null);
+      return;
+    }
+    go(after, at);
+  };
+
+  const close = () => act(finish);
 
   const step = steps[run.index];
   const done = run.phase === "done";

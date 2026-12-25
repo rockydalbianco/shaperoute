@@ -765,6 +765,7 @@ lasciando le righe d'indice.
 - ADR-0492 — Pilates come sport a sé (TASK-676): tappetino, anello, palla, elastico e reformer; 27 esercizi e 10 sessioni definiti nell'app; una sessione è una sessione di stretching con attività `pilates` (stessa tabella ed endpoint, solo i vincoli da allargare); ripetizioni al ritmo della figura; figure a tinte piatte con la schiena in più tratti, in sole viste, da provare per prima · 2026-12-23 · Accettata
 - ADR-0497 — I segnaposti in canoa e paddle (TASK-687): solo sul telefono, per account, mai nel server, nel post o nel GPX; un livello e un tocco lungo nella mappa comune, accesi solo con `paddling`; niente avvisi di pericolo · 2026-12-23 · Attiva
 - ADR-0498 — Uscite in canoa e paddle più belle (TASK-688): cinque parti in ordine scelto dall'utente; A mostra la partenza anche seguendo una forma, una targhetta con freccia e distanza in linea d'aria, solo con `paddling`; «partenza» e non «riva», nessuna linea sulla mappa, nessuna promessa di sicurezza · 2026-12-25 · Attiva
+- ADR-0506 — La caccia (TASK-697): diario privato tutto sul telefono, per account; nessun post, GPX, Strava, link dal vivo o Salute; capi solo a testo; nessun consiglio di legge; sport fuori dai registri del contratto, senza API né migrazione; segnaposti di TASK-687 · 2026-12-25 · Attiva
 
 ## Voci nuove
 
@@ -16284,3 +16285,34 @@ nell'uscita libera (`StartPointer`), non quando si segue una forma.
 
 **Conseguenze**: A è solo JS, senza server, migrazione, nativo né privacy.
 C chiede i contorni dei laghi, che l'app non ha: `lakes.json` ha solo punti.
+
+## ADR-0506 — La caccia: un diario privato, tutto sul telefono, niente nel Feed
+
+**Stato**: Attiva · 2026-12-25 · TASK-697. Numero dal Coordinatore. Cosa fa,
+i capi solo a testo, tutto sul telefono, niente post, 3 foto, le specie, i
+limiti, bozzetto e testi sono **dell'utente**; il resto è **deciso
+dall'agente su delega dell'utente**.
+
+**Contesto**: Apple e Google Play non vietano le app di caccia, ma vietano
+le immagini realistiche di animali uccisi (Apple 1.1.2; Google Play,
+«Violence») e ciò che facilita la vendita di armi. Chi va a caccia vuole
+inoltre tenere segreti i suoi posti.
+
+**Decisione**:
+- **Tutto il diario solo sul telefono**, in file per account: uscita,
+  traccia, appostamenti, avvistamenti, cane, capi, foto.
+- **Nessun post**, GPX, Strava, link dal vivo o mappa Live; niente Apple
+  Salute, Health Connect o orologio. Quindi nemmeno il check-in di
+  sicurezza: l'app dice di avvisare qualcuno.
+- **I capi solo a testo**: l'app non offre una foto e non ne fa classifiche,
+  record o badge. Nessuna arma nelle icone.
+- **Solo un registro**: niente periodi, specie cacciabili o leggi.
+- **I segni** usano il modulo di TASK-687 (ADR-0497); i dati propri stanno
+  in `hunting/`, legati all'id del segno.
+- **Lo sport resta fuori dai registri del contratto**, così non servono API
+  né migrazione; se A mostra che non si può, si chiede al Coordinatore.
+
+**Conseguenze**: senza una copia del telefono il diario si perde, e l'app lo
+dice prima della prima uscita. Un utente può ancora pubblicare una foto di
+caccia con un normale post di foto: valgono segnalazione e blocco. Prima
+dell'accensione si rileggono i questionari d'età dei due store.

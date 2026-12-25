@@ -17,6 +17,7 @@ import golfRound from "@shaperoute/shared-types/fixtures/golf-round.json";
 import golfRoundList from "@shaperoute/shared-types/fixtures/golf-round-list.json";
 import groupActivity from "@shaperoute/shared-types/fixtures/group-activity.json";
 import liveView from "@shaperoute/shared-types/fixtures/live-view.json";
+import liveViewVideo from "@shaperoute/shared-types/fixtures/live-view-video.json";
 import myDrawingImported from "@shaperoute/shared-types/fixtures/my-drawing-imported.json";
 import newAccountError from "@shaperoute/shared-types/fixtures/new-account-error.json";
 import plannedLive from "@shaperoute/shared-types/fixtures/planned-live.json";
@@ -72,6 +73,7 @@ const ANSWERS: readonly [name: string, fixture: unknown, guard: Guard][] = [
   ["flight-bests", flightBests, isFlightBests],
   ["flight-split", flightSplit, isFlightSplit],
   ["live-view", liveView, isView],
+  ["live-view-video", liveViewVideo, isView],
   ["planned-live", plannedLive, isLiveItem],
   ["recommended-route-bike", recommendedBike, isRecommendedDetail],
   ["recommended-route-pen-up", recommendedPenUp, isRecommendedDetail],
@@ -126,6 +128,8 @@ const NOT_READ_BY_THE_APP = new Set([
   "pitch-shape",
   // Nor does a chat show an outing yet (TASK-592 part E4b reads it).
   "message-outing",
+  // Nor does a sheet add a video to a live yet (TASK-667 part B2 reads it).
+  "live-video-state",
   // What the server sends to Strava.
   "strava-send-description",
   "strava-send-post",

@@ -315,7 +315,10 @@ test("the water is there when it is on, with its sheet", async () => {
   await fireEvent.press(screen.getByTestId("water-tile"));
   expect(screen.getByTestId("water-day-sheet")).toBeOnTheScreen();
   await fireEvent.press(screen.getByTestId("water-day-close"));
-  expect(screen.getByLabelText("Water, 250 ml")).toBeOnTheScreen();
+  expect(screen.getByTestId("water-tile")).toHaveProp(
+    "accessibilityLabel",
+    "Water, 250 ml",
+  );
 });
 
 test("the weigh-in, the congratulations and the measurements are of today alone", async () => {

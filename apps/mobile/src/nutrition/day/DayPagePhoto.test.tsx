@@ -74,12 +74,18 @@ test("the list read is checked in its own sheet, from the meal", async () => {
   expect(screen.getByTestId("food-photo-result")).toBeOnTheScreen();
 });
 
-test("a photo that was not read goes to the search, or to another photo", async () => {
+test("a photo that was not read goes to the search of its meal", async () => {
   kept("failed");
   await render(<DayPage today={TODAY} now={EVENING} />);
   await fireEvent.press(screen.getByTestId("photo-reading-search"));
   expect(screen.getByTestId("add-food-search")).toBeOnTheScreen();
-  await fireEvent.press(screen.getByTestId("add-food-close"));
+  // The reading is over: its line goes.
+  expect(screen.queryByTestId("photo-reading")).toBeNull();
+});
+
+test("or to another photo", async () => {
+  kept("failed");
+  await render(<DayPage today={TODAY} now={EVENING} />);
   await fireEvent.press(screen.getByTestId("photo-reading-again"));
   // No account on this phone: the step asks for one, and sends nothing.
   expect(screen.getByText("Log in to add food from a photo.")).toBeOnTheScreen();

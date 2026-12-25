@@ -1443,7 +1443,7 @@ vale per uno sport di cui il server non ha il nome.
   `live_cheers.py`, `tests/test_live_cheers.py`. **G1-4** resta da
   misurare, quando il Mac è libero.
 
-- 2026-12-25: **#2517 ora tiene anche la scelta 28 e G1-6** (29cae35a, sempre
+- 2026-12-25: **#2517 ora tiene anche la scelta 28 e G1-6** (2b1f8e38, sempre
   BOZZA; liste approvate dal Coordinatore, migrazione 0138). Una PR sola per
   il passo server 55.
   - **La regola**: «Nobody» riprende solo quello che la mappa ha dato da
@@ -1456,6 +1456,11 @@ vale per uno sport di cui il server non ha il nome.
     `safety_checkins.py`, `_step`, una live fermata chiude il controllo
     senza dirlo. Nessun allarme falso, ma chi è fuori crede di essere
     seguito e i contatti già avvisati perdono il posto.
+  - **Chi apre la live nascosta** (chiesto dal Coordinatore, provato in
+    `test_live_map_nobody.py`): i contatti **avvisati** come prima, nell'app
+    e dal link della loro lettera, col posto di adesso. **Chiuso il
+    controllo, nessuno** fino alla fine dell'attività e nell'ora dopo: né chi
+    segue, né i contatti, né quel link.
   - `live_map_shares.made_for_map` si scrive al primo `PUT …/map`, da com'è
     la live in quel momento: senza link, per chi segue, mandata a nessuno,
     non programmata.
@@ -1495,11 +1500,30 @@ vale per uno sport di cui il server non ha il nome.
   `liveMapOn.ts`, `LIVE_MAP_ON = isPreview()`, come il golf e i voli. Il
   server al passo 53 (ac106363) ha tutto quello che la mappa in main chiede:
   dopo sono entrati solo E4a ed E4c, che usa #2501, non ancora in main. La
-  prova sul telefono si fa così in parallelo, non alla fine. Da dire
+  prova sul telefono si fa così in parallelo, non alla fine. È la strada di
+  #2525 (quattordici funzioni accese così il 25-12): la riga in
+  `liveMapOn.ts` e la sua in `updates/previewOnly.test.ts`. Da dire
   all'utente prima: con «Followers» o «Everyone» chi lo segue vede la sua
   live nel Feed anche dall'app pubblica. Riletto: il tifo si vede solo
   passando dalla mappa (`cheerTo` lo passa solo `LiveMapScreen`), quindi nel
   pubblico resta spento.
+
+  **Cosa provare sul telefono** (app di prova; il secondo account può usare
+  l'app pubblica, e deve seguire il primo da prima della partenza):
+  1. Feed → «Mappa»: si apre la mappa; con nessuno fuori lo dice in alto.
+  2. L'occhio in alto a destra → «Follower».
+  3. Parti con una corsa o una camminata: compare «Condivisione attiva» e il
+     tuo punto sulla mappa, dove sei davvero.
+  4. Dal secondo account: nel Feed c'è la tua live, e si apre.
+  5. A telefono bloccato per qualche minuto il punto continua a muoversi.
+  6. Alla fine il punto sparisce subito dalla mappa.
+  7. Con «Tutti» (chiede i 18 anni), da un account che non ti segue, con
+     l'app di prova anche lui: nessun punto nei primi minuti, poi una zona,
+     mai la partenza; da fermo sparisce.
+  8. Il tifo: serve l'app di prova su tutti e due i telefoni. «Tifa» dalla
+     scheda; chi corre sente un avviso, a fine attività c'è «Ringrazia».
+  9. Solo dopo il passo server 55: «Nessuno» a metà attività toglie il punto
+     e la live dal Feed del secondo account; la registrazione va avanti.
 
 - 2026-12-25: **etichette degli store, rilette sulle pagine ufficiali**
   (Google, «Data safety»: support.google.com/googleplay/android-developer/answer/10787469;

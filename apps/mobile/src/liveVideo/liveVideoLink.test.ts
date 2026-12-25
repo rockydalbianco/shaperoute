@@ -3,10 +3,13 @@
  * YouTube's and Twitch's own hosts, only an id that looks like one, and the
  * address of the button that opens it outside built from that id.
  */
+import shared from "@shaperoute/shared-types/fixtures/live-video-links.json";
+
 import {
   liveVideoOf,
   liveVideoUrl,
   MAX_LINK_LENGTH,
+  YOUTUBE_VIDEO_ID,
   type LiveVideo,
 } from "./liveVideoLink";
 
@@ -94,6 +97,48 @@ test.each([
 ])("refused: %s", (link) => {
   expect(liveVideoOf(link)).toBeNull();
 });
+
+/**
+ * The cases the server reads too (TASK-667 part B1,
+ * services/api/tests/test_live_video_link.py): the link the owner pastes is
+ * read here before it is sent and there before it is kept, and the two agree
+ * on every one.
+ */
+const SHARED: [string, { platform: string; id: string } | null][] = shared.cases.map(
+  (c) => [c.link, c.video],
+);
+
+test.each(SHARED)("the server's reader agrees on %j", (link, video) => {
+  const read = liveVideoOf(link);
+  const kept =
+    read === null
+      ? null
+      : {
+          platform: read.platform,
+          id: read.platform === "youtube" ? read.videoId : read.channel,
+        };
+  expect(kept).toEqual(video);
+});
+
+test("the shared cases are many, of both platforms and of neither", () => {
+  expect(SHARED.length).toBeGreaterThanOrEqual(60);
+  for (const platform of ["youtube", "twitch"]) {
+    expect(SHARED.some(([, video]) => video?.platform === platform)).toBe(true);
+  }
+  expect(SHARED.some(([, video]) => video === null)).toBe(true);
+});
+
+test.each(["live_stream", "videoseries"])(
+  "YouTube's player of a channel or of a playlist is not a video: %s",
+  (name) => {
+    // As long as an id, and where one sits.
+    expect(name).toHaveLength(11);
+    expect(YOUTUBE_VIDEO_ID.test(name)).toBe(false);
+    expect(liveVideoOf(`https://www.youtube.com/embed/${name}`)).toBeNull();
+    expect(liveVideoOf(`https://youtu.be/${name}`)).toBeNull();
+    expect(liveVideoUrl({ platform: "youtube", videoId: name })).toBeNull();
+  },
+);
 
 test("a text longer than a link is not read", () => {
   const long = `https://youtu.be/${ID}?si=${"a".repeat(MAX_LINK_LENGTH)}`;

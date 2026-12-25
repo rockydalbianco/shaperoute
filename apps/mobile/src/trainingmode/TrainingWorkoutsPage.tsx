@@ -11,9 +11,10 @@ import {
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
 
+import { accountProblem } from "../account/messages";
 import { useActivitiesDoor } from "../activities/activitiesDoor";
 import { useDrawingsDoor } from "../social/drawingsDoor";
-import { fetchGymCalendar, phoneTimeZone } from "../api/gymCalendar";
+import { fetchGymCalendar, phoneMonth, phoneTimeZone } from "../api/gymCalendar";
 import { exerciseName } from "../gym/catalog";
 import { historyKey } from "../gym/exerciseHistory";
 import { ExerciseHistory } from "../gym/ExerciseHistoryPage";
@@ -101,6 +102,16 @@ export function workoutLine(
   )}`;
 }
 
+/** What the page has of the month, and whose it is (TASK-680). */
+type MonthRead = {
+  token: string;
+  /** The phone's month when it was asked, YYYY-MM. */
+  month: string;
+  calendar: GymCalendar | null;
+  /** Why there is no calendar, in words; null when there is one. */
+  problem: string | null;
+};
+
 type Props = {
   /** No account: a touch on «Log in» goes to «Profile». */
   onLogIn: () => void;
@@ -115,6 +126,10 @@ type Props = {
  * is what the gym already had, in one page; nothing of it is kept here.
  * At the end «How it works» (part E): the three steps and «How plans
  * work», which «Today» no longer shows (the user's choice of 2026-11-24).
+ *
+ * In a gym with no signal the month read last stays, for the same account
+ * and the same month; when none was read, the page says why and offers «Try
+ * again», instead of looking like a month without workouts (TASK-680).
  */
 export function TrainingWorkoutsPage({ onLogIn, fetchFn }: Props) {
   const { apiUrl, account } = useFollowsDoor();
@@ -127,7 +142,8 @@ export function TrainingWorkoutsPage({ onLogIn, fetchFn }: Props) {
   const barRoom = useTabBarRoom();
   const token =
     account.state.status === "signedIn" ? account.state.session.token : null;
-  const [calendar, setCalendar] = useState<GymCalendar | null>(null);
+  const [read, setRead] = useState<MonthRead | null>(null);
+  const [tries, setTries] = useState(0);
   const drawings = useDrawingsDoor();
   const [plansOpen, setPlansOpen] = useState(false);
   const [newPlan, setNewPlan] = useState(false);
@@ -142,17 +158,26 @@ export function TrainingWorkoutsPage({ onLogIn, fetchFn }: Props) {
       return;
     }
     let live = true;
+    const month = phoneMonth();
     void fetchGymCalendar(apiUrl, token, phoneTimeZone(), null, { fetchFn }).then(
       (outcome) => {
-        if (live) {
-          setCalendar(outcome.kind === "ok" ? outcome.value : null);
+        if (!live) {
+          return;
         }
+        setRead((was) => {
+          if (outcome.kind === "ok") {
+            return { token, month, calendar: outcome.value, problem: null };
+          }
+          return was?.token === token && was.month === month && was.calendar !== null
+            ? was
+            : { token, month, calendar: null, problem: accountProblem(outcome) };
+        });
       },
     );
     return () => {
       live = false;
     };
-  }, [apiUrl, token, total, fetchFn]);
+  }, [apiUrl, token, total, fetchFn, tries]);
 
   function openPost(workout: GymCalendarWorkout) {
     if (workout.drawing_id !== null) {
@@ -161,7 +186,10 @@ export function TrainingWorkoutsPage({ onLogIn, fetchFn }: Props) {
   }
 
   const signedIn = token !== null && owner !== null;
-  const shown = token === null ? null : calendar;
+  // Another account's month is not this one's to show.
+  const mine = read !== null && read.token === token ? read : null;
+  const shown = mine?.calendar ?? null;
+  const problem = mine?.problem ?? null;
   const done = shown === null ? [] : workoutsOf(shown);
   const entries = planEntries(plans);
 
@@ -255,6 +283,9 @@ export function TrainingWorkoutsPage({ onLogIn, fetchFn }: Props) {
                 >
                   {t("Gym calendar")}
                 </SportLine>
+                {mine === null && apiUrl !== null && (
+                  <Text style={styles.small}>{t("Loading…")}</Text>
+                )}
                 {shown !== null && (
                   <Text style={styles.small}>{timesLine(shown.count)}</Text>
                 )}
@@ -262,6 +293,24 @@ export function TrainingWorkoutsPage({ onLogIn, fetchFn }: Props) {
                   <Text style={styles.small}>{lastLine(shown.last)}</Text>
                 )}
               </Tap>
+              {problem !== null && (
+                <View style={styles.failed} testID="training-month-failed">
+                  <Text style={styles.problem} accessibilityRole="alert">
+                    {problem}
+                  </Text>
+                  <Tap
+                    style={styles.button}
+                    onPress={() => {
+                      setRead(null);
+                      setTries((n) => n + 1);
+                    }}
+                    accessibilityRole="button"
+                    testID="training-month-again"
+                  >
+                    <Text style={styles.buttonText}>{t("Try again")}</Text>
+                  </Tap>
+                </View>
+              )}
               {done.map((workout) => (
                 <View key={workout.id}>
                   <Hairline style={styles.inset} />
@@ -479,6 +528,15 @@ const styles = StyleSheet.create({
   small: {
     ...font.small,
     color: color.textMuted,
+  },
+  failed: {
+    gap: space.sm,
+    paddingHorizontal: space.md,
+    paddingBottom: space.md,
+  },
+  problem: {
+    ...font.small,
+    color: color.error,
   },
   empty: {
     gap: space.md,

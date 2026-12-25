@@ -225,7 +225,7 @@ def test_a_yoga_session_is_saved_once_as_a_run_of_yoga(
             conn.execute(
                 "INSERT INTO runs (user_id, key, track, started_at, distance_m,"
                 " duration_s, created_at, activity) VALUES"
-                " (%s, 'abcdefgh12345678', NULL, now(), 0, 60, now(), 'running')",
+                " (%s, 'abcdefgh12345678', NULL, now(), 0, 60, now(), 'hiking')",
                 (user["id"],),
             )
 

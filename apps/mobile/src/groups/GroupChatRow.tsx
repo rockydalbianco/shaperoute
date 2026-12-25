@@ -24,16 +24,21 @@ export type InboxItem =
  * The chats of one's groups for «Messages» (TASK-495 part E, the user's
  * choice E1): read when the list is, and again with it. Null until the API
  * has said, and for good with an API without them: then only the
- * conversations show.
+ * conversations show. `onAnswered` is told each read that ended, by its
+ * `visit`, also one that failed (TASK-680).
  */
 export function useGroupChats(
   apiUrl: string | null,
   token: string | null,
   visit: number | undefined,
-  options: { fetchFn?: typeof fetch; key?: string | null } = {},
+  options: {
+    fetchFn?: typeof fetch;
+    key?: string | null;
+    onAnswered?: (visit: number | undefined) => void;
+  } = {},
 ): GroupChat[] | null {
   const [held, setHeld] = useState<{ token: string; chats: GroupChat[] } | null>(null);
-  const { fetchFn, key } = options;
+  const { fetchFn, key, onAnswered } = options;
   // A chat read over the list: its number goes when it closes, read again.
   const chatOpen = useAskedGroup()?.chat !== undefined;
   useEffect(() => {
@@ -42,14 +47,18 @@ export function useGroupChats(
     }
     let live = true;
     void fetchGroupChats(apiUrl, token, { fetchFn, key }).then((outcome) => {
-      if (live && outcome.kind === "ok") {
+      if (!live) {
+        return;
+      }
+      if (outcome.kind === "ok") {
         setHeld({ token, chats: outcome.value.chats });
       }
+      onAnswered?.(visit);
     });
     return () => {
       live = false;
     };
-  }, [apiUrl, chatOpen, fetchFn, key, token, visit]);
+  }, [apiUrl, chatOpen, fetchFn, key, onAnswered, token, visit]);
   return held !== null && held.token === token && apiUrl !== null ? held.chats : null;
 }
 

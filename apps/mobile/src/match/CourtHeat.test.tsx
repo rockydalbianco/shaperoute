@@ -2,17 +2,23 @@
  * «Where you played» on a court (TASK-552 part J2): half the court, the
  * share of the time in each zone, «Both ends in one half»; at the end of a
  * match of tennis or basketball, the court kept with its heat map and sent
- * at «Save»; never for padel; two taps make a court of the rules.
+ * at «Save»; never for padel; two taps make a court of the rules. Each
+ * share is written in an ink that reads on its zone's own colour (TASK-666).
  */
 import near from "@shaperoute/shared-types/fixtures/courts.json";
 import type { Court, Courts, LatLon, MatchPitch } from "@shaperoute/shared-types";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 
 import { setCurrentOwner } from "../account/currentOwner";
 import { fromPlane } from "../mapdraw/plane";
 import type { FreeRun } from "../navigation/freeRun";
 import type { Track, TrackFix } from "../navigation/trackRecorder";
 import { Doors } from "../sportmode/testing";
+import { matchHeat, matchHeatOf } from "../theme/matchHeat";
+import { color, paletteIn } from "../theme/tokens";
+import { BRIGHTNESS_STEPS, DEFAULT_TONE, type ToneChoice, TONES } from "../theme/tone";
+import { contrastOf, INK_CONTRAST, tintOver } from "../ui/tint";
 import { BasketEnd } from "./BasketEnd";
 import {
   basketRequest,
@@ -21,7 +27,7 @@ import {
   withBasketSetup,
 } from "./basketState";
 import { CourtCorners } from "./CourtCorners";
-import { CourtHeatCells } from "./CourtHeat";
+import { CourtHeatCells, shareInkOn, zoneStrength } from "./CourtHeat";
 import { loadCourtMatch, saveCourtMatch } from "./courtStore";
 import { frameOf } from "./pitchMap";
 import { TennisEnd } from "./TennisEnd";
@@ -100,6 +106,87 @@ test("basketball: three bands; a heat map without time writes no share", async (
   await render(<CourtHeatCells sport="basketball" cells={[0, 0, 0]} />);
   expect(screen.getAllByTestId(/^court-heat-zone-/)).toHaveLength(3);
   expect(screen.queryByText(/%$/)).toBeNull();
+});
+
+/** Every tone at every step of its brightness. */
+const CHOICES: readonly ToneChoice[] = TONES.flatMap((tone) =>
+  Array.from({ length: BRIGHTNESS_STEPS }, (_, step) => ({
+    ...DEFAULT_TONE,
+    tone,
+    [tone]: step,
+  })),
+);
+
+/** The strengths a zone can have: none, then from next to no time to the
+ * most of any zone, finely. */
+const FINE = 400;
+const STRENGTHS: readonly number[] = Array.from({ length: FINE + 1 }, (_, part) =>
+  zoneStrength(part, FINE),
+);
+
+/** What a share keeps where the text's colour gives way. Halfway between
+ * the app's dark and its white neither has `INK_CONTRAST`: the two are
+ * 19.9:1 apart, and the most both can keep on one colour is its root. */
+const SHARE_FLOOR = 4.4;
+
+test.each([false, true])(
+  "a share reads on its zone in every tone at every step (the look on: %s)",
+  (look) => {
+    const changed = new Set<string>();
+    for (const choice of CHOICES) {
+      const palette = paletteIn(choice, look);
+      const heat = matchHeatOf(choice);
+      for (const strength of STRENGTHS) {
+        const zone = tintOver(heat, palette.surface, strength);
+        const before = contrastOf(palette.text, zone);
+        const ink = shareInkOn(strength, palette, heat);
+        // A zone the text's colour reads on is written as it always was.
+        if (before >= INK_CONTRAST) {
+          expect(ink).toBe(palette.text);
+          continue;
+        }
+        changed.add(`${choice.tone}: ${ink === palette.onBadge ? "white" : "dark"}`);
+        expect([palette.onAccent, palette.onBadge]).toContain(ink);
+        expect(contrastOf(ink, zone)).toBeGreaterThanOrEqual(SHARE_FLOOR);
+        expect(contrastOf(ink, zone)).toBeGreaterThanOrEqual(before);
+      }
+      // An empty zone is the court itself.
+      expect(shareInkOn(0, palette, heat)).toBe(palette.text);
+    }
+    // In the dark tone the zones with the most time are written in the dark;
+    // in the light tone, where the heat is a dark orange, in the white.
+    expect(changed).toContain("dark: dark");
+    expect(changed).toContain("light: white");
+  },
+);
+
+test("the zone with the most time reads as words, where it had as little as 2:1", () => {
+  const most = zoneStrength(1, 1);
+  const worstBefore = CHOICES.map((choice) => {
+    const palette = paletteIn(choice, false);
+    const heat = matchHeatOf(choice);
+    const zone = tintOver(heat, palette.surface, most);
+    expect(contrastOf(shareInkOn(most, palette, heat), zone)).toBeGreaterThanOrEqual(
+      INK_CONTRAST,
+    );
+    return contrastOf(palette.text, zone);
+  });
+  expect(Math.min(...worstBefore)).toBeLessThan(2);
+});
+
+test("on the court: the hottest zone in the ink that reads on it, the others as before", async () => {
+  await render(<CourtHeatCells sport="tennis" cells={[300, 100, 0, 100, 0, 0]} />);
+  const inkOf = (share: string, which = 0) =>
+    StyleSheet.flatten(screen.getAllByText(share)[which].props.style).color;
+  // The tests run in the dark tone at its darkest: the dark on the orange.
+  const hottest = tintOver(matchHeat, color.surface, zoneStrength(300, 300));
+  expect(inkOf("60%")).toBe(color.onAccent);
+  expect(contrastOf(color.onAccent, hottest)).toBeGreaterThanOrEqual(INK_CONTRAST);
+  expect(contrastOf(color.text, hottest)).toBeLessThan(3);
+  // A third of the most time is a pale zone, and no time is the court.
+  expect(inkOf("20%")).toBe(color.text);
+  expect(inkOf("20%", 1)).toBe(color.text);
+  expect(inkOf("0%")).toBe(color.text);
 });
 
 test("tennis at its end: the court kept with its heat map, sent at «Save»", async () => {

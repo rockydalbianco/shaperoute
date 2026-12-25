@@ -1,5 +1,6 @@
+import { tiltFromMiddleDeg } from "./mount";
 import type { MotionSample } from "./sample";
-import { mean, rms, unwrapDeg } from "./signal";
+import { rms } from "./signal";
 
 /** Provisional (TASK-627): to be set on the user's recordings. */
 export const YOGA = {
@@ -9,7 +10,7 @@ export const YOGA = {
 
 export type YogaMetrics = {
   /** How far the head wanders from where it stays, in degrees (root mean
-   * square of roll and pitch together). */
+   * square of its tilt, whichever way). */
   swayDeg: number;
   /** How fast it turns, in degrees a second (root mean square). */
   rotationDps: number;
@@ -23,19 +24,12 @@ export function yogaMetrics(samples: readonly MotionSample[]): YogaMetrics {
   if (samples.length === 0) {
     return { swayDeg: 0, rotationDps: 0, stillShare: 0 };
   }
-  const off = (angles: number[]) => {
-    const unwrapped = unwrapDeg(angles);
-    const middle = mean(unwrapped);
-    return rms(unwrapped.map((angle) => angle - middle));
-  };
   const turning = samples.map((sample) =>
     Math.hypot(sample.rotX, sample.rotY, sample.rotZ),
   );
   return {
-    swayDeg: Math.hypot(
-      off(samples.map((sample) => sample.rollDeg)),
-      off(samples.map((sample) => sample.pitchDeg)),
-    ),
+    // From gravity, so it is the same however the headphone sits.
+    swayDeg: rms(tiltFromMiddleDeg(samples)),
     rotationDps: rms(turning),
     stillShare:
       turning.filter((speed) => speed < YOGA.stillDps).length / turning.length,

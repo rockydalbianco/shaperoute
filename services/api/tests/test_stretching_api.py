@@ -193,7 +193,7 @@ def test_a_session_goes_without_a_track_and_a_run_still_needs_one(
             conn.execute(
                 "INSERT INTO runs (user_id, key, track, started_at, distance_m,"
                 " duration_s, created_at, activity) VALUES"
-                " (%s, 'abcdefgh12345678', NULL, now(), 0, 60, now(), 'running')",
+                " (%s, 'abcdefgh12345678', NULL, now(), 0, 60, now(), 'hiking')",
                 (row["user_id"],),
             )
 

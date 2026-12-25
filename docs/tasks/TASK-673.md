@@ -2,9 +2,11 @@
 
 **Stato**: Parte 0 chiusa per la parte A il 2026-12-23 (scelte 1–12, 59
 testi e righe di privacy approvati dall'utente; lista dei file A1–A6
-approvata dal Coordinatore). A1 è partita il 2026-12-23 in una sessione
-sua. **La gravidanza (ex parte B) è uscita da questo task il
-2026-12-23: è TASK-686 / ADR-0496.** **Anche il bambino (ex
+approvata dal Coordinatore). **A1 è fatta: in `main` dal 2026-12-23
+(PR #2492, merge `9272aecf`), tutto spento.** La prossima è A2, in una
+sessione nuova che parte da «Parte A1 — dove siamo». **La gravidanza
+(ex parte B) è uscita da questo task il 2026-12-23: è TASK-686 /
+ADR-0496.** **Anche il bambino (ex
 parte C) è uscito lo stesso giorno: è TASK-691 / ADR-0500.** Questo
 task resta solo «My cycle» (parte A).
 **Origine**: richiesta diretta dell'utente, 2026-12-22: «aggiungi anche la
@@ -699,8 +701,10 @@ Regole di calcolo che ne vengono (decise dall'agente, in ADR-0491):
 `3285f43b`: file nuovi in `apps/mobile/src/cycle/`, nessuno schermo,
 tutto spento, più **la riga in `account/phoneOwners.ts`** scritta al
 turno del Coordinatore (dopo 674 A, #2486, con un solo merge di `main`):
-`forgetCycleOf(owner)` dentro `forgetPhoneDataOf`. «Pronta» al verde; il
-merge lo fa il Coordinatore.
+`forgetCycleOf(owner)` dentro `forgetPhoneDataOf`. **Esito: unita in
+`main` dal Coordinatore il 2026-12-23, merge `9272aecf`, CI verde.**
+Niente server, niente OTA da fare per A1: nessuno schermo la usa e
+`CYCLE_ON` è spento.
 
 **L'account** (la riga P2 della privacy approvata): uscendo
 dall'account **non si cancella niente**, i dati restano sul telefono

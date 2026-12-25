@@ -25,6 +25,19 @@ import { PastActivityPost } from "./PastActivityPost";
 // «My activities» others do not see yet, the latest first; the one chosen
 // opens the form of «Edit post», where «Everyone» puts it in the Feed.
 
+// The maps are on only in the testers' preview (`DRAWING_MAPS_ON`): on here,
+// and off in the tests that say what everybody else sees.
+const mockMaps = { on: true };
+jest.mock("../activities/drawingMapsOn", () => ({
+  get DRAWING_MAPS_ON() {
+    return mockMaps.on;
+  },
+}));
+
+beforeEach(() => {
+  mockMaps.on = true;
+});
+
 jest.mock("expo-file-system");
 jest.mock(
   "react-native-safe-area-context",
@@ -216,5 +229,22 @@ test("a list without a line to draw names no map", async () => {
   });
   await render(<Shown />);
   expect(screen.getAllByTestId("past-activity")).toHaveLength(1);
+  expect(screen.queryByText(cardMapsCredit())).toBeNull();
+});
+
+test("where the maps are off the list is the one of before: no map asked, no makers named", async () => {
+  mockMaps.on = false;
+  forgetFeedMaps();
+  const { Shown } = doors({ drawings: { publicKeys: new Set<string>() } });
+  await render(
+    <>
+      <FeedMapShooter width={358} height={222} />
+      <Shown />
+    </>,
+  );
+  const hidden = { includeHiddenElements: true };
+  expect(screen.getAllByTestId("past-activity")).toHaveLength(2);
+  expect(screen.queryByTestId("feed-map-page", hidden)).toBeNull();
+  expect(screen.queryByTestId("run-drawing-map", hidden)).toBeNull();
   expect(screen.queryByText(cardMapsCredit())).toBeNull();
 });

@@ -11,6 +11,19 @@ import { startedLabel } from "./activityText";
 // A run in the list of «My activities» (TASK-456): headed by the title of
 // its post when it has one, and with «Delete» in its «…», not in sight.
 
+// The maps are on only in the testers' preview (`DRAWING_MAPS_ON`): on here,
+// and off in the tests that say what everybody else sees.
+const mockMaps = { on: true };
+jest.mock("./drawingMapsOn", () => ({
+  get DRAWING_MAPS_ON() {
+    return mockMaps.on;
+  },
+}));
+
+beforeEach(() => {
+  mockMaps.on = true;
+});
+
 jest.mock(
   "react-native-safe-area-context",
   () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
@@ -189,4 +202,26 @@ test("the run's drawing lies on the map of where it was, once its picture comes"
   // Under the route and the run, which stay drawn over it.
   expect(map.parent?.children[0]).toBe(map);
   expect(map.parent?.children.length).toBeGreaterThan(1);
+});
+
+test("where the maps are off the row is the one of before: its drawing on the dark, no map asked", async () => {
+  mockMaps.on = false;
+  forgetFeedMaps();
+  await render(
+    <>
+      <FeedMapShooter width={358} height={222} />
+      <ActivityRow
+        activity={STAR}
+        isPublic={false}
+        title={null}
+        opening={false}
+        onOpen={jest.fn()}
+        onDelete={jest.fn()}
+      />
+    </>,
+  );
+  const hidden = { includeHiddenElements: true };
+  expect(screen.queryByTestId("feed-map-page", hidden)).toBeNull();
+  expect(screen.queryByTestId("run-drawing-map", hidden)).toBeNull();
+  expect(screen.getAllByTestId("run-drawing-route", hidden).length).toBeGreaterThan(0);
 });

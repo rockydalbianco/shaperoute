@@ -2,6 +2,7 @@ import type { LatLon, RunActivity } from "@shaperoute/shared-types";
 import { useMemo, useRef } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
+import { DRAWING_MAPS_ON } from "../activities/drawingMapsOn";
 import { RUN_DRAWING_PAD, RunDrawing } from "../activities/RunDrawing";
 import { isTrackless } from "../activities/snow";
 import { useFeedMap } from "../feed/FeedMaps";
@@ -51,16 +52,15 @@ export function hasMapLine(
 type LineProps = {
   line: readonly LatLon[];
   rotationDeg?: number | null;
-  mapId?: string;
+  mapId: string;
   width: number;
   height: number;
 };
 
 /**
  * The line of a drawing found, on a picture of the map of where it was run
- * when `mapId` is given (TASK-670), as a drawing of the profile's grid
- * (TASK-332): asked for once the card is on screen, and until it comes the
- * line on the dark as before.
+ * (TASK-670), as a drawing of the profile's grid (TASK-332): asked for once
+ * the card is on screen, and until it comes the line on the dark as before.
  */
 function LineOnMap({ line, rotationDeg, mapId, width, height }: LineProps) {
   const place = useRef<View>(null);
@@ -68,8 +68,8 @@ function LineOnMap({ line, rotationDeg, mapId, width, height }: LineProps) {
   // The same list while the line is the same: the picture is asked once.
   const route = useMemo(() => [...line], [line]);
   const map = useFeedMap(
-    mapId ?? "",
-    seen && mapId !== undefined ? route : NO_LINE,
+    mapId,
+    seen ? route : NO_LINE,
     width,
     height,
     RUN_DRAWING_PAD,
@@ -123,13 +123,22 @@ export function DrawingResultCard({
         ) : isPoolLine(activity, line) ? (
           // A swim in a pool has no line: its tile (TASK-400 part C).
           <PoolTile width={width} height={width * PREVIEW_RATIO} />
-        ) : (
+        ) : mapId !== undefined && DRAWING_MAPS_ON ? (
           <LineOnMap
             line={line}
             rotationDeg={rotationDeg}
             mapId={mapId}
             width={width}
             height={width * PREVIEW_RATIO}
+          />
+        ) : (
+          // No map asked, or the maps off: the line on the dark, as before.
+          <RunDrawing
+            route={[...line]}
+            track={[]}
+            width={width}
+            height={width * PREVIEW_RATIO}
+            rotationDeg={rotationDeg}
           />
         )}
       </View>

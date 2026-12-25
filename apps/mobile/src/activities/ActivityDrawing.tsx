@@ -6,6 +6,7 @@ import type { Activity } from "../api/activities";
 import { useFeedMap } from "../feed/FeedMaps";
 import { bearingOf } from "../map/turnedMap";
 import { useSeen } from "../social/scrollSight";
+import { DRAWING_MAPS_ON } from "./drawingMapsOn";
 import { RUN_DRAWING_PAD, RunDrawing } from "./RunDrawing";
 
 /** What the drawing of an activity is made of. */
@@ -34,11 +35,14 @@ export function mapLineOf(
   return route === null ? run : [...route, ...run];
 }
 
-/** Whether `activity` is drawn on a map: a line needs two points. */
+/**
+ * Whether `activity` is drawn on a map: a line needs two points. Never where
+ * the maps are off (`DRAWING_MAPS_ON`): no map there, so no makers to name.
+ */
 export function isDrawnOnMap(
   activity: Pick<Activity, "route_preview" | "track_preview">,
 ): boolean {
-  return mapLineOf(activity).length >= 2;
+  return DRAWING_MAPS_ON && mapLineOf(activity).length >= 2;
 }
 
 type Props = {
@@ -55,8 +59,25 @@ type Props = {
  * screen, so a long list does not ask for all of its maps at once; until it
  * comes, and where it cannot come, the lines on the dark as before. Whoever
  * shows these drawings names the map's makers once (`CardMapsCredit`).
+ * Where the maps are off (`DRAWING_MAPS_ON`) it is the drawing of before,
+ * the lines on the dark and nothing asked.
  */
 export function ActivityDrawing({ activity, size }: Props) {
+  if (!DRAWING_MAPS_ON) {
+    return (
+      <RunDrawing
+        route={activity.route_preview}
+        track={activity.track_preview}
+        width={size}
+        height={size}
+        rotationDeg={activity.rotation_deg}
+      />
+    );
+  }
+  return <DrawingOnMap activity={activity} size={size} />;
+}
+
+function DrawingOnMap({ activity, size }: Props) {
   const place = useRef<View>(null);
   const { seen, look } = useSeen(place);
   const { route_preview: route, track_preview: run } = activity;

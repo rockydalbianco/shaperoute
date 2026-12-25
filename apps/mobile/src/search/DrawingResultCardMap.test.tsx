@@ -18,6 +18,19 @@ import { StartState } from "./StartState";
 // drawing of «Feed» and of the profile's grid: asked with the drawing's id,
 // laid under its line, and the map's makers named once beside the cards.
 
+// The maps are on only in the testers' preview (`DRAWING_MAPS_ON`): on here,
+// and off in the tests that say what everybody else sees.
+const mockMaps = { on: true };
+jest.mock("../activities/drawingMapsOn", () => ({
+  get DRAWING_MAPS_ON() {
+    return mockMaps.on;
+  },
+}));
+
+beforeEach(() => {
+  mockMaps.on = true;
+});
+
 jest.mock("react-native-webview");
 const { injectJavaScript } =
   jest.requireMock<typeof import("../../__mocks__/react-native-webview")>(
@@ -235,4 +248,50 @@ test("another member's drawing lies on the map of the cut track its «Feed» car
   } finally {
     globalThis.fetch = real;
   }
+});
+
+test("where the maps are off the drawings found are the ones of before: no map asked, no makers named", async () => {
+  mockMaps.on = false;
+  await render(
+    <>
+      <FeedMapShooter width={358} height={222} />
+      <ResultsGrid
+        results={[FOUND, { kind: "member", post: MEMBER }]}
+        loading={false}
+        loadingMore={false}
+        onEnd={() => {}}
+        onPick={() => {}}
+        empty={<Text>Nothing</Text>}
+      />
+    </>,
+  );
+  expect(screen.getByTestId(`result-${EXAMPLE.id}`)).toBeOnTheScreen();
+  expect(screen.getByTestId(`result-${MEMBER.id}`)).toBeOnTheScreen();
+  // The lines on the dark, no page to take a picture, nobody to name.
+  expect(screen.getAllByTestId("run-drawing-route", HIDDEN).length).toBeGreaterThan(0);
+  expect(mapPage()).toBeNull();
+  expect(screen.queryByTestId("run-drawing-map", HIDDEN)).toBeNull();
+  expect(screen.queryByText(cardMapsCredit())).toBeNull();
+  expect(isResultOnMap(FOUND)).toBe(false);
+});
+
+test("where the maps are off the featured drawings are the ones of before too", async () => {
+  mockMaps.on = false;
+  await render(
+    <>
+      <FeedMapShooter width={358} height={222} />
+      <StartState
+        recent={[]}
+        onRecent={() => {}}
+        onRemoveRecent={() => {}}
+        onCategory={() => {}}
+        wordsKnown={false}
+        featured={[FOUND]}
+        onPick={() => {}}
+      />
+    </>,
+  );
+  expect(screen.getByTestId(`featured-${EXAMPLE.id}`)).toBeOnTheScreen();
+  expect(mapPage()).toBeNull();
+  expect(screen.queryByText(cardMapsCredit())).toBeNull();
 });

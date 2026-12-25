@@ -2,6 +2,7 @@ import type { FeedPost } from "@shaperoute/shared-types";
 import type { ReactElement } from "react";
 import { FlatList, StyleSheet, useWindowDimensions, View } from "react-native";
 
+import { DRAWING_MAPS_ON } from "../activities/drawingMapsOn";
 import { CardMapsCredit } from "../explore/RouteCard";
 import { drawingName } from "../social/DrawingsGrid";
 import type { SamplePost } from "../feed/sampleFeed";
@@ -38,8 +39,11 @@ export function resultKey(result: Result): string {
 }
 
 /** Whether a drawing found is drawn on a map (TASK-670): where one is, the
- * map's makers are named once. */
+ * map's makers are named once. Never where the maps are off. */
 export function isResultOnMap(result: Result): boolean {
+  if (!DRAWING_MAPS_ON) {
+    return false;
+  }
   return result.kind === "member"
     ? hasMapLine(result.post.track_preview, result.post.activity)
     : hasMapLine(result.post.line);

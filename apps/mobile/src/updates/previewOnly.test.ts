@@ -95,6 +95,13 @@ const SWITCHES: readonly [string, () => boolean][] = [
         .GYM_SHARE_CARD_ON,
   ],
   [
+    "the map under the drawings of «My activities» and of the search (TASK-670)",
+    () =>
+      jest.requireActual<typeof import("../activities/drawingMapsOn")>(
+        "../activities/drawingMapsOn",
+      ).DRAWING_MAPS_ON,
+  ],
+  [
     "the measurements once a month (TASK-674)",
     () =>
       jest.requireActual<typeof import("../body/measureMonthOn")>(

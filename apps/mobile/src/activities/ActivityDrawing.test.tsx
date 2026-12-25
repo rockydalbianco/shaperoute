@@ -17,6 +17,19 @@ import {
 // it was (TASK-670): asked for once the drawing is on screen, laid under
 // the route and the run, fitted to the two together.
 
+// The maps are on only in the testers' preview (`DRAWING_MAPS_ON`): on here,
+// and off in the tests that say what everybody else sees.
+const mockMaps = { on: true };
+jest.mock("./drawingMapsOn", () => ({
+  get DRAWING_MAPS_ON() {
+    return mockMaps.on;
+  },
+}));
+
+beforeEach(() => {
+  mockMaps.on = true;
+});
+
 jest.mock("react-native-webview");
 const { injectJavaScript } =
   jest.requireMock<typeof import("../../__mocks__/react-native-webview")>(
@@ -146,4 +159,22 @@ test("in a page that scrolls, a drawing below the screen asks for its map once u
   y = window - 40;
   await act(async () => sight.moved());
   expect(mapPage()).toBeOnTheScreen();
+});
+
+test("where the maps are off the drawing is the one of before: on the dark, nothing asked", async () => {
+  mockMaps.on = false;
+  await render(
+    <>
+      <FeedMapShooter width={358} height={222} />
+      <ActivityDrawing activity={STAR} size={88} />
+    </>,
+  );
+  // No picture wanted: no page to take one, and no place watched for it.
+  expect(mapPage()).toBeNull();
+  expect(screen.queryByTestId("activity-drawing", HIDDEN)).toBeNull();
+  expect(screen.queryByTestId("run-drawing-map", HIDDEN)).toBeNull();
+  expect(screen.getAllByTestId("run-drawing-route", HIDDEN).length).toBeGreaterThan(0);
+  expect(screen.getAllByTestId("run-drawing-track", HIDDEN).length).toBeGreaterThan(0);
+  // Nothing on a map: no makers of one to name beside the list.
+  expect(isDrawnOnMap(STAR)).toBe(false);
 });

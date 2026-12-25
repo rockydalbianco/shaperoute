@@ -17,6 +17,19 @@ import {
 /** Called with the run's id each time its row is drawn. */
 const mockDrawn = jest.fn();
 
+// The maps are on only in the testers' preview (`DRAWING_MAPS_ON`): on here,
+// and off in the tests that say what everybody else sees.
+const mockMaps = { on: true };
+jest.mock("./drawingMapsOn", () => ({
+  get DRAWING_MAPS_ON() {
+    return mockMaps.on;
+  },
+}));
+
+beforeEach(() => {
+  mockMaps.on = true;
+});
+
 jest.mock("./ActivityRow", () => {
   const { createElement } = jest.requireActual<typeof import("react")>("react");
   const { Pressable, Text } =
@@ -101,5 +114,11 @@ test("under rows drawn on a map the map's makers are named once, under none not 
     track_preview: [],
   } as Activity;
   await act(async () => app.set({ list: [gym] }));
+  expect(screen.queryByText(cardMapsCredit())).toBeNull();
+});
+
+test("where the maps are off no makers of a map are named, as before", async () => {
+  mockMaps.on = false;
+  await render(<WithDoor />);
   expect(screen.queryByText(cardMapsCredit())).toBeNull();
 });

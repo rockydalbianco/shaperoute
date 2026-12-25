@@ -5530,6 +5530,67 @@ export const IT: Table = {
   // TASK-622 B: the «To sunset» widget of the flight screen (approved 2026-12-18)
   "To sunset": "Al tramonto",
   // end of TASK-622 B
+  // TASK-673 A2: the page of «My cycle» (rows 1–34 and 50–58, approved 2026-12-23)
+  "My cycle": "Il mio ciclo",
+  "Log your period and see it next to your training.":
+    "Segna le mestruazioni e vedile accanto ai tuoi allenamenti.",
+  "Before you start@@cycle": "Prima di iniziare",
+  "MuW works out its estimates from the dates you log. It measures nothing, so they can be several days off. Do not use them to avoid or to plan a pregnancy.":
+    "MuW ricava le stime dalle date che segni. Non misura nulla, quindi possono sbagliare di parecchi giorni. Non usarle per evitare o cercare una gravidanza.",
+  "Your cycle data stays on this phone: MuW never sends it to its servers and it is not in your phone's backup. Change phone or delete the app and it is gone.":
+    "I dati del tuo ciclo restano su questo telefono: MuW non li manda mai ai suoi server e non sono nel backup del telefono. Se cambi telefono o elimini l'app, li perdi.",
+  "Period started": "Inizio mestruazioni",
+  "Period ended": "Fine mestruazioni",
+  Flow: "Flusso",
+  "Light@@flow": "Leggero",
+  "Medium@@flow": "Medio",
+  "Heavy@@flow": "Abbondante",
+  Symptoms: "Sintomi",
+  Cramps: "Crampi",
+  Headache: "Mal di testa",
+  "Tired@@cycle": "Stanchezza",
+  Bloating: "Gonfiore",
+  "Back pain": "Mal di schiena",
+  "Sore breasts": "Seno dolente",
+  "Low mood": "Umore giù",
+  "Poor sleep": "Sonno disturbato",
+  "Next period": "Prossime mestruazioni",
+  "Estimated@@cycle": "Stima",
+  "Around {date}": "Intorno al {date}",
+  "Between {from} and {to}": "Tra il {from} e il {to}",
+  "Period@@phase": "Mestruazioni",
+  "Follicular phase": "Fase follicolare",
+  Ovulation: "Ovulazione",
+  "Luteal phase": "Fase luteale",
+  "Estimated ovulation": "Ovulazione stimata",
+  "Estimated fertile days": "Giorni fertili stimati",
+  "Estimates from your dates. MuW measures nothing: do not use them to avoid or to plan a pregnancy.":
+    "Stime ricavate dalle tue date. MuW non misura nulla: non usarle per evitare o cercare una gravidanza.",
+  "Log the first day of your period to start.":
+    "Segna il primo giorno delle mestruazioni per iniziare.",
+  "MuW counts 28 days until you have logged two full cycles.":
+    "MuW conta 28 giorni finché non hai segnato due cicli interi.",
+  "Turn off «My cycle»": "Spegni «Il mio ciclo»",
+  "It disappears from «Today» and from your workouts. Your data stays on this phone until you delete it.":
+    "Sparisce da «Oggi» e dai tuoi allenamenti. I dati restano su questo telefono finché non li elimini.",
+  "Delete all my cycle data": "Elimina tutti i dati del mio ciclo",
+  "Delete all your cycle data? Days, symptoms and notes are removed from this phone. It cannot be undone.":
+    "Eliminare tutti i dati del tuo ciclo? Giorni, sintomi e note vengono tolti da questo telefono. Non si può annullare.",
+  "General information, not medical advice. If your period is very painful, very irregular or stops, talk to your doctor.":
+    "Informazioni generali, non un parere medico. Se le mestruazioni sono molto dolorose, molto irregolari o si interrompono, parlane con il tuo medico.",
+  "Not enough data yet": "Non ci sono ancora abbastanza dati",
+  "Estimated ovulation and fertile days appear once you have logged two full cycles.":
+    "L'ovulazione e i giorni fertili stimati compaiono quando hai segnato due cicli interi.",
+  "Your recent cycles are too different in length for MuW to estimate a date.":
+    "I tuoi ultimi cicli hanno durate troppo diverse perché MuW possa stimare una data.",
+  "Log your latest period to see the estimates again.":
+    "Segna le ultime mestruazioni per rivedere le stime.",
+  // the phone refuses a change or the deletion (approved 2026-12-25)
+  "This could not be kept on the phone. Try again.":
+    "Non si è potuto tenere sul telefono. Riprova.",
+  "Your cycle data could not be deleted from this phone. Try again.":
+    "Non si sono potuti eliminare da questo telefono i dati del tuo ciclo. Riprova.",
+  // end of TASK-673 A2
   // TASK-612 B: «Who was there» on a group outing (texts approved 2026-12-16)
   "Who was there": "Chi c'era",
   "{count} were there": "C'erano in {count}",
@@ -5661,6 +5722,13 @@ export const IT: Table = {
   "Written by you. Kept on this phone only.":
     "Scritto da te. Tenuto solo su questo telefono.",
   // end of TASK-645
+  // TASK-665: the records a flight just beat, src/air/FlightRecordLines.tsx
+  // (texts to be confirmed by the user, 2026-12-25)
+  "Your highest flight": "Il tuo volo più alto",
+  "Your longest flight": "Il tuo volo più lungo",
+  "Your farthest flight": "Il tuo volo più lontano",
+  "Your fastest flight": "Il tuo volo più veloce",
+  // end of TASK-665
   // TASK-630: «My setup», a note per gym exercise (texts approved 2026-12-21)
   "My setup": "Le mie regolazioni",
   "Change my setup": "Cambia le mie regolazioni",
@@ -5788,6 +5856,15 @@ export const IT: Table = {
   "Save as plan": "Salva come piano",
   "Workout {date}": "Allenamento del {date}",
   // end of TASK-638 A
+  // TASK-664: what a workout beat, and how it went against the last one of
+  // the same plan (texts to be confirmed by the user, 2026-12-25)
+  "New best": "Nuovo record",
+  "New bests": "Nuovi record",
+  "Most reps at {load}": "Più ripetizioni a {load}",
+  "vs last {plan}: {changes}": "{plan}, rispetto all'ultima volta: {changes}",
+  "{count} min faster": "{count} min in meno",
+  "{count} min slower": "{count} min in più",
+  // end of TASK-664
   // TASK-625 B: «My thermals» on the flight map, src/air/FlightMap.tsx,
   // useMyThermals.ts (texts approved 2026-12-21)
   "Show my thermals": "Mostra le mie termiche",
@@ -5828,6 +5905,10 @@ export const IT: Table = {
   Tips: "Consigli",
   "Make it easier": "Più facile",
   // end of TASK-636 B
+  // TASK-653: the exercises done lately, on top of «+ Exercise» (texts to be
+  // confirmed by the user, 2026-12-25)
+  "Recent@@exercises": "Recenti",
+  // end of TASK-653
   // TASK-624 B: the body measurements on the weight page (approved 2026-12-18)
   Measurements: "Misure",
   "Waist@@measure": "Vita",
@@ -6020,6 +6101,11 @@ export const IT: Table = {
   "Mark as training day": "Segna come giorno di allenamento",
   "Mark as rest day": "Segna come giorno di riposo",
   // end of TASK-647
+  // TASK-640: «For reps» in the history of an exercise, src/gym/RepTableCard.tsx
+  // (texts to be confirmed by the user, 2026-12-25)
+  "For reps": "Per ripetizioni",
+  "Estimated from your sets. Not a test.": "Stimato dalle tue serie. Non è un test.",
+  // end of TASK-640
   // TASK-669 A1: the formats of the gym share card (texts approved 2026-12-22)
   "Post@@format": "Post",
   Story: "Storia",

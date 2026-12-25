@@ -100,27 +100,52 @@ I nomi dei tasti esistono già (`Start workout`, `Move`, `Swap`, `Skip`,
 | You can undo this until Sunday. | Puoi annullare fino a domenica. | Du kannst das bis Sonntag rückgängig machen. | Tu peux annuler jusqu'à dimanche. | Puedes deshacerlo hasta el domingo. |
 | New day: {day} | Nuovo giorno: {day} | Neuer Tag: {day} | Nouveau jour : {day} | Nuevo día: {day} |
 
-### Dove si tengono i cambi della settimana (proposta, da decidere col Coordinatore)
+### Dove si tengono i cambi della settimana (deciso col Coordinatore, 2026-12-25)
 
 L'app legge l'allenamento del giorno da `sessionOn` e `todayPlans`
 (`gym/program.ts`, `gym/plans.ts`); i giorni saltati del calendario li conta
 il server dal piano (`gym_calendar.py`, `missed`). Un cambio tenuto solo sul
 telefono farebbe risultare saltato il giorno di partenza.
 
-Proposta: una colonna `jsonb` facoltativa in `gym_plans` con i cambi delle
-settimane, ognuno col lunedì della settimana, il giorno di partenza e quello
-d'arrivo (nullo per «Salta»). Vale per i piani con e senza `program`, e
-un'app vecchia che non la manda non la cancella, come già per `program`. Il
-calendario la legge in `missed`. Serve una migrazione: numero dal
-Coordinatore, server col sì dell'utente.
+Una colonna `jsonb` facoltativa in `gym_plans`, **migrazione 0143**, con i
+cambi delle settimane: il lunedì, il giorno di partenza e quello d'arrivo
+(nullo per «Salta»). Stesso schema di `program`: cambia solo se è stata
+mandata (`model_fields_set`), null la svuota. Va nel passo 56 del server,
+**col sì dell'utente**.
+
+### C2 — il server: condizioni del Coordinatore
+
+Bozza, un push solo, revisione indipendente prima di unirla. File:
+`gym_plans.py`, `gym_calendar.py`, le loro fixture, la migrazione.
+
+1. `GymPlanRequestBody` è `extra="forbid"`: un server vecchio risponde 422 a
+   un'app che manda il campo. Quindi C3 si accende solo dopo il passo 56, e
+   solo nell'app di prova. In lettura `isGymPlan` accetta campi in più.
+2. Il lunedì è una **data** (anno-mese-giorno), non un istante. Il calendario
+   di un mese legge anche il lunedì che cade nel mese prima.
+3. Una sola funzione pura dice che cosa c'è in un giorno dopo i cambi; app e
+   server passano le stesse prove da una fixture condivisa: «Sposta»;
+   «Cambia» (due voci); «Salta» (resta fra i saltati, per scelta
+   dell'utente); un cambio su un giorno che il piano non ha più (ignorato);
+   due allenamenti nello stesso giorno; l'allenamento spostato ma fatto lo
+   stesso nel giorno di prima.
+4. I cambi vecchi si tengono, servono al calendario dei mesi passati, con un
+   tetto (per esempio 200: escono i più vecchi).
+5. Non finiscono nel piano pubblicato né in «Save as plan»
+   (`GymPlanPostedBody`): una prova. Nella copia dei dati sì.
+6. Per C3: tutti i punti dell'app che leggono il giorno del piano
+   (promemoria, Home, widget, orologio), non solo la scheda; la lista va al
+   Coordinatore con i file di C3.
 
 ### Ordine
 
-- Il codice parte dopo che le due PR di TASK-704 sono in `main`
+- Il codice dell'app parte dopo che le due PR di TASK-704 sono in `main`
   (`GymPlanWizard.tsx`, `GymPlans.tsx`, `proposal.ts`, `plans.ts`): la lista
   dei file di C si fa su quel `main`.
 - I piani con una gara forse non offriranno più modo e numero di settimane
   (lo chiede TASK-704): guardare che cosa mostra «Settimane».
-- Divisione proposta: C1 scheda nuova con «Inizia l'allenamento», giorni che
-  si toccano, icone e interruttore dentro «Modifica» (solo app); C2 server;
-  C3 «Sposta», «Cambia», «Salta» nell'app.
+- **C2** (server) può partire subito, in un contesto pulito.
+- **C1** (solo app): scheda nuova con «Inizia l'allenamento», giorni che si
+  toccano, icone, interruttore dentro «Modifica». Dopo TASK-704, al «tocca a
+  te».
+- **C3** (app): «Sposta», «Cambia», «Salta», dopo il passo 56.

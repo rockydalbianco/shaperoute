@@ -844,7 +844,7 @@ nostre citando la fonte; la riga 137 vale solo per EpiCentro.
 | 136 | Contains public sector information licensed under the Open Government Licence v3.0. | Contains public sector information licensed under the Open Government Licence v3.0. | Contains public sector information licensed under the Open Government Licence v3.0. | Contains public sector information licensed under the Open Government Licence v3.0. | Contains public sector information licensed under the Open Government Licence v3.0. |
 | 137 | Includes information from EpiCentro (ISS), licensed under CC BY 4.0. | Contiene informazioni di EpiCentro (ISS), con licenza CC BY 4.0. | Enthält Informationen von EpiCentro (ISS), lizenziert unter CC BY 4.0. | Contient des informations d'EpiCentro (ISS), sous licence CC BY 4.0. | Contiene información de EpiCentro (ISS), con licencia CC BY 4.0. |
 
-### Sesto gruppo — le due figure e le nove tappe (in attesa di approvazione)
+### Sesto gruppo — le due figure e le nove tappe (approvato dall'utente il 2026-12-25, «Sì, approvo»)
 
 Contenuto di salute: spento fino al parere (scelta 10). La pagina
 (138–146) e le nove tappe, tre righe ciascuna (147–173): 147–149 le

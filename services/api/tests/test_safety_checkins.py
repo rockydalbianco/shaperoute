@@ -923,6 +923,7 @@ def test_i_m_ok_closes_the_contacts_link(
     # The page: why and when, no position.
     page = app.get("/live/checkin", params={"t": token}).json()
     assert page["alert"]["ok_at"] is not None
+    assert page["alert"]["ok_by"] == "ok"
     assert page["live"]["points"] == []
     assert page["live"]["status"] == "stopped"
     # The share ends when it would have, and bob no longer has it.
@@ -947,6 +948,7 @@ def test_i_ve_arrived_after_a_warning_closes_the_link_too(
     token = alert_token(mailer.letters)
     page = app.get("/live/checkin", params={"t": token}).json()
     assert page["live"]["points"] == []
+    assert page["alert"]["ok_by"] == "arrived"
     after = share_row(database, live)
     assert after["expires_at"] == before
     assert after["recipients"] == 0
@@ -966,6 +968,7 @@ def test_a_share_ended_after_a_warning_shows_no_more_position(
     at(app, ada, live, wall, HOME, state="finished")
     page = app.get("/live/checkin", params={"t": token}).json()
     assert page["live"] == {**page["live"], "status": "finished", "points": []}
+    assert page["live"]["finished_at"] is not None
     assert page["alert"]["ok_at"] is None
     assert turn(app, database, wall) == 1
     assert checkin(app, ada, live)["state"] == "ended"

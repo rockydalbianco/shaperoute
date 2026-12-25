@@ -369,6 +369,8 @@ class SafetyAlertBody(BaseModel):
     alerted_at: datetime
     ok_at: datetime | None
     """When the owner said «I'm OK»: the page says so."""
+    ok_by: Literal["ok", "arrived"] | None = None
+    """What ended it: «I'm OK», or «I've arrived», which has its own words."""
 
 
 class SafetyLiveViewBody(BaseModel):
@@ -1080,7 +1082,7 @@ class SafetyCheckins:
             elif status in ("stopped", "expired"):
                 return nothing
             elif status == "finished":
-                live = LiveViewBody(status="finished")
+                live = LiveViewBody(status="finished", finished_at=share["finished_at"])
             else:
                 live = _view(conn, share, now, after, heart=True, until=until)
         return SafetyLiveViewBody(
@@ -1092,6 +1094,7 @@ class SafetyCheckins:
                 still_since=row["still_since"],
                 alerted_at=row["alerted_at"],
                 ok_at=row["ok_at"],
+                ok_by=None if row["ok_at"] is None else row["ok_by"],
             ),
         )
 

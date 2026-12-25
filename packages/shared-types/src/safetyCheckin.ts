@@ -137,8 +137,10 @@ export interface SafetyAlert {
   /** For "still": since when the phone has not moved. */
   still_since: string | null;
   alerted_at: string;
-  /** When the owner said «I'm OK». */
+  /** When the owner said «I'm OK» or «I've arrived». */
   ok_at: string | null;
+  /** Which of the two. Left out by older servers: "ok". */
+  ok_by?: "ok" | "arrived" | null;
 }
 
 /** GET /live/checkin?t=&after=: fixtures/safety-live-view.json. A token

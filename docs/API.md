@@ -4928,7 +4928,7 @@ la pagina dei contatti.
   quelle del telefono di chi è uscito (`utc_offset_min`).
 - **La pagina dei contatti** mostra quello che mostra `GET /live` e il
   perché (`username` di chi è uscito, `reason`, `back_by`, `still_since`,
-  `alerted_at`, `ok_at`): mai un contatto, un indirizzo o una posizione
+  `alerted_at`, `ok_at`, `ok_by`: `ok` o `arrived`): mai un contatto, un indirizzo o una posizione
   in più; dopo «Sto bene» o a live finita, nessuna posizione. Stesse intestazioni di `GET /live` (solo `getmuw.app` la legge).
 - **Le email** (parte A2, `safety_email.py`), ai contatti scritti a
   mano, nella lingua dell'app di chi è uscito:

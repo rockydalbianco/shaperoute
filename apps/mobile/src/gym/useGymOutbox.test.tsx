@@ -238,3 +238,36 @@ test.each<[boolean, number]>([
     histories.every(({ workouts }) => workouts.map(({ id }) => id).join() === "a"),
   ).toBe(true);
 });
+
+// An API older than the app (TASK-705): a 404 of its own is no refusal.
+
+/** The API, faked: `answer` for each path, its words with a 404. */
+function wordsApi(words: Record<string, string>) {
+  return jest.fn(async (url: string) => {
+    const message = words[url.slice(API.length)];
+    return message === undefined
+      ? Response.json(TAKEN)
+      : Response.json({ error: { code: "http_error", message } }, { status: 404 });
+  }) as unknown as typeof fetch;
+}
+
+test("without the route a workout waits, then goes; the API's own words refuse it", async () => {
+  waitingWorkouts(["a", "b"]);
+  const older = wordsApi({
+    "/me/gym-sessions/a": "Not Found",
+    "/me/gym-sessions/b": "This key is of a run, not of a workout at the gym.",
+  });
+  const first = await renderHook(() => useGymOutbox(older), { wrapper });
+  await waitFor(() => expect(gymToSend(OWNER).map(({ key }) => key)).toEqual(["a"]));
+  await first.unmount();
+  await renderHook(() => useGymOutbox(wordsApi({})), { wrapper });
+  await waitFor(() => expect(gymToSend(OWNER)).toEqual([]));
+});
+
+test("exercises to hide on an API that cannot yet: the workout waits", async () => {
+  waitingWorkouts(["a"], false);
+  waitingWorkouts(["b"]);
+  const older = wordsApi({ "/me/gym-sessions/a/show-exercises": "Not Found" });
+  await renderHook(() => useGymOutbox(older), { wrapper });
+  await waitFor(() => expect(gymToSend(OWNER).map(({ key }) => key)).toEqual(["a"]));
+});

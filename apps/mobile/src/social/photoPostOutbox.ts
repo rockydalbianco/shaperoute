@@ -1,7 +1,7 @@
 import { File, Paths } from "expo-file-system";
 
 import type { AccountOutcome } from "../api/accounts";
-import { worthAgain } from "../api/drawings";
+import { type NotNow, notNow } from "../api/notNow";
 import {
   type PhotoPostChoice,
   isPhotoPostVisibility,
@@ -268,11 +268,57 @@ function refusal(
     : null;
 }
 
+/** Takes `n` out of the photos still to send, or of the places to empty. */
+function done(owner: number, key: string, part: "photos" | "removed", n: number): void {
+  update(owner, key, (other) => ({
+    ...other,
+    [part]: other[part].filter((place) => place !== n),
+  }));
+}
+
+/** What goes after a post, in the API's order: its photos one by one, the
+ * places emptied, the order. Null when all of it went, or was refused; what
+ * is not a «no» (notNow.ts) stops it there, for the next round. */
+async function sendParts(
+  url: string,
+  token: string,
+  owner: number,
+  item: PhotoPostWaiting,
+  options: Options,
+): Promise<NotNow | null> {
+  for (const n of item.photos) {
+    const base64 = readFile(photoFile(owner, item.key, n));
+    if (base64 !== null) {
+      const waits = notNow(
+        await savePhotoPostPhoto(url, token, item.key, n, base64, options),
+      );
+      if (waits !== null) {
+        return waits;
+      }
+    }
+    // Sent, refused (not a picture) or lost: it waits no more.
+    deleteFile(photoFile(owner, item.key, n));
+    done(owner, item.key, "photos", n);
+  }
+  for (const n of item.removed) {
+    const waits = notNow(await removePhotoPostPhoto(url, token, item.key, n, options));
+    if (waits !== null) {
+      return waits;
+    }
+    done(owner, item.key, "removed", n);
+  }
+  return item.order === null
+    ? null
+    : notNow(await savePhotoPostOrder(url, token, item.key, item.order, options));
+}
+
 /**
  * Sends the posts of `owner` still waiting, the oldest first: deleted ones
  * are deleted; the others go whole, then their photos one by one, the
- * places emptied, the order. A post stops at the first call that may work
- * later (no network, the API busy): the rest waits for the next round.
+ * places emptied, the order. An answer that is not a «no» (notNow.ts) leaves
+ * the post in the file, its deletion and its photos too: the round goes on
+ * to the next, or stops where none would go (no network, the API busy, the
+ * session ended).
  */
 export async function sendWaitingPhotoPosts(
   url: string,
@@ -286,12 +332,14 @@ export async function sendWaitingPhotoPosts(
     .filter((item) => item.owner === owner && item.refused === undefined);
   for (const item of waiting) {
     if (item.deleted === true) {
-      const gone = await removePhotoPost(url, token, item.key, options);
-      if (gone.kind !== "ok" && worthAgain(gone)) {
+      const waits = notNow(await removePhotoPost(url, token, item.key, options));
+      if (waits === "all_wait") {
         return { sent, stopped: true };
       }
-      stop(owner, item.key);
-      sent = true;
+      if (waits === null) {
+        stop(owner, item.key);
+        sent = true;
+      }
       continue;
     }
     const post = await savePhotoPost(url, token, item.key, item.choice, options);
@@ -301,54 +349,17 @@ export async function sendWaitingPhotoPosts(
       continue;
     }
     if (post.kind !== "ok") {
-      if (worthAgain(post)) {
+      if (notNow(post) === "all_wait") {
         return { sent, stopped: true };
       }
       continue;
     }
-    for (const n of item.photos) {
-      const base64 = readFile(photoFile(owner, item.key, n));
-      if (base64 !== null) {
-        const photo = await savePhotoPostPhoto(
-          url,
-          token,
-          item.key,
-          n,
-          base64,
-          options,
-        );
-        if (photo.kind !== "ok" && worthAgain(photo)) {
-          return { sent, stopped: true };
-        }
-      }
-      // Sent, refused (not a picture) or lost: it waits no more.
-      deleteFile(photoFile(owner, item.key, n));
-      update(owner, item.key, (other) => ({
-        ...other,
-        photos: other.photos.filter((place) => place !== n),
-      }));
+    const waits = await sendParts(url, token, owner, item, options);
+    if (waits === "all_wait") {
+      return { sent, stopped: true };
     }
-    for (const n of item.removed) {
-      const emptied = await removePhotoPostPhoto(url, token, item.key, n, options);
-      if (emptied.kind !== "ok" && worthAgain(emptied)) {
-        return { sent, stopped: true };
-      }
-      update(owner, item.key, (other) => ({
-        ...other,
-        removed: other.removed.filter((place) => place !== n),
-      }));
-    }
-    if (item.order !== null) {
-      const ordered = await savePhotoPostOrder(
-        url,
-        token,
-        item.key,
-        item.order,
-        options,
-      );
-      if (ordered.kind !== "ok" && worthAgain(ordered)) {
-        return { sent, stopped: true };
-      }
+    if (waits === "this_waits") {
+      continue;
     }
     // A change made while this one went stays for the next round, whole:
     // sending it again changes nothing the API has already. So does a

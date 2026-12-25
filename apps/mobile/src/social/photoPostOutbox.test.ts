@@ -309,3 +309,129 @@ test("each account has its own posts, and as many as the phone holds", () => {
   forgetPhotoPostsOf(1);
   expect(loadPhotoPostOutbox().map((item) => item.owner)).toEqual([2]);
 });
+
+describe("what is not a «no» of the API (TASK-705)", () => {
+  const said = (status: number, code: string, message: string) =>
+    Response.json({ error: { code, message } }, { status });
+  const noRoute = () => said(404, "http_error", "Not Found");
+  const wifi = () => new Response("<html>Log in</html>", { status: 200 });
+  const failing = () => said(500, "engine_error", "The engine failed.");
+  const ended = () => said(401, "session_expired", "Log in again.");
+
+  /** The API, faked: DELETE too answers as `answer` says. */
+  function every(answer: (method: string, path: string) => Response) {
+    const calls: string[] = [];
+    const fetchFn = jest.fn(async (url: string, init?: RequestInit) => {
+      const method = init?.method ?? "GET";
+      const path = url.slice(API.length);
+      calls.push(`${method} ${path}`);
+      return answer(method, path);
+    });
+    return { calls, fetchFn: fetchFn as unknown as typeof fetch };
+  }
+  const send = (fetchFn: typeof fetch) =>
+    sendWaitingPhotoPosts(API, "token", 1, { fetchFn });
+  const keep = (key: string, photos: string[] = []) =>
+    keepPhotoPost({
+      owner: 1,
+      key,
+      choice: CHOICE,
+      added: photos.map((base64, i) => ({ n: i + 1, base64 })),
+      removed: [],
+      order: null,
+    });
+
+  test("a post deleted with the session over is still deleted after", async () => {
+    keepPhotoPostDeleted(1, KEY);
+    expect(await send(every(ended).fetchFn)).toEqual({ sent: false, stopped: true });
+    // Forgotten here, it would stay for everyone to see.
+    expect(waitingPost(1, KEY)?.deleted).toBe(true);
+    const { calls, fetchFn } = api();
+    await send(fetchFn);
+    expect(calls.map((call) => call.method)).toEqual(["DELETE"]);
+    expect(loadPhotoPostOutbox()).toEqual([]);
+  });
+
+  test("nor does a public Wi-Fi, a 500 or a missing route forget a deletion", async () => {
+    keepPhotoPostDeleted(1, KEY);
+    for (const answer of [wifi, failing, noRoute]) {
+      expect(await send(every(answer).fetchFn)).toEqual({
+        sent: false,
+        stopped: false,
+      });
+      expect(waitingPost(1, KEY)?.deleted).toBe(true);
+    }
+  });
+
+  test("a photo stays on the phone until the API has it, and the next post goes", async () => {
+    for (const answer of [wifi, failing, noRoute]) {
+      files.clear();
+      keep(KEY, ["AAA", "BBB"]);
+      keep("p2second");
+      const { calls, fetchFn } = every((_method, path) =>
+        path.includes("/photos/") ? answer() : Response.json(myPhotoPost),
+      );
+      await send(fetchFn);
+      // One try, and none of the second photo: no call after another.
+      expect(calls).toEqual([
+        `PUT /me/photo-posts/${KEY}`,
+        `PUT /me/photo-posts/${KEY}/photos/1`,
+        "PUT /me/photo-posts/p2second",
+      ]);
+      expect(loadPhotoPostOutbox().map((item) => item.key)).toEqual([KEY]);
+      expect(waitingPhoto(1, KEY, 1)).toBe("AAA");
+      await send(api().fetchFn);
+      expect(loadPhotoPostOutbox()).toEqual([]);
+      expect(photoFiles()).toEqual([]);
+    }
+  });
+
+  test("the session over at a photo stops the round, and the photo stays", async () => {
+    keep(KEY, ["AAA"]);
+    const { fetchFn } = every((_method, path) =>
+      path.includes("/photos/") ? ended() : Response.json(myPhotoPost),
+    );
+    expect(await send(fetchFn)).toEqual({ sent: false, stopped: true });
+    expect(waitingPhoto(1, KEY, 1)).toBe("AAA");
+  });
+
+  test("a place to empty and an order wait too", async () => {
+    keepPhotoPost({
+      owner: 1,
+      key: KEY,
+      choice: CHOICE,
+      added: [],
+      removed: [2],
+      order: ["photo:1"],
+    });
+    await send(
+      every((method) => (method === "DELETE" ? wifi() : Response.json(myPhotoPost)))
+        .fetchFn,
+    );
+    expect(waitingPost(1, KEY)?.removed).toEqual([2]);
+    await send(
+      every((method, path) =>
+        method === "DELETE"
+          ? new Response(null, { status: 204 })
+          : path.endsWith("/order")
+            ? noRoute()
+            : Response.json(myPhotoPost),
+      ).fetchFn,
+    );
+    expect(waitingPost(1, KEY)).toMatchObject({ removed: [], order: ["photo:1"] });
+    await send(api().fetchFn);
+    expect(loadPhotoPostOutbox()).toEqual([]);
+  });
+
+  test("a photo the API refuses in its own words is let go", async () => {
+    keep(KEY, ["AAA"]);
+    const { fetchFn } = every((_method, path) =>
+      path.includes("/photos/")
+        ? said(404, "http_error", "No post of photos with this key.")
+        : Response.json(myPhotoPost),
+    );
+    await send(fetchFn);
+    expect(loadPhotoPostOutbox()).toEqual([]);
+    expect(photoFiles()).toEqual([]);
+  });
+});

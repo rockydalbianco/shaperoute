@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef } from "react";
 import { useActivitiesDoor } from "../activities/activitiesDoor";
 import { sendWaitingSleep } from "../activities/sleepOut";
 import { saveGymSession, showGymExercises } from "../api/gym";
+import { notNow } from "../api/notNow";
 import { oneRoundAtATime } from "../api/oneRoundAtATime";
 import { sendWaitingRound } from "../api/sendWaitingRound";
 import { keepForDrawing, sendWaitingDrawings } from "../social/drawingOutbox";
@@ -86,7 +87,7 @@ export function useGymOutbox(fetchFn?: typeof fetch): {
                 false,
                 options,
               );
-              if (hidden.kind === "unreachable" || hidden.kind === "bad_answer") {
+              if (notNow(hidden) !== null) {
                 return hidden;
               }
             }

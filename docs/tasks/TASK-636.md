@@ -1,9 +1,9 @@
 # TASK-636 — Scheda esercizio più ricca: omino zoomabile, consigli, spalle ai cavi
 
 **Stato**: In corso · parte 0 chiusa il 2026-12-22 (testi tutti
-approvati); **A (zoom) e B (testi) in main dal 2026-12-23, spente**
-(#2412, #2461); prossime: foto dal simulatore di A + B, poi C (4 esercizi
-nuovi)
+approvati); **A (zoom) e B (testi) accese in main dal 2026-12-25**
+(#2412, #2461, accensione #2522, omino centrato #2524); prossime: prova
+dell'utente sull'app di prova, OTA 50 (suo sì), poi C (4 esercizi nuovi)
 **Fase**: 5 · **Branch**: `docs/TASK-636-part-0` (parte 0, senza PR: lo
 unisce il Coordinatore nel lotto dei documenti), poi un branch `feat/` per
 parte
@@ -108,7 +108,8 @@ Task file, nomi, guide, testi a lotti. Nessun codice.
       (#2461, in main 7eafb37d, interruttore spento.)
 - [ ] C: i quattro esercizi si scelgono, si registrano e hanno omino sulla
       macchina, guida e muscoli; l'API li accetta.
-- [ ] Foto dal simulatore viste dall'utente prima di accendere A e B.
+- [x] Foto dal simulatore viste dall'utente prima di accendere A e B.
+      (2026-12-25, «Accendi tutti e due».)
 
 ## File toccati
 
@@ -194,3 +195,51 @@ l'OTA (sì dell'utente per ciascuno, via Coordinatore). Le due sezioni non
 sono ancora state viste in esecuzione.
 
 Prossimo dopo le foto: parte C, dopo #2403, con il turno catalogo.
+
+2026-12-25: **A e B accese in main** (#2522, merge di `guideFlags.ts` con i
+due interruttori a `true`), dopo le foto dal simulatore e il «Accendi tutti
+e due» dell'utente. Nello stesso giorno #2524 (merge 432f5204): nello zoom
+l'omino a 1× è centrato su quello che è disegnato, non sul suo riquadro.
+
+Turno simulatore (iPhone 17, Expo Go, main 5819058d, interruttori accesi
+solo in locale). Foto e un video in `out/TASK-636/photos/` del worktree
+`recursing-galileo-13869f` (11 foto + `zoom.mov`; la cartella `out/` non è
+nel repository). Visto funzionare:
+
+- B: i due titoli, i due punti, la variante; tono chiaro, scuro, testo
+  grande; «Panca con manubri» (testi lunghi) e «Alzate laterali ai cavi»;
+- A: apertura al tocco, doppio tocco a 2× (nitido, tagliato al bordo
+  dell'area), «Pausa» (due scatti identici) e «Riprendi», «Rallentatore»,
+  «Chiudi»; con «Riduci movimento» niente «Pausa» né «Rallentatore».
+
+Difetto trovato e corretto, deciso dall'agente su delega dell'utente:
+l'omino sta in piedi sul pavimento del suo riquadro 80 × 80, quindi nello
+zoom uno sdraiato sulla panca stava in basso e uno ai cavi a destra.
+`gym/figureBounds.ts` calcola il rettangolo di tutto quello che un
+movimento disegna (da `partsOf`: figura, carico, panca, macchina) e
+`FigureZoom` sposta l'omino di `centreShift` dentro la vista ingrandita,
+così i conti del gesto non cambiano. L'omino piccolo della guida e delle
+tessere non è toccato. La correzione è coperta dai test, **non è stata
+vista nel simulatore**.
+
+Non provati nel simulatore, passati all'utente per il telefono (passi in
+`out/coordinatore/prova-app-prossima.md`): due dita, trascinamento a un
+dito, ritorno a 1× col doppio tocco, salto alla ripresa dalla pausa
+(c'è solo il video), VoiceOver. Nessuna foto in tedesco.
+
+Fuori task, visto con testo grande: il testo di «Aggiungi all'allenamento»
+riempie il pulsante a filo (`gymStyles.button`, stile condiviso): non
+toccato, segnalato al Coordinatore.
+
+Note per chi rifà un turno simulatore: il tono dell'app sta in `tone.json`
+nei documenti di Expo Go, non nell'aspetto del simulatore; il primo bundle
+di Metro si scarica con curl a simulatore spento; l'accensione del
+simulatore da sola porta il carico del Mac oltre 400 per qualche minuto.
+
+Resta: prova dell'utente sull'app di prova, poi OTA 50 (sì dell'utente,
+lo chiede il Coordinatore). Poi parte C, dopo #2403, con il turno
+catalogo: la avvia il Coordinatore, in una sessione nuova. Con C entrano
+i consigli dei quattro esercizi ai cavi (già approvati, in
+`TASK-636-texts.md`); quelli delle due rotazioni di TASK-634 vanno prima
+approvati in chiaro dall'utente, poi tolti da `NOT_WRITTEN_YET` in
+`gym/tips/tips.test.ts`.

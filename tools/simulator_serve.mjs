@@ -39,7 +39,7 @@ const manifest = {
 // Only the files of the export are served, whatever the address asks.
 const files = new Set([bundle, ...assets.map((a) => a.path)]);
 
-createServer((request, response) => {
+const server = createServer((request, response) => {
   const file = decodeURIComponent(new URL(request.url, base).pathname).slice(1);
   console.log(request.method, `/${file}`);
   if (file === "") {
@@ -56,4 +56,11 @@ createServer((request, response) => {
   } else {
     response.writeHead(404).end();
   }
-}).listen(Number(port), "127.0.0.1", () => console.log(`ready on ${base}`));
+});
+// Expo Go looks for a development server's sockets and, refused, asked again
+// three times a second: held open and silent, it asks once.
+server.on("upgrade", (request, socket) => {
+  console.log("held", request.url);
+  socket.on("error", () => {});
+});
+server.listen(Number(port), "127.0.0.1", () => console.log(`ready on ${base}`));

@@ -80,16 +80,26 @@ shot() {
     say "photo $1"
   else
     say "photo $1 FAILED"
+    return 1
   fi
+}
+
+# Right after a boot the device is busy and may not answer: asked again.
+open_app() {
+  for _ in 1 2 3 4 5; do
+    cap 60 xcrun simctl openurl "$udid" "exp://127.0.0.1:$PORT" && return
+    say "the device did not open the address, again"
+    sleep 10
+  done
+  return 1
 }
 
 reopen() {
   cap 30 xcrun simctl terminate "$udid" "$GO" || true
-  cap 90 xcrun simctl openurl "$udid" "exp://127.0.0.1:$PORT"
-  for n in 1 2; do
-    sleep 20
-    shot "$1-$n"
-  done
+  open_app
+  say "opened for $1"
+  sleep 30
+  shot "$1" || { sleep 15; shot "$1"; }
 }
 
 bundle() {
@@ -112,18 +122,14 @@ photos() {
   curl -fsS --retry 10 --retry-connrefused -o /dev/null "http://127.0.0.1:$PORT/" ||
     { cat "$OUT/server.log"; exit 1; }
 
-  cap 120 xcrun simctl openurl "$udid" "exp://127.0.0.1:$PORT"
-  say "app opened"
-  for n in 1 2 3 4 5 6; do
-    sleep 15
-    shot "first-$n"
-  done
-
-  # The other looks, on the same boot: the app reads both files when it opens.
+  # The app's own folder, made before it first opens: the welcome tour is
+  # already seen, and each look is a file the app reads when it opens.
   data=$(xcrun simctl get_app_container "$udid" "$GO" data)
-  find "$data/Documents" -maxdepth 6 > "$OUT/documents.txt"
   docs="$data/Documents/ExponentExperienceData/@anonymous/shaperoute"
-  [ -d "$docs" ] || { cat "$OUT/documents.txt"; exit 1; }
+  mkdir -p "$docs"
+  echo '{"seen":true}' > "$docs/tour-seen.json"
+
+  reopen normal
   echo '{"tone":"light","dark":0,"light":4}' > "$docs/tone.json"
   reopen light
   rm "$docs/tone.json"

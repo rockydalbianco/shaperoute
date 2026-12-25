@@ -26,7 +26,7 @@ jobs:
           - { runner: xcode-27, runtime: iOS-27-0 }
           - { runner: macos-26, runtime: iOS-26- }
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 35
+    timeout-minutes: 45
     env:
       SIMULATOR_RUNTIME: ${{ matrix.runtime }}
     steps:
@@ -91,7 +91,7 @@ jobs:
           retention-days: 1
 
       - name: Photos
-        timeout-minutes: 9
+        timeout-minutes: 14
         run: bash tools/simulator_photos.sh photos
 
       - uses: actions/upload-artifact@v7

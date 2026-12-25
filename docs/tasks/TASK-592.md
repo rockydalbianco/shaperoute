@@ -1476,6 +1476,46 @@ vale per uno sport di cui il server non ha il nome.
     programmata): l'orologio della prova tornava indietro, prima che chi
     segue avesse cominciato a seguire. Corretta la prova.
 
+- 2026-12-25: **G1-7b, disegno mostrato all'utente, aspetta il suo sì.** La
+  pillola «{count} live now» si tocca e apre l'elenco di chi è sulla mappa,
+  nel pannello in basso dove oggi c'è la scheda. Prima chi si segue, poi gli
+  altri (è già l'ordine del server). Una riga: foto, nome, sport; per chi si
+  segue anche distanza e tempo, o «Paused»; per gli altri «Approximate
+  position». Toccata una riga si apre la scheda di oggi. Con VoiceOver e
+  TalkBack è la strada per arrivare a ognuno, e serve anche a chi vede bene:
+  i punti vicini si toccano male.
+  Nessun testo nuovo, nessun bottone in più, nessun dato in più: sono le
+  persone dei punti già sullo schermo. Con nessuno fuori la pillola non si
+  tocca. File previsti, da far approvare al Coordinatore dopo il sì:
+  `LiveMapScreen.tsx` con la sua prova, `LiveMapList.tsx` nuovo con la sua,
+  `docs/UI.md`.
+
+- 2026-12-25: **la mappa si può accendere già adesso solo nell'app di
+  prova** (proposta al Coordinatore, da fare col sì dell'utente): in
+  `liveMapOn.ts`, `LIVE_MAP_ON = isPreview()`, come il golf e i voli. Il
+  server al passo 53 (ac106363) ha tutto quello che la mappa in main chiede:
+  dopo sono entrati solo E4a ed E4c, che usa #2501, non ancora in main. La
+  prova sul telefono si fa così in parallelo, non alla fine. Da dire
+  all'utente prima: con «Followers» o «Everyone» chi lo segue vede la sua
+  live nel Feed anche dall'app pubblica. Riletto: il tifo si vede solo
+  passando dalla mappa (`cheerTo` lo passa solo `LiveMapScreen`), quindi nel
+  pubblico resta spento.
+
+- 2026-12-25: **etichette degli store, rilette sulle pagine ufficiali**
+  (Google, «Data safety»: support.google.com/googleplay/android-developer/answer/10787469;
+  Apple: developer.apple.com/app-store/app-privacy-details).
+  - **Google**: «condiviso» è un dato passato a un'altra organizzazione, e
+    gli altri iscritti non lo sono; un invio scelto dalla persona, che se lo
+    aspetta, è comunque escluso. Il punto approssimato (cella di 500 m) resta
+    «posizione precisa»: l'«approssimativa» comincia da 3 km².
+  - **Apple**: «Precise Location» è già dichiarata, legata all'account, per
+    il funzionamento dell'app; lo scopo resta quello.
+  - **Proposta**: nessuna riga cambia; in `DEPLOY.md` G.7 si aggiunge «e agli
+    altri iscritti, se la persona accende la mappa Live».
+  - **Non è una certezza**: nessuna delle due pagine parla di dati mostrati
+    agli altri iscritti della stessa app. È la lettura già usata per «Share
+    live» (TASK-424, scelta 10). Decide l'utente, con la parte G.
+
 ## Esito
 
 *(a fine task)*

@@ -4342,6 +4342,13 @@ traccia**, come la palestra, con la routine fatta. Token richiesto; tipi in
   `X-MuW-Reads` e mostra una sessione altrui come ogni attività senza
   traccia, ma non ne salva finché Yoga non è acceso (parte B4). Test in
   `test_yoga_api.py`.
+- **Una sessione di pilates** (TASK-676 parte A, ADR-0492, migrazione
+  `0137`) si salva allo stesso modo, con `activity` `"pilates"`: corsa
+  dell'attività `pilates`, senza traccia, con la sessione fatta in
+  `routine`. La legge solo un'app che dice `pilates` **e** `trackless` in
+  `X-MuW-Reads`: nessuna di oggi. Nessuna uscita di gruppo, nessun record,
+  niente Strava. Il server la ha prima del contratto (`shared-types`), che
+  arriva con la parte B. Test in `test_pilates_api.py`.
 
 ### Sleep (TASK-467 parti B1, B1b ed E, ADR-0380)
 

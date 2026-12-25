@@ -23,6 +23,38 @@ export const SHEET_DIM_OPACITY = 0.5;
  */
 export const SHEET_GONE = 0.1;
 
+// How many sheets are on the screen, and who waits for the last to go.
+let onScreen = 0;
+const waiting = new Set<() => void>();
+
+/** One sheet more, until the returned call. */
+function holdScreen(): () => void {
+  onScreen += 1;
+  return () => {
+    onScreen -= 1;
+    if (onScreen === 0) {
+      for (const listener of [...waiting]) {
+        listener();
+      }
+    }
+  };
+}
+
+/** Whether a sheet is on the screen, on its way down too: the Feed under it
+ * does not change by itself, and take it away (TASK-679). */
+export function sheetOnScreen(): boolean {
+  return onScreen > 0;
+}
+
+/** Called each time the last sheet on the screen has gone. Returns the way
+ * to stop. */
+export function onSheetsGone(listener: () => void): () => void {
+  waiting.add(listener);
+  return () => {
+    waiting.delete(listener);
+  };
+}
+
 type Props = {
   visible: boolean;
   /** Android's back, as the Modal's own. */
@@ -73,6 +105,7 @@ export function SheetModal({
       setRound(round + 1);
     }
   }
+  useEffect(() => (shown ? holdScreen() : undefined), [shown]);
   // The newest `onHidden`, without moving the sheet again.
   const hidden = useRef(onHidden);
   useEffect(() => {

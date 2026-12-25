@@ -13,7 +13,10 @@ import {
   useState,
 } from "react";
 import {
+  AppState,
   FlatList,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
   RefreshControl,
   StyleSheet,
   Text,
@@ -63,7 +66,7 @@ import { GroupRunsRow, useGroupRuns } from "../groupRuns/GroupRunsRow";
 import { NewWorkoutsCard } from "../imports/NewWorkoutsCard";
 import { t } from "../i18n";
 import { LivesRow } from "../liveShare/LivesRow";
-import { useDrawingsDoor } from "../social/drawingsDoor";
+import { onDrawingsPublished, useDrawingsDoor } from "../social/drawingsDoor";
 import { usePeopleDoor } from "../social/peopleDoor";
 import { onPhotoPostsSent, usePhotoPostOutbox } from "../social/usePhotoPostOutbox";
 import { BLACK_YELLOW_ON } from "../theme/blackYellow";
@@ -72,8 +75,9 @@ import { Cascade } from "../ui/Cascade";
 import { EmptyState } from "../ui/EmptyState";
 import { Glow } from "../ui/Glow";
 import { HEART } from "../ui/outlines";
+import { onSheetsGone, sheetOnScreen } from "../ui/SheetModal";
 import { Tap } from "../ui/Tap";
-import { useHeaderScroll } from "../tabs/headerScroll";
+import { isScrolled, useHeaderScroll } from "../tabs/headerScroll";
 import { useTabBarRoom } from "../tabs/tabBarRoom";
 import { useScrollToTopOnReselect } from "../tabs/tabReselect";
 
@@ -94,6 +98,8 @@ type Props = {
   active?: boolean;
   /** The ad network: AdMob in a build of the app, none in Expo Go. */
   ads?: FeedAds;
+  /** The clock: the tests give a fixed one. */
+  now?: () => number;
 };
 
 /** A row of the list: a member's drawing, or an example. */
@@ -102,6 +108,11 @@ type Item = FeedRowItem;
 
 /** How far from the end of the list, in screens, the next page is asked. */
 const MORE_AT_SCREENS = 1;
+
+/** How long, in milliseconds, the tabs wait to read again once a post has
+ * gone (TASK-679): what goes together, as when the network is back, is one
+ * read and not one each. */
+const REREAD_AFTER_MS = 300;
 
 /** The rows of a tab: only the members' real drawings. The made-up examples
  * of ADR-0127 are gone (the user's choice, 2026-11-22): without an account,
@@ -141,8 +152,10 @@ const NO_POSTS: readonly Post[] = [];
  * bar, with an account, a «+» lists what can be added (TASK-481): a
  * recording started now, an activity from a file (TASK-476) or a
  * post of photos only (TASK-312 part C), whose card and page are their own
- * (PhotoFeedPost, PhotoPostPage); once one reaches the API, the open tabs
- * read again.
+ * (PhotoFeedPost, PhotoPostPage); once one reaches the API, or a run is
+ * published from anywhere (TASK-679), the open tabs read again. So does, with
+ * no sign of it, a tab at its top read 15 minutes before or more, when the
+ * app comes back from the background.
  */
 export function FeedScreen({
   onOpen,
@@ -151,6 +164,7 @@ export function FeedScreen({
   onLogIn,
   active = true,
   ads = feedAds(),
+  now,
 }: Props) {
   const insets = useSafeAreaInsets();
   // The lists go on under the tab bar: its room at their end (TASK-469 B2a).
@@ -163,7 +177,7 @@ export function FeedScreen({
   // An API before the tabs ignores `filter` (TASK-362): the app shows the feed
   // it sends, as before, without tabs, until the server is updated. «All»
   // then reads in place of «Following», even when that was the choice.
-  const following = useFeed(active && chosen === "following", "following");
+  const following = useFeed(active && chosen === "following", "following", { now });
   const olderApi = (shown: FeedShown) =>
     shown.kind === "ready" && shown.filtered === false;
   // MuW Style: the lens only while the API has a post (TASK-384).
@@ -180,6 +194,7 @@ export function FeedScreen({
         (chosen === "style" && !withStyle) ||
         olderApi(following.shown)),
     "all",
+    { now },
   );
   const tabsKnown = !olderApi(following.shown) && !olderApi(all.shown);
   const signedIn = all.signedIn;
@@ -192,26 +207,13 @@ export function FeedScreen({
   // API the tabs read again.
   usePhotoPostOutbox();
   usePlanPostOutbox();
-  const refreshAll = all.refresh;
-  const refreshFollowing = following.refresh;
-  useEffect(
-    () =>
-      onPhotoPostsSent(() => {
-        refreshAll();
-        refreshFollowing();
-      }),
-    [refreshAll, refreshFollowing],
-  );
-  useEffect(
-    () =>
-      onPlanPostsSent(() => {
-        refreshAll();
-        refreshFollowing();
-      }),
-    [refreshAll, refreshFollowing],
-  );
+  const reread = useReread(all.refresh, following.refresh);
+  useEffect(() => onPhotoPostsSent(reread), [reread]);
+  useEffect(() => onPlanPostsSent(reread), [reread]);
   // The stretching routines posted (TASK-466 part EB), the same way.
-  useRoutinePostsInFeed(refreshAll, refreshFollowing);
+  useRoutinePostsInFeed(reread);
+  // And the runs published, wherever they were (TASK-679).
+  useEffect(() => onDrawingsPublished(reread), [reread]);
   // Without an account there is no «Following»; the choice waits for the next one.
   const tab: FeedTab =
     (chosen === "following" && !withFollowing) || (chosen === "style" && !withStyle)
@@ -276,14 +278,8 @@ export function FeedScreen({
             {withAdd && (
               <AddToFeed
                 onRecord={onRecord}
-                onSleepPost={() => {
-                  refreshAll();
-                  refreshFollowing();
-                }}
-                onActivityPosted={() => {
-                  refreshAll();
-                  refreshFollowing();
-                }}
+                onSleepPost={reread}
+                onActivityPosted={reread}
               />
             )}
           </View>
@@ -327,15 +323,7 @@ export function FeedScreen({
               )}
               {/* «New from your watch» (TASK-598 part B): its own block,
                   none while `HEALTH_ROUTES_ON` is off or nothing is new. */}
-              {signedIn && (
-                <NewWorkoutsCard
-                  active={active}
-                  onAdded={() => {
-                    refreshAll();
-                    refreshFollowing();
-                  }}
-                />
-              )}
+              {signedIn && <NewWorkoutsCard active={active} onAdded={reread} />}
               {problem}
             </View>
           }
@@ -431,10 +419,7 @@ export function FeedScreen({
         <SleepPostDetailPage
           post={page}
           onClose={() => setPage(null)}
-          onRemoved={() => {
-            refreshAll();
-            refreshFollowing();
-          }}
+          onRemoved={reread}
         />
       )}
       {page !== null && !isPhotoPost(page.drawing) && !isSleepPost(page.drawing) && (
@@ -449,6 +434,72 @@ export function FeedScreen({
       )}
     </View>
   );
+}
+
+/** Reads the tabs again, `REREAD_AFTER_MS` after the first call: once for all
+ * those that come meanwhile. */
+function useReread(...tabs: (() => void)[]): () => void {
+  const latest = useRef(tabs);
+  useEffect(() => {
+    latest.current = tabs;
+  });
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (timer.current !== null) {
+        clearTimeout(timer.current);
+        timer.current = null;
+      }
+    },
+    [],
+  );
+  return useCallback(() => {
+    if (timer.current !== null) {
+      return;
+    }
+    timer.current = setTimeout(() => {
+      timer.current = null;
+      for (const refresh of latest.current) {
+        refresh();
+      }
+    }, REREAD_AFTER_MS);
+  }, []);
+}
+
+/**
+ * Calls `onBack` once each time the app comes back from the background, not
+ * only from behind a panel of the system; while not `shown`, or under a sheet
+ * still open, as soon as it is seen. And once at the start: the app may have
+ * come back while a run or a drawing had the screen, and the Feed was not
+ * built (TASK-679).
+ */
+function useBackFromBackground(shown: boolean, onBack: () => void): void {
+  const behind = useRef(AppState.currentState === "background");
+  const back = useRef(true);
+  const latest = useRef({ shown, onBack });
+  const tell = useCallback(() => {
+    if (back.current && latest.current.shown && !sheetOnScreen()) {
+      back.current = false;
+      latest.current.onBack();
+    }
+  }, []);
+  useEffect(() => {
+    latest.current = { shown, onBack };
+    tell();
+  });
+  useEffect(() => onSheetsGone(tell), [tell]);
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", (next) => {
+      if (next === "background") {
+        behind.current = true;
+      } else if (next === "active" && behind.current) {
+        behind.current = false;
+        back.current = true;
+        tell();
+      }
+    });
+    return () => subscription.remove();
+  }, [tell]);
 }
 
 const NO_STYLE: readonly StylePostBody[] = [];
@@ -495,7 +546,7 @@ function FeedList({
   openPost,
   onOpen,
 }: ListProps) {
-  const { shown, signedIn, refreshing, refresh, more } = feed;
+  const { shown, signedIn, refreshing, refresh, refreshIfOld, more } = feed;
   const posts = useMemo(() => postsOf(shown), [shown]);
   const { ads: placed, see } = useFeedAds(posts.length, active && visible, ads);
   const items = useMemo<Item[]>(
@@ -547,12 +598,29 @@ function FeedList({
   // Its tab touched again: back to the newest drawings (TASK-367).
   const scroll = useScrollToTopOnReselect<FlatList<Item>>(visible);
   // The header turns to glass as the list scrolls (TASK-469 A5c-2).
-  const headerScroll = useHeaderScroll(visible);
+  const { onScroll: tellHeader, scrollEventThrottle } = useHeaderScroll(visible);
+  // An old list is read again when the app is back from the background, at
+  // its top only and with no sheet of a card open: further down somebody is
+  // reading, in the sheet somebody may be writing (TASK-679).
+  const scrolled = useRef(false);
+  const onScroll = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      scrolled.current = isScrolled(event.nativeEvent.contentOffset.y);
+      tellHeader(event);
+    },
+    [tellHeader],
+  );
+  const onBack = useCallback(
+    () => refreshIfOld(() => !scrolled.current && !sheetOnScreen()),
+    [refreshIfOld],
+  );
+  useBackFromBackground(active && visible, onBack);
   return (
     <View style={visible ? styles.list : styles.hidden}>
       <FlatList<Item>
         ref={scroll}
-        {...headerScroll}
+        onScroll={onScroll}
+        scrollEventThrottle={scrollEventThrottle}
         contentContainerStyle={[
           styles.content,
           { paddingBottom: insetBottom + space.xl },

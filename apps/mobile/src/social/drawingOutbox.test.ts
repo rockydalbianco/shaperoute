@@ -5,12 +5,15 @@ import { answers, apiError } from "../account/testing";
 import type { ActivityRequest } from "../api/activities";
 import { type DrawingChoice, NOT_CHOSEN } from "../api/drawings";
 import { toDrawingOf, type Waiting } from "../activities/outbox";
+import { nextTurn } from "./drawingCounts";
 import {
   DRAWING_OUTBOX_FILE,
   dropForDrawing,
   keepForDrawing,
   loadDrawingOutbox,
   MAX_DRAWINGS_WAITING,
+  onDrawingsPublished,
+  publishedSince,
   sendWaitingDrawings,
   waitingDrawing,
 } from "./drawingOutbox";
@@ -308,6 +311,56 @@ test("an ended session stops and says so", async () => {
     "session_ended",
   );
   expect(loadDrawingOutbox()).toEqual([HEART]);
+});
+
+describe("«Feed» is told of what others see now (TASK-679)", () => {
+  const told = jest.fn();
+  let stop = () => {};
+
+  beforeEach(() => {
+    told.mockReset();
+    stop = onDrawingsPublished(told);
+  });
+  afterEach(() => stop());
+
+  test("once for the whole round, when the photos have gone too", async () => {
+    keepForDrawing(HEART);
+    keepForDrawing({ ...HEART, key: "b" });
+    keepPhoto(1, "b", 1, "AAAA");
+    const fetchFn = answers(
+      { status: 200, body: myDrawing },
+      { status: 200, body: myDrawing },
+      { status: 200, body: myDrawing },
+    );
+    const sent: number[] = [];
+    told.mockImplementation(() => sent.push(fetchFn.mock.calls.length));
+    const before = nextTurn();
+    await sendWaitingDrawings(URL, TOKEN, 1, options(fetchFn));
+    expect(sent).toEqual([3]);
+    // A «Feed» built only now knows whether its page was asked before.
+    expect(publishedSince(before)).toBe(true);
+    expect(publishedSince(nextTurn())).toBe(false);
+  });
+
+  test("not of one its owner keeps, or the API does not take", async () => {
+    const before = nextTurn();
+    keepForDrawing({ ...HEART, visibility: "only_me" });
+    const taken = answers({ status: 200, body: myDrawing });
+    await sendWaitingDrawings(URL, TOKEN, 1, options(taken));
+    expect(taken).toHaveBeenCalledTimes(1);
+    for (const answer of [
+      new TypeError("Network request failed"),
+      { status: 404, body: apiError("http_error") },
+      { status: 401, body: apiError("session_expired") },
+    ]) {
+      keepForDrawing(HEART);
+      const refused = answers(answer);
+      await sendWaitingDrawings(URL, TOKEN, 1, options(refused));
+      expect(refused).toHaveBeenCalledTimes(1);
+    }
+    expect(told).not.toHaveBeenCalled();
+    expect(publishedSince(before)).toBe(false);
+  });
 });
 
 test("a run waiting for the API keeps what was chosen for after", () => {

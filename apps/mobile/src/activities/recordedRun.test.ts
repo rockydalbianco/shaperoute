@@ -2,7 +2,10 @@ import type { LatLon, Walk } from "@shaperoute/shared-types";
 import walkedRequest from "@shaperoute/shared-types/fixtures/activity-request-walks.json";
 import request from "@shaperoute/shared-types/fixtures/activity-request.json";
 
+import type { ActivityFix, ActivityRequest } from "../api/activities";
+import { MAX_POINTS as MAX_IMPORTED_POINTS } from "../imports/importFile";
 import type { SavedRun } from "../navigation/trackStore";
+import { MAX_WATCH_FIXES } from "../watch/watchTrack";
 import { activityKey } from "./activityKey";
 import { MAX_SENT_FIXES, recordedRun, sameLine, sentRequest } from "./recordedRun";
 
@@ -257,7 +260,12 @@ describe("a track longer than the API takes (TASK-701)", () => {
   const times = sent.track.map((fix) => fix.time_ms);
 
   test("the ride was refused before: more fixes than the API takes", () => {
+    // The API's MAX_TRACK_FIXES (schemas.py: 2 × 50 km / 5 m), the same
+    // number the imported files and the watch keep: no constant is shared
+    // with the API, so the three copies of the app agree here.
     expect(MAX_SENT_FIXES).toBe(20_000);
+    expect(MAX_IMPORTED_POINTS).toBe(MAX_SENT_FIXES);
+    expect(MAX_WATCH_FIXES).toBe(MAX_SENT_FIXES);
     expect(whole.track.length).toBe(fixes.length);
     expect(whole.track.length).toBeGreaterThan(MAX_SENT_FIXES);
   });
@@ -311,6 +319,24 @@ describe("a track longer than the API takes (TASK-701)", () => {
     expect(longest).toBeLessThanOrEqual(3_000);
   });
 
+  test("its body fits the API's door: far under 16 MB (deploy/Caddyfile)", () => {
+    // Every number as long as a phone gives it.
+    const full = {
+      ...sent,
+      track: sent.track.map((fix, i) => ({
+        point: [fix.point[0] + 1e-9 * (i % 7), fix.point[1] + 1e-9 * (i % 5)],
+        time_ms: fix.time_ms + 0.123,
+        accuracy_m: 4.123456789012345,
+        altitude_m: 451.98765432101234,
+      })),
+    };
+    expect(JSON.stringify(full).length).toBeLessThan(4 * 1024 * 1024);
+  });
+
+  // Nothing of the run points at a fix by its place in the track: the
+  // pauses are by time, the walks are by place in the route (`points`),
+  // which goes whole; what goes after the run (stats, matches) is by time
+  // and read from the whole track on the phone.
   test("the rest of the run goes as it was", () => {
     expect({ ...sent, track: whole.track }).toEqual(whole);
   });
@@ -330,5 +356,86 @@ describe("a track longer than the API takes (TASK-701)", () => {
   test("a run of exactly as many fixes as the API takes goes as it is", () => {
     const exact = { ...whole, track: whole.track.slice(0, MAX_SENT_FIXES) };
     expect(sentRequest(exact)).toBe(exact);
+  });
+});
+
+describe("thinning never breaks on its pauses (TASK-701)", () => {
+  /** `count` fixes, one a second from 0. */
+  function requestOf(
+    count: number,
+    pauses: ActivityRequest["pauses"],
+  ): ActivityRequest {
+    const track: ActivityFix[] = Array.from({ length: count }, (_, i) => ({
+      point: [46 + i * 1e-5, 11],
+      time_ms: i * 1000,
+      accuracy_m: 5,
+    }));
+    return {
+      track,
+      pauses,
+      points: null,
+      similarity: null,
+      shape: null,
+      word: null,
+      style: null,
+      title: null,
+    };
+  }
+
+  function checked(request: ActivityRequest, most: number): number[] {
+    const sent = sentRequest(request, most);
+    const times = sent.track.map((fix) => fix.time_ms);
+    expect(sent.track.length).toBeLessThanOrEqual(most);
+    expect(sent.track.length).toBe(Math.min(most, request.track.length));
+    expect(times[0]).toBe(request.track[0].time_ms);
+    expect(times[times.length - 1]).toBe(
+      request.track[request.track.length - 1].time_ms,
+    );
+    expect(times).toEqual([...new Set(times)].sort((a, b) => a - b));
+    expect(sent.pauses).toBe(request.pauses);
+    return times;
+  }
+
+  test("more pauses than fixes to keep: never over the limit", () => {
+    const pauses = Array.from({ length: 40 }, (_, i) => ({
+      from_ms: i * 2500 + 200,
+      to_ms: i * 2500 + 1200,
+      auto: i % 2 === 0,
+    }));
+    checked(requestOf(120, pauses), 10);
+    checked(requestOf(120, pauses), 2);
+  });
+
+  test("pauses end to end, one inside another, the same pause twice", () => {
+    const pauses = [
+      { from_ms: 10_000, to_ms: 20_000, auto: false },
+      { from_ms: 20_000, to_ms: 30_000, auto: true },
+      { from_ms: 12_000, to_ms: 15_000, auto: true },
+      { from_ms: 10_000, to_ms: 20_000, auto: false },
+    ];
+    const times = checked(requestOf(200, pauses), 20);
+    for (const ms of [10_000, 20_000, 30_000, 12_000, 15_000]) {
+      expect(times).toContain(ms);
+    }
+  });
+
+  test("pauses before the first fix, after the last, of no length", () => {
+    const pauses = [
+      { from_ms: -50_000, to_ms: -10_000, auto: true },
+      { from_ms: 500_000, to_ms: 600_000, auto: false },
+      { from_ms: 40_500, to_ms: 40_500, auto: false },
+    ];
+    const times = checked(requestOf(100, pauses), 10);
+    expect(times).toContain(40_000);
+    expect(times).toContain(41_000);
+  });
+
+  test("a pause in each second: the fixes taken evenly among them", () => {
+    const pauses = Array.from({ length: 1000 }, (_, i) => ({
+      from_ms: i * 1000 + 100,
+      to_ms: i * 1000 + 900,
+      auto: true,
+    }));
+    checked(requestOf(30_000, pauses), MAX_SENT_FIXES);
   });
 });

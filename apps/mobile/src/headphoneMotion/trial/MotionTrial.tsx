@@ -80,8 +80,9 @@ const clock = (seconds: number) =>
  * stops the app, and the hole would be the phone's, not the
  * headphone's); «Pocket» covers it with the black screen of a run's pocket
  * mode, which ignores touches, for a phone that goes in a jacket; every
- * recording is kept on the phone, to be shared later. Its texts are English and written here: a tool for the trial,
- * not a part of the app, so no table has them.
+ * recording is kept on the phone, to be shared later. Its texts are
+ * English and written here: a tool for the trial, not a part of the app,
+ * so no table has them.
  */
 export function MotionTrial({
   motion,

@@ -74,26 +74,33 @@ export function PlayHead({
 /** A side's name and its points; `low` where the card has no room. */
 export function SidePoints({
   side,
+  label = t(SIDE_LABELS[side]),
   points,
   low,
   word = false,
+  second = false,
 }: {
   side: Side;
+  /** In place of «Us» and «Them»: golf's stroke and putt. */
+  label?: string;
   points: string;
   low: boolean;
   /** «Advantage» is a word: smaller than the numbers. */
   word?: boolean;
+  /** Less than the other half: the putts beside the strokes. */
+  second?: boolean;
 }) {
   const ink = side === "us" ? styles.onUs : styles.onThem;
   return (
     <>
       <Text style={[styles.sideText, ink]} maxFontSizeMultiplier={PLAY_TEXT_GROWS}>
-        {t(SIDE_LABELS[side])}
+        {label}
       </Text>
       <View style={[styles.pointBox, low && styles.lowBox]}>
         <Text
           style={[
             word ? styles.word : styles.points,
+            second && styles.secondPoints,
             low && !word && styles.lowPoints,
             ink,
           ]}
@@ -224,6 +231,9 @@ const styles = StyleSheet.create({
     fontWeight: fontWeight.semibold,
     letterSpacing: font.display.letterSpacing * space.xs,
     fontVariant: ["tabular-nums"],
+  },
+  secondPoints: {
+    fontSize: fontSize.hero,
   },
   lowBox: {
     height: LOW_POINT_BOX,

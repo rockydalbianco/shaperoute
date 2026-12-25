@@ -171,10 +171,8 @@ test("at the end its numbers, and «Save» tells what it was once", async () => 
   expect(screen.getByLabelText(/^Time: \d+:\d\d$/)).toBeOnTheScreen();
   expect(screen.queryByText("Avg heart rate")).toBeNull();
   const button = screen.getByRole("button", { name: "Save" });
-  await act(async () => {
-    fireEvent.press(button);
-    fireEvent.press(button);
-  });
+  await fireEvent.press(button);
+  await fireEvent.press(button);
   expect(onSave).toHaveBeenCalledTimes(1);
   expect(onSave).toHaveBeenCalledWith(
     expect.objectContaining({

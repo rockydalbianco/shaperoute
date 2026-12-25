@@ -184,6 +184,26 @@ describe("P3 stall", () => {
   });
 });
 
+describe("a machine whose weight helps", () => {
+  const plan = (sets: number[]) => [
+    gym(2, [load("assisted_pull_up", sets, 40, 8)], "p1"),
+    gym(5, [load("assisted_pull_up", sets, 40, 8)], "p1"),
+    gym(9, [load("assisted_pull_up", sets, 40, 8)], "p1"),
+  ];
+
+  it("gets no weight: more is easier, the rules read it backwards", () => {
+    // All the reps done (P1), mostly below (P2), no growth in three (P3).
+    for (const sets of [
+      [8, 8, 8],
+      [6, 6, 8],
+      [8, 8, 7],
+    ]) {
+      const found = rules(allTips(input({ workouts: plan(sets) })));
+      expect(found.filter((rule) => /^P[123]/.test(rule))).toEqual([]);
+    }
+  });
+});
+
 describe("P4 and P5 weekly volume", () => {
   it("asks for more sets of the least trained big muscle, on its plan day", () => {
     const week = [

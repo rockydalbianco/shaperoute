@@ -5910,6 +5910,11 @@ export const ES: Table = {
   "Mark as training day": "Marcar como día de entrenamiento",
   "Mark as rest day": "Marcar como día de descanso",
   // end of TASK-647
+  // TASK-640: «For reps» in the history of an exercise, src/gym/RepTableCard.tsx
+  // (texts to be confirmed by the user, 2026-12-25)
+  "For reps": "Por repeticiones",
+  "Estimated from your sets. Not a test.": "Estimado con tus series. No es una prueba.",
+  // end of TASK-640
   // TASK-669 A1: the formats of the gym share card (texts approved 2026-12-22)
   "Post@@format": "Publicación",
   Story: "Historia",

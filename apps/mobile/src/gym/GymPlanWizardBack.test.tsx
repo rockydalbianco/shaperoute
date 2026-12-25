@@ -7,6 +7,7 @@ import type { GymPlan, GymPlanSession, GymProgram } from "@shaperoute/shared-typ
 import { fireEvent, render, screen } from "@testing-library/react-native";
 
 import { GymPlanWizard, type WizardDraft } from "./GymPlanWizard";
+import { sessionOn } from "./program";
 
 jest.mock("expo-file-system", () => {
   class File {
@@ -223,5 +224,68 @@ test("«Weeks»: a day of bike changes its ride, with no exercises", async () =>
     day: 4,
     items: [],
     outing: { distance_m: 31_000 },
+  });
+});
+
+/** Gym and a half on Sunday 16 May 2027, 20 weeks from Monday 28 December. */
+const TO_HALF = kept(
+  [
+    GYM,
+    { day: 7, name: "Long run", items: [], run: { kind: "long", distance_m: 8000 } },
+  ],
+  {
+    starts_on: "2026-12-28",
+    weeks: 20,
+    runner: { pace_10k_s: 3600, long_m: 8000 },
+    target: { sport: "run", distance_m: 21_097, on: "2027-05-16" },
+  },
+);
+
+describe("on Friday 8 January 2027", () => {
+  beforeEach(() => {
+    jest.useFakeTimers({ now: new Date(2027, 0, 8, 9) });
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  test("another first day, then another goal: the race stays on the last week", async () => {
+    const saved = await opened(TO_HALF, "plan");
+    await times(2, "wizard-next");
+    await press("wizard-start-2027-01-11");
+    while (screen.queryByTestId("wizard-goal-strength") === null) {
+      await press("wizard-back");
+    }
+    await press("wizard-goal-strength");
+    while (screen.queryByTestId("plan-name") === null) {
+      await press("wizard-next");
+    }
+    await press("wizard-next");
+    expect(saved()).toMatchObject({
+      goal: "strength",
+      starts_on: "2027-01-11",
+      weeks: 18,
+      target: TO_HALF.program?.target,
+    });
+    const race = sessionOn(saved(), new Date(2027, 4, 16, 9));
+    expect(race).toMatchObject({ week: 18, cycle: 0 });
+    expect(race?.session.run?.distance_m).toBe(21_000);
+  });
+
+  test("back from the last page, «Weeks» has the weeks that will be saved", async () => {
+    const saved = await opened(TO_HALF, "weeks");
+    expect(screen.getAllByTestId(/^wizard-week-\d+$/)).toHaveLength(20);
+    await press("wizard-next");
+    await press("wizard-start-2027-01-11");
+    await press("wizard-back");
+    expect(screen.getAllByTestId(/^wizard-week-\d+$/)).toHaveLength(18);
+    // A week written there is the one saved.
+    await press("wizard-week-2");
+    await press("wizard-tab-1");
+    await press("run-more");
+    await times(3, "wizard-next");
+    expect(saved()).toMatchObject({ starts_on: "2027-01-11", weeks: 18 });
+    expect(saved().custom.map((one) => one.week)).toEqual([2]);
   });
 });

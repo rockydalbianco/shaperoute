@@ -141,11 +141,61 @@ test("the race in three days: only the first day it has", async () => {
   expect(program).toEqual(KEPT.program);
 });
 
-test("the race gone by: only the first day it has", async () => {
-  onDay(2027, 4, 9);
+test.each([
+  ["three weeks before the race", [2027, 3, 15]],
+  ["a week too late", [2027, 1, 4]],
+] as const)("on a Monday, %s: no «Today» either", async (_, [year, month, day]) => {
+  onDay(year, month, day);
   const { offered, program } = await savedAgain(KEPT);
   expect(offered).toEqual(["2026-12-28"]);
   expect(program).toEqual(KEPT.program);
+});
+
+test.each([
+  ["the Monday after", [2027, 4, 5], ["2026-12-28", "2027-04-05"]],
+  ["a Friday", [2027, 4, 9], ["2026-12-28", "2027-04-09", "2027-04-12"]],
+] as const)("the race gone by, %s: it can start again", async (_, [y, m, d], days) => {
+  onDay(y, m, d);
+  const { offered, program } = await savedAgain(KEPT, days[1]);
+  expect(offered).toEqual(days);
+  expect(program).toEqual({ ...KEPT.program, starts_on: days[1] });
+});
+
+test("a shorter long run after another first day: the day shown is the day saved", async () => {
+  // 20 weeks to Sunday 16 May; from Monday 11 January 18 are left.
+  onDay(2027, 1, 8);
+  const program = KEPT.program as GymProgram;
+  const plan = {
+    ...KEPT,
+    program: {
+      ...program,
+      weeks: 20,
+      target: { ...program.target!, on: "2027-05-16" },
+    },
+  };
+  const onSave = jest.fn();
+  await render(
+    <GymPlanWizard plan={plan} startAt="plan" onSave={onSave} onClose={() => {}} />,
+  );
+  await press("wizard-next");
+  await press("wizard-next");
+  await press("wizard-start-2027-01-11");
+  expect(screen.getByTestId("wizard-start-2027-01-11")).toBeChecked();
+  await press("wizard-back");
+  await press("wizard-back");
+  await press("wizard-tab-2");
+  for (let i = 0; i < 5; i += 1) {
+    await press("run-less");
+  }
+  await press("wizard-next");
+  await press("wizard-next");
+  // Going back kept the first day chosen, with its 18 weeks.
+  expect(screen.getByTestId("wizard-start-2027-01-11")).toBeChecked();
+  await press("wizard-next");
+  expect(onSave.mock.calls[0][0].program).toMatchObject({
+    starts_on: "2027-01-11",
+    weeks: 18,
+  });
 });
 
 test("«Weeks» of a race: neither the mode nor how many; a week by hand still", async () => {

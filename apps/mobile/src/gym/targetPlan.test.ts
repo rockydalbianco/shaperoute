@@ -6,8 +6,11 @@ import {
   type TargetPlan,
   type TargetPlanAnswers,
   type UnnamedDay,
+  laterDate,
+  recounted,
   startingOn,
   targetPlan,
+  towardMetres,
   weeksUntil,
 } from "./targetPlan";
 
@@ -423,4 +426,48 @@ test("one sport is enough for a target (TASK-506 B, TASK-704)", () => {
     [6, "long"],
   ]);
   expect(program).toMatchObject({ weeks: 8, target: { distance_m: 10_000 } });
+});
+
+/** `program` with its long run of `metres`. */
+function withLong(program: GymProgram, metres: number): GymProgram {
+  return {
+    ...program,
+    sessions: program.sessions.map((one) =>
+      one.run?.kind === "long"
+        ? { ...one, run: { ...one.run, distance_m: metres } }
+        : one,
+    ),
+  };
+}
+
+test("another long run: the weeks it needs, or that they are not there (TASK-704)", () => {
+  const ready = programOf(targetPlan(answers({})));
+  expect(recounted(ready, TODAY)).toEqual({ program: ready, short: null });
+  const shorter = recounted(withLong(ready, 4000), TODAY);
+  expect(shorter.short).toBeNull();
+  expect(shorter.program.weeks).toBeGreaterThan(8);
+  // Toward a date the weeks are those up to it.
+  const race = recounted(withLong(toRace(), 4000), TODAY);
+  expect(race.program.weeks).toBe(10);
+  expect(race.short).toMatchObject({ needed: shorter.program.weeks, have: 10 });
+  // Nearer, as it proposes, they are enough; later too.
+  const nearer = towardMetres(race.program, race.short?.reachable ?? 0);
+  expect(recounted(nearer, TODAY).short).toBeNull();
+  const on = laterDate(RACE, shorter.program.weeks - 10);
+  const later = { ...race.program, target: { ...race.program.target!, on } };
+  expect(recounted(later, TODAY)).toMatchObject({
+    program: { weeks: shorter.program.weeks },
+    short: null,
+  });
+  // Once the race is gone by its date counts no more.
+  expect(recounted(withLong(toRace(), 4000), "2027-01-25").short).toBeNull();
+});
+
+test("a nearer target keeps the shapes only toward a distance that has them", () => {
+  const program = { ...programOf(targetPlan(answers({}))), shapes: "v1" as const };
+  expect(towardMetres(program, 5000)).toMatchObject({
+    target: { sport: "run", distance_m: 5000 },
+    shapes: "v1",
+  });
+  expect(towardMetres(program, 8000).shapes).toBeUndefined();
 });

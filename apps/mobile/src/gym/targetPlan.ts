@@ -191,6 +191,92 @@ export function startingOn(
   };
 }
 
+/** Too little time for a target: «For 42.2 km you need 18 weeks, you have
+ * 8»; `needed` null when even 24 weeks are not enough. */
+export type TooShort = { needed: number | null; have: number; reachable: number };
+
+/** Where `weeks` lead from `start`, in the steps the sport is said in. */
+function reachIn(start: number, weeks: number, target: GymPlanTarget): number {
+  const step = target.climb_m !== undefined ? 50 : distanceStep(target.sport);
+  return Math.max(step, Math.floor(reachable(start, weeks) / step) * step);
+}
+
+/**
+ * `program` with the weeks its long day needs now (TASK-704): when it is
+ * shorter than the one the weeks were counted from, the last week would jump
+ * to the target (19.5 km, then 42). Without a date, or with one gone by on
+ * `today`, the weeks are those needed, 24 at most; toward a date they are
+ * those up to it. `short` says when they are not enough. The program as it
+ * is without a target.
+ */
+export function recounted(
+  program: GymProgram,
+  today: string,
+): { program: GymProgram; short: TooShort | null } {
+  const target = program.target;
+  const ladder = ladderOf(program);
+  if (target === undefined || ladder === null) {
+    return { program, short: null };
+  }
+  const needed = weeksNeeded(ladder.start, ladder.goal);
+  const on = target.on !== undefined && target.on >= today ? target.on : null;
+  const left = on === null ? null : weeksUntil(dateOf(program.starts_on), on);
+  const weeks =
+    left === null
+      ? (needed ?? MAX_TARGET_WEEKS)
+      : left >= 1 && left <= MAX_TARGET_WEEKS
+        ? left
+        : program.weeks;
+  return {
+    program:
+      weeks === program.weeks
+        ? program
+        : {
+            ...program,
+            weeks,
+            custom: program.custom.filter((one) => one.week <= weeks),
+          },
+    short:
+      needed !== null && needed <= weeks
+        ? null
+        : { needed, have: weeks, reachable: reachIn(ladder.start, weeks, target) },
+  };
+}
+
+/** Whether the weeks of `program` are to be counted again: its long day or
+ * its target are not those of `kept`, the plan as it was opened. One opened
+ * and saved as it is keeps its weeks. */
+export function ladderChanged(program: GymProgram, kept: GymProgram): boolean {
+  const now = ladderOf(program);
+  const before = ladderOf(kept);
+  return now?.start !== before?.start || now?.goal !== before?.goal;
+}
+
+/** `program` toward `metres` of its target instead («Get to 8 km»). */
+export function towardMetres(program: GymProgram, metres: number): GymProgram {
+  const { target, shapes, ...rest } = program;
+  if (target === undefined) {
+    return program;
+  }
+  const next: GymPlanTarget = {
+    ...target,
+    ...(target.climb_m !== undefined ? { climb_m: metres } : { distance_m: metres }),
+  };
+  return {
+    ...rest,
+    target: next,
+    ...(shapes !== undefined && leadsToShapedRun({ target: next }) ? { shapes } : {}),
+  };
+}
+
+/** The target's date `weeks` weeks later, on the same day of the week. */
+export function laterDate(on: string, weeks: number): string {
+  const date = dateOf(on);
+  return isoDate(
+    new Date(date.getFullYear(), date.getMonth(), date.getDate() + weeks * 7),
+  );
+}
+
 /** YYYY-MM-DD as a day on the phone's calendar. */
 function dateOf(iso: string): Date {
   const [year, month, day] = iso.split("-").map(Number);
@@ -377,7 +463,6 @@ export function targetPlan(answers: TargetPlanAnswers): TargetPlan {
     throw new Error("each day of the week once");
   }
   const start = startOf(aim, level);
-  const climb = !isKeepFit(aim) && aim.climb_m !== undefined;
   const made = sportDays({ aim, level, pool, days, nameOf });
   const sessions = [...others, ...made].sort((a, b) => a.day - b.day);
   const program = (weeks: number, target?: GymPlanTarget): GymProgram => ({
@@ -396,11 +481,7 @@ export function targetPlan(answers: TargetPlanAnswers): TargetPlan {
   }
   const goal = aim.climb_m ?? aim.distance_m ?? start;
   const needed = weeksNeeded(start, goal);
-  const reach = (weeks: number): number => {
-    const metres = reachable(start, weeks);
-    const step = climb ? 50 : distanceStep(aim.sport);
-    return Math.max(step, Math.floor(metres / step) * step);
-  };
+  const reach = (weeks: number): number => reachIn(start, weeks, aim);
   if (aim.on === undefined) {
     return needed === null
       ? {

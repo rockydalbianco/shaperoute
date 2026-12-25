@@ -21,7 +21,12 @@ import { planDistance, steppedPlanDistance } from "./planUnits";
 import { isShapedTarget } from "./shapePlan";
 import { SHAPE_PLANS_ON } from "./shapePlansOn";
 import type { PlanSport } from "./SportsDoor";
-import { FROM_ZERO_CLIMB_M, FROM_ZERO_M, type TargetPlan } from "./targetPlan";
+import {
+  FROM_ZERO_CLIMB_M,
+  FROM_ZERO_M,
+  type TargetPlan,
+  type TooShort,
+} from "./targetPlan";
 import {
   MAX_TARGET_WEEKS,
   type TargetSport,
@@ -580,38 +585,16 @@ export function TargetWhenPage({
         />
       )}
       {result?.kind === "short" && (
-        <View style={styles.warning} testID="target-short">
-          <Text style={styles.optionTitle}>
-            {result.needed === null
-              ? t("In {have} weeks you get to {reach}.", {
-                  have: String(result.have),
-                  reach: metresText(result.reachable),
-                })
-              : t("For {target} you need {needed} weeks, you have {have}.", {
-                  target: aimText(aim),
-                  needed: String(result.needed),
-                  have: String(result.have),
-                })}
-          </Text>
-          <View style={styles.chips}>
-            <Chip
-              label={t("Get to {reach}", { reach: metresText(result.reachable) })}
-              on={false}
-              onPress={() => onReach(result.reachable)}
-              testID="target-reach"
-            />
-            {result.needed !== null && !when.ready && (
-              <Chip
-                label={t("Move the date")}
-                on={false}
-                onPress={() =>
-                  onWhen({ ready: false, on: dateIn(result.needed ?? 10) })
-                }
-                testID="target-move-date"
-              />
-            )}
-          </View>
-        </View>
+        <TooShortWarning
+          aim={aim}
+          short={result}
+          onReach={onReach}
+          onMoveDate={
+            result.needed !== null && !when.ready
+              ? () => onWhen({ ready: false, on: dateIn(result.needed ?? 10) })
+              : undefined
+          }
+        />
       )}
       {result?.kind === "far" && (
         <Text style={styles.small} testID="target-far">
@@ -621,6 +604,57 @@ export function TargetWhenPage({
         </Text>
       )}
     </>
+  );
+}
+
+/** «For 10 km you need 8 weeks, you have 5», with what to do: a nearer
+ * target, or a later date when there is one. */
+export function TooShortWarning({
+  aim,
+  short,
+  onReach,
+  onMoveDate,
+}: {
+  aim: Aim;
+  short: TooShort;
+  onReach: (metres: number) => void;
+  onMoveDate?: () => void;
+}) {
+  const reach = aimText({
+    kind: aim.kind === "climb" ? "climb" : "distance",
+    metres: short.reachable,
+  });
+  return (
+    <View style={styles.warning} testID="target-short">
+      <Text style={styles.optionTitle}>
+        {short.needed === null
+          ? t("In {have} weeks you get to {reach}.", {
+              have: String(short.have),
+              reach,
+            })
+          : t("For {target} you need {needed} weeks, you have {have}.", {
+              target: aimText(aim),
+              needed: String(short.needed),
+              have: String(short.have),
+            })}
+      </Text>
+      <View style={styles.chips}>
+        <Chip
+          label={t("Get to {reach}", { reach })}
+          on={false}
+          onPress={() => onReach(short.reachable)}
+          testID="target-reach"
+        />
+        {onMoveDate !== undefined && (
+          <Chip
+            label={t("Move the date")}
+            on={false}
+            onPress={onMoveDate}
+            testID="target-move-date"
+          />
+        )}
+      </View>
+    </View>
   );
 }
 

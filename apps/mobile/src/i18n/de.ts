@@ -5629,7 +5629,7 @@ export const DE: Table = {
     "Deine letzten Zyklen sind zu unterschiedlich lang, als dass MuW ein Datum schätzen könnte.",
   "Log your latest period to see the estimates again.":
     "Trag deine letzte Periode ein, um die Schätzungen wieder zu sehen.",
-  // PROPOSED, waiting for the user's yes (asked 2026-12-25): the phone refuses
+  // the phone refuses a change or the deletion (approved 2026-12-25)
   "This could not be kept on the phone. Try again.":
     "Das konnte nicht auf dem Telefon behalten werden. Versuch es noch einmal.",
   "Your cycle data could not be deleted from this phone. Try again.":

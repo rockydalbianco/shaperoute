@@ -5585,7 +5585,7 @@ export const IT: Table = {
     "I tuoi ultimi cicli hanno durate troppo diverse perché MuW possa stimare una data.",
   "Log your latest period to see the estimates again.":
     "Segna le ultime mestruazioni per rivedere le stime.",
-  // PROPOSED, waiting for the user's yes (asked 2026-12-25): the phone refuses
+  // the phone refuses a change or the deletion (approved 2026-12-25)
   "This could not be kept on the phone. Try again.":
     "Non si è potuto tenere sul telefono. Riprova.",
   "Your cycle data could not be deleted from this phone. Try again.":

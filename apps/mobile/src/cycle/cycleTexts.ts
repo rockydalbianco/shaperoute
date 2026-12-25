@@ -217,9 +217,9 @@ export function dayLine(entry: CycleDay): string {
 }
 
 /**
- * PROPOSED, not approved yet (asked to the user on 2026-12-25): what the
- * page says when the phone refuses. No row of the task file covers these
- * two cases; the texts stay as written here only with the user's yes.
+ * What the page says when the phone refuses. No numbered row of the task
+ * file covered these two cases: the user approved both texts, in the five
+ * languages, on 2026-12-25.
  */
 /** The phone would not write a day or a setting: it shows until the app
  * closes, and is not kept. */

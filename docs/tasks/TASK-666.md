@@ -22,9 +22,11 @@ dell'utente); le foto di A–F2 hanno il «Sì, mi piace» dell'utente
 rosso alla fine di una corsa) = **PR #2503 in `main`**, spenta. **G3**
 (il bordo scuro del giallo di `gymStyles.primary` nel tono chiaro) =
 **PR #2508 in `main`**, spenta. **Scelta 9: «Sì, gialle»** (2026-12-25).
-**G2**, prima metà (la prop `pageTabs` di `Segmented`) = **PR #2513**,
-bozza, spenta, nessuna pagina la usa ancora; la riga nel Cibo è di
-TASK-694; la barra della registrazione aspetta #1798. Dal giro sono
+**G2**, prima metà (la prop `pageTabs` di `Segmented`) = **PR #2513 in
+`main`** il 2026-12-25, spenta, nessuna pagina la usa ancora; la riga nel
+Cibo è di TASK-694 (avvisata: sì dell'utente e nome della prop); la
+barra della registrazione aspetta #1798. **Copia per le foto pronta** su
+`main` c0a5fd98, in coda per il simulatore. Dal giro sono
 uscite cose che stonano (vedi G): per questo **la domanda
 sull'accensione non è stata fatta**; prima G2 intera e il secondo turno
 al simulatore. **Accensione solo col sì dell'utente a tutte le foto, H

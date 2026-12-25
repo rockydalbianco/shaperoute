@@ -130,9 +130,9 @@ TypeScript puro, nessuno li importa.
   si leggono con `MUW_RECORDINGS_DIR=out/TASK-627`.
 
 - **C2a, i calcoli che non dipendono da come giace l'AirPod**
-  (2026-12-25, richiesta dell'utente «continua e migliora»; ramo
-  `feat/TASK-627-c2a-mount-free-metrics`, da `main`, solo file di
-  `sports/`, sempre spenti e importati da nessuno). Prima i calcoli
+  (2026-12-25, richiesta dell'utente «continua e migliora»; **PR #2554**,
+  ramo `feat/TASK-627-c2a-mount-free-metrics`, 3e7b6bdd, da `main`, solo
+  file di `sports/`, sempre spenti e importati da nessuno). Prima i calcoli
   leggevano `rollDeg` / `pitchDeg` / `yawDeg`, cioè gli angoli
   dell'auricolare: infilato in uno scarpone o in una tasca giace come
   capita, e quegli angoli non dicono nulla. Adesso:
@@ -175,7 +175,8 @@ TypeScript puro, nessuno li importa.
 
 ### Parte A2 — la schermata di prova nuova (2026-12-25)
 
-Ramo `feat/TASK-627-a2-trial-screen`: solo file nuovi in
+Ramo `feat/TASK-627-a2-trial-screen` (c109c576, per ora solo in locale,
+sopra il ramo di C2a): solo file nuovi in
 `apps/mobile/src/headphoneMotion/trial/`, importati da nessuno finché non
 si cambia l'aggancio. Si apre come PR da `main` quando C2a è in `main`
 (usa `quality.ts`, `mount.ts`, `metricsOf`, `motionCsvText`). Rifatta
@@ -190,7 +191,11 @@ perché la schermata della bozza #2378 ha tre difetti che falsano la prova:
 La nuova (`MotionTrial`): scelta dello **sport** (ski, run, bike, gym,
 yoga, paddle, paraglide) e del **posto** (ear, pocket, boot, shoe);
 schermo acceso mentre registra (`expo-keep-awake`, già dipendenza); Stop
-solo **tenendo premuto** (in tasca il telefono tocca da solo); dal vivo:
+solo **tenendo premuto** (in tasca il telefono tocca da solo);
+**«Pocket»**: lo schermo nero della «modalità tasca» della corsa
+(`screens/PocketScreen`, solo importato), che ignora i tocchi e si lascia
+tenendo premuto 2 secondi, per sciare col telefono in giacca mentre la
+registrazione continua; dal vivo:
 tempo, campioni nell'ultimo secondo, inclinazione dall'inizio, giro,
 forza, e un avviso rosso se non arrivano campioni da 2 secondi; alla
 fine il **verdetto in parole** («Good flow», «Flow with holes: 1 hole, the
@@ -205,7 +210,10 @@ niente `phoneOwners` (la cache non è un dato dell'utente).
 **Aggancio**: due righe in `src/settings/AppsDevicesPage.tsx` sul ramo
 della bozza #2378 (`<MotionTrial motion={headphones} />` al posto di
 `<HeadphoneMotionTrial …>`; il modulo nativo ha già la forma di
-`MotionSource`). Si spinge solo quando lo dice il Coordinatore, dopo «A2
+`MotionSource`), più il suo test (`fakeSource`, `testID` `motion-trial`).
+Con l'aggancio la schermata vecchia non serve più: dalla bozza escono
+`HeadphoneMotionTrial.tsx`, `summary.ts`, `csv.ts`, `testSamples.ts` e i
+loro test (mai arrivati in `main`). Si spinge solo quando lo dice il Coordinatore, dopo «A2
 in `main`». Sul telefono arriva con un aggiornamento «preview» dal ramo
 della bozza: **serve il sì dell'utente**, chiesto dal Coordinatore.
 
@@ -341,8 +349,11 @@ Coordinatore non lo scrive.
 
 **2026-12-25**: nessuna registrazione dell'utente ancora sul Mac. Scritte
 C2a e A2 (vedi «Parti»), ognuna sul suo ramo, da `main`; la bozza #2378
-non è stata toccata (resta a 1641344b). In ordine: (1) PR di C2a → verde →
-«pronta» al Coordinatore; (2) quando C2a è in `main`, PR di A2; (3)
+non è stata toccata (resta a 1641344b). Controlli locali verdi su
+c109c576 (jest vero: 30 file, 176 prove, guardie comprese; tipi dei file
+AirPods; eslint; prettier). In ordine: (1) **PR #2554** di C2a, «pronta»
+mandata al Coordinatore, unione al verde; (2) quando C2a è in `main`,
+unire `main` nel ramo di A2 e aprire la sua PR; (3)
 all'ok del Coordinatore le due righe di aggancio sul ramo della bozza;
 (4) aggiornamento «preview» col sì dell'utente; (5) le registrazioni, poi
 C2 (taratura), «Cosa dice la prova» e la domanda su cosa costruire.

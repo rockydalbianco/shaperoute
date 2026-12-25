@@ -1,7 +1,7 @@
 # TASK-693 — Pesca sportiva: l'uscita, le catture e i posti segreti
 
 **Stato**: Parte 0 aperta (2026-12-23): prima versione approvata, mancano
-il bozzetto e i testi
+i testi
 **Fase**: 0 documenti · A sport e catture (spento) · B foto e «I miei posti»
 · C post nel Feed · D foto delle schermate, sì dell'utente, accensione
 **Branch**: documenti su `docs/TASK-693-part-0` · ADR-0501 · il codice
@@ -112,8 +112,45 @@ tinta della famiglia «acqua», da confermare col bozzetto.
 | Q3 | Quante foto per pesce | Fino a 3; la prima è la copertina. Restano sul telefono, ridotte; nel Feed solo quelle scelte, e prima di pubblicare l'app mostra quali (lo sfondo può far riconoscere il posto) | **«Sì, 3 foto»** (2026-12-25) |
 | Q4 | Nel post si legge il nome del lago? | No; chi vuole lo scrive nel testo | **«No, mostralo»** (2026-12-25): il post dice il nome del lago. Punto e mappa restano fuori (D5) |
 | Q7 | Quante catture al massimo (si chiede prima del bozzetto) | 1000, contate a parte dai 200 segni della canoa; al limite l'app lo dice e non toglie niente da sola | **«Sì, 1000»** (2026-12-25) |
-| Q5 | Il bozzetto | Sette schermate: https://claude.ai/artifact/JAh3HXsB9gvAVKBX81p14z (sorgenti in `out/TASK-693/canvas/` del checkout principale): uscita con «Cattura», avviso della prima volta, dopo il tocco, scheda, «I miei posti», cosa vedono gli altri, post. Testi provvisori fino a Q6 | In attesa (2026-12-25) |
+| Q5 | Il bozzetto | Sette schermate: https://claude.ai/artifact/JAh3HXsB9gvAVKBX81p14z (sorgenti in `out/TASK-693/canvas/` del checkout principale): uscita con «Cattura», avviso della prima volta, dopo il tocco, scheda, «I miei posti», cosa vedono gli altri, post. Testi provvisori fino a Q6 | **«Sì, mi piace»** (2026-12-25) |
 | Q6 | I testi nelle cinque lingue, compresa la frase sul libretto | In chiaro in chat, dopo il bozzetto | — |
+
+## Testi (proposti il 2026-12-25, in attesa dell'utente)
+
+| # | en | it | de | fr | es |
+|---|---|---|---|---|---|
+| F1 | Fishing | Pesca | Angeln | Pêche | Pesca |
+| F2 | Start fishing | Inizia a pescare | Angeln starten | Commencer à pêcher | Empezar a pescar |
+| F3 | Catch | Cattura | Fang | Prise | Captura |
+| F4 | Catches | Catture | Fänge | Prises | Capturas |
+| F5 | Before your first catch | Prima della prima cattura | Vor deinem ersten Fang | Avant ta première prise | Antes de tu primera captura |
+| F6 | MuW is your fishing diary. It does not replace your official catch record or the rules of the lake: check those yourself. | MuW è il tuo diario di pesca. Non sostituisce il libretto né le regole del lago: quelle controllale tu. | MuW ist dein Angeltagebuch. Es ersetzt weder das amtliche Fangbuch noch die Regeln des Sees: Prüfe sie selbst. | MuW est ton carnet de pêche personnel. Il ne remplace ni le carnet de captures officiel ni les règles du lac : vérifie-les toi-même. | MuW es tu diario de pesca. No sustituye el registro oficial de capturas ni las normas del lago: compruébalas tú. |
+| F7 | Your spots, catches and photos stay on this phone. If you delete the app or change phone without a backup, you lose them. | Posti, catture e foto restano su questo telefono. Se elimini l'app o cambi telefono senza una copia, li perdi. | Deine Plätze, Fänge und Fotos bleiben auf diesem Handy. Wenn du die App löschst oder das Handy ohne Backup wechselst, sind sie weg. | Tes coins, tes prises et tes photos restent sur ce téléphone. Si tu supprimes l'app ou changes de téléphone sans sauvegarde, tu les perds. | Tus sitios, capturas y fotos se quedan en este teléfono. Si eliminas la app o cambias de teléfono sin una copia, los pierdes. |
+| F8 | Catch saved | Cattura segnata | Fang gespeichert | Prise enregistrée | Captura guardada |
+| F9 | Fill it in now or at home | Completa adesso o a casa | Jetzt oder zu Hause ergänzen | Complète maintenant ou à la maison | Complétala ahora o en casa |
+| F10 | Which fish is it? | Che pesce è? | Welcher Fisch ist es? | Quel poisson est-ce ? | ¿Qué pez es? |
+| F11 | All fish | Tutti i pesci | Alle Fische | Tous les poissons | Todos los peces |
+| F12 | Another fish | Altro pesce | Anderer Fisch | Autre poisson | Otro pez |
+| F13 | Add a photo | Aggiungi una foto | Foto hinzufügen | Ajouter une photo | Añadir una foto |
+| F14 | Fish length | Lunghezza | Länge | Longueur | Longitud |
+| F15 | Bait | Esca | Köder | Appât | Cebo |
+| F16 | Released or kept? | Rilasciato o tenuto? | Zurückgesetzt oder behalten? | Relâché ou gardé ? | ¿Devuelto o guardado? |
+| F17 | Released | Rilasciato | Zurückgesetzt | Relâché | Devuelto |
+| F18 | Kept | Tenuto | Behalten | Gardé | Guardado |
+| F19 | My fishing spots | I miei posti | Meine Angelplätze | Mes coins de pêche | Mis sitios de pesca |
+| F20 | What others see | Cosa vedono gli altri | Was andere sehen | Ce que voient les autres | Lo que ven los demás |
+| F21 | Choose the photos. Look at the background: it can give the place away. | Scegli le foto. Guarda lo sfondo: può far riconoscere il posto. | Wähle die Fotos. Achte auf den Hintergrund: Er kann den Ort verraten. | Choisis les photos. Regarde l'arrière-plan : il peut révéler l'endroit. | Elige las fotos. Mira el fondo: puede delatar el lugar. |
+| F22 | Name of the lake | Nome del lago | Name des Sees | Nom du lac | Nombre del lago |
+| F23 | Only for you | Resta solo a te | Nur für dich | Seulement pour toi | Solo para ti |
+| F24 | The exact spot and the map | Il punto esatto e la mappa | Der genaue Ort und die Karte | L'endroit exact et la carte | El punto exacto y el mapa |
+| F25 | No position yet: the catch is saved without a spot. | Posizione non ancora trovata: la cattura è salvata senza il posto. | Noch keine Position: Der Fang ist ohne Ort gespeichert. | Pas encore de position : la prise est enregistrée sans l'endroit. | Aún no hay posición: la captura se ha guardado sin el sitio. |
+| F26 | You already have 1000 catches: delete one to add this. | Hai già 1000 catture: eliminane una per aggiungere questa. | Du hast schon 1000 Fänge: Lösche einen, um diesen hinzuzufügen. | Tu as déjà 1000 prises : supprimes-en une pour ajouter celle-ci. | Ya tienes 1000 capturas: elimina una para añadir esta. |
+| F27 | Delete this catch and its photos? | Eliminare questa cattura e le sue foto? | Diesen Fang und seine Fotos löschen? | Supprimer cette prise et ses photos ? | ¿Eliminar esta captura y sus fotos? |
+
+Già nell'app, riusati: «Undo», «Done», «Delete», «Save», «Cancel»,
+«Publish», «Got it», «Pause», «Pocket», «Time», «Weight», «Photos»,
+«Only you see this». «Fish length» e non «Length»: nell'app «Length» è già
+«Durata». Mancano i nomi dei 15 pesci: si approvano dopo questi.
 
 ## Cosa fare (da fissare dopo Q1–Q6)
 

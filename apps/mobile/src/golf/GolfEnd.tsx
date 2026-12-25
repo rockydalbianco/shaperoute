@@ -14,6 +14,7 @@ import {
   space,
 } from "../theme/tokens";
 import { runDistanceLabel } from "../units/format";
+import { golfColours, GolfResultBar, golfResultOf } from "./GolfColors";
 import { useGolfUnderWay } from "./GolfLive";
 import {
   endGolf,
@@ -111,12 +112,27 @@ export function Scorecard({ round, update }: { round: GolfUnderWay; update: Upda
         <HoleLine key={hole.number} hole={hole} update={update} />
       ))}
       <View style={styles.counts} testID="golf-counts">
-        <CountLine label={t("Birdies or better")} count={score.birdies_or_better} />
-        <CountLine label={t("Pars")} count={score.pars} />
-        <CountLine label={t("Bogeys")} count={score.bogeys} />
+        <GolfResultBar
+          birdies={score.birdies_or_better}
+          pars={score.pars}
+          bogeys={score.bogeys}
+          doubles={score.double_bogeys_or_worse}
+        />
+        <CountLine
+          label={t("Birdies or better")}
+          count={score.birdies_or_better}
+          colour={golfColours.birdie}
+        />
+        <CountLine label={t("Pars")} count={score.pars} colour={golfColours.par} />
+        <CountLine
+          label={t("Bogeys")}
+          count={score.bogeys}
+          colour={golfColours.bogey}
+        />
         <CountLine
           label={t("Double bogeys or worse")}
           count={score.double_bogeys_or_worse}
+          colour={golfColours.double}
         />
       </View>
     </View>
@@ -134,18 +150,33 @@ function ColumnTitle({ text }: { text: string }) {
 }
 
 /** «Double bogeys or worse … 2» on a line of its own: a name too long for
- * a tile goes on a second line rather than being cut. */
-export function CountLine({ label, count }: { label: string; count: number }) {
+ * a tile goes on a second line rather than being cut. With the colour of a
+ * result, a dot before the name and the number in it (part C9). */
+export function CountLine({
+  label,
+  count,
+  colour,
+}: {
+  label: string;
+  count: number;
+  colour?: string;
+}) {
   return (
     <View style={styles.countLine} accessible accessibilityLabel={`${label}: ${count}`}>
+      {colour !== undefined && (
+        <View style={[styles.dot, { backgroundColor: colour }]} />
+      )}
       <Text style={styles.countLabel}>{label}</Text>
-      <Text style={styles.count}>{count}</Text>
+      <Text style={[styles.count, colour !== undefined && { color: colour }]}>
+        {count}
+      </Text>
     </View>
   );
 }
 
 function HoleLine({ hole, update }: { hole: GolfHoleUnderWay; update: Update }) {
   const { number } = hole;
+  const result = golfResultOf(hole.strokes, hole.par);
   const change = (what: "strokes" | "putts", by: 1 | -1) =>
     update((before) => golfAdjust(before, number, what, by));
   return (
@@ -161,7 +192,16 @@ function HoleLine({ hole, update }: { hole: GolfHoleUnderWay; update: Update }) 
           enabled={hole.strokes > 0}
           onPress={() => change("strokes", -1)}
         />
-        <Text style={styles.value} testID={`golf-strokes-${number}`}>
+        <Text
+          style={[
+            styles.value,
+            result !== null && [
+              styles.result,
+              { backgroundColor: golfColours[result] },
+            ],
+          ]}
+          testID={`golf-strokes-${number}`}
+        >
           {hole.strokes}
         </Text>
         <Step
@@ -245,6 +285,13 @@ const styles = StyleSheet.create({
     fontSize: fontSize.body,
     fontWeight: fontWeight.semibold,
   },
+  // The strokes of a hole played, on the colour of its result.
+  result: {
+    paddingVertical: space.xs,
+    borderRadius: radius.sm,
+    overflow: "hidden",
+    color: color.background,
+  },
   beforeColumns: {
     flex: 1,
   },
@@ -270,6 +317,11 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: space.md,
+  },
+  dot: {
+    width: space.sm,
+    height: space.sm,
+    borderRadius: radius.pill,
   },
   countLabel: {
     flex: 1,

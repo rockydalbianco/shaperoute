@@ -21,6 +21,7 @@ import { NutritionWindow } from "./NutritionWindow";
 import { weekdayName } from "./PlanView";
 import { useDaysEnergy } from "./useDayEnergy";
 import { useNutrition } from "./useNutrition";
+import { useShownDay, useToday } from "./useToday";
 import { todayLeftOut, type WeekRow, weekRows, weekTotal } from "./weekBalance";
 import { weekLabel } from "./weekText";
 
@@ -98,8 +99,9 @@ function Entry({ onOpen }: { onOpen: () => void }) {
 function Card({ now, onOpen }: Props & { onOpen: () => void }) {
   const nutrition = useNutrition();
   const at = now ?? new Date();
-  const today = localDayOf(at);
-  const [inWeek, setInWeek] = useState<LocalDay>(today);
+  const today = useToday(now === undefined ? undefined : localDayOf(now));
+  // By its Monday: the week goes on to the new one as the diary does (TASK-678).
+  const [inWeek, setInWeek] = useShownDay(weekOf(today)[0]);
   const days = weekOf(inWeek);
   const energies = useDaysEnergy(days, at);
   const rows = weekRows(

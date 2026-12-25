@@ -38,6 +38,7 @@ import {
   type PlayerOs,
   type PlayerSetup,
   playerSize,
+  privateStore,
 } from "./playerHtml";
 
 /**
@@ -51,6 +52,8 @@ const CHECKS = [
   "It has sound.",
   "Full screen and back work.",
   "«Open in …» leaves MuW.",
+  "A link inside the player («Watch on YouTube») leaves MuW too.",
+  "With «Open» and «Kept» it plays the same as with «Sandboxed» and «Private».",
   "Film this clock with the phone that broadcasts: the gap is the delay.",
 ];
 
@@ -68,6 +71,14 @@ const HOSTS: Option<boolean>[] = [
 const LAYOUTS: Option<PlayerSetup["twitchLayout"]>[] = [
   { value: "min400", name: "400 wide" },
   { value: "screen", name: "Screen width" },
+];
+const FRAMES: Option<PlayerSetup["frame"]>[] = [
+  { value: "sandboxed", name: "Sandboxed" },
+  { value: "open", name: "Open" },
+];
+const STORAGES: Option<PlayerSetup["storage"]>[] = [
+  { value: "private", name: "Private" },
+  { value: "kept", name: "Kept" },
 ];
 
 function openInPhone(url: string): void {
@@ -107,6 +118,10 @@ function factsOf(
     `Size: ${size.width} × ${size.height} pt`,
     `Smallest allowed: ${least.width} × ${least.height}, ${
       largeEnough(video.platform, size) ? "met" : "not met on this screen"
+    }`,
+    `Frame: ${setup.frame === "sandboxed" ? "sandboxed" : "open"}`,
+    `Cookies and data: ${
+      privateStore(os, setup) ? "private, gone with the page" : "kept on the phone"
     }`,
   ];
 }
@@ -292,6 +307,21 @@ export function LiveVideoTrial({
           chosen={setup.twitchLayout}
           onChoose={(twitchLayout) => setSetup({ ...setup, twitchLayout })}
         />
+        <Choice
+          name="Player: frame"
+          options={FRAMES}
+          chosen={setup.frame}
+          onChoose={(frame) => setSetup({ ...setup, frame })}
+        />
+        {os === "ios" && (
+          // Android keeps them whatever is chosen (`privateStore`).
+          <Choice
+            name="Player: cookies and data"
+            options={STORAGES}
+            chosen={setup.storage}
+            onChoose={(storage) => setSetup({ ...setup, storage })}
+          />
+        )}
         <View style={styles.facts} testID="live-video-trial-facts">
           <Text style={styles.fact}>{`Now: ${clock}`}</Text>
           {video !== null &&

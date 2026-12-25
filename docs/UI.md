@@ -4391,6 +4391,15 @@ cui tiene i numeri.
   l'interruttore «Mute cheers» (spento di partenza) con sotto «No alerts
   while you are active. At the end you see how many cheered you on.»:
   il tifo muto per ogni attività.
+  **La campanella «è partito»** (parte E3; scelta 9). Sul profilo di chi
+  si segue, sotto «Following», l'interruttore «Notify me when they go
+  live», spento di partenza, persona per persona. Non c'è su chi non si
+  segue né su una richiesta ancora da accettare, e non si chiede nulla al
+  server; non c'è prima che il server risponda. Se il server non la tiene
+  resta com'era, con l'errore dell'account. Il server avvisa al più una
+  volta al giorno, solo mentre quella persona si fa vedere da chi la segue.
+  Il tocco sulla notifica «{name} started: {sport}» apre la sua schermata
+  dal vivo, come quella di una live programmata.
 - **La live diventa il post** (TASK-468 parte B2b2, scelta 5; testi
   approvati il 2026-11-12). Se la registrazione è partita da una live
   programmata («Start live»), alla fine il modulo di «Save» chiede una volta

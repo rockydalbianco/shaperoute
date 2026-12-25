@@ -72,9 +72,13 @@ Le righe qui sotto che dicono «ADR-…» vogliono dire questo.
 | La mappa dei decolli: i siti di volo da OpenStreetMap, la scheda del decollo con lo storico dei voli | `tasks/TASK-493.md`, ADR-0400, ADR-0388, ADR-0375, `tasks/TASK-479.md` |
 | Il vento previsto in quota sulla scheda del decollo: ore, livelli, frecce, fonte, mai giudizi | `tasks/TASK-609.md`, ADR-0400, ADR-0388, `tasks/TASK-493.md`, `tasks/TASK-479.md` |
 | Il libretto di volo: totali dell'anno e di sempre, ore per vela e per decollo, export CSV dal telefono; nessuna scadenza | `tasks/TASK-617.md`, ADR-0388, ADR-0393, `tasks/TASK-479.md`, `tasks/TASK-486.md` |
+| I voli e le ore di prima di MuW nel libretto di volo, scritti dal pilota, solo sul telefono | `tasks/TASK-645.md`, `tasks/TASK-617.md`, ADR-0388, ADR-0446 |
+| L'obiettivo dell'anno nel libretto di volo: ore e/o voli scritti dal pilota, la barra, solo sul telefono; mai promemoria | `tasks/TASK-655.md`, `tasks/TASK-617.md`, ADR-0388, ADR-0446 |
+| La nota del volo scritta dal pilota a fine volo: nella scheda del volo e nel CSV del libretto, solo sul telefono | `tasks/TASK-659.md`, `tasks/TASK-617.md`, ADR-0388, ADR-0446 |
 | Il tramonto e la fine del crepuscolo civile in «Ready to fly» e il riquadro «To sunset» in volo, calcolati sul telefono; mai avvisi | `tasks/TASK-622.md`, ADR-0388, `tasks/TASK-479.md` |
 | «My thermals»: le termiche dei voli passati tenuti sul telefono come punti sulla mappa del volo, il bottone, l'unione entro 150 m; mai «vai lì» | `tasks/TASK-625.md`, ADR-0388, `tasks/TASK-479.md` |
 | La lista dei controlli prima del decollo in «Ready to fly»: la lista del pilota, le spunte, l'azzeramento; MuW non controlla e non blocca | `tasks/TASK-628.md`, ADR-0388, `tasks/TASK-479.md` |
+| «My takeoffs»: i decolli preferiti con la stella sulla scheda e la fila sopra la mappa dei decolli, sul telefono, al più 10 | `tasks/TASK-639.md`, ADR-0400, `tasks/TASK-609.md`, `tasks/TASK-493.md` |
 | Le scadenze della vela: revisione, ripiegatura della riserva, controllo dell'imbrago, l'avviso | `tasks/TASK-494.md`, ADR-0401, ADR-0393, `tasks/TASK-486.md` |
 | L'avvio dell'app: quanto codice gira prima del primo disegno, `metro.config.js` con `inlineRequires`, il motore all'apertura | `tasks/TASK-500.md`, ADR-0404, ADR-0248 |
 | Il profilo e le sue griglie: miniature delle foto, righe «memo», le schede che non si ridisegnano tutte | `tasks/TASK-503.md`, ADR-0170, ADR-0159, `API.md` «Drawings» |
@@ -84,6 +88,7 @@ Le righe qui sotto che dicono «ADR-…» vogliono dire questo.
 | Il controllo di sicurezza per chi esce da solo: ora di rientro, «Tutto ok?», l'avviso ai contatti (push, chat, email) | `tasks/TASK-597.md`, ADR-0463, ADR-0352, ADR-0381 |
 | «Pronto oggi?»: allenati, vai piano o riposa da allenamenti, sonno e alimentazione; la seduta del giorno in watt, andature, palestra, yoga e stretching | `tasks/TASK-603.md`, ADR-0470, ADR-0399, ADR-0379, ADR-0397, ADR-0369 |
 | La mappa Live di chi fa sport adesso, il tifo dal vivo, «è partito», l'invito a uscire insieme | `tasks/TASK-592.md`, ADR-0456, ADR-0381, ADR-0352 |
+| La pagina Live col video di una diretta esterna (YouTube, Twitch), i dati sotto e la chat di chi ti segue | `tasks/TASK-667.md`, ADR-0486, ADR-0469, ADR-0456, ADR-0352 |
 | «MuW Style» | `STYLE.md`, `tasks/TASK-384.md` |
 | Percorsi in bici di MuW in «Explore» | `UI.md` «Pedalalo tu», ADR-0309 |
 | Il catalogo di «Explore»: forme nuove, i mille disegni, la pagina | `../catalog/README.md`, ADR-0347, `tasks/TASK-418.md`, `tasks/TASK-419.md`, `tasks/TASK-420.md` |
@@ -132,6 +137,7 @@ Le righe qui sotto che dicono «ADR-…» vogliono dire questo.
 | I gruppi per uscire insieme («Groups»): ingresso, ruoli, la pagina, le uscite del gruppo anche senza percorso, Explore, la chat di gruppo | `GRUPPI.md`, `tasks/TASK-495.md`, ADR-0402, `EVENTI.md` |
 | «Who was there»: le attività di chi è venuto legate all'uscita di gruppo, col «Yes» di ognuno | `tasks/TASK-612.md`, ADR-0476, ADR-0402, `GRUPPI.md` §6, §11 |
 | «On my way»: chi sta arrivando, in ritardo o è arrivato, il giorno dell'uscita di gruppo | `tasks/TASK-632.md`, ADR-0480, ADR-0402, `GRUPPI.md` §6, §8, §11, `EVENTI.md` §8 |
+| La domanda per chi chiede di entrare in un gruppo Request: la risposta la leggono solo admin e co-admin e si cancella alla decisione | `tasks/TASK-656.md`, ADR-0490, ADR-0402, `GRUPPI.md` §3, §11, §12 |
 | «Surprise me» in «Draw»: la pastiglia del passo 2, la scelta fra i percorsi del catalogo vicini, le forme di riserva, le sorprese venute male | `UI.md` (il passo 2 di «Draw»), ADR-0413, `tasks/TASK-448.md` |
 | Il pannello degli sport (tre caselle per riga, famiglie) e la riga «Sport» di «Settings» che lo apre | `UI.md` «Lo sport» e «Settings», ADR-0420, ADR-0165, `tasks/TASK-512.md` |
 | Una modalità per ogni sport senza «Disegna» (Stretching, Fondo, Scialpinismo, Parapendio, Alpinismo) con Explore e Home | `tasks/TASK-526.md`, ADR-0421, ADR-0398, ADR-0357, ADR-0415, ADR-0400 |

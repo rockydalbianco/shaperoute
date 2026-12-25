@@ -1,4 +1,11 @@
-import { Image, type ImageSourcePropType, StyleSheet, Text, View } from "react-native";
+import {
+  Image,
+  type ImageSourcePropType,
+  StyleSheet,
+  Text,
+  View,
+  type ViewStyle,
+} from "react-native";
 
 import { t } from "../../i18n";
 import {
@@ -117,7 +124,8 @@ function AddTile({
   /** What a screen reader says: the tile's own words, then what it does. */
   label: string;
   beside: boolean;
-  look: { flexBasis?: "30%" | "47%"; flexGrow?: number };
+  /** How wide it is among the others. */
+  look: ViewStyle;
   onPress: () => void;
   testID: string;
 }) {

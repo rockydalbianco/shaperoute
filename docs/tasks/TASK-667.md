@@ -302,11 +302,42 @@ finiscono i commenti nella copia dei dati).
 
 ## Esito della parte A (la prova del lettore)
 
-**Esito provvisorio, 2026-12-23.** Il codice è in `main` (#2439,
-`b7be512c`). Provato **via rete** (2026-12-22) e **nel motore WebKit sul
-Mac** (2026-12-23). **Non ancora provato: iPhone (simulatore e telefono
-vero) e Android.** Le righe «da provare» si chiudono lì; fino ad allora
-nessuna promessa in più di quelle scritte qui.
+**Esito del 2026-12-25** (provvisorio dal 12-23, chiuso per iPhone con la
+prova dell'utente). Il codice è in `main` (#2439 `b7be512c`, #2467
+`f70c0fe7`). Provato **via rete** (2026-12-22), **nel motore WebKit sul
+Mac** (2026-12-23) e **dall'utente sul suo iPhone** (2026-12-25).
+**Non provato: Android**, e gli iPhone più stretti di 400 punti per la
+sola pagina di Twitch. Nessuna promessa in più di quelle scritte qui.
+
+### La prova dell'utente sul telefono (2026-12-25)
+
+Sul suo iPhone (un iPhone 17 Pro, largo 402 punti), con l'app di prova e
+la pagina «Live video (trial)». Cinque passi, mostrati in chiaro:
+
+1. YouTube in diretta: il video resta **dentro la pagina** e si sente
+   l'audio.
+2. Video normale di YouTube: parte; tutto schermo e ritorno funzionano.
+3. Twitch: parte e si vede bene.
+4. «Open in YouTube» / «Open in Twitch»: apre fuori da MuW e al ritorno
+   la pagina è com'era.
+5. Twitch con «400 wide» e con «Screen width»: parte in tutti e due.
+
+Le sue parole: prima **«SI FUNZIONA»**; poi, alla domanda «Segno tutti e
+cinque i passi come riusciti, Twitch compreso?», **«Sì, tutti e
+cinque»**.
+
+Cosa la prova **non** dice:
+
+- **gli iPhone più stretti di 400 punti** (390, 393, 375): sul suo
+  telefono la pagina «400 wide» di Twitch non si rimpicciolisce, quindi
+  come si vede rimpicciolita non l'ha visto nessuno su un iPhone vero;
+- il tocco su un link **dentro** il lettore («Watch on YouTube»), la
+  scelta «Nobody», il confronto «Open» / «Kept», il ritardo misurato con
+  l'orologio: non erano tra i cinque passi;
+- **Android**: niente.
+
+Il giro al simulatore non c'è stato: era in coda dietro altri task, e la
+prova su un iPhone vero ha risposto prima a quello che doveva dire.
 
 ### Cosa c'è nell'app
 
@@ -348,31 +379,42 @@ video il cui proprietario vieta l'incorporamento.
 | Domanda | Esito | Provato dove |
 |---------|-------|--------------|
 | YouTube si vede dentro la WebView? | **Sì**: video normale e diretta partono dentro la pagina, 393 × 221 punti (il minimo è 200 × 200) | WebKit sul Mac |
-| …in linea su iPhone, senza andare a tutto schermo? | **Da provare.** Il codice fa quello che chiedono le pagine ufficiali (`playsinline=1` e riproduzione in linea della WebView) | — |
+| …in linea su iPhone, senza andare a tutto schermo? | **Sì.** Il video resta dentro la pagina, con l'audio; tutto schermo e ritorno funzionano. Il codice fa quello che chiedono le pagine ufficiali (`playsinline=1` e riproduzione in linea della WebView) | iPhone dell'utente, 2026-12-25 |
 | …su Android? | **Non verificato** (sul Mac non c'è un emulatore) | — |
 | Come passa l'identità dell'app (Referer)? | La pagina è HTML scritto da noi con **indirizzo di base `https://<id dell'app>`** (`com.lppl1316.sgrava` su iPhone, `app.getmuw.android` su Android): il lettore riceve quell'indirizzo come Referer e parte. **Senza** indirizzo di base: «Video player configuration error — Error 153». Con `https://getmuw.app` parte lo stesso, ma la strada scritta da YouTube è l'id dell'app: resta quella | rete e WebKit sul Mac |
 | Il lettore «senza cookie» (`youtube-nocookie.com`) va uguale? | **Sì**, stessa riproduzione. In mezzo minuto non lascia nessun cookie; quello standard ne lascia uno di `youtube.com`. Resta il predefinito | WebKit sul Mac |
 | Twitch parte col parametro `parent`? | **Sì**: con `parent=getmuw.app` e la pagina data con indirizzo di base `https://getmuw.app` la diretta parte (dopo il tasto «play» del lettore). Con un altro indirizzo di base il lettore resta vuoto: i due devono coincidere | rete e WebKit sul Mac |
-| Il minimo 400 × 300 di Twitch sugli schermi stretti? | **No, in punti veri non si rispetta.** Gli iPhone in verticale sono larghi tra 375 e 440 punti: molti modelli stanno sotto 400 (375, 390, 393), i Pro recenti e i più grandi sopra (402, 430, 440). Il lettore **parte lo stesso** anche a 375 e a 320 di larghezza: il minimo è una regola scritta («must»), non un blocco tecnico. La pagina larga 400 e rimpicciolita sullo schermo dà al lettore 400 × 300 «suoi», ma sul vetro sono 393 × 295 | WebKit sul Mac (la pagina rimpicciolita: da vedere su iPhone) |
-| Serve un modulo nativo nuovo? | **No** per quanto provato: basta `react-native-webview` 13.16.1, già nell'app. Da confermare con la prova su iPhone e Android | — |
+| Il minimo 400 × 300 di Twitch sugli schermi stretti? | **No, in punti veri non si rispetta.** Gli iPhone in verticale sono larghi tra 375 e 440 punti: molti modelli stanno sotto 400 (375, 390, 393), i Pro recenti e i più grandi sopra (402, 430, 440). Il lettore **parte lo stesso** anche a 375 e a 320 di larghezza: il minimo è una regola scritta («must»), non un blocco tecnico. La pagina larga 400 e rimpicciolita sullo schermo dà al lettore 400 × 300 «suoi», ma sul vetro sono 393 × 295. Sul telefono dell'utente (402 punti) il minimo è rispettato e Twitch parte, con «400 wide» e con «Screen width» | WebKit sul Mac; iPhone dell'utente (402 punti), 2026-12-25. La pagina rimpicciolita su un iPhone più stretto: non vista |
+| Serve un modulo nativo nuovo? | **No**: basta `react-native-webview` 13.16.1, già nell'app. Confermato su iPhone; Android non verificato | iPhone dell'utente, 2026-12-25 |
 | Quanto ritardo c'è? | **YouTube: 16–21 secondi**, dichiarati dal lettore stesso («Live Latency» nelle sue statistiche) su quattro dirette, tutte impostate a «latenza normale»; le impostazioni a latenza più bassa non sono state misurate. **Twitch: non misurato.** La misura con l'orologio filmato resta per la prova sul telefono. I dati di MuW arrivano ogni 10 s: video e numeri non sono allineati al secondo, e va detto a chi guarda | WebKit sul Mac |
 | Un video che vieta l'incorporamento? | Il lettore mostra «Video unavailable — This video contains content from …, who has blocked it from display on this website or application» e il link «Watch on YouTube». Il link chiede una finestra nuova verso `https://www.youtube.com/watch?v=…`: la libreria la riporta nella WebView e il filtro la apre **fuori** da MuW (letto nel sorgente e chiesto a `loadChoice`; il tocco vero è da vedere sul telefono). Sotto resta in ogni caso il nostro «Open in YouTube». Provato con un video normale vietato: una **diretta** vietata non l'ho trovata | WebKit sul Mac |
 | L'identità di Android (`https://app.getmuw.android`)? | YouTube la accetta e la diretta parte; la WebView di Android in sé resta da provare | WebKit sul Mac |
 
-**In due righe.** **YouTube: sì**, dentro la pagina (resta da vedere su
-iPhone che il video non vada a tutto schermo). **Twitch: no dentro la
-pagina**, diventa il pulsante che lo apre fuori da MuW.
+**In due righe.** **YouTube: sì**, dentro la pagina, confermato
+dall'utente sul suo iPhone (in linea, con l'audio). **Twitch**: sul suo
+telefono parte anche lui; dove sta nella pagina Live è una scelta
+dell'utente, chiesta il 2026-12-25 (vedi sotto). Finché non risponde
+vale il pulsante che lo apre fuori da MuW.
 
-**Twitch, in chiaro.** Tecnicamente il lettore parte, ma la regola dei
-400 × 300 non si può rispettare sugli iPhone più stretti di 400 punti, e
-le pagine ufficiali non dicono che l'incorporamento dentro un'app sia
-ammesso. È il caso previsto dalla scelta 6 dell'utente («dentro la pagina
-solo se la prova passa, altrimenti un pulsante che lo apre fuori»). La
-prova sul telefono può solo confermarlo; cambiarlo è una scelta
-dell'utente. In più, dentro il lettore di Twitch si caricano anche un
-servizio di pubblicità di Amazon (`s.amazon-adsystem.com`) e un controllo
-anti-robot (`k.twitchcdn.net`): col pulsante niente di questo entra in
-MuW.
+**Twitch, in chiaro.** Il lettore parte, anche sul telefono dell'utente.
+Quello che parla contro il metterlo dentro la pagina non è tecnico:
+
+1. la regola dei 400 × 300 non si può rispettare in punti veri sugli
+   iPhone più stretti di 400 punti (390, 393, 375: la maggior parte di
+   quelli in giro); sul telefono dell'utente, largo 402, sì;
+2. le pagine ufficiali di Twitch non dicono che l'incorporamento dentro
+   un'app sia ammesso;
+3. dentro il lettore di Twitch si caricano anche un servizio di
+   pubblicità di Amazon (`s.amazon-adsystem.com`) e un controllo
+   anti-robot (`k.twitchcdn.net`): col pulsante niente di questo entra in
+   MuW, e la riga della privacy (parte E) resta più corta.
+
+La scelta 6 dell'utente dice «dentro la pagina solo se la prova passa,
+altrimenti un pulsante che lo apre fuori». La prova sul suo telefono è
+passata; i tre punti qui sopra restano. Proposta fatta all'utente:
+**Twitch resta il pulsante che apre fuori, su tutti i telefoni**.
+Alternative dette: dentro la pagina solo dove lo schermo è largo almeno
+400 punti; dentro la pagina ovunque, rimpicciolito sui più stretti.
 
 ### I tre punti rimandati dalla revisione
 

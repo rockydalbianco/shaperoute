@@ -2829,17 +2829,26 @@ docs/API.md                                            (la rotta)
       per un campo sotto la misura minima.
 - [ ] Solo con l'account; limite di richieste come `/pitches`.
 
-**I3 — app** (`feat/TASK-552-i3-pitch-draw-app`), dopo I2; lista precisa al
-Coordinatore quando ci si arriva (oggi a occhio):
+**I3 — app** (`feat/TASK-552-i3-pitch-draw-app` da main), **dopo il passo
+54 sul server** (porta I2), in una sessione nuova al «turno tuo» del
+Coordinatore. Lista approvata in linea di massima dal Coordinatore il
+2026-12-23 (i turni sono nelle sue note):
 
 ```
 apps/mobile/src/pitchDraw/pitchDrawOn.ts               (nuovo: PITCH_DRAW_ON = false)
-apps/mobile/src/pitchDraw/PitchDrawScreen.tsx          (nuovo: il campo, la scelta della forma, l'anteprima)
-apps/mobile/src/pitchDraw/pitchDrawRoute.ts            (nuovo: dalla risposta a un percorso da correre)
+apps/mobile/src/pitchDraw/PitchDrawScreen.tsx          (nuovo: il campo, la scelta forma/numero/parola, l'anteprima coi metri, «Start»)
+apps/mobile/src/pitchDraw/pitchDrawRoute.ts            (nuovo: dalla risposta a un percorso da correre, salvato come corsa)
 apps/mobile/src/api/pitchShape.ts                      (nuovo)
 apps/mobile/src/pitchDraw/*.test.ts(x)                 (nuovi)
-+ il punto d'ingresso della scelta I-4 (a turno) e i testi (i18n, a turno)
+apps/mobile/src/match/MatchesPage.tsx                  (il pulsante «Draw on the pitch», solo con PITCH_DRAW_ON; a turno)
+apps/mobile/src/api/fixtureContract.test.ts            (la fixture pitch-shape.json; a turno)
+i18n                                                   (a turno)
++ la registrazione della schermata nel navigatore (da precisare leggendo main all'avvio)
 ```
+
+Ordine: **prima del codice** i testi inglesi all'utente con de/es/fr/it in
+chiaro (cinque colonne nella domanda); poi la lista precisa al
+Coordinatore; poi il codice coi turni.
 
 - [ ] Dopo il campo (OSM o due tocchi) la scelta della forma, l'anteprima
       sul campo coi metri, «Start».
@@ -2859,9 +2868,14 @@ apps/mobile/src/pitchDraw/*.test.ts(x)                 (nuovi)
   `out/TASK-552-I/digits_sheet.py` (W = 0,6; GAP = 0,35).
 - Dove si riparte: da questa sezione e da `out/TASK-552-I/RISULTATI.md`;
   la sessione del banco è chiusa il 2026-12-17.
-- I1 **in main** (#2393, 64a502bc, 2026-12-21). I2: lista mandata al
-  Coordinatore il 2026-12-22, si parte al suo via (ramo
-  `feat/TASK-552-i2-pitch-shape-api` da main); poi I3; la prova sul telefono;
+- I1 **in main** (#2393, 64a502bc, 2026-12-21). I2 = **PR #2411** (testa
+  0e87ea04, 2026-12-22): POST /pitch-shape, 422 `shape_not_drawable` (non
+  `pitch_too_small`: niente schemas.py), tetto 2 s → 503; fixture anche
+  `pitch-shape-request.json`. A CI verde vale «pronta»; revisione
+  indipendente del Coordinatore prima del merge; sul server col passo 54
+  o 55. **Aggiornamento 2026-12-23**: I2 in main (#2411 c8700522) con la
+  correzione I2b (#2446 913343bd, 503 per un errore del motore); il passo
+  54 (bozza) le porta sul server. Poi I3 (sopra); la prova sul telefono;
   l'accensione col sì dell'utente.
 
 ### Il campo piccolo: basket, tennis e padel (J, 2026-12-17)

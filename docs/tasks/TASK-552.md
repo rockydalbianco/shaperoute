@@ -2100,6 +2100,24 @@ tennis paddle», e per calcio, calcetto e basket «No, anche quelli».
   `WATCH_MATCH_ON` va deciso se al polso si segna punto per punto; la 1.3.0
   esce con quello spento.
 
+### N4 — la schermata di gioco del golf (2026-12-25)
+
+- Chiesta dall'utente («vai avanti con il golf»), bozzetto approvato («Sì, falla
+  così»). #2518 in main (c0a5fd98): in alto la buca con par e totale, i metri al
+  green, «Colpo» e «Putt» grandi, fairway, «Annulla» e buca dopo. Un putt è
+  anche un colpo; il totale sul par non conta la buca in corso; senza GPS o
+  senza campo i metri non ci sono.
+- **Foto dal simulatore approvate** dall'utente il 2026-12-25 («Sì, va bene»):
+  it e de, chiaro e scuro, 375 e 320 punti, caratteri molto grandi. A 320 coi
+  caratteri molto grandi la fila in basso va fatta scorrere.
+- **Accesa solo nell'app di prova** (`GOLF_ON`). Restano: app di prova nuova e
+  prova sul telefono, passo server 54, il sì dell'utente, poi #2510 per tutti.
+- **#2553** (aperta): in pausa, coi caratteri molto grandi, sparivano «Stop» e
+  parte di «Accedi per condividere dal vivo», in tutti gli sport con questa
+  schermata. File: `HoldButton.tsx`, `LiveShareButton.tsx` e i loro test. Da
+  guardare nel simulatore corsa, palestra e piscina in pausa, che usano gli
+  stessi pezzi.
+
 ## Criteri di accettazione
 
 - [x] Parte 0: le scelte 1–12 e 1 bis hanno una risposta dell'utente, scritta qui.

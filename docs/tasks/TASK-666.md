@@ -27,7 +27,7 @@ rosso alla fine di una corsa) = **PR #2503 in `main`**, spenta. **G3**
 Cibo è di TASK-694 (avvisata: sì dell'utente e nome della prop); la
 barra della registrazione aspetta #1798. **Copia per le foto pronta** su
 `main` c0a5fd98. **G4** (la «%» leggibile sulle zone calde di
-`CourtHeat`, non dietro l'interruttore) = **PR #2538**, aperta il
+`CourtHeat`, non dietro l'interruttore) = **PR #2538 in `main`** il
 2026-12-25. **Piano del Coordinatore (2026-12-25)**: niente turno al
 simulatore adesso; l'aspetto entra acceso con `isPreview()` nell'app di
 prova dopo la prossima, così l'utente lo giudica usandolo, e il secondo
@@ -966,9 +966,16 @@ foto: lo scrive il Coordinatore. Sullo store, in Expo Go, nelle build di
 sviluppo e nel browser (canale nullo) non cambia niente. **Acceso per
 tutti resta il sì dell'utente.**
 
-Le prove che passavano solo da spento: cercate il 2026-12-25, nessuna da
-cambiare. Sotto jest il canale è «mock», quindi l'interruttore vero è
-spento; le prove delle parti accendono l'aspetto mockando
+Le prove che passavano solo da spento: **una**, trovata dalla prima
+corsa di CI (2133 suite verdi su 2134): `ui/GlassDock.test.tsx` di
+TASK-690 mockava `expo-updates` con un getter su un oggetto non ancora
+assegnato mentre si caricano gli import; ora che il tema legge il canale
+al caricamento la suite non partiva. Corretta in Z1 (quarto file, tre
+righe: il canale in una variabile semplice, come
+`feed/postViewerOn.test.tsx`); quello che la prova controlla non cambia.
+**Regola che ne esce**: una prova che mocka `expo-updates` con un getter
+deve reggere una lettura fatta durante gli import. Per il resto, sotto
+jest il canale è «mock», quindi l'interruttore vero è spento; le prove delle parti accendono l'aspetto mockando
 `theme/blackYellow` e non caricano mai il file vero; gli undici file di
 prova che toccano il canale o `updates/channel` caricano i token su
 `production`, «mock» o con `isPreview` falso. Restano da rivedere

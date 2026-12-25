@@ -1,6 +1,6 @@
 # TASK-620 — Il post della palestra nel Feed: riepilogo stile Apple e foto intere
 
-**Stato**: In corso
+**Stato**: In corso — parte D nell'OTA 49 (2026-12-25), resta la prova sul telefono
 **Fase**: app (solo JS, OTA) · **Branch**: `feat/TASK-620-gym-feed-summary`
 (documenti su `docs/TASK-620-part-0`) · ADR-0474 · numero dal Coordinatore
 (fork 7), 2026-12-16
@@ -122,3 +122,56 @@ In sola lettura: `gym/moves.ts`, `gym/ExerciseFigure.tsx` (TASK-618),
 - Parte B: #2354 pronta 1f4303b5 (2026-12-21), foto approvate dall'utente.
 - Resta: l'OTA (la chiede il Coordinatore all'utente), poi la prova sul
   telefono. Nessun interruttore: il cambiamento è visibile da subito.
+
+## Parte C — foto alta quanto la foto, niente «New level» sul post (2026-12-22)
+
+Parole dell'utente, dal telefono (OTA 47): «la foto nel feed della palestra
+ora è troppo grande, sistema» e «non mi piace vedere i nuovi livelli come ad
+esempio Bear · Hammer curl 15 kg, toglili dal post».
+
+- **Causa**: la pagina della foto prendeva l'altezza della pagina più alta
+  accanto, il riepilogo con gli esercizi: sotto una foto orizzontale restava
+  un grande vuoto scuro.
+- **Fatto** (PR #2418, `fix/TASK-620-c-gym-photo-size`, 636efd3f): in
+  palestra le pagine sono alte quanto quella mostrata; la pagina di una foto
+  è alta quanto la foto sulla larghezza della pagina (`gymPhotoHeight`: al
+  massimo 4:5, almeno 3:4 della larghezza; 4:5 se la foto non ha misure), e
+  la foto resta intera. I «New level» escono dal riepilogo del Feed
+  (`GymFeedSummary`) e dalla scheda (`GymDetail`); i livelli sul profilo
+  (`GymLevels`) restano. `NewLevels.tsx` e il suo testo restano nel codice,
+  non usati, per non toccare i file i18n.
+- **File toccati**: `feed/FeedPost.tsx`, `gym/GymFeedSummary.tsx`,
+  `gym/GymDetail.tsx`, `gym/GymFeedTile.test.tsx`,
+  `gym/GymNewLevelsPost.test.tsx`.
+- **Resta**: merge (Coordinatore), OTA, prova sul telefono. Non visto nel
+  simulatore.
+
+
+## Parte D — «+ N more» apre tutti gli esercizi (2026-12-23)
+
+Parole dell'utente: «quando clicco su + 2 more negli esercizi fatti sul feed
+non me li fa vedere, mi entra nell'allenamento e mi dà poche informazioni
+senza le animazioni»; sulla proposta (Feed e pagina del post): «Sì, fai così».
+
+- **Causa**: «+ N more» era solo un testo, e il tocco apriva `PostPage`, che
+  non aveva la lista degli esercizi (la parte B la metteva solo in
+  `DrawingCard`).
+- **Fatto** (`feat/TASK-620-d-all-exercises`): nel Feed «+ N more» è un
+  bottone che apre gli altri esercizi sotto di sé e li richiude; in
+  `PostPage` una scheda con la lista intera (`GymDetail`).
+- **Deciso dall'agente su delega dell'utente**: il bottone resta sotto il
+  quinto esercizio, così quello che sta sopra non si muove; lo stato aperto
+  resta finché l'app gira, così la lista non salta quando una scheda viene
+  ricostruita; le figure dopo la quinta si muovono solo dentro lo schermo.
+- **Approvato dall'utente sulle foto** («Sì, va bene», 2026-12-23): si chiude
+  con una freccia in una capsula (quella di «indietro», girata), senza parole
+  nuove; VoiceOver la legge «Close», già tradotta.
+- **Visto nel simulatore**: la lista non salta aprendo e chiudendo; 20
+  esercizi aperti scorrono a circa 60 fotogrammi al secondo; scuro, chiaro con
+  caratteri grandi, nero e giallo, post con foto.
+- **File toccati**: `gym/GymFeedSummary.tsx`, `feed/FeedPost.tsx`,
+  `feed/PostPage.tsx`; nuovi `gym/openExercises.ts`, `ui/useInWindow.ts`,
+  `ui/useInWindow.test.tsx`, `gym/GymFeedMore.test.tsx`.
+- **Pubblicata**: #2487 in main (07ebf71f), OTA 49 del 2026-12-25 da d62ca915
+  (iOS e Android).
+- **Resta**: la prova dell'utente sul telefono.

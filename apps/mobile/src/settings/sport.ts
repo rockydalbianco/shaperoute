@@ -7,6 +7,7 @@ import {
 import Constants from "expo-constants";
 import { File, Paths } from "expo-file-system";
 
+import { GOLF_ON } from "../golf/golfOn";
 import { t } from "../i18n";
 import { profileOf } from "../sports";
 
@@ -205,16 +206,16 @@ export const ALL_SPORTS: readonly SportOption[] = [
   // On the field: a football match (11 or 7 a side), a five-a-side match, a
   // basketball game, a round of golf, a tennis and a padel match, saved as
   // themselves and recorded without a shape (TASK-552 part B1, ADR-0436).
-  // The server has had part A and its migration 0101 since #1933. «Soon»,
-  // the six together (the user's «Tutti e quattro insieme», tennis and padel
-  // with them), until parts B, C, D and H are in and the user says yes on
-  // the screens.
-  fromProfile("football", false),
-  fromProfile("futsal", false),
-  fromProfile("basketball", false),
-  fromProfile("golf", false),
-  fromProfile("tennis", false),
-  fromProfile("padel", false),
+  // Football, five-a-side, basketball, tennis and padel are on since part
+  // K, with MATCHES_ON and COURT_MATCHES_ON: the user's «Accendi senza il
+  // golf» (2026-12-17) changed «the six together». Golf goes with
+  // GOLF_ON: on in the testers' preview alone (part C7), «Soon» elsewhere.
+  fromProfile("football", true),
+  fromProfile("futsal", true),
+  fromProfile("basketball", true),
+  fromProfile("golf", GOLF_ON),
+  fromProfile("tennis", true),
+  fromProfile("padel", true),
   // On the snow, saved as "skiing" and "xc_skiing" (runActivityOf). The
   // alpine ski is on since TASK-375 D4: the server has parts A-D
   // (migrations 0044 and 0048) and the day its numbers, lifts and pistes.

@@ -57,3 +57,12 @@ test("a target taken away is no estimate", async () => {
   await fireEvent.press(screen.getByTestId("target-remove"));
   expect(onTarget).toHaveBeenCalledWith(null, false);
 });
+
+test("while «On training days» is off there is no second field (TASK-647)", async () => {
+  const onTarget = await show(2000);
+  expect(screen.queryByTestId("training-target-input")).toBeNull();
+  await fireEvent.press(screen.getByTestId("target-save"));
+  // As before: no third number.
+  expect(onTarget).toHaveBeenCalledWith(2000, false);
+  expect(onTarget.mock.calls[0]).toHaveLength(2);
+});

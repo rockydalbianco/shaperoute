@@ -1,8 +1,7 @@
 # TASK-628 — La lista dei controlli prima del decollo (parapendio)
 
-**Stato**: In corso · parte 0 (soli documenti) chiusa il 2026-12-21: sei
-risposte dell'utente, testi approvati; prossima A (al «turno ReadyToFly»
-del Coordinatore)
+**Stato**: Done · 2026-12-22 · A #2390, B #2394, correzioni #2399 e
+#2405, accensione C #2409; uscito con l'OTA 48 (vedi «Esito»)
 **Fase**: 5 · **Branch**: `docs/TASK-628-part-0` (parte 0, senza PR: lo
 unisce il Coordinatore nel lotto dei documenti), poi
 `feat/TASK-628-<parte>-…` per ogni parte
@@ -181,6 +180,10 @@ Codice (lista mandata al Coordinatore prima del codice):
   `apps/mobile/src/air/liveAtStart.ts` (una chiamata);
   `apps/mobile/src/i18n/it.ts`, `de.ts`, `fr.ts`, `es.ts` (un blocco
   «TASK-628» in fondo, al turno del Coordinatore);
+- correzioni dopo le foto (#2399, #2405): `air/PreflightSheet.tsx` e il
+  suo test; `apps/mobile/src/sportmode/FlightToday.tsx` (una prop,
+  `keyboardShouldPersistTaps="handled"`, col via del Coordinatore) e
+  `FlightToday.test.tsx`;
 - solo letti e importati, **non modificati**: `storage/keptList.ts`,
   `ui/SheetModal.tsx`, `ui/HeroCard.tsx`, `navigation/runControl`,
   `screens/FreeRunScreen.tsx`.
@@ -201,16 +204,16 @@ Codice (lista mandata al Coordinatore prima del codice):
 
 ## Criteri di accettazione
 
-- [ ] Con l'interruttore spento l'app è uguale a prima.
-- [ ] In «Ready to fly» la riga col conto; il foglio con la lista da
+- [x] Con l'interruttore spento l'app è uguale a prima.
+- [x] In «Ready to fly» la riga col conto; il foglio con la lista da
       spuntare.
-- [ ] Le spunte si tolgono a ogni volo e a ogni giorno nuovo; le voci
+- [x] Le spunte si tolgono a ogni volo e a ogni giorno nuovo; le voci
       restano.
-- [ ] Nessun avviso, nessun blocco, nessun suono; nessuna frase di
+- [x] Nessun avviso, nessun blocco, nessun suono; nessuna frase di
       consiglio; la riga «la tua lista» sotto.
-- [ ] Tutto sul telefono: nessuna richiesta al server, nessuna dipendenza
+- [x] Tutto sul telefono: nessuna richiesta al server, nessuna dipendenza
       nuova.
-- [ ] Testi approvati dall'utente nelle cinque lingue.
+- [x] Testi approvati dall'utente nelle cinque lingue.
 
 ## Fuori scope
 
@@ -223,4 +226,20 @@ Codice (lista mandata al Coordinatore prima del codice):
 
 ## Esito
 
-*(a fine task)*
+Fatto il 2026-12-22. A #2390 (la lista, la riga, il foglio, azzeramento a
+ogni volo e giorno), B #2394 (aggiungi, togli, sposta, rinomina, «Restore
+defaults», al più 12); dopo le foto dal simulatore due correzioni: #2399
+(voci lunghe su più righe, primo tocco che arriva anche con la tastiera
+aperta in «Flight today») e #2405 (la lista in modifica scorre e il campo
+«New item» resta sopra la tastiera); C #2409 `PREFLIGHT_ON = true` col sì
+dell'utente («Sì, preparala»). Uscito con l'OTA 48 in produzione (commit
+4b9d1bf3, iOS 12c26f7c, Android c6074f15, 2026-12-21 22:06Z), col sì
+dell'utente dato al Coordinatore.
+
+**Prova sul telefono (2026-12-22)** — l'utente, sull'iPhone con l'OTA 48:
+la riga «Pre-flight check» in fondo a «Ready to fly», la lista con le sei
+voci, le spunte e il conto sulla riga, la modifica (aggiungi, sposta,
+rinomina, togli, col campo sopra la tastiera) e «Restore defaults».
+Risposta: «Sì, tutto ok». Non provato da fermo: le spunte che si azzerano
+alla fine del conto alla rovescia di un volo vero e al giorno nuovo
+(coperte dai test). Nessun lavoro rimasto.

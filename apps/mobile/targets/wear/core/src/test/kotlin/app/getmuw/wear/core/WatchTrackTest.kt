@@ -81,4 +81,20 @@ class WatchTrackTest {
         assertEquals(0.9, track.route?.similarity)
         assertEquals(track, WatchTrack.decode(track.encoded()))
     }
+
+    /** A file with the match's taps (TASK-552 part F3): not in the shared
+     * tracks.json, which the phone's SAME_NUMBERS reads too. */
+    @Test
+    fun theMatchsTapsGoWithTheFileAndBadOnesAreRefused() {
+        val base = WatchTrack.decode(cases(fixtures["valid"]).first()["json"])
+        assertTrue(!base.encoded().containsKey("matchTaps"), "no taps, no field")
+        val taps = listOf(MatchTapRecord("a", "goal", 5), MatchTapRecord("b", "red", 9))
+        val track = base.copy(matchTaps = taps)
+        assertEquals(track, WatchTrack.fromJson(track.toJson()))
+        val bad = track.encoded().toMutableMap()
+        bad["matchTaps"] = listOf(mapOf("id" to "", "key" to "goal", "atMs" to 5L))
+        assertFailsWith<WatchMessageException> { WatchTrack.decode(bad) }
+        bad["matchTaps"] = (0..WatchTrack.MAX_MATCH_TAPS).map { mapOf("id" to "t$it", "key" to "goal", "atMs" to 5L) }
+        assertFailsWith<WatchMessageException> { WatchTrack.decode(bad) }
+    }
 }

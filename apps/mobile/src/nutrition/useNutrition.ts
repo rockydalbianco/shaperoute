@@ -9,7 +9,7 @@ import {
   withRest,
 } from "./energyEdits";
 import type { Food } from "./foods";
-import { addDays, type LocalDay, monthOf, type Weekday } from "./localDay";
+import { addDays, type LocalDay, localDayOf, monthOf, type Weekday } from "./localDay";
 import {
   loadDiaryMonth,
   loadOwnFoods,
@@ -51,6 +51,7 @@ import { oneServing } from "./recipeMath";
 import { recentPortions } from "./recentPortions";
 import { canCopyDayBefore, withMealOfDayBefore } from "./sameAsDayBefore";
 import type { Purpose } from "./targetEstimate";
+import { type DayKind, dayKindOf, withDayKind } from "./trainingDay";
 
 /**
  * What «Nutrition» holds while the app is open (TASK-489 part B, ADR-0397):
@@ -219,18 +220,57 @@ export function dismissInvite(): boolean {
  * «My daily target» as the user wrote it, or none with null; `fromEstimate`
  * when it is MuW's estimate taken with «Use this number» (part K1). False
  * when `kcal` is not a target (ownTarget.ts): nothing changes then.
+ *
+ * `training` is the number «On training days» (TASK-647): left as it is
+ * when not given, taken away with null; no target takes it away too. False,
+ * and nothing changes, when it is given and not a target.
  */
-export function writeTarget(kcal: number | null, fromEstimate = false): boolean {
+export function writeTarget(
+  kcal: number | null,
+  fromEstimate = false,
+  training?: number | null,
+): boolean {
   const target = kcal === null ? null : targetOf(kcal);
   if (kcal !== null && target === null) {
     return false;
   }
+  const settings = current().settings;
+  const trainingTarget =
+    training === undefined
+      ? settings.trainingTarget
+      : training === null
+        ? null
+        : targetOf(training);
+  if (training !== undefined && training !== null && trainingTarget === null) {
+    return false;
+  }
   writeSettings({
-    ...current().settings,
+    ...settings,
     target,
     targetFromEstimate: target !== null && fromEstimate,
+    trainingTarget: target === null ? null : trainingTarget,
   });
   return true;
+}
+
+/**
+ * The user's tap on `day` (TASK-647): marked a training day or a rest day,
+ * `byRule` being what its activities make of it (trainingDay.ts). A tap
+ * back to the rule takes the mark away. False for a day that cannot be
+ * marked (after today, or older than the marks kept): nothing changes then.
+ */
+export function writeDayKind(
+  day: LocalDay,
+  kind: DayKind,
+  byRule: DayKind,
+  now: Date = new Date(),
+): boolean {
+  const settings = current().settings;
+  const dayKinds = withDayKind(settings.dayKinds, day, kind, byRule, localDayOf(now));
+  if (dayKindOf(day, byRule === "training", dayKinds) !== kind) {
+    return false;
+  }
+  return writeSettings({ ...settings, dayKinds });
 }
 
 function inRange(kcal: number, range: { min: number; max: number }): boolean {

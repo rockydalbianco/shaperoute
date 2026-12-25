@@ -121,15 +121,19 @@ export function HealthWorkoutList({ routes, onPick, nowMs = Date.now }: Props) {
         return (
           <Tap
             key={workout.id}
-            style={[styles.row, !routed && styles.grey]}
+            style={styles.row}
             onPress={() => void pick(workout.id)}
             disabled={disabled}
             accessibilityRole="button"
             accessibilityState={{ disabled, busy }}
             testID={`health-workout-${workout.id}`}
           >
-            <Text style={styles.title}>{busy ? t("Loading…") : titleOf(workout)}</Text>
-            <Text style={styles.detail}>{detailOf(workout)}</Text>
+            <Text style={[styles.title, !routed && styles.grey]}>
+              {busy ? t("Loading…") : titleOf(workout)}
+            </Text>
+            <Text style={[styles.detail, !routed && styles.grey]}>
+              {detailOf(workout)}
+            </Text>
             {!routed && (
               <Text style={styles.detail}>{t("No route in Apple Health")}</Text>
             )}
@@ -159,7 +163,8 @@ const styles = StyleSheet.create({
     borderColor: color.border,
     backgroundColor: color.surface,
   },
-  // Not the colour alone: the line under it says why.
+  // On the workout's own words, not on the row: the line under them says why
+  // it cannot be picked, and stays easy to read (TASK-675).
   grey: {
     opacity: 0.5,
   },

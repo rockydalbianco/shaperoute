@@ -7,6 +7,13 @@
 /** The switches, each loaded from its own file. */
 const SWITCHES: readonly [string, () => boolean][] = [
   [
+    "the lineup on the pitch (TASK-579)",
+    () =>
+      jest.requireActual<typeof import("../match/lineup/lineupOn")>(
+        "../match/lineup/lineupOn",
+      ).LINEUP_ON,
+  ],
+  [
     "the outings that repeat (TASK-610)",
     () =>
       jest.requireActual<typeof import("../groupRuns/groupSeriesOn")>(

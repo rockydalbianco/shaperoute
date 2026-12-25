@@ -240,7 +240,7 @@ Le «proposte» sono previsioni: nessun codice parte da una previsione.
 | 4 | Quanto restano i commenti | 7 giorni, come i tifi | **«Sì, tutte»** (2026-12-22): 7 giorni, come i tifi |
 | 5 | Chi ha la live può cancellare un commento e spegnere la chat | sì | **«Sì, tutte»** (2026-12-22): sì, tutte e due le cose |
 | 6 | Piattaforme | YouTube dentro la pagina; Twitch dentro la pagina solo se la prova passa, altrimenti pulsante che apre fuori | **«Sì, così»** (2026-12-22): YouTube dentro la pagina; Twitch dentro la pagina solo se la prova sul telefono passa, altrimenti un pulsante che lo apre fuori da MuW. Scartata «Solo YouTube». **Chiusa il 2026-12-25, dopo la prova sul telefono: «Sì, pulsante»** alla domanda «Twitch resta il pulsante che apre fuori da MuW, su tutti i telefoni?». YouTube dentro la pagina; Twitch pulsante, uguale su ogni telefono (i motivi in «Esito della parte A») |
-| 7 | Forma della pagina | video in alto, sotto due schede «Data» e «Chat»; bozza disegnata prima del codice | **«Sì, va bene»** (2026-12-22, alla bozza disegnata mostrata in chat): in alto il nome col pallino della diretta e «Close», poi il video; sotto due schede, «Data» (mappa, numeri, «Updated…», il tasto del tifo) e «Chat» (i commenti, ognuno con la bandierina per segnalarlo, e il campo per scrivere). Niente sopra il video. È la forma: colori e stile si vedono con le foto della parte B |
+| 7 | Forma della pagina | video in alto, sotto due schede «Data» e «Chat»; bozza disegnata prima del codice | **«Sì, va bene»** (2026-12-22, alla bozza disegnata mostrata in chat): in alto il nome col pallino della diretta e «Close», poi il video; sotto due schede, «Data» (mappa, numeri, «Updated…», il tasto del tifo) e «Chat» (i commenti, ognuno con la bandierina per segnalarlo, e il campo per scrivere). Niente sopra il video. È la forma: colori e stile si vedono con le foto della parte B. **Precisata il 2026-12-25: «Sì, senza schede»** alla domanda «finché non c'è la parte C, la pagina Live resta senza la riga delle schede (niente scheda «Chat» vuota)?»: nella parte B sotto il video ci sono direttamente i dati; la riga «Data» \| «Chat» arriva con la parte C |
 | 8 | Pagina web del link (`site/live`) | video sì, chat no | **«Sì, tutte»** (2026-12-22): video sì, chat no |
 | 9 | Avviso a chi trasmette («mostri dove sei, adesso; chiedi a chi riprendi») | sì, una volta, prima di incollare il primo link | **«Sì, tutte»** (2026-12-22): sì, una volta, prima del primo link. Il testo esatto (5 lingue) resta da approvare prima del codice (scelta 12) |
 | 10 | Minori in video e in chat | domanda aperta, senza un «sì» di partenza. Punto di partenza dell'agente: per il video valgono le regole della piattaforma esterna, e la chat è solo tra chi si segue | **«Sì, serve 18+»** (2026-12-22, alla domanda «Per aggiungere un video serve la conferma "18 anni o più", come sulla mappa?»): per aggiungere un video alla live serve la stessa conferma «I am 18 or older» della mappa Live (ADR-0456); la chat non ha regole in più. Scartata «No, tutti». Limiti detti all'utente: è una dichiarazione, MuW non verifica l'età; MuW non può impedire che un adulto riprenda dei minori (valgono le regole della piattaforma, l'avviso della scelta 9 e «Segnala») |
@@ -644,3 +644,20 @@ parte da questo file. Ha già: la forma della pagina (scelta 7), i dieci
 testi in cinque lingue, il codice di `apps/mobile/src/liveVideo/`
 (`liveVideoLink.ts`, `playerHtml.ts`, `LiveVideoPlayer.tsx`, interruttore
 `liveVideoOn.ts` spento) e le note di «Per la parte B».
+
+2026-12-25, **parte B partita**: parola dell'utente «Sì, fai partire la
+parte B» (scritta nella sessione della parte A; vale per la sola parte B).
+Sessione nuova (`local_f65a0f55`), ramo dei documenti
+`docs/TASK-667-part-b`. Piano e liste dei file mandati al Coordinatore: B1
+server (una migrazione, numero da lui), B2 app, B3 via la pagina di prova.
+Il Coordinatore ha dato il via di massima con tre limiti (spenta per tutti
+e accesa solo nell'app di prova con `isPreview()` quando è completa;
+niente `package.json` né file nativi; server e migrazione detti subito a
+lui); **nessun codice prima della sua risposta alla lista dei file**.
+
+Scelta dell'utente dello stesso giorno, sulla forma della pagina (scelta
+7): **«Sì, senza schede»**. Risposta data nella sessione della parte A
+(`local_5a06b4d9`) alla domanda «finché non c'è la parte C, la pagina Live
+resta senza la riga delle schede (niente scheda «Chat» vuota)?». Nella
+parte B la pagina Live non ha la riga delle schede: sotto il video ci sono
+direttamente i dati. La riga «Data» | «Chat» arriva con la parte C.

@@ -1,7 +1,7 @@
 # TASK-693 — Pesca sportiva: l'uscita, le catture e i posti segreti
 
 **Stato**: Parte 0 aperta (2026-12-23): prima versione approvata, mancano
-la scelta Q7, il bozzetto e i testi
+il bozzetto e i testi
 **Fase**: 0 documenti · A sport e catture (spento) · B foto e «I miei posti»
 · C post nel Feed · D foto delle schermate, sì dell'utente, accensione
 **Branch**: documenti su `docs/TASK-693-part-0` · ADR-0501 · il codice
@@ -111,7 +111,7 @@ tinta della famiglia «acqua», da confermare col bozzetto.
 | Q2 | Le specie | Quindici più «altro» a mano: trota fario, iridea, marmorata, lacustre; salmerino, coregone, luccio, persico reale, persico trota, carpa, tinca, cavedano, scardola, anguilla, siluro. Le ultime usate in cima; niente riconoscimento dalla foto | **«Sì, va bene»** (2026-12-23) |
 | Q3 | Quante foto per pesce | Fino a 3; la prima è la copertina. Restano sul telefono, ridotte; nel Feed solo quelle scelte, e prima di pubblicare l'app mostra quali (lo sfondo può far riconoscere il posto) | **«Sì, 3 foto»** (2026-12-25) |
 | Q4 | Nel post si legge il nome del lago? | No; chi vuole lo scrive nel testo | **«No, mostralo»** (2026-12-25): il post dice il nome del lago. Punto e mappa restano fuori (D5) |
-| Q7 | Quante catture al massimo (si chiede prima del bozzetto) | 1000, contate a parte dai 200 segni della canoa; al limite l'app lo dice e non toglie niente da sola | — |
+| Q7 | Quante catture al massimo (si chiede prima del bozzetto) | 1000, contate a parte dai 200 segni della canoa; al limite l'app lo dice e non toglie niente da sola | **«Sì, 1000»** (2026-12-25) |
 | Q5 | Il bozzetto: uscita con «Catch», scheda, «I miei posti», post | Da fare dopo Q1–Q4 | — |
 | Q6 | I testi nelle cinque lingue, compresa la frase sul libretto | In chiaro in chat, dopo il bozzetto | — |
 

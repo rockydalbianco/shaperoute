@@ -5719,6 +5719,16 @@ export const ES: Table = {
   "Add an item": "Añadir un punto",
   "New item": "Nuevo punto",
   // end of TASK-628
+  // TASK-616 B: src/groupRuns/weather/OutingWeather.tsx (texts approved 2026-12-17)
+  "Weather at the meeting point": "Tiempo en el punto de encuentro",
+  "Forecast for {time}": "Previsión para las {time}",
+  "Rain {amount}": "Lluvia {amount}",
+  "No rain": "Sin lluvia",
+  "MET Norway · updated {time}": "MET Norway · actualizada a las {time}",
+  "The forecast shows from 48 hours before.": "La previsión aparece 48 horas antes.",
+  "Weather at the meeting point at {time}: {temperature}, wind {speed}, rain {amount}":
+    "Tiempo en el punto de encuentro a las {time}: {temperature}, viento {speed}, lluvia {amount}",
+  // end of TASK-616 B
   // TASK-645: the flights before MuW in the logbook (texts approved 2026-12-22)
   "Before MuW": "Antes de MuW",
   "Add flights before MuW": "Añadir vuelos antes de MuW",

@@ -363,27 +363,116 @@ describe("what is not a «no» of the API (TASK-705)", () => {
     }
   });
 
-  test("a photo stays on the phone until the API has it, and the next post goes", async () => {
+  test("a photo that must wait holds neither the others nor the next post", async () => {
     for (const answer of [wifi, failing, noRoute]) {
       files.clear();
-      keep(KEY, ["AAA", "BBB"]);
+      keepPhotoPost({
+        owner: 1,
+        key: KEY,
+        choice: CHOICE,
+        added: [
+          { n: 1, base64: "AAA" },
+          { n: 2, base64: "BBB" },
+        ],
+        removed: [3],
+        order: ["photo:2", "photo:1"],
+      });
       keep("p2second");
-      const { calls, fetchFn } = every((_method, path) =>
-        path.includes("/photos/") ? answer() : Response.json(myPhotoPost),
+      const first = every((method, path) =>
+        path.endsWith("/photos/1")
+          ? answer()
+          : method === "DELETE"
+            ? new Response(null, { status: 204 })
+            : Response.json(myPhotoPost),
       );
-      await send(fetchFn);
-      // One try, and none of the second photo: no call after another.
-      expect(calls).toEqual([
+      // The second photo published the post: the Feed is told.
+      expect(await send(first.fetchFn)).toEqual({ sent: true, stopped: false });
+      // One try of the first, and no order before all the rest went.
+      expect(first.calls).toEqual([
         `PUT /me/photo-posts/${KEY}`,
         `PUT /me/photo-posts/${KEY}/photos/1`,
+        `PUT /me/photo-posts/${KEY}/photos/2`,
+        `DELETE /me/photo-posts/${KEY}/photos/3`,
         "PUT /me/photo-posts/p2second",
       ]);
-      expect(loadPhotoPostOutbox().map((item) => item.key)).toEqual([KEY]);
+      expect(loadPhotoPostOutbox()).toMatchObject([
+        { key: KEY, photos: [1], removed: [], order: ["photo:2", "photo:1"] },
+      ]);
       expect(waitingPhoto(1, KEY, 1)).toBe("AAA");
-      await send(api().fetchFn);
+      const { calls, fetchFn } = api();
+      await send(fetchFn);
+      expect(calls.map((call) => `${call.method} ${call.path}`)).toEqual([
+        `PUT /me/photo-posts/${KEY}`,
+        `PUT /me/photo-posts/${KEY}/photos/1`,
+        `PUT /me/photo-posts/${KEY}/order`,
+      ]);
       expect(loadPhotoPostOutbox()).toEqual([]);
       expect(photoFiles()).toEqual([]);
     }
+  });
+
+  test("with no photo gone the Feed is not told", async () => {
+    keep(KEY, ["AAA"]);
+    const { fetchFn } = every((_method, path) =>
+      path.includes("/photos/") ? failing() : Response.json(myPhotoPost),
+    );
+    expect(await send(fetchFn)).toEqual({ sent: false, stopped: false });
+  });
+
+  /** The API refusing the post, whose answer finds `meanwhile` done. */
+  const refusing = (meanwhile: () => void) =>
+    every(() => {
+      meanwhile();
+      return said(422, "invalid_request", "A tag is not an account.");
+    });
+
+  test("a post deleted while its change is refused is still deleted", async () => {
+    keep(KEY, ["AAA"]);
+    await send(refusing(() => keepPhotoPostDeleted(1, KEY)).fetchFn);
+    expect(waitingPost(1, KEY)).toMatchObject({ deleted: true });
+    expect(waitingPost(1, KEY)?.refused).toBeUndefined();
+    const { calls, fetchFn } = api();
+    await send(fetchFn);
+    expect(calls.map((call) => call.method)).toEqual(["DELETE"]);
+    expect(loadPhotoPostOutbox()).toEqual([]);
+  });
+
+  test("a post corrected while it is refused goes as corrected", async () => {
+    keep(KEY);
+    const corrected = { ...CHOICE, title: "Lake at dawn" };
+    const change = {
+      owner: 1,
+      key: KEY,
+      choice: corrected,
+      added: [],
+      removed: [],
+      order: null,
+    };
+    await send(refusing(() => void keepPhotoPost(change)).fetchFn);
+    expect(waitingPost(1, KEY)?.refused).toBeUndefined();
+    const { calls, fetchFn } = api();
+    await send(fetchFn);
+    expect(calls.map((call) => call.body)).toEqual([corrected]);
+    expect(loadPhotoPostOutbox()).toEqual([]);
+  });
+
+  test("a deletion goes before the photos of a post kept earlier", async () => {
+    keep("p2first", ["AAA"]);
+    keepPhotoPostDeleted(1, KEY);
+    const { calls, fetchFn } = every((method, path) =>
+      method === "DELETE"
+        ? new Response(null, { status: 204 })
+        : path.includes("/photos/")
+          ? said(429, "too_many_requests", "Too many photos.")
+          : Response.json(myPhotoPost),
+    );
+    expect(await send(fetchFn)).toEqual({ sent: true, stopped: true });
+    expect(calls).toEqual([
+      `DELETE /me/photo-posts/${KEY}`,
+      "PUT /me/photo-posts/p2first",
+      "PUT /me/photo-posts/p2first/photos/1",
+    ]);
+    expect(loadPhotoPostOutbox().map((item) => item.key)).toEqual(["p2first"]);
   });
 
   test("the session over at a photo stops the round, and the photo stays", async () => {

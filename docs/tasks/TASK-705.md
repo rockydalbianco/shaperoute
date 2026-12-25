@@ -27,9 +27,17 @@ che manca. Tutto il resto dell'API è un no, anche un 404 con parole proprie.
   sessione, 429, database occupato).
 - `this_waits`: aspetta solo quell'elemento, il giro passa al successivo.
 
-Nessun nuovo tentativo a tempo: ogni coda usa le occasioni che aveva già
-(apertura, ritorno in primo piano, «Salva»). Restano i limiti di prima: 20
-elementi per conto, o 30 giorni per partite, sonno e attrezzatura.
+In un post di sole foto aspetta solo la foto che non è passata: le altre
+partono, l'ordine va per ultimo. Le cancellazioni partono prima di tutto.
+
+Nessun timer nuovo: ogni coda usa le occasioni che aveva già, che non sono le
+stesse per tutte (vedi «Seguito», punto 4). Le giornate di sci riprovano già
+ogni minuto con l'app davanti, per 7 giorni al massimo: ora anche con la rotta
+che manca. Restano i limiti di prima: 20 elementi per conto (per Strava 20 sul
+telefono), o 30 giorni per partite, sonno e attrezzatura.
+
+Limite noto: un campo che il server non conosce ancora dà 422, ed è un no.
+Perciò sempre prima il server, poi l'app.
 
 ## Cosa fare
 
@@ -47,6 +55,10 @@ elementi per conto, o 30 giorni per partite, sonno e attrezzatura.
 - [ ] Per ogni coda, un `http_error` con altre parole resta un rifiuto.
 - [ ] Un post cancellato con la sessione scaduta viene cancellato sul server
       al rientro.
+- [ ] Un post di sole foto cancellato mentre la sua modifica viene rifiutata
+      viene cancellato lo stesso, e prima delle foto degli altri.
+- [ ] Un allenamento con gli esercizi da nascondere non pubblica il post
+      finché il server non li ha nascosti.
 - [ ] Nessun testo nuovo.
 
 ## File toccati
@@ -92,6 +104,27 @@ social/outfit/outfitKept.ts
 - `courtOut`, `courtIndoorOut`, `golfOut` tengono già in attesa sul 404.
 - «Strava non è attivo qui» (503 con parole sue) fa ancora uscire la corsa,
   come deciso in TASK-187.
+
+## Seguito
+
+Dalla rilettura della #2564 (2026-12-25). Non sono in queste due PR; divisione
+e numeri li decide il Coordinatore.
+
+1. **Lo stato HTTP dentro `api_error`**: oggi l'app riconosce un 5xx dal
+   codice, e uno con un codice che non conosce passa per un no. Con lo stato
+   (campo facoltativo) `notNow` tiene in attesa ogni 5xx. «Strava non è attivo
+   qui» deve restare un no.
+2. **Gli elementi già segnati «rifiutati» dalla versione di oggi** per una
+   rotta che mancava o un 5xx non ripartono da soli. Per gli sport il file ha
+   codice e parole, quindi si riconoscono. Per i post ha solo il codice: non
+   basta ignorare ogni `http_error`, un 409 vero ripartirebbe per sempre.
+   Vedere un vecchio post comparire tardi nel Feed è una scelta di prodotto.
+3. **Il post di sole foto rimandato intero a ogni giro** finché una sua foto
+   aspetta: può rimettere un post cancellato o cambiato da un altro
+   dispositivo. Tenere nel file la scelta che il server ha già preso, e non
+   rimandarla se è la stessa.
+4. **Il ritorno in primo piano** per palestra, piscina, stretching e partite
+   al chiuso: oggi partono solo all'apertura, all'accesso o a un nuovo «Salva».
 
 ## Esito
 

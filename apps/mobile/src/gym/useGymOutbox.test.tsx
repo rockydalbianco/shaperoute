@@ -271,3 +271,45 @@ test("exercises to hide on an API that cannot yet: the workout waits", async () 
   await renderHook(() => useGymOutbox(older), { wrapper });
   await waitFor(() => expect(gymToSend(OWNER).map(({ key }) => key)).toEqual(["a"]));
 });
+
+test.each<[string, number, string[]]>([
+  // A code the app does not know: it waits.
+  ["maintenance", 503, ["a"]],
+  // A «no» of the API: marked, not sent again.
+  ["http_error", 404, []],
+])(
+  "exercises not hidden (%s): the post does not go out",
+  async (code, status, waiting) => {
+    keepGymWaiting({
+      owner: OWNER,
+      key: "a",
+      request: manual as GymSessionRequest,
+      show: false,
+      drawing: {
+        title: null,
+        description: null,
+        activity: "gym",
+        tags: [],
+        visibility: "everyone",
+      },
+    });
+    waitingWorkouts(["b"]);
+    const calls: string[] = [];
+    const fetchFn = jest.fn(async (url: string) => {
+      const path = url.slice(API.length);
+      calls.push(path);
+      return path.endsWith("/show-exercises")
+        ? Response.json({ error: { code, message: "Not hidden." } }, { status })
+        : Response.json(TAKEN);
+    }) as unknown as typeof fetch;
+    await renderHook(() => useGymOutbox(fetchFn), { wrapper });
+    await waitFor(() => expect(refresh).toHaveBeenCalled());
+    expect(gymToSend(OWNER).map(({ key }) => key)).toEqual(waiting);
+    // Nobody sees the exercises: the post of the workout never left.
+    expect(calls).toEqual([
+      "/me/gym-sessions/a",
+      "/me/gym-sessions/a/show-exercises",
+      "/me/gym-sessions/b",
+    ]);
+  },
+);

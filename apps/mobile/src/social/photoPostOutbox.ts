@@ -276,25 +276,35 @@ function done(owner: number, key: string, part: "photos" | "removed", n: number)
   }));
 }
 
-/** What goes after a post, in the API's order: its photos one by one, the
- * places emptied, the order. Null when all of it went, or was refused; what
- * is not a «no» (notNow.ts) stops it there, for the next round. */
+/** What became of the parts of a post: whether some must wait (notNow.ts),
+ * and whether a photo went. */
+type PartsSent = { waits: NotNow | null; went: boolean };
+
+/** What goes after a post: its photos one by one, the places emptied, and
+ * the order once all the rest went. A photo or a place that must wait stays
+ * alone in the file: those after it go, or one photo the API fails on would
+ * keep the post from being seen. What concerns all of them stops here. */
 async function sendParts(
   url: string,
   token: string,
   owner: number,
   item: PhotoPostWaiting,
   options: Options,
-): Promise<NotNow | null> {
+): Promise<PartsSent> {
+  const parts: PartsSent = { waits: null, went: false };
   for (const n of item.photos) {
     const base64 = readFile(photoFile(owner, item.key, n));
     if (base64 !== null) {
-      const waits = notNow(
-        await savePhotoPostPhoto(url, token, item.key, n, base64, options),
-      );
-      if (waits !== null) {
-        return waits;
+      const photo = await savePhotoPostPhoto(url, token, item.key, n, base64, options);
+      const waits = notNow(photo);
+      if (waits === "all_wait") {
+        return { ...parts, waits };
       }
+      if (waits === "this_waits") {
+        parts.waits = waits;
+        continue;
+      }
+      parts.went ||= photo.kind === "ok";
     }
     // Sent, refused (not a picture) or lost: it waits no more.
     deleteFile(photoFile(owner, item.key, n));
@@ -302,23 +312,31 @@ async function sendParts(
   }
   for (const n of item.removed) {
     const waits = notNow(await removePhotoPostPhoto(url, token, item.key, n, options));
-    if (waits !== null) {
-      return waits;
+    if (waits === "all_wait") {
+      return { ...parts, waits };
+    }
+    if (waits === "this_waits") {
+      parts.waits = waits;
+      continue;
     }
     done(owner, item.key, "removed", n);
   }
-  return item.order === null
-    ? null
-    : notNow(await savePhotoPostOrder(url, token, item.key, item.order, options));
+  if (parts.waits === null && item.order !== null) {
+    parts.waits = notNow(
+      await savePhotoPostOrder(url, token, item.key, item.order, options),
+    );
+  }
+  return parts;
 }
 
 /**
- * Sends the posts of `owner` still waiting, the oldest first: deleted ones
- * are deleted; the others go whole, then their photos one by one, the
- * places emptied, the order. An answer that is not a «no» (notNow.ts) leaves
- * the post in the file, its deletion and its photos too: the round goes on
- * to the next, or stops where none would go (no network, the API busy, the
- * session ended).
+ * Sends the posts of `owner` still waiting: the deletions first, as a post
+ * deleted here is still seen by others and nothing of another post is to
+ * hold it; then the others, the oldest first, each whole, then its photos
+ * one by one, the places emptied, the order. An answer that is not a «no»
+ * (notNow.ts) leaves the post in the file, its deletion and its photos too:
+ * the round goes on to the next, or stops where none would go (no network,
+ * the API busy, the session ended).
  */
 export async function sendWaitingPhotoPosts(
   url: string,
@@ -329,7 +347,8 @@ export async function sendWaitingPhotoPosts(
   let sent = false;
   const waiting = kept
     .load()
-    .filter((item) => item.owner === owner && item.refused === undefined);
+    .filter((item) => item.owner === owner && item.refused === undefined)
+    .sort((a, b) => Number(b.deleted === true) - Number(a.deleted === true));
   for (const item of waiting) {
     if (item.deleted === true) {
       const waits = notNow(await removePhotoPost(url, token, item.key, options));
@@ -345,7 +364,14 @@ export async function sendWaitingPhotoPosts(
     const post = await savePhotoPost(url, token, item.key, item.choice, options);
     const refused = refusal(post);
     if (refused !== null) {
-      update(owner, item.key, (other) => ({ ...other, refused }));
+      // The «no» is to the post as it was sent. Deleted or changed while it
+      // went, it is not marked: its deletion, or the change, still goes.
+      update(owner, item.key, (other) =>
+        other.deleted === true ||
+        JSON.stringify(other.choice) !== JSON.stringify(item.choice)
+          ? other
+          : { ...other, refused },
+      );
       continue;
     }
     if (post.kind !== "ok") {
@@ -354,7 +380,9 @@ export async function sendWaitingPhotoPosts(
       }
       continue;
     }
-    const waits = await sendParts(url, token, owner, item, options);
+    const { waits, went } = await sendParts(url, token, owner, item, options);
+    // A photo published the post: the Feed is to read it again.
+    sent ||= went;
     if (waits === "all_wait") {
       return { sent, stopped: true };
     }

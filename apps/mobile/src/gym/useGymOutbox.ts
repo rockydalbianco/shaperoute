@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef } from "react";
 import { useActivitiesDoor } from "../activities/activitiesDoor";
 import { sendWaitingSleep } from "../activities/sleepOut";
 import { saveGymSession, showGymExercises } from "../api/gym";
-import { notNow } from "../api/notNow";
 import { oneRoundAtATime } from "../api/oneRoundAtATime";
 import { sendWaitingRound } from "../api/sendWaitingRound";
 import { keepForDrawing, sendWaitingDrawings } from "../social/drawingOutbox";
@@ -77,8 +76,9 @@ export function useGymOutbox(fetchFn?: typeof fetch): {
               waiting.request,
               options,
             );
-            // Hidden before anybody sees the post: if that does not go, the
-            // workout waits and is sent again, the same.
+            // Hidden before anybody sees the post: with any other answer the
+            // post does not go. The workout waits and is sent again, the same;
+            // a «no» of the API marks it refused.
             if (outcome.kind === "ok" && waiting.show === false) {
               const hidden = await showGymExercises(
                 url,
@@ -87,7 +87,7 @@ export function useGymOutbox(fetchFn?: typeof fetch): {
                 false,
                 options,
               );
-              if (notNow(hidden) !== null) {
+              if (hidden.kind !== "ok") {
                 return hidden;
               }
             }

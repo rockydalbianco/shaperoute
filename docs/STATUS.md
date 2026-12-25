@@ -139,10 +139,10 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   1° del mese e scheda nel diario, peso e altezza nel modulo, tabella per
   mese, riepilogo solo numeri; testi approvati. Prossimo: A (promemoria,
   spenta) dopo 624 C. File: — · `tasks/TASK-674.md`
-- **TASK-694 — «Alimentazione» rifatta attorno al giorno** · ADR-0502; parte 0
-  chiusa il 2026-12-25: direzione, testi e comportamenti della parte A approvati
-  dall'utente. In corso: A1 (il Diario nuovo, spento), poi A2 («Aggiungi cibo»).
-  File: `nutrition/NutritionPage.tsx` · `tasks/TASK-694.md`
+- **TASK-694 — «Alimentazione» rifatta attorno al giorno** · ADR-0502; parte A
+  (Diario nuovo e «Aggiungi cibo») accesa per tutti col sì dell'utente del
+  2026-12-25, PR #2565. Aspetta l'OTA pubblico (sì a parte). Prossimo: B
+  (porzioni di casa, «I miei pasti»), parte 0 sua. File: — · `tasks/TASK-694.md`
 - **TASK-612 — «Who was there»: l'uscita di gruppo tiene le attività di chi
   è venuto** · ADR-0476; parte 0 (solo documenti) chiusa il 2026-12-16:
   D1–D5, testi e frase della privacy approvati. Prossimo: A (server,

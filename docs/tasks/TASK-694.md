@@ -1,15 +1,18 @@
 # TASK-694 — «Alimentazione» rifatta attorno al giorno: diario, «Aggiungi cibo», porzioni, obiettivi
 
-**Stato**: Parte 0 chiusa il 2026-12-25: direzione, testi e comportamenti
-della parte A approvati dall'utente. A1 (il Diario nuovo) è in `main`,
-spenta. In corso: A2, «Aggiungi cibo», e l'accensione nella sola app di
-prova, dove l'utente giudica le due pagine sul suo telefono.
+**Stato**: parte A finita nel codice. Il Diario nuovo e «Aggiungi cibo»
+sono nell'app di prova dell'utente dal 2026-12-25, ore 18:12; lo stesso
+giorno ha detto di accenderli per tutti (A3, PR #2565). Il pubblico li vede
+col prossimo aggiornamento, che ha un sì suo, chiesto dal Coordinatore.
+Poi: B, con una parte 0 sua.
 **Origine**: l'utente, 2026-12-23, con 11 foto di un'altra app: «prendi
 spunto da queste foto e migliora la ns sezione nutrizione e aggiungi in
 caso...». Vista la bozza, alla domanda «Ti va questa direzione, partendo da
 Diario e «Aggiungi cibo»?»: **«Sì, parti così»**. Il 2026-12-25, alla
 domanda «Approvi i sette testi e i quattro comportamenti per la pagina
 «Alimentazione» nuova, oppure vuoi cambiare qualcosa?»: **«Sì, approvo»**.
+Lo stesso giorno, verso le 18:14, con le pagine nell'app di prova, alla
+domanda «Dopo averle provate, le accendo per tutti?»: **«Sì, accendile»**.
 **Fase**: 5 · **Filone**: Allenamento / Alimentazione
 **Branch**: `docs/TASK-694-part-0`, poi una PR per parte
 **ADR**: ADR-0502. Numeri dal Coordinatore (fork 7), 2026-12-23; nessuna
@@ -38,12 +41,15 @@ Andamento), disegnate per MuW:
 
 I due sì valgono per la direzione, l'ordine delle parti, i sette testi e i
 quattro comportamenti. Accensione per tutti, OTA e build si chiedono uno per
-uno.
+uno: l'accensione per tutti ha il suo sì del 2026-12-25, l'OTA pubblico no.
 
 **Prova sul telefono al posto delle foto** (strada del Coordinatore per
 tutte le pagine nuove, 2026-12-25): l'interruttore è `isPreview()`, quindi
 le pagine nuove si vedono solo nell'app di prova dell'utente. Per tutti gli
-altri resta la pagina di prima fino al suo sì (A3).
+altri resta la pagina di prima fino al suo sì (A3). Il sì è arrivato il
+2026-12-25; sui singoli passi della prova (caratteri grandi, chiaro e scuro,
+tastiera) l'utente non ha detto niente: se poi trova qualcosa, è un difetto
+da correggere.
 
 ## Le parti
 
@@ -51,9 +57,10 @@ altri resta la pagina di prima fino al suo sì (A3).
 |---|---|---|
 | 678 | Il diario resta fermo a ieri dopo mezzanotte: PR a sé, #2507 | fatta, nell'OTA 49 |
 | A1 | Il Diario nuovo, spento: PR #2521 | in `main` (9bba9e8a, 2026-12-25) |
-| A1b | Acceso solo nell'app di prova (`isPreview()`): PR #2545 | aperta |
-| A2 | «Aggiungi cibo» nuovo, stesso interruttore: PR #2547 | bozza |
-| A3 | Prova sul telefono → sì dell'utente → acceso per tutti → OTA | dopo A2 |
+| A1b | Acceso solo nell'app di prova (`isPreview()`): PR #2545 | in `main` (c728d069, 2026-12-25) |
+| A2 | «Aggiungi cibo» nuovo, stesso interruttore: PR #2547 | pronta (083e52a3), la mette in `main` il Coordinatore |
+| A3 | Acceso per tutti, col sì dell'utente: PR #2565 | aperta, va in `main` dopo A2 |
+| — | OTA pubblico | sì a parte, chiesto dal Coordinatore |
 | B | Porzioni di casa (uovo, fetta, cucchiaio) e «I miei pasti» | parte 0 sua |
 | C | Obiettivi di proteine, carboidrati e grassi; pagina «Andamento» | per ultima, parte 0 sua |
 
@@ -248,26 +255,43 @@ Tutto il resto riusa parole già approvate e già tradotte.
   (aperta dal pannello degli sport e dal profilo) eredita il posto della
   barra in basso, che lì non c'è, e «Aggiungi cibo» starebbe troppo in alto.
   Legata all'interruttore, con una prova che da spento non cambia niente.
+- **A3**: `nutrition/nutritionLookOn.ts` (`true` per tutti: la riga da
+  rimettere a `false` per tornare indietro) e `updates/previewOnly.test.ts`,
+  da cui esce la voce. Prove: `nutrition/{nutritionLookOff,NutritionPage,NutritionInvite}.test.tsx`
+  seguono la pagina nuova; `nutrition/dayTurns.test.tsx` (678) resta sulla
+  pagina di prima e le sue notti si provano anche sulla nuova, in
+  `day/NutritionPageLook.test.tsx`. In `day/DayPage.tsx` e
+  `add/AddFoodPage.tsx` cambiano solo i commenti.
 - **Non si toccano**: `DiaryView.tsx` (l'ha cambiato 678), `AddFoodSheet.tsx`,
   `MealCard.tsx`, `EnergyRings.tsx`, `PlanView.tsx`, `RecipeSheet.tsx`.
 
 L'elenco esatto di ogni PR va al Coordinatore prima del codice.
 
+## Cosa vede il pubblico di diverso dall'app di prova
+
+Con A3 si accende solo la pagina. Gli altri interruttori della sezione sono
+ancora `isPreview()` e nell'app degli store restano spenti: niente tessera
+dell'acqua (611), niente secondo numero per i giorni di allenamento (647),
+niente «Send to my dietitian» (648), niente «Trend» del peso (652), niente
+scheda del mese (674). Il tasto del peso, da solo, prende tutta la riga e
+tiene la sua linea.
+
 ## Criteri di accettazione della parte A
 
-- [ ] Interruttore spento: `NutritionPage` mostra la pagina di oggi (prova).
-- [ ] Ogni riga di «Dove finisce quello che c'è già» ha una prova.
-- [ ] Tre cibi aggiunti di fila senza chiudere la pagina: sono nel pasto
+- [x] Interruttore spento: `NutritionPage` mostra la pagina di prima (prova).
+- [x] Ogni riga di «Dove finisce quello che c'è già» ha una prova.
+- [x] Tre cibi aggiunti di fila senza chiudere la pagina: sono nel pasto
       giusto, e toglierne uno lascia gli altri due com'erano.
-- [ ] Un cibo mai scritto non ha «+» e apre i grammi.
-- [ ] I numeri della pagina sono quelli di oggi: stesse funzioni
+- [x] Un cibo mai scritto non ha «+» e apre i grammi.
+- [x] I numeri della pagina sono quelli di prima: stesse funzioni
       (`intakeOf`, `macrosOf`, `balanceOf`, `leftKcal`), nessun conto nuovo.
-- [ ] Senza obiettivo, sopra l'obiettivo, giorno vuoto, giorno passato e due
+- [x] Senza obiettivo, sopra l'obiettivo, giorno vuoto, giorno passato e due
       obiettivi: una prova ciascuno.
-- [ ] Ogni tasto ha un nome per il lettore di schermo e almeno 44 punti; con
-      i caratteri grandi niente si taglia. Nessun colore scritto a mano.
-- [ ] Prova dell'utente sul telefono, nell'app di prova: italiano, chiaro e
-      scuro, caratteri grandi. Il tedesco si guarda disegnato.
+- [x] Ogni tasto ha un nome per il lettore di schermo e almeno 44 punti; con
+      i caratteri grandi niente si taglia (prove e disegni, non un telefono).
+      Nessun colore scritto a mano.
+- [x] Il sì dell'utente con le pagine nell'app di prova (2026-12-25). Il
+      tedesco è stato guardato disegnato, non sul telefono.
 
 ## Fuori scope
 
@@ -276,19 +300,25 @@ L'elenco esatto di ogni PR va al Coordinatore prima del codice.
 - Le parti di quell'app che MuW non vuole: abbonamento, giorni di fila,
   «perderai X kg entro il…», domande sul perché.
 - La modalità «Nutrition» con la sua barra (TASK-514), ferma.
-- Togliere la pagina di oggi: PR a sé, dopo l'accensione e la prova.
+- Togliere la pagina di prima (`DiaryView.tsx` e quello che usa solo lei):
+  PR a sé, dopo l'OTA pubblico. `AddFoodSheet.tsx` resta: lo usano «Il mio
+  piano» e le ricette.
 
 ## Dove si riparte
 
-Parte 0 chiusa sul ramo `docs/TASK-694-part-0`, senza PR. A1 è in `main`; A1b
-è la PR #2545 e A2 la PR #2547, dal worktree `tmp/task-694-a1`. Da provare
-sul telefono, perché qui non si vede: le parole che si rimpiccioliscono da
-sole («Petit-déjeuner» su 360 punti, «Carbohidratos» su 320), i caratteri
-grandi, la tastiera nei passi di «Aggiungi cibo». I passi della prova sono in
-`out/coordinatore/prova-app-prossima.md`. Per guardare e provare le pagine
+La parte A è finita; A3 è la PR #2565, dal worktree `tmp/task-694-a1`. Il
+prossimo passo è **B**, con una parte 0 sua: quali porzioni di casa (la
+tabella USDA ne ha una per 313 cibi su 314, in unità americane: una per cibo
+si sceglie a mano) e come si salva «I miei pasti». Poi C.
+
+Qui non si è potuto vedere, e l'utente non ne ha detto niente: le parole che
+si rimpiccioliscono da sole («Petit-déjeuner» su 360 punti, «Carbohidratos»
+su 320), i caratteri grandi, la tastiera nei passi di «Aggiungi cibo». Se
+arriva una segnalazione, si guarda prima lì. Per guardare e provare le pagine
 senza simulatore e senza jest: `out/TASK-694/tools/light/LEGGIMI.md` nel
-checkout principale. Chi riprende legge «Come funziona la parte A», «Dove
-finisce quello che c'è già» e i paletti.
+checkout principale (`draw-day.cjs` disegna la pagina come la vede il
+pubblico). Chi riprende legge «Come funziona la parte A», «Dove finisce
+quello che c'è già» e i paletti.
 
 ## Esito
 

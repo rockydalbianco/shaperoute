@@ -3,7 +3,18 @@ import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { readNumber } from "../body/bodyUnits";
 import { t } from "../i18n";
 import { clockLabel } from "../navigation/freeRun";
-import { color, font, fontWeight, MIN_TAP_SIZE, radius, space } from "../theme/tokens";
+import {
+  color,
+  font,
+  fontSize,
+  fontWeight,
+  MIN_TAP_SIZE,
+  radius,
+  space,
+} from "../theme/tokens";
+import { glassDockOn } from "../ui/glassDockOn";
+import { litGlass } from "../ui/litGlass";
+import { useGlassMode } from "../ui/useGlassMode";
 import type { Units } from "../units/units";
 import { isBarbell } from "./barbellExercises";
 import { gymStyles } from "./gymStyles";
@@ -208,16 +219,22 @@ function StepButton({
   onPress: () => void;
   testID: string;
 }) {
+  // A circle of glass (TASK-690).
+  const face = litGlass(useGlassMode(), "round");
   return (
     <Pressable
-      style={({ pressed }) => [styles.step, pressed && styles.stepPressed]}
+      style={({ pressed }) => [
+        styles.step,
+        glassDockOn() && [styles.stepRound, face],
+        pressed && styles.stepPressed,
+      ]}
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={hint}
       hitSlop={space.xs}
       testID={testID}
     >
-      <Text style={styles.stepText}>{label}</Text>
+      <Text style={[styles.stepText, glassDockOn() && styles.stepSign]}>{label}</Text>
     </Pressable>
   );
 }
@@ -268,6 +285,13 @@ const styles = StyleSheet.create({
     ...font.body,
     color: color.text,
     fontWeight: fontWeight.bold,
+  },
+  stepRound: {
+    borderRadius: radius.pill,
+  },
+  stepSign: {
+    fontSize: fontSize.heading,
+    lineHeight: Math.round(fontSize.heading * 1.2),
   },
   unit: {
     ...font.body,

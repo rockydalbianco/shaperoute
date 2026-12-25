@@ -1,7 +1,9 @@
+import { isPreview } from "../updates/channel";
+
 /**
- * «Send to my dietitian» (TASK-648, ADR-0397 precisazione 15): off. It
- * goes on only after the user has seen the screens from the simulator and
- * a test file opened in Numbers, and said yes (part B); until then the
- * page «Nutrition» shows no row for it.
+ * «Send to my dietitian» (TASK-648, ADR-0397 precisazione 15): on only in
+ * the testers' preview, for the user's trial on the phone, a test file
+ * opened in Numbers with it; off for everybody else until the user's yes
+ * (part B). Off, the page «Nutrition» shows no row for it.
  */
-export const DIARY_CSV_ON: boolean = false;
+export const DIARY_CSV_ON: boolean = isPreview();

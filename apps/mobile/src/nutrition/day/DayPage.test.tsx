@@ -103,12 +103,14 @@ function addFood(handle: { current: DayPageHandle | null }) {
   return act(async () => handle.current?.addFood());
 }
 
-/** The first food of a search, with its grams, in the sheet open. */
+/** A food found by name, with its grams, on the page «Add food» open; and
+ * back to the diary. */
 async function choosePasta(grams: string) {
   await fireEvent.changeText(screen.getByTestId("add-food-search"), "pasta cooked");
-  await fireEvent.press(screen.getByTestId(`add-food-result-${PASTA}`));
+  await fireEvent.press(screen.getByTestId(`add-food-row-${PASTA}`));
   await fireEvent.changeText(screen.getByTestId("add-food-grams-input"), grams);
   await fireEvent.press(screen.getByTestId("add-food-confirm"));
+  await fireEvent.press(screen.getByTestId("add-food-done"));
 }
 
 test("the day in words: today, yesterday, and before with a capital", async () => {
@@ -181,6 +183,10 @@ test("on a day before it is on the first empty meal, and writes that day", async
   const handle = await show();
   await fireEvent.press(screen.getByTestId("diary-previous"));
   await addFood(handle);
+  // The page says the day it writes on.
+  expect(screen.getByTestId("add-food-day")).toHaveTextContent(
+    "Yesterday, Thursday, December 17",
+  );
   await choosePasta("50");
   expect(mealsOn(YESTERDAY).lunch).toHaveLength(1);
   expect(mealsOn(TODAY)).toEqual(NO_MEALS);
@@ -238,28 +244,30 @@ test("a day with no plan does not offer it", async () => {
   expect(screen.queryByTestId("diary-as-planned")).toBeNull();
 });
 
-test("«Add food» still has the recent foods, one's own, the barcode and «Quick add»", async () => {
+test("«Add food» stays open for more than one food, and the diary counts them", async () => {
   mockOn.quickAdd = true;
   await act(async () => {
     writeDay(YESTERDAY, LUNCH);
   });
   await show();
   await fireEvent.press(screen.getByTestId("meal-dinner-add"));
-  for (const id of ["add-food-recent", "add-food-own", "add-food-barcode"]) {
-    expect(screen.getByTestId(id)).toBeOnTheScreen();
-  }
+  expect(screen.queryByTestId("add-food-day")).toBeNull();
+  await fireEvent.press(screen.getByTestId(`add-food-row-${PASTA}-sign`));
   await fireEvent.press(screen.getByTestId("add-food-quick"));
   await fireEvent.changeText(screen.getByTestId("quick-add-kcal"), "650");
   await fireEvent.press(screen.getByTestId("quick-add-confirm"));
-  expect(screen.getByTestId("meal-dinner-kcal")).toHaveTextContent("650 kcal");
+  expect(screen.getByTestId("add-food")).toBeOnTheScreen();
+  await fireEvent.press(screen.getByTestId("add-food-done"));
+  expect(screen.queryByTestId("add-food")).toBeNull();
+  expect(screen.getByTestId("meal-dinner-kcal")).toHaveTextContent("934 kcal");
 
-  // Touched, it is changed as its numbers, not as grams.
+  // Touched, a plate is changed as its numbers, not as grams.
   await fireEvent.press(screen.getByTestId("meal-dinner-row"));
-  await fireEvent.press(screen.getByTestId("meal-dinner-portion-0"));
+  await fireEvent.press(screen.getByTestId("meal-dinner-portion-1"));
   await fireEvent.changeText(screen.getByTestId("quick-add-kcal"), "700");
   await fireEvent.press(screen.getByTestId("quick-add-confirm"));
-  expect(mealsOn(TODAY).dinner).toHaveLength(1);
-  expect(screen.getByTestId("meal-dinner-kcal")).toHaveTextContent("700 kcal");
+  expect(mealsOn(TODAY).dinner).toHaveLength(2);
+  expect(screen.getByTestId("meal-dinner-kcal")).toHaveTextContent("984 kcal");
 });
 
 test("the target is written from its line, and counted at once", async () => {

@@ -26,6 +26,7 @@ jest.mock("../settings/sport", () => ({
 }));
 let mockPlayOn = true;
 jest.mock("../match/play/courtPlayOn", () => ({ courtPlayOn: () => mockPlayOn }));
+jest.mock("../golf/golfOn", () => ({ GOLF_ON: true }));
 jest.mock("expo-speech", () => ({ speak: jest.fn(), stop: jest.fn() }));
 jest.mock("expo-location", () => ({
   Accuracy: { BestForNavigation: 6 },
@@ -80,7 +81,7 @@ async function outing() {
   return hook;
 }
 
-test.each(["tennis", "padel", "football", "futsal", "basketball"] as Sport[])(
+test.each(["tennis", "padel", "football", "futsal", "basketball", "golf"] as Sport[])(
   "%s: no pause by standing still, no kilometre said",
   async (sport) => {
     mockSport = sport;
@@ -124,6 +125,7 @@ test.each([
   ["football", false],
   ["futsal", false],
   ["basketball", false],
+  ["golf", false],
 ] as [Sport, boolean][])(
   "%s with the switch %s: the pause and the voice as before",
   async (sport, on) => {

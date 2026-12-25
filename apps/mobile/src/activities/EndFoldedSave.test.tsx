@@ -161,6 +161,6 @@ test("not kept: the card opens again and says why", async () => {
   expect(screen.queryByTestId("end-folded")).toBeNull();
   expect(screen.getByLabelText("Hide the numbers")).toBeOnTheScreen();
   expect(
-    screen.getByText("This run could not be kept on the phone. Try again."),
+    screen.getByText("This activity could not be kept on the phone. Try again."),
   ).toBeOnTheScreen();
 });

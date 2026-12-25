@@ -10,7 +10,9 @@ import {
 
 import { t } from "../i18n";
 import { color, fontSize, fontWeight, radius, space } from "../theme/tokens";
+import { glassDockOn } from "../ui/glassDockOn";
 import { glassRaise } from "../ui/glassRaise";
+import { litGlass } from "../ui/litGlass";
 import { useGlassMode } from "../ui/useGlassMode";
 import { gymStyles } from "./gymStyles";
 import { readDuration } from "./setKinds";
@@ -69,49 +71,73 @@ export function RestPanel({
   const [custom, setCustom] = useState<string | null>(null);
   // The chip stands out of the glass (TASK-469 A7c).
   const chipRaise = glassRaise(useGlassMode());
+  // The buttons too, with «Skip» between the two steps (TASK-690).
+  const mode = useGlassMode();
+  const plain = glassDockOn() && litGlass(mode, "plain");
+  const primary = glassDockOn() && litGlass(mode, "primary");
   const left = restLeftMs(rest, nowMs);
   const customS = custom === null ? null : readDuration(custom, "timed");
   useRestOverSaid(rest);
+  const less = (
+    <Pressable
+      style={[gymStyles.button, plain]}
+      onPress={() => onShift(-REST_STEP_S)}
+      accessibilityRole="button"
+      accessibilityLabel={t("{seconds} seconds less rest", {
+        seconds: REST_STEP_S,
+      })}
+      testID="rest-less"
+    >
+      <Text style={gymStyles.buttonText}>{`−${REST_STEP_S} s`}</Text>
+    </Pressable>
+  );
+  const more = (
+    <Pressable
+      style={[gymStyles.button, plain]}
+      onPress={() => onShift(REST_STEP_S)}
+      accessibilityRole="button"
+      accessibilityLabel={t("{seconds} seconds more rest", {
+        seconds: REST_STEP_S,
+      })}
+      testID="rest-more"
+    >
+      <Text style={gymStyles.buttonText}>{`+${REST_STEP_S} s`}</Text>
+    </Pressable>
+  );
+  const skip = (
+    <Pressable
+      style={[gymStyles.button, gymStyles.primary, primary]}
+      onPress={onSkip}
+      accessibilityRole="button"
+      testID="rest-skip"
+    >
+      <Text style={[gymStyles.buttonText, gymStyles.primaryText]}>{t("Skip")}</Text>
+    </Pressable>
+  );
   return (
     <View style={styles.panel} testID="rest-panel">
-      <Text style={styles.title} accessibilityRole="header">
+      <Text
+        style={[styles.title, glassDockOn() && styles.middle]}
+        accessibilityRole="header"
+      >
         {t("Rest")}
       </Text>
       <Text style={styles.clock} accessibilityRole="timer" testID="rest-clock">
         {restClock(left)}
       </Text>
-      <View style={gymStyles.row}>
-        <Pressable
-          style={gymStyles.button}
-          onPress={() => onShift(-REST_STEP_S)}
-          accessibilityRole="button"
-          accessibilityLabel={t("{seconds} seconds less rest", {
-            seconds: REST_STEP_S,
-          })}
-          testID="rest-less"
-        >
-          <Text style={gymStyles.buttonText}>{`−${REST_STEP_S} s`}</Text>
-        </Pressable>
-        <Pressable
-          style={gymStyles.button}
-          onPress={() => onShift(REST_STEP_S)}
-          accessibilityRole="button"
-          accessibilityLabel={t("{seconds} seconds more rest", {
-            seconds: REST_STEP_S,
-          })}
-          testID="rest-more"
-        >
-          <Text style={gymStyles.buttonText}>{`+${REST_STEP_S} s`}</Text>
-        </Pressable>
-        <Pressable
-          style={[gymStyles.button, gymStyles.primary]}
-          onPress={onSkip}
-          accessibilityRole="button"
-          testID="rest-skip"
-        >
-          <Text style={[gymStyles.buttonText, gymStyles.primaryText]}>{t("Skip")}</Text>
-        </Pressable>
-      </View>
+      {glassDockOn() ? (
+        <View style={gymStyles.row}>
+          {less}
+          {skip}
+          {more}
+        </View>
+      ) : (
+        <View style={gymStyles.row}>
+          {less}
+          {more}
+          {skip}
+        </View>
+      )}
       {next !== null && <Text style={gymStyles.text}>{next}</Text>}
       <View style={styles.choices}>
         {REST_CHOICES_S.map((seconds) => (
@@ -149,7 +175,7 @@ export function RestPanel({
             testID="rest-custom-time"
           />
           <Pressable
-            style={[gymStyles.button, customS === null && gymStyles.disabled]}
+            style={[gymStyles.button, plain, customS === null && gymStyles.disabled]}
             disabled={customS === null}
             onPress={() => {
               if (customS !== null) {
@@ -179,6 +205,9 @@ const styles = StyleSheet.create({
     color: color.textMuted,
     fontSize: fontSize.body,
     fontWeight: fontWeight.semibold,
+  },
+  middle: {
+    textAlign: "center",
   },
   clock: {
     color: color.text,

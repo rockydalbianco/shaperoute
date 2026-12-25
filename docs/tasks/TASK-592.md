@@ -1285,9 +1285,9 @@ vale per uno sport di cui il server non ha il nome.
     **G1-8**: l'account nascosto nel tifo.
   - **Aperte, server, da misurare**: **G1-4** (costo di una lettura della
     mappa), **G1-6** (un tifo che arriva mentre parte il riassunto).
-  - **App, sì dell'utente (scelta 29), da scrivere**: **G1-7b**, un elenco
-    di chi è sulla mappa per VoiceOver e TalkBack: oggi la mappa è un solo
-    elemento e i punti non si raggiungono.
+  - **App, sì dell'utente (scelta 29), scritto in #2501** (db70ecb8):
+    **G1-7b**, un elenco di chi è sulla mappa per VoiceOver e TalkBack: la
+    mappa è un solo elemento e i punti non si raggiungono.
   - **Aperta, sito**: **G1-7c**, la pagina per i link `#c.<token>` dei
     contatti (TASK-597): `site/live/view.js` accetta solo i 22 caratteri
     della live. Di chi è, lo dice il Coordinatore.
@@ -1527,13 +1527,26 @@ vale per uno sport di cui il server non ha il nome.
   i punti vicini si toccano male.
   Nessun testo nuovo, nessun bottone in più, nessun dato in più: sono le
   persone dei punti già sullo schermo. Con nessuno fuori la pillola non si
-  tocca. File, lista mandata al Coordinatore: `LiveMapScreen.tsx` con la sua
-  prova, `LiveMapList.tsx` nuovo con la sua, `docs/UI.md`. I tre già
-  esistenti li cambia già #2501: proposto di metterlo lì, così si prova e si
-  fotografa insieme a «Invite».
+  tocca.
+  **Scritto in #2501** (db70ecb8), con l'ok del Coordinatore sui file:
+  `LiveMapScreen.tsx` con la sua prova, `LiveMapCard.tsx`, `LiveMapList.tsx`
+  nuovo con la sua, `docs/UI.md`. Le sue tre condizioni, ognuna con la prova:
+  - **Una regola sola** per scheda ed elenco, `shownOf` in `LiveMapCard`: di
+    chi non si segue mai un numero né la pausa, qualunque cosa arrivi.
+  - **Chi esce dalla mappa esce dall'elenco aperto**: sono gli stessi punti.
+  - **VoiceOver sente quello che la riga mostra**, più la parola «Time»
+    prima del tempo («18:00» da solo si sente come un'ora). A elenco chiuso
+    il nome di nessuno sta da nessuna parte.
+  - Dal disegno, ma non era scritto nella domanda: toccata una riga, la mappa
+    si sposta con lo stesso zoom, così la persona si vede sopra la scheda. Da
+    dire all'utente con le foto.
+  - Provato con un corridore leggero senza tipi (25 file) e con 21 errori
+    messi apposta, tutti presi; jest, tipi e lint sono della CI. **Mancano**
+    le foto dell'elenco, nello stesso giro di «Invite», e VoiceOver su un
+    telefono vero: dalla riga deve passare al nome nella scheda.
 
 - 2026-12-25: **la mappa accesa solo nell'app di prova** (deciso col
-  Coordinatore): `LIVE_MAP_ON = isPreview()` sta **dentro #2501** (d7a30577,
+  Coordinatore): `LIVE_MAP_ON = isPreview()` sta **dentro #2501** (db70ecb8,
   bozza), con la sua riga in `updates/previewOnly.test.ts`, come le
   quattordici funzioni di #2525. Esce **dopo il passo server 55**, così
   «Nessuno» a metà attività toglie davvero anche dal Feed: una prova sola,

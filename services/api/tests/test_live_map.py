@@ -37,6 +37,7 @@ from shaperoute_api.live_map import (
     LiveMapBody,
     LiveMapPrefBody,
     LiveMapPrefRequestBody,
+    LiveMapShareRequestBody,
     cell_centre,
     distance_m,
 )
@@ -87,8 +88,12 @@ def made(app: TestClient, headers: Headers, **changes: Any) -> str:
     return str(answer.json()["id"])
 
 
-def put(app: TestClient, headers: Headers, share: str) -> Any:
-    return app.put(f"/me/live-shares/{share}/map", headers=headers)
+def put(
+    app: TestClient, headers: Headers, share: str, made_for_map: bool | None = None
+) -> Any:
+    """On the map; with `made_for_map`, as the app says it of a share."""
+    body = None if made_for_map is None else {"made_for_map": made_for_map}
+    return app.put(f"/me/live-shares/{share}/map", json=body, headers=headers)
 
 
 def at(
@@ -127,16 +132,18 @@ def out(
     wall: WallClock,  # noqa: F811
     headers: Headers,
     audience: str,
+    made_for_map: bool | None = None,
     **changes: Any,
 ) -> str:
     """`headers` chose `audience`, started at HOME, was at FAR half a minute
     later and kept moving, a point a minute, to ON six minutes on: a share
     on the map that shows to who may see, a stranger too (its five minutes
     have passed, and FAR, which a stranger gets, is a kilometre behind and
-    was not a stop). `changes` are the share's, as in `made`."""
+    was not a stop). `made_for_map` as in `put`; `changes` are the share's,
+    as in `made`."""
     assert chosen(app, headers, audience, adult=True).status_code == 200
     share = made(app, headers, **changes)
-    assert put(app, headers, share).status_code == 204
+    assert put(app, headers, share, made_for_map).status_code == 204
     at(app, headers, share, wall, HOME)
     wall.t = START + 30 * SECOND
     at(app, headers, share, wall, FAR)
@@ -169,6 +176,9 @@ def block(app: TestClient, who: Headers, whom: Headers) -> None:
 def test_the_examples_are_of_the_contract() -> None:
     LiveMapPrefRequestBody.model_validate(fixture("live-map-pref-request.json"))
     LiveMapPrefBody.model_validate(fixture("live-map-pref.json"))
+    share = fixture("live-map-share-request.json")
+    assert LiveMapShareRequestBody.model_validate(share).made_for_map is True
+    assert LiveMapShareRequestBody().made_for_map is False
     body = LiveMapBody.model_validate(fixture("live-map.json"))
     stranger = next(d for d in body.dots if not d.exact)
     assert stranger.share_id is None

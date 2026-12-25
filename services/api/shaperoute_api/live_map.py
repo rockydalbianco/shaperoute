@@ -13,12 +13,13 @@ points the share already has (live_shares.py), which go as they go today.
 `nobody` takes the account's shares off the map, and takes back what the map
 gave by itself (the user's choice 28, 2026-12-25): the share the app made
 for the map at the start of an activity, without a link and for the
-followers (`made_for_map`), leaves their Feed too and stops. The phone that
-records gets 410 at its next update and sends no more. A share the person
-started is only off the map; and one made for the map goes on, out of the
-followers' Feed, for what was added to it or counts on it (_KEPT_SQL): a
-link, somebody it was sent to, everyone in the Feed, a safety check-in still
-open.
+followers, leaves their Feed too and stops. The app says which one it is
+when it puts it on the map (`made_for_map`). The phone that records gets
+410 at its next update and sends no more. A share the person started is
+only off the map; and one made for the map goes on, out of the followers'
+Feed, for what was added to it or counts on it (_KEPT_SQL): a link,
+somebody it was sent to, everyone in the Feed, a safety check-in still open
+or whose contacts were warned.
 
 GET /live-map?south=&west=&north=&east= is what a signed-in viewer sees in
 that box. The owner and its followers get the last point as the phone sent
@@ -160,6 +161,18 @@ class LiveMapPrefBody(BaseModel):
 
     audience: MapAudience
     adult_confirmed: bool
+
+
+class LiveMapShareRequestBody(BaseModel):
+    """PUT /me/live-shares/{id}/map, which may come without a body:
+    packages/shared-types/fixtures/live-map-share-request.json."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    made_for_map: bool = False
+    """The app has just made this share by itself, for the map: «Nobody»
+    takes it back (LiveMap.choose). Not said, the share is the person's
+    own."""
 
 
 class LiveMapDotBody(BaseModel):
@@ -469,12 +482,13 @@ class LiveMap:
                 _take_back(conn, user_id, now)
         return _pref(row)
 
-    def put(self, user_id: int, share_id: str) -> None:
+    def put(self, user_id: int, share_id: str, made_for_map: bool) -> None:
         """The share on the map. Put twice, put once. 404 for a share that is
         not the account's, 410 once it has ended, 422 with the map off.
-        `made_for_map` is a share as the app makes it for the map, and as it
-        is now: no link, for the followers, sent to nobody, not of a planned
-        live. A link made later does not change it."""
+        `made_for_map` is the app's word, never read from the share: the
+        person may have taken its link while this was on its way, and one
+        the person started may look just the same. What was added to it is
+        looked at when «Nobody» comes (_KEPT_SQL)."""
         now = self.now()
         with self.database.connect() as conn:
             # As `choose`: a share put while «Nobody» is being saved either
@@ -491,12 +505,8 @@ class LiveMap:
                 raise AccountError(422, "invalid_request", MAP_IS_OFF)
             conn.execute(
                 "INSERT INTO live_map_shares (share_id, added_at, made_for_map)"
-                " SELECT s.id, %s, s.token_hash IS NULL"
-                " AND s.audience_feed = 'followers' AND s.planned_live_id IS NULL"
-                " AND NOT EXISTS (SELECT 1 FROM live_share_recipients r"
-                " WHERE r.share_id = s.id) FROM live_shares s WHERE s.id = %s"
-                " ON CONFLICT (share_id) DO NOTHING",
-                (now, share["id"]),
+                " VALUES (%s, %s, %s) ON CONFLICT (share_id) DO NOTHING",
+                (share["id"], now, made_for_map),
             )
 
     def take_off(self, user_id: int, share_id: str) -> None:
@@ -547,14 +557,17 @@ class LiveMap:
 
 # What keeps a share made for the map going after «Nobody»: a link, somebody
 # it was sent to, everyone in the Feed (the app makes it for the followers:
-# its owner opened it), or a safety check-in still open (TASK-597). The end
-# of the share would end that one too, without a word: its owner would
-# believe to be watched, and contacts already warned would lose the place.
+# its owner opened it), or a safety check-in (TASK-597). One still open: the
+# end of the share would end it too, without a word: its owner would believe
+# to be watched, and contacts already warned would lose the place. And one
+# that warned them and got no «I'm OK»: when the activity is over their link
+# says so for an hour, and of a share stopped it would say nothing.
 _KEPT_SQL = (
     "(s.token_hash IS NOT NULL OR s.audience_feed = 'everyone'"
     " OR EXISTS (SELECT 1 FROM live_share_recipients r WHERE r.share_id = s.id)"
     " OR EXISTS (SELECT 1 FROM safety_checkins c WHERE c.share_id = s.id"
-    " AND c.state IN ('armed', 'asking', 'alerted')))"
+    " AND (c.state IN ('armed', 'asking', 'alerted')"
+    " OR (c.alerted_at IS NOT NULL AND c.ok_at IS NULL))))"
 )
 
 
@@ -667,8 +680,13 @@ def live_map_routes() -> APIRouter:
     @router.put(
         "/me/live-shares/{share_id}/map", status_code=204, responses=SHARE_ERRORS
     )
-    def put_on_live_map(share_id: str, live_map: Map, user: Me) -> Response:
-        live_map.put(user.id, share_id)
+    def put_on_live_map(
+        share_id: str,
+        live_map: Map,
+        user: Me,
+        body: LiveMapShareRequestBody | None = None,
+    ) -> Response:
+        live_map.put(user.id, share_id, body is not None and body.made_for_map)
         return Response(status_code=204)
 
     @router.delete(

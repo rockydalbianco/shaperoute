@@ -2,7 +2,7 @@
 real PostgreSQL: the live the app made for the map leaves the followers' Feed
 too and stops; one the person started is only off the map; one made for the
 map goes on, out of that Feed, while something else counts on it. And what
-happens when two of these requests come at once."""
+happens when two requests want the same live at once."""
 
 from __future__ import annotations
 
@@ -28,6 +28,7 @@ from test_drawings import (
     third,
     wall,  # noqa: F401
 )
+from test_live_cheers import cheer
 from test_live_map import (
     FAR,
     HOME,
@@ -65,8 +66,9 @@ from test_safety_checkins import (
 from test_safety_checkins import START as AFTERNOON
 from test_strava import WAIT_S, until, waiting_for_a_lock
 
-from shaperoute_api import live_map, messages
+from shaperoute_api import live_map, messages, safety_checkins
 from shaperoute_api.db import Database, migrations
+from shaperoute_api.live_shares import AFTER_FINISH
 
 MIGRATION = "0138_live_map_made.sql"
 Headers = dict[str, str]
@@ -131,11 +133,11 @@ def test_nobody_ends_the_live_the_app_made_for_the_map(
     ada, bob, eve = signed_up(client), other(client), third(client)
     follows(client, bob, ada)
     follows(client, bob, eve)
-    share = out(client, wall, ada, audience)
+    share = out(client, wall, ada, audience, made_for_map=True)
     # Somebody else, out at the same time.
     assert chosen(client, eve, "followers").status_code == 200
     hers = made(client, eve)
-    assert put(client, eve, hers).status_code == 204
+    assert put(client, eve, hers, made_for_map=True).status_code == 204
     at(client, eve, hers, wall, FAR)
     assert sorted(feed(client, bob)) == sorted([share, hers])
 
@@ -154,10 +156,10 @@ def test_nobody_ends_the_live_the_app_made_for_the_map(
     nobody(client, ada)
     # Turned on again it is not back: the next activity is.
     assert chosen(client, ada, audience, adult=True).status_code == 200
-    assert put(client, ada, share).status_code == 410
+    assert put(client, ada, share, made_for_map=True).status_code == 410
     assert feed(client, bob) == [hers]
     again = made(client, ada)
-    assert put(client, ada, again).status_code == 204
+    assert put(client, ada, again, made_for_map=True).status_code == 204
     at(client, ada, again, wall, ON)
     assert sorted(feed(client, bob)) == sorted([again, hers])
 
@@ -169,7 +171,7 @@ def test_the_live_of_the_map_just_finished_leaves_the_feed_too(
 ) -> None:
     ada, bob = signed_up(client), other(client)
     follows(client, bob, ada)
-    share = out(client, wall, ada, "followers")
+    share = out(client, wall, ada, "followers", made_for_map=True)
     at(client, ada, share, wall, ON, state="finished")
     # The followers still see it for an hour.
     assert feed(client, bob) == [share]
@@ -186,11 +188,12 @@ def test_the_live_of_the_map_just_finished_leaves_the_feed_too(
 @pytest.mark.parametrize(
     "by_hand",
     [
+        {},
         {"link": True},
         {"audience_feed": "everyone"},
         {"link": True, "audience_feed": "none"},
     ],
-    ids=["followers and a link", "everyone", "a link only"],
+    ids=["followers", "followers and a link", "everyone", "a link only"],
 )
 def test_nobody_never_ends_a_live_the_person_started(
     client: TestClient,  # noqa: F811
@@ -199,7 +202,8 @@ def test_nobody_never_ends_a_live_the_person_started(
     by_hand: dict[str, Any],
 ) -> None:
     """«Share live» before the map was on: the app puts it on the map as it
-    is (the user's choice 14)."""
+    is (the user's choice 14), and does not say that it made it. Also when
+    it looks just like one that the app makes."""
     ada, bob = signed_up(client), other(client)
     follows(client, bob, ada)
     share = out(client, wall, ada, "followers", **by_hand)
@@ -268,17 +272,25 @@ def test_nobody_never_ends_a_planned_live(
 # --- Made for the map, and then given to somebody ---
 
 
+@pytest.mark.parametrize("on_its_way", [False, True], ids=["put", "on its way"])
 @pytest.mark.parametrize("given", ["link", "chat", "everyone"])
 def test_the_live_of_the_map_goes_on_for_what_was_added_to_it(
     client: TestClient,  # noqa: F811
     wall: WallClock,  # noqa: F811
     database: Database,  # noqa: F811
     given: str,
+    on_its_way: bool,
 ) -> None:
+    """Given once it is on the map, or while the app is still putting it
+    there: what the app made for the map is the map's, and leaves the
+    followers' Feed, whatever it looks like when the map gets it."""
     ada, bob, eve = signed_up(client), other(client), third(client)
     follows(client, bob, ada)
     follows(client, eve, ada)
-    share = out(client, wall, ada, "followers")
+    assert chosen(client, ada, "followers").status_code == 200
+    share = made(client, ada)
+    if not on_its_way:
+        assert put(client, ada, share, made_for_map=True).status_code == 204
     path, token = f"/me/live-shares/{share}", ""
     if given == "link":
         link = client.post(f"{path}/link", headers=ada)
@@ -291,8 +303,11 @@ def test_the_live_of_the_map_goes_on_for_what_was_added_to_it(
     else:
         change = {"audience_feed": "everyone"}
         assert client.patch(path, json=change, headers=ada).status_code == 200
+    if on_its_way:
+        assert put(client, ada, share, made_for_map=True).status_code == 204
+    at(client, ada, share, wall, HOME)
     points = kept(database, share)["points"]
-    assert points > 0
+    assert points > 0 and len(dots(client, bob)) == 1
 
     nobody(client, ada)
 
@@ -336,7 +351,7 @@ def test_a_safety_check_in_keeps_the_live_while_it_is_open(
 ) -> None:
     ada, bob = signed_up(client), other(client)
     follows(client, bob, ada)
-    share = out(client, wall, ada, "followers")
+    share = out(client, wall, ada, "followers", made_for_map=True)
     with database.connect() as conn:
         conn.execute(
             "INSERT INTO safety_checkins (share_id, back_by, utc_offset_min,"
@@ -377,11 +392,26 @@ def watched(
     ]
     assert chosen(api, ada, "followers").status_code == 200
     share = made(api, ada)
-    assert put(api, ada, share).status_code == 204
+    assert put(api, ada, share, made_for_map=True).status_code == 204
     at(api, ada, share, wall, HOME)
     assert armed(api, ada, share, contacts).status_code == 200
     assert feed(api, bob) == feed(api, eve) == [share]
     return ada, bob, eve, share
+
+
+def no_answer(
+    api: TestClient,
+    wall: WallClock,  # noqa: F811
+    database: Database,  # noqa: F811
+    who: Headers,
+    share: str,
+) -> None:
+    """Late, and no answer to «Are you OK?»: the next round warns the
+    contacts."""
+    wall.t = BACK_BY
+    at(api, who, share, wall, FAR)
+    assert turn(api, database, wall) == 1
+    wall.t += ANSWER_WITHIN
 
 
 def not_back(
@@ -391,11 +421,8 @@ def not_back(
     who: Headers,
     share: str,
 ) -> None:
-    """Late, and no answer to «Are you OK?»: the contacts are warned."""
-    wall.t = BACK_BY
-    at(api, who, share, wall, FAR)
-    assert turn(api, database, wall) == 1
-    wall.t += ANSWER_WITHIN
+    """No answer, and the contacts are warned."""
+    no_answer(api, wall, database, who, share)
     assert turn(api, database, wall) == 1
     assert checkin(api, who, share)["state"] == "alerted"
 
@@ -405,12 +432,18 @@ def safety_pushes(expo: FakeExpo, name: str) -> list[str]:  # noqa: F811
     return [kind for kind in kinds if kind.startswith("safety_")]
 
 
-def from_the_letter(api: TestClient, mailer: Mailer) -> dict[str, Any]:  # noqa: F811
-    """The live as the link of the contacts' letter shows it."""
+def behind_the_letter(api: TestClient, mailer: Mailer) -> dict[str, Any]:  # noqa: F811
+    """What the link of the contacts' letter answers."""
     token = alert_token(mailer.letters)
     answer = api.get("/live/checkin", params={"t": token})
     assert answer.status_code == 200, answer.text
-    live: dict[str, Any] = answer.json()["live"]
+    found: dict[str, Any] = answer.json()
+    return found
+
+
+def from_the_letter(api: TestClient, mailer: Mailer) -> dict[str, Any]:  # noqa: F811
+    """The live as that link shows it."""
+    live: dict[str, Any] = behind_the_letter(api, mailer)["live"]
     return live
 
 
@@ -514,7 +547,63 @@ def test_once_the_check_in_closes_nobody_can_open_the_live(
     assert row == {"token_hash": None, "given": 0}
 
 
+def test_the_contacts_still_read_that_the_activity_is_over(
+    app: TestClient,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    database: Database,  # noqa: F811
+    mailer: Mailer,  # noqa: F811
+) -> None:
+    """Warned, and never told «I'm OK»: the activity ends, and for an hour
+    the link of their letter says so. After «Nobody» in that hour it still
+    does, instead of saying nothing, as a link that never was."""
+    ada, bob, eve, share = watched(app, wall)
+    not_back(app, wall, database, ada, share)
+    wall.t += MINUTE
+    at(app, ada, share, wall, ON, state="finished")
+    # The next round closes the check-in.
+    assert turn(app, database, wall) == 1
+    assert checkin(app, ada, share)["state"] == "ended"
+    before = behind_the_letter(app, mailer)
+    assert before["live"]["status"] == "finished"
+    assert before["live"]["points"] == [] and before["alert"] is not None
+
+    nobody(app, ada)
+
+    assert behind_the_letter(app, mailer) == before
+    # For anybody else it is gone, as every live of the map.
+    for who in (ada, bob, eve):
+        assert feed(app, who) == [] and dots(app, who) == []
+        assert on_profile(app, who, ada) == []
+    assert opens(app, bob, share) == opens(app, eve, share) == 404
+    # And it ends when it would have.
+    wall.t += AFTER_FINISH
+    assert from_the_letter(app, mailer)["status"] == "expired"
+
+
 # --- Two requests at once ---
+
+
+def written_once_another_waits(
+    monkeypatch: pytest.MonkeyPatch, database: Database  # noqa: F811
+) -> threading.Event:
+    """A message has the live it carries, and writes who sends it only when
+    another request waits for that live; the event says that it has it."""
+    sendable, has_the_live = messages._sendable_live, threading.Event()
+
+    def then_wait(*args: Any) -> None:
+        sendable(*args)
+        has_the_live.set()
+        until(lambda: waiting_for_a_lock(database))
+
+    monkeypatch.setattr(messages, "_sendable_live", then_wait)
+    return has_the_live
+
+
+def in_chat_before(api: TestClient, who: Headers, to: str) -> None:
+    """They wrote before: the conversation is there already."""
+    path = f"/conversations/{to}/messages"
+    said = api.post(path, json={"text": "See you later"}, headers=who)
+    assert said.status_code == 201, said.text
 
 
 def test_nobody_while_the_live_is_being_sent_in_chat(
@@ -530,19 +619,9 @@ def test_nobody_while_the_live_is_being_sent_in_chat(
     ada, bob = signed_up(client), other(client)
     follows(client, bob, ada)
     to = public_id(client, bob)
-    # They wrote before: the conversation is there already.
-    first = f"/conversations/{to}/messages"
-    said = client.post(first, json={"text": "See you later"}, headers=ada)
-    assert said.status_code == 201, said.text
-    share = out(client, wall, ada, "followers")
-    sendable, has_the_live = messages._sendable_live, threading.Event()
-
-    def then_wait(*args: Any) -> None:
-        sendable(*args)
-        has_the_live.set()
-        until(lambda: waiting_for_a_lock(database))
-
-    monkeypatch.setattr(messages, "_sendable_live", then_wait)
+    in_chat_before(client, ada, to)
+    share = out(client, wall, ada, "followers", made_for_map=True)
+    has_the_live = written_once_another_waits(monkeypatch, database)
 
     def send() -> Any:
         path = f"/me/live-shares/{share}/send"
@@ -561,6 +640,65 @@ def test_nobody_while_the_live_is_being_sent_in_chat(
     assert row["going"] and row["feed"] == "none"
     assert dots(client, bob) == [] and feed(client, bob) == []
     assert opens(client, bob, share) == 200
+
+
+def test_a_new_live_while_the_one_before_is_being_sent_in_chat(
+    client: TestClient,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    database: Database,  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The same, with a new activity in the place of «Nobody»: it has the
+    account too, and wants the live before it, to stop it. Both end."""
+    ada, bob = signed_up(client), other(client)
+    follows(client, bob, ada)
+    to = public_id(client, bob)
+    in_chat_before(client, ada, to)
+    share = made(client, ada)
+    at(client, ada, share, wall, HOME)
+    has_the_live = written_once_another_waits(monkeypatch, database)
+    path, send = f"/me/live-shares/{share}/send", {"to": [to]}
+    with ThreadPoolExecutor(2) as pool:
+        sending = pool.submit(client.post, path, json=send, headers=ada)
+        assert has_the_live.wait(WAIT_S)
+        starting = pool.submit(made, client, ada)
+        sent, again = sending.result(WAIT_S), starting.result(WAIT_S)
+    assert sent.status_code == 200, sent.text
+    assert sent.json() == {"sent": [to], "skipped": []}
+    assert kept(database, share)["going"] is False
+    assert kept(database, again)["going"] is True
+
+
+def test_a_cheer_from_a_contact_who_is_being_warned(
+    app: TestClient,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    database: Database,  # noqa: F811
+    expo: FakeExpo,  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The warning has the live and still has to give it to Bob; his cheer
+    has his account and wants the live. Both end: the cheer is sent, and
+    the warning is not put off to the next round."""
+    ada, bob, _eve, share = watched(app, wall)
+    no_answer(app, wall, database, ada, share)
+    people, has_the_live = safety_checkins._people_to_tell, threading.Event()
+
+    def then_wait(*args: Any, **more: Any) -> Any:
+        found = people(*args, **more)
+        if not has_the_live.is_set():
+            has_the_live.set()
+            until(lambda: waiting_for_a_lock(database))
+        return found
+
+    monkeypatch.setattr(safety_checkins, "_people_to_tell", then_wait)
+    with ThreadPoolExecutor(2) as pool:
+        warning = pool.submit(turn, app, database, wall)
+        assert has_the_live.wait(WAIT_S)
+        cheering = pool.submit(cheer, app, bob, ada)
+        moved, sent = warning.result(WAIT_S), cheering.result(WAIT_S)
+    assert moved == 1 and sent.status_code == 201, sent.text
+    assert checkin(app, ada, share)["state"] == "alerted"
+    assert safety_pushes(expo, "bob") == ["safety_alert"]
 
 
 def held_after_taking_back(
@@ -588,7 +726,7 @@ def test_a_live_sent_in_chat_just_after_nobody_is_over(
     ada, bob = signed_up(client), other(client)
     follows(client, bob, ada)
     send = {"to": [public_id(client, bob)]}
-    share = out(client, wall, ada, "followers")
+    share = out(client, wall, ada, "followers", made_for_map=True)
     written = held_after_taking_back(monkeypatch, database)
     path = f"/me/live-shares/{share}/send"
     with ThreadPoolExecutor(2) as pool:
@@ -618,7 +756,7 @@ def test_a_live_put_on_the_map_while_nobody_is_saved_stays_off(
     with ThreadPoolExecutor(2) as pool:
         saving = pool.submit(chosen, client, ada, "nobody")
         assert written.wait(WAIT_S)
-        putting = pool.submit(put, client, ada, share)
+        putting = pool.submit(put, client, ada, share, made_for_map=True)
         assert saving.result(WAIT_S).status_code == 200
         refused = putting.result(WAIT_S)
     assert refused.status_code == 422 and code(refused) == "invalid_request"

@@ -405,8 +405,11 @@ def insert_share(
     planned live (TASK-468 part A2a) starts its share here too."""
     token = secrets.token_urlsafe(TOKEN_BYTES) if body.link else None
     pool = body.pool_length_m if body.activity == "swimming" else None
-    # One account's links change one at a time: the count is right.
-    conn.execute("SELECT 1 FROM users WHERE id = %s FOR UPDATE", (user_id,))
+    # One account's links change one at a time: the count is right. Not its
+    # key: a message that carries one of its shares (messages.py) holds the
+    # share and then writes who sends it, and neither would let the other
+    # end.
+    conn.execute("SELECT 1 FROM users WHERE id = %s FOR NO KEY UPDATE", (user_id,))
     made = conn.execute(
         "SELECT count(*) AS n FROM live_shares"
         " WHERE user_id = %s AND created_at > %s",

@@ -2194,9 +2194,10 @@ ADR-0456, `API.md` «La mappa Live»; numero del Coordinatore):
 
 - **`live_map_shares.made_for_map`** (`boolean NOT NULL`, default `false`):
   la live l'ha fatta l'app da sola, per la mappa. La scrive il primo
-  `PUT /me/live-shares/{id}/map`; la legge `PUT /me/live-map` con `nobody`,
-  che ferma solo quelle (`live_map._take_back`). `false` per le righe che ci
-  sono già: la mappa non le ferma mai.
+  `PUT /me/live-shares/{id}/map`, come dice l'app; la legge
+  `PUT /me/live-map` con `nobody`, che ferma solo quelle
+  (`live_map._take_back`). `false` se l'app non lo dice e per le righe che
+  ci sono già: la mappa non le ferma mai.
 - Il default è costante, quindi la tabella non si riscrive.
   `SET LOCAL lock_timeout = '5s'`, come la 0136.
 - L'API di prima scrive senza la colonna e prende `false`: tornare indietro

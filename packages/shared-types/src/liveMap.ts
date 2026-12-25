@@ -39,6 +39,15 @@ export interface LiveMapPref {
   adult_confirmed: boolean;
 }
 
+/** PUT /me/live-shares/{id}/map: fixtures/live-map-share-request.json. A
+ * live the person started goes without a body. */
+export interface LiveMapShareRequest {
+  /** The app has just made this live by itself, for the map: «Nobody»
+   * takes it back. Default false: the person's own, only taken off the
+   * map. */
+  made_for_map?: boolean;
+}
+
 /** Somebody active now. */
 export interface LiveMapDot {
   person: Person;

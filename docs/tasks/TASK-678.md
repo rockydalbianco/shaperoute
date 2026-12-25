@@ -1,6 +1,7 @@
 # TASK-678 — Il diario non resta più fermo a ieri
 
-**Stato**: In corso · #2507 aperta il 2026-12-23, controlli in corso
+**Stato**: Done · #2507 in main dal 2026-12-23, nell'OTA 49 (2026-12-25);
+resta la prova dell'utente sul telefono
 **Origine**: difetto D1 dello studio del 2026-12-23, messo in coda
 dall'utente («Sì, mettili in coda tutti e sei»). Numero e ordine del
 Coordinatore (fork 7): prima di TASK-694, dalla stessa sessione.
@@ -45,7 +46,8 @@ colazione finiva a ieri.
 - [x] Ora legale (notti di 23 e 25 ore), un fuso senza mezzanotte (Cile),
       atterraggio a est e a ovest: provati in un Node avviato nel fuso.
 - [x] Fuori dalla vista nessun timer.
-- [ ] CI verde, unita, OTA, prova dell'utente.
+- [x] CI verde, unita, OTA 49.
+- [ ] Prova dell'utente.
 
 ## File toccati
 
@@ -57,7 +59,7 @@ colazione finiva a ieri.
 - Il giorno scritto nel foglio «Aggiungi cibo» quando non è oggi: arriva con
   TASK-694 A2.
 
-## Prova dell'utente (dopo l'OTA)
+## Prova dell'utente (con l'OTA 49)
 
 1. La sera apri «Alimentazione» e lascia l'app lì, senza chiuderla.
 2. La mattina riaprila: in alto c'è «Oggi» e i pasti sono vuoti.
@@ -65,4 +67,6 @@ colazione finiva a ieri.
 
 ## Esito
 
-*(a fine task)*
+2026-12-23, #2507 (`e4a530f5`): a mezzanotte, e quando si torna all'app, il
+diario è sul giorno nuovo; la settimana di «Bilancio delle calorie» cambia di
+lunedì. Solo app, nessun testo nuovo.

@@ -29,6 +29,8 @@ dell'utente, una pubblicazione alla volta, dal Coordinatore (`AGENTI.md`).
 `tasks/TASK-600.md` e dice sì al Coordinatore.
 **TASK-622** (tramonto, chiuso): resta l'OTA col sì dell'utente, poi la
 prova in volo (`tasks/TASK-622.md`, «Esito»).
+**TASK-678** (chiuso, uscito con l'OTA 49): la sera l'utente lascia aperto
+il diario di «Nutrition» e la mattina lo trova su «Today» (`tasks/TASK-678.md`).
 **La prova generale sul telefono** fatta dall'utente il 2026-11-26
 sull'OTA 25: 18 controlli «ok», nessun «no»; chiusi 355, 417, 424, 431.
 Poi, lo stesso giorno, anche 466, 214 e 496 «ok». Restano da provare,
@@ -138,9 +140,9 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   mese, riepilogo solo numeri; testi approvati. Prossimo: A (promemoria,
   spenta) dopo 624 C. File: — · `tasks/TASK-674.md`
 - **TASK-694 — «Alimentazione» rifatta attorno al giorno** · ADR-0502; parte 0
-  aperta il 2026-12-23: direzione approvata dall'utente sulla bozza, testi della
-  parte A da approvare. Prossimo: TASK-678 (il diario fermo a ieri), poi A1 e
-  A2, spente. File: — · `tasks/TASK-694.md`
+  chiusa il 2026-12-25: direzione, testi e comportamenti della parte A approvati
+  dall'utente. In corso: A1 (il Diario nuovo, spento), poi A2 («Aggiungi cibo»).
+  File: `nutrition/NutritionPage.tsx` · `tasks/TASK-694.md`
 - **TASK-612 — «Who was there»: l'uscita di gruppo tiene le attività di chi
   è venuto** · ADR-0476; parte 0 (solo documenti) chiusa il 2026-12-16:
   D1–D5, testi e frase della privacy approvati. Prossimo: A (server,

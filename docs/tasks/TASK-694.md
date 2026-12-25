@@ -1,11 +1,13 @@
 # TASK-694 — «Alimentazione» rifatta attorno al giorno: diario, «Aggiungi cibo», porzioni, obiettivi
 
-**Stato**: Parte 0 aperta il 2026-12-23. La direzione è approvata
-dall'utente; i sette testi della parte A aspettano il suo sì. Nessun codice.
+**Stato**: Parte 0 chiusa il 2026-12-25: direzione, testi e comportamenti
+della parte A approvati dall'utente. In corso: A1, il Diario nuovo, spento.
 **Origine**: l'utente, 2026-12-23, con 11 foto di un'altra app: «prendi
 spunto da queste foto e migliora la ns sezione nutrizione e aggiungi in
 caso...». Vista la bozza, alla domanda «Ti va questa direzione, partendo da
-Diario e «Aggiungi cibo»?»: **«Sì, parti così»**.
+Diario e «Aggiungi cibo»?»: **«Sì, parti così»**. Il 2026-12-25, alla
+domanda «Approvi i sette testi e i quattro comportamenti per la pagina
+«Alimentazione» nuova, oppure vuoi cambiare qualcosa?»: **«Sì, approvo»**.
 **Fase**: 5 · **Filone**: Allenamento / Alimentazione
 **Branch**: `docs/TASK-694-part-0`, poi una PR per parte
 **ADR**: ADR-0502. Numeri dal Coordinatore (fork 7), 2026-12-23; nessuna
@@ -32,15 +34,15 @@ Andamento), disegnate per MuW:
 - tela dell'utente: https://claude.ai/artifact/HvdnH1ZUHwBaJ3XNPKamAu
 - copia: `out/nutrizione-bozza/bozza-alimentazione.png` (fuori dal repo)
 
-Il sì vale per la direzione e per l'ordine delle parti. Testi, foto,
-accensione, OTA e build si chiedono uno per uno.
+I due sì valgono per la direzione, l'ordine delle parti, i sette testi e i
+quattro comportamenti. Foto, accensione, OTA e build si chiedono uno per uno.
 
 ## Le parti
 
 | Parte | Cosa | Quando |
 |---|---|---|
-| 678 | Il diario resta fermo a ieri dopo mezzanotte: PR a sé, #2507 | prima di A |
-| A1 | Il Diario nuovo, spento | dopo i testi e 678 |
+| 678 | Il diario resta fermo a ieri dopo mezzanotte: PR a sé, #2507 | fatta, nell'OTA 49 |
+| A1 | Il Diario nuovo, spento | in corso |
 | A2 | «Aggiungi cibo» nuovo, stesso interruttore, spento | dopo A1 |
 | A3 | Foto dal simulatore → sì dell'utente → accensione → OTA | dopo A2 |
 | B | Porzioni di casa (uovo, fetta, cucchiaio) e «I miei pasti» | parte 0 sua |
@@ -94,7 +96,7 @@ Il Diario (A1):
     «Aggiungi al diario»); il nome apre la ricetta.
 
 I punti 2 (senza obiettivo), 7, 11 e 12 non erano disegnati nella bozza:
-sono la proposta che si approva insieme ai testi.
+l'utente li ha approvati insieme ai testi il 2026-12-25.
 
 ## Dove finisce quello che c'è già
 
@@ -114,7 +116,7 @@ sono la proposta che si approva insieme ai testi.
 | «Send to my dietitian» (648, spento), «How we calculate», «How it works» | in fondo alla pagina, come adesso |
 | Il foglio «Add food» di «Il mio piano» e delle ricette | resta quello di oggi |
 
-## Testi della parte A (aspettano il sì dell'utente)
+## Testi della parte A (approvati dall'utente, 2026-12-25)
 
 Tutto il resto riusa parole già approvate e già tradotte.
 
@@ -199,9 +201,9 @@ L'elenco esatto di ogni PR va al Coordinatore prima del codice.
 
 ## Dove si riparte
 
-Parte 0 aperta sul ramo `docs/TASK-694-part-0`, senza PR. Manca il sì
-dell'utente ai sette testi e ai punti 2, 7, 11 e 12. Poi 678, poi A1 in un
-contesto nuovo.
+Parte 0 chiusa sul ramo `docs/TASK-694-part-0`, senza PR. A1 dal ramo
+`feat/TASK-694-a1-diary`, poi A2. Chi riprende legge «Come funziona la parte
+A», «Dove finisce quello che c'è già» e i paletti.
 
 ## Esito
 

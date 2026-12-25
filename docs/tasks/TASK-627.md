@@ -175,11 +175,13 @@ TypeScript puro, nessuno li importa.
 
 ### Parte A2 — la schermata di prova nuova (2026-12-25)
 
-Ramo `feat/TASK-627-a2-trial-screen` (c109c576, per ora solo in locale,
-sopra il ramo di C2a): solo file nuovi in
+**Bozza #2555**, ramo `feat/TASK-627-a2-trial-screen` (c109c576, sopra il
+ramo di C2a: finché #2554 non è in `main` il suo diff mostra anche i 32
+file di `sports/`): solo file nuovi in
 `apps/mobile/src/headphoneMotion/trial/`, importati da nessuno finché non
-si cambia l'aggancio. Si apre come PR da `main` quando C2a è in `main`
-(usa `quality.ts`, `mount.ts`, `metricsOf`, `motionCsvText`). Rifatta
+si cambia l'aggancio. Diventa «pronta» quando C2a è in `main` e il diff
+resta ai soli 15 file di `trial/` (usa `quality.ts`, `mount.ts`,
+`metricsOf`, `motionCsvText`). Rifatta
 perché la schermata della bozza #2378 ha tre difetti che falsano la prova:
 
 1. **non tiene acceso lo schermo**: il telefono si blocca, iOS ferma l'app
@@ -353,7 +355,9 @@ non è stata toccata (resta a 1641344b). Controlli locali verdi su
 c109c576 (jest vero: 30 file, 176 prove, guardie comprese; tipi dei file
 AirPods; eslint; prettier). In ordine: (1) **PR #2554** di C2a, «pronta»
 mandata al Coordinatore, unione al verde; (2) quando C2a è in `main`,
-unire `main` nel ramo di A2 e aprire la sua PR; (3)
+controllare che la bozza #2555 mostri solo i 15 file di `trial/`,
+toglierla da bozza e mandare «#2555 pronta» (senza spingerci sopra: la CI
+è già passata su quel commit); (3)
 all'ok del Coordinatore le due righe di aggancio sul ramo della bozza;
 (4) aggiornamento «preview» col sì dell'utente; (5) le registrazioni, poi
 C2 (taratura), «Cosa dice la prova» e la domanda su cosa costruire.

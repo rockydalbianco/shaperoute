@@ -1542,8 +1542,9 @@ vale per uno sport di cui il server non ha il nome.
     dire all'utente con le foto.
   - Provato con un corridore leggero senza tipi (25 file) e con 21 errori
     messi apposta, tutti presi; jest, tipi e lint sono della CI. **Mancano**
-    le foto dell'elenco, nello stesso giro di «Invite», e VoiceOver su un
-    telefono vero: dalla riga deve passare al nome nella scheda.
+    le foto dell'elenco, in un turno solo con quelle di «Invite», **dopo il
+    passo 55** (Coordinatore, 2026-12-25), e VoiceOver su un telefono vero:
+    punto 11 della prova sul telefono, qui sotto.
 
 - 2026-12-25: **la mappa accesa solo nell'app di prova** (deciso col
   Coordinatore): `LIVE_MAP_ON = isPreview()` sta **dentro #2501** (db70ecb8,
@@ -1596,6 +1597,16 @@ vale per uno sport di cui il server non ha il nome.
      e a fine attività ha «Ringrazia»; «Invita», e la scheda arriva in chat.
   9. Solo dopo il passo server 55: «Nessuno» a metà attività toglie il punto
      e la live dal Feed del secondo account; la registrazione va avanti.
+  10. «1 dal vivo ora», in alto, si tocca: si apre l'elenco, prima chi segui.
+      Toccata una riga, la mappa si sposta e si apre la scheda.
+  11. **Con VoiceOver, da guardare con Luca** (chiesto dal Coordinatore il
+      2026-12-25; dal simulatore non si può; 3 minuti, con qualcuno fuori).
+      «Ehi Siri, attiva VoiceOver». Sulla pillola si sente «1 dal vivo ora»,
+      pulsante; due tocchi e si apre l'elenco. Scorrendo verso destra si
+      arriva alla riga: nome, sport, distanza, «Tempo» e il tempo. Due tocchi
+      sulla riga: si deve sentire **subito il nome**, dalla scheda appena
+      aperta. Se si sente altro, il salto al nome non funziona ed è da
+      correggere. Poi «Ehi Siri, disattiva VoiceOver».
 
 - 2026-12-25: **etichette degli store, rilette sulle pagine ufficiali**
   (Google, «Data safety»: support.google.com/googleplay/android-developer/answer/10787469;

@@ -12,15 +12,16 @@ import { StyleSheet, type ViewStyle } from "react-native";
 import { FollowsContext, type FollowsDoor } from "../social/followsDoor";
 import { color, glass, MIN_TAP_SIZE, radius } from "../theme/tokens";
 import { useGlassMode } from "../ui/useGlassMode";
+import { isPreview } from "../updates/channel";
 import { RestPanel } from "./RestPanel";
 import { chooseExercise, newWorkout, pauseWorkout, type Workout } from "./workout";
 import { WorkoutScreen } from "./WorkoutScreen";
 
-// The real switch, on the copy of the app each channel is.
-const mockCopy = { channel: "preview" as string | null };
+// The real switch, on the copy of the app each channel is. Other switches
+// ask it while they load, before a test has chosen: not the preview.
 jest.mock("../updates/channel", () => ({
   ...jest.requireActual("../updates/channel"),
-  isPreview: () => mockCopy.channel === "preview",
+  isPreview: jest.fn(() => false),
 }));
 jest.mock("../ui/useGlassMode", () => ({
   ...jest.requireActual("../ui/useGlassMode"),
@@ -50,8 +51,14 @@ const NOW = 1_800_000_000_000;
 /** The light from above, which only the lit glass has. */
 const LIGHT = expect.objectContaining({ inset: true, color: glass.rimTop });
 
+function onChannel(channel: string | null): void {
+  const { isPreview: real } =
+    jest.requireActual<typeof import("../updates/channel")>("../updates/channel");
+  jest.mocked(isPreview).mockReturnValue(real(channel));
+}
+
 beforeEach(() => {
-  mockCopy.channel = "preview";
+  onChannel("preview");
   jest.mocked(useGlassMode).mockReturnValue("glass");
 });
 
@@ -174,7 +181,7 @@ test("in a rest «Skip» stands between the two steps, all of glass", async () =
 test.each(["production", null])(
   "on channel %s the workout is as it was",
   async (one) => {
-    mockCopy.channel = one;
+    onChannel(one);
     await show();
     expect(screen.queryByTestId("gym-dock")).toBeNull();
     expect(
@@ -191,7 +198,7 @@ test.each(["production", null])(
 );
 
 test.each(["production", null])("on channel %s a rest is as it was", async (one) => {
-  mockCopy.channel = one;
+  onChannel(one);
   await showRest();
   const order = screen
     .getAllByRole("button")

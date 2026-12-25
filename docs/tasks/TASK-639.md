@@ -1,8 +1,8 @@
 # TASK-639 — «My takeoffs»: i decolli preferiti in cima alla mappa (parapendio)
 
-**Stato**: In corso · parte 0 chiusa il 2026-12-22; A in `main` (#2414,
-spenta); B «pronta» (#2451, spenta); resta C (foto al simulatore, sì
-dell'utente, accensione)
+**Stato**: In corso · parte 0 chiusa il 2026-12-22; A (#2414) e B (#2451)
+in `main`, spente; resta C (prova dell'utente nell'app di prova, poi il suo
+sì per l'accensione pubblica)
 **Fase**: 5 · **Branch**: `docs/TASK-639-part-0` (parte 0, senza PR: lo
 unisce il Coordinatore nel lotto dei documenti), poi
 `feat/TASK-639-<parte>-…` per ogni parte
@@ -182,9 +182,15 @@ test toccati, `tsc` e le guardie dei testi; la suite intera in CI.
   tocco prima che la mappa sia pronta la porta lì appena lo è, non
   all'ultimo punto del telefono. Chiave «My takeoffs» dopo
   `// end of TASK-629` (posto fisso dato dal Coordinatore).
-- **C**: foto al simulatore (stella, riga del limite, fila, decollo tolto)
-  al turno del Coordinatore, poi il sì dell'utente, la PR
-  `MY_TAKEOFFS_ON = true` e l'OTA dal Coordinatore.
+- **B**, esito: in `main` il 2026-12-23. La CI ha chiesto anche la riga
+  nella lista degli scorrimenti orizzontali (`tabs/TabSwipeOwners.test.ts`,
+  file aggiunto alla lista col via del Coordinatore).
+- **C** (deciso dal Coordinatore il 2026-12-25): niente foto al simulatore.
+  «My takeoffs» si accende solo nell'app di prova dei tester
+  (`MY_TAKEOFFS_ON = isPreview()`, PR #2525 della sessione «Chiudere
+  task», insieme ad altre funzioni finite) e l'utente lo giudica sul
+  telefono. L'accensione per tutti (`true`) resta al suo sì; poi l'OTA dal
+  Coordinatore.
 
 ## Criteri di accettazione
 

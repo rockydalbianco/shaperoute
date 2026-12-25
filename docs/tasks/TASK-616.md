@@ -1,9 +1,9 @@
 # TASK-616 — Il meteo dell'uscita di gruppo
 
-**Stato**: In corso · parte 0 (solo documenti) chiusa il 2026-12-17: D1–D6,
-testi e frase della privacy approvati dall'utente; prossimo: la parte A
-(server) = #2360 in `main` (4c51ad6f, 2026-12-21); prossimo: passo del server
-(53 o il dopo) col sì dell'utente, poi B dopo 610 B2 e 612 B
+**Stato**: In corso · 0 chiusa (2026-12-17), A in `main` (#2360) e sul
+server (passo 53); **B = #2551** (app, accesa solo nella preview), pronta a
+CI verde; poi N1–N5 lato server (bozza, per il passo 55), P al turno privacy,
+C (accensione) col sì dell'utente
 **Fase**: 5 · **Branch**: `docs/TASK-616-part-0` (spinto senza PR, nel lotto
 del Coordinatore)
 **ADR**: ADR-0477 (accettata il 2026-12-17) · numero dal Coordinatore (fork 7)
@@ -259,26 +259,46 @@ Riga dei crediti («Services of others»), allargata:
 - **D6** (2026-12-17): «Sì, approvo» — i testi 1–7 della tabella, nelle
   cinque lingue.
 
-## Dove si riparte (2026-12-21, sessione chiusa)
+## Dove si riparte (2026-12-25)
 
-- **A** in `main`: #2360, merge 4c51ad6f (head 33ada898). Sul server col
-  passo 53 o il successivo (Coordinatore, sì dell'utente).
-- **B — app, spenta**: parte quando **610 B2 e 612 B** sono in `main`
-  (tutte e due toccano `GroupRunPage.tsx`), col via del Coordinatore.
-  Branch nuovo da `origin/main`. Dentro B:
-  - `outingWeatherApi.ts`, `OutingWeather.tsx`, `outingWeatherOn.ts`
-    (`OUTING_WEATHER_ON = false`) in `apps/mobile/src/groupRuns/weather/`,
-    la riga in `GroupRunPage.tsx`, la fixture `outing-weather.json`, le
-    traduzioni (testi 1–7 approvati, D6);
-  - la riga «The forecast shows from 48 hours before.» quando mancano più
-    di 48 ore (D2), la fonte sulla scheda (D3), unità come il meteo dei post;
-  - lato server, nella stessa B o in una PR piccola: N5 (oltre 6 ore da
-    `updated_at` una risposta vecchia dà `weather: null`), N1 (pausa ~60 s
-    per luogo dopo un errore di MET, rispetto di 429/503), N2, N3, N4.
-- **P — privacy**: frase e riga dei crediti approvate (D5), al turno
-  privacy del Coordinatore (coda: … → 552 J → 616).
+- **A** in `main`: #2360, merge 4c51ad6f; online col passo 53.
+- **B — app** = #2551 (branch `feat/TASK-616-b-outing-weather`), lista dei
+  file approvata dal Coordinatore (fork 7) il 2026-12-25:
+  - nuovi `apps/mobile/src/groupRuns/weather/{outingWeatherApi.ts,
+    OutingWeather.tsx, outingWeatherOn.ts}` + test,
+    `groupRuns/GroupRunPageWeather.test.tsx`;
+  - nuovi `packages/shared-types/src/outingWeather.ts`,
+    `fixtures/outing-weather.json`, `test/outingWeather.test.ts`; una riga in
+    `src/index.ts`;
+  - nuovo `services/api/tests/test_outing_weather_fixture.py` (la fixture è il
+    corpo dell'API);
+  - `GroupRunPage.tsx` (import + la scheda sotto i km, prima delle note),
+    `updates/previewOnly.test.ts` (una voce), i18n it/de/fr/es dopo
+    `// end of TASK-628` (testi 1–7 di D6).
+  - `GroupRunPage.tsx` lo tocca anche #2501 (592 E4b): il secondo che arriva
+    unisce `main`.
+- **Interruttore**: `OUTING_WEATHER_ON = isPreview()` (il posto di
+  `OUTING_WEATHER_ON = false` del piano): acceso solo nell'app di prova, per
+  le foto e la prova sul telefono; spento altrove, la pagina è come prima e
+  non chiede niente.
+- **Seguito server** (N1–N5): una PR piccola in bozza dopo B, per il passo 55,
+  senza migrazioni; la lista dei file va prima al Coordinatore.
+- **P — privacy**: frase e riga dei crediti approvate (D5), al turno privacy
+  del Coordinatore.
 - **C — accensione**: dopo le foto dal simulatore e la prova sul telefono,
   col sì dell'utente; poi OTA.
+
+### Scelte dell'agente nella parte B (su delega dell'utente)
+
+- N5 anche nell'app: una previsione vecchia (`stale`) fatta da MET Norway più
+  di 6 ore prima, o senza `updated_at`, non si mostra, già prima che il
+  server dia `null` (seguito N5).
+- «Forecast for {time}» scrive l'ora di MET Norway (`at`), non l'ora
+  d'incontro: è l'ora di cui sono i numeri.
+- L'app richiede al ritorno in primo piano (`AppState` «active»), mai a
+  intervalli; un errore o un 404 non mostrano niente.
+- Nella voce di VoiceOver (testo 7) «rain» è «0 mm» (o «0 in») quando non
+  piove; senza vento o pioggia la voce elenca solo le righe che ci sono.
 
 ## Note della rilettura di #2360 (Coordinatore, 2026-12-18; non bloccano)
 

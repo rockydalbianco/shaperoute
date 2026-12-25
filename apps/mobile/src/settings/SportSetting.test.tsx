@@ -110,8 +110,9 @@ test("a sport not ready says «Soon» in the panel and takes no tap", async () =
   await fireEvent.press(row("Run"));
   expect(screen.getAllByRole("radio")).toHaveLength(1);
   expect(screen.getByLabelText("Bike, coming soon")).toBeOnTheScreen();
-  // And the six field sports (TASK-552 B1) and the e-bike (TASK-605 A2).
-  expect(screen.getAllByText("Soon")).toHaveLength(29);
+  // And the six field sports (TASK-552 B1), the e-bike (TASK-605 A2) and
+  // pilates (TASK-676 B).
+  expect(screen.getAllByText("Soon")).toHaveLength(30);
   await fireEvent.press(screen.getByLabelText("Bike, coming soon"));
   expect(saveSport).not.toHaveBeenCalled();
   expect(screen.getByTestId("sport-panel")).toBeOnTheScreen();

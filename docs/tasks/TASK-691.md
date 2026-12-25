@@ -455,6 +455,23 @@ righe di privacy.
    log»: in un'app di sport si legge come crescita dei muscoli.
    L'utente: **«Sì, questo nome»** (2026-12-25).
 
+13. **Il parere professionale** (C3) — proposta: una sola richiesta
+   scritta, preparata qui e mandata dall'utente allo stesso consulente
+   a cui manda quella del ciclo (TASK-673, scelta 11), con due domande
+   principali: se il registro senza curve è un diario e non un
+   dispositivo medico; a quali condizioni si possono mostrare le
+   curve come nella scelta 7. Aspettano la risposta solo le curve; la
+   prima versione no (non ha contenuti di salute: solo la frase che
+   manda dal pediatra). Se la risposta sul diario fosse contraria, ci
+   si ferma prima dell'accensione, che è comunque dopo la 1.3.0. I
+   testi che spiegano le curve li rilegge un pediatra scelto
+   dall'utente, quando toccherà alle curve. Detto all'utente: che la
+   prima versione sia un diario è una lettura nostra, non un fatto
+   confermato. L'utente: **«Sì, preparala»** (2026-12-25).
+   La bozza è in `out/TASK-691/richiesta-parere-crescita.md`
+   (cartella principale, fuori da git): sei domande, le stesse forme
+   di quella del ciclo. Nessun messaggio parte da qui.
+
    *(Nota alla scelta 1.)*
    **Richiesta di permesso all'OMS**: bozza in inglese in
    `out/TASK-691/richiesta-permesso-oms.md` (cartella fuori da git,
@@ -497,14 +514,12 @@ Scelta 11 (2026-12-25): parla al genitore, stesso aspetto di MuW,
 negli store una riga sola e nessuna immagine di bambini, nessuna
 pubblicità nelle schermate del registro. Scelta 12 (2026-12-25): il
 nome è «My children's growth» (cinque lingue nella risposta 12).
-Prossima domanda, **13**: il parere professionale. Proposta pronta:
-una sola richiesta scritta, preparata qui e mandata dall'utente allo
-stesso consulente a cui manda quella del ciclo (TASK-673, scelta
-11), con due domande — confermare che il registro senza curve è un
-diario e non un dispositivo medico; a quali condizioni si possono
-mostrare le curve come deciso nella scelta 7. La prima versione non
-aspetta la risposta (non ha contenuti di salute: solo la frase che
-manda dal pediatra), le curve sì; se la risposta sul diario fosse
-contraria, ci si ferma prima dell'accensione, che è comunque dopo la
-1.3.0. I testi che spiegano le curve li rilegge un pediatra scelto
-dall'utente, quando toccherà alle curve. Poi 14.
+Scelta 13 (2026-12-25): una sola richiesta di parere, pronta in
+`out/TASK-691/richiesta-parere-crescita.md`, la manda l'utente; la
+prima versione non aspetta, le curve sì. Prossima domanda, **14**:
+l'ordine rispetto alla gravidanza (TASK-686). Proposta pronta: resta
+l'ordine già scelto il 2026-12-22 per TASK-673 (ciclo, gravidanza,
+bambino); ma se la gravidanza resta ferma ad aspettare i suoi pareri,
+il registro del bambino passa avanti, perché la sua prima versione
+non aspetta nessun parere. Poi il bozzetto, i testi in cinque lingue
+e le righe di privacy.

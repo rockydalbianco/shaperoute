@@ -376,34 +376,36 @@ stessi file; le due rotazioni della spalla restano di TASK-634.
 
 ## Dove si riparte
 
-**Stato al 2026-12-25 (sessione archiviata; si riparte da qui in una
-sessione nuova, quando il Coordinatore scrive il turno).** Tutto spento.
+**Stato al 2026-12-25, sera.** Tutto spento, anche nell'app di prova.
+Si aspetta il passo 54 sul server (sì dell'utente nella sessione del
+Coordinatore).
 
 | Pezzo | PR / ramo | Testa | Stato |
 |---|---|---|---|
-| A palestra (rotazioni) | #2403 | 81a7ee72 | CI verde, «pronta»; entra subito prima del passo 54 |
+| A palestra (rotazioni) | #2403 | la tiene allineata il Coordinatore | la unisce lui subito prima del passo 54 |
 | B sezione | #2407 | in main | spenta |
-| C server | #2421 (bozza) | bf8c565a | CI verde; in conflitto con main: **non unire main fino a «tocca a te»** |
-| D post nell'app | #2490 (bozza) | 39d8edd0 | CI verde; sopra #2421 |
+| C server | #2421 | in main (a0b37dd3) | va sul server col passo 54 (migrazione 0131) |
+| D post nell'app | #2490 (bozza) | 19b08966 | CI verde, senza conflitti; «Share» nascosto sul post |
 | Privacy P4 | #2494 | in main | sul sito alla prossima copia del Coordinatore |
-| E accensione | #2495 (bozza) | 4017cbfc | CI verde; ultima della catena, cinque caselle nel corpo |
-| Copia per le foto | `local/TASK-634-shots` (solo locale, mai spinta) | 6a75c5d5 | worktree `/Volumes/T9/Progetti/tmp/task634/shots` = #2495 + #2403 |
+| E accensione | #2495 (bozza) | 5cc786e1 | CI verde, senza conflitti; ultima della catena, contiene #2490 |
+| Copia per le foto | `local/TASK-634-shots` (solo locale, mai spinta) | 6a75c5d5 | vecchia: prima delle foto si rifà da #2495 + #2403 |
+
+**Scelta dell'utente (2026-12-25): «Dopo il passo 54»** — «Prevenzione» si
+accende nell'app di prova solo dopo il passo 54, così prova tutto insieme,
+post compreso. Scartato: accenderla subito con «Post to Feed» nascosto.
+**Perché**: prima del passo il server risponde 404 (`http_error`) a
+`PUT /me/prevention-posts/{key}`; `worthAgain` non lo ritenta, quindi il
+post resta sul telefono segnato `refused`: non arriva nemmeno dopo il
+passo, e nessun avviso lo dice. Non è il sì all'accensione per tutti né a
+un OTA.
 
 Passi che restano, nell'ordine:
-1. **«tocca a te» per #2421 e #2403** (subito prima del passo 54): un merge
-   di main in #2421 — conflitto atteso in
-   `apps/mobile/src/api/fixtureContract.test.ts` («my-prevention-post»
-   resta nell'elenco in #2421; #2468 ha aggiunto tre nomi allo stesso
-   elenco) e forse `tests/test_reads.py` — prove toccate, «#2421 pronta
-   <sha>». Passo 54 sul server (migrazione 0131) = sì dell'utente nella
-   sessione del Coordinatore. Poi i documenti di C (`API.md`,
-   `DATABASE.md`, precisazione ad ADR-0481).
-2. **#2490 dopo «#2421 in main»**: un merge di main; in quel merge
-   nascondere «Share» sul post di «Prevenzione» in
-   `feed/PostActions.tsx`, **in base alla sorgente del post**, con la sua
-   prova (file approvato dal Coordinatore; la bozza #2347 tocca lo stesso
-   file e unirà lei dopo). In #2421 `my-prevention-post` è in
-   `NOT_READ_BY_THE_APP`, in #2490 ne esce. Poi «#2490 pronta <sha>».
+1. **Passo 54 sul server** (Coordinatore, sì dell'utente). Poi i documenti
+   di C (`API.md`, `DATABASE.md`, precisazione ad ADR-0481).
+2. **App di prova, dopo il passo 54 e al messaggio del Coordinatore**: in
+   #2490 `PREVENTION_ON = isPreview()` (`updates/channel.ts`) e la sua riga
+   in `updates/previewOnly.test.ts`; un merge di main se serve; «#2490
+   pronta <sha>». Per tutti resta spenta.
 3. **«simulatore tuo»** (in coda dopo 676 P, golf e 690 A): foto sulla
    copia locale, con l'API propria sulla propria porta — routine intera
    («Routine done» con l'interruttore), routine con uno «Skip» (nessuna

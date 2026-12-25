@@ -761,8 +761,51 @@ lasciando le righe d'indice.
 - ADR-0397, precisazione 17 (TASK-674) — Le misure del corpo una volta al mese: notifica locale il 1° del mese alle 9 (spenta finché l'utente non la accende, testo senza numeri né parole sul corpo) e scheda nel diario; nel modulo il peso scrive la pesata del giorno e l'altezza è quella del profilo (una sola fonte); tabella per mese e riepilogo per periodo calcolati sul telefono, solo numeri, nessun indice; in gravidanza (TASK-673) richiami e analisi fermi; cambia la scelta 2 della precisazione 12; interruttore spento · 2026-12-23 · Attiva
 - ADR-0491 — «My cycle» (TASK-673, parte A): il ciclo solo sul telefono, per account, in file `ownedFile` esclusi dal backup con un pezzo nativo; riga nelle Impostazioni spenta per tutti, nessuna domanda sul sesso; stime da regole fisse in funzioni pure (media degli ultimi 6 cicli, ovulazione = prossimo ciclo − 14 giorni, giorni fertili = 5 giorni prima e quel giorno); `CYCLE_ON` e `FERTILE_DAYS_ON` separati, la fascia spenta fino al parere sui dispositivi medici; sintomi di oggi in «Ready today?», la fase mai nel verdetto; promemoria locale che non nomina il ciclo; Apple Salute in sola lettura e blocco con `expo-local-authentication`, con la build nativa dopo la 1.3.0; nessun server, nessuna migrazione · 2026-12-23 · Accettata
 - ADR-0491, precisazione A1 — Il registro del ciclo e le stime (TASK-673 A1): cartella `phone-only/` con nomi che non dicono cosa contengono, niente letto o scritto senza account, giorni contati sul solo calendario, soglia dei 9 giorni da FIGO, fasi stimate solo con un'ovulazione stimata, cancellazione guardata sul disco · 2026-12-23 · Attiva
+- ADR-0492 — Pilates come sport a sé (TASK-676): tappetino, anello, palla, elastico e reformer; 27 esercizi e 10 sessioni definiti nell'app; una sessione è una sessione di stretching con attività `pilates` (stessa tabella ed endpoint, solo i vincoli da allargare); ripetizioni al ritmo della figura; figure a tinte piatte con la schiena in più tratti, in sole viste, da provare per prima · 2026-12-23 · Accettata
 
 ## Voci nuove
+
+## ADR-0492 — Pilates come sport a sé, con attrezzi, sulla strada delle sessioni di stretching
+
+**Stato**: Accettata · 2026-12-23 · TASK-676. Numero dal Coordinatore
+(fork 7). Scelte di prodotto dell'utente 1–13 e testi nelle cinque lingue
+approvati il 2026-12-23 (`tasks/TASK-676.md`); il resto deciso dall'agente
+su delega dell'utente.
+
+**Contesto**: l'utente vuole il pilates come sport completo, non solo
+importato da Apple Salute. Lo yoga (ADR-0426) è già uno sport a sé sopra il
+motore dello stretching, salvato nella stessa tabella. Il pilates però è
+fatto di movimenti ripetuti e di una schiena che si arrotola, e la figura
+di oggi ha il busto rigido.
+
+**Decisione**:
+- **Voce a sé nel menu sport**, con tappetino, anello, palla piccola,
+  elastico e reformer. Chi usa l'app dice quali attrezzi ha e vede solo le
+  sessioni che può fare.
+- **Esercizi e sessioni sono dati dell'app**: 27 esercizi, 10 sessioni.
+- **Il salvataggio riusa quello dello stretching**: attività `pilates` in
+  `PUT /me/stretch-sessions/{key}`, nessuna tabella e nessun endpoint
+  nuovi; una migrazione allarga i vincoli delle attività. Le app che non
+  dichiarano `pilates` in `X-MuW-Reads` non la ricevono.
+- **Lo schermo è suo**: ripetizioni e respiro al centro, partenza con un
+  tocco. Le ripetizioni seguono il ritmo della figura: l'app non vede i
+  movimenti e lo dice.
+- **La figura**: tinte piatte, corpo con volume, schiena in più tratti,
+  giallo dove lavora, con le sole viste (ADR-0147) e nessuna dipendenza
+  nuova. Si prova per prima su iPhone e su un Android lento; se non basta
+  si torna dal Coordinatore. Lo stesso disegno passa poi a stretching,
+  yoga, palestra e Prevenzione con TASK-677 (ADR-0493).
+- **Spento di default**; si accende col sì dell'utente, dopo il controllo di
+  un insegnante di pilates. Nessuna promessa su dolore, postura o cura.
+
+**Alternative scartate**: solo l'importazione da Apple Salute; solo il
+tappetino; figure con luci, ambiente e muscoli disegnati (provate in uno
+schizzo, l'utente ha preferito quelle semplici); tabella propria per le
+sessioni; corsi a giorni e sessioni composte da sé nella prima versione.
+
+**Conseguenze**: un passo sul server prima dell'accensione; 27 figure da
+disegnare, di cui 6 sul reformer; l'orologio non offre il pilates
+all'inizio, come yoga e stretching.
 
 ## ADR-0485 — Il rinnovo «nero e giallo»: il giallo è il colore dell'app, non solo del percorso
 

@@ -2074,7 +2074,7 @@ tennis paddle», e per calcio, calcetto e basket «No, anche quelli».
   bene»). Prova sul telefono superata, con l'app di prova da 1641344b:
   «Provati, accendi», detto nella sessione del Coordinatore.
 - **PR**: punti #2469 e N1 #2476 in main; N2 #2480 e N3 #2483 in main;
-  accensione (`COURT_PLAY_ON`) #2485, armata dal Coordinatore dopo quel sì. I passi della prova: `out/task-552-n/prova-telefono.md`.
+  accensione (`COURT_PLAY_ON`) #2485 in main dopo quel sì. I passi della prova: `out/task-552-n/prova-telefono.md`.
 - **Punteggio dal vivo** (`match/play/liveScore.ts`): i punti toccati restano
   sul telefono e riempiono il risultato alla fine, che si può correggere. Il
   mio gol o canestro alza «Noi» una volta sola. Al server va quello di prima.
@@ -2090,7 +2090,11 @@ tennis paddle», e per calcio, calcetto e basket «No, anche quelli».
   basso va fatta scorrere.
 - Basket in parità dopo il 4° quarto: i punti restano aperti fino a Stop, e
   un supplementare conta nel 4° quarto; il pareggio si può tenere.
-- **Resta**: #2485 in main e l'OTA 49, che chiede un sì a parte.
+- **OTA 49** pubblicato il 2026-12-25 (03:45Z, da d62ca915): le schermate dei
+  cinque sport sono accese per tutti.
+- **Resta**: il controllo dei set sul telefono dell'utente (padel fermato sul
+  6-4 2-1 → «1–0 · Vinta»; 6-4 3-6 2-1 → «1–1 · Pareggio», salvati senza
+  errori).
 - **Orologio**: il suo tasto dà ancora un game intero. Prima di accendere
   `WATCH_MATCH_ON` va deciso se al polso si segna punto per punto; la 1.3.0
   esce con quello spento.

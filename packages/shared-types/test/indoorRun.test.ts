@@ -22,10 +22,14 @@ test("the example is a request of the contract, in its limits", () => {
   const activity = INDOOR_RUN_SPORTS.find((sport) => sport === run.activity);
   assert.equal(activity, "running");
   const request: IndoorRunRequest = { ...run, activity };
-  const seconds =
-    (Date.parse(request.ended_at) - Date.parse(request.started_at)) / 1000;
-  assert.ok(seconds > 0 && seconds <= INDOOR_RUN_MAX_S);
+  const whole = (Date.parse(request.ended_at) - Date.parse(request.started_at)) / 1000;
+  assert.ok(whole > 0 && whole <= INDOOR_RUN_MAX_S);
+  // Its pauses are left out of its time, and leave some of it.
+  const paused = request.paused_s ?? 0;
+  assert.ok(Number.isInteger(paused) && paused > 0 && paused < whole);
+  const seconds = whole - paused;
   const metres = request.distance_m ?? 0;
+  assert.ok(Number.isInteger(metres));
   assert.ok(metres >= 0 && metres <= INDOOR_RUN_MAX_M);
   assert.ok(metres <= INDOOR_RUN_MAX_SPEED_M_S[request.activity] * seconds);
   const { heart_avg_bpm: avg, heart_max_bpm: max } = request;

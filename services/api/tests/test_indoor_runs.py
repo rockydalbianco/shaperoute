@@ -95,7 +95,7 @@ def test_the_example_is_a_request() -> None:
     assert (body.activity, body.distance_m, body.duration_s()) == (
         "running",
         8200,
-        2700,
+        2400,
     )
     assert (body.heart_avg_bpm, body.heart_max_bpm, body.heart_shown) == (
         151,
@@ -118,6 +118,12 @@ def test_its_sports_are_the_ones_the_header_hides() -> None:
         {"ended_at": "2026-11-05T16:59:00Z"},
         {"ended_at": "2026-11-06T17:00:01Z"},
         {"distance_m": -1},
+        # Whole metres: the app rounds what Health has.
+        {"distance_m": 8200.5},
+        # Its pauses are whole seconds, and leave a second of it at least.
+        {"paused_s": -1},
+        {"paused_s": 2700},
+        {"paused_s": 12.5},
         {"distance_m": 1_000_001},
         # A sport that has its own way without a track, or none.
         {"activity": "gym"},
@@ -152,7 +158,7 @@ def test_it_is_saved_once_without_a_track_as_imported(
         "id": INDOOR_KEY,
         "activity": "running",
         "started_at": "2026-11-05T17:00:00Z",
-        "duration_s": 2700,
+        "duration_s": 2400,
         "distance_m": 8200,
         "heart_avg_bpm": 151,
         "heart_max_bpm": 176,
@@ -173,6 +179,57 @@ def test_it_is_saved_once_without_a_track_as_imported(
             row = conn.execute(f"SELECT count(*) AS n FROM {table}").fetchone()
             assert row is not None
             assert row["n"] == 0, table
+
+
+def test_its_time_is_without_its_pauses(
+    client: TestClient,  # noqa: F811
+) -> None:
+    # Forty-five minutes on the treadmill, five of them standing: forty of
+    # running, as a run MuW records counts its own.
+    me = signed_up(client)
+    assert kept(client, me)["duration_s"] == 45 * 60 - 300
+    whole = IndoorRunRequestBody.model_validate(indoor(paused_s=0))
+    assert whole.duration_s() == 45 * 60
+    left_out = {k: v for k, v in indoor().items() if k != "paused_s"}
+    assert IndoorRunRequestBody.model_validate(left_out).duration_s() == 45 * 60
+    # All but a second of it paused is still a workout.
+    assert IndoorRunRequestBody.model_validate(indoor(paused_s=2699)).duration_s() == 1
+
+
+def test_saved_again_show_heart_rate_can_only_be_turned_off(
+    client: TestClient,  # noqa: F811
+) -> None:
+    # The first save went and the post did not: the form is sent again.
+    me, reader = signed_up(client), other(client)
+    path = f"/me/indoor-runs/{INDOOR_KEY}"
+    first = kept(client, me)
+    assert first["heart_shown"] is True
+    off = client.put(path, json=indoor(heart_shown=False, distance_m=5000), headers=me)
+    assert off.status_code == 200, off.text
+    # That column alone: the metres stay the ones saved.
+    assert off.json() == {**first, "heart_shown": False}
+    assert client.get(path, headers=me).json() == off.json()
+    # Never back on by a save: who hid it would show it by sending again.
+    on = client.put(path, json=indoor(heart_shown=True), headers=me)
+    assert on.status_code == 200, on.text
+    assert on.json()["heart_shown"] is False
+    drawing_id = drawn(client, me, INDOOR_KEY, title="Treadmill")["id"]
+    seen = client.get(f"/drawings/{drawing_id}", headers=reading(reader))
+    assert seen.status_code == 200, seen.text
+    assert (seen.json().get("stats") or {}).get("heart") is None
+
+
+def test_one_without_a_heart_rate_stays_as_it_was_when_saved_again(
+    client: TestClient,  # noqa: F811
+) -> None:
+    me = signed_up(client)
+    bare = {k: v for k, v in indoor().items() if not k.startswith("heart_")}
+    path = f"/me/indoor-runs/{INDOOR_KEY}"
+    first = client.put(path, json=bare, headers=me)
+    assert first.status_code == 201, first.text
+    again = client.put(path, json={**bare, "heart_shown": False}, headers=me)
+    assert again.status_code == 200, again.text
+    assert again.json() == first.json()
 
 
 def test_without_metres_or_heart_rate_it_answers_none_of_them(
@@ -254,7 +311,7 @@ def test_faster_than_anyone_is_refused(
 ) -> None:
     me = signed_up(client)
     path = f"/me/indoor-runs/{INDOOR_KEY}"
-    most = int(MAX_SPEED_M_S[sport] * 2700)
+    most = int(MAX_SPEED_M_S[sport] * 2400)
     fast = client.put(
         path, json=indoor(activity=sport, distance_m=most + 1), headers=me
     )
@@ -296,7 +353,7 @@ def test_my_activities_hold_it_only_for_an_app_that_reads_it(
         "file",
         [],
     )
-    assert (run["distance_m"], run["duration_s"]) == (8200, 2700)
+    assert (run["distance_m"], run["duration_s"]) == (8200, 2400)
 
 
 def test_its_post_is_not_there_for_an_app_of_before(
@@ -379,7 +436,7 @@ def test_less_than_a_second_is_no_workout() -> None:
             indoor(ended_at="2026-11-05T17:00:00.900Z", distance_m=0)
         )
     IndoorRunRequestBody.model_validate(
-        indoor(ended_at="2026-11-05T17:00:01Z", distance_m=0)
+        indoor(ended_at="2026-11-05T17:00:01Z", distance_m=0, paused_s=0)
     )
 
 

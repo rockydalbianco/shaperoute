@@ -33,9 +33,13 @@ export interface IndoorRunRequest {
   activity: IndoorRunSport;
   started_at: string;
   ended_at: string;
-  /** The metres Apple Health has for it; 0, or left out, without any: the
-   * app then shows only the time. */
+  /** The whole metres Apple Health has for it (a fraction is a 422: round
+   * it); 0, or left out, without any: the app then shows only the time. */
   distance_m?: number;
+  /** The whole seconds it stood paused between its start and its end, as
+   * Apple Health has them (its duration there is without them); 0 when
+   * left out. Less than the time between the two. */
+  paused_s?: number;
   /** The heart rate its watch wrote in Apple Health, both or neither,
    * HEART_BPM_MIN–HEART_BPM_MAX, the average not above the maximum. */
   heart_avg_bpm?: number;
@@ -44,11 +48,13 @@ export interface IndoorRunRequest {
   heart_shown?: boolean;
 }
 
-/** The run as saved: 201 the first time, then 200 with it unchanged. */
+/** The run as saved: 201 the first time, then 200 with it unchanged, but
+ * for `heart_shown`, which a second PUT can turn off (never on). */
 export interface IndoorRun {
   id: string;
   activity: IndoorRunSport;
   started_at: string;
+  /** Its seconds without its pauses, as of every run. */
   duration_s: number;
   /** 0 when Apple Health had no metres for it. */
   distance_m: number;

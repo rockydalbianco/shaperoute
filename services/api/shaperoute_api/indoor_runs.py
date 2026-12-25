@@ -83,6 +83,9 @@ class IndoorRunRequestBody(BaseModel):
     ended_at: AwareDatetime
     distance_m: int = Field(0, ge=0, le=MAX_DISTANCE_M)
     """The metres Health has for it; 0 without any."""
+    paused_s: int = Field(0, ge=0)
+    """The seconds it stood paused between its start and its end, as Health
+    has them: left out of its time, as the pauses of every run."""
     heart_avg_bpm: int | None = Field(None, ge=MIN_HEART_BPM, le=MAX_HEART_BPM)
     heart_max_bpm: int | None = Field(None, ge=MIN_HEART_BPM, le=MAX_HEART_BPM)
     """Its heart rate from the watch, both or neither."""
@@ -95,6 +98,8 @@ class IndoorRunRequestBody(BaseModel):
         # be a workout of no time.
         if not MIN_INDOOR_RUN <= self.ended_at - self.started_at <= MAX_INDOOR_RUN:
             raise ValueError("a workout lasts from a second to a day")
+        if self.duration_s() < 1:
+            raise ValueError("a workout moves for a second at least")
         return self
 
     @model_validator(mode="after")
@@ -110,8 +115,9 @@ class IndoorRunRequestBody(BaseModel):
         return self
 
     def duration_s(self) -> int:
-        """The seconds from its start to its end."""
-        return round((self.ended_at - self.started_at).total_seconds())
+        """The seconds from its start to its end, without its pauses: what
+        `runs.duration_s` is for every run."""
+        return round((self.ended_at - self.started_at).total_seconds()) - self.paused_s
 
 
 class IndoorRunBody(BaseModel):
@@ -173,7 +179,8 @@ class IndoorRuns:
         self, user_id: int, key: str, body: IndoorRunRequestBody
     ) -> tuple[IndoorRunBody, bool]:
         """The run, and whether it is new: one already saved stays as it
-        was. 409 for a run of the key that is no run indoors: one MuW
+        was, but for «Show heart rate», which a second save can turn off
+        (never on). 409 for a run of the key that is no run indoors: one MuW
         recorded, with its track, stays as it is too."""
         now = self.now()
         if not EARLIEST_RUN <= body.started_at <= now + HEALTH_AHEAD:
@@ -190,6 +197,18 @@ class IndoorRuns:
             conn.execute("SELECT 1 FROM users WHERE id = %s FOR UPDATE", (user_id,))
             saved = conn.execute(INDOOR_RUN_SQL, (user_id, key, sports)).fetchone()
             if saved is not None:
+                # The first save went and its post did not: the form is sent
+                # again with «Show heart rate» off. Hiding is always safe.
+                if saved["heart_shown"] and not body.heart_shown:
+                    conn.execute(
+                        "UPDATE runs SET heart_shown = false"
+                        " WHERE user_id = %s AND key = %s",
+                        (user_id, key),
+                    )
+                    saved = conn.execute(
+                        INDOOR_RUN_SQL, (user_id, key, sports)
+                    ).fetchone()
+                    assert saved is not None
                 return _body(saved), False
             other = conn.execute(
                 "SELECT 1 FROM runs WHERE user_id = %s AND key = %s", (user_id, key)

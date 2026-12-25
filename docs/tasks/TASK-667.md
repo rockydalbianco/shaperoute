@@ -379,11 +379,13 @@ MuW.
 - **N1 — `sandbox` sul riquadro del lettore.** Serve perché su Android,
   se l'app non risponde entro 250 ms, la libreria lascia caricare
   l'indirizzo chiesto. Con `sandbox="allow-scripts allow-same-origin
-  allow-presentation allow-popups allow-popups-to-escape-sandbox"` (senza
-  `allow-top-navigation`: il lettore non può spostare la pagina che lo
-  contiene) **YouTube e Twitch partono lo stesso** e «Watch on YouTube»
-  continua a chiedere l'apertura fuori. Provato su WebKit del Mac; su
-  iPhone e Android da provare.
+  allow-presentation allow-popups"` **YouTube e Twitch partono lo
+  stesso** e «Watch on YouTube» continua a chiedere l'apertura fuori.
+  Mancano apposta `allow-top-navigation` (anche nella forma «by user
+  activation»): il lettore non può spostare la pagina che lo contiene; e
+  `allow-popups-to-escape-sandbox`: una finestra chiesta dal lettore
+  resta tenuta come lui (condizione del Coordinatore). Provato su WebKit
+  del Mac; su iPhone e Android da provare.
 - **N3 — deposito privato (`incognito`).** Su iPhone `incognito` è il
   deposito non persistente di WebKit, quello usato in tutta la prova sul
   Mac: **i lettori partono lo stesso** e, per come è fatto quel deposito,
@@ -394,10 +396,17 @@ MuW.
   filtro come «pagina intera».** Non verificato: serve un telefono
   Android.
 
-Proposta tecnica (una PR piccola, lista dei file al Coordinatore prima
-del codice): `sandbox` sul riquadro e `incognito` su iPhone, tutti e due
-con una scelta nella pagina di prova, così la prova sul telefono li
-confronta accesi e spenti.
+**Nel codice** (PR #2467, lista dei file approvata dal Coordinatore il
+2026-12-23: `playerHtml.ts`, `LiveVideoPlayer.tsx`, `LiveVideoTrial.tsx` e
+i loro tre test): `sandbox` sul riquadro e `incognito` su iPhone sono i
+predefiniti, con due scelte in più nella pagina di prova, «Player: frame»
+(Sandboxed / Open) e, solo su iPhone, «Player: cookies and data»
+(Private / Kept), così la prova sul telefono li confronta accesi e
+spenti. Una prova legge l'elenco esatto dei permessi del `sandbox`;
+un'altra che su Android `incognito` non si chiede mai. Corretto insieme
+un difetto della pagina di prova: girando una scelta che cambia la pagina
+ma non il suo indirizzo (Twitch «400 wide / Screen width») la WebView
+teneva la pagina di prima; ora ogni scelta fa una WebView nuova.
 
 ### Cosa resta sul telefono (serve alla riga della privacy, parte E)
 
@@ -434,7 +443,10 @@ e un canale Twitch acceso:
    apre YouTube fuori da MuW e la pagina di prova resta com'era?
 5. Il ritardo: filmare con un secondo telefono in diretta l'orologio della
    pagina di prova e leggere lo scarto.
-6. Su un telefono Android: le stesse cinque cose.
+6. Con l'aggiornamento che contiene la #2467: con «Open» e «Kept» il video
+   parte uguale a «Sandboxed» e «Private»? (atteso: sì, nessuna
+   differenza a vista)
+7. Su un telefono Android: le stesse cose.
 
 ### Per la parte B (note tecniche, niente di approvato)
 
@@ -452,6 +464,9 @@ e un canale Twitch acceso:
       rispettata, «pronta» al Coordinatore: #2439, in `main`.
 - [x] Esito scritto per quanto si può provare senza telefono (rete e
       WebKit sul Mac) e detto all'utente, con quello che manca.
+- [ ] #2467 (`sandbox` e deposito privato, con le due scelte nella pagina
+      di prova) in `main`: «pronta» mandata il 2026-12-23, si unisce a CI
+      verde.
 - [ ] Simulatore iPhone (turno dal Coordinatore): video in linea, pagina
       di Twitch rimpicciolita.
 - [ ] Prova dell'utente sul telefono vero, dopo l'OTA di preview.
@@ -524,13 +539,18 @@ Parte A: partita il 2026-12-22 sulla parola dell'utente, PR #2439
 revisione indipendente del Coordinatore (0 bloccanti).
 
 2026-12-23: **esito provvisorio** scritto in «Esito della parte A» (rete e
-WebKit sul Mac), sul ramo `docs/TASK-667-part-a`. Restano, in ordine:
+WebKit sul Mac), sul ramo `docs/TASK-667-part-a`. Lo stesso giorno la PR
+piccola **#2467** (`feat/TASK-667-a-trial-sandbox`): `sandbox` sul riquadro
+e deposito privato su iPhone, con due scelte in più nella pagina di prova;
+«pronta» al Coordinatore, si unisce a CI verde. Restano, in ordine:
 
-1. il simulatore iPhone, col turno dato dal Coordinatore (il video resta
-   in linea? la pagina di Twitch rimpicciolita come si vede?);
-2. la prova dell'utente sul telefono vero, dopo l'OTA di preview che
-   pubblica il Coordinatore col suo sì (la lista è in «Per la prova sul
-   telefono»);
+1. il simulatore iPhone, col turno dato dal Coordinatore, in coda dopo
+   645 C (il video resta in linea? la pagina di Twitch rimpicciolita come
+   si vede?); se la #2467 è già in `main` si prova tutto insieme;
+2. la prova dell'utente sul telefono vero, con l'aggiornamento di prova
+   che pubblica la sessione della 627 col sì dell'utente: un giro è
+   uscito il 2026-12-23 senza la #2467, il prossimo la contiene (la lista
+   è in «Per la prova sul telefono»);
 3. Android, su un telefono vero: tutto «non verificato» fino ad allora.
 
 Chiuse quelle, l'esito diventa definitivo e la voce di `STATUS.md` si

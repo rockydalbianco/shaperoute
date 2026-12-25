@@ -1168,6 +1168,16 @@ delega dell'utente)** — come si mostra il lettore, punti 7 e 8:
   confronta per prefisso. Il Coordinatore aveva chiesto la lista stretta;
   la sua revisione indipendente ha confermato questa strada sul sorgente
   della libreria.
+- **Il riquadro del lettore è isolato** (#2467): `sandbox="allow-scripts
+  allow-same-origin allow-presentation allow-popups"`. Mai
+  `allow-top-navigation` (nemmeno «by user activation») né
+  `allow-popups-to-escape-sandbox`: il lettore non può spostare la pagina
+  che lo contiene, anche dove Android lascia caricare un indirizzo perché
+  l'app non ha risposto al filtro entro 250 ms. `allow-popups` resta: è
+  la strada per cui «Watch on YouTube» arriva al filtro e si apre fuori.
+- **I dati del lettore** (#2467): su iPhone la WebView usa il deposito
+  privato (`incognito`), che se ne va con la pagina. Su Android mai: lì
+  la stessa proprietà cancella i cookie di tutte le WebView dell'app.
 - **Twitch**: il minimo di 400 × 300 non si rispetta in punti veri sugli
   iPhone più stretti di 400 punti (`tasks/TASK-667.md`, «Esito della
   parte A»): è il caso previsto dalla scelta 6 dell'utente, Twitch è il

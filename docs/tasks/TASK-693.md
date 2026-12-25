@@ -225,8 +225,29 @@ File: nuovi in `apps/mobile/src/fishing/` (`fish.ts`, `catches.ts`,
 - Limite noto: se l'app si chiude tra le due scritture di «Segna», resta un
   segno senza cattura. Nessuna pulizia automatica: con il file delle catture
   rotto cancellerebbe posti veri. Da rivedere in B, con la mappa dei posti.
-- Prossima: il resto di A (sport nei registri, bottone «Cattura»), in un
-  contesto pulito, al via del Coordinatore.
+- Prossime: A2 e A3, qui sotto.
+
+## Parte A2 — il bottone «Cattura» (via del Coordinatore, 2026-12-25)
+
+Spento e montato da nessuna parte. Branch `feat/TASK-693-a2-catch-button`,
+e5c97fbf; la PR si apre dopo #2566 in `main`.
+
+- `watermarks/MarkButton.tsx`: il bottone generico, anche per TASK-687 A2.
+- `fishing/CatchButton.tsx` riceve la posizione da chi lo monta e non la
+  chiede. Un secondo tocco entro 1 secondo è lo stesso; la riga con «Undo»
+  resta 8 secondi; cambiare account chiude avviso, riga e «Undo».
+- `fishing/FirstCatchSheet.tsx`: l'avviso finché la lista è vuota, senza un
+  file che lo ricordi. Vale il posto del tocco, non di «Got it».
+- Sette testi: F3, F5–F8, F25, F26. F9 aspetta la scheda (B). Se il telefono
+  rifiuta si riusano due frasi già nell'app.
+
+Da rivedere con le foto: l'icona è `map-pin` (nell'app non c'è un pesce; il
+bozzetto ne mostra uno); la vibrazione è quella leggera delle scelte.
+
+## Parte A3 — la pesca tra gli sport (aspetta il «tocca a te», dopo il passo 55)
+
+Registri, icona, contratto, API se serve, `App.tsx`. Chi monta `CatchButton`
+controlla `FISHING_ON`.
 
 ## Criteri di accettazione
 

@@ -101,6 +101,13 @@ const SWITCHES: readonly [string, () => boolean][] = [
         "../body/measureMonthOn",
       ).MEASURE_MONTH_ON,
   ],
+  [
+    "the weather of an outing (TASK-616)",
+    () =>
+      jest.requireActual<typeof import("../groupRuns/weather/outingWeatherOn")>(
+        "../groupRuns/weather/outingWeatherOn",
+      ).OUTING_WEATHER_ON,
+  ],
 ];
 
 describe.each<[string | null, boolean]>([

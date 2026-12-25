@@ -411,7 +411,7 @@ function ProgramCard({
                   ]}
                   accessibilityLabel={`${t(day)}: ${session.name}`}
                 >
-                  {letters.get(number) === null ? (
+                  {session.run !== undefined || session.outing !== undefined ? (
                     <SportIcon
                       activity={MARK_OF[sportOfSession(session)]}
                       size={fontSize.small}

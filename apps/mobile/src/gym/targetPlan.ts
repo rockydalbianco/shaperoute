@@ -295,7 +295,7 @@ function dateOf(iso: string): Date {
 }
 
 /** The ISO day of the week (1 Monday) of YYYY-MM-DD. */
-function weekdayOf(on: string): number {
+export function weekdayOf(on: string): number {
   const [year, month, day] = on.split("-").map(Number);
   const weekday = new Date(year, month - 1, day).getDay();
   return weekday === 0 ? 7 : weekday;

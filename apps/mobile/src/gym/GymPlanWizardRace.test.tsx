@@ -54,8 +54,7 @@ async function guideToTheRace(onSave: (draft: WizardDraft) => void) {
 /** The run of a day of the plan, and the week it is in. */
 function runOn(program: GymProgram, iso: string) {
   const [year, month, day] = iso.split("-").map(Number);
-  // The long run is on Saturday, the day before the date proposed.
-  const found = sessionOn(program, new Date(year, month - 1, day - 1, 9));
+  const found = sessionOn(program, new Date(year, month - 1, day, 9));
   return { week: found?.week, metres: found?.session.run?.distance_m };
 }
 

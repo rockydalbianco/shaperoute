@@ -126,6 +126,7 @@ import {
   type When,
 } from "./TargetSteps";
 import { SHAPE_PLANS_ON } from "./shapePlansOn";
+import { withoutRaceWeek, withRaceWeek } from "./raceWeek";
 import { ladderOf, roundClimb, roundDistance } from "./targetWeeks";
 import { runDistanceText, runTitle } from "./runDay";
 import { DEFAULT_RUNNER, LEVELS, raceText, referenceText, withRunner } from "./runPace";
@@ -256,7 +257,9 @@ export function GymPlanWizard({
   const units = useUnits();
   const naming: Naming = { t, language };
   const today = new Date();
-  const kept = plan === null ? null : onceADay(programOfPlan(plan, today));
+  const opening = plan === null ? null : onceADay(programOfPlan(plan, today));
+  // The week of the race is written again when the plan is saved (TASK-704).
+  const kept = opening === null ? null : withoutRaceWeek(opening);
   // A new plan opens on «What do you want to train?» (TASK-461 A2).
   const withDoor = plan === null && startAt === "goal";
   // A copy's run days ask for its new owner's paces first (TASK-485).
@@ -609,6 +612,22 @@ export function GymPlanWizard({
       : { program: started, short: null };
   }
 
+  /** `made`, of `savedAs`, with the week of its race: in a new plan, or in
+   * one whose weeks to the race are not those it was opened with; one kept
+   * without it and not touched stays as it is. */
+  function whole(made: GymProgram): GymProgram {
+    const asBefore =
+      kept !== null &&
+      kept === opening &&
+      made.starts_on === kept.starts_on &&
+      made.weeks === kept.weeks &&
+      made.target?.on === kept.target?.on &&
+      !ladderChanged(made, kept);
+    const raced = asBefore ? made : withRaceWeek(made);
+    // Its exercises count too: never more than the API takes.
+    return programItemCount(raced) <= MAX_PROGRAM_ITEMS ? raced : made;
+  }
+
   /** The target changed where its time is too short: nearer, or later. */
   function shortWarning(short: TooShort | null) {
     const target = program?.target;
@@ -771,7 +790,7 @@ export function GymPlanWizard({
       case "ready":
         if (program !== null) {
           // Toward a date, the weeks up to it from the first day chosen.
-          const started = savedAs(program).program;
+          const started = whole(savedAs(program).program);
           const named = name.trim().slice(0, MAX_NAME);
           setPlanReminder(remind);
           onSave({
@@ -1696,7 +1715,10 @@ export function GymPlanWizard({
 
   function weekPage(current: GymProgram, number: number) {
     const written = current.custom.find((one) => one.week === number);
-    const sessions = written?.sessions ?? sessionsOfWeek(current, number);
+    // The week of the race as it will be saved; changed here, it is by hand.
+    const sessions =
+      whole(current).custom.find((one) => one.week === number)?.sessions ??
+      sessionsOfWeek(current, number);
     const shown = Math.min(weekTab, Math.max(0, sessions.length - 1));
     const session = sessions[shown];
     function write(patch: Partial<GymPlanSession>) {

@@ -1,7 +1,8 @@
 # TASK-676 — Pilates
 
-**Stato**: parte 0 chiusa il 2026-12-23, nessun codice; aspetta il via
-del Coordinatore alla parte P
+**Stato**: parte 0 chiusa il 2026-12-23; parte P (#2493) approvata
+dall'utente e «pronta» il 2026-12-25; le parti A–E aspettano il via del
+Coordinatore
 **Filone**: Allenamento
 **Branch**: `docs/TASK-676-part-0` (solo documenti, senza PR); poi una PR
 per parte
@@ -337,7 +338,11 @@ per parte, coi turni sui file condivisi.
 
 ### Esito della parte P e condizioni per le parti dopo
 
-La PR è #2493, in bozza: tre figure (Roll-up, Side kick, Footwork),
+**L'utente ha approvato il disegno delle tre figure il 2026-12-25** («Sì,
+mi piacciono»). Il sì vale solo per il disegno di Roll-up, Side kick e
+Footwork: non per l'accensione, il server o altre pubblicazioni.
+
+La PR è #2493: tre figure (Roll-up, Side kick, Footwork),
 nessuna schermata le apre. Prove del 2026-12-23:
 
 - **iPhone 17 simulato**: nessun fotogramma perso, in chiaro e in scuro

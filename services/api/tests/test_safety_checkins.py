@@ -517,7 +517,7 @@ def test_a_check_in_needs_a_share_with_a_map_and_a_time_in_its_life(
     body = answer.json()
     assert body["state"] == "armed"
     assert body["contacts"] == [
-        {"id": "1", "person": None, "email": ANNA, "state": "ok"}
+        {"id": "1", "person": None, "email": ANNA, "state": "ok", "told": False}
     ]
 
 

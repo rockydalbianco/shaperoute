@@ -25,6 +25,8 @@ dell'utente, una pubblicazione alla volta, dal Coordinatore (`AGENTI.md`).
 
 ## Prossimo passo
 
+**TASK-686** (gravidanza): l'utente manda le due richieste di parere
+(`out/TASK-686/`, checkout principale); fino alle risposte resta spenta.
 **TASK-600 D** (piani a forme): l'utente prova la bozza #2251 coi passi in
 `tasks/TASK-600.md` e dice sì al Coordinatore.
 **TASK-622** (tramonto, chiuso): resta l'OTA col sì dell'utente, poi la
@@ -334,6 +336,11 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   (solo app, senza interruttore); resta la foto al simulatore per l'utente,
   poi «pronta». File: `ActivityRow.tsx`, `ActivitiesList.tsx`,
   `feed/PastActivityPost.tsx`, `search/` (card, griglia, inizio) · `tasks/TASK-670.md`
+- **TASK-686 — «My pregnancy»** (ex TASK-673 B) · ADR-0496, nessuna
+  migrazione; parte 0 chiusa il 2026-12-25: dati solo sul telefono, MuW
+  smette di spingere, 173 testi e privacy approvati, lista A–H proposta.
+  Codice dopo 673 A; tutto spento fino ai due pareri. File: — ·
+  `tasks/TASK-686.md`
 
 In attesa (Fermo — in attesa nel task file, nessun file occupato; si
 riprendono col sì dell'utente). Aspettano la società o servizi esterni:

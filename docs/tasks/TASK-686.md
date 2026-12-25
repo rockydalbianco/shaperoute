@@ -1,7 +1,9 @@
 # TASK-686 — «My pregnancy»: la gravidanza e il rientro dopo il parto
 
-**Stato**: Parte 0 aperta il 2026-12-23 (solo documenti). Nessun codice e
-nessuna lista di file prima che la parte 0 sia chiusa.
+**Stato**: Parte 0 chiusa il 2026-12-25 (solo documenti): dieci scelte
+dell'utente, 173 testi in cinque lingue e cinque righe di privacy
+approvati; due richieste di parere pronte, da mandare dall'utente; lista
+dei pezzi A–H proposta al Coordinatore. Nessun codice.
 **Origine**: richiesta dell'utente. 2026-12-22: «gravidanza: allenamenti
 appositi per gravidanza, tips, food, qualcosa di utile». 2026-12-23: «fai
 anche delle animazioni della donna incinta in base alla settimana, fai
@@ -925,9 +927,136 @@ today?» già nell'informativa non cambia.
 | P4 | While the section is on, MuW stops pushing: on your phone it pauses your weight goal and its trend, your calorie targets, the notices of a new best, the suggestions to do more, «Ready today?», the reminders about streaks and measurements, and the estimates of «My cycle». These pauses happen on your phone only: nothing about them is sent to our server. A routine you finish in the section is saved like any other stretching or yoga session, with nothing that mentions the section. | Finché la sezione è accesa, MuW smette di spingere: sul tuo telefono mette in pausa l'obiettivo di peso e il suo andamento, gli obiettivi di calorie, gli avvisi di un nuovo record, i suggerimenti a fare di più, «Pronto oggi?», i promemoria delle serie e delle misure, e le stime di «Il mio ciclo». Queste pause avvengono solo sul tuo telefono: al nostro server non viene mandato nulla che le riguardi. Una routine che finisci nella sezione viene salvata come una qualsiasi sessione di stretching o di yoga, senza niente che nomini la sezione. | Solange der Bereich eingeschaltet ist, drängt MuW nicht mehr: Auf deinem Telefon pausiert es dein Gewichtsziel und dessen Verlauf, deine Kalorienziele, die Hinweise auf eine neue Bestleistung, die Vorschläge, mehr zu machen, «Bereit für heute?», die Erinnerungen an Serien und Messungen sowie die Schätzungen von «Mein Zyklus». Diese Pausen geschehen nur auf deinem Telefon: An unseren Server wird nichts darüber gesendet. Eine Routine, die du in dem Bereich beendest, wird wie jede andere Dehn- oder Yoga-Einheit gespeichert, ohne etwas, das den Bereich erwähnt. | Tant que la section est active, MuW cesse de te pousser : sur ton téléphone, il met en pause ton objectif de poids et sa tendance, tes objectifs de calories, les annonces d'un nouveau record, les suggestions d'en faire plus, «Prêt aujourd'hui ?», les rappels de séries et de mesures, ainsi que les estimations de «Mon cycle». Ces pauses ont lieu uniquement sur ton téléphone : rien à leur sujet n'est envoyé à notre serveur. Une routine que tu termines dans la section est enregistrée comme n'importe quelle séance d'étirements ou de yoga, sans rien qui mentionne la section. | Mientras la sección está activada, MuW deja de empujarte: en tu teléfono pone en pausa tu objetivo de peso y su tendencia, tus objetivos de calorías, los avisos de un nuevo récord, las sugerencias de hacer más, «¿Listo hoy?», los avisos de rachas y de medidas, y las estimaciones de «Mi ciclo». Estas pausas ocurren solo en tu teléfono: no se envía nada sobre ellas a nuestro servidor. Una rutina que terminas en la sección se guarda como cualquier otra sesión de estiramientos o de yoga, sin nada que mencione la sección. |
 | P5 | The week is a count from the date you enter: MuW measures nothing and checks nothing about your pregnancy. The pages about training, food and the weeks report general information from the sources named on each page; they are not medical advice and do not replace your midwife or doctor. «My pregnancy» needs an account, so it is for people who are at least 16. | La settimana è un conto dalla data che scrivi: MuW non misura nulla e non controlla nulla della tua gravidanza. Le pagine su allenamento, cibo e settimane riportano informazioni generali prese dalle fonti indicate in ogni pagina; non sono un parere medico e non sostituiscono l'ostetrica o il medico che ti segue. «La mia gravidanza» richiede un account, quindi è per chi ha almeno 16 anni. | Die Woche ist eine Zählung ab dem Datum, das du einträgst: MuW misst nichts und prüft nichts an deiner Schwangerschaft. Die Seiten zu Training, Essen und den Wochen geben allgemeine Informationen aus den Quellen wieder, die auf jeder Seite genannt sind; sie sind kein medizinischer Rat und ersetzen weder deine Hebamme noch deine Ärztin oder deinen Arzt. «Meine Schwangerschaft» braucht ein Konto und ist daher für Personen ab 16 Jahren. | La semaine est un calcul à partir de la date que tu saisis : MuW ne mesure rien et ne contrôle rien de ta grossesse. Les pages sur l'entraînement, l'alimentation et les semaines reprennent des informations générales tirées des sources indiquées sur chaque page ; ce ne sont pas des avis médicaux et elles ne remplacent ni ta sage-femme ni ton médecin. «Ma grossesse» demande un compte : la section est donc réservée aux personnes d'au moins 16 ans. | La semana es una cuenta a partir de la fecha que escribes: MuW no mide nada y no comprueba nada de tu embarazo. Las páginas sobre entrenamiento, alimentación y semanas recogen información general tomada de las fuentes indicadas en cada página; no son un consejo médico y no sustituyen a tu matrona ni a tu médico. «Mi embarazo» necesita una cuenta, así que es para quien tiene al menos 16 años. |
 
-## Scelte tecniche (dell'agente, su delega; vanno in ADR-0496)
+## Scelte tecniche (dell'agente, su delega; ADR-0496)
 
-*(in scrittura)*
+- **Dove stanno i dati.** Due file per account nella cartella
+  `phone-only` di TASK-673 (`cycle/phoneOnlyFile.ts`: fuori dal backup
+  con la regola nativa di 673 A5), con nomi che non dicono che cosa
+  contengono (condizione 5 del Coordinatore per 673): uno con la data,
+  il suo tipo (data presunta o ultima mestruazione) e lo stato (aperta,
+  chiusa, obiettivi ancora in pausa), uno con le visite. Elencati in
+  `account/phoneOwners.ts`: se ne vanno con l'account. Nessuna
+  migrazione, nessuna rotta, nessuna tabella.
+- **Il conto.** La data è un giorno di calendario `YYYY-MM-DD`, senza
+  ora e senza fuso. Funzioni pure: data presunta = ultima mestruazione
+  + 280 giorni; età = 280 − (data presunta − oggi) giorni, mostrata in
+  settimane + giorni; trimestri come li scrive l'ACOG (primo fino a
+  13+6, secondo 14+0–27+6, terzo da 28+0; l'NHS fa cominciare il
+  secondo a 13: differenza scritta sopra). All'inserimento l'età deve
+  stare fra 0 e 44 settimane. Dopo 40+0 il conto continua; niente si
+  chiude da solo (sarebbe MuW a decidere che la gravidanza è finita).
+- **Due interruttori nel codice**, spenti: `PREGNANCY_ON` (la base:
+  pezzi A–D) e `PREGNANCY_HEALTH_ON` (i contenuti di salute: E–G).
+  Ognuno si accende in una PR a parte, col sì dell'utente e alle
+  condizioni della scelta 10.
+- **Una sola domanda per il resto dell'app**: una funzione dice se MuW
+  deve smettere di spingere (sezione aperta, oppure chiusa con gli
+  obiettivi ancora in pausa). La leggono peso, calorie, record, Coach,
+  piani, «Ready today?», serie, le misure di 674 (il gancio
+  `measuresPaused` resta uno) e le stime e il promemoria di 673.
+- **Le pause nascondono, non cancellano, e stanno solo sul telefono**:
+  nessuna scrittura al server, nessun campo nuovo; il server continua a
+  calcolare quello che calcolava, e quello che vedono gli altri non
+  cambia.
+- **Chiudere.** «Close» ferma conto e promemoria, toglie dal
+  calendario gli eventi futuri scritti da MuW e tiene visite e note;
+  «Close and delete» toglie anche i due file. L'«Undo» di 10 secondi
+  rimanda il passo che non si può annullare; se l'app viene chiusa in
+  quei secondi, il passo si completa all'avvio dopo (mai annullato in
+  silenzio).
+- **Promemoria.** Notifica locale (`expo-notifications`), una per
+  visita quando lei la accende, alle 18:00 del giorno prima; il testo è
+  la riga 40 di TASK-673; il tocco apre la sezione (se è bloccata, lo
+  sblocco). Nessun'altra notifica.
+- **Calendario.** Passa dal modulo di TASK-635 (calendario «MuW», a
+  senso unico): titolo scelto da lei, data, ora (tutto il giorno se
+  manca); niente note, luogo o link. L'identificativo dell'evento sta
+  nel file delle visite. Finché 635 non è in `main` e nella build, il
+  tasto non compare.
+- **Routine.** Composte dal motore dello stretching con esercizi già
+  in catalogo, da un elenco proprio della sezione; nessun esercizio
+  dell'elenco «da evitare», nessun livello «intense». La sessione
+  finita si salva come una normale sessione, **senza nome né
+  identificativo della routine**: una prova confronta quello che parte
+  con quello di una sessione libera. Se non si può senza un segno che
+  la distingua, ci si ferma e si chiede.
+- **Elenchi.** Sport, esercizi da evitare e fonti sono dati in file
+  della sezione (identificativi del registro degli sport e dei
+  cataloghi, mai una copia); i cataloghi non si toccano e nessun
+  esercizio prende un segno. Prove: ogni identificativo esiste; ogni
+  pagina di salute mostra fonte e data.
+- **I minuti della settimana**: somma delle durate delle attività della
+  settimana in corso, dall'elenco che il telefono ha già.
+- **Figure.** Disegnate nel codice (SVG, come gli omini dell'app): il
+  corpo con la pancia funzione continua della settimana; utero e
+  bambino in nove tappe come dati. Nessuna immagine presa da altri,
+  nessuna dipendenza nuova; rispetta «riduci movimento».
+- **Silenzio.** La sezione non chiama l'API e non entra in nessuna
+  richiesta all'AI, in nessun registro e in nessuna esportazione: prove
+  sugli import, sul modello di `cycle/cycleQuiet.test.ts`.
+- **Blocco.** Quello di 673 A5, con la riga 29 come testo.
+- **Niente di nativo suo.** La sezione vive di quello che portano 673
+  A5 (cartella fuori dal backup, sblocco) e 635 (calendario); per
+  questo esce solo su una build che li contiene (regola 14).
+- **Niente lettura da Apple Health** (il tipo `pregnancy` esiste, ma
+  servirebbe una frase nuova e una scelta dell'utente) e **nessuna AI**.
+
+## Pezzi e file toccati (proposta al Coordinatore, 2026-12-25)
+
+File nuovi sotto `apps/mobile/src/pregnancy/` salvo dove detto; i nomi
+sono indicativi. I file esistenti si toccano solo al turno che dà il
+Coordinatore. Una PR per pezzo, tutto spento.
+
+- **A — base senza schermo.** Nuovi: `pregnancySwitch.ts`,
+  `pregnancyData.ts`, `weeks.ts`, `pushPaused.ts` e le loro prove
+  (compresa quella del silenzio). Esistenti: `account/phoneOwners.ts`
+  (+ prova). `cycle/phoneOnlyFile.ts` solo importato.
+- **B — la pagina e la chiusura.** Nuovi: `PregnancyPage.tsx`,
+  `PregnancyFirstTime.tsx`, `WeekCard.tsx`, `CloseButtons.tsx`,
+  `pregnancyTexts.ts`, `settings/PregnancySetting.tsx`, la rotta in
+  `apps/mobile/app/`. Esistenti: `profile/SettingsPage.tsx` (coda delle
+  voci), `i18n/{it,de,fr,es}.ts` (righe 1–29). Il blocco di 673 A5 solo
+  importato.
+- **C — le pause.** Una lettura in ognuno, in tre PR: **C1** peso e
+  calorie (`body/weightGoal.ts`, la linea «Trend»,
+  `nutrition/TargetSheet.tsx`, `EstimateBox.tsx`,
+  `trainingTargetOn.ts`); **C2** record, Coach, piani, «Ready today?»,
+  serie (`profile/PersonalBests.tsx`, `air/FlightBests.tsx`,
+  `coach/nextTime.ts`, `gym/adapt.ts`, `gym/AdaptQuestion.tsx`,
+  `gym/planReminder.ts`, `readiness/*`, `game/StreakCard.tsx`); **C3**
+  i ganci di 674 (`body/measureMonthOn.ts`) e di 673 (stime e
+  promemoria). L'elenco preciso si rifà sul `main` del giorno.
+- **D — visite e promemoria.** Nuovi: `visits.ts`, `VisitsList.tsx`,
+  `VisitSheet.tsx`, `visitReminder.ts` + prove; `i18n/*` (30–40, 47).
+  **D2 — calendario**, dopo 635: `visitCalendar.ts`,
+  `VisitCalendarSheet.tsx`; `i18n/*` (41–46).
+- **E — allenarsi** (interruttore di salute). Nuovi: `sources.ts`,
+  `TrainingFirstTime.tsx`, `StopSigns.tsx`, `sportsNotes.ts`,
+  `SportsNotesPage.tsx`, `skipList.ts`, `SkipListPage.tsx`,
+  `routines.ts`, `RoutinesCard.tsx`, `weekMinutes.ts` + prove; `i18n/*`
+  (48–96). L'avvio di una routine dal lettore dello stretching: se
+  chiede di toccare `stretch/*`, si chiede prima.
+- **F — cibo** (interruttore di salute). Nuovi: `foodNotes.ts`,
+  `FoodPage.tsx`; `i18n/*` (97–137).
+- **G — figure** (interruttore di salute). Nuovi: `BodyFigure.tsx`,
+  `stages.ts`, `StageDrawing.tsx`, `WeekByWeekPage.tsx`; `i18n/*`
+  (138–173). Foto al simulatore → chi dà il parere → utente.
+- **H — privacy e accensioni.** `about/content/{en,it,de,fr,es}.ts` al
+  turno privacy (P1–P5); poi `PREGNANCY_ON = true` e, a parte,
+  `PREGNANCY_HEALTH_ON = true`, ognuno col sì dell'utente.
+
+Ordine: A → B → D → C (ai turni) → E, F, G → H; D2 quando 635 è uscito.
+Dopo la prima versione: il rientro dopo il parto e i consigli settimana
+per settimana, con le loro domande (sopra).
+
+## Richieste di parere (pronte, non mandate: le manda l'utente)
+
+Nel checkout principale, fuori da git:
+`out/TASK-686/richiesta-parere-salute.md` (per l'ostetrica o il
+ginecologo: tredici domande e, in allegato, i testi italiani 48–173) e
+`out/TASK-686/richiesta-parere-regole-gravidanza.md` (la pagina in più
+per il consulente di TASK-673: sette domande). Le risposte si scrivono
+qui sotto; ogni testo che cambia torna all'utente nelle cinque lingue.
 
 ## Legami
 
@@ -951,4 +1080,22 @@ Coordinatore dopo 656, 597 e 673.
 
 ## Dove si riparte
 
-Parte 0 in corso: le domande all'utente, una alla volta.
+Parte 0 chiusa il 2026-12-25. Il codice parte in un contesto nuovo, dal
+pezzo A, quando il Coordinatore dà il turno (dopo i cinque sport, il
+taglio nativo 1.3.0, il passo 54 e TASK-673 A) e ha risposto sulla
+lista dei pezzi.
+
+Aspetta l'utente: mandare le due richieste di parere.
+
+Prima di accendere la base (`PREGNANCY_ON`): risposta del consulente
+sulle regole; righe di privacy online; prova sul telefono che la
+cartella resta fuori dal backup (673 A5); dichiarazione «Health apps»
+di Google Play e riga «non è un dispositivo medico» nella scheda; sì
+dell'utente.
+
+Prima di accendere i contenuti di salute (`PREGNANCY_HEALTH_ON`):
+risposta di chi dà il parere di salute, con i testi cambiati riportati
+all'utente; una fonte nazionale sul cibo letta per Germania, Francia e
+Spagna; la tabella del cibo riletta sulle pagine di NHS e ISS; l'elenco
+degli esercizi da evitare e le nove tappe del disegno controllati; sì
+dell'utente.

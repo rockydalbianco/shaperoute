@@ -758,8 +758,93 @@ lasciando le righe d'indice.
 - ADR-0388, precisazione (TASK-655) — L'obiettivo dell'anno nel libretto: ore e/o voli (interi 1–9999) scritti dal pilota per un anno solare in un file per account sul telefono (`logbook-goal.json`, `ownedKept`), mai al server, nel post o nel CSV; la barra conta i soli voli di «This year» (mai «Before MuW»), piena oltre l'obiettivo; il nuovo anno parte senza; mai proposte, promemoria o «indietro»; interruttore spento · 2026-12-23 · Attiva
 - ADR-0388, precisazione (TASK-659) — La nota del volo: al più 280 caratteri scritti dal pilota a fine volo (anche prima di «Save») o nella scheda del volo in «My activities», agganciati alla chiave del volo in un file per account sul telefono (`flight-notes.json`, `ownedKept`), mai al server né nel post (provato da un test); ottava colonna «Notes» del CSV del libretto, con l'avviso sopra «Export CSV»; interruttore spento · 2026-12-23 · Attiva
 - ADR-0397, precisazione 17 (TASK-674) — Le misure del corpo una volta al mese: notifica locale il 1° del mese alle 9 (spenta finché l'utente non la accende, testo senza numeri né parole sul corpo) e scheda nel diario; nel modulo il peso scrive la pesata del giorno e l'altezza è quella del profilo (una sola fonte); tabella per mese e riepilogo per periodo calcolati sul telefono, solo numeri, nessun indice; in gravidanza (TASK-673) richiami e analisi fermi; cambia la scelta 2 della precisazione 12; interruttore spento · 2026-12-23 · Attiva
+- ADR-0496 — «My pregnancy», la gravidanza sul telefono (TASK-686; nasce da ADR-0491): una data scritta dall'utente (data presunta, o ultima mestruazione + 280 giorni chiamata stima) e il conto in settimane + giorni con funzioni pure, in due file per account nella cartella `phone-only` fuori dal backup, mai al server, all'AI, nel Feed o nelle esportazioni; mentre è accesa MuW smette di spingere (peso, calorie, record, Coach, «Ready today?», serie, misure, stime del ciclo) con pause solo sul telefono; visite scritte da lei, promemoria locale dal testo neutro, calendario del telefono solo con un suo gesto (unica uscita di un dato); chiusura e cancellazione in un tocco senza domande; contenuti di salute (segnali, sport, esercizi da evitare, tre routine, cibo, due figure in nove tappe) come riporto di fonti citate con data, dietro un secondo interruttore fino al parere di un'ostetrica o di un ginecologo; la base spenta fino al parere sulle regole dei dispositivi medici; nessuna migrazione, nessuna dipendenza nuova.
 
 ## Voci nuove
+
+## ADR-0496 — «My pregnancy»: la gravidanza sul telefono, MuW smette di spingere
+
+**Stato**: Accettata · 2026-12-25 · TASK-686. Numero dal Coordinatore
+(fork 7, 2026-12-23). Nasce da ADR-0491 (ciclo), di cui era la parte B:
+voce a sé perché dati e rischi sono diversi. Scelte di prodotto
+dell'utente 1–10, 173 testi e cinque righe di privacy approvati fra il
+2026-12-23 e il 2026-12-25 (`tasks/TASK-686.md`); il resto deciso
+dall'agente su delega dell'utente.
+
+**Contesto**: l'utente vuole per chi è in gravidanza allenamenti
+adatti, consigli, cibo, le visite in calendario e figure che cambiano
+con la settimana. Le regole di ADR-0491 valgono anche qui (solo sul
+telefono, fuori dal backup, nessuna AI, stime chiamate stime), con due
+cose in più: un'app di sport che continua a spingere obiettivi e record
+è sbagliata in gravidanza, e una gravidanza può finire prima del
+termine. Le verifiche sulle pagine ufficiali (store, regolamento sui
+dispositivi medici, ACOG, NHS, ISS, OMS, EFSA, NICE) sono nel task
+file, con quello che non è stato confermato.
+
+**Decisione**:
+- **Dati**: una data scritta dall'utente (la data presunta del parto,
+  oppure il primo giorno dell'ultima mestruazione + 280 giorni, chiamata
+  stima) e l'elenco delle visite, in due file per account nella cartella
+  `phone-only` di ADR-0491, con nomi che non dicono che cosa contengono;
+  elencati in `account/phoneOwners.ts`. Nessuna migrazione, rotta o
+  tabella; niente al server, all'AI, nel Feed, nei post, nelle immagini
+  condivise, nelle esportazioni, nei registri o nella pubblicità.
+- **Il conto**: giorno di calendario `YYYY-MM-DD`; funzioni pure danno
+  settimane + giorni e trimestre (confini dell'ACOG). MuW non ricalcola
+  la data, non fa conti alla rovescia, non dice «in ritardo» e non
+  chiude nulla da sola.
+- **MuW smette di spingere**: una sola funzione dice al resto dell'app
+  di nascondere obiettivo e «Trend» del peso, obiettivi di calorie,
+  avvisi di record, «next time» e piani che crescono, «Ready today?»,
+  serie, promemoria delle misure (il gancio di TASK-674), stime e
+  promemoria del ciclo. Le pause nascondono e non cancellano, stanno
+  solo sul telefono, e quello che vedono gli altri non cambia.
+- **Chiudere**: due tasti uguali, «chiudi» e «chiudi e cancella
+  tutto», un tocco, nessun motivo, nessuna conferma, «Undo» per 10
+  secondi; dopo, silenzio. Gli obiettivi tornano solo quando li
+  riaccende lei.
+- **Visite**: scritte da lei, senza elenco già pronto (cambia fra i
+  Paesi). Promemoria locale il giorno prima, spento di partenza, col
+  testo neutro di ADR-0491. Il calendario del telefono (ADR-0482) solo
+  con un suo gesto, visita per visita, con titolo neutro, data e ora e
+  mai la nota: è l'unico punto da cui un dato esce, e lo dice la
+  privacy.
+- **Contenuti di salute** (segnali per cui fermarsi, sport, esercizi da
+  evitare, tre routine con esercizi già in catalogo, cibo, il corpo e
+  il disegno di utero e bambino in nove tappe): MuW riporta che cosa
+  dicono fonti nominate con la data di lettura, anche dove non
+  concordano; non sceglie, non dà numeri di calorie né obiettivi di
+  peso, non usa «sicuro», avvisa e non blocca. Stanno solo dentro la
+  sezione: fuori non compare niente che nomini la gravidanza, e una
+  routine finita si salva come una sessione qualsiasi, senza nome né
+  identificativo che la distingua.
+- **Due interruttori**: `PREGNANCY_ON` (base) aspetta il parere sulle
+  regole dei dispositivi medici, le righe di privacy online, la prova
+  del backup e la dichiarazione dello store; `PREGNANCY_HEALTH_ON`
+  aspetta in più il parere di un'ostetrica o di un ginecologo. L'app
+  non scrive che i testi sono stati controllati.
+- **Niente di nativo suo**: vive di quello che portano TASK-673 A5 e
+  TASK-635; esce su una build che li contiene.
+
+**Alternative scartate**: un elenco unico di cibi con l'indicazione più
+severa (diventerebbe una regola di MuW); un segno «Not in pregnancy»
+sugli esercizi dei cataloghi (mostra a tutti un testo di salute, e chi
+le sta accanto lo legge); l'avviso all'avvio di uno sport sconsigliato
+(idem); bloccare gli sport; un elenco di visite già pronto; scrivere in
+calendario da sola; leggere la gravidanza da Apple Health; conto dei
+movimenti e cronometro delle contrazioni (più vicini a un dispositivo
+medico); centimetri, grammi e paragoni con la frutta (pagine con
+diritti riservati); accendere la base senza il parere sulle regole.
+
+**Conseguenze**: la sezione costa file nuovi e una lettura in molti
+file esistenti (le pause), da fare ai turni del Coordinatore. Non
+confermato, e chiesto nei pareri: se il conto della settimana resta
+fuori dal regolamento (UE) 2017/745; la voce della dichiarazione
+«Health apps»; se si possono ridire con parole proprie i fatti delle
+pagine dell'ACOG; la posizione dell'utero per settimana; da quale
+settimana evitare la schiena; le posizioni a testa in giù. Il rientro
+dopo il parto e i consigli settimana per settimana vengono dopo, con
+le loro domande all'utente.
 
 ## ADR-0485 — Il rinnovo «nero e giallo»: il giallo è il colore dell'app, non solo del percorso
 

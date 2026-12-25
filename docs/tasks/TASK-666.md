@@ -19,13 +19,16 @@ dell'utente); le foto di A–F2 hanno il «Sì, mi piace» dell'utente
 2026-12-23 (10:14–10:27), mandati all'utente in quattro tavole. **G1**
 (il campo e le zone di gioco tengono l'arancione) = **PR #2499 in
 `main`** il 2026-12-23, spenta. Parte **D** («Save» giallo e «Discard»
-rosso alla fine di una corsa) = **PR #2503**, spenta: il Coordinatore ha
-detto sì a `ui/PillButton.tsx` e l'ha armata a 820243ae, entra al verde.
-**G3** (il bordo scuro del giallo di `gymStyles.primary` nel tono
-chiaro) = **PR #2508**, bozza, spenta. Dal giro sono uscite cose
-che stonano (vedi G): per questo **la domanda sull'accensione non è
-stata fatta**; prima la scelta 9 dell'utente e G2. **Accensione solo col
-sì dell'utente a tutte le foto, H compresa.**
+rosso alla fine di una corsa) = **PR #2503 in `main`**, spenta. **G3**
+(il bordo scuro del giallo di `gymStyles.primary` nel tono chiaro) =
+**PR #2508 in `main`**, spenta. **Scelta 9: «Sì, gialle»** (2026-12-25).
+**G2**, prima metà (la prop `pageTabs` di `Segmented`) = **PR #2513**,
+bozza, spenta, nessuna pagina la usa ancora; la riga nel Cibo è di
+TASK-694; la barra della registrazione aspetta #1798. Dal giro sono
+uscite cose che stonano (vedi G): per questo **la domanda
+sull'accensione non è stata fatta**; prima G2 intera e il secondo turno
+al simulatore. **Accensione solo col sì dell'utente a tutte le foto, H
+compresa.**
 **Fase**: 5 · **Branch**: `docs/TASK-666-part-0` (spinto senza PR, nel
 lotto del Coordinatore); il codice in `feat/TASK-666-a-…`, una PR per parte
 **ADR**: ADR-0485 (numero dal Coordinatore, fork 7): modifica esplicita
@@ -177,7 +180,10 @@ delle tavole sono d'esempio.
    della registrazione, lasciando grigie le scelte dentro i moduli?».
    Proposta: sì — giallo dove si cambia pagina, grigio dove si compila
    una scelta, così il giallo resta navigazione e azione principale.
-   **Risposta: in attesa.**
+   **Risposta (2026-12-25): «Sì, gialle».** Vale per il Cibo e per la
+   barra della registrazione; gli altri usi di `Segmented` (accesso,
+   galleria della sfida, fasi del volo, Draw…) non sono stati chiesti e
+   restano grigi.
 
 Ancora da chiedere, una alla volta, ognuna quando arriva la sua parte:
 
@@ -653,6 +659,23 @@ Stona, da correggere prima dell'accensione:
    nelle scelte dentro i moduli → scelta 9;
 4. minore: «Remember to stretch» ha due pillole neutre e nessuna azione
    gialla.
+
+**G2, prima metà — fatta il 2026-12-25 (PR #2513, bozza, spenta)**:
+`screens/Segmented.tsx` ha la prop facoltativa **`pageTabs`**. Con la
+prop e l'aspetto acceso la pillola sotto la voce aperta è quella gialla
+del kit (bordo scuro nel tono chiaro) e le parole sopra sono scure: ogni
+voce è scritta due volte, nel colore del testo e nell'inchiostro del
+giallo, e le due si incrociano per opacità mentre la pillola scorre
+(come la barra delle schede, F1/F2), così si legge sempre; con «Riduci
+movimento» scuriscono mentre la pillola compare. I lettori di schermo
+sentono ogni voce una volta. Senza la prop, o spento, `Segmented`
+disegna quello che disegnava (la prova confronta i due alberi). Nessuna
+pagina passa ancora la prop. `Segmented` non può importare
+`ui/PillButton` (il vetro del kit viene da `Segmented`: un giro), quindi
+la regola del bordo è scritta anche lì e la prova
+`screens/SegmentedPageTabs.test.tsx` tiene uguali le due in ogni tono.
+**Non girata in locale** (sul Mac c'era una compilazione di un altro
+progetto): il primo giro è la CI.
 
 **G2** (dopo la scelta 9, lista al Coordinatore): la voce aperta gialla
 nella barra della registrazione (`screens/RunDashboard.tsx`, `PageTabs`,

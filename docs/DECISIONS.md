@@ -15840,6 +15840,11 @@ metterlo su Instagram con tutte le varie animazioni».
   brani di TASK-301 o senza musica. Una `VideoScene` fatta in un file di
   sole funzioni, come lo stretching (ADR-0415): la pagina nascosta e il
   video della corsa non si toccano.
+  La scena (`gym/gymVideo.ts`, parte B1, #2528) tiene i colori dei dati
+  del Feed senza toccare la pagina: viaggiano nei `colors` della scena
+  coi loro nomi, con un solo cast documentato; i blocchi girati dei
+  muscoli sono linee spesse a estremi tondi; gli omini sono ridisegnati
+  e si muovono; l'impaginazione è quella della «Story», coi numeri 2 × 2.
 - **Niente più del post**: con «Show exercises» spento immagine e video
   mostrano solo tempo e battito.
   E nessun «New level»: l'utente l'ha tolto dal post lo stesso giorno

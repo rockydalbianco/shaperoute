@@ -3,9 +3,13 @@
 **Stato**: In corso · parte 0 chiusa il 2026-12-22 (le scelte e i testi
 approvati dall'utente, qui sotto; la 8 e la 9 sono arrivate dalla parte
 A1); A1 (#2450, merge 3aa1fb1d), A2 (#2478, merge 197d35a7) e A2b
-(#2496, merge 0b179129) in `main` il 2026-12-23, spente; prossimo: le
-foto di A3 al turno del simulatore dal Coordinatore, la scelta
-dell'utente sui numeri, il suo sì e l'accensione; poi il video (B1)
+(#2496, merge 0b179129) in `main` il 2026-12-23; dal 2026-12-25 la
+scheda è accesa solo nell'app di prova (`GYM_SHARE_CARD_ON = isPreview()`,
+commit 20b68a8a) e spenta per tutti gli altri; B1, la scena del video
+(#2528, merge 65bbdedf), in `main` il 2026-12-25, usata da nessuna
+pagina; in corso: le foto di A3 (turno del simulatore dal Coordinatore),
+poi le scelte dell'utente, il suo sì e l'accensione per tutti; prossimo
+del video: B2
 **Fase**: 5 · **Filone**: Allenamento, chiesto direttamente dall'utente il
 2026-12-22
 **Branch**: documenti su `docs/TASK-669-part-0` (in `main` col lotto del
@@ -171,6 +175,12 @@ esercizi (come la costruisce A2b) oppure in una riga come nel bozzetto
 differenza di A2b dal bozzetto approvato: l'utente la decide col bozzetto
 accanto alla schermata vera.
 
+**Aperta, segnalata da B1** (non ancora chiesta all'utente): in tedesco
+l'etichetta «Durchschn. Herzfrequenz» esce tagliata nelle caselle 2 × 2,
+sulla scheda e nel video allo stesso modo. Un testo tedesco più corto o
+l'etichetta su due righe lo risolvono in entrambi: è una scelta di testo,
+dell'utente, da fargli vedere nelle foto di A3.
+
 ## Le parti
 
 Ogni parte è una PR, e la sua lista dei file va al Coordinatore prima del
@@ -309,18 +319,54 @@ codice. I percorsi sono sotto `apps/mobile/src/`.
   col solo tempo che un istante dopo diventa intera, con la foto del
   post che arriva: va bene così o serve un'attesa, lo dice l'utente; il
   puntino del piccolo logo su un telefono in tono chiaro (decisione 39).
+  Segnalato da B1, da guardare: nella «Story» senza foto un allenamento
+  di un'ora o più («1 h 05 min» a 20 pt in caselle da ≈ 88 pt) rischia
+  il taglio, perché nella scheda il valore non si rimpicciolisce come
+  nel video; l'etichetta tedesca del battito tagliata (vedi «Aperta»).
+  - **stato (2026-12-25)**: sessione aperta dall'utente; il Coordinatore
+    ha detto sì al turno per la sola scheda, senza aspettare il video.
+    Il Mac si è riavviato durante la preparazione: nessuna foto ancora.
+    Deciso dal Coordinatore: niente secondo dispositivo a 2 pixel per
+    punto (la nitidezza dalle misure dell'immagine esportata) e niente
+    Android (su questo Mac non c'è un emulatore). La scheda è accesa
+    nell'app di prova dal commit 20b68a8a, così l'utente la giudica
+    anche dal telefono; l'accensione per tutti resta dopo il suo sì.
 - **B1 — la scena del video, spenta.** Un file nuovo di sole funzioni,
   `gym/gymVideo.ts` con `gym/gymVideo.test.ts`: la `VideoScene` di 12 s
   (apertura col cuore e il titolo, i muscoli che si accendono, i numeri
   che salgono, gli esercizi in fila, la chiusura col logo), con e senza
   esercizi.
+  - **stato (2026-12-25)**: PR #2528, un commit (dd1531e1), in `main` col
+    merge 65bbdedf. Solo i due file nuovi, lista approvata dal
+    Coordinatore; `share/videoScene.ts`, `share/videoPage.ts` e
+    `stretch/routineVideo.ts` non toccati. CI verde. Nessuna pagina usa
+    la scena: nell'app non cambia niente. Nessun MP4, nessuna anteprima
+    dei fotogrammi, nessuna prova sul telefono: sono di B2 e B3. Dopo il
+    riavvio del Mac del 2026-12-25 le ultime modifiche le ha controllate
+    solo la CI, non una corsa in locale.
 - **B2 — «Video» nella pagina.** Il formato «Video» per la palestra con
   la scelta della musica, dietro `GYM_SHARE_VIDEO_ON` spento:
   `share/SharePost.tsx`, `share/editor/shareEditor.ts`,
   `gym/gymShareOn.ts` e le loro prove. `share/RunVideo.tsx` e
   `share/videoPage.ts` restano come sono, se «Da verificare» regge.
+  - Dalla consegna di B1: la scena si fa con
+    `gymVideoScene({ name, day, title, card, durationS })`, dove `card`
+    è `gymShareCard({ …, format: GYM_VIDEO_FORMAT })` senza foto, e si
+    passa alla pagina nascosta come quella della corsa; il file esce
+    `MuW-gym.mp4`. La musica (scelta 5) è di questa parte.
+    `gym/gymShareOn.ts` dal 2026-12-25 tiene `GYM_SHARE_CARD_ON` acceso
+    nell'app di prova: la lista di B2 al Coordinatore lo dice.
 - **B3 — la prova sul telefono e l'accensione.** Il video sull'iPhone
   dell'utente (Instagram lo accetta), il suo sì, l'accensione e l'OTA.
+  Dalla consegna di B1, da guardare: l'impaginazione del video è quella
+  della «Story» (corpi a sinistra, numeri 2 × 2), non quella del
+  bozzetto coi quattro numeri in riga: è la differenza più visibile e la
+  vede l'utente (decisione 46); la scena di una scheda piena pesa
+  ≈ 2,3 milioni di caratteri, il doppio di una routine di stretching, e
+  sul telefono non è provata (`injectJavaScript`; la prova mette un
+  tetto a 3 milioni); il tempo di costruzione sul telefono non è
+  misurato; le zone sicure di Instagram (testa a 72 px dall'alto, sito
+  in fondo).
 
 ## Da verificare (tecnico, nella parte che lo tocca)
 
@@ -340,6 +386,9 @@ codice. I percorsi sono sotto `apps/mobile/src/`.
 - B1: gli omini degli esercizi sono View (`gym/ExerciseFigure.tsx`). Nel
   video si ridisegnano dai numeri di `gym/moves.ts`, o le righe restano
   senza omino.
+- **I tre punti di B1 sono chiusi sul codice** (2026-12-25, decisioni
+  43–45): nessuna operazione nuova, la pagina del video non si tocca, i
+  colori del Feed restano.
 
 ## Fuori scope
 
@@ -606,3 +655,65 @@ scritta:
 42. **Solo la scheda e la foto usano la chiave trovata**
     (`GymSharePicture gymKey`, `storyKey`). «Post to Feed», `keep()` e il
     foglio del post usano ancora `run.key`: dal Feed il post c'è già.
+
+Dalla parte B1 (PR #2528, 2026-12-25), prese dalla sessione che l'ha
+scritta. I primi tre chiudono «Da verificare»:
+
+43. **I blocchi girati** si disegnano senza un'operazione nuova: la
+    pagina fa le linee con estremi e gomiti tondi. Un blocco tondo
+    quanto è largo è una sola linea spessa; un altro blocco girato è la
+    linea chiusa attorno al blocco ristretto del suo raggio, ripetuta
+    verso il centro finché è pieno; uno vuoto è la linea lungo il bordo.
+    Una prova campiona ogni forma di `MUSCLE_ZONES` e del corpo: coperto
+    dentro, niente fuori.
+44. **I colori del Feed restano, senza toccare la pagina**: la pagina
+    prende il colore con `scene.colors[role] || scene.colors.ink`,
+    qualunque nome abbia il ruolo. I colori della scheda viaggiano nei
+    `colors` della scena (muscoli `muscle`, tempo `readiness.easy`,
+    energia `energy`, chili `readiness.train`, battito
+    `readiness.heart`, fondi e bordi), tutti letti da `NIGHT`.
+    `ColorRole` ne nomina solo otto: c'è un solo cast documentato
+    (`paint` in `gymVideo.ts`), strada scelta dal Coordinatore, e una
+    prova tiene ferma la riga della pagina su cui regge. Quindi nessun
+    ripiego su bianco e giallo e nessuna domanda all'utente.
+45. **Gli omini degli esercizi** sono ridisegnati da `partsOf` (tratti →
+    linee, dischi → punti, blocchi → capsule) e nel video si muovono. Il
+    manubrio è disegnato a linee, perché il segno dell'app è un PNG e la
+    pagina non disegna immagini.
+46. **L'impaginazione è quella della «Story» di A1**, non del bozzetto:
+    corpi a sinistra e numeri 2 × 2 a destra. Quattro numeri in riga
+    taglierebbero «1 h 05 min», «412 kcal» e l'etichetta tedesca del
+    battito. Da far vedere all'utente in B3.
+47. **I tempi** (`GYM_VIDEO_S`): quelli del bozzetto fino ai numeri; i
+    numeri salgono in 2,5 s (4,4 → 6,9); le righe da 7,0 a passi di 0,3;
+    «+ n more» dopo l'ultima riga; il sito 0,2 s dopo; la scheda esce a
+    9,5–9,9; il logo entra a 9,7, è intero a 10,4 e resta fermo fino
+    all'ultimo fotogramma, senza dissolvenza finale.
+48. **Con gli esercizi nascosti** non c'è corpo né lista da aspettare: i
+    numeri arrivano a 2,9 s e salgono fino a 5,5; il manubrio giallo al
+    centro sopra i numeri centrati. **Senza esercizi** (allenamento
+    salvato vuoto): il manubrio al posto dei corpi, i numeri accanto,
+    niente righe.
+49. **Larghezze stimate**: una scena non può misurare il testo; dove un
+    posto dipende da una larghezza la si stima dalle lettere, abbondando
+    (`emsOf`). I valori hanno tutti la stessa grandezza, ridotta se
+    serve («1 h 05 min»).
+50. **Il titolo d'apertura** è grande come `font.display`; se è lungo
+    scende fino a `font.title`, poi va su due righe. Sotto: «nome · Gym ·
+    tempo», senza «Gym» due volte se manca il titolo.
+51. **I corpi si disegnano da soli** (il bordo percorre ogni blocco); i
+    muscoli «scattano» come nel bozzetto; l'alone è piatto come quello
+    della scheda. La barretta gialla di avanzamento in fondo al bozzetto
+    non è disegnata: era l'orologio del bozzetto, non parte del video.
+52. **`GYM_VIDEO_BODY`** è una terza copia dei blocchi del corpo
+    (`MuscleMap` tiene i suoi privati): una prova disegna `MuscleMap` e
+    tiene uguali le due.
+53. **Corpi e muscoli fatti una volta per stato** e condivisi tra i
+    fotogrammi: rifarli a ogni fotogramma costava circa sei volte la
+    scena di una routine di stretching.
+54. `look: "2d"` (fondo notte senza mappa), file `MuW-gym.mp4`,
+    `GYM_VIDEO_FORMAT = "story"`, `GYM_VIDEO_POINT = 3`.
+55. **Per la CI**: `gymVideo.test.ts` è grande (≈ 45 kB). Se un giorno
+    comparisse un «Exceeded timeout of 5000 ms» lì, il rimedio è
+    spostare le prove più pesanti (il campionamento dei blocchi, la
+    scena uguale a sé stessa) in un file loro, non alzare il limite.

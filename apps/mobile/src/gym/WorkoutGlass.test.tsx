@@ -16,11 +16,11 @@ import { RestPanel } from "./RestPanel";
 import { chooseExercise, newWorkout, pauseWorkout, type Workout } from "./workout";
 import { WorkoutScreen } from "./WorkoutScreen";
 
-const mockSwitch = { on: true };
-jest.mock("../ui/glassDockOn", () => ({
-  get GLASS_DOCK_ON() {
-    return mockSwitch.on;
-  },
+// The real switch, on the copy of the app each channel is.
+const mockCopy = { channel: "preview" as string | null };
+jest.mock("../updates/channel", () => ({
+  ...jest.requireActual("../updates/channel"),
+  isPreview: () => mockCopy.channel === "preview",
 }));
 jest.mock("../ui/useGlassMode", () => ({
   ...jest.requireActual("../ui/useGlassMode"),
@@ -51,7 +51,7 @@ const NOW = 1_800_000_000_000;
 const LIGHT = expect.objectContaining({ inset: true, color: glass.rimTop });
 
 beforeEach(() => {
-  mockSwitch.on = true;
+  mockCopy.channel = "preview";
   jest.mocked(useGlassMode).mockReturnValue("glass");
 });
 
@@ -171,22 +171,27 @@ test("in a rest «Skip» stands between the two steps, all of glass", async () =
   expect(face("rest-skip").backgroundColor).toBe(color.accent);
 });
 
-test("with the switch off the workout is as it was", async () => {
-  mockSwitch.on = false;
-  await show();
-  expect(screen.queryByTestId("gym-dock")).toBeNull();
-  expect(screen.queryByTestId("stop-ring", { includeHiddenElements: true })).toBeNull();
-  expect(screen.getByTestId("stop-fill")).toBeTruthy();
-  for (const id of ["gym-pause", "same-again", "add-exercise", "set-reps-less"]) {
-    expect(face(id).backgroundColor).toBe(color.surfaceRaised);
-    expect(face(id).boxShadow).toBeUndefined();
-  }
-  expect(face("set-reps-less").borderRadius).toBe(radius.md);
-  expect(face("gym-minimize").backgroundColor).toBeUndefined();
-});
+test.each(["production", null])(
+  "on channel %s the workout is as it was",
+  async (one) => {
+    mockCopy.channel = one;
+    await show();
+    expect(screen.queryByTestId("gym-dock")).toBeNull();
+    expect(
+      screen.queryByTestId("stop-ring", { includeHiddenElements: true }),
+    ).toBeNull();
+    expect(screen.getByTestId("stop-fill")).toBeTruthy();
+    for (const id of ["gym-pause", "same-again", "add-exercise", "set-reps-less"]) {
+      expect(face(id).backgroundColor).toBe(color.surfaceRaised);
+      expect(face(id).boxShadow).toBeUndefined();
+    }
+    expect(face("set-reps-less").borderRadius).toBe(radius.md);
+    expect(face("gym-minimize").backgroundColor).toBeUndefined();
+  },
+);
 
-test("with the switch off a rest is as it was", async () => {
-  mockSwitch.on = false;
+test.each(["production", null])("on channel %s a rest is as it was", async (one) => {
+  mockCopy.channel = one;
   await showRest();
   const order = screen
     .getAllByRole("button")

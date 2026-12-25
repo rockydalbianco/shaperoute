@@ -12,7 +12,7 @@ import {
   radius,
   space,
 } from "../theme/tokens";
-import { GLASS_DOCK_ON } from "../ui/glassDockOn";
+import { glassDockOn } from "../ui/glassDockOn";
 import { litGlass } from "../ui/litGlass";
 import { useGlassMode } from "../ui/useGlassMode";
 import type { Units } from "../units/units";
@@ -225,7 +225,7 @@ function StepButton({
     <Pressable
       style={({ pressed }) => [
         styles.step,
-        GLASS_DOCK_ON && [styles.stepRound, face],
+        glassDockOn() && [styles.stepRound, face],
         pressed && styles.stepPressed,
       ]}
       onPress={onPress}
@@ -234,7 +234,7 @@ function StepButton({
       hitSlop={space.xs}
       testID={testID}
     >
-      <Text style={[styles.stepText, GLASS_DOCK_ON && styles.stepSign]}>{label}</Text>
+      <Text style={[styles.stepText, glassDockOn() && styles.stepSign]}>{label}</Text>
     </Pressable>
   );
 }

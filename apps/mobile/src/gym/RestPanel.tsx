@@ -10,7 +10,7 @@ import {
 
 import { t } from "../i18n";
 import { color, fontSize, fontWeight, radius, space } from "../theme/tokens";
-import { GLASS_DOCK_ON } from "../ui/glassDockOn";
+import { glassDockOn } from "../ui/glassDockOn";
 import { glassRaise } from "../ui/glassRaise";
 import { litGlass } from "../ui/litGlass";
 import { useGlassMode } from "../ui/useGlassMode";
@@ -73,8 +73,8 @@ export function RestPanel({
   const chipRaise = glassRaise(useGlassMode());
   // The buttons too, with «Skip» between the two steps (TASK-690).
   const mode = useGlassMode();
-  const plain = GLASS_DOCK_ON && litGlass(mode, "plain");
-  const primary = GLASS_DOCK_ON && litGlass(mode, "primary");
+  const plain = glassDockOn() && litGlass(mode, "plain");
+  const primary = glassDockOn() && litGlass(mode, "primary");
   const left = restLeftMs(rest, nowMs);
   const customS = custom === null ? null : readDuration(custom, "timed");
   useRestOverSaid(rest);
@@ -117,7 +117,7 @@ export function RestPanel({
   return (
     <View style={styles.panel} testID="rest-panel">
       <Text
-        style={[styles.title, GLASS_DOCK_ON && styles.middle]}
+        style={[styles.title, glassDockOn() && styles.middle]}
         accessibilityRole="header"
       >
         {t("Rest")}
@@ -125,7 +125,7 @@ export function RestPanel({
       <Text style={styles.clock} accessibilityRole="timer" testID="rest-clock">
         {restClock(left)}
       </Text>
-      {GLASS_DOCK_ON ? (
+      {glassDockOn() ? (
         <View style={gymStyles.row}>
           {less}
           {skip}

@@ -5,13 +5,19 @@ import { HOLD_STOP_MS, HoldButton } from "../screens/HoldButton";
 import { color, paletteOf } from "../theme/tokens";
 import { BRIGHTNESS_STEPS, DEFAULT_TONE, TONES } from "../theme/tone";
 import { GlassDock } from "./GlassDock";
-import { GLASS_DOCK_ON } from "./glassDockOn";
+import { GLASS_DOCK_ON, glassDockOn } from "./glassDockOn";
 import { contrastOf } from "./tint";
 import { useReduceMotion } from "./useReduceMotion";
 
 // The dock of what is being recorded and its «Stop» with the ring
 // (TASK-690, ADR-0441).
 
+const mockCopy = { channel: "production" as string | null };
+jest.mock("expo-updates", () => ({
+  get channel() {
+    return mockCopy.channel;
+  },
+}));
 jest.mock("./useReduceMotion", () => ({ useReduceMotion: jest.fn() }));
 
 beforeEach(() => {
@@ -26,8 +32,16 @@ const face = (id: string): ViewStyle =>
   );
 const turn = (id: string) => JSON.stringify(face(id).transform);
 
-test("the switch is off until the user's yes on the photos", () => {
+test("the glass is on in the testers' preview, and nowhere else yet", () => {
   expect(GLASS_DOCK_ON).toBe(false);
+  for (const [channel, on] of [
+    ["preview", true],
+    ["production", false],
+    [null, false],
+  ] as const) {
+    mockCopy.channel = channel;
+    expect(glassDockOn()).toBe(on);
+  }
 });
 
 test("the dock holds its buttons on a full ground", async () => {

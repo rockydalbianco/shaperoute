@@ -21,7 +21,7 @@ import {
   space,
 } from "../theme/tokens";
 import { GlassDock } from "../ui/GlassDock";
-import { GLASS_DOCK_ON } from "../ui/glassDockOn";
+import { glassDockOn } from "../ui/glassDockOn";
 import { litGlass } from "../ui/litGlass";
 import { useGlassMode } from "../ui/useGlassMode";
 import { useUnits } from "../units/useUnits";
@@ -208,9 +208,9 @@ export function WorkoutScreen({
   const insets = useSafeAreaInsets();
   // The buttons in glass (TASK-690); as they were with the switch off.
   const glassMode = useGlassMode();
-  const plain = GLASS_DOCK_ON && litGlass(glassMode, "plain");
-  const round = GLASS_DOCK_ON && litGlass(glassMode, "round");
-  const primary = GLASS_DOCK_ON && litGlass(glassMode, "primary");
+  const plain = glassDockOn() && litGlass(glassMode, "plain");
+  const round = glassDockOn() && litGlass(glassMode, "round");
+  const primary = glassDockOn() && litGlass(glassMode, "primary");
   const units = useUnits();
   const body = useBody();
   const [picking, setPicking] = useState(workout.current === null);
@@ -355,7 +355,7 @@ export function WorkoutScreen({
       style={[
         gymStyles.button,
         current === null ? [gymStyles.primary, primary] : plain,
-        GLASS_DOCK_ON && current !== null && styles.paired,
+        glassDockOn() && current !== null && styles.paired,
       ]}
       onPress={() => setPicking(true)}
       accessibilityRole="button"
@@ -371,7 +371,7 @@ export function WorkoutScreen({
       style={[
         gymStyles.button,
         plain,
-        GLASS_DOCK_ON && styles.paired,
+        glassDockOn() && styles.paired,
         again === null && gymStyles.disabled,
       ]}
       disabled={again === null}
@@ -405,14 +405,14 @@ export function WorkoutScreen({
           {/* The workout made small: the app under it, its bar over it
               (TASK-633). */}
           <Pressable
-            style={[styles.minimize, GLASS_DOCK_ON && [styles.minimizeRound, round]]}
+            style={[styles.minimize, glassDockOn() && [styles.minimizeRound, round]]}
             onPress={() => minimizeWorkout(workout, typed)}
             hitSlop={space.sm}
             accessibilityRole="button"
             accessibilityLabel={t("Minimize workout")}
             testID="gym-minimize"
           >
-            {GLASS_DOCK_ON ? (
+            {glassDockOn() ? (
               <View style={styles.minimizeChevron} />
             ) : (
               <Text style={styles.minimizeSign}>⌄</Text>
@@ -544,7 +544,7 @@ export function WorkoutScreen({
                 {`✓ ${t("Log set")}`}
               </Text>
             </Pressable>
-            {GLASS_DOCK_ON ? (
+            {glassDockOn() ? (
               <View style={styles.pair}>
                 {sameAgain}
                 {addExercise}
@@ -561,7 +561,7 @@ export function WorkoutScreen({
             })}
           </Text>
         )}
-        {(!GLASS_DOCK_ON || current === null) && addExercise}
+        {(!glassDockOn() || current === null) && addExercise}
         {done && (
           <ExerciseList
             exercises={{
@@ -572,7 +572,7 @@ export function WorkoutScreen({
           />
         )}
       </ScrollView>
-      {GLASS_DOCK_ON ? (
+      {glassDockOn() ? (
         <GlassDock
           style={[styles.dock, { marginBottom: insets.bottom + space.sm }]}
           testID="gym-dock"

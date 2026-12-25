@@ -191,6 +191,31 @@ pesce gatto), «Truite marbrée» (GBIF). Senza una fonte trovata:
 - **D**: foto nel simulatore al turno del Coordinatore → sì dell'utente →
   accensione.
 
+## Parte A1 — le catture sul telefono (via del Coordinatore, 2026-12-25)
+
+Spenta e senza schermate. Niente registro degli sport, testi, nativo o
+server. Branch `feat/TASK-693-a1-catches`, da `main`; PR normale.
+
+File: nuovi in `apps/mobile/src/fishing/` (`fish.ts`, `catches.ts`,
+`catchStore.ts`, `fishingOn.ts`, coi test); esistente solo
+`account/phoneOwners.ts`, una riga dopo l'ultima voce della lista.
+
+- `fish.ts`: i 15 pesci come codici, nell'ordine della tabella. I nomi
+  arrivano coi testi.
+- `catches.ts`, funzioni pure. Una cattura ha id, istante, id del segno
+  (null senza posizione) e, facoltativi: pesce, nome scritto a mano per «Altro
+  pesce», lunghezza in metri, peso in kg, esca, rilasciato o tenuto, nome del
+  lago. Le foto arrivano con la parte B.
+- `catchStore.ts`: un file per account (`ownedKept`). Il punto sta solo nel
+  segno di `watermarks/marksStore` (sport `fishing`), importato, non copiato.
+  Al più 1000 catture, contate qui: anche quelle senza posizione.
+- Segnare: se la cattura non si salva, il segno si toglie. Eliminare toglie
+  anche il segno. Una cattura il cui segno non c'è più resta, senza posto.
+- **Il punto è un dato privato**: niente rete e niente log in `fishing/`,
+  provato da un test. Uscendo dall'account le catture restano nascoste;
+  cancellandolo si eliminano catture **e** segni. La copia dei dati la fa il
+  server, che non le riceve.
+
 ## Criteri di accettazione
 
 - [ ] Un tocco su «Catch» salva la cattura alla posizione attuale.

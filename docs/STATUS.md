@@ -25,8 +25,6 @@ dell'utente, una pubblicazione alla volta, dal Coordinatore (`AGENTI.md`).
 
 ## Prossimo passo
 
-**TASK-624** (misure del corpo, chiuso): uscito con l'OTA 49 (2026-12-25);
-resta la prova dell'utente sul telefono coi passi in `tasks/TASK-624.md`, «Esito».
 **TASK-600 D** (piani a forme): l'utente prova la bozza #2251 coi passi in
 `tasks/TASK-600.md` e dice sì al Coordinatore.
 **TASK-622** (tramonto, chiuso): resta l'OTA col sì dell'utente, poi la

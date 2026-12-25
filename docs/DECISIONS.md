@@ -765,6 +765,7 @@ lasciando le righe d'indice.
 - ADR-0492 — Pilates come sport a sé (TASK-676): tappetino, anello, palla, elastico e reformer; 27 esercizi e 10 sessioni definiti nell'app; una sessione è una sessione di stretching con attività `pilates` (stessa tabella ed endpoint, solo i vincoli da allargare); ripetizioni al ritmo della figura; figure a tinte piatte con la schiena in più tratti, in sole viste, da provare per prima · 2026-12-23 · Accettata
 - ADR-0497 — I segnaposti in canoa e paddle (TASK-687): solo sul telefono, per account, mai nel server, nel post o nel GPX; un livello e un tocco lungo nella mappa comune, accesi solo con `paddling`; niente avvisi di pericolo · 2026-12-23 · Attiva
 - ADR-0498 — Uscite in canoa e paddle più belle (TASK-688): cinque parti in ordine scelto dall'utente; A mostra la partenza anche seguendo una forma, una targhetta con freccia e distanza in linea d'aria, solo con `paddling`; «partenza» e non «riva», nessuna linea sulla mappa, nessuna promessa di sicurezza · 2026-12-25 · Attiva
+- ADR-0505 — Hockey su ghiaccio, poi prato e inline (TASK-692): partita senza km né GPS, tre tempi con cronometro effettivo facoltativo, penalità col numero di maglia, linee col conto dei cambi, formazione a 22 maglie coi soprannomi solo sul telefono; acceso tutto insieme · 2026-12-25 · Attiva
 
 ## Voci nuove
 
@@ -16284,3 +16285,42 @@ nell'uscita libera (`StartPointer`), non quando si segue una forma.
 
 **Conseguenze**: A è solo JS, senza server, migrazione, nativo né privacy.
 C chiede i contorni dei laghi, che l'app non ha: `lakes.json` ha solo punti.
+
+## ADR-0505 — Hockey su ghiaccio, poi su prato e inline
+
+**Stato**: Attiva · 2026-12-25 · TASK-692 (parte 0, soli documenti). Numero
+dal Coordinatore (fork 7). Le nove scelte sono **dell'utente**
+(`tasks/TASK-692.md`, «Parte 0»); il codice aspetta TASK-579 A1, il sì
+dell'utente e un posto in coda.
+
+**Contesto**: l'utente ha chiesto per l'hockey la stessa formazione animata
+del calcio, ma l'hockey non è uno sport dell'app. Si gioca al chiuso, col
+telefono fuori dalla pista: niente GPS, e i passi non misurano chi pattina.
+
+**Decisione**:
+- `ice_hockey` «Ice hockey» / «Hockey su ghiaccio» 🏒, in «In campo», con
+  «Matches», «Oggi», post e badge come gli altri sport a partita (ADR-0436).
+- **Nessun km**, neanche stimato: tempo, risultato, propri numeri, battito
+  e calorie con l'orologio.
+- Tre tempi, supplementare e rigori, a tempo vero; **in più** un cronometro
+  effettivo da fermare e far ripartire, facoltativo.
+- Risultato per tempo; gol, assist, tiri, minuti di penalità; per il
+  portiere parate e gol subiti. Durante la partita o alla fine.
+- Penalità «noi» / «loro» da 2, 5 o 10 minuti, col conto alla rovescia, la
+  superiorità e il **numero di maglia** di chi è punito, mai un nome.
+- Linee preparate prima, mostrate con un tocco, col **conto di turni e
+  minuti** per chi lo segue dalla panchina.
+- La formazione è quella di TASK-579 A1 (ADR-0459, precisazione A), con 22
+  maglie e gli schemi di superiorità e inferiorità; i soprannomi restano
+  solo sul telefono e non sono mai pubblicati.
+- Tutto si accende insieme, col sì dell'utente. Prato e inline dopo, come
+  due sport a parte, con domande loro.
+
+**Motivo**: un numero sbagliato è peggio di nessun numero, quindi niente km
+dai passi. Cronometro e cambi chiedono una persona in panchina: restano
+facoltativi, così chi gioca da solo salva comunque la partita (lettura
+dell'agente delle scelte 2 e 5).
+
+**Conseguenze**: serve una migrazione (numero dal Coordinatore). Penalità,
+turni e risultato per tempo non stanno in `COURT_RULES` di oggi: se
+allargarlo o fare rotte proprie si decide nella parte A.

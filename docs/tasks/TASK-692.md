@@ -1,13 +1,14 @@
 # TASK-692 — Hockey: prima quello su ghiaccio, poi prato e inline
 
-**Stato**: In corso · parte 0 (solo docs e domande all'utente) aperta il
-2026-12-25; il codice non è partito
+**Stato**: In corso · parte 0 (solo docs e domande all'utente) fatta il
+2026-12-25: le nove scelte hanno la risposta dell'utente; il codice non è
+partito
 **Fase**: 5 · **Filone**: «Campo» (TASK-552), fuori dai tre filoni del
 2026-11-26: il codice va in coda dopo TASK-579 A1 e parte solo col sì
 dell'utente
 **Branch**: parte 0 `docs/TASK-692-part-0` (senza PR, la raccoglie il
 Coordinatore); poi una PR per parte
-**ADR**: numero dal Coordinatore a scelte fatte · numero del task dal
+**ADR**: ADR-0505, dal Coordinatore il 2026-12-25 a scelte fatte · numero del task dal
 Coordinatore (fork 7) il 2026-12-23
 **Dipende da**: TASK-552 (ADR-0436, gli sport di campo), TASK-579 A1
 (ADR-0459, precisazione A: la formazione)
@@ -172,6 +173,39 @@ cinque lingue, in chiaro nella domanda, prima del codice che li usa.
 - **H — Hockey su prato**, poi **I — Hockey inline** (7): domande loro
   prima del codice. **Aspettano**: F e la prova dell'utente sul ghiaccio.
 
+### Server e migrazione
+
+**Sì, servono tutti e due**, nella parte A; B–G non toccano il server salvo
+E (post e badge). La migrazione (numero dal Coordinatore quando si parte;
+il 2026-12-25 la prima libera è la 0138) solo allarga, sullo stampo della
+0110 e della 0124:
+
+- `runs_activity_check` con `ice_hockey`;
+- `runs_track_check`: l'hockey si salva senza traccia;
+- `run_matches_position_check` coi ruoli che mancano;
+- colonne nuove per penalità, turni delle linee e risultato per tempo,
+  vuote per gli altri sport.
+
+Il server va aggiornato prima dell'OTA che accende l'hockey, col sì
+dell'utente. I soprannomi e la formazione non arrivano mai al server.
+
+### Che cosa riusa delle schermate di gioco dei cinque sport
+
+Le schermate su misura sono in `apps/mobile/src/match/play/` (TASK-552 N).
+
+- **Così com'è**: `PlayFrame.tsx` (cornice, «Undo», i tocchi in fila, il
+  piede con pausa e «Stop» da tenere premuto) e `PlayScore.tsx` (la card in
+  due metà «Us» / «Them», la voce che legge il risultato).
+- **`liveScore.ts`**: punti di squadra, «Undo», risultato di ogni periodo.
+  Oggi quest'ultimo resta sul telefono; l'hockey lo manda anche al server.
+- **Stampo**: `BasketPlay.tsx` per i periodi e i tocchi; il flusso al chiuso
+  `CourtIndoorScreen.tsx`, `CourtIndoorEnd.tsx` e la coda d'invio, senza la
+  distanza.
+- **Da aggiungere**: `playSports.ts` e `PlayRun.tsx` con l'hockey, le icone
+  in `playIcons.ts`.
+- **Nuovo, non c'è in nessuno dei cinque**: il cronometro effettivo, il
+  conto delle penalità, la striscia delle linee, i numeri del portiere.
+
 ### Da decidere in A (scelte tecniche)
 
 - Se l'hockey entra in `COURT_RULES` e `/me/court-matches` o ha rotte sue.
@@ -187,8 +221,8 @@ cinque lingue, in chiaro nella domanda, prima del codice che li usa.
 - [x] Parte 0: le scelte 1–9 hanno una risposta dell'utente, scritta qui
       con le sue parole e la data.
 - [x] Le parti del codice sono in ordine, con quello che ognuna aspetta.
-- [ ] ADR: voce intera e riga d'indice in `DECISIONS.md`.
-- [ ] Branch spinto e Coordinatore avvisato.
+- [x] ADR-0505: voce intera e riga d'indice in `DECISIONS.md`.
+- [x] Branch spinto e Coordinatore avvisato.
 
 ## File toccati
 
@@ -199,7 +233,31 @@ docs/tasks/TASK-692.md   (nuovo)
 docs/DECISIONS.md
 ```
 
-Le parti A–I: la lista si manda al Coordinatore prima del codice.
+Previsti per il codice (da ricontrollare su `main` e mandare al Coordinatore
+prima di ogni parte):
+
+- **A, nuovi**: `packages/shared-types/src/sports/ice_hockey.ts` e gli
+  esempi in `fixtures/`; `services/api/shaperoute_api/sports/ice_hockey.py`;
+  la migrazione; i test; `apps/mobile/src/sports/ice_hockey.ts`.
+  **Condivisi**: i registri degli sport (`sports/index.ts`,
+  `sports/__init__.py`), `match.ts`, `indoorMatch.ts`, `activities.py`,
+  `reads.py`, `court_matches.py`, `indoor_matches.py`, le fixture del
+  contratto, le liste «aggiunte da allora» dei test, `settings/sport.ts`,
+  `settings/sportFamilies.ts`, `sportSigns/sportIcons.ts` con l'icona,
+  `i18n/`; `engine.zip` rifatto per ultimo.
+- **B, nuovi**: `apps/mobile/src/match/hockey*` e `Hockey*`,
+  `match/play/HockeyPlay.tsx`. **Condivisi**: `match/play/playSports.ts`,
+  `PlayRun.tsx`, `playIcons.ts`, `match/courtSport.ts`, `courtIndoor*.ts`,
+  `CourtIndoor*.tsx`, `health/distanceReader.ts` o un lettore del solo
+  battito, `account/phoneOwners.ts`, `i18n/`.
+- **C**: `match/lineup/` (di TASK-579 A1) e file nuovi per pista e linee;
+  `account/phoneOwners.ts`, `i18n/`.
+- **D**: file nuovi `match/hockey*` per cronometro, penalità e turni;
+  `match/play/HockeyPlay.tsx`, `i18n/`.
+- **E**: `CourtMatchPostTile.tsx`, `courtMatchPost.ts`,
+  `court_match_posts.py`, `badges.py`, `profile/BadgesSection.tsx`, `i18n/`.
+- **F**: l'interruttore dell'hockey; la privacy solo se serve, al turno.
+- **G–I**: lista allora.
 
 ## Fuori scope
 
@@ -210,4 +268,7 @@ Le parti A–I: la lista si manda al Coordinatore prima del codice.
 
 ## Esito
 
-*(a fine task)*
+**Parte 0** (2026-12-25): nove domande, nove risposte dell'utente. Sei
+proposte accolte com'erano; tre allargate: il cronometro effettivo in più,
+il numero di maglia sulle penalità, il conto dei cambi. La decisione è
+ADR-0505. Il codice parte al turno del Coordinatore, in un contesto nuovo.

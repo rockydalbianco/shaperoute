@@ -4310,7 +4310,8 @@ cui tiene i numeri.
   la schermata dal vivo, col nome di chi la fa letto dalla programmata.
 - **La mappa Live** (TASK-592 parte D, ADR-0456; scelte 1, 2, 4, 6, 7 e
   14, testi e aspetto approvati l'8-12-2026). Tutto dietro `LIVE_MAP_ON`
-  (spento): da spento non c'è né la riga, né l'impostazione, né una
+  (acceso solo nell'app di prova, per la prova dell'utente sul telefono):
+  da spento non c'è né la riga, né l'impostazione, né una
   richiesta. Prima di «Plan a live», la riga «Map ›» in una card sua, col
   quadratino azzurro e dentro un punto nel suo anello (per VoiceOver «Live
   map»). Apre la mappa a tutto schermo sopra l'app (`liveMap/LiveMapScreen`):

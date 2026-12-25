@@ -72,6 +72,7 @@ function MovingFigure({
         key="back"
         back={tracks.back}
         belly={tracks.belly}
+        spine={tracks.spine}
         facing={pose.facing}
         place={place}
       />
@@ -116,7 +117,12 @@ function MovingFigure({
         <ArmPart arm={tracks.armFar} place={place} far />
         {tracks.legFar !== null && <LegPart leg={tracks.legFar} place={place} far />}
         {pose.legsInFront ? [back, leg] : [leg, back]}
-        <HeadPart neck={tracks.neck} facing={pose.facing} place={place} />
+        <HeadPart
+          neck={tracks.neck}
+          facing={pose.facing}
+          front={pose.look === "front"}
+          place={place}
+        />
         <ArmPart arm={tracks.armNear} place={place} />
       </>
     );

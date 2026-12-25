@@ -833,4 +833,72 @@ domanda né avviso, e i punti tenuti per i 15 minuti si cancellano
 subito; un «Sto bene» che arriva mentre l'avviso parte lo ferma (stesso
 lucchetto sulla live).
 
+### A5, B, C1 e C2 (2026-12-25)
+
+Tutto resta spento: `SWITCHED_ON = False` sul server, `SAFETY_CHECKIN_ON =
+false` nell'app.
+
+- **A5, il server** (#2539, migrazione `0140`): chiude le condizioni 1, 2,
+  4 (B) e 5 (C) qui sopra e il seguito di A4. Due riletture del
+  Coordinatore: otto punti chiusi in `c89c68ee`, cinque in `b4408b3d`,
+  nessun blocco.
+- **B, la pagina del sito** per chi riceve l'avviso: #2542, in main. La
+  copia sul sito vero vuole il sì dell'utente.
+- **C1, i contatti** (#2562) e **C2, il controllo durante l'attività**
+  (#2569): bozze una sull'altra, poi su `main` quando A5 è dentro. Tipi,
+  lint e jest di C2 li dice la CI di allora. Foto al simulatore a turno.
+
+**Scelte dell'utente** (2026-12-25): chi ha accettato può smettere di fare
+da contatto («Sì, può smettere»); approvati i 14 testi dei contatti e i 19
+del controllo durante l'attività, in cinque lingue.
+
+**Decise dall'agente su delega dell'utente**:
+
+- chi ha smesso si può richiedere di nuovo, una volta per ogni suo sì; un
+  no a quella richiesta è definitivo e non si vede;
+- la condizione 7 (E, server giù oltre 15 minuti a cavallo della fine) è
+  accettata: l'avviso parte senza posizione;
+- «ha ricevuto l'avviso» = ha la riga nel campanello (`bell_at`) o gli è
+  partita la push o la lettera (`told_at`). Le righe del campanello si
+  scrivono nella stessa transazione di ciò che dicono, con la live
+  bloccata;
+- le ricevute di Expo si aspettano in memoria: un riavvio in quei 15
+  minuti le perde;
+- i pulsanti di «Tutto ok?» aprono l'app: una risposta data a telefono
+  chiuso e mai arrivata sembrerebbe data.
+
+**Prima dell'accensione** (parte piccola, prima di `SWITCHED_ON`; il testo
+intero in `out/coordinatore/review-2539-delta.md`):
+
+1. **(P4)** Il `429` di «Rimanda l'invito» rivela che altri hanno scritto a
+   quell'indirizzo, e tiene uno slot anche se non parte niente. Una sola
+   risposta neutra per i due rifiuti, e lo slot si rende.
+2. **Un limite per gli inviti falliti**: oggi rendono sia lo slot sia il
+   posto dell'indirizzo, e resta solo il limite generale dell'API. Un
+   limite all'ora per account che conta ogni tocco, come `adds`. Va fatto
+   insieme al punto 1.
+3. **(P6)** Se si torna indietro all'interruttore spento con un controllo
+   aperto, le nuove live rispondono `409` e l'app non può chiuderlo:
+   leggere l'interruttore in `insert_share`, o contare i controlli aperti
+   prima di tornare indietro.
+4. **(P8)** Un contatto dall'altra parte di un blocco conta ancora fra i 10
+   salvati, e la copia dei dati lo mostra: togliere quelle righe come fa
+   l'app.
+5. **Righe dei documenti da correggere**: in `API.md` la chat saltata a live
+   scaduta «si segna fatta» (resta vuota); manca il `422` di «Rimanda
+   l'invito» con le email spente; «… sta bene» per email lo manda il giro,
+   10 volte a 6 minuti (non 3 a 30 secondi), e con le email accese il token
+   del link è lo stesso a ogni tentativo. In `safetyCheckin.ts`: `back_by`
+   vale fino a 10 minuti prima della fine della live.
+6. **La domanda all'utente**: se durante l'uscita l'ultimo contatto se ne
+   va (smette, blocca o ferma le email), chi è fuori lo deve sapere?
+   Proposta: una sola notifica, col testo in cinque lingue. Aperta.
+7. **La notifica locale di scorta** (ADR-0463, punto 1) non è in C2: il
+   telefono non sa se il controllo è ancora aperto, e potrebbe annunciare
+   un avviso che non parte. Da decidere: farla o toglierla dall'ADR.
+8. **«Back by» dalla durata del percorso** più 30 minuti: in C2 parte
+   sempre da due ore. Vuole `RunDashboard.tsx`, fermo fino a #1798.
+9. **La frase della privacy sui 15 minuti** (condizione 3) e le voci
+   «Contacts» di App Store Connect e Play Console, a mano dell'utente.
+
 ## Esito

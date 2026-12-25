@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { decimal } from "../../i18n";
+import { PocketScreen } from "../../screens/PocketScreen";
 import {
   color,
   fontSize,
@@ -77,8 +78,9 @@ const clock = (seconds: number) =>
  * read at once whether the flow held and what the sport's calculation
  * makes of it. While it records the screen stays on (a phone that locks
  * stops the app, and the hole would be the phone's, not the
- * headphone's); every recording is kept on the phone, to be shared
- * later. Its texts are English and written here: a tool for the trial,
+ * headphone's); «Pocket» covers it with the black screen of a run's pocket
+ * mode, which ignores touches, for a phone that goes in a jacket; every
+ * recording is kept on the phone, to be shared later. Its texts are English and written here: a tool for the trial,
  * not a part of the app, so no table has them.
  */
 export function MotionTrial({
@@ -95,6 +97,8 @@ export function MotionTrial({
   const [live, setLive] = useState<LiveNumbers | null>(null);
   const [silentS, setSilentS] = useState(0);
   const [holdHint, setHoldHint] = useState(false);
+  // The black screen that ignores touches, for a phone in a pocket.
+  const [covered, setCovered] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
   const [kept, setKept] = useState<string[]>(() => shelf.list());
   const samples = useRef<MotionSample[]>([]);
@@ -177,6 +181,7 @@ export function MotionTrial({
     setLive(null);
     setSilentS(0);
     setHoldHint(false);
+    setCovered(false);
     const started = motion.start();
     under.current = started ? { sport, place } : null;
     setRefused(!started);
@@ -185,6 +190,7 @@ export function MotionTrial({
   const stop = () => {
     const done = finish();
     setRecording(false);
+    setCovered(false);
     setResult(done);
     setKept(shelf.list());
   };
@@ -237,6 +243,22 @@ export function MotionTrial({
       )}
       {recording && holdHint && (
         <Text style={styles.note}>Keep your finger on it for a second to stop.</Text>
+      )}
+      {recording && (
+        <>
+          <Tap
+            style={styles.second}
+            onPress={() => setCovered(true)}
+            accessibilityRole="button"
+          >
+            <Text style={styles.secondText}>Pocket</Text>
+          </Tap>
+          <Text style={styles.note}>
+            Pocket: a black screen that ignores touches, for a phone in a pocket. The
+            recording goes on under it. Do not press the side button: a locked phone
+            stops the app. Hold the black screen for 2 seconds to come back.
+          </Text>
+        </>
       )}
       {refused && (
         <Text style={styles.words}>
@@ -317,6 +339,7 @@ export function MotionTrial({
           )}
         </View>
       )}
+      <PocketScreen on={recording && covered} onExit={() => setCovered(false)} />
       <KeptRecordings
         names={kept}
         disabled={recording}
@@ -449,6 +472,20 @@ const styles = StyleSheet.create({
     color: color.onAccent,
     fontSize: fontSize.input,
     fontWeight: fontWeight.semibold,
+  },
+  second: {
+    minHeight: MIN_TAP_SIZE,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: color.border,
+    backgroundColor: color.surface,
+  },
+  secondText: {
+    color: color.text,
+    fontSize: fontSize.input,
+    fontWeight: fontWeight.medium,
   },
   block: {
     gap: space.sm,

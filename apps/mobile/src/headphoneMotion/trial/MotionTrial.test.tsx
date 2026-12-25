@@ -20,6 +20,8 @@ jest.mock("expo-keep-awake", () => ({
 }));
 
 const NOW = () => new Date(2026, 11, 26, 10, 15, 0);
+/** The black screen of pocket mode, by what it says to a screen reader. */
+const COVER = "Pocket mode. Hold for 2 seconds to leave.";
 const TURN = (2 * Math.PI) / 4;
 
 /** Forty seconds of ski turns, as a headphone in a boot reads them. */
@@ -164,6 +166,30 @@ test("a flow that stops is said while recording, and in the verdict", async () =
   } finally {
     jest.useRealTimers();
   }
+});
+
+test("pocket: a black screen over the recording, which goes on; a hold gives the screen back", async () => {
+  const { fake, shelf, tree } = shown();
+  await tree;
+  // Nothing to cover before a recording.
+  expect(screen.queryByRole("button", { name: "Pocket" })).toBeNull();
+  await fireEvent.press(screen.getByRole("button", { name: "Start" }));
+  expect(screen.queryByLabelText(COVER)).toBeNull();
+  await fireEvent.press(screen.getByRole("button", { name: "Pocket" }));
+  const cover = screen.getByLabelText(COVER);
+  // A tap on the black screen is nothing.
+  await fireEvent.press(cover);
+  expect(screen.getByLabelText(COVER)).toBeOnTheScreen();
+  await act(async () => {
+    DESCENT.forEach(fake.emit);
+  });
+  await fireEvent(screen.getByLabelText(COVER), "longPress");
+  expect(screen.queryByLabelText(COVER)).toBeNull();
+  // Everything that came under the cover was recorded.
+  expect(screen.getByTestId("motion-trial-live")).toHaveTextContent(/1001 samples/);
+  await fireEvent(screen.getByRole("button", { name: "Hold to stop" }), "longPress");
+  expect(shelf.list()).toEqual(["airpods-ski-boot-20261226-101500.csv"]);
+  expect(screen.queryByRole("button", { name: "Pocket" })).toBeNull();
 });
 
 test("nothing arriving after the start is said too", async () => {

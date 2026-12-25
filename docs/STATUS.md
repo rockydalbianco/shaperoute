@@ -4,7 +4,7 @@
 > ultimo da aggiornare. Deve restare corto: lo storico è in `docs/archive/`
 > (si cerca con grep, non si legge intero).
 
-**Ultimo aggiornamento**: 2026-12-08 (lotto dei documenti dal 2026-12-05: voci dei task chiusi fuori, righe in `archive/COMPLETATI.md`) · **Fase corrente**: 5 — Sport e piattaforme
+**Ultimo aggiornamento**: 2026-12-25 (lotto dei documenti dal 2026-12-23: voci dei task chiusi fuori, righe in `archive/COMPLETATI.md`) · **Fase corrente**: 5 — Sport e piattaforme
 
 ---
 
@@ -12,7 +12,7 @@
 
 MuW è sull'App Store (la 1.2.2 con l'app per Apple Watch, dal 2026-12-06;
 OTA di produzione fino al 49, del 2026-12-25 da `d62ca915`: i cinque sport
-di campo accesi per tutti; server al passo 47) e in preparazione su
+di campo accesi per tutti; server al passo 53) e in preparazione su
 Google Play (TASK-294).
 L'API gira sul server Hetzner (`api.getmuw.app`) con PostgreSQL; il sito è
 `getmuw.app`. L'app disegna forme, parole, foto e disegni a mano come
@@ -26,8 +26,6 @@ dell'utente, una pubblicazione alla volta, dal Coordinatore (`AGENTI.md`).
 
 ## Prossimo passo
 
-**TASK-624** (misure del corpo, chiuso): uscito con l'OTA 49 (2026-12-25);
-resta la prova dell'utente sul telefono coi passi in `tasks/TASK-624.md`, «Esito».
 **TASK-600 D** (piani a forme): l'utente prova la bozza #2251 coi passi in
 `tasks/TASK-600.md` e dice sì al Coordinatore.
 **TASK-622** (tramonto, chiuso): resta l'OTA col sì dell'utente, poi la

@@ -2,8 +2,8 @@
 
 **Stato**: Done (2026-12-23) — A (#2369), B (#2374), privacy (#2413, sito
 online il 2026-12-22) e C (#2474, 034c0069) in `main`, misure accese. Uscito
-con l'OTA 49 (2026-12-25, d62ca915); resta la prova dell'utente sul
-telefono («Esito»).
+con l'OTA 49 (2026-12-25, d62ca915); provato dall'utente sul telefono il
+2026-12-25 («Tutto ok»).
 **Origine**: studio del 2026-12-18 (Pompo, `scan-2026-12-18/PROPOSTE.md`,
 voce 4), «Sì, tutte e 5» dell'utente.
 **Filone**: Allenamento / Alimentazione.
@@ -143,7 +143,8 @@ la sola aggiunta in grassetto.)
 - **OTA 49** — pubblicato dal Coordinatore il 2026-12-25 (d62ca915): misure
   accese per tutti.
 
-Resta **la prova dell'utente sul telefono** (OTA 49 uscito):
+**Prova dell'utente sul telefono** (OTA 49), fatta il 2026-12-25 coi passi qui
+sotto: «Tutto ok».
 1. «Nutrition» → la pagina del peso: sotto le pesate c'è «Misure» con
    «Ancora nessuna misura» e «Aggiungi misure».
 2. «Aggiungi misure»: scrivere solo la vita (per esempio 85) e «Salva»; la

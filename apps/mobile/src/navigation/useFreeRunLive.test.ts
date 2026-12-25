@@ -68,7 +68,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  saveSport("running");
+  saveSport("run");
 });
 
 /** A free outing of `sport`, begun and stopped. */
@@ -79,7 +79,7 @@ async function outing(sport: Sport): Promise<void> {
 }
 
 test("a run without a route has its tiles on the lock screen, gone at the stop", async () => {
-  await outing("running");
+  await outing("run");
   expect(startFreeLiveActivity).toHaveBeenCalledTimes(1);
   expect(endLeftLiveActivity).not.toHaveBeenCalled();
   expect(end).toHaveBeenCalledTimes(1);
@@ -126,13 +126,13 @@ test("a run taken up again has its tiles again: its activity is not closed as a 
     track: { fixes: [fixAt(0, 600_000), fixAt(1500, 60_000)], distanceM: 1500 },
     status: "stopped",
   });
-  await outing("running");
+  await outing("run");
   expect(startFreeLiveActivity).toHaveBeenCalledTimes(1);
   expect(endLeftLiveActivity).not.toHaveBeenCalled();
 });
 
 test("Pause and Resume leave the run's activity as it is", async () => {
-  saveSport("running");
+  saveSport("run");
   const { unmount } = await renderHook(() => useFreeRun(true));
   await act(async () => skipCountdown());
   await act(async () => pauseRun());
@@ -146,7 +146,7 @@ test("Pause and Resume leave the run's activity as it is", async () => {
 
 test("a run on a build without the tiles goes on with no activity", async () => {
   jest.mocked(startFreeLiveActivity).mockReturnValue(null);
-  await outing("running");
+  await outing("run");
   expect(startFreeLiveActivity).toHaveBeenCalledTimes(1);
   expect(end).not.toHaveBeenCalled();
 });

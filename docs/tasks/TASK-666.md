@@ -719,7 +719,14 @@ copia è pronta): schermata di gioco nuova (`COURT_PLAY_ON` vero nella
 copia), campo sulla mappa e zone arancioni, un avviso rosso, sezioni in
 tono chiaro (con `chipOn` e i gialli di G3), fine corsa con «Save»
 giallo, fine palestra con una serie, **visore dei post in tono scuro**
-(chiesto dal Coordinatore per TASK-671).
+(chiesto dal Coordinatore per TASK-671). Aggiunte il 2026-12-25: il
+**Cibo col selettore giallo** (`pageTabs` acceso solo nella copia), la
+**fine della partita** nella schermata di gioco nuova, i **pulsanti di
+registrazione** di TASK-690 A se #2491 è in `main` quel giorno, la **«%»
+di `CourtHeat`** sulla zona più calda nel tono scuro (2,59:1, da
+correggere all'accensione). **La copia è pronta dal 2026-12-25**
+(`main` 5819058d + il ramo di #2513, aspetto acceso, `tsc` 0 errori):
+passi in `out/TASK-666/photos/README.md`.
 
 I titoli dei gruppi in Impostazioni (alcuni gialli, altri grigi) **non
 sono un difetto**: prendono il colore della sezione a cui appartengono

@@ -5992,6 +5992,17 @@ export const DE: Table = {
   "Time for your measurements": "Zeit für deine Maße",
   "Last time: {date}": "Letztes Mal: {date}",
   // end of TASK-674 A
+  // TASK-694 A2: the new «Add food» page (texts approved 2026-12-25)
+  "Added@@food": "Hinzugefügt",
+  "My foods": "Meine Lebensmittel",
+  "1 food": "1 Lebensmittel",
+  "{count} foods": "{count} Lebensmittel",
+  "Foods you add to your diary show up here.":
+    "Hier findest du die Lebensmittel aus deinem Tagebuch.",
+  "No foods of yours yet. Add the first one.":
+    "Noch kein eigenes Lebensmittel. Trag das erste ein.",
+  "Remove {name}@@food": "{name} entfernen",
+  // end of TASK-694 A2
   // TASK-674 B: weight and height in «Add measurements» (texts approved 2026-12-23)
   "Saved as today's weigh-in.": "Wird als heutiges Wiegen gespeichert.",
   "Your height in Settings changes too.":

@@ -4,6 +4,8 @@
 2026-12-23, foto dei bottoni approvate dall'utente («Sì, va bene»). **Fuori con
 l'OTA 49**, pubblicato dal Coordinatore il 2026-12-25 da `d62ca915`, che
 contiene tutt'e due. Un bottone spento ora si vede spento in tutta l'app.
+**Provato dall'utente sul telefono** il 2026-12-25: va bene (vedi «Prova sul
+telefono»). Chiuso.
 **Branch**: `fix/TASK-675-disabled-tap-look`, `fix/TASK-675-health-row-reason` ·
 questo file su `docs/TASK-675-close`, senza PR (lotto del Coordinatore)
 **ADR**: nessuna (Coordinatore, 2026-12-23) · **Dimensione**: S ·
@@ -210,9 +212,15 @@ La riga resta `disabled` e VoiceOver ne legge ancora tutte le parole. Fatta in
 indicazione del Coordinatore, perché la bozza #2341 (TASK-621 B) non entra prima
 dell'OTA 49: chi la riprende unisce main e tiene questa scelta.
 
+## Prova sul telefono (2026-12-25)
+
+L'utente ha risposto «provate tutto top procedi» a un elenco di prove in cui i
+bottoni spenti con la riga di Salute erano una voce. È un sì all'insieme, non
+voce per voce, dato nella chat della sessione Pompo e riferito a questa.
+
 ## Resta
 
-- Una foto di controllo della riga di Salute (#2482), non ancora fatta: al
-  prossimo turno di simulatore o dal telefono con l'OTA 49 (non blocca).
+- Niente che blocchi. La foto di controllo della riga di Salute (#2482) non è
+  stata fatta: al suo posto vale la prova sul telefono.
 - I sette commenti falsi su `Tap` e quello di `PillButton.tsx`: pulizia
   senza effetto visibile, quando un task tocca quei file.

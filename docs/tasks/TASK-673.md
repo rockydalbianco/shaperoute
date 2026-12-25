@@ -3,10 +3,10 @@
 **Stato**: Parte 0 chiusa per la parte A il 2026-12-23 (scelte 1–12, 59
 testi e righe di privacy approvati dall'utente; lista dei file A1–A6
 approvata dal Coordinatore). **A1 è fatta: in `main` dal 2026-12-23
-(PR #2492, merge `9272aecf`), tutto spento.** **A2 (la pagina) è una
-bozza dal 2026-12-25: PR #2526, spenta; i due testi in più sono
-approvati, aspetta le foto al simulatore e il sì dell'utente alla
-pagina** (vedi «Parte A2 — dove siamo»). **La gravidanza
+(PR #2492, merge `9272aecf`), tutto spento.** **A2 (la pagina) è la PR #2526
+(2026-12-25): accesa solo nell'app di prova col sì dell'utente, spenta
+per tutti gli altri; l'utente la guarda sul telefono e lì dice sì o
+cosa cambiare** (vedi «Parte A2 — dove siamo»). **La gravidanza
 (ex parte B) è uscita da questo task il 2026-12-23: è TASK-686 /
 ADR-0496.** **Anche il bambino (ex
 parte C) è uscito lo stesso giorno: è TASK-691 / ADR-0500.** Questo
@@ -820,22 +820,68 @@ Vanno nel blocco i18n di A2 (la 59 in quello di A3).
 
 ### Parte A2 — dove siamo (2026-12-25)
 
-**PR #2526** (`feat/TASK-673-a2-cycle-page`, **in bozza**), al commit
-`519c68c1`: la pagina, tutta dietro `CYCLE_ON = false`. Sessione
+**PR #2526** (`feat/TASK-673-a2-cycle-page`), al commit `f88c539a`: la
+pagina, **accesa solo nell'app di prova** (`CYCLE_ON = isPreview()`),
+spenta nell'app degli store; `FERTILE_DAYS_ON` spento ovunque. Sessione
 `local_daa719d2`. Il ramo parte da `main` e tocca solo i file elencati
-qui sotto (22 file).
+qui sotto (27 file).
 
-**Cosa manca prima di «#2526 pronta»**
-1. ~~Il sì dell'utente ai due testi in più~~: **dato il 2026-12-25**
-   («Sì, approvo», cinque lingue lette in chat).
-2. Le **foto al simulatore** con `CYCLE_ON = true` solo in locale (mai
-   nel commit), al turno «simulatore tuo» del Coordinatore: prima
-   volta, pagina con pochi dati, pagina con due cicli, calendario,
-   scheda del giorno, pulsanti in fondo, riga nelle Impostazioni. Si
-   mostrano all'utente; col suo sì e la CI verde si scrive «pronta».
-3. Il controllo dei tipi (`tsc`) non è girato in locale: il Mac era
-   sotto carico e si è riavviato alle 16:01. Nella CI lint e tipi sono
-   verdi su `ea0f248c`.
+**Com'è andata**
+1. I due testi in più: approvati dall'utente il 2026-12-25 («Sì,
+   approvo», cinque lingue lette in chat).
+2. Le foto al simulatore non si sono fatte: il Mac si è riavviato da
+   solo per la memoria e il Coordinatore ha tolto i turni al
+   simulatore. Al loro posto, la scelta qui sotto.
+3. Il controllo dei tipi (`tsc`) e i test dopo l'ultima modifica non
+   sono girati in locale (pausa dei lavori pesanti sul Mac): li fa la
+   CI, e «#2526 pronta» si scrive solo a CI verde.
+
+**Scelta dell'utente del 2026-12-25 — accesa solo nell'app di prova**
+- Proposta del Coordinatore: `CYCLE_ON = isPreview()`, PR unita, e
+  l'utente guarda la pagina sul telefono invece che in foto.
+- La sessione non l'ha fatto da sola: questo file lega ogni accensione
+  ad A5, alla privacy online e al sì dell'utente. Detto all'utente il
+  prezzo: finché A5 non c'è, quello che si scrive nell'app di prova
+  **finisce nel backup del telefono**, e la riga 5 della prima
+  schermata («non sono nel backup del telefono») lì non è vera.
+- Risposta dell'utente: **«Sì, app di prova»**. La prova si fa con
+  date inventate e finisce con «Delete all my cycle data».
+- Non cambia niente per tutti gli altri: l'accensione per tutti resta
+  quella di A6 (build nativa con A5, prova del backup, privacy online,
+  un altro sì dell'utente), e diventa `CYCLE_ON = true` al posto di
+  `isPreview()`, togliendo la voce da `updates/previewOnly.test.ts`.
+- Nel codice: l'interruttore della sezione è passato in un file suo,
+  `cycle/cycleOn.ts`, perché legge il canale degli aggiornamenti;
+  `cycle/cycleSwitch.ts` tiene solo `FERTILE_DAYS_ON` e resta senza
+  import (lo leggono le stime, e `estimatesZones.test.ts` lo fa girare
+  in un Node nudo). `cycleSwitch.test.ts` prova che la fascia dei
+  giorni fertili è spenta anche sul canale di prova.
+
+**Passi di prova per l'utente** (da copiare in
+`out/coordinatore/prova-app-prossima.md`: dalla worktree della sessione
+quel file non si può scrivere)
+0. Usa date inventate: in questa app di prova i dati finiscono ancora
+   nel backup del telefono, anche se la prima schermata dice di no.
+1. Profilo → «Settings» → «PREFERENCES»: c'è la riga «My cycle», col
+   cuore. Toccala: «Before you start» con i due avvisi; tocca «I
+   understand».
+2. Nella scheda di oggi tocca «Period started». Poi dal calendario
+   (frecce ‹ ›) apri due giorni passati, circa 28 e 56 giorni fa, e
+   segna anche lì l'inizio, con flusso, due sintomi e una nota; «Save».
+   Con un solo inizio la pagina dice che conta 28 giorni; con tre
+   inizi compaiono la prossima data e l'ovulazione, ognuna con
+   «Estimated». I giorni fertili non si vedono: sono spenti.
+3. Guarda il calendario: punto pieno = segnato, punto vuoto = prossime
+   stimate, rombo = ovulazione, con la legenda sotto. Si legge bene in
+   tono chiaro e scuro, e col testo grande? I giorni futuri non si
+   toccano.
+4. In fondo tocca «Turn off «My cycle»»: la pagina si chiude. Riaprila
+   dalla riga: chiede di nuovo «I understand» e i giorni sono ancora
+   lì.
+5. Alla fine «Delete all my cycle data» → «Delete»: non resta niente e
+   la sezione torna spenta. Poi sì o cosa cambiare (ordine delle
+   schede, segni del calendario, il cuore nella riga, la scheda del
+   giorno).
 
 **File** (i nomi veri)
 - Nuovi in `cycle/`: `CyclePage.tsx`, `CycleFirstTime.tsx`,
@@ -850,6 +896,10 @@ qui sotto (22 file).
 - Esistenti: `profile/SettingsPage.tsx` (tre righe: l'import e
   `<CycleSetting />` dopo `<BodySetting />`); `i18n/{it,de,fr,es}.ts`
   (blocco «TASK-673 A2» subito dopo `// end of TASK-622 B`).
+- Per l'app di prova: nuovo `cycle/cycleOn.ts`; di A1 cambiano
+  `cycle/cycleSwitch.ts`, `cycle/cycleSwitch.test.ts` e una riga di
+  import in `cycle/cycleSettings.ts`; una voce in
+  `updates/previewOnly.test.ts` (chiesta dal Coordinatore).
 - **Nessuna rotta**: `apps/mobile` non ha una cartella `app/` né un
   router. Le pagine sono finestre a tutto schermo aperte dalla loro
   riga nelle Impostazioni (modello `settings/BodyPage.tsx` con
@@ -961,8 +1011,8 @@ fondo al blocco «TASK-673 A2».
 ## Dove si riparte
 
 **Aggiornato il 2026-12-25**: A1 è in `main`; A2 è la bozza #2526 e
-riparte da «Parte A2 — dove siamo» (cosa manca: le foto al simulatore
-e il sì dell'utente alla pagina). A3–A5 dopo, nell'ordine del Coordinatore.
+riparte da «Parte A2 — dove siamo»: accesa solo nell'app di prova,
+manca il giudizio dell'utente sul telefono (i passi sono lì). A3–A5 dopo, nell'ordine del Coordinatore.
 
 Parte 0 chiusa per A il 2026-12-23, lista approvata dal Coordinatore
 lo stesso giorno (qui sopra, con turni e condizioni). Il codice parte
@@ -973,8 +1023,8 @@ chiedere per loro.
 
 ## Cosa resta
 
-- A1 fatta; A2 in bozza (#2526: foto al simulatore, sì dell'utente);
-  poi A3–A6.
+- A1 fatta; A2 = #2526, accesa solo nell'app di prova: l'utente la
+  guarda sul telefono e dice sì o cosa cambiare; poi A3–A6.
 - L'utente manda la richiesta di parere
   (`out/TASK-673/richiesta-parere-giorni-fertili.md`, cartella
   principale, fuori da git); la risposta decide `FERTILE_DAYS_ON` e può

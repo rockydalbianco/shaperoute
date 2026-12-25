@@ -765,7 +765,7 @@ lasciando le righe d'indice.
 - ADR-0492 — Pilates come sport a sé (TASK-676): tappetino, anello, palla, elastico e reformer; 27 esercizi e 10 sessioni definiti nell'app; una sessione è una sessione di stretching con attività `pilates` (stessa tabella ed endpoint, solo i vincoli da allargare); ripetizioni al ritmo della figura; figure a tinte piatte con la schiena in più tratti, in sole viste, da provare per prima · 2026-12-23 · Accettata
 - ADR-0497 — I segnaposti in canoa e paddle (TASK-687): solo sul telefono, per account, mai nel server, nel post o nel GPX; un livello e un tocco lungo nella mappa comune, accesi solo con `paddling`; niente avvisi di pericolo · 2026-12-23 · Attiva
 - ADR-0498 — Uscite in canoa e paddle più belle (TASK-688): cinque parti in ordine scelto dall'utente; A mostra la partenza anche seguendo una forma, una targhetta con freccia e distanza in linea d'aria, solo con `paddling`; «partenza» e non «riva», nessuna linea sulla mappa, nessuna promessa di sicurezza · 2026-12-25 · Attiva
-- ADR-0491, precisazione A2 — La pagina di «My cycle» (TASK-673 A2): una finestra a tutto schermo aperta dalla sua riga nelle Impostazioni (l'app non ha un router), riga assente a interruttore spento e pagina importata solo da quella riga; «I understand» accende la sezione e registra l'avviso insieme; spegnere tiene i dati; scheda del giorno come bozza con «Save»; segni del calendario distinti per forma, coi colori già nei token; due righe in più, approvate dall'utente il 2026-12-25, per il telefono che rifiuta · 2026-12-25 · Attiva
+- ADR-0491, precisazione A2 — La pagina di «My cycle» (TASK-673 A2): una finestra a tutto schermo aperta dalla sua riga nelle Impostazioni (l'app non ha un router), riga assente a interruttore spento e pagina importata solo da quella riga; «I understand» accende la sezione e registra l'avviso insieme; spegnere tiene i dati; scheda del giorno come bozza con «Save»; segni del calendario distinti per forma, coi colori già nei token; due righe in più, approvate dall'utente il 2026-12-25, per il telefono che rifiuta; accesa solo nell'app di prova col sì dell'utente (`cycle/cycleOn.ts`), giorni fertili spenti anche lì · 2026-12-25 · Attiva
 
 ## Voci nuove
 
@@ -16288,8 +16288,7 @@ C chiede i contorni dei laghi, che l'app non ha: `lakes.json` ha solo punti.
 
 ## ADR-0491, precisazione A2 — La pagina di «My cycle»: una finestra aperta dalla sua riga, bozza con «Save», segni per forma
 
-**Stato**: Attiva · 2026-12-25 · TASK-673, parte A2 (PR #2526, in
-bozza). Deciso dall'agente su delega dell'utente, dentro le scelte 1–12
+**Stato**: Attiva · 2026-12-25 · TASK-673, parte A2 (PR #2526). Deciso dall'agente su delega dell'utente, dentro le scelte 1–12
 e i testi approvati il 2026-12-23. Come la pagina si presenta lo vede
 l'utente con le foto al simulatore, e può cambiarlo.
 
@@ -16337,6 +16336,17 @@ distingue i suoi segni.
   un altro tedesco.
 - **Il segno della riga**: il cuore già esistente (`rate`), per non
   toccare `sportSigns/rowIcons.ts`.
+- **Accesa solo nell'app di prova** (scelta dell'utente, 2026-12-25,
+  «Sì, app di prova», su proposta del Coordinatore): `CYCLE_ON =
+  isPreview()`, con la voce in `updates/previewOnly.test.ts`.
+  L'interruttore sta in un file suo, `cycle/cycleOn.ts`:
+  `cycle/cycleSwitch.ts` tiene solo `FERTILE_DAYS_ON` e resta senza
+  import, perché lo leggono le stime, che girano anche in un Node nudo
+  (`estimatesZones.test.ts`). `FERTILE_DAYS_ON` è spento anche sul
+  canale di prova, con una prova. Detto all'utente prima del sì:
+  nell'app di prova, finché manca A5, i file stanno nel backup del
+  telefono e la riga 5 della prima schermata lì non è vera; la prova
+  si fa con date inventate.
 
 **Alternative scartate**: un interruttore «My cycle» nella riga delle
 Impostazioni (vorrebbe un testo in più e dividerebbe in due passi
@@ -16347,7 +16357,9 @@ sposterebbe le stime prima di poterlo togliere); segni distinti solo
 dal colore (illeggibili per chi non distingue rosso e blu); una tinta
 nuova nei token.
 
-**Conseguenze**: la pagina resta spenta finché non ci sono A5, la
-privacy online, il parere sui giorni fertili e il sì dell'utente. La
+**Conseguenze**: per tutti la pagina resta spenta finché non ci sono
+A5, la privacy online e un altro sì dell'utente (allora `CYCLE_ON =
+true` e la voce esce da `previewOnly.test.ts`); i giorni fertili
+aspettano il parere. La
 riga 56 nomina i giorni fertili anche con `FERTILE_DAYS_ON` spento: è
 da decidere con l'utente prima dell'accensione (nel task file).

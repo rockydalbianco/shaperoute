@@ -31,7 +31,10 @@ barra della registrazione aspetta #1798. **Copia per le foto pronta** su
 2026-12-25. **Piano del Coordinatore (2026-12-25)**: niente turno al
 simulatore adesso; l'aspetto entra acceso con `isPreview()` nell'app di
 prova dopo la prossima, così l'utente lo giudica usandolo, e il secondo
-giro di foto si fa subito prima. Dal giro sono
+giro di foto si fa subito prima. **Z1** (l'accensione nella sola app di
+prova) = **bozza #2543**, pronta; si unisce dopo il passo 54 e il secondo
+giro di foto, quando lo scrive il Coordinatore. La riga del Cibo è già in
+`main` (694 A1). Dal giro sono
 uscite cose che stonano (vedi G): per questo **la domanda
 sull'accensione non è stata fatta**; prima G2 intera e il secondo turno
 al simulatore. **Accensione solo col sì dell'utente a tutte le foto, H
@@ -947,13 +950,56 @@ H. Mandate all'utente nelle tavole `pairs/8` e `9`.
 
 ### Z — accensione
 
-**Prima, nell'app di prova (piano del Coordinatore, 2026-12-25)**:
-l'aspetto si accende con `isPreview()` nell'app di prova dopo la
-prossima, così l'utente lo giudica usandolo sul telefono; il secondo
-giro di foto al simulatore si fa subito prima. Chi scrive quella PR
-(`theme/blackYellow.ts` e il suo test) e quando: chiesto al Coordinatore;
-proposta: questo task, dopo la barra della registrazione e la riga del
-Cibo. **Acceso per tutti resta il sì dell'utente.**
+**Z1 — prima, nell'app di prova (piano del Coordinatore, 2026-12-25;
+bozza #2543)**: l'aspetto si accende con `isPreview()` nell'app di prova
+dopo la prossima, così l'utente lo giudica usandolo sul telefono; il
+secondo giro di foto al simulatore si fa subito prima. La PR è di questo
+task (sì del Coordinatore), tre file: `theme/blackYellow.ts`
+(`BLACK_YELLOW_ON: boolean = isPreview()`, letto una volta al caricamento
+come gli altri interruttori di prova), `theme/blackYellow.test.ts` (sul
+canale `preview` i token si caricano con l'aspetto acceso, su
+`production` e senza canale come prima) e `updates/previewOnly.test.ts`
+(la voce dell'aspetto). **Non aspetta la barra della registrazione**
+(sta dietro a #1798 e alla build nativa); la riga del Cibo è già in
+`main`. Si unisce dopo il passo 54 del server e dopo il secondo giro di
+foto: lo scrive il Coordinatore. Sullo store, in Expo Go, nelle build di
+sviluppo e nel browser (canale nullo) non cambia niente. **Acceso per
+tutti resta il sì dell'utente.**
+
+Le prove che passavano solo da spento: cercate il 2026-12-25, nessuna da
+cambiare. Sotto jest il canale è «mock», quindi l'interruttore vero è
+spento; le prove delle parti accendono l'aspetto mockando
+`theme/blackYellow` e non caricano mai il file vero; gli undici file di
+prova che toccano il canale o `updates/channel` caricano i token su
+`production`, «mock» o con `isPreview` falso. Restano da rivedere
+all'accensione per tutti (`= true`), non adesso.
+
+**Passi per l'utente sul telefono (app di prova, dopo l'OTA con Z1):**
+
+0. **La barra in alto durante una registrazione («Bussola / Mappa /
+   Dati») è ancora blu**: diventa gialla con la prossima build nativa
+   (#1798). Non è da giudicare adesso. (Riga da togliere se #1798 è
+   entrata prima della prova.)
+1. Apri l'app di prova, chiudila e riaprila due volte perché prenda
+   l'aggiornamento.
+2. **Feed**: le schede in alto sono nomi con la riga gialla, c'è l'alone
+   giallo in cima, i numeri dei post sono in grassetto. Apri un post.
+3. **Barra in basso**: la scheda aperta è gialla col segno scuro. Entra
+   in due modalità (per esempio allenamento e sci) e guarda la barra.
+4. **Profilo**: i totali in grassetto, «Edit profile» a pillola, il
+   selettore a quattro voci («Week» compresa).
+5. **Cibo**: il selettore in cima è giallo con la scritta scura; passa
+   da una voce all'altra.
+6. **Fine di una corsa** (anche di prova, pochi secondi): «Save» giallo
+   pieno, «Discard» rosso. **Fine di un allenamento in palestra**: con
+   zero serie il giallo è su «+ Exercise», come scelto il 2026-11-26.
+7. **Una partita di tennis o basket** già salvata: le zone restano
+   arancioni (non gialle) e la percentuale si legge anche sulla zona più
+   calda (G4).
+8. **Tono chiaro** (Impostazioni → aspetto): riguarda Feed, Profilo e
+   palestra; i gialli hanno il bordo scuro.
+9. Dimmi cosa stona, pagina per pagina: quello che non piace si corregge
+   prima di chiedere l'accensione per tutti.
 
 Foto dal simulatore di ogni pagina nei due toni → il sì dell'utente →
 `BLACK_YELLOW_ON = true` → OTA del Coordinatore. Nella stessa parte

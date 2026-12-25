@@ -57,14 +57,15 @@ test("touched, it opens the sport panel: every sport by family, «Run» chosen",
   // stretching (TASK-475 C), yoga (TASK-531 B4) and the four water sports,
   // on together since TASK-533 part B3, and five field sports since TASK-552
   // part K (the user's «Accendi senza il golf», 2026-12-17). Only golf says
-  // «Soon», until its own switch, and the e-bike (TASK-605 A2), until the
-  // server has it.
+  // «Soon», until its own switch, the e-bike (TASK-605 A2), until the server
+  // has it, and pilates (TASK-676 B), until part E.
   expect(screen.getAllByRole("radio")).toHaveLength(28);
-  expect(screen.getAllByText("Soon")).toHaveLength(2);
+  expect(screen.getAllByText("Soon")).toHaveLength(3);
   expect(screen.getByLabelText("Golf, coming soon")).toBeOnTheScreen();
   expect(screen.getByRole("radio", { name: "Football" })).toBeOnTheScreen();
   expect(screen.getByRole("radio", { name: "Padel" })).toBeOnTheScreen();
   expect(screen.queryByLabelText("Yoga, coming soon")).toBeNull();
+  expect(screen.getByLabelText("Pilates, coming soon")).toBeOnTheScreen();
   expect(screen.getByRole("radio", { name: "Sailing" })).toBeOnTheScreen();
   expect(screen.getByRole("radio", { name: "Run" })).toBeChecked();
   expect(screen.getByRole("radio", { name: "Bike" })).not.toBeChecked();

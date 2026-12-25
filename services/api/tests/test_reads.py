@@ -93,13 +93,11 @@ def test_the_app_of_today_reads_everything() -> None:
     # (TASK-533 part G2b) only from part G3 on, as the recipes. A match
     # indoors of basketball, tennis or padel (TASK-552 part D1b) since
     # part K, which switches the court matches on and says `indoor_court`.
-    # A pilates session (TASK-676 part A) only from part B on, with the
-    # contract: the server goes out first here too.
+    # A pilates session (TASK-676) since part B, with the contract.
     # A «Prevention» routine posted (TASK-634 part C) only from part D on,
     # as the recipes.
     assert reads == replace(
         EVERYTHING,
-        activities=tuple(in_the_contract(EVERYTHING.activities)),
         recipes=False,
         sail_routes=False,
         prevention=False,

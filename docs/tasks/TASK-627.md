@@ -1,7 +1,9 @@
 # TASK-627 — I sensori di movimento degli AirPods (prova di fattibilità)
 
-**Stato**: In corso · parte 0 (soli documenti) aperta il 2026-12-21;
-prossima A (la prova, bozza fino al taglio nativo)
+**Stato**: In corso · A = bozza #2378 (fino al taglio nativo); B e C1 in
+`main`, spenti; **C2a** (calcoli che non dipendono da come giace l'AirPod)
+e **A2** (schermata di prova nuova) scritte il 2026-12-25; mancano le
+registrazioni dell'utente
 **Fase**: 5 · **Branch**: `docs/TASK-627-part-0` (parte 0, senza PR: lo
 unisce il Coordinatore nel lotto dei documenti), poi
 `feat/TASK-627-a-airpods-motion-trial` (bozza)
@@ -127,6 +129,86 @@ TypeScript puro, nessuno li importa.
   posizione né orari assoluti; quelli grossi restano in `out/TASK-627/` e
   si leggono con `MUW_RECORDINGS_DIR=out/TASK-627`.
 
+- **C2a, i calcoli che non dipendono da come giace l'AirPod**
+  (2026-12-25, richiesta dell'utente «continua e migliora»; ramo
+  `feat/TASK-627-c2a-mount-free-metrics`, da `main`, solo file di
+  `sports/`, sempre spenti e importati da nessuno). Prima i calcoli
+  leggevano `rollDeg` / `pitchDeg` / `yawDeg`, cioè gli angoli
+  dell'auricolare: infilato in uno scarpone o in una tasca giace come
+  capita, e quegli angoli non dicono nulla. Adesso:
+  - `vectors.ts`, `mount.ts`: tutto si ricava da **gravità e giroscopio**.
+    Girare = rotazione attorno alla verticale; inclinarsi = angolo della
+    gravità attorno all'asse su cui l'oggetto si inclina di più (trovato
+    dalla registrazione stessa). L'inclinazione viene uguale entro un
+    grado comunque sia girato l'auricolare (provato con tre pose, una
+    quasi verticale).
+  - **Destra e sinistra** non si sanno dalla posa: si ricavano dalla curva
+    (ci si inclina dalla parte verso cui si gira). Se nella registrazione
+    non si gira mai (scarpone inclinato a mano, da fermi) `sidesKnown` è 0
+    e la schermata lo dice: i due lati possono essere scambiati.
+  - Il «dritto» dell'inclinazione è preso fra una curva e l'altra, non
+    dalla media: 30° a destra e 15° a sinistra restano 28° e 16°, non
+    25° e 20°.
+  - **Segno corretto**: `userAcceleration` di iOS è l'opposto
+    dell'accelerazione vera (in caduta libera vale −gravità). `verticalG`
+    aveva il segno sbagliato: toccava passi, ripetizioni e salti. `totalG`
+    era giusto. **Da verificare sulla prima registrazione vera** (10 squat:
+    la velocità verso l'alto deve venire positiva in salita).
+  - In più: `quality.ts` (verdetto del flusso: `good`, `holes`, `broken`,
+    `short`, `empty`, con il perché), `activity.ts` (tratti attivi e
+    fermi: le curve al minuto dello sci non contano la seggiovia),
+    `rhythm.ts` (ritmo per autocorrelazione); sci: curve anche dalla
+    direzione, gradi per curva, secondi per curva, regolarità, velocità
+    del cambio di lamina, forza in curva; corsa: tempo di volo e di
+    contatto, forza all'atterraggio; bici: **cadenza di pedalata** (con
+    l'AirPod su gamba o scarpa) e quota di tempo a pedalare; parapendio:
+    direzione dal giroscopio attorno alla verticale; pagaia e yoga
+    riscritti sugli stessi strumenti. `csvSamples.ts` sa anche scrivere il
+    CSV (`motionCsvText`).
+  - **Limite accettato**: l'inclinazione è misurata rispetto alla gravità.
+    Su un pendio ripido, lungo la massima pendenza, legge circa
+    cos(pendenza) in meno dell'angolo attorno allo sci (a 30° di pendio:
+    25,5° per 30°).
+  - Soglie sempre provvisorie: test su moti inventati
+    (`testMotion.ts`: un corpo che gira, si inclina e accelera, visto da
+    un sensore girato a piacere).
+
+### Parte A2 — la schermata di prova nuova (2026-12-25)
+
+Ramo `feat/TASK-627-a2-trial-screen`: solo file nuovi in
+`apps/mobile/src/headphoneMotion/trial/`, importati da nessuno finché non
+si cambia l'aggancio. Si apre come PR da `main` quando C2a è in `main`
+(usa `quality.ts`, `mount.ts`, `metricsOf`, `motionCsvText`). Rifatta
+perché la schermata della bozza #2378 ha tre difetti che falsano la prova:
+
+1. **non tiene acceso lo schermo**: il telefono si blocca, iOS ferma l'app
+   e nel flusso compare un buco che non è colpa degli AirPods;
+2. **perde la registrazione** a un secondo Start o uscendo dalla pagina;
+3. mostra dal vivo solo `roll` e `pitch` (inutili nello scarpone) e, alla
+   fine, i numeri grezzi di tutti e sette gli sport.
+
+La nuova (`MotionTrial`): scelta dello **sport** (ski, run, bike, gym,
+yoga, paddle, paraglide) e del **posto** (ear, pocket, boot, shoe);
+schermo acceso mentre registra (`expo-keep-awake`, già dipendenza); Stop
+solo **tenendo premuto** (in tasca il telefono tocca da solo); dal vivo:
+tempo, campioni nell'ultimo secondo, inclinazione dall'inizio, giro,
+forza, e un avviso rosso se non arrivano campioni da 2 secondi; alla
+fine il **verdetto in parole** («Good flow», «Flow with holes: 1 hole, the
+longest 2.0 s, the first after 20.0 s») e i numeri del solo sport scelto,
+in frasi; ogni registrazione è **salvata sul telefono** (cartella
+`airpods-trial/` della cache, nome
+`airpods-<sport>-<posto>-<data>-<ora>.csv`) anche se si esce dalla pagina,
+con l'elenco delle registrazioni tenute, «Share» e «Delete» (due tocchi).
+Testi in inglese scritti nei file, niente i18n; nessuna dipendenza nuova;
+niente `phoneOwners` (la cache non è un dato dell'utente).
+
+**Aggancio**: due righe in `src/settings/AppsDevicesPage.tsx` sul ramo
+della bozza #2378 (`<MotionTrial motion={headphones} />` al posto di
+`<HeadphoneMotionTrial …>`; il modulo nativo ha già la forma di
+`MotionSource`). Si spinge solo quando lo dice il Coordinatore, dopo «A2
+in `main`». Sul telefono arriva con un aggiornamento «preview» dal ramo
+della bozza: **serve il sì dell'utente**, chiesto dal Coordinatore.
+
 ### Dopo la prova
 
 Una pagina di esito in questo file («Cosa dice la prova») e **una domanda
@@ -234,6 +316,21 @@ preview, iOS). Passi dati all'utente:
 I CSV vanno in `out/TASK-627/` sul Mac (non nel repo senza l'ok
 dell'utente). Poi parte C2.
 
+**Finché sul telefono c'è la schermata vecchia** (aggiornamento «preview»
+del 2026-12-23): tenere lo schermo acceso e l'app aperta mentre registra
+(un blocco dello schermo dà un buco che non è degli AirPods; la prova «a
+schermo bloccato» del punto 5 misura proprio questo, e va letta così), e
+fare «Share CSV» **prima** di un altro Start: la registrazione precedente
+si perde.
+
+**Con la schermata nuova (A2)**: scegliere sport e posto, Start, muoversi,
+tenere premuto Stop. Il verdetto dice subito se il flusso ha retto; i CSV
+restano nell'elenco «Kept on this phone» e si condividono a casa. Cose da
+provare in più, perché ora si leggono: 10 squat con «gym» (la velocità
+verso l'alto deve essere positiva), una discesa vera con «ski» e l'AirPod
+nello scarpone (curve a destra e a sinistra giuste?), 2 minuti in bici con
+l'AirPod nella scarpa (cadenza vicina a quella vera?).
+
 Finché dura la prova il Coordinatore pubblica gli aggiornamenti «preview»
 dal ramo della bozza unito a `main`: tenere il ramo allineato quando lo
 chiede. Taglio nativo chiesto dall'utente il 2026-12-22: #2378 sarà la
@@ -241,6 +338,17 @@ prima PR nativa in `main` (dopo OTA 48 e passo 54); resta bozza finché il
 Coordinatore non lo scrive.
 
 ## Dove si riparte
+
+**2026-12-25**: nessuna registrazione dell'utente ancora sul Mac. Scritte
+C2a e A2 (vedi «Parti»), ognuna sul suo ramo, da `main`; la bozza #2378
+non è stata toccata (resta a 1641344b). In ordine: (1) PR di C2a → verde →
+«pronta» al Coordinatore; (2) quando C2a è in `main`, PR di A2; (3)
+all'ok del Coordinatore le due righe di aggancio sul ramo della bozza;
+(4) aggiornamento «preview» col sì dell'utente; (5) le registrazioni, poi
+C2 (taratura), «Cosa dice la prova» e la domanda su cosa costruire.
+Script dei controlli locali: `out/TASK-627/checks.sh` (jest, tipi dei soli
+file AirPods, eslint, prettier), da lanciare con
+`PESANTE_NOME=airpods bash out/coordinatore/pesante.sh bash out/TASK-627/checks.sh`.
 
 Parte 0 scritta il 2026-12-21. **Parte A = PR in bozza #2378**
 (`feat/TASK-627-a-airpods-motion-trial`, a432a490, 2026-12-21): modulo

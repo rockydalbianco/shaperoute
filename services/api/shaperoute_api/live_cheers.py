@@ -303,8 +303,9 @@ class LiveCheers:
                 raise AccountError(422, "invalid_request", OWN_CHEER)
             # One sender's cheers one at a time, and one owner's alerts:
             # both accounts, in the order of their ids. Not their keys: a
-            # safety warning (safety_checkins.py) holds the share and then
-            # gives it to the sender, and neither would let the other end.
+            # message that carries a live (messages.py) writes who receives
+            # it and then who sends it, and where a cheer takes the two the
+            # other way round neither would let the other end.
             conn.execute(
                 "SELECT 1 FROM users WHERE id = ANY(%s) ORDER BY id"
                 " FOR NO KEY UPDATE",

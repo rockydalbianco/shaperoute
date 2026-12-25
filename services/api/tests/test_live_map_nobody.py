@@ -66,7 +66,7 @@ from test_safety_checkins import (
 from test_safety_checkins import START as AFTERNOON
 from test_strava import WAIT_S, until, waiting_for_a_lock
 
-from shaperoute_api import live_map, messages, safety_checkins
+from shaperoute_api import live_map, messages
 from shaperoute_api.db import Database, migrations
 from shaperoute_api.live_shares import AFTER_FINISH
 
@@ -584,16 +584,24 @@ def test_the_contacts_still_read_that_the_activity_is_over(
 
 
 def written_once_another_waits(
-    monkeypatch: pytest.MonkeyPatch, database: Database  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
+    database: Database,  # noqa: F811
+    ended: threading.Event | None = None,
 ) -> threading.Event:
-    """A message has the live it carries, and writes who sends it only when
-    another request waits for that live; the event says that it has it."""
+    """A message has the live it carries and who receives it, and writes who
+    sends it only when another request waits for one of the two, or has
+    `ended`; the event says that it has them."""
     sendable, has_the_live = messages._sendable_live, threading.Event()
+
+    def go_on() -> bool:
+        if ended is not None and ended.is_set():
+            return True
+        return waiting_for_a_lock(database)
 
     def then_wait(*args: Any) -> None:
         sendable(*args)
         has_the_live.set()
-        until(lambda: waiting_for_a_lock(database))
+        until(go_on)
 
     monkeypatch.setattr(messages, "_sendable_live", then_wait)
     return has_the_live
@@ -669,36 +677,40 @@ def test_a_new_live_while_the_one_before_is_being_sent_in_chat(
     assert kept(database, again)["going"] is True
 
 
-def test_a_cheer_from_a_contact_who_is_being_warned(
-    app: TestClient,  # noqa: F811
+def test_a_cheer_while_the_live_is_being_sent_to_who_cheers(
+    client: TestClient,  # noqa: F811
     wall: WallClock,  # noqa: F811
     database: Database,  # noqa: F811
-    expo: FakeExpo,  # noqa: F811
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """The warning has the live and still has to give it to Bob; his cheer
-    has his account and wants the live. Both end: the cheer is sent, and
-    the warning is not put off to the next round."""
-    ada, bob, _eve, share = watched(app, wall)
-    no_answer(app, wall, database, ada, share)
-    people, has_the_live = safety_checkins._people_to_tell, threading.Event()
+    """The message has Bob, who receives the live, and still has to write
+    Ada, who sends it; his cheer takes the two accounts, hers first. With the
+    accounts locked whole, each would wait for the other, and PostgreSQL
+    would throw one of them away: the cheer waits for nobody, and both
+    end."""
+    ada, bob = signed_up(client), other(client)
+    follows(client, bob, ada)
+    to = public_id(client, bob)
+    in_chat_before(client, ada, to)
+    share = out(client, wall, ada, "followers", made_for_map=True)
+    ended = threading.Event()
+    has_the_live = written_once_another_waits(monkeypatch, database, ended)
 
-    def then_wait(*args: Any, **more: Any) -> Any:
-        found = people(*args, **more)
-        if not has_the_live.is_set():
-            has_the_live.set()
-            until(lambda: waiting_for_a_lock(database))
-        return found
+    def cheers() -> Any:
+        try:
+            return cheer(client, bob, ada)
+        finally:
+            ended.set()
 
-    monkeypatch.setattr(safety_checkins, "_people_to_tell", then_wait)
+    path, send = f"/me/live-shares/{share}/send", {"to": [to]}
     with ThreadPoolExecutor(2) as pool:
-        warning = pool.submit(turn, app, database, wall)
+        sending = pool.submit(client.post, path, json=send, headers=ada)
         assert has_the_live.wait(WAIT_S)
-        cheering = pool.submit(cheer, app, bob, ada)
-        moved, sent = warning.result(WAIT_S), cheering.result(WAIT_S)
-    assert moved == 1 and sent.status_code == 201, sent.text
-    assert checkin(app, ada, share)["state"] == "alerted"
-    assert safety_pushes(expo, "bob") == ["safety_alert"]
+        cheering = pool.submit(cheers)
+        sent, cheered = sending.result(WAIT_S), cheering.result(WAIT_S)
+    assert sent.status_code == 200, sent.text
+    assert sent.json() == {"sent": [to], "skipped": []}
+    assert cheered.status_code == 201, cheered.text
 
 
 def held_after_taking_back(

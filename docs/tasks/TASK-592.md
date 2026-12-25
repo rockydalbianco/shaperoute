@@ -1420,6 +1420,28 @@ vale per uno sport di cui il server non ha il nome.
   > Un seguidor que activó la campana en tu perfil recibe una notificación
   > con tu deporte cuando sales, como mucho una vez al día.
 
+- 2026-12-25: **PR #2517 in BOZZA** (`fix/TASK-592-bells-switch-on`,
+  2636f343; lista approvata dal Coordinatore): S2, N2, N4, N7 in
+  `live_bells.py` e la prova G1-8 dell'account nascosto nel tifo. Si
+  unisce dopo il passo 54, va nel 55. In locale girate solo in parte: il
+  Mac era a carico oltre 300 e il database non rispondeva; le prove intere
+  sono della CI. Mancano i due punti della campanella in `docs/API.md`
+  («Al più 500», «Remind me»), in attesa dell'ok sul file.
+
+- 2026-12-25: **G1-6, riletto: la svista c'è** (`live_cheers.py`, `send` e
+  `sum_up`). Il primo tifo suona subito; quelli dei 30 secondi dopo
+  aspettano un `threading.Timer` che li somma. Se il timer parte in
+  ritardo (server carico), un tifo che arriva allora trova l'ultimo avviso
+  più vecchio di 30 secondi, si crede il primo e suona da solo; subito
+  dopo parte il riassunto degli altri: due notifiche di fila, contro la
+  scelta 7. Le due transazioni non si aspettano: `send` prende la riga
+  del proprietario, `sum_up` no. Rimedio proposto: `sum_up` prende la
+  stessa riga, e un tifo che ne trova altri in attesa si unisce a loro
+  invece di suonare da solo. Prova senza thread: un tifo dopo i 30 secondi
+  e prima del timer → una notifica sola, con tutti. File:
+  `live_cheers.py`, `tests/test_live_cheers.py`. **G1-4** resta da
+  misurare, quando il Mac è libero.
+
 ## Esito
 
 *(a fine task)*

@@ -55,10 +55,10 @@ quattro test. Importa soltanto `feed/feedMapPage.ts` e `share/videoMap.ts`.
 A2, da confermare: `share/SharePost.tsx`, `share/editor/shareEditor.ts` e
 test, `updates/previewOnly.test.ts`, `i18n/*`.
 
-## Testi da approvare
+## Testi
 
-«Photo», «Yellow», «Story», «Post», «Edit» ci sono già. Nuovi, **in attesa
-del sì dell'utente**:
+«Photo», «Yellow», «Story», «Post», «Edit» ci sono già. Nuovi, **approvati
+dall'utente il 2026-12-25** («Sì, approvo», le cinque lingue in chiaro):
 
 | en | it | de | fr | es |
 |---|---|---|---|---|

@@ -275,6 +275,11 @@ previsioni 6–10 di TASK-592 così come sono?». Restano da approvare i testi
     (API.md): l'altro segue chi scrive, o ha accettato, risposto o
     scritto per primo. Con gli altri «Invite» non si vede e resta
     «Message», dove c'è già. Le regole della chat non cambiano.
+27. **«Not going» toglie l'uscita dal Feed di chi è invitato** — «Sì,
+    sparisce» (2026-12-22T22:40Z), alla domanda: chi è invitato e tocca «Not going» non
+    vede più l'uscita nel suo Feed? Detto con la domanda: l'invito resta
+    nella chat, così può ripensarci. Quindi l'uscita si apre ancora dalla
+    scheda (scelta 25) e «I'm going» la rimette nel Feed.
 
 ### Gli orari dei turni dell'utente (UTC)
 
@@ -1193,6 +1198,67 @@ vale per uno sport di cui il server non ha il nome.
     senza percorso, la scheda in chat che apre l'uscita. Il ritrovo non
     parte **mai** dalla posizione dell'altra persona. Tutto dietro
     `LIVE_MAP_ON`; la scheda in chat si legge sempre.
+
+- 2026-12-22T21:56Z: **E4a = bozza #2471** (a4e3f2f3), in revisione indipendente.
+  Decisi dall'agente su delega dell'utente: un **blocco cancella l'invito
+  e sbloccare non lo rimette**, come per i follow e la conversazione; lo
+  stesso invito mandato due volte è uno; al più 20 inviti al giorno, 5
+  alla stessa persona (detto all'utente); la rotta è `POST
+  /users/{public_id}/outing-invites`; i controlli della 0134 sono `NOT
+  VALID` senza `VALIDATE`. **E3 = #2430** (327068e7), fuori dalla bozza.
+
+- 2026-12-22T22:15Z: **E3 in main** (#2430, fade82b3). **Revisione di #2471**: niente di
+  bloccante, correzioni fatte. Deciso dall'agente su delega dell'utente:
+  nascondere da una segnalazione un messaggio con un invito **nasconde
+  anche l'uscita**, e «Undo» rimette tutti e due. Se si torna al codice di
+  prima: `out/TASK-592/rollback-0134.sql` nel checkout principale (provato).
+  **Per E4b**: la riga «Meet in a public place…» (EVENTI.md §10) nel foglio
+  d'invito; il `429` degli inviti può chiedere di aspettare quasi un giorno,
+  quindi il suo testo non è quello dei messaggi. Domanda aperta (scelta 27):
+  chi è invitato e tocca «Not going» continua a vedere l'uscita nel Feed;
+  proposta: sparisce dal suo Feed. Oggi «Not going» toglie solo chi andava,
+  quindi serve una colonna in `group_run_invites` (migrazione sua).
+
+- 2026-12-22T22:40Z: **scelta 27** (vedi sopra). Parte server **E4c**, PR sua, da main
+  dopo #2471: migrazione **0136** (numero del Coordinatore), colonna
+  `declined_at` su `group_run_invites`; la mette `DELETE /group-runs/{id}/
+  going`, la toglie `PUT`; la guarda solo la fila del Feed, mai `seen_sql`.
+  **Per E4b**: oggi `GroupRunPage.tsx` mostra «Not going» solo a chi ha
+  già detto «I'm going»; chi è invitato e non ha risposto deve avere tutti
+  e due i pulsanti. Per saperlo il dettaglio porta `my_invite`
+  (`waiting` / `not_going` / `null`).
+
+- 2026-12-22T23:27Z: **#2471 (E4a) in main** (1b7c20f1), passo server 54. **E4c = #2497**
+  (fdd96663), pronta e armata dal Coordinatore. **E4b**: lista dei file
+  mandata al Coordinatore; file nuovi in `apps/mobile/src/outingInvites/`.
+  Trovato leggendo l'app: «Edit» di un'uscita pretende la meta
+  (`GroupRunForm.tsx`), la meta vuota lascia una riga vuota (`GroupRunPage`,
+  `GroupRunsRow`, `ProfileGroupRuns`), e al limite di 20 inviti
+  `tooManyTries` direbbe «Wait 1380 minutes»: serve un testo suo, da
+  approvare in cinque lingue. `GET /conversations/{id}/messages` dà lo
+  `state` senza segnare i messaggi come letti.
+
+- 2026-12-23T13:00Z: **#2497 (E4c) in main** (bfd7b810). **E4b = bozza #2501**
+  (12a461db), ramo `feat/TASK-592-e4b-invite-app`. «Invite» chiede la chat
+  una volta sola, all'apertura della card, e dopo 2 secondi rinuncia. Una
+  prova ha trovato che «Cheer» e «Invite» avevano la stessa chiave nella
+  card e la richiesta partiva due volte: corretto. **Due testi da approvare
+  in cinque lingue**: il limite degli inviti e «Can't go» («Non posso»), per
+  chi è invitato e non ha ancora risposto, perché «Not going» in italiano è
+  «Non vado più». Mancano: simulatore (foto di scheda, due pulsanti, modulo;
+  chiusura insieme di modulo e mappa), prova col server vero (passo 54), il
+  sì dell'utente sulle foto.
+
+- 2026-12-25T03:45Z: **due testi di E4b approvati dall'utente** («Sì, approvo»):
+
+  | en | it | de | fr | es |
+  |---|---|---|---|---|
+  | Can't go | Non posso | Ich kann nicht | Je ne peux pas | No puedo |
+  | You've sent too many invites in a day. Try again later. | Hai mandato troppi inviti in un giorno. Riprova più tardi. | Du hast an einem Tag zu viele Einladungen gesendet. Versuche es später erneut. | Tu as envoyé trop d'invitations en une journée. Réessaie plus tard. | Has enviado demasiadas invitaciones en un día. Inténtalo más tarde. |
+
+  #2501 (2f9adfd3): CI verde, ancora bozza. Restano il giro del simulatore
+  (pronto, `out/TASK-592/demo-e4/`), il sì dell'utente sulle foto e il
+  passo server 54.
 
 ## Esito
 

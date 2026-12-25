@@ -1,9 +1,9 @@
 # TASK-652 — Peso: la linea «Trend»
 
-**Stato**: In corso · parte 0 chiusa il 2026-12-22 (tre scelte e i testi
-approvati dall'utente, qui sotto); prossimo: il via del Coordinatore alla
-lista file della parte A; parte A = PR #2445 in bozza (spenta), aspetta
-il turno i18n
+**Stato**: In corso · parte 0 chiusa il 2026-12-22; parte A in `main`
+(PR #2445, merge d3588a14, 2026-12-22), **spenta**; resta la parte B
+(foto, sì dell'utente, accensione), che aspetta il turno simulatore del
+Coordinatore e si fa in una sessione nuova da questo file
 **Fase**: 5 · **Branch**: `docs/TASK-652-part-0` (spinto senza PR, nel
 lotto del Coordinatore); il codice in `feat/TASK-652-a-weight-trend`
 **ADR**: nessuna nuova finora; il modo di calcolo è una scelta tecnica
@@ -147,6 +147,27 @@ apps/mobile/src/i18n/{it,de,fr,es}.ts           (i testi, nel turno i18n del Coo
 
 `WEIGHT_TREND_ON = true`, con le foto dal simulatore (nel turno del
 Coordinatore) e il sì dell'utente; poi un OTA.
+
+Passi, in ordine:
+
+1. Aspetta «simulatore tuo» dal Coordinatore. Branch nuovo da `main`
+   (`feat/TASK-652-b-weight-trend-on`); per le foto l'interruttore si
+   accende solo in locale.
+2. Pesate di prova, almeno 3 negli ultimi 14 giorni, per esempio quelle
+   di `OFTEN` in `WeightPage.test.tsx`: 80 / 80,8 / 79,6 / 80,2 kg il
+   giorno 0, 3, 5 e 7 → «Trend 80.1 kg».
+3. Foto della pagina «Weight», chiaro e scuro: lettura in kg e
+   «Change», e una con pesate ogni 2 settimane (niente tendenza, la
+   pagina resta quella di prima).
+4. All'utente, con le foto: la linea **non è gialla** ma del colore del
+   testo, perché in MuW il giallo vuol dire «percorso» e su fondo chiaro
+   si legge poco. Il colore lo decide lui. Poi si chiede il sì.
+5. Dopo il sì: `WEIGHT_TREND_ON = true` in
+   `apps/mobile/src/body/weightTrendOn.ts`, unico file previsto (i test
+   della pagina scelgono da soli acceso o spento); PR e «pronta <sha>» al
+   Coordinatore. L'OTA è del Coordinatore.
+6. A fine task: riga in `COMPLETATI.md`, questo file a `Done`,
+   «TASK-652 fatto» al Coordinatore.
 
 ## Esito
 

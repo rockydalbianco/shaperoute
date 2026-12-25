@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import { Dimensions, StyleSheet, Text } from "react-native";
+import { useState } from "react";
+import { Dimensions, StatusBar, StyleSheet, Text } from "react-native";
 
 import { space } from "../theme/tokens";
 
@@ -90,8 +91,8 @@ function litDot(): number {
 const afterTheWait = () =>
   act(() => new Promise<void>((resolve) => setTimeout(resolve, DOUBLE_TAP_MS + 50)));
 
-test("the switch is off: «Feed» is as before", () => {
-  expect(POST_VIEWER_ON).toBe(false);
+test("the switch is on", () => {
+  expect(POST_VIEWER_ON).toBe(true);
 });
 
 test("opens on the page asked for", async () => {
@@ -238,4 +239,63 @@ test("the activity's page keeps the same edges", async () => {
   );
   expect(page.paddingTop).toBe(59);
   expect(page.paddingBottom).toBe(34);
+});
+
+// The clock over a photo (TASK-671 part C, seen in the light tone): light on
+// the dark a photo lies on; off a photo and once closed, the app's own.
+
+// The bar's own stack says which is up: an entry pushed while a photo is
+// shown, popped when it is not.
+const pushed = jest.spyOn(StatusBar, "pushStackEntry");
+const popped = jest.spyOn(StatusBar, "popStackEntry");
+beforeEach(() => {
+  pushed.mockClear();
+  popped.mockClear();
+});
+const up = () => pushed.mock.calls.length - popped.mock.calls.length;
+
+test("the clock is light over a photo, the app's own over the activity", async () => {
+  await show(1);
+  expect(up()).toBe(0);
+  await swipeTo(0);
+  expect(up()).toBe(1);
+  expect(pushed.mock.calls[0][0]).toMatchObject({ barStyle: "light-content" });
+  await swipeTo(1);
+  expect(up()).toBe(0);
+});
+
+/** The viewer as its opener holds it: closed, it is gone. */
+function Held() {
+  const [open, setOpen] = useState(true);
+  return open ? (
+    <PostViewer
+      pages={PAGES}
+      start={0}
+      drawingId="d1"
+      title="Sunday heart"
+      onClose={() => setOpen(false)}
+    />
+  ) : null;
+}
+
+test("closed from a photo by «Close», the app's clock is back", async () => {
+  await render(<Held />);
+  expect(up()).toBe(1);
+  await fireEvent.press(screen.getByTestId("post-viewer-close"));
+  expect(screen.queryByTestId("post-viewer")).toBeNull();
+  expect(up()).toBe(0);
+});
+
+test("closed from a photo by the phone's own way, the app's clock is back", async () => {
+  await render(<Held />);
+  expect(up()).toBe(1);
+  let modal = screen.getByTestId("post-viewer").parent;
+  while (modal !== null && modal.props.onRequestClose === undefined) {
+    modal = modal.parent;
+  }
+  await act(async () => {
+    modal?.props.onRequestClose();
+  });
+  expect(screen.queryByTestId("post-viewer")).toBeNull();
+  expect(up()).toBe(0);
 });

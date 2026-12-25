@@ -28,6 +28,7 @@ import { INDOOR_MATCH_FILE } from "../match/indoorMatchStore";
 import { COURT_INDOOR_OUTBOX_FILE } from "../match/courtIndoorOut";
 import { COURT_INDOOR_FILE } from "../match/courtIndoorStore";
 import { INDOOR_OUTBOX_FILE } from "../match/indoorOutbox";
+import { LINEUP_FILE } from "../match/lineup/lineupStore";
 import { forgetMatchesOf } from "../match/matchOut";
 import { forgetNamesOf } from "../match/matchNames";
 import { forgetMatchOf } from "../match/matchStore";
@@ -36,6 +37,7 @@ import { forgetTennisMatchOf } from "../match/tennisStore";
 import { forgetRunsOf } from "../navigation/trackStore";
 import { SHOPPING_TICKS_FILE } from "../nutrition/shoppingTicks";
 import { forgetRecipesOf } from "../nutrition/userRecipes/forgetRecipesOf";
+import { PILATES_EQUIPMENT_FILE } from "../pilates/equipment";
 import { forgetPoolOf } from "../pool/poolOutbox";
 import { forgetPoolSwimOf } from "../pool/poolStore";
 import { PREVENTION_DONE_FILE } from "../prevention/lastDone";
@@ -181,6 +183,10 @@ export function forgetPhoneDataOf(owner: number): void {
     // Its monthly reminder of the measurements, on or off, and its last
     // «Not now» (TASK-674).
     MEASURE_MONTH_FILE,
+    // The lineups it drew, with the nicknames it wrote (TASK-579 part A1).
+    LINEUP_FILE,
+    // The pilates tools it has (TASK-676).
+    PILATES_EQUIPMENT_FILE,
   ]) {
     forgetOwnedFile(name, owner);
     forgetOwnedFile(`${name}${COPY_SUFFIX}`, owner);

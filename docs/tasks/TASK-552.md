@@ -2389,6 +2389,55 @@ N» sopra i tasti, il fairway ● / ○, «‹» e «›»; (3) l'accensione
 Wear (TASK-527). #2203 (586 B2) tocca lo stesso `WorkoutManager.swift` e
 si riallinea su `main`.
 
+**2026-12-23, buco con la schermata di gioco (parte N)**: `play/PlayRun.tsx`
+usa `useMatchUnderWay`/`useBasketUnderWay`/`useTennisUnderWay` e le
+tavole direttamente, senza `MatchLive`/`BasketLive`/`TennisLive`, dove sta
+il gancio: con `COURT_PLAY_ON` (#2485) il polso non riceverebbe la scheda
+né i tocchi. Lista F1d al Coordinatore (tre righe `useWatch…` in
+`FootballRun`, `BasketRun`, `TennisRun` di `PlayRun.tsx` + un test nuovo),
+in attesa del via; va in `main` prima di accendere `WATCH_MATCH_ON`.
+F3 Wear OS si può fare senza la build Wear (`wear.yml` prova WearCore e
+compila l'app di debug; il telefono raggiunge il Wear con lo stesso
+`watchLink`): lista al Coordinatore, in attesa del via.
+
+**Rettifica (2026-12-23, dopo il via del Coordinatore)**: il buco non
+c'era. `PlayRun.tsx` chiama già `useWatchFootball`/`useWatchBasket`/
+`useWatchTennis` in `FootballRun`, `BasketRun`, `TennisRun` dal primo
+commit della parte N (05bd3d75); l'avevo letto su una copia vecchia. La F1d
+è quindi solo un test: PR **#2500** (`PlayRunWatch.test.tsx`), con la
+schermata nuova accesa e spenta, per calcio, calcetto, basket, tennis e
+padel il gancio dell'orologio è montato una volta sola, mai due.
+F3 Wear OS = PR **#2505** in bozza (solo `targets/wear/**`, spenta con
+`WEAR_MATCH_ON = false`): messaggi della partita in WearCore sul file
+condiviso `match-messages.json` (non cambiato), `MatchPad.kt`,
+`MatchWords.kt`, i tocchi nel file dell'allenamento, `MatchPage.kt` dopo i
+comandi; nessun testo nuovo (le parole sono quelle già tradotte dell'Apple
+Watch). Compila `wear.yml`, niente Gradle sul Mac.
+
+**Prova al polso** (per l'utente, con la build nativa, la F1d in `main` e
+`WATCH_MATCH_ON` acceso solo nell'app di prova):
+
+1. *Calcio*: sul telefono «Calcio», squadre, fischio del primo tempo.
+   Sull'orologio apri l'allenamento: prima pagina con punteggio, «1st
+   half» e i quattro tasti. «Goal»: vibra e mostra «Goal 3'» per un
+   secondo; sul telefono il gol c'è col minuto giusto. «Undo»: sparisce
+   su tutti e due. Intervallo dal telefono: l'orologio lo mostra.
+2. *Basket*: in un quarto «2 points» e «3 points» dal polso; il telefono
+   sale di 5.
+3. *Tennis o padel*: dal polso «Us», «Them», «Ace»; game uguali sui due.
+   Chiudi un set 6-x: il set dopo comincia su tutti e due.
+4. *Golf* (solo con `GOLF_ON` nell'app di prova): giro avviato sul
+   telefono; dal polso «Stroke» due volte, «Putt», «›»: il telefono è alla
+   buca 2 con 3 colpi alla 1; sopra i tasti «Hole 2»; fairway ● / ○.
+5. *Telefono lontano*: telefono in un'altra stanza, due «Goal» dal polso,
+   torna vicino: arrivano col loro minuto, una volta sola.
+6. *Solo orologio*: «Calcio» avviato solo dall'orologio, due «Goal», fine;
+   sul telefono la fine partita ha 2 gol, squadre vuote, risultato da
+   scrivere.
+
+Esito da scrivere qui; poi l'accensione col sì dell'utente via
+Coordinatore.
+
 **Le risposte dell'utente** (2026-12-16, una domanda per volta):
 
 1. **I tasti sul polso** («Sì, tutti»): gli stessi del telefono. Calcio e

@@ -674,7 +674,7 @@ test("a phone that cannot keep the run says so, and the run stays", async () => 
   });
   await fireEvent.press(screen.getByRole("button", { name: "Save to My activities" }));
   expect(await screen.findByRole("alert")).toHaveTextContent(
-    "This run could not be kept on the phone. Try again.",
+    "This activity could not be kept on the phone. Try again.",
   );
   write.mockRestore();
   expect(loadRun()).not.toBeNull();

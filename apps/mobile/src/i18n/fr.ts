@@ -1248,8 +1248,8 @@ export const FR: Table = {
     "Autorise-la pour MuW dans Réglages pour enregistrer ta trace.",
   // src/activities/RunEnd.tsx, src/social/PublicParts.tsx, PublicRow.tsx,
   // DrawingCard.tsx (TASK-208)
-  "This run could not be kept on the phone. Try again.":
-    "Cette course n'a pas pu être gardée sur le téléphone. Réessaie.",
+  "This activity could not be kept on the phone. Try again.":
+    "Cette activité n'a pas pu être gardée sur le téléphone. Réessaie.",
   "Save to My activities": "Enregistrer dans Mes activités",
   Tagged: "Identifiés",
   "{name}'s profile": "Profil de {name}",

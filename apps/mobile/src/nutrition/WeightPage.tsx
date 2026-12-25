@@ -38,7 +38,13 @@ import { chartPoints, WeightChart } from "./WeightChart";
 import { WeightGoalView } from "./WeightGoalSheet";
 import { Choices, weightStyles as styles, wordDay } from "./weightParts";
 import { useWeightPeriod } from "./weightPeriod";
-import { modeLabel, shortDay, signedPercent, signedWeight } from "./weightText";
+import {
+  modeLabel,
+  shortDay,
+  signedPercent,
+  signedWeight,
+  weighInDay,
+} from "./weightText";
 
 type Props = {
   visible: boolean;
@@ -68,12 +74,12 @@ export const WEIGH_INS_SHOWN = 30;
 export { wordDay };
 
 /**
- * The weight page (TASK-489 part K1, ADR-0397 precisazione 8): the weight
- * today and how it changed, the line in kilograms (or pounds), the change
- * from the first weigh-in or its percent of the starting weight, over
- * weeks, months or all; the statistics; the calorie balance of the same
- * weeks beside the change, with no judgement; all the weigh-ins, each to
- * change or take away; and «My goal weight».
+ * The weight page (TASK-489 part K1, ADR-0397 precisazione 8): the latest
+ * weight with its day (TASK-682) and how it changed, the line in kilograms
+ * (or pounds), the change from the first weigh-in or its percent of the
+ * starting weight, over weeks, months or all; the statistics; the calorie
+ * balance of the same weeks beside the change, with no judgement; all the
+ * weigh-ins, each to change or take away; and «My goal weight».
  */
 export function WeightPage({ visible, today, now, onClose }: Props) {
   return (
@@ -180,7 +186,9 @@ function Body({ today, now }: { today: LocalDay; now: Date }) {
         </Text>
       ) : (
         <View style={styles.hero}>
-          <Text style={styles.muted}>{t("Today")}</Text>
+          <Text style={styles.muted} testID="weight-day">
+            {weighInDay(stats.latest.day, today)}
+          </Text>
           <Text style={styles.big} testID="weight-big">
             {modeLabel(mode, stats.latest.kg, stats.start.kg, units)}
           </Text>
@@ -274,7 +282,10 @@ function Body({ today, now }: { today: LocalDay; now: Date }) {
           />
           <View style={styles.tiles}>
             <Tile label={t("Start@@weight")} value={label(stats.start.kg)} />
-            <Tile label={t("Today")} value={label(stats.latest.kg)} />
+            <Tile
+              label={weighInDay(stats.latest.day, today)}
+              value={label(stats.latest.kg)}
+            />
             <Tile label={t("Highest@@weight")} value={label(stats.highestKg)} />
             <Tile label={t("Lowest")} value={label(stats.lowestKg)} />
             <Tile

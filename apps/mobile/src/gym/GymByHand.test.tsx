@@ -214,6 +214,26 @@ test("without a network it waits on the phone, written by hand", async () => {
   ]);
 });
 
+test("a phone that cannot keep it says so, and the form stays (TASK-682)", async () => {
+  const onDone = jest.fn();
+  await show(answers(), onDone);
+  await addPlank();
+  const { File } = jest.requireMock<{ File: { prototype: { write: () => void } } }>(
+    "expo-file-system",
+  );
+  const write = jest.spyOn(File.prototype, "write").mockImplementation(() => {
+    throw new Error("disk full");
+  });
+  await fireEvent.press(saveButton());
+  write.mockRestore();
+  // A workout at the gym is an activity, not a run.
+  expect(
+    screen.getByText("This activity could not be kept on the phone. Try again."),
+  ).toBeOnTheScreen();
+  expect(onDone).not.toHaveBeenCalled();
+  expect(saveButton()).toBeEnabled();
+});
+
 const ONE: GymPlan = {
   key: "push",
   name: "Push",

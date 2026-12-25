@@ -2,7 +2,7 @@
 
 **Stato**: In lavorazione — A in `main` dal 2026-12-25 (#2491), accesa solo
 nell'app di prova; B dopo #1798, nella 1.3.0, al «tocca a te» del
-Coordinatore; C: parte 0 aperta, una domanda in attesa dell'utente
+Coordinatore; C: parte 0 chiusa, codice dopo TASK-704
 **Fase**: 5 · **ADR**: ADR-0441 per l'aspetto di A e B; ADR-0499 riservata
 alla parte C, solo se serve · numeri dal Coordinatore il 2026-12-23
 
@@ -66,17 +66,61 @@ A: `gym/WorkoutScreen.tsx`, `gym/RestPanel.tsx`, `gym/SetFields.tsx`,
    320 punti, tastiera aperta, «Riduci movimento» e «Riduci trasparenza».
 2. L'accensione per tutti è una PR sua, col sì dell'utente.
 
-## Parte C — scelte dell'utente finora
+## Parte C — parte 0 chiusa il 2026-12-25
 
-1. **«Sposta»** vale solo per questa settimana (2026-12-23).
+### Scelte dell'utente
+
+1. **«Sposta»** vale solo per questa settimana.
 2. **«Cambia»**: i due allenamenti si scambiano il giorno, solo per questa
-   settimana (2026-12-23).
-3. **«Salta»**: domanda aperta. Proposta: l'allenamento esce dalla settimana
-   senza recupero, il giorno risulta saltato, il conteggio diventa «1 di 2» e
-   si può annullare fino a fine settimana.
+   settimana.
+3. **«Salta»**: l'allenamento esce dalla settimana **senza recupero**, il
+   giorno risulta saltato, il conteggio diventa «1 di 2», si può annullare
+   fino a fine settimana.
+4. **«Sposta» propone solo i giorni liberi** rimasti nella settimana; per un
+   giorno occupato c'è «Cambia».
+5. **«Si adatta a com'è andata»** passa dalla scheda del piano a dentro
+   «Modifica»: stesso funzionamento, stesso valore.
 
-Da decidere prima del codice: dove si tengono gli spostamenti. L'app legge
-l'allenamento del giorno da `sessionOn` e `todayPlans` (`gym/program.ts`,
-`gym/plans.ts`), ma i giorni saltati del calendario li conta il **server** dal
-piano: uno spostamento tenuto solo sul telefono risulterebbe comunque saltato.
-Probabile API con migrazione, da chiedere al Coordinatore.
+Scelta dell'agente, detta all'utente insieme ai testi: «Salta» agisce subito,
+senza conferma, con «Annulla» accanto.
+
+### Testi approvati (cinque lingue, 2026-12-25)
+
+I nomi dei tasti esistono già (`Start workout`, `Move`, `Swap`, `Skip`,
+`Undo`, `Edit`, `Weeks`, `Table`, `Share`). Nuovi:
+
+| en (chiave) | it | de | fr | es |
+|---|---|---|---|---|
+| Move to which day? | In quale giorno lo sposti? | Auf welchen Tag verschieben? | Déplacer à quel jour ? | ¿A qué día lo mueves? |
+| Swap with which workout? | Con quale allenamento lo cambi? | Mit welchem Training tauschen? | Échanger avec quelle séance ? | ¿Con qué entrenamiento lo cambias? |
+| Only this week: your plan stays the same. | Solo questa settimana: il piano resta uguale. | Nur diese Woche: Dein Plan bleibt gleich. | Seulement cette semaine : ton programme ne change pas. | Solo esta semana: tu plan no cambia. |
+| No free days left this week. | Nessun giorno libero rimasto questa settimana. | Diese Woche ist kein Tag mehr frei. | Plus aucun jour libre cette semaine. | No quedan días libres esta semana. |
+| No other workout to swap with this week. | Nessun altro allenamento da cambiare questa settimana. | Diese Woche gibt es kein anderes Training zum Tauschen. | Aucune autre séance à échanger cette semaine. | No hay otro entrenamiento para cambiar esta semana. |
+| Skipped this week | Saltato questa settimana | Diese Woche übersprungen | Séance passée cette semaine | Omitido esta semana |
+| You can undo this until Sunday. | Puoi annullare fino a domenica. | Du kannst das bis Sonntag rückgängig machen. | Tu peux annuler jusqu'à dimanche. | Puedes deshacerlo hasta el domingo. |
+| New day: {day} | Nuovo giorno: {day} | Neuer Tag: {day} | Nouveau jour : {day} | Nuevo día: {day} |
+
+### Dove si tengono i cambi della settimana (proposta, da decidere col Coordinatore)
+
+L'app legge l'allenamento del giorno da `sessionOn` e `todayPlans`
+(`gym/program.ts`, `gym/plans.ts`); i giorni saltati del calendario li conta
+il server dal piano (`gym_calendar.py`, `missed`). Un cambio tenuto solo sul
+telefono farebbe risultare saltato il giorno di partenza.
+
+Proposta: una colonna `jsonb` facoltativa in `gym_plans` con i cambi delle
+settimane, ognuno col lunedì della settimana, il giorno di partenza e quello
+d'arrivo (nullo per «Salta»). Vale per i piani con e senza `program`, e
+un'app vecchia che non la manda non la cancella, come già per `program`. Il
+calendario la legge in `missed`. Serve una migrazione: numero dal
+Coordinatore, server col sì dell'utente.
+
+### Ordine
+
+- Il codice parte dopo che le due PR di TASK-704 sono in `main`
+  (`GymPlanWizard.tsx`, `GymPlans.tsx`, `proposal.ts`, `plans.ts`): la lista
+  dei file di C si fa su quel `main`.
+- I piani con una gara forse non offriranno più modo e numero di settimane
+  (lo chiede TASK-704): guardare che cosa mostra «Settimane».
+- Divisione proposta: C1 scheda nuova con «Inizia l'allenamento», giorni che
+  si toccano, icone e interruttore dentro «Modifica» (solo app); C2 server;
+  C3 «Sposta», «Cambia», «Salta» nell'app.

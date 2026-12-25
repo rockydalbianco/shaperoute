@@ -92,8 +92,8 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 - **TASK-690 — «I miei piani» più intuitivo e tasti di vetro in
   registrazione** · ADR-0441 per l'aspetto; A (palestra) in `main` (#2491),
   accesa solo nell'app di prova: resta la prova dell'utente sul telefono, poi
-  il suo sì per tutti. B (corsa) dopo #1798; C (piani) parte 0 aperta, manca
-  la risposta su «Salta». File: — · `tasks/TASK-690.md`
+  il suo sì per tutti. B (corsa) dopo #1798; C (piani) parte 0 chiusa,
+  codice dopo TASK-704. File: — · `tasks/TASK-690.md`
 - **TASK-667 — La pagina Live col video esterno, i dati e la chat** ·
   ADR-0486; parte 0 chiusa il 2026-12-22 (video su YouTube/Twitch dentro la
   pagina Live, chat solo da chi ti segue, video solo con la conferma 18+).

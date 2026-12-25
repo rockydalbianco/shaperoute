@@ -12,16 +12,31 @@ import {
 import { startedLabel } from "../activities/activityText";
 import type { Activity, ActivitiesPage } from "../api/activities";
 import { type DrawingChoice, NOT_CHOSEN } from "../api/drawings";
+import { cardMapsCredit } from "../explore/RouteCard";
 import {
   type DrawingsDoor,
   DrawingsContext,
   useDrawingsDoor,
 } from "../social/drawingsDoor";
+import { FeedMapShooter, forgetFeedMaps } from "./FeedMaps";
 import { PastActivityPost } from "./PastActivityPost";
 
 // «Already recorded» in the Feed's «+» (TASK-481 part F): the activities of
 // «My activities» others do not see yet, the latest first; the one chosen
 // opens the form of «Edit post», where «Everyone» puts it in the Feed.
+
+// The maps are on only in the testers' preview (`DRAWING_MAPS_ON`): on here,
+// and off in the tests that say what everybody else sees.
+const mockMaps = { on: true };
+jest.mock("../activities/drawingMapsOn", () => ({
+  get DRAWING_MAPS_ON() {
+    return mockMaps.on;
+  },
+}));
+
+beforeEach(() => {
+  mockMaps.on = true;
+});
 
 jest.mock("expo-file-system");
 jest.mock(
@@ -166,4 +181,70 @@ test("the activity chosen opens the form of «Edit post»; «Everyone» makes it
   );
   await fireEvent.press(screen.getByRole("button", { name: "Done" }));
   expect(onDone).toHaveBeenCalledTimes(1);
+});
+
+test("each activity's drawing lies on its map, the map's makers named once", async () => {
+  // TASK-670: as in «My activities», in the smaller square of this list.
+  forgetFeedMaps();
+  const { Shown } = doors({ drawings: { publicKeys: new Set<string>() } });
+  await render(
+    <>
+      <FeedMapShooter width={358} height={222} />
+      <Shown />
+    </>,
+  );
+  const hidden = { includeHiddenElements: true };
+  expect(screen.getAllByTestId("past-activity")).toHaveLength(2);
+  expect(screen.queryByTestId("run-drawing-map", hidden)).toBeNull();
+  expect(screen.getAllByText(cardMapsCredit())).toHaveLength(1);
+
+  const page = screen.getByTestId("feed-map-page", hidden);
+  await fireEvent(page, "message", { nativeEvent: { data: '{"type":"ready"}' } });
+  const picture = "data:image/jpeg;base64,AAAA";
+  await fireEvent(page, "message", {
+    nativeEvent: {
+      data: JSON.stringify({
+        type: "shot",
+        key: `activity:${LATEST.id}:64x64`,
+        image: picture,
+      }),
+    },
+  });
+  const maps = screen.getAllByTestId("run-drawing-map", hidden);
+  expect(maps).toHaveLength(1);
+  expect(maps[0]).toHaveProp("source", { uri: picture });
+});
+
+test("a list without a line to draw names no map", async () => {
+  const gym = {
+    ...LATEST,
+    id: "gym-only",
+    activity: "gym",
+    route_preview: null,
+    track_preview: [],
+  } as Activity;
+  const { Shown } = doors({
+    activities: { list: [gym], total: 1 },
+    drawings: { publicKeys: new Set<string>() },
+  });
+  await render(<Shown />);
+  expect(screen.getAllByTestId("past-activity")).toHaveLength(1);
+  expect(screen.queryByText(cardMapsCredit())).toBeNull();
+});
+
+test("where the maps are off the list is the one of before: no map asked, no makers named", async () => {
+  mockMaps.on = false;
+  forgetFeedMaps();
+  const { Shown } = doors({ drawings: { publicKeys: new Set<string>() } });
+  await render(
+    <>
+      <FeedMapShooter width={358} height={222} />
+      <Shown />
+    </>,
+  );
+  const hidden = { includeHiddenElements: true };
+  expect(screen.getAllByTestId("past-activity")).toHaveLength(2);
+  expect(screen.queryByTestId("feed-map-page", hidden)).toBeNull();
+  expect(screen.queryByTestId("run-drawing-map", hidden)).toBeNull();
+  expect(screen.queryByText(cardMapsCredit())).toBeNull();
 });

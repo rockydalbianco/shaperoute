@@ -334,6 +334,11 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   (solo app, senza interruttore); resta la foto al simulatore per l'utente,
   poi «pronta». File: `ActivityRow.tsx`, `ActivitiesList.tsx`,
   `feed/PastActivityPost.tsx`, `search/` (card, griglia, inizio) · `tasks/TASK-670.md`
+- **TASK-673 — «My cycle»** (gravidanza = TASK-686, bambino = TASK-691) ·
+  ADR-0491, nessuna migrazione; parte 0 chiusa il 2026-12-23: dati solo sul
+  telefono e fuori dal backup, 59 testi e privacy approvati, lista A1–A6
+  approvata. In corso A1 (registro e stime, spenta); esce con la build
+  nativa dopo la 1.3.0. File: — · `tasks/TASK-673.md`
 
 In attesa (Fermo — in attesa nel task file, nessun file occupato; si
 riprendono col sì dell'utente). Aspettano la società o servizi esterni:

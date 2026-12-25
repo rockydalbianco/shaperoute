@@ -759,6 +759,8 @@ lasciando le righe d'indice.
 - ADR-0388, precisazione (TASK-655) — L'obiettivo dell'anno nel libretto: ore e/o voli (interi 1–9999) scritti dal pilota per un anno solare in un file per account sul telefono (`logbook-goal.json`, `ownedKept`), mai al server, nel post o nel CSV; la barra conta i soli voli di «This year» (mai «Before MuW»), piena oltre l'obiettivo; il nuovo anno parte senza; mai proposte, promemoria o «indietro»; interruttore spento · 2026-12-23 · Attiva
 - ADR-0388, precisazione (TASK-659) — La nota del volo: al più 280 caratteri scritti dal pilota a fine volo (anche prima di «Save») o nella scheda del volo in «My activities», agganciati alla chiave del volo in un file per account sul telefono (`flight-notes.json`, `ownedKept`), mai al server né nel post (provato da un test); ottava colonna «Notes» del CSV del libretto, con l'avviso sopra «Export CSV»; interruttore spento · 2026-12-23 · Attiva
 - ADR-0397, precisazione 17 (TASK-674) — Le misure del corpo una volta al mese: notifica locale il 1° del mese alle 9 (spenta finché l'utente non la accende, testo senza numeri né parole sul corpo) e scheda nel diario; nel modulo il peso scrive la pesata del giorno e l'altezza è quella del profilo (una sola fonte); tabella per mese e riepilogo per periodo calcolati sul telefono, solo numeri, nessun indice; in gravidanza (TASK-673) richiami e analisi fermi; cambia la scelta 2 della precisazione 12; interruttore spento · 2026-12-23 · Attiva
+- ADR-0491 — «My cycle» (TASK-673, parte A): il ciclo solo sul telefono, per account, in file `ownedFile` esclusi dal backup con un pezzo nativo; riga nelle Impostazioni spenta per tutti, nessuna domanda sul sesso; stime da regole fisse in funzioni pure (media degli ultimi 6 cicli, ovulazione = prossimo ciclo − 14 giorni, giorni fertili = 5 giorni prima e quel giorno); `CYCLE_ON` e `FERTILE_DAYS_ON` separati, la fascia spenta fino al parere sui dispositivi medici; sintomi di oggi in «Ready today?», la fase mai nel verdetto; promemoria locale che non nomina il ciclo; Apple Salute in sola lettura e blocco con `expo-local-authentication`, con la build nativa dopo la 1.3.0; nessun server, nessuna migrazione · 2026-12-23 · Accettata
+- ADR-0491, precisazione A1 — Il registro del ciclo e le stime (TASK-673 A1): cartella `phone-only/` con nomi che non dicono cosa contengono, niente letto o scritto senza account, giorni contati sul solo calendario, soglia dei 9 giorni da FIGO, fasi stimate solo con un'ovulazione stimata, cancellazione guardata sul disco · 2026-12-23 · Attiva
 
 ## Voci nuove
 
@@ -15965,3 +15967,168 @@ obbligatori).
 mandi `file`; un server di prima risponde `422` ai campi nuovi; le app
 installate ricevono palestre senza serie e sessioni con routine
 `appleHealth`, da provare sulla 1.2.2 prima dell'accensione.
+
+## ADR-0491 — «My cycle»: il ciclo solo sul telefono e fuori dal backup, stime da regole fisse, giorni fertili dietro un interruttore a parte
+
+**Stato**: Accettata · 2026-12-23 · TASK-673, parte A. Numero dal
+Coordinatore (fork 7). Scelte di prodotto dell'utente 1–12, 59 testi e
+righe di privacy del 2026-12-23 (`tasks/TASK-673.md`); il resto deciso
+dall'agente su delega dell'utente. Gravidanza e bambino sono usciti da
+questo task il 2026-12-23: la gravidanza (ex parte B) è TASK-686,
+ADR-0496; il bambino (ex parte C) è TASK-691, ADR-0500. TASK-673 resta
+solo «My cycle».
+
+**Contesto**: l'utente vuole una sezione per seguire il ciclo accanto
+all'allenamento. Sono i dati più delicati che MuW abbia mai tenuto.
+L'app non chiede il sesso a nessuno, non ha un blocco di sezione e
+legge già Apple Salute per battito, sonno e allenamenti.
+
+**Decisione**:
+- **Dove stanno i dati**: solo sul telefono, per account, in file
+  `ownedFile` nuovi (il registro dei giorni e le impostazioni della
+  sezione), elencati in `account/phoneOwners.ts`. Mai al server, all'AI,
+  nel Feed, nei post, nelle immagini condivise, nelle esportazioni (648,
+  574), nei log o nella pubblicità. Nessuna migrazione, nessuna rotta.
+- **Fuori dal backup del telefono** (scelta 10): i file della sezione
+  stanno in una cartella a sé, esclusa dal backup con un pezzo nativo
+  (iOS: la cartella segnata come esclusa dal backup; Android: le regole
+  di backup dell'app). Il come si verifica nella PR nativa. La sezione
+  non si accende finché una prova sul telefono non lo conferma, perché
+  l'informativa lo promette. Pesate e misure di oggi restano come sono.
+- **La accende l'utente**: una riga nelle Impostazioni, spenta per
+  tutti, senza domanda sul sesso; serve un account, quindi 16 anni.
+  Spegnere nasconde la sezione e tiene i dati; «Delete all my cycle
+  data» li toglie, e vanno via anche con l'eliminazione dell'account.
+- **Stime da regole fisse, sul telefono, in funzioni pure**: il prossimo
+  ciclo dalla media degli ultimi cicli interi (al massimo 6; 28 giorni
+  finché non ce ne sono due); un intervallo al posto della data quando
+  fra il più corto e il più lungo ci sono più di 3 giorni; i cicli sotto
+  i 15 o sopra i 60 giorni restano fuori dalla media (probabile giorno
+  non segnato: è una guardia del calcolo, non un giudizio medico).
+  Ovulazione stimata = prossimo ciclo stimato − 14 giorni; giorni
+  fertili stimati = i cinque giorni prima e quel giorno. **Pochi dati**
+  (scelta 12 dell'utente, condizione del Coordinatore): con meno di due
+  cicli interi restano solo le prossime mestruazioni a 28 giorni,
+  dichiarati, senza ovulazione, giorni fertili e fasi stimate; nessuna
+  stima quando fra il più corto e il più lungo dei cicli usati ci sono
+  più di 9 giorni, o quando dall'ultimo inizio segnato ne sono passati
+  più di 60; una stima passata resta sulla sua data, senza parole come
+  «in ritardo». I giorni sono date di calendario, mai istanti: fuso e
+  ora legale non li spostano. Fasi:
+  mestruazioni (i giorni segnati; senza la fine, la media delle sue
+  durate, 5 giorni finché non ce ne sono), follicolare, ovulazione (il
+  giorno stimato), luteale. Nessun sensore, nessuna misura, nessuna AI.
+- **Due interruttori**: `CYCLE_ON` per la sezione e `FERTILE_DAYS_ON`
+  per la sola fascia dei giorni fertili, che resta spenta finché un
+  consulente non ha risposto sulla regola dei dispositivi medici
+  (regolamento UE 2017/745) e l'utente non ha detto sì.
+- **Avviso**: una schermata alla prima accensione con «I understand»,
+  senza la quale ovulazione e giorni fertili non si mostrano; una frase
+  fissa sotto il calendario; mai parole da contraccettivo o da aiuto al
+  concepimento.
+- **Legami con l'allenamento, tutti sul telefono**: la riga «Day n ·
+  phase» in «Today»; i sintomi segnati oggi tolgono punti in «Ready
+  today?» come gli altri fattori (quanti: in A3, con i test), la fase
+  da sola no; l'etichetta della fase sugli allenamenti, visibile solo a
+  lei. «Ready today?» non manda nulla al server (verificato).
+- **Promemoria**: una notifica locale (`expo-notifications`) due giorni
+  prima della data stimata, spenta finché non la accende lei; il testo
+  non nomina il ciclo.
+- **Apple Salute, sola lettura**: i giorni di mestruazioni, chiesti a
+  parte da battito e sonno e solo quando lei accende quell'interruttore;
+  nessuna scrittura. Serve una frase in più in
+  `NSHealthShareUsageDescription`: nativo. Health Connect più avanti.
+- **Blocco**: `expo-local-authentication` (dipendenza nativa nuova, sì
+  dell'utente) con volto, impronta o codice del telefono; la frase di
+  Face ID è generica («the sections you chose to lock») e vale anche
+  per B e C.
+- **Build**: la prima versione esce con la build nativa successiva alla
+  1.3.0 (risposta del Coordinatore): lì entrano la frase di Salute, il
+  blocco e l'esclusione dal backup. Il resto si scrive prima, spento.
+
+**Alternative scartate**: tenere i dati anche sul server per non perderli
+al cambio di telefono (li espone a noi e ai backup del server; l'utente
+ha scelto il telefono); lasciarli nel backup del telefono come pesate e
+misure (finiscono in iCloud o Google, e la regola 5.1.3 di Apple vieta i
+dati di salute personali in iCloud senza distinguere il backup);
+chiedere il sesso o proporre la sezione a chi lo ha indicato (l'app non
+lo sa e non lo chiede); far pesare la fase sul verdetto di «Ready
+today?» (una stima che cambierebbe un consiglio); stime con un modello o
+con l'AI; scrivere in Apple Salute; mettere la frase di Salute nella
+1.3.0 (direbbe a tutti di una funzione che non c'è ancora); togliere la
+fascia dei giorni fertili (l'utente la vuole: resta dietro il suo
+interruttore).
+
+**Conseguenze**: chi cambia o perde il telefono perde sintomi e note (i
+giorni tornano da Salute, se sono lì); un file di esportazione fatto da
+lei è un lavoro a parte, più avanti. Una PR nativa in bozza fino al
+taglio dopo la 1.3.0; cinque paragrafi nuovi dell'informativa nelle
+cinque lingue prima dell'accensione; alla prima accensione la
+dichiarazione «Health apps» di Google Play da aggiornare.
+
+## ADR-0491, precisazione A1 — Il registro del ciclo e le stime: la cartella `phone-only/`, i giorni contati sul calendario, la soglia dei 9 giorni da FIGO
+
+**Stato**: Attiva · 2026-12-23 · TASK-673, parte A1 (PR #2492). Deciso
+dall'agente su delega dell'utente, dentro le scelte 1–12 e le
+condizioni del Coordinatore del 2026-12-23.
+
+**Contesto**: ADR-0491 fissa dove stanno i dati e le regole di calcolo;
+scrivendo il codice restavano da decidere i nomi dei file, cosa succede
+senza account, come si contano i giorni e che cosa dice ogni giorno del
+ciclo.
+
+**Decisione**:
+- **Cartella e nomi**: i file stanno in `phone-only/` dentro Documenti,
+  `days.json` e `days-settings.json`, col nome dell'account come gli
+  altri file per account (`days.12.json`) e una copia accanto
+  (`keptValue`). Cartella e file non dicono cosa contengono: un errore
+  del telefono che nomina un percorso non nomina la sezione (condizione
+  5). La stessa cartella servirà a quello che altri task vorranno
+  tenere fuori dal backup.
+- **Niente senza account**: a differenza di `ownedFile`, con nessuno
+  entrato non si legge e non si scrive, e un file senza account nel
+  nome non passa al primo account che entra. Per questo il modulo usa
+  `keptValue` e `ownerFile` e non `ownedKept`.
+- **Giorni**: `YYYY-MM-DD` contati in UTC sul solo calendario
+  (`cycle/calendarDay.ts`), senza `nutrition/localDay.ts`, che passa
+  dall'ora del telefono. Un inizio segnato su un giorno che il telefono
+  non ha ancora raggiunto (volo verso ovest) conta come gli altri.
+- **Media**: gli ultimi 6 cicli interi in ordine di tempo, poi fuori
+  quelli sotto i 15 o sopra i 60 giorni (non «gli ultimi 6 validi»: non
+  si va a prendere dati più vecchi). Media arrotondata al giorno.
+  L'intervallo va dal più corto al più lungo dei cicli usati.
+- **9 giorni**: la differenza più larga che FIGO chiama regolare (9
+  giorni a 18–25 e 42–45 anni, 7 a 26–41); MuW non chiede l'età e
+  prende la più larga. Fonte nel task file e in `estimates.ts`.
+- **Il giorno del ciclo**: «Period» sui giorni segnati (inizio, da un
+  inizio alla sua fine, un giorno con un flusso) è un fatto. Le altre
+  fasi esistono solo con un'ovulazione stimata, quindi mai con meno di
+  due cicli usati, con cicli irregolari, dopo 60 giorni di silenzio o
+  senza «I understand». Un ciclo senza fine segnata conta la durata
+  media delle sue mestruazioni (5 giorni finché non ne ha segnata una),
+  come stima. Un ciclo finito si legge dall'inizio che è arrivato
+  (ovulazione = quell'inizio − 14), se è lungo fra 15 e 60 giorni. Dal
+  primo giorno in cui sono stimate le prossime mestruazioni resta solo
+  il numero del giorno; oltre 60 giorni da un inizio, nemmeno quello.
+- **Giorni fertili**: mai prima del primo giorno del ciclo a cui
+  appartengono (cicli corti).
+- **Cancellare**: prima la copia poi il file, e si guarda di nuovo sul
+  disco prima di dire «fatto»; il registro va via prima delle
+  impostazioni, che restano se il telefono rifiuta. «Delete all my
+  cycle data» toglie anche le impostazioni.
+- **Le prove dei fusi** girano in processi Node avviati in ciascun
+  fuso: in jest `process.env.TZ` non sposta l'orologio.
+
+**Alternative scartate**: nomi di file che dicono «cycle» (più chiari
+nel codice, ma leggibili in un errore o in un elenco di file);
+`ownedKept` com'è (darebbe al primo account che entra un file lasciato
+senza nome); contare i giorni con l'ora del telefono come pesate e
+misure (un giorno che in quel fuso non esiste, o un cambio di fuso,
+può spostare un conto); «gli ultimi 6 cicli validi» (userebbe cicli
+vecchi di anni dopo una lunga pausa); mostrare le fasi di un ciclo
+passato anche quando oggi non c'è una stima (due regole da spiegare).
+
+**Conseguenze**: A5 esclude dal backup `phone-only/`; A2 decide cosa
+resta acceso dopo «Delete all my cycle data» e cosa dire se il telefono
+rifiuta la cancellazione (testo da far approvare); la riga in
+`account/phoneOwners.ts` chiama `forgetCycleOf`.

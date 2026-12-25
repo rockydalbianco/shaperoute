@@ -1,6 +1,6 @@
 # TASK-620 — Il post della palestra nel Feed: riepilogo stile Apple e foto intere
 
-**Stato**: In corso
+**Stato**: In corso — parte D nell'OTA 49 (2026-12-25), resta la prova sul telefono
 **Fase**: app (solo JS, OTA) · **Branch**: `feat/TASK-620-gym-feed-summary`
 (documenti su `docs/TASK-620-part-0`) · ADR-0474 · numero dal Coordinatore
 (fork 7), 2026-12-16
@@ -172,4 +172,6 @@ senza le animazioni»; sulla proposta (Feed e pagina del post): «Sì, fai così
 - **File toccati**: `gym/GymFeedSummary.tsx`, `feed/FeedPost.tsx`,
   `feed/PostPage.tsx`; nuovi `gym/openExercises.ts`, `ui/useInWindow.ts`,
   `ui/useInWindow.test.tsx`, `gym/GymFeedMore.test.tsx`.
-- **Resta**: merge di #2487 (Coordinatore), OTA, prova sul telefono.
+- **Pubblicata**: #2487 in main (07ebf71f), OTA 49 del 2026-12-25 da d62ca915
+  (iOS e Android).
+- **Resta**: la prova dell'utente sul telefono.

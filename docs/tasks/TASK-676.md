@@ -364,6 +364,67 @@ Condizioni del Coordinatore (2026-12-23), per le parti C, D ed E:
 
 Ordine: P per prima; A e B possono andare intanto; C dopo P; D dopo B e C.
 
+### Esito della parte C (2026-12-25)
+
+- Quattro PR, tutte spente (`PILATES_ON = false` in
+  `src/pilates/pilatesOn.ts`): C1 #2516 dati, sessioni, attrezzi e testi; C2
+  #2519 dieci figure a terra; C3 #2558 nove con anello, palla ed elastico;
+  C4 #2561 cinque sul reformer.
+- L'utente ha approvato le 24 figure nuove il 2026-12-25 («Sì, approvo», un
+  gruppo per volta), su video in chiaro e in scuro del componente vero,
+  girati nel browser del Mac: `out/TASK-676/c/*.mp4`.
+- Roll-up, Side kick e Footwork, approvati prima, sono disegnati identici:
+  48 istanti ciascuno, in chiaro e in scuro (`out/TASK-676/c/prove/cfr/`), e
+  `motions.test.ts` ne tiene i numeri.
+- **Android non provato per le 24 figure nuove** (deciso dal Coordinatore il
+  2026-12-25: l'emulatore pesa troppo sul Mac). Si guardano con la build
+  Android nuova: aspetto e fotogrammi persi, una figura per volta, ferma con
+  «Riduci movimento», con la figura di yoga come confronto. Da guardare per
+  prime quelle con più pezzi: Leg circles in straps, Leg press with band,
+  Hundred with ring.
+
+Da far guardare all'insegnante di pilates (movimenti, respiro, ritmo e
+ripetizioni sono scelte dell'agente):
+
+- Hundred: gambe a circa 45°, tese. Va mostrata la versione facile
+  (ginocchia piegate)?
+- Single leg circles: il cerchio parte verso l'altra gamba e fa sempre lo
+  stesso verso; di solito si inverte.
+- Rolling like a ball: mani sugli stinchi, testa vicina alle ginocchia; si
+  ferma sulle spalle, mai sul collo.
+- Double leg stretch: le braccia salgono in alto davanti al viso, non
+  accanto alle orecchie (la figura non deve coprire il collo).
+- Spine stretch forward: si scende espirando e si risale inspirando.
+- Shoulder bridge: due respiri per ripetizione (sale espirando, resta
+  inspirando, scende espirando).
+- Swimming: braccia un po' sotto la linea del viso, stesso motivo del collo;
+  sei colpi in sei secondi.
+- Teaser: le gambe restano alzate per tutta la ripetizione; partenza con le
+  braccia oltre la testa.
+- Side plank: su mano e piedi, gambe tese, bacino che sale espirando. Serve
+  la versione sul ginocchio?
+- Bridge with ring / with ball: bacino sempre alto, si stringe espirando.
+- Hundred with ring: anello fra le caviglie, stretto solo nei secondi cinque
+  colpi.
+- Side-lying ring press: anello in piedi fra le caviglie, preme la gamba di
+  sopra.
+- Supported curl: palla sotto le costole, bacino sul tappetino; quanto si
+  può andare indietro?
+- Leg lowers on the ball: palla sotto il bacino, gambe da 88° a 44°. È
+  troppo basso per chi inizia?
+- Roll-down with band: ginocchia morbide, si scende a circa due terzi.
+- Leg press with band: schiena piatta, gomiti a terra, gambe a circa 45°.
+- Leg circles in straps: le gambe si aprono scendendo e si chiudono in
+  basso.
+- Elephant: schiena tonda, talloni giù, si spinge inspirando e si torna
+  espirando.
+- Knee stretch: schiena tonda, tronco fermo; il bacino si abbassa un poco
+  quando le ginocchia vanno indietro.
+- Long stretch: la sbarra è alta, quindi il corpo è inclinato di circa 38°.
+- Running: un ciclo = tutti e due i talloni.
+- Ripetizioni e giri: da 4 a 25 per esercizio, sessioni in 1 o 2 giri coi
+  minuti approvati.
+
 ## Criteri di accettazione
 
 - [ ] La schiena si piega in modo continuo, senza scatti, su un iPhone e
@@ -384,6 +445,7 @@ Ordine: P per prima; A e B possono andare intanto; C dopo P; D dopo B e C.
 - [ ] In ogni schermata si muove una sola figura.
 - [ ] Prima dell'accensione: fluidità misurata su un Android vero, con la
   figura di yoga come confronto.
+- [ ] Con la build Android nuova: viste le 24 figure della parte C.
 
 ## Da decidere prima dell'accensione
 

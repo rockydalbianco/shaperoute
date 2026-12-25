@@ -97,6 +97,7 @@ import {
 import {
   MAX_TARGET_DAYS,
   sportDays,
+  startingOn,
   targetPlan,
   type TargetPlan,
   type TargetPlanAnswers,
@@ -630,15 +631,16 @@ export function GymPlanWizard({
         return;
       case "ready":
         if (program !== null) {
+          // Toward a date, the weeks up to it from the first day chosen.
+          const started = startingOn(program, startsOn) ?? program;
           const named = name.trim().slice(0, MAX_NAME);
           setPlanReminder(remind);
           onSave({
             name: named,
-            days: programDays(program),
+            days: programDays(started),
             items: [],
             program: {
-              ...withAdaptOf(withoutRunnerIfNoRuns(program), plan?.program),
-              starts_on: startsOn,
+              ...withAdaptOf(withoutRunnerIfNoRuns(started), plan?.program),
               // A workout always has a name (gym_plans.py).
               sessions: program.sessions.map((session) =>
                 session.name.trim() === ""
@@ -778,7 +780,7 @@ export function GymPlanWizard({
   } else if (step === "weeks" && program !== null) {
     body = weeksPage(program);
   } else if (step === "ready" && program !== null) {
-    body = readyPage(program);
+    body = readyPage(program, startingOn(program, startsOn) ?? program);
   }
 
   return (
@@ -1289,7 +1291,9 @@ export function GymPlanWizard({
                 })
               : t("Ready to use. Touch an exercise to change it."),
         )}
-        {aim !== null && hasTarget && <TargetLadder program={current} aim={aim} />}
+        {aim !== null && hasTarget && (
+          <TargetLadder program={startingOn(current, startsOn) ?? current} aim={aim} />
+        )}
         {tabs(current.sessions, shown, setTab)}
         {session.outing !== undefined ? (
           <OutingDayEditor
@@ -1569,7 +1573,9 @@ export function GymPlanWizard({
     );
   }
 
-  function readyPage(current: GymProgram) {
+  /** `current` as it starts on the day chosen; `made`, on its own: the
+   * days it can start on are worked out from there. */
+  function readyPage(made: GymProgram, current: GymProgram) {
     const mondayLabel = t("Monday {day}", { day: String(monday.getDate()) });
     const startToday = today.getDay() === 1;
     const choices = startToday
@@ -1580,7 +1586,10 @@ export function GymPlanWizard({
             label: t("Today, {day}", { day: t(WEEK_DAYS[(today.getDay() + 6) % 7]) }),
           },
           { iso: isoDate(monday), label: mondayLabel },
-        ];
+        ].filter(
+          // Never a first day the plan cannot get to its date from (TASK-704).
+          (one) => one.iso === startsOn || startingOn(made, one.iso) !== null,
+        );
     if (!choices.some((one) => one.iso === startsOn)) {
       choices.unshift({ iso: startsOn, label: startsOn });
     }

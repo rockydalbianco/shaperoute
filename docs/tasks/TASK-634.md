@@ -376,6 +376,48 @@ stessi file; le due rotazioni della spalla restano di TASK-634.
 
 ## Dove si riparte
 
+**Stato al 2026-12-25 (sessione archiviata; si riparte da qui in una
+sessione nuova, quando il Coordinatore scrive il turno).** Tutto spento.
+
+| Pezzo | PR / ramo | Testa | Stato |
+|---|---|---|---|
+| A palestra (rotazioni) | #2403 | 81a7ee72 | CI verde, «pronta»; entra subito prima del passo 54 |
+| B sezione | #2407 | in main | spenta |
+| C server | #2421 (bozza) | bf8c565a | CI verde; in conflitto con main: **non unire main fino a «tocca a te»** |
+| D post nell'app | #2490 (bozza) | 39d8edd0 | CI verde; sopra #2421 |
+| Privacy P4 | #2494 | in main | sul sito alla prossima copia del Coordinatore |
+| E accensione | #2495 (bozza) | 4017cbfc | CI verde; ultima della catena, cinque caselle nel corpo |
+| Copia per le foto | `local/TASK-634-shots` (solo locale, mai spinta) | 6a75c5d5 | worktree `/Volumes/T9/Progetti/tmp/task634/shots` = #2495 + #2403 |
+
+Passi che restano, nell'ordine:
+1. **«tocca a te» per #2421 e #2403** (subito prima del passo 54): un merge
+   di main in #2421 — conflitto atteso in
+   `apps/mobile/src/api/fixtureContract.test.ts` («my-prevention-post»
+   resta nell'elenco in #2421; #2468 ha aggiunto tre nomi allo stesso
+   elenco) e forse `tests/test_reads.py` — prove toccate, «#2421 pronta
+   <sha>». Passo 54 sul server (migrazione 0131) = sì dell'utente nella
+   sessione del Coordinatore. Poi i documenti di C (`API.md`,
+   `DATABASE.md`, precisazione ad ADR-0481).
+2. **#2490 dopo «#2421 in main»**: un merge di main; in quel merge
+   nascondere «Share» sul post di «Prevenzione» in
+   `feed/PostActions.tsx`, **in base alla sorgente del post**, con la sua
+   prova (file approvato dal Coordinatore; la bozza #2347 tocca lo stesso
+   file e unirà lei dopo). In #2421 `my-prevention-post` è in
+   `NOT_READ_BY_THE_APP`, in #2490 ne esce. Poi «#2490 pronta <sha>».
+3. **«simulatore tuo»** (in coda dopo 676 P, golf e 690 A): foto sulla
+   copia locale, con l'API propria sulla propria porta — routine intera
+   («Routine done» con l'interruttore), routine con uno «Skip» (nessuna
+   schermata finale, zona «Fatta oggi»), il post nel Feed, una con testo
+   grande; chiaro e scuro. Foto all'utente.
+4. **Sì dell'utente all'accensione** → un merge di main in #2495, caselle
+   spuntate, «#2495 pronta <sha>»; OTA col suo sì nella sessione del
+   Coordinatore; prova sul telefono.
+5. Dopo: figure nello stile unico (TASK-677) con una PR di solo disegno;
+   il ramo `feat/TASK-634-figure-full` (97a77fab) resta come materiale.
+   Idea non decisa: sorgente `prevention` nel contratto dei messaggi.
+6. Chiusura: riga in `docs/archive/COMPLETATI.md`, voce fuori da
+   `STATUS.md`, task file a `Done`.
+
 *(2026-12-23)*
 
 **A**: PR #2403 (`feat/TASK-634-a-shoulder-rotations`), verde a 81a7ee72,

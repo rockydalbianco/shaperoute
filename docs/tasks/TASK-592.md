@@ -1495,21 +1495,39 @@ vale per uno sport di cui il server non ha il nome.
   `LiveMapScreen.tsx` con la sua prova, `LiveMapList.tsx` nuovo con la sua,
   `docs/UI.md`.
 
-- 2026-12-25: **la mappa si può accendere già adesso solo nell'app di
-  prova** (proposta al Coordinatore, da fare col sì dell'utente): in
-  `liveMapOn.ts`, `LIVE_MAP_ON = isPreview()`, come il golf e i voli. Il
-  server al passo 53 (ac106363) ha tutto quello che la mappa in main chiede:
-  dopo sono entrati solo E4a ed E4c, che usa #2501, non ancora in main. La
-  prova sul telefono si fa così in parallelo, non alla fine. È la strada di
-  #2525 (quattordici funzioni accese così il 25-12): la riga in
-  `liveMapOn.ts` e la sua in `updates/previewOnly.test.ts`. Da dire
-  all'utente prima: con «Followers» o «Everyone» chi lo segue vede la sua
-  live nel Feed anche dall'app pubblica. Riletto: il tifo si vede solo
-  passando dalla mappa (`cheerTo` lo passa solo `LiveMapScreen`), quindi nel
-  pubblico resta spento.
+- 2026-12-25: **la mappa accesa solo nell'app di prova** (deciso col
+  Coordinatore): `LIVE_MAP_ON = isPreview()` sta **dentro #2501** (40658a3e,
+  bozza), con la sua riga in `updates/previewOnly.test.ts`, come le
+  quattordici funzioni di #2525. Esce col giro di prova dopo il passo server
+  54: una prova sola, con «Invite» dentro. Il sì all'app di prova lo chiede
+  il Coordinatore. Nell'app dello store resta spenta.
 
-  **Cosa provare sul telefono** (app di prova; il secondo account può usare
-  l'app pubblica, e deve seguire il primo da prima della partenza):
+  **Da leggere a Luca prima che provi** (riletto sul codice di main e
+  dell'app pubblica, OTA 49):
+  1. **Chi ti vede.** «Follower»: chi ti seguiva già prima della partenza ti
+     vede nel suo Feed, **anche con l'app dello store**: il posto esatto, la
+     strada fatta dalla partenza, distanza e tempo, fino a circa un'ora dopo
+     la fine. «Tutti»: in più, chi non ti segue vede sulla mappa una zona di
+     500 m di dove eri 5 minuti prima. La mappa però ce l'ha solo l'app di
+     prova, quindi oggi nessun altro.
+  2. **Se non scegli niente: nessuno.** Si parte da «Nessuno» e nessuna live
+     comincia da sola.
+  3. **Notifiche.** Quando parti, a nessuno: la campanella «Avvisami quando
+     parte» si accende solo dall'app di prova. Il tifo suona a te,
+     «Ringrazia» a chi ha tifato: anche questi solo dalla mappa. L'unica cosa
+     che può arrivare a chi ha l'app dello store è «Invita»: la persona
+     riceve subito il messaggio, e l'uscita va nel Feed di tutti quelli che
+     ti seguono.
+
+  **Per smettere** durante un'attività: «Condivisione attiva» → «Smetti».
+  Finché non c'è il passo 55 (#2517), «Nessuno» a metà attività toglie dalla
+  mappa ma non dal Feed di chi segue.
+
+  **Cosa provare sul telefono.** L'app di prova sta solo sull'iPhone di Luca
+  (un telefono registrato; prende il posto dell'app dello store). Il secondo
+  account va su un altro telefono, con l'app dello store, e segue il primo
+  da prima della partenza. I punti 7 e 8 vogliono la mappa anche dall'altra
+  parte: il simulatore del Mac, o un secondo telefono registrato.
   1. Feed → «Mappa»: si apre la mappa; con nessuno fuori lo dice in alto.
   2. L'occhio in alto a destra → «Follower».
   3. Parti con una corsa o una camminata: compare «Condivisione attiva» e il
@@ -1517,11 +1535,11 @@ vale per uno sport di cui il server non ha il nome.
   4. Dal secondo account: nel Feed c'è la tua live, e si apre.
   5. A telefono bloccato per qualche minuto il punto continua a muoversi.
   6. Alla fine il punto sparisce subito dalla mappa.
-  7. Con «Tutti» (chiede i 18 anni), da un account che non ti segue, con
-     l'app di prova anche lui: nessun punto nei primi minuti, poi una zona,
-     mai la partenza; da fermo sparisce.
-  8. Il tifo: serve l'app di prova su tutti e due i telefoni. «Tifa» dalla
-     scheda; chi corre sente un avviso, a fine attività c'è «Ringrazia».
+  7. Con «Tutti» (chiede i 18 anni), sulla mappa di un account che non ti
+     segue: nessun punto nei primi minuti, poi una zona, mai la partenza; da
+     fermo sparisce.
+  8. Dalla mappa dell'altro: «Tifa» sulla scheda, chi corre sente un avviso
+     e a fine attività ha «Ringrazia»; «Invita», e la scheda arriva in chat.
   9. Solo dopo il passo server 55: «Nessuno» a metà attività toglie il punto
      e la live dal Feed del secondo account; la registrazione va avanti.
 

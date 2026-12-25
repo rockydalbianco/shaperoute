@@ -20,6 +20,8 @@ import type { DrawingChoice } from "../api/drawings";
 import { GALLERY_ON } from "../api/gallery";
 import { cityName } from "../explore/recommendedRoutes";
 import { PostGear } from "../gear/PostGear";
+import { GymDetail } from "../gym/GymDetail";
+import { useGymExercises } from "../gym/useGymExercises";
 import { SleepCard } from "../health/SleepCard";
 import { t } from "../i18n";
 import { CourtMatchPostTile } from "../match/CourtMatchPostTile";
@@ -51,7 +53,7 @@ import { type PostSection, postSections } from "./postSections";
 import { PostSettings } from "./PostSettings";
 import { PostSheet } from "./PostSheet";
 import { PostSplits } from "./PostSplits";
-import { POST_VIEWER_ON } from "./postViewerOn";
+import { postViewerOn } from "./postViewerOn";
 import { PostWeather } from "./PostWeather";
 import { drawingHeight, RouteMap } from "./RouteMap";
 import { useDoubleTap } from "./useDoubleTap";
@@ -152,8 +154,11 @@ function Page({ post, onClose, onMap }: Props) {
   const courtMatch = useCourtMatchPost(drawing.id, {
     on: isCourtMatchSport(drawing.activity),
   });
+  // Every exercise of a workout at the gym with its moving figure (TASK-620
+  // part D); no card while they come, hidden by their owner, or none.
+  const exercises = useGymExercises(drawing.id, { on: isTrackless(drawing.activity) });
   const sections = postSections(post, units, undefined, stats);
-  const paged = POST_VIEWER_ON && hasPostPages(post);
+  const paged = postViewerOn() && hasPostPages(post);
   const map = (
     <RouteMap
       id={post.id}
@@ -271,6 +276,11 @@ function Page({ post, onClose, onMap }: Props) {
           {/* The gear of its activity, a small line (TASK-486 part E). */}
           <PostGear drawingId={drawing.id} author={drawing.author} />
         </View>
+        {exercises !== null && exercises.sets.length > 0 && (
+          <View style={styles.card} testID="post-exercises">
+            <GymDetail drawingId={drawing.id} />
+          </View>
+        )}
         {sections.map((section) => (
           <View key={section.kind} style={styles.card} testID={`post-${section.kind}`}>
             <Text style={styles.cardTitle} accessibilityRole="header">

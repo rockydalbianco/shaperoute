@@ -124,6 +124,53 @@ export interface GroupJoin {
   me: GroupMe;
 }
 
+/** The question for who asks to join a group (TASK-656, ADR-0490): one
+ * line each, at most this many characters. */
+export const GROUP_JOIN_QUESTION_MAX = 120;
+export const GROUP_JOIN_ANSWER_MAX = 200;
+/** The API's `invalid_request` message for a question that asks for
+ * contact or personal details. */
+export const GROUP_PERSONAL_QUESTION =
+  "Questions can't ask for contact or personal details.";
+/** The API's `invalid_request` message for a request without the answer
+ * the group asks for. */
+export const GROUP_ANSWER_NEEDED =
+  "This group asks a question: answer it to ask to join.";
+
+/**
+ * PUT /groups/{id}/membership with a body, from an app that knows the
+ * question: the answer, needed when the group asks one. Without a body (an
+ * app of before) a request goes without an answer.
+ */
+export interface GroupJoinRequest {
+  answer?: string | null;
+}
+
+/**
+ * GET /groups/{id}/join-question: the question, to who may ask to join a
+ * group one asks to join and to the admin and co-admins; null for the
+ * others and without one. PUT (the admin only) writes it; null or empty
+ * takes it away.
+ */
+export interface GroupJoinQuestion {
+  question: string | null;
+}
+
+/** Who asked to join, with the answer: admins and co-admins only. Null
+ * when the group had no question or the app sent none. */
+export interface GroupAsker extends Person {
+  answer: string | null;
+}
+
+/** GET /groups/{id}/requests: who asked, the first first, with the
+ * answers. */
+export interface GroupAskersPage {
+  people: GroupAsker[];
+  /** The `cursor` of the next page; null on the last one. */
+  next: string | null;
+  total: number;
+}
+
 /**
  * The push notifications of a group: a request to join (to the admin and
  * the co-admins), the request accepted, an invite. Their `data` is

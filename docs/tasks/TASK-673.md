@@ -4,9 +4,9 @@
 testi e righe di privacy approvati dall'utente; lista dei file A1–A6
 approvata dal Coordinatore). **A1 è fatta: in `main` dal 2026-12-23
 (PR #2492, merge `9272aecf`), tutto spento.** **A2 (la pagina) è una
-bozza dal 2026-12-25: PR #2526, spenta; aspetta il sì dell'utente a due
-testi, le foto al simulatore e il suo sì alla pagina** (vedi «Parte A2 —
-dove siamo»). **La gravidanza
+bozza dal 2026-12-25: PR #2526, spenta; i due testi in più sono
+approvati, aspetta le foto al simulatore e il sì dell'utente alla
+pagina** (vedi «Parte A2 — dove siamo»). **La gravidanza
 (ex parte B) è uscita da questo task il 2026-12-23: è TASK-686 /
 ADR-0496.** **Anche il bambino (ex
 parte C) è uscito lo stesso giorno: è TASK-691 / ADR-0500.** Questo
@@ -821,20 +821,21 @@ Vanno nel blocco i18n di A2 (la 59 in quello di A3).
 ### Parte A2 — dove siamo (2026-12-25)
 
 **PR #2526** (`feat/TASK-673-a2-cycle-page`, **in bozza**), al commit
-`ea0f248c`: la pagina, tutta dietro `CYCLE_ON = false`. Sessione
+`519c68c1`: la pagina, tutta dietro `CYCLE_ON = false`. Sessione
 `local_daa719d2`. Il ramo parte da `main` e tocca solo i file elencati
 qui sotto (22 file).
 
 **Cosa manca prima di «#2526 pronta»**
-1. Il sì dell'utente ai **due testi proposti** qui sotto (chiesti in
-   chat il 2026-12-25, nelle cinque lingue).
+1. ~~Il sì dell'utente ai due testi in più~~: **dato il 2026-12-25**
+   («Sì, approvo», cinque lingue lette in chat).
 2. Le **foto al simulatore** con `CYCLE_ON = true` solo in locale (mai
    nel commit), al turno «simulatore tuo» del Coordinatore: prima
    volta, pagina con pochi dati, pagina con due cicli, calendario,
    scheda del giorno, pulsanti in fondo, riga nelle Impostazioni. Si
    mostrano all'utente; col suo sì e la CI verde si scrive «pronta».
 3. Il controllo dei tipi (`tsc`) non è girato in locale: il Mac era
-   sotto carico e si è riavviato alle 16:01. Lo fa la CI.
+   sotto carico e si è riavviato alle 16:01. Nella CI lint e tipi sono
+   verdi su `ea0f248c`.
 
 **File** (i nomi veri)
 - Nuovi in `cycle/`: `CyclePage.tsx`, `CycleFirstTime.tsx`,
@@ -906,8 +907,9 @@ scelte 1–12; l'utente le vede con le foto e può cambiarle)
 - Righe 35–37 e 59: non sono nel blocco, le mostra A3
   (`i18n/tables.test.ts` rifiuta una riga che nessuno usa).
 
-**Due testi proposti, non ancora approvati** (nelle tabelle sono
-segnati `PROPOSED`; senza il sì dell'utente la PR resta una bozza)
+**Due testi in più, approvati dall'utente il 2026-12-25 («Sì,
+approvo»)**: per questi due casi non c'era una riga numerata. Stanno in
+fondo al blocco «TASK-673 A2».
 
 | quando | en | it | de | fr | es |
 |---|---|---|---|---|---|
@@ -959,8 +961,8 @@ segnati `PROPOSED`; senza il sì dell'utente la PR resta una bozza)
 ## Dove si riparte
 
 **Aggiornato il 2026-12-25**: A1 è in `main`; A2 è la bozza #2526 e
-riparte da «Parte A2 — dove siamo» (cosa manca: due testi, le foto, il
-sì). A3–A5 dopo, nell'ordine del Coordinatore.
+riparte da «Parte A2 — dove siamo» (cosa manca: le foto al simulatore
+e il sì dell'utente alla pagina). A3–A5 dopo, nell'ordine del Coordinatore.
 
 Parte 0 chiusa per A il 2026-12-23, lista approvata dal Coordinatore
 lo stesso giorno (qui sopra, con turni e condizioni). Il codice parte
@@ -971,8 +973,8 @@ chiedere per loro.
 
 ## Cosa resta
 
-- A1 fatta; A2 in bozza (#2526: due testi, foto, sì dell'utente); poi
-  A3–A6.
+- A1 fatta; A2 in bozza (#2526: foto al simulatore, sì dell'utente);
+  poi A3–A6.
 - L'utente manda la richiesta di parere
   (`out/TASK-673/richiesta-parere-giorni-fertili.md`, cartella
   principale, fuori da git); la risposta decide `FERTILE_DAYS_ON` e può

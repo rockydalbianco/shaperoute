@@ -765,7 +765,7 @@ lasciando le righe d'indice.
 - ADR-0492 — Pilates come sport a sé (TASK-676): tappetino, anello, palla, elastico e reformer; 27 esercizi e 10 sessioni definiti nell'app; una sessione è una sessione di stretching con attività `pilates` (stessa tabella ed endpoint, solo i vincoli da allargare); ripetizioni al ritmo della figura; figure a tinte piatte con la schiena in più tratti, in sole viste, da provare per prima · 2026-12-23 · Accettata
 - ADR-0497 — I segnaposti in canoa e paddle (TASK-687): solo sul telefono, per account, mai nel server, nel post o nel GPX; un livello e un tocco lungo nella mappa comune, accesi solo con `paddling`; niente avvisi di pericolo · 2026-12-23 · Attiva
 - ADR-0498 — Uscite in canoa e paddle più belle (TASK-688): cinque parti in ordine scelto dall'utente; A mostra la partenza anche seguendo una forma, una targhetta con freccia e distanza in linea d'aria, solo con `paddling`; «partenza» e non «riva», nessuna linea sulla mappa, nessuna promessa di sicurezza · 2026-12-25 · Attiva
-- ADR-0491, precisazione A2 — La pagina di «My cycle» (TASK-673 A2): una finestra a tutto schermo aperta dalla sua riga nelle Impostazioni (l'app non ha un router), riga assente a interruttore spento e pagina importata solo da quella riga; «I understand» accende la sezione e registra l'avviso insieme; spegnere tiene i dati; scheda del giorno come bozza con «Save»; segni del calendario distinti per forma, coi colori già nei token; nessun testo nuovo oltre a due righe proposte per il telefono che rifiuta · 2026-12-25 · Attiva
+- ADR-0491, precisazione A2 — La pagina di «My cycle» (TASK-673 A2): una finestra a tutto schermo aperta dalla sua riga nelle Impostazioni (l'app non ha un router), riga assente a interruttore spento e pagina importata solo da quella riga; «I understand» accende la sezione e registra l'avviso insieme; spegnere tiene i dati; scheda del giorno come bozza con «Save»; segni del calendario distinti per forma, coi colori già nei token; due righe in più, approvate dall'utente il 2026-12-25, per il telefono che rifiuta · 2026-12-25 · Attiva
 
 ## Voci nuove
 
@@ -16325,8 +16325,8 @@ distingue i suoi segni.
   si offre solo con un ciclo aperto (`canEndOn`).
 - **Il telefono che rifiuta**: una scrittura o una cancellazione
   rifiutata viene detta nella pagina e niente sembra fatto. Per questo
-  servono due righe che non erano fra le approvate: sono nelle tabelle
-  segnate `PROPOSED` e aspettano il sì dell'utente.
+  servono due righe che non erano fra le 59: l'utente le ha approvate
+  il 2026-12-25, nelle cinque lingue.
 - **Il calendario**: mesi da lunedì, fino a due mesi avanti. I segni
   si distinguono per forma (punto pieno, punto vuoto, rombo, lineetta),
   con una legenda e un'etichetta per giorno; i colori sono

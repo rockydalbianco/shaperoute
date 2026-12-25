@@ -35,6 +35,10 @@ export type KeptPlan = GymPlan & {
   /** «sent»: the API has it as it is here; «waiting»: changed here, not
    * sent yet; «dropped»: dropped here, the API not told yet. */
   state: "sent" | "waiting" | "dropped";
+  /** The API refused it as it is here (TASK-704): it still waits, only on
+   * this phone, until it is changed or the API takes it. Not a state of its
+   * own: an older app would drop a plan with a state it does not know. */
+  refused?: true;
 };
 
 function isKeptPlan(value: unknown): value is KeptPlan {
@@ -97,8 +101,11 @@ export function keepPlan(
       100,
       plansOf(owner).reduce((last, one) => Math.max(last, one.position + 1), 0),
     );
+  // Changed: whether the API takes it is to be seen again.
+  const { refused: _refused, ...changed } = plan as typeof plan &
+    Pick<KeptPlan, "refused">;
   const next: KeptPlan = {
-    ...plan,
+    ...changed,
     key: key ?? gymKey(nowMs),
     position,
     updated_at: new Date(nowMs).toISOString(),
@@ -211,6 +218,19 @@ function sent(owner: number, plan: GymPlan, sentAt: string): void {
   );
 }
 
+/** The API refused the version of the plan `key` changed at `sentAt`. */
+function refuse(owner: number, key: string, sentAt: string): void {
+  const now = (one: KeptPlan) =>
+    one.owner === owner &&
+    one.key === key &&
+    one.state === "waiting" &&
+    one.updated_at === sentAt &&
+    one.refused !== true;
+  if (everything().some(now)) {
+    put(everything().map((one) => (now(one) ? { ...one, refused: true } : one)));
+  }
+}
+
 function forget(owner: number, key: string): void {
   put(everything().filter((one) => !(one.owner === owner && one.key === key)));
 }
@@ -238,10 +258,19 @@ export const syncPlans = oneRoundAtATime(
           forget(owner, plan.key);
         }
       } else if (plan.state === "waiting") {
-        const { key, owner: _owner, state: _state, ...request } = plan;
+        const {
+          key,
+          owner: _owner,
+          state: _state,
+          refused: _refused,
+          ...request
+        } = plan;
         const outcome = await saveGymPlan(apiUrl, token, key, request, options);
         if (outcome.kind === "ok") {
           sent(owner, outcome.value, request.updated_at);
+        } else if (outcome.kind === "api_error" && outcome.code === "invalid_request") {
+          // Not a network to wait for: its owner is told (TASK-704).
+          refuse(owner, key, request.updated_at);
         }
       }
     }

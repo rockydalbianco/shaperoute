@@ -5932,6 +5932,10 @@ export const FR: Table = {
   // confirmed by the user, 2026-12-25)
   "Recent@@exercises": "Récents",
   // end of TASK-653
+  // TASK-704: a plan the API refused
+  "Only on this phone: your account couldn't save this plan. Touch «Edit», check its days and save it again.":
+    "Seulement sur ce téléphone : ton compte n'a pas pu enregistrer ce plan. Touche «Modifier», vérifie les jours et enregistre-le à nouveau.",
+  // end of TASK-704
   // TASK-624 B: the body measurements on the weight page (approved 2026-12-18)
   Measurements: "Mensurations",
   "Waist@@measure": "Tour de taille",

@@ -53,7 +53,9 @@ import {
   programOfPlan,
   sessionsOfWeek,
 } from "./program";
+import { OUTING_DOORS, onceADay, outingDaysOn, withEdits } from "./planWizardDays";
 import {
+  cycleWeeks,
   dayLetter,
   emptyProgram,
   isRunDay,
@@ -134,7 +136,7 @@ export type WizardDraft = {
 };
 
 /** The sports of the door whose days are days out (TASK-461 B and C). */
-type OutingDoor = "walk" | "bike" | "swim" | "mountain";
+type OutingDoor = (typeof OUTING_DOORS)[number];
 
 /** What a plan with a target keeps of the program made for its other days. */
 type TargetBase = TargetPlanAnswers["base"];
@@ -248,7 +250,7 @@ export function GymPlanWizard({
   const units = useUnits();
   const naming: Naming = { t, language };
   const today = new Date();
-  const kept = plan === null ? null : programOfPlan(plan, today);
+  const kept = plan === null ? null : onceADay(programOfPlan(plan, today));
   // A new plan opens on «What do you want to train?» (TASK-461 A2).
   const withDoor = plan === null && startAt === "goal";
   // A copy's run days ask for its new owner's paces first (TASK-485).
@@ -323,6 +325,9 @@ export function GymPlanWizard({
   // The other days of a plan with a target: made at the days' step.
   const [others, setOthers] = useState<GymPlanSession[]>([]);
   const [baseShape, setBaseShape] = useState<TargetBase | null>(null);
+  // The days as the guide last made them: what differs in the program was
+  // changed by hand, and stays when a step is gone through again (TASK-704).
+  const [made, setMade] = useState<GymPlanSession[]>([]);
   // «Ricordamelo alle 8» (TASK-461 B): one for all the plans, on at first
   // for a new plan (the user's «Sì, alle 8» of 2026-11-11).
   const [remind, setRemind] = useState(withDoor || planReminderOn());
@@ -355,6 +360,12 @@ export function GymPlanWizard({
   // How the owner runs (TASK-452): asked only for a plan with run days.
   const [runner, setRunner] = useState<GymPlanRunner>(
     kept?.runner ?? (goal === "fit" ? FIT_RUNNER : DEFAULT_RUNNER),
+  );
+  // The runner and the run days the runs were last fitted to: gone through
+  // again with the same answers, the runs changed by hand stay (TASK-704).
+  const fitOf = (one: GymPlanRunner) => JSON.stringify([one, keptRunDays.length]);
+  const [fittedTo, setFittedTo] = useState<string | null>(
+    copied || kept?.runner === undefined ? null : fitOf(kept.runner),
   );
   // «Your paces», after «How do you run today?».
   const [paces, setPaces] = useState(false);
@@ -436,12 +447,30 @@ export function GymPlanWizard({
     respread(chosen, countsFor(chosen));
   }
 
+  /** `current` on the days chosen: a plan kept moves its days out with
+   * their sport; in a new one the guide makes them again after this. */
+  function onDays(current: GymProgram, runs: number[]): GymProgram {
+    if (withDoor) {
+      const { target, shapes: _shapes, ...plain } = current;
+      const again: GymProgram =
+        target === undefined
+          ? plain
+          : { ...plain, weeks: cycleWeeks(plain.mode, weeksChoice), custom: [] };
+      return withDays(again, days, naming, runs, bodyDays, new Map());
+    }
+    const { moved, more } = outingDaysOn(current.sessions, daysOf, nameOfDay);
+    const on = withDays(current, days, naming, runs, bodyDays, moved);
+    return more.length === 0
+      ? on
+      : { ...on, sessions: [...on.sessions, ...more].sort((a, b) => a.day - b.day) };
+  }
+
   function proposed(): GymProgram {
     const forNow = proposalKey(goal, equipment, sports);
     if (program !== null && proposedFor === forNow) {
-      return withDays(program, days, naming, keptRunDays, bodyDays);
+      return onDays(program, keptRunDays);
     }
-    const fresh = proposeProgram({
+    const proposal = proposeProgram({
       goal,
       days,
       runDays: keptRunDays,
@@ -453,7 +482,26 @@ export function GymPlanWizard({
       naming,
     });
     setProposedFor(forNow);
-    return scratch ? emptyProgram(fresh, naming) : fresh;
+    const fresh = scratch ? emptyProgram(proposal, naming) : proposal;
+    if (withDoor || program === null) {
+      return fresh;
+    }
+    // A plan kept, with another goal: its days out and its target stay.
+    const { target, shapes, weeks, runner: paced } = program;
+    const stay = onDays(program, keptRunDays).sessions.filter(
+      (one) =>
+        one.outing !== undefined || (target?.sport === "run" && one.run !== undefined),
+    );
+    return {
+      ...fresh,
+      ...(target === undefined ? {} : { target, weeks, custom: [] }),
+      ...(shapes === undefined ? {} : { shapes }),
+      ...(target?.sport === "run" && paced !== undefined ? { runner: paced } : {}),
+      sessions: [
+        ...fresh.sessions.filter((one) => !stay.some((other) => other.day === one.day)),
+        ...stay,
+      ].sort((a, b) => a.day - b.day),
+    };
   }
 
   /** The name of a day the guide makes: what it is and how much. */
@@ -464,8 +512,12 @@ export function GymPlanWizard({
     return day.run !== undefined ? t(RUN_NAMES[day.run.kind]) : "";
   }
 
-  /** The days of the sports with a distance that keep fit. */
+  /** The days of the sports with a distance that keep fit, in a new plan;
+   * one kept has its own already. */
   function keepFitDays(): GymPlanSession[] {
+    if (!withDoor) {
+      return [];
+    }
     return sports
       .filter((one) => isEndurance(one) && one !== "run" && one !== targetDoor)
       .flatMap((one) => {
@@ -514,6 +566,15 @@ export function GymPlanWizard({
     }
   }
 
+  /** The program the guide made, with what was changed by hand before. */
+  function putMade(fresh: GymProgram) {
+    setProgram({
+      ...fresh,
+      sessions: withEdits(fresh.sessions, made, program?.sessions ?? []),
+    });
+    setMade(fresh.sessions);
+  }
+
   /** The Sunday of the `weeks`-th week from the start. */
   function dateIn(weeks: number): string {
     const start = dayOf(startsOn);
@@ -553,6 +614,9 @@ export function GymPlanWizard({
         const shape: TargetBase = {
           mode: base.mode,
           step_kg: base.step_kg,
+          ...(base.runner === undefined || keptRunDays.length === 0
+            ? {}
+            : { runner: base.runner }),
           ...(base.goal === undefined ? {} : { goal: base.goal }),
           ...(base.rest_s === undefined ? {} : { rest_s: base.rest_s }),
         };
@@ -572,15 +636,18 @@ export function GymPlanWizard({
             days: daysOf(targetDoor),
             nameOf: nameOfDay,
           });
-          setProgram({
+          putMade({
             ...base,
             sessions: [...withOthers, ...own].sort((a, b) => a.day - b.day),
           });
-        } else if (hasTarget) {
-          const result = targetResult(withOthers, shape);
-          setProgram(result?.kind === "plan" ? result.program : null);
         } else {
-          setProgram({ ...base, sessions: withOthers });
+          const result = hasTarget ? targetResult(withOthers, shape) : null;
+          // Too short a time is said at «By when?»: until then the others.
+          putMade(
+            result?.kind === "plan"
+              ? result.program
+              : { ...base, sessions: withOthers },
+          );
         }
         setTab(0);
         setPaces(false);
@@ -592,8 +659,17 @@ export function GymPlanWizard({
           setPaces(true);
           return;
         }
-        if (program !== null) {
+        if (
+          program !== null &&
+          (program.runner === undefined || fittedTo !== fitOf(runner))
+        ) {
+          const fitted = (sessions: GymPlanSession[]) =>
+            withRunner({ ...program, sessions }, runner).sessions;
           setProgram(withRunner(program, runner));
+          setMade(fitted(made));
+          setOthers(fitted(others));
+          setBaseShape(baseShape === null ? null : { ...baseShape, runner });
+          setFittedTo(fitOf(runner));
         }
         setPaces(false);
         goOn();
@@ -602,11 +678,7 @@ export function GymPlanWizard({
         if (baseShape !== null) {
           const result = targetResult(others, baseShape);
           if (result?.kind === "plan") {
-            setProgram(
-              keptRunDays.length > 0
-                ? withRunner(result.program, runner)
-                : result.program,
-            );
+            putMade(result.program);
           }
         }
         setTab(0);
@@ -685,7 +757,7 @@ export function GymPlanWizard({
         ? withDoor
           ? sports.every((sport) => daysOf(sport).length > 0) &&
             (targetDoor === null || daysOf(targetDoor).length <= MAX_TARGET_DAYS)
-          : days.length + bodyDays.length + runDays.length > 0
+          : PLAN_SPORTS.some((sport) => daysOf(sport).length > 0)
         : step === "when"
           ? whenResult?.kind === "plan"
           : step === "plan"
@@ -1085,7 +1157,7 @@ export function GymPlanWizard({
       program !== null &&
       proposedFor === proposalKey(goal, equipment, sports) &&
       !scratch
-        ? withDays(program, shown, naming, runs, body).sessions
+        ? onDays(program, runs).sessions
         : split;
     const strength = PLAN_SPORTS.filter(
       (one) =>
@@ -1576,6 +1648,16 @@ export function GymPlanWizard({
               weeks={1}
               runner={current.runner}
               onChange={(run) => write({ run, name: t(RUN_NAMES[run.kind]) })}
+            />
+          ) : session.outing !== undefined ? (
+            // A day out has no exercises (the API refuses them, TASK-704).
+            <OutingDayEditor
+              day={session.day}
+              outing={session.outing}
+              program={{ ...current, weeks: 1 }}
+              onChange={(outing) =>
+                write({ outing, name: nameOfDay({ ...session, outing }) })
+              }
             />
           ) : (
             <SessionEditor

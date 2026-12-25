@@ -54,7 +54,8 @@ export type TargetPlanAnswers = {
   pool?: boolean;
   /** The days of the target's sport, 1 Monday to 7 Sunday. */
   days: readonly number[];
-  /** The other sport's days, made by the guide (at least one). */
+  /** The other sports' days, made by the guide; none in a plan of one
+   * sport (TASK-506 B). */
   others: readonly GymPlanSession[];
   /** The program the other sport's days were made with: its mode, step,
    * goal, rest and runner are kept. */
@@ -355,7 +356,7 @@ export function sportDays({
  * other sport's), its weeks and its target. Toward a target the weeks are
  * those needed or those up to the date; «short» when they are not enough,
  * «far» for a date over 24 weeks away. Throws on days that are not 1–5 of
- * the target's sport, no day of another sport, or a day taken twice.
+ * the target's sport, or a day taken twice.
  */
 export function targetPlan(answers: TargetPlanAnswers): TargetPlan {
   const { aim, level, pool, days, others, base, startsOn, nameOf, shapes } = answers;
@@ -364,9 +365,6 @@ export function targetPlan(answers: TargetPlanAnswers): TargetPlan {
   )[days.length];
   if (kinds === undefined) {
     throw new Error(`a target's sport has 1 to ${MAX_TARGET_DAYS} days a week`);
-  }
-  if (others.length === 0) {
-    throw new Error("a plan mixes at least two sports");
   }
   const taken = [...days, ...others.map((one) => one.day)];
   if (new Set(taken).size !== taken.length || taken.some((day) => day < 1 || day > 7)) {

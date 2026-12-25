@@ -499,6 +499,8 @@ export function sessionLetter(index: number): string {
 /** The program on other days of the week: its workouts of the gym, in
  * order, move to the new `days`, its run days to `runDays` (TASK-433 C); a
  * day more gets the guide's workout or run, a day less drops the last one.
+ * A day out stays on its day, or goes where `outDays` says, from its day to
+ * the new one, and is dropped when it is not there (TASK-704).
  * The weeks written by hand follow their workouts' days. */
 export function withDays(
   program: GymProgram,
@@ -506,9 +508,18 @@ export function withDays(
   naming: Naming,
   runDays: number[] = program.sessions.filter(isRunDay).map((one) => one.day),
   bodyDays: number[] = program.sessions.filter(isBodyweightDay).map((one) => one.day),
+  outDays?: ReadonlyMap<number, number>,
 ): GymProgram {
-  // A day out (TASK-461 B) stays on its day: the others go round it.
-  const outings = program.sessions.filter((one) => one.outing !== undefined);
+  // The others go round the days out (TASK-461 B).
+  const placed = program.sessions
+    .filter((one) => one.outing !== undefined)
+    .flatMap((session) => {
+      const day = outDays === undefined ? session.day : outDays.get(session.day);
+      return day === undefined
+        ? []
+        : [{ from: session.day, session: { ...session, day } }];
+    });
+  const outings = placed.map((one) => one.session);
   const outingDays = new Set(outings.map((one) => one.day));
   const sorted = [...new Set(days)]
     .filter((day) => !outingDays.has(day))
@@ -536,7 +547,7 @@ export function withDays(
     ...runBefore.flatMap((session, index): [number, number][] =>
       index < runs.length ? [[session.day, runs[index]]] : [],
     ),
-    ...outings.map((session): [number, number] => [session.day, session.day]),
+    ...placed.map((one): [number, number] => [one.from, one.session.day]),
   ]);
   const count = Math.min(7, Math.max(1, sorted.length));
   const sessions = [

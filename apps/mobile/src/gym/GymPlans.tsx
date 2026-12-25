@@ -34,7 +34,7 @@ import { GymPlanWizard, type WizardStep } from "./GymPlanWizard";
 import { gymStyles } from "./gymStyles";
 import { NextWorkout, nextWorkout } from "./NextWorkout";
 import { adapts, markOf, withAdapt } from "./adapt";
-import { isoDay, useGymPlans } from "./plans";
+import { isoDay, type KeptPlan, useGymPlans } from "./plans";
 import { PlanTable } from "./PlanTable";
 import { cycleWeekOf, sessionsOfWeek } from "./program";
 import { dayLetter, isRunDay } from "./proposal";
@@ -258,6 +258,7 @@ function PlansPage({
                 <Text style={gymStyles.muted}>
                   {`${planLine(plan)} · ${t("always the same")}`}
                 </Text>
+                {plan.refused === true && <RefusedPlan />}
               </View>
               <Text style={styles.chevron}>›</Text>
             </Pressable>
@@ -283,6 +284,18 @@ function PlansPage({
   );
 }
 
+/** A plan the API refused (TASK-704): before, nothing said that it was kept
+ * only on this phone. Never for a network that is not there. */
+function RefusedPlan() {
+  return (
+    <Text style={styles.refused} testID="gym-plan-refused">
+      {t(
+        "Only on this phone: your account couldn't save this plan. Touch «Edit», check its days and save it again.",
+      )}
+    </Text>
+  );
+}
+
 /** A plan with weeks: its name, the week it is in and the cycle as
  * dashes, this week's workouts on their days (today ringed), «Edit»,
  * «Weeks» and «Table». */
@@ -296,7 +309,7 @@ function ProgramCard({
   onTable,
   onAdapt,
 }: {
-  plan: GymPlan;
+  plan: KeptPlan;
   program: GymProgram;
   today: Date;
   /** This week of the gym calendar; null without an account (TASK-506 C). */
@@ -362,6 +375,7 @@ function ProgramCard({
             })}
           </Text>
         )}
+        {plan.refused === true && <RefusedPlan />}
       </View>
       {program.weeks > 1 && (
         <View style={styles.dashes} accessibilityElementsHidden>
@@ -660,6 +674,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: space.md,
+  },
+  refused: {
+    ...font.small,
+    color: color.error,
   },
   adaptTitle: {
     color: color.text,

@@ -51,6 +51,7 @@ import { GymWorkoutHost } from "./src/gym/GymWorkoutHost";
 import { WorkoutBar } from "./src/gym/WorkoutBar";
 import type { DayShape } from "./src/gym/shapePlan";
 import { stopFreeRun } from "./src/match/endWithoutGps";
+import { forgetMatchOfRunInFile } from "./src/match/forgetMatchOfRun";
 import { IndoorMatchHost } from "./src/match/IndoorMatchHost";
 import { useIndoorHandover } from "./src/match/useIndoorHandover";
 import { PoolSwimHost } from "./src/pool/PoolSwimHost";
@@ -1350,6 +1351,7 @@ function MuW() {
   /** «Done», with nobody signed in: with no score to wait for, the run
    * leaves the phone at once. */
   function onFreeDone() {
+    forgetMatchOfRunInFile();
     clearRun();
     leaveFreeFinish();
   }
@@ -1374,6 +1376,7 @@ function MuW() {
   /** «Done», with nobody signed in: with no score to wait for (TASK-241),
    * the run leaves the phone at once. */
   function onFinishDone() {
+    forgetMatchOfRunInFile();
     clearRun();
     leaveFinish();
   }
@@ -1429,6 +1432,8 @@ function MuW() {
     // A workout of the watch was never in the file: a run of the phone left
     // there stays (TASK-533 part F1b).
     if (clearsPhoneRun(end.route ?? end.free)) {
+      // Its match goes with it (TASK-700).
+      forgetMatchOfRunInFile();
       clearRun();
     }
     if (end.route !== null) {

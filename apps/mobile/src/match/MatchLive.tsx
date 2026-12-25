@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { t, tLater } from "../i18n";
 import type { Track } from "../navigation/trackRecorder";
-import { runSpan, useFirstFixKept } from "./runSpan";
+import { freshStart, runSpan, useFirstFixKept } from "./runSpan";
 import {
   color,
   fontSize,
@@ -93,7 +93,7 @@ export function useMatchUnderWay(
       saveMatch(resumed);
       return resumed;
     }
-    const fresh = newMatch(sport, now());
+    const fresh = newMatch(sport, freshStart(track, now()));
     saveMatch(fresh);
     return fresh;
   });

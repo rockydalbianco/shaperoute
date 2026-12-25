@@ -55,3 +55,13 @@ export function useFirstFixKept<
     }
   }, [firstMs, stale, update]);
 }
+
+/**
+ * When a match the screen does not find begins (TASK-700): at the first fix
+ * of the track it is given, when it has one (the end card of a recording
+ * whose match was not kept: a score typed there is then this recording's
+ * at «Save»), else now. Never from the span in the file.
+ */
+export function freshStart(track: Track, nowMs: number): number {
+  return track.fixes[0]?.timeMs ?? nowMs;
+}

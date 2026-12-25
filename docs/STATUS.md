@@ -347,6 +347,11 @@ profilo, 345 calorie e battito nel Feed, 348 B–D il compositore del post,
 384 «MuW Style», 427. Fino
 all'inverno: 415 B2, C, D lo scialpinismo (la prova sulla neve è in
 `docs/PROVE-SUL-CAMPO.md`).
+- **TASK-691 — «My children's growth»: il registro di crescita dei figli** ·
+  ADR-0500; parte 0 (soli documenti) chiusa il 2026-12-25: 14 scelte,
+  bozzetto, testi e privacy approvati. Prossimo: A (dati, spento) in un
+  contesto nuovo al via del Coordinatore, dopo 1.3.0, 673 A e 686; curve
+  spente fino a permesso OMS e parere. File: — · `tasks/TASK-691.md`
 
 ## Bloccato
 

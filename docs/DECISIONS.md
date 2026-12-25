@@ -789,9 +789,10 @@ tabella diventano facilmente un giudizio sulla salute.
   passata), una o più misure, una nota breve. Sempre peso, lunghezza o
   altezza, circonferenza della testa; facoltative le cinque misure
   degli adulti (vita, fianchi, petto, braccio, coscia). Più figli.
-- **Dove stanno**: come ADR-0491. Un file per account sul telefono
-  (`ownedKept`, proprietario in `account/phoneOwners.ts`), escluso dal
-  backup dal pezzo nativo di TASK-673; mai al server, all'AI, nel Feed,
+- **Dove stanno**: come ADR-0491. Un file per account nella cartella
+  «phone-only» del telefono (`cycle/phoneOnlyFile.ts`, col nome che non
+  dice cosa contiene; va via con l'account da `account/phoneOwners.ts`),
+  esclusa dal backup dal pezzo nativo di TASK-673; mai al server, all'AI, nel Feed,
   nei post, nelle immagini condivise, nei messaggi, nelle notifiche,
   nei log o nella pubblicità. I valori si tengono in unità metriche e
   si mostrano in quelle dell'app (kg e cm, o lb + oz e in).

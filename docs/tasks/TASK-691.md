@@ -1,7 +1,9 @@
 # TASK-691 — Il registro di crescita del bambino
 
-**Stato**: Parte 0 aperta il 2026-12-23 (solo documenti). Nessun codice e
-nessuna lista di file prima che la parte 0 sia chiusa.
+**Stato**: Parte 0 **chiusa il 2026-12-25** (solo documenti): scelte
+1–14, bozzetto, 31 testi e righe di privacy P1–P3 approvati dall'utente;
+ADR-0500 scritta; pezzi e file in fondo. Nessun codice ancora: parte dal
+pezzo A, in un contesto nuovo, al via del Coordinatore.
 **Origine**: richiesta dell'utente. 2026-12-22: «registra anche il bambino
 nell'app appuntando quanto cresce: kg, misurazioni corporee, bicipite,
 altezza…». 2026-12-23: «apri una task a parte anche per il bambino».
@@ -654,7 +656,7 @@ Da segnalare a TASK-673, senza toccarne il file: in `main` la chiave
 «Before you start» ha già il tedesco «Bevor du anfängst», mentre la
 riga 3 di TASK-673 approva «Bevor du beginnst».
 
-## Righe di privacy (proposte all'utente in chat il 2026-12-25)
+## Righe di privacy (approvate dall'utente il 2026-12-25: «Sì, approvate»)
 
 Stesso posto e stessa forma delle righe P1–P4 di «My cycle»
 (`apps/mobile/src/about/content/{en,it,de,fr,es}.ts` e la pagina della
@@ -678,6 +680,77 @@ la promessa «nessuna pubblicità sulle schermate di questa sezione»
 (scelta 11); P2 il backup, la copia fatta a mano, l'account e la
 cancellazione; P3 che è un diario e non un parere, il blocco, e che MuW
 non è un'app per bambini.
+
+## Pezzi e file (proposti al Coordinatore il 2026-12-25)
+
+Scritti a parte 0 chiusa. L'ordine e i turni li dà il Coordinatore; ogni
+pezzo è una PR sua, in un contesto nuovo che parte da questo file. I
+percorsi sono sotto `apps/mobile/src/`, letti su `origin/main` il
+2026-12-25. Cartella nuova: `growth/`. Nessuna dipendenza nuova
+(`expo-file-system`, `expo-sharing` e `expo-document-picker` sono già
+nell'app), nessuna migrazione, niente sul server.
+
+Vale per tutti i pezzi: il file sul telefono sta nella cartella
+«phone-only» di `cycle/phoneOnlyFile.ts` (TASK-673 A1, in `main`), che
+si usa e non si modifica; il suo nome su disco non dice cosa contiene,
+come lì. I due interruttori restano spenti fino al pezzo E.
+
+- **A — I dati (spento).** Il modello (figli, voci, misure in unità
+  metriche), il file per account, l'età, le unità, l'interruttore.
+  Nuovi: `growth/growthSwitch.ts`, `growth/growthData.ts`,
+  `growth/childAge.ts`, `growth/growthUnits.ts`, `growth/useGrowth.ts`,
+  coi loro test (anche le prove di fuso per le date).
+  Esistenti, a turno: `account/phoneOwners.ts` (una riga: i dati vanno
+  via con l'account) e, se serve, `startupModules.ts`.
+- **B — Le pagine (spento).** «Before you start», l'elenco dei figli,
+  la scheda di un figlio, «Add a child», «Add measurements», il grafico
+  (colori per misura, linee che si disegnano, fermo con «Riduci
+  movimento»), la riga in Impostazioni e quella nella pagina del peso.
+  Nuovi: `growth/BeforeStartPage.tsx`, `growth/ChildrenPage.tsx`,
+  `growth/ChildPage.tsx`, `growth/ChildForm.tsx`,
+  `growth/GrowthEntryForm.tsx`, `growth/GrowthChart.tsx`,
+  `growth/GrowthSparkline.tsx`, `settings/GrowthSetting.tsx`, coi loro
+  test.
+  Esistenti, a turno: `profile/SettingsPage.tsx` (una riga),
+  `nutrition/WeightPage.tsx` o `nutrition/MeasurementsSection.tsx` (una
+  riga sotto «Measurements»), `i18n/{it,de,fr,es}.ts` (i 31 testi), il
+  file delle rotte dell'app (da individuare a inizio pezzo) e
+  `theme/tokens.ts` solo se i tre colori delle misure non ci sono già.
+- **C — La copia e il ripristino (spento).** Il formato del file (JSON
+  con versione), la scrittura verso il foglio di condivisione, la
+  lettura e l'unione senza doppioni.
+  Nuovi: `growth/growthCopy.ts`, `growth/GrowthCopyPage.tsx`, coi loro
+  test. Nessun file esistente oltre a quelli di B.
+- **D — Blocco, backup e privacy.** Dopo TASK-673 A5 (il pezzo nativo:
+  esclusione dal backup e blocco), che questo pezzo usa e non rifà: la
+  sezione si aggancia al blocco e si prova che il suo file resta fuori
+  dal backup. Le righe P1–P3 dopo quelle di «My cycle».
+  Esistenti, a turno: `about/content/{en,it,de,fr,es}.ts` e la pagina
+  della privacy del sito; i file del blocco di 673 A5 solo dove quel
+  task dice di agganciarsi.
+- **E — Prova e accensione.** Foto al simulatore al turno del
+  Coordinatore, prova sul telefono (anche backup e cambio di telefono
+  con la copia), poi il sì dell'utente e l'interruttore acceso con la
+  build nativa successiva alla 1.3.0. La riga per gli store (scelta 11)
+  si approva qui.
+- **F — Le curve (interruttore loro, più avanti).** Parte solo con il
+  permesso scritto dell'OMS, o un'altra fonte libera, e con il parere.
+  Le tabelle, le due domande (sesso, nato prematuro), le linee grigie;
+  i testi, riletti da un pediatra, e la loro riga di privacy si
+  approvano allora. Nuovi sotto `growth/curves/`.
+- **G — Dopo.** Il promemoria scelto dal genitore (che non nomina il
+  figlio sulla schermata di blocco) e il foglio per il pediatra: ognuno
+  con le sue domande all'utente prima del codice.
+
+Ordine proposto: A, B, C, D, E; F e G quando si sbloccano. In coda dopo
+i cinque sport, il taglio 1.3.0, TASK-673 A e TASK-686, salvo che la
+gravidanza resti ferma sui pareri (scelta 14).
+
+**Aspetta l'utente** (niente di questo ferma A–E): mandare la richiesta
+di permesso all'OMS (`out/TASK-691/richiesta-permesso-oms.md`, dal
+modulo dell'OMS) e la richiesta di parere
+(`out/TASK-691/richiesta-parere-crescita.md`). Quando arriva il numero
+di pratica dell'OMS si scrive qui.
 
 ## Legami
 
@@ -717,6 +790,11 @@ Scelta 13 (2026-12-25): una sola richiesta di parere, pronta in
 `out/TASK-691/richiesta-parere-crescita.md`, la manda l'utente; la
 prima versione non aspetta, le curve sì. Scelta 14 (2026-12-25): dopo la
 gravidanza, ma il registro passa avanti se quella è ferma sui pareri.
-**Le scelte sono chiuse.** Prossimo passo: il bozzetto delle
-schermate mostrato all'utente in chat, poi i testi in cinque lingue
-e le righe di privacy.
+**Le scelte sono chiuse.** 2026-12-25: bozzetto 2 («Sì, va bene»),
+31 testi («Sì, approvati») e righe di privacy P1–P3 («Sì, approvate»)
+approvati; ADR-0500 in `DECISIONS.md`. **Parte 0 chiusa.**
+
+Si riparte dal pezzo A («Pezzi e file», sopra), in un contesto nuovo,
+al via del Coordinatore. Prima del codice: rileggere le regole 1–11 e
+i vincoli C1–C6. Restano all'utente le due richieste da mandare (OMS e
+parere): fermano solo le curve (pezzo F).

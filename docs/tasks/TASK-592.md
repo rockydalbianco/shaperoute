@@ -1496,12 +1496,21 @@ vale per uno sport di cui il server non ha il nome.
     riga e il suo commento); `packages/shared-types` (`liveMap.ts`, la sua
     prova, `fixtures/live-map-share-request.json`); in #2501 `liveMapApi.ts`
     e `useLiveMapAtStart.ts` con le loro prove.
-  - **Resta scoperto, rarissimo**: se il `PUT …/map` fallisce due volte per la
-    rete e intanto la persona ha preso il link, l'app lascia andare la live
-    (serve al link) ma la mappa non la conosce, e un «Nobody» più tardi non
-    la toglie dal Feed di chi segue. Proposta: in quel caso l'app la toglie
-    subito da quel Feed, che era della mappa (`liveInFeed("none")` c'è già).
-    Aspetta la parola del Coordinatore.
+  - **Un caso rarissimo, chiuso in #2501** (d7a30577, ok del Coordinatore): la
+    mappa non ha avuto la live (rete caduta due volte, o «Nobody» arrivato
+    prima) e intanto la persona ha preso il link. La live serve al link e va
+    avanti, ma la mappa non la conosce, e un «Nobody» più tardi non
+    l'avrebbe tolta dal Feed di chi segue. Ora l'app la toglie subito da quel
+    Feed, che era della mappa. Due tentativi, solo finché è ancora quella
+    live. Su una live già accesa la partenza può solo togliere: una prova
+    elenca tutto quello che può farle.
+    Limiti: se falliscono tutti e due i tentativi, resta in quel Feed fino a
+    «Stop sharing» o alla fine; e se in quel minuto la persona l'aveva aperta
+    a tutti nel Feed, esce anche da lì (visti di meno, mai di più).
+  - **Per la parte app del 597**: `useLiveMapAtStart.ts` ferma la live che ha
+    creato se la mappa la rifiuta e non c'è un link. Un controllo di sicurezza
+    armato proprio su quella finirebbe senza dirlo. Oggi non può succedere:
+    nell'app il controllo non c'è ancora.
 
 - 2026-12-25: **G1-7b, disegno mostrato all'utente, aspetta il suo sì.** La
   pillola «{count} live now» si tocca e apre l'elenco di chi è sulla mappa,
@@ -1518,7 +1527,7 @@ vale per uno sport di cui il server non ha il nome.
   `docs/UI.md`.
 
 - 2026-12-25: **la mappa accesa solo nell'app di prova** (deciso col
-  Coordinatore): `LIVE_MAP_ON = isPreview()` sta **dentro #2501** (c3cdade3,
+  Coordinatore): `LIVE_MAP_ON = isPreview()` sta **dentro #2501** (d7a30577,
   bozza), con la sua riga in `updates/previewOnly.test.ts`, come le
   quattordici funzioni di #2525. Esce **dopo il passo server 55**, così
   «Nessuno» a metà attività toglie davvero anche dal Feed: una prova sola,

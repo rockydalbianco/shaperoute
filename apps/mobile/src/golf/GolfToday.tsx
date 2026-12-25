@@ -16,6 +16,7 @@ import { Tap } from "../ui/Tap";
 import { runDistanceLabel } from "../units/format";
 import type { Units } from "../units/units";
 import { useUnits } from "../units/useUnits";
+import { CountLine } from "./GolfEnd";
 import { toParText } from "./golfText";
 import { useGolfRounds } from "./useGolfRounds";
 
@@ -83,14 +84,16 @@ export function LastRound({ round, units }: { round: GolfRoundRow; units: Units 
         {[dayLabel(round.started_at), round.course_name].filter(Boolean).join(" · ")}
       </Text>
       {score !== null && (
-        <View style={styles.tiles}>
-          <Tile label={t("Strokes")} value={String(score.strokes)} />
-          <Tile label={t("Holes played")} value={String(score.holes_played)} />
-          <Tile
-            label={t("Par {number}", { number: score.par })}
-            value={toParText(score.to_par)}
-          />
-        </View>
+        <>
+          <View style={styles.tiles}>
+            <Tile label={t("Strokes")} value={String(score.strokes)} />
+            <Tile
+              label={t("Par {number}", { number: score.par })}
+              value={toParText(score.to_par)}
+            />
+          </View>
+          <CountLine label={t("Holes played")} count={score.holes_played} />
+        </>
       )}
       <View style={styles.tiles}>
         <Tile label={t("Distance")} value={runDistanceLabel(round.distance_m, units)} />
@@ -122,10 +125,8 @@ export function GolfWeek({
       accessibilityLabel={`${t("This week")}, ${t("Rounds played")}: ${count}, ${t("Distance")}: ${distance}`}
     >
       <Text style={styles.cardTitle}>{t("This week")}</Text>
-      <View style={styles.tiles}>
-        <Tile label={t("Rounds played")} value={String(count)} />
-        <Tile label={t("Distance")} value={distance} />
-      </View>
+      <CountLine label={t("Rounds played")} count={count} />
+      <Tile label={t("Distance")} value={distance} />
     </View>
   );
 }

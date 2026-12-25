@@ -1,7 +1,16 @@
-import { StyleSheet, Text, type TextProps, View } from "react-native";
+import { useMemo, useState } from "react";
+import {
+  Image,
+  type ImageSourcePropType,
+  StyleSheet,
+  Text,
+  type TextProps,
+  View,
+} from "react-native";
 
 import { t } from "../i18n";
-import { HeartBadge } from "../intro/HeartBadge";
+import { heartSegments } from "../intro/HeartBadge";
+import { HEART_BOX, HEART_POINTS, heartHeight } from "../intro/heartLine";
 import { NIGHT } from "../share/videoStyle";
 import { GYM } from "../sports/gym";
 import { SportIcon } from "../sportSigns/SportIcon";
@@ -18,6 +27,15 @@ import {
   type GymShareRow,
   moreLabel,
 } from "./gymShareModel";
+import {
+  GYM_PHOTO_FADE_FROM,
+  GYM_PHOTO_TOP_FADE,
+  GYM_STORY_HEAD_TOP,
+  GYM_STORY_PHOTO_HEIGHT,
+  GYM_STORY_TITLE_TOP,
+  type GymSharePhoto,
+  photoPlace,
+} from "./gymSharePhoto";
 import { FRAMES, type Move, MOVE_BOX, moveOf } from "./moves";
 import { BODY_BOX, MUSCLE_ZONES, placeShape, type Shape } from "./MuscleMap";
 import { type BodySide, type Muscle, MUSCLE_SIDE, type Worked } from "./muscles";
@@ -38,23 +56,71 @@ export const GYM_SHARE_HALO = tintOver(NIGHT.accent, NIGHT.background, HERO_HALO
 /** The halo's width, as a share of the card's (`HeroCard`'s own). */
 const HALO = GYM_CARD_WIDTH * 0.7;
 
+/** The fade of a Story's photo into the card (part A2b): a picture of our
+ * own, 1 × 256 pixels, white, clear at its top and whole at its foot,
+ * stretched over the photo and drawn in the ground's colour (`tintColor`).
+ * The app has no gradient, and a picture is in the PNG that is shared as
+ * every other part of the card is. */
+export const GYM_SHARE_FADE: ImageSourcePropType = require("../../assets/ui/fade-up.png");
+
+/** How the card is laid out: a post, a Story, and a Story over its photo. */
+type FaceKind = GymShareFormat | "photo";
+
 /**
- * What changes with the format: a Story has room for a larger body. The
- * heights add up to a little less than the card's, 438 of 450 for a post
- * and 622 of 640 for a Story with every row and «+ N more»: the last line
- * is never cut.
+ * What changes with the face: a Story has room for a larger body; over its
+ * photo it has a post's sizes. The heights add up to a little less than the
+ * card's, 438 of 450 for a post and 622 of 640 for a Story with every row
+ * and «+ N more», and under a photo 424 of the 428 below the title
+ * (`gymPhotoFaceHeight`): the last line is never cut.
  */
 const LAYOUT: Readonly<
-  Record<GymShareFormat, { body: number; dumbbell: number; pad: number; gap: number }>
+  Record<FaceKind, { body: number; dumbbell: number; pad: number; gap: number }>
 > = {
   post: { body: 96, dumbbell: 72, pad: space.lg, gap: space.md },
   story: { body: 144, dumbbell: 96, pad: space.xl, gap: space.lg },
+  photo: { body: 96, dumbbell: 72, pad: space.lg, gap: space.md },
 };
 
 /** The side of an exercise's figure, and of the square it sits in. */
 const FIGURE = 28;
 const FIGURE_BOX = 34;
 const AVATAR = 36;
+/** The edge of an exercise's row around its figure's square. */
+const ROW_PAD = space.xs + 1;
+
+/**
+ * The height the card takes under the photo of a Story, from its title to
+ * the card's foot, with `rows` exercises and «+ N more»: the title, the body
+ * beside the numbers two by two, the rows, the site, and the gaps between
+ * them. A function, not a number: `gymShareModel` reaches this file while it
+ * is still loading in some orders (`gymSharePhoto.ts` says how).
+ */
+export function gymPhotoFaceHeight(rows: number): number {
+  const { body, pad, gap } = LAYOUT.photo;
+  const numbers = 2 * (font.detail.lineHeight + font.heading.lineHeight) + space.sm;
+  const list =
+    rows * (FIGURE_BOX + 2 * ROW_PAD) +
+    Math.max(0, rows - 1) * space.sm +
+    space.sm +
+    font.detail.lineHeight;
+  const foot = Math.max(space.lg, font.detail.lineHeight);
+  return (
+    font.title.lineHeight +
+    gap +
+    Math.max(body, numbers) +
+    gap +
+    list +
+    gap +
+    foot +
+    pad
+  );
+}
+
+/** The shares of the app's badge (`intro/HeartBadge`), which keeps them to
+ * itself: the heart in its square, the corner, the line, the start dot and
+ * its ring. A test holds the logo here and that badge alike, piece for
+ * piece. */
+const LOGO = { heart: 0.68, corner: 0.22, line: 1 / 16, dot: 1 / 6, ring: 1 / 24 };
 
 /** The pose a figure is drawn in: halfway through, where the effort is
  * (`ExerciseFigure`'s still frame). */
@@ -75,6 +141,67 @@ const SHADES: Readonly<Record<Shade, string>> = {
  * set to, so they do not grow with it. */
 function Words(props: TextProps) {
   return <Text allowFontScaling={false} {...props} />;
+}
+
+/**
+ * The logo's heart on its yellow, as the app's badge draws it
+ * (`intro/HeartBadge`), in the night's colours. That badge takes the
+ * phone's (`color`): its start dot is dark on a light phone and light on a
+ * dark one, and the card is the same picture on both (part A2b, the
+ * Coordinatore's «in chiaro e in scuro deve uscire uguale»). Here it is
+ * always the dark phone's.
+ */
+function Logo({ size }: { size: number }) {
+  const heartWidth = size * LOGO.heart;
+  const line = size * LOGO.line;
+  const dot = size * LOGO.dot;
+  const pieces = useMemo(() => heartSegments(heartWidth, line), [heartWidth, line]);
+  const [startX, startY] = HEART_POINTS[0];
+  const scale = heartWidth / HEART_BOX.width;
+  return (
+    <View
+      style={[
+        styles.logo,
+        { width: size, height: size, borderRadius: size * LOGO.corner },
+      ]}
+      testID="heart-badge"
+    >
+      <View style={{ width: heartWidth, height: heartHeight(heartWidth) }}>
+        {pieces.map((piece, index) => (
+          <View
+            key={index}
+            style={[
+              styles.part,
+              styles.logoLine,
+              {
+                left: piece.left,
+                top: piece.top,
+                width: piece.width,
+                height: line,
+                borderRadius: line / 2,
+                transform: [{ rotate: `${piece.angle}deg` }],
+              },
+            ]}
+          />
+        ))}
+        {/* Where the route starts and ends, as at the launch. */}
+        <View
+          style={[
+            styles.part,
+            styles.logoDot,
+            {
+              left: startX * scale - dot / 2,
+              top: startY * scale - dot / 2,
+              width: dot,
+              height: dot,
+              borderRadius: dot / 2,
+              borderWidth: size * LOGO.ring,
+            },
+          ]}
+        />
+      </View>
+    </View>
+  );
 }
 
 /** Where a part of a figure is at the still frame, `scale` times its box. */
@@ -262,7 +389,7 @@ function Row({ row }: { row: GymShareRow }) {
   );
 }
 
-type Props = {
+type FaceProps = {
   format: GymShareFormat;
   /** Whose workout it is: the account's name. */
   name: string;
@@ -271,7 +398,139 @@ type Props = {
   /** The post's title; null without one: the card says «Gym». */
   title: string | null;
   card: GymShareCardModel;
+  /** Laid over the photo of a Story (part A2b): the head on the photo, the
+   * rest from where the photo is half gone, no halo and no ground of its
+   * own. Absent, the card alone. */
+  over?: boolean;
 };
+
+type Props = Omit<FaceProps, "over"> & {
+  /** The photo at the top of a Story (part A2): the first of the post, or
+   * one chosen from the phone. Null or absent, and on a post, none. */
+  photo?: GymSharePhoto | null;
+  /** The photo at this address is drawn: the picture can be taken. */
+  onPhotoLoad?: (uri: string) => void;
+  /** The photo at this address did not open. */
+  onPhotoError?: (uri: string) => void;
+};
+
+/**
+ * The photo in its room at the top of a Story: as wide as the card, cut to
+ * the room and never stretched (`photoPlace`), on the night's ground until
+ * it comes. A photo of the phone or of the API is a JPEG already turned
+ * upright and without EXIF (`shrinkPhoto`, and the API does the same). Over
+ * it the two fades of part A2b, in the room so that they are cut with it:
+ * into the card at its foot, and a light one at its top, under the head.
+ * They are the card's ground, not a photo: with the phone's colours turned
+ * over they turn with it. Nothing fades in: a picture is taken of it.
+ */
+function Photo({
+  photo,
+  onLoad,
+  onError,
+}: {
+  photo: GymSharePhoto;
+  onLoad: ((uri: string) => void) | undefined;
+  onError: ((uri: string) => void) | undefined;
+}) {
+  // The size the photo said it has, with the photo it is of: another photo
+  // starts in the room again.
+  const [size, setSize] = useState<{
+    uri: string;
+    width: number;
+    height: number;
+  } | null>(null);
+  const fadeFrom = GYM_STORY_PHOTO_HEIGHT * GYM_PHOTO_FADE_FROM;
+  return (
+    <View
+      style={[
+        styles.photoRoom,
+        { width: GYM_CARD_WIDTH, height: GYM_STORY_PHOTO_HEIGHT },
+      ]}
+      testID="gym-share-photo-room"
+    >
+      <Image
+        source={photo}
+        style={[
+          styles.photo,
+          photoPlace(size !== null && size.uri === photo.uri ? size : null),
+        ]}
+        resizeMode="cover"
+        fadeDuration={0}
+        onLoad={(event) => {
+          // A platform that does not say the size leaves the photo in the
+          // room, cut at its middle.
+          const said = event.nativeEvent.source as
+            { width?: unknown; height?: unknown } | undefined;
+          if (typeof said?.width === "number" && typeof said.height === "number") {
+            setSize({ uri: photo.uri, width: said.width, height: said.height });
+          }
+          onLoad?.(photo.uri);
+        }}
+        onError={() => onError?.(photo.uri)}
+        accessibilityIgnoresInvertColors
+        testID="gym-share-photo"
+      />
+      <Image
+        source={GYM_SHARE_FADE}
+        style={[
+          styles.fade,
+          { top: fadeFrom, height: GYM_STORY_PHOTO_HEIGHT - fadeFrom },
+        ]}
+        resizeMode="stretch"
+        fadeDuration={0}
+        testID="gym-share-fade"
+      />
+      {/* The same picture upside down: the ground at the top, none below. */}
+      <Image
+        source={GYM_SHARE_FADE}
+        style={[
+          styles.fade,
+          styles.fadeTop,
+          { height: GYM_PHOTO_TOP_FADE.height, opacity: GYM_PHOTO_TOP_FADE.share },
+        ]}
+        resizeMode="stretch"
+        fadeDuration={0}
+        testID="gym-share-fade-top"
+      />
+    </View>
+  );
+}
+
+/**
+ * The card shared of a workout at the gym, with its photo on a Story that
+ * has one (TASK-669 part A2, the user's «Sì, così», 2026-12-22), as the
+ * mock-up the user approved draws it (part A2b): the photo in the top 290
+ * of the Story's 640 points, fading into the card; who, when and «MuW» on
+ * the photo; no yellow halo; from the title down the card as a post has
+ * it, with four exercises. Without a photo, and on a post, the card alone,
+ * as part A1 made it.
+ */
+export function GymShareCard({
+  photo = null,
+  onPhotoLoad,
+  onPhotoError,
+  ...face
+}: Props) {
+  const shown = face.format === "story" ? photo : null;
+  if (shown === null) {
+    return <Face {...face} />;
+  }
+  return (
+    <View
+      style={[
+        styles.story,
+        { width: GYM_CARD_WIDTH, height: gymCardHeight(face.format) },
+      ]}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      testID="gym-share-story"
+    >
+      <Photo photo={shown} onLoad={onPhotoLoad} onError={onPhotoError} />
+      <Face {...face} over />
+    </View>
+  );
+}
 
 /**
  * The card shared of a workout at the gym (TASK-669 part A1, ADR-0487, the
@@ -285,8 +544,8 @@ type Props = {
  * out `GYM_CARD_WIDTH` wide on every phone; the page shows it smaller.
  * Only a picture: a screen reader hears the page's words, not these.
  */
-export function GymShareCard({ format, name, day, title, card }: Props) {
-  const layout = LAYOUT[format];
+function Face({ format, name, day, title, card, over = false }: FaceProps) {
+  const layout = LAYOUT[over ? "photo" : format];
   const kind = t(GYM.name);
   const more = moreLabel(card.more);
   const dumbbell = (
@@ -297,39 +556,38 @@ export function GymShareCard({ format, name, day, title, card }: Props) {
       testID="gym-share-dumbbell"
     />
   );
-  return (
+  const head = (
     <View
       style={[
-        styles.card,
-        {
-          width: GYM_CARD_WIDTH,
-          height: gymCardHeight(format),
-          padding: layout.pad,
-          gap: layout.gap,
+        styles.head,
+        over && {
+          position: "absolute",
+          top: GYM_STORY_HEAD_TOP,
+          left: layout.pad,
+          right: layout.pad,
         },
       ]}
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-      testID="gym-share-card"
+      testID="gym-share-head"
     >
-      <View style={styles.halo} testID="gym-share-halo" />
-      <View style={styles.head}>
-        <View style={styles.avatar}>
-          <Words style={styles.initial}>{name.charAt(0).toUpperCase()}</Words>
-        </View>
-        <View style={styles.who}>
-          <Words style={styles.owner} numberOfLines={1} testID="gym-share-name">
-            {name}
-          </Words>
-          <Words style={styles.day} numberOfLines={1} testID="gym-share-day">
-            {title === null ? day : [kind, day].filter((one) => one !== "").join(" · ")}
-          </Words>
-        </View>
-        <View style={styles.brand}>
-          <HeartBadge size={space.xl} />
-          <Words style={styles.brandName}>MuW</Words>
-        </View>
+      <View style={styles.avatar}>
+        <Words style={styles.initial}>{name.charAt(0).toUpperCase()}</Words>
       </View>
+      <View style={styles.who}>
+        <Words style={styles.owner} numberOfLines={1} testID="gym-share-name">
+          {name}
+        </Words>
+        <Words style={styles.day} numberOfLines={1} testID="gym-share-day">
+          {title === null ? day : [kind, day].filter((one) => one !== "").join(" · ")}
+        </Words>
+      </View>
+      <View style={styles.brand}>
+        <Logo size={space.xl} />
+        <Words style={styles.brandName}>MuW</Words>
+      </View>
+    </View>
+  );
+  const rest = (
+    <>
       <Words style={styles.title} numberOfLines={1} testID="gym-share-title">
         {title ?? kind}
       </Words>
@@ -368,11 +626,52 @@ export function GymShareCard({ format, name, day, title, card }: Props) {
         </View>
       )}
       <View style={styles.foot}>
-        <HeartBadge size={space.lg} />
+        <Logo size={space.lg} />
         <Words style={styles.site} testID="gym-share-site">
           getmuw.app
         </Words>
       </View>
+    </>
+  );
+  const size = { width: GYM_CARD_WIDTH, height: gymCardHeight(format) };
+  if (over) {
+    return (
+      <View
+        style={[styles.over, size]}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        testID="gym-share-card"
+      >
+        {head}
+        {/* From the title down, at a place of its own: the head's height
+            does not move it. */}
+        <View
+          style={[
+            styles.under,
+            {
+              top: GYM_STORY_TITLE_TOP,
+              paddingHorizontal: layout.pad,
+              paddingBottom: layout.pad,
+              gap: layout.gap,
+            },
+          ]}
+          testID="gym-share-under"
+        >
+          {rest}
+        </View>
+      </View>
+    );
+  }
+  return (
+    <View
+      style={[styles.card, size, { padding: layout.pad, gap: layout.gap }]}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      testID="gym-share-card"
+    >
+      <View style={styles.halo} testID="gym-share-halo" />
+      {head}
+      {rest}
     </View>
   );
 }
@@ -383,6 +682,45 @@ const styles = StyleSheet.create({
   card: {
     overflow: "hidden",
     backgroundColor: NIGHT.background,
+  },
+  story: {
+    overflow: "hidden",
+    backgroundColor: NIGHT.background,
+  },
+  // The photo's room, whatever the photo's own shape: what is outside it is
+  // cut. The ground shows only until the photo comes.
+  photoRoom: {
+    position: "absolute",
+    left: 0,
+    top: 0,
+    overflow: "hidden",
+    backgroundColor: NIGHT.surface,
+  },
+  photo: {
+    position: "absolute",
+  },
+  // The card's ground over the photo, more and more of it down the picture.
+  fade: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    tintColor: NIGHT.background,
+  },
+  fadeTop: {
+    top: 0,
+    transform: [{ scaleY: -1 }],
+  },
+  // The card over its photo: the Story's ground is under both.
+  over: {
+    position: "absolute",
+    left: 0,
+    top: 0,
+  },
+  under: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
   },
   // Round and half out of the top corner, as `HeroCard`'s; flat, the app
   // has no gradient.
@@ -431,6 +769,18 @@ const styles = StyleSheet.create({
   brandName: {
     ...font.cardTitle,
     color: NIGHT.text,
+  },
+  logo: {
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: NIGHT.accent,
+  },
+  logoLine: {
+    backgroundColor: NIGHT.onAccent,
+  },
+  logoDot: {
+    backgroundColor: NIGHT.text,
+    borderColor: NIGHT.onAccent,
   },
   title: {
     ...font.title,
@@ -487,7 +837,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: space.sm,
-    padding: space.xs + 1,
+    padding: ROW_PAD,
     paddingRight: space.md,
     borderRadius: radius.md,
     backgroundColor: NIGHT.surface,

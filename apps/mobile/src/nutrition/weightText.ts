@@ -22,6 +22,12 @@ export function shortDay(day: LocalDay, today: LocalDay): string {
   });
 }
 
+/** The day over the latest weigh-in (TASK-682): «Today» only when it is
+ * today's, for it may be ten days old. */
+export function weighInDay(day: LocalDay, today: LocalDay): string {
+  return day === today ? t("Today") : shortDay(day, today);
+}
+
 function signOf(value: number): string {
   return value > 0 ? "+" : value < 0 ? "−" : "";
 }

@@ -7,6 +7,7 @@ import {
 import Constants from "expo-constants";
 import { File, Paths } from "expo-file-system";
 
+import { GOLF_ON } from "../golf/golfOn";
 import { t } from "../i18n";
 import { profileOf } from "../sports";
 
@@ -207,12 +208,12 @@ export const ALL_SPORTS: readonly SportOption[] = [
   // themselves and recorded without a shape (TASK-552 part B1, ADR-0436).
   // Football, five-a-side, basketball, tennis and padel are on since part
   // K, with MATCHES_ON and COURT_MATCHES_ON: the user's «Accendi senza il
-  // golf» (2026-12-17) changed «the six together». Golf stays «Soon» until
-  // its screens (parts C3, C4) are in and GOLF_ON is switched on.
+  // golf» (2026-12-17) changed «the six together». Golf goes with
+  // GOLF_ON: on in the testers' preview alone (part C7), «Soon» elsewhere.
   fromProfile("football", true),
   fromProfile("futsal", true),
   fromProfile("basketball", true),
-  fromProfile("golf", false),
+  fromProfile("golf", GOLF_ON),
   fromProfile("tennis", true),
   fromProfile("padel", true),
   // On the snow, saved as "skiing" and "xc_skiing" (runActivityOf). The

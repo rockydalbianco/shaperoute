@@ -33,11 +33,18 @@ import { type LocalDay } from "./localDay";
 import { MeasurementPage } from "./MeasurementPage";
 import { AddMeasurementsForm, MeasureEntryView } from "./MeasurementsForm";
 import { MeasurementsSection } from "./MeasurementsSection";
+import { MeasureTable } from "./MeasureTablePage";
 import { chartPoints, WeightChart } from "./WeightChart";
 import { WeightGoalView } from "./WeightGoalSheet";
 import { Choices, weightStyles as styles, wordDay } from "./weightParts";
 import { useWeightPeriod } from "./weightPeriod";
-import { modeLabel, shortDay, signedPercent, signedWeight } from "./weightText";
+import {
+  modeLabel,
+  shortDay,
+  signedPercent,
+  signedWeight,
+  weighInDay,
+} from "./weightText";
 
 type Props = {
   visible: boolean;
@@ -53,7 +60,9 @@ type View_ =
   // The body measurements (TASK-624 part B): the five at once, a
   // measurement's page, and one of its entries to change.
   | { at: "measures-add" }
-  | { at: "measure"; measure: Measure; day: LocalDay | null };
+  | { at: "measure"; measure: Measure; day: LocalDay | null }
+  // The months in a table, with the summary (TASK-674 part C).
+  | { at: "measure-table" };
 
 /** The weigh-ins «All weigh-ins» shows at first, the latest, and how many
  * more each «Show more» adds (TASK-538, the user's choice 2): a year of
@@ -65,12 +74,12 @@ export const WEIGH_INS_SHOWN = 30;
 export { wordDay };
 
 /**
- * The weight page (TASK-489 part K1, ADR-0397 precisazione 8): the weight
- * today and how it changed, the line in kilograms (or pounds), the change
- * from the first weigh-in or its percent of the starting weight, over
- * weeks, months or all; the statistics; the calorie balance of the same
- * weeks beside the change, with no judgement; all the weigh-ins, each to
- * change or take away; and «My goal weight».
+ * The weight page (TASK-489 part K1, ADR-0397 precisazione 8): the latest
+ * weight with its day (TASK-682) and how it changed, the line in kilograms
+ * (or pounds), the change from the first weigh-in or its percent of the
+ * starting weight, over weeks, months or all; the statistics; the calorie
+ * balance of the same weeks beside the change, with no judgement; all the
+ * weigh-ins, each to change or take away; and «My goal weight».
  */
 export function WeightPage({ visible, today, now, onClose }: Props) {
   return (
@@ -116,6 +125,13 @@ function Body({ today, now }: { today: LocalDay; now: Date }) {
     return (
       <Frame onBack={() => setView({ at: "page" })}>
         <AddMeasurementsForm today={today} onDone={() => setView({ at: "page" })} />
+      </Frame>
+    );
+  }
+  if (view.at === "measure-table") {
+    return (
+      <Frame onBack={() => setView({ at: "page" })}>
+        <MeasureTable today={today} />
       </Frame>
     );
   }
@@ -170,7 +186,9 @@ function Body({ today, now }: { today: LocalDay; now: Date }) {
         </Text>
       ) : (
         <View style={styles.hero}>
-          <Text style={styles.muted}>{t("Today")}</Text>
+          <Text style={styles.muted} testID="weight-day">
+            {weighInDay(stats.latest.day, today)}
+          </Text>
           <Text style={styles.big} testID="weight-big">
             {modeLabel(mode, stats.latest.kg, stats.start.kg, units)}
           </Text>
@@ -264,7 +282,10 @@ function Body({ today, now }: { today: LocalDay; now: Date }) {
           />
           <View style={styles.tiles}>
             <Tile label={t("Start@@weight")} value={label(stats.start.kg)} />
-            <Tile label={t("Today")} value={label(stats.latest.kg)} />
+            <Tile
+              label={weighInDay(stats.latest.day, today)}
+              value={label(stats.latest.kg)}
+            />
             <Tile label={t("Highest@@weight")} value={label(stats.highestKg)} />
             <Tile label={t("Lowest")} value={label(stats.lowestKg)} />
             <Tile
@@ -327,6 +348,7 @@ function Body({ today, now }: { today: LocalDay; now: Date }) {
         <MeasurementsSection
           onAdd={() => setView({ at: "measures-add" })}
           onOpen={(measure) => setView({ at: "measure", measure, day: null })}
+          onTable={() => setView({ at: "measure-table" })}
         />
       )}
 

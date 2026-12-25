@@ -73,9 +73,15 @@ const ROWS = [
   // A post over the whole screen, in its own Modal: its pages, the photos
   // and the activity (TASK-671 part A).
   "feed/PostViewer.tsx",
+  // The page of a post, over the whole screen in its own Modal: its pages
+  // at the top, the photos and the map (TASK-671 part D).
+  "feed/PostPagePages.tsx",
   // On the map of takeoffs, also the «Takeoffs» page of the paragliding
   // mode: the row of «My takeoffs» under its title (TASK-639 part B).
   "takeoffs/MyTakeoffsRow.tsx",
+  // The weight page, over the whole screen in its sheet: the columns of
+  // the «Monthly table» of the measurements (TASK-674 part C).
+  "nutrition/MeasureTablePage.tsx",
 ];
 
 /** The one that hands the finger on: the drawing, then the photo, of a card

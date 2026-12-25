@@ -47,14 +47,15 @@ from shaperoute_api.activities import (
     Key,
 )
 from shaperoute_api.db import Database
+from shaperoute_api.health_imports import HEALTH_AHEAD, ends_later
 from shaperoute_api.pool_swims import MAX_HEART_BPM, MIN_HEART_BPM
 from shaperoute_api.schemas import ErrorBody
 
 IndoorRunSport = Literal["running", "walking", "cycling"]
 INDOOR_RUN_SPORTS: tuple[str, ...] = get_args(IndoorRunSport)
-# What Apple Health holds is over when the phone reads it: only the minutes
-# two clocks may differ by, as for the other workouts added from it (part S).
-HEALTH_AHEAD = timedelta(minutes=5)
+# What Apple Health holds is over when the phone reads it: HEALTH_AHEAD, the
+# minutes two clocks may differ by, as for the other workouts added from it
+# (health_imports.py).
 # A day on a treadmill or a trainer, as the longest workout at the gym.
 MAX_INDOOR_RUN = timedelta(hours=24)
 MIN_INDOOR_RUN = timedelta(seconds=1)
@@ -177,7 +178,7 @@ class IndoorRuns:
         now = self.now()
         if not EARLIEST_RUN <= body.started_at <= now + HEALTH_AHEAD:
             raise AccountError(422, "invalid_request", BAD_CLOCK)
-        if body.ended_at > now + HEALTH_AHEAD:
+        if ends_later(body.ended_at, now):
             raise AccountError(422, "invalid_request", ENDS_LATER)
         duration_s = body.duration_s()
         if body.distance_m > MAX_SPEED_M_S[body.activity] * max(duration_s, 1):

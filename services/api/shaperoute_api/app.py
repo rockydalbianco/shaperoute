@@ -247,11 +247,12 @@ def validation_message(errors: Sequence[Any]) -> str:
 
 
 def check_word_length(word: str) -> None:
-    """Refuse a word of too many letters before the engine composes it
-    (TASK-707): the ways to join the letters double with each one
-    (words.choose_joins), hours of work for 30 letters, in a thread nobody
-    can stop. Counted in capitals, where "ß" is two letters, and refused in
-    the same words as the engine (models.check_word)."""
+    """Refuse a word of too many letters before the engine is asked
+    (TASK-707): the ways to join its letters can double with each one
+    (words.choose_joins), hours of work for 30, in a thread nobody can stop.
+    Counted in capitals, where "ß" is two letters, and told as the engine
+    tells it (models.check_word). A word with something else wrong too is told
+    of its length first."""
     letters = len(word.strip().upper())
     if letters > MAX_WORD_LETTERS:
         raise InvalidRequestError(

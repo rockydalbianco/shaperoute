@@ -1,7 +1,7 @@
-"""A word of too many letters is refused before the engine composes it
-(TASK-707): the time to compose one doubles with every letter, hours for 30.
-`compose` is replaced here by one that fails, so that no long word is ever
-composed, not even by a test."""
+"""A word of too many letters is refused before the engine is asked
+(TASK-707): the time to compose one can double with every letter, hours for
+30. The engine's check of a word and its `compose` fail here, so that a word
+of 30 letters is never composed, not even by a test."""
 
 from __future__ import annotations
 
@@ -26,8 +26,8 @@ FIXTURES = REPO / "packages" / "shared-types" / "fixtures"
 TRENTO = [46.0671, 11.1214]
 # 3 km for each of 8 letters: the length is the only thing wrong below.
 WORD: dict[str, Any] = {"start": TRENTO, "distance_m": 24000, "activity": "running"}
-# H is one of the letters that may be joined along the top line too: each one
-# more doubles the work.
+# H is one of the letters that may be joined along the top line too: here each
+# one more does double the work.
 TOO_LONG = [9, 30]
 
 
@@ -45,10 +45,13 @@ def refused(letters: int) -> dict[str, Any]:
 
 @pytest.fixture
 def never_composed(monkeypatch: pytest.MonkeyPatch) -> None:
-    def compose(*args: object, **kwargs: object) -> None:
-        raise AssertionError("a word too long must never be composed")
+    def asked(*args: object, **kwargs: object) -> None:
+        raise AssertionError("a word too long must never reach the engine")
 
-    monkeypatch.setattr("route_engine.models.compose", compose)
+    # Its check too: the API's own must refuse, also once the engine counts
+    # the letters before it composes them.
+    monkeypatch.setattr("route_engine.models.compose", asked)
+    monkeypatch.setattr("route_engine.models.check_word", asked)
 
 
 @pytest.fixture
@@ -100,7 +103,7 @@ def test_so_are_the_kept_routes_the_gpx_and_the_replay(
 
 
 def test_the_words_of_the_refusal_are_the_engines() -> None:
-    # One letter over, which the engine still composes in 10 ms.
+    # One letter over: a few milliseconds, whatever the engine does with it.
     word = "H" * (MAX_WORD_LETTERS + 1)
     with pytest.raises(InvalidRequestError) as engine:
         RouteRequest(start=(TRENTO[0], TRENTO[1]), distance_m=30000, word=word)

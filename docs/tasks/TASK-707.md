@@ -12,7 +12,8 @@ alle cinque correzioni del server.
 
 1. Una richiesta con una parola lunga non tiene più occupato il server: il
    limite di 8 lettere si controllava dopo aver composto la parola, e il
-   lavoro raddoppia a ogni lettera (14 lettere 0,46 s; con 30, stimate, ore).
+   lavoro può raddoppiare a ogni lettera (14 lettere 0,46 s; con 30, stimate,
+   ore).
 2. Un'attività veloce si salva con tutti i suoi chilometri e tutto il suo
    tempo: il limite di 43 km/h contro i salti del GPS è nato per la corsa e
    valeva per tutti gli sport.
@@ -23,8 +24,11 @@ alle cinque correzioni del server.
   (`fix/TASK-707-long-word-guard`, passo 55 del server). `to_request` conta
   le lettere come il motore (in maiuscolo: «ß» sono due) e risponde lo stesso
   `invalid_request`, con le stesse parole. Ci passano `/route-jobs`,
-  `/routes`, `/kept-routes`, `/gpx` e il replay; `/pitch-shapes` si controlla
-  già da sé. Il motore non cambia.
+  `/routes`, `/kept-routes`, `/gpx` e il replay; `/pitch-shape` si controlla
+  già da sé. Il motore non cambia. Una parola lunga che ha anche un altro
+  errore (uno spazio, un accento, una distanza sbagliata) ora si sente dire
+  prima della lunghezza: stesso codice, e l'app la ferma già da sé. Il
+  controllo resta anche dopo la PR 2: non costa niente.
 - **PR 2 — il motore, una volta sola**
   (`fix/TASK-707-engine-word-and-speed`, passo 56; **la unisce l'utente**).
   `check_word` conta le lettere prima di comporre. Il limite di velocità
@@ -76,8 +80,11 @@ apps/mobile/assets/engine/engine.zip
 
 - Le attività già salvate: `runs` tiene solo la traccia già pulita, quindi
   non si recuperano. Nessun ricalcolo.
-- Corsa, camminata, escursione, carrozzina e pattini: restano a 12 m/s, le
-  regole del gioco contano su quel limite (`game_rules.py`).
+- Corsa, camminata, escursione, ciaspole, carrozzina e pattini: restano a
+  12 m/s, le regole del gioco contano su quel limite (`game_rules.py`).
+- `POST /track-scores` (`track_scores.py`; l'app di oggi non lo chiama più) e
+  i pezzi delle forme di gruppo (`group_shape_rules.py`): il loro punteggio
+  resta col limite di oggi. Il primo non sa lo sport.
 
 ## Esito
 

@@ -640,13 +640,14 @@ class SafetyCheckins:
                 new = True
             elif person_id is not None and found["removed_at"] is not None:
                 # Declined, then removed by the owner: back in the list,
-                # answered as a new one, and nobody is asked.
+                # answered as a new one, and nobody is asked. With a new id,
+                # as a new one has: the same id again would tell the no.
                 _room(conn, owner_id)
-                conn.execute(
-                    "UPDATE safety_contacts SET removed_at = NULL, created_at = %s"
-                    " WHERE id = %s",
+                found = conn.execute(
+                    "UPDATE safety_contacts SET removed_at = NULL, created_at = %s,"
+                    " id = gen_random_uuid() WHERE id = %s RETURNING id",
                     (now, found["id"]),
-                )
+                ).fetchone()
                 new, asks = True, False
             elif (
                 person_id is not None
@@ -680,8 +681,14 @@ class SafetyCheckins:
             # «… asks you to be a safety contact»: in the bell too. One key
             # for the pair, not the row's: removing and adding again (a new
             # row) neither rings again within the pusher's day nor adds a
-            # second line to the bell (review of #2361, a).
-            self._push(PushEvent("safety_request", owner_id, person_id, key="request"))
+            # second line to the bell (review of #2361, a). After the
+            # answer, all of it: the time it takes would tell who is asked
+            # from who declined before.
+            pusher = self.pusher()
+            if pusher is not None:
+                pusher.notify_all(
+                    [PushEvent("safety_request", owner_id, person_id, key="request")]
+                )
         return _contact(row), new
 
     def _address_refused(

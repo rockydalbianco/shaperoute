@@ -1116,7 +1116,9 @@ una colonna, `safety_contacts.removed_at`. Chi ha detto no compare a chi
 l'ha chiesto come «in attesa», così il rifiuto non si deduce; se il
 proprietario lo toglie, la riga resta ma non si vede più (né nella lista,
 né nella copia dei dati, `data_copy.UNSEEN`), e riaggiungerlo non chiede
-di nuovo. Ogni altro contatto tolto si cancella. `accepted_at` e
+di nuovo: torna con un `id` nuovo, come chiunque altro. Un `CHECK` la
+ammette solo con `declined_at`: il codice di prima nasconde già chi ha
+rifiutato, quindi tornando indietro nessun tolto ricompare. Ogni altro contatto tolto si cancella. `accepted_at` e
 `declined_at` insieme: ha accettato e poi ha smesso (`state: "left"`).
 
 Migrazione `0123_safety_consents.sql` (TASK-597 parte A4, ADR-0463; il

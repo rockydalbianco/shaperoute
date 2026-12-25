@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 from uuid import UUID
 
+import psycopg
 import pytest
 from fastapi.testclient import TestClient
 from test_drawings import (
@@ -1883,11 +1884,76 @@ def test_a_declined_person_reads_as_waiting(
     back = added(app, ada, public_id=public_id(app, bob))
     assert back.status_code == 201
     assert back.json()["state"] == "pending"
+    # A new id, as anybody removed and added again gets.
+    assert back.json()["id"] != contact["id"]
     assert app.get("/me/safety-contacts", headers=ada).json()["contacts"] == [
         back.json()
     ]
     assert len(told(expo, "bob", requests=True)) == 1
     assert requests_of(app, bob) == []
+
+
+def test_a_no_cannot_be_told_from_a_wait(app: TestClient) -> None:
+    """The same steps with who declined and who never answered: the same
+    answers, but the id and the person."""
+    ada, bob, eve = (person(app, name) for name in ("ada", "bob", "eve"))
+    for other in (bob, eve):
+        follow(app, ada, other)
+
+    def steps(other: dict[str, str], declines: bool) -> list[Any]:
+        seen: list[Any] = []
+        ids: list[str] = []
+
+        def add() -> None:
+            answer = added(app, ada, public_id=public_id(app, other))
+            body = answer.json()
+            ids.append(body["id"])
+            seen.append((answer.status_code, body["state"], sorted(body)))
+
+        add()
+        if declines:
+            [request] = requests_of(app, other)
+            path = f"/me/safety-requests/{request['id']}/decline"
+            assert app.post(path, headers=other).status_code == 204
+        add()
+        for _ in range(2):
+            url = f"/me/safety-contacts/{ids[-1]}"
+            seen.append(app.delete(url, headers=ada).status_code)
+            seen.append(app.get("/me/safety-contacts", headers=ada).json())
+            add()
+        # Which of the ids are the same is part of what ada sees.
+        seen.append([ids.index(i) for i in ids])
+        url = f"/me/safety-contacts/{ids[-1]}"
+        seen.append(app.delete(url, headers=ada).status_code)
+        return seen
+
+    assert steps(bob, declines=True) == steps(eve, declines=False)
+
+
+def test_the_answer_to_ada_does_not_wait_for_the_request(
+    app: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The bell and the push of a request go after the answer: who declined
+    has none, and the time would tell."""
+    ada, bob = person(app, "ada"), person(app, "bob")
+    follow(app, ada, bob)
+    phone(app, bob, "bob", "it")
+    later: list[Any] = []
+    pusher = app.app.state.pusher  # type: ignore[attr-defined]
+    monkeypatch.setattr(pusher, "run", later.append)
+    assert added(app, ada, public_id=public_id(app, bob)).status_code == 201
+    assert len(later) == 1
+
+
+def test_only_who_declined_can_be_kept_unseen(
+    app: TestClient, database: Database  # noqa: F811
+) -> None:
+    """What makes going back to the code before part A5 safe (0140)."""
+    ada, bob = person(app, "ada"), person(app, "bob")
+    follow(app, ada, bob)
+    assert added(app, ada, public_id=public_id(app, bob)).status_code == 201
+    with pytest.raises(psycopg.errors.CheckViolation), database.connect() as conn:
+        conn.execute("UPDATE safety_contacts SET removed_at = created_at")
 
 
 def test_a_pending_contact_is_never_warned(

@@ -130,9 +130,9 @@ TypeScript puro, nessuno li importa.
   si leggono con `MUW_RECORDINGS_DIR=out/TASK-627`.
 
 - **C2a, i calcoli che non dipendono da come giace l'AirPod**
-  (2026-12-25, richiesta dell'utente «continua e migliora»; **PR #2554**,
-  ramo `feat/TASK-627-c2a-mount-free-metrics`, 3e7b6bdd, da `main`, solo
-  file di `sports/`, sempre spenti e importati da nessuno). Prima i calcoli
+  (2026-12-25, richiesta dell'utente «continua e migliora»; **PR #2554
+  in `main`**, 7d5079fa, lo stesso giorno; solo file di `sports/`, sempre
+  spenti e importati da nessuno). Prima i calcoli
   leggevano `rollDeg` / `pitchDeg` / `yawDeg`, cioè gli angoli
   dell'auricolare: infilato in uno scarpone o in una tasca giace come
   capita, e quegli angoli non dicono nulla. Adesso:
@@ -175,13 +175,11 @@ TypeScript puro, nessuno li importa.
 
 ### Parte A2 — la schermata di prova nuova (2026-12-25)
 
-**Bozza #2555**, ramo `feat/TASK-627-a2-trial-screen` (c109c576, sopra il
-ramo di C2a: finché #2554 non è in `main` il suo diff mostra anche i 32
-file di `sports/`): solo file nuovi in
+**PR #2555**, ramo `feat/TASK-627-a2-trial-screen` (154d3b64, con `main`
+unito; «pronta» mandata al Coordinatore il 2026-12-25): solo file nuovi in
 `apps/mobile/src/headphoneMotion/trial/`, importati da nessuno finché non
-si cambia l'aggancio. Diventa «pronta» quando C2a è in `main` e il diff
-resta ai soli 15 file di `trial/` (usa `quality.ts`, `mount.ts`,
-`metricsOf`, `motionCsvText`). Rifatta
+si cambia l'aggancio (15 file; usa `quality.ts`, `mount.ts`, `metricsOf`,
+`motionCsvText` di C2a). Rifatta
 perché la schermata della bozza #2378 ha tre difetti che falsano la prova:
 
 1. **non tiene acceso lo schermo**: il telefono si blocca, iOS ferma l'app
@@ -353,12 +351,14 @@ Coordinatore non lo scrive.
 C2a e A2 (vedi «Parti»), ognuna sul suo ramo, da `main`; la bozza #2378
 non è stata toccata (resta a 1641344b). Controlli locali verdi su
 c109c576 (jest vero: 30 file, 176 prove, guardie comprese; tipi dei file
-AirPods; eslint; prettier). In ordine: (1) **PR #2554** di C2a, «pronta»
-mandata al Coordinatore, unione al verde; (2) quando C2a è in `main`,
-controllare che la bozza #2555 mostri solo i 15 file di `trial/`,
-toglierla da bozza e mandare «#2555 pronta» (senza spingerci sopra: la CI
-è già passata su quel commit); (3)
-all'ok del Coordinatore le due righe di aggancio sul ramo della bozza;
+AirPods; eslint; prettier). In ordine: (1) PR #2554 di C2a: **in `main`**
+(7d5079fa); (2) PR #2555 di A2: `main` unito, «pronta» mandata a
+154d3b64, unione al verde; (3)
+al «aggancio» del Coordinatore (dopo «A2 in `main`», non prima: l'app di
+prova della sera del 25 nasce dal ramo a 1641344b con la schermata
+vecchia) l'aggancio sul ramo della bozza: unire `main`, portarci il commit
+locale 93c02676 (ramo `local/TASK-627-wiring-prep`, mai spinto), provare
+con `out/TASK-627/checks-wiring.sh`, spingere, scrivere «aggancio pronto»;
 (4) aggiornamento «preview» col sì dell'utente; (5) le registrazioni, poi
 C2 (taratura), «Cosa dice la prova» e la domanda su cosa costruire.
 Script dei controlli locali: `out/TASK-627/checks.sh` (jest, tipi dei soli

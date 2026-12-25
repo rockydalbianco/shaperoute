@@ -35,6 +35,10 @@ import { LIVE_MAP_ON } from "./liveMapOn";
  *   goes on the map too, as it is: its link and who sees it in the Feed do
  *   not change (the user's choice 14, 2026-12-10). It is the person's own:
  *   if the map does not take it, it is left alone;
+ * - the map is told which live this made for it (`made_for_map`), and only
+ *   that one: «Nobody» during the activity takes it back (the user's
+ *   choice 28, 2026-12-25). It is said here, where it is known: the
+ *   person may take its link before the map has it;
  * - a live this made and could not put on the map is stopped at once: none
  *   stays open that the person did not ask for and cannot see on the map;
  * - it ends with the activity, as every live (the recording screen tells
@@ -109,14 +113,16 @@ function mayPass(answer: Awaited<ReturnType<typeof putLiveOnMap>>): boolean {
   );
 }
 
-/** PUT …/map, again when the network failed. */
+/** PUT …/map, again when the network failed. `madeForMap`: this has just
+ * made the live, for the map. */
 async function onMap(
   api: LiveMapApi,
   shareId: string,
+  madeForMap: boolean,
   deps: AtStartDeps,
 ): Promise<boolean> {
   for (let tried = 1; tried <= MAP_TRIES; tried += 1) {
-    const answer = await deps.putOnMap(api, shareId);
+    const answer = await deps.putOnMap(api, shareId, madeForMap);
     if (answer.kind === "ok") {
       return true;
     }
@@ -153,7 +159,7 @@ export async function goOnMapAtStart(
   // as it is: the person's own, never stopped from here.
   const already = await deps.settled();
   if (already.kind === "sharing") {
-    return (await onMap(api, already.id, deps)) ? "on_map" : "left_as_it_is";
+    return (await onMap(api, already.id, false, deps)) ? "on_map" : "left_as_it_is";
   }
   if (!going()) {
     return "over";
@@ -170,7 +176,7 @@ export async function goOnMapAtStart(
   if (outcome.kind === "failed" || made.kind !== "sharing") {
     return "failed";
   }
-  if (await onMap(api, made.id, deps)) {
+  if (await onMap(api, made.id, true, deps)) {
     return "on_map";
   }
   // Not on the map: the live made for it goes, unless the person took it

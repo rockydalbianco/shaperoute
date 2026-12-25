@@ -4,6 +4,7 @@ import {
   type LiveMapDot,
   type LiveMapPref,
   type LiveMapPrefRequest,
+  type LiveMapShareRequest,
   type LiveMapView,
   RUN_ACTIVITIES,
 } from "@shaperoute/shared-types";
@@ -125,15 +126,21 @@ export function saveLiveMapPref(
   );
 }
 
-/** PUT /me/live-shares/{id}/map: one's own live, going on, on the map. */
+/** PUT /me/live-shares/{id}/map: one's own live, going on, on the map.
+ * `madeForMap` only for a live the app has just made by itself, for the map:
+ * «Nobody» takes that one back, and leaves one the person started. */
 export function putLiveOnMap(
   api: LiveMapApi,
   shareId: string,
+  madeForMap = false,
 ): Promise<AccountOutcome<null>> {
+  const body: LiveMapShareRequest | undefined = madeForMap
+    ? { made_for_map: true }
+    : undefined;
   return ask(
     api.baseUrl,
     `/me/live-shares/${encodeURIComponent(shareId)}/map`,
-    { method: "PUT", token: api.token },
+    { method: "PUT", body, token: api.token },
     isNothing,
     options(api),
   );

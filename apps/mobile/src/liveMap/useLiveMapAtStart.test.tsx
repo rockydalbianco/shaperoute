@@ -6,7 +6,8 @@
  * never when the choice could not be read. A live this made and cannot
  * put on the map is stopped: none is left open unseen. A live already on
  * (a flight's «Share live at start») goes on the map as it is, and is
- * never stopped from here (the user's choice 14).
+ * never stopped from here (the user's choice 14). The map is told which
+ * live was made for it, and that one alone (the user's choice 28).
  */
 import session from "@shaperoute/shared-types/fixtures/session.json";
 import type { LiveMapPref, Session } from "@shaperoute/shared-types";
@@ -210,9 +211,11 @@ test("on, with «Followers»: a live without a link at the end of the countdown,
     { link: false, audience: "followers" },
   );
   expect(on.putOnMap).toHaveBeenCalledTimes(1);
+  // Said to be made for the map: «Nobody» takes it back.
   expect(on.putOnMap.mock.calls[0]).toEqual([
     { baseUrl: "http://api", token: (session as Session).token },
     SHARE,
+    true,
   ]);
   expect(on.stop).not.toHaveBeenCalled();
   expect(on.status()).toEqual({ kind: "sharing", id: SHARE, url: null });
@@ -297,8 +300,9 @@ test("a live already on goes on the map as it is: its link stays, no new live", 
   expect(await goOnMapAtStart(API, "paragliding", going, flight.asDeps)).toBe("on_map");
   expect(flight.start).not.toHaveBeenCalled();
   // The one request about that live is its row on the map: nothing asks to
-  // change its link or who sees it in the Feed.
-  expect(flight.putOnMap.mock.calls).toEqual([[API, "the-flight"]]);
+  // change its link or who sees it in the Feed. It is the person's own, and
+  // is not said to be made for the map.
+  expect(flight.putOnMap.mock.calls).toEqual([[API, "the-flight", false]]);
   expect(flight.stop).not.toHaveBeenCalled();
   expect(flight.status()).toEqual({ kind: "sharing", id: "the-flight", url: LINK });
   expect(liveInFeed).not.toHaveBeenCalled();
@@ -356,7 +360,11 @@ test("a live that could not be made shares nothing", async () => {
 test("no network for the map: tried again, then the live is stopped, not left open", async () => {
   const again = deps({ map: [NO_NETWORK, OK] });
   expect(await goOnMapAtStart(API, "running", going, again.asDeps)).toBe("on_map");
-  expect(again.putOnMap).toHaveBeenCalledTimes(2);
+  // The same words the second time: the first may have been heard.
+  expect(again.putOnMap.mock.calls).toEqual([
+    [API, SHARE, true],
+    [API, SHARE, true],
+  ]);
   expect(again.stop).not.toHaveBeenCalled();
 
   const down = deps({ map: [NO_NETWORK, NO_NETWORK, OK] });
@@ -372,6 +380,17 @@ test("the map says no (the choice went back to «Nobody»): stopped at once, not
   expect(one.putOnMap).toHaveBeenCalledTimes(1);
   expect(one.stop).toHaveBeenCalledTimes(1);
   expect(one.status()).toEqual({ kind: "off" });
+});
+
+test("«Share link» while the map is asked: still said to be made for the map", async () => {
+  const linked = deps();
+  linked.putOnMap.mockImplementation(async () => {
+    linked.set({ kind: "sharing", id: SHARE, url: "https://getmuw.app/live/abc" });
+    return OK;
+  });
+  expect(await goOnMapAtStart(API, "running", going, linked.asDeps)).toBe("on_map");
+  expect(linked.putOnMap.mock.calls).toEqual([[API, SHARE, true]]);
+  expect(linked.stop).not.toHaveBeenCalled();
 });
 
 test("a live the person took for something else meanwhile is not stopped", async () => {

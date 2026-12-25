@@ -388,13 +388,29 @@ righe di privacy.
    su quali bambini sono costruiti gli standard dell'OMS e la soglia
    di «prematuro». Detto all'utente.
 
+6. **Le misure** — proposta: sempre in vista peso, lunghezza o
+   altezza e circonferenza della testa; a scelta del genitore le
+   stesse cinque dell'adulto (vita, fianchi, torace, braccio, coscia:
+   il braccio è il «bicipite» nominato dall'utente); ogni volta una
+   data, anche passata (per ricopiare il libretto del pediatra), una
+   o più misure e una nota breve; unità dell'app, chili e centimetri
+   oppure libbre con once e pollici; nessuna frequenza consigliata,
+   l'app non dice mai «è ora di misurare» (non c'è una pagina
+   ufficiale che dica ogni quanto: «Non confermato»); nessun limite
+   di età. L'utente: **«Sì, queste»** (2026-12-25).
+   Conseguenze: la richiesta all'OMS chiede anche il riferimento
+   5–19 anni (tolte le parentesi quadre); «lunghezza o altezza» è una
+   misura sola nel registro, e quando arrivano le curve va deciso
+   come trattare la differenza tra le due (le tabelle dell'OMS usano
+   la lunghezza fino a 2 anni e l'altezza dopo).
+
    *(Nota alla scelta 1.)*
    **Richiesta di permesso all'OMS**: bozza in inglese in
    `out/TASK-691/richiesta-permesso-oms.md` (cartella fuori da git,
    nel checkout principale, come la richiesta di parere di TASK-673).
    La manda l'utente col modulo dell'OMS; da qui non parte niente. Le
-   parti tra parentesi quadre (tabelle 5–19 anni, niente pubblicità
-   nelle schermate del registro) si chiudono con le scelte 5, 6 e 1b.
+   parte tra parentesi quadre che resta (niente pubblicità nelle
+   schermate del registro) si chiude con la scelta 11.
 
 ## Legami
 
@@ -414,16 +430,20 @@ righe di privacy.
 Parte 0 aperta. Risposta 1 avuta il 2026-12-23: l'utente vuole le
 curve; 1b: il registro esce intanto senza, e le curve si accendono
 quando arrivano il permesso dell'OMS e il parere. Bozza della
-richiesta all'OMS pronta (la manda lui, dopo le scelte 5 e 6).
+richiesta all'OMS pronta (la manda lui, dopo la scelta 11).
 Scelta 2 (2026-12-23): l'ordine proposto va bene. Scelta 3
 (2026-12-25): si accende dalle Impostazioni, schermata «Before you
 start» una volta, si apre dalla pagina del peso. Scelta 5 (2026-12-25): del
 bambino solo data di nascita e nome facoltativo; sesso e «nato
-prematuro» solo con le curve. Prossima domanda, **6**: le misure.
-Proposta pronta: peso, lunghezza o altezza e circonferenza della
-testa sempre in vista; a scelta le cinque dell'adulto (vita, fianchi,
-torace, braccio, coscia — l'utente ha nominato il bicipite); ogni
-volta una data (anche passata, per ricopiare il libretto), una o più
-misure e una nota breve; unità dell'app (chili e centimetri, o
-libbre con once e pollici); nessuna frequenza consigliata e nessun
-«è ora di misurare»; nessun limite di età. Poi 7, 10, 11, 12, 13, 14.
+prematuro» solo con le curve. Scelta 6 (2026-12-25): le misure
+proposte vanno bene (tre sempre, cinque a scelta, data anche passata,
+nota, nessuna frequenza, nessun limite di età). Prossima domanda,
+**7**: il grafico e il «nessun giudizio». Proposta pronta: un grafico
+per misura con la sola linea del bambino e l'età in basso; toccando
+un punto si leggono valore, data, età e nota; la differenza dalla
+misura prima come numero col segno, in grigio, senza frecce, colori
+o parole; le curve, quando si accendono, solo linee di riferimento
+grigie dietro la linea del bambino, col loro numero, senza percentile
+calcolato per lui, senza fasce colorate e senza avvisi, con una frase
+fissa sotto (che cosa sono, «parlane col pediatra»). Poi 10, 11, 12,
+13, 14.

@@ -1,6 +1,6 @@
 # TASK-687 — Segnaposti in canoa e paddle
 
-**Stato**: Parte 0 chiusa il 2026-12-23 (bozzetto, limite, frase e testi approvati); A aspetta il turno del Coordinatore
+**Stato**: Parte 0 chiusa il 2026-12-23 (bozzetto, limite, frase e testi approvati); A1 in `main` il 2026-12-25 (#2540, spenta); A2 dopo la build 1.3.0, al via del Coordinatore
 **Fase**: 0 documenti · A segnaposti nell'uscita (solo JS, spenta) · B tocco lungo, tipo e nota · C foto, sì dell'utente, accensione
 **Branch**: documenti su `docs/TASK-687-part-0` · ADR-0497 · numeri dal
 Coordinatore (fork 7) · il codice parte quando lo dice il Coordinatore
@@ -241,3 +241,14 @@ Ordine proposto dal Coordinatore, da chiedere all'utente con una domanda:
 ## Esito
 
 *(a fine task)*
+
+- **A1** (2026-12-25, PR #2540, merge 4fe92395, CI verde): `marks.ts`,
+  `marksStore.ts`, `marksMapData.ts`, `marksOn.ts` coi loro test, tutti nuovi
+  in `apps/mobile/src/watermarks/`; `WATER_MARKS_ON = false` e nessuna
+  schermata li usa. Il file sul telefono è `map-marks.json`, uno per account,
+  con i segni di ogni sport. Chi aggiunge un segno passa il limite
+  (`addMark(place, MAX_PADDLE_MARKS)`) e riceve `marked`, `full` o `refused`
+  (telefono che non salva: il segno non c'è e l'app lo deve dire).
+- **Resta A2**: bottone, mappa, testi nelle cinque lingue e la riga di
+  `map-marks.json` in `account/phoneOwners.ts`, prima che una schermata scriva
+  quel file. Poi B, foto, sì dell'utente e accensione.

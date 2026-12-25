@@ -1305,9 +1305,7 @@ vale per uno sport di cui il server non ha il nome.
   vede ancora nel Feed, fino a «Stop sharing» o alla fine.
   Disegno, sul server, così vale da ogni telefono e dal web: una colonna
   nuova di `live_map_shares` (migrazione, numero dal Coordinatore) dice se
-  la live è nata per la mappa; la calcola `put` quando la live entra
-  (senza link, per chi segue, non programmata), senza cambiare il
-  contratto. In `choose`, con `nobody`, quelle si fermano (`_stop`, i
+  la live è nata per la mappa (lo dice l'app: revisione, sotto). In `choose`, con `nobody`, quelle si fermano (`_stop`, i
   punti si cancellano), anche se finite da meno di un'ora; se intanto la
   persona ne ha fatto un link o l'ha mandata in chat, la live resta per
   quelli e lascia solo il Feed (`audience_feed` a `none`). Il telefono che
@@ -1461,25 +1459,49 @@ vale per uno sport di cui il server non ha il nome.
     e dal link della loro lettera, col posto di adesso. **Chiuso il
     controllo, nessuno** fino alla fine dell'attività e nell'ora dopo: né chi
     segue, né i contatti, né quel link.
-  - `live_map_shares.made_for_map` si scrive al primo `PUT …/map`, da com'è
-    la live in quel momento: senza link, per chi segue, mandata a nessuno,
-    non programmata.
+  - `live_map_shares.made_for_map` si scrive al primo `PUT …/map`, come dice
+    l'app (revisione, sotto).
   - **I blocchi**: `choose` e `put` prendono la riga dell'account con
     `FOR NO KEY UPDATE`, poi le live. Con `FOR UPDATE` «Nobody» e una live
     mandata in chat nello stesso istante si aspettavano a vicenda. La prova
     lancia le due cose insieme, nei due ordini.
-  - **Limiti noti**: una live fatta a mano uguale a quella dell'app (Feed per
-    chi segue, senza link, mandata a nessuno) e messa sulla mappa alla
-    partenza conta come della mappa: si è visti di meno, mai di più. Chiuso
-    il controllo di sicurezza, la live tenuta solo per lui va avanti senza
-    che la veda nessuno, fino a fine attività. Una live tolta dalla mappa
-    con `DELETE` (l'app non lo fa) è della persona: «Nobody» non la tocca.
+  - **Limiti noti**: chiuso il controllo di sicurezza, la live tenuta solo
+    per lui va avanti senza che la veda nessuno, fino a fine attività. Una
+    live tolta dalla mappa con `DELETE` (l'app non lo fa) è della persona:
+    «Nobody» non la tocca.
   - **G1-6**: un tifo che trova altri in attesa si unisce a loro; un
     riassunto a meno di 30 secondi dall'ultimo avviso aspetta ancora; e
     prende la riga del proprietario come `send`.
   - La CI di 4299ee0c aveva una prova rossa («ricordamelo» di una live
     programmata): l'orologio della prova tornava indietro, prima che chi
     segue avesse cominciato a seguire. Corretta la prova.
+
+- 2026-12-25: **revisione indipendente di #2517** (su 2b1f8e38): la regola
+  tiene, niente di bloccante. Tre correzioni, in 6c5efdc5.
+  - **Un controllo finito dopo l'avviso**, senza «Sto bene», tiene la live:
+    nell'ora dopo la fine il link della lettera dice ancora «finito». Prima,
+    dopo «Nobody», rispondeva come un link ignoto.
+  - **Quale live è della mappa lo dice l'app** (`made_for_map`, facoltativo,
+    nel corpo di `PUT …/map`; assente vale `false`), il server non guarda più
+    com'è fatta. Indovinare sbagliava nei due versi: col link preso mentre il
+    `PUT` è in viaggio sembrava della persona, e chi segue la trovava ancora
+    nel Feed dopo «Nobody»; una avviata a mano e uguale veniva fermata. L'app
+    lo manda da #2501 (c3cdade3), solo per la live che ha appena creato lei.
+    Un server senza #2517 lo ignora.
+  - **Due blocchi**: `FOR UPDATE` → `FOR NO KEY UPDATE` sulla riga
+    dell'account in `live_shares.insert_share` e nel tifo. Una live nuova
+    mentre la vecchia parte in chat, o il tifo di un contatto mentre parte il
+    suo avviso, potevano finire in un 500 o rimandare l'avviso di un giro.
+  - **File in più, chiesti dal Coordinatore**: `live_shares.py` (del 597: una
+    riga e il suo commento); `packages/shared-types` (`liveMap.ts`, la sua
+    prova, `fixtures/live-map-share-request.json`); in #2501 `liveMapApi.ts`
+    e `useLiveMapAtStart.ts` con le loro prove.
+  - **Resta scoperto, rarissimo**: se il `PUT …/map` fallisce due volte per la
+    rete e intanto la persona ha preso il link, l'app lascia andare la live
+    (serve al link) ma la mappa non la conosce, e un «Nobody» più tardi non
+    la toglie dal Feed di chi segue. Proposta: in quel caso l'app la toglie
+    subito da quel Feed, che era della mappa (`liveInFeed("none")` c'è già).
+    Aspetta la parola del Coordinatore.
 
 - 2026-12-25: **G1-7b, disegno mostrato all'utente, aspetta il suo sì.** La
   pillola «{count} live now» si tocca e apre l'elenco di chi è sulla mappa,
@@ -1496,7 +1518,7 @@ vale per uno sport di cui il server non ha il nome.
   `docs/UI.md`.
 
 - 2026-12-25: **la mappa accesa solo nell'app di prova** (deciso col
-  Coordinatore): `LIVE_MAP_ON = isPreview()` sta **dentro #2501** (40658a3e,
+  Coordinatore): `LIVE_MAP_ON = isPreview()` sta **dentro #2501** (c3cdade3,
   bozza), con la sua riga in `updates/previewOnly.test.ts`, come le
   quattordici funzioni di #2525. Esce **dopo il passo server 55**, così
   «Nessuno» a metà attività toglie davvero anche dal Feed: una prova sola,

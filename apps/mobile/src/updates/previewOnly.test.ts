@@ -61,6 +61,13 @@ const SWITCHES: readonly [string, () => boolean][] = [
       ).IMPORT_FORM_MAP_ON,
   ],
   [
+    "the map under the drawings of «My activities» and of the search (TASK-670)",
+    () =>
+      jest.requireActual<typeof import("../activities/drawingMapsOn")>(
+        "../activities/drawingMapsOn",
+      ).DRAWING_MAPS_ON,
+  ],
+  [
     "the flights before MuW (TASK-645)",
     () =>
       jest.requireActual<typeof import("../air/logbookBeforeSwitch")>(

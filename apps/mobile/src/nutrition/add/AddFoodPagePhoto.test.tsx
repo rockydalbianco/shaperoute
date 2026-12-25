@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import type { ComponentProps } from "react";
 
 import { TODAY } from "../day/day.testing";
+import { mealPhotoName } from "../photo/mealPhotos";
 import type { MemoryDisk } from "../photo/memoryDisk";
 import { forgetPhotoReading } from "../photo/photoReadingStore";
 import { newPhotoReading, savePhotoReading } from "../photo/photoReadings";
@@ -60,9 +61,9 @@ test("the page can open on it, with the lists behind", async () => {
 });
 
 test("while one photo is being read no other is offered", async () => {
-  savePhotoReading(
-    newPhotoReading(readingExample.id, TODAY, "lunch", "photo.jpg", Date.now()),
-  );
+  const sentAt = Date.now();
+  const photo = mealPhotoName(TODAY, "lunch", sentAt);
+  savePhotoReading(newPhotoReading(readingExample.id, TODAY, "lunch", photo, sentAt));
   await show();
   expect(screen.queryByTestId("add-food-photo")).toBeNull();
   expect(screen.getByTestId("add-food-barcode")).toBeOnTheScreen();

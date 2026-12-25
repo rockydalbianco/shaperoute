@@ -496,7 +496,7 @@ export function RunEnd({
       {failed && (
         <Text style={styles.problem} accessibilityRole="alert">
           {!full
-            ? t("This run could not be kept on the phone. Try again.")
+            ? t("This activity could not be kept on the phone. Try again.")
             : // Nothing is let go to make room (TASK-257): only a run the
               // API refused can be discarded, in «My activities».
               t(

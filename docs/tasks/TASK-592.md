@@ -285,6 +285,11 @@ previsioni 6–10 di TASK-592 così come sono?». Restano da approvare i testi
     «Nobody» durante un'attività vuoi sparire anche dal Feed o solo dalla
     mappa? Detto con la domanda: si ferma la live che la mappa ha avviato
     da sola; una avviata a mano con «Share live» resta com'è.
+29. **L'elenco di chi è sulla mappa, per tutti** — «Sì, va bene»
+    (2026-12-25T07:12Z circa), alla domanda: l'elenco che si apre toccando
+    «4 dal vivo ora» va bene per tutti, o solo con VoiceOver? Senza testi,
+    bottoni o dati nuovi; prima chi segui; per gli altri solo «Approximate
+    position», mai distanza né tempo (scelta 18). Disegno sotto, a G1-7b.
 
 ### Gli orari dei turni dell'utente (UTC)
 
@@ -1280,8 +1285,8 @@ vale per uno sport di cui il server non ha il nome.
     **G1-8**: l'account nascosto nel tifo.
   - **Aperte, server, da misurare**: **G1-4** (costo di una lettura della
     mappa), **G1-6** (un tifo che arriva mentre parte il riassunto).
-  - **Aperta, app, con bozza e sì dell'utente**: **G1-7b**, un elenco di
-    chi è sulla mappa per VoiceOver e TalkBack: oggi la mappa è un solo
+  - **App, sì dell'utente (scelta 29), da scrivere**: **G1-7b**, un elenco
+    di chi è sulla mappa per VoiceOver e TalkBack: oggi la mappa è un solo
     elemento e i punti non si raggiungono.
   - **Aperta, sito**: **G1-7c**, la pagina per i link `#c.<token>` dei
     contatti (TASK-597): `site/live/view.js` accetta solo i 22 caratteri
@@ -1512,7 +1517,7 @@ vale per uno sport di cui il server non ha il nome.
     armato proprio su quella finirebbe senza dirlo. Oggi non può succedere:
     nell'app il controllo non c'è ancora.
 
-- 2026-12-25: **G1-7b, disegno mostrato all'utente, aspetta il suo sì.** La
+- 2026-12-25: **G1-7b, disegno approvato dall'utente (scelta 29).** La
   pillola «{count} live now» si tocca e apre l'elenco di chi è sulla mappa,
   nel pannello in basso dove oggi c'è la scheda. Prima chi si segue, poi gli
   altri (è già l'ordine del server). Una riga: foto, nome, sport; per chi si
@@ -1522,9 +1527,10 @@ vale per uno sport di cui il server non ha il nome.
   i punti vicini si toccano male.
   Nessun testo nuovo, nessun bottone in più, nessun dato in più: sono le
   persone dei punti già sullo schermo. Con nessuno fuori la pillola non si
-  tocca. File previsti, da far approvare al Coordinatore dopo il sì:
-  `LiveMapScreen.tsx` con la sua prova, `LiveMapList.tsx` nuovo con la sua,
-  `docs/UI.md`.
+  tocca. File, lista mandata al Coordinatore: `LiveMapScreen.tsx` con la sua
+  prova, `LiveMapList.tsx` nuovo con la sua, `docs/UI.md`. I tre già
+  esistenti li cambia già #2501: proposto di metterlo lì, così si prova e si
+  fotografa insieme a «Invite».
 
 - 2026-12-25: **la mappa accesa solo nell'app di prova** (deciso col
   Coordinatore): `LIVE_MAP_ON = isPreview()` sta **dentro #2501** (d7a30577,

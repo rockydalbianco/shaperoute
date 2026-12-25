@@ -4,7 +4,7 @@ import request from "@shaperoute/shared-types/fixtures/activity-request.json";
 
 import type { SavedRun } from "../navigation/trackStore";
 import { activityKey } from "./activityKey";
-import { recordedRun, sameLine } from "./recordedRun";
+import { MAX_SENT_FIXES, recordedRun, sameLine, sentRequest } from "./recordedRun";
 
 const ROUTE = request.points as LatLon[];
 const FIXES = request.track.map((fix) => ({
@@ -209,4 +209,126 @@ test("two lines are the same when their points are", () => {
   expect(sameLine(ROUTE, ROUTE.slice(1))).toBe(false);
   expect(sameLine(ROUTE, [...ROUTE].reverse())).toBe(false);
   expect(sameLine([], [])).toBe(true);
+});
+
+describe("a track longer than the API takes (TASK-701)", () => {
+  const START = 1_790_000_000_000;
+  /** A ride of six hours, a fix a second, with a stop of ten minutes for a
+   * coffee after two hours and a pause the app made near the end. */
+  const PAUSE_FROM = START + 7_200_000;
+  const PAUSE_TO = PAUSE_FROM + 600_000;
+  const AUTO_FROM = START + 20_000_500;
+  const AUTO_TO = AUTO_FROM + 90_000;
+  const fixes: SavedRun["track"]["fixes"] = [];
+  for (let s = 0; s <= 6 * 3600; s += 1) {
+    const timeMs = START + s * 1000;
+    if (
+      (timeMs > PAUSE_FROM && timeMs < PAUSE_TO) ||
+      (timeMs > AUTO_FROM && timeMs < AUTO_TO)
+    ) {
+      continue;
+    }
+    fixes.push({
+      point: [46.01 + s * 0.00005, 11.3 + s * 0.00003],
+      timeMs,
+      accuracyM: 5,
+      altitudeM: 450 + (s % 100),
+    });
+  }
+  const RIDE: SavedRun = {
+    version: 1,
+    route: [],
+    track: {
+      fixes,
+      distanceM: 150_000,
+      pauses: [
+        { fromMs: PAUSE_FROM, toMs: PAUSE_TO },
+        { fromMs: AUTO_FROM, toMs: AUTO_TO, auto: true },
+      ],
+    },
+    status: "stopped",
+  };
+  const recorded = recordedRun(RIDE, null);
+  if (recorded === null) {
+    throw new Error("the ride has a line");
+  }
+  const whole = recorded.request;
+  const sent = sentRequest(whole);
+  const times = sent.track.map((fix) => fix.time_ms);
+
+  test("the ride was refused before: more fixes than the API takes", () => {
+    expect(MAX_SENT_FIXES).toBe(20_000);
+    expect(whole.track.length).toBe(fixes.length);
+    expect(whole.track.length).toBeGreaterThan(MAX_SENT_FIXES);
+  });
+
+  test("now it goes with as many fixes as the API takes, in time order", () => {
+    expect(sent.track).toHaveLength(MAX_SENT_FIXES);
+    expect(times).toEqual([...times].sort((a, b) => a - b));
+    expect(new Set(times).size).toBe(times.length);
+  });
+
+  test("the first fix and the last stay: the same key, the same end", () => {
+    expect(sent.track[0]).toEqual(whole.track[0]);
+    expect(sent.track[sent.track.length - 1]).toEqual(
+      whole.track[whole.track.length - 1],
+    );
+    expect(activityKey(fixes[0])).toBe(recorded.id);
+  });
+
+  test("the fix on each side of each pause stays, and the pauses go whole", () => {
+    expect(sent.pauses).toEqual(whole.pauses);
+    expect(sent.pauses).toEqual([
+      { from_ms: PAUSE_FROM, to_ms: PAUSE_TO, auto: false },
+      { from_ms: AUTO_FROM, to_ms: AUTO_TO, auto: true },
+    ]);
+    // The coffee stop: the fixes at its two ends.
+    expect(times).toContain(PAUSE_FROM);
+    expect(times).toContain(PAUSE_TO);
+    // The app's pause starts between two fixes: the one before, the one after.
+    expect(times).toContain(START + 20_000_000);
+    expect(times).toContain(START + 20_091_000);
+  });
+
+  test("the fixes kept are the recorded ones, with their heights", () => {
+    const recordedByTime = new Map(whole.track.map((fix) => [fix.time_ms, fix]));
+    for (const fix of sent.track) {
+      expect(fix).toBe(recordedByTime.get(fix.time_ms));
+    }
+    expect(sent.track[0].altitude_m).toBe(450);
+  });
+
+  test("they are spread over the whole ride, no long hole", () => {
+    let longest = 0;
+    for (let i = 1; i < times.length; i += 1) {
+      const inPause =
+        (times[i - 1] === PAUSE_FROM && times[i] === PAUSE_TO) ||
+        (times[i - 1] === START + 20_000_000 && times[i] === START + 20_091_000);
+      if (!inPause) {
+        longest = Math.max(longest, times[i] - times[i - 1]);
+      }
+    }
+    expect(longest).toBeLessThanOrEqual(3_000);
+  });
+
+  test("the rest of the run goes as it was", () => {
+    expect({ ...sent, track: whole.track }).toEqual(whole);
+  });
+
+  test("the same ride is thinned the same way each time", () => {
+    expect(sentRequest(whole)).toEqual(sent);
+  });
+
+  test("a run the API takes goes as it is, the same object", () => {
+    const short = recordedRun(RUN, STAR)?.request;
+    if (short === undefined) {
+      throw new Error("the example has a line");
+    }
+    expect(sentRequest(short)).toBe(short);
+  });
+
+  test("a run of exactly as many fixes as the API takes goes as it is", () => {
+    const exact = { ...whole, track: whole.track.slice(0, MAX_SENT_FIXES) };
+    expect(sentRequest(exact)).toBe(exact);
+  });
 });

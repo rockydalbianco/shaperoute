@@ -12,7 +12,7 @@ import { currentOwner } from "../account/currentOwner";
 import { t } from "../i18n";
 import { Chip } from "../match/MatchStart";
 import type { Track } from "../navigation/trackRecorder";
-import { runSpan } from "../match/runSpan";
+import { runSpan, useFirstFixKept } from "../match/runSpan";
 import { Tile } from "../screens/RunPanel";
 import {
   color,
@@ -92,6 +92,7 @@ export function useGolfUnderWay(
     saveGolfRound(fresh);
     setRound(fresh);
   }, []);
+  useFirstFixKept(track, round, update);
   return [round, update, start];
 }
 

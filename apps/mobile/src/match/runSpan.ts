@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+
 import { FREE_ROUTE } from "../navigation/freeRun";
 import type { Track } from "../navigation/trackRecorder";
 import { loadRun, wouldResume } from "../navigation/trackStore";
@@ -19,4 +21,28 @@ export function runSpan(track: Track, nowMs: number): [number | null, number | n
   return fixes.length === 0
     ? [null, null]
     : [fixes[0].timeMs, fixes[fixes.length - 1].timeMs];
+}
+
+/**
+ * Keeps on the match the time of its recording's first fix, once it comes
+ * (TASK-700): with a GPS that takes more than five minutes after the sheet
+ * (a sports hall), the end of the match still knows it as this recording's.
+ * Only on a match not ended and without one: a match kept before has none,
+ * and goes on as it did.
+ */
+export function useFirstFixKept<
+  M extends { endedMs: number | null; firstFixMs?: number },
+>(track: Track, match: M | null, update: (change: (match: M) => M) => void): void {
+  const firstMs = track.fixes[0]?.timeMs;
+  const missing =
+    match !== null && match.endedMs === null && match.firstFixMs === undefined;
+  useEffect(() => {
+    if (firstMs !== undefined && missing) {
+      update((before) =>
+        before.endedMs === null && before.firstFixMs === undefined
+          ? { ...before, firstFixMs: firstMs }
+          : before,
+      );
+    }
+  }, [firstMs, missing, update]);
 }

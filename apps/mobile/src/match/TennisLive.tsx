@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { t } from "../i18n";
 import type { Track } from "../navigation/trackRecorder";
-import { runSpan } from "./runSpan";
+import { runSpan, useFirstFixKept } from "./runSpan";
 import {
   color,
   fontSize,
@@ -93,6 +93,7 @@ export function useTennisUnderWay(
       return next;
     });
   }, []);
+  useFirstFixKept(track, match, update);
   return [match, update];
 }
 

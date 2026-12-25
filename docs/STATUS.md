@@ -164,7 +164,8 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 - **TASK-659 — La nota del volo** · precisazione di ADR-0388; parte 0
   chiusa il 2026-12-23 (quattro risposte, testi approvati): 280 caratteri
   a fine volo e in «My activities», ottava colonna del CSV; solo telefono,
-  per account, mai nel post. Prossimo: A; B dopo 645 B.
+  per account, mai nel post. A, B e la riga di `phoneOwners` in `main`
+  (#2455, #2466, #2481), spente. Prossimo: foto col 655 B, poi C.
   File: — · `tasks/TASK-659.md`
 - **TASK-600 — I piani a forme** · ADR-0466; 0, A, B, C in `main`, A sul
   server (passo 49). D (interruttore acceso + nota alla prima apertura) in

@@ -42,7 +42,7 @@ quattro comportamenti. Foto, accensione, OTA e build si chiedono uno per uno.
 | Parte | Cosa | Quando |
 |---|---|---|
 | 678 | Il diario resta fermo a ieri dopo mezzanotte: PR a sé, #2507 | fatta, nell'OTA 49 |
-| A1 | Il Diario nuovo, spento | in corso |
+| A1 | Il Diario nuovo, spento: PR #2521 | scritta, aspetta il merge |
 | A2 | «Aggiungi cibo» nuovo, stesso interruttore, spento | dopo A1 |
 | A3 | Foto dal simulatore → sì dell'utente → accensione → OTA | dopo A2 |
 | B | Porzioni di casa (uovo, fetta, cucchiaio) e «I miei pasti» | parte 0 sua |
@@ -98,6 +98,28 @@ Il Diario (A1):
 I punti 2 (senza obiettivo), 7, 11 e 12 non erano disegnati nella bozza:
 l'utente li ha approvati insieme ai testi il 2026-12-25.
 
+Scelte di A1 decise dall'agente su delega dell'utente:
+
+- Tazza, mela, goccia e «+» sono disegnate da noi sulla griglia di Lucide (24
+  unità, linea 2, estremi tondi), dai tracciati della bozza: quelle di Lucide
+  andavano scaricate. Posate, luna e bilancia sono di Lucide, già nel repo.
+- Accanto ai grammi resta la percentuale dell'energia, come nella card di
+  oggi: senza un obiettivo la barra da sola non direbbe di che cosa è.
+- Il «+» del peso c'è solo su oggi: una pesata è del giorno in cui si fa. La
+  seconda dello stesso giorno prende il posto della prima.
+- Toccando l'acqua si apre la card di oggi in un foglio: «−», la barra e il
+  bicchiere non stanno in un tasto. Da solo il peso è largo quanto la pagina
+  e tiene la sua linea.
+- «Aggiungi cibo» è agganciato in fondo alla pagina, come «Disegna percorso».
+- Dove le parole non ci stanno niente sta più affiancato: decide una misura
+  (`useRoomBeside` in `dayLook.ts`: i punti fissi della riga più le parole
+  per la grandezza del testo), non un modello di telefono. Oltre 1,3 volte
+  la grandezza normale del testo, sempre. Le parole misurate sono le più
+  lunghe delle cinque lingue («Consumate», «Gewicht», «Mittagessen»).
+- Gli anelli grandi sono di 144 punti (nella bozza 148): così «Consumate»
+  sta accanto anche su 320 punti. Lì gli anelli della settimana sono di 35
+  invece di 40, per non toccarsi.
+
 ## Dove finisce quello che c'è già
 
 | Oggi | Con A acceso |
@@ -148,7 +170,9 @@ Tutto il resto riusa parole già approvate e già tradotte.
   porta la prop facoltativa (`pageTabs`, nome previsto) in
   `screens/Segmented.tsx` e **la riga in `NutritionPage.tsx` la mette questo
   task** rifacendo la pagina: in A1, o nella PR dopo se la prop arriva più
-  tardi (accordo del 2026-12-23 con 666 e col Coordinatore).
+  tardi (accordo del 2026-12-23 con 666 e col Coordinatore). **Fatto in A1**:
+  l'utente ha detto «Sì, gialle» il 2026-12-25 (scelta 9 di 666); con
+  `BLACK_YELLOW_ON` spento non cambia niente.
 - Dalle foto si prende lo spunto, non l'aspetto: niente testi, icone o
   disposizione copiati. Le icone sono di Lucide, come nel resto dell'app.
 - `MeasurementsForm.tsx` e `MonthBodyBoxes` sono di 674 B (#2498).
@@ -164,12 +188,19 @@ Tutto il resto riusa parole già approvate e già tradotte.
   `docs/STATUS.md`.
 - **A1**, nuovi, coi loro test: `nutrition/nutritionLookOn.ts`,
   `nutrition/day/{DayPage,DayHero,WeekDays,DayTiles,MealsCard}.tsx`,
-  `nutrition/day/{mealAt,mealIcons}.ts`, le icone in `assets/ui/icons/`,
-  `nutrition/nutritionLookOff.test.tsx`. A turno: `nutrition/NutritionPage.tsx`
-  (la scelta fra le due pagine), `i18n/{it,de,fr,es}.ts`.
+  `nutrition/day/{AddButton,AddFoodDock,Chevron,WaterDaySheet,WeighInSheet}.tsx`,
+  `nutrition/day/{mealAt,mealIcons,dayLook,dayTarget}.ts`,
+  `nutrition/day/day.testing.ts`, le icone `plus`, `cup`, `apple`, `drop` in
+  `assets/ui/icons/`, `nutrition/nutritionLookOff.test.tsx`. A turno:
+  `nutrition/NutritionPage.tsx` (la scelta fra le due pagine). Nessun testo
+  nuovo, quindi niente i18n.
 - **A2**, nuovi, coi loro test: `nutrition/add/{AddFoodPage,FoodRow,GramsStep}.tsx`,
   `nutrition/add/{foodLists,lastPortions,addedNow}.ts`, le icone. A turno:
-  `i18n/{it,de,fr,es}.ts`.
+  `i18n/{it,de,fr,es}.ts`, e `nutrition/NutritionWindow.tsx` se il
+  Coordinatore è d'accordo: la finestra (aperta dal pannello degli sport e
+  dal profilo) eredita il posto della barra in basso, che lì non c'è, e con
+  la pagina nuova «Aggiungi cibo» starebbe troppo in alto. Una riga, legata
+  all'interruttore.
 - **Non si toccano**: `DiaryView.tsx` (l'ha cambiato 678), `AddFoodSheet.tsx`,
   `MealCard.tsx`, `EnergyRings.tsx`, `PlanView.tsx`, `RecipeSheet.tsx`.
 
@@ -201,8 +232,13 @@ L'elenco esatto di ogni PR va al Coordinatore prima del codice.
 
 ## Dove si riparte
 
-Parte 0 chiusa sul ramo `docs/TASK-694-part-0`, senza PR. A1 dal ramo
-`feat/TASK-694-a1-diary`, poi A2. Chi riprende legge «Come funziona la parte
+Parte 0 chiusa sul ramo `docs/TASK-694-part-0`, senza PR. A1 è la PR #2521
+(ramo `feat/TASK-694-a1-diary`), poi A2. Da provare sul telefono o al
+simulatore, perché qui non si vede: le parole che si rimpiccioliscono da
+sole («Petit-déjeuner» su 360 punti, «Carbohidratos» su 320) e i caratteri
+grandi. Per guardare la pagina senza simulatore: `out/TASK-694/` nel
+checkout principale (`tools/zzDump.test.tsx.txt` scrive gli alberi,
+`preview/toHtml.mjs` li disegna). Chi riprende legge «Come funziona la parte
 A», «Dove finisce quello che c'è già» e i paletti.
 
 ## Esito

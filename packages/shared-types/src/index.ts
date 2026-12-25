@@ -3768,6 +3768,7 @@ export * from "./gym.ts";
 export * from "./poolSwim.ts";
 export * from "./match.ts";
 export * from "./indoorMatch.ts";
+export * from "./indoorRun.ts";
 export * from "./matchPost.ts";
 export * from "./courtMatchPost.ts";
 export * from "./stretchSession.ts";

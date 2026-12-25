@@ -1911,6 +1911,50 @@ la cella non resta ferma. Test «una cella in cache non consuma budget».
 #2389 «pronta» 2230004b (2026-12-22): con questa la condizione qui sotto
 è soddisfatta nel codice; va sul server col passo 53 o 54.
 
+**C6 — etichette e scorecard del golf** (solo app, `GOLF_ON` spento). Le
+foto della C4 (2026-12-22, cinque schermate, chiaro e scuro) mostravano
+«Birdie o meglio» e «Doppi bogey o peggio» tagliati e, nella scorecard,
+due numeri per buca senza dire quali sono i colpi e quali i putt. Alla
+domanda se correggerlo in una piccola PR l'utente ha risposto «Sì,
+correggi» (2026-12-23). #2472 (3dee5811): «Colpi» e «Putt» sopra le due
+colonne; a fine giro e nella pagina «Giri» birdie, par e bogey su righe
+intere, che vanno a capo e non si tagliano. Nessun testo nuovo. File:
+`GolfEnd.tsx`, `GolfPage.tsx` e i test `GolfCards`, `GolfPages`. Resta:
+le foto delle due schermate al turno di simulatore, guardando anche i
+caratteri grandi e il tedesco. In `main` dal 2026-12-23 (79be0d5a).
+
+**C7 — il golf acceso solo nell'app di prova** (#2502, 1712f0af; ok del
+Coordinatore il 2026-12-23, dopo «vai avanti anche con il golf»
+dell'utente). `GOLF_ON = isPreview()`: sul canale `preview` il golf si
+sceglie, nelle build degli store non compare. File: `golfOn.ts`,
+`sport.ts`, `sport.test.ts`. Letto nel codice del server (ac106363, senza
+chiamarlo): `PUT/GET /me/golf-rounds`, `GET /golf-courses` e la migrazione
+0125 ci sono; una parola ignota dell'intestazione (`golf_badges`) è
+ignorata senza errori. Mancano i badge (G5) e il budget di Overpass (C5):
+passo 54. Se il server non risponde il giro resta sul telefono e riparte
+da solo (`golfOut.ts`; il 404 si ritenta dopo un'ora, fino a 30 giorni).
+
+**Prova del golf sul telefono** (app di prova, dopo l'aggiornamento che
+porta la C7). Il giro salvato è **vero**: resta fra le attività e sul
+profilo finché non lo si elimina.
+
+1. Scegli lo sport **Golf** e tocca «Registra il giro».
+2. Scegli 9 o 18 buche. Se sei vicino a un campo, compare il suo nome;
+   altrimenti c'è «Nessun campo trovato qui vicino» e si gioca lo stesso.
+3. Cammina qualche minuto. Segna colpi e putt su due o tre buche, cambia
+   buca e prova «Annulla».
+4. Ferma. Nella scorecard guarda i titoli «Colpi» e «Putt», correggi un
+   numero con + e −, poi salva.
+5. Apri «Oggi» e «Giri»: il giro c'è, coi colpi giusti.
+6. Se vuoi, ripeti senza rete: il giro parte quando la rete torna.
+7. Per cancellarlo: apri l'attività, tocca «…» e poi «Elimina corsa». Con
+   lei si cancella anche il giro di golf, e non si torna indietro.
+
+I badge del golf non si vedono ancora: arrivano col passo 54.
+
+**C8 — l'accensione per tutti**: PR in bozza dopo la C7. Si unisce solo
+dopo il passo 54, le foto, la prova qui sopra e il sì dell'utente.
+
 **Condizione per accendere `GOLF_ON`** (rilettura della #2319, S3): un
 tetto globale alle chiamate a Overpass per celle nuove, condiviso con i
 campetti (`pitches.py`), e una pausa globale di qualche minuto dopo un
@@ -2344,6 +2388,55 @@ N» sopra i tasti, il fairway ● / ○, «‹» e «›»; (3) l'accensione
 `WATCH_MATCH_ON` coi sei sport, poi OTA; (4) F3 Wear OS dopo la build
 Wear (TASK-527). #2203 (586 B2) tocca lo stesso `WorkoutManager.swift` e
 si riallinea su `main`.
+
+**2026-12-23, buco con la schermata di gioco (parte N)**: `play/PlayRun.tsx`
+usa `useMatchUnderWay`/`useBasketUnderWay`/`useTennisUnderWay` e le
+tavole direttamente, senza `MatchLive`/`BasketLive`/`TennisLive`, dove sta
+il gancio: con `COURT_PLAY_ON` (#2485) il polso non riceverebbe la scheda
+né i tocchi. Lista F1d al Coordinatore (tre righe `useWatch…` in
+`FootballRun`, `BasketRun`, `TennisRun` di `PlayRun.tsx` + un test nuovo),
+in attesa del via; va in `main` prima di accendere `WATCH_MATCH_ON`.
+F3 Wear OS si può fare senza la build Wear (`wear.yml` prova WearCore e
+compila l'app di debug; il telefono raggiunge il Wear con lo stesso
+`watchLink`): lista al Coordinatore, in attesa del via.
+
+**Rettifica (2026-12-23, dopo il via del Coordinatore)**: il buco non
+c'era. `PlayRun.tsx` chiama già `useWatchFootball`/`useWatchBasket`/
+`useWatchTennis` in `FootballRun`, `BasketRun`, `TennisRun` dal primo
+commit della parte N (05bd3d75); l'avevo letto su una copia vecchia. La F1d
+è quindi solo un test: PR **#2500** (`PlayRunWatch.test.tsx`), con la
+schermata nuova accesa e spenta, per calcio, calcetto, basket, tennis e
+padel il gancio dell'orologio è montato una volta sola, mai due.
+F3 Wear OS = PR **#2505** in bozza (solo `targets/wear/**`, spenta con
+`WEAR_MATCH_ON = false`): messaggi della partita in WearCore sul file
+condiviso `match-messages.json` (non cambiato), `MatchPad.kt`,
+`MatchWords.kt`, i tocchi nel file dell'allenamento, `MatchPage.kt` dopo i
+comandi; nessun testo nuovo (le parole sono quelle già tradotte dell'Apple
+Watch). Compila `wear.yml`, niente Gradle sul Mac.
+
+**Prova al polso** (per l'utente, con la build nativa, la F1d in `main` e
+`WATCH_MATCH_ON` acceso solo nell'app di prova):
+
+1. *Calcio*: sul telefono «Calcio», squadre, fischio del primo tempo.
+   Sull'orologio apri l'allenamento: prima pagina con punteggio, «1st
+   half» e i quattro tasti. «Goal»: vibra e mostra «Goal 3'» per un
+   secondo; sul telefono il gol c'è col minuto giusto. «Undo»: sparisce
+   su tutti e due. Intervallo dal telefono: l'orologio lo mostra.
+2. *Basket*: in un quarto «2 points» e «3 points» dal polso; il telefono
+   sale di 5.
+3. *Tennis o padel*: dal polso «Us», «Them», «Ace»; game uguali sui due.
+   Chiudi un set 6-x: il set dopo comincia su tutti e due.
+4. *Golf* (solo con `GOLF_ON` nell'app di prova): giro avviato sul
+   telefono; dal polso «Stroke» due volte, «Putt», «›»: il telefono è alla
+   buca 2 con 3 colpi alla 1; sopra i tasti «Hole 2»; fairway ● / ○.
+5. *Telefono lontano*: telefono in un'altra stanza, due «Goal» dal polso,
+   torna vicino: arrivano col loro minuto, una volta sola.
+6. *Solo orologio*: «Calcio» avviato solo dall'orologio, due «Goal», fine;
+   sul telefono la fine partita ha 2 gol, squadre vuote, risultato da
+   scrivere.
+
+Esito da scrivere qui; poi l'accensione col sì dell'utente via
+Coordinatore.
 
 **Le risposte dell'utente** (2026-12-16, una domanda per volta):
 
@@ -2785,17 +2878,26 @@ docs/API.md                                            (la rotta)
       per un campo sotto la misura minima.
 - [ ] Solo con l'account; limite di richieste come `/pitches`.
 
-**I3 — app** (`feat/TASK-552-i3-pitch-draw-app`), dopo I2; lista precisa al
-Coordinatore quando ci si arriva (oggi a occhio):
+**I3 — app** (`feat/TASK-552-i3-pitch-draw-app` da main), **dopo il passo
+54 sul server** (porta I2), in una sessione nuova al «turno tuo» del
+Coordinatore. Lista approvata in linea di massima dal Coordinatore il
+2026-12-23 (i turni sono nelle sue note):
 
 ```
 apps/mobile/src/pitchDraw/pitchDrawOn.ts               (nuovo: PITCH_DRAW_ON = false)
-apps/mobile/src/pitchDraw/PitchDrawScreen.tsx          (nuovo: il campo, la scelta della forma, l'anteprima)
-apps/mobile/src/pitchDraw/pitchDrawRoute.ts            (nuovo: dalla risposta a un percorso da correre)
+apps/mobile/src/pitchDraw/PitchDrawScreen.tsx          (nuovo: il campo, la scelta forma/numero/parola, l'anteprima coi metri, «Start»)
+apps/mobile/src/pitchDraw/pitchDrawRoute.ts            (nuovo: dalla risposta a un percorso da correre, salvato come corsa)
 apps/mobile/src/api/pitchShape.ts                      (nuovo)
 apps/mobile/src/pitchDraw/*.test.ts(x)                 (nuovi)
-+ il punto d'ingresso della scelta I-4 (a turno) e i testi (i18n, a turno)
+apps/mobile/src/match/MatchesPage.tsx                  (il pulsante «Draw on the pitch», solo con PITCH_DRAW_ON; a turno)
+apps/mobile/src/api/fixtureContract.test.ts            (la fixture pitch-shape.json; a turno)
+i18n                                                   (a turno)
++ la registrazione della schermata nel navigatore (da precisare leggendo main all'avvio)
 ```
+
+Ordine: **prima del codice** i testi inglesi all'utente con de/es/fr/it in
+chiaro (cinque colonne nella domanda); poi la lista precisa al
+Coordinatore; poi il codice coi turni.
 
 - [ ] Dopo il campo (OSM o due tocchi) la scelta della forma, l'anteprima
       sul campo coi metri, «Start».
@@ -2815,9 +2917,14 @@ apps/mobile/src/pitchDraw/*.test.ts(x)                 (nuovi)
   `out/TASK-552-I/digits_sheet.py` (W = 0,6; GAP = 0,35).
 - Dove si riparte: da questa sezione e da `out/TASK-552-I/RISULTATI.md`;
   la sessione del banco è chiusa il 2026-12-17.
-- I1 **in main** (#2393, 64a502bc, 2026-12-21). I2: lista mandata al
-  Coordinatore il 2026-12-22, si parte al suo via (ramo
-  `feat/TASK-552-i2-pitch-shape-api` da main); poi I3; la prova sul telefono;
+- I1 **in main** (#2393, 64a502bc, 2026-12-21). I2 = **PR #2411** (testa
+  0e87ea04, 2026-12-22): POST /pitch-shape, 422 `shape_not_drawable` (non
+  `pitch_too_small`: niente schemas.py), tetto 2 s → 503; fixture anche
+  `pitch-shape-request.json`. A CI verde vale «pronta»; revisione
+  indipendente del Coordinatore prima del merge; sul server col passo 54
+  o 55. **Aggiornamento 2026-12-23**: I2 in main (#2411 c8700522) con la
+  correzione I2b (#2446 913343bd, 503 per un errore del motore); il passo
+  54 (bozza) le porta sul server. Poi I3 (sopra); la prova sul telefono;
   l'accensione col sì dell'utente.
 
 ### Il campo piccolo: basket, tennis e padel (J, 2026-12-17)
@@ -3091,6 +3198,10 @@ J**: J1, J2, J3 e la riga privacy sono in main e accesi. Restano l'OTA che
 porta J2 e J3 sui telefoni e la prova sul telefono (basket e tennis
 all'aperto, un campo che OpenStreetMap non ha).
 
+**OTA 49 pubblicato** (2026-12-25, da d62ca915): J2 e J3 sono sui telefoni,
+le mappe di calore dei campi piccoli accese per tutti. **Resta solo la prova
+di Luca sul telefono.**
+
 **Cosa resta dopo**: l'accensione dei sei sport (`MATCHES_ON`,
 `COURT_MATCHES_ON`) dopo il passo del server con la migrazione (sì
 dell'utente), la riga privacy per `/courts` (come quella della B5),
@@ -3176,6 +3287,52 @@ stimati al chiuso fino alla 1.3.0?» l'utente ha risposto, a voce:
 la distanza è accesa già con l'OTA 49 sulla 1.2.2: i km stimati restano,
 come nella scelta «Accesa da subito». La frase di Salute che la spiega c'è
 solo dalla 1.3.0 (B6b). La PR che la spegneva (#2442) è chiusa.
+
+## Parte N — la schermata di gioco (2026-12-23)
+
+Parole dell'utente dopo la prova: «tennis da rivedere i punti si segnano a 15
+30 45...», poi «la registrazione è più per la corsa bisogna farla per il
+tennis paddle», e per calcio, calcetto e basket «No, anche quelli».
+
+- **Punti (tennis e padel)**: un tocco un punto, 15, 30, 40, game; sul 40 pari
+  i vantaggi, uguali per i due sport (scelta «Vantaggi»); tie-break a 7 con due
+  di scarto; «Undo» punto per punto. I punti restano sul telefono, al server
+  vanno set e game; il game a metà non conta. Testi «Advantage» e «Tie-break»
+  approvati in cinque lingue.
+- **Schermata**: una famiglia sola per i cinque sport, senza passo, km e mappa
+  mentre si gioca. Un bozzetto e una domanda per sport, poi N1 (impalcatura,
+  tennis e padel), N2 (calcio e calcetto), N3 (basket). L'OTA 49 aspetta.
+- **Approvazioni dell'utente (2026-12-23)**: i bozzetti dei cinque sport
+  (tennis e padel alla seconda versione, dopo «bello si fallo più elegante»);
+  i testi «My goal», «Mine» e «End quarter» in cinque lingue; le foto dal
+  simulatore di tennis e padel e poi di calcio, calcetto e basket («Sì, vanno
+  bene»). Prova sul telefono superata, con l'app di prova da 1641344b:
+  «Provati, accendi», detto nella sessione del Coordinatore.
+- **PR**: punti #2469 e N1 #2476 in main; N2 #2480 e N3 #2483 in main;
+  accensione (`COURT_PLAY_ON`) #2485 in main dopo quel sì. I passi della prova: `out/task-552-n/prova-telefono.md`.
+- **Punteggio dal vivo** (`match/play/liveScore.ts`): i punti toccati restano
+  sul telefono e riempiono il risultato alla fine, che si può correggere. Il
+  mio gol o canestro alza «Noi» una volta sola. Al server va quello di prima.
+- **«Undo»** torna indietro un passo alla volta, fischi compresi: un tempo o un
+  quarto chiuso per sbaglio riparte, col tempo passato contato dentro.
+- **Prima del fischio e negli intervalli** gol, punti, falli e cartellini sono
+  spenti e il tasto per ripartire è l'unico giallo pieno. Quello che manca si
+  aggiunge alla ripresa o nella pagina finale.
+- Il basket ha quattro quarti, senza supplementari: «End quarter» non porta il
+  numero, così la frase regge in tutte le lingue.
+- Schermi bassi: nel basket +1, +2 e +3 vanno in fila e il punteggio resta
+  grande finché c'è posto. A 320 punti coi caratteri molto grandi la fila in
+  basso va fatta scorrere.
+- Basket in parità dopo il 4° quarto: i punti restano aperti fino a Stop, e
+  un supplementare conta nel 4° quarto; il pareggio si può tenere.
+- **OTA 49** pubblicato il 2026-12-25 (03:45Z, da d62ca915): le schermate dei
+  cinque sport sono accese per tutti.
+- **Resta**: il controllo dei set sul telefono dell'utente (padel fermato sul
+  6-4 2-1 → «1–0 · Vinta»; 6-4 3-6 2-1 → «1–1 · Pareggio», salvati senza
+  errori).
+- **Orologio**: il suo tasto dà ancora un game intero. Prima di accendere
+  `WATCH_MATCH_ON` va deciso se al polso si segna punto per punto; la 1.3.0
+  esce con quello spento.
 
 ## Criteri di accettazione
 

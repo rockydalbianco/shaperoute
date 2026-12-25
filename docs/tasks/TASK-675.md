@@ -1,10 +1,11 @@
 # TASK-675 — Un bottone spento deve sembrare spento
 
-**Stato**: In corso · codice scritto e provato in locale il 2026-12-23,
-non ancora spinto: aspetta #2420 in `main` per `GroupRunForm.tsx`, poi le
-foto e il sì dell'utente
-**Branch**: `fix/TASK-675-disabled-tap-look` (una sola PR) · questo file su
-`docs/TASK-675`, senza PR (lotto del Coordinatore)
+**Stato**: Done · #2465 (`712dc0e2`) e #2482 (`ad388491`) in `main` il
+2026-12-23, foto dei bottoni approvate dall'utente («Sì, va bene»). **Fuori con
+l'OTA 49**, pubblicato dal Coordinatore il 2026-12-25 da `d62ca915`, che
+contiene tutt'e due. Un bottone spento ora si vede spento in tutta l'app.
+**Branch**: `fix/TASK-675-disabled-tap-look`, `fix/TASK-675-health-row-reason` ·
+questo file su `docs/TASK-675-close`, senza PR (lotto del Coordinatore)
 **ADR**: nessuna (Coordinatore, 2026-12-23) · **Dimensione**: S ·
 **Migrazione, server, motore, nativo, testi, privacy**: niente
 
@@ -181,7 +182,37 @@ approvato (Coordinatore, 2026-12-23), ma quel file è nella bozza #2341
 
 - [x] `Tap` tiene l'opacità del chiamante, a riposo e premuto
 - [x] Prove deterministiche verdi in locale
-- [ ] Niente doppie attenuazioni (manca `GroupRunForm.tsx`, dopo #2420)
-- [ ] Pressione nativa e frecce provate al simulatore
-- [ ] Foto prima/dopo approvate dall'utente
-- [ ] CI verde
+- [x] Niente doppie attenuazioni (`GroupRunForm.tsx` sistemato dopo #2420)
+- [x] Pressione nativa e frecce provate al simulatore
+- [x] Foto prima/dopo approvate dall'utente
+- [x] CI verde
+
+## Esito al simulatore (2026-12-23, iPhone 17, Expo Go)
+
+- Un bottone che si spegne col suo stesso tocco resta attenuato e si riaccende
+  pieno; la «›» di `DayCalendar` sparisce all'ultimo mese e la «‹» torna.
+- Un'opacità animata continua a muoversi dopo la pressione, senza errori.
+- La freccia nascosta di `DayCalendar` non era nell'albero di accessibilità
+  neanche prima: niente da correggere per VoiceOver.
+- «Riduci movimento» provato solo in jest.
+- Censimento rifatto su main 9f4ab8a3: due `Tap` attenuati in più
+  (`air/LogbookBeforeSheet`, `imports/AddPastActivity`), entrambi solo da
+  spenti; nessuna doppia attenuazione nuova.
+- Foto in `out/TASK-675/foto/` del checkout principale.
+
+## La riga di Salute senza percorso (scelta dell'utente, 2026-12-23)
+
+Alla domanda «tengo leggibile la frase che spiega perché è spenta?» l'utente
+ha risposto **«Sì, leggibile»**. In `imports/HealthWorkoutList.tsx` si attenuano
+il titolo e i dati dell'allenamento, non la frase «No route in Apple Health».
+La riga resta `disabled` e VoiceOver ne legge ancora tutte le parole. Fatta in
+#2482 (ramo `fix/TASK-675-health-row-reason`, solo quel file e la sua prova), su
+indicazione del Coordinatore, perché la bozza #2341 (TASK-621 B) non entra prima
+dell'OTA 49: chi la riprende unisce main e tiene questa scelta.
+
+## Resta
+
+- Una foto di controllo della riga di Salute (#2482), non ancora fatta: al
+  prossimo turno di simulatore o dal telefono con l'OTA 49 (non blocca).
+- I sette commenti falsi su `Tap` e quello di `PillButton.tsx`: pulizia
+  senza effetto visibile, quando un task tocca quei file.

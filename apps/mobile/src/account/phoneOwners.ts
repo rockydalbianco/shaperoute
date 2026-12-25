@@ -9,7 +9,9 @@ import { forgetAllSleepOf } from "../activities/sleepOut";
 import { BODY_FILE } from "../body/bodyProfile";
 import { HEART_FILE } from "../body/heartZones";
 import { BODY_MEASUREMENTS_FILE } from "../body/measurements";
+import { MEASURE_MONTH_FILE } from "../body/measureReminder";
 import { WEIGH_INS_FILE } from "../body/weighIns";
+import { forgetCycleOf } from "../cycle/cycleData";
 import { forgetMapPictures } from "../feed/mapPictureFiles";
 import { forgetSavedFeedOf } from "../feed/savedFeed";
 import { EXERCISE_SETUP_FILE } from "../gym/exerciseSetup";
@@ -26,6 +28,7 @@ import { INDOOR_MATCH_FILE } from "../match/indoorMatchStore";
 import { COURT_INDOOR_OUTBOX_FILE } from "../match/courtIndoorOut";
 import { COURT_INDOOR_FILE } from "../match/courtIndoorStore";
 import { INDOOR_OUTBOX_FILE } from "../match/indoorOutbox";
+import { LINEUP_FILE } from "../match/lineup/lineupStore";
 import { forgetMatchesOf } from "../match/matchOut";
 import { forgetNamesOf } from "../match/matchNames";
 import { forgetMatchOf } from "../match/matchStore";
@@ -34,6 +37,7 @@ import { forgetTennisMatchOf } from "../match/tennisStore";
 import { forgetRunsOf } from "../navigation/trackStore";
 import { SHOPPING_TICKS_FILE } from "../nutrition/shoppingTicks";
 import { forgetRecipesOf } from "../nutrition/userRecipes/forgetRecipesOf";
+import { PILATES_EQUIPMENT_FILE } from "../pilates/equipment";
 import { forgetPoolOf } from "../pool/poolOutbox";
 import { forgetPoolSwimOf } from "../pool/poolStore";
 import { PREVENTION_DONE_FILE } from "../prevention/lastDone";
@@ -176,10 +180,20 @@ export function forgetPhoneDataOf(owner: number): void {
     PREVENTION_DONE_FILE,
     // The goal for the year it wrote in its logbook (TASK-655).
     LOGBOOK_GOAL_FILE,
+    // Its monthly reminder of the measurements, on or off, and its last
+    // «Not now» (TASK-674).
+    MEASURE_MONTH_FILE,
+    // The lineups it drew, with the nicknames it wrote (TASK-579 part A1).
+    LINEUP_FILE,
+    // The pilates tools it has (TASK-676).
+    PILATES_EQUIPMENT_FILE,
   ]) {
     forgetOwnedFile(name, owner);
     forgetOwnedFile(`${name}${COPY_SUFFIX}`, owner);
   }
+  // What «My cycle» kept for it (TASK-673 part A1): files in a folder of
+  // their own, deleted by their own module, which looks again on the disk.
+  forgetCycleOf(owner);
   // What it left under way (part B): its runs, its workout, its swim and
   // the workouts of its watch, set aside or not.
   forgetRunsOf(owner);

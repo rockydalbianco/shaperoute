@@ -8,6 +8,7 @@ import {
   type NativeSyntheticEvent,
   Pressable,
   ScrollView,
+  StatusBar,
   StyleSheet,
   Text,
   useWindowDimensions,
@@ -188,6 +189,9 @@ function Pages({
 
   return (
     <>
+      {/* A photo lies on the dark: the clock is light over it, whatever the
+          app's tone. Off a photo, and once closed, the app's own is back. */}
+      {photo !== null && <StatusBar barStyle="light-content" animated />}
       <View style={styles.screen} testID="post-viewer">
         <ScrollView
           ref={pager}

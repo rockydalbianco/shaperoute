@@ -3888,6 +3888,15 @@ con le sue serie. Token richiesto; tipi in `shared-types/src/gym.ts`
   stesso account cominciati prima (anche quelli salvati dopo); prima il
   livello più alto; `[]` senza. Con gli esercizi: nascosti loro, nascosti
   anche i livelli.
+- **Da Apple Salute, senza esercizi** (TASK-672 parte S, ADR-0489):
+  `"source": "file"` nella richiesta, per un allenamento che un'altra app o
+  un orologio ha scritto in Apple Salute (esempio
+  `fixtures/gym-session-health.json`). Nessuna serie, nessuna pausa, `rests`
+  e `rest_s` a zero, niente `plan` né `stretch` (altrimenti `422`); il
+  battito sì; la fine non oltre adesso più 5 minuti (`422` «A workout of
+  another app ends before now.»): è già finito quando si aggiunge. Resta
+  fuori da livelli e classifica come ogni importata, e l'app scrive
+  «Imported».
 - **Scritto a mano** (TASK-484, ADR-0395): `"source": "manual"` nella
   richiesta, per un allenamento già fatto scritto dal «+» del Feed
   (esempio `fixtures/gym-session-manual.json`). Vuole almeno una serie,
@@ -4084,6 +4093,13 @@ con la vasca e le vasche. Token richiesto; tipi in
 - Nessun punteggio di forma, nessun record di corsa, nessun luogo, niente
   Strava (una corsa senza traccia non si manda). Test in
   `test_pool_swims.py`.
+- **Da Apple Salute** (TASK-672 parte S, ADR-0489): `"source": "file"`
+  nella richiesta (esempio `fixtures/pool-swim-health.json`) per un nuoto
+  che un'altra app o un orologio ha scritto in Apple Salute; senza `source`
+  è `muw`. Nessuna pausa, fine non oltre adesso più 5 minuti (`422`).
+  Vasca e vasche restano obbligatorie: la vasca è
+  quella di Salute o quella scritta nel modulo, le vasche i metri diviso la
+  vasca. Si salva come importata: `source` `file` sulla corsa.
 - **Il battito** (TASK-409 parte B1, ADR-0334 precisazione D): il `PUT` può
   portare `heart_avg_bpm` e `heart_max_bpm` (tutti e due o nessuno, da 30 a
   230, il medio non sopra il massimo, se no `422`) e `heart_shown` («Show
@@ -4300,6 +4316,43 @@ corsa di golf (col giro o `null`), i totali e `bests`: miglior giro e
 media sul par dei soli giri finiti, da 18 buche se ce n'è uno, altrimenti
 da 9. `404` per una corsa che non c'è, di un altro o di un altro sport.
 
+### Indoor run (TASK-672 parte S2, ADR-0489)
+
+Una corsa, una camminata o un giro in bici **al chiuso** (tapis roulant,
+rulli) che un'altra app o un orologio ha scritto in Apple Salute senza
+percorso: una corsa del suo sport **senza traccia**, sempre importata
+(`source` `file`). `PUT /me/activities/{key}` non cambia: fa una corsa dalla
+sua traccia, e questa non ne ha.
+
+| Rotta | Cosa fa | Risposte |
+|---|---|---|
+| `PUT /me/indoor-runs/{key}` | salva l'allenamento: sport, inizio, fine, metri, battito | `201` `IndoorRun` la prima volta, poi `200` com'era; `409` se la chiave è di un'altra corsa |
+| `GET /me/indoor-runs/{key}` | l'allenamento del suo proprietario | `200` `IndoorRun`, o `404` |
+
+- **Il corpo** (`fixtures/indoor-run.json`): `activity` (`running`,
+  `walking`, `cycling`), `started_at`, `ended_at`, `distance_m` facoltativa
+  (0 se Salute non ha metri: l'app mostra solo il tempo), `heart_avg_bpm` e
+  `heart_max_bpm` (tutti e due o nessuno, da 30 a 230, il medio non sopra
+  il massimo), `heart_shown` (`true` se manca). Nessun `source`: è sempre
+  `file`.
+- **Limiti** (`422`): da un secondo a un giorno, al più 1000 km; velocità media al più 8
+  m/s la corsa, 5 la camminata, 22 la bici («Faster than anyone indoors:
+  check the distance.»); inizio dal 2020; fine non oltre adesso più 5
+  minuti («A workout of another app ends before now.»).
+- **La chiave** è l'UUID dell'allenamento in Salute, senza trattini: lo
+  stesso allenamento è una sola attività. La chiave di una corsa già
+  tenuta (registrata con MuW o importata da file) risponde `409` e quella
+  corsa resta com'era.
+- **Solo a chi la sa leggere**: `X-MuW-Reads` deve dire lo sport,
+  `trackless` **e** `indoor_run`. Le app di prima, che dicono `trackless`,
+  non la ricevono: niente in «My activities», nel Feed, nei profili, `404`
+  sul disegno.
+- **Pubblicata come ogni corsa**, senza linea, e resta del suo sport:
+  un'altra `activity` nel disegno è `422`.
+- Fuori da gioco, record, badge, concorsi e forme di gruppo come ogni
+  importata; nessun meteo, nessun luogo, niente Strava. Conta in
+  calendario, totali del profilo, attrezzatura e giorni del piano.
+
 ### Stretching (TASK-475, ADR-0386)
 
 Una sessione di stretching: una corsa dell'attività `stretching` **senza
@@ -4319,6 +4372,18 @@ traccia**, come la palestra, con la routine fatta. Token richiesto; tipi in
   della routine sul telefono (`morning`, `afterRun`, `afterGym`, TASK-466
   B: lettere, cifre e `_`, al più 40); `minutes` da 1 a 60 (oggi 3, 5 o
   10); `exercises` da 0 a 100, quelli fatti, «Skip» esclusi. Distanza 0.
+- **Da Apple Salute** (TASK-672 parte S, ADR-0489): `"source": "file"`
+  nella richiesta (esempio `fixtures/stretch-session-health.json`) per una
+  sessione di yoga o stretching che un'altra app o un orologio ha scritto in
+  Apple Salute; senza `source` è `muw`. Allora `routine` è `appleHealth`,
+  `exercises` 0, nessuna pausa, `minutes` la durata al minuto (al più 60),
+  fine non oltre adesso più 5 minuti; il resto è `422`.
+  Solo con `file` il `PUT` può portare `heart_avg_bpm` e `heart_max_bpm`
+  (tutti e due o nessuno, da 30 a 230, il medio non sopra il massimo) e
+  `heart_shown` (`true` se manca): si tengono sulla corsa (`runs.heart_*`),
+  il proprietario li riceve sempre in `StretchSession`, gli altri in `GET
+  /drawings/{id}/stretch` solo con «Show heart rate» acceso. Una sessione
+  guidata da MuW non porta battito né la routine `appleHealth` (`422`).
 - **Pubblicata come ogni corsa**, con `PUT /me/activities/{key}/drawing`:
   senza linea (`track: []`). Un'attività con traccia è `422`, come per la
   palestra.
@@ -4770,10 +4835,11 @@ la pagina dei contatti.
   «Sto bene» (`still`; un telefono che tace è fermo anche lui); push
   `safety_check` al proprietario. `asking` → `alerted` 5 minuti dopo: un
   token nuovo di 128 bit, tenuto solo come SHA-256, per il link dei
-  contatti `https://getmuw.app/live/#c.<token>`; la live resta aperta 24
-  ore dopo l'avviso; i contatti di MuW la possono aprire nell'app
+  contatti `https://getmuw.app/live/#c.<token>`; i contatti avvisati la
+  vedono 24 ore dopo l'avviso (solo loro, vedi sotto); i contatti di MuW la possono aprire nell'app
   (`live_share_recipients`), la ricevono in chat dove la conversazione è
-  aperta e hanno la push `safety_alert`; agli indirizzi email scrive la
+  aperta (non se la live è già scaduta: la chat si salta e si segna fatta)
+  e hanno la push `safety_alert`; agli indirizzi email scrive la
   parte A2. Ogni pezzo dell'avviso si segna quando è partito davvero: la
   chat (`alert_chat_at`, solo se scritta), la push di ciascuno
   (`told_at`, solo se Expo ha risposto: `Pusher.deliver`), la lettera
@@ -4784,18 +4850,49 @@ la pagina dei contatti.
   chat, e di nuovo prima della push di ciascuno e prima della lettera, il
   check-in si rilegge con la live bloccata: se nel frattempo è arrivato
   «Sto bene» o «Sono arrivato», la live si toglie di nuovo a chi l'aveva
-  avuta per l'avviso e non parte più niente; a live finita non parte più
-  niente e il giro dopo chiude il link. Il token del link viaggia solo
+  avuta per l'avviso e non parte più niente; a live fermata o finita dal
+  proprietario non parte più niente e il giro dopo chiude il link. Il token del link viaggia solo
   nella lettera: finché la lettera non è partita ogni tentativo ne fa uno
   nuovo (nessuno ha il vecchio), dopo resta lo stesso e il link della
   lettera continua a valere. Prima dell'avviso la live si rilegge bloccata: a
-  live finita nel frattempo, nessun avviso. Una live finita, fermata o
+  live finita nel frattempo, nessun avviso (una live scaduta con l'ora
+  passata avvisa comunque). Prima dell'avviso, una live finita, fermata o
   scaduta chiude il controllo. Un controllo avvisato non si riarma mai
   sulla stessa live (`409`).
+- **Le 24 ore sono solo dei contatti** (parte A3b, risposta 6 del
+  2026-12-12): l'avviso non sposta la fine della live (`expires_at`). Per
+  il link pubblico, i follower, la mappa Live e chi l'ha avuta in chat la
+  live finisce quando sarebbe finita. Il link dei contatti e i contatti
+  MuW avvisati (`told_at`, ancora contatti che hanno accettato) la vedono
+  fino a 24 ore dall'avviso, anche oltre `expires_at`, finché il link è
+  aperto. Il telefono continua a mandare punti fino ad allora (scelta
+  dell'utente del 2026-12-22): `POST …/updates` risponde `live` invece di
+  `410` e i punti nuovi li vedono solo loro; oltre il massimo dei punti
+  vanno via i più vecchi (prima della fine, come sempre, quelli nuovi: il
+  primo nasconde la partenza nella mappa Live). La scheda in chat non ha più distanza, durata
+  né `updated_at` a live fermata o scaduta. La pulizia tiene i punti
+  fino ad allora e li toglie alla fine della finestra o alla chiusura del
+  link. A live finita o fermata la finestra non vale più, anche prima del
+  giro. Il giro chiude un controllo avvisato quando la live è fermata o
+  finita dal proprietario o dopo le 24 ore, non alla sola scadenza. Una
+  nuova live dello stesso account ferma anche quella tenuta per i
+  contatti.
+- **15 minuti per l'avviso** (seconda rilettura di #2398, scelta
+  dell'utente del 2026-12-23): con il controllo ancora in attesa
+  (`armed`, `asking`) la live resta viva 15 minuti dopo `expires_at` solo
+  per il telefono (`POST …/updates` risponde `live`) e per la pulizia, che
+  tiene i punti: l'avviso che parte subito dopo la scadenza ha una
+  posizione da mostrare. Nessuno la vede, per tutti è scaduta; senza
+  avviso i punti vanno via dopo i 15 minuti. La frase della privacy si
+  aggiunge alla parte D. «Sto bene» prima dell'avviso con la live già
+  scaduta chiude il controllo (`ended`): niente nuova domanda né avviso, e
+  i punti tenuti si cancellano subito. Un'attività finita nei 15 minuti
+  chiude il controllo senza domanda. «… sta bene» va solo a chi l'avviso
+  ha raggiunto (la push o la chat).
 - **Il link dei contatti si chiude** con «Sto bene», con «Sono arrivato»
-  dopo un avviso o alla fine della live: la live torna a scadere quando
-  sarebbe scaduta senza l'avviso (`share_expires_at`), e chi l'aveva avuta
-  solo per l'avviso (`recipient_added`) la perde.
+  dopo un avviso, con la live fermata o finita, o 24 ore dopo l'avviso: la
+  finestra dei contatti finisce, e chi aveva avuto la live solo per
+  l'avviso (`recipient_added`) la perde.
 - **«Sto bene»**: dopo la domanda, `late` dà 30 minuti da adesso e `still`
   riparte a contare da adesso; prima, `extend_min` sposta l'ora; dopo
   l'avviso, `ok` e ai contatti la push `safety_ok`. «Sono arrivato» dopo
@@ -6978,6 +7075,16 @@ arriva all'altro come messaggio. Il codice in `outing_invites.py`, tipi in
   conversazione non è più `open`. La fila del Feed gliela mostra ovunque
   sia. Un blocco la nasconde e **cancella l'invito**: sbloccare non lo
   rimette, nemmeno uno scritto mentre il blocco partiva. I passaggi in auto restano dei membri di un gruppo (`403`).
+- **«Not going»** (`DELETE /group-runs/{id}/going`) di chi è invitato
+  toglie l'uscita **dalla sua fila del Feed** (scelta 27), anche se segue
+  chi invita. Continua a vederla: scheda in chat, dettaglio e profilo non
+  cambiano, e «I'm going» (`PUT`) la rimette. Il dettaglio dice a lui solo
+  `my_invite`: `waiting` finché non risponde, `not_going` dopo il no,
+  `null` se va e per chiunque altro (tipo `GroupOutingDetailWithInvite`).
+  Chi organizza non è avvisato, e la stessa richiesta di chi non è
+  invitato fa quello che faceva. Lo stesso invito rimandato resta
+  declinato; un'uscita nuova si vede. Test in
+  `test_group_run_invite_declined.py`.
 - **Lo stesso invito mandato due volte** (stessa persona, sport, ora,
   ritrovo e testi, non annullato) risponde l'uscita che c'è: nessuna
   seconda uscita, nessun secondo messaggio, nessuna seconda push.
@@ -7030,14 +7137,16 @@ del gruppo arrivano con la parte C.
 | `PUT /groups/{id}/photo` | l'admin mette la foto (`{ "image": "…" }`, come `PUT /me/photo`) | `200` `GroupDetail` |
 | `DELETE /groups/{id}/photo` | l'admin la toglie | `204` |
 | `GET /groups/{id}/photo?v=…` | la foto quadrata piccola in JPEG, a chi vede il gruppo (TASK-543) | `200` `image/jpeg`, `404` |
-| `PUT /groups/{id}/membership` | «Join» | `200` `GroupJoin` |
+| `PUT /groups/{id}/membership` | «Join»; il corpo facoltativo `GroupJoinRequest` porta la risposta alla domanda (TASK-656) | `200` `GroupJoin` |
+| `GET /groups/{id}/join-question` | la domanda per chi chiede di entrare (TASK-656) | `200` `GroupJoinQuestion` |
+| `PUT /groups/{id}/join-question` | l'admin la scrive o la toglie (`{ "question": null }`) | `200` `GroupJoinQuestion` |
 | `DELETE /groups/{id}/membership` | esce; ritira la richiesta; rifiuta l'invito | `204` |
 | `PUT /groups/{id}/mute`, `DELETE …/mute` | «Mute» del membro, e il contrario | `204` |
 | `GET /groups/{id}/members?limit=20&cursor=…` | i membri, solo per i membri | `200` `GroupMembersPage` |
 | `GET /groups/{id}/activity?limit=20&cursor=…` | «Recent activity», solo per i membri | `200` `FeedPage` |
 | `DELETE /groups/{id}/members/{public_id}` | admin o co-admin tolgono un membro | `204` |
 | `PUT /groups/{id}/members/{public_id}/role` | l'admin dà o toglie il co-admin, o passa il suo ruolo | `204` |
-| `GET /groups/{id}/requests?limit=20&cursor=…` | chi ha chiesto di entrare, il primo per primo | `200` `PeoplePage` |
+| `GET /groups/{id}/requests?limit=20&cursor=…` | chi ha chiesto di entrare, il primo per primo, con la risposta | `200` `GroupAskersPage` |
 | `PUT /groups/{id}/requests/{public_id}` | accetta la richiesta | `204` |
 | `DELETE /groups/{id}/requests/{public_id}` | la rifiuta, senza avvisare | `204` |
 | `PUT /groups/{id}/invites/{public_id}` | invita | `204` |
@@ -7080,6 +7189,30 @@ del gruppo arrivano con la parte C.
   richiesta (`me: requested`) e admin e co-admin ricevono
   `group_join_request`, una volta. Due volte è una. **Al più 300 membri**
   («A group has 300 members at most.»).
+- **La domanda per entrare** (TASK-656, ADR-0490, `group_join_question.py`):
+  l'admin la scrive con `PUT …/join-question` (`403` per gli altri), 1–120
+  caratteri su una riga («A join question is 1 to 120 characters, on one
+  line.»), dal filtro dei commenti negativi e da un controllo fisso senza
+  AI: niente numeri di telefono, email, link né parole che chiedono
+  contatti o dati personali nelle cinque lingue (`422` «Questions can't ask
+  for contact or personal details.»); `null` o vuota la toglie, e le
+  risposte già date restano. `GET …/join-question` la dà a chi può
+  chiedere di entrare (gruppo `request`, non membro) e ad admin e co-admin;
+  agli altri `null`. **La risposta** viaggia con «Join» in
+  `{ "answer": "…" }`: 1–200 caratteri su una riga, dal filtro; con una
+  domanda sul gruppo un corpo senza risposta è `422` «This group asks a
+  question: answer it to ask to join.». **Senza corpo** (le app di prima)
+  la richiesta parte senza risposta, anche con la domanda; senza domanda
+  la risposta non si tiene. Sta sulla riga di `group_requests` e se ne va
+  con lei: accettata, rifiutata, ritirata, invito, gruppo reso `public`,
+  gruppo o account cancellato. In `GET …/requests` ogni persona porta
+  `answer` (o `null`), solo per admin e co-admin; mai nella push
+  `group_join_request`, che resta com'è.
+  Nessuna richiesta resta senza chi la decide: un gruppo che passa a
+  `invite`, o a `public` quando è pieno, cancella quelle rimaste; il ritiro
+  (`DELETE …/membership`) cancella la propria richiesta anche da un gruppo
+  che non si vede più (un blocco, un gruppo nascosto), con `204`. La mail
+  di una segnalazione di gruppo riporta la domanda («Join question: …»).
 - **Uscire** (`DELETE …/membership`): un membro o un co-admin esce; una
   richiesta si ritira; un invito si rifiuta. L'admin esce solo da ultimo
   membro, e il gruppo se ne va; altrimenti `422` «Pass the admin role to

@@ -76,5 +76,6 @@
     }
   ],
   "next": null,
-  "may_cancel": true
+  "may_cancel": true,
+  "my_invite": null
 }

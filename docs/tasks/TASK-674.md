@@ -318,8 +318,7 @@ nel blocco «TASK-674 C» dopo `// end of TASK-674 B`.
 
 #2504 unita il 2026-12-23 (91aeed95).
 
-Poi: foto di A, B e C insieme in un turno solo al simulatore, in coda dal
-Coordinatore («simulatore tuo»). Copia staccata e dati di prova pronti in
-`/Volumes/T9/Progetti/tmp/TASK-674-shots`, copione e harness in
-`/Volumes/T9/Progetti/tmp/TASK-674-turn/TURNO.md`. Poi una domanda sola a
-Luca per accendere tutto insieme (D), E gravidanza.
+Poi (2026-12-25, dal Coordinatore): niente turno di foto al simulatore.
+A, B e C si accendono solo nell'app di prova dei tester, con una PR della
+sessione «Chiudere task»; Luca le giudica sul telefono. L'accensione per
+tutti resta col suo sì (D). E gravidanza quando 673 è in `main`.

@@ -82,6 +82,16 @@ Restano aperti:
   dall'orologio con il suo `firstFixMs` (il primo punto che il telefono
   tiene) e lo stesso confronto in `keeps()` (`watch/watchMatchSeed.ts`).
 
+## Caso noto (PR 3)
+
+Un solo posto per la partita al chiuso di ogni tipo (calcio e calcetto; basket,
+tennis e padel). Se è già occupato, «Stop» su una partita senza GPS non fa
+niente: la registrazione va avanti, niente si sposta né si cancella. Quella al
+chiuso è già sopra l'app; salvata o scartata, il «Stop» dopo porta questa alla
+sua fine, una volta sola. Succede solo mentre quella al chiuso è nascosta da
+«Sign up or log in». Deciso dal Coordinatore il 2026-12-25; prova in
+`match/endWithoutGps.test.ts`.
+
 ## Golf
 
 Il golf è nella PR 1 ma non nella PR 3: non ha una fine al chiuso. **Va

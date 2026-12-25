@@ -50,7 +50,7 @@ import { useRecordAsked } from "./src/groupRuns/recordDoor";
 import { GymWorkoutHost } from "./src/gym/GymWorkoutHost";
 import { WorkoutBar } from "./src/gym/WorkoutBar";
 import type { DayShape } from "./src/gym/shapePlan";
-import { stopMatchWithoutLine } from "./src/match/endWithoutGps";
+import { stopFreeRun } from "./src/match/endWithoutGps";
 import { IndoorMatchHost } from "./src/match/IndoorMatchHost";
 import { useIndoorHandover } from "./src/match/useIndoorHandover";
 import { PoolSwimHost } from "./src/pool/PoolSwimHost";
@@ -1310,25 +1310,15 @@ function MuW() {
     // A match with no line from the GPS goes to its end indoors (TASK-700),
     // never lost in silence. With one indoors there already, nothing moves
     // and the recording goes on: that one is over the app, to finish first.
-    const withoutLine = stopMatchWithoutLine();
-    if (withoutLine === "busy") {
+    const stop = stopFreeRun(endFreeRun, clearRun);
+    if (stop.kind === "stay") {
       return;
     }
-    const run = endFreeRun();
-    if (withoutLine === "moved") {
-      // The recording has less than a line: nothing of it to keep. A run
-      // with a line is an older one, left in the file for its own end.
-      if (run === null) {
-        clearRun();
-      }
+    if (stop.kind === "choose") {
       setScreen("choose");
       return;
     }
-    if (run === null) {
-      setScreen("choose");
-      return;
-    }
-    setFreeFinished(freeFinishedRun(run, true));
+    setFreeFinished(freeFinishedRun(stop.run, true));
     setStretchAsked(true);
     setScreen("runFinish");
   }

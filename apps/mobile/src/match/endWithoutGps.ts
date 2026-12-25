@@ -94,3 +94,43 @@ export function stopMatchWithoutLine(
   }
   return "none";
 }
+
+/** What «Stop» on a run without a route does on screen (TASK-700). */
+export type FreeStop<R> =
+  /** A match indoors of the same kind is there already: the recording goes
+   * on, nothing moved, until that one is saved or discarded. */
+  | { kind: "stay" }
+  /** Back to the first page: nothing to show, or the match at its end
+   * indoors over the app. */
+  | { kind: "choose" }
+  /** The end of the run, with its line. */
+  | { kind: "end"; run: R };
+
+/**
+ * «Stop» on a run without a route (App.tsx): `endRun` ends the recording
+ * and gives the run with a line, if any; `clear` empties the file of the
+ * run. A match with no line goes to its end indoors first
+ * (`stopMatchWithoutLine`); the recording of it, less than a line, leaves
+ * the file. A run with a line given back then is an older one, left there
+ * for its own end.
+ */
+export function stopFreeRun<R>(
+  endRun: () => R | null,
+  clear: () => void,
+  nowMs: number = Date.now(),
+  track?: Track,
+  sport?: string,
+): FreeStop<R> {
+  const withoutLine = stopMatchWithoutLine(nowMs, track, sport);
+  if (withoutLine === "busy") {
+    return { kind: "stay" };
+  }
+  const run = endRun();
+  if (withoutLine === "moved") {
+    if (run === null) {
+      clear();
+    }
+    return { kind: "choose" };
+  }
+  return run === null ? { kind: "choose" } : { kind: "end", run };
+}

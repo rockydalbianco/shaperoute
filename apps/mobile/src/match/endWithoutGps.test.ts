@@ -2,7 +2,7 @@ import { emptyTrack, type Track, type TrackFix } from "../navigation/trackRecord
 import { newBasket } from "./basketState";
 import { loadCourtIndoor } from "./courtIndoorStore";
 import { loadCourtMatch, saveCourtMatch } from "./courtStore";
-import { stopMatchWithoutLine } from "./endWithoutGps";
+import { stopFreeRun, stopMatchWithoutLine } from "./endWithoutGps";
 import { loadIndoorMatch } from "./indoorMatchStore";
 import { countOf, newMatch, tap, whistle, withSetup } from "./matchState";
 import { loadMatch, saveMatch } from "./matchStore";
@@ -134,4 +134,66 @@ test("a court match with one indoors there already: nothing moves", () => {
 
 test("golf has no end indoors: nothing moves", () => {
   expect(stopMatchWithoutLine(STOP, emptyTrack(), "golf")).toBe("none");
+});
+
+describe("«Stop» on screen", () => {
+  test("slot busy: the recorder goes on, both matches stay; once that one is saved, this one reaches its end once", () => {
+    startIndoorMatch("futsal", SETUP, T0 - 120 * MIN, T0 - 120 * MIN);
+    const indoorBefore = loadIndoorMatch();
+    const outdoors = football();
+    const endRun = jest.fn(() => null);
+    const clear = jest.fn();
+
+    expect(stopFreeRun(endRun, clear, STOP, emptyTrack(), "football")).toEqual({
+      kind: "stay",
+    });
+    // The recording was not ended, nothing left a file.
+    expect(endRun).not.toHaveBeenCalled();
+    expect(clear).not.toHaveBeenCalled();
+    expect(loadIndoorMatch()).toEqual(indoorBefore);
+    expect(loadMatch()).toEqual(outdoors);
+
+    // The match indoors saved (its «Save» ends it), then «Stop» again.
+    endIndoorMatch();
+    const later = STOP + 5 * MIN;
+    expect(stopFreeRun(endRun, clear, later, emptyTrack(), "football")).toEqual({
+      kind: "choose",
+    });
+    expect(endRun).toHaveBeenCalledTimes(1);
+    expect(clear).toHaveBeenCalledTimes(1);
+    const moved = loadIndoorMatch();
+    expect(moved?.match.startedMs).toBe(T0);
+    expect(moved?.match.endedMs).toBe(later);
+    expect(loadMatch()).toBeNull();
+
+    // Once only: another «Stop» moves nothing more.
+    expect(stopFreeRun(endRun, clear, later + MIN, emptyTrack(), "football")).toEqual({
+      kind: "choose",
+    });
+    expect(loadIndoorMatch()).toEqual(moved);
+  });
+
+  test("a run with a line has its own end", () => {
+    football();
+    const track: Track = {
+      ...emptyTrack(),
+      fixes: [fix(T0 + MIN), fix(T0 + 2 * MIN, 30)],
+    };
+    const run = { line: true };
+    expect(stopFreeRun(() => run, jest.fn(), STOP, track, "football")).toEqual({
+      kind: "end",
+      run,
+    });
+  });
+
+  test("moved, with an older run with a line in the file: that run stays for its own end", () => {
+    football();
+    const clear = jest.fn();
+    expect(
+      stopFreeRun(() => ({ older: true }), clear, STOP, emptyTrack(), "football"),
+    ).toEqual({
+      kind: "choose",
+    });
+    expect(clear).not.toHaveBeenCalled();
+  });
 });

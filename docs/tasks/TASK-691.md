@@ -472,6 +472,17 @@ righe di privacy.
    (cartella principale, fuori da git): sei domande, le stesse forme
    di quella del ciclo. Nessun messaggio parte da qui.
 
+14. **L'ordine rispetto alla gravidanza (TASK-686)** — proposta: resta
+   l'ordine scelto il 2026-12-22 per TASK-673 (ciclo, gravidanza,
+   bambino); ma se la gravidanza resta ferma ad aspettare i suoi
+   pareri, il registro del bambino passa avanti, perché la sua prima
+   versione non aspetta nessun parere. L'utente: **«Sì, così»**
+   (2026-12-25). Chi decide che la gravidanza «è ferma» è il
+   Coordinatore, che tiene la coda.
+
+Le scelte della parte 0 sono chiuse. Restano il bozzetto, i testi
+(cinque lingue, in chiaro) e le righe di privacy.
+
    *(Nota alla scelta 1.)*
    **Richiesta di permesso all'OMS**: bozza in inglese in
    `out/TASK-691/richiesta-permesso-oms.md` (cartella fuori da git,
@@ -516,10 +527,8 @@ pubblicità nelle schermate del registro. Scelta 12 (2026-12-25): il
 nome è «My children's growth» (cinque lingue nella risposta 12).
 Scelta 13 (2026-12-25): una sola richiesta di parere, pronta in
 `out/TASK-691/richiesta-parere-crescita.md`, la manda l'utente; la
-prima versione non aspetta, le curve sì. Prossima domanda, **14**:
-l'ordine rispetto alla gravidanza (TASK-686). Proposta pronta: resta
-l'ordine già scelto il 2026-12-22 per TASK-673 (ciclo, gravidanza,
-bambino); ma se la gravidanza resta ferma ad aspettare i suoi pareri,
-il registro del bambino passa avanti, perché la sua prima versione
-non aspetta nessun parere. Poi il bozzetto, i testi in cinque lingue
+prima versione non aspetta, le curve sì. Scelta 14 (2026-12-25): dopo la
+gravidanza, ma il registro passa avanti se quella è ferma sui pareri.
+**Le scelte sono chiuse.** Prossimo passo: il bozzetto delle
+schermate mostrato all'utente in chat, poi i testi in cinque lingue
 e le righe di privacy.

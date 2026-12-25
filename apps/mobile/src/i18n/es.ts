@@ -5670,6 +5670,13 @@ export const ES: Table = {
   "Written by you. Kept on this phone only.":
     "Escrito por ti. Guardado solo en este teléfono.",
   // end of TASK-645
+  // TASK-665: the records a flight just beat, src/air/FlightRecordLines.tsx
+  // (texts to be confirmed by the user, 2026-12-25)
+  "Your highest flight": "Tu vuelo más alto",
+  "Your longest flight": "Tu vuelo más largo",
+  "Your farthest flight": "Tu vuelo más lejano",
+  "Your fastest flight": "Tu vuelo más rápido",
+  // end of TASK-665
   // TASK-630: «My setup», a note per gym exercise (texts approved 2026-12-21)
   "My setup": "Mis ajustes",
   "Change my setup": "Cambiar mis ajustes",

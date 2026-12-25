@@ -1,15 +1,21 @@
 """The pause after MET Norway fails (TASK-616, N1 of the review of #2360):
-a place that failed is not asked again for FAIL_PAUSE, or for its 429 or
-503's Retry-After (seconds or an HTTP date) within MAX_PAUSE; in the pause
-the last answer kept is given as stale, without a call. A fresh answer kept
-is never hidden by a pause, the pause is by rounded place, no coordinate is
-logged; and without failures the ski resorts and the posts' weather ask MET
-Norway exactly as before. MET Norway here is a fake, never the network."""
+for the outings (`series`) a place that failed is not asked again for
+FAIL_PAUSE, or for its 429 or 503's Retry-After (seconds or an HTTP date)
+within MAX_PAUSE, counted from the end of the failed call, the longer pause
+winning; in the pause the last answer kept is given as stale, without a
+call. The ski resorts and the posts (`forecasts`) never obey it. A fresh
+answer kept is never hidden by a pause, the pause is by rounded place, no
+coordinate is logged, an unreadable Retry-After is never an error; and
+without failures everybody asks MET Norway exactly as before. MET Norway
+here is a fake, never the network (the routes: test_run_weather_pause.py,
+test_ski_resorts_pause.py)."""
 
 from __future__ import annotations
 
+import http.client
 import logging
 import urllib.request
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 
 import pytest
@@ -44,6 +50,22 @@ def test_the_pause_is_a_minute_without_a_retry_after() -> None:
     assert MAX_PAUSE == timedelta(minutes=10)
     for unread in (None, "", "  ", "soon", "-5", "1.5", "Fri, 99 Nov 2026"):
         assert pause_of(unread, NOON) == FAIL_PAUSE
+
+
+def test_an_odd_retry_after_is_a_minute_never_an_error() -> None:
+    # «1²» passes isdigit() and not int(); more than 4300 digits is too long
+    # for int(); a year of 20 digits is past datetime's.
+    for odd in (
+        "1\u00b2",
+        "9" * 4301,
+        "Fri, 06 Nov 99999999999999999999 12:00:00 GMT",
+        "Fri, 99999999999999999999 Nov 2026 12:00:00 GMT",
+        "Fri, 06 Nov 2026 99999999999999999999:00:00 GMT",
+        "Fri, 06 Nov 2026 12:00:00 +99999999999999999999",
+    ):
+        assert pause_of(odd, NOON) == FAIL_PAUSE
+    # The same for an Expires: none, never an error.
+    assert resort_weather._http_date("Fri, 06 Nov 99999999999999999999 GMT") is None
 
 
 def test_the_retry_after_in_seconds_within_the_bounds() -> None:
@@ -83,6 +105,10 @@ def test_the_transport_gives_the_retry_after_of_429_and_503(
             met.get(*PLACE, None, None)
         seen.append(caught.value.retry_after)
     assert seen == ["120", _http_date(NOON), None, None]
+    # An answer cut halfway is a failure too.
+    raised.append(http.client.IncompleteRead(b"{"))
+    with pytest.raises(WeatherUnavailable, match="did not answer"):
+        met.get(*PLACE, None, None)
     # Created as before, a failure has no Retry-After.
     assert WeatherUnavailable("timed out").retry_after is None
     assert str(WeatherUnavailable("timed out")) == "timed out"
@@ -97,28 +123,27 @@ def test_nothing_kept_no_call_in_the_pause_then_asked_again() -> None:
     met = FakeMet([WeatherUnavailable("timed out"), WeatherUnavailable("timed out")])
     weather = ResortWeather(met, now=clock)
     with pytest.raises(WeatherUnavailable):
-        weather.forecasts(*PLACE, [None])
+        weather.series(*PLACE)
     # In the pause: unavailable at once, MET Norway is not asked.
     clock.at = NOON + 59 * SECOND
     with pytest.raises(WeatherUnavailable, match="not asked again"):
-        weather.forecasts(*PLACE, [None])
-    with pytest.raises(WeatherUnavailable):
         weather.series(*PLACE)
     assert len(met.asked) == 1
     # Past it, asked again; failing again, another pause.
     clock.at = NOON + FAIL_PAUSE
     with pytest.raises(WeatherUnavailable):
-        weather.forecasts(*PLACE, [None])
+        weather.series(*PLACE)
     assert len(met.asked) == 2
     clock.at = NOON + FAIL_PAUSE + 30 * SECOND
     with pytest.raises(WeatherUnavailable):
-        weather.forecasts(*PLACE, [None])
+        weather.series(*PLACE)
     assert len(met.asked) == 2
     # Back: an answer, and the pause is gone.
     clock.at = NOON + 2 * FAIL_PAUSE
-    _, stale = weather.forecasts(*PLACE, [None])
+    _, stale = weather.series(*PLACE)
     assert not stale
     assert len(met.asked) == 3
+    assert weather._paused == {}
 
 
 def test_a_429_is_followed_for_its_retry_after() -> None:
@@ -141,15 +166,125 @@ def test_in_the_pause_the_old_answer_kept_without_a_call() -> None:
     clock = Clock()
     met = FakeMet([fresh(), WeatherUnavailable("timed out")])
     weather = ResortWeather(met, now=clock)
-    weather.forecasts(*PLACE, [2500])
+    weather.series(*PLACE, 2500)
     # Past its Expires (12:50), MET Norway fails: the old answer, stale.
     clock.at = NOON + timedelta(minutes=31)
-    _, stale = weather.forecasts(*PLACE, [2500])
+    _, stale = weather.series(*PLACE, 2500)
     assert stale
     clock.at += 30 * SECOND
-    kept, stale = weather.forecasts(*PLACE, [2500])
-    assert stale and kept[0].hours
+    kept, stale = weather.series(*PLACE, 2500)
+    assert stale and kept.hours
     assert len(met.asked) == 2
+
+
+def test_the_posts_and_the_resorts_never_obey_a_pause() -> None:
+    """A post saved, or a resort's page opened, while the outings pause: MET
+    Norway is asked, as before, and its answer given."""
+    clock = Clock()
+    met = FakeMet([WeatherUnavailable("MET Norway answered 429", retry_after="600")])
+    weather = ResortWeather(met, now=clock)
+    with pytest.raises(WeatherUnavailable):
+        weather.series(*PLACE)
+    clock.at = NOON + 20 * SECOND
+    forecasts, stale = weather.forecasts(*PLACE, [None, 2500])
+    assert not stale and len(forecasts) == 2 and forecasts[0].hours
+    assert len(met.asked) == 3
+    # Answered: the outings have it too, and the pause is gone.
+    _, stale = weather.series(*PLACE)
+    assert not stale
+    assert len(met.asked) == 3
+    assert weather._paused == {}
+
+
+def test_a_failure_of_a_post_pauses_the_outings_but_never_a_post() -> None:
+    clock = Clock()
+    met = FakeMet([WeatherUnavailable("timed out")])
+    weather = ResortWeather(met, now=clock)
+    with pytest.raises(WeatherUnavailable):
+        weather.forecasts(*PLACE, [None])
+    clock.at = NOON + 20 * SECOND
+    with pytest.raises(WeatherUnavailable, match="not asked again"):
+        weather.series(*PLACE)
+    assert len(met.asked) == 1
+    weather.forecasts(*PLACE, [None])
+    assert len(met.asked) == 2
+
+
+def test_the_longer_pause_wins() -> None:
+    """An outing's 429 says ten minutes; a post asking meanwhile times out:
+    the pause stays ten minutes."""
+    clock = Clock()
+    met = FakeMet(
+        [
+            WeatherUnavailable("MET Norway answered 429", retry_after="600"),
+            WeatherUnavailable("timed out"),
+        ]
+    )
+    weather = ResortWeather(met, now=clock)
+    with pytest.raises(WeatherUnavailable):
+        weather.series(*PLACE)
+    clock.at = NOON + 30 * SECOND
+    with pytest.raises(WeatherUnavailable):
+        weather.forecasts(*PLACE, [None])
+    assert weather._paused[(*PLACE, None)] == NOON + MAX_PAUSE
+    clock.at = NOON + 5 * MINUTE
+    with pytest.raises(WeatherUnavailable, match="not asked again"):
+        weather.series(*PLACE)
+    assert len(met.asked) == 2
+
+
+@dataclass
+class Slow:
+    """A MET Norway that takes `takes` to fail, on the clock of the test."""
+
+    clock: Clock
+    takes: timedelta
+    asked: int = 0
+
+    def get(self, *_: object) -> Answer:
+        self.asked += 1
+        self.clock.at += self.takes
+        raise WeatherUnavailable("timed out")
+
+
+def test_the_pause_counts_from_the_end_of_the_call() -> None:
+    clock = Clock()
+    slow = Slow(clock, 4 * SECOND)
+    weather = ResortWeather(slow, now=clock)
+    with pytest.raises(WeatherUnavailable):
+        weather.series(*PLACE)
+    assert weather._paused[(*PLACE, None)] == NOON + 4 * SECOND + FAIL_PAUSE
+    clock.at = NOON + FAIL_PAUSE + 3 * SECOND
+    with pytest.raises(WeatherUnavailable, match="not asked again"):
+        weather.series(*PLACE)
+    assert slow.asked == 1
+
+
+class Overtaken:
+    """MET Norway fails this request after another one for the same place
+    was answered and kept meanwhile."""
+
+    def __init__(self) -> None:
+        self.weather: ResortWeather | None = None
+        self.asked = 0
+
+    def get(self, *_: object) -> Answer:
+        self.asked += 1
+        if self.asked == 1:
+            assert self.weather is not None
+            self.weather.forecasts(*PLACE, [None])
+            raise WeatherUnavailable("timed out")
+        return fresh()
+
+
+def test_a_fresh_answer_kept_meanwhile_is_given() -> None:
+    met = Overtaken()
+    weather = ResortWeather(met, now=Clock())
+    met.weather = weather
+    series, stale = weather.series(*PLACE)
+    assert series.hours and not stale
+    assert met.asked == 2
+    assert weather._paused == {}
 
 
 def test_a_pause_never_hides_a_fresh_answer_kept() -> None:
@@ -161,7 +296,7 @@ def test_a_pause_never_hides_a_fresh_answer_kept() -> None:
     # leave it: the answer kept is still before its Expires.
     weather._paused[(*PLACE, None)] = NOON + MAX_PAUSE
     clock.at = NOON + 5 * MINUTE
-    _, stale = weather.forecasts(*PLACE, [None])
+    _, stale = weather.series(*PLACE)
     assert not stale
     assert len(met.asked) == 1
 
@@ -189,11 +324,11 @@ def test_no_coordinate_in_the_logs(caplog: pytest.LogCaptureFixture) -> None:
     )
     weather = ResortWeather(met, now=clock)
     with caplog.at_level(logging.DEBUG):
-        weather.forecasts(*PLACE, [None])
+        weather.series(*PLACE)
         clock.at = NOON + timedelta(minutes=31)
-        weather.forecasts(*PLACE, [None])
+        weather.series(*PLACE)
         clock.at += 10 * SECOND
-        weather.forecasts(*PLACE, [None])
+        weather.series(*PLACE)
         with pytest.raises(WeatherUnavailable):
             weather.series(46.067121, 11.121491)
         with pytest.raises(WeatherUnavailable):

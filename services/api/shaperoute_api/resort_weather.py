@@ -26,16 +26,21 @@ steps MET Norway gives there. The same answer, no other call. In the tests the t
 is a fake: no network, the same answers every time.
 
 Since TASK-616 (N1 of the review of #2360): after MET Norway fails for a
-place, that place is not asked again for `FAIL_PAUSE`, or for as long as its
-429 or 503 says in `Retry-After` (seconds or an HTTP date), within
-`MAX_PAUSE`. In the pause the last answer kept is given as stale, without a
-call; without one, WeatherUnavailable at once, never a worker held for
-`TIMEOUT_S` each time. A fresh answer kept is never hidden by a pause. The
-pause is by place as the cache keys it (already rounded), never by who asks.
+place, `series` (the outings' page, asked at each view) does not ask it
+again for `FAIL_PAUSE`, or for as long as its 429 or 503 says in
+`Retry-After` (seconds or an HTTP date), within `MAX_PAUSE`, counted from
+the end of the failed call; the longer pause wins. In the pause it gives the
+last answer kept as stale, without a call; without one, WeatherUnavailable
+at once. `forecasts` (the ski resorts' page and the posts' weather, asked
+once) never obeys a pause and asks as before. A fresh answer kept is never
+hidden by a pause. The pause is by place as the cache keys it (already
+rounded), never by who asks. Views that arrive together before the first
+failure has ended still ask once each.
 """
 
 from __future__ import annotations
 
+import http.client
 import json
 import logging
 import os
@@ -158,7 +163,7 @@ class MetTransport:
             raise WeatherUnavailable(
                 f"MET Norway answered {exc.code}", retry_after=retry_after
             ) from exc
-        except (OSError, ValueError) as exc:
+        except (OSError, ValueError, http.client.HTTPException) as exc:
             raise WeatherUnavailable(f"MET Norway did not answer: {exc}") from exc
         if len(data) > MAX_BODY_BYTES:
             raise WeatherUnavailable("MET Norway's answer is too large")
@@ -174,7 +179,7 @@ def _http_date(value: str | None) -> datetime | None:
         return None
     try:
         when = parsedate_to_datetime(value)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return None
     return when if when.tzinfo else when.replace(tzinfo=UTC)
 
@@ -186,17 +191,22 @@ def pause_of(retry_after: str | None, now: datetime) -> timedelta:
     error."""
     pause = FAIL_PAUSE
     value = (retry_after or "").strip()
-    if value.isdigit():
-        seconds = int(value)
-        pause = (
-            MAX_PAUSE
-            if seconds >= MAX_PAUSE.total_seconds()
-            else timedelta(seconds=seconds)
-        )
-    elif value:
-        when = _http_date(value)
-        if when is not None:
-            pause = when - now
+    try:
+        if value.isdigit():
+            seconds = int(value)
+            pause = (
+                MAX_PAUSE
+                if seconds >= MAX_PAUSE.total_seconds()
+                else timedelta(seconds=seconds)
+            )
+        elif value:
+            when = _http_date(value)
+            if when is not None:
+                pause = when - now
+    except (ValueError, OverflowError):
+        # «1²» is a digit for isdigit() and not for int(); a number of
+        # thousands of digits, or a date past datetime's years.
+        pause = FAIL_PAUSE
     return min(max(pause, FAIL_PAUSE), MAX_PAUSE)
 
 
@@ -479,7 +489,8 @@ class ResortWeather:
         out: list[Forecast] = []
         stale = False
         for altitude in altitudes:
-            series, old = self._series((lat, lon, altitude), now)
+            # Asked once (a post) or by a public page: never paused.
+            series, old = self._series((lat, lon, altitude), now, paused=False)
             stale = stale or old
             out.append(forecast_of(series, altitude, now, utc_offset_of(lon)))
         return out, stale
@@ -495,17 +506,19 @@ class ResortWeather:
 
         It rounds only to the DECIMALS MET Norway takes: a caller that owes
         a rounder place to the privacy (the outings, about 1 km) rounds it
-        before."""
+        before. After a failure here it obeys the pause (N1)."""
         lat, lon = round(lat, DECIMALS), round(lon, DECIMALS)
-        return self._series((lat, lon, altitude), self.now())
+        return self._series((lat, lon, altitude), self.now(), paused=True)
 
-    def _series(self, key: Key, now: datetime) -> tuple[Series, bool]:
+    def _series(self, key: Key, now: datetime, paused: bool) -> tuple[Series, bool]:
+        """The series of `key`; with `paused`, not asked while its pause
+        lasts."""
         with self._lock:
             kept = self._kept.get(key)
-            paused = self._paused.get(key)
+            until = self._paused.get(key)
         if kept is not None and now < kept.expires:
             return kept.series, False
-        if paused is not None and now < paused:
+        if paused and until is not None and now < until:
             # MET Norway failed here a moment ago: not asked again yet.
             if kept is None:
                 raise WeatherUnavailable("MET Norway is not asked again yet")
@@ -522,13 +535,31 @@ class ResortWeather:
             else:
                 raise WeatherUnavailable("MET Norway answered 304 to a first ask")
         except WeatherUnavailable as exc:
-            pause = pause_of(exc.retry_after, now)
+            # Counted from the end of the call, which may have taken
+            # TIMEOUT_S or more.
+            failed = self.now()
+            end = failed + pause_of(exc.retry_after, failed)
             with self._lock:
-                self._paused.pop(key, None)
-                self._paused[key] = now + pause
+                latest = self._kept.get(key)
+                if (
+                    latest is not None
+                    and latest is not kept
+                    and failed < latest.expires
+                ):
+                    # Another request was answered meanwhile: its answer.
+                    return latest.series, False
+                # The longer pause wins: a timeout never shortens a
+                # Retry-After written by another request.
+                end = max(end, self._paused.pop(key, end))
+                self._paused[key] = end
                 while len(self._paused) > MAX_CACHED:
                     del self._paused[next(iter(self._paused))]
-            log.info("MET Norway: not asked again here for %d s", pause.total_seconds())
+            log.info(
+                "MET Norway: not asked again here for %d s",
+                (end - failed).total_seconds(),
+            )
+            if latest is not None:
+                kept = latest
             if kept is None:
                 raise
             log.warning("MET Norway: %s; the last forecast kept is given", exc)

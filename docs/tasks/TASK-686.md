@@ -781,7 +781,7 @@ identificativo della routine (condizione tecnica della scelta 6).
 | 95 | Seated and on all fours. | Da seduti e a quattro zampe. | Im Sitzen und im Vierfüßlerstand. | En position assise et à quatre pattes. | En posición sentada y a cuatro patas. |
 | 96 | When you finish, it is saved like any other stretching or yoga session: nothing in it mentions your pregnancy. | Quando finisci, viene salvata come una qualsiasi sessione di stretching o di yoga: niente, lì, nomina la gravidanza. | Wenn du fertig bist, wird sie wie jede andere Dehn- oder Yoga-Einheit gespeichert: Nichts darin erwähnt deine Schwangerschaft. | Quand tu as terminé, elle est enregistrée comme n'importe quelle séance d'étirements ou de yoga : rien n'y mentionne ta grossesse. | Cuando terminas, se guarda como cualquier otra sesión de estiramientos o de yoga: nada en ella menciona tu embarazo. |
 
-### Quinto gruppo — la pagina del cibo (in attesa di approvazione)
+### Quinto gruppo — la pagina del cibo (approvato dall'utente il 2026-12-25, «Sì, approvo»)
 
 Contenuto di salute: spento fino al parere (scelta 10). Apertura
 (97–99), dove le fonti concordano (100–109), dove non concordano

@@ -7,7 +7,7 @@ import type { MemoryDisk } from "../photo/memoryDisk";
 import { NO_MEALS } from "../plan";
 import { forgetNutrition, writeDay, writeTarget } from "../useNutrition";
 import { door, EVENING, plate, REST, TODAY, YESTERDAY } from "./day.testing";
-import { dayShare, WeekDays } from "./WeekDays";
+import { dayRing, dayShare, WeekDays } from "./WeekDays";
 
 // The week over the new «Diary» (TASK-694, rule 1): a green ring to a day,
 // eaten of one's own target, or of what the body used with none.
@@ -44,6 +44,13 @@ test("a ring is eaten of the target, else of what was used, and never past whole
   expect(dayShare(null, 2100, 2000)).toBe(0);
   expect(dayShare(1050, null, null)).toBe(0);
   expect(dayShare(1050, null, 0)).toBe(0);
+});
+
+test("on a narrow phone the rings are smaller, and never touch", () => {
+  expect(dayRing(430)).toBe(40);
+  expect(dayRing(360)).toBe(40);
+  // A seventh of the page is 41 points there.
+  expect(dayRing(320)).toBe(35);
 });
 
 test("Monday to Sunday, today called «Today», the days after it closed", async () => {

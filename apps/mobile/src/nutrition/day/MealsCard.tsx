@@ -27,12 +27,22 @@ import { isQuick } from "../quickAdd";
 import { canWriteMealAsDayBefore } from "../useNutrition";
 import { AddButton } from "./AddButton";
 import { Chevron } from "./Chevron";
-import { DAY_YELLOW, DAY_YELLOW_INK, useLargeText } from "./dayLook";
+import { DAY_SHRINK, DAY_YELLOW, DAY_YELLOW_INK, useRoomBeside } from "./dayLook";
 import { MEAL_ICONS } from "./mealIcons";
 
 /** The square of a meal's sign, and the sign, in points. */
 const SQUARE = 40;
 const SIGN = 22;
+/** The «⌄» beside a meal's name. */
+const OPENS = 14;
+const OPENS_GAP = space.xs + 2;
+
+/** What a row takes that is not words: the edges of the page and of the
+ * card, the sign, the «⌄», the «+» and the gaps. */
+const ROW = 4 * space.lg + SQUARE + OPENS_GAP + OPENS + MIN_TAP_SIZE + 3 * space.md;
+/** A meal's name and «1234 kcal», in points. The longest names are a little
+ * more («Petit-déjeuner»), and get as much smaller. */
+const ROW_WORDS = 90 + 64;
 
 /** How high «Same as yesterday» is drawn: the touch is as high as any. */
 const SAME = 32;
@@ -152,7 +162,7 @@ function MealRow({
   same?: ReactNode;
   children?: ReactNode;
 }) {
-  const large = useLargeText();
+  const beside = useRoomBeside(ROW, ROW_WORDS);
   const title = mealTitle(meal);
   const empty = portions.length === 0;
   // The names have commas of their own («Pasta, cooked»): a dot between two.
@@ -181,20 +191,26 @@ function MealRow({
       </IconSquare>
       <View style={styles.words}>
         <View style={styles.nameLine}>
-          <Text style={styles.title} accessibilityRole={empty ? "header" : undefined}>
+          <Text
+            style={styles.title}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={DAY_SHRINK}
+            accessibilityRole={empty ? "header" : undefined}
+          >
             {title}
           </Text>
-          {!empty && <Chevron way={open ? "up" : "down"} size={14} />}
+          {!empty && <Chevron way={open ? "up" : "down"} size={OPENS} />}
         </View>
         {!empty && !open && (
           <Text style={styles.foods} numberOfLines={2} testID={`meal-${meal}-foods`}>
             {foods}
           </Text>
         )}
-        {large && total}
+        {!beside && total}
         {empty && same}
       </View>
-      {!large && total}
+      {beside && total}
     </>
   );
   return (
@@ -313,11 +329,13 @@ const styles = StyleSheet.create({
   nameLine: {
     flexDirection: "row",
     alignItems: "center",
-    gap: space.xs + 2,
+    gap: OPENS_GAP,
   },
+  // With no line height, as every text that shrinks (`ui/StatBlock.tsx`).
   title: {
-    ...font.cardTitle,
     flexShrink: 1,
+    fontSize: font.cardTitle.fontSize,
+    letterSpacing: font.cardTitle.letterSpacing,
     fontWeight: fontWeight.semibold,
     color: color.text,
   },
@@ -347,6 +365,7 @@ const styles = StyleSheet.create({
     minHeight: SAME,
     justifyContent: "center",
     paddingHorizontal: space.md,
+    paddingVertical: space.xs,
     borderRadius: radius.pill,
     borderWidth: 1,
     borderColor: DAY_YELLOW,

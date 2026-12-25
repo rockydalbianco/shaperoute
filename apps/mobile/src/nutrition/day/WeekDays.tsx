@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, useWindowDimensions, View } from "react-native";
 
 import { t } from "../../i18n";
 import {
@@ -25,6 +25,13 @@ import { targetOn } from "./dayTarget";
 /** The ring of a day and its line, in points. */
 const RING = 40;
 const STROKE = 4;
+
+/** The ring on a page `width` wide: on a narrow phone it is smaller, so that
+ * two of them do not touch. */
+export function dayRing(width: number): number {
+  const place = Math.floor((width - 2 * space.lg) / 7);
+  return Math.min(RING, place - space.xs - 2);
+}
 
 /** «Today» stands over its ring where the word fits a seventh of the page
  * («Oggi», «Heute»); in French it is as long as two days, and the day keeps
@@ -75,6 +82,7 @@ type Props = {
  */
 export function WeekDays({ day, today, now, onDay }: Props) {
   const nutrition = useNutrition();
+  const ring = dayRing(useWindowDimensions().width);
   const week = weekOf(day);
   const energies = useDaysEnergy(week, now, false);
   return (
@@ -123,7 +131,7 @@ export function WeekDays({ day, today, now, onDay }: Props) {
             </Text>
             <View>
               <Ring
-                size={RING}
+                size={ring}
                 stroke={STROKE}
                 share={share}
                 colour={color.food}

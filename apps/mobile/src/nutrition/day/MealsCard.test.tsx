@@ -27,6 +27,7 @@ const disk = jest.requireMock<MemoryDisk>("expo-file-system");
 
 afterEach(async () => {
   mockWindow.fontScale = 1;
+  mockWindow.width = 390;
   await act(async () => {
     saveLanguageChoice("phone");
     forgetNutrition();
@@ -161,18 +162,24 @@ test("what a photo leaves is under its own meal", async () => {
   expect(within(screen.getByTestId("meal-lunch")).queryByText("Reading…")).toBeNull();
 });
 
-test("with a large text the calories go under the name", async () => {
-  await show(LUNCH);
-  const beside = screen.getByTestId("meal-lunch-kcal").parent;
-  expect(StyleSheet.flatten(beside?.props.style)).toMatchObject({
-    flexDirection: "row",
-  });
-  mockWindow.fontScale = 2;
-  await show(LUNCH);
-  const under = screen.getByTestId("meal-lunch-kcal").parent;
-  expect(StyleSheet.flatten(under?.props.style)?.flexDirection).toBeUndefined();
-  expect(screen.getByTestId("meal-lunch-kcal")).toHaveTextContent("404 kcal");
-});
+test.each([
+  { width: 390, fontScale: 1, beside: true },
+  { width: 360, fontScale: 1, beside: true },
+  { width: 320, fontScale: 1, beside: false },
+  { width: 390, fontScale: 2, beside: false },
+])(
+  "on $width points with a text of $fontScale the calories are beside the name: $beside",
+  async ({ width, fontScale, beside }) => {
+    mockWindow.width = width;
+    mockWindow.fontScale = fontScale;
+    await show(LUNCH);
+    const around = screen.getByTestId("meal-lunch-kcal").parent;
+    expect(StyleSheet.flatten(around?.props.style)?.flexDirection).toBe(
+      beside ? "row" : undefined,
+    );
+    expect(screen.getByTestId("meal-lunch-kcal")).toHaveTextContent("404 kcal");
+  },
+);
 
 test("in Italian, and with no colour that judges a meal", async () => {
   await act(async () => saveLanguageChoice("it"));

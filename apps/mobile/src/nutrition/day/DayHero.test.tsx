@@ -22,6 +22,7 @@ jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
 
 afterEach(() => {
   mockWindow.fontScale = 1;
+  mockWindow.width = 390;
 });
 
 /** A day that is over, on which the body used `kcal`; null while its
@@ -225,4 +226,25 @@ test("with a large text nothing stands beside another to be cut", async () => {
   expect(StyleSheet.flatten(macros?.props.style)).toMatchObject({
     flexDirection: "column",
   });
+});
+
+test("on a narrow phone the figures are beside the rings while their words fit", async () => {
+  const way = () =>
+    StyleSheet.flatten(screen.getByTestId("diary-rings").parent?.props.style)
+      ?.flexDirection;
+  mockWindow.width = 320;
+  await show();
+  expect(way()).toBe("row");
+  mockWindow.fontScale = 1.2;
+  await show();
+  expect(way()).toBe("column");
+});
+
+test("the name of a nutrient gets smaller, it is never on two lines", async () => {
+  await show();
+  const name = screen.getByText("Carbs");
+  expect(name).toHaveProp("numberOfLines", 1);
+  expect(name).toHaveProp("adjustsFontSizeToFit", true);
+  // iOS shrinks to nothing a text that has a line height.
+  expect(StyleSheet.flatten(name.props.style)?.lineHeight).toBeUndefined();
 });

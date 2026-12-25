@@ -8,6 +8,7 @@ import { t } from "../../i18n";
 import {
   color,
   font,
+  fontSize,
   fontWeight,
   MIN_TAP_SIZE,
   radius,
@@ -22,11 +23,21 @@ import { WATER_ON } from "../waterOn";
 import { addGlass, useWater } from "../waterStore";
 import { chartPoints, WeightChart } from "../WeightChart";
 import { AddButton } from "./AddButton";
-import { DAY_YELLOW, useLargeText } from "./dayLook";
+import { DAY_SHRINK, DAY_YELLOW, useRoomBeside } from "./dayLook";
 import { DAY_ICONS } from "./mealIcons";
 
 /** The side of the sign beside a tile's name, in points. */
 const SIGN = 16;
+const SIGN_GAP = space.xs + 2;
+
+/** What two tiles beside each other take that is not words: the edges of
+ * the page and of the tiles, the gaps, the signs and the «+». */
+const BESIDE =
+  2 * space.lg +
+  space.md +
+  2 * (space.lg + SIGN + SIGN_GAP + space.sm + MIN_TAP_SIZE + space.md);
+/** The longest name of the two, in points, twice: the German «Gewicht». */
+const LONGEST = 2 * 50;
 
 /** The last weigh-ins the little line of the weight shows. */
 const LINE_POINTS = 8;
@@ -49,21 +60,30 @@ type Props = {
  * under the other with a large text.
  */
 export function DayTiles({ day, today, onWeight, onWeighIn, onWater }: Props) {
-  const large = useLargeText();
+  const beside = useRoomBeside(BESIDE, LONGEST);
   return (
-    <View style={[styles.tiles, large && styles.tilesLarge]}>
-      {WATER_ON && <WaterTile day={day} onOpen={onWater} />}
+    <View style={[styles.tiles, !beside && styles.tilesUnder]}>
+      {WATER_ON && <WaterTile day={day} beside={beside} onOpen={onWater} />}
       <WeightTile
+        beside={beside}
         onOpen={onWeight}
         // A weigh-in is of today: on a day before, its number alone.
         onAdd={day === today ? onWeighIn : undefined}
-        line={!WATER_ON || large}
+        line={!WATER_ON || !beside}
       />
     </View>
   );
 }
 
-function WaterTile({ day, onOpen }: { day: LocalDay; onOpen: () => void }) {
+function WaterTile({
+  day,
+  beside,
+  onOpen,
+}: {
+  day: LocalDay;
+  beside: boolean;
+  onOpen: () => void;
+}) {
   const water = useWater();
   const units = useUnits();
   return (
@@ -73,6 +93,7 @@ function WaterTile({ day, onOpen }: { day: LocalDay; onOpen: () => void }) {
       colour={color.liveMap.water}
       name={t("Water")}
       value={waterTotalText(water, day, units)}
+      beside={beside}
       onOpen={onOpen}
       testID="water-tile"
     >
@@ -86,10 +107,12 @@ function WaterTile({ day, onOpen }: { day: LocalDay; onOpen: () => void }) {
 }
 
 function WeightTile({
+  beside,
   onOpen,
   onAdd,
   line,
 }: {
+  beside: boolean;
   onOpen: () => void;
   onAdd?: () => void;
   /** There is room for the little line of the last weigh-ins. */
@@ -107,8 +130,9 @@ function WeightTile({
       name={t("Weight")}
       value={latest === null ? t("No weigh-ins yet") : weightLabel(latest.kg, units)}
       quiet={latest === null}
+      beside={beside}
       onOpen={onOpen}
-      beside={
+      drawing={
         line && first !== undefined && last.length >= 2 ? (
           <View style={styles.line} testID="weight-tile-line">
             <WeightChart
@@ -143,8 +167,9 @@ function Tile({
   name,
   value,
   quiet = false,
-  onOpen,
   beside,
+  onOpen,
+  drawing,
   testID,
   children,
 }: {
@@ -154,15 +179,16 @@ function Tile({
   value: string;
   /** Words in the place of the number: «No weigh-ins yet». */
   quiet?: boolean;
+  /** In a row with the other tile, not under it. */
+  beside: boolean;
   onOpen: () => void;
   /** Between the number and the «+». */
-  beside?: ReactNode;
+  drawing?: ReactNode;
   testID: string;
   children: ReactNode;
 }) {
-  const large = useLargeText();
   return (
-    <View style={[styles.tile, !large && styles.beside]}>
+    <View style={[styles.tile, beside && styles.beside]}>
       <Tap
         style={styles.opens}
         onPress={onOpen}
@@ -179,9 +205,20 @@ function Tile({
             />
             <Text style={styles.name}>{name}</Text>
           </View>
-          <Text style={quiet ? styles.quiet : styles.value}>{value}</Text>
+          {quiet ? (
+            <Text style={styles.quiet}>{value}</Text>
+          ) : (
+            <Text
+              style={styles.value}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={DAY_SHRINK}
+            >
+              {value}
+            </Text>
+          )}
         </View>
-        {beside}
+        {drawing}
       </Tap>
       {children}
     </View>
@@ -193,7 +230,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: space.md,
   },
-  tilesLarge: {
+  tilesUnder: {
     flexDirection: "column",
   },
   tile: {
@@ -224,7 +261,7 @@ const styles = StyleSheet.create({
   nameLine: {
     flexDirection: "row",
     alignItems: "center",
-    gap: space.xs + 2,
+    gap: SIGN_GAP,
   },
   sign: {
     width: SIGN,
@@ -235,8 +272,11 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     color: color.textMuted,
   },
+  // Smaller where a number and its unit do not fit beside the «+»; with no
+  // line height, as every text that shrinks (`ui/StatBlock.tsx`).
   value: {
-    ...font.heading,
+    fontSize: fontSize.heading,
+    letterSpacing: font.heading.letterSpacing,
     fontWeight: fontWeight.bold,
     fontVariant: ["tabular-nums"],
     color: color.text,

@@ -23,11 +23,11 @@ import { leftKcal } from "../ownTarget";
 import { Ring } from "../Ring";
 import { dayKindName, markAsOther } from "../trainingDayTexts";
 import { Chevron } from "./Chevron";
-import { useLargeText } from "./dayLook";
+import { DAY_SHRINK, useRoomBeside } from "./dayLook";
 import type { DayTarget } from "./dayTarget";
 
 /** The outer ring's side and the line of both, in points. */
-const RINGS = 148;
+const RINGS = 144;
 const STROKE = 11;
 const INNER = RINGS - 2 * (STROKE + space.xs);
 /** The room inside the rings: for the number, on their middle line, and for
@@ -37,6 +37,14 @@ const WORDS_ROOM = NUMBER_ROOM - space.xl;
 /** How far the words inside the rings grow with the phone's text: past it
  * they would lie on the line. They are said whole to a screen reader. */
 const INSIDE_GROWS = 1.2;
+
+/** The side of the «›» of «Used (est.)». */
+const OPENS = 12;
+/** What the rings and the figures beside them take that is not words: the
+ * edges of the page and of the card, the rings, the dot and the «›». */
+const BESIDE = 4 * space.lg + RINGS + space.md + space.sm + 2 * space.xs + OPENS;
+/** The longest word there, in points: the Italian «Consumate». */
+const LONGEST = 69;
 
 const KCAL = "kcal";
 
@@ -81,7 +89,7 @@ export function DayHero({
   onTarget,
   onKind,
 }: Props) {
-  const large = useLargeText();
+  const large = !useRoomBeside(BESIDE, LONGEST);
   const used = energy.used?.used ?? null;
   const balance = balanceOf(eaten, energy);
   const { kcal, kind } = target;
@@ -279,7 +287,7 @@ function Figure({
           />
         )}
         <Text style={styles.label}>{label}</Text>
-        {onPress !== undefined && <Chevron way="right" size={12} />}
+        {onPress !== undefined && <Chevron way="right" size={OPENS} />}
       </View>
       <View style={styles.valueLine}>
         <CountUp style={styles.value} value={value} format={format} />
@@ -352,7 +360,14 @@ function MacroRow({ macros, large }: { macros: Macros | null; large: boolean }) 
             )}`}
             testID={`diary-macro-${kind}`}
           >
-            <Text style={styles.label}>{t(name)}</Text>
+            <Text
+              style={styles.macroName}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={DAY_SHRINK}
+            >
+              {t(name)}
+            </Text>
             <View style={styles.valueLine}>
               <Text style={styles.grams}>{`${grams[kind]} g`}</Text>
               <Text style={styles.label}>{`${shares[kind]}%`}</Text>
@@ -411,7 +426,7 @@ const styles = StyleSheet.create({
   top: {
     flexDirection: "row",
     alignItems: "center",
-    gap: space.lg,
+    gap: space.md,
   },
   topLarge: {
     flexDirection: "column",
@@ -511,11 +526,17 @@ const styles = StyleSheet.create({
   },
   macro: {
     flex: 1,
-    // The bars stand on one line, a name on two lines or not.
+    // The bars stand on one line, whatever is over them.
     justifyContent: "flex-end",
   },
   macroLarge: {
     flex: 0,
+  },
+  // Smaller where «Kohlenhydrate» does not fit a third of the card; with no
+  // line height, as every text that shrinks.
+  macroName: {
+    fontSize: fontSize.small,
+    color: color.textMuted,
   },
   grams: {
     ...font.cardTitle,

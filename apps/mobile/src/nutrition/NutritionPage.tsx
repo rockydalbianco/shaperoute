@@ -93,6 +93,7 @@ export function NutritionPage({ today, onLogIn }: Props) {
             value={view}
             onChange={setView}
             oneLine
+            pageTabs
           />
           {view === "diary" &&
             (NUTRITION_LOOK_ON ? (

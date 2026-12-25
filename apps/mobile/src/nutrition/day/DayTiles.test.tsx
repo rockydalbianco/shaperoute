@@ -48,6 +48,7 @@ const disk = jest.requireMock<MemoryDisk>("expo-file-system");
 beforeEach(() => {
   mockWaterOn.on = true;
   mockWindow.fontScale = 1;
+  mockWindow.width = 390;
 });
 
 afterEach(async () => {
@@ -186,14 +187,28 @@ test("one weigh-in alone makes no line", async () => {
   expect(screen.queryByTestId("weight-tile-line")).toBeNull();
 });
 
-test("with a large text the tiles stand one under the other", async () => {
-  mockWindow.fontScale = 2;
-  await render(<Tiles />);
-  const tiles = screen.getByTestId("water-tile").parent?.parent;
-  expect(StyleSheet.flatten(tiles?.props.style)).toMatchObject({
-    flexDirection: "column",
-  });
-});
+test.each([
+  { width: 390, fontScale: 1, way: "row" },
+  { width: 360, fontScale: 1, way: "row" },
+  { width: 320, fontScale: 1, way: "column" },
+  { width: 390, fontScale: 2, way: "column" },
+])(
+  "on $width points with a text of $fontScale the tiles are in a $way",
+  async ({ width, fontScale, way }) => {
+    await act(async () => {
+      saveWeighIns(WEIGHTS);
+    });
+    mockWindow.width = width;
+    mockWindow.fontScale = fontScale;
+    await render(<Tiles />);
+    const tiles = screen.getByTestId("water-tile").parent?.parent;
+    expect(StyleSheet.flatten(tiles?.props.style)?.flexDirection).toBe(way);
+    // One under the other, the weight has room for its little line.
+    expect(screen.queryAllByTestId("weight-tile-line")).toHaveLength(
+      way === "row" ? 0 : 1,
+    );
+  },
+);
 
 test("the drop is blue and the scale yellow: never the red of an error", async () => {
   await render(<Tiles />);

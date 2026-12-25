@@ -256,6 +256,19 @@ test("a run published comes without a pull; two told together are read once", as
   expect(asked()).toHaveLength(2);
 });
 
+test("a run published while a comment is being written waits for its sheet to go", async () => {
+  const [[, sheet]] = OPEN_OVER;
+  const { rerender } = await openFeed();
+  await rerender(<Feed over={sheet(true)} />);
+  jest.useFakeTimers();
+  await act(async () => tellDrawingsPublished());
+  await passes(5000);
+  expect(asked()).toEqual([]);
+  await rerender(<Feed over={sheet(false)} />);
+  await passes(1000);
+  expect(asked()).toEqual([ALL, FOLLOWING]);
+});
+
 test("a run published while something else has the screen is there when the Feed is back", async () => {
   const { unmount } = await openFeed();
   await unmount();

@@ -442,7 +442,9 @@ export function FeedScreen({
 }
 
 /** Reads the tabs again, `REREAD_AFTER_MS` after the first call: once for all
- * those that come meanwhile. */
+ * those that come meanwhile. Under something a card has open, once that has
+ * left: the new page may be without that card, and the comment half written in
+ * its sheet would go with it. */
 function useReread(...tabs: (() => void)[]): () => void {
   const latest = useRef(tabs);
   useEffect(() => {
@@ -462,12 +464,17 @@ function useReread(...tabs: (() => void)[]): () => void {
     if (timer.current !== null) {
       return;
     }
-    timer.current = setTimeout(() => {
+    const read = () => {
+      if (somethingOpenOver()) {
+        timer.current = setTimeout(read, LEAVING_MS);
+        return;
+      }
       timer.current = null;
       for (const refresh of latest.current) {
         refresh();
       }
-    }, REREAD_AFTER_MS);
+    };
+    timer.current = setTimeout(read, REREAD_AFTER_MS);
   }, []);
 }
 

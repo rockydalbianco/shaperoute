@@ -1,0 +1,49 @@
+name: Simulator photos
+
+# Trial: the app in an iOS simulator on a GitHub Mac instead of the user's own.
+# Standard macOS runners are free on public repositories. Only a push to the
+# trial branch starts it. No secrets and no server: the API address points
+# nowhere. Artifacts of a public repository can be downloaded by anyone with a
+# GitHub account, so the photos must show made-up data only.
+
+on:
+  push:
+    branches: [chore/github-mac-simulator-trial]
+
+concurrency:
+  group: simulator-photos-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  photos:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      # The device boots while the packages install.
+      - name: Install and boot
+        run: |
+          bash tools/simulator_photos.sh boot > boot.log 2>&1 &
+          boot=$!
+          npm ci
+          wait "$boot" || { cat boot.log; exit 1; }
+          cat boot.log
+
+      - name: Photos
+        run: bash tools/simulator_photos.sh photos
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: simulator-photos
+          path: out/simulator-photos
+          retention-days: 3

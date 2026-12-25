@@ -844,6 +844,67 @@ nostre citando la fonte; la riga 137 vale solo per EpiCentro.
 | 136 | Contains public sector information licensed under the Open Government Licence v3.0. | Contains public sector information licensed under the Open Government Licence v3.0. | Contains public sector information licensed under the Open Government Licence v3.0. | Contains public sector information licensed under the Open Government Licence v3.0. | Contains public sector information licensed under the Open Government Licence v3.0. |
 | 137 | Includes information from EpiCentro (ISS), licensed under CC BY 4.0. | Contiene informazioni di EpiCentro (ISS), con licenza CC BY 4.0. | Enthält Informationen von EpiCentro (ISS), lizenziert unter CC BY 4.0. | Contient des informations d'EpiCentro (ISS), sous licence CC BY 4.0. | Contiene información de EpiCentro (ISS), con licencia CC BY 4.0. |
 
+### Sesto gruppo — le due figure e le nove tappe (in attesa di approvazione)
+
+Contenuto di salute: spento fino al parere (scelta 10). La pagina
+(138–146) e le nove tappe, tre righe ciascuna (147–173): 147–149 le
+settimane 1–8, 150–152 le 9–12, 153–155 le 13–16, 156–158 le 17–20,
+159–161 le 21–24, 162–164 le 25–28, 165–167 le 29–32, 168–170 le 33–36,
+171–173 dalla 37. Sotto ogni tappa la riga della fonte (60).
+
+Fonte: ACOG, «How Your Fetus Grows During Pregnancy» (aggiornata a
+gennaio 2024, rivista a marzo 2026), riletta nel browser il 2026-12-25.
+In fondo alla pagina c'è scritto «Copyright 2026 by the American
+College of Obstetricians & Gynecologists. All rights reserved» (letto):
+le righe non copiano la pagina, ne scelgono tre fatti per tappa e li
+ridicono con parole nostre, citando la fonte. Se questo basti è una
+domanda per la richiesta di parere sulle regole.
+
+Scelte dette all'utente: nessuna riga dice «il tuo bambino»; nessuna
+riga parla di maschi o femmine (la pagina ne ha due, lasciate fuori);
+l'ultima tappa si intitola «From week 37» e non «Weeks 37–40», perché
+il conto non si ferma a 40 (scelta 2); niente centimetri, grammi o
+paragoni (scelta 8).
+
+| # | en | it | de | fr | es |
+|---|---|---|---|---|---|
+| 138 | Week by week | Settimana per settimana | Woche für Woche | Semaine après semaine | Semana a semana |
+| 139 | An illustration, not a measurement: every body changes in its own way. | È un'illustrazione, non una misura: ogni corpo cambia a modo suo. | Eine Illustration, keine Messung: Jeder Körper verändert sich auf seine Weise. | Une illustration, pas une mesure : chaque corps change à sa façon. | Es una ilustración, no una medida: cada cuerpo cambia a su manera. |
+| 140 | Show the drawing of the uterus and the baby | Mostra il disegno dell'utero e del bambino | Zeichnung von Gebärmutter und Baby anzeigen | Afficher le dessin de l'utérus et du bébé | Mostrar el dibujo del útero y del bebé |
+| 141 | A simple drawing, not a picture of your pregnancy: sizes and positions are not to scale. | Un disegno semplice, non un'immagine della tua gravidanza: misure e posizioni non sono in scala. | Eine einfache Zeichnung, kein Bild deiner Schwangerschaft: Größen und Positionen sind nicht maßstabsgetreu. | Un dessin simple, pas une image de ta grossesse : les tailles et les positions ne sont pas à l'échelle. | Un dibujo sencillo, no una imagen de tu embarazo: los tamaños y las posiciones no están a escala. |
+| 142 | Week {n} | Settimana {n} | Woche {n} | Semaine {n} | Semana {n} |
+| 143 | Weeks {from}–{to} | Settimane {from}–{to} | Wochen {from}–{to} | Semaines {from} à {to} | Semanas {from}–{to} |
+| 144 | From week {n} | Dalla settimana {n} | Ab Woche {n} | À partir de la semaine {n} | Desde la semana {n} |
+| 145 | In these weeks, usually: | In queste settimane, di solito: | In diesen Wochen, in der Regel: | Pendant ces semaines, en général : | En estas semanas, por lo general: |
+| 146 | Every pregnancy has its own pace: what you see here is general information, not a check on yours. | Ogni gravidanza ha i suoi tempi: quello che vedi qui è un'informazione generale, non un controllo sulla tua. | Jede Schwangerschaft hat ihr eigenes Tempo: Was du hier siehst, ist eine allgemeine Information, keine Kontrolle deiner Schwangerschaft. | Chaque grossesse a son rythme : ce que tu vois ici est une information générale, pas un contrôle de la tienne. | Cada embarazo tiene su ritmo: lo que ves aquí es información general, no un control del tuyo. |
+| 147 | The brain and the spinal column start to take shape. | Il cervello e la colonna vertebrale cominciano a prendere forma. | Gehirn und Wirbelsäule beginnen, Form anzunehmen. | Le cerveau et la colonne vertébrale commencent à prendre forme. | El cerebro y la columna vertebral empiezan a tomar forma. |
+| 148 | The tissue of the heart begins to develop. | Il tessuto del cuore comincia a svilupparsi. | Das Herzgewebe beginnt sich zu entwickeln. | Le tissu du cœur commence à se développer. | El tejido del corazón empieza a desarrollarse. |
+| 149 | Hands and feet appear, with fingers and toes still joined. | Compaiono mani e piedi, con le dita ancora unite. | Hände und Füße erscheinen, Finger und Zehen sind noch verbunden. | Les mains et les pieds apparaissent, avec des doigts encore reliés entre eux. | Aparecen las manos y los pies, con los dedos todavía unidos. |
+| 150 | Arms, legs, hands and feet have a soft frame of cartilage: bone comes later. | Braccia, gambe, mani e piedi hanno una struttura morbida di cartilagine: l'osso arriva dopo. | Arme, Beine, Hände und Füße haben ein weiches Gerüst aus Knorpel: Knochen kommt später. | Les bras, les jambes, les mains et les pieds ont une structure souple en cartilage : l'os vient plus tard. | Brazos, piernas, manos y pies tienen una estructura blanda de cartílago: el hueso llega después. |
+| 151 | The eyelids form and stay shut. | Si formano le palpebre, che restano chiuse. | Die Augenlider bilden sich und bleiben geschlossen. | Les paupières se forment et restent fermées. | Se forman los párpados, que permanecen cerrados. |
+| 152 | The kidneys start to work and the fingernails appear. | I reni cominciano a lavorare e compaiono le unghie delle mani. | Die Nieren nehmen ihre Arbeit auf, und die Fingernägel erscheinen. | Les reins commencent à fonctionner et les ongles des mains apparaissent. | Los riñones empiezan a funcionar y aparecen las uñas de las manos. |
+| 153 | The bones get harder, above all the long ones. | Le ossa si induriscono, soprattutto quelle lunghe. | Die Knochen werden härter, vor allem die langen. | Les os durcissent, surtout les os longs. | Los huesos se endurecen, sobre todo los largos. |
+| 154 | The skin is still very thin: you can see through it. | La pelle è ancora molto sottile: ci si vede attraverso. | Die Haut ist noch sehr dünn und durchscheinend. | La peau est encore très fine : on voit à travers. | La piel es todavía muy fina: se ve a través de ella. |
+| 155 | Hearing begins to develop. | L'udito comincia a svilupparsi. | Das Gehör beginnt sich zu entwickeln. | L'ouïe commence à se développer. | El oído empieza a desarrollarse. |
+| 156 | The digestive system is at work. | L'apparato digerente funziona. | Das Verdauungssystem arbeitet. | Le système digestif fonctionne. | El aparato digestivo funciona. |
+| 157 | On a scan, ears, nose and lips can be told apart. | In un'ecografia si riconoscono orecchie, naso e labbra. | Im Ultraschall sind Ohren, Nase und Lippen zu erkennen. | À l'échographie, on reconnaît les oreilles, le nez et les lèvres. | En una ecografía se reconocen las orejas, la nariz y los labios. |
+| 158 | A fine down, called lanugo, starts to cover the body. | Una peluria sottile, la lanugine, comincia a coprire il corpo. | Ein feiner Flaum, das Lanugohaar, beginnt den Körper zu bedecken. | Un fin duvet, le lanugo, commence à recouvrir le corps. | Un vello fino, el lanugo, empieza a cubrir el cuerpo. |
+| 159 | Kicks and turns get stronger. | Calci e giravolte si fanno più forti. | Tritte und Drehungen werden kräftiger. | Les coups de pied et les retournements deviennent plus forts. | Las patadas y los giros son más fuertes. |
+| 160 | The sucking reflex develops. | Si sviluppa il riflesso di suzione. | Der Saugreflex entwickelt sich. | Le réflexe de succion se développe. | Se desarrolla el reflejo de succión. |
+| 161 | The lines that will become fingerprints and footprints form. | Si formano le linee che diventeranno le impronte di mani e piedi. | Es bilden sich die Linien, aus denen Finger- und Fußabdrücke werden. | Les lignes qui deviendront les empreintes des mains et des pieds se forment. | Se forman las líneas que serán las huellas de manos y pies. |
+| 162 | A loud sound can cause a startled movement. | Un rumore forte può provocare un movimento di sorpresa. | Ein lautes Geräusch kann eine Schreckbewegung auslösen. | Un bruit fort peut provoquer un sursaut. | Un ruido fuerte puede provocar un sobresalto. |
+| 163 | The eyelids can open and close. | Le palpebre possono aprirsi e chiudersi. | Die Augenlider können sich öffnen und schließen. | Les paupières peuvent s'ouvrir et se fermer. | Los párpados pueden abrirse y cerrarse. |
+| 164 | The lungs are formed but not yet ready to work outside the uterus. | I polmoni sono formati, ma non ancora pronti a funzionare fuori dall'utero. | Die Lunge ist ausgebildet, aber noch nicht bereit, außerhalb der Gebärmutter zu arbeiten. | Les poumons sont formés, mais pas encore prêts à fonctionner hors de l'utérus. | Los pulmones están formados, pero aún no están listos para funcionar fuera del útero. |
+| 165 | Stretching, kicking and grasping movements are possible. | Sono possibili movimenti come stirarsi, scalciare e afferrare. | Bewegungen wie Strecken, Treten und Greifen sind möglich. | Des mouvements comme s'étirer, donner des coups de pied et saisir sont possibles. | Son posibles movimientos como estirarse, dar patadas y agarrar. |
+| 166 | The eyes sense changes in light. | Gli occhi avvertono i cambiamenti di luce. | Die Augen nehmen Veränderungen des Lichts wahr. | Les yeux perçoivent les changements de lumière. | Los ojos perciben los cambios de luz. |
+| 167 | The lanugo starts to go away. | La lanugine comincia a sparire. | Das Lanugohaar beginnt zu verschwinden. | Le lanugo commence à disparaître. | El lanugo empieza a desaparecer. |
+| 168 | The bones harden, while the skull stays soft and flexible. | Le ossa si induriscono, mentre il cranio resta morbido e flessibile. | Die Knochen härten aus, der Schädel bleibt weich und beweglich. | Les os durcissent, tandis que le crâne reste souple et flexible. | Los huesos se endurecen, mientras que el cráneo sigue blando y flexible. |
+| 169 | The fingernails reach the fingertips. | Le unghie arrivano alla punta delle dita. | Die Fingernägel reichen bis zu den Fingerspitzen. | Les ongles atteignent le bout des doigts. | Las uñas llegan a la punta de los dedos. |
+| 170 | A turn to the head-down position, ready for birth, may happen. | Può avvenire la girata a testa in giù, in posizione per la nascita. | Die Drehung in die Kopflage für die Geburt kann stattfinden. | Le retournement tête en bas, en position pour la naissance, peut avoir lieu. | Puede producirse el giro a la posición cabeza abajo, de cara al nacimiento. |
+| 171 | Circulation, muscles and bones have finished developing. | Circolazione, muscoli e ossa hanno completato lo sviluppo. | Kreislauf, Muskeln und Knochen sind fertig entwickelt. | La circulation, les muscles et les os ont terminé leur développement. | La circulación, los músculos y los huesos han completado su desarrollo. |
+| 172 | Lungs, brain and nervous system are completing their development. | Polmoni, cervello e sistema nervoso stanno completando lo sviluppo. | Lunge, Gehirn und Nervensystem schließen ihre Entwicklung ab. | Les poumons, le cerveau et le système nerveux achèvent leur développement. | Los pulmones, el cerebro y el sistema nervioso están terminando su desarrollo. |
+| 173 | Fat keeps building up under the skin, to keep warm after birth. | Il grasso continua ad accumularsi sotto la pelle, per tenere caldo dopo la nascita. | Unter der Haut lagert sich weiter Fett an, das nach der Geburt warm hält. | La graisse continue de s'accumuler sous la peau, pour tenir chaud après la naissance. | La grasa sigue acumulándose bajo la piel, para mantener el calor después del nacimiento. |
+
 ## Scelte tecniche (dell'agente, su delega; vanno in ADR-0496)
 
 *(in scrittura)*

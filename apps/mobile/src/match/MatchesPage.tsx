@@ -14,6 +14,8 @@ import { runDistanceLabel } from "../units/format";
 import type { Units } from "../units/units";
 import { useUnits } from "../units/useUnits";
 import { matchDistanceText } from "./indoorRows";
+import { lineupOn } from "./lineup/lineupOn";
+import { LineupEntry } from "./lineup/LineupPage";
 import { RESULT_LABELS } from "./MatchEnd";
 import { pageStyles as styles } from "./matchPageStyles";
 import { matchLine, matchSeasonOf, rowResultOf } from "./matchStats";
@@ -55,6 +57,7 @@ export function MatchesPage({ sport, today = new Date(), fetchFn }: Props) {
       <Text style={styles.title} accessibilityRole="header">
         {t("Matches")}
       </Text>
+      {lineupOn() && <LineupEntry sport={sport} />}
       {data === null ? (
         <Text style={styles.empty}>{t("Log in to count your activities.")}</Text>
       ) : list === null ? null : (

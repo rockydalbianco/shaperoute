@@ -447,6 +447,14 @@ righe di privacy.
    Conseguenza: la bozza della richiesta all'OMS non ha più parti tra
    parentesi quadre (restano solo nome ed email dell'utente).
 
+12. **Il nome** — proposta: «My children's growth» · «La crescita dei
+   miei figli» · «Das Wachstum meiner Kinder» · «La croissance de mes
+   enfants» · «El crecimiento de mis hijos» (segue «My cycle» e «My
+   pregnancy»; al plurale perché vale per uno o più figli e in
+   italiano non sceglie tra «figlio» e «figlia»). Scartato «Growth
+   log»: in un'app di sport si legge come crescita dei muscoli.
+   L'utente: **«Sì, questo nome»** (2026-12-25).
+
    *(Nota alla scelta 1.)*
    **Richiesta di permesso all'OMS**: bozza in inglese in
    `out/TASK-691/richiesta-permesso-oms.md` (cartella fuori da git,
@@ -487,11 +495,16 @@ Scelte 9 e 10 (2026-12-25): copia a mano senza password, spegnere
 tiene i dati, cancellare un bambino o tutto con una conferma sola.
 Scelta 11 (2026-12-25): parla al genitore, stesso aspetto di MuW,
 negli store una riga sola e nessuna immagine di bambini, nessuna
-pubblicità nelle schermate del registro. Prossima domanda, **12**: il
-nome. Proposta pronta: «My children's growth» · «La crescita dei miei
-figli» · «Das Wachstum meiner Kinder» · «La croissance de mes
-enfants» · «El crecimiento de mis hijos» (come «My cycle» e «My
-pregnancy»; al plurale perché vale per uno o più figli e in italiano
-non sceglie tra figlio e figlia). Alternativa più corta: «Growth
-log», scartata nella proposta perché in un'app di sport si legge
-come crescita dei muscoli. Poi 13, 14.
+pubblicità nelle schermate del registro. Scelta 12 (2026-12-25): il
+nome è «My children's growth» (cinque lingue nella risposta 12).
+Prossima domanda, **13**: il parere professionale. Proposta pronta:
+una sola richiesta scritta, preparata qui e mandata dall'utente allo
+stesso consulente a cui manda quella del ciclo (TASK-673, scelta
+11), con due domande — confermare che il registro senza curve è un
+diario e non un dispositivo medico; a quali condizioni si possono
+mostrare le curve come deciso nella scelta 7. La prima versione non
+aspetta la risposta (non ha contenuti di salute: solo la frase che
+manda dal pediatra), le curve sì; se la risposta sul diario fosse
+contraria, ci si ferma prima dell'accensione, che è comunque dopo la
+1.3.0. I testi che spiegano le curve li rilegge un pediatra scelto
+dall'utente, quando toccherà alle curve. Poi 14.

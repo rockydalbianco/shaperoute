@@ -1257,8 +1257,8 @@ export const DE: Table = {
     "Erlaube ihn für MuW in den Einstellungen, um deine Strecke aufzuzeichnen.",
   // src/activities/RunEnd.tsx, src/social/PublicParts.tsx, PublicRow.tsx,
   // DrawingCard.tsx (TASK-208)
-  "This run could not be kept on the phone. Try again.":
-    "Dieser Lauf konnte nicht auf dem Telefon behalten werden. Versuch es noch einmal.",
+  "This activity could not be kept on the phone. Try again.":
+    "Diese Aktivität konnte nicht auf dem Telefon behalten werden. Versuch es noch einmal.",
   "Save to My activities": "In Meine Aktivitäten speichern",
   Tagged: "Markiert",
   "{name}'s profile": "Profil von {name}",

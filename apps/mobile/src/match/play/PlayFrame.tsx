@@ -120,7 +120,8 @@ export function PlayFrame({
   );
 }
 
-/** «Undo», and beside it the whistle of a sport with halves or quarters. */
+/** «Undo», and beside it the whistle of a sport with halves or quarters, or
+ * golf's next hole. */
 export function PlayUndo({
   onPress,
   disabled,
@@ -130,6 +131,8 @@ export function PlayUndo({
   disabled: boolean;
   whistle?: {
     label: string;
+    /** Another sign than the whistle, after the words: the next hole. */
+    icon?: ImageSourcePropType;
     /** It starts a half: yellow, the one thing to touch. */
     starts: boolean;
     disabled: boolean;
@@ -168,6 +171,7 @@ export function PlayUndo({
           styles.undo,
           styles.beside,
           whistle.starts && styles.starts,
+          whistle.icon !== undefined && styles.signAfter,
           whistle.disabled && styles.off,
           pressed && styles.pressed,
         ]}
@@ -178,7 +182,7 @@ export function PlayUndo({
         accessibilityLabel={whistle.label}
       >
         <Image
-          source={PLAY_ICONS.whistle}
+          source={whistle.icon ?? PLAY_ICONS.whistle}
           style={[styles.icon, whistle.starts && { tintColor: color.onAccent }]}
         />
         <Text
@@ -440,6 +444,9 @@ const styles = StyleSheet.create({
   beside: {
     flex: 1,
     paddingHorizontal: space.md,
+  },
+  signAfter: {
+    flexDirection: "row-reverse",
   },
   starts: {
     backgroundColor: color.accent,

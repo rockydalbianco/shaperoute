@@ -1,6 +1,9 @@
+import { isPreview } from "../updates/channel";
+
 /**
  * The switch of «Save as plan» at the end of a free workout (TASK-638 part
- * A): off until the user tries it and says yes (part B); an OTA brings it.
- * Off, the end of a workout is as it was.
+ * A): on only in the testers' preview, for the user's trial on the phone;
+ * off for everybody else until the user's yes (part B). Off, the end of a
+ * workout is as it was.
  */
-export const SAVE_AS_PLAN_ON = false;
+export const SAVE_AS_PLAN_ON: boolean = isPreview();

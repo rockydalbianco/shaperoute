@@ -17,6 +17,7 @@ import {
   SLOW_SPEED,
   ZoomGesture,
 } from "./FigureZoom";
+import { centreShift } from "./figureBounds";
 import { MOVES } from "./moves";
 
 jest.mock(
@@ -171,6 +172,15 @@ test("the figure fills the stage, under the exercise's name", async () => {
     size: 360,
     paused: false,
     speed: 1,
+  });
+});
+
+test("what the move draws is in the middle of the stage, not its box", async () => {
+  reduceMotion(false);
+  await open();
+  const [x, y] = centreShift(MOVES.squat, 360);
+  expect(screen.getByTestId("figure-zoom-centre")).toHaveStyle({
+    transform: [{ translateX: x }, { translateY: y }],
   });
 });
 

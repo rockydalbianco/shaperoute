@@ -142,7 +142,7 @@ describe("«Save» at the end of a run", () => {
       screen.getByRole("button", { name: "Save to My activities" }),
     );
     expect(
-      screen.getByText("This run could not be kept on the phone. Try again."),
+      screen.getByText("This activity could not be kept on the phone. Try again."),
     ).toBeOnTheScreen();
     expect(screen.queryByTestId("saved-logo")).toBeNull();
   });

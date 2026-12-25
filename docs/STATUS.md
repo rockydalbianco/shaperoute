@@ -90,6 +90,11 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   testi e privacy approvati. Prossimo: A (server, migrazione 0133, modulo
   nuovo + aggancio a `groups.py`) al via del Coordinatore, dopo #2420, 626
   B, 632 e 641. File: — · `tasks/TASK-656.md`
+- **TASK-690 — «I miei piani» più intuitivo e tasti di vetro in
+  registrazione** · ADR-0441 per l'aspetto; A (palestra) nella bozza #2491,
+  spenta: restano foto e sì dell'utente. B (corsa) dopo #1798; C (piani)
+  parte 0 da aprire. File: `gym/WorkoutScreen.tsx`, `RestPanel.tsx`,
+  `SetFields.tsx`, `screens/HoldButton.tsx` (#2491) · `tasks/TASK-690.md`
 - **TASK-667 — La pagina Live col video esterno, i dati e la chat** ·
   ADR-0486; parte 0 chiusa il 2026-12-22 (video su YouTube/Twitch dentro la
   pagina Live, chat solo da chi ti segue, video solo con la conferma 18+).

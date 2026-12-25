@@ -97,7 +97,7 @@ bundle() {
   export EXPO_PUBLIC_API_URL=http://127.0.0.1:9
   say "bundle starts, memory $(sysctl -n hw.memsize), cores $(sysctl -n hw.ncpu)"
   cd apps/mobile
-  npx expo export --platform ios --output-dir "$STATE/dist"
+  npx expo export --platform ios --no-bytecode --output-dir "$STATE/dist"
   npx expo config --json --type public > "$STATE/config.json"
   cd ../..
   say "bundle ready"
@@ -122,12 +122,8 @@ photos() {
   # The other looks, on the same boot: the app reads both files when it opens.
   data=$(xcrun simctl get_app_container "$udid" "$GO" data)
   find "$data/Documents" -maxdepth 6 > "$OUT/documents.txt"
-  docs=$(find "$data/Documents" -name '*.json' -type f | head -1 | xargs -I{} dirname {})
-  if [ -z "$docs" ]; then
-    echo "The app kept no file: no folder for the choices"
-    cat "$OUT/documents.txt"
-    exit 1
-  fi
+  docs="$data/Documents/ExponentExperienceData/@anonymous/shaperoute"
+  [ -d "$docs" ] || { cat "$OUT/documents.txt"; exit 1; }
   echo '{"tone":"light","dark":0,"light":4}' > "$docs/tone.json"
   reopen light
   rm "$docs/tone.json"

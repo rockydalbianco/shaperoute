@@ -1,7 +1,9 @@
 # TASK-694 — «Alimentazione» rifatta attorno al giorno: diario, «Aggiungi cibo», porzioni, obiettivi
 
 **Stato**: Parte 0 chiusa il 2026-12-25: direzione, testi e comportamenti
-della parte A approvati dall'utente. In corso: A1, il Diario nuovo, spento.
+della parte A approvati dall'utente. A1 (il Diario nuovo) è in `main`,
+spenta. In corso: A2, «Aggiungi cibo», e l'accensione nella sola app di
+prova, dove l'utente giudica le due pagine sul suo telefono.
 **Origine**: l'utente, 2026-12-23, con 11 foto di un'altra app: «prendi
 spunto da queste foto e migliora la ns sezione nutrizione e aggiungi in
 caso...». Vista la bozza, alla domanda «Ti va questa direzione, partendo da
@@ -35,16 +37,23 @@ Andamento), disegnate per MuW:
 - copia: `out/nutrizione-bozza/bozza-alimentazione.png` (fuori dal repo)
 
 I due sì valgono per la direzione, l'ordine delle parti, i sette testi e i
-quattro comportamenti. Foto, accensione, OTA e build si chiedono uno per uno.
+quattro comportamenti. Accensione per tutti, OTA e build si chiedono uno per
+uno.
+
+**Prova sul telefono al posto delle foto** (strada del Coordinatore per
+tutte le pagine nuove, 2026-12-25): l'interruttore è `isPreview()`, quindi
+le pagine nuove si vedono solo nell'app di prova dell'utente. Per tutti gli
+altri resta la pagina di prima fino al suo sì (A3).
 
 ## Le parti
 
 | Parte | Cosa | Quando |
 |---|---|---|
 | 678 | Il diario resta fermo a ieri dopo mezzanotte: PR a sé, #2507 | fatta, nell'OTA 49 |
-| A1 | Il Diario nuovo, spento: PR #2521 | scritta, aspetta il merge |
-| A2 | «Aggiungi cibo» nuovo, stesso interruttore, spento | dopo A1 |
-| A3 | Foto dal simulatore → sì dell'utente → accensione → OTA | dopo A2 |
+| A1 | Il Diario nuovo, spento: PR #2521 | in `main` (9bba9e8a, 2026-12-25) |
+| A1b | Acceso solo nell'app di prova (`isPreview()`): PR #2545 | aperta |
+| A2 | «Aggiungi cibo» nuovo, stesso interruttore: PR #2547 | bozza |
+| A3 | Prova sul telefono → sì dell'utente → acceso per tutti → OTA | dopo A2 |
 | B | Porzioni di casa (uovo, fetta, cucchiaio) e «I miei pasti» | parte 0 sua |
 | C | Obiettivi di proteine, carboidrati e grassi; pagina «Andamento» | per ultima, parte 0 sua |
 
@@ -120,6 +129,40 @@ Scelte di A1 decise dall'agente su delega dell'utente:
   sta accanto anche su 320 punti. Lì gli anelli della settimana sono di 35
   invece di 40, per non toccarsi.
 
+Scelte di A2 decise dall'agente su delega dell'utente:
+
+- «Aggiunto» si legge dal pasto del titolo, anche per quello che c'era già
+  prima di aprire la pagina: niente elenco a parte che possa dire altro.
+- Sotto il dito non si sposta niente: finché si resta su un pasto le righe
+  di «Recenti» sono quelle dell'apertura. Un cibo tolto tiene la sua riga,
+  col «+» e i suoi grammi; uno nuovo va in cima.
+- Lo stesso cibo due volte nel pasto: il segno toglie l'ultimo.
+- Gli ingredienti di una ricetta aggiunta sono cibi del pasto come gli
+  altri e hanno la loro riga in «Recenti». «✓» sulla ricetta toglie solo
+  quello che ha portato lei: l'olio dell'insalata resta. Una riga che c'era
+  solo per la ricetta se ne va con lei. Vale anche se la si aggiunge dalla
+  sua pagina («Aggiungi al diario»), che scrive sul giorno mostrato.
+- Un'aggiunta rapida non ha grammi: il nome fa come il «+» e, se è già nel
+  pasto, apre i suoi numeri. Il lettore di schermo sente un tasto solo.
+- Cercando: prima i cibi, poi le ricette con quel nome, poi i tre tasti,
+  che partono dal nome scritto. Dopo un'aggiunta fatta a mano la ricerca si
+  svuota; dopo un «+» resta.
+- Un cibo proprio riscritto conta com'è adesso; uno cancellato lascia gli
+  elenchi, non i pasti in cui è già.
+- «−» e «+» dei grammi: di 5 fino a 50 g, poi di 10, sempre su un numero
+  tondo. Il campo di un cibo mai scritto parte vuoto.
+- «I miei cibi» in ordine alfabetico, trenta alla volta. I gruppi delle
+  ricette partono da quelli del pasto (a cena primi e secondi).
+- I passi (grammi, codice, cibo mio, aggiunta rapida, foto) coprono gli
+  elenchi senza chiuderli: «‹» torna allo stesso punto. La tastiera copre
+  il piede degli elenchi e alza il tasto giallo dei passi.
+- Un cibo toccato nel Diario si apre sulla stessa pagina dei grammi
+  (`EditPortion.tsx`), con «✕» e basta: dietro c'è il Diario.
+- I tre tasti hanno tre colori diversi anche nel «nero e giallo» (666).
+- Su un telefono stretto una parola non si spezza: il nome del pasto si
+  rimpicciolisce, e nel piede il numero va a capo con la sua parola. In
+  tedesco i tre elenchi stanno su due righe: meglio che nasconderne uno.
+
 ## Dove finisce quello che c'è già
 
 | Oggi | Con A acceso |
@@ -194,13 +237,17 @@ Tutto il resto riusa parole già approvate e già tradotte.
   `assets/ui/icons/`, `nutrition/nutritionLookOff.test.tsx`. A turno:
   `nutrition/NutritionPage.tsx` (la scelta fra le due pagine). Nessun testo
   nuovo, quindi niente i18n.
-- **A2**, nuovi, coi loro test: `nutrition/add/{AddFoodPage,FoodRow,GramsStep}.tsx`,
-  `nutrition/add/{foodLists,lastPortions,addedNow}.ts`, le icone. A turno:
-  `i18n/{it,de,fr,es}.ts`, e `nutrition/NutritionWindow.tsx` se il
-  Coordinatore è d'accordo: la finestra (aperta dal pannello degli sport e
-  dal profilo) eredita il posto della barra in basso, che lì non c'è, e con
-  la pagina nuova «Aggiungi cibo» starebbe troppo in alto. Una riga, legata
-  all'interruttore.
+- **A1b**: `nutrition/nutritionLookOn.ts`, `nutrition/nutritionLookOff.test.tsx`
+  e una voce in `updates/previewOnly.test.ts`.
+- **A2**, nuovi, coi loro test: `nutrition/add/` (la pagina `AddFoodPage`,
+  la cornice `AddFrame`, titolo, tasti, elenchi, righe, piede, i passi
+  `AddStep` e `GramsStep`, `EditPortion`; le regole `addedNow.ts`,
+  `lastPortions.ts`, `useMealRows.ts`) e l'icona `barcode`. Di A1:
+  `day/{DayPage,AddButton}.tsx`, `day/mealIcons.ts` e due test. A turno:
+  `i18n/{it,de,fr,es}.ts` e `nutrition/NutritionWindow.tsx`: la finestra
+  (aperta dal pannello degli sport e dal profilo) eredita il posto della
+  barra in basso, che lì non c'è, e «Aggiungi cibo» starebbe troppo in alto.
+  Legata all'interruttore, con una prova che da spento non cambia niente.
 - **Non si toccano**: `DiaryView.tsx` (l'ha cambiato 678), `AddFoodSheet.tsx`,
   `MealCard.tsx`, `EnergyRings.tsx`, `PlanView.tsx`, `RecipeSheet.tsx`.
 
@@ -219,7 +266,8 @@ L'elenco esatto di ogni PR va al Coordinatore prima del codice.
       obiettivi: una prova ciascuno.
 - [ ] Ogni tasto ha un nome per il lettore di schermo e almeno 44 punti; con
       i caratteri grandi niente si taglia. Nessun colore scritto a mano.
-- [ ] Foto in italiano e tedesco, chiaro e scuro, caratteri grandi.
+- [ ] Prova dell'utente sul telefono, nell'app di prova: italiano, chiaro e
+      scuro, caratteri grandi. Il tedesco si guarda disegnato.
 
 ## Fuori scope
 
@@ -232,14 +280,15 @@ L'elenco esatto di ogni PR va al Coordinatore prima del codice.
 
 ## Dove si riparte
 
-Parte 0 chiusa sul ramo `docs/TASK-694-part-0`, senza PR. A1 è la PR #2521
-(ramo `feat/TASK-694-a1-diary`), poi A2. Da provare sul telefono o al
-simulatore, perché qui non si vede: le parole che si rimpiccioliscono da
-sole («Petit-déjeuner» su 360 punti, «Carbohidratos» su 320) e i caratteri
-grandi. Per guardare la pagina senza simulatore: `out/TASK-694/` nel
-checkout principale (`tools/zzDump.test.tsx.txt` scrive gli alberi,
-`preview/toHtml.mjs` li disegna). Chi riprende legge «Come funziona la parte
-A», «Dove finisce quello che c'è già» e i paletti.
+Parte 0 chiusa sul ramo `docs/TASK-694-part-0`, senza PR. A1 è in `main`; A1b
+è la PR #2545 e A2 la PR #2547, dal worktree `tmp/task-694-a1`. Da provare
+sul telefono, perché qui non si vede: le parole che si rimpiccioliscono da
+sole («Petit-déjeuner» su 360 punti, «Carbohidratos» su 320), i caratteri
+grandi, la tastiera nei passi di «Aggiungi cibo». I passi della prova sono in
+`out/coordinatore/prova-app-prossima.md`. Per guardare e provare le pagine
+senza simulatore e senza jest: `out/TASK-694/tools/light/LEGGIMI.md` nel
+checkout principale. Chi riprende legge «Come funziona la parte A», «Dove
+finisce quello che c'è già» e i paletti.
 
 ## Esito
 

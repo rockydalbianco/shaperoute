@@ -26,7 +26,12 @@ rosso alla fine di una corsa) = **PR #2503 in `main`**, spenta. **G3**
 `main`** il 2026-12-25, spenta, nessuna pagina la usa ancora; la riga nel
 Cibo è di TASK-694 (avvisata: sì dell'utente e nome della prop); la
 barra della registrazione aspetta #1798. **Copia per le foto pronta** su
-`main` c0a5fd98, in coda per il simulatore. Dal giro sono
+`main` c0a5fd98. **G4** (la «%» leggibile sulle zone calde di
+`CourtHeat`, non dietro l'interruttore) = **PR #2538**, aperta il
+2026-12-25. **Piano del Coordinatore (2026-12-25)**: niente turno al
+simulatore adesso; l'aspetto entra acceso con `isPreview()` nell'app di
+prova dopo la prossima, così l'utente lo giudica usandolo, e il secondo
+giro di foto si fa subito prima. Dal giro sono
 uscite cose che stonano (vedi G): per questo **la domanda
 sull'accensione non è stata fatta**; prima G2 intera e il secondo turno
 al simulatore. **Accensione solo col sì dell'utente a tutte le foto, H
@@ -627,9 +632,31 @@ imports, groups, groupRuns, activities (decorazione). **Nessun uso** in
 air (vento, termiche), health, readiness (sonno), nutrition (macro), gym,
 body, ski, snow, pool, swim, paddle, water, golf e, dopo G1, match:
 battito, sonno, macro, vento, termiche e i colori degli sport restano
-quelli di oggi. Da correggere all'accensione (difetto piccolo, già di
-oggi): il numero % sulla zona più piena di `CourtHeat` ha 2,59:1 nel tono
-scuro; basta un colore di testo diverso sulla zona piena.
+quelli di oggi. Il numero % sulla zona più piena di `CourtHeat` aveva
+2,59:1 nel tono scuro (difetto già di oggi): corretto con **G4**, qui
+sotto, senza aspettare l'accensione.
+
+**G4 — la «%» di `CourtHeat` (PR #2538, 2026-12-25; sì del Coordinatore
+ai file).** Due file: `match/CourtHeat.tsx` e `match/CourtHeat.test.tsx`;
+`match/PitchHeat.tsx` non scrive percentuali sulle zone e non è toccato.
+**Non è dietro `BLACK_YELLOW_ON`**: è un difetto di leggibilità dell'app
+di oggi, si vede per tutti dalla prossima OTA. Decisa dall'agente su
+delega dell'utente: `shareInkOn(strength)` calcola il colore vero della
+zona (l'arancione steso sul fondo del campo alla forza della zona, con
+`tintOver`) e tiene il colore del testo dove ha 4,5:1; dove non li ha
+sceglie il migliore tra `onAccent` (lo scuro delle scritte su un colore)
+e `onBadge` (il bianco). Nessun colore nuovo. Sullo schermo: scuro
+sull'arancione acceso nel tono scuro, bianco sull'arancione scuro nel
+tono chiaro, solo sulle zone con più tempo; le zone pallide e vuote sono
+identiche a prima. Misurato in ogni tono e passo, su ogni forza
+possibile: il minimo passa da 1,98–2,59 (tono scuro) e 3,38–4,37 (tono
+chiaro, passi 0–2) a **4,45**; la zona più calda ha sempre 4,5:1 o più
+(6,89–9,01 nel tono scuro). Il 4,45 e non 4,5 è in una fascia stretta a
+metà tra i due inchiostri: bianco e scuro dell'app distano 19,9:1 e sul
+colore di mezzo nessuno dei due tiene più della radice; la prova fissa
+4,4. Scartato: una targhetta dietro al numero o un numero più grande
+(cambiano il disegno, non solo l'inchiostro). Prove locali non girate
+(lavori pesanti in pausa sul Mac): prima corsa in CI.
 
 **Il giro al simulatore** (2026-12-23, 10:14–10:27, aspetto acceso, tono
 scuro, italiano; copia a `main` a5498675 senza G1; 24 foto in
@@ -725,10 +752,11 @@ giallo, fine palestra con una serie, **visore dei post in tono scuro**
 **Cibo col selettore giallo** (`pageTabs` acceso solo nella copia), la
 **fine della partita** nella schermata di gioco nuova, i **pulsanti di
 registrazione** di TASK-690 A se #2491 è in `main` quel giorno, la **«%»
-di `CourtHeat`** sulla zona più calda nel tono scuro (2,59:1, da
-correggere all'accensione). **La copia è pronta dal 2026-12-25**
-(`main` 5819058d + il ramo di #2513, aspetto acceso, `tsc` 0 errori):
-passi in `out/TASK-666/photos/README.md`.
+di `CourtHeat`** sulla zona più calda nei due toni (per vedere G4 dal
+vero). **La copia è pronta dal 2026-12-25** (riallineata a `main`
+c0a5fd98, aspetto acceso): passi in `out/TASK-666/photos/README.md`.
+**Quando**: non adesso; subito prima dell'app di prova in cui l'aspetto
+entra acceso con `isPreview()` (lo scrive il Coordinatore).
 
 I titoli dei gruppi in Impostazioni (alcuni gialli, altri grigi) **non
 sono un difetto**: prendono il colore della sezione a cui appartengono
@@ -918,6 +946,14 @@ misura vecchia finché non la si riapre: è così in tutta l'app, non è di
 H. Mandate all'utente nelle tavole `pairs/8` e `9`.
 
 ### Z — accensione
+
+**Prima, nell'app di prova (piano del Coordinatore, 2026-12-25)**:
+l'aspetto si accende con `isPreview()` nell'app di prova dopo la
+prossima, così l'utente lo giudica usandolo sul telefono; il secondo
+giro di foto al simulatore si fa subito prima. Chi scrive quella PR
+(`theme/blackYellow.ts` e il suo test) e quando: chiesto al Coordinatore;
+proposta: questo task, dopo la barra della registrazione e la riga del
+Cibo. **Acceso per tutti resta il sì dell'utente.**
 
 Foto dal simulatore di ogni pagina nei due toni → il sì dell'utente →
 `BLACK_YELLOW_ON = true` → OTA del Coordinatore. Nella stessa parte

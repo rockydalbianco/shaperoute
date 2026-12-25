@@ -1,7 +1,7 @@
 # TASK-693 — Pesca sportiva: l'uscita, le catture e i posti segreti
 
 **Stato**: Parte 0 aperta (2026-12-23): prima versione approvata, mancano
-le scelte Q4 e Q7, il bozzetto e i testi
+la scelta Q7, il bozzetto e i testi
 **Fase**: 0 documenti · A sport e catture (spento) · B foto e «I miei posti»
 · C post nel Feed · D foto delle schermate, sì dell'utente, accensione
 **Branch**: documenti su `docs/TASK-693-part-0` · ADR-0501 · il codice
@@ -69,7 +69,7 @@ caccia». Proposta fatta in chat; risposta: «Sì, preparalo».
 
 | Uscita dei dati | Cosa succede |
 |---|---|
-| Mappa del percorso condiviso (post, replay, video, immagine) | Non c'è: il post di pesca non ha mappa né traccia |
+| Mappa del percorso condiviso (post, replay, video, immagine) | Non c'è: il post di pesca non ha mappa né traccia, solo il nome del lago (Q4) |
 | Foto | Senza EXIF, quindi senza il luogo dello scatto (`shrinkPhoto`); mai offerte in «Photos of my activities» |
 | Mappa Live, link dal vivo e tifo | Non offerti durante la pesca |
 | Export GPX e Strava | Non offerti per la pesca |
@@ -77,6 +77,10 @@ caccia». Proposta fatta in chat; risposta: «Sì, preparalo».
 
 Il check-in di sicurezza (TASK-597) oggi vuole un link dal vivo con la
 mappa: in pesca non c'è (Q1).
+
+Il nome del lago nel post è solo testo, mai coordinate. Da verificare nella
+parte A da dove prenderlo senza rete e senza mandare la posizione al server;
+se il laghetto non ha un nome, lo scrive l'utente o il post non lo dice.
 
 **3. Un solo modulo di segnaposti** con TASK-687, concordato con la sua
 sessione il 2026-12-23 (`TASK-687.md`, «Un modulo solo con la pesca», branch
@@ -106,7 +110,7 @@ tinta della famiglia «acqua», da confermare col bozzetto.
 | Q1 | La traccia dell'uscita: dove finisce | Resta sul telefono e al server non va: così il posto non può uscire per errore. Il post è di foto e pesce, senza mappa. In cambio, reinstallando l'app le uscite di pesca non tornano | **«Sì, solo telefono»** (2026-12-23), sapendo che in pesca non ci sono link dal vivo né check-in di sicurezza |
 | Q2 | Le specie | Quindici più «altro» a mano: trota fario, iridea, marmorata, lacustre; salmerino, coregone, luccio, persico reale, persico trota, carpa, tinca, cavedano, scardola, anguilla, siluro. Le ultime usate in cima; niente riconoscimento dalla foto | **«Sì, va bene»** (2026-12-23) |
 | Q3 | Quante foto per pesce | Fino a 3; la prima è la copertina. Restano sul telefono, ridotte; nel Feed solo quelle scelte, e prima di pubblicare l'app mostra quali (lo sfondo può far riconoscere il posto) | **«Sì, 3 foto»** (2026-12-25) |
-| Q4 | Nel post si legge il nome del lago? | No; chi vuole lo scrive nel testo | — |
+| Q4 | Nel post si legge il nome del lago? | No; chi vuole lo scrive nel testo | **«No, mostralo»** (2026-12-25): il post dice il nome del lago. Punto e mappa restano fuori (D5) |
 | Q7 | Quante catture al massimo (si chiede prima del bozzetto) | 1000, contate a parte dai 200 segni della canoa; al limite l'app lo dice e non toglie niente da sola | — |
 | Q5 | Il bozzetto: uscita con «Catch», scheda, «I miei posti», post | Da fare dopo Q1–Q4 | — |
 | Q6 | I testi nelle cinque lingue, compresa la frase sul libretto | In chiaro in chat, dopo il bozzetto | — |

@@ -2559,11 +2559,15 @@ N sul telefono si va a punti. Le due scelte dell'utente del 2026-12-25:
 **Le PR** (la F6a e la F6b sono spente: le accende la F6c, su iPhone)
 
 - **F6a** #2527: telefono e Apple Watch. Entra nel taglio 1.3.0 dopo la B6b e
-  prima della #2434; resta in bozza finché il target `watch` non è compilato
-  sul Mac.
+  prima della #2434.
 - **F6b** #2530: Wear OS, sopra la F6a, da unire dopo.
 - **F6c** #2548: i cinque sport nell'elenco dell'orologio e l'interruttore dalla
   build 20. Entra dopo la F6a e prima della #2434.
+
+**2026-12-25, compilazione sul Mac (turno del Coordinatore)**: il target
+`watch` compila con la F6a da sola (4c69cfc5) e con la F6a e la F6c unite
+(4c69cfc5 + c0b36dcf), `BUILD SUCCEEDED`. La pagina al polso non è ancora stata
+vista in un simulatore né su un orologio vero.
 
 File della F6a: `src/watch/` (`watchMatch.ts`, `watchMessages.ts`,
 `watchTrack.ts`, `watchTexts.ts`, i loro test, `useWatchLiveMatch.test.tsx` e

@@ -53,7 +53,7 @@ import { type PostSection, postSections } from "./postSections";
 import { PostSettings } from "./PostSettings";
 import { PostSheet } from "./PostSheet";
 import { PostSplits } from "./PostSplits";
-import { POST_VIEWER_ON } from "./postViewerOn";
+import { postViewerOn } from "./postViewerOn";
 import { PostWeather } from "./PostWeather";
 import { drawingHeight, RouteMap } from "./RouteMap";
 import { useDoubleTap } from "./useDoubleTap";
@@ -158,7 +158,7 @@ function Page({ post, onClose, onMap }: Props) {
   // part D); no card while they come, hidden by their owner, or none.
   const exercises = useGymExercises(drawing.id, { on: isTrackless(drawing.activity) });
   const sections = postSections(post, units, undefined, stats);
-  const paged = POST_VIEWER_ON && hasPostPages(post);
+  const paged = postViewerOn() && hasPostPages(post);
   const map = (
     <RouteMap
       id={post.id}

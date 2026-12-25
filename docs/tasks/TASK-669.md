@@ -10,8 +10,10 @@ commit 20b68a8a) e spenta per tutti gli altri; B1, la scena del video
 pagina; le foto di A3 fermate dal Coordinatore il 2026-12-25 (l'utente
 giudica la scheda dal telefono nell'app di prova, il resto si guarda
 prima dell'accensione per tutti); B2 data dal Coordinatore alla sessione
-di B1, lista dei file mandata; poi le domande all'utente, il suo sì e
-l'accensione per tutti
+di B1 e in `main` il 2026-12-25 (#2546, merge 7ac00945), «Video»
+acceso solo nell'app di prova; l'utente ha visto i fotogrammi («Va bene
+così», scelta 10); poi la sua prova sul telefono (B3), le domande, il
+suo sì e l'accensione per tutti
 **Fase**: 5 · **Filone**: Allenamento, chiesto direttamente dall'utente il
 2026-12-22
 **Branch**: documenti su `docs/TASK-669-part-0` (in `main` col lotto del
@@ -450,8 +452,31 @@ codice. I percorsi sono sotto `apps/mobile/src/`.
     c'è solo dove c'è la scheda (il proprio allenamento); «Share»
     aspetta che i dati dell'allenamento siano arrivati, così il video
     non esce col solo tempo; l'unico strumento del video è «Music».
+  - **in `main` (2026-12-25)**: PR #2546, merge 7ac00945, CI verde su
+    57ba02c9; gli otto file della lista e nient'altro.
+    `GYM_SHARE_VIDEO_ON = isPreview()`: «Video» c'è solo nell'app di
+    prova, sul proprio allenamento in palestra; per tutti gli altri la
+    pagina è quella di prima. La prima versione della prova della pagina
+    aveva 7 prove rosse su 10 (difetto della prova, non dell'app: un
+    `jest.mock` con `requireActual` dentro un giro di import), trovate e
+    corrette dal Coordinatore. Nessuna prova sul telefono ancora.
+  - **Limiti noti**, dalla consegna: la scheda e il video chiedono
+    l'allenamento ciascuno per conto suo (due richieste; si uniscono
+    quando A3 è chiusa); dal Feed, nell'attimo prima che la chiave sia
+    trovata, «Share» su «Video» è libero e farebbe il solo tempo (per
+    chiuderlo `useGymShareKey` deve dire «sto cercando»); costruire la
+    scena ferma il disegno della pagina per un momento, due volte, come
+    il video della corsa; quanto ci mette a fare il video sul telefono
+    non è misurato.
 - **B3 — la prova sul telefono e l'accensione.** Il video sull'iPhone
   dell'utente (Instagram lo accetta), il suo sì, l'accensione e l'OTA.
+  I tre passi per l'utente nell'app di prova, mandati al Coordinatore
+  per la sua guida: (1) «My activities» → un proprio allenamento in
+  palestra → «Share» → «Video»: gira in piccolo, 12 secondi; con gli
+  esercizi nascosti solo tempo e battito; (2) «Music», un brano o
+  «None», poi «Share»: quanti secondi passano fino al foglio di
+  condivisione; (3) il video salvato a tutto schermo (testi tagliati o
+  piccoli, la musica) e in una Storia di Instagram.
   Dalla consegna di B1, da guardare: l'impaginazione del video è quella
   della «Story» (corpi a sinistra, numeri 2 × 2), non quella del
   bozzetto coi quattro numeri in riga: è la differenza più visibile e
@@ -812,3 +837,30 @@ scritta. I primi tre chiudono «Da verificare»:
     comparisse un «Exceeded timeout of 5000 ms» lì, il rimedio è
     spostare le prove più pesanti (il campionamento dei blocchi, la
     scena uguale a sé stessa) in un file loro, non alzare il limite.
+
+Dalla parte B2 (PR #2546, 2026-12-25), prese dalla sessione che l'ha
+scritta; le prime tre con l'ok del Coordinatore:
+
+56. **Il video c'è solo con la scheda accesa**:
+    `gymVideo = gymCard && GYM_SHARE_VIDEO_ON`, quindi solo sul proprio
+    allenamento in palestra, con account.
+57. **«Share» su «Video» aspetta i dati dell'allenamento** (`ready` di
+    `gym/useGymVideo.ts`: quel che mostra il post è noto, o non lo sarà
+    per chiave, account, rete o errore): il video non esce col solo
+    tempo perché l'API era lenta.
+58. **Niente domanda «Together» per la palestra.**
+59. **L'unico strumento del video è «Music»**: `toolsOf(format, gymCard)`,
+    con un secondo argomento nuovo, falso per tutti gli altri.
+60. **L'anteprima è quella del video della corsa** (stessa misura, stesso
+    tocco per fermarla), con la scena passata così com'è.
+61. **L'allenamento si chiede solo quando si apre «Video»**, una volta
+    per chiave; la scena si costruisce una volta e resta in memoria
+    finché la pagina è aperta.
+62. **Il nome del file viaggia col video in corso**, non col formato
+    scelto: cambiare formato a metà non lo cambia.
+63. **Una sola scena** per `scene` e `fallback` di `RunVideo`: il video
+    della palestra non ha mappa.
+64. **Nelle prove della pagina la scena è una controfigura** di due
+    fotogrammi (le immagini vere sono di `gymVideo.test.ts`); un'ultima
+    prova passa la scena vera per «Share». La scena finta è una spia sul
+    modulo vero, non una fabbrica di `jest.mock`.

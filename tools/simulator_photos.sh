@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Photos of the app's first page in Expo Go, on a GitHub Mac (trial).
 #   simulator_photos.sh boot     install Expo Go on a device and prepare it
+#   simulator_photos.sh fetch    download Expo Go (kept in the cache)
 #   simulator_photos.sh photos   start Metro, open the app, take the photos
 set -euo pipefail
 
@@ -11,9 +12,22 @@ GO="host.exp.Exponent"
 PORT=8081
 OUT="$PWD/out/simulator-photos"
 STATE="${RUNNER_TEMP:?only on a GitHub runner}/simulator-photos"
+GO_ARCHIVE="$PWD/.expo-go/expo-go.tar.gz"
 mkdir -p "$OUT" "$STATE"
 
 say() { echo "[$(date +%H:%M:%S)] $*" | tee -a "$OUT/times.txt"; }
+
+fetch() {
+  [ -f "$GO_ARCHIVE" ] && return
+  url=$(curl -fsSL --retry 5 --retry-all-errors https://api.expo.dev/v2/versions/latest |
+    jq -r --arg s "$SDK" '.data.sdkVersions[$s].iosClientUrl')
+  mkdir -p "$(dirname "$GO_ARCHIVE")"
+  # Whole or not at all: a download cut short never gets the final name.
+  curl -fsSL --retry 5 --retry-all-errors -o "$GO_ARCHIVE.part" "$url"
+  tar -tzf "$GO_ARCHIVE.part" > /dev/null
+  mv "$GO_ARCHIVE.part" "$GO_ARCHIVE"
+  say "Expo Go downloaded"
+}
 
 boot() {
   xcrun simctl list devices available -j > "$STATE/devices.json"
@@ -25,10 +39,8 @@ boot() {
 
   say "boot 1 starts"
   xcrun simctl boot "$udid"
-  url=$(curl -fsSL --retry 3 https://api.expo.dev/v2/versions/latest |
-    jq -r --arg s "$SDK" '.data.sdkVersions[$s].iosClientUrl')
   mkdir -p "$STATE/ExpoGo.app"
-  curl -fsSL --retry 3 "$url" | tar -xz -C "$STATE/ExpoGo.app"
+  tar -xzf "$GO_ARCHIVE" -C "$STATE/ExpoGo.app"
   app="$STATE/ExpoGo.app"
   # The archive holds either the bundle's contents or the bundle itself.
   [ -f "$app/Info.plist" ] || app=$(find "$app" -maxdepth 2 -name '*.app' -type d | head -1)
@@ -54,6 +66,20 @@ boot() {
   xcrun simctl bootstatus "$udid"
   xcrun simctl location "$udid" set 46.0679,11.1211
   say "boot 2 done, Expo Go ready"
+}
+
+shot() {
+  xcrun simctl io "$udid" screenshot "$OUT/$1.png"
+  say "photo $1, load $(sysctl -n vm.loadavg)"
+}
+
+reopen() {
+  xcrun simctl terminate "$udid" "$GO" || true
+  xcrun simctl openurl "$udid" "exp://127.0.0.1:$PORT"
+  for n in 1 2; do
+    sleep 20
+    shot "$1-$n"
+  done
 }
 
 photos() {
@@ -88,14 +114,32 @@ photos() {
   say "app opened"
   for n in 1 2 3 4 5 6; do
     sleep 15
-    xcrun simctl io "$udid" screenshot "$OUT/photo-$n.png"
-    say "photo $n, load $(sysctl -n vm.loadavg)"
+    shot "first-$n"
   done
+
+  # The other looks, on the same boot: the app reads both files when it opens.
+  data=$(xcrun simctl get_app_container "$udid" "$GO" data)
+  find "$data/Documents" -maxdepth 6 > "$OUT/documents.txt"
+  docs=$(find "$data/Documents" -name '*.json' -type f | head -1 | xargs -I{} dirname {})
+  if [ -z "$docs" ]; then
+    echo "The app kept no file: no folder for the choices"
+    cat "$OUT/documents.txt"
+    exit 1
+  fi
+  echo '{"tone":"light","dark":0,"light":4}' > "$docs/tone.json"
+  reopen light
+  rm "$docs/tone.json"
+  echo '{"language":"de"}' > "$docs/language.json"
+  reopen german
+  rm "$docs/language.json"
+  xcrun simctl ui "$udid" content_size accessibility-extra-large
+  reopen large-text
   tail -30 "$OUT/metro.log"
 }
 
 case "${1:-}" in
+  fetch) fetch ;;
   boot) boot ;;
   photos) photos ;;
-  *) echo "usage: $0 boot|photos" >&2; exit 2 ;;
+  *) echo "usage: $0 fetch|boot|photos" >&2; exit 2 ;;
 esac

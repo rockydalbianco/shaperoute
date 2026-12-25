@@ -27,16 +27,47 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
-          cache: npm
 
-      # The device boots while the packages install.
-      - name: Install and boot
-        run: |
-          bash tools/simulator_photos.sh boot > boot.log 2>&1 &
-          boot=$!
-          npm ci
-          wait "$boot" || { cat boot.log; exit 1; }
-          cat boot.log
+      - uses: actions/cache/restore@v6
+        id: packages
+        with:
+          path: |
+            node_modules
+            apps/mobile/node_modules
+            packages/shared-types/node_modules
+          key: simulator-packages-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.nvmrc', 'package-lock.json', 'apps/mobile/scripts/patch-watch-connectivity.js') }}
+
+      - uses: actions/cache/restore@v6
+        id: expo-go
+        with:
+          path: .expo-go
+          key: simulator-expo-go-57.0.0
+
+      - name: Packages
+        if: steps.packages.outputs.cache-hit != 'true'
+        run: npm ci
+
+      - name: Expo Go
+        run: bash tools/simulator_photos.sh fetch
+
+      # Saved before the photos, so a failed photo does not lose them.
+      - uses: actions/cache/save@v6
+        if: steps.packages.outputs.cache-hit != 'true'
+        with:
+          path: |
+            node_modules
+            apps/mobile/node_modules
+            packages/shared-types/node_modules
+          key: ${{ steps.packages.outputs.cache-primary-key }}
+
+      - uses: actions/cache/save@v6
+        if: steps.expo-go.outputs.cache-hit != 'true'
+        with:
+          path: .expo-go
+          key: ${{ steps.expo-go.outputs.cache-primary-key }}
+
+      - name: Boot
+        run: bash tools/simulator_photos.sh boot
 
       - name: Photos
         run: bash tools/simulator_photos.sh photos
@@ -46,4 +77,4 @@ jobs:
         with:
           name: simulator-photos
           path: out/simulator-photos
-          retention-days: 3
+          retention-days: 1

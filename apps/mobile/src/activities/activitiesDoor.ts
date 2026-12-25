@@ -26,6 +26,7 @@ import { type DrawingChoice, isSeen } from "../api/drawings";
 import { appBody } from "../body/bodyProfile";
 import { tellUnlocked } from "../game/unlockedRuns";
 import { forgetGearFor, keepGearFor, sendWaitingGear } from "../gear/gearOut";
+import { dropWorkout } from "../gym/gymHistoryCache";
 import {
   forgetGolfRoundFor,
   keepGolfRoundOfRun,
@@ -792,14 +793,16 @@ export function useActivitiesOf(
     [baseUrl, endSession, fetchFn, key, token],
   );
 
-  // A run deleted takes its photos off the phone too (TASK-208); the API
-  // drops its own with the run.
+  // A run deleted takes its photos off the phone too (TASK-208), and a
+  // workout its sets out of the histories kept (TASK-653); the API drops its
+  // own with the run.
   const { remove: removeFromList } = activities;
   const remove = useCallback(
     (id: string) => {
       removeFromList(id);
       if (owner !== null) {
         forgetPhotosOf(owner, id);
+        dropWorkout(owner, id);
       }
     },
     [owner, removeFromList],

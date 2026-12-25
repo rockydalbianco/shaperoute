@@ -95,7 +95,11 @@ export function keepWorkout(owner: number, workout: WaitingWorkout): void {
     if (done.has(of)) {
       continue;
     }
-    const before = mine.get(of);
+    // One's own exercise written with another kind starts anew: its kind is
+    // that of its last set, as the API says it.
+    const found = mine.get(of);
+    const before =
+      (found?.history.kind ?? entry.kind) === entry.kind ? found : undefined;
     done.set(of, {
       owner,
       of,
@@ -108,6 +112,33 @@ export function keepWorkout(owner: number, workout: WaitingWorkout): void {
   }
   const others = list.filter((item) => !(item.owner === owner && done.has(item.of)));
   kept.save([...done.values(), ...others].slice(0, MAX_KEPT_HISTORIES));
+}
+
+/**
+ * Takes the workout `id`, which the user has just deleted, out of every
+ * history kept for `owner` (TASK-653): no number of it is shown again, nor
+ * its exercises in «Recent» for it alone. What is left is partial, as the
+ * records may have been its own: only the API can say the others. A history
+ * with no other workout goes whole.
+ */
+export function dropWorkout(owner: number, id: string): void {
+  const list = kept.load();
+  const next = list.flatMap((item): KeptHistory[] => {
+    const { workouts, points } = item.history;
+    const left = workouts.filter((workout) => workout.id !== id);
+    const others = points.filter((point) => point.workout !== id);
+    if (
+      item.owner !== owner ||
+      (left.length === workouts.length && others.length === points.length)
+    ) {
+      return [item];
+    }
+    const history = { ...item.history, workouts: left, points: others };
+    return left.length === 0 ? [] : [{ ...item, partial: true, history }];
+  });
+  if (next.length !== list.length || next.some((item, n) => item !== list[n])) {
+    kept.save(next);
+  }
 }
 
 /** Keeps `history` of `of` for `owner`, first; the oldest go past the most. */

@@ -1,8 +1,9 @@
-import type { GymHistory } from "@shaperoute/shared-types";
+import type { GymHistory, GymSet } from "@shaperoute/shared-types";
 import example from "@shaperoute/shared-types/fixtures/gym-history.json";
 
 import type { WaitingWorkout } from "./exerciseHistory";
 import {
+  dropWorkout,
   GYM_HISTORY_FILE,
   keepHistory,
   keepWorkout,
@@ -129,5 +130,52 @@ describe("a workout just sent (TASK-653)", () => {
   test("a workout with no exercises writes nothing", () => {
     keepWorkout(1, sent("new", []));
     expect(files.size).toBe(0);
+  });
+
+  test("one's own exercise written with another kind starts anew", () => {
+    const named = (key: string, set: object): WaitingWorkout => ({
+      key,
+      request: {
+        started_at: "2026-12-20T17:00:00Z",
+        ended_at: "2026-12-20T18:00:00Z",
+        sets: [{ name: "Side plank", at_s: 60, live: true, ...set } as GymSet],
+      },
+    });
+    keepWorkout(1, named("reps", { kind: "bodyweight", reps: 10 }));
+    keepWorkout(1, named("time", { kind: "timed", duration_s: 60 }));
+    const [kept, ...others] = keptHistories(1);
+    expect(others).toEqual([]);
+    expect(kept.kind).toBe("timed");
+    expect(kept.workouts.map((workout) => workout.id)).toEqual(["time"]);
+    // The same kind again adds to it.
+    keepWorkout(1, named("more", { kind: "timed", duration_s: 70 }));
+    expect(keptHistories(1)[0].workouts).toHaveLength(2);
+  });
+
+  test("deleted, it leaves every history, and what is left waits for the API", () => {
+    keepHistory(1, "bench_press", history);
+    keepHistory(2, "bench_press", history);
+    keepWorkout(1, sent("new", ["bench_press", "back_squat"]));
+    dropWorkout(1, "new");
+    // The squat was in no other workout; the bench press may have records of it.
+    expect(keptHistories(1).map((one) => one.workouts)).toEqual([history.workouts]);
+    expect(keptHistories(1)[0].points).toEqual(history.points);
+    expect(keptHistory(1, "bench_press")).toBeNull();
+    keepHistory(1, "bench_press", history);
+    expect(keptHistory(1, "bench_press")).toEqual(history);
+    // Another account's stay, and one that is in none writes nothing.
+    expect(keptHistory(2, "bench_press")).toEqual(history);
+    const before = [...files.values()];
+    dropWorkout(1, "unknown");
+    expect([...files.values()]).toEqual(before);
+  });
+
+  test("an old workout deleted, past the page kept, takes its point away", () => {
+    const [old, ...points] = history.points;
+    const page = history.workouts.filter((workout) => workout.id !== old.workout);
+    keepHistory(1, "bench_press", { ...history, workouts: page });
+    dropWorkout(1, old.workout);
+    expect(keptHistories(1)).toEqual([{ ...history, workouts: page, points }]);
+    expect(keptHistory(1, "bench_press")).toBeNull();
   });
 });

@@ -2,12 +2,14 @@
 
 **Stato**: In corso · parte 0 (soli documenti) **chiusa il 2026-12-22**
 (scelte 0–6, 8–11 e 13 dell'utente, ADR-0486; 7 e 12 si chiudono con le
-parti); **parte A** (prova del lettore): codice in `main` (#2439),
-**esito provvisorio del 2026-12-23** in «Esito della parte A»; restano la
-prova su iPhone e su Android. Nessun'altra parte di codice partita
+parti); **parte A** (prova del lettore) **chiusa il 2026-12-25**: codice
+in `main` (#2439, #2467), provata dall'utente su iPhone; **YouTube dentro
+la pagina, Twitch pulsante che apre fuori** (scelta 6 chiusa); Android
+non verificato. Nessun'altra parte di codice partita
 **Fase**: 5 · **Branch**: `docs/TASK-667-part-0` (parte 0, senza PR: lo
 unisce il Coordinatore nel lotto dei documenti);
-`docs/TASK-667-part-a` (esito della parte A, senza PR)
+`docs/TASK-667-part-a` e `docs/TASK-667-part-a-outcome` (esito della
+parte A, senza PR)
 **ADR**: ADR-0486, dal Coordinatore (2026-12-22), scritta alla chiusura
 delle scelte: dice cosa cambia di ADR-0469 (scelta 2 allargata alle
 attività singole; il link mostrato dentro la pagina) e di ADR-0456
@@ -237,7 +239,7 @@ Le «proposte» sono previsioni: nessun codice parte da una previsione.
 | 3 | I commenti arrivano a chi fa sport durante l'attività | no: vibrano solo i tifi; i commenti si leggono alla fine | **«Sì, tutte»** (2026-12-22, conferma delle proposte 3, 4, 5, 8 e 9 mostrate in chiaro): i commenti non vibrano, vibrano solo i tifi; si leggono alla fine |
 | 4 | Quanto restano i commenti | 7 giorni, come i tifi | **«Sì, tutte»** (2026-12-22): 7 giorni, come i tifi |
 | 5 | Chi ha la live può cancellare un commento e spegnere la chat | sì | **«Sì, tutte»** (2026-12-22): sì, tutte e due le cose |
-| 6 | Piattaforme | YouTube dentro la pagina; Twitch dentro la pagina solo se la prova passa, altrimenti pulsante che apre fuori | **«Sì, così»** (2026-12-22): YouTube dentro la pagina; Twitch dentro la pagina solo se la prova sul telefono passa, altrimenti un pulsante che lo apre fuori da MuW. Scartata «Solo YouTube» |
+| 6 | Piattaforme | YouTube dentro la pagina; Twitch dentro la pagina solo se la prova passa, altrimenti pulsante che apre fuori | **«Sì, così»** (2026-12-22): YouTube dentro la pagina; Twitch dentro la pagina solo se la prova sul telefono passa, altrimenti un pulsante che lo apre fuori da MuW. Scartata «Solo YouTube». **Chiusa il 2026-12-25, dopo la prova sul telefono: «Sì, pulsante»** alla domanda «Twitch resta il pulsante che apre fuori da MuW, su tutti i telefoni?». YouTube dentro la pagina; Twitch pulsante, uguale su ogni telefono (i motivi in «Esito della parte A») |
 | 7 | Forma della pagina | video in alto, sotto due schede «Data» e «Chat»; bozza disegnata prima del codice | **«Sì, va bene»** (2026-12-22, alla bozza disegnata mostrata in chat): in alto il nome col pallino della diretta e «Close», poi il video; sotto due schede, «Data» (mappa, numeri, «Updated…», il tasto del tifo) e «Chat» (i commenti, ognuno con la bandierina per segnalarlo, e il campo per scrivere). Niente sopra il video. È la forma: colori e stile si vedono con le foto della parte B |
 | 8 | Pagina web del link (`site/live`) | video sì, chat no | **«Sì, tutte»** (2026-12-22): video sì, chat no |
 | 9 | Avviso a chi trasmette («mostri dove sei, adesso; chiedi a chi riprendi») | sì, una volta, prima di incollare il primo link | **«Sì, tutte»** (2026-12-22): sì, una volta, prima del primo link. Il testo esatto (5 lingue) resta da approvare prima del codice (scelta 12) |
@@ -397,10 +399,10 @@ video il cui proprietario vieta l'incorporamento.
 | L'identità di Android (`https://app.getmuw.android`)? | YouTube la accetta e la diretta parte; la WebView di Android in sé resta da provare | WebKit sul Mac |
 
 **In due righe.** **YouTube: sì**, dentro la pagina, confermato
-dall'utente sul suo iPhone (in linea, con l'audio). **Twitch**: sul suo
-telefono parte anche lui; dove sta nella pagina Live è una scelta
-dell'utente, chiesta il 2026-12-25 (vedi sotto). Finché non risponde
-vale il pulsante che lo apre fuori da MuW.
+dall'utente sul suo iPhone (in linea, con l'audio). **Twitch: il
+pulsante che lo apre fuori da MuW, su tutti i telefoni**: scelta
+dell'utente del 2026-12-25 («Sì, pulsante»), anche se sul suo telefono
+il lettore parte.
 
 **Twitch, in chiaro.** Il lettore parte, anche sul telefono dell'utente.
 Quello che parla contro il metterlo dentro la pagina non è tecnico:
@@ -417,10 +419,19 @@ Quello che parla contro il metterlo dentro la pagina non è tecnico:
 
 La scelta 6 dell'utente dice «dentro la pagina solo se la prova passa,
 altrimenti un pulsante che lo apre fuori». La prova sul suo telefono è
-passata; i tre punti qui sopra restano. Proposta fatta all'utente:
-**Twitch resta il pulsante che apre fuori, su tutti i telefoni**.
-Alternative dette: dentro la pagina solo dove lo schermo è largo almeno
-400 punti; dentro la pagina ovunque, rimpicciolito sui più stretti.
+passata; i tre punti qui sopra restano. Detti all'utente tutti e tre,
+con la proposta «Twitch resta il pulsante che apre fuori, su tutti i
+telefoni» e le due alternative (dentro la pagina solo dove lo schermo è
+largo almeno 400 punti; dentro la pagina ovunque, rimpicciolito sui più
+stretti).
+
+**Scelta dell'utente, 2026-12-25**: alla domanda «Twitch resta il
+pulsante che apre fuori da MuW, su tutti i telefoni?» ha risposto **«Sì,
+pulsante»**. La scelta 6 è chiusa così. La parte B costruisce il lettore
+di YouTube nella pagina Live e, per un link di Twitch, solo il pulsante
+«Watch on Twitch»: nessun lettore di Twitch nella pagina che va agli
+utenti. La pagina di prova lo tiene, finché esiste. Cambiarlo è di nuovo
+una scelta dell'utente.
 
 ### I tre punti rimandati dalla revisione
 
@@ -526,12 +537,15 @@ telefono dentro la parte B, quando il lettore sta nella pagina Live.
       di prova) in `main`: `f70c0fe7`, 2026-12-23.
 - [x] Prova dell'utente sul telefono vero (iPhone 17 Pro), 2026-12-25:
       «Sì, tutti e cinque».
-- [ ] Simulatore iPhone: **non fatto**. Il video in linea l'ha detto il
-      telefono vero. Resta una sola cosa che solo lì si vede senza un
-      altro telefono: la pagina di Twitch rimpicciolita sotto i 400
-      punti. Serve soltanto se Twitch va dentro la pagina.
+- [x] Simulatore iPhone: **non serve più**, posto in coda lasciato il
+      2026-12-25. Il video in linea l'ha detto il telefono vero; la
+      pagina di Twitch rimpicciolita non interessa più, perché Twitch è
+      il pulsante (scelta 6).
 - [ ] Android su un telefono vero (N4 compreso): **non verificato**.
-      Prima di accendere il video su Android serve questa prova.
+      Prima di accendere il video su Android serve questa prova: resta
+      come condizione dell'accensione (parte E), non della parte A.
+
+**Parte A chiusa il 2026-12-25.**
 
 ## Incroci
 
@@ -603,17 +617,30 @@ revisione indipendente del Coordinatore (0 bloccanti).
 WebKit sul Mac), sul ramo `docs/TASK-667-part-a`. Lo stesso giorno la PR
 piccola **#2467** (`feat/TASK-667-a-trial-sandbox`): `sandbox` sul riquadro
 e deposito privato su iPhone, con due scelte in più nella pagina di prova;
-«pronta» al Coordinatore, si unisce a CI verde. Restano, in ordine:
+in `main` (`f70c0fe7`).
 
-1. il simulatore iPhone, col turno dato dal Coordinatore, in coda dopo
-   645 C (il video resta in linea? la pagina di Twitch rimpicciolita come
-   si vede?); se la #2467 è già in `main` si prova tutto insieme;
-2. la prova dell'utente sul telefono vero, con l'aggiornamento di prova
-   che pubblica la sessione della 627 col sì dell'utente: un giro è
-   uscito il 2026-12-23 senza la #2467, il prossimo la contiene (la lista
-   è in «Per la prova sul telefono»);
-3. Android, su un telefono vero: tutto «non verificato» fino ad allora.
+2026-12-25: **parte A chiusa.** L'utente ha fatto la prova sul suo iPhone
+(«Sì, tutti e cinque») e ha chiuso la scelta 6 («Sì, pulsante»):
+**YouTube dentro la pagina Live, Twitch pulsante che apre fuori, su tutti
+i telefoni.** Esito sul ramo `docs/TASK-667-part-a-outcome`. Il giro al
+simulatore non serve più.
 
-Chiuse quelle, l'esito diventa definitivo e la voce di `STATUS.md` si
-aggiorna. La parte B aspetta l'esito definitivo, la parola dell'utente e
-il posto in coda.
+Resta aperto, e non è della parte A:
+
+- **Android**: niente è stato provato su un telefono Android (né YouTube
+  nella WebView, né il punto N4). È una condizione dell'accensione.
+- Dentro la parte B, sul telefono: il tocco su un link **dentro** il
+  lettore («Watch on YouTube») deve aprire fuori da MuW (oggi provato su
+  WebKit del Mac e dalle prove di `loadChoice`).
+- La **pagina di prova** «Live video (trial)» e la sua riga sotto «Help»
+  (solo app di prova) si tolgono quando la parte B ha il lettore nella
+  pagina Live: è un compito della parte B, da mettere nella sua lista dei
+  file.
+
+Prossimo: **parte B, il video nella pagina Live.** Parte solo con la
+parola dell'utente (il task è fuori dai tre filoni), un posto in coda e
+la lista dei file approvata dal Coordinatore, in una sessione nuova che
+parte da questo file. Ha già: la forma della pagina (scelta 7), i dieci
+testi in cinque lingue, il codice di `apps/mobile/src/liveVideo/`
+(`liveVideoLink.ts`, `playerHtml.ts`, `LiveVideoPlayer.tsx`, interruttore
+`liveVideoOn.ts` spento) e le note di «Per la parte B».

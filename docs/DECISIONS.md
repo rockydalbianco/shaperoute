@@ -1178,14 +1178,21 @@ delega dell'utente)** — come si mostra il lettore, punti 7 e 8:
 - **I dati del lettore** (#2467): su iPhone la WebView usa il deposito
   privato (`incognito`), che se ne va con la pagina. Su Android mai: lì
   la stessa proprietà cancella i cookie di tutte le WebView dell'app.
-- **Twitch**: il minimo di 400 × 300 non si rispetta in punti veri sugli
-  iPhone più stretti di 400 punti (`tasks/TASK-667.md`, «Esito della
-  parte A»): è il caso previsto dalla scelta 6 dell'utente, Twitch è il
-  pulsante che apre fuori. La prova sul telefono può solo confermarlo;
-  cambiarlo è una scelta dell'utente.
-- **Esito provvisorio**: provato via rete e su WebKit del Mac; iPhone e
-  Android restano da provare, e fino ad allora questa precisazione non
-  promette altro.
+- **Twitch è il pulsante che apre fuori da MuW, su tutti i telefoni**:
+  scelta dell'utente del 2026-12-25 («Sì, pulsante»), che chiude la
+  scelta 6 dopo la prova sul suo telefono, dove pure il lettore parte. I
+  motivi, detti all'utente (`tasks/TASK-667.md`, «Esito della parte A»):
+  il minimo di 400 × 300 non si rispetta in punti veri sugli iPhone più
+  stretti di 400 punti; le pagine di Twitch non dicono che il lettore si
+  possa mostrare dentro un'app; il suo lettore porta dentro MuW la
+  pubblicità di Amazon e un controllo anti-robot. Nella pagina Live che
+  va agli utenti non c'è un lettore di Twitch. Cambiarlo è una scelta
+  dell'utente.
+- **Esito (2026-12-25)**: provato via rete, su WebKit del Mac e
+  dall'utente sul suo iPhone (YouTube resta dentro la pagina, con
+  l'audio). **Android non è stato provato**: prima di accendere il video
+  su Android serve una prova su un telefono vero, e fino ad allora questa
+  precisazione non promette nulla per Android.
 
 ## ADR-0388, precisazione (TASK-655) — L'obiettivo dell'anno nel libretto di volo
 

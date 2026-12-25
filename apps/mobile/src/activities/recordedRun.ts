@@ -133,24 +133,49 @@ function evenly(indices: number[], most: number): number[] {
   return Array.from({ length: most }, (_, i) => indices[Math.round(i * step)]);
 }
 
+/** The most pauses PUT /me/activities/{key} takes (MAX_PAUSES in the API's
+ * activities.py): the imported files keep no more either (importFile.ts). */
+export const MAX_SENT_PAUSES = 1_000;
+
 /**
- * The run as it goes to the API (TASK-701): a track of more fixes than the
- * API takes, a ride of hours, keeps MAX_SENT_FIXES of them, or it would be
- * refused at each «Try again». The first and the last fix stay, and the fix
- * on each side of each pause, so its gap is the same; the rest are taken
- * evenly. A run of fewer fixes goes as it is, the same object. Applied when
- * sending: a run kept whole on the phone, refused before, goes now too.
+ * The pauses as the API takes them: none of no length (the API leaves them
+ * out already; a phone whose clock is ahead of the GPS makes one every ten
+ * seconds), and at most `most`. Over that, the runner's own and the pen's
+ * all stay, then the longest of those the app made, in time order, as
+ * imports/importFile.ts keeps a file's. The same array when nothing goes.
  */
-export function sentRequest(
-  request: ActivityRequest,
-  most: number = MAX_SENT_FIXES,
-): ActivityRequest {
-  const { track } = request;
+function sentPauses(pauses: ActivityPause[], most: number): ActivityPause[] {
+  const lasting = pauses.filter((pause) => pause.to_ms > pause.from_ms);
+  if (lasting.length <= most) {
+    return lasting.length === pauses.length ? pauses : lasting;
+  }
+  return lasting
+    .map((pause, at) => ({ pause, at }))
+    .sort(
+      (a, b) =>
+        Number(a.pause.auto) - Number(b.pause.auto) ||
+        b.pause.to_ms - b.pause.from_ms - (a.pause.to_ms - a.pause.from_ms) ||
+        a.at - b.at,
+    )
+    .slice(0, most)
+    .sort((a, b) => a.at - b.at)
+    .map(({ pause }) => pause);
+}
+
+/**
+ * At most `most` of `track`: the first and the last fix, the fix on each
+ * side of each of `pauses`, so its gap is the same; the rest evenly.
+ */
+function sentTrack(
+  track: ActivityFix[],
+  pauses: ActivityPause[],
+  most: number,
+): ActivityFix[] {
   if (track.length <= most) {
-    return request;
+    return track;
   }
   const kept = new Set<number>([0, track.length - 1]);
-  for (const pause of request.pauses) {
+  for (const pause of pauses) {
     const before = lastAtOrBefore(track, pause.from_ms);
     if (before >= 0) {
       kept.add(before);
@@ -169,5 +194,27 @@ export function sentRequest(
   const fixedSet = new Set(fixed);
   const others = track.map((_, i) => i).filter((i) => !fixedSet.has(i));
   const chosen = [...fixed, ...evenly(others, room)].sort((a, b) => a - b);
-  return { ...request, track: chosen.map((i) => track[i]) };
+  return chosen.map((i) => track[i]);
+}
+
+/**
+ * The run as it goes to the API (TASK-701): a track of more fixes than the
+ * API takes, a ride of hours, keeps MAX_SENT_FIXES of them, and more pauses
+ * than it takes, a slow hike with the auto pause on, keep MAX_SENT_PAUSES;
+ * otherwise it would be refused at each «Try again». The fixes are chosen
+ * with all the pauses recorded, then the pauses are capped. A run within
+ * the limits goes as it is, the same object. Applied when sending: a run
+ * kept whole on the phone, refused before, goes now too.
+ */
+export function sentRequest(
+  request: ActivityRequest,
+  most: number = MAX_SENT_FIXES,
+  mostPauses: number = MAX_SENT_PAUSES,
+): ActivityRequest {
+  const track = sentTrack(request.track, request.pauses, most);
+  const pauses = sentPauses(request.pauses, mostPauses);
+  if (track === request.track && pauses === request.pauses) {
+    return request;
+  }
+  return { ...request, track, pauses };
 }

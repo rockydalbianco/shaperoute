@@ -3,11 +3,20 @@ import walkedRequest from "@shaperoute/shared-types/fixtures/activity-request-wa
 import request from "@shaperoute/shared-types/fixtures/activity-request.json";
 
 import type { ActivityFix, ActivityRequest } from "../api/activities";
-import { MAX_POINTS as MAX_IMPORTED_POINTS } from "../imports/importFile";
+import {
+  MAX_PAUSES as MAX_IMPORTED_PAUSES,
+  MAX_POINTS as MAX_IMPORTED_POINTS,
+} from "../imports/importFile";
 import type { SavedRun } from "../navigation/trackStore";
 import { MAX_WATCH_FIXES } from "../watch/watchTrack";
 import { activityKey } from "./activityKey";
-import { MAX_SENT_FIXES, recordedRun, sameLine, sentRequest } from "./recordedRun";
+import {
+  MAX_SENT_FIXES,
+  MAX_SENT_PAUSES,
+  recordedRun,
+  sameLine,
+  sentRequest,
+} from "./recordedRun";
 
 const ROUTE = request.points as LatLon[];
 const FIXES = request.track.map((fix) => ({
@@ -266,6 +275,9 @@ describe("a track longer than the API takes (TASK-701)", () => {
     expect(MAX_SENT_FIXES).toBe(20_000);
     expect(MAX_IMPORTED_POINTS).toBe(MAX_SENT_FIXES);
     expect(MAX_WATCH_FIXES).toBe(MAX_SENT_FIXES);
+    // And the API's MAX_PAUSES (activities.py), as the imported files keep.
+    expect(MAX_SENT_PAUSES).toBe(1_000);
+    expect(MAX_IMPORTED_PAUSES).toBe(MAX_SENT_PAUSES);
     expect(whole.track.length).toBe(fixes.length);
     expect(whole.track.length).toBeGreaterThan(MAX_SENT_FIXES);
   });
@@ -392,7 +404,8 @@ describe("thinning never breaks on its pauses (TASK-701)", () => {
       request.track[request.track.length - 1].time_ms,
     );
     expect(times).toEqual([...new Set(times)].sort((a, b) => a - b));
-    expect(sent.pauses).toBe(request.pauses);
+    // Only those of no length go: the API leaves them out already.
+    expect(sent.pauses).toEqual(request.pauses.filter((p) => p.to_ms > p.from_ms));
     return times;
   }
 
@@ -437,5 +450,115 @@ describe("thinning never breaks on its pauses (TASK-701)", () => {
       auto: true,
     }));
     checked(requestOf(30_000, pauses), MAX_SENT_FIXES);
+  });
+  /** `count` pauses one every `every` ms, of the lengths `lengthOf` gives. */
+  function pausesOf(
+    count: number,
+    every: number,
+    lengthOf: (i: number) => number,
+    auto: (i: number) => boolean,
+  ): ActivityRequest["pauses"] {
+    return Array.from({ length: count }, (_, i) => ({
+      from_ms: i * every + 200,
+      to_ms: i * every + 200 + lengthOf(i),
+      auto: auto(i),
+    }));
+  }
+
+  /** Whether `kept` holds the longest of `all` the app made, in time order. */
+  function longestAuto(
+    all: ActivityRequest["pauses"],
+    kept: ActivityRequest["pauses"],
+  ) {
+    const length = (p: { from_ms: number; to_ms: number }) => p.to_ms - p.from_ms;
+    const dropped = all.filter((p) => p.auto && !kept.includes(p));
+    const shortestKept = Math.min(...kept.filter((p) => p.auto).map(length));
+    const longestDropped = Math.max(...dropped.map(length));
+    expect(shortestKept).toBeGreaterThanOrEqual(longestDropped);
+    const starts = kept.map((p) => p.from_ms);
+    expect(starts).toEqual([...starts].sort((a, b) => a - b));
+  }
+
+  test("a slow hike of 1,560 pauses: 1,000 go, all the runner's, then the longest", () => {
+    // 2,304 fixes, nearly each closing a pause the app made, and a few of
+    // the runner's and one of the pen, short ones.
+    const pauses = pausesOf(
+      1_560,
+      1_400,
+      (i) => 1_000 + ((i * 37) % 50) * 20,
+      (i) => i % 300 !== 7,
+    );
+    pauses[100] = { ...pauses[100], auto: false, pen: true };
+    const whole = requestOf(2_304, pauses);
+    const sent = sentRequest(whole);
+    expect(sent.pauses).toHaveLength(MAX_SENT_PAUSES);
+    for (const own of pauses.filter((p) => !p.auto)) {
+      expect(sent.pauses).toContain(own);
+    }
+    longestAuto(pauses, sent.pauses);
+    // The track is short enough: it goes whole.
+    expect(sent.track).toBe(whole.track);
+  });
+
+  test("a phone's clock ahead of the GPS: 1,440 pauses of no length leave", () => {
+    const empty = pausesOf(
+      1_440,
+      10_000,
+      () => 0,
+      () => true,
+    );
+    const real = pausesOf(
+      120,
+      10_000,
+      (i) => 2_000 + i,
+      () => true,
+    ).map((p) => ({
+      ...p,
+      from_ms: p.from_ms + 5_000,
+      to_ms: p.to_ms + 5_000,
+    }));
+    const pauses = [...empty, ...real].sort((a, b) => a.from_ms - b.from_ms);
+    const whole = requestOf(15_000, pauses);
+    const sent = sentRequest(whole);
+    expect(sent.pauses).toEqual(real);
+    expect(sent.track).toBe(whole.track);
+  });
+
+  test("more than 1,000 of the runner's: the 1,000 longest, never over", () => {
+    const pauses = pausesOf(
+      1_200,
+      2_000,
+      (i) => 100 + ((i * 53) % 1_200),
+      () => false,
+    );
+    const sent = sentRequest(requestOf(3_000, pauses));
+    expect(sent.pauses).toHaveLength(MAX_SENT_PAUSES);
+    const length = (p: { from_ms: number; to_ms: number }) => p.to_ms - p.from_ms;
+    const dropped = pauses.filter((p) => !sent.pauses.includes(p));
+    expect(Math.min(...sent.pauses.map(length))).toBeGreaterThanOrEqual(
+      Math.max(...dropped.map(length)),
+    );
+    const starts = sent.pauses.map((p) => p.from_ms);
+    expect(starts).toEqual([...starts].sort((a, b) => a - b));
+  });
+
+  test("too many fixes and too many pauses together: both capped", () => {
+    const pauses = pausesOf(
+      1_560,
+      16_000,
+      (i) => 1_000 + ((i * 37) % 14_000),
+      () => true,
+    );
+    const whole = requestOf(25_000, pauses);
+    const sent = sentRequest(whole);
+    expect(sent.track).toHaveLength(MAX_SENT_FIXES);
+    expect(sent.pauses).toHaveLength(MAX_SENT_PAUSES);
+    longestAuto(pauses, sent.pauses);
+    // The fixes were chosen with all the pauses: both sides of each stay.
+    const times = new Set(sent.track.map((fix) => fix.time_ms));
+    for (const pause of pauses) {
+      expect(times.has(Math.floor(pause.from_ms / 1000) * 1000)).toBe(true);
+      expect(times.has(Math.ceil(pause.to_ms / 1000) * 1000)).toBe(true);
+    }
   });
 });

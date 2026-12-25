@@ -346,7 +346,7 @@
       "onWater": false,
       "guided": false,
       "gps": true,
-      "onWatch": false,
+      "onWatch": true,
       "speed": null,
       "nauticalMiles": false,
       "waves": false

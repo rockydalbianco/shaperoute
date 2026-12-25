@@ -36,6 +36,8 @@ final class WatchWakeTests: XCTestCase {
             WatchWake.sport(appleWorkout: 6, outdoor: true, among: sports)?.activity, "basketball")
         XCTAssertEqual(
             WatchWake.sport(appleWorkout: 48, outdoor: true, among: sports)?.activity, "tennis")
+        XCTAssertEqual(
+            WatchWake.sport(appleWorkout: 21, outdoor: true, among: sports)?.activity, "golf")
     }
 
     func testAFlightWakesTheFlight() throws {

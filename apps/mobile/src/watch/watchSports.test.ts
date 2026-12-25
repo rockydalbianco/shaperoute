@@ -125,12 +125,12 @@ describe("the watch's sports", () => {
     });
   });
 
-  it("offer the field sports with a match on the wrist, golf not yet (TASK-552 part F6)", () => {
+  it("offer every sport with a match on the wrist (TASK-552 part F6)", () => {
     const offered = WATCH_SPORTS.filter((sport) => sport.onWatch).map(
       (s) => s.activity,
     );
     expect(WATCH_MATCH_SPORTS.filter((activity) => offered.includes(activity))).toEqual(
-      ["football", "futsal", "basketball", "tennis", "padel"],
+      ["football", "futsal", "basketball", "tennis", "padel", "golf"],
     );
   });
 

@@ -14,8 +14,8 @@ class ExercisesTest {
 
     @Test
     fun everySportOfferedHasAnExerciseOfItsOwn() {
-        // The sports off on the watch (yoga, golf) wait for theirs; one
-        // offered with no exercise would record as a workout.
+        // The sports off on the watch (yoga) wait for theirs; one offered
+        // with no exercise would record as a workout.
         val offered = WatchSports.offered(json)
         assertTrue(offered.isNotEmpty())
         for (sport in offered) {
@@ -38,12 +38,13 @@ class ExercisesTest {
     }
 
     @Test
-    fun theFieldSportsAreFootballBasketballAndTennis() {
+    fun theFieldSportsAreFootballBasketballTennisAndGolf() {
         // TASK-552 part F6: as Health Connect on the phone and the iPhone.
         assertEquals(ExerciseType.SOCCER, Exercises.of("football"))
         assertEquals(ExerciseType.SOCCER, Exercises.of("futsal"))
         assertEquals(ExerciseType.BASKETBALL, Exercises.of("basketball"))
         assertEquals(ExerciseType.TENNIS, Exercises.of("tennis"))
         assertEquals(ExerciseType.TENNIS, Exercises.of("padel"))
+        assertEquals(ExerciseType.GOLF, Exercises.of("golf"))
     }
 }

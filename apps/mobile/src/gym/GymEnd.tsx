@@ -9,7 +9,7 @@ import { isSeen } from "../api/drawings";
 import { heartKcal } from "../body/heartKcal";
 import { apiFetchers, type CoachFetchers } from "../coach/coachData";
 import { nextTimeText } from "../coach/nextTime";
-import { useNextTime } from "../coach/useNextTime";
+import { useGymWeeks, useNextTime } from "../coach/useNextTime";
 import { useBody } from "../body/useBody";
 import { heartReader } from "../health/heartModules";
 import type { HeartReader } from "../health/heartSamples";
@@ -37,6 +37,8 @@ import { type GymPost, GymPostForm, newGymPost } from "./GymPostForm";
 import { saveGymToHealth } from "./gymHealth";
 import { gymKcal, gymKcalLabel } from "./gymKcal";
 import { gymStyles } from "./gymStyles";
+import { NewBestCard } from "./NewBestCard";
+import { NEW_BEST_ON } from "./newBestOn";
 import { SetFields, type SetTexts, textsOf, valuesOfTexts } from "./SetFields";
 import type { PickPhoto } from "../social/PublicParts";
 import { entryOf, type Entry, setOf, valuesOf } from "./setKinds";
@@ -46,6 +48,7 @@ import { SaveAsPlanRow } from "./SaveAsPlanRow";
 import type { GymSaved } from "./useGymOutbox";
 import { useGymHeart } from "./useGymHeart";
 import { changeWorkout, endGymWorkout } from "./useWorkout";
+import { versusLast } from "./versusLast";
 import {
   activeMs,
   chooseExercise,
@@ -76,7 +79,9 @@ type Editing = { kind: "set"; n: number; entry: Entry } | { kind: "new"; entry: 
  * from the watch under its figures (part G, the user's «Un sì per tutti»):
  * the swim's button and lines, one consent for both; with it, its energy
  * from the heart rate (Keytel) when the body has a sex, a weight and a
- * year of birth, and «Show heart rate» in the form of its post.
+ * year of birth, and «Show heart rate» in the form of its post. Over its
+ * summary the records it beat, and in it how it went against the last one of
+ * its plan (TASK-664, behind NEW_BEST_ON).
  */
 export function GymEnd({
   workout,
@@ -138,7 +143,8 @@ export function GymEnd({
   const [feel, setFeel] = useState<GymPlanFeel | null>(null);
   // «Next time: Bench press 62.5 kg» (TASK-491 part C): all the reps at
   // the same weight twice in a row, this workout the second.
-  const nextTime = useNextTime(workout, coach);
+  const weeks = useGymWeeks(coach);
+  const nextTime = useNextTime(workout, weeks);
 
   function edit(set: LoggedSet) {
     const entry = entryOf(set);
@@ -312,7 +318,19 @@ export function GymEnd({
           </View>
         ) : (
           <>
-            <GymEndSummary sets={workout.sets} units={units} onSet={edit} />
+            {NEW_BEST_ON && signedIn && owner !== null && (
+              <NewBestCard owner={owner} workout={workout} units={units} />
+            )}
+            <GymEndSummary
+              sets={workout.sets}
+              units={units}
+              versus={
+                NEW_BEST_ON && signedIn && weeks !== null
+                  ? versusLast(workout, weeks.sessions, units)
+                  : null
+              }
+              onSet={edit}
+            />
             {/* With no set, adding the ones done is the way on (TASK-511). */}
             <Pressable
               style={[gymStyles.button, noSets && gymStyles.primary]}
@@ -361,7 +379,7 @@ export function GymEnd({
         )}
         {problem && (
           <Text style={[gymStyles.muted, gymStyles.danger]}>
-            {t("This run could not be kept on the phone. Try again.")}
+            {t("This activity could not be kept on the phone. Try again.")}
           </Text>
         )}
         {!signedIn && (

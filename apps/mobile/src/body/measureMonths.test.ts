@@ -8,6 +8,8 @@ import { NO_MEASUREMENTS, withMeasures } from "./measurements";
 import {
   monthRows,
   monthsBefore,
+  daysApart,
+  DAYS_A_MONTH,
   monthsBetween,
   monthSummary,
   seriesInUse,
@@ -74,6 +76,13 @@ describe("months", () => {
     expect(monthsBefore("2026-12", 11)).toBe("2026-01");
   });
 
+  it("the days between two days, by the calendar", () => {
+    expect(daysApart("2026-11-30", "2027-01-01")).toBe(32);
+    expect(daysApart("2026-09-10", "2026-12-30")).toBe(111);
+    // Summer time starts on 28 March 2027: still 31 days.
+    expect(daysApart("2027-03-15", "2027-04-15")).toBe(31);
+  });
+
   it("a whole month apart: by the calendar, to the month's end", () => {
     expect(wholeMonthApart("2026-11-15", "2026-12-15")).toBe(true);
     expect(wholeMonthApart("2026-11-15", "2026-12-14")).toBe(false);
@@ -92,7 +101,8 @@ describe("monthSummary", () => {
     expect(weight?.from).toEqual({ month: "2026-09", day: "2026-09-10", value: 84 });
     expect(weight?.to).toEqual({ month: "2026-12", day: "2026-12-30", value: 81 });
     expect(weight?.change).toBe(-3);
-    expect(weight?.perMonth).toBe(-1);
+    // 111 days, 3.65 average months: not the 3 of the calendar's names.
+    expect(weight?.perMonth).toBeCloseTo((-3 * DAYS_A_MONTH) / 111, 10);
   });
 
   it("only the months of the period", () => {
@@ -103,6 +113,20 @@ describe("monthSummary", () => {
     const waist = three?.find((line) => line.series === "waist");
     expect(waist?.change).toBe(-0.5);
     expect(waist?.perMonth).toBeNull();
+  });
+
+  it("the step follows the days, not the months' names", () => {
+    const close = monthRows(
+      [
+        { day: "2026-11-30", kg: 80 },
+        { day: "2027-01-01", kg: 79 },
+      ],
+      NO_MEASUREMENTS,
+    );
+    const line = monthSummary(close, "all", "2027-01")?.[0];
+    // 32 days: about a month, so about the whole kilogram, not half of it.
+    expect(line?.perMonth).toBeCloseTo((-1 * DAYS_A_MONTH) / 32, 10);
+    expect(line?.perMonth).toBeLessThan(-0.9);
   });
 
   it("none with a single month, and none while paused", () => {

@@ -82,7 +82,7 @@ import { isImportedPost, isShown } from "./feedPosts";
 import { OwnPostMenu } from "./OwnPostMenu";
 import { PhotoViewer } from "./PhotoViewer";
 import { PostViewer, type PostViewerPage } from "./PostViewer";
-import { POST_VIEWER_ON } from "./postViewerOn";
+import { postViewerOn } from "./postViewerOn";
 import { PlanPost } from "./PlanPostTile";
 import { PostActions } from "./PostActions";
 import { RecipePost, recipeOfPost } from "./RecipePost";
@@ -290,7 +290,8 @@ export function FeedPost({ post, width, onOpen }: Props) {
   const onPress = tapped(() => tap(() => onOpen?.()));
   // Among the photos the activity opens the post on the whole screen, on
   // its own page (TASK-671): only a post with photos has pages.
-  const onActivityPress = POST_VIEWER_ON
+  const viewerOn = postViewerOn();
+  const onActivityPress = viewerOn
     ? tapped(() => tap(() => setViewingActivity(true)))
     : onPress;
   if (blocked) {
@@ -780,7 +781,7 @@ export function FeedPost({ post, width, onOpen }: Props) {
   // The post's pages in a row on the whole screen (TASK-671), from the post
   // this card already shows: opened on the page that was tapped.
   const viewerPages: PostViewerPage[] =
-    POST_VIEWER_ON && (whole !== undefined || viewingActivity)
+    viewerOn && (whole !== undefined || viewingActivity)
       ? pages.flatMap((item): PostViewerPage[] => {
           if (item.kind === "drawing") {
             return [

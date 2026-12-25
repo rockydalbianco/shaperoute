@@ -11,6 +11,8 @@ export const PLAY_ICONS = {
   twoBalls: require("../../../assets/ui/icons/circles-two.png"),
   zap: require("../../../assets/ui/icons/zap.png"),
   cross: require("../../../assets/ui/icons/x.png"),
+  check: require("../../../assets/ui/icons/check.png"),
+  back: require("../../../assets/ui/icons/chevron-left.png"),
   ball: require("../../../assets/ui/icons/football.png"),
   arrow: require("../../../assets/ui/icons/arrow-right.png"),
   card: require("../../../assets/ui/icons/card.png"),

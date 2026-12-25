@@ -89,8 +89,8 @@ describe.each(Object.entries(ZONES))("in %s", (zone, offset) => {
     expect(probe.monthEnd).toBe(true);
     expect(probe.overSummerTime).toBe(true);
     expect(probe.shortOfIt).toBe(false);
-    // 30 Nov → 28 Feb: three months apart, −2 kg; the step is a third of it.
+    // 30 Nov → 28 Feb: 90 days, −2 kg; the step by the days, in every zone.
     expect(probe.steps).toHaveLength(1);
-    expect(probe.steps[0]).toBeCloseTo(-2 / 3, 10);
+    expect(probe.steps[0]).toBeCloseTo((-2 * 30.4375) / 90, 10);
   });
 });

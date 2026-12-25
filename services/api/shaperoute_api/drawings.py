@@ -79,7 +79,13 @@ from shaperoute_api.flight_takeoffs import refresh_takeoff
 from shaperoute_api.follows import apart_sql, follows_sql
 from shaperoute_api.outfit_tags import OutfitTagBody, tags_on_photos
 from shaperoute_api.push import notify_tagged, tagged_before
-from shaperoute_api.reads import EVERYTHING, INDOOR_ACTIVITIES, Reads, Shown
+from shaperoute_api.reads import (
+    EVERYTHING,
+    INDOOR_ACTIVITIES,
+    INDOOR_RUN_ACTIVITIES,
+    Reads,
+    Shown,
+)
 from shaperoute_api.recommended import preview
 from shaperoute_api.run_stats import (
     FlightSplitBody,
@@ -114,8 +120,12 @@ Visibility = Literal["everyone", "followers", "only_me"]
 PHOTOS_SOURCE = "photos"
 # `plan` for a gym plan posted (TASK-485, plan_posts.py), `routine` for a
 # stretching routine posted (TASK-466 part E, routine_posts.py), `recipe`
-# for a member's recipe posted (TASK-564 part A, recipe_posts.py).
-DrawingSource = RunSource | Literal["photos", "sleep", "plan", "routine", "recipe"]
+# for a member's recipe posted (TASK-564 part A, recipe_posts.py),
+# `prevention` for a «Prevention» routine done and posted (TASK-634 part C,
+# prevention_posts.py).
+DrawingSource = (
+    RunSource | Literal["photos", "sleep", "plan", "routine", "recipe", "prevention"]
+)
 # The only ones that come with the line of a description.
 LINE_BREAK = "\n"
 
@@ -467,6 +477,12 @@ class SeenFields(BaseModel):
     `photos`. Null for any other post. Always answered; the default is for
     the examples written before, and an app that does not know it leaves it
     unread."""
+    prevention: dict[str, Any] | None = None
+    """A «Prevention» routine done and posted (TASK-634 part C,
+    prevention_posts.py, `source` `prevention`): the zone, the minutes and
+    the keys of the exercises, `PreventionDone`. Null for any other post.
+    Always answered; the default is for the examples written before, and an
+    app that does not know it leaves it unread."""
     sleep: SleepSummaryBody | None = None
     """«Sleep last night» (TASK-467 part B1b, sleep_seen.py): the night
     before the activity, while its owner shows it in the post; null for a
@@ -588,6 +604,7 @@ _SEEN_FIELDS = (
     " WHEN d.plan IS NOT NULL THEN 'plan'"
     " WHEN d.stretch_routine IS NOT NULL THEN 'routine'"
     " WHEN d.recipe IS NOT NULL THEN 'recipe'"
+    " WHEN d.prevention IS NOT NULL THEN 'prevention'"
     f" ELSE '{PHOTOS_SOURCE}' END) AS source,"
     # The plan of a gym plan posted (TASK-485): on the drawing itself.
     " d.plan,"
@@ -595,6 +612,8 @@ _SEEN_FIELDS = (
     " d.stretch_routine AS routine,"
     # The recipe of a member's recipe posted (TASK-564 part A): the same.
     " d.recipe,"
+    # What was done of a «Prevention» routine posted (TASK-634 part C).
+    " d.prevention,"
     # The descents of a day of skiing (TASK-424 part C2b): one key of its
     # run_stats row, by its primary key.
     " (SELECT s.stats -> 'ski_descents' FROM run_stats s WHERE s.run_id = r.id)"
@@ -769,6 +788,7 @@ def _seen(row: DictRow, details: Details) -> dict[str, Any]:
         "plan": row.get("plan"),
         "routine": row.get("routine"),
         "recipe": row.get("recipe"),
+        "prevention": row.get("prevention"),
         "sleep": seen_sleep(row.get("sleep")),
         "linkable": bool(row.get("linkable")),
         "post_links_on": bool(row.get("post_links_on")),
@@ -939,7 +959,10 @@ class Drawings:
                 # indoors (TASK-552 part B6a) its own sport; no other run
                 # without a track becomes an activity with one: an app that
                 # reads only `trackless` could not show it.
-                indoor = trackless and run["activity"] in INDOOR_ACTIVITIES
+                indoor = trackless and run["activity"] in (
+                    *INDOOR_ACTIVITIES,
+                    *INDOOR_RUN_ACTIVITIES,
+                )
                 if body.activity is not None and (
                     body.activity != "swimming"
                     if run["pool"]

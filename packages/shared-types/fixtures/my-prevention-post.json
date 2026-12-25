@@ -1,0 +1,19 @@
+{
+  "key": "pv4n8s2k7d1q",
+  "id": "3b7e9a14-6c2d-4f58-9e01-7a5d2c8b4f63",
+  "description": null,
+  "visibility": "followers",
+  "published_at": "2026-12-22T18:30:00Z",
+  "prevention": {
+    "zone": "shoulder",
+    "minutes": 6,
+    "exercises": [
+      "prevShoulderOut",
+      "prevShoulderIn",
+      "prevPullApart",
+      "prevWallSlide",
+      "prevYtw",
+      "shoulder"
+    ]
+  }
+}

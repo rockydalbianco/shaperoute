@@ -4,7 +4,15 @@ import { type DimensionValue, StyleSheet, Text, View } from "react-native";
 import { t } from "../i18n";
 import type { TrackFix } from "../navigation/trackRecorder";
 import { matchHeat } from "../theme/matchHeat";
-import { color, fontSize, fontWeight, radius, space } from "../theme/tokens";
+import {
+  color,
+  fontSize,
+  fontWeight,
+  type Palette,
+  radius,
+  space,
+} from "../theme/tokens";
+import { contrastOf, INK_CONTRAST, tintOver } from "../ui/tint";
 import { CourtCorners } from "./CourtCorners";
 import {
   COURT_HEAT_GRID,
@@ -45,6 +53,43 @@ function pct(share: number): DimensionValue {
   return `${Math.round(share * 10000) / 100}%`;
 }
 
+/** How much of the heat's colour a zone has, for its time beside the most
+ * of any zone: none with no time in it. */
+export function zoneStrength(value: number, most: number): number {
+  return most > 0 && value > 0
+    ? LEAST_OPACITY + (MOST_OPACITY - LEAST_OPACITY) * (value / most)
+    : 0;
+}
+
+/** What `shareInkOn` looks at of a tone: the court's ground and the inks. */
+type ShareGrounds = Pick<Palette, "surface" | "text" | "onAccent" | "onBadge">;
+
+/**
+ * The colour to write a zone's share in (TASK-666, ADR-0485): the text's,
+ * as everywhere, where it reads as words on the zone's own colour
+ * (`INK_CONTRAST`), and where it does not, the app's dark or its white for
+ * words on a colour, whichever reads better there. The zone's colour is
+ * the heat laid over the court at the zone's `strength`, so the pale zones
+ * and the empty ones stay as they were, and the zones with the most time,
+ * where the text's colour had as little as 2:1 in the dark tone, are
+ * written in the dark. Halfway between the two inks neither can keep
+ * 4.5:1 (they are 19.9:1 apart): there the share keeps 4.4:1, in every
+ * tone at every step (`CourtHeat.test.tsx`).
+ */
+export function shareInkOn(
+  strength: number,
+  palette: ShareGrounds = color,
+  heat: string = matchHeat,
+): string {
+  const zone = tintOver(heat, palette.surface, strength);
+  if (contrastOf(palette.text, zone) >= INK_CONTRAST) {
+    return palette.text;
+  }
+  return contrastOf(palette.onAccent, zone) >= contrastOf(palette.onBadge, zone)
+    ? palette.onAccent
+    : palette.onBadge;
+}
+
 type CellsProps = {
   sport: CourtHeatSport;
   /** The time in each zone, row by row from the top as drawn: seconds as
@@ -71,34 +116,34 @@ export function CourtHeatCells({ sport, cells }: CellsProps) {
         accessibilityLabel={t("Where you played")}
       >
         {sport === "tennis" ? <TennisLines /> : <BasketLines wide={wide} />}
-        {cells.map((value, i) => (
-          <View
-            key={i}
-            testID={`court-heat-zone-${i}`}
-            style={[
-              styles.zone,
-              {
-                left: pct((i % columns) / columns),
-                top: pct(Math.floor(i / columns) / rows),
-                width: pct(1 / columns),
-                height: pct(1 / rows),
-              },
-            ]}
-          >
-            {most > 0 && value > 0 && (
-              <View
-                style={[
-                  styles.fill,
-                  {
-                    opacity:
-                      LEAST_OPACITY + (MOST_OPACITY - LEAST_OPACITY) * (value / most),
-                  },
-                ]}
-              />
-            )}
-            {most > 0 && <Text style={styles.share}>{`${shares[i]}%`}</Text>}
-          </View>
-        ))}
+        {cells.map((value, i) => {
+          const strength = zoneStrength(value, most);
+          const ink = shareInkOn(strength);
+          return (
+            <View
+              key={i}
+              testID={`court-heat-zone-${i}`}
+              style={[
+                styles.zone,
+                {
+                  left: pct((i % columns) / columns),
+                  top: pct(Math.floor(i / columns) / rows),
+                  width: pct(1 / columns),
+                  height: pct(1 / rows),
+                },
+              ]}
+            >
+              {strength > 0 && <View style={[styles.fill, { opacity: strength }]} />}
+              {most > 0 && (
+                <Text
+                  style={
+                    ink === color.text ? styles.share : [styles.share, { color: ink }]
+                  }
+                >{`${shares[i]}%`}</Text>
+              )}
+            </View>
+          );
+        })}
       </View>
       <Text style={styles.note}>{t("Both ends in one half")}</Text>
     </View>

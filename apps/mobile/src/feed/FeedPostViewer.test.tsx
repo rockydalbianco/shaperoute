@@ -25,7 +25,7 @@ jest.mock(
 );
 // The switch on, as it will be once the user has seen the viewer: off,
 // «Feed» is as before (`FeedPostPhotoTap.test.tsx`).
-jest.mock("./postViewerOn", () => ({ POST_VIEWER_ON: true }));
+jest.mock("./postViewerOn", () => ({ postViewerOn: () => true }));
 // A card asks for its exercises once it is in the window.
 jest.mock("../ui/useInWindow", () => ({ useInWindow: jest.fn(() => true) }));
 

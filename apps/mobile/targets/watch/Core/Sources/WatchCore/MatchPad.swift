@@ -18,7 +18,7 @@ public enum WatchMatchSport: String, CaseIterable, Sendable {
 
     /// The buttons, in the order the wrist shows them: the phone's (the
     /// user's choice of 2026-12-16, «all of them»), as the API names the
-    /// taps, and «us» and «them» for a game of tennis or padel.
+    /// taps, and «us» and «them» for a point of tennis or padel.
     public var keys: [String] {
         switch self {
         case .football, .futsal:
@@ -33,6 +33,16 @@ public enum WatchMatchSport: String, CaseIterable, Sendable {
             ]
         }
     }
+
+    /// The most sets of tennis and padel, the phone's COURT_RULES; nil for
+    /// a sport without sets.
+    var setsMost: Int? {
+        switch self {
+        case .tennis: return 5
+        case .padel: return 3
+        case .football, .futsal, .basketball, .golf: return nil
+        }
+    }
 }
 
 /// Where the match is: before its first period, in one, between two, over.
@@ -43,14 +53,28 @@ public enum WatchMatchPhase: String, CaseIterable, Sendable {
     case over
 }
 
-/// The games of the set on, in tennis and padel.
-public struct MatchGames: Equatable, Sendable {
+/// A number for each side, in tennis and padel: the games of the set on, the
+/// points of the game on, the sets won.
+public struct MatchPair: Equatable, Sendable {
+    public static let zero = MatchPair(us: 0, them: 0)
+
     public var us: Int
     public var them: Int
 
     public init(us: Int, them: Int) {
         self.us = us
         self.them = them
+    }
+
+    subscript(side: TennisSide) -> Int {
+        get { side == .us ? us : them }
+        set {
+            if side == .us {
+                us = newValue
+            } else {
+                them = newValue
+            }
+        }
     }
 }
 
@@ -72,12 +96,16 @@ public struct WatchMatchCard: Equatable, Sendable {
     public var baseMinutes: Int
     public var scoreUs: Int
     public var scoreThem: Int
-    public var games: MatchGames?
+    /// Tennis and padel: the games of the set on; nil otherwise.
+    public var games: MatchPair?
+    /// Tennis and padel (part F6): the points of the game on, counted one by
+    /// one. Nil from a phone that counts games alone, and in other sports.
+    public var points: MatchPair?
 
     public init(
         sport: WatchMatchSport, keys: [String], counts: [Int], phase: WatchMatchPhase,
         period: Int, periodFromMs: Int64?, baseMinutes: Int, scoreUs: Int, scoreThem: Int,
-        games: MatchGames?
+        games: MatchPair?, points: MatchPair? = nil
     ) {
         self.sport = sport
         self.keys = keys
@@ -89,6 +117,7 @@ public struct WatchMatchCard: Equatable, Sendable {
         self.scoreUs = scoreUs
         self.scoreThem = scoreThem
         self.games = games
+        self.points = points
     }
 
     /// The count of `key`; 0 for a button the card does not have.
@@ -121,7 +150,9 @@ public struct MatchTapRecord: Equatable, Sendable {
 /// to it, and its card puts the wrist right (a tap it refused, a tap of the
 /// phone). Without the phone, the wrist counts on its own and the taps go
 /// with the workout's file. A tap counts at once on the wrist, and «Undo»
-/// takes back the wrist's last one. Pure: the app sends what it returns.
+/// takes back the wrist's last one. In tennis and padel «us» and «them» are
+/// points (part F6), and the score closes its games and sets on its own.
+/// Pure: the app sends what it returns.
 public struct MatchPad: Equatable, Sendable {
     /// How long the tap's text shows, the user's choice: about a second.
     public static let flashMs: Int64 = 1_000
@@ -142,6 +173,13 @@ public struct MatchPad: Equatable, Sendable {
     /// Golf: the hole being played, the card's period, or moved on the
     /// wrist without the phone. 1 in the other sports.
     public private(set) var hole = 1
+    /// Tennis and padel: the score by points, the phone's or, without it,
+    /// the wrist's own. Nil in the other sports, and with a phone that
+    /// counts games alone: «us» and «them» are then games, in `counts`.
+    public private(set) var score: TennisScore?
+    /// The score before the wrist's last point, which «Undo» shows again;
+    /// nil when the phone's match went on without it.
+    private var scoreBefore: TennisScore?
 
     /// Golf's buttons that move from hole to hole, and the most holes.
     static let golfMoves = ["next_hole", "previous_hole"]
@@ -151,6 +189,7 @@ public struct MatchPad: Equatable, Sendable {
         self.sport = sport
         self.startedAtMs = startedAtMs
         counts = Dictionary(uniqueKeysWithValues: sport.keys.map { ($0, 0) })
+        score = TennisScore(sport: sport)
     }
 
     /// The buttons: the phone's, else the sport's own.
@@ -174,18 +213,48 @@ public struct MatchPad: Equatable, Sendable {
         }
         counts = Dictionary(
             zip(card.keys, card.counts).map { ($0, $1) }, uniquingKeysWith: { first, _ in first })
+        score = TennisScore(card: card)
+        forgetScoreBefore()
+    }
+
+    /// The phone's score has the wrist's last point, or does not have it
+    /// yet; any other came after it (a point given on the phone), and
+    /// «Undo» leaves the score to the phone's next card.
+    private mutating func forgetScoreBefore() {
+        guard let before = scoreBefore, let side = last.flatMap({ TennisSide(rawValue: $0.key) })
+        else {
+            scoreBefore = nil
+            return
+        }
+        var after = before
+        after.addPoint(to: side)
+        if score != before, score != after {
+            scoreBefore = nil
+        }
     }
 
     /// A button pressed at `atMs`: counted on the wrist, kept, and the
-    /// message for the phone. Nil for a button the match does not have.
+    /// message for the phone. Nil for a button the match does not have, and
+    /// for a point once the match is over.
     public mutating func tap(_ key: String, id: String, atMs: Int64) -> WatchMessage? {
         guard keys.contains(key), !id.isEmpty, id.count <= MatchTapRecord.idMax else {
             return nil
         }
+        let side = score == nil ? nil : TennisSide(rawValue: key)
+        if side != nil, score?.isOver == true {
+            return nil
+        }
         let record = MatchTapRecord(id: id, key: key, atMs: atMs)
         taps.append(record)
-        flash = record
-        if sport == .golf, Self.golfMoves.contains(key) {
+        // A point has no text of its own: the score shows it at once.
+        flash = side == nil ? record : nil
+        scoreBefore = nil
+        if let side {
+            scoreBefore = score
+            score?.addPoint(to: side)
+            countGames()
+            last = record
+        } else if sport == .golf, Self.golfMoves.contains(key) {
             // Another hole: its counts begin at nothing, and «Undo» waits
             // for the next tap, as on the phone (watchMatch.ts).
             hole = min(max(1, hole + (key == "next_hole" ? 1 : -1)), Self.golfHolesMax)
@@ -209,15 +278,33 @@ public struct MatchPad: Equatable, Sendable {
         guard let record = last else {
             return nil
         }
-        counts[record.key] = max(0, count(of: record.key) - 1)
+        if score != nil, TennisSide(rawValue: record.key) != nil {
+            // Back to the score before, also when the point had closed a
+            // game or a set.
+            score = scoreBefore ?? score
+            countGames()
+        } else {
+            counts[record.key] = max(0, count(of: record.key) - 1)
+        }
         if let index = taps.lastIndex(of: record) {
             taps.remove(at: index)
         }
         last = nil
+        scoreBefore = nil
         if flash == record {
             flash = nil
         }
         return .matchUndo(id: record.id, at: ms)
+    }
+
+    /// The counts of «us» and «them» are the games, as on the phone's card.
+    private mutating func countGames() {
+        guard let score else {
+            return
+        }
+        for side in TennisSide.allCases {
+            counts[side.rawValue] = score.games[side]
+        }
     }
 
     /// The tap whose text shows at `nowMs`, for about a second.

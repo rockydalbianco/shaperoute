@@ -339,8 +339,9 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 - **TASK-673 — «My cycle»** (gravidanza = TASK-686, bambino = TASK-691) ·
   ADR-0491, nessuna migrazione; parte 0 chiusa il 2026-12-23: dati solo sul
   telefono e fuori dal backup, 59 testi e privacy approvati, lista A1–A6
-  approvata. In corso A1 (registro e stime, spenta); esce con la build
-  nativa dopo la 1.3.0. File: — · `tasks/TASK-673.md`
+  approvata. A1 (#2492) e A2, la pagina (#2526), in `main`: accesa solo
+  nell'app di prova, l'utente la giudica sul telefono. Poi A3–A6; per tutti
+  con la build nativa dopo la 1.3.0. File: — · `tasks/TASK-673.md`
 - **TASK-676 — Pilates come sport a sé** · ADR-0492; parte 0 chiusa il
   2026-12-23: tappetino e quattro attrezzi, 27 esercizi, 10 sessioni. P (la
   prova del disegno, tre figure) in `main` (#2493), nessuna schermata la apre.

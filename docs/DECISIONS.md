@@ -16288,7 +16288,8 @@ C chiede i contorni dei laghi, che l'app non ha: `lakes.json` ha solo punti.
 
 ## ADR-0491, precisazione A2 — La pagina di «My cycle»: una finestra aperta dalla sua riga, bozza con «Save», segni per forma
 
-**Stato**: Attiva · 2026-12-25 · TASK-673, parte A2 (PR #2526). Deciso dall'agente su delega dell'utente, dentro le scelte 1–12
+**Stato**: Attiva · 2026-12-25 · TASK-673, parte A2 (PR #2526, in
+`main`, merge `074677e1`). Deciso dall'agente su delega dell'utente, dentro le scelte 1–12
 e i testi approvati il 2026-12-23. Come la pagina si presenta lo vede
 l'utente con le foto al simulatore, e può cambiarlo.
 

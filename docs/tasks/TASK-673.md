@@ -3,10 +3,11 @@
 **Stato**: Parte 0 chiusa per la parte A il 2026-12-23 (scelte 1–12, 59
 testi e righe di privacy approvati dall'utente; lista dei file A1–A6
 approvata dal Coordinatore). **A1 è fatta: in `main` dal 2026-12-23
-(PR #2492, merge `9272aecf`), tutto spento.** **A2 (la pagina) è la PR #2526
-(2026-12-25): accesa solo nell'app di prova col sì dell'utente, spenta
-per tutti gli altri; l'utente la guarda sul telefono e lì dice sì o
-cosa cambiare** (vedi «Parte A2 — dove siamo»). **La gravidanza
+(PR #2492, merge `9272aecf`), tutto spento.** **A2 (la pagina) è in `main` dal
+2026-12-25 (PR #2526, merge `074677e1`): accesa solo nell'app di prova
+col sì dell'utente, spenta per tutti gli altri; l'utente la guarda sul
+telefono e lì dice sì o cosa cambiare** (vedi «Parte A2 — dove
+siamo»). La prossima è A3, in una sessione nuova. **La gravidanza
 (ex parte B) è uscita da questo task il 2026-12-23: è TASK-686 /
 ADR-0496.** **Anche il bambino (ex
 parte C) è uscito lo stesso giorno: è TASK-691 / ADR-0500.** Questo
@@ -820,6 +821,12 @@ Vanno nel blocco i18n di A2 (la 59 in quello di A3).
 
 ### Parte A2 — dove siamo (2026-12-25)
 
+**Esito: PR #2526 unita in `main` dal Coordinatore il 2026-12-25, merge
+`074677e1`, CI verde su `f88c539a` (tutti i job, app compresa).** Resta
+il giudizio dell'utente sul telefono, dopo il prossimo aggiornamento
+dell'app di prova (lo pubblica il Coordinatore): quello che chiede di
+cambiare è un task piccolo a parte o entra in A3.
+
 **PR #2526** (`feat/TASK-673-a2-cycle-page`), al commit `f88c539a`: la
 pagina, **accesa solo nell'app di prova** (`CYCLE_ON = isPreview()`),
 spenta nell'app degli store; `FERTILE_DAYS_ON` spento ovunque. Sessione
@@ -833,8 +840,8 @@ qui sotto (27 file).
    solo per la memoria e il Coordinatore ha tolto i turni al
    simulatore. Al loro posto, la scelta qui sotto.
 3. Il controllo dei tipi (`tsc`) e i test dopo l'ultima modifica non
-   sono girati in locale (pausa dei lavori pesanti sul Mac): li fa la
-   CI, e «#2526 pronta» si scrive solo a CI verde.
+   sono girati in locale (pausa dei lavori pesanti sul Mac): li ha
+   fatti la CI, verde.
 
 **Scelta dell'utente del 2026-12-25 — accesa solo nell'app di prova**
 - Proposta del Coordinatore: `CYCLE_ON = isPreview()`, PR unita, e
@@ -1011,8 +1018,9 @@ fondo al blocco «TASK-673 A2».
 ## Dove si riparte
 
 **Aggiornato il 2026-12-25**: A1 è in `main`; A2 è la bozza #2526 e
-riparte da «Parte A2 — dove siamo»: accesa solo nell'app di prova,
-manca il giudizio dell'utente sul telefono (i passi sono lì). A3–A5 dopo, nell'ordine del Coordinatore.
+è in `main` (#2526), accesa solo nell'app di prova: manca il giudizio
+dell'utente sul telefono (i passi sono in «Parte A2 — dove siamo»). Si
+riparte da A3, in una sessione nuova, da «Per chi scrive A3–A5». A3–A5 dopo, nell'ordine del Coordinatore.
 
 Parte 0 chiusa per A il 2026-12-23, lista approvata dal Coordinatore
 lo stesso giorno (qui sopra, con turni e condizioni). Il codice parte
@@ -1023,8 +1031,8 @@ chiedere per loro.
 
 ## Cosa resta
 
-- A1 fatta; A2 = #2526, accesa solo nell'app di prova: l'utente la
-  guarda sul telefono e dice sì o cosa cambiare; poi A3–A6.
+- A1 e A2 fatte (in `main`); A2 è accesa solo nell'app di prova:
+  l'utente la guarda sul telefono e dice sì o cosa cambiare. Poi A3–A6.
 - L'utente manda la richiesta di parere
   (`out/TASK-673/richiesta-parere-giorni-fertili.md`, cartella
   principale, fuori da git); la risposta decide `FERTILE_DAYS_ON` e può

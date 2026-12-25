@@ -100,6 +100,7 @@ from shaperoute_api.images import (
     with_placed,
 )
 from shaperoute_api.indoor_matches import install_indoor_matches
+from shaperoute_api.indoor_runs import install_indoor_runs
 from shaperoute_api.insights import Insights, route_fields
 from shaperoute_api.jobs import Job, JobEnd, Planner, RouteJobs
 from shaperoute_api.line_directions import (
@@ -477,6 +478,7 @@ def create_app(
     # part B2); they need a token.
     install_matches(app)
     install_indoor_matches(app)  # their runs indoors, without a track (B6a)
+    install_indoor_runs(app)  # a run, walk or ride indoors from Health (TASK-672)
     install_match_posts(app)  # the match of a post, in the Feed (G1)
     install_court_match_posts(app)  # of basketball, tennis, padel (L)
     # The nights of sleep a person publishes, on the profile and in the

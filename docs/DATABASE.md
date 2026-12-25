@@ -2197,10 +2197,12 @@ Coordinatore). **Una sessione di pilates**:
   come per yoga.
 - `group_runs_activity_check`, `favorites` e `run_bests` restano come sono:
   nessuna uscita di gruppo, nessun percorso da rifare, nessun record.
-- Nessuna riga cambia. PostgreSQL rilegge `runs` una volta sola (un solo
-  `ALTER TABLE` per i due vincoli), con la tabella bloccata per quel tempo.
-  `NOT VALID` e poi `VALIDATE` non accorcerebbero il blocco: una migrazione
-  è una transazione sola, e il blocco dura fino alla fine.
+- Nessuna riga cambia. I due vincoli entrano `NOT VALID` in un solo `ALTER
+  TABLE`: PostgreSQL non rilegge `runs`, quindi il blocco non dura di più
+  con più corse. Le righe di prima li rispettano già (i vincoli si allargano
+  soltanto) e ogni riga nuova è controllata. Niente `VALIDATE` nello stesso
+  file: una migrazione è una transazione sola e il blocco durerebbe quanto
+  la lettura.
 - `SET LOCAL lock_timeout = '5s'`: se `runs` è occupata la migrazione si
   ferma invece di aspettare, e l'API non parte; si riavvia e riprova.
 - L'API di prima non conosce `pilates`: tornando indietro, prima si

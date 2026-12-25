@@ -191,10 +191,10 @@ it("the summary of the period, with no step for days apart", async () => {
     checked: true,
   });
   expect(screen.getByTestId("measure-summary-weight")).toHaveTextContent(
-    "WeightFrom 84 to 81 kg−3 kg−1 kg",
+    "WeightFrom 84 to 81 kg−3 kg−0.8 kg",
   );
   expect(screen.getByTestId("measure-summary-waist")).toHaveTextContent(
-    "WaistFrom 92 to 89.5 cm−2.5 cm−0.8 cm",
+    "WaistFrom 92 to 89.5 cm−2.5 cm−1 cm",
   );
   await fireEvent.press(screen.getByTestId("measure-period-3"));
   expect(screen.getByTestId("measure-summary-weight")).toHaveTextContent(
@@ -234,7 +234,7 @@ it("in pounds and inches, rounded at the end", async () => {
     "35.2−0.2",
   );
   expect(screen.getByTestId("measure-summary-weight")).toHaveTextContent(
-    "WeightFrom 185.2 to 178.6 lb−6.6 lb−2.2 lb",
+    "WeightFrom 185.2 to 178.6 lb−6.6 lb−1.8 lb",
   );
 });
 

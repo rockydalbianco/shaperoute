@@ -96,9 +96,11 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   `SetFields.tsx`, `screens/HoldButton.tsx` (#2491) · `tasks/TASK-690.md`
 - **TASK-667 — La pagina Live col video esterno, i dati e la chat** ·
   ADR-0486; parte 0 chiusa il 2026-12-22 (chat solo da chi ti segue, video
-  solo con la conferma 18+). Parte A (prova del lettore) chiusa il 12-25,
-  provata dall'utente su iPhone: YouTube dentro la pagina Live, Twitch pulsante
-  che apre fuori; Android non verificato. Prossimo: B, con la parola dell'utente. File: — · `tasks/TASK-667.md`
+  solo con la conferma 18+). Parte A chiusa il 12-25 (YouTube dentro la pagina
+  Live, Twitch pulsante che apre fuori; Android non verificato). Parte B partita
+  il 12-25, interruttore spento: B1 server = #2532 (bozza; migrazione 0139, passo
+  sul server da chiedere), poi B2 app e B3. File: `live_shares.py`, `moderation.py`,
+  `report_email.py`, `liveShare/**`, `liveVideo/**` · `tasks/TASK-667.md`
 - **TASK-630 — «My setup»: una nota fissa per esercizio della palestra** ·
   nessuna ADR (solo sul telefono, per account); parte 0 chiusa il 2026-12-21;
   A (#2392, riga in «History») in `main` 50f22f2b, spenta. Prossimo: B

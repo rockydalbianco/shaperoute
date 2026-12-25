@@ -1111,6 +1111,30 @@ mappa Live»; il numero è del Coordinatore):
   `live_shares` a cui puntano: una copia che li tenesse senza la live non
   si ripristinerebbe. `live_map_prefs` resta nelle copie.
 
+Migrazione `0139_live_share_videos.sql` (TASK-667 parte B1, ADR-0486,
+`API.md` «Il video di una live»; il numero è del Coordinatore):
+
+- **`live_share_videos`**: il video dal vivo che una live porta, su
+  YouTube o su Twitch. Una riga per live (`share_id`, chiave, `CASCADE` su
+  `live_shares`): `platform` (`youtube`/`twitch`), `video_id` (l'id di 11
+  caratteri del video, o il nome del canale in minuscolo), `added_at`,
+  `hidden_at` (nascosto dal link di una segnalazione: per tutti tranne chi
+  ha la live). **Mai il link incollato, mai video**: un `CHECK` accetta
+  solo un id della forma giusta per la piattaforma. `platform` e
+  `video_id` vuoti insieme sono la riga che resta quando chi ha la live
+  toglie un video nascosto: così uno aggiunto dopo resta nascosto.
+  Nessuna posizione, nessuna colonna su `users`.
+- **`reports_kind_check`** prende `live_video` (`NOT VALID`, come dalla
+  0100 in poi): `target_id` è l'id della live.
+- **Cancellare l'account**: la riga va via per `CASCADE` da `live_shares`,
+  e comunque con la live, un giorno dopo la fine.
+- **La copia dei dati dell'account**: la riga è sotto le live
+  dell'account, quindi c'è; quella della live di un altro no (test in
+  `test_live_videos.py`).
+- **Le copie notturne**: i dati restano fuori (`deploy/backup.sh`,
+  `--exclude-table-data`), come quelli di `live_shares` a cui puntano; un
+  test legge la riga dello script.
+
 Migrazione `0123_safety_consents.sql` (TASK-597 parte A4, ADR-0463; il
 numero è del Coordinatore): solo aggiunte. `safety_contacts.accepted_at`
 (il contatto ha detto sì: in app o dal link dell'email; finché è vuota

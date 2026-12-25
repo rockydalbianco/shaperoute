@@ -5,7 +5,9 @@
 parti); **parte A** (prova del lettore) **chiusa il 2026-12-25**: codice
 in `main` (#2439, #2467), provata dall'utente su iPhone; **YouTube dentro
 la pagina, Twitch pulsante che apre fuori** (scelta 6 chiusa); Android
-non verificato. Nessun'altra parte di codice partita
+non verificato; **parte B** (il video nella pagina Live) **partita il
+2026-12-25**: B1 server = PR #2532 (bozza, «pronta» al Coordinatore), B2
+app e B3 dopo
 **Fase**: 5 · **Branch**: `docs/TASK-667-part-0` (parte 0, senza PR: lo
 unisce il Coordinatore nel lotto dei documenti);
 `docs/TASK-667-part-a` e `docs/TASK-667-part-a-outcome` (esito della
@@ -547,6 +549,86 @@ telefono dentro la parte B, quando il lettore sta nella pagina Live.
 
 **Parte A chiusa il 2026-12-25.**
 
+## Parte B (il video nella pagina Live)
+
+Partita il 2026-12-25 sulla parola dell'utente («Sì, fai partire la parte
+B»). Tre pezzi, ognuno un ramo e una PR, nell'ordine dato dal Coordinatore:
+**B1** server adesso, **B2** app quando B1 è in `main`, **B3** (via la
+pagina di prova) dopo che l'utente ha visto il lettore nella pagina Live
+dell'app di prova. L'interruttore `LIVE_VIDEO_ON` resta `false` per tutta
+la parte B.
+
+### B1 — server (PR #2532, bozza, `feat/TASK-667-b1-live-video-server`)
+
+Cosa c'è (`API.md`, «Il video di una live»; `DATABASE.md`, migrazione
+0139):
+
+- tabella `live_share_videos` (una riga per live) e il tipo `live_video`
+  nelle segnalazioni: migrazione **0139** (numero del Coordinatore);
+- `PUT` / `GET` / `DELETE /me/live-shares/{id}/video`: il server legge il
+  link incollato con le stesse regole dell'app e tiene **solo piattaforma
+  e id**, mai il link; solo YouTube e Twitch;
+- la conferma «I am 18 or older» è quella della mappa Live, detta una
+  volta per tutte e due; dirla qui non cambia chi vede l'account sulla
+  mappa (le tre prove chieste dal Coordinatore ci sono);
+- il video arriva solo a chi può aprire la live nell'app (`GET
+  /live-shares/{id}`, campo `video`); la pagina del sito non lo porta
+  ancora (parte D), la mappa Live mai;
+- «Report video»: tipo `live_video`, per id della live, solo da chi può
+  aprirla; «Hide» dell'email lo nasconde a tutti tranne a chi ha la live,
+  e resta nascosto anche se il video viene cambiato o tolto e rimesso;
+- gli stessi 84 casi di link (`fixtures/live-video-links.json`) letti
+  dalle prove del server e da quelle dell'app: i due lettori danno la
+  stessa risposta su tutti.
+
+File oltre la lista approvata, detti al Coordinatore con «pronta»:
+`fixtures/live-video-state.json` e l'endpoint `GET
+/me/live-shares/{id}/video` (il foglio di B2 deve sapere il video di
+adesso e se i 18 anni sono già stati detti); tre righe in
+`tests/test_moderation.py` (la guardia dei tipi legge la migrazione più
+nuova, come per ogni tipo aggiunto prima); una riga in `deploy/backup.sh`
+(la tabella nuova fuori dalle copie notturne, come tutte quelle che
+puntano a una live: senza, una copia non si ripristinerebbe).
+
+Scelte tecniche (decise dall'agente su delega dell'utente, in ADR-0486,
+precisazione della parte B1): una riga per live in una tabella sua; il
+link non si tiene; segnalazione per id della live; nascosto che
+sopravvive al cambio e al togli-e-rimetti; conferma dei 18 anni nella
+riga della mappa Live senza toccarne la scelta; nell'ora dopo «finished»
+il video c'è ancora; `GET /live` senza video fino alla parte D.
+
+**Cosa non è stato verificato** (da dire così com'è):
+
+- le prove col database (`test_live_videos.py`), `pytest tools`, jest e
+  `tsc` **non sono girate in locale** (il Mac aveva la regola «niente
+  lavori pesanti», Docker spento): la prima corsa è la CI della PR;
+- niente è stato provato su un telefono: B1 è solo server, l'app non
+  chiama ancora questi endpoint;
+- **Android**: come nella parte A, mai provato.
+
+Passo sul server (del Coordinatore, col sì dell'utente): migrazione 0139,
+API e `deploy/backup.sh` dello stesso commit.
+
+### B2 — app (dopo B1 in `main`)
+
+Lista dei file e limiti nelle note della sessione (`task-667-b-piano.md`)
+e qui sotto in «Dove si riparte». In breve: `liveVideoOn()` =
+`LIVE_VIDEO_ON || isPreview()` (solo a B2 completa e con B1 sul server);
+foglio «Add a video» nel menu «Sharing live», avviso della prima volta,
+conferma dei 18 anni; nella pagina Live il video in alto, «Watch on
+{platform}», la riga del ritardo, «Report video», poi i dati; Twitch solo
+il pulsante; **nessuna riga di schede** (scelta 7, «Sì, senza schede»);
+il lettore si rimonta se la WebView perde il processo; i dieci testi
+approvati, blocco i18n subito dopo `// end of TASK-614`. Foto al
+simulatore nel turno del Coordinatore, poi il sì dell'utente all'aspetto
+prima di «pronta». Toglie `live-video-state` da `NOT_READ_BY_THE_APP`.
+
+### B3 — via la pagina di prova
+
+`LiveVideoTrial.tsx`, `LiveVideoTrialEntry.tsx`, le loro prove e le righe
+in `AboutScreen.tsx`, dopo che l'utente ha visto il lettore nella pagina
+Live dell'app di prova.
+
 ## Incroci
 
 - **TASK-593 A** (link «Watch live» sulle partite) e **TASK-663 D**
@@ -661,3 +743,24 @@ Scelta dell'utente dello stesso giorno, sulla forma della pagina (scelta
 resta senza la riga delle schede (niente scheda «Chat» vuota)?». Nella
 parte B la pagina Live non ha la riga delle schede: sotto il video ci sono
 direttamente i dati. La riga «Data» | «Chat» arriva con la parte C.
+
+2026-12-25, **B1 (server) scritta**: il Coordinatore ha dato il via («B1
+adesso, B2 quando B1 è in `main`, B3 dopo che l'utente ha visto il
+lettore nella pagina Live dell'app di prova») e la migrazione **0139**.
+PR **#2532**, in bozza: resta bozza finché il Coordinatore non l'ha fatta
+rileggere da un revisore indipendente; la unisce lui. Cosa contiene e cosa
+non è stato verificato: sopra, in «Parte B», «B1 — server».
+
+Si riparte da qui:
+
+- **B1**: se la revisione chiede correzioni, sul ramo
+  `feat/TASK-667-b1-live-video-server` (mai force-push: si unisce `main`).
+  Il passo sul server (migrazione 0139, API, `deploy/backup.sh`) lo chiede
+  il Coordinatore all'utente.
+- **B2**: ramo nuovo `feat/TASK-667-b2-live-video-app` da `main` **dopo**
+  B1 in `main`. `isPreview()` nell'interruttore solo quando B2 è completa
+  **e** B1 è sul server: prima l'app di prova chiamerebbe endpoint che non
+  ci sono.
+- **Parte C** (la chat) parte da: la pagina Live di B2 senza riga delle
+  schede, i testi della parte C già approvati, e la regola «scrive solo
+  chi ti segue» di ADR-0486. La riga «Data» | «Chat» nasce lì.

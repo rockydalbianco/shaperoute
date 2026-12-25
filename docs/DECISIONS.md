@@ -1194,6 +1194,41 @@ delega dell'utente)** — come si mostra il lettore, punti 7 e 8:
   su Android serve una prova su un telefono vero, e fino ad allora questa
   precisazione non promette nulla per Android.
 
+**Precisazione (2026-12-25, parte B1, PR #2532; deciso dall'agente su
+delega dell'utente)** — come il server tiene il video di una live:
+
+- **Il link non si tiene.** Il server legge il link incollato con le
+  stesse regole dell'app (`live_video_link.py` come `liveVideoLink.ts`) e
+  tiene piattaforma e id; l'indirizzo da aprire si ricostruisce dall'id.
+  Un solo elenco di casi (`fixtures/live-video-links.json`) è letto dalle
+  prove dei due lettori, e una prova confronta le loro costanti: non
+  possono allontanarsi senza che la CI lo dica.
+- **Una riga per live in una tabella sua** (`live_share_videos`), non
+  colonne in `live_shares`: così «Hide» dell'email di segnalazione lavora
+  come per gli altri tipi (una tabella, una colonna `hidden_at`), e la
+  riga va via con la live.
+- **Segnalazione per id della live** (`live_video`), solo da chi può
+  aprirla. **Nascosto resta nascosto**: cambiare il video non lo
+  rimostra, e nemmeno toglierlo e rimetterlo (la riga resta, vuota). Senza
+  questo chi ha la live rimetterebbe in vista da solo un video nascosto,
+  e la seconda segnalazione della stessa persona non manda un'altra email.
+  Lo rimostra solo «Undo».
+- **La conferma dei 18 anni è una sola**, quella della mappa Live
+  (`live_map_prefs.adult_confirmed_at`): scritta dal modulo del video
+  senza toccare la scelta della mappa (riga nuova `nobody`, riga
+  esistente solo dove la conferma mancava) e sotto lo stesso blocco di
+  `live_map.choose`. Tre prove: chi non ha scelto resta `nobody`, chi è
+  `followers` resta `followers`, nessuna live finisce sulla mappa.
+- **Chi riceve il video**: solo `GET /live-shares/{id}`. La pagina del
+  sito (`GET /live`) non lo porta fino alla parte D; la mappa Live mai.
+  Nell'ora dopo «finished», in cui la live mostra il riepilogo, il video
+  c'è ancora; da fermata o scaduta no.
+- **`GET /me/live-shares/{id}/video`** in più rispetto al piano: il foglio
+  dell'app deve sapere il video di adesso e se la conferma è già stata
+  data, senza chiedere la mappa Live.
+- **Fuori dalle copie notturne** (`deploy/backup.sh`), come ogni tabella
+  che punta a una live.
+
 ## ADR-0388, precisazione (TASK-655) — L'obiettivo dell'anno nel libretto di volo
 
 **Stato**: Attiva · 2026-12-23 · TASK-655. Nessuna ADR nuova. Le scelte di

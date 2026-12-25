@@ -142,6 +142,23 @@ test("the same set again is not a better max, with the API's rounding", () => {
   ]);
 });
 
+test("nor more reps at a weight that its box has rounded up", () => {
+  const [heavy, long] = [bench(14, 5), bench(13.75, 10)];
+  const kept = history("load", { heaviest_kg: 14, best_estimate_kg: 18.33 }, [
+    heavy,
+    long,
+  ]);
+  const before = {
+    ...kept,
+    records: kept.records.map((record) => ({
+      ...record,
+      set: record.kind === "heaviest_kg" ? heavy : long,
+    })),
+  };
+  expect(lines([bench(13.8, 10)], before)).toEqual([]);
+  expect(lines([bench(13.8, 9)], before)).toEqual([]);
+});
+
 test("not what reads the same as before", () => {
   expect(lines([bench(60.01, 8)], history("load", { heaviest_kg: 60 }))).toEqual([]);
   const timed = history("timed", { longest_s: 60 });

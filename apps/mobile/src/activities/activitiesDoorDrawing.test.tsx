@@ -202,7 +202,27 @@ test("a workout deleted leaves the histories kept on the phone", async () => {
   await act(async () => {
     result.current.remove(latest.id);
   });
-  expect(keptHistories(OWNER).map((one) => one.workouts)).toEqual([others]);
+  await waitFor(() =>
+    expect(keptHistories(OWNER).map((one) => one.workouts)).toEqual([others]),
+  );
+});
+
+test("one the API did not delete stays in them", async () => {
+  const history = gymHistory as GymHistory;
+  keepHistory(OWNER, "bench_press", history);
+  const yes = api().fetchFn;
+  const fetchFn = jest.fn(async (url: string, init?: RequestInit) => {
+    if (init?.method === "DELETE") {
+      throw new TypeError("Network request failed");
+    }
+    return yes(url, init);
+  });
+  const { result } = await door(fetchFn);
+  await act(async () => {
+    result.current.remove(history.workouts[0].id);
+  });
+  await waitFor(() => expect(result.current.problem).not.toBeNull());
+  expect(keptHistories(OWNER)).toEqual([history]);
 });
 
 test("the runs waiting to be seen by others are counted, whatever the visibility", async () => {

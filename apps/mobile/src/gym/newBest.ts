@@ -5,7 +5,7 @@ import {
   MAX_ESTIMATED_REPS,
 } from "@shaperoute/shared-types";
 
-import { weightLabel } from "../body/bodyUnits";
+import { weightIn, weightLabel } from "../body/bodyUnits";
 import { t } from "../i18n";
 import type { Language } from "../i18n/languages";
 import { clockLabel } from "../navigation/freeRun";
@@ -206,7 +206,11 @@ function mostRepsAtWeight(
   const asHeavy = history.workouts
     .flatMap((workout) => workout.sets)
     .filter(
-      (set) => set.kind === "load" && set.warmup !== true && (set.load_kg ?? 0) >= kg,
+      (set) =>
+        set.kind === "load" &&
+        set.warmup !== true &&
+        // As they are read: the box of a set holds 13.8 for 13.75.
+        weightIn(set.load_kg ?? 0, units) >= weightIn(kg, units),
     );
   return asHeavy.length > 0 && asHeavy.every((set) => (set.reps ?? 0) < reps)
     ? {

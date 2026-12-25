@@ -96,16 +96,23 @@ test("another day of the same program is not the last time", () => {
 });
 
 test("nor is one with just half of the exercises, as two days can have", () => {
-  // The two days of the guided plan for strength without equipment.
+  // As the two days of the guided plan for strength without equipment.
   const body = (exercise: string) =>
     set(exercise, 0, { kind: "bodyweight", load_kg: undefined });
   const both = [body("push_up"), body("bodyweight_squat"), body("plank")];
   const dayA = [...both, body("pull_up")];
-  const dayB = [...both, body("lunge"), body("dip")];
+  const dayB = [...both, body("lunge"), body("dips")];
   expect(versusLast(workout(dayB, 50), [session(2, dayA)], "km")).toBeNull();
   expect(
     versusLast(workout(dayB, 50), [session(2, dayA), session(5, dayB)], "km"),
   ).toBe("vs last Push: 10 min faster");
+});
+
+test("the help of a machine is not weight lifted", () => {
+  const helped = (kg: number) => [...PUSH, set("assisted_dip", kg)];
+  expect(versusLast(workout(helped(45), 58), [session(2, helped(35))], "km")).toBe(
+    "vs last Push: 2 min faster",
+  );
 });
 
 test("the minutes are those between the two times, rounded once", () => {

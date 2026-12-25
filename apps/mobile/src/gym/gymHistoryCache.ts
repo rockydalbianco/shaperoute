@@ -89,12 +89,14 @@ export function keepWorkout(owner: number, workout: WaitingWorkout): void {
     list.flatMap((item) => (item.owner === owner ? [[item.of, item] as const] : [])),
   );
   const done = new Map<string, KeptHistory>();
-  for (const set of workout.request.sets ?? []) {
-    const entry = entryOf(set);
-    const of = historyKey(entry);
-    if (done.has(of)) {
-      continue;
-    }
+  // An exercise as its last set in the workout says it, as on the API.
+  const entries = new Map(
+    (workout.request.sets ?? []).map((set) => {
+      const entry = entryOf(set);
+      return [historyKey(entry), entry] as const;
+    }),
+  );
+  for (const [of, entry] of entries) {
     // One's own exercise written with another kind starts anew: its kind is
     // that of its last set, as the API says it.
     const found = mine.get(of);
@@ -115,16 +117,16 @@ export function keepWorkout(owner: number, workout: WaitingWorkout): void {
 }
 
 /**
- * Takes the workout `id`, which the user has just deleted, out of every
- * history kept for `owner` (TASK-653): no number of it is shown again, nor
- * its exercises in «Recent» for it alone. What is left is partial, as the
- * records may have been its own: only the API can say the others. A history
- * with no other workout goes whole.
+ * Takes the workout `id`, which the user has deleted, out of every history
+ * kept for `owner` (TASK-653): its sets, its point and its records, so no
+ * number of it is shown again, nor its exercises in «Recent» for it alone.
+ * The other workouts go on serving «Last time»; a record taken out is not
+ * known until the API's next answer, and nothing is said against it.
  */
 export function dropWorkout(owner: number, id: string): void {
   const list = kept.load();
   const next = list.flatMap((item): KeptHistory[] => {
-    const { workouts, points } = item.history;
+    const { workouts, points, records, workouts_count } = item.history;
     const left = workouts.filter((workout) => workout.id !== id);
     const others = points.filter((point) => point.workout !== id);
     if (
@@ -133,8 +135,14 @@ export function dropWorkout(owner: number, id: string): void {
     ) {
       return [item];
     }
-    const history = { ...item.history, workouts: left, points: others };
-    return left.length === 0 ? [] : [{ ...item, partial: true, history }];
+    const history: GymHistory = {
+      ...item.history,
+      workouts_count: Math.max(0, workouts_count - 1),
+      workouts: left,
+      points: others,
+      records: records.filter((record) => record.workout !== id),
+    };
+    return left.length === 0 ? [] : [{ ...item, history }];
   });
   if (next.length !== list.length || next.some((item, n) => item !== list[n])) {
     kept.save(next);

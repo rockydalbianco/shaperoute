@@ -1,6 +1,6 @@
 # TASK-700 — partite e registrazioni che si perdono
 
-**Stato**: In lavorazione — PR 1 in `main` (#2563, c0609fd7, 2026-12-26); PR 2 aperta; poi PR 3 e «Record»
+**Stato**: In lavorazione — PR 1 in `main` (#2563, c0609fd7, 2026-12-26); PR 2 aperta (#2574); poi PR 3
 **Fase**: 5 · **ADR**: ADR-0509 · numeri dal Coordinatore il 2026-12-25
 
 ## Obiettivo
@@ -44,15 +44,20 @@ prova che passa da «Save»; la finestra presa dal file finisce adesso, non
 all'ultimo punto (un giro di golf iniziato dopo l'ultimo punto si ritrova
 all'app riaperta).
 
-**«Record» sopra una registrazione finita e non salvata**: aspetta il sì di
-Luca (cambia cosa fa «Record» in ogni sport). Proposta: si apre prima quella,
-la si salva o la si scarta, poi ne comincia una nuova. In una PR a parte
-(`navigation/recordNew.ts`).
+«Record» sopra una registrazione finita e non salvata apre prima quella:
+la si salva o la si scarta, poi ne comincia una nuova
+(`navigation/recordNew.ts`). Scelta di Luca del 2026-12-25 («si va bene»).
+«Keep running», lo «Start» di un'uscita di gruppo e l'orologio non ci passano
+due volte; la riapertura dopo che il telefono ha chiuso l'app resta com'è.
 
 Nella PR 3 anche: «senza GPS» si decide sui punti presi dopo l'inizio della
 partita, non su `endFreeRun()` nullo; una scheda di fine che non trova la sua
 partita la comincia al primo punto; «Discard» e «Done» lasciano andare la
-partita della registrazione.
+partita della registrazione; **una partita mai toccata non si salva** (mai
+chiuso il foglio con «Done», nessun tempo, nessun tocco, 0–0; nel golf
+nessuna buca): la registrazione sì, come sempre. Uno 0–0 vero (orologio o
+tocchi usati, o foglio chiuso con «Done») si salva. Scelta di Luca del
+2026-12-25 («no no» al salvare lo 0–0 mai toccato).
 
 Restano aperti:
 - **app chiusa prima del primo punto** e «Start» di nuovo dopo più di 5
@@ -60,9 +65,7 @@ Restano aperti:
   prima della PR 3;
 - **prima della build 20 dell'iPhone**, una PR piccola: la partita preparata
   dall'orologio con il suo `firstFixMs` (il primo punto che il telefono
-  tiene) e lo stesso confronto in `keeps()` (`watch/watchMatchSeed.ts`);
-- la scheda di fine lasciata com'è viene salvata come pareggio 0–0: domanda
-  a Luca.
+  tiene) e lo stesso confronto in `keeps()` (`watch/watchMatchSeed.ts`).
 
 ## Golf
 

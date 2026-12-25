@@ -114,6 +114,7 @@ import {
   type ScorableRun,
 } from "./src/navigation/trackStore";
 import { useLiveRun } from "./src/navigation/liveRun";
+import { screenForRecord } from "./src/navigation/recordNew";
 import {
   FreeRunDriver,
   MapTurnDriver,
@@ -927,10 +928,15 @@ function MuW() {
   const swimNotice = useSwimNotice();
   // Snowshoes have the avalanche notice, read once on this phone (TASK-413 B).
   const snowNotice = useSnowNotice();
+  /** «Record» of something new (TASK-700): the end of a run of the phone
+   * not saved yet shows first, then «Record» starts anew. */
+  function recordNew() {
+    setScreen(screenForRecord(finished, freeFinished));
+  }
   // «Start» of a group outing without a route (TASK-495 part C2): the
   // sport is already chosen by the door, its recording opens.
   useRecordAsked((sport) =>
-    sport === "snowshoe" ? snowNotice.ask(() => setScreen("run")) : setScreen("run"),
+    sport === "snowshoe" ? snowNotice.ask(recordNew) : recordNew(),
   );
   /** The notice before «Start» of a route of `activity`, the first time: on
    * the water (paddle or swim) and on the snow; none on the networks. */
@@ -2676,7 +2682,7 @@ function MuW() {
                         <GolfToday
                           onRecord={() => {
                             Keyboard.dismiss();
-                            setScreen("run");
+                            recordNew();
                           }}
                         />
                       ),
@@ -2707,7 +2713,7 @@ function MuW() {
                         render: () => {
                           const onRecord = () => {
                             Keyboard.dismiss();
-                            setScreen("run");
+                            recordNew();
                           };
                           return matchesSport === "basketball" ? (
                             <BasketToday onRecord={onRecord} />

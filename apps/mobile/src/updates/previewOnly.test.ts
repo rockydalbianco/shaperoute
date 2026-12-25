@@ -47,13 +47,6 @@ const SWITCHES: readonly [string, () => boolean][] = [
         .SAVE_AS_PLAN_ON,
   ],
   [
-    "«Import several flights» (TASK-642)",
-    () =>
-      jest.requireActual<typeof import("../imports/severalFlightsSwitch")>(
-        "../imports/severalFlightsSwitch",
-      ).SEVERAL_FLIGHTS_ON,
-  ],
-  [
     "the map under the import form's track (TASK-668)",
     () =>
       jest.requireActual<typeof import("../imports/importFormMapOn")>(

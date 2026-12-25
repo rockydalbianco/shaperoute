@@ -792,8 +792,45 @@ punti più vecchi.
    documentare fin quando vale il suo link (oggi: fino a «Sto bene»,
    «Sono arrivato», alla fine della live o alle 24 ore).
 
-Da ricordare (esistente prima di #2398, segnalato al Coordinatore):
-«Sto bene» in `asking` dopo la scadenza della live riporta `back_by` a
-`expires_at`, già passata: il giro richiede subito e avvisa lo stesso.
+3. **La frase della privacy sui 15 minuti, pubblicata.** L'utente ha
+   scelto il 2026-12-23 («Sì, 15 minuti»): in quei 15 minuti nessuno
+   vede i punti, e servono solo se l'avviso parte; senza avviso si
+   cancellano. La privacy pubblicata dice che a fine link le posizioni
+   si cancellano: alla parte D una frase in più nel paragrafo del
+   controllo, con i cinque testi mostrati all'utente. **Non si accende
+   senza la frase pubblicata.**
+
+4. **(B) Una nuova live non svela il controllo.** Una nuova live durante
+   i 15 minuti ferma la vecchia, che da «scaduta» diventa «fermata»: da
+   fuori si capisce che c'era un controllo. Deve restare «scaduta».
+5. **(C) Una nuova live chiude in silenzio un controllo aperto**, anche
+   da un altro telefono dello stesso account. **Scelta dell'utente del
+   2026-12-23** («Sì, prima chiede»): una nuova live non spegne mai da
+   sola un controllo aperto; prima l'app chiede «Stai bene?» e il
+   controllo si chiude solo con il sì. Senza risposta il controllo resta
+   e l'avviso parte come sempre. Testi della domanda in 5 lingue con la
+   parte C.
+6. **(D) «+30 min» dopo la fine della live chiude il controllo**: l'app
+   lo deve dire chiaro (testi della parte C).
+7. **(E) Server giù a cavallo della fine**: l'avviso parte senza
+   posizione (la grazia di 15 minuti conta dalla fine, non dal ritorno
+   del server). Da decidere se si accetta o si allunga.
+
+Rilettura del delta di #2398 (2026-12-23), corretti lì: un'attività
+finita durante i 15 minuti chiudeva il controllo solo dopo «Tutto ok?» e
+un avviso (`_late_and_expired` senza `finished_at IS NULL`); «sta bene»
+partiva anche per un avviso mai arrivato (ora solo a chi l'avviso ha
+raggiunto, con la push o la chat); `insert_share` prende il lucchetto
+della live prima di cancellarne i punti; oltre `MAX_POINTS` i più
+vecchi vanno via solo dopo la fine (prima resta il primo punto, che
+nasconde la partenza nella mappa Live).
+
+Corretto in #2398 anche (esisteva prima): «Sto bene» in `armed`/`asking`
+con la live già scaduta riportava `back_by` a `expires_at`, già
+passata, e il giro richiedeva subito e avvisava lo stesso: un falso
+allarme. Ora chiude il controllo (`ended`, `closed_at`), niente nuova
+domanda né avviso, e i punti tenuti per i 15 minuti si cancellano
+subito; un «Sto bene» che arriva mentre l'avviso parte lo ferma (stesso
+lucchetto sulla live).
 
 ## Esito

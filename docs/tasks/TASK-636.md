@@ -1,8 +1,9 @@
 # TASK-636 — Scheda esercizio più ricca: omino zoomabile, consigli, spalle ai cavi
 
 **Stato**: In corso · parte 0 chiusa il 2026-12-22 (testi tutti
-approvati); **A (zoom) in main dal 2026-12-23, spenta** (#2412); prossime B
-(testi), C (4 esercizi nuovi)
+approvati); **A (zoom) e B (testi) in main dal 2026-12-23, spente**
+(#2412, #2461); prossime: foto dal simulatore di A + B, poi C (4 esercizi
+nuovi)
 **Fase**: 5 · **Branch**: `docs/TASK-636-part-0` (parte 0, senza PR: lo
 unisce il Coordinatore nel lotto dei documenti), poi un branch `feat/` per
 parte
@@ -102,8 +103,9 @@ Task file, nomi, guide, testi a lotti. Nessun codice.
 - [x] A: dalla guida l'omino si apre grande, si ingrandisce con due dita,
       si mette in pausa e va al rallentatore; test deterministici.
       (#2412, in main 0700ffa7, interruttore spento.)
-- [ ] B: ogni esercizio dei gruppi approvati mostra due consigli e una
+- [x] B: ogni esercizio dei gruppi approvati mostra due consigli e una
       variante, nelle cinque lingue; test di completezza verde.
+      (#2461, in main 7eafb37d, interruttore spento.)
 - [ ] C: i quattro esercizi si scelgono, si registrano e hanno omino sulla
       macchina, guida e muscoli; l'API li accetta.
 - [ ] Foto dal simulatore viste dall'utente prima di accendere A e B.
@@ -114,7 +116,10 @@ Parte 0: `docs/tasks/TASK-636.md`, `docs/tasks/TASK-636-texts.md`.
 Parte A (#2412): nuovi `apps/mobile/src/gym/FigureZoom.tsx` (+ test) e
 `gym/guideFlags.ts`; `gym/ExerciseGuide.tsx` (+ test),
 `gym/ExerciseFigure.tsx`, `i18n/{it,de,fr,es}.ts`.
-Parti B–C: elenco sopra; la lista definitiva va al Coordinatore prima del
+Parte B (#2461): nuovi `apps/mobile/src/gym/tips/{en,it,de,fr,es}.ts`,
+`tips/types.ts`, `tips/index.ts`, `tips/tips.test.ts`; `gym/guideFlags.ts`,
+`gym/ExerciseGuide.tsx` (+ test), `i18n/{it,de,fr,es}.ts`.
+Parte C: elenco sopra; la lista definitiva va al Coordinatore prima del
 codice.
 
 ## Dove si riparte
@@ -158,3 +163,34 @@ visto in esecuzione, né nel simulatore né sul telefono.
 
 Prossimo: parte B, lista dei file al Coordinatore prima del codice (ok a
 partire dato il 2026-12-23). C resta dopo #2403.
+
+2026-12-23: **parte B in main, spenta** (#2461, merge 7eafb37d).
+Interruttore `GUIDE_TIPS_ON` in `gym/guideFlags.ts`. Com'è fatta, deciso
+dall'agente su delega dell'utente:
+
+- `gym/tips/` ha la forma di `gym/guides/`: per chiave `[tip, tip, easier]`,
+  `tipsOf(key, language)`; i cinque file sono generati da uno script da
+  `TASK-636-texts.md`, nessun testo riscritto. 106 esercizi;
+- restano fuori i quattro esercizi ai cavi (i loro testi, già approvati,
+  entrano con la parte C) e le due rotazioni di TASK-634 (#2403), che non
+  hanno ancora testi: `tips.test.ts` le elenca in `NOT_WRITTEN_YET` e regge
+  con 106 e con 108 chiavi; la loro guida non mostra le due sezioni. Chi
+  scrive i loro testi (parte C o 634, con il sì dell'utente in chiaro) le
+  toglie da quell'elenco;
+- nella guida: «Tips» con due righe a punto elenco, poi «Make it easier»,
+  sotto «Watch out» e sopra la riga dello storico; un esercizio senza testi
+  non mostra nessuna delle due;
+- le due chiavi i18n stanno nel blocco «TASK-636 B», subito dopo
+  `// end of TASK-636 A`.
+
+Resta per A e B insieme: un solo turno simulatore (lo fa la sessione della
+parte B; in coda dopo 624, 675, 634, 666; si aspetta «simulatore tuo»), con i
+due interruttori accesi solo in locale, senza commit. Foto chieste dal
+Coordinatore: guida con lo zoom, «Tips», «Make it easier», tema chiaro e
+scuro, una con caratteri grandi, una in tedesco, un esercizio con testi
+lunghi; i controlli dello zoom sono negli appunti della parte A qui sopra.
+Poi una sola domanda all'utente per l'accensione, la PR di accensione e
+l'OTA (sì dell'utente per ciascuno, via Coordinatore). Le due sezioni non
+sono ancora state viste in esecuzione.
+
+Prossimo dopo le foto: parte C, dopo #2403, con il turno catalogo.

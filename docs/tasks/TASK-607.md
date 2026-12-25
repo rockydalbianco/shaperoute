@@ -1,6 +1,6 @@
 # TASK-607 — «Apps and devices» nelle Impostazioni e l'import da Strava
 
-**Stato**: Parte A accesa sui telefoni con la OTA 44 (2026-12-16, da `180ba50f`) · resta la prova dell'utente sul telefono
+**Stato**: Parte A accesa sui telefoni con la OTA 44 (2026-12-16, da `180ba50f`); prova dell'utente fatta il 2026-12-22; i due passi «Strava → Apple Salute» in `main` (#2447, `6152b249`) · restano l'OTA (Coordinatore, col sì dell'utente) e uno sguardo sul telefono, poi la chiusura
 **ADR**: ADR-0472 (Accettata, 2026-12-12)
 **Branch**: `docs/TASK-607-part-0` (solo documenti, nessuna PR: la raccoglie
 il lotto documenti del giorno)
@@ -370,5 +370,17 @@ all'utente lo stesso giorno, nelle cinque lingue, e **approvati** («Sì, approv
 | passo 1 | 1. In Strava, turn on Apple Health in the settings. | 1. In Strava, attiva Apple Salute nelle impostazioni. | 1. Aktiviere in Strava Apple Health in den Einstellungen. | 1. Dans Strava, active Apple Santé dans les réglages. | 1. En Strava, activa Apple Salud en los ajustes. |
 | passo 2 | 2. In MuW, open «Add past activity», then «From Apple Health». | 2. In MuW, apri «Aggiungi un'attività passata», poi «Da Apple Salute». | 2. Öffne in MuW «Frühere Aktivität hinzufügen», dann «Aus Apple Health». | 2. Dans MuW, ouvre «Ajouter une activité passée», puis «Depuis Apple Santé». | 2. En MuW, abre «Añadir una actividad pasada» y luego «De Apple Salud». |
 
-Dopo il sì: una PR dell'app (solo iPhone, sotto la riga di Strava nella
-pagina), file e turno i18n dal Coordinatore, poi OTA.
+**PR di chiusura (2026-12-22)**: #2447, in `main` con `6152b249` (CI
+verde, unita dal Coordinatore). Titolo e due passi in un blocco dentro la
+voce di Strava di `settings/AppsDevicesPage.tsx`, solo su iPhone e solo
+dove c'è «From Apple Health» (`ios && routes !== null`: il passo 2 nomina
+quel pulsante); tre chiavi in `i18n/{it,de,fr,es}.ts`, blocco «TASK-607
+closing». Prove in `AppsDevicesPage.test.tsx`: i passi stanno nella voce
+di Strava e in nessun'altra, assenti su Android, senza lettore di Salute e
+senza Strava sull'API. Nessun interruttore (tre righe di testo approvato,
+deciso col Coordinatore). Non visto nel simulatore.
+
+**Resta**: l'OTA (Coordinatore, col sì dell'utente), uno sguardo
+dell'utente sul telefono (i due passi sotto la riga di Strava), poi la
+riga in `archive/COMPLETATI.md`. «MuW is on your watch.» resta fuori da
+questo task fino a un modo nativo di sapere se l'app dell'orologio c'è.

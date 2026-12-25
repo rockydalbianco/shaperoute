@@ -2178,6 +2178,16 @@ Migrazione `0134_group_run_invites.sql` (TASK-592 parte E4, ADR-0456,
   copia dei propri dati ha gli inviti ricevuti, mai i testi o il ritrovo
   dell'uscita di un altro.
 
+Migrazione `0136_group_run_invite_declined.sql` (TASK-592 parte E4c,
+ADR-0456, `API.md` «Invite to an outing»; numero del Coordinatore):
+
+- **`group_run_invites.declined_at`** (`timestamptz`, `NULL`): quando chi è
+  invitato ha toccato «Not going»; «I'm going» la riporta a `NULL`. La
+  legge solo la fila del Feed (`group_runs.declined_sql`), mai `seen_sql`.
+- `SET LOCAL lock_timeout = '5s'`: se la tabella è occupata la migrazione
+  si ferma invece di aspettare, e l'API non parte; si riavvia e riprova.
+- L'API di prima ignora la colonna: tornare indietro non chiede pulizia.
+
 ## Come si memorizza una traccia
 
 In PostGIS, non come GPX su un disco: le domande «vicino a me» si fanno

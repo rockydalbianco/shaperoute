@@ -4328,8 +4328,12 @@ sua traccia, e questa non ne ha.
 | `GET /me/indoor-runs/{key}` | l'allenamento del suo proprietario | `200` `IndoorRun`, o `404` |
 
 - **Il corpo** (`fixtures/indoor-run.json`): `activity` (`running`,
-  `walking`, `cycling`), `started_at`, `ended_at`, `distance_m` facoltativa
-  (0 se Salute non ha metri: l'app mostra solo il tempo), `heart_avg_bpm` e
+  `walking`, `cycling`), `started_at`, `ended_at`, `distance_m` facoltativa,
+  un **intero** di metri (con la virgola è `422`: l'app arrotonda; 0 se
+  Salute non ha metri, e l'app mostra solo il tempo), `paused_s`
+  facoltativo (i secondi interi di pausa tra inizio e fine, 0 se manca,
+  meno del tempo tra i due: `duration_s` è **senza pause**, come per ogni
+  corsa, e su quello si conta la velocità), `heart_avg_bpm` e
   `heart_max_bpm` (tutti e due o nessuno, da 30 a 230, il medio non sopra
   il massimo), `heart_shown` (`true` se manca). Nessun `source`: è sempre
   `file`.
@@ -4338,7 +4342,9 @@ sua traccia, e questa non ne ha.
   check the distance.»); inizio dal 2020; fine non oltre adesso più 5
   minuti («A workout of another app ends before now.»).
 - **La chiave** è l'UUID dell'allenamento in Salute, senza trattini: lo
-  stesso allenamento è una sola attività. La chiave di una corsa già
+  stesso allenamento è una sola attività. Salvato di nuovo resta
+  com'era, tranne `heart_shown`: un secondo `PUT` che lo dice `false` lo
+  spegne (solo quella colonna), mai lo riaccende. La chiave di una corsa già
   tenuta (registrata con MuW o importata da file) risponde `409` e quella
   corsa resta com'era.
 - **Solo a chi la sa leggere**: `X-MuW-Reads` deve dire lo sport,

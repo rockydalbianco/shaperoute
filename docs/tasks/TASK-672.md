@@ -217,6 +217,13 @@ un pezzo della parte S. I file di S e A2 a parte, con la loro lista.
   niente passo sotto i 100 m. Righe grigie col motivo per yoga e stretching
   oltre le 4 ore e per gli inizi prima del 2020; `heart_shown` sempre
   mandato secondo la scelta; gli allenamenti scritti da MuW saltati.
+  **Pause** (revisione di #2479): `paused_s` = tempo tra inizio e fine
+  meno la durata che dice Salute, in secondi interi; `distance_m`
+  arrotondata all'intero. **«Show heart rate» dopo un salvataggio
+  riuscito e una pubblicazione fallita**: per l'indoor basta rimandare il
+  modulo (il server spegne); per palestra, stretching, piscina e partite
+  l'app confronta `heart_shown` della risposta con la scelta e, se è
+  diverso, cancella e risalva.
   **Percorso che arriva dopo** (revisione di #2479): oggi
   `PUT /me/activities/{key}` sulla chiave di una corsa al chiuso risponde
   `200` e butta la traccia (`activities.py`, non toccato in S2). Se Salute

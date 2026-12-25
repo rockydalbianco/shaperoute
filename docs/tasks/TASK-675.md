@@ -1,10 +1,11 @@
 # TASK-675 — Un bottone spento deve sembrare spento
 
-**Stato**: Done · #2465 in `main` (`712dc0e2`) il 2026-12-23, foto approvate
-dall'utente («Sì, va bene»); esce col prossimo OTA. Un bottone spento ora si
-vede spento in tutta l'app.
-**Branch**: `fix/TASK-675-disabled-tap-look` (una sola PR) · questo file su
-`docs/TASK-675`, senza PR (lotto del Coordinatore)
+**Stato**: Done · #2465 (`712dc0e2`) e #2482 (`ad388491`) in `main` il
+2026-12-23, foto dei bottoni approvate dall'utente («Sì, va bene»). **Fuori con
+l'OTA 49**, pubblicato dal Coordinatore il 2026-12-25 da `d62ca915`, che
+contiene tutt'e due. Un bottone spento ora si vede spento in tutta l'app.
+**Branch**: `fix/TASK-675-disabled-tap-look`, `fix/TASK-675-health-row-reason` ·
+questo file su `docs/TASK-675-close`, senza PR (lotto del Coordinatore)
 **ADR**: nessuna (Coordinatore, 2026-12-23) · **Dimensione**: S ·
 **Migrazione, server, motore, nativo, testi, privacy**: niente
 
@@ -211,7 +212,7 @@ dell'OTA 49: chi la riprende unisce main e tiene questa scelta.
 
 ## Resta
 
-- Il merge di #2482 e una foto di controllo della riga di Salute al prossimo
-  turno di simulatore (non blocca).
+- Una foto di controllo della riga di Salute (#2482), non ancora fatta: al
+  prossimo turno di simulatore o dal telefono con l'OTA 49 (non blocca).
 - I sette commenti falsi su `Tap` e quello di `PillButton.tsx`: pulizia
   senza effetto visibile, quando un task tocca quei file.

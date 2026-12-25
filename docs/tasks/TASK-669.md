@@ -2,13 +2,17 @@
 
 **Stato**: In corso · parte 0 chiusa il 2026-12-22 (le scelte e i testi
 approvati dall'utente, qui sotto; la 8 e la 9 sono arrivate dalla parte
-A1); A1 = PR #2450 «pronta» il 2026-12-23 (94f9737c, spenta, il merge è
-del Coordinatore); poi la lista di A2 e le foto di A3
+A1); A1 (#2450, merge 3aa1fb1d), A2 (#2478, merge 197d35a7) e A2b
+(#2496, merge 0b179129) in `main` il 2026-12-23, spente; prossimo: le
+foto di A3 al turno del simulatore dal Coordinatore, la scelta
+dell'utente sui numeri, il suo sì e l'accensione; poi il video (B1)
 **Fase**: 5 · **Filone**: Allenamento, chiesto direttamente dall'utente il
 2026-12-22
-**Branch**: `docs/TASK-669-part-0` (spinto senza PR, nel lotto del
-Coordinatore); il codice in `feat/TASK-669-a1-gym-share-card`, poi una PR
-per parte
+**Branch**: documenti su `docs/TASK-669-part-0` (in `main` col lotto del
+Coordinatore) e poi `docs/TASK-669-a2-a2b` (spinto senza PR); il codice
+una PR per parte: `feat/TASK-669-a1-gym-share-card` (#2450),
+`feat/TASK-669-a2-story-photo` (#2478),
+`feat/TASK-669-a2b-story-mockup-feed-key` (#2496)
 **ADR**: ADR-0487 · numeri dal Coordinatore (fork 7) il 2026-12-22
 **Dimensione**: M (parte A) + M (parte B) · **Migrazione**: nessuna ·
 **Server, motore, nativo, privacy**: nessuno · **Esce con**: un OTA per
@@ -160,6 +164,13 @@ vorrei metterlo su Instagram con tutte le varie animazioni».
 Le domande della parte 0 sono finite il 2026-12-22; la 8 e la 9 correggono
 il bozzetto della 2, ciascuna su un solo punto.
 
+**Aperta, per le foto di A3** (non ancora chiesta all'utente): nella
+«Story» con foto, i quattro numeri 2 × 2 accanto alle sagome con 4
+esercizi (come la costruisce A2b) oppure in una riga come nel bozzetto
+(3 esercizi, etichette a rischio di taglio, peggio in tedesco). È l'unica
+differenza di A2b dal bozzetto approvato: l'utente la decide col bozzetto
+accanto alla schermata vera.
+
 ## Le parti
 
 Ogni parte è una PR, e la sua lista dei file va al Coordinatore prima del
@@ -180,9 +191,9 @@ codice. I percorsi sono sotto `apps/mobile/src/`.
     al turno dei testi `i18n/it.ts`, `i18n/de.ts`, `i18n/fr.ts`,
     `i18n/es.ts` (due chiavi).
   - **stato (2026-12-23)**: PR #2450, due commit (65aa8672 la scheda,
-    94f9737c i due testi nelle quattro tabelle al turno dei testi), CI
-    verde, «#2450 pronta 94f9737c» mandato al Coordinatore, che fa il
-    merge. Interruttore spento. Nessuna prova sul simulatore: è di A3.
+    94f9737c i due testi nelle quattro tabelle al turno dei testi), in
+    `main` col merge 3aa1fb1d. Interruttore spento. Nessuna prova sul
+    simulatore: è di A3.
 - **A2 — la foto nella «Story».** La prima foto del post in alto,
   «Change photo» e «Add photo» dal telefono.
   - nuovi: `gym/gymSharePhoto.ts` (da dove viene la prima foto) e
@@ -190,14 +201,114 @@ codice. I percorsi sono sotto `apps/mobile/src/`.
   - esistenti: `gym/GymShareCard.tsx`, `gym/GymSharePicture.tsx`,
     `share/SharePost.tsx`, `share/editor/shareEditor.ts` e le loro prove;
   - in sola lettura: `social/drawingPhotos.ts`,
-    `social/pickDrawingPhoto.ts`.
+    `social/pickDrawingPhoto.ts`;
+  - in più, chiesto e approvato dal Coordinatore il 2026-12-23:
+    `share/editor/ToolBar.tsx` (una prop facoltativa `names`, per
+    scrivere e far leggere «Add photo»); in sola lettura anche
+    `social/drawingsDoor.ts` e `social/composer/postOrder.ts`;
+  - **stato (2026-12-23)**: PR #2478, un commit (ebe95226), in `main` col
+    merge 197d35a7. Dieci file, tutti nella lista approvata. Nessun testo
+    nuovo. Interruttore spento. Nessuna prova sul simulatore: è di A3. La
+    «Story» con foto di questa PR è una fascia in alto (1080 × 570 px)
+    con sotto la scheda di «Post»: A2b la ridisegna come nel bozzetto.
+- **A2b — la «Story» con foto come nel bozzetto, e la chiave dal Feed.**
+  Una PR sola, spenta, prima delle foto di A3. Lista e condizioni
+  approvate dal Coordinatore il
+  2026-12-23, che ha detto: sessione nuova, la apre l'utente, «dopo i
+  cinque sport»; non resta niente da chiedergli, solo «#NNNN pronta
+  <sha>» a CI verde. Fa due cose:
+  1. **Il disegno.** La «Story» con foto come nel bozzetto approvato
+     (scelta 2): la foto alta 290 dei 640 pt in alto che sfuma nella
+     scheda, la testa (avatar, nome, MuW) sopra la foto, nessun alone
+     giallo, al posto della fascia di A2. Motivo del Coordinatore: alle
+     foto di A3 l'utente deve ritrovare quello che ha approvato.
+  2. **La chiave dal Feed.** Da «Share» nel Feed sul proprio post la
+     pagina arriva con `key: null` (`feed/PostActions.tsx`,
+     `postOfDrawing`): lì, già con A1, la scheda ha solo il tempo, e con
+     A2 la «Story» non ha la foto del post («Add photo» funziona). Da
+     «My activities» e a fine allenamento funziona tutto. A2b dà alla
+     pagina la chiave del proprio post.
+  - nuovi: `gym/useGymShareKey.ts`, `gym/useGymShareKey.test.tsx`;
+    facoltativo un PNG nostro per la sfumatura (proposto
+    `apps/mobile/assets/ui/fade-up.png`);
+  - esistenti: `share/SharePost.tsx`, `share/SharePostGym.test.tsx`,
+    `gym/GymShareCard.tsx` e la sua prova, `gym/GymSharePicture.tsx`,
+    `gym/gymSharePhoto.ts` e la sua prova, `gym/gymShareModel.ts` e la
+    sua prova (quest'ultimo solo per il numero di esercizi della «Story»
+    con foto);
+  - in sola lettura: `api/drawings.ts`, `social/followsDoor.ts`,
+    `feed/PostSettings.tsx`;
+  - non si toccano: `social/drawingsDoor.ts`, `feed/PostActions.tsx` (è
+    nella bozza #2347 di TASK-482 E3), i18n, server, dipendenze,
+    `STATUS.md`, `DECISIONS.md`, `INDEX.md`.
+  - **Condizioni del Coordinatore.** Restano quelle di A2, con le loro
+    prove in `share/SharePostGym.test.tsx` e `gym/GymShareCard.test.tsx`
+    che non cambiano esito: (1) spento = pagina identica e nessuna
+    richiesta in più; (2) la foto del server solo per il proprio post,
+    senza rete la «Story» senza foto, «Share» mai bloccato (al massimo
+    6 s, `GYM_PHOTO_WAIT_MS`); (3) la foto cambiata nella pagina non
+    modifica il post e non va al server; (4) foto verticale, orizzontale,
+    già raddrizzata: ritaglio giusto, volto non deformato; (5) due foto
+    cambiate in fretta: vince l'ultima; (6) l'immagine esportata contiene
+    la foto; (7) i nomi per VoiceOver. Nuove: (8) la «Story» con foto
+    come nel bozzetto; (9) nessuna dipendenza nativa nuova: la sfumatura
+    con un PNG nostro o con strati sovrapposti, dentro l'immagine
+    esportata, provata col telefono in chiaro e in scuro; (10) se il
+    bozzetto non ci sta in altezza lo si chiede all'utente con
+    un'immagine accanto all'altra (ci sta, decisione 30); (11) la chiave
+    solo per i propri post; (12) per `/me/drawings` una richiesta sola
+    per pagina aperta, e «Share» non la aspetta (decisione 28).
+  - **Confermato dal Coordinatore il 2026-12-23**: sotto il titolo resta
+    il blocco di A1 (le sagome accanto ai numeri 2 × 2) con 4 esercizi,
+    non i quattro numeri in una riga del bozzetto: la decide l'utente
+    alle foto di A3 (vedi «Aperta» nelle scelte). Una sfumatura leggera
+    anche in alto, solo con la foto: su una foto chiara il nome e «MuW»,
+    bianchi, non si leggerebbero. Il PNG in `assets/ui` non deve muovere
+    l'impronta nativa: letto e non calcolato (`fingerprint.config.js` e
+    `app.config.ts` non nominano niente sotto `assets/`, e PR solo-app
+    hanno già aggiunto PNG lì); la sessione fa girare
+    `__tests__/androidFingerprint.test.ts` e
+    `__tests__/iosOnlyFingerprint.test.ts` e lo dice nel «pronta».
+  - **Prove chieste**: la «Story» con foto (290 pt, sfumatura in basso e
+    in alto, nessun alone, testa sopra la foto, 4 esercizi) uguale col
+    telefono in chiaro e in scuro; 4 esercizi dai nomi lunghi in tedesco;
+    1 solo esercizio; la scheda corta; una foto quasi bianca e una scura,
+    coi colori letti da `NIGHT`; «Post» e «Story» senza foto identici a
+    oggi (3 e 5 righe); per la chiave: spento → nessuna richiesta, `key`
+    presente → nessuna richiesta, trovata → scheda intera e foto del
+    post, non trovata o errore → com'è oggi, una sola richiesta anche
+    cambiando formato più volte.
+  - **stato (2026-12-23)**: PR #2496, un commit (b54d1494), in `main` col
+    merge 0b179129. Dodici file, tutti nella lista approvata, compreso
+    `apps/mobile/assets/ui/fade-up.png`. Interruttore spento. In locale
+    le due prove dell'impronta nativa passano col PNG nuovo; l'impronta
+    vera (`npm ci` su una copia pulita) non è stata calcolata: solo se la
+    chiede il Coordinatore. Nessuna prova sul simulatore: è di A3.
 - **A3 — le foto dell'app e l'accensione.** Le foto delle schermate col
   turno del simulatore dal Coordinatore, il sì dell'utente, poi
   `gym/gymShareOn.ts` acceso e l'OTA del Coordinatore. Da guardare nelle
   foto: la nitidezza dell'immagine su uno schermo a 2 pixel per punto e
   su Android (lì la scheda è scalata dentro la foto, decisione 14) e
   quante righe di esercizi stanno su «Post» (decisione 11). I colori no:
-  sono decisi (scelta 9).
+  sono decisi (scelta 9). Dopo A2 e A2b anche: la «Story» con foto
+  accanto al bozzetto approvato, con la scelta dell'utente sui numeri
+  (se serve, le due disposizioni una accanto all'altra); la foto dentro
+  l'immagine esportata, anche quando viene dal server; il ritaglio di
+  una foto in verticale; la sfumatura liscia, senza righe, anche su
+  Android; la testa della «Story» rispetto al nome e alla barra che
+  Instagram mette in cima a una Storia (≈ 250 px): con la foto è a 22 pt
+  dal bordo come nel bozzetto, senza foto a 72 px, e l'utente deve
+  vederlo dentro Instagram; dal Feed sul proprio post la scheda intera e
+  la foto dopo un istante, senza rete la scheda di oggi. Il Coordinatore
+  ha messo il turno del simulatore in fondo alla sua coda, dopo
+  TASK-667 A, meglio un giro solo per scheda e video. Dalla consegna di
+  A2b, ancora da guardare: la sfumatura su Android (256 gradini stirati
+  su 160 pt: liscia o a bande); la testa a 66 px dal bordo alto sotto la
+  barra di Instagram; su una foto molto chiara il nome e «MuW» si
+  leggono, la riga del giorno poco (decisione 35); dal Feed la scheda
+  col solo tempo che un istante dopo diventa intera, con la foto del
+  post che arriva: va bene così o serve un'attesa, lo dice l'utente; il
+  puntino del piccolo logo su un telefono in tono chiaro (decisione 39).
 - **B1 — la scena del video, spenta.** Un file nuovo di sole funzioni,
   `gym/gymVideo.ts` con `gym/gymVideo.test.ts`: la `VideoScene` di 12 s
   (apertura col cuore e il titolo, i muscoli che si accendono, i numeri
@@ -354,3 +465,144 @@ scritta:
     copia: un seguito, se serve.
 17. **Senza account sul telefono** non c'è un nome da scrivere: resta il
     riquadro, come prima.
+
+Dalla parte A2 (PR #2478, 2026-12-23), prese dalla sessione che l'ha
+scritta:
+
+18. **Da dove viene la prima foto.** `PostRun` non porta le foto. La
+    pagina di condivisione ha già la porta dei post (`useDrawingsDoor`,
+    usata da «Post to Feed»): con la chiave dell'allenamento dà subito le
+    foto sul telefono, senza rete (`photosOf(key, [])`), poi quelle che
+    ha solo il server (`choiceOf(key)`, il GET
+    `/me/activities/{key}/drawing` che esiste già) e l'ordine del post.
+    Niente di nuovo al server.
+19. **«Prima» è la prima nell'ordine del post** (TASK-348, `itemsOf`),
+    non quella col numero di posto più basso.
+20. **Si chiede solo quando si apre la «Story»**, una volta, e solo con
+    la chiave del proprio allenamento salvato: mai per l'allenamento di
+    un altro, mai prima di «Save».
+21. **Il ritaglio.** La foto è disegnata nella sua forma e tagliata, mai
+    deformata (`photoPlace`): una più larga perde i lati in parti uguali;
+    una più alta perde sopra un quarto di quello che si taglia e sotto il
+    resto, così un volto nella parte alta di una foto in verticale resta
+    dentro. Le foto che l'app tiene e che il server dà sono JPEG già
+    raddrizzati e senza EXIF (`shrinkPhoto`).
+22. **La foto scelta resta nella pagina**: sta nello stato della pagina,
+    mai `keepPhoto`, mai una richiesta; chiusa la pagina è dimenticata.
+    Il post non cambia.
+23. **«Share» aspetta che la foto sia disegnata**, e mai più di 6 s
+    (`GYM_PHOTO_WAIT_MS`): una foto che non arriva o non si apre si
+    lascia. Quella del post se ne va in silenzio e la «Story» è quella
+    senza; quella scelta dall'utente dice «Could not open the picture.
+    Try again.».
+24. **Due foto cambiate in fretta: resta l'ultima.** Una scelta
+    cominciata prima non prende il posto di una cominciata dopo, e
+    «Share» aspetta la foto che è sulla scheda.
+25. **Un solo attrezzo, col nome di quello che fa**: la riga degli
+    attrezzi dell'editor con «Change photo» / «Add photo», lo stesso nome
+    per VoiceOver (la prop `names` di `ToolBar`).
+26. **Il disegno di A2** (la fascia 360 × 190 pt in alto e sotto la
+    scheda di «Post» con tre esercizi) è sostituito da A2b: il
+    Coordinatore ha chiesto il disegno del bozzetto approvato.
+27. **Giro di import** `gymShareModel` → `FinishScreen` → `SharePost` →
+    `gymSharePhoto`: niente in `gym/gymSharePhoto.ts` si calcola da
+    `gymShareModel` al caricamento del file; le costanti sono scritte e
+    tenute da una prova. Lo stesso giro c'era già in A1: se una prova
+    importa `gymShareModel` per primo, `HALO` di `GymShareCard.tsx` esce
+    NaN in quella prova (nell'app l'ordine è l'altro). Non toccato.
+
+Per la parte A2b, dalla sessione di A2 (lette su `main` 6fe24266 e
+confermate dal Coordinatore il 2026-12-23):
+
+28. **`/me/drawings` non è a pagine**: `all_mine` in
+    `services/api/shaperoute_api/drawings.py` dà tutti i post
+    dell'account in una risposta. La chiave si trova come fa già
+    `feed/PostSettings.tsx`: `fetchMyDrawings(apiUrl, token)` di
+    `api/drawings.ts` e l'id del post. Quindi una richiesta sola per
+    pagina aperta, e solo se la scheda è accesa, lo sport è palestra,
+    `run.key` è null e c'è `run.drawingId`; «Share» non la aspetta: la
+    scheda parte com'è oggi dal Feed e si completa se la chiave arriva.
+    Solo i propri post: dal Feed «Poster and video» si apre soltanto sul
+    proprio (`PostActions`, prop `mine`) e in `/me/drawings` ci sono solo
+    i propri; senza account nessuna richiesta. Per un account con
+    moltissimi post la risposta è grande: una lettura «per id» dal server
+    è fuori da A2b, eventuale seguito da proporre al Coordinatore.
+29. **`useGymShareKey(run, …)`** rende `run.key` quando c'è, altrimenti
+    quella trovata fra i propri post. `share/SharePost.tsx` la usa al
+    posto di `run.key` per l'allenamento (`GymSharePicture`) e per la
+    foto. `apiUrl` e `token` come li prende `PostSettings`
+    (`useFollowsDoor`).
+30. **Le misure.** La scheda è larga 360 pt, la «Story» alta 640. Con la
+    foto alta 290, dal titolo in giù: 36 + 12 + 96 + 12 + 224 (4 righe e
+    «+ n more») + 12 + 16 + 16 = 424, quindi il titolo comincia a
+    y ≈ 216 (nel bozzetto ≈ 220), sopra la parte già sfumata della foto:
+    in altezza non si toglie niente. In larghezza i quattro numeri in una
+    riga non ci stanno: caselle da ≈ 77 pt con valori a 20 pt ed
+    etichette a 12 pt. L'alternativa fedele alla lettera (numeri in riga
+    con cifre più piccole, sagome centrate sotto) regge solo 3 esercizi.
+31. **La sfumatura**: un PNG nostro 1 × 256 px, bianco con alfa da 0 a 1,
+    disegnato con `resizeMode="stretch"` e `tintColor: NIGHT.background`:
+    nessun colore scritto a mano, liscia anche a 1080 px, dentro
+    l'immagine esportata. Prima di aggiungerlo si guardano le prove che
+    contano i file di `assets/ui` (`route/NoteRow.test.tsx`,
+    `sportSigns/sportIcons.test.tsx`). Di riserva, senza file: strati
+    sovrapposti a 2 pt di passo che arrivano tutti in fondo alla foto.
+32. **Il ritaglio** resta `photoPlace`, con la stanza 360 × 290 al posto
+    di 360 × 190. `GYM_STORY_PHOTO_HEIGHT` non è più `story − post`: la
+    prova che li teneva uguali si riscrive. La scheda corta (esercizi
+    nascosti) e la «Story» senza foto restano come sono in `main`.
+
+Dalla parte A2b (PR #2496, 2026-12-23), prese dalla sessione che l'ha
+scritta:
+
+33. **La sfumatura è un'immagine nostra**, `assets/ui/fade-up.png`:
+    1 × 256 pixel, bianca, alfa da 0 in alto a 255 in basso, 489 byte,
+    stirata sulla foto e disegnata nel colore del fondo con
+    `tintColor: NIGHT.background`. Nessuna libreria di sfumature, nessun
+    codice nativo. Una prova apre il PNG e lo controlla riga per riga.
+34. **La foto e le due sfumature stanno nella stessa stanza ritagliata**
+    (360 × 290 pt, `overflow: hidden`): nessuna riga dove finisce la
+    foto. La sfumatura in basso va dal 45 % dell'altezza al fondo pieno
+    all'ultima riga, come nel bozzetto (`GYM_PHOTO_FADE_FROM = 0.45`).
+35. **La sfumatura in alto** è la stessa immagine capovolta, alta 96 pt,
+    forza 0,85 in cima e zero in fondo (`GYM_PHOTO_TOP_FADE`). I numeri
+    vengono da un criterio tenuto da una prova: su una foto tutta bianca
+    il nome tiene 4,1:1 e «MuW» 3,2:1 (`photoGroundAt`, `contrastOf`). La
+    riga del giorno sotto il nome, in testo attenuato, su una foto così
+    chiara non arriva a 3:1 con nessuna sfumatura leggera: si guarda
+    nelle foto di A3.
+36. **`fadeDuration={0}`** sulla foto e sulle sfumature: su Android
+    un'immagine entra in dissolvenza e la fotografia della scheda
+    potrebbe prenderla a metà.
+37. **Il titolo sta a 212 pt dall'alto, fisso** (`GYM_STORY_TITLE_TOP`;
+    la decisione 30 diceva ≈ 216): titolo, blocco, 4 esercizi,
+    «+ n more» e sito prendono 424 dei 428 pt sotto
+    (`gymPhotoFaceHeight(4)`, tenuto da una prova), con 4 pt di margine.
+    Con un solo esercizio lo spazio che avanza è in fondo alla scheda,
+    non fra foto e titolo. La testa è a 22 pt dall'alto
+    (`GYM_STORY_HEAD_TOP`), come nel bozzetto.
+38. **La scheda corta sotto una foto** (allenamento non ancora letto:
+    manubrio, tempo, cuore) tiene il suo contenuto e prende il disegno
+    nuovo: la «Story» con foto non è più in nessun caso la fascia di A2.
+39. **Il logo nella scheda è disegnato coi colori di `NIGHT`** (`Logo` in
+    `GymShareCard.tsx`, con `heartSegments` e `heartLine`).
+    `intro/HeartBadge` prende `color.text` del telefono per il puntino di
+    partenza, e l'immagine condivisa usciva diversa fra telefono chiaro e
+    scuro: un resto di A1, trovato dalla prova «chiaro = scuro».
+    `HeartBadge.tsx` non è nella lista: la copia è locale e una prova la
+    tiene uguale al distintivo pezzo per pezzo. Si vede anche fuori dalla
+    «Story» con foto: su un telefono in tono chiaro il puntino dei due
+    piccoli loghi di «Post» e «Story» diventa chiaro, come già su un
+    telefono scuro. Seguito più pulito, se serve: una prop di tavolozza
+    su `HeartBadge`, con l'OK del Coordinatore.
+40. **Quanti esercizi**: `gymShareRows(format, photo)` e `Asked.photo` in
+    `gymShareModel.ts`: 4 sulla «Story» con foto
+    (`GYM_SHARE_PHOTO_ROWS`); `GYM_SHARE_ROWS` (3 e 5) non toccato.
+    `gymCardFace` di A2 non c'è più.
+41. **La chiave dal Feed** (`useGymShareKey(run, card)`): tiene la chiave
+    trovata insieme all'id del post a cui appartiene, mai la chiave di un
+    altro post; una risposta che arriva a pagina chiusa non cambia
+    niente; un errore non si richiede. Il resto come nella decisione 28.
+42. **Solo la scheda e la foto usano la chiave trovata**
+    (`GymSharePicture gymKey`, `storyKey`). «Post to Feed», `keep()` e il
+    foglio del post usano ancora `run.key`: dal Feed il post c'è già.

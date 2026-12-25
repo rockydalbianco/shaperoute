@@ -5890,7 +5890,7 @@ export const ES: Table = {
   // TASK-592 E3: the «started» bell on a followed profile (approved 2026-12-20)
   "Notify me when they go live": "Avisarme cuando empiece en directo",
   // end of TASK-592 E3
-  // TASK-592 E4b: «Invite» to an outing (the first four approved 2026-12-22)
+  // TASK-592 E4b: «Invite» to an outing (approved 2026-12-22 and 2026-12-25)
   "📍 Outing": "📍 Salida",
   "Your followers and {name} will see this outing.":
     "Tus seguidores y {name} verán esta salida.",

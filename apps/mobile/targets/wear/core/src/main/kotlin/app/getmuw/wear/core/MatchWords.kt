@@ -37,8 +37,10 @@ object MatchWords {
     }
 
     /** The buttons in the order shown: golf's «‹» on the left and «›» on
-     * the right, as on the phone; the others as the match gives them. */
+     * the right, as on the phone; the others as the match gives them. By
+     * points, «Us» and «Them» are the two halves of the score instead. */
     fun shownKeys(pad: MatchPad): List<String> {
+        if (pad.score != null) return pad.keys.filter { TennisSide.of(it) == null }
         val keys = pad.keys.toMutableList()
         val next = keys.indexOf("next_hole")
         val previous = keys.indexOf("previous_hole")
@@ -71,6 +73,9 @@ object MatchWords {
         else -> sign(key).let { if (it.isEmpty()) "$count" else "$it $count" }
     }
 
+    /** «Set 2». */
+    fun set(number: Int, tr: (String) -> String): String = numbered("Set {number}", number, tr)
+
     /** «Hole 3». */
     fun hole(number: Int, tr: (String) -> String): String = numbered("Hole {number}", maxOf(1, number), tr)
 
@@ -101,7 +106,7 @@ object MatchWords {
         }
         WatchMatchSport.BASKETBALL -> if (card.period == 0) "" else numbered("Q{number}", card.period, tr)
         WatchMatchSport.TENNIS, WatchMatchSport.PADEL ->
-            if (card.period == 0) "" else numbered("Set {number}", card.period, tr)
+            if (card.period == 0) "" else set(card.period, tr)
         WatchMatchSport.GOLF -> hole(card.period, tr)
     }
 
@@ -115,6 +120,41 @@ object MatchWords {
         val minute = pad.minute(tap.atMs) ?: return words
         return "$words $minute'"
     }
+
+    /** By points, large above them: the games of the set on, or the sets won
+     * once the match is over. */
+    fun big(score: TennisScore): String = sides(if (score.isOver) score.sets else score.games)
+
+    /** «Set 2 · 1–0», «Set 1 · Tie-break»: the sets from the second on; null
+     * once the match is over, when they are above. */
+    fun line(score: TennisScore, tr: (String) -> String): String? {
+        if (score.isOver) return null
+        return listOfNotNull(
+            set(score.setNumber, tr),
+            if (score.isTieBreak) tr("Tie-break") else null,
+            if (score.sets != MatchPair.ZERO) sides(score.sets) else null,
+        ).joinToString(" · ")
+    }
+
+    /** «30», «Advantage», or the count of the tie-break. */
+    fun point(point: TennisPoint?, tr: (String) -> String): String = when (point) {
+        is TennisPoint.Number -> point.value.toString()
+        TennisPoint.Advantage -> tr("Advantage")
+        null -> WatchFormat.NO_NUMBER
+    }
+
+    /** «Us: 30, Them: 15. Set 2: 4–3», or the sets once the match is over. */
+    fun spoken(score: TennisScore, tr: (String) -> String): String {
+        if (score.isOver) return big(score)
+        val points = TennisSide.entries.joinToString(", ") { side(it, score, tr) }
+        return "$points. ${set(score.setNumber, tr)}: ${big(score)}"
+    }
+
+    /** «Us: 30». */
+    fun side(side: TennisSide, score: TennisScore, tr: (String) -> String): String =
+        "${tr(label(side.raw))}: ${point(score.point(side), tr)}"
+
+    private fun sides(pair: MatchPair): String = "${pair.us}–${pair.them}"
 
     private fun numbered(text: String, number: Int, tr: (String) -> String): String =
         tr(text).replace("{number}", number.toString())

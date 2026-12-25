@@ -215,6 +215,9 @@ extension WatchMessage {
             fields["scoreThem"] = card.scoreThem
             fields["games"] =
                 card.games.map { ["us": $0.us, "them": $0.them] as Any } ?? NSNull()
+            if let points = card.points {
+                fields["points"] = ["us": points.us, "them": points.them]
+            }
             fields["at"] = at
         case let .matchTap(id, key, atMs, at):
             fields["type"] = "matchTap"
@@ -323,8 +326,17 @@ private func tapId(_ value: Any?) throws -> String {
     return id
 }
 
+/// A count for each side: the games of a set, the points of a game.
+private func pair(_ value: Any) throws -> MatchPair {
+    guard let sides = value as? [String: Any] else {
+        throw WatchMessageError.invalidField
+    }
+    return MatchPair(us: try count(sides["us"]), them: try count(sides["them"]))
+}
+
 /// The card of a match message, with the phone's rules: one count for each
-/// button, no button twice, the games there (null outside tennis).
+/// button, no button twice, the games there (null outside tennis). A phone
+/// that counts games alone says no points (part F6).
 private func matchCard(_ fields: [String: Any]) throws -> WatchMatchCard {
     guard let sportName = fields["sport"] as? String,
         let sport = WatchMatchSport(rawValue: sportName),
@@ -350,16 +362,17 @@ private func matchCard(_ fields: [String: Any]) throws -> WatchMatchCard {
     if let from = fields["periodFromMs"], !(from is NSNull) {
         periodFromMs = try time(from)
     }
-    var games: MatchGames?
+    var games: MatchPair?
     if let value = fields["games"], !(value is NSNull) {
-        guard let pair = value as? [String: Any] else {
-            throw WatchMessageError.invalidField
-        }
-        games = MatchGames(us: try count(pair["us"]), them: try count(pair["them"]))
+        games = try pair(value)
+    }
+    var points: MatchPair?
+    if let value = fields["points"], !(value is NSNull) {
+        points = try pair(value)
     }
     return WatchMatchCard(
         sport: sport, keys: keys, counts: try countList.map { try count($0) }, phase: phase,
         period: try count(fields["period"], most: 99), periodFromMs: periodFromMs,
         baseMinutes: try count(fields["baseMinutes"]), scoreUs: try count(fields["scoreUs"]),
-        scoreThem: try count(fields["scoreThem"]), games: games)
+        scoreThem: try count(fields["scoreThem"]), games: games, points: points)
 }

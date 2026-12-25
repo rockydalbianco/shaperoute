@@ -169,9 +169,9 @@ sealed class WatchMessage {
                 fields["baseMinutes"] = card.baseMinutes.toLong()
                 fields["scoreUs"] = card.scoreUs.toLong()
                 fields["scoreThem"] = card.scoreThem.toLong()
-                fields["games"] = card.games?.let {
-                    linkedMapOf("us" to it.us.toLong(), "them" to it.them.toLong())
-                }
+                fields["games"] = card.games?.let { pairFields(it) }
+                // Only with a phone that counts the points (part F6).
+                card.points?.let { fields["points"] = pairFields(it) }
                 fields["at"] = at
             }
             is MatchTap -> {
@@ -297,7 +297,8 @@ sealed class WatchMessage {
 
         /** The card of a match message, with the phone's rules: one count for
          * each button, no button twice, the games there (null outside
-         * tennis). */
+         * tennis). The points may not be there: an older phone counts games
+         * alone. */
         private fun matchCard(fields: Map<*, *>): WatchMatchCard {
             val sport = WatchMatchSport.of(fields["sport"])
             val phase = WatchMatchPhase.of(fields["phase"])
@@ -315,18 +316,23 @@ sealed class WatchMessage {
             }
             if (keys.toSet().size != keys.size) fail(WatchMessageError.INVALID_FIELD)
             val periodFromMs = fields["periodFromMs"]?.let { time(it) }
-            val games = when (val pair = fields["games"]) {
-                null -> null
-                is Map<*, *> -> MatchGames(count(pair["us"]), count(pair["them"]))
-                else -> fail(WatchMessageError.INVALID_FIELD)
-            }
             return WatchMatchCard(
                 sport, keys, countList.map { count(it) }, phase,
                 count(fields["period"], most = 99), periodFromMs,
                 count(fields["baseMinutes"]), count(fields["scoreUs"]), count(fields["scoreThem"]),
-                games,
+                pair(fields["games"]), pair(fields["points"]),
             )
         }
+
+        /** A count for each side; null when the field is null or not there. */
+        private fun pair(value: Any?): MatchPair? = when (value) {
+            null -> null
+            is Map<*, *> -> MatchPair(count(value["us"]), count(value["them"]))
+            else -> fail(WatchMessageError.INVALID_FIELD)
+        }
+
+        private fun pairFields(pair: MatchPair): Map<String, Any?> =
+            linkedMapOf("us" to pair.us.toLong(), "them" to pair.them.toLong())
 
         /** The zones of a settings message: none when the field is not there,
          * and six whole limits in order when it is. */

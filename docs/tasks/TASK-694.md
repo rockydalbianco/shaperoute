@@ -58,8 +58,8 @@ da correggere.
 | 678 | Il diario resta fermo a ieri dopo mezzanotte: PR a sé, #2507 | fatta, nell'OTA 49 |
 | A1 | Il Diario nuovo, spento: PR #2521 | in `main` (9bba9e8a, 2026-12-25) |
 | A1b | Acceso solo nell'app di prova (`isPreview()`): PR #2545 | in `main` (c728d069, 2026-12-25) |
-| A2 | «Aggiungi cibo» nuovo, stesso interruttore: PR #2547 | pronta (083e52a3), la mette in `main` il Coordinatore |
-| A3 | Acceso per tutti, col sì dell'utente: PR #2565 | aperta, va in `main` dopo A2 |
+| A2 | «Aggiungi cibo» nuovo, stesso interruttore: PR #2547 | in `main` (86e35655, 2026-12-25) |
+| A3 | Acceso per tutti, col sì dell'utente: PR #2565 | pronta, in CI |
 | — | OTA pubblico | sì a parte, chiesto dal Coordinatore |
 | B | Porzioni di casa (uovo, fetta, cucchiaio) e «I miei pasti» | parte 0 sua |
 | C | Obiettivi di proteine, carboidrati e grassi; pagina «Andamento» | per ultima, parte 0 sua |

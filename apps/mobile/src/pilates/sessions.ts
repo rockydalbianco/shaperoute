@@ -190,14 +190,17 @@ export const SETTLE_SECONDS = 15;
 const MOST_ROUNDS = 4;
 /** How finely the repetitions go from the fewest to the most. */
 const SHARES = 20;
+/** Near enough to its minutes, as a share of them. */
+const NEAR = 0.05;
 
 export function stepSeconds({ exercise, reps }: SessionStep): number {
   return SETTLE_SECONDS + (reps * exercise.sides * exercise.repMs) / 1000;
 }
 
 /**
- * The session nearest to its minutes: all its exercises go the same way from
- * their fewest to their most repetitions. Equally near, the fewer rounds.
+ * The session with the fewest rounds that come near its minutes; within a
+ * round all the exercises go the same way from their fewest to their most
+ * repetitions. When none is near, the nearest.
  */
 export function planOf(session: PilatesSession): SessionPlan {
   const exercises = session.exercises
@@ -218,6 +221,9 @@ export function planOf(session: PilatesSession): SessionPlan {
       if (best === null || Math.abs(seconds - goal) < Math.abs(best.seconds - goal)) {
         best = { rounds, steps, seconds };
       }
+    }
+    if (best !== null && Math.abs(best.seconds - goal) <= NEAR * goal) {
+      break;
     }
   }
   return best ?? { rounds: 1, steps: [], seconds: 0 };

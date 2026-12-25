@@ -86,7 +86,7 @@ export const PILATES_EXERCISES: readonly PilatesExercise[] = [
     position: "back",
     sides: 1,
     repMs: 5000,
-    reps: { min: 6, max: 10 },
+    reps: { min: 6, max: 12 },
     breaths: TWO_BREATHS,
   },
   {
@@ -107,7 +107,7 @@ export const PILATES_EXERCISES: readonly PilatesExercise[] = [
     position: "sitting",
     sides: 1,
     repMs: 8000,
-    reps: { min: 4, max: 8 },
+    reps: { min: 4, max: 10 },
     breaths: [
       { from: 0, way: "out" },
       { from: 0.5, way: "in" },
@@ -145,7 +145,7 @@ export const PILATES_EXERCISES: readonly PilatesExercise[] = [
     position: "front",
     sides: 1,
     repMs: 6000,
-    reps: { min: 5, max: 8 },
+    reps: { min: 5, max: 10 },
     breaths: TWO_BREATHS,
   },
   {
@@ -259,7 +259,7 @@ export const PILATES_EXERCISES: readonly PilatesExercise[] = [
     position: "back",
     sides: 1,
     repMs: 6000,
-    reps: { min: 8, max: 12 },
+    reps: { min: 8, max: 24 },
     breaths: [
       { from: 0, way: "out" },
       { from: 0.52, way: "in" },
@@ -271,7 +271,7 @@ export const PILATES_EXERCISES: readonly PilatesExercise[] = [
     position: "back",
     sides: 1,
     repMs: 6000,
-    reps: { min: 6, max: 10 },
+    reps: { min: 6, max: 12 },
     breaths: TWO_BREATHS,
   },
   {
@@ -280,7 +280,7 @@ export const PILATES_EXERCISES: readonly PilatesExercise[] = [
     position: "standing",
     sides: 1,
     repMs: 6000,
-    reps: { min: 6, max: 10 },
+    reps: { min: 6, max: 14 },
     breaths: TWO_BREATHS,
   },
   {
@@ -289,7 +289,7 @@ export const PILATES_EXERCISES: readonly PilatesExercise[] = [
     position: "kneeling",
     sides: 1,
     repMs: 5000,
-    reps: { min: 8, max: 12 },
+    reps: { min: 8, max: 16 },
     breaths: TWO_BREATHS,
   },
   {
@@ -307,7 +307,7 @@ export const PILATES_EXERCISES: readonly PilatesExercise[] = [
     position: "back",
     sides: 1,
     repMs: 4000,
-    reps: { min: 10, max: 15 },
+    reps: { min: 10, max: 25 },
     breaths: TWO_BREATHS,
   },
 ];

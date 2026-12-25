@@ -56,7 +56,7 @@ test.each(SESSIONS.map((s) => [s.key, s] as const))(
   (_, session) => {
     const plan = planOf(session);
     expect(Math.abs(plan.seconds / 60 - session.minutes)).toBeLessThan(1);
-    expect(plan.rounds).toBeLessThanOrEqual(3);
+    expect(plan.rounds).toBeLessThanOrEqual(2);
     expect(plan.steps.map(({ exercise }) => exercise.key)).toEqual(session.exercises);
     for (const { exercise, reps } of plan.steps) {
       expect(reps).toBeGreaterThanOrEqual(exercise.reps.min);

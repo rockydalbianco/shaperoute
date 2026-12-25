@@ -5574,6 +5574,67 @@ export const DE: Table = {
   // TASK-622 B: the «To sunset» widget of the flight screen (approved 2026-12-18)
   "To sunset": "Bis Sonnenuntergang",
   // end of TASK-622 B
+  // TASK-673 A2: the page of «My cycle» (rows 1–34 and 50–58, approved 2026-12-23)
+  "My cycle": "Mein Zyklus",
+  "Log your period and see it next to your training.":
+    "Trag deine Periode ein und sieh sie neben deinem Training.",
+  "Before you start@@cycle": "Bevor du beginnst",
+  "MuW works out its estimates from the dates you log. It measures nothing, so they can be several days off. Do not use them to avoid or to plan a pregnancy.":
+    "MuW berechnet die Schätzungen aus den Daten, die du einträgst. Es misst nichts, deshalb können sie um mehrere Tage danebenliegen. Verwende sie nicht, um eine Schwangerschaft zu verhüten oder zu planen.",
+  "Your cycle data stays on this phone: MuW never sends it to its servers and it is not in your phone's backup. Change phone or delete the app and it is gone.":
+    "Deine Zyklusdaten bleiben auf diesem Telefon: MuW sendet sie nie an seine Server, und sie sind nicht im Backup deines Telefons. Wechselst du das Telefon oder löschst die App, sind sie weg.",
+  "Period started": "Periode beginnt",
+  "Period ended": "Periode endet",
+  Flow: "Stärke",
+  "Light@@flow": "Leicht",
+  "Medium@@flow": "Mittel",
+  "Heavy@@flow": "Stark",
+  Symptoms: "Symptome",
+  Cramps: "Krämpfe",
+  Headache: "Kopfschmerzen",
+  "Tired@@cycle": "Müdigkeit",
+  Bloating: "Blähbauch",
+  "Back pain": "Rückenschmerzen",
+  "Sore breasts": "Empfindliche Brüste",
+  "Low mood": "Gedrückte Stimmung",
+  "Poor sleep": "Schlechter Schlaf",
+  "Next period": "Nächste Periode",
+  "Estimated@@cycle": "Geschätzt",
+  "Around {date}": "Um den {date}",
+  "Between {from} and {to}": "Zwischen {from} und {to}",
+  "Period@@phase": "Periode",
+  "Follicular phase": "Follikelphase",
+  Ovulation: "Eisprung",
+  "Luteal phase": "Lutealphase",
+  "Estimated ovulation": "Geschätzter Eisprung",
+  "Estimated fertile days": "Geschätzte fruchtbare Tage",
+  "Estimates from your dates. MuW measures nothing: do not use them to avoid or to plan a pregnancy.":
+    "Schätzungen aus deinen Daten. MuW misst nichts: Verwende sie nicht, um eine Schwangerschaft zu verhüten oder zu planen.",
+  "Log the first day of your period to start.":
+    "Trag den ersten Tag deiner Periode ein, um zu beginnen.",
+  "MuW counts 28 days until you have logged two full cycles.":
+    "MuW rechnet mit 28 Tagen, bis du zwei ganze Zyklen eingetragen hast.",
+  "Turn off «My cycle»": "«Mein Zyklus» ausschalten",
+  "It disappears from «Today» and from your workouts. Your data stays on this phone until you delete it.":
+    "Er verschwindet aus «Heute» und aus deinen Trainings. Deine Daten bleiben auf diesem Telefon, bis du sie löschst.",
+  "Delete all my cycle data": "Alle meine Zyklusdaten löschen",
+  "Delete all your cycle data? Days, symptoms and notes are removed from this phone. It cannot be undone.":
+    "Alle deine Zyklusdaten löschen? Tage, Symptome und Notizen werden von diesem Telefon entfernt. Das kann nicht rückgängig gemacht werden.",
+  "General information, not medical advice. If your period is very painful, very irregular or stops, talk to your doctor.":
+    "Allgemeine Informationen, kein medizinischer Rat. Wenn deine Periode sehr schmerzhaft oder sehr unregelmäßig ist oder ausbleibt, sprich mit deiner Ärztin oder deinem Arzt.",
+  "Not enough data yet": "Noch nicht genug Daten",
+  "Estimated ovulation and fertile days appear once you have logged two full cycles.":
+    "Der geschätzte Eisprung und die fruchtbaren Tage erscheinen, sobald du zwei ganze Zyklen eingetragen hast.",
+  "Your recent cycles are too different in length for MuW to estimate a date.":
+    "Deine letzten Zyklen sind zu unterschiedlich lang, als dass MuW ein Datum schätzen könnte.",
+  "Log your latest period to see the estimates again.":
+    "Trag deine letzte Periode ein, um die Schätzungen wieder zu sehen.",
+  // the phone refuses a change or the deletion (approved 2026-12-25)
+  "This could not be kept on the phone. Try again.":
+    "Das konnte nicht auf dem Telefon behalten werden. Versuch es noch einmal.",
+  "Your cycle data could not be deleted from this phone. Try again.":
+    "Deine Zyklusdaten konnten nicht von diesem Telefon gelöscht werden. Versuch es noch einmal.",
+  // end of TASK-673 A2
   // TASK-612 B: «Who was there» on a group outing (texts approved 2026-12-16)
   "Who was there": "Wer dabei war",
   "{count} were there": "{count} waren dabei",
@@ -5704,6 +5765,13 @@ export const DE: Table = {
   "Written by you. Kept on this phone only.":
     "Von dir eingetragen. Nur auf diesem Telefon gespeichert.",
   // end of TASK-645
+  // TASK-665: the records a flight just beat, src/air/FlightRecordLines.tsx
+  // (texts to be confirmed by the user, 2026-12-25)
+  "Your highest flight": "Dein höchster Flug",
+  "Your longest flight": "Dein längster Flug",
+  "Your farthest flight": "Dein weitester Flug",
+  "Your fastest flight": "Dein schnellster Flug",
+  // end of TASK-665
   // TASK-630: «My setup», a note per gym exercise (texts approved 2026-12-21)
   "My setup": "Meine Einstellungen",
   "Change my setup": "Meine Einstellungen ändern",
@@ -5872,6 +5940,10 @@ export const DE: Table = {
   Tips: "Tipps",
   "Make it easier": "Leichter machen",
   // end of TASK-636 B
+  // TASK-653: the exercises done lately, on top of «+ Exercise» (texts to be
+  // confirmed by the user, 2026-12-25)
+  "Recent@@exercises": "Zuletzt gemacht",
+  // end of TASK-653
   // TASK-624 B: the body measurements on the weight page (approved 2026-12-18)
   Measurements: "Körpermaße",
   "Waist@@measure": "Taille",
@@ -6052,6 +6124,11 @@ export const DE: Table = {
   "Mark as training day": "Als Trainingstag markieren",
   "Mark as rest day": "Als Ruhetag markieren",
   // end of TASK-647
+  // TASK-640: «For reps» in the history of an exercise, src/gym/RepTableCard.tsx
+  // (texts to be confirmed by the user, 2026-12-25)
+  "For reps": "Nach Wiederholungen",
+  "Estimated from your sets. Not a test.": "Geschätzt aus deinen Sätzen. Kein Test.",
+  // end of TASK-640
   // TASK-669 A1: the formats of the gym share card (texts approved 2026-12-22)
   "Post@@format": "Beitrag",
   Story: "Story",

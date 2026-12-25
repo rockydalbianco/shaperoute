@@ -1,10 +1,8 @@
 # TASK-637 — La lista della spesa da «My plan»
 
-**Stato**: In corso · parte 0 chiusa il 2026-12-21; A in `main`
-(#2400, 7bf225bf, 2026-12-22); B: foto fatte e «sì» dell'utente il
-2026-12-23, accensione in #2463 (in `main` 7277a394); OTA 49 pubblicato
-il 2026-12-25 (d62ca915): accesa per tutti; resta la prova di Luca sul
-telefono
+**Stato**: Done · 2026-12-25 · parte 0 chiusa il 2026-12-21; A in `main`
+(#2400, 7bf225bf); B accesa con #2463 (7277a394), fuori con l'OTA 49
+(d62ca915); provata da Luca sul telefono il 2026-12-25
 **Fase**: 5 · **Branch**: `docs/TASK-637-part-0` (spinto senza PR, nel
 lotto del Coordinatore); il codice in `feat/TASK-637-a-shopping-list`
 **ADR**: nessuno nuovo: è una parte di «My plan» di ADR-0397 e ne segue le
@@ -174,4 +172,11 @@ per tutti. Resta la prova di Luca sul telefono, poi la riga in
 
 ## Esito
 
-—
+Done il 2026-12-25. In «My plan» il tasto «Shopping list» somma i cibi
+della settimana intera (o solo da oggi a domenica), in ordine alfabetico,
+con le unità che seguono quelle dell'app come l'acqua (g e kg, o oz e lb);
+si spuntano al supermercato (gli spuntati vanno in fondo, in grigio, e si
+azzerano il lunedì) e si condivide la lista come
+testo, senza gli spuntati. Solo app, nessun server. A #2400, accensione
+#2463, OTA 49 del 2026-12-25. Luca l'ha provata sul telefono il
+2026-12-25 («provate tutto top procedi», detto a Pompo).

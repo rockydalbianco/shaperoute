@@ -165,7 +165,7 @@ export function IndoorMatchEnd({
         )}
         {problem && (
           <Text style={[gymStyles.muted, gymStyles.danger]}>
-            {t("This run could not be kept on the phone. Try again.")}
+            {t("This activity could not be kept on the phone. Try again.")}
           </Text>
         )}
         {!signedIn && (

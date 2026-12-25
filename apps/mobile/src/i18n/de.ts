@@ -6023,6 +6023,9 @@ export const DE: Table = {
   "Press one heel down": "Senke eine Ferse",
   "Switch heels, hips still": "Wechsle die Ferse, Becken ruhig",
   // end of TASK-676 C1
+  // src/pilates/PilatesSessions.tsx (TASK-676 D2, approved 2026-12-25)
+  Sessions: "Einheiten",
+  // end of TASK-676 D2
   // TASK-652 A: the weight «Trend» (approved 2026-12-22)
   "Trend {weight}": "Trend {weight}",
   "The trend smooths out day-to-day changes in water and food.":

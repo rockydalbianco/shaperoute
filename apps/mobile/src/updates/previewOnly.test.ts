@@ -47,6 +47,19 @@ const SWITCHES: readonly [string, () => boolean][] = [
         .SAVE_AS_PLAN_ON,
   ],
   [
+    "«For reps» (TASK-640)",
+    () =>
+      jest.requireActual<typeof import("../gym/repTableOn")>("../gym/repTableOn")
+        .REP_TABLE_ON,
+  ],
+  [
+    "«Recent» in «+ Exercise» (TASK-653)",
+    () =>
+      jest.requireActual<typeof import("../gym/recentExercisesOn")>(
+        "../gym/recentExercisesOn",
+      ).RECENT_EXERCISES_ON,
+  ],
+  [
     "«My takeoffs» (TASK-639)",
     () =>
       jest.requireActual<typeof import("../takeoffs/myTakeoffsSwitch")>(
@@ -103,6 +116,13 @@ const SWITCHES: readonly [string, () => boolean][] = [
       ).LOGBOOK_GOAL_ON,
   ],
   [
+    "the records of a flight (TASK-665)",
+    () =>
+      jest.requireActual<typeof import("../air/flightRecordsOn")>(
+        "../air/flightRecordsOn",
+      ).FLIGHT_RECORDS_ON,
+  ],
+  [
     "the flight note (TASK-659)",
     () =>
       jest.requireActual<typeof import("../air/flightNotesSwitch")>(
@@ -120,6 +140,12 @@ const SWITCHES: readonly [string, () => boolean][] = [
     () =>
       jest.requireActual<typeof import("../gym/gymShareOn")>("../gym/gymShareOn")
         .GYM_SHARE_VIDEO_ON,
+  ],
+  [
+    "«New best» at the end of a workout (TASK-664)",
+    () =>
+      jest.requireActual<typeof import("../gym/newBestOn")>("../gym/newBestOn")
+        .NEW_BEST_ON,
   ],
   [
     "the page of «My cycle», without the fertile days (TASK-673)",

@@ -13,7 +13,9 @@ GET /me/blocked lists the members blocked, the last first, to unblock them.
 POST /reports keeps what a member reports, a drawing, a comment, a
 member, a group run (TASK-309), a private message (TASK-319: only the
 other member of its conversation reports it) or an item tagged on a photo
-(TASK-394, outfit_tags.py) or an item of gear (TASK-486, gear.py),
+(TASK-394, outfit_tags.py) or an item of gear (TASK-486, gear.py) or the
+video of a live share (TASK-667, live_videos.py: only who may open the
+share reports it),
 with a reason from a short list: one row for
 each reporter and thing, the latest reason kept. No endpoint reads them
 (ADR-0228): a new report is emailed to whoever runs
@@ -62,6 +64,7 @@ from shaperoute_api.follows import (
     person_columns,
     reads_photo_urls,
 )
+from shaperoute_api.live_videos import REPORTED_OWNER_SQL as VIDEO_OWNER_SQL
 from shaperoute_api.outing_invites import on_block as invites_taken_away
 from shaperoute_api.report_email import notify_report
 from shaperoute_api.schemas import ErrorBody
@@ -76,13 +79,15 @@ ReportKind = Literal[
     "gear",
     "group",
     "group_message",
+    "live_video",
 ]
 """What is reported: a drawing (a post of the feed), a comment, a member, a
 group run (TASK-309), a private message (messages.py), an item tagged on a
 photo (outfit_tags.py), an item of gear (gear.py, TASK-486), a group
 (groups.py, TASK-495): its admin is who it is reported of; a message of a
 group's chat (group_chat.py, TASK-495 part E), only by a member who sees
-it."""
+it; the video of a live share (live_videos.py, TASK-667), by the share's
+id, only by who may open the share."""
 ReportReason = Literal["spam", "offensive", "harassment", "sexual", "other"]
 """The short list the app shows, in this order. Codes, never the words: the
 app says them in its language. The migration's CHECK holds the same list."""
@@ -101,7 +106,8 @@ NOT_YOURSELF_REPORT = "You cannot report yourself or what you wrote."
 NOTHING_TO_REPORT = "Nothing to report with this id."
 
 # The table of each kind, and the column of the account that owns a row. A
-# message only for a member of its conversation: the second placeholder.
+# message only for a member of its conversation: the second placeholder. The
+# video of a live share only for who may open the share: its own, by name.
 OWNER_OF: dict[ReportKind, str] = {
     "drawing": ("SELECT user_id AS owner FROM drawings WHERE id = %s"),
     "comment": "SELECT user_id AS owner FROM comments WHERE id = %s",
@@ -127,6 +133,7 @@ OWNER_OF: dict[ReportKind, str] = {
         " WHERE gm.group_id = m.group_id AND gm.user_id = %s"
         " AND m.created_at >= gm.joined_at)"
     ),
+    "live_video": VIDEO_OWNER_SQL,
 }
 
 
@@ -142,7 +149,8 @@ class ReportRequestBody(BaseModel):
     id: UUID
     """The drawing's id, the comment's id, the member's public_id, the
     group run's id, the message's id, the tagged item's id, the gear's id,
-    the group's id or the group message's id."""
+    the group's id, the group message's id or, for a video, the live
+    share's id."""
     reason: ReportReason
 
 
@@ -259,11 +267,13 @@ class Moderation:
         for nothing with this id, 422 for oneself or one's own."""
         try:
             with self.database.connect() as conn:
-                asked = (
-                    (body.id, user_id)
-                    if body.kind in ("message", "group_message")
-                    else (body.id,)
-                )
+                asked: tuple[Any, ...] | dict[str, Any]
+                if body.kind == "live_video":
+                    asked = {"share": body.id, "viewer": user_id}
+                elif body.kind in ("message", "group_message"):
+                    asked = (body.id, user_id)
+                else:
+                    asked = (body.id,)
                 row = conn.execute(OWNER_OF[body.kind], asked).fetchone()
                 if row is None:
                     raise AccountError(404, "http_error", NOTHING_TO_REPORT)

@@ -8,7 +8,7 @@ and whether it is hidden already, and a link «Hide».
 
 The link is signed with SHAPEROUTE_EMAIL_SECRET and says one action (hide
 or show), one thing (a drawing, a comment, a member, a private message, an
-item tagged on a photo, an item of gear),
+item tagged on a photo, an item of gear, the video of a live share),
 its id, when it expires (LINK_DAYS) and a random nonce. Opening it (GET)
 only shows what it will do and a button: a mail reader that opens links
 changes nothing.
@@ -24,7 +24,9 @@ that item, never its post), a hidden item of gear out of gear._seen_sql
 (TASK-486), a hidden group out of groups.seen_sql for all but its members
 (TASK-495), a hidden message of a group's chat out of group_chat.SEEN
 (TASK-495 part E, with its photo), and a hidden member is kept apart
-from everyone as across a block (follows.apart_sql). Nothing is deleted.
+from everyone as across a block (follows.apart_sql), and the hidden video
+of a live share (TASK-667) is out of live_videos.video_seen: only the video,
+never its share. Nothing is deleted.
 Of a private message (TASK-319) the email holds that message only, never
 the rest of its conversation. A message with a photo, a video or a drawing (TASK-333)
 says so, and the page of the link shows it: the file comes from the same
@@ -65,6 +67,7 @@ from psycopg import Connection
 from psycopg.rows import DictRow
 
 from shaperoute_api.db import Database
+from shaperoute_api.live_video_link import PLATFORM_NAME, LiveVideo, live_video_url
 from shaperoute_api.send_email import Mailer, send_email
 
 if TYPE_CHECKING:
@@ -99,6 +102,7 @@ Kind = Literal[
     "gear",
     "group",
     "group_message",
+    "live_video",
 ]
 ACTIONS: tuple[Action, ...] = get_args(Action)
 KINDS: tuple[Kind, ...] = get_args(Kind)
@@ -113,6 +117,7 @@ NOUN: dict[Kind, str] = {
     "gear": "gear item",
     "group": "group",
     "group_message": "group chat message",
+    "live_video": "live video",
 }
 
 # The row of each kind, by the id a report keeps (a member: its public_id).
@@ -126,6 +131,8 @@ TABLE_OF: dict[Kind, tuple[str, str]] = {
     "gear": ("gear", "id"),
     "group": ("groups", "id"),
     "group_message": ("group_messages", "id"),
+    # By its share: one video for a share.
+    "live_video": ("live_share_videos", "share_id"),
 }
 
 
@@ -425,6 +432,36 @@ def outing_lines(row: DictRow) -> tuple[str, ...]:
     )
 
 
+def _live_video(conn: Connection[DictRow], target: UUID) -> DictRow | None:
+    """The video of a live share (TASK-667) and the share's owner, who it is
+    reported of."""
+    return conn.execute(
+        "SELECT v.platform, v.video_id, v.hidden_at, s.activity,"
+        " u.username, u.public_id FROM live_share_videos v"
+        " JOIN live_shares s ON s.id = v.share_id"
+        " JOIN users u ON u.id = s.user_id WHERE v.share_id = %s",
+        (target,),
+    ).fetchone()
+
+
+def live_video_lines(row: DictRow) -> tuple[str, ...]:
+    """The video of a live share, for the email: its page on its platform,
+    built from the id kept (the link that was pasted is not kept)."""
+    if row["video_id"] is None:
+        return (
+            "Video: taken off by its owner since the report.",
+            f"On a live share: {row['activity']}",
+        )
+    video = LiveVideo(row["platform"], row["video_id"])
+    return (
+        f"Video: {live_video_url(video) or '(none)'}",
+        f"Platform: {PLATFORM_NAME[video.platform]}",
+        f"On a live share: {row['activity']}",
+        "The video is on its platform, not on MuW. «Hide» takes it off the"
+        " live for everyone but its owner; the live itself stays.",
+    )
+
+
 def _user(conn: Connection[DictRow], target: UUID) -> DictRow | None:
     return conn.execute(
         "SELECT u.username, u.bio, u.hidden_at, u.public_id FROM users u"
@@ -534,6 +571,10 @@ def reported(conn: Connection[DictRow], report_id: UUID) -> Reported | None:
                 f"In the chat of the group {row['group_name']}: only this message"
                 " is here.",
             )
+    elif kind == "live_video":
+        row = _live_video(conn, target)
+        if row is not None:
+            lines = live_video_lines(row)
     else:
         row = _user(conn, target)
         if row is not None:

@@ -1,0 +1,16 @@
+{
+  "prevention": {
+    "zone": "shoulder",
+    "minutes": 6,
+    "exercises": [
+      "prevShoulderOut",
+      "prevShoulderIn",
+      "prevPullApart",
+      "prevWallSlide",
+      "prevYtw",
+      "shoulder"
+    ]
+  },
+  "description": null,
+  "visibility": "followers"
+}

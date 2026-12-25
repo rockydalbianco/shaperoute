@@ -310,7 +310,29 @@ export interface GymPlanRequest {
    * workout again; absent from a plan without (and from an API older than
    * migration 0066). Sent, the API keeps `days` as its days. */
   program?: GymProgram | null;
+  /** The workouts moved or skipped in single weeks (TASK-690 part C2), each
+   * once a week; null or empty takes them all back; absent from a plan
+   * without. An API older than migration 0143 refuses a plan that has it.
+   * Past MAX_GYM_PLAN_WEEK_CHANGES the API drops the oldest weeks. */
+  week_changes?: GymPlanWeekChange[] | null;
 }
+
+/** A workout moved or skipped in one week only (mirrors gym_plans.py
+ * `GymPlanWeekChangeBody`); two that change places are two of these. What
+ * there is on a day after them: the cases of fixtures/gym-week-changes.json,
+ * which the API and the app both pass. */
+export interface GymPlanWeekChange {
+  /** The Monday of its week, YYYY-MM-DD: a date, never an instant. */
+  week: string;
+  /** The day the plan has the workout on, 1 Monday to 7 Sunday: that of the
+   * plan, also when it is moved a second time. */
+  day: number;
+  /** The day it is done on that week, not `day`; null: skipped. */
+  to: number | null;
+}
+
+/** How many changes of single weeks a plan keeps. */
+export const MAX_GYM_PLAN_WEEK_CHANGES = 200;
 
 /** What the guide asks first: more muscle, more strength, tone, fitness. */
 export const GYM_PLAN_GOALS = ["muscle", "strength", "tone", "fit"] as const;

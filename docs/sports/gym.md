@@ -475,6 +475,24 @@ questo), sopra quanti allenamenti e il loro tempo. Un giorno toccato elenca
 i suoi allenamenti con l'ora e il tempo; quello con un post lo apre. Letto
 da `runs` con `activity = 'gym'`: nessuna tabella sua.
 
+**I cambi di una settimana** (TASK-690 C2, `week_changes`, migrazione 0143;
+per ora solo il server, i tasti arrivano con la C3). Un allenamento si
+sposta, due si scambiano il giorno, uno si salta: vale solo per la settimana
+del suo lunedì, il piano resta uguale. I giorni saltati si contano dopo i
+cambi:
+
+- un allenamento spostato si aspetta nel giorno nuovo; fatto lo stesso in
+  quello di prima conta come fatto, se lì non ce n'è un altro dello stesso
+  tipo arrivato al suo posto;
+- uno saltato resta fra i saltati nel suo giorno, a meno di farlo lo stesso;
+- il cambio di un giorno che il piano non ha più non conta;
+- con due allenamenti della palestra nello stesso giorno, uno fatto basta
+  per il giorno, come per le corse.
+
+Che cosa c'è in un giorno lo dice una funzione sola (`workouts_on` in
+`gym_plans.py`; `missed_on` dice che cosa manca), con i casi di
+`fixtures/gym-week-changes.json`: li passano il server e, dalla C3, l'app.
+
 ## Il catalogo
 
 Tipo e scala per ogni esercizio; nomi, figure e scale approvati dall'utente

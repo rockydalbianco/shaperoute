@@ -32,8 +32,12 @@ from shaperoute_api.accounts import (
 from shaperoute_api.db import Database
 from shaperoute_api.gym_plans import (
     COUNTED_AS,
+    GYM,
     OUTING_ACTIVITY,
-    planned_on,
+    changes_of,
+    missed_on,
+    monday_of,
+    planned_week,
     program_of,
 )
 from shaperoute_api.schemas import ErrorBody
@@ -86,7 +90,8 @@ class GymCalendarBody(BaseModel):
     skipped: list[GymCalendarSkippedBody] = Field(
         default_factory=list,
         description="The days of a plan gone by without a workout of it,"
-        " since the plan was made (TASK-411 C).",
+        " since the plan was made (TASK-411 C), each on the day it was moved"
+        " to that week, a workout skipped on its own (TASK-690 C2).",
     )
 
 
@@ -107,10 +112,7 @@ _POST = (
     " LEFT JOIN gym_sessions g ON g.run_id = r.id"
     " LEFT JOIN gym_plans gp ON gp.user_id = r.user_id AND gp.key = g.plan_key"
 )
-_COLUMNS = (
-    "r.key, r.started_at, r.duration_s, p.id AS drawing_id,"
-    " gp.name AS plan, g.plan_key"
-)
+_COLUMNS = "r.key, r.started_at, r.duration_s, p.id AS drawing_id, gp.name AS plan"
 
 
 @dataclass
@@ -156,14 +158,22 @@ class GymCalendars:
             ).fetchone()
             # The days with an activity of each sport: a run day of a plan
             # done by a run (TASK-433 C), a day out by its sport (TASK-461 B),
-            # a bike day by an e-bike ride too (COUNTED_AS, TASK-605 A2b).
+            # a bike day by an e-bike ride too (COUNTED_AS, TASK-605 A2b); and
+            # those with a workout of the gym that followed a plan. Counted
+            # from the first of the month (0), and of the whole weeks it
+            # touches: a workout moved within its week (TASK-690 C2) can come
+            # from the month before or go to the one after.
             done: dict[str, set[int]] = {}
+            followed: dict[str, set[int]] = {}
             for row in conn.execute(
-                "SELECT DISTINCT r.activity, extract(day FROM r.started_at AT"
-                " TIME ZONE %(tz)s)::int AS day FROM runs r"
-                " WHERE r.user_id = %(owner)s AND r.activity = ANY(%(sports)s)"
-                f" AND r.started_at >= ({start} AT TIME ZONE %(tz)s)"
-                f" AND r.started_at < (({start} + interval '1 month')"
+                "SELECT DISTINCT r.activity, g.plan_key,"
+                f" (r.started_at AT TIME ZONE %(tz)s)::date - {start}::date AS day"
+                " FROM runs r LEFT JOIN gym_sessions g ON g.run_id = r.id"
+                " WHERE r.user_id = %(owner)s AND (r.activity = ANY(%(sports)s)"
+                "  OR (r.activity = 'gym' AND g.plan_key IS NOT NULL))"
+                f" AND r.started_at >= (({start} - interval '6 days')"
+                " AT TIME ZONE %(tz)s)"
+                f" AND r.started_at < (({start} + interval '1 month 6 days')"
                 " AT TIME ZONE %(tz)s)",
                 {
                     **params,
@@ -173,52 +183,43 @@ class GymCalendars:
                     ],
                 },
             ).fetchall():
-                sport = COUNTED_AS.get(row["activity"], row["activity"])
-                done.setdefault(sport, set()).add(row["day"])
-            ran = done.get("running", set())
+                if row["activity"] == "gym":
+                    followed.setdefault(row["plan_key"], set()).add(row["day"])
+                else:
+                    sport = COUNTED_AS.get(row["activity"], row["activity"])
+                    done.setdefault(sport, set()).add(row["day"])
             kept = conn.execute(
-                "SELECT key, name, days, created_at, program FROM gym_plans"
-                " WHERE user_id = %(owner)s ORDER BY position, key",
+                "SELECT key, name, days, created_at, program, week_changes"
+                " FROM gym_plans WHERE user_id = %(owner)s ORDER BY position, key",
                 params,
             ).fetchall()
-        plans = [{**plan, "program": program_of(plan)} for plan in kept]
+        plans = [
+            {**plan, "program": program_of(plan), "week_changes": changes_of(plan)}
+            for plan in kept
+        ]
         days: dict[int, list[GymCalendarWorkoutBody]] = {}
-        followed: set[tuple[int, str]] = set()
         for row in rows:
             days.setdefault(row["day"], []).append(_workout(row))
-            if row["plan_key"] is not None:
-                followed.add((row["day"], row["plan_key"]))
         zone = ZoneInfo(tz)
         today = self.now().astimezone(zone).date()
         year, number = params["year"], params["month"]
 
         def missed(plan: dict[str, Any], day: int) -> bool:
-            """Whether `plan` had a workout on `day` not done: a run day
-            done by any run, a day out by any activity of its sport, a
-            workout of the gym by one that followed it."""
+            """Whether `plan` had a workout on `day` not done, after the
+            changes of that week: a run day done by any run, a day out by any
+            activity of its sport, a workout of the gym by one that followed
+            it."""
             on = date(year, number, day)
-            program = plan["program"]
-            if program is None:
-                return (
-                    planned_on(plan["days"], None, on)
-                    and (
-                        day,
-                        plan["key"],
-                    )
-                    not in followed
-                )
-            return any(
-                (
-                    day not in ran
-                    if session.run is not None
-                    else (
-                        day not in done.get(OUTING_ACTIVITY[session.outing.sport], ())
-                        if session.outing is not None
-                        else (day, plan["key"]) not in followed
-                    )
-                )
-                for session in program.sessions_on(on)
-            )
+            planned = planned_week(plan["days"], plan["program"], on)
+            monday = (monday_of(on) - date(year, number, 1)).days
+            week = {
+                (weekday, by)
+                for by in set(planned.values())
+                for weekday in range(1, 8)
+                if monday + weekday - 1
+                in (followed.get(plan["key"], ()) if by == GYM else done.get(by, ()))
+            }
+            return bool(missed_on(planned, plan["week_changes"], week, on))
 
         skipped = [
             GymCalendarSkippedBody(day=day, plan=plan["name"])

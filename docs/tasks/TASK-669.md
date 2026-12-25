@@ -7,9 +7,11 @@ A1); A1 (#2450, merge 3aa1fb1d), A2 (#2478, merge 197d35a7) e A2b
 scheda è accesa solo nell'app di prova (`GYM_SHARE_CARD_ON = isPreview()`,
 commit 20b68a8a) e spenta per tutti gli altri; B1, la scena del video
 (#2528, merge 65bbdedf), in `main` il 2026-12-25, usata da nessuna
-pagina; in corso: le foto di A3 (turno del simulatore dal Coordinatore),
-poi le scelte dell'utente, il suo sì e l'accensione per tutti; prossimo
-del video: B2
+pagina; le foto di A3 fermate dal Coordinatore il 2026-12-25 (l'utente
+giudica la scheda dal telefono nell'app di prova, il resto si guarda
+prima dell'accensione per tutti); B2 data dal Coordinatore alla sessione
+di B1, lista dei file mandata; poi le domande all'utente, il suo sì e
+l'accensione per tutti
 **Fase**: 5 · **Filone**: Allenamento, chiesto direttamente dall'utente il
 2026-12-22
 **Branch**: documenti su `docs/TASK-669-part-0` (in `main` col lotto del
@@ -179,7 +181,14 @@ accanto alla schermata vera.
 l'etichetta «Durchschn. Herzfrequenz» esce tagliata nelle caselle 2 × 2,
 sulla scheda e nel video allo stesso modo. Un testo tedesco più corto o
 l'etichetta su due righe lo risolvono in entrambi: è una scelta di testo,
-dell'utente, da fargli vedere nelle foto di A3.
+dell'utente, da fargli vedere nelle foto di A3. Il Coordinatore
+(2026-12-25) la porta all'utente con gli altri testi da confermare prima
+della prossima OTA; la sua proposta è «Ø Puls». Letto su `main`
+234e7df4: non c'è un testo tedesco corto già approvato; l'app scrive già
+le altre medie con «Ø» («Ø Tempo», «Ø Kadenz») e usa «Puls» in più
+punti; la chiave `Avg heart rate` è una sola e sta in quattro posti
+(`gym/gymShareModel.ts`, `gym/GymFeedSummary.tsx`, `gym/GymTile.tsx`,
+`gym/GymDetail.tsx`): il testo nuovo li cambia tutti.
 
 ## Le parti
 
@@ -323,14 +332,63 @@ codice. I percorsi sono sotto `apps/mobile/src/`.
   di un'ora o più («1 h 05 min» a 20 pt in caselle da ≈ 88 pt) rischia
   il taglio, perché nella scheda il valore non si rimpicciolisce come
   nel video; l'etichetta tedesca del battito tagliata (vedi «Aperta»).
-  - **stato (2026-12-25)**: sessione aperta dall'utente; il Coordinatore
-    ha detto sì al turno per la sola scheda, senza aspettare il video.
-    Il Mac si è riavviato durante la preparazione: nessuna foto ancora.
-    Deciso dal Coordinatore: niente secondo dispositivo a 2 pixel per
-    punto (la nitidezza dalle misure dell'immagine esportata) e niente
-    Android (su questo Mac non c'è un emulatore). La scheda è accesa
-    nell'app di prova dal commit 20b68a8a, così l'utente la giudica
-    anche dal telefono; l'accensione per tutti resta dopo il suo sì.
+  - **stato (2026-12-25)**: sessione aperta dall'utente. **Nessuna foto
+    fatta, nessuna domanda fatta all'utente, nessuna accensione per
+    tutti; niente in un ramo.** Il Coordinatore aveva detto sì al turno
+    per la sola scheda, senza aspettare il video; il Mac si è riavviato
+    durante la preparazione e il Coordinatore ha fermato il giro: «niente
+    database, API, Metro né simulatore, neanche dopo le 17:10: tutti
+    insieme sono il giro più pesante che abbiamo». La scheda è accesa
+    nell'app di prova (commit 20b68a8a, #2525): l'utente la giudica dal
+    suo telefono, condivisione compresa. Quello che il telefono non
+    mostra (tono chiaro, testo grande, tedesco, nomi lunghi) si guarda
+    prima dell'accensione per tutti: con le foto sui Mac di GitHub se la
+    prova di TASK-698 riesce, altrimenti con un turno breve senza Docker.
+    Non concessi: un secondo dispositivo a 2 pixel per punto (la
+    nitidezza dalle misure vere dell'immagine esportata) e Android (su
+    questo Mac non c'è un emulatore).
+  - **Come guardare la scheda senza server.** Al posto del giro intero
+    (Docker, API locale, Metro, simulatore) una scena locale,
+    `a3scene.tsx`, mai committata: una prima pagina dell'app che mostra
+    la scheda con dati finti, con accesi solo Metro ed Expo Go. L'API è
+    una `fetch` dentro il file (GET `/me/gym-sessions/{key}`, GET
+    `/me/drawings`); le foto del post vengono dalla porta dei post, data
+    lì. «OPEN PAGE» apre la pagina vera di condivisione (`SharePost`),
+    da «My activities» (con la chiave) o dal Feed (senza: arriva un
+    istante dopo; «NET SLOW» e «NET OFF» per vederlo). «PICTURES» fa
+    sedici schede in PNG una dopo l'altra senza tocchi, come «Share», e
+    ne scrive gli indirizzi nel log. Cinque allenamenti finti: quello
+    del bozzetto con foto, uno sopra l'ora, uno con gli esercizi
+    nascosti, uno con un solo esercizio, uno coi nomi lunghi. Tasti per
+    tono, lingua (EN / DE / IT) e allenamento. In Expo Go serve
+    `GYM_SHARE_CARD_ON = true` in locale (Expo Go non è l'app di prova).
+    **Scritta e mai avviata**: controllate solo la sintassi e i percorsi
+    degli import. Non mostra la foto letta dall'API vera né
+    «My activities» e il Feed stessi, solo la pagina che aprono. Passi,
+    elenco delle foto e cosa guardare: `out/TASK-669/a3/TURNO.md` nel
+    checkout principale (parte A la scena, parte B il giro intero), con
+    `confronto.html` (il bozzetto accanto alle immagini vere, che
+    mancano, e un tasto per la fascia di Instagram) e gli strumenti in
+    `tools/`.
+  - **Le domande per l'utente, nessuna fatta**, una per volta e con la
+    proposta pronta: (1) i numeri 2 × 2 con 4 esercizi o in riga come nel
+    bozzetto con 3; (2) dal Feed la scheda si completa un istante dopo:
+    va bene o serve un'attesa; (3) su una foto molto chiara la riga del
+    giorno si legge poco; (4) il testo tedesco del battito, che porta il
+    Coordinatore (vedi «Aperta»); (5) se «1 h 05 min» esce tagliato
+    nella casella; (6) solo alla fine: «Accendo la scheda per tutti?».
+  - **Da dire all'utente quando vede le immagini**: anche nel bozzetto
+    approvato, con la fascia di Instagram sopra, la testa (avatar, nome,
+    «MuW») sta sotto la fascia. Non è una differenza fra bozzetto e app.
+  - **La PR di accensione per tutti**, dopo il sì dell'utente: in `main`
+    l'interruttore è `GYM_SHARE_CARD_ON: boolean = isPreview()`; la PR
+    cambia quella riga e le prove che fissano «spento fuori dall'app di
+    prova». La lista dei file si rifà sul `main` di quel giorno e va al
+    Coordinatore prima.
+  - **Non verificato**: tutto ciò che è visivo. Nessuna schermata e
+    nessun PNG esportato; Android, lo schermo a 2 pixel per punto, dentro
+    Instagram vero, la foto letta dall'API dentro l'immagine, il testo
+    grande.
 - **B1 — la scena del video, spenta.** Un file nuovo di sole funzioni,
   `gym/gymVideo.ts` con `gym/gymVideo.test.ts`: la `VideoScene` di 12 s
   (apertura col cuore e il titolo, i muscoli che si accendono, i numeri
@@ -356,6 +414,19 @@ codice. I percorsi sono sotto `apps/mobile/src/`.
     `MuW-gym.mp4`. La musica (scelta 5) è di questa parte.
     `gym/gymShareOn.ts` dal 2026-12-25 tiene `GYM_SHARE_CARD_ON` acceso
     nell'app di prova: la lista di B2 al Coordinatore lo dice.
+  - **stato (2026-12-25)**: il Coordinatore ha dato B2 alla sessione di
+    B1, con `GYM_SHARE_VIDEO_ON` acceso solo nell'app di prova, così
+    l'utente lo prova sul telefono e lì si misura quanto ci mette. Lista
+    mandata al Coordinatore, nessun codice: esistenti
+    `gym/gymShareOn.ts`, `updates/previewOnly.test.ts`,
+    `share/editor/shareEditor.ts` con la sua prova, `share/SharePost.tsx`;
+    nuovi `gym/useGymVideo.ts` con la sua prova e
+    `share/SharePostGymVideo.test.tsx`. Non toccati la pagina nascosta
+    del video, l'anteprima, la riga della musica, la scheda; nessun
+    testo nuovo. Scelte della sessione, dette al Coordinatore: il video
+    c'è solo dove c'è la scheda (il proprio allenamento); «Share»
+    aspetta che i dati dell'allenamento siano arrivati, così il video
+    non esce col solo tempo; l'unico strumento del video è «Music».
 - **B3 — la prova sul telefono e l'accensione.** Il video sull'iPhone
   dell'utente (Instagram lo accetta), il suo sì, l'accensione e l'OTA.
   Dalla consegna di B1, da guardare: l'impaginazione del video è quella

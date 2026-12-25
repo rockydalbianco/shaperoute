@@ -2,6 +2,7 @@ import type { RunActivity } from "@shaperoute/shared-types";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 
 import {
+  liveInFeed,
   type LiveShareStatus,
   liveShareStatus,
   startLiveShare,
@@ -40,12 +41,16 @@ import { LIVE_MAP_ON } from "./liveMapOn";
  *   choice 28, 2026-12-25). It is said here, where it is known: the
  *   person may take its link before the map has it;
  * - a live this made and could not put on the map is stopped at once: none
- *   stays open that the person did not ask for and cannot see on the map;
+ *   stays open that the person did not ask for and cannot see on the map.
+ *   With its link taken meanwhile it goes on for the link alone, out of the
+ *   followers' Feed: that was the map's, and «Nobody» would not take it
+ *   back later, for the map does not know of this live;
  * - it ends with the activity, as every live (the recording screen tells
  *   the end, `useLiveShareFeed`).
  */
 
-/** PUT …/map is tried this many times when the network fails. */
+/** PUT …/map is tried this many times when the network fails, and so is
+ * the way out of the Feed of a live the map did not get. */
 export const MAP_TRIES = 2;
 
 export type AtStartDeps = {
@@ -56,6 +61,9 @@ export type AtStartDeps = {
   settled: () => Promise<LiveShareStatus>;
   shared: typeof liveShareStatus;
   putOnMap: typeof putLiveOnMap;
+  /** The live that is on leaves the Feed, false when it could not: all
+   * that a start may change of who sees it there. */
+  outOfFeed: () => Promise<boolean>;
   stop: typeof stopLiveShare;
 };
 
@@ -84,6 +92,7 @@ const REAL: AtStartDeps = {
   settled: settledShare,
   shared: liveShareStatus,
   putOnMap: putLiveOnMap,
+  outOfFeed: () => liveInFeed("none"),
   stop: stopLiveShare,
 };
 
@@ -102,7 +111,8 @@ export type AtStartOutcome =
   /** The live could not be made: nothing is shared. */
   | "failed"
   | "on_map"
-  /** Made, not put on the map, and stopped. */
+  /** Made, and not put on the map: stopped, or left to the link the person
+   * took meanwhile. */
   | "taken_back";
 
 /** The answer is worth a second try: no network, or the server's fault. */
@@ -131,6 +141,25 @@ async function onMap(
     }
   }
   return false;
+}
+
+/** The live made for the map, that the map did not get. It is stopped,
+ * unless the person took its link meanwhile: then only the followers' Feed
+ * loses it. Its state is read at each try: the activity may be over. */
+async function takeBack(madeId: string, deps: AtStartDeps): Promise<void> {
+  for (let tried = 1; tried <= MAP_TRIES; tried += 1) {
+    const now = deps.shared();
+    if (now.kind !== "sharing" || now.id !== madeId) {
+      return;
+    }
+    if (now.url === null) {
+      await deps.stop();
+      return;
+    }
+    if (await deps.outOfFeed()) {
+      return;
+    }
+  }
 }
 
 /** What happens when the countdown of a new activity ends; `going` says
@@ -179,12 +208,7 @@ export async function goOnMapAtStart(
   if (await onMap(api, made.id, true, deps)) {
     return "on_map";
   }
-  // Not on the map: the live made for it goes, unless the person took it
-  // meanwhile for something else («Share link»).
-  const now = deps.shared();
-  if (now.kind === "sharing" && now.id === made.id && now.url === null) {
-    await deps.stop();
-  }
+  await takeBack(made.id, deps);
   return "taken_back";
 }
 

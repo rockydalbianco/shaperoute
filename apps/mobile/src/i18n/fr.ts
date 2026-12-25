@@ -5811,6 +5811,15 @@ export const FR: Table = {
   "Save as plan": "Enregistrer comme programme",
   "Workout {date}": "Séance du {date}",
   // end of TASK-638 A
+  // TASK-664: what a workout beat, and how it went against the last one of
+  // the same plan (texts to be confirmed by the user, 2026-12-25)
+  "New best": "Nouveau record",
+  "New bests": "Nouveaux records",
+  "Most reps at {load}": "Plus de répétitions à {load}",
+  "vs last {plan}: {changes}": "{plan}, par rapport à la dernière fois : {changes}",
+  "{count} min faster": "{count} min de moins",
+  "{count} min slower": "{count} min de plus",
+  // end of TASK-664
   // TASK-625 B: «My thermals» on the flight map, src/air/FlightMap.tsx,
   // useMyThermals.ts (texts approved 2026-12-21)
   "Show my thermals": "Afficher mes thermiques",

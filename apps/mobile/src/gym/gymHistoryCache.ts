@@ -56,6 +56,15 @@ export function keptHistory(owner: number, of: string): GymHistory | null {
   return item === undefined || item.partial === true ? null : item.history;
 }
 
+/** keptHistory for the exercises of a whole workout, in one read of the file
+ * (TASK-664). */
+export function keptHistoriesFor(owner: number): (of: string) => GymHistory | null {
+  const mine = kept
+    .load()
+    .filter((item) => item.owner === owner && item.partial !== true);
+  return (of) => mine.find((item) => item.of === of)?.history ?? null;
+}
+
 /** Every history the phone has for `owner`, the partial ones too: what
  * «Recent» of «+ Exercise» counts (TASK-653). */
 export function keptHistories(owner: number): GymHistory[] {

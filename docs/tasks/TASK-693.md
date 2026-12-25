@@ -230,7 +230,7 @@ File: nuovi in `apps/mobile/src/fishing/` (`fish.ts`, `catches.ts`,
 ## Parte A2 — il bottone «Cattura» (via del Coordinatore, 2026-12-25)
 
 Spento e montato da nessuna parte. Branch `feat/TASK-693-a2-catch-button`,
-e5c97fbf; la PR si apre dopo #2566 in `main`.
+ae1f36dc; la PR si apre dopo #2566 in `main`.
 
 - `watermarks/MarkButton.tsx`: il bottone generico, anche per TASK-687 A2.
 - `fishing/CatchButton.tsx` riceve la posizione da chi lo monta e non la
@@ -241,8 +241,11 @@ e5c97fbf; la PR si apre dopo #2566 in `main`.
 - Sette testi: F3, F5–F8, F25, F26. F9 aspetta la scheda (B). Se il telefono
   rifiuta si riusano due frasi già nell'app.
 
-Da rivedere con le foto: l'icona è `map-pin` (nell'app non c'è un pesce; il
-bozzetto ne mostra uno); la vibrazione è quella leggera delle scelte.
+Icona: `assets/ui/sports/fish.png` (48, 96 e 144 px, bianca), il pesce del
+bozzetto rifinito per MuW, griglia 24 e tratto 2 (chiesta dall'utente il
+2026-12-25; sorgente `out/TASK-693/icon/fish.svg`). In A3 è anche il segno
+dello sport. Da rivedere con le foto: la vibrazione, quella leggera delle
+scelte.
 
 ## Parte A3 — la pesca tra gli sport (aspetta il «tocca a te», dopo il passo 55)
 

@@ -74,12 +74,35 @@ export function exchanged(lineup: Lineup, a: number, b: number): Lineup {
   return { ...lineup, order };
 }
 
+// One character as the user sees it, as in air/flightNotes: a flag, or a
+// letter or an emoji with all that joins it (Hermes has no Intl.Segmenter).
+const JOINED =
+  "[\\p{M}\\u{FE0E}\\u{FE0F}\\u{1F3FB}-\\u{1F3FF}\\u{E0020}-\\u{E007F}\\u{20E3}]";
+const FLAG_LETTER = "[\\u{1F1E6}-\\u{1F1FF}]";
+const CHARACTER = new RegExp(
+  `${FLAG_LETTER}${FLAG_LETTER}|[\\s\\S]${JOINED}*(?:\\u{200D}[\\s\\S]${JOINED}*)*`,
+  "gu",
+);
+
+/** `name` up to the longest, never cutting an emoji in two. */
+function shortName(name: string): string {
+  if (name.length <= MAX_NICKNAME) {
+    return name;
+  }
+  let short = "";
+  for (const character of name.match(CHARACTER) ?? []) {
+    if (short.length + character.length > MAX_NICKNAME) {
+      break;
+    }
+    short += character;
+  }
+  return short;
+}
+
 export function withName(lineup: Lineup, shirt: number, name: string): Lineup {
   return {
     ...lineup,
-    names: lineup.names.map((one, i) =>
-      i === shirt ? name.slice(0, MAX_NICKNAME) : one,
-    ),
+    names: lineup.names.map((one, i) => (i === shirt ? shortName(name) : one)),
   };
 }
 

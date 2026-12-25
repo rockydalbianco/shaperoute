@@ -18,7 +18,9 @@ import {
   refuseGymWaiting,
   stopGymWaiting,
 } from "./gymOutbox";
+import { keepWorkout } from "./gymHistoryCache";
 import { type GymPost, postPhotos } from "./GymPostForm";
+import { RECENT_EXERCISES_ON } from "./recentExercisesOn";
 import { sessionRequest, type Workout } from "./workout";
 
 /** What «Save» did with a workout: as a run's, or nobody signed in, or
@@ -92,6 +94,10 @@ export function useGymOutbox(fetchFn?: typeof fetch): {
           },
           {
             sent: (waiting) => {
+              if (RECENT_EXERCISES_ON) {
+                // It leaves the phone's file: «Recent» still knows it.
+                keepWorkout(who, waiting);
+              }
               if (waiting.drawing !== undefined) {
                 keepForDrawing({ owner: who, key: waiting.key, ...waiting.drawing });
                 posts = true;

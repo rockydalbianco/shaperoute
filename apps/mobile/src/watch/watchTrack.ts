@@ -56,7 +56,7 @@ export type WatchTrack = {
 export type WatchTrackTap = { id: string; key: string; atMs: number };
 
 /** At most this many taps: the watch's `maxMatchTaps`. */
-export const MAX_WATCH_MATCH_TAPS = 400;
+export const MAX_WATCH_MATCH_TAPS = 2000;
 
 /** The longest tap id: the watch's `MatchTapRecord.idMax`. */
 const TAP_ID_MAX = 64;

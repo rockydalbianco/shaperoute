@@ -9,7 +9,8 @@ import { color, font, fontWeight, MIN_TAP_SIZE, space } from "../../theme/tokens
 import { PillButton } from "../../ui/PillButton";
 import { Tap } from "../../ui/Tap";
 import { useOnScreen } from "../../ui/useOnScreen";
-import { AddFoodSheet } from "../AddFoodSheet";
+import { AddFoodPage } from "../add/AddFoodPage";
+import { EditPortion } from "../add/EditPortion";
 import { Celebration } from "../Celebration";
 import { EnergySheet } from "../EnergySheet";
 import { intakeOf, macrosOf, plannedIntake } from "../intake";
@@ -18,19 +19,11 @@ import { MeasuresDueCard } from "../MeasuresDueCard";
 import { FOOD_PHOTO_ON } from "../photo/foodPhotoOn";
 import { FoodPhotoResult } from "../photo/FoodPhotoResult";
 import { MealPhotoParts } from "../photo/MealPhotoParts";
-import {
-  type Meal,
-  type Portion,
-  withGrams,
-  withoutPortion,
-  withPortion,
-} from "../plan";
-import { isQuick, withPortionAt } from "../quickAdd";
-import { QUICK_ADD_ON } from "../quickAddOn";
+import { type Meal, type Portion, withoutPortion } from "../plan";
+import { withPortionAt } from "../quickAdd";
 import { TargetSheet } from "../TargetSheet";
 import { useDayEnergy } from "../useDayEnergy";
 import {
-  recentFor,
   useNutrition,
   writeDay,
   writeDayAsPlanned,
@@ -84,8 +77,8 @@ type Props = {
   handle?: Ref<DayPageHandle>;
 };
 
-/** What «Add food» is open on: a new food for a meal, or one touched.
- * `photo`: a new one, from «Add from a photo». */
+/** What is open on a meal: «Add food», on «Add from a photo» with `photo`;
+ * or, with its `index`, the food touched. */
 type Open = { meal: Meal; index: number | null; photo?: boolean };
 
 /** What else is open over the page, one at a time. */
@@ -96,8 +89,8 @@ type Sheet = "target" | "energy" | "weight" | "weigh-in" | "water" | "photo-list
  * NUTRITION_LOOK_ON: the day and its week over the rings with what is
  * «Left», the water and the weight, and the four meals in one card. It
  * shows and writes what `DiaryView.tsx` does, with the same functions and
- * under the same rules (its notes say them): only the page is another.
- * «Add food» is the sheet of before until part A2.
+ * under the same rules (its notes say them): only the page is another, and
+ * «Add food» with it (part A2, `add/AddFoodPage.tsx`).
  */
 export function DayPage({ today, now, onLogIn, handle }: Props) {
   const language = useLanguage();
@@ -119,23 +112,32 @@ export function DayPage({ today, now, onLogIn, handle }: Props) {
   const energy = useDayEnergy(day, at, false);
 
   const meals = nutrition.mealsOn(day);
+  // The day as «Add food» found it.
+  const [found, setFound] = useState(meals);
   const eaten = intakeOf(meals);
   const { settings } = nutrition;
   const target = targetOn(day, energy, settings);
   const last = day >= today;
   const asPlanned =
     eaten === null && plannedIntake(nutrition.plan, weekdayOf(day)) !== null;
-  // The sheet keeps what it was opened on while it goes down.
+  // The page keeps what it was opened on while it goes down.
   const adding = open ?? shown;
   const touched =
     adding.index === null ? null : (meals[adding.meal][adding.index] ?? null);
-  // «Recent» (TASK-614): for a new food only, read from the diary itself.
-  const recent = adding.index === null ? recentFor(day, adding.meal) : undefined;
   const close = () => setSheet(null);
 
   function show(next: Open) {
     setShown(next);
     setOpen(next);
+    setFound(meals);
+  }
+
+  /** «Add food» writes by itself, food by food (`add/useMealRows.ts`). */
+  function closeAdd() {
+    if (meals !== found) {
+      setWrote(true);
+    }
+    setOpen(null);
   }
 
   useImperativeHandle(handle, () => ({
@@ -145,23 +147,12 @@ export function DayPage({ today, now, onLogIn, handle }: Props) {
     },
   }));
 
-  function write(portion: Portion) {
-    if (open === null) {
-      return;
-    }
-    writeDay(
-      day,
-      open.index === null
-        ? withPortion(meals, open.meal, portion)
-        : // A «Quick add» changed (TASK-629): its numbers, not its grams.
-          isQuick(portion.food)
-          ? withPortionAt(meals, open.meal, open.index, portion)
-          : withGrams(meals, open.meal, open.index, portion.grams),
-    );
-    setWrote(true);
-    if (open.index === null) {
-      // A food on the plate: a light touch of the phone.
-      selectionFeel();
+  /** The food touched, with other grams or, a «Quick add» (TASK-629), other
+   * numbers. */
+  function change(portion: Portion) {
+    if (open !== null && open.index !== null) {
+      writeDay(day, withPortionAt(meals, open.meal, open.index, portion));
+      setWrote(true);
     }
     setOpen(null);
   }
@@ -289,18 +280,23 @@ export function DayPage({ today, now, onLogIn, handle }: Props) {
           the trend takes its place (part C). */}
       <WeekStrip day={day} today={today} now={at} onDay={setDay} />
 
-      <AddFoodSheet
-        visible={open !== null}
+      <AddFoodPage
+        visible={open !== null && open.index === null}
+        day={day}
+        dayName={day === today ? undefined : dayInWords(day, today)}
+        meal={adding.meal}
+        photoFirst={adding.photo}
+        onLogIn={onLogIn}
+        onClose={closeAdd}
+      />
+      <EditPortion
+        visible={open !== null && open.index !== null}
         meal={adding.meal}
         portion={touched}
-        ownFoods={nutrition.ownFoods.foods}
         language={language}
-        onPortion={write}
+        onPortion={change}
         onRemove={remove}
         onClose={() => setOpen(null)}
-        photo={{ day, first: adding.photo === true, onLogIn }}
-        recent={recent}
-        quickAdd={QUICK_ADD_ON}
       />
       {FOOD_PHOTO_ON && (
         <FoodPhotoResult

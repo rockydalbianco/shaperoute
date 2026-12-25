@@ -5851,6 +5851,10 @@ export const FR: Table = {
   Tips: "Conseils",
   "Make it easier": "Plus facile",
   // end of TASK-636 B
+  // TASK-653: the exercises done lately, on top of «+ Exercise» (texts to be
+  // confirmed by the user, 2026-12-25)
+  "Recent@@exercises": "Récents",
+  // end of TASK-653
   // TASK-624 B: the body measurements on the weight page (approved 2026-12-18)
   Measurements: "Mensurations",
   "Waist@@measure": "Tour de taille",

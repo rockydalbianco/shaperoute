@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Image, StyleSheet, Text, View } from "react-native";
+import { Image, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 
 import { t, tLater } from "../../i18n";
 import {
   color,
   font,
+  fontSize,
   fontWeight,
   MIN_TAP_SIZE,
   radius,
@@ -13,7 +14,7 @@ import {
 import { CloseButton } from "../../ui/CloseButton";
 import { Tap } from "../../ui/Tap";
 import { Chevron } from "../day/Chevron";
-import { DAY_YELLOW, DAY_YELLOW_INK } from "../day/dayLook";
+import { DAY_LARGE_TEXT, DAY_SHRINK, DAY_YELLOW, DAY_YELLOW_INK } from "../day/dayLook";
 import { MEAL_ICONS } from "../day/mealIcons";
 import { mealTitle } from "../MealCard";
 import { type Meal, MEALS } from "../plan";
@@ -54,6 +55,7 @@ type Props = {
  */
 export function AddHead({ meal, dayName, onMeal, onClose }: Props) {
   const [choosing, setChoosing] = useState(false);
+  const large = useWindowDimensions().fontScale > DAY_LARGE_TEXT;
   return (
     <View style={styles.head}>
       <View style={styles.line}>
@@ -94,7 +96,11 @@ export function AddHead({ meal, dayName, onMeal, onClose }: Props) {
             return (
               <Tap
                 key={each}
-                style={[styles.meal, chosen && styles.mealOn]}
+                style={[
+                  styles.meal,
+                  large && styles.mealAlone,
+                  chosen && styles.mealOn,
+                ]}
                 onPress={() => {
                   setChoosing(false);
                   if (!chosen) {
@@ -110,7 +116,12 @@ export function AddHead({ meal, dayName, onMeal, onClose }: Props) {
                   style={styles.sign}
                   accessibilityIgnoresInvertColors
                 />
-                <Text style={[styles.mealName, chosen && styles.mealNameOn]}>
+                <Text
+                  style={[styles.mealName, chosen && styles.mealNameOn]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={DAY_SHRINK}
+                >
                   {mealTitle(each)}
                 </Text>
               </Tap>
@@ -161,7 +172,7 @@ const styles = StyleSheet.create({
     color: color.textMuted,
     marginTop: -space.sm,
   },
-  // Two beside each other: the longest name has room in every language.
+  // Two beside each other, or one under the other with a large text.
   meals: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -180,6 +191,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: color.borderStrong,
   },
+  mealAlone: {
+    flexBasis: "100%",
+  },
   mealOn: {
     backgroundColor: color.surfaceRaised,
   },
@@ -188,9 +202,10 @@ const styles = StyleSheet.create({
     height: SIGN,
     tintColor: color.food,
   },
+  // With no line height, as every text that shrinks (`ui/StatBlock.tsx`).
   mealName: {
-    ...font.body,
     flexShrink: 1,
+    fontSize: fontSize.body,
     color: color.text,
   },
   mealNameOn: {

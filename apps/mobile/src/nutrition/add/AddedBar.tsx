@@ -7,6 +7,9 @@ import { portionsKcal } from "../intake";
 import { kcalLabel, mealTitle } from "../MealCard";
 import type { Meal, Portion } from "../plan";
 
+/** A space no line is broken at: the number stays with its word. */
+const TOGETHER = "\u00A0";
+
 type Props = {
   meal: Meal;
   /** What is in the meal now. */
@@ -24,19 +27,19 @@ export function AddedBar({ meal, portions, onDone }: Props) {
   const count = portions.length;
   const title = mealTitle(meal);
   const kcal = count === 0 ? "—" : kcalLabel(portionsKcal(portions));
-  const foods =
-    count === 0 ? title : `${title} · ${tPlural(count, "1 food", "{count} foods")}`;
+  const foods = tPlural(count, "1 food", "{count} foods");
+  const whole = (many: string) => (count === 0 ? title : `${title} · ${many}`);
   return (
     <View style={styles.bar} testID="add-food-bar">
       <View
         style={styles.words}
         accessible
-        accessibilityLabel={`${foods}, ${kcal}`}
+        accessibilityLabel={`${whole(foods)}, ${kcal}`}
         accessibilityLiveRegion="polite"
         testID="add-food-meal-now"
       >
         <Text style={styles.kcal}>{kcal}</Text>
-        <Text style={styles.foods}>{foods}</Text>
+        <Text style={styles.foods}>{whole(foods.replace(" ", TOGETHER))}</Text>
       </View>
       <PillButton
         kind="primary"

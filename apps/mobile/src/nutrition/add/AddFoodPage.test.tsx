@@ -239,6 +239,10 @@ test("the foot says what the whole meal holds, and «Done» closes", async () =>
   expect(foot()).toHaveAccessibleName("Dinner · 1 food, 284 kcal");
   await fireEvent.press(button("Add Apple, 150 g, 78 kcal"));
   expect(foot()).toHaveAccessibleName("Dinner · 2 foods, 362 kcal");
+  // On two lines, the number goes down with its word.
+  expect(screen.getByText("Dinner · 2 foods").props.children).toBe(
+    "Dinner · 2\u00A0foods",
+  );
   await fireEvent.press(button("Done"));
   expect(onClose).toHaveBeenCalledTimes(1);
 });

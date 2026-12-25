@@ -129,6 +129,7 @@ const styles = StyleSheet.create({
   body: {
     gap: space.md,
     paddingHorizontal: space.lg,
+    paddingTop: space.sm,
     paddingBottom: space.lg,
   },
   foot: {

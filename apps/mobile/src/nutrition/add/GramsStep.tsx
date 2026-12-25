@@ -307,7 +307,7 @@ const DOT = 8;
 const styles = StyleSheet.create({
   head: {
     alignItems: "center",
-    paddingVertical: space.sm,
+    paddingBottom: space.sm,
   },
   title: {
     ...font.title,

@@ -9,6 +9,8 @@ import { FOOTWORK } from "./footwork";
 import { MOMENTS, type Motion, tracksOf } from "./motion";
 import { ROLL_UP } from "./rollUp";
 import { SIDE_KICK } from "./sideKick";
+import { SINGLE_LEG_CIRCLES } from "./singleLegCircles";
+import { SWIMMING } from "./swimming";
 
 const ALL: readonly [string, Motion][] = [ROLL_UP, SIDE_KICK, FOOTWORK].map((m) => [
   m.id,
@@ -83,6 +85,26 @@ test("the belly's yellow is on the front of the back, at every step", () => {
     // Lying, the front is up; sitting, it is towards the legs.
     expect(Math.max(front.x, front.y)).toBeGreaterThan(0.7);
   });
+});
+
+test("the back's yellow is on the other side from the belly's", async () => {
+  await render(<BodyFigure pose={SWIMMING} height={HEIGHT} testID="f" />);
+  expect(screen.queryByTestId("figure-work-belly", HIDDEN)).toBeNull();
+  const back = screen.getByTestId("figure-work-back", HIDDEN) as unknown as Host;
+  expect(views(back).some((s) => isFilled(s, figureColour.work))).toBe(true);
+  expect(views(back).some((s) => isFilled(s, figureColour.workEdge))).toBe(true);
+  // Face down, the back is up: above its bone, on a screen whose y goes down.
+  const { turn } = tracksOf(SWIMMING).back[5];
+  const side = -bellySide(SWIMMING.facing);
+  expect(-side * Math.cos((turn[0] * Math.PI) / 180)).toBeGreaterThan(0.7);
+});
+
+test("only a leg that comes towards who looks is seen shorter", () => {
+  const { legNear, legFar, armNear } = tracksOf(SINGLE_LEG_CIRCLES);
+  expect(Math.min(...(legNear.thigh.long ?? []))).toBeGreaterThan(0.8);
+  expect(Math.max(...(legNear.thigh.long ?? []))).toBeCloseTo(1);
+  expect(legFar?.thigh.long).toBeUndefined();
+  expect(armNear.upper.long).toBeUndefined();
 });
 
 test("the reformer is behind the whole body, and only where there is one", async () => {

@@ -279,6 +279,8 @@ export const MUSCLES_OF: Readonly<Record<string, Worked>> = {
   rear_delt_fly: REAR,
   reverse_pec_deck: REAR,
   face_pull: work(["rear_delts", "mid_back"], ["traps", "shoulders"]),
+  shoulder_internal_rotation: work(["front_delts"], ["chest", "lats"]),
+  shoulder_external_rotation: work(["rear_delts"], ["shoulders", "mid_back"]),
   upright_row: work(["shoulders", "traps"], ["front_delts", "biceps"]),
   shrug: work(["traps"], ["forearms"]),
   barbell_curl: CURL,

@@ -382,3 +382,25 @@ def test_the_backfill_counts_the_runs_saved_before_as_the_save_does(
     # Twice, the same.
     backfill(database)
     assert _kept(database) == counted
+
+
+def test_the_backfill_passes_over_what_has_no_track(
+    client: TestClient, database: Database
+) -> None:
+    # A workout at the gym, a swim in a pool, a run indoors (TASK-672): no
+    # line to count on, and the runs after it are still counted.
+    owner = signed_up(client, 1)
+    with database.connect() as conn:
+        conn.execute(
+            "INSERT INTO runs (user_id, key, track, pauses, started_at,"
+            " distance_m, duration_s, created_at, activity)"
+            " SELECT id, 'aa00000000000001', NULL, '[]'::jsonb, now(), 0, 600,"
+            " now(), 'gym' FROM users"
+        )
+    saved(client, owner, KEYS[0], five_k(30))
+    counted = _kept(database)
+    with database.connect() as conn:
+        conn.execute("DELETE FROM run_bests")
+    done = backfill(database)
+    assert done.runs == 1
+    assert _kept(database) == counted

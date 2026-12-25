@@ -104,7 +104,7 @@ describe("useWatchBasket and useWatchTennis", () => {
     await view.unmount();
   });
 
-  it("play tennis's games", async () => {
+  it("play tennis's points", async () => {
     const link = fakeLink();
     const first: TennisUnderWay = withTennisSetup(
       newTennis("tennis", T0),
@@ -117,8 +117,11 @@ describe("useWatchBasket and useWatchTennis", () => {
       return match;
     });
     await act(async () => link.hear(tapOf("c", "us", T0 + MIN)));
-    expect(view.result.current.sets[0].us).toBe(1);
-    expect(link.sent[1]).toMatchObject({ games: { us: 1, them: 0 } });
+    expect(view.result.current.points).toEqual({ us: 1, them: 0 });
+    expect(link.sent[1]).toMatchObject({
+      games: { us: 0, them: 0 },
+      points: { us: 1, them: 0 },
+    });
     await view.unmount();
   });
 });

@@ -16,6 +16,29 @@ const NUMBERS = [
   "gravZ",
 ] as const;
 
+/** Four decimals, with a point whatever the app's language: a file for a
+ * spreadsheet, not a text the user reads. */
+function cell(value: number): string {
+  return String(Math.round(value * 10000) / 10000);
+}
+
+/**
+ * A recording as the CSV `parseMotionCsv` reads back: a header, then a
+ * line a sample, `t` in seconds from the first one, angles in degrees,
+ * rotation in degrees a second, accelerations in g. No place and no time
+ * of the day: only how the headphone moved.
+ */
+export function motionCsvText(samples: readonly MotionSample[]): string {
+  const start = samples.length > 0 ? samples[0].t : 0;
+  const lines = samples.map((sample) =>
+    [
+      ...NUMBERS.map((name) => cell(name === "t" ? sample.t - start : sample[name])),
+      sample.side,
+    ].join(","),
+  );
+  return [[...NUMBERS, "side"].join(","), ...lines].join("\n") + "\n";
+}
+
 export type ParsedRecording = {
   samples: MotionSample[];
   /** Lines that were not a sample: a missing or broken number. */

@@ -491,6 +491,79 @@ Le scelte della parte 0 sono chiuse. Restano il bozzetto, i testi
    bozza è completa dalla scelta 11 (2026-12-25): restano da
    scrivere solo nome ed email dell'utente.
 
+### Bozzetto (mostrato all'utente in chat il 2026-12-25)
+
+Nove schermate, con i testi inglesi di prova; i numeri sono esempi.
+
+1. **Impostazioni**: la riga «My children's growth» con
+   l'interruttore e una riga di spiegazione, sotto «My cycle».
+2. **La prima volta**: «Before you start», due capoversi (è un
+   diario, per le domande c'è il pediatra; tutto resta sul telefono,
+   salva una copia), tasto «I understand».
+3. **Pagina del peso**: sotto le misure dell'adulto, la riga «My
+   children's growth»; non compare altrove.
+4. **Elenco dei figli**: una riga per figlio (nome ed età), «Add a
+   child», poi «Save a copy», «Restore from a copy», «Lock this
+   section», «Delete all logs».
+5. **Un figlio**: nome, data di nascita ed età; una riga per misura
+   con l'ultimo valore, la data e la differenza in grigio; «More
+   measures»; tasto «Add measurements».
+6. **Grafico di una misura**: la sola linea del bambino, l'età in
+   basso; del punto toccato valore, data, età, differenza dalla
+   misura prima e nota.
+7. **Aggiungere le misure**: data, peso, lunghezza o altezza,
+   circonferenza della testa, «More measures», nota, «Save».
+8. **Con le curve** (spente per ora): le stesse cose, con cinque
+   linee grigie di riferimento dietro la linea del bambino, ognuna
+   col suo numero, e la frase fissa sotto.
+9. **Cancellare**: una conferma sola («Delete Anna's log?», che cosa
+   viene tolto, non si può annullare), «Delete» e «Cancel».
+
+Non c'è ancora nel bozzetto, e segue le stesse forme: aggiungere un
+figlio (data di nascita, nome facoltativo), le domande su sesso e
+«nato prematuro» all'accensione delle curve, lo sblocco con Face ID.
+
+### Bozzetto 2 (2026-12-25): la richiesta dell'utente sull'aspetto
+
+Visto il primo bozzetto, l'utente: **«fallo piu bello esteticamente
+dai con grafici colori animazioni»** (2026-12-25). È una direzione
+per l'aspetto della sezione, non solo per il disegno di prova.
+
+Rifatto come pagina di design, privata all'utente:
+<https://claude.ai/artifact/UPwEcRffKoNusTeD91Y1oe> («La crescita dei
+miei figli — bozzetto»); i sorgenti sono anche in
+`out/TASK-691/bozzetto/` (cartella principale, fuori da git). Sei
+schermate, collegate tra loro e provabili: la prima volta, l'elenco
+dei figli, un figlio, il grafico di una misura, aggiungere le misure,
+il grafico con le curve (spente).
+
+Che cosa cambia rispetto al primo bozzetto, e come resta dentro le
+scelte già fatte:
+
+- **Colori**: ogni misura ha il suo colore, sempre lo stesso in tutte
+  le pagine — azzurro il peso, viola la lunghezza o altezza, rosa la
+  circonferenza della testa. Il colore dice *quale* misura è, mai se
+  è tanto o poco: niente rosso e verde, e la differenza dalla misura
+  prima resta grigia (scelta 7). Il giallo resta al tasto principale
+  della pagina, come nel resto di MuW.
+- **Grafici**: una linea morbida con l'area sfumata sotto, i punti
+  toccabili, l'età in basso; nella pagina del figlio ogni misura ha
+  la sua piccola linea accanto al valore; nell'elenco ogni figlio ha
+  le sue tre linee.
+- **Animazioni**: la linea si disegna all'apertura, i punti compaiono
+  uno dopo l'altro, le schede entrano dal basso, il punto scelto si
+  ingrandisce. Con «Riduci movimento» attivo sul telefono non si
+  muove niente.
+- **Resta com'era**: l'aspetto è quello di MuW (fondo scuro, stessi
+  caratteri), nessun disegno, mascotte o gioco (scelta 11); le curve
+  sono linee grigie senza percentile né avvisi (scelta 7); nel
+  bozzetto le linee grigie sono disegnate a mano, non sono i numeri
+  dell'OMS.
+
+Per il codice (scelte tecniche, da registrare nell'ADR): i colori
+delle misure si prendono da `src/theme/tokens.ts`, non si scrivono a
+mano; le animazioni rispettano «Riduci movimento».
+
 ## Legami
 
 - **TASK-673** (ciclo, ADR-0491): la cartella esclusa dal backup, il

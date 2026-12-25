@@ -1049,6 +1049,23 @@ Ordine: A → B → D → C (ai turni) → E, F, G → H; D2 quando 635 è uscit
 Dopo la prima versione: il rientro dopo il parto e i consigli settimana
 per settimana, con le loro domande (sopra).
 
+### Risposta del Coordinatore (2026-12-25): lista approvata, A–H
+
+Tutto spento, ordine A → B → D → C → E, F, G → H. Si parte in un
+contesto nuovo dopo il taglio 1.3.0, il passo 54 e TASK-673 A.
+
+**Turni dei file esistenti**
+- `account/phoneOwners.ts`: dopo TASK-676 C1.
+- `profile/SettingsPage.tsx`: dopo TASK-673 A2.
+- `i18n/{it,de,fr,es}.ts`: in coda a una riga che il Coordinatore dà
+  al via.
+- **C2** tocca otto file di altri task: una PR per gruppo, e la lista
+  si rilegge sul `main` di quel giorno.
+- Privacy P1–P5: dopo 597, 656, 592 e 673.
+
+Le due richieste di parere stanno nella lista del Coordinatore delle
+cose che deve mandare l'utente.
+
 ## Richieste di parere (pronte, non mandate: le manda l'utente)
 
 Nel checkout principale, fuori da git:

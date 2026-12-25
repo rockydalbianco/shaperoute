@@ -11,9 +11,14 @@ SET LOCAL lock_timeout = '5s';
 
 -- Both checks are read back and widened, not written out again, as 0096 and
 -- 0110 do: the activities before stay, in their order, the new one after
--- them, whichever migration widened them last. One ALTER TABLE for the two,
--- so the rows are read once. NOT VALID and then VALIDATE would hold the lock
--- no less: a migration is one transaction, and its lock lasts to the end.
+-- them, whichever migration widened them last.
+--
+-- One ALTER TABLE for the two, added NOT VALID, so the table is not read
+-- under its lock and the time does not grow with the runs kept: they all pass
+-- the checks, which only let more in, and every new row is checked as with a
+-- valid one. Not validated here: a migration is one transaction (db.py), and
+-- VALIDATE in the same one would hold the lock through the scan it is meant
+-- to spare, as 0106 says of its own.
 DO $$
 DECLARE
     con text;
@@ -41,9 +46,9 @@ BEGIN
         'ALTER TABLE runs'
         ' DROP CONSTRAINT runs_activity_check,'
         ' DROP CONSTRAINT runs_track_check,'
-        ' ADD CONSTRAINT runs_activity_check CHECK (activity IN (%s)),'
+        ' ADD CONSTRAINT runs_activity_check CHECK (activity IN (%s)) NOT VALID,'
         ' ADD CONSTRAINT runs_track_check'
-        ' CHECK (track IS NOT NULL OR activity IN (%s))',
+        ' CHECK (track IS NOT NULL OR activity IN (%s)) NOT VALID',
         widened[1], widened[2]
     );
 END

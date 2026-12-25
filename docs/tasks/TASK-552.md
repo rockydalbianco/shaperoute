@@ -2148,8 +2148,8 @@ per conto suo e a fine allenamento manda un file (`WatchTrack`,
 della corsa (`watchRuns.ts`, `watchRunEnd.ts`). Nell'elenco degli sport
 dell'orologio (`sports.json`) i sei sport di campo ci sono già, ma spenti:
 hanno `onWatch: false` (rettifica del 2026-12-25), quindi l'orologio non li
-offre e il telefono non lo sveglia per loro. Cinque li accende la F6c, con
-la build nativa 1.3.0: vedi in fondo alla parte F6.
+offre e il telefono non lo sveglia per loro. Cinque li accende la F6c e il
+golf la F6d, con la build nativa 1.3.0: vedi in fondo alla parte F6.
 
 **Cosa vale con un OTA e cosa solo con la build nativa** (regola del
 Coordinatore del 2026-12-07, `fingerprint.config.js`): `targets/watch/**`
@@ -2430,7 +2430,7 @@ pubblica: dalla build 20 `WATCH_MATCH_ON` è acceso da solo, parte F6c):
    torna 40–0. Tre «Them» e un «Us»: 40–40 e vantaggio. «Ace»: la scritta
    per un secondo, i punti non cambiano. Chiudi un set: il set dopo comincia
    su tutti e due.
-4. *Golf* (non nella 1.3.0: l'orologio non lo offre ancora): giro avviato sul
+4. *Golf* (solo se la build ha la F6d #2557): giro avviato sul
    telefono; dal polso «Stroke» due volte, «Putt», «›»: il telefono è alla
    buca 2 con 3 colpi alla 1; sopra i tasti «Hole 2»; fairway ● / ○.
 5. *Telefono lontano*: telefono in un'altra stanza, due «Goal» dal polso,
@@ -2556,12 +2556,14 @@ N sul telefono si va a punti. Le due scelte dell'utente del 2026-12-25:
   e un tie-break. A parte perché il test Wear riscrive ogni esempio di
   `match-messages.json`.
 
-**Le PR** (la F6a e la F6b sono spente: le accende la F6c, su iPhone)
+**Le PR** (la F6a l'accende la F6c, su iPhone; la F6b resta spenta)
 
 - **F6a** #2527: telefono e Apple Watch. In `main` 53d8cf58 (2026-12-25).
-- **F6b** #2530: Wear OS. Con `main` unito restano solo file di `targets/wear/`.
+- **F6b** #2530: Wear OS. In `main` 108b31e2 (2026-12-25).
 - **F6c** #2548: i cinque sport nell'elenco dell'orologio e l'interruttore dalla
-  build 20. Entra dopo la F6a e prima della #2434.
+  build 20. In `main` c4d637cf (2026-12-25).
+- **F6d** #2557: anche il golf nell'elenco. Bozza: entra solo dopo la C8 (#2510)
+  e prima della build 1.3.0.
 
 **2026-12-25, compilazione sul Mac (turno del Coordinatore)**: il target
 `watch` compila con la F6a da sola (4c69cfc5) e con la F6a e la F6c unite
@@ -2592,9 +2594,13 @@ dentro l'app dell'orologio e un OTA non lo cambia: la PR deve entrare prima
 della build 1.3.0, o la partita dal polso aspetta un'altra build. L'utente ha
 detto: «sì, scrivi la PR per i cinque sport sull'orologio» (2026-12-25).
 
-- Calcio, calcetto, basket, tennis e padel escono da `NOT_ON_WATCH`. Il golf
-  resta fuori, è spento anche nell'app. Se la C8 (#2510) lo accende dopo la
-  build 1.3.0, sull'orologio arriva solo con la build nativa seguente.
+- Calcio, calcetto, basket, tennis e padel escono da `NOT_ON_WATCH`.
+- **Il golf** (F6d, #2557): l'utente ha detto «Sì, col golf» (2026-12-25), se lo
+  accende nell'app prima della build 1.3.0. La PR si unisce quindi solo dopo la
+  C8 (#2510): da sola metterebbe al polso uno sport che l'app non offre. Se la
+  1.3.0 esce senza, il golf al polso aspetta la build seguente e vuole un suo
+  numero minimo: dalla build 20 il telefono sveglierebbe un orologio che non
+  lo conosce.
 - `WATCH_MATCH_ON` è vero dalla build 20 del telefono in su
   (`MIN_PHONE_BUILD_FOR_MATCH`; la 1.2.2 è la 19). Il controllo è quello degli
   sport d'acqua, ora in `phoneBuild.ts`: legge il numero di build dell'app

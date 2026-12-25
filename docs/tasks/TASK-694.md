@@ -276,6 +276,32 @@ niente «Send to my dietitian» (648), niente «Trend» del peso (652), niente
 scheda del mese (674). Il tasto del peso, da solo, prende tutta la riga e
 tiene la sua linea.
 
+La riga del «cosa cambia» per l'OTA pubblico, **proposta**: la conferma
+l'utente insieme alle altre, quando il Coordinatore gli chiede l'OTA. Usa le
+parole che l'app ha già («Restano», «Segna quello che mangi», «Il mio
+obiettivo del giorno»); parla dell'obiettivo perché senza un obiettivo al
+centro c'è «Mangiate», non «Restano».
+
+- **en**: Nutrition: a new Diary, with the week at the top, the calories left
+  of your daily target and the four meals on one card. The «Add food» page
+  now stays open, so you can log a whole meal in one go.
+- **it**: Alimentazione: un Diario nuovo, con la settimana in alto, le
+  calorie che restano del tuo obiettivo del giorno e i quattro pasti in una
+  sola scheda. La pagina «Aggiungi cibo» ora resta aperta: così segni un
+  pasto intero in una volta.
+- **de**: Ernährung: ein neues Tagebuch mit der Woche ganz oben, den
+  Kalorien, die von deinem Tagesziel noch übrig sind, und den vier Mahlzeiten
+  auf einer Karte. Die Seite «Lebensmittel hinzufügen» bleibt jetzt offen: So
+  trägst du eine ganze Mahlzeit auf einmal ein.
+- **fr**: Nutrition : un nouveau Journal, avec la semaine en haut, les
+  calories qui te restent sur ton objectif du jour et les quatre repas sur
+  une seule carte. La page «Ajouter un aliment» reste maintenant ouverte : tu
+  notes un repas entier en une fois.
+- **es**: Nutrición: un Diario nuevo, con la semana arriba, las calorías que
+  te quedan de tu objetivo diario y las cuatro comidas en una sola tarjeta.
+  La página «Añadir alimento» ahora se queda abierta: así apuntas una comida
+  entera de una vez.
+
 ## Criteri di accettazione della parte A
 
 - [x] Interruttore spento: `NutritionPage` mostra la pagina di prima (prova).

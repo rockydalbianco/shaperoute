@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync } from "fs";
 import path from "path";
 
 import { SPORT_PROFILES } from "../sports";
+import { WATCH_MATCH_SPORTS } from "./watchMessages";
 import {
   WATCH_SPORTS,
   WATCH_SPORTS_FILE,
@@ -122,6 +123,15 @@ describe("the watch's sports", () => {
       nauticalMiles: false,
       waves: false,
     });
+  });
+
+  it("offer the field sports with a match on the wrist, golf not yet (TASK-552 part F6)", () => {
+    const offered = WATCH_SPORTS.filter((sport) => sport.onWatch).map(
+      (s) => s.activity,
+    );
+    expect(WATCH_MATCH_SPORTS.filter((activity) => offered.includes(activity))).toEqual(
+      ["football", "futsal", "basketball", "tennis", "padel"],
+    );
   });
 
   it("keep the version a watch built before the water sports reads", () => {

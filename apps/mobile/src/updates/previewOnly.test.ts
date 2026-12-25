@@ -7,6 +7,13 @@
 /** The switches, each loaded from its own file. */
 const SWITCHES: readonly [string, () => boolean][] = [
   [
+    "the lineup on the pitch (TASK-579)",
+    () =>
+      jest.requireActual<typeof import("../match/lineup/lineupOn")>(
+        "../match/lineup/lineupOn",
+      ).LINEUP_ON,
+  ],
+  [
     "the outings that repeat (TASK-610)",
     () =>
       jest.requireActual<typeof import("../groupRuns/groupSeriesOn")>(
@@ -45,6 +52,13 @@ const SWITCHES: readonly [string, () => boolean][] = [
       jest.requireActual<typeof import("../imports/severalFlightsSwitch")>(
         "../imports/severalFlightsSwitch",
       ).SEVERAL_FLIGHTS_ON,
+  ],
+  [
+    "the map under the import form's track (TASK-668)",
+    () =>
+      jest.requireActual<typeof import("../imports/importFormMapOn")>(
+        "../imports/importFormMapOn",
+      ).IMPORT_FORM_MAP_ON,
   ],
   [
     "the flights before MuW (TASK-645)",
@@ -95,11 +109,24 @@ const SWITCHES: readonly [string, () => boolean][] = [
         .GYM_SHARE_CARD_ON,
   ],
   [
+    "the page of «My cycle», without the fertile days (TASK-673)",
+    () =>
+      jest.requireActual<typeof import("../cycle/cycleOn")>("../cycle/cycleOn")
+        .CYCLE_ON,
+  ],
+  [
     "the measurements once a month (TASK-674)",
     () =>
       jest.requireActual<typeof import("../body/measureMonthOn")>(
         "../body/measureMonthOn",
       ).MEASURE_MONTH_ON,
+  ],
+  [
+    "the new «Nutrition» (TASK-694)",
+    () =>
+      jest.requireActual<typeof import("../nutrition/nutritionLookOn")>(
+        "../nutrition/nutritionLookOn",
+      ).NUTRITION_LOOK_ON,
   ],
 ];
 

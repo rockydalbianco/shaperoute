@@ -152,16 +152,22 @@ export function weeksUntil(startsOn: Date, on: string): number {
  * written by hand stay on their days. Without a date only the start moves.
  * Null when it cannot start then: after the target's day, more than 24
  * weeks before it, or with too few weeks left to get there step by step.
+ * A date gone by, on `today`, is no date any more: the plan starts again
+ * with the weeks it has.
  * On the day it starts already it is the program as it is, whatever its
  * weeks: a plan kept never changes by itself.
  */
-export function startingOn(program: GymProgram, startsOn: string): GymProgram | null {
+export function startingOn(
+  program: GymProgram,
+  startsOn: string,
+  today: string,
+): GymProgram | null {
   const on = program.target?.on;
-  if (on === undefined || startsOn === program.starts_on) {
+  // YYYY-MM-DD: in the order of the days.
+  if (on === undefined || on < today || startsOn === program.starts_on) {
     return { ...program, starts_on: startsOn };
   }
   const weeks = weeksUntil(dateOf(startsOn), on);
-  // Both YYYY-MM-DD: in the order of the days.
   if (startsOn > on || weeks > MAX_TARGET_WEEKS) {
     return null;
   }

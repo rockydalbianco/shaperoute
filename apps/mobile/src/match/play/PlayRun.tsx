@@ -1,4 +1,5 @@
 import type { MatchSport } from "@shaperoute/shared-types";
+import type { GolfCourse } from "@shaperoute/shared-types/src/golf";
 import { type ReactNode, useContext, useEffect, useState } from "react";
 import { Modal, StyleSheet, View } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
@@ -6,6 +7,13 @@ import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { sportName } from "../../activities/calendarText";
 import { CheersLine } from "../../cheers/CheersLine";
 import { useCheersDuring } from "../../cheers/useCheersDuring";
+import {
+  GolfBoard,
+  positionOf,
+  startedRound,
+  useGolfUnderWay,
+} from "../../golf/GolfLive";
+import { GolfStart, useGolfCoursesNear } from "../../golf/GolfStart";
 import { t } from "../../i18n";
 import { LiveShareButton } from "../../liveShare/LiveShareButton";
 import { useLiveShareFeed } from "../../liveShare/useLiveShareFeed";
@@ -25,6 +33,7 @@ import { useWatch } from "../../watch/useWatch";
 import {
   useWatchBasket,
   useWatchFootball,
+  useWatchGolf,
   useWatchTennis,
 } from "../../watch/useWatchLiveMatch";
 import { BasketBoard, basketDone, useBasketUnderWay } from "../BasketLive";
@@ -36,13 +45,14 @@ import { TennisStart } from "../TennisStart";
 import { isTennisSport, type TennisSport } from "../tennisState";
 import { BasketPlay } from "./BasketPlay";
 import { FootballPlay } from "./FootballPlay";
+import { GolfPlay } from "./GolfPlay";
 import { PlayFoot, PlayFrame } from "./PlayFrame";
 import type { PlaySport } from "./playSports";
 import { TennisPlay } from "./TennisPlay";
 
 /**
  * A match recorded, on its own screen (TASK-552 part N; tennis and padel
- * N1, football and five-a-side N2, basketball N3): the same recording as every sport (the watch and its heart rate,
+ * N1, football and five-a-side N2, basketball N3, a round of golf N4): the same recording as every sport (the watch and its heart rate,
  * the live link, the screen kept on, pocket mode, the countdown), without
  * the run's numbers and pages. The sheet before the match stays over the
  * map, as before; at «Done» the match takes the whole screen, and keeps it
@@ -93,6 +103,9 @@ type RunProps<S extends PlaySport> = {
 export function PlayRun({ sport, ...props }: RunProps<PlaySport>) {
   if (isTennisSport(sport)) {
     return <TennisRun sport={sport} {...props} />;
+  }
+  if (sport === "golf") {
+    return <GolfRun sport={sport} {...props} />;
   }
   return sport === "basketball" ? (
     <BasketRun sport={sport} {...props} />
@@ -163,6 +176,56 @@ function BasketRun(props: RunProps<"basketball">) {
       middle={(paused) => (
         <BasketPlay match={match} update={update} now={now} paused={paused} />
       )}
+    />
+  );
+}
+
+/** A round of golf, as GolfLive.tsx keeps it: none until the holes and the
+ * course are chosen. */
+function GolfRun(props: RunProps<"golf">) {
+  const { track, live, now = Date.now } = props;
+  const [round, update, start] = useGolfUnderWay(track, now);
+  useWatchGolf(round, update);
+  const position = positionOf(track);
+  const [chosen, setChosen] = useState<GolfCourse | null>(null);
+  // Opened again in the middle: the course again, for its greens.
+  const again = useGolfCoursesNear(
+    round !== null && round.course.osm !== null && chosen === null ? position : null,
+  );
+  const course = chosen ?? again?.find((one) => one.id === round?.course.osm) ?? null;
+  return (
+    <MatchRun
+      {...props}
+      set={round !== null}
+      before={
+        round === null ? (
+          <GolfStart
+            position={position}
+            onDone={(holesCount, picked) => {
+              setChosen(picked);
+              start(startedRound(now(), holesCount, picked));
+            }}
+          />
+        ) : (
+          <GolfBoard
+            round={round}
+            update={update}
+            course={course}
+            position={position}
+          />
+        )
+      }
+      middle={(paused) =>
+        round !== null && (
+          <GolfPlay
+            round={round}
+            update={update}
+            course={course}
+            position={live ? position : null}
+            paused={paused}
+          />
+        )
+      }
     />
   );
 }

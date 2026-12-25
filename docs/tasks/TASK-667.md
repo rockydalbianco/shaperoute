@@ -2,12 +2,14 @@
 
 **Stato**: In corso · parte 0 (soli documenti) **chiusa il 2026-12-22**
 (scelte 0–6, 8–11 e 13 dell'utente, ADR-0486; 7 e 12 si chiudono con le
-parti); **parte A** (prova del lettore): codice in `main` (#2439),
-**esito provvisorio del 2026-12-23** in «Esito della parte A»; restano la
-prova su iPhone e su Android. Nessun'altra parte di codice partita
+parti); **parte A** (prova del lettore) **chiusa il 2026-12-25**: codice
+in `main` (#2439, #2467), provata dall'utente su iPhone; **YouTube dentro
+la pagina, Twitch pulsante che apre fuori** (scelta 6 chiusa); Android
+non verificato. Nessun'altra parte di codice partita
 **Fase**: 5 · **Branch**: `docs/TASK-667-part-0` (parte 0, senza PR: lo
 unisce il Coordinatore nel lotto dei documenti);
-`docs/TASK-667-part-a` (esito della parte A, senza PR)
+`docs/TASK-667-part-a` e `docs/TASK-667-part-a-outcome` (esito della
+parte A, senza PR)
 **ADR**: ADR-0486, dal Coordinatore (2026-12-22), scritta alla chiusura
 delle scelte: dice cosa cambia di ADR-0469 (scelta 2 allargata alle
 attività singole; il link mostrato dentro la pagina) e di ADR-0456
@@ -237,7 +239,7 @@ Le «proposte» sono previsioni: nessun codice parte da una previsione.
 | 3 | I commenti arrivano a chi fa sport durante l'attività | no: vibrano solo i tifi; i commenti si leggono alla fine | **«Sì, tutte»** (2026-12-22, conferma delle proposte 3, 4, 5, 8 e 9 mostrate in chiaro): i commenti non vibrano, vibrano solo i tifi; si leggono alla fine |
 | 4 | Quanto restano i commenti | 7 giorni, come i tifi | **«Sì, tutte»** (2026-12-22): 7 giorni, come i tifi |
 | 5 | Chi ha la live può cancellare un commento e spegnere la chat | sì | **«Sì, tutte»** (2026-12-22): sì, tutte e due le cose |
-| 6 | Piattaforme | YouTube dentro la pagina; Twitch dentro la pagina solo se la prova passa, altrimenti pulsante che apre fuori | **«Sì, così»** (2026-12-22): YouTube dentro la pagina; Twitch dentro la pagina solo se la prova sul telefono passa, altrimenti un pulsante che lo apre fuori da MuW. Scartata «Solo YouTube» |
+| 6 | Piattaforme | YouTube dentro la pagina; Twitch dentro la pagina solo se la prova passa, altrimenti pulsante che apre fuori | **«Sì, così»** (2026-12-22): YouTube dentro la pagina; Twitch dentro la pagina solo se la prova sul telefono passa, altrimenti un pulsante che lo apre fuori da MuW. Scartata «Solo YouTube». **Chiusa il 2026-12-25, dopo la prova sul telefono: «Sì, pulsante»** alla domanda «Twitch resta il pulsante che apre fuori da MuW, su tutti i telefoni?». YouTube dentro la pagina; Twitch pulsante, uguale su ogni telefono (i motivi in «Esito della parte A») |
 | 7 | Forma della pagina | video in alto, sotto due schede «Data» e «Chat»; bozza disegnata prima del codice | **«Sì, va bene»** (2026-12-22, alla bozza disegnata mostrata in chat): in alto il nome col pallino della diretta e «Close», poi il video; sotto due schede, «Data» (mappa, numeri, «Updated…», il tasto del tifo) e «Chat» (i commenti, ognuno con la bandierina per segnalarlo, e il campo per scrivere). Niente sopra il video. È la forma: colori e stile si vedono con le foto della parte B |
 | 8 | Pagina web del link (`site/live`) | video sì, chat no | **«Sì, tutte»** (2026-12-22): video sì, chat no |
 | 9 | Avviso a chi trasmette («mostri dove sei, adesso; chiedi a chi riprendi») | sì, una volta, prima di incollare il primo link | **«Sì, tutte»** (2026-12-22): sì, una volta, prima del primo link. Il testo esatto (5 lingue) resta da approvare prima del codice (scelta 12) |
@@ -302,11 +304,48 @@ finiscono i commenti nella copia dei dati).
 
 ## Esito della parte A (la prova del lettore)
 
-**Esito provvisorio, 2026-12-23.** Il codice è in `main` (#2439,
-`b7be512c`). Provato **via rete** (2026-12-22) e **nel motore WebKit sul
-Mac** (2026-12-23). **Non ancora provato: iPhone (simulatore e telefono
-vero) e Android.** Le righe «da provare» si chiudono lì; fino ad allora
-nessuna promessa in più di quelle scritte qui.
+**Esito del 2026-12-25** (provvisorio dal 12-23, chiuso per iPhone con la
+prova dell'utente). Il codice è in `main` (#2439 `b7be512c`, #2467
+`f70c0fe7`). Provato **via rete** (2026-12-22), **nel motore WebKit sul
+Mac** (2026-12-23) e **dall'utente sul suo iPhone** (2026-12-25).
+**Non provato: Android**, e gli iPhone più stretti di 400 punti per la
+sola pagina di Twitch. Nessuna promessa in più di quelle scritte qui.
+
+### La prova dell'utente sul telefono (2026-12-25)
+
+Sul suo iPhone (un iPhone 17 Pro, largo 402 punti), con l'app di prova e
+la pagina «Live video (trial)». La #2467 è dentro i due ultimi
+aggiornamenti dell'app di prova (`1641344b` e `db8caeba`, controllato dal
+Coordinatore con `merge-base`), usciti prima della prova: **con ogni
+probabilità** il riquadro isolato (`sandbox`) e i dati privati erano
+accesi, come predefiniti. Non è certo: l'app prende un aggiornamento
+quando si riapre, e all'utente non è stato chiesto quale avesse.
+Cinque passi, mostrati in chiaro:
+
+1. YouTube in diretta: il video resta **dentro la pagina** e si sente
+   l'audio.
+2. Video normale di YouTube: parte; tutto schermo e ritorno funzionano.
+3. Twitch: parte e si vede bene.
+4. «Open in YouTube» / «Open in Twitch»: apre fuori da MuW e al ritorno
+   la pagina è com'era.
+5. Twitch con «400 wide» e con «Screen width»: parte in tutti e due.
+
+Le sue parole: prima **«SI FUNZIONA»**; poi, alla domanda «Segno tutti e
+cinque i passi come riusciti, Twitch compreso?», **«Sì, tutti e
+cinque»**.
+
+Cosa la prova **non** dice:
+
+- **gli iPhone più stretti di 400 punti** (390, 393, 375): sul suo
+  telefono la pagina «400 wide» di Twitch non si rimpicciolisce, quindi
+  come si vede rimpicciolita non l'ha visto nessuno su un iPhone vero;
+- il tocco su un link **dentro** il lettore («Watch on YouTube»), la
+  scelta «Nobody», il confronto «Open» / «Kept», il ritardo misurato con
+  l'orologio: non erano tra i cinque passi;
+- **Android**: niente.
+
+Il giro al simulatore non c'è stato: era in coda dietro altri task, e la
+prova su un iPhone vero ha risposto prima a quello che doveva dire.
 
 ### Cosa c'è nell'app
 
@@ -348,42 +387,64 @@ video il cui proprietario vieta l'incorporamento.
 | Domanda | Esito | Provato dove |
 |---------|-------|--------------|
 | YouTube si vede dentro la WebView? | **Sì**: video normale e diretta partono dentro la pagina, 393 × 221 punti (il minimo è 200 × 200) | WebKit sul Mac |
-| …in linea su iPhone, senza andare a tutto schermo? | **Da provare.** Il codice fa quello che chiedono le pagine ufficiali (`playsinline=1` e riproduzione in linea della WebView) | — |
+| …in linea su iPhone, senza andare a tutto schermo? | **Sì.** Il video resta dentro la pagina, con l'audio; tutto schermo e ritorno funzionano. Il codice fa quello che chiedono le pagine ufficiali (`playsinline=1` e riproduzione in linea della WebView) | iPhone dell'utente, 2026-12-25 |
 | …su Android? | **Non verificato** (sul Mac non c'è un emulatore) | — |
 | Come passa l'identità dell'app (Referer)? | La pagina è HTML scritto da noi con **indirizzo di base `https://<id dell'app>`** (`com.lppl1316.sgrava` su iPhone, `app.getmuw.android` su Android): il lettore riceve quell'indirizzo come Referer e parte. **Senza** indirizzo di base: «Video player configuration error — Error 153». Con `https://getmuw.app` parte lo stesso, ma la strada scritta da YouTube è l'id dell'app: resta quella | rete e WebKit sul Mac |
 | Il lettore «senza cookie» (`youtube-nocookie.com`) va uguale? | **Sì**, stessa riproduzione. In mezzo minuto non lascia nessun cookie; quello standard ne lascia uno di `youtube.com`. Resta il predefinito | WebKit sul Mac |
 | Twitch parte col parametro `parent`? | **Sì**: con `parent=getmuw.app` e la pagina data con indirizzo di base `https://getmuw.app` la diretta parte (dopo il tasto «play» del lettore). Con un altro indirizzo di base il lettore resta vuoto: i due devono coincidere | rete e WebKit sul Mac |
-| Il minimo 400 × 300 di Twitch sugli schermi stretti? | **No, in punti veri non si rispetta.** Gli iPhone in verticale sono larghi tra 375 e 440 punti: molti modelli stanno sotto 400 (375, 390, 393), i Pro recenti e i più grandi sopra (402, 430, 440). Il lettore **parte lo stesso** anche a 375 e a 320 di larghezza: il minimo è una regola scritta («must»), non un blocco tecnico. La pagina larga 400 e rimpicciolita sullo schermo dà al lettore 400 × 300 «suoi», ma sul vetro sono 393 × 295 | WebKit sul Mac (la pagina rimpicciolita: da vedere su iPhone) |
-| Serve un modulo nativo nuovo? | **No** per quanto provato: basta `react-native-webview` 13.16.1, già nell'app. Da confermare con la prova su iPhone e Android | — |
+| Il minimo 400 × 300 di Twitch sugli schermi stretti? | **No, in punti veri non si rispetta.** Gli iPhone in verticale sono larghi tra 375 e 440 punti: molti modelli stanno sotto 400 (375, 390, 393), i Pro recenti e i più grandi sopra (402, 430, 440). Il lettore **parte lo stesso** anche a 375 e a 320 di larghezza: il minimo è una regola scritta («must»), non un blocco tecnico. La pagina larga 400 e rimpicciolita sullo schermo dà al lettore 400 × 300 «suoi», ma sul vetro sono 393 × 295. Sul telefono dell'utente (402 punti) il minimo è rispettato e Twitch parte, con «400 wide» e con «Screen width» | WebKit sul Mac; iPhone dell'utente (402 punti), 2026-12-25. La pagina rimpicciolita su un iPhone più stretto: non vista |
+| Serve un modulo nativo nuovo? | **No**: basta `react-native-webview` 13.16.1, già nell'app. Confermato su iPhone; Android non verificato | iPhone dell'utente, 2026-12-25 |
 | Quanto ritardo c'è? | **YouTube: 16–21 secondi**, dichiarati dal lettore stesso («Live Latency» nelle sue statistiche) su quattro dirette, tutte impostate a «latenza normale»; le impostazioni a latenza più bassa non sono state misurate. **Twitch: non misurato.** La misura con l'orologio filmato resta per la prova sul telefono. I dati di MuW arrivano ogni 10 s: video e numeri non sono allineati al secondo, e va detto a chi guarda | WebKit sul Mac |
 | Un video che vieta l'incorporamento? | Il lettore mostra «Video unavailable — This video contains content from …, who has blocked it from display on this website or application» e il link «Watch on YouTube». Il link chiede una finestra nuova verso `https://www.youtube.com/watch?v=…`: la libreria la riporta nella WebView e il filtro la apre **fuori** da MuW (letto nel sorgente e chiesto a `loadChoice`; il tocco vero è da vedere sul telefono). Sotto resta in ogni caso il nostro «Open in YouTube». Provato con un video normale vietato: una **diretta** vietata non l'ho trovata | WebKit sul Mac |
 | L'identità di Android (`https://app.getmuw.android`)? | YouTube la accetta e la diretta parte; la WebView di Android in sé resta da provare | WebKit sul Mac |
 
-**In due righe.** **YouTube: sì**, dentro la pagina (resta da vedere su
-iPhone che il video non vada a tutto schermo). **Twitch: no dentro la
-pagina**, diventa il pulsante che lo apre fuori da MuW.
+**In due righe.** **YouTube: sì**, dentro la pagina, confermato
+dall'utente sul suo iPhone (in linea, con l'audio). **Twitch: il
+pulsante che lo apre fuori da MuW, su tutti i telefoni**: scelta
+dell'utente del 2026-12-25 («Sì, pulsante»), anche se sul suo telefono
+il lettore parte.
 
-**Twitch, in chiaro.** Tecnicamente il lettore parte, ma la regola dei
-400 × 300 non si può rispettare sugli iPhone più stretti di 400 punti, e
-le pagine ufficiali non dicono che l'incorporamento dentro un'app sia
-ammesso. È il caso previsto dalla scelta 6 dell'utente («dentro la pagina
-solo se la prova passa, altrimenti un pulsante che lo apre fuori»). La
-prova sul telefono può solo confermarlo; cambiarlo è una scelta
-dell'utente. In più, dentro il lettore di Twitch si caricano anche un
-servizio di pubblicità di Amazon (`s.amazon-adsystem.com`) e un controllo
-anti-robot (`k.twitchcdn.net`): col pulsante niente di questo entra in
-MuW.
+**Twitch, in chiaro.** Il lettore parte, anche sul telefono dell'utente.
+Quello che parla contro il metterlo dentro la pagina non è tecnico:
+
+1. la regola dei 400 × 300 non si può rispettare in punti veri sugli
+   iPhone più stretti di 400 punti (390, 393, 375: la maggior parte di
+   quelli in giro); sul telefono dell'utente, largo 402, sì;
+2. le pagine ufficiali di Twitch non dicono che l'incorporamento dentro
+   un'app sia ammesso;
+3. dentro il lettore di Twitch si caricano anche un servizio di
+   pubblicità di Amazon (`s.amazon-adsystem.com`) e un controllo
+   anti-robot (`k.twitchcdn.net`): col pulsante niente di questo entra in
+   MuW, e la riga della privacy (parte E) resta più corta.
+
+La scelta 6 dell'utente dice «dentro la pagina solo se la prova passa,
+altrimenti un pulsante che lo apre fuori». La prova sul suo telefono è
+passata; i tre punti qui sopra restano. Detti all'utente tutti e tre,
+con la proposta «Twitch resta il pulsante che apre fuori, su tutti i
+telefoni» e le due alternative (dentro la pagina solo dove lo schermo è
+largo almeno 400 punti; dentro la pagina ovunque, rimpicciolito sui più
+stretti).
+
+**Scelta dell'utente, 2026-12-25**: alla domanda «Twitch resta il
+pulsante che apre fuori da MuW, su tutti i telefoni?» ha risposto **«Sì,
+pulsante»**. La scelta 6 è chiusa così. La parte B costruisce il lettore
+di YouTube nella pagina Live e, per un link di Twitch, solo il pulsante
+«Watch on Twitch»: nessun lettore di Twitch nella pagina che va agli
+utenti. La pagina di prova lo tiene, finché esiste. Cambiarlo è di nuovo
+una scelta dell'utente.
 
 ### I tre punti rimandati dalla revisione
 
 - **N1 — `sandbox` sul riquadro del lettore.** Serve perché su Android,
   se l'app non risponde entro 250 ms, la libreria lascia caricare
   l'indirizzo chiesto. Con `sandbox="allow-scripts allow-same-origin
-  allow-presentation allow-popups allow-popups-to-escape-sandbox"` (senza
-  `allow-top-navigation`: il lettore non può spostare la pagina che lo
-  contiene) **YouTube e Twitch partono lo stesso** e «Watch on YouTube»
-  continua a chiedere l'apertura fuori. Provato su WebKit del Mac; su
-  iPhone e Android da provare.
+  allow-presentation allow-popups"` **YouTube e Twitch partono lo
+  stesso** e «Watch on YouTube» continua a chiedere l'apertura fuori.
+  Mancano apposta `allow-top-navigation` (anche nella forma «by user
+  activation»): il lettore non può spostare la pagina che lo contiene; e
+  `allow-popups-to-escape-sandbox`: una finestra chiesta dal lettore
+  resta tenuta come lui (condizione del Coordinatore). Provato su WebKit
+  del Mac; su iPhone e Android da provare.
 - **N3 — deposito privato (`incognito`).** Su iPhone `incognito` è il
   deposito non persistente di WebKit, quello usato in tutta la prova sul
   Mac: **i lettori partono lo stesso** e, per come è fatto quel deposito,
@@ -394,10 +455,17 @@ MuW.
   filtro come «pagina intera».** Non verificato: serve un telefono
   Android.
 
-Proposta tecnica (una PR piccola, lista dei file al Coordinatore prima
-del codice): `sandbox` sul riquadro e `incognito` su iPhone, tutti e due
-con una scelta nella pagina di prova, così la prova sul telefono li
-confronta accesi e spenti.
+**Nel codice** (PR #2467, lista dei file approvata dal Coordinatore il
+2026-12-23: `playerHtml.ts`, `LiveVideoPlayer.tsx`, `LiveVideoTrial.tsx` e
+i loro tre test): `sandbox` sul riquadro e `incognito` su iPhone sono i
+predefiniti, con due scelte in più nella pagina di prova, «Player: frame»
+(Sandboxed / Open) e, solo su iPhone, «Player: cookies and data»
+(Private / Kept), così la prova sul telefono li confronta accesi e
+spenti. Una prova legge l'elenco esatto dei permessi del `sandbox`;
+un'altra che su Android `incognito` non si chiede mai. Corretto insieme
+un difetto della pagina di prova: girando una scelta che cambia la pagina
+ma non il suo indirizzo (Twitch «400 wide / Screen width») la WebView
+teneva la pagina di prima; ora ogni scelta fa una WebView nuova.
 
 ### Cosa resta sul telefono (serve alla riga della privacy, parte E)
 
@@ -434,7 +502,20 @@ e un canale Twitch acceso:
    apre YouTube fuori da MuW e la pagina di prova resta com'era?
 5. Il ritardo: filmare con un secondo telefono in diretta l'orologio della
    pagina di prova e leggere lo scarto.
-6. Su un telefono Android: le stesse cinque cose.
+6. Con l'aggiornamento che contiene la #2467: con «Open» e «Kept» il video
+   parte uguale a «Sandboxed» e «Private»? (atteso: sì, nessuna
+   differenza a vista)
+7. Su un telefono Android: le stesse cose.
+
+**Fatti dall'utente il 2026-12-25** (su iPhone 17 Pro): il punto 1 (sì,
+dentro la pagina, con l'audio) e il punto 3 per la parte «parte?» (sì;
+rimpicciolito non si è visto, il suo schermo è largo 402). In più, fuori
+da questa lista: video normale con tutto schermo e ritorno, il pulsante
+«Open in …», Twitch con «Screen width». **Non fatti**: 2, 4, 5, 6 e 7.
+Il 6 con ogni probabilità è coperto per la sua metà che conta (coi
+predefiniti «Sandboxed» e «Private» tutto è partito). Il 4 è provato
+solo su WebKit del Mac e dalle prove di `loadChoice`: va rifatto sul
+telefono dentro la parte B, quando il lettore sta nella pagina Live.
 
 ### Per la parte B (note tecniche, niente di approvato)
 
@@ -452,10 +533,19 @@ e un canale Twitch acceso:
       rispettata, «pronta» al Coordinatore: #2439, in `main`.
 - [x] Esito scritto per quanto si può provare senza telefono (rete e
       WebKit sul Mac) e detto all'utente, con quello che manca.
-- [ ] Simulatore iPhone (turno dal Coordinatore): video in linea, pagina
-      di Twitch rimpicciolita.
-- [ ] Prova dell'utente sul telefono vero, dopo l'OTA di preview.
-- [ ] Android su un telefono vero (N4 compreso).
+- [x] #2467 (`sandbox` e deposito privato, con le due scelte nella pagina
+      di prova) in `main`: `f70c0fe7`, 2026-12-23.
+- [x] Prova dell'utente sul telefono vero (iPhone 17 Pro), 2026-12-25:
+      «Sì, tutti e cinque».
+- [x] Simulatore iPhone: **non serve più**, posto in coda lasciato il
+      2026-12-25. Il video in linea l'ha detto il telefono vero; la
+      pagina di Twitch rimpicciolita non interessa più, perché Twitch è
+      il pulsante (scelta 6).
+- [ ] Android su un telefono vero (N4 compreso): **non verificato**.
+      Prima di accendere il video su Android serve questa prova: resta
+      come condizione dell'accensione (parte E), non della parte A.
+
+**Parte A chiusa il 2026-12-25.**
 
 ## Incroci
 
@@ -524,15 +614,33 @@ Parte A: partita il 2026-12-22 sulla parola dell'utente, PR #2439
 revisione indipendente del Coordinatore (0 bloccanti).
 
 2026-12-23: **esito provvisorio** scritto in «Esito della parte A» (rete e
-WebKit sul Mac), sul ramo `docs/TASK-667-part-a`. Restano, in ordine:
+WebKit sul Mac), sul ramo `docs/TASK-667-part-a`. Lo stesso giorno la PR
+piccola **#2467** (`feat/TASK-667-a-trial-sandbox`): `sandbox` sul riquadro
+e deposito privato su iPhone, con due scelte in più nella pagina di prova;
+in `main` (`f70c0fe7`).
 
-1. il simulatore iPhone, col turno dato dal Coordinatore (il video resta
-   in linea? la pagina di Twitch rimpicciolita come si vede?);
-2. la prova dell'utente sul telefono vero, dopo l'OTA di preview che
-   pubblica il Coordinatore col suo sì (la lista è in «Per la prova sul
-   telefono»);
-3. Android, su un telefono vero: tutto «non verificato» fino ad allora.
+2026-12-25: **parte A chiusa.** L'utente ha fatto la prova sul suo iPhone
+(«Sì, tutti e cinque») e ha chiuso la scelta 6 («Sì, pulsante»):
+**YouTube dentro la pagina Live, Twitch pulsante che apre fuori, su tutti
+i telefoni.** Esito sul ramo `docs/TASK-667-part-a-outcome`. Il giro al
+simulatore non serve più.
 
-Chiuse quelle, l'esito diventa definitivo e la voce di `STATUS.md` si
-aggiorna. La parte B aspetta l'esito definitivo, la parola dell'utente e
-il posto in coda.
+Resta aperto, e non è della parte A:
+
+- **Android**: niente è stato provato su un telefono Android (né YouTube
+  nella WebView, né il punto N4). È una condizione dell'accensione.
+- Dentro la parte B, sul telefono: il tocco su un link **dentro** il
+  lettore («Watch on YouTube») deve aprire fuori da MuW (oggi provato su
+  WebKit del Mac e dalle prove di `loadChoice`).
+- La **pagina di prova** «Live video (trial)» e la sua riga sotto «Help»
+  (solo app di prova) si tolgono quando la parte B ha il lettore nella
+  pagina Live: è un compito della parte B, da mettere nella sua lista dei
+  file.
+
+Prossimo: **parte B, il video nella pagina Live.** Parte solo con la
+parola dell'utente (il task è fuori dai tre filoni), un posto in coda e
+la lista dei file approvata dal Coordinatore, in una sessione nuova che
+parte da questo file. Ha già: la forma della pagina (scelta 7), i dieci
+testi in cinque lingue, il codice di `apps/mobile/src/liveVideo/`
+(`liveVideoLink.ts`, `playerHtml.ts`, `LiveVideoPlayer.tsx`, interruttore
+`liveVideoOn.ts` spento) e le note di «Per la parte B».

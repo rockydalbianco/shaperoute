@@ -8,11 +8,24 @@ nell'app non cambia niente. Parte **C1** (la scheda del Feed, PR #2440)
 in `main` b996962b, spenta. Parti **C2** (le schede «All / Following» e
 l'alone del Feed, PR #2448), **C3** (la pagina del post, PR #2453) ed
 **E** (il Profilo, PR #2454) in `main` il 2026-12-23, spente. Parte **F**
-(la barra delle schede) in due PR spente, aperte il 2026-12-23: **F1** =
-PR #2458 (capsula gialla e segno scuro), **F2** = bozza #2460 sopra F1
-(le icone delle modalità). Con F1 e F2 in `main` c'è il giro unico di
-foto al simulatore. Prossimo: la lista di D (fine attività e «Save»)
-quando i suoi file si liberano (#2422 e TASK-672), poi G
+(la barra delle schede) in `main` il 2026-12-23, spenta: **F1** = PR
+#2458 (7b66d4d3), **F2** = PR #2460 (9f4ab8a3). **Giro di foto**
+preparato, niente avviato: al «simulatore tuo» del Coordinatore dopo 552
+N1, **senza aspettare H** (vedi «Il giro di foto»). Parte **H** (il
+selettore del Profilo, scelte 2 e 6 dell'utente): **PR #2477 in `main`
+20006c46** il 2026-12-23, spenta, con «Week» nelle quattro lingue (sì
+dell'utente); le foto di A–F2 hanno il «Sì, mi piace» dell'utente
+(2026-12-23); **le foto di H e il giro di G fatti** al simulatore il
+2026-12-23 (10:14–10:27), mandati all'utente in quattro tavole. **G1**
+(il campo e le zone di gioco tengono l'arancione) = **PR #2499 in
+`main`** il 2026-12-23, spenta. Parte **D** («Save» giallo e «Discard»
+rosso alla fine di una corsa) = **PR #2503**, spenta: il Coordinatore ha
+detto sì a `ui/PillButton.tsx` e l'ha armata a 820243ae, entra al verde.
+**G3** (il bordo scuro del giallo di `gymStyles.primary` nel tono
+chiaro) = **PR #2508**, bozza, spenta. Dal giro sono uscite cose
+che stonano (vedi G): per questo **la domanda sull'accensione non è
+stata fatta**; prima la scelta 9 dell'utente e G2. **Accensione solo col
+sì dell'utente a tutte le foto, H compresa.**
 **Fase**: 5 · **Branch**: `docs/TASK-666-part-0` (spinto senza PR, nel
 lotto del Coordinatore); il codice in `feat/TASK-666-a-…`, una PR per parte
 **ADR**: ADR-0485 (numero dal Coordinatore, fork 7): modifica esplicita
@@ -121,19 +134,53 @@ delle tavole sono d'esempio.
      aveva scelto la barra senza colore; da rivedere nel simulatore prima
      dell'accensione, come allora.
 
+2. **Il selettore del Profilo** (2026-12-23; «Week / Activities /
+   Drawings / Badges» sulla tavola 3: una struttura nuova della pagina,
+   non solo un colore). Domanda: «Rimando anche il selettore del Profilo
+   a una parte sua?», con la proposta di farlo dopo. **Risposta: «Fallo
+   ora».** L'altra risposta offerta era «Sì, dopo». È la parte **H**, con
+   le sue voci decise insieme, una domanda alla volta.
+6. **Cosa sta sotto le quattro voci** (2026-12-23, parte H). Domanda: «Va
+   bene questa divisione delle quattro voci del Profilo?», con la
+   divisione scritta in chiaro: sempre in cima la scheda con «Edit
+   profile» e chi segue; **Week** = la pagina di oggi meno ciò che prende
+   una voce sua; **Activities** = la lista di «My activities» sul posto,
+   al posto della riga che apre la sua pagina; **Drawings** = la
+   galleria; **Badges** = i badge; solo sul proprio profilo; fuori da
+   questa parte la scheda «This week» con la barra, «By sport» e il conto
+   dei badge della tavola. **Risposta: «Sì, così».** L'altra risposta
+   offerta era «La cambio io».
 5. **«Share profile»** (2026-12-23; il tasto della tavola 3, che nell'app
    non esiste: una funzione nuova con una parola nuova in cinque lingue).
    Domanda: «Rimando «Share profile» a dopo il nuovo aspetto, come lavoro
    a sé?». **Risposta: «Sì, rimanda».** L'altra risposta offerta era
    «Fallo adesso». Non entra in TASK-666: è un task suo dopo l'accensione
    (vedi «Dopo»).
+7. **Il selettore sul profilo degli altri** (2026-12-23; la parte H lo
+   mette solo sul proprio profilo, quello degli altri ha una pagina
+   diversa con meno blocchi). Domanda: «Rimando il selettore sul profilo
+   degli altri a dopo l'accensione?». **Risposta: «Sì, dopo».** L'altra
+   risposta offerta era «Fallo adesso». Si decide dopo aver visto il
+   proprio acceso (vedi «Dopo»).
+8. **Le foto di A–F2** (2026-12-23). Domanda: «Ti piace così il nuovo
+   aspetto nelle sette immagini?». **Risposta: «Sì, mi piace».** Non è il
+   sì all'accensione (vedi «Il giro di foto»).
+
+9. **La voce aperta dei selettori e della barra della registrazione**
+   (2026-12-23, dal giro di G). Oggi con l'aspetto acceso: Profilo = voce
+   aperta gialla (H), Feed = riga gialla, Esplora = chip scelto giallo;
+   Cibo («Diary / My plan / Recipes») e le scelte dentro i moduli (la
+   partenza in Draw, «Who can see it») hanno la voce aperta grigia; la
+   barra «Compass / Map / Data» della registrazione ha la voce aperta
+   **blu** (`color.you`, TASK-431 / ADR-0359: è una scelta dell'utente di
+   allora). Domanda: «Porto al giallo la voce aperta in Cibo e nella barra
+   della registrazione, lasciando grigie le scelte dentro i moduli?».
+   Proposta: sì — giallo dove si cambia pagina, grigio dove si compila
+   una scelta, così il giallo resta navigazione e azione principale.
+   **Risposta: in attesa.**
 
 Ancora da chiedere, una alla volta, ognuna quando arriva la sua parte:
 
-2. **Il selettore del Profilo** («Week / Activities / Drawings / Badges»
-   sulla tavola 3): è una struttura nuova, non solo un colore. Proposta:
-   prima si rifà il Profilo com'è (parte E), il selettore è una parte a sé
-   dopo, con le sue voci decise insieme.
 3. **Le frasi in cima alle sezioni** (i titoli sull'alone). Proposta: nella
    prima uscita nessuna frase nuova, l'alone porta i titoli che le pagine
    hanno già; le frasi nuove, se le si vuole, in cinque colonne.
@@ -431,6 +478,44 @@ distanza in grassetto, riquadri con `StatBlock`, in fondo «Discard»
 `danger` e «Save» `primary`. La fine della palestra (`gym/GymEnd.tsx`)
 dopo 638 A e 664, in una parte D2.
 
+**Com'è stata fatta (2026-12-23, PR #2503, bozza, spenta)** — il
+Coordinatore ha dato il via senza aspettare #2422, con la lista «i tre
+file di fine attività e le loro prove». Letto il codice su `main`
+bb58a26a, il lavoro vero è uno solo:
+
+- `activities/RunEnd.tsx`: alla fine di una corsa i due pulsanti erano
+  entrambi neutri («il giallo è del percorso», la vecchia regola 1 di
+  «Il tema»). Con l'aspetto acceso «Save» è la pillola `primary` del
+  kit, «Discard» la `danger`; nella domanda di conferma «Keep it» è
+  `neutral` e «Discard run» `danger`. Spento, le due righe di prima
+  restano intatte nel loro ramo;
+- `ui/PillButton.tsx`: una prop facoltativa `accessibilityLabel`, perché
+  «Save» resti «Save to My activities» per i lettori di schermo (quindici
+  prove lo cercano con quel nome). **Fuori dalla lista di D**: detto al
+  Coordinatore, «pronta» solo col suo sì;
+- prove: `activities/RunEndLook.test.tsx` (nuova) e una prova in
+  `ui/PillButton.test.tsx`.
+
+**Non toccati, e perché:**
+
+- `gym/GymEnd.tsx` (D2): con almeno una serie «Save» è già giallo; con
+  **zero serie** il giallo è su «+ Exercise» e «Save» è grigio **per
+  scelta dell'utente del 2026-11-26** (TASK-511, aggiunta ad ADR-0327,
+  «Giallo su "+ Exercise"»). Un solo giallo per pagina c'è già. Far
+  «scendere di grado» «+ Exercise» ribalterebbe quella scelta: è una
+  domanda all'utente, non una decisione tecnica. **D2 chiusa senza
+  codice**;
+- `match/IndoorMatchEnd.tsx`, `match/CourtIndoorEnd.tsx`,
+  `pool/PoolSwimEnd.tsx`, `gym/GymByHand.tsx`: «Save» già giallo
+  (`gymStyles.primary`). Resta per G: quel giallo non ha il bordo scuro
+  che la pillola del kit ha nel tono chiaro;
+- `activities/EndHero.tsx`: il numero è già in grassetto e la scheda
+  prende il colore della sezione (il giallo, con l'aspetto);
+- `activities/EndFoldedStrip.tsx` (592 E2): nessuna pagina lo mostra
+  ancora; il suo «Save» segue quando verrà collegato;
+- `imports/AddPastActivity.tsx` (mostra `RunEnd`): prende le pillole da
+  solo; il resto del modulo dopo #2422.
+
 ### E — il Profilo (una PR, spenta)
 
 La pagina è `profile/ProfileHome.tsx` (non `screens/ProfileScreen.tsx`,
@@ -461,7 +546,10 @@ vetro vero di iOS 26 da provare con una foto bianca e una nera dietro,
 come chiede `UI.md`. Liste approvate dal Coordinatore il 2026-12-23, senza
 l'alternativa del solo bordo.
 
-**F1 — PR #2458** (`feat/TASK-666-f1-tab-bar`, da `main` ec84d4e4). Nuovi:
+**F1 — PR #2458** (`feat/TASK-666-f1-tab-bar`, da `main` ec84d4e4; in
+`main` 7b66d4d3 il 2026-12-23). `tabs/TabBar.tsx` non esporta nomi nuovi:
+una prova di #2433 (TASK-594) vuole che `TabBar.web.tsx` riesporti gli
+stessi nomi. Nuovi:
 `tabs/tabLook.tsx` (approvato come `tabLook.ts`: contiene il piccolo
 componente che sovrappone i due disegni di una faccia),
 `tabs/TabBarLook.test.tsx`, `screens/ProfileFaceLook.test.tsx` (una prova
@@ -472,8 +560,9 @@ passa mai `disabled`: TASK-675 (`ui/Tap.tsx`) non la incontra. Da spenta
 le prove di oggi (`TabBarGlass`, `TabBarMotion`, `TabBarRoom`,
 `TabBarStill`, `TabFacesBright`, `TabShell*`) non sono toccate.
 
-**F2 — bozza #2460** (`feat/TASK-666-f2-tab-icons`, sopra F1: da
-ripuntare su `main` quando #2458 è entrata). Esistenti, +5 −6 ciascuno:
+**F2 — PR #2460** (`feat/TASK-666-f2-tab-icons`; scritta sopra F1, poi
+`main` 7b66d4d3 unito: testa 912d2c57, undici file; in `main` 9f4ab8a3
+il 2026-12-23). Esistenti, +5 −6 ciascuno:
 `skimode/SkiTabIcon.tsx`, `trainingmode/TrainingTabIcon.tsx`,
 `sportmode/SportTabIcon.tsx`, `sportmode/FlightTabIcon.tsx`,
 `spots/SpotsTabIcon.tsx`, `yoga/YogaTabIcon.tsx`,
@@ -482,8 +571,8 @@ ripuntare su `main` quando #2458 è entrata). Esistenti, +5 −6 ciascuno:
 guardia `tabs/tabIconsUseSign.test.ts`. Decisione 23.
 
 Prima prova di tutte e due alla CI (carico alto e un simulatore acceso
-sul Mac). Dopo, il giro unico di foto del Coordinatore: barra normale e
-una modalità, chiaro e scuro.
+sul Mac). Dopo F2, il giro di foto del Coordinatore: Feed, post, Profilo
+e barra (normale e una modalità), chiaro e scuro; H ha poi le sue foto.
 
 ### G — il giro delle altre sezioni (più PR piccole, spente)
 
@@ -491,6 +580,310 @@ Draw, Explore, Messages, Settings, Training, Nutrition e gli sport: per la
 gran parte seguono i token; si guardano una per una nel simulatore e si
 tocca solo ciò che stona (un tasto fuori dalla famiglia, un colore di
 sezione usato come dato).
+
+**Cercato nel codice** su `main` 5eb559e8 il 2026-12-23 (senza
+simulatore; elenchi in `out/TASK-666/g/` del checkout principale):
+
+- `hue.orange` / `hue.blue` fuori dai token: `social/FollowLists.tsx`
+  (richieste, follower) e `messages/ConversationList.tsx` (il quadratino
+  delle richieste) sono decorazione, gialli come deciso;
+  **`match/pitchCornersMapPage.ts`** (riempimento e bordo del campo sulla
+  mappa), **`match/CourtHeat.tsx`** e **`match/PitchHeat.tsx`** (le zone
+  di «dove hai giocato») lo usano come **dato**;
+- i colori di sezione: 66 righe in 37 file, un colore solo per file
+  (`profile/SettingsPage.tsx` ne usa tre, per i quadratini): decorazione.
+
+**G1 — il campo e le zone tengono l'arancione** (lista approvata dal
+Coordinatore il 2026-12-23; **PR #2499**, ramo
+`feat/TASK-666-g1-heat-keeps-orange`; **va in `main` prima
+dell'accensione**): acceso, nel tono scuro `hue.orange` è proprio
+`color.accent`, quindi il campo uscirebbe nel giallo del percorso e
+`match/pitchCornersMapPage.test.ts` («never the route's yellow»)
+fallirebbe. Sei file: nuovo `theme/matchHeat.ts` (`matchHeatOf(choice)`
+= l'arancione del tono ad aspetto spento, e `matchHeat` nel tono
+dell'app), nuovo `theme/matchHeat.test.ts`, una riga più l'import in
+`match/CourtHeat.tsx` e `match/PitchHeat.tsx`, due in
+`match/pitchCornersMapPage.ts`, una nel suo test. **`theme/tokens.ts`
+non si tocca** (la lista proposta lo aveva): `blackYellow.test.ts`
+inchioda ogni export e ogni foglia della tavolozza a com'erano, un
+colore nuovo lì avrebbe voluto cambiare anche quella prova; un file
+nuovo dà lo stesso risultato. Spenta = oggi valore per valore
+(`matchHeat === color.hue.orange`). La prova nuova tiene anche fermo che
+nessun file di `match/` prenda `hue.orange` o `hue.blue`.
+
+Chiesto dal Coordinatore e controllato su `main` a5498675: l'aspetto
+cambia sette foglie della tavolozza e nient'altro (`section.*` cinque,
+`hue.orange`, `hue.blue`); fuori da `theme/` le usano solo explore,
+route, screens, feed, profile, messages, ui, tabs, social, liveShare,
+imports, groups, groupRuns, activities (decorazione). **Nessun uso** in
+air (vento, termiche), health, readiness (sonno), nutrition (macro), gym,
+body, ski, snow, pool, swim, paddle, water, golf e, dopo G1, match:
+battito, sonno, macro, vento, termiche e i colori degli sport restano
+quelli di oggi. Da correggere all'accensione (difetto piccolo, già di
+oggi): il numero % sulla zona più piena di `CourtHeat` ha 2,59:1 nel tono
+scuro; basta un colore di testo diverso sulla zona piena.
+
+**Il giro al simulatore** (2026-12-23, 10:14–10:27, aspetto acceso, tono
+scuro, italiano; copia a `main` a5498675 senza G1; 24 foto in
+`out/TASK-666/photos/shots/` `g-*` e `h-*`, tavole `pairs/8`–`11`):
+Allenamenti, Cibo, Messaggi, Impostazioni, scelta dello sport, Draw,
+Esplora, la mappa di un'attività col percorso, una partita di calcio,
+la palestra (scelta dell'esercizio, allenamento, stretching, fine
+attività, «Discard»).
+
+Bene: sulla mappa il giallo del percorso resta riconoscibile (la pagina
+non ha altro giallo); il rosso di «Discard» e dei cartellini resta
+rosso; i colori dei dati nel Cibo e la figura dei muscoli restano quelli
+di oggi; in Impostazioni sono gialli solo i titoli dei gruppi che hanno
+una sezione (ADR-0417), gli altri grigi: è il disegno di prima, ora con
+un colore solo.
+
+Stona, da correggere prima dell'accensione:
+
+1. **la barra «Compass / Map / Data» della registrazione**
+   (`screens/RunDashboard.tsx`, `PageTabs`): la voce aperta è blu
+   (`color.you`), l'unico blu di navigazione rimasto → scelta 9;
+2. **la fine di una corsa**: «Save» è una pillola neutra. È la parte D
+   (PR #2503): il pulsante che l'utente ha nominato nella richiesta.
+   *Corretto il 2026-12-23*: la foto della palestra mostrava «Save»
+   grigio e «+ Exercise» giallo, ma era il caso **zero serie**, voluto
+   dall'utente il 2026-11-26 (TASK-511); in palestra non c'è niente da
+   correggere;
+3. **i selettori**: gialli in Profilo, Feed ed Esplora, grigi in Cibo e
+   nelle scelte dentro i moduli → scelta 9;
+4. minore: «Remember to stretch» ha due pillole neutre e nessuna azione
+   gialla.
+
+**G2** (dopo la scelta 9, lista al Coordinatore): la voce aperta gialla
+nella barra della registrazione (`screens/RunDashboard.tsx`, `PageTabs`,
+con la sua prova; **occupato** dalla PR aperta #1798: quando lo dice il
+Coordinatore) e nel selettore del Cibo (`screens/Segmented.tsx` con una
+prop per «voce di pagina», spenta = identico, più
+`nutrition/NutritionPage.tsx`; `Segmented` è usato in dodici pagine, le
+altre restano com'erano).
+
+**G3 — il bordo del giallo nel tono chiaro (2026-12-23, PR #2508,
+bozza, spenta)**: il pulsante giallo che 24 pagine condividono
+(`gymStyles.primary`: palestra, cibo, Feed, partita, coach, piscina) ha
+riempimento e bordo gialli; nel tono chiaro il giallo sulla pagina sta a
+1,05–1,47:1 e la forma si perde. Con l'aspetto acceso prende il bordo
+della pillola gialla del kit (`pillColours("primary", …).edge`): scuro
+nel tono chiaro (10,9:1 o più), giallo nel tono scuro come oggi. Due
+file, approvati dal Coordinatore: `gym/gymStyles.ts` e
+`gym/gymStylesLook.test.ts`. Prove in locale verdi (40/40). **Lasciati
+fuori**: `gymStyles.chipOn` (da guardare nelle foto in tono chiaro) e
+gli altri gialli pieni scritti a mano (107 file): sono così già oggi,
+non bloccano l'accensione, restano a dopo.
+
+**Accordi per G2 (Coordinatore, 2026-12-23)**: la barra della
+registrazione dopo #1798 in `main` e prima di 690 B, lo scrive il
+Coordinatore; `screens/Segmented.tsx` è di questo task dopo il sì
+dell'utente alla scelta 9; la riga in `nutrition/NutritionPage.tsx`
+**la mette TASK-694** (sessione «Sezione nutrizione») rifacendo la
+pagina: questo task quel file non lo tocca. Accordo del 2026-12-23,
+scritto anche in `docs/tasks/TASK-694.md` (`docs/TASK-694-part-0`): nel
+ridisegno il selettore «Diary / My plan / Recipes» resta dov'è, sempre
+`Segmented` con `oneLine`; la riga va nella sua A1 se per allora c'è il
+sì dell'utente e la prop è in `main`, altrimenti nella PR dopo. **Da
+fare qui**: dopo il sì dell'utente, la prop in `screens/Segmented.tsx`
+(nome previsto `pageTabs`), poi un messaggio a 694 con la risposta
+dell'utente e il nome definitivo della prop quando è in `main`. La
+bozza di 694 che l'utente ha visto ha la voce aperta grigia, ma del
+colore non si è parlato: **non vale come risposta alla scelta 9**.
+
+**Prossimo turno al simulatore** (in coda quando D è in `main` e la
+copia è pronta): schermata di gioco nuova (`COURT_PLAY_ON` vero nella
+copia), campo sulla mappa e zone arancioni, un avviso rosso, sezioni in
+tono chiaro (con `chipOn` e i gialli di G3), fine corsa con «Save»
+giallo, fine palestra con una serie, **visore dei post in tono scuro**
+(chiesto dal Coordinatore per TASK-671).
+
+I titoli dei gruppi in Impostazioni (alcuni gialli, altri grigi) **non
+sono un difetto**: prendono il colore della sezione a cui appartengono
+(ADR-0417), quelli senza sezione sono grigi; con l'aspetto è lo stesso
+disegno con un colore solo.
+
+Non visto, per il prossimo turno al simulatore: la **schermata di gioco
+nuova** di TASK-552 N (#2476, #2480) è dietro `COURT_PLAY_ON = false` in
+`match/play/courtPlayOn.ts` (accesa solo nell'anteprima dei tester):
+nella copia va messa a `true`; il **campo sulla mappa e le zone** con G1
+nella copia; un avviso rosso d'errore; le sezioni nel tono chiaro.
+
+### Il giro di foto (dopo F2, prima di H)
+
+Chiesto dal Coordinatore il 2026-12-23: Feed, pagina del post, Profilo
+com'è, barra in basso, una modalità sport, chiaro e scuro, 8–10 immagini,
+affiancate prima e dopo dove si può. Poi **una sola domanda** all'utente,
+«Ti piace così?», senza ancora chiedere l'accensione.
+
+Preparato senza avviare niente: la copia
+`/Volumes/T9/Progetti/tmp/TASK-666-shots` (`main` 9f4ab8a3, pacchetti
+clonati, l'interruttore a `true` solo lì) e, nella cartella `out/` del
+checkout principale, `out/TASK-666/photos/` con `README.md` (i passi e
+l'elenco delle schermate), `tools/seed.py` (due account e quattro post di
+prova su un'API usa e getta), `tools/photos666.tsx.txt` (apre l'app con
+la sessione e il tono senza tocchi) e `tools/pairs.swift` (affianca due
+schermate). Si parte solo al «simulatore tuo»; alla fine si spengono
+simulatore, Metro, API e il proprio contenitore (mai colima).
+
+**Fatto il 2026-12-23** (turno al simulatore di dieci minuti, iPhone 17,
+Expo Go): 14 schermate in `out/TASK-666/photos/shots/` (`on-`/`off-`,
+`dark`/`light`: Feed, pagina del post, Profilo, modalità Palestra) e
+sette coppie «Oggi / Nuovo» in `out/TASK-666/photos/pairs/`, mandate
+all'utente con la domanda «Ti piace così?». Come: due copie su
+`T9/tmp` (`TASK-666-shots` accesa, `TASK-666-shots-off` spenta), un
+Metro per copia (8166, 8167), un'API usa e getta sulla 8066 col suo
+postgis, e una prima pagina che sceglie il tono (`DevSettings.reload()`
+in Expo Go perde i moduli nativi: dopo il tocco si chiude e si riapre
+l'app). Viste nelle foto, da dire all'utente: nel tono chiaro il «+» del
+Feed, l'icona di «Programma una live» e la linea sotto la scheda aperta
+sono oro scuro (come il «+» di oggi), non giallo pieno; «Edit profile» è
+una pillola neutra, non gialla. Tutto spento alla fine; in Expo Go
+restano la sessione di prova e il tono scuro.
+
+**Risposta dell'utente** (2026-12-23) alla domanda «Ti piace così il
+nuovo aspetto nelle sette immagini?», con le due cose qui sopra dette in
+chiaro: **«Sì, mi piace»** (l'altra risposta offerta era «Cambierei
+qualcosa»). Vale per Feed, pagina del post, Profilo com'è e modalità
+Palestra, in chiaro e in scuro; **non è il sì all'accensione**, che si
+chiede dopo le foto di H.
+
+### H — il selettore del Profilo (parte 0 aperta il 2026-12-23)
+
+Scelta 2 dell'utente: «Fallo ora». Spenta come il resto, dietro lo stesso
+interruttore; si vede nel giro di foto.
+
+**La tavola 3** (`project/Profilo.dc.html` del canvas): sotto «Edit
+profile» una pista a quattro posti con la pillola gialla su quello aperto
+(«Week»), e sotto «Week» una scheda «This week» (barra dei giorni,
+allenamenti 4/5, distanza, tempo), «By sport», il conto dei badge e la
+scheda di «Favorites» e «My activities». La scheda «This week» con la
+barra, «By sport» e il conto dei badge **non esistono nell'app** (dati e
+parole nuove): non sono in questa parte.
+
+**La pagina di oggi** (`profile/ProfileHome.tsx`, `main` 69629cb7), tutta
+in colonna: la scheda in cima con «Edit profile»; i totali, la settimana
+col calendario (`WeekStrip`), i record personali, VO₂ max, sonno, bilancio
+calorie, livelli in palestra; chi segue; la scheda di «Favorites» e «My
+activities»; i badge; le uscite di gruppo, i gruppi, l'attrezzatura; la
+galleria (disegni e foto).
+
+**Fatti letti**: `activities/ActivitiesList.tsx` è un pezzo senza
+proprietà, disegnato già oggi dentro lo scorrimento del Profilo
+(`screens/ProfileScreen.tsx`): si può mostrare sotto una voce senza
+toccarlo. Le parole «Activities», «Drawings», «Badges» esistono già nelle
+cinque lingue; **«Week» da sola no** (c'è «This week», troppo lunga per
+un quarto di riga): è una parola nuova, da approvare in cinque colonne.
+
+**Divisione approvata dall'utente** (scelta 6, «Sì, così»): sempre in cima la scheda con «Edit profile» e chi segue; sotto, le
+quattro voci, aperta «Week»:
+
+- **Week**: la pagina di oggi meno quello che prende una voce sua
+  (totali, settimana e calendario, record, VO₂ max, sonno, bilancio,
+  palestra, «Favorites», uscite di gruppo, gruppi, attrezzatura);
+- **Activities**: la lista di «My activities» lì sul posto, al posto
+  della riga che oggi apre la sua pagina;
+- **Drawings**: la galleria, disegni e foto;
+- **Badges**: i badge con come si guadagnano.
+
+Solo sul proprio profilo; quello degli altri resta com'è in questa
+parte. Niente sparisce dall'app: cambia solo dove sta.
+
+**Poi, una alla volta**: la parola «Week» nelle cinque lingue (chiesta
+il 2026-12-23: Week / Settimana / Woche / Semaine / Semana); se il
+profilo degli altri prende lo stesso selettore (proposta: dopo).
+
+**In `main` 20006c46** (PR #2477, spenta, 2026-12-23; CI verde alla
+prima prova, 13 controlli): ramo
+`feat/TASK-666-h-profile-tabs` da `main` 7eafb37d, con `main` 519f6aa9
+unito; commit 2d28c1cf (il file nuovo), b994d885 (ganci e prove),
+d0098412 (le tre condizioni aggiunte dal Coordinatore) e la riga di
+«Week» nei quattro file i18n, blocco «TASK-666 H» dopo `// end of
+TASK-605 A2`; testa c34414f6, otto file. **Testo approvato dall'utente**
+(«Sì, approvo», 2026-12-23): `Week` = Settimana / Woche / Semaine /
+Semana; le altre tre voci c'erano già. Mai provata in locale (carico
+oltre 30 e simulatore acceso): la CI è stata la prima prova. Foto
+preparate (copia accesa a `main` a4a592f9, passi in
+`out/TASK-666/photos/README.md`). Cosa c'è:
+
+- `profile/ProfileTabsLook.tsx` (nuovo): la pista a quattro posti con la
+  pillola gialla (colori del tasto giallo, il bordo scuro la trova nel
+  tono chiaro); la voce aperta tenuta **fuori dalla pagina e per
+  account** (`openProfileTab(voce, account)`, `useProfileTab(account)`,
+  con `User.id`), così resta tornando indietro, un altro account trova
+  la prima voce (e anche il primo quando rientra), e un link può aprire
+  la voce giusta prima di mostrare il Profilo (oggi nessuna notifica
+  porta a una voce: `notifications/openTarget.ts` apre il disegno
+  stesso); `ProfilePane`, che da spenta non c'è (i blocchi stanno sulla
+  pagina come oggi) e da accesa **costruisce i blocchi la prima volta
+  che la loro voce si apre** (una voce mai guardata non chiede niente
+  all'API: all'apertura del Profilo partono meno richieste di oggi) e
+  poi li **nasconde senza toglierli**: tornare su una voce non richiede
+  niente (`ActivitiesList` chiede all'API quando è costruita). Nascosti
+  non occupano spazio, non prendono tocchi e non sono letti da VoiceOver
+  (`display: none`, `pointerEvents: none`, `accessibilityElementsHidden`,
+  `importantForAccessibility`). Nei blocchi sotto le voci non ci sono
+  timer, animazioni continue né richieste a intervalli (cercati
+  `setInterval`, `Animated.loop`, `withRepeat`, `AppState`): un blocco
+  nascosto già aperto rilegge solo se cambiano i suoi dati, come oggi la
+  pagina intera. Con i caratteri grandi (oltre 1,2) le voci stanno
+  due per riga; ogni nome su una riga, si stringe fino al 70 %. Nessuno
+  scorrimento orizzontale: `TabSwipeOwners.test.ts` non è toccato.
+- `profile/ProfileHome.tsx`: +115 −82, di cui **33 righe vere** e il
+  resto solo rientrato (`git diff -w`): due import, chi segue e la pista
+  sotto la scheda in cima, i `ProfilePane` attorno ai blocchi, la riga
+  «My activities» e il `Cascade` di chi segue solo da spenta.
+- `profile/ProfileTabsLook.test.tsx` (nuovo) e, **in più della lista**,
+  `profile/ProfileHomeLook.test.tsx` (la prova della parte E): accesa, la
+  riga «My activities» non è più sulla scheda.
+
+Contrasti in ogni tono e passo (calcolati fuori da jest): i nomi sulla
+pista almeno 5,96:1, il nome sulla pillola 13,5:1, la pillola o il suo
+bordo sulla pista almeno 8,3:1.
+
+Da guardare nelle foto di H: che i blocchi nascosti non lascino spazi
+vuoti (jest non misura il layout); le quattro voci in tedesco e col
+testo più grande; il numero delle attività, che stava nella riga e ora
+non si vede più (la voce «Activities» ha la lista).
+
+**Tecnica** (decisa dall'agente): la pista della tavola in un file nuovo;
+in `profile/ProfileHome.tsx` un gancio per blocco (ogni blocco chiede se
+la sua voce è aperta; da spenta la risposta è sempre sì e la pagina è
+quella di oggi).
+
+**Lista approvata dal Coordinatore** (2026-12-23, spenta; se le risposte
+dell'utente la cambiano va rimandata): nuovi `profile/ProfileTabsLook.tsx`
+e la sua prova; esistenti `profile/ProfileHome.tsx` (libero: nessuna PR
+aperta lo tocca) e, per «Week», una riga nei quattro file i18n in un
+blocco «TASK-666 H» subito dopo `// end of TASK-605 A2` (it/de/fr/es).
+`activities/ActivitiesList.tsx` non si tocca (#2425 di TASK-670 ci
+lavora). Prima le risposte dell'utente, poi il codice. Condizioni:
+
+- spenta, identica a oggi;
+- chi apre un link o una notifica verso i badge o un disegno arriva
+  sulla voce giusta;
+- la voce scelta resta tornando indietro;
+- la lista di «Activities» non ricarica tutto a ogni cambio di voce;
+- i quattro posti leggibili con i caratteri grandi e nel tedesco;
+- `TabSwipeOwners.test.ts` se si aggiunge uno scorrimento orizzontale.
+
+Aggiunte dal Coordinatore con l'approvazione della lista aggiornata (il
+file in più, `profile/ProfileHomeLook.test.tsx`, va bene), da controllare
+prima di «pronta»: le voci nascoste non sono lette da VoiceOver né
+prendono tocchi; una voce nascosta non fa richieste e non tiene
+animazioni in corso; al cambio di account la voce torna alla prima.
+
+**Le foto di H** (2026-12-23, nel turno del giro di G): le quattro voci
+aperte una per una nel tono scuro (`h-dark-week|activities|drawings|
+badges.png`), il tedesco nel tono chiaro su una riga
+(`h-light-de-week.png`), il testo più grande del telefono
+(`accessibility-extra-extra-extra-large`, app riaperta con la misura già
+messa): selettore su due righe, le quattro voci leggibili, il cambio di
+voce funziona, nessun vuoto dai pannelli nascosti
+(`h-light-de-xxxl-*.png`). La voce aperta resta tornando da «Settings».
+Cambiare la misura del testo ad app aperta lascia le caselle della
+misura vecchia finché non la si riapre: è così in tutta l'app, non è di
+H. Mandate all'utente nelle tavole `pairs/8` e `9`.
 
 ### Z — accensione
 
@@ -501,6 +894,8 @@ barra) è riscritto sulle regole nuove.
 
 Vincoli prima di accendere:
 
+- **G1 in `main` prima dell'accensione**: senza, il campo sulla mappa
+  prende il giallo del percorso e un test di 552 fallisce (vedi G);
 - **F2 in `main` prima dell'accensione** (condizione del Coordinatore):
   con la sola F1 le icone delle modalità (sci, allenamento, sport, volo,
   spot, yoga, stretching, golf, partite) resterebbero chiare sulla
@@ -569,6 +964,10 @@ tolgono quando si toglie l'interruttore.
   dopo l'accensione, col suo task (numero dal Coordinatore) e la sua
   parte 0: cosa si condivide (il link al profilo pubblico, una scheda
   immagine), dove sta il tasto, la parola nelle cinque lingue.
+- **Il selettore sul profilo degli altri** (scelta 7 dell'utente,
+  2026-12-23): dopo l'accensione si chiede all'utente se lo vuole e con
+  quali voci (la pagina degli altri non ha gli stessi blocchi); è una
+  parte sua, con la sua lista di file.
 
 ## Esito
 

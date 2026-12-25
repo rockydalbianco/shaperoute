@@ -1,8 +1,8 @@
 # TASK-629 — «Quick add»: calorie senza cibo nel diario di «Nutrition»
 
 **Stato**: Done · 2026-12-23 · #2401 (A, `6b0655e7`) e #2452 (B,
-`a3216331`) in `main`, «Quick add» acceso; restano l'OTA (Coordinatore,
-col sì dell'utente) e la prova sul telefono (qui sotto, «Esito»)
+`a3216331`) in `main`, «Quick add» acceso; pubblicato con l'OTA 49 il
+2026-12-25; resta la prova sul telefono (qui sotto, «Esito»)
 **Fase**: 5 · **Branch**: `docs/TASK-629-close` (spinto senza PR, nel
 lotto del Coordinatore); il codice in `feat/TASK-629-a-quick-add` e
 `feat/TASK-629-b-quick-add-on`
@@ -29,10 +29,11 @@ il ristorante, la cena dagli amici, il piatto che non si pesa.
   etichette di proteine, carboidrati e grassi e i loro campi.
 - Trovato con le foto, in tutta l'app: un bottone spento non sembra
   spento, perché `Tap` copre l'opacità dello stile. Lo fa TASK-675.
+- **OTA 49** (2026-12-25, dal commit `d62ca915`, pubblicato dal
+  Coordinatore): contiene #2401 e #2452, «Quick add» acceso per tutti.
 
 **Resta**
-1. L'OTA, dal Coordinatore, col sì dell'utente.
-2. La prova sul telefono, dopo l'OTA (in italiano):
+1. La prova dell'utente sul telefono, con l'OTA 49 (in italiano):
    - «Alimentazione», un pasto di oggi, «Aggiungi cibo» → «Aggiunta
      rapida» sotto la ricerca; nome «Pizza al ristorante», 850 kcal,
      «Aggiungi»: la riga è il nome con 850 kcal, senza grammi, e il

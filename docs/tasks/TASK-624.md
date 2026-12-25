@@ -1,8 +1,9 @@
 # TASK-624 — Le misure del corpo accanto al peso
 
-**Stato**: In corso — parte 0 chiusa il 2026-12-18; A in `main` (#2369,
-499ca509); B pronta (#2374), spenta. Prossimo: C (privacy, foto dal
-simulatore approvate dall'utente, accensione col suo sì).
+**Stato**: Done (2026-12-23) — A (#2369), B (#2374), privacy (#2413, sito
+online il 2026-12-22) e C (#2474, 034c0069) in `main`, misure accese. Uscito
+con l'OTA 49 (2026-12-25, d62ca915); provato dall'utente sul telefono il
+2026-12-25 («Tutto ok»).
 **Origine**: studio del 2026-12-18 (Pompo, `scan-2026-12-18/PROPOSTE.md`,
 voce 4), «Sì, tutte e 5» dell'utente.
 **Filone**: Allenamento / Alimentazione.
@@ -120,17 +121,36 @@ la sola aggiunta in grassetto.)
 `body/lengthUnits*.ts`, `account/phoneOwners.ts` (+ test),
 `nutrition/Measurement*.tsx`, `nutrition/measureText.ts`,
 `nutrition/weightParts.tsx`, `nutrition/WeightPage.tsx` (+ test),
-`i18n/{it,de,fr,es}.ts` (turno), `about/content/*.ts` (turno privacy),
+`i18n/{it,de,fr,es}.ts` (turno), `about/content/*.ts`,
+`about/AboutPage.test.tsx`, `about/documents.test.ts`, `site/privacy/**`,
+`site/tests/privacy.test.mjs` (turno privacy, #2413),
 `docs/tasks/TASK-624.md`.
 
-## Dove si riparte
+## Esito
 
-A in `main` (#2369, 499ca509, 2026-12-21). B = #2374, pronta il
-2026-12-22, spenta (`MEASUREMENTS_ON = false`). Prossimo è C, e **non si
-accende senza le foto**: chi riprende chiede al Coordinatore il turno
-privacy (le tre frasi approvate qui sopra) e il turno simulatore; fa le
-foto della sezione «Measurements» nella pagina del peso, del modulo «Add
-measurements» e della pagina di una misura col grafico (anche in
-italiano e con le miglia); le mostra all'utente e solo col suo sì alle
-schermate porta `MEASUREMENTS_ON` a `true`, in una PR a parte. Poi l'OTA
-del Coordinatore e la prova sul telefono.
+- **A** — i dati, spenta: #2369, in `main` 499ca509 (2026-12-21).
+- **B** — le schermate nella pagina del peso, spente: #2374, in `main`
+  99bb5b2b (2026-12-22), dopo otto unioni con `main` per i blocchi di testi
+  degli altri task in fondo alle tabelle.
+- **Privacy** — le tre frasi approvate nelle cinque lingue, data
+  22 dicembre 2026: #2413, in `main` b02ede0b; il sito copiato dal
+  Coordinatore col sì dell'utente il 2026-12-22.
+- **Foto** — turno simulatore del 2026-12-23 (iPhone 17, Expo Go, una
+  copia di `main` con l'interruttore acceso solo lì, misure di prova):
+  dieci foto in `out/TASK-624/shots` (vuoto, sezione, aggiunta, grafico
+  della vita; chiaro, scuro e in pollici), viste dall'utente: «Sì, accendi».
+- **C** — `MEASUREMENTS_ON = true`: #2474, in `main` 034c0069 (2026-12-23).
+- **OTA 49** — pubblicato dal Coordinatore il 2026-12-25 (d62ca915): misure
+  accese per tutti.
+
+**Prova dell'utente sul telefono** (OTA 49), fatta il 2026-12-25 coi passi qui
+sotto: «Tutto ok».
+1. «Nutrition» → la pagina del peso: sotto le pesate c'è «Misure» con
+   «Ancora nessuna misura» e «Aggiungi misure».
+2. «Aggiungi misure»: scrivere solo la vita (per esempio 85) e «Salva»; la
+   riga della vita mostra 85 cm, le altre non compaiono.
+3. Aprire «Vita»: il numero grande, «Dalla tua prima misura, …», la lista
+   con la misura; toccarla, cambiarla, poi cancellarla.
+4. Con le miglia in «Impostazioni» la stessa misura è in pollici.
+
+TASK-674 (le misure una volta al mese) parte da qui, in una sessione nuova.

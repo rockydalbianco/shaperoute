@@ -765,6 +765,7 @@ lasciando le righe d'indice.
 - ADR-0492 — Pilates come sport a sé (TASK-676): tappetino, anello, palla, elastico e reformer; 27 esercizi e 10 sessioni definiti nell'app; una sessione è una sessione di stretching con attività `pilates` (stessa tabella ed endpoint, solo i vincoli da allargare); ripetizioni al ritmo della figura; figure a tinte piatte con la schiena in più tratti, in sole viste, da provare per prima · 2026-12-23 · Accettata
 - ADR-0497 — I segnaposti in canoa e paddle (TASK-687): solo sul telefono, per account, mai nel server, nel post o nel GPX; un livello e un tocco lungo nella mappa comune, accesi solo con `paddling`; niente avvisi di pericolo · 2026-12-23 · Attiva
 - ADR-0498 — Uscite in canoa e paddle più belle (TASK-688): cinque parti in ordine scelto dall'utente; A mostra la partenza anche seguendo una forma, una targhetta con freccia e distanza in linea d'aria, solo con `paddling`; «partenza» e non «riva», nessuna linea sulla mappa, nessuna promessa di sicurezza · 2026-12-25 · Attiva
+- ADR-0501 — La pesca sportiva (TASK-693): uscita, traccia, catture, posti e foto solo sul telefono, per account; nel post le foto scelte, il pesce e il nome del lago, mai il punto né la mappa; niente link dal vivo, GPX o Strava; segnaposti di TASK-687 · 2026-12-25 · Attiva
 
 ## Voci nuove
 
@@ -16284,3 +16285,30 @@ nell'uscita libera (`StartPointer`), non quando si segue una forma.
 
 **Conseguenze**: A è solo JS, senza server, migrazione, nativo né privacy.
 C chiede i contorni dei laghi, che l'app non ha: `lakes.json` ha solo punti.
+
+## ADR-0501 — La pesca sportiva: tutto sul telefono, nel post solo il lago
+
+**Stato**: Attiva · 2026-12-25 · TASK-693. Numero dal Coordinatore. Cosa fa,
+la traccia solo sul telefono, il nome del lago nel post, 3 foto, 1000
+catture, bozzetto e testi sono **dell'utente**; il resto è **deciso
+dall'agente su delega dell'utente**.
+
+**Contesto**: chi pesca vuole ritrovare i suoi posti e tenerli segreti. Oggi
+il post di uno sport col GPS mostra la sua mappa.
+
+**Decisione**:
+- **Uscita, traccia, catture, posti e foto non pubblicate solo sul
+  telefono**, in file per account. Al server va solo il post.
+- **Il post** ha le foto scelte, senza EXIF, il pesce e il nome del lago come
+  testo: mai coordinate, mappa o replay.
+- **Niente link dal vivo, mappa Live, GPX o Strava** per la pesca; quindi
+  nemmeno il check-in di sicurezza, che oggi vuole un link dal vivo.
+- **Un modulo solo di segnaposti** con TASK-687 (ADR-0497); i dati del pesce
+  stanno in `fishing/`, legati all'id del segno.
+- **Solo un registro**: niente misure minime, periodi o licenze, perché
+  cambiano da zona a zona.
+
+**Conseguenze**: cambiando telefono senza una sua copia, o togliendo l'app,
+uscite e posti si perdono: l'app lo dice prima della prima cattura. Se lo
+sport nuovo chiede comunque contratto, API e migrazione si verifica
+all'inizio della parte A.

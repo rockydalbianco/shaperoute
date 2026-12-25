@@ -367,6 +367,10 @@ all'inverno: 415 B2, C, D lo scialpinismo (la prova sulla neve è in
   chiusa il 2026-12-25: ordine A–E, bozzetto e testi di A («Torna a riva»)
   approvati. Prossimo: A, solo JS e spenta, dopo TASK-687, al via del
   Coordinatore. File: — · `tasks/TASK-688.md`
+- **TASK-693 — Pesca sportiva: uscita, catture e posti segreti** ·
+  ADR-0501; parte 0 chiusa il 2026-12-25: scelte, bozzetto e testi
+  approvati. Prossimo: A, spenta, dopo TASK-687 e la build 1.3.0, al via
+  del Coordinatore. File: — · `tasks/TASK-693.md`
 
 ## Bloccato
 

@@ -1,11 +1,12 @@
 # TASK-693 — Pesca sportiva: l'uscita, le catture e i posti segreti
 
-**Stato**: Parte 0 aperta (2026-12-23): prima versione approvata, mancano
-i testi
+**Stato**: Parte 0 chiusa il 2026-12-25 (scelte, bozzetto, testi e nomi dei
+pesci approvati); A aspetta il via del Coordinatore
 **Fase**: 0 documenti · A sport e catture (spento) · B foto e «I miei posti»
 · C post nel Feed · D foto delle schermate, sì dell'utente, accensione
 **Branch**: documenti su `docs/TASK-693-part-0` · ADR-0501 · il codice
 parte quando lo dice il Coordinatore, dopo la base di TASK-687
+e la build 1.3.0
 
 ## Obiettivo
 
@@ -27,7 +28,7 @@ caccia». Proposta fatta in chat; risposta: «Sì, preparalo».
 | D2 | Bottone «Catch»: un tocco e il posto resta segnato sulla mappa |
 | D3 | Scheda del pesce: foto, specie, lunghezza, peso, esca, tenuto o rilasciato. Si completa anche dopo |
 | D4 | «I miei posti»: sulla mappa delle uscite dopo, anche senza rete |
-| D5 | I posti li vede solo chi li ha segnati. Nel Feed escono la foto e il pesce, mai il punto né la mappa |
+| D5 | I posti li vede solo chi li ha segnati. Nel Feed escono la foto, il pesce e il nome del lago (Q4), mai il punto né la mappa |
 | D6 | Niente misure minime né periodi di divieto; l'app dice che non sostituisce il libretto |
 
 ## Cosa c'è oggi (letto su `origin/main`, 2026-12-23)
@@ -46,7 +47,7 @@ caccia». Proposta fatta in chat; risposta: «Sì, preparalo».
 - **File sul telefono**: `storage/keptList.ts` per la lista,
   `account/phoneOwners.ts` per i file di un account.
 
-## Proposte dell'agente, da confermare nella parte 0
+## Scelte dell'agente su delega
 
 - Catture, posti e foto non pubblicate restano sul telefono. Conseguenza da
   dire all'utente: senza una copia del telefono, cambiandolo si perdono.
@@ -101,9 +102,9 @@ per dopo, sarebbe solo una data scritta dall'utente.
 
 **5. Registro degli sport** (TASK-376, `COME-AGGIUNGERE.md`): file
 condivisi in «File toccati». Icona a linea nuova nello stile delle altre;
-tinta della famiglia «acqua», da confermare col bozzetto.
+tinta della famiglia «acqua», da far vedere all'utente con le foto (D).
 
-## Da chiedere all'utente (una alla volta, con una proposta)
+## Le domande e le risposte dell'utente
 
 | # | Domanda | Proposta | Risposta |
 |---|---|---|---|
@@ -113,7 +114,7 @@ tinta della famiglia «acqua», da confermare col bozzetto.
 | Q4 | Nel post si legge il nome del lago? | No; chi vuole lo scrive nel testo | **«No, mostralo»** (2026-12-25): il post dice il nome del lago. Punto e mappa restano fuori (D5) |
 | Q7 | Quante catture al massimo (si chiede prima del bozzetto) | 1000, contate a parte dai 200 segni della canoa; al limite l'app lo dice e non toglie niente da sola | **«Sì, 1000»** (2026-12-25) |
 | Q5 | Il bozzetto | Sette schermate: https://claude.ai/artifact/JAh3HXsB9gvAVKBX81p14z (sorgenti in `out/TASK-693/canvas/` del checkout principale): uscita con «Cattura», avviso della prima volta, dopo il tocco, scheda, «I miei posti», cosa vedono gli altri, post. Testi provvisori fino a Q6 | **«Sì, mi piace»** (2026-12-25) |
-| Q6 | I testi nelle cinque lingue, compresa la frase sul libretto | In chiaro in chat, dopo il bozzetto | — |
+| Q6 | I testi nelle cinque lingue, compresa la frase sul libretto | In chiaro in chat, dopo il bozzetto; poi i nomi dei 15 pesci | **«Sì, approvo»** due volte (2026-12-25) |
 
 ## Testi (approvati dall'utente il 2026-12-25: «Sì, approvo»)
 
@@ -152,7 +153,7 @@ Già nell'app, riusati: «Undo», «Done», «Delete», «Save», «Cancel»,
 «Only you see this». «Fish length» e non «Length»: nell'app «Length» è già
 «Durata».
 
-### I nomi dei pesci (proposti il 2026-12-25, in attesa dell'utente)
+### I nomi dei pesci (approvati dall'utente il 2026-12-25)
 
 | Specie | en | it | de | fr | es |
 |---|---|---|---|---|---|
@@ -177,7 +178,7 @@ Controllati sul web i dubbi: «Gardí» (lista del MITECO spagnolo), «Cacho»
 pesce gatto), «Truite marbrée» (GBIF). Senza una fonte trovata:
 «Marmorataforelle», «Trucha marmorata», «Salvelino», «Corégono».
 
-## Cosa fare (da fissare dopo Q1–Q6)
+## Cosa fare
 
 - **A**: lo sport nei registri, spento; `fishing/catches.ts` (funzioni
   pure) e `fishing/catchStore.ts`; il bottone «Catch». Si
@@ -185,7 +186,8 @@ pesce gatto), «Truite marbrée» (GBIF). Senza una fonte trovata:
   della migrazione si chiede solo allora.
 - **B**: la scheda del pesce con le foto; «I miei posti» sulla mappa e in
   una lista.
-- **C**: il post nel Feed, con foto e pesce.
+- **C**: «Cosa vedono gli altri» e il post nel Feed: foto scelte, pesce,
+  nome del lago.
 - **D**: foto nel simulatore al turno del Coordinatore → sì dell'utente →
   accensione.
 
@@ -198,12 +200,17 @@ pesce gatto), «Truite marbrée» (GBIF). Senza una fonte trovata:
 - [ ] I posti compaiono nelle uscite dopo, solo per lo stesso account.
 - [ ] Nessuna coordinata di uscita o cattura in post, GPX, Strava, link dal
       vivo, mappa Live, replay; le foto escono senza EXIF.
+- [ ] Il post dice il nome del lago; senza un nome non dice niente.
+- [ ] Prima di pubblicare si vedono le foto scelte e cosa resta privato.
+- [ ] Al massimo 3 foto per pesce e 1000 catture; al limite niente sparisce
+      da solo.
 - [ ] La frase sul libretto si vede prima della prima cattura.
 - [ ] Con l'interruttore spento l'app è come prima.
 
 ## File toccati
 
-Parte 0: `docs/tasks/TASK-693.md`. Per il codice, previsti e da ricontrollare
+Parte 0: `docs/tasks/TASK-693.md` e le voci in `STATUS.md`, `INDEX.md`,
+`DECISIONS.md`. Per il codice, previsti e da ricontrollare
 su `main` prima di partire; la lista definitiva va al Coordinatore.
 
 ```

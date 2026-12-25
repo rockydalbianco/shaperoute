@@ -1,4 +1,8 @@
+/// <reference types="node" />
+
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { existsSync } from "fs";
+import { join } from "path";
 import { AccessibilityInfo, StyleSheet } from "react-native";
 
 import { setCurrentOwner } from "../account/currentOwner";
@@ -162,6 +166,17 @@ describe("the first catch", () => {
     await pass(1000);
     expect(catchesNow()).toHaveLength(1);
   });
+});
+
+it("has the fish on it, a file at three densities", async () => {
+  await render(<CatchButton fix={HERE} />);
+  const sign = require("../../assets/ui/sports/fish.png");
+  const images = JSON.stringify(screen.toJSON());
+  expect(images).toContain(JSON.stringify(sign));
+  for (const density of ["", "@2x", "@3x"]) {
+    const file = join(__dirname, `../../assets/ui/sports/fish${density}.png`);
+    expect(existsSync(file)).toBe(true);
+  }
 });
 
 describe("a tap", () => {

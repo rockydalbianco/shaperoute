@@ -18,8 +18,8 @@ import type { CatchPlace } from "./catches";
 import { addCatch, catchesNow, removeCatch } from "./catchStore";
 import { FirstCatchSheet } from "./FirstCatchSheet";
 
-/** The app has no fish and no hook: a mark on the map, what a tap leaves. */
-const PIN = require("../../assets/ui/icons/map-pin.png");
+/** Drawn for MuW on Lucide's grid, as the other signs of `sports/`. */
+const FISH_SIGN = require("../../assets/ui/sports/fish.png");
 
 /** A second tap this soon is the same catch, tapped twice, in ms. */
 export const DOUBLE_TAP_MS = 1000;
@@ -207,7 +207,7 @@ export function CatchButton({ fix }: Props) {
           )}
         </View>
       )}
-      <MarkButton label={t("Catch")} icon={PIN} onPress={tap} testID="catch" />
+      <MarkButton label={t("Catch")} icon={FISH_SIGN} onPress={tap} testID="catch" />
       <FirstCatchSheet
         visible={asking}
         onAccept={accept}

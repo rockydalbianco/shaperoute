@@ -905,7 +905,7 @@ paragoni (scelta 8).
 | 172 | Lungs, brain and nervous system are completing their development. | Polmoni, cervello e sistema nervoso stanno completando lo sviluppo. | Lunge, Gehirn und Nervensystem schließen ihre Entwicklung ab. | Les poumons, le cerveau et le système nerveux achèvent leur développement. | Los pulmones, el cerebro y el sistema nervioso están terminando su desarrollo. |
 | 173 | Fat keeps building up under the skin, to keep warm after birth. | Il grasso continua ad accumularsi sotto la pelle, per tenere caldo dopo la nascita. | Unter der Haut lagert sich weiter Fett an, das nach der Geburt warm hält. | La graisse continue de s'accumuler sous la peau, pour tenir chaud après la naissance. | La grasa sigue acumulándose bajo la piel, para mantener el calor después del nacimiento. |
 
-### Righe di privacy (in attesa di approvazione)
+### Righe di privacy (approvate dall'utente il 2026-12-25, «Sì, approvo»)
 
 Una sezione nuova «My pregnancy» nell'informativa
 (`apps/mobile/src/about/content/{en,it,de,fr,es}.ts`), dopo quella di

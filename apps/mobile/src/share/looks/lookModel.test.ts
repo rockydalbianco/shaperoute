@@ -59,6 +59,7 @@ test("a Story is 9:16 and a post 4:5", () => {
 function numbersEnd(look: ShareLook, width: number, top: number): number {
   switch (look) {
     case "night":
+    case "yellow":
       return top + (LOOK_SIZE.label + LOOK_SIZE.value) * LOOK_LINE * width;
     case "photo":
       return top + LOOK_SIZE.distance * 1.05 * width;
@@ -76,7 +77,7 @@ test.each(EACH)("%s as a %s: every part in its own place", (look, format) => {
     // Two lines of title end over the drawing; the photo has none.
     const wordsEnd =
       look === "photo" ? headEnd : frame.titleTop + 2 * titleSize * LOOK_LINE * width;
-    if (look === "night") {
+    if (look === "night" || look === "yellow") {
       expect(headEnd).toBeLessThanOrEqual(frame.titleTop + 1);
     }
     expect(wordsEnd).toBeLessThanOrEqual(drawing.top + 1);
@@ -113,11 +114,13 @@ test.each(EACH)("%s as a %s: the veils cover the words, whole", (look, format) =
 
 test.each(SHARE_LOOKS)("%s: words and line read on whatever is under", (look) => {
   const { ground, ink, muted, line, edge, veil } = LOOK_COLOURS[look];
+  // The yellow has nothing under it, so no veil: its words are on the ground.
+  const under = look === "yellow" ? 1 : veil;
   // The worst a map or a photo can be: as light or as dark as the words.
   const worst = tintOver(
     ground,
     contrastOf(ink, "#000000") > 10 ? "#FFFFFF" : "#000000",
-    veil,
+    under,
   );
   // The mark, «@name», the title and the distance are large words.
   expect(contrastOf(ink, worst)).toBeGreaterThanOrEqual(4.5);

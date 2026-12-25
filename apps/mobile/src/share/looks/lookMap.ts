@@ -27,7 +27,8 @@ export type LookMapShot = {
   padding: { top: number; bottom: number; left: number; right: number };
 };
 
-/** The colours of a look's map; null for the photo, which has none. */
+/** The colours of a look's map; null for the photo and
+ * the yellow, which have none. */
 export function lookPalette(look: ShareLook): Palette | null {
   switch (look) {
     case "night":
@@ -35,6 +36,7 @@ export function lookPalette(look: ShareLook): Palette | null {
     case "print":
       return DAY;
     case "photo":
+    case "yellow":
       return null;
   }
 }

@@ -4,7 +4,9 @@ the thanks at the end, and the 7 days a cheer is kept."""
 
 from __future__ import annotations
 
+import threading
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from typing import Any
 from uuid import UUID, uuid4
@@ -40,7 +42,9 @@ from test_live_map import (
     put,
 )
 from test_push import Clock, FakeExpo, push_on, put_token
+from test_strava import WAIT_S, until, waiting_for_a_lock
 
+from shaperoute_api import live_cheers
 from shaperoute_api.access import RateLimiter
 from shaperoute_api.db import Database
 from shaperoute_api.expo_push import Expo
@@ -450,6 +454,102 @@ def test_one_cheer_that_waited_is_told_as_one(
     wall.t += 20 * SECOND
     task()
     assert texts(expo) == ["third_runner cheers you on: 🔥"]
+
+
+def two_cheers(
+    app: TestClient,
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+) -> tuple[Headers, Headers]:
+    """Ada, out with a phone: Bob cheered and it rang at once, Eve cheered
+    ten seconds later and waits for the end of the 30. And Dan, who has not
+    cheered yet."""
+    ada, bob, eve, dan = signed_up(app), other(app), third(app), fourth(app)
+    out(app, wall, ada, "everyone")
+    phone(app, ada, PHONE)
+    assert cheer(app, bob, ada).status_code == 201
+    wall.t += 10 * SECOND
+    assert cheer(app, eve, ada).status_code == 201
+    expo.sent.clear()
+    return ada, dan
+
+
+def test_a_cheer_that_comes_while_the_summed_alert_is_late_joins_it(
+    client: TestClient,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+    waiting: Waiting,
+) -> None:
+    ada, dan = two_cheers(client, wall, expo)
+    # The 30 seconds are over, and the alert due at their end has not left
+    # yet. Dan's rang alone, and the sum right after it: two in a row.
+    wall.t += 25 * SECOND
+    assert cheer(client, dan, ada, "fire").status_code == 201
+    assert expo.sent == []
+    ((_, task),) = waiting
+    task()
+    assert texts(expo) == ["fourth_runner and 1 other cheer you on"]
+    task()
+    assert len(expo.sent) == 1
+
+
+def test_a_summed_alert_too_near_the_last_one_waits_again(
+    client: TestClient,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+    waiting: Waiting,
+) -> None:
+    ada, dan = two_cheers(client, wall, expo)
+    ((_, task),) = waiting
+    wall.t += 20 * SECOND
+    task()
+    assert texts(expo) == ["third_runner cheers you on: Bravo!"]
+    wall.t += 5 * SECOND
+    assert cheer(client, dan, ada, "fire").status_code == 201
+    # Another process of the API (a deploy) has a timer of its own, and it
+    # ends now: five seconds after the last alert.
+    task()
+    assert len(expo.sent) == 1
+    assert [delay for delay, _ in waiting] == [20.0, 25.0, 25.0]
+    wall.t += 25 * SECOND
+    for _, again in waiting[1:]:
+        again()
+    assert texts(expo)[1:] == ["fourth_runner cheers you on: 🔥"]
+
+
+def test_a_cheer_being_written_is_in_the_sum(
+    client: TestClient,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    database: Database,  # noqa: F811
+    expo: FakeExpo,
+    waiting: Waiting,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The summed alert and a cheer at the same moment: the sum waits until
+    the cheer is written, and tells of it too."""
+    ada, dan = two_cheers(client, wall, expo)
+    ((_, task),) = waiting
+    wall.t += 20 * SECOND
+    muted, writing = live_cheers._muted, threading.Event()
+
+    def held(*args: Any) -> bool:
+        if not writing.is_set():
+            writing.set()
+            until(lambda: waiting_for_a_lock(database))
+        return muted(*args)
+
+    monkeypatch.setattr(live_cheers, "_muted", held)
+    with ThreadPoolExecutor(2) as pool:
+        late = pool.submit(cheer, client, dan, ada, "fire")
+        assert writing.wait(WAIT_S)
+        summed = pool.submit(task)
+        assert late.result(WAIT_S).status_code == 201
+        summed.result(WAIT_S)
+    assert texts(expo) == ["fourth_runner and 1 other cheer you on"]
+    # Dan's request left a timer of its own: nothing more to tell.
+    for _, again in waiting[1:]:
+        again()
+    assert len(expo.sent) == 1
 
 
 # --- Muted ---

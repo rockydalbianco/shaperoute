@@ -1,6 +1,6 @@
 import type { GymSession, GymSet } from "@shaperoute/shared-types";
 
-import { versusLast } from "./versusLast";
+import { pastOf, versusLast } from "./versusLast";
 import type { Workout } from "./workout";
 
 // TASK-664: the workout just ended against the last one of the same plan.
@@ -93,6 +93,60 @@ test("another day of the same program is not the last time", () => {
   expect(
     versusLast(workout(PUSH, 50), [session(1, legs), session(4, PUSH)], "km"),
   ).toBe("vs last Push: 10 min faster");
+});
+
+test("nor is one with just half of the exercises, as two days can have", () => {
+  // The two days of the guided plan for strength without equipment.
+  const body = (exercise: string) =>
+    set(exercise, 0, { kind: "bodyweight", load_kg: undefined });
+  const both = [body("push_up"), body("bodyweight_squat"), body("plank")];
+  const dayA = [...both, body("pull_up")];
+  const dayB = [...both, body("lunge"), body("dip")];
+  expect(versusLast(workout(dayB, 50), [session(2, dayA)], "km")).toBeNull();
+  expect(
+    versusLast(workout(dayB, 50), [session(2, dayA), session(5, dayB)], "km"),
+  ).toBe("vs last Push: 10 min faster");
+});
+
+test("the minutes are those between the two times, rounded once", () => {
+  const seconds = (now: number, before: number) =>
+    versusLast(
+      workout(PUSH, now / 60),
+      [session(2, PUSH, { duration_s: before })],
+      "km",
+    );
+  // 45:31 before and 45:29 now; then 3:58 less, and 29 seconds more.
+  expect(seconds(2729, 2731)).toBeNull();
+  expect(seconds(3391, 3629)).toBe("vs last Push: 4 min faster");
+  expect(seconds(3571, 3542)).toBeNull();
+});
+
+test("one still on the phone counts as the API will give it", () => {
+  const started = START - 2 * DAY;
+  const past = pastOf({
+    key: "w",
+    request: {
+      started_at: new Date(started).toISOString(),
+      ended_at: new Date(started + 75 * MIN).toISOString(),
+      pauses: [
+        { from_s: 600, to_s: 900 },
+        { from_s: 1200, to_s: 1500.5 },
+      ],
+      sets: PUSH,
+      plan: "p",
+    },
+  });
+  expect(past).toEqual({
+    id: "w",
+    started_at: new Date(started).toISOString(),
+    duration_s: 75 * 60 - 600.5,
+    sets: PUSH,
+    plan: "p",
+  });
+  const older = session(9, [set("bench_press", 90), set("overhead_press", 40)]);
+  expect(versusLast(workout(PUSH, 60), [older, past], "km")).toBe(
+    "vs last Push: 5 min faster",
+  );
 });
 
 test("a free workout, no last time, or only this very one: nothing", () => {

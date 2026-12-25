@@ -15,11 +15,18 @@ import { keptHistories } from "./gymHistoryCache";
 import { gymToSend, keepGymWaiting } from "./gymOutbox";
 import { useGymOutbox } from "./useGymOutbox";
 
-// The switch of «Recent» (TASK-653): on in the testers' preview only.
+// The switches of «Recent» (TASK-653) and of «New best» (TASK-664): on in the
+// testers' preview only.
 let mockRecent = false;
+let mockNewBest = false;
 jest.mock("./recentExercisesOn", () => ({
   get RECENT_EXERCISES_ON() {
     return mockRecent;
+  },
+}));
+jest.mock("./newBestOn", () => ({
+  get NEW_BEST_ON() {
+    return mockNewBest;
   },
 }));
 
@@ -120,6 +127,7 @@ function scriptedApi(answers: Record<string, "ok" | 500 | "offline">, taken: unk
 
 beforeEach(() => {
   mockRecent = false;
+  mockNewBest = false;
   files.clear();
   refresh.mockClear();
 });
@@ -219,22 +227,28 @@ test("a workout whose exercises cannot be hidden waits, and the next goes", asyn
   ]);
 });
 
-// «Recent» of «+ Exercise» counts a workout still on the phone; once the API
-// has it, it is in the histories kept (TASK-653).
+// «Recent» of «+ Exercise» (TASK-653) and «New best» (TASK-664) count a
+// workout still on the phone; once the API has it, it is in the histories
+// kept, whichever of the two is on.
 
-test.each<[boolean, number]>([
-  [true, 3],
-  [false, 0],
-])("a workout sent is in the histories kept, with «Recent» %s", async (on, kept) => {
-  mockRecent = on;
-  waitingWorkouts(["a", "b"]);
-  const api = scriptedApi({ "/me/gym-sessions/b": "offline" }, TAKEN);
-  await renderHook(() => useGymOutbox(api.fetchFn), { wrapper });
-  await waitFor(() => expect(gymToSend(OWNER).map(({ key }) => key)).toEqual(["b"]));
-  const histories = keptHistories(OWNER);
-  // The bench, the squat and the plank of the workout by hand.
-  expect(histories).toHaveLength(kept);
-  expect(
-    histories.every(({ workouts }) => workouts.map(({ id }) => id).join() === "a"),
-  ).toBe(true);
-});
+test.each<[string, boolean, boolean, number]>([
+  ["«Recent»", true, false, 3],
+  ["«New best»", false, true, 3],
+  ["neither", false, false, 0],
+])(
+  "a workout sent is in the histories kept, with %s",
+  async (_on, recent, best, kept) => {
+    mockRecent = recent;
+    mockNewBest = best;
+    waitingWorkouts(["a", "b"]);
+    const api = scriptedApi({ "/me/gym-sessions/b": "offline" }, TAKEN);
+    await renderHook(() => useGymOutbox(api.fetchFn), { wrapper });
+    await waitFor(() => expect(gymToSend(OWNER).map(({ key }) => key)).toEqual(["b"]));
+    const histories = keptHistories(OWNER);
+    // The bench, the squat and the plank of the workout by hand.
+    expect(histories).toHaveLength(kept);
+    expect(
+      histories.every(({ workouts }) => workouts.map(({ id }) => id).join() === "a"),
+    ).toBe(true);
+  },
+);

@@ -20,6 +20,7 @@ import {
 } from "./gymOutbox";
 import { keepWorkout } from "./gymHistoryCache";
 import { type GymPost, postPhotos } from "./GymPostForm";
+import { NEW_BEST_ON } from "./newBestOn";
 import { RECENT_EXERCISES_ON } from "./recentExercisesOn";
 import { sessionRequest, type Workout } from "./workout";
 
@@ -94,8 +95,9 @@ export function useGymOutbox(fetchFn?: typeof fetch): {
           },
           {
             sent: (waiting) => {
-              if (RECENT_EXERCISES_ON) {
-                // It leaves the phone's file: «Recent» still knows it.
+              if (RECENT_EXERCISES_ON || NEW_BEST_ON) {
+                // It leaves the phone's file: «Recent» still knows it, and so
+                // does «New best» in a gym without a network.
                 keepWorkout(who, waiting);
               }
               if (waiting.drawing !== undefined) {

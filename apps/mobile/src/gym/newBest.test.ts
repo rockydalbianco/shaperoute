@@ -111,6 +111,37 @@ test("a warm-up set is no record, nor is the first time, nor a history unknown",
   expect(lines([], BENCH)).toEqual([]);
 });
 
+test("on a machine whose weight helps, more of it is no record", () => {
+  // 45 kg of help after 35: an easier day.
+  for (const exercise of ["assisted_pull_up", "assisted_dip"]) {
+    const before = history("load", { heaviest_kg: 35, best_estimate_kg: 44.33 }, [
+      set({ exercise, load_kg: 35, reps: 8 }),
+    ]);
+    expect(lines([set({ exercise, load_kg: 45, reps: 8 })], before)).toEqual([]);
+    expect(lines([set({ exercise, load_kg: 35, reps: 12 })], before)).toEqual([]);
+  }
+});
+
+test("the same set again is not a better max, with the API's rounding", () => {
+  /** The bench once at `load_kg`, its max kept to two decimals. */
+  const once = (load_kg: number, reps: number, best: number) => {
+    const one = bench(load_kg, reps);
+    const value = { heaviest_kg: load_kg, best_estimate_kg: best };
+    const before = history("load", value, [one]);
+    return {
+      ...before,
+      records: before.records.map((record) => ({ ...record, set: one })),
+    };
+  };
+  // 160 lb × 8: 91.922 kg, kept as 91.92; to a tenth of a pound they differ.
+  expect(lines([bench(72.57, 8)], once(72.57, 8, 91.92), "mi")).toEqual([]);
+  // 13.75 kg comes back from its box as 13.8, and both are read «13.8 kg».
+  expect(lines([bench(13.8, 10)], once(13.75, 10, 18.33))).toEqual([]);
+  expect(lines([bench(13.8, 11)], once(13.75, 10, 18.33))).toEqual([
+    "Bench press: Estimated max 18.9 kg",
+  ]);
+});
+
 test("not what reads the same as before", () => {
   expect(lines([bench(60.01, 8)], history("load", { heaviest_kg: 60 }))).toEqual([]);
   const timed = history("timed", { longest_s: 60 });

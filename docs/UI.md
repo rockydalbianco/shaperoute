@@ -4310,7 +4310,8 @@ cui tiene i numeri.
   la schermata dal vivo, col nome di chi la fa letto dalla programmata.
 - **La mappa Live** (TASK-592 parte D, ADR-0456; scelte 1, 2, 4, 6, 7 e
   14, testi e aspetto approvati l'8-12-2026). Tutto dietro `LIVE_MAP_ON`
-  (spento): da spento non c'è né la riga, né l'impostazione, né una
+  (acceso solo nell'app di prova, per la prova dell'utente sul telefono):
+  da spento non c'è né la riga, né l'impostazione, né una
   richiesta. Prima di «Plan a live», la riga «Map ›» in una card sua, col
   quadratino azzurro e dentro un punto nel suo anello (per VoiceOver «Live
   map»). Apre la mappa a tutto schermo sopra l'app (`liveMap/LiveMapScreen`):
@@ -4329,8 +4330,22 @@ cui tiene i numeri.
   c'è nessuno; «No connection. Try again when you are online.» senza
   rete; niente prima della prima risposta) e il pulsante col segno della
   mappa, che apre «Who can see me on the Live map» in un pannello in
-  basso. Un tocco su una persona apre la sua **card di vetro**: foto,
-  nome, lo sport col pallino del suo colore («· Paused» in pausa),
+  basso. Con qualcuno fuori la capsula ha una freccetta e si tocca: apre in
+  basso l'**elenco di chi è sulla mappa** (scelta 29, del 25-12-2026), che
+  scorre e prende al più metà schermo. Sono le persone dei punti, prima chi
+  si segue, e chi esce dalla mappa esce anche dall'elenco aperto: foto, nome
+  e sport col pallino del suo colore; per chi si segue anche distanza e
+  tempo, o «Paused» e la distanza; per gli altri «Approximate position», mai
+  un numero né la pausa. È la stessa regola della card, scritta in un posto
+  solo (`shownOf` in `LiveMapCard`). Per VoiceOver e TalkBack la mappa è un
+  elemento solo: l'elenco è la loro strada per arrivare a ognuno, e sentono
+  quello che la riga mostra. Un tocco su una riga apre la card di quella
+  persona, e la mappa si sposta, senza cambiare zoom, per farla vedere sopra
+  la card; un altro tocco sulla capsula, o uno sulla mappa, chiude l'elenco.
+  Elenco, card e «Who can see me on the Live map» stanno aperti uno alla
+  volta.
+  Un tocco su una persona apre la sua **card di vetro**: foto, nome, lo
+  sport col pallino del suo colore («· Paused» in pausa),
   «Distance» e «Time» in due riquadri coi numeri grandi; chi si segue ha
   «Watch live» (apre la schermata dal vivo sopra la mappa), «Message» e
   «Profile»; gli altri «Approximate position» e «Profile» soltanto; la
@@ -4349,9 +4364,11 @@ cui tiene i numeri.
   older» (lo tiene l'API). Con «Followers» o «Everyone», alla fine del
   conto alla rovescia di un'attività l'app apre da sola una live senza
   link per chi segue e la mette sulla mappa; se la mappa non la prende, la
-  chiude subito. Una live già aperta (il volo con «Share live at start»)
-  va sulla mappa così com'è, col suo link, e non viene mai chiusa da qui
-  (scelta 14). Il tifo, la campanella e «Invite» arrivano con la parte E.
+  chiude subito (se intanto ne è stato preso il link resta accesa, ma esce
+  dal Feed di chi segue). Una live già aperta (il volo con «Share live at
+  start») va sulla mappa così com'è, col suo link, e non viene mai chiusa
+  da qui (scelta 14). Il tifo, la campanella e «Invite» arrivano con la
+  parte E.
   **Il tifo da chi guarda** (parte E1; scelte 6 e 11, testi approvati il
   2026-12-08 e, in de/fr/es, il 2026-12-20). Nella card di chiunque tranne
   la propria, sopra i pulsanti, «Cheer»: un tocco apre i quattro tifi pronti
@@ -4400,6 +4417,27 @@ cui tiene i numeri.
   volta al giorno, solo mentre quella persona si fa vedere da chi la segue.
   Il tocco sulla notifica «{name} started: {sport}» apre la sua schermata
   dal vivo, come quella di una live programmata.
+  **«Invite»** (parte E4; scelte 5 e 23–27). Nella card di chi si segue,
+  su una riga sua sopra «Cheer», solo se con quella persona la
+  conversazione è già aperta: chiesto una volta, all'apertura della card;
+  senza risposta entro 2 secondi, o con un errore, il pulsante non c'è e
+  nessuno lo dice. Apre a tutto schermo «New outing»: «Your followers and
+  {name} will see this outing.», lo sport (parte da quello che sta facendo),
+  «Title», giorno e ora, «Meeting point» sulla mappa, «Where exactly»,
+  «Destination» (si può lasciare vuota) e «Notes»; «Meet in a public
+  place…» resta fissa sopra i pulsanti. La mappa parte da dove era questo
+  telefono l'ultima volta o, se non si sa, da una città cercata: mai da dove
+  è l'altra persona. «Send invite» chiude la mappa e apre la chat, dove c'è
+  l'invito.
+  In chat l'invito è una scheda: «📍» e titolo, sport, giorno e ora,
+  «You're going» se si va; un tocco apre la pagina dell'uscita. Annullata o
+  non più visibile: «This outing is no longer available.», senza tocco.
+  Nell'elenco delle chat «📍 Outing». Sulla pagina, chi è invitato e non ha
+  ancora risposto ha «Can't go» e «I'm going»; dopo un no resta «I'm
+  going». Un'uscita senza «Destination» non ha la sua riga vuota, e chi la
+  organizza può cambiarla lasciandola vuota; in un gruppo resta
+  obbligatoria. La scheda in chat, i due pulsanti e le righe vuote non
+  stanno dietro `LIVE_MAP_ON`.
 - **La live diventa il post** (TASK-468 parte B2b2, scelta 5; testi
   approvati il 2026-11-12). Se la registrazione è partita da una live
   programmata («Start live»), alla fine il modulo di «Save» chiede una volta

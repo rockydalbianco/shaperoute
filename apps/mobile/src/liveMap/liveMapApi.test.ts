@@ -1,5 +1,6 @@
 import liveMap from "@shaperoute/shared-types/fixtures/live-map.json";
 import liveMapPref from "@shaperoute/shared-types/fixtures/live-map-pref.json";
+import shareRequest from "@shaperoute/shared-types/fixtures/live-map-share-request.json";
 
 import { answers, apiError } from "../account/testing";
 import {
@@ -123,6 +124,17 @@ test("a live goes on the map and off it by its id, with no body", async () => {
   expect(init).toMatchObject({ method: "PUT", headers: AUTH });
   expect(init?.body).toBeUndefined();
   expect(fetchFn.mock.calls[1][1]).toMatchObject({ method: "DELETE", headers: AUTH });
+});
+
+test("the live the app made for the map is said to be so, any other is not", async () => {
+  const fetchFn = answers({ status: 204 }, { status: 204 });
+  await putLiveOnMap(api(fetchFn), SHARE, true);
+  await putLiveOnMap(api(fetchFn), SHARE, false);
+  const [url, init] = fetchFn.mock.calls[0];
+  expect(url).toBe(`http://api/me/live-shares/${SHARE}/map`);
+  expect(init).toMatchObject({ method: "PUT", headers: AUTH });
+  expect(JSON.parse(init?.body as string)).toEqual(shareRequest);
+  expect(fetchFn.mock.calls[1][1]?.body).toBeUndefined();
 });
 
 test("the map asks for the box on screen, and reads who is in it", async () => {

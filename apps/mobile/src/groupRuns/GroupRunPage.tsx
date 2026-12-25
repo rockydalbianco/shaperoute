@@ -1,5 +1,6 @@
 import type {
   GroupOutingDetail,
+  GroupOutingDetailWithInvite,
   GroupRunSeries,
   Person,
 } from "@shaperoute/shared-types";
@@ -298,6 +299,12 @@ export function GroupRunPage({ groupRunId, onBack, fetchFn, apiKey }: Props) {
   const run = loaded.kind === "ready" ? loaded.run : null;
   const mine = run !== null && me !== null && run.organiser.public_id === me;
   const free = run !== null && withoutRoute(run);
+  // Invited with «Invite» and still to answer (TASK-592 part E4b): both
+  // answers. An API of before does not say it: the one button, as ever.
+  const waiting =
+    run !== null &&
+    !run.i_am_going &&
+    (run as GroupOutingDetailWithInvite).my_invite === "waiting";
   const every = run === null || series?.stopped ? null : repeatLine(run, series);
   // «Who was there» (TASK-612 part B, ADR-0476): off, null, and the page
   // is as before.
@@ -388,7 +395,7 @@ export function GroupRunPage({ groupRunId, onBack, fetchFn, apiKey }: Props) {
               </Tap>
             )}
             <AttendedCard who={who} />
-            {free && (
+            {free && run.destination !== "" && (
               <>
                 <Text style={styles.label}>{t("Destination")}</Text>
                 <Text style={styles.facts} testID="group-run-destination">
@@ -445,29 +452,31 @@ export function GroupRunPage({ groupRunId, onBack, fetchFn, apiKey }: Props) {
                     {t("Start")}
                   </Text>
                 </Tap>
-                {!mine &&
-                  (run.i_am_going ? (
-                    <Tap
-                      style={styles.button}
-                      onPress={() => void going(false)}
-                      disabled={busy}
-                      accessibilityRole="button"
-                      accessibilityHint={t("You're going")}
-                      testID="group-run-not-going"
-                    >
-                      <Text style={styles.buttonText}>{t("Not going")}</Text>
-                    </Tap>
-                  ) : (
-                    <Tap
-                      style={styles.button}
-                      onPress={() => void going(true)}
-                      disabled={busy}
-                      accessibilityRole="button"
-                      testID="group-run-going"
-                    >
-                      <Text style={styles.buttonText}>{t("I'm going")}</Text>
-                    </Tap>
-                  ))}
+                {!mine && (run.i_am_going || waiting) && (
+                  <Tap
+                    style={styles.button}
+                    onPress={() => void going(false)}
+                    disabled={busy}
+                    accessibilityRole="button"
+                    accessibilityHint={waiting ? undefined : t("You're going")}
+                    testID="group-run-not-going"
+                  >
+                    <Text style={styles.buttonText}>
+                      {waiting ? t("Can't go") : t("Not going")}
+                    </Text>
+                  </Tap>
+                )}
+                {!mine && !run.i_am_going && (
+                  <Tap
+                    style={styles.button}
+                    onPress={() => void going(true)}
+                    disabled={busy}
+                    accessibilityRole="button"
+                    testID="group-run-going"
+                  >
+                    <Text style={styles.buttonText}>{t("I'm going")}</Text>
+                  </Tap>
+                )}
               </View>
             )}
             {!mine && run.i_am_going && open(run) && (

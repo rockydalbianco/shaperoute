@@ -2,10 +2,12 @@ import type {
   Message,
   MessageAttachment,
   MessageAttachmentWithLive,
+  MessageAttachmentWithOuting,
 } from "@shaperoute/shared-types";
 
 import { favoriteTitle } from "../favorites/favoriteRoute";
 import { t } from "../i18n";
+import { outingCardLabel } from "../outingInvites/OutingMessageCard";
 import { clockText } from "../units/duration";
 import { distanceLabel } from "../units/format";
 import { liveCardLine } from "./LiveMessageCard";
@@ -49,6 +51,10 @@ export function messageLine(message: Message): string {
   if ((kind as string) === "live") {
     return text === "" ? t("🔴 Live") : `🔴 ${text}`;
   }
+  // An outing proposed (TASK-592 part E4b): it comes without a text.
+  if ((kind as string) === "outing") {
+    return text === "" ? t("📍 Outing") : `📍 ${text}`;
+  }
   return text === "" ? attachmentLine(kind) : `${SIGN[kind]} ${text}`;
 }
 
@@ -62,6 +68,10 @@ export function attachmentLabel(attachment: MessageAttachment): string {
   const withLive = attachment as MessageAttachmentWithLive;
   if (withLive.kind === "live") {
     return liveCardLine(withLive.live ?? null);
+  }
+  const withOuting = attachment as MessageAttachmentWithOuting;
+  if (withOuting.kind === "outing") {
+    return outingCardLabel(withOuting.outing ?? null);
   }
   switch (attachment.kind) {
     case "photo":

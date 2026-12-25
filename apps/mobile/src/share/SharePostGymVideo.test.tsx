@@ -529,7 +529,10 @@ describe("«Video» of one's own workout at the gym", () => {
     await page({ type: "config", avcC: base64([1, 0x42, 0xe0, 0x28]) });
     await page({
       type: "chunks",
-      list: [{ key: true, time: 0, data: base64([0, 0, 0, 2, 0x65, 0x88]) }],
+      list: [
+        { key: true, time: 0, data: base64([0, 0, 0, 2, 0x65, 0x88]) },
+        { key: false, time: 33_333, data: base64([0, 0, 0, 1, 0x41]) },
+      ],
     });
     await page({ type: "done", frames: 360, ms: {} });
     expect(share).toHaveBeenCalledWith(

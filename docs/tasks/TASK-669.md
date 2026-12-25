@@ -167,8 +167,27 @@ vorrei metterlo su Instagram con tutte le varie animazioni».
    per il video della parte B, che è la stessa scheda che si costruisce;
    se la scena non può tenere questi colori, lo si dice all'utente prima.
 
+10. **I fotogrammi del video.** Arrivata dalla parte B1 (2026-12-25).
+    Alla proposta di una pagina con alcuni fotogrammi del video, da
+    guardare prima della prova sul telefono, l'utente ha risposto «SI DOPO
+    LE 17.10». La pagina (`out/TASK-669/video/fotogrammi.html` nel
+    checkout principale: 29 fotogrammi fermi disegnati dal codice vero
+    della pagina del video, 16 della scheda piena e 13 con gli esercizi
+    nascosti, in italiano, con dati di esempio) gli è stata mostrata con
+    tre punti in evidenza: i corpi a sinistra coi numeri 2 × 2, non i
+    quattro in riga del bozzetto (decisione 46); da 2,2 a 7 s la scheda
+    occupa solo il terzo in alto dello schermo, finché non arrivano le
+    righe degli esercizi; l'apertura col cuore di MuW sopra il titolo e
+    la chiusura col cuore, «MuW» e il sito, fermi fino alla fine.
+    Domanda: «Il video va bene così, o c'è qualcosa da cambiare prima
+    della prova sul telefono?». **Risposta (2026-12-25): «Va bene
+    così».** Non copre: il movimento e la musica (si giudicano sul
+    telefono, B3), l'accensione del video per tutti, e i numeri della
+    scheda in «Post» e «Story», che restano la domanda aperta qui sotto.
+
 Le domande della parte 0 sono finite il 2026-12-22; la 8 e la 9 correggono
-il bozzetto della 2, ciascuna su un solo punto.
+il bozzetto della 2, ciascuna su un solo punto; la 10 è sui fotogrammi
+del video costruito.
 
 **Aperta, per le foto di A3** (non ancora chiesta all'utente): nella
 «Story» con foto, i quattro numeri 2 × 2 accanto alle sagome con 4
@@ -417,7 +436,11 @@ codice. I percorsi sono sotto `apps/mobile/src/`.
   - **stato (2026-12-25)**: il Coordinatore ha dato B2 alla sessione di
     B1, con `GYM_SHARE_VIDEO_ON` acceso solo nell'app di prova, così
     l'utente lo prova sul telefono e lì si misura quanto ci mette. Lista
-    mandata al Coordinatore, nessun codice: esistenti
+    mandata al Coordinatore; PR #2546 aperta lo stesso giorno con gli
+    otto file della lista, alle 18:04 non ancora verde (una prova della
+    pagina corretta su indicazione del Coordinatore, commit 57ba02c9).
+    La consegna della sessione, con le sue scelte e i limiti noti, entra
+    in questo file quando la PR è in `main`. I file: esistenti
     `gym/gymShareOn.ts`, `updates/previewOnly.test.ts`,
     `share/editor/shareEditor.ts` con la sua prova, `share/SharePost.tsx`;
     nuovi `gym/useGymVideo.ts` con la sua prova e
@@ -431,8 +454,9 @@ codice. I percorsi sono sotto `apps/mobile/src/`.
   dell'utente (Instagram lo accetta), il suo sì, l'accensione e l'OTA.
   Dalla consegna di B1, da guardare: l'impaginazione del video è quella
   della «Story» (corpi a sinistra, numeri 2 × 2), non quella del
-  bozzetto coi quattro numeri in riga: è la differenza più visibile e la
-  vede l'utente (decisione 46); la scena di una scheda piena pesa
+  bozzetto coi quattro numeri in riga: è la differenza più visibile e
+  l'utente l'ha vista nei fotogrammi il 2026-12-25 («Va bene così»,
+  scelta 10; sul telefono restano movimento e musica); la scena di una scheda piena pesa
   ≈ 2,3 milioni di caratteri, il doppio di una routine di stretching, e
   sul telefono non è provata (`injectJavaScript`; la prova mette un
   tetto a 3 milioni); il tempo di costruzione sul telefono non è

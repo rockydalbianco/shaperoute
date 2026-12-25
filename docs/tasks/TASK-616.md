@@ -281,8 +281,14 @@ Riga dei crediti («Services of others»), allargata:
   `OUTING_WEATHER_ON = false` del piano): acceso solo nell'app di prova, per
   le foto e la prova sul telefono; spento altrove, la pagina è come prima e
   non chiede niente.
-- **Seguito server** (N1–N5): una PR piccola in bozza dopo B, per il passo 55,
-  senza migrazioni; la lista dei file va prima al Coordinatore.
+- **Seguito server** (N1–N5): branch `fix/TASK-616-n-met-pause`, PR in bozza
+  per il passo 55, senza migrazioni (lista approvata dal Coordinatore il
+  2026-12-25): `resort_weather.py` (pausa per luogo 60 s, `Retry-After` di
+  429/503 in secondi o data HTTP, tetto 10 min; docstring di `series()`),
+  `outing_weather.py` (N5: oltre 6 ore → `null`), `test_outing_weather.py`
+  (N2, N3, N5), nuovo `test_resort_weather_pause.py` (N1 e le stesse chiamate
+  di prima senza errori). Revisione indipendente fatta partire dal
+  Coordinatore.
 - **P — privacy**: frase e riga dei crediti approvate (D5), al turno privacy
   del Coordinatore.
 - **C — accensione**: dopo le foto dal simulatore e la prova sul telefono,

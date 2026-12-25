@@ -115,7 +115,7 @@ tinta della famiglia «acqua», da confermare col bozzetto.
 | Q5 | Il bozzetto | Sette schermate: https://claude.ai/artifact/JAh3HXsB9gvAVKBX81p14z (sorgenti in `out/TASK-693/canvas/` del checkout principale): uscita con «Cattura», avviso della prima volta, dopo il tocco, scheda, «I miei posti», cosa vedono gli altri, post. Testi provvisori fino a Q6 | **«Sì, mi piace»** (2026-12-25) |
 | Q6 | I testi nelle cinque lingue, compresa la frase sul libretto | In chiaro in chat, dopo il bozzetto | — |
 
-## Testi (proposti il 2026-12-25, in attesa dell'utente)
+## Testi (approvati dall'utente il 2026-12-25: «Sì, approvo»)
 
 | # | en | it | de | fr | es |
 |---|---|---|---|---|---|
@@ -150,7 +150,32 @@ tinta della famiglia «acqua», da confermare col bozzetto.
 Già nell'app, riusati: «Undo», «Done», «Delete», «Save», «Cancel»,
 «Publish», «Got it», «Pause», «Pocket», «Time», «Weight», «Photos»,
 «Only you see this». «Fish length» e non «Length»: nell'app «Length» è già
-«Durata». Mancano i nomi dei 15 pesci: si approvano dopo questi.
+«Durata».
+
+### I nomi dei pesci (proposti il 2026-12-25, in attesa dell'utente)
+
+| Specie | en | it | de | fr | es |
+|---|---|---|---|---|---|
+| Salmo trutta | Brown trout | Trota fario | Bachforelle | Truite fario | Trucha común |
+| Oncorhynchus mykiss | Rainbow trout | Trota iridea | Regenbogenforelle | Truite arc-en-ciel | Trucha arcoíris |
+| Salmo marmoratus | Marble trout | Trota marmorata | Marmorataforelle | Truite marbrée | Trucha marmorata |
+| Salmo trutta, forma di lago | Lake brown trout | Trota lacustre | Seeforelle | Truite de lac | Trucha de lago |
+| Salvelinus | Char | Salmerino | Saibling | Omble | Salvelino |
+| Coregonus | Whitefish | Coregone | Felchen | Corégone | Corégono |
+| Esox | Pike | Luccio | Hecht | Brochet | Lucio |
+| Perca fluviatilis | Perch | Persico reale | Flussbarsch | Perche | Perca |
+| Micropterus salmoides | Largemouth bass | Persico trota | Forellenbarsch | Black-bass | Black bass |
+| Cyprinus carpio | Carp | Carpa | Karpfen | Carpe | Carpa |
+| Tinca tinca | Tench | Tinca | Schleie | Tanche | Tenca |
+| Squalius | Chub | Cavedano | Döbel | Chevesne | Cacho |
+| Scardinius | Rudd | Scardola | Rotfeder | Rotengle | Gardí |
+| Anguilla anguilla | Eel | Anguilla | Aal | Anguille | Anguila |
+| Silurus glanis | Wels catfish | Siluro | Wels | Silure | Siluro |
+
+Controllati sul web i dubbi: «Gardí» (lista del MITECO spagnolo), «Cacho»
+(lista commerciale UE; il MITECO dice «Bagre», che in America Latina è il
+pesce gatto), «Truite marbrée» (GBIF). Senza una fonte trovata:
+«Marmorataforelle», «Trucha marmorata», «Salvelino», «Corégono».
 
 ## Cosa fare (da fissare dopo Q1–Q6)
 

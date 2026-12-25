@@ -560,9 +560,99 @@ scelte già fatte:
   bozzetto le linee grigie sono disegnate a mano, non sono i numeri
   dell'OMS.
 
+L'utente sul bozzetto 2: **«Sì, va bene»** (2026-12-25).
+
 Per il codice (scelte tecniche, da registrare nell'ADR): i colori
 delle misure si prendono da `src/theme/tokens.ts`, non si scrivono a
 mano; le animazioni rispettano «Riduci movimento».
+
+## Testi (proposti all'utente in chat il 2026-12-25)
+
+Solo i testi **nuovi** della prima versione, senza curve. Le curve hanno
+testi loro (la frase sotto le linee, le due domande su sesso e nascita
+prematura, la frase per chi è nato prematuro): si scrivono col pezzo
+delle curve, dopo il parere e la rilettura di un pediatra (scelta 13).
+La riga per gli store (scelta 11) si scrive con la scheda della
+versione che la porta.
+
+Inglese britannico per «paediatrician», come «metres» nel resto
+dell'app. Ovunque il «tu», come nel resto dell'app.
+
+| # | en | it | de | fr | es |
+|---|---|---|---|---|---|
+| 1 | My children's growth | La crescita dei miei figli | Das Wachstum meiner Kinder | La croissance de mes enfants | El crecimiento de mis hijos |
+| 2 | Log your children's measurements and see how they grow. | Segna le misure dei tuoi figli e guarda come crescono. | Trag die Maße deiner Kinder ein und sieh, wie sie wachsen. | Note les mensurations de tes enfants et vois comment ils grandissent. | Anota las medidas de tus hijos y mira cómo crecen. |
+| 3 | This is a diary. You write the measurements: MuW doesn't compare or judge them. For any question about your children's growth, talk to their paediatrician. | Questo è un diario. Le misure le scrivi tu: MuW non le confronta e non le giudica. Per qualsiasi domanda sulla crescita dei tuoi figli, parlane con il pediatra. | Das ist ein Tagebuch. Die Maße trägst du selbst ein: MuW vergleicht und bewertet sie nicht. Bei Fragen zum Wachstum deiner Kinder sprich mit eurer Kinderärztin oder eurem Kinderarzt. | Ceci est un journal. C'est toi qui notes les mensurations : MuW ne les compare pas et ne les juge pas. Pour toute question sur la croissance de tes enfants, parles-en à leur pédiatre. | Esto es un diario. Las medidas las anotas tú: MuW no las compara ni las juzga. Para cualquier duda sobre el crecimiento de tus hijos, habla con su pediatra. |
+| 4 | Everything stays on this phone: MuW never sends it to its servers and it is not in your phone's backup. To keep it when you change phone, save a copy. | Tutto resta su questo telefono: MuW non lo manda mai ai suoi server e non è nel backup del telefono. Per non perderlo quando cambi telefono, salva una copia. | Alles bleibt auf diesem Telefon: MuW sendet es nie an seine Server, und es ist nicht im Backup deines Telefons. Damit es beim Telefonwechsel nicht verloren geht, speichere eine Kopie. | Tout reste sur ce téléphone : MuW ne l'envoie jamais à ses serveurs et ce n'est pas dans la sauvegarde du téléphone. Pour ne rien perdre en changeant de téléphone, enregistre une copie. | Todo se queda en este teléfono: MuW nunca lo envía a sus servidores y no está en la copia de seguridad del teléfono. Para no perderlo al cambiar de teléfono, guarda una copia. |
+| 5 | Add a child | Aggiungi un figlio o una figlia | Kind hinzufügen | Ajouter un enfant | Añadir un hijo o una hija |
+| 6 | Date of birth | Data di nascita | Geburtsdatum | Date de naissance | Fecha de nacimiento |
+| 7 | It puts the age on the charts. | Serve a mettere l'età sui grafici. | Damit steht das Alter in den Diagrammen. | Elle sert à afficher l'âge sur les graphiques. | Sirve para poner la edad en los gráficos. |
+| 8 | No name | Senza nome | Ohne Namen | Sans nom | Sin nombre |
+| 9 | Born {date} | Nascita: {date} | Geboren am {date} | Naissance : {date} | Nacimiento: {date} |
+| 10 | Length / height | Lunghezza / altezza | Länge / Größe | Longueur / taille | Longitud / altura |
+| 11 | Head circumference | Circonferenza della testa | Kopfumfang | Tour de tête | Perímetro de la cabeza |
+| 12 | More measures | Altre misure | Weitere Maße | Autres mensurations | Otras medidas |
+| 13 | First measurement | Prima misura | Erste Messung | Première mesure | Primera medida |
+| 14 | Earlier | Prima | Früher | Avant | Antes |
+| 15 | Later | Dopo | Später | Après | Después |
+| 16 | {count} day · {count} month · {count} year · {count} years | {count} giorno · {count} mese · {count} anno · {count} anni | {count} Tag · {count} Monat · {count} Jahr · {count} Jahre | {count} jour · {count} mois · {count} an · {count} ans | {count} día · {count} mes · {count} año · {count} años |
+| 17 | Save a copy | Salva una copia | Kopie speichern | Enregistrer une copie | Guardar una copia |
+| 18 | The copy is one file with all your children's logs. It has no password: whoever has the file can read it. Keep it where only you can open it. | La copia è un solo file con le schede di tutti i tuoi figli. Non ha password: chi ha il file può leggerlo. Tienilo dove puoi aprirlo solo tu. | Die Kopie ist eine einzige Datei mit den Aufzeichnungen all deiner Kinder. Sie hat kein Passwort: Wer die Datei hat, kann sie lesen. Bewahre sie dort auf, wo nur du sie öffnen kannst. | La copie est un seul fichier avec les fiches de tous tes enfants. Elle n'a pas de mot de passe : toute personne qui a le fichier peut le lire. Garde-le dans un endroit que personne d'autre ne peut ouvrir. | La copia es un solo archivo con las fichas de todos tus hijos. No tiene contraseña: quien tenga el archivo puede leerlo. Guárdalo donde solo tú puedas abrirlo. |
+| 19 | Choose where to save it | Scegli dove salvarla | Speicherort wählen | Choisir où l'enregistrer | Elegir dónde guardarla |
+| 20 | Restore from a copy | Ripristina da una copia | Aus einer Kopie wiederherstellen | Restaurer depuis une copie | Restaurar desde una copia |
+| 21 | Choose a copy you saved. What is in it is added to what is already here: nothing is removed. | Scegli una copia che hai salvato. Quello che contiene si aggiunge a quello che c'è già qui: non viene tolto niente. | Wähle eine Kopie, die du gespeichert hast. Ihr Inhalt wird zu dem hinzugefügt, was hier schon ist: Es wird nichts entfernt. | Choisis une copie que tu as enregistrée. Son contenu s'ajoute à ce qui est déjà ici : rien n'est supprimé. | Elige una copia que hayas guardado. Su contenido se añade a lo que ya hay aquí: no se quita nada. |
+| 22 | Choose a copy | Scegli una copia | Kopie auswählen | Choisir une copie | Elegir una copia |
+| 23 | Copy restored. | Copia ripristinata. | Kopie wiederhergestellt. | Copie restaurée. | Copia restaurada. |
+| 24 | This file is not a copy of «My children's growth». | Questo file non è una copia di «La crescita dei miei figli». | Diese Datei ist keine Kopie von «Das Wachstum meiner Kinder». | Ce fichier n'est pas une copie de «La croissance de mes enfants». | Este archivo no es una copia de «El crecimiento de mis hijos». |
+| 25 | Everything here stays on this phone. A copy is the only way to move it. | Tutto qui resta su questo telefono. Una copia è l'unico modo per spostarlo. | Alles hier bleibt auf diesem Telefon. Nur mit einer Kopie kannst du es mitnehmen. | Tout ce qui est ici reste sur ce téléphone. Une copie est le seul moyen de le déplacer. | Todo lo que hay aquí se queda en este teléfono. Una copia es la única forma de llevarlo a otro. |
+| 26 | Unlock «My children's growth» | Sblocca «La crescita dei miei figli» | «Das Wachstum meiner Kinder» entsperren | Déverrouiller «La croissance de mes enfants» | Desbloquear «El crecimiento de mis hijos» |
+| 27 | When this is off, the section is hidden. Your children's data stays on this phone until you delete it. | Da spenta, la sezione è nascosta. I dati dei tuoi figli restano su questo telefono finché non li elimini. | Ausgeschaltet ist der Bereich ausgeblendet. Die Daten deiner Kinder bleiben auf diesem Telefon, bis du sie löschst. | Désactivée, la section est masquée. Les données de tes enfants restent sur ce téléphone jusqu'à ce que tu les supprimes. | Desactivada, la sección se oculta. Los datos de tus hijos se quedan en este teléfono hasta que los elimines. |
+| 28 | Delete this log | Elimina questa scheda | Diese Aufzeichnungen löschen | Supprimer cette fiche | Eliminar esta ficha |
+| 29 | Delete this log? The name, the date of birth, the measurements and the notes are removed from this phone. It cannot be undone. | Eliminare questa scheda? Il nome, la data di nascita, le misure e le note vengono tolti da questo telefono. Non si può annullare. | Diese Aufzeichnungen löschen? Name, Geburtsdatum, Maße und Notizen werden von diesem Telefon entfernt. Das kann nicht rückgängig gemacht werden. | Supprimer cette fiche ? Le nom, la date de naissance, les mensurations et les notes sont retirés de ce téléphone. C'est irréversible. | ¿Eliminar esta ficha? El nombre, la fecha de nacimiento, las medidas y las notas se quitan de este teléfono. No se puede deshacer. |
+| 30 | Delete all logs | Elimina tutte le schede | Alle Aufzeichnungen löschen | Supprimer toutes les fiches | Eliminar todas las fichas |
+| 31 | Delete all logs? The names, the dates of birth, the measurements and the notes of all your children are removed from this phone. It cannot be undone. | Eliminare tutte le schede? I nomi, le date di nascita, le misure e le note di tutti i tuoi figli vengono tolti da questo telefono. Non si può annullare. | Alle Aufzeichnungen löschen? Namen, Geburtsdaten, Maße und Notizen all deiner Kinder werden von diesem Telefon entfernt. Das kann nicht rückgängig gemacht werden. | Supprimer toutes les fiches ? Les noms, les dates de naissance, les mensurations et les notes de tous tes enfants sont retirés de ce téléphone. C'est irréversible. | ¿Eliminar todas las fichas? Los nombres, las fechas de nacimiento, las medidas y las notas de todos tus hijos se quitan de este teléfono. No se puede deshacer. |
+
+Dove vanno: 1–2 riga in Impostazioni (1 anche nella pagina del peso e
+come titolo della sezione); 3–4 nella pagina «Before you start»; 5–8
+elenco dei figli e scheda «Add a child»; 9–12 pagina di un figlio;
+13–16 grafico ed età; 17–25 copia e ripristino; 26 sblocco; 27 sotto
+l'interruttore in Impostazioni; 28–31 cancellazione.
+
+Note sulle parole:
+
+- 1 è già approvato (scelta 12).
+- 5, italiano e spagnolo: «un figlio o una figlia» / «un hijo o una
+  hija», perché la sezione non chiede il sesso e il tasto non deve
+  darlo per scontato. Tedesco, francese e inglese hanno già una parola
+  sola.
+- 9: in italiano, francese e spagnolo «Nascita:» e non «Nato il», per
+  lo stesso motivo.
+- 28–31: «log» in inglese, «scheda» in italiano, «fiche», «ficha»,
+  «Aufzeichnungen»: non si scrive mai «elimina Anna» né «elimina il
+  bambino». Il testo non porta il nome, così vale anche per chi non ne
+  ha scritto uno.
+- 8: quello che si legge al posto del nome quando non è stato scritto;
+  sotto c'è la data di nascita, che distingue due figli senza nome.
+- 16: l'età si scrive in giorni nelle prime due settimane, poi in
+  settimane fino a tre mesi, poi in mesi fino a due anni, poi in anni
+  (e mesi nel dettaglio di un punto). Scelta tecnica.
+
+**Riusati senza cambiarli**, già approvati nell'app o con «My cycle»:
+Before you start · I understand · Weight · Waist · Hips · Chest · Arm ·
+Thigh · Add measurements · No measurements yet · Write only the ones
+you want. · Write a measurement between {min} and {max}. · One
+measurement so far: the line starts with the next. · All measurements ·
+Delete this measurement? · {count} since {date} · {days} days ·
+{count} week · {count} weeks · {count} months · Name (optional) ·
+Date · Note · Add a note · Save · Edit · Delete · Cancel · Lock this
+section · It opens only with your face, your fingerprint or your
+phone's passcode. · Unlock · Set a passcode on your phone to lock this
+section. · la frase nativa di Face ID («MuW uses Face ID to open the
+sections you chose to lock.»).
+
+Da segnalare a TASK-673, senza toccarne il file: in `main` la chiave
+«Before you start» ha già il tedesco «Bevor du anfängst», mentre la
+riga 3 di TASK-673 approva «Bevor du beginnst».
 
 ## Legami
 

@@ -370,7 +370,11 @@ const styles = StyleSheet.create({
     backgroundColor: color.background,
   },
   cover: {
-    ...StyleSheet.absoluteFillObject,
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
     backgroundColor: color.background,
   },
   header: {
@@ -431,7 +435,11 @@ const styles = StyleSheet.create({
     padding: space.lg,
   },
   waiting: {
-    ...StyleSheet.absoluteFillObject,
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
     alignItems: "center",
     justifyContent: "center",
   },

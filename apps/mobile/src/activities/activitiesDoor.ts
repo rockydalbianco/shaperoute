@@ -357,6 +357,7 @@ export function useActivitiesOf(
       do {
         again.current = false;
         let refused = 0;
+        const figures: (() => void)[] = [];
         // A run the API refused for good waits for «Discard» or «Try
         // again» in «My activities» (TASK-257), and is not sent again.
         const toSend = loadOutbox().filter(
@@ -396,7 +397,9 @@ export function useActivitiesOf(
             if (stats !== null) {
               // A day of skiing's parts go with them, and again without
               // them to an API that refuses them (TASK-429 part B2).
-              void sendRunStats(baseUrl, token, run.id, stats, { fetchFn, key });
+              figures.push(() => {
+                void sendRunStats(baseUrl, token, run.id, stats, { fetchFn, key });
+              });
             }
             stopWaiting(owner, run.id);
             // The shape game (TASK-296): what the run unlocked, now that the
@@ -448,6 +451,11 @@ export function useActivitiesOf(
         ) {
           ended = true;
           endSession(token);
+        }
+        // The figures after the drawing, which says the sport: the API keeps
+        // the height and the speed of a flight only for a flight (TASK-665).
+        for (const sendFigures of figures) {
+          sendFigures();
         }
         // The nights shown in the posts of the runs the API has now
         // (TASK-467 part B2).

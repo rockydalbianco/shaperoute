@@ -6,6 +6,7 @@ import { renderHook, waitFor } from "@testing-library/react-native";
 
 import type { Account } from "../account/useAccount";
 import type { ActivityRequest } from "../api/activities";
+import { NOT_CHOSEN } from "../api/drawings";
 import { NO_BODY } from "../body/bodyProfile";
 import { activeKcal } from "../body/energy";
 import { useActivitiesOf } from "./activitiesDoor";
@@ -138,6 +139,24 @@ test("after the run, its figures go to its key", async () => {
       new Date().getFullYear(),
     ),
   });
+});
+
+test("a flight's figures wait for its drawing, which says it is a flight", async () => {
+  keepWaiting({
+    id: "a",
+    owner: OWNER,
+    request: request as ActivityRequest,
+    drawing: { ...NOT_CHOSEN, activity: "paragliding" },
+  } as Waiting);
+  const { fetchFn, calls } = api();
+  await door(fetchFn);
+  const paths = () => calls.filter((c) => c.method === "PUT").map((c) => c.path);
+  await waitFor(() => expect(paths()).toContain("/me/activities/a/stats"));
+  expect(paths().slice(0, 3)).toEqual([
+    "/me/activities/a",
+    "/me/activities/a/drawing",
+    "/me/activities/a/stats",
+  ]);
 });
 
 test("a run the API did not take sends no figures", async () => {

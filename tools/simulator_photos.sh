@@ -35,6 +35,7 @@ boot() {
   xcrun simctl bootstatus "$udid"
   say "boot 1 done"
   xcrun simctl install "$udid" "$app"
+  say "Expo Go installed"
   # No «Open in Expo Go?» dialog, no location alert.
   xcrun simctl spawn "$udid" defaults write com.apple.launchservices.schemeapproval \
     "com.apple.CoreSimulator.CoreSimulatorBridge-->exp" "$GO"
@@ -48,6 +49,7 @@ boot() {
   for key in EXDevMenuIsOnboardingFinished ExpoGoOnboardingFinished; do
     plutil -replace "$key" -bool true "$prefs"
   done
+  say "boot 2 starts"
   xcrun simctl boot "$udid"
   xcrun simctl bootstatus "$udid"
   xcrun simctl location "$udid" set 46.0679,11.1211
@@ -59,15 +61,23 @@ photos() {
   export CI=1 EXPO_NO_TELEMETRY=1 EXPO_OFFLINE=1
   export EXPO_PUBLIC_API_URL=http://127.0.0.1:9
   say "Metro starts"
-  (cd apps/mobile && exec npx expo start --localhost --port "$PORT") \
+  # Without --localhost: that one listened on ::1 only, not on 127.0.0.1.
+  (cd apps/mobile && exec npx expo start --port "$PORT") \
     > "$OUT/metro.log" 2>&1 < /dev/null &
   metro=$!
   trap 'kill "$metro" 2>/dev/null || true' EXIT
+  up=""
   for _ in $(seq 60); do
-    curl -fs "http://127.0.0.1:$PORT/status" > /dev/null && break
+    curl -fs -m 5 "http://127.0.0.1:$PORT/status" > /dev/null && { up=1; break; }
     kill -0 "$metro" || { cat "$OUT/metro.log"; exit 1; }
     sleep 2
   done
+  if [ -z "$up" ]; then
+    lsof -nP -iTCP -sTCP:LISTEN | grep -i node || true
+    cat "$OUT/metro.log"
+    exit 1
+  fi
+  say "Metro answers"
   # The first bundle is the slow part: made here, before the app asks for it.
   bundle=$(curl -fsS -H 'expo-platform: ios' -H 'accept: application/expo+json,application/json' \
     "http://127.0.0.1:$PORT/" | jq -r '.launchAsset.url')

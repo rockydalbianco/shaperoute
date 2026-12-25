@@ -127,14 +127,15 @@ def out(
     wall: WallClock,  # noqa: F811
     headers: Headers,
     audience: str,
+    **changes: Any,
 ) -> str:
     """`headers` chose `audience`, started at HOME, was at FAR half a minute
     later and kept moving, a point a minute, to ON six minutes on: a share
     on the map that shows to who may see, a stranger too (its five minutes
     have passed, and FAR, which a stranger gets, is a kilometre behind and
-    was not a stop)."""
+    was not a stop). `changes` are the share's, as in `made`."""
     assert chosen(app, headers, audience, adult=True).status_code == 200
-    share = made(app, headers)
+    share = made(app, headers, **changes)
     assert put(app, headers, share).status_code == 204
     at(app, headers, share, wall, HOME)
     wall.t = START + 30 * SECOND
@@ -1147,7 +1148,9 @@ def test_turned_off_it_is_off_the_map_at_once(
 ) -> None:
     ada, bob = signed_up(client), other(client)
     follows(client, bob, ada)
-    share = out(client, wall, ada, "followers")
+    # Ada's own, with a link: «Nobody» does not end it. The one the app made
+    # for the map ends (test_live_map_nobody.py).
+    share = out(client, wall, ada, "followers", link=True)
     assert len(dots(client, bob)) == 1
     assert chosen(client, ada, "nobody").status_code == 200
     assert dots(client, bob) == [] and dots(client, ada) == []

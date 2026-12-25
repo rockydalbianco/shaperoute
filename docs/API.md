@@ -4700,7 +4700,7 @@ vogliono l'account.
 | Endpoint | Cosa | Risposta |
 |---|---|---|
 | `GET /me/live-map` | chi può vedermi sulla mappa | `200` `LiveMapPref` (`audience`, `adult_confirmed`); senza una scelta: `nobody`, `false` |
-| `PUT /me/live-map` | `audience` (`nobody`/`followers`/`everyone`) e, facoltativo, `adult` («ho almeno 18 anni», detto adesso) | `200` `LiveMapPref`; `422` per `everyone` senza conferma, data adesso o prima |
+| `PUT /me/live-map` | `audience` (`nobody`/`followers`/`everyone`) e, facoltativo, `adult` («ho almeno 18 anni», detto adesso) | `200` `LiveMapPref`; `422` per `everyone` senza conferma, data adesso o prima. `nobody` riprende quello che la mappa ha dato (sotto) |
 | `PUT /me/live-shares/{id}/map` | mette sulla mappa una propria live in corso | `204`; `404` se non è sua; `410` se è finita, fermata o scaduta; `422` con la mappa su `nobody` |
 | `DELETE /me/live-shares/{id}/map` | la toglie dalla mappa; la live continua | `204`; `404` se non è sua |
 | `GET /live-map?south=&west=&north=&east=` | chi c'è nel riquadro, come lo può vedere chi chiede | `200` `LiveMapView` (`dots`, `more`); `422` se `south` non è sotto `north` o i gradi sono fuori dal mondo; `429` oltre 30 richieste al minuto per persona |
@@ -4794,6 +4794,21 @@ vogliono l'account.
 - **Chi esce dalla mappa**: una live finita, fermata o scaduta; una che
   tace da 10 minuti (il telefono se n'è andato); tutte quelle di chi passa
   a `nobody` (riaccendendo, non tornano da sole).
+- **`nobody` durante un'attività** (scelta 28 dell'utente, 2026-12-25): la
+  live **nata per la mappa** esce anche dal Feed di chi segue e si ferma, coi
+  suoi punti cancellati; il telefono che registra riceve `410` al prossimo
+  aggiornamento e smette di mandare. Vale anche per quella finita da meno di
+  un'ora, che nel Feed si vede ancora. Nata per la mappa è quella che al suo
+  primo `PUT …/map` è come la fa l'app da sola: senza link, per chi segue,
+  mandata a nessuno, non di una live programmata
+  (`live_map_shares.made_for_map`, migrazione 0138).
+  **Continua**, ma fuori dal Feed di chi segue, se intanto qualcosa conta su
+  di lei: un link, qualcuno a cui è stata mandata in chat, o un controllo di
+  sicurezza ancora aperto (`armed`, `asking`, `alerted`: fermandola finirebbe
+  anche quello, senza dirlo a nessuno). Continua com'è se la persona l'ha
+  aperta a tutti nel Feed. Una live che la persona ha avviato da sé, o che ha
+  tolto dalla mappa con `DELETE`, esce dalla mappa e basta. Test in
+  `test_live_map_nobody.py`.
 - **Il riquadro**: `west` maggiore di `east` è un riquadro a cavallo del
   180° meridiano. Al più 200 punti per risposta, prima chi si segue; oltre,
   `more: true`. Il punto di uno sconosciuto è nel riquadro quando lo è il

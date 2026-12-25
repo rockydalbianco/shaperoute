@@ -10,6 +10,16 @@ PUT /me/live-shares/{id}/map puts a live share of the account on the map,
 DELETE takes it off. The map keeps no position of its own: it reads the
 points the share already has (live_shares.py), which go as they go today.
 
+`nobody` takes the account's shares off the map, and takes back what the map
+gave by itself (the user's choice 28, 2026-12-25): the share the app made
+for the map at the start of an activity, without a link and for the
+followers (`made_for_map`), leaves their Feed too and stops. The phone that
+records gets 410 at its next update and sends no more. A share the person
+started is only off the map; and one made for the map goes on, out of the
+followers' Feed, for what was added to it or counts on it (_KEPT_SQL): a
+link, somebody it was sent to, everyone in the Feed, a safety check-in still
+open.
+
 GET /live-map?south=&west=&north=&east= is what a signed-in viewer sees in
 that box. The owner and its followers get the last point as the phone sent
 it. Anyone else, when the owner chose `everyone`, gets only the centre of a
@@ -84,7 +94,12 @@ from shaperoute_api.follows import (
     followed_by_sql,
     person_columns,
 )
-from shaperoute_api.live_shares import MAY_SEE_SQL, SHARE_ENDED, UNKNOWN_SHARE
+from shaperoute_api.live_shares import (
+    MAY_SEE_SQL,
+    SHARE_ENDED,
+    UNKNOWN_SHARE,
+    _stop,
+)
 from shaperoute_api.schemas import ErrorBody
 
 # The user's choices of 2026-12-08 (tasks/TASK-592.md, choices 1, 4 and 10).
@@ -428,11 +443,12 @@ class LiveMap:
 
     def choose(self, user_id: int, body: LiveMapPrefRequestBody) -> LiveMapPrefBody:
         """The account's choice. `everyone` without «I am 18 or older», said
-        now or before, is refused. `nobody` takes its shares off the map."""
+        now or before, is refused. `nobody` takes its shares off the map,
+        and stops the one the map made (_take_back)."""
         now = self.now()
         with self.database.connect() as conn:
             # One account's choice changes one request at a time.
-            conn.execute("SELECT 1 FROM users WHERE id = %s FOR UPDATE", (user_id,))
+            _lock_account(conn, user_id)
             before = _pref_row(conn, user_id)
             confirmed_at = None if before is None else before["adult_confirmed_at"]
             if confirmed_at is None and body.adult:
@@ -450,18 +466,20 @@ class LiveMap:
                 (user_id, body.audience, confirmed_at, now),
             ).fetchone()
             if body.audience == "nobody":
-                conn.execute(
-                    "DELETE FROM live_map_shares ms USING live_shares s"
-                    " WHERE s.id = ms.share_id AND s.user_id = %s",
-                    (user_id,),
-                )
+                _take_back(conn, user_id, now)
         return _pref(row)
 
     def put(self, user_id: int, share_id: str) -> None:
         """The share on the map. Put twice, put once. 404 for a share that is
-        not the account's, 410 once it has ended, 422 with the map off."""
+        not the account's, 410 once it has ended, 422 with the map off.
+        `made_for_map` is a share as the app makes it for the map, and as it
+        is now: no link, for the followers, sent to nobody, not of a planned
+        live. A link made later does not change it."""
         now = self.now()
         with self.database.connect() as conn:
+            # As `choose`: a share put while «Nobody» is being saved either
+            # is there for it to take back, or finds the map off.
+            _lock_account(conn, user_id)
             share = _owned(conn, user_id, share_id)
             if (
                 share["stopped_at"] is not None
@@ -472,13 +490,18 @@ class LiveMap:
             if _pref(_pref_row(conn, user_id)).audience == "nobody":
                 raise AccountError(422, "invalid_request", MAP_IS_OFF)
             conn.execute(
-                "INSERT INTO live_map_shares (share_id, added_at) VALUES (%s, %s)"
+                "INSERT INTO live_map_shares (share_id, added_at, made_for_map)"
+                " SELECT s.id, %s, s.token_hash IS NULL"
+                " AND s.audience_feed = 'followers' AND s.planned_live_id IS NULL"
+                " AND NOT EXISTS (SELECT 1 FROM live_share_recipients r"
+                " WHERE r.share_id = s.id) FROM live_shares s WHERE s.id = %s"
                 " ON CONFLICT (share_id) DO NOTHING",
-                (share["id"], now),
+                (now, share["id"]),
             )
 
     def take_off(self, user_id: int, share_id: str) -> None:
-        """Off the map; the share itself goes on. Taken off twice, once."""
+        """Off the map; the share itself goes on. Taken off twice, once. It is
+        the person's own from then on: «Nobody» later leaves it as it is."""
         with self.database.connect() as conn:
             share = _owned(conn, user_id, share_id)
             conn.execute(
@@ -520,6 +543,60 @@ class LiveMap:
             if dot is not None and box.holds(dot.lat, dot.lon):
                 dots.append(dot)
         return LiveMapBody(dots=dots[:MAX_DOTS], more=len(dots) > MAX_DOTS)
+
+
+# What keeps a share made for the map going after «Nobody»: a link, somebody
+# it was sent to, everyone in the Feed (the app makes it for the followers:
+# its owner opened it), or a safety check-in still open (TASK-597). The end
+# of the share would end that one too, without a word: its owner would
+# believe to be watched, and contacts already warned would lose the place.
+_KEPT_SQL = (
+    "(s.token_hash IS NOT NULL OR s.audience_feed = 'everyone'"
+    " OR EXISTS (SELECT 1 FROM live_share_recipients r WHERE r.share_id = s.id)"
+    " OR EXISTS (SELECT 1 FROM safety_checkins c WHERE c.share_id = s.id"
+    " AND c.state IN ('armed', 'asking', 'alerted')))"
+)
+
+
+def _lock_account(conn: Any, user_id: int) -> None:
+    """The account's row first, then its shares, as insert_share takes them.
+    Not its key: a message that carries the share (messages.py) holds the
+    share and then writes who sends it, and neither would let the other
+    end."""
+    conn.execute("SELECT 1 FROM users WHERE id = %s FOR NO KEY UPDATE", (user_id,))
+
+
+def _take_back(conn: Any, user_id: int, now: datetime) -> None:
+    """«Nobody»: the account's shares leave the map. One made for the map
+    leaves the followers' Feed with it, also when it finished within the
+    hour (it is still seen there), and stops unless something keeps it
+    (_KEPT_SQL). The caller holds the account's row."""
+    made = conn.execute(
+        "SELECT s.id FROM live_shares s JOIN live_map_shares ms ON ms.share_id = s.id"
+        " WHERE s.user_id = %s AND ms.made_for_map AND s.stopped_at IS NULL"
+        " AND s.expires_at > %s ORDER BY s.id FOR UPDATE OF s",
+        (user_id, now),
+    ).fetchall()
+    for share in made:
+        # Read again now that the share is locked: a link or a check-in that
+        # was being made is there.
+        row = conn.execute(
+            f"SELECT {_KEPT_SQL} AS kept FROM live_shares s WHERE s.id = %s",
+            (share["id"],),
+        ).fetchone()
+        if row["kept"]:
+            conn.execute(
+                "UPDATE live_shares SET audience_feed = 'none'"
+                " WHERE id = %s AND audience_feed = 'followers'",
+                (share["id"],),
+            )
+        else:
+            _stop(conn, share["id"], now)
+    conn.execute(
+        "DELETE FROM live_map_shares ms USING live_shares s"
+        " WHERE s.id = ms.share_id AND s.user_id = %s",
+        (user_id,),
+    )
 
 
 def _pref_row(conn: Any, user_id: int) -> DictRow | None:

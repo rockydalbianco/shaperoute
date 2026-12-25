@@ -1,3 +1,4 @@
+import type { GymSet } from "@shaperoute/shared-types";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { weightLabel } from "../body/bodyUnits";
@@ -16,7 +17,9 @@ const BODY_HEIGHT = 96;
 
 /** The kilograms moved: the weight of each set with a load by its reps;
  * 0 without one. */
-export function liftedKg(sets: readonly LoggedSet[]): number {
+export function liftedKg(
+  sets: readonly Pick<GymSet, "kind" | "load_kg" | "reps">[],
+): number {
   return sets.reduce(
     (total, set) =>
       set.kind === "load" ? total + (set.load_kg ?? 0) * (set.reps ?? 0) : total,
@@ -28,15 +31,19 @@ export function liftedKg(sets: readonly LoggedSet[]): number {
  * What the workout was, over the form of its post (TASK-511 part B, the
  * user's «Riquadro in cima»): the small body with the muscles worked, the
  * exercises with their sets, each set to touch to correct it, and how many
- * sets and kilograms in all. With no set, «No sets logged».
+ * sets and kilograms in all. With no set, «No sets logged». Under the
+ * totals, how it went against the last workout of the same plan (TASK-664).
  */
 export function GymEndSummary({
   sets,
   units,
+  versus = null,
   onSet,
 }: {
   sets: readonly LoggedSet[];
   units: Units;
+  /** versusLast.ts: «vs last Push: +320 kg · 4 min faster»; null for none. */
+  versus?: string | null;
   /** A set touched: to correct it or take it away. */
   onSet: (set: LoggedSet) => void;
 }) {
@@ -72,9 +79,16 @@ export function GymEndSummary({
             testID="gym-end-muscles"
           />
         )}
-        <Text style={[gymStyles.text, styles.totals]} testID="gym-end-totals">
-          {totals}
-        </Text>
+        <View style={styles.words}>
+          <Text style={[gymStyles.text, styles.totals]} testID="gym-end-totals">
+            {totals}
+          </Text>
+          {versus !== null && (
+            <Text style={gymStyles.muted} testID="gym-end-versus">
+              {versus}
+            </Text>
+          )}
+        </View>
       </View>
       {rows.map((row, i) => (
         <View key={`${row.name}-${i}`} style={styles.row}>
@@ -115,8 +129,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: space.md,
   },
-  totals: {
+  words: {
     flex: 1,
+    gap: space.xs,
+  },
+  totals: {
     fontWeight: fontWeight.semibold,
   },
   row: {

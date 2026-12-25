@@ -1,4 +1,5 @@
-import { parseMotionCsv } from "./csvSamples";
+import { motionCsvText, parseMotionCsv } from "./csvSamples";
+import { motion } from "./testMotion";
 
 // Reading back a recording of the trial screen (TASK-627).
 
@@ -87,4 +88,25 @@ test("the columns are found by name: another order, one more column", () => {
 test("no header, or nothing at all: no samples", () => {
   expect(parseMotionCsv("")).toEqual({ samples: [], skipped: 0 });
   expect(parseMotionCsv("1,2,3\n4,5,6\n")).toEqual({ samples: [], skipped: 2 });
+});
+
+test("written and read back: the same recording, to four decimals", () => {
+  const samples = motion(2, (t) => ({
+    rollDeg: 20 * Math.sin(t),
+    headingDeg: 7 * t,
+  })).map((sample) => ({ ...sample, t: sample.t + 1234.5 }));
+  const text = motionCsvText(samples);
+  expect(text.split("\n")[0]).toBe(HEADER);
+  // The time starts from zero: when it was recorded is not in the file.
+  expect(text.split("\n")[1].startsWith("0,")).toBe(true);
+  const parsed = parseMotionCsv(text);
+  expect(parsed.skipped).toBe(0);
+  expect(parsed.samples).toHaveLength(samples.length);
+  parsed.samples.forEach((sample, index) => {
+    expect(sample.t).toBeCloseTo(samples[index].t - 1234.5, 4);
+    expect(sample.gravX).toBeCloseTo(samples[index].gravX, 4);
+    expect(sample.rotZ).toBeCloseTo(samples[index].rotZ, 4);
+    expect(sample.side).toBe("left");
+  });
+  expect(motionCsvText([])).toBe(`${HEADER}\n`);
 });

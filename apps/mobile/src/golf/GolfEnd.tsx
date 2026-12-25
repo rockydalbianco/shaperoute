@@ -2,7 +2,6 @@ import { useEffect } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { t } from "../i18n";
-import { Step } from "../match/MatchEnd";
 import type { FreeRun } from "../navigation/freeRun";
 import { Tile, useRunNumbers } from "../screens/RunPanel";
 import {
@@ -182,11 +181,11 @@ function HoleLine({ hole, update }: { hole: GolfHoleUnderWay; update: Update }) 
   return (
     <View style={styles.line} testID={`golf-line-${number}`}>
       <Text style={styles.number}>{number}</Text>
-      <Text style={styles.par}>
+      <Text style={styles.par} numberOfLines={1} adjustsFontSizeToFit>
         {hole.par === null ? "–" : t("Par {number}", { number: hole.par })}
       </Text>
       <View style={styles.column}>
-        <Step
+        <HoleStep
           sign="−"
           label={`${t("Strokes")} −`}
           enabled={hole.strokes > 0}
@@ -204,7 +203,7 @@ function HoleLine({ hole, update }: { hole: GolfHoleUnderWay; update: Update }) 
         >
           {hole.strokes}
         </Text>
-        <Step
+        <HoleStep
           sign="+"
           label={`${t("Strokes")} +`}
           enabled
@@ -212,7 +211,7 @@ function HoleLine({ hole, update }: { hole: GolfHoleUnderWay; update: Update }) 
         />
       </View>
       <View style={styles.column}>
-        <Step
+        <HoleStep
           sign="−"
           label={`${t("Putts")} −`}
           enabled={hole.putts > 0}
@@ -221,7 +220,7 @@ function HoleLine({ hole, update }: { hole: GolfHoleUnderWay; update: Update }) 
         <Text style={styles.value} testID={`golf-putts-${number}`}>
           {hole.putts}
         </Text>
-        <Step
+        <HoleStep
           sign="+"
           label={`${t("Putts")} +`}
           enabled={hole.putts < hole.strokes}
@@ -229,6 +228,35 @@ function HoleLine({ hole, update }: { hole: GolfHoleUnderWay; update: Update }) 
         />
       </View>
     </View>
+  );
+}
+
+/** − or + of a hole, as a match's `Step` (match/MatchEnd): its sign keeps
+ * its size, for the circle does not grow with large text. */
+function HoleStep({
+  sign,
+  label,
+  enabled,
+  onPress,
+}: {
+  sign: string;
+  label: string;
+  enabled: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      style={[styles.step, !enabled && styles.stepOff]}
+      disabled={!enabled}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: !enabled }}
+    >
+      <Text style={styles.stepText} allowFontScaling={false}>
+        {sign}
+      </Text>
+    </Pressable>
   );
 }
 
@@ -291,6 +319,24 @@ const styles = StyleSheet.create({
     borderRadius: radius.sm,
     overflow: "hidden",
     color: color.background,
+  },
+  step: {
+    width: MIN_TAP_SIZE,
+    height: MIN_TAP_SIZE,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: color.borderStrong,
+    backgroundColor: color.surface,
+  },
+  stepOff: {
+    opacity: 0.4,
+  },
+  stepText: {
+    color: color.text,
+    fontSize: fontSize.heading,
+    fontWeight: fontWeight.semibold,
   },
   beforeColumns: {
     flex: 1,

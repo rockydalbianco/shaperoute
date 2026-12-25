@@ -4330,8 +4330,22 @@ cui tiene i numeri.
   c'è nessuno; «No connection. Try again when you are online.» senza
   rete; niente prima della prima risposta) e il pulsante col segno della
   mappa, che apre «Who can see me on the Live map» in un pannello in
-  basso. Un tocco su una persona apre la sua **card di vetro**: foto,
-  nome, lo sport col pallino del suo colore («· Paused» in pausa),
+  basso. Con qualcuno fuori la capsula ha una freccetta e si tocca: apre in
+  basso l'**elenco di chi è sulla mappa** (scelta 29, del 25-12-2026), che
+  scorre e prende al più metà schermo. Sono le persone dei punti, prima chi
+  si segue, e chi esce dalla mappa esce anche dall'elenco aperto: foto, nome
+  e sport col pallino del suo colore; per chi si segue anche distanza e
+  tempo, o «Paused» e la distanza; per gli altri «Approximate position», mai
+  un numero né la pausa. È la stessa regola della card, scritta in un posto
+  solo (`shownOf` in `LiveMapCard`). Per VoiceOver e TalkBack la mappa è un
+  elemento solo: l'elenco è la loro strada per arrivare a ognuno, e sentono
+  quello che la riga mostra. Un tocco su una riga apre la card di quella
+  persona, e la mappa si sposta, senza cambiare zoom, per farla vedere sopra
+  la card; un altro tocco sulla capsula, o uno sulla mappa, chiude l'elenco.
+  Elenco, card e «Who can see me on the Live map» stanno aperti uno alla
+  volta.
+  Un tocco su una persona apre la sua **card di vetro**: foto, nome, lo
+  sport col pallino del suo colore («· Paused» in pausa),
   «Distance» e «Time» in due riquadri coi numeri grandi; chi si segue ha
   «Watch live» (apre la schermata dal vivo sopra la mappa), «Message» e
   «Profile»; gli altri «Approximate position» e «Profile» soltanto; la
@@ -4350,9 +4364,11 @@ cui tiene i numeri.
   older» (lo tiene l'API). Con «Followers» o «Everyone», alla fine del
   conto alla rovescia di un'attività l'app apre da sola una live senza
   link per chi segue e la mette sulla mappa; se la mappa non la prende, la
-  chiude subito. Una live già aperta (il volo con «Share live at start»)
-  va sulla mappa così com'è, col suo link, e non viene mai chiusa da qui
-  (scelta 14). Il tifo, la campanella e «Invite» arrivano con la parte E.
+  chiude subito (se intanto ne è stato preso il link resta accesa, ma esce
+  dal Feed di chi segue). Una live già aperta (il volo con «Share live at
+  start») va sulla mappa così com'è, col suo link, e non viene mai chiusa
+  da qui (scelta 14). Il tifo, la campanella e «Invite» arrivano con la
+  parte E.
   **Il tifo da chi guarda** (parte E1; scelte 6 e 11, testi approvati il
   2026-12-08 e, in de/fr/es, il 2026-12-20). Nella card di chiunque tranne
   la propria, sopra i pulsanti, «Cheer»: un tocco apre i quattro tifi pronti

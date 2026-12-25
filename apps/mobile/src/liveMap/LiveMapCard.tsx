@@ -1,6 +1,6 @@
 import type { LiveMapDot } from "@shaperoute/shared-types";
-import type { ReactNode } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { type ReactNode, useEffect, useRef } from "react";
+import { AccessibilityInfo, StyleSheet, Text, View } from "react-native";
 
 import type { PersonPicture } from "../api/people";
 import { clockLabel } from "../feed/postSections";
@@ -45,9 +45,36 @@ type Props = {
   cheer?: ReactNode;
   /** «Invite» (part E4b): nothing until it is known to be possible. */
   invite?: ReactNode;
+  /** Opened from the list: a screen reader goes on from the name, since the
+   * row it was on is gone. */
+  fromList?: boolean;
 };
 
 const PHOTO = 44;
+
+/**
+ * What is said of somebody on the Live map, in their card and in the list:
+ * the rule is here alone. Who one follows, and oneself, with the distance
+ * and the time of now, and the pause; anybody else with «Approximate
+ * position» and nothing of how they are doing (the user's choice 18),
+ * whatever comes.
+ */
+export function shownOf(dot: LiveMapDot): {
+  sport: string;
+  paused: string | null;
+  distance: string | null;
+  time: string | null;
+  approximate: string | null;
+} {
+  const { exact, distance_m: metres, duration_s: seconds } = dot;
+  return {
+    sport: activityName(dot.activity),
+    paused: exact && dot.state === "paused" ? t("Paused") : null,
+    distance: exact && typeof metres === "number" ? distanceLabel(metres) : null,
+    time: exact && typeof seconds === "number" ? clockLabel(seconds) : null,
+    approximate: exact ? null : t("Approximate position"),
+  };
+}
 
 export function LiveMapCard({
   dot,
@@ -57,19 +84,27 @@ export function LiveMapCard({
   onProfile,
   cheer,
   invite,
+  fromList = false,
 }: Props) {
+  const name = useRef<Text>(null);
+  useEffect(() => {
+    if (fromList && name.current !== null) {
+      AccessibilityInfo.sendAccessibilityEvent(name.current, "focus");
+    }
+  }, [fromList]);
   const colour = sportColour(color.liveMap, dot.activity);
-  const sport = activityName(dot.activity);
-  const state = dot.state === "paused" ? t("Paused") : null;
-  const distance =
-    typeof dot.distance_m === "number" ? distanceLabel(dot.distance_m) : null;
-  const time = typeof dot.duration_s === "number" ? clockLabel(dot.duration_s) : null;
+  const { sport, paused, distance, time, approximate } = shownOf(dot);
   return (
     <Glass corner={radius.lg} style={styles.card} testID="live-map-card">
       <View style={styles.who}>
         <PersonPhoto person={dot.person} size={PHOTO} source={photo} />
         <View style={styles.words}>
-          <Text style={styles.name} numberOfLines={1} accessibilityRole="header">
+          <Text
+            ref={name}
+            style={styles.name}
+            numberOfLines={1}
+            accessibilityRole="header"
+          >
             {dot.person.username}
           </Text>
           <View style={styles.sport}>
@@ -78,14 +113,14 @@ export function LiveMapCard({
               testID="live-map-card-kind"
             />
             <Text style={styles.line} numberOfLines={1}>
-              {state === null ? sport : `${sport} · ${state}`}
+              {paused === null ? sport : `${sport} · ${paused}`}
             </Text>
           </View>
         </View>
       </View>
-      {!dot.exact && (
+      {approximate !== null && (
         <Text style={styles.approximate} testID="live-map-card-approximate">
-          {t("Approximate position")}
+          {approximate}
         </Text>
       )}
       {(distance !== null || time !== null) && (

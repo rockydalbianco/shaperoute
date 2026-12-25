@@ -64,6 +64,7 @@ from shaperoute_api.live_videos import (
 )
 from shaperoute_api.report_email import LINK_PATH, ReportEmails
 
+BACKUP = Path(__file__).resolve().parents[3] / "deploy" / "backup.sh"
 Headers = dict[str, str]
 # The example update is of 07:00 on 2026-11-09, as in test_live_shares.py.
 START = datetime(2026, 11, 9, 7, 0, tzinfo=UTC)
@@ -616,7 +617,16 @@ def test_a_video_taken_off_since_its_report_says_so(
     assert "Hidden already: yes" in text
 
 
-# --- The copy of one's data ---
+# --- The copies ---
+
+
+def test_the_nightly_copies_leave_the_videos_out() -> None:
+    """The rows point at a live share, and the shares' rows are not in the
+    nightly copies (deploy/backup.sh): a copy holding the videos without
+    their shares would not restore."""
+    script = BACKUP.read_text(encoding="utf-8")
+    assert "--exclude-table-data=live_shares \\\n" in script
+    assert "--exclude-table-data=live_share_videos \\\n" in script
 
 
 def test_the_video_is_in_its_owner_s_copy_and_in_nobody_else_s(

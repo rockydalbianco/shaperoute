@@ -57,6 +57,8 @@ class Message:
     body: str
     # What the app opens when the notification is touched (push.py).
     data: Mapping[str, str] = field(default_factory=dict)
+    # The buttons under it: a category the app declared to the phone.
+    category: str | None = None
 
 
 @dataclass(frozen=True)
@@ -102,12 +104,15 @@ def _ticket(to: str, item: Any) -> Ticket:
 
 
 def _wire(message: Message) -> dict[str, Any]:
-    return {
+    wire: dict[str, Any] = {
         "to": message.to,
         "body": message.body,
         "data": dict(message.data),
         "sound": "default",
     }
+    if message.category is not None:
+        wire["categoryId"] = message.category
+    return wire
 
 
 @dataclass(frozen=True)

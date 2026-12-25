@@ -4821,7 +4821,8 @@ la pagina dei contatti.
 |---|---|---|
 | `GET /me/safety-contacts` | i contatti salvati, senza chi ha un blocco di mezzo o è nascosto | `200` `SafetyContacts` |
 | `POST /me/safety-contacts` | `public_id` di una persona **o** `email` | `201` `SafetyContact` nuovo, `200` se c'era già; `404` per chi non si segue e con cui non si scrive, o con un blocco di mezzo; `422` oltre 10, o per un indirizzo che ha chiesto di non ricevere queste email |
-| `DELETE /me/safety-contacts/{id}` | toglie un contatto; un controllo in corso tiene la sua copia | `204`; `404` |
+| `DELETE /me/safety-contacts/{id}` | toglie un contatto; un controllo in corso tiene la sua copia, ma chi era già stato avvisato perde subito la live | `204`; `404` |
+| `POST /me/safety-contacts/{id}/invite` | rimanda l'email «ti ha aggiunto», con un link nuovo, a un indirizzo ancora in attesa | `204` partita; `404`; `422` per una persona, chi ha già accettato o un indirizzo fermato; `429` oltre 5 email al giorno per account o 2 per indirizzo; `502` se non è partita |
 | `PUT /me/live-shares/{id}/checkin` | `back_by`, `utc_offset_min`, `language`, `contacts` (1–3 id) | `200` `SafetyCheckin` armato (o riarmato); `404` live non sua o contatto ignoto; `429` oltre 10 al minuto per account; `409` dopo un avviso; `410` live finita; `422` per una live senza mappa (piscina, palestra, stretching, yoga) o un'ora non dopo adesso e non entro la fine della live |
 | `GET /me/live-shares/{id}/checkin` | il controllo | `200` `SafetyCheckin`; `404` |
 | `POST /me/live-shares/{id}/checkin/ok` | «Sto bene»; `extend_min` è «+30 min» | `200` `SafetyCheckin` |
@@ -4874,9 +4875,23 @@ la pagina dei contatti.
   fino ad allora e li toglie alla fine della finestra o alla chiusura del
   link. A live finita o fermata la finestra non vale più, anche prima del
   giro. Il giro chiude un controllo avvisato quando la live è fermata o
-  finita dal proprietario o dopo le 24 ore, non alla sola scadenza. Una
-  nuova live dello stesso account ferma anche quella tenuta per i
-  contatti.
+  finita dal proprietario o dopo le 24 ore, non alla sola scadenza.
+- **Una nuova live non chiude mai un controllo aperto** (parte A5, scelta
+  dell'utente del 2026-12-23): `POST /me/live-shares` e `POST
+  /me/planned-lives/{id}/start` rispondono `409` con
+  `fixtures/safety-checkin-open.json` (`error.code: "checkin_open"`,
+  `error.share_id`: la live del controllo, anche di un altro telefono
+  dello stesso account) finché ce n'è uno `armed`, `asking` o `alerted`.
+  L'app chiede «Stai bene?»; con il sì manda `DELETE
+  /me/live-shares/{share_id}/checkin` (chi era stato avvisato lo sa) e
+  chiede di nuovo la live. Senza risposta il controllo resta e l'avviso
+  parte come sempre. Il codice è solo di questa risposta, non sta in
+  `ErrorCode`. Una live già scaduta resta «scaduta», mai «fermata»: da
+  fuori non si capisce che c'era un controllo.
+- **Server giù a cavallo della fine della live** (parte A5, accettato): i
+  15 minuti qui sotto contano dalla fine, non dal ritorno del server. Se
+  torna dopo, l'avviso parte lo stesso ma senza posizione: serve un
+  server fermo oltre 15 minuti proprio alla fine delle 24 ore.
 - **15 minuti per l'avviso** (seconda rilettura di #2398, scelta
   dell'utente del 2026-12-23): con il controllo ancora in attesa
   (`armed`, `asking`) la live resta viva 15 minuti dopo `expires_at` solo
@@ -4892,13 +4907,24 @@ la pagina dei contatti.
 - **Il link dei contatti si chiude** con «Sto bene», con «Sono arrivato»
   dopo un avviso, con la live fermata o finita, o 24 ore dopo l'avviso: la
   finestra dei contatti finisce, e chi aveva avuto la live solo per
-  l'avviso (`recipient_added`) la perde.
+  l'avviso (`recipient_added`) la perde. Una persona tolta dai contatti, o
+  che smette di esserlo, la perde subito (non se gliel'aveva mandata chi è
+  uscito). Il link nell'email è uno per tutti gli indirizzi: per un
+  indirizzo tolto vale fino alla chiusura qui sopra, al più 24 ore.
 - **«Sto bene»**: dopo la domanda, `late` dà 30 minuti da adesso e `still`
   riparte a contare da adesso; prima, `extend_min` sposta l'ora; dopo
   l'avviso, `ok` e ai contatti la push `safety_ok`. «Sono arrivato» dopo
   un avviso dice prima ai contatti che va tutto bene.
+- **Partito vuol dire arrivato a un telefono** (parte A5):
+  `Pusher.deliver` risponde sì solo se Expo ha preso la push per almeno un
+  telefono. Un contatto con le notifiche spente o senza telefono resta da
+  avvisare: si riprova come ogni pezzo non partito, e il proprietario lo
+  legge in `contacts[].told` del controllo (`false` finché non è partita
+  la sua push o la sua lettera). Un contatto che non lo è più ha lì
+  `state: "left"`.
 - **Le push** (`safety_check`, `safety_alert`, `safety_ok`) aprono la live
-  (`data.share_id`); non stanno nel campanello. Le ore dei testi sono
+  (`data.share_id`). `safety_check` porta anche `categoryId:
+  "safety_check"`: i pulsanti che l'app dichiara al telefono. Le ore dei testi sono
   quelle del telefono di chi è uscito (`utc_offset_min`).
 - **La pagina dei contatti** mostra quello che mostra `GET /live` e il
   perché (`username` di chi è uscito, `reason`, `back_by`, `still_since`,
@@ -4982,9 +5008,15 @@ la pagina dei contatti.
     di fare da contatto di sicurezza», anche nel campanello) e risponde
     con `GET /me/safety-requests` (`SafetyRequests`) e `POST
     /me/safety-requests/{id}/accept` o `…/decline` (`204`; la stessa
-    risposta due volte è la stessa, l'altra dopo `404`). Chi rifiuta
-    sparisce dalla lista di chi l'ha chiesto, che non ne riceve notizia;
-    aggiungerla di nuovo non chiede più niente;
+    risposta due volte è la stessa; accettare dopo un no `404`). Chi
+    rifiuta resta «in attesa» per chi l'ha chiesto, che non ne riceve
+    notizia (nemmeno nella copia dei dati); tolta e aggiunta di nuovo,
+    non le si chiede più niente;
+  - chi ha accettato può smettere (parte A5, scelta dell'utente del
+    2026-12-25): `accepted` di `GET /me/safety-requests` dice di chi è
+    contatto, `…/decline` lo toglie. Nessuna push: chi è uscito lo vede
+    nella lista con `state: "left"` e non può sceglierlo (`422`); può
+    chiederglielo di nuovo una volta, aggiungendolo;
   - un indirizzo accetta dal link «Accetto» dell'email «ti ha aggiunto»:
     `GET`/`POST /safety-email/accept?t=&l=`, **senza chiave**
     (`access.OPEN_PATHS`). `t` è l'id del contatto e l'ora del link con un

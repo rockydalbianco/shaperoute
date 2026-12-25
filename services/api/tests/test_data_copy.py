@@ -273,6 +273,38 @@ def test_a_cheer_in_the_copy_says_nothing_of_the_live_or_of_its_alert(
         assert live.encode() not in everything(archive)
 
 
+def test_a_safety_contact_s_no_is_not_in_the_copy(
+    client: TestClient,
+    copies: DataCopies,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    """TASK-597 part A5: who said no reads as not answered yet, here as in
+    the app, and one the owner took away is not there at all."""
+    me, _ = signed_up(client), other(client)
+
+    def copied() -> list[dict[str, Any]]:
+        assert client.post("/me/data-copy", headers=me).status_code == 202
+        made(copies)
+        return table(zipped(client, me), "safety_contacts")
+
+    with database.connect() as conn:
+        conn.execute(
+            "INSERT INTO safety_contacts"
+            " (owner_id, contact_user_id, created_at, declined_at)"
+            " SELECT o.id, c.id, %s, %s FROM users o, users c"
+            " WHERE o.email = %s AND c.email = %s",
+            (wall.t, wall.t, OWNER_EMAIL, OTHER_EMAIL),
+        )
+    (contact,) = copied()
+    assert contact["accepted_at"] is None
+    assert "declined_at" not in contact and "removed_at" not in contact
+    with database.connect() as conn:
+        conn.execute("UPDATE safety_contacts SET removed_at = %s", (wall.t,))
+    wall.t += timedelta(days=1, seconds=1)
+    assert copied() == []
+
+
 def test_one_copy_a_day(client: TestClient, wall: WallClock) -> None:  # noqa: F811
     me = signed_up(client)
     assert client.post("/me/data-copy", headers=me).status_code == 202

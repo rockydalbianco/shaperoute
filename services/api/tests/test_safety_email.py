@@ -678,6 +678,61 @@ def test_an_address_removed_and_added_again_gets_the_new_link(
     assert saved["state"] == "ok"
 
 
+def test_an_invite_goes_again_with_a_link_that_works(
+    app: TestClient,  # noqa: F811
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    outbox = Outbox()
+    app.app.state.safety_mailer = emails_of(database, wall, outbox)  # type: ignore[attr-defined]
+    ada = person(app, "ada")
+    contact = added(app, ada, email=ANNA).json()
+    again = f"/me/safety-contacts/{contact['id']}/invite"
+    # The first link is too old: the invite makes a new one.
+    wall.t += ACCEPT_LINK_LIFE
+    assert app.post(again, headers=ada).status_code == 204
+    old, new = outbox.to(ANNA)
+    assert old["subject"] == new["subject"]
+    web = accept_app(database, wall, outbox)
+    assert web.post(accept_url(old)).status_code == 404
+    # Written to NOTICES_PER_ADDRESS times: the owner is told it did not go.
+    assert NOTICES_PER_ADDRESS == 2
+    wall.t += MINUTE
+    assert app.post(again, headers=ada).status_code == 429
+    assert len(outbox.to(ANNA)) == 2
+    # Nobody else's to send; accepted, nothing to send.
+    bob = person(app, "bob")
+    assert app.post(again, headers=bob).status_code == 404
+    assert web.post(accept_url(new)).status_code == 200
+    assert app.post(again, headers=ada).status_code == 422
+
+
+def test_an_invite_that_did_not_leave_says_so(
+    app: TestClient,  # noqa: F811
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    ada = person(app, "ada")
+    contact = added(app, ada, email=ANNA).json()
+    again = f"/me/safety-contacts/{contact['id']}/invite"
+    app.app.state.safety_mailer = SafetyEmails(  # type: ignore[attr-defined]
+        database,
+        Resend("key", SENDER, send=lambda call: Reply(500, {}, b"")),
+        SafetyStopLinks(SECRET, BASE),
+        SafetyAcceptLinks(SECRET, BASE),
+        now=wall,
+        run=lambda task: task(),
+    )
+    assert app.post(again, headers=ada).status_code == 502
+    # An address that stopped these emails is not written to.
+    with database.connect() as conn:
+        conn.execute(
+            "INSERT INTO email_stops (email_hash, stopped_at) VALUES (%s, %s)",
+            (email_hash(ANNA), START),
+        )
+    assert app.post(again, headers=ada).status_code == 422
+
+
 def accept_app(
     database: Database, wall: WallClock, outbox: Outbox  # noqa: F811
 ) -> TestClient:

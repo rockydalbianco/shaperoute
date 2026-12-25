@@ -66,6 +66,7 @@ from shaperoute_api.away_texts import ACCENT, ON_ACCENT
 from shaperoute_api.db import Database
 from shaperoute_api.resend_email import Email, Resend
 from shaperoute_api.safety_checkins import (
+    InviteOutcome,
     SafetyLetter,
     email_hash,
     email_key,
@@ -797,10 +798,21 @@ class SafetyEmails:
         except Exception:
             log.exception("safety email: an «added you» could not be queued")
 
-    def _send_added(self, owner_id: int, email: str, contact_id: UUID) -> None:
+    def invite(self, owner_id: int, email: str, contact_id: str) -> InviteOutcome:
+        """The same email again, now, with a new «Accept» link: whether it
+        left. Its key is of the minute, as its link: a button touched twice
+        writes once."""
+        minute = int(self.now().timestamp() // 60)
+        return self._send_added(
+            owner_id, email, UUID(contact_id), f"safety-invite-{contact_id}-{minute}"
+        )
+
+    def _send_added(
+        self, owner_id: int, email: str, contact_id: UUID, key: str | None = None
+    ) -> InviteOutcome:
         try:
             if self._stopped((email,)):
-                return
+                return "failed"
             with self.database.connect() as conn:
                 owner = conn.execute(
                     f"SELECT u.username, {language_sql('u')} AS language"
@@ -808,9 +820,9 @@ class SafetyEmails:
                     (owner_id,),
                 ).fetchone()
             if owner is None:
-                return
+                return "failed"
             if self.by_address.wait_s(email_hash(email).hex()) > 0:
-                return
+                return "too_soon"
             language = language_of(owner["language"])
             words = WORDS[language]
             consent = CONSENT_WORDS[language]
@@ -829,13 +841,16 @@ class SafetyEmails:
                     # Each contact row its own: an address removed and added
                     # again gets the new row's link, not Resend's answer to
                     # the old one (review of #2361, b).
-                    f"safety-added-{contact_id}",
+                    key or f"safety-added-{contact_id}",
                 )
             )
             if sent is None:
                 log.warning("safety email: an «added you» was not taken")
+                return "failed"
+            return "sent"
         except Exception:
             log.exception("safety email: an «added you» failed")
+            return "failed"
 
     def warn(
         self, letter: SafetyLetter, on_taken: Callable[[str], None] | None = None

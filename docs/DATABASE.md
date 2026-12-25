@@ -1111,12 +1111,19 @@ mappa Live»; il numero è del Coordinatore):
   `live_shares` a cui puntano: una copia che li tenesse senza la live non
   si ripristinerebbe. `live_map_prefs` resta nelle copie.
 
+Migrazione `0140_safety_contact_removed.sql` (TASK-597 parte A5, ADR-0463):
+una colonna, `safety_contacts.removed_at`. Chi ha detto no compare a chi
+l'ha chiesto come «in attesa», così il rifiuto non si deduce; se il
+proprietario lo toglie, la riga resta ma non si vede più (né nella lista,
+né nella copia dei dati, `data_copy.UNSEEN`), e riaggiungerlo non chiede
+di nuovo. Ogni altro contatto tolto si cancella. `accepted_at` e
+`declined_at` insieme: ha accettato e poi ha smesso (`state: "left"`).
+
 Migrazione `0123_safety_consents.sql` (TASK-597 parte A4, ADR-0463; il
 numero è del Coordinatore): solo aggiunte. `safety_contacts.accepted_at`
 (il contatto ha detto sì: in app o dal link dell'email; finché è vuota
 non si sceglie e non si avvisa) e `declined_at` (una persona ha detto no:
-la riga resta, così non si chiede di nuovo, e chi l'aveva chiesta non la
-vede più); indice parziale `safety_contacts_pending` sulle richieste da
+la riga resta, così non si chiede di nuovo); indice parziale `safety_contacts_pending` sulle richieste da
 rispondere. `safety_checkins.ok_by` (`ok` o `arrived`: il testo ai
 contatti) e `ok_tried_at` (l'ultimo tentativo di «sta bene» per email, per
 spargerli in un'ora).

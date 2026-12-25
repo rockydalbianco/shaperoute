@@ -96,7 +96,6 @@ from shaperoute_api.accounts import (
 from shaperoute_api.db import Database
 from shaperoute_api.expo_push import (
     DEVICE_NOT_REGISTERED,
-    UNREACHABLE,
     Expo,
     Message,
     Ticket,
@@ -1089,6 +1088,13 @@ def text_of(event: PushEvent, name: str, language: str | None) -> str:
     )
 
 
+# The notifications with buttons, and the category the app gives them
+# (expo-notifications, setNotificationCategoryAsync): «Are you OK?» is
+# answered without opening the app (TASK-597 part C). An app that declared no
+# such category shows the notification without buttons.
+CATEGORIES: Mapping[str, str] = {"safety_check": "safety_check"}
+
+
 def data_of(event: PushEvent, actor_public_id: UUID, actor_name: str) -> dict[str, str]:
     """What the app opens when the notification is touched: the monthly
     challenge, the group run, the challenge of the game, the drawing, or
@@ -1226,21 +1232,22 @@ class Pusher:
 
     def deliver(self, event: PushEvent) -> bool:
         """As notify, but now, in the caller's thread, and without the check
-        of the same event: whether the push left (Expo answered for each
-        message, or there was nobody to tell). For a warning that must not be
-        lost (the safety check-in, TASK-597): its caller sends it again when
-        this is False."""
+        of the same event: whether the push left for a phone at least (Expo
+        took it). Nobody to tell (notifications off, no phone) is not «left»
+        (TASK-597, review of #2398): a warning that reached nobody would read
+        as sent. For what must not be lost (the safety check-in): its caller
+        sends it again when this is False."""
         try:
             self._tell(event)
             messages = self.messages(event)
             if not messages:
-                return True
+                return False
             tickets = self.expo.push(messages)
             self._after(tickets)
         except Exception:
             log.exception("push: %s not delivered", event.kind)
             return False
-        return not any(t.error == UNREACHABLE for t in tickets)
+        return any(t.error is None for t in tickets)
 
     def notify_all(self, events: Sequence[PushEvent]) -> None:
         """The events of one write, each as notify does, in their order and
@@ -1306,7 +1313,12 @@ class Pusher:
         name = people["username"]
         data = data_of(event, people["public_id"], name)
         return [
-            Message(phone["token"], text_of(event, name, phone["language"]), data)
+            Message(
+                phone["token"],
+                text_of(event, name, phone["language"]),
+                data,
+                CATEGORIES.get(event.kind),
+            )
             for phone in phones
         ]
 

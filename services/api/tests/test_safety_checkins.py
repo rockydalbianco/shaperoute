@@ -29,7 +29,12 @@ from test_push import FakeExpo, push_on, put_token
 from shaperoute_api import live_shares, safety_checkins
 from shaperoute_api.db import Database
 from shaperoute_api.expo_push import Expo
-from shaperoute_api.live_shares import CHECKIN_GRACE, LIVE_PAGE, LiveShares
+from shaperoute_api.live_shares import (
+    CHECKIN_GRACE,
+    LIVE_PAGE,
+    CheckinOpenBody,
+    LiveShares,
+)
 from shaperoute_api.notification_list import NotificationList
 from shaperoute_api.push import Pusher
 from shaperoute_api.safety_checkins import (
@@ -45,6 +50,7 @@ from shaperoute_api.safety_checkins import (
     NO_STILL_ACTIVITIES,
     RESEND_AFTER,
     STILL_AFTER,
+    InviteOutcome,
     SafetyCheckinBody,
     SafetyCheckinRequestBody,
     SafetyCheckins,
@@ -52,6 +58,7 @@ from shaperoute_api.safety_checkins import (
     SafetyContactsBody,
     SafetyLetter,
     SafetyLiveViewBody,
+    SafetyRequestsBody,
     clock_text,
     email_hash,
     still_since,
@@ -85,6 +92,10 @@ class Mailer:
 
     def added(self, owner_id: int, email: str, contact_id: str) -> None:
         self.saved.append((owner_id, email))
+
+    def invite(self, owner_id: int, email: str, contact_id: str) -> InviteOutcome:
+        self.saved.append((owner_id, email))
+        return "sent"
 
     def warn(
         self, letter: SafetyLetter, on_taken: Callable[[str], None] | None = None
@@ -179,6 +190,19 @@ def added(app: TestClient, who: Headers, **body: Any) -> Any:
 def share(app: TestClient, who: Headers, **changes: Any) -> str:
     body = {**fixture("live-share-request.json"), **changes}
     answer = app.post("/me/live-shares", json=body, headers=who)
+    assert answer.status_code == 201, answer.text
+    return str(answer.json()["id"])
+
+
+def share_after(app: TestClient, who: Headers) -> str:
+    """A new share, its owner having stopped the one a check-in is open on,
+    if any: a new one never does it alone (part A5)."""
+    body = fixture("live-share-request.json")
+    answer = app.post("/me/live-shares", json=body, headers=who)
+    if answer.status_code == 409:
+        before = answer.json()["error"]["share_id"]
+        assert app.delete(f"/me/live-shares/{before}", headers=who).is_success
+        return share(app, who)
     assert answer.status_code == 201, answer.text
     return str(answer.json()["id"])
 
@@ -288,6 +312,9 @@ def test_the_examples_are_of_the_contract() -> None:
     SafetyCheckinRequestBody.model_validate(fixture("safety-checkin-request.json"))
     SafetyCheckinBody.model_validate(fixture("safety-checkin.json"))
     SafetyLiveViewBody.model_validate(fixture("safety-live-view.json"))
+    SafetyRequestsBody.model_validate(fixture("safety-requests.json"))
+    example = fixture("safety-checkin-open.json")
+    assert CheckinOpenBody.model_validate(example).model_dump() == example
 
 
 def test_a_contact_is_a_person_or_an_address_not_both() -> None:
@@ -539,6 +566,8 @@ def test_late_it_asks_then_warns_each_contact_once(
         " Se non rispondi entro 5 minuti avvisiamo i tuoi contatti."
     )
     assert asked["data"] == {"kind": "safety_check", "share_id": live}
+    # Its buttons: the category the app declared. No other has any.
+    assert asked["categoryId"] == "safety_check"
     assert told(expo, "bob") == []
     # Before ANSWER_WITHIN, nothing more.
     wall.t += ANSWER_WITHIN - MINUTE
@@ -552,6 +581,7 @@ def test_late_it_asks_then_warns_each_contact_once(
         " e non ha ancora chiuso l'attività."
     )
     assert warned["data"] == {"kind": "safety_alert", "share_id": live}
+    assert "categoryId" not in warned
     [letter] = mailer.letters
     assert letter.kind == "alert"
     assert letter.emails == (ANNA,)
@@ -1804,7 +1834,7 @@ def test_a_person_is_asked_and_can_be_chosen_only_after_saying_yes(
     assert app.post(url.replace("accept", "decline"), headers=ada).status_code == 404
 
 
-def test_a_declined_person_just_stops_showing(
+def test_a_declined_person_reads_as_waiting(
     app: TestClient,
     expo: FakeExpo,
 ) -> None:
@@ -1819,9 +1849,21 @@ def test_a_declined_person_just_stops_showing(
     # Answered: no accepting it after.
     accept = decline.replace("decline", "accept")
     assert app.post(accept, headers=bob).status_code == 404
-    assert app.get("/me/safety-contacts", headers=ada).json() == {"contacts": []}
-    # Nothing tells ada (condition 3 of the go for A4).
+    # Nothing tells ada (condition 3 of the go for A4): bob reads as one who
+    # has not answered, in the list and when chosen (part A5).
     assert told(expo, "ada") == []
+    listed = app.get("/me/safety-contacts", headers=ada).json()["contacts"]
+    assert listed == [contact]
+    live = share(app, ada)
+    body = {
+        "back_by": BACK_BY.isoformat(),
+        "utc_offset_min": 60,
+        "language": "it",
+        "contacts": [contact["id"]],
+    }
+    chosen = app.put(f"/me/live-shares/{live}/checkin", json=body, headers=ada)
+    assert chosen.status_code == 422
+    assert "not accepted" in chosen.json()["error"]["message"]
     # Asking again asks nobody: the same contact, still waiting to ada.
     again = added(app, ada, public_id=public_id(app, bob))
     assert again.status_code == 200
@@ -1829,11 +1871,20 @@ def test_a_declined_person_just_stops_showing(
     assert again.json()["state"] == "pending"
     assert len(told(expo, "bob", requests=True)) == 1
     assert requests_of(app, bob) == []
-    # Removing it keeps it declined.
-    gone = app.delete(f"/me/safety-contacts/{contact['id']}", headers=ada)
-    assert gone.status_code == 204
-    assert added(app, ada, public_id=public_id(app, bob)).status_code == 200
+    # Removed, it is gone for ada as any other, once; added again, it is new
+    # and waiting; bob is not asked again.
+    url = f"/me/safety-contacts/{contact['id']}"
+    assert app.delete(url, headers=ada).status_code == 204
+    assert app.delete(url, headers=ada).status_code == 404
+    assert app.get("/me/safety-contacts", headers=ada).json() == {"contacts": []}
+    back = added(app, ada, public_id=public_id(app, bob))
+    assert back.status_code == 201
+    assert back.json()["state"] == "pending"
+    assert app.get("/me/safety-contacts", headers=ada).json()["contacts"] == [
+        back.json()
+    ]
     assert len(told(expo, "bob", requests=True)) == 1
+    assert requests_of(app, bob) == []
 
 
 def test_a_pending_contact_is_never_warned(
@@ -1865,7 +1916,7 @@ def told_elsewhere(
         for c in app.get("/me/safety-contacts", headers=ada).json()["contacts"]
         if c["email"] == ANNA
     ]
-    other = share(app, ada)
+    other = share_after(app, ada)
     at(app, ada, other, wall, HOME)
     assert armed(app, ada, other, [contact["id"]]).status_code == 200
     with database.connect() as conn:
@@ -1883,7 +1934,7 @@ def late_with_all(
     wall: WallClock,  # noqa: F811
 ) -> str:
     """A new share of ada's with all her contacts, late and warned."""
-    live = share(app, ada)
+    live = share_after(app, ada)
     at(app, ada, live, wall, HOME)
     contacts = app.get("/me/safety-contacts", headers=ada).json()["contacts"]
     body = {
@@ -1912,7 +1963,7 @@ def test_three_warnings_a_day_per_mailbox_and_the_all_clear_still_goes(
     app.app.state.ada = ada  # type: ignore[attr-defined]
     for _ in range(MAX_WARNINGS_PER_ADDRESS - 1):
         told_elsewhere(app, database, wall)
-    # A new share ends the one before: out()'s too.
+    # The one before is stopped first (share_after): out()'s too.
     live = late_with_all(app, ada, database, wall)
     # The third of the day: anna is written to.
     [alert] = [letter for letter in mailer.letters if letter.kind == "alert"]
@@ -2370,7 +2421,8 @@ def test_a_new_recording_ends_the_share_the_contacts_keep(
     ada, bob, live = warned(app, database, wall)
     wall.t = expire_soon(database, live, wall) + MINUTE
     assert sees_points(app, bob, live)
-    share(app, ada)
+    # Not by itself (part A5): ada stops it, and only then a new one starts.
+    share_after(app, ada)
     assert not sees_points(app, bob, live)
     assert sent_after_the_end(app, ada, live, wall).status_code == 410
     turn(app, database, wall)
@@ -2660,3 +2712,266 @@ def test_a_share_without_a_check_in_keeps_its_first_points(
     seen = app.get(f"/live-shares/{live}", headers=ada).json()
     assert seen["points"][0][:2] == list(HOME)
     assert seen["points"][-1][:2] == [HOME[0] + STEP, HOME[1]]
+
+
+# --- Before the switch is on (part A5) ---
+
+
+def new_share(app: TestClient, who: Headers) -> Any:
+    return app.post(
+        "/me/live-shares", json=fixture("live-share-request.json"), headers=who
+    )
+
+
+def status_of(app: TestClient, public: str) -> str:
+    """What whoever has the public link reads."""
+    return str(app.get("/live", params={"t": public}).json()["status"])
+
+
+def contact_named(app: TestClient, ada: Headers, name: str) -> dict[str, Any]:
+    listed = app.get("/me/safety-contacts", headers=ada).json()["contacts"]
+    [found] = [c for c in listed if c["person"] and c["person"]["username"] == name]
+    return dict(found)
+
+
+def told_flags(app: TestClient, ada: Headers, live: str) -> list[bool]:
+    return [c["told"] for c in checkin(app, ada, live)["contacts"]]
+
+
+def test_a_warning_that_reached_no_phone_is_not_sent(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+    mailer: Mailer,
+) -> None:
+    # Condition 1 of the switch: «sent» only if it left for somebody.
+    ada, bob, live = out(app, wall)
+    with database.connect() as conn:
+        conn.execute(
+            "DELETE FROM push_tokens WHERE user_id ="
+            " (SELECT id FROM users WHERE username = 'bob')"
+        )
+    walking(app, ada, live, wall, BACK_BY)
+    turn(app, database, wall)
+    wall.t += ANSWER_WITHIN
+    turn(app, database, wall)
+    assert checkin(app, ada, live)["state"] == "alerted"
+    # The owner reads who the warning reached: anna by email, bob not.
+    assert told_flags(app, ada, live) == [False, True]
+    # His phone is back: tried again, and it reaches him, once.
+    phone(app, bob, "bob", "it")
+    for _ in range(2):
+        wall.t += RESEND_AFTER
+        turn(app, database, wall)
+    assert kinds(expo, "bob") == ["safety_alert"]
+    assert told_flags(app, ada, live) == [True, True]
+    assert len(mailer.letters) == 1
+
+
+def test_a_new_share_never_closes_an_open_check_in(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+) -> None:
+    # The user's choice of 2026-12-23: the app asks first.
+    ada, bob, live = out(app, wall)
+    refused = new_share(app, ada)
+    assert refused.status_code == 409
+    error = refused.json()["error"]
+    assert (error["code"], error["share_id"]) == ("checkin_open", live)
+    assert checkin(app, ada, live)["state"] == "armed"
+    # No answer: the check-in goes on, and warns as always.
+    walking(app, ada, live, wall, BACK_BY)
+    turn(app, database, wall)
+    assert new_share(app, ada).status_code == 409
+    wall.t += ANSWER_WITHIN
+    turn(app, database, wall)
+    assert checkin(app, ada, live)["state"] == "alerted"
+    assert new_share(app, ada).status_code == 409
+    assert kinds(expo, "bob") == ["safety_alert"]
+    # «Yes»: it ends, bob hears it, and the new share starts.
+    assert app.delete(f"/me/live-shares/{live}/checkin", headers=ada).is_success
+    assert kinds(expo, "bob") == ["safety_alert", "safety_ok"]
+    assert new_share(app, ada).status_code == 201
+    # Somebody else's check-in is nobody's business.
+    assert new_share(app, bob).status_code == 201
+
+
+def test_a_new_share_leaves_an_expired_one_expired(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    # Condition B: «stopped» would say there was a check-in.
+    ada, _, live = out(app, wall)
+    url = app.post(f"/me/live-shares/{live}/link", headers=ada).json()["url"]
+    public = url[len(LIVE_PAGE) :]
+    walking(app, ada, live, wall, BACK_BY - MINUTE)
+    wall.t = expire_soon(database, live, wall) + MINUTE
+    assert status_of(app, public) == "expired"
+    assert new_share(app, ada).status_code == 409
+    assert app.delete(f"/me/live-shares/{live}/checkin", headers=ada).is_success
+    assert new_share(app, ada).status_code == 201
+    assert status_of(app, public) == "expired"
+    sweep(database, wall)
+    assert points_kept(database, live) == 0
+
+
+def test_a_contact_removed_after_the_warning_loses_the_share(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    # Condition 2, before the share's end too.
+    ada, bob, live = warned(app, database, wall)
+    assert sees_points(app, bob, live)
+    contact = contact_named(app, ada, "bob")
+    gone = app.delete(f"/me/safety-contacts/{contact['id']}", headers=ada)
+    assert gone.status_code == 204
+    assert not sees_points(app, bob, live)
+    # The owner sees he will not be warned of anything more.
+    assert checkin(app, ada, live)["contacts"][0]["state"] == "left"
+
+
+def test_a_contact_ada_sent_the_share_herself_keeps_it(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    ada, bob, live = out(app, wall)
+    to = {"to": [public_id(app, bob)]}
+    sent = app.post(f"/me/live-shares/{live}/send", json=to, headers=ada)
+    assert sent.status_code == 200, sent.text
+    walking(app, ada, live, wall, BACK_BY)
+    turn(app, database, wall)
+    wall.t += ANSWER_WITHIN
+    turn(app, database, wall)
+    contact = contact_named(app, ada, "bob")
+    app.delete(f"/me/safety-contacts/{contact['id']}", headers=ada)
+    # Hers to give, not the warning's to take back.
+    assert sees_points(app, bob, live)
+
+
+def test_who_accepted_can_stop_being_a_contact(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+) -> None:
+    # The user's choice of 2026-12-25.
+    ada, bob, live = warned(app, database, wall)
+    answer = app.get("/me/safety-requests", headers=bob).json()
+    assert answer["requests"] == []
+    [mine] = answer["accepted"]
+    assert mine["person"]["username"] == "ada"
+    before = len(told(expo, "ada", requests=True))
+    stop_url = f"/me/safety-requests/{mine['id']}/decline"
+    assert app.post(stop_url, headers=bob).status_code == 204
+    assert app.post(stop_url, headers=bob).status_code == 204
+    # The share is gone at once; ada sees it in the list, no push.
+    assert not sees_points(app, bob, live)
+    assert app.get("/me/safety-requests", headers=bob).json()["accepted"] == []
+    contact = contact_named(app, ada, "bob")
+    assert contact["state"] == "left"
+    assert len(told(expo, "ada", requests=True)) == before
+    accept_url = stop_url.replace("decline", "accept")
+    assert app.post(accept_url, headers=bob).status_code == 404
+    # He cannot be chosen.
+    assert app.delete(f"/me/live-shares/{live}/checkin", headers=ada).is_success
+    other = share(app, ada)
+    body = {
+        "back_by": (wall.t + timedelta(hours=1)).isoformat(),
+        "utc_offset_min": 60,
+        "language": "it",
+        "contacts": [contact["id"]],
+    }
+    url = f"/me/live-shares/{other}/checkin"
+    refused = app.put(url, json=body, headers=ada)
+    assert refused.status_code == 422
+    assert "no longer" in refused.json()["error"]["message"]
+    # ada may ask him again; a no to that is a no as any other.
+    again = added(app, ada, public_id=public_id(app, bob))
+    assert again.json()["state"] == "pending"
+    [request] = requests_of(app, bob)
+    declined = f"/me/safety-requests/{request['id']}/decline"
+    assert app.post(declined, headers=bob).status_code == 204
+    assert contact_named(app, ada, "bob")["state"] == "pending"
+    assert added(app, ada, public_id=public_id(app, bob)).status_code == 200
+    assert requests_of(app, bob) == []
+
+
+def test_a_chat_written_again_does_not_reach_who_left(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls: list[int] = []
+    real = safety_checkins.LiveShares.send
+
+    def send(self: Any, user: Any, share_id: str, body: Any, **kwargs: Any) -> Any:
+        calls.append(len(body.to))
+        if len(calls) == 1:
+            raise RuntimeError("the chat failed")
+        return real(self, user, share_id, body, **kwargs)
+
+    monkeypatch.setattr(safety_checkins.LiveShares, "send", send)
+    ada, bob, live = warned(app, database, wall)
+    [mine] = app.get("/me/safety-requests", headers=bob).json()["accepted"]
+    app.post(f"/me/safety-requests/{mine['id']}/decline", headers=bob)
+    wall.t += RESEND_AFTER
+    turn(app, database, wall)
+    # Nobody left to write to in the chat.
+    assert calls == [1]
+    assert not sees_points(app, bob, live)
+
+
+def test_who_leaves_while_the_chat_is_written_does_not_keep_the_share(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    ada, bob, live = out(app, wall)
+    [mine] = app.get("/me/safety-requests", headers=bob).json()["accepted"]
+    real = safety_checkins.LiveShares.send
+
+    def send(self: Any, *args: Any, **kwargs: Any) -> Any:
+        app.post(f"/me/safety-requests/{mine['id']}/decline", headers=bob)
+        return real(self, *args, **kwargs)
+
+    monkeypatch.setattr(safety_checkins.LiveShares, "send", send)
+    walking(app, ada, live, wall, BACK_BY)
+    turn(app, database, wall)
+    wall.t += ANSWER_WITHIN
+    turn(app, database, wall)
+    assert not sees_points(app, bob, live)
+
+
+def test_an_invite_is_for_an_address_still_waiting(
+    app: TestClient,
+    wall: WallClock,  # noqa: F811
+    mailer: Mailer,
+) -> None:
+    ada, bob = person(app, "ada"), person(app, "bob")
+    follow(app, ada, bob)
+    by_person = added(app, ada, public_id=public_id(app, bob)).json()["id"]
+    by_email = added(app, ada, email=ANNA).json()["id"]
+
+    def invite(contact: str) -> int:
+        url = f"/me/safety-contacts/{contact}/invite"
+        return int(app.post(url, headers=ada).status_code)
+
+    # A person has the request in the app.
+    assert invite(by_person) == 422
+    assert len(mailer.saved) == 1
+    # Each costs a slot of the day, as a new address.
+    for _ in range(NEW_ADDRESSES_PER_DAY - 1):
+        assert invite(by_email) == 204
+    assert invite(by_email) == 429
+    assert len(mailer.saved) == NEW_ADDRESSES_PER_DAY
+    accept_all(app)
+    wall.t += timedelta(days=1)
+    assert invite(by_email) == 422

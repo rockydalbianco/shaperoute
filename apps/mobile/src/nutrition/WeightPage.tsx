@@ -1,5 +1,5 @@
 import { type ReactNode, useState } from "react";
-import { ScrollView, Text, TextInput, View } from "react-native";
+import { ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { WEIGHT_KG } from "../body/bodyProfile";
 import { readNumber, weightKgOf, weightLabel, weightUnit } from "../body/bodyUnits";
@@ -18,9 +18,12 @@ import {
   weightStats,
   weeksIn,
 } from "../body/weighIns";
+import { shownTrend } from "../body/weightTrend";
+import { WEIGHT_TREND_ON } from "../body/weightTrendOn";
 import { gymStyles } from "../gym/gymStyles";
 import { t } from "../i18n";
 import { keyboardTone } from "../theme/keyboardTone";
+import { color } from "../theme/tokens";
 import { BackButton } from "../ui/BackButton";
 import { Tap } from "../ui/Tap";
 import { useUnits } from "../units/useUnits";
@@ -30,11 +33,18 @@ import { type LocalDay } from "./localDay";
 import { MeasurementPage } from "./MeasurementPage";
 import { AddMeasurementsForm, MeasureEntryView } from "./MeasurementsForm";
 import { MeasurementsSection } from "./MeasurementsSection";
+import { MeasureTable } from "./MeasureTablePage";
 import { chartPoints, WeightChart } from "./WeightChart";
 import { WeightGoalView } from "./WeightGoalSheet";
 import { Choices, weightStyles as styles, wordDay } from "./weightParts";
 import { useWeightPeriod } from "./weightPeriod";
-import { modeLabel, shortDay, signedPercent, signedWeight } from "./weightText";
+import {
+  modeLabel,
+  shortDay,
+  signedPercent,
+  signedWeight,
+  weighInDay,
+} from "./weightText";
 
 type Props = {
   visible: boolean;
@@ -50,7 +60,9 @@ type View_ =
   // The body measurements (TASK-624 part B): the five at once, a
   // measurement's page, and one of its entries to change.
   | { at: "measures-add" }
-  | { at: "measure"; measure: Measure; day: LocalDay | null };
+  | { at: "measure"; measure: Measure; day: LocalDay | null }
+  // The months in a table, with the summary (TASK-674 part C).
+  | { at: "measure-table" };
 
 /** The weigh-ins «All weigh-ins» shows at first, the latest, and how many
  * more each «Show more» adds (TASK-538, the user's choice 2): a year of
@@ -62,12 +74,12 @@ export const WEIGH_INS_SHOWN = 30;
 export { wordDay };
 
 /**
- * The weight page (TASK-489 part K1, ADR-0397 precisazione 8): the weight
- * today and how it changed, the line in kilograms (or pounds), the change
- * from the first weigh-in or its percent of the starting weight, over
- * weeks, months or all; the statistics; the calorie balance of the same
- * weeks beside the change, with no judgement; all the weigh-ins, each to
- * change or take away; and «My goal weight».
+ * The weight page (TASK-489 part K1, ADR-0397 precisazione 8): the latest
+ * weight with its day (TASK-682) and how it changed, the line in kilograms
+ * (or pounds), the change from the first weigh-in or its percent of the
+ * starting weight, over weeks, months or all; the statistics; the calorie
+ * balance of the same weeks beside the change, with no judgement; all the
+ * weigh-ins, each to change or take away; and «My goal weight».
  */
 export function WeightPage({ visible, today, now, onClose }: Props) {
   return (
@@ -116,6 +128,13 @@ function Body({ today, now }: { today: LocalDay; now: Date }) {
       </Frame>
     );
   }
+  if (view.at === "measure-table") {
+    return (
+      <Frame onBack={() => setView({ at: "page" })}>
+        <MeasureTable today={today} />
+      </Frame>
+    );
+  }
   if (view.at === "measure") {
     const { measure, day } = view;
     const toPage = () => setView({ at: "measure", measure, day: null });
@@ -136,6 +155,11 @@ function Body({ today, now }: { today: LocalDay; now: Date }) {
 
   const from = rangeStart(range, today);
   const shown = weighIns.entries.filter((entry) => from === null || entry.day >= from);
+  // The «Trend» (TASK-652): over all the weigh-ins, drawn over the range.
+  const trend = WEIGHT_TREND_ON ? shownTrend(weighIns.entries) : [];
+  const latestTrend = trend[trend.length - 1] ?? null;
+  const trendInRange = trend.filter((point) => from === null || point.day >= from);
+  const trendDrawn = trendInRange.length >= 2 && shown.length >= 2;
   const weeks = stats === null ? 0 : weeksIn(stats.days);
   const since =
     stats === null
@@ -162,10 +186,19 @@ function Body({ today, now }: { today: LocalDay; now: Date }) {
         </Text>
       ) : (
         <View style={styles.hero}>
-          <Text style={styles.muted}>{t("Today")}</Text>
+          <Text style={styles.muted} testID="weight-day">
+            {weighInDay(stats.latest.day, today)}
+          </Text>
           <Text style={styles.big} testID="weight-big">
             {modeLabel(mode, stats.latest.kg, stats.start.kg, units)}
           </Text>
+          {latestTrend !== null ? (
+            <Text style={styles.text} testID="weight-trend">
+              {t("Trend {weight}", {
+                weight: modeLabel(mode, latestTrend.kg, stats.start.kg, units),
+              })}
+            </Text>
+          ) : null}
           <Text style={styles.muted} testID="weight-sub">
             {mode === "change"
               ? since
@@ -183,15 +216,31 @@ function Body({ today, now }: { today: LocalDay; now: Date }) {
           {shown.length >= 2 ? (
             // Room under the words: the line's highest dot would touch them.
             <View style={styles.chart}>
+              {trendDrawn ? (
+                // Under the weigh-ins, on the same scale.
+                <View style={trendStyles.under} pointerEvents="none">
+                  <WeightChart
+                    key={`trend-${mode}-${range}`}
+                    points={chartPoints(
+                      chartValues(trendInRange, mode, stats.start),
+                      chartValues(shown, mode, stats.start),
+                    )}
+                    height={CHART_HEIGHT}
+                    stroke={4}
+                    colour={color.text}
+                    testID="weight-trend-chart"
+                  />
+                </View>
+              ) : null}
               <WeightChart
                 key={`${mode}-${range}`}
                 points={chartPoints(
-                  shown.map((entry) => ({
-                    at: daysBetween(stats.start.day, entry.day),
-                    value: valueIn(mode, entry.kg, stats.start.kg),
-                  })),
+                  chartValues(shown, mode, stats.start),
+                  trendDrawn ? chartValues(trendInRange, mode, stats.start) : [],
                 )}
-                height={120}
+                height={CHART_HEIGHT}
+                stroke={trendDrawn ? 2 : 3}
+                colour={trendDrawn ? color.textFaint : color.text}
                 dots
                 testID="weight-chart"
               />
@@ -201,6 +250,11 @@ function Body({ today, now }: { today: LocalDay; now: Date }) {
               {t("One weigh-in so far: the line starts with the next.")}
             </Text>
           )}
+          {trendDrawn ? (
+            <Text style={styles.muted} testID="weight-trend-note">
+              {t("The trend smooths out day-to-day changes in water and food.")}
+            </Text>
+          ) : null}
         </View>
       )}
 
@@ -228,7 +282,10 @@ function Body({ today, now }: { today: LocalDay; now: Date }) {
           />
           <View style={styles.tiles}>
             <Tile label={t("Start@@weight")} value={label(stats.start.kg)} />
-            <Tile label={t("Today")} value={label(stats.latest.kg)} />
+            <Tile
+              label={weighInDay(stats.latest.day, today)}
+              value={label(stats.latest.kg)}
+            />
             <Tile label={t("Highest@@weight")} value={label(stats.highestKg)} />
             <Tile label={t("Lowest")} value={label(stats.lowestKg)} />
             <Tile
@@ -291,6 +348,7 @@ function Body({ today, now }: { today: LocalDay; now: Date }) {
         <MeasurementsSection
           onAdd={() => setView({ at: "measures-add" })}
           onOpen={(measure) => setView({ at: "measure", measure, day: null })}
+          onTable={() => setView({ at: "measure-table" })}
         />
       )}
 
@@ -475,3 +533,28 @@ function Tile({ label, value }: { label: string; value: string }) {
     </View>
   );
 }
+
+/** The height of the weight's line, and of the trend's under it. */
+const CHART_HEIGHT = 120;
+
+/** Weigh-ins (or the trend on their days) as the chart takes them, in
+ * `mode`, counted from the first weigh-in. */
+function chartValues(
+  entries: readonly WeighIn[],
+  mode: WeightMode,
+  start: WeighIn,
+): { at: number; value: number }[] {
+  return entries.map((entry) => ({
+    at: daysBetween(start.day, entry.day),
+    value: valueIn(mode, entry.kg, start.kg),
+  }));
+}
+
+const trendStyles = StyleSheet.create({
+  under: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    top: 0,
+  },
+});

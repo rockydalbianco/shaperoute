@@ -17,6 +17,7 @@ import {
 import { selectionFeel } from "../haptics/haptics";
 import { Hairline } from "../ui/Hairline";
 import { Tap } from "../ui/Tap";
+import { useOnScreen } from "../ui/useOnScreen";
 import { balanceOf, signedKcal } from "./activityEnergy";
 import { AddFoodSheet } from "./AddFoodSheet";
 import { CountUp } from "./CountUp";
@@ -41,6 +42,9 @@ import {
   withPortion,
 } from "./plan";
 import { TargetSheet } from "./TargetSheet";
+import { dayKindOf, dayTargetOf, kindByRule, trainsBy } from "./trainingDay";
+import { dayKindName, markAsOther } from "./trainingDayTexts";
+import { TRAINING_TARGET_ON } from "./trainingTargetOn";
 import { useDayEnergy } from "./useDayEnergy";
 import {
   canWriteMealAsDayBefore,
@@ -49,12 +53,17 @@ import {
   writeDay,
   writeDayAsPlanned,
   writeMealAsDayBefore,
+  writeDayKind,
   writeTarget,
 } from "./useNutrition";
+import { useShownDay } from "./useToday";
 import { Celebration } from "./Celebration";
 import { WaterCard } from "./WaterCard";
 import { WATER_ON } from "./waterOn";
+import { isQuick, withPortionAt } from "./quickAdd";
+import { QUICK_ADD_ON } from "./quickAddOn";
 import { WeekStrip } from "./WeekStrip";
+import { MeasuresDueCard } from "./MeasuresDueCard";
 import { WeighInCard } from "./WeighInCard";
 import { WeightPage } from "./WeightPage";
 import { WeightRow } from "./WeightRow";
@@ -119,6 +128,13 @@ type Open = { meal: Meal; index: number | null; photo?: boolean };
  * written. «My daily target» is there only if the user wrote one, with
  * what is «Left» of it.
  *
+ * Since TASK-647, off until TRAINING_TARGET_ON: with a second number of the
+ * user's, «On training days», the line says the kind of the day («Training
+ * day · 2400 kcal (set by you)») and counts that day's number, «Left» and
+ * the ring too; a tap under it («Mark as rest day») changes the kind of
+ * that day only. A day with an activity other than a walk is a training
+ * day (trainingDay.ts).
+ *
  * «Eaten as planned» writes the whole day as the plan has it for that day
  * of the week. It is offered while the day has nothing written, so that it
  * never takes away what the user wrote by hand.
@@ -148,21 +164,36 @@ type Open = { meal: Meal; index: number | null; photo?: boolean };
 export function DiaryView({ today, now, onLogIn }: Props) {
   const language = useLanguage();
   const nutrition = useNutrition();
-  const [day, setDay] = useState<LocalDay>(today);
   const [open, setOpen] = useState<Open | null>(null);
   const [shown, setShown] = useState<Open>({ meal: "breakfast", index: null });
   const [targetOpen, setTargetOpen] = useState(false);
   const [energyOpen, setEnergyOpen] = useState(false);
   const [weightOpen, setWeightOpen] = useState(false);
   const [listOpen, setListOpen] = useState(false);
+  // At midnight the page goes on to the new day (TASK-678), but not under who
+  // is writing: with a sheet open, or after a food written in this visit, it
+  // stays on its day, now «Yesterday», until it is seen anew.
+  const seen = useOnScreen();
+  const [wrote, setWrote] = useState(false);
+  if (wrote && !seen) {
+    setWrote(false);
+  }
+  const writing =
+    wrote || open !== null || targetOpen || energyOpen || weightOpen || listOpen;
+  const [day, setDay] = useShownDay(today, writing);
   const at = now ?? new Date();
   // The week under the diary asks for the pages: its days reach further back.
   const energy = useDayEnergy(day, at, false);
 
   const meals = nutrition.mealsOn(day);
   const eaten = intakeOf(meals);
-  const target = nutrition.settings.target;
-  const left = leftKcal(target, eaten?.kcal ?? null);
+  const { target, trainingTarget, dayKinds } = nutrition.settings;
+  // «On training days» (TASK-647): the kind of the day, and its target.
+  const twoTargets = TRAINING_TARGET_ON && target !== null && trainingTarget !== null;
+  const trains = trainsBy(energy.activities, energy.others);
+  const kind = dayKindOf(day, trains, dayKinds);
+  const dayTarget = twoTargets ? dayTargetOf(target, trainingTarget, kind) : target;
+  const left = leftKcal(dayTarget, eaten?.kcal ?? null);
   const balance = balanceOf(eaten?.kcal ?? null, energy);
   const usedKcal = energy.used?.used ?? null;
   const used = usedKcal === null ? "—" : String(usedKcal);
@@ -190,8 +221,12 @@ export function DiaryView({ today, now, onLogIn }: Props) {
       day,
       open.index === null
         ? withPortion(meals, open.meal, portion)
-        : withGrams(meals, open.meal, open.index, portion.grams),
+        : // A «Quick add» changed (TASK-629): its numbers, not its grams.
+          isQuick(portion.food)
+          ? withPortionAt(meals, open.meal, open.index, portion)
+          : withGrams(meals, open.meal, open.index, portion.grams),
     );
+    setWrote(true);
     if (open.index === null) {
       // A food on the plate: a light touch of the phone.
       selectionFeel();
@@ -202,6 +237,7 @@ export function DiaryView({ today, now, onLogIn }: Props) {
   /** «Same as yesterday»: an empty meal takes the day before's. */
   function copyDayBefore(meal: Meal) {
     if (writeMealAsDayBefore(day, meal)) {
+      setWrote(true);
       selectionFeel();
     }
   }
@@ -209,6 +245,7 @@ export function DiaryView({ today, now, onLogIn }: Props) {
   function remove() {
     if (open !== null && open.index !== null) {
       writeDay(day, withoutPortion(meals, open.meal, open.index));
+      setWrote(true);
     }
     setOpen(null);
   }
@@ -253,10 +290,13 @@ export function DiaryView({ today, now, onLogIn }: Props) {
           }
         />
       )}
+      {/* The measurements of the month (TASK-674 part A): always here, for
+          the notification touched to open their form; the card on today. */}
+      <MeasuresDueCard shown={day === today} now={at} />
 
       <View style={styles.card}>
         <View style={styles.top}>
-          <EnergyRings shares={ringShares(eaten?.kcal ?? null, usedKcal, target)} />
+          <EnergyRings shares={ringShares(eaten?.kcal ?? null, usedKcal, dayTarget)} />
           <View style={styles.numbers}>
             <Figure
               label={t("Eaten")}
@@ -309,7 +349,7 @@ export function DiaryView({ today, now, onLogIn }: Props) {
           accessibilityRole="button"
           testID="diary-target"
         >
-          {target === null || left === null ? (
+          {dayTarget === null || left === null ? (
             <Text style={styles.link}>{t("Set my daily target")}</Text>
           ) : (
             <>
@@ -319,7 +359,9 @@ export function DiaryView({ today, now, onLogIn }: Props) {
                 style={[styles.targetText, styles.targetName]}
                 testID="diary-target-name"
               >
-                {`${t("My daily target")} ${target} ${KCAL} ${t("(set by you)")}`}
+                {twoTargets
+                  ? `${dayKindName(kind)} · ${dayTarget} ${KCAL} ${t("(set by you)")}`
+                  : `${t("My daily target")} ${dayTarget} ${KCAL} ${t("(set by you)")}`}
               </Text>
               <Text style={styles.targetText} testID="diary-left">
                 {`${t("Left")} ${left} ${KCAL}`}
@@ -327,12 +369,36 @@ export function DiaryView({ today, now, onLogIn }: Props) {
             </>
           )}
         </Tap>
+        {twoTargets && (
+          <Tap
+            style={styles.dayKind}
+            onPress={() => {
+              if (
+                writeDayKind(
+                  day,
+                  kind === "training" ? "rest" : "training",
+                  kindByRule(trains),
+                  at,
+                )
+              ) {
+                selectionFeel();
+              }
+            }}
+            accessibilityRole="button"
+            testID="diary-day-kind"
+          >
+            <Text style={styles.dayKindText}>{markAsOther(kind)}</Text>
+          </Tap>
+        )}
       </View>
 
       {asPlanned && (
         <Tap
           style={[gymStyles.button, styles.planned]}
-          onPress={() => writeDayAsPlanned(day)}
+          onPress={() => {
+            writeDayAsPlanned(day);
+            setWrote(true);
+          }}
           accessibilityRole="button"
           testID="diary-as-planned"
         >
@@ -401,6 +467,7 @@ export function DiaryView({ today, now, onLogIn }: Props) {
         onClose={() => setOpen(null)}
         photo={{ day, first: sheet.photo === true, onLogIn }}
         recent={recent}
+        quickAdd={QUICK_ADD_ON}
       />
       {FOOD_PHOTO_ON && (
         <FoodPhotoResult
@@ -413,8 +480,9 @@ export function DiaryView({ today, now, onLogIn }: Props) {
       <TargetSheet
         visible={targetOpen}
         target={target}
-        onTarget={(kcal, fromEstimate) => {
-          writeTarget(kcal, fromEstimate);
+        trainingTarget={trainingTarget}
+        onTarget={(kcal, fromEstimate, training) => {
+          writeTarget(kcal, fromEstimate, training);
           setTargetOpen(false);
         }}
         onClose={() => setTargetOpen(false)}
@@ -589,6 +657,17 @@ const styles = StyleSheet.create({
   },
   targetName: {
     flexShrink: 1,
+  },
+  // «Mark as rest day» (TASK-647): under the line of the target.
+  dayKind: {
+    alignSelf: "flex-start",
+    justifyContent: "center",
+    minHeight: MIN_TAP_SIZE,
+  },
+  dayKindText: {
+    ...font.small,
+    color: color.text,
+    textDecorationLine: "underline",
   },
   link: {
     ...font.body,

@@ -63,3 +63,25 @@ test("with «Reduce Motion» on, nothing is animated: it only dims while held", 
   expect(timing).not.toHaveBeenCalled();
   expect(spring).not.toHaveBeenCalled();
 });
+
+test.each([
+  ["a number", { opacity: 0.4 }, 0.4],
+  ["an animated value", { opacity: new Animated.Value(0.5) }, 0.5],
+])(
+  "with «Reduce Motion» on, the caller's own light is kept too: %s (TASK-675)",
+  async (_, style, own) => {
+    await render(
+      <Tap testID="tap" style={style}>
+        <Text>Go</Text>
+      </Tap>,
+    );
+    const light = () =>
+      (StyleSheet.flatten(screen.getByTestId("tap").props.style) as { opacity: number })
+        .opacity;
+    expect(light()).toBeCloseTo(own, 5);
+    await fireEvent(screen.getByTestId("tap"), "pressIn");
+    expect(light()).toBeCloseTo(own * motion.pressOpacity, 5);
+    await fireEvent(screen.getByTestId("tap"), "pressOut");
+    expect(light()).toBeCloseTo(own, 5);
+  },
+);

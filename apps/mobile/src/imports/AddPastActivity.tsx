@@ -22,6 +22,7 @@ import {
 import { Tap } from "../ui/Tap";
 import type { FileTrack } from "./fileTrack";
 import { HealthWorkoutList } from "./HealthWorkoutList";
+import { ImportSeveralFlights } from "./ImportSeveralFlights";
 import {
   type ImportedRun,
   importedRun,
@@ -36,6 +37,7 @@ import {
   pickActivityFile,
 } from "./pickActivityFile";
 import { PhotoPostForm } from "./PhotoPostForm";
+import { SEVERAL_FLIGHTS_ON } from "./severalFlightsSwitch";
 
 /** The side of the drawing of the file's track over the form. */
 const DRAWING = 160;
@@ -46,7 +48,8 @@ type Stage =
   | { kind: "reading" }
   | { kind: "health" }
   | { kind: "form"; imported: ImportedRun }
-  | { kind: "photos" };
+  | { kind: "photos" }
+  | { kind: "flights" };
 
 type Props = {
   /** The fakes of the tests: whether the app was built with the file
@@ -181,6 +184,15 @@ export function AddPastActivity({
     );
   }
 
+  // Many IGC files at once (TASK-642): back to the choices at the end.
+  if (stage.kind === "flights") {
+    return (
+      <ImportSeveralFlights
+        onClose={() => setStage({ kind: "choosing", problem: null })}
+      />
+    );
+  }
+
   if (stage.kind === "health" && routes !== null) {
     return (
       <View style={styles.add}>
@@ -272,6 +284,22 @@ export function AddPastActivity({
                   "Export the activity as a file from the other app or its website, save it in Files, then pick it here.",
                 )}
               </Text>
+              {SEVERAL_FLIGHTS_ON && (
+                <Tap
+                  style={[styles.choice, reading && styles.dim]}
+                  onPress={() => setStage({ kind: "flights" })}
+                  disabled={reading}
+                  accessibilityRole="button"
+                  testID="add-several-flights"
+                >
+                  <Text style={styles.choiceTitle}>{t("Import several flights")}</Text>
+                  <Text style={styles.choiceDetail}>
+                    {t(
+                      "Up to 100 IGC files at once. They are added as Only me and stay out of the Feed.",
+                    )}
+                  </Text>
+                </Tap>
+              )}
             </>
           )}
           {routes !== null && !fileAtOnce && (

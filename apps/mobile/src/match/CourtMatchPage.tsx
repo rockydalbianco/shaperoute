@@ -1,4 +1,5 @@
 import {
+  COURT_HEAT_ZONES,
   COURT_POINTS,
   COURT_RULES,
   type CourtEvent,
@@ -23,6 +24,8 @@ import {
   BASKET_SIGNS,
   quarterText,
 } from "./basketText";
+import { CourtHeatCells } from "./CourtHeat";
+import { hasCourtHeat } from "./courtMap";
 import type { BasketKind, BasketPosition } from "./basketState";
 import {
   FORMAT_TEXT,
@@ -42,6 +45,11 @@ import type { PadelSide, TennisKind } from "./tennisState";
  * each with its quarter and minute; for tennis and padel the score in sets,
  * the games of each set, the four taps counted and each with its set and
  * minute. A match indoors is shown the same: neither has a map.
+ *
+ * Part J3: a match of basketball or tennis that keeps its court shows
+ * «Where you played», the half court and its zones (CourtHeat.tsx), as
+ * the API sends them to an app that says `court_heat` (reads.ts, while
+ * COURT_MATCHES_ON); padel never has one.
  */
 
 type Result = "won" | "lost" | "tied";
@@ -216,6 +224,12 @@ export function CourtMatchPage({ visible, onClose, match }: Props) {
               {taps.join(" · ")}
             </Text>
           )}
+          {hasCourtHeat(match.activity) &&
+            match.heat?.length === COURT_HEAT_ZONES[match.activity] && (
+              <View style={styles.heat}>
+                <CourtHeatCells sport={match.activity} cells={match.heat} />
+              </View>
+            )}
         </ScrollView>
       </View>
     </Modal>
@@ -333,5 +347,8 @@ const styles = StyleSheet.create({
   taps: {
     color: color.textMuted,
     fontSize: fontSize.small,
+  },
+  heat: {
+    marginTop: space.lg,
   },
 });

@@ -4367,6 +4367,39 @@ cui tiene i numeri.
   in pausa). I pulsanti della card sono larghi quanto la loro parola:
   quando non ci stanno vanno su una seconda riga, mai una parola tagliata
   («Guarda dal vivo» in italiano).
+  **Il tifo per chi fa sport** (parte E2; scelte 7 e 8). Durante
+  un'attività con la live accesa e l'app davanti, l'app legge i tifi
+  arrivati ogni 30 secondi, il ritmo degli avvisi del server. Quelli nuovi
+  fanno una riga sotto «Sharing live», con le parole della notifica
+  («{name} cheers you on: {cheer}», «{name} and 1 other cheer you on»,
+  «{name} and {n} others cheer you on», col nome dell'ultimo), e una
+  vibrazione breve; la riga va via dopo 10 secondi. I tifi arrivati prima
+  che la schermata si aprisse non fanno né riga né vibrazione. Accanto alla
+  riga «Mute cheers»: spegne il tifo di quell'attività (niente righe e
+  niente notifiche, il server li conta lo stesso); poi resta solo «Unmute
+  cheers», per tornare indietro. Col telefono bloccato o l'app dietro
+  avvisa la notifica del server. Con la scheda ripiegata la riga non si
+  vede, la vibrazione sì.
+  Alla fine, nel modulo di «Save», sopra il sonno: «{count} people cheered
+  you on» («1 person cheered you on» per uno; contano anche i tifi
+  silenziati) e «Say thanks»: un tocco manda una notifica a ognuno, una
+  volta; poi «Thanks sent». Mai da solo. Niente se nessuno ha tifato o
+  l'attività non aveva la live; senza rete l'errore dell'account e il
+  pulsante resta. Il tocco sulla notifica del grazie apre il profilo di
+  chi ringrazia; quella del tifo apre l'app com'è.
+  In «Settings», nella riga «Live map» aperta, sotto le tre scelte,
+  l'interruttore «Mute cheers» (spento di partenza) con sotto «No alerts
+  while you are active. At the end you see how many cheered you on.»:
+  il tifo muto per ogni attività.
+  **La campanella «è partito»** (parte E3; scelta 9). Sul profilo di chi
+  si segue, sotto «Following», l'interruttore «Notify me when they go
+  live», spento di partenza, persona per persona. Non c'è su chi non si
+  segue né su una richiesta ancora da accettare, e non si chiede nulla al
+  server; non c'è prima che il server risponda. Se il server non la tiene
+  resta com'era, con l'errore dell'account. Il server avvisa al più una
+  volta al giorno, solo mentre quella persona si fa vedere da chi la segue.
+  Il tocco sulla notifica «{name} started: {sport}» apre la sua schermata
+  dal vivo, come quella di una live programmata.
 - **La live diventa il post** (TASK-468 parte B2b2, scelta 5; testi
   approvati il 2026-11-12). Se la registrazione è partita da una live
   programmata («Start live»), alla fine il modulo di «Save» chiede una volta

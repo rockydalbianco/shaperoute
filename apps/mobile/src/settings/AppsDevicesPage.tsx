@@ -6,11 +6,9 @@ import {
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
 
-import {
-  type NativeHeadphoneMotion,
-  nativeHeadphoneMotion,
-} from "../../modules/headphone-motion";
-import { HeadphoneMotionTrial } from "../headphoneMotion/HeadphoneMotionTrial";
+import { nativeHeadphoneMotion } from "../../modules/headphone-motion";
+import { MotionTrial } from "../headphoneMotion/trial/MotionTrial";
+import type { MotionSource } from "../headphoneMotion/trial/source";
 import { type HealthRoutes, healthRoutes } from "../health/workoutRoutes";
 import { t } from "../i18n";
 import { AddPastActivity } from "../imports/AddPastActivity";
@@ -41,7 +39,7 @@ const AIRPODS_TRIAL = "AirPods motion (trial)";
 
 /** The headphones' sensors, only on the testers' build with the module in
  * it and the phone able to read them: never on the stores' build. */
-function trialHeadphones(): NativeHeadphoneMotion | null {
+function trialHeadphones(): MotionSource | null {
   if (!isPreview()) {
     return null;
   }
@@ -62,7 +60,7 @@ export type AppsDevicesPageProps = {
   routes?: HealthRoutes | null;
   fetchFn?: typeof fetch;
   /** The AirPods' sensors for the trial (TASK-627): null hides its row. */
-  headphones?: NativeHeadphoneMotion | null;
+  headphones?: MotionSource | null;
 };
 
 /**
@@ -146,7 +144,7 @@ function Page({
           />
         )}
         {adding === "airpods" && headphones !== null && (
-          <HeadphoneMotionTrial motion={headphones} />
+          <MotionTrial motion={headphones} />
         )}
         {adding === null && (
           <>

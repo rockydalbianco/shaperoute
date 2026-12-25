@@ -6,7 +6,7 @@ import {
   within,
 } from "@testing-library/react-native";
 
-import { fakeHeadphones } from "../headphoneMotion/testSamples";
+import { fakeSource } from "../headphoneMotion/trial/testSource";
 import type { HealthRoutes } from "../health/workoutRoutes";
 import type { PickFile } from "../imports/pickActivityFile";
 import { StravaContext, type StravaState } from "../strava/useStrava";
@@ -137,13 +137,13 @@ test("the AirPods trial (TASK-627): no row without the testers' build and the mo
 });
 
 test("the AirPods trial: its row opens the trial, «Back» returns to the entries", async () => {
-  const { motion } = fakeHeadphones();
-  await show({ headphones: motion });
+  const { source } = fakeSource();
+  await show({ headphones: source });
   await fireEvent.press(screen.getByRole("button", { name: "AirPods motion (trial)" }));
-  expect(screen.getByTestId("headphone-motion-trial")).toBeOnTheScreen();
+  expect(screen.getByTestId("motion-trial")).toBeOnTheScreen();
   expect(screen.queryByTestId("apps-devices-watch")).toBeNull();
   await fireEvent.press(screen.getByRole("button", { name: "Back" }));
-  expect(screen.queryByTestId("headphone-motion-trial")).toBeNull();
+  expect(screen.queryByTestId("motion-trial")).toBeNull();
   expect(screen.getByTestId("apps-devices-watch")).toBeOnTheScreen();
 });
 

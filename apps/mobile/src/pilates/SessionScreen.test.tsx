@@ -194,10 +194,23 @@ test("«Discard» leaves and keeps nothing", async () => {
   expect(onLeave).toHaveBeenCalledTimes(1);
 });
 
-test("closed before anything was begun it just leaves", async () => {
+test("closed or skipped with no exercise done to its end, it just leaves", async () => {
   await open();
   await press("Close");
   expect(onLeave).toHaveBeenCalledTimes(1);
+  await screen.unmount();
+  await open();
+  await press("Start when ready");
+  await wait(6_000);
+  await press("Close");
+  expect(onLeave).toHaveBeenCalledTimes(2);
+  await screen.unmount();
+  await open();
+  for (const _ of STEPS) {
+    await press("Skip this exercise");
+  }
+  expect(onLeave).toHaveBeenCalledTimes(3);
+  expect(screen.queryByText("Session done")).toBeNull();
   expect(onSave).not.toHaveBeenCalled();
 });
 
@@ -207,6 +220,7 @@ test("one figure on the screen at any time", async () => {
   expect(figures()).toHaveLength(1);
   await press("Start when ready");
   expect(figures()).toHaveLength(1);
+  await wait(2 * sideMs(0) + TURN_MS + 500);
   await press("Close");
   expect(figures()).toHaveLength(1);
 });

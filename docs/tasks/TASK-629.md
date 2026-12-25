@@ -2,7 +2,7 @@
 
 **Stato**: Done · 2026-12-23 · #2401 (A, `6b0655e7`) e #2452 (B,
 `a3216331`) in `main`, «Quick add» acceso; pubblicato con l'OTA 49 il
-2026-12-25; resta la prova sul telefono (qui sotto, «Esito»)
+2026-12-25 e provato dall'utente sul telefono; non resta niente
 **Fase**: 5 · **Branch**: `docs/TASK-629-close` (spinto senza PR, nel
 lotto del Coordinatore); il codice in `feat/TASK-629-a-quick-add` e
 `feat/TASK-629-b-quick-add-on`
@@ -31,21 +31,27 @@ il ristorante, la cena dagli amici, il piatto che non si pesa.
   spento, perché `Tap` copre l'opacità dello stile. Lo fa TASK-675.
 - **OTA 49** (2026-12-25, dal commit `d62ca915`, pubblicato dal
   Coordinatore): contiene #2401 e #2452, «Quick add» acceso per tutti.
+- **Prova sul telefono** (2026-12-25): riuscita. Parole dell'utente nella
+  chat di Pompo (riferite da quella sessione): «provate tutto top
+  procedi», in risposta a un elenco di prove con dentro «Quick add». È un
+  sì all'insieme: non dice l'esito dei singoli passi qui sotto.
 
-**Resta**
-1. La prova dell'utente sul telefono, con l'OTA 49 (in italiano):
-   - «Alimentazione», un pasto di oggi, «Aggiungi cibo» → «Aggiunta
-     rapida» sotto la ricerca; nome «Pizza al ristorante», 850 kcal,
-     «Aggiungi»: la riga è il nome con 850 kcal, senza grammi, e il
-     totale del pasto sale di 850;
-   - tocca la riga: il modulo si riapre coi numeri; scrivi anche
-     proteine, carboidrati e grassi, «Salva»: ora contano nelle barre;
-   - un altro senza nome, con le sole calorie: la riga dice «Aggiunta
-     rapida»; toccala e «Togli»: sparisce;
-   - di nuovo «Aggiungi cibo»: nei «Recenti» c'è «Pizza al ristorante»
-     coi suoi numeri, e non quello senza nome;
-   - il giorno dopo, sullo stesso pasto vuoto, «Come ieri»: copia anche
-     la pizza.
+**Resta**: niente.
+
+I passi proposti per la prova (in italiano):
+
+- «Alimentazione», un pasto di oggi, «Aggiungi cibo» → «Aggiunta
+  rapida» sotto la ricerca; nome «Pizza al ristorante», 850 kcal,
+  «Aggiungi»: la riga è il nome con 850 kcal, senza grammi, e il
+  totale del pasto sale di 850;
+- tocca la riga: il modulo si riapre coi numeri; scrivi anche
+  proteine, carboidrati e grassi, «Salva»: ora contano nelle barre;
+- un altro senza nome, con le sole calorie: la riga dice «Aggiunta
+  rapida»; toccala e «Togli»: sparisce;
+- di nuovo «Aggiungi cibo»: nei «Recenti» c'è «Pizza al ristorante»
+  coi suoi numeri, e non quello senza nome;
+- il giorno dopo, sullo stesso pasto vuoto, «Come ieri»: copia anche
+  la pizza.
 
 ## Da dove viene
 

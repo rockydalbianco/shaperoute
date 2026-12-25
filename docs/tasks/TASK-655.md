@@ -1,8 +1,8 @@
 # TASK-655 — Il libretto di volo: il mio obiettivo dell'anno
 
-**Stato**: In corso · parte 0 (soli documenti) chiusa il 2026-12-23:
-cinque risposte dell'utente, testi approvati; prossima A (lista dei file
-al Coordinatore)
+**Stato**: In corso · parte 0 chiusa il 2026-12-23; A (#2459) e B
+(#2484) in `main`, spente; restano le foto dal simulatore (turno unico con
+659), poi C (l'accensione) col sì dell'utente e l'OTA
 **Fase**: 5 · **Branch**: `docs/TASK-655-part-0` (parte 0, senza PR: lo
 unisce il Coordinatore nel lotto dei documenti), poi
 `feat/TASK-655-<parte>-…` per ogni parte
@@ -169,8 +169,8 @@ diverso.
   limiti, file dell'account, lettura e scrittura, l'avanzamento, l'anno),
   `logbookGoalSwitch.ts` (`LOGBOOK_GOAL_ON = false`); test deterministici.
   Può partire dopo la parte 0 (file nuovi).
-- **B — la sezione, il foglio e la barra**: `LogbookGoal.tsx` (sezione,
-  barra), `LogbookGoalSheet.tsx`; un blocco in `LogbookPage.tsx` e in
+- **B — la sezione, il foglio e la barra**: `LogbookGoalSection.tsx`
+  (sezione, barra; non `LogbookGoal.tsx`, vedi «File toccati»), `LogbookGoalSheet.tsx`; un blocco in `LogbookPage.tsx` e in
   `LogbookCard.tsx` dietro l'interruttore, dopo 645 B e 659 B;
   `phoneOwners.ts` (una riga); i18n al turno del Coordinatore; foto dal
   simulatore al suo turno, poi all'utente.
@@ -186,33 +186,57 @@ chiusura `docs/DECISIONS.md` (la precisazione di ADR-0388 e la sua riga).
 Codice (lista mandata al Coordinatore prima del codice, dopo la parte 0):
 
 - nuovi (A): `apps/mobile/src/air/logbookGoal.ts`, `logbookGoal.test.ts`,
-  `logbookGoalSwitch.ts`; (B) `LogbookGoal.tsx`, `LogbookGoalSheet.tsx`,
-  `LogbookGoal.test.tsx`, `apps/mobile/src/account/phoneOwnersLogbookGoal.test.ts`;
+  `logbookGoalSwitch.ts`; (B) `LogbookGoalSection.tsx`,
+  `LogbookGoalSheet.tsx`, `LogbookGoal.test.tsx`,
+  `apps/mobile/src/account/phoneOwnersLogbookGoal.test.ts`;
 - modificati (B): `apps/mobile/src/air/LogbookPage.tsx`,
-  `apps/mobile/src/air/LogbookCard.tsx`, `Logbook.test.tsx`;
+  `apps/mobile/src/air/LogbookCard.tsx`;
   `apps/mobile/src/account/phoneOwners.ts` (una riga);
   `apps/mobile/src/i18n/it.ts`, `de.ts`, `fr.ts`, `es.ts` (un blocco
   «TASK-655» in fondo, al turno del Coordinatore);
 - solo letti, **non modificati**: `air/logbook.ts`, `air/useLogbook.ts`,
   `air/LogbookSums.tsx`, `storage/ownedKept.ts`.
 
+Due cambi in B, approvati dal Coordinatore il 2026-12-23: il componente
+si chiama `LogbookGoalSection.tsx` (il disco del Mac non distingue le
+maiuscole e `./LogbookGoal` si risolveva in `logbookGoal.ts`);
+`Logbook.test.tsx` non è toccato, le prove stanno in
+`LogbookGoal.test.tsx`.
+
 ## Criteri di accettazione
 
-- [ ] Con l'interruttore spento l'app è uguale a prima.
-- [ ] L'obiettivo lo scrive solo il pilota: nessun numero proposto,
+- [x] Con l'interruttore spento l'app è uguale a prima. *(Ultimo test di
+      `LogbookGoal.test.tsx`: scheda e pagina renderizzate identiche con e
+      senza `logbook-goal.json`, il file mai letto; i test del libretto,
+      di «Before MuW» e della nota passano invariati.)*
+- [x] L'obiettivo lo scrive solo il pilota: nessun numero proposto,
       nessun promemoria, nessuna notifica, nessun «indietro».
-- [ ] La barra conta i voli di quest'anno coi numeri di «This year».
-- [ ] Il 1° gennaio il nuovo anno parte senza obiettivo, senza avvisi.
-- [ ] L'obiettivo resta sul telefono, nel file dell'account; nessuna
-      richiesta nuova al server; un altro account non lo vede.
-- [ ] Test deterministici per il dato, l'avanzamento, la sezione e la
+- [x] La barra conta i voli di quest'anno coi numeri di «This year»
+      (`yearSums` su `byYear` con lo stesso `YearOf`; un volo a cavallo
+      del 31 dicembre conta nell'anno in cui parte).
+- [x] Il 1° gennaio il nuovo anno parte senza obiettivo, senza avvisi.
+- [x] L'obiettivo resta sul telefono, nel file dell'account; nessuna
+      richiesta nuova al server; un altro account non lo vede; si
+      dimentica con l'account (`phoneOwners.ts`).
+- [x] Test deterministici per il dato, l'avanzamento, la sezione e la
       barra; testi approvati dall'utente nelle cinque lingue.
+- [ ] Foto dal simulatore viste dall'utente (turno unico con 659).
 
 ## Fuori scope
 
 - Obiettivi proposti da MuW, promemoria, notifiche, scadenze (TASK-494).
 - Obiettivi per mese, per vela, per decollo o di distanza.
 - L'obiettivo nel post, nel profilo, nel Feed o nel CSV.
+
+## Dove si riparte (2026-12-23)
+
+- A = #2459 (`main` 69629cb7), B = #2484 (`main` 46099e44), spente.
+- Foto: le fa la sessione di 659 nel suo turno del simulatore, coi due
+  interruttori accesi solo in una copia locale; 7 schermate (lista in
+  `TASK-659-655-FOTO.md` nelle note condivise), in `out/TASK-655/shots/`;
+  poi all'utente.
+- Poi C: `LOGBOOK_GOAL_ON = true` solo col sì dell'utente; l'OTA col sì
+  dell'utente dato al Coordinatore.
 
 ## Esito
 

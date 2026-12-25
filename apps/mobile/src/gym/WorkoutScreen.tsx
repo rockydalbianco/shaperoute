@@ -10,9 +10,20 @@ import { LiveShareButton } from "../liveShare/LiveShareButton";
 import { useLiveShareNumbers } from "../liveShare/useLiveShareNumbers";
 import { clockLabel } from "../navigation/freeRun";
 import { useRunAwake } from "../navigation/useRunAwake";
-import { HoldButton } from "../screens/HoldButton";
+import { HoldButton, RING_SIZE, ROUND_BUTTON } from "../screens/HoldButton";
 import { SportLine } from "../sportSigns/SportIcon";
-import { color, fontSize, fontWeight, MIN_TAP_SIZE, space } from "../theme/tokens";
+import {
+  color,
+  fontSize,
+  fontWeight,
+  MIN_TAP_SIZE,
+  radius,
+  space,
+} from "../theme/tokens";
+import { GlassDock } from "../ui/GlassDock";
+import { glassDockOn } from "../ui/glassDockOn";
+import { litGlass } from "../ui/litGlass";
+import { useGlassMode } from "../ui/useGlassMode";
 import { useUnits } from "../units/useUnits";
 import { exerciseName, gymExercise } from "./catalog";
 import { ExerciseFigure } from "./ExerciseFigure";
@@ -195,6 +206,11 @@ export function WorkoutScreen({
   historyFetchFn?: typeof fetch;
 }) {
   const insets = useSafeAreaInsets();
+  // The buttons in glass (TASK-690); as they were with the switch off.
+  const glassMode = useGlassMode();
+  const plain = glassDockOn() && litGlass(glassMode, "plain");
+  const round = glassDockOn() && litGlass(glassMode, "round");
+  const primary = glassDockOn() && litGlass(glassMode, "primary");
   const units = useUnits();
   const body = useBody();
   const [picking, setPicking] = useState(workout.current === null);
@@ -333,6 +349,49 @@ export function WorkoutScreen({
   const progress = planProgress(workout);
   const step = planStep(workout);
   const waiting = waitingForFirst(workout);
+  // Beside «Same again» with an exercise under way and the glass on.
+  const addExercise = (
+    <Pressable
+      style={[
+        gymStyles.button,
+        current === null ? [gymStyles.primary, primary] : plain,
+        glassDockOn() && current !== null && styles.paired,
+      ]}
+      onPress={() => setPicking(true)}
+      accessibilityRole="button"
+      testID="add-exercise"
+    >
+      <Text style={[gymStyles.buttonText, current === null && gymStyles.primaryText]}>
+        {t("+ Exercise")}
+      </Text>
+    </Pressable>
+  );
+  const sameAgain = (
+    <Pressable
+      style={[
+        gymStyles.button,
+        plain,
+        glassDockOn() && styles.paired,
+        again === null && gymStyles.disabled,
+      ]}
+      disabled={again === null}
+      onPress={() => {
+        if (current !== null && again !== null) {
+          setTyped(textsOf(current, again, units));
+          log(again);
+        }
+      }}
+      accessibilityRole="button"
+      testID="same-again"
+    >
+      <Text style={gymStyles.buttonText}>{t("Same again")}</Text>
+    </Pressable>
+  );
+  const pauseOrResume = () =>
+    changeWorkout((going, at) =>
+      paused ? resumeWorkout(going, at) : pauseWorkout(going, at),
+    );
+  const stop = () => changeWorkout((going, at) => finishWorkout(going, at));
   return (
     <View style={gymStyles.screen} testID="gym-workout">
       <ScrollView
@@ -346,14 +405,18 @@ export function WorkoutScreen({
           {/* The workout made small: the app under it, its bar over it
               (TASK-633). */}
           <Pressable
-            style={styles.minimize}
+            style={[styles.minimize, glassDockOn() && [styles.minimizeRound, round]]}
             onPress={() => minimizeWorkout(workout, typed)}
             hitSlop={space.sm}
             accessibilityRole="button"
             accessibilityLabel={t("Minimize workout")}
             testID="gym-minimize"
           >
-            <Text style={styles.minimizeSign}>⌄</Text>
+            {glassDockOn() ? (
+              <View style={styles.minimizeChevron} />
+            ) : (
+              <Text style={styles.minimizeSign}>⌄</Text>
+            )}
           </Pressable>
           <SportLine
             activity="gym"
@@ -468,6 +531,7 @@ export function WorkoutScreen({
               style={[
                 gymStyles.button,
                 gymStyles.primary,
+                primary,
                 styles.log,
                 whole === null && gymStyles.disabled,
               ]}
@@ -480,20 +544,14 @@ export function WorkoutScreen({
                 {`✓ ${t("Log set")}`}
               </Text>
             </Pressable>
-            <Pressable
-              style={[gymStyles.button, again === null && gymStyles.disabled]}
-              disabled={again === null}
-              onPress={() => {
-                if (again !== null) {
-                  setTyped(textsOf(current, again, units));
-                  log(again);
-                }
-              }}
-              accessibilityRole="button"
-              testID="same-again"
-            >
-              <Text style={gymStyles.buttonText}>{t("Same again")}</Text>
-            </Pressable>
+            {glassDockOn() ? (
+              <View style={styles.pair}>
+                {sameAgain}
+                {addExercise}
+              </View>
+            ) : (
+              sameAgain
+            )}
           </View>
         )}
         {step?.then != null && (
@@ -503,18 +561,7 @@ export function WorkoutScreen({
             })}
           </Text>
         )}
-        <Pressable
-          style={[gymStyles.button, current === null && gymStyles.primary]}
-          onPress={() => setPicking(true)}
-          accessibilityRole="button"
-          testID="add-exercise"
-        >
-          <Text
-            style={[gymStyles.buttonText, current === null && gymStyles.primaryText]}
-          >
-            {t("+ Exercise")}
-          </Text>
-        </Pressable>
+        {(!glassDockOn() || current === null) && addExercise}
         {done && (
           <ExerciseList
             exercises={{
@@ -525,23 +572,55 @@ export function WorkoutScreen({
           />
         )}
       </ScrollView>
-      <View style={[styles.foot, { paddingBottom: insets.bottom + space.md }]}>
-        <Pressable
-          style={gymStyles.button}
-          onPress={() =>
-            changeWorkout((going, at) =>
-              paused ? resumeWorkout(going, at) : pauseWorkout(going, at),
-            )
-          }
-          accessibilityRole="button"
-          testID="gym-pause"
+      {glassDockOn() ? (
+        <GlassDock
+          style={[styles.dock, { marginBottom: insets.bottom + space.sm }]}
+          testID="gym-dock"
         >
-          <Text style={gymStyles.buttonText}>{paused ? t("Resume") : t("Pause")}</Text>
-        </Pressable>
-        <HoldButton
-          onHeld={() => changeWorkout((going, at) => finishWorkout(going, at))}
-        />
-      </View>
+          <View style={styles.dockSide}>
+            <View style={styles.dockRound}>
+              <Pressable
+                style={[styles.pause, paused ? [styles.resume, primary] : round]}
+                onPress={pauseOrResume}
+                accessibilityRole="button"
+                accessibilityLabel={paused ? t("Resume") : t("Pause")}
+                testID="gym-pause"
+              >
+                {paused ? (
+                  <View style={styles.play} />
+                ) : (
+                  <View style={styles.pauseBars}>
+                    <View style={styles.pauseBar} />
+                    <View style={styles.pauseBar} />
+                  </View>
+                )}
+              </Pressable>
+            </View>
+            <Text
+              style={styles.dockLabel}
+              accessibilityElementsHidden
+              importantForAccessibility="no"
+            >
+              {paused ? t("Resume") : t("Pause")}
+            </Text>
+          </View>
+          <HoldButton docked onHeld={stop} />
+        </GlassDock>
+      ) : (
+        <View style={[styles.foot, { paddingBottom: insets.bottom + space.md }]}>
+          <Pressable
+            style={gymStyles.button}
+            onPress={pauseOrResume}
+            accessibilityRole="button"
+            testID="gym-pause"
+          >
+            <Text style={gymStyles.buttonText}>
+              {paused ? t("Resume") : t("Pause")}
+            </Text>
+          </Pressable>
+          <HoldButton onHeld={stop} />
+        </View>
+      )}
     </View>
   );
 }
@@ -628,6 +707,86 @@ const styles = StyleSheet.create({
   },
   set: {
     gap: space.md,
+  },
+  minimizeRound: {
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: color.borderStrong,
+    backgroundColor: color.surfaceRaised,
+  },
+  // A chevron pointing down, drawn: the letter's own sits low in a circle.
+  minimizeChevron: {
+    width: space.md,
+    height: space.md,
+    marginTop: -space.xs,
+    borderRightWidth: 2,
+    borderBottomWidth: 2,
+    borderColor: color.text,
+    transform: [{ rotate: "45deg" }],
+  },
+  // Two buttons on a line, or one under the other when the words are long.
+  pair: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: space.sm,
+  },
+  paired: {
+    flexBasis: "auto",
+  },
+  dock: {
+    marginHorizontal: space.lg,
+    marginTop: space.sm,
+  },
+  dockSide: {
+    alignItems: "center",
+    gap: space.xs,
+  },
+  // As tall as «Stop» with its ring: the two names line up.
+  dockRound: {
+    height: RING_SIZE,
+    justifyContent: "center",
+  },
+  pause: {
+    width: ROUND_BUTTON,
+    height: ROUND_BUTTON,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: color.borderStrong,
+    backgroundColor: color.surfaceRaised,
+  },
+  resume: {
+    borderColor: color.accent,
+    backgroundColor: color.accent,
+  },
+  // A triangle pointing right, of borders, as on the run's screen.
+  play: {
+    width: 0,
+    height: 0,
+    marginLeft: space.xs,
+    borderTopWidth: space.md,
+    borderBottomWidth: space.md,
+    borderLeftWidth: space.xl - space.xs,
+    borderTopColor: "transparent",
+    borderBottomColor: "transparent",
+    borderLeftColor: color.onAccent,
+  },
+  pauseBars: {
+    flexDirection: "row",
+    gap: space.sm,
+  },
+  pauseBar: {
+    width: space.sm,
+    height: space.xl,
+    borderRadius: 2,
+    backgroundColor: color.text,
+  },
+  dockLabel: {
+    color: color.text,
+    fontSize: fontSize.small,
+    lineHeight: Math.round(fontSize.small * 1.3),
+    fontWeight: fontWeight.semibold,
   },
   foot: {
     flexDirection: "row",

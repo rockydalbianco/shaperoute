@@ -2264,3 +2264,19 @@ dati» (`API.md` «Account»):
 - Una tabella nuova e vuota: nessuna riga esistente toccata. Test in
   `test_data_copy.py`, che fallisce anche se una tabella nuova con una
   colonna verso `users` non è classificata in `data_copy.USER_COLUMNS`.
+
+Migrazione `0135_indoor_runs.sql` (TASK-672 parte S2, ADR-0489, `API.md`
+«Indoor run»; numero del Coordinatore):
+
+- **`runs`**: `runs_track_check` ammette una traccia nulla anche per
+  `running`, `walking` e `cycling` (una corsa al chiuso aggiunta da Apple
+  Salute). L'elenco non è riscritto: si legge quello che c'è nel database e
+  si aggiungono i tre sport in coda, come la `0110`; rieseguita non cambia
+  niente.
+- Il vincolo è aggiunto `NOT VALID` con `lock_timeout` di 5 secondi: il
+  blocco su `runs` dura il tempo di togliere e rimettere il vincolo, senza
+  leggere la tabella. Non è validato nella migrazione (un file è una sola
+  transazione): allarga soltanto, quindi ogni riga già tenuta lo rispetta, e
+  le righe nuove sono controllate comunque.
+- Nessuna tabella e nessuna colonna nuova: metri, secondi e battito sono
+  quelli della corsa; `source` è sempre `file`.

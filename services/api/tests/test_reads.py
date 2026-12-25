@@ -95,11 +95,14 @@ def test_the_app_of_today_reads_everything() -> None:
     # part K, which switches the court matches on and says `indoor_court`.
     # A pilates session (TASK-676 part A) only from part B on, with the
     # contract: the server goes out first here too.
+    # A «Prevention» routine posted (TASK-634 part C) only from part D on,
+    # as the recipes.
     assert reads == replace(
         EVERYTHING,
         activities=tuple(in_the_contract(EVERYTHING.activities)),
         recipes=False,
         sail_routes=False,
+        prevention=False,
     )
     assert reads.indoor_court
     assert reads.indoor
@@ -121,13 +124,28 @@ def test_a_recipe_posted_is_read_only_by_an_app_that_says_recipes() -> None:
     # of photos, the nights, the plans and the routines does not get it as
     # a post of photos only, nor as any other.
     others = reads_from(["photos,sleep,plans,routines"])
-    assert "d.stretch_routine IS NULL AND d.recipe IS NULL)" in others.drawings_sql()
+    assert "d.stretch_routine IS NULL AND d.recipe IS NULL" in others.drawings_sql()
     assert "d.recipe IS NOT NULL" not in others.drawings_sql()
     assert "d.recipe IS NOT NULL" not in OLD_APP.drawings_sql()
     assert "d.recipe IS NOT NULL" in reads_from(["recipes"]).drawings_sql()
     # Alone, it shows no post of photos only.
     assert "d.recipe IS NULL" not in reads_from(["recipes"]).drawings_sql()
     assert "d.recipe IS NOT NULL" in EVERYTHING.drawings_sql()
+
+
+def test_a_prevention_routine_posted_is_read_only_by_an_app_that_says_so() -> None:
+    # TASK-634 part C: an app that reads every other post without a run does
+    # not get it as a post of photos only, nor as any other.
+    others = reads_from(["photos,sleep,plans,routines,recipes"])
+    assert "AND d.prevention IS NULL)" in others.drawings_sql()
+    assert "d.prevention IS NOT NULL" not in others.drawings_sql()
+    assert "d.prevention IS NOT NULL" not in OLD_APP.drawings_sql()
+    said = reads_from(["prevention"])
+    assert said.prevention and not reads_from(["recipes"]).prevention
+    assert "d.prevention IS NOT NULL" in said.drawings_sql()
+    # Alone, it shows no post of photos only.
+    assert "d.prevention IS NULL" not in said.drawings_sql()
+    assert "d.prevention IS NOT NULL" in EVERYTHING.drawings_sql()
 
 
 def test_shows_asks_the_activity_and_the_track() -> None:

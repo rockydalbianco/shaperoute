@@ -2,8 +2,9 @@
 
 **Stato**: In corso · parte 0 chiusa il 2026-12-21; A in `main`
 (#2400, 7bf225bf, 2026-12-22); B: foto fatte e «sì» dell'utente il
-2026-12-23, accensione in #2463; prossimo: merge di #2463, OTA del
-Coordinatore
+2026-12-23, accensione in #2463 (in `main` 7277a394); OTA 49 pubblicato
+il 2026-12-25 (d62ca915): accesa per tutti; resta la prova di Luca sul
+telefono
 **Fase**: 5 · **Branch**: `docs/TASK-637-part-0` (spinto senza PR, nel
 lotto del Coordinatore); il codice in `feat/TASK-637-a-shopping-list`
 **ADR**: nessuno nuovo: è una parte di «My plan» di ADR-0397 e ne segue le
@@ -166,8 +167,10 @@ miei, file di Expo Go rimessi come prima): tasto in «My plan», settimana
 intera, spuntati in fondo, «From today», foglio di condivisione di iOS (il
 testo lascia fuori gli spuntati), tono scuro. Foto in `out/TASK-637/shots/`
 (fuori dal repo). L'utente: «Sì, accendila». Accensione: PR #2463 (solo
-`shoppingListOn.ts`). Resta: merge, OTA (sì dell'utente al Coordinatore),
-poi la riga in `COMPLETATI.md` e lo stato `Done`.
+`shoppingListOn.ts`), in `main` il 2026-12-22 (7277a394). OTA 49
+pubblicato dal Coordinatore il 2026-12-25 da d62ca915: la lista è accesa
+per tutti. Resta la prova di Luca sul telefono, poi la riga in
+`COMPLETATI.md` e lo stato `Done`.
 
 ## Esito
 

@@ -312,7 +312,13 @@ sola pagina di Twitch. Nessuna promessa in più di quelle scritte qui.
 ### La prova dell'utente sul telefono (2026-12-25)
 
 Sul suo iPhone (un iPhone 17 Pro, largo 402 punti), con l'app di prova e
-la pagina «Live video (trial)». Cinque passi, mostrati in chiaro:
+la pagina «Live video (trial)». La #2467 è dentro i due ultimi
+aggiornamenti dell'app di prova (`1641344b` e `db8caeba`, controllato dal
+Coordinatore con `merge-base`), usciti prima della prova: **con ogni
+probabilità** il riquadro isolato (`sandbox`) e i dati privati erano
+accesi, come predefiniti. Non è certo: l'app prende un aggiornamento
+quando si riapre, e all'utente non è stato chiesto quale avesse.
+Cinque passi, mostrati in chiaro:
 
 1. YouTube in diretta: il video resta **dentro la pagina** e si sente
    l'audio.

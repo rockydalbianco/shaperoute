@@ -216,6 +216,18 @@ File: nuovi in `apps/mobile/src/fishing/` (`fish.ts`, `catches.ts`,
   cancellandolo si eliminano catture **e** segni. La copia dei dati la fa il
   server, che non le riceve.
 
+**Stato A1 (2026-12-25):** PR #2566, SHA 0b6df0de, CI in corso. In
+`phoneOwners.ts` le righe sono due: anche `MARKS_FILE`, che mancava dopo
+#2540 (sì del Coordinatore; TASK-687 A2 non la aggiunge più).
+
+- Eliminare: prima il segno, poi la cattura. Se la seconda scrittura è
+  rifiutata, la cattura resta senza posto e il risultato lo dice.
+- Limite noto: se l'app si chiude tra le due scritture di «Segna», resta un
+  segno senza cattura. Nessuna pulizia automatica: con il file delle catture
+  rotto cancellerebbe posti veri. Da rivedere in B, con la mappa dei posti.
+- Prossima: il resto di A (sport nei registri, bottone «Cattura»), in un
+  contesto pulito, al via del Coordinatore.
+
 ## Criteri di accettazione
 
 - [ ] Un tocco su «Catch» salva la cattura alla posizione attuale.

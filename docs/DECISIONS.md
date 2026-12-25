@@ -758,8 +758,110 @@ lasciando le righe d'indice.
 - ADR-0388, precisazione (TASK-655) — L'obiettivo dell'anno nel libretto: ore e/o voli (interi 1–9999) scritti dal pilota per un anno solare in un file per account sul telefono (`logbook-goal.json`, `ownedKept`), mai al server, nel post o nel CSV; la barra conta i soli voli di «This year» (mai «Before MuW»), piena oltre l'obiettivo; il nuovo anno parte senza; mai proposte, promemoria o «indietro»; interruttore spento · 2026-12-23 · Attiva
 - ADR-0388, precisazione (TASK-659) — La nota del volo: al più 280 caratteri scritti dal pilota a fine volo (anche prima di «Save») o nella scheda del volo in «My activities», agganciati alla chiave del volo in un file per account sul telefono (`flight-notes.json`, `ownedKept`), mai al server né nel post (provato da un test); ottava colonna «Notes» del CSV del libretto, con l'avviso sopra «Export CSV»; interruttore spento · 2026-12-23 · Attiva
 - ADR-0397, precisazione 17 (TASK-674) — Le misure del corpo una volta al mese: notifica locale il 1° del mese alle 9 (spenta finché l'utente non la accende, testo senza numeri né parole sul corpo) e scheda nel diario; nel modulo il peso scrive la pesata del giorno e l'altezza è quella del profilo (una sola fonte); tabella per mese e riepilogo per periodo calcolati sul telefono, solo numeri, nessun indice; in gravidanza (TASK-673) richiami e analisi fermi; cambia la scelta 2 della precisazione 12; interruttore spento · 2026-12-23 · Attiva
+- ADR-0500 — «My children's growth», il registro di crescita dei figli (TASK-691): un diario tenuto da un adulto, solo sul telefono e per account come ADR-0491 (data di nascita e nome facoltativo, niente sesso né foto), una linea per misura senza percentili, giudizi o avvisi, nessuna pubblicità sulle sue schermate, copia fatta a mano in un file senza password e ripristino che aggiunge senza togliere; curve OMS dietro un interruttore loro, spente fino al permesso scritto e al parere · 2026-12-25 · Accettata
 
 ## Voci nuove
+
+## ADR-0500 — «My children's growth»: il registro di crescita dei figli, un diario solo sul telefono
+
+**Stato**: Accettata · 2026-12-25 · TASK-691. Numero dal Coordinatore
+(fork 6, 2026-12-23). Scelte di prodotto dell'utente 1–14, bozzetto e
+testi approvati tra il 2026-12-23 e il 2026-12-25, righe di privacy
+P1–P3 (`tasks/TASK-691.md`); il resto deciso dall'agente su delega
+dell'utente.
+
+**Contesto**: era la parte C di TASK-673 (ADR-0491); il 2026-12-23
+l'utente: «apri una task a parte anche per il bambino». La richiesta:
+«registra anche il bambino nell'app appuntando quanto cresce: kg,
+misurazioni corporee, bicipite, altezza…». Sono dati di un minore
+scritti da un adulto, e i numeri di crescita messi accanto a una
+tabella diventano facilmente un giudizio sulla salute.
+
+**Decisione**:
+- **Un diario, non un parere**: la sezione tiene quello che il genitore
+  scrive e lo mostra nel tempo. Non confronta, non giudica, non avvisa,
+  non suggerisce ogni quanto misurare. Una linea per misura con l'età
+  sull'asse; la differenza dalla misura prima è un numero grigio col
+  segno. Nessun percentile calcolato, nessuna età corretta.
+- **Il minimo dei dati**: per ogni figlio la data di nascita
+  (obbligatoria, serve all'età sui grafici) e un nome facoltativo.
+  Niente sesso, niente foto, niente tappe. Ogni voce: data (anche
+  passata), una o più misure, una nota breve. Sempre peso, lunghezza o
+  altezza, circonferenza della testa; facoltative le cinque misure
+  degli adulti (vita, fianchi, petto, braccio, coscia). Più figli.
+- **Dove stanno**: come ADR-0491. Un file per account sul telefono
+  (`ownedKept`, proprietario in `account/phoneOwners.ts`), escluso dal
+  backup dal pezzo nativo di TASK-673; mai al server, all'AI, nel Feed,
+  nei post, nelle immagini condivise, nei messaggi, nelle notifiche,
+  nei log o nella pubblicità. I valori si tengono in unità metriche e
+  si mostrano in quelle dell'app (kg e cm, o lb + oz e in).
+- **Nessuna pubblicità sulle schermate della sezione**, mai: promessa
+  nuova dell'utente (scelta 11), scritta nella privacy.
+- **Dove si apre**: spenta per tutti; si accende in Impostazioni, mostra
+  una volta «Before you start», poi si apre da una riga nella pagina
+  del peso sotto «Measurements» e da nessun'altra parte. La compila solo
+  chi ha l'account sul telefono. L'app non diventa «per bambini»:
+  stesso aspetto del resto, nessun disegno, mascotte o gioco; pubblico,
+  età e categoria negli store non cambiano.
+- **Aspetto** (bozzetto 2, richiesta dell'utente «grafici colori
+  animazioni»): un colore per misura, preso da `theme/tokens.ts`, che
+  dice quale misura è e mai se è tanto o poco; linee che si disegnano
+  all'apertura; tutto fermo con «Riduci movimento».
+- **La copia fatta a mano** («Save a copy», scelta 9 e 10): un solo
+  file JSON con un numero di versione del formato e tutte le schede,
+  consegnato al foglio di condivisione del telefono (`expo-sharing`,
+  già nell'app): dove finisce lo sceglie il genitore. Senza password, e
+  la pagina lo dice. «Restore from a copy» lo legge con
+  `expo-document-picker` (già nell'app) e **aggiunge senza togliere**:
+  un figlio è lo stesso se ha lo stesso identificatore, una voce è la
+  stessa se ha stesso figlio, stessa data e stessi valori. Un file non
+  riconosciuto non scrive niente. Nessuna dipendenza nuova.
+- **Spegnere e cancellare**: spenta, la riga sparisce e i dati restano;
+  «Delete this log» e «Delete all logs» tolgono tutto con un tocco e una
+  conferma che dice cosa si perde, senza chiedere perché. Tutto va via
+  anche con l'account. Le copie salvate sono file dell'utente: l'app
+  non può toglierle, e la privacy lo dice.
+- **Blocco**: quello di TASK-673 («Lock this section», frase nativa
+  generica di Face ID), riusato senza testi nuovi tranne il titolo dello
+  sblocco.
+- **Le curve fanno parte del task ma dietro un interruttore loro**,
+  spento finché non ci sono tutte e due le cose: il permesso scritto
+  dell'OMS (le tabelle 2006/2007 sono «© WHO», senza licenza libera;
+  richiesta pronta in `out/TASK-691/`, la manda l'utente) o un'altra
+  fonte libera, e il parere professionale chiesto dall'utente. Allora:
+  solo linee grigie di riferimento dietro la linea del figlio, ognuna
+  col suo numero, una frase fissa con «talk to your paediatrician»; il
+  sesso (facoltativo, col motivo) e «nato prematuro» sì/no si chiedono
+  solo in quel momento; per chi è nato prematuro niente curve e una
+  frase. Le tabelle CDC (libere con citazione, ma riferimento USA) solo
+  se l'OMS dice no o non risponde.
+- **Età**: in giorni nelle prime due settimane, in settimane fino a tre
+  mesi, in mesi fino a due anni, poi in anni.
+- **Due interruttori**, entrambi spenti: uno per la sezione e uno per le
+  curve, nella forma di `cycle/cycleSwitch.ts`.
+
+**Diario o dispositivo medico** (lettura nostra di MDR 2017/745 art. 2
+e di MDCG 2019-11 rev. 1, da confermare col parere): numeri scritti a
+mano, un grafico nel tempo e il cambio di unità stanno dal lato del
+diario; curve di riferimento, percentile calcolato, età corretta e
+avvisi pendono verso il dispositivo medico. Per questo i primi sono la
+prima versione e gli altri restano fuori o aspettano il parere.
+
+**Alternative scartate**: i dati sul server (no: ADR-0491, e qui sono
+di un minore); le curve subito con le tabelle CDC (riferimento USA: solo
+come ripiego); il percentile calcolato e l'età corretta (sbagliarli in
+silenzio è peggio che non averli); la sezione in Training accanto a
+«My cycle» (scartata dall'utente, scelta 3); foto e tappe nella prima
+versione (scelta 2); il nome «Growth log» (scelta 12).
+
+**Conseguenze**: esce con la build nativa successiva alla 1.3.0, perché
+l'esclusione dal backup e il blocco sono pezzi nativi di TASK-673; dopo
+«My cycle» e «My pregnancy», ma passa avanti se la gravidanza resta
+ferma sui suoi pareri (scelta 14). `nutrition/WeightPage.tsx`,
+`account/phoneOwners.ts` e `startupModules.ts` si toccano a turno, col
+Coordinatore. Restano da scrivere, col pezzo delle curve, i loro testi
+(riletti da un pediatra) e la loro riga di privacy; con la scheda della
+versione, la riga per gli store.
 
 ## ADR-0485 — Il rinnovo «nero e giallo»: il giallo è il colore dell'app, non solo del percorso
 

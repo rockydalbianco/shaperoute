@@ -1,6 +1,6 @@
 # TASK-671 — Il post a tutto schermo: swipe tra foto e attività, comandi in vetro
 
-**Stato**: A in main (#2435, 2026-12-22); B in main (#2449); parte D (swipe dalla pagina del post, scelte 6 e 7 del 2026-12-23) = PR #2462, interruttore spento; C (accensione) dopo le foto
+**Stato**: Done (2026-12-25) — A #2435, B #2449, D #2462, correzioni #2488, #2489, #2506, prova nell'app di prova #2512, accensione per tutti #2523; esce al pubblico con la prossima OTA
 **Fase**: app (solo JS, OTA) · **Branch**: parte A `feat/TASK-671-a-post-viewer`
 (documenti su `docs/TASK-671-part-0`) · nessun ADR per ora · numero dal
 Coordinatore (fork 7), 2026-12-22
@@ -187,6 +187,24 @@ apps/mobile/src/feed/PostPageViewer.test.tsx   (nuovo)
 apps/mobile/src/tabs/TabSwipeOwners.test.ts    (una riga: lo scroll nuovo)
 ```
 
+Parte C, accensione (#2523, 2026-12-25): l'interruttore e i test che
+descrivevano il tocco di prima (segnalati dalla CI).
+
+```
+apps/mobile/src/feed/postViewerOn.ts
+apps/mobile/src/feed/postViewerOn.test.tsx
+apps/mobile/src/feed/PostViewer.test.tsx
+apps/mobile/src/feed/FeedPostDoubleTap.test.tsx
+apps/mobile/src/feed/FeedPostPhotoTap.test.tsx
+apps/mobile/src/feed/PostPageDoubleTap.test.tsx
+apps/mobile/src/screens/FeedScreenPosts.test.tsx
+apps/mobile/__tests__/AppDrawAgain.test.tsx
+apps/mobile/__tests__/AppDrawingStart.test.tsx
+apps/mobile/__tests__/AppEditDrawing.test.tsx
+apps/mobile/__tests__/AppEditRun.test.tsx
+apps/mobile/__tests__/AppFeedDrawing.test.tsx
+```
+
 ## Fuori scope
 
 - Video nei post.
@@ -196,4 +214,17 @@ apps/mobile/src/tabs/TabSwipeOwners.test.ts    (una riga: lo scroll nuovo)
 
 ## Esito
 
-(da scrivere)
+Done, 2026-12-25. Il visore del post (`feed/PostViewer.tsx`) è acceso per
+tutti (`POST_VIEWER_ON = true`, #2523): su un post con foto un tocco sulla
+foto o sull'attività lo apre a tutto schermo, con lo swipe tra le pagine e i
+comandi in vetro; un tocco sull'attività nel visore apre la pagina del post
+(scelta 8); la pagina del post ha le pagine in cima e la mappa nel visore
+porta al percorso (parte D). L'utente l'ha provato sul telefono nell'app di
+prova (#2512) e ha detto: «ok procedi va bene funziona tutto». Arriva al
+pubblico con la prossima OTA (la pubblica il Coordinatore, col sì
+dell'utente).
+
+Resta, fuori da questo task: `feed/PhotoViewer.tsx` e il ramo «interruttore
+spento» in `FeedPost.tsx` / `PostPage.tsx` non sono più raggiungibili e si
+possono togliere in un task di pulizia; il visore su Android non è mai stato
+provato su un telefono.

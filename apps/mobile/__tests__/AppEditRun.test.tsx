@@ -14,6 +14,17 @@ import { fireEvent, render, screen, within } from "@testing-library/react-native
 import * as Location from "expo-location";
 
 import App from "../App";
+
+/**
+ * A post with photos opens on the whole screen first (TASK-671): a tap on
+ * its activity there closes the viewer and opens the page of the post.
+ */
+async function fromTheViewerToThePage() {
+  const viewer = await screen.findByTestId("post-viewer");
+  const activity = within(viewer).getByTestId("post-viewer-activity-tap");
+  await fireEvent(activity, "pressIn", { nativeEvent: { pageX: 200, pageY: 400 } });
+  await fireEvent.press(activity, { nativeEvent: { pageX: 203, pageY: 402 } });
+}
 import { apiError, type MemorySecureStore } from "../src/account/testing";
 import { forgetFeed } from "../src/feed/useFeed";
 import { SAMPLE_FEED } from "../src/feed/sampleFeed";
@@ -156,6 +167,7 @@ async function onPage() {
   store.kept.set(SESSION_KEY, JSON.stringify(session));
   await onFeed();
   await fireEvent.press(await screen.findByText(String(feed.posts[0].title)));
+  await fromTheViewerToThePage();
   await screen.findByTestId("post-page");
 }
 

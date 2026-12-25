@@ -130,6 +130,7 @@ from shaperoute_api.places import (
 from shaperoute_api.plan_posts import install_plan_posts
 from shaperoute_api.pool_swims import install_pool_swims
 from shaperoute_api.post_links import install_post_links
+from shaperoute_api.prevention_posts import install_prevention_posts
 from shaperoute_api.profile_photos import install_profile_photos
 from shaperoute_api.profiles import install_profiles
 from shaperoute_api.push import install_push
@@ -496,6 +497,9 @@ def create_app(
     # recipe and its photos, and «Community recipes» (TASK-564 part A); they
     # need a token.
     install_recipe_posts(app)
+    # The «Prevention» routines done and posted, drawings without a run
+    # that carry the zone and the exercises (TASK-634 part C).
+    install_prevention_posts(app)
     install_together(app)
     # The photos of a profile's drawings, a page at a time (TASK-324); they
     # need a token.

@@ -763,4 +763,74 @@ dopo che il contatto è stato tolto; `_OVER_THE_CAP` senza indice su
 della `0123` diventano in attesa: controllarlo sui database del
 simulatore prima dell'accensione.
 
+### Note della seconda rilettura di #2398 (A3b, 2026-12-23)
+
+Rilettura indipendente a `055b1f88`: nessuna posizione arriva a chi non
+deve vederla dopo la scadenza; un bloccante, corretto in #2398: un
+avviso che parte subito dopo la scadenza della live (il caso normale:
+«Sto bene» e «+30 min» si fermano a `expires_at`, il giro chiede lì e
+avvisa `ANSWER_WITHIN` dopo) non aveva posizione. Ora una live con
+controllo ancora in attesa (`armed`, `asking`) resta viva
+`CHECKIN_GRACE` (15 minuti) dopo la fine, solo per il telefono e la
+pulizia; chi guarda la vede scaduta. In #2398 anche: una nuova
+registrazione chiude la live tenuta per i contatti; la tessera in chat
+senza `updated_at` a live fermata o scaduta; la finestra dei contatti
+esclusa in SQL a live finita o fermata; oltre `MAX_POINTS` vanno via i
+punti più vecchi.
+
+**Condizioni dell'accensione** (PR a parte, prima di `SWITCHED_ON`):
+
+1. **«Mandato» solo se mandato.** `deliver()` risponde «mandato» anche
+   quando non c'era nessuno a cui mandare (push spente, nessun token):
+   se è l'unico contatto, l'avviso risulta partito e non è arrivato a
+   nessuno. È la più grave: **non si accende senza**. Va contato come
+   non arrivato (`told_at` vuoto, nuovo tentativo, e il proprietario lo
+   sa), come già fa `_ask_left` per «Tutto ok?».
+2. **Togliere un contatto toglie la live.** Chi è tolto dai contatti
+   dopo l'avviso non deve più vedere la posizione (per chi è su MuW
+   oggi la perde solo se rifiuta o blocca). Per il contatto via email,
+   documentare fin quando vale il suo link (oggi: fino a «Sto bene»,
+   «Sono arrivato», alla fine della live o alle 24 ore).
+
+3. **La frase della privacy sui 15 minuti, pubblicata.** L'utente ha
+   scelto il 2026-12-23 («Sì, 15 minuti»): in quei 15 minuti nessuno
+   vede i punti, e servono solo se l'avviso parte; senza avviso si
+   cancellano. La privacy pubblicata dice che a fine link le posizioni
+   si cancellano: alla parte D una frase in più nel paragrafo del
+   controllo, con i cinque testi mostrati all'utente. **Non si accende
+   senza la frase pubblicata.**
+
+4. **(B) Una nuova live non svela il controllo.** Una nuova live durante
+   i 15 minuti ferma la vecchia, che da «scaduta» diventa «fermata»: da
+   fuori si capisce che c'era un controllo. Deve restare «scaduta».
+5. **(C) Una nuova live chiude in silenzio un controllo aperto**, anche
+   da un altro telefono dello stesso account. **Scelta dell'utente del
+   2026-12-23** («Sì, prima chiede»): una nuova live non spegne mai da
+   sola un controllo aperto; prima l'app chiede «Stai bene?» e il
+   controllo si chiude solo con il sì. Senza risposta il controllo resta
+   e l'avviso parte come sempre. Testi della domanda in 5 lingue con la
+   parte C.
+6. **(D) «+30 min» dopo la fine della live chiude il controllo**: l'app
+   lo deve dire chiaro (testi della parte C).
+7. **(E) Server giù a cavallo della fine**: l'avviso parte senza
+   posizione (la grazia di 15 minuti conta dalla fine, non dal ritorno
+   del server). Da decidere se si accetta o si allunga.
+
+Rilettura del delta di #2398 (2026-12-23), corretti lì: un'attività
+finita durante i 15 minuti chiudeva il controllo solo dopo «Tutto ok?» e
+un avviso (`_late_and_expired` senza `finished_at IS NULL`); «sta bene»
+partiva anche per un avviso mai arrivato (ora solo a chi l'avviso ha
+raggiunto, con la push o la chat); `insert_share` prende il lucchetto
+della live prima di cancellarne i punti; oltre `MAX_POINTS` i più
+vecchi vanno via solo dopo la fine (prima resta il primo punto, che
+nasconde la partenza nella mappa Live).
+
+Corretto in #2398 anche (esisteva prima): «Sto bene» in `armed`/`asking`
+con la live già scaduta riportava `back_by` a `expires_at`, già
+passata, e il giro richiedeva subito e avvisava lo stesso: un falso
+allarme. Ora chiude il controllo (`ended`, `closed_at`), niente nuova
+domanda né avviso, e i punti tenuti per i 15 minuti si cancellano
+subito; un «Sto bene» che arriva mentre l'avviso parte lo ferma (stesso
+lucchetto sulla live).
+
 ## Esito

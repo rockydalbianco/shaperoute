@@ -1,7 +1,10 @@
 # TASK-637 — La lista della spesa da «My plan»
 
-**Stato**: In corso · parte 0 chiusa il 2026-12-21 (quattro scelte e i
-testi approvati dall'utente, qui sotto); prossimo: A, spenta
+**Stato**: In corso · parte 0 chiusa il 2026-12-21; A in `main`
+(#2400, 7bf225bf, 2026-12-22); B: foto fatte e «sì» dell'utente il
+2026-12-23, accensione in #2463 (in `main` 7277a394); OTA 49 pubblicato
+il 2026-12-25 (d62ca915): accesa per tutti; resta la prova di Luca sul
+telefono
 **Fase**: 5 · **Branch**: `docs/TASK-637-part-0` (spinto senza PR, nel
 lotto del Coordinatore); il codice in `feat/TASK-637-a-shopping-list`
 **ADR**: nessuno nuovo: è una parte di «My plan» di ADR-0397 e ne segue le
@@ -86,7 +89,9 @@ Le ricette non sono una domanda: entrano già nel piano come ingredienti.
    è `ShoppingList.ts`/`shoppingList.tsx` gemelli: il foglio si chiama
    `ShoppingSheet.tsx` (disco del Mac che ignora le maiuscole).
 2. Le spunte in un documento nuovo del telefono
-   (`nutrition-shopping-ticks.json` con `keptDocument`, come il diario):
+   (`nutrition-shopping-ticks.json` con `ownedKept`: ogni account ha le
+   sue, lasciate andare con l'account in `account/phoneOwners.ts`, su
+   richiesta del Coordinatore):
    `{ week: <lunedì LocalDay>, keys: string[] }`. Letto con una settimana
    diversa da quella di oggi vale vuoto: l'azzeramento del lunedì non ha
    bisogno di un timer.
@@ -131,24 +136,41 @@ File previsti (lista mandata al Coordinatore prima del codice):
   `apps/mobile/src/nutrition/ShoppingSheet.tsx` (+ `.test.tsx`),
   `apps/mobile/src/nutrition/shoppingListOn.ts`;
 - cambiati: `apps/mobile/src/nutrition/PlanView.tsx` (+ `.test.tsx`),
-  `apps/mobile/src/i18n/{it,de,fr,es}.ts` (al turno i18n).
+  `apps/mobile/src/i18n/{it,de,fr,es}.ts` (al turno i18n),
+  `apps/mobile/src/account/phoneOwners.ts` (file a turno, dato dal
+  Coordinatore).
 
 Criteri di accettazione:
 
-- [ ] Stesso cibo in giorni e pasti diversi = una riga, grammi sommati;
+- [x] Stesso cibo in giorni e pasti diversi = una riga, grammi sommati;
       «From today» somma solo da oggi a domenica.
-- [ ] Ordine alfabetico nella lingua dell'app; gli spuntati in fondo.
-- [ ] Quantità: g < 1000 ≤ kg (un decimale, virgola dove la lingua la
+- [x] Ordine alfabetico nella lingua dell'app; gli spuntati in fondo.
+- [x] Quantità: g < 1000 ≤ kg (un decimale, virgola dove la lingua la
       scrive); oz < 16 ≤ lb con le miglia.
-- [ ] Spunte salvate sul telefono, vuote in una settimana nuova.
-- [ ] «Share» manda solo i cibi non spuntati; spento con tutto spuntato.
-- [ ] Interruttore spento: nessun tasto in «My plan».
-- [ ] Test deterministici; guardie di `i18n/` verdi.
+- [x] Spunte salvate sul telefono, vuote in una settimana nuova.
+- [x] «Share» manda solo i cibi non spuntati; spento con tutto spuntato.
+- [x] Interruttore spento: nessun tasto in «My plan».
+- [x] Test deterministici; guardie di `i18n/` verdi.
+
+Esito A: #2400 in `main` 7bf225bf il 2026-12-22, CI verde; 76 test
+toccati verdi in locale; il blocco i18n «TASK-637» sta dopo quello di
+TASK-625 B.
 
 ### B — Accensione
 
 Foto dal simulatore al turno del Coordinatore, «sì» dell'utente,
 `SHOPPING_LIST_ON = true`, OTA del Coordinatore.
+
+Esito B (2026-12-23): foto al turno del Coordinatore (iPhone 17, Expo Go,
+`main` a6c1fa5d con l'interruttore acceso solo in locale; dati di prova
+miei, file di Expo Go rimessi come prima): tasto in «My plan», settimana
+intera, spuntati in fondo, «From today», foglio di condivisione di iOS (il
+testo lascia fuori gli spuntati), tono scuro. Foto in `out/TASK-637/shots/`
+(fuori dal repo). L'utente: «Sì, accendila». Accensione: PR #2463 (solo
+`shoppingListOn.ts`), in `main` il 2026-12-22 (7277a394). OTA 49
+pubblicato dal Coordinatore il 2026-12-25 da d62ca915: la lista è accesa
+per tutti. Resta la prova di Luca sul telefono, poi la riga in
+`COMPLETATI.md` e lo stato `Done`.
 
 ## Esito
 

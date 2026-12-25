@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Animated,
   type LayoutChangeEvent,
@@ -21,6 +21,7 @@ import { springTo } from "../ui/motion";
 import { Tap } from "../ui/Tap";
 import { useReduceMotion } from "../ui/useReduceMotion";
 import { ExerciseFigure } from "./ExerciseFigure";
+import { centreShift } from "./figureBounds";
 import { gymStyles } from "./gymStyles";
 import type { Move } from "./moves";
 
@@ -268,6 +269,8 @@ function ZoomPage({ move, title, onClose }: Props) {
       y: layout.y + layout.height / 2,
     });
 
+  const shift = useMemo(() => centreShift(move, stage?.side ?? 0), [move, stage]);
+
   return (
     <View
       style={[
@@ -302,13 +305,23 @@ function ZoomPage({ move, title, onClose }: Props) {
             }}
             pointerEvents="none"
           >
-            <ExerciseFigure
-              move={move}
-              size={stage.side}
-              paused={paused}
-              speed={slow ? SLOW_SPEED : 1}
-              testID="figure-zoom-figure"
-            />
+            {/* What the move draws in the middle, not its box: a figure on
+                a bench is low in it (`figureBounds`). Inside the zoom, so it
+                is enlarged and moved with the figure. */}
+            <View
+              style={{
+                transform: [{ translateX: shift[0] }, { translateY: shift[1] }],
+              }}
+              testID="figure-zoom-centre"
+            >
+              <ExerciseFigure
+                move={move}
+                size={stage.side}
+                paused={paused}
+                speed={slow ? SLOW_SPEED : 1}
+                testID="figure-zoom-figure"
+              />
+            </View>
           </Animated.View>
         )}
       </View>

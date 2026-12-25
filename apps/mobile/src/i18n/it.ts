@@ -1244,8 +1244,8 @@ export const IT: Table = {
     "Consentila a MuW nelle Impostazioni per registrare la traccia.",
   // src/activities/RunEnd.tsx, src/social/PublicParts.tsx, PublicRow.tsx,
   // DrawingCard.tsx (TASK-208)
-  "This run could not be kept on the phone. Try again.":
-    "Questa corsa non si è potuta tenere sul telefono. Riprova.",
+  "This activity could not be kept on the phone. Try again.":
+    "Questa attività non si è potuta tenere sul telefono. Riprova.",
   "Save to My activities": "Salva in Le mie attività",
   Tagged: "Taggati",
   "{name}'s profile": "Profilo di {name}",
@@ -5480,6 +5480,10 @@ export const IT: Table = {
   // TASK-605 A2: the e-bike, «E-bike» in every language (the user's choice 2)
   "E-bike": "E-bike",
   // end of TASK-605 A2
+  // TASK-666 H: the first entry of the Profile's selector (the user's yes,
+  // 2026-12-23)
+  Week: "Settimana",
+  // end of TASK-666 H
   // TASK-603-C2: the bike on the FTP in «Ready today?» (texts to approve
   // with the screens).
   "{reps} × {minutes} min at {low}–{high} W, {rest} min easy between":
@@ -5500,6 +5504,14 @@ export const IT: Table = {
   "Sunset {time}": "Tramonto {time}",
   "Civil dusk {time}": "Fine crepuscolo {time}",
   // end of TASK-622 A
+  // TASK-659 B: the flight note (texts approved 2026-12-23)
+  "Flight note": "Nota del volo",
+  "Add a note": "Aggiungi una nota",
+  "Conditions, exercises, anything to remember": "Condizioni, esercizi, cosa ricordare",
+  "Only you see this note. Kept on this phone only.":
+    "Questa nota la vedi solo tu. Tenuta solo su questo telefono.",
+  "Your flight notes are in the file.": "Le note dei tuoi voli sono nel file.",
+  // end of TASK-659 B
   // TASK-623 A: the plates per side of the barbell (texts approved 2026-12-18)
   "Per side: {plates}": "Per lato: {plates}",
   "Just the bar": "Solo il bilanciere",
@@ -5508,9 +5520,77 @@ export const IT: Table = {
   "Plates you have": "I dischi che hai",
   "Change bar and plates": "Cambia bilanciere e dischi",
   // end of TASK-623 A
+  // TASK-655 B: the pilot's goal for the year in the logbook (texts approved 2026-12-23)
+  "My goal for {year}": "Il mio obiettivo per il {year}",
+  "Set my goal for {year}": "Imposta il mio obiettivo per il {year}",
+  "{done} h of {goal} h": "{done} h di {goal} h",
+  "{done} of {count} flight": "{done} di {count} volo",
+  "{done} of {count} flights": "{done} di {count} voli",
+  // end of TASK-655 B
   // TASK-622 B: the «To sunset» widget of the flight screen (approved 2026-12-18)
   "To sunset": "Al tramonto",
   // end of TASK-622 B
+  // TASK-673 A2: the page of «My cycle» (rows 1–34 and 50–58, approved 2026-12-23)
+  "My cycle": "Il mio ciclo",
+  "Log your period and see it next to your training.":
+    "Segna le mestruazioni e vedile accanto ai tuoi allenamenti.",
+  "Before you start@@cycle": "Prima di iniziare",
+  "MuW works out its estimates from the dates you log. It measures nothing, so they can be several days off. Do not use them to avoid or to plan a pregnancy.":
+    "MuW ricava le stime dalle date che segni. Non misura nulla, quindi possono sbagliare di parecchi giorni. Non usarle per evitare o cercare una gravidanza.",
+  "Your cycle data stays on this phone: MuW never sends it to its servers and it is not in your phone's backup. Change phone or delete the app and it is gone.":
+    "I dati del tuo ciclo restano su questo telefono: MuW non li manda mai ai suoi server e non sono nel backup del telefono. Se cambi telefono o elimini l'app, li perdi.",
+  "Period started": "Inizio mestruazioni",
+  "Period ended": "Fine mestruazioni",
+  Flow: "Flusso",
+  "Light@@flow": "Leggero",
+  "Medium@@flow": "Medio",
+  "Heavy@@flow": "Abbondante",
+  Symptoms: "Sintomi",
+  Cramps: "Crampi",
+  Headache: "Mal di testa",
+  "Tired@@cycle": "Stanchezza",
+  Bloating: "Gonfiore",
+  "Back pain": "Mal di schiena",
+  "Sore breasts": "Seno dolente",
+  "Low mood": "Umore giù",
+  "Poor sleep": "Sonno disturbato",
+  "Next period": "Prossime mestruazioni",
+  "Estimated@@cycle": "Stima",
+  "Around {date}": "Intorno al {date}",
+  "Between {from} and {to}": "Tra il {from} e il {to}",
+  "Period@@phase": "Mestruazioni",
+  "Follicular phase": "Fase follicolare",
+  Ovulation: "Ovulazione",
+  "Luteal phase": "Fase luteale",
+  "Estimated ovulation": "Ovulazione stimata",
+  "Estimated fertile days": "Giorni fertili stimati",
+  "Estimates from your dates. MuW measures nothing: do not use them to avoid or to plan a pregnancy.":
+    "Stime ricavate dalle tue date. MuW non misura nulla: non usarle per evitare o cercare una gravidanza.",
+  "Log the first day of your period to start.":
+    "Segna il primo giorno delle mestruazioni per iniziare.",
+  "MuW counts 28 days until you have logged two full cycles.":
+    "MuW conta 28 giorni finché non hai segnato due cicli interi.",
+  "Turn off «My cycle»": "Spegni «Il mio ciclo»",
+  "It disappears from «Today» and from your workouts. Your data stays on this phone until you delete it.":
+    "Sparisce da «Oggi» e dai tuoi allenamenti. I dati restano su questo telefono finché non li elimini.",
+  "Delete all my cycle data": "Elimina tutti i dati del mio ciclo",
+  "Delete all your cycle data? Days, symptoms and notes are removed from this phone. It cannot be undone.":
+    "Eliminare tutti i dati del tuo ciclo? Giorni, sintomi e note vengono tolti da questo telefono. Non si può annullare.",
+  "General information, not medical advice. If your period is very painful, very irregular or stops, talk to your doctor.":
+    "Informazioni generali, non un parere medico. Se le mestruazioni sono molto dolorose, molto irregolari o si interrompono, parlane con il tuo medico.",
+  "Not enough data yet": "Non ci sono ancora abbastanza dati",
+  "Estimated ovulation and fertile days appear once you have logged two full cycles.":
+    "L'ovulazione e i giorni fertili stimati compaiono quando hai segnato due cicli interi.",
+  "Your recent cycles are too different in length for MuW to estimate a date.":
+    "I tuoi ultimi cicli hanno durate troppo diverse perché MuW possa stimare una data.",
+  "Log your latest period to see the estimates again.":
+    "Segna le ultime mestruazioni per rivedere le stime.",
+  // the phone refuses a change or the deletion (approved 2026-12-25)
+  "This could not be kept on the phone. Try again.":
+    "Non si è potuto tenere sul telefono. Riprova.",
+  "Your cycle data could not be deleted from this phone. Try again.":
+    "Non si sono potuti eliminare da questo telefono i dati del tuo ciclo. Riprova.",
+  // end of TASK-673 A2
   // TASK-612 B: «Who was there» on a group outing (texts approved 2026-12-16)
   "Who was there": "Chi c'era",
   "{count} were there": "C'erano in {count}",
@@ -5533,6 +5613,31 @@ export const IT: Table = {
   "Remove from the outing": "Togli dall'uscita",
   "Remove {name}'s activity from {title}?": "Togliere l'attività di {name} da {title}?",
   // end of TASK-612 B
+  // TASK-626 B: src/groupRuns/rides/RidesSection.tsx, SeatsStepper.tsx, ridesText.ts
+  Rides: "Passaggi",
+  "I can drive": "Posso guidare io",
+  "I need a ride": "Mi serve un passaggio",
+  Drivers: "Chi guida",
+  "Looking for a ride": "Cercano un passaggio",
+  "1 seat": "1 posto",
+  "{count} seats": "{count} posti",
+  Full: "Al completo",
+  "Free seats": "Posti liberi",
+  "Change seats": "Cambia i posti",
+  "1 driver": "1 autista",
+  "{count} drivers": "{count} autisti",
+  "1 looking for a ride": "1 cerca un passaggio",
+  "{count} looking for a ride": "{count} cercano un passaggio",
+  "No rides yet.": "Ancora nessun passaggio.",
+  "Agree on times and where to meet in the group chat.":
+    "Orari e ritrovo si decidono nella chat del gruppo.",
+  "Open group chat": "Apri la chat del gruppo",
+  "Say «I'm going» first.": "Prima tocca «Ci vado».",
+  "Rides are only for the group's members.":
+    "I passaggi sono solo per i membri del gruppo.",
+  "Rides close when the outing starts.":
+    "I passaggi si chiudono quando l'uscita comincia.",
+  // end of TASK-626 B
   // TASK-617: src/air/LogbookCard.tsx, LogbookSums.tsx, LogbookPage.tsx
   Logbook: "Libretto di volo",
   "This year": "Quest'anno",
@@ -5554,6 +5659,17 @@ export const IT: Table = {
   "Takeoff time": "Ora di decollo",
   Wing: "Vela",
   // end of TASK-617
+  // TASK-552 N: src/match/tennisText.ts, TennisLive.tsx
+  Advantage: "Vantaggio",
+  "Tie-break": "Tie-break",
+  // end of TASK-552 N
+  // TASK-552 N2: src/match/play/FootballPlay.tsx (approved 2026-12-23)
+  "My goal": "Mio gol",
+  // end of TASK-552 N2
+  // TASK-552 N3: src/match/play/BasketPlay.tsx (approved 2026-12-23)
+  Mine: "Mio",
+  "End quarter": "Fine quarto",
+  // end of TASK-552 N3
   // TASK-633: src/gym/WorkoutBar.tsx, WorkoutScreen.tsx (approved 2026-12-21)
   "Minimize workout": "Riduci allenamento",
   "Back to workout": "Torna all'allenamento",
@@ -5606,11 +5722,103 @@ export const IT: Table = {
   "Written by you. Kept on this phone only.":
     "Scritto da te. Tenuto solo su questo telefono.",
   // end of TASK-645
+  // TASK-665: the records a flight just beat, src/air/FlightRecordLines.tsx
+  // (texts to be confirmed by the user, 2026-12-25)
+  "Your highest flight": "Il tuo volo più alto",
+  "Your longest flight": "Il tuo volo più lungo",
+  "Your farthest flight": "Il tuo volo più lontano",
+  "Your fastest flight": "Il tuo volo più veloce",
+  // end of TASK-665
   // TASK-630: «My setup», a note per gym exercise (texts approved 2026-12-21)
   "My setup": "Le mie regolazioni",
   "Change my setup": "Cambia le mie regolazioni",
   "e.g. Seat 4 · narrow grip": "es. Sedile 4 · presa stretta",
   // end of TASK-630
+  // TASK-634 B: «Prevention», src/prevention/texts.ts (texts approved 2026-12-21)
+  Prevention: "Prevenzione",
+  "Short routines to help you stay injury-free":
+    "Routine brevi per aiutarti a evitare infortuni",
+  Shoulder: "Spalla",
+  Knee: "Ginocchio",
+  Ankle: "Caviglia",
+  Hip: "Anca",
+  "How to avoid injuries": "Come evitare infortuni",
+  "Warm up first: 5–10 easy minutes before you load.":
+    "Scaldati prima: 5–10 minuti leggeri prima di caricare.",
+  "Build up slowly: add no more than about 10% load or distance a week.":
+    "Aumenta poco alla volta: non più del 10 % circa di carico o distanza a settimana.",
+  "Technique before weight: if your form slips, take weight off.":
+    "La tecnica prima del peso: se il movimento si sporca, togli carico.",
+  "Rest: leave at least a day between two hard sessions on the same area, and sleep well.":
+    "Riposa: almeno un giorno fra due sedute pesanti sulla stessa zona, e dormi bene.",
+  "Listen to pain: tiredness is fine; sharp pain, or pain that stays, is not. Stop.":
+    "Ascolta il dolore: la fatica va bene; un dolore acuto, o che resta, no. Fermati.",
+  "A little every week: two short routines beat one long one now and then.":
+    "Un po' ogni settimana: due routine brevi valgono più di una lunga ogni tanto.",
+  "If you feel pain, see a doctor or a physiotherapist. MuW does not give medical advice.":
+    "Se hai dolore, senti un medico o un fisioterapista. MuW non dà consigli medici.",
+  "about {min} min": "circa {min} min",
+  "Not done yet": "Mai fatta",
+  "Done today": "Fatta oggi",
+  "Done yesterday": "Fatta ieri",
+  "Done {count} day ago": "Fatta {count} giorno fa",
+  "Done {count} days ago": "Fatta {count} giorni fa",
+  // the eighteen exercises, src/prevention/exercisesPrevention.ts (texts
+  // approved 2026-12-21 and 2026-12-22)
+  "Shoulder internal rotation": "Rotazione interna della spalla",
+  "Shoulder external rotation": "Rotazione esterna della spalla",
+  "Band pull-apart": "Aperture con elastico",
+  "Wall slide": "Scivolamenti al muro",
+  "Prone Y-T-W": "Y-T-W a pancia in giù",
+  "Wall sit": "Sedia al muro",
+  "Single-leg step-down": "Discesa dal gradino su una gamba",
+  "Terminal knee extension": "Estensione finale del ginocchio",
+  Clamshell: "Conchiglia",
+  "Single-leg balance": "Equilibrio su una gamba",
+  "Bird dog": "Bird dog",
+  "Dead bug": "Dead bug",
+  "Band ankle dorsiflexion": "Flessione del piede con elastico",
+  "Heel and toe walk": "Camminata su talloni e punte",
+  "Lateral band walk": "Passi laterali con elastico",
+  "Fire hydrant": "Fire hydrant",
+  "Single-leg glute bridge": "Ponte glutei su una gamba",
+  "Elbow at your side, bent 90°. Pull the band in across your belly, then return slowly.":
+    "Gomito al fianco, piegato a 90°. Tira l'elastico verso la pancia, poi torna piano.",
+  "Elbow at your side, bent 90°. Turn your hand outward against the band, then return slowly.":
+    "Gomito al fianco, piegato a 90°. Ruota la mano verso l'esterno contro l'elastico, poi torna piano.",
+  "Hold a band at chest height, arms straight. Pull it apart, squeezing your shoulder blades.":
+    "Tieni un elastico all'altezza del petto, braccia tese. Aprilo stringendo le scapole.",
+  "Back and arms against a wall, elbows bent. Slide your arms up and down, staying in contact.":
+    "Schiena e braccia contro il muro, gomiti piegati. Fai scivolare le braccia su e giù senza staccarle.",
+  "Lie face down. Lift your arms into a Y, then a T, then a W, thumbs up.":
+    "A pancia in giù. Solleva le braccia a Y, poi a T, poi a W, pollici in alto.",
+  "Stand on a step on one leg. Lower the other heel to the floor slowly, knee over your toes.":
+    "In piedi su un gradino, su una gamba. Abbassa piano l'altro tallone a terra, ginocchio in linea col piede.",
+  "Band behind one knee, slightly bent. Straighten the knee against the band, then release.":
+    "Elastico dietro un ginocchio, appena piegato. Distendi il ginocchio contro l'elastico, poi rilascia.",
+  "Lie on your side, knees bent, feet together. Open the top knee without rolling back.":
+    "Sul fianco, ginocchia piegate, piedi uniti. Apri il ginocchio di sopra senza ruotare indietro.",
+  "Stand on one leg, knee soft. Keep your hips level. Hold on if you need to.":
+    "In piedi su una gamba, ginocchio morbido. Tieni il bacino in piano. Appoggiati se serve.",
+  "On all fours, reach one arm and the opposite leg out. Keep your back still, then switch.":
+    "A quattro zampe, allunga un braccio e la gamba opposta. Schiena ferma, poi cambia.",
+  "On your back, arms and knees up. Lower one arm and the opposite leg, lower back down.":
+    "Sulla schiena, braccia e ginocchia in alto. Abbassa un braccio e la gamba opposta, schiena a terra.",
+  "On your side, elbow under your shoulder. Lift your hips into one straight line.":
+    "Sul fianco, gomito sotto la spalla. Solleva il bacino fino a fare una linea dritta.",
+  "Back against a wall, slide down until your knees are bent. Hold, feet flat.":
+    "Schiena contro il muro, scendi finché le ginocchia sono piegate. Tieni, piedi a terra.",
+  "Sit with a band around your foot. Pull your toes toward you against it, then release.":
+    "Seduto, elastico attorno al piede. Tira la punta verso di te contro l'elastico, poi rilascia.",
+  "Walk a few steps on your heels, then a few on your toes. Stay tall.":
+    "Fai qualche passo sui talloni, poi qualcuno sulle punte. Resta dritto.",
+  "Band around your legs, knees soft. Step sideways, feet apart, without leaning.":
+    "Elastico attorno alle gambe, ginocchia morbide. Fai passi di lato, piedi larghi, senza inclinarti.",
+  "On all fours, lift one bent knee out to the side. Keep your hips square.":
+    "A quattro zampe, solleva di lato un ginocchio piegato. Il bacino resta fermo.",
+  "On your back, one knee bent, the other leg straight. Lift your hips, then lower slowly.":
+    "Sulla schiena, un ginocchio piegato, l'altra gamba tesa. Solleva il bacino, poi scendi piano.",
+  // end of TASK-634 B
   // TASK-614: recent foods and same as yesterday in the diary
   Recent: "Recenti",
   "Same as yesterday": "Come ieri",
@@ -5619,6 +5827,17 @@ export const IT: Table = {
   "{meal}: same as yesterday": "{meal}: come ieri",
   "{meal}: same as the day before": "{meal}: come il giorno prima",
   // end of TASK-614
+  // src/nutrition/DiarySendSheet.tsx (TASK-648 A)
+  "Send to my dietitian": "Invia al mio dietista",
+  "Last week": "Settimana scorsa",
+  Meal: "Pasto",
+  "Food@@csv": "Cibo",
+  Amount: "Quantità",
+  "A CSV file with your diary, water and weight, day by day. You choose who gets it: MuW never sees it.":
+    "Un file CSV col tuo diario, l'acqua e il peso, giorno per giorno. Scegli tu a chi mandarlo: MuW non lo vede mai.",
+  "Nothing to send: your diary is empty for these days.":
+    "Niente da mandare: il tuo diario è vuoto in questi giorni.",
+  // end of TASK-648 A
   // TASK-552 G5: the badges of golf (the user's yes of 2026-12-16)
   "First par": "Primo par",
   "First birdie": "Primo birdie",
@@ -5637,6 +5856,15 @@ export const IT: Table = {
   "Save as plan": "Salva come piano",
   "Workout {date}": "Allenamento del {date}",
   // end of TASK-638 A
+  // TASK-664: what a workout beat, and how it went against the last one of
+  // the same plan (texts to be confirmed by the user, 2026-12-25)
+  "New best": "Nuovo record",
+  "New bests": "Nuovi record",
+  "Most reps at {load}": "Più ripetizioni a {load}",
+  "vs last {plan}: {changes}": "{plan}, rispetto all'ultima volta: {changes}",
+  "{count} min faster": "{count} min in meno",
+  "{count} min slower": "{count} min in più",
+  // end of TASK-664
   // TASK-625 B: «My thermals» on the flight map, src/air/FlightMap.tsx,
   // useMyThermals.ts (texts approved 2026-12-21)
   "Show my thermals": "Mostra le mie termiche",
@@ -5673,6 +5901,14 @@ export const IT: Table = {
   "Slow motion": "Rallentatore",
   Enlarge: "Ingrandisci",
   // end of TASK-636 A
+  // TASK-636 B: the two new sections of the guide (titles approved 2026-12-21)
+  Tips: "Consigli",
+  "Make it easier": "Più facile",
+  // end of TASK-636 B
+  // TASK-653: the exercises done lately, on top of «+ Exercise» (texts to be
+  // confirmed by the user, 2026-12-25)
+  "Recent@@exercises": "Recenti",
+  // end of TASK-653
   // TASK-624 B: the body measurements on the weight page (approved 2026-12-18)
   Measurements: "Misure",
   "Waist@@measure": "Vita",
@@ -5692,6 +5928,140 @@ export const IT: Table = {
   "Delete this measurement?": "Eliminare questa misura?",
   "{value}, {change} since the first": "{value}, {change} dalla prima",
   // end of TASK-624 B
+  // TASK-674 A: the monthly reminder of the body measurements and its card
+  // in the diary (texts approved 2026-12-23)
+  "Remind me every month": "Ricordamelo ogni mese",
+  "A notification on the 1st of each month.": "Una notifica il 1° di ogni mese.",
+  "Your monthly check-in": "Il tuo appuntamento del mese",
+  "Open MuW when you have a minute.": "Apri MuW quando hai un minuto.",
+  "Time for your measurements": "È ora delle misure",
+  "Last time: {date}": "L'ultima volta: {date}",
+  // end of TASK-674 A
+  // TASK-674 B: weight and height in «Add measurements» (texts approved 2026-12-23)
+  "Saved as today's weigh-in.": "Si salva come pesata di oggi.",
+  "Your height in Settings changes too.":
+    "Cambia anche la tua altezza in Impostazioni.",
+  // end of TASK-674 B
+  // TASK-674 C: the «Monthly table» and its summary (texts approved 2026-12-23)
+  "Monthly table": "Tabella mensile",
+  "The table starts with your first measurements.":
+    "La tabella parte con le tue prime misure.",
+  "{name}, {month}: {value}, {change} from the month before":
+    "{name}, {month}: {value}, {change} dal mese prima",
+  "{count} months": "{count} mesi",
+  "From {from} to {to}": "Da {from} a {to}",
+  "Per month": "Al mese",
+  "The summary starts with your second month.": "Il riepilogo parte dal secondo mese.",
+  // end of TASK-674 C
+  // src/pilates/texts.ts (TASK-676 C1, approved 2026-12-23)
+  Pilates: "Pilates",
+  Mat: "Tappetino",
+  Ring: "Anello",
+  "Small ball": "Palla piccola",
+  Band: "Elastico",
+  Reformer: "Reformer",
+  "You need": "Ti serve",
+  "How many": "Quante",
+  "{count} slow reps": "{count} ripetizioni lente",
+  "Start when ready": "Inizia quando vuoi",
+  "Skip this exercise": "Salta questo esercizio",
+  Previous: "Precedente",
+  "Session done": "Sessione finita",
+  "Reps follow the figure. Pause if you need more time.":
+    "Le ripetizioni seguono la figura. Metti in pausa se ti serve più tempo.",
+  "First steps": "Primi passi",
+  Core: "Core",
+  "Strong core": "Core intenso",
+  "Legs and glutes": "Gambe e glutei",
+  "Reformer basics": "Reformer, le basi",
+  "Full reformer": "Reformer completo",
+  "On your back": "Sulla schiena",
+  "On your side": "Sul fianco",
+  "On your front": "A pancia in giù",
+  Sitting: "Da seduti",
+  Kneeling: "In ginocchio",
+  "In a plank": "In plank",
+  Hundred: "Cento",
+  "Roll-up": "Arrotolamento",
+  "Single leg circles": "Cerchi con una gamba",
+  "Rolling like a ball": "Rotolare come una palla",
+  "Single leg stretch": "Allungamento di una gamba",
+  "Double leg stretch": "Allungamento di due gambe",
+  "Spine stretch forward": "Allungamento della schiena in avanti",
+  "Shoulder bridge": "Ponte sulle spalle",
+  "Side kick": "Calcio laterale",
+  Swimmer: "Nuotatore",
+  Teaser: "Teaser",
+  "Bridge with ring": "Ponte con anello",
+  "Hundred with ring": "Cento con anello",
+  "Side-lying ring press": "Pressa dell'anello sul fianco",
+  "Supported curl": "Mezzo sollevamento sulla palla",
+  "Bridge with ball": "Ponte con palla",
+  "Leg lowers on the ball": "Discesa delle gambe sulla palla",
+  "Roll-down with band": "Discesa con elastico",
+  "Seated row": "Rematore da seduti",
+  "Leg press with band": "Pressa gambe con elastico",
+  Footwork: "Lavoro dei piedi",
+  "Leg circles in straps": "Cerchi delle gambe nelle cinghie",
+  "Knee stretch": "Spinta in ginocchio",
+  "Long stretch": "Plank sul carrello",
+  "Running in place": "Corsa sul posto",
+  "Pump your arms, five small beats": "Muovi le braccia, cinque piccoli colpi",
+  "Five more beats, belly in": "Altri cinque colpi, pancia in dentro",
+  "Reach long through your arms": "Allunga bene le braccia",
+  "Roll slowly, one vertebra at a time": "Arrotola piano, una vertebra alla volta",
+  "Start the circle across your body": "Inizia il cerchio verso l'altra gamba",
+  "Close the circle, hips still": "Chiudi il cerchio, bacino fermo",
+  "Roll back to your shoulders": "Rotola indietro fino alle spalle",
+  "Roll up and balance": "Torna su e resta in equilibrio",
+  "Switch legs": "Cambia gamba",
+  "Switch again, shoulders lifted": "Cambia ancora, spalle sollevate",
+  "Reach arms and legs away": "Allunga braccia e gambe",
+  "Circle your arms, hug your knees":
+    "Apri le braccia in cerchio, abbraccia le ginocchia",
+  "Sit tall": "Siediti con la schiena lunga",
+  "Round forward, one vertebra at a time":
+    "Curva la schiena in avanti, una vertebra alla volta",
+  "Stay where you are": "Resta dove sei",
+  "Lift, then lower, one vertebra at a time":
+    "Sali, poi scendi, una vertebra alla volta",
+  "Swing the leg forward": "Porta la gamba in avanti",
+  "Swing it back, trunk still": "Portala indietro, busto fermo",
+  "Small kicks, arms and legs": "Piccoli colpi, braccia e gambe",
+  "Keep kicking, eyes on the mat": "Continua, sguardo sul tappetino",
+  "Roll up into a V, then down slowly": "Sali fino a formare una V, poi scendi piano",
+  "Breathe wide into your ribs": "Allarga le costole con il respiro",
+  "Press the mat away, hips high": "Spingi il tappetino, bacino alto",
+  "Hips high, let the ring open": "Bacino alto, lascia aprire l'anello",
+  "Squeeze the ring with your knees": "Stringi l'anello con le ginocchia",
+  "Five more beats, squeeze the ring": "Altri cinque colpi, stringi l'anello",
+  "Release the ring slowly": "Lascia andare l'anello piano",
+  "Press down with the top leg": "Spingi giù con la gamba di sopra",
+  "Lean back over the ball": "Appoggiati indietro sulla palla",
+  "Curl up, ribs down": "Sali, costole basse",
+  "Hips high, let the ball open": "Bacino alto, lascia respirare la palla",
+  "Squeeze the ball with your knees": "Stringi la palla con le ginocchia",
+  "Lower your legs, back still": "Abbassa le gambe, schiena ferma",
+  "Bring your legs back up": "Riporta su le gambe",
+  "Sit tall, keep the band firm": "Schiena lunga, elastico teso",
+  "Roll down, then up, with the band's help":
+    "Scendi, poi risali, aiutandoti con l'elastico",
+  "Let your arms go forward": "Lascia andare le braccia in avanti",
+  "Pull your elbows back": "Tira indietro i gomiti",
+  "Bend your knees": "Piega le ginocchia",
+  "Press your feet away": "Spingi lontano i piedi",
+  "Come back with control": "Torna indietro con controllo",
+  "Push the carriage away": "Spingi via il carrello",
+  "Open your legs, start the circle": "Apri le gambe, inizia il cerchio",
+  "Push the carriage back with your legs": "Spingi indietro il carrello con le gambe",
+  "Pull it in, belly working": "Riportalo sotto con la pancia",
+  "Push your knees back": "Spingi indietro le ginocchia",
+  "Pull your knees in, back still": "Riporta sotto le ginocchia, schiena ferma",
+  "Let the carriage slide back": "Lascia scorrere indietro il carrello",
+  "Come forward, body in one line": "Torna avanti, corpo in linea",
+  "Press one heel down": "Abbassa un tallone",
+  "Switch heels, hips still": "Cambia tallone, bacino fermo",
+  // end of TASK-676 C1
   // TASK-652 A: the weight «Trend» (approved 2026-12-22)
   "Trend {weight}": "Tendenza {weight}",
   "The trend smooths out day-to-day changes in water and food.":
@@ -5710,6 +6080,9 @@ export const IT: Table = {
   "No alerts while you are active. At the end you see how many cheered you on.":
     "Niente avvisi mentre fai sport. A fine attività vedi quanti hanno fatto il tifo per te.",
   // end of TASK-592 E2
+  // TASK-592 E3: the «started» bell on a followed profile (approved 2026-12-20)
+  "Notify me when they go live": "Avvisami quando parte",
+  // end of TASK-592 E3
   // TASK-647
   "On training days": "Nei giorni di allenamento",
   "Optional. Your own number for days with a workout or another activity; walks don't count. MuW never suggests one.":
@@ -5718,6 +6091,11 @@ export const IT: Table = {
   "Mark as training day": "Segna come giorno di allenamento",
   "Mark as rest day": "Segna come giorno di riposo",
   // end of TASK-647
+  // TASK-640: «For reps» in the history of an exercise, src/gym/RepTableCard.tsx
+  // (texts to be confirmed by the user, 2026-12-25)
+  "For reps": "Per ripetizioni",
+  "Estimated from your sets. Not a test.": "Stimato dalle tue serie. Non è un test.",
+  // end of TASK-640
   // TASK-669 A1: the formats of the gym share card (texts approved 2026-12-22)
   "Post@@format": "Post",
   Story: "Storia",
@@ -5734,6 +6112,10 @@ export const IT: Table = {
     "Facoltativi. Contano in proteine, carboidrati e grassi solo se li scrivi tutti e tre.",
   "Add {name}, {kcal}": "Aggiungi {name}, {kcal}",
   // end of TASK-629
+  // TASK-639 B: «My takeoffs», the row over the map of takeoffs,
+  // src/takeoffs/MyTakeoffsRow.tsx (text approved 2026-12-22)
+  "My takeoffs": "I miei decolli",
+  // end of TASK-639 B
   // TASK-639 A: «My takeoffs», the star on a takeoff's card,
   // src/takeoffs/MyTakeoffStar.tsx, TakeoffSheet.tsx (texts approved 2026-12-22)
   "Add to my takeoffs": "Aggiungi ai miei decolli",
@@ -5742,4 +6124,22 @@ export const IT: Table = {
   "This takeoff is no longer on OpenStreetMap.":
     "Questo decollo non è più su OpenStreetMap.",
   // end of TASK-639 A
+  // src/match/lineup/ (TASK-579 part A1), approved by the user on 2026-12-23: «Sì, approvo»
+  Lineup: "Formazione",
+  Formation: "Modulo",
+  Squad: "Rosa",
+  "On the pitch": "In campo",
+  Bench: "Panchina",
+  Nickname: "Soprannome",
+  "No. {number}": "N. {number}",
+  "Bring on": "Entra",
+  "Reset positions": "Rimetti in ordine",
+  "Drag a player, or tap one and then tap a spot.":
+    "Trascina un giocatore, o toccalo e poi tocca dove metterlo.",
+  "First tap who goes off.": "Prima tocca chi esce.",
+  "Your lineup stays on this phone.": "La formazione resta su questo telefono.",
+  "Swap with {name}": "Scambia con {name}",
+  "{a} and {b} swapped": "Scambiati {a} e {b}",
+  "{a} on, {b} off": "Entra {a}, esce {b}",
+  // end of TASK-579 A1
 };

@@ -1,15 +1,32 @@
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import { Dimensions, Text } from "react-native";
+import { useState } from "react";
+import { Dimensions, StatusBar, StyleSheet, Text } from "react-native";
+
+import { space } from "../theme/tokens";
 
 import { pageAt, PostViewer, type PostViewerPage } from "./PostViewer";
 import { POST_VIEWER_ON } from "./postViewerOn";
 import { DOUBLE_TAP_MS } from "./useDoubleTap";
 
 jest.mock("expo-file-system");
-jest.mock(
-  "react-native-safe-area-context",
-  () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
-);
+// A phone with a clock at the top and a home bar at the foot, as a Modal
+// has them: the edges are there only under a provider of the Modal's own
+// (the app's do not reach inside it), and are none outside one.
+jest.mock("react-native-safe-area-context", () => {
+  const { createContext, createElement, useContext } = jest.requireActual("react");
+  const Inside = createContext(false);
+  const edges = { top: 59, bottom: 34, left: 0, right: 0 };
+  const none = { top: 0, bottom: 0, left: 0, right: 0 };
+  return {
+    initialWindowMetrics: {
+      insets: edges,
+      frame: { x: 0, y: 0, width: 390, height: 844 },
+    },
+    SafeAreaProvider: ({ children }: { children: unknown }) =>
+      createElement(Inside.Provider, { value: true }, children),
+    useSafeAreaInsets: () => (useContext(Inside) ? edges : none),
+  };
+});
 
 // A post on the whole screen (TASK-671 part A): its pages in a row, opened
 // on the one asked for; a swipe moves the counter and the dots; «Save» on a
@@ -74,8 +91,8 @@ function litDot(): number {
 const afterTheWait = () =>
   act(() => new Promise<void>((resolve) => setTimeout(resolve, DOUBLE_TAP_MS + 50)));
 
-test("the switch is off: «Feed» is as before", () => {
-  expect(POST_VIEWER_ON).toBe(false);
+test("the switch is on", () => {
+  expect(POST_VIEWER_ON).toBe(true);
 });
 
 test("opens on the page asked for", async () => {
@@ -201,4 +218,84 @@ test("the page a swipe ended on stays among the pages", () => {
   expect(pageAt(-40, 390, 4)).toBe(0);
   expect(pageAt(5000, 390, 4)).toBe(3);
   expect(pageAt(100, 0, 4)).toBe(0);
+});
+
+test("the capsules stay clear of the clock and of the home bar", async () => {
+  // Rendered with no provider around it, as under the app's Modal: the
+  // viewer brings its own edges.
+  await show(0);
+  expect(
+    StyleSheet.flatten(screen.getByTestId("post-viewer-top").props.style).top,
+  ).toBe(59 + space.sm);
+  expect(
+    StyleSheet.flatten(screen.getByTestId("post-viewer-bottom").props.style).bottom,
+  ).toBe(34 + space.lg);
+});
+
+test("the activity's page keeps the same edges", async () => {
+  await show(1);
+  const page = StyleSheet.flatten(
+    screen.getByTestId("post-viewer-activity").props.style,
+  );
+  expect(page.paddingTop).toBe(59);
+  expect(page.paddingBottom).toBe(34);
+});
+
+// The clock over a photo (TASK-671 part C, seen in the light tone): light on
+// the dark a photo lies on; off a photo and once closed, the app's own.
+
+// The bar's own stack says which is up: an entry pushed while a photo is
+// shown, popped when it is not.
+const pushed = jest.spyOn(StatusBar, "pushStackEntry");
+const popped = jest.spyOn(StatusBar, "popStackEntry");
+beforeEach(() => {
+  pushed.mockClear();
+  popped.mockClear();
+});
+const up = () => pushed.mock.calls.length - popped.mock.calls.length;
+
+test("the clock is light over a photo, the app's own over the activity", async () => {
+  await show(1);
+  expect(up()).toBe(0);
+  await swipeTo(0);
+  expect(up()).toBe(1);
+  expect(pushed.mock.calls[0][0]).toMatchObject({ barStyle: "light-content" });
+  await swipeTo(1);
+  expect(up()).toBe(0);
+});
+
+/** The viewer as its opener holds it: closed, it is gone. */
+function Held() {
+  const [open, setOpen] = useState(true);
+  return open ? (
+    <PostViewer
+      pages={PAGES}
+      start={0}
+      drawingId="d1"
+      title="Sunday heart"
+      onClose={() => setOpen(false)}
+    />
+  ) : null;
+}
+
+test("closed from a photo by «Close», the app's clock is back", async () => {
+  await render(<Held />);
+  expect(up()).toBe(1);
+  await fireEvent.press(screen.getByTestId("post-viewer-close"));
+  expect(screen.queryByTestId("post-viewer")).toBeNull();
+  expect(up()).toBe(0);
+});
+
+test("closed from a photo by the phone's own way, the app's clock is back", async () => {
+  await render(<Held />);
+  expect(up()).toBe(1);
+  let modal = screen.getByTestId("post-viewer").parent;
+  while (modal !== null && modal.props.onRequestClose === undefined) {
+    modal = modal.parent;
+  }
+  await act(async () => {
+    modal?.props.onRequestClose();
+  });
+  expect(screen.queryByTestId("post-viewer")).toBeNull();
+  expect(up()).toBe(0);
 });

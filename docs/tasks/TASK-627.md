@@ -209,6 +209,37 @@ Da non toccare senza il turno del Coordinatore: `app.config.ts`,
 - Apple Watch, Android, sensori esterni dedicati.
 - I sensori dell'iPhone stesso (possibile confronto, ma è un altro task).
 
+## La prova dell'utente (build di prova EAS 7e59e8d8, da 372d12e2)
+
+Build lanciata dal Coordinatore il 2026-12-22 col sì dell'utente (profilo
+preview, iOS). Passi dati all'utente:
+
+1. Installare la build; collegare gli AirPods (Pro, 3, 4 o Max) all'iPhone.
+2. MuW → Impostazioni → «Apps and devices» → in fondo «AirPods motion
+   (trial)». Se la riga non c'è: dirlo (il modulo non risulta disponibile).
+3. Al primo Start iOS chiede «Movimento e fitness»: consentire.
+4. Tre registrazioni di 2–3 minuti, ognuna: scegliere il posto, Start,
+   guardare che i «samples» salgano, Stop, «Share CSV» verso il Mac.
+   - **ear**: camminare, inclinare la testa 10 volte a destra e a
+     sinistra, 10 squat;
+   - **pocket**: un AirPod in tasca (l'altro nella custodia), camminare;
+   - **boot**: un AirPod nello scarpone (o in una scarpa), 10 inclinazioni
+     del piede a destra e a sinistra, qualche passo.
+5. Due prove in più, per pocket e boot: con «Rilevamento automatico
+   dell'orecchio» spento (Impostazioni → Bluetooth → AirPods), e a schermo
+   bloccato per un minuto durante la registrazione.
+6. Per ogni registrazione annotare: «samples a second» (attesi circa 25),
+   «Holes», e se in alto dice «Headphones: connected».
+
+I CSV vanno in `out/TASK-627/` sul Mac (non nel repo senza l'ok
+dell'utente). Poi parte C2.
+
+Finché dura la prova il Coordinatore pubblica gli aggiornamenti «preview»
+dal ramo della bozza unito a `main`: tenere il ramo allineato quando lo
+chiede. Taglio nativo chiesto dall'utente il 2026-12-22: #2378 sarà la
+prima PR nativa in `main` (dopo OTA 48 e passo 54); resta bozza finché il
+Coordinatore non lo scrive.
+
 ## Dove si riparte
 
 Parte 0 scritta il 2026-12-21. **Parte A = PR in bozza #2378**
@@ -221,6 +252,15 @@ il testo del permesso (`app.json` + `locales/*.json`, al turno del
 Coordinatore) e, dopo una registrazione, la schermata elenca i numeri di
 ogni sport (`sports/report.ts`) con la scritta «provisional thresholds».
 Il punto 1 qui sotto è quindi fatto.
+
+**Compilazione Swift fatta il 2026-12-22**: `BUILD SUCCEEDED` del pod
+`HeadphoneMotion` (xcodebuild, simulatore arm64, Xcode 27) dalla bozza a
+23394909, in `/Volumes/T9/Progetti/tmp/TASK-627-compile`; l'autolinking
+prende il modulo da solo. Un avviso innocuo a
+`HeadphoneMotionModule.swift:53` (`weak self` dentro una chiusura che lo
+tiene già). Compilato il pod, non l'app intera. Il punto 2 qui sotto è
+quindi fatto; resta il sì dell'utente alla build EAS di prova, chiesto
+dal Coordinatore.
 
 Cosa manca, in ordine:
 

@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import activity from "../fixtures/group-activity.json" with { type: "json" };
+import askers from "../fixtures/group-askers.json" with { type: "json" };
+import joinRequest from "../fixtures/group-join-request.json" with { type: "json" };
 import members from "../fixtures/group-members.json" with { type: "json" };
 import pushData from "../fixtures/group-push-data.json" with { type: "json" };
 import request from "../fixtures/group-request.json" with { type: "json" };
@@ -11,6 +13,8 @@ import mine from "../fixtures/my-groups.json" with { type: "json" };
 import {
   GROUP_COADMINS_MAX,
   GROUP_DESCRIPTION_MAX,
+  GROUP_JOIN_ANSWER_MAX,
+  GROUP_JOIN_QUESTION_MAX,
   GROUP_NAME_MAX,
   GROUP_NEVER_PUBLIC_SPORT,
   GROUP_SPORTS_MAX,
@@ -18,6 +22,8 @@ import {
   RUN_ACTIVITIES,
   type Group,
   type GroupActivity,
+  type GroupAskersPage,
+  type GroupJoinRequest,
   type GroupAccess,
   type GroupDetail,
   type GroupMe,
@@ -134,4 +140,23 @@ test("the recent activity of a group is a page of the Feed's cards", () => {
   const recent: GroupActivity = activity as unknown as GroupActivity;
   assert.ok(Array.isArray(recent.posts));
   assert.equal(recent.next, null);
+});
+
+test("who asks to join answers the group's question in one line", () => {
+  const sent: GroupJoinRequest = joinRequest;
+  const answer = sent.answer ?? "";
+  assert.ok(answer.length >= 1 && answer.length <= GROUP_JOIN_ANSWER_MAX);
+  assert.ok(!answer.includes("\n"));
+  assert.ok(GROUP_JOIN_QUESTION_MAX < GROUP_JOIN_ANSWER_MAX);
+});
+
+test("the requests carry the answers, null from an app of before", () => {
+  const listed: GroupAskersPage = askers;
+  assert.equal(listed.total, listed.people.length);
+  assert.ok(
+    listed.people.every(
+      (one) => one.answer === null || one.answer.length <= GROUP_JOIN_ANSWER_MAX,
+    ),
+  );
+  assert.ok(listed.people.some((one) => one.answer === null));
 });

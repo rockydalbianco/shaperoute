@@ -87,6 +87,68 @@ test("no way into the phone's files, no script of MuW, no account", async () => 
   expect(props.setSupportMultipleWindows).toBe(false);
 });
 
+test("the player's frame is sandboxed, and cannot move the page it sits in", async () => {
+  await render(<LiveVideoPlayer video={YOUTUBE} width={393} os="ios" />);
+  const html: string = webView().props.source.html;
+  expect(html).toContain(
+    ' sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"',
+  );
+  expect(html).not.toMatch(/top-navigation|escape-sandbox/);
+});
+
+test("on iPhone what the player stores goes with the page, unless the trial keeps it", async () => {
+  const shown = await render(<LiveVideoPlayer video={YOUTUBE} width={393} os="ios" />);
+  expect(webView().props.incognito).toBe(true);
+  await shown.rerender(
+    <LiveVideoPlayer
+      video={YOUTUBE}
+      width={393}
+      os="ios"
+      setup={{ ...PLAYER_SETUP, storage: "kept" }}
+    />,
+  );
+  expect(webView().props.incognito).toBe(false);
+});
+
+test.each(["private", "kept"] as const)(
+  "on Android the WebView is never asked to forget («%s»): it would clear every WebView's cookies",
+  async (storage) => {
+    await render(
+      <LiveVideoPlayer
+        video={YOUTUBE}
+        width={393}
+        os="android"
+        setup={{ ...PLAYER_SETUP, storage }}
+      />,
+    );
+    expect(webView().props.incognito).toBe(false);
+  },
+);
+
+test.each([
+  { twitchLayout: "screen" },
+  { frame: "open" },
+  { storage: "kept" },
+] as const)(
+  "what the trial turns makes another WebView, given its page once: %j",
+  async (turned) => {
+    const shown = await render(<LiveVideoPlayer video={TWITCH} width={393} os="ios" />);
+    expect(ask({ url: "https://getmuw.app/", isTopFrame: true })).toBe(true);
+    expect(ask({ url: "https://getmuw.app/", isTopFrame: true })).toBe(false);
+    // The same WebView would refuse the new page as a second load.
+    await shown.rerender(
+      <LiveVideoPlayer
+        video={TWITCH}
+        width={393}
+        os="ios"
+        setup={{ ...PLAYER_SETUP, ...turned }}
+      />,
+    );
+    expect(ask({ url: "https://getmuw.app/", isTopFrame: true })).toBe(true);
+    expect(ask({ url: "https://getmuw.app/", isTopFrame: true })).toBe(false);
+  },
+);
+
 test("every address comes to the gate: the WebView's own list lets all through", async () => {
   await render(<LiveVideoPlayer video={YOUTUBE} width={393} os="ios" />);
   // With a list of hosts here the WebView would send the player's own

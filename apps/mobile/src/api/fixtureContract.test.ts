@@ -111,18 +111,23 @@ const NOT_READ_BY_THE_APP = new Set([
   "shape-reading-limits",
   // Bodies the app sends, despite the name.
   "gym-session-heart",
+  // A workout, a session and a swim added from Apple Health (TASK-672
+  // part S): the form that sends them is part A.
+  "gym-session-health",
+  "pool-swim-health",
+  "stretch-session-health",
   "gym-session-stretch",
   "pool-swim-heart",
   "yoga-session",
   // No app screen draws on the pitch yet (TASK-552 part I3 reads it).
   "pitch-shape",
+  // Nor does a chat show an outing yet (TASK-592 part E4b reads it).
+  "message-outing",
   // What the server sends to Strava.
   "strava-send-description",
   "strava-send-post",
   // No app screen asks for the sign-in providers yet.
   "sign-in-providers",
-  // Nor has the «started» bell (TASK-592 part E reads it).
-  "live-bell",
   // The safety check-in has no app screen yet (TASK-597 part C reads them).
   "safety-checkin",
   "safety-contacts",
@@ -130,6 +135,12 @@ const NOT_READ_BY_THE_APP = new Set([
   "safety-requests",
   // Nor does any app plan sailing yet (TASK-533 part G3 reads it).
   "api-error-sea-distance",
+  // No app screen shows the answers to a group's question yet (TASK-656
+  // part B reads it).
+  "group-askers",
+  // Nor does the app post a «Prevention» routine yet (TASK-634 part D reads
+  // it).
+  "my-prevention-post",
 ]);
 
 const isRequestOrPush = (name: string): boolean => /request|push-data/.test(name);

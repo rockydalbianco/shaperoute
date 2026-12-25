@@ -10,6 +10,7 @@ import {
   type ViewStyle,
 } from "react-native";
 
+import { BLACK_YELLOW_ON } from "../theme/blackYellow";
 import {
   color,
   fontWeight,
@@ -21,6 +22,7 @@ import {
   space,
 } from "../theme/tokens";
 import { fadeTo, springTo } from "../ui/motion";
+import { contrastOf } from "../ui/tint";
 import { type GlassMode, useGlassMode } from "../ui/useGlassMode";
 import { useReduceMotion } from "../ui/useReduceMotion";
 
@@ -34,6 +36,12 @@ type Props<T extends string> = {
    * a track of many choices, where one label on two lines among the others
    * on one reads as a mistake. Left out, a long label takes two lines. */
   oneLine?: boolean;
+  /** The entries open the pages of a section, they are not a choice in a
+   * form (TASK-666 part G2, ADR-0485, the user's choice 9): in the
+   * black-and-yellow look the one on screen is the yellow pill with dark
+   * words, as the selector of «Profile». Left out, or with the look off,
+   * the track is as every other. */
+  pageTabs?: boolean;
 };
 
 /** How small a label on one line may get before it is cut. */
@@ -117,6 +125,52 @@ export function segmentPillFace(
   };
 }
 
+/** How much the yellow must stand out from the ground to be its own edge:
+ * the rule of the kit's yellow pill (`PILL_EDGE_CONTRAST` of
+ * `ui/PillButton`, which this file cannot import: its glass comes from
+ * here). `SegmentedPageTabs.test.tsx` holds the two together. */
+export const PAGE_PILL_EDGE_CONTRAST = 3;
+
+/**
+ * The pill under the entry on screen of a track of pages, in the
+ * black-and-yellow look (TASK-666 part G2, ADR-0485): the yellow of the
+ * kit's yellow pill. Where the yellow does not stand out from the page, in
+ * the light tone, a dark edge draws it. On the glass it stands out of the
+ * track as the other pill does.
+ */
+export function segmentPagePillFace(
+  mode: GlassMode,
+  colors: GlassColors = glass,
+  palette: Palette = color,
+): ViewStyle {
+  const found = [palette.background, palette.surface].every(
+    (under) => contrastOf(palette.accent, under) >= PAGE_PILL_EDGE_CONTRAST,
+  );
+  return {
+    ...segmentPillFace(mode, colors, palette),
+    backgroundColor: palette.accent,
+    borderColor: found ? palette.accent : palette.onAccent,
+  };
+}
+
+/**
+ * How much of the entry `index` the pill covers while it is at `x`: all of
+ * it when it stands under it, none of it one entry away. Null for a track
+ * too narrow to hold its entries.
+ */
+export function segmentCoverRange(index: number, count: number, width: number) {
+  const step = segmentWidth(count, width) + space.xs;
+  if (!(step > 0)) {
+    return null;
+  }
+  const under = segmentX(index, count, width);
+  return {
+    inputRange: [under - step, under, under + step],
+    outputRange: [0, 1, 0],
+    extrapolate: "clamp" as const,
+  };
+}
+
 /**
  * One choice out of a few, side by side: the start (TASK-054), shape or word
  * (TASK-057). Touching the chosen one again still calls `onChange`: "My
@@ -130,6 +184,11 @@ export function segmentPillFace(
  * The track is glass and the pill stands out of it (A3): `segmentTrackFace`,
  * `segmentPillFace`, which follow «Reduce Transparency» and «Increase
  * Contrast».
+ *
+ * A track of pages (`pageTabs`) in the black-and-yellow look has a yellow
+ * pill, `segmentPagePillFace`, and the words over it are dark: each entry
+ * is written twice, in the text's colour and in the yellow's ink, and the
+ * two cross as the pill passes, so the words are readable all the way.
  */
 export function Segmented<T extends string>({
   options,
@@ -137,10 +196,13 @@ export function Segmented<T extends string>({
   onChange,
   style,
   oneLine = false,
+  pageTabs = false,
 }: Props<T>) {
   const still = useReduceMotion();
   const mode = useGlassMode();
-  const pillFace = segmentPillFace(mode);
+  // Read while it draws, as every page of the look does.
+  const yellow = pageTabs && BLACK_YELLOW_ON;
+  const pillFace = yellow ? segmentPagePillFace(mode) : segmentPillFace(mode);
   const [width, setWidth] = useState(0);
   const count = options.length;
   const index = Math.max(
@@ -206,8 +268,38 @@ export function Segmented<T extends string>({
           ]}
         />
       )}
-      {options.map((option) => {
+      {options.map((option, at) => {
         const selected = option.value === value;
+        if (yellow) {
+          const range = sliding ? segmentCoverRange(at, count, width) : null;
+          return (
+            <Pressable
+              key={option.value}
+              style={[styles.mode, selected && !sliding && pillFace]}
+              onPress={() => onChange(option.value)}
+              accessibilityRole="button"
+              // Written twice below: said once.
+              accessibilityLabel={option.label}
+              accessibilityState={{ selected }}
+            >
+              <PageLabel
+                label={option.label}
+                selected={selected}
+                oneLine={oneLine}
+                // Under the pill as far as it covers the entry, and as far
+                // as it is there («Reduce Motion» fades it in).
+                covered={
+                  range === null
+                    ? selected
+                      ? 1
+                      : 0
+                    : Animated.multiply(x.interpolate(range), shown)
+                }
+                testID={`segment-ink-${option.value}`}
+              />
+            </Pressable>
+          );
+        }
         return (
           <Pressable
             key={option.value}
@@ -229,6 +321,53 @@ export function Segmented<T extends string>({
           </Pressable>
         );
       })}
+    </View>
+  );
+}
+
+type PageLabelProps = {
+  label: string;
+  selected: boolean;
+  oneLine: boolean;
+  /** How much of the entry the yellow pill covers, 0 to 1. */
+  covered: number | Animated.AnimatedInterpolation<number | string>;
+  testID: string;
+};
+
+/**
+ * The words of an entry of a track of pages, in the black-and-yellow look:
+ * in the text's colour on the track and in the yellow's ink on the pill,
+ * one over the other, each as visible as the ground it is read on. The
+ * second is the same words again: screen readers are not told it.
+ */
+function PageLabel({ label, selected, oneLine, covered, testID }: PageLabelProps) {
+  const words = [
+    styles.modeText,
+    selected && styles.modeTextSelected,
+    oneLine && styles.modeTextOneLine,
+  ];
+  const bare =
+    typeof covered === "number"
+      ? 1 - covered
+      : covered.interpolate({ inputRange: [0, 1], outputRange: [1, 0] });
+  return (
+    <View style={oneLine && styles.pageLabelOneLine}>
+      <Animated.Text
+        style={[words, { opacity: bare }]}
+        {...(oneLine && ONE_LINE)}
+        testID={`${testID}-bare`}
+      >
+        {label}
+      </Animated.Text>
+      <Animated.Text
+        style={[words, styles.pageInk, { opacity: covered }]}
+        {...(oneLine && ONE_LINE)}
+        importantForAccessibility="no-hide-descendants"
+        accessibilityElementsHidden
+        testID={testID}
+      >
+        {label}
+      </Animated.Text>
     </View>
   );
 }
@@ -281,5 +420,19 @@ const styles = StyleSheet.create({
   modeTextOneLine: {
     alignSelf: "stretch",
     paddingHorizontal: space.xs,
+  },
+  // The two writings of an entry of a track of pages, as wide as its
+  // choice where the track asks for one line.
+  pageLabelOneLine: {
+    alignSelf: "stretch",
+  },
+  // The words in the yellow's ink, exactly over the others.
+  pageInk: {
+    position: "absolute",
+    top: 0,
+    bottom: 0,
+    left: 0,
+    right: 0,
+    color: color.onAccent,
   },
 });

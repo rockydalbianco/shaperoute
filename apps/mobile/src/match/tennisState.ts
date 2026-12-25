@@ -22,10 +22,14 @@ import { setsWon } from "./setsWon";
  * request for the API (`tennisRequest`) turns them into seconds since the
  * run began, inside what court_matches.py takes.
  *
- * Games, as the user chose (2026-12-12): «Us» or «Them» gives one game to
- * that side; a set closes on its own at 6 with two games ahead, or at 7
- * (7-5, 7-6: the tie-break is the game of the 7-6, without its points), and
- * the next one begins; the match ends with the recording; everything is
+ * Points, as the user asked (2026-12-23, part N; before, one touch was one
+ * game): «Us» or «Them» gives one point to that side, 15, 30, 40 and the
+ * game; from 40 all two points in a row, with the advantage between them,
+ * for tennis and padel alike; at 6-6 the tie-break, counted 1, 2, 3… to 7
+ * with two ahead. The points stay on the phone: the API takes the games,
+ * and a game stopped in the middle counts for nobody. A set closes on its
+ * own at 6 with two games ahead, or at 7 (7-5, 7-6), and the next one
+ * begins; the match ends with the recording; everything is
  * put right at the end with + / −. The sets are the periods: the first
  * begins at «Done» before the match, each other when the one before closes.
  *
@@ -46,6 +50,11 @@ export const PADEL_SIDES: readonly PadelSide[] = COURT_RULES.padel.positions;
 export const SET_GAMES = 6;
 /** …or at this many in any case (7-5, 7-6 after the tie-break). */
 export const SET_GAMES_MOST = 7;
+
+/** A game is won at this many points (0, 15, 30, 40, game)… */
+const GAME_POINTS = 4;
+/** …the tie-break at this many, both with two ahead. */
+const TIE_BREAK_POINTS = 7;
 
 export function isTennisSport(value: unknown): value is TennisSport {
   return value === "tennis" || value === "padel";
@@ -72,10 +81,16 @@ export type LiveSet = {
 /** A tap: when, or null for one added at the end with + / −. */
 export type TennisEvent = { kind: TennisKind; atMs: number | null };
 
-/** What «Undo» takes back, the last first: a game (and the set it closed,
- * if it did) or a tap. */
+/** The points of the game on, counted one by one (0, 1, 2, 3 are 0, 15, 30
+ * and 40); past 40 all they go on, and two ahead win. */
+export type TennisPoints = { us: number; them: number };
+
+/** What «Undo» takes back, the last first: a point, a game (with the set it
+ * closed, if it did, and the points there were before it) or a tap. */
 export type TennisStep =
-  { kind: "game"; side: TennisSide; closed: boolean } | { kind: "tap" };
+  | { kind: "point"; side: TennisSide }
+  | { kind: "game"; side: TennisSide; closed: boolean; points?: TennisPoints }
+  | { kind: "tap" };
 
 export type TennisUnderWay = {
   sport: TennisSport;
@@ -86,7 +101,10 @@ export type TennisUnderWay = {
   setup: TennisSetup;
   sets: LiveSet[];
   events: TennisEvent[];
-  /** The live games and taps, for «Undo»; emptied by a change at the end. */
+  /** The points of the game on; absent at 0-0, and in a match kept by an
+   * app that counted games alone. */
+  points?: TennisPoints;
+  /** The live points, games and taps, for «Undo»; emptied by a change at the end. */
   steps: TennisStep[];
   /** When its recording stopped, for its end; null while it goes on. */
   endedMs: number | null;
@@ -192,9 +210,71 @@ export function setIsOver(us: number, them: number): boolean {
   return most >= SET_GAMES_MOST || (most >= SET_GAMES && Math.abs(us - them) >= 2);
 }
 
-/** A game to `side` in the set on; the set closes on its own when it is
- * over, and the next begins, up to the sets the sport has. Nothing outside
- * a set. */
+/** The points of the game on, 0-0 at its beginning. */
+export function tennisPointsOf(match: TennisUnderWay): TennisPoints {
+  return match.points ?? { us: 0, them: 0 };
+}
+
+/** Whether the game on is the tie-break: 6-6 in the set. */
+export function isTieBreak(match: TennisUnderWay): boolean {
+  const phase = tennisPhaseOf(match);
+  if (phase.kind !== "set") {
+    return false;
+  }
+  const { us, them } = match.sets[phase.number - 1];
+  return us === SET_GAMES && them === SET_GAMES;
+}
+
+/** How the points of a side are said: a number (0, 15, 30, 40, or the count
+ * in the tie-break) or the advantage. */
+export function tennisPointOf(
+  match: TennisUnderWay,
+  side: TennisSide,
+): number | "advantage" {
+  const points = tennisPointsOf(match);
+  const mine = points[side];
+  if (isTieBreak(match)) {
+    return mine;
+  }
+  const other = points[side === "us" ? "them" : "us"];
+  if (mine >= GAME_POINTS && mine > other) {
+    return "advantage";
+  }
+  return [0, 15, 30][mine] ?? 40;
+}
+
+/** A point to `side` in the game on: the one that wins it gives the game
+ * (`tennisGame`), which may close the set. Nothing outside a set. */
+export function tennisPoint(
+  match: TennisUnderWay,
+  side: TennisSide,
+  nowMs: number,
+): TennisUnderWay {
+  if (tennisPhaseOf(match).kind !== "set") {
+    return match;
+  }
+  const before = tennisPointsOf(match);
+  const points = { ...before, [side]: before[side] + 1 };
+  const needed = isTieBreak(match) ? TIE_BREAK_POINTS : GAME_POINTS;
+  const other = points[side === "us" ? "them" : "us"];
+  if (points[side] >= needed && points[side] - other >= 2) {
+    return tennisGame(match, side, nowMs);
+  }
+  return { ...match, points, steps: [...match.steps, { kind: "point", side }] };
+}
+
+/** `match` with these points, or with none at 0-0. */
+function withPoints(match: TennisUnderWay, points?: TennisPoints): TennisUnderWay {
+  const { points: before, ...rest } = match;
+  void before;
+  return points === undefined || points.us + points.them === 0
+    ? rest
+    : { ...rest, points };
+}
+
+/** A game to `side` in the set on, with its last point (`tennisPoint`): the
+ * points begin again, and the set closes on its own when it is over, and
+ * the next begins, up to the sets the sport has. Nothing outside a set. */
 export function tennisGame(
   match: TennisUnderWay,
   side: TennisSide,
@@ -216,7 +296,11 @@ export function tennisGame(
   if (closed && sets.length < maxSetsOf(match.sport)) {
     sets.push({ fromMs: at, toMs: null, us: 0, them: 0 });
   }
-  return { ...match, sets, steps: [...match.steps, { kind: "game", side, closed }] };
+  const step: TennisStep = { kind: "game", side, closed };
+  if (match.points !== undefined) {
+    step.points = match.points;
+  }
+  return withPoints({ ...match, sets, steps: [...match.steps, step] });
 }
 
 /** At the end of the recording: the set on ends with it, and the match
@@ -271,8 +355,9 @@ export function tennisTap(
   };
 }
 
-/** Takes the last game or tap away (one by mistake): a game that closed a
- * set opens it again, and the set begun after it goes. */
+/** Takes the last point, game or tap away (one by mistake): a point that
+ * won a game opens it again at the points before; a game that closed a set
+ * opens the set again, and the set begun after it goes. */
 export function tennisUndoLast(match: TennisUnderWay): TennisUnderWay {
   const step = match.steps[match.steps.length - 1];
   if (step === undefined) {
@@ -283,6 +368,13 @@ export function tennisUndoLast(match: TennisUnderWay): TennisUnderWay {
     const index = lastIndexWhere(match.events, (event) => event.atMs !== null);
     const last = index === -1 ? match.events.length - 1 : index;
     return { ...match, steps, events: match.events.filter((_, i) => i !== last) };
+  }
+  if (step.kind === "point") {
+    const points = tennisPointsOf(match);
+    return withPoints(
+      { ...match, steps },
+      { ...points, [step.side]: Math.max(0, points[step.side] - 1) },
+    );
   }
   let sets = match.sets;
   let index = tennisPhaseOf(match).kind === "set" ? openIndex(sets) : sets.length - 1;
@@ -313,7 +405,7 @@ export function tennisUndoLast(match: TennisUnderWay): TennisUnderWay {
         }
       : one,
   );
-  return { ...match, sets, steps };
+  return withPoints({ ...match, sets, steps }, step.points);
 }
 
 function openIndex(sets: readonly LiveSet[]): number {
@@ -322,7 +414,7 @@ function openIndex(sets: readonly LiveSet[]): number {
 
 /** The summary's + / − on the games of set `index` (the row after the last
  * adds a set, up to the sport's). Written by hand: «Undo» has nothing left
- * to take back. */
+ * to take back, and the game left in the middle goes. */
 export function tennisChangeGames(
   match: TennisUnderWay,
   index: number,
@@ -347,11 +439,11 @@ export function tennisChangeGames(
   if (value === one[side]) {
     return match;
   }
-  return {
+  return withPoints({
     ...match,
     sets: sets.map((set, i) => (i === index ? { ...set, [side]: value } : set)),
     steps: [],
-  };
+  });
 }
 
 /** The summary's + / − on a tap: + adds one without a time; − takes one

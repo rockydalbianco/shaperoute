@@ -13,12 +13,13 @@ import { ExerciseHistory } from "./ExerciseHistoryPage";
 import { FigureZoom } from "./FigureZoom";
 import { groupName } from "./groups";
 import { GuideHistoryLine } from "./GuideHistoryLine";
-import { FIGURE_ZOOM_ON } from "./guideFlags";
+import { FIGURE_ZOOM_ON, GUIDE_TIPS_ON } from "./guideFlags";
 import { guideOf } from "./guides";
 import { gymStyles } from "./gymStyles";
 import { moveOf } from "./moves";
 import { MuscleCaption, MuscleMap } from "./MuscleMap";
 import { musclesOf } from "./muscles";
+import { tipsOf } from "./tips";
 import { useExerciseHistory } from "./useExerciseHistory";
 
 /** The side of the big figure of the guide. */
@@ -35,7 +36,9 @@ export const GUIDE_BODY_HEIGHT = 132;
  * exercise's best and «History» (TASK-483 B, the user's «Sì, anche
  * fuori»), the history opening in place of the guide. With its switch on
  * (`guideFlags`), a touch on the figure opens it over the whole screen
- * (TASK-636 part A); the small one waits still under it.
+ * (TASK-636 part A); the small one waits still under it. With the other
+ * switch on, «Tips» and «Make it easier» come under «Watch out» (TASK-636
+ * part B), for an exercise that has them.
  */
 export function ExerciseGuide({
   exercise,
@@ -51,6 +54,7 @@ export function ExerciseGuide({
   const guide = guideOf(exercise.key, language);
   const move = moveOf(exercise.key);
   const worked = musclesOf(exercise.key);
+  const tips = GUIDE_TIPS_ON ? tipsOf(exercise.key, language) : null;
   const units = useUnits();
   const history = useExerciseHistory({ exercise: exercise.key, kind: exercise.kind });
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -146,6 +150,29 @@ export function ExerciseGuide({
             </View>
           </>
         )}
+        {tips !== null && (
+          <>
+            <View style={styles.section} testID="guide-tips">
+              <Text style={styles.heading} accessibilityRole="header">
+                {t("Tips")}
+              </Text>
+              {tips.slice(0, 2).map((tip, index) => (
+                <View key={index} style={styles.tip}>
+                  <Text style={styles.bullet} importantForAccessibility="no">
+                    •
+                  </Text>
+                  <Text style={[gymStyles.text, styles.tipText]}>{tip}</Text>
+                </View>
+              ))}
+            </View>
+            <View style={styles.section} testID="guide-easier">
+              <Text style={styles.heading} accessibilityRole="header">
+                {t("Make it easier")}
+              </Text>
+              <Text style={gymStyles.text}>{tips[2]}</Text>
+            </View>
+          </>
+        )}
         <GuideHistoryLine
           state={history}
           units={units}
@@ -237,6 +264,21 @@ const styles = StyleSheet.create({
   stepText: {
     flex: 1,
     paddingTop: space.xs,
+  },
+  section: {
+    gap: space.sm,
+  },
+  tip: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: space.sm,
+  },
+  bullet: {
+    color: color.textMuted,
+    fontSize: fontSize.body,
+  },
+  tipText: {
+    flex: 1,
   },
   watch: {
     gap: space.xs,

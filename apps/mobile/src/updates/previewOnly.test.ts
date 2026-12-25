@@ -109,6 +109,12 @@ const SWITCHES: readonly [string, () => boolean][] = [
         .GYM_SHARE_CARD_ON,
   ],
   [
+    "the video of a gym workout (TASK-669)",
+    () =>
+      jest.requireActual<typeof import("../gym/gymShareOn")>("../gym/gymShareOn")
+        .GYM_SHARE_VIDEO_ON,
+  ],
+  [
     "the page of «My cycle», without the fertile days (TASK-673)",
     () =>
       jest.requireActual<typeof import("../cycle/cycleOn")>("../cycle/cycleOn")

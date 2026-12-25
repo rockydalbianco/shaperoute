@@ -2146,9 +2146,10 @@ arriva ogni 5 s. L'orologio da solo (telefono lontano o spento) registra
 per conto suo e a fine allenamento manda un file (`WatchTrack`,
 `TrackOutbox`) che il telefono tiene in «My activities» e apre nella fine
 della corsa (`watchRuns.ts`, `watchRunEnd.ts`). Nell'elenco degli sport
-dell'orologio (`sports.json`) i sei sport di campo ci sono già: oggi
-dal polso si registra una partita come un allenamento qualunque, senza
-tocchi.
+dell'orologio (`sports.json`) i sei sport di campo ci sono già, ma spenti:
+hanno `onWatch: false` (rettifica del 2026-12-25), quindi l'orologio non li
+offre e il telefono non lo sveglia per loro. Si accendono solo con una build
+nativa: vedi in fondo alla parte F6.
 
 **Cosa vale con un OTA e cosa solo con la build nativa** (regola del
 Coordinatore del 2026-12-07, `fingerprint.config.js`): `targets/watch/**`
@@ -2569,12 +2570,32 @@ e `tennisPoints.test.tsx` (un titolo); in `targets/watch/`: `WatchCore`
 `MatchWords.kt`, `WatchMessage.kt`, `WatchTrack.kt`, nuovo `TennisScore.kt`,
 i test, `MatchPage.kt`).
 
-**Da decidere prima che la 1.3.0 sia pubblica**: sull'Apple Watch la pagina
-della partita non ha un interruttore (`WATCH_MATCH_ON` sta solo sul telefono;
-Wear OS invece ha `WEAR_MATCH_ON`). Con quello spento, al polso i tasti si
-vedono e contano, ma il telefono non prende i tocchi, né in diretta né dal
-file. Proposta: accenderlo con un OTA prima della pubblicazione, dopo la prova
-al polso e il sì dell'utente.
+**Da decidere prima della build 1.3.0** (trovato il 2026-12-25): così com'è,
+la pagina della partita al polso non compare mai. I sei sport di campo sono
+in `NOT_ON_WATCH` (`src/watch/watchSports.ts`, «until a watch build knows
+them»): l'orologio non li mette in lista, il telefono non lo sveglia per loro
+e un avvio mandato dal telefono viene lasciato cadere, con `WATCH_MATCH_ON`
+acceso o spento. `sports.json` sta dentro l'app dell'orologio e un OTA non lo
+cambia: se la 1.3.0 esce così, la partita dal polso aspetta un'altra build, e
+sulla 1.3.0 non si può fare nemmeno la prova.
+
+Proposta (al Coordinatore, poi il sì dell'utente), una PR piccola prima della
+#2434:
+
+- calcio, calcetto, basket, tennis e padel escono da `NOT_ON_WATCH` e
+  `sports.json` si riscrive (`scripts/watch-sports.sh`); il golf resta fuori,
+  è spento anche nell'app;
+- `WATCH_MATCH_ON` è vero solo dalla build 20 in su (la 1.2.2 è la 19), con lo
+  stesso controllo degli sport d'acqua (`waterOnWatch.ts`: il numero di build
+  dell'app installata, mai quello dell'aggiornamento); da lì in su il telefono
+  sveglia l'orologio anche per questi sport. Su Android resta spento;
+- la prova al polso si fa sulla 1.3.0 di TestFlight, che ha solo l'utente. La
+  1.3.0 diventa pubblica quando la prova va bene.
+
+Da guardare nella prova: padel e calcetto avviati dal telefono. Per Apple
+padel e tennis sono lo stesso allenamento (48), calcetto e calcio pure (41):
+se il messaggio d'avvio arriva dopo 3 secondi (`WatchWake.waitS`) l'orologio
+parte col primo dei due, e la sua pagina scarta la scheda dell'altro sport.
 
 ### Difetti trovati dalla scansione del 2026-12-05 (B7, B8)
 
@@ -3408,8 +3429,8 @@ tennis paddle», e per calcio, calcetto e basket «No, anche quelli».
   6-4 2-1 → «1–0 · Vinta»; 6-4 3-6 2-1 → «1–1 · Pareggio», salvati senza
   errori).
 - **Orologio**: deciso il 2026-12-25, anche al polso si segna punto per
-  punto (parte F6). La 1.3.0 esce con `WATCH_MATCH_ON` spento: cosa si vede
-  intanto al polso è in fondo alla parte F6.
+  punto (parte F6). Cosa serve perché nella 1.3.0 la partita si veda al polso
+  è in fondo alla parte F6.
 
 ## Criteri di accettazione
 

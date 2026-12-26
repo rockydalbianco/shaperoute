@@ -1,6 +1,6 @@
 # TASK-703 — Chat aperta: i messaggi in mezzo spariscono
 
-**Stato**: In lavorazione — PR #2583 (`fix/TASK-703-chat-gap`)
+**Stato**: Done — PR #2583 in `main` (cb6affd6, 2026-12-26)
 **Fase**: 5 · numero dal Coordinatore il 2026-12-25
 
 ## Obiettivo
@@ -78,3 +78,9 @@ notifica della chat aperta. Rilettura indipendente:
   live finita restano sullo schermo com'erano.
 - Da provare sul telefono: se la lista riportata a 0 dal sistema (tastiera
   chiusa, schermo girato) manda l'evento di scorrimento.
+
+## Esito
+
+Fatto: con la chat aperta, i messaggi arrivati mentre il telefono è via ci
+sono tutti, anche oltre i 20, nella chat di gruppo e in quella a due. Esce
+con il prossimo OTA; resta la prova sul telefono, nella guida per l'utente.

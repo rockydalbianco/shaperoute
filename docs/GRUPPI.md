@@ -387,7 +387,8 @@ proposta di ognuna); il disegno tecnico è in `tasks/TASK-495.md`, sezione
   everyone else» nell'email come gli altri (TASK-291). Un blocco fra due
   membri toglie i messaggi dell'uno all'altro, nei due sensi.
 - Nessuna ricevuta di lettura, niente «sta scrivendo», niente WebSocket:
-  la chat si legge come quella a due (ADR-0279, TASK-498).
+  la chat si legge come quella a due (ADR-0279, TASK-498), anche quando ne
+  arrivano più di una pagina mentre il telefono è via (TASK-703).
 - **Nell'app** (parte E2): la chat aperta dalla pagina del gruppo torna
   alla pagina; aperta da «Messages» o dalla push torna dove si era, e il
   suo titolo apre la pagina del gruppo. Tenendo premuto un messaggio:

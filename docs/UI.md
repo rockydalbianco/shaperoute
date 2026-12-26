@@ -2073,7 +2073,12 @@ l'app, come «Find friends»:
   al minuto: è lei a portare un messaggio cancellato dall'altro, il suo
   nome e la sua foto, una scheda cambiata. Una risposta che non cambia
   niente non ridisegna la schermata. Con l'app dietro non chiede; l'altro
-  che scrive la segna letta (nessuna conferma all'altro).
+  che scrive la segna letta (nessuna conferma all'altro). Se nel frattempo
+  ne sono arrivati **più di una pagina** (20), la chat riparte dai più nuovi
+  e gli altri tornano scorrendo verso l'alto (TASK-703). Chi sta leggendo i
+  messaggi vecchi resta dov'è: la chat riparte quando torna in fondo, e fino
+  ad allora quelli nuovi non risultano letti. Scrivere, o toccare la notifica
+  della chat già aperta, porta in fondo. Lo stesso nella chat di un gruppo.
 - **Una conversazione senza messaggi** (TASK-458, scelta dell'utente): al
   centro la foto e il nome, «Say hi to {name}.» e tre spunti a capsula —
   «Hi {name}!», «I like your drawings», «Shall we run together?» — che

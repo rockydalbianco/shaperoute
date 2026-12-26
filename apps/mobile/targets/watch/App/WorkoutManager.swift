@@ -56,6 +56,9 @@ final class WorkoutManager: NSObject, ObservableObject {
     /// What the track of the workout going on needs (TASK-586, ADR-0457):
     /// a new one at each start, taken out at the end.
     private var record: WorkoutRecord?
+    /// When the workout on the summary ended (TASK-713): a start the phone
+    /// sent before it is an old one, and the summary stays.
+    private var finishedAtMs: Int64?
     /// The workouts ended and still saving in Apple Health, by their
     /// session: the track goes to the phone from here, not from the
     /// workout on the screen, which «Done» or a new start change.
@@ -230,6 +233,11 @@ final class WorkoutManager: NSObject, ObservableObject {
     /// `WatchWake.waitS`, the sport of the configuration starts; a workout
     /// already on lets it go, as a second start.
     func wake(_ configuration: HKWorkoutConfiguration) {
+        // Apple wakes the app as the phone's workout starts: a summary left
+        // on the screen makes room for it (TASK-713).
+        if phase == .finished {
+            done()
+        }
         guard phase == .ready, wakeTask == nil else {
             return
         }
@@ -296,6 +304,14 @@ final class WorkoutManager: NSObject, ObservableObject {
     }
 
     private func receive(_ message: WatchMessage) {
+        // A watch left on the summary takes the phone's next workout
+        // (TASK-713). Before the phone is heard: leaving the summary stops
+        // the updates, and the start heard after it starts them anew.
+        if case let .start(_, .phone, at) = message, phase == .finished,
+            SummaryLeave.leaves(startAt: at, finishedAtMs: finishedAtMs)
+        {
+            done()
+        }
         // Before the start below, which tells a phone that follows.
         updates.heard(message, during: workout != nil)
         switch message {
@@ -465,6 +481,9 @@ final class WorkoutManager: NSObject, ObservableObject {
             return false
         }
         workout = next
+        if event == .end {
+            finishedAtMs = at
+        }
         // The track leaves out the pauses, as the phone's (part B3c).
         if event == .pause {
             recorder.pause(at: at)

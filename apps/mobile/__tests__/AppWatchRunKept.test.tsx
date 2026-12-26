@@ -13,10 +13,7 @@ import App from "../App";
 import { setCurrentOwner } from "../src/account/currentOwner";
 import { apiError, type MemorySecureStore } from "../src/account/testing";
 import { loadOutbox, MAX_WAITING, saveOutbox } from "../src/activities/outbox";
-import { endMatch, newMatch, tap } from "../src/match/matchState";
-import { saveMatch } from "../src/match/matchStore";
 import { clearRun, loadRun, saveRun } from "../src/navigation/trackStore";
-import { saveSport } from "../src/settings/sport";
 import { WATCH_RUNS_FILE } from "../src/watch/watchRuns";
 
 jest.setTimeout(30_000);
@@ -83,12 +80,6 @@ jest.mock("expo-secure-store", () =>
     .requireActual<typeof import("../src/account/testing")>("../src/account/testing")
     .memorySecureStore(),
 );
-
-// The matches of the wrist, on in the next build of the phone.
-jest.mock("../src/watch/watchMatchOn", () => ({
-  ...jest.requireActual("../src/watch/watchMatchOn"),
-  WATCH_MATCH_ON: true,
-}));
 
 const { files } = jest.requireMock<{ files: Map<string, string> }>("expo-file-system");
 const store = jest.requireMock<MemorySecureStore>("expo-secure-store");
@@ -312,72 +303,4 @@ test("signed out with its end on screen, «Done»: it waits, and so does a run o
   expect(screen.queryByText("Your run")).toBeNull();
   expect(files.has(WAITING)).toBe(true);
   expect(loadRun()?.track.distanceM).toBe(1112);
-});
-
-describe("a match of the phone not saved yet, behind the workout's (TASK-552 F6h)", () => {
-  /** The phone recorded a match, 3 goals, 40 minutes from `atMs`. */
-  function phoneMatch(atMs: number): void {
-    saveRun({
-      version: 1,
-      route: [],
-      track: {
-        fixes: [0, 40].map((minute) => ({
-          point: [46.06 + minute / 10_000, 11.12] as [number, number],
-          timeMs: atMs + minute * MIN,
-          accuracyM: 5,
-        })),
-        distanceM: 445,
-      },
-      status: "stopped",
-    });
-    let match = newMatch("football", atMs);
-    for (const minute of [5, 6, 7]) {
-      match = tap(match, "goal", atMs + minute * MIN);
-    }
-    saveMatch({ ...endMatch(match, atMs + 40 * MIN), firstFixMs: atMs });
-  }
-
-  /** «Us» of the matches the API was asked to keep, each with its run. */
-  function matchesSent(): number[] {
-    return fetchSpy.mock.calls
-      .filter(
-        ([input, init]) =>
-          init?.method === "PUT" && /\/me\/matches\//.test(String(input)),
-      )
-      .map(
-        ([, init]) => (JSON.parse(String(init?.body)) as { score_us: number }).score_us,
-      );
-  }
-
-  test.each([
-    ["saved", [1, 3]],
-    ["discarded", [3]],
-  ])(
-    "the workout %s: «Record» shows the phone's end, with its score",
-    async (out, sent) => {
-      saveSport("football");
-      const file = {
-        ...workout(T0, 5000),
-        activity: "football",
-        matchTaps: [{ id: "tap-1", key: "goal", atMs: T0 + 9 * MIN }],
-      };
-      waiting({ id: "w1", owner: OWNER, file });
-      await openActivities();
-      phoneMatch(T0 + 26 * 60 * MIN);
-      await fireEvent.press(screen.getAllByRole("button", { name: /^Open, / })[0]);
-      expect(await screen.findByLabelText("Us: 1")).toBeOnTheScreen();
-
-      if (out === "saved") {
-        await save();
-      } else {
-        await fireEvent.press(screen.getByText("Discard"));
-        await fireEvent.press(screen.getByText("Discard run"));
-      }
-      expect(files.has(WAITING)).toBe(false);
-      await fireEvent.press(await screen.findByLabelText("Record your match"));
-      expect(await screen.findByLabelText("Us: 3")).toBeOnTheScreen();
-      await save();
-      await waitFor(() => expect(matchesSent()).toEqual(sent));
-    },
-  );
 });

@@ -182,7 +182,9 @@ export function GroupRunTile({
         ...(every === null ? [] : [every]),
         where,
         going,
-      ].join(", ")}
+      ]
+        .filter((part) => part !== "")
+        .join(", ")}
       testID={`group-runs-card-${run.id}`}
     >
       {run.preview.length >= 2 ? (
@@ -193,7 +195,7 @@ export function GroupRunTile({
       <Text style={styles.title} numberOfLines={2}>
         {run.title}
       </Text>
-      {free && (
+      {free && where !== "" && (
         <Text
           style={styles.facts}
           numberOfLines={1}

@@ -155,6 +155,16 @@ test("an outing of a group without a route: its sport and «Destination», no km
   expect(tile).not.toHaveTextContent("km", { exact: false });
 });
 
+test("an invitation without a «Destination»: no empty line, nothing empty read (TASK-592 E4b)", async () => {
+  const { points: _p, people: _pe, description: _d, ...rest } = outing;
+  const card = { ...rest, group_id: null, group_name: null, destination: "" };
+  await shown(answering(200, { group_runs: [card] }));
+  expect(screen.queryByTestId(`group-runs-destination-${card.id}`)).toBeNull();
+  expect(
+    screen.getByTestId(`group-runs-card-${card.id}`).props.accessibilityLabel,
+  ).not.toMatch(/, ,/);
+});
+
 test("none, an API of before or a strange answer: no row", async () => {
   await shown(answering(200, { group_runs: [] }));
   expect(screen.queryByTestId("group-runs-row")).toBeNull();

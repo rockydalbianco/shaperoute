@@ -425,6 +425,71 @@ test("a run after a workout: its track's numbers again, not the workout's", asyn
   });
 });
 
+/** The app's stand-in for the Live map (TASK-592) made at once, or when the
+ * test says; what comes after it with `next`. */
+function standIn(next: (url: string) => Promise<Response>, first = Promise.resolve()) {
+  const made = { ...CREATED.body, url: null };
+  let asked = 0;
+  const fetchFn = jest.fn(async (url: string, _init?: RequestInit) => {
+    asked += 1;
+    if (asked > 1) {
+      return next(url);
+    }
+    await first;
+    return Response.json(made, { status: 201 });
+  });
+  const mine = api(fetchFn as unknown as Fetch);
+  const choice = { link: false, audience: "followers", forMap: true } as const;
+  return { mine, started: startLiveShare(mine, "running", null, choice) };
+}
+
+test("ended while the person's own is on its way in its place, without network: its end is kept too", async () => {
+  for (const [how, kind] of [
+    [stopLiveShare, "stopped"],
+    [finishLiveShare, "finished"],
+  ] as const) {
+    setCurrentOwner(7);
+    const { mine, started } = standIn((url) =>
+      url.endsWith("/me/live-shares")
+        ? new Promise(() => {})
+        : Promise.reject(new Error("Network request failed")),
+    );
+    await started;
+    void startLiveShare(mine, "running");
+    await wait(0);
+    expect(liveShareStatus()).toEqual({ kind: "starting" });
+    void how();
+    await wait(120_000);
+    expect(livesToEnd(7)).toMatchObject([{ id: "s1", end: { kind } }]);
+    resetLiveShare();
+    reopenLiveEnds();
+  }
+  setCurrentOwner(null);
+});
+
+test("asked for while the stand-in was on its way: the live is of who asked, whoever is signed in after", async () => {
+  setCurrentOwner(7);
+  let go: () => void = () => {};
+  const first = new Promise<void>((resolve) => {
+    go = resolve;
+  });
+  const { mine, started } = standIn(async (url) => {
+    const [status, body] = url.endsWith("/me/live-shares")
+      ? [201, { ...CREATED.body, id: "s2" }]
+      : [200, LIVE.body];
+    return Response.json(body, { status: status as number });
+  }, first);
+  const theirs = startLiveShare(mine, "running");
+  setCurrentOwner(8);
+  go();
+  await started;
+  expect(await theirs).toMatchObject({ kind: "started" });
+  reopenLiveEnds();
+  expect(livesToEnd(7).map((live) => live.id)).toEqual(["s2"]);
+  expect(livesToEnd(8)).toEqual([]);
+  setCurrentOwner(null);
+});
+
 test("a live is of the account that asked for it, whoever is signed in when it is made", async () => {
   // Its end is told with that account's token, or not at all (`liveEnds.ts`).
   setCurrentOwner(7);

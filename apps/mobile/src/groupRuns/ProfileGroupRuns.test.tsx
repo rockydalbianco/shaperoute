@@ -62,3 +62,15 @@ test("an API of before, nothing", async () => {
   await new Promise((done) => setTimeout(done, 0));
   expect(screen.queryByTestId("profile-group-runs")).toBeNull();
 });
+
+test("an outing without a «Destination» has no empty line (TASK-592 E4b)", async () => {
+  const [first] = ofProfile.upcoming;
+  const lines = async (destination: string) => {
+    await shown(answering(200, { upcoming: [{ ...first, destination }], past: [] }));
+    const card = await screen.findByTestId(`group-run-card-${first!.id}`);
+    const count = card.children.length;
+    await screen.unmount();
+    return count;
+  };
+  expect(await lines("The lake")).toBe((await lines("")) + 1);
+});

@@ -3749,6 +3749,11 @@ export const DE: Table = {
   "Everyone can follow you now.": "Alle können dir jetzt folgen.",
   "Start live": "Live starten",
   "Not this time": "Diesmal nicht",
+  // Over a live of one's own that is on (TASK-592)
+  "This stops the live you're sharing now.":
+    "Damit endet das Live, das du gerade teilst.",
+  "The planned live didn't start. The one you're sharing now goes on.":
+    "Das geplante Live ist nicht gestartet. Das Live, das du gerade teilst, läuft weiter.",
   Plan: "Planen",
   "Couldn't plan the live. Try again.":
     "Das Live konnte nicht geplant werden. Versuch es noch einmal.",
@@ -6188,6 +6193,16 @@ export const DE: Table = {
   // TASK-592 E3: the «started» bell on a followed profile (approved 2026-12-20)
   "Notify me when they go live": "Benachrichtige mich, wenn die Person live geht",
   // end of TASK-592 E3
+  // TASK-592 E4b: «Invite» to an outing (approved 2026-12-22 and 2026-12-25)
+  "📍 Outing": "📍 Ausflug",
+  "Your followers and {name} will see this outing.":
+    "Deine Follower und {name} sehen diesen Ausflug.",
+  "Send invite": "Einladung senden",
+  "This outing is no longer available.": "Dieser Ausflug ist nicht mehr verfügbar.",
+  "You've sent too many invites in a day. Try again later.":
+    "Du hast an einem Tag zu viele Einladungen gesendet. Versuche es später erneut.",
+  "Can't go": "Ich kann nicht",
+  // end of TASK-592 E4b
   // TASK-647
   "On training days": "An Trainingstagen",
   "Optional. Your own number for days with a workout or another activity; walks don't count. MuW never suggests one.":

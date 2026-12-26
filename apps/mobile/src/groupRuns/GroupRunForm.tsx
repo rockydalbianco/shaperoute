@@ -272,12 +272,15 @@ function Form({
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const outing = mode.kind === "outing" || (was !== null && was.destination !== null);
+  // Only an outing of «Invite» has no group and no route: there the
+  // «Destination» may be left out (TASK-592 part E4b).
+  const ofInvite = was !== null && outing && (was.group_id ?? null) === null;
   const missing = missingFields([
     ...(mode.kind === "outing"
       ? [[t("Sport"), sport !== null] as [string, boolean]]
       : []),
     [t("Title"), title.trim() !== ""],
-    ...(outing
+    ...(outing && !ofInvite
       ? [[t("Destination"), destination.trim() !== ""] as [string, boolean]]
       : []),
     ...(mode.kind === "outing"
@@ -387,7 +390,7 @@ function Form({
         apiUrl,
         token,
         mode.run.id,
-        outing ? { ...texts, destination: destination.trim() } : texts,
+        outing ? { ...texts, destination: orNull(destination) } : texts,
         options,
       );
     }
@@ -593,7 +596,7 @@ function Form({
         )}
         {alpinism && <Text style={styles.safety}>{t(ALPINISM_SAFETY)}</Text>}
         <Text style={styles.safety}>
-          {t(group !== null || outing ? GROUP_SAFETY : SAFETY)}
+          {t((group !== null || outing) && !ofInvite ? GROUP_SAFETY : SAFETY)}
         </Text>
         {problem !== null && (
           <Text style={styles.problem} accessibilityRole="alert">
@@ -637,7 +640,7 @@ function Form({
 
 /** One of the chips of a row: a group, a sport (with its line sign,
  * TASK-510), who can see it. */
-function Choice({
+export function Choice({
   label,
   activity,
   chosen,
@@ -685,7 +688,7 @@ function Choice({
 /** The start time: «−» and «+» on the screen; for a screen reader one
  * adjustable element (TASK-541), «Start time» and its value, moved a step
  * by swiping up or down. */
-function Stepper({
+export function Stepper({
   label,
   value,
   onLess,
@@ -884,6 +887,10 @@ const styles = StyleSheet.create({
     borderColor: color.borderStrong,
     backgroundColor: color.surfaceRaised,
   },
+  /** A button on a line of its own, in the column of the fields. */
+  alone: {
+    flex: 0,
+  },
   primary: {
     borderColor: color.text,
     backgroundColor: color.text,
@@ -900,3 +907,6 @@ const styles = StyleSheet.create({
     color: color.background,
   },
 });
+
+/** The form of «Invite» wears the same (TASK-592 part E4b). */
+export { styles as formStyles };

@@ -83,7 +83,8 @@ export function dotsCollection(dots: readonly LiveMapDot[]): unknown {
         tone: toneOf(dot.activity),
         exact: dot.exact,
         mine: dot.mine,
-        paused: dot.state === "paused",
+        // Never of who one does not follow, as in their card (`shownOf`).
+        paused: dot.exact && dot.state === "paused",
         name: dot.exact ? dot.person.username : "",
         zone: dot.exact ? 0 : zoneRadiusAtZoom0(dot.lat),
       },

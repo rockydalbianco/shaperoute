@@ -14,6 +14,12 @@ const SWITCHES: readonly [string, () => boolean][] = [
       ).LINEUP_ON,
   ],
   [
+    "the Live map (TASK-592)",
+    () =>
+      jest.requireActual<typeof import("../liveMap/liveMapOn")>("../liveMap/liveMapOn")
+        .LIVE_MAP_ON,
+  ],
+  [
     "the outings that repeat (TASK-610)",
     () =>
       jest.requireActual<typeof import("../groupRuns/groupSeriesOn")>(

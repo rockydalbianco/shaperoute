@@ -3734,6 +3734,11 @@ export const FR: Table = {
   "Everyone can follow you now.": "Tout le monde peut te suivre maintenant.",
   "Start live": "Lancer le live",
   "Not this time": "Pas cette fois",
+  // Over a live of one's own that is on (TASK-592)
+  "This stops the live you're sharing now.":
+    "Cela arrête le live que tu partages en ce moment.",
+  "The planned live didn't start. The one you're sharing now goes on.":
+    "Le live programmé n'a pas démarré. Celui que tu partages en ce moment continue.",
   Plan: "Programmer",
   "Couldn't plan the live. Try again.": "Impossible de programmer le live. Réessaie.",
   // src/liveShare/plannedPost.ts (TASK-468 part B2b2: the live becomes the
@@ -6168,6 +6173,16 @@ export const FR: Table = {
   // TASK-592 E3: the «started» bell on a followed profile (approved 2026-12-20)
   "Notify me when they go live": "Me prévenir quand la personne est en direct",
   // end of TASK-592 E3
+  // TASK-592 E4b: «Invite» to an outing (approved 2026-12-22 and 2026-12-25)
+  "📍 Outing": "📍 Sortie",
+  "Your followers and {name} will see this outing.":
+    "Tes abonnés et {name} verront cette sortie.",
+  "Send invite": "Envoyer l'invitation",
+  "This outing is no longer available.": "Cette sortie n'est plus disponible.",
+  "You've sent too many invites in a day. Try again later.":
+    "Tu as envoyé trop d'invitations en une journée. Réessaie plus tard.",
+  "Can't go": "Je ne peux pas",
+  // end of TASK-592 E4b
   // TASK-647
   "On training days": "Les jours d'entraînement",
   "Optional. Your own number for days with a workout or another activity; walks don't count. MuW never suggests one.":

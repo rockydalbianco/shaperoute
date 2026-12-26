@@ -28,10 +28,10 @@ import { SportIcon } from "../sportSigns/SportIcon";
 import { ICON_SQUARE } from "../ui/IconSquare";
 import { distanceLabel } from "../units/format";
 import { timeOfDay } from "../units/timeOfDay";
-import { startPlannedLive } from "./liveShareStore";
 import { LiveViewScreen } from "./LiveViewScreen";
 import { PlanLiveSheet } from "./PlanLiveSheet";
 import { useLives } from "./useLives";
+import { startOwnPlanned } from "./usePlannedStart";
 
 /** Going on, paused, or finished this hour: its card opens the live. */
 export function isGoing(live: LiveItem): boolean {
@@ -114,12 +114,7 @@ export function LivesRow({
     return null;
   }
   const start = (live: LiveItem) => {
-    if (live.planned_live_id !== null) {
-      void startPlannedLive(api, live.planned_live_id, null, {
-        title: live.title ?? "",
-        audience: live.audience_feed,
-      }).then(refresh);
-    }
+    void startOwnPlanned(api, live).then(refresh);
   };
   return (
     <View style={styles.row} testID="lives-row">

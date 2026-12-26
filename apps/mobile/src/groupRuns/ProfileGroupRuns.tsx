@@ -100,7 +100,7 @@ export function GroupRunCard({ run }: { run: GroupOuting }) {
       <Text style={styles.title} numberOfLines={1}>
         {run.title}
       </Text>
-      {typeof run.destination === "string" && (
+      {typeof run.destination === "string" && run.destination !== "" && (
         <Text style={styles.facts} numberOfLines={1}>
           {run.destination}
         </Text>

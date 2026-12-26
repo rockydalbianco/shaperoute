@@ -15,7 +15,8 @@ import { LIVE_MAP_ON } from "./liveMapOn";
  * many requests) nothing is asked until then, whatever the map does.
  *
  * What comes is held here while the map is open and nowhere else: nothing
- * on the phone's disk, nothing in a log. With the Live map off
+ * on the phone's disk, nothing in a log; and not for long, when no more
+ * comes (DOTS_LAST_MS). With the Live map off
  * (`LIVE_MAP_ON`) nothing is asked at all.
  */
 
@@ -27,6 +28,11 @@ export const MOVE_GAP_MS = 2500;
 /** After this many requests gone wrong in a row the dots are taken away:
  * where somebody was a minute ago is not where they are. */
 export const FAILED_MOST = 2;
+/** And so are dots asked for longer ago than this, whatever became of the
+ * requests since: on a map that keeps moving with a silent connection each
+ * gives way to the next, and none fails. Over two rounds, so that one of
+ * them may fail. */
+export const DOTS_LAST_MS = 2.5 * VIEW_EVERY_MS;
 /** The longest wait taken from the API: a wrong header must not leave the
  * map silent for good. */
 export const REST_MOST_MS = 5 * 60 * 1000;
@@ -79,7 +85,16 @@ export function useLiveMap(
     /** The API said to wait: nothing is asked until this ends. */
     let resting: ReturnType<typeof setTimeout> | null = null;
     let sent = 0;
+    /** The last request is still on its way. */
+    let asking = false;
     let failed = 0;
+    /** When the request that brought the dots shown left; null with none. */
+    let askedAt: number | null = null;
+    /** By the phone's clock, that may have been set back since. */
+    const tooOld = (at: number) => {
+      const age = Date.now() - at;
+      return age < 0 || age > DOTS_LAST_MS;
+    };
 
     const round = async () => {
       const now = shown.current;
@@ -97,13 +112,22 @@ export function useLiveMap(
       }, MOVE_GAP_MS);
       sent += 1;
       const mine = sent;
+      const left = Date.now();
+      asking = true;
       const answer = await request;
       // A later request answers for the map as it is now.
       if (!open || mine !== sent) {
         return;
       }
+      asking = false;
       if (answer.kind === "ok") {
         failed = 0;
+        if (tooOld(left)) {
+          // The phone had put the app to sleep, and reads it only now: it
+          // says where people were then. Back in front, another one leaves.
+          return;
+        }
+        askedAt = left;
         const { dots, more } = answer.value;
         setHeld({ dots, more, stale: false, of: api });
         return;
@@ -145,12 +169,28 @@ export function useLiveMap(
 
     ask.current = next;
     next();
-    const timer = setInterval(next, VIEW_EVERY_MS);
+    const timer = setInterval(() => {
+      // Here, not in `next`: that one may have to wait.
+      if (onScreen && askedAt !== null && tooOld(askedAt)) {
+        askedAt = null;
+        setHeld({ dots: [], more: false, stale: true, of: api });
+      }
+      // One on its way answers, or is cut, before the next round: another
+      // now would take its place, and start the wait again.
+      if (!asking) {
+        next();
+      }
+    }, VIEW_EVERY_MS);
     // Behind another app nobody sees the map: no request until it is back.
     const subscription = AppState.addEventListener("change", (to) => {
       const was = onScreen;
       onScreen = to === "active";
       if (onScreen && !was) {
+        if (askedAt !== null && tooOld(askedAt)) {
+          // Nothing is known yet, and nothing has gone wrong.
+          askedAt = null;
+          setHeld(NOTHING);
+        }
         next();
       }
     });

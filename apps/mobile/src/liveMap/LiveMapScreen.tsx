@@ -1,5 +1,12 @@
 import type { LiveMapDot, Person } from "@shaperoute/shared-types";
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  type Ref,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { Modal, ScrollView, StyleSheet, Text, View } from "react-native";
 import {
   initialWindowMetrics,
@@ -15,6 +22,7 @@ import { t } from "../i18n";
 import { useLanguage } from "../i18n/useLanguage";
 import { LiveViewScreen } from "../liveShare/LiveViewScreen";
 import { withMapLibre } from "../map/mapPage";
+import { Chevron } from "../nutrition/day/Chevron";
 import { LiveMapSetting, LiveMapSign } from "../settings/LiveMapSetting";
 import {
   color,
@@ -28,7 +36,10 @@ import { Glass } from "../ui/Glass";
 import { Tap } from "../ui/Tap";
 import type { LiveMapBox } from "./liveMapApi";
 import { CheerButton } from "../cheers/CheerButton";
+import { InviteButton } from "../outingInvites/InviteButton";
+import { InviteOutingForm } from "../outingInvites/InviteOutingForm";
 import { LiveMapCard } from "./LiveMapCard";
+import { LiveMapList } from "./LiveMapList";
 import {
   buildLiveMapPage,
   dotsCollection,
@@ -43,12 +54,15 @@ import { useLiveMap } from "./useLiveMap";
  * «Live» row. Who is out now in the box the map shows (`useLiveMap`): who
  * one follows a dot with the name, anybody else a zone, each in the colour
  * of its kind of sport. A capsule at the top says how many, or that nobody
- * is out; a tap on somebody opens their card (`LiveMapCard`), with a ring
- * that pulses around them on the map. The button at the top right opens
- * «Who can see me on the Live map» (`LiveMapSetting`), the same choice as
- * in «Settings». It starts where the phone last was, when the app may
- * already read the place; it never asks for it, and tells the server
- * nothing but the box.
+ * is out; a tap on it opens the list of them (`LiveMapList`), the way to
+ * each for a screen reader. A tap on somebody, there or on the map, opens
+ * their card (`LiveMapCard`), with a ring that pulses around them on the
+ * map. Who leaves the map takes their card with them, and the last one the
+ * list: neither opens again by itself. The button at the top right opens
+ * «Who can see me on the Live map» (`LiveMapSetting`), the same choice as in
+ * «Settings». It starts where the phone last was, when the app may already
+ * read the place; it never asks for it, and tells the server nothing but the
+ * box.
  */
 type Props = {
   apiUrl: string;
@@ -64,15 +78,33 @@ type Props = {
   apiKey?: string | null;
 };
 
+type Handle = {
+  /** Android's «back», and VoiceOver's escape gesture: what is open over the
+   * map goes, then the map. */
+  back: () => void;
+};
+
 export function LiveMapScreen(props: Props) {
+  const map = useRef<Handle>(null);
   return (
-    <Modal visible animationType="slide" onRequestClose={props.onClose}>
+    <Modal visible animationType="slide" onRequestClose={() => map.current?.back()}>
       <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-        <LiveMapPage {...props} />
+        <LiveMapPage {...props} handle={map} />
       </SafeAreaProvider>
     </Modal>
   );
 }
+
+/** What is open over the map, one thing at a time: the list of who is on it,
+ * the card of one of them, or «Who can see me on the Live map». */
+type Open =
+  | { what: "list" }
+  | { what: "card"; id: string; fromList: boolean }
+  | { what: "choice" };
+
+/** How far over the middle of the screen the map puts somebody picked from
+ * the list, as a part of its height: their card takes the lower half. */
+const OVER_CARD = 0.17;
 
 /** What the capsule at the top says; null while nothing is known. */
 export function capsuleText(
@@ -100,7 +132,8 @@ export function LiveMapPage({
   onMessage,
   fetchFn,
   apiKey,
-}: Props) {
+  handle,
+}: Props & { handle?: Ref<Handle> }) {
   const insets = useSafeAreaInsets();
   const language = useLanguage();
   const page = useMemo(
@@ -113,10 +146,10 @@ export function LiveMapPage({
   );
   const view = useRef<WebView>(null);
   const [ready, setReady] = useState(false);
-  const [box, setBox] = useState<LiveMapBox | null>(null);
-  const [chosen, setChosen] = useState<string | null>(null);
+  const [box, setBox] = useState<(LiveMapBox & { zoom: number }) | null>(null);
+  const [open, setOpen] = useState<Open | null>(null);
   const [watching, setWatching] = useState<LiveMapDot | null>(null);
-  const [choosing, setChoosing] = useState(false);
+  const [inviting, setInviting] = useState<LiveMapDot | null>(null);
   // Always on here: the way in is not drawn while the Live map is off.
   const { dots, more, stale, answered } = useLiveMap(api, box, true);
 
@@ -146,10 +179,18 @@ export function LiveMapPage({
   }, [ready, dots]);
 
   // Somebody whose live ended is on the map no more: neither is their card.
+  const card = open?.what === "card" ? open : null;
   const dot =
-    chosen === null
+    card === null
       ? null
-      : (dots.find((one) => one.person.public_id === chosen) ?? null);
+      : (dots.find((one) => one.person.public_id === card.id) ?? null);
+  const listed = open?.what === "list";
+  // Closed, not hidden: it would open again by itself when they come back.
+  if ((listed && dots.length === 0) || (card !== null && dot === null)) {
+    setOpen(null);
+  }
+  const back = () => (open === null ? onClose() : setOpen(null));
+  useImperativeHandle(handle, () => ({ back }));
   const marked = dot === null ? null : dot.person.public_id;
   useEffect(() => {
     if (ready) {
@@ -157,10 +198,26 @@ export function LiveMapPage({
     }
   }, [ready, marked]);
 
+  // Picked from the list: their card, and the map brings them over it.
+  const pick = (one: LiveMapDot) => {
+    setOpen({ what: "card", id: one.person.public_id, fromList: true });
+    if (box !== null) {
+      // A map of the whole world: never past the pole.
+      const lat = Math.max(-90, one.lat - (box.north - box.south) * OVER_CARD);
+      call(`window.liveMap.center(${lat}, ${one.lon}, ${box.zoom});`);
+    }
+  };
+
+  const choosing = open?.what === "choice";
   const capsule = capsuleText(dots.length, answered, stale, more);
+  const said = (
+    <Text style={styles.capsuleText} numberOfLines={2} accessibilityLiveRegion="polite">
+      {capsule}
+    </Text>
+  );
   const shareId = dot === null ? null : dot.share_id;
   return (
-    <View style={styles.screen} testID="live-map">
+    <View style={styles.screen} onAccessibilityEscape={back} testID="live-map">
       <View style={styles.map} accessible accessibilityLabel={t("Live map")}>
         <WebView
           ref={view}
@@ -175,14 +232,12 @@ export function LiveMapPage({
             if (message.type === "ready") {
               setReady(true);
             } else if (message.type === "box") {
-              const { south, west, north, east } = message;
-              setBox({ south, west, north, east });
+              const { south, west, north, east, zoom } = message;
+              setBox({ south, west, north, east, zoom });
             } else if (message.type === "dot") {
-              setChoosing(false);
-              setChosen(message.id);
+              setOpen({ what: "card", id: message.id, fromList: false });
             } else if (message.type === "away") {
-              setChosen(null);
-              setChoosing(false);
+              setOpen(null);
             }
           }}
         />
@@ -202,27 +257,39 @@ export function LiveMapPage({
             <Text style={styles.close}>✕</Text>
           </Tap>
         </Glass>
-        <View style={styles.middle} pointerEvents="none">
+        <View
+          style={styles.middle}
+          pointerEvents={dots.length > 0 ? "box-none" : "none"}
+        >
           {capsule !== null && (
-            <Glass style={styles.capsule} testID="live-map-capsule">
-              {dots.length > 0 && <View style={styles.live} />}
-              <Text
-                style={styles.capsuleText}
-                numberOfLines={2}
-                accessibilityLiveRegion="polite"
-              >
-                {capsule}
-              </Text>
+            <Glass testID="live-map-capsule">
+              {dots.length > 0 ? (
+                <Tap
+                  style={styles.capsule}
+                  onPress={() => setOpen(listed ? null : { what: "list" })}
+                  accessibilityRole="button"
+                  accessibilityLabel={capsule}
+                  accessibilityState={{ expanded: listed }}
+                  testID="live-map-people"
+                >
+                  <View style={styles.live} />
+                  {said}
+                  <Chevron
+                    way={listed ? "up" : "down"}
+                    size={CHEVRON}
+                    colour={color.text}
+                  />
+                </Tap>
+              ) : (
+                <View style={styles.capsule}>{said}</View>
+              )}
             </Glass>
           )}
         </View>
         <Glass style={styles.round}>
           <Tap
             style={styles.roundTap}
-            onPress={() => {
-              setChosen(null);
-              setChoosing(!choosing);
-            }}
+            onPress={() => setOpen(choosing ? null : { what: "choice" })}
             accessibilityRole="button"
             accessibilityLabel={t("Who can see me on the Live map")}
             accessibilityState={{ expanded: choosing }}
@@ -248,13 +315,26 @@ export function LiveMapPage({
           </ScrollView>
         </View>
       )}
-      {dot !== null && !choosing && (
+      {listed && (
+        <View
+          style={[styles.bottom, { paddingBottom: insets.bottom + space.md }]}
+          pointerEvents="box-none"
+        >
+          <LiveMapList
+            dots={dots}
+            photoOf={(person) => personPhotoSource(apiUrl, token, person, apiKey)}
+            onPick={pick}
+          />
+        </View>
+      )}
+      {dot !== null && (
         <View
           style={[styles.bottom, { paddingBottom: insets.bottom + space.md }]}
           pointerEvents="box-none"
         >
           <LiveMapCard
             dot={dot}
+            fromList={card?.fromList}
             photo={personPhotoSource(apiUrl, token, dot.person, apiKey)}
             onWatch={dot.exact && shareId !== null ? () => setWatching(dot) : undefined}
             onMessage={
@@ -268,8 +348,33 @@ export function LiveMapPage({
                 publicId={dot.person.public_id}
               />
             }
+            invite={
+              // The message goes in the chat: nothing without messages.
+              onMessage === undefined || !dot.exact ? undefined : (
+                <InviteButton
+                  // Not the key of «Cheer», its neighbour in the card.
+                  key={`invite-${dot.person.public_id}`}
+                  api={api}
+                  publicId={dot.person.public_id}
+                  onPress={() => setInviting(dot)}
+                />
+              )
+            }
           />
         </View>
+      )}
+      {inviting !== null && onMessage !== undefined && (
+        <InviteOutingForm
+          api={api}
+          person={inviting.person}
+          activity={inviting.activity}
+          onClose={() => setInviting(null)}
+          // Sent: the conversation, where the invitation is.
+          onSent={() => {
+            setInviting(null);
+            onMessage(inviting.person);
+          }}
+        />
       )}
       {watching !== null && watching.share_id !== null && (
         <LiveViewScreen
@@ -288,6 +393,7 @@ export function LiveMapPage({
 }
 
 const LIVE_DOT = 8;
+const CHEVRON = 16;
 
 const styles = StyleSheet.create({
   screen: {

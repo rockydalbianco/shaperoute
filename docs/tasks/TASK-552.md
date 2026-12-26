@@ -2562,8 +2562,11 @@ N sul telefono si va a punti. Le due scelte dell'utente del 2026-12-25:
 - **F6b** #2530: Wear OS. In `main` 108b31e2 (2026-12-25).
 - **F6c** #2548: i cinque sport nell'elenco dell'orologio e l'interruttore dalla
   build 20. In `main` c4d637cf (2026-12-25).
-- **F6d** #2557: anche il golf nell'elenco. Bozza: entra solo dopo la C8 (#2510)
-  e prima della build 1.3.0.
+- **F6d** #2557: anche il golf nell'elenco. CI verde, in bozza: entra solo dopo la
+  C8 (#2510) e prima della build 1.3.0.
+- **F6e** (ramo `feat/TASK-552-f6e-match-words-fit`, solo `App/MatchView.swift`):
+  le parole lunghe dei tasti intere. Si compila e si fotografa nel secondo
+  turno. Se entra la F6d, deve entrare anche questa.
 
 **2026-12-25, compilazione sul Mac (turno del Coordinatore)**: il target
 `watch` compila con la F6a da sola (4c69cfc5) e con la F6a e la F6c unite
@@ -2585,6 +2588,10 @@ Apple Watch SE 3 da 40 mm, watchOS 27.
   foto e l'ha approvata: «Sì, va bene» (2026-12-25).
 - *Testo molto grande* (accessibilità): in tedesco «Doppelfehler» e
   «Gewinnschlag» si tagliano, in `MatchView.swift`. Non blocca la prova.
+- *Golf, misurato e non visto* (2026-12-26, col carattere dell'orologio): sui
+  40 mm si taglierebbero già col testo normale «Buca precedente», «Buca
+  successiva», «Fairway mancato» e «Fairway getroffen». Li corregge la F6e, su
+  due righe. (Deciso dall'agente su delega dell'utente.)
 - *Non ancora visti*: le pagine di calcio, calcetto, basket e golf, il giro
   completo nell'app vera, un orologio vero.
 

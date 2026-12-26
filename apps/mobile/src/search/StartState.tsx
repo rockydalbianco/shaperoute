@@ -1,5 +1,6 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
+import { CardMapsCredit } from "../explore/RouteCard";
 import { drawingName } from "../social/DrawingsGrid";
 import { t } from "../i18n";
 import { color, font, MIN_TAP_SIZE, space } from "../theme/tokens";
@@ -7,7 +8,7 @@ import { CATEGORIES, type CategoryKey } from "./categories";
 import { DrawingResultCard } from "./DrawingResultCard";
 import { FilterChip } from "./FilterChip";
 import { CrossGlyph } from "./Glyphs";
-import type { Result } from "./ResultsGrid";
+import { isResultOnMap, type Result } from "./ResultsGrid";
 
 /** The width of a featured drawing, in the row that slides. */
 const FEATURED_WIDTH = 150;
@@ -126,12 +127,19 @@ export function StartState({
                     : result.post.line
                 }
                 rotationDeg={result.post.rotation_deg}
+                mapId={result.post.id}
                 width={FEATURED_WIDTH}
                 onPress={() => onPick(result)}
                 testID={`featured-${result.post.id}`}
               />
             ))}
           </ScrollView>
+          {/* The makers of the maps under the drawings, once (TASK-670). */}
+          {featured.some(isResultOnMap) && (
+            <View style={styles.credit}>
+              <CardMapsCredit />
+            </View>
+          )}
         </View>
       )}
     </ScrollView>
@@ -146,6 +154,11 @@ const styles = StyleSheet.create({
   },
   section: {
     gap: space.sm,
+  },
+  // Inside the page's margins, as the headings: the row above slides to
+  // the edges.
+  credit: {
+    paddingHorizontal: space.lg,
   },
   heading: {
     ...font.label,

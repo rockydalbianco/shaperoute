@@ -362,6 +362,18 @@ export const GUIDES_DE: Guides = {
     "Lass es langsam zurückgehen.",
     "Zieh am Ende die Seilenden auseinander.",
   ],
+  shoulder_internal_rotation: [
+    "Band oder Kabelzug auf Ellbogenhöhe. Seitlich stehen, der arbeitende Arm zur Zugseite, Ellbogen 90° am Körper.",
+    "Zieh die Hand vor den Bauch, der Ellbogen bleibt am Körper.",
+    "Geh langsam zurück.",
+    "Leichter Widerstand: Der Oberkörper dreht nicht mit.",
+  ],
+  shoulder_external_rotation: [
+    "Band oder Kabelzug auf Ellbogenhöhe. Seitlich stehen, der arbeitende Arm abgewandt, Ellbogen 90° am Körper.",
+    "Dreh die Hand nach außen, weg vom Bauch, der Ellbogen bleibt am Körper.",
+    "Geh langsam zurück.",
+    "Leichter Widerstand: Hör auf, wenn es in der Schulter zwickt.",
+  ],
   upright_row: [
     "Steh mit der Stange vor den Oberschenkeln, Hände eng.",
     "Zieh sie am Körper entlang bis zur Brust, die Ellbogen hoch.",

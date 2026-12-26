@@ -96,7 +96,6 @@ from shaperoute_api.accounts import (
 from shaperoute_api.db import Database
 from shaperoute_api.expo_push import (
     DEVICE_NOT_REGISTERED,
-    UNREACHABLE,
     Expo,
     Message,
     Ticket,
@@ -1089,6 +1088,18 @@ def text_of(event: PushEvent, name: str, language: str | None) -> str:
     )
 
 
+# The notifications with buttons, and the category the app gives them
+# (expo-notifications, setNotificationCategoryAsync): «Are you OK?» is
+# answered without opening the app (TASK-597 part C). An app that declared no
+# such category shows the notification without buttons.
+CATEGORIES: Mapping[str, str] = {"safety_check": "safety_check"}
+
+# The notifications that wake an Android phone asleep (Expo's «high»;
+# without it they may wait for its next waking): «Are you OK?», whose
+# answer is waited for some minutes only, and the warning.
+URGENT_KINDS: frozenset[str] = frozenset({"safety_check", "safety_alert"})
+
+
 def data_of(event: PushEvent, actor_public_id: UUID, actor_name: str) -> dict[str, str]:
     """What the app opens when the notification is touched: the monthly
     challenge, the group run, the challenge of the game, the drawing, or
@@ -1178,11 +1189,21 @@ def _later(delay_s: float, task: Callable[[], None]) -> object:
     return timer
 
 
+@dataclass(eq=False)
+class _Delivery:
+    """A push of `deliver`: the tickets of the phones it left for, and
+    what to do when the receipts give every one of them an error."""
+
+    tickets: set[str]
+    lost: Callable[[], None]
+
+
 @dataclass
 class _Pending:
     ticket_id: str
     token: str
     sent_at: float
+    delivery: _Delivery | None = None
 
 
 @dataclass
@@ -1224,23 +1245,51 @@ class Pusher:
         except Exception:
             log.exception("push: %s not notified", event.kind)
 
-    def deliver(self, event: PushEvent) -> bool:
+    def deliver(
+        self,
+        event: PushEvent,
+        tell: bool = True,
+        lost: Callable[[], None] | None = None,
+    ) -> bool:
         """As notify, but now, in the caller's thread, and without the check
-        of the same event: whether the push left (Expo answered for each
-        message, or there was nobody to tell). For a warning that must not be
-        lost (the safety check-in, TASK-597): its caller sends it again when
-        this is False."""
+        of the same event: whether the push left for a phone at least (Expo
+        took it). Nobody to tell (notifications off, no phone) is not «left»
+        (TASK-597, review of #2398): a warning that reached nobody would read
+        as sent. For what must not be lost (the safety check-in): its caller
+        sends it again when this is False, with `tell` False: the listeners
+        (the bell) heard of it already. `lost` is called once, later, if
+        the receipts then give an error for every phone it left for (gone,
+        too many notifications, the app's key refused): it reached nobody
+        after all. The receipts are waited for in memory: a restart in those
+        minutes loses it."""
         try:
-            self._tell(event)
+            if tell:
+                self._tell(event)
             messages = self.messages(event)
             if not messages:
-                return True
+                return False
             tickets = self.expo.push(messages)
-            self._after(tickets)
+            self._after(tickets, lost)
         except Exception:
             log.exception("push: %s not delivered", event.kind)
             return False
-        return not any(t.error == UNREACHABLE for t in tickets)
+        return any(t.error is None for t in tickets)
+
+    def soon(self, task: Callable[[], None]) -> None:
+        """`task` where the network part runs: the request answers without
+        waiting for it. Never raises."""
+
+        def safely() -> None:
+            try:
+                task()
+            except Exception:
+                log.exception("push: a task failed")
+
+        try:
+            assert self.run is not None
+            self.run(safely)
+        except Exception:
+            log.exception("push: a task not started")
 
     def notify_all(self, events: Sequence[PushEvent]) -> None:
         """The events of one write, each as notify does, in their order and
@@ -1306,7 +1355,13 @@ class Pusher:
         name = people["username"]
         data = data_of(event, people["public_id"], name)
         return [
-            Message(phone["token"], text_of(event, name, phone["language"]), data)
+            Message(
+                phone["token"],
+                text_of(event, name, phone["language"]),
+                data,
+                CATEGORIES.get(event.kind),
+                "high" if event.kind in URGENT_KINDS else None,
+            )
             for phone in phones
         ]
 
@@ -1317,16 +1372,20 @@ class Pusher:
         except Exception:
             log.exception("push: %d message(s) not sent", len(messages))
 
-    def _after(self, tickets: Sequence[Ticket]) -> None:
+    def _after(
+        self, tickets: Sequence[Ticket], lost: Callable[[], None] | None = None
+    ) -> None:
         dead = [t.to for t in tickets if t.error == DEVICE_NOT_REGISTERED]
         for ticket in tickets:
             if ticket.error is not None and ticket.error != DEVICE_NOT_REGISTERED:
                 log.warning("push: %s to %s", ticket.error, short(ticket.to))
         forget_dead(self.database, dead)
         now = self.clock()
+        taken = [(t.id, t.to) for t in tickets if t.id is not None]
+        delivery = None if lost is None else _Delivery({id for id, _ in taken}, lost)
         with self._lock:
             self._pending.extend(
-                _Pending(t.id, t.to, now) for t in tickets if t.id is not None
+                _Pending(id, token, now, delivery) for id, token in taken
             )
         self._wait_for_receipts()
 
@@ -1370,6 +1429,10 @@ class Pusher:
             if error is not None and error != DEVICE_NOT_REGISTERED:
                 log.warning("push: receipt %s for %s", error, short(p.token))
         forget_dead(self.database, dead)
+        for p in due:
+            # Whatever the error, the push did not arrive (TASK-597).
+            if said.get(p.ticket_id) is not None:
+                self._lost_ticket(p)
         done = {
             p.ticket_id
             for p in due
@@ -1378,6 +1441,20 @@ class Pusher:
         with self._lock:
             self._pending = [p for p in self._pending if p.ticket_id not in done]
         return dead
+
+    @staticmethod
+    def _lost_ticket(pending: _Pending) -> None:
+        """One phone less for the push it was of: with none left, it is lost."""
+        delivery = pending.delivery
+        if delivery is None or pending.ticket_id not in delivery.tickets:
+            return
+        delivery.tickets.remove(pending.ticket_id)
+        if delivery.tickets:
+            return
+        try:
+            delivery.lost()
+        except Exception:
+            log.exception("push: a push lost could not be said")
 
 
 def _sees(conn: Connection[DictRow], viewer_id: int, drawing_id: UUID) -> bool:

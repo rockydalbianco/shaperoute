@@ -39,9 +39,11 @@ export type SafetyContactRequest = { public_id: string } | { email: string };
 
 /** What a contact can still be chosen for: "pending" has not accepted yet
  * (part A4), "stopped" is an address that asked not to get MuW's emails
- * since it was saved (part A3); neither can be chosen (the user's choices
- * of 2026-12-12). Left out by older servers: "ok". */
-export const SAFETY_CONTACT_STATES = ["ok", "pending", "stopped"] as const;
+ * since it was saved (part A3), "left" a person who accepted and then stopped
+ * being a contact (part A5, the user's choice of 2026-12-25): only "ok" can
+ * be chosen. A person who declined reads as "pending": nothing says so. Left
+ * out by older servers: "ok". */
+export const SAFETY_CONTACT_STATES = ["ok", "pending", "stopped", "left"] as const;
 export type SafetyContactState = (typeof SAFETY_CONTACT_STATES)[number];
 
 /** A contact the account keeps: `person` on MuW, or an `email`. */
@@ -59,7 +61,8 @@ export interface SafetyContacts {
 
 /** Someone who asked the account to be their safety contact (part A4):
  * answered with POST /me/safety-requests/{id}/accept or …/decline (204).
- * The owner is never told of a «decline»: the contact only stops showing. */
+ * The owner is never told of a «decline». After an «accept», «decline» is
+ * «Stop being a contact» (part A5): the owner sees the contact as "left". */
 export interface SafetyRequest {
   id: string;
   person: Person;
@@ -68,7 +71,10 @@ export interface SafetyRequest {
 
 /** GET /me/safety-requests: fixtures/safety-requests.json. */
 export interface SafetyRequests {
+  /** Waiting for an answer. */
   requests: SafetyRequest[];
+  /** Whose safety contact the account is, until it declines. */
+  accepted: SafetyRequest[];
 }
 
 /** PUT /me/live-shares/{id}/checkin: fixtures/safety-checkin-request.json. */
@@ -84,9 +90,17 @@ export interface SafetyCheckinRequest {
 }
 
 /** POST /me/live-shares/{id}/checkin/ok: «I'm OK»; `extend_min` is
- * «+30 min» while nothing was asked yet. */
+ * «+30 min», asked already or not. A back-by time that has passed all the
+ * same becomes thirty minutes from now. */
 export interface SafetyOkRequest {
   extend_min?: number;
+}
+
+/** A contact of a check-in: `told` once the warning left for it, a push to
+ * one of its phones or the letter. "left": a contact no more, it will not be
+ * warned. */
+export interface SafetyCheckinContact extends SafetyContact {
+  told: boolean;
 }
 
 /** A check-in as its owner sees it: fixtures/safety-checkin.json. Its
@@ -98,7 +112,22 @@ export interface SafetyCheckin {
   reason: SafetyReason | null;
   asked_at: string | null;
   alerted_at: string | null;
-  contacts: SafetyContact[];
+  contacts: SafetyCheckinContact[];
+}
+
+/** 409 of POST /me/live-shares and /me/planned-lives/{id}/start while a
+ * check-in of the account is still open, also from another phone:
+ * fixtures/safety-checkin-open.json. The app asks «Are you OK?»; on a yes it
+ * ends that one (DELETE /me/live-shares/{share_id}/checkin, which tells
+ * contacts already warned) and asks for the share again (the user's choice
+ * of 2026-12-23). The code is this answer's own, not an ApiErrorCode. */
+export const SAFETY_CHECKIN_OPEN = "checkin_open";
+export interface SafetyCheckinOpen {
+  error: {
+    code: typeof SAFETY_CHECKIN_OPEN;
+    message: string;
+    share_id: string;
+  };
 }
 
 /** Why the contacts were warned, as their page tells it. */
@@ -109,8 +138,10 @@ export interface SafetyAlert {
   /** For "still": since when the phone has not moved. */
   still_since: string | null;
   alerted_at: string;
-  /** When the owner said «I'm OK». */
+  /** When the owner said «I'm OK» or «I've arrived». */
   ok_at: string | null;
+  /** Which of the two. Left out by older servers: "ok". */
+  ok_by?: "ok" | "arrived" | null;
 }
 
 /** GET /live/checkin?t=&after=: fixtures/safety-live-view.json. A token
@@ -123,6 +154,10 @@ export interface SafetyLiveView {
 /** The push notifications of the check-in: «Are you OK?» to who is out,
  * the warning and «… is OK» to the contacts on MuW. */
 export type SafetyPushKind = "safety_check" | "safety_alert" | "safety_ok";
+
+/** The category of «Are you OK?» (`safety_check`): the app declares it to the
+ * phone with its buttons (expo-notifications, setNotificationCategoryAsync). */
+export const SAFETY_CHECK_CATEGORY = "safety_check";
 
 /** The push «… asks you to be a safety contact» (part A4): its data is
  * `{ kind: "safety_request" }`, the app opens the requests to answer. */

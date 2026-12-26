@@ -21,6 +21,20 @@ const SWITCHES: readonly [string, () => boolean][] = [
       ).GROUP_SERIES_ON,
   ],
   [
+    "the weather of an outing (TASK-616)",
+    () =>
+      jest.requireActual<typeof import("../groupRuns/weather/outingWeatherOn")>(
+        "../groupRuns/weather/outingWeatherOn",
+      ).OUTING_WEATHER_ON,
+  ],
+  [
+    "the car rides for an outing (TASK-626)",
+    () =>
+      jest.requireActual<typeof import("../groupRuns/rides/ridesOn")>(
+        "../groupRuns/rides/ridesOn",
+      ).GROUP_RIDES_ON,
+  ],
+  [
     "the water in the diary (TASK-611)",
     () =>
       jest.requireActual<typeof import("../nutrition/waterOn")>("../nutrition/waterOn")
@@ -40,25 +54,18 @@ const SWITCHES: readonly [string, () => boolean][] = [
         .SAVE_AS_PLAN_ON,
   ],
   [
-    "«My takeoffs» (TASK-639)",
-    () =>
-      jest.requireActual<typeof import("../takeoffs/myTakeoffsSwitch")>(
-        "../takeoffs/myTakeoffsSwitch",
-      ).MY_TAKEOFFS_ON,
-  ],
-  [
-    "«Import several flights» (TASK-642)",
-    () =>
-      jest.requireActual<typeof import("../imports/severalFlightsSwitch")>(
-        "../imports/severalFlightsSwitch",
-      ).SEVERAL_FLIGHTS_ON,
-  ],
-  [
     "the map under the import form's track (TASK-668)",
     () =>
       jest.requireActual<typeof import("../imports/importFormMapOn")>(
         "../imports/importFormMapOn",
       ).IMPORT_FORM_MAP_ON,
+  ],
+  [
+    "the map under the drawings of «My activities» and of the search (TASK-670)",
+    () =>
+      jest.requireActual<typeof import("../activities/drawingMapsOn")>(
+        "../activities/drawingMapsOn",
+      ).DRAWING_MAPS_ON,
   ],
   [
     "the flights before MuW (TASK-645)",
@@ -109,6 +116,12 @@ const SWITCHES: readonly [string, () => boolean][] = [
         .GYM_SHARE_CARD_ON,
   ],
   [
+    "the video of a gym workout (TASK-669)",
+    () =>
+      jest.requireActual<typeof import("../gym/gymShareOn")>("../gym/gymShareOn")
+        .GYM_SHARE_VIDEO_ON,
+  ],
+  [
     "the page of «My cycle», without the fertile days (TASK-673)",
     () =>
       jest.requireActual<typeof import("../cycle/cycleOn")>("../cycle/cycleOn")
@@ -120,13 +133,6 @@ const SWITCHES: readonly [string, () => boolean][] = [
       jest.requireActual<typeof import("../body/measureMonthOn")>(
         "../body/measureMonthOn",
       ).MEASURE_MONTH_ON,
-  ],
-  [
-    "the new «Nutrition» (TASK-694)",
-    () =>
-      jest.requireActual<typeof import("../nutrition/nutritionLookOn")>(
-        "../nutrition/nutritionLookOn",
-      ).NUTRITION_LOOK_ON,
   ],
 ];
 

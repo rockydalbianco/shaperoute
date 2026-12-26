@@ -7,7 +7,8 @@ import type { PostGround, PostLineColour, PostThickness } from "../postStyle";
  * picture. «Photo» and «Sticker» are TASK-525's, drawn in the editor since
  * part B2. «Post» and «Story» are the card of a workout at the gym
  * (TASK-669, ADR-0487): the 4:5 of a post of Instagram and the 9:16 of a
- * Story, which has a photo at its top (part A2).
+ * Story, which has a photo at its top (part A2); a workout has its «Video»
+ * too (part B2), with the music alone to choose.
  */
 export type ShareFormat = "poster" | "photo" | "sticker" | "video" | "post" | "story";
 
@@ -34,6 +35,8 @@ type Can = {
   /** One's own workout at the gym with its card (TASK-669): «Post» and
    * «Story», in place of the tile alone. */
   gymCard?: boolean;
+  /** Its video too (part B2): «Video» after them. Only with the card. */
+  gymVideo?: boolean;
 };
 
 /** The formats the page offers, in the segments' order; none for a tile. */
@@ -42,9 +45,10 @@ export function formatsOf({
   trackPhoto,
   trackOnly = false,
   gymCard = false,
+  gymVideo = false,
 }: Can): ShareFormat[] {
   if (gymCard) {
-    return ["post", "story"];
+    return gymVideo ? ["post", "story", "video"] : ["post", "story"];
   }
   if (tileOnly) {
     return [];
@@ -55,8 +59,9 @@ export function formatsOf({
   return trackPhoto ? ["poster", "photo", "sticker", "video"] : ["poster", "video"];
 }
 
-/** The tools of a format, in the row's order. */
-export function toolsOf(format: ShareFormat): ShareTool[] {
+/** The tools of a format, in the row's order; `gymCard` for the formats of
+ * a workout at the gym. */
+export function toolsOf(format: ShareFormat, gymCard = false): ShareTool[] {
   switch (format) {
     case "poster":
       return ["colour", "line", "numbers", "title", "emoji"];
@@ -65,8 +70,9 @@ export function toolsOf(format: ShareFormat): ShareTool[] {
     case "sticker":
       return ["colour", "line", "numbers"];
     case "video":
-      // The choices of «Edit video» as panels since part B3.
-      return ["colour", "style", "character", "music", "emoji"];
+      // The choices of «Edit video» as panels since part B3. A workout's
+      // video is its card building itself: the music alone is a choice.
+      return gymCard ? ["music"] : ["colour", "style", "character", "music", "emoji"];
     case "post":
       // The card is the post's, as it is: nothing to change on it.
       return [];

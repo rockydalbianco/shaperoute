@@ -5719,6 +5719,16 @@ export const ES: Table = {
   "Add an item": "Añadir un punto",
   "New item": "Nuevo punto",
   // end of TASK-628
+  // TASK-616 B: src/groupRuns/weather/OutingWeather.tsx (texts approved 2026-12-17)
+  "Weather at the meeting point": "Tiempo en el punto de encuentro",
+  "Forecast for {time}": "Previsión para las {time}",
+  "Rain {amount}": "Lluvia {amount}",
+  "No rain": "Sin lluvia",
+  "MET Norway · updated {time}": "MET Norway · actualizada a las {time}",
+  "The forecast shows from 48 hours before.": "La previsión aparece 48 horas antes.",
+  "Weather at the meeting point at {time}: {temperature}, wind {speed}, rain {amount}":
+    "Tiempo en el punto de encuentro a las {time}: {temperature}, viento {speed}, lluvia {amount}",
+  // end of TASK-616 B
   // TASK-645: the flights before MuW in the logbook (texts approved 2026-12-22)
   "Before MuW": "Antes de MuW",
   "Add flights before MuW": "Añadir vuelos antes de MuW",
@@ -5950,6 +5960,17 @@ export const ES: Table = {
   "Time for your measurements": "Es hora de tus medidas",
   "Last time: {date}": "La última vez: {date}",
   // end of TASK-674 A
+  // TASK-694 A2: the new «Add food» page (texts approved 2026-12-25)
+  "Added@@food": "Añadido",
+  "My foods": "Mis alimentos",
+  "1 food": "1 alimento",
+  "{count} foods": "{count} alimentos",
+  "Foods you add to your diary show up here.":
+    "Aquí encuentras los alimentos de tu diario.",
+  "No foods of yours yet. Add the first one.":
+    "Todavía no tienes alimentos tuyos. Añade el primero.",
+  "Remove {name}@@food": "Quitar {name}",
+  // end of TASK-694 A2
   // TASK-674 B: weight and height in «Add measurements» (texts approved 2026-12-23)
   "Saved as today's weigh-in.": "Se guarda como pesada de hoy.",
   "Your height in Settings changes too.": "También cambia tu altura en Ajustes.",

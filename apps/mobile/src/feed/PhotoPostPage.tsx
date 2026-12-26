@@ -18,11 +18,10 @@ import { dayLabel } from "../activities/activityText";
 import { drawingPhotoSource } from "../api/drawings";
 import { t } from "../i18n";
 import { ImportedMark } from "../imports/ImportedMark";
-import { Avatar } from "../profile/Avatar";
 import { OverAppSlot, useModalPage, useOverAppShown } from "../screens/overAppContext";
 import { useFollowsDoor } from "../social/followsDoor";
 import { ReportMenu, taggedIn } from "../social/ReportMenu";
-import { color, font, fontWeight, space } from "../theme/tokens";
+import { color, font, space } from "../theme/tokens";
 import { BackButton } from "../ui/BackButton";
 import { closeTopLayer } from "../ui/backLayers";
 import { Tap } from "../ui/Tap";
@@ -30,9 +29,9 @@ import type { ShownPost } from "./feedPosts";
 import { photoPages } from "./PhotoFeedPost";
 import { type PhotoPostEdit, PhotoPostSettings } from "./PhotoPostSettings";
 import { PhotoViewer } from "./PhotoViewer";
+import { PostAuthor } from "./PostAuthor";
 import type { PostReactionsHandle } from "./PostReactions";
 import { PostSheet } from "./PostSheet";
-import { AUTHOR_SIDE } from "./PostPage";
 import { useDoubleTap } from "./useDoubleTap";
 
 /** Room under the photos for the bar at the foot. */
@@ -46,10 +45,10 @@ type Props = {
 /**
  * The page of a post of photos only (TASK-312 part C2), over the whole
  * screen, as the page of a run's post (PostPage) without its map and its
- * cards: who posted it and when, its photos one under the other, a tap
- * opens one whole, two are the super like; its title, its description and
- * «Imported»; at the foot `PostSheet`, with the owner's settings
- * (PhotoPostSettings), where it is changed or deleted.
+ * cards: who posted it, as on its card (TASK-679), and when, its photos one
+ * under the other, a tap opens one whole, two are the super like; its title,
+ * its description and «Imported»; at the foot `PostSheet`, with the owner's
+ * settings (PhotoPostSettings), where it is changed or deleted.
  */
 export function PhotoPostPage({ post, onClose }: Props) {
   useModalPage();
@@ -117,15 +116,11 @@ function Page({ post, onClose }: Props) {
         showsVerticalScrollIndicator={false}
         testID="post-scroll"
       >
-        <View style={styles.who}>
-          <Avatar name={drawing.author.username} size={AUTHOR_SIDE} />
-          <View style={styles.names}>
-            <Text style={styles.user}>{drawing.author.username}</Text>
-            <Text style={styles.where} numberOfLines={1}>
-              {dayLabel(drawing.started_at)}
-            </Text>
-          </View>
-        </View>
+        <PostAuthor
+          author={drawing.author}
+          line={dayLabel(drawing.started_at)}
+          onLeave={onClose}
+        />
         {shown.map((photo, i) => (
           <Tap
             key={photo.n}
@@ -190,26 +185,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: space.sm,
-  },
-  who: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: space.md,
-    paddingHorizontal: space.lg,
-    paddingBottom: space.md,
-  },
-  names: {
-    flex: 1,
-    gap: 2,
-  },
-  user: {
-    ...font.body,
-    color: color.text,
-    fontWeight: fontWeight.medium,
-  },
-  where: {
-    ...font.detail,
-    color: color.textMuted,
   },
   photo: {
     marginBottom: space.xs,

@@ -1,7 +1,7 @@
 # TASK-707 — Una parola lunga non blocca il server; i tratti veloci si salvano interi
 
-**Stato**: In lavorazione — PR 1 (API) #2575; PR 2 (motore e API); poi PR 3
-(app)
+**Stato**: In lavorazione — PR 1 (API) #2575 in main; PR 2 (motore e API) e
+PR 3a (app) in bozza; poi PR 5, PR 3b e PR 4
 **Fase**: manutenzione · **ADR**: ADR-0511 · nessuna migrazione · numero dal
 Coordinatore (fork 7), 2026-12-25
 
@@ -28,13 +28,13 @@ sbloccate restano.
 ## Le parti
 
 - **PR 1 — l'API rifiuta la parola prima del motore** (#2575, passo 55 del
-  server). `to_request` conta le lettere come il motore (in maiuscolo: «ß»
-  sono due) e risponde lo stesso `invalid_request`, con le stesse parole. Ci
-  passano `/route-jobs`, `/routes`, `/kept-routes`, `/gpx` e il replay;
-  `/pitch-shape` si controlla già da sé. Una parola lunga che ha anche un
-  altro errore (uno spazio, un accento, una distanza sbagliata) ora si sente
-  dire prima della lunghezza: stesso codice, e l'app la ferma già da sé. Il
-  controllo resta anche dopo la PR 2: non costa niente.
+  server, in main). `to_request` conta le lettere come il motore (in
+  maiuscolo: «ß» sono due) e risponde lo stesso `invalid_request`, con le
+  stesse parole. Ci passano `/route-jobs`, `/routes`, `/kept-routes`, `/gpx` e
+  il replay; `/pitch-shape` si controlla già da sé. Una parola lunga che ha
+  anche un altro errore (uno spazio, un accento, una distanza sbagliata) ora si
+  sente dire prima della lunghezza: stesso codice, e l'app la ferma già da sé.
+  Il controllo resta anche dopo la PR 2: non costa niente.
 - **PR 2 — il motore, una volta sola, e i telefoni di oggi**
   (`fix/TASK-707-engine-word-and-speed`, passo 56; tocca il motore: si unisce
   col sì dell'utente).
@@ -46,23 +46,50 @@ sbloccate restano.
     senza niente di scelto non lo manda mai. L'attività si salva come una
     corsa, uguale a prima. Se restano fuori tratti veloci la richiesta aspetta
     in memoria, e quando arriva uno sport veloce si riconta intera
-    (`recent_runs.py`, `run_recount.py`).
+    (`recent_runs.py`, `run_recount.py`): traccia, chilometri, tempo, linea del
+    post, parziali, record, decollo, nomi di impianti e piste, e la riga in
+    campana dell'attrezzatura che supera un limite. «Play», le calorie e il
+    meteo restano quelli del salvataggio.
   - Prova «stessi percorsi» e `engine.zip` rifatto per ultimo.
-- **PR 3 — il telefono manda lo sport quando salva** (app, solo JS, con
-  un'uscita dopo il passo 56). Vale per tutte le strade che passano da «Save»:
-  telefono, orologio, file, Apple Salute col percorso. La copia della regola
-  in `air/flightRecords.ts` (#2573) si aggiorna insieme.
+- **PR 3a — il telefono dice lo sport quando salva**
+  (`feat/TASK-707-sport-at-save`; app, solo JS, da unire e pubblicare **prima**
+  del passo 56). Vale per tutte le strade che passano da «Save»: telefono,
+  orologio, file, Apple Salute col percorso, e ciò che aspetta già in coda. Va
+  bene anche col server di oggi: così un volo tiene punto più alto e velocità
+  massima, una giornata di sci i nomi degli impianti, un'uscita sull'acqua le
+  onde, che col disegno arrivavano tardi e si perdevano.
+  - **Uno sport che il server non conosce**: risponde `422`, e l'attività
+    riparte una volta senza sport, con la stessa chiave; poi il disegno lo dice
+    come oggi. Le altre dello stesso sport, in quel giro, partono già senza.
+  - **Un `422` per un altro motivo** resta quello che l'app mostra.
+  - **Cosa cambia per «Play»**: oggi ogni attività è giudicata come una corsa,
+    perché lo sport arriva dopo. Da qui valgono le regole di `GIOCO.md`:
+    contano corsa, camminata, escursione, ciaspole, carrozzina e pattini; bici,
+    pagaia, nuoto e sci no. Chilometri e forme già contati restano. Partite,
+    alpinismo, sci alpinismo e surf nelle regole non ci sono: li chiede il
+    Coordinatore all'utente, e la PR aspetta la risposta.
+- **PR 3b — la copia della regola nell'app** (`air/flightRecords.ts`, #2573:
+  12 m/s, 40 m, 1 m), da portare alla regola nuova dei voli dopo il passo 56.
+- **PR 4 — la bici in auto** (solo server, dopo il passo 56): la sezione qui
+  sotto.
+- **PR 5 — i telefoni che non si aggiornano** (solo server, dopo la PR 2, nel
+  passo 56): le cifre di volo e d'acqua che arrivano prima dello sport si
+  tengono finché lo sport arriva. Regole del Coordinatore (2026-12-26): non si
+  vedono da nessuna parte finché lo sport non arriva; se lo sport detto non le
+  usa si cancellano; se non arriva mai vanno via dopo un giorno; stanno anche
+  nella copia dei dati e nella cancellazione dell'attività. Nessuna promessa
+  sulle attività già salvate.
 
 I passi 55 e 56 li chiede il Coordinatore all'utente.
 
 ## La bici lasciata accesa in auto
 
-Fuori dalla PR 2. **Scelta proposta** (numeri al Coordinatore il 2026-12-26):
-un taglio solo sul server, in una PR piccola a parte. In bici, un tratto di
-almeno 3 minuti a 50 km/h o più di media su una strada che scende meno del 3%
-è un'auto, e si toglie. Su tracce finte prende il 96–100% dell'auto su strade
-extraurbane e non tocca nessuna discesa vera; la sola velocità ne toglieva
-quasi tutte. L'auto in città o giù da un passo non si distingue da una bici.
+Fuori dalla PR 2, in una PR piccola sul server (PR 4). **Regola proposta**
+(numeri al Coordinatore il 2026-12-26): in bici, un tratto di almeno 3 minuti a
+60 km/h o più di media su una strada che scende meno del 2% è un'auto, e si
+toglie come una pausa fatta a mano. Senza un'altezza sicura il tratto resta:
+meglio un'auto in più che una discesa vera in meno. Un'auto in città o giù da un
+passo non si distingue da una bici.
 
 ## Criteri di accettazione
 
@@ -73,21 +100,27 @@ PR 1:
 
 PR 2:
 
-- [ ] I quattro casi misurati (sci su pista media e veloce, parapendio, bici
+- [x] I quattro casi misurati (sci su pista media e veloce, parapendio, bici
       che finisce in discesa) tornano ad almeno il 99% dei chilometri veri,
       con tutta la durata.
-- [ ] Una traccia di corsa dà lo stesso risultato di prima, punto per punto,
+- [x] Una traccia di corsa dà lo stesso risultato di prima, punto per punto,
       anche senza sport e anche col ritorno in auto.
-- [ ] I salti isolati del GPS spariscono ancora, anche negli sport veloci.
-- [ ] Senza sport, un'attività veloce si riconta una volta sola quando il
+- [x] I salti isolati del GPS spariscono ancora, anche negli sport veloci.
+- [x] Senza sport, un'attività veloce si riconta una volta sola quando il
       disegno lo dice, dopo la risposta; mai una cancellata, cambiata o di un
       altro; nessuna posizione su disco o nei log.
-- [ ] La prova dice «stessi percorsi».
+- [x] Riga per riga nel database, un'attività ricontata è quella che avrebbe
+      salvato un telefono che dice subito lo sport.
+- [x] «Play» non cambia col riconteggio: né forme né chilometri.
+- [x] La prova dice «stessi percorsi».
 
-PR 3:
+PR 3a:
 
-- [ ] La richiesta di «Save» porta lo sport da ogni strada, anche per le
+- [x] La richiesta di «Save» porta lo sport da ogni strada, anche per le
       attività già in coda sul telefono.
+- [x] Uno sport che il server non conosce: l'attività si salva una volta sola,
+      con la stessa chiave, e il disegno porta lo sport.
+- [ ] La risposta dell'utente su «Play».
 
 ## File toccati
 
@@ -113,14 +146,20 @@ apps/mobile/assets/engine/engine.zip
 docs/tasks/TASK-707.md
 ```
 
-PR 3 (ok del Coordinatore, 2026-12-26):
+PR 3a (ok del Coordinatore, 2026-12-27):
 
 ```
 apps/mobile/src/activities/activitiesDoor.ts
+apps/mobile/src/activities/activitiesDoorSport.test.tsx (nuovo)
 apps/mobile/src/api/activities.ts
-apps/mobile/src/air/flightRecords.ts
-i loro test
+apps/mobile/src/api/activitySport.test.ts (nuovo)
+apps/mobile/src/imports/flightQueue.ts (un commento)
+apps/mobile/src/imports/importedDoor.test.tsx (una riga)
+docs/tasks/TASK-707.md
 ```
+
+PR 3b (ok del Coordinatore, 2026-12-26): `apps/mobile/src/air/flightRecords.ts`
+e i suoi test. PR 4 e PR 5: la lista si dà al Coordinatore prima.
 
 ## Fuori scope
 

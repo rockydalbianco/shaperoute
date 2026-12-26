@@ -1245,7 +1245,7 @@ def drawing_routes() -> APIRouter:
         if body.activity is not None:
             background.add_task(
                 count_again,
-                request.app.state.recent_runs,
+                request,
                 drawings.database,
                 drawings.now,
                 user.id,

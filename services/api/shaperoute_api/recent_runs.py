@@ -50,11 +50,14 @@ class RecentRuns:
         self,
         clock: Callable[[], float] = time.monotonic,
         max_bytes: int = MAX_BYTES,
+        max_age_s: float = MAX_AGE_S,
     ) -> None:
         self._clock = clock
         self._max_bytes = max_bytes
+        self._max_age_s = max_age_s
         self._held: OrderedDict[tuple[int, str], Held] = OrderedDict()
         self._bytes = 0
+        self._gone: set[int] = set()
         self._lock = threading.Lock()
         self._sweeper: threading.Timer | None = None
 
@@ -63,9 +66,12 @@ class RecentRuns:
             return len(self._held)
 
     def hold(self, user_id: int, key: str, run_id: int, body_json: str) -> None:
+        """Called while the run is being written: never raises."""
         packed = zlib.compress(body_json.encode(), 1)
         with self._lock:
             self._out((user_id, key))
+            if user_id in self._gone:
+                return
             self._held[user_id, key] = Held(run_id, packed, self._clock())
             self._bytes += len(packed)
             self._tidy()
@@ -77,7 +83,10 @@ class RecentRuns:
             return self._out((user_id, key))
 
     def forget_account(self, user_id: int) -> None:
+        """Called before the account is deleted: a run of its own being saved
+        meanwhile is not held either."""
         with self._lock:
+            self._gone.add(user_id)
             for run in [run for run in self._held if run[0] == user_id]:
                 self._out(run)
 
@@ -98,11 +107,18 @@ class RecentRuns:
         when the oldest left is too old."""
         while self._held:
             oldest, held = next(iter(self._held.items()))
-            left_s = held.since + MAX_AGE_S - self._clock()
+            left_s = held.since + self._max_age_s - self._clock()
             if left_s > 0 and self._bytes <= self._max_bytes:
                 break
             self._out(oldest)
         if self._held and self._sweeper is None:
-            self._sweeper = threading.Timer(left_s, self.sweep)
-            self._sweeper.daemon = True
-            self._sweeper.start()
+            sweeper = threading.Timer(left_s, self.sweep)
+            sweeper.daemon = True
+            try:
+                sweeper.start()
+            except RuntimeError:
+                # No thread to be had: nothing would put them out in time.
+                self._held.clear()
+                self._bytes = 0
+            else:
+                self._sweeper = sweeper

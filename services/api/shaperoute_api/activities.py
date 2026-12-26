@@ -87,7 +87,7 @@ from shaperoute_api.flight_legs import ActivityFlightBody, flight_of
 from shaperoute_api.flight_takeoffs import FLIGHT, refresh_takeoff
 from shaperoute_api.game import after_run_saved, notify_unlocked
 from shaperoute_api.insights import Insights
-from shaperoute_api.personal_bests import keep_run_bests, run_bests
+from shaperoute_api.personal_bests import RunBest, keep_run_bests, run_bests
 from shaperoute_api.places import KEY_VARIABLE, Fetch, fetch_json
 from shaperoute_api.reads import EVERYTHING, Reads, Shown
 from shaperoute_api.recent_runs import RecentRuns
@@ -782,6 +782,22 @@ def recorded(body: ActivityRequestBody, now: datetime) -> RecordedRun:
     )
 
 
+def bests_of(run: RecordedRun, activity: RunActivity) -> list[RunBest]:
+    """The personal bests in the run (TASK-368, ADR-0312): none in a sport
+    recorded without a shape."""
+    return [] if activity in RECORD_ACTIVITIES else run_bests(run.track, run.pauses)
+
+
+def ski_names_of(
+    run: RecordedRun, activity: RunActivity, ski_dir: pathlib.Path | None
+) -> Jsonb | None:
+    """The lifts and pistes of a day of skiing, found once and kept with it
+    (TASK-375 part D2): the post shows them (ski_names_api.py)."""
+    if activity != "skiing" or ski_dir is None:
+        return None
+    return Jsonb(names_json(ski_names_from([p.latlon for p in run.track], ski_dir)))
+
+
 # --- The runs in the database ---
 
 _FIELDS = (
@@ -998,20 +1014,8 @@ class Activities:
         run = recorded(body, self.now())
         # Counted before the transaction, as the place: it keeps the lock
         # of the account short.
-        found = (
-            []
-            if body.activity in RECORD_ACTIVITIES
-            else run_bests(run.track, run.pauses)
-        )
-        # The lifts and pistes of a day of skiing, found once, here
-        # (TASK-375 part D2): the post shows them (ski_names_api.py).
-        ski_names = (
-            Jsonb(
-                names_json(ski_names_from([p.latlon for p in run.track], self.ski_dir))
-            )
-            if body.activity == "skiing" and self.ski_dir is not None
-            else None
-        )
+        found = bests_of(run, body.activity)
+        ski_names = ski_names_of(run, body.activity, self.ski_dir)
         # Its drawing may say a faster sport in a moment (run_recount.py).
         waiting = (
             body.model_dump_json(exclude_unset=True)
@@ -1128,12 +1132,13 @@ class Activities:
 
     def remove(self, user_id: int, key: str) -> None:
         """Gone, or never there: the same."""
-        if self.recent is not None:
-            self.recent.take(user_id, key)
         with self.database.connect() as conn:
             conn.execute(
                 "DELETE FROM runs WHERE user_id = %s AND key = %s", (user_id, key)
             )
+        # After it: a run is held before it can be found, and so deleted.
+        if self.recent is not None:
+            self.recent.take(user_id, key)
 
 
 def activities_of(

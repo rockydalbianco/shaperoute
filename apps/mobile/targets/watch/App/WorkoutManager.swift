@@ -309,7 +309,10 @@ final class WorkoutManager: NSObject, ObservableObject {
         // the updates, and the start heard after it starts them anew.
         // The workout on the summary is not touched: its record, session
         // and builder left with `close`, and its track goes from `endings`.
-        if case let .start(_, .phone, at) = message,
+        // Only for a sport this watch offers: any other starts nothing
+        // here, and the summary stays.
+        if case let .start(activity, .phone, at) = message,
+            sports.contains(where: { $0.activity == activity }),
             SummaryLeave.leaves(phase, startAt: at, finishedAtMs: finishedAtMs)
         {
             done()

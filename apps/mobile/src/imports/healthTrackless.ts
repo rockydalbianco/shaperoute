@@ -11,11 +11,13 @@ import {
 } from "@shaperoute/shared-types";
 
 import type { AccountOutcome } from "../api/accounts";
+import { removeActivity } from "../api/activities";
 import { saveGymSession } from "../api/gym";
 import { savePoolSwimOnApi } from "../api/poolSwims";
 import { saveStretchSession } from "../api/stretchSessions";
 import type { HeartSummary } from "../health/heartSamples";
 import { tracklessKey, tracklessSport } from "../health/tracklessWorkouts";
+import type { RouteWorkout } from "../health/workoutRoutes";
 import { isPoolLength } from "../pool/poolSwim";
 
 /**
@@ -64,6 +66,20 @@ export type TracklessReason =
   | "metres"
   /** An id of Health that makes no key. */
   | "key";
+
+/** What «From Apple Health» knows of `workout`, a row of its list. */
+export function pickOf(workout: RouteWorkout): TracklessPick {
+  return {
+    healthId: workout.id,
+    // Listed with the switch off: no sport of these.
+    activityType: workout.activityType ?? -1,
+    startMs: workout.startMs,
+    endMs: workout.endMs,
+    metres: workout.metres,
+    // The list leaves out what MuW wrote itself.
+    isMuw: false,
+  };
+}
 
 function isTracklessSport(sport: RunActivity | null): sport is TracklessSport {
   return sport !== null && (TRACKLESS_SPORTS as readonly string[]).includes(sport);
@@ -215,15 +231,19 @@ export function tracklessRequest(
 
 type Options = { fetchFn?: typeof fetch };
 
+/** What is told of a workout sent: that it went, and whether others see
+ * its heart rate (absent for one sent without a heart rate). */
+export type TracklessSaved = { id: string; heart_shown?: boolean };
+
 /** Sends `request` under `key`: saved the first time, given back as it was
- * after. Only whether it went is told. */
+ * after. */
 export async function saveTrackless(
   baseUrl: string,
   token: string,
   key: string,
   request: TracklessRequest,
   options: Options = {},
-): Promise<AccountOutcome<{ id: string }>> {
+): Promise<AccountOutcome<TracklessSaved>> {
   if (request.kind === "gym") {
     return saveGymSession(baseUrl, token, key, request.body, options);
   }
@@ -231,4 +251,35 @@ export async function saveTrackless(
     return savePoolSwimOnApi(baseUrl, token, key, request.body, options);
   }
   return saveStretchSession(baseUrl, token, key, request.body, options);
+}
+
+/**
+ * Sends `request` under `key`, with «Show heart rate» as it was left (part
+ * A2). The API gives a workout saved already back as it was: when a first
+ * «Add» reached it and its answer was lost, a second one with the switch
+ * turned the other way would change nothing. So an answer that shows the
+ * heart rate otherwise than chosen has the workout taken away and sent
+ * again. A workout of this list was never there before this form: nothing
+ * else of it is lost.
+ */
+export async function saveTracklessAsChosen(
+  baseUrl: string,
+  token: string,
+  key: string,
+  request: TracklessRequest,
+  options: Options = {},
+): Promise<AccountOutcome<TracklessSaved>> {
+  const first = await saveTrackless(baseUrl, token, key, request, options);
+  if (
+    first.kind !== "ok" ||
+    request.body.heart_avg_bpm === undefined ||
+    (first.value.heart_shown ?? true) === (request.body.heart_shown ?? true)
+  ) {
+    return first;
+  }
+  const gone = await removeActivity(baseUrl, token, key, options);
+  if (gone.kind !== "ok") {
+    return gone;
+  }
+  return saveTrackless(baseUrl, token, key, request, options);
 }

@@ -1,5 +1,7 @@
 import type { RunActivity } from "@shaperoute/shared-types";
 
+import { isPreview } from "../updates/channel";
+
 /**
  * The workouts of Apple Health with no route (TASK-672, ADR-0489): a
  * workout at the gym, a yoga class, a swim in a pool, which «From Apple
@@ -10,11 +12,11 @@ import type { RunActivity } from "@shaperoute/shared-types";
  * Nothing is read, kept or sent here.
  */
 
-/** Whether a workout with no route can be picked in «From Apple Health».
- * Typed as a boolean, not as the `false` it is, so that turning it on still
- * compiles. Off until its privacy sentence is in the app and on the site
- * (part B, with the user's yes). */
-export const HEALTH_TRACKLESS_ON: boolean = false;
+/** Whether a workout with no route can be picked in «From Apple Health»:
+ * on only in the testers' preview (part A2), for the user's trial on the
+ * phone. Off for everybody else until its privacy sentence is in the app
+ * and on the site (part B, with the user's yes). */
+export const HEALTH_TRACKLESS_ON: boolean = isPreview();
 
 /** HKWorkoutActivityType, Apple's own numbers, of the workouts MuW adds
  * without a track (the user's choice 1 of 2026-12-22): traditional and

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { SwitchRow } from "../contest/EnterSwitch";
@@ -42,6 +42,10 @@ type Props = {
   /** The last sending failed. */
   failed?: boolean;
   onAdd: (request: TracklessRequest) => void;
+  /** Told the sport each time it is chosen (part A2): the post says it. */
+  onSport?: (sport: TracklessSport) => void;
+  /** What stands between the choices and «Add»: the form of the post. */
+  children?: ReactNode;
 };
 
 /**
@@ -63,6 +67,8 @@ export function TracklessImportForm({
   busy = false,
   failed = false,
   onAdd,
+  onSport,
+  children,
 }: Props) {
   const sports = sportsFor(pick, nowMs);
   const [sport, setSport] = useState<TracklessSport | null>(
@@ -104,7 +110,10 @@ export function TracklessImportForm({
                 <Pressable
                   key={one}
                   style={[styles.chip, on && styles.chipOn]}
-                  onPress={() => setSport(one)}
+                  onPress={() => {
+                    setSport(one);
+                    onSport?.(one);
+                  }}
                   disabled={busy}
                   accessibilityRole="radio"
                   accessibilityState={{ checked: on, disabled: busy }}
@@ -184,6 +193,7 @@ export function TracklessImportForm({
           disabled={busy}
         />
       )}
+      {children}
       {failed && !busy && (
         <Text style={styles.problem} accessibilityRole="alert">
           {t("Something went wrong.")}

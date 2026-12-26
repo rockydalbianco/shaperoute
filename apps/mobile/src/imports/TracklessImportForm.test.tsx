@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
+import { Text } from "react-native";
 
 import type { TracklessPick, TracklessRequest } from "./healthTrackless";
 import { TracklessImportForm } from "./TracklessImportForm";
@@ -127,4 +128,12 @@ test("a failure offers to try again", async () => {
 test("a workout that cannot be added shows no form", async () => {
   await shown({ ...GYM, isMuw: true });
   expect(screen.queryByTestId("trackless-form")).toBeNull();
+});
+
+test("what is given to it stands in the form, and each sport chosen is told", async () => {
+  const onSport = jest.fn();
+  await shown(GYM, { onSport, children: <Text>The post</Text> });
+  expect(screen.getByText("The post")).toBeTruthy();
+  await fireEvent.press(screen.getByTestId("trackless-sport-yoga"));
+  expect(onSport).toHaveBeenCalledWith("yoga");
 });

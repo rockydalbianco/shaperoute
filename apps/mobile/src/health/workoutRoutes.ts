@@ -4,6 +4,7 @@ import type { Activity } from "@shaperoute/shared-types";
 import type { FilePoint, FileTrack } from "../imports/fileTrack";
 import { positionOf } from "../imports/fileTrack";
 import { type KitWorkout, WORKOUT_TYPE, workoutFrom } from "./energyReader";
+import { healthSeconds, lapLengthM } from "./tracklessRead";
 import { HEALTH_TRACKLESS_ON } from "./tracklessWorkouts";
 
 type AppleLibrary = typeof import("@kingstinct/react-native-healthkit");
@@ -57,6 +58,8 @@ export type KitRouteLocation = {
 
 /** A workout with the library's own reading of its route. */
 export type KitRouteWorkout = KitWorkout & {
+  /** How long it lasted, its pauses left out (TASK-672 part A2). */
+  readonly duration?: { readonly unit: string; readonly quantity: number };
   getWorkoutRoutes(): Promise<
     readonly { readonly locations: readonly KitRouteLocation[] }[]
   >;
@@ -94,6 +97,10 @@ export type RouteWorkout = {
    * (TASK-672). Only while `HEALTH_TRACKLESS_ON` is on. */
   activityType?: number;
   kcal?: number | null;
+  /** The seconds Health says it lasted, its pauses left out, and the pool
+   * of a swim in metres (null for none): part A2, with the same switch. */
+  durationS?: number | null;
+  poolLengthM?: number | null;
 };
 
 export type HealthRoutes = {
@@ -252,7 +259,12 @@ export function appleHealthRoutes(kit: RouteKitModule): HealthRoutes {
             sport: sportOfWorkout(workout.activityType),
             hasRoute: track !== null,
             ...(HEALTH_TRACKLESS_ON
-              ? { activityType: workout.activityType, kcal: workout.kcal }
+              ? {
+                  activityType: workout.activityType,
+                  kcal: workout.kcal,
+                  durationS: healthSeconds(kitWorkout.duration),
+                  poolLengthM: lapLengthM(kitWorkout.metadata),
+                }
               : {}),
           });
         }

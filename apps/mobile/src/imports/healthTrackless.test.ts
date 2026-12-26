@@ -5,6 +5,7 @@ import {
   lengthsOf,
   pickSport,
   saveTrackless,
+  saveTracklessAsChosen,
   sportsFor,
   type TracklessPick,
   tracklessReason,
@@ -234,4 +235,112 @@ test("each kind goes to its own route", async () => {
     `https://api.test/me/stretch-sessions/${key}`,
     `https://api.test/me/pool-swims/${key}`,
   ]);
+});
+
+// Part A2: «Show heart rate» as it was left, also when a first «Add» reached
+// the API and its answer was lost.
+
+const KEY = "1b9d6bcdbbfd4b2d9b5dab8dfbbd4bed";
+
+function savedGym(heartShown: boolean | undefined) {
+  return {
+    id: KEY,
+    started_at: gymExample.started_at,
+    duration_s: 2700,
+    rests: 0,
+    rest_s: 0,
+    show_exercises: true,
+    sets: [],
+    source: "file",
+    ...(heartShown === undefined
+      ? {}
+      : { heart_avg_bpm: 118, heart_max_bpm: 164, heart_shown: heartShown }),
+  };
+}
+
+function gymRequest(showHeart: boolean, heart: typeof HEART | null = HEART) {
+  const built = tracklessRequest(pick(), {
+    sport: "gym",
+    poolLengthM: null,
+    heart,
+    showHeart,
+  });
+  if (!built.ok) {
+    throw new Error("no request");
+  }
+  return built.request;
+}
+
+function calls(fetchFn: jest.Mock): string[] {
+  return fetchFn.mock.calls.map(
+    ([url, init]) => `${(init as RequestInit).method} ${String(url)}`,
+  );
+}
+
+test("an answer that shows the heart rate as chosen is sent once", async () => {
+  const fetchFn = jest.fn(async () => Response.json(savedGym(false), { status: 201 }));
+  const outcome = await saveTracklessAsChosen(
+    "https://api.test",
+    "token",
+    KEY,
+    gymRequest(false),
+    { fetchFn: fetchFn as unknown as typeof fetch },
+  );
+  expect(outcome.kind).toBe("ok");
+  expect(fetchFn).toHaveBeenCalledTimes(1);
+});
+
+test("a workout kept with the heart rate shown otherwise is taken away and sent again", async () => {
+  const answers = [
+    Response.json(savedGym(true), { status: 200 }),
+    new Response(null, { status: 204 }),
+    Response.json(savedGym(false), { status: 201 }),
+  ];
+  const fetchFn = jest.fn(async () => answers.shift() as Response);
+  const outcome = await saveTracklessAsChosen(
+    "https://api.test",
+    "token",
+    KEY,
+    gymRequest(false),
+    { fetchFn: fetchFn as unknown as typeof fetch },
+  );
+  expect(outcome).toMatchObject({ kind: "ok", value: { heart_shown: false } });
+  expect(calls(fetchFn)).toEqual([
+    `PUT https://api.test/me/gym-sessions/${KEY}`,
+    `DELETE https://api.test/me/activities/${KEY}`,
+    `PUT https://api.test/me/gym-sessions/${KEY}`,
+  ]);
+});
+
+test("without a heart rate nothing is compared", async () => {
+  const fetchFn = jest.fn(async () =>
+    Response.json(savedGym(undefined), { status: 201 }),
+  );
+  await saveTracklessAsChosen(
+    "https://api.test",
+    "token",
+    KEY,
+    gymRequest(false, null),
+    {
+      fetchFn: fetchFn as unknown as typeof fetch,
+    },
+  );
+  expect(fetchFn).toHaveBeenCalledTimes(1);
+});
+
+test("a workout that cannot be taken away says the sending failed", async () => {
+  const answers = [
+    Response.json(savedGym(true), { status: 200 }),
+    new Response(null, { status: 500 }),
+  ];
+  const fetchFn = jest.fn(async () => answers.shift() as Response);
+  const outcome = await saveTracklessAsChosen(
+    "https://api.test",
+    "token",
+    KEY,
+    gymRequest(false),
+    { fetchFn: fetchFn as unknown as typeof fetch },
+  );
+  expect(outcome.kind).not.toBe("ok");
+  expect(fetchFn).toHaveBeenCalledTimes(2);
 });

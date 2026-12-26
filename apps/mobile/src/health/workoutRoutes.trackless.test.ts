@@ -3,7 +3,8 @@ import type { KitRouteWorkout, RouteKitModule } from "./workoutRoutes";
 // The reader of «From Apple Health» with the switch of the workouts with no
 // route on (TASK-672): each listed workout says Apple's type and its active
 // energy. With the switch off the list is today's, as workoutRoutes.test.ts
-// checks with its expectations unchanged.
+// checks with its expectations unchanged. Part A2 adds how long Health says
+// it lasted and the pool of a swim.
 
 const START = new Date(Date.UTC(2026, 11, 6, 7, 0));
 const END = new Date(Date.UTC(2026, 11, 6, 7, 45));
@@ -62,8 +63,25 @@ test("switched on, a workout with no route says Apple's type and its calories", 
       hasRoute: false,
       activityType: 50,
       kcal: 310,
+      durationS: null,
+      poolLengthM: null,
     },
   ]);
+});
+
+test("switched on, a swim says how long Health says it lasted and its pool", async () => {
+  const { appleHealthRoutes } = readerWith(true);
+  const swim: KitRouteWorkout = {
+    ...gymWorkout(),
+    workoutActivityType: 46,
+    duration: { unit: "s", quantity: 2400 },
+    totalDistance: { unit: "m", quantity: 1500 },
+    metadata: { HKLapLength: { unit: "m", quantity: 25 } },
+  };
+  const [listed] = await appleHealthRoutes(kit([swim])).workouts(END.getTime() + 1000);
+  expect(listed.durationS).toBe(2400);
+  expect(listed.poolLengthM).toBe(25);
+  expect(listed.metres).toBe(1500);
 });
 
 test("switched on, a workout without energy has null calories", async () => {
